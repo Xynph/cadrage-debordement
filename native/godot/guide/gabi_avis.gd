@@ -8,6 +8,8 @@ extends RefCounted
 
 const G = preload("res://ui/game_skin.gd")
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Familiarite = preload("res://ui/familiarite_poste.gd")
 
 const POSITIF := "positif"
 const NEUTRE := "neutre"
@@ -289,10 +291,10 @@ static func _finances(model: Dictionary) -> Dictionary:
 	if cash < 0:
 		return _resultat("On est dans le rouge. Plus un euro sur un joueur tant que les comptes ne sont pas remis d'aplomb : redresse avant de repeindre.", "mauvaise_nouvelle", NEGATIF)
 	if marge < 0:
-		return _resultat("Chaque semaine coûte %s de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long." % G.salary_amount(-marge), "mise_en_garde", NEUTRE)
+		return _resultat("Chaque semaine coûte %s de plus qu'elle ne rapporte. Ça tient tant qu'il y a de la trésorerie, mais une saison, c'est long." % G.euros(-marge), "mise_en_garde", NEUTRE)
 	if marge > 0 and marge < 20000:
-		return _resultat("La marge est mince : %s par semaine. Un gros salaire de plus et on passe dans le rouge, fais attention." % G.salary_amount(marge), "mise_en_garde", NEUTRE)
-	return _resultat("Les comptes sont sains : %s de trésorerie. Garde une poire pour la soif, les blessures arrivent toujours en hiver." % G.salary_amount(cash), "approbation", POSITIF)
+		return _resultat("La marge est mince : %s par semaine. Un gros salaire de plus et on passe dans le rouge, fais attention." % G.euros(marge), "mise_en_garde", NEUTRE)
+	return _resultat("Les comptes sont sains : %s de trésorerie. Garde une poire pour la soif, les blessures arrivent toujours en hiver." % G.euros(cash), "approbation", POSITIF)
 
 static func _competitions(model: Dictionary) -> Dictionary:
 	var club: Dictionary = model.club
@@ -331,6 +333,18 @@ static func _note_poste(person: Dictionary, numero: int) -> float:
 		if value is int or value is float: return float(value)
 	return _nombre(person.get("rating"), 0.0)
 
+## Note au poste en LETTRE (« B », une seule lettre : échelle du Niveau, comme à l'écran ; décision de Léo du 24/11/2026, jamais
+## de chiffre). `note` : valeur cachée déjà connue (proposition du moteur), sinon celle du joueur au poste.
+static func _lettre_poste(model: Dictionary, person: Dictionary, numero: int, note: Variant = null) -> String:
+	var v := float(note) if note is int or note is float else _note_poste(person, numero)
+	return Notation.texte_note(Notation.lettre_note(model, person, v, true, Notation.cle_poste(numero), Familiarite.niveau(person, numero)))
+
+## Numéro du poste d'une place de la feuille (positionNumber du moteur, sinon place + 1).
+static func _numero_du_slot(model: Dictionary, slot: int) -> int:
+	for assignment: Variant in model.get("selection", {}).get("slots", []) if model.get("selection") is Dictionary else []:
+		if assignment is Dictionary and int(_nombre(assignment.get("slot"), -1)) == slot: return int(_nombre(assignment.get("positionNumber"), slot + 1))
+	return slot + 1
+
 ## Valeur d'un joueur à un poste pour le prochain match : note au poste, forme récente (notes de match),
 ## fraîcheur. Uniquement des données du club (connues du manager).
 static func valeur(model: Dictionary, person: Dictionary, numero: int) -> float:
@@ -346,6 +360,9 @@ static func composition(model: Dictionary) -> Dictionary:
 	var selection: Dictionary = model.get("selection", {}) if model.get("selection") is Dictionary else {}
 	var slots: Array = selection.get("slots", []) if selection.get("slots") is Array else []
 	if slots.is_empty(): return _resultat("Pas de feuille de match à regarder pour l'instant. Reviens me voir quand le prochain match approche.", "consigne", NEUTRE)
+	# Quota du championnat (JIFF, EQP) sous la trajectoire de la moyenne exigée : la règle passe avant les gains de note.
+	var alerte_quota := quota(model)
+	if not alerte_quota.is_empty(): return alerte_quota
 	var starters := {}
 	for assignment: Variant in slots:
 		if assignment is Dictionary and int(_nombre(assignment.get("slot"), 99)) < 15 and assignment.get("playerId") is String:
@@ -362,8 +379,13 @@ static func composition(model: Dictionary) -> Dictionary:
 		var current_value := valeur(model, current, numero) if not current.is_empty() else -INF
 		var best := {}
 		var best_gain := 0.0
+		# Jamais contre le staff ni le conseil de fatigue : le moteur dit qui passe devant le titulaire à ce maillot. Sa
+		# liste ne vaut que pour la feuille qu'il a lue : un titulaire fatigué qu'il n'a pas signalé la rend caduque.
+		var mieux: Variant = assignment.get("mieuxIds")
+		if mieux is Array and not current.is_empty() and condition(current) < int(fatigue_resume(model).seuil) and not _signale_fatigue(model, str(current.get("id", ""))): mieux = null
 		for candidate_id: Variant in assignment.get("eligibleIds", []) if assignment.get("eligibleIds") is Array else []:
 			if starters.has(str(candidate_id)): continue
+			if mieux is Array and not current.is_empty() and not str(candidate_id) in mieux: continue
 			var candidate := joueur(model, str(candidate_id))
 			if candidate.is_empty() or blesse(candidate) or condition(candidate) < 80: continue
 			var gain := valeur(model, candidate, numero) - current_value
@@ -402,6 +424,53 @@ static func buteur_mediocre(model: Dictionary) -> Dictionary:
 	var texte := "Tu as confié les tirs à %s (%d au but). %s tire à %d : je lui rendrais les tirs, chaque pénalité manquée coûte trois points." % [str(alerte.get("name", "")), int(_nombre(alerte.get("value"))), str(alerte.get("staffName", "")), int(_nombre(alerte.get("staffValue")))]
 	return _resultat(texte, "mise_en_garde", NEUTRE)
 
+## Alerte de quota (JIFF en élite et accession françaises, EQP en élite anglaise) : la feuille du prochain match de championnat aligne moins
+## de qualifiés que la trajectoire de la moyenne exigée. Le moteur (selection.quota, position-aptitudes.cjs) propose pour chaque
+## manque un échange concret (un non qualifié sort, un qualifié du même poste et de niveau proche entre) ; « Suivre le conseil »
+## les fait avec les commandes set_lineup du conseil de composition. Vide : rien à signaler.
+const QUOTA_CHANGEMENTS_MAX := 4
+
+static func quota_donnees(model: Dictionary) -> Dictionary:
+	var selection: Variant = model.get("selection")
+	var data: Variant = selection.get("quota") if selection is Dictionary else null
+	return data if data is Dictionary and not (data as Dictionary).is_empty() else {}
+
+static func quota(model: Dictionary) -> Dictionary:
+	var data := quota_donnees(model)
+	if data.is_empty(): return {}
+	var label := str(data.get("label", "JIFF"))
+	var objectif := float(_nombre(data.get("target"), 16))
+	var cible := String.num(objectif, 1).trim_suffix(".0").replace(".", ",")
+	var need := int(_nombre(data.get("need"), ceilf(objectif)))
+	var current := int(_nombre(data.get("current"), 0))
+	var changes: Array = []
+	for change: Variant in data.get("changes", []) if data.get("changes") is Array else []:
+		if change is Dictionary and change.get("playerId") is String and change.get("sortant") is String and changes.size() < QUOTA_CHANGEMENTS_MAX:
+			changes.append(change)
+	var doublon := int(_nombre(data.get("doublon"), 0))
+	var situation := "%s : %d sur la feuille" % [label, current - doublon]
+	if doublon > 0: situation += " et %d convoqué%s en équipe de France" % [doublon, "s" if doublon > 1 else ""]
+	var moyenne := ""
+	if data.get("average") != null: moyenne = " (moyenne de la saison %s)" % _virgule(float(data.average))
+	var perdu := bool(data.get("outOfReach", false))
+	var court := "%s, il en faut %d à ce match pour tenir les %s de moyenne%s." % [situation, need, cible, moyenne]
+	if perdu: court = "%s, mais même une feuille pleine ne tiendrait plus les %s de moyenne%s. Limite la casse." % [situation, cible, moyenne]
+	if changes.is_empty():
+		var sans := _resultat(court + " Je n'ai personne de qualifié et disponible au bon poste : il faudra aller chercher un joueur.", "mise_en_garde", NEGATIF)
+		sans["plus"] = sans.texte
+		return sans
+	var phrases := PackedStringArray()
+	for change: Dictionary in changes:
+		var entrant := _nom(joueur(model, str(change.playerId)))
+		var sortant := _nom(joueur(model, str(change.sortant)))
+		var poste := _poste_du_slot(model, int(_nombre(change.get("slot"), -1)))
+		var numero := _numero_du_slot(model, int(_nombre(change.get("slot"), -1)))
+		var lettres := [_lettre_poste(model, joueur(model, str(change.playerId)), numero, change.get("rating")), _lettre_poste(model, joueur(model, str(change.sortant)), numero, change.get("sortantRating"))]
+		phrases.append("%s à la place %s%s (%s contre %s au poste)" % [entrant, _de(sortant), " en " + poste if not poste.is_empty() else "", lettres[0], lettres[1]])
+	var resultat := _resultat("%s Je propose %d changement%s de niveau proche." % [court, changes.size(), "s" if changes.size() > 1 else ""], "mise_en_garde", NEUTRE, {"type": "composition", "changements": changes.map(func(c: Dictionary) -> Dictionary: return {"slot": int(c.slot), "playerId": str(c.playerId), "sortant": str(c.sortant)}), "libelle": "Suivre le conseil"})
+	resultat["plus"] = "%s Je mettrais : %s." % [court, "; ".join(phrases)]
+	return resultat
+
 ## Version courte du conseil de composition (carnet de la semaine et bulle du Bureau le jour de match : une seule source).
 static func composition_courte(model: Dictionary, action: Dictionary) -> String:
 	var parts := PackedStringArray()
@@ -427,6 +496,8 @@ static func _de(nom: String) -> String:
 ## Bureau (« Ton avis, Gabi ? », fil du bandeau) disent exactement la même chose ce jour-là.
 static func conseil_jour_de_match(model: Dictionary) -> Dictionary:
 	if not _jour_de_match(model): return {}
+	var bleus := repos_bleus(model)
+	if not bleus.is_empty(): return bleus
 	var repos := fatigue(model)
 	var cash := _nombre(model.get("finance", {}).get("cash") if model.get("finance") is Dictionary else null, 0.0)
 	if cash >= 0 and not repos.is_empty():
@@ -447,6 +518,25 @@ static func fatigue_courte(model: Dictionary, avis: Dictionary) -> String:
 	if parts.size() > 2: return "Je ferais souffler %s : %s et %d autre%s." % [qui, ", ".join(parts.slice(0, 2)), parts.size() - 2, "s" if parts.size() > 3 else ""]
 	return "Je ferais souffler les fatigués : %s." % " ; ".join(parts)
 
+
+## Protocole des Bleus : des joueurs de la liste de 33 sont sur la feuille alors qu'ils doivent souffler ce week-end
+## (au moins 2 repos sur 8 matchs). Le moteur (clubLife.doublons) propose le remplaçant au poste ; « Suivre le
+## conseil » applique les mêmes commandes set_lineup que le conseil de composition. Vide : rien à signaler.
+static func repos_bleus(model: Dictionary) -> Dictionary:
+	var data: Variant = model.get("clubLife", {}).get("doublons") if model.get("clubLife") is Dictionary else null
+	if not data is Dictionary or not bool(data.get("applies", false)) or not data.get("reposer") is Array or (data.reposer as Array).is_empty(): return {}
+	var noms: Array = []
+	for item: Variant in data.reposer:
+		if item is Dictionary: noms.append(_nom(joueur(model, str(item.get("playerId", "")))))
+	if noms.is_empty(): return {}
+	var changes: Array = []
+	for change: Variant in data.get("changes", []) if data.get("changes") is Array else []:
+		if change is Dictionary and change.get("playerId") is String and change.get("sortant") is String:
+			changes.append({"slot": int(_nombre(change.get("slot"), 0)), "playerId": str(change.playerId), "sortant": str(change.sortant)})
+	var verbe := "doit" if noms.size() == 1 else "doivent"
+	var texte := "%s %s souffler ce week-end (protocole des Bleus)." % [_liste(noms), verbe]
+	if changes.is_empty(): return _resultat(texte + " Je n'ai personne pour le remplacer au poste.", "mise_en_garde", NEUTRE)
+	return _resultat(texte + " Je mets un remplaçant à sa place.", "mise_en_garde", NEUTRE, {"type": "composition", "changements": changes, "libelle": "Suivre le conseil"})
 
 ## Alerte de fatigue : des titulaires de la feuille du prochain match sont sous 70 % de condition.
 ## Le moteur (selection.fatigue, position-aptitudes.cjs) propose pour chacun le meilleur remplaçant frais au
@@ -501,7 +591,8 @@ static func fatigue(model: Dictionary) -> Dictionary:
 	var texte := ""
 	if fatigues.size() == 1 and changes.size() == 1:
 		var change: Dictionary = changes[0]
-		texte = "%s est à %d %% de condition : je le ferais souffler. %s est frais (%d %%) et vaut %d à ce poste." % [_nom(joueur(model, str(change.sortant))), int(_nombre(change.get("condition"), 0)), entrants[0], int(_nombre(change.get("entrantCondition"), 0)), int(_nombre(change.get("rating"), 0))]
+		var lettre := _lettre_poste(model, joueur(model, str(change.playerId)), _numero_du_slot(model, int(_nombre(change.get("slot"), -1))), change.get("rating"))
+		texte = "%s est à %d %% de condition : je le ferais souffler. %s est frais (%d %%) et vaut %s à ce poste." % [_nom(joueur(model, str(change.sortant))), int(_nombre(change.get("condition"), 0)), entrants[0], int(_nombre(change.get("entrantCondition"), 0)), lettre]
 	else:
 		texte = "%s %s sous les %d %% de condition. Je les ferais souffler et je mettrais à leur place : %s." % [qui, "est" if fatigues.size() == 1 else "sont", seuil, _liste(Array(phrases))]
 	if changes.size() < fatigues.size():
@@ -509,7 +600,7 @@ static func fatigue(model: Dictionary) -> Dictionary:
 	# Version courte dans la bulle (le chiffre et la proposition) ; le détail (noms, remplaçants) se déplie.
 	var court := "%s — je propose %d changement%s pour %s faire souffler." % [titulaires, changes.size(), "s" if changes.size() > 1 else "", "le" if n == 1 else "les"]
 	if changes.size() < n: court = "%s — je propose %d changement%s ; pour les autres, personne de frais au poste." % [titulaires, changes.size(), "s" if changes.size() > 1 else ""]
-	var resultat := _resultat(court, "mise_en_garde", NEUTRE, {"type": "composition", "changements": changes.map(func(c: Dictionary) -> Dictionary: return {"slot": int(c.slot), "playerId": str(c.playerId), "sortant": str(c.sortant)}), "libelle": "Suivre le conseil", "detail": "Fait souffler les titulaires fatigués (tu peux toujours remettre la feuille comme avant)"})
+	var resultat := _resultat(court, "mise_en_garde", NEUTRE, {"type": "composition", "changements": changes.map(func(c: Dictionary) -> Dictionary: return {"slot": int(c.slot), "playerId": str(c.playerId), "sortant": str(c.sortant)}), "libelle": "Suivre le conseil", "detail": "Faire souffler les titulaires fatigués"})
 	resultat["plus"] = texte
 	return resultat
 
@@ -519,6 +610,9 @@ static func fatigue_resume(model: Dictionary) -> Dictionary:
 	var data := fatigue_donnees(model)
 	if data.is_empty(): return {"count": 0, "seuil": 70}
 	return {"count": (data.starters as Array).size(), "seuil": int(_nombre(data.get("threshold"), 70))}
+
+static func _signale_fatigue(model: Dictionary, id: String) -> bool:
+	return fatigue_donnees(model).get("starters", []).any(func(s: Variant) -> bool: return s is Dictionary and str(s.get("playerId", "")) == id)
 
 static func _argument(model: Dictionary, proposal: Dictionary) -> String:
 	var entrant: Dictionary = proposal.entrant
@@ -532,13 +626,14 @@ static func _argument(model: Dictionary, proposal: Dictionary) -> String:
 		if f != null and float(f) < 6.3: raisons.append("tourne à %s de moyenne" % _virgule(float(f)) if raisons.size() > 0 else "%s tourne à %s de moyenne" % [_nom(sortant), _virgule(float(f))])
 		var note_sortant := _note_poste(sortant, int(proposal.numero))
 		if note_sortant + 5 <= _note_poste(entrant, int(proposal.numero)):
-			raisons.append("ne vaut que %d à ce poste" % int(roundf(note_sortant)) if raisons.size() > 0 else "%s ne vaut que %d à ce poste" % [_nom(sortant), int(roundf(note_sortant))])
+			var lettre_s := _lettre_poste(model, sortant, int(proposal.numero))
+			raisons.append("ne vaut que %s à ce poste" % lettre_s if raisons.size() > 0 else "%s ne vaut que %s à ce poste" % [_nom(sortant), lettre_s])
 		if raisons.is_empty(): raisons.append("%s fait le travail" % _nom(sortant))
 	var pour := PackedStringArray()
 	var fe: Variant = forme(model, str(entrant.get("id", "")))
 	if fe != null and float(fe) >= 6.8: pour.append("sort d'un %s" % _virgule(float(fe)))
 	pour.append("est frais (%d %%)" % int(condition(entrant)) if condition(entrant) >= 95 else "est à %d %%" % int(condition(entrant)))
-	pour.append("et vaut %d au poste" % int(roundf(_note_poste(entrant, int(proposal.numero)))))
+	pour.append("et vaut %s au poste" % _lettre_poste(model, entrant, int(proposal.numero)))
 	var texte := ""
 	if sortant.is_empty(): texte = "En %s, la place est vide : %s %s." % [poste, _nom(entrant), " ".join(pour) if pour.size() == 1 else ", ".join(pour.slice(0, pour.size() - 1)) + " " + pour[pour.size() - 1]]
 	else: texte = "En %s, %s, mais %s %s." % [poste, " et ".join(raisons), _nom(entrant), ", ".join(pour.slice(0, pour.size() - 1)) + " " + pour[pour.size() - 1]]
@@ -546,9 +641,25 @@ static func _argument(model: Dictionary, proposal: Dictionary) -> String:
 	elif int(_nombre(entrant.get("age"), 30)) <= AGE_JEUNE: texte = texte.trim_suffix(".") + " ; il est jeune, protège-le."
 	return texte
 
+## Titulaire qui rejoue le jour du match après son protocole commotion (retour depuis 10 jours au plus), ou {}.
+static func retour_commotion(model: Dictionary) -> Dictionary:
+	if not _jour_de_match(model): return {}
+	var today := str(model.get("meta", {}).get("calendarToday", ""))
+	if today.length() != 10: return {}
+	var limite := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(today) - 10 * 86400)
+	for assignment: Variant in model.get("selection", {}).get("slots", []) if model.get("selection") is Dictionary else []:
+		if not assignment is Dictionary or int(_nombre(assignment.get("slot"), 99)) >= 15: continue
+		var person := joueur(model, str(assignment.get("playerId", "")))
+		var c: Variant = person.get("commotion")
+		if c is Dictionary and not c.get("enCours", false) and str(c.get("retour", "")) <= today and str(c.get("retour", "")) >= limite: return person
+	return {}
+
 static func _composition_validee(model: Dictionary, vacant: int) -> Dictionary:
 	if vacant > 0:
 		return _resultat("Il manque encore %d titulaire%s sur la feuille. Complète-la, ou laisse le staff proposer : je regarderai après." % [vacant, "s" if vacant > 1 else ""], "mise_en_garde", NEUTRE)
+	var retour := retour_commotion(model)
+	if not retour.is_empty():
+		return _resultat("%s rejoue après sa commotion : le médecin l'a libéré, protocole complet. Je garderai un œil sur lui au premier impact." % _nom(retour), "approbation", NEUTRE)
 	var low := {}
 	for assignment: Variant in model.get("selection", {}).get("slots", []):
 		if not assignment is Dictionary or int(_nombre(assignment.get("slot"), 99)) >= 15: continue
@@ -573,6 +684,15 @@ static func _moyenne_poste(model: Dictionary, pos: String) -> Variant:
 
 ## Avis sur une cible du marché, à partir de ce que le club en sait (note connue, fourchette observée,
 ## ou rien). {texte, categorie, ton, action {type: "recrutement", verdict: fonce|a_suivre|passe, playerId}}.
+## La piste compte pour le quota du club (JIFF, EQP) et ce quota est menacé (moteur : market[].quota).
+static func _quota_utile(cible: Dictionary) -> bool:
+	var badge: Variant = cible.get("quota")
+	return badge is Dictionary and bool(badge.get("useful", false))
+
+static func _quota_mot(cible: Dictionary) -> String:
+	if not _quota_utile(cible): return ""
+	return "Il compte pour notre quota %s, et il nous en manque. " % str(cible.quota.get("label", "JIFF"))
+
 static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 	var id := str(cible.get("id", ""))
 	var pos := str(cible.get("pos", ""))
@@ -596,34 +716,43 @@ static func recrutement(model: Dictionary, cible: Dictionary) -> Dictionary:
 	if not cible.get("available", true):
 		action.verdict = "passe"
 		return _resultat("%s n'est pas libre de discuter (%s). Passe ton chemin, il y en aura d'autres." % [nom, str(cible.get("reason", "indisponible")).to_lower().trim_suffix(".")] , "mise_en_garde", NEUTRE, action.merged({"libelle": "Passer mon chemin"}))
-	if level == null:
+	var jamais_vu: bool = cible.get("knowledge") is Dictionary and cible.knowledge.get("stage", "") == "unobserved" and cible.knowledge.get("exact", false) != true
+	if level == null or jamais_vu:
 		action.verdict = "a_suivre"
-		return _resultat("Je n'ai jamais vu jouer %s : ni note, ni rapport. Mets-le dans ta liste et envoie un recruteur avant de sortir le chéquier." % nom, "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
+		return _resultat("Je n'ai jamais vu jouer %s : aucun rapport sur lui. Mets-le dans ta liste et envoie un recruteur avant de sortir le chéquier." % nom, "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
 	var ecart: float = float(level) - float(average) if average != null else 0.0
-	var range_text := "%d" % int(bounds.min) if int(bounds.min) == int(bounds.max) else "entre %d et %d" % [int(bounds.min), int(bounds.max)]
+	# Niveau, potentiel et moyenne de notre effectif au poste en lettres (échelle du Niveau, comme à l'écran).
+	var lu := Notation.resume(model, cible, false)
+	var ref := Notation.reference_effectif(model)
+	var range_text := Notation.texte_lettre(int(lu.niveau))
+	var moyenne_lettre := Notation.texte_lettre(Notation.indice(average, ref)) if average != null else "?"
 	var young_promise := age <= 21 and not potential.is_empty() and float(potential.max) >= float(level) + 8
 	if places <= 0:
 		action.verdict = "passe"
 		return _resultat("%s est noté %s, mais l'effectif est plein. Libère une place d'abord, sinon passe ton chemin." % [nom, range_text], "mise_en_garde", NEUTRE, action.merged({"libelle": "Passer mon chemin"}))
 	if too_expensive:
 		action.verdict = "passe"
-		return _resultat("%s demande %s : avec une marge de %s par semaine, c'est trop lourd. Passe ton chemin, on ne finance pas un joueur avec l'argent des ampoules." % [nom, G.salary(salary), G.salary_amount(marge)], "mise_en_garde", NEGATIF, action.merged({"libelle": "Passer mon chemin"}))
+		return _resultat("%s demande %s par semaine : avec une marge de %s par semaine, c'est trop lourd. Passe ton chemin, on ne finance pas un joueur avec l'argent des ampoules." % [nom, G.euros(salary), G.euros(marge)], "mise_en_garde", NEGATIF, action.merged({"libelle": "Passer mon chemin"}))
 	if average != null and ecart >= 3:
 		action.verdict = "fonce"
 		var years := clampi(int(_nombre(cible.get("maxYears"), 2)), 1, 3) if age <= 29 else clampi(int(_nombre(cible.get("minYears"), 1)), 1, 2)
 		action.annees = years
-		var texte := "%s est noté %s, au-dessus de notre moyenne au poste (%d). " % [nom, range_text, int(average)]
+		var texte := "%s est noté %s, au-dessus de notre moyenne au poste (%s). " % [nom, range_text, moyenne_lettre]
 		texte += "Il comble le trou qu'on a là. " if need else ""
+		texte += _quota_mot(cible)
 		texte += "Propose-lui %d an%s à %s, sans surenchérir." % [years, "s" if years > 1 else "", G.salary(salary)]
 		return _resultat(texte, "approbation", POSITIF, action.merged({"libelle": "Suivre le conseil"}))
 	if young_promise:
 		action.verdict = "a_suivre"
-		return _resultat("%s a %d ans et du potentiel (jusqu'à %d). Pas pour jouer demain : suis-le, et ne le presse pas, un jeune qu'on brûle ne repousse pas." % [nom, age, int(potential.max)], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
+		return _resultat("%s a %d ans et du potentiel (jusqu'à %s). Pas pour jouer demain : suis-le, et ne le presse pas, un jeune qu'on brûle ne repousse pas." % [nom, age, Notation.texte_lettre(int(lu.potentiel))], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
 	if need and average != null and ecart >= -2:
 		action.verdict = "a_suivre"
 		return _resultat("%s (%s) ferait un renfort honnête là où on manque. Garde-le dans ta liste, et cherche mieux avant de signer." % [nom, range_text], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
+	if _quota_utile(cible) and average != null and ecart >= -2:
+		action.verdict = "a_suivre"
+		return _resultat("%s (%s) n'est pas un grand renfort, mais il compte pour notre quota %s et il nous en manque. Garde-le dans ta liste." % [nom, range_text, str(cible.quota.get("label", "JIFF"))], "question", NEUTRE, action.merged({"libelle": "Suivre le conseil"}))
 	action.verdict = "passe"
-	var comparaison := " ; notre moyenne au poste est de %d" % int(average) if average != null else ""
+	var comparaison := " ; notre moyenne au poste est %s" % moyenne_lettre if average != null else ""
 	return _resultat("%s est noté %s%s. Il n'apporterait rien de plus : passe ton chemin." % [nom, range_text, comparaison], "mise_en_garde", NEUTRE, action.merged({"libelle": "Passer mon chemin"}))
 
 # --- Humeur du médaillon et moments clés ---------------------------------------------------------------

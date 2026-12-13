@@ -45,7 +45,7 @@ function fabrique(){
  // Calibrage (validé sur 120 matchs : tests/match-stats-realistes.cjs, tableau de la doc).
  const REGLAGES=Object.freeze({
   coursesParMinute:2.95,     // courses non racontées des deux équipes par minute pleinement jouée
-  piedsParMinute:.62,        // coups de pied courants des deux équipes par minute
+  piedsParMinute:.42,        // coups de pied courants des deux équipes par minute (hors coups de pied du journal : .62 avant le jeu au pied réaliste)
   cassure:.036,            // part des courses non racontées qui percent la ligne (franchissement, 22 à 40 m)
   gain:.8,                 // échelle des mètres d'une course ordinaire
   manque:.13,               // part des courses avec un plaquage manqué (défense équilibrée)
@@ -111,7 +111,7 @@ function fabrique(){
   const n=Math.max(0,Math.min(events.length,Number.isInteger(options.borne)?options.borne:events.length));
   const premier=events.find(e=>e?.scene)||events[0]||{};
   const base=String(options.cle||'')+'#'+empreinte(String(premier.text||'')+'|'+JSON.stringify(premier.scene?.on||[]));
-  const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{};
+  const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{},ancienBanc=options.ancienBanc===true;
   const joueurs={},equipes=[0,1].map(()=>({rucks:0,touches:{lancers:0,gagnees:0},melees:{introductions:0,gagnees:0},faitsPossession:0}));
   let on=[[],[]],possession=0,territoire=50,derniereMinute=null,fini=false;
   const exclus=new Map(); // id → minute de retour (Infinity : rouge)
@@ -254,6 +254,8 @@ function fabrique(){
     }
     continue;
    }
+   // Drop réussi (fait du journal sans geste) : 3 points pour le botteur.
+   if(kind==='message'&&e.type==='goal'&&team!==null&&acteur){acteur.j.points+=3;continue}
    if((kind==='goal'||kind==='miss')&&team!==null&&acteur){
     acteur.j.penalitesTentees++;buteur[team]=acteur.id;
     if(kind==='goal'){acteur.j.penalitesReussies++;acteur.j.points+=3}
@@ -261,6 +263,15 @@ function fabrique(){
    }
    if(kind==='turnover'&&team!==null){
     if(acteur)acteur.j.recuperations++;
+    const perdant=dernierPorteur[1-team]&&presents(1-team,min).find(c=>c.id===dernierPorteur[1-team].id)||choisir(presents(1-team,min),poidsCourse(min),r);
+    if(perdant)perdant.j.ballonsPerdus++;
+    continue;
+   }
+   // Ballon injouable (loi 16, maul arrêté) : ballon gagné au contact par la défense, qui obtient la mêlée (camp du fait),
+   // compté comme un ballon récupéré (turnover gagné, comme dans les statistiques pro). Récupérateur non nommé par le
+   // moteur : un joueur présent du camp, surtout un avant (poids des rucks).
+   if(kind==='message'&&s.loi==='injouable'&&team!==null){
+    const gagnant=choisir(presents(team,min),c=>POIDS.rucks[c.poste],r);if(gagnant)gagnant.j.recuperations++;
     const perdant=dernierPorteur[1-team]&&presents(1-team,min).find(c=>c.id===dernierPorteur[1-team].id)||choisir(presents(1-team,min),poidsCourse(min),r);
     if(perdant)perdant.j.ballonsPerdus++;
     continue;
@@ -286,14 +297,27 @@ function fabrique(){
     continue;
    }
    if(kind==='card'&&s.incident===true&&team!==null&&acteur){
-    const rouge=s.card==='red'||s.cause==='red';
+    // Décision de Léo (03/12, choix A) : un 2e jaune (red20 après un jaune du même joueur) compte comme un jaune,
+    // comme sur la feuille d'équipe et dans la presse ; l'exclusion du joueur reste définitive.
+    // Un rouge de 20 minutes donné directement reste un rouge.
+    // Rencontre d'avant le banc v1 (options.ancienBanc) : un rouge de 20 minutes comptait comme un jaune de 10 minutes.
+    const vingt=!ancienBanc&&(s.card==='red20'||s.cause==='red20');
+    // Direct v1 poursuivi par un ancien exécutable : 2e jaune sans marque, reconnu à son texte (rugby.js, giveMatchCard).
+    const secondJaune=vingt&&(s.cause==='second-yellow'||s.cause===undefined&&String(e.text||'').includes('reçoit un second jaune'));
+    const rouge=s.card==='red'||s.cause==='red'||vingt&&!secondJaune;
+    const definitif=rouge||vingt;
     if(rouge)acteur.j.cartonsRouges++;else acteur.j.cartonsJaunes++;
-    exclus.set(acteur.id,rouge?Infinity:min+10);versionExclus++;
+    exclus.set(acteur.id,definitif?Infinity:min+10);versionExclus++;
     // Le carton sanctionne la dernière pénalité de son équipe : elle revient au joueur sanctionné.
     if(dernierePenalite&&dernierePenalite.camp===team&&min-dernierePenalite.minute<=1&&dernierePenalite.j!==acteur.j){dernierePenalite.j.penalitesConcedees--;acteur.j.penalitesConcedees++;dernierePenalite.j=acteur.j}
     continue;
    }
    if(kind==='kick'&&team!==null&&acteur){
+    acteur.j.coupsDePied++;acteur.j.metresAuPied+=Number.isFinite(s.from?.x)&&Number.isFinite(s.to?.x)?Math.abs(s.to.x-s.from.x):25;
+    continue;
+   }
+   // Touche au pied du jeu courant (dégagement, touche trouvée, 50:22) : le botteur est nommé par le moteur.
+   if(kind==='touch'&&['direct-touch','indirect-touch','50-22'].includes(s.cause)&&team!==null&&acteur){
     acteur.j.coupsDePied++;acteur.j.metresAuPied+=Number.isFinite(s.from?.x)&&Number.isFinite(s.to?.x)?Math.abs(s.to.x-s.from.x):25;
     continue;
    }
@@ -361,7 +385,8 @@ function fabrique(){
  }
  // Feuille de ce qui a été montré : les `borne` premiers faits du journal (indice de `normaliser`).
  function feuilleMontree(events,borne,rencontre,lire){
-  return feuilleStatistiques(events,{cle:rencontre,borne,joueurs:attributsDe(rencontre,lire)});
+  const ancienBanc=typeof lire?.ancienBanc==='function'&&lire.ancienBanc()===true;
+  return feuilleStatistiques(events,{cle:rencontre,borne,joueurs:attributsDe(rencontre,lire),ancienBanc});
  }
  // Tableau de bord de l'entracte : les chiffres d'équipe sont ceux de la feuille (somme des joueurs).
  // Les faits du journal (franchissements, en-avant) y sont déjà identiques ; la possession,

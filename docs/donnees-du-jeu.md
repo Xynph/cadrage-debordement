@@ -8,6 +8,22 @@ Les packs importés à la création ou dans les paramètres d'une carrière comm
 
 Les nouvelles carrières communes utilisent les 86 échéances publiées retenues et des durées estimées déterministes pour les 1 506 autres joueurs. Les 1 583 statuts et 1 351 postes non documentés restent estimés. Salaires et trésoreries restent fictifs. Les pages de postes observées le 7 novembre corroborent leur état courant, pas une photographie certaine au 31 octobre ; les dates et précisions figurent dans les preuves. Les calibrations candidates de la PR389 et les dossiers contradictoires restent exclus. Plafond de recrutement historique de 42 et effectifs source de 36 à 65 demeurent des limites documentées ; l'interface affiche le motif lorsque cette limite bloque une offre. Les anciennes carrières, y compris communes sans marqueur documentaire, restent inchangées, sans conversion automatique. Les sections ci-dessous décrivent les étapes antérieures.
 
+## Âges et postes réels — 19 novembre 2026
+
+La base Monde porte déjà l'année de naissance et le poste réels de presque tous
+les joueurs (contrôle du 19/11 contre les collectes privées : 20 années et 168
+postes divergents sur 5 878 joueurs, dont 77 postes français déjà corrigés par la
+fondation d'effectif). `native/engine/world-player-corrections.json` corrige, pour
+les nouvelles carrières Monde, 34 postes et 10 années vérifiés (identifiants
+seulement, aucun nom ; sources et décisions dans le dépôt privé). Un poste corrigé
+garde l'écart du joueur à la référence V12, transposé au poste confirmé, comme
+pour les postes officiels français. Une carrière commencée avant la correction ne
+se recharge plus si l'un de ses joueurs est concerné (carrières de test seulement,
+accord de Léo). Les 5 postes français vérifiés (identifiants `lnr:`) sont portés
+dans la fondation d'effectif (246 postes officiels, source neutre `p3_01` :
+corrections vérifiées du 19/11/2026, dépôt privé) ; les anciennes carrières
+concernées ne se rechargent plus. Restent hors du fichier : 23 postes et 9 années incertains.
+
 ## Noms de la base — 11 novembre 2026
 
 Les 5 878 joueurs et les 2 160 staffs de la base (116 clubs) portent un nom
@@ -21,7 +37,7 @@ qui reste réel sont décrits dans
 
 ## Fiches des clubs du Monde à la création
 
-Le catalogue de création présente une accroche historique originale par club. Le dossier associe l'année de fondation et les meilleurs résultats documentés, jusqu'à la saison 2025–2026, au même identifiant dans la base et dans le pack Rugby Réel. Le jeu emploie les noms de compétitions de l'identité sélectionnée. Le fichier [club-history.json](../native/engine/club-history.json) conserve les sources publiques et privilégie les titres sur le meilleur rang ou le stade atteint en phases finales. Le relevé couvre les compétitions dont les archives ont été vérifiées. Les totaux historiques incertains et les années contradictoires restent absents.
+Le catalogue de création présente une accroche historique originale par club. Le dossier associe l'année de fondation et les meilleurs résultats documentés, jusqu'à la saison 2025–2026, au même identifiant dans la base et dans le pack Rugby Réel. Le jeu emploie les noms de compétitions de l'identité sélectionnée. Le fichier [club-history.json](../native/engine/club-history.json) privilégie les titres sur le meilleur rang ou le stade atteint en phases finales ; sa provenance (liens publics, textes d'origine) est archivée hors de ce dépôt public. Le relevé couvre les compétitions dont les archives ont été vérifiées. Les totaux historiques incertains et les années contradictoires restent absents.
 
 Les atouts et points à renforcer viennent des notes de l’effectif de départ au poste principal. Le dossier compare deux rangs par poste dans le même championnat. Les titulaires correspondent aux joueurs les mieux notés pour le nombre de places dans le XV. Les remplaçants correspondent au groupe suivant, de même taille. Les piliers gauche et droit sont comptés séparément. Une ligne complète passe devant une ligne incomplète. À couverture égale, la somme des notes décide du rang et les égalités partagent la même place. Pour choisir les deux postes affichés, les places manquantes dans le XV priment et le rang des titulaires pèse deux fois celui des remplaçants.
 
@@ -101,6 +117,6 @@ Le catalogue `dist/france-clubs.js` fournit trente identités de jeu originales,
 
 Joueurs, compétences, contrats, objectifs et trésoreries sont générés ou calculés par le moteur fictif. Les salaires affichés sont hebdomadaires ; la saison France emploie 34 semaines comptables. Une promotion de secours humaine coûte 2 500 € par semaine et par joueur, après confirmation ; les renforts IA ont leurs contrats natifs propres. Aucun de ces montants ne représente le budget d'un club réel.
 
-Les soixante photos de villes/stades sont des archives réelles dont les auteurs, pages sources, licences et transformations sont conservés dans `club-atlas-credits.md` et le manifeste de l'atlas, également embarqués dans le ZIP. Les portraits de cette édition sont fictifs, générés par IA et explicitement légendés. Les blasons sont des créations de présentation du jeu. Aucun asset du skin Golden Boy n'est redistribué par cet export.
+Le jeu public montre des vues de villes et de stades inventées (`native/godot/art/territories/`, provenance dans `provenance.json`) ; les photos d’archive réelles ne sont plus dans le dépôt ni dans le jeu depuis le 2 décembre 2026, elles viennent du pack privé importable. Les portraits de cette édition sont fictifs, générés par IA et explicitement légendés. Les blasons sont des créations de présentation du jeu. Aucun asset du skin Golden Boy n'est redistribué par cet export.
 
 Ce lot ne charge ni ne modifie la BDD Rugby Réel, ses identités, postes ou calibrations en cours chez l'autre producteur. Le worker natif accepte les carrières fictives historiques à 14 clubs et les nouvelles France30 ; l'import LNR n'est pas annoncé comme disponible dans cette édition. Les constats BDD de la PR389 restent un chantier distinct.

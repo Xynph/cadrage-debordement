@@ -101,7 +101,8 @@ func run() -> void:
 	check(root.size==Vector2i(1440,900) and root.gui_embed_subwindows,"Viewport initial de gestion 1440×900 et dialogues intégrés explicitement configurés")
 	if app.model.is_empty():finish();return
 	app.timer.stop()
-	await command("new_career",{"club":0,"mode":"common"})
+	# Accord de Léo via le directeur, 30/11 : carrière Monde (les offres de recrutement passent par les affaires, réservées au Monde).
+	await command("new_career",{"club":102,"mode":"world-champ","start":"veille"})
 	trace("meetings.begin")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	trace("meetings.end")
@@ -147,7 +148,8 @@ func run() -> void:
 	app._navigate("Classements");await settle()
 	check(named(app,"OpenArchives") is Button,"Archives accessibles depuis les classements")
 	await activate(named(app,"OpenArchives"))
-	check(texts(named(app,"SeasonArchives")).contains("Aucune saison archivée"),"Nouvelle carrière : état vide explicite")
+	# « La courbe des saisons » (08/12/2026) : à vide, la saison en cours vit et les suivantes sont des fantômes.
+	check(named(app,"ArchiveEnCours")!=null and named(app,"ArchiveFantome_1")!=null,"Nouvelle carrière : saison en cours et saisons fantômes")
 	app._clear_dialogs();await settle()
 	var before:Dictionary=await state()
 	var filename:String=str(app.model.meta.dataDir).path_join("donnees.json")
@@ -248,8 +250,15 @@ func run() -> void:
 		var target_search:LineEdit=named(app,"MarketSearch")
 		target_search.text=str(available_players[0].name)
 		target_search.text_changed.emit(target_search.text);await settle()
-		for candidate:Button in app.body.find_children("*","Button",true,false):
-			if str(candidate.get_meta("player_id",""))==str(available_players[0].id) and candidate.text=="PROPOSER UN CONTRAT":available_offer=candidate;break
+		# Recrutement ouvre son gabarit riche dès 1280 × 720 : l'offre (« OfferRecruitment ») suit la piste sélectionnée.
+		var available_row := named(app,"MarketPlayer_"+str(available_players[0].id).replace(":","_")) as Button
+		if available_row!=null:
+			await activate(available_row)
+			var selected_offer := named(app,"OfferRecruitment") as Button
+			if selected_offer!=null and str(selected_offer.get_meta("player_id",""))==str(available_players[0].id):available_offer=selected_offer
+		else:
+			for candidate:Button in app.body.find_children("*","Button",true,false):
+				if str(candidate.get_meta("player_id",""))==str(available_players[0].id) and candidate.text=="PROPOSER UN CONTRAT":available_offer=candidate;break
 	check(available_offer!=null and not available_offer.disabled,"Le bouton de recrutement respecte la capacité commune reçue du moteur")
 	var market_search:LineEdit=named(app,"MarketSearch")
 	market_search.clear();market_search.text_changed.emit("");await settle()
@@ -292,7 +301,8 @@ func run() -> void:
 	finish()
 func real_market_and_archives() -> void:
 	trace("real-market.start")
-	await command("new_career",{"club":29,"mode":"france"})
+	# Accord de Léo via le directeur, 30/11 : carrière Monde (club 29), mêmes contrôles.
+	await command("new_career",{"club":29,"mode":"world-champ","start":"veille"})
 	trace("meetings.begin")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	trace("meetings.end")
@@ -321,14 +331,22 @@ func real_market_and_archives() -> void:
 		check(offer!=null and str(offer.get_meta("player_id",""))==player_id,"Action d’offre liée à la piste choisie "+str(resolution.x))
 		if offer==null:continue
 		await activate(offer)
-		var dialog:ConfirmationDialog=named(app,"ContractOffer")
-		check(dialog!=null and dialog.size.x<=app.size.x and dialog.size.y<=app.size.y,"Vraie offre bornée "+str(resolution.x))
-		if dialog==null:continue
-		var summary := named(dialog,"OfferSummary") as Label
-		check(dialog.title.ends_with(str(candidate.name)),"L’offre concerne le joueur sélectionné")
-		check(summary!=null and summary.text.contains("acquisition") and summary.text.contains("ajout"),"Recrutement distingue acquisition et ajout hebdomadaire")
+		# Accord de Léo via le directeur, 30/11 : l'offre est l'écran « Contrat avec l'agent » ; mêmes contrôles sur ses pièces.
+		for essai in 20:
+			if named(app,"Transfert_contrat_grille") != null: break
+			while app.waiting: await process_frame
+			await settle()
+		var page := named(app,"RecrutementSubpage_contrat_agent") as Control
+		check(page!=null and Rect2(Vector2.ZERO,Vector2(app.size)).grow(1).encloses(page.get_global_rect()),"Vraie offre bornée "+str(resolution.x))
+		if page==null:continue
+		var nom_offre := named(app,"Transfert_commun_nom")
+		check(nom_offre!=null and str(app.management_ui.get("recrutement_page",{}).get("player_id",""))==player_id,"L’offre concerne le joueur sélectionné")
+		check(named(app,"Transfert_contrat_recap_prime")!=null and named(app,"Transfert_contrat_masse")!=null,"Recrutement distingue acquisition (prime) et ajout hebdomadaire (masse salariale)")
 		await capture("offre-"+str(resolution.x))
-		await activate(dialog.get_cancel_button())
+		# L'offre est une sous-page du Recrutement : « ← Retour » la ferme sans rien envoyer.
+		var retour := named(app,"Transfert_contrat_retour") as Button
+		if retour!=null: retour.pressed.emit()
+		await settle()
 	check(before==await state(),"Vraies offres annulées sans mutation")
 	var file:=FileAccess.open(OS.get_environment("CD_ARCHIVE_FIXTURE"),FileAccess.READ)
 	await command("import",{"text":file.get_as_text()});file.close()
@@ -336,7 +354,8 @@ func real_market_and_archives() -> void:
 	app._navigate("Classements");await settle()
 	await activate(named(app,"OpenArchives"))
 	var names:String=texts(named(app,"SeasonArchives"))
-	check(names.contains("SAISON 2026-2027") and names.contains("rang") and names.contains("Montée(s)"),"Archive réelle S2 : saison, rang et mouvements visibles")
+	# Ancienne sauvegarde (archive sans détail) : la saison, son rang sur la courbe, son classement final.
+	check(names.contains("2026-27") and named(app,"ArchiveRang_1")!=null and names.contains("CLASSEMENT FINAL 2026-2027"),"Archive réelle S2 : saison, rang et classement visibles")
 	await capture("archives-reelles-s2")
 	app._clear_dialogs();await settle()
 	var original:Dictionary=app.model.duplicate(true)

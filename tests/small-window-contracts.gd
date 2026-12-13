@@ -14,6 +14,7 @@ class Host extends Control:
 	func _prepare_dialog(dialog: AcceptDialog, width: int) -> void: Dialogs.prepare(dialog,width,C.GOLD)
 	func _live() -> Dictionary: return {}
 	func _command(_command: String, _payload: Dictionary) -> void: pass
+	func _has_career() -> bool: return false
 	func _set_display_mode(_mode: int) -> void: pass
 var output := OS.get_environment("CD_SMALL_CONTRACT_OUTPUT")
 var reports: Array = []
@@ -47,7 +48,16 @@ func contracts(host: Host) -> void:
 		root.content_scale_size=resolution
 		C.configure(resolution.y,resolution.x)
 		await settle()
-		for recruiting in [true,false]:
+		# Accord de Léo via le directeur, 30/11 : l'offre de recrutement n'est plus cette fenêtre mais l'écran « Contrat avec
+		# l'agent » (transfert_contrat.gd), qu'un hôte réduit ne sait pas construire (route, coque, moteur). Ses contrôles de
+		# géométrie sont repris sur le vrai jeu, mêmes seuils (page entière dans la fenêtre, à 1 px près) :
+		# - godot-transferts-ecrans « Libre : écran Contrat dans la fenêtre » aux cinq mêmes tailles (1280x720 à 2560x1440),
+		#   avec rôles, prime, clause, grille et retour dans la fenêtre ;
+		# - godot-gestion-carnet « Vraie offre bornée » à 1280x800, 1440x900 et 1920x1080 (+ pièces de l'offre) ;
+		# - godot-contract-negotiation « Surface de négociation conçue pour 1440p » (page dans la fenêtre, grille visible) ;
+		# - godot-recrutement-da « Négociation : pièce … affichée » et cibles ≥ 24 px de la page.
+		# La boucle prolongation (recruiting=false) reste inchangée.
+		for recruiting in [false]:
 			var quote := {"available":true,"salary":14200,"fee":125000,"minYears":1,"maxYears":3,"negotiation":{"status":"counter","attempts":1,"salary":14800,"years":3}}
 			var player := {"id":"geometry-contract","name":"Alexandre de Saint-Martin","salary":13500,"contractEnd":2,"renewal":quote}
 			if recruiting: player.merge(quote)
@@ -61,7 +71,9 @@ func contracts(host: Host) -> void:
 			var report := {"frame":rect_data(frame),"frame_overflow":overflow(frame,bounds),"resolution":[resolution.x,resolution.y],"recruiting":recruiting,"dialog":rect_data(dialog_rect),"overflow":overflow(dialog_rect,bounds),"controls":[]}
 			if report.frame_overflow.max()>1: failures.append("dialog frame "+str(resolution)+" "+str(recruiting))
 			if report.overflow.max()>0: failures.append("dialog "+str(resolution)+" "+str(recruiting))
-			for id in ["OfferSalary","OfferYears","ContractUseCounteroffer","OfferSummary","ContractNextAction","ok","cancel"]:
+			# Négociation avec l'agent (idée 18) : prime dans sa ligne du contrat, prochaine étape et reprise de la contre-offre en
+			# pastilles (les anciennes lignes restent construites mais masquées). Devis sans rôles : contrat ouvert d'office.
+			for id in ["OfferSalary","OfferYears","OffreContreOffreLien","NegoLignePrimeLien","OffreEtapeLien","ok","cancel"]:
 				var control: Control = dialog.get_ok_button() if id=="ok" else (dialog.get_cancel_button() if id=="cancel" else dialog.find_child(id,true,false))
 				var scroll := control.get_parent()
 				while scroll != dialog and not scroll is ScrollContainer: scroll=scroll.get_parent()
@@ -79,7 +91,47 @@ func contracts(host: Host) -> void:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png(output.path_join("%dx%d-%s.png" % [resolution.x,resolution.y,"recruit" if recruiting else "renew"]))
 			reports.append(report)
-			dialog.queue_free();await settle()
+			if not recruiting: await prolongation_pieces(dialog,resolution)
+			if is_instance_valid(dialog): dialog.queue_free()
+			await settle()
+
+## Prolongation (négociation avec l'agent, choix A de Léo du 23/11/2026) : budgets, lignes du contrat et agent ; chaque
+## chiffre ouvre sa petite fenêtre visuelle, qu'Échap referme sans fermer l'offre. Toile entière dans la fenêtre, cibles
+## d'au moins 24 px, pas de bande vide sous la toile.
+func prolongation_pieces(dialog: ConfirmationDialog, resolution: Vector2i) -> void:
+	var cle := " " + str(resolution)
+	for id in ["NegoIdentite","NegoMasse","NegoTransferts","NegoLigneSalaire","NegoLigneDuree","NegoLignePrime","NegoAgent","NegoBulle_0"]:
+		if dialog.find_child(id,true,false)==null: failures.append("prolongation piece "+id+cle)
+	var toile := dialog.find_child("OffreVisuelle",true,false) as Control
+	if toile==null: failures.append("prolongation toile"+cle);return
+	var scroll := toile.get_parent()
+	while scroll != dialog and not scroll is ScrollContainer: scroll=scroll.get_parent()
+	if scroll is ScrollContainer: (scroll as ScrollContainer).scroll_vertical=0
+	await settle()
+	var haut_boutons := dialog.get_ok_button().get_global_rect().position.y
+	var bas_toile := toile.get_global_rect().end.y
+	if haut_boutons-bas_toile>48*C.density: failures.append("prolongation bande vide %.0f px%s" % [haut_boutons-bas_toile,cle])
+	if toile.get_global_rect().end.x>dialog.size.x+1: failures.append("prolongation toile tronquée"+cle)
+	if scroll is ScrollContainer and toile.get_global_rect().end.y>(scroll as ScrollContainer).get_global_rect().end.y+1: failures.append("prolongation toile coupée en bas"+cle)
+	var attendus := {"NegoLigneSalaireLien":"OffreFenetreSalaire","NegoLigneDureeLien":"OffreFenetreDuree","NegoLignePrimeLien":"OffreFenetreBudget",
+		"OffreEtapeLien":"OffreFenetreDiscussion","NegoAgentLien":"OffreFenetreDiscussion","NegoMasseLien":"NegoFenetreMasse",
+		"NegoTransfertsLien":"OffreFenetreBudget","NegoTuileEcartLien":"OffreFenetreSalaire","NegoTuileFinLien":"OffreFenetreDuree"}
+	for lien: String in attendus:
+		var bouton := dialog.find_child(lien,true,false) as Button
+		if bouton==null or not bouton.is_visible_in_tree(): failures.append("prolongation "+lien+" absent"+cle);continue
+		if bouton.size.x<C.TARGET_MIN-1 or bouton.size.y<C.TARGET_MIN-1: failures.append("prolongation "+lien+" < 24 px "+str(bouton.size)+cle)
+		bouton.pressed.emit();await settle()
+		var calque := dialog.find_child("OffrePetiteFenetre",true,false)
+		if calque==null or calque.find_child(attendus[lien],true,false)==null: failures.append("prolongation "+lien+" -> "+attendus[lien]+cle);continue
+		var escape := InputEventKey.new();escape.keycode=KEY_ESCAPE;escape.pressed=true;root.push_input(escape,true)
+		escape=escape.duplicate();escape.pressed=false;root.push_input(escape,true)
+		await settle()
+		if dialog.find_child("OffrePetiteFenetre",true,false)!=null: failures.append("prolongation Échap ne ferme pas la petite fenêtre de "+lien+cle)
+		if not is_instance_valid(dialog) or not dialog.visible: failures.append("prolongation Échap ferme l'offre ("+lien+")"+cle);return
+	# Sans petite fenêtre, Échap ferme l'offre.
+	var fin := InputEventKey.new();fin.keycode=KEY_ESCAPE;fin.pressed=true;root.push_input(fin,true)
+	await settle()
+	if is_instance_valid(dialog) and dialog.visible: failures.append("prolongation Échap sans petite fenêtre ne ferme pas l'offre"+cle)
 
 func measure_shared(dialog: AcceptDialog, label: String, ids: Array[String] = [], capture: bool = true) -> void:
 	await settle()
@@ -177,21 +229,27 @@ func contract_focus(dialog: Window, controls: Dictionary) -> String:
 	var focused := dialog.gui_get_focus_owner()
 	if focused==null: return "none"
 	for id in controls:
-		if controls[id]==focused or controls[id].is_ancestor_of(focused): return id
+		# Pièce de l'offre redessinée à chaque saisie : reconnue par son nom.
+		if controls[id] is String:
+			if str(focused.name)==controls[id]: return id
+		elif controls[id]==focused or controls[id].is_ancestor_of(focused): return id
 	return str(focused.get_path())
 
 func open_contract_resize(host: Host) -> void:
 	root.size=Vector2i(2560,1440);root.content_scale_size=root.size
 	C.configure(1440,2560)
 	await settle()
-	var player := {"id":"geometry-resize-contract","name":"Alexandre de Saint-Martin","salary":14200,"available":true,"fee":125000,"minYears":1,"maxYears":3,"negotiation":{"status":"counter","attempts":1,"salary":14800,"years":3}}
-	Negotiation.open(host,player,true)
+	# Accord de Léo via le directeur, 30/11 : la fenêtre de contrat ne sert plus qu'à la prolongation (le recrutement passe par
+	# l'écran « Contrat avec l'agent ») ; même fenêtre, mêmes champs, même devis, mêmes contrôles de redimensionnement.
+	var quote := {"available":true,"salary":14200,"fee":125000,"minYears":1,"maxYears":3,"negotiation":{"status":"counter","attempts":1,"salary":14800,"years":3}}
+	var player := {"id":"geometry-resize-contract","name":"Alexandre de Saint-Martin","salary":13500,"contractEnd":2,"renewal":quote}
+	Negotiation.open(host,player,false)
 	await settle()
 	var dialog := host.find_child("ContractOffer",true,false) as ConfirmationDialog
 	var salary := dialog.find_child("OfferSalary",true,false) as SpinBox
 	var years := dialog.find_child("OfferYears",true,false) as SpinBox
 	var edit := salary.get_line_edit()
-	var controls := {"salary":salary,"years":years,"reuse":dialog.find_child("ContractUseCounteroffer",true,false),"ok":dialog.get_ok_button(),"cancel":dialog.get_cancel_button()}
+	var controls := {"salary":salary,"years":years,"reuse":"OffreContreOffreLien","ok":dialog.get_ok_button(),"cancel":dialog.get_cancel_button()}
 	var dialog_id := dialog.get_instance_id()
 	var salary_id := salary.get_instance_id()
 	var years_id := years.get_instance_id()
@@ -208,7 +266,7 @@ func open_contract_resize(host: Host) -> void:
 		if dialog.get_instance_id()!=dialog_id or salary.get_instance_id()!=salary_id or years.get_instance_id()!=years_id: failures.append("open contract controls recreated during resize")
 		if int(salary.value)!=expected_value or int(years.value)!=3 or edit.text!=expected_text: failures.append("salary draft or duration lost during resize "+str(resolution))
 		if not edit.has_focus(): failures.append("salary keyboard focus lost during resize "+str(resolution))
-		await measure_shared(dialog,"open-contract-resize",["OfferSalary","OfferYears","ContractUseCounteroffer","OfferSummary","ContractNextAction"],false)
+		await measure_shared(dialog,"open-contract-resize",["OfferSalary","OfferYears","OffreContreOffreLien","NegoLignePrimeLien","OffreEtapeLien"],false)
 		state["geometry"]=shared_reports.back()
 		resize_report.stages.append(state)
 		if resolution.x==1280:
@@ -231,5 +289,8 @@ func open_contract_resize(host: Host) -> void:
 			edit.grab_focus()
 			await type_salary(dialog,"19100")
 			expected_value=18900;expected_text="19100"
-	if dialog.size.x!=1540 or dialog.min_size.x!=1540: failures.append("open contract preferred width not restored")
+	# Largeur préférée de la fenêtre de prolongation (Nego.LARGEUR × densité + 70, 1 570 px en 2560×1440) au lieu des 1 540 px
+	# de l'ancienne offre de recrutement (accord de Léo via le directeur, 30/11) : même contrôle, retrouvée exactement.
+	var preferred := roundi(load("res://ui/negociation_agent.gd").LARGEUR * C.density) + 70
+	if dialog.size.x!=preferred or dialog.min_size.x!=preferred: failures.append("open contract preferred width not restored")
 	dialog.queue_free();await settle()

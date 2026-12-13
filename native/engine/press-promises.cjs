@@ -33,7 +33,7 @@ function factory(){
  const KEPT={modeste:{fanTrust:2,mediaTrust:1,boardPressure:-1,trust:1,credibility:2},realiste:{fanTrust:5,mediaTrust:2,boardPressure:-3,trust:3,credibility:5},ambitieux:{fanTrust:8,mediaTrust:3,boardPressure:-5,trust:5,credibility:8},irrealiste:{fanTrust:10,mediaTrust:4,boardPressure:-6,trust:6,credibility:10}};
  const BROKEN={modeste:{fanTrust:-8,mediaTrust:-3,boardPressure:6,trust:-6,credibility:-10},realiste:{fanTrust:-6,mediaTrust:-2,boardPressure:5,trust:-4,credibility:-7},ambitieux:{fanTrust:-5,mediaTrust:-2,boardPressure:4,trust:-3,credibility:-5},irrealiste:{fanTrust:-7,mediaTrust:-4,boardPressure:7,trust:-5,credibility:-9}};
  const GAUGES=['fanTrust','mediaTrust','boardPressure','trust'];
- const QUESTION='Les supporters veulent un chiffre : quel objectif annonces-tu publiquement pour cette saison ?';
+ const QUESTION='Les supporters veulent un cap : quel objectif annoncez-vous publiquement pour cette saison ?';
  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n));
  const effectText=e=>'Supporters '+signed(e.fanTrust)+' · médias '+signed(e.mediaTrust)+' · confiance '+signed(e.trust)+' · pression '+signed(e.boardPressure);
  const ordinal=n=>n===1?'1re':n+'e';
@@ -63,7 +63,7 @@ function factory(){
  const youthCandidates=s=>(s.development?.academy||[]).filter(p=>Number(p.age)>=18).length;
  function youthRealism(n,c){return c>=3*n?'realiste':c>=2*n?'ambitieux':'irrealiste';}
  function label(kind,target){
-  return kind==='rank'?(target===1?'Finir premier de la saison régulière':'Finir dans le top '+target):kind==='europe'?'Qualifier le club en Coupe des champions':kind==='maintien'?'Assurer le maintien':kind==='home_wins'?'Gagner '+target+' matchs à domicile en championnat':'Lancer '+target+' jeunes du centre en équipe première';
+  return kind==='rank'?(target===1?'Finir premier de la saison régulière':'Finir dans le top '+target):kind==='europe'?'Qualifier le club en Coupe continentale Élite':kind==='maintien'?'Assurer le maintien':kind==='home_wins'?'Gagner '+target+' matchs à domicile en championnat':'Lancer '+target+' jeunes du centre en équipe première';
  }
  // Place équivalente (pour comparer avec l'objectif de classement du conseil).
  const rankEquivalent=(kind,target,size)=>kind==='rank'?target:kind==='europe'?EUROPE_PLACE:kind==='maintien'?size-2:null;
@@ -182,7 +182,7 @@ function factory(){
   for(const p of s.pressPromises.promises){
    if(p.status!=='pending'||p.season!==s.season-1||!['europe','maintien'].includes(p.kind))continue;
    const own=clubKey(s,p.club);
-   if(p.kind==='europe'){const pools=s.worldMode?.europe?.champions?.pools;if(!Array.isArray(pools)){p.status='unverified';p.result={value:null,season:s.season,week:weekOf(s)};continue;}const q=pools.flat().includes(own);settleOne(s,p,q?1:0,q,q?'Le club figure au tirage de la Coupe des champions.':'Le club est absent du tirage de la Coupe des champions.');}
+   if(p.kind==='europe'){const pools=s.worldMode?.europe?.champions?.pools;if(!Array.isArray(pools)){p.status='unverified';p.result={value:null,season:s.season,week:weekOf(s)};continue;}const q=pools.flat().includes(own);settleOne(s,p,q?1:0,q,q?'Le club figure au tirage de la Coupe continentale Élite.':'Le club est absent du tirage de la Coupe continentale Élite.');}
    else{const now=leagueOf(s,p.club),before=LEVELS[p.leagueId],after=LEVELS[now];if(!before||!after){p.status='unverified';p.result={value:null,season:s.season,week:weekOf(s)};continue;}const kept=after<=before;settleOne(s,p,after,kept,kept?'Le club reste dans sa division (ou monte).':'Le club est relégué.');}
    n++;
   }
@@ -207,7 +207,7 @@ function factory(){
  function project(){
   if(typeof S==='undefined'||!S)return null;
   const st=state(S),list=st.promises.filter(p=>p.club===S.club||p.status==='pending');
-  const short=p=>p.kind==='rank'?(p.target===1?'Premier':'Top '+p.target):p.kind==='europe'?'Coupe des champions':p.kind==='maintien'?'Maintien':p.kind==='home_wins'?p.target+' succès à domicile':p.target+' jeunes lancés';
+  const short=p=>p.kind==='rank'?(p.target===1?'Premier':'Top '+p.target):p.kind==='europe'?'Coupe continentale Élite':p.kind==='maintien'?'Maintien':p.kind==='home_wins'?p.target+' succès à domicile':p.target+' jeunes lancés';
   const view=p=>({...copy(p),short:short(p),realismLabel:REALISM_LABELS[p.realism],progress:progress(S,p),seasonLabel:seasonLabel(p.season)});
   return {available:world(S),credibility:st.credibility,credibilityLabel:st.credibility>=70?'Parole respectée':st.credibility>=45?'Parole crédible':st.credibility>=25?'Parole fragile':'Parole discréditée',reputationShift:reputationShift(S),active:list.filter(p=>p.status==='pending').map(view),settled:list.filter(p=>p.status!=='pending').slice(-8).reverse().map(view),refusedThisSeason:seasonEntries(S).refused};
  }

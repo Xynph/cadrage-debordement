@@ -8,150 +8,42 @@ const Entry = preload("res://ui/entry_screens.gd")
 const G = preload("res://ui/game_skin.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
-const GREEN = Color("176e49")
+const CreationCanvas = preload("res://ui/immersive08/creation_canvas.gd")
+const GREEN = C.Charte.VERT_FRANC
 
 static func _configure(app: Control) -> void:
 	var window := app.get_window()
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	C.configure(window.size.y,window.size.x)
 
+const Accueil = preload("res://ui/immersive08/accueil_canvas.gd")
+
+## Nom affiché sur l'affiche (le lettrage du logo) ; sert aussi de nom accessible.
+const NOM_JEU := "RUGBY LEGACY 27"
+
 static func home(app: Control) -> Control:
-	_configure(app)
-	var page := Control.new()
-	page.name = "CarnetHome"
-	var photo := C.photo("titre-principal" if BanqueImages.existe("titre-principal") else "entry-ground")
-	page.add_child(photo)
-	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var shading := Gradient.new()
-	shading.set_color(0,Color(C.BG,.98))
-	shading.add_point(.29,Color(C.BG,.86))
-	shading.add_point(.62,Color(C.BG,.15))
-	shading.set_color(shading.get_point_count()-1,Color(C.BG,.46))
-	var ramp := GradientTexture2D.new()
-	ramp.gradient = shading
-	ramp.fill_to = Vector2.RIGHT
-	var veil := TextureRect.new()
-	veil.texture = ramp
-	veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(veil)
-	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var content := Control.new()
-	content.name = "ImmersiveWelcome"
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(content)
-	var reference := Vector2(2560,1440)*C.density
-	page.resized.connect(_fit.bind(page,content,reference))
-	_fit(page,content,reference)
-	var masthead := D.rect(content,Rect2(0,0,2560,166),Color(C.BG,.82))
-	D.photo(masthead,"brand",Rect2(83,22,274,120))
-	D.line(masthead,Vector2(400,48),Vector2(400,114),Color(C.GOLD,.68))
-	D.text(masthead,430,76,"CARRIÈRE DE MANAGER",22,C.GOLD,700,520)
-	D.text(masthead,430,111,"Rugby à XV  /  Édition %s" % OS.get_name(),25,C.IVORY,500,840)
-	D.line(masthead,Vector2(0,165),Vector2(2560,165),Color(C.LINE,.75))
-	D.button(masthead,Rect2(2196,57,278,52),"Crédits",app._credits,false,"info",true,GREEN,"EntryCredits")
-	D.line(content,Vector2(108,490),Vector2(198,490),C.GOLD,3)
-	D.text(content,110,535,"RUGBY LEGACY 27",29,C.GOLD,700,1370)
-	D.text(content,104,664,"Un club. Un territoire.",108,C.IVORY,800,1460)
-	D.text(content,106,775,"Une saison à écrire.",103,C.IVORY,700,1458)
-	D.text(content,112,851,"Prends les rênes. Prépare le XV, fais grandir le club et vis la saison.",29,C.IVORY,400,1400,HORIZONTAL_ALIGNMENT_LEFT,true)
-	var meta: Dictionary = app.model.get("meta",{})
-	var database: Dictionary = app.pack_manager.database("creation")
-	var catalogue: Array = app.pack_manager.creation_catalogue()
-	var next_chip := 112
-	if not catalogue.is_empty():
-		var count := catalogue.filter(func(item: Dictionary): return item.get("playable", true)).size()
-		D.chip(content,Rect2(next_chip,895,270,52),"Monde · %d clubs jouables" % count,C.BLUE).name="EntryWorldCount"
-		next_chip += 284
-	var starting_player_count := int(database.get("startingPlayerCount", database.get("playerCount", 0)))
-	if starting_player_count > 0:
-		D.chip(content,Rect2(next_chip,895,305,52),G.n(starting_player_count)+" joueurs au départ",C.MINT)
-	var club: Dictionary = app.model.get("club") if app.model.get("club") is Dictionary else {}
-	var accent: Color = GREEN if club.is_empty() else app.accent
-	_choices(D.panel(content,Rect2(1642,248,827,1008),"","","","EntryCareerCard"),app,club,meta,accent)
-	D.rect(content,Rect2(0,1332,2560,108),Color(C.BG,.87))
-	D.line(content,Vector2(84,1332),Vector2(2475,1332),Color(C.LINE,.64))
-	D.text(content,88,1399,"APPLICATION %s NATIVE  ·  CARRIÈRE LOCALE" % OS.get_name().to_upper(),23,C.IVORY,600,1180)
-	D.text(content,2468,1399,"RUGBY LEGACY 27",23,C.GOLD,700,340,HORIZONTAL_ALIGNMENT_RIGHT)
-	return page
-
-static func _fit(page: Control, content: Control, reference: Vector2) -> void:
-	if page.size.x<=0 or page.size.y<=0: return
-	var scale := minf(page.size.x/reference.x,page.size.y/reference.y)
-	content.size = reference
-	content.scale = Vector2.ONE*scale
-	content.position = (page.size-reference*scale)/2.0
-
-static func _choices(card: Panel, app: Control, club: Dictionary, meta: Dictionary, accent: Color) -> void:
-	D.text(card,43,58,"OUVRIR LE CARNET",25,C.GOLD,700,737)
-	D.text(card,41,120,"Ton prochain chapitre",48,C.IVORY,700,739)
-	D.line(card,Vector2(42,144),Vector2(785,144),Color(C.LINE,.75))
-	var scroll := ScrollContainer.new()
-	scroll.follow_focus = true
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	card.add_child(scroll)
-	D.place(scroll,Rect2(42,171,743,793))
-	var choices := C.v(15)
-	C.fill(choices)
-	scroll.add_child(choices)
-	if not club.is_empty():
-		var national: bool = app.Immersive.Selections.nation_only(app.model)
-		var team: Dictionary = app.Immersive.Selections.managed_team(app.model)
-		var identity := C.card("",Vector2(0,137))
-		choices.add_child(identity)
-		var row := C.h(24)
-		C.content(identity).add_child(row)
-		row.add_child(app.Immersive.Selections.nation_badge(team, C.px(82)) if national else G.crest(club,C.px(82)))
-		var name := C.v(4)
-		C.fill(name)
-		row.add_child(name)
-		name.add_child(C.label("CARRIÈRE EN COURS",21,C.GOLD,true,700))
-		name.add_child(C.wrap(str(team.get("name", "Sélection")) if national else G.club_name(club),34,C.IVORY,true,700))
-		name.add_child(C.wrap("Saison %s · %s" % [G.season_label(meta.get("season",1)),str(meta.get("roundLabel","Début de saison"))],20,C.MUTED))
-		_action(choices,"Reprendre la carrière",func():app._navigate("Réception"),"EntryResume",accent,true)
-	var locked: bool = app.model.is_empty() or meta.get("recoveryRequired",false)
-	var create := _action(choices,"Nouvelle carrière",func():Entry.begin_creation(app),"EntryNewCareer",accent,club.is_empty())
-	create.disabled = locked or app.catalogue.is_empty()
-	var importing := _action(choices,"Importer une carrière",func():app.open_file(true),"EntryImportCareer",accent)
-	importing.disabled = locked
-	var missing: Array = app.model.get("packs",{}).get("missing",[])
-	var creation_missing := missing.any(func(warning: String): return warning.begins_with("Pack de création absent"))
-	var career_missing := missing.any(func(warning: String): return warning.begins_with("Pack de carrière absent"))
-	var pack_scope := "creation" if club.is_empty() or (creation_missing and not career_missing) else "career"
-	var packs := _action(choices,"Identités et packs",func():app.pack_manager.open(pack_scope),"EntryPacks",accent)
-	packs.disabled = app.model.is_empty()
-	var row := C.h(16)
-	choices.add_child(row)
-	C.fill(_action(row,"Paramètres",app.settings,"EntrySettings",accent))
-	C.fill(_action(row,"Quitter",app.request_quit,"EntryQuit",accent))
-	for warning: String in missing:
-		choices.add_child(C.wrap(warning+" · Réimporte le pack dans Identités et packs.",19,C.ALERT))
-	if meta.get("recoveryRequired",false):
-		choices.add_child(C.wrap("Le profil ne peut pas être chargé. Sa copie sera conservée avant récupération.",21,C.ALERT))
-		_action(choices,"Récupérer le profil",app.recover_profile,"EntryRecover",accent)
-	elif app.connection_error:
-		choices.add_child(C.wrap(app.last_error,21,C.ALERT))
-		_action(choices,"Réessayer la connexion",app.reconnect,"EntryReconnect",accent)
-	elif not app.last_error.is_empty(): choices.add_child(C.wrap(app.last_error,21,C.ALERT))
-	elif app.model.is_empty(): choices.add_child(C.wrap("Ouverture du profil…",21,C.MUTED))
-
-static func _action(parent: Container, caption: String, callback: Callable, id: String, accent: Color, primary: bool = false) -> Button:
-	var action := C.button(caption,callback,primary,accent)
-	action.name = id
-	action.custom_minimum_size.y = C.px(61)
-	action.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	action.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	action.icon = C.icon_texture("arrow",C.IVORY if primary else C.MUTED)
-	action.expand_icon = true
-	action.add_theme_constant_override("icon_max_width",C.px(24))
-	parent.add_child(action)
-	return action
+	return Accueil.home(app, NOM_JEU)
 
 static func workspace(app: Control, page: Control, creation: bool) -> Control:
 	_configure(app)
 	var size := app.get_window().size
-	if not creation or app.pack_manager.creation_mode == "auto":
-		return _editorial_workspace(app, page, creation, size)
+	# Étape « 1 Club » : cadre plein écran propre à l'écran 02 (barre haute, page, pied).
+	if creation and page.has_meta("creation_club_step"):
+		var frame: Control = CreationCanvas.workspace(app, page)
+		_observe_entry_size(app, frame, size, creation)
+		return frame
+	# Étape « 2 Carrière » : cadre à la charte (barre haute arrondie, titre d'écran, trois colonnes).
+	if creation and page.find_child("CreationCareerOptions", true, false) != null:
+		var cadre: Control = load("res://ui/creation_lignes.gd").cadre2(app, page)
+		_observe_entry_size(app, cadre, size, creation)
+		return cadre
+	# Personnalisation : son propre cadre (deux affiches pleine hauteur).
+	if not creation:
+		var packs: Control = load("res://ui/pack_views.gd").cadre(app, page)
+		_observe_entry_size(app, packs, size, creation)
+		return packs
+	if app.pack_manager.creation_mode == "auto":
+		return _editorial_workspace(app, page, size)
 	var compact := size.y < 850
 	var column := C.v(8 if compact else 14)
 	column.name = "ImmersiveCreationWorkspace" if creation else "ImmersiveIdentityWorkspace"
@@ -171,8 +63,8 @@ static func workspace(app: Control, page: Control, creation: bool) -> Control:
 	var divider := 236 if compact else 327
 	D.photo(banner,"brand",Rect2(41,16,162,71) if compact else Rect2(41,34,252,110))
 	D.line(banner,Vector2(divider,19 if compact else 35),Vector2(divider,height-(19 if compact else 39)),Color(C.GOLD,.75))
-	D.text(banner,divider+38,34 if compact else 67,"TA PREMIÈRE SAISON" if creation else "L’ATELIER DES IDENTITÉS",22 if compact else 24,C.GOLD,700,1040)
-	D.text(banner,divider+36,80 if compact else 131,"Prendre les rênes" if creation else "Habiller ton rugby",44 if compact else 57,C.IVORY,700,1050)
+	D.text(banner,divider+38,34 if compact else 67,"TA PREMIÈRE SAISON" if creation else "PERSONNALISATION",22 if compact else 24,C.GOLD,700,1040)
+	D.text(banner,divider+36,80 if compact else 131,"PRENDRE LES RÊNES" if creation else "HABILLER TON RUGBY",44 if compact else 57,C.IVORY,700,1050).add_theme_font_override("font",C.Charte.TITRE_FICHE)
 	D.line(banner,Vector2(0,height-1),Vector2(2560,height-1),C.LINE)
 	var inset := C.margin(38)
 	inset.add_theme_constant_override("margin_top",C.px(6 if compact else 14))
@@ -187,7 +79,7 @@ static func workspace(app: Control, page: Control, creation: bool) -> Control:
 			actions.front().name = "CreationBackHome"
 			actions.back().name = "CreationManagePacks"
 		if app.pack_manager.creation_mode != "auto": _illustrate_preview(page)
-	Legacy.apply(page,GREEN if not app.model.get("club") is Dictionary else app.accent)
+	Legacy.apply(page,GREEN)
 	if creation:
 		if app.pack_manager.creation_mode != "auto":
 			_fit_pagination(page)
@@ -199,15 +91,14 @@ static func workspace(app: Control, page: Control, creation: bool) -> Control:
 	_observe_entry_size(app, column, size, creation)
 	return column
 
-static func _editorial_workspace(app: Control, page: Control, creation: bool, size: Vector2i) -> Control:
+static func _editorial_workspace(app: Control, page: Control, size: Vector2i) -> Control:
 	var shell := PanelContainer.new()
-	shell.name = "ImmersiveCreationWorkspace" if creation else "ImmersiveIdentityWorkspace"
+	shell.name = "ImmersiveCreationWorkspace"
 	Editorial.surface(shell, Editorial.INK, Color.TRANSPARENT, 0)
-	if creation:
-		var ink := C.photo("maquette-onglets-ink", Vector2.ZERO, false)
-		ink.stretch_mode = TextureRect.STRETCH_SCALE
-		ink.modulate.a = .32
-		shell.add_child(ink)
+	var ink := C.photo("maquette-onglets-ink", Vector2.ZERO, false)
+	ink.stretch_mode = TextureRect.STRETCH_SCALE
+	ink.modulate.a = .32
+	shell.add_child(ink)
 	var column := C.v(0)
 	shell.add_child(column)
 	var masthead := PanelContainer.new()
@@ -220,39 +111,40 @@ static func _editorial_workspace(app: Control, page: Control, creation: bool, si
 	# Lettrage de marque : « RUGBY LEGACY 27 » (remplace les anciennes images de maquette à l ancien nom).
 	var wordmark := C.h(8)
 	wordmark.name = "EntryWordmark"
-	wordmark.custom_minimum_size = Vector2(C.px(300 if creation else 250), C.px(48))
-	var wordmark_name := C.label("RUGBY LEGACY", 36 if creation else 30, C.IVORY, true, 800)
+	wordmark.custom_minimum_size = Vector2(C.px(300), C.px(48))
+	var wordmark_name := C.label("RUGBY LEGACY", 36, C.IVORY, true, 800)
 	wordmark_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	wordmark.add_child(wordmark_name)
-	var wordmark_year := C.label("27", 36 if creation else 30, C.GOLD, true, 800)
+	var wordmark_year := C.label("27", 36, C.GOLD, true, 800)
 	wordmark_year.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	wordmark.add_child(wordmark_year)
 	inset.add_child(wordmark)
 	Editorial.divider(rail)
-	var nation_creation := creation and page.find_child("CreationNationalDossier", true, false) != null
-	var step_names := ["01  Réalité", "02  Sélection" if nation_creation else "02  Club", "03  Carrière"]
-	var options_step := creation and page.find_child("CreationCareerOptions", true, false) != null
+	var nation_creation := page.find_child("CreationNationalDossier", true, false) != null
+	# Fil de la création : « 1 Club › 2 Carrière ».
+	var step_names := ["1  Sélection" if nation_creation else "1  Club", "2  Carrière"]
+	var options_step := page.find_child("CreationCareerOptions", true, false) != null
 	for index in step_names.size():
-		var active := index == ((2 if options_step else 1) if creation else 0)
+		var active := index == (1 if options_step else 0)
 		var step := C.v(5)
 		step.alignment = BoxContainer.ALIGNMENT_CENTER
 		rail.add_child(step)
-		step.add_child(C.label(step_names[index], 29 if creation else 25, Editorial.RAIL_GOLD if creation and active else C.IVORY, creation, 700 if active else 600))
+		step.add_child(C.label(step_names[index], 29, Editorial.RAIL_GOLD if active else C.IVORY, true, 700 if active else 600))
 		var underline := ColorRect.new()
 		underline.color = Editorial.BRASS if active else Color.TRANSPARENT
 		underline.custom_minimum_size.y = 2
 		step.add_child(underline)
 	var banner := Control.new()
 	# Options de carrière : bandeau resserré, la page tient sans défilement en 1920×1080.
-	banner.custom_minimum_size.y = clampf(size.y * .07, 52, 120) if options_step else clampf(size.y * (.128 if creation else .15), 88, 215)
+	banner.custom_minimum_size.y = clampf(size.y * .07, 52, 120) if options_step else clampf(size.y * .128, 88, 215)
 	column.add_child(banner)
-	var photo := C.photo(("titre-nouvelle-carriere" if BanqueImages.existe("titre-nouvelle-carriere") else "maquette-onglets-banner") if creation else "maquette-reality-banner", Vector2.ZERO, true, .5)
+	var photo := C.photo("titre-nouvelle-carriere" if BanqueImages.existe("titre-nouvelle-carriere") else "maquette-onglets-banner", Vector2.ZERO, true, .5)
 	banner.add_child(photo)
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	photo.anchor_left = 0.0 if creation else .31
+	photo.anchor_left = 0.0
 	var gradient := Gradient.new()
-	gradient.colors = PackedColorArray([Color(Editorial.INK, .72), Color(Editorial.INK, .44), Color(Editorial.INK, 0.0)]) if creation else PackedColorArray([Editorial.INK, Editorial.INK, Color(Editorial.INK, 0.0)])
-	gradient.offsets = PackedFloat32Array([0.0, .16 if creation else .32, .43 if creation else .56])
+	gradient.colors = PackedColorArray([Color(Editorial.INK, .72), Color(Editorial.INK, .44), Color(Editorial.INK, 0.0)])
+	gradient.offsets = PackedFloat32Array([0.0, .16, .43])
 	var shade_texture := GradientTexture2D.new()
 	shade_texture.gradient = gradient
 	var shade := TextureRect.new()
@@ -261,53 +153,51 @@ static func _editorial_workspace(app: Control, page: Control, creation: bool, si
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var padding := C.margin(57 if creation else 48)
+	var padding := C.margin(57)
 	padding.add_theme_constant_override("margin_top", C.px(12 if options_step else 30))
 	padding.add_theme_constant_override("margin_bottom", C.px(12 if options_step else 30))
 	banner.add_child(padding)
 	padding.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var header := C.h(29)
 	padding.add_child(header)
-	if not creation:
-		var marker := ColorRect.new()
-		marker.color = Editorial.BRASS
-		marker.custom_minimum_size.x = maxi(2, C.px(4))
-		header.add_child(marker)
 	var heading := C.v(0)
 	heading.alignment = BoxContainer.ALIGNMENT_CENTER
 	C.fill(heading)
 	header.add_child(heading)
-	if creation:
-		heading.add_child(C.label("Options de carrière" if options_step else "Choisir sa sélection" if nation_creation else "Choisir son club", 58 if options_step else 74, C.IVORY, true, 700))
-		var underline := ColorRect.new()
-		underline.color = Editorial.RAIL_GOLD
-		underline.custom_minimum_size = Vector2(C.px(100), C.px(4 if options_step else 5))
-		underline.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		heading.add_child(underline)
-	else:
-		heading.add_child(Editorial.sans_heading("Choisir sa réalité", 53))
-		heading.add_child(C.wrap("Sélectionne la réalité de jeu pour ta prochaine carrière.", 25, C.IVORY))
+	heading.add_child(C.label("Options de carrière" if options_step else "Choisir sa sélection" if nation_creation else "Choisir son club", 58 if options_step else 74, C.IVORY, true, 700))
+	var title_line := ColorRect.new()
+	title_line.color = Editorial.RAIL_GOLD
+	title_line.custom_minimum_size = Vector2(C.px(100), C.px(4 if options_step else 5))
+	title_line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	heading.add_child(title_line)
 	column.add_child(C.rule())
-	var body := C.margin(21 if creation else 27)
+	var body := C.margin(21)
 	C.fill(body, true)
 	column.add_child(body)
 	body.add_child(page)
-	if creation:
-		var tools := page.get_child(0) as HBoxContainer
-		var buttons := tools.find_children("*", "Button", false, false)
-		if buttons.size() >= 2:
-			buttons.front().name = "CreationBackHome"
-			buttons.back().name = "CreationManagePacks"
-		if size.x >= 1480:
-			page.remove_child(tools)
-			rail.add_child(C.fill(Control.new()))
-			tools.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			rail.add_child(tools)
-			var edge := Control.new()
-			edge.custom_minimum_size.x = C.px(15)
-			rail.add_child(edge)
+	var tools := page.get_child(0) as HBoxContainer
+	var buttons := tools.find_children("*", "Button", false, false)
+	if buttons.size() >= 2:
+		buttons.front().name = "CreationBackHome"
+		buttons.back().name = "CreationManagePacks"
+	var wide := size.x >= 1480
+	if wide: page.remove_child(tools)
+	rail.add_child(C.fill(Control.new()))
+	# Gabi (« Gabi · ? » et « Visite ») vit dans le bandeau du haut, jamais sur la barre des championnats.
+	var slot := Control.new()
+	slot.name = "CreationGabiSlot"
+	slot.custom_minimum_size = Vector2(150, 34)
+	slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.add_child(slot)
+	if wide:
+		tools.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rail.add_child(tools)
+	var edge := Control.new()
+	edge.custom_minimum_size.x = C.px(15)
+	rail.add_child(edge)
 	Legacy.apply(page, Editorial.BRASS)
-	_observe_entry_size(app, shell, size, creation)
+	_observe_entry_size(app, shell, size, true)
 	return shell
 
 static func _observe_entry_size(app: Control, workspace: Control, built_size: Vector2i, creation: bool) -> void:

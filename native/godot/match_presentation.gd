@@ -4,13 +4,34 @@ extends RefCounted
 ## are clamped, never stretched. Source locomotion supplies the swing phases;
 ## short ground-support locks reduce visible skating without moving any actor.
 
+## Hauteur de la tête de l'ancien athlète de 1,90 m (os Head au repos, en mètres) : les places des
+## regroupements (match_gestes.gd) sont calées sur ce corps.
+const HAUTEUR_TETE_REFERENCE := 1.66
+
 static func rig_for(model: Node3D) -> Skeleton3D:
 	for child in model.find_children("*", "Skeleton3D", true, false):
 		return child as Skeleton3D
 	return null
 
+## Porteur désigné par place (slot) quand la scène n'en nomme pas : mêlée = demi de mêlée (qui
+## introduit) puis n°8 ; mise en place de touche = talonneur lanceur sur la ligne, à défaut le
+## sauteur (même 2e ligne que match_gestes.gd, n° 5 puis n° 4) puis le demi. Après le lancer, la
+## touche gagnée suit le porteur que le moteur désigne (sauteur, puis demi ou ballon porté).
+const PORTEURS_PAR_PLACE := {"scrum": [8, 7], "lineout": [1, 4, 3, 8]}
+
 static func carrier_id(scene: Dictionary) -> String:
-	if str(scene.get("kind", "")) not in ["carry", "reception", "turnover", "setpiece-win", "setpiece-loss"]:
+	var kind := str(scene.get("kind", ""))
+	if PORTEURS_PAR_PLACE.has(kind):
+		var camp := int(scene.get("possession", scene.get("team", -2)))
+		for slot: int in PORTEURS_PAR_PLACE[kind]:
+			for player: Dictionary in scene.get("players", []):
+				if int(player.get("side", -1)) == camp and int(player.get("slot", -1)) == slot:
+					return str(player.get("id", ""))
+		return ""
+	# Coup de pied de jeu : le joueur nommé au point de chute reçoit le ballon dans les mains.
+	if kind == "kick":
+		return str(scene.get("receiver", ""))
+	if kind not in ["carry", "reception", "turnover", "setpiece-win", "setpiece-loss", "quick-tap"]:
 		return ""
 	for player: Dictionary in scene.get("players", []):
 		if player.get("featured", false) and int(player.get("side", -1)) == int(scene.get("possession", -2)):

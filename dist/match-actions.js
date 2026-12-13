@@ -1,8 +1,12 @@
 'use strict';
 // Structured action facts are recorded by the engine, never inferred from prose.
 // Optional facts already known to the caller (no draw, no state change): why the ball left play
-// or was made dead, the colour of a card, the try's origin and whether it was converted, the tackler of a carry.
-const ACTION_CAUSES={touch:['carry-touch','indirect-touch','direct-touch','penalty-touch','50-22','missed-goal-touch','period-end'],ingoal:['held-up','attacking-kick-grounded','ingoal-knock-on','kick-dead','defender-grounded'],'hand-fault':['knock-on','forward-pass'],penalty:['offside','ruck','holding','obstruction','dangerous','scrum','maul','not-release','sealing']};
+// or was made dead, the colour of a card, the try's origin and whether it was converted, the tackler of a carry,
+// the player who takes a kick in open play (`receiver`: receiver or kicker's team-mate, at the landing point in 2D/3D).
+// card : second jaune (banc v1, écrit par giveMatchCard) ; le distingue d'un rouge de 20 minutes direct.
+const ACTION_CAUSES={card:['second-yellow'],touch:['carry-touch','indirect-touch','direct-touch','penalty-touch','50-22','missed-goal-touch','period-end'],ingoal:['held-up','attacking-kick-grounded','ingoal-knock-on','kick-dead','defender-grounded'],'hand-fault':['knock-on','forward-pass'],penalty:['offside','ruck','holding','obstruction','dangerous','scrum','maul','not-release','sealing']};
+// Lois du jeu (dist/restarts.js, bloc LOIS) : `loi` nomme le fait, sans le déduire du texte (match 3D : gestes de l'arbitre et du botteur).
+const ACTION_LOIS=['coup-franc','coup-franc-joue','essai-penalite','drop-tente','drop-rate','drop-reussi','injouable'];
 const ACTION_CARDS=['yellow','red20','red'],ACTION_TRY_ORIGINS=['open','maul','scrum'];
 const ACTION_KINDS=['message','carry','turnover','scrum','lineout','setpiece-win','setpiece-loss','kick','kickoff','drop22','goalLine','reception','touch','hand-fault','quick-tap','try','goal','miss','penalty','advantage','card','sub','tactic','break','end','ingoal'];
 const ACTION_LABELS={message:'Jeu courant',carry:'Progression',turnover:'Récupération',scrum:'Mêlée',lineout:'Touche','setpiece-win':'Ballon conservé','setpiece-loss':'Ballon récupéré',kick:'Jeu au pied',kickoff:'Renvoi au centre',drop22:'Renvoi aux 22',goalLine:'Renvoi sur la ligne',reception:'Réception',touch:'Sortie en touche','hand-fault':'Faute de main','quick-tap':'Pénalité jouée à la main',try:'Essai',goal:'Pénalité réussie',miss:'Tir manqué',penalty:'Pénalité',advantage:'Avantage',card:'Discipline',sub:'Remplacement',tactic:'Consigne',break:'Mi-temps',end:'Fin du match',ingoal:'En-but'};
@@ -79,6 +83,33 @@ function staffRolePlayer(l,side,role){
  if(role==='pied')return [...on.filter(p=>p.fam>=4)].sort((a,b)=>skill(b,'kick',true)-skill(a,'kick',true))[0]||null;
  return null;
 }
+// Rôles en direct (fenêtre Équipe, onglet Rôles) : le manager change son buteur, son buteur de secours, son
+// lanceur et son botteur pendant le match, parmi les joueurs sur le terrain. Seulement pour les rencontres à
+// désignations (`playerRolesVersion`). Aucun tirage : le choix suivant du moteur lit la nouvelle désignation.
+function setPlayerRoleLive(l,role,id){
+ if(!playerRolesRules(l)||l.finished||l.userSide<0||!Object.hasOwn(PLAYER_ROLES,role))return false;
+ const side=l.userSide,roles={...(l.playerRoles[side]||{})};
+ if(id===null)delete roles[role];
+ else{if(typeof id!=='string'||!activePlayers(l,side).some(p=>p.id===id))return false;roles[role]=id}
+ if(roles.secours&&roles.secours===roles.buteur)delete roles.secours;
+ l.playerRoles[side]=roles;
+ return true;
+}
+function playerRolesLive(l){
+ if(!playerRolesRules(l)||l.userSide<0)return null;
+ const side=l.userSide,on=activePlayers(l,side),fit=fitArrete(l),slot=id=>l.sheets[side].on.indexOf(id);
+ const brief=(p,k)=>p?{id:p.id,name:p.name,pos:p.pos,num:slot(p.id)+1,value:Math.round(skill(p,k,k==='lineout'?fit:true))}:null;
+ const roles=Object.entries(PLAYER_ROLES).map(([id,[label,k]])=>{
+  // Buteur de secours : le staff prend le meilleur après le buteur en charge (jamais le même joueur).
+  const premier=id==='secours'?goalKicker(l,side):null,sansPremier=on.filter(p=>p.id!==premier?.id);
+  const designe=designatedPlayer(l,side,id),staff=id!=='secours'?staffRolePlayer(l,side,id):staffJudgementRules(l)?judgedBest(l,side,sansPremier,'goal'):chooseScorer(S.clubs[l.pair[side]],sansPremier.map(p=>p.id),l);
+  const pool=id==='pied'?on.filter(p=>p.fam>=4):id==='lanceur'?on.filter(p=>p.fam<=3):id==='secours'?sansPremier:on;
+  const candidats=[...pool].sort((a,b)=>skill(b,k,true)-skill(a,k,true)).slice(0,5);
+  if(designe&&!candidats.some(p=>p.id===designe.id))candidats.push(designe);
+  return {id,label,attribut:ATTR[k]||k,designe:brief(designe,k),staff:brief(staff,k),enJeu:brief(id==='buteur'?goalKicker(l,side):designe||staff,k),candidats:candidats.map(p=>brief(p,k))};
+ });
+ return {roles};
+}
 // Buteur d'une tentative : le buteur désigné, à défaut le buteur de secours, à défaut le choix du staff.
 function goalKicker(l,side){return designatedPlayer(l,side,'buteur')||designatedPlayer(l,side,'secours')||staffRolePlayer(l,side,'buteur')}
 // Écart de réussite en touche dû au lanceur désigné (0 sans désignation : calcul d'avant).
@@ -150,9 +181,11 @@ const STAFF_JUDGEMENT={
  // Poids en points de note au poste au niveau minimal, nul à `seuil` ; ×`adversaire` pour l'expérience avant un
  // derby ou contre plus fort. Le staff apprend à connaître un joueur : erreur et penchant diminuent de
  // `apprentissage` par match joué (au moins `minutes`) sous ses ordres, jusqu'à `plancher`. Avis affiché :
- // au plus `max` conseils, écart perçu d'au moins `ecart` points, fraîcheur citée à `fraicheur` points de condition.
+ // au plus `max` conseils, écart perçu d'au moins `ecart` points, fraîcheur citée à `fraicheur` points de condition,
+ // jamais un joueur sous `formeMin` % de condition (décision du 02/12/2026), ni un joueur sous `frais` % à la place d'un
+ // titulaire frais (`frais` : aussi la condition minimale d'un remplaçant proposé par le conseil de fatigue).
  composition:{seuil:70,penchant:7,penchants:['experience','forme'],adversaire:1.5,apprentissage:.06,plancher:.4,minutes:20,
-  avis:{max:4,ecart:1.5,fraicheur:10,forme:6.5,formeBasse:5.8}}
+  avis:{max:4,ecart:1.5,fraicheur:10,forme:6.5,formeBasse:5.8,formeMin:70,frais:75}}
 };
 const SJ_SPECIALITES={avants:/avant|melee|scrum|touche|line.?out|forward|conquete/,arrieres:/arriere|attaque|attack|back|jeu au pied|kick|trois.quarts|3\/4/};
 function sjHash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
@@ -213,7 +246,7 @@ function perceivedRoleValue(clubId,judges,p,key,l=null){
 }
 // Valeur réelle (mesures et tests) : vraie note, confiance et vrai sang-froid, mêmes poids.
 function trueRoleValue(p,key,l=null){let v=skill(p,key,true);if(key==='goal'){const C=STAFF_JUDGEMENT.confiance,F=STAFF_JUDGEMENT.sangFroid;v+=goalConfidence(p,l)*C.jugement+(sangFroid(p)-F.neutre)*F.choix}return v}
-function judgedOrder(clubId,judges,players,key,l=null){return [...players].map(p=>[p,perceivedRoleValue(clubId,judges,p,key,l)]).sort((a,b)=>b[1]-a[1]||(String(a[0].id)<String(b[0].id)?-1:1)).map(x=>x[0])}
+function judgedOrder(clubId,judges,players,key,l=null){if(key==='goal')players=buteursPossibles(players);return [...players].map(p=>[p,perceivedRoleValue(clubId,judges,p,key,l)]).sort((a,b)=>b[1]-a[1]||(String(a[0].id)<String(b[0].id)?-1:1)).map(x=>x[0])}
 function judgedBest(l,side,players,key){return judgedOrder(l.pair[side],l.staffJudges[side],players,key,l)[0]||null}
 function initializeStaffJudgement(l){
  if(!STAFF_JUDGEMENT_RULES)return;
@@ -293,7 +326,7 @@ function staffKnowledge(j,p){const C=STAFF_JUDGEMENT.composition,e=staffJudgemen
 // Contexte du prochain match du manager : derby ou adversaire plus fort (moyenne des 15 meilleures notes).
 function sheetContext(){
  try{const pair=typeof nextMatch==='function'?nextMatch():null;if(!pair)return {adversaire:false};const opp=S.clubs[pair[0]===S.club?pair[1]:pair[0]];if(!opp)return {adversaire:false};
-  const top=c=>[...(c.players||[])].map(p=>p.rating||0).sort((a,b)=>b-a).slice(0,15).reduce((a,b)=>a+b,0)/15;
+  const top=c=>[...(c.players||[])].map(p=>niveauMatch(p)).sort((a,b)=>b-a).slice(0,15).reduce((a,b)=>a+b,0)/15;
   const derby=typeof isDerby==='function'&&isDerby(S,S.club,opp.id);return {adversaire:!!derby||top(opp)>top(club())+2,derby:!!derby,name:opp.name}}catch(e){return {adversaire:false}}
 }
 // Parts de la perception d'un joueur à une famille de poste (club du manager) : erreur et penchant, déjà pondérés
@@ -307,12 +340,47 @@ function perceivedParts(judges,p,f=p.fam){
 // Perception d'un joueur pour la feuille de match (lot 3). La perception ne change que l'ordre de préférence,
 // jamais l'admissibilité : buildSheet garde ses filtres (blessure, poste).
 function perceivedFit(judges,p,f=p.fam){const x=perceivedParts(judges,p,f);return fitScore(p,f)+x.erreur+x.penchant}
+// Note d'un joueur à un maillot du XV vue par le staff du manager : la même pour son avis sur la feuille et pour le
+// conseil de fatigue (position-aptitudes.cjs), qui ne peuvent donc pas classer deux joueurs à l'envers.
+function staffSlotNote(judges,p,slot){return judges?perceivedFit(judges,p,FAMILIES[slot]):fitScore(p,FAMILIES[slot])}
 // Fin de match : chaque joueur du manager qui a joué assez longtemps est mieux connu du membre qui le juge.
 function learnStaffJudgement(l,st){
  const side=l.pair.indexOf(S.club),judges=l.staffJudges?.[side],sh=l.sheets?.[side];if(side<0||!judges||!sh)return;
  const C=STAFF_JUDGEMENT.composition;st.connu=st.connu||{};
  for(const p of S.clubs[S.club]?.players||[]){if((sh.minutes?.[p.id]||0)<C.minutes)continue;const tag=judgeTag(p.fam<=3?judges.avants:judges.arrieres),e=st.connu[p.id];
   st.connu[p.id]=[tag,Math.min(99,(Array.isArray(e)&&e[0]===tag?e[1]:0)+1)]}
+}
+// Règles communes à l'avis du staff et à la bulle de composition de Gabi, pour qu'ils ne contredisent pas le conseil
+// de fatigue : peut-on proposer `x` à la place de `y` à la place `i` de la feuille `mine` ? Jamais un joueur entamé ;
+// au XV, pas de dépanneur à la place d'un spécialiste du maillot ni d'échange qui rendrait la feuille illégale ; au
+// maillot d'un titulaire à faire souffler, le joueur du conseil ou personne ; et le joueur que le conseil destine à un
+// maillot n'est pas envoyé ailleurs.
+function staffSheetRules(own,mine){
+ const A=STAFF_JUDGEMENT.composition.avis,aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null;
+ const repos=aptitudes?aptitudes.fatigueAdvice(own,S.lineup,S.reserves,A.formeMin):null,fatigues=new Set(repos?.starters.map(s=>s.slot));
+ const prevu=new Map(repos?.changes.map(c=>[c.slot,c.playerId])),entrants=new Set(prevu.values());
+ const admis=(x,y,i)=>{
+  if(x.condition<A.formeMin||x.condition<A.frais&&y.condition>=A.frais)return false;
+  if(fatigues.has(i)?prevu.get(i)!==x.id:entrants.has(x.id))return false;
+  return !(i<15&&aptitudes&&(aptitudes.specialiste(y,i)&&!aptitudes.specialiste(x,i)||!aptitudes.echange(own,mine,i,x.id)));
+ };
+ return {aptitudes,fatigues,prevu,admis};
+}
+// Pour la bulle de composition de Gabi (selection.slots[].mieuxIds) : à chaque maillot du XV, les joueurs que le staff
+// place devant le titulaire, dans le même ordre que le conseil de fatigue (spécialiste du maillot d'abord, puis sa
+// note) ; au maillot d'un titulaire à faire souffler, le seul joueur du conseil. Aucune note n'est publiée.
+function staffSheetBetter(){
+ if(!STAFF_JUDGEMENT_RULES||!S||S.live||S.phase==='ended')return null;
+ const own=club(),judges=staffSheetJudges(own);if(!judges)return null;
+ const {aptitudes,fatigues,prevu,admis}=staffSheetRules(own,[...S.lineup,...S.reserves]),on=new Set(S.lineup),spec=(p,i)=>!!aptitudes&&aptitudes.specialiste(p,i);
+ const doublons=typeof nativeSystems!=='undefined'?nativeSystems.domain('doublons'):null;
+ const bleus=new Set((doublons?.project().players||[]).filter(p=>p.mustRest).map(p=>p.id));
+ return S.lineup.map((id,i)=>{
+  const y=own.players.find(p=>p.id===id);if(!y)return null;
+  if(fatigues.has(i))return prevu.has(i)?[prevu.get(i)]:[];
+  const note=staffSlotNote(judges,y,i),natif=spec(y,i);
+  return own.players.filter(x=>clubMatchEligible(x)&&!on.has(x.id)&&!bleus.has(x.id)&&slotEligible(x,i)&&(!aptitudes||aptitudes.rating(x,i)>=40)&&(spec(x,i)!==natif?!natif:staffSlotNote(judges,x,i)>note)&&admis(x,y,i)).map(x=>x.id);
+ });
 }
 // Avis du staff sur la feuille du manager : feuille que le staff composerait (sa perception, sans les choix du
 // manager) comparée à la feuille actuelle, poste par poste. Seulement les postes litigieux (écart perçu), avec
@@ -323,10 +391,11 @@ function staffSheetAdvice(){
  const A=STAFF_JUDGEMENT.composition.avis,staff=buildSheet(own),mine=[...S.lineup,...S.reserves],theirs=[...staff.lineup,...staff.bench],xv=new Set(S.lineup.filter(Boolean));
  const P=id=>own.players.find(p=>p.id===id),cond=p=>Math.round(p.condition);
  const de=n=>(/^[aeiouyhàâéèêîôû]/i.test(n)?'d’':'de ')+n;const who=j=>j?.name?`Ton ${String(j.roleLabel||'adjoint').toLowerCase()}, ${j.name},`:'Ton staff';
- const conseils=[];
+ const conseils=[],{admis}=staffSheetRules(own,mine);
  for(let i=0;i<23;i++){
   const x=P(theirs[i]),y=P(mine[i]);if(!x||!y||x.id===y.id)continue;
   if(i<15?xv.has(x.id):mine.includes(x.id))continue;
+  if(!admis(x,y,i))continue;
   const f=i<15?FAMILIES[i]:x.fam,px=perceivedParts(judges,x,f),py=perceivedParts(judges,y,f);
   const ecart=perceivedFit(judges,x,f)-perceivedFit(judges,y,f);if(ecart<A.ecart)continue;
   const ctx=judges.ctx||{},bias=px.penchant-py.penchant;let raison,motif;
@@ -372,7 +441,7 @@ function captureMatchAction(l,type,meta={}){
  const neutral=['message','card','sub','tactic','break','end','advantage'].includes(kind);
  const base={x:neutral&&prior?prior.to.x:l.territory,y:prior?.to.y??35};
  const from={...(meta.from||base)},to={...(meta.to||from)};
- return {v:1,kind,team,...(meta.move?{move:meta.move}:{}),...(ACTION_CAUSES[kind]?.includes(meta.cause)?{cause:meta.cause}:{}),...(kind==='card'&&ACTION_CARDS.includes(meta.card)?{card:meta.card}:{}),...(kind==='try'&&ACTION_TRY_ORIGINS.includes(meta.origin)&&typeof meta.conversion==='boolean'?{origin:meta.origin,conversion:meta.conversion}:{}),...(kind==='carry'&&meta.tackler!=null?{tackler:meta.tackler}:{}),style:effectiveAttack(l,team),...(tacticalRules(l)?{plans:{attack:[0,1].map(side=>effectiveAttack(l,side)),defence:[0,1].map(side=>effectiveDefence(l,side))}}:{}),incident:meta.incident===true,possession:meta.possession??l.possession,actor:meta.actor??null,from,to,score:[...l.score],tries:[...l.tries],on:l.sheets.map((sh,side)=>{const active=new Set(activePlayers(l,side).map(p=>p.id));return sh.on.map(id=>active.has(id)?id:null)}),period:l.flow?.period||(l.minute>40?2:1)};
+ return {v:1,kind,team,...(meta.move?{move:meta.move}:{}),...(ACTION_CAUSES[kind]?.includes(meta.cause)?{cause:meta.cause}:{}),...(ACTION_LOIS.includes(meta.loi)?{loi:meta.loi}:{}),...(meta.detail!==undefined&&typeof arbitrageDetailValide==='function'&&arbitrageDetailValide(kind,meta.detail)?{detail:meta.detail}:{}),...(kind==='card'&&ACTION_CARDS.includes(meta.card)?{card:meta.card}:{}),...(kind==='try'&&ACTION_TRY_ORIGINS.includes(meta.origin)&&typeof meta.conversion==='boolean'?{origin:meta.origin,conversion:meta.conversion}:{}),...(kind==='carry'&&meta.tackler!=null?{tackler:meta.tackler}:{}),...(kind==='kick'&&meta.receiver!=null?{receiver:meta.receiver}:{}),style:effectiveAttack(l,team),...(tacticalRules(l)?{plans:{attack:[0,1].map(side=>effectiveAttack(l,side)),defence:[0,1].map(side=>effectiveDefence(l,side))}}:{}),incident:meta.incident===true,possession:meta.possession??l.possession,actor:meta.actor??null,from,to,score:[...l.score],tries:[...l.tries],on:l.sheets.map((sh,side)=>{const active=new Set(activePlayers(l,side).map(p=>p.id));return sh.on.map(id=>active.has(id)?id:null)}),period:l.flow?.period||(l.minute>40?2:1)};
 }
 function playback(l){l=l.visualSource||l;let p=MATCH_PLAYBACK.get(l);if(!p){p={cursor:l.events.length-1,stop:false};MATCH_PLAYBACK.set(l,p)}return p}
 function presentationPending(l){l=l.visualSource||l;return playback(l).cursor<l.events.length-1}

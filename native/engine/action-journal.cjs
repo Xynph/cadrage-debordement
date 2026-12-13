@@ -10,7 +10,64 @@
 // Format (une valeur JSON par ligne, terminée par « \n ») :
 //   {"journal":1,"base":"<sha256 du donnees.json auquel le journal s'applique>"}          en-tête
 //   {"c":"set_tactics","p":{…},"k":<horloge>,"s":<graine avant>,"e":<graine après>}       action
+//   renvoiScoreVersion sur une action : version du renvoi des rencontres mises au calendrier et des matchs créés pendant
+//   celle-ci (absent avant le lot : ancien renvoi, même pour une rencontre marquée).
 //   {"publication":"<sha256>"}                                                            sauvegarde complète en cours
+// Chaque action porte "contrats" : la version des règles de contrat du moteur qui l'a écrite (economy.js,
+// CONTRACT_RULES_VERSION). 3 : règles de main et salaires (prix accepté, calcul de juillet du directeur sportif) ;
+// 2 : règles de main seules (#1497). Sans ce champ (-3 au rejeu), calcul du jeu de base. La valeur explicite -4
+// garde les primes intermédiaires sur 52 semaines et le calcul de base du directeur sportif.
+// "effetsSimules":true : matchs suivis de loin avec le mécanisme commun d'effets (effets-simules.cjs) ; sans ce champ,
+// ancien calcul de league-detail.cjs, quelle que soit la version de la sauvegarde complète.
+// "effetsSelections":true : matchs de sélection (simulés) avec fatigue et blessures des joueurs de club (lot F2,
+// international-native.cjs) ; sans ce champ, aucun effet de sélection, comme avant ce lot.
+// "offresSelections":true : postes de sélectionneur du 07/12/2026 (candidatures et réponses, rares offres spontanées, aucune
+// offre d'office, réputation gardée en quittant son club) ; sans ce champ, règles d'avant (international-native.cjs).
+// "memoireClub":true : au passage de saison, ligne de la mémoire du club (S.memoireClub : bilan, capitaine, joueurs,
+// affluence ; memoire-club.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant. Écrit sur la seule ligne
+// next_season (seule commande qui passe la saison) : le journal reste léger.
+// "memoireJoueurs":true : joueurs passés au club (S.memoireJoueurs : identité, arrivées et départs avec montant du grand
+// livre, effectif et minutes de chaque saison ; memoire-joueurs.cjs, 07/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
+// Écrit sur les seules lignes de commandes qui peuvent toucher les clubs (même condition que le relevé, worker.cjs).
+// "mentoratSuivi":true : suivi des duos de mentorat (S.mentoratSuivi : relevés de la qualité travaillée et duos terminés ;
+// staff-mentoring.cjs, 08/12/2026) ; sans ce champ, rien n'est écrit, comme avant.
+// "finisseurs":1 : les rencontres du club joué créées par la ligne reçoivent le banc de finisseurs (finisseurs.cjs :
+//   plan par vagues, appliqué seul en direct) ; absent : aucun plan, comme avant. Pas écrit sur set_tactics (ne crée aucune rencontre : journal léger).
+// "amicauxJouables":true : amicaux du club disputés par le staff (score, fatigue, blessures, commotion, récupération d’été,
+// reprise.cjs) ; sans ce champ, l’amical reste un score au courrier, comme avant ce lot. La même marque type « commotion » la
+// blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
+// "prodigesSansContrat":true : à 15 ans, un jeune du centre est sans contrat, promotion et contrat Espoir refusés jusqu'à
+// ses 16 ans (academy-groups.cjs, 08/12/2026) ; sans ce champ, il peut signer comme avant.
+// "feuilleAmicale":true : le jour d'un amical, les internationaux encore en tournée quittent la feuille du manager dès le
+// passage du jour (avant-saison.cjs, 12/12/2026) ; sans ce champ, ils restent jusqu'au coup d'envoi, comme avant.
+// "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
+// sélection, crédit JIFF des 33). Écrite quand le moteur est ouvert avec l'option `semaineDoublon` (le jeu, depuis son écran du
+// 08/12/2026, et les tests qui la demandent) ; sans elle, rien de ce lot.
+// "riviereCentre":true : total du centre à la clôture et départs des jeunes notés pour la rivière des générations
+// (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
+// "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
+// world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste). Écrit sur la seule ligne next_season.
+// "listeEurope":1 : sur la seule commande epcr_validate, version des règles de la liste européenne (liste-europe.cjs) ;
+// les journaux d'avant n'ont ni cette commande ni cette marque et se rejouent sans rien écrire de plus.
+// "equilibreTactique":true : seulement sur la ligne qui a créé le match du manager, avec l'équilibre des consignes du
+// 07/12/2026 (rendement décroissant, contre du banc adverse, jeu risqué, ballon gardé : EQUILIBRE, dist/match-pilotage.js) ;
+// sans ce champ, le match créé au rejeu garde les règles d'avant.
+// "qualitesJoueurs":true : seulement sur la ligne qui a créé le match du manager avec l'effet des qualités des joueurs
+// du 08/12/2026 (vitesse des ailiers, jeu au pied, endurance, jeu aérien, ballon porté, déblayage, touche des 3es
+// lignes : QUALITES, dist/match-pilotage.js), marque distincte d'equilibreTactique ; sans ce champ (ligne d'avant, ou
+// ligne portant seulement equilibreTactique), le match créé au rejeu garde les règles d'avant. Seules les rencontres
+// mises au calendrier depuis le renvoi du 05/12/2026 (renvoiScoreVersion) y ont droit.
+// "courrierMutation":true (next_season) : à la prise de poste dans un autre club, le courrier « à répondre » de l'ancien
+// club est classé sans réponse (club-mail.cjs, quitterClub) ; sans ce champ, la boîte passe telle quelle, comme avant.
+// "dispoHebdo":true : relevé hebdomadaire du groupe avec le nombre de joueurs disponibles (club-budget.cjs, récap de
+// saison) ; sans ce champ, le relevé reste celui d'avant.
+// "repriseConseillee":true : médical non confié, un joueur resté « en reprise » sans décision du manager reçoit à la
+// séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
+// "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
+// courrier et aucune mémoire écrite.
+// "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
+// aucun courrier.
+// Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
@@ -19,6 +76,8 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 
 const FILE = 'journal-actions.jsonl';
+// Absence de version : offre et relance du règlement antérieur au plafond d'indemnité.
+const TRANSFERTS = 2;
 const POLICIES = Object.freeze(['jour', 'semaine', 'mois']);
 // « Chaque semaine » par défaut : la semaine est l'unité du rugby (un match, une clôture) ; le journal protège déjà
 // chaque décision, la fréquence ne borne que le temps de reprise au chargement (au plus une semaine à rejouer).
@@ -132,6 +191,7 @@ function createJournal(dataDir) {
     for (const line of lines.slice(start + 1)) {
       if (line && typeof line.publication === 'string') continue;
       if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
+      if (line.transferts !== undefined && line.transferts !== TRANSFERTS) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
     }
     entries = actions.length;
@@ -140,4 +200,4 @@ function createJournal(dataDir) {
   return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
 }
 
-module.exports = { FILE, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };
+module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };

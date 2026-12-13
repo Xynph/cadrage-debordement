@@ -8,11 +8,47 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, GODOT_SHARD_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT } = require('./ci-jobs.cjs');
+const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
-const WEIGHTS_SECONDS = Object.freeze({ ...PROFILE.js.weights });
-const GODOT_WEIGHTS_SECONDS = Object.freeze({ ...PROFILE.godot.weights });
+// Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
+// GitHub reste la référence pour les délais et la sélection du mode rapide.
+const plusGrand = (base, mesures) => Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(mesures)])]
+  .map(f => [f, Math.max(base[f] ?? 0, mesures[f] ?? 0)]));
+const WEIGHTS_SECONDS = Object.freeze(plusGrand({
+  ...PROFILE.js.weights,
+  'tests/career-final-fixes.cjs': 98,
+  // Horloge du direct répartie en deux : 40 s estimées pour la première ; la seconde (prolongations) mesurée en CI
+  // à 150, 176 et 181 s le 03/12/2026.
+  'tests/career-final-fixes-clock.cjs': 40,
+  'tests/career-final-fixes-clock-2.cjs': 175,
+  // Archive des duels répartie en deux (suite entière : 156 à 176 s en CI ; parts estimées).
+  'tests/confrontations-sauvegarde-monde.cjs': 115,
+  'tests/confrontations-sauvegarde-monde-2.cjs': 60,
+  // Suite des copies de sécurité répartie en trois (mesures locales par fichier : 71, 49 et 53 s).
+  'tests/profile-safety-worker.cjs': 72,
+  'tests/profile-safety-worker-2.cjs': 50,
+  'tests/profile-safety-worker-3.cjs': 54,
+  // Remesure du 05/12/2026 (ci/suite-weights-planification.json) : le plus grand des deux poids. Planification seule :
+  // les limites des suites (2 × poids de ci/suite-weights.json) et le mode rapide lisent toujours PROFILE.js.weights.
+}, JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights-planification.json'), 'utf8')).weights));
+// Carrières préparées avant les suites d'un lot (scripts/preparer-carrieres-feuille.cjs, hors délai des suites) : une par
+// groupe de tests/helpers/carrieres-preparees.cjs présent dans le lot. Mesures des batteries de main du 04-05/12/2026
+// (médiane +15 %) : league-one 165 s, fin-saison 334 s, anciennes 138 s. Comme la sauvegarde de mobilité, la préparation
+// passe avant les suites : elle compte pour 2 × sa durée, et les suites d'un groupe restent dans un seul lot (une seule
+// préparation au lieu d'une par lot qui en accueille une).
+const PREPARATION_S = Object.freeze({ 'league-one': 190, 'fin-saison': 384, anciennes: 159 });
+const PREPARATION_DEFAUT_S = 384;
+const GODOT_WEIGHTS_SECONDS = Object.freeze({
+  ...PROFILE.godot.weights,
+  // Mesures locales de bout en bout du 03/12/2026 : 140 à 152 s pour le direct, 86 à 98 s pour le Bureau
+  // (limite de chaque suite : 300 s).
+  'tests/godot-career-final-fixes.cjs': 152,
+  'tests/godot-career-final-fixes-office.cjs': 98,
+  'tests/godot-entity-navigation.cjs': 43,
+  'tests/godot-match-2d-seul.cjs': 150,
+  'tests/godot-match-temps-forts.cjs': 642, // Dans le jeu, machine chargée.
+});
 // Une suite Godot inconnue démarre au moins un moteur : poids par défaut plus élevé.
 const DEFAULT_WEIGHT = 1;
 const GODOT_DEFAULT_WEIGHT = 30;
@@ -44,6 +80,41 @@ function allTestFiles() {
 function godotTestFiles(files = allTestFiles(), read = f => fs.readFileSync(path.join(testsDir(), path.basename(f)), 'utf8')) {
   return files.filter(f => GODOT_SDK.test(read(f))).sort(lexical);
 }
+// Garde Godot (accord de Léo via le directeur, 01/12/2026) : ci/godot-garde.txt, sections [minimale] puis [elargie]
+// (l'élargie s'ajoute à la minimale). Toute anomalie lève une erreur : une suite renommée, retirée, sans pilotage du
+// SDK ou à ancien mode de carrière rend le job rouge, jamais une liste vide ou tronquée qui passerait au vert.
+const GARDE_FILE = path.join(__dirname, 'godot-garde.txt');
+function parseGarde(text) {
+  const sections = { minimale: [], elargie: [] };
+  let current = null;
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.replace(/#.*/, '').trim();
+    if (!line) return;
+    const header = /^\[(minimale|elargie)\]$/.exec(line);
+    if (header) { current = header[1]; return; }
+    if (!current) throw Error('ci/godot-garde.txt ligne ' + (i + 1) + ' : suite avant toute section [minimale] / [elargie]');
+    if (!/^tests\/godot-[A-Za-z0-9._-]+\.cjs$/.test(line)) throw Error('ci/godot-garde.txt ligne ' + (i + 1) + ' : chemin de suite invalide : ' + line);
+    sections[current].push(line);
+  });
+  return sections;
+}
+// level : 'minimale' (PR) ou 'elargie' (push de main : minimale + élargie).
+function gardeSuites(level = 'elargie', files = allTestFiles(), text = fs.readFileSync(GARDE_FILE, 'utf8'),
+  read = f => fs.readFileSync(path.join(testsDir(), path.basename(f)), 'utf8')) {
+  if (level !== 'minimale' && level !== 'elargie') throw Error('Niveau de garde inconnu : ' + level);
+  const sections = parseGarde(text);
+  if (sections.minimale.length === 0) throw Error('ci/godot-garde.txt : section [minimale] vide');
+  const wanted = level === 'minimale' ? sections.minimale : [...sections.minimale, ...sections.elargie];
+  if (new Set(wanted).size !== wanted.length) throw Error('ci/godot-garde.txt : suite dupliquée');
+  const legacy = legacySuites();
+  const sdk = new Set(godotTestFiles(files, read));
+  for (const f of wanted) {
+    if (legacy.has(f)) throw Error('Suite de garde Godot à ancien mode de carrière (CD_MODES_HERITES) : ' + f);
+    if (!files.includes(f)) throw Error('Suite de garde Godot absente de tests/ : ' + f);
+    if (!sdk.has(f)) throw Error('Suite de garde Godot qui ne pilote pas le SDK (process.env.CD_GODOT_EXE) : ' + f);
+  }
+  return wanted.slice().sort(lexical);
+}
 function shardCount(value) {
   const text = String(value);
   if (!/^[1-9][0-9]*$/.test(text) || Number(text) > MAX_SHARDS) throw Error('Nombre de shards invalide : ' + text);
@@ -52,7 +123,7 @@ function shardCount(value) {
 // Glouton LPT : suites triées par poids décroissant, chacune au shard le moins chargé
 // (égalité : le moins de suites, puis le plus petit indice). Moins de suites que de
 // shards : les derniers shards restent vides (couvertures ciblées web/native-art).
-function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallback = DEFAULT_WEIGHT) {
+function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallback = DEFAULT_WEIGHT, initial = []) {
   count = shardCount(count);
   if (!Array.isArray(files) || files.length === 0) throw Error('Liste des suites absente');
   if (files.some(f => typeof f !== 'string' ||
@@ -65,7 +136,7 @@ function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallb
     return value;
   };
   const ordered = files.slice().sort((a, b) => weight(b) - weight(a) || lexical(a, b));
-  const shards = Array.from({ length: count }, () => ({ weight: 0, files: [] }));
+  const shards = Array.from({ length: count }, (_, i) => ({ weight: initial[i] || 0, files: [] }));
   for (const file of ordered) {
     let target = 0;
     for (let i = 1; i < shards.length; i++) {
@@ -82,16 +153,83 @@ function planLoads(groups, weights = WEIGHTS_SECONDS, fallback = DEFAULT_WEIGHT)
   return groups.map(g => g.reduce((sum, f) =>
     sum + (Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback), 0));
 }
+
+// Mode rapide (CD_RAPIDE=1) : suites courtes (poids ≤ RAPIDE_MAX_S) et suites modifiées par la PR
+// (CD_RAPIDE_TESTS, chemins séparés par des espaces), quel que soit leur poids. Une suite inconnue des poids
+// (nouvelle) garde le poids par défaut : courte côté JS, 30 s côté Godot, donc conservée.
+function rapideOptions(env = process.env) {
+  if (env.CD_RAPIDE !== '1') return null;
+  return { modifiees: new Set(String(env.CD_RAPIDE_TESTS || '').split(/\s+/).filter(Boolean)) };
+}
+function rapideSuites(suites, weights = PROFILE.js.weights, fallback = DEFAULT_WEIGHT, modifiees = new Set(), max = RAPIDE_MAX_S) {
+  return suites.filter(f => modifiees.has(f) ||
+    (Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback) <= max);
+}
+// Suites de mobilité (ci/mobilite-suites.txt) : toutes dans le DERNIER lot, qui seul génère la sauvegarde de fin de
+// saison. La génération bloque les deux cœurs avant les suites : elle compte pour 2 × MOBILITE_PREPARATION_S.
+const mobiliteSuites = () => fs.readFileSync(path.join(__dirname, 'mobilite-suites.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
+// Groupes de carrières préparées présents parmi `suites` : { files, charge } (charge = 2 × préparation + poids).
+function preparations(suites) {
+  const { SUITES } = require('../tests/helpers/carrieres-preparees.cjs');
+  return Object.entries(SUITES)
+    .map(([nom, liste]) => ({ nom, files: liste.filter(f => suites.includes(f)).sort(lexical) }))
+    .filter(g => g.files.length)
+    .map(g => ({ ...g, charge: 2 * (PREPARATION_S[g.nom] ?? PREPARATION_DEFAUT_S) + planLoads([g.files])[0] }))
+    .sort((a, b) => b.charge - a.charge || lexical(a.nom, b.nom));
+}
+function planJs(suites, count) {
+  count = shardCount(count);
+  const mob = mobiliteSuites().filter(f => suites.includes(f));
+  if (mob.length && mob.length === suites.length) return planShards(suites, WEIGHTS_SECONDS, count);
+  const groupes = preparations(suites.filter(f => !mob.includes(f)));
+  const groupees = new Set(groupes.flatMap(g => g.files));
+  const autres = suites.filter(f => !mob.includes(f) && !groupees.has(f));
+  const initial = Array(count).fill(0);
+  const fixes = Array.from({ length: count }, () => []);
+  if (mob.length) {
+    initial[count - 1] = 2 * MOBILITE_PREPARATION_S + planLoads([mob])[0];
+    fixes[count - 1].push(...mob);
+  }
+  // Chaque groupe entier au lot le moins chargé (égalité : le plus petit indice), avant les autres suites.
+  for (const g of groupes) {
+    let target = 0;
+    for (let i = 1; i < count; i++) if (initial[i] < initial[target]) target = i;
+    initial[target] += g.charge;
+    fixes[target].push(...g.files);
+  }
+  // Suites doubles (ci/ci-jobs.cjs) : placées d'avance et comptées deux fois, pour les deux cœurs qu'elles occupent. Leur
+  // lot ne se complète donc qu'à la fin du glouton, avec de petites suites dont la limite est large devant leur durée.
+  const doubles = SUITES_DOUBLES.filter(x => autres.includes(x));
+  for (const file of doubles) {
+    let target = 0;
+    for (let i = 1; i < count; i++) if (initial[i] < initial[target]) target = i;
+    initial[target] += PHYSICAL_CORES * planLoads([[file]])[0];
+    fixes[target].push(file);
+  }
+  const reste = autres.filter(f => !doubles.includes(f));
+  const plan = reste.length ? planShards(reste, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial) : fixes.map(() => []);
+  return plan.map((g, i) => [...g, ...fixes[i]].sort(lexical));
+}
 // Suites d'un shard pour une couverture donnée. « godot » : suites SDK, poids godot.
 function suitesForShard(shard, coverage = 'full', count, files = allTestFiles()) {
-  const godot = coverage === 'godot';
-  count = shardCount(count ?? (godot ? GODOT_SHARD_COUNT : SHARD_COUNT));
+  const garde = coverage === 'godot-garde';
+  const godot = coverage === 'godot' || garde;
+  count = shardCount(count ?? (garde ? GODOT_GARDE_COUNT : godot ? GODOT_SHARD_COUNT : SHARD_COUNT));
   shard = shardCount(shard);
   if (shard > count) throw Error('Shard ' + shard + ' hors de 1..' + count);
-  const suites = godot ? godotTestFiles(files) : require('./test-coverage.cjs').suitesForCoverage(coverage, files);
-  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planShards(suites, WEIGHTS_SECONDS, count);
-  // Couverture complète : chaque shard doit recevoir au moins une suite.
-  if (coverage === 'full' && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');
+  let suites = garde ? gardeSuites('elargie', files) : godot ? godotTestFiles(files) : require('./test-coverage.cjs').suitesForCoverage(coverage, files);
+  const rapide = garde ? null : rapideOptions();
+  if (rapide) {
+    // PR prête : la liste minimale de la garde s'ajoute aux suites courtes et modifiées (accord de Léo, 01/12/2026).
+    const modifiees = godot ? new Set([...rapide.modifiees, ...gardeSuites('minimale', files)]) : rapide.modifiees;
+    suites = rapideSuites(suites, godot ? PROFILE.godot.weights : PROFILE.js.weights, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, modifiees,
+      godot ? RAPIDE_GODOT_MAX_S : RAPIDE_MAX_S);
+  }
+  if (suites.length === 0) return [];
+  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planJs(suites, count);
+  // Couverture complète : chaque shard doit recevoir au moins une suite (sauf en mode rapide, sous-ensemble).
+  // Garde : aucun job vide (jamais un job vert sans suite).
+  if ((coverage === 'full' && !rapide || garde) && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');
   return plan[shard - 1];
 }
 
@@ -152,8 +290,8 @@ function simulateShard(files, duration, parallel, { memory = memoryOf, budget = 
   return { wall: now, peakMb: peak, slowestExclusive };
 }
 
-const USAGE = 'Usage : node ci/shard-tests.cjs <shard> [full|web|native-art|godot] [nombre-de-shards]\n' +
-  '  shard : 1..N ; N par défaut ' + SHARD_COUNT + ' (godot : ' + GODOT_SHARD_COUNT + '), au plus ' + MAX_SHARDS + '.';
+const USAGE = 'Usage : node ci/shard-tests.cjs <shard> [full|web|native-art|godot|godot-garde] [nombre-de-shards]\n' +
+  '  shard : 1..N ; N par défaut ' + SHARD_COUNT + ' (godot : ' + GODOT_SHARD_COUNT + ', godot-garde : ' + GODOT_GARDE_COUNT + '), au plus ' + MAX_SHARDS + '.';
 if (require.main === module) {
   const [, , shard, coverage = 'full', count] = process.argv;
   if (process.argv.length > 5 || !shard || !/^[1-9][0-9]*$/.test(shard) ||
@@ -164,8 +302,9 @@ if (require.main === module) {
     try {
       // Ordre d'exécution : poids décroissant (les plus longues démarrent en premier
       // quand ci/run-shard-suites.sh lance plusieurs suites en parallèle).
-      const weights = coverage === 'godot' ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS;
-      const fallback = coverage === 'godot' ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT;
+      const godotLike = coverage === 'godot' || coverage === 'godot-garde';
+      const weights = godotLike ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS;
+      const fallback = godotLike ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT;
       const weight = f => Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback;
       for (const file of suitesForShard(shard, coverage, count).sort((a, b) => weight(b) - weight(a) || lexical(a, b)))
         console.log(file);
@@ -176,6 +315,6 @@ if (require.main === module) {
   }
 }
 module.exports = {
-  allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, planShards, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
+  allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, gardeSuites, parseGarde, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
   WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, GODOT_DEFAULT_WEIGHT, MAX_SHARDS
 };

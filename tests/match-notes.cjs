@@ -10,12 +10,13 @@ const { test } = require('node:test');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 const vm = require('node:vm');
 const M = require('./helpers/carriere-monde.cjs');
+const { signerExport } = require('./helpers/signature-export.cjs');
 const N = require('../native/engine/match-notes.cjs');
 const H = require('../native/engine/match-highlights.cjs');
 
 // Carrière Monde (`world-champ`, seul mode autorisé) : mêmes options que le jeu, voir tests/helpers/carriere-monde.cjs.
 function ouvrir(options = {}) {
-  const jeu = M.ouvrir(options);
+  const jeu = M.ouvrir({ testVm: true, ...options });
   const etat = () => JSON.parse(jeu.call('export').meta.exportText).state;
   const disque = () => JSON.parse(fs.readFileSync(path.join(jeu.dataDir, 'PrototypeGodot', 'donnees.json'), 'utf8'));
   return { ...jeu, etat, disque };
@@ -33,8 +34,8 @@ function domaine(effets) {
 }
 
 // Journal synthétique : un porteur, un plaqueur, un essai.
-// Document d'export re-signé après modification (même empreinte que saves.js).
-function signe(document, change) { const doc = structuredClone(document); change(doc.state); const text = JSON.stringify(doc.state); let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); doc.checksum = (h >>> 0).toString(16).padStart(8, '0'); return JSON.stringify(doc); }
+// Document d'export re-signé après modification (même empreinte que saves.js, export réduit compris : tests/helpers/signature-export.cjs).
+function signe(document, change, vmJeu) { const doc = structuredClone(document); change(doc.state); return signerExport(doc, vmJeu); }
 const sc = (kind, team, actor, extra = {}) => ({ min: 1, type: 'play', scene: { kind, team, actor, on: [['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12', 'a13', 'a14', 'a15'], ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10', 'b11', 'b12', 'b13', 'b14', 'b15']], from: { x: 40, y: 30 }, to: { x: 48, y: 30 }, score: [0, 0], ...extra } });
 
 test('Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5', () => {
@@ -110,6 +111,46 @@ test('Effets bornés : composition, valeur, intérêt, salaire, sélection, mora
   assert.deepEqual(extremes.inconnu, { composition: 1, valeur: 1, interet: 0, salaire: 1, selection: 0 }, 'sans note : aucun effet');
   assert.deepEqual(extremes.haut, { composition: 1.04, valeur: 1.12, interet: 3, salaire: 1.06, selection: 2 }, 'plafonds');
   assert.deepEqual(extremes.bas, { composition: 0.97, valeur: 0.92, interet: -2, salaire: 0.96, selection: -1.5 }, 'planchers');
+});
+
+test('Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage', () => {
+  const c = domaine(false);
+  const out = JSON.parse(c.run(`(()=>{
+    S.clubs[1].name='Rivaux';
+    const vieux=[1,1,'league',80,70,0,3,20,0,1,2,3,4,5,6,7,8,9,10];
+    S.matchNotes={version:2,saison:S.season,joueurs:{
+      c0p0:{s:[3,210,240,0,0,0,0],f:[60,65,70,72],m:[[2,1,24,10],[3,1,7,30]]},
+      c1p0:{s:[1,70,80,0,0,0,0],f:[70]},
+      c1p1:{s:[1,70,80,0,0,0,0],f:[70],m:[[4,0,12,15]]}},
+     detail:{c0p0:[vieux,[2,1,'league',80,72,1,5,40,1,1,2,3,4,5,6,7,8,9,10,24,10]]},passees:{},confiance:{},semaine:null,recompenses:[],dernier:null,reg:{},regJ:{},equipes:{},saisons:[]};
+    dom.validate(S);
+    const p=dom.project();
+    return JSON.stringify({club:dom.formeJoueur('c0p0'),sans:dom.formeJoueur('c1p0'),autre:dom.formeJoueur('c1p1'),aucun:dom.formeJoueur('zz'),h:p.joueurs.c0p0.historique,fm:p.joueurs.c0p0.formeMatchs});})()`));
+  assert.deepEqual(out.club.forme, [6, 6.5, 7, 7.2]);
+  assert.deepEqual(out.club.matchs[0], { note: 6 }, 'note d’avant l’enregistrement des matchs : note seule');
+  assert.deepEqual(out.club.matchs[1], { note: 6.5 });
+  assert.deepEqual(out.club.matchs[2], { note: 7, semaine: 2, adversaire: 'Rivaux', adversaireId: 1, scorePour: 24, scoreContre: 10 }, 'alignés sur la fin');
+  assert.equal(out.club.matchs[3].scoreContre, 30);
+  assert.deepEqual(out.sans, { forme: [7], matchs: [{ note: 7 }] }, 'ancienne sauvegarde : notes seules');
+  assert.equal(out.autre.matchs[0].scorePour, 12, 'joueur d’un autre club');
+  assert.equal(out.aucun, null);
+  assert.deepEqual([out.h[0].scorePour, out.h[0].scoreContre], [24, 10], 'historique : score du match');
+  assert.deepEqual([out.h[1].scorePour, out.h[1].scoreContre], [null, null], 'ancienne ligne : sans score');
+  assert.equal(out.fm.length, 4);
+  // État incohérent refusé.
+  assert.throws(() => c.run(`(()=>{S.matchNotes.joueurs.c1p1.m=[[4,0,12]];dom.validate(S)})()`), /Notes de match/);
+  assert.throws(() => c.run(`(()=>{S.matchNotes.joueurs.c1p1.m=[[4,0,12,15]];S.matchNotes.detail.c0p0[1].push(3);dom.validate(S)})()`), /Notes de match/);
+});
+
+test('Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée', () => {
+  const c = domaine(false);
+  const out = JSON.parse(c.run(`(()=>{
+    S.economy={freeAgents:[{id:'libre'}]};
+    S.matchNotes={version:2,saison:S.season,joueurs:{libre:{s:[1,70,80,0,0,0,0],f:[70],m:[[1,0,10,3]]},parti:{s:[1,70,80,0,0,0,0],f:[70]}},detail:{},passees:{},confiance:{},semaine:null,recompenses:[],dernier:null,reg:{},regJ:{},equipes:{},saisons:[]};
+    S.season=2;dom.rollover(S);dom.validate(S);
+    return JSON.stringify(Object.keys(S.matchNotes.joueurs).concat([JSON.stringify(dom.formeJoueur('libre'))]));})()`));
+  assert.deepEqual(out.slice(0, 1), ['libre']);
+  assert.equal(JSON.parse(out[1]).matchs[0].scorePour, 10);
 });
 
 // ---- Équipe-type de la journée, équipe de la saison (demande de Léo, 13 novembre 2026) ----------
@@ -223,7 +264,7 @@ test('Carrière internationale : le match joué par la sélection est noté et r
   assert.equal(lignes.length, 1, 'le joueur du club a sa note de sélection');
   assert.equal(lignes[0][0], '2027-02-06');
   assert.ok(lignes[0][4] >= 10 && lignes[0][4] <= 100);
-  assert.match(lignes[0][2], /Six Nations/);
+  assert.match(lignes[0][2], /Tournoi du Nord/);
   // Notes enregistrées sans toucher au résultat ni à la carrière internationale.
   const apres = resultat();
   run('CDMatchNotes.validate(S)');
@@ -300,6 +341,10 @@ function partage() {
       obs.matchNotes = { dernier: mn.dernier };
       obs.nbClub = club.length;
       obs.historique = club.length ? mn.joueurs[club[0].id].historique[0] : undefined;
+      obs.formeMatchs = club.length ? mn.joueurs[club[0].id].formeMatchs : undefined;
+      // Joueur d'un autre club : la note et son match (adversaire, score) sont gardés.
+      const autre = etat.clubs.filter(c => c.id !== etat.club).flatMap(c => c.players).find(p => etat.matchNotes.joueurs[p.id]);
+      obs.autre = autre ? etat.matchNotes.joueurs[autre.id] : undefined;
       obs.clubsNotes = new Set(etat.clubs.flatMap(c => c.players.filter(p => etat.matchNotes.joueurs[p.id]).map(() => c.id))).size;
       obs.actualite = !!(model.news?.some?.(t => /Homme du match/.test(t)) || etat.news.some(t => /Homme du match/.test(t)));
     }
@@ -329,6 +374,12 @@ test('Direct (Monde) : la note affichée en fin de match est la note enregistré
   assert.ok(obs.nbClub >= 15, 'joueurs du club notés : ' + obs.nbClub);
   const h = obs.historique;
   assert.ok(h.adversaire && h.competition && h.minutes > 0 && h.note >= 1, 'historique du match');
+  assert.ok(Number.isInteger(h.scorePour) && Number.isInteger(h.scoreContre), 'score du match gardé dans l’historique');
+  assert.deepEqual(notes.dernier.score.slice().sort(), [h.scorePour, h.scoreContre].sort(), 'score de l’historique = score du match');
+  assert.equal(obs.formeMatchs.length, 1, 'forme récente : un match');
+  assert.equal(obs.formeMatchs[0].adversaire, h.adversaire, 'forme récente : adversaire');
+  assert.equal(obs.formeMatchs[0].scorePour, h.scorePour, 'forme récente : score');
+  assert.ok(obs.autre && obs.autre.m.length === obs.autre.f.length && obs.autre.m[0].length === 4, 'autre club : match de chaque note gardé');
   // Autres matchs de la journée (simulés sans direct) : notés aussi.
   assert.ok(obs.clubsNotes > 2, 'joueurs d’autres clubs notés : ' + obs.clubsNotes + ' clubs');
   assert.ok(obs.actualite, 'actualité de l’homme du match');
@@ -437,18 +488,18 @@ test('Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde s
     jeu.call('import', { text: texte });
     assert.deepEqual(jeu.etat().matchNotes, doc.state.matchNotes, 'aller-retour exact');
     // Ancienne sauvegarde : pas de notes, historique vide puis rempli au match suivant.
-    const sansNotes = jeu.call('import', { text: signe(doc, state => { delete state.matchNotes; }) });
+    const sansNotes = jeu.call('import', { text: signe(doc, state => { delete state.matchNotes; }, jeu.bridge.vm) });
     assert.deepEqual(sansNotes.clubLife.matchNotes.joueurs, {}, 'ancienne sauvegarde : historique vide');
     assert.equal(jeu.etat().matchNotes, undefined, 'rien n’est inventé pour le passé');
     // Monde : plus de 2 000 joueurs notés (limite générique des tables de la sauvegarde) acceptés
     // jusqu'au nombre de joueurs du monde, refusés au-delà.
-    const plus = (n, base) => signe(doc, state => { for (let k = 0; k < n; k++) state.matchNotes.joueurs['x' + base + k] = { s: [1, 65, 80, 0, 0, 0, 0], f: [65] }; });
+    const plus = (n, base) => signe(doc, state => { for (let k = 0; k < n; k++) state.matchNotes.joueurs['x' + base + k] = { s: [1, 65, 80, 0, 0, 0, 0], f: [65] }; }, jeu.bridge.vm);
     assert.equal(jeu.brut('import', { text: plus(2100, 'a') }).ok, true, 'plus de 2 000 joueurs notés : accepté');
     const trop = jeu.brut('import', { text: plus(40000, 'b') });
     assert.equal(trop.ok, false, 'table démesurée refusée');
     // Un état corrompu est refusé.
     const id = Object.keys(doc.state.matchNotes.joueurs)[0];
-    const casse = jeu.brut('import', { text: signe(doc, state => { state.matchNotes.joueurs[id].f = [999]; }) });
+    const casse = jeu.brut('import', { text: signe(doc, state => { state.matchNotes.joueurs[id].f = [999]; }, jeu.bridge.vm) });
     assert.equal(casse.ok, false, 'note hors échelle refusée');
     assert.match(casse.error, /Notes de match/);
   } finally { fermerPartage(); }

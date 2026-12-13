@@ -1,30 +1,39 @@
-extends RefCounted
-const CLUB_CHROME := Color("11191e")
+﻿extends RefCounted
+## Coque commune. Ce fichier garde les constantes, `render`, la mise à l'échelle, le choix de la page, les fonds d'écran et les passerelles publiques ; le reste est dans shell_outils.gd (briques), shell_rail.gd (rail), shell_barre.gd (sauvegarde, barre haute) et shell_entete.gd (en-tête de page, onglets, pied de page).
 const C = preload("res://ui/immersive08/components.gd")
+const Charte = preload("res://ui/charte.gd")
+const SearchPage = preload("res://ui/immersive08/search_canvas.gd")
+const Reglages = preload("res://ui/reglages_images.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
 const Raccourcis = preload("res://ui/raccourcis_clavier.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Office = preload("res://ui/immersive08/office.gd")
 const OfficeCanvas = preload("res://ui/immersive08/office_canvas.gd")
+const EntreePage = preload("res://ui/entree_page.gd")
 const SquadCanvas = preload("res://ui/immersive08/squad_canvas.gd")
 const SocleEffectif = preload("res://ui/socle/ecran_effectif.gd")
 const TacticsCanvas = preload("res://ui/immersive08/tactics_canvas.gd")
+const TacticsNation = preload("res://ui/immersive08/tactics_nation.gd")
 const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
+const FichePage = preload("res://ui/immersive08/fiche_page.gd")
+const StaffFiche = preload("res://ui/immersive08/staff_fiche.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const Training = preload("res://ui/immersive08/training_canvas.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
 const Recruitment = preload("res://ui/immersive08/recruitment_canvas.gd")
 const Competition = preload("res://ui/immersive08/competition_canvas.gd")
-const MonthCalendar = preload("res://ui/immersive08/month_calendar.gd")
+const TrainingMois = preload("res://ui/immersive08/training_mois.gd")
 const ClubCanvas = preload("res://ui/immersive08/club_canvas.gd")
 const FinanceCanvas = preload("res://ui/immersive08/finance_canvas.gd")
 const Preparation = preload("res://ui/immersive08/preparation_canvas.gd")
 const Playbook = preload("res://ui/immersive08/playbook_canvas.gd")
 const Centre = preload("res://ui/immersive08/centre_canvas.gd")
-const Press = preload("res://ui/immersive08/press_canvas.gd")
 const Rivalry = preload("res://ui/immersive08/rivalry_canvas.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Comparateur = preload("res://ui/immersive08/comparateur_canvas.gd")
+const EuropePage = preload("res://ui/immersive08/europe_canvas.gd")
+const DoublonPage = preload("res://ui/immersive08/doublon_page.gd")
 const Locker = preload("res://ui/immersive08/locker_canvas.gd")
 const Career = preload("res://ui/immersive08/career_canvas.gd")
 const Selections = preload("res://ui/international_view.gd")
@@ -32,23 +41,29 @@ const MatchCanvas = preload("res://ui/immersive08/match_canvas.gd")
 const MatchCompact = preload("res://ui/immersive08/match_compact.gd")
 const G = preload("res://ui/game_skin.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
-const TACTICS_CANVAS_MIN_WIDTH := 1600
+const ClubUI = preload("res://ui/immersive08/club_ui.gd")
+const Outils = preload("res://ui/immersive08/shell_outils.gd")
+const Rail = preload("res://ui/immersive08/shell_rail.gd")
+const Barre = preload("res://ui/immersive08/shell_barre.gd")
+const Entete = preload("res://ui/immersive08/shell_entete.gd")
+## Gabarits riches (référence 2560 × 1440) ouverts dès 1280 × 720 (densité 0,5). Les gabarits sont
+## proportionnels (C.px, D.place) et tout texte passe par un plancher de 12 px (C.label, D.text) :
+## à 1280 × 720 le plus petit texte rendu fait 12 × 0,977 ≈ 11,7 px (pied de page compris, voir _fit_layout).
+## Préparation (Entraînement compris), Plan de jeu et Centre en font partie : sous la densité 0,75, leurs commandes
+## serrées gardent une cible d'au moins 25 px de fenêtre (C.reach, C.reach_controls) et se réorganisent au besoin
+## (XV en colonnes, repères et vigilance sur des lignes plus hautes). Seul le Calendrier en tableau hors
+## Division fédérale et accession anglaise gardent leur page simple. Le Match (avant le coup d'envoi) suit le même seuil RICH_MIN_SIZE ;
+## le direct est l'écran contextuel.
+## Titre de page = nom de l'écran en capitales : plus de slogan de héros (revue « phrases à retirer » du 21/11/2026).
+const RICH_MIN_SIZE := Vector2i(1280,720)
+## Largeur physique à partir de laquelle le Bureau est dessiné (OfficeCanvas, avec la colonne de Gabi en pied).
+## Toutes les largeurs depuis le 30/11/2026 : sous 1600 px, OfficeCanvas prend sa disposition compacte (l'ancien Bureau
+## d'office.gd ne sert plus que par ses fonctions partagées).
+const OFFICE_CANVAS_MIN_WIDTH := 0
+const RICH_FROM_720P := ["Rivalités","Classements","Finances","Recrutement","Club","Staff","Travail du club","Stratégie",
+	"Carrière","Vestiaire","Formation","Préparation","Plan de jeu","Centre"]
 
 const FOOTER_RISE := 14
-const TOPBAR_ACTION_LEFT := 2067
-const TOPBAR_MATCH_ACTION_LEFT := 2008
-## Petit bouton « Jour suivant » (+1 j) à droite de « Continuer ».
-const NEXT_DAY_WIDTH := 58
-## Bandeau du haut (pixels de référence, largeur 2312) : fil d'Ariane, historique et recherche à gauche,
-## Gabi (visage et remarque du moment) au milieu, à côté de la date et du bouton « Continuer »
-## (demande de Léo, 14/11/2026, option A). Gabi ne prend aucune place à l'écran : il vit dans le bandeau.
-const TOPBAR_BREADCRUMB_END := 700
-const TOPBAR_HISTORY_LEFT := 712
-const TOPBAR_SEARCH_LEFT := 815
-const TOPBAR_SEARCH_WIDTH := 420
-const TOPBAR_SEARCH_WIDTH_PIED := 640
-const TOPBAR_GABI_LEFT := 1253
-const TOPBAR_GABI_GAP := 16
 
 const GROUPS = [
 	["Bureau", "Bureau", ["Bureau"]],
@@ -61,14 +76,21 @@ const GROUPS = [
 	["Formation", "Formation", ["Formation", "Centre", "Suivi des jeunes"]],
 	["Carrière", "Carrière", ["Carrière"]]
 ]
-const TITLES = {"Bureau":"Ta semaine commence ici.", "Effectif":"Les hommes du projet.", "Composition":"Le XV de départ.", "Préparation":"La semaine se gagne ici.", "Plan de jeu":"Ton identité de jeu.", "Vestiaire":"Un groupe, une ambition.", "Recrutement":"Le prochain renfort.", "Club":"Un club. Un territoire.", "Finances":"Garder une longueur d’avance.", "Classements":"Chaque point compte.", "Calendrier":"Le fil de ta saison.", "Formation":"Le futur porte nos couleurs.", "Centre":"Les chemins de la progression.", "Suivi des jeunes":"Ils grandissent sous nos couleurs.", "Staff":"Le collectif derrière le collectif.", "Travail du club":"Des décisions qui engagent.", "Stratégie":"Construire dans la durée.", "Presse":"La voix du club.", "Rivalités":"Ta place dans le rugby.", "Carrière":"Une carrière à écrire.", "Match":"Le jour de match."}
+## Rapport largeur/hauteur maximal de la zone de travail (16:9) ; au-delà, elle est centrée.
+const LARGEUR_MAX_RATIO := 16.0/9.0
 const COMPACT_ART = {
 	"Finances":"finance-hospitality", "Calendrier":"stadium", "Formation":"academy-training",
 	"Plan de jeu":"lineout-analysis", "Centre":"academy-training", "Suivi des jeunes":"academy-training", "Préparation":"analysis-room",
 	"Recrutement":"scouting", "Classements":"trophy", "Club":"club-forest", "Staff":"mail-staff",
-	"Travail du club":"analysis-room", "Stratégie":"club-forest", "Presse":"press-room",
+	"Travail du club":"analysis-room", "Stratégie":"club-forest",
 	"Rivalités":"trophy", "Vestiaire":"lockerroom", "Carrière":"entry-ground",
 }
+
+## L'avant-match (route Match, aucun direct en cours, fenêtre assez grande pour l'écran riche) se joue hors coque.
+static func avant_match_hors_coque(app: Control) -> bool:
+	if app.route != "Match" or not app.model.get("club") is Dictionary or not app._live().is_empty(): return false
+	var physical := app.get_window().size
+	return physical.x >= RICH_MIN_SIZE.x and physical.y >= RICH_MIN_SIZE.y
 
 static func render(app: Control) -> bool:
 	if not app.model.get("club") is Dictionary or app.route in ["Accueil", "Création", "Packs"]: return false
@@ -98,15 +120,17 @@ static func render(app: Control) -> bool:
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	app.root_content.add_child(background)
-	# Fond photo très discret de l'écran (banque d'images « fond-* »), sous les panneaux.
-	var fond := fond_ecran(app.route, str(app.model.get("meta", {}).get("phase", "")))
+	# Photo de fond propre à chaque page (banque d'images), voilée sur l'ardoise comme l'Effectif (charte finale ;
+	# Léo, 21/11/2026 : « pas la même photo partout »). FOND_PHOTO = false donne l'aplat seul.
+	var ui_gestion: Variant = app.get("management_ui")
+	var fond := fond_ecran(app.route, str(app.model.get("meta", {}).get("phase", "")), ui_gestion if ui_gestion is Dictionary else {}) if FOND_PHOTO else ""
 	if not fond.is_empty():
 		var photo := TextureRect.new()
 		photo.name = "ScreenBackdrop"
 		photo.texture = BanqueImages.texture(fond)
 		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		photo.modulate = Color(1, 1, 1, FOND_OPACITE)
+		photo.modulate = Color(1, 1, 1, FOND_OPACITE_BUREAU if app.route == "Bureau" else FOND_OPACITE)
 		photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		photo.set_meta("banque_image", fond)
@@ -116,62 +140,143 @@ static func render(app: Control) -> bool:
 	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	app.root_content.add_child(layout)
 	var reference := Vector2(2560,1440)*C.density
+	Outils._coque_factor = maxf(.5, Outils._predicted_factor(Vector2(physical), reference))
+	Outils._coque_floor = ceili(12.0 / Outils._coque_factor - .001)
 	_fit_layout(app.root_content,layout,reference)
 	app.root_content.resized.connect(_fit_layout.bind(app.root_content,layout,reference))
 	var shell := C.h(0)
 	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.add_child(shell)
-	_sidebar(shell, app)
+	# Avant-match : écran hors coque (charte §7) ; ni rail ni barre haute, l'écran porte son propre bandeau.
+	var hors_coque := avant_match_hors_coque(app)
+	app.set_meta("hors_coque", hors_coque)
+	# Sans bouton Continuer, l'ancien (libéré avec la coque précédente) ne doit plus être pointé.
+	if hors_coque: app.primary_button = null
+	if not hors_coque: Rail._sidebar(shell, app)
 	var workspace := C.v(0)
 	C.fill(workspace, true)
 	shell.add_child(workspace)
-	_topbar(workspace, app, layout)
+	if not hors_coque: Barre._topbar(workspace, app, layout)
 	Raccourcis.installer(app)
 	var inset := C.margin(32)
 	app.workspace_inset = inset
 	inset.add_theme_constant_override("margin_top", C.px(22))
+	if hors_coque:
+		for edge in ["left", "top", "right", "bottom"]: inset.add_theme_constant_override("margin_" + edge, 0)
 	inset.item_rect_changed.connect(app._layout_coach)
-	C.fill(inset, true)
-	workspace.add_child(inset)
+	# Les gabarits des écrans sont dessinés pour une zone de travail de 2312 de large (rail de 248) ; le rail de la
+	# coque commune en fait 309 : la zone de contenu garde ses gabarits et se met à l'échelle de la place restante
+	# (0,974 à 16:9), sans toucher aux mesures du rail ni de la barre haute.
+	var stage := Control.new()
+	stage.name = "ImmersiveContentStage"
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.fill(stage, true)
+	workspace.add_child(stage)
+	stage.add_child(inset)
+	stage.resized.connect(_fit_content.bind(stage, inset))
+	_fit_content(stage, inset)
 	var content := C.v(16)
 	content.name = "CareerContent"
 	inset.add_child(content)
 	var canvas_script := _dedicated_page(app,physical)
-	var immersive_match: bool = app.route=="Match" and physical.x>=1920 and physical.y>=1080
-	var monthly_calendar: bool = app.route=="Calendrier" and not Selections.nation_only(app.model) and not app.get_meta("calendar_table",false)
-	if canvas_script!=null or immersive_match or monthly_calendar or (app.route=="Effectif" and app.get_meta("immersive08_full_player",false)):
+	var immersive_match: bool = app.route=="Match" and physical.x>=RICH_MIN_SIZE.x and physical.y>=RICH_MIN_SIZE.y
+	if canvas_script!=null or immersive_match or app.route=="Effectif":
 		app.heading=null
 		app.minibar=C.label("",17,C.GOLD);app.minibar.visible=false;content.add_child(app.minibar)
-	else: _heading(content, app)
+	else: Entete._heading(content, app)
 	if app.route=="Bureau":
 		layout.set_meta("immersive_office_match_status",app.minibar)
-		_position_office_match_status(app.minibar,layout.scale.y)
-	_pack_warning(app,content,layout)
-	if canvas_script==null and not immersive_match: _subnavigation(content, app)
+		Entete._position_office_match_status(app.minibar,layout.scale.y)
+	if canvas_script==null and not immersive_match: Entete._subnavigation(content, app)
 	app.body_scroll = ScrollContainer.new()
 	app.body_scroll.name = "CareerWorkspace"
 	app.body_scroll.follow_focus = true
 	app.body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	C.fill(app.body_scroll, true)
-	content.add_child(app.body_scroll)
+	_poser_espace_de_travail(content, app.body_scroll)
 	app.body = C.v(16)
 	C.fill(app.body, true)
 	app.body_scroll.add_child(app.body)
+	# Page à animer à l'arrivée (ui/entree_page.gd) : page dessinée, Bureau, ou corps des pages classiques (fondu seul).
+	var page_entree: Control = app.body
 	if canvas_script!=null:
 		var canvas := Control.new()
+		page_entree = canvas
 		canvas.custom_minimum_size=Vector2(2248,1244)*C.density
 		C.fill(canvas,true)
 		app.body.add_child(canvas)
 		canvas_script.build(app,canvas)
-		if app.route == "Calendrier":
-			D.button(canvas,Rect2(1830,147,395,40),"Vue mensuelle",_calendar_table.bind(app,false),false,"calendar",true,app.accent,"CalendarShowMonth")
-	elif app.route == "Bureau": app.body.add_child(OfficeCanvas.build(app) if physical.x >= 1600 else Office.build(app))
+	elif app.route == "Bureau":
+		var bureau: Control = OfficeCanvas.build(app) if physical.x >= OFFICE_CANVAS_MIN_WIDTH else Office.build(app)
+		app.body.add_child(bureau)
+		page_entree = bureau
+		# Bureau sur une page, composé pour la taille de la fenêtre (planchers des corps, colonnes, terrain) : une fenêtre
+		# redimensionnée le recompose au lieu de le rapetisser (bas coupé, défilement).
+		var taille_vue := Vector2(physical)
+		var recomposer := func():
+			if not is_instance_valid(bureau) or not bureau.is_inside_tree() or app.route != "Bureau": return
+			if Vector2(app.get_window().size).distance_to(taille_vue) < 2.0 or app.has_meta("bureau_recompose"): return
+			app.set_meta("bureau_recompose", true)
+			(func():
+				app.remove_meta("bureau_recompose")
+				if is_instance_valid(bureau) and bureau.is_inside_tree() and app.route == "Bureau": app._render()).call_deferred()
+		app.root_content.resized.connect(recomposer)
 	else: _existing_page(app,immersive_match)
-	_footer(content, app, layout)
+	# Arrivée sur une page : blocs en cascade et jauges qui se remplissent (pas à chaque rafraîchissement).
+	# Page classique : un seul enfant dans le corps (souvent un conteneur) → on anime ses blocs à lui.
+	if page_entree == app.body and app.body.get_child_count() == 1 and app.body.get_child(0) is Control:
+		page_entree = app.body.get_child(0)
+	EntreePage.animer(app, page_entree, app.route)
+	if not hors_coque: Entete._footer(content, app, layout)
 	app._update_live_bar()
 	app.call_deferred("_refresh_coach")
 	app.call_deferred("_observe_navigation")
 	return true
+
+## L'espace de travail défile (ScrollContainer) et rogne la page. Il rognait aussi l'ombre portée des panneaux et tuiles
+## posés contre ses bords (charte : 4 px, choix de Léo du 20/11/2026). Le rognage passe à un cadre plus grand de
+## OMBRE_TAILLE de chaque côté ; l'espace de travail garde exactement sa place, sa taille et son défilement.
+static func _poser_espace_de_travail(content: Control, scroll: ScrollContainer) -> void:
+	var place := Control.new()
+	place.name = "CareerWorkspaceSlot"
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.fill(place, true)
+	content.add_child(place)
+	var cadre := CadreDeRognage.new()
+	cadre.marge = float(Charte.OMBRE_TAILLE)
+	cadre.name = "CareerWorkspaceClip"
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.clip_contents = true
+	place.add_child(cadre)
+	var marge := float(Charte.OMBRE_TAILLE)
+	cadre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cadre.offset_left = -marge; cadre.offset_top = -marge; cadre.offset_right = marge; cadre.offset_bottom = marge
+	scroll.clip_contents = false
+	cadre.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = marge; scroll.offset_top = marge; scroll.offset_right = -marge; scroll.offset_bottom = -marge
+	# La largeur minimale de la page (défilement horizontal coupé) continue de compter dans la mise en page.
+	var suivre := func(): if is_instance_valid(place) and is_instance_valid(scroll): place.custom_minimum_size = scroll.get_combined_minimum_size()
+	scroll.minimum_size_changed.connect(suivre)
+	suivre.call()
+
+## Cadre qui rogne le dessin `marge` px plus large que l'espace de travail, mais ne laisse pointer la souris que dans
+## l'espace de travail lui-même (comme avant) : rien ne se survole ni ne se clique dans la bande de l'ombre.
+class CadreDeRognage extends Control:
+	var marge := 0.0
+	func _has_point(point: Vector2) -> bool:
+		return Rect2(Vector2.ONE * marge, size - Vector2.ONE * marge * 2.0).has_point(point)
+
+## Largeur de référence des gabarits de contenu (2560 − rail historique de 248).
+const CONTENT_REFERENCE_WIDTH := 2312.0
+
+static func _fit_content(stage: Control, inset: Control) -> void:
+	var width := C.px(CONTENT_REFERENCE_WIDTH)
+	var factor := minf(1.0, stage.size.x / width) if stage.size.x > 0 and width > 0 else 1.0
+	if factor <= 0.0: return
+	inset.scale = Vector2.ONE * factor
+	inset.position = Vector2.ZERO
+	inset.size = stage.size / factor
 
 static func _fit_layout(root: Control, layout: Control, reference: Vector2) -> void:
 	if root.size.x<=0 or root.size.y<=0: return
@@ -181,49 +286,22 @@ static func _fit_layout(root: Control, layout: Control, reference: Vector2) -> v
 		factor=minf(factor,(root.size.y-38.0)/(reference.y-base_footer))
 	layout.scale = Vector2.ONE*factor
 	layout.size = root.size/factor
+	# Écrans ultra-larges (21:9, 32:9) : les gabarits sont dessinés pour 16:9 au plus. Au-delà, la zone de
+	# travail garde la largeur 16:9 et se centre ; le fond photo remplit les côtés (comme le direct).
+	var largeur_max := ceilf(layout.size.y*LARGEUR_MAX_RATIO)
+	if layout.size.x > largeur_max+1.0:
+		layout.size.x = largeur_max
+		layout.position.x = roundf((root.size.x-largeur_max*factor)/2.0)
+	else:
+		layout.position.x = 0.0
 	if layout.has_meta("immersive_footer"):
 		var footer: Control = layout.get_meta("immersive_footer")
 		footer.custom_minimum_size.y=maxf(base_footer,38.0/factor)
-		_position_footer(footer)
-	if layout.has_meta("immersive_topbar"):
-		_position_topbar(layout)
+		Entete._position_footer(footer)
 	if layout.has_meta("immersive_office_match_status"):
 		var match_status: Label = layout.get_meta("immersive_office_match_status")
-		_position_office_match_status(match_status,factor)
-		_sync_office_props(match_status)
-	if layout.has_meta("immersive_pack_warning"):
-		_fit_pack_warning(layout.get_meta("immersive_pack_warning"),factor)
-
-static func _pack_warning(app: Control, parent: Container, layout: Control) -> void:
-	var row := C.h(16)
-	app.PackViews.missing_warning(app,row,"career")
-	if row.get_child_count()==0:
-		row.free()
-		return
-	var banner := PanelContainer.new()
-	banner.name = "ImmersivePackWarning"
-	banner.add_theme_stylebox_override("panel",C.box(C.RAISED,C.ALERT,5,8))
-	parent.add_child(banner)
-	banner.add_child(row)
-	Legacy.apply(row,app.accent)
-	for child in row.get_children():
-		if child is Control: child.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if child is Label:
-			C.fill(child)
-			child.add_theme_color_override("font_color",C.ALERT)
-	layout.set_meta("immersive_pack_warning",row)
-	_fit_pack_warning(row,layout.scale.y)
-
-static func _fit_pack_warning(row: HBoxContainer, factor: float) -> void:
-	var minimum_font := ceili(14.0/factor)
-	for child in row.get_children():
-		if child is Label:
-			child.add_theme_font_size_override("font_size",maxi(C.px(20),minimum_font))
-		elif child is Button:
-			child.add_theme_font_size_override("font_size",maxi(C.px(22),minimum_font))
-			child.custom_minimum_size.y = maxf(C.px(44),36.0/factor)
-			var focus := child.get_theme_stylebox("focus") as StyleBoxFlat
-			if focus!=null: focus.set_border_width_all(maxi(2,ceili(2.0/factor)))
+		Entete._position_office_match_status(match_status,factor)
+		Entete._sync_office_props(match_status)
 
 static func _is_training(app: Control) -> bool:
 	return app.route=="Préparation" and app.management_ui.get("preparation",{}).get("tab",0)==2
@@ -238,13 +316,27 @@ static func open_preparation(app: Control, tab: int) -> void:
 	app._navigate("Préparation",true,true)
 
 static func _dedicated_page(app: Control, size: Vector2i) -> Script:
+	# Recherche (Ctrl K) : gabarit à l'échelle à toutes les tailles, sans défilement.
+	if app.route == "Recherche": return SearchPage
+	# Négociation donnant-donnant (prolongation, recrue) : page dédiée sur la route d'où on l'ouvre, à toutes les tailles.
+	if not load("res://ui/immersive08/nego_donnant.gd").actuelle(app).is_empty(): return load("res://ui/immersive08/nego_donnant.gd")
 	# Fiche d'un club : gabarit à l'échelle, lisible dès 1280 × 720.
 	if app.route == ClubSheet.ROUTE: return ClubSheet
+	if app.route == Comparateur.ROUTE: return Comparateur
+	if app.route == EuropePage.ROUTE: return EuropePage
+	if app.route == DoublonPage.ROUTE: return DoublonPage
+	# Fiche complète d'une piste du marché ou d'un Espoir (clic sur le nom), à toutes les tailles.
+	if not FichePage.actuelle(app).is_empty(): return FichePage
+	# Fiche d'un membre du staff : la même page que la fiche joueur, à toutes les tailles.
+	if not StaffFiche.actuelle(app).is_empty(): return StaffFiche
+	# Composition (choix de Léo du 19/11/2026, variante 1) : page dédiée à toutes les tailles, avec son propre en-tête.
+	if app.route == "Composition": return TacticsCanvas
+	# Sélections › Feuille de match (04/12/2026) : le même écran que la Composition, pour la sélection.
+	if TacticsNation.active(app): return TacticsNation
 	if app.route == "Calendrier" and Selections.nation_only(app.model): return null
-	if app.route == "Calendrier" and not app.get_meta("calendar_table",false): return null
-	if app.route=="Calendrier" and size.x>=1280 and size.y>=720 and app.model.meta.get("leagueId") in ["nationale","champ"]: return Competition
+	if app.route=="Calendrier" and size.x>=1280 and size.y>=720: return Competition
 	if size.x<1920 or size.y<1080:
-		return Rivalry if app.route=="Rivalités" and size.x>=1280 and size.y>=720 else null
+		if size.x<RICH_MIN_SIZE.x or size.y<RICH_MIN_SIZE.y or app.route not in RICH_FROM_720P: return null
 	if _is_training(app): return Training
 	match app.route:
 		"Préparation": return Preparation
@@ -253,7 +345,6 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 		"Centre": return Centre
 		"Recrutement": return Recruitment
 		"Classements", "Calendrier": return Competition
-		"Presse": return Press
 		"Rivalités": return Rivalry
 		"Club", "Staff", "Travail du club", "Stratégie": return ClubCanvas
 		"Finances": return FinanceCanvas
@@ -261,404 +352,63 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 		"Carrière": return Career
 	return null
 
-static func _sidebar(parent: Node, app: Control) -> void:
-	var rail:=Control.new();rail.name="ImmersiveSidebar";rail.custom_minimum_size.x=C.px(248);rail.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	parent.add_child(rail)
-	var height:float=app.get_window().size.y/C.density
-	var club_accent: Color = app.accent
-	var club_edge := club_accent.lightened(.38)
-	var background:=D.rect(rail,Rect2(0,0,248,height),CLUB_CHROME)
-	background.add_theme_stylebox_override("panel",D.surface(248,height,CLUB_CHROME.lerp(club_accent,.40),CLUB_CHROME,Color.TRANSPARENT,0,false))
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var border:=D.line(rail,Vector2(247,0),Vector2(247,height))
-	border.set_anchor(SIDE_BOTTOM,1,false)
-	border.offset_bottom=0
-	var logo:=D.button(rail,Rect2(17,20,214,93),"",app.pause_menu,false,"",false,app.accent,"ImmersiveMainMenu")
-	logo.tooltip_text="Menu, sauvegardes et paramètres"
-	logo.add_theme_stylebox_override("normal",C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0))
-	var bitmap:=C.photo("brand",Vector2.ZERO,false);logo.add_child(bitmap);D.place(bitmap,Rect2(0,0,214,93))
-	D.line(rail,Vector2(24,128),Vector2(224,128),Color(C.GOLD,.55))
-	D.rect(rail,Rect2(18,143,212,224),CLUB_CHROME.lerp(club_accent,.24),12,Color(club_edge,.46))
-	D.line(rail,Vector2(75,367),Vector2(173,367),club_edge,3)
-	var national := Selections.nation_only(app.model)
-	var nation := Selections.managed_team(app.model)
-	var identity := str(nation.get("name", "Sélection")) if national else G.club_name(app.model.club)
-	var crest := Selections.nation_badge(nation, C.px(126)) if national else G.crest(app.model.club,C.px(126))
-	rail.add_child(crest)
-	D.place(crest,Rect2(61,151,126,147))
-	D.text(rail,124,331,identity.to_upper(),23,C.IVORY,700,222,HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(rail,124,354,"SAISON "+G.season_label(app.model.meta.get("season",1)),16,C.GOLD,500,215,HORIZONTAL_ALIGNMENT_CENTER)
-	var names:Array=[["mail","Réception","Réception"],["home","Bureau","Bureau"],["people","Effectif","Effectif"],["tactic","Tactique","Composition"],["train","Entraînement","Préparation"],["search","Recrutement","Recrutement"],["shield","Club","Club"],["money","Finances","Finances"],["trophy","Compétitions","Classements"],["school","Formation","Formation"]]
-	if app.model.get("international") is Dictionary: names.append(["flag","Sélections","Sélections"])
-	if national: names = [["mail","Réception","Réception"],["flag","Sélections","Sélections"],["calendar","Calendrier","Calendrier"]]
-	for i in names.size():
-		var entry:Array=names[i]
-		var destination:String=entry[2]
-		var selected:bool=app.route==destination
-		if i==2 and not national:selected=app.route in ["Effectif","Vestiaire"]
-		if i==3:selected=app.route in ["Composition","Plan de jeu","Match"] or (app.route=="Préparation" and not _is_training(app))
-		if i==4:selected=_is_training(app)
-		if i==6:selected=app.route in ["Club","Staff","Travail du club","Stratégie"]
-		if i==8:selected=app.route in ["Classements","Calendrier","Rivalités",ClubSheet.ROUTE]
-		if i==9:selected=app.route in ["Formation","Centre","Suivi des jeunes"]
-		var y:=394+i*57
-		var action:=D.button(rail,Rect2(7,y,234,49),entry[1],func():
-			if destination=="Préparation": open_training(app)
-			else: app._navigate(destination),selected,"",false,app.accent,"Nav_"+entry[1])
-		if selected: _club_button(action,CLUB_CHROME.lerp(club_accent,.46),club_edge)
-		if i<9: action.tooltip_text=str(entry[1])+" ("+str(i+1)+")"
-		action.add_theme_font_override("font",C.DISPLAY);action.add_theme_font_size_override("font_size",maxi(12,C.px(26)))
-		var style:StyleBox=action.get_theme_stylebox("normal").duplicate() if selected else C.box(Color.TRANSPARENT,Color.TRANSPARENT,4,0)
-		style.content_margin_left=C.px(58);action.add_theme_stylebox_override("normal",style)
-		for state in ["hover","pressed","disabled"]:
-			var alternate:StyleBox=action.get_theme_stylebox(state).duplicate();alternate.content_margin_left=C.px(58);action.add_theme_stylebox_override(state,alternate)
-		var focus := action.get_theme_stylebox("focus") as StyleBoxFlat
-		focus.set_expand_margin_all(2)
-		if selected:D.rect(rail,Rect2(7,y,4,49),club_edge)
-		var symbol:=C.icon(entry[0],25,C.IVORY if selected else Color("c8d0c6"));rail.add_child(symbol);D.place(symbol,Rect2(23,y+12,25,25))
-		var unread: int = Reception.unread(app) if destination=="Réception" else 0
-		if unread>0:
-			D.rect(rail,Rect2(207,y+13,24,24),C.GOLD,4)
-			D.text(rail,219,y+31,unread,18,Color("101511"),700,24,HORIZONTAL_ALIGNMENT_CENTER)
-	var dock:=Control.new()
-	dock.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	rail.add_child(dock)
-	dock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	dock.offset_top=-C.px(295)
-	D.photo(dock,"forest",Rect2(0,109,247,158))
-	D.rect(dock,Rect2(0,45,247,94),Color("0c1717"))
-	D.line(dock,Vector2(22,45),Vector2(226,45))
-	for i in 3:
-		if i == 0 and national: continue
-		var caption:String=["Carrière","Réglages","Sauvegarder"][i]
-		var y:float=[0,58,100][i]
-		var action:=D.button(dock,Rect2(12,y,224,38),caption,func():
-			if i==0:app._navigate("Carrière")
-			elif i==1:app.settings()
-			else:app._command("save"),false,"",false,app.accent,"ImmersiveSidebarAction"+str(i))
-		var style:=C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0);style.content_margin_left=C.px(53);action.add_theme_stylebox_override("normal",style)
-		action.add_theme_font_override("font",C.DISPLAY);action.add_theme_font_size_override("font_size",maxi(12,C.px(23)));action.add_theme_color_override("font_color",C.MUTED)
-		var symbol:=C.icon(["flag","settings","save"][i],24,C.MUTED);dock.add_child(symbol);D.place(symbol,Rect2(23,y+10,24,24))
-	D.rect(dock,Rect2(0,220,247,75),Color("0b1614"))
-	var storage_error: bool = app._storage_has_error() if app.has_method("_storage_has_error") else app._status_has_error()
-	D.rect(dock,Rect2(21,245,8,8),C.ALERT if storage_error else C.MINT,4)
-	D.text(dock,39,255,"Stockage à vérifier" if storage_error else "Sauvegarde automatique",17,C.MUTED,500,198)
-	var profile := "Sélection nationale" if national else G.club_abbr(app.model.club)+" · Carrière principale"
-	D.text(dock,24,281,profile,17,C.FAINT,500,210)
+# --- Coque commune : rail de gauche et barre haute (charte §7.1, design/ux/coque-commune.md) --------------------
+# Mesures en pixels de référence 2560 × 1440 (maquette 1920 × 1080 × 4/3), mises à l'échelle par C.px / D.place.
+# Une seule direction artistique : jetons de ui/charte.gd, rayons 0 (2 px pour les champs), aucune ombre ni dégradé,
+# un seul aplat or (Continuer). Aucun numéro devant les entrées : les touches 1 à 9 sont dites dans l'infobulle.
 
-static func _topbar(parent: Node, app: Control, layout: Control) -> void:
-	var panel := Control.new()
-	panel.name = "ImmersiveTopbar"
-	panel.custom_minimum_size.y = C.px(78)
-	C.fill(panel)
-	parent.add_child(panel)
-	D.rect(panel,Rect2(0,0,2312,78),Color("0e1618"))
-	D.line(panel,Vector2(0,77),Vector2(2312,77))
-	var club_edge: Color = app.accent.lightened(.38)
-	D.line(panel,Vector2(33,76),Vector2(430,76),Color(club_edge,.83),2)
-	var home := C.icon("home",25,C.IVORY)
-	panel.add_child(home)
-	D.place(home,Rect2(34,24,25,25))
-	D.text(panel,77,48,"›",26,C.MUTED)
-	var national := Selections.nation_only(app.model)
-	var club_name := str(Selections.managed_team(app.model).get("name", "Sélection")) if national else G.club_name(app.model.club)
-	var name_width := clampf(C.MEDIUM.get_string_size(club_name,HORIZONTAL_ALIGNMENT_LEFT,-1,C.px(24)).x/C.density+8,170,320)
-	D.text(panel,103,48,club_name,24,C.MUTED,500,name_width)
-	D.text(panel,108+name_width,48,"›",26,C.MUTED)
-	var route_caption:String="Tactique" if app.route=="Composition" else app.route
-	if _is_training(app): route_caption="Entraînement"
-	if app.route=="Effectif" and app.get_meta("immersive08_full_player",false):route_caption="Fiche joueur : "+str(P.player(app.model,app.selected_player).get("name",""))
-	if app.route==ClubSheet.ROUTE:route_caption="Fiche club : "+ClubSheet.caption(app)
-	var caption_left := 137+name_width
-	var caption_width := minf(C.BOLD.get_string_size(route_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,C.px(25)).x/C.density+6,TOPBAR_BREADCRUMB_END-caption_left)
-	var caption := D.text(panel,caption_left,48,route_caption,25,C.IVORY,700,caption_width)
-	caption.name = "ImmersiveRouteCaption"
-	var history: Control = app.navigation_controller.controls(false)
-	panel.add_child(history)
-	D.place(history,Rect2(TOPBAR_HISTORY_LEFT,19,91,42))
-	var office_live: bool = app.route=="Bureau" and not app._live().is_empty()
-	var search_caption := "Rechercher un joueur, un menu…" if app.model.get("staff",{}).get("teams",[]).is_empty() else "Rechercher un joueur, un club…"
-	if national: search_caption = "Rechercher un écran…"
-	# Petites fenêtres : la phrase complète ne tient plus dans le champ ; « Rechercher… » reste lisible.
-	# Au Bureau, Gabi est déjà là en pied (colonne de droite) : son visage quitte le bandeau, la recherche
-	# profite d'un peu de la place libérée (le reste demeure vide, la date garde sa place).
-	var gabi_en_pied: bool = app.route=="Bureau" and not national and is_instance_valid(app.get("coach")) and app.coach.has_method("bureau_disponible") and app.coach.bureau_disponible()
-	var search_width := TOPBAR_SEARCH_WIDTH_PIED if gabi_en_pied else TOPBAR_SEARCH_WIDTH
-	var search_room := C.px(search_width) - C.px(48) - C.px(70)
-	var visible_caption := search_caption if C.BODY.get_string_size(search_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(18))).x <= search_room else "Rechercher…"
-	var search := D.button(panel,Rect2(TOPBAR_SEARCH_LEFT,19,search_width,42),visible_caption,func():app.navigation_controller.open_palette(),false,"",true,app.accent,"ImmersiveSearch")
-	search.tooltip_text = search_caption
-	search.add_theme_font_override("font",C.BODY)
-	search.add_theme_font_size_override("font_size",maxi(12,C.px(18)))
-	search.add_theme_color_override("font_color",C.MUTED)
-	var search_style := search.get_theme_stylebox("normal").duplicate()
-	search_style.content_margin_left=C.px(48)
-	search_style.content_margin_right=C.px(70)
-	search.add_theme_stylebox_override("normal",search_style)
-	var magnifier := C.icon("search",21,C.MUTED)
-	panel.add_child(magnifier)
-	D.place(magnifier,Rect2(TOPBAR_SEARCH_LEFT+14,30,21,21))
-	var shortcut := D.chip(panel,Rect2(TOPBAR_SEARCH_LEFT+search_width-62,29,48,23),"Ctrl K",C.MUTED)
-	var calendar := C.button("", _open_current_calendar.bind(app))
-	calendar.name = "ImmersiveCalendarDate"
-	calendar.accessibility_name = "Ouvrir le calendrier"
-	calendar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	panel.add_child(calendar)
-	var calendar_icon := C.icon("calendar",25,C.IVORY)
-	calendar.add_child(calendar_icon)
-	app.header_date = D.text(calendar,0,48,"",24,C.IVORY,600,240)
-	app._update_header_date()
-	var action_left := TOPBAR_MATCH_ACTION_LEFT if office_live else TOPBAR_ACTION_LEFT
-	# « Jour suivant » (+1 j) : le bouton principal garde sa largeur, la zone de la date cède la place.
-	var single_day: bool = not office_live and app.has_method("next_day_available") and app.next_day_available()
-	if single_day: action_left -= NEXT_DAY_WIDTH + 6
-	# « Jour suivant » reste à portée (petit bouton à droite de « Continuer », Ctrl+J) les jours où l'on peut avancer.
-	var action_right := 2278 - (NEXT_DAY_WIDTH + 6 if single_day else 0)
-	app.primary_button = D.button(panel,Rect2(action_left,17,action_right-action_left,45),"Continuer",app.primary_action,true,"arrow",false,app.accent,"ImmersiveContinue")
-	_club_button(app.primary_button,CLUB_CHROME.lerp(app.accent,.69),club_edge)
-	app.primary_button.tooltip_text = app.primary_tooltip() if app.has_method("primary_tooltip") else app.primary_text()
-	var next_day: Button = null
-	if single_day:
-		next_day = D.button(panel,Rect2(2278-NEXT_DAY_WIDTH,17,NEXT_DAY_WIDTH,45),"+1 j",app.next_day_action,false,"",true,app.accent,"ImmersiveNextDay")
-		next_day.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var compact_style: StyleBox = next_day.get_theme_stylebox("normal").duplicate()
-		compact_style.content_margin_left = C.px(4)
-		compact_style.content_margin_right = C.px(4)
-		next_day.add_theme_stylebox_override("normal",compact_style)
-		for state in ["hover","pressed","disabled","focus"]:
-			var other: StyleBox = next_day.get_theme_stylebox(state).duplicate()
-			other.content_margin_left = C.px(4)
-			other.content_margin_right = C.px(4)
-			next_day.add_theme_stylebox_override(state,other)
-		next_day.tooltip_text = "Jour suivant : avancer d’un seul jour (Ctrl+J)"
-		next_day.accessibility_name = "Jour suivant"
-	var gabi := Control.new()
-	gabi.name = "GabiBandeau"
-	gabi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gabi.set_meta("masque", gabi_en_pied)
-	panel.add_child(gabi)
-	layout.set_meta("immersive_topbar",[app.header_date,app.primary_button,shortcut,calendar,action_left,calendar_icon,gabi,next_day])
-	_position_topbar(layout)
-	if is_instance_valid(app.coach) and app.coach.has_method("installer_bandeau"): app.coach.installer_bandeau(gabi)
+## Rail : [libellé, destination, routes où l'entrée est active]. Touches 1 à 9 dans cet ordre (raccourcis_clavier.gd).
+## Entraînement est rangé sous Tactique (onglet « Entraînement » de Tactique et de la Préparation).
+const RAIL_SECTIONS := [
+	["Bureau", "Bureau", ["Bureau"]],
+	["Réception", "Réception", ["Réception", "Doublon"]],
+	["Effectif", "Effectif", ["Effectif", "Vestiaire"]],
+	["Tactique", "Composition", ["Composition", "Préparation", "Plan de jeu", "Match"]],
+	["Recrutement", "Recrutement", ["Recrutement"]],
+	["Club", "Club", ["Club", "Staff", "Travail du club", "Stratégie"]],
+	["Finances", "Finances", ["Finances"]],
+	["Compétitions", "Classements", ["Classements", "Calendrier", "Rivalités", "Fiche club"]],
+	["Formation", "Formation", ["Formation", "Centre", "Suivi des jeunes"]],
+]
+const RAIL_NATION := [["Réception", "Réception", ["Réception"]], ["Sélections", "Sélections", ["Sélections"]], ["Calendrier", "Calendrier", ["Calendrier"]]]
+## Écrans propres à la coque (aucune fenêtre) : résultats de recherche et réglages.
+const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe", "Doublon"]
+const RAIL_WIDTH := 309.0
+const RAIL_HEADER := 152.0
+const RAIL_TOP := 169.0
+## Entrées du menu latéral (charte §7.1) : pilule de 40 px (53,3 en référence 2560, 1920 = facteur 0,75), dans une
+## ligne de 44 px (4 px d'air entre deux pilules), en retrait de 12 px des bords du rail ; icône 20 px.
+const RAIL_ROW := 59.0
+const RAIL_ROW_MIN := 55.0
+const RAIL_ROW_SMALL := 59.0
+const RAIL_PILL := 160.0 / 3.0
+const RAIL_INSET := 16.0
+const RAIL_ICON := 80.0 / 3.0
+## Dans la pilule : 12 px avant l'icône, 9 px entre l'icône et le libellé.
+const RAIL_PAD := 16.0
+const RAIL_LABEL := RAIL_PAD + RAIL_ICON + 12.0
+const RAIL_GAP := 23.0
+const RAIL_DOCK := 252.0
+const RAIL_TEXT := 29.0
+## Rayon 6 px de la charte (pastilles, touches, cases) en unités de référence.
+const RAYON_PETIT_REF := Charte.RAYON_PETIT / 0.75
+## Icônes du rail (famille au trait d'icon-paths.json), gris-vert au repos, PANNEAU sur l'entrée active.
+const RAIL_ICONS := {"Bureau":"home", "Réception":"mail", "Effectif":"people", "Tactique":"tactic", "Recrutement":"search",
+	"Club":"shield", "Finances":"money", "Compétitions":"trophy", "Formation":"school", "Sélections":"flag",
+	"Calendrier":"calendar"}
+const TOPBAR_HEIGHT := 64.0
+const TOPBAR_WIDTH := 2560.0 - RAIL_WIDTH
+const CONTINUE_WIDTH := 389.0
+const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
+const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
-static func _club_button(button: Button, fill: Color, edge: Color) -> void:
-	for state in ["normal","hover","pressed"]:
-		var previous := button.get_theme_stylebox(state)
-		var color := fill.lightened(.07) if state == "hover" else fill.darkened(.1) if state == "pressed" else fill
-		var style := C.box(C.readable_primary_fill(color),edge,5,0)
-		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
-			style.set_content_margin(side,previous.get_content_margin(side))
-		button.add_theme_stylebox_override(state,style)
 
-static func _position_topbar(layout: Control) -> void:
-	var factor := layout.scale.y
-	if factor<=0: return
-	var elements: Array = layout.get_meta("immersive_topbar")
-	var date: Label = elements[0]
-	var action: Button = elements[1]
-	var compact := C.px(24)*factor<14.0
-	# En petit format, les raccourcis sont regroupés dans le pied.
-	elements[2].visible=not compact
-	var calendar: Button = elements[3]
-	var calendar_icon: TextureRect = elements[5]
-	var date_px := maxi(C.px(24),ceili(14.0/factor))
-	var date_font := date.get_theme_font("font")
-	var action_left: int = elements[4]
-	var office_live := action_left == TOPBAR_MATCH_ACTION_LEFT
-	var icon_left := (1658 if compact else 1680) if office_live else (1753 if compact else 1773)
-	var calendar_left := icon_left - 7
-	var calendar_right := action_left - 13
-	var height := maxf(45.0*C.density,26.0/factor)
-	calendar.position = Vector2(C.px(calendar_left),(79.0*C.density-height)/2.0)
-	calendar.size = Vector2(C.px(calendar_right-calendar_left),height)
-	calendar_icon.position = Vector2(C.px(7),(height-calendar_icon.size.y)/2.0)
-	var date_left := C.px(40)
-	var text_height := date_font.get_height(date_px)
-	date.add_theme_font_size_override("font_size",date_px)
-	date.position = Vector2(date_left,(height-text_height)/2.0)
-	date.set_deferred("size",Vector2(calendar.size.x-date_left-C.px(7),text_height))
-	if elements.size() > 6 and is_instance_valid(elements[6]):
-		# Zone de Gabi : de la recherche au calendrier, toute la hauteur utile du bandeau.
-		var gabi: Control = elements[6]
-		var gabi_right := calendar_left - TOPBAR_GABI_GAP
-		gabi.position = Vector2(C.px(TOPBAR_GABI_LEFT),C.px(6))
-		gabi.size = Vector2(0.0 if gabi.get_meta("masque",false) else maxf(0.0,C.px(gabi_right-TOPBAR_GABI_LEFT)),C.px(66))
-	action.add_theme_font_size_override("font_size",maxi(C.px(25),ceili(14.0/factor)))
-	action.position.y=(79.0*C.density-height)/2.0
-	action.size.y=height
-	if elements.size() > 7 and is_instance_valid(elements[7]):
-		var next_day: Button = elements[7]
-		next_day.add_theme_font_size_override("font_size",maxi(C.px(21),ceili(13.0/factor)))
-		next_day.position.y=action.position.y
-		next_day.size.y=height
-
-static func _position_office_match_status(status: Label, factor: float) -> void:
-	if factor<=0: return
-	status.add_theme_font_size_override("font_size",maxi(C.px(25),ceili(14.0/factor)))
-
-static func _heading(parent: Node, app: Control) -> void:
-	var row := Control.new()
-	row.custom_minimum_size.y = C.px(91 if app.route=="Effectif" else 88 if app.route=="Composition" else 104)
-	C.fill(row)
-	parent.add_child(row)
-	if app.route=="Réception":
-		app.heading=Reception.heading(row,app)
-		app.minibar=C.label("",17,C.GOLD)
-		app.minibar.visible=false
-		parent.add_child(app.minibar)
-		return
-	D.text(row,1,19,{"Bureau":"LE BUREAU","Effectif":"LE GROUPE PROFESSIONNEL","Composition":"LE PLAN DE JEU"}.get(app.route,app.route.to_upper()),19,app.accent.lightened(.48),600,1040)
-	app.heading = D.text(row,-1,76,TITLES.get(app.route,app.route),53,C.IVORY,700,1190)
-	if COMPACT_ART.has(app.route):
-		var image := D.panel(row,Rect2(1438,6,810,89),"","","","CompactRouteArt")
-		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if app.route == "Finances":
-			FinanceCanvas.hospitality(image, Rect2(2,2,806,85))
-		else:
-			D.photo(image,COMPACT_ART[app.route],Rect2(2,2,806,85),.16)
-	var values := P.group(app.model)
-	var injury_count: int = values.injured
-	var injury_caption := "%d blessé%s" % [injury_count, "s" if injury_count > 1 else ""]
-	var metrics: Array = [[(P.rank_ordinal(app.model.club) if P.standings_open(app.model.club) else "Pas classé")+" · "+G.n(app.model.club.get("points",0))+" pts","trophy",C.GOLD],[str(values.available)+" disponibles","people",C.MINT],[injury_caption,"heart",C.ALERT if injury_count > 0 else C.MUTED]]
-	if app.route=="Effectif": metrics=[[str(values.total)+" joueurs","people",C.GOLD],metrics[1],metrics[2],["Niveau moyen "+str(values.rating),"star",C.GOLD]]
-	elif app.route not in ["Bureau","Composition"]: metrics=[]
-	if app.route=="Composition":
-		var selected:int=app.model.get("selection",{}).get("slots",[]).filter(func(slot:Dictionary):return slot.get("playerId")!=null).size()
-		D.chip(row,Rect2(1140,21,288,48),str(selected)+" joueurs sélectionnés",C.MINT)
-		D.chip(row,Rect2(1444,21,241,48),"Composition valide" if app.model.get("selection",{}).get("valid",false) else "À compléter",C.MINT if app.model.get("selection",{}).get("valid",false) else C.AMBER)
-		D.button(row,Rect2(1703,21,248,48),"Enregistrer le plan",func():app._command("save"),false,"save",true,app.accent,"TacticsSave")
-		D.button(row,Rect2(1967,21,281,48),"Valider les 23",func():TacticsCanvas.validate(app),true,"arrow",false,app.accent,"TacticsValidate")
-		metrics=[]
-	if app.get_window().size.x >= 1600:
-		for i in metrics.size():
-			var item: Array = metrics[i]
-			if app.route=="Effectif":
-				D.chip(row,Rect2(1242+i*253,19,241,51),item[0],C.IVORY if i==0 else item[2])
-				continue
-			var x := 1512+i*250
-			D.rect(row,Rect2(x,15,236,58),Color("16201f"),7,Color("415451"))
-			var symbol := C.icon(item[1],25,item[2])
-			row.add_child(symbol)
-			D.place(symbol,Rect2(x+16,32,25,25))
-			D.text(row,x+53,54,item[0],25,item[2],600,179)
-	if app.route=="Bureau":
-		var match_status := D.text(row,590,49,"",25,C.GOLD,700,630)
-		match_status.name = "ImmersiveOfficeMatchStatus"
-		match_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		D.place(match_status,Rect2(590,3,630,91))
-		match_status.visible = not app._live().is_empty()
-		match_status.visibility_changed.connect(_sync_office_props.bind(match_status))
-		_sync_office_props(match_status)
-		app.minibar = match_status
-	else:
-		app.minibar = C.label("",17,C.GOLD)
-		parent.add_child(app.minibar)
-		app.minibar.hide()
-
-## Décor du bureau (ballon, coupe) : la scène n'est chargée qu'une fois ; un rendu sur deux
-## relisait ballon.glb (et son avertissement d'UID) faute de référence gardée.
-const OFFICE_PROPS_PATH := "res://art/office_props/office_props.tscn"
-static var _office_props_scene: PackedScene
-
-static func _sync_office_props(match_status: Label) -> void:
-	if not match_status.is_inside_tree(): return
-	var row := match_status.get_parent()
-	var props := row.get_node_or_null("OfficeProps") as TextureRect
-	if match_status.get_window().size.x < 1600 or match_status.visible:
-		if props != null:
-			row.remove_child(props)
-			props.queue_free()
-	elif props == null:
-		if _office_props_scene == null:
-			_office_props_scene = load(OFFICE_PROPS_PATH) as PackedScene
-		props = _office_props_scene.instantiate() as TextureRect
-		row.add_child(props)
-		D.place(props,Rect2(1080,5,260,78))
-
-static func _subnavigation(parent: Node, app: Control) -> void:
-	if Selections.nation_only(app.model): return
-	if (app.route=="Composition" and app.get_window().size.x>=TACTICS_CANVAS_MIN_WIDTH) or (app.route=="Effectif" and app.get_window().size.x>=1600): return
-	for group: Array in GROUPS:
-		if app.route not in group[2] or group[2].size() < 2: continue
-		var row := C.h(8)
-		row.name = "ChapterSubnavigation"
-		parent.add_child(row)
-		for destination: String in group[2]:
-			var action := C.button(destination.to_upper(), func(): app._navigate(destination), app.route == destination, app.accent)
-			action.name = "Section_" + destination
-			action.custom_minimum_size.y = C.px(38)
-			C.fill(action)
-			row.add_child(action)
-		return
-
-static func _footer(parent: Node, app: Control, layout: Control) -> void:
-	var row := Control.new()
-	row.name = "ImmersiveFooter"
-	row.custom_minimum_size.y = maxf(C.px(44),38.0/layout.scale.y)
-	C.fill(row)
-	parent.add_child(row)
-	layout.set_meta("immersive_footer",row)
-	D.line(row,Vector2(0,-FOOTER_RISE),Vector2(2248,-FOOTER_RISE),Color(C.LINE,.7))
-	app.status = D.text(row,2,36,app._settled_status_text(),17,C.ALERT if app._status_has_error() else C.MUTED,500,900)
-	app.status.name = "ImmersiveSaveStatus"
-	# Rappel des raccourcis sur tous les écrans, Bureau compris : le pied de page est hors de la zone défilante
-	# (Gabi, blocs et frise y restent), donc il ne recouvre rien ; le bouton Continuer est dans le bandeau du haut.
-	var shortcuts := D.text(row,782,36-FOOTER_RISE,Raccourcis.pied_de_page(),17,C.FAINT,400,800,HORIZONTAL_ALIGNMENT_LEFT,true)
-	shortcuts.name = "ImmersiveShortcuts"
-	if app.decision_feedback != null:
-		var feedback: Button = app.decision_feedback.control()
-		feedback.add_theme_font_override("font",C.DISPLAY)
-		row.add_child(feedback)
-	row.resized.connect(_position_footer.bind(row))
-	_position_footer(row)
-
-static func _position_footer(row: Control) -> void:
-	var factor := row.get_global_transform().get_scale().x
-	if factor<=0 or row.size.x<=0: return
-	var feedback: Button = row.get_node_or_null("DecisionFeedbackButton")
-	if feedback!=null:
-		feedback.size=Vector2(maxf(C.px(180),146.0/factor),maxf(C.px(34),30.0/factor))
-		feedback.position=Vector2(row.size.x-feedback.size.x,row.size.y-feedback.size.y-1.0/factor)
-		feedback.add_theme_font_size_override("font_size",maxi(C.px(17),roundi(13.0/factor)))
-	var status: Label = row.get_node_or_null("ImmersiveSaveStatus")
-	if status==null: return
-	var gap := maxf(C.px(16),8.0/factor)
-	var right := (feedback.position.x if feedback!=null else row.size.x)-gap
-	var shortcuts: Label = row.get_node_or_null("ImmersiveShortcuts")
-	var compact := C.px(24)*factor<14.0
-	var side_by_side := shortcuts != null and not compact and row.size.x*factor>=1650
-	var shortcuts_x := maxf(C.px(782),630.0/factor)
-	if side_by_side: right = minf(right,shortcuts_x-gap)
-	var pixels := maxi(C.px(17),ceili(14.0/factor))
-	var font := status.get_theme_font("font")
-	status.add_theme_font_size_override("font_size",pixels)
-	status.position.y = row.size.y-C.px(8+FOOTER_RISE)-font.get_ascent(pixels)
-	status.size = Vector2(maxf(0.0,right-status.position.x),font.get_height(pixels))
-	if shortcuts==null: return
-	shortcuts.visible=compact or side_by_side
-	var shortcut_font := C.MEDIUM if compact else C.BODY
-	var shortcut_px := pixels if compact else maxi(12,C.px(17))
-	var shortcut_height := shortcut_font.get_height(shortcut_px)
-	shortcuts.add_theme_font_override("font",shortcut_font)
-	shortcuts.add_theme_font_size_override("font_size",shortcut_px)
-	shortcuts.add_theme_color_override("font_color",C.MUTED if compact else C.FAINT)
-	if compact:
-		shortcuts.position=Vector2(status.position.x,status.position.y-shortcut_height-1.0/factor)
-		shortcuts.size=Vector2(status.size.x,shortcut_height)
-	else:
-		shortcuts.position=Vector2(shortcuts_x,C.px(36-FOOTER_RISE)-shortcut_font.get_ascent(shortcut_px))
-		shortcuts.size=Vector2(C.px(800),shortcut_height)
-
+## Date de la barre haute : le programme du mois (Entraînement › Mois), au mois du jour. Il remplace l'ancienne grille
+## mensuelle du Calendrier (choix de Léo du 22/11/2026) ; la liste des rencontres reste dans Compétitions › Calendrier.
 static func _open_current_calendar(app: Control) -> void:
-	app.set_meta("calendar_table",false)
-	app._navigate("Calendrier")
-	var calendar: Control = app.body.find_child("CarnetCalendar",true,false)
-	if calendar != null and not calendar.today.is_empty():
-		calendar._jump_to_today()
-
-static func _calendar_table(app: Control, show_table: bool) -> void:
-	app.set_meta("calendar_table",show_table)
-	app._render(false)
+	# Sélectionneur sans club : son calendrier international (Calendrier), pas d'entraînement de club.
+	if Selections.nation_only(app.model): app._navigate("Calendrier")
+	else: TrainingMois.ouvrir(app)
 
 static func _existing_page(app: Control, immersive_match: bool) -> void:
 	match app.route:
@@ -670,41 +420,22 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 		"Club": app.body.add_child(app.ClubViews.club(app))
 		"Calendrier":
 			if Selections.nation_only(app.model): app.body.add_child(Selections.calendar(app))
-			elif app.get_meta("calendar_table",false):
-				D.button(app.heading.get_parent(),Rect2(1050,16,340,52),"Vue mensuelle",_calendar_table.bind(app,false),false,"calendar",true,app.accent,"CalendarShowMonth")
-				app.body.add_child(app.ClubViews.calendar(app))
 			else:
-				app.body.add_child(MonthCalendar.build(app,_calendar_table.bind(app,true)))
+				D.button(app.heading.get_parent(),Rect2(1050,16,340,52),"Entraînement",func(): TrainingMois.ouvrir(app),false,"calendar",true,app.accent,"CalendarShowMonth")
+				app.body.add_child(app.ClubViews.calendar(app))
 		"Classements": app.body.add_child(app.ClubViews.tables(app))
 		"Finances": app.body.add_child(app.ClubViews.finance(app))
 		"Effectif":
 			var player:=P.player(app.model,app.selected_player)
 			if app.get_meta("immersive08_full_player",false) and not player.is_empty():app.body.add_child(PlayerCanvas.build(app,player))
 			elif SocleEffectif.actif(app):app.body.add_child(SocleEffectif.build(app))
-			elif app.get_window().size.x>=1600:app.body.add_child(SquadCanvas.build(app))
-			else:
-				var roster: Control = app.SquadViews.squad(app)
-				app.body.add_child(roster)
-				Legacy.apply(roster, app.accent)
-		"Composition":
-			if app.get_window().size.x>=TACTICS_CANVAS_MIN_WIDTH:
-				app.body.add_child(TacticsCanvas.build(app))
-			else:
-				var lineup: Control = app.SquadViews.lineup(app)
-				var remove := lineup.find_child("LineupRemove",true,false) as Button
-				var candidates := lineup.find_child("LineupCandidatesScroll",true,false) as ScrollContainer
-				# La libération reste au-dessus de la liste.
-				remove.get_parent().move_child(remove,candidates.get_index())
-				var selected := lineup.find_child("LineupSlot%02d" % (app.selected_slot+1),true,false) as Button
-				if selected != null: selected.set_meta("carnet_selected",true)
-				app.body.add_child(lineup)
-				Legacy.apply(lineup,app.accent)
+			# Décision de Léo (19/11/2026) : un seul tableau, à toutes les tailles (colonnes retirées en fenêtre étroite).
+			else:app.body.add_child(SquadCanvas.build(app))
 		"Préparation": app.body.add_child(Preparation.compact(app))
 		"Plan de jeu": app.body.add_child(app.PlaybookViews.build(app))
 		"Recrutement": app.body.add_child(app.SquadViews.market(app))
 		"Staff": app.body.add_child(app.StaffViews.build(app))
 		"Formation": app.body.add_child(app.DevelopmentViews.build(app))
-		"Presse": app.body.add_child(app.PressViews.build(app))
 		"Vestiaire": app.body.add_child(app.RelationshipsViews.build(app))
 		"Rivalités": app.body.add_child(app.WorldViews.build(app))
 		"Stratégie": app.body.add_child(app.StrategyViews.build(app))
@@ -712,6 +443,9 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 		"Suivi des jeunes": app.body.add_child(app.AcademyFollowUpViews.build(app))
 		"Travail du club": app.body.add_child(app.SupportViews.build(app))
 		"Carrière": app.body.add_child(app.ManagerCareerViews.build(app))
+		"Réglages":
+			# Choix 55 B (07/12/2026) : les commandes en images. Le formulaire à onglets reste pour l'Accueil et le match.
+			app.body.add_child(Reglages.page(app, app.user_preferences))
 		"Match":
 			app.match_screen = MatchCanvas.new() if immersive_match else MatchCompact.new()
 			app.match_screen.app = app
@@ -722,14 +456,58 @@ static func _existing_page(app: Control, immersive_match: bool) -> void:
 	elif COMPACT_ART.has(app.route): Legacy.apply(app.body.get_child(0), app.accent)
 
 
-## Fonds d'écran de la banque d'images par route (très atténués : les panneaux restent la lecture).
+## Fonds d'écran de la banque d'images par page : une photo par thème, jamais la même sur deux pages voisines
+## (même groupe du rail ou onglets d'un même écran). Même voile pour toutes (FOND_OPACITE, réglage de l'Effectif) :
+## la lecture des tableaux reste identique. Pages absentes (Staff, Réglages, Recherche) : aplat, image à créer
+## (liste dans la PR « fonds photo par page »). Écrans plein écran (direct, réunion, avant-match) hors coque : sans fond.
+const FOND_PHOTO := true
 const FOND_OPACITE := 0.16
-const FONDS := {"Bureau":"fond-bureau", "Effectif":"fond-effectif", "Composition":"fond-composition", "Préparation":"fond-tactique",
-	"Plan de jeu":"fond-tactique", "Recrutement":"fond-transferts", "Finances":"fond-finances", "Calendrier":"fond-calendrier",
-	"Classements":"fond-classements", "Rivalités":"fond-palmares", "Presse":"fond-presse", "Formation":"fond-jeunes", "Centre":"fond-jeunes",
-	"Suivi des jeunes":"fond-jeunes", "Travail du club":"fond-medical", "Carrière":"fond-palmares"}
+## Bureau C2 (Léo, 08/12/2026 : « remets l'image de fond ») : la photo du bureau se voit, ses panneaux restent voilés.
+const FOND_OPACITE_BUREAU := 0.62
+const FONDS := {"Bureau":"fond-bureau", "Réception":"mail-finances", "Effectif":"fond-effectif",
+	"Vestiaire":"vestiaire-avant-match-neutre", "Composition":"fond-composition", "Préparation":"fond-tactique",
+	"Plan de jeu":"mail-meteo-alerte", "Recrutement":"fond-transferts", "Club":"tribune-vide", "Stratégie":"mail-sponsor",
+	"Travail du club":"fond-medical", "Finances":"fond-finances", "Calendrier":"fond-calendrier",
+	"Classements":"fond-classements", "Rivalités":"mail-rivalite", "Formation":"fond-jeunes", "Centre":"mail-jeunes",
+	"Suivi des jeunes":"chargement-08", "Sélections":"voyage-aeroport",
+	"Carrière":"titre-nouvelle-carriere", "Réglages":"fond-reglages", "Recherche":"fond-recherche"}
+## Onglets qui changent de thème dans une même route : Entraînement (Préparation, onglet 2), Club › Infrastructures
+## et Club › Histoire.
+const FOND_ENTRAINEMENT := "chargement-02"
+const FONDS_CLUB := {"infrastructure":"club-stade-niveau-3", "history":"fond-palmares", "staff":"fond-staff"}
 
-static func fond_ecran(route: String, phase: String = "") -> String:
+static func fond_ecran(route: String, phase: String = "", ui: Dictionary = {}) -> String:
 	var id := str(FONDS.get(route, ""))
 	if route == "Bureau" and phase in ["offseason", "ended", "intersaison"]: id = "fond-fin-de-saison"
+	var preparation: Variant = ui.get("preparation")
+	if route == "Préparation" and preparation is Dictionary and int(preparation.get("tab", 0)) == 2: id = FOND_ENTRAINEMENT
+	if route == "Club": id = str(FONDS_CLUB.get(str(ui.get("immersive08_club_tab", "")), id))
 	return id if not id.is_empty() and BanqueImages.texture(id) != null else ""
+
+# --- Passerelles publiques : les appelants extérieurs (main_*.gd, navigation, tests) gardent ces noms sur la coque. ---
+static func rail_section(route: String) -> Array:
+	return Rail.rail_section(route)
+
+static func club_context(model: Dictionary) -> String:
+	return Rail.club_context(model)
+
+static func fit_context(context: String, rank: String, room: float) -> Array:
+	return Rail.fit_context(context, rank, room)
+
+static func save_now(app: Control) -> void:
+	Barre.save_now(app)
+
+static func save_caption(app: Control) -> Array:
+	return Barre.save_caption(app)
+
+static func refresh_save_line(app: Control, line: Button = null) -> void:
+	Barre.refresh_save_line(app, line)
+
+static func date_caption(model: Dictionary) -> Array:
+	return Barre.date_caption(model)
+
+static func sync_continue(app: Control) -> void:
+	Barre.sync_continue(app)
+
+static func onglet(caption: String, active: bool, callback: Callable) -> Button:
+	return Entete.onglet(caption, active, callback)

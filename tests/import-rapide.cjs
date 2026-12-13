@@ -12,6 +12,9 @@ const {context}=require('./monde-harness.cjs');
 const h=context(4242,{club:0});
 try{
  h.week(3);
+ // Comme le worker après chaque commande (et après l'import) : relevé des joueurs passés au club (repère du grand
+ // livre), que l'avance rapide du harnais ne fait pas. Une carrière jouée dans le jeu est toujours à jour.
+ h.run("nativeSystems.domain('memoireJoueurs').observe()");
  // Empreinte sur texte : identique à l'empreinte historique, y compris avec des caractères hors ASCII.
  const empreintes=JSON.parse(h.run(`JSON.stringify([S,{a:'é😀\\u2028'},[1,null,'x'],''].map(v=>[saveChecksum(v),saveChecksumText(JSON.stringify(v))]))`));
  for(const [a,b] of empreintes)assert.equal(b,a,'saveChecksumText = saveChecksum');

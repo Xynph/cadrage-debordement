@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const {settleClubMeetings} = require('./helpers/club-meetings.cjs');
-const {checkpointToRemove} = require('../scripts/qa-long-career.cjs');
+const {checkpointToRemove} = require('../scripts/qa-long-career-quota.cjs');
 const root = process.env.OVAL_QA_SOURCE_ROOT || path.resolve(__dirname, '..');
 const protectedEngine = fs.existsSync(path.join(root, 'native/engine/profile-safety.cjs'));
 

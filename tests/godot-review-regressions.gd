@@ -54,11 +54,11 @@ func _buttons(node: Node) -> Array[Button]:
 	for child in node.get_children(): result.append_array(_buttons(child))
 	return result
 
-func _speed(node: Node) -> OptionButton:
-	if node is OptionButton and node.is_visible_in_tree() and node.item_count == 3 and node.get_item_text(2) == "Cadence ×12":
+func _speed(node: Node, visible_only: bool = true) -> OptionButton:
+	if node is OptionButton and (not visible_only or node.is_visible_in_tree()) and node.item_count == 3 and node.get_item_text(2) == "Cadence ×12":
 		return node
 	for child in node.get_children():
-		var found := _speed(child)
+		var found := _speed(child, visible_only)
 		if found != null: return found
 	return null
 
@@ -156,8 +156,16 @@ func _decisions() -> void:
 	_import_text(exported)
 	_check(app.route == "Match", "Accepted import waits for its own response before navigation")
 	await _wait()
-	_check(app.route == "Match" and app.contextual_director.match_immersed() and not app.root_content.is_visible_in_tree(), "Successful live-match import restores its authoritative immersive route")
+	# Reprise avant le match (décision de Léo, 16/11/2026) : an export taken during a match describes the career
+	# before kickoff. Importing it reopens management on match day, the match still to play, never a frozen live match.
+	_check(app.bridge.last_response_ok and app.model.get("live") == null and app.model.get("next") is Dictionary and not app.contextual_director.match_immersed() and app.root_content.is_visible_in_tree() and app.pending_route.is_empty(), "Successful live-match import resumes before kickoff back in management")
+	_dismiss_errors()
 	app._navigate("Match")
+	await _command("begin_match")
+	await ContextualFlow.skip_talk(app, self, "pre", _check)
+	if not app.model.live is Dictionary:
+		_check(false, "The imported match day can kick off again")
+		return
 	await _command("pause", {"paused":false})
 	app.bridge.stop()
 	app.pause_menu()
@@ -188,13 +196,27 @@ func _preparation_axis(axis: String, option: Dictionary) -> Button:
 	var button := app.body.find_child("Preparation" + axis + "_" + str(option.id), true, false) as Button
 	return button if button != null else _named_button(app.body, str(option.label).to_upper())
 
+func _settled(name: String) -> Control:
+	# Opening a screen may trigger a read (e.g. the opponent's club sheet) whose answer redraws it: act on the final drawing.
+	var deadline := Time.get_ticks_msec() + 5000
+	var node := app.body.find_child(name, true, false) as Control
+	var stable := 0
+	while stable < 40 and Time.get_ticks_msec() < deadline:
+		await process_frame
+		var current := app.body.find_child(name, true, false) as Control
+		if current == node and not app.waiting: stable += 1
+		else: node = current; stable = 0
+	return node
+
 func _tactics() -> void:
+	if app.waiting: await _wait()
 	app._navigate("Préparation")
-	var tab := app.body.find_child("PreparationTabConsignes", true, false) as Button
+	var tab := await _settled("PreparationTabConsignes") as Button
 	if tab != null:
 		await _activate_focus(tab, "Preparation instructions tab")
 		_check(int(app.management_ui.preparation.tab) == 1, "Preparation opens its actual instructions view")
 	var tactics: Dictionary = app.model.tactics
+	var old_defense := str(tactics.defense)
 	var attack: Dictionary = {}
 	var defense: Dictionary = {}
 	for option in tactics.attacks:
@@ -209,11 +231,14 @@ func _tactics() -> void:
 	attack_button.pressed.emit()
 	defense_button.pressed.emit()
 	_check(app.waiting and app.queued_action.is_empty() and app.last_error.is_empty(), "Preparation absorbs a second tactic while the first is pending")
-	# Bypass the view guard to exercise the separate command-level refusal.
-	app._command("set_tactics", {"attack": tactics.attack, "defense": defense.id})
-	_check(app.waiting and app.queued_action.is_empty() and not app.last_error.is_empty(), "Rapid second tactical axis is explicitly refused until the first acknowledgement")
+	# Bypass the view guard: since #770 a second decision on the same setting waits its turn instead of being
+	# refused, its payload being read on the already-updated model (as the view does). It must not revert the first axis.
+	var current: Dictionary = app.model.tactics
+	_check(current.attack == attack.id and str(current.defense) == old_defense, "First tactical axis is shown before its acknowledgement")
+	app._command("set_tactics", {"attack": current.attack, "defense": defense.id})
+	_check(app.waiting and app.last_command == "set_tactics" and app.queued_action.get("command") == "set_tactics" and app.last_error.is_empty(), "Rapid second tactical axis waits behind the first acknowledgement")
 	await _wait()
-	_check(app.model.tactics.attack == attack.id and app.model.tactics.defense == tactics.defense, "Refused old tactical payload cannot overwrite either axis")
+	_check(app.queued_action.is_empty() and app.model.tactics.attack == attack.id and app.model.tactics.defense == defense.id, "Queued second axis keeps the acknowledged first axis")
 	_dismiss_errors()
 	defense_button = _preparation_axis("Defense", defense)
 	_check(defense_button != null and defense_button.is_visible_in_tree() and not defense_button.disabled, "Fresh defense choice is visible after the attack acknowledgement")
@@ -245,54 +270,43 @@ func _bench() -> void:
 	var incoming: Dictionary = {}
 	for player in app.model.live.reserves:
 		if player.id == option.inIds[0]: incoming = player; break
-	panel._toggle_drawer("Banc")
-	panel.selected_slot = int(option.slot)
-	panel._drawer_key = ""
-	app._update_match()
-	_check(not _named_button(panel.drawer_body, incoming.name).disabled, "Paused bench enables a permitted entrant")
-	_named_button(panel, "JOURNAL").pressed.emit()
-	_check(panel.drawer_tab == "Journal" and panel.drawer.is_visible_in_tree() and _bench_message(panel, "MatchBenchStatus").is_empty(), "Journal hides the bench feedback")
-	_named_button(panel, "BANC").pressed.emit()
-	_check(panel.selected_slot == int(option.slot) and not _bench_message(panel, "MatchBenchContext").is_empty(), "Returning from the journal restores the selected bench context")
-	_named_button(panel, "STATS").pressed.emit()
-	_check(panel.drawer_tab == "Stats" and _bench_message(panel, "MatchBenchStatus").is_empty(), "Stats hides the bench feedback")
-	_named_button(panel, "BANC").pressed.emit()
-	_check(panel.selected_slot == int(option.slot) and not _bench_message(panel, "MatchBenchContext").is_empty(), "Returning from stats restores the selected bench context")
+	# Banc : fenêtre Équipe du direct (choix de Léo du 18/11/2026), ouverte sur le poste à remplacer.
+	var fenetre: Control = panel.equipe
+	var eligible := func(id: Variant) -> bool:
+		var tuile: Control = fenetre.tuiles.get(str(id))
+		return tuile != null and bool(tuile.get_meta("eligible", false))
+	var statut := func() -> String: return _bench_message(fenetre, "TeamStatus")
+	panel.ouvrir_equipe("composition", int(option.slot))
+	for i in 3: await process_frame
+	_check(fenetre.visible and eligible.call(incoming.id), "Paused bench enables a permitted entrant")
 	await _command("pause", {"paused":false})
-	_check(_named_button(panel.drawer_body, incoming.name).disabled, "Resume disables entrant without a tab or selection click")
-	_check(_bench_message(panel, "MatchBenchStatus").contains("pause"), "Running bench explains the pause requirement")
-	var stable_button := _named_button(panel.drawer_body, incoming.name)
-	await _command("tick", {"steps":1})
-	_check(_named_button(panel.drawer_body, incoming.name) == stable_button, "Unchanged running bench retains controls across ticks")
+	_check(fenetre.visible and not eligible.call(incoming.id), "Resume disables entrant without a tab or selection click")
+	_check(statut.call().contains("arrêté"), "Running bench explains the pause requirement · " + statut.call())
 	await _command("pause", {"paused":true})
-	_check(not _named_button(panel.drawer_body, incoming.name).disabled, "Pause re-enables entrant without a tab or selection click")
-	_check(panel.drawer_tab == "Banc" and panel.selected_slot == int(option.slot), "Pause and resume retain the bench tab and selected outgoing position")
+	_check(eligible.call(incoming.id), "Pause re-enables entrant without a tab or selection click")
+	_check(fenetre.visible and fenetre.poste_choisi == int(option.slot), "Pause and resume retain the window and selected outgoing position")
 	# Permission-only projection change, keeping actual players and pause unchanged.
 	var actual: Dictionary = app.model
 	var restricted: Dictionary = actual.duplicate(true)
 	restricted.live.substitutions = []
 	var outgoing_name: String = str(actual.live.lineup[int(option.slot)].name)
-	var outgoing_button := _named_button(panel.drawer_body, "%d · %s" % [int(option.slot) + 1, outgoing_name])
-	outgoing_button.grab_focus()
 	panel.update_frame(restricted)
 	await process_frame
 	await process_frame
-	_check(_named_button(panel.drawer_body, incoming.name).disabled, "Permission-only change immediately disables the entrant")
-	_check(_bench_message(panel, "MatchBenchStatus").contains("Aucun remplaçant autorisé"), "Blocked bench explains that no replacement is available")
-	_check(_bench_message(panel, "MatchBenchContext").contains(outgoing_name), "Blocked bench retains the selected outgoing player's context")
-	_check(root.gui_get_focus_owner() == _named_button(panel.drawer_body, "%d · %s" % [int(option.slot) + 1, outgoing_name]), "Permission-only change retains the outgoing button's focus")
+	_check(not eligible.call(incoming.id), "Permission-only change immediately disables the entrant")
+	_check(statut.call().contains("aucun remplaçant autorisé"), "Blocked bench explains that no replacement is available · " + statut.call())
+	_check(statut.call().contains(fenetre.nom_court(outgoing_name)), "Blocked bench retains the selected outgoing player's context")
 	panel.update_frame(actual)
-	_check(not _named_button(panel.drawer_body, incoming.name).disabled, "Restored permission re-enables the entrant")
-	_check(not _bench_message(panel, "MatchBenchStatus").contains("Aucun remplaçant autorisé"), "Restored permission clears the blocked reason")
+	await process_frame
+	_check(eligible.call(incoming.id), "Restored permission re-enables the entrant")
+	_check(not statut.call().contains("aucun remplaçant autorisé"), "Restored permission clears the blocked reason")
 	await _command("delegate")
-	_check(_named_button(panel.drawer_body, incoming.name).disabled, "Finished match disables entrant without another selection")
-	_check(_bench_message(panel, "MatchBenchStatus").contains("Match terminé"), "Finished bench explains that the match is over")
-	_check(panel.drawer_tab == "Banc" and panel.selected_slot == int(option.slot), "Finish retains bench context")
+	_check(not fenetre.visible, "Finished match closes the team window")
 	await _command("finish_round")
 	await ContextualFlow.settle_club_meetings(app, self, _check)
 	var first_date: String = app.header_date.text
 	var first_day: String = str(app.model.calendarPlanning.today).get_slice("-", 2)
-	_check(app.route == "Réception" and app.header_date.is_visible_in_tree() and first_date != initial_date and first_date.begins_with(first_day + " ") and int(app.model.meta.week) == 1, "First round validation refreshes the date in Reception")
+	_check(app.route == "Réception" and app.header_date.is_visible_in_tree() and first_date != initial_date and first_date.contains(" %d " % int(first_day)) and int(app.model.meta.week) == 1, "First round validation refreshes the date in Reception")
 	await _command("auto_lineup")
 	if not app.model.selection.valid: await _command("promote_cover", {"confirmed":true})
 	app._navigate("Match")
@@ -302,7 +316,7 @@ func _bench() -> void:
 	await _command("finish_round")
 	await ContextualFlow.settle_club_meetings(app, self, _check)
 	var second_day: String = str(app.model.calendarPlanning.today).get_slice("-", 2)
-	_check(app.route == "Réception" and app.header_date.is_visible_in_tree() and app.header_date.text != first_date and app.header_date.text.begins_with(second_day + " ") and int(app.model.meta.week) == 2, "Second round validation refreshes the date again in Reception")
+	_check(app.route == "Réception" and app.header_date.is_visible_in_tree() and app.header_date.text != first_date and app.header_date.text.contains(" %d " % int(second_day)) and int(app.model.meta.week) == 2, "Second round validation refreshes the date again in Reception")
 	_check(app.model.live == null and not app.contextual_director.active() and app.root_content.is_visible_in_tree(), "Both round validations restore management after the immersive match")
 	await _command("auto_lineup")
 	if not app.model.selection.valid: await _command("promote_cover", {"confirmed":true})
@@ -340,12 +354,22 @@ func _modal() -> void:
 				"confirmation": app.confirm("Confirmer", "La carrière importée remplacera celle du profil. Le moteur la vérifiera avant de l'appliquer.", func(): pass)
 				"recovery": app.recover_profile()
 				"credits": app._credits()
-				"settings": app.settings()
+				"settings": app.preferences_window()
 				"menu": app.pause_menu()
 			for i in 5: await process_frame
 			_dialog_bounds(kind + " " + str(dimensions))
+			# Les crédits sont une page plein cadre : mêmes bornes pour ses commandes.
+			if kind == "credits": _credits_bounds(kind + " " + str(dimensions))
 			_dismiss_errors()
 			await process_frame
+
+func _credits_bounds(context: String) -> void:
+	var client := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	var page: Control = app.get_node_or_null("CreditsPage")
+	_check(page != null and client.grow(1).encloses(page.get_global_rect()), context + " page fits the client")
+	if page == null: return
+	for button in page.find_child("CreditsCommandes", true, false).find_children("*", "Button", true, false):
+		_check(button.is_visible_in_tree() and client.encloses(button.get_global_rect()), context + " action button fits the client")
 
 func _dialog_bounds(context: String) -> void:
 	var client := Rect2(Vector2.ZERO, root.get_visible_rect().size)
@@ -379,14 +403,16 @@ func _scroll_focus(scroll: ScrollContainer, context: String) -> Button:
 	# identity text must fit the viewport even when the whole button cannot.
 	var identity: Control = target
 	var text := target.text
-	var player_id := str(target.get_meta("player_id", ""))
+	# The focused action may be a cell link inside a player row (name, contract): the row carries the identity.
+	var row := _player_row(target, scroll)
+	var player_id := str(row.get_meta("player_id", "")) if row != null else ""
 	if not player_id.is_empty():
 		var matches: Array = app.model.squad.filter(func(player: Dictionary): return str(player.id) == player_id)
 		_check(matches.size() == 1, context + " focused row identifies one actual squad player")
 		identity = null
 		if matches.size() == 1:
 			text = str(matches[0].name)
-			for label: Label in target.find_children("*", "Label", true, false):
+			for label: Label in row.find_children("*", "Label", true, false):
 				if label.text == text: identity = label; break
 	_check(not text.strip_edges().is_empty() and identity != null and identity.is_visible_in_tree() and viewport.grow(1).encloses(identity.get_global_rect()), context + " exposes its exact player identity or action text inside the viewport")
 	print("FOCUS_GEOMETRY ", JSON.stringify({"context":context,"scroll":viewport,"target":rectangle,"before":before_rect,"vertical":scroll.scroll_vertical,"horizontal":scroll.scroll_horizontal,"targetName":target.name,"targetText":text,"playerId":player_id,"identity":identity.get_global_rect() if identity != null else null,"requiredScroll":required_scroll}))
@@ -397,42 +423,50 @@ func _scroll_focus(scroll: ScrollContainer, context: String) -> Button:
 		_check(previous.has_focus() and previous.is_visible_in_tree(), context + " real Shift+Tab changes focus to its visible predecessor")
 	return target
 
+func _player_row(node: Node, stop: Node) -> Control:
+	while node != null and node != stop:
+		if node is Control and node.has_meta("player_id"): return node
+		node = node.get_parent()
+	return null
+
 func _focus() -> void:
 	app._navigate("Effectif")
 	for i in 5: await process_frame
 	var list := app.body.find_child("SquadScroll", true, false) as ScrollContainer
 	var profile := app.body.find_child("ProfileScroll", true, false) as ScrollContainer
-	var card := app.body.find_child("SelectedPlayerCard", true, false) as Control
-	var open_full := app.body.find_child("OpenPlayerFull", true, false) as Button
-	print("FOCUS_SURFACE ", JSON.stringify({"list":list != null,"profile":profile != null,"selectedCard":card != null,"fullAction":open_full != null}))
+	print("FOCUS_SURFACE ", JSON.stringify({"list":list != null,"profile":profile != null}))
 	_check(list != null and list.is_visible_in_tree(), "The actual squad list has its own visible scroll viewport")
-	var row: Button
-	if list != null: row = await _scroll_focus(list, "Squad")
+	var focused: Button
+	if list != null: focused = await _scroll_focus(list, "Squad")
 	if profile != null:
 		_check(profile != list and profile.is_visible_in_tree(), "The historical player profile has its own visible scroll viewport")
 		await _scroll_focus(profile, "Profile")
 	else:
-		_check(card != null and card.is_visible_in_tree() and open_full != null, "The current squad exposes its selected-player card and full-profile action")
-		if row == null or card == null or open_full == null: return
+		# Since the full player sheet (#1013), a squad row opens the full profile directly (no selected-player card).
+		var row := _player_row(focused, list) as Button if focused != null else null
+		_check(row != null, "The current squad exposes focusable player rows that open the full profile")
+		if row == null: return
 		var player_id := str(row.get_meta("player_id", ""))
-		await _activate_focus(row, "Actual squad row")
 		var matches: Array = app.model.squad.filter(func(player: Dictionary): return str(player.id) == player_id)
-		_check(app.selected_player == player_id and matches.size() == 1, "Keyboard activation selects the focused player's exact identity")
+		_check(matches.size() == 1, "The focused squad row identifies one actual player")
 		if matches.size() != 1: return
 		var player_name := str(matches[0].name)
-		open_full = app.body.find_child("OpenPlayerFull", true, false) as Button
-		await _activate_focus(open_full, "Open selected player's full profile")
+		var row_name := str(row.name)
+		row = app.body.find_child(row_name, true, false) as Button
+		await _activate_focus(row, "Actual squad row")
+		_check(app.selected_player == player_id, "Keyboard activation selects the focused player's exact identity")
 		var full := app.body.find_child("ImmersivePlayerFull", true, false) as Control
 		var heading := app.body.find_child("ProfilePlayerName", true, false) as Label
 		_check(full != null and full.is_visible_in_tree() and heading != null and heading.text == player_name.to_upper() and heading.is_visible_in_tree(), "The visible full profile retains the selected player's exact name")
-		var attributes := app.body.find_child("FullPlayerTab1", true, false) as Button
-		await _activate_focus(attributes, "Full-profile attributes tab")
-		_check(int(app.management_ui.immersive_player_tab) == 1 and app.selected_player == player_id, "Keyboard navigation reaches the real attributes view without changing player")
+		# The attributes are now on the overview page; Performances (index 2) is the next real tab.
+		var performances := app.body.find_child("FullPlayerTab2", true, false) as Button
+		await _activate_focus(performances, "Full-profile performances tab")
+		_check(int(app.management_ui.get("immersive_player_tab", 0)) == 2 and app.selected_player == player_id, "Keyboard navigation reaches another real profile view without changing player")
 		var back := app.body.find_child("PlayerBackToSquad", true, false) as Button
 		await _activate_focus(back, "Return from the full profile")
-		card = app.body.find_child("SelectedPlayerCard", true, false) as Control
 		list = app.body.find_child("SquadScroll", true, false) as ScrollContainer
-		_check(card != null and card.is_visible_in_tree() and app.selected_player == player_id and app.body.find_child("ImmersivePlayerFull", true, false) == null, "Returning restores the squad card for the same player")
+		var restored := app.body.find_child(row_name, true, false) as Control if list != null else null
+		_check(restored != null and restored.is_visible_in_tree() and app.selected_player == player_id and app.body.find_child("ImmersivePlayerFull", true, false) == null, "Returning restores the squad row for the same player")
 		_check(list != null and list.is_visible_in_tree() and list.scroll_vertical > 0, "Returning from the full profile restores the inspected squad scroll position")
 	app._navigate("Match")
 	await _command("begin_match")
@@ -442,12 +476,14 @@ func _focus() -> void:
 		return
 	await _command("pause", {"paused":true})
 	var panel: Node = app.match_screen
-	panel._toggle_drawer("Banc")
-	panel.selected_slot = int(app.model.live.substitutions[0].slot)
-	panel._drawer_key = ""
-	app._update_match()
+	panel.ouvrir_equipe("composition", int(app.model.live.substitutions[0].slot))
 	for i in 5: await process_frame
-	await _scroll_focus(panel.drawer_body.get_parent(), "Bench")
+	var tuiles: Array = panel.equipe.tuiles.values()
+	_check(not tuiles.is_empty(), "Bench has an accessible focus target")
+	if not tuiles.is_empty():
+		(tuiles[-1] as Button).grab_focus()
+		await process_frame
+		_check(root.gui_get_focus_owner() == tuiles[-1] and Rect2(Vector2.ZERO, Vector2(root.size)).encloses((tuiles[-1] as Control).get_global_rect()), "Bench focus target fully visible")
 
 func _run() -> void:
 	var mode := OS.get_environment("CD_GODOT_REGRESSION")
@@ -524,14 +560,17 @@ func _run() -> void:
 			_check(app.model.get("club") != null, "Explicit retry creates career after disk repair")
 	elif mode == "ui":
 		app._navigate("Match")
-		var speed := _speed(app.body)
+		# Dès 1280 × 720, l'avant-match est le tableau de bord immersif (match_avant.gd) : la cadence du direct
+		# reste un vrai contrôle de l'écran de match, masqué jusqu'au coup d'envoi. On l'exerce sans exiger qu'il soit affiché.
+		var immersive_opening: bool = app.match_screen != null and app.match_screen.get_meta("immersive_match", false)
+		var speed := _speed(app.body, not immersive_opening)
 		_check(speed != null and not speed.disabled, "Match cadence offers an enabled x12 action")
 		if speed != null and not speed.disabled:
 			speed.select(2)
 			speed.item_selected.emit(2)
 		app._navigate("Effectif")
 		app._navigate("Match")
-		var restored_speed := _speed(app.body)
+		var restored_speed := _speed(app.body, not immersive_opening)
 		_check(restored_speed != null and restored_speed.selected == 2 and app.tick_steps == 12, "Cadence remains visually and actually x12 after navigation")
 		await _command("begin_match")
 		await ContextualFlow.skip_talk(app, self, "pre", _check)

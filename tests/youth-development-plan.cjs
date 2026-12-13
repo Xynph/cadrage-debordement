@@ -77,3 +77,15 @@ test('official edition profiles follow in-season growth and accept a specialist 
  r('CDYouthDevelopment.setPlan(S,p.id,"specialist",developmentFocusOptions(p).find(k=>["scrum","lineout","tackle","speed","pass","kick","goal","power","stamina","mental","discipline"].includes(k)));CDYouthDevelopment.validate(S)');
  assert.equal(r('S.youthDevelopment.rows.find(x=>x.id===p.id).plan'),'specialist');
 });
+
+test('one batch command gives the same state as one command per youth and rejects a malformed batch',()=>{
+ const deux='var ids=[p.id,S.development.academy.find(x=>x.id!==p.id&&x.fam===0&&x.age<=23).id];var ctx;';
+ let r=prepared().run;r(deux+'CDYouthDevelopment.enable(S);ctx=CDYouthDevelopment.project(S).context');
+ r('for(const id of ids)nativeSystems.execute("youth_development_plan",{confirmed:true,context:ctx,playerId:id,plan:"integration",focus:"scrum"})');
+ const un=r('JSON.stringify(S.youthDevelopment)+JSON.stringify(S.development)');
+ r=prepared().run;r(deux+'CDYouthDevelopment.enable(S);ctx=CDYouthDevelopment.project(S).context');
+ r('nativeSystems.execute("youth_development_plans",{confirmed:true,context:ctx,plans:ids.map(id=>({playerId:id,plan:"integration",focus:"scrum"}))})');
+ assert.equal(r('JSON.stringify(S.youthDevelopment)+JSON.stringify(S.development)'),un);
+ for(const plans of ['[]','[{playerId:ids[0],plan:"general"}]','[ids[0],ids[0]].map(id=>({playerId:id,plan:"general",focus:null}))'])
+  assert.throws(()=>r('nativeSystems.execute("youth_development_plans",{confirmed:true,context:ctx,plans:'+plans+'})'),/lot d’objectifs invalide/);
+});

@@ -1,46 +1,67 @@
 extends RefCounted
-## Le journal du moteur, accompagné de repères et d'actions réellement disponibles.
+## Réception, maquette B « Répondre depuis la liste » (choix de Léo du 08/12/2026 : « B mais plutôt 1/3 liste des mails,
+## 2/3 mail en cours ») : rangée de filtres et de services colorés sur toute la largeur, liste groupée par jour à gauche
+## (un courrier à faire porte ses réponses en boutons sur sa ligne), mail ouvert à droite (réponses en tuiles, avis de
+## Gabi, jamais d'effet annoncé), gabarits presse (coupure de journal) et médical (tableau de l'infirmerie).
 const Copy = preload("res://ui/management_copy.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentityCouleurs = preload("res://ui/contextual/rooms/room_identity.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
-const Portraits = preload("res://ui/game_skin.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
+const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const U = preload("res://ui/management_state.gd")
-const Press = preload("res://ui/press_view.gd")
-const Link = preload("res://ui/entity_link.gd")
-const Competition = preload("res://ui/immersive08/competition_canvas.gd")
+const GameSkin = preload("res://ui/game_skin.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
+const AgentJoueur = preload("res://ui/agent_joueur.gd")
+const Liste = preload("res://ui/immersive08/reception_liste.gd")
+const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
+const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
+const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
+const BarreTemps = preload("res://ui/barre_temps.gd")
 
-const CATEGORIES = ["Tous", "Staff", "Médical", "Direction", "Recrutement", "Compétitions"]
-const ICONS = {"Staff":"train", "Médical":"heart", "Direction":"shield", "Recrutement":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail"}
-const COLORS = {"Staff":C.MINT, "Médical":C.ALERT, "Direction":C.GOLD, "Recrutement":C.BLUE, "Formation":C.MINT, "Compétitions":C.GOLD, "Club":C.MUTED}
-const ROUTES = {"Staff":"Préparation", "Médical":"Effectif", "Direction":"Club", "Recrutement":"Recrutement", "Formation":"Formation", "Compétitions":"Calendrier", "Club":"Bureau"}
+const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
+const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail", "Météo":"cloud"}
+## Les couleurs des catégories de courrier (jetons de la charte) vivent dans reception_messages.gd (`couleur`).
+const ROUTES = {"Staff":"Préparation", "Médical":"Effectif", "Conseil":"Club", "Transferts":"Recrutement", "Formation":"Formation", "Compétitions":"Calendrier", "Club":"Bureau", "Météo":"Composition"}
 ## Expéditeur affiché dans la liste et en tête du mail ouvert (le moteur ne signe que le courrier du club).
-const SENDERS = {"Staff":"Staff technique", "Médical":"Service médical", "Direction":"Direction du club", "Recrutement":"Cellule de recrutement", "Formation":"Centre de formation", "Compétitions":"Organisateur des compétitions", "Club":"Secrétariat du club"}
-## Disposition façon Football Manager (gabarit 2248 × 1124) : liste étroite à gauche, mail ouvert en grand à droite.
+const SENDERS = {"Staff":"Staff technique", "Médical":"Service médical", "Conseil":"Direction du club", "Transferts":"Cellule de recrutement", "Formation":"Centre de formation", "Compétitions":"Organisateur des compétitions", "Club":"Secrétariat du club", "Météo":"Intendance du club"}
+## Gabarit 2248 × 1124 (coordonnées 2560 × 1440 du jeu) : liste 1/3, mail ouvert 2/3.
 const PAGE := Vector2(2248, 1124)
-## Hauteur minimale du gabarit quand la fenêtre est basse (en-tête du mail, une pièce liée et le pied restent lisibles).
+## Hauteur minimale du gabarit quand la fenêtre est basse.
 const MIN_HEIGHT := 680.0
-const LIST_WIDTH := 700.0
+const LIST_WIDTH := 744.0
 const GAP := 18.0
-const DETAIL_WIDTH := 2248.0 - 700.0 - 18.0
-const ROW_HEIGHT := 90.0
-const HALF := (DETAIL_WIDTH - 52.0 - 18.0) / 2.0
-const SUBJECTS = ["Tous", "Staff", "Médical", "Direction", "Recrutement", "Formation", "Compétitions", "Club"]
+## Largeur du mail ouvert.
+const DETAIL_WIDTH := 2248.0 - 744.0 - 18.0
+## Marge intérieure du mail et largeur maximale de la colonne de lecture (≈ 700 px de la maquette).
+const PAD := 44.0
+const READING_MAX := 1100.0
+## Services expéditeurs (clés de `_service`), dans l'ordre des filtres : seuls ceux qui ont du courrier sont montrés.
+const SERVICES = ["Médical", "Staff", "Compétitions", "Transferts", "Presse", "Conseil", "Sélections", "Formation", "Calendrier", "Invitation", "Météo", "Club"]
 ## Icône du service expéditeur (palette existante) ; un portrait n'est montré que pour une personne identifiée.
-const SERVICE_ICONS = {"Presse":"globe", "Sélections":"flag", "Calendrier":"calendar", "Invitation":"people", "Staff":"train", "Médical":"heart", "Direction":"shield", "Recrutement":"search", "Formation":"school", "Compétitions":"trophy", "Club":"home"}
-## Entrées du menu « Sujet » hors catégories : états rares et archives, pour qu'une seule rangée de filtres suffise.
-const SUBJECT_EXTRAS = [["archives", "Archives"], ["waiting", "En attente"], ["info", "Infos"]]
+const SERVICE_ICONS = {"Presse":"globe", "Sélections":"flag", "Calendrier":"calendar", "Invitation":"people", "Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"home", "Météo":"cloud"}
+## Délai avant qu'une demande du club sans réponse soit classée (club-mail.json, cadence.delaiReponse).
+const DELAI_REPONSE := 7
+## Hauteur ajoutée à la fiche du panneau « Concerné » par ligne supplémentaire de « DISPONIBILITÉ ».
+const SIDE_LINE_EXTRA := 26.0
+## Condition sous laquelle un joueur apte figure à l'infirmerie comme « incertain » pour le prochain match.
+const INCERTAIN := 65.0
+## Rubrique du journal selon le type de courrier de presse (club-mail.json).
+const RUBRIQUES = {"article":"COMPTE RENDU", "rumeur":"MERCATO", "critique":"TRIBUNE", "une_derby":"DERBY"}
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
 # Trois formes : singulier et pluriel accordés (moteur actuel) et la forme historique « contrat(s) expire(nt) » des anciennes carrières.
 const SEASON_EXPIRY_MAILS := [
 	"%d contrat expire à la fin de cette saison. Consulte l'onglet Contrats pour anticiper les départs.",
 	"%d contrats expirent à la fin de cette saison. Consulte l'onglet Contrats pour anticiper les départs.",
 	"%d contrat(s) expire(nt) à la fin de cette saison. Consulte l'onglet Contrats pour anticiper les départs.",
 ]
+## Largeur du mail ouvert pour la construction en cours (dépend de la présence du panneau « Concerné »).
+static var _w := DETAIL_WIDTH
 
 static func _state(app: Control) -> Dictionary:
 	if not app.management_ui.has("reception"):
@@ -48,6 +69,10 @@ static func _state(app: Control) -> Dictionary:
 	var state: Dictionary = app.management_ui.reception
 	if not state.has("activity_filter"): state.activity_filter = "all"
 	if not state.has("expanded_threads"): state.expanded_threads = {}
+	# Courriers ouverts sous « Non lus » : lus, mais gardés à leur place jusqu’au changement de filtre ou d’écran.
+	if not state.get("garder_non_lus") is Dictionary or state.get("folder", 0) != 1: state.garder_non_lus = {}
+	# Rubriques renommées le 23/11/2026 (Direction → Conseil, Recrutement → Transferts) : un ancien filtre est repris.
+	state.category = {"Direction":"Conseil", "Recrutement":"Transferts"}.get(str(state.get("category", "Tous")), str(state.get("category", "Tous")))
 	return state
 
 static func international_mail(model: Dictionary) -> Array[Dictionary]:
@@ -80,6 +105,8 @@ static func new_priority(previous: Dictionary, current: Dictionary) -> String:
 static func _messages(app: Control) -> Array[Dictionary]:
 	var national: bool = app.Immersive.Selections.nation_only(app.model)
 	var source: Array = [] if national else app.model.get("messages", [])
+	var parts: Dictionary = app.model.get("messageParts", {})
+	var corps_actualites: Dictionary = app.model.get("corpsActualites", {})
 	var messages: Array[Dictionary] = []
 	var occurrences := {}
 	# Le moteur ne fournit que des textes dans l'ordre de réception. Distinguer
@@ -88,13 +115,19 @@ static func _messages(app: Control) -> Array[Dictionary]:
 		var message := str(source[index])
 		occurrences[message] = int(occurrences.get(message, 0)) + 1
 		var id := message.sha256_text() + "-" + str(occurrences[message])
-		var clean := Copy.news(message).replace("l’onglet Contrats", "les fiches des joueurs dans Effectif").replace("l'onglet Contrats", "les fiches des joueurs dans Effectif")
+		var contracts_link := "les fiches des joueurs dans Effectif"
+		var clean := Copy.news_at(app.model, index, contracts_link)
 		var folded := U.fold(clean)
 		var category := _category(folded)
 		var destination: String = ROUTES[category]
-		if category == "Direction" and "contrat" in folded: destination = "Effectif"
-		if category == "Direction" and ("tresorerie" in folded or "billetterie" in folded): destination = "Finances"
+		if category == "Conseil" and "contrat" in folded: destination = "Effectif"
+		if category == "Conseil" and ("tresorerie" in folded or "billetterie" in folded): destination = "Finances"
 		var item := {"id":id, "text":clean, "category":category, "route":destination, "position":source.size()-index}
+		if parts.has(str(index)):
+			item.pack_subject = _subject(Copy.news_at(app.model, index, contracts_link, true, true))
+		if corps_actualites.has(str(index)):
+			item["subject"] = clean
+			item["text"] = Copy.news(str(corps_actualites[str(index)]))
 		if _is_season_expiry_mail(message): item.season_expiry = true
 		messages.push_front(item)
 	var notices: Array = [] if national else app.model.get("calendarMail", [])
@@ -136,9 +169,11 @@ static func _messages(app: Control) -> Array[Dictionary]:
 		var context: Dictionary = invitation.context
 		var subject: String = {
 			"arrival":"Présentation à la presse", "knockout":"Conférence de phase finale",
-			"season_review":"Conférence de bilan", "weekly":"Conférence de la semaine"
+			"season_review":"Conférence de bilan", "weekly":"Conférence de la semaine",
+			"prematch":"Conférence d’avant-match", "postmatch":"Conférence d’après-match",
+			"recrue":"Conférence : la recrue", "rumeur":"Conférence : rumeur de départ"
 		}.get(invitation.kind, "Invitation de presse")
-		var detail := "%s · Saison %s · Semaine %d." % [Press._club(app, context.club), SeasonLabel.label(context.season), int(context.week) + 1]
+		var detail := "%s · Saison %s · Semaine %d." % [_club_name(app, context.club), SeasonLabel.label(context.season), int(context.week) + 1]
 		match invitation.status:
 			"pending": detail += "\n\nLes journalistes t’attendent. Publie tes réponses pour poursuivre."
 			"published": detail += "\n\nTes réponses ont été publiées."
@@ -147,6 +182,7 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"id":invitation.id, "subject":subject, "text":detail, "category":"Compétitions",
 			"route":"Presse", "position":messages.size() + 1, "press_invitation":invitation
 		})
+		if invitation.status == "pending" and _today(app).length() >= 10: messages[0].jour = _today(app)
 	var events := international_mail(app.model)
 	for index in range(events.size() - 1, -1, -1):
 		var event := events[index]
@@ -155,7 +191,52 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"text":str(event.get("body", "")), "category":"Compétitions",
 			"position":messages.size() + 1, "international_event":event
 		})
+	# Tirage du Mondial (édition tirée par le jeu) : courrier qui ouvre la cérémonie, pour le club comme pour la sélection.
+	for item: Dictionary in load("res://ui/immersive08/tirage_ceremonie.gd").courriers(app.model):
+		item.position = messages.size() + 1
+		messages.push_front(item)
+	# Courriers sans date (actualités, invitations) : le jour où ils sont apparus, gardé par la mémoire de la Réception.
+	for message: Dictionary in messages:
+		if not _day(message).is_empty(): continue
+		var vu := Memoire.jour_vu(app, message)
+		if vu.length() >= 10: message.jour = vu
+	var horloge: Variant = app.model.get("meta", {}).get("horloge", {}) if app.model.get("meta") is Dictionary else {}
+	_assign_hours(messages, horloge.get("courriers", {}) if horloge is Dictionary and horloge.get("courriers") is Dictionary else {}, _today(app), BarreTemps.heure_du_modele(app.model))
 	return messages
+
+## Ordre d'arrivée dans une journée : les courriers datés hors courrier du club dans leur ordre d'arrivée (`position`,
+## croissante avec l'arrivée : sélections, presse, avis du calendrier), puis le courrier du club par numéro (stable).
+static func _arrival(message: Dictionary) -> float:
+	# Courrier du club : le plus important du jour en tête (réponse attendue, puis info, puis routine ; moteur :
+	# club-mail.cjs « importance »), puis l'ordre d'arrivée.
+	if message.has("club_mail"):
+		var mail: Dictionary = message.club_mail
+		return float(int(mail.get("importance", 0))) * 1000000.0 + float(str(message.id).trim_prefix("mail-").to_int())
+	return -100000000.0 + float(int(message.get("position", 0)))
+
+## Heure de réception (défauts signalés par Léo le 07/12/2026 : l'écran n'invente plus d'heure) :
+##  - courrier du club : l'heure du moteur (`meta.horloge.courriers`, native/engine/horloge.cjs), la même que la fenêtre
+##    TRAITEMENT et que l'horloge de la barre ;
+##  - autre courrier (sélections, presse, avis, invitations : le moteur ne leur donne pas d'heure) : début de journée du
+##    moteur (DEBUT_JOURNEE), jamais après l'horloge de la barre le jour même ; leur ordre est celui d'arrivée (`arrival`).
+## `aujourd_hui` / `horloge` : date du jeu et heure montrée par la barre (BarreTemps.heure_du_modele).
+const DEBUT_JOURNEE := 9 * 60 # native/engine/horloge.json « debutJournee »
+static func _assign_hours(messages: Array, heures_moteur: Dictionary = {}, aujourd_hui: String = "", horloge: String = "") -> void:
+	var days := {}
+	for message: Dictionary in messages:
+		var day := _day(message)
+		if day.is_empty(): continue
+		if not days.has(day): days[day] = []
+		days[day].append(message)
+	for day: String in days:
+		var list: Array = days[day]
+		list.sort_custom(func(a: Dictionary, b: Dictionary): return _arrival(a) < _arrival(b) or (_arrival(a) == _arrival(b) and str(a.id) < str(b.id)))
+		var debut := DEBUT_JOURNEE
+		if day == aujourd_hui and horloge.length() == 5: debut = mini(debut, horloge.left(2).to_int() * 60 + horloge.right(2).to_int())
+		for index in list.size():
+			var moteur := str(heures_moteur.get(str(list[index].id), "")) if list[index].has("club_mail") else ""
+			list[index].hour = moteur if moteur.length() == 5 else "%02d:%02d" % [debut / 60, debut % 60]
+			list[index].arrival = index
 
 static func _is_season_expiry_mail(message: String) -> bool:
 	# Les courriers historiques du moteur ne contiennent ni type ni identifiants de joueurs.
@@ -182,8 +263,8 @@ static func photo_resultat(texte: String) -> String:
 static func _category(message: String) -> String:
 	if "blesse" in message or "indisponibilite" in message or "medical" in message: return "Médical"
 	if "espoir" in message or "formation" in message or "promu" in message: return "Formation"
-	if "recrutement" in message or "mercato" in message or "transfert" in message: return "Recrutement"
-	if "contrat" in message or "direction" in message or "president" in message or "tresorerie" in message or "billetterie" in message: return "Direction"
+	if "recrutement" in message or "mercato" in message or "transfert" in message: return "Transferts"
+	if "contrat" in message or "direction" in message or "president" in message or "tresorerie" in message or "billetterie" in message: return "Conseil"
 	if "entrainement" in message or "vestiaire" in message or "preparation" in message: return "Staff"
 	if message.begins_with("victoire") or message.begins_with("defaite") or message.begins_with("match nul") or "classement" in message: return "Compétitions"
 	return "Club"
@@ -192,27 +273,168 @@ static func unread(app: Control) -> int:
 	var marks: Dictionary = _state(app).marks
 	return _messages(app).filter(func(message: Dictionary): return not marks.get(message.id, {}).get("read", false)).size()
 
-## Prochain message non lu, dans l'ordre d'affichage de la boîte (tri choisi, priorités en tête, fils regroupés).
-## Dictionnaire vide s'il n'en reste aucun. Sert au raccourci Espace (ui/raccourcis_clavier.gd).
-static func next_unread(app: Control) -> Dictionary:
+## Jour de réception connu (AAAA-MM-JJ) : courrier du club, sélections, avis du calendrier, invitations ; "" sinon.
+static func _day(message: Dictionary) -> String:
+	# Invitation de presse en attente : le moteur ne la date pas ; elle vient d'arriver, elle prend le jour courant.
+	if message.get("jour") is String and str(message.jour).length() >= 10: return str(message.jour).left(10)
+	for key in ["club_mail", "international_event", "calendar_notice", "scene_invitation"]:
+		var source: Variant = message.get(key)
+		if source is Dictionary and source.get("date") is String and str(source.date).length() >= 10: return str(source.date).left(10)
+	return ""
+
+static func _unix(day: String) -> int:
+	return int(Time.get_unix_time_from_datetime_string(day + "T12:00:00"))
+
+static func _shift(day: String, days: int) -> String:
+	return Time.get_date_string_from_unix_time(_unix(day) + days * 86400)
+
+## « mar. 26 août » (année si elle diffère de l'année en cours de la partie).
+static func _short_date(day: String, today: String = "", weekday: bool = true) -> String:
+	if day.length() < 10: return ""
+	var parts := day.split("-")
+	var stamp := Time.get_datetime_dict_from_unix_time(_unix(day))
+	var caption := "%d %s" % [int(parts[2]), MONTHS[clampi(int(parts[1]) - 1, 0, 11)]]
+	if weekday: caption = DAYS[int(stamp.weekday)] + " " + caption
+	if today.length() >= 4 and today.left(4) != day.left(4): caption += " " + day.left(4)
+	return caption
+
+static func _today(app: Control) -> String:
+	return str(app.model.get("meta", {}).get("calendarToday", ""))
+
+## En-tête de section de la liste : priorités épinglées, puis « AUJOURD'HUI », « HIER », date, ou plus ancien.
+static func _section(app: Control, message: Dictionary, pinned: bool) -> String:
+	var day := _day(message)
+	if day.is_empty(): return "PLUS TÔT"
+	var today := _today(app)
+	if day == today: return "AUJOURD'HUI"
+	if today.length() >= 10 and day == _shift(today, -1): return "HIER"
+	return _short_date(day, today).to_upper()
+
+## Ordre d'affichage de la boîte (et du raccourci Espace) : strictement du plus récent au plus ancien, jour puis heure, le
+## dernier arrivé tout en haut (demande de Léo du 05/12/2026 : plus de bloc « à traiter » épinglé au-dessus ; les courriers
+## à faire gardent leur repère et le filtre « À faire »). Messages sans date à la fin (au début avec le tri inverse).
+## `pinned` : toujours 0, gardé pour les appelants.
+static func _display_order(_app: Control, visible: Array, state: Dictionary) -> Dictionary:
+	var oldest: bool = state.get("oldest_first", false)
+	var dated: Array = visible.filter(func(message: Dictionary): return not _day(message).is_empty())
+	var undated: Array = visible.filter(func(message: Dictionary): return _day(message).is_empty())
+	dated.sort_custom(func(a: Dictionary, b: Dictionary): return _plus_recent(b, a) if oldest else _plus_recent(a, b))
+	var ordered: Array = undated + dated if oldest else dated + undated
+	return {"items":ordered, "pinned":0}
+
+## `a` est-il arrivé après `b` ? Jour, puis heure de réception, puis ordre d'arrivée dans la journée.
+static func _plus_recent(a: Dictionary, b: Dictionary) -> bool:
+	var jour_a := _day(a)
+	var jour_b := _day(b)
+	if jour_a != jour_b: return jour_a > jour_b
+	var heure_a := str(a.get("hour", ""))
+	var heure_b := str(b.get("hour", ""))
+	if heure_a != heure_b: return heure_a > heure_b
+	if int(a.get("arrival", 0)) != int(b.get("arrival", 0)): return int(a.get("arrival", 0)) > int(b.get("arrival", 0))
+	return str(a.id) > str(b.id)
+
+## Lignes de la liste : fils regroupés, et courriers d'information identiques consécutifs (même expéditeur, même objet,
+## même jour) réunis en une ligne « ×N » (`members` : identifiants réunis). La lettre sélectionnée représente son groupe.
+static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool, selected_id: String = "") -> Array:
+	var pinned_ids := items.slice(0, pinned).map(func(message: Dictionary): return message.id)
+	var result: Array = []
+	for group: Dictionary in Reading.groups(items):
+		var linked: Array = group.messages
+		var section := _section(app, linked[0], linked[0].id in pinned_ids)
+		if linked.size() == 1 and not result.is_empty():
+			var last: Dictionary = result[-1]
+			if last.single and last.section == section and _same(app, last.messages[0], linked[0]):
+				last.messages.append(linked[0])
+				continue
+		result.append({"section":section, "key":group.key, "messages":linked.duplicate(), "single":linked.size() == 1})
+	# Filtre « À faire » : chaque courrier sur sa propre ligne, rien de réuni.
+	if str(_state(app).get("activity_filter", "all")) == "all": result = _selections_reunies(result, oldest_first)
+	for entry: Dictionary in result:
+		entry.collapsed = entry.single and entry.messages.size() > 1
+		if entry.collapsed:
+			var grouped: Array = entry.messages
+			var member_ids := grouped.map(func(message: Dictionary): return str(message.id))
+			var selected_index := member_ids.find(selected_id)
+			var representative: Dictionary = grouped[-1] if oldest_first else grouped[0]
+			if selected_index >= 0:
+				representative = grouped[selected_index]
+			representative.members = member_ids
+			entry.messages = [representative]
+	return result
+
+## Direction A (choix de Léo du 05/12/2026) : tous les courriers des sélections nationales réunis en une seule ligne
+## « Sélections · N » à drapeaux (reception_liste.gd), rangée à la date du plus récent d'entre eux.
+const CLE_SELECTIONS := "selections"
+static func _selections_reunies(entries: Array, oldest_first: bool) -> Array:
+	var membres: Array = []
+	var rang := -1
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
+		if entry.messages.is_empty() or not entry.messages.all(func(message: Dictionary): return message.has("international_event")): continue
+		membres.append_array(entry.messages)
+		if rang < 0 or oldest_first: rang = index
+	if membres.size() < 2: return entries
+	var result: Array = []
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
+		if index == rang: result.append({"section":entry.section, "key":CLE_SELECTIONS, "messages":membres, "single":false, "selections":true})
+		elif not entry.messages.all(func(message: Dictionary): return message.has("international_event")): result.append(entry)
+	return result
+
+static func _same(app: Control, a: Dictionary, b: Dictionary) -> bool:
+	if Reading.status(a, app.model).key == "todo" or Reading.status(b, app.model).key == "todo": return false
+	return _sender(app, a) == _sender(app, b) and str(a.get("subject", _subject(str(a.text)))) == str(b.get("subject", _subject(str(b.text))))
+
+## Identifiants représentés par une ligne (elle-même, ou tous les courriers réunis sous « ×N »).
+static func members(message: Dictionary) -> Array:
+	return message.get("members", [str(message.get("id", ""))])
+
+static func _any_unread(marks: Dictionary, message: Dictionary) -> bool:
+	return members(message).any(func(id: String): return not marks.get(id, {}).get("read", false))
+
+## Ordre d'affichage du dossier « Tous » (messages non archivés), une entrée par ligne de la liste : celui de la liste
+## et de `next_unread` (bouton « Courrier suivant non lu »).
+static func display_order(app: Control) -> Array:
 	var state := _state(app)
-	var marks: Dictionary = state.marks
-	var candidates := _messages(app).filter(func(message: Dictionary):
-		var mark: Dictionary = marks.get(message.id, {})
-		return not mark.get("read", false) and not mark.get("archived", false))
-	if state.oldest_first: candidates.reverse()
-	var priority := _priority_ids(app.model)
-	var mandatory := candidates.filter(func(message: Dictionary): return message.has("press_invitation") and message.id in priority)
-	var urgent := candidates.filter(func(message: Dictionary): return message.id in priority and not message.has("press_invitation")) # même ordre que la boîte : tous non lus ici
-	var ordered: Array = mandatory + urgent + candidates.filter(func(message: Dictionary): return message not in mandatory and message not in urgent)
-	for group: Dictionary in Reading.groups(ordered):
-		return group.messages[0]
+	var view := {"marks":state.marks, "oldest_first":state.oldest_first}
+	var visible := _messages(app).filter(func(message: Dictionary): return not state.marks.get(message.id, {}).get("archived", false))
+	if state.oldest_first: visible.reverse()
+	var order := _display_order(app, visible, view)
+	var result: Array = []
+	for entry: Dictionary in _entries(app, order.items, int(order.pinned), state.oldest_first): result.append_array(entry.messages)
+	return result
+
+## Une lettre ouverte depuis le Bureau reste accessible malgré les filtres et les fils repliés.
+static func open_message(app: Control, id: String) -> void:
+	var state := _state(app)
+	for message: Dictionary in _messages(app):
+		if message.id != id: continue
+		if state.category != _service(message): state.category = "Tous"
+		if not _visible(message, state): state.folder = 3 if state.marks.get(id, {}).get("archived", false) else 0
+		state.expanded_threads[Reading.thread_key(message)] = true
+		break
+	state.selected = id
+	app._navigate("Réception")
+
+## Prochain message non lu, dans l'ordre d'affichage de la boîte (priorités en tête, jours, fils, lignes « ×N »).
+## Dictionnaire vide s'il n'en reste aucun. Sert au bouton « Non lu suivant » ; Continuer et Espace prennent le plus
+## ancien (ui/regle_courrier.gd).
+static func next_unread(app: Control, skip_id: String = "") -> Dictionary:
+	var marks: Dictionary = _state(app).marks
+	for message: Dictionary in display_order(app):
+		if str(message.get("id", "")) == skip_id: continue
+		if _any_unread(marks, message): return message
 	return {}
 
 ## Ouvre le prochain message non lu : même effet qu'un clic sur sa ligne (sélection, marqué lu), dossier et filtres remis à « Tous ».
-static func open_next_unread(app: Control) -> bool:
-	var message := next_unread(app)
+static func open_next_unread(app: Control, skip_id: String = "") -> bool:
+	var message := next_unread(app, skip_id)
 	if message.is_empty(): return false
+	ouvrir_non_lu(app, message)
+	return true
+
+## Ouvre `message` en Réception : sélection, marqué lu, dossier et filtres remis à « Tous ».
+static func ouvrir_non_lu(app: Control, message: Dictionary) -> void:
 	var state := _state(app)
 	state.folder = 0
 	state.category = "Tous"
@@ -220,13 +442,25 @@ static func open_next_unread(app: Control) -> bool:
 	state.selected = message.id
 	state.press_opened = message.id if message.has("press_invitation") else ""
 	state.expanded_threads[Reading.thread_key(message)] = true
+	if message.has("international_event"): state.expanded_threads[CLE_SELECTIONS] = true
 	state.scroll = 0
-	var mark: Dictionary = state.marks.get(message.id, {})
-	mark.read = true
-	state.marks[message.id] = mark
+	_mark_members(state, message, "read", true)
 	if app.route == "Réception": app._render()
 	else: app._navigate("Réception")
-	return true
+
+## Vue « À faire » : courrier qui suit `id` dans la file affichée (au bout de la file : le premier restant) ; {} s'il n'en
+## reste aucun. À lire AVANT d'envoyer la réponse, tant que `id` est encore dans la file.
+static func suivant_a_faire(app: Control, id: String) -> Dictionary:
+	var state := _state(app)
+	var visible := _messages(app).filter(func(message: Dictionary): return _visible(message, state) and Reading.status(message, app.model).key == "todo")
+	if state.oldest_first: visible.reverse()
+	var order := _display_order(app, visible, state)
+	var file: Array = []
+	for entry: Dictionary in _entries(app, order.items, int(order.pinned), state.oldest_first): file.append_array(entry.messages)
+	var rang := file.find_custom(func(message: Dictionary): return message.id == id)
+	for message: Dictionary in file.slice(rang + 1) + file.slice(0, maxi(rang, 0)):
+		if message.id != id: return message
+	return {}
 
 ## Courriers d'information non lus parmi `messages` : jamais une décision (« À faire », « En attente »),
 ## ni une priorité (invitation de presse ou avis de calendrier en attente, courrier de sélection).
@@ -256,20 +490,54 @@ static func _tasks(app: Control) -> Array:
 	if not app.model.get("selection", {}).get("valid", false): tasks.append(["Compléter la feuille de match", "Composition"])
 	if not app.model.get("meta", {}).get("trained", false): tasks.append(["Organiser la charge de la semaine", "Entraînement"])
 	var contracts := P.contracts_ending(app.model)
-	if not contracts.is_empty(): tasks.append(["Examiner %s de contrat en fin de saison" % P.plural(contracts.size(), "échéance", "échéances"), "Effectif"])
-	if P.group(app.model).injured > 0: tasks.append(["Consulter les indisponibilités de l’effectif", "Effectif"])
+	if not contracts.is_empty(): tasks.append(["Examiner %s" % P.plural(contracts.size(), "fin de contrat", "fins de contrat"), "Effectif"])
+	if P.group(app.model).injured > 0: tasks.append(["Voir les indisponibilités", "Effectif"])
 	var reports: Array = app.model.get("decisions", {}).get("recruitment", {}).get("reports", [])
-	if not reports.is_empty(): tasks.append(["Consulter %d rapport(s) de recrutement" % reports.size(), "Recrutement"])
+	if not reports.is_empty(): tasks.append(["Lire %s" % P.plural(reports.size(), "rapport", "rapports"), "Recrutement"])
 	return tasks
 
 static func heading(row: Control, app: Control) -> Label:
-	D.text(row,1,19,"LE COURRIER DE TA CARRIÈRE",17,C.GOLD,600,780)
-	var title := D.text(row,-1,57,"Réception.",28,C.IVORY,700,777)
-	var counts := Reading.counts(_messages(app),app.model)
-	D.text(row,1,82,"%d non lus · %d à faire · %s" % [unread(app),counts.todo,P.plural(counts.urgent,"urgence","urgences")],17,C.MUTED,500,730)
+	# Tirage au sort ouvert depuis son courrier (sous-page de la Réception) : son propre en-tête.
+	var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+	if not Tirage.ouverte(app).is_empty(): return Tirage.heading(row, app)
+	# Même hiérarchie que les autres pages (Bureau, Effectif) : surtitre, grand titre, puis l'état de la boîte.
+	# Maquette : « RÉCEPTION. » en capitales italiques, compteurs sur la même ligne, « ! N urgent » en rouge ; pas de surtitre.
+	var title := D.text(row,-1,58,"RÉCEPTION.",50,C.IVORY,800,520)
+	title.add_theme_font_override("font", C.Charte.TITRE_FICHE)
+	title.name = "InboxPageTitle"
+	var messages := _messages(app)
+	var counts := Reading.counts(messages,app.model)
+	var x := C.Charte.TITRE_FICHE.get_string_size("RÉCEPTION.", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(50)).x / C.density + 26.0
+	var line := "%d non lus · %d à faire" % [unread(app),counts.todo]
+	D.text(row,x,56,line,19,C.MUTED,500,560).name = "InboxPageCounts"
+	if counts.urgent > 0:
+		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
+		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
+	# En haut à droite : volume de la semaine et « Tout lu » (agit sur les courriers d'information). Les archives ont leur
+	# filtre dans la rangée sous le titre (maquette B).
+	var today := _unix(_today(app))
+	var week := messages.filter(func(message: Dictionary) -> bool:
+		var day := _day(message)
+		return not day.is_empty() and today - _unix(day) <= 7 * 86400 and today - _unix(day) >= 0).size()
+	var pending := markable_read(app, messages).size()
+	var bandeau := C.h(10)
+	bandeau.name = "InboxPageVolume"
+	bandeau.add_child(Pastilles.tuile(str(week), "cette semaine", C.Charte.MORAL, C.Charte.PANNEAU_2, 26, "InboxPageWeekTile", true))
+	var all_read := C.button("Tout lu ✓" if pending > 0 else "Tout est lu", func():
+		mark_all_read(app, _messages(app))
+		_redraw(app, "InboxMarkAllRead"), false, app.accent)
+	all_read.name = "InboxMarkAllRead"
+	C.style_bouton_lien(all_read, 19)
+	all_read.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	all_read.disabled = pending == 0
+	all_read.tooltip_text = "Tout marquer comme lu : les courriers d'information ; les décisions à prendre restent à faire."
+	bandeau.add_child(all_read)
+	Pastilles.poser_a_droite(row, bandeau, PAGE.x - 24, 50)
 	return title
 
 static func build(app: Control) -> Control:
+	var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
+	if not Tirage.ouverte(app).is_empty(): return Tirage.build(app)
 	var page := Control.new()
 	page.name = "ImmersiveInbox"
 	var state := _state(app)
@@ -287,40 +555,75 @@ static func build(app: Control) -> Control:
 		state.activity_filter = "all" # A newly selected priority stays visible after a model update.
 	var visible := unfiltered.filter(func(message: Dictionary): return state.activity_filter == "all" or Reading.status(message, app.model).key == state.activity_filter)
 	if state.oldest_first: visible.reverse()
-	var priority := _priority_ids(app.model)
-	var mandatory := visible.filter(func(message: Dictionary): return message.has("press_invitation") and message.id in priority)
-	var urgent := visible.filter(func(message: Dictionary):
-		return (message.id in priority and not message.has("press_invitation")
-			and (not message.has("international_event") or not marks.get(message.id, {}).get("read", false))))
-	visible = mandatory + urgent + visible.filter(func(message: Dictionary): return message not in mandatory and message not in urgent)
+	var order := _display_order(app, visible, state)
+	var entries := _entries(app, order.items, int(order.pinned), state.oldest_first, str(state.selected))
+	visible = []
+	for entry: Dictionary in entries:
+		visible.append_array(entry.messages)
 	if not visible.any(func(message: Dictionary): return message.id == state.selected):
 		var ordinary := visible.filter(func(message: Dictionary): return not message.has("press_invitation"))
 		state.selected = "" if ordinary.is_empty() else ordinary[0].id
 	var current: Dictionary = {}
 	for message: Dictionary in visible:
 		if message.id == state.selected: current=message; break
-	var category_view: Dictionary = state.duplicate()
-	category_view.category = "Tous"
-	var list := D.panel(page,Rect2(0,0,LIST_WIDTH,height),"","","","InboxMessages")
-	_list_filters(list, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false)), messages.filter(func(item: Dictionary): return _visible(item,category_view)))
-	_list(list,app,state,visible)
-	var layout := _detail_layout(app, state, current, height)
-	_detail(D.panel(page,Rect2(LIST_WIDTH+GAP,0,DETAIL_WIDTH,layout.card_height),"","","","InboxDetail"),app,state,current,layout)
+	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + (8.0 if C.dense() else 12.0)
+	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top),"InboxMessages")
+	Liste._list(list,app,state,visible,entries,height-top)
+	# Deux colonnes seulement (1/3, 2/3) : les joueurs, clubs et rencontres cités sont des liens dans la lettre et sous
+	# elle (mini-fiche au survol d'un joueur).
+	_w = DETAIL_WIDTH
+	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,top,_w,height-top),"InboxDetail"),app,state,current,height-top)
 	if state.get("return_focus", false):
 		state.return_focus = false
 		_restore_reading.call_deferred(page, state)
 	_fit.call_deferred(app, page)
+	# Lu, favori, archivé : gardés pour le prochain lancement (fichier à part, jamais dans la sauvegarde).
+	Memoire.enregistrer(app, messages)
 	return page
+
+## Fond d'une colonne (palette du jeu) : liste et mail sur le vert sombre, panneau « Concerné » un ton plus bas.
+static func _surface(parent: Control, area: Rect2, id: String, darker: bool = false) -> Panel:
+	var card := Panel.new()
+	card.name = id
+	card.add_theme_stylebox_override("panel", C.Charte.ombrer_droit(C.box(C.BG if darker else C.PANEL, Color(C.LINE,.55), 0, 0)))
+	parent.add_child(card)
+	D.place(card, area)
+	card.clip_contents = true
+	C.Charte.ombre_derriere(card) # le panneau rogne son contenu : l'ombre passe à un calque frère
+	return card
 
 ## Hauteur d'une rangée de boutons : gabarit approuvé, sans descendre sous la hauteur minimale réelle d'un bouton
 ## (police plancher de 12 px) quand la fenêtre est petite.
 static func _h(base: float) -> float:
 	return maxf(base, 32.0 / C.density)
 
-## Ordonnées de l'en-tête de liste : une seule rangée de filtres, puis filet au-dessus des messages.
-static func _header_rows() -> Array[float]:
-	var filters := 16.0 + _h(44)
-	return [filters, filters + _h(44) + 8]
+## Marque (lu, favori, archivé) tous les courriers représentés par une ligne.
+static func _mark_members(state: Dictionary, message: Dictionary, key: String, value: bool) -> void:
+	for id: String in members(message):
+		var mark: Dictionary = state.marks.get(id, {})
+		mark[key] = value
+		if key == "archived": mark.read = true
+		state.marks[id] = mark
+
+## Échéance d'un courrier qui attend une action ("" sinon) : forme courte pour la liste, longue pour le panneau.
+static func _deadline(app: Control, message: Dictionary, long: bool = false) -> String:
+	var today := _today(app)
+	var mail: Dictionary = message.get("club_mail", {})
+	# Décision à prendre le jour même (ui/regle_courrier.gd) : courrier du club qui l'exige, changement de date.
+	if RegleCourrier.exige_decision(app.model, mail) or (RegleCourrier.active() and message.get("calendar_notice", {}).get("status") == "pending"):
+		return "aujourd'hui"
+	if not mail.is_empty() and ClubMail.awaiting(app.model, mail) and str(mail.get("categorie", "")) != "meteo" and str(mail.get("date", "")).length() >= 10:
+		var limit := _shift(str(mail.date).left(10), DELAI_REPONSE)
+		return "avant le %s" % _short_date(limit, today, false)
+	var notice: Dictionary = message.get("calendar_notice", {})
+	if notice.get("status") == "pending" and str(notice.get("toDate", "")).length() >= 10:
+		return ("avant la rencontre du %s" if long else "avant le %s") % _short_date(str(notice.toDate), today, false)
+	var reading := Reading.status(message, app.model)
+	if reading.key == "todo" and message.has("press_invitation") and reading.urgent:
+		return "Rendez-vous obligatoire : à tenir avant de continuer." if long else "avant de continuer"
+	if reading.key == "todo" and message.has("international_event") and reading.urgent:
+		return "jour de match"
+	return ""
 
 static func _height(state: Dictionary) -> float:
 	return clampf(float(state.get("page_height", PAGE.y)), MIN_HEIGHT, PAGE.y)
@@ -345,94 +648,14 @@ static func _fit(app: Control, page: Control) -> void:
 	app._render()
 
 static func _visible(message: Dictionary, state: Dictionary) -> bool:
-	if state.category != "Tous" and state.category != message.category: return false
+	if state.category != "Tous" and state.category != _service(message): return false
 	var mark: Dictionary = state.marks.get(message.id, {})
 	var archived: bool = mark.get("archived", false)
 	if state.folder == 3: return archived
 	if archived: return false
-	if state.folder == 1: return not mark.get("read",false)
+	if state.folder == 1: return not mark.get("read",false) or state.get("garder_non_lus", {}).has(message.id)
 	if state.folder == 2: return mark.get("favorite",false)
 	return true
-
-## En tête de la liste : une seule rangée (Tous · Non lus · À faire · Favoris) et un menu « Sujet » qui regroupe
-## les services, les archives et les états rares (En attente, Infos).
-static func _list_filters(card: Panel, app: Control, state: Dictionary, active: Array, all_subjects: Array) -> void:
-	var todo: int = Reading.counts(active, app.model).todo
-	# [légende, nom du bouton, dossier, état, infobulle]
-	var filters := [
-		["Tous", "InboxFolder0", 0, "all", "Tous les messages"],
-		["Non lus (%d)" % unread(app), "InboxFolder1", 1, "all", "Messages non lus"],
-		["À faire (%d)" % todo, "InboxActivity_todo", 0, "todo", Reading.LABELS.todo + ". Les messages sans décision explicite restent des informations."],
-		["Favoris", "InboxFolder2", 2, "all", "Messages favoris"],
-	]
-	var widths := [88, 138, 130, 104]
-	var x := 12
-	for index in filters.size():
-		var filter: Array = filters[index]
-		var folder: int = filter[2]
-		var activity: String = filter[3]
-		var id: String = filter[1]
-		var chosen: bool = state.folder == folder and state.activity_filter == activity
-		var action := D.button(card,Rect2(x,_header_rows()[0],widths[index],_h(44)),filter[0],func():
-			state.folder = folder
-			state.activity_filter = activity
-			state.category = "Tous"
-			if activity != "all": state.selected = ""
-			state.scroll = 0
-			_redraw(app,id),chosen,"",true,app.accent,id)
-		action.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		action.add_theme_font_size_override("font_size", C.px(18))
-		action.tooltip_text = filter[4]
-		x += widths[index] + 6
-	var subject := OptionButton.new()
-	subject.name = "InboxSubject"
-	subject.fit_to_longest_item = false
-	subject.clip_text = true
-	subject.add_theme_font_override("font",C.BOLD)
-	subject.add_theme_font_size_override("font_size",maxi(12,C.px(17)))
-	subject.tooltip_text = "Sujet : services du club, archives, messages en attente ou d'information"
-	var entries: Array = []
-	for category: String in SUBJECTS:
-		var count := all_subjects.size() if category == "Tous" else all_subjects.filter(func(message: Dictionary): return message.category == category).size()
-		entries.append({"kind":"category", "value":category, "label":("Tous les sujets" if category == "Tous" else category) + " (%d)" % count, "short":"Sujet" if category == "Tous" else category})
-	var chosen_entry := -1
-	for index in entries.size():
-		if entries[index].kind == "category" and entries[index].value == state.category: chosen_entry = index
-	var archive_selected: bool = state.folder == 3
-	var extra_selected: bool = state.folder != 3 and state.activity_filter in ["waiting", "info"]
-	for index in entries.size():
-		subject.add_item(entries[index].label, index)
-	subject.add_separator()
-	var base := entries.size()
-	var statuses := {"waiting":Reading.counts(active, app.model).waiting, "info":Reading.counts(active, app.model).info}
-	for extra: Array in SUBJECT_EXTRAS:
-		var count_text := ""
-		if extra[0] == "archives": count_text = " (%d)" % (messages_archived(app))
-		else: count_text = " (%d)" % statuses[extra[0]]
-		entries.append({"kind":extra[0], "value":extra[0], "label":str(extra[1]) + count_text, "short":str(extra[1])})
-		subject.add_item(entries[-1].label, entries.size() - 1)
-		if (extra[0] == "archives" and archive_selected) or (extra[0] != "archives" and extra_selected and state.activity_filter == extra[0]): chosen_entry = entries.size() - 1
-	subject.select(subject.get_item_index(maxi(chosen_entry, 0)))
-	subject.text = entries[maxi(chosen_entry, 0)].short
-	subject.item_selected.connect(func(index: int):
-		var entry: Dictionary = entries[subject.get_item_id(index)]
-		match entry.kind:
-			"category":
-				state.category = entry.value
-				if state.folder == 3: state.folder = 0
-				if state.activity_filter in ["waiting", "info"]: state.activity_filter = "all"
-			"archives":
-				state.folder = 3
-				state.category = "Tous"
-				state.activity_filter = "all"
-			_:
-				state.folder = 0
-				state.activity_filter = entry.kind
-				state.selected = ""
-		state.scroll = 0
-		_redraw(app,"InboxSubject"))
-	card.add_child(subject)
-	D.place(subject,Rect2(x+6,_header_rows()[0],688-x-6,_h(44)))
 
 ## Nombre de messages rangés dans les archives.
 static func messages_archived(app: Control) -> int:
@@ -460,217 +683,13 @@ static func _restore_reading(page: Control, state: Dictionary) -> void:
 			if scroll != null: scroll.set_deferred("scroll_vertical", int(state.scroll))
 			return
 
-## Pièces liées au mail ouvert (rencontre, fiches des joueurs concernés, priorités de la semaine), juste sous le texte.
-## Rend la hauteur occupée ; rien n'est dessiné si `draw` est faux (mesure avant placement).
-static func _attachments(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: float, focused: bool, draw: bool) -> float:
-	var national: bool = app.Immersive.Selections.nation_only(app.model)
-	var width := DETAIL_WIDTH - 52
-	var y := top
-	if message.is_empty(): return 0.0
-	# Rencontre concernée ou dossier de préparation.
-	if draw: D.text(card,28,y+20,"PIÈCES LIÉES",17,C.GOLD,700,400)
-	var links_top := y + 32
-	var x := 26.0
-	var notice: Dictionary = message.get("calendar_notice",{})
-	var next: Variant = app.model.get("next")
-	if not notice.is_empty():
-		var target := {"kind":"fixture","id":str(notice.get("fixtureId",""))}
-		var caption := "Rencontre · " + str(notice.get("opponent",""))
-		if not Competition.target_available(app,"fixture",target.id):
-			target = {"kind":"date","id":str(notice.get("toDate",""))}
-			caption = "Calendrier · " + P.fixture_date({"date":notice.get("toDate")})
-		if Competition.target_available(app,str(target.kind),target.id):
-			if draw:
-				var link := Link.button(app,caption,target,"InboxContextFixture")
-				card.add_child(link); D.place(link,Rect2(x,links_top,520,_h(40)))
-			x += 536
-	elif next is Dictionary and not next.is_empty() and not national:
-		if draw:
-			var prep := D.button(card,Rect2(x,links_top,620,_h(40)),"Dossier de préparation · "+str(next.get("label","Prochain match")),_open_related.bind(app,message,Callable(app,"_navigate").bind("Préparation")),false,"tactic",true,app.accent,"InboxPreparation")
-			prep.tooltip_text = "Ouvrir l’analyse de la prochaine rencontre · " + P.fixture_date(next)
-		x += 636
-	else:
-		if draw: D.button(card,Rect2(x,links_top,300,_h(40)),"Calendrier",_open_related.bind(app,message,Callable(app,"_navigate").bind("Calendrier")),false,"calendar",true,app.accent,"InboxContextCalendar")
-		x += 316
-	if message.get("category") == "Médical" and not national:
-		var group := P.group(app.model)
-		if draw:
-			_metric(card,Rect2(x,links_top,250,_h(40)),"people","%d disponibles" % group.available,C.MINT)
-			_metric(card,Rect2(x+262,links_top,220,_h(40)),"heart","%d blessés" % group.injured,C.ALERT if group.injured>0 else C.MUTED)
-	y = links_top + _h(40) + 12
-	# Fiches des joueurs concernés (fin de contrat).
-	if message.get("season_expiry", false):
-		var expiring: Array = app.model.get("decisions", {}).get("recruitment", {}).get("expiring", [])
-		var ids: Array = expiring.map(func(player: Dictionary): return str(player.id))
-		var players: Array = app.model.get("squad", []).filter(func(player: Dictionary): return str(player.id) in ids)
-		if draw: D.text(card,28,y+18,"Échéances de fin de saison · %s dans l’effectif" % P.plural(players.size(), "joueur", "joueurs"),17,C.MUTED,600,width)
-		var shown := mini(players.size(),4)
-		for index in shown:
-			if not draw: break
-			var player: Dictionary = players[index]
-			var open := C.button("",_open_related.bind(app,message,_open_current_player.bind(app,str(player.id))),false,app.accent)
-			open.name = "InboxExpiryPlayer_"+str(index)
-			open.set_meta("player_id",str(player.id))
-			open.accessibility_name = "Ouvrir la fiche de " + str(player.name)
-			card.add_child(open); D.place(open,Rect2(26+index*(width+12)/4.0,y+30,(width+12)/4.0-12,68))
-			var portrait := Portraits.portrait(int(player.get("portraitIndex",0)),C.px(54),player)
-			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			open.tooltip_text = str(player.name) + " · " + portrait.tooltip_text
-			open.add_child(portrait); D.place(portrait,Rect2(5,6,54,54))
-			D.text(open,68,28,player.name,20,C.IVORY,600,(width+12)/4.0-90)
-			D.text(open,68,52,player.get("pos",""),17,C.MUTED,500,(width+12)/4.0-90)
-		y += 110 if shown > 0 else 30
-	# Priorités de la semaine, pour un courrier d'information du club.
-	if not focused and not national:
-		var tasks := _tasks(app).slice(0,3)
-		if not tasks.is_empty():
-			if draw: D.text(card,28,y+18,"PRIORITÉS DE LA SEMAINE",17,C.GOLD,700,400)
-			var cell := (width - 32) / 3.0
-			for index in tasks.size():
-				if not draw: break
-				var task: Array = tasks[index]
-				var action := D.button(card,Rect2(26+index*(cell+16),y+30,cell,_h(40)),task[0],func():
-					if task[1]=="Entraînement": app.Immersive.open_training(app)
-					else: app._navigate(task[1]),false,"arrow",true,app.accent,"InboxRecommendation"+str(index))
-				action.tooltip_text = task[0]
-			y += _h(40) + 42
-	return y - top
-
-static func _open_current_player(app: Control, player_id: String) -> void:
-	app.navigation_controller.open_entity({"kind":"player","id":player_id,"section":"contract"})
-
-static func _list(card: Panel, app: Control, state: Dictionary, messages: Array) -> void:
-	D.text(card,22,40,"Messages (%d)" % messages.size(),26,C.IVORY,700,420)
-	# « Tout marquer comme lu » (228-490) et le tri (500-688) côte à côte, sans se recouvrir.
-	D.button(card,Rect2(500,8,188,_h(44)),"Plus anciens" if state.oldest_first else "Plus récents",func():
-		state.oldest_first=not state.oldest_first
-		state.scroll=0
-		_redraw(app,"InboxSort"),false,"clock",true,app.accent,"InboxSort")
-	var markable := markable_read(app, messages)
-	var mark_all := D.button(card,Rect2(228,12,262,38),"Tout marquer comme lu" + (" (%d)" % markable.size() if not markable.is_empty() else ""),func():
-		mark_all_read(app, messages)
-		_redraw(app,"InboxMarkAllRead"),false,"check",true,app.accent,"InboxMarkAllRead")
-	mark_all.add_theme_font_size_override("font_size",C.px(18))
-	mark_all.disabled = markable.is_empty()
-	mark_all.accessibility_name = "Tout marquer comme lu : %d courrier(s) d'information" % markable.size()
-	mark_all.tooltip_text = ("Marque comme lus les %d courriers d'information affichés. Les courriers qui attendent ta décision restent non lus." % markable.size()) if not markable.is_empty() else "Aucun courrier d'information non lu dans cette vue. Les courriers qui attendent ta décision restent à traiter."
-	var top := _header_rows()[1]
-	D.line(card,Vector2(1,top),Vector2(LIST_WIDTH-1,top))
-	var scroll := ScrollContainer.new()
-	scroll.name = "InboxMessageScroll"
-	scroll.tooltip_text = "↑ ↓ choisir · Entrée ouvrir le courrier"
-	scroll.follow_focus = true
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	card.add_child(scroll)
-	D.place(scroll,Rect2(3,top+2,LIST_WIDTH-6,_height(state)-top-12))
-	var rows := C.v(1)
-	rows.name = "InboxMessageRows"
-	C.fill(rows)
-	scroll.add_child(rows)
-	if messages.is_empty():
-		D.text(card,26,top+52,"Aucun message dans cette vue.",24,C.MUTED,600,640)
-		D.text(card,26,top+90,"Choisis un autre dossier ou filtre.",19,C.MUTED,400,640,HORIZONTAL_ALIGNMENT_LEFT,true)
-	var list_entries: Array[Dictionary] = []
-	for group: Dictionary in Reading.groups(messages):
-		var linked: Array = group.messages
-		if linked.size() > 1:
-			var default_open: bool = linked.any(func(item: Dictionary): return item.id == state.selected or Reading.status(item, app.model).key == "todo")
-			var opened: bool = state.expanded_threads.get(group.key, default_open)
-			var title: String = str(linked[0].get("subject",linked[0].category))
-			var notice: Dictionary = linked[0].get("calendar_notice",{})
-			if not str(notice.get("opponent","")).is_empty(): title += " · " + str(notice.opponent)
-			var context: Dictionary = linked[0].get("press_invitation",{}).get("context",{})
-			if context.has_all(["season","week"]): title += " · %s / sem. %d" % [SeasonLabel.label(context.season),int(context.week)+1]
-			list_entries.append({"thread_header":true,"key":group.key,"opened":opened,"count":linked.size(),"title":title})
-			if not opened: continue
-		for item: Dictionary in linked: list_entries.append(item)
-	for message: Dictionary in list_entries:
-		if message.get("thread_header", false):
-			var group_id := "InboxThread_" + str(message.key).sha256_text().left(12)
-			var toggle := C.button(("▾ " if message.opened else "▸ ") + "%s · %d courriers" % [message.title,message.count], func():
-				state.expanded_threads[message.key] = not message.opened
-				_redraw(app, group_id), false, app.accent)
-			toggle.add_theme_font_size_override("font_size", C.px(17))
-			toggle.custom_minimum_size.y = C.px(34)
-			toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			toggle.clip_text = true
-			toggle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			toggle.name = group_id
-			toggle.set_meta("thread_key", message.key)
-			toggle.tooltip_text = "Déplier ou réduire les courriers de la même rencontre, édition ou conférence"
-			rows.add_child(toggle)
-			continue
-		_row(rows, app, state, message)
-	_blocking_notice(rows, app)
-	scroll.set_deferred("scroll_vertical",int(state.scroll))
-
 ## Rendez-vous obligatoire du club en cours (conférence de presse d'arrivée…), vide sinon.
 static func _blocking(app: Control) -> Dictionary:
 	return app.contextual_director.blocking_meeting() if is_instance_valid(app.contextual_director) else {}
 
-## Notice en tête de la liste : un rendez-vous obligatoire passe avant tout le reste (#810), avec un accès direct.
-static func _blocking_notice(rows: Control, app: Control) -> void:
-	var blocking := _blocking(app)
-	if blocking.is_empty(): return
-	var notice := C.v(6)
-	notice.name = "ContextualInvitationsBlocked"
-	var why := C.wrap("Rendez-vous obligatoire : termine " + app.contextual_director.meeting_label(blocking) + " avant d'avancer et d'ouvrir les invitations du club.",17,C.GOLD)
-	C.fill(why)
-	notice.add_child(why)
-	if blocking.get("kind") == "press" and not blocking.get("completed", false):
-		var go := C.button("OUVRIR LA CONFÉRENCE DE PRESSE", func(): app._open_press_conference(), true, app.accent)
-		go.name = "ContextualOpenPress"
-		go.add_theme_font_size_override("font_size", C.px(17))
-		notice.add_child(go)
-	rows.add_child(notice)
-	rows.move_child(notice, 0)
-
-## Une ligne de la liste, façon FM : non lu en évidence, expéditeur et date, objet, état et début du texte.
-static func _row(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:
-	var id := _row_id(message)
-	var selected: bool = message.id==state.selected
-	var mark: Dictionary = state.marks.get(message.id,{})
-	var is_unread: bool = not mark.get("read",false)
-	var row := C.button("",func():
-		state.selected=message.id
-		state.press_opened=message.id if message.has("press_invitation") else ""
-		if state.folder!=1:
-			mark.read=true
-			state.marks[message.id]=mark
-		_redraw(app,id),selected,app.accent)
-	row.name = id
-	row.gui_input.connect(_message_key.bind(app, message.id))
-	row.custom_minimum_size = Vector2(LIST_WIDTH-24,ROW_HEIGHT)*C.density
-	row.tooltip_text = message.text
-	row.set_meta("message_text",message.text)
-	row.set_meta("message_id", message.id)
-	var reading := Reading.status(message, app.model)
-	row.accessibility_name = "%s%s · %s · %s" % ["Non lu · " if is_unread else "", reading.label, message.get("subject",message.category), message.text]
-	rows.add_child(row)
-	var style := C.box(Color(C.PANEL,.0) if not selected else app.accent.darkened(.54), Color(C.LINE,.45) if not selected else app.accent.lightened(.5), 4, 0)
-	row.add_theme_stylebox_override("normal", style)
-	var width := LIST_WIDTH - 24
-	if is_unread:
-		var dot := D.rect(row,Rect2(0,6,5,ROW_HEIGHT-12),C.MINT,2)
-		dot.name = "UnreadDot"
-	elif mark.get("favorite",false): _icon(row,"star",Rect2(5,10,14,14),C.GOLD)
-	_sender_badge(row, app, message, Rect2(16,14,58,58))
-	var text_x := 88.0
-	var date := _date(message)
-	D.text(row,width-12,28,date,16,C.MUTED,500,150,HORIZONTAL_ALIGNMENT_RIGHT)
-	D.text(row,text_x,28,_sender(app,message),16,COLORS[message.category] if is_unread else C.MUTED,600,width-text_x-170)
-	D.text(row,text_x,56,message.get("subject",_subject(message.text)),20,C.IVORY if is_unread else Color(C.IVORY,.72),700 if is_unread else 500,width-text_x-14)
-	var excerpt := str(message.text).replace("\n"," ").strip_edges()
-	var prefix := ""
-	var tone: Color = C.MUTED
-	if reading.urgent: prefix = "URGENT · " + str(reading.label) + " · "; tone = C.ALERT
-	elif reading.key == "todo": prefix = str(reading.label) + " · "; tone = C.AMBER
-	elif reading.key == "waiting": prefix = str(reading.label) + " · "
-	D.text(row,text_x,80,prefix + excerpt,15,tone,500,width-text_x-14)
-
 ## Service expéditeur (clé de SERVICE_ICONS) : presse, sélections, calendrier, invitation ou catégorie du courrier.
 static func _service(message: Dictionary) -> String:
-	if message.has("press_invitation"): return "Presse"
+	if message.has("press_invitation") or str(message.get("club_mail", {}).get("categorie", "")) == "presse": return "Presse"
 	if message.has("international_event"): return "Sélections"
 	if message.has("calendar_notice"): return "Calendrier"
 	if message.has("scene_invitation"): return "Invitation"
@@ -685,20 +704,17 @@ static func _sender_player(app: Control, message: Dictionary) -> Dictionary:
 			return player if not str(player.get("name", "")).is_empty() and str(mail.get("expediteur", "")).contains(str(player.name)) else {}
 	return {}
 
-## Pastille de l'expéditeur : icône du service dans la palette du jeu, ou vrai portrait d'une personne identifiée.
-static func _sender_badge(parent: Control, app: Control, message: Dictionary, area: Rect2) -> void:
-	var player := _sender_player(app, message)
-	if not player.is_empty():
-		var portrait := Portraits.portrait(int(player.get("portraitIndex",0)),C.px(area.size.x),player)
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(portrait); D.place(portrait,area)
-		return
-	var service := _service(message)
-	var color: Color = COLORS.get(service, C.GOLD if service in ["Presse", "Sélections", "Calendrier", "Invitation"] else C.MUTED)
-	var tile := D.rect(parent,area,Color(color,.12),8,Color(color,.5))
-	tile.name = "SenderIcon"
-	tile.tooltip_text = _sender(app, message)
-	_icon(tile,SERVICE_ICONS.get(service, "home"),Rect2(area.size.x*.2,area.size.y*.2,area.size.x*.6,area.size.y*.6),color)
+## Agent nommé qui signe un courrier « Un agent de joueurs » (moteur : club_mail.agent) ; vide sinon.
+static func _mail_agent(app: Control, message: Dictionary) -> Dictionary:
+	var mail: Variant = message.get("club_mail")
+	if not mail is Dictionary or str(mail.get("agent", "")).is_empty(): return {}
+	return AgentJoueur.agent(app, str(mail.agent))
+
+## Toile de la Réception (ImmersiveInbox) qui porte la petite fenêtre de l'agent.
+static func _inbox_page(noeud: Node) -> Control:
+	var n := noeud
+	while n != null and str(n.name) != "ImmersiveInbox": n = n.get_parent()
+	return (n if n != null else noeud) as Control
 
 ## Expéditeur du courrier, pour la liste et l'en-tête du mail ouvert.
 static func _sender(app: Control, message: Dictionary) -> String:
@@ -724,297 +740,41 @@ static func _row_id(message: Dictionary) -> String:
 	if message.has("press_invitation"): return "InboxPressMessage_" + str(message.position)
 	return "InboxMessage_" + str(message.position)
 
-static func _message_key(event: InputEvent, app: Control, message_id: String) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed: return
-	if event.keycode not in [KEY_UP, KEY_DOWN, KEY_HOME, KEY_END]: return
-	var rows: Node = app.root_content.find_child("InboxMessageRows", true, false)
-	if rows == null: return
-	var buttons: Array = rows.get_children().filter(func(node): return node is Button and node.has_meta("message_id"))
-	var index := -1
-	for position in buttons.size():
-		if buttons[position].get_meta("message_id") == message_id: index = position; break
-	if index < 0: return
-	var next := clampi(index + (1 if event.keycode == KEY_DOWN else -1), 0, buttons.size()-1)
-	if event.keycode == KEY_HOME: next = 0
-	if event.keycode == KEY_END: next = buttons.size()-1
-	app.get_viewport().set_input_as_handled()
-	buttons[next].pressed.emit()
+## Joueurs et clubs cités dans un texte, prêts à devenir des liens : [{start, end, kind, id}], sans chevauchement,
+## triés dans l'ordre du texte. Seules les entités qui ont un écran de destination sont rendues (jamais de lien mort).
+static func entities(app: Control, text: String) -> Array:
+	return Lettre.entities(app, text)
 
-## Mise en page du mail ouvert : texte et pièces liées en haut, actions collées juste dessous (pied compact).
-## La carte épouse son contenu (au plus la hauteur de la boîte) : pas de zone vide entre le texte et les réponses.
-static func _detail_layout(app: Control, state: Dictionary, message: Dictionary, height: float) -> Dictionary:
-	var width := DETAIL_WIDTH
-	var event: Dictionary = message.get("international_event", {})
-	var focused := message.has("press_invitation") or message.has("calendar_notice") or message.has("club_mail") or message.has("scene_invitation") or not event.is_empty()
-	var footer_height := _reply_row(app, message) + _h(46) + 10 + _h(44)
-	var footer_max := height - 26 - footer_height
-	var card := Panel.new() # support de mesure des pièces liées
-	var attachments := _attachments(card,app,state,message,0,focused,false)
-	if footer_max - 20 - 18 - attachments - 252 < 80: # Fenêtre basse : les priorités de la semaine restent au Bureau.
-		focused = true
-		attachments = _attachments(card,app,state,message,0,focused,false)
-	card.free()
-	var body := C.wrap(message.get("text","Aucun message à afficher dans ce dossier."),22,C.IVORY)
-	body.name = "InboxMessageText"
-	C.fill(body)
-	var pixels := body.get_theme_font_size("font_size")
-	var text_height := body.get_theme_font("font").get_multiline_string_size(body.text,HORIZONTAL_ALIGNMENT_LEFT,C.px(width-80),pixels,-1,TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y / C.density
-	var room := footer_max - 252 - 18 - attachments - 20
-	var body_height := clampf(text_height+18,52,maxf(52,room))
-	# Courrier du club (2 à 4 paragraphes) : le mail occupe toute la hauteur du panneau, réponses en bas (#813 v3).
-	if message.has("club_mail"): body_height = maxf(body_height, maxf(52,room))
-	var footer_top := minf(252 + body_height + 18 + attachments + 20, maxf(footer_max, 252 + 52 + 18 + attachments + 20))
-	var card_height := height if message.is_empty() else minf(height, footer_top + footer_height + 26)
-	return {"focused":focused, "attachments":attachments, "body":body, "body_height":body_height, "footer_top":footer_top, "card_height":card_height}
+## Texte du courrier en BBCode : chaque entité citée devient un lien « kind:id » (couleur or-encre, soulignée).
+static func linked_text(text: String, found: Array) -> String:
+	return Lettre.linked_text(text, found)
 
-static func _detail(card: Panel, app: Control, state: Dictionary, message: Dictionary, layout: Dictionary) -> void:
-	card.clip_contents = true
-	var width := DETAIL_WIDTH
-	var national: bool = app.Immersive.Selections.nation_only(app.model)
-	var category: String = message.get("category","Club")
-	if category=="Médical":
-		D.photo(card,"medical-recovery",Rect2(width-727,1,726,140))
-		_art_fade(card,Rect2(0,0,width-727+359,142))
-	else:
-		var pitch := width-1-523-588
-		var entete := photo_resultat(str(message.get("text","")))
-		var photo_entete := D.photo(card,entete,Rect2(pitch,1,588,140))
-		BanqueImages.recolorer(photo_entete, entete, RoomIdentityCouleurs.primary(Portraits.identity(app.model.get("club",{}))), RoomIdentityCouleurs.secondary(Portraits.identity(app.model.get("club",{}))))
-		_art_fade(card,Rect2(pitch,1,135,140))
-		_art_fade(card,Rect2(pitch,1,588,45),false)
-		D.photo(card,portrait_expediteur(_sender(app,message)),Rect2(width-524,1,523,140))
-		var blend := _art_fade(card,Rect2(width-524,1,154,140))
-		blend.fill_from = Vector2(0,.23)
-		blend.fill_to = Vector2(.25,.59)
-	D.rect(card,Rect2(24,20,4,66),C.GOLD,3)
-	D.text(card,46,48,category.to_upper(),28,C.IVORY,800,780)
-	_icon(card,ICONS[category],Rect2(47,64,20,20),COLORS[category])
-	var event: Dictionary = message.get("international_event", {})
-	var source := "Journal de la sélection" if national else "Journal du club"
-	if not event.is_empty(): source = "Sélections"
-	D.text(card,78,82,source,18,C.IVORY,500,690)
-	var title := "Le courrier de la sélection" if national else "Le courrier du club"
-	if not message.is_empty(): title = str(message.get("subject",_subject(message.text)))
-	D.text(card,32,184,title,30,C.IVORY,700,width-64)
-	if not message.is_empty():
-		var reading := Reading.status(message, app.model)
-		D.chip(card,Rect2(32,101,420,30),("URGENT · " if reading.urgent else "") + str(reading.label),C.ALERT if reading.urgent else C.GOLD)
-		var date := _date(message)
-		D.text(card,32,220,"De : " + _sender(app,message) + ("" if date.is_empty() else "  ·  " + date),18,C.MUTED,500,width-64)
-	D.line(card,Vector2(26,236),Vector2(width-26,236),Color(C.LINE,.7))
-	# Corps du mail, pièces liées juste dessous, puis le pied compact (réponses et actions).
-	var footer_top: float = layout.footer_top
-	var card_height: float = layout.card_height
-	var focused: bool = layout.focused
-	var body_height: float = layout.body_height
-	var scroll := ScrollContainer.new()
-	scroll.name = "InboxReadingScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	card.add_child(scroll)
-	D.place(scroll,Rect2(34,252,width-68,body_height))
-	scroll.add_child(layout.body)
-	_attachments(card,app,state,message,252+body_height+18,focused,true)
-	if not message.is_empty():
-		D.rect(card,Rect2(1,footer_top-16,width-2,card_height-footer_top+15),Color(C.PANEL,.55),0)
-		D.line(card,Vector2(1,footer_top-16),Vector2(width-1,footer_top-16),Color(C.LINE,.8))
-		_actions(card,app,state,message,int(footer_top))
-	for action in card.find_children("*", "Button", true, false):
-		action.add_theme_font_size_override("font_size", C.px(18))
+## Largeur de la colonne de lecture du mail (≈ 700 px de la maquette, jamais plus large que le mail).
+static func _reading_width() -> float:
+	return minf(_w - 2 * PAD, READING_MAX)
 
-static func _art_fade(parent: Node, area: Rect2, horizontal: bool = true) -> GradientTexture2D:
-	var fade := Control.new()
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(fade)
-	D.place(fade,area)
-	var overlay := C.veil(fade,horizontal)
-	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	return overlay.texture as GradientTexture2D
+## Colonnes du tableau de l'infirmerie [titre, part de la largeur] ; « BLESSURE » est la plus large (noms longs).
+## Hauteur maximale (px de mise en page) des lignes du tableau avant défilement sous l'en-tête figé.
+const INFIRMARY_MAX_ROWS := 460.0
 
-static func _actions(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: int) -> void:
-	var mark: Dictionary = state.marks.get(message.id,{})
-	if message.has("press_invitation"):
-		var invitation: Dictionary = message.press_invitation
-		if state.get("press_opened") == invitation.id:
-			var press: Dictionary = app.model.get("clubLife", {}).get("press", {})
-			var conference: Dictionary = press.get("conference", {})
-			var outcome: Variant = press.get("lastOutcome")
-			var receipt: bool = invitation.status == "published" and outcome is Dictionary and outcome.get("invitationId") == invitation.id
-			if invitation.status == "pending" or receipt:
-				var caption := "Consulter le compte rendu" if receipt else "Ouvrir la conférence"
-				var action := D.button(card,Rect2(26,top,HALF,_h(46)),caption,_open_related.bind(app, message, app._open_press_invitation.bind(invitation.id)),true,"arrow",false,app.accent,"InboxOpenPressInvitation")
-				action.disabled = app.waiting or (not receipt and (not conference.get("available", false) or conference.get("invitationId") != invitation.id))
-				if action.disabled: action.tooltip_text = str(conference.get("reason", ""))
-				# Conférence ordinaire seulement (le moteur donne `moment` pour arrivée, phase finale, bilan, derby, crise).
-				if not receipt and conference.get("available", false) and conference.get("invitationId") == invitation.id and not conference.get("moment") is Dictionary:
-					_press_policy_toggle(card, app, Rect2(589,top,549,38))
-	elif message.has("scene_invitation"):
-		var scene: Dictionary = message.scene_invitation
-		var open := D.button(card,Rect2(26,top,HALF,_h(46)),"Ouvrir l’invitation",func():
-			if is_instance_valid(app.contextual_director): app.contextual_director.open_invitation(str(scene.id)),true,"arrow",false,app.accent,"InboxOpenSceneInvitation")
-		var blocking := _blocking(app)
-		open.disabled = app.waiting or not blocking.is_empty()
-		if not blocking.is_empty(): open.tooltip_text = "Disponible après " + app.contextual_director.meeting_label(blocking) + "."
-		D.button(card,Rect2(26+HALF+18,top,HALF,_h(46)),"Réouvrir le message" if mark.get("archived",false) else "Marquer comme traité",func():
-			mark.archived=not mark.get("archived",false)
-			mark.read=true
-			state.marks[message.id]=mark
-			_redraw(app,"InboxFolder"+str(state.folder)),false,"check",false,app.accent,"InboxToggleArchive")
-	elif message.has("club_mail"):
-		_club_mail_actions(card, app, state, message, top)
-	elif message.get("calendar_notice", {}).get("status") == "pending":
-		var recalibrate := D.button(card,Rect2(26,top,HALF,_h(46)),"Recaler la préparation",
-			_choose_calendar_preparation.bind(app,card,message.id,"recalibrate"),true,"calendar",false,app.accent,"InboxRecalibratePreparation")
-		var keep := D.button(card,Rect2(26+HALF+18,top,HALF,_h(46)),"Conserver la préparation",
-			_choose_calendar_preparation.bind(app,card,message.id,"keep"),false,"check",false,app.accent,"InboxKeepPreparation")
-		recalibrate.disabled = app.waiting
-		keep.disabled = app.waiting
-	else:
-		if message.has("international_event"):
-			var event: Dictionary = message.international_event
-			var destination: String = event.get("action", "")
-			if event.get("kind") == "international_host":
-				var edition: Dictionary = app.Immersive.Selections.host_mail_edition(app.model, event)
-				if not edition.is_empty():
-					var caption: String = app.Immersive.Selections.host_mail_caption(edition)
-					var open: Callable = app.Immersive.Selections.open_host.bind(app, edition)
-					D.button(card,Rect2(26,top,HALF,_h(46)),caption,_open_related.bind(app, message, open),true,"arrow",false,app.accent,"InboxOpenInternational")
-			elif destination in ["international", "national_job"]:
-				var caption := "Voir les offres de sélection" if destination == "national_job" else "Ouvrir les sélections"
-				if _has_match_sheet(app, event): caption = "Préparer la feuille de match"
-				elif _is_club_return(app, event): caption = "Voir l’effectif"
-				D.button(card,Rect2(26,top,HALF,_h(46)),caption,_open_related.bind(app, message, _open_international.bind(app,event)),true,"arrow",false,app.accent,"InboxOpenInternational")
-		else:
-			var caption := "Ouvrir · " + str(message.route)
-			var open := Callable(app, "_navigate").bind(message.route)
-			if message.get("season_expiry", false):
-				var current := _current_expiry_roster(app.model)
-				if not current.is_empty():
-					caption = "Voir les échéances actuelles (%d)" % current.count
-					open = _open_expiry_roster.bind(app, current.roster)
-			D.button(card,Rect2(26,top,HALF,_h(46)),caption,_open_related.bind(app, message, open),true,"arrow",false,app.accent,"InboxOpenMessageAction")
-		D.button(card,Rect2(26+HALF+18,top,HALF,_h(46)),"Réouvrir le message" if mark.get("archived",false) else "Marquer comme traité",func():
-			mark.archived=not mark.get("archived",false)
-			mark.read=true
-			state.marks[message.id]=mark
-			_redraw(app,"InboxFolder"+str(state.folder)),false,"check",false,app.accent,"InboxToggleArchive")
-	var below := top + _h(46) + 10 + _reply_row(app, message)
-	D.button(card,Rect2(26,below,340,_h(44)),"Retirer des favoris" if mark.get("favorite",false) else "Ajouter aux favoris",func():
-		mark.favorite=not mark.get("favorite",false)
-		state.marks[message.id]=mark
-		_redraw(app,"InboxToggleFavorite"),false,"star",true,app.accent,"InboxToggleFavorite")
-	if not mark.get("archived",false):
-		D.button(card,Rect2(382,below,340,_h(44)),"Marquer non lu" if mark.get("read",false) else "Marquer lu",func():
-			mark.read=not mark.get("read",false)
-			state.marks[message.id]=mark
-			_redraw(app,"InboxToggleRead"),false,"mail",true,app.accent,"InboxToggleRead")
+## Tableau de l'infirmerie (données réelles de la partie) : joueurs blessés et en reprise, retour estimé et statut
+## pour la prochaine rencontre (forfait rouge, apte vert, risque doré).
+static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
+	return Coupure.infirmary_rows(model)
 
-## Courrier du club : une rangée de réponses (si le mail en attend une), puis l'écran concerné et le classement.
-## Bascule discrète du réglage « conférences ordinaires » (commande press_policy, comme dans les Paramètres) ; la conférence en cours reste à traiter.
-static func _press_policy_toggle(card: Panel, app: Control, rectangle: Rect2) -> void:
-	var toggle := D.button(card,rectangle,_press_policy_caption(app),_press_policy_choose.bind(app, card),false,"",true,app.accent,"InboxPressPolicy")
-	toggle.tooltip_text = "Gabi tient les conférences ordinaires à ta place, sur un ton prudent : médias −2 et relation −1 avec chaque journaliste présent. Tu restes convoqué aux grands rendez-vous (arrivée, phase finale, bilan de saison, derby, crise). La conférence ouverte reste à traiter."
-	toggle.disabled = app.waiting
+## Nombre de lignes d'un texte à retour à la ligne (police et taille du jeu, largeur en unités de mise en page).
+static func wrapped_lines(text: String, font_size: int, width: float, font: Font = C.BODY) -> int:
+	var pixels := maxi(12, C.px(font_size))
+	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
+	var size := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(width)), pixels, -1, flags)
+	return maxi(1, roundi(size.y / maxf(1.0, font.get_height(pixels))))
 
-static func _press_policy_current(app: Control) -> String:
-	return "adjoint" if str(app.model.get("clubLife", {}).get("press", {}).get("policy", {}).get("ordinary", "moi")) == "adjoint" else "moi"
-
-static func _press_policy_caption(app: Control) -> String:
-	return "Les prochaines fois, y aller moi-même" if _press_policy_current(app) == "adjoint" else "Les prochaines fois, envoyer Gabi aux conférences ordinaires"
-
-static func _press_policy_choose(app: Control, card: Panel) -> void:
-	var next := "moi" if _press_policy_current(app) == "adjoint" else "adjoint"
-	app._command("press_policy", {"ordinary":next})
-	_press_policy_refresh(app, card)
-	# Un refus du moteur ramène le modèle à l'ancien réglage : relire un instant plus tard (le minuteur meurt avec la carte).
-	var later := Timer.new()
-	later.one_shot = true
-	later.wait_time = 0.8
-	card.add_child(later)
-	later.timeout.connect(_press_policy_refresh.bind(app, card))
-	later.start()
-
-static func _press_policy_refresh(app: Control, card: Panel) -> void:
-	var toggle := card.get_node_or_null("InboxPressPolicy") as Button
-	if toggle != null: toggle.text = _press_policy_caption(app)
-
-static func _club_mail_actions(card: Panel, app: Control, state: Dictionary, message: Dictionary, top: int) -> void:
-	var mail: Dictionary = message.club_mail
-	var mark: Dictionary = state.marks.get(message.id,{})
-	var y := top
-	if ClubMail.awaiting(app.model, mail):
-		var options: Array = mail.get("reponses", [])
-		var count := options.size()
-		var width := (DETAIL_WIDTH - 52.0 - 16.0 * (count - 1)) / count
-		for index in count:
-			var option: Dictionary = options[index]
-			var action := D.button(card,Rect2(26+index*(width+16),y,width,_h(46)),str(option.get("libelle","")),
-				_reply_club_mail.bind(app,str(mail.id),str(option.get("id",""))),index==0,"check",false,app.accent,"InboxClubMailReply_" + str(option.get("id","")))
-			action.disabled = app.waiting or not option.get("disponible", false)
-			var detail := str(option.get("effets",""))
-			action.tooltip_text = (detail if not detail.is_empty() else "Sans effet chiffré.") + ("" if option.get("disponible", false) else "\n" + str(option.get("raison","")))
-		y += _h(46) + 10
-	var ecran := str(mail.get("ecran",""))
-	var joueur := str(mail.get("joueur","")) if mail.get("joueur") is String else ""
-	D.button(card,Rect2(26,y,HALF,_h(46)),ClubMail.caption(ecran),_open_related.bind(app, message, ClubMail.open_screen.bind(app, ecran, joueur)),y==top,"arrow",false,app.accent,"InboxClubMailOpen")
-	D.button(card,Rect2(26+HALF+18,y,HALF,_h(46)),"Réouvrir le message" if mark.get("archived",false) else "Marquer comme traité",func():
-		mark.archived=not mark.get("archived",false)
-		mark.read=true
-		state.marks[message.id]=mark
-		_redraw(app,"InboxFolder"+str(state.folder)),false,"check",false,app.accent,"InboxToggleArchive")
-
-## Hauteur de la rangée de réponses d'un mail du club qui en attend une (0 sinon).
-static func _reply_row(app: Control, message: Dictionary) -> float:
-	return _h(46) + 10 if message.has("club_mail") and ClubMail.awaiting(app.model, message.club_mail) else 0.0
-
-static func _reply_club_mail(app: Control, mail_id: String, choice: String) -> void:
-	ClubMail.reply(app, mail_id, choice)
-
-static func _open_international(app: Control, event: Dictionary) -> void:
-	if _is_club_return(app, event):
-		app._navigate("Effectif")
-		return
-	app.management_ui.international_section = "offers" if event.action == "national_job" else "callups"
-	if _has_match_sheet(app, event): app.management_ui.international_section = "sheet"
-	app.management_ui.international_nation = str(event.get("nation", ""))
-	app._navigate("Sélections")
-
-static func _is_club_return(app: Control, event: Dictionary) -> bool:
-	return event.get("kind") == "international_return" and not app.Immersive.Selections.nation_only(app.model)
-
-static func _has_match_sheet(app: Control, event: Dictionary) -> bool:
-	var fixture: Dictionary = app.Immersive.Selections.current_fixture(app.model)
-	return not fixture.is_empty() and event.id == "match-day/" + str(fixture.id) and not app.Immersive.Selections.Sheet.slots(app.model.international).is_empty()
-
-static func _current_expiry_roster(model: Dictionary) -> Dictionary:
-	var expiring: Variant = model.get("decisions", {}).get("recruitment", {}).get("expiring")
-	if not expiring is Array: return {}
-	var roster := U.defaults()
-	roster.contract = "Fin de saison"
-	roster.sort = "Échéance"
-	roster.immersive_tab = 2
-	var season := int(model.get("meta", {}).get("season", 1))
-	var displayed := U.players(model.get("squad", []), roster, season)
-	var displayed_ids := displayed.map(func(player: Dictionary): return str(player.id))
-	var expiring_ids: Array = expiring.map(func(player: Dictionary): return str(player.id))
-	displayed_ids.sort()
-	expiring_ids.sort()
-	# Le filtre inclut aussi les contrats antérieurs que certaines sauvegardes conservent.
-	if displayed_ids != expiring_ids: return {}
-	return {"roster":roster, "count":displayed_ids.size()}
-
-static func _open_expiry_roster(app: Control, roster: Dictionary) -> void:
-	app.management_ui.roster = roster
-	app.management_ui.profile_scroll = 0
-	app.roster_filter = roster.family
-	app.roster_sort = roster.sort
-	app.selected_player = ""
-	app._navigate("Effectif", false)
-
-static func _choose_calendar_preparation(app: Control, card: Panel, id: String, choice: String) -> void:
-	if app._command("calendar_mail_decide",{"id":id, "choice":choice}):
-		for name in ["InboxRecalibratePreparation", "InboxKeepPreparation"]:
-			var action := card.get_node_or_null(name) as Button
-			if action != null: action.disabled = true
+## Actions du mail, en bas, sur une rangée (au-dessus du rappel Espace).
+## Libellé du bouton d'une invitation du club : « Ouvrir l’entretien » pour un entretien (staff, joueur),
+## « Ouvrir l’invitation » pour les autres moments au club. Casse normale, style « action » du jeu.
+static func scene_invitation_caption(scene: Dictionary) -> String:
+	var title := str(scene.get("title", "")).to_lower()
+	return "Ouvrir l’entretien" if title.contains("entretien") else "Ouvrir l’invitation"
 
 static func _subject(message: String) -> String:
 	var colon := message.find(":")
@@ -1037,7 +797,7 @@ static func _metric(parent: Control, rectangle: Rect2, icon: String, value: Stri
 static func _redraw(app: Control, focus: String) -> void:
 	var state := _state(app)
 	var scroll: ScrollContainer = app.root_content.find_child("InboxMessageScroll",true,false)
-	if is_instance_valid(scroll) and not focus.begins_with("InboxFolder") and not focus.begins_with("InboxActivity") and focus!="InboxSort" and focus!="InboxSubject":
+	if is_instance_valid(scroll) and not focus.begins_with("InboxFolder") and not focus.begins_with("InboxActivity") and not focus.begins_with("InboxService"):
 		state.scroll = scroll.scroll_vertical
 	app._render()
 	var action: Control = app.root_content.find_child(focus,true,false)
@@ -1046,7 +806,6 @@ static func _redraw(app: Control, focus: String) -> void:
 
 static func _focus(action: Control) -> void:
 	if is_instance_valid(action) and action.is_inside_tree(): action.grab_focus()
-
 
 ## Portrait de l'expéditeur d'un courrier (banque d'images, par fonction) ; sinon le staff habituel.
 static func portrait_expediteur(expediteur: String) -> String:
@@ -1062,3 +821,10 @@ static func portrait_expediteur(expediteur: String) -> String:
 		for mot: String in paire[0]:
 			if id.is_empty() and mot in f: id = paire[1]
 	return id if not id.is_empty() and BanqueImages.texture(id) != null else "mail-staff"
+
+## Nom du club d'une invitation de presse, lu dans les classements.
+static func _club_name(app: Control, id: Variant) -> String:
+	for division: Dictionary in app.model.get("leagues", []):
+		for row: Dictionary in division.get("rows", []):
+			if int(row.id) == int(id): return GameSkin.club_name(row)
+	return "Club %s" % id

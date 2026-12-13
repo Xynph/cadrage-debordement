@@ -214,19 +214,20 @@ func fatigue_chart_return() -> void:
 	await activate(named("FatigueFilter4"))
 	check(not app.management_ui.immersive_training.has("fatigue_load_bin"), "Tout l’effectif retire le filtre graphique")
 	await activate(named("TrainingTab2"))
-	var individual_rows: Array = app.find_children("TrainingIndividual_*", "Button", true, false)
+	# Onglet Individuel = intensité auto par forme : nom → fiche, zone d'intensité → petite fenêtre du joueur.
+	var individual_rows: Array = app.find_children("IntensiteLigne_*", "Control", true, false)
 	check(not individual_rows.is_empty(), "Lignes du travail individuel réellement rendues")
 	if individual_rows.is_empty(): return
 	var player_id := str(individual_rows[0].get_meta("player_id", ""))
-	var individual_scroll := named("TrainingIndividualsScroll") as ScrollContainer
-	var profile_link := named("TrainingOpenPlayer_" + player_id.replace(":", "_")) as Control
+	var individual_scroll := named("IntensiteDefile") as ScrollContainer
+	var profile_link := named("IntensiteFiche_" + player_id.replace(":", "_")) as Control
 	if individual_scroll != null and profile_link != null: individual_scroll.ensure_control_visible(profile_link); await settle()
 	await click_link(profile_link)
-	check(app.route == "Effectif" and app.selected_player == player_id and named("TrainingIndividualDialog") == null, "Nom du travail individuel ouvre la fiche sans ouvrir le réglage")
+	check(app.route == "Effectif" and app.selected_player == player_id and named("IntensiteJoueurFenetre") == null, "Nom du travail individuel ouvre la fiche sans ouvrir le réglage")
 	await back()
-	var row := named("TrainingIndividual_" + player_id.replace(":", "_")) as Control
+	var row := named("IntensiteJoueur_" + player_id.replace(":", "_")) as Control
 	await activate(row)
-	check(named("TrainingIndividualDialog") != null, "Activation de la ligne métier garde son dialogue de réglage distinct")
+	check(named("IntensiteJoueurFenetre") != null, "Activation de l'intensité ouvre la petite fenêtre du joueur")
 	app._clear_dialogs(); await settle()
 func setup_career() -> bool:
 	if group == "report":
@@ -281,20 +282,20 @@ func reading_cases() -> void:
 	search = named("RosterSearch") as LineEdit
 	check(search != null and search.text == "___aucun___" and app.management_ui.roster.search == reading.search, "Retour : recherche et filtre exclusif conservés")
 	check(search != null and search.has_focus() and search.caret_column == 4 and search.get_selection_from_column() == 2 and search.get_selection_to_column() == 6, "Retour : focus, curseur et sélection de saisie conservés")
-	await activate(named("RosterMoreFilters"))
-	var reset := named("RosterReset") as Button
-	check(reset != null, "Réinitialiser est présent dans le vrai dialogue de filtres")
-	await activate(reset)
-	await activate(named("RosterMoreFilters"))
-	var sort := named("RosterSort") as OptionButton
-	check(sort != null, "Tri disponible dans le vrai dialogue de filtres")
-	if sort != null and sort.item_count > 1:
+	var more := named("RosterMoreFilters") as MenuButton
+	check(more != null and more.get_popup().visible == false, "Filtres et tri : menu déroulant, pas de fenêtre")
+	if more != null:
+		more.get_popup().about_to_popup.emit()
+		check(more.get_popup().get_item_index(600) >= 0, "Réinitialiser est présent dans le menu de filtres")
+		more.get_popup().id_pressed.emit(600); await settle()
+	more = named("RosterMoreFilters") as MenuButton
+	check(more != null, "Menu de filtres reconstruit après réinitialisation")
+	if more != null:
+		more.get_popup().about_to_popup.emit()
+		check(more.get_popup().get_item_index(401) >= 0, "Tri disponible dans le menu de filtres")
 		var selected_before: String = app.selected_player
-		var changed_sort := (sort.selected + 1) % sort.item_count
-		sort.grab_focus(); sort.select(changed_sort); sort.item_selected.emit(changed_sort); await settle()
+		more.get_popup().id_pressed.emit(404); await settle()
 		check(app.route == "Effectif" and app.selected_player == selected_before and not app.get_meta("immersive08_full_player", false), "Tri de colonne/liste distinct d’une ouverture d’entité")
-	var advanced := named("RosterAdvancedFilters") as AcceptDialog
-	if advanced != null: await activate(advanced.get_ok_button())
 	var scroll := named("SquadScroll") as ScrollContainer
 	if scroll != null:
 		scroll.scroll_vertical = mini(150, int(scroll.get_v_scroll_bar().max_value - scroll.get_v_scroll_bar().page))
@@ -334,7 +335,7 @@ func reading_cases() -> void:
 		check(after.size() == 1 and JSON.stringify(after[0]) == outsider_before, "Aucune information supplémentaire injectée dans la projection hors club")
 		if not limited.is_empty():
 			check(outsider.get("rating") == null and outsider.get("potential") == null and outsider.get("ratingRange") == null and outsider.get("potentialRange") == null, "Cible non observée : aucun niveau ou potentiel exact ni intervalle révélé")
-			check(text(named("RecruitmentProfilePanel")).contains("—"), "Dossier hors club non observé : les valeurs inconnues restent absentes à l’écran")
+			check(named("RecruitmentProfilePanel") == null, "Plus de panneau de dossier fixe : la fiche complète de la piste porte les valeurs inconnues")
 		await capture("recrutement-cible-2560")
 	var teams: Array = app.model.get("staff", {}).get("teams", [])
 	if not teams.is_empty() and not teams[0].get("members", []).is_empty():
@@ -352,12 +353,10 @@ func reading_cases() -> void:
 	check(not next.is_empty(), "Une rencontre du club est réellement projetée pour consulter son adversaire")
 	if not next.is_empty():
 		var opponent: Dictionary = next.away if int(next.home.id) == int(app.model.club.id) else next.home
-		check(await open_entity("club", opponent.id), "Club adverse ouvert dans son détail existant")
-		var club_detail := named("CompetitionClubDetails")
-		check(club_detail != null and str(club_detail.get_meta("entity_id", "")) == str(opponent.id), "Détail du bon ID de club adverse effectivement rendu")
-		check(club_detail != null and club_detail.title == GameSkin.club_name(opponent), "Nom publié du bon club adverse effectivement rendu dans le titre")
+		check(await open_entity("club", opponent.id), "Club adverse ouvert dans sa fiche (écran, plus de fenêtre)")
+		await settle()
+		check(app.route == "Fiche club" and int(app.management_ui.get("club_sheet", {}).get("id", -1)) == int(opponent.id), "Fiche du bon ID de club adverse effectivement rendue")
 		await capture("club-adverse-2560")
-		app._clear_dialogs(); await settle()
 	await cancel_real_drag()
 	await fatigue_chart_return()
 	for resolution in [Vector2i(1280,720), Vector2i(1440,900), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]:
@@ -667,7 +666,7 @@ func guard_cases() -> void:
 		var before := await snapshot()
 		check(await open_entity("fixture", historical.id), "Score historique : détail du vrai identifiant de rencontre")
 		var detail := named("CompetitionFixtureDetails")
-		check(detail != null and str(detail.get_meta("entity_id", "")) == str(historical.id), "Fenêtre historique du même identifiant, sans rencontre substituée")
+		check(detail != null and not detail is Window and str(detail.get_meta("entity_id", "")) == str(historical.id), "Page historique du même identifiant, sans rencontre substituée")
 		await capture("rencontre-historique-2560")
 		await unchanged(before, "Consultation du résultat historique")
 func finish() -> void:

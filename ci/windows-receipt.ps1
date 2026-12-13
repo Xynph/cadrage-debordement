@@ -151,7 +151,11 @@ function Run-Game([string]$Mode,[string[]]$Arguments,[string]$CareerProfile,[str
             }
             if (([DateTime]::UtcNow-$lastLogCheck).TotalSeconds -ge 1) {
                 foreach ($log in @($stdoutPath,$stderrPath)) {
-                    if ((Read-Game-Log $log) -match $runtimeError) { throw "Godot runtime/script error during native $Mode; inspect the complete captured logs." }
+                    if ((Read-Game-Log $log) -match $runtimeError) {
+                        # Lignes fautives dans le journal de CI (l'archive des journaux n'est pas lisible en ligne).
+                        (Read-Game-Log $log) -split "`n" | Select-String -Pattern 'SCRIPT ERROR:|ERROR:|Parse Error:|   at: ' | Select-Object -First 40 | ForEach-Object { Write-Host "JEU> $($_.Line)" }
+                        throw "Godot runtime/script error during native $Mode; inspect the complete captured logs."
+                    }
                 }
                 $lastLogCheck = [DateTime]::UtcNow
             }
@@ -167,7 +171,10 @@ function Run-Game([string]$Mode,[string[]]$Arguments,[string]$CareerProfile,[str
         [void]$stdout.GetAwaiter().GetResult(); [void]$stderr.GetAwaiter().GetResult()
         $stdoutFile.Dispose(); $stderrFile.Dispose()
         foreach ($log in @($stdoutPath,$stderrPath)) {
-            if ((Read-Game-Log $log) -match $runtimeError) { throw "Godot runtime/script error in native $Mode output." }
+            if ((Read-Game-Log $log) -match $runtimeError) {
+                (Read-Game-Log $log) -split "`n" | Select-String -Pattern 'SCRIPT ERROR:|ERROR:|Parse Error:|   at: ' | Select-Object -First 40 | ForEach-Object { Write-Host "JEU> $($_.Line)" }
+                throw "Godot runtime/script error in native $Mode output."
+            }
         }
         if ($needsAck -and $null -eq $driverAck) {
             if (-not (Test-Path -LiteralPath $ackPath)) { throw 'Embedded driver ACK absent when the EXE exited.' }
@@ -179,7 +186,11 @@ function Run-Game([string]$Mode,[string[]]$Arguments,[string]$CareerProfile,[str
         $shutdown = -not [bool](Get-Process -Id $node.pid -ErrorAction SilentlyContinue)
         $receipt = @{executable=$Exe;exeSha256=(Hash $Exe);pid=$process.Id;nodeExecutable=$node.executable;nodePid=$node.pid;nodeParentPid=$node.parentPid;nodeSha256=(Hash $NodeExe);exitCode=$process.ExitCode;shutdown=$shutdown;argv=$Arguments;environmentNames=@($environment.Keys|Sort-Object);systemRoot=$environment.SystemRoot;cim=@($observations.ToArray());durationSeconds=([DateTime]::UtcNow-$started).TotalSeconds;startedUtc=$started.ToString('o');loadedModules=@($loadedModules.Values);moduleError=$moduleError;driverAck=$driverAck}
         Write-Json $receipt (Join-Path $Output 'process.json')
-        if ($process.ExitCode -ne 0 -or -not $shutdown) { throw "Native $Mode failed or its owned worker survived shutdown." }
+        if ($process.ExitCode -ne 0 -or -not $shutdown) {
+            # Contrôles de l'autovérification en échec, lisibles dans le journal de CI (l'archive ne l'est pas en ligne).
+            (Read-Game-Log $log) -split "`n" | Select-String -Pattern 'FAIL|SKIP|ECHEC|Self-test|self-test' | Select-Object -First 60 | ForEach-Object { Write-Host "JEU> $($_.Line)" }
+            throw "Native $Mode failed (exit $($process.ExitCode)) or its owned worker survived shutdown."
+        }
         return $receipt
     } finally {
         try {

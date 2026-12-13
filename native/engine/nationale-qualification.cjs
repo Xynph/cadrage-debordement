@@ -54,7 +54,7 @@ function factory(editionIds = {
 
   function summarize(selected, {season, clubId, evidenceByPlayerId = {}}) {
     if (!Array.isArray(selected) || selected.length > 23 || !validSeason(season) || !Number.isSafeInteger(clubId)) {
-      throw Error('Nationale — projection de feuille invalide.');
+      throw Error('Division fédérale française — projection de feuille invalide.');
     }
     const playerIds = selected.filter(isId);
     const unique = [...new Set(playerIds)];
@@ -78,7 +78,7 @@ function factory(editionIds = {
     const unknownLabel = unverified === 1 ? '1 carte non vérifiée' : unverified + ' cartes non vérifiées';
     const estimateCount = estimates.A + estimates.B + estimates.C;
     const notice = {
-      title: 'Qualifications FFR',
+      title: 'Qualifications FNR',
       summary: `B/C vérifiées ${bc}/${limits.bc} · C vérifiées ${c}/${limits.c}`,
       detail: `${unknownLabel} · ${detail}`,
       estimates: estimateCount > 0 ? `Estimations documentées · A ${estimates.A} · B ${estimates.B} · C ${estimates.C}` : null,

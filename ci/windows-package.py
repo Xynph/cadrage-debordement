@@ -91,7 +91,10 @@ def verify_archive(zip_path, expected_commit):
             require(not member.flag_bits & 1, "Encrypted archive refused")
             require(name == APP or name.startswith(APP + "/"), "Unexpected archive root")
             total += member.file_size
-            require(total <= 2 * 1024**3 and member.file_size <= 512 * 1024**2, "Archive size limit exceeded")
+            # Garde contre une archive anormale, pas contre le jeu : depuis la 3D Mixamo et la banque d'images (fin
+            # novembre 2026), le paquet du jeu dépasse 512 Mo. Tailles dites dans le message pour suivre la croissance.
+            require(total <= 3 * 1024**3 and member.file_size <= 1536 * 1024**2,
+                    "Archive size limit exceeded: %s = %d Mo, total %d Mo" % (name, member.file_size // 1024**2, total // 1024**2))
             if member.is_dir():
                 directories.add(name)
             else:

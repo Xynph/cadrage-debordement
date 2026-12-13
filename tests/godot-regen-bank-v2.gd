@@ -11,10 +11,19 @@ func run() -> void:
 	check(fixtures.size()==200,"Catalogue réel de200bases")
 	var source_images: Dictionary = {}
 	for item: Dictionary in fixtures:
+		var profile: Dictionary = item.profile
+		check(not profile.is_empty(), "Descripteur Node présent : " + str(item.base.id))
 		var actual := Portrait.describe(item.person)
-		for key in item.profile:
-			if item.profile[key] is float or item.profile[key] is int: check(is_equal_approx(float(actual[key]),float(item.profile[key])),"Descripteur partagé "+str(key))
-			else: check(actual[key]==item.profile[key],"Descripteur partagé "+str(key))
+		var expected_keys := profile.keys()
+		var actual_keys := actual.keys()
+		expected_keys.sort()
+		actual_keys.sort()
+		check(actual_keys == expected_keys, "Mêmes clés de descripteur Node/Godot : " + str(item.base.id))
+		for key in expected_keys:
+			if profile[key] is float or profile[key] is int:
+				check(actual.has(key) and is_equal_approx(float(actual[key]), float(profile[key])), "Descripteur partagé " + str(key))
+			else:
+				check(actual.has(key) and actual[key] == profile[key], "Descripteur partagé " + str(key))
 		var texture := Portrait.texture(item.person)
 		check(texture!=null,"PNG réellement disponible : "+str(item.base.id))
 		if texture==null:continue

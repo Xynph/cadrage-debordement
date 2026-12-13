@@ -21,16 +21,18 @@ module.exports={
   const readCommands=['snapshot','export','save','load','import','shutdown','list_profiles','profile_list'];
   // Réglages de présentation des packs d'identités : ni temps, ni effectif, ni finances, ni décision de club.
   // Ils restent possibles pendant un rendez-vous ; le pack n'est appliqué qu'à l'affichage (voir docs/packs-pendant-un-rendez-vous.md).
-  // Suivre un club (fiche club) : simple préférence de lecture, permise pendant un rendez-vous.
-  // Réglage « Conférences ordinaires : y aller / envoyer l'adjoint » (press_policy) : préférence de carrière, sans effet immédiat.
-  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','press_policy'];
+  // Suivre un club (fiche club) ou un joueur d'un autre club (marché entre clubs) : simple préférence de lecture, permise
+  // pendant un rendez-vous.
+  // Choix d'un contrat sur le récap de saison : une intention appliquée à « Nouvelle saison ». La scène est en plein
+  // écran : ce choix ne doit ni attendre un rendez-vous ni en faire naître un qu'on ne pourrait pas ouvrir d'ici.
+  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow'];
   const passive=command=>readCommands.includes(command)||presentationCommands.includes(command);
   // Refus d'une action pendant un rendez-vous obligatoire : nommer CE rendez-vous et dire où le trouver (recette native
   // du 16/11/2026 : le message générique laissait le joueur sans piste en début de carrière).
   function pending(st,e){
    if(!st.current)return 'termine d’abord l’entretien ouvert, puis le rendez-vous qui t’attend en Réception';
    if(e.completed)return 'le rendez-vous est terminé : clique sur « Continuer » dans sa salle pour le clore avant de poursuivre';
-   if(e.kind==='press')return 'la conférence de presse t’attend ; ouvre-la avec le bouton « Conf. de presse » (en haut à droite) ou depuis son courrier en Réception, avant de poursuivre';
+   if(e.kind==='press')return 'la conférence de presse t’attend en Réception, avant de poursuivre';
    if(e.kind==='medical'){const p=roster().find(p=>p.id===e.playerId);return 'le point médical'+(p?.name?' de '+p.name:'')+' t’attend en Réception, avant de poursuivre';}
    return 'le rendez-vous avec la direction t’attend en Réception, avant de poursuivre';
   }
@@ -160,9 +162,15 @@ module.exports={
    const advanced=!!previous&&!same(previous.context,c),fresh=command==='new_career'||!!previous&&!scope;
    // Presse projetée seulement quand elle peut ouvrir un rendez-vous (création, jour qui avance) : projection pure,
    // inutile pour une consigne ou un réglage (~5 ms par commande).
-   const pressDue=command==='new_career'||advanced,press=pressDue?projectDomain('press'):null,strategy=projectDomain('clubStrategy');
+   // Presse façon FM (18/11/2026) : avant-match et événements s'ouvrent aussi en milieu de semaine (jour suivant).
+   const pressDue=command==='new_career'||advanced||command==='advance_day'&&!!S.pressInvitations?.entries?.some(e=>e.status==='pending'),press=pressDue?projectDomain('press'):null,strategy=projectDomain('clubStrategy');
    if(pressDue&&press?.conference?.available&&same(press.context,c))add(st,'press',reasons.press,'press:'+c.season+':'+c.club+':'+c.week);
-   const oldPlayers=new Map((scope?previous.players:[]).map(p=>[p.id,p]));
+   // Un joueur déjà observé blessé ou en reprise ne rouvre pas de rendez-vous au changement de saison : son dossier médical a déjà
+   // été ouvert (et décidé ou lu) la saison d'avant. Seul un vrai changement d'état en crée un (nouvelle blessure, guérison).
+   const memoire=!!previous&&command!=='new_career'&&previous.context.club===c.club;
+   // Exception : un blessé resté sans protocole choisi (blessé après la fin de la saison, où le protocole n'est pas exigé) garde son alerte.
+   const nouvelleSaison=!!previous&&previous.context.season!==c.season;
+   const oldPlayers=new Map((memoire?previous.players:[]).filter(p=>!(nouvelleSaison&&p.injured&&p.stage!=='blesse')).map(p=>[p.id,p]));
    const players=roster().map(p=>{const old=oldPlayers.get(p.id),injured=p.injury>0;return {id:p.id,injured,stage:stage(p),episode:(old?.episode||0)+(injured&&!old?.injured?1:0)};});
    const support=nativeSystems.domain('clubSupport');
    // Liste médicale seule (club-support.cjs, medicalPlayers) : sans projeter tout le domaine à chaque commande.
@@ -192,6 +200,10 @@ module.exports={
    // A pre-existing private conversation gets to finish before queued rooms.
    if(!st.current&&S.sceneInvitations?.activeId&&['scene_invitation_reply','scene_invitation_close'].includes(command)&&payload.id===S.sceneInvitations.activeId)return true;
    if(['club_meeting_ack','club_meeting_continue'].includes(command))return true;
+   // Discussion avec la direction (07/12/2026) : la première décision achève le rendez-vous et en garde le reçu ; les
+   // décisions suivantes de la même discussion (jalons, projet) restent permises tant qu'il est ouvert, dans son contexte.
+   // Règle plus permissive seulement : une ligne de journal acceptée avant elle l'est toujours, rejouée à l'identique.
+   if(st.current===e&&e.kind==='board'&&e.completed&&['club_board_priority','club_board_project','club_board_objective'].includes(command)){check(!S.live&&same(e.context,context())&&same(payload.context,e.context),'contexte de direction périmé');return true;}
    if(!st.current||e.completed)check(false,pending(st,e));
    check(!S.live&&same(e.context,context()),'contexte périmé');
    if(e.kind==='press'&&['press_conference','press_delegate'].includes(command)){check(same(payload.context,e.context),'contexte de presse périmé');return true;}
@@ -234,20 +246,7 @@ module.exports={
    }
    return true;
   }
-  // Conférence ordinaire tenue par l'adjoint sur réglage (press.autoDelegate, après une avance) : le rendez-vous de
-  // presse de la semaine est réglé et rangé dans les reçus sans clic, puis le rendez-vous suivant est présenté.
-  function settleDelegatedPress(){
-   const st=S?.clubMeetings;if(!st||!hasClub()||S.live)return false;
-   const c=context(),done=same(S.pressConference?.lastOutcome?.context,c)&&S.pressConference.lastOutcome.delegated===true;if(!done)return false;
-   const close=e=>{complete(e,'press_delegate',null);st.receipts.push(copy(e));st.receipts=st.receipts.slice(-96);};
-   let settled=false;
-   if(st.current&&st.current.kind==='press'&&!st.current.completed&&same(st.current.context,c)){close(st.current);st.current=null;settled=true;}
-   const queued=st.queue.filter(e=>e.kind==='press'&&same(e.context,c));
-   if(queued.length){for(const e of queued)close(e);st.queue=st.queue.filter(e=>!queued.includes(e));settled=true;}
-   promote(st);
-   return settled;
-  }
   function clearTransient(){advanceFrom=null;}
-  return {project,validate,execute,observe,guard,installHooks,clearTransient,settleDelegatedPress};
+  return {project,validate,execute,observe,guard,installHooks,clearTransient};
  }
 };

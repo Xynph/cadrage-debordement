@@ -25,10 +25,9 @@ test('Essais réalistes (Monde) : volume d’essais, marqueurs par poste, buts p
     assert.ok(l.essais >= 4 && l.essais <= 10, `${c} : ${l.essais} essais par match`);
   }
   const fermes = ['elite', 'accession'].map(ligne).filter(l => l && l.matchs >= 25), ouverts = ['champ', 'jlo-d1', 'prem', 'srp'].map(ligne).filter(l => l && l.matchs >= 25);
-  if (fermes.length && ouverts.length) {
-    const m = ls => ls.reduce((x, l) => x + l.essais * l.matchs, 0) / ls.reduce((x, l) => x + l.matchs, 0);
-    assert.ok(m(ouverts) > m(fermes), 'championnats ouverts plus prolifiques ' + resume);
-  }
+  assert.ok(fermes.length && ouverts.length, 'les deux groupes comptent des championnats avec au moins 25 matchs ' + resume);
+  const m = ls => ls.reduce((x, l) => x + l.essais * l.matchs, 0) / ls.reduce((x, l) => x + l.matchs, 0);
+  assert.ok(m(ouverts) > m(fermes), 'championnats ouverts plus prolifiques ' + resume);
   // Buts : pénalités et transformations autour de 70 à 75 % (réel), pas 50 %.
   assert.ok(tous.reussiteButs >= 58 && tous.reussiteButs <= 85, 'réussite au but ' + tous.reussiteButs);
   assert.ok(tous.transfo >= 58 && tous.transfo <= 85, 'transformations ' + tous.transfo);

@@ -48,7 +48,7 @@ func open_journal() -> bool:
 	await settle()
 	return bind_journal()
 func tactics_button() -> Button:
-	return button_text("TACTIQUE" if match_surface().has_method("_toggle_drawer") else "CONSIGNES")
+	return button_text("ÉQUIPE" if match_surface().has_method("_toggle_drawer") else "CONSIGNES")
 func key(code: Key) -> void:
 	for down in [true, false]:
 		var event := InputEventKey.new()
@@ -78,7 +78,8 @@ func keyboard(control: Control) -> void:
 	check(control.has_focus(), "Focus clavier : " + str(control.name))
 	await key(KEY_ENTER)
 func labels(node: Node) -> String:
-	var text: String = node.text + "\n" if node is Label else ""
+	# Faits du tiroir du direct : texte riche (noms de nos joueurs liés) ; texte affiché sans balises.
+	var text: String = node.text + "\n" if node is Label else ((node as RichTextLabel).get_parsed_text() + "\n" if node is RichTextLabel else "")
 	for child in node.get_children(): text += labels(child)
 	return text
 func choose(index: int) -> void:
@@ -138,23 +139,43 @@ func cases() -> void:
 	check(not disk_before.is_empty(), "Profil réel présent pour comparer octets et RNG")
 	var source_before := JSON.stringify(app.model.live)
 	await keyboard(journal.review)
-	var review := journal.find_child("MatchActionReview", true, false) as AcceptDialog
-	check(review != null and review.visible, "La relecture des actions s’ouvre au clavier depuis le vrai Journal")
-	if review != null:
-		check(review.events == live.events, "La relecture conserve l’instantané exact des faits filtrés")
-		await keyboard(review.get_ok_button())
-		await settle()
-		check(not is_instance_valid(review), "La relecture se ferme au clavier sans quitter le match")
+	var surface := match_surface()
+	if surface.has_method("ouvrir_relecture"):
+		# Direct (écran 13) : la relecture est une page du direct avec « ← Retour au direct », jamais une fenêtre.
+		while app.waiting: await process_frame
+		var page: Control = surface.get("page")
+		var contenu: Control = page.find_child("ActionReviewPage", true, false) if page != null else null
+		check(contenu != null and page.visible and journal.find_child("MatchActionReview", true, false) == null, "La relecture des actions s’ouvre au clavier depuis le vrai Journal, dans une page du direct")
+		if contenu != null:
+			check(contenu.get_meta("relecture").events == live.events, "La relecture conserve l’instantané exact des faits filtrés")
+			await keyboard(page.find_child("MatchPageBack", true, false))
+			while app.waiting: await process_frame
+			await settle()
+			check(not page.visible and match_surface() == surface, "La relecture se ferme au clavier sans quitter le match")
+		if not await open_journal(): return
+	else:
+		var review := journal.find_child("MatchActionReview", true, false) as AcceptDialog
+		check(review != null and review.visible, "La relecture des actions s’ouvre au clavier depuis le vrai Journal")
+		if review != null:
+			check(review.events == live.events, "La relecture conserve l’instantané exact des faits filtrés")
+			await keyboard(review.get_ok_button())
+			await settle()
+			check(not is_instance_valid(review), "La relecture se ferme au clavier sans quitter le match")
 	for resolution in resolutions():
 		root.size = resolution
 		DisplayServer.window_set_size(resolution)
 		await settle()
+		# Contraste mesuré sur le vrai fond du champ (carnet clair hors du direct, panneau de la Charte dans le direct).
+		var champ := journal.search.get_theme_stylebox("normal") as StyleBoxFlat
+		var fond: Color = champ.bg_color if champ != null else Color("faf6ed")
 		for color_key in ["font_placeholder_color", "font_color"]:
 			var ink: Color = journal.search.get_theme_color(color_key)
-			check((Color("faf6ed").srgb_to_linear().get_luminance() + 0.05) / (ink.srgb_to_linear().get_luminance() + 0.05) >= 4.5, "Recherche : contraste du texte supérieur à 4,5:1")
+			var clair := maxf(fond.srgb_to_linear().get_luminance(), ink.srgb_to_linear().get_luminance())
+			var sombre := minf(fond.srgb_to_linear().get_luminance(), ink.srgb_to_linear().get_luminance())
+			check((clair + 0.05) / (sombre + 0.05) >= 4.5, "Recherche : contraste du texte supérieur à 4,5:1")
 		check(journal.search.get_global_rect().end.x <= app.size.x and journal.search.get_global_rect().position.x >= 0 and journal.scroll.size.y > 80 and journal.scroll.get_global_rect().end.y <= app.size.y, "Journal et recherche visibles à " + str(resolution))
-		check(button_text("PAUSE") != null or button_text("REPRENDRE") != null, "Pause toujours accessible")
-		check(tactics_button() != null and button_text("BANC") != null, "Consignes et banc accessibles")
+		check(button_text("Pause") != null or button_text("Reprendre") != null, "Pause toujours accessible")
+		check(tactics_button() != null, "Fenêtre Équipe (consignes et banc) accessible")
 		await choose(1)
 		check(journal.visible_events.all(func(e): return e is Dictionary and e.get("scene",{}).get("kind","") in ["try","goal"]), "Scores issus des métadonnées")
 		await choose(0)
@@ -209,9 +230,9 @@ func cases() -> void:
 	journal.search.text = "emile"
 	journal.search.text_changed.emit("emile")
 	await choose(2)
-	await keyboard(button_text("BANC"))
+	await keyboard(button_text("STATS"))
 	await open_journal()
-	check(journal.category.selected == 2 and journal.search.text == "emile", "Aller-retour Banc conserve les filtres")
+	check(journal.category.selected == 2 and journal.search.text == "emile", "Aller-retour Stats conserve les filtres")
 	var journal_id := journal.get_instance_id()
 	app._navigate("Préparation")
 	await settle()
@@ -250,6 +271,16 @@ func cases() -> void:
 	check(journal.scroll.scroll_vertical == actual_scroll, "Vrai tick worker : défilement inspecté préservé")
 	check(journal.new_events.visible, "Vrai tick worker : indicateur de nouveaux faits")
 
+## Filtres d'ancienne lecture : posés dans le journal du direct s'il est ouvert, sinon directement dans le magasin de l'interface\r\n## (une carrière neuve n'a plus de direct : l'écran Match est le carnet, journal caché).
+func garnir_filtres(texte: String, categorie: int) -> void:
+	if is_instance_valid(journal) and journal.is_visible_in_tree():
+		journal.search.text = texte
+		journal.search.text_changed.emit(texte)
+		if categorie > 0: await choose(categorie)
+		return
+	app.management_ui["match_journal_search"] = texte
+	app.management_ui["match_journal_category"] = categorie
+
 func round_one() -> void:
 	await command("pause", {"paused":true})
 	journal.search.text = ""
@@ -281,9 +312,7 @@ func round_one() -> void:
 		check(journal.visible_events.size() == app.model.live.events.size(), "Import " + fixture + " : seul le nouvel historique est lu")
 	# A reset while leaving Match must not be undone by the old journal exit hook.
 	for club in [0, 1]:
-		journal.search.text = "filtre abandonné"
-		journal.search.text_changed.emit(journal.search.text)
-		await choose(2)
+		await garnir_filtres("filtre abandonné", 2)
 		await command("new_career", {"club":club,"mode":"fiction"})
 		await ContextualFlow.settle_club_meetings(app, self, check)
 		app.timer.stop()
@@ -292,12 +321,12 @@ func round_one() -> void:
 		check(not app.management_ui.has("match_journal_search") or str(app.management_ui.match_journal_search).is_empty(), "Nouvelle carrière club " + str(club) + " : sortie ancienne UI ne repollue pas les filtres")
 		app._navigate("Match")
 		await settle()
-		await open_journal()
-		bind_journal()
-		check(journal.search.text.is_empty() and journal.category.selected == 0 and not journal.new_events.visible, "Nouveau contexte sans filtres ni compteur hérités")
+		# Sans match en direct (carrière neuve), l'écran Match est le carnet : son journal reste caché, aucun filtre hérité à lire.
+		var surface := match_surface()
+		var reste: Control = surface.find_child("MatchJournal", true, false) if surface != null else null
+		check(reste == null or not reste.is_visible_in_tree() or (reste.search.text.is_empty() and reste.category.selected == 0 and not reste.new_events.visible), "Nouveau contexte sans filtres ni compteur hérités")
 	# A live import resets the old reading store while the director owns its route.
-	journal.search.text = "autre ancien filtre"
-	journal.search.text_changed.emit(journal.search.text)
+	await garnir_filtres("autre ancien filtre", 0)
 	app._command("import", {"text":FileAccess.get_file_as_string(proof.path_join("live.json"))}, "Bureau")
 	var deadline := Time.get_ticks_msec() + 30000
 	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
@@ -334,7 +363,7 @@ func round_one() -> void:
 			if str(entry.name).begins_with("JournalEvent") and journal.scroll.get_global_rect().encloses(entry.get_global_rect()): complete += 1
 		check(complete >= 3, "Journal 1:1 " + str(resolution) + " : au moins trois faits complets réellement visibles, obtenu " + str(complete))
 		check(journal.scroll.size.y >= 200, "Journal 1:1 : vraie hauteur de lecture >=200, obtenu " + str(journal.scroll.size.y))
-		var controls: Array = [button_text("REPRENDRE"), tactics_button(), button_text("BANC")]
+		var controls: Array = [button_text("Reprendre"), tactics_button()]
 		controls.append_array(match_surface()._camera_controls)
 		check(match_surface()._camera_controls.size() == 3, "Les trois caméras du vrai direct restent accessibles")
 		for control: Button in controls:

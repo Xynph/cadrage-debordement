@@ -16,6 +16,66 @@ let ESSAIS_RULES=1;
 // Écart de niveau : 1 = pas d'amplification supplémentaire (la courbe de niveau commune du 14/11, matchLevelEdge, la fournit désormais).
 var ESSAIS={porte:.63,ecart:1,finition:.51,but:.6};
 function essaisRules(l){return tacticalRules(l)&&l.essaisVersion===1}
+// Jeu au pied réaliste (docs/jeu-au-pied-20261125.md), rencontres aux essais réalistes. Invariant : par zone, la possession
+// change par action à peu près autant qu'avec l'ancien moteur (sinon l'équipe qui attaque dans le camp adverse ne perd plus
+// le ballon, les points arrivent par séries et les matchs serrés deviennent rares) ; seule la forme change. L'ancien
+// « poussé en touche » à 12 % par action devient surtout un coup de pied raté ou perdu (même effet de terrain), le vrai poussé
+// en touche devient rare ; le jeu au pied choisi garde les fréquences de l'ancien moteur (×3 depuis ses 22) mais raconte
+// des dégagements en touche, des chandelles, des coups de pied longs, rasants, par-dessus ou croisés. Coefficients de jeu calés
+// sur des matchs Monde (une action couvre plusieurs temps de jeu). JEU_PIED_RULES=0 : ancien jeu au pied (comparaisons).
+// pousse : porteur poussé en touche par action (base + bord : près de son en-but ou de la ligne adverse, à moins de 10 m).
+// perdu : part de l'ancien poussé gardée par action, poussé compris ; le reste est un coup de pied raté ou perdu
+// (jeuAuPiedPerdu). perdus : formes de cette perte dans ses 22, dans son camp (touche courte, touche directe sans gain,
+// contré, rendu au milieu, chandelle trop longue, capté puis relancé) et dans le camp adverse (touche trouvée de peu, rasant
+// ou par-dessus ramassé, chandelle ou croisé captés, ballon mort dans l'en-but) ; la touche directe sans gain, rare au haut
+// niveau (0,3-0,5 par match), garde 2 % (26/11 : à 80 % dans son camp, elle faisait 4,1 touches directes par match).
+// perduMetres : terrain rendu à l'adversaire, petit comme avec le poussé, qui rendait le ballon sur place (touche courte
+// gagnant 6 à 14 m : points −1 par match, matchs serrés −2 points sur 3 600 matchs).
+// zone : probabilité de taper par action, selon la zone (ses 22, son camp, camp adverse, 22 adverses) ; style : par plan
+// (occupation : table à part, comme l'ancien moteur) ; score : à partir de la 60e (mène, mené de 16+, mené à portée).
+// types : répartition des coups de pied par zone (touche, long, chandelle, rasant = rasant ou par-dessus dans le dos, croisé).
+// touche : touche trouvée ; directe22 : touche directe depuis ses 22 ; cinquante : 50:22 (loi 18), sur un coup de pied en touche
+// depuis son camp : tentative (`tente`, par zone : depuis ses 22, il faut ~60 m), réussite ; tentative ratée : sortie directe
+// (`directe`, touche adverse sans gain hors de ses 22), sortie après rebond avant les 22 adverses (`courte`, touche adverse),
+// sinon ballon resté dans le champ et rendu. 26/11 : 0,03 de tentative donnait 0,03 50:22 par match (réel d'élite 0,3-0,5) ;
+// 0,4 depuis son camp, 0,1 depuis ses 22, réussite 0,42 : ~0,33 par match (une tentative sur quatre réussie : botteur, pluie,
+// ballon rentré dans son camp), points, essais et écarts inchangés (3 championnats × 600 matchs × 2 jeux de graines).
+// pluie : jeu au pied en plus par niveau de pluie (au lieu de METEO_MATCH.piedJeu, fait pour l'ancien jeu au pied rare).
+// recup : ballon repris par l'équipe qui botte (chandelle, rasant, croisé) ; enAvant : en-avant du receveur sous la chandelle ;
+// enButDefense : rasant ou par-dessus qui file vers l'en-but, couvert par la défense devant sa ligne ; croiseTouche : croisé
+// directement en touche ; longueur : facteur sur la longueur des coups de pied (dégagements comme occupation).
+// zone.own22 0,25 et longueur 0,7 (25/11) : avec 0,35 et 0,85, les dégagements gagnants depuis ses 22 changeaient la
+// possession plus souvent qu'avant (0,44 contre 0,37 par action) et creusaient l'écart moyen (+1 point) ; 3 600 matchs
+// URC / Premiership / Top 14 : matchs à 7 points ou moins +0,3 point, écart moyen +0,4 par rapport à l'ancien moteur.
+// pluie 0,3 (26/11) : sous la pluie forte, ~20 % de coups de pied en plus (tests/meteo-match.cjs : 15,6 contre 12,8 par temps sec).
+// qualite : poids de la qualité du botteur (longueur, touche trouvée, 50:22, reprises) et de la chasse sous la chandelle.
+// 0,5 (25/11) : à 1, le jeu au pied amplifiait l'écart de niveau (banc de la courbe de niveau, URC, 3 × 2 700 matchs : pente
+// 0,324 contre 0,313 avec l'ancien moteur ; 0,5 : 0,309 ; 0 : 0,307), le meilleur botteur s'ajoutant au niveau déjà compté.
+// 26/11 (8e passage) : qualite 0,3 ; plus de touches trouvées dans les dégagements de son camp (types own22/ownHalf, touche 0,85,
+// perdus touche 0,85 : touche courte plutôt que ballon rendu dans le champ) et poussé 1,2 % (le reste devient un coup de pied
+// perdu, même lancer adverse au même endroit) : 7,2 touches au pied par match en Top 14 (6,1 avant ; réel 12-18), même terrain.
+let JEU_PIED_RULES=1;
+var JEU_PIED={
+ pousse:{base:.012,bord:.02},
+ perdu:{own22:.12,ownHalf:.12,oppHalf:.12,opp22:.12},perduMetres:{camp:[2,8],adverse:[2,8],touche:[1,5],chandelle:[5,10],relance:[22,32]},
+ perdus:{own22:{touche:.85,contre:.05,court:.08,chandelle:.07},ownHalf:{touche:.85,directe:.02,contre:.04,court:.06,chandelle:.05,relance:.05},adverse:{directe:.02,touche:.28,rasant:.28,chandelle:.14,croise:.16,enBut:.12}},
+ zone:{own22:.25,ownHalf:.1,oppHalf:.025,opp22:.01},
+ style:{equilibre:1,conquete:.5,large:.75},occupation:{own22:.85,ownHalf:.65,oppHalf:.35,opp22:.08},pluie:.3,
+ score:{mene:1.2,menePlus:.5,meneMoins:.8},
+ types:{own22:{touche:.9,long:.06,chandelle:.04,rasant:0,croise:0},ownHalf:{touche:.78,long:.12,chandelle:.1,rasant:0,croise:0},oppHalf:{touche:.3,long:.15,chandelle:.15,rasant:.25,croise:.15},opp22:{touche:0,long:0,chandelle:.2,rasant:.55,croise:.25}},
+ touche:.85,directe22:.8,directeHors22:.04,cinquante:{tente:{own22:.1,ownHalf:.4},reussite:.42,directe:.2,courte:.25},
+ recup:{chandelle:.28,rasant:.32,croise:.35},enAvant:.07,adverseTape:12,
+ enButDefense:.5,croiseTouche:.12,longueur:.7,qualite:.3
+};
+function jeuPiedPerdu(l,side){return jeuPiedRules(l)?Math.max(0,JEU_PIED.perdu[jeuPiedZone(l,side)]-poussEnTouche(l,side))*(typeof qualitesPerdu==='function'?qualitesPerdu(l,side):1):0}
+function jeuPiedScore(l,side,zone){
+ const J=JEU_PIED,m=Number(l.minute)||0,d=l.score?l.score[side]-l.score[1-side]:0,g=typeof GESTION_SCORE==='object'?GESTION_SCORE:{debut:60,portee:15};
+ // Fin de match (logique de la gestion du score, dist/rugby.js) : l'équipe menée à portée ne dégage pas, sauf depuis ses 22.
+ return m<g.debut||d===0?1:d>0?J.score.mene:d<-g.portee?J.score.menePlus:zone==='ownHalf'?0:J.score.meneMoins;
+}
+function jeuPiedRules(l){return !!JEU_PIED_RULES&&essaisRules(l)}
+function jeuPiedZone(l,side){const d=Math.abs(ownGoal(side)-l.territory);return d<=22?'own22':d<50?'ownHalf':d<78?'oppHalf':'opp22'}
+function poussEnTouche(l,side){if(!jeuPiedRules(l))return .12;const d=Math.abs(ownGoal(side)-l.territory);return JEU_PIED.pousse.base+(d<10||d>90?JEU_PIED.pousse.bord:0)}
 // Pénalités réalistes (docs/hierarchie-penalites-20261114.md) : rencontres créées avec `penalitesVersion`.
 // Le moteur ne sifflait qu'une faute de défenseur dans le jeu courant (~10 par match, réel ~20) : on ajoute
 // les fautes de l'attaquant au sol (`attaque`, par temps de jeu), les pénalités de mêlée (`melee`, par
@@ -23,6 +83,41 @@ function essaisRules(l){return tacticalRules(l)&&l.essaisVersion===1}
 // `jeu` s'ajoute à la faute du défenseur dans le jeu courant. Coefficients de jeu calés sur une saison Monde.
 let PENALITES_RULES=1;
 var PENALITES={jeu:.01,attaque:.035,melee:.3,meleeDominant:.015,touche:.07};
+// Pénaltouche contre tir au but (docs/penaltouche-20261125.md), rencontres avec pénalités réalistes. Réglages de jeu calés
+// sur la mesure scripts/mesure-buteurs.cjs (XV identiques, consignes figées), pas des probabilités mesurées du rugby.
+// risque : touche sur pénalité dans le camp adverse, la défense conteste chaque lancer ; sauteurs : par point d'écart de touche
+// (talonneur et deuxième ligne des deux camps), en plus de l'écart commun. porte : essai direct sur ballon porté (au lieu de
+// 0,18) ; porteAvants : par point d'écart entre la puissance des avants qui poussent et la défense des avants adverses
+// (puissance et plaquage) ; porteMin : plancher.
+// ligne, risqueLigne, sauteursLigne : touche près de la ligne (à moins de `ligne` m, plein effet à 5 m), la défense
+// regroupée met tous ses sauteurs au contre : risque et écart de touche s'ajoutent, à proportion de la proximité.
+var PENALTOUCHE={risque:.08,sauteurs:.012,porte:.14,porteAvants:.012,porteMin:.04,ligne:22,risqueLigne:.06,sauteursLigne:.012};
+function penaltoucheRisque(l,side,a,b){if(!penalitesRules(l))return 0;if(!(side===0?l.territory>50:l.territory<50))return 0;const d=side===0?100-l.territory:l.territory,P=PENALTOUCHE,pr=Math.max(0,Math.min(1,(P.ligne-d)/(P.ligne-5)));return (a-b)*(P.sauteurs+pr*P.sauteursLigne)-P.risque-pr*P.risqueLigne+(typeof equilibrePenaltouche==='function'?equilibrePenaltouche(l,side):0)}
+function ballonPorteBase(l,side){if(!penalitesRules(l))return null;const av=p=>p.fam<=3,defense=(unit(l,1-side,'power',av)+unit(l,1-side,'tackle',av))/2;return {base:PENALTOUCHE.porte+(unit(l,side,'power',av)-defense)*PENALTOUCHE.porteAvants,min:PENALTOUCHE.porteMin}}
+// Défense regroupée en fin de match (26/11/2026, docs/ia-decisions-match-20261126.md), rencontres `iaDecisionsVersion` : sur
+// la touche gagnée après une pénaltouche et la séquence qui suit (même camp au ballon, aucun point marqué entre-temps),
+// à partir de la `debut`e minute de jeu (plein effet à la 80e), l'équipe qui mène défend sa ligne à quinze, sans plus rien
+// craindre au large : ballon porté plus souvent arrêté (`porte`, essai direct sur porté ou mêlée) et finition près de la
+// ligne plus dure (`finition`, retrait sur la réussite de la séquence dans les 22). Le choix de la touche reste le même ;
+// sans ce terme, l'équipe menée de 11 à 14 points à la 75e finissait à 7 points ou moins deux fois plus souvent qu'avant
+// (la poussée de fin de match, GESTION_SCORE, doublait l'efficacité d'une pénaltouche tardive). Réglages de jeu calés sur
+// des saisons Monde contre les écarts réels, aucun tirage ajouté.
+// `deuxScores` (27/11/2026, docs/remontees-tardives-20261127.md) : devant d'au moins `ecart` points (plus qu'un essai
+// transformé et une pénalité), l'équipe qui mène défend ainsi sur TOUTE action adverse à partir de la `debut`e minute
+// (plein effet `rampe` minutes plus tard) : elle peut concéder une pénalité sans danger et garde tout son monde près de sa
+// ligne. Sans ce terme, l'équipe menée de 11 à 14 points à la 75e revenait à 7 points ou moins dans 30 à 34 % des matchs
+// (réel 20-25 %) : la poussée de GESTION_SCORE (+0,3 en attaque) passait aussi bien en jeu courant que sur pénaltouche.
+// `force` : intensité (×`porte`, ×`finition`) ; `championnats` : part de cette force selon le championnat, calée sur les
+// saisons Monde (Top 14 20-25 % ; URC, plus sensible, sans perdre de fins serrées).
+var DEFENSE_REGROUPEE={debut:70,porte:.12,finition:.45,deuxScores:{ecart:11,debut:72,rampe:5,force:1.3,championnats:{elite:.85,urc:.7}}};
+function suitePenaltouche(l,side){if(l.iaDecisionsVersion===1&&l.score)l.suitePenaltouche={side,points:l.score[0]+l.score[1]}}
+function defenseRegroupee(l,side){
+ const s=l.suitePenaltouche,D=DEFENSE_REGROUPEE;if(l.iaDecisionsVersion!==1||!l.score||l.score[1-side]<=l.score[side])return 0;
+ const m=typeof matchMinute==='function'?matchMinute(l):Number(l.minute)||0,Z=D.deuxScores;
+ const large=Z&&l.score[1-side]-l.score[side]>=Z.ecart&&m>=Z.debut?Z.force*(Z.championnats?.[l.worldContext?.competitionId]??1)*Math.min(1,(m-Z.debut)/Z.rampe):0;
+ if(!s||s.side!==side||s.points!==l.score[0]+l.score[1])return large;
+ return Math.max(large,m<D.debut?0:Math.min(1,(m-D.debut)/(80-D.debut)));
+}
 const PENALITES_INCIDENTS={scrum:{id:'scrum',label:'faute en mêlée',weight:0,serious:false},maul:{id:'maul',label:'faute en touche ou sur ballon porté',weight:0,serious:false},'not-release':{id:'not-release',label:'ballon non libéré au sol',weight:0,serious:false},sealing:{id:'sealing',label:'scellement du ballon dans le ruck',weight:0,serious:false}};
 function penalitesRules(l){return essaisRules(l)&&l.penalitesVersion===1}
 // Culture du championnat sur pénalité (consigne automatique seulement) : part des tirs au but changés en
@@ -30,20 +125,22 @@ function penalitesRules(l){return essaisRules(l)&&l.penalitesVersion===1}
 // Premiership, URC, Super Rugby, Championship et au Japon, où l'on joue la touche. Temps réglementaire seulement
 // (en prolongation, on prend les points).
 const TOUCHE_CHAMPIONNATS={urc:.4,prem:.45,srp:.45,champ:.4,'jlo-d1':.4,'jlo-d2':.4,champions:.15,challenge:.25};
-function pretereTouche(l,side){return penalitesRules(l)&&l.minute<80&&(l.penaltyPolicies?.[side]||'auto')==='auto'&&Math.random()<(TOUCHE_CHAMPIONNATS[l.worldContext?.competitionId]||0)}
+// Consigne « Ballon porté » du banc (dist/match-pilotage.js, pilotagePenaltouche) : part de pénaltouche plus ou moins grande.
+function pretereTouche(l,side){if(!(penalitesRules(l)&&l.minute<80&&(l.penaltyPolicies?.[side]||'auto')==='auto'))return false;const c0=TOUCHE_CHAMPIONNATS[l.worldContext?.competitionId]||0,c=l.pilotage&&typeof pilotagePenaltouche==='function'?pilotagePenaltouche(l,side,c0):c0;return Math.random()<(l.iaDecisionsVersion===1?partToucheChampionnat(l,side,c):c)}
 // Pénalité de mêlée ou de touche, tirée avant la conquête : rend vrai si la phase s'arrête sur une pénalité.
 function penaliteConquete(l,side,kind,a,b){
  // Pas de pénalité de conquête à la minute d'un coup d'envoi : une pénalité réussie dans la même minute fermerait
  // une prolongation à mort subite sans durée (play-offs du Japon, finales Monde).
  if(!penalitesRules(l)||l.restartLog?.some(r=>r.kind==='kickoff'&&r.minute===l.minute))return false;
  const melee=kind==='scrum';
- if(Math.random()>=(melee?PENALITES.melee:PENALITES.touche))return false;
- const pourLanceur=melee?clamp(.55+(a-b)*PENALITES.meleeDominant,.2,.9):.65;
+ const pm=melee&&l.pilotage&&typeof pilotageMelee==='function'?pilotageMelee(l,side,a,b):{freq:1,biais:0};
+ if(Math.random()>=(melee?PENALITES.melee*(typeof pilotageScrumPenalty==='function'?pilotageScrumPenalty(l):1)*pm.freq:PENALITES.touche))return false;
+ const pourLanceur=melee?clamp(.55+(a-b)*PENALITES.meleeDominant+pm.biais+(typeof combiBiaisMelee==='function'?combiBiaisMelee(l,side):0)+(typeof fraicheurMelee==='function'?fraicheurMelee(l,side):0),.2,.9):.65;
  const beneficiaire=Math.random()<pourLanceur?side:1-side;
- awardPenalty(l,beneficiaire,{phase:melee?'melee':'touche',incident:melee?'scrum':'maul'});
+ awardPenalty(l,beneficiaire,{phase:melee?'melee':'touche',incident:melee?'scrum':'maul',lanceur:side});
  return true;
 }
-const OUVERTURE_CHAMPIONNATS={elite:0,accession:-.03,nationale:-.015,urc:.025,champions:.02,challenge:.03,prem:.11,srp:.115,champ:.125,'jlo-d1':.125,'jlo-d2':.11};
+const OUVERTURE_CHAMPIONNATS={elite:-.055,accession:-.055,nationale:-.015,urc:-.035,champions:.02,challenge:.03,prem:.02,srp:.025,champ:.125,'jlo-d1':.085,'jlo-d2':.11};
 // Marqueur selon le poste occupé (maillot 1 à 15) et l'origine de l'essai : talonneur et troisième
 // ligne sur ballon porté, numéro 8 et demi de mêlée sur mêlée, ailiers, arrière et centres dans le jeu
 // courant. Un seul tirage, comme l'ancien tirage uniforme ; le joueur doit être en jeu.
@@ -78,23 +175,46 @@ function relachementPoints(d){return d*RELACHEMENT.part}
 function relachementRisque(l){const g=teamLevel(activePlayers(l,0))-teamLevel(activePlayers(l,1)),d=Math.abs(g),fav=g>0?0:1,R=RELACHEMENT;const p=relachementProbabilite(d,relachementPro(l,fav));return {favori:fav,ecart:d,probabilite:p>0?Math.round(p*1000)/1000:0}}
 function initializeRelachement(l){if(!S?.worldMode||l.relachementVersion)return;l.relachementVersion=1;l.relachement=[0,0];const r=relachementRisque(l);if(!(r.probabilite>0))return;l.relachementRisque=r;if(relachementTire('relachement:'+(l.worldContext?.id||'')+':'+l.pair.join('-')+':'+S.season+':'+S.round,r.probabilite))l.relachement[r.favori]=relachementPoints(r.ecart)*MATCH_LEVEL_CURVE.complet.parPoint}
 function relachementEdge(l,side){return l.relachementVersion===1&&!l.relachementAnnule?.[side]?-(l.relachement?.[side]||0):0}
-function initializeTacticalPlans(l){initializeRelachement(l);l.tacticalVersion=1;if(ESSAIS_RULES)l.essaisVersion=1;if(ESSAIS_RULES&&PENALITES_RULES)l.penalitesVersion=1;l.defences=['equilibre','equilibre'];l.tacticalStats=[emptyTacticalStats(),emptyTacticalStats()];for(let side=0;side<2;side++)l.defences[side]=side===l.userSide?(S.defence||'equilibre'):chooseDefence(l,side)}
+function initializeTacticalPlans(l){initializeRelachement(l);l.tacticalVersion=1;if(ESSAIS_RULES)l.essaisVersion=1;if(ESSAIS_RULES&&CONTRE_RULES)l.contreVersion=1;if(ESSAIS_RULES&&PENALITES_RULES)l.penalitesVersion=1;l.defences=['equilibre','equilibre'];l.tacticalStats=[emptyTacticalStats(),emptyTacticalStats()];for(let side=0;side<2;side++)l.defences[side]=side===l.userSide?(S.defence||'equilibre'):chooseDefence(l,side)}
+// Ballon de contre (18/11/2026, dilemme du bonus en fin de match, mesure : scripts/mesure-bonus-fin-de-match.cjs) : une équipe
+// qui joue au large étale ses joueurs ; quand elle perd le ballon au sol (ballon gratté, pénalité jouée vite et perdue),
+// l'adversaire relance contre une défense pas encore replacée. Avantage `CONTRE.large` et `CONTRE.metres` de course en
+// plus à la seule action qui suit la récupération (minute suivante), rencontres créées avec `contreVersion`. Aucun
+// tirage en plus. Pas de chiffre public sur les essais marqués en contre selon le style adverse : valeur de jeu,
+// étalonnée sur vingt dernières minutes à XV identiques (étalonnage initial : essais encaissés au large +24 % face au jeu au près prudent ;
+// à +0,06 et 10 m l'effet ne se distinguait pas du bruit). Coût mesuré sur le banc des styles (tests/tactical-plans.cjs,
+// 80 matchs) : jeu au large 0,39 → 0,35 de victoires, dans le bruit du banc ; à remesurer sur 1 200 matchs (§14 de
+// docs/top14-dispute-20261117.md).
+let CONTRE_RULES=1;
+// Remesuré le 18/11/2026 sur 1 200 matchs (Top 14, carrière Monde, XV identiques, jeu au large contre « Équilibré ») :
+// à .12 et 15 m le large tombait à 45,5 % de victoires (51,6 % sans contre, 4 écarts types) ; .06/10 m : 46,5 % ;
+// .03/5 m : 49,4 %, dans le bruit d'« Équilibré » (50 %). Le risque reste visible en fin de match (viser le bonus :
+// 32 % de défaites contre 14 % en sécurisant, tests/bonus-fin-de-match.cjs).
+const CONTRE=Object.freeze({large:.03,metres:5});
+function contreRules(l){return essaisRules(l)&&l.contreVersion===1}
+// Ballon perdu au sol par `perdant` : on note la relance possible de l'adversaire (rien si l'on ne jouait pas au large).
+function noterContre(l,perdant){if(!contreRules(l))return;if(effectiveAttack(l,perdant)==='large'||typeof equilibreContre==='function'&&equilibreContre(l,perdant))l.contre={side:1-perdant,minute:l.minute};else delete l.contre}
+function contreEdge(l,side){return contreRules(l)&&l.contre&&l.contre.side===side&&l.contre.minute===l.minute-1&&l.possession===side?CONTRE.large:0}
 function defensivePlan(l,side){return tacticalRules(l)?effectiveDefence(l,side):'equilibre'}
 function tacticalEdge(l,side){
  const opp=1-side,a=effectiveAttack(l,side),d=defensivePlan(l,opp),backs=p=>p.fam>=4,forwards=p=>p.fam<=3;
  const attack=a==='large'?unit(l,side,'pass',backs)*.5+unit(l,side,'speed',backs)*.4+unit(l,side,'power')*.1:a==='conquete'?unit(l,side,'power',forwards)*.7+unit(l,side,'pass')*.15+unit(l,side,'speed')*.15:unit(l,side,'pass')*.4+unit(l,side,'speed')*.35+unit(l,side,'power')*.25;
  const defence=d==='pression'?unit(l,opp,'tackle')*.6+unit(l,opp,'speed')*.25+unit(l,opp,'mental')*.15:d==='prudente'?unit(l,opp,'tackle')*.6+unit(l,opp,'mental')*.3+unit(l,opp,'speed')*.1:unit(l,opp,'tackle')*.72+unit(l,opp,'mental')*.28;
  const pressure=d==='pression'?-.045:d==='prudente'?.025:0;
- return (attack-defence)*.004+pressure+(l.weather==='Pluie'&&a==='large'?-.075:0)+(l.weather==='Vent'&&a==='occupation'?-.025:0)+relachementEdge(l,side);
+ return (attack-defence)*.004+pressure+(l.weather==='Pluie'&&a==='large'?-.075:0)+(l.weather==='Vent'&&a==='occupation'?-.025:0)+relachementEdge(l,side)+contreEdge(l,side);
 }
-function tacticalPenaltyAdjustment(l,defender){return !tacticalRules(l)?0:defensivePlan(l,defender)==='pression'?.045:defensivePlan(l,defender)==='prudente'?-.02:0}
-function handFaultProbability(l,side){if(!tacticalRules(l))return .12;const a=effectiveAttack(l,side),d=defensivePlan(l,1-side);return clamp(.12+ATTACK_EFFECTS[a].error+(l.weather==='Pluie'&&a==='large'?.04:0)+(d==='pression'?.02:d==='prudente'?-.01:0)+clamp((70-unit(l,side,'pass'))*.0015,-.045,.045)+METEO_MATCH.enAvant.pluie*meteoNiveau(l,'pluie'),.04,.28)}
-function failedCarryError(l,side){const base=meteoActive(l)?METEO_MATCH.ballonPerdu.base+METEO_MATCH.ballonPerdu.pluie*l.meteo.pluie:l.weather==='Pluie'?.55:.3;return tacticalRules(l)?clamp(base+ATTACK_EFFECTS[effectiveAttack(l,side)].error,.1,.8):base}
-function carryGain(l,side){const g=carryGainBase(l,side);return meteoNiveau(l,'terrain')==='lourd'?Math.max(1,Math.round(g*METEO_MATCH.terrainLourd.gain)):g}
-function carryGainBase(l,side){if(!tacticalRules(l))return rand(12,25);const range=ATTACK_EFFECTS[effectiveAttack(l,side)].gain,d=defensivePlan(l,1-side),shift=d==='pression'?4:d==='prudente'?-4:0;return rand(Math.max(3,range[0]+shift),range[1]+shift)}
-function tacticalFinishAdjustment(l,side){return !tacticalRules(l)?0:ATTACK_EFFECTS[effectiveAttack(l,side)].finish+(defensivePlan(l,1-side)==='pression'?.04:defensivePlan(l,1-side)==='prudente'?-.055:0)}
-function openKickProbability(l,side){return clamp(openKickBase(l,side)*(1+METEO_MATCH.piedJeu.pluie*meteoNiveau(l,'pluie')),0,.85)}
-function openKickBase(l,side){if(!tacticalRules(l))return l.tactics[side]==='occupation'?.5:0;const distance=Math.abs(attackingGoal(side)-l.territory),style=effectiveAttack(l,side);if(style==='occupation')return distance>50?.65:distance>22?.35:.08;return distance>50?(style==='conquete'?.04:style==='large'?.06:.08):distance>22?.025:.01}
+function tacticalPenaltyAdjustment(l,defender){return !tacticalRules(l)?0:defensivePlan(l,defender)==='pression'?.045:defensivePlan(l,defender)==='prudente'?-.02*(typeof equilibreFacteur==='function'?equilibreFacteur(l,defender,'systemeDefense'):1):0}
+function handFaultProbability(l,side){if(!tacticalRules(l))return .12;const a=effectiveAttack(l,side),d=defensivePlan(l,1-side);return clamp(.12+ATTACK_EFFECTS[a].error+(l.weather==='Pluie'&&a==='large'?.04:0)+(d==='pression'?.02:d==='prudente'?-.01:0)+clamp((70-unit(l,side,'pass'))*.0015,-.045,.045)+METEO_MATCH.enAvant.pluie*meteoNiveau(l,'pluie')+(typeof pilotageHandFault==='function'?pilotageHandFault(l,side):0),.04,.28)}
+function failedCarryError(l,side){const base=meteoActive(l)?METEO_MATCH.ballonPerdu.base+METEO_MATCH.ballonPerdu.pluie*l.meteo.pluie:l.weather==='Pluie'?.55:.3;return tacticalRules(l)?clamp(base+ATTACK_EFFECTS[effectiveAttack(l,side)].error,.1,.8)*(typeof equilibreContact==='function'?equilibreContact(l,side):1):base}
+function carryGain(l,side){const g=carryGainBase(l,side)+(contreEdge(l,side)>0?CONTRE.metres:0)+(l.pilotage&&typeof pilotageGain==='function'?pilotageGain(l,side):0);return meteoNiveau(l,'terrain')==='lourd'?Math.max(1,Math.round(g*METEO_MATCH.terrainLourd.gain)):g}
+function carryGainBase(l,side){if(!tacticalRules(l))return rand(12,25);const range=ATTACK_EFFECTS[effectiveAttack(l,side)].gain,d=defensivePlan(l,1-side),shift=d==='pression'?4:d==='prudente'?Math.round(-4*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1)):0;return rand(Math.max(3,range[0]+shift),range[1]+shift)}
+function tacticalFinishAdjustment(l,side){return !tacticalRules(l)?0:ATTACK_EFFECTS[effectiveAttack(l,side)].finish+(typeof equilibreFinition==='function'?equilibreFinition(l,side):0)+(typeof qualitesFinition==='function'?qualitesFinition(l,side):0)+(defensivePlan(l,1-side)==='pression'?.04:defensivePlan(l,1-side)==='prudente'?-.055*(typeof equilibreFacteur==='function'?equilibreFacteur(l,1-side,'systemeDefense'):1):0)}
+function openKickProbability(l,side){const p=openKickBase(l,side)*(1+(jeuPiedRules(l)?JEU_PIED.pluie:METEO_MATCH.piedJeu.pluie)*meteoNiveau(l,'pluie'));return clamp(l.pilotage&&typeof pilotageKickProb==='function'?pilotageKickProb(l,side,p):p,0,.85)}
+function openKickBase(l,side){if(!tacticalRules(l))return l.tactics[side]==='occupation'?.5:0;if(jeuPiedRules(l))return jeuPiedBase(l,side);const distance=Math.abs(attackingGoal(side)-l.territory),style=effectiveAttack(l,side);if(style==='occupation')return distance>50?.65:distance>22?.35:.08;return distance>50?(style==='conquete'?.04:style==='large'?.06:.08):distance>22?.025:.01}
+function jeuPiedBase(l,side){
+ const J=JEU_PIED,zone=jeuPiedZone(l,side),style=effectiveAttack(l,side);
+ return (style==='occupation'?J.occupation[zone]:J.zone[zone]*(J.style[style]??1))*jeuPiedScore(l,side,zone);
+}
 function tacticalLoad(l,side){if(!tacticalRules(l))return l.tactics[side]==='large'?.49:l.tactics[side]==='conquete'?.44:.39;return l.possession===side?ATTACK_EFFECTS[effectiveAttack(l,side)].load:defensivePlan(l,side)==='pression'?.53:defensivePlan(l,side)==='prudente'?.31:.37}
 function tacticalCount(l,side,key,n=1){if(tacticalRules(l))l.tacticalStats[side][key]+=n}
 // V63: l'IA observe les courses adverses et ses erreurs, sans anticiper les tirages futurs.
@@ -176,7 +296,7 @@ function numericalStaffAdvice(l){
   attack=l.weather==='Pluie'||pack>backs+10?'conquete':'large';
   defence=margin>=7||fitness<65?'prudente':difference>=2&&fitness>=75?'pression':'equilibre';
   attackWhy=attack==='large'?'Exploiter les espaces laissés par les défenseurs moins nombreux avec la vitesse et les passes des arrières.':
-   'Sous la pluie ou avec un pack plus performant, privilégier le jeu au près malgré la supériorité numérique.';
+   'Sous la pluie ou avec des avants plus performants, privilégier le jeu au près malgré la supériorité numérique.';
   defenceWhy=defence==='pression'?'La fraîcheur du groupe permet de monter plus vite, au risque de concéder des brèches et des pénalités.':
    defence==='prudente'?'Préserver l’avance ou les joueurs fatigués en limitant les risques défensifs.':
    'Garder une défense équilibrée sans surexposer la ligne malgré le joueur supplémentaire.';
@@ -188,7 +308,7 @@ function numericalStaffAdvice(l){
  if(yellows.length)clockNote='Carton jaune : fin d’exclusion dans '+Math.min(...yellows)+' minute(s) de jeu au plus tôt.';
  else if(replaceable.length)clockNote='Rouge remplaçable : remplacement envisageable dans '+Math.min(...replaceable)+' minute(s) de jeu au plus tôt, si un joueur éligible est disponible.';
  else if((sh.redCards||[]).some(c=>c.until===null))clockNote='Rouge définitif : aucun remplacement autorisé pour cette exclusion.';
- const scoreNote=margin>0?'tu mènes de '+margin+' point(s)':margin<0?'tu es mené de '+(-margin)+' point(s)':'le score est à égalité';
+ const scoreNote=margin>0?'tu mènes de '+margin+' point(s)':margin<0?'tu es '+(typeof accordManager==='function'?accordManager('mené','menée'):'mené')+' de '+(-margin)+' point(s)':'le score est à égalité';
  const recommended=[
   {kind:'attack',value:attack,reason:attackWhy},
   {kind:'defence',value:defence,reason:defenceWhy}
@@ -565,7 +685,7 @@ function opponentAttackDecision(l,side){
  else if(margin<=-7&&remaining<=22&&fitness>=68&&speed+pass>power*1.65){plan='large';reason='tenter des espaces avant la fin';}
  else if(margin>=7&&remaining<=24){plan='occupation';reason='protéger le terrain et limiter le risque';}
  else if(attempts>=6&&advances/attempts<.35){plan=power>=pass?'conquete':'large';reason='corriger un manque de progression';}
- else if(other?.kicks>=5&&power>pass+7){plan='conquete';reason='reprendre la maîtrise au près';}
+ else if(other?.kicks>=(jeuPiedRules(l)?JEU_PIED.adverseTape:5)&&power>pass+7){plan='conquete';reason='reprendre la maîtrise au près';}
  return {plan,reason,remaining,margin,fitness};
 }
 function adaptOpponentAttack(l,side){

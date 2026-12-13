@@ -1,0 +1,435 @@
+{
+  "profilSha256": "939e342f0c7d52620b5578beefcea45728e6bd84c96632b4c6a4d6d31ccf16dd",
+  "actions": [
+    {
+      "c": "finish_round",
+      "p": {},
+      "k": 1794315600000,
+      "s": 1464618604,
+      "e": 1398814447,
+      "w": {
+        "weekStart": "2029-05-21",
+        "counts": {
+          "strength": 0,
+          "speed": 0,
+          "team": 0,
+          "skills": 0,
+          "kicking": 0,
+          "tactics": 0,
+          "video": 0,
+          "recovery": 1
+        },
+        "effects": {
+          "fatigue": -6,
+          "condition": 1,
+          "avants": -9,
+          "arrieres": -9,
+          "cohesion": -4,
+          "blessure": -4,
+          "moral": 0
+        },
+        "seances": [
+          {
+            "kind": "recovery",
+            "label": "Récupération"
+          }
+        ],
+        "season": 3,
+        "round": 40
+      }
+    }
+  ],
+  "tour": 41,
+  "japon": {
+    "pairs": [
+      {
+        "id": "jlo:2028-29:d1-d2:p01",
+        "competitionId": "jlo-d1-d2",
+        "season": 2028,
+        "upperId": 71,
+        "lowerId": 80,
+        "upperRank": 11,
+        "lowerRank": 2,
+        "dateWindow": [
+          "2027-05-21",
+          "2027-05-30"
+        ]
+      },
+      {
+        "id": "jlo:2028-29:d1-d2:p02",
+        "competitionId": "jlo-d1-d2",
+        "season": 2028,
+        "upperId": 74,
+        "lowerId": 86,
+        "upperRank": 12,
+        "lowerRank": 1,
+        "dateWindow": [
+          "2027-05-21",
+          "2027-05-30"
+        ]
+      }
+    ],
+    "legs": [
+      {
+        "fixtureId": "jlo:2028-29:d1-d2:p01:m01",
+        "pair": [
+          80,
+          71
+        ],
+        "score": [
+          7,
+          0
+        ],
+        "tries": [
+          1,
+          0
+        ],
+        "conversions": [
+          1,
+          0
+        ]
+      },
+      {
+        "fixtureId": "jlo:2028-29:d1-d2:p01:m02",
+        "pair": [
+          71,
+          80
+        ],
+        "score": [
+          53,
+          21
+        ],
+        "tries": [
+          8,
+          3
+        ],
+        "conversions": [
+          5,
+          3
+        ]
+      },
+      {
+        "fixtureId": "jlo:2028-29:d1-d2:p02:m01",
+        "pair": [
+          86,
+          74
+        ],
+        "score": [
+          7,
+          0
+        ],
+        "tries": [
+          1,
+          0
+        ],
+        "conversions": [
+          1,
+          0
+        ]
+      },
+      {
+        "fixtureId": "jlo:2028-29:d1-d2:p02:m02",
+        "pair": [
+          74,
+          86
+        ],
+        "score": [
+          27,
+          25
+        ],
+        "tries": [
+          3,
+          3
+        ],
+        "conversions": [
+          3,
+          2
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "winner": 71,
+        "upperNext": 71,
+        "lowerNext": 80,
+        "promoted": false,
+        "method": "points",
+        "metrics": {
+          "upper": {
+            "points": 6,
+            "wins": 1,
+            "difference": 25,
+            "tries": 8,
+            "conversions": 5
+          },
+          "lower": {
+            "points": 4,
+            "wins": 1,
+            "difference": -25,
+            "tries": 4,
+            "conversions": 4
+          }
+        }
+      },
+      {
+        "winner": 86,
+        "upperNext": 86,
+        "lowerNext": 74,
+        "promoted": true,
+        "method": "difference",
+        "metrics": {
+          "upper": {
+            "points": 5,
+            "wins": 1,
+            "difference": -5,
+            "tries": 3,
+            "conversions": 3
+          },
+          "lower": {
+            "points": 5,
+            "wins": 1,
+            "difference": 5,
+            "tries": 4,
+            "conversions": 3
+          }
+        }
+      }
+    ],
+    "movement": {
+      "jlo-d1": [
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        86,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "jlo-d2": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        74,
+        87
+      ]
+    }
+  },
+  "archive": {
+    "pairs": [
+      {
+        "id": "jlo:2027-28:d1-d2:p01",
+        "competitionId": "jlo-d1-d2",
+        "season": 2027,
+        "upperId": 70,
+        "lowerId": 80,
+        "upperRank": 11,
+        "lowerRank": 2,
+        "dateWindow": [
+          "2027-05-21",
+          "2027-05-30"
+        ]
+      },
+      {
+        "id": "jlo:2027-28:d1-d2:p02",
+        "competitionId": "jlo-d1-d2",
+        "season": 2027,
+        "upperId": 76,
+        "lowerId": 85,
+        "upperRank": 12,
+        "lowerRank": 1,
+        "dateWindow": [
+          "2027-05-21",
+          "2027-05-30"
+        ]
+      }
+    ],
+    "legs": [
+      {
+        "fixtureId": "jlo:2027-28:d1-d2:p01:m01",
+        "pair": [
+          80,
+          70
+        ],
+        "score": [
+          7,
+          0
+        ],
+        "tries": [
+          1,
+          0
+        ],
+        "conversions": [
+          1,
+          0
+        ]
+      },
+      {
+        "fixtureId": "jlo:2027-28:d1-d2:p01:m02",
+        "pair": [
+          70,
+          80
+        ],
+        "score": [
+          7,
+          0
+        ],
+        "tries": [
+          1,
+          0
+        ],
+        "conversions": [
+          1,
+          0
+        ]
+      },
+      {
+        "fixtureId": "jlo:2027-28:d1-d2:p02:m01",
+        "pair": [
+          85,
+          76
+        ],
+        "score": [
+          7,
+          0
+        ],
+        "tries": [
+          1,
+          0
+        ],
+        "conversions": [
+          1,
+          0
+        ]
+      },
+      {
+        "fixtureId": "jlo:2027-28:d1-d2:p02:m02",
+        "pair": [
+          76,
+          85
+        ],
+        "score": [
+          7,
+          0
+        ],
+        "tries": [
+          1,
+          0
+        ],
+        "conversions": [
+          1,
+          0
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "winner": 70,
+        "upperNext": 70,
+        "lowerNext": 80,
+        "promoted": false,
+        "method": "incumbent",
+        "metrics": {
+          "upper": {
+            "points": 5,
+            "wins": 1,
+            "difference": 0,
+            "tries": 1,
+            "conversions": 1
+          },
+          "lower": {
+            "points": 5,
+            "wins": 1,
+            "difference": 0,
+            "tries": 1,
+            "conversions": 1
+          }
+        }
+      },
+      {
+        "winner": 76,
+        "upperNext": 76,
+        "lowerNext": 85,
+        "promoted": false,
+        "method": "incumbent",
+        "metrics": {
+          "upper": {
+            "points": 5,
+            "wins": 1,
+            "difference": 0,
+            "tries": 1,
+            "conversions": 1
+          },
+          "lower": {
+            "points": 5,
+            "wins": 1,
+            "difference": 0,
+            "tries": 1,
+            "conversions": 1
+          }
+        }
+      }
+    ],
+    "movement": {
+      "jlo-d1": [
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "jlo-d2": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87
+      ]
+    },
+    "members": {
+      "jlo-d1": [
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "jlo-d2": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87
+      ]
+    }
+  },
+  "calendrierSha256": "19a5b3d9c7371e6ae4927cfaf25e66a63d6bc865dc470249669589bddd401033",
+  "resultatsSha256": "214fe3f7999bb5cf51ddbe79af3fd96f38176aaa5dc063f87f8c54c379dac602"
+}

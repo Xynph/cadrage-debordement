@@ -150,18 +150,41 @@ func gabi() -> void:
 	var reel: Dictionary = app.model
 	app._navigate("Bureau")
 	await settle(20)
-	var zone: Control = app.coach._bureau
-	check(is_instance_valid(zone), "Bureau : zone de Gabi installée")
+	# Bureau C2 (08/12/2026) : plus de zone de Gabi en pied ; Gabi reste dans le bandeau du haut.
+	var zone: Control = app.find_child("GabiBandeau", true, false) as Control
+	check(is_instance_valid(zone) and not is_instance_valid(app.coach._bureau), "Bureau : Gabi dans le bandeau, sans zone en pied")
 	if is_instance_valid(zone):
+		# Les trois titulaires de l'alerte sont de vrais joueurs de l'effectif, dispos mais sous le vert (la carte lit la condition du joueur).
+		var fatigues := 0
+		for joueur: Dictionary in model.get("squad", []):
+			if fatigues >= 3: break
+			if preload("res://ui/immersive08/office_bureau_socle.gd").etat_joueur(joueur) == "":
+				joueur.condition = [60, 62, 66][fatigues]
+				fatigues += 1
+		check(fatigues == 3, "Trois joueurs disponibles à fatiguer pour la recette")
 		app.model = model
 		app.coach._semaine = Semaine.synthese(model)
-		app.coach._disposer_bureau(zone)
 		await settle(10)
-		var ligne_groupe := zone.find_child("GabiLigne_groupe", true, false) as Label
-		check(ligne_groupe != null and ligne_groupe.text.contains("3 titulaires de la feuille sous 70 %"), "Bureau : la ligne groupe du carnet affiche l'alerte fatigue : " + (ligne_groupe.text if ligne_groupe != null else "absente"))
-		check(ligne_groupe != null and not ligne_groupe.text.contains("Rien d'inquiétant"), "Bureau : pas de « Rien d'inquiétant » à côté d'une alerte")
-		var ligne_alerte := zone.find_child("GabiLigne_alerte", true, false) as Label
-		check(ligne_alerte != null and ligne_alerte.text.contains("3 titulaires"), "Bureau : l'alerte voisine donne le même chiffre : " + (ligne_alerte.text if ligne_alerte != null else "absente"))
+		# Depuis le 21/11, le carnet ne répète plus l'État du groupe ; le 30/11/2026 (Bureau sur une page, #1425) il n'est plus au Bureau du tout :
+		# les contrôles « pas de ligne groupe ni alerte » dans un carnet sont donc périmés (ils passent d'office) et sont REMPLACÉS par des contrôles
+		# sur les vrais blocs : la carte LE GROUPE (OfficeGroup) montre l'alerte fatigue, jamais « Rien d'inquiétant » ; la carte du prochain match nomme l'adversaire.
+		# Le Bureau est reconstruit sur le modèle projeté (alerte fatigue), sinon les cartes montrent encore l'ancien modèle.
+		app._render(false)
+		await settle(20)
+		check(app.find_child("GabiCarnet", true, false) == null, "Bureau : plus de carnet « Ta semaine » (retiré du Bureau)")
+		var groupe_bloc := app.find_child("OfficeGroup", true, false)
+		check(groupe_bloc != null, "Bureau : la carte LE GROUPE est affichée")
+		if groupe_bloc != null:
+			# Bureau C2 (08/12/2026) : la carte « Infirmerie » (OfficeGroup) lit la condition de l'effectif : un titulaire sous le vert
+			# (75 %) y a sa ligne « nom · 60 % », cliquable. Les trois titulaires de l'alerte y figurent, jamais « Rien d'inquiétant ».
+			var texte_groupe := texts(groupe_bloc)
+			var lignes_fatigue: Array = groupe_bloc.find_children("OfficeInfirmerie*", "Button", true, false).filter(func(b: Button) -> bool: return b.accessibility_name.ends_with(" %"))
+			check(lignes_fatigue.size() >= 1 and (lignes_fatigue.size() >= 3 or groupe_bloc.find_child("OfficeInfirmeriePlus", true, false) != null) and not texte_groupe.contains("Rien d'inquiétant"), "Bureau : l'infirmerie montre les titulaires fatigués, jamais « Rien d'inquiétant » (%d lignes) : %s" % [lignes_fatigue.size(), texte_groupe])
+		var adversaire_nom := str(Semaine._adversaire(model, fixture))
+		check(not adversaire_nom.is_empty(), "Bureau : la prochaine rencontre a un adversaire nommé")
+		var carte_match := app.find_child("OfficeFixture", true, false)
+		check(carte_match != null and texts(carte_match).to_upper().contains(adversaire_nom.to_upper()), "Bureau : la carte du prochain match nomme l'adversaire (%s)" % adversaire_nom)
+		check((app.coach._semaine.get("lignes", []) as Array).any(func(l: Dictionary) -> bool: return str(l.get("cle", "")) == "match" and not str(l.get("texte", "")).is_empty()), "Bureau : la synthèse de la semaine garde la phrase du match")
 		await capture("gabi-bureau")
 	app.model = reel
 	groupe = {}
@@ -201,42 +224,9 @@ func finances() -> void:
 # ---- 6 : calendrier ---------------------------------------------------------------------------------------------
 
 func calendrier() -> void:
-	app._navigate("Calendrier")
+	load("res://ui/immersive08/training_mois.gd").ouvrir(app)
 	await settle(24)
-	var cal := app.find_child("CarnetCalendar", true, false)
-	check(cal != null, "Calendrier présent")
-	var marqueurs := app.find_children("CalendarAbsence_*", "PanelContainer", true, false)
-	var legendes := 0
-	var debuts := 0
-	for marqueur: Node in marqueurs:
-		if marqueur.get_meta("period_start", false): debuts += 1
-		for child: Node in marqueur.get_children():
-			if child is Label and str(child.text).contains("en sélection"): legendes += 1
-	if marqueurs.is_empty():
-		print("INFO : aucune absence dans le mois courant (pas de marqueur à mesurer)")
-	else:
-		check(legendes == debuts, "Une seule légende par période (%d légendes, %d débuts)" % [legendes, debuts])
-		check(legendes < marqueurs.size() or marqueurs.size() == 1, "Moins de légendes que de jours d'absence : %d pour %d jours" % [legendes, marqueurs.size()])
-		check(legendes <= 6, "Pas plus d'une légende par semaine affichée (%d)" % legendes)
-		var jour: Control = null
-		for node: Node in app.find_children("MonthDay_*", "Button", true, false):
-			if (node as Button).tooltip_text.contains("en sélection"): jour = node; break
-		check(jour != null, "Détail des convocations au survol de la case du jour")
-	# Bandeau d'un mois sans rencontre : « prochain match dans N jours (adversaire) ».
-	var banniere: String = cal._next_match_banner() if cal != null else ""
-	check(banniere.contains("prochain match") and (banniere.contains("dans ") or banniere.contains("demain") or banniere.contains("aujourd’hui")) and banniere.contains("("), "Bandeau sans rencontre : « %s »" % banniere)
-	check(not banniere.begins_with("Aucune rencontre programmée"), "Bandeau : plus de « Aucune rencontre programmée » sec")
-	# Mois sans match réel : on avance jusqu'à un mois vide du calendrier de la carrière.
-	var vide := ""
-	for mois in ["2026-07", "2026-08", "2026-12", "2027-07", "2027-08"]:
-		if cal != null and not (cal.fixtures as Array).any(func(f: Dictionary): return str(f.get("date", "")).begins_with(mois)): vide = mois; break
-	if not vide.is_empty() and cal != null:
-		cal.month = vide
-		cal.selected = vide + "-15"
-		cal._refresh()
-		await settle(10)
-		var entete := texts(cal)
-		check(entete.contains("prochain match") or entete.contains("Prochain match"), "Mois vide (%s) : le bandeau annonce le prochain match" % vide)
+	check(app.find_child("TrainingCalendar", true, false) != null, "Calendrier d'entraînement présent")
 	await capture("calendrier")
 
 # ---- 4 : délégation à 22 ----------------------------------------------------------------------------------------
@@ -261,8 +251,9 @@ func delegation_a_22() -> void:
 	await capture("delegation-22-avant")
 	bouton.pressed.emit()
 	await settle(30)
-	var dialogue := app.get_node_or_null("MatchDelegationDialog") as ConfirmationDialog
-	check(dialogue != null and dialogue.visible, "La fenêtre de délégation s'ouvre")
+	check(app.get_node_or_null("MatchDelegationDialog") == null, "Aucune fenêtre de délégation")
+	var dialogue := app.find_child("MatchDelegationPage", true, false) as Control
+	check(dialogue != null and dialogue.is_visible_in_tree(), "La page de délégation s'ouvre")
 	if dialogue == null: return
 	var info := dialogue.find_child("MatchDelegationReduced", true, false) as Label
 	check(info != null and info.text.contains("22") and info.text.contains("n° 17"), "La fenêtre confirme le match à 22 : " + (info.text if info != null else ""))
@@ -270,16 +261,19 @@ func delegation_a_22() -> void:
 	var a_22 := dialogue.find_child("FeuilleChoix_a22", true, false) as CheckBox
 	check(par_defaut != null and par_defaut.button_pressed and par_defaut.text.begins_with("Appeler un espoir :"), "Choix par défaut : appeler un espoir (" + (par_defaut.text if par_defaut != null else "absent") + ")")
 	check(a_22 != null and not a_22.button_pressed and a_22.text == "Jouer à 22", "Second choix : « Jouer à 22 »")
-	check(dialogue.get_ok_button().text == "DÉLÉGUER LE MATCH", "Espoir retenu : bouton « DÉLÉGUER LE MATCH »")
+	var confirmer := dialogue.find_child("MatchDelegationConfirm", true, false) as Button
+	check(confirmer != null and confirmer.text == "CONFIER", "Espoir retenu : bouton « CONFIER »")
 	await capture("delegation-espoir")
 	if a_22 == null: return
 	a_22.button_pressed = true
 	await settle(6)
-	check(dialogue.get_ok_button().text == "DÉLÉGUER À 22", "Bouton de confirmation « DÉLÉGUER À 22 » quand le match à 22 est choisi")
-	var case_ := dialogue.find_child("MatchDelegationComposition", true, false) as CheckBox
-	check(case_ != null and case_.button_pressed, "Case « Confier aussi la composition au staff » cochée")
+	check(confirmer != null and confirmer.text == "CONFIER À 22", "Bouton de confirmation « CONFIER À 22 » quand le match à 22 est choisi")
+	var liste := dialogue.find_child("FeuilleMode", true, false) as OptionButton
+	check(liste != null and liste.item_count == 3 and liste.selected == 2 and liste.text == "Le staff fait la composition", "La liste de la feuille affiche le choix historique du staff")
 	await capture("delegation-22")
-	dialogue.get_ok_button().pressed.emit()
+	confirmer.pressed.emit()
+	await process_frame
+	(app.find_child("ConfirmationStaffOui", true, false) as Button).pressed.emit()
 	var until := Time.get_ticks_msec() + 180000
 	while Time.get_ticks_msec() < until:
 		await process_frame

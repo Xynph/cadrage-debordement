@@ -9,7 +9,7 @@ const MIN_HEIGHT=160;
 const PHOTO_FILE=/^[a-f0-9]{64}\.(png|jpg|webp)$/;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 
-function ensure(ok,message){if(!ok)throw Error('Pack refusé : '+message);}
+function ensure(ok,message){if(!ok)throw Error('Fichier refusé : '+message);}
 function only(value,allowed){
  ensure(object(value)&&Object.keys(value).length>0&&Object.keys(value).every(k=>allowed.includes(k)),'photo de territoire : champ inconnu.');
 }
@@ -24,7 +24,11 @@ function https(value){
  ensure(url?.protocol==='https:'&&url.hostname&&!url.username&&!url.password,'photo de territoire : source ou licence HTTPS requise.');
  return value;
 }
-function attribution(row){return {credit:credit(row.credit),source:https(row.source),license:https(row.license)};}
+// Une photo de stade créée sans page d'origine peut porter son seul crédit.
+function attribution(row,slot){
+ if(slot==='stadium'&&!Object.hasOwn(row,'source')&&!Object.hasOwn(row,'license'))return {credit:credit(row.credit)};
+ return {credit:credit(row.credit),source:https(row.source),license:https(row.license)};
+}
 function ingest(value,assets,referenced){
  only(value,SLOTS);const normalized={};
  for(const slot of SLOTS){
@@ -32,7 +36,7 @@ function ingest(value,assets,referenced){
   const row=value[slot];only(row,['asset','credit','source','license']);
   const a=assets.get(row.asset);
   ensure(a&&a.bytes<=MAX_BYTES&&a.width>=MIN_WIDTH&&a.height>=MIN_HEIGHT&&Math.max(a.width,a.height)<=MAX_EDGE,'photo de territoire : fichier absent, cadrage trop petit ou taille excessive.');
-  normalized[slot]={file:a.file,...attribution(row)};referenced.add(row.asset);
+  normalized[slot]={file:a.file,...attribution(row,slot)};referenced.add(row.asset);
  }
  return normalized;
 }
@@ -42,7 +46,7 @@ function validateInstalled(value){
   if(!Object.hasOwn(value,slot))continue;
   const row=value[slot];only(row,['file','credit','source','license']);
   ensure(typeof row.file==='string'&&PHOTO_FILE.test(row.file),'photo de territoire installée invalide.');
-  attribution(row);
+  attribution(row,slot);
  }
 }
 function* files(value){

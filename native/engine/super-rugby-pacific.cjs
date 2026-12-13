@@ -10,7 +10,7 @@ function factory(ledger) {
   const rulesId = 'super-rugby-pacific-2027-draw-v1';
   const dayMs = 86400000;
   const clone = value => JSON.parse(JSON.stringify(value));
-  const check = (ok, detail) => { if (!ok) throw Error('Super Rugby Pacific — ' + detail); };
+  const check = (ok, detail) => { if (!ok) throw Error('Ligue du Pacifique — ' + detail); };
   const validClubId = id => Number.isSafeInteger(id) && id >= 0;
   const validPair = values => Array.isArray(values) && values.length === 2 && values.every(validClubId) && values[0] !== values[1];
   const validScore = values => Array.isArray(values) && values.length === 2 && values.every(x => Number.isSafeInteger(x) && x >= 0 && x <= 250);

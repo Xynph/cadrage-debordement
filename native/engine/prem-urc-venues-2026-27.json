@@ -19,7 +19,7 @@
       "homeId": 50,
       "awayId": 47,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:0:1": {
       "competitionId": "urc",
@@ -28,7 +28,7 @@
       "homeId": 43,
       "awayId": 52,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:0:2": {
       "competitionId": "urc",
@@ -37,7 +37,7 @@
       "homeId": 42,
       "awayId": 45,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:0:3": {
       "competitionId": "urc",
@@ -46,7 +46,7 @@
       "homeId": 55,
       "awayId": 40,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:0:4": {
       "competitionId": "urc",
@@ -55,7 +55,7 @@
       "homeId": 54,
       "awayId": 48,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:0:5": {
       "competitionId": "urc",
@@ -64,7 +64,7 @@
       "homeId": 41,
       "awayId": 44,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:0:6": {
       "competitionId": "urc",
@@ -73,7 +73,7 @@
       "homeId": 51,
       "awayId": 53,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:0:7": {
       "competitionId": "urc",
@@ -82,7 +82,7 @@
       "homeId": 49,
       "awayId": 46,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:1:0": {
       "competitionId": "urc",
@@ -91,7 +91,7 @@
       "homeId": 46,
       "awayId": 51,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:1:1": {
       "competitionId": "urc",
@@ -100,7 +100,7 @@
       "homeId": 45,
       "awayId": 52,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:1:2": {
       "competitionId": "urc",
@@ -109,7 +109,7 @@
       "homeId": 50,
       "awayId": 43,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:1:3": {
       "competitionId": "urc",
@@ -118,7 +118,7 @@
       "homeId": 55,
       "awayId": 48,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:1:4": {
       "competitionId": "urc",
@@ -127,7 +127,7 @@
       "homeId": 47,
       "awayId": 49,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:1:5": {
       "competitionId": "urc",
@@ -136,7 +136,7 @@
       "homeId": 54,
       "awayId": 40,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:1:6": {
       "competitionId": "urc",
@@ -145,7 +145,7 @@
       "homeId": 41,
       "awayId": 53,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:1:7": {
       "competitionId": "urc",
@@ -154,7 +154,7 @@
       "homeId": 44,
       "awayId": 42,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:2:0": {
       "competitionId": "urc",
@@ -163,7 +163,7 @@
       "homeId": 44,
       "awayId": 43,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:2:1": {
       "competitionId": "urc",
@@ -172,7 +172,7 @@
       "homeId": 47,
       "awayId": 48,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:2:2": {
       "competitionId": "urc",
@@ -181,7 +181,7 @@
       "homeId": 53,
       "awayId": 55,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:2:3": {
       "competitionId": "urc",
@@ -190,7 +190,7 @@
       "homeId": 52,
       "awayId": 54,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:2:4": {
       "competitionId": "urc",
@@ -199,7 +199,7 @@
       "homeId": 51,
       "awayId": 45,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:2:5": {
       "competitionId": "urc",
@@ -208,7 +208,7 @@
       "homeId": 49,
       "awayId": 50,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:2:6": {
       "competitionId": "urc",
@@ -217,7 +217,7 @@
       "homeId": 42,
       "awayId": 41,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:2:7": {
       "competitionId": "urc",
@@ -226,7 +226,7 @@
       "homeId": 40,
       "awayId": 46,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:3:0": {
       "competitionId": "urc",
@@ -235,7 +235,7 @@
       "homeId": 46,
       "awayId": 54,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:3:1": {
       "competitionId": "urc",
@@ -244,7 +244,7 @@
       "homeId": 43,
       "awayId": 51,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:3:2": {
       "competitionId": "urc",
@@ -253,7 +253,7 @@
       "homeId": 45,
       "awayId": 55,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:3:3": {
       "competitionId": "urc",
@@ -262,7 +262,7 @@
       "homeId": 53,
       "awayId": 42,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:3:4": {
       "competitionId": "urc",
@@ -271,7 +271,7 @@
       "homeId": 52,
       "awayId": 49,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:3:5": {
       "competitionId": "urc",
@@ -280,7 +280,7 @@
       "homeId": 50,
       "awayId": 44,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:3:6": {
       "competitionId": "urc",
@@ -289,7 +289,7 @@
       "homeId": 40,
       "awayId": 41,
       "neutral": false,
-      "venue": "Aviva Stadium"
+      "venue": "Stade de la Harpe"
     },
     "urc:2026:league:3:7": {
       "competitionId": "urc",
@@ -298,7 +298,7 @@
       "homeId": 48,
       "awayId": 47,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:4:0": {
       "competitionId": "urc",
@@ -307,7 +307,7 @@
       "homeId": 43,
       "awayId": 40,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:4:1": {
       "competitionId": "urc",
@@ -316,7 +316,7 @@
       "homeId": 44,
       "awayId": 55,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:4:2": {
       "competitionId": "urc",
@@ -325,7 +325,7 @@
       "homeId": 52,
       "awayId": 42,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:4:3": {
       "competitionId": "urc",
@@ -334,7 +334,7 @@
       "homeId": 53,
       "awayId": 49,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:4:4": {
       "competitionId": "urc",
@@ -343,7 +343,7 @@
       "homeId": 50,
       "awayId": 45,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:4:5": {
       "competitionId": "urc",
@@ -352,7 +352,7 @@
       "homeId": 41,
       "awayId": 54,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:4:6": {
       "competitionId": "urc",
@@ -361,7 +361,7 @@
       "homeId": 47,
       "awayId": 51,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:4:7": {
       "competitionId": "urc",
@@ -370,7 +370,7 @@
       "homeId": 48,
       "awayId": 46,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:5:0": {
       "competitionId": "urc",
@@ -379,7 +379,7 @@
       "homeId": 48,
       "awayId": 40,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:5:1": {
       "competitionId": "urc",
@@ -388,7 +388,7 @@
       "homeId": 45,
       "awayId": 47,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:5:2": {
       "competitionId": "urc",
@@ -397,7 +397,7 @@
       "homeId": 55,
       "awayId": 53,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:5:3": {
       "competitionId": "urc",
@@ -406,7 +406,7 @@
       "homeId": 54,
       "awayId": 52,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:5:4": {
       "competitionId": "urc",
@@ -415,7 +415,7 @@
       "homeId": 46,
       "awayId": 42,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:5:5": {
       "competitionId": "urc",
@@ -424,7 +424,7 @@
       "homeId": 49,
       "awayId": 43,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:5:6": {
       "competitionId": "urc",
@@ -433,7 +433,7 @@
       "homeId": 44,
       "awayId": 50,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:5:7": {
       "competitionId": "urc",
@@ -442,7 +442,7 @@
       "homeId": 51,
       "awayId": 41,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:6:0": {
       "competitionId": "urc",
@@ -451,7 +451,7 @@
       "homeId": 42,
       "awayId": 48,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:6:1": {
       "competitionId": "urc",
@@ -460,7 +460,7 @@
       "homeId": 41,
       "awayId": 49,
       "neutral": false,
-      "venue": "Virgin Media Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:6:2": {
       "competitionId": "urc",
@@ -469,7 +469,7 @@
       "homeId": 51,
       "awayId": 50,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:6:3": {
       "competitionId": "urc",
@@ -478,7 +478,7 @@
       "homeId": 52,
       "awayId": 55,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:6:4": {
       "competitionId": "urc",
@@ -487,7 +487,7 @@
       "homeId": 46,
       "awayId": 47,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:6:5": {
       "competitionId": "urc",
@@ -496,7 +496,7 @@
       "homeId": 54,
       "awayId": 53,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:6:6": {
       "competitionId": "urc",
@@ -505,7 +505,7 @@
       "homeId": 40,
       "awayId": 44,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:6:7": {
       "competitionId": "urc",
@@ -514,7 +514,7 @@
       "homeId": 43,
       "awayId": 45,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:7:0": {
       "competitionId": "urc",
@@ -523,7 +523,7 @@
       "homeId": 47,
       "awayId": 46,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:7:1": {
       "competitionId": "urc",
@@ -532,7 +532,7 @@
       "homeId": 48,
       "awayId": 49,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:7:2": {
       "competitionId": "urc",
@@ -541,7 +541,7 @@
       "homeId": 50,
       "awayId": 51,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:7:3": {
       "competitionId": "urc",
@@ -550,7 +550,7 @@
       "homeId": 45,
       "awayId": 44,
       "neutral": false,
-      "venue": "Scottish Gas Murrayfield"
+      "venue": "Stade du Chardon"
     },
     "urc:2026:league:7:4": {
       "competitionId": "urc",
@@ -559,7 +559,7 @@
       "homeId": 42,
       "awayId": 43,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:7:5": {
       "competitionId": "urc",
@@ -568,7 +568,7 @@
       "homeId": 41,
       "awayId": 40,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:7:6": {
       "competitionId": "urc",
@@ -577,7 +577,7 @@
       "homeId": 55,
       "awayId": 54,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:7:7": {
       "competitionId": "urc",
@@ -586,7 +586,7 @@
       "homeId": 53,
       "awayId": 52,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:8:0": {
       "competitionId": "urc",
@@ -595,7 +595,7 @@
       "homeId": 54,
       "awayId": 55,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:8:1": {
       "competitionId": "urc",
@@ -604,7 +604,7 @@
       "homeId": 51,
       "awayId": 44,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:8:2": {
       "competitionId": "urc",
@@ -613,7 +613,7 @@
       "homeId": 49,
       "awayId": 47,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:8:3": {
       "competitionId": "urc",
@@ -622,7 +622,7 @@
       "homeId": 43,
       "awayId": 41,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:8:4": {
       "competitionId": "urc",
@@ -631,7 +631,7 @@
       "homeId": 45,
       "awayId": 50,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:8:5": {
       "competitionId": "urc",
@@ -640,7 +640,7 @@
       "homeId": 46,
       "awayId": 48,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:8:6": {
       "competitionId": "urc",
@@ -649,7 +649,7 @@
       "homeId": 40,
       "awayId": 42,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:8:7": {
       "competitionId": "urc",
@@ -658,7 +658,7 @@
       "homeId": 52,
       "awayId": 53,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:9:0": {
       "competitionId": "urc",
@@ -667,7 +667,7 @@
       "homeId": 44,
       "awayId": 49,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:9:1": {
       "competitionId": "urc",
@@ -676,7 +676,7 @@
       "homeId": 42,
       "awayId": 54,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:9:2": {
       "competitionId": "urc",
@@ -685,7 +685,7 @@
       "homeId": 55,
       "awayId": 51,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:9:3": {
       "competitionId": "urc",
@@ -694,7 +694,7 @@
       "homeId": 52,
       "awayId": 46,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:9:4": {
       "competitionId": "urc",
@@ -703,7 +703,7 @@
       "homeId": 48,
       "awayId": 45,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:9:5": {
       "competitionId": "urc",
@@ -712,7 +712,7 @@
       "homeId": 50,
       "awayId": 53,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:9:6": {
       "competitionId": "urc",
@@ -721,7 +721,7 @@
       "homeId": 40,
       "awayId": 47,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:9:7": {
       "competitionId": "urc",
@@ -730,7 +730,7 @@
       "homeId": 41,
       "awayId": 43,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:10:0": {
       "competitionId": "urc",
@@ -739,7 +739,7 @@
       "homeId": 47,
       "awayId": 41,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:10:1": {
       "competitionId": "urc",
@@ -748,7 +748,7 @@
       "homeId": 44,
       "awayId": 48,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:10:2": {
       "competitionId": "urc",
@@ -757,7 +757,7 @@
       "homeId": 55,
       "awayId": 46,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:10:3": {
       "competitionId": "urc",
@@ -766,7 +766,7 @@
       "homeId": 52,
       "awayId": 51,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:10:4": {
       "competitionId": "urc",
@@ -775,7 +775,7 @@
       "homeId": 49,
       "awayId": 45,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:10:5": {
       "competitionId": "urc",
@@ -784,7 +784,7 @@
       "homeId": 40,
       "awayId": 53,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:10:6": {
       "competitionId": "urc",
@@ -793,7 +793,7 @@
       "homeId": 50,
       "awayId": 54,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:10:7": {
       "competitionId": "urc",
@@ -802,7 +802,7 @@
       "homeId": 43,
       "awayId": 42,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:11:0": {
       "competitionId": "urc",
@@ -811,7 +811,7 @@
       "homeId": 41,
       "awayId": 50,
       "neutral": false,
-      "venue": "Virgin Media Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:11:1": {
       "competitionId": "urc",
@@ -820,7 +820,7 @@
       "homeId": 47,
       "awayId": 42,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:11:2": {
       "competitionId": "urc",
@@ -829,7 +829,7 @@
       "homeId": 55,
       "awayId": 52,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:11:3": {
       "competitionId": "urc",
@@ -838,7 +838,7 @@
       "homeId": 53,
       "awayId": 54,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:11:4": {
       "competitionId": "urc",
@@ -847,7 +847,7 @@
       "homeId": 46,
       "awayId": 44,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:11:5": {
       "competitionId": "urc",
@@ -856,7 +856,7 @@
       "homeId": 51,
       "awayId": 49,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:11:6": {
       "competitionId": "urc",
@@ -865,7 +865,7 @@
       "homeId": 48,
       "awayId": 43,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:11:7": {
       "competitionId": "urc",
@@ -874,7 +874,7 @@
       "homeId": 45,
       "awayId": 40,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:12:0": {
       "competitionId": "urc",
@@ -883,7 +883,7 @@
       "homeId": 54,
       "awayId": 45,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:12:1": {
       "competitionId": "urc",
@@ -892,7 +892,7 @@
       "homeId": 44,
       "awayId": 52,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:12:2": {
       "competitionId": "urc",
@@ -901,7 +901,7 @@
       "homeId": 43,
       "awayId": 46,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:12:3": {
       "competitionId": "urc",
@@ -910,7 +910,7 @@
       "homeId": 42,
       "awayId": 51,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:12:4": {
       "competitionId": "urc",
@@ -919,7 +919,7 @@
       "homeId": 53,
       "awayId": 47,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:12:5": {
       "competitionId": "urc",
@@ -928,7 +928,7 @@
       "homeId": 41,
       "awayId": 48,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:12:6": {
       "competitionId": "urc",
@@ -937,7 +937,7 @@
       "homeId": 49,
       "awayId": 55,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:12:7": {
       "competitionId": "urc",
@@ -946,7 +946,7 @@
       "homeId": 40,
       "awayId": 50,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:13:0": {
       "competitionId": "urc",
@@ -955,7 +955,7 @@
       "homeId": 44,
       "awayId": 51,
       "neutral": false,
-      "venue": "Scotstoun Stadium"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:13:1": {
       "competitionId": "urc",
@@ -964,7 +964,7 @@
       "homeId": 49,
       "awayId": 40,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:13:2": {
       "competitionId": "urc",
@@ -973,7 +973,7 @@
       "homeId": 53,
       "awayId": 45,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:13:3": {
       "competitionId": "urc",
@@ -982,7 +982,7 @@
       "homeId": 43,
       "awayId": 55,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:13:4": {
       "competitionId": "urc",
@@ -991,7 +991,7 @@
       "homeId": 54,
       "awayId": 47,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:13:5": {
       "competitionId": "urc",
@@ -1000,7 +1000,7 @@
       "homeId": 46,
       "awayId": 41,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:13:6": {
       "competitionId": "urc",
@@ -1009,7 +1009,7 @@
       "homeId": 50,
       "awayId": 42,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:13:7": {
       "competitionId": "urc",
@@ -1018,7 +1018,7 @@
       "homeId": 48,
       "awayId": 52,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:14:0": {
       "competitionId": "urc",
@@ -1027,7 +1027,7 @@
       "homeId": 47,
       "awayId": 44,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:14:1": {
       "competitionId": "urc",
@@ -1036,7 +1036,7 @@
       "homeId": 45,
       "awayId": 46,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:14:2": {
       "competitionId": "urc",
@@ -1045,7 +1045,7 @@
       "homeId": 55,
       "awayId": 41,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:14:3": {
       "competitionId": "urc",
@@ -1054,7 +1054,7 @@
       "homeId": 52,
       "awayId": 50,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:14:4": {
       "competitionId": "urc",
@@ -1063,7 +1063,7 @@
       "homeId": 48,
       "awayId": 53,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:14:5": {
       "competitionId": "urc",
@@ -1072,7 +1072,7 @@
       "homeId": 40,
       "awayId": 43,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:14:6": {
       "competitionId": "urc",
@@ -1081,7 +1081,7 @@
       "homeId": 42,
       "awayId": 49,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:14:7": {
       "competitionId": "urc",
@@ -1090,7 +1090,7 @@
       "homeId": 51,
       "awayId": 54,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:15:0": {
       "competitionId": "urc",
@@ -1099,7 +1099,7 @@
       "homeId": 51,
       "awayId": 48,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "urc:2026:league:15:1": {
       "competitionId": "urc",
@@ -1108,7 +1108,7 @@
       "homeId": 42,
       "awayId": 40,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:15:2": {
       "competitionId": "urc",
@@ -1117,7 +1117,7 @@
       "homeId": 46,
       "awayId": 53,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:15:3": {
       "competitionId": "urc",
@@ -1126,7 +1126,7 @@
       "homeId": 55,
       "awayId": 50,
       "neutral": false,
-      "venue": "10bet Ellis Park"
+      "venue": "Stade des Mines d’Or"
     },
     "urc:2026:league:15:4": {
       "competitionId": "urc",
@@ -1135,7 +1135,7 @@
       "homeId": 49,
       "awayId": 54,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:15:5": {
       "competitionId": "urc",
@@ -1144,7 +1144,7 @@
       "homeId": 52,
       "awayId": 41,
       "neutral": false,
-      "venue": "DHL Stadium"
+      "venue": "Parc de la Montagne Plate"
     },
     "urc:2026:league:15:6": {
       "competitionId": "urc",
@@ -1153,7 +1153,7 @@
       "homeId": 44,
       "awayId": 45,
       "neutral": false,
-      "venue": "Hampden Park"
+      "venue": "Parc des Docks de la Clyde"
     },
     "urc:2026:league:15:7": {
       "competitionId": "urc",
@@ -1162,7 +1162,7 @@
       "homeId": 43,
       "awayId": 47,
       "neutral": false,
-      "venue": "Dexcom Stadium"
+      "venue": "Parc des Murets de Pierre"
     },
     "urc:2026:league:16:0": {
       "competitionId": "urc",
@@ -1171,7 +1171,7 @@
       "homeId": 47,
       "awayId": 55,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:16:1": {
       "competitionId": "urc",
@@ -1180,7 +1180,7 @@
       "homeId": 45,
       "awayId": 51,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:16:2": {
       "competitionId": "urc",
@@ -1189,7 +1189,7 @@
       "homeId": 54,
       "awayId": 43,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:16:3": {
       "competitionId": "urc",
@@ -1198,7 +1198,7 @@
       "homeId": 53,
       "awayId": 44,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:16:4": {
       "competitionId": "urc",
@@ -1207,7 +1207,7 @@
       "homeId": 41,
       "awayId": 42,
       "neutral": false,
-      "venue": "Thomond Park"
+      "venue": "Stade de la Pierre du Traité"
     },
     "urc:2026:league:16:5": {
       "competitionId": "urc",
@@ -1216,7 +1216,7 @@
       "homeId": 49,
       "awayId": 48,
       "neutral": false,
-      "venue": "Parc y Scarlets"
+      "venue": "Parc des Ferblantiers"
     },
     "urc:2026:league:16:6": {
       "competitionId": "urc",
@@ -1225,7 +1225,7 @@
       "homeId": 40,
       "awayId": 52,
       "neutral": false,
-      "venue": "Laya Arena"
+      "venue": "Parc des Portes Géorgiennes"
     },
     "urc:2026:league:16:7": {
       "competitionId": "urc",
@@ -1234,7 +1234,7 @@
       "homeId": 50,
       "awayId": 46,
       "neutral": false,
-      "venue": "Stadio Monigo"
+      "venue": "Stade des Eaux Claires"
     },
     "urc:2026:league:17:0": {
       "competitionId": "urc",
@@ -1243,7 +1243,7 @@
       "homeId": 48,
       "awayId": 50,
       "neutral": false,
-      "venue": "St Helen's"
+      "venue": "Parc des Marées Hautes"
     },
     "urc:2026:league:17:1": {
       "competitionId": "urc",
@@ -1252,7 +1252,7 @@
       "homeId": 42,
       "awayId": 55,
       "neutral": false,
-      "venue": "Affidea Stadium"
+      "venue": "Stade des Grandes Cales"
     },
     "urc:2026:league:17:2": {
       "competitionId": "urc",
@@ -1261,7 +1261,7 @@
       "homeId": 45,
       "awayId": 41,
       "neutral": false,
-      "venue": "Hive Stadium"
+      "venue": "Parc des Sept Collines"
     },
     "urc:2026:league:17:3": {
       "competitionId": "urc",
@@ -1270,7 +1270,7 @@
       "homeId": 53,
       "awayId": 43,
       "neutral": false,
-      "venue": "Loftus Versfeld"
+      "venue": "Stade des Jacarandas"
     },
     "urc:2026:league:17:4": {
       "competitionId": "urc",
@@ -1279,7 +1279,7 @@
       "homeId": 46,
       "awayId": 49,
       "neutral": false,
-      "venue": "Cardiff Arms Park"
+      "venue": "Stade du Vieux Château"
     },
     "urc:2026:league:17:5": {
       "competitionId": "urc",
@@ -1288,7 +1288,7 @@
       "homeId": 54,
       "awayId": 44,
       "neutral": false,
-      "venue": "Hollywoodbets Kings Park"
+      "venue": "Stade du Rivage Chaud"
     },
     "urc:2026:league:17:6": {
       "competitionId": "urc",
@@ -1297,7 +1297,7 @@
       "homeId": 47,
       "awayId": 52,
       "neutral": false,
-      "venue": "Rodney Parade"
+      "venue": "Stade du Pont Transbordeur"
     },
     "urc:2026:league:17:7": {
       "competitionId": "urc",
@@ -1306,7 +1306,7 @@
       "homeId": 51,
       "awayId": 40,
       "neutral": false,
-      "venue": "Stadio Sergio Lanfranchi"
+      "venue": "Stade des Violettes"
     },
     "prem:2026:league:0:0": {
       "competitionId": "prem",
@@ -1315,7 +1315,7 @@
       "homeId": 34,
       "awayId": 30,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:0:1": {
       "competitionId": "prem",
@@ -1324,7 +1324,7 @@
       "homeId": 37,
       "awayId": 36,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:0:2": {
       "competitionId": "prem",
@@ -1333,7 +1333,7 @@
       "homeId": 32,
       "awayId": 33,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:0:3": {
       "competitionId": "prem",
@@ -1342,7 +1342,7 @@
       "homeId": 38,
       "awayId": 31,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:0:4": {
       "competitionId": "prem",
@@ -1351,7 +1351,7 @@
       "homeId": 35,
       "awayId": 39,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:1:0": {
       "competitionId": "prem",
@@ -1360,7 +1360,7 @@
       "homeId": 30,
       "awayId": 32,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:1:1": {
       "competitionId": "prem",
@@ -1369,7 +1369,7 @@
       "homeId": 31,
       "awayId": 37,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:1:2": {
       "competitionId": "prem",
@@ -1378,7 +1378,7 @@
       "homeId": 33,
       "awayId": 34,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:1:3": {
       "competitionId": "prem",
@@ -1387,7 +1387,7 @@
       "homeId": 36,
       "awayId": 35,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:1:4": {
       "competitionId": "prem",
@@ -1396,7 +1396,7 @@
       "homeId": 39,
       "awayId": 38,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:2:0": {
       "competitionId": "prem",
@@ -1405,7 +1405,7 @@
       "homeId": 35,
       "awayId": 33,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:2:1": {
       "competitionId": "prem",
@@ -1414,7 +1414,7 @@
       "homeId": 37,
       "awayId": 30,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:2:2": {
       "competitionId": "prem",
@@ -1423,7 +1423,7 @@
       "homeId": 39,
       "awayId": 31,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:2:3": {
       "competitionId": "prem",
@@ -1432,7 +1432,7 @@
       "homeId": 38,
       "awayId": 34,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:2:4": {
       "competitionId": "prem",
@@ -1441,7 +1441,7 @@
       "homeId": 32,
       "awayId": 36,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:3:0": {
       "competitionId": "prem",
@@ -1450,7 +1450,7 @@
       "homeId": 33,
       "awayId": 30,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:3:1": {
       "competitionId": "prem",
@@ -1459,7 +1459,7 @@
       "homeId": 36,
       "awayId": 38,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:3:2": {
       "competitionId": "prem",
@@ -1468,7 +1468,7 @@
       "homeId": 35,
       "awayId": 37,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:3:3": {
       "competitionId": "prem",
@@ -1477,7 +1477,7 @@
       "homeId": 31,
       "awayId": 32,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:3:4": {
       "competitionId": "prem",
@@ -1486,7 +1486,7 @@
       "homeId": 34,
       "awayId": 39,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:4:0": {
       "competitionId": "prem",
@@ -1495,7 +1495,7 @@
       "homeId": 31,
       "awayId": 35,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:4:1": {
       "competitionId": "prem",
@@ -1504,7 +1504,7 @@
       "homeId": 32,
       "awayId": 34,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:4:2": {
       "competitionId": "prem",
@@ -1513,7 +1513,7 @@
       "homeId": 39,
       "awayId": 36,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:4:3": {
       "competitionId": "prem",
@@ -1522,7 +1522,7 @@
       "homeId": 30,
       "awayId": 38,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:4:4": {
       "competitionId": "prem",
@@ -1531,7 +1531,7 @@
       "homeId": 37,
       "awayId": 33,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:5:0": {
       "competitionId": "prem",
@@ -1540,7 +1540,7 @@
       "homeId": 30,
       "awayId": 31,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:5:1": {
       "competitionId": "prem",
@@ -1549,7 +1549,7 @@
       "homeId": 39,
       "awayId": 37,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:5:2": {
       "competitionId": "prem",
@@ -1558,7 +1558,7 @@
       "homeId": 33,
       "awayId": 36,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:5:3": {
       "competitionId": "prem",
@@ -1567,7 +1567,7 @@
       "homeId": 34,
       "awayId": 35,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:5:4": {
       "competitionId": "prem",
@@ -1576,7 +1576,7 @@
       "homeId": 38,
       "awayId": 32,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:6:0": {
       "competitionId": "prem",
@@ -1585,7 +1585,7 @@
       "homeId": 36,
       "awayId": 30,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:6:1": {
       "competitionId": "prem",
@@ -1594,7 +1594,7 @@
       "homeId": 33,
       "awayId": 39,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:6:2": {
       "competitionId": "prem",
@@ -1603,7 +1603,7 @@
       "homeId": 35,
       "awayId": 38,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:6:3": {
       "competitionId": "prem",
@@ -1612,7 +1612,7 @@
       "homeId": 37,
       "awayId": 32,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:6:4": {
       "competitionId": "prem",
@@ -1621,7 +1621,7 @@
       "homeId": 31,
       "awayId": 34,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:7:0": {
       "competitionId": "prem",
@@ -1630,7 +1630,7 @@
       "homeId": 30,
       "awayId": 35,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:7:1": {
       "competitionId": "prem",
@@ -1639,7 +1639,7 @@
       "homeId": 31,
       "awayId": 36,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:7:2": {
       "competitionId": "prem",
@@ -1648,7 +1648,7 @@
       "homeId": 38,
       "awayId": 33,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:7:3": {
       "competitionId": "prem",
@@ -1657,7 +1657,7 @@
       "homeId": 32,
       "awayId": 39,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:7:4": {
       "competitionId": "prem",
@@ -1666,7 +1666,7 @@
       "homeId": 34,
       "awayId": 37,
       "neutral": false,
-      "venue": "Allianz Stadium"
+      "venue": "Stade de la Grande Rose"
     },
     "prem:2026:league:8:0": {
       "competitionId": "prem",
@@ -1675,7 +1675,7 @@
       "homeId": 33,
       "awayId": 31,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:8:1": {
       "competitionId": "prem",
@@ -1684,7 +1684,7 @@
       "homeId": 39,
       "awayId": 30,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:8:2": {
       "competitionId": "prem",
@@ -1693,7 +1693,7 @@
       "homeId": 35,
       "awayId": 32,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:8:3": {
       "competitionId": "prem",
@@ -1702,7 +1702,7 @@
       "homeId": 36,
       "awayId": 34,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:8:4": {
       "competitionId": "prem",
@@ -1711,7 +1711,7 @@
       "homeId": 37,
       "awayId": 38,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:9:0": {
       "competitionId": "prem",
@@ -1720,7 +1720,7 @@
       "homeId": 30,
       "awayId": 37,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:9:1": {
       "competitionId": "prem",
@@ -1729,7 +1729,7 @@
       "homeId": 32,
       "awayId": 31,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:9:2": {
       "competitionId": "prem",
@@ -1738,7 +1738,7 @@
       "homeId": 34,
       "awayId": 33,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:9:3": {
       "competitionId": "prem",
@@ -1747,7 +1747,7 @@
       "homeId": 36,
       "awayId": 39,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:9:4": {
       "competitionId": "prem",
@@ -1756,7 +1756,7 @@
       "homeId": 38,
       "awayId": 35,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:10:0": {
       "competitionId": "prem",
@@ -1765,7 +1765,7 @@
       "homeId": 30,
       "awayId": 33,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:10:1": {
       "competitionId": "prem",
@@ -1774,7 +1774,7 @@
       "homeId": 31,
       "awayId": 38,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:10:2": {
       "competitionId": "prem",
@@ -1783,7 +1783,7 @@
       "homeId": 32,
       "awayId": 37,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:10:3": {
       "competitionId": "prem",
@@ -1792,7 +1792,7 @@
       "homeId": 35,
       "awayId": 36,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:10:4": {
       "competitionId": "prem",
@@ -1801,7 +1801,7 @@
       "homeId": 39,
       "awayId": 34,
       "neutral": false,
-      "venue": "Tottenham Hotspur Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:11:0": {
       "competitionId": "prem",
@@ -1810,7 +1810,7 @@
       "homeId": 33,
       "awayId": 35,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:11:1": {
       "competitionId": "prem",
@@ -1819,7 +1819,7 @@
       "homeId": 34,
       "awayId": 32,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:11:2": {
       "competitionId": "prem",
@@ -1828,7 +1828,7 @@
       "homeId": 36,
       "awayId": 31,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:11:3": {
       "competitionId": "prem",
@@ -1837,7 +1837,7 @@
       "homeId": 37,
       "awayId": 39,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:11:4": {
       "competitionId": "prem",
@@ -1846,7 +1846,7 @@
       "homeId": 38,
       "awayId": 30,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:12:0": {
       "competitionId": "prem",
@@ -1855,7 +1855,7 @@
       "homeId": 30,
       "awayId": 36,
       "neutral": false,
-      "venue": "The Rec"
+      "venue": "Parc des Vapeurs Romaines"
     },
     "prem:2026:league:12:1": {
       "competitionId": "prem",
@@ -1864,7 +1864,7 @@
       "homeId": 31,
       "awayId": 33,
       "neutral": false,
-      "venue": "Principality Stadium"
+      "venue": "Stade des Jonquilles"
     },
     "prem:2026:league:12:2": {
       "competitionId": "prem",
@@ -1873,7 +1873,7 @@
       "homeId": 32,
       "awayId": 38,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:12:3": {
       "competitionId": "prem",
@@ -1882,7 +1882,7 @@
       "homeId": 37,
       "awayId": 34,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:12:4": {
       "competitionId": "prem",
@@ -1891,7 +1891,7 @@
       "homeId": 39,
       "awayId": 35,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:13:0": {
       "competitionId": "prem",
@@ -1900,7 +1900,7 @@
       "homeId": 33,
       "awayId": 37,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:13:1": {
       "competitionId": "prem",
@@ -1909,7 +1909,7 @@
       "homeId": 34,
       "awayId": 31,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:13:2": {
       "competitionId": "prem",
@@ -1918,7 +1918,7 @@
       "homeId": 35,
       "awayId": 30,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:13:3": {
       "competitionId": "prem",
@@ -1927,7 +1927,7 @@
       "homeId": 36,
       "awayId": 32,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:13:4": {
       "competitionId": "prem",
@@ -1936,7 +1936,7 @@
       "homeId": 38,
       "awayId": 39,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:14:0": {
       "competitionId": "prem",
@@ -1945,7 +1945,7 @@
       "homeId": 31,
       "awayId": 39,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:14:1": {
       "competitionId": "prem",
@@ -1954,7 +1954,7 @@
       "homeId": 32,
       "awayId": 30,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:14:2": {
       "competitionId": "prem",
@@ -1963,7 +1963,7 @@
       "homeId": 33,
       "awayId": 38,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:14:3": {
       "competitionId": "prem",
@@ -1972,7 +1972,7 @@
       "homeId": 34,
       "awayId": 36,
       "neutral": false,
-      "venue": "Allianz Stadium"
+      "venue": "Stade de la Grande Rose"
     },
     "prem:2026:league:14:4": {
       "competitionId": "prem",
@@ -1981,7 +1981,7 @@
       "homeId": 37,
       "awayId": 35,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:15:0": {
       "competitionId": "prem",
@@ -1999,7 +1999,7 @@
       "homeId": 35,
       "awayId": 31,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:15:2": {
       "competitionId": "prem",
@@ -2008,7 +2008,7 @@
       "homeId": 36,
       "awayId": 33,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:15:3": {
       "competitionId": "prem",
@@ -2017,7 +2017,7 @@
       "homeId": 38,
       "awayId": 37,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     },
     "prem:2026:league:15:4": {
       "competitionId": "prem",
@@ -2026,7 +2026,7 @@
       "homeId": 39,
       "awayId": 32,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:16:0": {
       "competitionId": "prem",
@@ -2035,7 +2035,7 @@
       "homeId": 31,
       "awayId": 30,
       "neutral": false,
-      "venue": "Ashton Gate"
+      "venue": "Stade du Pont Suspendu"
     },
     "prem:2026:league:16:1": {
       "competitionId": "prem",
@@ -2044,7 +2044,7 @@
       "homeId": 32,
       "awayId": 35,
       "neutral": false,
-      "venue": "Sandy Park"
+      "venue": "Parc des Falaises Rouges"
     },
     "prem:2026:league:16:2": {
       "competitionId": "prem",
@@ -2053,7 +2053,7 @@
       "homeId": 34,
       "awayId": 38,
       "neutral": false,
-      "venue": "Twickenham Stoop"
+      "venue": "Stade des Quatre Quartiers"
     },
     "prem:2026:league:16:3": {
       "competitionId": "prem",
@@ -2062,7 +2062,7 @@
       "homeId": 36,
       "awayId": 37,
       "neutral": false,
-      "venue": "Kingston Park"
+      "venue": "Stade des Arches d’Acier"
     },
     "prem:2026:league:16:4": {
       "competitionId": "prem",
@@ -2071,7 +2071,7 @@
       "homeId": 39,
       "awayId": 33,
       "neutral": false,
-      "venue": "StoneX Stadium"
+      "venue": "Parc des Collines du Nord"
     },
     "prem:2026:league:17:0": {
       "competitionId": "prem",
@@ -2089,7 +2089,7 @@
       "homeId": 33,
       "awayId": 32,
       "neutral": false,
-      "venue": "Kingsholm Stadium"
+      "venue": "Stade du Mascaret"
     },
     "prem:2026:league:17:2": {
       "competitionId": "prem",
@@ -2098,7 +2098,7 @@
       "homeId": 35,
       "awayId": 34,
       "neutral": false,
-      "venue": "Mattioli Woods Welford Road"
+      "venue": "Stade du Roi Retrouvé"
     },
     "prem:2026:league:17:3": {
       "competitionId": "prem",
@@ -2107,7 +2107,7 @@
       "homeId": 37,
       "awayId": 31,
       "neutral": false,
-      "venue": "DPD Stadium at Franklin's Gardens"
+      "venue": "Parc des Maîtres Tanneurs"
     },
     "prem:2026:league:17:4": {
       "competitionId": "prem",
@@ -2116,7 +2116,7 @@
       "homeId": 38,
       "awayId": 36,
       "neutral": false,
-      "venue": "CorpAcq Stadium"
+      "venue": "Stade des Filatures"
     }
   }
 }

@@ -5,12 +5,12 @@ extends Node3D
 
 const ATHLETE := "res://assets/match3d/quaternius-rugby-athlete.glb"
 const BLEND_SECONDS := 0.55
-const STADIUM_FONT := "res://fonts/BarlowCondensed-SemiBold.ttf"
 const ClubPresentation = preload("res://ui/game_skin.gd")
 const Presentation = preload("res://match_presentation.gd")
 const Motion = preload("res://match_motion.gd")
 const Kit = preload("res://match_kit.gd")
 const Athlete = preload("res://match_athlete.gd")
+const JoueurV5 = preload("res://match_joueur_v5.gd")
 const Contact = preload("res://match_contact.gd")
 const Cut = preload("res://match_cut.gd")
 const Pass = preload("res://match_pass.gd")
@@ -18,15 +18,54 @@ const Gestes = preload("res://match_gestes.gd")
 const Rendu = preload("res://match_rendu.gd")
 const Animations = preload("res://match_animations.gd")
 const Choregraphie = preload("res://match_choregraphie.gd")
+const Formations = preload("res://match_formations.gd")
+const Impacts = preload("res://match_impacts.gd")
+const ChutePhysique = preload("res://match_chute_physique.gd")
+const Plancher = preload("res://match_plancher.gd")
+const Tactique = preload("res://match_tactique.gd")
+const ApresEssai = preload("res://match_apres_essai.gd")
+const Rejeu = preload("res://match_rejeu.gd")
+const VueCamera = preload("res://match_vue_camera.gd")
+const VueVisee = preload("res://match_vue_visee.gd")
+const VueJoueurs = preload("res://match_vue_joueurs.gd")
+const VueBallon = preload("res://match_vue_ballon.gd")
+const VueStade = preload("res://match_vue_stade.gd")
 const CUT_SECONDS := 0.30
-## Caméra de retransmission (TV) : décalage depuis le point visé. Plus haute et plus en
-## surplomb qu'à l'origine ((0, 55, 75), 36°) : environ 41° au-dessus de l'horizon, ce qui
-## montre l'action d'un peu plus loin et cache mieux appuis et contacts approximatifs.
-const TV_OFFSET := Vector3(0, 60, 69)
-const ACTION_OFFSET := Vector3(5.0, 12.0, 18.0)
-## Hauteur visible (m) de la caméra de base. 12 novembre 2026 (soir) : TV 42 -> 64, action 16 -> 24 (vue retransmission large).
-const TV_TAILLE := 64.0
-const ACTION_TAILLE := 24.0
+## Réglages de la caméra (match_vue_camera.gd), des poteaux (match_vue_visee.gd) et de la sortie vers le
+## tunnel (match_vue_joueurs.gd), décrits là-bas : repris ici pour la régie, le cadrage et les tests.
+const TV_OFFSET := VueCamera.TV_OFFSET
+const ACTION_OFFSET := VueCamera.ACTION_OFFSET
+const INCLINAISON_MAX := VueCamera.INCLINAISON_MAX
+const INCLINAISON_TV_MAX := VueCamera.INCLINAISON_TV_MAX
+const PLONGEE_MAX := VueCamera.PLONGEE_MAX
+const PLONGEE_TV_MAX := VueCamera.PLONGEE_TV_MAX
+const TV_TAILLE := VueCamera.TV_TAILLE
+const ACTION_TAILLE := VueCamera.ACTION_TAILLE
+const PLAN_LARGE_OFFSET := VueCamera.PLAN_LARGE_OFFSET
+const PLAN_LARGE_VISE := VueCamera.PLAN_LARGE_VISE
+const PLAN_LARGE_RECUL := VueCamera.PLAN_LARGE_RECUL
+const PLAN_LARGE_CHAMP := VueCamera.PLAN_LARGE_CHAMP
+const PLAN_SORTIE_RECUL := VueCamera.PLAN_SORTIE_RECUL
+const PLAN_SORTIE_CHAMP := VueCamera.PLAN_SORTIE_CHAMP
+const TERRAIN := VueCamera.TERRAIN
+const BORD_HAUT := VueCamera.BORD_HAUT
+const RETARD_MAX := VueCamera.RETARD_MAX
+const POTEAUX_X := VueVisee.POTEAUX_X
+const POTEAUX_Z := VueVisee.POTEAUX_Z
+const BARRE_Y := VueVisee.BARRE_Y
+const CONTOURNEMENT_MAX := VueVisee.CONTOURNEMENT_MAX
+const PIVOT_MAX := VueVisee.PIVOT_MAX
+const TUNNEL := VueJoueurs.TUNNEL
+const ALLURE_SORTIE := VueJoueurs.ALLURE_SORTIE
+const SORTIE_PROCHE_MAX := VueJoueurs.SORTIE_PROCHE_MAX
+const SORTIE_PROCHE_Z := VueJoueurs.SORTIE_PROCHE_Z
+
+## Plafonds de la caméra courante (TV ou contact).
+func inclinaison_max() -> float:
+	return INCLINAISON_MAX if _camera_mode == "action" else INCLINAISON_TV_MAX
+
+func plongee_max() -> float:
+	return PLONGEE_MAX if _camera_mode == "action" else PLONGEE_TV_MAX
 const STADIUM_EVENING_SCRIPT := "res://match_stadium_evening.gd"
 var _players: Node3D
 var _ball: Node3D
@@ -37,6 +76,9 @@ var _animations_adaptees: RefCounted
 var _actors: Dictionary = {}
 var _team_colors: Array[Color] = [Color("d43e47"), Color("6f9ac9")]
 var _kits: Array[Dictionary] = []
+## Fiches des deux équipes quand l'une porte des maillots dessinés (club créé), sinon vide : tenues par Kit.resolve seul.
+var _equipes: Array = []
+var _cle_maillots := ""
 var _camera_focus := Vector3.ZERO
 var _camera_framed := false
 var _camera_cut := true
@@ -44,6 +86,16 @@ var _ball_from := Vector3.ZERO
 var _ball_from_basis := Basis.IDENTITY
 var _ball_target := Vector3.ZERO
 var _camera_mode := "tv"
+## Point visé final de la caméra suivie (après cadrage, gestes et bornes du terrain).
+var _camera_look := Vector3.ZERO
+## Mi-temps ou fin de match : plan large du terrain (annoncé par l'image du direct, ou par la
+## régie des temps forts une fois le dernier temps fort fini).
+var _plan_large := false
+var _plan_large_direct := false
+var _plan_large_regie := false
+## Décalage amorti du recentrage borné, et sa vitesse.
+var _borne := Vector3.ZERO
+var _borne_vitesse := Vector3.ZERO
 var _paused := false
 var _pending: Dictionary = {}
 var _has_pending := false
@@ -53,8 +105,11 @@ var _kind := ""
 var _quality := "balanced"
 var _sun: DirectionalLight3D
 var _ball_marker: Node3D
+var _ball_beacon: Node3D
 var _ball_attached := false
 var _ball_travel := 1.0
+## Drop en cours (match_vue_drop.gd) : {"id", "t", "main"} ; vide sinon.
+var _drop: Dictionary = {}
 var _grass: ShaderMaterial
 var _contact_plan: Dictionary = {}
 var _action_key := ""
@@ -69,15 +124,47 @@ var _club_crest: Texture2D
 var _club_branding: MultiMeshInstance3D
 ## Gestes de rugby (touche, ballon porté, essai) : posés par le match en temps forts (repli CD_MATCH_GESTES=0) ou par CD_MATCH_GESTES=1 dans le direct d'origine.
 var _gestes: RefCounted
+## Sans les gestes complets, la touche reste jouée (lancer du talonneur, saut porté) : la même
+## mise en scène de match_gestes.gd, réduite à la touche (18/11/2026).
+var _touche_directe: RefCounted = Gestes.new(self, true)
 ## Pistes du chorégraphe de temps forts (CD_MATCH_CHOREGRAPHE=1) : la vue les suit à la place de son interpolation.
 var _choregraphie: RefCounted
+## Formations des phases arrêtées (mêlée liée, alignement de touche) : toujours actives.
+var _formations: RefCounted
 var _cadrage: RefCounted
+## Pivot de contournement des poteaux (caméra au contact), en radians, et sa vitesse amortie.
+var _contournement := 0.0
+var _contournement_vitesse := 0.0
 # Rendu moderne (Forward+ seulement, voir match_rendu.gd) ; null sous gl_compatibility.
 var _rendu: RefCounted
 var _ground_meshes: Array[MeshInstance3D] = []
 ## Poses tenues après une liaison (mêlée liée) : id -> {pitch, lift, poids, base, lache}.
 var _tenues: Dictionary = {}
 var _tenue_cle := ""
+## Plaquage, ruck et joie d'essai avec les clips du modèle (match_impacts.gd).
+var _impacts: RefCounted = Impacts.new(self)
+## Compteurs de contrôle (tests, capture) : joueurs replacés au lieu de courir, et coupes posées pour cela.
+var replacements := 0
+var replacements_coupes := 0
+## Ralenti de présentation (essai aplati, posé par la régie) : facteur appliqué au temps de la vue,
+## 1 hors ralenti. Les joueurs, le ballon, les gestes et la caméra ralentissent ensemble.
+var ralenti := 1.0
+## Durée réelle (s, avant ralenti) de la dernière image animée par la vue : la régie, qui passe
+## avant la vue dans chaque image, mesure les déplacements de l'image précédente sur cette durée.
+var dernier_delta := 0.0
+## Sortie des joueurs en cours (mi-temps, fin de match) : jusqu'à la prochaine image du moteur.
+var sortie := false
+## Sortie montrée de près (joueurs rapprochés du tunnel, plan qui suit le groupe) et point visé.
+var plan_sortie := false
+var _sortie_vise := Vector3.ZERO
+## Ralenti de l'essai (match_rejeu.gd) : enregistrement des poses montrées, puis lecture au ralenti
+## sous un autre angle pendant laquelle la vue est suspendue ; `rejeu_fini` à sa fin (ou abrégé).
+signal rejeu_fini
+var _rejeu: RefCounted = Rejeu.new(self)
+## Essai CD_ESSAI_PLAQUAGES (B ou C) : chute physique partielle au plaquage ; null sans la variable.
+var _chute_physique: RefCounted = ChutePhysique.new(self)
+## Plancher : aucune partie du corps sous la pelouse (dernière pose de l'image, match_plancher.gd).
+var _plancher: RefCounted = Plancher.new()
 
 
 func set_club_identity(club: Dictionary) -> void:
@@ -86,13 +173,11 @@ func set_club_identity(club: Dictionary) -> void:
 	if key == _club_identity_key:
 		return
 	_club_identity_key = key
-	# Exactly the same active pack priority as the UI. Its initials fallback is
-	# deliberately left off the physical surfaces when no texture is available.
-	var crest_control: Control = ClubPresentation.crest(club, 256)
-	_club_crest = crest_control.texture if crest_control is TextureRect else null
-	crest_control.free()
+	# Same priority as the UI: pack crest, official badge, else the club's recoloured
+	# crest with its initials (rendered from the interface control, never a grey shield).
+	_club_crest = ClubPresentation.crest_surface_texture(club)
 	if is_instance_valid(_club_branding):
-		_update_club_branding()
+		VueStade._update_club_branding(self)
 
 
 func _ready() -> void:
@@ -104,18 +189,19 @@ func _ready() -> void:
 			_animations_adaptees = adaptees
 	if OS.get_environment("CD_MATCH_GESTES") == "1":
 		set_gestes(true)
+	_formations = Formations.new(self)
 	_refresh_kits()
-	_build_environment()
-	_build_ground()
-	_build_stadium()
-	_flush_venue_boxes()
+	VueStade._build_environment(self)
+	VueStade._build_ground(self)
+	VueStade._build_stadium(self)
+	VueStade._flush_venue_boxes(self)
 	_players = Node3D.new()
 	_players.name = "Players"
 	add_child(_players)
-	_build_ball()
+	VueStade._build_ball(self)
 	_camera = Camera3D.new()
 	_camera.name = "Camera"
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	_camera.near = 0.5
 	_camera.far = 500.0
@@ -126,6 +212,9 @@ func _ready() -> void:
 	set_camera(_camera_mode)
 	set_quality(_quality)
 	set_stadium_evening(_stadium_evening)
+	# Ambiance décorative (match_ambiance.gd) : foule vivante, confettis et fumigènes à l'essai, pluie.
+	_ambiance = Ambiance.new()
+	add_child(_ambiance)
 	if _has_pending:
 		apply_frame(_pending)
 		_pending = {}
@@ -155,7 +244,13 @@ func set_gestes(enabled: bool) -> void:
 		return
 	if _gestes:
 		_gestes.cancel()
+	_touche_directe.cancel()
 	_gestes = Gestes.new(self) if enabled else null
+
+
+## Gestes qui mettent des joueurs en scène : les gestes complets, sinon la touche du direct.
+func mise_en_scene() -> RefCounted:
+	return _gestes if _gestes != null else _touche_directe
 
 
 func set_action_motion(enabled: bool) -> void:
@@ -163,7 +258,7 @@ func set_action_motion(enabled: bool) -> void:
 		return
 	_action_motion = enabled
 	if not enabled:
-		_stop_live_pass()
+		VueBallon._stop_live_pass(self)
 		for entry: Dictionary in _actors.values():
 			entry.cut_direction = 0
 			entry.cut_beat = -1.0
@@ -201,9 +296,40 @@ func instant_geste(nom: String) -> float:
 	return _animations_adaptees.instant_cle(nom) if _animations_adaptees != null else 0.0
 
 
+## Clip du modèle d'origine (« Man_Jump », « Man_Death », « Man_Clapping »…) joué une fois sur
+## un joueur, comme un geste adapté : de `debut` à `fin` secondes du clip (fin négative : jusqu'au
+## bout), à `vitesse`. Sans bibliothèque adaptée. Rend faux sans ce clip dans le modèle.
+func jouer_clip_natif(id: String, suffixe: String, debut: float = 0.0, fin: float = -1.0, ancre: bool = false, vitesse: float = 1.0) -> bool:
+	if not _actors.has(id) or _paused:
+		return false
+	var animation: AnimationPlayer = _actors[id].animation
+	if animation == null:
+		return false
+	for clip: StringName in animation.get_animation_list():
+		if str(clip).ends_with(suffixe):
+			var longueur := animation.get_animation(clip).length
+			_actors[id].geste = {"nom": suffixe, "clip": clip, "t": clampf(debut, 0.0, longueur), "fin": longueur if fin < 0.0 else minf(fin, longueur),
+				"ancre": ancre, "suite": [], "lance": false, "vitesse": maxf(vitesse, 0.05)}
+			return true
+	return false
+
+
 func arreter_geste(id: String) -> void:
 	if _actors.has(id):
 		_actors[id].geste = {}
+
+
+## Durée du trajet du ballon vers sa nouvelle place (s) : un tir au but vole plus longtemps
+## qu'une transition ordinaire (BLEND_SECONDS), le temps de le suivre jusqu'aux perches.
+func duree_vol() -> float:
+	if _tir_au_but():
+		return ApresEssai.duree_vol(_ball_from, _ball_target)
+	return BLEND_SECONDS
+
+
+## Ballon d'un tir au but en route vers la ligne de but visée (pas la pose « prêt » sur la marque).
+func _tir_au_but() -> bool:
+	return _kind in ["goal", "miss"] and _carrier_id.is_empty() and absf(_ball_target.x) >= 49.0
 
 
 ## Suit les pistes du chorégraphe (moteur Node) : positions, caps et états des joueurs,
@@ -214,11 +340,11 @@ func jouer_choregraphie(pistes: Dictionary, vitesse: float = 1.0) -> bool:
 		return false
 	if _choregraphie == null:
 		_choregraphie = Choregraphie.new(self)
-	_stop_live_pass()
+	VueBallon._stop_live_pass(self)
 	_pass_plan = {}
 	_contact_plan = {}
-	if _gestes:
-		_gestes.cancel()
+	_impacts.annuler()
+	mise_en_scene().cancel()
 	if not _choregraphie.charger(pistes):
 		return false
 	_choregraphie.vitesse = vitesse
@@ -285,6 +411,7 @@ func arreter_choregraphie() -> void:
 		entry.from = at
 		entry.target = at
 		entry.elapsed = BLEND_SECONDS
+		entry.duree = BLEND_SECONDS
 		entry.velocity = Vector3.ZERO
 		entry.tangent = Vector3.ZERO
 		entry.holding = false
@@ -309,7 +436,7 @@ func essai_aplati() -> bool:
 
 
 func is_presenting_extended_pass() -> bool:
-	return _pass_plan.get("duration", 0.0) == Pass.LIVE_SECONDS or (_gestes != null and _gestes.holding_tick())
+	return _pass_plan.get("duration", 0.0) == Pass.LIVE_SECONDS or mise_en_scene().holding_tick() or _impacts.tient()
 
 
 func apply_frame(live: Dictionary) -> void:
@@ -317,8 +444,16 @@ func apply_frame(live: Dictionary) -> void:
 		_pending = live.duplicate(true)
 		_has_pending = true
 		return
-	# Une nouvelle image venue de la régie ou du direct met fin aux pistes en cours.
+	# Une nouvelle image venue de la régie ou du direct met fin aux pistes en cours (et à la sortie),
+	# et au ralenti de l'essai (état d'avant remis d'abord).
+	finir_rejeu()
 	arreter_choregraphie()
+	if plan_sortie:
+		_camera_cut = true
+	sortie = false
+	plan_sortie = false
+	foule.observer(live) # Public : l'image montrée (22 mètres, essai, arrêt de jeu).
+	_ambiance.observer(live) # Météo annoncée par le moteur : pluie décorative.
 	var scene: Dictionary = live.get("scene", {})
 	if scene.is_empty() or not scene.get("players", null) is Array:
 		_clear_presence()
@@ -338,29 +473,51 @@ func apply_frame(live: Dictionary) -> void:
 		if color != _team_colors[side]:
 			_team_colors[side] = color
 			colors_changed = true
+	# Maillots dessinés du club créé (clé `maillots`, absente des clubs existants) : même choix de tenue qu'en 2D.
+	var cle_maillots := Kit.cle_maillots(teams)
+	if cle_maillots != _cle_maillots:
+		_cle_maillots = cle_maillots
+		_equipes = teams.slice(0, 2) if not cle_maillots.is_empty() else []
+		colors_changed = true
 	if colors_changed:
 		# A home-colour change can also change the away contrast decision.
 		_refresh_kits()
 		Athlete.clear_palette()
+		JoueurV5.vider_palette()
 		for entry: Dictionary in _actors.values():
 			_recolor(entry.model, entry.side)
+			Tactique.colorer(entry.node, _kits[entry.side].marker)
 	_paused = live.get("paused", false) or live.get("finished", false) or live.get("atBreak", false)
+	_plan_large_direct = bool(live.get("finished", false)) or bool(live.get("atBreak", false))
+	_maj_plan_large()
 	var key := str(scene.get("key", ""))
 	# Pose tenue d'une liaison (mêlée liée) : relâchée au fait suivant (le ballon sort).
 	if not _tenues.is_empty() and key != _tenue_cle:
 		for tenue: Dictionary in _tenues.values():
 			tenue.lache = true
 	var new_action := key != _action_key
+	# Plaqueur et ruck : placés à leur place de contact dans la scène projetée.
+	scene = _impacts.observer(scene, new_action, _action_motion and not _paused and has_ball and _live_cadence == 1)
+	# Mêlée, sortie de mêlée, touche : places et postures de la phase (match_formations.gd).
+	_formations.preparer(scene, new_action)
+	# Sortie de mêlée : le ballon reste dans les mains du demi qui ramasse (ou du n° 8 détaché), au
+	# lieu de partir seul vers le point du fait, loin du paquet (match_formations.gd, DEMI_SORTIE).
+	if has_ball:
+		_carrier_id = _formations.porteur(_carrier_id)
 	var play_action := (_action_motion and not _paused and has_ball and _ball.visible
 		and not _action_key.is_empty() and not key.is_empty())
 	_action_key = key
 	if not play_action or new_action:
-		_stop_live_pass()
+		VueBallon._stop_live_pass(self)
 		_pass_plan = Pass.plan(scene) if play_action and _kind == "carry" else {}
 		_pass_elapsed = 0.0
 	_contact_plan = Contact.plan(scene) if not _paused and has_ball else {}
+	# Le plaqueur mis en scène (match_impacts.gd) est posé à sa place de contact dans la scène
+	# projetée : il arrive encore en courant, il n'empêche pas le crochet déclaré en début de course.
+	var plaqueur_en_course: bool = (_impacts.phase == "course"
+		and str(_contact_plan.get("opponent", "")) == _impacts.plaqueur)
 	var cut_allowed := (_action_motion and not _paused and _kind == "carry" and has_ball
-		and _contact_plan.is_empty() and _pass_plan.is_empty())
+		and (_contact_plan.is_empty() or plaqueur_en_course) and _pass_plan.is_empty())
 	var carry_cut := cut_allowed and _ball_attached and _carrier_id == previous_carrier
 	var declared_cut: Variant = scene.get("cut")
 	var cut_side := 0
@@ -375,9 +532,10 @@ func apply_frame(live: Dictionary) -> void:
 		if id.is_empty() or side not in [0, 1] or present.size() >= 30:
 			continue
 		present[id] = true
-		var target := _world(player)
+		var target: Vector3 = _formations.place(id, _world(player))
 		if not _actors.has(id):
-			_actors[id] = _make_actor(id, side, target)
+			_actors[id] = VueJoueurs._make_actor(self, id, side, target, int(player.get("slot", -1)))
+			Tactique.poser_repere(_actors[id].node, player, _kits[side].marker)
 		var entry: Dictionary = _actors[id]
 		entry.holding = id == _carrier_id
 		var can_cut: bool = carry_cut and entry.holding
@@ -393,14 +551,16 @@ func apply_frame(live: Dictionary) -> void:
 		if not (entry.target as Vector3).is_equal_approx(target):
 			var incoming: Vector3 = entry.velocity
 			if can_cut and incoming.is_zero_approx() and entry.cut_idle <= 0.3:
-				incoming = (entry.target - entry.from) / BLEND_SECONDS
+				incoming = (entry.target - entry.from) / float(entry.duree)
 			if entry.cut_beat < 0.0:
 				entry.cut_direction = Cut.direction(incoming, target - entry.node.position, BLEND_SECONDS) if can_cut else 0
 				entry.cut_plant.clear()
 			entry.cut_idle = 0.0
 			entry.from = entry.node.position
 			entry.target = target
-			entry.tangent = Motion.tangent(entry.velocity, target - entry.node.position, BLEND_SECONDS)
+			# Durée selon la distance : personne ne court plus vite qu'un sprint (Motion.ALLURE_MAX).
+			entry.duree = Motion.duree(entry.from, target)
+			entry.tangent = Motion.tangent(entry.velocity, target - entry.node.position, entry.duree)
 			entry.elapsed = 0.0
 		if entry.holding and cut_side != 0:
 			entry.cut_direction = cut_side
@@ -413,6 +573,7 @@ func apply_frame(live: Dictionary) -> void:
 			entry.velocity = Vector3.ZERO
 			entry.tangent = Vector3.ZERO
 			entry.elapsed = BLEND_SECONDS
+			entry.duree = BLEND_SECONDS
 			entry.cut_idle = BLEND_SECONDS
 			entry.feet.clear()
 			entry.grip = 1.0 if entry.holding else 0.0
@@ -427,13 +588,14 @@ func apply_frame(live: Dictionary) -> void:
 			_actors.erase(id)
 	if not _pass_plan.is_empty():
 		if new_action:
-			_stage_live_pass()
+			VueBallon._stage_live_pass(self)
 		elif not _actors.has(_pass_plan.passer) or not _actors.has(_pass_plan.receiver):
-			_stop_live_pass()
+			VueBallon._stop_live_pass(self)
 	if has_ball:
 		var next_target := _world(ball_data, 0.23)
 		var ball_changed := not _ball_target.is_equal_approx(next_target) or previous_carrier != _carrier_id
-		if not _ball.visible:
+		# Ballon qui réapparaît près du point visé : la caméra glisse jusqu'à lui ; loin, elle coupe.
+		if not _ball.visible and Vector2(next_target.x - _camera_focus.x, next_target.z - _camera_focus.z).length() > RETARD_MAX * (ACTION_TAILLE if _camera_mode == "action" else TV_TAILLE):
 			_camera_cut = true
 		# The first snapshot is a pose, not an invented pass from ground level.
 		_ball_attached = (_pass_plan.is_empty() and not _carrier_id.is_empty()
@@ -446,54 +608,131 @@ func apply_frame(live: Dictionary) -> void:
 			_ball_travel = 1.0 if _paused else 0.0
 		if _paused:
 			_ball_travel = 1.0
+			# Image posée (pause, entrée coupée d'un temps fort) : le ballon y est tout de suite. Sinon un geste
+			# annulé dans la même image (match_gestes.gd, cancel) ou l'image suivante le faisaient repartir de son
+			# ancienne place, derrière les poteaux du tir précédent, et la caméra le suivait sur une pelouse vide
+			# (film 1305c/film-2 image 0588, films du 26/11).
+			_ball.position = _ball_target
 		_ball.visible = true
 	else:
+		# Ballon absent de la scène : la caméra reste où elle est (pas de saut au centre du terrain).
 		_ball.visible = false
 		_ball_attached = false
+	mise_en_scene().observe(live, scene, new_action, _action_motion and not _paused and has_ball and _live_cadence == 1)
+	# Drop (gestes des lois) : ballon lâché des mains et frappé au rebond, avec ou sans bibliothèque d'animations.
+	if new_action and play_action and _live_cadence == 1 and scene.get("drop", false):
+		VueJoueurs._lancer_drop(self, scene)
+	elif new_action and play_action and _animations_adaptees != null and _live_cadence == 1:
+		VueJoueurs._gestes_du_fait(self, scene, previous_kind)
+	VueJoueurs._replacer_longs(self, new_action)
+
+
+## Temps (s) qu'il faut encore aux joueurs proches du ballon pour finir leur déplacement à
+## l'écran : la régie ne passe pas à l'action suivante avant (avec une échéance).
+func deplacement_restant(rayon: float = 25.0) -> float:
+	var reste := 0.0
+	var ballon := Vector2(_ball_target.x, _ball_target.z)
+	for id: String in _actors:
+		var entry: Dictionary = _actors[id]
+		if _is_pass_player(id) or mise_en_scene().stages(id) or (_choregraphie != null and _choregraphie.stages(id)) or _impacts.occupe(id):
+			continue
+		var target: Vector3 = entry.target
+		if Vector2(target.x, target.z).distance_to(ballon) > rayon:
+			continue
+		reste = maxf(reste, float(entry.duree) - float(entry.elapsed))
+	return reste
+
+
+## Régie des temps forts : mi-temps ou fin de match, plus rien à rejouer.
+func set_plan_large(on: bool) -> void:
+	if on:
+		finir_rejeu()
+	_plan_large_regie = on
+	_maj_plan_large()
+
+
+func _maj_plan_large() -> void:
+	var large := _plan_large_direct or _plan_large_regie
+	if large != _plan_large:
+		_plan_large = large
 		_camera_cut = true
-	if _gestes:
-		_gestes.observe(live, scene, new_action, _action_motion and not _paused and has_ball and _live_cadence == 1)
-	if new_action and play_action and _animations_adaptees != null and _live_cadence == 1:
-		_gestes_du_fait(scene, previous_kind)
 
 
-## Gestes adaptés déclenchés par le fait affiché (bibliothèque CD_MATCH_ANIMATIONS
-## seulement) : le joueur que le moteur met en avant frappe ou reçoit le ballon.
-## Le clip est calé pour que le contact du pied ou la prise tombe au départ ou à
-## l'arrivée du ballon. Sans le clip, rien ne change.
-func _gestes_du_fait(scene: Dictionary, previous_kind: String) -> void:
-	var kind := str(scene.get("kind", ""))
-	var possession := int(scene.get("possession", -1))
-	var featured := ""
-	for player: Dictionary in scene.get("players", []):
-		if player.get("featured", false) and int(player.get("side", -1)) == possession:
-			featured = str(player.get("id", ""))
-	if featured.is_empty() or not _actors.has(featured) or (_gestes != null and _gestes.stages(featured)):
+func plan_large() -> bool:
+	return _plan_large
+
+
+## Ralenti de présentation posé par la régie (essai) : 1 rend la vitesse réelle.
+func set_ralenti(facteur: float) -> void:
+	ralenti = clampf(facteur, 0.05, 1.0) if is_finite(facteur) else 1.0
+
+
+## Ralenti de l'essai (régie des temps forts) : enregistrer les poses montrées pendant ce temps fort.
+func enregistrer_rejeu(on: bool) -> void:
+	finir_rejeu()
+	_rejeu.activer(on)
+
+
+## Essai aplati à l'écran : la fenêtre du ralenti se cale sur cet instant (faux sans enregistrement).
+func reperer_rejeu() -> bool:
+	return _rejeu.reperer()
+
+
+## Rejoue la fin de l'action au ralenti (`vitesse` : part de la vitesse réelle), sous l'angle du
+## ralenti. Faux sans fenêtre enregistrée, en vue de dessus, au plan large ou pendant la sortie.
+func commencer_rejeu(vitesse: float = Rejeu.VITESSE) -> bool:
+	if not is_node_ready() or _camera_mode == "tactical" or _plan_large or sortie:
+		return false
+	# Poses de présentation retirées avant la capture de l'état d'avant (remis à la fin), puis reposées.
+	for id: String in _actors:
+		_plancher.restaurer(id, _actors[id])
+	_chute_physique.annuler()
+	var lance: bool = _rejeu.commencer(vitesse)
+	_poser_plancher()
+	return lance
+
+
+func rejeu_actif() -> bool:
+	return _rejeu.actif
+
+
+## Abrège le ralenti : l'état d'avant est remis aussitôt.
+func finir_rejeu() -> void:
+	if not _rejeu.actif:
 		return
-	var ball: Dictionary = scene.get("ball", {})
-	var origin: Variant = scene.get("origin")
-	match kind:
-		"goal", "miss", "kick":
-			# Pénalité, transformation, jeu au pied : le pied frappe quand le ballon part.
-			var cle := instant_geste("coup_de_pied")
-			jouer_geste(featured, "coup_de_pied", maxf(0.0, cle - 0.1), -1.0, true)
-		"kickoff", "drop22", "goalLine":
-			# Renvoi en drop : seulement si le moteur place le botteur au ballon.
-			var at: Dictionary = origin if origin is Dictionary else ball
-			var spot := _world(at)
-			if (_actors[featured].node as Node3D).position.distance_to(Vector3(spot.x, 0.0, spot.z)) < 3.0:
-				jouer_geste(featured, "drop", maxf(0.0, instant_geste("drop") - 0.1), -1.0, true)
-		"reception":
-			# Ballon haut après un jeu au pied : prise bras tendus ; sinon prise à hauteur de poitrine.
-			# Le clip s'arrête juste après la prise (la suite d'origine est une chute).
-			var nom := "reception_haute" if previous_kind in ["kick", "kickoff", "drop22", "goalLine", "touch"] else "reception"
-			var cle := instant_geste(nom)
-			jouer_geste(featured, nom, maxf(0.0, cle - 0.5), cle + 0.3)
+	_rejeu.finir()
+	# État d'avant remis (sans plancher) : le plancher repart de lui.
+	_plancher.oublier()
+	_poser_plancher()
+	rejeu_fini.emit()
+
+
+## Figurant (arbitre) enregistré et figé avec les joueurs pendant le ralenti.
+func inscrire_rejeu(noeud: Node3D, modele: Node3D, squelette: Skeleton3D) -> void:
+	_rejeu.inscrire(noeud, modele, squelette)
+
+
+## Contrôles du ralenti (régie, tests, match filmé).
+func rejeu_etat() -> Dictionary:
+	return {"actif": _rejeu.actif, "lecture": _rejeu.lecture, "duree_source": _rejeu.duree_source, "vitesse": _rejeu.vitesse,
+		"ecoule": _rejeu.ecoule, "hauteur_camera": _rejeu.hauteur_camera, "gene_angle": _rejeu.gene_angle, "retrait": _rejeu._retrait, "ecart_restitution": _rejeu.ecart_restitution,
+		"enregistre": _rejeu.enregistre, "poses": _rejeu.tampon.size(), "fenetre": _rejeu.clip.size()}
+
+## Mi-temps, fin de match : marche vers le tunnel (match_vue_joueurs.gd).
+func sortir_du_terrain(rapprocher: bool = false) -> void:
+	VueJoueurs.sortir_du_terrain(self, rapprocher)
+
+
+static func place_de_sortie(depuis: Vector3, camp: int) -> Vector3:
+	return VueJoueurs.place_de_sortie(depuis, camp)
 
 
 func set_camera(mode: String) -> void:
 	var selected := mode if mode in ["tactical", "action"] else "tv"
 	var changed := selected != _camera_mode
+	# Changement de caméra pendant le ralenti : il est abrégé (la vue reprend sous la caméra choisie).
+	if changed:
+		finir_rejeu()
 	_camera_mode = selected
 	if is_instance_valid(_camera) and (changed or not _camera_framed):
 		_fit_camera(0.0, true)
@@ -502,137 +741,50 @@ func set_camera(mode: String) -> void:
 
 
 func _process(delta: float) -> void:
+	dernier_delta = delta
+	_animer_foule(delta) # Le public vit en temps réel, même pendant le ralenti.
+	if _rejeu.actif:
+		_chute_physique.annuler()
+		# Ralenti de l'essai rejoué : la vue est suspendue, seules les poses enregistrées sont montrées ;
+		# à sa fin, l'état d'avant est remis tel quel. Le plancher vaut aussi pour les poses rejouées
+		# (interpolées entre deux images enregistrées).
+		for id: String in _actors:
+			_plancher.restaurer(id, _actors[id])
+		var encore: bool = _rejeu.lire(delta)
+		_poser_plancher()
+		if not encore:
+			rejeu_fini.emit()
+		return
+	# Ralenti de l'essai : tout ce que la vue anime avance moins vite (présentation seule).
+	delta *= ralenti
 	if not _pass_plan.is_empty():
 		_pass_elapsed = minf(_pass_plan.duration, _pass_elapsed + delta)
 	var preparation := smoothstep(0.0, Pass.PREP_SECONDS, _pass_elapsed)
-	if _gestes:
-		_gestes.advance(delta)
+	mise_en_scene().advance(delta)
 	if choregraphie_active():
 		_choregraphie.avancer(delta)
+	if _formations:
+		_formations.avancer(delta)
 	for id: String in _actors:
 		var entry: Dictionary = _actors[id]
-		var actor: Node3D = entry.node
-		var suivi: bool = _choregraphie != null and _choregraphie.stages(id)
-		var staged: bool = suivi or (_gestes != null and _gestes.stages(id))
-		if _gestes:
-			_gestes.restore(id, entry)
-		if entry.rig:
-			Presentation.restore_contact(entry.rig, entry.contact_base)
-			Cut.restore(entry.rig, entry.cut_pose)
-		var previous := actor.position
-		var previous_heading := actor.rotation.y
-		var in_pass := _is_pass_player(id)
-		if in_pass:
-			var staging: Dictionary = _pass_plan.staging[id]
-			actor.position = (staging.from as Vector3).lerp(staging.mark, preparation)
-			actor.rotation.y = lerp_angle(staging.heading, staging.facing, preparation)
-		elif suivi:
-			_choregraphie.place(id, actor)
-		elif staged:
-			_gestes.place(id, actor)
-		else:
-			if entry.elapsed >= BLEND_SECONDS:
-				entry.cut_idle = minf(BLEND_SECONDS, entry.cut_idle + delta)
-			entry.elapsed = minf(BLEND_SECONDS, float(entry.elapsed) + delta)
-		var progress: float = entry.elapsed / BLEND_SECONDS
-		var live_cut: bool = entry.cut_beat >= 0.0 and entry.cut_normal_speed
-		var oneshot: Dictionary = entry.get("geste", {})
-		if not in_pass and not staged and not oneshot.is_empty() and oneshot.ancre:
-			# Geste au sol ou sur place : le joueur reste où il est ; il rejoindra sa place ensuite.
-			entry.from = actor.position
-			entry.elapsed = 0.0
-			entry.velocity = Vector3.ZERO
-			entry.tangent = Vector3.ZERO
-		elif not in_pass and not staged:
-			var travel := Cut.live_travel(progress) if live_cut else progress
-			actor.position = Motion.position_at(entry.from, entry.target, entry.tangent, travel)
-			entry.velocity = ((actor.position - previous) / maxf(delta, 0.001) if live_cut
-				else Motion.velocity_at(entry.from, entry.target, entry.tangent, progress, BLEND_SECONDS))
-		var movement := actor.position - previous
-		var speed := movement.length() / maxf(delta, 0.001)
-		# Allure lissée : elle décide du port du ballon (deux mains ou sous le bras).
-		if delta > 0.0 and not _paused:
-			entry.allure = lerpf(float(entry.get("allure", 0.0)), minf(speed, 12.0), 1.0 - exp(-6.0 * delta))
-		var moving := speed > 0.035 and not _paused
-		if moving and not in_pass and not staged:
-			var change := angle_difference(actor.rotation.y, atan2(movement.x, movement.z))
-			actor.rotation.y += clampf(change, -7.2 * delta, 7.2 * delta)
-		var animation: AnimationPlayer = entry.animation
-		if animation and not oneshot.is_empty() and not _paused:
-			# Geste adapté : le clip avance au temps, pas à la distance parcourue.
-			if not oneshot.lance or animation.current_animation != oneshot.clip:
-				oneshot.lance = true
-				animation.play(oneshot.clip, 0.2)
-				animation.seek(float(oneshot.t), false)
-			animation.speed_scale = 1.0
-			animation.advance(delta)
-			oneshot.t = float(oneshot.t) + delta
-			if float(oneshot.t) >= float(oneshot.fin):
-				var suite: Array = oneshot.suite
-				entry.geste = {}
-				if not suite.is_empty():
-					var prochain: Array = suite[0] if suite[0] is Array else [suite[0]]
-					jouer_geste(id, str(prochain[0]), float(prochain[1]) if prochain.size() > 1 else 0.0, float(prochain[2]) if prochain.size() > 2 else -1.0, bool(oneshot.ancre), suite.slice(1))
-				else:
-					entry.pace = -1
-		elif animation:
-			var pose_moving := moving or live_cut
-			var clip: StringName
-			var stride := 4.0
-			if entry.adapted:
-				# Quatre paliers (marche, trot, course, sprint) au lieu de deux.
-				if moving or not live_cut:
-					entry.pace = _animations_adaptees.palier(speed, entry.pace) if moving else -1
-				var tier := maxi(int(entry.pace), 0)
-				entry.running = tier >= 2 and moving
-				clip = _animations_adaptees.clip(tier) if pose_moving else entry.idle
-				stride = _animations_adaptees.allure(tier)
-			else:
-				# Hysteresis avoids changing support on every small speed fluctuation.
-				if moving or not live_cut:
-					entry.running = speed > (2.5 if entry.running else 3.3) if moving else false
-				clip = (entry.run if entry.running else entry.walk) if pose_moving else entry.idle
-				stride = 1.6 if clip == entry.walk else 4.0
-			if not clip.is_empty() and animation.current_animation != clip:
-				animation.play(clip, 0.18)
-			# Frame-owned animation prevents an AnimationPlayer update from overwriting
-			# the hand contact after the pose solver has run.
-			animation.speed_scale = 1.0
-			# Advance by travelled distance; no minimum cadence while the root creeps.
-			var pose_delta := movement.length() / stride if pose_moving else delta
-			animation.advance(0.0 if _paused else pose_delta)
-		if entry.rig and not _paused:
-			if staged or not entry.get("geste", {}).is_empty():
-				entry.feet.clear()
-			elif not live_cut:
-				Presentation.support_feet(actor, entry.rig, entry.feet, speed, angle_difference(previous_heading, actor.rotation.y))
-			else:
-				entry.feet.clear()
-			var cut_progress := progress
-			if entry.cut_beat >= 0.0:
-				entry.cut_beat = minf(CUT_SECONDS, float(entry.cut_beat) + delta)
-				cut_progress = entry.cut_beat / CUT_SECONDS
-				if cut_progress >= 1.0:
-					entry.cut_beat = -1.0
-					entry.cut_direction = 0
-					entry.cut_plant.clear()
-			if entry.cut_direction != 0 and cut_progress < 1.0:
-				if live_cut:
-					Cut.apply_live(actor, entry.rig, entry.cut_direction, cut_progress, entry.cut_pose, entry.cut_plant)
-				else:
-					Cut.apply(actor, entry.rig, entry.cut_direction, cut_progress, entry.cut_pose, entry.cut_plant)
-	_update_contact(delta)
+		VueJoueurs.animer_acteur(self, id, entry, delta, preparation)
+	_impacts.avancer(delta)
+	VueBallon._update_contact(self, delta)
 	# Poses des pistes avant le ballon : les mains du porteur sont à leur place quand il y est mis.
 	if choregraphie_active():
 		_choregraphie.pose()
-	_update_ball(delta)
-	if _gestes:
-		_gestes.pose()
+	# Chute physique du plaqué : après les poses du corps, avant le ballon (il suit les mains).
+	_chute_physique.poser(delta)
+	VueBallon._update_ball(self, delta)
+	mise_en_scene().pose()
 	_poser_tenues(delta)
+	if _formations:
+		_formations.poser(delta)
 	# Resolve upper-body contact after every source-animation update and after the
 	# ball's continuous trajectory. A new receiver never pulls it across the pitch.
 	for id: String in _actors:
-		if _is_pass_player(id) or (_gestes != null and _gestes.stages(id)):
+		# Demi qui introduit en mêlée : il tient le ballon bas lui-même (match_formations.gd).
+		if _is_pass_player(id) or mise_en_scene().stages(id) or (_formations != null and _formations.tient_ballon(id)):
 			continue
 		var entry: Dictionary = _actors[id]
 		var actor: Node3D = entry.node
@@ -652,228 +804,104 @@ func _process(delta: float) -> void:
 				center = _ball.global_position
 				Presentation.hold_ball(actor, rig, center, entry.grip)
 			else:
-				_porter_ballon(id, entry, delta)
+				VueBallon._porter_ballon(self, id, entry, delta)
 		elif rig:
-			_bras_hors_ballon(id, entry)
+			VueBallon._bras_hors_ballon(self, id, entry)
+	_impacts.poser_ballon()
 	if not _pass_plan.is_empty() and _pass_elapsed >= _pass_plan.duration:
-		_stop_live_pass(true)
+		VueBallon._stop_live_pass(self, true)
 	# Repère au sol du ballon : seulement dans la vue de dessus, où le ballon est minuscule ;
 	# jamais dans les vues de retransmission (pas de cercle aux pieds du porteur).
 	_ball_marker.visible = _camera_mode == "tactical"
+	# Vue de dessus seulement : disques et numéros des joueurs, balise jaune du ballon.
+	Tactique.mettre_a_jour(_actors, _carrier_id, _camera_mode == "tactical")
+	_ball_beacon.visible = _camera_mode == "tactical" and _ball.visible
 	if _ball.visible:
 		_ball_marker.global_position = Vector3(_ball.global_position.x, 0.028, _ball.global_position.z)
-		_ball_marker.global_basis = Basis.IDENTITY
+		# Ballon tenu par un joueur : anneau plus grand et plus brillant ; au sol : anneau discret.
+		var tenu_en_main := not _carrier_id.is_empty() and _actors.has(_carrier_id)
+		_ball_marker.global_basis = Basis.IDENTITY.scaled(Vector3.ONE * (1.45 if tenu_en_main else 1.0))
+		((_ball_marker as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color("ffe680") if tenu_en_main else Color("e9bf5a")
+	# Poses définitives de l'image : enregistrées pour le ralenti de l'essai (une coupe le recommence).
+	# Plancher : dernière pose de l'image (après le ballon et les formations), enregistrée par le rejeu.
+	_poser_plancher()
+	# Puis les jambes des joueurs debout sortent du corps des joueurs couchés (ruck), à l'horizontale.
+	_plancher.degager(_actors, delta, _carrier_id, _ball if _ball_attached and _ball.visible else null)
+	# Et les joueurs debout ne se traversent plus entre eux (sauf mêlée et ballon porté, liés exprès).
+	var lies := _lies()
+	_plancher.separer(_actors, delta, lies, _carrier_id, _ball if _ball_attached and _ball.visible else null,
+		_formations.entiers() if _formations != null else {}, _demis_lies(lies))
+	# Enfin, les bras qui entrent dans le corps d'un autre sont tournés au coude ou à l'épaule ; aucun joueur
+	# n'est déplacé. Le ballon tenu suit les mains de son porteur.
+	var tenu: bool = _ball_attached and _ball.visible and _actors.has(_carrier_id) and _actors[_carrier_id].rig != null
+	var mains := Plancher.mains(_actors[_carrier_id].rig) if tenu else Vector3.ZERO
+	# Pistes du chorégraphe : le ballon suit sa piste près des mains du porteur, ses bras restent tels quels.
+	var garder := {}
+	if choregraphie_active():
+		for id: String in [str(_choregraphie.porteur()), _carrier_id]:
+			if not id.is_empty():
+				garder[id] = true
+	_plancher.rentrer_bras(_actors, garder)
+	if tenu:
+		_ball.global_position += Plancher.mains(_actors[_carrier_id].rig) - mains
+	_rejeu.enregistrer(delta, _camera_cut)
 	_fit_camera(delta, _camera_cut)
 	_camera_cut = false
 
-
-## Port du ballon par le porteur : deux mains (prise, passe proche, allure modérée) ou calé sous
-## le bras tourné vers la caméra (course lancée). Le ballon suit les poignets.
-const PORT_SOUS_LE_BRAS := 4.3     # allure (m/s) à partir de laquelle le ballon est calé sous le bras
-const PORT_APRES_PRISE := 0.5      # deux mains au moins pendant ce temps après la prise
-const PASSE_ARMEE := 0.42          # armé de la passe avant le lâcher, en secondes
-const PASSE_FIN := 0.3             # fin du geste de passe après le lâcher
-
-func _porter_ballon(id: String, entry: Dictionary, delta: float) -> void:
-	var actor: Node3D = entry.node
-	var swing := -1.0
-	var toward := 1.0
+## Joueurs liés dans une mêlée ou un ballon porté (contact voulu) : la séparation ne les écarte pas
+## entre eux, ils restent des obstacles pour les autres. 25/11/2026 : seuls les avants liés du paquet
+## et les deux demis tenus au tunnel, arrivés à leur place ; le demi qui ramasse à la sortie, l'arrière, le joueur qui
+## rejoint le ballon porté et ceux qui se replient après l'essai sont écartés des liés qu'ils frôlent.
+func _lies() -> Dictionary:
+	var lies := {}
+	if _formations != null and _formations.active() and str(_formations.formation.type) in ["melee", "sortie_melee"]:
+		var roles: Array = ["pack", "demi_intro", "demi_adverse"] if str(_formations.formation.type) == "melee" else ["pack"]
+		for id: String in _formations.formation.places:
+			# Lié une fois à sa place (posture prise) ; en course vers elle, il contourne les autres.
+			if str(_formations.formation.roles.get(id, "")) in roles and float(_formations.posture_de(id)[1]) > 0.0:
+				lies[id] = true
+			# 25/11/2026 (joueurs v5) : à la sortie, le demi encore accroupi de l'introduction reste lié
+			# le temps de se relever ; sinon la séparation l'éjectait du pilier (1 m) et le ballon suivait.
+			elif str(_formations.formation.type) == "sortie_melee" and str(_formations.posture_de(id)[0]) == "introduction" and float(_formations.posture_de(id)[1]) > 0.0:
+				lies[id] = true
+		# N° 8 qui se détache avec le ballon (rôle « n8_sortie ») : pas lié, il contourne la mêlée
+		# (match_formations.gd, CONTOUR_COTE) et la séparation l'écarte des paquets qu'il frôle.
+	var scene_gestes: RefCounted = mise_en_scene()
+	if str(scene_gestes.get("phase")) in ["maul", "essai_maul"] and scene_gestes.has_method("lie"):
+		for id: String in _actors:
+			if scene_gestes.lie(id):
+				lies[id] = true
 	if choregraphie_active():
-		var passe: Dictionary = _choregraphie.passe_de(id, 0.0, PASSE_ARMEE)
-		if not passe.is_empty():
-			swing = 1.0 - clampf((float(passe.t) - _choregraphie.temps) / PASSE_ARMEE, 0.0, 1.0)
-			toward = _cote_de(actor, str(passe.vers))
-	var voulu := 1.0 if swing < 0.0 and float(entry.get("allure", 0.0)) >= PORT_SOUS_LE_BRAS and float(entry.get("tenu", 0.0)) >= PORT_APRES_PRISE else 0.0
-	entry.tuck = move_toward(float(entry.get("tuck", 0.0)), voulu, delta * 3.0)
-	if float(entry.get("cote_ballon", 0.0)) == 0.0:
-		# Calé sous le bras tourné vers la caméra, choisi à la prise : le ballon reste visible.
-		var vers_camera := _camera.global_position - actor.global_position if is_instance_valid(_camera) else Vector3.BACK
-		entry.cote_ballon = 1.0 if actor.global_basis.x.dot(Vector3(vers_camera.x, 0.0, vers_camera.z)) >= 0.0 else -1.0
-	var tenue: Array = Presentation.carry_ball(actor, entry.rig, float(entry.grip), float(entry.tuck), float(entry.cote_ballon), swing, toward)
-	var possede: bool = _ball_attached and _carrier_id == id and not (_gestes != null and _gestes.owns_ball())
-	# Raccord en 0,2 s depuis la place donnée par la trajectoire (prise, passe reçue).
-	entry.porte = move_toward(float(entry.get("porte", 0.0)), 1.0 if possede else 0.0, delta * 5.0)
-	if possede and not _paused:
-		var w := smoothstep(0.0, 1.0, float(entry.porte))
-		_ball.global_position = _ball.global_position.lerp(tenue[0], w)
-		_ball.global_basis = _ball.global_basis.orthonormalized().slerp((tenue[1] as Basis).orthonormalized(), w)
+		for id: String in _actors:
+			if _choregraphie.stages(id) and str(_choregraphie.etat(id)) in ["melee", "maul"]:
+				lies[id] = true
+	return lies
 
 
-## Bras sans ballon : fin du geste de passe, ou mains tendues vers le ballon qui arrive.
-func _bras_hors_ballon(id: String, entry: Dictionary) -> void:
-	if not choregraphie_active():
-		return
-	var actor: Node3D = entry.node
-	var passe: Dictionary = _choregraphie.passe_de(id, PASSE_FIN, 0.0)
-	if not passe.is_empty():
-		var age: float = _choregraphie.temps - float(passe.t)
-		Presentation.pass_follow(actor, entry.rig, _cote_de(actor, str(passe.vers)), 1.0 - clampf(age / PASSE_FIN, 0.0, 1.0))
-		return
-	var prise: float = _choregraphie.reception_de(id, 0.45)
-	if prise > 0.0 and _ball.visible:
-		Presentation.reach_ball(actor, entry.rig, _ball.global_position, 1.0 - clampf((prise - _choregraphie.temps) / 0.45, 0.0, 1.0))
+## Liés de la mêlée qui ne sont pas des avants (demis tenus au tunnel) : la séparation sort leur buste
+## et leur tête de ceux des avants liés, sans bouger les paquets (match_plancher.gd, `separer`).
+func _demis_lies(lies: Dictionary) -> Dictionary:
+	var demis := {}
+	if _formations == null or not _formations.active() or str(_formations.formation.type) not in ["melee", "sortie_melee"]:
+		return demis
+	for id: String in lies:
+		if (_formations.formation.places as Dictionary).has(id) and str(_formations.formation.roles.get(id, "")) != "pack":
+			demis[id] = true
+	return demis
 
 
-## Côté (1 gauche, -1 droite, repère du joueur) où se trouve `autre`.
-func _cote_de(actor: Node3D, autre: String) -> float:
-	if not _actors.has(autre):
-		return 1.0
-	var local := actor.global_basis.inverse() * ((_actors[autre].node as Node3D).global_position - actor.global_position)
-	return 1.0 if local.x >= 0.0 else -1.0
+## Plancher de tous les joueurs (match_plancher.gd) ; le ballon tenu suit les mains relevées.
+func _poser_plancher() -> void:
+	for id: String in _actors:
+		var tenu: bool = _ball_attached and id == _carrier_id and _actors[id].rig != null
+		var mains := Plancher.mains(_actors[id].rig) if tenu else Vector3.ZERO
+		_plancher.poser(id, _actors[id])
+		if tenu:
+			_ball.global_position += Plancher.mains(_actors[id].rig) - mains
 
 
 func _is_pass_player(id: String) -> bool:
 	return not _pass_plan.is_empty() and (id == _pass_plan.passer or id == _pass_plan.receiver)
-
-
-func _stage_live_pass() -> void:
-	for id: String in [_pass_plan.passer, _pass_plan.receiver]:
-		if not _actors.has(id) or not is_instance_valid(_actors[id].rig):
-			_pass_plan.clear()
-			return
-	var release: Vector2 = _pass_plan.origin
-	var catch_point: Vector2 = _pass_plan.catch_point
-	_pass_plan.ball_from = _ball.global_position
-	_pass_plan.ball_basis = _ball.global_basis
-	_pass_plan.duration = Pass.LIVE_SECONDS if _live_cadence == 1 else Pass.FAST_LIVE_SECONDS
-	_pass_plan.staging = {}
-	_contact_plan.clear()
-	for id: String in [_pass_plan.passer, _pass_plan.receiver]:
-		var sending: bool = id == _pass_plan.passer
-		var point := release if sending else catch_point
-		var facing := catch_point - release if sending else release - catch_point
-		var entry: Dictionary = _actors[id]
-		_pass_plan.staging[id] = {"from": entry.node.position, "mark": Vector3(point.x - 50.0, 0.0, point.y - 35.0),
-			"heading": entry.node.rotation.y, "facing": atan2(facing.x, facing.y)}
-		entry.elapsed = 0.0
-		entry.tangent = Vector3.ZERO
-		entry.velocity = Vector3.ZERO
-		entry.feet.clear()
-		entry.grip = 0.0
-
-
-func _stop_live_pass(completed: bool = false) -> void:
-	if _pass_plan.is_empty():
-		return
-	for id: String in [_pass_plan.passer, _pass_plan.receiver]:
-		if _actors.has(id):
-			_actors[id].from = _actors[id].node.position
-	if not completed:
-		_ball_from = _ball.global_position
-		_ball_from_basis = _ball.global_basis
-		_ball_travel = 0.0
-	_pass_plan.clear()
-	_pass_elapsed = 0.0
-
-
-func _update_live_pass() -> bool:
-	var passer: Dictionary = _actors[_pass_plan.passer]
-	var receiver: Dictionary = _actors[_pass_plan.receiver]
-	var passer_anchor := Presentation.ball_anchor(passer.node, passer.rig)
-	if _pass_elapsed < Pass.PREP_SECONDS:
-		var preparation := smoothstep(0.0, Pass.PREP_SECONDS, _pass_elapsed)
-		_ball.global_position = (_pass_plan.ball_from as Vector3).lerp(passer_anchor, preparation)
-		_ball.global_basis = (_pass_plan.ball_basis as Basis).slerp(passer.node.global_basis, preparation)
-		Pass.pose(passer.node, passer.rig, _ball.global_position, preparation, passer.contact_base)
-		return true
-	var progress := inverse_lerp(Pass.PREP_SECONDS, _pass_plan.duration, _pass_elapsed)
-	var sample := Pass.sample(progress, passer_anchor,
-		Presentation.ball_anchor(receiver.node, receiver.rig))
-	if sample.is_empty():
-		_stop_live_pass()
-		return false
-	_ball.global_position = sample.ball
-	_ball.global_basis = receiver.node.global_basis if sample.stage == "received" else passer.node.global_basis
-	Pass.pose(passer.node, passer.rig, sample.passer_target, sample.passer_weight, passer.contact_base)
-	Pass.pose(receiver.node, receiver.rig, sample.receiver_target, sample.receiver_weight, receiver.contact_base)
-	if _pass_elapsed >= _pass_plan.duration:
-		_ball_attached = true
-		_ball_travel = 1.0
-		receiver.grip = 1.0
-	return true
-
-
-func _update_contact(delta: float) -> void:
-	var carrier: String = _contact_plan.get("carrier", "")
-	var opponent: String = _contact_plan.get("opponent", "")
-	var active := _ball_attached and _actors.has(carrier) and _actors.has(opponent)
-	var strength := 0.0
-	if active:
-		strength = Contact.strength(_actors[carrier].node.position, _actors[opponent].node.position)
-	for id: String in _actors:
-		var entry: Dictionary = _actors[id]
-		# Clear immediately on an excluded action/pause/removal; fade only within
-		# the same eligible geometry. A stale pair must never keep an actor posed.
-		if not active or id not in [carrier, opponent]:
-			entry.contact_weight = 0.0
-			continue
-		entry.contact_weight = minf(strength, move_toward(float(entry.contact_weight), strength, delta * 5.0))
-	if not active: return
-	# Apply the carrier first so the opponent reads the same current chest pose,
-	# irrespective of insertion order in the transmitted presence list.
-	for id: String in [carrier, opponent]:
-		var entry: Dictionary = _actors[id]
-		var other: Dictionary = _actors[opponent if id == carrier else carrier]
-		if entry.rig and other.rig:
-			Presentation.brace_contact(entry.node, entry.rig, other.node, other.rig, entry.contact_weight, id == carrier, entry.contact_base)
-
-
-func _update_ball(delta: float) -> void:
-	if choregraphie_active():
-		_ball_des_pistes()
-		return
-	if not _ball.visible:
-		return
-	if _gestes != null and _gestes.owns_ball():
-		return
-	if not _pass_plan.is_empty() and _update_live_pass():
-		return
-	_ball_travel = minf(1.0, _ball_travel + delta / BLEND_SECONDS)
-	if not _carrier_id.is_empty() and _actors.has(_carrier_id) and _actors[_carrier_id].rig:
-		var entry: Dictionary = _actors[_carrier_id]
-		var anchor := Presentation.ball_anchor(entry.node, entry.rig)
-		if _ball_travel >= 1.0:
-			_ball_attached = true
-		_ball.global_position = anchor if _ball_attached else _ball_from.lerp(anchor, _ball_travel)
-		_ball.global_basis = entry.node.global_basis if _ball_attached else _ball_from_basis.slerp(entry.node.global_basis, _ball_travel)
-	else:
-		_ball_attached = false
-		_ball.position = _ball_from.lerp(_ball_target, _ball_travel)
-		# Seuls les coups de pied existants utilisent cet arc générique.
-		if _kind in ["kick", "goal", "miss", "kickoff", "drop22", "goalLine"]:
-			_ball.position.y += sin(_ball_travel * PI) * minf(6.0, _ball_from.distance_to(_ball_target) * 0.18)
-
-
-## Ballon des pistes : dans les mains de son porteur, sinon sur sa trajectoire (passe,
-## ballon au sol, aplati).
-func _ball_des_pistes() -> void:
-	_ball.visible = true
-	var porteur: String = _choregraphie.porteur()
-	_carrier_id = porteur
-	for id: String in _actors:
-		_actors[id].holding = id == porteur
-	var tenu: bool = not porteur.is_empty() and _actors.has(porteur) and _actors[porteur].rig and _choregraphie.etat(porteur) != "aplati"
-	var vise: Vector3 = _choregraphie.ballon_piste()
-	if tenu:
-		var entry: Dictionary = _actors[porteur]
-		vise = Presentation.ball_anchor(entry.node, entry.rig)
-		_ball.global_basis = (entry.node as Node3D).global_basis
-	# Changement de source (prise, lâcher, ramassage, aplati) : le ballon rejoint la nouvelle
-	# source en 0,2 s depuis sa place à l'écran, jamais d'un bond.
-	var source := porteur + ("|tenu" if tenu else "|piste")
-	if _choregraphie.coupe_ballon:
-		# Coupe sur une remise en jeu formée : le ballon est déjà à sa place.
-		_choregraphie.coupe_ballon = false
-		_choregraphie.source_ballon = source
-		_choregraphie.source_depuis = _choregraphie.temps - 1.0
-		_choregraphie.source_de = vise
-	if source != _choregraphie.source_ballon:
-		_choregraphie.source_ballon = source
-		_choregraphie.source_depuis = _choregraphie.temps
-		_choregraphie.source_de = _ball.global_position
-	var k := smoothstep(0.0, 0.2, _choregraphie.temps - _choregraphie.source_depuis)
-	_ball.global_position = (_choregraphie.source_de as Vector3).lerp(vise, k)
-	_ball_attached = tenu and k >= 1.0
 
 
 func set_quality(profile: String) -> void:
@@ -890,65 +918,46 @@ func set_quality(profile: String) -> void:
 		_rendu.appliquer()
 
 
+## Caméra suivie (match_vue_camera.gd).
 func _fit_camera(delta: float = 0.0, cut: bool = false) -> void:
-	if not is_instance_valid(_camera):
-		return
-	_camera_framed = true
-	if _camera_mode != "tactical":
-		var desired := _ball.global_position if _ball.visible else Vector3.ZERO
-		if cut:
-			_camera_focus = desired
-		else:
-			_camera_focus = _camera_focus.lerp(desired, 1.0 - exp(-5.0 * delta))
-			# Bound the follow delay during a long authored pass; the ball must
-			# stay in the comfortable middle area even at the in-goal corners.
-			var lag := _camera_focus - desired
-			_camera_focus = desired + lag.limit_length(3.0 if _camera_mode == "action" else 8.0)
-		var offset := ACTION_OFFSET if _camera_mode == "action" else TV_OFFSET
-		var look := _camera_focus
-		var size := ACTION_TAILLE if _camera_mode == "action" else TV_TAILLE
-		var wide := size
-		var screen := get_viewport().get_visible_rect().size
-		if _cadrage:
-			# Pendant un temps fort : l'action est cadrée de près, le ballon toujours dans le champ.
-			var close: Array = _cadrage.frame_camera(look, size, offset, screen.x / maxf(screen.y, 1.0), _camera_mode, delta, cut)
-			look = close[0]
-			size = close[1]
-			offset = close[2]
-		if _gestes:
-			# Pendant un geste : rapprochement amorti (et léger pivot lent en TV), puis retour.
-			var framed: Array = _gestes.frame_camera(look, size, offset, screen.x / maxf(screen.y, 1.0), _camera_mode, delta)
-			look = framed[0]
-			size = framed[1]
-			offset = framed[2]
-			if _cadrage:
-				# Temps fort : le cadrage du geste garde lui aussi le ballon dans le champ.
-				look = _cadrage.garder_ballon(look, size, offset, screen.x / maxf(screen.y, 1.0))
-		# Jamais de champ dégénéré, quel que soit le recadrage.
-		if not is_finite(size) or size < 2.0 or not look.is_finite() or not offset.is_finite():
-			look = _camera_focus
-			size = wide
-			offset = ACTION_OFFSET if _camera_mode == "action" else TV_OFFSET
-		_camera.position = look + offset
-		_camera.look_at(look)
-		_camera.size = size
-		return
-	if _gestes:
-		_gestes.reset_framing()
-	_camera_focus = Vector3.ZERO
-	_camera.position = Vector3(0, 150, 5)
-	_camera.look_at(Vector3.ZERO)
-	var viewport_size := get_viewport().get_visible_rect().size
-	if viewport_size.y <= 0:
-		return
-	var aspect := viewport_size.x / viewport_size.y
-	var half_height := 0.0
-	# Tactical retains the entire pitch and its five-metre presentation apron.
-	for x in [-56.0, 56.0]:
-		for z in [-41.0, 41.0]:
-			var point := _camera.to_local(Vector3(x, 0, z))
-			half_height = maxf(half_height, maxf(absf(point.y), absf(point.x) / aspect))
-	_camera.size = maxf(half_height * 2.16, 88.0)
+	VueCamera._fit_camera(self, delta, cut)
+
+
+func offset_suivi(base: Vector3, profondeur: float, largeur: float = NAN) -> Vector3:
+	return VueCamera.offset_suivi(self, base, profondeur, largeur)
+
+
+func pose_camera(look: Vector3, size: float, offset: Vector3) -> Array:
+	return VueCamera.pose_camera(self, look, size, offset)
+
+
+## Bornes de visée et poteaux (match_vue_visee.gd).
+func borner_pivot(look: Vector3, offset: Vector3, suivi: Vector3) -> Vector3:
+	return VueVisee.borner_pivot(look, offset, suivi)
+
+
+func borner_visee(look: Vector3, limites: Vector2 = VueVisee.VISEE_GESTE) -> Vector3:
+	return VueVisee.borner_visee(look, limites)
+
+
+func poteau_entre(depart: Vector3, arrivee: Vector3, m: float = VueVisee.POTEAU_MARGE) -> bool:
+	return VueVisee.poteau_entre(depart, arrivee, m)
+
+
+func poteau_masque(look: Vector3, size: float, offset: Vector3, marge: float = VueVisee.POTEAU_MARGE) -> bool:
+	return VueVisee.poteau_masque(self, look, size, offset, marge)
+
+
+func contournement_poteaux(look: Vector3, size: float, offset: Vector3) -> float:
+	return VueVisee.contournement_poteaux(self, look, size, offset)
+
+
+func poteau_premier_plan(look: Vector3, size: float, offset: Vector3, relache: float = 0.0) -> bool:
+	return VueVisee.poteau_premier_plan(self, look, size, offset, relache)
+
+
+func regroupement() -> Array[Vector3]:
+	return VueVisee.regroupement(self)
 
 
 func _world(point: Dictionary, height: float = 0.0) -> Vector3:
@@ -963,469 +972,68 @@ func _clear_presence() -> void:
 	_ball.visible = false
 	_carrier_id = ""
 	_action_key = ""
-	if _gestes:
-		_gestes.cancel()
+	mise_en_scene().cancel()
 	_pass_plan.clear()
 	_pass_elapsed = 0.0
 	_contact_plan = {}
+	_impacts.annuler()
 	_ball_attached = false
+	# Scène vide : plus rien à suivre, la caméra revient au centre du terrain.
+	_camera_focus = Vector3.ZERO
 	_camera_cut = true
 	_fit_camera(0.0, true)
 
-
-func _make_actor(id: String, side: int, target: Vector3) -> Dictionary:
-	var actor := Node3D.new()
-	actor.name = "Athlete_" + id.validate_node_name()
-	_players.add_child(actor)
-	actor.position = target
-	actor.rotation.y = PI * 0.5 if side == 0 else -PI * 0.5
-	# Aucun repère au sol (anneau aux couleurs de l'équipe) : retiré à la demande de Léo
-	# (12 novembre 2026), « ça fait pas réaliste ». Les maillots suffisent à distinguer les équipes.
-	var model := _athlete_scene.instantiate() as Node3D
-	actor.add_child(model)
-	model.set_meta("athlete_id", id)
-	# Imported source contains a 100x mesh transform; calibrate its real rest bounds.
-	var bounds := _model_bounds(model, model)
-	if bounds.size.y > 0.001:
-		var calibration := 1.9 / bounds.size.y
-		model.scale = Vector3.ONE * calibration
-		model.position.y = -bounds.position.y * calibration
-	Athlete.prepare(model)
-	_recolor(model, side)
-	if _rendu:
-		_rendu.equiper_joueur(actor)
-	var squelette := Presentation.rig_for(model)
-	if squelette:
-		squelette.set_meta("repos_relatif", actor.global_basis.inverse() * squelette.global_basis)
-	var animation := _find_animation(model)
-	var idle := StringName()
-	var run := StringName()
-	var walk := StringName()
-	var adapted := false
-	if animation:
-		animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		for clip: StringName in animation.get_animation_list():
-			if str(clip).ends_with("Man_Idle"):
-				idle = clip
-				animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-			if str(clip).ends_with("Man_Run"):
-				run = clip
-				animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-			if str(clip).ends_with("Man_Walk"):
-				walk = clip
-				animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-		if _animations_adaptees and _animations_adaptees.equiper(animation):
-			adapted = true
-			idle = _animations_adaptees.repos()
-		if not idle.is_empty():
-			animation.play(idle)
-	return {"node": actor, "model": model, "side": side, "from": target, "target": target,
-		"elapsed": BLEND_SECONDS, "velocity": Vector3.ZERO, "tangent": Vector3.ZERO, "running": false,
-		"feet": {}, "cut_direction": 0, "cut_idle": BLEND_SECONDS, "cut_beat": -1.0, "cut_normal_speed": false, "cut_pose": {}, "cut_plant": {},
-		"contact_base": {}, "contact_weight": 0.0,
-		"animation": animation, "idle": idle, "run": run, "walk": walk, "adapted": adapted, "pace": -1, "geste": {}, "rig": Presentation.rig_for(model), "holding": false, "grip": 0.0,
-		"allure": 0.0, "tenu": 0.0, "tuck": 0.0, "cote_ballon": 0.0, "porte": 0.0}
-
-
+## Joueurs (match_vue_joueurs.gd) : aussi utilisés par l'arbitre et le chorégraphe.
 func _model_bounds(node: Node3D, origin: Node3D) -> AABB:
-	var result := AABB()
-	var found := false
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
-		var mesh := child as MeshInstance3D
-		var relative := origin.global_transform.affine_inverse() * mesh.global_transform
-		var part: AABB = relative * mesh.get_aabb()
-		result = result.merge(part) if found else part
-		found = true
-	return result
+	return VueJoueurs._model_bounds(node, origin)
 
 
 func _find_animation(node: Node) -> AnimationPlayer:
-	for child: Node in node.get_children():
-		if child is AnimationPlayer:
-			return child
-		var nested := _find_animation(child)
-		if nested:
-			return nested
-	return null
+	return VueJoueurs._find_animation(node)
 
 
 func _refresh_kits() -> void:
-	_kits = Kit.resolve(_team_colors)
+	_kits = Kit.resolve(_team_colors) if _equipes.is_empty() else Kit.resolve_clubs(_team_colors, _equipes)
 
 
 func alternative_kit_colors() -> Array[Color]:
-	if _kits.size() != 2 or _kits[1].shirt == _team_colors[1]:
+	if _kits.size() != 2 or _kits[1].shirt == _team_colors[1] or str(_kits[1].get("cle", "")) == "domicile":
 		return []
 	return [_kits[0].shirt, _kits[1].shirt]
 
 
 func _recolor(model: Node3D, side: int) -> void:
+	if model.has_meta("joueur_v5"):
+		JoueurV5.habiller(model, _kits[side])
+		return
 	Athlete.dress(model, _kits[side], str(model.get_meta("athlete_id", "")))
 
-func _build_environment() -> void:
-	var environment := WorldEnvironment.new()
-	var settings := Environment.new()
-	settings.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("6b7d89")
-	sky_material.sky_horizon_color = Color("d7dcd8")
-	sky_material.ground_bottom_color = Color("29383a")
-	sky_material.ground_horizon_color = Color("c5cfca")
-	sky.sky_material = sky_material
-	settings.sky = sky
-	settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	settings.ambient_light_color = Color("c6cfd1")
-	settings.ambient_light_energy = 0.43
-	settings.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	environment.environment = settings
-	add_child(environment)
-	var sun := DirectionalLight3D.new()
-	_sun = sun
-	# Neutral art lighting, not an assertion about the match's time or weather.
-	sun.rotation_degrees = Vector3(-57, -24, 0)
-	sun.light_color = Color("fff6e9")
-	sun.light_energy = 0.92
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 230
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.shadow_bias = 0.035
-	sun.shadow_normal_bias = 0.14
-	add_child(sun)
+
+## Public du stade (19/11/2026) : état de la foule tiré des images montrées, rendu par les matières
+## des spectateurs. Parts de tribus et de tenues aux couleurs des clubs.
+const FOULE_SHADER := "res://shaders/foule.gdshader"
+const Foule = preload("res://match_foule.gd")
+var foule: Foule = Foule.new()
+## Composition du public construite (contrôle, tests) : spectateurs par tribu, tenues aux couleurs.
+var foule_compte := {"total": 0, "domicile": 0, "visiteurs": 0, "neutres": 0, "tenues": 0}
+## Têtes des spectateurs (repère de la vue), gardées pour les contrôles de cadrage : le pilote
+## graphique factice (--headless) ne conserve pas les transformations des MultiMesh.
+var foule_tetes := PackedVector3Array()
+var _foule_matieres: Array[ShaderMaterial] = []
+const Ambiance = preload("res://match_ambiance.gd")
+var _ambiance: Ambiance
+## Posé par la régie des temps forts : plan d'essai joué, essai pas encore aplati à l'écran.
+var essai_attendu_regie := false
 
 
-func _material(color: Color, unshaded: bool = false) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.95
-	if unshaded:
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	return material
-
-
-func _box(size: Vector3, position_: Vector3, material: Material, parent: Node3D = self) -> MeshInstance3D:
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mesh.mesh = box
-	mesh.material_override = material
-	mesh.position = position_
-	if size.y < 0.1:
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mesh)
-	return mesh
-
-
-func _build_ground() -> void:
-	var first_child := get_child_count()
-	var dark := _material(Color("202b2c"))
-	_box(Vector3(220, 0.4, 180), Vector3(0, -0.45, 0), dark).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_box(Vector3(135, 0.2, 96), Vector3(0, -0.2, 0), _material(Color("464c49"))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_box(Vector3(118, 0.1, 80), Vector3(0, -0.09, 0), _material(Color("284c31"))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# One original shader, no external texture or time-dependent grass noise.
-	var grass := ShaderMaterial.new()
-	_grass = grass
-	grass.shader = load("res://shaders/stadium_surface.gdshader") as Shader
-	_box(Vector3(110, 0.12, 70), Vector3(0, -0.07, 0), grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var paint := _material(Color("efefdf"))
-	for z in [-35.0, 35.0]:
-		_box(Vector3(110, 0.018, 0.16), Vector3(0, 0.008, z), paint)
-	for x in [-55.0, -50.0, -28.0, 0.0, 28.0, 50.0, 55.0]:
-		_box(Vector3(0.16, 0.018, 70), Vector3(x, 0.008, 0), paint)
-	for x in [-45.0, -10.0, 10.0, 45.0]:
-		for z in range(-32, 33, 8):
-			_box(Vector3(0.13, 0.018, 3), Vector3(x, 0.009, z), paint)
-	for z in [-30.0, -20.0, 20.0, 30.0]:
-		for x in range(-45, 46, 10):
-			_box(Vector3(3, 0.018, 0.13), Vector3(x, 0.009, z), paint)
-	for x in [-50.0, 50.0]:
-		for z in [-2.8, 2.8]:
-			_box(Vector3(0.17, 12, 0.17), Vector3(x, 6, z), paint)
-			_box(Vector3(0.42, 1.6, 0.42), Vector3(x, 0.8, z), _material(Color("263b49")))
-		_box(Vector3(0.17, 0.17, 5.6), Vector3(x, 3, 0), paint)
-	for x in [-50.0, 50.0]:
-		for z in [-35.0, 35.0]:
-			_box(Vector3(0.07, 1.4, 0.07), Vector3(x, 0.7, z), paint)
-			_box(Vector3(0.48, 0.3, 0.025), Vector3(x + 0.2, 1.3, z), _material(Color("e1ba66")))
-	# Le rendu moderne projette les ombres de contact sur ces seuls éléments.
-	for index in range(first_child, get_child_count()):
-		if get_child(index) is MeshInstance3D:
-			_ground_meshes.append(get_child(index))
-
-
-func _build_stadium() -> void:
-	# Generic architecture, deliberately unrelated to a named real-world stadium.
-	var concrete := _material(Color("545c5d"))
-	var anthracite := _material(Color("202c33"))
-	var ivory := _material(Color("a9b1a9"))
-	var roof := _material(Color("4d6067"))
-	var steel := _material(Color("7f9195"))
-	var seat := _material(Color("374e57"))
-	var aisle := _material(Color("a99e7c"))
-	var lamp := _material(Color("e8dec2"), true)
-	var spectator_positions: Array[Vector3] = []
-	var spectator_rotations: Array[float] = []
-	var seat_transforms: Array[Transform3D] = []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 271828 # Local visual randomness must never consume engine RNG.
-	for side in [-1.0, 1.0]:
-		# Eight separated bays, readable aisles and recessed entrances.
-		for bay in 8:
-			var center := -56.0 + bay * 16.0
-			for row in 10:
-				var height := 0.65 + row * 0.74
-				var z: float = side * (46.0 + row * 1.24)
-				_venue_box(Vector3(14.1, height, 1.24), Vector3(center, height * 0.5, z), concrete)
-				_venue_box(Vector3(14.1, 0.08, 0.17), Vector3(center, height + 0.05, z - side * 0.55), ivory)
-				for place in 20:
-					var x := center - 6.65 + place * 0.7
-					var sitting := Vector3(x, height + 0.43, z)
-					seat_transforms.append(Transform3D(Basis().rotated(Vector3.UP, PI if side > 0 else 0), sitting))
-					if rng.randf() > 0.22:
-						spectator_positions.append(sitting + Vector3(rng.randf_range(-0.06, 0.06), 0.05, 0.08 * side))
-						spectator_rotations.append(PI if side > 0 else 0.0)
-			# Recesses remain behind seating, no spurious actors in the technical area.
-			_venue_box(Vector3(2.1, 2.6, 1.4), Vector3(center + 8, 1.2, side * 45.6), anthracite)
-			for stair in 20:
-				var height := 0.32 + stair * 0.37
-				_venue_box(Vector3(1.6, height, 0.62), Vector3(center + 8, height * 0.5, side * (45.7 + stair * 0.62)), concrete)
-				_venue_box(Vector3(1.6, 0.025, 0.1), Vector3(center + 8, height + 0.02, side * (45.42 + stair * 0.62)), aisle)
-			_venue_beam(Vector3(center + 8, 2.4, side * 47), Vector3(center + 8, 8.2, side * 56.8), 0.07, steel)
-		# Continuous rear concourse and a restrained floating canopy.
-		_venue_box(Vector3(132, 8.8, 1.0), Vector3(0, 4.2, side * 60.4), anthracite)
-		_venue_box(Vector3(132, 0.28, 5.5), Vector3(0, 8.7, side * 59), concrete)
-		_venue_box(Vector3(133, 0.38, 8.5), Vector3(0, 12.4, side * 59.1), roof)
-		_venue_box(Vector3(133, 0.65, 0.22), Vector3(0, 12.3, side * 54.8), anthracite)
-		_venue_box(Vector3(132, 0.09, 0.11), Vector3(0, 11.99, side * 54.67), lamp)
-		for x in range(-64, 65, 16):
-			_venue_box(Vector3(0.22, 12.4, 0.22), Vector3(x, 6.1, side * 61), steel)
-			_venue_beam(Vector3(x, 9.5, side * 61), Vector3(x, 12.1, side * 54.8), 0.15, steel)
-			_venue_box(Vector3(0.1, 0.18, 8.4), Vector3(x, 12.7, side * 59.1), steel)
-		# Original perimeter boards, not real sponsors or fictional attendance.
-		for board in 8:
-			var x := -56.0 + board * 16.0
-			_venue_box(Vector3(15.5, 1.05, 0.22), Vector3(x, 0.58, side * 41.2), anthracite)
-			_venue_box(Vector3(15.5, 0.06, 0.24), Vector3(x, 1.13, side * 41.2), ivory)
-			_stadium_advert(Vector3(x, 0.65, side * 41.04), PI if side > 0 else 0.0)
-		# Modest end terraces leave both in-goals unobstructed.
-		for row in 7:
-			var height := 0.65 + row * 0.72
-			var x: float = side * (65.2 + row * 1.25)
-			_venue_box(Vector3(1.25, height, 85), Vector3(x, height * 0.5, 0), concrete)
-			_venue_box(Vector3(0.15, 0.07, 85), Vector3(x - side * 0.54, height + 0.04, 0), ivory)
-			for place in 112:
-				var z := -41.6 + place * 0.75
-				if place % 28 < 3:
-					continue
-				var sitting := Vector3(x, height + 0.43, z)
-				seat_transforms.append(Transform3D(Basis().rotated(Vector3.UP, -side * PI * 0.5), sitting))
-				if rng.randf() > 0.3:
-					spectator_positions.append(sitting)
-					spectator_rotations.append(-side * PI * 0.5)
-		_venue_box(Vector3(0.4, 1.1, 87), Vector3(side * 74, 5.3, 0), anthracite)
-		_venue_box(Vector3(0.14, 0.12, 87), Vector3(side * 73.8, 5.9, 0), steel)
-		for z in [-22.0, 22.0]:
-			_venue_box(Vector3(0.22, 1.05, 21), Vector3(side * 60.1, 0.58, z), anthracite)
-		# Empty technical shelters are architecture, not invented staff/substitutes.
-		_venue_box(Vector3(11.5, 0.14, 2.2), Vector3(side * 18, 2.2, 43.1), ivory)
-		_venue_box(Vector3(11.5, 2.2, 0.18), Vector3(side * 18, 1.1, 44.1), anthracite)
-		for x in [-5.6, 5.6]:
-			_venue_box(Vector3(0.12, 2.2, 2.2), Vector3(side * 18 + x, 1.1, 43.1), steel)
-	# Four compact light heads. No expensive spotlights, GI or volumetric effects.
-	for x in [-62.0, 62.0]:
-		for z in [-43.5, 43.5]:
-			_venue_box(Vector3(0.24, 18, 0.24), Vector3(x, 9, z), steel)
-			_venue_box(Vector3(3.7, 1.1, 0.38), Vector3(x, 18, z), anthracite)
-			for bulb in 5:
-				_venue_box(Vector3(0.49, 0.58, 0.06), Vector3(x - 1.4 + bulb * 0.7, 18.03, z - signf(z) * 0.22), lamp)
-	var seat_mesh := BoxMesh.new()
-	seat_mesh.size = Vector3(0.52, 0.55, 0.43)
-	_instance_batch("VenueSeats", seat_mesh, seat, seat_transforms)
-	_build_spectators(spectator_positions, spectator_rotations, rng)
-	_venue_box(Vector3(43, 3.8, 0.24), Vector3(0, 10.6, -54.8), anthracite)
-	_build_club_branding()
-
-
-func _build_club_branding() -> void:
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = quad
-	batch.instance_count = 1 # The stadium fascia carries the managed club crest.
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = 0.1
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	_club_branding = MultiMeshInstance3D.new()
-	_club_branding.name = "ManagedClubCrests"
-	_club_branding.multimesh = batch
-	_club_branding.material_override = material
-	_club_branding.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_club_branding)
-	_update_club_branding()
-
-
-func _update_club_branding() -> void:
-	_club_branding.visible = _club_crest != null
-	var material := _club_branding.material_override as StandardMaterial3D
-	material.albedo_texture = _club_crest
-	if _club_crest == null:
-		return
-	var aspect := float(_club_crest.get_width()) / maxf(1.0, _club_crest.get_height())
-	var height := minf(2.9, 12.0 / maxf(aspect, 0.01))
-	_club_branding.multimesh.set_instance_transform(0,
-		Transform3D(Basis.from_scale(Vector3(height * aspect, height, 1.0)), Vector3(0, 10.6, -54.6)))
-
-
-func _stadium_advert(position_: Vector3, yaw: float) -> void:
-	var label := Label3D.new()
-	label.text = "RUGBY LEGACY 27"
-	label.font = load(STADIUM_FONT) as Font
-	label.font_size = 48
-	label.pixel_size = 0.017
-	label.position = position_
-	label.rotation.y = yaw
-	label.modulate = Color("e5e3d5")
-	label.outline_size = 0
-	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(label)
-
-
-func _venue_box(size: Vector3, position_: Vector3, material: Material, basis: Basis = Basis.IDENTITY) -> void:
-	var key := material.get_instance_id()
-	if not _venue_batches.has(key):
-		_venue_batches[key] = {"material": material, "transforms": []}
-	_venue_batches[key].transforms.append(Transform3D(basis * Basis.from_scale(size), position_))
-
-
-func _venue_beam(from: Vector3, to: Vector3, width: float, material: Material) -> void:
-	var delta := to - from
-	_venue_box(Vector3(width, delta.length(), width), (from + to) * 0.5, material, Basis(Quaternion(Vector3.UP, delta.normalized())))
-
-
-func _flush_venue_boxes() -> void:
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE
-	var index := 0
-	for batch: Dictionary in _venue_batches.values():
-		_instance_batch("VenueStructure%d" % index, cube, batch.material, batch.transforms)
-		index += 1
-	_venue_batches.clear()
-
-
-func _instance_batch(label: String, mesh: Mesh, material: Material, transforms: Array, colors: Array[Color] = []) -> void:
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_colors = not colors.is_empty()
-	batch.mesh = mesh
-	batch.instance_count = transforms.size()
-	for i in transforms.size():
-		batch.set_instance_transform(i, transforms[i])
-		if batch.use_colors:
-			batch.set_instance_color(i, colors[i])
-	var instance := MultiMeshInstance3D.new()
-	instance.name = label
-	instance.multimesh = batch
-	instance.material_override = material
-	# Crowd and seats are subpixel details; avoid their thousands of shadow casters.
-	if label == "VenueSeats" or label.begins_with("Spectators"):
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(instance)
-
-
-func _build_spectators(positions: Array[Vector3], rotations: Array[float], rng: RandomNumberGenerator) -> void:
-	# Static seated silhouettes with heads/shoulders, kept outside sporting presence.
-	# Three bounded MultiMeshes; no per-spectator nodes, physics or animation.
-	var torsos: Array[Transform3D] = []
-	var heads: Array[Transform3D] = []
-	var legs: Array[Transform3D] = []
-	var clothes: Array[Color] = []
-	var skins: Array[Color] = []
-	var trousers: Array[Color] = []
-	var palette := [Color("243238"), Color("567078"), Color("92968c"), Color("b4b2a4"), Color("735252"), Color("46584f"), Color("38464f")]
-	var skin_palette := [Color("c09a7b"), Color("986c50"), Color("d3b398"), Color("77533f")]
-	for i in positions.size():
-		var height := rng.randf_range(0.88, 1.12)
-		var basis := Basis().rotated(Vector3.UP, rotations[i])
-		var p := positions[i]
-		torsos.append(Transform3D(basis * Basis.from_scale(Vector3(0.42, 0.62 * height, 0.31)), p + Vector3(0, 0.27 * height, 0)))
-		heads.append(Transform3D(basis.scaled(Vector3.ONE * rng.randf_range(0.92, 1.08)), p + Vector3(0, 0.73 * height, 0)))
-		legs.append(Transform3D(basis * Basis.from_scale(Vector3(0.35, 0.18, 0.58)), p + basis * Vector3(0, -0.12, 0.22)))
-		clothes.append(palette[rng.randi_range(0, palette.size() - 1)])
-		skins.append(skin_palette[rng.randi_range(0, skin_palette.size() - 1)])
-		trousers.append(Color("293136"))
-	var coloured := _material(Color.WHITE)
-	coloured.vertex_color_use_as_albedo = true
-	var torso := BoxMesh.new()
-	torso.size = Vector3.ONE
-	var head := SphereMesh.new()
-	head.radius = 0.145
-	head.height = 0.32
-	head.radial_segments = 6
-	head.rings = 3
-	_instance_batch("SpectatorsTorso", torso, coloured, torsos, clothes)
-	_instance_batch("SpectatorsHead", head, coloured, heads, skins)
-	_instance_batch("SpectatorsSeatedLegs", torso, coloured, legs, trousers)
-
-
-## Lisibilité du ballon à la distance de la caméra TV (lot 5, 16 novembre 2026) : un peu plus
-## grand que nature, crème lumineux et souligné d'un contour sombre de deux pixels environ.
-## Ni halo ni cercle au sol dans les vues de retransmission (choix de Léo) ; le ballon reste
-## dans les mains du porteur (les mains le tiennent par ses flancs, voir match_presentation.gd).
-const BALLON_LISIBLE := 1.25
-const BALLON_CONTOUR := "res://shaders/ballon_contour.gdshader"
-
-func _build_ball() -> void:
-	_ball = Node3D.new()
-	_ball.name = "Ball"
-	add_child(_ball)
-	var corps := Node3D.new()
-	corps.name = "BallBody"
-	corps.scale = Vector3.ONE * BALLON_LISIBLE
-	_ball.add_child(corps)
-	var ball := MeshInstance3D.new()
-	var shape := SphereMesh.new()
-	shape.radius = 0.23
-	shape.height = 0.46
-	shape.radial_segments = 20
-	shape.rings = 12
-	ball.mesh = shape
-	ball.scale = Vector3(0.87, 0.53, 0.53)
-	var cuir := _material(Color("f8efcf"))
-	# Légère émission : le ballon ne s'éteint pas dans l'ombre des joueurs.
-	cuir.emission_enabled = true
-	cuir.emission = Color("f8efcf")
-	cuir.emission_energy_multiplier = 0.22
-	var contour := ShaderMaterial.new()
-	contour.shader = load(BALLON_CONTOUR)
-	cuir.next_pass = contour
-	ball.material_override = cuir
-	corps.add_child(ball)
-	# Original dark seams give rotation and hand contact a readable reference.
-	for offset in [-0.095, 0.095]:
-		var seam := MeshInstance3D.new()
-		var stripe := TorusMesh.new()
-		stripe.inner_radius = 0.101
-		stripe.outer_radius = 0.108
-		stripe.rings = 16
-		stripe.ring_segments = 4
-		seam.mesh = stripe
-		seam.rotation.z = PI * 0.5
-		seam.position.x = offset
-		seam.material_override = _material(Color("263c43"))
-		corps.add_child(seam)
-	# A flat presentation halo keeps the small oval legible at fullfield scale.
-	var halo := MeshInstance3D.new()
-	_ball_marker = halo
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.61
-	ring.outer_radius = 0.66
-	ring.rings = 20
-	ring.ring_segments = 6
-	halo.mesh = ring
-	halo.material_override = _material(Color("e9bf5a"), true)
-	_ball.add_child(halo)
-	_ball.visible = false
+func _animer_foule(delta: float) -> void:
+	# Le plan de l'essai arrive avant la course : le public explose à l'aplati montré, pas avant
+	# (geste d'essai de la vue, ou plan d'essai des temps forts pas encore légendé).
+	foule.essai_suspendu = essai_attendu_regie or not essai_aplati()
+	foule.avancer(delta)
+	for matiere in _foule_matieres:
+		matiere.set_shader_parameter("debout", Vector3(foule.debout[0], foule.debout[1], foule.debout[2]))
+		matiere.set_shader_parameter("bras", Vector3(foule.bras[0], foule.bras[1], foule.bras[2]))
+		matiere.set_shader_parameter("agitation", foule.intensite)
+		matiere.set_shader_parameter("couleur_domicile", _team_colors[0])
+		matiere.set_shader_parameter("couleur_exterieur", _team_colors[1])

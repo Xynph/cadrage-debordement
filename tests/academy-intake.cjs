@@ -69,7 +69,7 @@ test('Intersaison : 12 à 20 jeunes de 16 ans proposés, les centres IA choisiss
   again.groups.afterSeason(again.S, 0);
   assert.deepEqual(plain(again.S.academyIntake.players.map(p => [p.id, p.pos, p.age])), plain(intake.players.map(p => [p.id, p.pos, p.age])));
   const projected = groups.intakeProject(S);
-  assert.equal(projected.crabosCap, 35);
+  assert.equal(projected.juniorsCap, 35);
   assert.equal(projected.players.length, intake.players.length);
 });
 

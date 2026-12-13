@@ -125,8 +125,9 @@ for (const [field, corrupt] of [
   assert.ok(!fallback.packs.installed.some(p => p.id === packId), 'Le manifeste invalide disparaît des packs installés');
   assert.equal(fallback.club.name, club.name);
   assert.equal(fallback.squad.find(p => p.id === player.id).name, player.name);
-  assert.equal(fallback.packs.career, packId, 'La référence de carrière peut être réparée par réimport');
-  assert.ok(fallback.packs.missing.length > 0);
+  assert.equal(JSON.parse(go('export').meta.exportText).state.identityPack.id, packId, 'La référence de carrière peut être réparée par réimport');
+  assert.equal(fallback.packs.career, 'base');
+  assert.ok(!Object.hasOwn(fallback.packs, 'missing'));
  }));
 }
 
@@ -146,5 +147,6 @@ test('Sélection, carrière et création contrôlent le contenu du média', () =
  fs.writeFileSync(imageFile, corrupt);
  const fallback = go('snapshot');
  assert.equal(fallback.meta.worldCatalogue[club.id].name, club.name, 'Repli si le média de création est corrompu');
- assert.ok(fallback.packs.missing.length > 0);
+  assert.equal(fallback.meta.worldPackCreation, 'base');
+  assert.ok(!Object.hasOwn(fallback.packs, 'missing'));
 }));

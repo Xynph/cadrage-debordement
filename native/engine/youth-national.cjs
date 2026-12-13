@@ -192,7 +192,7 @@ function factory(){
  }
  // Les U20 retiennent d'abord les 18-19 ans : un 17 ans n'y monte que s'il domine nettement.
  const value=(p,cat)=>p.rating-(cat==='U20'&&p.age<18?8:0);
- const eligibleFor=(p,n)=>typeof nativeFacts!=='undefined'&&typeof nativeFacts.eligible==='function'?nativeFacts.eligible(p.id,n):p.youthNation===n;
+ const eligibleFor=(p,n)=>typeof nativeFacts!=='undefined'&&typeof nativeFacts.eligible==='function'?nativeFacts.eligible(p.id,n,p):p.youthNation===n;
 
  function reserveRating(cat,n,median){return (median??(cat==='U20'?60:55))+Math.round((12-rank(n))*0.45);}
 

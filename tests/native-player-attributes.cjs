@@ -69,7 +69,12 @@ for (const mode of ['world-champ']) {
         assert.equal(player.attributesV2Estimated, undefined, player.id);
         assert.equal(player.knowledge.owned, false, player.id);
         assert.equal(player.knowledge.stage, 'unobserved', player.id);
-        assert.deepEqual(player.attributesV2, {}, player.id);
+        // Mode « Précises » (défaut) : qualités visibles même jamais observé (Léo, 09/12/2026) ; Niveau et Potentiel
+        // inconnus. L'option « fourchette » : tests/qualites-fourchette.cjs.
+        assert.equal(player.knowledge.exact, true, player.id);
+        assert.equal(player.knowledge.qualitesLargeur, undefined, player.id);
+        assert.deepEqual(Object.keys(player.attributesV2).sort(), referenceKeys, player.id);
+        assert.equal(player.attributesV2Range, undefined, player.id);
         assert.equal(player.rating, null, player.id);
         assert.equal(player.potential, null, player.id);
       }

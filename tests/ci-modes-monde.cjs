@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { legacyFiles, legacySuites, legacyCreations, filterLegacy } = require('../ci/legacy-modes.cjs');
+const { activatesLegacyFlag, legacyFiles, legacySuites, legacyCreations, filterLegacy } = require('../ci/legacy-modes.cjs');
 const { allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, planShards, suitesForShard } = require('../ci/shard-tests.cjs');
 const { selectTests, allTests } = require('../ci/select-tests.cjs');
 
@@ -34,15 +34,16 @@ test('le drapeau, direct ou hérité par un module chargé, exclut la suite de l
   const onDisk = testFilesOnDisk(), executed = allTestFiles(), excluded = legacyTestFiles();
   assert.deepEqual([...executed, ...excluded].sort(), onDisk);
   assert.ok(excluded.length > 0 && executed.length > 0);
+  const reasons = legacyFiles();
   for (const file of onDisk) {
-    const marked = read(file).includes(FLAG);
+    const marked = activatesLegacyFlag(read(file));
     if (marked) assert.ok(excluded.includes(file), file + ' porte le drapeau mais reste exécutée');
-    else if (excluded.includes(file)) assert.match(legacyFiles().get(file), /^via /, file);
+    else if (excluded.includes(file)) assert.match(reasons.get(file), /^via /, file);
   }
-  for (const file of executed) assert.ok(!read(file).includes(FLAG), file);
+  for (const file of executed) assert.ok(!activatesLegacyFlag(read(file)), file);
   // Chargé par chemin construit (path.join) : un module qui charge le harnais des anciens modes sans le
   // nommer en dur hérite du drapeau. Les suites migrées chargent tests/monde-harness.cjs de la même façon.
-  assert.equal(legacyFiles().get('tests/france-harness.cjs'), 'drapeau');
+  assert.equal(reasons.get('tests/france-harness.cjs'), 'drapeau');
   const constructed = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-legacy-path-'));
   try {
     // Chemin assemblé ici pour que cette suite ne charge pas elle-même le harnais.
@@ -55,6 +56,95 @@ test('le drapeau, direct ou hérité par un module chargé, exclut la suite de l
   for (const file of ['ci/legacy-modes.cjs', 'ci/shard-tests.cjs', 'ci/select-tests.cjs', 'native/engine/worker.cjs'])
     assert.ok(!legacy.has(file), file);
   assert.ok(executed.includes('tests/ci-modes-monde.cjs'));
+});
+
+test('assignations et environnements activent le drapeau, les mentions seules restent dans la CI', () => {
+  const activated = [
+    `process.env.${FLAG} = '1';`,
+    `process.env["${FLAG}"]=1;`,
+    `const name = '${FLAG}'; process.env[name] = '1';`,
+    `process.env['${FLAG}'] ||= '1';`,
+    `process.env.${FLAG} &&= value;`,
+    `process.env.${FLAG} ??= '1';`,
+    `env./* préparé */${FLAG} = '1';`,
+    `spawnSync(node, args, { env: { ...process.env, ${FLAG}: '1' } });`,
+    `env = { "${FLAG}": '1' };`,
+    `Object.assign(process.env, { ['${FLAG}']: '1' });`,
+    `Reflect.set(process.env, '${FLAG}', '1');`,
+    `Object.defineProperty(process.env, '${FLAG}', { value: '1' });`
+  ];
+  const mentions = [
+    `// process.env.${FLAG} = '1';`,
+    `/* process.env.${FLAG} = '1'; */`,
+    JSON.stringify(activated[0]),
+    `delete process.env.${FLAG};`,
+    `delete process.env['${FLAG}'];`,
+    `const name = '${FLAG}'; delete process.env[name];`,
+    `for (const name of ['${FLAG}']) delete env[name];`,
+    `process.env.${FLAG} === '1';`,
+    `process.env.${FLAG} = /* désactivation */ '0';`,
+    `env = { ${FLAG}: undefined };`
+  ];
+  for (const source of activated) assert.equal(activatesLegacyFlag(source), true, source);
+  for (const source of mentions) assert.equal(activatesLegacyFlag(source), false, source);
+  const executed = allTestFiles();
+  for (const name of ['godot-match-score-essai', 'godot-match-liaison-monde', 'ci-godot-garde',
+    'ci-shard-balancing', 'ci-shard-replay'])
+    assert.ok(executed.includes('tests/' + name + '.cjs'), name);
+});
+
+test('defineProperty détecte un descripteur valide où value arrive en dernier', () => {
+  const source = `const clé = '${FLAG}'; Object.defineProperty(process.env, clé, {
+    configurable: true, enumerable: true, writable: true, value: 1
+  });`;
+  const original = process.env[FLAG];
+  try {
+    delete process.env[FLAG];
+    require('node:vm').runInNewContext(source, { process });
+    assert.equal(process.env[FLAG], '1', 'le descripteur ouvre réellement le mode hérité dans Node');
+  } finally {
+    if (original === undefined) delete process.env[FLAG];
+    else process.env[FLAG] = original;
+  }
+  assert.equal(activatesLegacyFlag(source), true);
+});
+
+test('une mention de require dans une fixture ne charge pas le harnais', () => {
+  const dir = fs.mkdtempSync(path.join(root, 'ci', 'fixture-legacy-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'fixture.cjs'), 'module.exports = ' +
+      JSON.stringify("require('../../tests/france-harness.cjs')"));
+    assert.deepEqual([...legacyFiles(dir)], []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('un vrai require avec commentaire propage l’exclusion à travers un cycle', () => {
+  const dir = fs.mkdtempSync(path.join(root, 'ci', 'fixture-legacy-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'a.cjs'), "require('./b.cjs');");
+    fs.writeFileSync(path.join(dir, 'b.cjs'), "require('./a.cjs'); require /* harnais */ ('../../tests/france-harness.cjs');");
+    fs.writeFileSync(path.join(dir, 'c.cjs'), "require('./a.cjs');");
+    const reasons = legacyFiles(dir);
+    const prefix = 'ci/' + path.basename(dir) + '/';
+    assert.deepEqual([...reasons.keys()], ['a', 'b', 'c'].map(name => prefix + name + '.cjs'));
+    assert.equal(reasons.get(prefix + 'b.cjs'), 'via tests/france-harness.cjs');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('une propriété de fixture ne modifie aucun environnement', () => {
+  assert.equal(activatesLegacyFlag(`const fixture = { ${FLAG}: '1' }; fixture.${FLAG} = '1';`), false);
+});
+
+test('une désactivation suivie d’un commentaire reste une désactivation', () => {
+  assert.equal(activatesLegacyFlag(`process.env.${FLAG} = '0' /* désactivé */;`), false);
+  assert.equal(activatesLegacyFlag(`process.env.${FLAG} = '0' // désactivé\nconst autre = 1;`), false);
+  assert.equal(activatesLegacyFlag(`process.env.${FLAG} = 0 /* suite de l’expression */ + 1;`), true);
+});
+
+test('un gabarit ignore son texte et analyse les expressions interpolées', () => {
+  assert.equal(activatesLegacyFlag('`process.env.' + FLAG + " = '1'`"), false);
+  assert.equal(activatesLegacyFlag('`valeur : ${process.env.' + FLAG + " = '1'}`"), true);
+  assert.equal(activatesLegacyFlag('`valeur : ${ `imbriqué : ${process.env.' + FLAG + " = '1'}` }`"), true);
 });
 
 test('shards JS, jobs Godot et sélection de développement ne contiennent aucune suite exclue', () => {

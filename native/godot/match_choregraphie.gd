@@ -45,6 +45,7 @@ const BRAS := {
 }
 const Presentation = preload("res://match_presentation.gd")
 const Athlete = preload("res://match_athlete.gd")
+const JoueurV5 = preload("res://match_joueur_v5.gd")
 ## Arbitre (quatrième tranche) : tenue sombre à liseré vif, distincte des deux équipes.
 const ARBITRE_TENUE := {"shirt": Color("1d2b24"), "detail": Color("d8e04a"), "shorts": Color("121212")}
 const CARTONS := {"yellow": Color("f2c230"), "red20": Color("d23a2f"), "red": Color("d23a2f")}
@@ -303,6 +304,21 @@ func ballon_piste(t: float = -1.0) -> Vector3:
 	return p
 
 
+## Point de chute (au sol) du ballon en vol : là où il retombe ou est reçu dans les `horizon`
+## prochaines secondes. null si un joueur le porte ou s'il ne retombe pas dans ce délai.
+func chute_ballon(horizon: float = 5.0) -> Variant:
+	if not actif or _ballon.is_empty() or not porteur().is_empty():
+		return null
+	var t := temps
+	var fin := minf(duree, temps + horizon)
+	while t < fin:
+		t = minf(fin, t + pas * 0.5)
+		if not porteur(t).is_empty() or _valeur(_ballon.h, t) < 0.4:
+			var p := ballon_piste(t)
+			return Vector3(p.x, 0.0, p.z)
+	return null
+
+
 ## Place et cap d'un joueur suivi ; appelé par la vue à la place de sa trajectoire.
 func place(id: String, actor: Node3D) -> void:
 	var p := _point(id, temps)
@@ -362,6 +378,8 @@ func _gestes_de_l_etat(id: String) -> void:
 				view.jouer_geste(id, clip, maxf(0.0, fin - 0.12), fin)
 		return
 	_etat_vu[id] = nom
+	if nom == "plaque" and view.get("_chute_physique") != null:
+		_declencher_chute(id)
 	if not view.has_method("jouer_geste"):
 		return
 	match nom:
@@ -418,6 +436,17 @@ func _gestes_de_l_etat(id: String) -> void:
 			if _chute.has(id) and str(_chute[id]) == "poussee":
 				view.arreter_geste(id)
 			_chute.erase(id)
+
+
+## Chute physique (match_chute_physique.gd) : le porteur plaqué des pistes part dans le sens de
+## sa course, à l'opposé du plaqueur (présentation seule, racine sur sa piste).
+func _declencher_chute(id: String) -> void:
+	for k: Dictionary in _plaquages:
+		if k.porteur == id and absf(float(k.t) - temps) < 0.6:
+			var avant := Vector3(cos(float(k.cap)), 0.0, sin(float(k.cap)))
+			var oppose := -Vector3(-avant.z, 0.0, avant.x) * float(k.cote)
+			view._chute_physique.declencher(id, avant + oppose * 0.5, str(k.plaqueur))
+			return
 
 
 ## Pose procédurale des états sans geste adapté ; appelée après l'animation source.
@@ -537,16 +566,21 @@ func _creer_arbitre() -> bool:
 	var node := Node3D.new()
 	node.name = "Arbitre"
 	view._players.add_child(node)
-	var model := view._athlete_scene.instantiate() as Node3D
-	node.add_child(model)
-	model.set_meta("athlete_id", "arbitre")
-	var bounds: AABB = view._model_bounds(model, model)
-	if bounds.size.y > 0.001:
-		var calibration := 1.86 / bounds.size.y
-		model.scale = Vector3.ONE * calibration
-		model.position.y = -bounds.position.y * calibration
-	Athlete.prepare(model)
-	Athlete.dress(model, ARBITRE_TENUE, "arbitre")
+	var model: Node3D
+	var v5: Dictionary = JoueurV5.creer_arbitre(node, ARBITRE_TENUE)
+	if not v5.is_empty():
+		model = v5.model as Node3D
+	else:
+		model = view._athlete_scene.instantiate() as Node3D
+		node.add_child(model)
+		model.set_meta("athlete_id", "arbitre")
+		var bounds: AABB = view._model_bounds(model, model)
+		if bounds.size.y > 0.001:
+			var calibration := 1.86 / bounds.size.y
+			model.scale = Vector3.ONE * calibration
+			model.position.y = -bounds.position.y * calibration
+		Athlete.prepare(model)
+		Athlete.dress(model, ARBITRE_TENUE, "arbitre")
 	var animation: AnimationPlayer = view._find_animation(model)
 	var idle := StringName()
 	var run := StringName()

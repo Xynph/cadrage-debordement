@@ -18,9 +18,6 @@ static func project(model: Dictionary) -> Dictionary:
 	if ended and live.is_empty():
 		result.append(_check("ended", "La saison est clôturée", "Les décisions de préparation reprendront avec la prochaine saison.", "calendar", "Consulter le calendrier"))
 	elif live.is_empty():
-		var press: Dictionary = model.get("clubLife", {}).get("press", {}).get("conference", {})
-		if press.get("required", false):
-			result.append(_check("press", "Répondre à la presse", "La conférence obligatoire doit être reçue avant de poursuivre la journée.", "press", "Ouvrir l’invitation", "urgent"))
 		var selection: Dictionary = model.get("selection", {})
 		if not fixture.is_empty() and not selection.get("valid", false):
 			var reasons: Array = selection.get("errors", [])
@@ -46,7 +43,6 @@ static func project(model: Dictionary) -> Dictionary:
 
 static func open_action(app: Control, action: String, consignes: Callable) -> void:
 	match action:
-		"press": app._show_press_inbox()
 		"selection": app._navigate("Composition")
 		"international":
 			app.management_ui.international_section = "availability"
@@ -58,35 +54,3 @@ static func open_action(app: Control, action: String, consignes: Callable) -> vo
 
 static func color(check: Dictionary) -> Color:
 	return C.ALERT if check.level == "urgent" else C.GOLD if check.level == "important" else C.MINT
-
-static func open_all(app: Control, consignes: Callable) -> void:
-	var dialog := AcceptDialog.new()
-	dialog.name = "PreparationAllChecks"
-	dialog.title = "Avant le coup d’envoi"
-	dialog.ok_button_text = "Fermer"
-	dialog.get_ok_button().add_theme_font_size_override("font_size", C.px(24))
-	app.add_child(dialog)
-	var scroll := ScrollContainer.new()
-	scroll.follow_focus = true
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	dialog.add_child(scroll)
-	var content := C.v(14)
-	C.fill(content)
-	scroll.add_child(content)
-	for check: Dictionary in project(app.model).checks:
-		var card := C.card()
-		content.add_child(card)
-		var body := C.content(card)
-		body.add_child(C.wrap(check.title, 23, color(check), true, 700))
-		body.add_child(C.wrap(check.detail, 18, C.IVORY))
-		var button := C.button(check.caption, func():
-			dialog.hide()
-			dialog.queue_free()
-			open_action(app, check.action, consignes))
-		button.name = "PreparationBriefingAll_" + str(check.id)
-		button.add_theme_font_size_override("font_size",C.px(18))
-		button.custom_minimum_size.y = C.px(34)
-		body.add_child(button)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(C.px(1120), C.px(900)))

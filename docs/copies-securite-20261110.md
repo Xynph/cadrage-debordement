@@ -36,8 +36,9 @@ refusé ne remplit pas la liste avec des copies identiques.
 
 ## Bornes et refus
 
-La limite est de **8 copies ou 256 Mio cumulés**. Le profil brut est limité à
-64 Mio et l'export à 24 Mio, plus une petite enveloppe de reprise. Aucune copie
+La limite est de **8 copies ou 512 Mio cumulés**. Le profil brut est limité à
+64 Mio et l'export à 24 Mio, plus une petite enveloppe de reprise. Les secours d'adaptation ont leur réserve à
+part (8 copies ou 256 Mio). Aucune copie
 n'est effacée automatiquement. Si le quota ou l'écriture bloque la protection,
 le remplacement est refusé et la carrière actuelle est conservée. Le joueur
 peut supprimer explicitement une copie puis réessayer.
@@ -59,8 +60,9 @@ pannes ; conserver un export sur un autre support reste recommandé.
 
 - `tests/profile-safety.cjs` : 8 tests de fichiers, quotas, corruption,
   chemins, liens, préparation interrompue, refus disque et déduplication.
-- `tests/profile-safety-worker.cjs` : 7 scénarios moteur reçus (5 scénarios
-  communs/mondiaux, plus aller-retour A→B→A→B et adaptation à la reprise).
+- `tests/profile-safety-worker.cjs`, `-2.cjs` et `-3.cjs` : 7 scénarios moteur
+  reçus (5 scénarios communs/mondiaux, plus aller-retour A→B→A→B et adaptation
+  à la reprise).
   L'action suivante après restauration est comparée à un moteur témoin de B.
   Les refus d'import et de publication sont contrôlés octet par octet.
 - `tests/godot-profile-safety.cjs` : 15 contrôles sans fenêtre dans la vraie

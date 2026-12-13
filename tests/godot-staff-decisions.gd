@@ -125,21 +125,25 @@ func run() -> void:
 		var dossier: Button = app.body.find_child("OpenOppositionDossier", true, false)
 		check(dossier != null and not dossier.disabled, "Accès au dossier adverse")
 		if not await click(dossier): quit(1); return
-		var dialog: AcceptDialog = app.find_child("OppositionDossier", true, false)
-		check(dialog != null and dialog.visible and contains_text(dialog, "Joueurs pressentis"), "Vrai dossier avec menaces et limites")
-		if dialog == null or not dialog.visible: quit(1); return
-		check(dialog.get_visible_rect().size.y <= app.size.y + 2, "Dossier dans la fenêtre")
+		var dialog: AcceptDialog = null
+		var advice_page: Control = app.find_child("PreparationAdvice", true, false)
+		check(advice_page != null and advice_page.is_visible_in_tree() and contains_text(app.body, "JOUEURS PRESSENTIS"), "Vrai dossier avec menaces et limites, en sous-page")
+		if advice_page == null or not advice_page.is_visible_in_tree(): quit(1); return
 		await capture("dossier-" + str(size.x))
-		app._clear_dialogs(); await settle()
+		check(await click(app.body.find_child("PreparationSubBack", true, false) as Button), "Retour au dossier adverse")
 		check(await click(app.body.find_child("PreparationTabEntrainement", true, false) as Button), "Ouvrir l’entraînement")
 		check(await training_option("CollectiveFocus", 1, app.model.decisions.training.collective), "Préparation spécifique disponible")
 		check(await training_option("OpponentLevel", 9, app.model.decisions.difficulty), "Choix du comportement adverse")
 		app._navigate("Recrutement"); await settle()
-		var needs: Button = app.body.find_child("OpenRecruitmentNeeds", true, false)
-		check(needs != null, "Besoins et missions accessibles")
+		var needs: Button = app.body.find_child("OpenScoutMission", true, false)
+		check(needs != null, "Besoins et missions accessibles (« Lancer une mission »)")
 		needs.pressed.emit(); await settle()
+		# Accord de Léo via le directeur, 30/11 : la sous-page « Missions et besoins » (RecrutementSubpage_missions, CreateScoutMission)
+		# est supprimée ; « Lancer une mission » ouvre la Recherche ciblée (RechercheCibleeFenetre, action RechercheLancer), toujours
+		# sans fenêtre d'ancien style (RecruitmentNeeds absente).
 		dialog = app.find_child("RecruitmentNeeds", true, false)
-		check(dialog != null and dialog.visible and dialog.find_child("CreateScoutMission", true, false) != null, "Missions et besoins réels dans le carnet")
+		var recherche_staff := app.find_child("RechercheCibleeFenetre", true, false) as Control
+		check(dialog == null and recherche_staff != null and recherche_staff.is_visible_in_tree() and app.find_child("RecrutementSubpage_missions", true, false) == null and app.find_child("RechercheLancer", true, false) != null, "Missions et besoins réels dans le carnet")
 		app._clear_dialogs(); await settle()
 	await command("export")
 	check(app.model.meta.exportText == before and bytes == FileAccess.get_file_as_bytes(file), "Navigation des quatre nouveaux parcours sans mutation état/RNG/disque")
@@ -151,10 +155,7 @@ func run() -> void:
 	check(app.model.decisions.delegation.lineup, "Contrôle UI réellement transmis au moteur")
 	app._navigate("Formation"); await settle()
 	var promotion_scope: Node = app.body
-	var integration := app.body.find_child("AcademyPrepareIntegration", true, false) as Button
-	if integration != null:
-		check(await click(integration), "Ouvrir le dossier d’intégration")
-		promotion_scope = app.find_child("AcademyIntegrationDialog", true, false)
+	# Formation (DA du 20/11/2026) : « Promouvoir » est dans la bande de décision du jeune choisi, sans fenêtre.
 	var promote: Button
 	if promotion_scope != null:
 		for button: Button in promotion_scope.find_children("*", "Button", true, false):
@@ -163,11 +164,10 @@ func run() -> void:
 	var old_count: int = app.model.squad.size()
 	var old_wage: float = app.model.finance.wage
 	if not await click(promote): quit(1); return
-	var confirmation: ConfirmationDialog
-	for child in app.get_children():
-		if child is ConfirmationDialog and child.visible: confirmation = child; break
-	check(confirmation != null, "Promotion exige confirmation du salaire")
-	if confirmation != null: await click(confirmation.get_ok_button())
+	var confirmation := app.body.find_child("AcademyPromoteConfirmOk", true, false) as Button
+	var fenetre_ouverte := app.get_children().any(func(child: Node): return child is ConfirmationDialog and child.visible)
+	check(confirmation != null and not fenetre_ouverte, "Promotion exige une confirmation du salaire, en place et sans fenêtre")
+	if confirmation != null: await click(confirmation)
 	await settle()
 	while app.waiting: await process_frame
 	check(app.model.squad.size() == old_count + 1 and app.model.finance.wage == old_wage + 2000, "Promotion UI : identité, groupe et salaire effectifs")
@@ -182,6 +182,9 @@ func run() -> void:
 	await command("finish_round"); await ContextualFlow.finish_match_week(app, self, check, previous_week)
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	check(app.model.decisions.report is Dictionary and not app.model.decisions.report.notes.is_empty(), "Rapport réel conservé après validation")
+	# Le bilan « tes choix, les faits » vit dans le carnet latéral de l'écran Match compact. Depuis l'avant-match en tableau de bord
+	# (fenêtre ≥ 1280×720, #880), ce carnet est masqué : on lit donc le bilan à la taille compacte.
+	root.size = Vector2i(1100, 700); await settle()
 	app._navigate("Match"); await settle()
 	check(contains_text(app.match_screen.side, "Dernière rencontre"), "Bilan du dernier match accessible après validation")
 	for note in app.model.decisions.report.notes:

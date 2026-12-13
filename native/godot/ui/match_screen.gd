@@ -3,8 +3,12 @@ const G = preload("res://ui/carnet_skin.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const MatchProjection = preload("res://ui/immersive08/projection.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
+const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
 const MeteoTexte = preload("res://ui/contextual/meteo_texte.gd")
+const Match3D = preload("res://match_3d.gd")
 var app: Control
 var stage: Node3D
 var clock: Label
@@ -32,6 +36,7 @@ var _kit_swatch_colors: Array[Color] = []
 var _applied_camera := ""
 var _applied_quality := ""
 var _score_sheet: PanelContainer
+var _phase_notice: Label
 var _notebook: PanelContainer
 var _bottom_sheet: PanelContainer
 var _bottom_controls: HBoxContainer
@@ -86,6 +91,11 @@ func _ready() -> void:
 	_nomination_notice.name="MatchNominationNotice"
 	_nomination_notice.hide()
 	score_sheet.add_child(_nomination_notice)
+	_phase_notice=G.wrap("",15,Color("ddbd80"))
+	_phase_notice.name="MatchPhaseNotice"
+	_phase_notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_phase_notice.hide()
+	score_sheet.add_child(_phase_notice)
 	var center:=G.h(13)
 	G.fill(center,true)
 	add_child(center)
@@ -102,6 +112,7 @@ func _ready() -> void:
 	container.add_child(viewport)
 	stage=load("res://match_view.gd").new()
 	viewport.add_child(stage)
+	if not Match3D.actif():_stade_en_photo(container,viewport)
 	var panel:=G.panel(center)
 	_notebook = panel.get_parent()
 	panel.get_parent().name="MatchNotebook"
@@ -142,6 +153,7 @@ func _ready() -> void:
 	var action := G.button("AU CONTACT",func():_choose_camera("action"))
 	bottom.add_child(action)
 	_camera_controls = [tv, tactical, action]
+	for bouton: Button in _camera_controls: bouton.visible = Match3D.actif()
 	var quality := OptionButton.new()
 	_quality_control = quality
 	quality.name = "MatchQuality"
@@ -149,6 +161,7 @@ func _ready() -> void:
 	for text in ["Économie", "Équilibré", "Détail"]: quality.add_item(text)
 	quality.select(1)
 	quality.item_selected.connect(_choose_quality)
+	quality.visible = Match3D.actif()
 	bottom.add_child(quality)
 	var speed:=OptionButton.new()
 	for text in ["Cadence ×1","Cadence ×4","Cadence ×12"]:speed.add_item(text)
@@ -156,7 +169,29 @@ func _ready() -> void:
 	speed.item_selected.connect(func(index:int):app.tick_steps=[1,4,12][index])
 	bottom.add_child(speed)
 	bottom.add_child(G.button("CONSIGNES",func():app.Immersive.open_preparation(app,1)))
-	bottom.add_child(G.button("ADJOINT",func():app.confirm("Confier la fin du match", "L’adjoint prend en charge la fin de cette rencontre. Confirmer la délégation ?",func():app._command("delegate"))))
+	# « ADJOINT » : confirmation en deux temps dans la barre elle-même (jamais de fenêtre). Premier clic : « CONFIRMER ? »
+	# et « ANNULER » ; second clic : le staff joue la fin du match.
+	var adjoint:=G.button("ADJOINT",func():pass)
+	adjoint.name="MatchAdjoint"
+	var annuler_adjoint:=G.button("ANNULER",func():pass)
+	annuler_adjoint.name="MatchAdjointCancel"
+	annuler_adjoint.visible=false
+	adjoint.pressed.connect(func():
+		if not annuler_adjoint.visible:
+			adjoint.text="CONFIRMER ?"
+			adjoint.tooltip_text="L’adjoint prend en charge la fin de cette rencontre. Un second clic confirme la délégation."
+			annuler_adjoint.visible=true
+			return
+		adjoint.text="ADJOINT"
+		adjoint.tooltip_text=""
+		annuler_adjoint.visible=false
+		app._command("delegate"))
+	annuler_adjoint.pressed.connect(func():
+		adjoint.text="ADJOINT"
+		adjoint.tooltip_text=""
+		annuler_adjoint.visible=false)
+	bottom.add_child(adjoint)
+	bottom.add_child(annuler_adjoint)
 	var spacer:=Control.new()
 	G.fill(spacer)
 	bottom.add_child(spacer)
@@ -174,7 +209,7 @@ func _ready() -> void:
 	app.pause_button=play
 	app.match_finish=finish
 	app.match_clock=clock
-	_caption = G.label("Jour de match · caméras TV, tactique et au contact",12,G.WHITE)
+	_caption = G.label("Jour de match · caméras TV, tactique et au contact" if Match3D.actif() else "",12,G.WHITE)
 	add_child(_caption)
 	get_viewport().size_changed.connect(_layout_short_height)
 	_layout_short_height()
@@ -201,6 +236,28 @@ func _layout_short_height() -> void:
 			style.content_margin_top = 5 if compact else 12
 			style.content_margin_bottom = 5 if compact else 12
 			control.add_theme_stylebox_override(state, style)
+
+## Match en 2D (match_3d.gd, « plus de décor 3D nulle part ») : la photo d'avant-match (météo et heure, comme l'écran
+## « Avant-match ») prend la place de la scène 3D, qui n'est jamais dessinée. La SubViewport reste le premier enfant
+## (match_canvas.gd).
+func _stade_en_photo(container: SubViewportContainer, viewport: SubViewport) -> void:
+	viewport.disable_3d=true
+	viewport.transparent_bg=true
+	var next:Dictionary=app.model.next if app.model.get("next") is Dictionary else {}
+	var id:String=load("res://ui/immersive08/match_avant.gd").photo_meteo(next)
+	var photo:TextureRect=preload("res://ui/immersive08/components.gd").photo(id)
+	photo.name="MatchStadiumPhoto"
+	photo.tooltip_text=""
+	var identite:Dictionary=G.identity(app.model.get("club",{}))
+	var tenue:=preload("res://ui/contextual/rooms/room_identity.gd")
+	preload("res://ui/banque_images.gd").recolorer(photo,id,tenue.primary(identite),tenue.secondary(identite))
+	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.add_child(photo)
+	var voile:=ColorRect.new()
+	voile.color=Color(preload("res://ui/charte.gd").NUIT,.35)
+	voile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.add_child(voile)
 
 func _choose_camera(mode: String) -> void:
 	var preferences: Variant = app.get("user_preferences")
@@ -248,23 +305,25 @@ func update_frame(value:Dictionary) -> void:
 	_nomination_notice.visible = not _nomination_notice.text.is_empty()
 	if live.is_empty():
 		stage.apply_frame({})
+		_phase_notice.text=""
 		var next:Dictionary=value.next if value.get("next") is Dictionary else {}
 		home.text=G.club_name(next.get("home",{}))
 		away.text=G.club_name(next.get("away",{}))
 		score.text="— / —"
 		clock.text="AVANT-MATCH"
 		play.text="Jouer à 22" if vacant != 0 and Espoir.offer(value).is_empty() else "COUP D'ENVOI"
-		var press_due := CareerProgression.press_required(value)
+		var press_due := ActionObligatoire.conference_en_attente(value)
 		var kickoff_today := CareerProgression.kickoff_allowed(value.meta)
-		play.disabled=next.is_empty() or press_due or not kickoff_today
-		play.tooltip_text = "Ouvre l’invitation dans la Réception." if press_due else "Le coup d’envoi s’ouvre le jour de la rencontre." if not kickoff_today else ""
+		var feuille_incomplete := kickoff_today and FeuilleMatch.incomplete(value.meta)
+		play.disabled=next.is_empty() or press_due or not kickoff_today or feuille_incomplete
+		play.tooltip_text = FeuilleMatch.infobulle(value.meta) if feuille_incomplete else "Courrier" if press_due else "Le coup d’envoi s’ouvre le jour de la rencontre." if not kickoff_today else ""
 		var season_done:bool=value.meta.get("canAdvanceSeason",false) or (value.meta.get("mode") not in ["france30","common"] and value.meta.get("phase")=="ended")
 		finish.disabled=not next.is_empty() or season_done
 		if next.is_empty():
 			clock.text="SAISON TERMINÉE" if season_done else "SANS RENCONTRE"
 		finish.text=app.primary_text()
 		var daily := CareerProgression.daily(value.meta, value.get("next"), "Match")
-		if press_due or (not season_done and daily.has("command")): finish.disabled = false
+		if press_due or (not season_done and (daily.has("command") or daily.get("route") == "Composition")): finish.disabled = false
 		elif daily.has("disabled"): finish.disabled = true
 		if value.meta.get("calendarCadence", {}).get("resultConfirmed", false): clock.text="RÉSULTAT VALIDÉ"
 	else:
@@ -281,9 +340,11 @@ func update_frame(value:Dictionary) -> void:
 		play.tooltip_text = ""
 		finish.text="VALIDER LE RÉSULTAT  →"
 		finish.disabled=not live.get("finished",false)
+		_phase_notice.text=_possession_text(live,teams)
 		stage.set_live_cadence(app.tick_steps)
 		stage.apply_frame(live)
 		kit_colors = stage.alternative_kit_colors()
+	_phase_notice.visible=not _phase_notice.text.is_empty()
 	if kit_colors != _kit_swatch_colors:
 		_kit_swatch_colors = kit_colors
 		for side in _kit_swatches.size():
@@ -298,6 +359,23 @@ func _select_tab(value: String) -> void:
 	app.management_ui["match_journal_tab"] = value
 	presence_key = ""
 	_side()
+
+const PHASES := {"carry": "jeu courant", "reception": "jeu courant", "kick": "jeu au pied", "kickoff": "coup d'envoi",
+	"drop22": "renvoi aux 22 m", "goalLine": "renvoi en but", "touch": "touche", "lineout": "touche", "scrum": "mêlée",
+	"ruck": "ruck", "maul": "maul", "goal": "tentative de transformation", "miss": "tentative de transformation",
+	"turnover": "ballon récupéré", "quick-tap": "pénalité rapide", "penalty": "pénalité", "try": "essai"}
+
+## Équipe en possession et phase en cours, affichées sous le score ; vide si le moteur ne les donne pas.
+static func _possession_text(live: Dictionary, teams: Array) -> String:
+	if live.get("finished", false) or live.get("atBreak", false) or not live.get("scene") is Dictionary:
+		return ""
+	var scene: Dictionary = live.scene
+	var camp := int(scene.get("possession", scene.get("team", -1)))
+	var phase := str(PHASES.get(str(scene.get("kind", "")), ""))
+	if camp not in [0, 1] or camp >= teams.size() or not teams[camp] is Dictionary or phase.is_empty():
+		return ""
+	return "Possession : %s · %s" % [G.club_abbr(teams[camp]), phase]
+
 
 static func _decision_label(decision: Variant, teams: Array, fallback := "Rencontre terminée.") -> String:
 	if not decision is Dictionary:
@@ -377,6 +455,8 @@ func _side() -> void:
 				row.add_child(G.label("/",20,G.MUTED,true))
 				row.add_child(G.label(G.n(stat.away),25,G.INK,true))
 				side.add_child(row)
+				if stat.get("detail") is Array:
+					for ligne in stat.detail: side.add_child(G.wrap(str(ligne),12,G.MUTED))
 				var percentage := str(stat.home).trim_suffix("%")
 				if str(stat.home).ends_with("%") and percentage.is_valid_float():
 					G.gauge(side, "Domicile (%)", float(percentage), 100, G.GOLD)
@@ -493,9 +573,14 @@ func _bench(live:Dictionary) -> void:
 func _act() -> void:
 	var live:Dictionary=model.live if model.get("live") is Dictionary else {}
 	if live.is_empty():
-		if CareerProgression.press_required(model) or not CareerProgression.kickoff_allowed(model.meta): return
+		if ActionObligatoire.conference_en_attente(model) or not CareerProgression.kickoff_allowed(model.meta) or FeuilleMatch.incomplete(model.meta): return
 		# Feuille incomplète : « Appeler un espoir » (défaut) ou « Jouer à 22 », au choix, avant le coup d'envoi.
-		if MatchProjection.reduced_bench_number(model) != 0 or not Espoir.offer(model).is_empty(): Espoir.ouvrir(app, true)
+		# Jamais de fenêtre (décision de Léo, 19/11/2026) : un espoir à appeler se choisit dans la sous-page de la Composition ;
+		# sans espoir disponible, le match à 22 (seul choix restant) se lance directement.
+		# Sélection : sa feuille est gardée par le moteur (ni espoir ni match à 22).
+		if Amicaux.selection(model.get("next")): app._command("begin_match")
+		elif not Espoir.offer(model).is_empty(): app._navigate("Composition")
+		elif MatchProjection.reduced_bench_number(model) != 0: app._command("begin_match", {"reducedBench": true})
 		else: app._command("begin_match")
 	else:
 		app._command("pause",{"paused":not live.get("paused",false)})

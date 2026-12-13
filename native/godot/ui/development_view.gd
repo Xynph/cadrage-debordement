@@ -18,7 +18,7 @@ static func build(app: Control) -> Control:
 	var pathways: Dictionary = app.model.get("clubLife", {}).get("academyPathways", {})
 	var follow_up := "Retrouve les rencontres juniors, les trajectoires et les mentorats dans les parcours du centre." if pathways.get("available", false) else "Le suivi individuel des Espoirs reste disponible ici."
 	var group_policy := int(app.model.get("meta", {}).get("academyGroupPolicy", 0))
-	var intake := "Le 1er juillet, une nouvelle génération de 16 ans arrive : tu choisis qui garder en Crabos (16-17 ans) ; à 18 ans, ils passent en Espoirs. " if group_policy >= 3 else "À l’intersaison, les clubs complètent les groupes U18 et U21. " if group_policy >= 2 else "Le centre accueille de nouveaux Espoirs à l’intersaison. "
+	var intake := "Le 1er juillet, une nouvelle génération de 16 ans arrive : tu choisis qui garder en Juniors (16-17 ans) ; à 18 ans, ils passent en Espoirs. " if group_policy >= 3 else "À l’intersaison, les clubs complètent les groupes U18 et U21. " if group_policy >= 2 else "Le centre accueille de nouveaux Espoirs à l’intersaison. "
 	text.add_child(G.wrap(intake + follow_up, 14))
 	text.add_child(G.button("PARCOURS DU CENTRE →", func(): app._navigate("Centre")))
 	text.add_child(G.button("SUIVI DES JEUNES →", func(): app._navigate("Suivi des jeunes")))
@@ -67,7 +67,7 @@ static func build(app: Control) -> Control:
 		G.trend(card, levels, "Niveau en fin de saison · historique conservé", app.accent)
 		if history.is_empty(): card.add_child(G.wrap("L'historique annuel apparaîtra à l'intersaison.", 12))
 		for year: Dictionary in history.slice(maxi(0, history.size() - 3)):
-			card.add_child(G.wrap("%s · niveau %s → %s · %s minutes / %s apparitions" % [G.season_label(year.get("season", "—")), G.n(year.get("start", "—")), G.n(year.get("end", "—")), G.n(year.get("minutes", 0)), G.n(year.get("appearances", 0))], 13))
+			card.add_child(G.wrap("%s · niveau %s → %s · %s minutes / %s apparitions" % [G.season_label(year.get("season", "—")), load("res://ui/notation_staff.gd").texte_passe(app.model, person, year.get("start")), load("res://ui/notation_staff.gd").texte_passe(app.model, person, year.get("end")), G.n(year.get("minutes", 0)), G.n(year.get("appearances", 0))], 13))
 		var controls := G.h(12)
 		card.add_child(controls)
 		var focus := OptionButton.new()
@@ -82,7 +82,9 @@ static func build(app: Control) -> Control:
 		focus.item_selected.connect(func(index: int): app._command("set_development_focus", {"playerId":person.id, "focus":focus.get_item_metadata(index)}))
 		controls.add_child(focus)
 		if mode == "academy":
-			if data.get("promotionAvailable", false):
+			if person.get("sansContrat", false):
+				pass
+			elif data.get("promotionAvailable", false):
 				_promotion(controls,app,data,person)
 			else:
 				var review := G.button("EXAMINER LE PREMIER CONTRAT", func(): open_player(app, str(person.id)))

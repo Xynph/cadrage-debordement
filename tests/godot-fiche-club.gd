@@ -60,12 +60,19 @@ func chevauchements(page: Control, onglet: String) -> void:
 		var police: Font = c.get_theme_font("font")
 		var corps: int = c.get_theme_font_size("font_size")
 		var largeur := minf(police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x, c.size.x)
-		var hauteur := minf(police.get_height(corps), c.size.y) if not (c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF) else c.size.y
+		var replie := c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF
+		var hauteur := minf(police.get_height(corps), c.size.y) if not replie else c.size.y
 		var gauche := 0.0
 		var align: int = (c as Label).horizontal_alignment if c is Label else (c as Button).alignment
 		if align == HORIZONTAL_ALIGNMENT_RIGHT: gauche = c.size.x - largeur
 		elif align == HORIZONTAL_ALIGNMENT_CENTER: gauche = (c.size.x - largeur) / 2.0
 		var haut := (c.size.y - hauteur) / 2.0
+		if not replie:
+			# Bande du texte : le cadratin (taille du corps) posé sur la ligne de base, sans la réserve haute de la police
+			# (Anton garde ~0,3 em au-dessus des capitales) : un grand titre et la ligne posée juste dessous ne se touchent pas.
+			var base := haut + police.get_ascent(corps)
+			haut = maxf(0.0, base - 0.8 * corps)
+			hauteur = minf(float(corps), c.size.y - haut)
 		var t := c.get_global_transform_with_canvas()
 		var zone := Rect2(t * Vector2(gauche, haut), (t.basis_xform(Vector2(largeur, hauteur))))
 		# Lignes d'un tableau dans un défilement : seules les lignes visibles comptent.
@@ -103,21 +110,23 @@ func executer() -> void:
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	var own := int(app.model.club.id)
-	# 1. Depuis le classement : le premier autre club de la liste.
+	# 1. Depuis le classement : un club déjà affronté (joueurs observés), sinon le premier autre club de la liste.
+	var affrontes := Array(OS.get_environment("CD_FICHE_ADVERSAIRES").split(",", false)).map(func(v): return int(v))
 	app._navigate("Classements"); await poser(30)
 	var lien: BaseButton = null
 	var lien_mien: BaseButton = null
 	for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
 		if n.get_meta("entity_kind", "") != "club" or not (n as Control).is_visible_in_tree(): continue
 		if int(n.get_meta("entity_id", "-1")) == own: lien_mien = n
-		elif lien == null: lien = n
+		elif lien == null or (int(lien.get_meta("entity_id", "-1")) not in affrontes and int(n.get_meta("entity_id", "-1")) in affrontes): lien = n
 	verifier(lien != null, "un nom de club cliquable dans le classement")
 	if lien_mien == null:
 		lien_mien = await trouver_mien(own)
 		# Le changement de page a reconstruit les lignes : reprendre un lien de la page courante.
 		lien = null
 		for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
-			if n.get_meta("entity_kind", "") == "club" and (n as Control).is_visible_in_tree() and int(n.get_meta("entity_id", "-1")) != own: lien = n; break
+			if n.get_meta("entity_kind", "") != "club" or not (n as Control).is_visible_in_tree() or int(n.get_meta("entity_id", "-1")) == own: continue
+			if lien == null or (int(lien.get_meta("entity_id", "-1")) not in affrontes and int(n.get_meta("entity_id", "-1")) in affrontes): lien = n
 	verifier(lien_mien != null, "votre club cliquable dans le classement")
 	var cible := int(lien.get_meta("entity_id", "-1")) if lien else -1
 	if lien: lien.pressed.emit()
@@ -129,11 +138,21 @@ func executer() -> void:
 	verifier(page.find_child("ClubSheetCrest", true, false) != null, "écusson")
 	var nom := page.find_child("ClubSheetName", true, false) as Label
 	verifier(nom != null and not nom.text.is_empty(), "nom du club")
-	for i in 4: verifier(page.find_child("ClubSheetTab%d" % i, true, false) != null, "onglet %d présent" % i)
+	for i in 5: verifier(page.find_child("ClubSheetTab%d" % i, true, false) != null, "onglet %d présent" % i)
 	for action in ["ClubSheetFollow", "ClubSheetCalendar", "ClubSheetCompare", "ClubSheetRecruit"]: verifier(page.find_child(action, true, false) != null, "action " + action)
 	verifier(page.find_child("ClubSheetSeason", true, false) != null and page.find_child("ClubSheetHeadToHead", true, false) != null, "vue d'ensemble : saison et confrontations")
 	verifier(page.find_child("ClubSheetPalmaresVide", true, false) != null or page.find_child("ClubSheetPalmaresDetail", true, false) != null, "vue d'ensemble : palmarès connu ou état vide en langage de club")
 	chevauchements(page, "vue")
+	# Le maillot reste sous l'en-tête « Le club » (titre, icône et filet) : aucun recouvrement.
+	var identite := page.find_child("ClubSheetIdentity", true, false) as Control
+	var maillot := page.find_child("ClubSheetKit", true, false) as Control
+	if maillot != null and identite != null:
+		var entete := identite.find_child("CardTitle", true, false) as Control
+		var rect_maillot := maillot.get_global_rect()
+		var filet := identite.get_global_rect().position.y + 56.0 * identite.get_global_rect().size.y / 844.0
+		verifier(entete != null and not rect_maillot.intersects(entete.get_global_rect()), "maillot : ne recouvre pas le titre « Le club »")
+		verifier(rect_maillot.position.y >= filet - 1.0, "maillot : sous le filet de l'en-tête « Le club » (%.0f >= %.0f)" % [rect_maillot.position.y, filet])
+		verifier(identite.get_global_rect().encloses(rect_maillot), "maillot : entièrement dans le panneau")
 	await capture("fiche-club-vue-ensemble")
 	# Actions : calendrier du club, comparaison, suivi (commande moteur).
 	(page.find_child("ClubSheetCalendar", true, false) as Button).pressed.emit(); await poser(6)
@@ -156,6 +175,12 @@ func executer() -> void:
 	var lignes := page.find_children("ClubSheetRow*", "", true, false).size()
 	verifier(lignes >= 30, "effectif : %d lignes" % lignes)
 	mesures.effectif = lignes
+	var pastilles := page.find_children("ClubSheetNiveau*", "", true, false)
+	verifier(pastilles.size() > 0, "effectif : colonne Niveau en pastilles (%d)" % pastilles.size())
+	# Une pastille par joueur au Niveau connu du staff, aucune pour un joueur jamais observé.
+	var connus: Array = ClubSheet.cached(app, cible).get("squad", []).filter(func(p: Dictionary): return p.get("niveauCalcule") is Dictionary)
+	verifier(pastilles.size() == connus.size(), "effectif : une pastille par Niveau connu, pas davantage (%d pastilles, %d connus)" % [pastilles.size(), connus.size()])
+	verifier(pastilles.all(func(n: Node): return str(n.get_meta("lettre", "")) != "" and not str(n.get_meta("lettre", "")).is_valid_int()), "effectif : pastilles de lettres, jamais de chiffre")
 	chevauchements(page, "effectif")
 	await capture("fiche-club-effectif")
 	var tri := page.find_child("ClubSheetSort_age", true, false) as Button
@@ -176,6 +201,7 @@ func executer() -> void:
 	verifier(page.find_child("ClubSheetBoard0", true, false) != null, "statistiques : meilleurs marqueurs")
 	chevauchements(page, "stats")
 	await capture("fiche-club-stats")
+	await rapport()
 	# 2. Votre club dans le classement : écran « Club » (décision de Léo).
 	app._navigate("Classements"); await poser(30)
 	lien_mien = await trouver_mien(own)
@@ -212,6 +238,62 @@ func executer() -> void:
 	await attendre_moteur()
 	verifier(app.route == ClubSheet.ROUTE, "retour arrière vers la fiche (route %s)" % app.route)
 	fin()
+
+## Onglet « Rapport » (maquette A) : XV habituel en maillots colorés par fréquence, bandes d'où partent
+## les essais, essais par tranche de 10 min ; chiffres = données du moteur ; un maillot ouvre une petite fenêtre.
+func rapport() -> void:
+	var page := await onglet(4)
+	if page == null: return
+	var donnees: Dictionary = ClubSheet.cached(app, int(app.management_ui.club_sheet.id))
+	var r: Dictionary = donnees.get("rapport", {})
+	var essais: Array = r.get("essais", [])
+	verifier(int(r.get("detailed", 0)) >= 1 and essais.size() >= 1, "rapport : matchs joués détaillés (%d essais)" % essais.size())
+	for id in ["RapportAdverseXV", "RapportAdverseZones", "RapportAdverseTemps", "RapportAdverseBandePour", "RapportAdverseBandeContre"]:
+		verifier(page.find_child(id, true, false) != null, "rapport : " + id)
+	var maillots := page.find_children("RapportAdverseMaillot*", "Button", true, false)
+	verifier(maillots.size() == 15, "rapport : quinze maillots cliquables (%d)" % maillots.size())
+	verifier(page.find_children("RapportAdverseTranche*", "Button", true, false).size() == 8, "rapport : huit tranches de 10 min")
+	verifier(page.find_children("RapportAdverseZone*", "Button", true, false).size() == 8, "rapport : quatre zones marqués + quatre encaissés")
+	var pour := essais.filter(func(e: Dictionary): return bool(e.get("for", false))).size()
+	for paire: Array in [["RapportAdversePour", pour], ["RapportAdverseContre", essais.size() - pour], ["RapportAdverseMatchs", int(r.get("detailed", 0))]]:
+		var tuile := page.find_child(str(paire[0]), true, false)
+		var textes: Array = tuile.find_children("*", "Label", true, false).map(func(l: Node): return (l as Label).text) if tuile else []
+		verifier(textes.has(str(paire[1])), "rapport : tuile %s = %d (%s)" % [paire[0], paire[1], str(textes)])
+	# Couleur de chaque maillot = fréquence du titulaire (vert ≥ 75 %, citron ≥ 50 %, orange ≥ 30 %, gris), jamais d'étoile.
+	var Rapport = load("res://ui/immersive08/preparation_adversaire.gd")
+	var feuilles := maxf(1.0, float(r.get("sheets", 0)))
+	# « Habituel » = le XV type de la fiche : un joueur n'occupe qu'un maillot.
+	var cases: Array = donnees.get("xv", {}).get("slots", [])
+	var titulaires: Array = cases.filter(func(c: Dictionary): return c.get("id") != null).map(func(c: Dictionary): return str(c.id))
+	var distincts := {}
+	for id: String in titulaires: distincts[id] = true
+	verifier(cases.size() == 15 and distincts.size() == titulaires.size(), "rapport : quinze maillots, aucun joueur répété")
+	for numero in range(1, 16):
+		var rond := page.find_child("RapportAdverseRond%d" % numero, true, false) as Panel
+		var attendu: Color = Rapport.teinte_part(float(cases[numero - 1].get("starts", 0)) / feuilles) if numero - 1 < cases.size() and cases[numero - 1].get("id") != null else Color.TRANSPARENT
+		var style := rond.get_theme_stylebox("panel") as StyleBoxFlat if rond else null
+		verifier(style != null and (attendu == Color.TRANSPARENT or style.bg_color.is_equal_approx(attendu)), "rapport : couleur du maillot %d" % numero)
+	verifier(page.find_children("*Etoile*", "", true, false).is_empty() and page.find_children("*Star*", "", true, false).is_empty(), "rapport : aucune étoile de poste")
+	chevauchements(page, "rapport")
+	await capture("fiche-club-rapport")
+	(maillots[0] as Button).pressed.emit()
+	await poser(6)
+	var fenetre := page.find_child("RapportAdverseFenetre", true, false)
+	verifier(fenetre != null and page.find_children("RapportAdverseMaillotJoueur*", "", true, false).size() >= 1, "rapport : un maillot ouvre la petite fenêtre de ses titulaires")
+	var echap := InputEventKey.new()
+	echap.keycode = KEY_ESCAPE
+	echap.pressed = true
+	Input.parse_input_event(echap)
+	await poser(6)
+	verifier(page.find_child("RapportAdverseFenetre", true, false) == null or (page.find_child("RapportAdverseFenetre", true, false) as Node).is_queued_for_deletion(), "rapport : Échap ferme la petite fenêtre")
+	var tranche := page.find_children("RapportAdverseTranche*", "Button", true, false)
+	if not tranche.is_empty():
+		(tranche[0] as Button).pressed.emit()
+		await poser(6)
+		verifier(page.find_child("RapportAdverseFenetre", true, false) != null, "rapport : une tranche ouvre la liste de ses essais")
+		Input.parse_input_event(echap)
+		await poser(6)
+	mesures.rapport_essais = essais.size()
 
 # Petite fenêtre : le classement est l'ancienne page paginée ; la ligne de votre club peut être sur une autre page.
 func trouver_mien(own: int) -> BaseButton:

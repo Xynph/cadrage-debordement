@@ -9,6 +9,8 @@ uniform vec4 couleur_nous : source_color = vec4(0.12, 0.36, 0.26, 1.0);
 uniform vec4 couleur_eux : source_color = vec4(0.91, 0.90, 0.86, 1.0);
 uniform float gris_moyen = 0.46;
 uniform float gris_eux = 0.46;
+// Sous 1, relève les ombres (écrans éclaircis) ; 1 : photo d'origine.
+uniform float clarte = 1.0;
 
 vec3 teindre(vec3 c, vec3 couleur, float gris) {
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
@@ -27,5 +29,5 @@ void fragment() {
 		float e = texture(masque_eux, UV).r * gris * (1.0 - n);
 		c = mix(c, teindre(photo.rgb, couleur_eux.rgb, gris_eux), e);
 	}
-	COLOR = vec4(clamp(c, 0.0, 1.0), photo.a * COLOR.a);
+	COLOR = vec4(pow(clamp(c, 0.0, 1.0), vec3(clarte)), photo.a * COLOR.a);
 }

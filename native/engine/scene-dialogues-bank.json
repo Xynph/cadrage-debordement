@@ -17,6 +17,7 @@
       "assertive",
       "calm",
       "demanding",
+      "furious",
       "protective",
       "reflective",
       "warm"
@@ -298,6 +299,23 @@
       "meaning": "Le sujet de coordination du travail du staff a été ouvert dans un rendez-vous valide ; aucune mésentente antérieure supposée.",
       "source": "active_inbox_meeting.topic",
       "support": "future_adapter"
+    },
+    "margin_large": {
+      "phases": [
+        "half_time",
+        "post_match"
+      ],
+      "meaning": "Écart au score large : 14 points ou plus à la mi-temps, 20 ou plus à la fin.",
+      "source": "actual_score",
+      "support": "data_only"
+    },
+    "margin_close": {
+      "phases": [
+        "post_match"
+      ],
+      "meaning": "Écart final de 7 points au plus.",
+      "source": "actual_score",
+      "support": "data_only"
     }
   },
   "entries": [
@@ -359,7 +377,7 @@
         "any": [],
         "none": []
       },
-      "text": "Je compte sur chacun de vous, même loin du ballon."
+      "text": "Chacun fait son boulot, surtout loin du ballon."
     },
     {
       "id": "pre_005",
@@ -494,7 +512,7 @@
         "any": [],
         "none": []
       },
-      "text": "En conquête, une annonce claire et tout le monde ensemble."
+      "text": "Soignez la conquête : une annonce claire, et chacun à son poste."
     },
     {
       "id": "pre_014",
@@ -509,7 +527,7 @@
         "any": [],
         "none": []
       },
-      "text": "Signalez toute douleur. Je veux des joueurs capables de bien décider."
+      "text": "Si ça fait mal, dites-le. Je ne veux personne sur une jambe."
     },
     {
       "id": "pre_015",
@@ -524,7 +542,7 @@
         "any": [],
         "none": []
       },
-      "text": "Entrez tout de suite dans le match. Je ne veux aucun temps d’attente."
+      "text": "Pas de round d’observation. Je vous veux dedans dès la première seconde."
     },
     {
       "id": "pre_016",
@@ -539,7 +557,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes chez nous. Jouons comme un groupe uni."
+      "text": "On est chez nous. On défend la maison ensemble."
     },
     {
       "id": "pre_017",
@@ -569,7 +587,7 @@
         "any": [],
         "none": []
       },
-      "text": "À domicile, je vous demande de prendre le jeu en main."
+      "text": "Ici, c’est nous qui imposons le jeu. Prenez-les d’entrée."
     },
     {
       "id": "pre_019",
@@ -584,7 +602,7 @@
         "any": [],
         "none": []
       },
-      "text": "Chez nous, je veux la même discipline sur chaque action."
+      "text": "Je veux zéro faute bête, surtout devant notre public."
     },
     {
       "id": "pre_020",
@@ -599,7 +617,7 @@
         "any": [],
         "none": []
       },
-      "text": "Restez concentrés sur le jeu, quelle que soit l’ambiance du stade."
+      "text": "Le stade va pousser. Ne vous enflammez pas, jouez votre jeu."
     },
     {
       "id": "pre_021",
@@ -629,7 +647,7 @@
         "any": [],
         "none": []
       },
-      "text": "À l’extérieur, faites-vous entendre. Parlez-vous sur chaque action."
+      "text": "À l’extérieur, on garde la tête froide. Parlez-vous tout le temps."
     },
     {
       "id": "pre_023",
@@ -644,7 +662,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes venus pour jouer. Allez chercher votre chance."
+      "text": "On n’est pas venus pour visiter. Allez les chercher."
     },
     {
       "id": "pre_024",
@@ -659,7 +677,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le bruit autour de nous ne doit pas vous faire douter."
+      "text": "Leur public va gueuler, laissez-le faire. Jouez votre jeu."
     },
     {
       "id": "pre_025",
@@ -674,7 +692,7 @@
         "any": [],
         "none": []
       },
-      "text": "À l’extérieur aussi, notre discipline dépend de nous. Soyez rigoureux."
+      "text": "Chez eux, chaque faute se paie. Soyez propres."
     },
     {
       "id": "pre_026",
@@ -689,7 +707,7 @@
         "any": [],
         "none": []
       },
-      "text": "Loin de chez nous, restez proches de vos partenaires."
+      "text": "Loin de chez nous, on se serre les coudes."
     },
     {
       "id": "pre_027",
@@ -719,7 +737,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes favoris. Maintenant, montrez-le sur le terrain."
+      "text": "On est favoris. Maintenant, montrez-le sur le terrain."
     },
     {
       "id": "pre_029",
@@ -734,7 +752,7 @@
         "any": [],
         "none": []
       },
-      "text": "Être favoris ne suffit pas. Je veux un match plein."
+      "text": "Le statut ne marque pas de points. Je veux un match plein."
     },
     {
       "id": "pre_030",
@@ -749,7 +767,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le statut de favori ne vous oblige pas à tout réussir. Jouez libérés."
+      "text": "Favoris ou pas, personne ne vous demande d’être parfaits. Jouez libérés."
     },
     {
       "id": "pre_031",
@@ -794,7 +812,7 @@
         "any": [],
         "none": []
       },
-      "text": "Vous êtes favoris et j’ai confiance en vous. Faites votre match."
+      "text": "Si on est favoris, c’est que vous le valez. Faites votre match."
     },
     {
       "id": "pre_034",
@@ -824,7 +842,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes outsiders. Concentrez-vous sur ce que vous savez faire."
+      "text": "On est outsiders. Faites ce que vous savez faire, et faites-le bien."
     },
     {
       "id": "pre_036",
@@ -839,7 +857,7 @@
         "any": [],
         "none": []
       },
-      "text": "Même outsiders, vous avez votre place ici. Croyez en vous."
+      "text": "Moi, je crois qu’on peut les battre. Croyez-y avec moi."
     },
     {
       "id": "pre_037",
@@ -854,7 +872,7 @@
         "any": [],
         "none": []
       },
-      "text": "Les pronostics sont contre nous. Je veux une réponse sur le terrain."
+      "text": "Outsiders, ce n’est pas une excuse. Je veux du combat sur chaque ballon."
     },
     {
       "id": "pre_038",
@@ -869,7 +887,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous ne sommes pas favoris. Jouez sans porter le poids des attentes."
+      "text": "C’est à eux qu’on demande de gagner. Vous, jouez libérés."
     },
     {
       "id": "pre_039",
@@ -1394,7 +1412,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes devant. Restez concentrés jusqu’au bout."
+      "text": "On est devant, mais rien n’est fait. Restez concentrés."
     },
     {
       "id": "half_014",
@@ -1409,7 +1427,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous menons, mais je vous demande de garder la même exigence."
+      "text": "Même exigence qu’en début de match. Le score ne change rien."
     },
     {
       "id": "half_015",
@@ -1424,7 +1442,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes devant. Ne jouez pas avec la peur de perdre cette avance."
+      "text": "Ne jouez pas pour protéger le score. Continuez comme s’il y avait 0-0."
     },
     {
       "id": "half_016",
@@ -1439,7 +1457,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous menons. Continuez à prendre des initiatives."
+      "text": "Ne reculez pas. Continuez à prendre des initiatives."
     },
     {
       "id": "half_017",
@@ -1469,7 +1487,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous menons. Ne gâchez pas cette avance par des fautes inutiles."
+      "text": "Pas de faute bête, ne les remettez pas dans le match."
     },
     {
       "id": "half_019",
@@ -1484,7 +1502,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes devant. Restez soudés pour finir le travail."
+      "text": "Restez soudés et finissez le travail."
     },
     {
       "id": "half_020",
@@ -1514,7 +1532,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous menons. Reprenez tout de suite le fil du match."
+      "text": "Frappez les premiers à la reprise."
     },
     {
       "id": "half_022",
@@ -1529,7 +1547,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes devant et j’ai confiance en vous pour la suite."
+      "text": "Je vous fais confiance pour aller au bout."
     },
     {
       "id": "half_023",
@@ -1544,7 +1562,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le score est à égalité. Restez précis sur la prochaine action."
+      "text": "Égalité : un nouveau match commence. Soyez précis."
     },
     {
       "id": "half_024",
@@ -1574,7 +1592,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le score est à égalité. Je veux plus de précision à la reprise."
+      "text": "Je veux plus de précision, et tout de suite."
     },
     {
       "id": "half_026",
@@ -1589,7 +1607,7 @@
         "any": [],
         "none": []
       },
-      "text": "Il y a égalité. Ne vous précipitez pas pour faire la différence."
+      "text": "Pas de précipitation, la différence viendra."
     },
     {
       "id": "half_027",
@@ -1619,7 +1637,7 @@
         "any": [],
         "none": []
       },
-      "text": "Il y a égalité. Appuyez-vous les uns sur les autres."
+      "text": "Serrez les rangs. La différence, on la fera ensemble."
     },
     {
       "id": "half_029",
@@ -1634,7 +1652,7 @@
         "any": [],
         "none": []
       },
-      "text": "Il y a égalité. Ne donnez rien par une faute évitable."
+      "text": "Pas de faute bête : c’est elle qui peut faire basculer le match."
     },
     {
       "id": "half_030",
@@ -1649,7 +1667,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes à égalité. Parlez-vous et assumez vos choix."
+      "text": "Parlez-vous et assumez vos choix. C’est là que ça se joue."
     },
     {
       "id": "half_031",
@@ -1664,7 +1682,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes derrière. Revenons d’abord à un jeu simple."
+      "text": "On revient à des choses simples. Le reste suivra."
     },
     {
       "id": "half_032",
@@ -1679,7 +1697,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes menés. Montrez-moi une réaction dès la reprise."
+      "text": "Montrez-moi une réaction dès la reprise."
     },
     {
       "id": "half_033",
@@ -1694,7 +1712,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le retard se rattrape une action à la fois. Gardez votre calme."
+      "text": "On ne rattrape pas tout d’un coup. Une action après l’autre."
     },
     {
       "id": "half_034",
@@ -1709,7 +1727,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes derrière. Chacun doit prendre ses responsabilités."
+      "text": "Chacun fait d’abord son boulot, avant de regarder celui du voisin."
     },
     {
       "id": "half_035",
@@ -1724,7 +1742,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes menés, mais je crois encore en vous."
+      "text": "On est menés, mais je crois encore en vous."
     },
     {
       "id": "half_036",
@@ -1754,7 +1772,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes menés. Revenez ensemble, personne ne doit jouer seul."
+      "text": "Revenez ensemble, personne ne tente l’exploit tout seul."
     },
     {
       "id": "half_038",
@@ -1769,7 +1787,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous courons après le score. Pas de faute par frustration."
+      "text": "Pas de faute par frustration. Gardez la tête froide."
     },
     {
       "id": "half_039",
@@ -1784,7 +1802,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes derrière. Je veux une vraie réponse sur le terrain."
+      "text": "Je veux voir une autre équipe à la reprise."
     },
     {
       "id": "half_040",
@@ -1799,7 +1817,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous sommes menés. Oubliez le tableau et soignez la prochaine action."
+      "text": "Oubliez le tableau et soignez la prochaine action."
     },
     {
       "id": "half_041",
@@ -2249,7 +2267,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons gagné. Nous regarderons aussi ce qui reste à améliorer."
+      "text": "On a gagné. On regardera quand même ce qui reste à régler."
     },
     {
       "id": "post_011",
@@ -2264,7 +2282,7 @@
         "any": [],
         "none": []
       },
-      "text": "La victoire est là. Je veux vous voir garder cette exigence."
+      "text": "C’est gagné. Je veux revoir cette exigence à chaque match."
     },
     {
       "id": "post_012",
@@ -2294,7 +2312,7 @@
         "any": [],
         "none": []
       },
-      "text": "Victoire acquise. Récupérez maintenant, le travail reprendra ensuite."
+      "text": "Match gagné. Soignez-vous et récupérez bien avant de reprendre."
     },
     {
       "id": "post_014",
@@ -2324,7 +2342,7 @@
         "any": [],
         "none": []
       },
-      "text": "Bravo pour le résultat. Vous pouvez savourer cette victoire."
+      "text": "Bravo à vous. Savourez : cette victoire, vous êtes allés la chercher."
     },
     {
       "id": "post_016",
@@ -2339,7 +2357,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons gagné. Gardez l’ambition d’aller encore plus loin."
+      "text": "On a gagné. Gardez l’ambition d’aller encore plus loin."
     },
     {
       "id": "post_017",
@@ -2369,7 +2387,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous gagnons, mais chacun devra aussi regarder son propre match."
+      "text": "On a gagné, mais chacun reverra quand même son match."
     },
     {
       "id": "post_019",
@@ -2414,7 +2432,7 @@
         "any": [],
         "none": []
       },
-      "text": "Un match nul. Nous regarderons ce qui pouvait faire la différence."
+      "text": "Match nul. On regardera ce qui pouvait faire la différence."
     },
     {
       "id": "post_022",
@@ -2459,7 +2477,7 @@
         "any": [],
         "none": []
       },
-      "text": "Un nul aujourd’hui. Restons ensemble pour avancer."
+      "text": "Pas de vainqueur. On reste soudés et on avance."
     },
     {
       "id": "post_025",
@@ -2474,7 +2492,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le match se termine sur un nul. Il faut chercher ce qui nous a manqué."
+      "text": "Il nous a manqué un petit quelque chose. On va trouver quoi."
     },
     {
       "id": "post_026",
@@ -2489,7 +2507,7 @@
         "any": [],
         "none": []
       },
-      "text": "Le résultat est nul. Préparons la suite avec des idées claires."
+      "text": "Ni gagné ni perdu. Préparons la suite avec des idées claires."
     },
     {
       "id": "post_027",
@@ -2504,7 +2522,7 @@
         "any": [],
         "none": []
       },
-      "text": "Après ce nul, restez unis. Nous ferons le bilan ensemble."
+      "text": "Restez unis, on fera le bilan ensemble."
     },
     {
       "id": "post_028",
@@ -2534,7 +2552,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons perdu. Nous ferons face au bilan sans nous précipiter."
+      "text": "On a perdu. On fera le bilan à froid."
     },
     {
       "id": "post_030",
@@ -2564,7 +2582,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons perdu, mais vous gardez mon soutien."
+      "text": "Ne vous flinguez pas le moral. Un match ne fait pas une saison."
     },
     {
       "id": "post_032",
@@ -2579,7 +2597,7 @@
         "any": [],
         "none": []
       },
-      "text": "La défaite fait mal. J’attends une réaction dans le travail."
+      "text": "La défaite fait mal. J’attends une réaction à l’entraînement."
     },
     {
       "id": "post_033",
@@ -2609,7 +2627,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons perdu. Récupérez avant de repartir au travail."
+      "text": "On a perdu. Soignez-vous et récupérez, le travail attendra demain."
     },
     {
       "id": "post_035",
@@ -2639,7 +2657,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons perdu. Ne laissez personne seul avec cette déception."
+      "text": "Personne ne reste seul avec cette défaite. On la porte ensemble."
     },
     {
       "id": "post_037",
@@ -2669,7 +2687,7 @@
         "any": [],
         "none": []
       },
-      "text": "Nous avons perdu. Je répondrai de mes choix et j’attends la même franchise."
+      "text": "J’assume mes choix. J’attends la même franchise de votre part."
     },
     {
       "id": "post_039",
@@ -3744,6 +3762,388 @@
       },
       "text": "Dis-moi comment nous pourrons faire le point sur nos choix et les ajuster.",
       "topic": "staff_disagreement"
+    },
+    {
+      "id": "pre_061",
+      "phase": "pre_match",
+      "tone": "furious",
+      "intent": "accountability",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "neutral"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Je ne veux pas d’un match à moitié. Sinon, on en reparlera."
+    },
+    {
+      "id": "pre_062",
+      "phase": "pre_match",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "neutral"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Je veux de l’agressivité dans chaque contact. Réveillez-vous !"
+    },
+    {
+      "id": "pre_063",
+      "phase": "pre_match",
+      "tone": "furious",
+      "intent": "discipline",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "home"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "À domicile, on ne se cherche pas d’excuses. Je veux du caractère."
+    },
+    {
+      "id": "pre_064",
+      "phase": "pre_match",
+      "tone": "furious",
+      "intent": "challenge",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "away"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On se déplace pour gagner, pas pour subir. Soyez durs dès le coup d’envoi."
+    },
+    {
+      "id": "pre_065",
+      "phase": "pre_match",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "favorite"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Favoris ? Alors jouez comme tels, ou je serai furieux à la pause."
+    },
+    {
+      "id": "pre_066",
+      "phase": "pre_match",
+      "tone": "furious",
+      "intent": "challenge",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "underdog"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On nous enterre déjà. Faites-moi taire ces gens-là, tout de suite."
+    },
+    {
+      "id": "half_061",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "accountability",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "neutral"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Ce n’est pas acceptable. Qui prend ses responsabilités, là, maintenant ?"
+    },
+    {
+      "id": "half_062",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "focus",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "neutral"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Trop d’erreurs bêtes. Reprenez-vous et jouez simple, sinon je change."
+    },
+    {
+      "id": "half_063",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "accountability",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "losing"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On est derrière et c’est l’affaire de tous. On répare, tout de suite."
+    },
+    {
+      "id": "half_064",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "challenge",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "losing"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Vous valez mieux que ça. Je veux de la révolte."
+    },
+    {
+      "id": "half_065",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "drawing"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Égalité ? Ce n’est pas assez. Je veux bien plus d’intensité."
+    },
+    {
+      "id": "half_066",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "discipline",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "winning"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On mène, mais c’est loin d’être parfait. Ne vous endormez pas."
+    },
+    {
+      "id": "post_061",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "accountability",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "neutral"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Ce soir, personne ne se cache. On regarde ce qui n’a pas été fait."
+    },
+    {
+      "id": "post_062",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "neutral"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Je suis en colère, et vous savez pourquoi. Lundi, on parlera vrai."
+    },
+    {
+      "id": "post_063",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "accountability",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_loss"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Je suis en colère après cette défaite. Je veux des réponses à la reprise."
+    },
+    {
+      "id": "post_064",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "discipline",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_loss"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Je n’accepte pas cette défaite. Je ne veux plus revoir ça."
+    },
+    {
+      "id": "post_065",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_draw"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Ce nul, je ne le digère pas. Je suis furieux de ce manque d’appétit."
+    },
+    {
+      "id": "post_066",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_win"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On a gagné, mais je n’ai pas tout aimé. Que personne ne s’emballe."
+    },
+    {
+      "id": "half_067",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "challenge",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "losing",
+          "margin_large"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On se fait marcher dessus. Rentrez-leur dedans, tout de suite."
+    },
+    {
+      "id": "half_068",
+      "phase": "half_time",
+      "tone": "calm",
+      "intent": "focus",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "losing",
+          "margin_large"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Le score est lourd, n’y pensez plus. Gagnez d’abord la seconde période."
+    },
+    {
+      "id": "half_069",
+      "phase": "half_time",
+      "tone": "furious",
+      "intent": "discipline",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "winning",
+          "margin_large"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "C’est bien parti, alors le premier qui lève le pied, je le sors."
+    },
+    {
+      "id": "half_070",
+      "phase": "half_time",
+      "tone": "protective",
+      "intent": "release_pressure",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "winning",
+          "margin_large"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Vous avez fait le plus dur. Jouez libérés, sans risques inutiles."
+    },
+    {
+      "id": "post_067",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "raise_standards",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_win",
+          "margin_large"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Large victoire, très bien. Le premier qui se croit arrivé aura affaire à moi."
+    },
+    {
+      "id": "post_068",
+      "phase": "post_match",
+      "tone": "furious",
+      "intent": "accountability",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_loss",
+          "margin_large"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "On s’est fait marcher dessus. Que personne ne sorte d’ici content de lui."
+    },
+    {
+      "id": "post_069",
+      "phase": "post_match",
+      "tone": "calm",
+      "intent": "debrief",
+      "audience": "team",
+      "conditions": {
+        "all": [
+          "result_loss",
+          "margin_close"
+        ],
+        "any": [],
+        "none": []
+      },
+      "text": "Ça s’est joué à rien. Relevez la tête, on regardera ça à froid."
     }
   ],
   "editorial_revision": "native-concise-2026-11-10"

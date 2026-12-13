@@ -138,7 +138,7 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 	var trust := _nombre(model.get("meta", {}).get("trust"), 100.0)
 	var blesses := int(_nombre(P.group(model).get("injured"), 0))
 	if cash < 0:
-		ligne.texte = "On est dans le rouge : %s de trésorerie. Plus un euro sans regarder les comptes." % G.salary_amount(cash)
+		ligne.texte = "On est dans le rouge : %s de trésorerie. Plus un euro sans regarder les comptes." % G.euros(cash)
 	elif serie.get("issue") == "defaite" and int(serie.nombre) >= 3:
 		ligne.texte = "%d défaites d'affilée. Il faut couper la série, même avec un match moche." % int(serie.nombre)
 	elif trust < 45:
@@ -151,7 +151,7 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 		ligne.couleur = AMBRE
 	elif not fixture.is_empty() and not Avis.fatigue_donnees(model).is_empty():
 		var titulaires := int(_nombre(Avis.fatigue_donnees(model).get("count"), 0))
-		ligne.texte = "%d titulaire%s de la feuille sous 70 %% de condition. Il faut les faire souffler." % [titulaires, "s" if titulaires > 1 else ""]
+		ligne.texte = "%d titulaire%s de la feuille sous 70 %% de condition. Il faut %s faire souffler." % [titulaires, "s" if titulaires > 1 else "", "le" if titulaires == 1 else "les"]
 		ligne.couleur = AMBRE
 	elif _expirants(model) >= 5:
 		ligne.texte = "%d contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver." % _expirants(model)

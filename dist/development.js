@@ -2,15 +2,48 @@
 
 // V27 : charge physique fictive, distincte de la condition instantanée.
 // Modèle : 0..100 ; la récupération ne modifie que la condition, déjà utilisée par skill/fitScore.
-const PHYSICAL_PLANS={collective:'Suivre le collectif',repos:'Récupération',normal:'Normale',intense:'Intensive'};
+// Plan « collective » = « Auto » (revue FM27, idée 13, choix de Léo du 23/11/2026 ; la clé reste « collective » dans les
+// sauvegardes : un ancien « Suivre le collectif » se lit donc « Auto » sans conversion). Un joueur en Auto part de la
+// séance de la semaine (S.training, ou décision du préparateur en délégation) et la règle de son niveau de forme l'ajuste
+// d'un cran (S.intensiteAuto, 5 réglages : Repos = −1 cran, Normal = séance, Intensif = +1 ; borné Repos..Intensif).
+// Garde-fou : l'intensif n'est retenu qu'en très bonne forme (≥ 90 %) et charge basse (< 25), sinon séance normale.
+// Seuils de condition : < 60 / 60 / 70 / 80 / 90 %. Sans règle sauvegardée : Repos, Repos, Normal, Normal, Normal.
+const PHYSICAL_PLANS={collective:'Auto',repos:'Récupération',normal:'Normale',intense:'Intensive'};
+const INTENSITE_AUTO_SEUILS=[60,70,80,90];
+const INTENSITE_AUTO_DEFAUT=['repos','repos','normal','normal','normal'];
+const INTENSITE_AUTO_MODES=['repos','normal','intense'];
+const INTENSITE_AUTO_CHARGE_BASSE=25;
+function intensiteAutoValide(r){return Array.isArray(r)&&r.length===5&&r.every(m=>INTENSITE_AUTO_MODES.includes(m))}
+function intensiteAutoRegle(){return intensiteAutoValide(S?.intensiteAuto)?S.intensiteAuto.slice():INTENSITE_AUTO_DEFAUT.slice()}
+function niveauForme(p){const c=Number(p?.condition);return Number.isFinite(c)?INTENSITE_AUTO_SEUILS.filter(seuil=>c>=seuil).length:0}
+// Séance de la semaine : choix du manager, ou celle du préparateur quand l'entraînement lui est confié (pendant la séance,
+// S.training porte déjà sa décision).
+function intensiteAutoBase(){let base=INTENSITE_AUTO_MODES.includes(S?.training)?S.training:'normal';if(S&&!S.trained&&typeof staffTrainingDecision==='function'){const d=staffTrainingDecision(S,base);if(d?.delegated&&INTENSITE_AUTO_MODES.includes(d.mode))base=d.mode;}return base}
+function intensiteAutoPour(p,base=intensiteAutoBase()){
+ const cran={repos:-1,normal:0,intense:1}[intensiteAutoRegle()[niveauForme(p)]]??0;
+ const mode=INTENSITE_AUTO_MODES[Math.max(0,Math.min(2,INTENSITE_AUTO_MODES.indexOf(INTENSITE_AUTO_MODES.includes(base)?base:'normal')+cran))];
+ return mode==='intense'&&!(Number(p?.condition)>=90&&physicalLoadValue(p)<INTENSITE_AUTO_CHARGE_BASSE)?'normal':mode;
+}
+// Règle d'un niveau de forme : sauvegardée tout de suite, appliquée à la prochaine séance (même déjà jouée cette semaine).
+function setIntensiteAuto(niveau,mode){if(!S||S.live||!Number.isInteger(niveau)||niveau<0||niveau>4||!INTENSITE_AUTO_MODES.includes(mode))return false;const regle=intensiteAutoRegle();regle[niveau]=mode;S.intensiteAuto=regle;save();render();return true}
+// Avis du kiné (même base que la règle des clubs de l'ordinateur : fatigue ≥ 55 ou condition < 60 → repos ; intensif pour un
+// joueur frais, affûté et solide). « Appliquer à tous » : chaque joueur valide dont l'intensité diffère de l'avis le reçoit
+// (retour en Auto quand la règle de sa forme donne déjà l'avis). Rend le nombre de joueurs changés, −1 si indisponible.
+function avisKine(p){const charge=physicalLoadValue(p),c=Number(p.condition)||0;if(p.injury>0||charge>=55||c<60)return 'repos';if(charge<25&&c>=85&&(typeof valeurFragilite==='function'?valeurFragilite(p):50)<60)return 'intense';return 'normal'}
+function appliquerAvisKine(){if(!S||S.live||S.trained||S.phase==='ended')return -1;let n=0;for(const p of club().players){if(p.injury>0)continue;const avis=avisKine(p);if(physicalModeFor(p,S.club)===avis)continue;ensurePhysicalLoad(p).plan=intensiteAutoPour(p)===avis?'collective':avis;n++}save();render();return n}
 function physicalState(p){return p.physicalLoad&&p.physicalLoad.version===1?p.physicalLoad:{version:1,fatigue:0,plan:'collective'}}
 function ensurePhysicalLoad(p){if(!p.physicalLoad)p.physicalLoad={version:1,fatigue:0,plan:'collective'};return p.physicalLoad}
+function setPhysicalPlan(p,plan){
+ const load=ensurePhysicalLoad(p);
+ load.plan=plan;
+ delete load.returnPlanAfterInjury;
+}
 function physicalLoadValue(p){return physicalState(p).fatigue}
 function physicalPlan(p){return physicalState(p).plan}
-function physicalModeFor(p,ci){if(p.injury)return 'repos';if(ci!==S.club)return physicalLoadValue(p)>=55||p.condition<60?'repos':'normal';const selected=physicalPlan(p);return selected==='collective'?S.training:selected}
+function physicalModeFor(p,ci){if(p.injury)return 'repos';if(ci!==S.club)return physicalLoadValue(p)>=55||p.condition<60?'repos':'normal';const selected=physicalPlan(p);return selected==='collective'?intensiteAutoPour(p):selected}
 function physicalTrainingOutcome(p,mode){const injured=!!p.injury,selected=injured?'repos':mode,current=physicalLoadValue(p);const fatigue=clamp(current+(selected==='repos'?-20:selected==='normal'?-10:6),0,100);const base=injured?15:selected==='repos'?30:selected==='normal'?20:8;const reduction=Math.min(10,Math.floor(fatigue/10));return {fatigue,condition:clamp(p.condition+Math.max(0,base-reduction),injured?0:20,100)}}
 function applyPhysicalTraining(p,mode){const next=physicalTrainingOutcome(p,mode),state=ensurePhysicalLoad(p);state.fatigue=next.fatigue;p.condition=next.condition;return next}
-function setPhysicalTraining(id,plan){if(!S||S.live||S.trained||S.phase==='ended'||!Object.prototype.hasOwnProperty.call(PHYSICAL_PLANS,plan))return false;const p=player(id);if(!p)return false;ensurePhysicalLoad(p).plan=plan;save();render();return true}
+function setPhysicalTraining(id,plan){if(!S||S.live||S.trained||S.phase==='ended'||!Object.prototype.hasOwnProperty.call(PHYSICAL_PLANS,plan))return false;const p=player(id);if(!p)return false;setPhysicalPlan(p,plan);save();render();return true}
 function physicalLoadPreviewText(p){if(S.trained)return 'Séance déjà appliquée';const next=physicalTrainingOutcome(p,physicalModeFor(p,S.club));return 'Après séance : '+next.condition+' % de condition · charge '+next.fatigue+'/100'}
 function physicalStaffAdvice(){const high=starters().filter(p=>physicalLoadValue(p)>=45).sort((a,b)=>physicalLoadValue(b)-physicalLoadValue(a));if(high.length)return high.slice(0,2).map(p=>p.name+' ('+physicalLoadValue(p)+'/100)').join(', ')+' : charge cumulée élevée. Envisage récupération ou rotation avant le prochain match.';return mean(starters().map(p=>p.condition))<70?'Ton XV est fatigué. Privilégie la récupération et donne du temps de jeu aux remplaçants.':'Le groupe est prêt à travailler. Ajuste individuellement la charge des titulaires dans Effectif & 23.'}
 function physicalTrainingPreview(){const selected=starters().filter(p=>physicalLoadValue(p)>=35).sort((a,b)=>physicalLoadValue(b)-physicalLoadValue(a)).slice(0,3);return '<p class="help">Définis un mode collectif ici, puis des exceptions par joueur dans Effectif & 23. Projection avant match, hors minutes futures.</p>'+(selected.length?'<div class="physical-rotation-preview"><strong>À surveiller :</strong> '+selected.map(p=>p.name+' ('+physicalLoadValue(p)+'/100, '+physicalLoadPreviewText(p)+')').join(' · ')+'</div>':'')}
@@ -122,12 +155,12 @@ function growPlayer(p,xp,allowFocus=true){
 function developmentTraining(p,mode,ci=null){ensureDevelopment(p);if(p.injury||mode==='repos')return;autoDevelopmentFocus(p,ci);const amount=mode==='intense'?.10:.055;const focus=developmentFocusValue(p)!==DEVELOPMENT_BALANCED;growPlayer(p,amount*ageGrowth(p)*(p.condition<50?.5:1)*growthFitnessFactor(p)*(focus?developmentCollectiveFactor(p,ci):1))}
 function recordDevelopmentMatch(l){if(l.developmentRecorded)return;l.developmentRecorded=true;for(let side=0;side<2;side++){const s=l.sheets[side];for(let id of s.used){const p=matchPlayer(l,side,id);if(!p)continue;ensureDevelopment(p);const minutes=Math.max(0,(s.minutes[id]||0)-(l.devBaseline?.[side]?.[id]||0));if(!minutes)continue;p.dev.minutes+=minutes;p.dev.careerMinutes+=minutes;p.dev.appearances++;growPlayer(p,minutes/80*.12*ageGrowth(p)*Math.max(.5,p.condition/100)*growthFitnessFactor(p),l.developmentFocusVersion===1)}}}
 // Sporting outcomes from the FFR/LNR 2024–25 centre evaluation, ranked within
-// each division. PREM highlights Sale and Saracens for converting U18s into
-// first-team players, and Bath for the impact of its academy graduates.
+// each division. PREM highlights two clubs for converting U18s into
+// first-team players, and a third for the impact of its academy graduates.
 // The weights are game balance; the keys are the anonymised catalogue codes.
 const ACADEMY_TRAINING_WEIGHT={
  TCX:4,BER:4,LOX:4,CVX:4,GAX:4,AGX:4,ACV:4,BCV:4,
- LCX:2,MGX:2,BNR:2,MLX:2,BOX:2,CCX:2,
+ LCX:2,MGX:2,BNR:2,MLX:2,BOX:2,CCX:2,CAX:2,
  LNX:4,MIX:4,BAV:2
 };
 // Qualité des fournées (décision de Léo du 12/11/2026) : en plus de la stature et de la
@@ -158,7 +191,9 @@ function academyFormationStaffBonus(club){
 }
 function academyRecruitmentWeight(club){
  const stature=clamp(Math.floor((club.base-65)/7),0,2);
- const training=S?.commonDatabase?(ACADEMY_TRAINING_WEIGHT[club.abbr]??0):0;
+ // Club créé (« Créer mon club ») : sa formation reste celle du club remplacé, repéré par son sigle d'origine.
+ const sigle=typeof nativeClubCree!=='undefined'?nativeClubCree.cle(S,club):club.abbr;
+ const training=S?.commonDatabase?(ACADEMY_TRAINING_WEIGHT[sigle]??0):0;
  const extra=academyCountryBonus(club)+academyFacilitiesBonus(club)+academyFormationStaffBonus(club);
  return clamp(Math.round((Math.min(5,stature+training)+extra)*2)/2,0,6);
 }
@@ -263,6 +298,8 @@ function youthTakenNames(club){
 }
 // Premier nom libre : tirages successifs, puis prénoms composés quand les listes du pays sont épuisées.
 function youthUniqueName(id,h,club,taken){
+ // Carrière créée après le 07/12/2026 : prénom et nom de la nation que le jeu donne au jeune (noms-nationalite.cjs).
+ if(typeof nativeNomsNationalite!=='undefined'&&typeof S!=='undefined'&&nativeNomsNationalite.actif(S)){const name=nativeNomsNationalite.joueur(id,taken);if(name)return name}
  const first=youthName(id,h,club);
  if(!taken||!taken.has(first))return first;
  for(let k=1;k<=80;k++){const name=youthName(id,seedHash(id+':nom'+k),club);if(!taken.has(name))return name}
@@ -306,7 +343,7 @@ function youthLookId(id,nation){
 }
 /* Jeune du centre : ses qualités (niveau + profil du poste) donnaient une note au poste ~12 points au-dessus de son niveau (jusqu'à +19, au-delà de son potentiel). Décalage uniforme, comme les pros : note au poste = niveau (docs/jeunes-centre-niveau-20261116.md). */function youthSkillsAtLevel(p){if(typeof roleNote!=='function'||!p?.skills||!Number.isFinite(p.rating))return p;for(let pass=0;pass<3;pass++){const gap=Math.round(p.rating-roleNote(p));if(Math.abs(gap)<=0)break;for(const k of Object.keys(p.skills))p.skills[k]=Math.max(15,Math.min(99,p.skills[k]+gap))}return p}
 function academyPlayer(ci,slot,season,index,emergency=false,formationClub=null){const id=`youth-${ci}-${season}-${index}`,h=seedHash(id),home=formationClub??(Number.isInteger(ci)?S?.clubs?.[ci]:null),anchor=youthPortraitNation(home),look=anchor?youthLookId(id,youthHeritage(id,anchor)):undefined;let p={appearanceBankVersion:2,...(look===undefined?{}:{appearanceId:look}),id,name:youthUniqueName(id,h,home,youthTakenNames(home)),pos:POS[slot],fam:FAMILIES[slot],age:17+h%3,rating:emergency?55+h%8:52+h%15,condition:100,injury:0,salary:2000};ensureSkills(p);youthSkillsAtLevel(p);ensureDevelopment(p);p.dev.potential=emergency?68+h%10:academyPotential(p,formationClub);p.academy=true;return p}
-function intakeYouth(){const d=S.development;if(d.intakeSeason===S.season)return;d.intakeSeason=S.season;for(let i=0;i<15;i++){const slot=(S.season*3+i)%15;d.academy.push(academyPlayer(S.club,slot,S.season,i,false,club()))}/* Jusqu'a cinq promotions coexistent selon les ages et les promotions en pros. */d.academy=d.academy.slice(-75);news(`Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes. Evalue leur potentiel et prepare leur promotion.`)}
+function intakeYouth(){const d=S.development;if(d.intakeSeason===S.season)return;d.intakeSeason=S.season;for(let i=0;i<15;i++){const slot=(S.season*3+i)%15;d.academy.push(academyPlayer(S.club,slot,S.season,i,false,club()))}/* Jusqu'a cinq promotions coexistent selon les ages et les promotions en pros. */d.academy=d.academy.slice(-75);news(`Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes. Évalue leur potentiel et prépare leur promotion.`)}
 function setupDevelopment(backup=false){if(!S)return;const fresh=!S.development;if(fresh&&backup){try{if(!gameStorage.getItem('bdt-backup-development'))gameStorage.setItem('bdt-backup-development',JSON.stringify(S))}catch(e){}}
 S.development=S.development||{version:1,academyPotentialVersion:1,academy:[],intakeSeason:0,rolledSeason:0,retired:[]};normalizeAcademyPotential(S);S.clubs.forEach(c=>c.players.forEach(ensureDevelopment));S.market.forEach(ensureDevelopment);S.economy.freeAgents.forEach(ensureDevelopment);if(fresh&&S.live)S.live.devBaseline=S.live.sheets.map(s=>({...s.minutes}));intakeYouth();if(fresh&&backup)news('Formation et carrières activées : niveaux, contrats et résultats conservés. Le suivi des minutes commence maintenant.')}
 function promoteYouth(id){if(economyLocked())return false;const d=S.development,p=d.academy.find(p=>p.id===id);if(!p||professionalPlaces()<=0){toast('Promotion impossible : joueur indisponible ou effectif complet.');return false}d.academy=d.academy.filter(p=>p.id!==id);p.academy=false;p.joinedSeason=S.season;p.joinedRound=S.round;p.contractEnd=contractBase()+1;club().players.push(p);if(satisfactionActive())ensureSatisfaction(p);careerPromoteYouth(p);transferEvent(`${p.name} signe son premier contrat professionnel jusqu’à la fin de la saison ${(typeof libelleSaison==='function'?libelleSaison:String)(p.contractEnd)}, à ${money(p.salary)} par semaine.`);save();render();toast('Le jeune est disponible dans ton effectif.');return true}
@@ -316,8 +353,6 @@ function ageDevelopmentPlayer(p,completedSeason=S.season){ensureDevelopment(p);i
   if(typeof LNR_V11_AGE==='undefined'||typeof lnrProjectV12!=='function')throw Error('Courbes V11 manquantes');
   const d=p.dev,old=p.rating,oldSkills={...p.skills};
   d.lastYear=completedSeason;
-  d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:p.rating,minutes:d.minutes,appearances:d.appearances});
-  d.history=d.history.slice(-12);
   // Virtual ceiling reconciles historical potential to the role-rating scale without
   // overwriting the source potential, hidden traits, or initial attributes.
   const virtualPotential=clamp(Math.max(p.rating,d.potential),20,97);
@@ -326,18 +361,41 @@ function ageDevelopmentPlayer(p,completedSeason=S.season){ensureDevelopment(p);i
    {minutes:Math.min(3500,d.minutes),training:Math.min(1,d.xp*4),injuryWeeks:Math.min(52,p.injury||0),load:0});
   p.attributesV2=evolved.player.attributesV2;
   p.skills=lnrProjectV12(p);
-  p.age=evolved.state.age;
   const skillBefore=Object.values(oldSkills).reduce((n,v)=>n+v,0)/11;
   const skillAfter=Object.values(p.skills).reduce((n,v)=>n+v,0)/11;
   p.rating=clamp(Math.round(old+skillAfter-skillBefore),20,97);
   p.skillBase=p.rating; // Prevent skill() double counting the annual delta.
+  // Le barème salarial lit la note de fin de saison, avant vieillissement.
+  d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:old,minutes:d.minutes,appearances:d.appearances});
+  d.history=d.history.slice(-12);
+  p.age=evolved.state.age;
   d.potential=Math.max(p.rating,d.potential);
   d.decline=Math.max(0,Math.min(5,old-p.rating));d.seasonStart=p.rating;
   d.minutes=0;d.appearances=0;d.xp=0;
   if(d.specialization)d.specialization.xp=0;
   p.condition=100;p.injury=0;
   return;
- }p.dev.lastYear=completedSeason;const d=p.dev;d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:p.rating,minutes:d.minutes,appearances:d.appearances});d.history=d.history.slice(-12);p.age++;const threshold=p.fam<=3?34:32;const decline=p.age>=threshold?(p.age>=37?2:1):0;p.rating=clamp(p.rating-decline,45,99);d.potential=Math.max(p.rating,d.potential-decline);if(decline){p.skills.speed=clamp(p.skills.speed-decline,15,99);p.skills.stamina=clamp(p.skills.stamina-decline,15,99);p.skills.mental=clamp(p.skills.mental+decline,15,99)}d.decline=decline;d.seasonStart=p.rating;d.minutes=0;d.appearances=0;d.xp=0;if(d.specialization)d.specialization.xp=0;p.condition=100;p.injury=0}
+ }
+ const d=p.dev,old=p.rating,nextAge=p.age+1;
+ d.lastYear=completedSeason;
+ const threshold=p.fam<=3?34:32;
+ const decline=nextAge>=threshold?(nextAge>=37?2:1):0;
+ // Le plancher de vieillissement ne relève pas un niveau déjà inférieur à 45.
+ p.rating=clamp(old-decline,Math.min(45,old),99);
+ d.potential=Math.max(p.rating,d.potential-decline);
+ if(decline){
+  p.skills.speed=clamp(p.skills.speed-decline,15,99);
+  p.skills.stamina=clamp(p.skills.stamina-decline,15,99);
+  p.skills.mental=clamp(p.skills.mental+decline,15,99);
+ }
+ d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:old,minutes:d.minutes,appearances:d.appearances});
+ d.history=d.history.slice(-12);
+ p.age=nextAge;
+ d.decline=old-p.rating;d.seasonStart=p.rating;
+ d.minutes=0;d.appearances=0;d.xp=0;
+ if(d.specialization)d.specialization.xp=0;
+ p.condition=100;p.injury=0;
+}
 function rollDevelopmentYear(){const d=S.development;if(d.rolledSeason===S.season)return;d.rolledSeason=S.season;const retiredIds=new Set(),seen=new Set();const all=[...S.clubs.flatMap(c=>c.players),...S.economy.freeAgents,...d.academy];for(let p of all){if(seen.has(p.id))continue;seen.add(p.id);ageDevelopmentPlayer(p);if(p.age>=p.dev.retireAge){retiredIds.add(p.id);let owner=S.clubs.find(c=>c.players.some(x=>x.id===p.id));d.retired.unshift({name:p.name,id:p.id,age:p.age,season:S.season,club:owner?.name||p.formerClub||'Agent libre',minutes:p.dev.careerMinutes});if(owner?.id===S.club)transferEvent(`${p.name} prend sa retraite à ${p.age} ans. Son salaire ne sera plus versé.`);else aiRosterRetirement(p,owner)}}for(let c of S.clubs)c.players=c.players.filter(p=>!retiredIds.has(p.id));S.economy.freeAgents=S.economy.freeAgents.filter(p=>!retiredIds.has(p.id));S.market=S.market.filter(p=>!retiredIds.has(p.id));if(aiRosterPopulationActive()){for(const p of d.academy)if(p.age>21)aiRosterGraduateAcademyPlayer(p,S.club);aiRosterTrimFreeAgents()}d.academy=d.academy.filter(p=>p.age<=21);S.lineup=S.lineup.map(id=>retiredIds.has(id)?null:id);S.reserves=S.reserves.map(id=>retiredIds.has(id)?null:id);d.retired=d.retired.slice(0,80)}
 function renewAIYouth(){if(aiRosterActive())return aiRosterYouthIntake();for(let c of S.clubs){if(c.id===S.club)continue;let sheet=buildSheet(c),serial=0;for(let i=0;i<23;i++){let isBench=i>=15,j=isBench?i-15:i,id=isBench?sheet.bench[j]:sheet.lineup[j];if(id)continue;const slot=isBench?[1,0,2,3,5,8,9,10][j]:j,p=academyPlayer(c.id,slot,S.season,100+serial++);p.rating=clamp(c.base-15+seedHash(p.id)%9,54,82);delete p.skills;ensureSkills(p);delete p.dev;ensureDevelopment(p);p.contractEnd=S.season+2;p.academy=false;c.players.push(p);sheet=buildSheet(c)}for(let i=0;i<2&&c.players.length<34;i++){let p=academyPlayer(c.id,(S.season+i*7+c.id)%15,S.season,i);p.contractEnd=S.season+2;p.academy=false;c.players.push(p)}}}
 function beginDevelopmentSeason(){intakeYouth();renewAIYouth()}

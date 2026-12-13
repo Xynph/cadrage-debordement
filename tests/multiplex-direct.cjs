@@ -52,13 +52,24 @@ test('même graine : S.history identique avec et sans déroulé anticipé, multi
   const avec = partie({ multiplex: true }), sans = partie({ multiplex: false });
   try {
     // Aucune différence au coup d'envoi : même carrière (match compris) et même flux principal.
-    const a = jouerEnDirect(avec.jeu, avec.model, model => {
+    let faitsVus = 0;
+    const a =jouerEnDirect(avec.jeu, avec.model, model => {
       const direct = model.live.direct, j = direct?.journee;
       assert.ok(j, 'journée projetée dans le direct');
       const montree = direct.echantillon.minutes;
       assert.ok(j.minute <= montree, `minute du multiplex ${j.minute} ≤ minute montrée ${montree}`);
       for (const m of j.matchs) assert.ok(m.fini || m.minute <= j.minute, 'aucune rencontre en avance sur notre match');
+      // Multiplex B : journée, notre match et fil daté, jamais au-delà de la minute montrée.
+      assert.ok(Number.isInteger(j.numero) && j.numero >= 1 && j.numero <= j.rounds, 'numéro de journée');
+      assert.deepEqual([j.notre.home.score, j.notre.away.score], direct.score, 'notre score dans le multiplex');
+      assert.ok(Array.isArray(j.faits));
+      for (const f of j.faits) assert.ok(f.minute <= j.minute || model.live.finished, `fait à ${f.minute}' après la minute montrée ${j.minute}`);
+      assert.ok(!j.faits.some(f => f.type === 'correction'), 'aucune correction montrée');
+      const zones = new Map(); for (const f of j.faits) if (f.type === 'zone') zones.set(f.clubId, (zones.get(f.clubId) || 0) + 1);
+      assert.ok([...zones.values()].every(n => n === 1), 'un seul changement de zone par club');
+      faitsVus = Math.max(faitsVus, j.faits.length);
     });
+    assert.ok(faitsVus > 0, 'le fil du multiplex annonce des faits');
     const b = jouerEnDirect(sans.jeu, sans.model);
     assert.equal(b.model.live.direct.journee ?? null, null, 'sans multiplex, pas de journée');
     assert.deepEqual(a.model.live.score, b.model.live.score, 'notre match se joue de la même façon');
@@ -68,6 +79,9 @@ test('même graine : S.history identique avec et sans déroulé anticipé, multi
     assert.ok(finale.matchs.length >= 5, 'les autres rencontres de la journée');
     assert.ok(finale.matchs.every(m => m.fini));
     assert.ok(finale.classement.length >= 10 && finale.classement.filter(r => r.nous).length === 1);
+    // Un bonus pris dans la journée figure au fil (barème de la compétition réellement branché).
+    assert.ok(finale.classement.some(r => r.bonusOff > 0 || r.bonusDef > 0), 'la journée donne au moins un bonus');
+    assert.ok(finale.faits.some(f => f.type === 'bonus'), 'le fil annonce les bonus');
 
     // Classement officiel d'avant la journée : base des bonus du jour et des flèches.
     const avantJournee = vmJson(avec.jeu, `CDWorldCareer.rows(S,${JSON.stringify(competition)})`);
@@ -92,6 +106,28 @@ test('même graine : S.history identique avec et sans déroulé anticipé, multi
     const duJour = (r, k) => Math.max(0, (r[k] | 0) - (avantDe(r.clubId)[k] | 0));
     assert.deepEqual(finale.classement.map(r => [r.clubId, r.rang, r.points, r.joues, r.diff, r.bonusOff, r.bonusDef]),
       officiel.map((r, i) => [r.clubId, i + 1, r.points, r.played, r.pf - r.pa, duJour(r, 'offensiveBonus'), duJour(r, 'defensiveBonus')]));
+    // Après-match (classement complet) : victoires, nuls, défaites et forme = classement officiel.
+    assert.deepEqual(finale.classement.map(r => [r.gagnes, r.nuls, r.perdus, r.forme]), officiel.map(r => [r.won, r.drawn, r.lost, r.form]));
+    // Fil du score de l'après-match : chaque essai et coup de pied réussi, le dernier au score final.
+    const marques = a.model.live.direct.marques;
+    assert.ok(Array.isArray(marques) && marques.length > 0, 'fil du score à la fin du match');
+    assert.deepEqual(marques.at(-1).score, a.model.live.score, 'la dernière marque donne le score final');
+    assert.ok(marques.every(m => ['try', 'goal'].includes(m.kind) && (m.equipe === 0 || m.equipe === 1)));
+    // Forme en V / N / D (D = défaite) : chaque lettre reste dans les compteurs du club (un nul n'est jamais une défaite).
+    for (const r of finale.classement) {
+      const n = l => r.forme.filter(x => x === l).length;
+      assert.ok(r.forme.every(x => ['V', 'N', 'D'].includes(x)), 'forme en V/N/D : ' + r.forme);
+      assert.ok(n('V') <= r.gagnes && n('N') <= r.nuls && n('D') <= r.perdus, 'forme cohérente avec V/N/D : ' + r.clubId);
+    }
+    // Nature de chaque marque = points marqués : essai 5, essai transformé ou de pénalité 7, pénalité ou drop 3 ; buteur de la transformation.
+    const POINTS = { essai: 5, 'essai-transforme': 7, 'essai-penalite': 7, penalite: 3, drop: 3 };
+    let avant = [0, 0];
+    for (const m of marques) {
+      assert.equal(m.score[m.equipe] - avant[m.equipe], POINTS[m.nature], 'points de la marque ' + m.horloge + ' ' + m.nature);
+      assert.equal(m.score[1 - m.equipe], avant[1 - m.equipe]);
+      if (m.nature === 'essai-transforme') assert.ok(m.buteur === null || typeof m.buteur.joueur === 'string');
+      avant = m.score;
+    }
     // Flèches : sans match officiel joué avant la journée, aucun rang officiel ni évolution.
     const classe = avantJournee.some(r => (r.played | 0) > 0);
     for (const r of finale.classement) {

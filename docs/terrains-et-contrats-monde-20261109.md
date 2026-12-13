@@ -16,9 +16,9 @@ Aucune donnée de calendrier, de résultat, de recette ou d’archive n’est mo
 - **URC** : 144/144 lieux, dont cinq différents du terrain de référence.
   [Centre de match URC](https://stats.unitedrugby.com/match-centre/2026-27/).
 - **PREM** : 88/90 lieux. Les deux dernières réceptions de Bath sortent du Rec ; leur lieu
-  reste à confirmer au relevé. Le déplacement Saracens–Harlequins à Tottenham est confirmé.
+  reste à confirmer au relevé. Le déplacement entre les deux clubs londoniens à Tottenham est confirmé.
   La rencontre 294947 conserve la date moteur du 27/12 et le lieu de la rencontre publiée au 28/12.
-  [Calendrier PREM](https://www.premrugby.com/fixtures-results) · [Annonce Bath](https://www.bathrugby.com/stadium-for-bath) · [Annonce Saracens](https://saracens.com/the-showdown-7-saracens-v-harlequins-at-tottenham-hotspur-stadium/).
+  [Calendrier PREM](https://www.premrugby.com/fixtures-results) · annonces officielles de deux clubs (liens retirés).
 
 Un lieu inconnu est indiqué comme tel. Les phases finales et les saisons suivantes
 n’empruntent pas les stades d’une édition passée. Le pack d’identités n’affecte pas

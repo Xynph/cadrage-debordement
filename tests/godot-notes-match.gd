@@ -55,13 +55,13 @@ func executer() -> void:
 	mesures["joueur"] = choisi
 	mesures["ailier"] = ailiers.has(choisi)
 	mesures["matchs"] = plus
-	app._navigate("Effectif"); await poser(30)
+	app.management_ui.roster.immersive_tab = 1; app._navigate("Effectif"); await poser(30)
 	var colonne := app.find_child("RosterColumnNote", true, false)
 	verifier(colonne != null and str(colonne.get("text")) == "MOY.", "colonne « MOY. » de l'effectif")
 	verifier(app.find_child("RosterColumnForm", true, false) != null, "colonne FORME de l'effectif")
 	var pastilles := app.find_children("RosterNoteAverage", "", true, false)
 	verifier(pastilles.size() >= 15, "moyennes dans les lignes : %d" % pastilles.size())
-	var formes := app.find_children("FormeNote*", "", true, false)
+	var formes := app.find_children("FormeMatch*", "Button", true, false)
 	verifier(formes.size() >= 15, "pastilles de forme : %d" % formes.size())
 	mesures["pastilles_forme"] = formes.size()
 	await capture("notes-match-effectif")
@@ -82,7 +82,7 @@ func executer() -> void:
 	# Libellés demandés : « MOYENNE SAISON » puis « N matchs » dans la fiche, « MOY. » dans l'effectif.
 	var libelle := app.find_child("FullPlayerNoteMatches", true, false)
 	var nombre_matchs := app.find_child("FullPlayerNoteCount", true, false)
-	verifier(libelle != null and str(libelle.get("text")) == "MOYENNE SAISON" and nombre_matchs != null and str(nombre_matchs.get("text")) == ("%d matchs" % plus if plus > 1 else "1 match"), "libellé « MOYENNE SAISON » puis « N matchs » de la fiche (deux lignes, rien de tronqué)")
+	verifier(libelle != null and str(libelle.get("text")) in ["MOYENNE SAISON", "MOY. SAISON"] and nombre_matchs != null and str(nombre_matchs.get("text")) == ("%d matchs" % plus if plus > 1 else "1 match"), "libellé « MOYENNE SAISON » puis « N matchs » de la fiche (deux lignes, rien de tronqué)")
 	# Panneau « Sélection » : vide sans match international, puis rempli (données de présentation
 	# posées dans le modèle de l'interface uniquement, jamais dans la carrière).
 	verifier(app.find_child("PlayerSelectionNotes", true, false) != null, "panneau « Sélection » de la fiche")

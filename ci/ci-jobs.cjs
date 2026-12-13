@@ -12,14 +12,46 @@
 // (ci/shard-tests.cjs isExclusive : ≥ EXCLUSIVE_WEIGHT s ou machine virtuelle node:vm)
 // gardent donc un cœur physique : tant qu'une d'elles tourne, au plus EXCLUSIVE_CAP
 // suites au total. La troisième place ne sert qu'aux suites légères.
-const SHARD_COUNT = 7;
+// 19/11/2026 : dix runners (poids recalculés sur 8 runs verts du jour) ; pic simulé ~17 min contre ~24 à sept.
+// 03/12/2026 : treize lots (787 min de suites mesurées, soit 39 min par lot à dix) ; dix jobs Godot (273 min, 39 min par job à sept).
+// 05/12/2026 : quinze lots (accord du directeur) : pire lot simulé 39,9 min à treize, 35,1 min à quinze (43,9 min sur un runner 25 % plus lent).
+// 06/12/2026 : dix-sept lots (accord du directeur) : le run de main 47694710293 a duré 49 min au pire lot à quinze (coupure à 50 min) ; poids relevés, pire lot simulé 38 min à quinze, 34 min à dix-sept (45 min à 1,3 fois plus lent).
+// 07/12/2026 : limite du job « Suites i/17 » relevée de 50 à 90 min (tests.yml) : le lot 4 du run de main 47707165061 (simulé 38,8 min) a été coupé à 50 min sur un runner ~1,3 fois plus lent que les poids ; poids de planification de six suites grossies relevés (ci/suite-weights-planification.json), nombre de lots inchangé.
+// 13/12/2026 : dix-neuf lots (accord de Léo, 13/12) : après la nuit du 11 au 12 (suites ajoutées) le pic rejoué dépassait 45 min (2723 s) ; 27 suites lourdes sans poids (dont responsabilites ≈ 870 s) sont maintenant pesées sur les mesures des runs de main des 12 et 13/12 : pic rejoué 2531 s à dix-neuf (2821 s à dix-sept). Le contrôle obligatoire est « Validation CI » : aucun nom de lot n'est exigé par la protection de main.
+const SHARD_COUNT = 19;
+// Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
+const MOBILITE_PREPARATION_S = 992;
 const SHARD_PARALLEL = 3;
 const PHYSICAL_CORES = 2;
 const EXCLUSIVE_CAP = PHYSICAL_CORES;
 const EXCLUSIVE_WEIGHT = 30;
+// Suites qui occupent à elles seules les deux cœurs physiques pendant 35 à 75 min : chaque rechargement du budget joue deux
+// carrières en processus séparés (cpu_pct 187 à 204 %). Une voisine de lot tourne alors à trois processus sur deux cœurs,
+// environ une fois et demie plus lentement : recherche-ciblee 253 à 326 s au lieu de 152 s, puis coupée à 426 s sur un
+// runner lent (main 2c490ece1 et 06af1fe14, lot 4). La répartition (ci/shard-tests.cjs) les compte pour deux suites.
+const SUITES_DOUBLES = Object.freeze(['tests/budget-rechargement-2026.cjs', 'tests/budget-rechargement-7.cjs']);
 // Jobs Godot : SDK 4.7.2 installé en CI, suites natives sous xvfb. Bloquants (14/11) : « Validation CI »
 // en dépend dans le workflow ; sautés (donc sans effet) quand aucun fichier Godot ne change.
-const GODOT_SHARD_COUNT = 3;
+// 19/11/2026 : cinq jobs Godot. 26/11/2026 : six (les suites durent 218 min au total, 44 min par job à cinq, au bord du délai de 45 min ; 36 min à six).
+// 28/11/2026 : sept (poids remesurés sur les batteries du 27-28/11 : 267 min au total, 44 min par job à six, au bord de la
+// coupure de 45 min, des jobs coupés ce jour-là ; 38 min à sept). 10 lots JS + 7 Godot + classification = 18 jobs sur 20.
+// 03/12/2026 : dix (accord de Léo via le directeur). 13 lots JS + 10 Godot = 23 jobs par batterie complète.
+// 09/12/2026 : étape Godot à 75 min (job 85) au lieu de 45 : sur le run de main 48158495018, sept jobs sur dix ont été
+// coupés à 45 min (≈ 510 min de suites pour 10 × 45). Nombre de jobs inchangé.
+// 09/12/2026 (soir) : étape à 90 min, job à 100 : sur le run 48343165638 quatre jobs sur dix durent 71 à 76 min (poids inégaux) et deux
+// ont été coupés à 75 min. Filet de sécurité seulement : les budgets par suite (ci/run-godot-suites.sh) restent la vraie protection.
+const GODOT_SHARD_COUNT = 10;
+// Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
+// 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part
+// « Garde Godot » (godot-garde.yml, accord de Léo via le directeur, 02/12/2026 : ne pas attendre derrière le JS). Les push de
+// « Tests JavaScript » sautent le job godot ; schedule, workflow_dispatch et PR gardent ses dix jobs. Essai de deux semaines.
+const GODOT_GARDE_COUNT = 3;
+// Mode rapide (PR prête sans étiquette `batterie-complete`, 19/11/2026) : suites dont le poids ne dépasse pas
+// RAPIDE_MAX_S, plus les suites modifiées par la PR quel que soit leur poids. La batterie complète tourne
+// chaque heure sur main (schedule).
+const RAPIDE_MAX_S = 60;
+// Côté Godot (suites en série, démarrage du moteur compris) : 20 s ; une suite Godot sans mesure (30 s par défaut) en est exclue.
+const RAPIDE_GODOT_MAX_S = 20;
 
 const shardJob = (shard, count = SHARD_COUNT) => 'Suites ' + shard + '/' + count;
 const SHARD_JOBS = Object.freeze(Array.from({ length: SHARD_COUNT }, (_, i) => shardJob(i + 1)));
@@ -28,10 +60,13 @@ const SHARD_JOB_SKIPPED = 'Suites ${{ matrix.shard }}/' + SHARD_COUNT;
 const OFFICIAL_JOBS = Object.freeze(['classification', ...SHARD_JOBS, 'Validation CI']);
 const GODOT_JOBS = Object.freeze(Array.from({ length: GODOT_SHARD_COUNT },
   (_, i) => 'Godot ' + (i + 1) + '/' + GODOT_SHARD_COUNT));
+// Nom brut d'un job « godot » sauté de tests.yml.
 const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_SHARD_COUNT;
 // Jobs hors des listes exactes des gates : leur verdict est déjà porté par « Validation CI » (qui dépend d'eux),
 // et ils sont sautés sur une PR sans fichier Godot, donc absents de la liste officielle.
-const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/[1-9][0-9]*$/;
+// La seconde forme brute (total selon l'événement) reste reconnue : des PR ouvertes ont des runs joués avec le
+// tests.yml de #1451, que les outils de livraison relisent encore.
+const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
 
 function isInformativeJob(job) {
   return typeof job?.name === 'string' && INFORMATIVE_JOB.test(job.name);
@@ -54,6 +89,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };

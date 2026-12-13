@@ -7,38 +7,6 @@ const published = require('../world-data/calendrier04/lnr-calendar-2026-27-publi
 const {clubs} = require('../native/engine/world-registry.json');
 const {events, sourceUrls} = require('../world-data/univers01/shared-calendar-2026-2027.json');
 
-const slugs = {
-  'AVIRON BAYONNAIS': 'bayonne',
-  'UNION BORDEAUX-BÈGLES': 'bordeaux-begles',
-  'CASTRES OLYMPIQUE': 'castres',
-  'STADE ROCHELAIS': 'la-rochelle',
-  'LOU RUGBY': 'lyon',
-  'MONTPELLIER HR': 'montpellier',
-  'STADE FRANÇAIS PARIS': 'paris',
-  'ASM CLERMONT': 'clermont',
-  'SECTION PALOISE': 'pau',
-  'USA PERPIGNAN': 'perpignan',
-  'RACING 92': 'racing-92',
-  'RC TOULON': 'toulon',
-  'STADE TOULOUSAIN': 'toulouse',
-  'RC VANNES': 'vannes',
-  'PROVENCE RUGBY': 'provence-rugby',
-  'SOYAUX-ANGOULÊME XV': 'angouleme',
-  'AS BÉZIERS HÉRAULT': 'beziers',
-  'BIARRITZ OLYMPIQUE PB': 'biarritz',
-  'CA BRIVE': 'brive',
-  'US DAX': 'dax',
-  'FC GRENOBLE RUGBY': 'grenoble',
-  'USON NEVERS': 'nevers',
-  'SU AGEN': 'agen',
-  'STADE AURILLACOIS': 'aurillac',
-  'COLOMIERS RUGBY': 'colomiers',
-  'US MONTAUBAN': 'montauban',
-  'RC NARBONNAIS': 'narbonne',
-  'NISSA RUGBY': 'nice',
-  'OYONNAX RUGBY': 'oyonnax',
-  'VALENCE ROMANS DR': 'valence-romans',
-};
 const bySlug = new Map(clubs.map(club => [club.slug, club]));
 const fixtures = {elite: [], accession: []};
 const sourceFixtures = build().fixtures;
@@ -64,8 +32,8 @@ for (const row of published.fixtures) {
 }
 for (const fixture of sourceFixtures) {
   const league = fixture.competition === 'top14' ? 'elite' : 'accession';
-  const home = bySlug.get(slugs[fixture.home]);
-  const away = bySlug.get(slugs[fixture.away]);
+  const home = bySlug.get(fixture.home);
+  const away = bySlug.get(fixture.away);
   if (home?.leagueId !== league || away?.leagueId !== league) {
     throw Error('Correspondance LNR invalide pour ' + fixture.id);
   }
@@ -88,7 +56,7 @@ const sourcePhase = {playoffBarrage: 'barrage', playoffSemiFinal: 'semi', final:
 const playoffs = {elite: {}, accession: {}, access: {}};
 for (const event of events.filter(item => Object.hasOwn(sourcePhase, item.type))) {
   const phase = sourcePhase[event.type];
-  const league = phase === 'access' ? 'access' : event.competition === 'TOP 14' ? 'elite' : 'accession';
+  const league = phase === 'access' ? 'access' : event.competition === 'ÉLITE FRANÇAISE' ? 'elite' : 'accession';
   playoffs[league][phase] = [event.start, event.end];
 }
 const sourceFiles = Object.fromEntries(['elite', 'accession'].map(league => {

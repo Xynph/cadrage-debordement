@@ -107,6 +107,27 @@ test('Clés de Gabi : une phrase et trois clés, sans doublon', () => {
   for (const c of am.gabi.cles) { assert.ok(c.titre.length > 0 && c.titre.length <= 40, c.titre); assert.ok(c.detail.length <= 60, c.detail); }
 });
 
+// Régression (19/11/2026) : la clé « Pas de relâchement » n'apparaît que si l'effectif fait de nous de gros favoris ; la
+// suite ci-dessus ne la voyait donc que selon l'effectif du club et sa phrase (69 signes) dépassait la ligne de 60.
+// On impose ici l'écart de niveau (rating de l'adversaire à 40, du nôtre à 90) au lieu de le laisser au hasard de l'effectif.
+test('Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif', () => {
+  const sauve = run(`(()=>{const f=CDWorldCareer.userFixture(S),eux=f.homeId===S.club?f.awayId:f.homeId,r=[];
+    S.clubs[S.club].players.forEach(p=>{r.push([p,p.rating]);p.rating=90;});S.clubs[eux].players.forEach(p=>{r.push([p,p.rating]);p.rating=40;});
+    // Le match lit le Niveau au rôle (niveauMatch), plus la note : on impose aussi l'écart à ce niveau.
+    const nous=new Set(S.clubs[S.club].players),leur=new Set(S.clubs[eux].players),orig=globalThis.niveauMatch;
+    globalThis.__niveauTri=orig;if(typeof orig==='function')globalThis.niveauMatch=p=>nous.has(p)?90:leur.has(p)?40:orig(p);
+    globalThis.__ratingsTri=r;return true;})()`);
+  try {
+    const cles = jeu.call('snapshot').clubLife.avantMatch.gabi.cles;
+    const relachement = cles.find(c => c.titre === 'Pas de relâchement');
+    assert.ok(relachement, 'gros favori : la clé est annoncée ' + JSON.stringify(cles));
+    assert.ok(relachement.detail.length <= 60, relachement.detail + ' (' + relachement.detail.length + ' signes)');
+  } finally {
+    run('globalThis.__ratingsTri.forEach(([p,v])=>{p.rating=v;});delete globalThis.__ratingsTri;if(globalThis.__niveauTri)globalThis.niveauMatch=globalThis.__niveauTri;delete globalThis.__niveauTri;');
+  }
+  assert.ok(sauve);
+});
+
 test('Lecture seule et déterministe : même projection, aucun aléa consommé', () => {
   const seed = jeu.bridge.vm.seed();
   const a = jeu.call('snapshot').clubLife.avantMatch, b = jeu.call('snapshot').clubLife.avantMatch;
@@ -119,7 +140,9 @@ test('Météo annoncée : la clé du vent suit le sens réel', () => {
   run("S.worldMode.meteo={fixtureId:CDWorldCareer.userFixture(S).id,date:CDWorldCareer.userFixture(S).date,weather:'Vent',pluie:0,vent:2,chaleur:0,terrain:'souple',sens:" + (1 - pair.indexOf(S.club)) + "};validateCareer(S)");
   const g = jeu.call('snapshot').clubLife.avantMatch.gabi;
   assert.equal(g.cles[0].titre, 'Tenir le score face au vent');
-  assert.ok(g.cles.some(c => c.titre === 'Accélérer après la pause'));
+  // Trois clés au plus : le plan probable de l'adversaire et « Pas de relâchement » (gros favori) passent devant la clé de 2e période
+  // du vent (18/11/2026). On vérifie donc le sens : aucune clé du vent dans le dos en 1re période.
+  assert.ok(!g.cles.some(c => c.titre === 'Marquer tôt avec le vent'), 'vent de face : pas de clé « Marquer tôt »');
   run('delete S.worldMode.meteo');
 });
 
@@ -139,3 +162,11 @@ test('Affiche : capacité du stade du club qui reçoit (photo d’avant-match à
 });
 
 if (process.env.CD_AVANT_MATCH_DUMP) console.log(JSON.stringify({ premier, am }, null, 1));
+
+test('Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus', () => {
+  const attendu = etat(`arbitreDuMatch(${JSON.stringify(S.fixture.id)},${JSON.stringify(S.fixture.competitionId)})`);
+  assert.ok(am.arbitre, 'arbitre présent');
+  assert.deepEqual(am.arbitre, { nom: attendu.nom, civilite: attendu.civilite, pays: attendu.pays, rucks: attendu.rucks, melee: attendu.melee, horsJeu: attendu.horsJeu, cartons: attendu.cartons, resume: attendu.resume });
+  assert.equal(am.gabi.cles.length, 3);
+  if (attendu.rucks < 4) assert.ok(!am.gabi.cles.some(c => /siffle beaucoup les rucks/.test(c.titre)), 'pas de clé arbitre sans tendance forte');
+});

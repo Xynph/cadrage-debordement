@@ -79,14 +79,16 @@ func run() -> void:
 	G.selected(selected,Color("ffe032"))
 	for state in ["normal","hover","pressed"]:
 		var style: StyleBoxFlat = selected.get_theme_stylebox(state)
-		check(style.border_width_left >= 4, "Repère géométrique sélection conservé : " + state)
+		# Charte finale : le choix courant est une pilule cerclée d'encre (forme), jamais la seule couleur.
+		var contour := mini(mini(style.border_width_left, style.border_width_right), mini(style.border_width_top, style.border_width_bottom))
+		check(contour >= 2 and contrast(style.border_color, style.bg_color) >= 3.0, "Repère géométrique sélection conservé : " + state)
 		check(contrast(selected.get_theme_color("font_color"),style.bg_color) >= 4.5, "Contraste sélection : " + state)
 	selected.free()
 	var cleared := G.button("Ancienne sélection",func(): pass)
 	G.selected(cleared,Color("b94850"))
 	G.clear_selection(cleared)
 	for state in ["normal","hover","pressed"]:
-		check(cleared.get_theme_stylebox(state).border_width_left < 4,"Ancien repère retiré : " + state)
+		check(not cleared.has_theme_stylebox_override(state),"Ancien repère retiré : " + state)
 	cleared.free()
 	var metric := G.metric("123 456 789 €", "Engagement hebdomadaire connu")
 	var value: Label = metric.get_child(0)
@@ -172,9 +174,15 @@ func inside(control: Control, viewport: Control = null) -> bool:
 func keyboard(button: BaseButton, description: String) -> void:
 	check(button != null and not button.disabled and button.is_visible_in_tree(), "Commande clavier disponible · " + description)
 	if button == null or button.disabled or not button.is_visible_in_tree(): return
+	var id := str(button.name)
 	button.grab_focus()
 	await settle()
-	check(button.has_focus(), "Focus clavier · " + description)
+	# Un rendu de l'écran pendant l'attente (réponse du moteur) reconstruit la commande : le jeu
+	# garde le focus par nom (management_state.gd). On suit donc le même contrôle reconstruit,
+	# qui doit toujours avoir le focus clavier.
+	if not is_instance_valid(button): button = named(id) as BaseButton
+	check(button != null and button.has_focus(), "Focus clavier · " + description)
+	if button == null: return
 	await key(KEY_ENTER)
 
 func expose_office(control: Control) -> void:
@@ -214,22 +222,25 @@ func office_card_readable(card: Control) -> bool:
 
 func office_reading(resolution: Vector2i) -> void:
 	await navigate("Bureau")
-	var tiles := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment", "OfficeTimeline"]
+	# Refonte du 30/11 : ni « Le profil à suivre » (OfficeRecruitment) ni la frise (OfficeTimeline) au Bureau, à aucune taille.
+	var tiles := ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal"]
+	# Sous 1600 de large, le Bureau en conteneurs défile d'un seul tenant : chaque tuile est amenée à l'écran avant lecture.
+	var scrolling := resolution.x < 1600
 	for id: String in tiles:
 		var tile := named(id)
 		var readable := inside(tile,app.body_scroll)
-		if resolution.x == 1280: readable = await office_card_readable(tile)
+		if scrolling: readable = await office_card_readable(tile)
 		check(readable, "Tuile entière dans le Bureau %s %s" % [id,resolution])
 	var decisions := named("OfficeDecisions")
 	check(decisions != null and rect(decisions).size.x >= 280, "Espace utile pour les décisions " + str(resolution))
 	for id in ["OfficePreparationAction", "OfficeSelectionAction", "OfficeSquadAction", "OfficeStandingsAction", "OfficeCalendarAction"]:
 		var action := named(id) as Button
-		if resolution.x == 1280 and action != null:
+		if scrolling and action != null:
 			action.grab_focus()
 			await expose_office(action)
 			check(action.has_focus(), "Accès métier garde son focus dans le vrai défilement " + id)
-		check(office_contained(action) if resolution.x == 1280 else inside(action,app.body_scroll), "Accès métier visible depuis le Bureau %s %s" % [id,resolution])
-	if resolution.x == 1280:
+		check(office_contained(action) if scrolling else inside(action,app.body_scroll), "Accès métier visible depuis le Bureau %s %s" % [id,resolution])
+	if scrolling:
 		var reading := named("OfficeReadingScroll") as ScrollContainer
 		if reading != null: reading.scroll_vertical = 0
 		app.body_scroll.scroll_vertical = 0
@@ -238,7 +249,8 @@ func office_reading(resolution: Vector2i) -> void:
 
 func roster_rows(roster: Control) -> Array[Node]:
 	if roster == null: return []
-	return roster.find_children("*","Button",true,false).filter(func(row: Node): return row.has_meta("player_id"))
+	# Une ligne par joueur : le « + » du comparateur posé au bout de la ligne porte le même identifiant, il n'est pas une ligne.
+	return roster.find_children("*","Button",true,false).filter(func(row: Node): return row.has_meta("player_id") and not str(row.name).begins_with("RosterCompare_"))
 
 func roster_row_readable(row: Control, viewport: Control) -> bool:
 	# The continuous table reserves a trailing gutter under its scrollbar.
@@ -250,8 +262,18 @@ func roster_row_readable(row: Control, viewport: Control) -> bool:
 	if bounds.position.y < visible.position.y or bounds.end.y > visible.end.y: return false
 	var facts := row.find_children("*","Label",true,false)
 	if facts.is_empty(): return false
+	# La boîte d'un texte va de l'ascendante à la descendante de la police (Barlow : bien plus haute que le corps) et peut
+	# dépasser de la ligne, qui la rogne (clip_contents), sans que rien ne se voie. On contrôle la bande des lettres :
+	# le cadratin (taille du corps) posé sur la ligne de base, entier dans la ligne peinte et dans le viewport.
+	var ecran := Rect2(Vector2.ZERO, Vector2(root.size)).grow(1)
 	for label: Label in facts:
-		if not inside(label, viewport): return false
+		if not label.is_visible_in_tree(): return false
+		var texte := rect(label)
+		var corps := float(label.get_theme_font_size("font_size"))
+		var base := texte.position.y + label.get_theme_font("font").get_ascent(int(corps))
+		var lettres := Rect2(texte.position.x, base - 0.8 * corps, texte.size.x, corps)
+		if row.clip_contents and not bounds.grow(1).encloses(lettres): return false
+		if not visible.encloses(lettres) or not ecran.encloses(lettres): return false
 	return true
 
 func first_roster_page() -> void:
@@ -280,14 +302,30 @@ func visit_all_players(format: String) -> void:
 	if rows.is_empty(): return
 	# The real keyboard command opens each edge dossier and focus scrolls the
 	# same continuous list, without synthesizing pages that no longer exist.
+	# Effectif actuel : le focus choisit la ligne, Entrée ouvre la fiche complète (un écran), « ← Effectif » y ramène.
+	var recherche := (search as LineEdit).text if search is LineEdit else ""
 	for index in [0, rows.size()-1]:
 		var row := rows[index] as Button
+		var id := str(row.get_meta("player_id"))
 		scroll.ensure_control_visible(row)
-		await keyboard(row, "dossier au bord de la liste · " + format)
-		check(app.selected_player == str(row.get_meta("player_id")), "Dossier exact ouvert par le clavier · " + format)
+		row.grab_focus()
+		await settle()
+		check(app.selected_player == id, "Le focus clavier choisit la ligne du joueur · " + format)
 		check(row.has_focus() and roster_row_readable(row, scroll), "Faits de la ligne focalisée entièrement exposés · " + format)
-		check(named("RosterSearch") == search, "Lecture clavier conserve la recherche · " + format)
+		await keyboard(row, "dossier au bord de la liste · " + format)
+		var fiche := named("ImmersivePlayerFull")
+		check(fiche != null and str(fiche.get_meta("player_id", "")) == id and app.selected_player == id, "Dossier exact ouvert par le clavier · " + format)
+		await keyboard(named("PlayerBackToSquad") as BaseButton, "retour à l’effectif depuis la fiche · " + format)
+		scroll = named("SquadScroll") as ScrollContainer
+		search = named("RosterSearch")
+		check(search is LineEdit and (search as LineEdit).text == recherche, "Lecture clavier conserve la recherche · " + format)
+		var retour: Array = roster_rows(scroll).filter(func(r: Node): return str(r.get_meta("player_id")) == id)
+		check(retour.size() == 1 and roster_row_readable(retour[0], scroll), "Retour de fiche : la ligne du joueur ouvert reste entière à l’écran · " + format)
+		rows = roster_rows(scroll)
 	if named("ImmersiveRosterTable") != null:
+		if not rows.is_empty():
+			(rows[-1] as Control).grab_focus()
+			await settle()
 		await key(KEY_HOME)
 		check(rows[0].has_focus() and roster_row_readable(rows[0],scroll), "Début rejoint le premier joueur au clavier")
 		await key(KEY_PAGEDOWN)
@@ -303,48 +341,63 @@ func roster_reading(resolution: Vector2i, player: Dictionary, annotation: String
 	var rows := roster_rows(roster)
 	var complete := rows.filter(func(row: Control): return roster_row_readable(row, roster))
 	var immersive := named("ImmersiveRosterTable") != null
-	if immersive and resolution == Vector2i(1920,1080) and rows.size() >= 24:
-		# The family banner consumes a row at the initial offset. Expose the
-		# same first 24 players through the real continuous list, without
-		# lowering the required count or changing any control dimensions.
+	if immersive and resolution.y >= 1080 and rows.size() >= 24:
+		# Le bandeau des filtres (recherche, tuiles des totaux, pastilles de poste, en-têtes : choix de Léo du 21/11/2026)
+		# prend la hauteur de ~3 lignes : le tableau montre 21 lignes entières à 1080p et 1440p, plus les 24 d'avant.
+		# On fait défiler jusqu'à la 24e ligne et on exige entières toutes celles qui tiennent dans la zone visible.
+		var pas_haut := rect(rows[1]).position.y - rect(rows[0]).position.y
+		var tiennent := floori(rect(roster).size.y / maxf(1.0, pas_haut))
+		check(tiennent >= 20, "Au moins 20 lignes tiennent dans le tableau de l’Effectif " + str(resolution) + " · " + str(tiennent))
 		(roster as ScrollContainer).ensure_control_visible(rows[23])
 		await settle()
 		complete = rows.filter(func(row: Control): return roster_row_readable(row, roster))
-		for row: Control in rows.slice(0,24):
-			check(roster_row_readable(row,roster), "Les mêmes24 premières lignes de faits sont entières après défilement " + str(row.get_meta("player_id")))
-	check(immersive == (resolution.x >= 1600), "Gabarit attendu de l’Effectif " + str(resolution))
+		for row: Control in rows.slice(maxi(0, 24 - tiennent), 24):
+			check(roster_row_readable(row,roster), "Les lignes visibles de l’Effectif sont entières après défilement " + str(row.get_meta("player_id")))
+	# Depuis la refonte de l'Effectif, un seul gabarit : le tableau continu, de 720p à 1440p (plus de repli compact).
+	check(immersive, "Gabarit attendu de l’Effectif (tableau continu) " + str(resolution))
 	check(roster != null and not rows.is_empty(), "Table d’effectif natif renseignée " + str(resolution))
-	if immersive:
-		check(rows.size() == app.model.squad.size() and complete.size() >= 24, "Liste immersive complète et vingt-quatre lignes de faits entières %s · reçu %d/%d" % [resolution,complete.size(),rows.size()])
-		for id in ["RosterColumnSalary", "RosterColumn_FIN DE CONTRAT", "RosterColumnFatigue", "RosterColumnPotential", "RosterScrollHint", "OpenComparison", "OpenPlayerFull"]:
-			check(inside(named(id), app.body_scroll), "Colonne ou commande visible %s %s" % [id,resolution])
-		var header := named("RosterHeader")
-		var minute := false
-		if header != null:
-			for label: Label in header.find_children("*", "Label", true, false):
-				if label.text == "MIN.": minute = inside(label, app.body_scroll)
-		check(minute, "Colonne Minutes visible " + str(resolution))
-	else:
-		check(complete.size() >= 9, "Effectif compact : au moins neuf lignes entières, reçu " + str(complete.size()))
-		check(inside(roster, app.body_scroll) and roster.get_v_scroll_bar().max_value > roster.get_v_scroll_bar().page, "Liste compacte continue dans un viewport défilable")
-		var toolbar := named("RosterTools")
-		check(toolbar != null, "Barre de lecture dédiée compacte")
-		if toolbar != null:
-			for button: Button in toolbar.find_children("*","Button",true,false):
-				check(button.size.y <= 42, "Commande compacte lisible " + str(button.name))
+	if roster == null or rows.is_empty(): return
+	# Lignes entières : 24 dès 1080p ; plus bas, le tableau à l'échelle a moins de hauteur : son viewport doit être rempli
+	# de lignes entières (au plus la bannière de famille et une ligne coupée en moins), jamais moins de 12.
+	var pas := rect(rows[1]).position.y - rect(rows[0]).position.y if rows.size() > 1 else rect(rows[0]).size.y
+	var place := floori(rect(roster).size.y / maxf(1.0, pas))
+	var attendu := maxi(12, place - 2)
+	check(rows.size() == app.model.squad.size() and complete.size() >= attendu, "Liste immersive complète et %d lignes de faits entières %s · reçu %d/%d" % [attendu,resolution,complete.size(),rows.size()])
+	for id in ["RosterScrollHint", "OpenComparison", "RosterSearch"]:
+		check(inside(named(id), app.body_scroll), "Colonne ou commande visible %s %s" % [id,resolution])
+	# Chaque fait de l'ancien tableau unique a sa colonne dans l'un des quatre onglets de l'Effectif (vue d'ensemble,
+	# condition, contrats, développement) : potentiel, fatigue, minutes, fin de contrat et salaire restent lisibles à l'écran.
+	var colonnes := {"POT.": false, "FAT.": false, "MIN.": false, "FIN DE CONTRAT": false, "SALAIRE": false}
+	for vue in 4:
+		await keyboard(named("RosterTab" + str(vue)) as BaseButton, "onglet %d de l’Effectif" % vue)
+		var zone := named("RosterHeader") if vue != 2 else named("CarnetSquad")
+		if zone == null: zone = app.body
+		for control: Control in zone.find_children("*", "Control", true, false):
+			if not (control is Label or control is Button) or not inside(control, app.body_scroll): continue
+			var texte := str(control.text).replace("▲", "").replace("▼", "").strip_edges().to_upper()
+			for cle: String in colonnes:
+				if texte == cle or (cle == "SALAIRE" and texte.begins_with("SALAIRE")) or (cle == "FIN DE CONTRAT" and vue == 2 and texte == "FIN"): colonnes[cle] = true
+	for cle: String in colonnes:
+		check(colonnes[cle], "Colonne visible %s %s" % [cle, resolution])
+	check(colonnes["MIN."], "Colonne Minutes visible " + str(resolution))
+	await keyboard(named("RosterTab0") as BaseButton, "retour à la vue d’ensemble de l’Effectif")
+	roster = named("SquadScroll")
+	rows = roster_rows(roster)
 	for row: Control in rows:
-		check(rect(row).size.y <= (34 if immersive else 29), "Ligne dense et entière " + str(row.name))
+		check(rect(row).size.y <= 34, "Ligne dense et entière " + str(row.name))
 	measurements.append({"window":str(resolution),"canvas":str(app.size),"roster_rows":complete.size(),
 		"roster_height":rect(roster).size.y if roster != null else 0,"row_height":rect(rows[0]).size.y if not rows.is_empty() else 0,
-		"office_tiles":7,"roster_variant":"immersive" if immersive else "compact"})
+		"office_tiles":7,"roster_variant":"immersive"})
 	await capture("effectif-" + str(resolution.x))
-	if immersive:
-		await keyboard(named("OpenPlayerFull"), "ouvrir la fiche joueur complète")
-		await immersive_profile(player, resolution)
-		await keyboard(named("PlayerBackToSquad"), "retour à l’effectif")
-		check(named("ImmersiveRosterTable") != null and app.selected_player == str(player.id), "Retour au tableau sans perdre le joueur")
-	else:
-		await compact_profile(player, annotation, resolution)
+	# Entrée sur la ligne du joueur ouvre sa fiche complète (l'ancien bouton « Fiche complète » n'existe plus).
+	var ligne: Array = rows.filter(func(r: Node): return str(r.get_meta("player_id")) == str(player.id))
+	check(ligne.size() == 1, "Ligne du joueur annoté dans l’Effectif " + str(resolution))
+	if ligne.is_empty(): return
+	(roster as ScrollContainer).ensure_control_visible(ligne[0])
+	await keyboard(ligne[0] as BaseButton, "ouvrir la fiche joueur complète")
+	await immersive_profile(player, resolution)
+	await keyboard(named("PlayerBackToSquad") as BaseButton, "retour à l’effectif")
+	check(named("ImmersiveRosterTable") != null and app.selected_player == str(player.id), "Retour au tableau sans perdre le joueur")
 
 func labels(node: Node) -> Array[String]:
 	var result: Array[String] = []
@@ -356,59 +409,21 @@ func fact(id: String, value: Variant) -> void:
 	var label := named(id) as Label
 	check(label != null and label.text == str(value), "Fait projeté exactement · %s = %s" % [id,value])
 
-func compact_profile(player: Dictionary, annotation: String, resolution: Vector2i) -> void:
-	var tabs := named("ProfileTabs") as TabContainer
-	var scroll := named("ProfileScroll")
-	var overview := named("ProfileOverview") as ScrollContainer
-	check(tabs != null and tabs.get_tab_count() == 4 and scroll != null and overview != null, "Quatre vrais onglets du dossier compact " + str(resolution))
-	if tabs == null or scroll == null or overview == null: return
-	check(absf(rect(scroll).end.y - rect(tabs).end.y) <= 16, "Les onglets utilisent la hauteur du dossier compact")
-	check(tabs.get_tab_title(2) == "Contrat", "Contrat reste le troisième onglet compact")
-	tabs.current_tab = 2
-	await settle()
-	for id in ["OfferRenewal", "PlayerLoad"]:
-		check(inside(named(id), scroll) and inside(named(id), named("ProfileContract")), "Action accessible dans Contrat compact " + id)
-	tabs.current_tab = 0
-	await settle()
-	for id in ["OpenPlayerCoachNote", "CompareSelected"]:
-		check(inside(named(id), overview) and inside(named(id), scroll), "Action entière dans l’Aperçu compact " + id)
-	check(overview.get_v_scroll_bar().max_value <= overview.get_v_scroll_bar().page+1, "Aperçu compact sans défilement local")
-	var tiles := app.find_children("ProfileTile*", "PanelContainer", true, false)
-	check(tiles.size() == 6, "Six tuiles de données dans l’Aperçu compact")
-	for tile: Control in tiles:
-		check(inside(tile, overview), "Tuile compacte visible " + str(tile.name))
-		var contents: Control = tile.get_child(0)
-		var last_fact: Control = contents.get_child(contents.get_child_count() - 1)
-		check(rect(tile).end.y - rect(last_fact).end.y <= 8, "Tuile compacte sans vide interne " + str(tile.name))
-	var overview_tiles := named("ProfileOverviewTiles")
-	check(overview_tiles != null and overview_tiles.get_child_count() == 2, "Six tuiles en deux colonnes indépendantes")
-	var overview_actions := named("ProfileOverviewActions")
-	check(overview_actions != null and rect(overview).end.y - rect(overview_actions).end.y <= 32, "Aperçu compact sans grande surface vide sous les faits")
-	for pair in [["ProfileConditionValue", G.n(player.condition)+"%"], ["ProfileRatingValue", G.n(player.rating)], ["ProfilePotentialValue", G.potential_text(player)],
-		["ProfileMinutesValue", G.n(player.minutes)], ["ProfileAppearancesValue", G.n(player.appearances)],
-		["ProfileContractValue", "Fin de contrat : " + G.contract_year(player.get("contractEnd"))], ["ProfileSalaryValue", G.salary_amount(player.salary)], ["ProfileNotePreview", annotation],
-		["ProfileRenewalValue", "Disponible" if player.renewal.available else "Indisponible"]]:
-		fact(pair[0], pair[1])
-	check(named("ProfilePlanValue") != null and named("ProfileQualificationsValue") != null, "Plan et qualifications exposés dans le dossier compact")
-	check(app.find_children("ProfileAttribute_*", "Label", true, false).is_empty(), "Aperçu sans projection des onze compétences")
-	await keyboard(named("OpenCompactDetailedAttributes"), "attributs détaillés dans le dossier compact")
-	check(tabs.current_tab == 1, "Le lien de l’Aperçu ouvre le bon onglet")
-	var attributes := named("ProfileAttributes") as ScrollContainer
-	check(attributes != null and attributes.find_children("PlayerDetailedAttribute_*", "Label", true, false).size() == 36, "Les 36 attributs sont présents dans l’onglet compact")
-	for attribute: String in player.attributesV2:
-		fact("PlayerDetailedAttribute_" + attribute, PlayerAttributes.caption(player.attributesV2[attribute]))
-
 func immersive_profile(player: Dictionary, resolution: Vector2i) -> void:
 	var profile := named("ImmersivePlayerFull")
-	check(profile != null, "Dossier immersif ouvert depuis l’effectif " + str(resolution))
+	check(profile != null and str(profile.get_meta("player_id", "")) == str(player.id), "Dossier immersif ouvert depuis l’effectif " + str(resolution))
 	if profile == null: return
 	fact("ProfilePlayerName", str(player.name).to_upper())
 	var hero := labels(named("FullPlayerHero"))
-	for value in [G.rating_text(player,true), G.potential_text(player), str(player.pos).to_upper()]:
+	for value in [G.rating_text(player,true), G.potential_text(player)]:
 		check(value in hero, "Identité et niveau du vrai dossier " + value)
-	for i in 6: check(inside(named("FullPlayerTab"+str(i)), app.body_scroll), "Onglet immersif visible " + str(i))
+	# Le poste est dans le surtitre de la fiche (« FICHE JOUEUR · PILIER GAUCHE »).
+	var kicker := named("FullPlayerKicker") as Label
+	check(kicker != null and kicker.text.contains(str(player.pos).to_upper()), "Identité et niveau du vrai dossier " + str(player.pos).to_upper())
+	# Fiche actuelle : cinq onglets (vue d'ensemble avec les attributs, performances, contrat, développement, repères).
+	for i in [0, 2, 3, 4, 5]: check(inside(named("FullPlayerTab"+str(i)), app.body_scroll), "Onglet immersif visible " + str(i))
 	check(inside(named("OpenPlayerCoachNote"), app.body_scroll) and inside(named("FullPlayerCompare"), app.body_scroll), "Carnet et comparaison visibles sur la fiche")
-	await keyboard(named("FullPlayerTab1"), "attributs du joueur")
+	await keyboard(named("FullPlayerTab0"), "attributs du joueur (vue d’ensemble)")
 	var detailed := named("PlayerDetailedAttributes")
 	check(detailed != null and detailed.find_children("PlayerDetailedAttribute_*", "Label", true, false).size() == 36, "Les 36 attributs sont présents dans la fiche immersive")
 	for attribute: String in player.attributesV2:
@@ -420,15 +435,28 @@ func immersive_profile(player: Dictionary, resolution: Vector2i) -> void:
 	for value in [G.n(player.appearances), G.n(player.minutes)]:
 		check(value in performances, "Performances fidèles " + value)
 	check("NOTE AU POSTE" not in performances,"La note au poste reste réservée à la tactique")
+	# Condition et charge : carte Disponibilité des Performances (l'onglet Contrat montre le temps de jeu promis, idée 16).
+	check(G.n(player.condition) + " %" in performances and G.n(player.physicalLoad) in performances, "Condition et charge exactes dans Performances")
+	check(inside(named("PlayerLoad"), app.body_scroll), "Charge individuelle visible dans Performances")
 	await keyboard(named("FullPlayerTab3"), "contrat du joueur")
 	var contract := labels(named("ImmersivePlayerFull"))
-	check(G.salary(player.salary) in contract and "Fin de contrat : " + G.contract_year(player.get("contractEnd")) in contract, "Salaire et échéance exacts dans Contrat")
-	check(G.n(player.condition) + " %" in contract and G.n(player.physicalLoad) in contract, "Condition et charge exactes dans Contrat")
+	check(G.salary(player.salary) in contract and G.contract_year(player.get("contractEnd")) in contract, "Salaire et échéance exacts dans Contrat")
+	check(inside(named("PlayerPlayingTime"), app.body_scroll), "Temps de jeu promis visible dans Contrat")
 	var renewal := named("OfferRenewal") as Button
 	check(inside(renewal, app.body_scroll) and renewal.disabled == not bool(player.renewal.available), "Offre de prolongation visible et disponibilité exacte")
-	check(inside(named("PlayerLoad"), app.body_scroll), "Charge individuelle visible dans Contrat")
 	await keyboard(named("FullPlayerTab4"), "développement du joueur")
-	check(inside(named("PlayerDevelopmentAction"), app.body_scroll), "Lien réel vers le suivi du développement")
+	# Joueur de l'effectif : progression par qualité (courbe 12 mois du relevé mensuel, 36 qualités à cocher).
+	var development := labels(named("ProgressionCourbeCarte"))
+	# Notation façon FM : Niveau et Potentiel en pastilles de lettres (jamais le chiffre du moteur).
+	var tuile_n := named("ProgressionTuileNiveauLettre")
+	var tuile_p := named("ProgressionTuilePotentielLettre")
+	check(inside(named("ProgressionCourbeCarte"), app.body_scroll) and tuile_n != null and str(tuile_n.get_meta("lettre", "")) == G.rating_text(player, true) and tuile_p != null and str(tuile_p.get_meta("lettre", "")) == G.potential_text(player), "Niveau et potentiel lisibles dans Développement (lettres)")
+	check(inside(named("ProgressionCourbe"), app.body_scroll), "Courbe des 12 mois visible")
+	var coches: Array = named("ProgressionGrille").find_children("ProgressionCoche_*", "Button", true, false) if named("ProgressionGrille") != null else []
+	check(coches.size() == 36, "Les 36 qualités à cocher")
+	for attribute: String in player.attributesV2:
+		var note := named("ProgressionNote_" + attribute) as Label
+		check(note != null and note.text == G.n(roundi(float(player.attributesV2[attribute]))), "Note de la qualité issue du moteur " + attribute)
 	await keyboard(named("FullPlayerTab5"), "repères du joueur")
 	var sources := labels(named("ImmersivePlayerFull"))
 	var position: Dictionary = player.rosterProfile.position
@@ -443,14 +471,22 @@ func route_reading(resolution: Vector2i) -> void:
 		check(inside(app.body_scroll), "Espace de travail visible %s %s" % [route,resolution])
 		if resolution.x == 2560:
 			var outer: VScrollBar = app.body_scroll.get_v_scroll_bar()
-			check(outer.max_value <= outer.page + 1, "Aucun défilement global nécessaire en 1440p · " + route)
+			if route == "Calendrier":
+				# Toute la saison sur une page qui défile (décision de Léo, #1028) : plus de pagination, la page
+				# globale ne défile que de ce que la liste dépasse de son cadre d'origine (760 unités).
+				var season := named("CalendarScroll")
+				check(named("CalendarPagination") == null and season != null and outer.max_value - outer.page <= rect(season).size.y - 760.0 * rect(app.body).size.x / 2248.0 + 1.0, "Calendrier : toute la saison sur une page qui défile, sans autre débord · " + str(resolution))
+			else: check(outer.max_value <= outer.page + 1, "Aucun défilement global nécessaire en 1440p · " + route)
 		if route == "Composition":
 			for id in ["LineupSlot01", "LineupAutomatic"]:
 				check(inside(named(id), app.body_scroll), "Commande de composition directement visible %s %s" % [id,resolution])
 		if route == "Préparation":
-			await keyboard(named("Nav_Entraînement"), "ouvrir Entraînement depuis le rail")
+			# Entraînement est rangé sous Tactique : onglet « Entraînement » de la Préparation (plus d'entrée de rail).
+			await keyboard(named("PreparationTabEntrainement"), "ouvrir Entraînement depuis la Préparation")
 			var native := named("ImmersiveTraining") != null
-			var controls := ["TrainingValidateWeek", "TrainingEditSelected", "TrainingBackToPreparation"] if native else ["PreparationTrain_repos", "PreparationTrain_normal", "PreparationTrain_intense", "CollectiveFocus", "OpponentLevel", "PreparationMatch"]
+			var controls := ["TrainingOpenGroups", "ContextualObserveTraining"] if native else ["PreparationTrain_repos", "PreparationTrain_normal", "PreparationTrain_intense", "CollectiveFocus", "OpponentLevel", "PreparationMatch"]
+			# « Suivre l'adjoint » : seulement sur le calendrier à deux lignes (le repli « mois » ne l'a pas).
+			if named("TrainingCalendar") != null: controls.append("TrainingFollowAssistant")
 			for id: String in controls:
 				check(inside(named(id), app.body_scroll), "Action d’entraînement directement visible %s %s" % [id,resolution])
 		if route == "Recrutement":
@@ -496,30 +532,40 @@ func responsive_reading(player: Dictionary, annotation: String) -> void:
 	app.selected_player = str(player.id)
 	await navigate("Effectif")
 	var search := named("RosterSearch") as LineEdit
-	check(search != null, "Champ de recherche du repli compact")
+	check(search != null, "Champ de recherche de l’Effectif")
 	if search == null: return
-	search.text = "Équipe œuvrée — éléphant"
+	search.text = "Équipe œuvrée — éléphant"
 	search.caret_column = 10
 	search.select(2, 10)
 	search.grab_focus()
-	var compact_tabs := named("ProfileTabs") as TabContainer
-	check(compact_tabs != null, "Dossier compact disponible avant les redimensionnements")
-	if compact_tabs != null: compact_tabs.current_tab = 0
+	var table := named("ImmersiveRosterTable")
+	check(table != null, "Tableau de l’Effectif disponible avant les redimensionnements")
 	await settle()
 	for resolution in [Vector2i(1280,720), Vector2i(1600,900), Vector2i(2560,1440), Vector2i(1920,1080)]:
 		await resize_to(resolution)
-		check(named("RosterSearch") == search and search.text == "Équipe œuvrée — éléphant" and search.caret_column == 10 and search.has_selection(), "Saisie Unicode, caret et sélection conservés " + str(resolution))
-		check(search.has_focus() and named("ProfileTabs") == compact_tabs, "Focus et dossier conservés au redimensionnement " + str(resolution))
-		var cohort := named("ProfileContextCohort")
-		check(cohort != null and cohort.is_visible_in_tree() == (resolution.y >= 1000), "Contexte du dossier compact adapté à la hauteur " + str(resolution))
-		if resolution.y == 1440:
-			var peers := named("ProfileContextPeers")
-			var same: Array = app.model.squad.filter(func(member: Dictionary): return member.id != player.id and member.pos == player.pos)
-			check(peers != null and peers.find_children("ProfilePeerCompare*", "Button", true, false).filter(func(action: Control): return action.is_visible_in_tree()).size() == mini(5, same.size()), "Jusqu’à cinq coéquipiers du même poste à 1440p")
-	await compact_context(player)
+		check(named("RosterSearch") == search and search.text == "Équipe œuvrée — éléphant" and search.caret_column == 10 and search.has_selection(), "Saisie Unicode, caret et sélection conservés " + str(resolution))
+		check(search.has_focus() and named("ImmersiveRosterTable") == table and app.selected_player == str(player.id), "Focus et dossier conservés au redimensionnement " + str(resolution))
 	search.text = ""
 	search.text_changed.emit("")
 	await settle()
+	await first_roster_page()
+	# Le contexte du joueur (moyennes de l'effectif, pairs du même poste, développement) est l'onglet Repères de sa fiche.
+	var ligne: Array = roster_rows(named("SquadScroll")).filter(func(r: Node): return str(r.get_meta("player_id")) == str(player.id))
+	check(ligne.size() == 1, "Ligne du joueur annoté accessible au clavier")
+	if ligne.is_empty(): return
+	(named("SquadScroll") as ScrollContainer).ensure_control_visible(ligne[0])
+	await keyboard(ligne[0] as BaseButton, "ouvrir la fiche du joueur annoté")
+	await keyboard(named("FullPlayerTab5"), "repères du joueur annoté")
+	var contextes := named("ProfileContexts")
+	for resolution in [Vector2i(1280,720), Vector2i(1600,900), Vector2i(2560,1440), Vector2i(1920,1080)]:
+		await resize_to(resolution)
+		var cohort := named("ProfileContextCohort")
+		check(cohort != null and cohort.is_visible_in_tree() and inside(named("FullPlayerContexts"), app.body_scroll), "Contexte du joueur lisible dans sa fiche " + str(resolution))
+		var peers := named("ProfileContextPeers")
+		var same: Array = app.model.squad.filter(func(member: Dictionary): return member.id != player.id and member.pos == player.pos)
+		check(peers != null and peers.find_children("ProfilePeerCompare*", "Button", true, false).filter(func(action: Control): return action.is_visible_in_tree()).size() == mini(5, same.size()), "Jusqu’à cinq coéquipiers du même poste " + str(resolution))
+	await compact_context(player)
+	await navigate("Effectif")
 	await first_roster_page()
 	var second: Button
 	for row: Button in roster_rows(named("SquadScroll")):
@@ -528,7 +574,9 @@ func responsive_reading(player: Dictionary, annotation: String) -> void:
 	if second == null: return
 	var second_id := str(second.get_meta("player_id"))
 	await keyboard(second, "ouvrir un autre dossier par ID")
-	check(app.selected_player == second_id and second.has_focus(), "Le nouveau dossier garde le focus sur la ligne choisie")
+	var fiche := named("ImmersivePlayerFull")
+	check(app.selected_player == second_id and fiche != null and str(fiche.get_meta("player_id", "")) == second_id, "Le nouveau dossier est celui de la ligne choisie")
+	await keyboard(named("FullPlayerTab5"), "repères de l’autre joueur")
 	check(named("ProfileNotePreview") == null, "Aucune note inventée pour l’autre identifiant")
 	await keyboard(named("OpenPlayerCoachNote"), "ouvrir le carnet de l’autre joueur")
 	var notebook := app.get_node_or_null("CoachNotebook") as AcceptDialog
@@ -538,10 +586,10 @@ func responsive_reading(player: Dictionary, annotation: String) -> void:
 		notebook.hide()
 		notebook.queue_free()
 		await settle()
-	var second_tabs := named("ProfileTabs")
 	for resolution in [Vector2i(1600,900), Vector2i(1280,720)]:
 		await resize_to(resolution)
-		check(named("ProfileTabs") == second_tabs and app.selected_player == second_id, "Dossier remplacé puis redimensionné sur les mêmes nœuds")
+		var apres := named("ImmersivePlayerFull")
+		check(apres != null and str(apres.get_meta("player_id", "")) == second_id and app.selected_player == second_id, "Dossier remplacé puis redimensionné sans changer de joueur")
 	await capture("effectif-focus-" + str(root.size.x))
 
 func compact_context(player: Dictionary) -> void:
@@ -549,7 +597,7 @@ func compact_context(player: Dictionary) -> void:
 	var peers := named("ProfileContextPeers")
 	check(cohort != null and peers != null and cohort.is_visible_in_tree() and peers.is_visible_in_tree(), "Deux contextes desktop distincts des six faits")
 	if cohort == null or peers == null: return
-	check(app.find_children("ProfileContext*", "PanelContainer", true, false).size() == 4, "Quatre panneaux de contexte dans le dossier compact agrandi")
+	check(app.find_children("ProfileContext*", "PanelContainer", true, false).size() == 4, "Quatre panneaux de contexte dans les repères du joueur")
 	for field in ["rating", "condition", "age", "salary"]:
 		var total := 0.0
 		for member: Dictionary in app.model.squad: total += float(member[field])
@@ -562,39 +610,48 @@ func compact_context(player: Dictionary) -> void:
 
 	var same: Array = app.model.squad.filter(func(member: Dictionary): return str(member.id) != str(player.id) and member.pos == player.pos)
 	var actions := peers.find_children("ProfilePeerCompare*", "Button", true, false).filter(func(action: Control): return action.is_visible_in_tree())
-	check(actions.size() == mini(3, same.size()), "Jusqu’à trois coéquipiers du même poste à 1080p")
+	check(actions.size() == mini(5, same.size()), "Jusqu’à cinq coéquipiers du même poste dans les repères")
 	for action: Button in actions:
 		check(same.any(func(member: Dictionary): return str(member.id) == str(action.get_meta("peer_id"))), "Cible du même poste par identifiant")
 	var professional: Array = app.model.decisions.development.professionals.filter(func(record: Dictionary): return record.id == player.id)
 	var delta := named("ProfileDevelopmentDelta") as Label
-	check(not professional.is_empty() and delta != null and delta.text.to_int() == int(professional[0].rating-professional[0].development.seasonStart), "Développement comparé au début de saison")
+	var Notation_dev: Script = load("res://ui/notation_staff.gd")
+	var depart := named("ProfileDevelopmentStart") as Label
+	check(not professional.is_empty() and delta != null and depart != null and delta.text == Notation_dev.sens_depuis(app.model, player, professional[0].development.seasonStart) and depart.text == Notation_dev.texte_passe(app.model, player, professional[0].development.seasonStart) and not depart.text.is_valid_int(), "Développement comparé au début de saison (lettre de départ, sens ▲ ▼ =)")
 	if actions.is_empty(): return
 	var peer := actions[0] as Button
 	var requested := [str(player.id), str(peer.get_meta("peer_id"))]
+	var defile := peer.get_parent()
+	while defile != null and not defile is ScrollContainer: defile = defile.get_parent()
+	if defile != null: (defile as ScrollContainer).ensure_control_visible(peer)
 	await keyboard(peer, "comparer un pair du même poste")
-	var comparison := app.get_node_or_null("MarketComparison") as AcceptDialog
-	check(comparison != null, "Vrai comparateur ouvert")
-	if comparison == null: return
+	# Le comparateur est un écran (plus une fenêtre) : les deux joueurs demandés, par identifiant, puis retour.
+	check(app.route == "Comparateur" and named("ImmersiveComparateur") != null, "Vrai comparateur ouvert")
+	if named("ImmersiveComparateur") == null: return
 	for slot in 2:
-		var choice := comparison.find_child("MarketComparisonPlayer"+str(slot), true, false) as OptionButton
+		var choice := named("ComparateurJoueur"+str(slot)) as OptionButton
 		check(choice != null and str(choice.get_item_metadata(choice.selected)) == requested[slot], "Comparateur ouvre le dossier exact " + str(slot))
-	# Fermer sans reconstruire le dossier compact, afin de continuer le scénario de resize.
-	comparison.hide()
-	comparison.queue_free()
-	await settle()
+	await keyboard(named("ComparateurRetour"), "retour du comparateur")
 
 func immersive_drafts(player: Dictionary, annotation: String) -> void:
-	await keyboard(named("OpenPlayerFull"), "ouvrir le dossier du joueur annoté")
-	await keyboard(named("FullPlayerTab3"), "ouvrir son Contrat")
+	# Entrée sur la ligne du joueur ouvre sa fiche (l'ancien bouton « Fiche complète » n'existe plus).
+	var ligne: Array = roster_rows(named("SquadScroll")).filter(func(r: Node): return str(r.get_meta("player_id")) == str(player.id))
+	if not ligne.is_empty(): (named("SquadScroll") as ScrollContainer).ensure_control_visible(ligne[0])
+	await keyboard(ligne[0] as BaseButton if not ligne.is_empty() else null, "ouvrir le dossier du joueur annoté")
+	await keyboard(named("FullPlayerTab2"), "ouvrir ses Performances (carte Disponibilité)")
 	await keyboard(named("PlayerLoad"), "ouvrir le réglage de charge")
-	var load_dialog := app.get_node_or_null("IndividualInstructions") as AcceptDialog
-	check(load_dialog != null, "Le bouton Charge ouvre les vrais choix")
-	if load_dialog != null:
-		for mode in ["collective","repos","normal","intense"]:
-			check(load_dialog.find_child("IndividualLoad_"+mode,true,false) != null, "Mode de charge réel " + mode)
-		load_dialog.hide()
-		load_dialog.queue_free()
-		await settle()
+	# La charge individuelle est une sous-page de la fiche (jamais une fenêtre) : les quatre vrais choix, puis retour.
+	check(named("IndividualInstructions") != null and named("FicheChargePage") != null, "Le bouton Charge ouvre les vrais choix")
+	for mode in ["collective","repos","normal","intense"]:
+		var choix := named("IndividualLoad_"+mode)
+		check(choix != null and inside(choix, app.body_scroll), "Mode de charge réel " + mode)
+	await keyboard(named("FicheChargeRetour"), "retour de la charge à la fiche")
+	if named("ImmersivePlayerFull") == null or named("OfferRenewal") == null:
+		var retour: Array = roster_rows(named("SquadScroll")).filter(func(r: Node): return str(r.get_meta("player_id")) == str(player.id))
+		if not retour.is_empty():
+			(named("SquadScroll") as ScrollContainer).ensure_control_visible(retour[0])
+			await keyboard(retour[0] as BaseButton, "rouvrir le dossier du joueur annoté")
+		await keyboard(named("FullPlayerTab3"), "rouvrir son Contrat")
 	await keyboard(named("OfferRenewal"), "ouvrir la vraie offre sans la confirmer")
 	var offer := app.get_node_or_null("ContractOffer") as ConfirmationDialog
 	var salary_box := named("OfferSalary") as SpinBox
@@ -627,14 +684,13 @@ func immersive_drafts(player: Dictionary, annotation: String) -> void:
 	notebook.hide()
 	notebook.queue_free()
 	await settle()
+	app.management_ui.compare = []
 	await keyboard(named("FullPlayerCompare"), "comparer depuis la fiche immersive")
-	var comparison := app.get_node_or_null("MarketComparison") as AcceptDialog
-	check(comparison != null, "La fiche immersive ouvre le comparateur réel")
-	if comparison == null: return
-	var first := comparison.find_child("MarketComparisonPlayer0", true, false) as OptionButton
-	var other := comparison.find_child("MarketComparisonPlayer1", true, false) as OptionButton
+	# Le comparateur est un écran : la fiche ouverte en premier joueur, le second choix ouvert à tout l'effectif.
+	check(app.route == "Comparateur" and named("ImmersiveComparateur") != null, "La fiche immersive ouvre le comparateur réel")
+	if named("ImmersiveComparateur") == null: return
+	var first := named("ComparateurJoueur0") as OptionButton
+	var other := named("ComparateurJoueur1") as OptionButton
 	check(first != null and str(first.get_item_metadata(first.selected)) == str(player.id), "Le comparateur conserve l’identifiant de la fiche ouverte")
-	check(other != null and other.item_count >= app.model.squad.size() + 1, "Le second comparateur expose tous les joueurs de l’effectif (et du marché)")
-	comparison.hide()
-	comparison.queue_free()
-	await settle()
+	check(other != null and other.item_count >= app.model.squad.size() + 1, "Le second comparateur expose tous les joueurs de l’effectif")
+	await keyboard(named("ComparateurRetour"), "retour du comparateur")

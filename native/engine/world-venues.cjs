@@ -21,9 +21,12 @@ function factory({epcr,domestic}){
   }
   if(f.phase!=='final'||f.neutral!==true)return null;
   const date={champions:'2027-05-22',challenge:'2027-05-21'}[f.competitionId];
-  return date&&f.date===date?'OL Stadium · Lyon':null;
+  return date&&f.date===date?'Stade des Deux Fleuves · Lyon':null;
  };
 }
 module.exports=factory(data);
 module.exports.factory=factory;
 module.exports.data=data;
+module.exports.resolve=function resolveWorldVenue(publishedVenue,f,season,clubs){
+ return publishedVenue(f,season)??(f.venuePolicy==='centralised-super-round'?'Super Round · terrain commun':f.venueRegion==='Europe'?'Terrain désigné en Europe':f.venueDesignationPending||f.neutral?'Terrain désigné':clubs[f.homeId]?.stadium??null);
+};

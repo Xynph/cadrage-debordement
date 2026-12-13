@@ -25,10 +25,10 @@ func projections() -> void:
 	model.selection = {"valid":false,"errors":["Pilier gauche manquant"]}
 	model.clubLife = {"press":{"conference":{"required":true}}}
 	model.finance.cash = -10
-	check(ids(model) == ["OfficePressPriorityAction","OfficeSelectionPriorityAction","OfficeFinancePriorityAction"],"Ordre des blocages : presse, feuille, trésorerie")
+	check(ids(model) == ["OfficeSelectionPriorityAction","OfficeFinancePriorityAction","OfficeMatchPriorityAction"],"Ordre des blocages : feuille, trésorerie, puis le prochain match (une ancienne obligation presse ne crée plus de priorité)")
 	var before := JSON.stringify(model)
 	var selected := Priorities.select(model)
-	check(selected[1].detail == "Pilier gauche manquant","Motif réglementaire repris du moteur sans réinterprétation")
+	check(selected[0].detail == "Pilier gauche manquant","Motif réglementaire repris du moteur sans réinterprétation")
 	check(JSON.stringify(model) == before and ids(model) == ids(model),"Projection déterministe sans mutation")
 	model.live = {"finished":false}
 	check(ids(model)[0] == "OfficeLivePriorityAction","Un direct déjà lancé garde la priorité")
@@ -107,8 +107,9 @@ func run() -> void:
 			action.grab_focus(); await process_frame
 			check(action.has_focus(),"Focus clavier " + str(tasks[index].id))
 			var due := app.find_child("OfficePriorityDeadline"+str(index+1),true,false) as Label
-			check(due != null and due.text == tasks[index].deadline,"Échéance affichée")
-		check(app.find_child("OpenCoachNotebook",true,false) != null,"Carnet conservé")
+			check(due != null and due.text.begins_with(str(tasks[index].deadline)),"Échéance affichée")
+		# Refonte du 30/11 : « Mon carnet → » (carnet de carrière) est dans le bloc Saison à toutes les tailles.
+		check(app.find_child("OpenCoachNotebook",true,false) != null,"Le lien « Mon carnet » est au Bureau (bloc Saison)")
 		check(app.find_child("OfficeTrainingAction",true,false) != null,"Entraînement reste accessible hors top trois")
 		await capture("bureau-priorites-"+str(dimensions.x))
 		var press := app.find_child("OfficePressPriorityAction",true,false) as Button

@@ -2,6 +2,8 @@ extends RefCounted
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 
 const WATCH_FILTER := "Sous surveillance"
+const SEUILS_FORME := {"Sous 65": 65.0, "Sous 85": 85.0}
+const CAREER_DRAFTS := ["academy_intake_draft", "planning_scenario_drafts"]
 
 static func watch_reason(player: Dictionary) -> String:
 	var reasons := PackedStringArray()
@@ -10,10 +12,20 @@ static func watch_reason(player: Dictionary) -> String:
 	if charge >= 70:
 		reasons.append("Charge %d %%" % floori(charge))
 	if condition < 80:
-		var displayed := floorf(condition * 10) / 10
-		var value := str(displayed).trim_suffix(".0").replace(".", ",")
-		reasons.append("Condition " + value + " %")
+		# Entier arrondi vers le bas (79,9 reste sous le seuil de 80 : « 79 % »), comme la charge.
+		reasons.append("Condition %d %%" % floori(condition))
 	return " · ".join(reasons)
+
+## Raison d'indisponibilité d'un joueur du club : "blesse", "suspendu", "selection" ; vide s'il est apte
+## (un joueur en reprise reste apte).
+static func indisponibilite(player: Dictionary) -> String:
+	var blessure: Variant = player.get("injury")
+	if (blessure is int or blessure is float) and float(blessure) > 0: return "blesse"
+	var suspension: Variant = player.get("suspension")
+	if (suspension is int or suspension is float) and float(suspension) > 0: return "suspendu"
+	var faits: Variant = player.get("playerFacts")
+	if faits is Dictionary and faits.get("onInternationalDuty", false): return "selection"
+	return ""
 
 static func watch_caption(count: int) -> String:
 	return "Voir %d joueur%s sous surveillance" % [count, "s" if count > 1 else ""]
@@ -48,9 +60,13 @@ static func players(source:Array,state:Dictionary,season:int,market:bool=false,f
 			if state.family=="Avants" and float(p.get("fam",0))>3:continue
 			if state.family=="Arrières" and float(p.get("fam",0))<=3:continue
 			if state.family=="Blessés" and float(p.get("injury",0))<=0:continue
+			if state.family=="Indisponibles" and indisponibilite(p).is_empty():continue
+			if state.family=="Aptes" and not indisponibilite(p).is_empty():continue
 			if state.family==WATCH_FILTER and watch_reason(p).is_empty():continue
 			if state.family=="Hors groupe" and p.get("shirtNumber")!=null:continue
-			if state.available=="Disponibles" and float(p.get("injury",0))>0:continue
+			# Forme (« sous 65 » / « sous 85 » du Travail du club) : joueurs disponibles seulement, comme le diagnostic du staff.
+			if state.family in SEUILS_FORME and (float(p.get("injury",0))>0 or float(p.get("condition",100))>=SEUILS_FORME[state.family]):continue
+			if state.available=="Disponibles" and indisponibilite(p) in ["blesse", "suspendu"]:continue
 			if state.available=="Blessés" and float(p.get("injury",0))<=0:continue
 			if state.contract=="Fin de saison" and (p.get("contractEnd")==null or int(p.contractEnd)>season):continue
 			if state.contract=="Sans contrat" and p.get("contractEnd")!=null:continue
@@ -58,7 +74,7 @@ static func players(source:Array,state:Dictionary,season:int,market:bool=false,f
 	if not sort_result: return result
 	var key:String={"Poste":"pos","Nom":"name","Niveau":"rating","Condition":"condition","Âge":"age","Salaire":"salary","Échéance":"contractEnd"}.get(state.sort,"pos")
 	result.sort_custom(func(a:Dictionary,b:Dictionary):
-		var av:Variant=Knowledge.sort_value(a,key,not market) if key in ["rating","potential"] else a.get(key,0);var bv:Variant=Knowledge.sort_value(b,key,not market) if key in ["rating","potential"] else b.get(key,0)
+		var av:Variant=load("res://ui/notation_staff.gd").tri_champ(a,key,Knowledge.owned(a,not market)) if key in ["rating","potential"] else a.get(key,0);var bv:Variant=load("res://ui/notation_staff.gd").tri_champ(b,key,Knowledge.owned(b,not market)) if key in ["rating","potential"] else b.get(key,0)
 		if av==null and bv==null:return str(a.id)<str(b.id)
 		if av==null:return false
 		if bv==null:return true
@@ -66,6 +82,11 @@ static func players(source:Array,state:Dictionary,season:int,market:bool=false,f
 		if av==bv:return str(a.id)<str(b.id)
 		return av>bv if state.descending else av<bv)
 	return result
+
+static func career_identity(model: Dictionary) -> Variant:
+	# La graine de création est conservée dans la sauvegarde, y compris si le manager change de club.
+	var variation: Variant = model.get("meta", {}).get("careerVariation")
+	return variation.get("seed") if variation is Dictionary else null
 
 static func sync(app:Control,reset:bool=false) -> void:
 	var club:Dictionary=app.model.club if app.model.get("club") is Dictionary else {}
@@ -75,8 +96,14 @@ static func sync(app:Control,reset:bool=false) -> void:
 		app.roster_filter="Tous";app.roster_sort="Poste";app.selected_player=""
 	var squad_ids:Array=app.model.get("squad",[]).map(func(p):return str(p.id))
 	var market_ids:Array=app.model.get("market",[]).map(func(p):return str(p.id))
-	# Mémoire du comparateur : joueurs de l’effectif ou du marché.
-	app.management_ui.compare=app.management_ui.compare.filter(func(id):return id in squad_ids or id in market_ids).slice(0,2)
+	# Mémoire du comparateur : joueurs de l’effectif, du marché ou d’un autre club (marché entre clubs, 08/12/2026).
+	var autres:Dictionary={}
+	if not app.management_ui.compare.all(func(id):return id in squad_ids or id in market_ids):
+		var candidats:Variant=app.model.get("clubLife",{}).get("interclubMarket",{}).get("candidates",[])
+		if candidats is Array:
+			for c:Variant in candidats:
+				if c is Dictionary and str(c.get("id","")) in app.management_ui.compare: autres[str(c.id)]=true
+	app.management_ui.compare=app.management_ui.compare.filter(func(id):return id in squad_ids or id in market_ids or autres.has(str(id))).slice(0,2)
 	var career_data: Variant=app.model.get("clubLife",{}).get("managerCareer")
 	if career_data is Dictionary and career_data.get("watch") is Array:
 		app.management_ui.shortlist=career_data.watch.map(func(id):return str(id))
@@ -126,8 +153,18 @@ static func restore(app:Control,page:Control,kind:String) -> void:
 # Session history may preserve reading choices and drafts, never the worker model.
 # Reconstructed nested surfaces require stable names. Structural addresses
 # verify the same control before falling back to a unique explicit name.
+const STAFF_CONTRACT_STATE := ["staff_contract_context", "staff_contract_drafts"]
+
 static func reading_snapshot(app: Control) -> Dictionary:
-	var result := {"ui":app.management_ui.duplicate(true), "table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false), "scrolls":[], "focus":{}}
+	var result := reading_controls(app)
+	result.merge({"ui":app.management_ui.duplicate(true),"table_division":app.table_division, "roster_filter":app.roster_filter, "roster_sort":app.roster_sort, "selected_player":app.selected_player, "selected_staff_club":app.selected_staff_club, "full_player":app.get_meta("immersive08_full_player", false), "calendar_table":app.get_meta("calendar_table", false)})
+	for key: String in STAFF_CONTRACT_STATE + CAREER_DRAFTS: result.ui.erase(key)
+	# Le brouillon peut recevoir son verdict pendant la lecture d'un autre écran.
+	if app.management_ui.get("europe") is Dictionary: result.ui.europe = app.management_ui.europe
+	return result
+
+static func reading_controls(app: Control) -> Dictionary:
+	var result := {"scrolls": [], "focus": {}}
 	if not is_instance_valid(app.root_content): return result
 	_capture_reading_controls(app.root_content, app.root_content, app.get_viewport().gui_get_focus_owner(), result)
 	return result
@@ -156,11 +193,13 @@ static func _capture_reading_controls(root: Control, node: Node, focus: Control,
 
 static func apply_reading(app: Control, reading: Dictionary) -> void:
 	if not reading.get("ui") is Dictionary: return
-	# These three keys mirror the latest career projection, not a past screen.
+	# Career data, pending contract drafts and career drafts follow the current
+	# session, independent of screen history.
 	var shared := {}
-	for key in ["career", "shortlist", "compare"]:
+	for key in ["career", "shortlist", "compare", "europe"] + STAFF_CONTRACT_STATE + CAREER_DRAFTS:
 		if app.management_ui.has(key): shared[key] = app.management_ui[key]
 	app.management_ui = reading.ui.duplicate(true)
+	if reading.ui.get("europe") is Dictionary: app.management_ui.europe = reading.ui.europe
 	for key in shared: app.management_ui[key] = shared[key]
 	app.table_division = str(reading.get("table_division", app.table_division))
 	app.selected_player = str(reading.get("selected_player", ""))

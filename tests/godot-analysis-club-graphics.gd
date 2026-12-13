@@ -131,17 +131,17 @@ func run() -> void:
 	check(score!=null and str(score.get_meta("entity_id",""))==str(target.id),"Vrai score collectif rendu comme lien exact")
 	if score==null: finish(); return
 	await reveal(score); score.grab_focus(); await settle()
-	var scroll:=found("ClubMemoryScroll") as ScrollContainer
-	var source_scroll: int=scroll.scroll_vertical
+	# Page sans défilement (07/12/2026) : « même défilement » devient « même place à l'écran ».
+	var source_place: Rect2=score.get_global_rect()
 	await capture("analyse-rencontre-reelle-2560")
 	await activate(score)
-	var detail:=found("CompetitionFixtureDetails") as Window
-	check(detail!=null and detail.visible and str(detail.get_meta("entity_id",""))==str(target.id),"Score ouvre la fiche de sa vraie rencontre")
+	var detail:=found("CompetitionFixtureDetails") as Control
+	check(detail!=null and str(detail.get_meta("entity_id",""))==str(target.id),"Score ouvre la page de sa vraie rencontre")
 	await capture("fiche-rencontre-reelle-2560")
 	await key(KEY_LEFT,true)
-	check(not is_instance_valid(detail) or not detail.visible,"Back rencontre masque ou libère la fenêtre de lecture")
 	check(not nav._blocked(),"Back rencontre rend la navigation disponible")
-	check(is_instance_valid(score) and score.is_visible_in_tree() and score.has_focus() and scroll.scroll_vertical==source_scroll,"Retour exact au score source : même instance, focus et défilement")
+	score=found("PerformanceMatchScore_"+str(target.id).validate_node_name()) as Button
+	check(score!=null and score.is_visible_in_tree() and score.get_global_rect()==source_place,"Retour exact au score source : même place à l'écran")
 	var opponent:=found("PerformanceOpponent_"+str(target.id).validate_node_name()) as Button
 	var opponent_name:=str(opponent.name)
 	await activate(opponent,true)
@@ -167,7 +167,9 @@ func run() -> void:
 		await key(KEY_LEFT,true)
 		choice=found("PerformancePlayerChoice") as OptionButton
 		check(choice!=null and choice.selected==1 and str(found("PerformancePlayerLink").get_meta("entity_id"))==player_id,"Retour conserve le joueur sélectionné")
-	await overview_page()
+	# Tableau habituel (« Tout le staff ») : la vue par service est la vue par défaut depuis le 23/11/2026.
+	app.management_ui["staff_services_vue"] = "tous"
+	app._navigate("Staff"); await settle()
 	var staff:=app.find_children("ClubStaffName_*","Button",true,false)
 	check(not staff.is_empty(),"Nom de staff réellement projeté sur Club")
 	if not staff.is_empty():
@@ -175,12 +177,13 @@ func run() -> void:
 		await activate(staff[0])
 		check(app.route=="Staff" and app.StaffViews.reading(app).navigation_id==staff_id,"Staff : bon profil par ID")
 		await key(KEY_LEFT,true)
+	await overview_page()
 	for item: Array in [["ClubCashLink","cash"],["ClubWagesLink","wages"]]:
 		await activate(found(item[0]) as Control)
 		check(app.route=="Finances" and app.management_ui.immersive08_finance_tab==item[1],"Bon onglet financier · "+str(item[1]))
 		await key(KEY_LEFT,true)
 	await OfficeCases.run(self,str(target.id))
-	check(app.bridge._next_id==requests and saved==FileAccess.get_file_as_bytes(save_path),"Liens graphiques sans commande ni écriture de sauvegarde")
+	check(OfficeCases.reads_only(app,requests) and saved==FileAccess.get_file_as_bytes(save_path),"Liens graphiques sans décision ni écriture de sauvegarde (lectures déclarées seules) "+str(OfficeCases.sent_since(app,requests)))
 	await command("export")
 	check(before==JSON.parse_string(app.model.meta.exportText).state,"État sportif, registre, RNG inchangés après consultation")
 	finish()

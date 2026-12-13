@@ -8,12 +8,21 @@ func check(value: bool, message: String) -> void:
 	if not value: failures.append(message);printerr("FAIL: "+message)
 func run() -> void:
 	var fixtures: Array = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_REGEN_FIXTURES")))
+	check(not fixtures.is_empty(), "Profils de référence Node à comparer")
 	for row: Dictionary in fixtures:
+		var expected: Dictionary = row.expected
+		check(not expected.is_empty(), "Descripteur Node présent : " + str(row.person.get("id", "")))
 		var actual := Portrait.describe(row.person)
-		for field in row.expected:
-			if row.expected[field] is float or row.expected[field] is int:
-				check(is_equal_approx(float(actual[field]),float(row.expected[field])),"Profil partagé Node/Godot : "+str(field))
-			else: check(actual[field]==row.expected[field],"Profil partagé Node/Godot : "+str(field))
+		var expected_keys := expected.keys()
+		var actual_keys := actual.keys()
+		expected_keys.sort()
+		actual_keys.sort()
+		check(actual_keys == expected_keys, "Mêmes clés de profil Node/Godot : " + str(row.person.get("id", "")))
+		for field in expected_keys:
+			if expected[field] is float or expected[field] is int:
+				check(actual.has(field) and is_equal_approx(float(actual[field]), float(expected[field])), "Profil partagé Node/Godot : " + str(field))
+			else:
+				check(actual.has(field) and actual[field] == expected[field], "Profil partagé Node/Godot : " + str(field))
 	Portrait.clear_cache()
 	var player := {"id":"regen:player:7","name":"Joueur de réception","age":23}
 	var staff := {"id":"staff:converted:7","sourcePlayerId":"regen:player:7","age":48,"appearanceAge":23,"portraitRole":"staff"}

@@ -36,13 +36,13 @@ function factory(){
  function validate(s){
   if(s?.customCompetition===undefined)return true;
   const custom=s.customCompetition;
-  check(!['worldMode','franceMode','lnrMode','commonDatabase','identityPack','rosterFoundation'].some(k=>s[k]!==undefined),'réservée aux effectifs fictifs');
+  check(!['worldMode','franceMode','lnrMode','commonDatabase','identityPack','rosterFoundation'].some(k=>s[k]!==undefined),'incompatible avec cette édition de carrière');
   check(shape(custom,['version','name','clubs','schedule'])&&custom.version===1&&text(custom.name)&&Array.isArray(custom.clubs)&&custom.clubs.length===14&&Array.isArray(s.clubs)&&s.clubs.length===14,'métadonnées invalides');
   const sourceIds=new Set(),names=new Set();
   for(let i=0;i<14;i++){
    const c=custom.clubs[i],actual=s.clubs[i];
-   check(shape(c,['id','sourceId','name','abbr'])&&c.id===i&&typeof c.sourceId==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(c.sourceId)&&!sourceIds.has(c.sourceId)&&text(c.name)&&!names.has(key(c.name))&&c.abbr===abbr(i),'identités invalides');
-   sourceIds.add(c.sourceId);names.add(key(c.name));check(actual?.id===i&&actual.name===c.name&&actual.abbr===c.abbr,'identité de club divergente');
+   check(shape(c,['id','sourceId','name','abbr'])&&c.id===i&&typeof c.sourceId==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(c.sourceId)&&!sourceIds.has(c.sourceId)&&text(c.name)&&!names.has(key(c.name))&&c.abbr===abbr(i),'fiches de club invalides');
+   sourceIds.add(c.sourceId);names.add(key(c.name));check(actual?.id===i&&actual.name===c.name&&actual.abbr===c.abbr,'fiche de club divergente');
   }
   calendar(custom.schedule);check(JSON.stringify(s.schedule)===JSON.stringify(custom.schedule),'calendrier de carrière divergent');return true;
  }

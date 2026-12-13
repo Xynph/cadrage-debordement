@@ -10,15 +10,26 @@ function managerMobilityEnable(){
  try{S.managerMobilityVersion=1;S.managerMobility={version:1,originClub:S.club,enabledSeason:S.season,currentFrom:S.season,pending:null,applications:[],history:[],archives:[]};validateCareer(S)}catch(error){S=before;throw error}
  save();render();return true;
 }
+// Identifiants des clubs d'une division dans l'ordre du classement. En carriere Monde, CDWorldCareer.ranked recopie chaque club en entier
+// (joueurs compris) : on lit seulement les lignes de classement, pour que l'avis des clubs ne depende pas des joueurs du club.
+function managerMobilityRankIds(id){
+ return typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)?CDWorldCareer.rows(S,CDWorldCareer.leagueId(S,id)).map(r=>r.clubId):S.franceMode&&typeof CDFranceCompetition!=='undefined'?CDFranceCompetition.ranked(S,CDFranceCompetition.leagueId(S,id)).map(c=>c.id):ranked().map(c=>c.id);
+}
 function managerMobilityProfile(){
- const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S),position=ranked().findIndex(c=>c.id===S.club)+1,n=S.franceMode||international?ranked().length:14;
+ const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S),ids=managerMobilityRankIds(S.club),position=ids.indexOf(S.club)+1,n=S.franceMode||international?ids.length:14;
  return clamp(Math.round(worldClub(S.club).reputation*.6+S.trust*.2+(n+1-position)/n*20),0,100);
 }
 function managerMobilityDecision(id){
  const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S);
- if(!managerMobilityWindow()||!Number.isInteger(id)||id<0||id>=(international?56:S.clubs.length)||id===S.club)return null;
+ if(!managerMobilityWindow())return null;
+ return managerMobilityOutlook(id);
+}
+// Lecture pure de la decision qu'un club rendrait aujourd'hui (aussi hors fenetre, pour l'ecran Mobilite).
+function managerMobilityOutlook(id){
+ const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S);
+ if(!S||!Number.isInteger(id)||id<0||id>=S.clubs.length||id===S.club||international&&CDWorldCareer.leagueId(S,id)==='guest')return null;
  const c=S.clubs[id],w=worldClub(id),risk=CDCoachMarket.dismissalRisk({confidence:w.coachConfidence,consecutiveLosses:w.consecutiveLosses});
- const rank=(international?CDWorldCareer.ranked(S,CDWorldCareer.leagueId(S,id)):S.franceMode?CDFranceCompetition.ranked(S,CDFranceCompetition.leagueId(S,id)):ranked()).findIndex(x=>x.id===id)+1,reputation=managerMobilityProfile(),budget=Math.max(0,c.cash-w.debt);
+ const rank=managerMobilityRankIds(id).indexOf(id)+1,reputation=managerMobilityProfile(),budget=Math.max(0,c.cash-w.debt);
  // Affinite V48 reutilisee, sans inventer de remuneration ni paiement.
  const proposal=CDCoachMarket.jobOffers([{id:'club-'+id,vacant:true,budget,reputation:w.reputation}],{salary:0,reputation})[0];
  const reason=c.cash<0||w.debt>Math.max(c.cash,0)?'finances':risk.risk<35&&rank<8?'stable':reputation+15<w.reputation?'reputation':'offer';
@@ -78,20 +89,23 @@ function managerMobilityOnSeasonStart(){
  // Les journaux globaux du marche et des transferts restent conserves.
  S.economy.talks={};S.economy.listings={};S.economy.offers=[];S.economy.objectives=[];S.economy.objectiveHistory=[];
  if(S.economy.relationLog)S.economy.relationLog=[];if(S.economy.moodLog)S.economy.moodLog=[];
- delete S.manager;setupManager();delete S.v39;v39Initialize();
+ const modeFeuille=feuilleMode();
+ delete S.manager;setupManager();
+ if(modeFeuille!=='historique')reglerFeuille(modeFeuille);
+ delete S.v39;v39Initialize();
  S.tactic='equilibre';S.training='normal';S.collectiveFocus='aucune';S.lastReport=null;S.lineup=[];S.reserves=[];
  // V48 reste proprietaire des compteurs de techniciens. Ne pas recompter son remplacement annuel.
  worldClub(oldId).coachConfidence=55;worldClub(oldId).coachChanges++;
  const info=worldClub(S.club);info.coachChanges=Math.max(info.coachChanges,p.coachChanges+1);info.coachConfidence=60;info.consecutiveLosses=0;
  m.history.push({fromClub:oldId,toClub:S.club,departureSeason:p.season,arrivalSeason:S.season,offerId:p.offerId});m.history=m.history.slice(-30);m.currentFrom=S.season;
  const accepted=m.applications.find(a=>a.id===p.offerId);accepted.status='completed';accepted.reason='completed';m.pending=null;m.applications=m.applications.filter(a=>a.season>=S.season-2);
- autoLineup();club().players.forEach(ensureSatisfaction);careerRecord('manager','Prise de poste a '+club().abbr,S.club,'mobilite');
+ feuilleDepart();club().players.forEach(ensureSatisfaction);careerRecord('manager','Prise de poste a '+club().abbr,S.club,'mobilite');
  news('Tu rejoins '+club().name+'. Les comptes, effectifs et espoirs de chaque club sont conserves.');return true;
 }
 function validateManagerMobility(s){
  if(s.managerMobilityVersion===undefined&&s.managerMobility===undefined)return;
- const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s),m=s.managerMobility,maxClub=international?55:s.franceMode?29:13;
- saveCheck(s.managerMobilityVersion===1&&s.worldVersion===1&&s.integratedManagementVersion===1&&[1,2].includes(s.aiRosterVersion)&&s.aiRoster?.version===s.aiRosterVersion&&saveObject(m)&&m.version===1&&saveInt(m.originClub,0,maxClub)&&saveInt(m.enabledSeason,1,s.season)&&saveInt(m.currentFrom,m.enabledSeason,s.season)&&saveArray(m.applications,international?165:s.franceMode?87:39)&&saveArray(m.history,30)&&saveArray(m.archives,maxClub+1));
+ const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s),m=s.managerMobility,sizing=international?worldSaveSizing(s):null,maxClub=(international?sizing.clubCount:s.franceMode?30:14)-1,maxRound=international?sizing.maxRound:s.franceMode?34:26;
+ saveCheck(s.managerMobilityVersion===1&&s.worldVersion===1&&s.integratedManagementVersion===1&&[1,2].includes(s.aiRosterVersion)&&s.aiRoster?.version===s.aiRosterVersion&&saveObject(m)&&m.version===1&&saveInt(m.originClub,0,maxClub)&&saveInt(m.enabledSeason,1,s.season)&&saveInt(m.currentFrom,m.enabledSeason,s.season)&&saveArray(m.applications,3*maxClub)&&saveArray(m.history,30)&&saveArray(m.archives,maxClub+1));
  const ids=new Set(),keys=new Set();
  for(const a of m.applications){
   saveCheck(saveObject(a)&&saveId(a.id)&&a.id==='job-'+a.season+'-'+a.clubId&&saveInt(a.season,Math.max(m.enabledSeason,s.season-2),s.season)&&saveInt(a.fromClub,0,maxClub)&&saveInt(a.clubId,0,maxClub)&&a.clubId!==a.fromClub&&!ids.has(a.id)&&['offered','rejected','declined','accepted','cancelled','expired','completed'].includes(a.status)&&Object.prototype.hasOwnProperty.call(MOBILITY_REASONS,a.reason)&&saveInt(a.reputation,0,100)&&saveInt(a.risk,0,100)&&saveInt(a.affinity,0,100)&&saveInt(a.coachChanges,0,10000));
@@ -108,7 +122,7 @@ function validateManagerMobility(s){
  for(const a of m.archives){
   saveCheck(saveObject(a)&&saveInt(a.clubId,0,maxClub)&&!keys.has(a.clubId)&&saveInt(a.season,m.enabledSeason,s.season)&&CAREER_ACADEMY_LEVELS.includes(a.academyInvestment)&&saveArray(a.ledger,100)&&saveArray(a.boardHistory,24));keys.add(a.clubId);
   for(const x of a.ledger)saveCheck(saveObject(x)&&typeof x.title==='string'&&saveNumber(x.amount));
-  for(const x of a.boardHistory)saveCheck(saveObject(x)&&saveInt(x.season,1,s.season)&&saveInt(x.round,0,international?46:s.franceMode?34:26)&&['previous','after','results','finances','youth','score'].every(k=>saveInt(x[k],0,100)));
+  for(const x of a.boardHistory)saveCheck(saveObject(x)&&saveInt(x.season,1,s.season)&&saveInt(x.round,0,maxRound)&&['previous','after','results','finances','youth','score'].every(k=>saveInt(x[k],0,100))&&(x.supporters===undefined||saveInt(x.supporters,0,100))&&(x.jeu===undefined||saveInt(x.jeu,0,100)));
  }
 }
 function managerMobilityPanel(){

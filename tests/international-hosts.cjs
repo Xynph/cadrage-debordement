@@ -10,7 +10,7 @@ const host = id => dossier(createEdition(id));
 
 test('the 2027 World Cup dossier reflects the official country, cities and final', () => {
   const report = host('rugby-world-cup-2027');
-  assert.deepEqual([report.finalCountry, report.city, report.stadium], ['AUS', 'Sydney', 'Stadium Australia']);
+  assert.deepEqual([report.finalCountry, report.city, report.stadium], ['AUS', 'Sydney', 'Stade des Étoiles Australes']);
   assert.deepEqual([report.opens, report.ends, report.announcementDate], ['2027-10-01', '2027-11-13', '2026-10-01']);
   assert.equal(report.officialHostAnnouncementDate, '2022-05-12');
   assert.deepEqual(report.countries.map(({ id, name, capital, matchCount }) => [id, name, capital, matchCount]),
@@ -32,7 +32,7 @@ test('2031 preserves confirmed USA and leaves its final venue open', () => {
 
 test('the Nations Championship separates physical home venues from designated home teams', () => {
   const report = host('nations-championship-2026');
-  assert.deepEqual([report.finalCountry, report.city, report.stadium], ['ENG', 'Londres', 'Allianz Stadium']);
+  assert.deepEqual([report.finalCountry, report.city, report.stadium], ['ENG', 'Londres', 'Stade de la Grande Rose']);
   assert.deepEqual([report.opens, report.ends, report.announcementDate], ['2026-07-04', '2026-11-29', '2026-03-04']);
   assert.ok(!report.countries.some(c => c.id === 'FIJ'));
   assert.equal(report.countries.find(c => c.id === 'AUS').matchCount, 4);

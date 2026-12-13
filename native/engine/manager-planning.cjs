@@ -82,7 +82,7 @@ function project(model){
   return {id:f.id,date:f.date??null,week:f.week??null,home:f.home,away:f.away,slots:lineup.slice(),filled:lineup.filter(Boolean).length,warnings,promises};
  });
  const candidates=candidatesOf(model);
- const academy=(model.decisions?.development?.academy||[]).map(publicPlayer);
+ const academy=(model.decisions?.development?.academy||[]).filter(p=>!p.sansContrat).map(publicPlayer);
  const finance=model.clubLife?.clubStrategy?.finance||{};
  const weeks=finite(finance.weeksPerSeason)&&finance.weeksPerSeason>0?finance.weeksPerSeason:null;
  let upFront=0,weeklyWages=own.every(p=>finite(p.salary))?own.reduce((n,p)=>n+p.salary,0):null,totalCommitment=weeks===null?null:0;

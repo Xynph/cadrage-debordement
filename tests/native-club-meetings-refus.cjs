@@ -14,12 +14,12 @@ try{
  good('new_career',{mode:'world-champ',club:1});
  assert.equal(room().kind,'press','Le premier rendez-vous est la conférence de presse d’arrivée');
 
- // 1. Conférence de presse en attente : le refus la nomme et indique le bouton « Conf. de presse ».
+ // 1. Conférence de presse en attente : le refus la nomme et dit où elle attend (Réception ; le bouton rouge « ACTION À FAIRE » l'ouvre : plus aucune phrase d'interface côté joueur, accord de Léo via le directeur, 30/11).
  const tactics=model.tactics,invitation=(model.clubLife.sceneInvitations?.invitations||[]).find(e=>e.status==='pending');
  const press=refused('set_tactics',{attack:tactics.attacks[1]?.id||tactics.attack,defense:tactics.defense});
  assert.match(press,/^Rendez-vous du club : /,press);
  assert.match(press,/conférence de presse/i,'Le refus nomme la conférence de presse : '+press);
- assert.match(press,/« Conf\. de presse »/,'Le refus indique le bouton qui l’ouvre : '+press);
+ assert.match(press,/en Réception/,'Le refus dit où la conférence attend : '+press);
  assert.doesNotMatch(press,/termine le rendez-vous en attente/,'Plus de message générique');
  if(invitation){
   const open=refused('scene_invitation_open',{id:invitation.id});

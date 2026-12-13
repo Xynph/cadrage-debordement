@@ -46,7 +46,7 @@ func projections() -> void:
 	model.live={"finished":false}
 	model.clubLife.press={"conference":{"required":true}}
 	model.finance={"cash":-1}
-	check(Priorities.select(model).map(func(item: Dictionary):return item.action)==["match","press","finance"],"Urgences conservées avant le suivi")
+	check(Priorities.select(model).map(func(item: Dictionary):return item.action)==["match","finance","training"],"Urgences conservées avant le suivi (plus de priorité presse)")
 	model=base();model.next={"date":"2026-11-12"};model.selection.valid=false
 	check(Priorities.select(model)[0].action=="selection","Une feuille invalide reste prioritaire")
 	model=base();model.clubLife.youthDevelopment.players[0].review.shortTermObjective.value=null
@@ -90,6 +90,8 @@ func run() -> void:
 	target.review=person(str(target.id),4).review
 	app.model.clubLife.youthDevelopment.enabled=true
 	app.model.clubLife.youthDevelopment.players=[players[0],target]
+	# Projection en lecture seule : le jeune ciblé est aussi un Espoir du centre (Formation), comme dans une vraie carrière.
+	app.model.decisions.development.academy=[players[0].duplicate(true),target.duplicate(true)]
 	app.management_ui.youth_development={"page":99,"query":"inexistant","stage":2,"review":true}
 	app.model.live=null;app.model.selection.valid=true;app.model.next={}
 	app.model.finance.cash=1
@@ -97,27 +99,24 @@ func run() -> void:
 	app.model.clubLife.press.conference.required=false
 	app._navigate("Bureau");await settle()
 	await capture("01-bureau-reexamen-1280")
-	var card: Button=app.find_child("OfficeYouthReviewAction",true,false) as Button
-	check(card!=null,"Le rappel est réellement affiché au Bureau")
+	# Bureau C2 (08/12/2026) : plus de liste de priorités à l'écran, donc plus de rappel cliquable au Bureau. La destination
+	# du rappel reste contrôlée par son ouverture directe (Office.open_priority).
+	var rappels := reminders(app.model)
+	check(rappels.size()==1,"Le rappel est publié pour le Bureau")
 	var profile:=str(app.model.meta.dataDir).path_join("donnees.json")
 	var profile_before:=FileAccess.get_sha256(profile)
 	var model_before:=JSON.stringify(app.model)
 	var commands: int=app.bridge._next_id
-	if card!=null: card.pressed.emit();await settle()
+	if rappels.size()==1: Office.open_priority(app,rappels[0]);await settle()
 	await capture("02-suivi-cible-1280")
-	var view: AcceptDialog=app.find_child("YouthDevelopment",true,false) as AcceptDialog
-	check(view!=null and view.visible,"Le clic ouvre le vrai dialogue de suivi")
-	if view!=null:
-		var rows:=view.find_child("YouthDevelopmentRows",true,false)
-		var visible_ids: Array=[]
-		for child in rows.find_children("*","VBoxContainer",true,false):
-			if child.has_meta("player_id"): visible_ids.append(str(child.get_meta("player_id")))
-		check(visible_ids==[str(target.id)],"Bon identifiant malgré homonyme, page et filtres précédents · attendu %s, reçu %s, cible %s, filtres %s" % [str(target.id),str(visible_ids),str(view.focused_player_id),str(view.state)])
-		var reset: Button=view.find_child("YouthDevelopmentShowAll",true,false) as Button
-		check(reset!=null,"Accès à la liste complète depuis le dossier ciblé")
-		if reset!=null:
-			reset.pressed.emit();await settle()
-			check(view.find_child("YouthDevelopmentCount",true,false).text.begins_with("2 jeunes"),"Retour aux deux joueurs du suivi")
+	# Le rappel ouvre un écran (la fiche de l'Espoir dans Formation), jamais une fenêtre.
+	var fenetres: Array=root.find_children("*","Window",true,false).filter(func(w:Node):return (w as Window).visible)
+	check(fenetres.is_empty(),"Le clic n'ouvre aucune fenêtre")
+	check(app.route=="Formation","Le clic ouvre l'écran Formation · route "+app.route)
+	var fiche:=app.find_child("ImmersivePlayerFull",true,false)
+	var visible_ids: Array=[]
+	if fiche!=null: visible_ids.append(str(fiche.get_meta("player_id","")))
+	check(visible_ids==[str(target.id)],"Bon identifiant malgré homonyme, page et filtres précédents · attendu %s, reçu %s" % [str(target.id),str(visible_ids)])
 	check(app.bridge._next_id==commands,"Consulter le rappel n'envoie aucune commande moteur")
 	check(JSON.stringify(app.model)==model_before,"Consulter ne modifie pas la projection")
 	check(FileAccess.get_sha256(profile)==profile_before,"Consulter ne réécrit pas la sauvegarde")

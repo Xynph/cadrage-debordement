@@ -1,148 +1,8 @@
-extends Node
-## Régie du match en temps forts : le mode de base du match (repli sur le direct
-## d'origine avec CD_MATCH_TEMPS_FORTS=0).
-##
-## Trois états : écran intermédiaire (l'horloge file, une minute simulée par requête),
-## temps fort (la vue 3D rejoue localement une liste de plans déjà simulés) et attente
-## (le temps fort est fini, la minute suivante dira s'il continue). La régie ne décide
-## rien de sportif : fenêtres, plans et arrêts viennent de `live.direct`, projeté par
-## le moteur. Elle pilote la vue 3D par sa seule interface publique (`apply_frame`,
-## `is_presenting_extended_pass`) : les gestes et les coupes vers les remises en jeu
-## de la vue font partie de ce mode (repli : CD_MATCH_GESTES=0).
-##
-## Un temps fort se joue toujours à vitesse réelle ; seule l'horloge de l'écran
-## intermédiaire se règle. CD_MATCH_TEMPS_FORTS_VITESSE ne sert qu'aux tests.
-const S = preload("res://ui/contextual/skin.gd")
-const Between = preload("res://ui/contextual/match_between.gd")
-const Cadrage = preload("res://match_cadrage.gd")
-const Liaison = preload("res://match_liaison.gd")
-const Arbitre = preload("res://match_arbitre.gd")
-const MatchSound = preload("res://audio/soundscape.gd")
-
-enum { INTER, JEU, ATTENTE }
-const NIVEAUX := ["aucun", "resume", "cles", "etendus", "dynamique", "integral"]
-## Secondes réelles par minute de match sur l'écran intermédiaire.
-const HORLOGES := {"lente": 3.0, "normale": 1.5, "rapide": 0.6, "eclair": 0.25}
-## Pose « prêt » après une coupe : tireur face aux poteaux, équipes en place au renvoi.
-const PRET := {"goal": 1.2, "miss": 1.2, "transformation": 1.2, "kickoff": 0.8, "drop22": 0.8, "goalLine": 0.8}
-const DEPART_BALLON := ["goal", "miss", "transformation", "kickoff", "drop22", "goalLine"]
-## Intervalle des positions intermédiaires d'une course balle en main.
-const PAS := 0.2
-## Délai entre la frappe d'un tir au but et l'affichage de son résultat.
-const RESULTAT := 1.0
-const FONDU := 0.5
-## Aucune attente sans échéance : un geste de la vue 3D tient l'image au plus
-## ECHEANCE_GESTE secondes par plan ; une minute demandée sans réponse ni requête en
-## cours est redemandée après ECHEANCE_DEMANDE ; après une erreur du moteur, nouvel essai
-## toutes les ECHEANCE_ERREUR secondes.
-const ECHEANCE_GESTE := 12.0
-const ECHEANCE_DEMANDE := 3.0
-const ECHEANCE_ERREUR := 5.0
-## Pistes du chorégraphe (CD_MATCH_CHOREGRAPHE=1) : marge au-delà de leur durée avant de
-## reprendre la main (la vue ne les lit plus, par exemple).
-const ECHEANCE_CHOREGRAPHIE := 5.0
-## Entre deux temps forts (décision de Léo, 12 novembre 2026, après le déclenchement par
-## l'importance) : plus de pause minimale ni de retenue, plus de « Passer ». Le match défile en 2D
-## à l'horloge choisie (secondes qui roulent) ; dès que le moteur déclenche un temps fort, il part
-## au début de l'action, même juste après le précédent. Le manager règle en pause, ou en ouvrant
-## Tactique ou Banc (pause posée le temps des changements). Le match complet reste continu.
-const ENTRACTE := 0.0
-## Liaison entre deux temps forts contigus (match_liaison.gd) : toujours à vitesse réelle ;
-## marge au-delà de sa durée avant de reprendre la main.
-const ECHEANCE_LIAISON := 3.0
-
-var view: Control
-var app: Control
-var stage: Node3D
-var viewport: SubViewport
-var between: Control
-var voile: ColorRect
-var cadrage: RefCounted
-var etat := INTER
-var niveau := "dynamique"
-var horloge := "normale"
-var vitesse := 1.0
-var gel := false
-var tf: Dictionary = {}
-var index := -1
-var phase := "jeu"
-var temps := 0.0
-var sous_image := 0.0
-var attente := 0.0
-var arret: Dictionary = {}
-## Journal de régie, pour les tests et la capture : ce qui a réellement été joué.
-var suivi: Array[Dictionary] = []
-var _depuis: Dictionary = {}
-var _derniers: Dictionary = {}
-var _teams: Array = []
-var _events: Array = []
-var _live: Dictionary = {}
-var _score: Array = [0, 0]
-var _arret_attendu: Dictionary = {}
-var _pause_envoyee := false
-var _pause_au_depart := false
-var _demande := false
-var _fondu: Tween
-var _debut_ms := 0
-var _tenu := 0.0
-var _sans_reponse := 0.0
-var _apres_erreur := 0.0
-var _actif := false
-var _resultat_sonne := false
-## Essai (lot 5) : légende et clameur attendent que le ballon soit aplati à l'écran, jamais au
-## départ de l'action (ballon porté, course).
-var _essai_montre := false
-## Plaquage de fin de course déjà joué pour le plan en cours (animations adaptées seulement).
-var _plaque := false
-## Nombre d'actions du journal déjà connues du joueur quand le temps fort a commencé.
-var _vus := 0
-## Pistes du chorégraphe en cours : le fait du plan courant est-il déjà à l'écran (jalon passé) ?
-## Les pistes couvrent les plans `premier` à `dernier` ; chaque plan a son jalon (instant
-## où son fait est montré : ballon gagné, porteur plaqué, réception, essai aplati).
-var _jalon_montre := false
-var _jalons_lus := 0
-## Entracte : durée voulue, secondes écoulées depuis la fin du dernier temps fort (négatif :
-## pas d'entracte en cours), temps fort retenu jusqu'à sa fin et actions connues à sa réception.
-var entracte := ENTRACTE
-var _entracte := -1.0
-var _retenu: Dictionary = {}
-var _retenu_vus := 0
-var _retenu_depuis := 0.0
-var _retenu_reste := 1.0
-var _retenu_part := 0.0
-var _passer := false
-## Tiroir Tactique ou Banc ouvert pendant l'écran intermédiaire, et pause posée pour lui.
-var _tiroir := false
-var _pause_tiroir := false
-## Horloge qui défile : dernière horloge du moteur montrée, secondes réelles depuis, et
-## dernier modèle montrable (rien du temps fort retenu : score, fil).
-var _horloge_inter := ""
-## Minute du dernier fait montré par l'entracte (direct.horlogeMontree).
-var _horloge_montree := ""
-var _minute_inter := -1
-var _roule := 0.0
-var _live_inter: Dictionary = {}
-## Liaison en cours (plans, programme de l'arbitre, légende), plan joué et temps écoulé dans ce plan.
-var liaison: Dictionary = {}
-var _liaison_plan := 0
-var _liaison_t := 0.0
-var _liaison_total := 0.0
-var _detail_precedent := ""
-## Premier plan joué après une liaison : pas de coupe d'entrée (la liaison y a amené les joueurs).
-var _sans_coupe := false
-## Arbitre des temps forts (présentation) et vitesse mesurée des joueurs (départ d'une liaison).
-var arbitre: Node3D
-var _vitesses: Dictionary = {}
-var _places: Dictionary = {}
-var _saut_max := 0.0
+extends "res://ui/contextual/match_temps_forts_lecture.gd"
+## Régie des temps forts (point d'entrée) : mise en place, API publique, réception du direct, entracte. Le reste est hérité (match_temps_forts_*.gd).
 
 static func enabled() -> bool:
 	return OS.get_environment("CD_MATCH_TEMPS_FORTS") != "0"
-
-## Chorégraphe de temps forts : éteint par défaut (CD_MATCH_CHOREGRAPHE=1 pour l'activer,
-## côté moteur comme côté vue).
-static func choregraphe_demande() -> bool:
-	return OS.get_environment("CD_MATCH_CHOREGRAPHE") == "1"
 
 func setup(owner_view: Control, container: Control, target: SubViewport, space: Control) -> void:
 	name = "MatchTempsForts"
@@ -159,6 +19,8 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	if retenu.is_empty() and preferences != null: retenu = str(preferences.data.get("match_highlights", ""))
 	var choisi := str(app.management_ui.get("match_temps_forts_niveau", retenu))
 	niveau = choisi if choisi in NIVEAUX else "dynamique"
+	# 3D coupée (match_3d.gd) : tout le match en 2D, quel que soit le réglage enregistré (jamais réécrit).
+	if not Match3D.actif(): niveau = "aucun"
 	var cadence := str(app.management_ui.get("match_temps_forts_horloge", OS.get_environment("CD_MATCH_TEMPS_FORTS_HORLOGE")))
 	horloge = cadence if HORLOGES.has(cadence) else "normale"
 	var allure := OS.get_environment("CD_MATCH_TEMPS_FORTS_VITESSE")
@@ -166,31 +28,65 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	entracte = ENTRACTE
 	voile = ColorRect.new()
 	voile.name = "MatchBetweenVeil"
-	voile.color = Color(S.PANEL, 1.0)
+	voile.color = preload("res://ui/charte.gd").FOND
 	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.full(voile)
 	view.add_child(voile)
 	view.move_child(voile, container.get_index() + 1)
+	# Bandeau des grands moments : au-dessus de l'image 3D et du voile, sous le bandeau du score.
+	_espace = space
+	bandeau = construire_bandeau()
+	view.add_child(bandeau)
+	view.move_child(bandeau, voile.get_index() + 1)
+	mention = construire_mention()
+	view.add_child(mention)
+	view.move_child(mention, bandeau.get_index() + 1)
 	between = Between.new()
 	between.horloge = horloge
 	between.hote_barre = view.get("bande_temps_forts")
 	space.add_child(between)
 	between.niveau_choisi.connect(choisir_niveau)
-	between.reprise_demandee.connect(func(): app._command("pause", {"paused": false}))
+	between.reprise_demandee.connect(func(): view.demander_pause(false))
 	between.tiroir_demande.connect(func(titre: String): view._toggle_drawer(titre))
 	between.passer_demande.connect(passer)
 	between.horloge_choisie.connect(choisir_horloge)
-	between.delegation_demandee.connect(view.confier_fin)
+	# « Confier la fin à l'adjoint » : confirmée dans la colonne de droite de l'entracte (jamais une fenêtre).
+	between.delegation_demandee.connect(func(): view.director.command("delegate"))
+	between.pause_demandee.connect(func(): view.demander_pause(true))
+	# Fiche joueur lue pendant l'entracte : le match se met en pause, comme pour la fenêtre Équipe.
+	between.fiche_ouverte.connect(func(ouverte: bool): tiroir_ouvert() if ouverte else tiroir_ferme())
+	between.couvert = func() -> bool:
+		for panneau: Variant in [view.get("menu"), view.get("page"), view.get("equipe")]:
+			if is_instance_valid(panneau) and panneau.visible: return true
+		return view.has_method("fenetre_ouverte") and view.fenetre_ouverte()
+	# Nom d'un joueur de l'entracte : sa petite fenêtre par-dessus le match (jamais une page qui remplace la vue).
+	if view.has_method("ouvrir_joueur"): between.fiche_vers = view.ouvrir_joueur
+	# Carte de Mon XV : la fenêtre du joueur (idée 32), le match continue derrière.
+	var MenuJoueur = load("res://ui/contextual/match_menu_joueur.gd")
+	if view.has_method("_ouvrir_fenetre"): between.menu_vers = func(id: String, ancre: Control): MenuJoueur.ouvrir(view, id, ancre)
+	# Repère de la domination, dernier fait, chiffre clé : le journal ou les statistiques ouverts à la bonne ligne.
+	# Plein écran obligatoire (Léo, 21/11/2026) : un fait, un chiffre ou un match du multiplex cliqué ouvre sa petite
+	# fenêtre par-dessus le match ; le journal et les statistiques s'ouvrent depuis elle (tiroirs du direct).
+	between.journal_demande.connect(func(i: int): if view.has_method("ouvrir_fenetre_fait"): view.ouvrir_fenetre_fait(i) else: ouvrir_journal_a(i))
+	between.stats_demandees.connect(ouvrir_stats_a)
+	between.stat_demandee.connect(func(rang: Dictionary): if view.has_method("ouvrir_fenetre_stat"): view.ouvrir_fenetre_stat(rang))
+	between.match_demande.connect(func(rencontre: Dictionary): if view.has_method("ouvrir_fenetre_match"): view.ouvrir_fenetre_match(rencontre))
 	between.camera_demandee.connect(func(mode: String): view.choisir_camera(mode))
+	# Club du multiplex ou du classement en direct : sa petite fenêtre par-dessus le match.
+	between.club_demande.connect(func(id: int): if view.has_method("ouvrir_fiche_club_id"): view.ouvrir_fiche_club_id(id))
+	# En 3D (entracte caché), « Confier la fin » du menu Plus se confirme dans le menu du match.
+	between.confier_fin_demande.connect(func(): if view.has_method("confier_fin"): view.confier_fin())
 	# Une seule barre de commandes : celle de l'écran intermédiaire, pendant qu'il est affiché.
 	between.visibility_changed.connect(_barre_unique)
-	# Mon XV : un joueur choisi ouvre le banc sur lui (le match se met en pause).
-	between.joueur_choisi.connect(func(poste: int):
-		view.selected_slot = poste
-		view._drawer_key = ""
-		if view.drawer.visible and view.drawer_tab == "Banc": view._update_drawer()
-		else: view._toggle_drawer("Banc"))
+	# Mon XV : un joueur choisi ouvre la fenêtre Équipe sur lui (le match se met en pause).
+	between.joueur_choisi.connect(func(poste: int): view.ouvrir_equipe("composition", poste))
 	between.score_joue.connect(_score_joue)
+	between.image_avancee.connect(_suivre_rattrapage)
+	between.consigne_bonus.connect(appliquer_consigne_bonus)
+	# Petite fenêtre des consignes (idée FM27 n° 33) : le match continue derrière, changements au prochain arrêt.
+	between.consignes_demandees.connect(func(): if view.has_method("ouvrir_fenetre_consignes"): view.ouvrir_fenetre_consignes(envoyer_consigne))
+	# Statistiques détaillées (mêlée, touche, jeu au pied, rucks) par-dessus le match, qui continue derrière.
+	between.stats_detail_demandees.connect(func(): if view.has_method("ouvrir_fenetre_stats_detail"): view.ouvrir_fenetre_stats_detail())
 	# « Pourquoi » d'après-match : l'action d'une raison ouvre l'écran de son levier.
 	between.levier_choisi.connect(func(route: String): app._navigate(route))
 	# Terrain 2D : il suit l'horloge de l'entracte et repart de la dernière image connue.
@@ -198,8 +94,45 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	if preferences != null: between.terrain.calme = bool(preferences.data.get("reduced_motion", false))
 	between.terrain.recaler(-1)
 
+## Journal du match (volet de la vue) ouvert au fait `i` de `live.events` : sa ligne est amenée à l'écran et prend
+## le focus (Entrée la relit). Sans la ligne (filtre du journal), le journal s'ouvre seulement.
+func ouvrir_journal_a(i: int) -> void:
+	if view.get("journal") == null: return
+	if str(view.drawer_tab) != "Journal" or not view.drawer.visible: view._toggle_drawer("Journal")
+	for k in 3: await get_tree().process_frame
+	var journal: Node = view.journal
+	var evenements: Array = journal.get("_events") if journal.get("_events") is Array else []
+	if i < 0 or i >= evenements.size(): return
+	var rang: int = (journal.visible_events as Array).find(evenements[i])
+	var ligne: Control = journal.rows.get_node_or_null("JournalEvent%d" % rang) if rang >= 0 else null
+	if ligne == null: return
+	journal.set("_following", false)
+	journal.scroll.ensure_control_visible(ligne)
+	var lien: Control = ligne.get_node_or_null("JournalActionLink")
+	if lien != null: lien.grab_focus()
+
+## Statistiques complètes (volet de la vue) ouvertes à la ligne du chiffre clé cliqué (libellé du moteur) : la ligne
+## est amenée à l'écran et surlignée.
+func ouvrir_stats_a(libelle: String) -> void:
+	if view.get("drawer_body") == null: return
+	if str(view.drawer_tab) != "Stats" or not view.drawer.visible: view._toggle_drawer("Stats")
+	for k in 3: await get_tree().process_frame
+	var mot := libelle.strip_edges().split(" ", false)[0].to_lower() if not libelle.strip_edges().is_empty() else ""
+	if mot.is_empty(): return
+	var corps: Control = view.drawer_body
+	for noeud: Node in corps.get_children():
+		if not noeud is Label or not (noeud as Label).text.to_lower().contains(mot): continue
+		var surligne := StyleBoxFlat.new()
+		surligne.bg_color = preload("res://ui/charte.gd").PANNEAU_3
+		surligne.set_corner_radius_all(Charte.RAYON_PETIT)
+		(noeud as Label).add_theme_stylebox_override("normal", surligne)
+		var defile := corps.get_parent()
+		while defile != null and not defile is ScrollContainer: defile = defile.get_parent()
+		if defile != null: (defile as ScrollContainer).ensure_control_visible(noeud)
+		return
+
 ## Une seule barre de commandes, la même en 3D et pendant l'entracte : la bande sous le score
-## (Tactique, Banc, Paramètres, Plus) ; le match fini rend la barre du bas (« Valider la journée »).
+## (Équipe, Paramètres, Plus) ; le match fini rend la barre du bas (« Valider la journée »).
 func _barre_unique() -> void:
 	if view == null: return
 	var fini := bool(_live.get("finished", false))
@@ -218,6 +151,12 @@ func _bande(live: Dictionary) -> void:
 	bande.visible = active
 	if view.barre_commandes != null: view.barre_commandes.visible = not active
 
+## Consigne en direct (fenêtre Équipe, onglet Consignes) : `set_consignes` sans pause ; pendant une minute
+## en cours, la commande attend sa réponse puis part.
+func envoyer_consigne(axe: String, valeur: String) -> void:
+	suivi.append({"evenement": "consigne", "axe": axe, "valeur": valeur, "horloge": str(_live.get("minute", "")), "debut_ms": Time.get_ticks_msec()})
+	app._command(Pilotage.COMMANDE, Pilotage.charge(axe, valeur))
+
 func choisir_horloge(valeur: String) -> void:
 	if not HORLOGES.has(valeur): return
 	horloge = valeur
@@ -225,7 +164,7 @@ func choisir_horloge(valeur: String) -> void:
 	if between != null: between.terrain.cadence = float(HORLOGES[horloge]) / maxf(vitesse, 0.01)
 
 func choisir_niveau(id: String) -> void:
-	if id not in NIVEAUX or id == niveau: return
+	if not Match3D.actif() or id not in NIVEAUX or id == niveau: return
 	niveau = id
 	app.management_ui["match_temps_forts_niveau"] = id
 	# Le niveau choisi vaut pour les prochains matchs, comme la caméra.
@@ -245,6 +184,7 @@ func _activer(direct: Dictionary) -> void:
 		stage.set_cadrage(cadrage)
 	# Gestes et coupes vers les remises en jeu font partie du mode de base.
 	if OS.get_environment("CD_MATCH_GESTES") != "0" and stage.has_method("set_gestes"): stage.set_gestes(true)
+	if is_instance_valid(app.get("soundscape")) and app.soundscape.has_method("suivre_foule") and stage.get("foule") != null: app.soundscape.suivre_foule(stage.foule) # Clameur : la foule des images montrées.
 	if view.has_method("montrer_reglages_temps_forts"): view.montrer_reglages_temps_forts(direct, self)
 	# Arbitre : seulement dans le mode temps forts (le direct d'origine reste tel quel).
 	if liaisons_actives() and stage.get("_athlete_scene") != null:
@@ -253,97 +193,71 @@ func _activer(direct: Dictionary) -> void:
 		if not arbitre.preparer():
 			arbitre.queue_free()
 			arbitre = null
-
-## Liaisons et arbitre actifs (repli : CD_MATCH_LIAISON=0, comportement d'avant).
-static func liaisons_actives() -> bool:
-	return OS.get_environment("CD_MATCH_LIAISON") != "0"
+		elif stage.has_method("inscrire_rejeu"):
+			# Ralenti de l'essai : l'arbitre est rejoué et figé avec les joueurs.
+			stage.inscrire_rejeu(arbitre, arbitre.model, arbitre.rig)
+	if stage.has_signal("rejeu_fini") and not stage.is_connected("rejeu_fini", _rejeu_fini):
+		stage.connect("rejeu_fini", _rejeu_fini)
 
 func _exit_tree() -> void:
+	_finir_rejeu()
 	_presenter(false)
 
-## Le son du stade suit ce qui est montré, pas l'avance du moteur.
-func _presenter(valeur: bool) -> void:
-	var sons: Variant = app.get("soundscape") if is_instance_valid(app) else null
-	if is_instance_valid(sons) and sons.has_method("set_presenting"): sons.set_presenting(valeur)
-
-func _sonner(kind: String, camp: int = -1, distance: float = -1.0) -> void:
-	var sons: Variant = app.get("soundscape") if is_instance_valid(app) else null
-	if is_instance_valid(sons) and sons.has_method("play_shown"): sons.play_shown(kind, camp, distance)
-
-## Plans dont le début est une frappe de balle (le résultat d'un tir sonne plus tard, à l'écran).
-const FRAPPES := ["goal", "miss", "transformation", "kick", "drop22", "goalLine"]
-
-## Bruits du plan qui commence à l'écran : sifflet, frappe, mêlée, rumeur près de la ligne.
-## L'essai et le résultat d'un tir ont leur propre instant (aplati, ballon passé).
-func _sonner_plan(plan: Dictionary) -> void:
-	var kind := str(plan.get("kind", ""))
-	var scene: Variant = plan.get("scene")
-	var distance: float = MatchSound.scene_distance(scene) if scene is Dictionary else -1.0
-	if kind in FRAPPES: _sonner("kick", _camp_du_plan(plan))
-	# Course vers l'en-but : la rumeur monte pendant la course, la clameur part à l'aplati.
-	elif kind == "try": _sonner("carry", -1, distance)
-	else: _sonner(kind, _camp_du_plan(plan), distance)
-
-## Mi-temps ou fin montrée à l'écran intermédiaire : « ? » tant que rien n'a été vu (ouverture silencieuse).
-var _fin_sonnee := "?"
-
-func _sonner_fin(etat_fin: String) -> void:
-	if etat_fin != _fin_sonnee and _fin_sonnee == "" and not etat_fin.is_empty(): _sonner(etat_fin)
-	_fin_sonnee = etat_fin
-
-## Camp (0 domicile, 1 extérieur) du fait montré, -1 si le plan ne le dit pas.
-func _camp_du_plan(plan: Dictionary) -> int:
-	var fait: Variant = plan.get("scene")
-	var camp: Variant = fait.get("team", -1) if fait is Dictionary else -1
-	return int(camp) if typeof(camp) in [TYPE_INT, TYPE_FLOAT] else -1
-
-## Le match tel que l'image le permet : pendant un temps fort, le journal s'arrête à
-## l'action montrée (le moteur a une minute d'avance).
-func montre(live: Dictionary) -> Dictionary:
-	# Temps fort retenu par l'entracte : son action n'est pas encore montrée.
-	if etat != JEU and not _retenu.is_empty():
-		if _retenu_vus >= live.get("events", []).size(): return live
-		var cache := live.duplicate()
-		cache["events"] = live.get("events", []).slice(0, _retenu_vus)
-		return cache
-	# Écran intermédiaire : rien d'un temps fort à venir (le moteur a une minute d'avance).
-	if etat != JEU and live.get("direct") is Dictionary and live.direct.has("borne"):
-		var borne := int(live.direct.borne)
-		if borne >= live.get("events", []).size(): return live
-		var vue := live.duplicate()
-		vue["events"] = live.get("events", []).slice(0, borne)
-		return vue
-	if etat != JEU or index < 0 or index >= tf.get("plans", []).size(): return live
-	# Liaison : le journal s'arrête au fait d'arrêt de jeu (rien du temps fort à venir).
-	if phase == "liaison":
-		var arrets: Array = liaison.get("arrets", [])
-		var arret_plan: int = int(arrets[_liaison_plan]) if _liaison_plan < arrets.size() else int(liaison.get("arret", -1))
-		var borne_liaison: int = maxi(arret_plan + 1, _vus)
-		if borne_liaison >= _events.size(): return live
-		var avant := live.duplicate()
-		avant["events"] = _events.slice(0, borne_liaison)
-		return avant
-	# Pendant les pistes du chorégraphe, chaque fait n'entre au journal qu'une fois montré.
-	var avance := 0 if phase == "choregraphie" and not _jalon_montre else 1
-	var jusque: int = maxi(int(tf.plans[index].index) + avance, _vus)
-	if jusque >= _events.size(): return live
-	var copie := live.duplicate()
-	copie["events"] = _events.slice(0, jusque)
-	return copie
-
 ## Vrai tant qu'un temps fort reste à montrer : la causerie et le débrief attendent sa fin.
+## La sortie des joueurs (mi-temps, fin de match) retient aussi la causerie et le débrief.
 func retient(live: Dictionary) -> bool:
-	if etat == JEU: return true
+	if etat == JEU or etat == SORTIE: return true
+	# Mi-temps ou fin pas encore montrées : le terrain 2D finit de jouer.
+	if etat == INTER and not cle_sortie(live).is_empty() and _image_en_retard(): return true
 	var direct: Variant = live.get("direct")
-	if not direct is Dictionary or not direct.get("tempsFort") is Dictionary: return false
+	if not direct is Dictionary: return false
 	var rencontre := str(direct.get("rencontre", "")) + "|"
 	if str(app.management_ui.get("match_temps_forts_rencontre", "")) != rencontre and int(live.get("minute", 0)) > 0: return false
-	return rencontre + str(direct.tempsFort.get("cle", "")) != str(app.management_ui.get("match_temps_forts_cle", ""))
+	if sortie_due(live): return true
+	if not Match3D.actif() or not direct.get("tempsFort") is Dictionary: return false
+	return not deja_vu(rencontre + str(direct.tempsFort.get("cle", "")))
+
+## Temps forts déjà montrés pendant la rencontre (clé « rencontre|cle ») : le dernier reste dans
+## management_ui.match_temps_forts_cle ; les précédents sont gardés aussi (VUS_MAX au plus), pour qu'une vue
+## recréée (causerie, reprise) ne rejoue jamais un temps fort déjà vu, même s'il n'est pas le dernier.
+const VUS_MAX := 64
+func deja_vu(cle: String) -> bool:
+	if cle == str(app.management_ui.get("match_temps_forts_cle", "")): return true
+	var vus: Variant = app.management_ui.get("match_temps_forts_vus")
+	return vus is Array and cle in vus
+
+## Arrêt-décision déjà montré (`cle` : rencontre + clé du moteur) ; `marquer` le retient. Tous les arrêts du
+## match sont gardés, pas le dernier seul : un choix de blessure laissé au staff reste en attente dans le moteur
+## et revenait après un carton plus récent (vérificateur de #1305 : « BLESSURE · 6′ » à la 21′).
+func arret_vu(cle: String, marquer: bool = false) -> bool:
+	var vus: Variant = app.management_ui.get("match_temps_forts_arrets")
+	if not vus is Array: vus = []
+	var deja: bool = cle in vus or cle == str(app.management_ui.get("match_temps_forts_arret", ""))
+	if marquer and not deja:
+		vus.append(cle)
+		while vus.size() > VUS_MAX: vus.pop_front()
+		app.management_ui["match_temps_forts_arrets"] = vus
+		app.management_ui["match_temps_forts_arret"] = cle
+	return deja
+
+func marquer_vu(cle: String) -> void:
+	app.management_ui["match_temps_forts_cle"] = cle
+	var vus: Variant = app.management_ui.get("match_temps_forts_vus")
+	if not vus is Array: vus = []
+	if cle in vus: return
+	vus.append(cle)
+	while vus.size() > VUS_MAX: vus.pop_front()
+	app.management_ui["match_temps_forts_vus"] = vus
 
 ## Appelée par la vue à chaque modèle reçu, après la mise à jour du bandeau.
 func receive(model: Dictionary, live: Dictionary) -> void:
 	var direct: Variant = live.get("direct")
 	_bande(live)
+	if not direct is Dictionary and not Match3D.actif():
+		# 3D coupée : pas de repli sur la scène 3D, l'écran 2D reste.
+		direct = _direct_de_repli(live)
+		live = live.duplicate()
+		live["direct"] = direct
 	if not direct is Dictionary:
 		# Moteur sans projection (repli, ou projection indisponible) : le direct d'origine
 		# garde la main, et un temps fort en cours s'efface devant lui.
@@ -367,6 +281,8 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	_events = live.get("events", [])
 	_demande = false
 	if live.get("paused", false): _pause_envoyee = false
+	# Moteur relancé (fenêtre Équipe validée…) avant l'arrivée du terrain au fait : la régie l'arrête de nouveau.
+	else: _pause_arret = ""
 	# Reprise demandée par le manager pendant la pause du tiroir : le tiroir ne repause plus.
 	if _pause_tiroir and not live.get("paused", false) and str(app.get("last_command")) == "pause":
 		_pause_tiroir = false
@@ -374,17 +290,22 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 	# Ce qui a déjà été joué est retenu par rencontre : la vue peut être recréée
 	# (causerie de mi-temps) sans rejouer un temps fort, et un nouveau match repart de zéro.
 	var rencontre := str(direct.get("rencontre", "")) + "|"
-	var candidat: Variant = direct.get("tempsFort")
-	var nouveau: bool = candidat is Dictionary and rencontre + str(candidat.get("cle", "")) != str(app.management_ui.get("match_temps_forts_cle", ""))
+	# 3D coupée : un temps fort projeté avant la première minute demandée (niveau par défaut du moteur) est ignoré.
+	var candidat: Variant = direct.get("tempsFort") if Match3D.actif() else null
+	var nouveau: bool = candidat is Dictionary and not deja_vu(rencontre + str(candidat.get("cle", "")))
 	var signale: Variant = direct.get("arret")
 	# Match repris en cours de route (sauvegarde) ou fin confiée à l'adjoint : ce que le
 	# moteur a déjà joué n'est pas rejoué, l'écran intermédiaire montre où en est le match.
 	var premiere: bool = str(app.management_ui.get("match_temps_forts_rencontre", "")) != rencontre
+	if premiere: _horloge_vue = []
 	app.management_ui["match_temps_forts_rencontre"] = rencontre
 	var delegue: bool = live.get("finished", false) and str(app.get("last_command")) == "delegate"
 	if (premiere and int(live.get("minute", 0)) > 0) or delegue:
-		if candidat is Dictionary: app.management_ui["match_temps_forts_cle"] = rencontre + str(candidat.get("cle", ""))
-		if signale is Dictionary: app.management_ui["match_temps_forts_arret"] = rencontre + str(signale.get("cle", ""))
+		if candidat is Dictionary: marquer_vu(rencontre + str(candidat.get("cle", "")))
+		# Mi-temps ou fin déjà passées (reprise), ou fin confiée à l'adjoint : pas de sortie mise en scène.
+		if not cle_sortie(live).is_empty(): app.management_ui["match_temps_forts_sortie"] = cle_sortie(live)
+		if etat == SORTIE: _finir_sortie(false)
+		if signale is Dictionary: arret_vu(rencontre + str(signale.get("cle", "")), true)
 		nouveau = false
 		_arret_attendu = {}
 		if etat != INTER:
@@ -392,10 +313,9 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 			index = -1
 			_vers_inter()
 		# Le terrain 2D ne rejoue pas ce que le moteur a déjà joué : il part de la dernière image.
-		between.terrain.recaler(-1)
+		between.terrain.repartir()
 		suivi.append({"evenement": "delegation" if delegue else "reprise", "horloge": str(direct.get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
-	if signale is Dictionary and rencontre + str(signale.get("cle", "")) != str(app.management_ui.get("match_temps_forts_arret", "")):
-		app.management_ui["match_temps_forts_arret"] = rencontre + str(signale.get("cle", ""))
+	if signale is Dictionary and not arret_vu(rencontre + str(signale.get("cle", "")), true):
 		_arret_attendu = signale
 	if not arret.is_empty() and not live.get("paused", false) and not _pause_envoyee:
 		arret = {}
@@ -427,7 +347,9 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 		_horloge_montree = str(direct.get("horlogeMontree", ""))
 		between.update_frame(model, live, direct, func(conseil: Dictionary): app._command("set_tactics", {"attack": conseil.get("attack"), "defense": conseil.get("defence")}))
 	if nouveau:
-		app.management_ui["match_temps_forts_cle"] = rencontre + str(candidat.get("cle", ""))
+		# Un temps fort arrive pendant la sortie des joueurs : elle s'arrête là, le temps fort part.
+		if etat == SORTIE: _finir_sortie(false)
+		marquer_vu(rencontre + str(candidat.get("cle", "")))
 		gel = false
 		# Un match déjà en pause (reprise d'une sauvegarde) joue tout de même son temps fort.
 		_pause_au_depart = live.get("paused", false)
@@ -447,22 +369,47 @@ func receive(model: Dictionary, live: Dictionary) -> void:
 			if phase == "choregraphie" or phase == "liaison": stage.figer_choregraphie(gel)
 			elif index >= 0 and index < tf.plans.size(): stage.apply_frame(_image(tf.plans[index].scene, gel, int(tf.plans[index].index)))
 	elif etat == ATTENTE:
-		_vers_inter()
-	if etat != JEU:
+		# Mi-temps ou fin de match annoncée pendant que la 3D attend la minute suivante : sortie des joueurs.
+		if sortie_due(live): _debut_sortie()
+		else: _vers_inter()
+	elif etat == INTER and _retenu.is_empty() and sortie_due(live) and not _image_en_retard():
+		# Mi-temps ou fin de match arrivée pendant l'écran intermédiaire : la 3D revient pour la sortie.
+		_debut_sortie()
+	if etat != JEU and etat != SORTIE:
 		attente = 0.0
 		# Un arrêt suit le temps fort retenu, jamais avant lui.
 		if _retenu.is_empty(): _apres_lecture()
 	if bool(live.get("finished", false)): _barre_unique()
 	_habiller()
+	_etait_en_retard = _image_en_retard()
+
+## Projection du direct indisponible (`live.directError`) : la dernière connue, sans ses faits à jouer, à la minute du
+## moteur. Score, journal, pause et commandes de l'écran 2D suivent le match.
+func _direct_de_repli(live: Dictionary) -> Dictionary:
+	var dernier: Variant = _live.get("direct")
+	var repli: Dictionary = (dernier as Dictionary).duplicate() if dernier is Dictionary else {}
+	for cle: String in ["arret", "tempsFort", "borne"]: repli.erase(cle)
+	var heure := "%d′" % int(live.get("minute", 0))
+	repli["horloge"] = heure
+	repli["horlogeMontree"] = heure
+	return repli
 
 func _process(delta: float) -> void:
 	if view == null or not is_instance_valid(stage): return
-	if etat == JEU or etat == ATTENTE: _mesurer(delta)
+	_animer_bandeau(delta)
+	if is_instance_valid(mention) and mention.visible: _placer_mention()
+	_suivre_consigne_bonus()
+	if etat == SORTIE:
+		_lire_sortie(delta * vitesse)
+		return
+	# Pendant le ralenti, les joueurs montrent des poses passées : pas de vitesse mesurée sur elles.
+	if (etat == JEU or etat == ATTENTE) and not rejeu_en_cours(): _mesurer(delta)
 	if etat == JEU:
 		between.terrain.gel = true
 		_lire(delta * vitesse, delta)
 		return
 	if _entracte_et_horloge(delta): return
+	_suivre_rattrapage()
 	if _live.is_empty() or app.waiting:
 		_sans_reponse = 0.0
 		return
@@ -477,16 +424,13 @@ func _process(delta: float) -> void:
 		_apres_erreur += delta
 		if _apres_erreur < ECHEANCE_ERREUR: return
 	_apres_erreur = 0.0
-	if _live.get("paused", false) or _live.get("finished", false) or not arret.is_empty(): return
+	if _live.get("paused", false) or _live.get("finished", false) or not arret.is_empty() or (etat == INTER and not _arret_attendu.is_empty()): return
 	attente += delta
 	if etat == ATTENTE or _passer or attente >= float(HORLOGES[horloge]):
 		attente = 0.0
 		_demande = app._command("tick", {"minute": true, "temps_forts": niveau})
 
 # --- Entracte entre deux temps forts ------------------------------------------
-
-func _duree_entracte() -> float:
-	return 0.0 if niveau == "integral" else entracte / maxf(vitesse, 0.01)
 
 ## Aucun temps fort n'est retenu : il part dès que le moteur le déclenche (décision de Léo).
 func _doit_retenir(_candidat: Dictionary) -> bool:
@@ -498,22 +442,15 @@ func _causerie_attend() -> bool:
 	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 	return scene is Dictionary and not scene.is_empty()
 
-## Vrai pendant l'entracte, temps fort reçu ou non (la commande « Passer » est proposée).
-func entracte_en_cours() -> bool:
-	return etat != JEU and (not _retenu.is_empty() or (_entracte >= 0.0 and _entracte < _duree_entracte()))
-
-## « Passer » : l'entracte s'abrège ; sans temps fort reçu, les minutes s'enchaînent sans
-## attendre l'horloge jusqu'au prochain.
-func passer() -> void:
-	if etat == JEU or _live.get("finished", false): return
-	_passer = true
-	suivi.append({"evenement": "entracte_passe", "debut_ms": Time.get_ticks_msec()})
-
 ## Tiroir Tactique ou Banc ouvert depuis l'écran intermédiaire : le match se met en pause le
 ## temps des changements (le moteur ne les accepte qu'en pause), rien ne part avant sa fermeture.
 func tiroir_ouvert() -> void:
 	_tiroir = etat != JEU
 	if _tiroir: suivi.append({"evenement": "tiroir", "debut_ms": Time.get_ticks_msec()})
+
+func oublier_demandes_panneaux() -> void:
+	_pause_tiroir = false
+	_consigne_bonus.clear()
 
 func tiroir_ferme() -> void:
 	_tiroir = false
@@ -522,9 +459,34 @@ func tiroir_ferme() -> void:
 	if _live.get("paused", false) and not _live.get("finished", false) and arret.is_empty():
 		app._command("pause", {"paused": false})
 
-## Part écoulée de la minute affichée (0 à 1), d'après l'horloge choisie.
-func _part_minute() -> float:
-	return clampf(_roule / maxf(0.05, float(HORLOGES[horloge])), 0.0, 0.999)
+## Moteur arrêté par la régie seule, le temps que le terrain 2D arrive à l'arrêt-décision attendu.
+func _pause_d_office() -> bool:
+	return not _arret_attendu.is_empty() and _pause_arret == str(_arret_attendu.get("cle", "")) and bool(_live.get("paused", false))
+
+## Menu, page, fenêtre Équipe ou petite fenêtre par-dessus l'écran intermédiaire.
+func _couvert() -> bool:
+	return between != null and between.couvert.is_valid() and bool(between.couvert.call())
+
+## Vrai quand le moteur est arrêté sans que le manager l'ait voulu (arrêt-décision attendu, mi-temps ou fin) alors que
+## le terrain 2D joue encore des faits : pour le manager le match joue ; sa pause fige l'image seule (`pause_manager`).
+func image_seule() -> bool:
+	if etat != INTER or _live.is_empty() or not arret.is_empty() or not _image_en_retard(): return false
+	if bool(_live.get("atBreak", false)) or bool(_live.get("finished", false)): return true
+	return _pause_d_office()
+
+## Pause ou reprise du manager (bouton, Espace, entracte) : vrai si elle ne concerne que l'image. Arrêt-décision ouvert
+## à la mi-temps ou à la fin (le moteur ne repart pas) : la reprise ferme le panneau, le terrain finit de jouer.
+func pause_image(voulue: bool) -> bool:
+	if not voulue and not arret.is_empty() and (bool(_live.get("atBreak", false)) or bool(_live.get("finished", false))):
+		suivi.append({"evenement": "arret_ferme", "cle": str(arret.get("cle", "")), "debut_ms": Time.get_ticks_msec()})
+		arret = {}
+		_pause_envoyee = false
+		between.montrer_arret({})
+		return true
+	if not image_seule(): return false
+	pause_manager = voulue
+	between.pause_image = 1 if voulue else 0
+	return true
 
 ## Écran intermédiaire : horloge qui défile, entracte, pause du tiroir. Vrai si la régie
 ## doit attendre (temps fort retenu).
@@ -534,8 +496,13 @@ func _entracte_et_horloge(delta: float) -> bool:
 		if _entracte >= 0.0: _entracte += delta
 		_roule += delta
 		if not _retenu.is_empty(): _retenu_depuis += delta
-	# Le terrain 2D se fige avec le match (pause, tiroir ouvert, arrêt sur carton).
-	between.terrain.gel = fige or _tiroir or not arret.is_empty()
+	var seule := image_seule()
+	if not seule: pause_manager = false
+	between.pause_image = (1 if pause_manager else 0) if seule else -1
+	# Le terrain 2D se fige avec le match (pause, tiroir ouvert, arrêt sur carton). Moteur arrêté par la régie seule
+	# (arrêt-décision attendu) : le terrain finit de jouer jusqu'au fait, sauf pause du manager ou fenêtre par-dessus.
+	var d_office: bool = fige and _pause_d_office()
+	between.terrain.gel = (fige and (not d_office or _couvert())) or pause_manager or _tiroir or not arret.is_empty()
 	if _tiroir and not _pause_tiroir and not fige and not _live.is_empty() and not _live.get("finished", false) and not _live.get("atBreak", false) and not app.waiting:
 		_pause_tiroir = app._command("pause", {"paused": true})
 	_habiller_horloge()
@@ -551,7 +518,7 @@ func _lancer_retenu() -> void:
 	var candidat := _retenu
 	_retenu = {}
 	var rencontre := str(_live.get("direct", {}).get("rencontre", "")) + "|"
-	app.management_ui["match_temps_forts_cle"] = rencontre + str(candidat.get("cle", ""))
+	marquer_vu(rencontre + str(candidat.get("cle", "")))
 	gel = false
 	_pause_au_depart = _live.get("paused", false)
 	_vus = _retenu_vus
@@ -560,407 +527,18 @@ func _lancer_retenu() -> void:
 	stage._process(0.0)
 	_habiller()
 
-## Horloge de l'écran intermédiaire : minute du moteur et secondes qui roulent (« 23:41 »,
-## « 40+2:15 ») ; pendant un temps fort retenu, les secondes finissent la minute au rythme
-## de l'entracte. Bandeau masqué par l'état (mi-temps, fin) sinon.
-func _habiller_horloge() -> void:
-	if etat == JEU or _live.is_empty(): return
-	var montre_live: Dictionary = _live_inter if not _live_inter.is_empty() else _live
-	if montre_live.get("finished", false) or _live.get("finished", false) or montre_live.get("atBreak", false):
-		between.montrer_entracte("", false)
-		return
-	var part := _part_minute()
-	var reste := 0.0
-	if not _retenu.is_empty():
-		var k := clampf(_retenu_depuis / maxf(0.05, _retenu_reste), 0.0, 1.0)
-		part = lerpf(_retenu_part, 0.999, k)
-		reste = maxf(0.0, _duree_entracte() - _entracte) if _entracte >= 0.0 else 0.0
-	var heure := _horloge_inter.trim_suffix("′").strip_edges()
-	# Le terrain 2D rejoue encore des faits en retard : l'horloge suit la minute qu'il montre.
-	var differee: String = between.horloge_differee().trim_suffix("′").strip_edges()
-	# Sinon, la minute du dernier fait montré (le moteur a de l'avance : rien d'un temps fort à venir).
-	if differee.is_empty(): differee = _horloge_montree.trim_suffix("′").strip_edges()
-	if not differee.is_empty() and differee.replace("+", "").is_valid_int(): heure = differee
-	if not heure.is_empty() and heure.replace("+", "").is_valid_int():
-		view.clock.text = "%s:%02d" % [heure, int(part * 60.0)]
-	var texte := ""
-	if not _retenu.is_empty() and not _passer:
-		texte = "Prochaine action dans %d s" % ceili(reste) if reste > 0.0 else ""
-		if _tiroir or _live.get("paused", false): texte = "Prochaine action à la reprise"
-	between.montrer_entracte(texte, entracte_en_cours() or not _retenu.is_empty())
-
-# --- Lecture d'un temps fort -------------------------------------------------
-
-func _image(scene: Dictionary, fige: bool, jusque: int) -> Dictionary:
-	# Le journal est tronqué à l'action montrée : les gestes de la vue le lisent.
-	var journal: Array = _events.slice(0, jusque + 1) if jusque >= 0 and jusque < _events.size() else _events
-	return {"scene": scene, "teams": _teams, "events": journal, "paused": fige, "finished": false, "atBreak": false}
-
-static func _positions(scene: Dictionary) -> Dictionary:
-	var places: Dictionary = {}
-	for joueur: Variant in scene.get("players", []):
-		if joueur is Dictionary: places[str(joueur.get("id", ""))] = Vector2(float(joueur.get("x", 50.0)), float(joueur.get("y", 35.0)))
-	return places
-
-func _interpole(scene: Dictionary, avance: float) -> Dictionary:
-	# Positions intermédiaires d'une progression : le porteur part du point de départ
-	# de l'action, les autres de leur place précédente. Le point d'arrivée reste celui du moteur.
-	var copie := scene.duplicate()
-	var origine: Variant = scene.get("origin")
-	var joueurs: Array = []
-	for joueur: Dictionary in scene.get("players", []):
-		var place := joueur.duplicate()
-		var id := str(place.get("id", ""))
-		var porteur: bool = place.get("featured", false) and int(place.get("side", -1)) == int(scene.get("possession", -2))
-		if porteur and origine is Dictionary and origine.has("x") and origine.has("y"):
-			place.x = lerpf(float(origine.x), float(joueur.x), avance)
-			place.y = lerpf(float(origine.y), float(joueur.y), avance)
-		elif _depuis.has(id):
-			place.x = lerpf(_depuis[id].x, float(joueur.x), avance)
-			place.y = lerpf(_depuis[id].y, float(joueur.y), avance)
-		joueurs.append(place)
-	copie.players = joueurs
-	return copie
-
-func _gestes_actifs() -> bool:
-	# La vue 3D sait couper elle-même vers une remise en jeu quand ses gestes sont actifs.
-	return stage.get("_gestes") != null
-
-## Vitesse de chaque joueur à l'écran (départ d'une liaison : personne ne se fige) et plus grande
-## allure d'une image à l'autre pendant un plan de liaison, en m/s (contrôle : aucun saut).
-func _mesurer(delta: float) -> void:
-	if delta <= 0.0: return
-	var coupe := phase == "liaison" and _liaison_t <= 0.0001
-	for id: String in stage._actors:
-		var at: Vector3 = (stage._actors[id].node as Node3D).position
-		if _places.has(id):
-			var pas: Vector3 = at - _places[id]
-			_vitesses[id] = (_vitesses.get(id, Vector3.ZERO) as Vector3).lerp(pas / delta, 0.5)
-			if phase == "liaison" and not coupe and not gel:
-				# Allure d'une image à l'autre (m/s) : au-delà d'un sprint, ce serait un saut.
-				_saut_max = maxf(_saut_max, Vector2(pas.x, pas.z).length() / delta)
-		_places[id] = at
-
-## Liaison vers le temps fort `candidat` s'il part là où le précédent s'est arrêté ; {} sinon.
-func _preparer_liaison(candidat: Dictionary) -> Dictionary:
-	if not liaisons_actives() or not stage.has_method("jouer_choregraphie") or tf.is_empty():
-		return {}
-	# Pistes du chorégraphe dès le premier plan : elles ont leur propre entrée.
-	if choregraphe_demande() and candidat.get("choregraphie") is Dictionary and int(candidat.choregraphie.get("premier", -1)) == 0:
-		return {}
-	var info := Liaison.analyser(tf, candidat, _events)
-	if info.is_empty(): return {}
-	var joueurs: Dictionary = {}
-	for id: String in stage._actors:
-		var at: Vector3 = (stage._actors[id].node as Node3D).position
-		var v: Vector3 = _vitesses.get(id, Vector3.ZERO)
-		joueurs[id] = {"p": Vector2(at.x + 50.0, at.z + 35.0), "v": Vector2(v.x, v.z)}
-	var porteur: String = str(stage._carrier_id) if bool(stage._ball_attached) else ""
-	var marque: Vector2 = info.marque
-	var ballon := {"p": (stage._ball as Node3D).global_position if stage._ball.visible else Vector3(marque.x - 50.0, 0.1, marque.y - 35.0), "porteur": porteur}
-	var pos_arbitre := Vector2(arbitre.position.x + 50.0, arbitre.position.z + 35.0) if arbitre != null else Vector2(50, 35)
-	var rencontre := str(_live.get("direct", {}).get("rencontre", ""))
-	var lien := Liaison.construire(info, joueurs, ballon, pos_arbitre, Liaison.graine(rencontre, str(candidat.get("cle", ""))), _detail_precedent)
-	if lien.is_empty(): return {}
-	lien["arret"] = int(info.get("arret", -1))
-	lien["texte"] = _nommer(str(lien.get("texte", "")))
-	lien["textes"] = (lien.get("textes", []) as Array).map(func(t: Variant) -> String: return _nommer(str(t)))
-	lien["plan_kind"] = str(info.get("plan_kind", ""))
-	_detail_precedent = str(lien.get("detail", ""))
-	return lien
-
-## Sigles du journal remplacés par ceux affichés (même règle que le moteur, match-direct.cjs `renommeur`).
-func _nommer(texte: String) -> String:
-	for equipe: Variant in _teams:
-		if not equipe is Dictionary: continue
-		var sigle := str(equipe.get("abbr", ""))
-		var montre := str((equipe.get("presentation", {}) as Dictionary).get("abbr", "")) if equipe.get("presentation") is Dictionary else ""
-		if montre.is_empty() or sigle == montre or not RegEx.create_from_string("^[A-Z0-9]{2,5}$").search(sigle): continue
-		texte = RegEx.create_from_string("(?<![\\p{L}\\p{N}])" + sigle + "(?![\\p{L}\\p{N}])").sub(texte, montre, true)
-	return texte
-
-func _demarrer(candidat: Dictionary, lien: Dictionary = {}) -> void:
-	# Une suite peut arriver après un retour à l'écran intermédiaire (pause, arrêt) : la 3D
-	# sort alors du fondu et le cadrage, relâché entre-temps, doit être reposé d'emblée.
-	var depuis_inter := etat == INTER
-	_entracte = -1.0
-	_passer = false
-	between.montrer_entracte("", false)
-	tf = candidat
-	index = 0
-	etat = JEU
-	_debut_ms = Time.get_ticks_msec()
-	_score = tf.get("scoreAvant", _live.get("score", [0, 0]))
-	_montrer_jeu(true)
-	_presenter(true)
-	stage.set_live_cadence(1)
-	# Entrée dans un temps fort : le cadrage rapproché est posé d'emblée (la 3D sort du fondu).
-	if cadrage != null and (depuis_inter or not tf.get("suite", false)) and lien.is_empty(): cadrage.couper()
-	if arbitre != null: arbitre.habiller()
-	var depart: Variant = tf.get("depart")
-	if not tf.get("suite", false) and depart is Dictionary and lien.is_empty():
-		# Coupe d'entrée : l'action reprend d'où elle se trouvait une minute plus tôt.
-		stage.apply_frame(_image(depart, true, int(tf.get("debut", 0)) - 1))
-		stage.apply_frame(_image(depart, false, int(tf.get("debut", 0)) - 1))
-		_derniers = _positions(depart)
-	suivi.append({"evenement": "temps_fort", "cle": str(tf.get("cle", "")), "type": str(tf.get("type", "")), "suite": bool(tf.get("suite", false)),
-		"horloge": str(tf.get("horlogeDebut", "")), "plans": tf.plans.size(), "debut": int(tf.get("debut", -1)), "premier_plan": int(tf.plans[0].get("index", -1)) if not tf.plans.is_empty() else -1, "duree_prevue": float(tf.get("duree", 0.0)), "declenchement": tf.get("declenchement"), "debut_ms": _debut_ms,
-		"contigu": not depuis_inter, "liaison": str(lien.get("type", ""))})
-	if not lien.is_empty() and _jouer_liaison(lien):
-		return
-	_commencer_plan()
-	# Entrée coupée : l'arbitre est déjà près de l'action.
-	if arbitre != null and (depuis_inter or not tf.get("suite", false)):
-		arbitre.dirige = false
-		arbitre.placer(arbitre.place_de_jeu(stage._ball_target), stage._ball_target)
-
-# --- Liaison entre deux temps forts contigus ------------------------------------
-
-func _jouer_liaison(lien: Dictionary) -> bool:
-	liaison = lien
-	_liaison_plan = 0
-	_liaison_total = 0.0
-	_saut_max = 0.0
-	if not _lancer_plan_liaison(0):
-		liaison = {}
-		phase = "jeu"
-		between.forcer_etat("")
-		suivi.append({"evenement": "liaison_refusee", "debut_ms": Time.get_ticks_msec()})
-		return false
-	suivi.append({"evenement": "liaison", "type": str(lien.type), "choix": str(lien.get("choix", "")), "coupe": bool(lien.coupe), "plans": (lien.plans as Array).size(),
-		"duree_prevue": float(lien.duree), "duree_plans": (lien.plans as Array).map(func(p: Dictionary) -> float: return float(p.duree)),
-		"detail": str(lien.get("detail", "")), "cle": str(tf.get("cle", "")), "debut_ms": Time.get_ticks_msec(), "bandeaux": (lien.get("bandeaux", []) as Array).map(func(b: Variant) -> String: return str(b.get("libelle", "")) if b is Dictionary else "")})
-	return true
-
-## Bandeau du haut pendant le plan de liaison en cours : l'arrêt de jeu et l'équipe qu'il nomme.
-func bandeau_liaison() -> String:
-	var bandeaux: Array = liaison.get("bandeaux", [])
-	if _liaison_plan >= bandeaux.size() or not bandeaux[_liaison_plan] is Dictionary: return ""
-	var b: Dictionary = bandeaux[_liaison_plan]
-	var libelle := str(b.get("libelle", ""))
-	var camp := int(b.get("equipe", -1))
-	if libelle.is_empty(): return ""
-	if camp in [0, 1] and camp < _teams.size() and _teams[camp] is Dictionary: return "%s %s" % [libelle, S.G.club_name(_teams[camp])]
-	return libelle
-
-## Un plan de la liaison, toujours à vitesse réelle ; le plan B part d'une coupe franche.
-func _lancer_plan_liaison(k: int) -> bool:
-	var pistes: Dictionary = liaison.plans[k]
-	if not stage.jouer_choregraphie(pistes, 1.0):
-		return false
-	phase = "liaison"
-	_liaison_plan = k
-	_liaison_t = 0.0
-	if cadrage != null:
-		# Plan A : large (le ballon qui sort, les joueurs autour) ; plan B : cadrage de la remise en jeu.
-		# (« penalty » : plan d'arrêt de jeu, large, sans les extrémités d'un vol de ballon déjà fini.)
-		cadrage.regler(true, "penalty" if k == 0 else str(liaison.get("plan_kind", "")), k == 0)
-		if k > 0:
-			cadrage.couper()
-			stage._camera_cut = true
-	_programme_arbitre(true)
-	_habiller()
-	return true
-
-func _programme_arbitre(debut_plan: bool) -> void:
-	if arbitre == null: return
-	arbitre.dirige = true
-	var courant: Dictionary = {}
-	for etape: Dictionary in liaison.get("arbitre", []):
-		if int(etape.plan) == _liaison_plan and float(etape.t) <= _liaison_t + 0.0001: courant = etape
-	if courant.is_empty(): return
-	var lieu: Vector2 = courant.lieu
-	var monde := Vector3(lieu.x - 50.0, 0.0, lieu.y - 35.0)
-	if debut_plan and _liaison_plan > 0: arbitre.placer(monde, stage._ball.global_position)
-	arbitre.cible = monde
-	arbitre.signal_bras = str(courant.get("signal", ""))
-	var d: Vector2 = courant.get("direction", Vector2.ZERO)
-	arbitre.direction_bras = Vector3(d.x, 0.0, d.y)
-	arbitre.hauteur_bras = float(courant.get("hauteur", 0.0))
-
-func _lire_liaison(reel: float) -> void:
-	_liaison_t += reel
-	_liaison_total += reel
-	_programme_arbitre(false)
-	var pistes: Dictionary = liaison.plans[_liaison_plan]
-	var duree := float(pistes.duree)
-	# Liaison continue : la caméra glisse du plan large vers le cadrage de la remise en jeu.
-	if cadrage != null and _liaison_plan == 0 and not bool(liaison.coupe) and _liaison_t >= duree * 0.55 and cadrage.kind == "penalty":
-		cadrage.regler(true, str(liaison.get("plan_kind", "")), false)
-	var echue := _liaison_t > duree + ECHEANCE_LIAISON
-	if stage.choregraphie_active() and not stage.choregraphie_finie() and not echue:
-		return
-	if echue: suivi.append({"evenement": "echeance", "cause": "liaison", "debut_ms": Time.get_ticks_msec()})
-	if _liaison_plan + 1 < (liaison.plans as Array).size() and _lancer_plan_liaison(_liaison_plan + 1):
-		return
-	for i in range(suivi.size() - 1, -1, -1):
-		if str(suivi[i].get("evenement", "")) == "liaison":
-			suivi[i]["duree_reelle"] = _liaison_total
-			suivi[i]["saut_max"] = _saut_max
-			break
-	stage.arreter_choregraphie()
-	_derniers = {}
-	for id: String in stage._actors:
-		var at: Vector3 = (stage._actors[id].node as Node3D).position
-		_derniers[id] = Vector2(at.x + 50.0, at.z + 35.0)
-	var tenue: Dictionary = liaison.get("tenue", {})
-	if arbitre != null: arbitre.dirige = false
-	phase = "jeu"
-	_sans_coupe = true
-	liaison = {}
-	between.forcer_etat("")
-	_commencer_plan()
-	if not tenue.is_empty() and stage.has_method("tenir_poses"): stage.tenir_poses(tenue)
-
-func _commencer_plan() -> void:
-	var plan: Dictionary = tf.plans[index]
-	var scene: Dictionary = plan.scene
-	temps = 0.0
-	sous_image = 0.0
-	_tenu = 0.0
-	phase = "jeu"
-	if cadrage != null:
-		cadrage.regler(true, str(plan.get("kind", "")), float(plan.get("mouvement", 0.0)) >= 2.5)
-		# Bandeau du score en haut, légende et commandes en bas : l'action est cadrée entre les deux.
-		var hauteur := maxf(1.0, view.size.y)
-		var legende: Control = view.events.get_parent().get_parent().get_parent()
-		cadrage.couvrir(view.clock.get_global_rect().end.y / hauteur + 0.03, (hauteur - legende.get_global_rect().position.y) / hauteur + 0.02)
-		if plan.get("coupe", false) and not _sans_coupe: cadrage.couper()
-	_sans_coupe = false
-	if _jouer_choregraphie(plan):
-		return
-	if plan.get("coupe", false) and not _gestes_actifs():
-		# Coupe franche : la phase est montrée déjà en place.
-		var pret := scene.duplicate()
-		pret.key = str(scene.get("key", "")) + ":pret"
-		if str(plan.get("kind", "")) in DEPART_BALLON and scene.get("origin") is Dictionary: pret.ball = scene.origin
-		stage.apply_frame(_image(pret, true, int(plan.index) - 1))
-		stage.apply_frame(_image(pret, false, int(plan.index) - 1))
-		_derniers = _positions(pret)
-		if float(PRET.get(str(plan.get("kind", "")), 0.0)) > 0.0:
-			phase = "pret"
-			_habiller()
-			return
-	_jouer(plan)
-
-## Pistes continues du chorégraphe pour ce plan (moteur Node, CD_MATCH_CHOREGRAPHE=1) :
-## la vue les suit à la place de l'interpolation et des gestes du plan. Sans pistes, ou
-## si la vue les refuse, le plan se joue comme avant.
-func _jouer_choregraphie(plan: Dictionary) -> bool:
-	var pistes: Variant = tf.get("choregraphie")
-	if not choregraphe_demande() or not pistes is Dictionary or int(pistes.get("premier", -1)) != index:
-		return false
-	var dernier := int(pistes.get("dernier", -1))
-	if dernier < index or dernier >= tf.plans.size() or not pistes.get("jalons") is Array:
-		suivi.append({"evenement": "choregraphie_refusee", "debut_ms": Time.get_ticks_msec()})
-		return false
-	# Joueurs pas encore à l'écran (premier temps fort du match, sans scène de départ) : la scène du
-	# plan les pose d'abord, figée, pour que les pistes aient qui déplacer.
-	if stage.has_method("jouer_choregraphie") and pistes.get("joueurs") is Array and plan.get("scene") is Dictionary:
-		var absents := 0
-		for joueur: Variant in pistes.joueurs:
-			if joueur is Dictionary and not stage._actors.has(str(joueur.get("id", ""))): absents += 1
-		if absents > 0:
-			stage.apply_frame(_image(plan.scene, true, int(plan.get("index", 0)) - 1))
-			_derniers = _positions(plan.scene)
-	if not stage.has_method("jouer_choregraphie") or not stage.jouer_choregraphie(pistes, vitesse):
-		suivi.append({"evenement": "choregraphie_refusee", "debut_ms": Time.get_ticks_msec()})
-		return false
-	phase = "choregraphie"
-	_resultat_sonne = false
-	# Pistes : l'essai a son propre jalon (clameur et légende), rien à différer ici.
-	_essai_montre = true
-	temps = 0.0
-	_tenu = 0.0
-	_jalon_montre = false
-	_jalons_lus = 0
-	# Plusieurs temps de jeu : cadrage rapproché du jeu courant, qui suit le ballon ; une remise en
-	# jeu formée part d'une coupe.
-	if cadrage != null:
-		# Jeu au pied et pénalités : cadrage large des coups de pied ; franchissement : celui d'une
-		# longue course ; ballon porté : cadrage rapproché du jeu courant.
-		var genre := str(pistes.get("type", ""))
-		# Même cadrage pour un essai en jeu courant et un franchissement : le plan ne trahit pas l'issue.
-		# Pénalité jouée à la main : cadrage du jeu courant (le demi relance aussitôt).
-		cadrage.regler(true, "kick" if genre in ["jeu_au_pied", "penalite_au_but", "penalite_en_touche"] else "carry", genre in ["franchissement", "essai_jeu_courant"])
-		if pistes.get("coupe", false): cadrage.couper()
-	suivi.append({"evenement": "choregraphie", "plan": str(plan.get("kind", "")), "type": str(pistes.get("type", "")), "premier": index, "dernier": dernier,
-		"duree_prevue": float(pistes.get("duree", 0.0)), "debut_ms": Time.get_ticks_msec()})
-	_habiller()
-	return true
-
-func _lire_choregraphie(reel: float) -> void:
-	_tenu += reel
-	var pistes: Dictionary = tf.choregraphie
-	var jalons: Array = pistes.get("jalons", [])
-	var dernier := int(pistes.get("dernier", index))
-	# Chaque plan couvert prend la main à son jalon : légende, journal et score suivent l'image ;
-	# la clameur et la légende de l'essai partent quand le ballon est aplati à l'écran.
-	while _jalons_lus < jalons.size() and jalons[_jalons_lus] is Array and float(jalons[_jalons_lus][0]) <= stage.choregraphie_temps() + 0.0001:
-		var k := clampi(int(jalons[_jalons_lus][1]), index, dernier)
-		_jalons_lus += 1
-		if k > index:
-			_score = tf.plans[index].get("score", _score)
-			index = k
-		_jalon_montre = true
-		# Jalon montré (ballon gagné, porteur plaqué, réception) : ses bruits ; tirs et essai ont les leurs ci-dessous.
-		var kind_jalon := str(tf.plans[index].get("kind", ""))
-		if not kind_jalon in ["try", "goal", "miss", "transformation"]: _sonner_plan(tf.plans[index])
-		if kind_jalon == "carry" and not (index + 1 < tf.plans.size() and str(tf.plans[index + 1].get("kind", "")) == "try"): _sonner("tackle")
-		if str(tf.plans[index].get("kind", "")) == "try":
-			_sonner("try", _camp_du_plan(tf.plans[index]))
-			# Essai aplati et annoncé : le bandeau passe aussitôt au nouveau score (+5).
-			_score = tf.plans[index].get("score", _score)
-		# Tir au but : son jalon est le passage du ballon, le résultat est à l'écran.
-		if tf.plans[index].has("annonce") and not _resultat_sonne:
-			_resultat_sonne = true
-			# Transformation ou tir vus : le score suit (+2 / +3), pas avant.
-			_score = tf.plans[index].get("score", _score)
-			_sonner("goal" if str(tf.plans[index].get("kind", "")) == "goal" else "miss", _camp_du_plan(tf.plans[index]))
-		_habiller()
-	var echue := _tenu > float(pistes.get("duree", 0.0)) / maxf(vitesse, 0.01) + ECHEANCE_CHOREGRAPHIE
-	if stage.choregraphie_active() and not stage.choregraphie_finie() and not echue:
-		return
-	if echue: suivi.append({"evenement": "echeance", "cause": "choregraphie", "debut_ms": Time.get_ticks_msec()})
-	for i in range(suivi.size() - 1, -1, -1):
-		if str(suivi[i].get("evenement", "")) == "choregraphie":
-			suivi[i]["duree_reelle"] = _tenu
-			break
-	_jalon_montre = true
-	if index < dernier:
-		_score = tf.plans[index].get("score", _score)
-		index = dernier
-	stage.arreter_choregraphie()
-	# Places réelles en fin de pistes : point de départ du plan suivant.
-	_derniers = {}
-	for id: String in stage._actors:
-		var at: Vector3 = (stage._actors[id].node as Node3D).position
-		_derniers[id] = Vector2(at.x + 50.0, at.z + 35.0)
-	# Le plan se termine comme un plan ordinaire : score, plan suivant ou fin du temps fort.
-	phase = "jeu"
-	_essai_montre = true
-	temps = float(tf.plans[index].get("duree", 1.0))
-
-func _jouer(plan: Dictionary) -> void:
-	var scene: Dictionary = plan.scene
-	phase = "jeu"
-	temps = 0.0
-	_resultat_sonne = false
-	_plaque = false
-	# La clameur et la légende de l'essai partent quand l'essai est à l'écran : fin de la course,
-	# ou geste d'essai de la vue aplati (course, ballon porté), voir _essai_attendu.
-	_essai_montre = str(plan.get("kind", "")) != "try"
-	_sonner_plan(plan)
-	if float(plan.get("mouvement", 0.0)) > 0.0:
-		_depuis = _derniers.duplicate()
-		stage.apply_frame(_image(_interpole(scene, clampf(PAS / float(plan.mouvement), 0.0, 1.0)), false, int(plan.index)))
-	else:
-		stage.apply_frame(_image(scene, false, int(plan.index)))
-	_derniers = _positions(scene)
-	_habiller()
-
 func _lire(delta: float, reel: float) -> void:
 	if gel or index < 0 or index >= tf.plans.size(): return
+	# Ralenti de l'essai rejoué : la régie attend sa fin (rien n'avance, ni pistes, ni plan).
+	if rejeu_en_cours(): return
+	if _moment_essai > 0.0:
+		_moment_essai = maxf(0.0, _moment_essai - delta)
+		_regler_ralenti()
+		# Fin de la célébration : le ralenti de l'essai, sous un autre angle, avant la suite.
+		if _moment_essai <= 0.0 and _lancer_rejeu(): return
+		# Essai aplati : ralenti puis image tenue ; la suite (transformation) attend la fin du moment.
+		# Les pistes du chorégraphe continuent, au ralenti de la vue.
+		if phase != "choregraphie": return
 	if phase == "liaison":
 		_lire_liaison(reel)
 		return
@@ -980,6 +558,14 @@ func _lire(delta: float, reel: float) -> void:
 	var plan: Dictionary = tf.plans[index]
 	temps += delta
 	if phase == "pret":
+		if not _elan and temps >= float(PRET.get(str(plan.get("kind", "")), 0.0)) - PRET_ELAN:
+			# Tir au but : le buteur s'élance vers le ballon (même image, aucun nouveau fait).
+			_elan = true
+			var elan := ApresEssai.elan(plan.scene, ApresEssai.FRAPPE)
+			# Transformation (loi 8) : les défenseurs chargent dès que le buteur s'élance.
+			if str(plan.get("kind", "")) == "transformation": elan = ApresEssai.charge(elan)
+			elan.key = str(plan.scene.get("key", "")) + ":pret"
+			stage.apply_frame(_image(elan, false, int(plan.index) - 1))
 		if temps >= float(PRET.get(str(plan.get("kind", "")), 0.0)): _jouer(plan)
 		return
 	# Le résultat d'un tir s'affiche après la frappe, pas avant.
@@ -1004,7 +590,13 @@ func _lire(delta: float, reel: float) -> void:
 		if str(plan.get("kind", "")) == "carry" and not (index + 1 < tf.plans.size() and str(tf.plans[index + 1].get("kind", "")) == "try"): _sonner("tackle")
 		_plaquer(plan)
 	if temps < float(plan.get("duree", 1.0)): return
-	_score = plan.get("score", _score)
+	# Le plan n'est fini qu'une fois joué à l'écran : les joueurs proches du ballon ont rejoint leur place.
+	if _attente_place < ECHEANCE_PLACE and stage.has_method("deplacement_restant") and stage.deplacement_restant() > 0.05:
+		_attente_place += reel
+		return
+	# Faits des lois qui suivent le plan (coup franc, essai de pénalité, drop…) : écrits l'un après l'autre, image tenue.
+	if _tenir_lois(plan, delta): return
+	_score = _score_apres(index)
 	index += 1
 	if index < tf.plans.size():
 		_commencer_plan()
@@ -1017,7 +609,10 @@ func _lire(delta: float, reel: float) -> void:
 	index = -1
 	# L'entracte commence à la fin du temps fort.
 	_entracte = 0.0
-	if _live.get("paused", false) or _live.get("finished", false) or not _arret_attendu.is_empty():
+	if sortie_due(_live):
+		# Dernier temps fort de la période : plan large et sortie des joueurs avant la causerie.
+		_debut_sortie()
+	elif _live.get("paused", false) or _live.get("finished", false) or not _arret_attendu.is_empty():
 		_vers_inter()
 		_apres_lecture()
 		# Mi-temps ou fin de match : la causerie retenue pendant l'action peut s'ouvrir.
@@ -1026,189 +621,3 @@ func _lire(delta: float, reel: float) -> void:
 		# La minute suivante dira si l'action continue : la 3D reste à l'écran.
 		etat = ATTENTE
 	_habiller()
-
-## Fin d'une course balle en main : le porteur est plaqué au point où le moteur l'arrête,
-## par l'adversaire le plus proche de la scène, puis se relève. Seulement avec la
-## bibliothèque d'animations adaptées (CD_MATCH_ANIMATIONS) ; sans elle, rien ne change.
-## Pas de plaquage quand le plan suivant est l'essai du même temps fort.
-func _plaquer(plan: Dictionary) -> void:
-	if str(plan.get("kind", "")) != "carry" or not stage.has_method("jouer_geste") or not stage.has_method("instant_geste"):
-		return
-	if index + 1 < tf.plans.size() and str(tf.plans[index + 1].get("kind", "")) == "try":
-		return
-	var scene: Dictionary = plan.scene
-	var possession := int(scene.get("possession", -1))
-	var porteur: Dictionary = {}
-	for joueur: Dictionary in scene.get("players", []):
-		if joueur.get("featured", false) and int(joueur.get("side", -1)) == possession:
-			porteur = joueur
-	if porteur.is_empty():
-		return
-	var point := Vector2(float(porteur.get("x", 0.0)), float(porteur.get("y", 0.0)))
-	var plaqueur := ""
-	var proche := 4.0
-	for joueur: Dictionary in scene.get("players", []):
-		if int(joueur.get("side", -1)) == possession: continue
-		var distance := point.distance_to(Vector2(float(joueur.get("x", 0.0)), float(joueur.get("y", 0.0))))
-		if distance < proche:
-			proche = distance
-			plaqueur = str(joueur.get("id", ""))
-	# Personne au contact dans la scène : pas de plaquage inventé, le porteur ne tombe pas seul.
-	if plaqueur.is_empty():
-		return
-	# Impact au sol un tiers de seconde après le contact ; le côté ou les jambes selon le joueur.
-	var id := str(porteur.get("id", ""))
-	var chute := "plaque_cote" if id.hash() % 2 == 0 else "plaque_jambes"
-	if stage.jouer_geste(id, chute, maxf(0.0, stage.instant_geste(chute) - 0.35), -1.0, true, [["se_relever", 0.0, 1.9]]):
-		stage.jouer_geste(plaqueur, "plaquage", maxf(0.0, stage.instant_geste("plaquage") - 0.35), -1.0, true)
-
-func _vers_inter() -> void:
-	# Le terrain 2D reprend où le temps fort s'est arrêté : rien de ce qu'il a montré n'est rejoué.
-	if etat != INTER and not tf.is_empty(): between.terrain.recaler(int(tf.get("fin", -1)))
-	# L'entracte se compte depuis l'apparition de l'écran intermédiaire (l'attente en 3D n'en fait pas partie).
-	if etat != INTER and _entracte >= 0.0: _entracte = 0.0
-	etat = INTER
-	attente = 0.0
-	_presenter(false)
-	if cadrage != null: cadrage.regler(false)
-	_montrer_jeu(false)
-	suivi.append({"evenement": "intermediaire", "horloge": str(_live.get("direct", {}).get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
-
-func _apres_lecture() -> void:
-	# Arrêt-décision : jamais au milieu d'un temps fort, toujours après.
-	if _arret_attendu.is_empty(): return
-	arret = _arret_attendu
-	_arret_attendu = {}
-	between.montrer_arret(arret)
-	suivi.append({"evenement": "arret", "cle": str(arret.get("cle", "")), "horloge": str(arret.get("horloge", "")), "debut_ms": Time.get_ticks_msec()})
-	if not _live.get("paused", false) and not _live.get("finished", false):
-		_pause_envoyee = app._command("pause", {"paused": true})
-
-# --- Affichage ---------------------------------------------------------------
-
-func _montrer_jeu(visible_3d: bool) -> void:
-	if _fondu != null and _fondu.is_valid(): _fondu.kill()
-	if visible_3d:
-		between.hide()
-		if not voile.visible: return
-		_fondu = create_tween()
-		_fondu.tween_property(voile, "modulate:a", 0.0, FONDU)
-		_fondu.tween_callback(voile.hide)
-	else:
-		voile.show()
-		between.show()
-		between.modulate.a = 0.0
-		_fondu = create_tween().set_parallel(true)
-		_fondu.tween_property(voile, "modulate:a", 1.0, FONDU)
-		_fondu.tween_property(between, "modulate:a", 1.0, FONDU)
-		# La 3D continue d'être rendue sous le voile : arrêter puis relancer la sous-vue
-		# n'apportait qu'une économie et ajoutait un état de plus au moment des coupes.
-
-func _habiller() -> void:
-	# Le journal ouvert suit l'image, pas l'avance du moteur.
-	if view.drawer.visible and view.drawer_tab == "Journal": view._update_drawer()
-	# Pendant un temps fort, le bandeau montre l'instant rejoué, pas l'état du moteur.
-	var legende: Control = view.events.get_parent().get_parent().get_parent()
-	# Hors liaison, le bandeau du haut revient à l'état du moteur.
-	if phase != "liaison" or etat != JEU: between.forcer_etat("")
-	if etat == INTER:
-		legende.hide()
-		# Retour à l'état du moteur, avec la même écriture de l'horloge que pendant un
-		# temps fort (40+2′ en arrêts de jeu).
-		# Temps fort retenu par l'entracte : score et horloge d'avant lui (rien n'est annoncé avant l'image).
-		var montre_live: Dictionary = _live_inter if not _retenu.is_empty() and not _live_inter.is_empty() else _live
-		# Score de ce qui a été montré, pas celui du moteur (une minute d'avance).
-		var marque: Array = montre_live.get("direct", {}).get("score", montre_live.get("score", [0, 0]))
-		# Le terrain 2D rejoue encore des faits en retard sur le moteur : le score suit ce qu'il montre.
-		var differe: Array = between.score_differe()
-		if not differe.is_empty(): marque = differe
-		if marque.size() >= 2: view.score.text = "%d — %d" % [int(marque[0]), int(marque[1])]
-		var heure := str(montre_live.get("direct", {}).get("horloge", ""))
-		if _live.get("finished", false) and _retenu.is_empty(): view.clock.text = "TERMINÉ"
-		elif montre_live.get("atBreak", false): view.clock.text = "MI-TEMPS"
-		elif not heure.is_empty(): view.clock.text = heure
-		# Long coup de sifflet quand « MI-TEMPS » ou « TERMINÉ » apparaît, pas à l'ouverture d'un match déjà arrêté.
-		_sonner_fin("end" if _live.get("finished", false) and _retenu.is_empty() else ("break" if montre_live.get("atBreak", false) else ""))
-		_habiller_horloge()
-		_valider(_live.get("finished", false) and _retenu.is_empty())
-		if not voile.visible:
-			voile.modulate.a = 1.0
-			voile.show()
-			between.modulate.a = 1.0
-			between.show()
-		return
-	if index < 0 or index >= tf.get("plans", []).size(): return
-	var plan: Dictionary = tf.plans[index]
-	# Le dernier temps fort se regarde avant de valider la journée.
-	_valider(false)
-	if phase == "liaison":
-		# Liaison : le fait d'arrêt de jeu (touche, en-avant, pénalité), rien de l'action à venir ;
-		# l'horloge reste celle du temps fort précédent (arrêt de jeu).
-		if _score.size() >= 2: view.score.text = "%d — %d" % [int(_score[0]), int(_score[1])]
-		var textes: Array = liaison.get("textes", [])
-		view.events.text = str(textes[_liaison_plan]) if _liaison_plan < textes.size() else str(liaison.get("texte", ""))
-		# Bandeau du haut : l'arrêt de jeu en cours (« Touche Toulouse Capitole XV »), pas la
-		# situation du moteur (ballon dans les 22…) ni ce qui va suivre.
-		between.forcer_etat(bandeau_liaison())
-		view.events.get_parent().get_parent().visible = not view.events.text.is_empty()
-		legende.visible = not view.events.text.is_empty()
-		return
-	view.clock.text = str(plan.get("horloge", ""))
-	if _score.size() >= 2: view.score.text = "%d — %d" % [int(_score[0]), int(_score[1])]
-	# Pistes : un plan n'est courant qu'à son jalon (passage du ballon pour un tir) : le résultat est montré.
-	var attend_resultat: bool = plan.has("annonce") and phase != "choregraphie" and (phase == "pret" or temps < RESULTAT)
-	view.events.text = str(plan.get("annonce" if attend_resultat else "texte", ""))
-	# Essai : rien n'est écrit tant que le porteur n'a pas aplati à l'écran (lot 5, choix de Léo :
-	# rien n'annonce le contenu d'une action avant qu'on la voie).
-	if phase == "jeu" and not _essai_montre and str(plan.get("kind", "")) == "try": view.events.text = str(plan.get("annonce", ""))
-	# Pistes du chorégraphe : jamais un fait (l'essai compris) annoncé avant d'être à l'écran.
-	if phase == "choregraphie" and not _jalon_montre: view.events.text = ""
-	view.events.get_parent().get_parent().visible = not view.events.text.is_empty()
-	legende.visible = not view.events.text.is_empty()
-
-## Plan d'essai encore en mouvement à l'instant `instant` (secondes depuis le début du plan) :
-## le ballon n'est pas encore aplati à l'écran.
-static func essai_en_cours(plan: Dictionary, instant: float) -> bool:
-	return str(plan.get("kind", "")) == "try" and instant < float(plan.get("mouvement", 0.0))
-
-## Le plan `index` est une conquête (ballon porté) que l'essai suit sans coupe : sa durée est un
-## plancher que le geste de la vue absorbe, pour que la poussée continue jusqu'à la ligne.
-static func enchaine_essai(plans: Array, index: int) -> bool:
-	if index < 0 or index + 1 >= plans.size(): return false
-	var suivant: Dictionary = plans[index + 1]
-	return str(plans[index].get("kind", "")) == "setpiece-win" and str(suivant.get("kind", "")) == "try" and not suivant.get("coupe", false)
-
-## Part de la durée d'un plan d'essai au-delà de laquelle il est légendé, même si le geste
-## d'essai n'est pas aplati (repli : la légende ne manque jamais l'essai).
-const ESSAI_REPLI := 0.85
-
-## L'essai du plan courant n'est pas encore à l'écran : course encore en mouvement, ou geste
-## d'essai de la vue (course, ballon porté) pas encore aplati dans l'en-but.
-func _essai_attendu(plan: Dictionary) -> bool:
-	if str(plan.get("kind", "")) != "try": return false
-	if essai_en_cours(plan, temps): return true
-	return temps < float(plan.get("duree", 0.0)) * ESSAI_REPLI and stage.has_method("essai_aplati") and not stage.essai_aplati()
-
-## Légende et clameur de l'essai du plan joué, à l'instant où il est aplati à l'écran.
-func _legender_essai() -> void:
-	if phase != "jeu" or _essai_montre or index < 0 or index >= tf.plans.size(): return
-	if _essai_attendu(tf.plans[index]): return
-	_essai_montre = true
-	_sonner("try", _camp_du_plan(tf.plans[index]))
-	# L'essai est aplati et légendé : le bandeau du score passe au nouveau score (+5) au même instant.
-	_score = tf.plans[index].get("score", _score)
-	_habiller()
-
-## Un fait vient d'être joué sur le terrain 2D : le bandeau du score le suit.
-func _score_joue(marque: Array) -> void:
-	if etat != INTER or marque.size() < 2: return
-	var differe: Array = between.score_differe()
-	var base: Dictionary = _live_inter if not _retenu.is_empty() and not _live_inter.is_empty() else _live
-	var montre_score: Array = differe if not differe.is_empty() else base.get("direct", {}).get("score", base.get("score", marque))
-	if montre_score.size() >= 2: view.score.text = "%d — %d" % [int(montre_score[0]), int(montre_score[1])]
-
-func _valider(visible_fin: bool) -> void:
-	if view.finish.visible == visible_fin: return
-	view.finish.visible = visible_fin
-	view.finish.set_meta("contextual_enabled", visible_fin)
-	if is_instance_valid(view.director): view.director._refresh_controls()

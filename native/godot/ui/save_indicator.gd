@@ -159,18 +159,6 @@ func _process(delta: float) -> void:
 	if visible and _motion and phase == "shown":
 		_pulse += delta
 		queue_redraw()
-	_place_tip()
-
-
-## Libellé au survol (sans que la disquette reçoive la souris : position lue, rien n'est capté).
-func _place_tip() -> void:
-	if not visible: return
-	var over := Rect2(global_position - Vector2(6, 6), size + Vector2(12, 12)).has_point(get_global_mouse_position())
-	if over != _tip.visible:
-		_tip.visible = over
-		if over: _refresh_tip()
-	if _tip.visible:
-		_tip.position = Vector2(size.x - _tip.size.x, -_tip.size.y - 8.0)
 
 
 func _refresh_tip() -> void:

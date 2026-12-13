@@ -56,42 +56,18 @@ static func dialog(app: Control, title: String, id: String, width: int = 880) ->
 	app.add_child(d)
 	return [d, list]
 
+## Conseils détaillés du dossier adverse : sous-page de la Préparation (jamais une fenêtre).
 static func dossier(app: Control) -> void:
-	var data: Variant = app.model.get("decisions", {}).get("preparation")
-	if not data is Dictionary: return
-	var view := dialog(app, "Le dossier adverse", "OppositionDossier", 900)
-	var d: AcceptDialog = view[0]
-	var list: VBoxContainer = view[1]
-	G.photo_note(list, data.opponent, "Dossier adverse", str(data.opponent.name), "stadium", 120)
-	list.add_child(G.section(str(data.opponent.name), "Les faits et le conseil du staff"))
-	list.add_child(G.wrap(data.get("notice", ""), 13))
-	var advice: Dictionary = data.get("advice", {})
-	list.add_child(G.section("Le plan proposé"))
-	list.add_child(G.wrap(advice.get("attackReason", ""), 15, G.INK))
-	list.add_child(G.wrap(advice.get("defenceReason", ""), 15, G.INK))
-	var adopt := G.button("ADOPTER CE PLAN PRINCIPAL", func():
-		d.queue_free()
-		app._command("set_tactics", {"attack":advice.attack, "defense":advice.defence}))
-	adopt.name = "AdoptDossierPlan"
-	adopt.disabled = not app._live().is_empty()
-	list.add_child(adopt)
-	list.add_child(G.wrap("Les éventuelles consignes par zone gardent la priorité. Aucun changement automatique des 23.", 12))
-	list.add_child(G.separator())
-	list.add_child(G.section("Joueurs pressentis à surveiller"))
-	for threat: Dictionary in data.get("threats", []):
-		list.add_child(G.wrap("%s · %s · %s" % [threat.name, threat.pos, threat.role], 16, G.INK))
-	list.add_child(G.separator())
-	list.add_child(G.section("Les faits récents"))
-	var recent: Array = data.get("recent", [])
-	if recent.is_empty(): list.add_child(G.wrap("Pas encore de résultat cette saison. Le rapport repose sur l'effectif.", 14))
-	for result: Dictionary in recent:
-		var score: Array = result.get("score", [0, 0])
-		list.add_child(G.wrap("%s — %s · %s" % [G.n(score[0]), G.n(score[1]), "Journée " + G.n(int(result.get("round", 0)) + 1) if result.get("phase") == "league" else str(result.get("phase", ""))], 14))
-	for observation: Dictionary in data.get("signals", []):
-		list.add_child(G.wrap(observation.title, 17, G.GOLD))
-		list.add_child(G.wrap(observation.evidence + " " + observation.advice, 14))
-	if data.get("signals", []).is_empty(): list.add_child(G.wrap("Pas encore de signal net : il faut au moins trois matchs et dix phases de conquête observés.", 12))
-	d.popup_centered(Vector2i(900, 580))
+	if not app.model.get("decisions", {}).get("preparation") is Dictionary: return
+	load("res://ui/immersive08/preparation_canvas.gd").ouvrir_sous_page(app, "conseils")
+
+## Préparation spécifique : mots et flèches, jamais l'effet chiffré (le moteur garde ses valeurs).
+static func _mots_preparation(id: String) -> String:
+	match id:
+		"conquete": return "charge ▲ · conservation ▲▲"
+		"defence": return "charge ▲ · avancée adverse ▼"
+		"pied": return "charge ▲ · dégagement ▲"
+	return "aucune charge en plus"
 
 static func training(app: Control, parent: Container, show_advice: bool) -> void:
 	var data: Dictionary = app.model.get("decisions", {})
@@ -109,7 +85,7 @@ static func training(app: Control, parent: Container, show_advice: bool) -> void
 		choice.set_item_metadata(choice.item_count - 1, option.id)
 		if option.id == collective.get("selected"):
 			choice.select(choice.item_count - 1)
-			parent.add_child(G.wrap(option.description + " · " + option.cost + ". " + option.effect + ". Les effets sont réduits lorsque la charge est élevée.", 12))
+			parent.add_child(G.wrap(option.description + " · " + _mots_preparation(str(option.id)), 12))
 	choice.item_selected.connect(func(index: int): app._command("set_collective_focus", {"focus":choice.get_item_metadata(index)}))
 	parent.add_child(choice)
 	var difficulty: Dictionary = data.get("difficulty", {})
@@ -134,7 +110,8 @@ static func recruitment_summary(app: Control, parent: Container) -> void:
 	var info := G.wrap("%d / %d professionnels · %d place(s) · %d échéance(s) cette saison" % [app.model.get("squad", []).size(), data.get("capacity", 42), data.get("places", 0), data.get("expiring", []).size()], 13)
 	G.fill(info)
 	row.add_child(info)
-	var button := G.button("BESOINS & MISSIONS", func(): recruitment(app))
+	# Accord de Léo via le directeur, 30/11 : la page « Besoins, missions et rapports » est supprimée ; le bouton ouvre la Recherche ciblée.
+	var button := G.button("RECHERCHE CIBLÉE", func(): load("res://ui/immersive08/recherche_ciblee.gd").demander(app))
 	button.name = "OpenRecruitmentNeeds"
 	row.add_child(button)
 
@@ -178,81 +155,6 @@ static func open_market_position(app: Control, position: String) -> void:
 	app.management_ui.market_tab = 0
 	app._navigate("Recrutement", false)
 
-static func recruitment(app: Control) -> void:
-	var data: Dictionary = app.model.get("decisions", {}).get("recruitment", {})
-	var view := dialog(app, "Construire l'effectif", "RecruitmentNeeds", 900)
-	var d: AcceptDialog = view[0]
-	var holder: VBoxContainer = view[1]
-	var tabs := TabContainer.new()
-	tabs.name = "ScoutTabs"
-	tabs.custom_minimum_size.y = 365
-	tabs.add_theme_font_size_override("font_size", 13)
-	G.fill(tabs, true)
-	holder.add_child(tabs)
-	var needs := G.v(6)
-	needs.name = "Besoins"
-	tabs.add_child(needs)
-	population(app, needs)
-	var missions := G.v(6)
-	missions.name = "Missions"
-	tabs.add_child(missions)
-	var reports := G.v(6)
-	reports.name = "Rapports"
-	tabs.add_child(reports)
-	var list: VBoxContainer = G.scroll(needs)
-	list.add_child(G.label("Les postes à anticiper", 18, G.INK, true))
-	list.add_child(G.wrap("Aptitude actuelle, contrats et relève. Tu gardes la décision.", 12))
-	for need: Dictionary in data.get("needs", []):
-		var row := G.h(10)
-		list.add_child(row)
-		var text := G.wrap("%s · %d apte(s) · %d durable(s)\n%s" % [need.pos, need.healthy, need.durable, ", ".join(need.reasons)], 12, G.ALERT if need.need else G.MUTED)
-		G.fill(text)
-		row.add_child(text)
-		row.add_child(G.button("VOIR LES PISTES", func():
-			d.queue_free()
-			open_market_position(app, str(need.pos))))
-		list.add_child(G.separator())
-	list = G.scroll(missions)
-	list.add_child(G.label("Confier une recherche", 18, G.INK, true))
-	list.add_child(G.wrap("5 000 € · deux journées · une mission active, trois en attente.", 12))
-	var fields := G.h(10)
-	list.add_child(fields)
-	var position := OptionButton.new()
-	position.name = "ScoutFamily"
-	for name in ["Piliers", "Talonneurs", "Deuxième ligne", "Troisième ligne", "Demi de mêlée", "Ouverture", "Ailiers", "Centres", "Arrières"]: position.add_item(name)
-	fields.add_child(position)
-	var age := spin(fields, "Âge max.", 18, 40, 28, 1)
-	var fee := spin(fields, "Prime max.", 0, 10000000, 700000, 50000)
-	var wage := spin(fields, "Salaire "+G.salary_period(), 1000, 100000, 12000, 500)
-	preload("res://ui/salary_display.gd").bind_input(wage,12000,1000,100000,500)
-	var mission := G.button("CONFIER LA MISSION · 5 000 €", func():
-		var payload := {"family":position.selected, "maxAge":int(age.value), "budget":int(fee.value), "maxWage":preload("res://ui/salary_display.gd").input_weekly(wage), "confirmed":true}
-		d.queue_free()
-		app.confirm("Lancer une mission", "5 000 € seront payés immédiatement. Le rapport porte sur les agents libres disponibles et arrive après deux journées de travail. Confirmer ?", func(): app._command("scout_mission", payload)))
-	mission.name = "CreateScoutMission"
-	mission.disabled = not data.get("missionAvailable", false)
-	list.add_child(mission)
-	for job: Dictionary in data.get("missions", []): list.add_child(G.wrap("Mission %s · %s" % [job.id, "en cours, %s journée(s)" % G.n(job.remaining) if job.status == "active" else "en attente" if job.status == "queued" else "terminée"], 13))
-	var available_reports: Array = data.get("reports", [])
-	if available_reports.is_empty():
-		reports.add_child(G.wrap("Aucun rapport. Confie une mission pour recevoir des profils datés.", 13))
-	else:
-		var picker := OptionButton.new()
-		picker.name = "ScoutReportPicker"
-		picker.custom_minimum_size.y = 34
-		G.fill(picker)
-		for report: Dictionary in available_reports:
-			picker.add_item(str(report.get("name", "Joueur non identifié")) + " · " + str(report.get("pos", "Poste inconnu")))
-			picker.set_item_tooltip(picker.item_count - 1, picker.get_item_text(picker.item_count - 1))
-		reports.add_child(picker)
-		var detail := G.scroll(reports)
-		var redraw := func(index: int):
-			for child in detail.get_children(): detail.remove_child(child); child.queue_free()
-			scout_report(detail, available_reports[index])
-		picker.item_selected.connect(redraw)
-		redraw.call(0)
-	d.popup_centered(Vector2i(900, 580))
-
 static func scout_report(parent: Container, report: Dictionary) -> void:
 	var card := G.card(parent)
 	card.name = "ScoutReport_" + str(report.get("id", "archive"))
@@ -283,17 +185,6 @@ static func scout_report(parent: Container, report: Dictionary) -> void:
 	card.add_child(G.separator())
 	card.add_child(G.wrap(assessment.get("availability", "Disponibilité actuelle non vérifiée."), 13, G.GOLD if assessment.get("available", false) else G.ALERT))
 	card.add_child(G.wrap(assessment.get("caution", "Avis daté ; aucune garantie de performance ou de signature."), 12))
-
-static func spin(parent: Container, title: String, minimum: float, maximum: float, value: float, step: float) -> SpinBox:
-	var box := G.v(3)
-	G.fill(box)
-	parent.add_child(box)
-	box.add_child(G.label(title, 11))
-	var control := SpinBox.new()
-	control.min_value = minimum; control.max_value = maximum; control.value = value; control.step = step
-	control.custom_minimum_size = Vector2(110, 38)
-	box.add_child(control)
-	return control
 
 static func _last_match_context(report: Dictionary) -> String:
 	var teams: Variant = report.get("teams")

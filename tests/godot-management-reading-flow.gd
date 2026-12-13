@@ -97,11 +97,11 @@ func run() -> void:
 	trace_location("after-navigate-vestiaire")
 	var locker:=app.find_child("ImmersiveLockerRoom",true,false) as Control
 	check(app.route=="Vestiaire" and locker!=null,"La route Vestiaire affiche sa composition immersive réelle")
-	check(app.management_ui.get("immersive08_locker_tab","week")=="week" and app.find_child("CarnetRelations",true,false)==null,"Ouverture réelle sur Cette semaine, avant la sélection du détail")
+	check(app.management_ui.get("immersive08_locker_tab","week")=="week" and app.find_child("VestiaireLiens",true,false)==null,"Ouverture réelle sur Cette semaine, avant la sélection du détail")
 	var people_tab:=locker.find_child("LockerTab_people",true,false) as Button if locker!=null else null
 	await activate(people_tab)
 	trace_location("after-activate-locker-people")
-	check(app.route=="Vestiaire" and app.management_ui.get("immersive08_locker_tab","")=="people" and app.find_child("CarnetRelations",true,false)!=null,"Entrée clavier sur Entretiens et duos ouvre le détail sans changer de route")
+	check(app.route=="Vestiaire" and app.management_ui.get("immersive08_locker_tab","")=="people" and app.find_child("VestiaireLiens",true,false)!=null,"Entrée clavier sur Entretiens et duos ouvre le détail sans changer de route")
 	await command("export")
 	trace_location("after-export-on-vestiaire")
 	var before: Dictionary=JSON.parse_string(app.model.meta.exportText).state
@@ -113,34 +113,20 @@ func run() -> void:
 	var requests: int=app.bridge._next_id
 	var draft: Dictionary=app.management_ui.preparation.duplicate(true)
 	var receipt_before: Array=app.decision_feedback.receipts()
-	var page:=app.find_child("CarnetRelations",true,false) as Control
+	# Carte des liens (choix C de Léo, 07/12/2026) : page fixe, sans défilement ; l'engagement en cours ouvre la fiche, le retour garde le joueur choisi.
+	var page:=app.find_child("VestiaireLiens",true,false) as Control
 	check(page!=null,"Le détail réel du vestiaire reste affiché après export")
 	if page==null:
 		await capture("vestiaire-page-manquante-2560")
 		await finish();return
-	var surfaces:=page.find_children("*","ScrollContainer",true,false)
-	check(surfaces.size()>=2,"Deux listes de vestiaire contenues")
-	if surfaces.size()<2:await finish();return
-	check(surfaces[0].name=="RelationshipFollowScroll" and surfaces[1].name=="RelationshipPeopleScroll","Les deux colonnes de lecture ont des identifiants stables distincts")
-	var right:=page.find_child("RelationshipPeopleScroll",true,false) as ScrollContainer
-	if right==null:await finish();return
-	right.scroll_vertical=mini(90,int(right.get_v_scroll_bar().max_value-right.get_v_scroll_bar().page));await settle()
-	var expected_scroll:=right.scroll_vertical
-	trace_relations_scroll("after-setting-right-scroll")
-	check(expected_scroll>0,"Position de lecture non nulle réellement préparée")
+	check(page.find_children("*","ScrollContainer",true,false).is_empty(),"Carte des liens sans défilement")
 	var commitment:=page.find_child("RelationshipCommitmentPlayerLink",true,false) as Button
 	check(commitment!=null and commitment.get_meta("entity_id","")==player_id,"L’engagement porte l’ID du vrai personnage")
 	await activate(commitment)
 	check(app.route=="Effectif" and app.selected_player==player_id and app.get_meta("immersive08_full_player",false),"Engagement → fiche complète exacte")
 	await back()
 	check(app.route=="Vestiaire" and app.management_ui.relationships.playerId==player_id,"Retour au joueur sélectionné du vestiaire")
-	trace_relations_scroll("after-back-to-relations")
-	trace_stored_scrolls()
-	page=app.find_child("CarnetRelations",true,false) as Control
-	if page!=null:
-		surfaces=page.find_children("*","ScrollContainer",true,false)
-		var returned_right:=page.find_child("RelationshipPeopleScroll",true,false) as ScrollContainer
-		check(returned_right!=null and abs(returned_right.scroll_vertical-expected_scroll)<=1,"Retour conserve le scroll de l’autre liste")
+	check(app.find_child("VestiaireLiens",true,false)!=null,"Retour sur la carte des liens")
 	check(app.management_ui.preparation==draft,"Brouillon de préparation conservé par la consultation")
 	await capture("vestiaire-retour-fiche-2560")
 	await activate(app.find_child("DecisionFeedbackButton",true,false) as Button)

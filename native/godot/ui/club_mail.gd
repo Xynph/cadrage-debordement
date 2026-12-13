@@ -7,12 +7,17 @@ extends RefCounted
 ## recruteur : fiche du joueur ; courrier : le mail en Réception).
 const U = preload("res://ui/management_state.gd")
 
-## Catégorie du moteur -> rubrique de la Réception (filtres, icônes et couleurs existants).
-const CATEGORY := {"infirmerie":"Médical", "vestiaire":"Staff", "staff":"Staff", "recrutement":"Recrutement", "presse":"Club", "direction":"Direction", "contrats":"Direction", "competition":"Compétitions", "formation":"Formation", "moments":"Club", "meteo":"Compétitions"}
+## Catégorie du moteur -> rubrique de la Réception (filtres, icônes et couleurs). Rubriques renommées par Léo le
+## 23/11/2026 : Recrutement → Transferts, Direction → Conseil (les écrans du jeu gardent leur nom).
+const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Médical", "vestiaire":"Staff", "staff":"Staff", "recrutement":"Transferts", "presse":"Club", "direction":"Conseil", "contrats":"Conseil", "competition":"Compétitions", "formation":"Formation", "moments":"Club", "meteo":"Météo", "transferts":"Transferts", "analyse":"Staff"}
 ## Écrans que le courrier et les arrêts peuvent ouvrir (routes de main.gd) ; « infirmerie », « contrats » et
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
 const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Bureau"]
-const CAPTIONS := {"infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur"}
+## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
+const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
+## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
+## fiche sur l'onglet Contrat pour lui proposer une prolongation.
+const PROLONGATION := "Proposer une prolongation"
 
 ## Mails du club projetés par le moteur, du plus ancien au plus récent.
 static func mails(model: Dictionary) -> Array:
@@ -28,6 +33,23 @@ static func answer(model: Dictionary, mail: Dictionary) -> String:
 	if answers is Dictionary and answers.has(mail.get("id", "")): return str(answers[mail.id])
 	return str(mail.get("choice", "")) if mail.get("choice") is String else ""
 
+## Choix « Déléguer » (moteur : club-mail.cjs, adjoint) : Gabi répond à ta place avec une des réponses du mail.
+const DELEGUER := "deleguer"
+
+## Vrai si Gabi a répondu à ce mail (délégation), y compris quand c'est affiché avant la réponse du moteur.
+static func delegated(model: Dictionary, mail: Dictionary) -> bool:
+	var marks: Variant = model.get("clubLife", {}).get("clubMail", {}).get("delegues")
+	return mail.get("delegue", false) == true or (marks is Dictionary and marks.get(mail.get("id", ""), false) == true)
+
+## Réponse retenue sous forme {id, libelle, genre} ({} sans réponse) : celle du moteur, ou celle affichée dès le clic.
+static func chosen_option(model: Dictionary, mail: Dictionary) -> Dictionary:
+	var chosen := answer(model, mail)
+	if chosen.is_empty(): return {}
+	if mail.get("reponse") is Dictionary and str(mail.reponse.get("id", "")) == chosen: return mail.reponse
+	for option: Dictionary in mail.get("reponses", []):
+		if str(option.get("id", "")) == chosen: return option
+	return {"id":chosen, "libelle":chosen, "genre":"neutre"}
+
 ## Vrai si le mail attend encore une réponse du manager.
 static func awaiting(model: Dictionary, mail: Dictionary) -> bool:
 	return str(mail.get("status", "")) == "nouveau" and answer(model, mail).is_empty() and not (mail.get("reponses", []) as Array).is_empty()
@@ -35,31 +57,74 @@ static func awaiting(model: Dictionary, mail: Dictionary) -> bool:
 ## Courriers de la Réception (même forme que les autres : id, subject, text, category, route, position).
 static func messages(model: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for mail: Dictionary in mails(model):
+	for brut: Dictionary in mails(model):
+		var mail := _sans_recevoir_ancien(model, brut)
 		var text := str(mail.get("corps", "")) + "\n\n— " + str(mail.get("expediteur", ""))
-		var chosen := answer(model, mail)
+		var chosen := chosen_option(model, mail)
 		if not chosen.is_empty():
-			var label := chosen
-			for option: Dictionary in mail.get("reponses", []):
-				if option.get("id") == chosen: label = str(option.get("libelle", chosen))
-			text += "\n\nTa réponse : " + label + (("\n" + str(mail.resultat)) if mail.get("resultat") is String else "")
+			# Le libellé de la réponse est déjà dit par la bande « TA RÉPONSE » / « GABI A RÉPONDU » sous le courrier : le texte ne garde que la suite.
+			if mail.get("resultat") is String: text += "\n\n" + str(mail.resultat)
 		elif str(mail.get("status", "")) == "classe": text += "\n\nSans réponse de ta part, le dossier a été classé."
 		result.append({"id":str(mail.id), "subject":str(mail.get("sujet", "")), "text":text, "category":CATEGORY.get(str(mail.get("categorie", "")), "Club"),
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result
 
+## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace l'ancienne
+## réponse en tête à tête quand l'entretien est possible (une bonne fin la donne, avec ses effets) ; sinon elle reste.
+const TETE_A_TETE := {"cadre_rdv": "recevoir", "promesse_rompue": "expliquer"}
+
+static func _sans_recevoir_ancien(model: Dictionary, mail: Dictionary) -> Dictionary:
+	var ancienne := str(TETE_A_TETE.get(str(mail.get("type", "")), ""))
+	if ancienne.is_empty() or not awaiting(model, mail): return mail
+	if load("res://ui/conversation_panneau.gd").courrier(model, str(mail.get("id", ""))).is_empty(): return mail
+	var copie := mail.duplicate()
+	copie["reponses"] = (mail.get("reponses", []) as Array).filter(func(o: Variant) -> bool: return not (o is Dictionary and str(o.get("id", "")) == ancienne))
+	return copie
+
 ## Libellé du bouton vers l'écran concerné.
-static func caption(ecran: String) -> String:
+static func caption(ecran: String, affaire: String = "") -> String:
+	# Courrier d'une affaire de transfert (offre reçue, accord signé) : « Ouvrir l'offre » mène à l'écran de l'affaire.
+	if not affaire.is_empty() and ecran in ["ventes", "affaire"]: return "Ouvrir l’offre" if affaire.begins_with("v:") else "Ouvrir l’affaire"
+	if ecran == "prolongation": return PROLONGATION
 	return "Ouvrir · " + str(CAPTIONS.get(ecran, ecran if ecran in ROUTES else "Bureau"))
 
 static func route_of(ecran: String) -> String:
+	if ecran == "doublon": return "Doublon"
+	if ecran == "adieux": return "Club"
 	if ecran in ["infirmerie", "contrats"]: return "Effectif"
-	if ecran == "fiche": return "Recrutement"
+	# Consignes de match (réponse « Régler les consignes » du plan adverse de la veille).
+	if ecran == "Plan de jeu": return ecran
+	# Tests de reprise du médecin : sous-page de l'avant-match.
+	if ecran == "tests": return "Match"
+	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "affaire" or ecran == "joker" or ecran == "dernier_jour": return "Recrutement"
 	return ecran if ecran in ROUTES else "Bureau"
 
 ## Prépare l'écran utile (filtres de l'effectif) et rend la route à ouvrir ; "" si une fiche de joueur a été ouverte.
-static func prepare(app: Control, ecran: String, joueur: String, deferred: bool) -> String:
+static func prepare(app: Control, ecran: String, joueur: String, deferred: bool, affaire: String = "") -> String:
+	# Courrier portant une affaire de transfert : l'écran de l'étape où elle en est (jamais la liste des ventes).
+	if not affaire.is_empty() and ecran in ["ventes", "affaire"]:
+		var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
+		var trouvee: Dictionary = Transfert.affaire(app, affaire)
+		if not trouvee.is_empty():
+			if deferred: Transfert.call_deferred("ouvrir_affaire", app, trouvee, Transfert.origine(app))
+			else: Transfert.ouvrir_affaire(app, trouvee, Transfert.origine(app))
+			return ""
+		return "Recrutement"
 	match ecran:
+		# Courrier d'adieux : la scène par-dessus l'écran en cours ; saison passée, Club › Histoire › Légendes.
+		"adieux":
+			var Adieux: Script = load("res://ui/immersive08/histoire_adieux.gd")
+			var scene: Dictionary = Adieux.scene_de(app.model, joueur)
+			if scene.is_empty():
+				Adieux.viser_legendes(app)
+				return "Club"
+			if deferred: Adieux.call_deferred("ouvrir", app, scene)
+			else: Adieux.ouvrir(app, scene)
+			return ""
+		"joker":
+			# Courrier du médecin : onglet « Joker médical » du Recrutement, sur ce blessé.
+			load("res://ui/immersive08/joker_medical_page.gd").preparer(app, joueur)
+			return "Recrutement"
 		"infirmerie", "contrats":
 			var roster := U.defaults()
 			if ecran == "infirmerie": roster.available = "Blessés"
@@ -73,20 +138,33 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool)
 			app.roster_sort = roster.sort
 			app.selected_player = ""
 			return "Effectif"
-		"fiche":
+		"tests":
+			app.management_ui["avant_page"] = "tests"
+			return "Match"
+		# Dernier jour des transferts : la page « Dernière minute » du Recrutement (retour : l’écran d’où l’on vient).
+		"dernier_jour":
+			var Kit: Script = load("res://ui/immersive08/transfert_kit.gd")
+			var args := {"retour_page": Kit.origine(app)}
+			if deferred: Kit.call_deferred("ouvrir", app, "dernier_jour", args)
+			else: Kit.ouvrir(app, "dernier_jour", args)
+			return ""
+		"ventes":
+			app.set_meta("open_player_sales", true)
+			return "Recrutement"
+		"fiche", "prolongation":
 			if joueur.is_empty() or not is_instance_valid(app.navigation_controller): return "Recrutement"
 			var target := {"kind":"player", "id":joueur}
+			if ecran == "prolongation": target.section = "contract"
 			if deferred: app.navigation_controller.call_deferred("open_entity", target)
 			else: app.navigation_controller.open_entity(target)
 			return ""
 	return route_of(ecran)
 
 ## Bouton « Ouvrir » d'un mail ou réponse qui ouvre l'écran (« ouvrir » dans les données).
-static func open_screen(app: Control, ecran: String, joueur: String) -> void:
-	var target := prepare(app, ecran, joueur, false)
-	# La Presse ne s'ouvre que depuis un courrier (main._navigate) : le mail du club en est l'origine.
-	if target == "Presse" and not app.has_meta("press_mail_origin"): app.set_meta("press_mail_origin", "courrier-club")
-	if not target.is_empty(): app._navigate(target, false)
+static func open_screen(app: Control, ecran: String, joueur: String, affaire: String = "") -> void:
+	var target := prepare(app, ecran, joueur, false, affaire)
+	# Tests de reprise : la sous-page de l'avant-match reste ouverte en changeant d'écran.
+	if not target.is_empty(): app._navigate(target, false, ecran == "tests")
 
 ## Arrêt informatif de « Continuer » : ouvre l'écran utile au lieu du seul panneau. Rend la route à afficher
 ## (la réponse du moteur redessine ensuite l'écran), ou "" si rien n'est à changer.
@@ -97,14 +175,61 @@ static func stop_route(app: Control, stop: Dictionary) -> String:
 		app._reset_reception(mail)
 		return "Réception"
 	if ecran.is_empty(): return ""
-	return prepare(app, ecran, str(stop.get("joueur", "")), true)
+	return prepare(app, ecran, str(stop.get("joueur", "")), true, str(stop.get("affaireId", "")) if stop.get("affaireId") is String else "")
 
-## Réponse du manager : commande du moteur (affichée tout de suite, annulée si le moteur la refuse).
+## Réponse du manager (ou DELEGUER : Gabi répond) : commande du moteur envoyée dès le clic, sans confirmation
+## (règle de Léo du 23/11/2026), affichée tout de suite et annulée si le moteur la refuse.
 static func reply(app: Control, mail_id: String, choice: String) -> bool:
-	return app._command("club_mail_reply", {"id":mail_id, "choice":choice})
+	var found := false
+	for mail: Dictionary in mails(app.model):
+		if str(mail.get("id", "")) != mail_id: continue
+		if not awaiting(app.model, mail): return false
+		found = true
+		break
+	if not found: return false
+	var queued: bool = app.waiting
+	if not app._command("club_mail_reply", {"id":mail_id, "choice":choice}): return false
+	if is_instance_valid(app.navigation_controller):
+		var revision: int = app.navigation_controller.navigation_revision
+		if queued: app.queued_action["mail_navigation_revision"] = revision
+		else: app.set_meta("club_mail_reply_navigation", revision)
+	return true
 
 ## Après la réponse du moteur : une réponse marquée « ouvrir » mène à l'écran du mail.
 static func after_reply(app: Control) -> void:
+	if app.has_meta("club_mail_reply_navigation"):
+		var revision := int(app.get_meta("club_mail_reply_navigation"))
+		app.remove_meta("club_mail_reply_navigation")
+		if is_instance_valid(app.navigation_controller) and revision != app.navigation_controller.navigation_revision: return
 	var receipt: Variant = app.model.get("meta", {}).get("clubMailReply")
-	if receipt is Dictionary and receipt.get("ouvrir", false):
+	if app.route == "Réception" and receipt is Dictionary and receipt.get("ouvrir", false):
+		var reception: Dictionary = app.management_ui.get("reception", {})
+		var selected := str(reception.get("selected", ""))
+		var auto: Variant = reception.get("selection_apres_reponse")
+		reception.erase("selection_apres_reponse")
+		# Courrier suivant ouvert par la file « À faire » au clic : ce n'est pas un autre choix du manager.
+		var choix_file: bool = auto is Dictionary and str(auto.get("mail", "")) == str(receipt.get("id", "")) and str(auto.get("selected", "")) == selected
+		if not choix_file and (selected.is_empty() or selected != str(receipt.get("id", ""))): return
 		open_screen(app, str(receipt.get("ecran", "")), str(receipt.get("joueur", "")) if receipt.get("joueur") is String else "")
+
+## Commotion en cours : date de retour du protocole « JJ/MM », "" sinon. Elle seule fait foi, partout : les semaines
+## restantes ne servent alors ni à écrire une durée ni à calculer une autre date.
+static func retour_commotion(player: Dictionary) -> String:
+	var commotion: Variant = player.get("commotion")
+	if not (commotion is Dictionary and bool(commotion.get("enCours", false))): return ""
+	var iso := str(commotion.get("retour", ""))
+	return "%s/%s" % [iso.substr(8, 2), iso.substr(5, 2)] if iso.length() >= 10 else ""
+
+## Durée d'indisponibilité écrite : « retour JJ/MM » en protocole commotion, sinon `semaines` tel quel.
+static func duree_blessure(player: Dictionary, semaines: String) -> String:
+	var retour := retour_commotion(player)
+	return semaines if retour.is_empty() else "retour " + retour
+
+## Type de blessure d'un joueur (moteur : club-mail.cjs, données « blessures ») ; « Blessure » si inconnu
+## (ancienne sauvegarde, joueur rétabli).
+static func injury_label(model: Dictionary, player: Dictionary) -> String:
+	var key: Variant = player.get("injuryType")
+	var labels: Variant = model.get("clubLife", {}).get("clubMail", {}).get("blessures")
+	if key is String and labels is Dictionary and labels.get(key) is String: return str(labels[key])
+	return "Blessure"
+

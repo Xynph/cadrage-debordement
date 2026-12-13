@@ -55,10 +55,13 @@ func run() -> void:
 			check(all.has("Pas encore de classement"), "Club : « Pas encore de classement »")
 			check(not all.has("Classement actuel"), "Club : pas de classement actuel")
 			var digits := str(int(fans.subscribers))
-			check(all.any(func(t): return str(t).strip_edges().length() > 0 and not RegEx.create_from_string("[^0-9\\s\u00a0\u202f]").search(str(t)) and RegEx.create_from_string("[^0-9]").sub(str(t), "", true) == digits), "Club : abonnés affichés (" + digits + ")")
+			var tuile_abonnes: Node = app.root_content.find_child("ClubStadium_subscribers", true, false)
+			var valeur_abonnes: Label = null
+			if tuile_abonnes != null: valeur_abonnes = tuile_abonnes.find_child("Valeur", true, false) as Label
+			check(valeur_abonnes != null and RegEx.create_from_string("[^0-9]").sub(valeur_abonnes.text, "", true) == digits, "Club : abonnés affichés en tuile (" + digits + ")")
 			var suivi: Dictionary = app.model.clubLife.academyFollowUp
 			check(not all.has("Non ouverte") and not all.any(func(t): return str(t).contains("à venir en carrière Monde")), "Club : jamais « Non ouverte » : le centre existe en Monde")
-			var attendu := "%d Crabos · %d Espoirs" % [int(suivi.crabos.count), int(suivi.espoirs.count)]
+			var attendu := "%d Juniors · %d Espoirs" % [int(suivi.juniors.count), int(suivi.espoirs.count)]
 			check(all.has(attendu), "Club : Académie « " + attendu + " » (même état que la page Formation)")
 			check(all.has("%d / %d" % [int(suivi.total), int(suivi.capacity)]), "Club : Académie « " + str(suivi.total) + " / " + str(suivi.capacity) + " » places")
 			check(not all.has("Niveau indisponible") or app.model.clubLife.academyPathways.get("available", true), "Club : pas de « Niveau indisponible » trompeur")
@@ -77,13 +80,13 @@ func run() -> void:
 			check(topbar != null and topbar.get_global_rect().grow(1).encloses(band), "Gabi dans le bandeau du haut, pas sur la page : " + route)
 			check(band.end.y <= app.body_scroll.get_global_rect().position.y + 1, "Gabi au-dessus de l'espace de travail : " + route)
 			var covered := 0
-			# Au Bureau, Gabi en pied tient déjà la colonne de droite : sa zone du bandeau est vide (largeur nulle).
+			# Bureau C2 (08/12/2026) : plus de Gabi en pied, le visage du bandeau reste affiché partout.
 			var masque: bool = zone.get_meta("masque", false)
 			if not masque:
 				for item: Rect2 in coach._content_rects():
 					if band.intersects(item) and not band.grow(1).encloses(item): covered += 1
 			check(covered == 0, "Gabi : aucun texte ni bouton de la page recouvert (" + str(covered) + ") : " + route)
-			check(masque == (route == "Bureau"), "Visage du bandeau masqué seulement au Bureau (Gabi en pied) : " + route)
+			check(not masque, "Visage du bandeau jamais masqué, Bureau compris (plus de Gabi en pied) : " + route)
 		for face: Node in app.find_children("GabiMedaillon", "", true, false):
 			check(zone != null and zone.is_ancestor_of(face), "Plus de médaillon dans le coin : le visage de Gabi est dans le bandeau : " + route)
 			check(not face.is_visible_in_tree() or not zone.get_meta("masque", false), "Visage masqué au Bureau : " + route)

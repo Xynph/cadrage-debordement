@@ -19,6 +19,31 @@ function factory(){
   if(/coach|entraine|manager|directeur sportif|director of rugby|directeur du rugby|jeu au pied|touche|melee|scrum|line.?out|defen/.test(x))return 'coach';
   return 'support';
  }
+ // Les capacités de complétion v1 restent stables pour les profils et les contrats déjà générés.
+ // Ces titres du registre ont une affectation de carrière sans ambiguïté.
+ const CAREER_TITLES=new Map(Object.entries({
+  scout:['directeur sportif','responsable du recrutement','talent identification manager'],
+  assistant:['assistente allenatore'],
+  analyst:['charge des datas'],
+  coach:[
+   'allenatore attacco','allenatore difesa','allenatore mischia',
+   'allenatore degli avanti e della mischia',"allenatore dell'attacco e dei trequarti",
+   'allenatore della difesa e dei punti di incontro','allenatore della rimessa laterale',
+   'animation offensive et lignes arriere','attack and skills (published remit)','attaque','avants',
+   'capo allenatore','consultant attitude aux contacts','entraineur - equipe pro','intervenant skills',
+   'intervenant specifique, attitudes au contact','jeu offensif et lignes arrieres','kicking consultant',
+   "responsable de l'attaque",'skills individuels','mindset coach','skills and contact coach','entraineurs / consultants',
+  ],
+  support:['assistant kitman','communications manager','medical secretary'],
+  medical:['dentiste','ortopedico','podologue','podologo','junior academy therapist','lead academy therapist'],
+  fitness:['applied performance sports scientist','performance scientist','sports science technician',
+   'sports science coordinator','sports scientist','responsabile preparazione fisico-atletica'],
+  formation:['head of junior rugby'],
+ }).flatMap(([key,titles])=>titles.map(title=>[title,key])));
+ function careerRole(label,fallback){
+  const title=norm(label).replace(/&/g,' et ').replace(/[“”‘’"]/g,'').trim().replace(/\s+/g,' ');
+  return CAREER_TITLES.get(title)??fallback;
+ }
  function capabilities(label){
   const x=norm(label),r=role(label),out=[];
   if(r==='medical'){
@@ -57,11 +82,14 @@ function factory(){
   EN:{first:['Adam','Alex','Andrew','Ben','Callum','Charlie','Daniel','Edward','Elliot','Ethan','Finlay','Gareth','George','Harry','Henry','Isaac','Jack','James','Jamie','Jonathan','Joseph','Lewis','Liam','Luke','Matthew','Michael','Nathan','Oliver','Oscar','Patrick','Peter','Robert','Ryan','Samuel','Thomas','William'],last:['Archer','Ashford','Barrett','Baxter','Bennett','Bramwell','Bridger','Brook','Carver','Chadwick','Clarke','Clayton','Cooper','Dalton','Ellwood','Fairfax','Fletcher','Graham','Hale','Harper','Hawthorne','Hollis','Keating','Langford','Lawson','Mercer','Morgan','Palmer','Reed','Ridley','Spencer','Sullivan','Turner','Wallace']},
   JP:{first:['Akihiro','Akira','Daichi','Daisuke','Haruki','Haruto','Hideki','Hiroki','Hiroshi','Ichiro','Isamu','Jun','Kaito','Kazuki','Kenji','Kenta','Kohei','Makoto','Masaki','Naoki','Ren','Riku','Ryota','Satoru','Shinji','Sho','Shota','Sota','Takumi','Takeshi','Tatsuya','Toru','Yasuhiro','Yoji','Yuki','Yusuke'],last:['Abe','Aoki','Fujimoto','Fujita','Fukuda','Goto','Hasegawa','Hashimoto','Hayashi','Honda','Ishida','Ishikawa','Ito','Kato','Kikuchi','Kimura','Kobayashi','Kondo','Maeda','Matsuda','Matsumoto','Mori','Morita','Murakami','Nakagawa','Nakajima','Nakamura','Nishimura','Ogawa','Okada','Saito','Sakamoto','Shimizu','Takahashi','Tanaka','Yamada']}
  };
- function profile(id,{base=65,function:key='assistant',country='FR',nameSalt=0}={}){
+ // nation (carrières créées après le 07/12/2026, staff-career.cjs) : prénom et nom du pays du club (noms-nationalite.cjs,
+ // premier tirage de la clé, recalculable à la validation) ; absente : générateur d'origine.
+ function profile(id,{base=65,function:key='assistant',country='FR',nameSalt=0,nation=null}={}){
   if(!FUNCTIONS[key])throw Error('Fonction de complément inconnue.');
   const culture=country==='JP'?'JP':country==='FR'?'FR':'EN',pool=NAMES[culture],seed=id+':name:'+nameSalt;
   const first=pool.first[hash(seed+':first')%pool.first.length],last=pool.last[hash(seed+':last')%pool.last.length],other=pool.last[hash(seed+':other')%pool.last.length];
-  const label=first+' '+last+(culture==='JP'?'':'-'+other),age=(key==='doctor'?36:key==='fitnessLead'||key==='formation'?36:29)+hash(id+':age')%(key==='doctor'?21:24);
+  const parNation=nation&&typeof nativeNomsNationalite!=='undefined'?nativeNomsNationalite.nom(nation,seed,null,'brut'):null;
+  const label=parNation??(first+' '+last+(culture==='JP'?'':'-'+other)),age=(key==='doctor'?36:key==='fitnessLead'||key==='formation'?36:29)+hash(id+':age')%(key==='doctor'?21:24);
   return {name:label,age,level:Math.max(40,Math.min(85,Math.round(base)-13+hash(id+':level')%15)),role:FUNCTIONS[key].role,roleLabel:FUNCTIONS[key].label};
  }
  function uniqueProfile(id,settings,used){let nameSalt=0,p;do{p=profile(id,{...settings,nameSalt:nameSalt++});}while(used.has(norm(p.name))&&nameSalt<10000);if(used.has(norm(p.name)))throw Error('Noms fictifs épuisés.');used.add(norm(p.name));return {...p,nameSalt:nameSalt-1};}
@@ -78,6 +106,6 @@ function factory(){
   const byId=new Map(clubs.map(c=>[c.id,c])),used=new Set(registry.clubs.flatMap(c=>c.members.map(p=>norm(p.name))));
   return {...registry,completionPolicy:POLICY,clubs:registry.clubs.map(c=>{const club=byId.get(c.id)||{id:c.id,base:65};return {...c,completion:{policy:POLICY,base:club.base??65,country:club.country||'FR',target:target(club.base)},members:completeClub({databaseId,club,members:c.members},used).members};})};
  }
- return {POLICY,FUNCTIONS,MINIMUM,EXTRA,norm,hash,role,capabilities,coverage,target,profile,uniqueProfile,completeClub,completeRegistry};
+ return {POLICY,FUNCTIONS,MINIMUM,EXTRA,norm,hash,role,careerRole,capabilities,coverage,target,profile,uniqueProfile,completeClub,completeRegistry};
 }
 module.exports={factory,...factory()};

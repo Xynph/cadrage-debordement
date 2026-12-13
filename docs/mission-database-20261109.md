@@ -18,7 +18,7 @@ Objectif persistant actif. Les états ci-dessous décrivent des preuves, pas des
 | France, 30 clubs | 1 592 profils et 428 staffs | Élite/Accession dans le Monde ; édition France conservée | Objets France identiques, saisons et accession jouées dans le moteur | Réception Windows 0.7 |
 | Angleterre, 10 clubs | 637 joueurs, 98 staffs ; conflits documentés | PREM, calendrier et finales | Parcours natif, trois saisons initiales, calibrage budgétaire comparé | Réception Windows 0.7 |
 | URC, 16 clubs | 888 joueurs, 258 staffs | URC, 144 dates publiées et phases finales | Feuilles, calendrier, match natif et saisons complètes | Réception Windows et texte détaillé 2026/27 |
-| Invités, 2 clubs | 91 joueurs, 24 staffs | Cheetahs et Black Lion en Challenge | Rencontres, titre invité et qualification suivante exercés | Réception Windows 0.7 |
+| Invités, 2 clubs | 91 joueurs, 24 staffs | Bloemfontein et Tbilissi en Challenge | Rencontres, titre invité et qualification suivante exercés | Réception Windows 0.7 |
 | Registre international | 3 208 joueurs, 808 staffs | Mode `world` additif | Saison 791 matchs et passage à la suivante ; import, reprise et refus de falsifications | Publication, CI et installation |
 
 Les quantités de collecte sont des candidats à vérifier ; elles ne constituent pas un compte de photos affichées dans l’EXE. Les fichiers sources et les médias privés restent sous `E:/Cadrage-Debordement/artefacts/database-europe-20261108` et `references/database-europe-20261108`.

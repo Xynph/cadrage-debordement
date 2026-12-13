@@ -88,22 +88,17 @@ func navigate(route: String) -> bool:
 			unavailable_routes.append({"requested":route,"actual":app.route,"resolution":str(root.size),"reason":"Aucune invitation réelle consultable dans ce contexte"})
 		return visible
 	app._navigate(route);await settle()
-	var reached: bool=app.route==route
+	# « Presse » ouvre l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : la route affichée est Classements.
+	var reached: bool=app.route==("Classements" if route=="Presse" else route)
 	check(reached,"Route réellement affichée : "+route+" → "+app.route)
 	return reached
 func select_development(group: String) -> void:
-	var picker := app.find_child("AcademyImmersiveGroup",true,false) as OptionButton
-	if picker != null:
-		var found := false
-		for index in picker.item_count:
-			if str(picker.get_item_metadata(index)) != group: continue
-			found = true
-			picker.select(index);picker.item_selected.emit(index)
-			await settle()
-			break
-		check(found,"Groupe réel disponible dans la Formation immersive : "+group)
-		var current := app.find_child("AcademyImmersiveGroup",true,false) as OptionButton
-		check(current != null and str(current.get_item_metadata(current.selected)) == group,"Groupe réel sélectionné dans la Formation immersive : "+group)
+	var picker := app.find_child("AcademyGroup_"+group,true,false) as Button
+	if app.find_child("ImmersiveAcademy",true,false) != null:
+		check(picker != null and not picker.disabled,"Groupe réel disponible dans la Formation immersive : "+group)
+		if picker != null: picker.pressed.emit();await settle()
+		var current := app.find_child("AcademyGroup_"+group,true,false) as Button
+		check(current != null and current.button_pressed and app.management_ui.get("immersive_academy",{}).get("group") == group,"Groupe réel sélectionné dans la Formation immersive : "+group)
 	else:
 		var action := app.find_child("Development"+group.capitalize(),true,false) as Button
 		check(action != null and action.is_visible_in_tree() and not action.disabled,"Groupe réel disponible dans la Formation compacte : "+group)
@@ -199,7 +194,7 @@ func run() -> void:
 			app.management_ui.compare = [str(app.model.squad[0].id), str(app.model.squad[1].id)]
 			preload("res://ui/squad_views.gd").comparison(app)
 			await capture("Comparaison")
-			app._clear_dialogs()
+			app._navigate("Effectif")
 			continue
 		app.pack_manager.open("career")
 		await capture("Packs")
@@ -208,7 +203,7 @@ func run() -> void:
 		app.management_ui.compare = [str(app.model.squad[0].id), str(app.model.squad[1].id)]
 		preload("res://ui/squad_views.gd").comparison(app)
 		await capture("Comparaison")
-		app._clear_dialogs()
+		app._navigate("Effectif")
 		preload("res://ui/squad_views.gd").contract(app, app.model.squad[0], false)
 		await capture("Contrat")
 		app._clear_dialogs()
@@ -226,7 +221,7 @@ func run() -> void:
 		preload("res://ui/decision_views.gd").dossier(app)
 		await capture("Dossier-adverse")
 		app._clear_dialogs()
-		app.settings()
+		app.preferences_window()
 		await capture("Paramètres")
 		app._clear_dialogs()
 	if dialogs_only or scenario.begins_with("routes-"): finish(); return
@@ -246,9 +241,12 @@ func run() -> void:
 	if not await send("pause", {"paused":true}): finish(); return
 	await capture("Match-direct")
 	var screen: Control = app.match_screen
-	for tab in ["Banc", "Stats"]:
-		screen._toggle_drawer(tab)
-		await capture("Match-" + tab)
+	# Banc et consignes : fenêtre Équipe (choix de Léo du 18/11/2026), puis le tiroir des statistiques.
+	screen.ouvrir_equipe()
+	await capture("Match-Equipe")
+	screen.equipe.fermer(false)
+	screen._toggle_drawer("Stats")
+	await capture("Match-Stats")
 	finish()
 func match_review() -> void:
 	if not await ContextualFlow.prepare_match_day(app,self,check): finish(); return

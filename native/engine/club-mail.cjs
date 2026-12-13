@@ -7,45 +7,199 @@
 //  - Recevoir un mail ne change rien au monde. La génération lit l'état et n'écrit que la boîte (S.clubMail) ; le
 //    choix d'une formulation ou d'une variante vient d'une empreinte (date, club, type, sujet), jamais du flux de
 //    hasard du moteur.
-//  - Seule la réponse du manager a un effet : commande `club_mail_reply` {id, choice}, une décision comme les autres,
+//  - La réponse du manager est une décision comme les autres : commande `club_mail_reply` {id, choice}
+//    (choix « deleguer » : l'adjoint Gabi répond à sa place, voir adjoint()),
 //    notée au journal d'actions (#762) et rejouée à l'identique. Les effets passent par les mécaniques existantes
 //    (moral, confiance de la direction, relations presse, satisfaction, promesse de temps de jeu, charge physique,
-//    séance collective, préparation collective, promotion d'un jeune, trésorerie) et restent mesurés.
+//    séance collective, préparation collective, promotion d'un jeune, trésorerie) et restent mesurés. Les échéances
+//    de discipline sont réglées au changement de jour, avant la réception.
 //  - Cadence : plafond par jour, par catégorie et par semaine, intervalle par type, mémoire des sujets déjà écrits ;
-//    les mails « arret » arrêtent « Continuer » (continuer.cjs, arrêt informatif « courrier »), les autres arrivent
-//    dans la boîte sans arrêt.
+//    chaque type a une nature (18/11/2026) : « action » (réponse attendue) arrête « Continuer » à lui seul ;
+//    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
+//    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
+const { baseName, deChampionnat, nameOf } = require('./competition-identities.cjs');
+const { cadresPartants, CADRE } = require('./legendes-club.cjs');
+// Matchs d'avant carrière des légendes qui ont un joueur du jeu, par club : le courrier d'adieux compte les mêmes cadres que
+// Club › Histoire › Légendes.
+const AVANT_CARRIERE = {};
+for (const [club, entree] of Object.entries(require('./records-historiques.json').clubs || {}))
+  for (const l of entree?.legendes || []) if (l?.id && l.nom) (AVANT_CARRIERE[club] ??= {})[l.id] = Number.isSafeInteger(l.matchs) ? l.matchs : null;
+// Noms lus à la source unique (competition-identities.cjs), précédés de l'article (« de l’Élite… » → « l’Élite… »).
+const LIGUES_QUOTA = Object.fromEntries(['elite', 'accession', 'prem'].map(id => [id, deChampionnat(baseName(id)).replace(/^de /, '')]));
+const COUPES = { champions: nameOf('champions'), challenge: nameOf('challenge') };
+// Vieux courriers : les sauvegardes d'avant les noms inventés portent l'ancien texte de la ligue ou de la coupe dans leurs
+// variables. Repli par condensat sha256 du texte normalisé (minuscules, sans accents, espaces simples), aucun nom en clair.
+const ANCIENS = {
+  ligues: {
+    '75289989edda63b85b8cfeb935a67ddc6a8fc28ae83a04c3b1ea0ec35e50d1ce': 'elite',
+    '05f1b9a503c7966979304e3bce24f20a7085f3369fb4bef0b2d39555f7ff108d': 'accession',
+    'e94d706c9a8dccb985767c815b1ca0fb595296e19f2c083c98a2905952c9094c': 'prem',
+  },
+  coupes: {
+    '06f401b037dc4c4b17e891e0440421ea6e58b52d1927a42f73ac0732dcb8f293': 'champions',
+    '9af5e83cd4e2d98f4f72be732d62c7412bb4de2cbda8f80eddd558eeefcdde85': 'challenge',
+  },
+};
+const QUOTAS_PUBLICS = Object.fromEntries(Object.keys(LIGUES_QUOTA).map(id => [id, deChampionnat(baseName(id))]));
 const files = Object.freeze([]), commands = Object.freeze(['club_mail_reply']);
 // Données injectées dans la VM avant les domaines (native-systems.cjs, bootstrap).
-const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');';
+const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.stringify(DATA)) + ');'
+  + 'const nativeClubMailLiguesQuota=' + JSON.stringify(LIGUES_QUOTA) + ';'
+  + 'const nativeClubMailQuotasPublics=' + JSON.stringify(QUOTAS_PUBLICS) + ';'
+  + 'const nativeClubMailCoupes=' + JSON.stringify(COUPES) + ';'
+  + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';'
+  + 'const nativeClubMailAvantCarriere=' + JSON.stringify(AVANT_CARRIERE) + ';'
+  + 'const nativeClubMailCadre=' + JSON.stringify(CADRE) + ';'
+  + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
-  const C = D.cadence || {}, TYPES = D.types || {};
+  const C = D.cadence || {}, TYPES = D.types || {}, BL = D.blessures || {};
   const DAY = 86400000;
+  const MAX_SUITES_ORDINAIRES = 20;
   const copy = x => JSON.parse(JSON.stringify(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const int = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
-  const text = (x, max = 200) => typeof x === 'string' && x.length <= max && !/[\u0000-\u001f]/.test(x);
+  const text = (x, max = 200, multiline = false) => typeof x === 'string' && x.length <= max
+    && !(multiline ? /[\u0000-\u0009\u000b-\u001f]/ : /[\u0000-\u001f]/).test(x);
   const check = (ok, message) => { if (!ok) throw Error('Courrier du club : ' + message + '.'); };
   const clampN = (n, a, b) => Math.max(a, Math.min(b, n));
   const shift = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
   const dow = iso => (new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7; // 0 = lundi
   const monday = iso => shift(iso, -dow(iso));
   const dayNumber = iso => Math.floor(Date.parse(iso + 'T00:00:00Z') / DAY);
+  const daysBetweenIso = (a, b) => dayNumber(b) - dayNumber(a);
+  // Protocole commotion (club-support.cjs) : disponibilités, antécédents, avis du spécialiste.
+  const commotionApi = () => typeof nativeSystems !== 'undefined' ? nativeSystems.domain('clubSupport')?.commotion || null : null;
   const shortDate = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
   const euros = n => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
   const ordinal = n => n + (n === 1 ? 'er' : 'e');
   // Empreinte FNV-1a : formulations et variantes, sans toucher au flux de hasard du moteur.
   const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  // Condensat sha256 (texte normalisé) : repli des vieux courriers sans nom en clair.
+  const sha256 = text => {
+    const rr = (v, n) => (v >>> n) | (v << (32 - n)), K = [], H = [];
+    for (let c = 2, k = 0; k < 64; c++) {
+      let prime = true; for (let i = 2; i * i <= c; i++) if (c % i === 0) { prime = false; break; }
+      if (!prime) continue;
+      if (k < 8) H[k] = (Math.pow(c, 0.5) % 1) * 4294967296 | 0;
+      K[k++] = (Math.pow(c, 1 / 3) % 1) * 4294967296 | 0;
+    }
+    const bin = unescape(encodeURIComponent(text)), len = bin.length * 8, words = [];
+    for (let i = 0; i < bin.length; i++) words[i >> 2] |= bin.charCodeAt(i) << (24 - (i % 4) * 8);
+    words[len >> 5] |= 0x80 << (24 - len % 32);
+    words[(((len + 64) >> 9) << 4) + 15] = len;
+    for (let j = 0; j < words.length; j += 16) {
+      const w = [], h = H.slice();
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) w[i] = words[j + i] | 0;
+        else { const a = w[i - 15], b = w[i - 2]; w[i] = (w[i - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + w[i - 7] + (rr(b, 17) ^ rr(b, 19) ^ (b >>> 10))) | 0; }
+        const [a, b, c, d, e, f, g, hh] = h;
+        const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h.splice(0, 8, (t1 + t2) | 0, a, b, c, (d + t1) | 0, e, f, g);
+      }
+      for (let i = 0; i < 8; i++) H[i] = (H[i] + h[i]) | 0;
+    }
+    return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  };
+  const ancien = (table, texte) => table[sha256(String(texte ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim())];
   const pick = (list, seed) => Array.isArray(list) && list.length ? list[hash(seed) % list.length] : '';
   const world = s => !!s && typeof CDWorldCareer !== 'undefined' && CDWorldCareer.active(s) && s.worldMode?.day !== undefined;
   const pending = s => typeof CDPreseason !== 'undefined' && !!CDPreseason.pending(s);
   const todayOf = s => { try { return CDWorldCareer.calendarToday(s); } catch { return null; } };
   const STATUS = ['nouveau', 'repondu', 'classe', 'info'];
-  const EFFECTS = ['moral', 'confiance', 'supporters', 'medias', 'pression', 'satisfaction', 'fatigue', 'condition', 'plan', 'entrainement', 'focus', 'promesse', 'promouvoir', 'caisse', 'suite', 'appel', 'contratDS', 'consigneDS', 'orientation'];
+  const CAUSES = ['match', 'entrainement', 'rechute'];
+  const fold = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Type de blessure (données « blessures ») : parmi ceux dont la durée couvre l'indisponibilité, au poids de la ligne,
+  // par empreinte stable du joueur et du jour (aucun tirage dans le flux de hasard du moteur).
+  function injuryKind(p, s, d) {
+    // Protocole commotion en cours : la blessure est la commotion. Lignes de journal sans la marque amicauxJouables : comme alors.
+    if (globalThis.nativeAncienAmicaux !== true && p.commotion?.protocole && BL.types?.commotion) return 'commotion';
+    const weeks = Number(p.injury) || 0, types = BL.types || {};
+    const line = (BL.avants || []).some(w => fold(p.pos).includes(w)) ? 'avants' : 'arrieres';
+    let pool = Object.entries(types).filter(([, t]) => weeks >= t.semaines[0] && weeks <= t.semaines[1] && (t.poids?.[line] ?? 1) > 0);
+    if (!pool.length) pool = Object.entries(types).filter(([, t]) => (t.poids?.[line] ?? 1) > 0).sort((a, b) => Math.abs(a[1].semaines[1] - weeks) - Math.abs(b[1].semaines[1] - weeks)).slice(0, 1);
+    if (!pool.length) return null;
+    const total = pool.reduce((a, [, t]) => a + (t.poids?.[line] ?? 1), 0);
+    let roll = hash('blessure:' + p.id + ':' + (s.season ?? 0) + ':' + d) % total;
+    for (const [key, t] of pool) { roll -= t.poids?.[line] ?? 1; if (roll < 0) return key; }
+    return pool[0][0];
+  }
+  // Après chaque commande et à chaque réception : type, cause et date des blessures nouvelles ; effacés à la guérison.
+  function typeInjuries(s, d) {
+    if (!s || !s.clubs || !date(d)) return;
+    const own = s.clubs[s.club], news = Array.isArray(s.news) ? s.news.slice(0, 12).map(String) : [];
+    for (const club of Object.values(s.clubs)) for (const p of club?.players || []) {
+      if (!(p.injury > 0)) {
+        // Guérison d'un joueur suivi par le médecin (réponse au bulletin) : tirage de rechute par empreinte stable,
+        // au risque fixé par les réponses (données « blessures.rechute »).
+        if (club === own && p.injuryRelapse !== undefined && relapses(p, s, d)) { p.injury = Math.max(1, Number(BL.rechute?.semaines) || 2); p.injuryCause = 'rechute'; p.injuryOrigin = { type: 'rechute', season: s.season ?? null, round: s.round ?? null }; p.injuryDate = d; delete p.injuryRelapse; continue; }
+        if (p.injuryType !== undefined || p.injuryCause !== undefined || p.injuryOrigin !== undefined || p.injuryDate !== undefined || p.injuryRelapse !== undefined) { delete p.injuryType; delete p.injuryCause; delete p.injuryOrigin; delete p.injuryDate; delete p.injuryRelapse; }
+        continue;
+      }
+      if (p.injuryType !== undefined) continue;
+      const kind = injuryKind(p, s, d);
+      if (!kind) continue;
+      p.injuryType = kind; p.injuryDate = d;
+      if (club === own) {
+        // L'origine a été enregistrée sur la blessure quand elle est survenue (installHooks : match, entraînement,
+        // reprise) ; le journal ne sert plus qu'aux blessures d'une ancienne sauvegarde, sans origine enregistrée.
+        const origin = p.injuryOrigin;
+        if (obj(origin) && CAUSES.includes(origin.type)) p.injuryCause = origin.type;
+        else if (p.medicalV68?.stage === 'termine') p.injuryCause = 'rechute';
+        else {
+          const line = news.find(n => n.includes(String(p.name)) && /bless/i.test(n));
+          if (line) p.injuryCause = /entra[iî]nement/i.test(line) ? 'entrainement' : 'match';
+        }
+      }
+    }
+  }
+  // Risque de rechute (en %) d'un blessé : base des données tant qu'aucune réponse ne l'a modifié.
+  const relapseRisk = p => clampN(Number.isFinite(p?.injuryRelapse) ? p.injuryRelapse : (Number(BL.rechute?.base) || 0), 0, 100);
+  // Fragilité du joueur (fragilite.cjs) : le risque de rechute est modulé comme les autres risques de blessure.
+  const relapseChance = p => clampN(Math.round(relapseRisk(p) * (typeof facteurFragilite === 'function' ? facteurFragilite(p) : 1)), 0, 100);
+  const relapses = (p, s, d) => hash('rechute:' + p.id + ':' + (s.season ?? 0) + ':' + d) % 100 < relapseChance(p);
+  // Effets médicaux réellement applicables à ce joueur (rechute, date de retour) : la même source sert au texte
+  // affiché et à l'application, pour qu'aucune conséquence affichée ne soit détachée de ce qui se passe.
+  function medicalEffects(e, p) {
+    const out = {};
+    if (!p || !(p.injury > 0)) return out;
+    if (Number.isFinite(e.rechute) && e.rechute) { const before = relapseRisk(p), after = clampN(before + e.rechute, 0, 100); if (after !== before) out.rechute = { before, after }; }
+    if (Number.isFinite(e.retour) && e.retour) { const weeks = Math.max(1, p.injury + e.retour); if (weeks !== p.injury) out.retour = { weeks, delta: weeks - p.injury }; }
+    return out;
+  }
+  // Origine de la blessure dans le bulletin : entraînement, rechute, ou rencontre (adversaire nommé, domicile ou
+  // extérieur, notre score d'abord) ; la rencontre est la dernière jouée au plus tard le jour de la blessure.
+  function causeText(p, results, name, d) {
+    const origin = obj(p.injuryOrigin) && CAUSES.includes(p.injuryOrigin.type) ? p.injuryOrigin : null;
+    if (origin?.type === 'match') return matchCause(origin, results, name);
+    if (origin && !p.injuryCause) p = { ...p, injuryCause: origin.type };
+    if (p.injuryCause === 'entrainement') return "Il s'est blessé à l'entraînement, le " + shortDate(p.injuryDate) + '.';
+    if (p.injuryCause === 'rechute') return "Il a rechuté à l'entraînement, le " + shortDate(p.injuryDate) + ', à son retour de blessure.';
+    if (p.injuryCause !== 'match') return '';
+    const r = [...results].filter(x => !x.date || x.date <= (p.injuryDate || d)).pop();
+    if (!r) return 'Il est sorti touché lors du dernier match.';
+    const opp = name(r.opp) || "l'adversaire";
+    return 'Il est sorti touché ' + (r.home ? 'à domicile contre ' + opp : 'sur le terrain de ' + opp) + ' (' + r.us + '-' + r.them + (r.date ? ', le ' + shortDate(r.date) : '') + ').';
+  }
+  // Rencontre enregistrée sur la blessure (id de la rencontre, adversaire, lieu, score) : l'adversaire se nomme par
+  // son identifiant dans la base du monde, puis par le nom gardé à la blessure (club hors base du championnat,
+  // rencontre de coupe d'Europe ou amicale), puis par le résultat archivé de la même rencontre.
+  function matchCause(o, results, name) {
+    const archived = o.fixtureId ? results.find(x => x.fixtureId === o.fixtureId) : null;
+    const opp = (o.opp !== undefined && o.opp !== null && name(o.opp)) || (typeof o.oppName === 'string' && o.oppName) || (archived && name(archived.opp)) || "l'adversaire";
+    const home = typeof o.home === 'boolean' ? o.home : archived?.home;
+    const us = Number.isFinite(o.us) ? o.us : archived?.us, them = Number.isFinite(o.them) ? o.them : archived?.them;
+    const when = o.date || archived?.date;
+    const where = home === undefined || o.neutral === true ? 'contre ' + opp : home ? 'à domicile contre ' + opp : 'sur le terrain de ' + opp;
+    return 'Il est sorti touché ' + where + (Number.isFinite(us) && Number.isFinite(them) ? ' (' + us + '-' + them + (when ? ', le ' + shortDate(when) : '') + ')' : '') + '.';
+  }
+  const injuryLabel = key => BL.types?.[key]?.libelle || 'Blessure';
+  const EFFECTS = ['moral', 'confiance', 'supporters', 'medias', 'pression', 'satisfaction', 'fatigue', 'condition', 'plan', 'entrainement', 'focus', 'promesse', 'promouvoir', 'caisse', 'suite', 'appel', 'contratDS', 'pret', 'consigneDS', 'orientation', 'a2r', 'reprise', 'rechute', 'retour', 'doublon', 'repos_liste', 'specialiste'];
   const ORIENTATION_LABELS = { equilibre: 'répartition proposée', installations: 'priorité aux installations', staff: 'priorité au staff', accueil: 'priorité à l’accueil' };
-  const PLAN_LABELS = { repos: 'repos', normal: 'charge allégée', intense: 'charge intense', collective: 'séance collective' };
+  const PLAN_LABELS = { repos: 'repos', normal: 'charge allégée', intense: 'charge intense', collective: 'auto' };
   const MODE_LABELS = { repos: 'récupération', normal: 'normal', intense: 'intense' };
   const FOCUS_LABELS = { aucune: 'aucune', conquete: 'conquête', defence: 'défense', pied: 'jeu au pied' };
 
@@ -113,6 +267,101 @@ function factory() {
     return { classement, forme, prochain: F.next ? F.name(F.opponent(F.next)) : 'notre prochain adversaire' };
   };
 
+  // Jalon de classement du conseil, lu comme la tuile du Bureau (office_priorites_groupe.gd, objective_status) :
+  // même cible, même verdict, même tournure que son infobulle (« Objectif du conseil : Top 12 · Atteint »).
+  const objectifConseil = F => {
+    const o = (F.s.nativeBoardCalendar?.objectives || []).find(x => x?.type === 'rank' && Number(x.target) > 0);
+    if (!o) return '';
+    let tendance = { met: 'Atteint', missed: 'Manqué', unverified: 'Non vérifié' }[o.status];
+    if (!tendance) {
+      let rang = null;
+      try { const i = F.rows().findIndex(r => r.clubId === F.s.club); if (i >= 0 && F.season.length) rang = i + 1; } catch { /* classement indisponible */ }
+      const ecart = rang === null ? null : o.target - rang;
+      tendance = ecart === null ? 'à lancer' : ecart >= 2 ? 'en avance' : ecart >= 0 ? 'dans l’objectif' : ecart >= -2 ? 'à portée' : 'en retard';
+    }
+    return 'Objectif du conseil : ' + (o.target > 1 ? 'Top ' + o.target : 'Titre') + ' · ' + tendance + '.';
+  };
+  // Ligne de journal sans marque de direction (club-directions.cjs, RULES) : courrier du président sans le jalon, comme main.
+  const ancienCourrier = () => typeof nativeDirectionRulesVersion !== 'undefined' && nativeDirectionRulesVersion < 2;
+
+  // Bilan de la saison précédente du club du manager (s.jiff.results) -> variables du courrier de la ligue.
+  // ------------------------------------------------------------------ mercato (docs/gdd/calendrier-mutations.md § 3 ter)
+  // Période des mutations (vente-joueurs.json, `fenetres`) lue sur la date seule ; échos hors période, point hebdomadaire,
+  // ouverture et dernière semaine pendant. Les accords prennent tous effet à la bascule de saison (lendemain de la fin
+  // de période). Ce qui a déjà été annoncé est noté (memo.mercatoVus, ids préfixés par la saison) : ni répété d'un
+  // courrier à l'autre, ni redonné en courrier individuel après la période.
+  const MK = D.mercato || {};
+  const VJ = () => typeof nativeVenteJoueurs !== 'undefined' && nativeVenteJoueurs && typeof nativeVenteJoueurs.fenetre === 'function' ? nativeVenteJoueurs : null;
+  const dansPeriode = (md, p) => p.debut <= p.fin ? md >= p.debut && md <= p.fin : md >= p.debut || md <= p.fin;
+  const periodesMutations = () => (VJ()?.REGLAGES?.fenetres?.periodes || []).filter(p => obj(p) && /^\d{2}-\d{2}$/.test(p.debut) && /^\d{2}-\d{2}$/.test(p.fin));
+  // 'ouverte' {debut, fin} | 'fermee' {fin : prochaine fin de période} | null (pas de calendrier des mutations).
+  function mercato(d) {
+    const V = VJ(); if (!V || !date(d)) return null;
+    const f = V.fenetre(d, V.REGLAGES); if (f.mode !== 'fenetres') return null;
+    const md = d.slice(5), an = Number(d.slice(0, 4)), list = periodesMutations();
+    if (!list.length) return null;
+    const p = f.ouverte ? list.find(x => dansPeriode(md, x)) : null;
+    if (p) return { ouverte: true, debut: (p.debut <= md ? an : an - 1) + '-' + p.debut, fin: (p.fin >= md ? an : an + 1) + '-' + p.fin };
+    const fin = list.map(x => { const iso = an + '-' + x.fin; return iso >= d ? iso : (an + 1) + '-' + x.fin; }).sort()[0];
+    return { ouverte: false, fin };
+  }
+  const dateLongue = iso => VJ()?.dateFr ? VJ().dateFr(iso) : shortDate(iso);
+  const montant = n => VJ()?.euros ? VJ().euros(n) : euros(n) + ' €';
+  const semaineMonde = s => Number.isInteger(s.worldMode?.week) ? s.worldMode.week : Number(s.round) || 0;
+  const vuId = (s, id) => (s.season ?? 0) + ':' + id;
+  const dejaVu = (st, s, id) => (st.memo.mercatoVus || []).includes(vuId(s, id));
+  function voir(st, s, ids) {
+    const vus = Array.isArray(st.memo.mercatoVus) ? st.memo.mercatoVus : [];
+    for (const id of ids) { const k = vuId(s, id); if (!vus.includes(k)) vus.push(k); }
+    st.memo.mercatoVus = vus.slice(-(MK.memoire ?? 600));
+  }
+  // Faits du mercato écrits par le moteur (calendrier-mutations.cjs : S.calendrierMutations.mercato.semaines) ;
+  // absents ou d'une autre saison : rien.
+  function faitsMercato(s, types) {
+    const m = s.calendrierMutations?.mercato;
+    if (!obj(m) || (m.saison !== undefined && m.saison !== s.season) || !obj(m.semaines)) return [];
+    const wk = semaineMonde(s), out = [];
+    for (const k of Object.keys(m.semaines).map(Number).filter(Number.isInteger).sort((a, b) => a - b)) {
+      if (k > wk || !Array.isArray(m.semaines[k])) continue;
+      // La date d'arrivée est dite une fois en fin de courrier : retirée de chaque ligne d'accord.
+      m.semaines[k].forEach(x => { if (obj(x) && types.includes(x.type) && text(x.texte, 300) && x.texte) out.push({ id: 'm:' + k + ':' + hash(x.type + ':' + x.texte), texte: x.texte.replace(/\s*:\s*il arrivera le 1er juillet\.?$/, '.'), type: x.type, montant: Number(x.montant) || 0, semaine: k }); });
+    }
+    return out;
+  }
+  const parMontant = list => [...list].sort((a, b) => b.montant - a.montant || a.semaine - b.semaine || a.id.localeCompare(b.id));
+  // Offres en cours pour les joueurs du club (mêmes offres que les courriers « offre_transfert »).
+  function offresClub(s) {
+    const e = s.economy, own = s.clubs?.[s.club]; if (!e || !own || !Array.isArray(e.offers)) return [];
+    return e.offers.filter(o => o.expires >= e.week).map(o => {
+      const p = own.players.find(x => x.id === o.playerId), b = s.clubs[o.buyer];
+      return p && b ? { id: 'o:' + o.id, texte: b.name + ' propose ' + montant(o.fee) + ' pour ' + p.name + ' (' + String(p.pos || '').toLowerCase() + ')' } : null;
+    }).filter(Boolean);
+  }
+  // Accords conclus par le club (ventes et achats), qui prennent effet à la bascule de saison.
+  function accordsClub(s) {
+    const list = Array.isArray(s.venteJoueurs?.accords) ? s.venteJoueurs.accords : [];
+    return list.filter(a => obj(a) && a.clubId === s.club && text(a.id, 60)).map(a => ({ id: 'a:' + a.id,
+      texte: a.sens === 'achat' ? String(a.joueur || 'Un joueur') + ' arrive de ' + String(s.clubs?.[a.seller]?.name || a.vendeur || 'un autre club') + ' pour ' + montant(a.fee || 0)
+        : String(a.joueur || 'Un joueur') + ' part à ' + String(s.clubs?.[a.buyer]?.name || a.acheteur || 'un autre club') + ' pour ' + montant(a.fee || 0) + (a.imposee ? ' (décision du président)' : '') }));
+  }
+  // Section de liste d'un courrier : titre (vide s'il n'y a rien), lignes nom_a…, « et N autres ».
+  function section(vars, nom, titre, items, max) {
+    vars[nom] = items.length ? titre : '';
+    'abcdef'.slice(0, max).split('').forEach((l, i) => { vars[nom + '_' + l] = items[i]?.texte || ''; });
+    const n = items.length - max;
+    vars[nom + '_plus'] = n > 0 ? 'et ' + n + ' autre' + (n > 1 ? 's' : '') : '';
+  }
+  const titre = (k, vars) => fill(MK.titres?.[k] || '', vars);
+  const mercatoVars = (P, d) => ({ fin: dateLongue(P.fin), arrivee: dateLongue(shift(P.fin, 1)), semaine: shortDate(monday(d)) });
+
+  const quotaLigue = (F, keep) => {
+    const r = (F.s.jiff?.results || []).find(x => x.clubId === F.s.club && x.season === F.s.season - 1);
+    if (!r || !keep(r)) return [];
+    const ligue = nativeClubMailLiguesQuota[r.league] || 'ton championnat';
+    const eqp = r.league === 'prem';
+    return [{ key: 'quota:' + r.season, vars: { ligue, ligue_id: r.league, regle: eqp ? 'EQP' : 'JIFF', moyenne: String(r.average).replace('.', ','), objectif: eqp ? 15 : String(r.target ?? 16).replace('.', ','), points: r.deduction, montant: euros(r.fine || 0), prime: euros(r.bonus || 0), feuilles: r.sheets } }];
+  };
+
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
   const T = {
     bilan_kine(F) {
@@ -121,9 +370,40 @@ function factory() {
       if (!hurt.length) return [];
       return [{ key: F.d, vars: { n: hurt.length, liste: hurt.slice(0, 4).map(p => p.name + ' (' + p.injury + ' sem.)').join(', ') + (hurt.length > 4 ? ' et ' + (hurt.length - 4) + ' autre(s)' : '') } }];
     },
+    // Bulletin du médecin sur une blessure nouvelle : type, cause (rencontre ou entraînement), pronostic, conseil,
+    // effet sur la prochaine rencontre et état de l'infirmerie.
+    blessure(F) {
+      const fresh = F.players.filter(p => p.injury > 0 && p.injuryType && date(p.injuryDate) && p.injuryDate >= F.yesterday).sort((a, b) => b.injury - a.injury || String(a.id).localeCompare(String(b.id)));
+      const hurt = F.players.filter(p => p.injury > 0).sort((a, b) => b.injury - a.injury);
+      return fresh.map(p => {
+        const label = injuryLabel(p.injuryType), weeks = Number(p.injury) || 1;
+        const cause = causeText(p, F.results, F.name, F.d);
+        let impact = '';
+        if (F.next) {
+          const days = dayNumber(F.next.date) - dayNumber(F.d), opp = F.name(F.opponent(F.next));
+          impact = weeks * 7 > days ? 'Il manquera le prochain match contre ' + opp + ' (' + shortDate(F.next.date) + ') : prévois son remplaçant dans la composition.' : 'Il devrait être rétabli pour le prochain match contre ' + opp + ' (' + shortDate(F.next.date) + ').';
+        }
+        const list = hurt.slice(0, 5).map(x => x.name + ' (' + injuryLabel(x.injuryType).toLowerCase() + ', ' + x.injury + ' sem.)').join(', ') + (hurt.length > 5 ? ' et ' + (hurt.length - 5) + ' autre(s)' : '');
+        return { key: p.id + ':' + p.injuryDate, player: p.id, vars: { ...playerVars(p), blessure: label, blessure_bas: label.charAt(0).toLowerCase() + label.slice(1), cause, duree: weeks > 1 ? weeks + ' semaines' : 'une semaine', retour: shortDate(shift(F.d, weeks * 7)), conseil: BL.types?.[p.injuryType]?.conseil || 'Reprise progressive conseillée.', impact, infirmerie: list || p.name } };
+      });
+    },
     retour_blesse(F, t, st) {
       const back = (st.memo.injured || []).map(id => F.byId.get(id)).filter(p => p && !(p.injury > 0));
       return back.slice(0, 1).map(p => ({ key: p.id + ':' + F.d, player: p.id, vars: playerVars(p) }));
+    },
+    // Tests de reprise d'avant-match du médecin (tests-physiques.cjs) : un message par rencontre, dès les tests faits.
+    tests_reprise(F) {
+      const t = F.s.testsPhysiques?.tests;
+      if (!obj(t) || !F.next || String(F.next.id) !== t.fixture || !Array.isArray(t.joueurs) || !t.joueurs.length || F.d > t.date) return [];
+      const ligne = j => {
+        const p = F.byId.get(j.id); if (!p) return null;
+        const minutes = j.conseil <= 0 ? 'à ne pas aligner' : j.conseil >= 80 ? 'match entier' : j.conseil + '′ au plus';
+        return p.name + ' (' + (j.ok ? 'réussi' : 'échoué') + ', ' + minutes + ')';
+      };
+      const lignes = t.joueurs.map(ligne).filter(Boolean);
+      if (!lignes.length) return [];
+      const opp = F.opponent(F.next);
+      return [{ key: t.fixture, club: opp, vars: { adversaire: F.name(opp), match: shortDate(F.next.date), liste: lignes.join(', ') + '.', n: lignes.length } }];
     },
     surcharge(F, t) {
       const sx = t.seuils || {};
@@ -135,7 +415,7 @@ function factory() {
       if (!F.next || F.next.date !== shift(F.d, 1)) return [];
       const list = F.lineup.filter(p => !(p.injury > 0) && conditionOf(p) < (t.seuils?.condition ?? 72) && conditionOf(p) >= (t.seuils?.conditionMin ?? 45)).sort((a, b) => conditionOf(a) - conditionOf(b) || String(a.id).localeCompare(String(b.id)));
       const p = list[0]; if (!p) return [];
-      return [{ key: F.next.id, player: p.id, vars: { ...playerVars(p), condition: conditionOf(p), adversaire: F.name(F.opponent(F.next)) } }];
+      return [{ key: F.next.id, player: p.id, club: F.opponent(F.next), vars: { ...playerVars(p), condition: conditionOf(p), adversaire: F.name(F.opponent(F.next)) } }];
     },
     moral_groupe(F) {
       if (F.dow !== 2) return [];
@@ -147,7 +427,11 @@ function factory() {
       if (!(F.s.round >= 3) || F.dow === 5) return [];
       const ratings = F.players.map(p => p.rating).sort((a, b) => a - b), median = ratings[Math.floor(ratings.length / 2)] || 0;
       const played = F.season.length;
-      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && (Number(p.dev?.appearances) || 0) <= Math.floor(played / 3))
+      // Matchs manqués en protocole commotion : une absence médicale n'est pas un manque de temps de jeu.
+      const missed = p => { const c = commotionApi(); return c ? c.missedMatches(F.s, p, F.season) : 0; };
+      // Sans absence médicale : règle d'origine ; avec, on juge sur au moins trois matchs où il était disponible.
+      const deficit = p => { const m = missed(p), dispo = played - m; return (m === 0 || dispo >= 3) && (Number(p.dev?.appearances) || 0) <= Math.floor(dispo / 3); };
+      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && deficit(p))
         .sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id)));
       const p = list[0]; if (!p) return [];
       return [{ key: p.id + ':' + F.s.season + ':' + Math.floor(dayNumber(F.d) / 30), player: p.id, vars: { ...playerVars(p), minutes: Number(p.dev?.minutes) || 0 } }];
@@ -175,11 +459,19 @@ function factory() {
       return [{ key: F.d, vars: { mode: MODE_LABELS[F.s.training] || String(F.s.training || 'normal'), condition: Math.round(F.mean(F.players.filter(p => !(p.injury > 0)).map(conditionOf))) } }];
     },
     // Lendemain d'un match du club : trois enseignements tirés des vraies statistiques, axe de semaine proposé.
+    // Rapport de l'analyste vidéo (revue FM27, idée 28) : le dernier match du club, jusqu'à trois jours après.
+    analyse_video(F) {
+      const last = F.season[F.season.length - 1];
+      if (!last?.date || last.date < shift(F.d, -3) || last.date >= F.d) return [];
+      return [{ key: last.fixtureId || last.date, club: last.opp, vars: { adversaire: F.name(last.opp), score: last.us + '-' + last.them } }];
+    },
     bilan_match(F) {
       const last = F.season[F.season.length - 1];
       // Après la clôture du match (réponse possible), au plus trois jours après la rencontre.
       if (F.s.live || !last?.stats || !last.date || last.date < shift(F.d, -3) || last.date >= F.d) return [];
-      const x = last.stats, o = last.other || {}, pct = (a, b) => b > 0 ? Math.round(a / b * 100) : null;
+      const s0 = last.stats, o = last.other || {}, pct = (a, b) => b > 0 ? Math.round(a / b * 100) : null;
+      // Drops (drops, dropAttempts) : comptés avec les buts du moteur, retirés de la réussite au pied sur pénalités.
+      const x = { ...s0, goals: s0.goals - (Number(s0.drops) || 0), goalAttempts: s0.goalAttempts - (Number(s0.dropAttempts) || 0) };
       const notes = [];
       const melee = pct(x.scrumsWon, x.scrums), touche = pct(x.lineoutsWon, x.lineouts), pied = pct(x.goals, x.goalAttempts);
       if (melee !== null) notes.push({ poids: (85 - melee) * 1.2, axe: 'conquete', texte: melee < 80 ? 'mêlée en difficulté, ' + x.scrumsWon + ' sur ' + x.scrums + ' conservées' : 'mêlée solide, ' + x.scrumsWon + ' sur ' + x.scrums });
@@ -193,7 +485,7 @@ function factory() {
       const top = notes.slice(0, 3), axe = top[0].poids > 0 ? top[0].axe : null;
       const AXES = { conquete: 'la conquête', defence: 'la défense et la discipline', pied: 'le jeu au pied' };
       const res = last.us > last.them ? 'la victoire' : last.us < last.them ? 'la défaite' : 'le nul';
-      return [{ key: last.fixtureId || last.date, vars: { adversaire: F.name(last.opp), score: last.us + '-' + last.them, resultat: res, un: top[0].texte, deux: top[1].texte, trois: top[2].texte, axe: axe ? AXES[axe] : 'notre plan de jeu' } }];
+      return [{ key: last.fixtureId || last.date, club: last.opp, vars: { adversaire: F.name(last.opp), score: last.us + '-' + last.them, resultat: res, un: top[0].texte, deux: top[1].texte, trois: top[2].texte, axe: axe ? AXES[axe] : 'notre plan de jeu' } }];
     },
     // Lundi : le tour du championnat du club (résultats marquants de la semaine passée, série en cours, leader).
     // Un lundi déjà plein (trois mails par jour au plus, souvent le bilan du match et un mail plus prioritaire) le
@@ -225,7 +517,7 @@ function factory() {
       const sum = k => recent.reduce((a, x) => a + (Number(x[k]) || 0), 0);
       const scrum = sum('scrums') ? sum('scrumsWon') / sum('scrums') : 1, touche = sum('lineouts') ? sum('lineoutsWon') / sum('lineouts') : 1, pens = recent.length ? sum('penalties') / recent.length : 0;
       const faiblesse = scrum < 0.7 ? 'leur mêlée, qui recule sous la pression' : touche < 0.8 ? 'leur alignement en touche' : pens >= 10 ? 'leur discipline, ils concèdent beaucoup de pénalités' : 'leur défense sur les extérieurs';
-      return [{ key: F.next.id, vars: { adversaire: F.name(opp), forme: F.form(opp) || 'inconnue', faiblesse } }];
+      return [{ key: F.next.id, club: opp, vars: { adversaire: F.name(opp), forme: F.form(opp) || 'inconnue', faiblesse } }];
     },
     tests_physiques(F) {
       if (F.dow !== 0 || Number(F.d.slice(8)) > 7) return [];
@@ -296,7 +588,7 @@ function factory() {
       const list = F.players.filter(p => p.contractEnd === F.s.season).sort((a, b) => b.rating - a.rating);
       if (!list.length) return [];
       const relais = typeof dsContratsActif === 'function' && dsContratsActif() ? ' Comme convenu, ceux que tu n’auras pas réglés d’ici mars, je les trancherai moi-même et je te tiendrai au courant.' : '';
-      return [{ key: F.d.slice(0, 7), vars: { relais, n: list.length, liste: list.slice(0, 5).map(p => p.name + ' (' + p.pos + ')').join(', ') + (list.length > 5 ? ' et ' + (list.length - 5) + ' autre(s)' : '') } }];
+      return [{ key: F.d.slice(0, 7), vars: { relais, n: list.length, liste: list.slice(0, 5).map(p => p.name + ' (' + String(p.pos || '').toLowerCase() + ')').join(', ') + (list.length > 5 ? ' et ' + (list.length - 5) + ' autre(s)' : '') } }];
     },
     prolongation(F) {
       if (!(F.s.round >= 8) || F.dow !== 1) return [];
@@ -307,7 +599,7 @@ function factory() {
     article(F, t) {
       const g = F.playedOn(F.yesterday); if (!g) return [];
       const r = g.result, o = F.outcome(r), band = o === 'V' ? 'victoire' : o === 'D' ? 'defaite' : 'nul';
-      return [{ key: g.fixture.id, vars: { adversaire: F.name(r.opp), score: r.us + '-' + r.them, titre: pick(t.variantes?.[band], g.fixture.id) } }];
+      return [{ key: g.fixture.id, club: r.opp, vars: { adversaire: F.name(r.opp), score: r.us + '-' + r.them, titre: pick(t.variantes?.[band], g.fixture.id) } }];
     },
     rumeur(F) {
       if (F.dow !== 5 || !(F.s.round >= 4)) return [];
@@ -322,12 +614,16 @@ function factory() {
     },
     une_derby(F) {
       if (!F.next || F.next.date !== shift(F.d, 4) || !F.derby(F.opponent(F.next))) return [];
-      return [{ key: F.next.id, vars: { adversaire: F.name(F.opponent(F.next)) } }];
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)) } }];
     },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];
-      const fans = F.s.pressRelations?.fanTrust ?? 50, band = fans >= 60 ? 'plein' : fans >= 40 ? 'moyen' : 'faible';
-      return [{ key: g.fixture.id, vars: { adversaire: F.name(g.result.opp), capacite: euros(Number(F.club.stadiumCapacity) || 0), ambiance: pick(t.variantes?.[band], g.fixture.id) } }];
+      // Tribunes décrites d'après le public réel du match (affluence / capacité) ; sans chiffre, l'humeur des supporters.
+      const cap = Number(F.club.stadiumCapacity) || 0, vu = (F.hist || []).find(r => r.fixtureId === g.fixture.id)?.affluence;
+      let band;
+      if (Number.isFinite(vu) && cap > 0) band = vu / cap >= 0.85 ? 'plein' : vu / cap >= 0.6 ? 'moyen' : 'faible';
+      else { let h = null; try { h = nativeSystems.domain('clubStrategy').humeur(); } catch (e) { h = null; } const fans = Number.isFinite(h) ? h : 50; band = fans >= 60 ? 'plein' : fans >= 40 ? 'moyen' : 'faible'; }
+      return [{ key: g.fixture.id, club: g.result.opp, vars: { adversaire: F.name(g.result.opp), capacite: euros(Number(F.club.stadiumCapacity) || 0), ambiance: pick(t.variantes?.[band], g.fixture.id) } }];
     },
     sponsor(F) {
       if (F.dow !== 4 || F.season.length < 3) return [];
@@ -337,21 +633,150 @@ function factory() {
     president(F, t) {
       if (F.dow !== 0 || !(F.s.round >= 3)) return [];
       const c = Math.round(F.s.trust ?? 50), band = c >= 70 ? 'haute' : c >= 45 ? 'moyenne' : 'basse';
-      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: pick(t.variantes?.[band], F.d) } }];
+      // Le mot du président suit aussi les derniers résultats : pas de félicitations après deux défaites de suite, pas de
+      // reproche sur la régularité après deux victoires.
+      const fin = F.outcome ? F.season.slice(-2).map(F.outcome).join('') : '';
+      const serie = fin === 'DD' && band !== 'basse' ? t.variantes?.serie_noire : fin === 'VV' && band !== 'haute' ? t.variantes?.releve : null;
+      return [{ key: F.d, vars: { confiance: c, niveau: { haute: 'solide', moyenne: 'réelle mais conditionnelle', basse: 'entamée' }[band], message: [pick(serie || t.variantes?.[band], F.d), ancienCourrier() ? '' : objectifConseil(F)].filter(Boolean).join(' ') } }];
     },
+    // Décision de l'A2R (a2r.cjs) : un courrier par audition, du type qui correspond au niveau décidé.
+    a2r(F, t) {
+      const v = typeof a2rCourrier === 'function' ? a2rCourrier(t.niveau) : null;
+      return v ? [{ key: v.cle, vars: v.vars }] : [];
+    },
+    // Le président reprend la main après des achats (president-reprise.cjs) : un seul courrier par intervention.
+    reprise_president() {
+      const v = typeof repriseCourrier === 'function' ? repriseCourrier() : null;
+      return v ? [{ key: v.cle, vars: v.vars }] : [];
+    },
+    // Vente de joueurs (vente-joueurs.cjs) : une offre reçue = un courrier ; accord exécuté ou tombé = un courrier.
+    // Pendant la période des mutations, les offres sont regroupées dans le « Point mercato » ; une offre déjà annoncée
+    // là n'est pas redonnée seule après la période.
+    offre_transfert(F, t, st) {
+      if (typeof venteCourriers !== 'function' || mercato(F.d)?.ouverte) return [];
+      return venteCourriers(F.s).filter(c => !dejaVu(st, F.s, 'o:' + c.key));
+    },
+    // Échos du mercato (hors période) : accords entre clubs gérés, pré-contrats et rumeurs de la semaine, en liste courte.
+    echos_mercato(F, t, st) {
+      const P = mercato(F.d); if (!P || P.ouverte) return [];
+      const items = faitsMercato(F.s, MK.echos?.types || ['achat', 'accord', 'precontrat', 'rumeur']).filter(x => !dejaVu(st, F.s, x.id));
+      if (!items.length) return [];
+      const vars = { arrivee: dateLongue(shift(P.fin, 1)) };
+      section(vars, 'echo', '', items, MK.echos?.lignes ?? 6);
+      return [{ key: F.s.season + ':' + semaineMonde(F.s), vars, vus: items.map(x => x.id) }];
+    },
+    // Point mercato (période, hors première et dernière semaine) : offres reçues, accords du club, principaux accords du Monde.
+    point_mercato(F, t, st) {
+      const P = mercato(F.d); if (!P || !P.ouverte || F.d <= shift(P.debut, 6) || shift(F.d, 7) > P.fin) return [];
+      const L = MK.point || {}, vars = mercatoVars(P, F.d), nouveau = x => !dejaVu(st, F.s, x.id);
+      const offres = offresClub(F.s).filter(nouveau), accords = accordsClub(F.s).filter(nouveau);
+      const monde = faitsMercato(F.s, MK.monde?.types || ['achat', 'accord']).filter(nouveau);
+      if (!offres.length && !accords.length && !monde.length) return [];
+      section(vars, 'offres', titre('offres', vars), offres, L.offres ?? 4);
+      section(vars, 'accords', titre('accords', vars), accords, L.accords ?? 3);
+      section(vars, 'monde', titre('monde', vars), parMontant(monde).slice(0, L.monde ?? 3), L.monde ?? 3);
+      return [{ key: F.s.season + ':' + semaineMonde(F.s), vars, vus: [...offres, ...accords, ...monde].map(x => x.id) }];
+    },
+    // Ouverture (première semaine de la période), une fois par saison : accords déjà conclus, offres nouvelles.
+    mercato_ouverture(F, t, st) {
+      const P = mercato(F.d); if (!P || !P.ouverte || F.d > shift(P.debut, 6)) return [];
+      const vars = mercatoVars(P, F.d), offres = offresClub(F.s).filter(x => !dejaVu(st, F.s, x.id)), accords = accordsClub(F.s);
+      section(vars, 'accords', titre('accords_conclus', vars), accords, MK.point?.accords ?? 3);
+      section(vars, 'offres', titre('offres', vars), offres, MK.point?.offres ?? 4);
+      vars.rien = offres.length || accords.length ? '' : titre('rien', vars);
+      return [{ key: P.fin.slice(0, 4), vars, vus: [...offres, ...accords].map(x => x.id) }];
+    },
+    // Dernière semaine (date + 7 jours après la fin de période), une fois par saison : offres en attente, plus gros accords.
+    mercato_derniere(F, t, st) {
+      const P = mercato(F.d); if (!P || !P.ouverte || shift(F.d, 7) <= P.fin) return [];
+      const vars = mercatoVars(P, F.d), offres = offresClub(F.s), accords = accordsClub(F.s).filter(x => !dejaVu(st, F.s, x.id));
+      const monde = faitsMercato(F.s, MK.monde?.types || ['achat', 'accord']);
+      section(vars, 'offres', titre('offres_attente', vars), offres, MK.point?.offres ?? 4);
+      section(vars, 'accords', titre('accords', vars), accords, MK.point?.accords ?? 3);
+      section(vars, 'monde', titre('monde_saison', vars), parMontant(monde).slice(0, MK.point?.monde ?? 3), MK.point?.monde ?? 3);
+      return [{ key: P.fin.slice(0, 4), vars, vus: [...offres, ...accords, ...monde].map(x => x.id) }];
+    },
+    // Dernier jour des transferts (dernier-jour-mutations.cjs, carrières créées avec son marqueur) : le jour même, une fois.
+    transferts_dernier_jour(F) { return typeof djCourriers === 'function' ? djCourriers(F.s, F.d) : []; },
+    // Affaires de transfert (affaires-transferts.cjs) : « [joueur] a signé » ; ouvre l'écran de l'affaire (affaireId).
+    affaire_signature(F) { return typeof affairesTransfertsCourriers === 'function' ? affairesTransfertsCourriers(F.s) : []; },
+    affaire_signature_libre(F) { return typeof affairesTransfertsCourriersLibres === 'function' ? affairesTransfertsCourriersLibres(F.s) : []; },
+    // Affaire perdue : un club rival a pris le joueur (sans montant du rival).
+    affaire_perdue(F) { return typeof affairesTransfertsCourriersPerdus === 'function' ? affairesTransfertsCourriersPerdus(F.s) : []; },
+    vente_executee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'executee', F.d) : []; },
+    vente_annulee(F) { return typeof venteCourriersAccords === 'function' ? venteCourriersAccords(F.s, 'annulee', F.d) : []; },
+    // Pré-contrats (calendrier-mutations.cjs) : un autre club approche un joueur en fin de contrat, puis il signe ailleurs.
+    precontrat_approche(F) { return typeof calCourriers === 'function' ? calCourriers(F.s, 'approche') : []; },
+    precontrat_signe(F) { return typeof calCourriers === 'function' ? calCourriers(F.s, 'signe') : []; },
     // Investissements des excédents (club-investments.cjs) : une fois par saison, tant que le manager n'a pas orienté.
+    // Bilan de fin de championnat : remis par bilanChampionnat (hors quotas), jamais par la tournée du jour.
+    bilan_championnat() { return []; },
     investissements(F) {
       const v = typeof investCourrier === 'function' ? investCourrier() : null;
       return v ? [{ key: 'investissements:' + F.s.season, vars: v }] : [];
     },
+    // L'argent du propriétaire (club-owner.cjs) : prêt de l'actionnaire, changement de propriétaire du club joué.
+    pret_actionnaire(F) {
+      const v = typeof pretCourrier === 'function' ? pretCourrier() : null;
+      return v ? [{ key: 'pret:' + F.s.season, vars: v }] : [];
+    },
+    proprietaire_arrivee(F) {
+      const v = typeof proprietaireCourrier === 'function' ? proprietaireCourrier() : null;
+      return v && v.arrivee === 'oui' ? [{ key: 'arrivee:' + F.s.season, vars: v }] : [];
+    },
+    // Bilan du quota de joueurs formés localement (jiff.cjs) : courrier de la ligue au début de la saison suivante, quand la
+    // saison finie a coûté des points (JIFF), une amende (EQP) ou rapporté la prime du fonds JIFF. Rien si le quota est tenu.
+    // Droit au joker médical ouvert (joker-medical.cjs) : une lettre par absence.
+    joker_medical(F) {
+      const d = typeof nativeSystems !== 'undefined' ? nativeSystems.domain('jokerMedical') : null;
+      return (d?.ouvertures(F.s) || []).map(o => ({ key: o.playerId + ':' + F.s.season + ':' + o.debut, player: o.playerId,
+        vars: { joueur: o.name, poste: o.pos, retour: shortDate(o.retour), limite: shortDate(o.limite) } }));
+    },
+    quota_retrait(F) { return quotaLigue(F, r => r.deduction > 0); },
+    quota_amende(F) { return quotaLigue(F, r => r.fine > 0); },
+    quota_prime(F) { return quotaLigue(F, r => r.bonus > 0 && !(r.deduction > 0)); },
+    proprietaire_depart(F) {
+      const v = typeof proprietaireCourrier === 'function' ? proprietaireCourrier() : null;
+      return v && v.arrivee === 'non' ? [{ key: 'depart:' + F.s.season, vars: v }] : [];
+    },
     supporters_derby(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !F.derby(g.result.opp)) return [];
       const o = F.outcome(g.result), band = o === 'V' ? 'victoire' : o === 'D' ? 'defaite' : 'nul';
-      return [{ key: g.fixture.id, vars: { adversaire: F.name(g.result.opp), reaction: pick(t.variantes?.[band], g.fixture.id) } }];
+      return [{ key: g.fixture.id, club: g.result.opp, vars: { adversaire: F.name(g.result.opp), reaction: pick(t.variantes?.[band], g.fixture.id) } }];
     },
+    // La veille du match (comme la météo) : l'arbitre réellement désigné (match-pilotage.js, même fixtureId et même
+    // competitionId que le direct : `worldContext.id` / `worldContext.competitionId`), sinon le profil d'ambiance.
     arbitre(F) {
-      if (!F.next || F.next.date !== shift(F.d, 3)) return [];
-      return [{ key: F.next.id, vars: { adversaire: F.name(F.opponent(F.next)), profil: pick(D.profilsArbitre, F.next.id) } }];
+      if (!F.next || F.next.date !== shift(F.d, 1)) return [];
+      const adversaire = F.name(F.opponent(F.next));
+      const a = typeof arbitreDuMatch === 'function' ? arbitreDuMatch(F.next.id, F.next.competitionId) : null;
+      if (!a) return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire, arbitre: 'l’arbitre désigné', tendances: 'non communiquées', resume: 'Profil : ' + pick(D.profilsArbitre, F.next.id) + '.', conseil: 'À intégrer dans tes consignes.', profil: pick(D.profilsArbitre, F.next.id) } }];
+      const mots = {
+        rucks: ['très pointilleux sur les rucks', 'plutôt strict sur les rucks', 'sans manie sur les rucks', 'plutôt tolérant sur les rucks', 'laisse vivre les rucks'],
+        melee: ['très pointilleux en mêlée', 'plutôt strict en mêlée', 'sans manie en mêlée', 'plutôt tolérant en mêlée', 'laisse vivre la mêlée'],
+        horsJeu: ['très pointilleux sur le hors-jeu', 'plutôt strict sur le hors-jeu', 'sans manie sur le hors-jeu', 'plutôt tolérant sur le hors-jeu', 'laisse vivre le hors-jeu'],
+        cartons: ['sort vite les cartons', 'plutôt prompt à sortir les cartons', 'carton à dose normale', 'plutôt patient avant le carton', 'très patient avant le carton']
+      };
+      const accord = t => a.f ? t.replace(/pointilleux/g, 'pointilleuse').replace(/tolérant/g, 'tolérante').replace(/prompt/g, 'prompte') : t;
+      const mot = k => accord(mots[k][5 - Math.min(5, Math.max(1, Math.round(Number(a[k]) || 3)))]) + ' (' + (Math.round(Number(a[k]) || 3)) + '/5)';
+      const tendances = ['rucks', 'melee', 'horsJeu', 'cartons'].map(mot).join(' ; ');
+      const sev = [['rucks', 'ne conteste pas chaque ruck'], ['melee', 'soigne la première poussée en mêlée'], ['horsJeu', 'garde la ligne défensive bien alignée'], ['cartons', 'évite les fautes gratuites']].filter(([k]) => a[k] >= 4);
+      const conseil = sev.length ? 'À intégrer dans les consignes : ' + sev.map(x => x[1]).join(', ') + '.' : 'Rien de marquant : joue ton match, les consignes en direct feront le reste.';
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire, arbitre: a.nom + ' (' + a.pays + ')', tendances, resume: a.resume, conseil, profil: a.resume } }];
+    },
+    // Veille du match (avec la météo, dont il dépend) : plan de jeu probable de l'adversaire lu par notre staff
+    // (avant-match.cjs planAdverse : même calcul que le choix de l'IA au coup d'envoi, lecture faillible).
+    plan_adverse(F) {
+      const f = F.next;
+      if (!f || (f.date !== F.d && f.date !== shift(F.d, 1)) || F.s.worldMode?.day === undefined || typeof CDWorldCareer === 'undefined' || typeof CDWorldCareer.meteoPrevue !== 'function') return [];
+      const kept = F.s.worldMode.meteo, m = kept && kept.fixtureId === f.id ? kept : CDWorldCareer.meteoPrevue(F.s, f);
+      let plan = null;
+      try { plan = nativeSystems.domain('avantMatch').planAdverse(F.s, f, m.weather); } catch (e) { plan = null; }
+      if (!plan) return [];
+      const l = plan.lecteur || {}, lecteur = l.nom ? l.nom + ', notre ' + l.role + ',' : 'le staff';
+      const confiance = { sure: 'La lecture est nette.', probable: 'C’est le scénario le plus probable.', incertaine: 'La lecture reste incertaine : ne mets pas tout sur cette carte.' }[plan.confiance] || '';
+      const bas = plan.titre.charAt(0).toLowerCase() + plan.titre.slice(1);
+      return [{ key: f.id, club: F.opponent(f), vars: { adversaire: F.name(F.opponent(f)), quand: f.date === F.d ? 'aujourd’hui' : 'demain', lecteur, titre_bas: bas, raison: plan.raison, confiance, conseil: plan.conseil, style: plan.style } }];
     },
     rivaux(F) {
       const g = F.playedOn(shift(F.d, -2)); if (!g || g.fixture.competitionId !== F.lid) return [];
@@ -367,7 +792,7 @@ function factory() {
       for (const [id, cup] of Object.entries(F.s.worldMode.europe || {})) {
         const pool = (cup.pools || []).find(p => Array.isArray(p) && p.includes(F.s.club));
         if (!pool || seen.has(id + ':' + F.s.season)) continue;
-        out.push({ key: id + ':' + F.s.season, vars: { competition: ({ champions: 'Coupe des champions', challenge: 'Challenge européen' })[id] || id, liste: pool.filter(c => c !== F.s.club).map(F.name).join(', ') } });
+        out.push({ key: id + ':' + F.s.season, vars: { competition: nativeClubMailCoupes[id] || id, liste: pool.filter(c => c !== F.s.club).map(F.name).join(', ') } });
       }
       return out.slice(0, 1);
     },
@@ -395,7 +820,7 @@ function factory() {
       const academy = F.s.development?.academy || [];
       if (!academy.length) return [];
       const best = [...academy].sort((a, b) => (b.dev?.potential || 0) - (a.dev?.potential || 0) || String(a.id).localeCompare(String(b.id))).slice(0, 3);
-      return [{ key: F.d.slice(0, 7), vars: { n: academy.length, note: Math.round(F.mean(academy.map(p => p.rating))), liste: best.map(p => p.name + ' (' + p.pos + ', ' + p.age + ' ans)').join(', ') } }];
+      return [{ key: F.d.slice(0, 7), vars: { n: academy.length, note: Math.round(F.mean(academy.map(p => p.rating))), liste: best.map(p => p.name + ' (' + String(p.pos || '').toLowerCase() + ', ' + p.age + ' ans)').join(', ') } }];
     },
     selection_jeune(F, t, st) {
       const played = F.s.youthNational?.played?.[String(F.s.season)];
@@ -442,14 +867,44 @@ function factory() {
       const nous = F.next.homeId === F.s.club ? 0 : 1, pair = [F.next.homeId, F.next.awayId];
       const ciel = String(m.libelle || '').trim();
       const vent = m.ventDos ? ' Le vent soufflera dans le dos de ' + camp(pair[m.ventDos[0]]) + ' en première période' + (m.ventDos[0] === nous ? ' : à nous d’en profiter avant la pause.' : ', puis dans le nôtre après la pause.') : '';
-      return [{ key: F.next.id, vars: { adversaire: F.name(F.opponent(F.next)), quand: F.next.date === F.d ? 'aujourd’hui' : 'demain', ciel: ciel.charAt(0).toUpperCase() + ciel.slice(1), ciel_bas: ciel, vent, conseil: m.conseil || '' } }];
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), quand: F.next.date === F.d ? 'aujourd’hui' : 'demain', ciel: ciel.charAt(0).toUpperCase() + ciel.slice(1), ciel_bas: ciel, vent, conseil: m.conseil || '' } }];
+    },
+    // Doublon (doublons.cjs) : le prochain match de championnat du club tombe dans une fenêtre internationale. Un seul
+    // courrier par rencontre, une semaine avant au plus (dès que les convocations sont connues), jamais le jour même.
+    doublon(F, t) {
+      const f = F.next;
+      if (!f || f.phase !== 'league' || f.competitionId !== F.lid || F.d < shift(f.date, -7) || F.d >= f.date || typeof nativeSystems === 'undefined') return [];
+      // Écran de la semaine de doublon (marque `semaineDoublon`) : un seul titulaire absent suffit à écrire au manager.
+      const seuils = typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true ? { absents: 1, titulaires: 1 } : t.seuils || {};
+      const v = nativeSystems.domain('doublons').impact(F.s, f, seuils);
+      return v ? [{ key: f.id, vars: v }] : [];
+    },
+    // Protocole des Bleus (liste de 33) : un courrier de la cellule FFR-LNR par match, pour le joueur le mieux noté qui doit souffler.
+    cellule(F) {
+      const f = F.next;
+      if (!f || typeof nativeSystems === 'undefined' || F.d >= f.date || F.d < shift(f.date, -5) || F.d < monday(f.date)) return [];
+      const v = nativeSystems.domain('doublons').aMenager(F.s, f);
+      if (!v) return [];
+      return [{ key: f.id, player: v.player.id, vars: { ...playerVars(v.player), matchs: v.matchs, repos: v.repos, adversaire: v.opponent, jour: v.jour, rencontre: f.id } }];
+    },
+    // Médecin du club : commotion confirmée (protocole World Rugby, club-support.cjs), une fois par commotion, dans les
+    // jours qui suivent le match. `seuils.exception` : courrier où l'exception à 7 jours peut être demandée.
+    commotion(F, t) {
+      const c = commotionApi(); if (!c) return [];
+      const wanted = !!t.seuils?.exception;
+      return F.players.filter(p => { const prot = c.protocol(p); return prot && prot.date < F.d && F.d <= shift(prot.date, 6) && F.d < prot.retour && (prot.exception === 'possible') === wanted; })
+        .sort((a, b) => String(a.id).localeCompare(String(b.id))).slice(0, 2).map(p => {
+          const prot = c.protocol(p), n = p.commotion.n;
+          const antecedents = prot.antecedent ? 'Il a des antécédents (' + n + ' commotion' + (n > 1 ? 's' : '') + ' en carrière, dont une récente) : 12 jours au minimum, sans exception possible.' : n > 1 ? 'C’est sa ' + n + 'e commotion en carrière.' : 'C’est sa première commotion.';
+          return { key: p.id + ':' + prot.date, player: p.id, vars: { ...playerVars(p), match: shortDate(prot.date), retour: shortDate(prot.retour), jours: daysBetweenIso(prot.date, prot.retour), motif: c.MOTIFS[prot.critere], antecedents, septieme: shortDate(c.shiftDate(prot.date, c.RULES.exception)) } };
+        });
     },
     pelouse(F) {
       if (!F.next || F.next.date !== shift(F.d, 1) || F.next.homeId !== F.s.club) return [];
       // Pelouse cohérente avec la météo annoncée : pluie (glissante), forte pluie (lourde), sinon la saison.
       const mt = annonceMeteo(F), month = Number(F.d.slice(5, 7)), season = month >= 6 && month <= 8 ? 'ete' : month >= 9 && month <= 11 ? 'automne' : month === 12 || month <= 2 ? 'hiver' : 'printemps';
       const band = mt && mt.pluie === 2 ? 'deluge' : mt && mt.pluie ? 'pluie' : mt && mt.chaleur ? 'ete' : season;
-      return [{ key: F.next.id, vars: { adversaire: F.name(F.opponent(F.next)), pelouse: pick(D.pelouses?.[band], F.next.id) } }];
+      return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)), pelouse: pick(D.pelouses?.[band], F.next.id) } }];
     },
   };
   function promiseOutcome(F, status) {
@@ -498,16 +953,93 @@ function factory() {
     const l = { pair: [f.homeId, f.awayId], weather: m.weather, weatherVersion: 1, windVersion: typeof WIND_DIRECTION_RULES !== 'undefined' && WIND_DIRECTION_RULES ? 1 : undefined, meteo: { pluie: m.pluie, vent: m.vent, chaleur: m.chaleur, terrain: m.terrain, sens: m.sens } };
     return { libelle: meteoLibelle(l), conseil: meteoConseilBase(l, l.meteo), ventDos: ventSensActif(l) ? [m.sens, 1 - m.sens] : null, pluie: m.pluie, chaleur: m.chaleur };
   }
+  const expire = (m, d) => m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7);
+  function debitDiscipline(s, clubId, amount) {
+    const title = 'Commission de discipline · amende';
+    if (clubId === s.club) {
+      ledgerEntry(title, -amount);
+      return;
+    }
+    // Au changement de club, la mobilité a déjà archivé le journal du club quitté.
+    s.clubs[clubId].cash -= amount;
+    const archive = s.managerMobility.archives.find(x => x.clubId === clubId);
+    if (archive) {
+      archive.ledger.unshift({ title, amount: -amount });
+      archive.ledger.length = Math.min(archive.ledger.length, 100);
+    }
+  }
+
+  function settleDiscipline(s, d) {
+    const st = s.clubMail;
+    if (!st) return;
+    const sx = TYPES.discipline?.seuils || {};
+    const mutation = s.managerMobility?.history?.at(-1);
+    const clubId = mutation?.arrivalSeason === s.season && mutation.departureSeason === st.memo.season ? mutation.fromClub : s.club;
+    for (const m of st.mails) {
+      if (m.type === 'discipline' && expire(m, d)) debitDiscipline(s, clubId, sx.amende || 5000);
+    }
+    for (const su of st.suites) {
+      // Une suite déjà rédigée attend seulement sa remise, y compris dans les sauvegardes antérieures.
+      if (su.type !== 'verdict_appel' || su.date > d || su.vars.verdict) continue;
+      const favorable = hash(su.key + ':' + clubId + ':appel') % 2 === 0;
+      const montant = sx.alourdie || 7500;
+      if (!favorable) debitDiscipline(s, clubId, montant);
+      su.vars.verdict = favorable ? 'Appel gagné : l’amende est annulée.' : 'Appel rejeté : l’amende est portée à ' + euros(montant) + ' €.';
+      const m = st.mails.find(x => x.id === su.key);
+      if (m) m.verdict = su.vars.verdict;
+    }
+  }
+
+  // Prise de poste dans un autre club (chasse du 12/12/2026) : les demandes encore « à répondre » concernent l'ancien
+  // club (ses joueurs, sa direction). Elles sont classées sans réponse, comme à leur échéance : aucun effet de réponse,
+  // l'amende d'une convocation de discipline restée sans suite revient à l'ancien club. Les suites prévues pour l'ancien
+  // club tombent (sauf le verdict d'un appel déjà formé, déjà porté à l'ancien club). Le courrier reste consultable.
+  // Journal d'avant la marque `courrierMutation` (worker.cjs, nativeAncienCourrierMutation) : boîte inchangée.
+  function quitterClub(s, ancien) {
+    const st = s?.clubMail;
+    if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true) return 0;
+    const sx = TYPES.discipline?.seuils || {};
+    let n = 0;
+    for (const m of st.mails) {
+      if (m.status !== 'nouveau') continue;
+      if (m.type === 'discipline' && s.clubs?.[ancien]) debitDiscipline(s, ancien, sx.amende || 5000);
+      m.status = 'classe';
+      n++;
+    }
+    if (Array.isArray(st.suites)) st.suites = st.suites.filter(su => su.type === 'verdict_appel');
+    return n;
+  }
+
   function receive(s, d) {
+    typeInjuries(s, d);
     const st = ensure(s), F = facts(s, d);
     // Première réception (nouvelle carrière, ancienne sauvegarde) : mémoire seule, aucun mail.
     const first = st.last === null;
-    for (const m of st.mails) if (m.status === 'nouveau' && d > shift(m.date, C.delaiReponse ?? 7)) m.status = 'classe';
+    // Une signature ne peut être annoncée qu'une fois tant que son dossier est conservé.
+    // Journée d'un journal écrit avant le lot : comme l'ancien moteur, seule la trace d'envoi compte.
+    const signatures = new Map(globalThis.nativeRejeuAncienneCloture ? [] : Object.values(s.affairesTransferts?.affaires || {})
+      .filter(a => a.sens === 'achat' && a.statut === 'conclu')
+      .map(a => ['affaire_signature' + (a.libre === true ? '_libre' : '') + ':sig:' + a.id, a.conclu]));
+    const annoncees = new Set((st.memo.signatures || []).filter(key => signatures.has(key)));
+    // Ancienne boîte : au dernier jour traité, la lettre et sa clé pouvaient déjà avoir été purgées.
+    const purgeAncienne = st.memo.signatures === undefined && st.last ? shift(st.last, -(C.memoire ?? 150)) : null;
+    for (const [key, conclu] of signatures) {
+      if (st.sent[key] || (purgeAncienne && conclu < purgeAncienne)) annoncees.add(key);
+    }
+    for (const m of st.mails) {
+      if (expire(m, d)) m.status = 'classe';
+      if (!m.affaire) continue;
+      const key = m.type + ':sig:' + m.affaire;
+      // Une ancienne boîte peut encore contenir la lettre dont la trace a déjà été élaguée.
+      if (signatures.has(key)) annoncees.add(key);
+    }
     const candidates = [];
     if (!first) {
       const context = clubVars(F);
-      for (const su of st.suites) if (su.date <= d) candidates.push({ type: su.type, key: su.key, vars: { ...su.vars, ...context }, player: su.player, suite: true });
-      st.suites = st.suites.filter(su => su.date > d);
+      for (const su of st.suites) {
+        if (su.date <= d && (su.type !== 'verdict_appel' || su.vars.verdict)) candidates.push({ type: su.type, key: su.key, vars: { ...su.vars, ...context }, player: su.player, suite: su });
+      }
+      st.suites = st.suites.filter(su => su.date > d || su.type === 'verdict_appel');
       for (const [type, t] of Object.entries(TYPES)) {
         const trigger = T[t.declencheur];
         if (!trigger || t.declencheur === 'suite') continue;
@@ -529,7 +1061,7 @@ function factory() {
       if (received >= (C.maxParJour ?? 3)) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
-      if (!c.suite && st.sent[key]) continue;
+      if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
       if (!c.suite && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
       // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
@@ -540,13 +1072,21 @@ function factory() {
       st.memo.lastF[c.type] = f;
       st.memo.lastType[c.type] = d;
       st.sent[key] = d;
+      if (signatures.has(key)) annoncees.add(key);
       counts[cat] = (counts[cat] || 0) + 1;
       if (c.player) players.add(c.player);
       received++;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      const versionCourrier = t.declencheur === 'ds_contrats' && contractRulesVersion() > 0 ? { contrats: 1 } : {};
+      st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...versionCourrier, vars: sanitize(c.vars || {}), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
+      if (c.suite?.type === 'verdict_appel') st.suites.splice(st.suites.indexOf(c.suite), 1);
+      // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
+      if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
     }
     remember(s, st, F);
     st.memo.season = s.season;
+    armerBilan(s, st);
+    // Créée à la première signature annoncée seulement : sans elle, la boîte reste celle de l'ancien moteur.
+    if (!globalThis.nativeRejeuAncienneCloture && (annoncees.size || st.memo.signatures !== undefined)) st.memo.signatures = [...annoncees];
     // Mémoire bornée : sujets récents, boîte plafonnée (les demandes en attente restent).
     const horizon = shift(d, -(C.memoire ?? 150));
     for (const [k, v] of Object.entries(st.sent)) if (v < horizon) delete st.sent[k];
@@ -561,14 +1101,130 @@ function factory() {
   }
 
   // ------------------------------------------------------------------ affichage
-  const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => vars[k] === undefined ? '' : String(vars[k]));
+  // {poste_bas} se déduit du poste au rendu : vaut aussi pour les courriers déjà enregistrés.
+  const fill = (template, vars) => String(template || '').replace(/\{([^}]+)\}/g, (_, k) => k === 'poste_bas' ? String(vars.poste ?? '').toLowerCase() : vars[k] === undefined ? '' : String(vars[k]));
+  const pluriel = n => Number(n) > 1 ? 's' : '';
+  const accorderListe = liste => String(liste ?? '').replace(/( et (\d+) autre)\(s\)$/, (_, texte, n) => texte + pluriel(n));
+  // Commotion : la date du protocole fait foi partout (bulletin, bilan d'infirmerie, dossier). Tout ce qui suit ne
+  // touche qu'au texte affiché : le courrier enregistré, la disponibilité et les tirages restent tels quels.
+  const commotionDe = m => {
+    const hist = typeof S !== 'undefined' && m.player ? S?.clubs?.[S.club]?.players?.find(p => p.id === m.player)?.commotion?.hist : null;
+    return (hist || []).find(h => h.date <= m.date && (m.date < h.retour || m.date <= shift(h.date, 12))) || null;
+  };
+  // Listes d'absents (bilan du kiné, infirmerie du bulletin) : le commotionné y est daté par son protocole au lieu des
+  // semaines. Passé le retour, seule une entrée qui dit encore « commotion » est reprise (autre blessure sinon).
+  function listeCommotion(liste, m) {
+    let out = String(liste ?? '');
+    for (const p of (typeof S !== 'undefined' && S?.clubs?.[S.club]?.players) || []) {
+      if (!p.commotion?.hist) continue;
+      const h = commotionDe({ player: p.id, date: m.date }), debut = p.name + ' (', i = out.indexOf(debut);
+      if (!h || i < 0) continue;
+      // Le type de blessure qui précède la durée peut porter ses propres parenthèses.
+      const de = i + debut.length, x = /^((?:(?:[^()]|\([^()]*\))*?, )?)\d+ sem\.(?=\))/.exec(out.slice(de));
+      if (!x || (m.date >= h.retour && !/commotion/i.test(x[1]))) continue;
+      out = out.slice(0, de) + x[1] + 'retour ' + shortDate(h.retour) + out.slice(de + x[0].length);
+    }
+    return out;
+  }
+  // Effet sur la prochaine rencontre, redit avec la date du protocole.
+  function impactCommotion(texte, retour) {
+    const x = /contre (.+) \((\d{2})\/(\d{2})\)/.exec(String(texte || ''));
+    if (!x) return texte;
+    const ecart = Number(x[3]) - Number(retour.slice(5, 7)), annee = Number(retour.slice(0, 4)) + (ecart < -6 ? 1 : ecart > 6 ? -1 : 0);
+    const match = annee + '-' + x[3] + '-' + x[2];
+    return match < retour ? 'Il manquera le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ') : prévois son remplaçant dans la composition.' : 'Il devrait être rétabli pour le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ').';
+  }
   function render(m) {
     const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
-    return { sujet: fill(form.sujet, m.vars), corps: fill(form.corps, m.vars), expediteur: fill(t.expediteur, m.vars) };
+    // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
+    let vars = m.vars, ligueId;
+    if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
+      const ligue = String(vars.ligue || 'ton championnat');
+      ligueId = Object.hasOwn(nativeClubMailQuotasPublics, vars.ligue_id) ? vars.ligue_id
+        : Object.keys(nativeClubMailLiguesQuota).find(id => nativeClubMailLiguesQuota[id] === ligue) ?? ancien(nativeClubMailAnciens.ligues, ligue);
+      const deLigue = ligueId ? nativeClubMailQuotasPublics[ligueId]
+        : ligue.startsWith('le ') ? 'du ' + ligue.slice(3) : 'de ' + ligue;
+      const moyenneTexte = String(vars.moyenne ?? '').trim();
+      const moyenne = Number(moyenneTexte.replace(',', '.'));
+      vars = { ...vars, ligue: ligueId ? nativeClubMailLiguesQuota[ligueId] : ligue, de_ligue: deLigue,
+        points_s: pluriel(vars.points), feuilles_s: pluriel(vars.feuilles),
+        joueurs_selectionnables: moyenne < 2 ? 'joueur sélectionnable' : 'joueurs sélectionnables' };
+      if (m.type === 'quota_amende') {
+        const feuilles = String(vars.feuilles ?? '').trim();
+        vars.sur_feuilles = feuilles ? ` sur ${feuilles} journée${vars.feuilles_s}` : '';
+        vars.bilan_eqp = fill(moyenneTexte ? form.bilan : form.bilan_sans_moyenne, vars);
+      }
+    } else if (m.type === 'tirage') {
+      const coupe = ancien(nativeClubMailAnciens.coupes, vars.competition);
+      if (coupe) vars = { ...vars, competition: nativeClubMailCoupes[coupe] };
+    } else if (['kine_bilan', 'contrats'].includes(m.type)) {
+      vars = { ...vars, n_s: pluriel(vars.n), arrivent: Number(vars.n) === 1 ? 'arrive' : 'arrivent', liste: accorderListe(m.type === 'kine_bilan' ? listeCommotion(vars.liste, m) : vars.liste) };
+    } else if (m.type === 'blessure') {
+      vars = { ...vars, infirmerie: accorderListe(listeCommotion(vars.infirmerie, m)) };
+      const h = commotionDe(m);
+      if (h) vars = { ...vars, retour: shortDate(h.retour), duree: daysBetweenIso(h.date, h.retour) + ' jours', impact: impactCommotion(vars.impact, h.retour) };
+    } else if (m.type === 'tests_physiques') {
+      vars = { ...vars, charges_s: pluriel(vars.chargés) };
+    } else if (m.type === 'recruteur') {
+      const suffixe = pluriel(vars.n);
+      vars = { ...vars, n_s: suffixe, profils_notes: suffixe ? 'Les autres profils, avec mes notes de match, sont dans Recrutement.' : 'Mes notes de match sont dans Recrutement.' };
+    } else if (m.type === 'sponsor') {
+      const bilan = String(vars.bilan ?? '').replace(/^(\d+) victoire\(s\)(?= sur les )/, (_, n) => n + ' victoire' + pluriel(n));
+      vars = { ...vars, bilan };
+    } else if (m.type === 'surcharge' || m.type === 'temps_de_jeu') {
+      vars = { ...vars, minutes_s: pluriel(vars.minutes) };
+    } else if (m.type === 'entraineur_avants') {
+      vars = { ...vars, melees_s: pluriel(vars.melees), touches_s: pluriel(vars.touches) };
+    } else if (m.type === 'rapport_centre') {
+      const seul = Number(vars.n) === 1;
+      vars = { ...vars, n_s: pluriel(vars.n), prometteurs: seul ? 'Le plus prometteur' : 'Les plus prometteurs',
+        entrainement_centre: seul ? 'Il s’entraîne bien et commence' : "Ils s'entraînent bien et commencent" };
+    } else if (m.type === 'ds_staff') {
+      const resume = String(vars.resume ?? '').replace(/^1 signature n’ont pas pu se faire, faute de moyens\.$/m, '1 signature n’a pas pu se faire, faute de moyens.');
+      vars = { ...vars, resume };
+    } else if (m.type === 'pret_actionnaire') {
+      vars = { ...vars, saisons_s: pluriel(vars.saisons) };
+    } else if (m.type === 'proprietaire_arrivee') {
+      const ancien = String(vars.ancien ?? '').trim();
+      vars = { ...vars,
+        de_ancien: ancien ? (ancien === 'association' ? ' de l’association' : ' du ' + ancien) : '',
+        a_ancien: ancien ? (ancien === 'association' ? ' à l’association' : ' au ' + ancien) : '' };
+    } else if (m.type === 'proprietaire_depart') {
+      const nouveau = vars.nouveau ?? '';
+      vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
+    } else if (m.type === 'doublon') {
+      const seul = Number(vars.n) === 1;
+      const titulaires = Number(vars.titulaires);
+      const nations = vars.nations;
+      const depart = seul ? 'Il part' : 'Ils partent';
+      const selection = nations && nations !== 'leur sélection'
+        ? `${depart} en sélection (${nations})`
+        : seul ? 'Il rejoint sa sélection' : 'Ils rejoignent leur sélection';
+      vars = { ...vars, internationaux_manquent: seul ? 'international manque' : 'internationaux manquent',
+        joueurs_absents: seul ? 'joueur' : 'joueurs', joueurs_partis: seul ? 'joueur parti' : 'joueurs partis',
+        partent_en_selection: selection,
+        dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
+        dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
+    }
+    const modele = m.contrats || !form.corpsBase ? form.corps : form.corpsBase;
+    let corps = fill(typeof accordCourrier === 'function' ? accordCourrier(modele) : modele, vars);
+    // Courrier en liste (mercato) : puces et titres vides retirés.
+    // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
+    if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
+    return { sujet: fill(form.sujet, vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars), ligueId };
+  }
+  // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
+  function agentDuMail(m) {
+    if (m.type !== 'agent' || typeof m.player !== 'string' || typeof agentJoueurId !== 'function' || typeof agentJoueur !== 'function') return null;
+    const id = agentJoueurId(m.player), a = id ? agentJoueur(id) : null;
+    return a ? { id, nom: a.nom, agence: a.agence } : null;
   }
   const SIGN = n => (n > 0 ? '+' : '−') + Math.abs(n);
-  function effectText(e) {
-    const out = [];
+  function effectText(e, p = null, d = null, mail = null) {
+    const out = [], med = medicalEffects(e, p);
+    if (med.rechute) out.push('Risque de rechute ' + SIGN(med.rechute.after - med.rechute.before) + ' (' + med.rechute.after + ' %)');
+    // En protocole commotion, aucune réponse ne déplace le retour : ne pas annoncer une autre date.
+    if (med.retour && !p?.commotion?.protocole) { const n = Math.abs(med.retour.delta); out.push('Retour ' + (med.retour.delta < 0 ? 'avancé' : 'retardé') + (date(d) ? ' au ' + shortDate(shift(d, med.retour.weeks * 7)) : n > 1 ? ' de ' + n + ' semaines' : " d'une semaine")); }
     const gauge = { moral: 'Moral', confiance: 'Confiance de la direction', supporters: 'Supporters', medias: 'Médias', pression: 'Pression', satisfaction: 'Satisfaction', fatigue: 'Charge', condition: 'Condition' };
     for (const [k, l] of Object.entries(gauge)) if (Number.isFinite(e[k]) && e[k]) out.push(l + ' ' + SIGN(e[k]));
     if (e.plan) out.push('Charge individuelle : ' + (PLAN_LABELS[e.plan] || e.plan));
@@ -578,31 +1234,64 @@ function factory() {
     if (e.promouvoir) out.push('Premier contrat professionnel');
     if (Number.isFinite(e.caisse) && e.caisse) out.push((e.caisse > 0 ? 'Recette ' : 'Coût ') + euros(Math.abs(e.caisse)) + ' €');
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; out.push('Frais ' + euros(sx.frais || 1500) + ' € ; amende annulée ou portée à ' + euros(sx.alourdie || 7500) + ' €'); }
+    if (e.doublon) out.push({ rotation: 'Cadres fatigués en récupération jusqu’au match', forte: 'Meilleure feuille possible', jeunes: 'Jeunes du centre : premier contrat professionnel' }[e.doublon] || e.doublon);
+    if (e.repos_liste) out.push({ reposer: 'Il sort de la feuille', amenagement: 'Accord possible, pas garanti', ignorer: 'Relation avec la fédération −3' }[e.repos_liste] || e.repos_liste);
     if (e.orientation) out.push('Investissements : ' + (ORIENTATION_LABELS[e.orientation] || e.orientation));
+    if (e.pret === 'vendre') out.push('Vente immédiate, prix affecté au remboursement');
+    if (e.pret === 'accepter') out.push('Remboursement sur plusieurs saisons');
+    if (e.a2r === 'apport') out.push('Demande d’apport au propriétaire');
+    if (e.a2r === 'appel') out.push('Frais ' + euros(typeof nativeA2R !== 'undefined' ? nativeA2R.APPEL.frais : 15000) + ' € ; mesure allégée si l’appel est gagné');
+    if (e.reprise === 'lister') out.push('Joueurs désignés proposés aux autres clubs');
+    if (e.reprise === 'confier') out.push('Le président vend sans attendre');
+    if (e.reprise === 'delai') out.push('Deux semaines de plus');
     if (e.suite) out.push('Suite dans ' + e.suite.jours + ' jours');
+    if (e.specialiste) out.push('Retour possible au 7e jour, sans garantie');
     if (e.contratDS === 'annuler') out.push('Il partira à la fin de son contrat ; prime remboursée');
-    if (e.contratDS === 'forcer') out.push('Prolongation au salaire demandé');
+    if (e.contratDS === 'forcer') {
+      if (mail && !mail.contrats) out.push('Prolongation au salaire demandé');
+      else out.push(p && typeof dsContratsSalaireDemande === 'function' ? 'Prolongation à ' + money(dsContratsSalaireDemande(p)) + ' par semaine' : 'Prolongation');
+    }
     if (e.consigneDS) out.push('Consigne : ' + ({ econome: 'économe', jeunes: 'miser sur les jeunes', equilibre: 'équilibre' }[e.consigneDS] || e.consigneDS));
     return out.join(' · ');
   }
   // Raison pour laquelle une réponse n'est pas possible aujourd'hui ('' : possible).
   function unavailable(s, m, r) {
-    if (!s || s.live || s.phase === 'ended') return 'Indisponible pendant un match ou après la saison.';
+    // Match terminé et résultat confirmé (calendrier journalier : S.live reste jusqu'à la clôture de la semaine) : on répond.
+    if (!s || (s.live && !(s.live.finished && s.worldMode?.resultConfirmed)) || s.phase === 'ended') return 'Indisponible pendant un match ou après la saison.';
+    // « Le recevoir » (conversation en tête à tête, conversations.cjs) : réponse posée par la conversation elle-même, une fois finie.
+    if (r.conversation) { const conv = typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('conversations'); if (!conv?.courrierTenu?.(s, m.id)) return 'Reçois-le d’abord en tête à tête.'; }
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null;
-    const playerEffects = ['satisfaction', 'fatigue', 'condition', 'plan', 'promesse'].some(k => e[k] !== undefined);
+    const playerEffects = ['satisfaction', 'fatigue', 'condition', 'plan', 'promesse', 'rechute', 'retour', 'specialiste'].some(k => e[k] !== undefined);
     if (playerEffects && !p) return 'Ce joueur ne fait plus partie de l’effectif.';
     if ((e.entrainement || e.focus) && s.trained) return 'La séance de la semaine est déjà faite.';
     if (e.focus && s.collectivePrepVersion !== 1) return 'Préparation collective indisponible.';
     if (Number.isFinite(e.caisse) && e.caisse < 0 && (club.cash ?? 0) < -e.caisse) return 'Trésorerie insuffisante.';
+    if (e.doublon || e.repos_liste) {
+      if (typeof nativeSystems === 'undefined') return 'Indisponible.';
+      const raison = nativeSystems.domain('doublons').refus(s, m, e.doublon || e.repos_liste);
+      if (raison) return raison;
+    }
     if (e.orientation && !(typeof investCourrier === 'function' && investCourrier())) return 'La répartition de cette saison est déjà arrêtée.';
+    if (e.pret === 'vendre') { const raison = typeof pretVenteRefus === 'function' ? pretVenteRefus() : 'Vente impossible.'; if (raison) return raison; }
+    if (e.pret === 'accepter' && !(typeof pretCourrier === 'function' && pretCourrier())) return 'Le président a déjà tranché.';
+    if (e.a2r) { if (typeof a2rRefus !== 'function') return 'Décision de l’A2R indisponible.'; const raison = a2rRefus(e.a2r); if (raison) return raison; }
+    if (e.reprise) { if (typeof repriseRefus !== 'function') return 'Le président a déjà tranché.'; const raison = repriseRefus(e.reprise); if (raison) return raison; }
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; if ((club.cash ?? 0) < (sx.frais || 1500) + (sx.alourdie || 7500)) return 'Trésorerie insuffisante pour un appel.'; }
+    // Promesse : makePlayingPromise la refuse tant que le match de la semaine n'est pas clos (S.live), même confirmé.
     if (e.promesse) {
+      // makePlayingPromise refuse tant que le match reste ouvert (résultat confirmé, journée pas encore close).
+      if (s.live) return 'Promesse possible une fois la journée close.';
       if (typeof satisfactionActive !== 'function' || !satisfactionActive() || s.phase !== 'league' || s.round > 23 || Object.keys(s.economy?.talks || {}).length || p.injury || p.satisfaction?.promise) return 'Promesse impossible : phase régulière, joueur apte et sans promesse en cours.';
     }
     if (e.contratDS || e.consigneDS) {
       if (typeof dsContratsRefus !== 'function') return 'Le directeur sportif ne gère pas les contrats.';
       const raison = dsContratsRefus(e.contratDS || e.consigneDS, m.player);
       if (raison) return raison;
+    }
+    if (e.specialiste) {
+      const prot = p ? commotionApi()?.protocol(p) : null;
+      if (!prot) return 'Il a terminé son protocole commotion.';
+      if (prot.exception !== 'possible') return prot.exception === 'non' ? 'L’exception à 7 jours n’est pas ouverte : 12 jours de repos.' : 'Le spécialiste a déjà rendu son avis.';
     }
     if (e.promouvoir) {
       const y = (s.development?.academy || []).find(x => x.id === m.player);
@@ -612,34 +1301,194 @@ function factory() {
     return '';
   }
 
+  // Nature d'un type de courrier (club-mail.json) et rang d'importance dans la journée : réponse attendue d'abord,
+  // puis information, puis routine ; à nature égale, la priorité du type (plus petite = plus importante).
+  // Repli pour un type encore écrit avec l'ancien drapeau `arret` (branche antérieure) : arret → action, sinon routine.
+  function nature(type) { const t = TYPES[type] || {}, n = t.nature; return n === 'action' || n === 'info' || n === 'routine' ? n : t.arret ? 'action' : 'routine'; }
+  function rang(type) { return ({ action: 3, info: 2, routine: 1 })[nature(type)] * 1000 - Math.min(999, TYPES[type]?.priorite ?? 99); }
+
+  // ------------------------------------------------------------------ délégation à l'adjoint (Léo, 23/11/2026)
+  // « Déléguer » (choix `deleguer` de `club_mail_reply`) : Gabi répond à la place du manager avec une des réponses du
+  // mail. Choix déterministe (aucun tirage, rejoué à l'identique par le journal) parmi les réponses possibles
+  // aujourd'hui qui n'ouvrent pas un écran : chaque réponse est notée selon ses effets et le contexte (moral du groupe,
+  // confiance de la direction, trésorerie, charge, satisfaction et rechute du joueur, fatigue de l'effectif). Gabi est
+  // prudent : pas de dépense qui pèse sur la caisse, pas de promesse ni de décision de structure (vente, appel, A2R,
+  // contrats, promotion, consignes) quand une réponse plus sage existe. À égalité, la première réponse du type.
+  // Aucune réponse possible hors écran (commotion : l'infirmerie décide) : pas de délégation.
+  const DELEGUER = 'deleguer';
+  const fatigueJoueur = p => Number(p?.physicalLoad?.fatigue) || 0;
+  function contexteAdjoint(s, m) {
+    const club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) || null : null;
+    const charges = club.players.map(fatigueJoueur);
+    return { p, moral: s.morale ?? 70, confiance: s.trust ?? 50, caisse: Math.max(0, club.cash ?? 0),
+      fatigue: p ? fatigueJoueur(p) : 0, effectif: charges.length ? charges.reduce((a, b) => a + b, 0) / charges.length : 0,
+      satisfaction: p?.satisfaction?.score ?? 65, focus: s.collectiveFocus ?? null };
+  }
+  // Note d'une réponse pour l'adjoint (plus haute = préférée).
+  function noteAdjoint(x, r) {
+    const e = r.effets || {};
+    let n = 0;
+    const cout = euros => euros / 4000 + 30 * euros / Math.max(x.caisse, 1000);
+    if (Number.isFinite(e.moral)) n += e.moral * (x.moral < 55 ? 4.5 : 3);
+    if (Number.isFinite(e.confiance)) n += e.confiance * (x.confiance < 40 ? 4 : 2);
+    if (Number.isFinite(e.supporters)) n += e.supporters * 1.5;
+    if (Number.isFinite(e.medias)) n += e.medias;
+    if (Number.isFinite(e.pression)) n -= e.pression * 1.5;
+    if (Number.isFinite(e.satisfaction)) n += e.satisfaction * (x.satisfaction < 50 ? 1.5 : 1);
+    if (Number.isFinite(e.fatigue)) n -= e.fatigue * (x.fatigue >= 60 ? 0.6 : 0.25);
+    if (Number.isFinite(e.condition)) n += e.condition * 0.3;
+    const med = medicalEffects(e, x.p);
+    if (med.rechute) n -= (med.rechute.after - med.rechute.before) * 0.5;
+    if (med.retour) n -= med.retour.delta * 2;
+    // Charge individuelle : besoin de repos selon la fatigue du joueur ; jamais de pleine charge pour un joueur qui
+    // relève de blessure (risque de rechute en cours).
+    const besoin = (x.fatigue - 45) / 10;
+    if (e.plan === 'repos') n += 2 * besoin - 0.5;
+    if (e.plan === 'normal') n += Math.max(0.5, 0.5 + besoin * 0.5);
+    if (e.plan === 'collective' || e.plan === 'intense') n -= 2 + Math.max(0, besoin) + (Number(x.p?.injuryRelapse) > 0 ? 2 : 0);
+    // Séance collective selon la fatigue moyenne de l'effectif.
+    if (e.entrainement === 'repos') n += (x.effectif - 35) / 5;
+    if (e.entrainement === 'intense') n += (25 - x.effectif) / 5 - 1;
+    if (e.focus) n += e.focus === x.focus ? 0 : 0.5;
+    if (Number.isFinite(e.caisse) && e.caisse < 0) n -= cout(-e.caisse);
+    if (Number.isFinite(e.caisse) && e.caisse > 0) n += e.caisse / 4000 * (x.caisse < 200000 ? 2 : 1);
+    if (e.appel) { const sx = TYPES.discipline?.seuils || {}; n -= cout((sx.frais || 1500) + (sx.alourdie || 7500) / 2); }
+    if (e.suite && !e.appel) n += 1;
+    if (e.promesse) n += x.satisfaction < 45 ? 2 : -2;
+    if (e.promouvoir) n -= 1;
+    if (e.pret === 'vendre') n -= 6;
+    if (e.contratDS) n -= 3;
+    if (e.consigneDS) n -= 3;
+    if (e.a2r === 'appel') n -= 3;
+    if (e.repos_liste === 'ignorer') n -= 3;
+    return Math.round(n * 1000);
+  }
+  // Réponse que Gabi donnerait aujourd'hui (objet de club-mail.json) ou null ; `dispo(r)` : vrai si possible.
+  function adjoint(s, m, dispo = r => !unavailable(s, m, r)) {
+    if (!s || !m || m.status !== 'nouveau') return null;
+    const options = (TYPES[m.type]?.reponses || []).filter(r => !r.ouvrir && dispo(r));
+    if (!options.length) return null;
+    const x = contexteAdjoint(s, m);
+    let best = null, top = -Infinity;
+    for (const r of options) { const n = noteAdjoint(x, r); if (n > top) { top = n; best = r; } }
+    return best;
+  }
+  // Famille d'une réponse pour l'interface (couleur et pictogramme) : effet favorable dominant, sinon coût, attente,
+  // refus ou rien. Ordre : écran, soin, effort, jeu, promesse, direction, compétition, argent, presse, groupe.
+  function genre(r) {
+    const e = r.effets || {}, pos = k => Number.isFinite(e[k]) && e[k] > 0;
+    if (r.ouvrir) return 'ecran';
+    if (e.specialiste || e.plan === 'repos' || e.plan === 'normal' || e.entrainement === 'repos' || (Number.isFinite(e.fatigue) && e.fatigue < 0) || (Number.isFinite(e.rechute) && e.rechute < 0)) return 'soin';
+    if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
+    if (e.focus) return 'jeu';
+    if (e.promesse) return 'promesse';
+    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
+    if (e.doublon || e.repos_liste) return 'competition';
+    if (pos('caisse')) return 'argent';
+    if (pos('medias') || pos('supporters')) return 'presse';
+    if (pos('moral') || pos('satisfaction') || pos('condition')) return 'groupe';
+    if ((Number.isFinite(e.caisse) && e.caisse < 0) || e.appel) return 'argent';
+    if (e.suite) return 'attente';
+    if (['moral', 'satisfaction', 'medias', 'supporters', 'confiance'].some(k => Number.isFinite(e[k]) && e[k] < 0)) return 'refus';
+    return 'neutre';
+  }
+
+  // Commotion d'un amical : le courrier du club ne tourne qu'à l'ouverture du calendrier, souvent après la fin du
+  // protocole. Le courrier du médecin est alors composé à l'affichage, jamais enregistré (rejeu inchangé).
+  function medecinPreparation() {
+    const s = typeof S === 'undefined' ? null : S, c = commotionApi(), t = TYPES.commotion;
+    const matchs = s?.reprise?.amicaux?.matchs;
+    if (!c || !t || !Array.isArray(matchs)) return [];
+    const auj = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s);
+    const out = [];
+    for (const match of matchs) for (const b of match.r?.blesses || []) {
+      if (!b.commotion) continue;
+      const p = s.clubs[s.club]?.players?.find(x => x.id === b.id), h = p?.commotion?.hist?.find(x => x.date === match.date);
+      if (!h) continue;
+      const cle = p.id + ':' + h.date, st = s.clubMail;
+      if (st?.sent?.['commotion:' + cle] || st?.sent?.['commotion_exception:' + cle] || st?.mails?.some(m => String(m.type).startsWith('commotion') && m.player === p.id && m.vars?.match === shortDate(h.date))) continue;
+      const prot = c.protocol(p)?.date === h.date ? c.protocol(p) : null;
+      const jour = shift(h.date, 1);
+      const m = { type: 'commotion', f: 2, player: p.id, date: date(auj) && auj < jour ? auj : jour,
+        vars: { ...playerVars(p), match: shortDate(h.date), retour: shortDate(h.retour), jours: daysBetweenIso(h.date, h.retour), motif: prot ? c.MOTIFS[prot.critere] : 'commotion confirmée', antecedents: '' } };
+      const r = render(m), cat = D.categories?.[t.categorie] || {};
+      out.push({ id: 'med-' + (hash(cle) % 100000), type: m.type, date: m.date, categorie: t.categorie, categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
+        arret: false, nature: 'info', importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: p.id, club: null, affaireId: null, status: 'info', choice: null, resultat: null, reponses: [], delegue: false, reponse: null });
+    }
+    return out;
+  }
   function project() {
-    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: [], reponses: {}, attente: 0 };
-    const st = S.clubMail, list = st.mails.slice(-(C.projection ?? 80)).reverse();
+    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
+    const st = S.clubMail, list = sansAdieuxAnnules(S, st.mails.slice(-(C.projection ?? 80))).reverse();
     const reponses = {};
     for (const m of st.mails) if (m.choice) reponses[m.id] = m.choice;
-    return {
+    const medecin = medecinPreparation();
+    const projection = {
       mails: list.map(m => {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
-        return { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-          arret: !!t.arret, ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, status: m.status, choice: m.choice, resultat: chosen ? (m.verdict ? chosen.resultat + ' ' + m.verdict : chosen.resultat) : null,
-          reponses: m.status === 'nouveau' ? (t.reponses || []).map(x => { const raison = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}), disponible: !raison, raison, ouvrir: !!x.ouvrir }; }) : [] };
+        const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
+          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
+          reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
+        if (r.ligueId) mail.ligueId = r.ligueId;
+        if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
+        const agent = agentDuMail(m);
+        if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
+        // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
+        if (m.type === 'doublon' && typeof nativeSemaineDoublon !== 'undefined' && nativeSemaineDoublon === true) {
+          mail.ecran = 'doublon';
+          mail.corps = String(mail.corps).split(String.fromCharCode(10, 10))[0];
+          if (m.status === 'nouveau') return mail;
+        }
+        if (m.status !== 'nouveau') return mail;
+        const raisons = {};
+        // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.
+        mail.reponses = (t.reponses || []).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
+        // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
+        mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
+        return mail;
       }),
       reponses, attente: st.mails.filter(m => m.status === 'nouveau').length,
+      // Mails auxquels Gabi a répondu (délégation) : affichage « Gabi a répondu », retouché dès le clic par l'interface.
+      delegues: Object.fromEntries(st.mails.filter(m => m.delegue === true).map(m => [m.id, true])),
+      blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])),
     };
+    // Du plus récent au plus ancien, comme la boîte.
+    if (medecin.length) projection.mails = [...projection.mails, ...medecin].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return projection;
   }
 
-  // Mails du jour qui arrêtent « Continuer » (continuer.cjs) : au plus `arretsParJour`, par priorité.
+  // Courrier du jour vu par « Continuer » (continuer.cjs), le plus important d'abord, avec sa nature (décision de
+  // Léo, 18/11/2026) : « action » arrête l'avance à lui seul, « info » est rangé dans l'arrêt d'info du jour,
+  // « routine » n'arrête jamais à lui seul. Tous restent en Réception, lisibles et avec leurs réponses.
   function stops(s) {
     if (!s || !obj(s.clubMail) || !world(s)) return [];
     const d = todayOf(s);
-    return s.clubMail.mails.filter(m => m.date === d && TYPES[m.type]?.arret && m.status === 'nouveau')
-      .sort((a, b) => (TYPES[a.type].priorite ?? 99) - (TYPES[b.type].priorite ?? 99))
-      .slice(0, C.arretsParJour ?? 2)
-      .map(m => { const r = render(m); return { id: m.id, type: m.type, sujet: r.sujet, expediteur: r.expediteur, ecran: TYPES[m.type].ecran || 'Bureau', joueur: m.player }; });
+    return s.clubMail.mails.filter(m => m.date === d && TYPES[m.type] && m.status === 'nouveau')
+      .sort((a, b) => rang(b.type) - rang(a.type) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map(m => { const r = render(m); return { id: m.id, type: m.type, nature: nature(m.type), priorite: TYPES[m.type].priorite ?? 99, sujet: r.sujet, expediteur: r.expediteur, ecran: TYPES[m.type].ecran || 'Bureau', joueur: m.player }; });
   }
 
-  // ------------------------------------------------------------------ réponse du manager (seul effet sur le monde)
+  // Courriers arrivés après `depuis` (fenêtre Traitement de « Continuer », tranches partielles sans modèle) : liste
+  // légère, lue sans projection ni écriture ni tirage (render est un simple remplissage de textes), les plus récents
+  // d'abord, au plus `max`.
+  function recus(s, depuis, max = 30) {
+    if (!s || !obj(s.clubMail) || !Array.isArray(s.clubMail.mails) || !date(depuis)) return [];
+    const out = [];
+    for (let i = s.clubMail.mails.length - 1; i >= 0 && out.length < max; i--) {
+      const m = s.clubMail.mails[i];
+      if (!m || !(m.date > depuis) || !TYPES[m.type]) continue;
+      const t = TYPES[m.type], r = render(m), cat = D.categories?.[t.categorie] || {};
+      // Expéditeur à illustrer (visage du joueur, blason du club, agent) : mêmes champs que project().
+      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null };
+      const agent = agentDuMail(m);
+      if (agent) c.agent = agent.id;
+      out.push(c);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ réponse du manager
   function apply(s, m, r) {
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null, d = todayOf(s) || m.date;
     if (Number.isFinite(e.moral)) s.morale = clampN((s.morale ?? 70) + e.moral, 25, 98);
@@ -649,21 +1498,36 @@ function factory() {
     if (p && Number.isFinite(e.satisfaction) && typeof ensureSatisfaction === 'function') { const st = ensureSatisfaction(p); if (st) st.score = clampN(st.score + e.satisfaction, 20, 95); }
     if (p && Number.isFinite(e.fatigue) && typeof ensurePhysicalLoad === 'function') { const l = ensurePhysicalLoad(p); l.fatigue = clampN(Math.round(l.fatigue + e.fatigue), 0, 100); }
     if (p && Number.isFinite(e.condition)) p.condition = clampN(p.condition + e.condition, 0, 100);
-    if (p && e.plan && typeof ensurePhysicalLoad === 'function') ensurePhysicalLoad(p).plan = e.plan;
+    if (p && e.plan && typeof setPhysicalPlan === 'function') setPhysicalPlan(p, e.plan);
+    const med = medicalEffects(e, p);
+    if (med.rechute) p.injuryRelapse = med.rechute.after;
+    if (med.retour) p.injury = med.retour.weeks;
     if (e.entrainement) s.training = e.entrainement;
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
-    if (e.contratDS) check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
-    if (e.consigneDS) check(dsContratsAction(e.consigneDS, m.player) === true, 'consigne refusée');
-    if (e.orientation) check(investOrienter(e.orientation) === true, 'répartition refusée');
-    if (Number.isFinite(e.caisse) && e.caisse) ledgerEntry('Courrier · ' + render(m).sujet.slice(0, 60), e.caisse);
-    if (e.appel) {
-      const sx = TYPES.discipline?.seuils || {}, favorable = hash(m.id + ':' + s.club + ':appel') % 2 === 0;
-      ledgerEntry('Commission de discipline · frais d’appel', -(sx.frais || 1500));
-      if (!favorable) ledgerEntry('Commission de discipline · amende', -(sx.alourdie || 7500));
-      m.verdict = favorable ? 'Appel gagné : l’amende est annulée.' : 'Appel rejeté : l’amende est portée à ' + euros(sx.alourdie || 7500) + ' €.';
+    if (e.contratDS) {
+      check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
+      if (e.contratDS === 'forcer' && !dsContratsHistorique()) {
+        m.verdict = 'À ' + nativeProlongations.conditionsSignature(dsContratsSalaireSuivant(p)) + '.';
+      }
     }
+    if (e.consigneDS) check(dsContratsAction(e.consigneDS, m.player) === true, 'consigne refusée');
+    if (e.doublon || e.repos_liste) m.verdict = String(nativeSystems.domain('doublons').agir(s, m, e.doublon || e.repos_liste)).slice(0, 190);
+    if (e.orientation) check(investOrienter(e.orientation) === true, 'répartition refusée');
+    if (e.pret) {
+      check(pretRepondre(e.pret) === true, 'réponse au prêt refusée');
+      if (e.pret === 'vendre' && typeof pretVerdictVente === 'function') { const v = pretVerdictVente(); if (v) m.verdict = v; }
+    }
+    if (e.a2r) { const r = a2rAction(e.a2r); check(!!r && r.ok, r?.raison || 'réponse refusée'); if (r.verdict) m.verdict = r.verdict; }
+    if (e.reprise) { const r = repriseAction(e.reprise); check(!!r && r.ok, r?.raison || 'réponse refusée'); if (r.verdict) m.verdict = r.verdict; }
+    if (e.specialiste) {
+      const avis = commotionApi()?.specialistReview(s, p);
+      check(!!avis, 'avis du spécialiste indisponible');
+      m.verdict = avis.favorable ? 'Avis favorable du spécialiste indépendant : il pourra rejouer dès le ' + shortDate(avis.retour) + ' (7e jour).' : 'Avis défavorable du spécialiste indépendant : il observera les 12 jours, retour possible le ' + shortDate(avis.retour) + '.';
+    }
+    if (Number.isFinite(e.caisse) && e.caisse) ledgerEntry('Courrier · ' + render(m).sujet.slice(0, 60), e.caisse);
+    if (e.appel) ledgerEntry('Commission de discipline · frais d’appel', -(TYPES.discipline?.seuils?.frais || 1500));
     if (e.suite && TYPES[e.suite.type]) {
       const vars = { ...m.vars };
       if (e.suite.type === 'rapport_agent') {
@@ -673,12 +1537,18 @@ function factory() {
         vars.potentiel = q ? Math.round((Number(q.dev?.potential) || q.rating) / 5) * 5 : '?';
         vars.avis = !q ? 'Il n’est plus disponible sur le marché.' : q.rating >= median + 3 ? 'Il serait un vrai renfort pour nous.' : q.rating >= median - 2 ? 'Un joueur de rotation correct, sans plus.' : 'Pas au niveau de notre effectif, à mon avis.';
       }
-      if (e.suite.type === 'verdict_appel') vars.verdict = m.verdict || '';
-      s.clubMail.suites.push({ type: e.suite.type, key: m.id, date: shift(d, e.suite.jours), player: m.player, vars: sanitize(vars) });
-      s.clubMail.suites = s.clubMail.suites.slice(-20);
+      const suites = s.clubMail.suites;
+      suites.push({ type: e.suite.type, key: m.id, date: shift(d, e.suite.jours), player: m.player, vars: sanitize(vars) });
+      const ordinaires = suites.filter(su => su.type !== 'verdict_appel');
+      if (ordinaires.length > MAX_SUITES_ORDINAIRES) suites.splice(suites.indexOf(ordinaires[0]), 1);
     }
   }
 
+  function resultatReponse(m, r) {
+    // resultatVerdict : confirmation propre à la réponse dont le verdict complète le texte (règles de la décision).
+    if (m.verdict) return (r.resultatVerdict || r.resultat) + ' ' + m.verdict;
+    return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
+  }
   function execute(command, payload) {
     check(typeof S !== 'undefined' && !!S, 'aucune carrière');
     check(command === 'club_mail_reply', 'commande inconnue');
@@ -686,45 +1556,231 @@ function factory() {
     const st = S.clubMail, m = obj(st) ? st.mails.find(x => x.id === payload.id) : null;
     check(!!m, 'ce mail n’existe plus');
     check(m.status === 'nouveau', m.status === 'repondu' ? 'tu as déjà répondu à ce mail' : 'ce mail n’appelle plus de réponse');
-    const r = (TYPES[m.type]?.reponses || []).find(x => x.id === payload.choice);
-    check(!!r, 'réponse inconnue');
+    // « deleguer » : Gabi choisit à la place du manager (adjoint) ; jamais une réponse qui ouvre un écran.
+    const delegue = payload.choice === DELEGUER;
+    const r = delegue ? adjoint(S, m) : (TYPES[m.type]?.reponses || []).find(x => x.id === payload.choice);
+    check(!!r, delegue ? 'Gabi ne peut pas répondre à ta place à ce mail' : 'réponse inconnue');
     const reason = unavailable(S, m, r);
     check(!reason, reason.replace(/\.$/, ''));
     apply(S, m, r);
     m.status = 'repondu';
     m.choice = r.id;
+    if (delegue) m.delegue = true;
     validate(S);
-    return { clubMailReply: { id: m.id, choice: r.id, resultat: m.verdict ? r.resultat + ' ' + m.verdict : r.resultat, ouvrir: !!r.ouvrir, ecran: TYPES[m.type].ecran || null, joueur: m.player } };
+    return { clubMailReply: { id: m.id, choice: r.id, delegue, resultat: resultatReponse(m, r), ouvrir: !delegue && !!r.ouvrir, ecran: r.ecran || TYPES[m.type].ecran || null, joueur: m.player } };
   }
 
   // Après chaque commande : une réception par jour de calendrier (carrière Monde journalière, saison ouverte).
-  function observe() {
-    if (typeof S === 'undefined' || !S || !world(S) || pending(S) || S.phase === 'ended') return false;
+  // Courrier récapitulatif à la fin de notre championnat : champion, meilleurs joueurs, nos classements et le XV du
+  // championnat, en photographie (m.bilan) pour rester lisible les saisons suivantes. Il n'est « armé » (à la réception
+  // d'un jour, armerBilan) que si le championnat a été vu sans champion : une sauvegarde déjà au-delà de la finale ne reçoit rien après coup.
+  // Journal d'avant le marqueur bilanCourrier : rien n'est écrit.
+  function bilanChampionnat(s) {
+    if (globalThis.nativeAncienBilanCourrier === true || !obj(s.clubMail) || !obj(s.clubMail.memo) || !TYPES.bilan_championnat) return false;
+    let lid = null;
+    try { lid = CDWorldCareer.leagueId(s); } catch (e) { return false; }
+    const league = s.worldMode?.leagues?.[lid], st = s.clubMail;
+    if (!league || league.champion === null || league.champion === undefined) return false;
+    const d = todayOf(s);
+    if (st.memo.bilanArme !== s.season || !date(d)) return false;
+    delete st.memo.bilanArme;
+    const key = 'bilan_championnat:' + s.season + ':' + lid;
+    if (st.sent[key]) return false;
+    const bilan = photoChampionnat(s, lid, league);
+    st.sent[key] = d;
+    const n = (TYPES.bilan_championnat.formulations || []).length || 1;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'bilan_championnat', date: d, f: hash(d + '|' + s.club + '|' + key) % n,
+      vars: sanitize({ ligue: bilan.ligue, champion: bilan.champion?.nom || '', finaliste: bilan.finaliste?.nom || '', rang: bilan.nous.rang }),
+      player: null, status: 'info', choice: null, bilan });
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+  function armerBilan(s, st) {
+    if (globalThis.nativeAncienBilanCourrier === true) return;
+    let league = null;
+    try { league = s.worldMode.leagues[CDWorldCareer.leagueId(s)]; } catch (e) { return; }
+    if (league && (league.champion === null || league.champion === undefined)) st.memo.bilanArme = s.season;
+  }
+  function photoChampionnat(s, lid, league) {
+    const club = i => { const c = s.clubs[i]; return c ? { id: i, nom: String(c.name || ''), abbr: String(c.abbr || ''), couleur: String(c.color || '') } : null; };
+    let fiche = null;
+    try { fiche = (nativeSystems.domain('matchNotes').project().equipeType?.ligues || []).find(l => l.id === lid) || null; } catch (e) { fiche = null; }
+    const xv = fiche?.saison?.saison === s.season ? fiche.saison.joueurs.map(j => ({ n: j.numero, id: j.id, nom: String(j.name || ''), club: club(j.club.id), note: j.noteMatch, matchs: j.matchs })) : [];
+    let table = [];
+    try { table = CDWorldCareer.rows(s, lid); } catch (e) { table = []; }
+    const mien = table.find(r => r.clubId === s.club) || null;
+    const place = (valeur, sens) => mien ? 1 + table.filter(r => (valeur(r) - valeur(mien)) * sens > 0).length : null;
+    const nous = { rang: mien ? table.indexOf(mien) + 1 : null, clubs: table.length, points: mien?.points ?? null,
+      attaque: place(r => r.pf, 1), defense: place(r => r.pa, -1), joueursXv: xv.filter(j => j.club?.id === s.club).length };
+    const meilleurs = xv.slice().sort((a, b) => b.note - a.note || a.n - b.n).slice(0, 3);
+    let marqueur = null;
+    for (const [id, e] of Object.entries(s.matchNotes?.reg?.[lid] || {})) {
+      if (!(e[3] > 0) || (marqueur && e[3] <= marqueur.essais)) continue;
+      const c = s.clubs.findIndex(x => x.players.some(p => p.id === id));
+      if (c < 0) continue;
+      marqueur = { id, nom: String(s.clubs[c].players.find(p => p.id === id).name || ''), club: club(c), essais: e[3] };
+    }
+    return { saison: s.season, ligue: String(fiche?.nom || ''), champion: club(league.champion),
+      finaliste: lid === 'jlo-d2' || league.finalist === null || league.finalist === undefined ? null : club(league.finalist),
+      nous, meilleurs, marqueur, xv };
+  }
+
+  // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
+  // et les totaux de carrière pour le club.
+  function partants(s) {
+    const releve = nativeSystems.domain('memoireJoueurs')?.project();
+    if (!releve) return { releve: null, liste: [] };
+    const totaux = nativeSystems.domain('recordsClubReleve')?.project();
+    const matchs = new Map(Object.entries(nativeClubMailAvantCarriere[String(releve.club)] || {}));
+    if (totaux?.type === 'club' && totaux.club === releve.club) for (const [id, , joues] of totaux.totaux || [])
+      matchs.set(id, !matchs.has(id) ? joues : matchs.get(id) === null ? null : matchs.get(id) + joues);
+    return { releve, liste: nativeClubMailCadresPartants(releve, matchs, nativeClubMailCadre) };
+  }
+  // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
+  // existe alors). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
+  function annoncerAdieux(s, commande) {
+    if (globalThis.nativeAncienAdieux === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.adieux) return false;
+    const memoire = nativeSystems.domain('memoireJoueurs'), d = todayOf(s), st = s.clubMail;
+    if (!date(d) || s.national?.role?.club === false || memoire?.dernierDomicile?.(s)?.dernier !== true) return false;
+    const { releve, liste } = partants(s);
+    let ecrit = false;
+    for (const [id, motif] of liste) {
+      const key = 'adieux:' + s.season + ':' + id;
+      if (st.sent[key] || st.mails.some(m => m.type === 'adieux' && m.player === id && m.vars.saison === s.season)) continue;
+      const fiche = releve.fiches.find(f => f[0] === id);
+      if (!fiche) continue;
+      st.sent[key] = d;
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: hash(key) % TYPES.adieux.formulations.length,
+        vars: sanitize({ joueur: fiche[1], saison: s.season, motif: motif === 'retraite' ? 'Il raccroche les crampons.' : 'Son contrat s’achève.' }),
+        player: id, status: 'info', choice: null });
+      ecrit = true;
+    }
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return ecrit;
+  }
+  // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.
+  function sansAdieuxAnnules(s, mails) {
+    if (!mails.some(m => m.type === 'adieux' && m.vars.saison === s.season)) return mails;
+    const restent = new Set(partants(s).liste.map(x => x[0]));
+    return mails.filter(m => m.type !== 'adieux' || m.vars.saison !== s.season || restent.has(m.player));
+  }
+
+  function observe(commande) {
+    if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
+    // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande);
+    if (S.phase === 'ended') return bilan || adieux;
     const d = todayOf(S);
+    typeInjuries(S, d);
     if (!date(d) || S.clubMail?.last === d) return false;
+    // Nouveau jour : le médecin recale d'abord les disponibilités des joueurs en protocole commotion (tous les clubs),
+    // puis le courrier du jour est reçu (la réception elle-même n'écrit que la boîte).
+    if (!(S.live && !S.live.finished)) commotionApi()?.syncAt(S, d);
+    settleDiscipline(S, d);
     receive(S, d);
     return true;
+  }
+
+  function migrerSignaturesLibres(s) {
+    // Les premiers courriers de signature libre notaient l'absence de vendeur par -1.
+    if (!Array.isArray(s?.clubMail?.mails)) return;
+    for (const m of s.clubMail.mails) if (m?.type === 'affaire_signature_libre' && m.club === -1) delete m.club;
   }
 
   function validate(s) {
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
-    check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && st.suites.length <= 20 && obj(st.memo), 'boîte invalide');
+    check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && obj(st.memo), 'boîte invalide');
     const ids = new Set();
     for (const m of st.mails) {
       check(obj(m) && /^mail-\d{1,9}$/.test(m.id) && !ids.has(m.id) && Number(m.id.slice(5)) <= st.seq && TYPES[m.type] !== undefined && date(m.date) && int(m.f, 0, 20) && obj(m.vars) && (m.player === null || text(m.player, 180)) && STATUS.includes(m.status), 'mail invalide');
       check(m.status === 'repondu' ? (TYPES[m.type].reponses || []).some(x => x.id === m.choice) : m.choice === null, 'réponse enregistrée invalide');
       check(m.verdict === undefined || text(m.verdict, 200), 'verdict invalide');
-      for (const v of Object.values(m.vars)) check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400), 'variable invalide');
+      check(m.contrats === undefined || (m.contrats === 1 && TYPES[m.type].declencheur === 'ds_contrats'), 'version du courrier invalide');
+      check(m.delegue === undefined || (m.delegue === true && m.status === 'repondu'), 'délégation invalide');
+      check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
+      check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
+      check(m.bilan === undefined || (m.type === 'bilan_championnat' && obj(m.bilan) && Array.isArray(m.bilan.xv) && m.bilan.xv.length <= 15 && JSON.stringify(m.bilan).length <= 12000), 'bilan du championnat invalide');
+      for (const [k, v] of Object.entries(m.vars)) {
+        const multiline = m.type === 'ds_staff' && k === 'resume';
+        check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
+      }
       ids.add(m.id);
     }
+    for (const club of Object.values(s.clubs || {})) for (const p of club?.players || []) {
+      check(p.injuryType === undefined || (text(p.injuryType, 40) && BL.types?.[p.injuryType] !== undefined), 'type de blessure invalide');
+      check(p.injuryCause === undefined || CAUSES.includes(p.injuryCause), 'cause de blessure invalide');
+      check(p.injuryOrigin === undefined || (obj(p.injuryOrigin) && CAUSES.includes(p.injuryOrigin.type) && (p.injuryOrigin.fixtureId === undefined || p.injuryOrigin.fixtureId === null || text(String(p.injuryOrigin.fixtureId), 120)) && (p.injuryOrigin.oppName === undefined || p.injuryOrigin.oppName === null || text(p.injuryOrigin.oppName, 120))), 'origine de blessure invalide');
+      check(p.injuryDate === undefined || date(p.injuryDate), 'date de blessure invalide');
+      check(p.injuryRelapse === undefined || int(p.injuryRelapse, 0, 100), 'risque de rechute invalide');
+    }
     for (const su of st.suites) check(obj(su) && TYPES[su.type] !== undefined && date(su.date) && text(su.key, 200) && (su.player === null || su.player === undefined || text(su.player, 180)) && obj(su.vars), 'suite invalide');
+    check(st.suites.filter(su => su.type !== 'verdict_appel').length <= MAX_SUITES_ORDINAIRES, 'boîte invalide');
     for (const [k, v] of Object.entries(st.sent)) check(text(k, 300) && date(v), 'mémoire invalide');
+    const signatures = st.memo.signatures;
+    check(signatures === undefined || Array.isArray(signatures) && signatures.every(k => text(k, 300) && /^affaire_signature(?:_libre)?:sig:/.test(k)), 'mémoire des signatures invalide');
+    return true;
+  }
+
+  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois.
+  function deposer(s, type, cle, vars) {
+    if (!TYPES[type] || !world(s)) return false;
+    const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
+    if (!date(d) || st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f: 0, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
   }
 
   // `recevoir(s, d)` : réception sur un état donné (tests : une réception n'écrit que la boîte).
-  return { project, validate, execute, observe, stops, installHooks() { return true; }, recevoir: (s, d) => receive(s, d) };
+  // Origine de la blessure, enregistrée sur le joueur AU MOMENT où elle survient (demande de Léo, 18/11/2026) :
+  // le bulletin la lit là (causeText), sans dépendre du journal du club. Entraînement hebdomadaire (trainWeek) et
+  // rencontre jouée (applyMatchInjuries : id de la rencontre, adversaire, lieu, score) ; la rechute se pose dans
+  // typeInjuries. Seul le club géré est suivi ; les moteurs de match et d'entraînement ne sont pas modifiés.
+  function matchOrigin(st, l, side) {
+    const opp = l.pair[1 - side];
+    const fx = (st.worldMode?.fixtures || []).find(f => f.homeId === l.pair[0] && f.awayId === l.pair[1] && f.week === st.round) || null;
+    const named = st.clubs?.[opp]?.name || fx?.[side === 0 ? 'awayName' : 'homeName'] || null;
+    return { type: 'match', fixtureId: fx?.id ?? null, opp, oppName: named, home: side === 0, neutral: !!fx?.neutral, us: Number(l.score?.[side]) || 0, them: Number(l.score?.[1 - side]) || 0, date: date(fx?.date) ? fx.date : null, season: st.season ?? null, round: st.round ?? null };
+  }
+  function installHooks() {
+    const ownState = () => { const st = typeof S === 'undefined' ? null : S; return st && st.clubs?.[st.club]?.players ? st : null; };
+    const healthy = st => new Map(st.clubs[st.club].players.map(p => [p.id, !(Number(p.injury) > 0)]));
+    const recordNew = (st, before, origin) => { for (const p of st.clubs[st.club].players) if (Number(p.injury) > 0 && before.get(p.id) === true) p.injuryOrigin = { ...origin }; };
+    if (typeof trainWeek === 'function' && !trainWeek.__injuryOrigin) {
+      const prior = trainWeek, wrapped = function () {
+        const st = ownState(), before = st && !st.trained ? healthy(st) : null;
+        const result = prior.apply(this, arguments);
+        if (before && st === ownState()) recordNew(st, before, { type: 'entrainement', season: st.season ?? null, round: st.round ?? null });
+        return result;
+      };
+      Object.assign(wrapped, prior); wrapped.__injuryOrigin = true; trainWeek = wrapped;
+    }
+    if (typeof applyMatchInjuries === 'function' && !applyMatchInjuries.__injuryOrigin) {
+      const prior = applyMatchInjuries, wrapped = function (l) {
+        const st = ownState(), side = st && l && Array.isArray(l.pair) && !l.injuriesApplied ? l.pair.indexOf(st.club) : -1;
+        const before = side >= 0 ? healthy(st) : null;
+        const result = prior.apply(this, arguments);
+        if (before && st === ownState()) recordNew(st, before, matchOrigin(st, l, side));
+        return result;
+      };
+      Object.assign(wrapped, prior); wrapped.__injuryOrigin = true; applyMatchInjuries = wrapped;
+    }
+    if (typeof managerMobilityOnSeasonStart === 'function' && !managerMobilityOnSeasonStart.__courrierMutation) {
+      const prior = managerMobilityOnSeasonStart, wrapped = function () {
+        const st = typeof S === 'undefined' ? null : S, ancien = st?.club;
+        const result = prior.apply(this, arguments);
+        if (st && typeof S !== 'undefined' && S === st && st.club !== ancien) quitterClub(st, ancien);
+        return result;
+      };
+      Object.assign(wrapped, prior); wrapped.__courrierMutation = true; managerMobilityOnSeasonStart = wrapped;
+    }
+    return true;
+  }
+  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

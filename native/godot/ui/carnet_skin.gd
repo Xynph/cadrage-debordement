@@ -4,16 +4,18 @@ const Base = preload("res://ui/game_skin.gd")
 const POTENTIAL_COLOR = Base.POTENTIAL_COLOR
 const T = preload("res://theme.gd")
 const W = preload("res://visual_widgets.gd")
-const BG = Color("151b1f")
-const PANEL = Color("f0f1ec")
+const Charte = preload("res://ui/charte.gd")
+const BG = Base.BG
+## Feuille claire du carnet : la surface « papier » de la charte, encre et traits de papier (ui/charte.gd).
+const PANEL = Charte.PAPIER
 const PAPER = PANEL
-const LINE = Color("ccd2d0")
-const INK = Color("20282c")
-const MUTED = Color("5f6a6e")
-const GOLD = Color("82592e")
-const GOOD = Color("38664b")
-const ALERT = Color("963f32")
-const WHITE = Color("f5f4ec")
+const LINE = Charte.FILET_PAPIER
+const INK = Charte.ENCRE
+const MUTED = Charte.ENCRE_2
+const GOLD = Base.PAPER_GOLD
+const GOOD = Charte.V_PAPIER
+const ALERT = Charte.D_PAPIER
+const WHITE = Base.INK
 
 static func accent_ink(color: Color) -> Color:
 	var result := color
@@ -27,7 +29,7 @@ static func label(text: Variant, size: int = 15, color: Color = INK, title: bool
 	if size<=11 and str(text).length()>3 and str(text)==str(text).to_upper() and str(text).to_lower()!=str(text).to_upper():
 		result.add_theme_font_override("font",T.DISPLAY)
 		result.add_theme_font_size_override("font_size",12)
-		if color==MUTED:result.add_theme_color_override("font_color",Color("3e4b50"))
+		if color==MUTED:result.add_theme_color_override("font_color",Charte.ENCRE_2.darkened(.2))
 	return result
 static func wrap(text: Variant, size: int = 15, color: Color = MUTED) -> Label:
 	return Base.wrap(text, size, color)
@@ -41,6 +43,9 @@ static func identity(club: Dictionary) -> Dictionary: return Base.identity(club)
 static func club_name(club: Dictionary) -> String: return Base.club_name(club)
 static func club_abbr(club: Dictionary) -> String: return Base.club_abbr(club)
 static func crest(club: Dictionary, width: int = 56) -> Control: return Base.crest(club, width)
+static func crest_texture(club: Dictionary) -> Texture2D: return Base.crest_texture(club)
+static func crest_surface_texture(club: Dictionary) -> Texture2D: return Base.crest_surface_texture(club)
+static func crest_render_control(texture: Texture2D) -> Control: return Base.crest_render_control(texture)
 static func portrait(index: int, width: int = 60, player: Dictionary = {}) -> TextureRect: return Base.portrait(index, width, player)
 static func portrait_lazy(index: int, width: int = 60, player: Dictionary = {}) -> TextureRect: return Base.portrait_lazy(index, width, player)
 static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true) -> Control: return Base.club_picture(club, kind, dark)
@@ -48,19 +53,20 @@ static func spacer() -> Control: return Base.spacer()
 static func scroll(parent: Node) -> VBoxContainer: return Base.scroll(parent)
 
 static func button(text: String, callback: Callable, primary: bool = false) -> Button:
+	# Charte : pilule. Principal = aplat doré, texte encre ; secondaire = pilule claire à contour de papier.
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size.y = 28
-	b.add_theme_font_size_override("font_size", 12)
-	var background := INK if primary else Color("fcfcf8")
-	b.add_theme_stylebox_override("normal", T.box(background, 3, INK if primary else Color("b6bfbd")))
-	b.add_theme_stylebox_override("hover", T.box(Color("344349") if primary else Color("e3ebe8"), 3, Color("788b86")))
-	b.add_theme_stylebox_override("pressed", T.box(Color("44575b") if primary else Color("d1dfd9"), 3, Color("506a60")))
-	b.add_theme_stylebox_override("disabled", T.box(Color("e5e8e3"), 3, LINE))
-	var focus := T.box(Color.TRANSPARENT, 3, WHITE if primary else Color("345c57"))
+	b.custom_minimum_size.y = 30
+	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_stylebox_override("normal", T.pilule(Charte.OR if primary else Charte.PAPIER_CLAIR, Color.TRANSPARENT if primary else LINE))
+	b.add_theme_stylebox_override("hover", T.pilule(Charte.OR_VIF if primary else Charte.PAPIER_SURVOL, Color.TRANSPARENT if primary else MUTED))
+	b.add_theme_stylebox_override("pressed", T.pilule(Charte.OR.darkened(.15) if primary else Charte.PAPIER_PRESSE, Color.TRANSPARENT if primary else INK))
+	b.add_theme_stylebox_override("disabled", T.pilule(PAPER, LINE))
+	var focus := T.pilule(Color.TRANSPARENT, INK if primary else MUTED)
 	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(2)
 	b.add_theme_stylebox_override("focus", focus)
-	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, WHITE if primary else INK)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, INK)
 	b.add_theme_color_override("font_disabled_color", MUTED)
 	b.pressed.connect(callback)
 	return b
@@ -71,8 +77,9 @@ static func selected(b: Button, accent: Color) -> void:
 	# Colour alone cannot identify the current player, club or tactic.
 	for state in ["normal", "hover", "pressed"]:
 		var strength := .12 if state == "normal" else .18 if state == "hover" else .23
-		var style := T.box(PAPER.lerp(Color(accent,1), strength), 3, accent_ink(accent))
-		style.border_width_left = 4
+		# Choix courant : pilule pleine d'encre légère, repère par la forme (contour d'encre) et non par la seule couleur.
+		var style := T.pilule(PAPER.lerp(Charte.PAPIER_PRESSE, strength / .23), INK)
+		style.set_border_width_all(2)
 		b.add_theme_stylebox_override(state, style)
 
 static func clear_selection(b: Button) -> void:
@@ -111,11 +118,8 @@ static func panel(parent: Node, ratio: float = 1.0, color: Color = PANEL) -> VBo
 	var p := PanelContainer.new()
 	fill(p, false, ratio)
 	p.theme = T.paper()
-	var style := T.box(color,3,LINE)
-	style.shadow_color=Color(0,0,0,.10)
-	style.shadow_size=2
-	style.shadow_offset=Vector2(0,1)
-	p.add_theme_stylebox_override("panel", style)
+	# Feuille de la charte : sans bordure, rayon 18, ombre des jetons.
+	p.add_theme_stylebox_override("panel", Charte.ombrer(Base.box(color,"panel"), Charte.RAYON_PANNEAU))
 	parent.add_child(p)
 	var c := v(9)
 	p.add_child(c)
@@ -123,15 +127,15 @@ static func panel(parent: Node, ratio: float = 1.0, color: Color = PANEL) -> VBo
 
 static func section(title: String, subtitle: String = "") -> VBoxContainer:
 	var c := v(4)
-	var heading := Base.wrap(title, 27, Color("303f44"))
+	var heading := Base.wrap(title, 27, INK)
 	heading.add_theme_font_override("font", T.DISPLAY)
 	c.add_child(heading)
 	if not subtitle.is_empty(): c.add_child(Base.wrap(subtitle, 13, MUTED))
 	return c
 
-static func chapter(parent: Node, number: String, title: String, subtitle: String, accent: Color) -> void:
+static func chapter(parent: Node, number: String, title: String, subtitle: String, accent: Color, bulle: String = "") -> void:
 	var band:=PanelContainer.new()
-	var band_style:=T.box(PAPER.lerp(Color(accent,1),.055),2,accent_ink(accent))
+	var band_style:=Base.box(PAPER.lerp(Color(accent,1),.055),"chip",accent_ink(accent))
 	band_style.set_border_width_all(0);band_style.border_width_left=3
 	band_style.content_margin_left=5;band_style.content_margin_right=5
 	band_style.content_margin_top=2;band_style.content_margin_bottom=2
@@ -140,9 +144,11 @@ static func chapter(parent: Node, number: String, title: String, subtitle: Strin
 	var row := h(10)
 	band.add_child(row)
 	var marker:=PanelContainer.new()
+	# Numéro vide : pas de carré de numéro devant le titre.
+	marker.visible = not number.is_empty()
 	marker.custom_minimum_size=Vector2(28,28)
 	marker.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	var style:=T.box(accent_ink(accent),2)
+	var style:=Base.box(accent_ink(accent),"chip")
 	style.content_margin_left=6;style.content_margin_right=6
 	style.content_margin_top=2;style.content_margin_bottom=2
 	marker.add_theme_stylebox_override("panel",style)
@@ -153,6 +159,11 @@ static func chapter(parent: Node, number: String, title: String, subtitle: Strin
 	var titles := section(title, subtitle)
 	fill(titles)
 	row.add_child(titles)
+	# Règle d'usage : un petit « i » à droite du titre plutôt qu'une phrase sous le titre.
+	if not bulle.is_empty():
+		var info := preload("res://ui/immersive08/pastilles_club.gd").info(bulle, "i", "ChapterInfo")
+		info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(info)
 
 static func separator() -> HSeparator:
 	var s := HSeparator.new()
@@ -174,13 +185,9 @@ static func metric(number: Variant, caption: String, color: Color = INK) -> VBox
 # Editorial primitives: all quantities are supplied by the career projection.
 static func card(parent: Node, accent: Color = LINE) -> VBoxContainer:
 	var frame := PanelContainer.new()
-	var style := T.box(Color("fcfcf8"), 3, LINE)
-	style.border_width_left = 3
-	style.border_color = accent
-	style.shadow_color=Color(0,0,0,.045)
-	style.shadow_size=1
-	style.shadow_offset=Vector2(0,1)
-	frame.add_theme_stylebox_override("panel", style)
+	# Carte de la charte posée sur la feuille : claire, sans bordure, rayon 12, ombre des jetons. `accent` ne colore
+	# plus de liseré (le titre de la carte porte le sens).
+	frame.add_theme_stylebox_override("panel", Charte.ombrer(Base.box(Charte.PAPIER_CLAIR, "control"), Charte.RAYON_CARTE))
 	parent.add_child(frame)
 	var content := v(10)
 	frame.add_child(content)
@@ -202,7 +209,7 @@ static func gauge(parent: Node, caption: String, value: float, maximum: float = 
 	bar.value = value
 	bar.custom_minimum_size.y = 5
 	for key in ["background", "fill"]:
-		var style := T.box(LINE if key == "background" else color, 1)
+		var style := Base.box(LINE if key == "background" else color, "chip")
 		style.content_margin_left = 0; style.content_margin_right = 0
 		style.content_margin_top = 0; style.content_margin_bottom = 0
 		bar.add_theme_stylebox_override(key, style)
@@ -216,7 +223,7 @@ static func photo_note(parent: Node, club: Dictionary, title: String, subtitle: 
 	content.add_theme_constant_override("separation", 3)
 	for edge in ["left", "right"]: content.get_parent().add_theme_constant_override("margin_" + edge, 8)
 	for edge in ["top", "bottom"]: content.get_parent().add_theme_constant_override("margin_" + edge, 4)
-	var overline := Base.label(title.to_upper(), 12, Color("ddbd80"))
+	var overline := Base.label(title.to_upper(), 12, Base.GOLD)
 	var shade := StyleBoxFlat.new()
 	shade.bg_color = Color(0.02, 0.04, 0.06, .60)
 	shade.expand_margin_top = 4

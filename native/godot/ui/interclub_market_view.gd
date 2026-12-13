@@ -1,235 +1,35 @@
-extends AcceptDialog
-const Copy = preload("res://ui/management_copy.gd")
+extends RefCounted
+## Marché entre clubs : la page est construite par immersive08/marche_entre_clubs.gd (liste à lignes, 30/11/2026). L'ancienne
+## fenêtre (champs à saisir, devis « Proposer l'accord », clôture d'enchère, confirmation du pré-contrat) est retirée : l'achat
+## passe par les écrans de transfert (« Faire une offre »), le pré-contrat par un clic direct dans la page.
+## Restent ici les points d'entrée et la forme récente, utilisés ailleurs.
 const G = preload("res://ui/carnet_skin.gd")
-const Prospect = preload("res://ui/prospect_profile.gd")
-var app: Control
-var rows: VBoxContainer
-var query := ""
-var selected_person: Dictionary = {}
-var offer_fee := 0
-var offer_salary := 1000
-var negotiation: Dictionary = {}
-var local_message: Label
-var close_button: Button
-var fee_input: SpinBox
-var salary_input: SpinBox
-var search_field: LineEdit
-var pending := false
-var page := 0
-const PAGE_SIZE := 12
 
+## Accès de l'ancien écran Recrutement générique (onglet « Travail du staff »).
 static func entry(owner_app: Control, parent: Container) -> Button:
-	var button := G.button("NÉGOCIER ENTRE CLUBS →",func(): open(owner_app))
+	var button := G.button("NÉGOCIER ENTRE CLUBS →", func(): open(owner_app))
 	button.name = "OpenInterclubMarket"
 	parent.add_child(button)
 	return button
 
-static func open(owner_app: Control) -> AcceptDialog:
-	owner_app._clear_dialogs()
-	var view: AcceptDialog = load("res://ui/interclub_market_view.gd").new()
-	view.app = owner_app
-	view._build()
-	return view
+## Ouvre la page du marché ; `args` : {club_id} ou {nom} pour filtrer la liste à l'entrée.
+static func open(owner_app: Control, args: Dictionary = {}) -> void:
+	load("res://ui/immersive08/recruitment_pages.gd").ouvrir(owner_app, "interclub", args)
 
-func _data() -> Dictionary:
-	return app.model.get("clubLife",{}).get("interclubMarket",{})
-
-func inspection_allowed(target: Dictionary) -> bool:
-	return not app.waiting and not pending and not Prospect.has_child_window(self) and target.get("kind") == "prospect" and target.get("source") == "interclub" and Prospect.target_available(app, "interclub", str(target.get("id", "")))
-
-func _profile_heading(parent: Container, person: Dictionary) -> void:
-	parent.add_child(Prospect.inspection_button(app, self, "interclub", str(person.id), str(person.name), "InterclubProfile_" + str(person.id).validate_node_name()))
-	parent.add_child(G.wrap("%s · %s · %s ans" % [str(person.get("club", "")), str(person.get("pos", "")), G.n(person.get("age", "—"))], 13))
-
-func _build() -> void:
-	name = "InterclubMarket"
-	set_meta("navigation_inspection_source", "interclub")
-	title = "Marché entre clubs"
-	get_ok_button().text = "FERMER"
-	app._prepare_dialog(self,880)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	add_child(scroll)
-	var body := G.v(10)
-	G.fill(body,true)
-	scroll.add_child(body)
-	body.add_child(G.section("Approcher un joueur sous contrat"))
-	body.add_child(G.wrap(Copy.notice("interclub", _data().get("notice","Marché indisponible dans cette édition.")),13))
-	var search := LineEdit.new()
-	search_field = search
-	search.name = "InterclubSearch"
-	search.placeholder_text = "Rechercher un club, joueur ou poste…"
-	body.add_child(search)
-	search.text_changed.connect(func(value: String): query = value; page = 0; _redraw())
-	rows = G.v(8)
-	body.add_child(rows)
-	_redraw()
-	confirmed.connect(queue_free)
-	canceled.connect(queue_free)
-	app.add_child(self)
-	app.bridge.model_changed.connect(_on_model)
-	app.bridge.command_failed.connect(_on_failure)
-	popup_centered(Vector2i(880,580))
-
-func _redraw() -> void:
-	for child in rows.get_children():
-		rows.remove_child(child)
-		child.queue_free()
-	var data := _data()
-	var filtered: Array = []
-	var available := 0
-	var term := query.to_lower()
-	for person: Dictionary in data.get("candidates",[]):
-		if term.is_empty() or (str(person.name)+" "+str(person.club)+" "+str(person.pos)).to_lower().contains(term):
-			filtered.append(person)
-			if person.get("available", false): available += 1
-	page = clampi(page,0,maxi(0,ceili(float(filtered.size())/PAGE_SIZE)-1))
-	var buyer_status := G.wrap("Ton effectif professionnel est complet. Le catalogue reste consultable.", 13, G.ALERT)
-	buyer_status.name = "InterclubBuyerStatus"
-	buyer_status.visible = available == 0 and app.model.get("decisions", {}).get("recruitment", {}).get("places", -1) == 0
-	rows.add_child(buyer_status)
-	var navigation := G.h(10)
-	rows.add_child(navigation)
-	var previous := G.button("←",func(): page -= 1; _redraw())
-	previous.disabled = page == 0
-	navigation.add_child(previous)
-	var proposals := "%d propositions possibles" % available if available > 1 else "%d proposition possible" % available
-	var summary := G.label("%d profils · %s · page %d" % [filtered.size(), proposals, page+1], 13)
-	summary.name = "InterclubOfferSummary"
-	navigation.add_child(summary)
-	var next := G.button("→",func(): page += 1; _redraw())
-	next.disabled = (page+1)*PAGE_SIZE >= filtered.size()
-	navigation.add_child(next)
-	for i in range(page*PAGE_SIZE,mini((page+1)*PAGE_SIZE,filtered.size())):
-		var person: Dictionary = filtered[i]
-		var card := G.card(rows)
-		_profile_heading(card, person)
-		card.add_child(G.wrap("Indemnité %s · salaire proposé %s · échéance %s conservée" % [G.euros(person.fee),G.salary(person.salary),G.season_label(person.contractEnd)],13))
-		if not str(person.reason).is_empty(): card.add_child(G.wrap(Copy.notice("interclub", person.reason),12,G.ALERT))
-		var offer := G.button("PROPOSER L’ACCORD",func(): _offer(person))
-		offer.name = "InterclubOffer"
-		offer.set_meta("player_id",str(person.id))
-		offer.disabled = app.waiting or not person.get("available",false)
-		card.add_child(offer)
-
-func _offer(person: Dictionary) -> void:
-	if app.waiting: return
-	selected_person = person.duplicate(true)
-	offer_fee = int(person.fee)
-	offer_salary = int(person.salary)
-	negotiation = {}
-	_draw_negotiation()
-
-func _draw_negotiation() -> void:
-	for child in rows.get_children():
-		rows.remove_child(child)
-		child.queue_free()
-	search_field.editable = false
-	var person := selected_person
-	_profile_heading(rows, person)
-	rows.add_child(G.wrap("La consultation ne réserve pas le joueur. La clôture peut attribuer le joueur à un autre club ; tu verras le gagnant pressenti avant de confirmer.",13))
-	var fields := G.h(12)
-	rows.add_child(fields)
-	for item in [["Indemnité (€)","fee",offer_fee,1000000000,1000],["Salaire "+G.salary_period(),"salary",offer_salary,100000,100]]:
-		var column := G.v(4)
-		fields.add_child(column)
-		column.add_child(G.label(str(item[0]),13))
-		var input := SpinBox.new()
-		input.name = "InterclubFee" if item[1]=="fee" else "InterclubSalary"
-		input.min_value = 0 if item[1]=="fee" else 1000
-		input.max_value = int(item[3])
-		input.step = int(item[4])
-		input.value = int(item[2])
-		column.add_child(input)
-		if item[1]=="fee":
-			fee_input = input
-			input.value_changed.connect(func(value: float): offer_fee=int(value); _invalidate_quote())
-		else:
-			salary_input = input
-			preload("res://ui/salary_display.gd").bind_input(input,offer_salary,1000,100000)
-			input.value_changed.connect(func(_value: float): offer_salary=preload("res://ui/salary_display.gd").input_weekly(input); _invalidate_quote())
-	local_message = G.wrap("Propose tes conditions pour recevoir les réponses et découvrir les offres concurrentes.",13)
-	local_message.name = "InterclubNegotiationMessage"
-	rows.add_child(local_message)
-	var examine := G.button("SOUMETTRE LES CONDITIONS",_negotiate)
-	examine.name = "InterclubNegotiate"
-	rows.add_child(examine)
-	close_button = G.button("CLÔTURER SELON LE DEVIS",_confirm_auction)
-	close_button.name = "InterclubCloseAuction"
-	close_button.disabled = true
-	rows.add_child(close_button)
-	rows.add_child(G.button("REVENIR AUX JOUEURS",func():
-		if pending: return
-		selected_person={}; negotiation={}; search_field.editable=true; _redraw()))
-
-func _invalidate_quote() -> void:
-	negotiation = {}
-	close_button.disabled = true
-	local_message.text = "Conditions modifiées : soumets-les à nouveau avant toute clôture."
-
-func _payload() -> Dictionary:
-	return {"playerId":str(selected_person.id),"sellerId":int(selected_person.clubId),"fee":offer_fee,"salary":offer_salary,"sourceSalary":int(selected_person.sourceSalary),"contractEnd":int(selected_person.contractEnd),"context":_data().get("context",{}).duplicate(true)}
-
-func _negotiate() -> void:
-	if pending or app.waiting: return
-	pending = true
-	fee_input.editable = false
-	salary_input.editable = false
-	close_button.disabled = true
-	local_message.text = "Réponses des clubs et du joueur…"
-	if not app._command("interclub_negotiate",_payload()): _on_failure("Consultation indisponible.")
-
-func _on_model(value: Dictionary) -> void:
-	if not pending or not app.bridge.last_response_ok: return
-	if app.last_command == "interclub_negotiate":
-		pending = false
-		fee_input.editable = true
-		salary_input.editable = true
-		negotiation = value.get("meta",{}).get("interclubNegotiation",{}).duplicate(true)
-		var lines := PackedStringArray()
-		lines.append(Copy.notice("interclub", negotiation.get("seller",{}).get("reason","")))
-		lines.append(Copy.notice("interclub", negotiation.get("player",{}).get("reason","")))
-		lines.append(str(negotiation.get("humanReason","")))
-		for offer: Dictionary in negotiation.get("offers",[]):
-			lines.append("%s : %s d’indemnité, %s · besoin annoncé %d" % [str(offer.club),G.euros(offer.fee),G.salary(offer.salary),int(offer.need)])
-		var winner: Variant = negotiation.get("winner")
-		if winner is Dictionary:
-			lines.append("Gagnant pressenti : " + str(winner.club) + ". Vérification finale à la clôture.")
-			close_button.disabled = false
-		else: lines.append("Aucune offre recevable : modifie tes conditions ou abandonne.")
-		local_message.text = "\n".join(lines)
-	elif app.last_command == "interclub_auction":
-		pending = false
-		negotiation = {}
-		close_button.disabled = true
-		var receipt: Dictionary = value.get("meta",{}).get("interclubTransfer",{})
-		local_message.text = "Accord conclu : le joueur rejoint ton club." if receipt.get("humanWon",false) else "Un club concurrent a remporté le joueur. Ta trésorerie est conservée."
-
-func _on_failure(message: String) -> void:
-	if not pending: return
-	pending = false
-	fee_input.editable = true
-	salary_input.editable = true
-	negotiation = {}
-	close_button.disabled = true
-	local_message.text = message + " Tes conditions sont conservées ; soumets-les à nouveau."
-
-func _confirm_auction() -> void:
-	if pending or app.waiting or negotiation.is_empty(): return
-	var winner: Variant = negotiation.get("winner")
-	if not winner is Dictionary: return
-	var payload := _payload()
-	payload.context = negotiation.get("context",{}).duplicate(true)
-	payload.merge({"expectedWinner":int(winner.clubId),"expectedFee":int(winner.fee),"expectedSalary":int(winner.salary),"confirmed":true})
-	var confirm := ConfirmationDialog.new()
-	confirm.name = "InterclubAuctionConfirmation"
-	confirm.title = "Clôturer la négociation"
-	confirm.dialog_text = "%s remportera le joueur au devis actuel : %s d’indemnité, %s. Confirmer cette transaction définitive ?" % [str(winner.club),G.euros(winner.fee),G.salary(winner.salary)]
-	add_child(confirm)
-	confirm.confirmed.connect(func():
-		pending=true; close_button.disabled=true; fee_input.editable=false; salary_input.editable=false
-		if not app._command("interclub_auction",payload): _on_failure("Clôture indisponible.")
-		confirm.queue_free())
-	confirm.canceled.connect(confirm.queue_free)
-	confirm.popup_centered(Vector2i(600,180))
+## Forme compacte du moteur (`forme` : [note × 10, semaine, id adversaire, points pour, points contre] par match) →
+## {matchs: [{note, semaine, adversaire, adversaireId, scorePour, scoreContre}]} ; {} sans match noté.
+static func forme_recente(person: Dictionary, noms: Dictionary) -> Dictionary:
+	var source: Variant = person.get("forme")
+	if not source is Array or (source as Array).is_empty(): return {}
+	var matchs: Array = []
+	for m: Variant in source:
+		if not m is Array or (m as Array).is_empty(): continue
+		var o := {"note": float(m[0]) / 10.0}
+		if (m as Array).size() >= 5 and m[2] != null:
+			o.semaine = m[1]
+			o.adversaireId = int(m[2])
+			o.adversaire = str(noms.get(int(m[2]), ""))
+			o.scorePour = m[3]
+			o.scoreContre = m[4]
+		matchs.append(o)
+	return {"matchs": matchs} if not matchs.is_empty() else {}

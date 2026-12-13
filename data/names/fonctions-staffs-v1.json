@@ -1,0 +1,19 @@
+{
+ "format": "rugby-legacy-fonctions-generiques",
+ "version": 1,
+ "note": "Fonction affichée par le jeu de base, par identifiant de membre du staff : elle remplace l’intitulé de la source quand il est propre à une organisation. Appliquée par tous les compilateurs.",
+ "fonctions": {
+  "staff:8:16de8cb9aa1d9c02": "Responsable de la détection – Entraîneur adjoint",
+  "staff:8:5b70f3a02a5e287a": "Entraîneur adjoint – Responsable des rucks et attitudes au contact",
+  "staff:32:fc61ad9ff34df5c1": "PERFORMANCE ANALYST",
+  "staff:34:10937441c7fa4f63": "Defence and Transition Coach",
+  "staff:34:41175762947999ff": "Head of the Academy",
+  "staff:34:a810b51d88ba8cc8": "Skills and Transition Coach",
+  "staff:34:b68fb52c967056ed": "Head Coach",
+  "staff:34:cba85e6a5df888ec": "Attack Coach",
+  "staff:40:13398ba190f7bba8": "Personal Development Manager",
+  "staff:43:67efb3fab1d17335": "Player Development Manager",
+  "staff:67:0538a1475ac7f8dd": "Assistant Strength & Conditioning Coach",
+  "staff:67:f593d4b2f81c1046": "Assistant Analyst"
+ }
+}

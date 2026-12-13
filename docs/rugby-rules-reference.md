@@ -54,7 +54,29 @@ le motif ; ne pas supprimer artificiellement les cartons des premières lignes.
 Les remplacements temporaires ont leurs propres délais en temps réel, distincts
 du temps de jeu des exclusions.
 
-**Retours français : source datée, reconfirmation de saison nécessaire.**
+**Carrière Monde, décision du créateur du 3 décembre 2026.** Pour la saison
+2026/27, le jeu accorde huit remplacements définitifs dans chaque compétition,
+y compris en France. Le compteur exclut les entrées temporaires et les retours
+de soins. Si l'entrant médical reste définitivement, le compteur en tient compte.
+Le journal des matchs commencés garde tous les mouvements déjà effectués.
+
+La lecture du 03/12/2026 transmise par le créateur concerne la Règle 3,
+art. 3.4, 3.5, 3.21 et 3.33. Un joueur remplacé peut couvrir un première ligne
+blessé, un saignement, une évaluation HIA, une blessure due à un jeu déloyal
+vérifié ou un rouge de vingt minutes arrivé à échéance. Le délai réglementaire est de quinze minutes réelles au plus pour le
+saignement et de douze minutes pour la HIA. Le moteur fait progresser ces
+deux délais en minutes de match. Il ne relie pas une blessure à un acte de
+jeu déloyal vérifié.
+[Règle 3 de World Rugby](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/3-l-equipe/)
+
+**Première ligne et mêlées simulées (banc v1), décision du directeur du 4 décembre 2026.**
+Elles suivent exactement les règles du jeu de base : remplacement de première
+ligne refusé sans spécialiste, carence, réduction supplémentaire, retours et
+textes. La grille World Rugby d'août 2025 et le retour du joueur désigné pendant
+un carton de première ligne sont repris dans un lot séparé
+(branche `claude/premiere-ligne-grille-20261204`).
+
+**Historique du profil français 2025/26.**
 La [clarification FFR du 13 septembre 2025](https://formation.ffr.fr/sites/default/files/documents/doc/2025-10/QRCODE%20Retour%20en%20jeu%20des%20joueurs%20remplac%C3%A9s%20tactiquement%20pdf.pdf)
 autorise quatre retours supplémentaires pour tout motif dans le secteur
 professionnel, outre les cas particuliers sans décompte : saignement, HIA,
@@ -80,9 +102,46 @@ défensif à cinq points d'écart au maximum. Art. 2034 : égalité départagée
 points des confrontations, différence générale, différence des confrontations,
 différence d'essais des confrontations, différence générale d'essais, points
 marqués, essais marqués, forfaits puis rang de saison précédente. Appliquer
-successivement aux équipes restant concernées. Les prolongations, accession,
-relégation et mesures administratives nécessitent leurs articles propres avant
-implémentation ; une pénalité décisive aléatoire n'est pas une procédure officielle.
+successivement aux équipes restant concernées. Les prolongations et mesures administratives nécessitent leurs articles propres avant
+implémentation. Accession et relégation : voir la section « Classement, phases finales,
+accession et relégation — saison 2026/27 (19/11/2026) » ci-dessous ; une pénalité décisive aléatoire n'est pas une procédure officielle.
+
+## Classement, phases finales, accession et relégation — saison 2026/27 (19/11/2026)
+
+Niveaux de preuve : règlement officiel, communiqué, presse, Wikipédia. Les règlements détaillés et leurs URL sont aussi dans `docs/world-competition-rules-20261109.md`.
+
+| Compétition (id) | Clubs | Qualifiés et phases finales | Barrage | Relégation / montée directe | Bonus | Ce que le jeu applique | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Top 14 (`elite`) | 14 | 6 ; 1–2 en demi directe ; barrages 3–6 et 4–5 | Access Match : le finaliste de Pro D2 reçoit le 13e, match sec | 14e relégué | 3 essais d'écart / défaite ≤ 5 | Format complet (Access Match chez le finaliste de Pro D2) | [LNR Livre 2 2026/27](https://assets.lnr.fr/3/0/4/6/9/8/LIVRE-2_Sportif-et-Comp%C3%A9titions_2627_V2_703069b00e686885076f1b627c8c5441.pdf) — LNR — 2026 — règlement officiel |
+| Pro D2 (`accession`) | 16 | Même format que le Top 14 | Access Match (finaliste) ; 15e joue un barrage chez le finaliste de Nationale le 30/05/2027 | Champion monte ; 16e descend en Nationale | 3 essais d'écart / défaite ≤ 5 | Access Match, barrage 15e/Nationale, montée et descente | Livre 2 (ci-dessus) ; point du 15e : [Dicodusport](https://dicodusport.fr/blog/narbonne-et-nice-sur-un-fil-beziers-et-biarritz-en-danger-les-clubs-concernes-par-la-lutte-pour-le-maintien-en-pro-d2-2026-2027/) — 2026 — presse ; [livret FFR Nationale 2025/26](https://api.www.ffr.fr/wp-content/uploads/2025/08/2025-2026_nationale_livret-de-la-competition.pdf) — FFR — 2025 — officiel, saison précédente |
+| Nationale (`nationale`) | 14 | 1–2 en demi (chez eux) ; barrages 3–6 ; finale en terrain neutre | Le finaliste reçoit le 15e de Pro D2 | Champion monte en Pro D2 ; aucune relégation en Nationale 2 en 2026/27 (16 clubs en 2027/28) | 3 essais d'écart / défaite ≤ 7 | Montée, barrage, pas de descente | [Wikipédia](https://fr.wikipedia.org/wiki/Championnat_de_France_de_rugby_à_XV_de_Nationale_2026-2027) — modifié 14/11/2026 — Wikipédia ; [Rugby Amateur](https://rugbyamateur.fr/nationale-2026-2027-clubs-saison-sans-relegation/) — presse ; [Itsrugby](https://itsrugby.fr/nationale-2026-2027-saison-sans-relegation-reforme-ffr/) — 19/08/2026 — presse |
+| Gallagher PREM (`prem`) | 10 | 4 ; demies 1–4 et 2–3 chez 1 et 2 ; finale | Aucun | Aucune relégation automatique fin 2026/27 (décision RFU du 27/02/2026) | 4 essais marqués / défaite ≤ 7 | Format complet, sans descente | [RFU, règlement PREM 2026/27](https://rfu.widen.net/s/bpmdldld6m/prem-rugby-league-regulations-2026-27) — RFU — 2026 — règlement officiel |
+| Champ Rugby (`champ`) | 14 | 6 ; 1–2 en demi ; quarts 3–6 et 4–5 | Réel : 12e contre 13e en match sec, le perdant contre le 2e de National League 1 | Pas de montée en PREM en 2026/27 ; réel : 14e relégué en National League 1 | 3 essais d'écart / défaite ≤ 7 | Phases finales ; ni montée ni descente | [Règlement RFU §3.2](https://rfu.widen.net/s/x2dmh2dxjn/champ-rugby-league-competition-regulations-2026-27) — officiel ; relégation : [Wikipédia](https://en.wikipedia.org/wiki/2026–27_Champ_Rugby) citant The Times, 23/05/2026 |
+| URC (`urc`) | 16 | 8 ; quarts 1–8, 2–7, 3–6, 4–5 | Aucun | Ligue fermée | 4 essais marqués / défaite ≤ 7 | Format 2025/26 en repli (2026/27 non publié) | [URC 2025/26](https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2025/09/26090041/001.-Championship-Rules-25_26__CLEAN.pdf) — URC — 2025 — règlement officiel |
+| Super Rugby Pacific (`srp`, saison 2027) | 10 | 6 ; 3–6 et 4–5 chez 3 et 4 ; demies : 1 contre le moins bien classé des vainqueurs, 2 contre l'autre ; finale chez le mieux classé | Aucun | Ligue fermée ; 17 journées dont 1 exempte | 3 essais d'écart / défaite ≤ 7 (non confirmé pour 2027) | Format 2027 | [Phases finales](https://www.rugby.com.au/news/expanded-season-singleelimination-finals-confirmed-for-2027-super-rugby-pacific-season-2026630) — 01/07/2026 — communiqué ; départ de la 11e franchise (rugby.com.au, lien retiré) — 23/06/2026 — communiqué |
+| League One D1 (`jlo-d1`) | 12 (18 matchs) | 6 ; 1–2 en demi | 11e contre 2e de D2, 12e contre 1er de D2, deux manches (format 2025/26) | Via barrage | 3 essais d'écart / défaite ≤ 7 | Format officiel 2025/26 reconduit | [League One, 01/07/2026](https://league-one.jp/en/news/197) — communiqué ; [format 2025/26](https://league-one.jp/news/4669) — officiel ; [Rugby Republic](https://rugby-rp.com/2026/08/06/domestic/145178) — 06/08/2026 — presse |
+| League One D2 (`jlo-d2`) | 8 (double aller-retour) | Selon le format D2 | Contre D1 (ci-dessus) ; barrage D2/D3 non joué | Pas de descente dans la carrière (D3 de 7 clubs non jouée) | 3 essais d'écart / défaite ≤ 7 | Montée par barrage ; pas de descente | Mêmes sources que D1 |
+| Champions Cup (`champions`) | 24 (4 poules de 6) | 3 premiers + 4 meilleurs restants en huitièmes ; 4 suivants en Challenge | Aucun | Sans objet | 3 essais d'écart / défaite ≤ 7 | Format complet | [Règlement EPCR 2026/27](https://www.epcrugby.com/champions-cup/champions-cup-rules) — EPCR — 2026 — officiel |
+| Challenge Cup (`challenge`) | 18 (3 poules de 6) | 12 : 3 premiers + 3 meilleurs restants, plus 4 reversés de Champions | Aucun | Sans objet | 3 essais d'écart / défaite ≤ 7 | Format complet | [Règlement EPCR 2026/27](https://www.epcrugby.com/challenge-cup/reglement-ecc) — EPCR — 2026 — officiel |
+
+**Affichage.** Le classement montre ces zones par liseré, symbole et mot : ★ demi-finale directe, ● phase finale, ▲ barrage de montée, ◆ barrage de maintien, ▼ relégation, ○ repêchage possible. Une note « pas de relégation » apparaît quand il n'y en a pas.
+
+### Écarts assumés du jeu
+
+- Champ : la National League 1 n'est pas jouée, donc ni descente ni barrage de maintien, malgré la règle réelle.
+- Japon : la D3 n'est pas jouée, donc pas de descente de D2.
+- Nationale : aucune relégation, conforme à 2026/27.
+- Japon : le format des barrages 2025/26 est reconduit, faute d'annonce 2026/27.
+- Nationale : le barrage avec le 15e de Pro D2 est conservé, même si une réforme pourrait le supprimer.
+
+### Points non confirmés
+
+- Livret FFR Nationale 2026/27 introuvable ; le jeu s'appuie sur la presse et Wikipédia.
+- Convention FFR/LNR du 04/02/2026 ([synthèse](https://api.www.ffr.fr/wp-content/uploads/2026/02/synthese-convention_ffr-lnr-1-1.pdf), non lue) : deux montées et descentes directes sans barrage ; date d'effet (2026/27 ou 2027/28) contestée dans la presse.
+- Barrage du 15e de Pro D2 : Livre 2 non relu sur ce point.
+- Relégation réelle du Champ : règlement RFU §3.2 non relu sur ce point.
+- Playoffs League One D1 : Wikipédia japonais dit l'inverse du communiqué officiel ; le communiqué prime. Matchs de remplacement 2026/27 non annoncés.
+- Bonus du Super Rugby Pacific 2027 et règlement URC 2026/27 non publiés.
 
 ## Actualité des textes à ne pas manquer
 
@@ -105,7 +164,7 @@ implémentation ; une pénalité décisive aléatoire n'est pas une procédure o
 | 2 | `rugby.js` : `advanceRugby` | Arrêt automatique à 40/80, puis éventuelle pénalité gagnante aléatoire. Ajouter ballon mort, exceptions de fin de période et vraie procédure de départage. |
 | 2 | `game.js` : `ranked` | Points puis différence générale directement : manque le premier critère des confrontations et les critères suivants. |
 | 2 | Moteur de phases | Ruck, maul, avantage, hors-jeu, 50:22, marque, drop et essai de pénalité insuffisamment représentés ou absents. Une abstraction doit conserver les conséquences réglementaires observables. |
-| 3 | Compétition / effectifs | Accession-relégation, JIFF, sélections internationales, qualifications et discipline après match restent à documenter et modéliser. Ne pas annoncer ces sujets comme déjà maîtrisés/implémentés. |
+| 3 | Compétition / effectifs | Accession-relégation : documentées le 19/11/2026 (section « Classement, phases finales, accession et relégation »). JIFF, sélections internationales, qualifications et discipline après match restent à documenter et modéliser. Ne pas annoncer ces sujets comme déjà maîtrisés/implémentés. |
 
 Le calcul de base des bonus est cohérent avec le texte vérifié. Les probabilités,
 attributs, météo, fatigue et tactiques sont des choix de simulation : aucune loi
@@ -215,8 +274,134 @@ Ce lot ne modifie aucune loi, disposition de compétition ou probabilité sporti
 
 Le mode natif `france30` possède ses calendriers, classements et transitions propres. Le format retenu se réfère au [Livre II sportif LNR 2026–2027, version du 1er juillet 2026](https://assets.lnr.fr/3/0/4/6/9/8/LIVRE-2_Sportif-et-Comp%C3%A9titions_2627_V2_703069b00e686885076f1b627c8c5441.pdf), notamment aux articles 2005–2013, 2034 et 2085. La source et le schéma sont détaillés dans le plan France reliée ; les départages par groupes, les phases finales et les deux issues du barrage sont vérifiés dans les tests `france-rules`, `france-knockout` et `france-transitions`.
 
-Cette édition de compétition ne remplace pas le profil de lois de match `fr-pro-2025` du moteur existant. Les prolongations utilisent ce même moteur. Les drops et les exclusions de staff ne sont pas produits par la simulation actuelle ; leur présence dans un ordre de départage ne signifie pas que ces événements sont implémentés. Les tirs sont résolus atomiquement, avec buteurs choisis automatiquement ; pas de sauvegarde au milieu d'une tentative.
+Cette édition de compétition ne remplace pas le profil de lois de match `fr-pro-2025` du moteur existant. Les prolongations utilisent ce même moteur. Les drops sont produits par le moteur depuis le 26/11/2026 ([lois manquantes](lois-manquantes-20261126.md)) ; les exclusions de staff ne le sont pas ; leur présence dans un ordre de départage ne signifie pas que ces événements sont implémentés. Les tirs sont résolus atomiquement, avec buteurs choisis automatiquement ; pas de sauvegarde au milieu d'une tentative.
 
 Abstractions déclarées : monde fermé à trente clubs sans Nationale, cadence commune de 34 semaines et calendrier sans dates réelles. Les calendriers générés suivent des tables de Berger avec alternance (au plus deux réceptions ou deux déplacements de suite, retour en miroir de l’aller) ; l’ordre des journées n’est pas celui du calendrier LNR publié ([détail](calendrier-alternance-20261111.md)). À égalité encore indiscernable après les critères disponibles, la convention de classement antérieur puis d'ID stable reste une convention du jeu. Aucun forfait administratif ni conformité intégrale du rugby 2026–2027 n'est annoncé. Le stade 3D conserve des dimensions de présentation ; il ne certifie ni une enceinte réelle ni sa conformité réglementaire.
 
 Le [rapport de réception natif](godot-carriere-20261107.md) distingue les tests moteur, les sauvegardes et la réception graphique Windows. Les modes historiques restent séparés : aucune conversion automatique fiction14/LNR14 vers France30.
+
+## Protocole commotion (HIA) — carrière Monde, 18 novembre 2026
+
+Règles World Rugby du rugby d'élite en vigueur depuis le 1er juillet 2022
+([communiqué](https://www.world.rugby/news/726094), [suite](https://www.world.rugby/news/730239),
+[détail SA Rugby 2022](https://www.sarugby.co.za/media/lg0owndp/changes-to-return-to-play-guidelines-following-concussion-explained-for-elite-hia-tournaments-only-2022.pdf)),
+appliquées aux 116 clubs (`native/engine/club-support.cjs`) :
+
+- signes évidents (critère 1) : sortie définitive immédiate, remplacement normal ;
+- choc suspect : HIA1 de 12 minutes hors du terrain, remplacement temporaire
+  hors quota tactique (comme la clarification FFR ci-dessus) ; retour s'il passe
+  le test, sinon le remplaçant reste ;
+- diagnostic après le match (HIA2 le soir, HIA3 à 36-48 h) : 12 jours de repos
+  au moins, comptés en jours de calendrier ; exception au 7e jour seulement sans
+  antécédent (moins de 3 mois, 3 commotions sur 12 mois nouvelle comprise,
+  5 en carrière), hors critère 1, HIA3 revenu à la normale et avis favorable
+  d'un spécialiste indépendant. Décision médicale : aucun protocole générique.
+- Proportions : Fuller et al., Sports Medicine 2020
+  ([texte](https://eprints.whiterose.ac.uk/155999/)). Fréquence : hypothèse
+  prudente de 0,9 choc évalué par match (≈ 0,52 commotion confirmée par match,
+  ≈ 13 pour 1 000 heures-joueur). Non publiés, réglés à une chance sur deux :
+  HIA3 normal, avis favorable du spécialiste.
+- Non suivis : récupération de plus de 21 jours, seuil d'impact abaissé,
+  troubles psychologiques (autres cas d'antécédent du SCRM). Un joueur sans
+  remplaçant éligible à son poste n'est pas tiré au sort pour un choc.
+
+## Chrono des arrêts de jeu (18/11/2026)
+
+Vérifié le 18/11/2026 ; détail et mesures dans `docs/chrono-arrets-de-jeu-20261118.md`.
+
+- Loi 8.21 ([loi 8](https://passport.world.rugby/laws-of-the-game/laws-by-number/8-scoring/)) :
+  pénalité tentée au but dans les 60 s (temps de jeu) après l'annonce du tir,
+  sinon tir refusé et mêlée.
+- Loi 8.8c : transformation dans les 60 s (temps de jeu) après l'essai accordé.
+  C'était 90 s jusqu'en 2024 ; 60 s est un essai mondial de World Rugby
+  ([essais du 1er janvier 2025](https://passport.world.rugby/laws-of-the-game/laws-news/2025-01-global-law-trials/)),
+  repris dans le texte en ligne des lois.
+- Top 14 2026-2027 (LNR) : 45 s pour pénalités et transformations, chrono lancé
+  au bras levé de l'arbitre (annonce du calendrier 2026-2027 et mesures LNR
+  pour le temps de jeu effectif). Pro D2 : non vérifié, gardé à 60 s.
+- Loi 18.12 : alignement formé dans les 30 s après la marque ; mêlée prête dans
+  les 30 s (directives de 2023).
+- Temps de jeu effectif réel (Opta, rapport World Rugby) : Top 14 ≈ 33,6 min en
+  2025-2026 (34,5 en 2023-2024), Premiership ≈ 36,3 min (37,9), Super Rugby
+  ≈ 36,8 min. Le moteur ne distingue pas encore ballon vivant et ballon mort
+  dans une action : il ne prétend pas reproduire ce chiffre.
+- Moteur (`chronoVersion: 1`) : tir au but et transformation comptés au délai
+  de la compétition, plus la mise en place du renvoi ; pénaltouche : coup de
+  pied en touche et alignement. Le renvoi après des points se joue au moment
+  dû ; dû après la fin du temps réglementaire, il termine la période (loi 5).
+
+## Fin de période et prolongations (19/11/2026)
+
+Sources : [loi 5 — Durée](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/5-duree-de-la-partie/)
+(déjà citée pour la version 10 ; non relue ce jour) et loi 8 (pénalité tentée au but).
+
+- Loi 5 : le temps écoulé, la période ne s'arrête qu'au ballon mort ; une
+  pénalité ou un coup franc accordé avant ou à la fin du temps est joué. Le
+  moteur le faisait déjà (`flowVersion: 1`) ; les rencontres créées avec
+  `endPeriodVersion: 1` le disent : sirène annoncée une fois par période
+  (mi-temps, fin du match, fin de chaque prolongation) si le ballon est vivant,
+  rien si un renvoi était dû (ballon mort : la période s'arrête).
+- Pénalité après la sirène : annoncée (« tente les poteaux pour la gagne »,
+  « joue la pénaltouche, dernière action »). Choix de simulation, consigne
+  « auto » seulement, dans la période qui décide du résultat : pas de tir au
+  but si trois points ne changent rien, sauf pour aller chercher le bonus
+  défensif ; les poteaux à moins de 40 m si trois points égalisent ou font
+  gagner. La consigne du manager (points, touche, à la main) prime. Le tir
+  réussi ou manqué et mort termine la période ; la pénaltouche est jouée.
+- Prolongations des phases finales Monde (règlement de chaque compétition,
+  inchangé) : horloge 80′–90′ puis 90′–100′ (arrêts de jeu « 90+2′ »),
+  annonces de début et de fin de chaque période avec le score, sirène et fin
+  sur ballon mort comme en temps réglementaire.
+- Tirs au but : séance commentée tir par tir à partir de la preuve enregistrée,
+  sans tirage ajouté ni changement du vainqueur ; critère de départage écrit en
+  français (essais marqués, pénalités réussies, drops, exclusions, tirs au but).
+- Coups francs (26/11/2026) : accordés sur fautes techniques de mêlée et de touche ; un coup franc sifflé après la
+  sirène se joue (à la main) ou se termine en touche comme le reste du jeu.
+- Non traité : temps
+  mort de l'arbitre, prolongation « mort subite » des règlements qui en
+  prévoient une hors Pacific et Japon, chemin hérité hors Monde (« prolongation
+  simplifiée »). `tests/fin-de-periode.cjs`.
+
+## Arbitrage fin : touche, ruck, maul (19/11/2026)
+
+Rencontres créées avec `arbitrageVersion: 1` (`dist/arbitrage.js`) ; les autres gardent leurs textes et statistiques.
+Lois World Rugby en ligne relues pour le principe, numéros de sous-articles non recopiés ici.
+
+- Chaque pénalité garde l'incident déjà tiré (fréquence, carton et `serious` inchangés) et reçoit une cause
+  détaillée, choisie sans tirage, puis une famille comptée par équipe (`penaltyFamilies`, `penaltyCauses`) :
+  - ruck ([loi 15](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/15-le-ruck/)) :
+    hors-jeu au ruck, entrée sur le côté, mains au sol (ballon joué à la main dans le ruck), ballon tenu une fois
+    le ruck formé, ballon non libéré par le porteur (loi 14), scellement ;
+  - maul ([loi 16](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/16-le-maul/)) :
+    écroulement (jamais attribué à l'équipe qui lance), entrée illégale par le côté ;
+  - touche ([loi 18](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/18-touche-remise-en-jeu-rapide-et-alignement/)) :
+    obstruction dans l'alignement ;
+  - mêlée (loi 19) : faute générique (écroulement, poussée non droite) ;
+  - jeu courant (lois 9 et 10) : hors-jeu hors regroupement, obstruction, plaquage dangereux.
+- Lancer pas droit (loi 18) : faute sans pénalité, l'adversaire choisit une touche ou une mêlée. Le moteur en fait
+  environ une touche perdue sur cinq (taux de touches perdues inchangé), compte `lineoutNotStraight` et rend le
+  ballon à l'adversaire sans rejouer de phase : il ne simule pas ce choix (une mêlée ajoutée changerait la
+  fréquence des pénalités de mêlée). Le commentaire dit « récupère l'introduction » ou « rend le ballon ».
+- Réserves : répartition entre causes fixée par le jeu (pas de statistique officielle par cause) ; la scène 3D
+  d'un lancer pas droit reste celle d'une touche perdue.
+
+## Combinaisons de phases arrêtées (23/11/2026)
+
+Rencontres créées avec `combiVersion: 1` (`dist/playbook.js`) ; carnet sans combinaisons (clubs de l'ordinateur) : effets et tirages inchangés.
+
+- Touche ([loi 18](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/18-touche-remise-en-jeu-rapide-et-alignement/)) :
+  l'équipe qui lance fixe le nombre de joueurs alignés (7, 5 ou 4 ici, au moins deux par équipe) ; l'adversaire peut
+  en aligner moins, pas plus. Le contre (devant, fond, contrer le maul) ne change que la probabilité de conserver,
+  les mètres et l'essai sur ballon porté ; aucun contact avant le saut n'est simulé.
+- Mêlée ([loi 19](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/19-la-melee-ordonnee/)) :
+  le n° 8 peut ramasser le ballon au pied de la mêlée (« 8 qui part ») ; poussée défensive sur l'introduction
+  adverse : plus de pénalités sifflées en faveur de l'équipe qui introduit. Mêlée non disputée : aucun effet (inchangé).
+- Pénalité ([loi 20](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/20-penalite-et-coup-franc/)) :
+  poteaux, touche, jeu rapide ou mêlée au point de la faute (cause `penalty-scrum`), choisis avant le match par zone
+  (dans les 22 adverses, 22-40 m, au-delà) ; « Selon le score » garde la décision du staff. Après la sirène, la règle
+  de fin de période (loi 5) prime ; une consigne du direct autre que « Selon le contexte » prime sur le plan.
+  Choix de simulation : une consigne figée répétée dans le match est lue par l'adversaire (pénaltouche, mêlée,
+  jeu vite moins dangereux à chaque répétition).
+- Renvoi ([loi 12](https://passport.world.rugby/fr/les-regles-du-jeu/regles-du-jeu-par-numero/12-coup-d-envoi-et-renvois/)) :
+  le renvoi court parcourt toujours au moins dix mètres, quelle que soit la réception adverse.
+- Coefficients fictifs, recalés par mesure sur des matchs simulés (aucune option dominante) ; ils ne sont pas tirés des lois.

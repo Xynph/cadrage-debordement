@@ -10,7 +10,7 @@ const TITLES := {
 	"set_tactics":"Consignes modifiées", "set_collective_focus":"Préparation collective modifiée",
 	"set_development_focus":"Objectif de développement modifié", "set_player_load":"Charge modifiée",
 	"staff_meeting":"Réunion du staff tenue", "strategic_briefing":"Briefing choisi",
-	"press_conference":"Conférence tenue", "press_delegate":"Conférence confiée à Gabi", "club_academy_investment":"Investissement de formation réglé",
+	"press_conference":"Conférence tenue", "club_academy_investment":"Investissement de formation réglé",
 	"club_facility_upgrade":"Installations améliorées", "club_sponsor_sign":"Sponsor signé",
 	"relationship_activate":"Suivi du vestiaire activé", "relationship_conversation":"Entretien tenu",
 	"relationship_promise":"Promesse enregistrée", "relationship_duo":"Travail du duo effectué",
@@ -28,6 +28,16 @@ func reset() -> void:
 func receipts() -> Array: return _receipts.duplicate(true)
 func status_text() -> String:
 	return str(_receipts.back().summary) if not _receipts.is_empty() else ""
+
+## Réponse de négociation du moteur écrite comme le reste du jeu : espace des milliers (« 1 900 € », jamais « 1900 € ») et
+## pluriel accordé (« 3 saisons », jamais « 3 saison(s) »).
+static func _ecrit(texte: String) -> String:
+	var milliers := RegEx.create_from_string("(?<!\\d)(\\d{1,3})(\\d{3}) €")
+	texte = milliers.sub(texte, "$1 $2 €", true)
+	var saisons := RegEx.create_from_string("\\b(\\d+) saison\\(s\\)")
+	for m: RegExMatch in saisons.search_all(texte):
+		texte = texte.replace(m.get_string(), "%s saison%s" % [m.get_string(1), "s" if int(m.get_string(1)) > 1 else ""])
+	return texte
 
 func begin(command: String, payload: Dictionary, model: Dictionary) -> void:
 	# À appeler à l'envoi réel, après la file d'attente et les refus locaux.
@@ -60,7 +70,7 @@ func complete(command: String, ok: bool, model: Dictionary) -> void:
 		elif state == "ready": title = "Accord à confirmer"
 		elif state == "withdrawn": title = "Négociation retirée"
 		else: return
-		detail = str(talk.get("message",""))
+		detail = _ecrit(str(talk.get("message","")))
 		if detail.is_empty(): detail = title + "."
 		if not str(pending.detail).is_empty(): detail = str(pending.detail) + " · " + detail
 	else:
@@ -191,7 +201,8 @@ func _training_changes(before: Dictionary, model: Dictionary) -> Dictionary:
 	var previous: Dictionary = before.get("people",{})
 	var current: Dictionary = after.people
 	var impact: Dictionary = {}
-	for metric in [["condition","Condition moyenne"," %"],["physicalLoad","Charge moyenne"," / 100"],["rating","Niveau moyen"," / 100"]]:
+	# Le Niveau reste caché (notation façon FM) : pas de « niveau moyen » chiffré après l'entraînement.
+	for metric in [["condition","Condition moyenne"," %"],["physicalLoad","Charge moyenne"," / 100"]]:
 		var field: String = metric[0]
 		var count := 0
 		var old_total := 0.0
@@ -300,7 +311,7 @@ func _evidence(command: String, payload: Dictionary, model: Dictionary) -> Varia
 			for sponsor: Dictionary in _strategy(model).get("sponsors",[]):
 				if sponsor.get("selected",false): return sponsor.get("id")
 			return ""
-		"press_conference","press_delegate": return model.get("clubLife",{}).get("press",{}).get("lastOutcome")
+		"press_conference": return model.get("clubLife",{}).get("press",{}).get("lastOutcome")
 		"relationship_activate": return model.get("clubLife",{}).get("relationships",{}).get("active")
 		"relationship_conversation","relationship_promise":
 			for p: Dictionary in model.get("clubLife",{}).get("relationships",{}).get("players",[]):
@@ -324,7 +335,7 @@ func _detail(command: String, payload: Dictionary, model: Dictionary) -> String:
 		"staff_meeting": return _label(support.get("meeting",{}).get("options",[]),payload.get("plan"))
 		"training_plan": return _label(support.get("training",{}).get("plans",[]),payload.get("plan"))
 		"strategic_briefing": return _label(support.get("briefing",{}).get("plans",[]),payload.get("plan"))
-		"set_player_load": return str(_person(model,str(payload.get("playerId",""))).get("name","")) + " · " + str({"repos":"Repos","normal":"Charge normale","intense":"Charge intense"}.get(str(payload.get("mode","")),""))
+		"set_player_load": return str(_person(model,str(payload.get("playerId",""))).get("name","")) + " · " + str({"collective":"Auto","repos":"Repos","normal":"Charge normale","intense":"Charge intense"}.get(str(payload.get("mode","")),""))
 		"set_development_focus":
 			var development: Dictionary = model.get("decisions",{}).get("development",{})
 			for group in [development.get("academy",[]),development.get("professionals",[])]:
@@ -366,9 +377,22 @@ func control() -> Button:
 	button.tooltip_text = "Consulter les dix derniers reçus de cette session"
 	button.custom_minimum_size = Vector2(146,30)
 	button.add_theme_font_size_override("font_size",12)
-	button.disabled = _receipts.is_empty()
+	# Bouton secondaire discret, calé à droite du pied de page par le décor.
+	button.add_theme_stylebox_override("normal",G.Base.box(Color.TRANSPARENT,"control",G.Base.LINE))
+	button.add_theme_stylebox_override("hover",G.Base.box(G.Base.PANEL,"control",G.Base.MUTED))
+	button.add_theme_stylebox_override("pressed",G.Base.box(G.Base.PANEL.darkened(.15),"control",G.Base.MUTED))
+	button.add_theme_stylebox_override("disabled",G.Base.box(Color.TRANSPARENT,"control",G.Base.LINE))
+	button.add_theme_color_override("font_color",G.Base.MUTED)
+	for state in ["font_hover_color","font_pressed_color","font_focus_color"]: button.add_theme_color_override(state,G.Base.INK)
 	button.pressed.connect(_open)
+	refresh_control(button)
 	return button
+
+## Sans décision dans la session, le bouton disparaît au lieu de flotter grisé.
+func refresh_control(button: Button) -> void:
+	if button == null: return
+	button.disabled = _receipts.is_empty()
+	button.visible = not _receipts.is_empty()
 func _modal_visible(node: Node) -> bool:
 	for child in node.get_children():
 		if child is Window and child.visible: return true

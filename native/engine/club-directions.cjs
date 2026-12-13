@@ -31,6 +31,15 @@
 module.exports=function clubDirections(T,N){
  const VERSION=1,FEED=30,WATCH=160,LOANS=120,TALLY_SEASONS=4,TALLY_KEYS=1900,CASH_FLOOR=400000;
  const MAX_BUYS=3,MAX_SALES=3,ROUNDS=3,MAX_LOANS_OUT=2;
+ // v2 (calendrier-mutations.cjs, décision de Léo du 19/11/2026) : achats conclus en accords exécutés au changement de
+ // saison (calIANouvelAccord) ; joueurs engagés ou en fin de contrat exclus ; place et masse de la saison suivante.
+ // Les prêts de jeunes et leurs retours restent à la semaine 0 (tour des semaines fixes).
+ let deferred=false;
+ const engaged=p=>typeof calIAIndisponible==='function'&&calIAIndisponible(p.id,p);
+ // Ligne du journal sans marque vMarche (worker.cjs) : règles de main, l'indemnité n'est plafonnée qu'à l'accord (execute)
+ // et seul le premier acheteur d'un dossier est examiné.
+ const reglesMain=()=>globalThis.nativeReglesMarcheJournal===0;
+ const marketFee=(p,fee)=>deferred&&!reglesMain()&&typeof calIndemnite==='function'?calIndemnite(p,fee):fee;
  const STRATEGIES=Object.freeze(['vedettes','formateur','rajeunissement','reconstruction','maintien','vente','equilibre']);
  // Pays et réputation de repli quand l'économie des ligues n'est pas chargée.
  const LEAGUES={elite:['france',100],accession:['france',70],nationale:['france',50],prem:['angleterre',92],champ:['angleterre',48],urc:['celte',90],srp:['pacifique',86],'jlo-d1':['japon',78],'jlo-d2':['japon',52],guest:['autre',70]};
@@ -78,6 +87,8 @@ module.exports=function clubDirections(T,N){
   try{return CDWorldCareer.edition(S).registry.clubs.find(r=>r.id===clubId)?.country||'FR';}catch{return 'FR';}
  }
  function boardName(id,clubId){
+  // Carrière créée après le 07/12/2026 : nom du pays du club (noms-nationalite.cjs).
+  if(typeof nativeNomsNationalite!=='undefined'&&nativeNomsNationalite.actif(S)){const depart=id==='pres-'+clubId||id==='ds-'+clubId,name=depart?nativeNomsNationalite.nomBureau(clubId,id):nativeNomsNationalite.nom(nativeNomsNationalite.nationDuClub(clubId),'board:'+id);if(name)return name;}
   if(N?.profile)return N.profile('board:'+id,{function:'teamManager',country:clubCountry(clubId)}).name;
   return (id.startsWith('pres-')?'Président':'Directeur sportif')+' de '+(S.clubs[clubId]?.name||'club');
  }
@@ -93,11 +104,18 @@ module.exports=function clubDirections(T,N){
  }
  const staffActive=()=>S.staffCareer?.version===1&&Array.isArray(S.staffCareer.people);
  const staffPeople=()=>staffActive()?S.staffCareer.people.flat():[];
- const HEAD=/head coach|entra[iî]neur principal|^entra[iî]neur$|^manager$|manager ?- ?entra|manager sportif|manager g[ée]n[ée]ral|director of rugby|directeur du rugby|head of rugby|senior coach|^coach$|rugby manager|first team coach|manager de l.[ée]quipe premi/i;
- const NOT_HEAD=/academy|acad[ée]mie|assistant|adjoint|junior|transition|university|skills|forwards|backs|defen|attack|scrum|kicking|lineout|line-out|s&c|avants|arri[eè]res|d[ée]fense|attaque|m[êe]l[ée]e|touche|jeu au pied|pr[ée]para|r[ée]athl|formation|espoirs/i;
- function headScore(p){const l=String(p.roleLabel||'');return (HEAD.test(l)&&!NOT_HEAD.test(l)?2:0)+(p.role==='coach'&&!NOT_HEAD.test(l)?1:0);}
+ const HEAD=/head coach|entra[iî]neur principal|^entra[iî]neur$|^manager$|manager ?- ?entra|manager sportif|manager g[ée]n[ée]ral|director of rugby|directeur du rugby|head of rugby|senior coach|^coach$|rugby manager|first team coach|manager de l.[ée]quipe premi|capo allenatore/i;
+ const NOT_HEAD=/academy|acad[ée]mie|assistant|adjoint|junior|transition|university|skills|forwards|backs|defen|attack|scrum|kicking|lineout|line-out|s&c|avants|arri[eè]res|d[ée]fense|attaque|m[êe]l[ée]e|touche|jeu au pied|pr[ée]para|r[ée]athl|formation|espoirs|mischia|difesa|attacco|avanti|trequarti|rimessa|punti di incontro|contact|intervenant/i;
+ // « Entraîneur principal et en charge des arrières » reste l'entraîneur principal malgré la mention d'une ligne.
+ const PRINCIPAL=/entra[iî]neur principal|head coach|capo allenatore/i,PRINCIPAL_NON=/assistant|adjoint|academy|acad[ée]mie|junior|espoirs|formation/i;
+ function headScore(p){const l=String(p.roleLabel||''),principal=PRINCIPAL.test(l)&&!PRINCIPAL_NON.test(l);return (principal||HEAD.test(l)&&!NOT_HEAD.test(l)?2:0)+(p.role==='coach'&&(principal||!NOT_HEAD.test(l))?1:0);}
+ // Rejeu d'un journal écrit avant #1512 (worker.cjs, nativeRolesAvantAlignement) : choix de l'entraîneur principal d'alors.
+ const HEAD_AVANT=/head coach|entra[iî]neur principal|^entra[iî]neur$|^manager$|manager ?- ?entra|manager sportif|manager g[ée]n[ée]ral|director of rugby|directeur du rugby|head of rugby|senior coach|^coach$|rugby manager|first team coach|manager de l.[ée]quipe premi/i;
+ const NOT_HEAD_AVANT=/academy|acad[ée]mie|assistant|adjoint|junior|transition|university|skills|forwards|backs|defen|attack|scrum|kicking|lineout|line-out|s&c|avants|arri[eè]res|d[ée]fense|attaque|m[êe]l[ée]e|touche|jeu au pied|pr[ée]para|r[ée]athl|formation|espoirs/i;
+ function headScoreAvant(p){const l=String(p.roleLabel||'');return (HEAD_AVANT.test(l)&&!NOT_HEAD_AVANT.test(l)?2:0)+(p.role==='coach'&&!NOT_HEAD_AVANT.test(l)?1:0);}
+ const scoreTete=p=>typeof nativeRolesAvantAlignement!=='undefined'&&nativeRolesAvantAlignement===true?headScoreAvant(p):headScore(p);
  function headCoach(clubId){
-  return staffPeople().filter(p=>p.clubId===clubId&&p.role==='coach').sort((a,b)=>headScore(b)-headScore(a)||b.level-a.level||(a.id<b.id?-1:1))[0]||null;
+  return staffPeople().filter(p=>p.clubId===clubId&&p.role==='coach').sort((a,b)=>scoreTete(b)-scoreTete(a)||b.level-a.level||(a.id<b.id?-1:1))[0]||null;
  }
  function coachFrom(clubId,p,since){
   if(!p)return {id:null,name:'Entraîneur de '+(S.clubs[clubId]?.name||'club'),since,traits:traitsFor('coach',clubId+'|'+since)};
@@ -109,10 +127,16 @@ module.exports=function clubDirections(T,N){
   st.history.push({season:S.season,kind,id:p.id,clubId,name:p.name,role:p.role,appearanceId:p.appearanceId,appearanceAge:p.appearanceAge,age:p.age,sourcePlayerId:p.sourcePlayerId,...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),amount:0});
   st.history=st.history.slice(-512);
  }
+ // Successeur désigné par un renvoi (appointed) : il garde l'équipe tant qu'il est entraîneur du club, même si un
+ // autre entraîneur du staff est mieux noté.
+ function appointedCoach(c,x){
+  if(oldRules()||!x.coach.appointed||!x.coach.id)return null;
+  return staffPeople().find(p=>p.id===x.coach.id&&p.clubId===c.id&&p.role==='coach')||null;
+ }
  // L'entraîneur de la direction suit le staff réel (retraite, recrutement de l'intersaison).
  function syncCoach(c,x){
   if(!staffActive())return;
-  const head=headCoach(c.id);
+  const head=appointedCoach(c,x)||headCoach(c.id);
   if(head&&head.id!==x.coach.id){x.coach=coachFrom(c.id,head,S.season+':'+week());if(S.season>1||week()>0)count('entraineur-arrivee',c.id);}
  }
  // Réseau du directeur sportif : son championnat, plus d'autres selon sa compétence
@@ -186,9 +210,9 @@ module.exports=function clubDirections(T,N){
  }
 
  // ---- Situation et objectifs ----------------------------------------------
- function table(lg){
-  const memo=T.memoOf(),key=lg+'|'+S.season+'|'+week()+'|'+(S.history?.length??0);memo.tables??=new Map();
-  if(!memo.tables.has(key)){let rows=[];try{rows=CDWorldCareer.rows(S,lg)||[];}catch{rows=[];}memo.tables.set(key,rows);}
+ function table(lg,{coachForm=false}={}){
+  const memo=T.memoOf(),key=lg+'|'+S.season+'|'+week()+'|'+(S.history?.length??0)+'|'+coachForm;memo.tables??=new Map();
+  if(!memo.tables.has(key)){let rows=[];try{rows=CDWorldCareer.rows(S,lg,S.season,{coachForm})||[];}catch{rows=[];}memo.tables.set(key,rows);}
   return memo.tables.get(key);
  }
  function objectiveFor(c,peers,d){
@@ -207,15 +231,18 @@ module.exports=function clubDirections(T,N){
   const young=c.players.filter(p=>p.age<=22).length/Math.max(1,c.players.length);
   const cashMedian=Math.max(1,median(peers.map(x=>x.cash)));
   return {lg,n:peers.length,played,rank,gap:rank-(d.objective??rank),losses,wins,cash:c.cash,cashRatio:c.cash/cashMedian,payroll,limit,room:(limit-payroll)/Math.max(1,limit),
-   debt:info.debt||0,facilities:info.facilities??2,coreAge,young,repGap:reputation(c)-median(peers.map(reputation)),
-   promoted:d.moved===1&&d.movedSeason===S.season,relegated:d.moved===-1&&d.movedSeason===S.season,danger:played>=5&&rank>=peers.length-1};
+   debt:(typeof detteDeCrise==='function'?detteDeCrise(c.id):info.debt)||0,facilities:info.facilities??2,coreAge,young,repGap:reputation(c)-median(peers.map(reputation)),
+   promoted:d.moved===1&&d.movedSeason===S.season,relegated:d.moved===-1&&d.movedSeason===S.season,danger:played>=5&&rank>=peers.length-1,
+   president:typeof repriseIAVente==='function'&&repriseIAVente(c.id)};
  }
  // Score de chaque stratégie : situation réelle × traits de la direction.
  function scores(x,d){
   const p=d.president.traits,ds=d.director.traits,co=d.coach.traits;
-  // Détresse : dette ou masse nettement au-dessus de sa limite (impératif), sinon caisse courte au regard de la masse.
+  // Détresse : dette ou masse nettement au-dessus de sa limite (impératif), masse au-dessus de plus de 1 % (un écart de quelques
+  // euros, arrondi de la limite hebdomadaire, ne fait plus vendre : mesure du 20/11/2026), sinon caisse courte.
   const weeks=x.cash/Math.max(1,x.payroll);
-  const distress=x.debt>0||x.payroll>x.limit*1.03?100:x.payroll>x.limit?35+p.prudence*.3:weeks<6?60+p.prudence*.25:x.cashRatio<.5?20+p.prudence*.3:0;
+  // Le président attend des ventes (president-reprise.cjs) : la direction assainit ses comptes.
+  const distress=x.president||x.debt>0||x.payroll>x.limit*1.03?100:x.payroll>x.limit*1.01?35+p.prudence*.3:weeks<6?60+p.prudence*.25:x.cashRatio<.5?20+p.prudence*.3:0;
   return {
    vente:distress,
    vedettes:x.cash<1500000||x.cashRatio<1.1&&x.repGap<2?0:p.ambition*.55+clamp(x.cashRatio-1,0,1.5)*35+clamp(x.room,0,.3)*80+clamp(x.repGap,-6,8)*2-ds.formation*.3-(x.gap>3&&p.patience<40?12:0),
@@ -257,7 +284,7 @@ module.exports=function clubDirections(T,N){
    if(c.id===S.club)continue;
    syncCoach(c,x);
    // Président : reprise après une crise, ou passage de relais.
-   const crisis=(worldClub(c.id)?.debt||0)>0||c.cash<500000;
+   const crisis=(typeof detteDeCrise==='function'?detteDeCrise(c.id):(worldClub(c.id)?.debt||0))>0||c.cash<500000;
    const takeover=crisis?roll('takeover',c.id,S.season)<.3:roll('takeover',c.id,S.season)<.04+(x.confidence<25?.08:0);
    if(takeover&&S.season>1){
     const investor=roll('investor',c.id,S.season)<(crisis?.35:.5);
@@ -282,31 +309,60 @@ module.exports=function clubDirections(T,N){
  // Renvoi : l'entraîneur principal quitte le staff du club, le meilleur entraîneur
  // libre du marché du staff le remplace. Sans remplaçant disponible, le président
  // garde son entraîneur (la confiance baisse).
+ const firstDismissals=new WeakMap();
+ const dismissalLead=' se sépare de son entraîneur ';
+ function firstDismissal(clubId){
+  const direction=S?.clubDirections?.clubs?.[clubId];
+  if(!direction?.marks?.fired)return null;
+  const known=firstDismissals.get(direction);
+  if(known)return known;
+  // Après reprise, le courrier date l'annonce. En première saison un club ne renvoie
+  // qu'un entraîneur. Exiger aussi le départ suivi de l'embauche, sans mouvement antérieur.
+  const history=S.staffCareer?.history;
+  if(!history||history.length>=512)return null;
+  const events=history.filter(e=>e.clubId===clubId&&e.season===1&&e.kind!=='reference-already-retired');
+  const [left,hired]=events;
+  if(left?.kind!=='release'||hired?.kind!=='ai-hire')return null;
+  const club=S.clubs[clubId].name,begin=club+dismissalLead+left.name+' ',end=' ; '+hired.name+' prend l’équipe.';
+  const inbox=S.manager?.inbox||[],report=inbox.find(m=>m.season===1&&m.title.startsWith(begin)&&m.title.endsWith(end));
+  if(!report||inbox.some(m=>m.season!==1&&m.title===report.title))return null;
+  return {club,gone:left.name,next:hired.name,text:report.title};
+ }
  function fireCoach(c,x,when){
   const since=S.season+':'+week();
+  const initial=x.coach.since==='1:0';
+  const announce=(gone,next)=>{
+   const text=c.name+dismissalLead+gone+' '+when+(next?' ; '+next+' prend l’équipe.':'.');
+   if(initial)firstDismissals.set(x,{club:c.name,gone,next,text});
+   else if(firstDismissals.get(x)?.text===text)firstDismissals.delete(x);
+   say(text,[c.id],true);
+  };
   if(staffActive()){
-   const head=headCoach(c.id);
+   const head=appointedCoach(c,x)||headCoach(c.id);
    const next=staffPeople().filter(p=>p.clubId===null&&p.role==='coach'&&p.age<p.retireAge-1&&p.id!==head?.id)
     .sort((a,b)=>b.level-a.level||(seedHash(state().seed+'|coach|'+c.id+'|'+a.id)%97)-(seedHash(state().seed+'|coach|'+c.id+'|'+b.id)%97)||(a.id<b.id?-1:1))[0];
    if(!next){x.confidence=clamp(x.confidence-5,0,100);return false;}
    const gone=head?.name||x.coach.name;
    if(head){head.clubId=null;head.contractEnd=null;staffEvent('release',head,c.id);}
    next.clubId=c.id;next.contractEnd=Math.min(S.season+2,S.season+next.retireAge-next.age-1);staffEvent('ai-hire',next,c.id);
-   x.coach=coachFrom(c.id,next,since);
-   say(c.name+' se sépare de son entraîneur '+gone+' '+when+' ; '+next.name+' prend l’équipe.',[c.id],true);
+   x.coach=coachFrom(c.id,next,since);if(!oldRules())x.coach.appointed=true;
+   announce(gone,next.name);
   }else{
    const gone=x.coach.name;x.coach=coachFrom(c.id,null,since);
-   say(c.name+' se sépare de son entraîneur '+gone+' '+when+'.',[c.id],true);
+   announce(gone,null);
   }
   x.confidence=clamp(x.confidence+10,0,100);x.marks??={};x.marks.fired=S.season;
   count('entraineur-renvoye',c.id);
   return true;
  }
- // Chaque semaine : série noire, président impatient, entraîneur renvoyé.
- function weekly(){
-  if(!active()||S.live||S.phase!=='league')return;
-  const d=state(),wk=week();if(d.marks.weekly===S.season+':'+wk)return;d.marks.weekly=S.season+':'+wk;
-  if(wk<6)return;
+ // Seuils des clubs IA seulement (le club du manager n'est jamais jugé ici, leagueRows l'exclut) : six défaites
+ // sur les huit derniers matchs de l'entraîneur en poste, quatre places au moins sous l'objectif.
+ const SACK_WINDOW=8,SACK_MIN_MATCHES=6,SACK_LOSSES=6,SACK_RANK_GAP=4;
+ // Version des règles de renvoi, notée sur chaque ligne du journal (worker.cjs). Ligne sans marque (journal d'avant ces
+ // règles) : rejouée avec les règles d'origine (oldWeekly, successeur non désigné), sinon le rejeu donnerait d'autres renvois.
+ const RULES=2;
+ function oldRules(){return typeof nativeDirectionRulesVersion!=='undefined'&&nativeDirectionRulesVersion<RULES;}
+ function oldWeekly(d,wk){
   for(const [lg,peers] of Object.entries(leagueRows())){
    const rows=table(lg);
    for(const c of peers){
@@ -316,6 +372,40 @@ module.exports=function clubDirections(T,N){
     if(losses>=5&&gap>=3){
      const chance=.25+(60-x.president.traits.patience)/150+(x.confidence<40?.15:0);
      if(roll('sack',c.id,S.season,wk)<chance)fireCoach(c,x,'après '+losses+' défaites en '+form.length+' matchs');
+     else x.confidence=clamp(x.confidence-4,0,100);
+    }
+   }
+  }
+  medicalJokers();
+ }
+ // Après un résultat de championnat : série noire, président impatient, entraîneur renvoyé.
+ function weekly(){
+  if(!active()||S.live||S.phase!=='league')return;
+  const d=state(),wk=week();if(d.marks.weekly===S.season+':'+wk)return;d.marks.weekly=S.season+':'+wk;
+  if(wk<6)return;
+  if(oldRules())return oldWeekly(d,wk);
+  const recentLeagues=new Set();
+  for(const r of S.history||[]){
+   if(r.season===S.season&&r.phase==='league'&&(r.week??r.round)===wk-1)recentLeagues.add(r.competitionId);
+  }
+  for(const [lg,peers] of Object.entries(leagueRows())){
+   const rows=!S.history||recentLeagues.has(lg)?table(lg,{coachForm:true}):[];
+   for(const c of peers){
+    const x=d.clubs[c.id];if(!x)continue;syncCoach(c,x);
+    // Un renvoi en cours de saison au plus par club et par saison, quel que soit l'entraîneur (l'intersaison ne compte pas).
+    if(x.marks?.firedInSeason===S.season)continue;
+    const i=rows.findIndex(r=>r.clubId===c.id),row=rows[i];if(!row||row.played<SACK_MIN_MATCHES)continue;
+    // Le marché est rafraîchi à l'ouverture de la semaine qui suit le résultat.
+    if(row.lastLeagueResultWeek!==undefined&&row.lastLeagueResultWeek!==wk-1)continue;
+    // La série ne compte que les matchs de l'entraîneur en poste (arrivé cette saison : depuis la semaine de sa
+    // prise de fonctions), six au moins, les huit derniers au plus.
+    const [since,from]=String(x.coach.since).split(':').map(Number),debut=since===S.season?from:0,weeks=row.formWeeks||[];
+    const form=(row.form||[]).filter((f,k)=>!(weeks[k]<debut)).slice(-SACK_WINDOW);if(form.length<SACK_MIN_MATCHES)continue;
+    // Écart exigé borné par la taille de la ligue (les vraies divisions du Monde comptent toutes au moins 8 clubs).
+    const losses=form.filter(f=>f==='L').length,gap=i+1-(x.objective??i+1);
+    if(losses>=SACK_LOSSES&&gap>=Math.min(SACK_RANK_GAP,rows.length-1)){
+     const chance=.25+(60-x.president.traits.patience)/150+(x.confidence<40?.15:0);
+     if(roll('sack',c.id,S.season,wk)<chance){if(fireCoach(c,x,'après '+losses+' défaites en '+form.length+' matchs'))x.marks.firedInSeason=S.season;}
      else x.confidence=clamp(x.confidence-4,0,100);
     }
    }
@@ -364,7 +454,7 @@ module.exports=function clubDirections(T,N){
   if((reports.get(c.id)?.sold||0)>=MAX_SALES)return [];
   const goal=aiRosterTarget(c);
   if(c.players.length<=goal-3)return [];
-  const fresh=p=>p.joinedSeason===S.season||p.contractEnd==null||p.contractEnd<S.season||onLoan(p.id);
+  const fresh=p=>p.joinedSeason===S.season||p.contractEnd==null||p.contractEnd<S.season||onLoan(p.id)||deferred&&(p.contractEnd<=S.season||engaged(p));
   // L'effectif ne change pas pendant cette lecture : profondeur par poste et notes calculées une fois
   // (covered(c,slot,p.id) = profondeur du poste moins p lui-même s'il y compte ; identifiants uniques).
   const depth=new Map(),notes=new Map();
@@ -391,12 +481,13 @@ module.exports=function clubDirections(T,N){
   if(!cache.has(c.id)){
    const notes=new Map(c.players.map(p=>[p,roleNote(p)]));
    const order=c.players.slice().sort((a,b)=>notes.get(b)-notes.get(a)||a.id.localeCompare(b.id)),best=new Set(order.slice(0,3).map(p=>p.id));
-   cache.set(c.id,order.filter(p=>!best.has(p.id)&&p.joinedSeason!==S.season&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>=S.season&&p.age<=30&&p.age<p.dev.retireAge-1&&
+   cache.set(c.id,order.filter(p=>!best.has(p.id)&&p.joinedSeason!==S.season&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=30&&p.age<p.dev.retireAge-1&&
     covered(c,primarySlot(p),p.id)>=Math.max(2,slotGoal(c,primarySlot(p))-1)).slice(0,4).map(p=>({p,seller:c,ask:Math.round(T.value(p)*(plans.get(c.id)==='vente'?1.1:1.5)/10000)*10000,listed:false})));
   }
   return cache.get(c.id);
  }
- const onLoan=id=>state().loans.some(l=>l.playerId===id);
+ // Prêts de l'ordinateur et prêts de pros du club joué (prets-pros.cjs) : jamais reprêtés, vendus ni libérés.
+ const onLoan=id=>state().loans.some(l=>l.playerId===id)||(typeof pretsProsSortants==='function'?pretsProsSortants(S):[]).some(l=>l.id===id);
  // Club formateur : un joueur qu'il a lancé et vendu, de retour en fin de carrière.
  const formedBy=(c,p)=>state().watch.some(w=>w.playerId===p.id&&w.from===c.id)||(state().formed||[]).some(w=>w.playerId===p.id&&w.from===c.id);
  function wanted(buyer,plan,offer,ctx){
@@ -413,10 +504,12 @@ module.exports=function clubDirections(T,N){
   const homecoming=p.age>=29&&formedBy(buyer,p);
   // Doublon : un directeur sportif peu fiable cède à une « occasion » sans besoin réel.
   const impulse=!need&&x.director.traits.evaluation<45&&upgrade>=4&&roll('impulse',buyer.id,p.id,S.season)<.35;
-  if(!need&&!impulse&&!homecoming&&!(plan==='vedettes'&&upgrade>=3)&&!(plan==='rajeunissement'&&upgrade>=0&&p.age<=24))return null;
+  // Quota de championnat (JIFF, EQP) : un club dont la moyenne est menacée valorise un joueur qui compte (jiff.cjs).
+  const quota=typeof CDJiff!=='undefined'&&CDJiff&&typeof CDJiff.recruitBonus==='function'?CDJiff.recruitBonus(S,buyer.id,p):0;
+  if(!need&&!impulse&&!homecoming&&!(quota>0&&upgrade>=0)&&!(plan==='vedettes'&&upgrade>=3)&&!(plan==='rajeunissement'&&upgrade>=0&&p.age<=24))return null;
   if(est<buyer.base-14)return null;
   const national=country(sellerLeague)===country(buyerLeague)?(x.director.traits.national-50)/5:(50-x.director.traits.national)/10;
-  const score=(need?need.score:0)+upgrade*4+(plan==='vedettes'?est*.5:0)+national+(homecoming?25:0)-(offer.listed?0:10)-Math.round(offer.ask/250000);
+  const score=(need?need.score:0)+upgrade*4+(plan==='vedettes'?est*.5:0)+national+(homecoming?25:0)-(offer.listed?0:10)-Math.round(offer.ask/250000)+quota;
   return {score,est,upgrade,need:need?.pos||POS[slot],impulse,homecoming};
  }
  // Ce que l'acheteur est prêt à payer : la valeur, plus ce que vaut à ses yeux le
@@ -442,13 +535,15 @@ module.exports=function clubDirections(T,N){
   if(ctx.panic&&p.age>=30)y+=1;
   return {years:y,long};
  }
- function affordable(buyer,fee,salary){
+ // next (v2) : effectif et masse de la saison suivante (calIASuivante), indemnités déjà promises déduites.
+ function affordable(buyer,fee,salary,next=null){
   const info=worldClub(buyer.id);
   if(info&&info.debt>=2000000)return false;
-  if(professionalPlaces(buyer)<=0)return false;
-  if(aiRosterPayroll(buyer)+salary>aiRosterWageLimit(buyer))return false;
+  if(next){if(!calIAPeutAcheter(buyer,salary,next))return false;}
+  else{if(professionalPlaces(buyer)<=0)return false;
+   if(aiRosterPayroll(buyer)+salary>aiRosterWageLimit(buyer))return false;}
   const prudence=state().clubs[buyer.id].president.traits.prudence;
-  return buyer.cash-fee-CASH_FLOOR*(.5+prudence/100)>=salary*8;
+  return buyer.cash-(next?next.engage:0)-fee-CASH_FLOOR*(.5+prudence/100)>=salary*8;
  }
  // Le joueur accepte-t-il ? Un championnat moins attirant le fait hésiter.
  function accepts(p,seller,buyer,salary){
@@ -461,12 +556,18 @@ module.exports=function clubDirections(T,N){
  function execute(buyer,offer,fee,salary,plan,need,w,ctx,yrs){
   const p=offer.p,seller=offer.seller,x=state().clubs[buyer.id];
   const trueNote=roleNote(p),young=p.age<=21,ageAtSale=p.age;
+  // v2 : accord conclu, exécuté au changement de saison (contrat à partir de la saison suivante, indemnité plafonnée).
+  if(deferred){if(reglesMain()&&typeof calIndemnite==='function')fee=calIndemnite(p,fee);calIANouvelAccord(buyer,seller,p,fee,salary,yrs.years);}
+  else{
   seller.players=seller.players.filter(q=>q.id!==p.id);
   seller.cash+=fee;buyer.cash-=fee;
   p.formerClub=seller.name;p.salary=salary;p.contractEnd=S.season+yrs.years-1+(week()>=13?1:0);
   p.joinedSeason=S.season;p.joinedRound=S.round;p.price=fee;
   buyer.players.push(p);
   aiRosterEvent(seller.id,'sell',p,fee);aiRosterEvent(buyer.id,'recruit',p,fee);
+  // Même règle que pour le club joué (president-reprise.cjs) : sous sa réserve après l'achat, le président désigne des ventes.
+  if(typeof repriseApresAchat==='function')repriseApresAchat(buyer,buyer.cash+fee);
+  }
   const abroad=leagueOf(seller.id)!==leagueOf(buyer.id);
   count(abroad?'transfert-etranger':'transfert',buyer.id);
   if(leagueOf(seller.id)==='elite'&&abroad)count('depart-top14',seller.id);
@@ -475,15 +576,16 @@ module.exports=function clubDirections(T,N){
   if(ctx.panic&&salary>=1.15*Math.max(p.salary,1))count('erreur:surpaie-panique',buyer.id);
   if(p.age>=32&&yrs.years>=2)count('erreur:vieux-joueur',buyer.id);
   if(yrs.long)count('erreur:contrat-trop-long',buyer.id);
-  if(w.impulse||covered(buyer,primarySlot(p))>slotGoal(buyer,primarySlot(p))+2)count('erreur:doublon',buyer.id);
+  if(w.impulse||covered(buyer,primarySlot(p))+(deferred?1:0)>slotGoal(buyer,primarySlot(p))+2)count('erreur:doublon',buyer.id);
   if(young)state().watch=[{playerId:p.id,from:seller.id,season:S.season,note:trueNote,age:ageAtSale},...state().watch].slice(0,WATCH);
   if(p.age<=23)rememberFormed(seller,p);
   const why=w.homecoming?'retour au club formateur':ctx.panic?'renfort pressé':w.impulse?'occasion jugée trop belle':'besoin : '+need;
-  S.economy.transfers.unshift({season:S.season,round:S.round,text:buyer.name+' achète '+p.name+' à '+seller.name+' pour '+money(fee)+' ('+why+').'});
+  if(deferred)say(buyer.name+' s’engage avec '+p.name+' ('+seller.name+', '+money(fee)+', '+why+') : arrivée au changement de saison.',[buyer.id,seller.id],false);
+  else{S.economy.transfers.unshift({season:S.season,round:S.round,text:buyer.name+' achète '+p.name+' à '+seller.name+' pour '+money(fee)+' ('+why+').'});
   S.economy.transfers=S.economy.transfers.slice(0,80);
   if(fee>=600000||w.homecoming||ctx.panic&&fee>=200000)say(buyer.name+' recrute '+p.name+' ('+seller.name+') pour '+money(fee)+(w.homecoming?' : retour au club qui l’a formé.':ctx.panic?' : la direction veut une réaction immédiate.':'.'),[buyer.id,seller.id],true);
-  else say(buyer.name+' recrute '+p.name+' ('+seller.name+', '+money(fee)+').',[buyer.id,seller.id],false);
-  return {season:S.season,round:S.round,buyer:buyer.id,seller:seller.id,playerId:p.id,fee,salary,plan,sellerPlan:ctx.plans.get(seller.id),kind:abroad?'etranger':'national'};
+  else say(buyer.name+' recrute '+p.name+' ('+seller.name+', '+money(fee)+').',[buyer.id,seller.id],false);}
+  return {season:S.season,round:S.round,buyer:buyer.id,seller:seller.id,playerId:p.id,fee,salary,plan,sellerPlan:ctx.plans.get(seller.id),kind:abroad?'etranger':'national',...(deferred?{deferred:true}:{})};
  }
  // Joueurs lancés par un club (moins de 24 ans à leur départ) : un retour reste possible.
  function rememberFormed(seller,p){
@@ -508,60 +610,69 @@ module.exports=function clubDirections(T,N){
   }
   return plans;
  }
- function openWindow(){
-  const outer=[noteMemo,leagueMemo,evalMemo];noteMemo=new WeakMap();leagueMemo=new Map();evalMemo=new Map();
-  try{return openWindowNotes();}finally{[noteMemo,leagueMemo,evalMemo]=outer;}
+ // rounds : tours de marché de la semaine ; differe (v2) : accords exécutés au changement de saison.
+ function openWindow(rounds=ROUNDS,differe=false){
+  const outer=[noteMemo,leagueMemo,evalMemo];noteMemo=new WeakMap();leagueMemo=new Map();evalMemo=new Map();deferred=!!differe;
+  try{return openWindowNotes(rounds);}finally{[noteMemo,leagueMemo,evalMemo]=outer;deferred=false;}
  }
- function openWindowNotes(){
+ function openWindowNotes(rounds){
   const d=state(),done=[];
   if(week()===0)returnLoans();
   seasonReview();
   const plans=plansFor(),reports=new Map(),clubs=S.clubs.filter(c=>c.id!==S.club);
   for(const c of clubs){const r=aiRosterReport(c.id);r.strategy=plans.get(c.id);reports.set(c.id,r);}
   const order=p=>({maintien:0,vedettes:1,reconstruction:2,rajeunissement:3,equilibre:4,formateur:5,vente:6})[p];
-  for(let round=0;round<ROUNDS;round++){
+  for(let round=0;round<rounds;round++){
    const busy=new Set(),cache=new Map();
    const offers=clubs.flatMap(c=>listed(c,plans.get(c.id),reports));
-   const room=c=>aiRosterMayRecruit(c)||['vedettes','rajeunissement','reconstruction','maintien'].includes(plans.get(c.id))&&c.players.length<aiRosterTarget(c)+2&&professionalPlaces(c)>0;
+   const room=c=>deferred?calIAActif(c)&&calIACherche(c,['vedettes','rajeunissement','reconstruction','maintien'].includes(plans.get(c.id))):aiRosterMayRecruit(c)||['vedettes','rajeunissement','reconstruction','maintien'].includes(plans.get(c.id))&&c.players.length<aiRosterTarget(c)+2&&professionalPlaces(c)>0;
    const buyers=clubs.filter(c=>(reports.get(c.id).bought||0)<MAX_BUYS&&room(c))
     .sort((a,b)=>order(plans.get(a.id))-order(plans.get(b.id))||reputation(b)-reputation(a)||a.id-b.id);
    // Chaque acheteur choisit sa cible ; plusieurs clubs peuvent viser le même joueur.
    const bids=new Map();
    for(const buyer of buyers){
-    const plan=plans.get(buyer.id),x=d.clubs[buyer.id],ctx={plan,plans,panic:!!x.panic,needs:needs(buyer),starters:starters(buyer)};
+    const plan=plans.get(buyer.id),x=d.clubs[buyer.id],next=deferred?calIASuivante(buyer):null,ctx={plan,plans,panic:!!x.panic,needs:needs(buyer),starters:starters(buyer),next};
     const extra=['vedettes','maintien'].includes(plan)||ctx.panic?clubs.filter(c=>c.id!==buyer.id&&(reputation(c)<=reputation(buyer)-4||c.cash<buyer.cash*.5)).flatMap(c=>unlisted(c,plans,reports,cache)):[];
     const japan=['jlo-d1','jlo-d2'].includes(leagueOf(buyer.id));
     let best=null;
     for(const offer of offers.concat(extra)){
      if(offer.seller.id===buyer.id||!offer.seller.players.some(q=>q.id===offer.p.id))continue;
      if(japan!==['jlo-d1','jlo-d2'].includes(leagueOf(offer.seller.id)))continue;
+     if(next&&(next.postes.has(offer.p.pos)||engaged(offer.p)))continue;
      const w=wanted(buyer,plan,offer,ctx);if(!w)continue;
      const max=bid(buyer,offer,w,ctx),salary=salaryFor(buyer,offer,w,ctx);
-     if(!affordable(buyer,Math.min(max,offer.ask),salary))continue;
+     if(!affordable(buyer,marketFee(offer.p,Math.min(max,offer.ask)),salary,next))continue;
      if(!best||w.score>best.w.score||w.score===best.w.score&&offer.p.id<best.offer.p.id)best={buyer,offer,w,max,salary,ctx};
     }
     if(best)(bids.get(best.offer.p.id)??bids.set(best.offer.p.id,[]).get(best.offer.p.id)).push(best);
    }
    let signed=0;
+   // Les offres et demandes brutes servent à départager les dossiers et à négocier.
+   // Le plafond s'applique à l'indemnité utilisée pour la trésorerie et le paiement.
    const contests=[...bids.values()].sort((a,b)=>Math.max(...b.map(x=>x.max))-Math.max(...a.map(x=>x.max))||a[0].offer.p.id.localeCompare(b[0].offer.p.id));
    for(const group of contests){
     const live=group.filter(g=>!busy.has(g.buyer.id)&&!busy.has(g.offer.seller.id)&&g.offer.seller.players.some(q=>q.id===g.offer.p.id));
     if(!live.length)continue;
     live.sort((a,b)=>b.max+b.salary*20-(a.max+a.salary*20)||a.buyer.id-b.buyer.id);
-    const win=live[0],second=live[1],ask=win.offer.ask,seller=win.offer.seller;
-    if(second){count('concurrence',second.buyer.id,live.length-1);}
-    // Négociation : le vendeur pressé coupe la poire en deux, sinon l'écart fait échouer.
-    let fee=null;
-    if(win.max>=ask)fee=Math.min(win.max,Math.max(ask,second?second.max+10000:ask));
-    else if(plans.get(seller.id)==='vente'&&win.max>=ask*.8)fee=Math.round((win.max+ask)/20000)*10000;
-    if(fee==null){count('echec-negociation',win.buyer.id);if(ask>=500000)say('Les discussions entre '+win.buyer.name+' et '+seller.name+' pour '+win.offer.p.name+' n’aboutissent pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
-    if(!affordable(win.buyer,fee,win.salary))continue;
-    if(!accepts(win.offer.p,seller,win.buyer,win.salary)){count('refus-joueur',win.buyer.id);say(win.offer.p.name+' refuse de rejoindre '+win.buyer.name+' : le championnat ne le tente pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
-    const yrs=years(win.buyer,win.offer.p,win.ctx);
-    const row=execute(win.buyer,win.offer,fee,win.salary,plans.get(win.buyer.id),win.w.need,win.w,win.ctx,yrs);
-    reports.get(win.buyer.id).bought=(reports.get(win.buyer.id).bought||0)+1;
-    reports.get(seller.id).sold=(reports.get(seller.id).sold||0)+1;
-    busy.add(win.buyer.id);busy.add(seller.id);done.push(row);signed++;
+    if(live[1])count('concurrence',live[1].buyer.id,live.length-1);
+    for(let i=0;i<live.length;i++){
+     if(i>0&&reglesMain())break;
+     const win=live[i],second=live[i+1],ask=win.offer.ask,seller=win.offer.seller;
+     // Négociation : le vendeur pressé coupe la poire en deux, sinon l'écart fait échouer.
+     let fee=null;
+     if(win.max>=ask)fee=Math.min(win.max,Math.max(ask,second?second.max+10000:ask));
+     else if(plans.get(seller.id)==='vente'&&win.max>=ask*.8)fee=Math.round((win.max+ask)/20000)*10000;
+     if(fee==null){count('echec-negociation',win.buyer.id);if(ask>=500000)say('Les discussions entre '+win.buyer.name+' et '+seller.name+' pour '+win.offer.p.name+' n’aboutissent pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
+     fee=marketFee(win.offer.p,fee);
+     if(!affordable(win.buyer,fee,win.salary,win.ctx.next))continue;
+     if(!accepts(win.offer.p,seller,win.buyer,win.salary)){count('refus-joueur',win.buyer.id);say(win.offer.p.name+' refuse de rejoindre '+win.buyer.name+' : le championnat ne le tente pas.',[win.buyer.id,seller.id],false);busy.add(win.buyer.id);continue;}
+     const yrs=years(win.buyer,win.offer.p,win.ctx);
+     const row=execute(win.buyer,win.offer,fee,win.salary,plans.get(win.buyer.id),win.w.need,win.w,win.ctx,yrs);
+     reports.get(win.buyer.id).bought=(reports.get(win.buyer.id).bought||0)+1;
+     reports.get(seller.id).sold=(reports.get(seller.id).sold||0)+1;
+     busy.add(win.buyer.id);busy.add(seller.id);done.push(row);signed++;
+     break;
+    }
    }
    if(!signed)break;
   }
@@ -628,6 +739,8 @@ module.exports=function clubDirections(T,N){
  function medicalJokers(){
   const d=state(),wk=week();
   if(wk<2||[0,13].includes(wk))return;
+  // Calendrier du recrutement (calendrier-mutations.cjs) : jokers médicaux jusqu'au 31 mars.
+  if(typeof calendrierJokersOuverts==='function'&&!calendrierJokersOuverts())return;
   const pool=S.economy.freeAgents.filter(p=>p.age>=22&&p.age<=33&&p.age<p.dev.retireAge-1&&!(p.injury>0));
   if(!pool.length)return;
   for(const c of S.clubs){
@@ -677,6 +790,36 @@ module.exports=function clubDirections(T,N){
  }
  // Compteur public (club-budget.cjs : retenues de conformité au plafond), sans effet hors des carrières dirigées.
  const tally=(kind,clubId,n=1)=>{if(active())count(kind,clubId,n);};
- return {VERSION,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,
+ // ---- Les cinq dirigeants du rendez-vous avec la direction (affichage seul) ----
+ // Trésorier, directeur commercial, président, directeur sportif, centre de formation (ordre de la table). Le président et
+ // le directeur sportif sont ceux de la direction quand la carrière en a une (Monde) ; sinon, comme les trois autres, ils
+ // sont calculés à la lecture : identifiant stable par club (pres-, ds-, tres-, com-, form-<club>), nom inventé du
+ // générateur du staff (même formule que boardName), âge et tempérament tirés par empreinte (graine de variation de la
+ // carrière, club, identifiant). Rien n'est écrit dans la sauvegarde ; le générateur des matchs n'est jamais consulté.
+ const BOARD_SEATS=[['tres','tresorier'],['com','commercial'],['pres','president'],['ds','director'],['form','formation']];
+ const TEMPERS=['prudent','ambitieux','jovial','bourru'];
+ function presidentTemper(t){
+  if(!t)return null;
+  if(t.patience<=30)return 'bourru';
+  if(t.prudence>=t.ambition+10)return 'prudent';
+  if(t.ambition>=t.prudence+10)return 'ambitieux';
+  return t.patience>=65?'jovial':t.prudence>=50?'prudent':'ambitieux';
+ }
+ function boardPeople(clubId=S?.club){
+  if(!S||!S.clubs?.[clubId])return [];
+  const seed=S.careerVariation?.seed??S.clubDirections?.seed??0,x=S.clubDirections?.clubs?.[clubId];
+  const e=(...k)=>seedHash('conseil|'+seed+'|'+clubId+'|'+k.join('|'));
+  // Pas deux fois le même nom de famille autour de la table : le président et le directeur sportif de la direction gardent
+  // le leur, les autres sièges en tirent un nouveau (essais bornés, même lecture pure).
+  const famille=n=>String(n).trim().split(/\s+/).pop().toLowerCase(),pris=new Set([x?.president,x?.director].filter(p=>p?.name).map(p=>famille(p.name)));
+  const libre=siege=>{let name=boardName(siege,clubId);for(let n=1;n<12&&pris.has(famille(name));n++)name=boardName(siege+':'+n,clubId);pris.add(famille(name));return name;};
+  return BOARD_SEATS.map(([key,role])=>{
+   const own=key==='pres'?x?.president:key==='ds'?x?.director:null;
+   const id=own?.id||key+'-'+clubId,name=own?.name||libre(key+'-'+clubId);
+   const temper=(key==='pres'?presidentTemper(own?.traits):null)||TEMPERS[e(id,'temperament')%TEMPERS.length];
+   return {key,role,id,name,age:48+e(id,'age')%25,temper,...(own?{traits:{...own.traits}}:{})};
+  });
+ }
+ return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
   _internal:{seasonReview,plansFor,returnLoans,medicalJokers,count}};
 };

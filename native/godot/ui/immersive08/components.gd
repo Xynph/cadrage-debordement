@@ -3,24 +3,34 @@ extends RefCounted
 
 const BanqueImages = preload("res://ui/banque_images.gd")
 const Base = preload("res://ui/game_skin.gd")
-const BG = Color("0b1012")
-const PANEL = Color("111a1c")
-const RAISED = Color("172321")
-const LINE = Color("53625e")
-const IVORY = Color("f2ecdc")
-const MUTED = Color("abb7b1")
-const FAINT = Color("71867b")
-const MINT = Color("82e3a3")
-const GOLD = Color("d7ad59")
-const AMBER = Color("e7bc63")
-const ALERT = Color("df897d")
-const BLUE = Color("62b9d4")
+const Charte = preload("res://ui/charte.gd")
+## Alias historiques des écrans, rabattus sur les jetons de la charte (ui/charte.gd, une seule direction artistique) :
+## noir chaud et ivoire partout. L'or n'est plus un accent : GOLD (accent, titres, focus) devient l'ivoire ;
+## le vrai or (Continuer, héritage) est OR / OR_VIF. Les couleurs à sens suivent v / d / n.
+const BG = Charte.FOND
+const PANEL = Charte.PANNEAU
+const RAISED = Charte.PANNEAU_2
+const SELECTED = Charte.PANNEAU_3
+const LINE = Charte.FILET
+const IVORY = Charte.IVOIRE
+const MUTED = Charte.IVOIRE_2
+const FAINT = Charte.IVOIRE_3
+const MINT = Charte.V
+const GOLD = Charte.IVOIRE
+const OR = Charte.OR
+const OR_VIF = Charte.OR_VIF
+const AMBER = Charte.N
+const ALERT = Charte.D
+const BLUE = Charte.IVOIRE_2
 const DISPLAY = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
 const MEDIUM = preload("res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf")
 const BOLD = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
 const EXTRA_BOLD = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
 const BODY = preload("res://fonts/DMSans.ttf")
 static var density := 1.0
+## Plancher des corps de texte, en pixels de la coque (12 partout ; le Bureau le relève pendant sa construction pour
+## garder 12 px réels une fois la zone de contenu mise à l'échelle).
+static var plancher := 12
 static var _textures: Dictionary = {}
 
 class ArtTexture extends TextureRect:
@@ -47,17 +57,116 @@ static func configure(height: float, width: float = 2560.0) -> void:
 static func px(value: float) -> int:
 	return roundi(value * density)
 
-static func box(color: Color = PANEL, border: Color = LINE, radius: int = 8, padding: int = 18) -> StyleBoxFlat:
+## Taille de police avec le plancher commun de 12 px (même règle que label et D.text).
+static func font_px(value: float) -> int:
+	return maxi(plancher, px(value))
+
+## Cible minimale d'une commande, en pixels de fenêtre : 25 px, soit ≈ 24 px affichés une fois le gabarit
+## ajusté au pied de page (shell._fit_layout, facteur ≥ 0,977 dès 1280 × 720).
+const TARGET_MIN := 25.0
+
+## Hauteur (unités du gabarit 2560 × 1440) d'une commande dense. Les gabarits dessinés pour 1920 et plus restent
+## intacts ; sous la densité 0,75 (fenêtres plus petites que 1920 × 1080), la hauteur monte jusqu'à TARGET_MIN.
+static func reach(height: float) -> float:
+	if density >= .75: return height
+	return maxf(height, ceilf(TARGET_MIN / density))
+
+## Rectangle de commande agrandi verticalement autour de son centre (voir reach).
+static func reach_rect(rectangle: Rect2) -> Rect2:
+	var height := reach(rectangle.size.y)
+	return Rect2(rectangle.position.x, rectangle.position.y - (height - rectangle.size.y) / 2.0, rectangle.size.x, height)
+
+## Petites fenêtres (densité < 0,75) : les gabarits riches réorganisent leurs commandes les plus serrées.
+static func dense() -> bool:
+	return density < .75
+
+## Zone cliquable déjà placée (pixels) portée à la cible minimale (reach) autour de son centre, en petite fenêtre
+## seulement (densité < 0,75) : le dessin voisin ne bouge pas, seule la zone de clic grandit. Sans effet à 1920/2560.
+## Opt-in (accord de Léo via le directeur, 30/11) : appelée seulement par les écrans du chantier transferts / recrutement
+## (cibles_suivies), jamais par les briques partagées. Le dessin et le texte restent à leur place : les styles du bouton
+## reçoivent des marges de contenu égales à l'agrandissement et une marge d'extension négative (fond, soulignement).
+static func cible(zone: Control) -> void:
+	if zone == null or not dense(): return
+	var dy := 0.0
+	var dx := 0.0
+	var h := float(px(reach(zone.size.y / density)))
+	if h > zone.size.y:
+		dy = (h - zone.size.y) / 2.0
+		zone.position.y -= dy
+		zone.size.y = h
+	var w := float(px(reach(zone.size.x / density)))
+	if w > zone.size.x:
+		dx = (w - zone.size.x) / 2.0
+		zone.position.x -= dx
+		zone.size.x = w
+	if (dx > 0.0 or dy > 0.0) and zone is Button: _garder_dessin(zone as Button, dx, dy)
+
+static func _garder_dessin(bouton: Button, dx: float, dy: float) -> void:
+	for etat: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled", "normal_mirrored", "hover_mirrored", "pressed_mirrored", "hover_pressed_mirrored", "disabled_mirrored"]:
+		if not bouton.has_theme_stylebox(etat): continue
+		var style := bouton.get_theme_stylebox(etat).duplicate() as StyleBox
+		style.content_margin_left = style.get_margin(SIDE_LEFT) + dx
+		style.content_margin_right = style.get_margin(SIDE_RIGHT) + dx
+		style.content_margin_top = style.get_margin(SIDE_TOP) + dy
+		style.content_margin_bottom = style.get_margin(SIDE_BOTTOM) + dy
+		if style is StyleBoxFlat or style is StyleBoxTexture:
+			style.set("expand_margin_left", float(style.get("expand_margin_left")) - dx)
+			style.set("expand_margin_right", float(style.get("expand_margin_right")) - dx)
+			style.set("expand_margin_top", float(style.get("expand_margin_top")) - dy)
+			style.set("expand_margin_bottom", float(style.get("expand_margin_bottom")) - dy)
+		bouton.add_theme_stylebox_override(etat, style)
+
+## Écrans du chantier transferts / recrutement (petite fenêtre) : toute commande posée à la main (hors conteneur) sous
+## `racine`, maintenant ou ajoutée plus tard (rafraîchissement, tri), reçoit la cible minimale (cible) après son placement.
+static func cibles_suivies(racine: Control) -> void:
+	if racine == null or not dense() or racine.has_meta("cibles_suivies"): return
+	racine.set_meta("cibles_suivies", true)
+	if not racine.is_inside_tree():
+		racine.tree_entered.connect(func(): racine.remove_meta("cibles_suivies"); cibles_suivies(racine), CONNECT_ONE_SHOT)
+		return
+	var arbre := racine.get_tree()
+	_cibles_sous.call_deferred(racine.get_instance_id())
+	var accroche := func(ajout: Node):
+		if ajout is BaseButton and is_instance_valid(racine) and racine.is_ancestor_of(ajout): _cible_id.call_deferred(ajout.get_instance_id())
+	arbre.node_added.connect(accroche)
+	racine.tree_exiting.connect(func():
+		racine.remove_meta("cibles_suivies")
+		if arbre.node_added.is_connected(accroche): arbre.node_added.disconnect(accroche), CONNECT_ONE_SHOT)
+
+static func _cibles_sous(id: int) -> void:
+	var racine := instance_from_id(id) as Control
+	if racine == null: return
+	for n: Node in racine.find_children("*", "BaseButton", true, false): _cible_id(n.get_instance_id())
+
+static func _cible_id(id: int) -> void:
+	var bouton := instance_from_id(id) as BaseButton
+	if bouton == null or not bouton.is_inside_tree() or bouton.mouse_filter == Control.MOUSE_FILTER_IGNORE: return
+	if bouton.get_parent() is Container or bouton.has_meta("cible_posee"): return
+	if bouton.size.x <= 0.0 or bouton.size.y <= 0.0: return
+	bouton.set_meta("cible_posee", true)
+	cible(bouton)
+
+## Toutes les commandes d'une vue métier (thème Legacy) gardent la cible minimale en petite fenêtre.
+static func reach_controls(root: Node) -> void:
+	if not dense(): return
+	for node: Node in root.find_children("*", "BaseButton", true, false):
+		var control := node as Control
+		control.custom_minimum_size = control.custom_minimum_size.max(Vector2(TARGET_MIN, TARGET_MIN))
+
+## Panneau de la charte : arrondi (18 par défaut), sans bordure. Un `border` explicite garde un contour fin
+## (champ, bouton secondaire). Rayons : 18 panneau, 12 carte, 6 case/pastille/ligne choisie, RAYON_PILULE bouton/champ.
+static func box(color: Color = PANEL, border: Color = Color.TRANSPARENT, radius: int = Charte.RAYON_PANNEAU, padding: int = 18) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.border_color = Color(border, .65)
+	style.border_color = border
 	style.set_border_width_all(1 if border.a > 0 else 0)
-	style.set_corner_radius_all(maxi(3, px(radius)))
+	style.set_corner_radius_all(radius if radius >= Charte.RAYON_PILULE else maxi(3, px(radius)))
+	style.anti_aliasing = true
 	style.content_margin_left = px(padding)
 	style.content_margin_right = px(padding)
 	style.content_margin_top = px(padding)
 	style.content_margin_bottom = px(padding)
-	return style
+	return Charte.ombrer(style, radius)
 
 static func font(weight: int = 600) -> Font:
 	if weight >= 800: return EXTRA_BOLD
@@ -67,9 +176,9 @@ static func font(weight: int = 600) -> Font:
 
 static func label(text: Variant, font_size: int = 22, color: Color = IVORY, display: bool = true, weight: int = 600) -> Label:
 	var control := Label.new()
-	control.text = Base.n(text) if text is float or text is int else str(text)
+	control.text = Base.n(text) if text is float or text is int else Base.Accord.texte(str(text))
 	control.add_theme_font_override("font", font(weight) if display else BODY)
-	control.add_theme_font_size_override("font_size", maxi(12, px(font_size)))
+	control.add_theme_font_size_override("font_size", maxi(plancher, px(font_size)))
 	control.add_theme_color_override("font_color", color)
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	control.set_meta("immersive_style_applied",true)
@@ -95,6 +204,85 @@ static func fill(control: Control, vertical: bool = false, ratio: float = 1.0) -
 	if vertical: control.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	control.size_flags_stretch_ratio = ratio
 	return control
+
+## Style de bouton « LIEN » commun à tous les écrans (charte §7, décision de Léo du 19/11/2026) : texte ivoire (+ flèche ou
+## symbole si le bouton en porte une), sans cadre ni fond, rayon 0 ; souligné au survol et au focus. À appliquer à toute
+## action secondaire (Favori, Archiver, « Ouvrir … → », Annuler, pièces liées). L'action principale de l'écran, elle,
+## prend `style_bouton_ivoire_plein` (un seul par écran). Avec `souligne_au_repos`, le lien actif se reconnaît d'emblée
+## (nom de joueur, de club) ; un nom sans destination reste du texte gris non souligné (jamais de faux lien).
+static func style_bouton_lien(bouton: BaseButton, taille: int = 19, souligne_au_repos: bool = false) -> void:
+	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0)
+		style.set_corner_radius_all(0)
+		style.content_margin_left = px(6)
+		style.content_margin_right = px(6)
+		style.content_margin_top = px(4)
+		style.content_margin_bottom = px(4)
+		var souligne: bool = look in ["hover", "pressed", "focus"] or (souligne_au_repos and look == "normal")
+		style.border_color = Charte.IVOIRE if look != "disabled" else Color(0, 0, 0, 0)
+		style.border_width_bottom = maxi(1, px(2 if look in ["hover", "pressed", "focus"] else 1)) if souligne else 0
+		bouton.add_theme_stylebox_override(look, style)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		bouton.add_theme_color_override(key, Charte.IVOIRE)
+	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+	bouton.add_theme_font_override("font", BOLD)
+	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
+	bouton.custom_minimum_size.y = 0
+	if bouton is Button:
+		(bouton as Button).alignment = HORIZONTAL_ALIGNMENT_LEFT
+		(bouton as Button).icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+## Bouton d'action PRINCIPALE de l'écran : pilule dorée, texte sombre (charte finale). Un seul aplat doré par écran :
+## sur une page où Continuer est visible, préférer un bouton secondaire (contour) pour ne pas lui voler la vedette.
+static func style_bouton_ivoire_plein(bouton: BaseButton, taille: int = 21) -> void:
+	for look in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Charte.OR if look != "hover" else Charte.OR_VIF
+		style.set_corner_radius_all(Charte.RAYON_PILULE)
+		style.anti_aliasing = true
+		style.content_margin_left = px(18)
+		style.content_margin_right = px(18)
+		style.content_margin_top = px(7)
+		style.content_margin_bottom = px(7)
+		bouton.add_theme_stylebox_override(look, style)
+	var off := StyleBoxFlat.new()
+	off.bg_color = PANEL
+	off.border_color = LINE
+	off.set_border_width_all(1)
+	off.set_corner_radius_all(Charte.RAYON_PILULE)
+	off.content_margin_left = px(18)
+	off.content_margin_right = px(18)
+	bouton.add_theme_stylebox_override("disabled", off)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		bouton.add_theme_color_override(key, Charte.PANNEAU)
+	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+	bouton.add_theme_font_override("font", BOLD)
+	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
+	if bouton is Button:
+		(bouton as Button).icon = null
+
+## Action d'une page qui garde Continuer visible (coque) : pilule à contour `FILET`, texte crème, sans aplat doré
+## (Continuer porte l'unique aplat doré de l'écran). Même geste que `style_bouton_ivoire_plein`, autre rendu.
+static func style_bouton_contour(bouton: BaseButton, taille: int = 21) -> void:
+	var looks := {"normal": [Color.TRANSPARENT, LINE], "hover": [RAISED, FAINT], "pressed": [Charte.SELECTION, IVORY], "disabled": [Color.TRANSPARENT, LINE]}
+	for look: String in looks:
+		var style := box(looks[look][0], looks[look][1], Charte.RAYON_PILULE, 18)
+		style.content_margin_top = px(7)
+		style.content_margin_bottom = px(7)
+		bouton.add_theme_stylebox_override(look, style)
+	var focus := box(Color.TRANSPARENT, Charte.OR, Charte.RAYON_PILULE, 18)
+	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(2)
+	bouton.add_theme_stylebox_override("focus", focus)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		bouton.add_theme_color_override(key, Charte.IVOIRE)
+	bouton.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
+	bouton.add_theme_font_override("font", BOLD)
+	bouton.add_theme_font_size_override("font_size", maxi(plancher, px(taille)))
+	if bouton is Button:
+		(bouton as Button).icon = null
 
 static func margin(padding: int = 18) -> MarginContainer:
 	var control := MarginContainer.new()
@@ -140,20 +328,26 @@ static func button(text: String, callback: Callable, primary: bool = false, acce
 	control.custom_minimum_size.y = px(46)
 	control.add_theme_font_override("font", BOLD)
 	control.add_theme_font_size_override("font_size", maxi(14, px(25)))
-	var fill := readable_primary_fill(accent) if primary else accent
-	control.add_theme_stylebox_override("normal", box(fill.darkened(.2) if primary else PANEL, accent.lightened(.3) if primary else LINE, 5, 12))
-	control.add_theme_stylebox_override("hover", box(fill if primary else RAISED, MINT if primary else IVORY, 5, 12))
-	control.add_theme_stylebox_override("pressed", box(fill.darkened(.4) if primary else Color("244030"), MINT, 5, 12))
-	control.add_theme_stylebox_override("disabled", box(Color("17201e"), Color("35453e"), 5, 12))
+	# Charte finale : pilules. Principal = aplat doré texte sombre ; secondaire = contour trait, texte crème.
+	var pill := Charte.RAYON_PILULE
+	if primary:
+		control.add_theme_stylebox_override("normal", box(Charte.OR, Color.TRANSPARENT, pill, 18))
+		control.add_theme_stylebox_override("hover", box(Charte.OR_VIF, Color.TRANSPARENT, pill, 18))
+		control.add_theme_stylebox_override("pressed", box(Charte.OR.darkened(.15), Color.TRANSPARENT, pill, 18))
+	else:
+		control.add_theme_stylebox_override("normal", box(Color.TRANSPARENT, LINE, pill, 18))
+		control.add_theme_stylebox_override("hover", box(RAISED, FAINT, pill, 18))
+		control.add_theme_stylebox_override("pressed", box(Charte.SELECTION, IVORY, pill, 18))
+	control.add_theme_stylebox_override("disabled", box(Color.TRANSPARENT, LINE, pill, 18))
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var style: StyleBoxFlat = control.get_theme_stylebox(state)
 		style.content_margin_top = px(7)
 		style.content_margin_bottom = px(7)
-	var focus := box(Color.TRANSPARENT, GOLD, 5, 12)
+	var focus := box(Color.TRANSPARENT, OR, pill, 18)
 	focus.set_border_width_all(2)
-	if primary: focus.set_expand_margin_all(2)
+	focus.set_expand_margin_all(2)
 	control.add_theme_stylebox_override("focus", focus)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: control.add_theme_color_override(state, IVORY)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: control.add_theme_color_override(state, Charte.PANNEAU if primary else IVORY)
 	control.add_theme_color_override("font_disabled_color", FAINT)
 	control.pressed.connect(callback)
 	return control
@@ -188,8 +382,14 @@ static func fixture_location_icon(kind: String, solid: bool = false) -> String:
 
 static func chip(text: String, color: Color = MINT) -> PanelContainer:
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", box(Color(color, .10), color, 5, 8))
-	var caption := label(text, 21, color)
+	# Pastille de la charte : voile de la couleur (14-16 %), texte de la couleur, coins à 6 px (distincte d'un bouton).
+	var style := box(Color(color, .15), Color.TRANSPARENT, Charte.RAYON_PETIT, 8)
+	style.content_margin_left = px(12)
+	style.content_margin_right = px(12)
+	style.content_margin_top = px(3)
+	style.content_margin_bottom = px(3)
+	frame.add_theme_stylebox_override("panel", style)
+	var caption := label(text, 19, color, true, 700)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(caption)
 	return frame
@@ -198,8 +398,8 @@ static func chip(text: String, color: Color = MINT) -> PanelContainer:
 static func derby_chip() -> PanelContainer:
 	var frame := PanelContainer.new()
 	frame.name = "DerbyTag"
-	frame.add_theme_stylebox_override("panel", box(Color("43361c"), GOLD, 5, 8))
-	var caption := label("DERBY", 21, AMBER, true, 700)
+	frame.add_theme_stylebox_override("panel", box(Charte.VOILE_DORE, Color.TRANSPARENT, Charte.RAYON_PETIT, 8))
+	var caption := label("DERBY", 19, OR, true, 700)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	frame.add_child(caption)
 	frame.tooltip_text = "Derby : une rivalité ancienne, plus de tension sur le terrain et dans les tribunes."
@@ -210,8 +410,8 @@ static func gauge(value: float, color: Color = MINT, height: int = 7) -> Progres
 	control.value = clampf(value, 0, 100)
 	control.show_percentage = false
 	control.custom_minimum_size.y = maxi(4, px(height))
-	control.add_theme_stylebox_override("background", box(Color("2b3936"), Color.TRANSPARENT, 3, 0))
-	control.add_theme_stylebox_override("fill", box(color, Color.TRANSPARENT, 3, 0))
+	control.add_theme_stylebox_override("background", box(SELECTED, Color.TRANSPARENT, Charte.RAYON_PILULE, 0))
+	control.add_theme_stylebox_override("fill", box(color, Color.TRANSPARENT, Charte.RAYON_PILULE, 0))
 	return control
 
 static func texture(id: String) -> Texture2D:

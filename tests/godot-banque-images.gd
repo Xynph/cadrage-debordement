@@ -102,6 +102,19 @@ func tenues() -> void:
 	var sans_blason: Control = preload("res://ui/game_skin.gd").crest({"id": 990, "name": "Club sans blason", "abbr": "CSB", "color": "#1b3f8b"}, 64)
 	verifier(sans_blason.name == "ClubCrestRecolored", "club sans blason : écusson recoloré (%s)" % sans_blason.name)
 	sans_blason.free()
+	# Choix de Léo (04/12/2026, « boucliers seuls ») : un écusson fabriqué ne prend que les 2 boucliers, stables pour un
+	# même club ; un club qui avait déjà un bouclier le garde.
+	var hors_blason: Array[String] = []
+	var blason_change: Array[String] = []
+	for n in 300:
+		var club_n := {"id": 2000 + n, "slug": "club-forme-%d" % n, "name": "Club %d" % n}
+		var forme := Tenue.forme_ecusson(club_n)
+		if not forme in ["bouclier-classique", "bouclier-moderne"]: hors_blason.append(forme)
+		var avant: String = Tenue.ECUSSONS[(Tenue._graine(club_n) / 7) % Tenue.ECUSSONS.size()]
+		if avant in ["bouclier-classique", "bouclier-moderne"] and forme != avant: blason_change.append(avant + " → " + forme)
+		if forme != Tenue.forme_ecusson(club_n): blason_change.append("instable " + forme)
+	verifier(hors_blason.is_empty(), "écussons fabriqués : boucliers seuls (%d hors bouclier : %s)" % [hors_blason.size(), str(hors_blason.slice(0, 6))])
+	verifier(blason_change.is_empty(), "écussons fabriqués : un club déjà en bouclier le garde (%s)" % str(blason_change.slice(0, 6)))
 	verifier(preload("res://ui/immersive08/club_sheet_canvas.gd") != null, "fiche club chargée")
 	await capturer("tenues-recolorees")
 	grille.queue_free()
@@ -115,7 +128,10 @@ func lot5() -> void:
 	for cas: Array in [["Victoire 27-13 face à Vannes.", "resultat-victoire"], ["Victoire avec le bonus offensif à Pau.", "resultat-bonus-offensif"], ["Défaite en finale face à Toulouse.", "resultat-finale-perdue"],
 			["Match nul 9-9 à Brive.", "resultat-nul"], ["Le club est sacré champion : le titre est à vous !", "resultat-titre-trophee-leve"], ["Le club est relégué en Pro D2.", "resultat-relegation"], ["Point sur la trésorerie.", "mail-finances"], ["Bonne nouvelle du jour.", "mail-pitch"]]:
 		verifier(Reception.photo_resultat(cas[0]) == cas[1], "courrier « %s » : %s (%s)" % [cas[0], Reception.photo_resultat(cas[0]), cas[1]])
-	verifier(Between.occasion_fin({"finale": true, "camp": 0}, "victoire") == "finale" and Between.occasion_fin({"essais": [5, 1], "camp": 0}, "victoire") == "bonus" and Between.occasion_fin({"essais": [5, 1], "camp": 1}, "defaite") == "championnat", "fin de match : finale, bonus, championnat")
+	verifier(Between.occasion_fin({"finale": true, "camp": 0}, "victoire") == "finale" and Between.occasion_fin({"bonus": {"offensif": {"acquis": true}}, "camp": 0}, "victoire") == "bonus" and Between.occasion_fin({"essais": [5, 1], "camp": 1}, "defaite") == "championnat", "fin de match : finale, bonus, championnat")
+	# Règle du championnat (fin.bonus du moteur) : 3 essais d'écart sans le bonus en Premiership (4 essais marqués
+	# exigés), ou en élimination directe (aucun bonus en jeu), ce n'est pas une victoire bonifiée.
+	verifier(Between.occasion_fin({"essais": [3, 0], "camp": 0, "bonus": {"offensif": {"acquis": false}}}, "victoire") == "championnat" and Between.occasion_fin({"essais": [5, 1], "camp": 0, "bonus": null}, "victoire") == "championnat", "fin de match : bonus selon la règle du championnat")
 	var club := {"id": 7, "slug": "club-7", "name": "Club 7", "abbr": "C7", "color": "#8c2f39"}
 	var planche: Control = Tenue.planche(club, 300.0)
 	verifier(planche != null and planche.get_child_count() == 4, "tenue complète : 4 pièces")
@@ -154,13 +170,23 @@ func lot6() -> void:
 func lot7() -> void:
 	var Shell = preload("res://ui/immersive08/shell.gd")
 	verifier(Shell.fond_ecran("Bureau") == "fond-bureau" and Shell.fond_ecran("Bureau", "offseason") == "fond-fin-de-saison" and Shell.fond_ecran("Match") == "", "fonds d'écran par route")
+	# Une photo par page : chaque groupe du rail (pages voisines) et chaque onglet à thème propre a sa propre image.
+	verifier(Shell.fond_ecran("Préparation", "", {"preparation": {"tab": 2}}) == Shell.FOND_ENTRAINEMENT and Shell.fond_ecran("Club", "", {"immersive08_club_tab": "history"}) == "fond-palmares", "fonds des onglets Entraînement et Histoire")
+	for groupe: Array in Shell.GROUPS:
+		var vus := {}
+		for route: String in groupe[2]:
+			var fond := Shell.fond_ecran(route)
+			if fond.is_empty(): continue
+			verifier(not vus.has(fond), "fond %s unique dans le groupe %s (%s)" % [fond, groupe[0], route])
+			vus[fond] = true
+	for route: String in Shell.FONDS: verifier(not Shell.fond_ecran(route).is_empty(), "fond de %s présent" % route)
 	for cas: Array in [["Le président", "staff-president"], ["Le quotidien régional", "presse-journaliste"], ["Cellule médicale", "staff-medecin"], ["Inconnu", "mail-staff"]]:
 		verifier(Reception.portrait_expediteur(cas[0]) == cas[1], "expéditeur « %s » : %s" % [cas[0], Reception.portrait_expediteur(cas[0])])
 	verifier(BanqueImages.poste("Pilier gauche") == "poste-pilier" and BanqueImages.poste("Demi d’ouverture") == "poste-ouvreur" and BanqueImages.poste("Troisième ligne aile") == "poste-troisieme-ligne" and BanqueImages.poste("?") == "", "postes")
 	verifier(BanqueImages.tribune(80) == "tribune-pleine-jour" and BanqueImages.tribune(50) == "tribune-moitie" and BanqueImages.tribune(10) == "tribune-vide" and BanqueImages.tribune(null) == "", "tribunes")
 	for id in ["titre-principal", "titre-nouvelle-carriere", "trophee-coupe-haute", "voyage-aeroport"]:
 		verifier(BanqueImages.texture(id) != null, "image %s" % id)
-	verifier(preload("res://ui/immersive08/month_calendar.gd") != null and preload("res://ui/immersive08/player_canvas.gd") != null and preload("res://ui/immersive08/entry_canvas.gd") != null, "écrans chargés")
+	verifier(preload("res://ui/immersive08/training_mois.gd") != null and preload("res://ui/immersive08/player_canvas.gd") != null and preload("res://ui/immersive08/entry_canvas.gd") != null, "écrans chargés")
 
 func lot8() -> void:
 	verifier(BanqueImages.version_neutre("action-essai") == "action-essai-neutre" and BanqueImages.version_neutre("match-tunnel") == "match-tunnel-neutre" and BanqueImages.version_neutre("fond-bureau") == "", "versions neutres")
@@ -200,14 +226,15 @@ func ecran_entre_temps_forts() -> void:
 	var direct := {"fil": fil, "camp": 1, "borne": 4}
 	between.update_frame({"club": equipes[1]}, live, direct, func(_a, _b = null): pass)
 	for i in 6: await process_frame
-	var photo: TextureRect = between.find_child("MatchBetweenHighlightsPhoto", true, false)
-	verifier(photo != null and str(photo.get_meta("photo", "")) == "action-carton-jaune" and photo.texture != null, "faits marquants : photo du dernier fait (%s)" % (photo.get_meta("photo", "") if photo else "absente"))
+	# Entracte (DA du 19/11/2026) : plus de tuile de faits marquants ni de photo ; le dernier fait est sous l'en-tête
+	# du terrain, le journal complet dans le menu Plus.
+	var dernier: Array = between.fil.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+	verifier(dernier.has("Carton jaune pour Hawthorn, plaquage haut.") and between.find_child("MatchBetweenHighlightsPhoto", true, false) == null, "entracte : le dernier fait sous le terrain, sans photo (%s)" % str(dernier))
 	await capturer("entre-temps-forts-carton")
 	live.finished = true
 	live.score = [13, 24]
 	between.update_frame({"club": equipes[1]}, live, direct.merged({"fil": fil + [{"i": 4, "horloge": "80’", "kind": "end", "texte": "Fin du match.", "equipe": null}], "borne": 5}), func(_a, _b = null): pass)
 	await process_frame
-	verifier(str(photo.get_meta("photo", "")) == "resultat-victoire", "fin de match gagné : photo de victoire (%s)" % photo.get_meta("photo", ""))
 	await capturer("entre-temps-forts-fin-victoire")
 	hote.queue_free()
 

@@ -1,12 +1,12 @@
 # CALENDRIER-04 — 422 rencontres officielles LNR 2026–2027
 
 ## Résultat vérifié
-Les **deux PDF officiels fournis par l'utilisateur** ont été traités avec PyMuPDF en conservant les coordonnées des colonnes, plutôt qu'un simple texte concaténé. Chaque en-tête `J1..J26` et `J1..J30` a été associé par position géométrique à ses deux colonnes domicile/extérieur, ligne par ligne. Une variante typographique `STADE FRANÇAIS` a été harmonisée en `STADE FRANÇAIS PARIS`.
+Les **deux PDF officiels fournis par l'utilisateur** ont été traités avec PyMuPDF en conservant les coordonnées des colonnes, plutôt qu'un simple texte concaténé. Chaque en-tête `J1..J26` et `J1..J30` a été associé par position géométrique à ses deux colonnes domicile/extérieur, ligne par ligne. Une variante typographique d'un nom d'équipe a été harmonisée.
 
 **Résultat : 182/182 TOP14, 240/240 PRO D2.** Vérifications *effectivement exécutées* lors de l'extraction : 7 ou 8 matchs par journée, 14 ou 16 clubs distincts, chaque club une fois par journée, 182/240 couples ordonnés uniques, aller-retour dans les deux sens, aucune rencontre répétée, fenêtres de dates respectées. Le contrôle a retourné SUCCESS.
 
 ## Fichiers
-- `world-data/calendrier04/fixtures-packed-2026-2027.txt` : données sources encodées sans pertes, format JSON compressé zlib et base64 (30 noms d'équipes, 56 dates initiales, 422 couples domicile/extérieur) ;
+- `world-data/calendrier04/fixtures-packed-2026-2027.txt` : données sources encodées sans pertes, format JSON compressé zlib et base64 (30 identifiants d'équipes, 56 dates initiales, 422 couples domicile/extérieur) ;
 - `tools/calendrier04-build.cjs` : reconstruit les 422 rencontres, vérifie leur cohérence et produit le JSON complet ;
 - `tests/calendrier04.cjs` : tests de structure et de programmation.
 

@@ -82,8 +82,8 @@ test('les vraies compétitions gardent leurs équipes, leurs hôtes et leur rota
   assert.equal(competitions.createEdition('greatest-rivalry-2026').fixtures[0].homeId, 'NZL');
   assert.equal(competitions.createEdition('greatest-rivalry-2030').fixtures[0].homeId, 'RSA');
   assert.throws(() => competitions.createEdition('greatest-rivalry-2028'), /unknown/);
-  assert.equal(competitions.familyName('rugby-europe-championship-2031'), 'Rugby Europe Championship 2031');
-  assert.equal(competitions.familyName('six-nations-2031'), 'Tournoi des Six Nations 2031');
+  assert.equal(competitions.familyName('rugby-europe-championship-2031'), 'Championnat des Nations européennes 2031');
+  assert.equal(competitions.familyName('six-nations-2031'), 'Tournoi du Nord 2031');
 });
 
 test('phases finales résolues, séries et tests nuls jouables jusqu’au palmarès', () => {

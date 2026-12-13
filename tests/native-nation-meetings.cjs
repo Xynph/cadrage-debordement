@@ -79,7 +79,9 @@ test('resumed national-only saves hide and expire old club work without replayin
  }
 });
 
-function signed(doc){let h=2166136261;for(const ch of JSON.stringify(doc.state))h=Math.imul(h^ch.charCodeAt(0),16777619);doc.checksum=(h>>>0).toString(16).padStart(8,'0');return JSON.stringify(doc);}
+// Empreinte comme le jeu, export réduit compris : tests/helpers/signature-export.cjs.
+const {signerExport}=require('./helpers/signature-export.cjs');
+function signed(doc,vmJeu){return signerExport(doc,vmJeu);}
 function sameExport(actual,expected,message){
  if(actual===expected)return;
  const actualDoc=JSON.parse(actual),expectedDoc=JSON.parse(expected);
@@ -97,7 +99,7 @@ function sameExport(actual,expected,message){
 test('public worker: selector creation, role exit with queued club work, legacy resume and daily advance',()=>{
  const {createBridge}=require('../native/engine/worker.cjs');
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'native-nation-meetings-'));
- const options={dataDir:root,seed:13,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true};
+ const options={dataDir:root,seed:13,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true,testVm:true};
  let bridge,sequence=0,model;
  const call=(command,payload={})=>bridge.handle({id:++sequence,command,payload});
  const good=(command,payload={})=>{const r=call(command,payload);assert.equal(r.ok,true,command+': '+r.error);model=r.model;return model;};
@@ -120,20 +122,25 @@ test('public worker: selector creation, role exit with queued club work, legacy 
   good('save');assert.deepEqual(disk(),advancedDisk,'Restart/read/save consumes no RNG and replaces no career values');
   good('advance_day',{fromDate:model.meta.calendarToday});noRooms();
 
-  good('new_career',{mode:'world-champ',club:0});assert.equal(room().scene.kind,'press');
-  const press=model.clubLife.press;
-  good('press_conference',{context:press.context,invitationId:press.conference.invitationId,answers:press.conference.questions.map(q=>({questionId:q.id,answerId:q.answers[0].id}))});
-  good('club_meeting_continue',{meetingId:room().scene.id});
-  assert.equal(room().scene.kind,'board');assert.equal(room().receipts.length,1);
+  // Presse façon FM (18/11/2026) : plus de conférence à la création ; l'accueil de la direction est le travail de club en attente.
+  good('new_career',{mode:'world-champ',club:0});
+  assert.equal(room().scene.kind,'board');assert.equal(model.clubLife.press.conference.available,false);assert.equal(room().receipts.length,0);
   const oldWork=plain(JSON.parse(exported()).state.clubMeetings);
   const beforeRejected=exported(),rejected=call('national_take_job',{role:'nation',nation:'XXX',confirmed:true});
   assert.equal(rejected.ok,false);good('snapshot');assert.equal(room().scene.kind,'board','Rejected role changes keep the club obligation');
   sameExport(exported(),beforeRejected,'A rejected role change cannot expire club work');
-  good('national_take_job',{role:'nation',nation:'FRA',confirmed:true});
+  // Postes de sélectionneur (30/11/2026, accord de Léo via le directeur) : seul un poste ouvert (offre, vacant,
+  // intérim) se prend ; la nation prise n'est plus figée sur FRA, mêmes contrôles ensuite.
+  const occupied=model.international.jobs.find(job=>job.status==='en_place');
+  if(occupied){const refused=call('national_take_job',{role:'nation',nation:occupied.nation,confirmed:true});
+   assert.equal(refused.ok,false);assert.match(refused.error,/occupé/);good('snapshot');}
+  const open=model.international.jobs.find(job=>job.status!=='en_place');
+  assert.ok(open,'At least one national post is open');
+  good('national_take_job',{role:'nation',nation:open.nation,confirmed:true});
   assert.equal(model.international.role,'nation');noRooms();
   assert.deepEqual(room().receipts,oldWork.receipts,'Taking national office keeps completed club receipts');
   const legacy=JSON.parse(exported());legacy.state.clubMeetings=oldWork;
-  good('import',{text:signed(legacy)});noRooms();
+  good('import',{text:signed(legacy,bridge.vm)});noRooms();
   const pending=exported();reopen();noRooms();sameExport(exported(),pending,'Legacy queued work stays inert during import and restart');
   good('advance_day',{fromDate:model.meta.calendarToday});noRooms();
   const state=JSON.parse(exported()).state;

@@ -23,8 +23,8 @@ const teamNames = {
 
 const sixNationsTeams = ['ENG', 'FRA', 'IRE', 'ITA', 'SCO', 'WAL'];
 const sixNationsVenues = {
-  ENG: 'Allianz Stadium', FRA: 'Stade de France', IRE: 'Aviva Stadium',
-  ITA: 'Stadio Olimpico', SCO: 'Scottish Gas Murrayfield', WAL: 'Principality Stadium',
+  ENG: 'Stade de la Grande Rose', FRA: 'Stade de la Basilique', IRE: 'Stade de la Harpe',
+  ITA: 'Stade des Deux Jumeaux', SCO: 'Stade du Chardon', WAL: 'Stade des Jonquilles',
 };
 
 // Matchday, stadium-local kickoff, nominal host and visitor.
@@ -66,14 +66,14 @@ const worldCupPools = {
 };
 
 const worldCupVenues = {
-  ADE: 'Adelaide Oval',
-  BNE: 'Brisbane Stadium',
-  MEL: 'Docklands Stadium',
-  NEW: 'Newcastle Stadium',
-  PER: 'Perth Stadium',
-  SFS: 'Sydney Football Stadium',
-  SYD: 'Stadium Australia',
-  TSV: 'North Queensland Stadium',
+  ADE: 'Ovale des Vignobles',
+  BNE: 'Stade des Terrasses',
+  MEL: 'Stade des Tramways',
+  NEW: 'Stade des Houillères',
+  PER: 'Stade du Cygne Noir',
+  SFS: 'Parc des Estuaires',
+  SYD: 'Stade des Étoiles Australes',
+  TSV: 'Stade des Tropiques',
 };
 
 // Two rows per pool per round, using the published match order.

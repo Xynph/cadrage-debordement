@@ -6,13 +6,26 @@ const POTENTIAL_COLOR = Knowledge.POTENTIAL_COLOR
 const W = preload("res://visual_widgets.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const Art = preload("res://ui/art_widgets.gd")
-const BG = Color("151b1f")
-const PANEL = Color("1d262b")
-const LINE = Color("445259")
-const INK = Color("f5f4ec")
-const MUTED = Color("bdc8c9")
-const GOLD = Color("ddbd80")
-const GOOD = Color("a6d2ae")
+# Jetons communs du bureau du manager : seule source des couleurs d'encre et d'or.
+# carnet_skin.gd (papier clair) et contextual/skin.gd (salles du club) les reprennent.
+## Depuis la charte finale, ces noms pointent sur les jetons de `Charte` (ui/charte.gd), seule source des couleurs.
+const Charte = preload("res://ui/charte.gd")
+const Accord = preload("res://ui/accord.gd")
+const Blason = preload("res://ui/blason.gd")
+const BG = Charte.FOND
+const PANEL = Charte.PANNEAU
+const LINE = Charte.FILET
+const INK = Charte.IVOIRE
+const MUTED = Charte.IVOIRE_2
+const GOLD = Charte.OR
+## Or lisible sur papier clair uniquement (carnet) ; sur fond sombre, toujours GOLD.
+const PAPER_GOLD = Charte.OR_ENCRE
+const GOOD = Charte.V
+## Trois rayons d'angle seulement (charte) : pastilles et cases, cartes, panneaux. Boutons et onglets : pilule.
+const RADIUS_CHIP := Charte.RAYON_PETIT
+const RADIUS_CONTROL := Charte.RAYON_CARTE
+const RADIUS_PANEL := Charte.RAYON_PANNEAU
+const RADII := {"chip": RADIUS_CHIP, "control": RADIUS_CONTROL, "panel": RADIUS_PANEL}
 # Assez large pour un groupe pro entier (60 photos de 512 px) : plus petit, le cache
 # se renouvelle à chaque ouverture de l'effectif. Les plus anciens partent en premier (LRU).
 const PACK_TEXTURES := 128
@@ -29,9 +42,19 @@ static func reading_size(requested: int) -> int:
 	if requested >= 15: return 12
 	return mini(requested, 12)
 
+## Rayon d'angle d'un rôle : "chip" (6), "control" (12, cartes) ou "panel" (18).
+## Exemple : `G.radius("panel")` vaut 18 ; un rôle inconnu prend le rayon des cartes.
+static func radius(kind: String) -> int:
+	return int(RADII.get(kind, RADIUS_CONTROL))
+
+## Fond à angles communs, seul point d'entrée des habillages pour T.box.
+## Exemple : `G.box(G.PANEL, "panel", G.LINE)`.
+static func box(color: Color, kind: String = "control", border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
+	return T.box(color, radius(kind), border)
+
 static func label(text: Variant, size: int = 14, color: Color = INK, title: bool = false) -> Label:
 	var l := Label.new()
-	l.text = str(text)
+	l.text = Accord.texte(str(text))
 	l.add_theme_font_size_override("font_size", reading_size(size))
 	l.add_theme_color_override("font_color", color)
 	if title: l.add_theme_font_override("font", T.DISPLAY)
@@ -46,13 +69,15 @@ static func wrap(text: Variant, size: int = 14, color: Color = MUTED) -> Label:
 static func button(text: String, callback: Callable, primary: bool = false) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size.y = 28
-	b.add_theme_font_size_override("font_size", 12)
+	b.custom_minimum_size.y = 32
+	b.add_theme_font_size_override("font_size", 14)
+	# Charte : pilule. Principal = aplat doré, texte PANNEAU ; secondaire = pilule du thème (contour FILET sur le
+	# sombre, T.make ; papier clair, T.paper).
 	if primary:
-		b.add_theme_stylebox_override("normal", T.box(INK, 4))
-		b.add_theme_stylebox_override("hover", T.box(Color("d7d6c9"), 4))
-		b.add_theme_stylebox_override("pressed", T.box(Color("bec8ba"), 4))
-		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, BG)
+		b.add_theme_stylebox_override("normal", T.pilule(Charte.OR))
+		b.add_theme_stylebox_override("hover", T.pilule(Charte.OR_VIF))
+		b.add_theme_stylebox_override("pressed", T.pilule(Charte.OR.darkened(.15)))
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, Charte.PANNEAU)
 	b.pressed.connect(callback)
 	return b
 
@@ -64,28 +89,29 @@ static func h(gap: int = 6) -> HBoxContainer:
 static func nav_button(text:String,callback:Callable,accent:Color,selected:bool,chapter:String="") -> Button:
 	var b:=button(text,callback)
 	b.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y=28
-	b.add_theme_font_size_override("font_size",12)
-	var normal:=T.box(Color("263238").lerp(Color(accent,1),.20) if selected else Color.TRANSPARENT,3)
+	b.custom_minimum_size.y=30
+	b.add_theme_font_size_override("font_size",13)
+	# Entrée de menu (charte) : pilule ; active = aplat crème, texte PANNEAU ; les autres sans fond, survol PANNEAU_2.
+	# La couleur du club (`accent`) n'habille plus le menu.
+	var normal:=T.pilule(Charte.CREME if selected else Color.TRANSPARENT)
 	normal.content_margin_top=4
 	normal.content_margin_bottom=4
-	normal.content_margin_left=34 if not chapter.is_empty() else 10
-	if selected:
-		normal.border_width_left=3
-		normal.border_color=accent.lightened(.3)
+	normal.content_margin_left=34 if not chapter.is_empty() else 12
 	b.add_theme_stylebox_override("normal",normal)
 	var hover:=normal.duplicate()
-	hover.bg_color=Color("344349").lerp(Color(accent,1),.12)
+	if not selected: hover.bg_color=Charte.PANNEAU_2
 	b.add_theme_stylebox_override("hover",hover)
 	var pressed:=normal.duplicate()
-	pressed.bg_color=Color("44575b").lerp(Color(accent,1),.16)
+	if not selected: pressed.bg_color=Charte.PANNEAU_3
 	b.add_theme_stylebox_override("pressed",pressed)
-	var focus:=T.box(Color.TRANSPARENT,3,INK)
+	var focus:=T.pilule(Color.TRANSPARENT,Charte.OR)
 	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(2)
 	b.add_theme_stylebox_override("focus",focus)
-	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:b.add_theme_color_override(state,INK if selected else MUTED)
+	var ink:=Charte.PANNEAU if selected else MUTED
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:b.add_theme_color_override(state,ink)
 	if not chapter.is_empty():
-		var icon:=Art.glyph(chapter,INK if selected else MUTED,18)
+		var icon:=Art.glyph(chapter,ink,18)
 		icon.name="ChapterIcon"
 		b.add_child(icon)
 		icon.position=Vector2(10,5)
@@ -113,11 +139,8 @@ static func panel(parent: Node, ratio: float = 1.0, color: Color = PANEL) -> VBo
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.size_flags_stretch_ratio = ratio
-	var style:=T.box(color,3,LINE)
-	style.shadow_color=Color(0,0,0,.09)
-	style.shadow_size=2
-	style.shadow_offset=Vector2(0,1)
-	p.add_theme_stylebox_override("panel",style)
+	# Panneau de la charte : sans bordure, rayon 18, ombre des jetons.
+	p.add_theme_stylebox_override("panel",Charte.ombrer(box(color,"panel"),Charte.RAYON_PANNEAU))
 	parent.add_child(p)
 	var m := margin(4)
 	p.add_child(m)
@@ -164,15 +187,15 @@ static func club_name(club: Dictionary) -> String:
 static func club_abbr(club: Dictionary) -> String:
 	return str(identity(club).get("abbr", "XV"))
 
-static func crest(club: Dictionary, width: int = 56) -> Control:
+## `seuil_initiales` : corps (px) sous lequel les initiales sont masquées (11 par défaut ; plus bas pour les écrans de transfert).
+static func crest(club: Dictionary, width: int = 56, seuil_initiales: float = 11.0) -> Control:
 	var c := identity(club)
-	var path := str(c.get("logoPath", club.get("logoPath", "")))
-	var texture := _pack_texture(path)
-	var provided := texture != null
-	if not provided:
-		var slug := str(c.get("slug", ""))
-		var badge := "res://art/pacific/badges/%s.svg" % slug if slug.begins_with("srp-") else "res://art/japan/badges/%s.svg" % slug if slug.begins_with("jlo-") else "res://art/nationale/badges/%s.svg" % slug if slug.begins_with("nat-") else "res://art/champ/badges/%s.svg" % slug if slug.begins_with("champ-") else ""
-		if not badge.is_empty() and ResourceLoader.exists(badge): texture = load(badge) as Texture2D
+	# Nation (match de la sélection joué avec les écrans du club) : son drapeau à la place de l'écusson.
+	if not str(c.get("flagCode", "")).is_empty(): return load("res://ui/international_view.gd").nation_badge(c, width)
+	# Club créé (clé `blason`, absente des clubs existants) : blason dessiné par ui/blason.gd, avant tout pack.
+	if c.get("blason") is Dictionary: return Blason.controle(c.blason, width)
+	var provided := _pack_texture(str(c.get("logoPath", club.get("logoPath", "")))) != null
+	var texture := crest_texture(club)
 	if texture != null:
 		var image := TextureRect.new()
 		image.texture = texture
@@ -180,10 +203,10 @@ static func crest(club: Dictionary, width: int = 56) -> Control:
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.custom_minimum_size = Vector2(width, width)
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		image.tooltip_text = "Blason fourni par le pack" if provided else "Blason de Rugby Legacy 27"
+		image.tooltip_text = "Blason du fichier personnalisé" if provided else "Blason de Rugby Legacy 27"
 		return image
 	# Sans blason : écusson de la banque d'images aux couleurs du club, initiales dessus.
-	var recolore: Control = load("res://ui/tenue_club.gd").ecusson(club, width)
+	var recolore: Control = load("res://ui/tenue_club.gd").ecusson(club, width, seuil_initiales)
 	if recolore != null:
 		recolore.custom_minimum_size = Vector2(width, width)
 		recolore.tooltip_text = "Blason de Rugby Legacy 27"
@@ -194,6 +217,61 @@ static func crest(club: Dictionary, width: int = 56) -> Control:
 	w.custom_minimum_size = Vector2(width, width)
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return w
+
+## Blason des surfaces 3D (stade, salles) : blason du pack > écusson officiel du championnat > écusson recoloré
+## aux couleurs et initiales du club. Ce dernier est le rendu exact de crest() (même code que l'interface : shader
+## de recoloration et initiales), dessiné hors écran dans une SubViewport gardée sous la racine, une par club.
+const CREST_RENDER_SIZE := 256
+static var _crest_renders: Node
+
+static func crest_surface_texture(club: Dictionary) -> Texture2D:
+	var real := crest_texture(club)
+	if real != null: return real
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null: return null
+	if not is_instance_valid(_crest_renders):
+		_crest_renders = Node.new()
+		_crest_renders.name = "ClubCrestRenders"
+		tree.root.add_child.call_deferred(_crest_renders)
+	var c := identity(club)
+	var key := JSON.stringify([c.get("slug", ""), c.get("name", club.get("name", "")), c.get("abbr", ""), str(c.get("color", club.get("color", ""))), str(c.get("color2", ""))])
+	for existing in _crest_renders.get_children():
+		if existing.get_meta("crest_key", "") == key: return (existing as SubViewport).get_texture()
+	var viewport := SubViewport.new()
+	viewport.name = "ClubCrestRender"
+	viewport.set_meta("crest_key", key)
+	viewport.size = Vector2i(CREST_RENDER_SIZE, CREST_RENDER_SIZE)
+	viewport.transparent_bg = true
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# Un rendu à l'entrée dans l'arbre, un autre une fois les initiales réglées (leur visibilité est différée).
+	viewport.tree_entered.connect(func() -> void:
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		viewport.set_deferred("render_target_update_mode", SubViewport.UPDATE_ONCE))
+	var shown := crest(club, CREST_RENDER_SIZE)
+	shown.position = Vector2.ZERO
+	shown.size = Vector2(CREST_RENDER_SIZE, CREST_RENDER_SIZE)
+	viewport.add_child(shown)
+	_crest_renders.add_child(viewport)
+	return viewport.get_texture()
+
+## Contrôle d'interface dont une texture de surface est le rendu (null pour un blason de pack ou officiel).
+static func crest_render_control(texture: Texture2D) -> Control:
+	if not texture is ViewportTexture or not is_instance_valid(_crest_renders): return null
+	for viewport in _crest_renders.get_children():
+		if (viewport as SubViewport).get_texture() == texture and viewport.get_child_count() > 0: return viewport.get_child(0) as Control
+	return null
+
+## Blason réel du club : celui du pack actif, sinon l'écusson officiel du championnat ; null sinon.
+static func crest_texture(club: Dictionary) -> Texture2D:
+	var c := identity(club)
+	if c.get("blason") is Dictionary: return Blason.texture(c.blason, CREST_RENDER_SIZE)
+	var texture := _pack_texture(str(c.get("logoPath", club.get("logoPath", ""))))
+	if texture != null: return texture
+	var slug := str(c.get("slug", ""))
+	var badge := "res://art/pacific/badges/%s.svg" % slug if slug.begins_with("srp-") else "res://art/japan/badges/%s.svg" % slug if slug.begins_with("jlo-") else "res://art/nationale/badges/%s.svg" % slug if slug.begins_with("nat-") else "res://art/champ/badges/%s.svg" % slug if slug.begins_with("champ-") else ""
+	if not badge.is_empty() and ResourceLoader.exists(badge): return load(badge) as Texture2D
+	return null
 
 static func _pack_texture(path: String) -> Texture2D:
 	if path.is_empty() or not path.is_absolute_path() or not FileAccess.file_exists(path): return null
@@ -211,6 +289,30 @@ static func _pack_texture(path: String) -> Texture2D:
 	var texture := ImageTexture.create_from_image(image)
 	if textures.size() >= PACK_TEXTURES: textures.erase(textures.keys()[0])
 	textures[path] = texture
+	return texture
+
+## Photo de pack recadrée sur le visage pour une case carrée (ui/recadrage_visage.gd) ; null sans photo.
+static var portrait_textures: Dictionary = {}
+
+static func _pack_portrait_texture(path: String) -> Texture2D:
+	if portrait_textures.has(path):
+		var known: Texture2D = portrait_textures[path]
+		portrait_textures.erase(path)
+		portrait_textures[path] = known
+		return known
+	var photo := _pack_texture(path)
+	if photo == null: return null
+	var zone: Rect2 = preload("res://ui/recadrage_visage.gd").region(path, photo.get_image())
+	var texture: Texture2D = photo
+	if zone != Rect2(0, 0, 1, 1):
+		var atlas := AtlasTexture.new()
+		atlas.atlas = photo
+		var taille := photo.get_size()
+		atlas.region = Rect2(zone.position * taille, zone.size * taille)
+		atlas.filter_clip = true
+		texture = atlas
+	if portrait_textures.size() >= PACK_TEXTURES: portrait_textures.erase(portrait_textures.keys()[0])
+	portrait_textures[path] = texture
 	return texture
 
 static func portrait(index: int, width: int = 60, player: Dictionary = {}) -> TextureRect:
@@ -237,13 +339,10 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 	var caption := str(player.get("name", "Portrait"))
 	if caption.is_empty(): caption = "Portrait"
 	var path := _pack_path(player)
-	var texture := _pack_texture(path)
+	var texture := _pack_portrait_texture(path)
 	if texture != null:
 		r.texture = texture
-		r.tooltip_text = caption
-	elif not str(player.get("id", "")).is_empty() and preload("res://ui/regen_portrait.gd").apply(r, player):
-		r.tooltip_text = caption if path.is_empty() else "Image du pack indisponible · " + caption
-	else:
+	elif str(player.get("id", "")).is_empty() or not preload("res://ui/regen_portrait.gd").apply(r, player):
 		index = posmod(index, 32)
 		var atlas_path := "res://assets/editorial/portraits-%d.webp" % (index / 16)
 		# Planche absente (projet non importé, fichier retiré) : on garde l'initiale, sans erreur de chargement.
@@ -256,15 +355,15 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 			r.texture = atlas
 		else:
 			r.add_child(_initial_label(caption))
-		r.tooltip_text = caption if path.is_empty() else "Image du pack indisponible · " + caption
+	r.tooltip_text = caption
 
 ## Préchauffe le cache d'un portrait sans créer de nœud (ui/portrait_warmup.gd) : mêmes étapes coûteuses et
-## mêmes clés de cache que fill_portrait — photo du pack (textures[chemin]), sinon visage composé
+## mêmes clés de cache que fill_portrait — photo du pack recadrée (portrait_textures[chemin]), sinon visage composé
 ## (regen_portrait.gd : base recadrée par planche et case, puis composition par profil). La planche éditoriale
 ## du dernier repli est une ressource déjà gardée par Godot : rien à préparer.
 ## Exemple : `G.warm_portrait(player)` puis `G._portrait_ready(player)` est vrai.
 static func warm_portrait(player: Dictionary) -> void:
-	if _pack_texture(_pack_path(player)) != null: return
+	if _pack_portrait_texture(_pack_path(player)) != null: return
 	if str(player.get("id", "")).is_empty(): return
 	if preload("res://ui/regen_portrait.gd").texture(player) != null: preload("res://ui/regen_portrait.gd").material(player)
 
@@ -278,7 +377,7 @@ static func portrait_lazy(index: int, width: int = 60, player: Dictionary = {}) 
 
 static func _portrait_ready(player: Dictionary) -> bool:
 	var path := _pack_path(player)
-	if not path.is_empty() and textures.has(path): return true
+	if not path.is_empty() and portrait_textures.has(path): return true
 	if not path.is_empty() and path.is_absolute_path() and FileAccess.file_exists(path): return false
 	if str(player.get("id", "")).is_empty(): return true
 	return preload("res://ui/regen_portrait.gd").cached(player)
@@ -309,8 +408,14 @@ static func _venue_texture(path: String) -> Texture2D:
 	venue_textures[path] = texture
 	return texture
 
-static func _territory_texture(club: Dictionary, kind: String) -> Texture2D:
-	var id := int(club.get("id", -1))
+## Photo de stade par défaut. « stadium » a « Stade des Brumes » peint sur sa tribune : un club créé (clé `blason`)
+## reçoit un terrain sans aucune inscription.
+static func photo_stade(club: Dictionary) -> String:
+	return "entry-ground" if identity(club).get("blason") is Dictionary else "stadium"
+
+static func _territory_texture(club: Dictionary, kind: String, allow_fallback: bool) -> Texture2D:
+	# Club créé (clé `blason`) : les photos rangées par numéro sont celles du club remplacé ; visuel neutre.
+	var id := -1 if club.get("blason") is Dictionary else int(club.get("id", -1))
 	var direct := "res://art/territories/%d-%s.png" % [id, kind]
 	if ResourceLoader.exists(direct): return load(direct) as Texture2D
 	if id >= 0 and id < 116 and id not in TERRITORY_STANDALONE:
@@ -328,11 +433,11 @@ static func _territory_texture(club: Dictionary, kind: String) -> Texture2D:
 			texture.region = Rect2(Vector2(slot % 4, floori(slot / 4.0)) * cell + Vector2(4, 4), cell - Vector2(8, 8))
 			texture.filter_clip = true
 			return texture
-	var fallback := "club-forest" if kind == "city" else "stadium"
-	if id == 0 and kind == "stadium": fallback = "maquette-onglets-stadium"
+	if not allow_fallback: return null
+	var fallback := "club-forest" if kind == "city" else photo_stade(club)
 	return load("res://art/immersive08/%s.png" % fallback) as Texture2D
 
-static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true) -> Control:
+static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool = true, allow_fallback: bool = true) -> Control:
 	var identity_data := identity(club)
 	var supplied: Dictionary = identity_data.get("photos", {}).get(kind, {})
 	var base := Control.new()
@@ -345,12 +450,12 @@ static func club_picture(club: Dictionary, kind: String = "stadium", dark: bool 
 		var path := "res://assets/club-atlas/%s-%s.webp" % [identity_data.get("slug", ""), kind]
 		if ResourceLoader.exists(path): image.texture = load(path)
 	var from_archive := image.texture != null and not from_pack
-	if image.texture == null: image.texture = _territory_texture(identity_data, kind)
+	if image.texture == null: image.texture = _territory_texture(identity_data, kind, allow_fallback)
 	base.set_meta("has_photo", image.texture != null)
 	base.set_meta("photo_from_pack", from_pack)
 	base.set_meta("photo_kind", "pack" if from_pack else "archive" if from_archive else "generated")
 	if from_pack:
-		base.tooltip_text = "%s\n%s\n%s" % [supplied.get("credit", ""), supplied.get("source", ""), supplied.get("license", "")]
+		base.tooltip_text = ("%s\n%s\n%s" % [supplied.get("credit", ""), supplied.get("source", ""), supplied.get("license", "")]).rstrip("\n")
 	elif from_archive:
 		base.tooltip_text = "Photographie d’archive · Crédits et licences"
 	else:
@@ -411,6 +516,9 @@ static func salary(weekly: Variant) -> String:
 
 static func salary_amount(weekly: Variant) -> String:
 	return preload("res://ui/salary_display.gd").amount(weekly)
+
+static func salary_gap(weekly: Variant) -> String:
+	return preload("res://ui/salary_display.gd").gap(weekly)
 
 static func salary_period(short: bool = false) -> String:
 	return preload("res://ui/salary_display.gd").period_label(short)

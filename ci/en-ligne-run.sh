@@ -36,6 +36,22 @@ if [[ -n "${CD_EL_SUITES// /}" ]]; then
     [[ "$s" =~ ^[A-Za-z0-9._-]+$ && -f "tests/$s.cjs" ]] || { echo "Suite inconnue : $s" >> "$out/echecs.txt"; echo "- ECHEC : suite inconnue $s" >> "$out/resume.md"; failed=1; continue; }
     echo "tests/$s.cjs" >> "$list"
   done
+  # Une suite demandée par son nom mais exclue (ancien mode de carrière) n'est pas une réussite : elle est signalée et
+  # rend le lancement rouge. Refus ici seulement : les listes des shards gardent leur exclusion à code 0 dans les lanceurs.
+  # Filtre en panne : la liste reste entière et ci/run-godot-suites.sh échoue.
+  if [[ -s "$list" ]]; then
+    if node "$root/ci/legacy-modes.cjs" filter "$list" > "$out/suites-gardees.txt"; then
+      while IFS= read -r f; do
+        grep -qxF -- "$f" "$out/suites-gardees.txt" && continue
+        s="${f#tests/}"; s="${s%.cjs}"; failed=1
+        echo "Suite $s EXCLUE, non exécutée (ancien mode de carrière)" >> "$out/echecs.txt"
+        echo "- ECHEC : suite $s EXCLUE, non exécutée (ancien mode de carrière)" >> "$out/resume.md"
+      done < "$list"
+      mv "$out/suites-gardees.txt" "$list"
+    else
+      rm -f "$out/suites-gardees.txt"
+    fi
+  fi
   if [[ -s "$list" ]]; then
     GITHUB_STEP_SUMMARY="$out/suites-resume.md" phase "suites ($(wc -l < "$list"))" suites.log bash ci/run-godot-suites.sh "$list" "Suites demandées"
     [[ -f "$out/suites-resume.md" ]] && cat "$out/suites-resume.md" >> "$out/resume.md"
@@ -46,12 +62,14 @@ fi
 #    Pas de séquence d'intro dédiée dans le dépôt : l'écran d'entrée n'a pas de suite de capture.
 if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # CD_EL_CAPTURES_QUOI : liste séparée par des virgules ou espaces parmi intro, finitions, fiche-club,
-  # feuille-espoir, match-rendu, comparateur, audio, reception, creation, derby ; vide ou « toutes » = intro, finitions, fiche-club, feuille-espoir ; match-rendu (40 passes, 57 min sous llvmpipe :
+  # feuille-espoir, match-rendu, comparateur, audio, reception, reception-medicale, creation, derby, equipe ; vide ou « toutes » = intro, finitions, fiche-club, feuille-espoir ; match-rendu (40 passes, 57 min sous llvmpipe :
   # à demander explicitement ; sans GPU, Forward+ n'existe pas, donc seules les passes « actuel » en 1280x720). comparateur et audio : aussi à demander explicitement.
   quoi=" $(echo "${CD_EL_CAPTURES_QUOI:-}" | tr ',' ' ') "
-  [[ "$quoi" =~ ^[[:space:]]*$ || "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir "
+  [[ "$quoi" =~ ^[[:space:]]*$ ]] && quoi=" intro finitions fiche-club feuille-espoir "
+  # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
+  [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|creation|derby|avis-staff|meteo|banque-images|prolongations-staff|investissements|sante) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|plancher-pot|strategie-finances) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -85,15 +103,40 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     phase "captures Réception (1920x1080, 1280x720)" captures-reception.log \
       env CD_COURRIER_CAPTURES="$cap/reception" node tests/godot-courrier-club.cjs
   fi
+  if veut reception-medicale; then
+    mkdir -p "$cap/reception-medicale"
+    phase "captures Réception médicale (vraie carrière, vrai courrier de blessure ; 1920x1080, 1280x720)" captures-reception-medicale.log \
+      env CD_RECEPTION_MEDICALE_OUTPUT="$cap/reception-medicale" node --test tests/godot-reception-medicale.cjs
+  fi
   if veut match-rendu; then
     mkdir -p "$cap/match-rendu"
     phase "captures rendu de match" captures-match-rendu.log \
       env CD_MATCH_RENDU_CAPTURES="$cap/match-rendu" CD_MATCH_RENDU_PASSES=actuel CD_MATCH_RENDU_TAILLES=1280x720 node tests/godot-match-rendu-capture.cjs
   fi
+  if veut presse; then
+    mkdir -p "$cap/presse"
+    phase "captures salle de presse (rentrée, bilan, après-match, adjoint ; 1080p)" captures-presse.log \
+      env CD_PRESSE_CAPTURES="$cap/presse" node tests/godot-presse-rapide.cjs
+  fi
   if veut meteo; then
     mkdir -p "$cap/meteo"
     phase "captures météo et vent (écran Match avant-match, vestiaire, bandeau, mi-temps, 1080p)" captures-meteo.log \
       env CD_METEO_GRAPHICS=1 CD_METEO_OUTPUT="$cap/meteo" node tests/godot-meteo-vent.cjs
+  fi
+  if veut pilotage; then
+    mkdir -p "$cap/pilotage"
+    phase "captures pilotage du match (écran 2D : faits marquants, états des joueurs, 720p/1080p/1440p)" captures-pilotage.log \
+      env CD_MATCH_TEMPS_FORTS_CAPTURES="$cap/pilotage" CD_MATCH_TEMPS_FORTS_MODES=terrain2d node tests/godot-match-temps-forts.cjs
+  fi
+  if veut equipe; then
+    mkdir -p "$cap/equipe"
+    phase "captures fenêtre Équipe du match (Composition et Consignes ; 1080p et 720p, contrôles en 1440p)" captures-equipe.log \
+      env CD_EQUIPE_GRAPHICS=1 CD_EQUIPE_OUTPUT="$cap/equipe" node --test tests/godot-fenetre-equipe.cjs
+  fi
+  if veut vestiaire; then
+    mkdir -p "$cap/vestiaire"
+    phase "captures vestiaire (causerie avant la décision, six tons ; après, réactions colorées ; 1080p et 720p)" captures-vestiaire.log \
+      env CD_CONTEXTUAL_GRAPHICS=1 CD_CONTEXTUAL_ONLY=ui CD_CONTEXTUAL_ARTIFACTS="$cap/vestiaire/artefacts" CD_VESTIAIRE_OUTPUT="$cap/vestiaire" node tests/godot-contextual.cjs
   fi
   if veut banque-images; then
     mkdir -p "$cap/banque-images"
@@ -120,20 +163,64 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     phase "captures santé financière (Finances > Classement, fiche club ; 1080p)" captures-sante.log \
       env CD_SANTE_GRAPHICS=1 CD_SANTE_OUTPUT="$cap/sante" node --test tests/godot-sante-financiere.cjs
   fi
+  if veut proprietaire; then
+    mkdir -p "$cap/proprietaire"
+    phase "captures argent du propriétaire (Réception : prêt, nouveau propriétaire ; Finances ; 1080p)" captures-proprietaire.log \
+      env CD_PROPRIO_GRAPHICS=1 CD_PROPRIO_OUTPUT="$cap/proprietaire" node --test tests/godot-argent-proprietaire.cjs
+  fi
+  if veut regles-financieres; then
+    mkdir -p "$cap/regles-financieres"
+    phase "captures A2R et président (courriers en Réception ; 1080p)" captures-regles-financieres.log \
+      env CD_A2R_GRAPHICS=1 CD_A2R_OUTPUT="$cap/regles-financieres" node --test tests/godot-a2r-president.cjs
+  fi
+  if veut dilemmes; then
+    mkdir -p "$cap/dilemmes"
+    phase "captures dilemmes (entracte 2D à la 70e avec tuile Bonus, feuille de match JIFF et liste des 33, infirmerie HIA ; 1280x720)" captures-dilemmes.log \
+      env CD_DILEMMES_CAPTURE="$cap/dilemmes" node tests/godot-dilemmes.cjs
+  fi
   if veut comparateur; then
     mkdir -p "$cap/comparateur"
     phase "captures comparateur de joueurs (Effectif, fiche joueur, marché ; 1440p et 720p)" captures-comparateur.log \
       env CD_COMPARATEUR_CAPTURE="$cap/comparateur" node --test tests/godot-comparateur-joueurs.cjs
+  fi
+  if veut plancher-pot; then
+    mkdir -p "$cap/plancher-pot"
+    phase "capture recherche ciblée, POT sous plancher (1080p)" captures-plancher-pot.log \
+      env CD_PLANCHER_POT_CAPTURES="$cap/plancher-pot" node --test tests/godot-recherche-ciblee-plancher-pot.cjs
   fi
   if veut creation; then
     mkdir -p "$cap/creation"
     phase "captures création (choix du club, options de carrière ; 1080p)" captures-creation.log \
       env CD_REPRISE_UI_GRAPHICS=1 CD_REPRISE_UI_OUTPUT="$cap/creation" node --test tests/godot-reprise.cjs
   fi
+  if veut centre; then
+    mkdir -p "$cap/centre"
+    phase "captures Centre de formation (pastilles et Saison junior ; 1440p, 1080p, 1280x720)" captures-centre.log \
+      env CD_CENTRE_GRAPHICS=1 CD_CENTRE_OUTPUT="$cap/centre" node tests/godot-centre-720.cjs
+  fi
+  if veut centres; then
+    mkdir -p "$cap/centres"
+    phase "captures Centre › Centres (carte du monde et registre ; 1440p, 1080p, 1280x720)" captures-centres.log \
+      env CD_CENTRES_GRAPHICS=1 CD_CENTRES_OUTPUT="$cap/centres" node tests/godot-centre-centres.cjs
+  fi
+  if veut filieres; then
+    mkdir -p "$cap/filieres"
+    phase "captures Centre › Filières (carte du monde et région ; 1440p, 1080p, 1280x720)" captures-filieres.log \
+      env CD_FILIERES_GRAPHICS=1 CD_FILIERES_OUTPUT="$cap/filieres" node tests/godot-centre-filieres.cjs
+  fi
+  if veut mobilite; then
+    mkdir -p "$cap/mobilite"
+    phase "captures Carrière › Mobilité (carte du monde et postes ouverts ; 1440p, 1080p, 1280x720)" captures-mobilite.log       env CD_MOBILITE_GRAPHICS=1 CD_MOBILITE_OUTPUT="$cap/mobilite" node tests/godot-carriere-mobilite.cjs
+  fi
   if veut derby; then
     mkdir -p "$cap/derby"
     phase "captures étiquette Derby (Bureau, Composition, Préparation ; 1080p)" captures-derby.log \
       env CD_DERBY_GRAPHICS=1 CD_DERBY_OUTPUT="$cap/derby" node tests/godot-derby-etiquette.cjs
+  fi
+  if veut strategie-finances; then
+    mkdir -p "$cap/strategie-finances"
+    phase "captures Stratégie Finances (1280, 2560, 1920)" captures-strategie-finances.log \
+      env CD_BUREAU_FINANCIER_GRAPHICS=1 CD_BUREAU_FINANCIER_OUTPUT="$cap/strategie-finances" node --test tests/godot-strategie-finances.cjs
   fi
   if veut audio; then
     mkdir -p "$cap/audio"

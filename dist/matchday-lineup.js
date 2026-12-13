@@ -21,7 +21,7 @@ function matchday02Fingerprint(){
  return (hash>>>0).toString(36);
 }
 function matchday02Eligible(p,slot){
- return !!p&&!p.injury&&(slot<15?slotEligible(p,slot):benchEligible(p,slot-15));
+ return clubMatchEligible(p)&&(slot<15?slotEligible(p,slot):benchEligible(p,slot-15));
 }
 function matchday02Score(p,slot,mode){
  const role=roleNote(p,slot<15?FAMILIES[slot]:p.fam);

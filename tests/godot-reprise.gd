@@ -19,7 +19,12 @@ func response() -> void:
 	await settle()
 	check(not app.waiting and app.bridge.last_response_ok,"Réponse du vrai moteur : "+app.last_error)
 func press(button: BaseButton) -> void:
+	var nom := String(button.name)
 	button.grab_focus(); await settle()
+	# La création du manager (étape « Toi », 07/12) redessine l'écran quand ses aperçus arrivent : bouton retrouvé.
+	if not is_instance_valid(button) or not button.is_inside_tree(): button = app.find_child(nom,true,false) as BaseButton
+	check(button != null,"Bouton toujours là : "+nom)
+	if button == null: return
 	button.pressed.emit(); await settle()
 func capture(name: String) -> void:
 	if DisplayServer.get_name()=="headless": return
@@ -38,6 +43,20 @@ func window_size() -> Vector2i:
 	var parts := OS.get_environment("CD_REPRISE_UI_SIZE").split("x")
 	if parts.size()==2 and parts[0].is_valid_int() and parts[1].is_valid_int(): return Vector2i(int(parts[0]),int(parts[1]))
 	return Vector2i(1920,1080)
+func championnats_suivis() -> Array:
+	var ids: Array = []
+	for card: Button in app.find_children("CreationLeagueCard_*", "Button", true, false):
+		var state := card.find_child("CreationLeagueCardState", true, false) as Label
+		if state != null and state.text in ["Détail", "Ton championnat"]:
+			ids.append(str(card.name).trim_prefix("CreationLeagueCard_"))
+	return ids
+func changer_club_options(pays: String, club_id: int) -> void:
+	for id in ["CreationBackToClubs", "CreationCountry_" + pays, "CreationClub%d" % club_id, "CreationNext"]:
+		var button := app.find_child(id, true, false) as Button
+		check(button != null and not button.disabled, "Navigation création : " + id)
+		if button == null or button.disabled: return
+		await press(button)
+	await idle()
 ## Écran Options : six blocs, logos des championnats, aucun chevauchement, aucun défilement dès 1600×900.
 func check_options_layout() -> void:
 	var blocks := ["CreationOptionsClub","CreationSeasonTimeline","CreationGabiNote","CreationPresidentWord","CreationRivals","CreationLeagueDetail","CreationSquadFaces","CreationAppointments","CreationOptionsActions"]
@@ -70,6 +89,10 @@ func check_options_layout() -> void:
 		for scroll: ScrollContainer in app.find_child("CarnetCreation",true,false).find_children("*","ScrollContainer",true,false):
 			check(not scroll.get_v_scroll_bar().visible,"Aucun défilement vertical (%s) à %dx%d" % [scroll.name,root.size.x,root.size.y])
 func run() -> void:
+	# Une erreur de script arrête la suite sans quitter : sortie en échec avant la limite de la batterie.
+	create_timer(240.0).timeout.connect(func():
+		printerr("FAIL: suite non terminée en 240 s")
+		quit(1))
 	root.size=window_size()
 	app=load("res://main.tscn").instantiate(); root.add_child(app)
 	var deadline := Time.get_ticks_msec()+90000
@@ -85,6 +108,8 @@ func run() -> void:
 	var clubs := app.find_child("CreationClubGrid",true,false) as GridContainer
 	check(clubs!=null and clubs.get_child_count()>0,"Vrais clubs disponibles")
 	await press(clubs.get_child(0) as Button)
+	# Le dossier du club lit le moteur puis redessine l'écran : attendre avant de viser ses boutons.
+	await idle()
 	await capture("creation-1-club")
 	# Écran du club allégé : les options de carrière ont leur écran (étape 03), ouvert par « Options de carrière ».
 	check(app.find_child("CreationStartChoice",true,false)==null and app.find_child("CreationStart",true,false)==null,"Écran du club sans options de carrière")
@@ -93,13 +118,22 @@ func run() -> void:
 	await press(next)
 	await idle()
 	check(app.find_child("CreationCareerOptions",true,false)!=null and app.find_child("CreationClubGrid",true,false)==null,"Écran dédié aux options de carrière")
+	var club_initial := int(app.management_ui.get(Entry.CREATION_SELECTION, -1))
+	check(championnats_suivis() == ["elite", "accession", "nationale"], "Club français : les trois divisions françaises par défaut")
+	await changer_club_options("GB", 30)
+	check(championnats_suivis() == ["prem", "champ"], "Retour au choix du club : les deux divisions anglaises par défaut")
+	await changer_club_options("JP", 68)
+	check(championnats_suivis() == ["jlo-d1", "jlo-d2"], "Retour au choix du club : les deux divisions japonaises par défaut")
+	await changer_club_options("FR", club_initial)
 	check_options_layout()
 	check(app.find_child("CreationLeagueDetail",true,false)!=null and app.find_child("CreationVaryCurrent",true,false)!=null,"Championnats suivis et niveau de départ sur l’écran des options")
 	var suivis := app.find_child("CreationLeagueDetailCount",true,false) as Label
-	check(suivis!=null and suivis.text.contains("en détail complet sur"),"Championnats suivis : compte affiché")
+	# Accord de Léo via le directeur, 01/12 : le compte s'écrit « n / total en détail » (pastille de l'en-tête du bloc).
+	var format_compte := RegEx.create_from_string("^\\d+ / \\d+ en détail$")
+	check(suivis!=null and format_compte.search(suivis.text)!=null,"Championnats suivis : compte affiché")
 	check(app.find_child("CreationLeagueDetailNames",true,false)==null and app.find_child("CreationLeagueDetailOpen",true,false)==null,"Anciens nœuds de la liste de noms retirés")
 	var pays := 0
-	for code in ["FR","GB","URC","SRP","JP"]:
+	for code in ["FR","GB","INT","SRP","JP"]:
 		if app.find_child("CreationLeagueCountry_"+code,true,false)!=null: pays += 1
 	check(pays>=3,"Au moins 3 blocs pays (%d)" % pays)
 	var mine := app.find_child("CreationLeagueCard_elite",true,false) as Button
@@ -117,6 +151,11 @@ func run() -> void:
 		var state_after := (other_after.find_child("CreationLeagueCardState",true,false) as Label).text if other_after!=null else ""
 		check(count_after!=null and count_after.text!=count_before,"Un clic sur une vignette change le compte : "+count_before+" → "+(count_after.text if count_after else ""))
 		check(state_after!=state_before,"Un clic sur une vignette change son état : "+state_before+" → "+state_after)
+		await changer_club_options("JP", 68)
+		check(championnats_suivis() == ["elite", "accession", "nationale", "prem", "jlo-d1"], "Le choix manuel reste actif, avec le championnat obligatoire du nouveau club")
+		await changer_club_options("FR", club_initial)
+		check(championnats_suivis() == ["elite", "accession", "nationale", "prem"], "Le choix manuel est retrouvé au retour au club initial")
+		other_after = app.find_child("CreationLeagueCard_prem",true,false) as Button
 		if other_after != null:
 			await press(other_after)
 		var count_back := app.find_child("CreationLeagueDetailCount",true,false) as Label
@@ -124,31 +163,40 @@ func run() -> void:
 		var state_back := (other_back.find_child("CreationLeagueCardState",true,false) as Label).text if other_back!=null else ""
 		check(count_back!=null and count_back.text==count_before and state_back==state_before,"Un second clic remet le championnat comme avant")
 	await capture("creation-2-options-carriere")
-	var choice := app.find_child("CreationStartChoice",true,false) as OptionButton
-	check(choice!=null and choice.item_count==3,"Trois départs proposés")
-	check(choice.selected==0 and choice.get_item_text(0).contains("13 juillet"),"Départ par défaut : reprise des premiers clubs")
-	var sentence := app.find_child("CreationStartSentence",true,false) as Label
-	check(sentence!=null and sentence.text.contains("13 juillet 2026"),"Phrase claire des conséquences")
+	# Accord de Léo via le directeur, 01/12 : le départ se choisit en trois pastilles à clic direct (CreationStart_<départ>)
+	# au lieu d'un menu déroulant ; mêmes contrôles (trois départs, défaut, infobulle, frise et bulle qui suivent).
+	var choice := app.find_child("CreationStartChoice",true,false) as Container
+	var departs: Array = choice.get_children().filter(func(n: Node) -> bool: return n is BaseButton) if choice!=null else []
+	check(choice!=null and departs.size()==3,"Trois départs proposés")
+	check(departs.size()==3 and (departs[0] as BaseButton).button_pressed and (departs[0] as Button).text.contains("13 juillet"),"Départ par défaut : reprise des premiers clubs")
+	check(app.find_child("CreationStartSentence",true,false)==null,"Plus de phrase sous le choix du départ")
+	check(departs.size()==3 and (departs[0] as Control).tooltip_text.contains("13 juillet 2026"),"Conséquences du départ claires, en infobulle")
 	var arrival := app.find_child("CreationSeasonArrival",true,false) as Control
 	check(arrival!=null and app.find_child("CreationSeasonStep_first",true,false).is_ancestor_of(arrival),"Frise : arrivée avec les premiers clubs")
-	choice.select(1); choice.item_selected.emit(1); await settle()
-	check(sentence.text.contains("reprise de ton club"),"La phrase suit le choix")
+	await press(app.find_child("CreationStart_club",true,false) as BaseButton)
+	var choisi := app.find_child("CreationStart_club",true,false) as BaseButton
+	check(choisi!=null and choisi.button_pressed and choisi.tooltip_text.contains("reprise de ton club"),"L’infobulle suit le choix")
 	arrival = app.find_child("CreationSeasonArrival",true,false) as Control
 	check(arrival!=null and app.find_child("CreationSeasonStep_club",true,false).is_ancestor_of(arrival),"La frise suit le départ : arrivée à la reprise du club")
 	var gabi := app.find_child("CreationGabiSpeech",true,false) as Label
 	check(gabi!=null and gabi.text.contains("jour de la reprise") and gabi.text.length()<=181,"La bulle de Gabi suit le départ (≤ 181 caractères)")
-	choice.select(2); choice.item_selected.emit(2); await settle()
+	await press(app.find_child("CreationStart_veille",true,false) as BaseButton)
 	check(app.find_child("CreationSeasonStep_eve",true,false)!=null,"Départ veille : étape de la veille dans la frise")
-	choice.select(0); choice.item_selected.emit(0); await settle()
+	await press(app.find_child("CreationStart_premiers-clubs",true,false) as BaseButton)
 	await capture("reprise-creation")
 	if root.size != Vector2i(1920,1080):
 		# Autres tailles (1600×900, 1280×720) : l'écran Options seulement ; la suite (Préparation) est calée sur 1920×1080.
 		await finish()
 		return
+	var nationale := app.find_child("CreationLeagueCard_nationale",true,false) as Button
+	check(nationale!=null and not nationale.disabled,"La Nationale peut être décochée avant de commencer")
+	if nationale != null: await press(nationale)
 	var start := app.find_child("CreationStart",true,false) as Button
 	check(start!=null and not start.disabled,"Création disponible")
 	await press(start); await response()
 	check(app.model.get("clubLife",{}).get("reprise",{}).get("start","")=="premiers-clubs","Départ transmis au moteur")
+	var suivi: Array = app.model.get("clubLife", {}).get("leagueDetail", {}).get("leagues", [])
+	check(suivi.filter(func(l: Dictionary): return l.detailed).map(func(l: Dictionary): return l.id) == ["elite", "accession"], "Les championnats choisis manuellement sont transmis au moteur")
 	check(str(app.model.meta.get("calendarToday",""))=="2026-07-13","La carrière commence le 13 juillet 2026")
 	check(await ContextualFlow.settle_club_meetings(app, self, check),"Rendez-vous d’accueil traités")
 	app._navigate("Préparation"); await settle()
@@ -157,6 +205,10 @@ func run() -> void:
 	if open_button != null: await press(open_button)
 	var panel := app.find_child("RepriseDecision",true,false)
 	check(panel!=null,"Décision de reprise dans la Préparation")
+	# La reprise tient en trois onglets (08/12/2026) : date, matchs amicaux, stage.
+	var onglet_date := app.find_child("RepriseOnglet_date",true,false) as Button
+	check(onglet_date!=null,"Onglet de la date de reprise")
+	if onglet_date != null: await press(onglet_date)
 	check(app.find_child("RepriseGabi",true,false)!=null,"Conseil de Gabi")
 	check(app.find_child("RepriseInternationals",true,false)!=null,"Internationaux en congés visibles")
 	var option := app.find_child("RepriseOption_2026-07-20",true,false) as Button
@@ -165,16 +217,19 @@ func run() -> void:
 		await press(option); await response()
 		check(str(app.model.clubLife.reprise.club.date)=="2026-07-20","Choix de reprise appliqué par le moteur")
 	await settle()
-	check(app.find_child("RepriseDialog",true,false)!=null,"La fenêtre de reprise reste ouverte après le choix")
+	check(app.find_child("RepriseDialog",true,false)!=null,"La sous-page de reprise reste ouverte après le choix")
 	await capture("reprise-decision")
 	# Décisions de la préparation (16/11/2026) : « Continuer » s'arrête le jour de la reprise et ouvre la fenêtre.
-	var amicaux := app.find_child("RepriseDecision_amicaux",true,false)
-	check(amicaux!=null and app.find_child("RepriseDecision_stage",true,false)!=null,"Programme des amicaux et stage proposés")
-	var title := app.find_child("RepriseDecisionTitle_amicaux",true,false) as Label
-	check(title!=null and title.text.contains("À DÉCIDER AVANT LE LUNDI 20 JUILLET"),"Échéance du programme affichée : "+(title.text if title else ""))
-	check(app.find_child("RepriseDecisionGabi_amicaux",true,false)!=null,"Conseil de Gabi pour les amicaux")
-	var dialog := app.find_child("RepriseDialog",true,false) as AcceptDialog
-	if dialog != null: dialog.queue_free()
+	var onglet := app.find_child("RepriseOnglet_amicaux",true,false) as Button
+	check(onglet!=null and onglet.text.contains("AVANT LE 20/07"),"Échéance du programme sur l’onglet : "+(onglet.text if onglet else ""))
+	if onglet != null: await press(onglet)
+	check(app.find_child("RepriseDecision_amicaux",true,false)!=null and app.find_child("AmicalGabiTout",true,false)!=null,"Amicaux proposés, Gabi peut choisir")
+	var onglet_stage := app.find_child("RepriseOnglet_stage",true,false) as Button
+	if onglet_stage != null: await press(onglet_stage)
+	check(app.find_child("RepriseDecision_stage",true,false)!=null,"Stage proposé")
+	if app.find_child("RepriseDialog",true,false) != null:
+		app.management_ui.preparation.sub = ""
+		app._render()
 	await settle()
 	var stopped := false
 	for attempt in 8:
@@ -191,10 +246,22 @@ func run() -> void:
 	check(app.find_child("RepriseDialog",true,false)!=null,"La reprise s’ouvre d’elle-même sur la décision")
 	var rodage := app.find_child("RepriseDecisionOption_amicaux_rodage",true,false) as Button
 	check(rodage!=null and not rodage.disabled,"Option rodage à domicile disponible")
+	# « LA REPRISE → » pressé alors que La reprise est déjà ouverte : rien n'avance, le choix attendu s'allume (jamais un clic mort).
+	check(app.primary_text().begins_with("LA REPRISE"),"Continuer annonce La reprise (« %s »)" % app.primary_text())
+	var jour_signe := str(app.model.meta.get("calendarToday",""))
+	var commande_signe: int = app.bridge._next_id
+	app.primary_action()
+	await settle()
+	var signe: Variant = app.get_node_or_null("SigneDecision")
+	check(signe!=null and is_instance_valid(signe.cible) and str(signe.cible.name)=="RepriseDecisionOptions_amicaux","Reprise déjà ouverte : le choix des amicaux s’allume")
+	check(app.bridge._next_id==commande_signe and str(app.model.meta.get("calendarToday",""))==jour_signe and app.route=="Préparation","Reprise déjà ouverte : aucune avance, même écran")
+	rodage = app.find_child("RepriseDecisionOption_amicaux_rodage",true,false) as Button
 	if rodage != null:
 		await press(rodage); await response()
 	var chosen: Array = app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="amicaux")
 	check(not chosen.is_empty() and str(chosen[0].selected)=="rodage","Programme retenu par le moteur")
+	onglet_stage = app.find_child("RepriseOnglet_stage",true,false) as Button
+	if onglet_stage != null: await press(onglet_stage)
 	var staff := app.find_child("RepriseDecisionStaff_stage",true,false) as Button
 	check(staff!=null,"Stage : confier à Gabi")
 	if staff != null:
@@ -202,7 +269,7 @@ func run() -> void:
 	var camp: Array = app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="stage")
 	check(not camp.is_empty() and str(camp[0].selected)=="equilibre" and bool(camp[0].staff),"Stage confié à Gabi (choix prudent)")
 	await settle()
-	var block := app.find_child("RepriseDecision_amicaux",true,false) as Control
+	var block := app.find_child("RepriseDecision_stage",true,false) as Control
 	var scroll := app.find_child("RepriseScroll",true,false) as ScrollContainer
 	if scroll != null and block != null: scroll.ensure_control_visible(block)
 	await settle()

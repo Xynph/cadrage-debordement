@@ -33,7 +33,7 @@ static func _fill(rect: Variant) -> void:
 	rect.remove_meta("portrait_pending")
 	var before: String = rect.tooltip_text
 	G.fill_portrait(rect, int(request.index), request.player)
-	# Le texte de survol de la ligne reprend celui du portrait (« Image du pack indisponible · … »).
+	# Le texte de survol de la ligne reprend le nom du portrait.
 	var host: Node = rect.get_parent()
 	if host is Button and rect.tooltip_text != before:
 		host.tooltip_text = host.tooltip_text.replace("\n" + before, "\n" + rect.tooltip_text)

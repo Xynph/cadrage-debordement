@@ -36,6 +36,26 @@ test('refus valident les chemins et préservent les deux fichiers', t => {
     assert.equal(fs.readFileSync(source, 'utf8'), 'nouveau');
   }
 });
+test('numéros de fichiers au-delà de 2^53 : deux fichiers voisins ne sont pas confondus', t => {
+  const { source, destination } = fixture(t);
+  // NTFS (observé sur un disque secondaire) : en nombre JS, deux numéros voisins s'arrondissent au même.
+  const ids = new Map([[source, 2n ** 60n + 1n], [destination, 2n ** 60n + 2n]]);
+  const lstat = fs.lstatSync;
+  t.mock.method(fs, 'lstatSync', (file, options) => {
+    const stat = lstat(file, options);
+    if (ids.has(file)) stat.ino = options?.bigint ? ids.get(file) : Number(ids.get(file));
+    return stat;
+  });
+  assert.deepEqual(replaceStaged(source, destination), { ok: true });
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'nouveau');
+});
+test('deux noms du même fichier restent refusés', t => {
+  const { source, destination } = fixture(t);
+  fs.rmSync(destination); fs.linkSync(source, destination);
+  assert.equal(replaceStaged(source, destination).code, 'INVALID_PATH');
+  assert.equal(fs.readFileSync(source, 'utf8'), 'nouveau');
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'nouveau');
+});
 test('CLI : JSON borné sans contenu ni chemin dans les erreurs', t => {
   const { source, destination } = fixture(t);
   const bad = spawnSync(process.execPath, [cli, source + '.secret', destination], { encoding: 'utf8', windowsHide: true });

@@ -39,7 +39,7 @@ trouvée pendant ce chantier ; elle reste cohérente avec les sources voisines.
 Maxima individuels d'une journée d'URC (journée 1, 2025-26, [2]) : 26 plaquages, 20 courses,
 110 m, 95 passes (demi de mêlée), 13 coups de pied dans le jeu, 9 défenseurs battus, 4 franchissements,
 4 offloads, 3 ballons récupérés, 18 lancers en touche gagnés (talonneur). Une feuille Top 14
-(Toulouse – Stade français, J13 2024-25, [6]) montre 7 à 12 plaquages pour les avants les plus actifs.
+(Toulouse – Paris, J13 2024-25, [6]) montre 7 à 12 plaquages pour les avants les plus actifs.
 
 ### Par poste (titulaire, ramené à 80 minutes)
 
@@ -75,7 +75,7 @@ par Léo (ailier 3–8 plaquages, troisième ligne 12–20).
 5. Paul L. et al., *Quantifying Collision Frequency and Intensity in Rugby Union and Rugby Sevens: A
    Systematic Review*, Sports Medicine – Open 8, 12 (2022) :
    <https://link.springer.com/article/10.1186/s40798-021-00398-4>
-6. Feuille statistique Top 14, J13 2024-25 (Toulouse – Stade français) :
+6. Feuille statistique Top 14, J13 2024-25 (Toulouse – Paris) :
    <https://amistade-paris.fr/db/wp-content/uploads/2024/12/Top14-J13-TOULOUSE-SF-PARIS.pdf>
 7. RugbyPass, statistiques Top 14 (totaux de plaquages des clubs, meneurs individuels ; saison non
    indiquée sur la page, usage qualitatif) : <https://www.rugbypass.com/top-14/stats/>

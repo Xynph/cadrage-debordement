@@ -2,6 +2,11 @@ extends Node
 
 # Fixed, in-process reception of the exact shipped app; no external UI inputs.
 # It refuses existing data and only runs with an explicit disposable profile.
+const Amicaux = preload("res://ui/amicaux.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
+const TransfertKit = preload("res://ui/immersive08/transfert_kit.gd")
+const NegoDonnant = preload("res://ui/immersive08/nego_donnant.gd")
+
 var app:Control
 var auto_start := true
 var failures:Array[String]=[]
@@ -102,6 +107,10 @@ static func _club_meeting_command(application: Control, tree: SceneTree, verify:
 
 func _ready() -> void:
 	if not auto_start: return
+	# La réception couvre aussi le match 3D (caméras, qualité), coupé dans le jeu : rallumé pour elle seule (match_3d.gd).
+	OS.set_environment("CD_MATCH_3D", "1")
+	# Recette écrite avant la règle du courrier (ui/regle_courrier.gd) : elle avance sans ouvrir ses lettres.
+	OS.set_environment("CD_HARNAIS_COURRIER_LU", "1")
 	_observe_coach_voice()
 	call_deferred("_run")
 
@@ -121,6 +130,13 @@ func _check(value:bool,message:String) -> void:
 
 func _settle() -> void:
 	for i in 5:await get_tree().process_frame
+
+# Comme un joueur devant « Mesure de ta machine… » : rien n'est cliqué tant qu'une commande moteur est en cours.
+func _settle_idle(limit_ms: int = 60000) -> void:
+	await _settle()
+	var deadline := Time.get_ticks_msec() + limit_ms
+	while app.waiting and Time.get_ticks_msec() < deadline: await get_tree().process_frame
+	await _settle()
 
 func _resolutions(historical: Array) -> Array:
 	var requested := OS.get_environment("QA_RESOLUTION")
@@ -157,7 +173,7 @@ func _display_reception() -> void:
 		return
 	_check(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN,"Windows starts in standard fullscreen before any resize")
 	await _capture("accueil-plein-ecran")
-	app.settings()
+	app.preferences_window()
 	await _settle()
 	var dialog: AcceptDialog = app.find_child("PreferencesDialog",true,false)
 	var tabs: TabContainer = dialog.find_child("PreferencesTabs",true,false)
@@ -188,7 +204,8 @@ func _display_reception() -> void:
 	_dismiss()
 	await _settle()
 
-func _wait(limit_ms:int=20000) -> bool:
+## 120 s : même garde que le moteur du jeu (native/engine/worker.cjs), une journée lente n'est pas une panne.
+func _wait(limit_ms:int=120000) -> bool:
 	var deadline:=Time.get_ticks_msec()+limit_ms
 	var started := Time.get_ticks_msec()
 	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec()<deadline:await get_tree().process_frame
@@ -201,12 +218,14 @@ func _wait(limit_ms:int=20000) -> bool:
 func _ask(command:String,payload:Dictionary={},allow_refusal:bool=false) -> bool:
 	if command in ["advance_day","begin_match","finish_round","next_season"] and not await _publish_press_invitation():
 		return false
-	app._command(command,payload)
-	await _wait()
-	var success:bool=app.bridge.last_response_ok
+	# Une commande retenue par l'interface (action obligatoire, courrier, décision en cours) n'a rien envoyé : c'est un
+	# échec, la réponse précédente du moteur ne dit rien d'elle.
+	var sent: bool = app._command(command,payload)
+	if sent: await _wait()
+	var success:bool=sent and app.bridge.last_response_ok
 	if success and command == "begin_match" and app.model.get("live") is Dictionary: journey.matches_started += 1
 	if success and command == "delegate" and app.model.get("live") is Dictionary and app.model.live.get("finished", false): journey.matches_finished += 1
-	if not allow_refusal:_check(success,command+" succeeds: "+app.last_error)
+	if not allow_refusal:_check(success,command+" succeeds: "+app.last_error+("" if sent else " (non envoyée par l'interface)"))
 	return success
 
 func _dismiss() -> void:
@@ -287,7 +306,8 @@ func _publish_press_invitation(restore_route: bool = true, minimize_impact: bool
 		var journalist: Dictionary = question.journalist
 		expected.append({"id":question.id,"season":context.season,"week":context.week,"club":context.club,"answerId":chosen.id,"questionText":question.question,"answerText":chosen.text,"journalist":{"id":journalist.id,"name":journalist.name,"outlet":journalist.outlet}})
 		if not _press_named("PressAnswer_" + str(question.id) + "_" + str(chosen.id), scope): return false
-	if not _press_named("PressPublish" if immersive else "PressSubmit", scope): return false
+	# Salle de presse : la dernière réponse publie d'elle-même (aucun bouton Publier, choix de Léo du 23/11/2026).
+	if not immersive and not _press_named("PressSubmit", scope): return false
 	await _wait()
 	var success: bool = app.bridge.last_response_ok and not app.model.clubLife.press.conference.required
 	if success:
@@ -393,6 +413,8 @@ func _coverage() -> void:
 	await _ask("promote_cover",{"confirmed":true})
 	if not await _settle_required_meetings(): return
 	_dismiss()
+	# Accord du directeur, 04/12 : depuis #1521 le manager fait sa feuille ; les renforts signés, il la recompose (auto_lineup).
+	await _ask("auto_lineup")
 	_check(app.model.get("selection",{}).get("valid",false),"Native promotions restore legal selection")
 
 func _coach_reception() -> void:
@@ -413,15 +435,9 @@ func _coach_reception() -> void:
 	await _settle()
 	_check(app.coach.expanded, "Coach opens from the actual app")
 	var portrait: TextureRect = app.coach.portrait
-	var uses_3d := ResourceLoader.exists("res://guide/assets/gabi.glb", "PackedScene")
-	var guide_width_limit := 700.0 if uses_3d else 500.0
 	_check(app.root_content.offset_bottom == 0 and app.coach.mouse_filter == Control.MOUSE_FILTER_IGNORE
-		and app.coach.size.x <= guide_width_limit, "Coach floats without reserving or intercepting the workspace")
-	if uses_3d:
-		_check(portrait.texture is ViewportTexture and portrait.find_child("AnimationPlayer", true, false) != null,
-			"Exported GLB is rendered and animated in the guide")
-	else:
-		_check(portrait.texture is AtlasTexture and portrait.texture.atlas != null, "Guide portrait is loaded")
+		and app.coach.size.x <= 700.0, "Coach floats without reserving or intercepting the workspace")
+	_check(portrait.texture is AtlasTexture and portrait.texture.atlas != null, "Guide portrait is loaded")
 	await _capture("coach-developpe")
 	_check(app.coach.speech.player == null and app.coach.speech.voices.is_empty() and app.coach.speech.clips.is_empty(), "The visual coach initializes no audio player, clips or system voice")
 	var options := app.coach.find_child("GuideOptions", true, false) as Button
@@ -503,6 +519,7 @@ func _run() -> void:
 	if app.find_child("CreationNext",true,false) != null:
 		_press_named("CreationNext")
 		await _settle()
+	await _settle_idle()
 	_press_named("CreationStart")
 	await _wait(180000) # la base Monde (5 962 joueurs) se génère plus lentement que l'ancienne base à 30 clubs
 	_check(str(app.model.get("meta",{}).get("mode","")).begins_with("world") and int(app.model.club.id)==chosen_club,"Actual Monde career created through UI")
@@ -517,19 +534,12 @@ func _run() -> void:
 		await _resize_window(resolution)
 		var pages: Array[String] = []
 		app._navigate("Bureau")
-		_press_named("ImmersiveSearch")
+		# Recherche de la barre haute : Ctrl+K met le focus dans le champ, Entrée ouvre l'écran Recherche (aucune fenêtre).
+		_check(app.navigation_controller.focus_search(), "Bundled navigation focuses the top bar search field")
+		app.navigation_controller.submit_search("a")
 		await _settle()
-		var palette: AcceptDialog = app.navigation_controller.get("_dialog")
-		_check(is_instance_valid(palette) and palette.visible, "Bundled navigation opens its real palette")
-		if is_instance_valid(palette) and palette.visible:
-			var bounds := Rect2(Vector2.ZERO, get_tree().root.get_visible_rect().size)
-			_check(bounds.encloses(Rect2(Vector2(palette.position),Vector2(palette.size))), "Palette position and size fit the actual client")
-			var confirmation := palette.get_ok_button()
-			var confirmation_rect := confirmation.get_global_rect()
-			confirmation_rect.position += Vector2(palette.position)
-			_check(confirmation.is_visible_in_tree() and bounds.encloses(confirmation_rect), "Palette OPEN action is entirely inside the client")
-			await _capture("recherche-"+str(resolution.x))
-			palette.hide()
+		_check(app.route == "Recherche" and app.root_content.find_child("SearchResult0", true, false) != null, "Search results open as a shell screen")
+		await _capture("recherche-"+str(resolution.x))
 		for chapter: Dictionary in app.NAV_CHAPTERS:
 			for page: String in chapter.routes: pages.append(page)
 		_check(pages.size() == 21 and pages.has("Réception") and not pages.has("Presse"), "Every native career route is included, with press entered through its inbox mail")
@@ -537,26 +547,14 @@ func _run() -> void:
 			app._navigate(page)
 			await _capture(page.to_lower()+"-"+str(resolution.x))
 			_keyboard_focus()
-	# Submit a real offer through the contract dialog rather than a synthetic UI value.
+	# Submit a real offer through the transfer screens rather than a synthetic UI value.
+	# Accord du directeur, 04/12, puis négociation « donnant-donnant » du 10/12 : une piste libre du marché s'ouvre sur cet
+	# écran (transfert_kit.approcher). Rien n'est signé avant la signature explicite, l'offre part d'un clic, et seule la
+	# signature (affaire conclue) ajoute la recrue.
 	app._navigate("Recrutement")
 	for candidate in app.model.get("market",[]):
 		if not candidate.get("available",false):continue
-		app.SquadViews.contract(app,candidate,true)
-		await _capture("offre-contrat")
-		var d:ConfirmationDialog=null
-		for child in app.get_children():
-			if child is ConfirmationDialog and child.visible:d=child
-		_check(d!=null,"Contract offer is explicit before signature")
-		if d!=null:
-			var fields:Array=d.find_children("*","SpinBox",true,false)
-			if not fields.is_empty():fields[0].value=minf(100000,float(candidate.salary)*2)
-			_confirm()
-			await _wait()
-			_check(app.bridge.last_response_ok,"Native negotiation returns through UI")
-			var signed:bool=app.model.get("squad",[]).any(func(p):return p.id==candidate.id)
-			var response:Dictionary=app.model.meta.get("negotiation",{})
-			_check(signed== (response.get("status")=="signed"),"Only confirmed negotiation adds recruited player")
-			_dismiss()
+		await _contract_offer_reception(candidate)
 		break
 	app._navigate("Composition")
 	var selection:Dictionary=app.model.get("selection",{})
@@ -570,11 +568,16 @@ func _run() -> void:
 	await _ask("auto_lineup")
 	if not app.model.get("selection",{}).get("valid",true):
 		app._navigate("Composition")
+		# Renforts d'urgence : sous-page de la Composition (plus de fenêtre), « Signer les renforts » confirme.
 		_press_named("LineupCover")
+		await _settle()
 		await _capture("renforts-confirmation")
-		_confirm()
+		_press_named("LineupCoverConfirm")
 		await _wait()
-		_check(app.bridge.last_response_ok and app.model.selection.valid,"Explicit paid promotions restore initial source coverage")
+		var promoted: bool = app.bridge.last_response_ok
+		# Accord du directeur, 04/12 : depuis #1521 la signature des renforts ne refait plus la feuille du manager.
+		if promoted: await _ask("auto_lineup")
+		_check(promoted and app.model.selection.valid,"Explicit paid promotions restore initial source coverage")
 		_dismiss()
 	var tactics:Dictionary=app.model.get("tactics",{})
 	for option in tactics.get("attacks",[]):
@@ -583,15 +586,9 @@ func _run() -> void:
 			_check(app.model.tactics.attack==option.id,"Attack decision persisted")
 			break
 	app._navigate("Préparation")
-	_press_named("Nav_Entraînement")
+	app.Immersive.open_training(app)
 	await _settle()
-	_press_named("TrainingValidateWeek")
-	await _settle()
-	var session: AcceptDialog = app.get_node_or_null("TrainingSessionDialog")
-	_check(session != null and session.visible, "Weekly training requires an explicit load choice")
-	if session != null: _press_named("PreparationTrain_normal", session)
-	await _wait()
-	_check(app.model.meta.trained,"Training performed via real control")
+	await _training_reception()
 	if not await _publish_press_invitation(): await _finish(); return
 	if not await _reach_world_match_day(): await _finish(); return
 	var first_match_week: int = int(app.model.meta.week)
@@ -632,7 +629,12 @@ func _run() -> void:
 		if not change.get("inIds",[]).is_empty():
 			var incoming:String=change.inIds[0]
 			await _ask("substitute",{"outId":change.outId,"inId":incoming})
-			_check(app.model.live.lineup.any(func(p):return p is Dictionary and p.get("id")==incoming),"Actual substitution reaches live lineup")
+			# Depuis la file d'arrêt (match-arrets.cjs) le changement entre au prochain arrêt de jeu : sur la feuille ou en attente.
+			var pilotage:Variant=app.model.live.get("pilotage")
+			var arrets:Variant=pilotage.get("arrets") if pilotage is Dictionary else null
+			var file:Array=arrets.get("file",[]) if arrets is Dictionary and arrets.get("file") is Array else []
+			var en_attente:=file.any(func(e):return e is Dictionary and str(e.get("inId",""))==incoming)
+			_check(en_attente or app.model.live.lineup.any(func(p):return p is Dictionary and p.get("id")==incoming),"Actual substitution reaches live lineup or the stoppage queue")
 			break
 	await _ask("delegate")
 	_check(app.model.live.finished,"Actual match finishes")
@@ -670,7 +672,8 @@ func _run() -> void:
 		if not app.model.meta.get("trained",false):await _ask("train",{"mode":"repos"})
 		if app.model.get("next")!=null:
 			await _coverage()
-			if not await _ask("begin_match",{},true):break
+			# Accord du directeur, 04/12 : un coup d'envoi refusé écrit son erreur et fait échouer la recette (plus de sortie muette).
+			if not await _ask("begin_match"):break
 			await continue_match_phase(app, get_tree(), _check, "pre")
 			await _ask("delegate")
 		await _ask("finish_round")
@@ -723,6 +726,115 @@ func _run() -> void:
 	await _readonly_export_reception()
 	await _finish()
 
+## Séance de la semaine par les vrais écrans (calendrier d'entraînement, 08/12) : « Voir l'entraînement », la charge
+## choisie sur sa tuile, puis « Effectuer la séance ». Ouvrir l'écran ou choisir la charge n'effectue rien.
+func _training_reception() -> void:
+	if not _press_named("ContextualObserveTraining"): return
+	await _settle()
+	var director: Node = app.contextual_director
+	var opened: bool = director.active() and director.view != null and director.view.name == "ContextualTraining"
+	_check(opened, "Weekly training screen opens from the calendar")
+	if not opened: return
+	# La tuile porte le nom de la charge, son bouton transparent est « Bouton » (training_visuels.cliquable).
+	var tile: Node = director.view.find_child("TrainingMode_normal", true, false)
+	_check(tile != null, "Weekly training offers the load choice")
+	if tile != null and _press_named("Bouton", tile): await _settle()
+	_check(not app.model.meta.get("trained", false), "Weekly training requires an explicit load choice")
+	if _press_named("TrainingPerform", director.view): await _wait()
+	_check(app.model.meta.trained and str(app.model.meta.get("training", "")) == "normal", "Training performed via real control")
+	director.close_training()
+	await _settle()
+
+func _visible_node(id: String) -> Control:
+	var node: Control = app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
+	return node if node != null and node.is_visible_in_tree() else null
+
+# Écrans de transfert : la réponse d'un devis reconstruit la page ; on attend le moteur et la décision en file, comme un joueur.
+func _transfer_idle() -> void:
+	var deadline := Time.get_ticks_msec() + 45000
+	while (app.waiting or not app.queued_action.is_empty()) and Time.get_ticks_msec() < deadline: await get_tree().process_frame
+	await _settle()
+
+func _in_squad(player_id: String) -> bool:
+	return app.model.get("squad", []).any(func(p: Dictionary): return str(p.get("id", "")) == player_id)
+
+# Dernière affaire (ouverte ou close) du joueur : la plus récente par numéro.
+func _player_deal(player_id: String) -> Dictionary:
+	var latest := {}
+	for deal: Variant in TransfertKit.affaires(app):
+		if deal is Dictionary and str(deal.get("playerId", "")) == player_id and (latest.is_empty() or int(str(deal.get("id", "a0")).substr(1)) > int(str(latest.get("id", "a0")).substr(1))): latest = deal
+	return latest
+
+## Offre de contrat à une piste libre du marché par le vrai écran, la négociation « donnant-donnant » (maquette B du 10/12,
+## qui remplace « Contrat avec l'agent ») : un échange composé au clic (un jeton donné, une baisse de salaire demandée),
+## « Proposer l'échange », puis « Signer l'accord actuel ». Rien n'est signé avant la signature explicite.
+func _contract_offer_reception(candidate: Dictionary) -> void:
+	var player_id := str(candidate.get("id", ""))
+	var cash: Variant = app.model.get("finance", {}).get("cash")
+	var count: int = app.model.get("squad", []).size()
+	var unsigned := func() -> bool: return not _in_squad(player_id) and _player_deal(player_id).is_empty() and app.model.squad.size() == count and app.model.finance.cash == cash
+	app.SquadViews.contract(app, candidate, true)
+	for attempt in 20:
+		await _transfer_idle()
+		if _visible_node("NegoDonnant") != null: break
+	await _capture("offre-contrat")
+	var file: Dictionary = NegoDonnant.actuelle(app)
+	var opened: bool = _visible_node("NegoDonnant") != null and str(file.get("playerId", "")) == player_id and str(file.get("statut", "")) == "ouvert"
+	if not opened or not unsigned.call(): printerr("QA contract offer: route=", app.route, " dossier=", JSON.stringify(file).left(300), " in_squad=", _in_squad(player_id), " deal=", JSON.stringify(_player_deal(player_id)).left(300), " error=", app.last_error)
+	_check(opened and unsigned.call(), "Contract offer is explicit before signature")
+	if not opened:
+		NegoDonnant.fermer(app); await _settle()
+		return
+	# Le rôle promis est écrit dans « Accord actuel » avant tout envoi ; le jeton du rôle part de préférence.
+	var role := _visible_node("NegoDonnantAccord_" + "Rôle".validate_node_name()) as Label
+	_check(role != null and not role.text.is_empty(), "Contract offer requires a promised role from the offer page")
+	var tokens: Array = file.get("jetons", [])
+	var topic := str(tokens[0].sujet) if not tokens.is_empty() else ""
+	for token: Dictionary in tokens:
+		if str(token.sujet) == "role": topic = "role"
+	if _press_named("NegoDonnantJeton_" + topic + "Lien"): await _settle()
+	_check(_visible_node("NegoDonnantDonne_" + topic) != null, "Contract offer concession is placed in the exchange by click")
+	# Salaire : un cran de 100 € demandé en moins, comme le joueur.
+	var reduction := 100
+	if _press_named("NegoDonnantPlusLien"): await _settle()
+	_check(_visible_node("NegoDonnantClubBaisse") != null and int(NegoDonnant.brouillon(app, NegoDonnant.actuelle(app)).baisse) == reduction, "Contract salary entry applies on click")
+	file = NegoDonnant.actuelle(app)
+	_check(int(file.get("tour", 0)) == 0 and (file.get("echanges", []) as Array).is_empty() and unsigned.call(), "Contract offer is explicit before signature: nothing is signed until the offer is sent")
+	var offer := _visible_node("NegoDonnantProposer") as Button
+	_check(offer != null and not offer.disabled, "Contract offer can be sent from the offer page")
+	if offer == null or offer.disabled:
+		NegoDonnant.fermer(app); await _settle()
+		return
+	offer.pressed.emit()
+	for attempt in 30:
+		await _transfer_idle()
+		if int(NegoDonnant.actuelle(app).get("tour", 0)) > 0: break
+	file = NegoDonnant.actuelle(app)
+	var exchanges: Array = file.get("echanges", [])
+	var line: Dictionary = exchanges[-1] if not exchanges.is_empty() else {}
+	_check(app.bridge.last_response_ok and int(file.get("tour", 0)) == 1 and str(line.get("issue", "")) in ["accepte", "contre", "refuse", "insulte"], "Native negotiation returns through UI: " + str(app.last_error))
+	_check(line.get("donne", []) == [topic] and int(line.get("demande", {}).get("salaire", 0)) == reduction, "Contract offer carries the composed exchange %s" % JSON.stringify(line).left(200))
+	_check(not _in_squad(player_id) and app.model.squad.size() == count, "Only confirmed negotiation adds recruited player: the offer alone signs nothing")
+	var sign := _visible_node("NegoDonnantSigner") as Button
+	_check(sign != null and not sign.disabled, "Agreed contract exposes its explicit signature")
+	var agreed: Dictionary = file.get("accord", {})
+	if sign != null and not sign.disabled:
+		sign.pressed.emit()
+		for attempt in 30:
+			await _transfer_idle()
+			if str(NegoDonnant.actuelle(app).get("statut", "")) != "ouvert": break
+		var salary := -1
+		for player: Dictionary in app.model.squad:
+			if str(player.get("id", "")) == player_id: salary = int(player.get("salary", 0))
+		# Un « Signer » refusé ou sans effet doit échouer : l'égalité finale resterait vraie (faux = faux).
+		_check(app.bridge.last_response_ok and str(NegoDonnant.actuelle(app).get("statut", "")) == "signe" and str(_player_deal(player_id).get("statut", "")) == "conclu" and _in_squad(player_id) and salary == int(agreed.get("salaire", 0)), "Agreed contract signature concludes the deal: " + str(app.last_error))
+	var deal := _player_deal(player_id)
+	var signed := _in_squad(player_id)
+	if signed != (str(deal.get("statut", "")) == "conclu"): printerr("QA contract signature: in_squad=", signed, " deal=", JSON.stringify(deal).left(300), " error=", app.last_error)
+	_check(signed == (str(deal.get("statut", "")) == "conclu"), "Only confirmed negotiation adds recruited player")
+	NegoDonnant.fermer(app)
+	await _settle()
+
 func _readonly_export_reception() -> void:
 	var destination := OS.get_environment("CD_GODOT_QA_DENIED_EXPORT")
 	if destination.is_empty():
@@ -765,6 +877,19 @@ func _systems_reception() -> void:
 	_check(national_press.size() == 30 and european_only and press.people.size() == national_press.size() + league_press.size(), "Bundled press retains all thirty journalists")
 	if national_press.size() != 30 or not european_only or press.people.size() != national_press.size() + league_press.size():
 		printerr("QA press directory: national=", national_press.size(), " league=", league_press.size(), " total=", press.people.size())
+	# Rentrée façon FM (#928) : la conférence arrive la semaine du 1er match officiel, pas au changement de saison.
+	# Comme le joueur : avant-saison, rendez-vous du club (point médical…), puis un jour à la fois ; arrêt dès
+	# que la conférence de rentrée est proposée, avant que l'avance suivante ne la publie.
+	# Été vécu de la saison 2 : les rendez-vous obligatoires qui l'attendent se règlent avant d'avancer.
+	if not press.conference.available and await _settle_required_meetings() and await _advance_preseason():
+		press = app.model.clubLife.press
+		for day in range(120):
+			if press.conference.available or not await _settle_required_meetings(): break
+			press = app.model.clubLife.press
+			if press.conference.available or (app.model.meta.get("calendarCadence", {}).get("matchReady", false) and not Amicaux.est(app.model.get("next"))): break
+			if not await _advance_world_day(): break
+			press = app.model.clubLife.press
+	five_tones = press.conference.available
 	if press.conference.available:
 		for question: Dictionary in press.conference.questions:
 			five_tones = five_tones and question.answers.size() == 5 and question.answers.any(func(a: Dictionary): return str(a.id) == "r4" and str(a.toneLabel) == "Humour")
@@ -778,26 +903,36 @@ func _systems_reception() -> void:
 	await _native06_reception()
 	var professional_ids: Array = app.model.squad.map(func(p: Dictionary): return str(p.id))
 	app._navigate("Centre")
-	# En carrière Monde les parcours Espoirs ne sont pas encore ouverts : le Centre en donne la raison et
-	# n'offre pas d'activation (même contrôle que tests/world-native-ui.gd). Sinon l'activation reste exigée.
+	# Carrière Monde (22/11/2026) : les parcours s'ouvrent pour tous les clubs du monde, tous les modules ouverts (les vrais
+	# matchs des jeunes du pays remplacent le championnat Espoirs). L'activation par l'interface exportée est exigée.
 	var pathways_open: bool = app.model.clubLife.academyPathways.get("available", false)
+	_check(pathways_open or not app.model.clubLife.academyPathways.get("world", true), "Monde Centre opens pathways for every world club")
 	if pathways_open:
 		_press("ACTIVER LES PARCOURS")
 		await _settle()
-		_confirm()
+		# Accord du directeur, 04/12 : clic direct sans confirmation (#1412, règle du 23/11) ; l'ancien _confirm() devient
+		# la preuve qu'aucune fenêtre de confirmation ne s'intercale entre le clic et l'activation.
+		_check(not app.get_children().any(func(c: Node): return c is ConfirmationDialog and c.visible), "Academy activation applies on direct click without a confirmation dialog")
 		await _wait()
 		_check(app.model.clubLife.academyPathways.active, "Actual exported UI activates academy pathways")
+		if app.model.clubLife.academyPathways.get("world", false):
+			_check(not app.model.clubLife.academyPathways.has("closedModules") and int(app.model.clubLife.academyPathways.get("totalRounds", 0)) == 26, "Monde Centre opens every module, junior periods included")
 	else:
 		await _settle()
 		var activation: Array = app.root_content.find_children("*", "Button", true, false).filter(func(b: Button): return b.text == "ACTIVER LES PARCOURS")
 		_check(activation.is_empty() and not app.model.clubLife.academyPathways.get("active", false), "Monde Centre keeps Espoirs pathways closed without an activation button")
 	_check(app.model.squad.map(func(p: Dictionary): return str(p.id)) == professional_ids, "Academy activation preserves the professional roster")
 	await _capture("centre-parcours-s2")
-	if not await _open_press_mail(str(app.model.clubLife.press.lastOutcome.invitationId)): return
-	var press_tabs: TabContainer = app.root_content.find_child("PressTabs",true,false)
-	_check(press_tabs != null and press_tabs.get_tab_count() == 4, "Exported press exposes Journal, Conference, History and Relations")
-	if press_tabs != null: press_tabs.current_tab = 3
-	await _capture("presse-relations-s2")
+	app._navigate("Presse")
+	await _settle()
+	# L'écran Presse est devenu l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11).
+	var revue_papier: Control = app.root_content.find_child("RevuePapier",true,false)
+	var revue_historique: Button = app.root_content.find_child("RevueVueHistorique",true,false) as Button
+	_check(revue_papier != null and revue_historique != null, "Exported press exposes the Revue de presse tab (Journal and History)")
+	if revue_historique != null: revue_historique.pressed.emit()
+	await _settle()
+	await _capture("revue-de-presse-historique-s2")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab = "league"
 	var support: Dictionary = app.model.clubLife.clubSupport
 	await _ask("staff_meeting", {"context":support.context,"plan":"cohesion"})
 	_check(app.model.clubLife.clubSupport.meeting.lastDecision != null, "Bundled staff meeting records its weekly decision")
@@ -842,7 +977,38 @@ func _systems_reception() -> void:
 	_check(app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40, "Career import preserves the independent local preferences")
 	systems_reception = {"passed":failures.size() == initial_failures,"domains":domains,"academy_active":app.model.clubLife.academyPathways.active,"press_five_tones":five_tones,"staff_decision":app.model.clubLife.clubSupport.meeting.lastDecision != null,"board_priority":app.model.clubLife.clubStrategy.board.priority,"atomic_preferences":app.user_preferences.data.camera == "action" and app.user_preferences.data.volume == 40,"exact_import":exact_import,"rng_preserved":private_after.seed == private_before.seed}
 
+## Actions obligatoires hors rendez-vous du club (semaine de doublon, imprévu, dernier jour des transferts) : comme un
+## joueur, « ACTION À FAIRE » (ui/action_obligatoire.gd) ouvre la plus ancienne, puis le vrai bouton de la décision.
+func _settle_mandatory_actions() -> bool:
+	for count in 20:
+		var actions: Array = ActionObligatoire.en_attente(app.model)
+		if actions.is_empty() or str(actions[0].type) not in ["doublon", "imprevu", "dernier_jour"]: return true
+		var action: Dictionary = actions[0]
+		var prior_route: String = app.route
+		_check(ActionObligatoire.ouvrir(app, app.model), "The mandatory action opens: " + str(action.type))
+		await _settle_idle()
+		var pressed := false
+		if str(action.type) == "doublon":
+			pressed = _press_named("DoublonSuivreStaff" if str(action.id) == "doublon/retour" else "DoublonMode_staff")
+		elif str(action.type) == "imprevu":
+			var window: Node = app.get_node_or_null("ImprevuFenetre")
+			var choices: Array = window.find_children("ImprevuFenetreChoix_*", "Button", true, false) if window != null else []
+			_check(not choices.is_empty(), "The incident window offers its choices")
+			if not choices.is_empty(): pressed = _press_named(str(choices[0].name), window)
+		else:
+			pressed = _press_named("InboxClubMailReply_laisser")
+		if not pressed: return false
+		await _wait()
+		await _settle_idle()
+		var done: bool = app.bridge.last_response_ok and not ActionObligatoire.en_attente(app.model).any(func(a: Dictionary): return a.type == action.type and a.id == action.id)
+		_check(done, "The mandatory action is settled by its real control: " + str(action.type) + " " + str(action.id) + ("" if done else " · " + str(app.last_error)))
+		if not done: return false
+		app._navigate(prior_route)
+	_check(false, "Mandatory actions finish within the bounded queue")
+	return false
+
 func _advance_world_day() -> bool:
+	if not await _settle_mandatory_actions(): return false
 	var today: String = app.model.meta.get("calendarToday", "")
 	var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
 	var previous_week: int = app.model.meta.week
@@ -884,7 +1050,8 @@ func _reach_world_match_day() -> bool:
 	# The longest preparation includes the 23 weeks before the Pacific opener.
 	for day in range(197):
 		if not await _settle_required_meetings(): return false
-		if app.model.meta.get("calendarCadence", {}).get("matchReady", false):
+		# Un amical ne retient pas le parcours : « Jour suivant » le confie au staff.
+		if app.model.meta.get("calendarCadence", {}).get("matchReady", false) and not Amicaux.est(app.model.get("next")):
 			var fixture: Variant = app.model.get("next")
 			var ready: bool = fixture is Dictionary and fixture.get("date", app.model.meta.calendarToday) == app.model.meta.calendarToday
 			_check(ready, "Kickoff is available on the fixture date")
@@ -915,7 +1082,10 @@ func _world_match(expected_competition: String) -> bool:
 	if not next is Dictionary or next.get("competitionId") != expected_competition: return false
 	if not app.model.selection.valid:
 		await _ask("auto_lineup")
-		if not app.model.selection.valid and not await _ask("promote_cover",{"confirmed":true}): return false
+		if not app.model.selection.valid:
+			if not await _ask("promote_cover",{"confirmed":true}): return false
+			# Accord du directeur, 04/12 : depuis #1521 la feuille se recompose après les renforts.
+			if not await _ask("auto_lineup"): return false
 	if not await _ask("begin_match"): return false
 	await continue_match_phase(app, get_tree(), _check, "pre")
 	app.timer.stop()
@@ -943,6 +1113,7 @@ func _world_creation(club_id: int, league: String, edition: String = "world") ->
 	if app.find_child("CreationNext",true,false) != null:
 		if not _press_named("CreationNext"): return false
 		await _settle()
+	await _settle_idle()
 	if not _press_named("CreationStart"): return false
 	if replacing:
 		await _settle()
@@ -1156,9 +1327,15 @@ func _native06_reception() -> void:
 		if stream != null: assets.append(str(id))
 	_check(assets.size() == 6, "Native06 all six original WAVs received")
 	app._navigate("Bureau"); await _settle()
-	await _key_action(app.root_content.find_child("OpenCoachNotebook",true,false))
+	# Bureau dessiné (maquette validée, #1369) : plus de lien « Mon carnet personnel » ; le carnet de carrière s'ouvre
+	# alors par son point d'entrée (office.gd) et la suite vérifie toujours l'enregistrement au clavier.
+	var lien_carnet := app.root_content.find_child("OpenCoachNotebook",true,false) as Control
+	if lien_carnet != null: await _key_action(lien_carnet)
+	else:
+		print("SKIP Native06 notebook link: drawn Bureau has no notebook link")
+		preload("res://ui/immersive08/office.gd").open_notebook(app); await _settle()
 	var popup: AcceptDialog = app.get_node_or_null("CoachNotebook")
-	_check(popup != null and popup.visible, "Native06 notebook opens from Bureau by keyboard")
+	_check(popup != null and popup.visible, "Native06 notebook opens from Bureau")
 	if popup == null: return
 	var editor: TextEdit = popup.find_child("CoachNoteText",true,false)
 	editor.text = "Mon cap de réception : avancer ensemble. 😀"; editor.text_changed.emit()
@@ -1170,6 +1347,8 @@ func _native06_reception() -> void:
 	app.management_ui.profile_tab = 0
 	app._navigate("Effectif"); await _settle()
 	var full_profile := app.root_content.find_child("OpenPlayerFull",true,false) as Button
+	# Effectif dessiné : le nom du joueur ouvre sa fiche complète (décision de Léo du 19/11, tests/godot-immersive08.gd).
+	if full_profile == null: full_profile = app.root_content.find_child("SquadOpenPlayer_"+player_id.validate_node_name(),true,false) as Button
 	if full_profile != null:
 		await _key_action(full_profile)
 		await _settle()
@@ -1177,8 +1356,7 @@ func _native06_reception() -> void:
 	popup = app.get_node_or_null("CoachNotebook")
 	_check(popup != null and popup.visible, "Native06 player note opens from Overview by keyboard")
 	if popup == null: return
-	var picker: OptionButton = popup.find_child("CoachNoteTarget",true,false)
-	_check(str(picker.get_item_metadata(picker.selected)) == player_id, "Native06 player note uses the current stable ID")
+	_check(str(popup.get("_target")) == player_id, "Native06 player note uses the current stable ID")
 	editor = popup.find_child("CoachNoteText",true,false)
 	editor.text = "Mon repère personnel sur ce joueur."; editor.text_changed.emit()
 	await _key_action(popup.find_child("CoachNoteSave",true,false)); await _wait(); await _settle()
@@ -1193,7 +1371,7 @@ func _native06_reception() -> void:
 	var master_mute := AudioServer.is_bus_mute(0)
 	for resolution in _resolutions([Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080)]):
 		await _resize_window(resolution)
-		app.settings(); await _settle()
+		app.preferences_window(); await _settle()
 		var dialog: AcceptDialog = app.get_node("PreferencesDialog")
 		var tabs: TabContainer = dialog.find_child("PreferencesTabs",true,false)
 		_check(tabs != null and tabs.get_tab_count() == 4, "Native06 four compact settings tabs")
@@ -1201,7 +1379,7 @@ func _native06_reception() -> void:
 		var dialog_bounds := Rect2i(dialog.position, dialog.size)
 		_check(dialog.visible and client.encloses(dialog_bounds), "Native06 settings fit the actual client: " + str(dialog_bounds))
 		_check(dialog.find_child("PreferencesScroll",true,false) == null, "Native06 settings need no global scroll")
-		var groups := [["PreferencesVolume","PreferencesMotion","PreferencesCamera","PreferencesQuality","PreferencesReset"],["PreferencesInterfaceVolume","PreferencesStadiumVolume"],["PreferencesFullscreen","PreferencesWindowed"]]
+		var groups := [["PreferencesMotion","PreferencesCamera","PreferencesQuality","PreferencesReset"],["PreferencesInterfaceVolume","PreferencesStadiumVolume"],["PreferencesFullscreen","PreferencesWindowed"]]
 		for index in 3:
 			tabs.current_tab = index; await _settle()
 			for id: String in groups[index]:

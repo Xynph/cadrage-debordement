@@ -22,6 +22,7 @@ const model=data.buildCenter(demo,{evidence:p=>p.id===demo.pool[0].id?{
 }:{seen:false,stale:false,noteMin:55,noteMax:75,potentialMin:null,potentialMax:null,label:'Non observé'}});
 const snapshot=JSON.stringify(model);
 const all=data.candidateTable(model,{sortBy:'name'});
+assert.deepEqual(Object.keys(view.TABS),['overview','candidates','reports','missions','watch'],'tous les onglets du recrutement');
 for(const tab of Object.keys(view.TABS)){
  const html=view.renderCenter(model,{view:tab,table:all});
  assert.ok(html.includes('Centre de recrutement'));

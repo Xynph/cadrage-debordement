@@ -5,7 +5,7 @@ const venue=require('../native/engine/world-venues.cjs');
 test('Les finales EPCR de la seule édition publiée affichent le terrain neutre lyonnais',()=>{
  for(const [competitionId,date] of [['champions','2027-05-22'],['challenge','2027-05-21']]){
   const match=Object.freeze({competitionId,date,phase:'final',neutral:true});
-  a.equal(venue(match,1),'OL Stadium · Lyon');
+  a.equal(venue(match,1),'Stade des Deux Fleuves · Lyon');
   a.equal(venue(match,2),null);
   a.equal(venue({...match,neutral:false},1),null);
   a.equal(venue({...match,date:'2027-05-23'},1),null);
@@ -45,7 +45,7 @@ test('Les 84 rencontres de poules reprennent le stade publié ou la mention à c
  }
  const awayFromHome=official.filter(f=>f.homeId===56);
  a.equal(awayFromHome.length,2);
- a.ok(awayFromHome.every(f=>venue(f,1)==="St Helen's"));
+ a.ok(awayFromHome.every(f=>venue(f,1)==='Parc des Marées Hautes'));
 });
 
 test('le vrai calendrier de carrière montre le déplacement à Swansea',t=>{
@@ -58,5 +58,5 @@ test('le vrai calendrier de carrière montre le déplacement à Swansea',t=>{
  const row=reply.model.calendar.find(f=>f.competitionId==='challenge'&&f.home.id===56);
  a.ok(row);
  a.equal(row.phase,'pool');
- a.equal(row.venue,"St Helen's");
+ a.equal(row.venue,'Parc des Marées Hautes');
 });

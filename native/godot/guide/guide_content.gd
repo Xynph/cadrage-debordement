@@ -19,6 +19,29 @@ const PAGES := {
 	"recrutement": ["Recrutement","Le bon renfort, au bon endroit","Avant de chercher un grand nom, cherche ce qui manque à ton équipe. Regarde la couverture des postes et les fins de contrat. Une piste te plaît ? Lis le salaire, la durée et le coût avant de proposer. Une contre-offre, ça se discute ; une promesse, ça se tient. Et une proposition n'est pas encore une signature."],
 	"territoire": ["Club","On joue pour quelque part","Regarde un peu autour de nous. Un club, c'est une ville, un stade et des gens qui reviennent, même sous la pluie. J'ai connu un bénévole qui mettait les protections des poteaux avant chaque match. Trente ans. Jamais sur la photo avec la coupe. Ces gens-là, tu les oublies pas."]
 }
+## Répliques de Gabi qui désignent le manager (dialogues.json et PAGES) : [masculin, féminin, même prononciation].
+const AccordManager = preload("res://ui/accord_manager.gd")
+const ACCORDS_FEMININS := [
+	["c'est toi le coach", "c'est toi la coach", false],
+	["c'est rarement l'entraîneur qui", "c'est rarement l'entraîneuse qui", false],
+	["quand tu seras parti.", "quand tu seras partie.", true],
+]
+
+## Réplique accordée au manager de la carrière ; inchangée pour un manager.
+static func accorder(model: Dictionary, texte: String) -> String:
+	if not AccordManager.feminin(model): return texte
+	for accord: Array in ACCORDS_FEMININS: texte = texte.replace(accord[0], accord[1])
+	return texte
+
+## Texte à confier à la voix : la voix enregistrée de la forme masculine quand elle se prononce pareil ; vide (bulle
+## muette) quand l'accord s'entend, plutôt qu'une voix qui dirait le masculin ou une autre voix pour une seule bulle.
+static func voix(texte: String) -> String:
+	for accord: Array in ACCORDS_FEMININS:
+		if not texte.contains(accord[1]): continue
+		if not accord[2]: return ""
+		texte = texte.replace(accord[1], accord[0])
+	return texte
+
 static func fragments(id: String) -> Array:
 	var content = JSON.parse_string(FileAccess.get_file_as_string("res://guide/dialogues.json"))
 	if content is Dictionary:

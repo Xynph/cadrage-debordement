@@ -24,35 +24,20 @@ func key(code: Key) -> void:
 		var event := InputEventKey.new(); event.keycode = code; event.pressed = down
 		Input.parse_input_event(event); await process_frame
 	await settle()
+# Une carrière Monde se crée en 15 à 20 s sur un poste libre, davantage sur un exécuteur chargé : la réponse est attendue 120 s.
 func command(id: String, payload: Dictionary = {}) -> void:
+	var start := Time.get_ticks_msec()
 	app._command(id,payload)
-	var deadline := Time.get_ticks_msec()+30000
+	var deadline := start+120000
 	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
-	check(not app.waiting and app.bridge.last_response_ok,"Worker réel : "+id+" · "+str(app.last_error))
+	check(not app.waiting and app.bridge.last_response_ok,"Worker réel : "+id+" · "+str(app.last_error)+(" · sans réponse après %d ms" % (Time.get_ticks_msec()-start) if app.waiting else ""))
 	app.timer.stop(); await settle()
-func clear_required_press() -> void:
-	if not app._press_required(): return
-	var press: Dictionary = app.model.clubLife.press
-	var conference: Dictionary = press.conference
-	var answers: Array[Dictionary] = []
-	for question: Dictionary in conference.questions:
-		answers.append({"questionId":question.id,"answerId":question.answers[0].id})
-	await command("press_conference", {"context":press.context,"invitationId":conference.invitationId,"answers":answers})
-	check(not app._press_required(), "Conférence obligatoire réellement reçue avant le match de recette")
-
-func bone_poses(skeleton: Skeleton3D) -> Array[Transform3D]:
-	var poses: Array[Transform3D] = []
-	for index in skeleton.get_bone_count(): poses.append(skeleton.get_bone_pose(index))
-	return poses
-
 func prepare_real_match() -> void:
 	for day in 40:
-		await clear_required_press()
 		var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
 		if cadence.is_empty() or cadence.get("matchReady", false): break
 		if not cadence.get("canAdvance", false): break
 		await command("advance_day", {"fromDate":app.model.meta.calendarToday})
-	await clear_required_press()
 	var cadence: Dictionary = app.model.meta.get("calendarCadence", {})
 	check(cadence.is_empty() or cadence.get("matchReady", false), "Le calendrier natif atteint réellement le jour du match")
 	check(app.model.get("next") is Dictionary, "Rencontre native annoncée avant la recette du rendu")
@@ -113,8 +98,8 @@ func profile_cases() -> void:
 	var retired := directory.path_join("retired"); DirAccess.make_dir_recursive_absolute(retired)
 	var old := FileAccess.open(retired.path_join("interface.json"), FileAccess.WRITE)
 	old.store_string('{"version":1,"volume":60,"reduced_motion":false,"quality":"balanced","camera":"tv","continue_flow":"allege"}'); old.close()
-	var q = profile_script.new()
-	check(q.load_profile(retired) and q.data.volume == 60 and not q.data.has("continue_flow"),"Ancien flux de Continuer ignoré sans erreur (" + q.last_error + ")")
+	var q_old = profile_script.new()
+	check(q_old.load_profile(retired) and q_old.data.volume == 60 and not q_old.data.has("continue_flow"),"Ancien flux de Continuer ignoré sans erreur (" + q_old.last_error + ")")
 	check(not FileAccess.file_exists(folder.path_join("interface.json")),"Lire un profil absent ne crée pas de fichier")
 	check(not p.load_profile("relative-folder") and not p.last_error.is_empty(),"Chemin relatif refusé visiblement")
 	check(p.load_profile(folder),"Retour au dossier absolu")
@@ -127,13 +112,16 @@ func profile_cases() -> void:
 	check(p.set_value("stadium","evening") and p.data.display_screen == 1,"L’éclairage est enregistré sans modifier l’écran choisi")
 	# Fréquence de la sauvegarde complète : lue par le moteur dans ce même fichier (native/engine/action-journal.cjs).
 	check(p.set_value("autosave","mois") and JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("interface.json"))).autosave == "mois","Fréquence de sauvegarde enregistrée dans interface.json")
+	# Panneaux de l'Effectif : état replié et panneaux ouverts mémorisés (clé facultative).
+	check(p.set_value("panneaux_effectif",{"replie":true,"semaine":false}) and p.data.panneaux_effectif == {"replie":true,"xv":true,"semaine":false,"groupe":true},"Panneaux de l’effectif enregistrés, champs manquants complétés")
 	var raw := FileAccess.get_file_as_string(folder.path_join("interface.json"))
 	var q = profile_script.new()
 	check(q.load_profile(folder) and q.data.volume == 42 and q.data.quality == "detail" and q.data.camera == "action","Redémarrage relit les effets choisis")
 	check(q.data.get("display_screen") == 1,"Redémarrage relit l’écran choisi")
 	check(q.data.get("stadium") == "evening","Redémarrage relit l’éclairage choisi")
 	check(q.data.get("autosave") == "mois","Redémarrage relit la fréquence de sauvegarde")
-	for item in [["volume",-1],["volume",101],["volume",5.5],["volume",true],["quality","ultra"],["camera","orbit"],["reduced_motion",1],["secret","x"],["version",2],["display_screen",-2],["display_screen",1.5],["display_screen",true],["display_screen","1"],["display_screen",2147483648],["stadium","night"],["stadium",true],["autosave","desactivee"],["autosave","continuer"],["autosave",7]]:
+	check(q.data.get("panneaux_effectif",{}).get("replie") == true,"Redémarrage relit les panneaux repliés")
+	for item in [["volume",-1],["volume",101],["volume",5.5],["volume",true],["quality","ultra"],["camera","orbit"],["reduced_motion",1],["secret","x"],["version",2],["display_screen",-2],["display_screen",1.5],["display_screen",true],["display_screen","1"],["display_screen",2147483648],["stadium","night"],["stadium",true],["autosave","desactivee"],["autosave","continuer"],["autosave",7],["panneaux_effectif",{"tiroir":true}],["panneaux_effectif",{"replie":1}],["panneaux_effectif","replie"]]:
 		check(not p.set_value(item[0],item[1]) and not p.last_error.is_empty(),"Réglage invalide refusé : "+str(item))
 		check(FileAccess.get_file_as_string(folder.path_join("interface.json")) == raw,"Refus conserve octets originaux")
 	var legacy_folder := directory.path_join("legacy-display")
@@ -230,7 +218,7 @@ func dialog_cases() -> void:
 	var helper = load("res://ui/preferences_dialog.gd")
 	for resolution in [Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080)]:
 		root.size = resolution; DisplayServer.window_set_size(resolution)
-		app.settings(); await settle()
+		app.preferences_window(); await settle()
 		var d: AcceptDialog = app.find_child("PreferencesDialog",true,false)
 		check(d.visible and d.size.x <= resolution.x and d.size.y <= resolution.y,"Dialogue contenu à "+str(resolution))
 		if OS.get_environment("CD_PREFERENCES_GRAPHICS") == "1":
@@ -241,6 +229,20 @@ func dialog_cases() -> void:
 		var camera: OptionButton = d.find_child("PreferencesCamera",true,false)
 		var quality: OptionButton = d.find_child("PreferencesQuality",true,false)
 		check(volume != null and motion != null and camera != null and quality != null,"Contrôles natifs identifiables")
+		var onglets := d.find_child("PreferencesTabs",true,false) as TabContainer
+		var defile := false
+		var ancetre: Node = onglets.get_parent()
+		while ancetre != null and ancetre != d:
+			if ancetre is ScrollContainer: defile = true
+			ancetre = ancetre.get_parent()
+		check(not defile and onglets.get_child(0) is ScrollContainer,"Onglets fixes : seul le contenu de chaque onglet défile (%s)" % str(resolution))
+		check(d.get_theme_stylebox("embedded_border","Window") is StyleBoxFlat and d.has_meta("immersive_title_dressed"),"Barre de titre habillée aux couleurs du jeu")
+		var titres: Array[String] = []
+		for section: Node in onglets.get_child(0).find_children("*","Label",true,false):
+			if str((section as Label).text) in ["SON","CAMÉRA ET ACCESSIBILITÉ"]: titres.append((section as Label).text)
+		check(titres == ["SON","CAMÉRA ET ACCESSIBILITÉ"],"Volume global sous une section « Son » distincte de la caméra : %s" % str(titres))
+		check(motion.get_parent() is HBoxContainer and motion.text.is_empty() and (motion.get_parent().get_child(0) as Label).get_theme_font_size("font_size") == (volume.get_parent().get_child(0) as Label).get_theme_font_size("font_size"),"Mouvement réduit : même ligne et même taille de texte que les autres réglages")
+		check((d.get_ok_button().get_parent() as BoxContainer).alignment == BoxContainer.ALIGNMENT_END,"Bouton Fermer en pied de fenêtre")
 		if volume != null and motion != null:
 			volume.get_line_edit().grab_focus(); await settle(); await key(KEY_UP)
 			check(p.data.volume == int(volume.value) and p.data.volume > 0,"Volume clavier enregistré et affiché")
@@ -280,12 +282,12 @@ func dialog_cases() -> void:
 	check(p.set_value("display_screen",1),"Écran de droite conservé dans le profil du vrai match")
 	var local_path: String = str(app.model.meta.dataDir).path_join("interface.json")
 	var local_bytes := FileAccess.get_file_as_bytes(local_path)
-	await command("new_career",{"club":0,"mode":"common"})
+	await command("new_career",{"club":102,"mode":"world-champ","start":"veille"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await command("export")
 	var career_text: String = app.model.meta.exportText
 	check(not career_text.contains("reduced_motion") and not career_text.contains('"quality"') and not career_text.contains('"volume"') and not career_text.contains('"display_screen"') and not career_text.contains('"salary_period"'),"Export carrière sans préférences locales")
-	await command("new_career",{"club":1,"mode":"common"})
+	await command("new_career",{"club":29,"mode":"world-champ","start":"veille"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await command("import",{"text":career_text})
 	check(FileAccess.get_file_as_bytes(local_path) == local_bytes,"Créations et import de carrière conservent exactement le profil local")
@@ -305,7 +307,7 @@ func dialog_cases() -> void:
 	var day_energy: float = stage._sun.light_energy
 	check(stage.get_node_or_null("StadiumEvening") == null,"Le match de jour ne construit pas les projecteurs")
 	await capture_stadium("stade-jour-match")
-	app.settings(); await settle()
+	app.preferences_window(); await settle()
 	var display_dialog: AcceptDialog = app.find_child("PreferencesDialog",true,false)
 	var display_tabs: TabContainer = display_dialog.find_child("PreferencesTabs",true,false)
 	display_tabs.current_tab = 2; await settle()
@@ -327,37 +329,21 @@ func dialog_cases() -> void:
 	await settle()
 	var camera_before: Transform3D = stage._camera.transform
 	check(p.set_value("volume",39) and stage._camera.transform == camera_before,"Volume seul conserve la position de caméra sans réinitialisation")
-	app.coach.portrait.set_speaking(true)
-	check(p.set_value("reduced_motion",true) and stage._camera_mode == "tactical" and not stage._action_motion and app.coach.portrait.reduced_motion,"Mode calme raccordé à la scène et au vrai portrait")
+	check(p.set_value("reduced_motion",true) and stage._camera_mode == "tactical" and not stage._action_motion,"Mode calme raccordé à la scène")
 	var fixed_camera: Transform3D = stage._camera.transform
 	var portrait: TextureRect = app.coach.portrait
-	if portrait.texture is ViewportTexture:
-		var player := portrait.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		var skeleton: Skeleton3D
-		for node in portrait.find_children("*", "Skeleton3D", true, false):
-			skeleton = node
-			break
-		check(player != null and skeleton != null and skeleton.get_bone_count() == 20, "Le vrai portrait 3D chargé conserve son rig de vingt os")
-		if player != null and skeleton != null:
-			var fixed_pose := bone_poses(skeleton)
-			portrait.set_speaking(true)
-			portrait._process(2.0)
-			await create_timer(0.25).timeout
-			check(stage._camera.transform == fixed_camera and bone_poses(skeleton) == fixed_pose and not player.is_playing() and not portrait.is_processing(), "Caméra et vingt os fixes en mode calme malgré une demande de parole")
-			check(app.coach.speech.muted and app.coach.speech.player == null, "Le guide 3D de carrière reste silencieux, sans lecteur vocal")
-	else:
-		var fixed_pose: int = portrait.pose_index
-		portrait._process(2.0)
-		await settle()
-		check(stage._camera.transform == fixed_camera and portrait.pose_index == fixed_pose and portrait.speaking,"Caméra/pose atlas fixes même en parole, sans désactiver l'état de parole")
+	var fixed_region: Rect2 = portrait.frame_texture.region
+	await create_timer(0.25).timeout
+	check(stage._camera.transform == fixed_camera and portrait.frame_texture.region == fixed_region and not portrait.is_processing(), "Caméra fixe en mode calme, Gabi en image fixe")
+	check(app.coach.speech.muted and app.coach.speech.player == null, "Le guide de carrière reste silencieux, sans lecteur vocal")
 	check(app.match_screen._camera_controls.all(func(button): return button.disabled) and stage._actors.size() == 30,"Caméras verrouillées en mode calme et joueurs conservés")
 	check(JSON.stringify(app.model.live) == engine_before,"Confort ne change ni temps, ni positions moteur, ni RNG du vrai match")
 	if OS.get_environment("CD_PREFERENCES_GRAPHICS") == "1":
-		app.settings(); await settle(); await RenderingServer.frame_post_draw
+		app.preferences_window(); await settle(); await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(directory.path_join("preferences-match-calme.png"))
 		var calm_dialog: AcceptDialog = app.find_child("PreferencesDialog",true,false)
 		calm_dialog.hide(); calm_dialog.queue_free(); await settle()
-	check(p.set_value("reduced_motion",false) and stage._camera_mode == "action" and stage._action_motion and not app.coach.portrait.reduced_motion,"Désactiver calme restaure caméra action et animation portrait")
+	check(p.set_value("reduced_motion",false) and stage._camera_mode == "action" and stage._action_motion,"Désactiver calme restaure la caméra action")
 	var stage_id := stage.get_instance_id()
 	app._navigate("Bureau"); await settle(); app._navigate("Match"); await settle()
 	check(app.route == "Match" and app.match_view.get_instance_id() == stage_id and app.match_view._camera_mode == "action" and app.match_view._quality == "economy" and not app.root_content.is_visible_in_tree(),"Navigation gestion refusée pendant le match conserve scène, caméra et qualité")
@@ -373,7 +359,7 @@ func dialog_cases() -> void:
 	app._navigate("Match"); await settle()
 	check(p.data.volume == 39 and p.data.camera == "action" and p.data.quality == "economy" and p.data.reduced_motion,"Redémarrage complet du vrai shell recharge les préférences distinctes")
 	check(app.coach.speech.global_volume == 39,"Redémarrage réel réapplique aussi le gain global TTS")
-	check(app.match_view._camera_mode == "tactical" and app.match_view._quality == "economy" and app.coach.portrait.reduced_motion and is_equal_approx(AudioServer.get_bus_volume_linear(0),0.39),"Redémarrage réapplique scène, portrait et volume")
+	check(app.match_view._camera_mode == "tactical" and app.match_view._quality == "economy" and is_equal_approx(AudioServer.get_bus_volume_linear(0),0.39),"Redémarrage réapplique scène et volume")
 	var restarted_stadium: Node3D = app.match_view.get_node_or_null("StadiumEvening")
 	check(p.data.get("stadium") == "evening" and p.data.display_screen == 1 and restarted_stadium != null and restarted_stadium.visible,"Redémarrage réapplique l’éclairage de soirée et conserve le moniteur")
 	var confirmation := ConfirmationDialog.new(); app._prepare_dialog(confirmation,500); app.add_child(confirmation); confirmation.popup_centered(Vector2i(500,180)); await settle()

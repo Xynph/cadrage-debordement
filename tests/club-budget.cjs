@@ -187,7 +187,9 @@ test('Moteur, carrière marquée : salaire demandé selon le niveau, prolongatio
  const ancienBareme=sans.lire("managerPool()[0].salary");
  assert.ok(libre.demande>=10&&libre.demande<ancienBareme/2,'un joueur libre demande un salaire de son niveau, pas l’ancien barème ('+ancienBareme+') : '+JSON.stringify(libre));
  assert.ok(libre.plancher<=Math.ceil(libre.demande*1.2/100)*100);
- assert.equal(sans.lire("(()=>{const p=managerPool()[0];return askingWage(p,'recruit')===p.salary})()"),true,'sans la marque, la demande d’un joueur libre reste son salaire affiché');
+ assert.equal(sans.lire("(()=>{const p=managerPool()[0];return salaryDemandBreakdown(p,'recruit').asked===p.salary})()"),true,'sans la marque, la demande de base d’un joueur libre reste son salaire affiché');
+ // L’agent nommé (#1209, ton-agent.cjs) ajoute au marché un écart du jour (demande ±4 %, tirage seulement) quelle que soit la carrière : seul ce petit écart sépare la demande affichée de la base.
+ assert.equal(sans.lire("(()=>{const p=managerPool()[0];return Math.abs(askingWage(p,'recruit')/p.salary-1)<=.05})()"),true,'l’écart de l’agent reste borné à ±4 % (marge d’arrondi)');
 });
 test('Moteur, carrière marquée : des comptes illisibles dans une sauvegarde sont rouverts, sans arrêt du jeu',()=>{
  for(const casse of ["S.clubBudget.clubs.pop()","S.clubBudget.clubs[3].type='inconnu'","S.clubBudget.clubs[29].recettes=null","delete S.clubBudget","S.clubBudget.alertes=7"]){
@@ -210,7 +212,11 @@ test('Moteur, carrière marquée : les clubs gérés s’autorisent une masse ti
  const l=h.lire('S.clubs.map(c=>aiRosterWageLimit(c)*52)');
  assert.ok(l.slice(0,14).every(x=>x<10.7e6&&x>5e6),'élite : sous le plafond');assert.ok(l.slice(14).every(x=>x<8e6&&x>1.5e6));assert.ok(new Set(l).size>25,'chaque club a sa marge');
  const libres=h.lire('S.economy.freeAgents.map(p=>p.salary)'),avant=sans.lire('S.economy.freeAgents.map(p=>p.salary)');
- assert.ok(avant.every(x=>x>=2000)&&libres.every(x=>x>=270&&x<2000)&&libres.length===avant.length);
+ const niveaux=h.lire('S.economy.freeAgents.map(p=>({r:p.rating,s:p.salary,v:nativeStartingSalaries.marche(p)}))');
+ assert.ok(avant.every(x=>x>=2000)&&libres.length===avant.length,'non marquée : ancienne fourchette, même nombre de libres');
+ assert.ok(niveaux.every(x=>x.s===x.v&&x.s>=270),'marquée : chaque libre vaut exactement son niveau, jamais sous le plancher de 270 €');
+ assert.ok(niveaux.filter(x=>x.r<70).every(x=>x.s<2000),'marquée : les libres de niveau courant restent sous l’ancienne fourchette');
+ assert.ok(niveaux.some(x=>x.r>=75&&x.s>=2000),'marquée : un très bon libre peut dépasser 2 000 € par semaine (c’est son niveau)');
  assert.equal(h.run("aiRosterSmallClubPlayer(3,77).salary<1500"),true);assert.equal(sans.run("aiRosterSmallClubPlayer(3,77).salary>=2000"),true);
 });
 test('Moteur, carrière marquée : un joueur libéré sous le plancher de la règle redemande au moins ce plancher',()=>{
@@ -227,6 +233,15 @@ test('Moteur, carrière marquée : données de l’écran Finances tirées du bu
  assert.equal(f.baseForecast,p.tresoreriePrevue);assert.equal(f.budget.resultatPrevu,p.resultatPrevu);assert.equal(f.budget.plancherSalaire,270);assert.equal(f.budget.semainesDePaie,34);
  assert.ok(f.weeklyIncome>25000&&f.weeklyCosts===f.weeklyWages+f.budget.fonctionnementHebdo&&!/fictif/i.test(f.notice));
  assert.equal(moteur(false).run('budgetFinance(0,0,0)'),null,'sans la marque : rien, l’écran garde ses anciennes données');
+});
+test('Moteur, carrière marquée : la cascade « de la recette au résultat » retombe sur la prévision, sans rien écrire',()=>{
+ const h=moteur(true),avant=h.lire('S'),f=h.lire('budgetFinance(0,25000,0)'),p=h.lire('S.clubBudget.prevision'),c=f.budget.cascade;
+ assert.deepEqual(h.lire('S'),avant,'lecture seule');
+ assert.equal(c.ligue+c.public+c.prime,p.recettesPrevues);
+ assert.equal(c.salaires+c.formation+c.fonctionnement,p.chargesPrevues);
+ assert.equal(c.recettes-c.charges+c.horsBudget-c.amende-c.apport,p.resultatPrevu);
+ for(const k of ['ligue','public','prime','salaires','formation','fonctionnement'])assert.ok(Number.isFinite(c[k])&&c[k]>=0,k+' : '+c[k]);
+ assert.ok(c.ligue>0&&c.public>0&&c.salaires>0&&c.formation>0&&c.fonctionnement>0,'chaque poste a sa colonne');
 });
 test('Moteur, carrière marquée : montée du club joué, les clauses jouent et le manager est prévenu',()=>{
  const h=moteur(true);h.semaine();

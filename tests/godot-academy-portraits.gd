@@ -49,9 +49,12 @@ func run() -> void:
 		for group in ["u21", "u18"]:
 			var members := people.filter(func(p: Dictionary): return (int(p.age) <= 18 if group == "u18" else int(p.age) > 18 and int(p.age) <= 21))
 			check(not members.is_empty(), "Vrais académiciens du groupe " + group)
-			var tab := app.find_child("AcademyImmersiveTab" + ("0" if group == "u21" else "1"),true,false) as Button
+			# Groupe d'âge : menu « Groupe » du tableau (la DA du 20/11/2026 a retiré les onglets U21 / U18).
+			var tab := app.find_child("AcademyGroup_" + group,true,false) as Button
 			if tab != null:
-				tab.pressed.emit(); await settle()
+				tab.pressed.emit()
+				await settle()
+				check(app.management_ui.get("immersive_academy",{}).get("group") == group, "Puce de groupe sélectionnée · " + group)
 			elif not members.is_empty():
 				# Compact Formation pages six players at a time, rather than
 				# exposing the immersive age-group tabs.
@@ -79,7 +82,8 @@ func run() -> void:
 						var same_pixels: bool=photo.texture!=null and expected!=null and photo.texture.get_image().get_size()==expected.get_image().get_size() and photo.texture.get_image().get_data()==expected.get_image().get_data()
 						if same_pixels and photo.material!=null:found=true
 			check(found,"Visage du vrai académicien "+group+" dans Formation "+str(resolution.x))
-		check((app.body.find_child("ImmersiveAcademy",true,false) != null) == (resolution.x == 1920), "Branches compact/immersif réellement exercées")
+		# Formation ouvre son gabarit riche dès 1280 × 720 (shell.gd, RICH_FROM_720P).
+		check(app.body.find_child("ImmersiveAcademy",true,false) != null, "Gabarit riche de Formation à " + str(resolution))
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
 			check(root.get_texture().get_image().save_png(OS.get_environment("CD_ACADEMY_CAPTURES").path_join("academy-%d.png" % resolution.x)) == OK, "Capture académie")
@@ -110,9 +114,12 @@ func run() -> void:
 	check(Regen.describe(changed) == profile, "Nom et club ne modifient pas le visage")
 	var staff := {"id":"staff-conversion-probe","sourcePlayerId":source.id,"portraitRole":"staff","appearanceAge":source.age,"age":49}
 	if source.has("appearanceBankVersion"): staff.appearanceBankVersion = source.appearanceBankVersion
+	# Le visage affiché d’un joueur porte son identité d’apparence et sa carrure (portrait-looks) : une reconversion fidèle les reprend.
+	if source.has("appearanceId"): staff.appearanceId = source.appearanceId
+	if source.has("appearanceBuild"): staff.appearanceBuild = source.appearanceBuild
 	var future: Dictionary = Regen.describe(staff)
 	for key in profile:
-		if key not in ["maturity","referenceAge","ageBasis"]: check(future[key] == profile[key], "Contrat reconversion préserve " + str(key))
+		if key not in ["maturity","referenceAge","ageBasis"]: check(future.get(key) == profile[key], "Contrat reconversion préserve " + str(key))
 	finish()
 func finish() -> void:
 	print(JSON.stringify({"checks":checks,"failures":failures}))

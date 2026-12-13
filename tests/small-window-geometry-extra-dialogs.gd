@@ -7,18 +7,13 @@ func dialogs() -> void:
 	if app.decision_feedback != null:
 		app.decision_feedback._open()
 		await dialog_measure("decision-feedback")
-	app.SquadViews.comparison(app)
-	await dialog_measure("player-comparison")
-	load("res://ui/immersive08/tactics_canvas.gd")._candidates(app,22)
-	await dialog_measure("lineup-candidates")
-	load("res://ui/immersive08/tactics_canvas.gd")._defense(app)
-	await dialog_measure("defense-instructions")
-	load("res://ui/immersive08/tactics_canvas.gd")._individual(app,app.model.squad[0])
-	await dialog_measure("individual-instructions")
+	# Candidats du poste et consignes défensives ne sont plus des fenêtres (Composition du 19/11/2026 : candidats sous
+	# le terrain, défense dans l'onglet Consignes) ; la charge individuelle est une sous-page de la fiche joueur.
 	load("res://ui/decision_views.gd").dossier(app)
 	await dialog_measure("opposition-dossier")
-	load("res://ui/decision_views.gd").recruitment(app)
-	await dialog_measure("recruitment-needs")
+	# Accord de Léo via le directeur, 30/11 : les besoins du recrutement ne sont plus une fenêtre (decision_views.recruitment
+	# supprimée) ; la page du Recrutement est contrôlée par godot-recrutement-da.
+	records.append({"label":"recruitment-needs","resolution":[root.size.x,root.size.y],"status":"page_not_dialog"})
 	load("res://ui/club_views.gd").season_archives(app)
 	await dialog_measure("season-archives")
 	var preview: Script = load("res://ui/decision_preview.gd")
@@ -29,12 +24,14 @@ func dialogs() -> void:
 
 	load("res://ui/coach_notes_view.gd").open(app)
 	await dialog_measure("coach-notebook")
-	load("res://ui/regen_scouting_view.gd").open(app)
-	await dialog_measure("regen-scouting")
+	# Accord de Léo via le directeur, 30/11 (D7) : la relève n'est plus une fenêtre mais une source du tableau du Recrutement ;
+	# sa géométrie (largeur et hauteur) est contrôlée par godot-youth-scout-ui (« Dialogue détection tient dans »).
+	records.append({"label":"regen-scouting","resolution":[root.size.x,root.size.y],"status":"page_not_dialog"})
 	load("res://ui/youth_development_view.gd").open(app)
 	await dialog_measure("youth-development")
-	load("res://ui/interclub_market_view.gd").open(app)
-	await dialog_measure("interclub-market")
+	# Accord de Léo via le directeur, 30/11 : le marché entre clubs n'est plus une fenêtre mais une page du Recrutement
+	# (marche_entre_clubs.gd) ; rien à mesurer comme fenêtre, la page est contrôlée par godot-transferts-ecrans et godot-calendrier-mutations.
+	records.append({"label":"interclub-market","resolution":[root.size.x,root.size.y],"status":"page_not_dialog"})
 	load("res://ui/competition_editor_view.gd").open(app)
 	await dialog_measure("competition-editor")
 	if app.model.get("epcrPreparation") is Dictionary:
@@ -54,7 +51,7 @@ func dialogs() -> void:
 		for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1280,720),Vector2i(2560,1440)]:
 			root.size=resolution; DisplayServer.window_set_size(resolution); await settle()
 			var bounds := Rect2(Vector2(popup.position),Vector2(popup.size))
-			var close := popup.get_ok_button()
+			var close := popup.find_child("ProfileSafetyClose",true,false) as Button
 			var close_bounds := Rect2(close.get_global_rect().position+Vector2(popup.position),close.size)
 			check(popup.get_instance_id()==instance and Rect2(Vector2.ZERO,Vector2(resolution)).grow(1.5).encloses(bounds),"Même fenêtre de sauvegardes entière après resize "+str(resolution))
 			check(Rect2(Vector2.ZERO,Vector2(resolution)).grow(1.5).encloses(close_bounds),"Fermer les sauvegardes reste accessible après resize "+str(resolution))
@@ -88,7 +85,7 @@ func safety_measure(window: AcceptDialog, label: String, count: int) -> void:
 	var origin := window_origin(window)
 	var bounds := Rect2(origin,Vector2(window.size))
 	check(Rect2(Vector2.ZERO,Vector2(root.size)).grow(1.5).encloses(bounds),"Fenêtre entière "+label+" "+str(root.size))
-	var close := window.get_ok_button()
+	var close: Control = window.find_child("ProfileSafetyClose",true,false) as Control if window.name=="ProfileSafety" else window.get_ok_button()
 	var initial_close := close.get_global_rect()
 	await capture(label+"-initial")
 	var controls: Array = []
@@ -125,7 +122,7 @@ func safety_entries() -> void:
 	var entries: Array = []
 	for index in 8:
 		entries.append({"id":"geometry_only_"+str(index),"club":str(app.model.club.name)+" · copie "+str(index+1),"season":index+1,"round":index+2,"createdAt":"2026-11-11T12:00:00.000Z","reason":"nouvelle-carriere","bytes":10485760,"available":true})
-	app.model.meta.profileSafety={"entries":entries,"maxEntries":8,"usedBytes":83886080,"maxBytes":268435456}
+	app.model.meta.profileSafety={"entries":entries,"maxEntries":8,"usedBytes":83886080,"maxBytes":536870912}
 	app.open_profile_safety(); await settle()
 	var view := app.find_child("ProfileSafety",true,false) as AcceptDialog
 	await safety_measure(view,"profile-safety-eight",8)

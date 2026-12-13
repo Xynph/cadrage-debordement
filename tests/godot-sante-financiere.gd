@@ -46,10 +46,11 @@ func executer() -> void:
 	app.management_ui["immersive08_finance_tab"] = "clubs"
 	app._navigate("Finances"); await poser(20)
 	var panneau := app.find_child("FinanceClubsHealth", true, false)
-	verifier(panneau != null, "panneau « Santé financière des clubs »")
+	verifier(panneau != null, "panneau « Santé financière »")
 	var lu := textes(panneau) if panneau != null else ""
-	for mot in ["Propriétaire", "Trois dernières saisons", "ton club"]: verifier(lu.contains(mot), "« %s » dans le classement : %s" % [mot, lu.left(400)])
-	verifier(lu.contains("Association") or lu.contains("Groupe actionnaire") or lu.contains("Mécène"), "types de propriétaires")
+	for mot in ["SANTÉ", "3 SAISONS", "NOUS"]: verifier(lu.contains(mot), "« %s » dans le classement : %s" % [mot, lu.left(400)])
+	var proprietaires := app.find_children("FinanceClubOwner?*", "Control", true, false)
+	verifier(proprietaires.size() >= clubs.size() and proprietaires.any(func(n: Control): return n.tooltip_text in ["Association", "Groupe actionnaire", "Mécène"]), "types de propriétaires")
 	for i in clubs.size():
 		verifier(app.find_child("FinanceClubHealth%d" % i, true, false) != null and app.find_child("FinanceClubCurve%d" % i, true, false) != null, "ligne %d : étiquette et courbe" % i)
 	verifier(not lu.contains("€"), "aucun montant dans le classement financier")

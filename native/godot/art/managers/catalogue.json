@@ -1,0 +1,325 @@
+{
+ "version": 1,
+ "visages": [
+  {
+   "id": "manager-f01",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f02",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f03",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f04",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f05",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f06",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f07",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f08",
+   "genre": "f",
+   "tranche": 30
+  },
+  {
+   "id": "manager-f09",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f10",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f11",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f12",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f13",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f14",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f15",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f16",
+   "genre": "f",
+   "tranche": 40
+  },
+  {
+   "id": "manager-f17",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f18",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f19",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f20",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f21",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f22",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f23",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f24",
+   "genre": "f",
+   "tranche": 50
+  },
+  {
+   "id": "manager-f25",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f26",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f27",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f28",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f29",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f30",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f31",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-f32",
+   "genre": "f",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h01",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h02",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h03",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h04",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h05",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h06",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h07",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h08",
+   "genre": "h",
+   "tranche": 30
+  },
+  {
+   "id": "manager-h09",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h10",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h11",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h12",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h13",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h14",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h15",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h16",
+   "genre": "h",
+   "tranche": 40
+  },
+  {
+   "id": "manager-h17",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h18",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h19",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h20",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h21",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h22",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h23",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h24",
+   "genre": "h",
+   "tranche": 50
+  },
+  {
+   "id": "manager-h25",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h26",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h27",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h28",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h29",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h30",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h31",
+   "genre": "h",
+   "tranche": 60
+  },
+  {
+   "id": "manager-h32",
+   "genre": "h",
+   "tranche": 60
+  }
+ ]
+}

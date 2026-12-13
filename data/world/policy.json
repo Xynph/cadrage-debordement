@@ -14,8 +14,8 @@
   "notes": [
     "Estimations de jeu, jamais mesures officielles de niveau ou potentiel.",
     "Distributions françaises par poste et âge, sans bonus automatique de championnat.",
-    "Les zéros d’exposition URC identifiés comme placeholders sont inconnus ; aucun calcul per80.",
+    "Les zéros d’exposition de la ligue intercontinentale identifiés comme placeholders sont inconnus ; aucun calcul per80.",
     "Traits cachés et finances sont des paramètres fictifs déterministes.",
-    "worldRatingsVersion distingue les attributs estimés du registre mondial des profils LNR préservés."
+    "worldRatingsVersion distingue les attributs estimés du registre mondial des profils préservés de la Ligue."
   ]
 }

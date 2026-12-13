@@ -1,0 +1,255 @@
+extends RefCounted
+## Finances › Transferts « Mercato par poste » (choix 16 de Léo, 07/12) : un bandeau (budget, solde du mercato, fins de
+## contrat, marché) puis une ligne par poste, façon Effectif ; « Chercher » ouvre le Recrutement filtré sur le poste.
+## L'avis du staff vient des besoins du recrutement du moteur (decisions.recruitment.needs), jamais d'un calcul d'écran.
+const C = preload("res://ui/immersive08/components.gd")
+const D = preload("res://ui/immersive08/primitives.gd")
+const P = preload("res://ui/immersive08/projection.gd")
+const U = preload("res://ui/immersive08/club_ui.gd")
+const G = preload("res://ui/game_skin.gd")
+const Charte = preload("res://ui/charte.gd")
+const Budget = preload("res://ui/transfer_budget.gd")
+const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const F = preload("res://ui/immersive08/finance_canvas.gd")
+const Brique = preload("res://ui/immersive08/finance_briques.gd")
+const Journal = preload("res://ui/immersive08/finance_journal.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
+const Decisions = preload("res://ui/decision_views.gd")
+
+## [numéros, nom, postes du moteur, emplacements du XV (0 = n° 1)].
+const LIGNES := [
+	["1 · 3", "Piliers", ["Pilier gauche", "Pilier droit"], [0, 2]],
+	["2", "Talonneurs", ["Talonneur"], [1]],
+	["4 · 5", "Deuxième ligne", ["Deuxième ligne"], [3, 4]],
+	["6 · 7 · 8", "Troisième ligne", ["Troisième ligne", "Numéro 8"], [5, 6, 7]],
+	["9", "Demis de mêlée", ["Demi de mêlée"], [8]],
+	["10", "Ouvreurs", ["Demi d’ouverture"], [9]],
+	["12 · 13", "Centres", ["Centre"], [11, 12]],
+	["11 · 14 · 15", "Ailiers · arrière", ["Ailier", "Arrière"], [10, 13, 14]],
+]
+const BANDEAU_H := 176.0
+
+static func _mercato(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
+	_bandeau(app, canvas, Rect2(zone.position.x, zone.position.y, zone.size.x, BANDEAU_H))
+	_tableau(app, canvas, Rect2(zone.position.x, zone.position.y + BANDEAU_H + 16.0, zone.size.x, zone.size.y - BANDEAU_H - 16.0), ledger)
+
+# ---- Bandeau -------------------------------------------------------------------------------------------------------
+
+static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
+	var bandeau := Brique._panneau(canvas, zone, "", "FinanceTransferActions")
+	var vers_recrutement := func(): app._navigate("Recrutement")
+	var transfert := Budget.data(app.model)
+	var market: Array = app.model.get("market", [])
+	var accessibles := market.filter(func(joueur: Dictionary): return joueur.get("available", false)).size()
+	var x := 0.0
+	if not transfert.is_empty():
+		var disponible := float(transfert.get("disponible", 0))
+		var total := float(transfert.get("enveloppe", 0)) + float(transfert.get("report", 0)) + float(transfert.get("rallonge", 0)) + float(transfert.get("reconstitue", 0))
+		var teinte := Charte.REPOS if disponible > 0.0 else Charte.PERTE
+		Brique._zone(bandeau, Rect2(8, 8, 584, zone.size.y - 16), vers_recrutement, "FinanceTransferLeft", "Budget de transferts disponible · ouvrir le Recrutement")
+		_etiquette(bandeau, 28, 38, "Budget de transferts", 360)
+		var rallonge := _rallonge(transfert)
+		var l := Pieces.largeur_pastille(rallonge[0], "money")
+		Pieces.pastille(bandeau, 580 - l, 16, rallonge[0], "money", "FinanceTransferExtension", "Rallonge du conseil : se demande au Recrutement, sur une offre hors budget", rallonge[1])
+		var montant := _grand(bandeau, 28, 112, G.euros(disponible), 60, teinte)
+		montant.name = "FinanceTransferAvailable"
+		var tx := 28.0 + montant.size.x / C.density + 16.0
+		var detail := "/ %s · engagé %s" % [G.euros(total), G.euros(transfert.get("depense", 0))]
+		if C.BODY.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > 590.0 - tx: detail = "/ " + G.euros(total)
+		Brique._texte(bandeau, tx, 110, detail, 20, Charte.IVOIRE_2, 590.0 - tx)
+		D.bar(bandeau, Rect2(28, 134, 552, 12), disponible * 100.0 / total if total > 0.0 else 0.0, teinte)
+		_separer(bandeau, 600, zone.size.y)
+		var ventes := float(transfert.get("reconstitue", 0))
+		var depenses := float(transfert.get("depense", 0))
+		var solde := ventes - depenses
+		Brique._zone(bandeau, Rect2(608, 8, 444, zone.size.y - 16), func(): F._ouvrir_onglet(app, "cash"), "FinanceTransferBalance", "Solde net du mercato · ouvrir la Trésorerie")
+		_etiquette(bandeau, 628, 38, "Solde net du mercato", 410)
+		_grand(bandeau, 628, 104, ("+" if solde > 0.0 else "−" if solde < 0.0 else "") + G.euros(absf(solde)), 52, Charte.GAIN if solde > 0.0 else Charte.PERTE if solde < 0.0 else Charte.IVOIRE)
+		# Indemnités et ventes : les mots passent en bulle quand les montants ne tiennent plus dans la case.
+		var textes := ["Indemnités %s" % G.euros(depenses), "Ventes %s" % G.euros(ventes)]
+		if Pieces.largeur_pastille(textes[0]) + Pieces.largeur_pastille(textes[1]) + 8.0 > 420.0: textes = ["−" + G.euros(depenses), "+" + G.euros(ventes)]
+		var px := 628.0
+		px += Pieces.pastille(bandeau, px, 122, textes[0], "", "FinanceTransferFees", "Indemnités payées", Charte.PERTE if depenses > 0.0 else Charte.IVOIRE_2) + 8.0
+		Pieces.pastille(bandeau, px, 122, textes[1], "", "FinanceTransferSales", "Ventes encaissées", Charte.GAIN if ventes > 0.0 else Charte.IVOIRE_2)
+		_separer(bandeau, 1060, zone.size.y)
+		x = 1060.0
+	# Fins de contrat : le chiffre de la saison, la suivante, et un carré par joueur de l'effectif.
+	var comptes := P.contract_counts(app.model)
+	var finissants := int(comptes.end_of_season)
+	var suivants := int(comptes.by_horizon) - finissants
+	var large := 400.0
+	Brique._zone(bandeau, Rect2(x + 8, 8, large - 16, zone.size.y - 16), func(): F._open_wages(app, true), "FinanceTransferEnding", "Contrats qui finissent cette saison · ouvrir les Salaires")
+	_etiquette(bandeau, x + 20, 38, "Fins de contrat", large - 40)
+	var chiffre := _grand(bandeau, x + 20, 106, str(finissants), 58, Pieces.ORANGE if finissants > 0 else Charte.IVOIRE)
+	Brique._texte(bandeau, x + 34 + chiffre.size.x / C.density, 104, "cette saison · %d la suivante" % suivants, 20, Charte.IVOIRE_2, large - 60)
+	var effectif: Array = app.model.get("squad", [])
+	var pas := minf(14.0, (large - 40.0) / maxf(1.0, effectif.size()))
+	for i in effectif.size():
+		D.rect(bandeau, Rect2(x + 20 + i * pas, 132, pas - 3.0, 14), Pieces.ORANGE if i < finissants else Charte.PANNEAU_3, 3)
+	_separer(bandeau, x + large, zone.size.y)
+	x += large + 8.0
+	# Marché et masse des joueurs.
+	Brique._zone(bandeau, Rect2(x, 8, 160, zone.size.y - 16), vers_recrutement, "FinanceTransferReachable", "Joueurs accessibles sur le marché · ouvrir le Recrutement")
+	_etiquette(bandeau, x + 12, 56, "Accessibles", 148)
+	var n := _grand(bandeau, x + 12, 118, str(accessibles), 52, Charte.MORAL if accessibles > 0 else Charte.IVOIRE)
+	Brique._texte(bandeau, x + 20 + n.size.x / C.density, 116, "/ %d" % market.size(), 20, Charte.IVOIRE_2, 90).name = "FinanceTransferMarket"
+	x += 166.0
+	var payroll := P.payroll(app.model)
+	var masse := Control.new()
+	masse.name = "FinanceTransferPayroll"
+	masse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Brique._zone(bandeau, Rect2(x, 8, 240, zone.size.y - 16), func(): F._open_wages(app, false), "FinanceTransferPayrollLien", "Salaires des joueurs, hors cotisations · ouvrir les Salaires")
+	bandeau.add_child(masse)
+	D.place(masse, Rect2(x, 0, 240, zone.size.y))
+	_etiquette(masse, 12, 56, "Masse joueurs", 224)
+	_grand(masse, 12, 112, G.salary_amount(payroll.players_weekly), 42, Charte.CONFIANCE)
+	Brique._texte(masse, 12, 144, G.salary_period(true), 20, Charte.IVOIRE_2, 200)
+	var bouton := Brique._bouton(bandeau, Rect2(zone.size.x - 232, (zone.size.y - 68) * .5, 214, 68), "RECRUTEMENT", vers_recrutement, "ivoire", "search", "FinanceRecruitment")
+	bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bouton.add_theme_font_size_override("font_size", C.font_px(28))
+
+static func _rallonge(transfert: Dictionary) -> Array:
+	var ferme := Budget.extension_closed(transfert)
+	if ferme != "": return ["Rallonge fermée", Pieces.ORANGE]
+	if int(transfert.get("rallongesAccordees", 0)) >= int(transfert.get("rallongeMax", 0)): return ["%d / %d rallonges" % [int(transfert.get("rallongesAccordees", 0)), int(transfert.get("rallongeMax", 0))], Charte.IVOIRE]
+	if int(transfert.get("caisseLibre", 0)) <= int(transfert.get("reste", 0)): return ["Caisse trop juste", Pieces.ORANGE]
+	return ["Rallonge possible", Pieces.VIOLET]
+
+static func _etiquette(parent: Control, x: float, base: float, texte: String, largeur: float) -> void:
+	D.text(parent, x, base, texte.to_upper(), 18, Charte.IVOIRE_2, 700, largeur)
+
+static func _grand(parent: Control, x: float, base: float, texte: String, taille: int, couleur: Color) -> Label:
+	var label := D.text(parent, x, base, texte, taille, couleur, 800)
+	label.add_theme_font_override("font", Charte.TITRE_EXTRA)
+	label.size.x = Charte.TITRE_EXTRA.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x + 4.0
+	return label
+
+static func _separer(parent: Control, x: float, h: float) -> void:
+	D.rect(parent, Rect2(x, 18, 2, h - 36), Charte.FILET)
+
+# ---- Tableau par poste ---------------------------------------------------------------------------------------------
+
+## Avis du staff sur un groupe : « Urgent » (besoin avec moins de deux joueurs aptes), « À prévoir » (besoin), « Couvert ».
+static func avis(besoins: Array, emplacements: Array) -> Array:
+	var lus := besoins.filter(func(besoin: Dictionary): return int(besoin.get("slot", -1)) in emplacements)
+	if lus.is_empty(): return ["—", Charte.IVOIRE_2, ""]
+	var actifs := lus.filter(func(besoin: Dictionary): return bool(besoin.get("need", false)))
+	if actifs.is_empty(): return ["Couvert", Pieces.VERT, ""]
+	var raisons: Array = actifs[0].get("reasons", [])
+	var bulle := " · ".join(PackedStringArray(raisons))
+	if actifs.any(func(besoin: Dictionary): return int(besoin.get("healthy", 2)) < 2): return ["Urgent", Pieces.ROUGE, bulle]
+	return ["À prévoir", Pieces.ORANGE, bulle]
+
+## Poste filtré par « Chercher » : celui du groupe que le staff juge le plus en besoin (le Recrutement filtre un poste).
+static func poste_cherche(besoins: Array, postes: Array) -> String:
+	var meilleur: String = postes[0]
+	var score := -1.0
+	for besoin: Dictionary in besoins:
+		if str(besoin.get("pos", "")) in postes and float(besoin.get("score", 0)) > score:
+			score = float(besoin.get("score", 0))
+			meilleur = str(besoin.pos)
+	return meilleur
+
+## Arrivées et départs déjà conclus (calendrier des mutations : pré-contrats et accords d'achat), par poste.
+static func _accords(app: Control) -> Dictionary:
+	var mutations: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
+	var postes := {}
+	for joueur: Dictionary in app.model.get("squad", []) + app.model.get("market", []): postes[str(joueur.get("id", ""))] = str(joueur.get("pos", ""))
+	var arrivees: Array = []
+	var departs: Array = []
+	var pre: Dictionary = mutations.get("preContracts", {}) if mutations.get("preContracts") is Dictionary else {}
+	for item: Dictionary in pre.get("arrivals", []) + mutations.get("purchases", []):
+		arrivees.append(str(item.get("pos", postes.get(str(item.get("playerId", "")), ""))))
+	for item: Dictionary in pre.get("departures", []):
+		departs.append(str(item.get("pos", postes.get(str(item.get("playerId", "")), ""))))
+	return {"arrivees": arrivees, "departs": departs}
+
+static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
+	var largeur := zone.size.x
+	var panneau := Brique._panneau(canvas, zone, "Mercato par poste", "FinanceTransferPositions")
+	var mouvements := ledger.filter(func(entree: Dictionary): return Journal._category(str(entree.get("title", "")))[0] == "Contrat").size()
+	var texte := P.plural(mouvements, "mouvement enregistré", "mouvements enregistrés")
+	var droite := largeur - 20.0
+	Brique._bouton(panneau, Rect2(droite - 190, 12, 190, 40), "Salaires", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
+	droite -= 206.0 + Pieces.largeur_pastille(texte, "renew")
+	Pieces.pastille(panneau, droite, 15, texte, "renew", "FinanceTransferMoves", "Contrats et transferts passés en caisse", Charte.IVOIRE, Charte.PANNEAU_3, func(): F._ouvrir_onglet(app, "cash"))
+	var etroit := Brique._etroit()
+	# Colonnes : en 1280, « Mouv. » et « Staff » passent en pastilles sous le nom du poste.
+	var col := {"numero": 24.0, "poste": 190.0, "effectif": 500.0, "niveau": 860.0, "fins": 950.0, "mouv": 1460.0, "marche": 1610.0, "staff": 1880.0, "chercher": 2052.0}
+	if etroit: col = {"numero": 24.0, "poste": 190.0, "effectif": 560.0, "niveau": 950.0, "fins": 1060.0, "marche": 1690.0, "chercher": 2030.0}
+	var saison := int(app.model.get("meta", {}).get("season", 1))
+	var titres := {"numero": "N°", "poste": "Poste", "effectif": "Effectif", "niveau": "Niv.", "fins": "Fin de contrat %s" % G.contract_year(saison), "mouv": "Mouv.", "marche": "Accessibles au marché", "staff": "Staff"}
+	Brique._bloc(panneau, Rect2(10, 64, largeur - 20, 34), Charte.PANNEAU_2)
+	for cle: String in titres:
+		if col.has(cle): D.text(panneau, col[cle], 87, str(titres[cle]).to_upper(), 16, Charte.IVOIRE_2, 700, 420)
+	var besoins: Array = app.model.get("decisions", {}).get("recruitment", {}).get("needs", [])
+	var accords := _accords(app)
+	var market: Array = app.model.get("market", [])
+	var plus_grand := 1
+	var par_ligne: Array = []
+	for ligne: Array in LIGNES:
+		var nombre := market.filter(func(joueur: Dictionary): return joueur.get("available", false) and str(joueur.get("pos", "")) in ligne[2]).size()
+		par_ligne.append(nombre)
+		plus_grand = maxi(plus_grand, nombre)
+	var h := floorf((zone.size.y - 108.0) / LIGNES.size())
+	for i in LIGNES.size():
+		var ligne: Array = LIGNES[i]
+		var y := 102.0 + i * h
+		var cy := y + h * .5
+		var poste := poste_cherche(besoins, ligne[2])
+		var chercher := func(): Decisions.open_market_position(app, poste)
+		Brique._rayer(panneau, Rect2(10, y, largeur - 20, h), i)
+		Brique._zone(panneau, Rect2(10, y, largeur - 20, h - 2), chercher, "FinancePosteRow%d" % i, "Chercher au Recrutement · " + poste, true)
+		var numero := D.rect(panneau, Rect2(col.numero, cy - 24, 130, 48), Charte.PANNEAU_3, 10)
+		D.text(numero, 65, 33, ligne[0], 24, Charte.IVOIRE_2, 800, 126, HORIZONTAL_ALIGNMENT_CENTER)
+		D.text(panneau, col.poste, cy + (-2 if etroit else 10), str(ligne[1]).to_upper(), 28, Charte.IVOIRE, 800, col.effectif - col.poste - 10)
+		var groupe: Array = app.model.get("squad", []).filter(func(joueur: Dictionary): return str(joueur.get("pos", "")) in ligne[2])
+		# Effectif : visages qui se chevauchent puis le nombre ; Niveau : la meilleure lettre du staff au poste.
+		var meilleur := -1
+		for joueur: Dictionary in groupe: meilleur = maxi(meilleur, int(Notation.lettre_niveau(app.model, joueur, true).bas))
+		var montres := mini(groupe.size(), 6)
+		for j in montres:
+			Visuel.portrait(panneau, Rect2(col.effectif + j * 34.0, cy - 23, 46, 46), groupe[j], Charte.PANNEAU, true)
+		var nx: float = col.effectif + (montres * 34.0 + 26.0 if montres > 0 else 0.0)
+		D.text(panneau, nx, cy + 10, str(groupe.size()), 28, Charte.IVOIRE if groupe.size() >= ligne[3].size() * 2 else Pieces.ORANGE, 800)
+		if meilleur >= 0: Notation.pastille(panneau, col.niveau, cy, meilleur, 46, "FinancePosteNiveau%d" % i)
+		else: D.text(panneau, col.niveau + 14, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
+		_fins(app, panneau, groupe, saison, col.fins, cy, (col.mouv if col.has("mouv") else col.marche) - col.fins - 16.0, i)
+		var entrees := (accords.arrivees as Array).filter(func(p: String): return p in ligne[2]).size()
+		var sorties := (accords.departs as Array).filter(func(p: String): return p in ligne[2]).size()
+		var avis_staff := avis(besoins, ligne[3])
+		if etroit:
+			var px: float = col.poste
+			px += Pieces.pastille(panneau, px, cy + 4, avis_staff[0], "", "FinancePosteStaff%d" % i, avis_staff[2], avis_staff[1]) + 6.0
+			if entrees + sorties > 0: Pieces.pastille(panneau, px, cy + 4, "+%d −%d" % [entrees, sorties], "", "FinancePosteMouv%d" % i, "Arrivées et départs déjà conclus", Charte.IVOIRE)
+		else:
+			var mouv := D.text(panneau, col.mouv, cy + 8, "↓ %d" % entrees, 22, Charte.GAIN if entrees > 0 else Charte.IVOIRE_2, 700, 60)
+			mouv.name = "FinancePosteMouv%d" % i
+			D.text(panneau, col.mouv + 62, cy + 8, "↑ %d" % sorties, 22, Charte.PERTE if sorties > 0 else Charte.IVOIRE_2, 700, 60)
+			Pieces.pastille(panneau, col.staff, cy - 17, avis_staff[0], "", "FinancePosteStaff%d" % i, avis_staff[2], avis_staff[1])
+		D.bar(panneau, Rect2(col.marche, cy - 6, 180, 12), par_ligne[i] * 100.0 / plus_grand, Charte.MORAL)
+		D.text(panneau, col.marche + 196, cy + 10, str(par_ligne[i]), 28, Charte.MORAL if par_ligne[i] > 0 else Charte.IVOIRE_2, 800, 70)
+		Brique._bouton(panneau, Rect2(col.chercher, cy - 24, largeur - col.chercher - 22.0, 48), "CHERCHER", chercher, "ivoire", "search", "FinancePosteChercher%d" % i).alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+## Contrats du poste qui finissent cette saison : visage et nom, clic = contrat ; « +N » mène aux Salaires.
+static func _fins(app: Control, panneau: Control, groupe: Array, saison: int, x: float, cy: float, place: float, rang: int) -> void:
+	var finissants := groupe.filter(func(joueur: Dictionary): return joueur.get("contractEnd") != null and int(joueur.contractEnd) <= saison)
+	if finissants.is_empty():
+		D.text(panneau, x, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
+		return
+	var gauche := x
+	for i in finissants.size():
+		var joueur: Dictionary = finissants[i]
+		var nom := str(joueur.get("name", "—"))
+		var court := nom.substr(nom.find(" ") + 1) if nom.contains(" ") else nom
+		var l := 46.0 + C.BODY.get_string_size(court, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density + 14.0
+		var reste := finissants.size() - i
+		if gauche + l > x + place - (74.0 if reste > 1 else 0.0):
+			Pieces.pastille(panneau, gauche, cy - 17, "+%d" % reste, "", "FinancePosteFins%d" % rang, "", Pieces.ORANGE, Charte.PANNEAU_3, func(): F._open_wages(app, true))
+			return
+		var id := str(joueur.get("id", ""))
+		Brique._zone(panneau, Rect2(gauche - 4, cy - 24, l, 48), func(): app.navigation_controller.open_entity({"kind": "player", "id": id, "section": "contract"}), "FinancePosteJoueur_" + id.validate_node_name(), "Consulter le contrat · " + nom)
+		Visuel.portrait(panneau, Rect2(gauche, cy - 20, 40, 40), joueur, Pieces.ORANGE, true)
+		D.text(panneau, gauche + 48, cy + 7, court, 19, Charte.IVOIRE, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
+		gauche += l + 8.0

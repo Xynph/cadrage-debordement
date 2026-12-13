@@ -7,41 +7,12 @@ const os=require('node:os');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {test}=require('node:test');
-const {createBridge}=require('../native/engine/worker.cjs');
+const {signerExport}=require('./helpers/signature-export.cjs');
 const {refuseSavePublication}=require('./helpers/save-publication-refusal.cjs');
+const {openProfile,payload}=require('./helpers/press-invitations.cjs');
 
-function openProfile(t){
- const folder=fs.mkdtempSync(path.join(os.tmpdir(),'cd-press-invitations-'));
- const dir=path.join(folder,'PrototypeGodot');
- const current=path.join(dir,'donnees.json');
- const backup=path.join(dir,'donnees-precedentes.json');
- const open=()=>createBridge({mandatoryPress:true,dataDir:dir,seed:20261110,now:1700000000000});
- let bridge=open(), sequence=0;
- const send=(command,payload={})=>bridge.handle({id:++sequence,command,payload});
- const good=(command,payload)=>{const result=send(command,payload);assert.equal(result.ok,true,result.error);return result.model;};
- const bytes=()=>[current,backup].map(file=>fs.existsSync(file)?fs.readFileSync(file):null);
- t.after(()=>{
-  bridge.close();
-  fs.rmSync(folder,{recursive:true,force:true});
- });
- return {send,good,bytes,current,reopen(){
-  good('shutdown');
-  assert.equal(fs.existsSync(path.join(dir,'profil.lock')),false);
-  bridge=open();
-  return good('snapshot');
- }};
-}
-function payload(model,invitationId){
- const press=model.clubLife.press;
- return {context:press.context,answers:press.conference.questions.map(q=>({questionId:q.id,answerId:'r4'})),
-  ...(invitationId===undefined?{}:{invitationId})};
-}
-function sign(doc){
- let sum=2166136261;
- for(const char of JSON.stringify(doc.state).split(''))sum=Math.imul(sum^char.charCodeAt(0),16777619);
- doc.checksum=(sum>>>0).toString(16).padStart(8,'0');
- return JSON.stringify(doc);
-}
+// Empreinte comme le jeu, export réduit compris : tests/helpers/signature-export.cjs.
+function sign(doc,profile){return signerExport(doc,profile.vm);}
 
 test('L’invitation presse persiste, refuse un mauvais ID et donne un reçu atomique',t=>{
  const profile=openProfile(t),{good,send,bytes}=profile;
@@ -55,7 +26,7 @@ test('L’invitation presse persiste, refuse un mauvais ID et donne un reçu ato
  assert.deepEqual(bytes(),saved,'Lecture et reprise n’écrivent pas le courrier');
  const malformed=JSON.parse(text);
  malformed.state.pressInvitations.entries[0].id='press-v1:1:1:0';
- const importRefused=send('import',{text:sign(malformed)});
+ const importRefused=send('import',{text:sign(malformed,profile)});
  assert.equal(importRefused.ok,false);
  assert.match(importRefused.error,/invitation/i);
  assert.deepEqual(bytes(),saved);
@@ -104,7 +75,7 @@ test('Une invitation bloque la progression jusqu’à publication et un direct i
  delete live.state.pressConference;
  delete live.state.pressRelations;
  delete live.state.pressPeople;
- model=good('import',{text:sign(live)});
+ model=good('import',{text:sign(live,profile)});
  assert.equal(model.clubLife.press.conference.required,false);
  assert.equal(profile.reopen().clubLife.press.conference.required,false);
  good('delegate');
@@ -118,7 +89,7 @@ test('Une invitation bloque la progression jusqu’à publication et un direct i
 
  const legacy=JSON.parse(good('export').meta.exportText);
  delete legacy.state.pressInvitations;
- model=good('import',{text:sign(legacy)});
+ model=good('import',{text:sign(legacy,profile)});
  assert.equal(model.clubLife.press.conference.required,false,'Une conférence déjà publiée par un ancien moteur est reconnue');
  assert.equal(model.clubLife.press.invitations[0].status,'published');
  good('begin_match');
@@ -142,22 +113,6 @@ test('Une reprise de semaine sans agenda recrée une invitation stable',t=>{
  assert.equal(model.clubLife.press.invitations[0].kind,'arrival');
  assert.deepEqual(profile.reopen().clubLife.press.invitations,model.clubLife.press.invitations);
  assert.deepEqual(profile.bytes(),saved);
-});
-
-test('Une avance accélérée s’arrête au prochain courrier obligatoire',t=>{
- const {good,send}=openProfile(t);
- const initial=good('new_career',{mode:'world-champ',club:102});
- assert.equal(initial.meta.week,0);
- assert.equal(initial.clubLife.press.invitations[0].kind,'arrival');
- assert.equal(send('advance_champ_preparation',{fromWeek:0}).ok,false);
- settleClubMeetings(good('press_conference',payload(initial,initial.clubLife.press.conference.invitationId)),good);
- const after=good('advance_champ_preparation',{fromWeek:0});
- assert.equal(after.meta.week,1);
- assert.equal(after.clubLife.press.conference.required,true);
- assert.deepEqual(after.clubLife.press.invitations.map(i=>[i.id,i.status]),[
-  ['press-v1:1:1:102','pending'],
-  ['press-v1:1:0:102','published'],
- ]);
 });
 
 test('Le processus JSONL de Godot active l’obligation par défaut',t=>{

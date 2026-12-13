@@ -123,7 +123,7 @@ func local_voice_cases() -> void:
 	guide.speech.speak(exact)
 	var deadline := Time.get_ticks_msec() + 3000
 	while ends.is_empty() and Time.get_ticks_msec() < deadline: await process_frame
-	check(starts.size() == 1 and ends == starts and not guide.portrait.speaking, "Lecture WAV réelle et signaux début/fin identiques")
+	check(starts.size() == 1 and ends == starts and not guide.speech.speaking, "Lecture WAV réelle et signaux début/fin identiques")
 	guide.speech.speak(exact); guide.speech.stop()
 	check(not guide.speech.speaking and not guide.speech.player.playing, "Arrêter coupe le lecteur local")
 	guide.speech.set_muted(true); var count := spoken.size(); guide.speech.speak(exact)
@@ -147,16 +147,16 @@ func tts_real() -> void:
 	var until := Time.get_ticks_msec() + 12000
 	while ends.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	check(starts.size() == 1 and ends.size() == 1 and starts[0] == ends[0], "Signaux TTS système réels : début puis fin du même identifiant")
-	check(not guide.portrait.speaking, "Animation arrêtée après la vraie fin TTS")
+	check(not guide.speech.speaking, "Parole terminée après la vraie fin TTS")
 	check(spoken.back() == "Bonjour.", "Réécouter lit exactement la bulle")
 	print("TTS RÉEL : ", starts.size(), " début ; ", ends.size(), " fin ; voix ", guide.speech.voice_id)
 	guide.bubble.text = "Cette phrase de réception doit être interrompue immédiatement par votre commande. ".repeat(4)
 	await press("GuideReplay")
 	until = Time.get_ticks_msec() + 5000
 	while not guide.speech.speaking and Time.get_ticks_msec() < until: await process_frame
-	check(guide.speech.speaking and guide.portrait.speaking, "Vrai début vocal anime le portrait")
+	check(guide.speech.speaking, "Vrai début vocal")
 	await press("GuideStop")
-	check(not guide.speech.speaking and not guide.portrait.speaking, "Arrêter coupe parole et animation")
+	check(not guide.speech.speaking, "Arrêter coupe la parole")
 	guide.bubble.text = saved_text
 func error_label(node: Node) -> Label:
 	if node is Label and node.is_visible_in_tree() and not guide.profile.last_error.is_empty() and node.text.contains(guide.profile.last_error): return node
@@ -230,6 +230,9 @@ func run() -> void:
 	root.add_child(app)
 	await wait_model(); app.timer.stop()
 	if OS.get_environment("CD_GUIDE_CASE") == "write-error": await write_error_cases(); return
+	# Fenêtre de jeu réelle : à 64 x 64 (taille par défaut du script) le placement du conseil juge la page trop chargée et referme le guide en pleine recette.
+	root.content_scale_size = Vector2i(1280,800); root.size = Vector2i(1280,800)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(Vector2i(1280,800))
 	attach()
 	check(not guide.expanded and named(guide, "GuideTour") != null, "Invitation compacte sans ouverture ni parole automatiques")
 	await press("GuideTour")
@@ -253,11 +256,20 @@ func run() -> void:
 		app._navigate(route); guide.refresh(); guide.open_help()
 		for i in 3: await process_frame
 		check(not guide.bubble.text.is_empty(), "Aide de la vraie route : " + route)
+		# Page dense sans place libre : l'aide demandée s'ouvre quand même, en petite fenêtre dans l'écran (Léo, 25/11/2026).
+		if route == "Calendrier":
+			while app.waiting: await process_frame
+			guide.open_help()
+			for i in 3: await process_frame
+			check(guide.expanded and Rect2(Vector2.ZERO, app.size).encloses(guide.get_global_rect()), "Calendrier dense : l'aide demandée s'ouvre dans l'écran")
 		var count := spoken.size()
 		for i in 10: guide.refresh()
 		check(spoken.size() == count, "Pas de répétition sur les snapshots : " + route)
 		if spoken.size() > previous_requests:
 			check(spoken.back() == guide.bubble.text, "Bulle identique à la nouvelle chaîne TTS : " + route)
+		elif route == "Calendrier" and not guide.expanded:
+			# Calendrier (page dense qui défile toute la saison) : pas de place libre, Gabi reste en invitation compacte et ne dit rien.
+			check(guide.visible and spoken.size() == previous_requests, "Page dense sans place libre : invitation compacte conservée, aucune parole : " + route)
 		else:
 			check(guide.speech.voice_id.is_empty() and not guide.speech.has_recording(guide.bubble.text), "Bulle sans enregistrement : aucune ancienne prise réutilisée : " + route)
 	var after: Dictionary = await state_export()
@@ -292,18 +304,13 @@ func run() -> void:
 	await press("GuideMute"); check(guide.profile.data.muted and not guide.speech.speaking, "Muet arrête immédiatement")
 	await press("GuideMute")
 	await press("GuideOptions")
-	var image := Image.load_from_file(ProjectSettings.globalize_path("res://guide/assets/coach-poses.png"))
-	check(image.get_size() == Vector2i(1254,1254) and guide.portrait.frame_texture.region.size == Vector2(313.5,313.5) and guide.portrait.material is ShaderMaterial, "Atlas original seize poses, cellules exactes et détourage matériel")
-	guide.speech.stop()
-	guide.portrait.set_articulation(-1.0) # Explicit cosmetic fallback, not a silent PCM clip.
-	guide.portrait.set_speaking(true)
+	var image := Image.load_from_file(ProjectSettings.globalize_path("res://guide/assets/gabi/pose-%02d.png" % guide.portrait.pose_index))
+	check(image.get_size() == Vector2i(1003,966) and image.detect_alpha() != Image.ALPHA_NONE and image.get_pixel(2, 2).a == 0.0 and guide.portrait.frame_texture.region.size.x <= 1003.5 and guide.portrait.material == null, "Image détourée de la pose : fond transparent")
 	var first: Rect2 = guide.portrait.frame_texture.region
 	var portrait_position: Vector2 = guide.portrait.position
-	await create_timer(0.21).timeout
-	check(first != guide.portrait.frame_texture.region, "Cadence de secours : changement réel de frame atlas")
-	check(guide.portrait.position == portrait_position, "Portrait stable sans flottement")
-	guide.portrait.set_speaking(false)
-	check(guide.portrait.pose_index == guide.portrait._rest, "Fin de parole : pose repos")
+	await create_timer(0.6).timeout
+	check(first == guide.portrait.frame_texture.region and guide.portrait.position == portrait_position, "Gabi est une image fixe")
+	guide.speech.stop()
 	app.waiting = true; guide.refresh()
 	check(not guide.expanded and not guide.speech.speaking, "Commande en attente : aide réduite et parole arrêtée")
 	app.waiting = false

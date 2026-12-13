@@ -14,12 +14,16 @@
   ([cycle court](docs/developpement-parallele.md)).
 - **CI** ([détail](docs/ci-debit-20261112.md)) : PR ouverte en brouillon (CI
   légère, « Validation CI » rouge exprès : ne pas le « réparer ») ; passée en
-  prête, elle lance la batterie complète. Les jobs « Godot i/3 » sont bloquants
+  prête, elle lance la batterie complète. Les jobs « Godot i/10 » sont bloquants
   quand le diff touche Godot (`native/godot/`, `tests/godot-*`, lanceurs) et
-  sautés sinon. Recette SDK ciblée : étiquette `godot-sdk`. Vérifications
+  sautés sinon ; sur chaque push de `main`, trois jobs « Godot i/3 » (garde de 18 suites,
+  `ci/godot-garde.txt`, accord de Léo 01/12/2026) sont bloquants. Recette SDK ciblée : étiquette `godot-sdk`. Vérifications
   lourdes (SDK, économie, résilience, Windows) : créneau régulier sur `main`.
 - **PC de Léo indisponible** : tests lourds, suites Godot et captures se lancent en ligne via `bash ci/en-ligne.sh` ; en local seulement lecture, édition et contrôles légers (syntaxe, `node tests/<suite>.cjs` rapides sans Godot) ; résultats lisibles via la branche `resultats-en-ligne` (`runs/<run_id>/`, extraits par `ci/en-ligne.sh` dans `/tmp/en-ligne/<run_id>/`), l'artefact étant bloqué ; `--captures intro,fiche-club` limite les captures ; ne jamais créer de branche `tmp/` ailleurs : le workflow supprime seul `en-ligne/*` et `tmp/*` (`bash ci/en-ligne.sh --menage`).
-- **Fusion automatique** (décision de Léo, 16/11/2026) : en passant une PR en
+- **Train de fusion : arrêté** (décision de Léo, 19/11/2026 : un seul lot fusionné sur dix en 16 h, chaque lot
+  partant d'un `main` déjà dépassé). Ne plus poser l'étiquette `train` ; le workflow ne se lance plus qu'à la main.
+  Pour limiter les batteries : une PR par chantier, pas une par petite correction.
+- **Fusion automatique classique** (voie par défaut depuis le 19/11/2026) : en passant une PR en
   prête, activer la fusion auto de GitHub en squash
   (`gh api -X PUT repos/Xynph/cadrage-debordement/pulls/<n>/ccr/auto_merge -f merge_method=squash`
   depuis Claude Code, sinon `gh pr merge <n> --auto --squash`). GitHub fusionne
@@ -28,6 +32,14 @@
   [gate officiel](docs/chat-release-gate.md) reste pour un lot sensible.
   Aucun push direct sur `main`, jamais de contournement d'un contrôle rouge ou
   d'une réservation non résolue. Si la CI est rouge, la PR attend : corriger.
+- **Mode rapide et batterie horaire** (décision de Léo, 19/11/2026,
+  [détail](docs/fusion-rapide.md)) : une PR prête ne passe que les suites courtes et
+  celles qu'elle modifie (~10 min). **Ne pas poser l'étiquette `batterie-complete` sur une PR** (décision de Léo,
+  28/11/2026 : 50 min au lieu de 10 et tous les rouges lents des autres) ; la batterie horaire de `main` couvre le reste.
+  Une PR rouge seulement par délai dépassé est relancée une fois toute seule (`relance-delai.yml`).
+  La batterie complète tourne chaque heure sur `main` ; rouge après une relance :
+  « MAIN ROUGE » sur #591 et retour arrière automatique si une seule PR est en cause.
+  Main rouge : le corriger avant toute autre fusion.
 - Expliquer chaque phase en une phrase, rendre le résultat, le lien de PR et
   la prochaine étape. Messages courts.
 - **Réponses à Léo : courtes et côté jeu** (consigne permanente du 17/11/2026) :
@@ -74,6 +86,19 @@ Avant toute recherche d'assets, bibliothèques ou inspirations, consulter le
 [registre](docs/ressources-utiles.md) ; y consigner tout nouveau lien retenu
 (provenance, utilité, coût/licence, statut, date, preuve). Ne pas prétendre
 avoir lu ou intégré un contenu sur la seule présence de son URL.
+
+Code du jeu (tout agent, Claude comme Codex) : lire `docs/carte-code/ECRANS.md`
+d'abord, puis `node scripts/carte-code.cjs <fichier.gd>` (fonctions et lignes)
+avant d'ouvrir un .gd de plus de 20 Ko, et ne lire que la plage utile ;
+`node scripts/carte-code.cjs --cherche <motif>` pour chercher. Chantier sur
+plusieurs écrans : rapport de l'éclaireur (`.claude/agents/eclaireur.md`,
+`temp/eclairage-*.md`) avant les exécutants. Écran absent de la carte : l'y ajouter.
+
+Économie de tokens (tout agent) : une tâche par agent, résumé et arrêt vers
+60 tours ; lectures et commandes indépendantes groupées dans un même tour ;
+fichier existant modifié par remplacement ciblé, jamais réécrit en entier ;
+captures recadrées (`node scripts/diff-captures.cjs <a> <b>`) ; mesure
+hebdomadaire : `node scripts/mesure-tokens.cjs`.
 
 ## Esprit critique
 

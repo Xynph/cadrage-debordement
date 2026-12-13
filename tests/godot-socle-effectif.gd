@@ -90,7 +90,10 @@ func parcours(ecran: Control) -> void:
 	await souris(origine + Vector2(place.x + 20, 10))
 	verifier(t.tri_colonne == "niveau" and t.tri_decroissant, "un clic sur Niveau classe du meilleur au moins bon")
 	mesures["tri_40_ms"] = t.duree_dernier_tri_ms()
-	var piliers: Array = t.lignes_visibles().filter(func(j: Dictionary): return int(j.fam) == 0).map(func(j: Dictionary): return int(j.rating))
+	# Le tri suit la lettre montrée par le staff, jamais le chiffre caché (24/11 et 04/12/2026).
+	var Notation = load("res://ui/notation_staff.gd")
+	var montre := func(j: Dictionary) -> float: return Notation.rang_tri(j, "rating", true)
+	var piliers: Array = t.lignes_visibles().filter(func(j: Dictionary): return int(j.fam) == 0).map(montre)
 	var attendus := piliers.duplicate(); attendus.sort(); attendus.reverse()
 	verifier(piliers == attendus, "les piliers sont classés par niveau dans leur ligne")
 	await souris(origine + Vector2(place.x + 20, 10))
@@ -101,7 +104,7 @@ func parcours(ecran: Control) -> void:
 	# Sans groupes.
 	var grouper: Button = ecran.find_child("GrouperParLigne", true, false)
 	grouper.pressed.emit(); await poser()
-	var tous: Array = t.lignes_visibles().map(func(j: Dictionary): return int(j.rating))
+	var tous: Array = t.lignes_visibles().map(montre)
 	attendus = tous.duplicate(); attendus.sort(); attendus.reverse()
 	verifier(tous == attendus, "sans groupes, tout l'effectif est classé par niveau")
 	await capture("socle-sans-groupes")
@@ -119,8 +122,19 @@ func parcours(ecran: Control) -> void:
 	verifier(t.lignes_visibles().size() > 0 and t.lignes_visibles().all(func(j: Dictionary): return int(j.fam) == 2), "recherche sans accent : « deuxieme » trouve les deuxièmes lignes")
 	champ.text = "zzzz"; champ.text_changed.emit("zzzz"); await poser()
 	verifier(t.lignes_visibles().is_empty(), "recherche sans résultat : liste vide et message")
+	verifier(t.message_vide == "Aucun joueur ne correspond à cette recherche.", "recherche sans résultat : message de recherche")
 	await capture("socle-recherche-vide")
 	champ.text = ""; champ.text_changed.emit(""); await poser()
+	# « À surveiller » sans personne : état vide rassurant (« Personne à surveiller cette semaine. »), pas un
+	# échec de recherche ; avec une recherche sans résultat, le message de recherche reste.
+	ecran.find_child("Filtre_suivi", true, false).pressed.emit(); await poser()
+	verifier(t.message_vide == "Personne à surveiller cette semaine.", "À surveiller sans recherche : message « Personne à surveiller cette semaine. »")
+	if t.lignes_visibles().is_empty(): await capture("socle-personne-a-surveiller")
+	champ.text = "zzzz"; champ.text_changed.emit("zzzz"); await poser()
+	verifier(t.lignes_visibles().is_empty() and t.message_vide == "Aucun joueur ne correspond à cette recherche.", "À surveiller + recherche sans résultat : message de recherche")
+	champ.text = ""; champ.text_changed.emit(""); await poser()
+	ecran.find_child("Filtre_tous", true, false).pressed.emit(); await poser()
+	verifier(t.lignes_visibles().size() == total, "filtre « Tous » rétabli après le contrôle de l'état vide")
 	verifier(t.lignes_visibles().size() == total, "recherche effacée : tout l'effectif revient")
 
 	# Souris : clic sur une ligne, molette.
@@ -128,7 +142,7 @@ func parcours(ecran: Control) -> void:
 	var premiere_ligne := origine + Vector2(120, J.px(J.ENTETE_H) + J.px(J.GROUPE_H) + J.px(J.LIGNE_H) * 1.5)
 	await souris(premiere_ligne)
 	verifier(app.selected_player == str(t.lignes_visibles()[1].id), "un clic sélectionne la ligne sous le pointeur")
-	verifier(ecran.find_child("CarteJoueur", true, false) != null, "la fiche de droite suit la sélection")
+	verifier(ecran.find_child("CarteJoueur", true, false) == null and ecran.find_child("FicheEffectif", true, false) == null, "plus de fiche à droite : le tableau prend toute la largeur")
 	await souris(premiere_ligne, MOUSE_BUTTON_WHEEL_DOWN)
 	verifier(t._defilement > 0, "la molette fait défiler la liste")
 	await souris(premiere_ligne, MOUSE_BUTTON_WHEEL_UP)

@@ -46,9 +46,9 @@ test('Monde : masse salariale, échéances, marge et prochaine rencontre disent 
    assert.ok(p,quand+' : la projection est détaillée');
    assert.equal(p.weeklyMargin,strategy.weeklyIncome-strategy.weeklyCosts);
    assert.equal(p.marginTotal,p.weeklyMargin*strategy.remainingWeeks);
-   assert.equal(p.cash+p.marginTotal+p.otherInflows,strategy.baseForecast,quand+' : trésorerie + marge courante + autres apports = trésorerie prévue');
-   assert.equal(p.forecast,strategy.budget.tresoreriePrevue,quand+' : même prévision que le budget de saison');
-   if(p.weeklyMargin<0&&strategy.baseForecast>strategy.cash)assert.ok(p.otherInflows>0,quand+' : marge négative et prévision en hausse supposent des apports hors marge courante (guichet, primes, soutien du propriétaire)');
+   assert.equal(p.cash+p.marginTotal+p.otherInflows,strategy.finPrevue,quand+' : trésorerie + marge courante + autres apports = trésorerie prévue');
+   assert.equal(p.forecast,strategy.previsionSaison?strategy.previsionSaison.fin:strategy.budget.tresoreriePrevue,quand+' : même prévision de saison que la courbe');
+   if(p.weeklyMargin<0&&strategy.finPrevue>strategy.cash)assert.ok(p.otherInflows>0,quand+' : marge négative et prévision en hausse supposent des apports hors marge courante (guichet, primes, soutien du propriétaire)');
 
    // 4. Prochaine rencontre : une seule définition, avant-saison comprise.
    const prochaine=model.calendar.filter(x=>!x.played).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id))[0];
@@ -100,11 +100,11 @@ test('Monde : le courrier du centre de formation donne l’effectif total, ident
  try{
   const m=settleClubMeetings(call('new_career',{mode:'world-champ',club:LYON}),call);
   const total=(m.decisions.development.academy||[]).length;
-  const lettre=m.messages.map(t=>/Le centre compte désormais (\d+) jeunes : (\d+) Crabos et (\d+) Espoirs/.exec(String(t.text||t))).find(Boolean);
+  const lettre=m.messages.map(t=>/Le centre compte désormais (\d+) jeunes : (\d+) Juniors et (\d+) Espoirs/.exec(String(t.text||t))).find(Boolean);
   if(lettre){
    assert.equal(Number(lettre[1]),total,'courrier = effectif de Formation');
-   assert.equal(Number(lettre[2])+Number(lettre[3]),total,'Crabos + Espoirs = effectif');
+   assert.equal(Number(lettre[2])+Number(lettre[3]),total,'Juniors + Espoirs = effectif');
   }
-  assert.ok(m.messages.every(t=>!/Effectif : \d+ Crabos/.test(String(t.text||t))),'plus de décompte partiel ambigu');
+  assert.ok(m.messages.every(t=>!/Effectif : \d+ Juniors/.test(String(t.text||t))),'plus de décompte partiel ambigu');
  }finally{call('shutdown');bridge.close?.();fs.rmSync(dir,{recursive:true,force:true});}
 });

@@ -8,14 +8,16 @@ extends RefCounted
 const T = preload("res://theme.gd")
 const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
 
-const FOND := Color("0b1012")
-const PANNEAU := Color("121a1c")
-const TRAIT := Color("232f2e")
-const IVOIRE := Color("f2ecdc")
-const FAIBLE := Color("7b8a84")
-const OR := Color("e0b35a")
-const VERT := Color("65b081")
-const ALERTE := Color("e2876f")
+const Charte = preload("res://ui/charte.gd")
+
+const FOND := Charte.NOIR_PANNEAU
+const PANNEAU := Charte.PANNEAU_2
+const TRAIT := Charte.FILET
+const IVOIRE := Charte.CREME
+const FAIBLE := Charte.IVOIRE_3
+const OR := Charte.DORE
+const VERT := Charte.VERT_CLAIR
+const ALERTE := Charte.ATTRIBUT_0
 const FATIGUE := 55.0
 const SURVEILLE := 70.0
 
@@ -25,8 +27,9 @@ class Teintes:
 	static func energie(v: float) -> Color:
 		return VERT if v >= SURVEILLE else (OR if v >= FATIGUE else ALERTE)
 
+	## Barème unique des notes de match (charte, 21/11/2026).
 	static func note(n: float) -> Color:
-		return VERT if n >= 7.0 else (OR if n >= 6.0 else ALERTE)
+		return Charte.couleur_note(n)
 
 ## Jauge d'énergie horizontale (0 à 100) avec la valeur à droite.
 class Jauge extends Control:
@@ -60,11 +63,12 @@ class Note extends Control:
 
 	func _draw() -> void:
 		var teinte: Color = Teintes.note(valeur)
-		draw_style_box(T.box(Color(teinte, 0.22), maxi(3, roundi(8.0 * densite))), Rect2(Vector2.ZERO, size))
+		# Pastille à la couleur de la note, chiffre écrit dedans (blanc sur le vert foncé, sombre sinon).
+		draw_style_box(Charte.style_pilule(teinte, Color(0, 0, 0, 0), 0, 0), Rect2(Vector2.ZERO, size))
 		var corps := roundi(maxf(12.0, 26.0 * densite))
 		var texte := ("%.1f" % valeur).replace(".", ",")
 		var largeur: float = CHIFFRES.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
-		draw_string(CHIFFRES, Vector2((size.x - largeur) * 0.5, size.y * 0.5 + corps * 0.36), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, teinte)
+		draw_string(CHIFFRES, Vector2((size.x - largeur) * 0.5, size.y * 0.5 + corps * 0.36), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Charte.encre_note(valeur))
 
 ## Données d'un joueur pour une ligne de Mon XV, bornées à l'entracte : énergie (condition),
 ## note et faits du moteur, carton et blessure montrés. Plaquages, mètres, essais, courses et passes

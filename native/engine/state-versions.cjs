@@ -25,15 +25,51 @@ const NONE = HEAVY;
 const except = (...keys) => Object.freeze(HEAVY.filter(key => !keys.includes(key)));
 const UNTOUCHED = Object.freeze({
   // Lectures et consultations.
-  snapshot: NONE, club_sheet: NONE, epcr_preview: NONE, competition_editor_preview: NONE,
-  club_preview: NONE, academy_groups_preview: NONE, interclub_negotiate: NONE, save: NONE,
+  snapshot: NONE, prets_sheet: NONE, club_sheet: NONE, match_sheet: NONE, national_xv: NONE, epcr_preview: NONE, competition_editor_preview: NONE,
+  club_preview: NONE, start_challenges: NONE, academy_groups_preview: NONE, interclub_negotiate: NONE, save: NONE,
   // Réglages, consignes, rendez-vous, causeries : sections légères seulement.
-  set_tactics: NONE, set_penalty_policy: NONE, set_collective_focus: NONE, set_opponent_level: NONE,
+  set_tactics: NONE, set_penalty_policy: NONE, set_consignes: NONE, appliquer_staff: NONE, set_role_direct: NONE, cri: NONE, file_arret: NONE, finisseurs_plan: NONE, finisseurs_direct: NONE, set_collective_focus: NONE, set_opponent_level: NONE,
+  // Postes visés du staff par service (staff-services.cjs) : S.staffServices seulement.
+  staff_services_target: NONE,
+  // Liste européenne validée (liste-europe.cjs) : S.listeEurope seulement.
+  epcr_validate: NONE,
   set_delegation: NONE, press_policy: NONE, club_follow: NONE, set_lineup: NONE, auto_lineup: NONE,
-  club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE,
+  set_intensite_auto: NONE,
+  club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE, match_incident_choice: NONE,
   manager_recruitment_watch: NONE, regen_shortlist: NONE,
+  // Joueur d'un autre club suivi depuis le marché entre clubs (interclub-market.cjs) : S.interclubSuivis seulement.
+  interclub_follow: NONE,
+  // Rallonge du conseil (budget-transferts.cjs) : budgetTransferts, confiance et nouvelles (sections légères).
+  transfer_budget_extension: NONE,
+  // Séance d'un jour remplacée (calendar-planning.cjs swapSession) : planning des entraînements (section légère).
+  calendar_session: NONE,
+  // Calendrier à deux lignes : même planning ; « suivre l'adjoint » règle aussi les charges des joueurs du club.
+  calendar_session_add: NONE, calendar_session_remove: NONE, calendar_session_move: NONE, calendar_week_copy: NONE, calendar_follow_assistant: except('clubs'),
+  // Ton donné à l'agent d'une piste (ton-agent.cjs) : section légère tonAgent seulement.
+  agent_ton: NONE, agent_question: NONE,
+  // Négociation donnant-donnant (nego-donnant.cjs) : S.negoDonnant et S.tonAgent (sections légères) ; nego_signer relit tout.
+  nego_ouvrir: NONE, nego_echange: NONE, nego_question: NONE, nego_rompre: NONE,
+  // Conversations (conversations.cjs) : S.conversations et le moral (sections légères) ; satisfaction du joueur et promesse
+  // de temps de jeu dans la section des clubs (joueur du club du manager seulement).
+  conversation_ouvrir: except('clubs'), conversation_dire: except('clubs'),
+  // Conversations avec le staff (conversations-staff.cjs) : l'ouverture n'écrit que S.conversationsStaff (section légère).
+  // conversation_staff_dire (absente : tout est relu) peut appliquer le conseil suivi (réunion, plan, protocole médical).
+  conversation_staff_ouvrir: NONE,
+  // Réunion du groupe (conversations-groupe.cjs) : l'ouverture n'écrit que S.conversationsGroupe (section légère).
+  // conversation_groupe_dire (absente : tout est relu) tient la réunion par le domaine des invitations (moral, cohésion).
+  conversation_groupe_ouvrir: NONE,
+  // Affaires de transfert (affaires-transferts.cjs) : S.affairesTransferts et S.tonAgent (sections légères) ; la signature relit tout.
+  // affaire_contrat d'un joueur libre crée l'affaire (section légère). affaire_signer (absent : tout est relu) couvre l'achat
+  // entre clubs (deux clubs, accords) et le joueur libre, signé par la logique de recruit (clubs, aiRoster, potentialEvolution).
+  // Concurrence (30/11/2026) : affaire_abandonner face à un rival en lice et affaire_surencherir perdue font passer le joueur
+  // chez le rival (clubs, accords IA) : absentes, tout est relu. Offre, demande acceptée et contrat ne font que poser le rival.
+  affaire_devis: NONE, affaire_devis_contrat: NONE, affaire_offre: NONE, affaire_accepter_demande: NONE, affaire_contrat: NONE,
   // Décisions sur les joueurs du club : la section des clubs est relue.
-  set_player_load: except('clubs'), set_development_focus: except('clubs'), training_plan: except('clubs'),
+  set_player_load: except('clubs'), meme_semaine: except('clubs'), appliquer_avis_kine: except('clubs'), set_development_focus: except('clubs'), training_plan: except('clubs'),
+  // Poste à apprendre (familiarite-poste.cjs) : un champ du joueur du club, appliqué aux prochaines séances.
+  set_position_learning: except('clubs'),
+  // Rôle choisi par le club (role-joueur.cjs) : un champ du joueur du club (p.roleId).
+  set_player_role: except('clubs'),
   staff_meeting: except('clubs'), relationship_conversation: except('clubs'), observe_player: except('clubs'),
   scout_mission: except('clubs'), extend_contract: except('clubs'), press_conference: except('clubs'),
   recruit: except('clubs', 'aiRoster', 'potentialEvolution'), league_detail_set: except('worldMode'),
@@ -54,12 +90,12 @@ function untouched(command, payload) {
 // du manager dans `clubs` (S.clubs[S.club], S.club inchangé). Les autres clubs (~13,8 Mo) ne sont alors pas
 // resérialisés ; le club du manager l'est, joueur par joueur et champ par champ (voir SOURCE, parties de la section des
 // clubs). Vérifié en mode vérification (les autres clubs sont relus et comparés).
-const OWN_CLUB = Object.freeze(new Set(['set_player_load', 'set_development_focus', 'training_plan', 'extend_contract', 'staff_meeting', 'observe_player', 'club_mail_reply']));
+const OWN_CLUB = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'training_plan', 'extend_contract', 'staff_meeting', 'observe_player', 'club_mail_reply', 'calendar_follow_assistant']));
 const ownClubOnly = command => OWN_CLUB.has(command);
 
 // Commandes sans effet sur la note et les qualités des joueurs, même si elles touchent la section des clubs (consigne de
 // charge, axe de progression : appliqués à la prochaine séance).
-const PLAYERS_STABLE = Object.freeze(new Set(['set_player_load', 'set_development_focus']));
+const PLAYERS_STABLE = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'calendar_follow_assistant']));
 
 // Commande sans effet sur aucune section lourde (clubs et centres compris), ou déclarée sans effet sur les qualités : la
 // note et les qualités des joueurs ne bougent pas ; la complétion des attributs détaillés n'a pas à relever leurs

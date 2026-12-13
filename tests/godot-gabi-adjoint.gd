@@ -82,19 +82,24 @@ func _composition() -> void:
 	var starters := {}
 	for assignment: Dictionary in slots:
 		if int(assignment.slot) < 15 and assignment.get("playerId") is String: starters[assignment.playerId] = true
-	# Poste où la doublure est la plus proche du titulaire (les notes suivent le niveau réel depuis le barème V2).
-	var notes := {}
-	for person: Dictionary in model.squad: notes[str(person.id)] = float(person.get("rating", 0))
+	# Poste où la doublure est la plus proche du titulaire, note AU POSTE (celle que Gabi compare, Avis._note_poste) :
+	# la note générale d'un pilier éligible en deuxième ligne ne dit rien de sa valeur à ce poste (barème V3).
+	var people := {}
+	for person: Dictionary in model.squad: people[str(person.id)] = person
 	var best_gap := -INF
 	for assignment: Dictionary in slots:
 		if int(assignment.slot) >= 15 or not assignment.get("playerId") is String: continue
+		var numero := _number(model, int(assignment.slot))
 		for id: Variant in assignment.get("eligibleIds", []):
-			if starters.has(str(id)): continue
-			var gap: float = notes.get(str(id), 0.0) - notes.get(str(assignment.playerId), 0.0)
+			if starters.has(str(id)) or not people.has(str(id)) or not people.has(str(assignment.playerId)): continue
+			var gap: float = Avis._note_poste(people[str(id)], numero) - Avis._note_poste(people[str(assignment.playerId)], numero)
 			if gap > best_gap: best_gap = gap; target = int(assignment.slot); candidate = str(id)
 	_check(target >= 0, "Composition : un poste a un remplaçant éligible")
 	if target < 0: return
 	var tired := model.duplicate(true)
+	# Les conditions sont changées à la main : l'alerte de fatigue du moteur, lue sur les vraies conditions d'après match,
+	# ne vaut plus (elle ferait garder la liste du staff sur le titulaire visé).
+	tired.selection.erase("fatigue")
 	var out_id := ""
 	for assignment: Dictionary in tired.selection.slots:
 		if int(assignment.slot) == target: out_id = str(assignment.playerId)
@@ -108,6 +113,9 @@ func _composition() -> void:
 	_check(changes.any(func(c: Dictionary) -> bool: return int(c.slot) == target), "Composition : le titulaire à 58 % est remplacé : " + str(advice.texte))
 	_check(str(advice.get("action", {}).get("libelle", "")) == "Suivre le conseil", "Composition : bouton « Suivre le conseil »")
 	_check(str(advice.texte).contains("58 %"), "Composition : l'argument cite la condition réelle : " + str(advice.texte))
+	# Note au poste en lettre (décision de Léo du 24/11/2026) : « vaut B au poste », jamais « vaut 72 au poste ».
+	var vaut := RegEx.create_from_string("vaut (que )?[0-9]")
+	_check(vaut.search(str(advice.texte)) == null and RegEx.create_from_string("vaut (que )?(E|D|C|B|A|S)").search(str(advice.texte)) != null, "Composition : note au poste citée en lettre, sans chiffre : " + str(advice.texte))
 	for change: Dictionary in changes:
 		_check(_valid_change(tired, change), "Composition : changement valide " + str(change))
 	_check(Avis.composition(tired) == advice, "Composition : conseil déterministe")
@@ -120,13 +128,29 @@ func _composition() -> void:
 		if str(person.id) == candidate: person.age = 19
 	var young_changes: Array = Avis.composition(young).get("action", {}).get("changements", [])
 	var gain := Avis.valeur(young, _player(young, candidate), _number(young, target)) - Avis.valeur(young, _player(young, out_id), _number(young, target))
+	# Le jeune peut être éligible à plusieurs postes (barème V3 : notes au poste distinctes) : la règle se vérifie à chaque
+	# poste où il est proposé, contre le titulaire qu'il remplace, pas seulement au poste visé ci-dessus.
 	if gain < Avis.SEUIL_JEUNE:
-		_check(not young_changes.any(func(c: Dictionary) -> bool: return str(c.playerId) == candidate), "Composition : un jeune de 19 ans n'est pas lancé pour un petit écart")
+		_check(not young_changes.any(func(c: Dictionary) -> bool: return int(c.slot) == target and str(c.playerId) == candidate), "Composition : un jeune de 19 ans n'est pas lancé pour un petit écart")
+	for change: Dictionary in young_changes:
+		if str(change.playerId) != candidate: continue
+		var numero := _number(young, int(change.slot))
+		var ecart := Avis.valeur(young, _player(young, candidate), numero) - Avis.valeur(young, _player(young, str(change.get("sortant", ""))), numero)
+		_check(ecart >= Avis.SEUIL_JEUNE, "Composition : un jeune de 19 ans n'est lancé que pour un écart d'au moins %s (poste %d : %s)" % [Avis.SEUIL_JEUNE, numero, ecart])
 	# Un blessé n'est jamais proposé.
 	var injured := tired.duplicate(true)
 	for person: Dictionary in injured.squad:
 		if str(person.id) == candidate: person.injury = 3
 	_check(not Avis.composition(injured).get("action", {}).get("changements", []).any(func(c: Dictionary) -> bool: return str(c.playerId) == candidate), "Composition : jamais un blessé")
+	# Liste du moteur (selection.slots[].mieuxIds) : Gabi ne propose au maillot que ceux que le staff place devant le titulaire.
+	var tenu := tired.duplicate(true)
+	for assignment: Dictionary in tenu.selection.slots:
+		if int(assignment.slot) < 15: assignment.mieuxIds = []
+	tenu.selection.fatigue = {"threshold": 70, "count": 1, "starters": [{"slot": target, "playerId": out_id, "condition": 58}], "changes": []}
+	var libre := tenu.duplicate(true)
+	for assignment: Dictionary in libre.selection.slots: assignment.erase("mieuxIds")
+	_check(not Avis.composition(libre).get("action", {}).get("changements", []).is_empty(), "Composition : montage, un changement sans la liste du moteur")
+	_check(Avis.composition(tenu).get("action", {}).is_empty(), "Composition : jamais contre la liste du staff : " + str(Avis.composition(tenu).texte))
 
 ## Jour de match, feuille perfectible : la bulle de Gabi au Bureau (« Ton avis, Gabi ? », fil du bandeau) donne le même
 ## conseil précis que le carnet de la semaine (une seule source : Avis.conseil_jour_de_match), avec « Suivre le conseil » ;
@@ -196,6 +220,12 @@ func _recrutement() -> void:
 		if player.get("knowledge", {}).get("stage", "") == "unobserved": hidden = player.duplicate(true); break
 	_check(not hidden.is_empty(), "Recrutement : un joueur non observé sur le marché")
 	if not hidden.is_empty():
+		# Option « Précises » (défaut, #1299, décision de Léo du 25/11) : le moteur publie knowledge.exact pour les autres
+		# clubs, mais ni Niveau ni fourchette pour un joueur jamais observé : Gabi ne sait toujours rien de lui.
+		var precis := Avis.recrutement(model, hidden)
+		_check(str(precis.action.get("verdict", "")) == "a_suivre" and str(precis.texte).contains("jamais vu"), "Recrutement : non observé (Précises) -> à observer : " + str(precis.texte))
+		# Option « En fourchette » : aucune valeur exacte d'un autre club ; une note glissée dans les données reste cachée.
+		hidden.knowledge.erase("exact")
 		hidden.rating = 97
 		hidden.potential = 99
 		hidden.ratingRange = {"min": 95, "max": 99}

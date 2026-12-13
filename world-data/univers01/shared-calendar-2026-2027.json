@@ -19,77 +19,77 @@
   },
   "events": [
     {
-      "competition": "PRO D2",
+      "competition": "ACCESSION FRANÇAISE",
       "type": "round1",
       "start": "2026-08-27",
       "end": "2026-08-28",
       "status": "official"
     },
     {
-      "competition": "TOP 14",
+      "competition": "ÉLITE FRANÇAISE",
       "type": "round1",
       "start": "2026-09-05",
       "end": "2026-09-06",
       "status": "official"
     },
     {
-      "competition": "PRO D2",
+      "competition": "ACCESSION FRANÇAISE",
       "type": "regularEnd",
       "start": "2027-05-13",
       "end": "2027-05-14",
       "status": "official"
     },
     {
-      "competition": "PRO D2",
+      "competition": "ACCESSION FRANÇAISE",
       "type": "playoffBarrage",
       "start": "2027-05-20",
       "end": "2027-05-23",
       "status": "official"
     },
     {
-      "competition": "PRO D2",
+      "competition": "ACCESSION FRANÇAISE",
       "type": "playoffSemiFinal",
       "start": "2027-05-27",
       "end": "2027-05-30",
       "status": "official"
     },
     {
-      "competition": "PRO D2",
+      "competition": "ACCESSION FRANÇAISE",
       "type": "final",
       "start": "2027-06-04",
       "end": "2027-06-06",
       "status": "official-weekend"
     },
     {
-      "competition": "TOP 14",
+      "competition": "ÉLITE FRANÇAISE",
       "type": "regularEnd",
       "start": "2027-06-05",
       "end": "2027-06-06",
       "status": "official-weekend"
     },
     {
-      "competition": "TOP 14",
+      "competition": "ÉLITE FRANÇAISE",
       "type": "playoffBarrage",
       "start": "2027-06-12",
       "end": "2027-06-13",
       "status": "official-weekend"
     },
     {
-      "competition": "TOP 14",
+      "competition": "ÉLITE FRANÇAISE",
       "type": "playoffSemiFinal",
       "start": "2027-06-19",
       "end": "2027-06-20",
       "status": "official-weekend"
     },
     {
-      "competition": "TOP 14",
+      "competition": "ÉLITE FRANÇAISE",
       "type": "final",
       "start": "2027-06-26",
       "end": "2027-06-26",
       "status": "official"
     },
     {
-      "competition": "PRO D2",
+      "competition": "ACCESSION FRANÇAISE",
       "type": "accessMatchTop14",
       "start": "2027-06-12",
       "end": "2027-06-13",

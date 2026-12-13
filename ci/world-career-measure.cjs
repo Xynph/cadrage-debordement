@@ -99,13 +99,16 @@ function resultatsParLigue(s){
   for(const [cle,v] of [['recettes',k.recettes],['charges',k.charges],['masse',k.masse],['investissement',k.investissement??0],['fraisMatch',k.fraisMatch??0],['dividende',k.dividende??0],['reserve',k.reserve??0],
    ['horsBudget',c.cash-k.depart-(k.recettes-k.charges)]])l.detail[cle].push(v/1e6);
   if(Number.isFinite(jeunes))l.detail.centre.push(jeunes);
-  const resultat=(c.cash+prime-amende-k.depart)/1e6,exploitation=(k.recettes+prime-k.charges-amende)/1e6;
+  const resultat=(c.cash+prime-amende-k.depart+(k.rembourse??0))/1e6,exploitation=(k.recettes+prime-k.charges-amende)/1e6;
   l.clubs++;if(resultat<0)l.enPerte++;if(exploitation<0)l.exploitationEnPerte++;
   // Club arrivé d'une autre division cette saison (promu ou relégué) : son résultat et sa caisse, pour voir s'il survit.
   const origine=depuis(c.id);if(origine&&origine!==lg)(l.arrivants??=[]).push({id:c.id,depuis:origine,resultat:round(resultat),caisse:round(c.cash/1e6),masse:round(k.masse/1e6),recettes:round(k.recettes/1e6)});
   // Santé financière (club-finance-health.cjs) et propriétaire : comptés par championnat ; aide de la ligue aux relégués.
   if(clubHealth){const e=clubHealth.etiquette({tresorerie:c.cash,depart:k.depart,reserve:k.reserve,dette:s.worldManagement?.clubInfo?.[c.id]?.debt||0});l.sante??={fragile:0,correcte:0,saine:0,riche:0};if(e)l.sante[e]++;}
-  (l.proprietaires??={})[k.type]=(l.proprietaires[k.type]??0)+1;if(k.aideRelegation>0)(l.aides??=[]).push({id:c.id,aide:round(k.aideRelegation/1e6),resultat:round(resultat)});
+  (l.proprietaires??={})[k.type]=(l.proprietaires[k.type]??0)+1;
+  // Prêts de l'actionnaire (club-owner.cjs) : encours, et prêts accordés à la clôture de la saison précédente ; changements de propriétaire de la saison.
+  const pret=s.pretsActionnaires?.[c.id];if(pret?.restant>0){l.prets=(l.prets??0)+1;if(pret.saison===b.saison-1)l.pretsNouveaux=(l.pretsNouveaux??0)+1;(l.encours??=[]).push(round(pret.restant/1e6));}
+  for(const x of s.proprietaires?.historique||[])if(x.id===c.id&&x.saison===s.season)(l.changements??=[]).push(x.de+'→'+x.vers+' ('+x.raison+')');if(k.aideRelegation>0)(l.aides??=[]).push({id:c.id,aide:round(k.aideRelegation/1e6),resultat:round(resultat)});
   l.resultats.push(resultat);l.exploitations.push(exploitation);l.caisses.push(c.cash/1e6);if(k.recettes>0)l.masseSurRecettes.push(k.masse/(k.recettes+prime));
  }
  return Object.fromEntries(Object.entries(out).map(([lg,l])=>[lg,{clubs:l.clubs,enPerte:l.enPerte,exploitationEnPerte:l.exploitationEnPerte,
@@ -116,7 +119,7 @@ function resultatsParLigue(s){
   resultatMedian:round(median(l.resultats)),resultatMin:round(Math.min(...l.resultats)),resultatMax:round(Math.max(...l.resultats)),
   exploitationMediane:round(median(l.exploitations)),caisseMediane:round(median(l.caisses)),caisseMax:round(Math.max(...l.caisses)),masseSurRecettes:round(median(l.masseSurRecettes)),
   medianes:Object.fromEntries(Object.entries(l.detail).filter(([,v])=>v.length).map(([cle,v])=>[cle,round(median(v))])),...(l.arrivants?{arrivants:l.arrivants}:{}),
-  ...(l.sante?{sante:l.sante}:{}),...(l.proprietaires?{proprietaires:l.proprietaires}:{}),...(l.aides?{aides:l.aides}:{})}]));
+  ...(l.sante?{sante:l.sante}:{}),...(l.prets?{prets:l.prets,pretsNouveaux:l.pretsNouveaux??0,encours:l.encours}:{}),...(l.changements?{changements:l.changements}:{}),...(l.proprietaires?{proprietaires:l.proprietaires}:{}),...(l.aides?{aides:l.aides}:{})}]));
 }
 function observe(label,s,storeText,profileBytes,exportResult,events,elapsedMs){
  const leagues={};
@@ -159,6 +162,8 @@ function run(o){
  const capture=label=>{
   const {text,bytes}=state(),s=JSON.parse(text);track(s);ledger(s);s.__ledger=ledgerSum;ledgerSum={};
   let exp=null;const t=Date.now();if(label.startsWith('end-')||label==='after-S'+o.seasons)try{const r=bridge.handle({id:++serial,command:'export',payload:{}});exp=r.ok?{ok:true,bytes:Buffer.byteLength(r.model.meta.exportText),ms:Date.now()-t}:{ok:false,error:r.error};}catch(e){exp={ok:false,error:String(e.message)};}
+  // Objectif de classement du président (calendrier du conseil) : fixé à la création, revu en fin de saison, refixé à la suivante.
+  console.log('PRESIDENT '+JSON.stringify({label,saison:s.season,objectifs:(s.nativeBoardCalendar?.objectives||[]).map(o=>[o.id,o.target,o.status]),confiance:s.nativeBoardCalendar?.trust??null}));
   const row=observe(label,s,text,bytes,exp,counts,Date.now()-started);counts={};
   const now=placements(s);row.movements=movements(prevPlaces,now);prevPlaces=now;report.observations.push(row);
   console.log(JSON.stringify({label,elapsed:Math.round(row.elapsedMs/1000),stateMB:round(row.stateBytes/1048576),export:!exp?null:exp.ok?round(exp.bytes/1048576):exp.error,elite:row.byLeague.elite,events:row.events,strategies:row.directions?.strategies}));
@@ -176,6 +181,15 @@ function run(o){
     desk:desk?{decisions:(desk.decisions||[]).length,prolonges:lots.reduce((n,l)=>n+(l.prolonges?.length||0),0),arrivees:lots.reduce((n,l)=>n+(l.recrues?.length||0),0)}:null}));
   }
   console.log('INV '+JSON.stringify({label,...row.investissements}));
+  // Règles financières françaises (a2r.cjs, president-reprise.cjs) : décisions de l'A2R et interventions du président
+  // de la saison, par championnat, et ce que le club joué en a reçu (doit rester rare).
+  if(label.startsWith('end-')){
+   const regles={};
+   for(const [k,v] of Object.entries(s.clubDirections?.tally||{})){const [saison,lg,kind]=k.split('|');if(saison===String(s.season)&&/^(a2r|president):/.test(kind||''))(regles[kind]??={})[lg]=v;}
+   const mails=(s.clubMail?.mails||[]).filter(m=>/^(a2r_|reprise_president)/.test(m.type)).map(m=>({type:m.type,date:m.date,choix:m.choice}));
+   row.regles={season:s.season,audition:s.a2r?{saison:s.a2r.saison,date:s.a2r.date,examens:s.a2r.examens||null,niveaux:Object.fromEntries(Object.entries(s.a2r.decisions||{}).map(([id,d])=>[id,d.initial+'>'+d.niveau]))}:null,compteurs:regles,user:{a2r:s.a2r?.decisions?.[s.club]??null,president:s.presidentReprise?.clubs?.[s.club]??null,mails}};
+   console.log('REGLES '+JSON.stringify({label,...row.regles}));
+  }
   if(label.startsWith('end-')){row.resultatsParLigue=resultatsParLigue(s);console.log('LIGUES '+JSON.stringify({label,ligues:row.resultatsParLigue}));}
   if(o.keep){fs.mkdirSync(o.keep,{recursive:true});fs.copyFileSync(profile,path.join(o.keep,label+'.json'));}
   save();

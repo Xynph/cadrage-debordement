@@ -1,6 +1,6 @@
 extends Control
 ## XV type : « XV de la journée » (note du match) et « XV de la saison » (moyenne de la saison
-## régulière) d'un championnat, en carte à partager façon visuel hebdomadaire du Top 14 : un terrain
+## régulière) d'un championnat, en carte à partager façon visuel hebdomadaire de l’élite française : un terrain
 ## vu de dessus, quinze joueurs en formation de rugby, chacun sur sa carte aux couleurs de son club
 ## (portrait, numéro, nom, écusson, note). Données du moteur (clubLife.matchNotes.equipeType, notes de
 ## match déterministes) ; rien n'est tiré ici. Écussons et portraits passent par G.crest / G.portrait :
@@ -8,6 +8,7 @@ extends Control
 ## Ouverture : equipe_type_view.ouvrir(app, championnat, mode) depuis l'actualité et Compétitions.
 
 const Tableau = preload("res://ui/contextual/match_tableau_widgets.gd")
+const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const Notes = preload("res://ui/notes_match.gd")
 
@@ -182,7 +183,7 @@ func _boite(parent: Control, zone: Rect2, couleur: Color, rayon := 8, bord := Co
 	if epaisseur > 0:
 		s.border_color = bord
 		s.set_border_width_all(epaisseur)
-	p.add_theme_stylebox_override("panel", s)
+	p.add_theme_stylebox_override("panel", Charte.ombrer(s))
 	p.position = zone.position
 	p.size = zone.size
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -518,7 +519,7 @@ func _entraineur(equipe: Dictionary) -> void:
 		return
 	var cadre := _boite(scene, zone, PANNEAU, 14, Tableau.OR, 2)
 	cadre.name = "EquipeTypeBas"
-	_texte(cadre, Rect2(18, 10, 372, 30), "ENTRAÎNEUR DE LA JOURNÉE", 24, Tableau.OR, HORIZONTAL_ALIGNMENT_LEFT, Tableau.CHIFFRES)
+	_texte(cadre, Rect2(18, 10, 372, 30), preload("res://ui/accord_manager.gd").a(app.model, "ENTRAÎNEUR DE LA JOURNÉE", "ENTRAÎNEUSE DE LA JOURNÉE") if equipe.get("entraineur") is Dictionary and bool(equipe.entraineur.get("manager", false)) else "ENTRAÎNEUR DE LA JOURNÉE", 24, Tableau.OR, HORIZONTAL_ALIGNMENT_LEFT, Tableau.CHIFFRES)
 	var coach: Variant = equipe.get("entraineur")
 	if not coach is Dictionary:
 		_paragraphe(cadre, Rect2(18, 46, 372, 80), "Pas d'entraîneur de la journée (aucune victoire).", 21, Tableau.FAIBLE, HORIZONTAL_ALIGNMENT_LEFT)
@@ -565,15 +566,18 @@ func _legende(zone: Rect2) -> void:
 	cadre.name = "EquipeTypeLegende"
 	_texte(cadre, Rect2(16, 8, 372, 28), "LIRE LE XV", 21, Tableau.FAIBLE, HORIZONTAL_ALIGNMENT_LEFT, Tableau.CHIFFRES)
 	var y := 44.0
-	for exemple: Array in [[7.5, "7 et plus"], [6.5, "6 à 6,9"], [5.5, "sous 6"]]:
+	# Barème unique des notes de match (charte, 21/11/2026) : cinq paliers, sur deux rangées.
+	var exemples: Array = [[7.5, "7,5 et +"], [7.0, "7 à 7,4"], [6.5, "6,5 à 6,9"], [6.0, "6 à 6,4"], [5.5, "sous 6"]]
+	for k in exemples.size():
+		var exemple: Array = exemples[k]
 		var n := Tableau.Note.new()
 		n.valeur = exemple[0]
 		n.densite = 0.75
-		n.position = Vector2(16 + [0, 124, 248][[7.5, 6.5, 5.5].find(exemple[0])], y)
+		n.position = Vector2(16 + (k % 3) * 124, y + (k / 3) * 32)
 		n.size = Vector2(44, 26)
 		cadre.add_child(n)
-		_texte(cadre, Rect2(n.position.x + 50, y, 76, 26), exemple[1], 16, Color("a9b5ae"))
-	y += 40
+		_texte(cadre, Rect2(n.position.x + 50, n.position.y, 76, 26), exemple[1], 16, Color("a9b5ae"))
+	y += 72
 	_boite(cadre, Rect2(16, y + 3, 40, 26), Color.TRANSPARENT, 6, Tableau.OR, 3)
 	_texte(cadre, Rect2(68, y, 320, 32), "Joueur de la journée" if mode == "journee" else "Meilleure moyenne", 18, Tableau.IVOIRE)
 	y += 40
@@ -591,7 +595,7 @@ func _bouton(nom: String, zone: Rect2, texte: String, actif: bool, rappel: Calla
 	var b := Button.new()
 	b.name = nom
 	b.text = texte
-	# Un nom de championnat long (« Japan Rugby League One · Division 1 ») ne doit pas élargir le bouton
+	# Un nom de championnat long (« Élite japonaise · Division 1 ») ne doit pas élargir le bouton
 	# au-delà de la colonne ni sortir de l'écran : texte tronqué (…), nom complet en infobulle.
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

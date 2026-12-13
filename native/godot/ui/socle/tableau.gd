@@ -23,9 +23,12 @@ signal tri_change(colonne: String, decroissant: bool)
 signal contenu_change(visibles: int, total: int)
 
 const J = preload("res://ui/socle/jetons.gd")
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 
 var colonnes: Array = []
 var cle := "id"
+## Départage à valeur égale (04/12/2026) : Callable(ligne) -> texte AFFICHÉ (le nom) ; l'identifiant ne sert qu'ensuite.
+var depart := Callable()
 var tri_colonne := ""
 var tri_decroissant := false
 var groupe_de := Callable()
@@ -33,6 +36,8 @@ var entete_groupe := Callable()
 var ordre_groupes: Array = []
 var choisie := ""
 var message_vide := "Aucune ligne ne correspond."
+## Couleur du club : liseré de la ligne survolée (ui/survol_ligne.gd).
+var accent := J.TEXTE
 
 var _source: Array = []
 var _filtre := Callable()
@@ -41,6 +46,10 @@ var _lignes: Array = []
 var _hauteur := 0.0
 var _defilement := 0.0
 var _survol := -1
+## Ligne enfoncée (bouton gauche tenu) : même retour que l'appui d'une tuile (ui/survol_ligne.gd).
+var _appui := -1
+## Vrai quand la dernière action dans le tableau vient du clavier : la ligne choisie reçoit alors un contour discret.
+var _clavier := false
 var _places: Array = []
 var _vignettes: Dictionary = {}
 var _zone: Zone
@@ -53,8 +62,9 @@ class Zone extends Control:
 	func _gui_input(event: InputEvent) -> void: tableau._entree_zone(event)
 	func _get_tooltip(at: Vector2) -> String: return tableau._infobulle(at)
 	func _notification(what: int) -> void:
-		if what == NOTIFICATION_MOUSE_EXIT and tableau._survol != -1:
+		if what == NOTIFICATION_MOUSE_EXIT and (tableau._survol != -1 or tableau._appui != -1):
 			tableau._survol = -1
+			tableau._appui = -1
 			queue_redraw()
 
 func _init() -> void:
@@ -65,6 +75,8 @@ func _init() -> void:
 	_zone.name = "Lignes"
 	_zone.clip_contents = true
 	_zone.mouse_filter = Control.MOUSE_FILTER_STOP
+	_zone.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	add_to_group("survol_tableau")
 	add_child(_zone)
 	_barre = VScrollBar.new()
 	_barre.name = "Defilement"
@@ -77,8 +89,8 @@ func _init() -> void:
 		_zone.queue_redraw())
 	add_child(_barre)
 	resized.connect(_disposer)
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
+	focus_entered.connect(func(): queue_redraw(); _zone.queue_redraw())
+	focus_exited.connect(func(): queue_redraw(); _zone.queue_redraw())
 
 # ---------------------------------------------------------------- données
 
@@ -125,6 +137,7 @@ func _ordonner(lignes: Array) -> Array:
 	for i in lignes.size():
 		var v: Variant = valeur.call(lignes[i])
 		var id := str(lignes[i].get(cle, ""))
+		if depart.is_valid(): id = J.plier(depart.call(lignes[i])) + "" + id
 		if v == null or (v is String and v.is_empty()): inconnus.append([id, i])
 		elif v is int or v is float: connus.append([float(v), id, i])
 		else: connus.append([J.plier(v), id, i])
@@ -246,7 +259,7 @@ func _placer_vignettes() -> void:
 	var vues: Dictionary = {}
 	if not place.is_empty():
 		var creer: Callable = place.colonne.vignette
-		var diametre := float(J.px(J.LIGNE_H - 9))
+		var diametre := float(J.px(J.LIGNE_H - 6))
 		for element: Dictionary in _elements:
 			if element.groupe: continue
 			var haut: float = element.y - _defilement
@@ -288,28 +301,30 @@ func _draw() -> void:
 		var colonne: Dictionary = place.colonne
 		var actif: bool = colonne.id == tri_colonne
 		var rect := Rect2(place.x, 0, place.l, h_entete - J.px(6))
-		var couleur := J.TEXTE if actif else J.TEXTE_FAIBLE
-		var titre := str(colonne.get("titre", ""))
-		var largeur_titre := J.CORPS.get_string_size(titre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+		# En-têtes : capitales Barlow Condensed SemiBold IVOIRE_3 ; colonne triée en doré + flèche (charte §7.1).
+		var couleur := J.Charte.OR if actif else J.TEXTE_FAIBLE
+		var titre := str(colonne.get("titre", "")).to_upper()
+		var largeur_titre := J.TITRE.get_string_size(titre, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 		var a_droite: bool = colonne.get("align", HORIZONTAL_ALIGNMENT_LEFT) == HORIZONTAL_ALIGNMENT_RIGHT
 		var fleche := float(J.px(12)) if actif else 0.0
 		if a_droite: rect.size.x -= fleche
-		_ecrire(self, J.CORPS, taille, titre, rect, couleur, colonne.get("align", HORIZONTAL_ALIGNMENT_LEFT))
+		_ecrire(self, J.TITRE, taille, titre, rect, couleur, colonne.get("align", HORIZONTAL_ALIGNMENT_LEFT))
 		if actif:
 			var cx := (rect.end.x + J.px(7)) if a_droite else minf(place.x + largeur_titre + J.px(9), place.x + place.l - J.px(5))
 			var cy := rect.position.y + rect.size.y / 2.0
 			var d := float(J.px(4))
 			var points := PackedVector2Array([Vector2(cx - d, cy - d * 0.6), Vector2(cx + d, cy - d * 0.6), Vector2(cx, cy + d * 0.8)]) if tri_decroissant else PackedVector2Array([Vector2(cx - d, cy + d * 0.6), Vector2(cx + d, cy + d * 0.6), Vector2(cx, cy - d * 0.8)])
-			draw_colored_polygon(points, J.OR)
+			draw_colored_polygon(points, J.Charte.OR)
 	draw_rect(Rect2(0, h_entete - 1, _zone.size.x, 1), J.TRAIT)
 	if has_focus():
-		draw_rect(Rect2(0, h_entete - 1, _zone.size.x, maxi(1, J.px(1.5))), J.OR)
+		draw_rect(Rect2(0, h_entete - 1, _zone.size.x, maxi(1, J.px(1.5))), J.FOCUS)
 
 func _dessiner_lignes(zone: Control) -> void:
 	if _lignes.is_empty():
 		_ecrire(zone, J.CORPS, J.px(J.T_CORPS), message_vide, Rect2(0, J.px(J.E4), zone.size.x, J.px(J.LIGNE_H)), J.TEXTE_DOUX)
 		return
-	var taille := J.px(J.T_CORPS)
+	if SurvolLigne.simulation_rang >= 0 and _survol < 0: _survol = _rang_simule(SurvolLigne.simulation_rang)
+	var taille := J.px(J.T_CELLULE)
 	var gras := J.corps_gras()
 	for element: Dictionary in _elements:
 		var haut: float = element.y - _defilement
@@ -324,16 +339,18 @@ func _dessiner_lignes(zone: Control) -> void:
 			zone.draw_rect(Rect2(0, haut + element.h - 1, zone.size.x, 1), J.TRAIT)
 			continue
 		var ligne: Dictionary = element.ligne
-		var est_choisie := str(ligne.get(cle, "")) == choisie
-		if est_choisie or element.rang == _survol:
-			zone.draw_style_box(J.boite(J.CHOIX if est_choisie else J.SURVOL, 6), Rect2(-J.px(2), haut + 1, zone.size.x + J.px(2), element.h - 2))
-		else:
-			zone.draw_rect(Rect2(0, haut + element.h - 1, zone.size.x, 1), Color(J.TRAIT, 0.55))
+		# Filet entre les lignes ; survol : composant commun ui/survol_ligne.gd (bande + liseré club). La ligne choisie
+		# n'est jamais colorée (décision de Léo : pas de vert de sélection dans les listes).
+		zone.draw_rect(Rect2(0, haut + element.h - 1, zone.size.x, 1), J.TRAIT)
+		SurvolLigne.rayer(zone, Rect2(0, haut, zone.size.x, element.h - 1), int(element.rang), J.echelle, J.RAYON_PETIT)
+		SurvolLigne.dessiner(zone, Rect2(0, haut, zone.size.x, element.h - 1), element.rang == _survol, accent, J.echelle, J.RAYON_PETIT, 0.0, element.rang == _appui)
+		if _clavier and has_focus() and str(ligne.get(cle, "")) == choisie:
+			zone.draw_style_box(SurvolLigne.style_focus(J.RAYON_PETIT), Rect2(0, haut, zone.size.x, element.h - 1))
 		for place: Dictionary in _places:
 			var colonne: Dictionary = place.colonne
 			var rect := Rect2(place.x, haut, place.l, element.h)
 			if colonne.has("vignette"):
-				var retrait := float(J.px(J.LIGNE_H - 9 + J.E3))
+				var retrait := float(J.px(J.LIGNE_H - 6 + J.E3))
 				rect.position.x += retrait
 				rect.size.x -= retrait
 			if colonne.has("dessin"):
@@ -380,13 +397,19 @@ func _entree_zone(event: InputEvent) -> void:
 		if rang != _survol:
 			_survol = rang
 			_zone.queue_redraw()
+	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _appui != -1:
+		_appui = -1
+		_zone.queue_redraw()
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN: _defiler(J.px(J.LIGNE_H) * 3.0); _zone.accept_event()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: _defiler(-J.px(J.LIGNE_H) * 3.0); _zone.accept_event()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
+			_clavier = false
 			grab_focus()
 			var element := _element_sous(event.position.y)
 			if element.is_empty() or element.groupe: return
+			_appui = int(element.rang)
+			_zone.queue_redraw()
 			_choisir_rang(int(element.rang), false)
 			if event.double_click: ligne_activee.emit(element.ligne)
 			_zone.accept_event()
@@ -426,6 +449,7 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 				return
 	elif event is InputEventKey and event.pressed:
+		_clavier = true
 		var page := maxi(1, int(_zone.size.y / J.px(J.LIGNE_H)) - 1)
 		var rang := _rang_choisi()
 		match event.keycode:
@@ -443,3 +467,18 @@ func _get_tooltip(at: Vector2) -> String:
 		if at.x >= place.x and at.x < place.x + place.l and at.y < J.px(J.ENTETE_H):
 			return str(place.colonne.get("aide", ""))
 	return ""
+
+## Captures et suites (ui/survol_ligne.gd, simuler) : survole la n-ième ligne visible.
+func simuler_survol(n: int) -> void:
+	_survol = _rang_simule(n)
+	# Captures : la ligne 6 est montrée enfoncée.
+	_appui = _rang_simule(5) if SurvolLigne.simulation_appui else -1
+	_zone.queue_redraw()
+
+func _rang_simule(n: int) -> int:
+	var vus := 0
+	for element: Dictionary in _elements:
+		if element.groupe or element.y < _defilement: continue
+		if vus == n: return int(element.rang)
+		vus += 1
+	return -1

@@ -34,6 +34,13 @@ func wait_engine() -> void:
 	check(not app.waiting and app.bridge.last_response_ok, "Vraie réponse du moteur : " + str(app.last_error))
 	await settle()
 
+# Écran posé et moteur au repos : un clic arrivé pendant une réponse est ignoré par l’avant-match (machine de CI lente).
+func au_repos() -> void:
+	await settle(40)
+	var deadline := Time.get_ticks_msec() + 180000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
+
 func capture(name: String) -> void:
 	await settle(16)
 	if DisplayServer.get_name() == "headless" or capture_prefix.is_empty(): return
@@ -73,48 +80,53 @@ func run() -> void:
 	check(P.reduced_bench_number(app.model) == 17, "Le match à 22 reste offert (n° 17)")
 	if offre.is_empty(): fin(); return
 	var propose: Dictionary = offre.slots[0].candidates[0]
-	var attendu := "Appeler un espoir : " + Espoir.describe(propose)
+	var attendu := "Appeler un espoir : " + Espoir.describe(propose, app.model)
+	# Note au poste en lettre (décision de Léo du 24/11/2026) : jamais le chiffre du moteur.
+	check(attendu.ends_with(" au poste") and not attendu.contains("note %d" % int(propose.get("note", -1))) and not attendu.contains(", note "), "Espoir : note au poste en lettre, sans chiffre : " + attendu)
 	print("ESPOIR proposé : ", attendu)
 
 	# 1. Écran Match : les deux choix, défaut sur l'espoir.
 	app._navigate("Match")
-	await settle(40)
-	var statut := ""
-	for node: Node in app.find_children("*", "Label", true, false):
-		var l := node as Label
-		if l != null and l.is_visible_in_tree() and l.text.begins_with("FEUILLE INCOMPLÈTE"): statut = l.text
-	check(statut != "", "La carte Match annonce la feuille incomplète")
+	await au_repos()
+	var statut := app.find_child("MatchOpenSheetStatus", true, false) as Button
+	check(statut != null and statut.is_visible_in_tree() and statut.text.begins_with("Feuille incomplète"), "L'avant-match annonce la feuille incomplète")
 	var coup := bouton_texte("COUP D'ENVOI")
 	check(coup != null and not coup.disabled, "Bouton « COUP D'ENVOI » actif (feuille incomplète)")
 	if coup == null: fin(); return
 	coup.pressed.emit()
 	await settle(30)
-	var fenetre := app.get_node_or_null("FeuilleIncompleteDialog") as ConfirmationDialog
-	check(fenetre != null and fenetre.visible, "La fenêtre « Feuille incomplète » s'ouvre")
-	if fenetre == null: fin(); return
-	var choix_espoir := fenetre.find_child("FeuilleChoix_espoir0", true, false) as CheckBox
-	var choix_22 := fenetre.find_child("FeuilleChoix_a22", true, false) as CheckBox
+	# Plus de fenêtre : sous-page de l'avant-match (décision de Léo du 19/11/2026).
+	check(app.get_node_or_null("FeuilleIncompleteDialog") == null, "Aucune fenêtre au coup d'envoi")
+	var page := app.find_child("FeuilleIncompletePage", true, false) as Control
+	check(page != null and page.is_visible_in_tree(), "La page « Feuille incomplète » s'ouvre (route %s, attente %s)" % [app.route, app.waiting])
+	if page == null: fin(); return
+	var choix_espoir := page.find_child("FeuilleChoix_espoir0", true, false) as CheckBox
+	var choix_22 := page.find_child("FeuilleChoix_a22", true, false) as CheckBox
 	check(choix_espoir != null and choix_espoir.button_pressed, "« Appeler un espoir » coché par défaut")
 	check(choix_espoir != null and choix_espoir.text.begins_with(attendu), "Libellé : nom, âge, poste, note : " + (choix_espoir.text if choix_espoir != null else ""))
 	check(choix_22 != null and choix_22.text == "Jouer à 22" and not choix_22.button_pressed, "« Jouer à 22 » proposé en second")
 	await capture("feuille-espoir")
-	fenetre.get_cancel_button().pressed.emit()
+	(page.find_child("FeuilleIncompleteCancel", true, false) as Button).pressed.emit()
 	await settle(10)
+	check(app.find_child("FeuilleIncompletePage", true, false) == null, "« Annuler » referme la page : retour à l'avant-match")
 
-	# 2. Composition : bouton « Appeler un espoir » (même fenêtre, sans coup d'envoi).
+	# 2. Composition : lien « Appeler un espoir » → sous-page de la Composition (jamais une fenêtre, sans coup d'envoi).
 	app._navigate("Composition")
-	await settle(40)
-	var appel := app.find_child("LineupCallEspoir", true, false) as Button
-	check(appel != null and appel.is_visible_in_tree(), "Composition : bouton « Appeler un espoir »")
+	await au_repos()
+	# La pastille « LineupCallEspoir » porte son bouton plat « LineupCallEspoirLien » (Pieces.pastille, en-tête visuel #1143).
+	var appel := app.find_child("LineupCallEspoirLien", true, false) as Button
+	check(appel != null and appel.is_visible_in_tree(), "Composition : lien « Appeler un espoir »")
 	if appel == null: fin(); return
 	await capture("composition-espoir")
 	appel.pressed.emit()
 	await settle(30)
-	fenetre = app.get_node_or_null("FeuilleIncompleteDialog") as ConfirmationDialog
-	check(fenetre != null and fenetre.visible and fenetre.get_ok_button().text == "APPELER LE JEUNE", "Composition : fenêtre d'appel")
-	check(fenetre != null and fenetre.find_child("FeuilleChoix_a22", true, false) == null, "Composition : pas de « Jouer à 22 » (il se choisit au coup d'envoi)")
-	if fenetre == null: fin(); return
-	fenetre.get_ok_button().pressed.emit()
+	var sous_page := app.find_child("CompositionSubpage_espoir", true, false)
+	var confirmer := app.find_child("LineupEspoirConfirm", true, false) as Button
+	check(sous_page != null and confirmer != null and not confirmer.disabled and app.get_node_or_null("FeuilleIncompleteDialog") == null, "Composition : sous-page d'appel, sans fenêtre")
+	check(sous_page != null and sous_page.find_child("FeuilleChoix_a22", true, false) == null, "Composition : pas de « Jouer à 22 » (il se choisit au coup d'envoi)")
+	if confirmer == null: fin(); return
+	await capture("composition-espoir-sous-page")
+	confirmer.pressed.emit()
 	await wait_engine()
 	check(app.model.get("selection", {}).get("valid", false), "Après l'appel, la feuille est valide")
 	var sur_feuille := false
@@ -126,7 +138,7 @@ func run() -> void:
 	# 3. Coup d'envoi : match à 23 avec le jeune (rendez-vous du club éventuels réglés d'abord).
 	await Rooms.settle_club_meetings(app, self, check)
 	app._navigate("Match")
-	await settle(40)
+	await au_repos()
 	await capture("feuille-complete")
 	coup = bouton_texte("COUP D'ENVOI")
 	check(coup != null and not coup.disabled, "Coup d'envoi direct")

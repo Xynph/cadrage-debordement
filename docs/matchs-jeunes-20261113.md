@@ -2,7 +2,10 @@
 
 Module : `native/engine/youth-matches.cjs` (domaine natif `youthMatches`, API VM `CDYouthMatches`).
 Actif dès que la politique des centres 3 est en place (toutes les nouvelles carrières), hors ancien
-parcours Espoirs v73 activé à la main (il a ses propres rencontres).
+parcours Espoirs v73 activé à la main (il a ses propres rencontres). Les parcours du Centre de la carrière
+Monde (topologie « monde », 22/11/2026) s'appuient au contraire sur ces matchs : minutes, périodes (26 périodes
+de 14 jours depuis le 1er juillet), derniers résultats Espoirs et bilans de fin de saison en viennent, et le
+plan des rencontres juniors du club joué (équilibré, performance, développement, repos) règle sa rotation.
 
 ## Principe
 
@@ -67,7 +70,7 @@ Mesure : `node scripts/measure-youth-matches.cjs 20` (résultats dans la PR).
 | Angleterre | Tournoi scolaire à 7 de Rosslyn Park (fin mars) | **Réel** ; date **estimée** |
 | Angleterre | PREM Rugby Cup (Espoirs) : 2 poules de 5, 8 matchs, demies, finale 15/03 | **Réel** (2025-26) ; dates de poules **estimées** |
 | Angleterre (Championship) | Pas de compétition de centre : amicaux + matchs d'écoles/clubs | **Simulé** |
-| Irlande | Interprovinciaux U18 (6 journées, août) et U19 (3 journées, août) | **Réel** (PwC 2026) ; Connacht intégré aux U18 écoles (il joue la série clubs en réalité) |
+| Irlande | Interprovinciaux U18 (6 journées, août) et U19 (3 journées, août) | **Réel** (PwC 2026) ; la province de Galway est intégrée aux U18 écoles (il joue la série clubs en réalité) |
 | Galles | Championnat régional U18 (août-sept., reprise en janvier, finales 4/02) | **Réel** (WRU 2026) ; RGC absent du jeu |
 | Galles | Championnat U19 des académies (juillet-août) | Compétition **réelle**, dates **estimées** |
 | Écosse | Rencontres Glasgow-Edinburgh | **Inventé** ; reste en écoles/clubs (Super Series pour les Espoirs) |
@@ -81,6 +84,6 @@ Mesure : `node scripts/measure-youth-matches.cjs 20` (résultats dans la PR).
 | Tous | Amicaux d'été (1 Crabos, 2 Espoirs) | Décision de Léo ; dates **inventées** |
 
 Sources : FFR (présentation des compétitions fédérales 2025-26 et calendriers 2026-27, livret
-Reichel-Espoirs Élite 2025-26), Northampton Saints (PREM Next Gen 2025-26 et 2026-27), PREM Rugby Cup
+Reichel-Espoirs Élite 2025-26), un club anglais (PREM Next Gen 2025-26 et 2026-27), PREM Rugby Cup
 2025-26, IRFU (PwC Underage Interprovincial Series 2026), WRU (championnat U18 des académies 2026),
 SA Rugby (calendrier 2026), Rugby Australia (Super Rugby Next Gen 2026), Super Rugby U20 (2025).

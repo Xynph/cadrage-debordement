@@ -1,0 +1,85 @@
+{
+  "origine": "0e3c3a4083729f2ae907ea2f8d9d142b7e9e6bdf",
+  "fevrier": {
+    "cadre": "world:srp:p-b6107721eb413bb27f14b376",
+    "recrue": "world:srp:p-054d4d4a13ab9de7e14bca38",
+    "date": "2028-02-29",
+    "caisse": 1994000
+  },
+  "actions": [
+    {
+      "c": "advance_day",
+      "p": {
+        "fromDate": "2028-02-29"
+      },
+      "k": 1794315600000,
+      "s": 149067433,
+      "e": 149067433,
+      "w": {
+        "weekStart": "2028-02-28",
+        "counts": {
+          "strength": 1,
+          "speed": 1,
+          "team": 1,
+          "skills": 1,
+          "kicking": 0,
+          "tactics": 1,
+          "video": 1,
+          "recovery": 1
+        },
+        "effects": {
+          "fatigue": 0,
+          "condition": 0,
+          "avants": 2,
+          "arrieres": -1,
+          "cohesion": 0,
+          "blessure": 1,
+          "moral": 0
+        },
+        "seances": [
+          {
+            "kind": "strength",
+            "label": "Puissance"
+          },
+          {
+            "kind": "recovery",
+            "label": "Récupération"
+          },
+          {
+            "kind": "video",
+            "label": "Analyse adverse"
+          },
+          {
+            "kind": "team",
+            "label": "Ateliers par poste",
+            "forwards": "Touche",
+            "backs": "Jeu de ligne"
+          },
+          {
+            "kind": "tactics",
+            "label": "Transitions"
+          },
+          {
+            "kind": "skills",
+            "label": "Passes légères"
+          },
+          {
+            "kind": "speed",
+            "label": "Activation"
+          }
+        ],
+        "season": 2,
+        "round": 28
+      }
+    }
+  ],
+  "mars": {
+    "date": "2028-03-01",
+    "decision": "prolonge",
+    "raison": "cadre",
+    "salaire": 3500,
+    "prime": 7000,
+    "fin": 4,
+    "caisse": 1987000
+  }
+}

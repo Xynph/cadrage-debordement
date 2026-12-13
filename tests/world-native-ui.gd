@@ -171,7 +171,7 @@ func check_creation_geometry() -> void:
 	await press(named("CreationDivision_elite"))
 
 func import_pack(path: String, expected := true) -> void:
-	await press(button("Importer une autre réalité"))
+	await press(button("Importer un fichier"))
 	check(app.pack_manager.picker.visible, "Sélecteur ZIP natif ouvert")
 	app.pack_manager.picker.file_selected.emit(path)
 	app.pack_manager.picker.hide()
@@ -182,9 +182,9 @@ func install_and_select(path: String) -> void:
 	await activate_inspected_pack()
 
 func activate_inspected_pack() -> void:
-	await press(button("INSTALLER CE PACK"))
+	await press(button("INSTALLER CE FICHIER"))
 	await response()
-	await press(button("UTILISER CE PACK  →"))
+	await press(button("UTILISER CE FICHIER  →"))
 	await response()
 
 func check_competitions() -> void:
@@ -194,14 +194,12 @@ func check_competitions() -> void:
 	var prem: String = app.pack_manager.competition("prem", "career").name
 	app._navigate("Calendrier")
 	await settle()
-	var table := named("CalendarShowTable") as Button
-	check(table != null, "Tableau détaillé accessible depuis le mois")
-	if table != null: await press(table)
+	# Liste des rencontres ouverte d'emblée (le programme du mois est dans Entraînement › Mois depuis le 22/11/2026).
+	check(named("CalendarShowMonth") != null, "Programme du mois accessible depuis le Calendrier")
 	check(named("CalendarFixtureDate") != null and "/" in named("CalendarFixtureDate").text, "Date du calendrier mise en forme")
 	check(text_present(app, str(app.model.calendar[0].venue)), "Lieu de la rencontre issu du moteur")
-	for page_index in range(12):
-		if text_present(app, champions) or pager_next("CalendarPagination").disabled: break
-		await press(pager_next("CalendarPagination"))
+	# Toute la saison sur une page qui défile (décision de Léo, 20/11/2026) : plus de pagination du calendrier.
+	check(named("CalendarPaginationNext") == null, "Calendrier du club sans pagination")
 	check(text_present(app, champions) and text_present(app, "Poules"), "Calendrier du club mêlant championnat et journées de coupe")
 	app._navigate("Classements")
 	await settle()
@@ -217,18 +215,30 @@ func check_competitions() -> void:
 		for i in range(4): await settle()
 		var league: Dictionary = app.model.leagues.filter(func(item: Dictionary): return item.id == competition[0])[0]
 		var ids: Array = league.pools[index].rows.map(func(item: Dictionary): return item.id)
-		var rows := app.find_children("StandingsRow_*", "PanelContainer", true, false)
+		# Classements ouvre son gabarit riche dès 1280 × 720 (lignes « StandingsRow_* » en boutons, tableau paginé
+		# dans « StandingsTableFrame ») ; l'ancien tableau (PanelContainer, « StandingsScroll ») reste accepté.
+		var rows: Array = app.find_children("StandingsRow_*", "Button", true, false)
+		if rows.is_empty(): rows = app.find_children("StandingsRow_*", "PanelContainer", true, false)
 		visible_pool_rows[competition[0]] = rows.size()
 		check(not rows.is_empty() and rows.all(func(row: Node): return row.get_meta("club_id") in ids), "Le classement n’affiche que la poule choisie")
-		var standings_scroll: ScrollContainer = named("StandingsScroll")
-		var bar := standings_scroll.get_v_scroll_bar()
-		check(scroll_fits("StandingsScroll"), "Classement paginé sans défilement vertical · %s · hauteur %.0f · contenu %.0f · page %.0f · lignes %d" % [competition[0], standings_scroll.size.y, bar.max_value, bar.page, rows.size()])
+		var standings_scroll := named("StandingsScroll") as ScrollContainer
+		if standings_scroll != null:
+			var bar := standings_scroll.get_v_scroll_bar()
+			check(scroll_fits("StandingsScroll"), "Classement paginé sans défilement vertical · %s · hauteur %.0f · contenu %.0f · page %.0f · lignes %d" % [competition[0], standings_scroll.size.y, bar.max_value, bar.page, rows.size()])
+		else:
+			var frame := named("StandingsTableFrame") as Control
+			var framed: bool = frame != null and named("StandingsPagination") == null and rows.all(func(row: Control): return frame.get_global_rect().grow(1).encloses(row.get_global_rect()))
+			check(framed, "Classement entier tenu dans son cadre · %s · lignes %d" % [competition[0], rows.size()])
 	# Projection de palmarès. La simulation complète et l’archivage réels sont
 	# vérifiés séparément dans world-worker-season.cjs.
 	app.model.archives.seasons = [{"season":1,"champions":[{"leagueId":"urc","clubId":40}],"europe":{"champions":{"champion":30},"challenge":{"champion":31}}}]
 	await press(named("OpenArchives"))
 	var archive := named("SeasonArchives")
-	check(archive != null and text_present(archive, "Champion " + urc) and text_present(archive, "Champion " + champions) and text_present(archive, "Champion " + challenge), "Le palmarès sépare les titres des trois compétitions témoins")
+	# « La courbe des saisons » (08/12/2026) : un titre par compétition (logo, écusson du champion, nom lu au survol).
+	var titre := func(id: String, nom: String) -> bool:
+		var bloc := named("ArchiveTitre_" + id)
+		return bloc != null and str(bloc.get_meta("titre", "")).begins_with("Champion " + nom)
+	check(archive != null and titre.call("urc", urc) and titre.call("champions", champions) and titre.call("challenge", challenge), "Le palmarès sépare les titres des trois compétitions témoins")
 	app._clear_dialogs()
 	app.model.clubLife.clubWorld.archives = [{"season":1,"champions":{"prem":30.0},"europe":{"challenge":{"champion":31.0}}}]
 	app._navigate("Rivalités")
@@ -238,7 +248,33 @@ func check_competitions() -> void:
 	check(rivalry_archives != null and text_present(rivalry_archives, "SAISON 2026-2027") and text_present(rivalry_archives, prem + " · Bath témoin") and text_present(rivalry_archives, challenge + " ·") and not text_present(rivalry_archives, "Club 31"), "Le palmarès des rivalités distingue les titres et les identités des champions")
 	app._navigate("Centre")
 	await settle()
-	check(text_present(app, "Les compétitions Espoirs ne sont pas encore disponibles") and button("ACTIVER LES PARCOURS") == null, "Centre mondial · raison visible et activation absente")
+	# 22/11/2026 : parcours ouverts en Monde, aucun module fermé (ni cadenas), sans phrase d'explication.
+	check(not text_present(app, "Les compétitions Espoirs ne sont pas encore disponibles") and button("ACTIVER LES PARCOURS") != null and named("AcademyPreviewJuniorLock") == null and named("CentreJuniorFerme") == null, "Centre mondial · activation offerte, aucun module fermé")
+	# Centre en attente (1280 × 720) : chiffres du centre, trois parcours illustrés et chemin vers Formation, sans grand vide.
+	await settle()
+	check(app.heading != null and app.heading.is_visible_in_tree() and not app.heading.text.strip_edges().is_empty(), "Centre · titre de la page visible")
+	for id: String in ["AcademyPreviewFigures", "AcademyPreviewDetection", "AcademyPreviewMentoring", "AcademyPreviewJunior", "AcademyPreviewFollow"]:
+		var block := named(id) as Control
+		check(block != null and block.is_visible_in_tree(), "Centre · bloc visible " + id)
+	var pathway_photo: Array = named("AcademyPreviewDetection").find_children("Art_*", "TextureRect", true, false) if named("AcademyPreviewDetection") != null else []
+	check(not pathway_photo.is_empty() and (pathway_photo[0] as TextureRect).texture != null, "Centre · parcours illustré par la banque d’images")
+	check(text_present(app, "Espoirs suivis au centre"), "Centre · chiffre clé des Espoirs")
+	var centre_void := body_void_ratio(named("CarnetAcademyPathways") as Control)
+	check(centre_void <= .30, "Centre sans vide > 30 %% de la hauteur (%d %%)" % roundi(centre_void * 100))
+	await press(named("AcademyPreviewFormation") as BaseButton)
+	check(app.route == "Formation", "Centre · « Consulter les Espoirs » ouvre Formation")
+
+## Part de la hauteur visible laissée vide sous le dernier élément peint d'une page
+## (conteneurs de mise en page exclus : ils s'étirent sans rien dessiner ; les panneaux comptent).
+func body_void_ratio(page: Control) -> float:
+	if page == null or not is_instance_valid(app.body_scroll): return 1.0
+	var viewport: Rect2 = app.body_scroll.get_global_rect()
+	var bottom: float = viewport.position.y
+	for node: Node in page.find_children("*", "Control", true, false):
+		var control := node as Control
+		if (control is Container and not control is PanelContainer) or not control.is_visible_in_tree() or control.size.y <= 0: continue
+		bottom = maxf(bottom, control.get_global_rect().end.y)
+	return maxf(0.0, viewport.end.y - bottom) / maxf(1.0, viewport.size.y)
 
 func finish() -> void:
 	app.bridge.stop()
@@ -264,6 +300,11 @@ func _run() -> void:
 		return
 	app.timer.stop()
 	await press(named("EntryNewCareer"))
+	# Étape « 1 Toi » d'abord (qui es-tu ?, 07/12/2026) ; le choix du club suit (étape 2).
+	check(named("CreationIdentityTitle") != null, "Nouvelle carrière ouvre d'abord l'étape 1 Toi")
+	app.management_ui["creation_step"] = "club"
+	app._render()
+	await settle()
 	var start := named("CreationNext") as Button
 	check(named("CreationCompetitionSummary") != null and named("CreationClubTitle") == null and start != null and start.disabled, "La création présente le championnat avant le choix d’un club")
 	check(named("CreationPagination") == null and app.find_children("CreationClub*", "Button", true, false).size() == 14, "Toute l’Élite est présente dans une seule liste")
@@ -273,7 +314,7 @@ func _run() -> void:
 	await press(named("CreationClub0"))
 	check(named("CreationClubTitle") != null and named("CreationCompetitionSummary") == null and not (named("CreationNext") as Button).disabled, "Choisir un club révèle sa fiche et active la prise de poste")
 	check(named("CreationStadium") != null and text_present(app, "Trésorerie de départ") and not text_present(app, "Trésorerie de départ simulée"), "La fiche présente le stade et la trésorerie de départ")
-	check(text_present(app, "Stade Ernest Wallon") and text_present(app, "jeu de mouvement") and named("CreationClubPresentation") != null, "La présentation raconte l’histoire du club choisi et indique son stade")
+	check(text_present(app, "Stade des Briques Roses") and text_present(app, "jeu de mouvement") and named("CreationClubPresentation") != null, "La présentation raconte l’histoire du club choisi et indique son stade")
 	check(named("CreationClubFounded") != null and text_present(app, "Fondé en 1907") and text_present(app, "25 titres") and text_present(app, "6 titres"), "La fiche affiche la fondation et les titres du club anonymisé")
 	var trophy := named("CreationTrophy_elite") as TextureRect
 	check(trophy != null and trophy.texture is AtlasTexture, "La victoire a un visuel de trophée IA dédié")
@@ -313,7 +354,7 @@ func _run() -> void:
 	var base := named("CreationBaseIdentity") as Button
 	var importer := named("CreationImportReality") as Button
 	check(base != null and base.text == "Jeu de base" and base.disabled, "Le jeu de base est la présentation initiale")
-	check(importer != null and importer.text == "Importer une autre réalité" and named("CreationPackChoice") == null, "Le mod se choisit depuis un fichier ZIP")
+	check(importer != null and importer.text == "Importer un fichier" and named("CreationPackChoice") == null, "Le mod se choisit depuis un fichier ZIP")
 	await press(importer)
 	check(app.route == "Création" and app.pack_manager.picker.visible, "Importer ouvre directement le sélecteur de fichiers")
 	app.pack_manager.picker.get_cancel_button().pressed.emit()
@@ -343,10 +384,10 @@ func _run() -> void:
 	await enumerate_clubs()
 	await press(named("CreationCountry_GB"))
 	await press(named("CreationDivision_prem"))
-	await press(button("PACKS ET IDENTITÉS"))
+	await press(button("PERSONNALISATION"))
 	check(text_present(app, "NOUVELLE CARRIÈRE") and app.pack_manager.mode() == "world", "Édition active indiquée dans les packs")
 	await import_pack(OS.get_environment("CD_WORLD_UI_FRANCE_PACK"), false)
-	check(button("INSTALLER CE PACK") == null, "Une archive France ne peut pas être installée comme pack Monde")
+	check(button("INSTALLER CE FICHIER") == null, "Une archive France ne peut pas être installée comme pack Monde")
 	app._clear_dialogs()
 	await install_and_select(OS.get_environment("CD_WORLD_UI_WORLD_PACK"))
 	check(app.model.meta.worldPackCreation != "base" and app.model.meta.legacyPackCreation == "base", "Préférence Monde isolée")
@@ -370,13 +411,13 @@ func _run() -> void:
 	await press(button("Choisir le jeu de base"))
 	await response()
 	check(app.model.packs.career == "base" and app.model.meta.worldPackCreation != "base", "Changer le pack de la carrière conserve la préférence de création")
-	await press(button("UTILISER CE PACK  →"))
+	await press(button("UTILISER CE FICHIER  →"))
 	await response()
 	check(app.model.club.name == "Bath témoin", "L’identité de carrière mondiale peut être réappliquée")
 	app.pack_manager.creation_mode = "common"
 	app._navigate("Création")
 	await settle()
-	await press(button("PACKS ET IDENTITÉS"))
+	await press(button("PERSONNALISATION"))
 	check(not text_present(app, "Identités Monde test"), "Packs Monde filtrés côté France malgré la carrière Monde ouverte")
 	await install_and_select(OS.get_environment("CD_WORLD_UI_FRANCE_PACK"))
 	check(app.model.meta.legacyPackCreation != "base" and app.model.meta.worldPackCreation == app.model.packs.career, "Préférence France isolée de la carrière Monde")

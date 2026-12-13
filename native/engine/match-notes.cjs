@@ -201,12 +201,14 @@ function moteur(){
 //  saison  : saison en cours ;
 //  joueurs : {id:{s:[matchs, somme des notes ×10, minutes, essais, plaquages, mètres, hommes du match,
 //            passes, franchissements, plaquages manqués, points, ballons récupérés (grattages), buts réussis, buts tentés],
-//            f:[5 dernières notes ×10]}} (7 totaux avant le 14/11/2026, 11 avant le 17/11/2026 ; buts = transformations
+//            f:[5 dernières notes ×10], m:[[semaine, adversaire, points pour, points contre], …] (match de chacune des
+//            5 dernières notes, alignés sur la fin de f ; absent ou plus court avant le 21/11/2026)}} (7 totaux avant le 14/11/2026, 11 avant le 17/11/2026 ; buts = transformations
 //            et pénalités, pour la réussite au but de l'écran d'avant-match, native/engine/avant-match.cjs)
 //            pour chaque joueur ayant joué (tous les clubs) ;
 //  detail  : {id:[[semaine, adversaire, compétition, minutes, note×10, essais, plaquages, mètres, homme du match (0/1),
 //            courses, passes, franchissements, plaquages manqués, défenseurs battus, offloads, ballons récupérés,
-//            ballons perdus, points, pénalités concédées], …]} (9 champs avant le 14/11/2026)
+//            ballons perdus, points, pénalités concédées, points pour, points contre], …]} (9 champs avant le 14/11/2026,
+//            19 avant le 21/11/2026 : score du match absent)
 //            détail de la saison en cours pour les joueurs du club du manager ;
 //  passees : {id:[[saison, club, matchs, moyenne×10, essais, hommes du match, plaquages, mètres], …]} 8 saisons au plus ;
 //  confiance : {id:effet cumulé de la saison sur la satisfaction (borné ±6)} ;
@@ -241,12 +243,29 @@ function factory(){
  function rollover(s){
   const st=migrer(s.matchNotes);if(!st||st.saison===s.season)return;
   const clubDe=new Map();for(const c of s.clubs)for(const p of c.players)clubDe.set(p.id,c.id);
+  // Les joueurs libérés gardent leur dernier club, leur bilan et leur forme tant qu'ils sont dans le vivier.
+  const clubsParNom=new Map(s.clubs.map(c=>[c.name,c.id]));
+  const libres=new Map((s.economy?.freeAgents||[]).map(p=>[p.id,clubsParNom.get(p.formerClub)]));
+  const registres=Object.values(st.reg||{});
   for(const [id,j] of Object.entries(st.joueurs)){
-   if(j.s[0]>0){(st.passees[id]||(st.passees[id]=[])).push([st.saison,clubDe.get(id)??-1,j.s[0],Math.round(j.s[1]/j.s[0]),j.s[3],j.s[6],j.s[4],j.s[5]]);}
+   if(j.s[0]>0){
+    let c=clubDe.get(id);
+    if(c===undefined&&libres.has(id)){
+     // Un registre qui couvre tout le bilan donne le club du dernier match noté, y compris pendant un prêt.
+     const ligne=registres.find(reg=>reg[id]?.[0]===j.s[0])?.[id];
+     c=s.clubs[ligne?.[6]]?.id??libres.get(id);
+    }
+    (st.passees[id]||(st.passees[id]=[])).push([st.saison,c??-1,j.s[0],Math.round(j.s[1]/j.s[0]),j.s[3],j.s[6],j.s[4],j.s[5]]);
+   }
    j.s=Array(TOTAUX).fill(0);
   }
-  for(const id of Object.keys(st.passees)){if(!clubDe.has(id))delete st.passees[id];else st.passees[id]=st.passees[id].slice(-MAX_PASSEES);}
-  for(const id of Object.keys(st.joueurs))if(!clubDe.has(id))delete st.joueurs[id];
+  for(const id of Object.keys(st.passees)){
+   if(!clubDe.has(id)&&!libres.has(id)){delete st.passees[id];continue;}
+   const bilans=st.passees[id]=st.passees[id].slice(-MAX_PASSEES);
+   // Avant la conservation des bilans, une bascule sans club effaçait toute cette archive.
+   if(!clubDe.has(id)&&st.joueurs[id]&&bilans.length)st.joueurs[id].archiveLibre=bilans.at(-1)[0];
+  }
+  for(const id of Object.keys(st.joueurs))if(!clubDe.has(id)&&!libres.has(id))delete st.joueurs[id];
   if(st.selection)for(const id of Object.keys(st.selection.lignes))if(!clubDe.has(id))delete st.selection.lignes[id];
   st.detail={};st.confiance={};st.semaine=null;st.reg={};st.regJ={};st.equipes={};st.saison=s.season;
  }
@@ -280,16 +299,17 @@ function factory(){
   const s=state(),joueurs={};
   // Attributs lus à la demande (getters) : seuls les joueurs qui agissent dans le journal en ont besoin, même valeur que la lecture directe.
   (l.sheets||[]).forEach((sh,side)=>{for(const id of new Set([...(sh.on||[]),...(sh.bench||[]),...(sh.used||[])])){if(id==null)continue;if(typeof matchPlayer!=='function')continue;let v;Object.defineProperty(joueurs,id,{enumerable:true,configurable:true,get(){if(v===undefined){const p=matchPlayer(l,side,id);v=p&&p.skills?{skills:p.skills}:null;}return v||undefined;}});}});
-  try{return CDMatchStats.feuilleStatistiques(journalDe(l),{cle:[s?.season,s?.round,s?.phase,l.pair.join('-')].join(':'),joueurs});}catch(e){return null;}
+  try{return CDMatchStats.feuilleStatistiques(journalDe(l),{cle:[s?.season,s?.round,s?.phase,l.pair.join('-')].join(':'),joueurs,ancienBanc:typeof bancRules==='function'&&!bancRules(l)});}catch(e){return null;}
  }
  // Forme récente (5 dernières notes) et moyenne de saison d'un joueur, sans écrire.
  function forme(id){const j=state()?.matchNotes?.joueurs?.[id];return j&&j.f.length?j.f.reduce((n,x)=>n+x,0)/j.f.length/10:null;}
  function formeN(id){return state()?.matchNotes?.joueurs?.[id]?.f.length||0;}
- function moyenne(id){
+ function moyenne(id,avecBilansLibres=true){
   const s=state(),st=s?.matchNotes,j=st?.joueurs?.[id];
   if(j&&j.s[0]>=5)return j.s[1]/j.s[0]/10;
   // Début de saison : la saison passée (si 10 matchs ou plus) prend le relais.
-  const p=st?.passees?.[id]?.at(-1);if(p&&p[2]>=10&&(!j||j.s[0]<5))return p[3]/10;
+  const p=st?.passees?.[id]?.at(-1);
+  if(p&&p[2]>=10&&(avecBilansLibres||p[0]>(j?.archiveLibre??0)))return p[3]/10;
   return null;
  }
  // Effets bornés (voir docs/notes-de-match-20261113.md). `CDNotesEffets === false` (CD_NOTES_EFFETS=0
@@ -302,11 +322,11 @@ function factory(){
   composition(id){if(!actifs())return 1;const f=forme(id);return f===null||formeN(id)<2?1:1+Math.max(-.03,Math.min(.04,(f-6.5)*.03));},
   // Valeur marchande (indemnité) : moyenne de saison (et, à 25 %, moyenne internationale sur
   // 3 sélections au moins), −8 % à +12 % ; +3 % pour un lauréat de l'équipe de la saison (mêmes bornes).
-  valeur(id){if(!actifs())return 1;const m=melange(moyenne(id),intl(id,10),.25),d=laureat(id)*.03;return m===null&&!d?1:1+Math.max(-.08,Math.min(.12,(m===null?0:(m-6.5)*.08)+d));},
+  valeur(id){if(!actifs())return 1;const m=melange(moyenne(id,false),intl(id,10),.25),d=laureat(id)*.03;return m===null&&!d?1:1+Math.max(-.08,Math.min(.12,(m===null?0:(m-6.5)*.08)+d));},
   // Intérêt des clubs IA : note estimée du joueur, −2 à +3 points.
-  interet(id){if(!actifs())return 0;const m=moyenne(id),d=laureat(id)*.5;return m===null&&!d?0:Math.max(-2,Math.min(3,(m===null?0:(m-6.5)*2)+d));},
+  interet(id){if(!actifs())return 0;const m=moyenne(id,false),d=laureat(id)*.5;return m===null&&!d?0:Math.max(-2,Math.min(3,(m===null?0:(m-6.5)*2)+d));},
   // Exigence salariale en négociation : −4 % à +6 %.
-  salaire(id){if(!actifs())return 1;const m=moyenne(id);return m===null?1:1+Math.max(-.04,Math.min(.06,(m-6.5)*.04));},
+  salaire(id){if(!actifs())return 1;const m=moyenne(id,false);return m===null?1:1+Math.max(-.04,Math.min(.06,(m-6.5)*.04));},
   // Sélections nationales : bonus au score de forme du sélectionneur, −1,5 à +2 points.
   // Forme en club (3 notes au moins) et forme internationale (5 dernières sélections, 3 au
   // moins) : moyenne pondérée, la sélection compte pour 40 % quand les deux existent.
@@ -357,10 +377,18 @@ function factory(){
  }
  function clubIdDe(l,side){return l.pair[side];}
  function competition(l){const c=l.worldContext||l.franceContext;return String(c?.competitionId||c?.competition||c?.phase||state()?.phase||'championnat').slice(0,40);}
+ // Résumé du dernier match du manager (homme du match et notes), lu par l'après-match.
+ function resume(s,l,r,w,comp){
+  const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
+  return {saison:s.season,semaine:w,pair:l.pair.slice(),score:l.score.slice(),comp,hommeDuMatch:hp?{id:h,nom:hp.name,club:l.pair[side],note:r.joueurs[h].note,essais:r.joueurs[h].essais,plaquages:r.joueurs[h].plaquages,metres:r.joueurs[h].metres}:null,
+    notes:Object.entries(r.joueurs).filter(([,n])=>n.minutes>0).map(([id,n])=>({id,cote:n.cote,note:n.note,minutes:n.minutes,essais:n.essais,plaquages:n.plaquages,metres:n.metres}))};
+ }
  function enregistrer(l){
   const s=state();if(!s||!l?.finished||l.matchNotesRecorded)return null;
   l.matchNotesRecorded=true;
   const st=etat(s),r=noterMatch(l),w=semaine(s),comp=competition(l),user=l.pair.indexOf(s.club);
+  // Amical : ni statistiques, ni distinction, ni moral ; seules les notes de l'après-match sont gardées.
+  if(l.worldContext?.competitionId==='amical'){if(user>=0)st.dernier=resume(s,l,r,w,comp);return r;}
   // Nouvelle journée : la précédente est d'abord close (carrières sans `finishRound`, calendrier quotidien).
   const cle=s.season+':'+w;
   if(st.semaine?.cle!==cle){if(st.semaine&&!st.semaine.annoncee){try{finJournee();}catch(e){}}st.semaine={cle,comp:null,notes:[],matchs:[]};}
@@ -376,8 +404,11 @@ function factory(){
    j.s[0]++;j.s[1]+=note10;j.s[2]+=n.minutes;j.s[3]+=n.essais;j.s[4]+=n.plaquages;j.s[5]+=n.metres;j.s[6]+=hdm;
    j.s[7]+=n.passes|0;j.s[8]+=n.franchissements|0;j.s[9]+=n.manques|0;j.s[10]+=n.points|0;
    j.s[11]+=n.recuperations|0;j.s[12]+=(n.transformations|0)+(n.penalitesReussies|0);j.s[13]+=(n.transformationsTentees|0)+(n.penalitesTentees|0);
+   const pour=l.score[n.cote]|0,contre=l.score[1-n.cote]|0;
    j.f.push(note10);if(j.f.length>5)j.f.shift();
-   if(n.cote===user){const d=st.detail[id]||(st.detail[id]=[]);d.push([w,clubIdDe(l,1-n.cote),comp,n.minutes,note10,n.essais,n.plaquages,n.metres,hdm,...DETAIL_EN_PLUS.map(k=>n[k]|0)]);if(d.length>MAX_DETAIL)d.shift();}
+   // Match de chaque note de forme (adversaire, score) : forme récente des joueurs de tous les clubs (Recrutement).
+   if(!Array.isArray(j.m))j.m=[];j.m.push([w,clubIdDe(l,1-n.cote),pour,contre]);if(j.m.length>5)j.m.shift();
+   if(n.cote===user){const d=st.detail[id]||(st.detail[id]=[]);d.push([w,clubIdDe(l,1-n.cote),comp,n.minutes,note10,n.essais,n.plaquages,n.metres,hdm,...DETAIL_EN_PLUS.map(k=>n[k]|0),pour,contre]);if(d.length>MAX_DETAIL)d.shift();}
    if(reg){
     const g=groupeDe(matchPlayer(l,n.cote,id)?.pos),e=reg[id]||(reg[id]=[0,0,0,0,0,g<0?0:g,clubIdDe(l,n.cote)]);
     e[0]++;e[1]+=note10;e[2]+=n.minutes;e[3]+=n.essais;if(g>=0)e[5]=g;e[6]=clubIdDe(l,n.cote);
@@ -394,8 +425,7 @@ function factory(){
   if(user>=0){
    st.semaine.comp=comp;
    const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
-   st.dernier={saison:s.season,semaine:w,pair:l.pair.slice(),score:l.score.slice(),comp,hommeDuMatch:hp?{id:h,nom:hp.name,club:l.pair[side],note:r.joueurs[h].note,essais:r.joueurs[h].essais,plaquages:r.joueurs[h].plaquages,metres:r.joueurs[h].metres}:null,
-    notes:Object.entries(r.joueurs).filter(([,n])=>n.minutes>0).map(([id,n])=>({id,cote:n.cote,note:n.note,minutes:n.minutes,essais:n.essais,plaquages:n.plaquages,metres:n.metres}))};
+   st.dernier=resume(s,l,r,w,comp);
    if(hp){distinction(s,'hdm',h,hp.name,l.pair[side],Math.round(r.joueurs[h].note*10));if(typeof news==='function')news('Homme du match : '+hp.name+' ('+String(r.joueurs[h].note).replace('.',',')+'), '+(s.clubs[l.pair[side]]?.name||'')+'.');}
    moral(s,l,r,user);
   }
@@ -441,7 +471,7 @@ function factory(){
  }
  const regulier=(s,l)=>(l.worldContext?.phase??l.franceContext?.phase??s.phase)==='league';
  function nomLigueAffiche(s,id){
-  if(s.franceMode?.leagues&&!s.worldMode?.leagues)return id==='elite'?'Top 14':id==='accession'?'Pro D2':libelle(s,id);
+  if(s.franceMode?.leagues&&!s.worldMode?.leagues)return id==='elite'?'Élite française':id==='accession'?'Division d’accession française':libelle(s,id);
   if(!s.worldMode?.leagues&&!s.franceMode?.leagues)return 'Ligue Première';
   return nomLigue(id)||libelle(s,id);
  }
@@ -565,8 +595,11 @@ function factory(){
   const st=s.matchNotes;
   check(obj(st)&&(st.version===VERSION||st.version===1)&&int(st.saison,1,s.season)&&obj(st.joueurs)&&obj(st.detail)&&obj(st.passees)&&obj(st.confiance)&&Array.isArray(st.recompenses)&&st.recompenses.length<=MAX_RECOMPENSES,'schéma invalide');
   const nombres=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>int(x,0,1e7));
-  for(const j of Object.values(st.joueurs))check(obj(j)&&(nombres(j.s,7)||nombres(j.s,11)||nombres(j.s,TOTAUX))&&Array.isArray(j.f)&&j.f.length<=5&&j.f.every(x=>int(x,10,100))&&j.s[1]<=j.s[0]*100,'joueur invalide');
-  for(const d of Object.values(st.detail))check(Array.isArray(d)&&d.length<=MAX_DETAIL&&d.every(r=>Array.isArray(r)&&(r.length===9||r.length===9+DETAIL_EN_PLUS.length)&&int(r[0],0,100)&&int(r[1],-1,100000)&&typeof r[2]==='string'&&r[2].length<=40&&int(r[3],0,240)&&int(r[4],10,100)&&[5,6,7].every(k=>int(r[k],0,100000))&&(r[8]===0||r[8]===1)&&r.slice(9).every(x=>int(x,0,100000))),'détail invalide');
+  for(const j of Object.values(st.joueurs)){
+   check(obj(j)&&(nombres(j.s,7)||nombres(j.s,11)||nombres(j.s,TOTAUX))&&Array.isArray(j.f)&&j.f.length<=5&&j.f.every(x=>int(x,10,100))&&j.s[1]<=j.s[0]*100&&(j.m===undefined||Array.isArray(j.m)&&j.m.length<=5&&j.m.every(r=>Array.isArray(r)&&r.length===4&&int(r[0],0,100)&&int(r[1],-1,100000)&&int(r[2],0,500)&&int(r[3],0,500))),'joueur invalide');
+   if(j.archiveLibre!==undefined)check(int(j.archiveLibre,1,st.saison),'archive de joueur libre invalide');
+  }
+  for(const d of Object.values(st.detail))check(Array.isArray(d)&&d.length<=MAX_DETAIL&&d.every(r=>Array.isArray(r)&&(r.length===9||r.length===9+DETAIL_EN_PLUS.length||r.length===11+DETAIL_EN_PLUS.length)&&int(r[0],0,100)&&int(r[1],-1,100000)&&typeof r[2]==='string'&&r[2].length<=40&&int(r[3],0,240)&&int(r[4],10,100)&&[5,6,7].every(k=>int(r[k],0,100000))&&(r[8]===0||r[8]===1)&&r.slice(9).every(x=>int(x,0,100000))&&(r.length<11+DETAIL_EN_PLUS.length||r.slice(-2).every(x=>int(x,0,500)))),'détail invalide');
   for(const d of Object.values(st.passees))check(Array.isArray(d)&&d.length<=MAX_PASSEES&&d.every(r=>Array.isArray(r)&&(r.length===6||r.length===8)&&int(r[0],1,s.season)&&int(r[1],-1,100000)&&int(r[2],1,500)&&int(r[3],10,100)&&int(r[4],0,10000)&&int(r[5],0,500)&&r.slice(6).every(x=>int(x,0,1e7))),'saison passée invalide');
   for(const v of Object.values(st.confiance))check(int(v,-CONFIANCE_MAX,CONFIANCE_MAX),'confiance invalide');
   for(const r of st.recompenses)check(obj(r)&&['hdm','equipe','mois','saison','xvsaison'].includes(r.type)&&typeof r.id==='string'&&int(r.note,10,100),'distinction invalide');
@@ -588,7 +621,7 @@ function factory(){
  }
  // Libellé d'une compétition enregistrée (phase France ou identifiant de compétition mondiale).
  const PHASES={league:'Championnat',barrage:'Barrage',semi:'Demi-finale',final:'Finale',playoff:'Phase finale'};
- const COUPES={champions:'Coupe des champions',challenge:'Challenge européen'};let ligues=null;
+ const COUPES={champions:'Coupe continentale Élite',challenge:'Coupe continentale Accession'};let ligues=null;
  function nomLigue(id){
   if(!ligues){ligues={};try{for(const t of [typeof nativeWorldRegistryText==='string'?nativeWorldRegistryText:null,typeof nativeWorldChampRegistryText==='string'?nativeWorldChampRegistryText:null])if(t)for(const l of JSON.parse(t).leagues||[])ligues[l.id]=l.name;}catch(e){}}
   return ligues[id]||null;
@@ -615,7 +648,9 @@ function factory(){
   };
   const nomHorsClub=id=>st.recompenses.find(r=>r.id===id)?.nom||'';
   const club=i=>{const c=s.clubs[i];if(!c)return {id:i,name:'',abbr:'XV',color:'#b94850'};let pres=null;try{pres=(typeof CDFranceClubs!=='undefined'&&!s.customCompetition?CDFranceClubs.forCareer(s,i):c)||c;}catch(e){pres=c;}
-   return {id:c.id,name:c.name,abbr:c.abbr,color:c.color,presentation:pres?{id:pres.id,slug:pres.slug,city:pres.city,name:pres.name,abbr:pres.abbr,color:pres.color,logoPath:pres.logoPath}:null};};
+   const resume=pres?{id:pres.id,slug:pres.slug,city:pres.city,name:pres.name,abbr:pres.abbr,color:pres.color,logoPath:pres.logoPath}:null;
+   // Club créé (club-cree.cjs) : jamais la fiche d'origine.
+   return {id:c.id,name:c.name,abbr:c.abbr,color:c.color,presentation:typeof nativeClubCree!=='undefined'?nativeClubCree.fiche(s.clubCree,resume):resume};};
   const ligues=[];
   const cles=[...new Set([...courantes.map(([k])=>k),...Object.keys(derniere)])];
   const monLigue=ligueDe(s,s.club);
@@ -632,7 +667,7 @@ function factory(){
   }
   return {ligues,defaut:ligues[0]?.id??null};
  }
- // Projection (clubLife.matchNotes) : effectif du manager, détail, distinctions, dernier match.
+ // Projection (clubLife.matchNotes) : effectif du manager et bilans des agents libres du Recrutement.
  // Noms projetés des champs de détail ajoutés (même ordre que DETAIL_EN_PLUS).
  const DETAIL_PROJETE=['courses','passes','franchissements','plaquagesManques','defenseursBattus','offloads','recuperations','ballonsPerdus','points','penalitesConcedees'];
  function project(){
@@ -640,7 +675,9 @@ function factory(){
   const base={version:VERSION,noteDepart:calc.NOTE_DEPART,joueurs:{},recompenses:[],dernier:null,equipeType:{ligues:[],defaut:null}};
   if(!s||!st)return base;
   const courant=st.saison===s.season;
-  for(const p of s.clubs[s.club]?.players||[]){
+  const libres=new Set((s.economy?.freeAgents||[]).map(p=>p.id));
+  const pistes=(s.market||[]).filter(p=>libres.has(p.id)&&st.passees[p.id]?.length);
+  for(const p of [...(s.clubs[s.club]?.players||[]),...pistes]){
    const j=st.joueurs[p.id],d=courant?st.detail[p.id]||[]:[],passe=st.passees[p.id]||[],inter=st.selection?.lignes?.[p.id]||[];
    if(!j&&!passe.length&&!inter.length)continue;
    const n=courant&&j?j.s[0]:0;
@@ -650,7 +687,10 @@ function factory(){
     passes:total(7),franchissements:total(8),plaquagesManques:total(9),points:total(10),
     forme:(j?.f||[]).map(x=>x/10),
     historique:d.slice().reverse().map(r=>{const o={semaine:r[0],adversaire:s.clubs[r[1]]?.name||'',adversaireId:r[1],competition:libelle(s,r[2]),competitionId:String(r[2]),minutes:r[3],note:r[4]/10,essais:r[5],plaquages:r[6],metres:r[7],hommeDuMatch:r[8]===1};
-     DETAIL_PROJETE.forEach((k,i)=>{o[k]=r.length>9?r[9+i]:null;});return o;}),
+     DETAIL_PROJETE.forEach((k,i)=>{o[k]=r.length>9?r[9+i]:null;});
+     // Score du match (enregistré depuis le 21/11/2026 ; null : ancienne ligne).
+     const sc=9+DETAIL_PROJETE.length;o.scorePour=r.length>sc+1?r[sc]:null;o.scoreContre=r.length>sc+1?r[sc+1]:null;return o;}),
+    formeMatchs:formeJoueur(p.id)?.matchs||[],
     saisons:passe.map(r=>({saison:r[0],club:s.clubs[r[1]]?.name||'',matchs:r[2],moyenne:r[3]/10,essais:r[4],hommeDuMatch:r[5],plaquages:r.length>6?r[6]:null,metres:r.length>7?r[7]:null})),
     // Équipe-type de la saison en cours (sélections) et équipes de la saison (repères de carrière).
     selections:courant?Object.values(st.reg||{}).reduce((n,reg)=>n+(reg[p.id]?.[4]||0),0):0,
@@ -662,6 +702,14 @@ function factory(){
   base.recompenses=st.recompenses.slice(-12).reverse();
   base.dernier=st.dernier?JSON.parse(JSON.stringify(st.dernier)):null;
   return base;
+ }
+ // Forme récente d'un joueur de n'importe quel club (Effectif, Recrutement) : 5 dernières notes, la plus ancienne
+ // d'abord, avec l'adversaire et le score quand ils sont connus (ancienne sauvegarde : note seule).
+ function formeJoueur(id){
+  const s=state(),j=s?.matchNotes?.joueurs?.[id];if(!j||!Array.isArray(j.f)||!j.f.length)return null;
+  const m=(Array.isArray(j.m)?j.m:[]).slice(-j.f.length),decalage=j.f.length-m.length;
+  return {forme:j.f.map(x=>x/10),matchs:j.f.map((x,i)=>{const o={note:x/10},r=i>=decalage?m[i-decalage]:null;
+   if(r){o.semaine=r[0];o.adversaire=s.clubs[r[1]]?.name||'';o.adversaireId=r[1];o.scorePour=r[2];o.scoreContre=r[3];}return o;})};
  }
  function execute(){throw Error('Notes de match : aucune commande.');}
  function installHooks(){
@@ -715,6 +763,6 @@ function factory(){
    growPlayer(p,Math.min(.03,(n.note-7.3)*.02),false);
   }
  }
- return {project,validate,execute,installHooks,noterMatch,contexte,enregistrer,enregistrerSelection,forme,moyenne,effets,rollover,migrer,finSaison,finJournee,composer,groupeDe};
+ return {project,validate,execute,installHooks,noterMatch,contexte,enregistrer,enregistrerSelection,forme,formeJoueur,moyenne,effets,rollover,migrer,finSaison,finJournee,composer,groupeDe};
 }
 module.exports={files,commands,factory,moteur,...moteur()};

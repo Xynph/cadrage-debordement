@@ -5,21 +5,28 @@ extends RefCounted
 ## l'échelle par `px()`. L'échelle ne descend pas sous 0,8 : en 1280×720 on
 ## retire des colonnes plutôt que de rendre le texte illisible.
 
-const FOND := Color("0b1012")
-const PANNEAU := Color("121a1c")
-const PANNEAU_HAUT := Color("18231f")
-const TRAIT := Color("232f2e")
-const TEXTE := Color("f2ecdc")
-const TEXTE_DOUX := Color("aeb9b3")
-const TEXTE_FAIBLE := Color("7b8a84")
-const OR := Color("e0b35a")
-const VERT := Color("65b081")
-const JAUNE := Color("c9c46a")
-const ALERTE := Color("e2876f")
-const SURVOL := Color("182322")
-const CHOIX := Color("1f2e2b")
-const RAIL := Color("26322f")
-const RESERVE := Color("3a4744")
+## Couleurs : alias des jetons de la charte (ui/charte.gd), une seule direction artistique.
+## OR reste le nom de l'accent historique du socle ; il vaut la crème (le doré marque l'action et l'attention).
+const Charte = preload("res://ui/charte.gd")
+const FOND := Charte.FOND
+const PANNEAU := Charte.PANNEAU
+const PANNEAU_HAUT := Charte.PANNEAU_2
+const TRAIT := Charte.FILET
+const TEXTE := Charte.IVOIRE
+const TEXTE_DOUX := Charte.IVOIRE_2
+const TEXTE_FAIBLE := Charte.IVOIRE_3
+const OR := Charte.IVOIRE
+const VERT := Charte.V
+const JAUNE := Charte.N
+const ALERTE := Charte.D
+const SURVOL := Charte.PANNEAU_2
+const CHOIX := Charte.PANNEAU_3
+## Ligne de tableau choisie (charte §7.1 : SELECTION sur toute la ligne, rayon 6).
+const SELECTION := Charte.SELECTION
+## Focus clavier : anneau ou trait doré (charte §7.1, États).
+const FOCUS := Charte.OR
+const RAIL := Charte.PANNEAU_3
+const RESERVE := Charte.IVOIRE_3
 
 const TITRE = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
 const TITRE_GRAS = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
@@ -27,6 +34,7 @@ const CORPS = preload("res://fonts/DMSans.ttf")
 
 ## Tailles de texte, en pixels de maquette.
 const T_PETIT := 13.0
+const T_CELLULE := 13.0  ## cellule de tableau (charte §7.1 : DM Sans 13, ligne 26)
 const T_CORPS := 15.0
 const T_FORT := 16.0
 const T_CHIFFRE := 22.0
@@ -39,8 +47,9 @@ const E2 := 8.0
 const E3 := 12.0
 const E4 := 16.0
 const E5 := 24.0
-const RAYON := 10.0
-const LIGNE_H := 37.0
+const RAYON := 18.0  ## panneaux arrondis de la charte (Charte.RAYON_PANNEAU)
+const RAYON_PETIT := 6.0  ## ligne choisie, pastilles, cases (Charte.RAYON_PETIT)
+const LIGNE_H := 26.0  ## densité FM de la charte : lignes de 26 px
 const ENTETE_H := 32.0
 const GROUPE_H := 46.0
 
@@ -69,7 +78,7 @@ static func boite(fond: Color, rayon := RAYON, marge := 0.0, bord := Color.TRANS
 	if bord.a > 0.0:
 		style.border_color = bord
 		style.set_border_width_all(maxi(1, px(1)))
-	return style
+	return Charte.ombrer(style, rayon)
 
 static func texte(contenu: String, taille := T_CORPS, couleur := TEXTE, police: Font = null) -> Label:
 	var label := Label.new()

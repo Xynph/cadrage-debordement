@@ -2,7 +2,7 @@ class_name WindowsHardwareReceipt
 extends "windows-resume.gd"
 
 const CareerQa = preload("res://qa_runner.gd")
-const GabiPortrait = preload("res://guide/coach_portrait_3d.gd")
+const GabiPortrait = preload("res://guide/coach_portrait.gd")
 const Highlights = preload("res://ui/contextual/match_temps_forts.gd")
 var phase := OS.get_environment("CD_WINDOWS_HARDWARE_PHASE")
 var helper: Node
@@ -59,12 +59,10 @@ func play_career(save_path: String) -> void:
 		return
 	app.coach.open_help()
 	var portrait: TextureRect = app.coach.portrait
-	var gabi_ok: bool = portrait is GabiPortrait and portrait.is_visible_in_tree() and portrait._profile == "mixamo"
-	check(gabi_ok, "Private Mixamo Gabi is displayed")
+	var gabi_ok: bool = portrait is GabiPortrait and portrait.is_visible_in_tree()
+	check(gabi_ok, "Gabi picture is displayed")
 	if not gabi_ok: return
-	var animation: AnimationPlayer = portrait._animations
-	check(animation != null and animation.has_animation("salut") and animation.is_playing(), "Private Gabi gesture is playing")
-	report.gabi_mixamo = gabi_ok
+	report.gabi_image = gabi_ok
 	await capture("02-gabi")
 	app.coach.close()
 	if not await helper._reach_world_match_day():

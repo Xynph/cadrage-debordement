@@ -39,9 +39,13 @@ func overlay_cases() -> void:
 	await wait(delay + 0.25)
 	check(overlay.panel_visible(), "Attente > 500 ms : le panneau apparaît")
 	var frame: Control = overlay.get_node("CommandWaitFrame")
-	var ratio: float = frame.size.x / overlay.size.x
-	check(ratio > 0.36 and ratio < 0.44, "Panneau ≈ 40 %% de la largeur (%.2f)" % ratio)
-	check(absf(frame.position.x + frame.size.x * 0.5 - overlay.size.x * 0.5) < 2.0 and absf(frame.position.y + frame.size.y * 0.5 - overlay.size.y * 0.5) < 2.0, "Panneau centré sur l’écran en cours")
+	# Passage de jour : la semaine qui défile (option C, 08/12/2026), plus large que le panneau court.
+	var affiche: Vector2 = frame.size * frame.scale
+	var ratio: float = affiche.x / overlay.size.x
+	check(overlay.week_mode() and ratio > 0.55 and ratio < 0.85, "Passage de jour : la semaine sur l’écran (%.2f de la largeur)" % ratio)
+	check(absf(frame.position.x + affiche.x * 0.5 - overlay.size.x * 0.5) < 2.0 and absf(frame.position.y + affiche.y * 0.5 - overlay.size.y * 0.5) < 2.0, "Panneau centré sur l’écran en cours")
+	var jours: Array = overlay.find_children("CommandWaitDay_*", "PanelContainer", true, false)
+	check(jours.size() == 7 and str(jours[0].get_meta("iso")) == "2026-09-07" and bool(jours[0].get_meta("courant")), "Semaine : 7 jours, le jour en cours éclairé (%d)" % jours.size())
 	check(overlay.SCRIM.a < 0.5, "L’écran derrière n’est que légèrement assombri")
 	check(str(overlay.get_node("CommandWaitFrame/CommandWaitStatus").text) == "Passage au jour suivant…", "Message lisible et annoncé")
 	overlay.dismiss()
@@ -52,6 +56,12 @@ func overlay_cases() -> void:
 	overlay.present("Sauvegarde…", false, 0.0)
 	await wait(0.2)
 	check(overlay.panel_visible() and overlay._elapsed == 0.0, "Mouvements réduits : aucune animation")
+	check(not overlay._grille.barre.is_processing(), "Mouvements réduits : barre du jour immobile")
+	# Hors passage de jour : le panneau court reste à ≈ 40 % de la largeur.
+	overlay.set_context({"kicker": "Sauvegarde"})
+	await wait(0.1)
+	var court: float = frame.size.x * frame.scale.x / overlay.size.x
+	check(not overlay.week_mode() and court > 0.36 and court < 0.44, "Panneau court ≈ 40 %% de la largeur (%.2f)" % court)
 	overlay.dismiss()
 	await wait(0.2)
 	# Dates : calendrier qui tourne au lendemain, changement de mois.

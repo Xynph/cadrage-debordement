@@ -16,6 +16,7 @@ const path = require('node:path');
 const { test, before, after } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const C = require('../native/engine/continuer.cjs');
+const installerHorloge = require('./helpers/horloge-continuer.cjs');
 
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 const fichier = dir => path.join(dir, 'PrototypeGodot', 'donnees.json');
@@ -66,20 +67,27 @@ test('Règle d’arrêt : obligatoires jamais ignorés, réglages des messages e
   assert.equal(C.detect({ ...base, decisions: ['amicaux'] }, { ...base, decisions: ['amicaux'] }, o), null, 'déjà signalée');
   assert.deepEqual(C.plan({ ...base, decisionNext: { date: '2026-09-03', detail: 'Programme des matchs amicaux' } }, '2026-09-03'),
     { kind: 'decision', date: '2026-09-03', detail: 'Programme des matchs amicaux' });
-  // Éléments « À noter » : arrêt informatif toujours actif (pas de niveaux), éléments du jour regroupés. L'ancien
-  // réglage `flux` est encore accepté et ignoré.
-  const vus = { ...base, notes: ['retour:2026-09-02', 'amical:2026-09-02'] };
+  // Éléments « À noter » : arrêt informatif toujours actif (pas de niveaux). Un seul arrêt par semaine (décision de
+  // Léo, 18/11/2026) : semaine glissante de 7 jours depuis le premier élément, arrêt le jour du dernier, qui les
+  // résume tous. L'ancien réglage `flux` est encore accepté et ignoré.
+  const vus = { ...base, today: '2026-09-02', notes: ['retour:2026-09-02', 'amical:2026-09-02'],
+    notesBrief: { 'retour:2026-09-02': '3 internationaux de retour (A, B)', 'amical:2026-09-02': 'amical 1/3 gagné 20-10 contre X' } };
   for (const f of [undefined, 'allege', 'equilibre', 'complet']) {
     const stop = C.detect({ ...base, notes: [] }, vus, C.validate({ fromDate: '2026-09-01', stops: f ? { flux: f } : {} }));
     assert.equal(stop.kind, 'a_noter', 'flux ' + f);
-    assert.equal(stop.detail, '2 éléments en Réception : retour des internationaux, compte rendu de match amical.');
+    assert.equal(stop.detail, 'Ta semaine de préparation : 3 internationaux de retour (A, B) · amical 1/3 gagné 20-10 contre X.');
   }
-  assert.equal(C.detect({ ...base, notes: ['retour:2026-09-02'] }, { ...base, notes: ['retour:2026-09-02', 'retour:2026-09-03'] }, C.validate({ fromDate: '2026-09-01' })).kind, 'a_noter', 'le retour des internationaux arrête aussi');
+  // Un élément suivant dans la même semaine : pas d'arrêt ; il arrive le jour du dernier et cite toute la semaine.
+  const lundi = { ...base, today: '2026-09-02', notes: ['stage:2026-09-02'], notesNext: [{ date: '2026-09-05', kind: 'amical' }] };
+  assert.equal(C.detect({ ...base, notes: [] }, lundi, o), null, 'élément en attente de la fin de semaine');
+  const samedi = { ...base, today: '2026-09-05', notes: ['stage:2026-09-02', 'amical:2026-09-05'], notesNext: [{ date: '2026-09-12', kind: 'amical' }] };
+  assert.equal(C.detect(lundi, samedi, o).detail, 'Ta semaine de préparation : bilan du stage · compte rendu de match amical.');
+  assert.equal(C.detect({ ...samedi, today: '2026-09-11', notes: samedi.notes }, { ...base, today: '2026-09-12', notes: [...samedi.notes, 'amical:2026-09-12'] }, o).kind, 'a_noter', 'semaine suivante : nouvel arrêt');
   assert.equal(C.detect(vus, vus, o), null, 'déjà vus');
   assert.equal(C.validate({ fromDate: '2026-09-01', stops: { flux: 'tout' } }).flux, undefined, 'ancien flux ignoré');
   assert.throws(() => C.validate({ fromDate: '2026-09-01', stops: { flux: 3 } }), /invalides/);
   const prevus = { ...base, notesNext: [{ date: '2026-09-02', kind: 'retour' }, { date: '2026-09-04', kind: 'veille' }] };
-  assert.deepEqual(C.plan(prevus), { kind: 'a_noter', date: '2026-09-02', detail: 'retour des internationaux' });
+  assert.deepEqual(C.plan(prevus), { kind: 'a_noter', date: '2026-09-04', detail: 'retour des internationaux, veille de la 1re journée' });
   // « Doit répondre » arrête toujours et passe avant un élément à noter du même jour.
   const stop = C.detect({ ...base, notes: [] }, { ...vus, decisions: ['stage'] }, C.validate({ fromDate: '2026-09-01', stops: { ignorer: FACULTATIFS } }));
   assert.equal(stop.kind, 'decision');
@@ -138,13 +146,14 @@ test('Une seule commande : du 13/07 au jour du premier match', { timeout: 150000
     assert.equal(a.stop.kind, 'match', JSON.stringify(a));
     assert.equal(model.meta.calendarCadence.matchReady, true, 'le jour du match est atteint, jamais dépassé');
     assert.equal(model.next.date ?? model.meta.calendarToday, model.meta.calendarToday);
-    assert.ok(a.days > 40, 'plusieurs semaines avancées en une commande');
+    // La première rencontre est désormais un amical (lot 4, « jouer les amicaux »).
+    assert.ok(a.days > 14, 'plusieurs semaines avancées en une commande');
     // Sauvegarde garantie à l'arrêt : le profil écrit est la carrière en mémoire.
     assert.equal(jeu.call('export', { proof: true }).meta.exportRoundTripSha256, sha(enregistre(dir)));
     // Le match ne peut pas être sauté : Continuer est refusé le jour du match, comme « Jour suivant ».
     const refus = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
     assert.equal(refus.ok, false);
-    assert.match(refus.error, /rencontre/i);
+    assert.match(refus.error, /rencontre|amical/i);
     // Le prochain arrêt annoncé (info-bulle) était bien ce match.
     assert.equal(model.meta.continuePlan?.kind, 'match', JSON.stringify(model.meta.continuePlan));
     assert.equal(model.meta.continuePlan.date, model.meta.calendarToday);
@@ -167,6 +176,11 @@ test('Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas rég
     let model = jeu.call('snapshot');
     for (const decision of ['amicaux', 'stage']) model = jeu.call('reprise_decide', { decision, option: 'equilibre' });
     model = avancer(jeu, model, { stops: { messages: 'aucun', ignorer: FACULTATIFS } });
+    // Les jours d'amical arrêtent aussi « Continuer » : le match joué, on repart jusqu'au rendez-vous.
+    for (let i = 0; i < 4 && model.meta.advanceUntilEvent.stop.kind === 'match'; i++) {
+      model = M.jouerLeMatch(jeu, model);
+      model = avancer(jeu, model, { stops: { messages: 'aucun', ignorer: FACULTATIFS } });
+    }
     const a = model.meta.advanceUntilEvent;
     assert.equal(a.stop.kind, 'rendez_vous', JSON.stringify(a));
     assert.ok(model.clubLife.clubMeetings.scene, 'le rendez-vous est là, en Réception');
@@ -182,38 +196,53 @@ test('Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas rég
 });
 
 test('Même graine : état et profil identiques à N « Jour suivant » successifs', { timeout: 2400000 }, () => {
-  // Parcours A : Continuer en tranches partielles (budget minimal, réponses sans modèle), arrêts réels du jeu,
-  // rendez-vous réglés à chaque arrêt ; puis « Arrêter » au milieu d'une avance.
+  // Parcours A : « Arrêter » dans une première journée sans événement, puis Continuer en tranches partielles
+  // jusqu'aux arrêts réels du jeu, rendez-vous réglés à chaque arrêt.
   // Chaque parcours dans sa propre fonction : un seul pont Monde vivant à la fois (machine de 8 Go).
   const finalA = (() => {
   const dirA = copie(), A = ouvrir(dirA);
   const dates = [];
+  const avancerParTranche = fromDate => {
+    const retablir = installerHorloge();
+    try { return A.brut('advance_until_event', { fromDate, budgetMs: 1, partial: true }); }
+    finally { retablir(); }
+  };
   try {
-    let model = A.call('snapshot'), partielles = 0;
+    let model = A.regler(A.call('snapshot')), partielles = 0;
+    // Du 13 au 14 juillet, l'avant-saison ne change que la date et la reprise du club n'est pas encore due.
+    const fromDate = model.meta.calendarToday;
+    assert.equal(fromDate, '2026-07-13');
+    assert.equal(model.meta.calendarCadence?.preseason, true);
+    assert.equal(model.clubLife.clubMeetings.scene, null, 'rendez-vous de création déjà réglés');
+    assert.ok(model.meta.continuePlan?.date > '2026-07-14', 'pas d’arrêt prévu le 14 juillet');
+    const tranche = avancerParTranche(fromDate);
+    assert.equal(tranche.ok, true, tranche.error);
+    assert.equal(tranche.model, null, 'la première journée répond sans modèle');
+    assert.equal(tranche.progress?.today, '2026-07-14', 'la tranche avance d’un seul jour avant « Arrêter »');
+    assert.equal(tranche.progress.days, 1);
+    model = A.call('advance_until_event', { fromDate: tranche.progress.today, stop: true });
+    assert.equal(model.meta.advanceUntilEvent.stop.kind, 'arret');
+    assert.equal(model.meta.calendarToday, tranche.progress.today, 'seule la tranche déjà jouée est gardée');
+    const profilArrete = sha(enregistre(dirA));
+    assert.equal(A.call('export', { proof: true }).meta.exportRoundTripSha256, profilArrete, 'profil écrit à l’arrêt');
+    dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     for (let arret = 0; arret < 4; arret++) {
       model = A.regler(model);
-      let r = A.brut('advance_until_event', { fromDate: model.meta.calendarToday, budgetMs: 1, partial: true });
+      // Arrêté un jour d'amical : « Jour suivant » le laisse au staff (parcours B fait de même).
+      if (model.meta.calendarCadence?.matchReady && model.next?.competitionId === 'amical') model = A.regler(A.call('advance_day', { fromDate: model.meta.calendarToday }));
+      let r = avancerParTranche(model.meta.calendarToday);
       while (r.ok && !r.model) {
         partielles++;
         assert.ok(r.progress?.today > model.meta.calendarToday, 'la date défile');
-        r = A.brut('advance_until_event', { fromDate: r.progress.today, budgetMs: 1, partial: true });
+        r = avancerParTranche(r.progress.today);
       }
       assert.equal(r.ok, true, r.error);
       model = r.model;
       dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     }
-    model = A.regler(model);
-    // « Arrêter » après une tranche : les jours passés sont écrits.
-    const r = A.brut('advance_until_event', { fromDate: model.meta.calendarToday, budgetMs: 1, partial: true });
-    assert.equal(r.ok, true);
-    if (!r.model) {
-      model = A.call('advance_until_event', { fromDate: r.progress.today, stop: true });
-      assert.equal(model.meta.advanceUntilEvent.stop.kind, 'arret');
-    } else model = r.model;
-    dates.push([model.meta.calendarToday, model.meta.advanceUntilEvent.stop.kind]);
     console.log('arrêts :', JSON.stringify(dates), '· tranches partielles :', partielles);
     assert.ok(partielles > 0, 'des réponses partielles ont été reçues');
-    assert.equal(A.call('export', { proof: true }).meta.exportRoundTripSha256, sha(enregistre(dirA)), 'profil écrit à l’arrêt');
+    assert.equal(A.call('export', { proof: true }).meta.exportRoundTripSha256, sha(enregistre(dirA)), 'profil écrit après les avances');
     return { etat: sha(A.bridge.vm.run('JSON.stringify(S)')), graine: A.bridge.vm.seed(), profil: sha(enregistre(dirA)), date: model.meta.calendarToday };
   } finally { A.bridge.close(); fs.rmSync(dirA, { recursive: true, force: true }); }
   })();

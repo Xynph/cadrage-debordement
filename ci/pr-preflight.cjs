@@ -80,7 +80,7 @@ function run(cmd,e){
  const decision=require('./release-gate.cjs').decide({...pr,draft:false},runs,jobs);
  const result=assess({pr,expected:cmd.expected,main,runs,jobs,files,otherFiles,comments,overlapEvidence});
  if(!decision.ready)result.errors.push('Gate existant : '+decision.reason);
- if(!mainCI)result.errors.push('Main : CI complète 7/7 non validée');
+ if(!mainCI)result.errors.push('Main : CI complète non validée');
  if(gh('git/ref/heads/main')?.object?.sha!==main||gh('pulls/'+cmd.number)?.head?.sha!==cmd.expected)result.errors.push('Main ou HEAD a changé durant le contrôle');
  if(overlapEvidence?.accepted){
   // Revalidation contre TOCTOU des anciens HEAD, de leurs PR et des attestations.

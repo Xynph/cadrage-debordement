@@ -58,7 +58,10 @@ func _run() -> void:
 		await _capture("08-candidats-720p")
 		_dismiss()
 		await _resize_window(Vector2i(2560, 1440))
-	if await _activate("Nav_Entraînement"):
+	# Entraînement est un onglet de Tactique (coque commune : plus d'entrée dans le rail).
+	app._navigate("Composition")
+	await _settle()
+	if await _activate("TacticsTab4"):
 		_check(app.find_child("ImmersiveTraining", true, false) != null, "Entraînement du paquet")
 		await _capture("09-entrainement")
 		var command_id: int = app.bridge._next_id
@@ -70,7 +73,7 @@ func _run() -> void:
 			_check(app.find_child("ImmersiveTraining", true, false) != null and app.management_ui.preparation.tab == 2,
 				"Le retour retrouve l’entraînement")
 	await _visit("Club", "ClubStadium", "", "10-club")
-	await _visit("Finances", "FinanceLedgerPlot", "finance-hospitality", "11-finances")
+	await _visit("Finances", "FinanceVerdict", "finance-hospitality", "11-finances")
 	await _visit("Recrutement", "ImmersiveMarketRows", "", "12-recrutement")
 	await _visit("Formation", "AcademyImmersiveRows", "", "13-formation")
 	await _visit("Classements", "StandingsRows", "", "14-classements")
@@ -128,20 +131,9 @@ func _assert_selected_portrait() -> void:
 
 func _visit_office(shot: String) -> void:
 	await _visit("Bureau", "OfficeFixture", "", "")
-	var identity := G.identity(app.model.club)
-	var photos: Dictionary = identity.get("photos", {})
-	var has_territory := false
-	var illustrated := true
-	for info in [["city", "OfficeCityPreview"], ["stadium", "OfficeStadiumPreview"]]:
-		var place: Variant = identity.get(info[0])
-		if (place == null or str(place).strip_edges().is_empty()) and photos.get(info[0], {}).is_empty(): continue
-		has_territory = true
-		var preview := app.root_content.find_child(info[1], true, false) as Control
-		illustrated = illustrated and preview != null and preview.get_child_count() > 0 and _has_visible_texture(preview.get_child(0) as TextureRect)
-	if not has_territory:
-		_assert_art(P.fixture_ground(app.model.meta, "office-hero"))
-	else:
-		_check(illustrated, "Illustrations du territoire du club affichées au Bureau")
+	# Bureau C2 (08/12/2026) : plus d'aperçus ville / stade ni d'affiche illustrée ; reste la photo de fond du Bureau.
+	var fond := app.root_content.find_child("ScreenBackdrop", true, false) as TextureRect
+	_check(_has_visible_texture(fond), "Photo de fond affichée au Bureau")
 	await _capture(shot)
 
 func _visit(route: String, expected: String, art: String, shot: String) -> void:
@@ -155,16 +147,17 @@ func _visit(route: String, expected: String, art: String, shot: String) -> void:
 func _find_club() -> void:
 	var teams: Array = app.model.get("staff", {}).get("teams", [])
 	_check(not teams.is_empty(), "La carrière commune contient son annuaire des clubs")
-	if teams.is_empty() or not await _activate("ImmersiveSearch"): return
+	if teams.is_empty(): return
 	var target: Dictionary = teams.back()
-	var palette := app.get_node_or_null("NavigationPalette") as AcceptDialog
-	if palette == null:
-		_check(false, "La palette est ouverte depuis la barre de navigation")
+	# Recherche de la barre haute (aucune fenêtre) : Entrée ouvre l'écran Recherche, puis le premier résultat.
+	var search := app.root_content.find_child("ImmersiveSearch", true, false) as LineEdit
+	if search == null:
+		_check(false, "Le champ Rechercher est dans la barre haute")
 		return
-	var search := palette.find_child("NavigationSearch", true, false) as LineEdit
 	search.text = str(target.name)
-	search.text_changed.emit(search.text)
-	palette.confirmed.emit()
+	search.text_submitted.emit(search.text)
+	await _settle()
+	if not await _activate("SearchResult0"): return
 	await _settle()
 	_check(app.route == "Staff" and app.selected_staff_club == int(target.id), "La recherche ouvre l’annuaire du club demandé")
 
@@ -213,7 +206,7 @@ func _match_and_save() -> void:
 		document.erase("exportedAt")
 	_check(before == after, "Le paquet relit intégralement la carrière exportée, checksum et RNG compris")
 	_check(not app.model.get("finance", {}).get("ledger", []).is_empty(), "Le journal financier de la carrière jouée contient des écritures")
-	await _visit("Finances", "FinanceLedgerPlot", "finance-hospitality", "19-finances-apres-match")
+	await _visit("Finances", "FinanceVerdict", "finance-hospitality", "19-finances-apres-match")
 
 func _world_save(path: String) -> void:
 	var fixture := FileAccess.open(path, FileAccess.READ)

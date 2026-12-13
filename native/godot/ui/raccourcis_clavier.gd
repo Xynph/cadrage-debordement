@@ -1,16 +1,20 @@
 extends Node
 # Raccourcis clavier de la carrière (façon Football Manager). Un seul gestionnaire, installé par le décor
 # immersif ; il ne touche ni au moteur ni aux commandes : il actionne les boutons que le manager voit.
-#   Espace : prochain message non lu de la Réception ; sans non lu, Continuer (bouton visible et actif)      1 à 9 : menus de gauche, dans l'ordre affiché
+#   Espace : Continuer (bouton visible et actif), et rien d'autre dans toute la coque      1 à 9 : menus de gauche, dans l'ordre affiché
 #   Échap : referme la fiche ouverte (sinon le menu de la carrière, déjà géré)      Ctrl+F : accès rapide (Ctrl+K)
 # Jamais actif : champ de saisie ayant le focus, fenêtre ou dialogue ouvert, réunion ou match en cours, intro.
 # Les autres raccourcis (Ctrl+S, Ctrl+J, Ctrl+K, F1, Alt+←/→) restent dans navigation_controller.gd.
+const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const NOM := "RaccourcisClavier"
+const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
-const INDICES := [" · Espace : prochain message", " · Espace : continuer"]
+const Navigation = preload("res://ui/navigation_controller.gd")
+## Ancienne indication « prochain message » gardée pour la retirer des infobulles déjà écrites.
+const INDICES := [" · Espace : continuer", " · Espace : prochain message"]
 ## Table unique des raccourcis : [touche, libellé court, explication, dans le pied de page]. Pied de page, paramètres et aide F1 la lisent.
 const TABLE := [
-	["Espace", "Suite", "Ouvre le prochain message non lu ; une fois le courrier lu, passe à la suite du calendrier. Sur un bouton ciblé au clavier, Espace l'active lui-même.", true],
+	["Espace", "Continuer", "Continuer : passe à la suite du calendrier (ou ouvre ce qui l'arrête). Sur un bouton ciblé au clavier, Espace l'active lui-même.", true],
 	["1 à 9", "Menus", "Ouvre l'écran du menu de gauche, dans l'ordre affiché.", true],
 	["Échap", "Retour", "Referme la fiche ou la fenêtre au premier plan.", true],
 	["Ctrl F", "Rechercher", "Cherche un joueur, un club ou un écran (Ctrl K aussi).", true],
@@ -22,7 +26,7 @@ var app: Control
 # Vrai après Tab ou une flèche : Espace appartient alors au bouton ciblé, pas à « Continuer ».
 var _focus_clavier := false
 
-## Pied de page : « Espace Suite   ·   1 à 9 Menus … ».
+## Pied de page : « Espace Continuer   ·   1 à 9 Menus … ».
 static func pied_de_page() -> String:
 	return "   ·   ".join(TABLE.filter(func(l: Array): return l[3]).map(func(l: Array): return "%s %s" % [l[0], l[1]]))
 
@@ -39,7 +43,7 @@ static func installer(owner_app: Control) -> void:
 		owner_app.add_child(gestionnaire)
 	gestionnaire.annoncer_continuer()
 
-## Info-bulle « Espace : prochain message » ou « Espace : continuer », recalculée au survol et au focus (le texte est réécrit chaque jour).
+## Info-bulle « Espace : continuer », recalculée au survol et au focus (le texte est réécrit chaque jour).
 func annoncer_continuer() -> void:
 	var bouton: Button = app.primary_button if is_instance_valid(app) else null
 	if not is_instance_valid(bouton): return
@@ -50,18 +54,41 @@ func _ajouter_indice(bouton: Button) -> void:
 	if not is_instance_valid(bouton) or bouton.disabled: return
 	var texte := bouton.tooltip_text
 	for indice: String in INDICES: texte = texte.trim_suffix(indice)
-	bouton.tooltip_text = texte + INDICES[0 if not Reception.next_unread(app).is_empty() else 1]
+	bouton.tooltip_text = texte + INDICES[0]
 
-## Passe avant les contrôles uniquement quand Espace tombe sur « Continuer » lui-même, resté ciblé après un clic : il doit alors ouvrir le courrier non lu.
-## Tout autre contrôle (bouton, liste, arbre, dialogue) reçoit Espace d'abord ; le gestionnaire ne voit la touche que par `_unhandled_key_input`.
+## Passe avant les contrôles quand Espace tombe sur « Continuer » lui-même, resté ciblé après un clic, ou sur un bouton
+## ciblé à la souris alors que du courrier attend. Sinon le contrôle reçoit Espace d'abord ; le gestionnaire ne voit la
+## touche que par `_unhandled_key_input`.
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed: _focus_clavier = false
 	var touche := _touche(event)
 	if touche == null: return
+	# Fiche joueur : Maj+← / Maj+→ passent au joueur précédent / suivant de la liste d'origine (avant le focus des flèches).
+	if touche.shift_pressed and not touche.ctrl_pressed and not touche.alt_pressed and not touche.meta_pressed and touche.keycode in [KEY_LEFT, KEY_RIGHT]:
+		if _joueur_voisin(touche.keycode == KEY_RIGHT):
+			get_viewport().set_input_as_handled()
+			return
 	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: _focus_clavier = true
+	# Petite fenêtre, bulle de Gabi ou panneau de conversation ouvert : Espace n'active pas le bouton resté ciblé derrière
+	# (« Continuer » après un clic) ; un bouton de la fenêtre elle-même le garde, un champ de saisie aussi (il l'écrit).
+	if _est_continuer(touche) and is_instance_valid(app) and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())):
+		var cible := app.get_viewport().gui_get_focus_owner()
+		if cible != null and not (cible is LineEdit or cible is TextEdit) and not PetiteFenetre.dans_calque(get_tree(), cible): get_viewport().set_input_as_handled()
+		return
 	if _focus_clavier or not _est_continuer(touche) or not is_instance_valid(app): return
 	var focus := app.get_viewport().gui_get_focus_owner()
-	if focus != null and focus == app.get("primary_button") and _continuer(): get_viewport().set_input_as_handled()
+	if focus != null and focus == app.get("primary_button"):
+		if _continuer(): get_viewport().set_input_as_handled()
+	# Courrier à lire ou à trancher (ui/regle_courrier.gd) : Espace y va aussi quand un clic a laissé le focus sur une
+	# ligne de la boîte ou un autre bouton. Au clavier (Tab, flèches), le contrôle ciblé garde Espace.
+	elif focus is BaseButton and _courrier_attend() and actif():
+		var bouton: Button = app.primary_button
+		if is_instance_valid(bouton) and not bouton.disabled and bouton.is_visible_in_tree():
+			get_viewport().set_input_as_handled()
+			bouton.pressed.emit()
+
+func _courrier_attend() -> bool:
+	return RegleCourrier.compte(app) > 0 or (not app.model.is_empty() and not RegleCourrier.decisions(app.model).is_empty())
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var touche := _touche(event)
@@ -102,16 +129,22 @@ func actif() -> bool:
 	if focus is LineEdit or focus is TextEdit or focus is SpinBox: return false
 	return not _fenetre_ouverte(app)
 
+## Fenêtre ouverte : une vraie `Window` (boîte de dialogue) OU une petite fenêtre du jeu, qui est un calque et non une
+## `Window` (inscrite dans `PetiteFenetre`) : sous l'une comme l'autre, 1 à 9 et Espace n'agissent pas sur le bureau.
+## De même sous un écran plein tenant lieu de fenêtre (groupe « ecran_fenetre », écran Reprendre).
+## De même sous la bulle ou l'aide de Gabi et le panneau de conversation (calques `PetiteFenetre.rendre_muet`).
 func _fenetre_ouverte(noeud: Node) -> bool:
+	if noeud == app and (PetiteFenetre.ouverte(get_tree()) != null or PetiteFenetre.muet(get_tree())): return true
 	for enfant in noeud.get_children():
-		if enfant is Window and enfant.visible and not enfant.is_queued_for_deletion(): return true
+		if enfant is Window and enfant.visible and not enfant.is_queued_for_deletion() and not Navigation.est_infobulle(enfant): return true
+		if Navigation.ecran_fenetre(enfant): return true
 		if _fenetre_ouverte(enfant): return true
 	return false
 
-## Règle de Léo : tant qu'il reste un message non lu, la touche l'ouvre ; Continuer seulement quand la boîte est lue.
+## Coque commune (relecture UX du 19/11/2026) : Espace = Continuer partout, un seul sens. Le courrier non lu se lit
+## par le bouton « Courrier suivant non lu » de la Réception ; Continuer s'arrête de lui-même sur ce qui compte.
 func _continuer() -> bool:
 	if not actif(): return false
-	if Reception.open_next_unread(app): return true
 	var bouton: Button = app.primary_button
 	if not is_instance_valid(bouton) or bouton.disabled or not bouton.is_visible_in_tree(): return false
 	# Un contrôle qui utilise Espace (bouton, liste, arbre) le garde pour lui.
@@ -132,21 +165,89 @@ func _menu(rang: int) -> bool:
 
 ## Échap referme d'abord la fiche ouverte. Sans fiche, on laisse le menu de la carrière (main.gd), qui ne quitte jamais seul.
 func _retour() -> bool:
+	# Une petite fenêtre ouverte se ferme avant tout retour de sous-page.
+	if PetiteFenetre.fermer_derniere(get_tree()): return true
 	if not actif(): return false
+	# Sous-page « Charge individuelle » de la fiche : Échap revient à la fiche (avant le retour à la liste).
+	var charge: Button = app.root_content.find_child("FicheChargeRetour", true, false) as Button
+	if is_instance_valid(charge) and charge.is_visible_in_tree():
+		charge.pressed.emit()
+		return true
+	
+	# Négociation donnant-donnant : Échap revient à l'écran d'origine.
+	var nego: Button = app.root_content.find_child("NegoDonnantRetour", true, false) as Button
+	if is_instance_valid(nego) and nego.is_visible_in_tree():
+		nego.pressed.emit()
+		return true
+	# Avant-match : Échap referme la sous-page ouverte (délégation, feuille incomplète) ; sans elle, c'est le menu de la carrière.
+	var ecran: Variant = app.get("match_screen")
+	if app.route == "Match" and is_instance_valid(ecran) and ecran.get("opening") != null and is_instance_valid(ecran.opening) and not str(ecran.opening.page_ouverte()).is_empty():
+		ecran.opening.fermer_page()
+		return true
 	var retour: Button = app.root_content.find_child("PlayerBackToSquad", true, false) as Button
-	if app.route == "Effectif" and app.get_meta("immersive08_full_player", false) and is_instance_valid(retour):
+	# Fiche joueur ouverte (effectif, piste du marché ou Espoir) : Échap revient à la liste d'origine.
+	if is_instance_valid(retour) and retour.is_visible_in_tree():
 		retour.pressed.emit()
 		return true
+	# Fiche ou contrat du staff ouverts depuis l'organigramme : Échap y revient (et n'ouvre pas le menu de la carrière).
+	if load("res://ui/immersive08/organigramme.gd").retour(app): return true
+	# Fiche d'un membre du staff : même touche, retour à l'annuaire.
+	var annuaire := app.root_content.find_child("StaffProfileDirectory", true, false) as Button
+	if is_instance_valid(annuaire) and annuaire.is_visible_in_tree():
+		annuaire.pressed.emit()
+		return true
+	# Sous-page de la Composition (tireurs et lanceur, espoir, renforts) : Échap revient à la composition.
+	var composition: Button = app.root_content.find_child("CompositionRetour", true, false) as Button
+	if is_instance_valid(composition) and composition.is_visible_in_tree():
+		composition.pressed.emit()
+		return true
+	# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : Échap revient au recrutement.
+	var recrutement: Button = app.root_content.find_child("RecrutementRetour", true, false) as Button
+	if is_instance_valid(recrutement) and recrutement.is_visible_in_tree():
+		recrutement.pressed.emit()
+		return true
+	# Sous-page du Staff (contrat, mentorat, engagements) : Échap revient au staff.
+	var club_retour: Button = app.root_content.find_child("ClubRetour", true, false) as Button
+	if is_instance_valid(club_retour) and club_retour.is_visible_in_tree():
+		club_retour.pressed.emit()
+		return true
+	# Fiche d'un mentor ouverte depuis le Mentorat : Échap y revient.
+	var mentorat: Button = app.root_content.find_child("StaffProfileMentorat", true, false) as Button
+	if is_instance_valid(mentorat) and mentorat.is_visible_in_tree():
+		mentorat.pressed.emit()
+		return true
+	# Sous-page de Classements (rencontre, archives des saisons) : Échap revient au classement.
+	var classement_retour: Button = app.root_content.find_child("CompetitionPageBack", true, false) as Button
+	if is_instance_valid(classement_retour) and classement_retour.is_visible_in_tree():
+		classement_retour.pressed.emit()
+		return true
 	var navigation: Node = app.get("navigation_controller")
+	if app.route in ["Comparateur", "Préparation Europe"]:
+		var origine := app.root_content.find_child("ComparateurRetour" if app.route == "Comparateur" else "EuropeRetour", true, false) as Button
+		if is_instance_valid(origine): origine.pressed.emit(); return true
+	# Semaine de doublon : Échap revient au courrier.
+	if app.route == "Doublon":
+		if is_instance_valid(navigation) and navigation._destination(-1) >= 0: navigation._travel(-1)
+		else: app._navigate("Réception")
+		return true
 	if app.route == "Fiche club" and is_instance_valid(navigation):
 		if navigation._destination(-1) >= 0: navigation._travel(-1)
 		else: app._navigate("Classements")
 		return true
 	return false
 
-## La seule recherche existante est l'accès rapide (menus, joueurs, clubs) : Ctrl+F l'ouvre comme Ctrl+K.
+## Joueur précédent / suivant d'une fiche joueur ouverte (boutons « ‹ » et « › » de sa barre).
+func _joueur_voisin(suivant: bool) -> bool:
+	if not actif(): return false
+	var bouton := app.root_content.find_child("FicheSuivant" if suivant else "FichePrecedent", true, false) as Button
+	if bouton == null or bouton.disabled or not bouton.is_visible_in_tree(): return false
+	bouton.pressed.emit()
+	return true
+
+## Ctrl+F comme Ctrl+K : focus dans le champ « Rechercher » de la barre haute (aucune fenêtre) ;
+## hors coque seulement, l'accès rapide.
 func _recherche() -> bool:
 	var navigation: Node = app.get("navigation_controller") if is_instance_valid(app) else null
 	if not actif() or not is_instance_valid(navigation): return false
-	navigation.open_palette()
+	if not navigation.focus_search(): navigation.open_palette()
 	return true

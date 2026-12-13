@@ -2,23 +2,21 @@ extends RefCounted
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Semantics = preload("res://ui/data_semantics.gd")
-const CalendarIcons = preload("res://ui/immersive08/components.gd")
-const CalendarProjection = preload("res://ui/immersive08/projection.gd")
 
 static func competition_name(id: String, model: Dictionary = {}) -> String:
 	var projected: Dictionary = model.get("meta", {}).get("competitionIdentities", {}).get(id, {})
 	var fallback := "Championnat" if id.is_empty() else id
 	return str(projected.get("name", {
-		"elite":"Élite", "accession":"Accession", "prem":"Élite anglaise",
+		"elite":"Élite française", "accession":"Division d’accession française", "prem":"Élite anglaise",
 		"urc":"Ligue intercontinentale", "srp":"Ligue du Pacifique",
-		"jlo-d1":"Élite japonaise", "jlo-d2":"Accession japonaise", "jlo-d1-d2":"Barrage Japon D1 / D2",
-		"nationale":"Division fédérale", "champ":"Accession anglaise",
+		"jlo-d1":"Élite japonaise", "jlo-d2":"Division d’accession japonaise", "jlo-d1-d2":"Barrage Japon D1 / D2",
+		"nationale":"Division fédérale française", "champ":"Division d’accession anglaise",
 		"access-nationale":"Barrage Accession / Fédérale", "champions":"Coupe continentale Élite",
 		"challenge":"Coupe continentale Accession", "access":"Barrage d’accession",
 	}.get(id, fallback)))
 
 static func phase_name(phase: String) -> String:
-	return {"league":"Phase régulière","pool":"Phase de poules","barrage":"Barrage","elimination":"Match de barrage","promotion":"Barrage aller-retour","third-place":"Petite finale","r16":"Huitième de finale","quarter":"Quart de finale","semi":"Demi-finale","final":"Finale","access":"Barrage d’accession","ended":"Compétition terminée"}.get(phase, phase)
+	return {"league":"Phase régulière","pool":"Phase de poules","barrage":"Barrage","elimination":"Match de barrage","promotion":"Barrage aller-retour","third-place":"Petite finale","r16":"Huitième de finale","quarter":"Quart de finale","semi":"Demi-finale","final":"Finale","round-of-16":"Huitième de finale","quarter-final":"Quart de finale","semi-final":"Demi-finale","bronze-final":"Petite finale","placement":"Match de classement","access":"Barrage d’accession","ended":"Compétition terminée"}.get(phase, phase)
 
 static func _calendar_date(iso: String) -> String:
 	var parts := iso.split("-")
@@ -161,20 +159,23 @@ static func _territory(app: Control) -> Control:
 		content.add_child(spacer)
 		var supplied: Variant = c.get(kind)
 		var place := str(supplied).strip_edges() if supplied != null else ""
-		if place.is_empty(): place = "Ville à préciser" if kind == "city" else "Stade à préciser"
-		var title := G.wrap(place, 34, G.WHITE)
-		title.add_theme_font_override("font", G.T.DISPLAY)
-		title.add_theme_font_size_override("font_size", 24)
-		content.add_child(title)
+		# Donnée absente : pas de titre inventé.
+		if not place.is_empty():
+			var title := G.wrap(place, 34, G.WHITE)
+			title.add_theme_font_override("font", G.T.DISPLAY)
+			title.add_theme_font_size_override("font_size", 24)
+			content.add_child(title)
 		var source: String = picture.get_meta("photo_kind")
 		if source == "pack":
 			var credit := G.wrap("Photo · " + str(photo.get("credit", "")), 12, G.WHITE)
 			credit.name = "VenuePhotoCredit_" + kind
 			credit.mouse_filter = Control.MOUSE_FILTER_STOP
-			credit.tooltip_text = "Source : %s\nLicence : %s" % [photo.get("source", ""), photo.get("license", "")]
+			credit.tooltip_text = str(photo.get("credit", ""))
+			if photo.has("source") and photo.has("license"):
+				credit.tooltip_text = "Source : %s\nLicence : %s" % [photo.source, photo.license]
 			content.add_child(credit)
 		else:
-			content.add_child(G.wrap("Photo d’archive · crédits accessibles" if source == "archive" else "Vue du club", 12, G.WHITE))
+			content.add_child(G.wrap("Crédit photo" if source == "archive" else "Vue du club", 12, G.WHITE))
 		if kind == "stadium":
 			content.move_child(spacer, content.get_child_count() - 1)
 	var dossier := G.panel(page)
@@ -190,136 +191,9 @@ static func _territory(app: Control) -> Control:
 	row.add_child(G.button("CRÉDITS & LICENCES", app._credits))
 	return page
 
+## Calendrier hors Compétitions › Calendrier (fenêtres < 1920x1080 ; nationale/champ : < 1280x720) : agenda groupé par mois (choix de Léo du 01/12/2026).
 static func calendar(app: Control) -> Control:
-	var page := G.h(14)
-	page.name = "CarnetCalendar"
-	G.fill(page, true)
-	var sheet := G.panel(page)
-	G.chapter(sheet,"06","Les rendez-vous du club","Résultats et rencontres à venir · les phases finales se précisent au fil de la saison.",app.accent)
-	var season := preload("res://ui/immersive08/season_preparation.gd")
-	var meta: Dictionary = app.model.get("meta", {})
-	var japan := season.is_japan(meta)
-	var preparation := season.data(meta) if japan or meta.get("leagueId")=="srp" else {}
-	if not preparation.is_empty():
-		var summary := G.h(12)
-		sheet.add_child(summary)
-		summary.add_child(G.fill(G.wrap("Prochain match le " + _calendar_date(preparation.nextDate), 13, G.GOLD)))
-		var prepare := G.reading_button(G.button("Ouvrir le dossier de préparation", func(): app.Immersive.open_preparation(app,0), true), 196)
-		prepare.name = "CalendarJapanPreparation" if japan else "CalendarPacificPreparation"
-		prepare.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		summary.add_child(prepare)
-	var list := G.scroll(sheet)
-	list.get_parent().name="CalendarScroll"
-	var fixtures: Array = app.model.get("calendar", [])
-	var international: bool = app.model.get("meta", {}).get("mode") == "world"
-	var bounds:=_paged(app,sheet,"CalendarPagination",fixtures.size(),5)
-	if fixtures.is_empty(): list.add_child(G.wrap("Aucune rencontre programmée pour le moment.", 16))
-	for fixture in fixtures.slice(bounds.x,bounds.y):
-		var tile := G.card(list, G.accent_ink(app.accent) if not fixture.get("played", false) and fixture.get("week", -1) == app.model.meta.get("week", -2) else G.LINE)
-		tile.set_meta("fixture_id", fixture.get("id", ""))
-		var row := G.h(12)
-		row.custom_minimum_size.y = 36
-		tile.add_child(row)
-		var caption: String = fixture.get("label", "Semaine " + G.n(fixture.get("week", 0)))
-		caption = {"barrage":"Barrage","semi":"Demi-finale","final":"Finale","access":"Barrage d’accession"}.get(caption,caption)
-		var competition_id := str(fixture.get("competitionId", ""))
-		var japanese := competition_id in ["jlo-d1", "jlo-d2", "jlo-d1-d2"]
-		var fixture_title := ""
-		if international:
-			var details := G.v(1)
-			details.custom_minimum_size.x = 174
-			row.add_child(details)
-			var competition := competition_name(competition_id, app.model)
-			var date := G.label(_calendar_date(str(fixture.get("date", ""))), 13, G.GOLD)
-			date.name = "CalendarFixtureDate"
-			details.add_child(date)
-			var phase := str(fixture.get("phase", ""))
-			var stage := "J%d · %s" % [int(fixture.get("competitionRound", 0)) + 1, "Poules" if phase == "pool" else "Championnat"] if phase in ["league", "pool"] else phase_name(phase)
-			if competition_id == "jlo-d1-d2":
-				var leg: Variant = fixture.get("leg")
-				if leg is int or leg is float: stage = "Manche %d" % int(leg)
-			elif competition_id == "jlo-d1" and phase == "quarter":
-				stage = "Barrage D1"
-			fixture_title = competition + " · " + stage
-			details.add_child(G.wrap(fixture_title, 12, G.INK))
-			var venue := str(fixture.get("venue", ""))
-			if not venue.is_empty(): details.add_child(G.wrap(venue, 11, G.MUTED))
-		else:
-			row.add_child(G.cell(caption, 132, G.MUTED))
-		var location := CalendarProjection.fixture_location_kind(fixture, app.model.club.id)
-		var marker := CalendarIcons.icon(CalendarIcons.fixture_location_icon(location),22,G.GOLD)
-		marker.name = "CalendarLocation"
-		marker.accessibility_name = {"home":"À domicile","away":"À l’extérieur","neutral":"Terrain neutre"}.get(location,"Terrain à confirmer")
-		marker.tooltip_text = marker.accessibility_name
-		marker.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(marker)
-		var home: Dictionary = fixture.get("home", {})
-		var away: Dictionary = fixture.get("away", {})
-		row.add_child(G.crest(home, 36))
-		row.add_child(G.cell(G.club_name(home), 128, G.INK, true))
-		var score: Variant = fixture.get("score")
-		var scores := G.cell("%s — %s" % [G.n(score[0]), G.n(score[1])] if score is Array else "à jouer", 85, G.GOLD)
-		scores.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		scores.add_theme_font_size_override("font_size", 18)
-		row.add_child(scores)
-		var opponent := G.cell(G.club_name(away), 128, G.INK, true)
-		opponent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(opponent)
-		row.add_child(G.crest(away, 36))
-		if japanese or (international and competition_id in ["champions", "challenge"]):
-			var detail := G.reading_button(G.button("Détail", func(): _calendar_fixture_detail(app, fixture, fixture_title)), 72)
-			detail.name = "CalendarFixtureOpen_" + str(fixture.id).replace(":", "_")
-			detail.accessibility_name = "Détail · %s · %s – %s" % [_calendar_date(fixture.date), G.club_name(home), G.club_name(away)]
-			detail.tooltip_text = detail.accessibility_name
-			detail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(detail)
-		var winner: Variant = fixture.get("winner")
-		if international and score is Array and score[0] == score[1] and winner != null:
-			tile.add_child(G.wrap("Qualifié après départage · " + G.club_name(home if home.get("id") == winner else away), 12, G.GOLD))
-		list.add_child(G.separator())
-	return page
-
-static func _calendar_fixture_detail(app: Control, fixture: Dictionary, title: String) -> void:
-	var style := preload("res://ui/immersive08/components.gd")
-	var view := preload("res://ui/decision_views.gd").dialog(app, title, "CompetitionFixtureDetails", 760)
-	var body: VBoxContainer = view[1]
-	var home: Dictionary = fixture.get("home", {})
-	var away: Dictionary = fixture.get("away", {})
-	body.add_child(style.wrap("%s  —  %s" % [G.club_name(home), G.club_name(away)], 38, style.IVORY, true, 700))
-	var date := _calendar_date(str(fixture.get("date", "")))
-	if not date.is_empty(): body.add_child(style.wrap(date, 32, style.GOLD, true, 700))
-	for note: String in japan_date_notes(fixture): body.add_child(style.wrap(note, 28, style.MUTED))
-	var venue := str(fixture.get("venue", ""))
-	if fixture.get("neutral", false) and venue != "Terrain neutre":
-		venue = "Terrain neutre" if venue.is_empty() else "Terrain neutre · " + venue
-	if not venue.is_empty(): body.add_child(style.wrap(venue, 30, style.IVORY))
-	var score: Variant = fixture.get("score")
-	if score is Array and score.size() == 2:
-		body.add_child(style.wrap("Score · %s — %s" % [G.n(score[0]), G.n(score[1])], 36, style.IVORY, true, 700))
-	else:
-		var status := "Score non renseigné" if fixture.get("played", false) else "Match à jouer"
-		body.add_child(style.wrap(status, 30, style.GOLD, true, 700))
-	var winner: Variant = fixture.get("winner")
-	if winner != null and winner in [home.get("id"), away.get("id")]:
-		body.add_child(style.wrap("Vainqueur · " + G.club_name(home if home.get("id") == winner else away), 28, style.MUTED))
-	app.ImmersiveDialogs.show_centered(view[0], Vector2i(760, 520))
-
-static func japan_date_notes(fixture: Dictionary) -> Array[String]:
-	var notes: Array[String] = []
-	var source: String = {
-		"published": "Date publiée",
-		"simulation-earliest-option": "Date retenue parmi les options publiées",
-		"simulation-window": "Date prévue dans la fenêtre publiée",
-		"simulation-future-calendar": "Date prévue pour cette saison",
-	}.get(fixture.get("dateSource", ""), "")
-	if not source.is_empty(): notes.append(source)
-	var window: Array = fixture.get("dateWindow", [])
-	var options: Array = fixture.get("dateOptions", [])
-	if window.size() == 2:
-		notes.append("Fenêtre du %s au %s" % [_calendar_date(window[0]), _calendar_date(window[1])])
-	elif options.size() > 1:
-		notes.append("Dates possibles · " + " · ".join(options.map(_calendar_date)))
-	return notes
+	return load("res://ui/agenda_calendrier.gd").club(app)
 
 static func _standings_rows(app: Control, list: VBoxContainer, rows: Array, bounds: Vector2i) -> void:
 	var header := G.h(12)
@@ -545,19 +419,18 @@ static func _archive_club(app:Control,id:Variant) -> String:
 		if club.id==id:return G.club_name(club)
 	return "Club #"+str(id)
 
+## Archives des saisons : une sous-page de l'écran Classements (plus de petite fenêtre), avec retour et historique.
 static func season_archives(app:Control) -> void:
-	app._clear_dialogs()
-	var d:=AcceptDialog.new()
-	d.name="SeasonArchives"
-	app._prepare_dialog(d,820)
-	d.title="Le carnet des saisons"
-	d.get_ok_button().text="FERMER LES ARCHIVES"
+	app.Immersive.Competition.open_archives(app)
+
+## Contenu de la sous-page (competition_canvas.gd) : champions, montées et descentes de chaque saison archivée.
+static func archives_content(app:Control, height:int = 360) -> Control:
 	var content:=G.v(10)
-	d.add_child(content)
+	content.name="SeasonArchives"
 	var japanese: bool = app.model.get("meta",{}).get("edition") == "world-japan"
 	var notice := "Le carnet conserve le rang de phase régulière."
 	if japanese: notice = "Rangs de phase régulière et scores des barrages japonais conservés."
-	content.add_child(G.wrap("15 dernières saisons terminées · identités du pack actuel.\n"+notice,12,G.MUTED))
+	content.add_child(G.wrap("15 dernières saisons terminées.\n"+notice,12,G.MUTED))
 	var seasons:Array=app.model.get("archives",{}).get("seasons",[]).duplicate()
 	seasons.reverse()
 	var jump: OptionButton
@@ -576,7 +449,7 @@ static func season_archives(app:Control) -> void:
 		navigation.add_child(jump)
 	var list := G.scroll(content)
 	var scroll := list.get_parent() as ScrollContainer
-	scroll.custom_minimum_size.y = 360
+	scroll.custom_minimum_size.y = height
 	var headings: Array[Control] = []
 	var international: bool = app.model.get("meta", {}).get("mode") == "world"
 	var world = load("res://ui/immersive08/world_archive.gd")
@@ -601,13 +474,13 @@ static func season_archives(app:Control) -> void:
 			if position>=0:list.add_child(G.wrap("Ton club actuel · %s · rang %d / %d en phase régulière"%[competition_name(league_id, app.model),position+1,ranks.size()],14,G.accent_ink(app.accent)))
 		var barrages: Array = world.japan_barrages(year)
 		if not barrages.is_empty(): list.add_child(G.section("MOUVEMENTS FRANÇAIS"))
-		for pair in [["promoted","Montée(s) vers l’Élite"],["relegated","Descente(s) en Accession"]]:
+		for pair in [["promoted","Montée(s) vers " + competition_name("elite", app.model)],["relegated","Descente(s) en " + competition_name("accession", app.model)]]:
 			var names:Array[String]=[]
 			for id in year.get("movement",{}).get(pair[0],[]):names.append(_archive_club(app,id))
 			list.add_child(G.wrap(pair[1]+" · "+(", ".join(names) if not names.is_empty() else "aucune"),14,G.MUTED))
 		var nationale_lines: Array[String] = nationale.lines(app, year)
 		if not nationale_lines.is_empty():
-			list.add_child(G.section("NATIONALE ET ACCESSION"))
+			list.add_child(G.section((competition_name("nationale", app.model) + " et " + competition_name("accession", app.model)).to_upper()))
 			for line: String in nationale_lines: list.add_child(G.wrap(line,16,G.INK))
 		if not barrages.is_empty():
 			list.add_child(G.section("BARRAGES DU JAPON"))
@@ -617,10 +490,7 @@ static func season_archives(app:Control) -> void:
 	if jump != null:
 		jump.item_selected.connect(func(index: int):
 			scroll.scroll_vertical = 0 if index == 0 else int(headings[index - 1].position.y))
-	d.confirmed.connect(d.queue_free)
-	d.canceled.connect(d.queue_free)
-	app.add_child(d)
-	d.popup_centered(Vector2i(820,540))
+	return content
 
 static func finance(app: Control) -> Control:
 	var page := G.h(14)
@@ -646,7 +516,7 @@ static func finance(app: Control) -> Control:
 		var line := G.h(12)
 		line.custom_minimum_size.y=32
 		list.add_child(line)
-		line.add_child(G.cell(entry.get("title","Opération"),180,G.INK,true))
+		line.add_child(G.cell(preload("res://ui/immersive08/finance_journal.gd").titre_affiche(str(entry.get("title","Opération"))),180,G.INK,true))
 		line.add_child(G.cell(G.euros(entry.get("amount",0)),140,G.GOOD if float(entry.get("amount",0)) >= 0 else G.ALERT))
 		list.add_child(G.separator())
 	var side := G.panel(page,.85)
@@ -671,7 +541,7 @@ static func finance(app: Control) -> Control:
 		G.gauge(notes, "Part des sorties dans les flux visibles (%)", 100 * recorded_expense / maxf(1, recorded_income + recorded_expense), 100, G.ALERT)
 		notes.add_child(G.wrap("Journal partiel : ces flux ne constituent pas un bilan de saison.", 12))
 	notes.add_child(G.separator())
-	var financial_calendar:=str(info.get("notice","")).replace("Montants fictifs. ","").replace(" Monde fermé sans Nationale.","")
+	var financial_calendar:=RegEx.create_from_string(" Monde fermé sans [^.]+\\.").sub(str(info.get("notice","")).replace("Montants fictifs. ",""), "", true)
 	if not financial_calendar.is_empty():notes.add_child(G.wrap(financial_calendar,14))
 	side.add_child(G.button("VOIR LES CONTRATS  →",func():app._navigate("Effectif")))
 	return page

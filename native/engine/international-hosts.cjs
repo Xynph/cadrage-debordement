@@ -8,8 +8,8 @@ const usaVenues = 'https://www.world.rugby/media-zone/advisory/1018093';
 const worldRugbyBid = 'https://www.world.rugby/news/1016610/world-rugby-launches-mens-rugby-world-cup-2035-host-selection-process';
 const spainBid = 'https://ferugby.es/espana-entrega-el-cuestionario-de-candidatura-para-la-copa-del-mundo-masculina-2035-contando-con-un-gran-respaldo-institucional-y-deportivo/';
 const nationsFinals = 'https://nationschampionshiprugby.com/en/finals-weekend';
-const stadeDeFrance = 'https://www.world.rugby/news/890683/rugby-world-cup-2023-will-leave-a-legacy-of-harmony-growth-and-sustainable-responsibility';
-const soldierField = 'https://www.soldierfield.com/events/detail/the-rematch-ireland-vs-all-blacks';
+const hosts2028Source = 'https://www.world.rugby/news/890683/rugby-world-cup-2023-will-leave-a-legacy-of-harmony-growth-and-sustainable-responsibility';
+const hosts2030Source = 'https://www.soldierfield.com/events/detail/the-rematch-ireland-vs-all-blacks';
 const regulation9 = 'https://www.world.rugby/organisation/governance/regulations/reg-9';
 
 const capitals = {
@@ -19,30 +19,30 @@ const capitals = {
 };
 
 const worldCupRotation = [
-  ['ESP', 'Madrid', 'Estadio Metropolitano'],
-  ['JPN', 'Yokohama', 'International Stadium Yokohama'],
-  ['RSA', 'Johannesburg', 'Ellis Park'],
-  ['FRA', 'Saint-Denis', 'Stade de France'],
-  ['NZL', 'Auckland', 'Eden Park'],
-  ['ENG', 'Londres', 'Allianz Stadium'],
-  ['ITA', 'Rome', 'Stadio Olimpico'],
-  ['ARG', 'Buenos Aires', 'Estadio Monumental'],
+  ['ESP', 'Madrid', 'Stade de la Meseta'],
+  ['JPN', 'Yokohama', 'Stade des Voiles Blanches'],
+  ['RSA', 'Johannesburg', 'Stade des Mines d’Or'],
+  ['FRA', 'Saint-Denis', 'Stade de la Basilique'],
+  ['NZL', 'Auckland', 'Parc du Phare'],
+  ['ENG', 'Londres', 'Stade de la Grande Rose'],
+  ['ITA', 'Rome', 'Stade des Deux Jumeaux'],
+  ['ARG', 'Buenos Aires', 'Stade des Tangos'],
 ];
 const nationsFinalsRotation = [
-  ['JPN', 'Tokyo', 'Japan National Stadium'],
-  ['ENG', 'Londres', 'Allianz Stadium'],
-  ['RSA', 'Johannesburg', 'Ellis Park'],
-  ['ITA', 'Rome', 'Stadio Olimpico'],
-  ['NZL', 'Auckland', 'Eden Park'],
-  ['IRE', 'Dublin', 'Aviva Stadium'],
-  ['AUS', 'Sydney', 'Stadium Australia'],
-  ['WAL', 'Cardiff', 'Principality Stadium'],
+  ['JPN', 'Tokyo', 'Stade des Cerisiers'],
+  ['ENG', 'Londres', 'Stade de la Grande Rose'],
+  ['RSA', 'Johannesburg', 'Stade des Mines d’Or'],
+  ['ITA', 'Rome', 'Stade des Deux Jumeaux'],
+  ['NZL', 'Auckland', 'Parc du Phare'],
+  ['IRE', 'Dublin', 'Stade de la Harpe'],
+  ['AUS', 'Sydney', 'Stade des Étoiles Australes'],
+  ['WAL', 'Cardiff', 'Stade des Jonquilles'],
 ];
 
 function worldCupHost(year) {
   const officialHostAnnouncementDate = '2022-05-12';
   if (year === 2027) return {
-    id: 'AUS', city: 'Sydney', stadium: 'Stadium Australia', status: 'confirmed',
+    id: 'AUS', city: 'Sydney', stadium: 'Stade des Étoiles Australes', status: 'confirmed',
     officialHostAnnouncementDate, sources: [worldRugbyAward, australiaVenues],
   };
   if (year === 2031) return {
@@ -57,13 +57,13 @@ function worldCupHost(year) {
 
 function nationsFinalHost(year) {
   if (year === 2026) return {
-    id: 'ENG', city: 'Londres', stadium: 'Allianz Stadium', status: 'confirmed', sources: [nationsFinals],
+    id: 'ENG', city: 'Londres', stadium: 'Stade de la Grande Rose', status: 'confirmed', sources: [nationsFinals],
   };
   if (year === 2028) return {
-    id: 'FRA', city: 'Saint-Denis', stadium: 'Stade de France', status: 'simulated', sources: [stadeDeFrance],
+    id: 'FRA', city: 'Saint-Denis', stadium: 'Stade de la Basilique', status: 'simulated', sources: [hosts2028Source],
   };
   if (year === 2030) return {
-    id: 'USA', city: 'Chicago', stadium: 'Soldier Field', status: 'simulated', sources: [soldierField],
+    id: 'USA', city: 'Chicago', stadium: 'Stade des Vents du Lac', status: 'simulated', sources: [hosts2030Source],
   };
   const index = (year - 2032) / 2;
   if (!Number.isInteger(index) || index < 0) return null;
@@ -72,28 +72,27 @@ function nationsFinalHost(year) {
 }
 
 const neutralLeagueCountries = {
-  'Cardiff City Stadium': 'WAL',
-  'Hill Dickinson Stadium': 'ENG',
-  'Scottish Gas Murrayfield': 'SCO',
-  'McDonald Jones Stadium': 'AUS',
+  'Parc des Docks Charbonniers': 'WAL',
+  'Stade de la Mersey': 'ENG',
+  'Stade du Chardon': 'SCO',
+  'Stade des Houillères': 'AUS',
 };
 
 const citiesByVenue = {
-  'Adelaide Oval': 'Adélaïde', 'Brisbane Stadium': 'Brisbane', 'Docklands Stadium': 'Melbourne',
-  'Newcastle Stadium': 'Newcastle', 'North Queensland Stadium': 'Townsville',
-  'Perth Stadium': 'Perth', 'Stadium Australia': 'Sydney', 'Sydney Football Stadium': 'Sydney',
-  'Allianz Stadium, Turin': 'Turin', 'Aviva Stadium': 'Dublin', 'Bluenergy Stadium': 'Udine',
-  'Cardiff City Stadium': 'Cardiff', 'Eden Park': 'Auckland', 'Ellis Park': 'Johannesburg',
-  'Estadio Mario Alberto Kempes': 'Córdoba', 'Estadio San Juan del Bicentenario': 'San Juan',
-  'Estadio Único Madre de Ciudades': 'Santiago del Estero', 'Groupama Stadium': 'Décines-Charpieu',
-  'HBF Park': 'Perth', 'Hill Dickinson Stadium': 'Liverpool', 'Hnry Stadium': 'Wellington',
-  'Hollywoodbets Kings Park': 'Durban', 'Loftus Versfeld': 'Pretoria',
-  'McDonald Jones Stadium': 'Newcastle', 'Melbourne Cricket Ground': 'Melbourne',
-  'MUFG Stadium': 'Tokyo', 'One New Zealand Stadium': 'Christchurch',
-  'Prince Chichibu Memorial Rugby Ground': 'Tokyo', 'Principality Stadium': 'Cardiff',
-  'Queensland Country Bank Stadium': 'Townsville', 'Scottish Gas Murrayfield': 'Édimbourg',
-  'Stade de France': 'Saint-Denis', 'Stadio Luigi Ferraris': 'Gênes',
-  'Stadio Olimpico': 'Rome', 'Suncorp Stadium': 'Brisbane',
+  'Ovale des Vignobles': 'Adélaïde', 'Stade des Terrasses': 'Brisbane', 'Stade des Tramways': 'Melbourne',
+  'Stade des Houillères': 'Newcastle', 'Stade des Tropiques': 'Townsville', 'Stade du Cygne Noir': 'Perth',
+  'Stade des Étoiles Australes': 'Sydney', 'Parc des Estuaires': 'Sydney', 'Stade des Bords du Pô': 'Turin',
+  'Stade de la Harpe': 'Dublin', 'Stade de la Colline du Château': 'Udine',
+  'Parc des Docks Charbonniers': 'Cardiff', 'Parc du Phare': 'Auckland',
+  'Stade des Mines d’Or': 'Johannesburg', 'Stade des Sierras': 'Córdoba',
+  'Stade des Vignes Andines': 'San Juan', 'Stade des Guitares': 'Santiago del Estero',
+  'Stade des Deux Fleuves': 'Décines-Charpieu', 'Stade des Jetées': 'Perth',
+  'Stade de la Mersey': 'Liverpool', 'Parc des Alizés': 'Wellington', 'Stade du Rivage Chaud': 'Durban',
+  'Stade des Jacarandas': 'Pretoria', 'Ovale de la Yarra': 'Melbourne', 'Stade des Cerisiers': 'Tokyo',
+  'Stade du Détroit': 'Christchurch', 'Parc des Ginkgos': 'Tokyo', 'Stade des Jonquilles': 'Cardiff',
+  'Stade du Chardon': 'Édimbourg', 'Stade de la Basilique': 'Saint-Denis',
+  'Stade des Ruelles Marines': 'Gênes', 'Stade des Deux Jumeaux': 'Rome',
+  'Stade de la Grande Rose': 'Londres',
 };
 
 function monthsEarlier(date, months) {
@@ -126,7 +125,6 @@ function hostDossier(edition) {
     if (fixture.venue) {
       entry.stadiums.add(fixture.venue);
       const city = fixture.venue === finalHost?.stadium && id === finalHost.id ? finalHost.city :
-        fixture.venue === 'Allianz Stadium' ? (id === 'AUS' ? 'Sydney' : 'Londres') :
         citiesByVenue[fixture.venue];
       if (city) entry.cities.add(city);
     }

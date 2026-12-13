@@ -6,8 +6,14 @@ signal model_changed(model: Dictionary)
 ## Réponse partielle sans modèle (« Continuer » : avance en tranches, native/engine/continuer.cjs).
 signal progressed(progress: Dictionary)
 signal command_failed(message: String)
+## Réponse à une demande « discrète » (send_discret) : `model` est à jour ; `erreur` non vide si le moteur refuse.
+signal discret_recu(erreur: String)
+## Sortie d'erreur du moteur, indépendante de la réponse à une commande.
+signal engine_diagnostic(message: String)
 ## Sauvegarde en arrière-plan du moteur (après la réponse) : state = "started", "done" ou "failed" (message = raison).
 signal persist_changed(state: String, message: String)
+## Liste des carrières enregistrées (commande « career_slots ») : {active, saved}.
+signal career_slots_changed(slots: Dictionary)
 
 const IMPORT_LIMIT_BYTES := 8 * 1024 * 1024
 const WORLD_IMPORT_LIMIT_BYTES := 16 * 1024 * 1024
@@ -32,6 +38,8 @@ const NODE_MEMORY_ARGS := ["--max-old-space-size=2048", "--max-semi-space-size=3
 ## voir optimistic_decisions.gd).
 var model: Dictionary = {}
 var last_response_ok := false
+## « Mes carrières » : accusé de réouverture envoyé par le moteur, hors du modèle.
+var last_response_reopened := false
 ## Dernière mesure du pont (commande, moteur_ms, analyse_ms, composition_ms, file_ms, octets, sections).
 var last_timing: Dictionary = {}
 ## Sections changées par la dernière réponse appliquée : {clé: true} pour une section entière, {clé: {nom: true}}
@@ -39,6 +47,8 @@ var last_timing: Dictionary = {}
 ## Réponse complète (premier modèle, révision perdue) : last_full_model vaut true.
 var last_changes: Dictionary = {}
 var last_full_model := false
+var career_slots: Dictionary = {}
+var career_reopened := false
 var child_pid: int = -1
 var _stdio: FileAccess
 var _stderr: FileAccess
@@ -48,8 +58,14 @@ var _mutex := Mutex.new()
 var _wake := Semaphore.new()
 var _queue: Array[Dictionary] = []
 var _next_id: int = 0
+## Noms des dernières commandes envoyées (les 256 dernières) : les recettes vérifient ce qu'un clic a demandé.
+var sent_commands: PackedStringArray = []
+## Identifiants des demandes discrètes sans réponse.
+var _discrets := {}
 var _stopping: bool = false
 var _stop_deadline_ms: int = 0
+## Une panne n’est annoncée qu’une fois par moteur démarré.
+var _panne_signalee: bool = false
 # Révision du modèle annoncée au moteur : propriété du fil d’E/S. Le modèle lui-même (`model`) appartient au fil
 # principal, qui applique les patchs dans l'ordre des réponses (call_deferred garde cet ordre).
 var _base_revision: int = -1
@@ -59,6 +75,10 @@ static func import_preflight(text: String, byte_count: int) -> String:
 	if byte_count > EXTENDED_IMPORT_LIMIT_BYTES: return "Fichier trop volumineux (24 Mio UTF-8 maximum)."
 	var parser := JSON.new()
 	if parser.parse(text) == OK and parser.data is Dictionary:
+		# Export compressé (exportVersion 4) : l'édition n'est lisible qu'après décompression ; le moteur compare alors
+		# le fichier au plafond de l'édition (24 Mio au plus, déjà vérifié ci-dessus).
+		if parser.data.get("exportVersion") == 4 and parser.data.get("compression") == "gzip" and parser.data.get("data") is String:
+			return ""
 		var state: Variant = parser.data.get("state")
 		if state is Dictionary:
 			var mode: Variant = state.get("worldMode")
@@ -97,7 +117,12 @@ func start(data_dir: String) -> void:
 		command_failed.emit("Le dossier PrototypeGodot doit être absolu.")
 		return
 	# No command interpreter, network server, or browser process.
-	var process := OS.execute_with_pipe(node_path, PackedStringArray(NODE_MEMORY_ARGS + [worker_path, "--events", "--data-dir", data_dir]), true)
+	# Harnais de test (suites de la vraie feuille de sélection) : poste libre pris sans candidature. Jamais dans le jeu livré,
+	# qui n'a pas la fonction « editor » ; le moteur ne lit aucune variable d'environnement pour ce réglage.
+	var harnais := PackedStringArray()
+	if OS.has_feature("editor") and OS.get_environment("CD_HARNAIS_POSTE_DIRECT") == "1":
+		harnais.append("--harnais-poste-direct")
+	var process := OS.execute_with_pipe(node_path, PackedStringArray(NODE_MEMORY_ARGS + [worker_path, "--events", "--data-dir", data_dir]) + harnais, true)
 	if process.is_empty():
 		command_failed.emit("Impossible de démarrer le moteur local.")
 		return
@@ -105,7 +130,9 @@ func start(data_dir: String) -> void:
 	_stderr = process.stderr
 	child_pid = int(process.pid)
 	_stopping = false
+	_panne_signalee = false
 	_stop_deadline_ms = 0
+	_discrets.clear()
 	_wake = Semaphore.new()
 	_base_revision = -1
 	_thread = Thread.new()
@@ -129,6 +156,8 @@ func send(command: String, payload: Dictionary = {}) -> void:
 		command_failed.emit("Le moteur est fermé.")
 		return
 	_next_id += 1
+	sent_commands.append(command)
+	if sent_commands.size() > 256: sent_commands = sent_commands.slice(sent_commands.size() - 256)
 	var request := {"id": _next_id, "command": command, "payload": payload.duplicate(true)}
 	# The reader applies the edition-specific 8/16/20/24 MiB save limits. Only imports
 	# can use the larger bounded envelope for escaped world save text.
@@ -146,6 +175,20 @@ func send(command: String, payload: Dictionary = {}) -> void:
 	_queue.append(request)
 	_mutex.unlock()
 	_wake.post()
+
+## Demande qui n'occupe pas le jeu (bouton « Express » du direct) : le moteur traite les demandes dans l'ordre, sa
+## réponse met `model` à jour et n'émet que `discret_recu` (ni `model_changed` ni `command_failed`).
+func send_discret(command: String, payload: Dictionary) -> bool:
+	if _stopping or child_pid <= 0: return false
+	var avant := _next_id
+	send(command, payload)
+	if _next_id == avant: return false
+	_discrets[_next_id] = true
+	return true
+
+## Demandes discrètes encore sans réponse.
+func discrets_en_route() -> int:
+	return _discrets.size() if child_pid > 0 and not _stopping else 0
 
 func stop() -> void:
 	if child_pid <= 0 or _stopping:
@@ -267,13 +310,39 @@ static func apply_patch(previous: Dictionary, patch: Dictionary, changes: Dictio
 			if not next.has(key): changes[key] = true
 	return next
 
+## Joueur libre : les écrans montrent le salaire auquel l'agent ouvrira (`salaireOuverture`), pas le devis du marché.
+static func annoncer_ouvertures(valeur: Dictionary) -> void:
+	var marche: Variant = valeur.get("market")
+	if not marche is Array: return
+	for piste: Variant in marche:
+		if piste is Dictionary and piste.has("salaireOuverture"): piste["salary"] = piste["salaireOuverture"]
+
+## Réponse discrète : seul `model` change ; `last_response_ok`, `last_changes` et `last_timing` restent ceux de la
+## dernière demande du jeu.
+func _accept_discret(response: Dictionary) -> void:
+	if response.get("patch") is Dictionary:
+		var next := apply_patch(model, response["patch"], {})
+		var patch_keys: Variant = response["patch"].get("keys")
+		if next.is_empty() and not (patch_keys is Array and patch_keys.is_empty()):
+			_transport_error("Réponse différentielle du moteur illisible.")
+			return
+		if not next.is_empty(): model = next
+	elif response.get("model") is Dictionary: model = response.model
+	annoncer_ouvertures(model)
+	discret_recu.emit("" if response.get("ok", false) else str(response.get("error", "Commande refusée.")))
+
 func _accept(response: Dictionary) -> void:
+	if _discrets.erase(int(response.get("id", -1))):
+		_accept_discret(response)
+		return
 	last_timing = response.get("_pont", {})
 	# Réponse à « shutdown » : la décision en attente est écrite, le moteur sort aussitôt.
 	if _stopping and str(last_timing.get("command", "")) == "shutdown" and _stop_deadline_ms > 0:
 		_stop_deadline_ms = mini(_stop_deadline_ms, Time.get_ticks_msec() + STOP_AFTER_REPLY_MS)
 	last_timing["file_ms"] = (Time.get_ticks_usec() - int(last_timing.get("recu_us", Time.get_ticks_usec()))) / 1000.0
 	last_response_ok = bool(response.get("ok", false))
+	career_reopened = bool(response.get("reopened", false))
+	last_response_reopened = last_response_ok and response.get("reopened", false) == true
 	if response.get("patch") is Dictionary:
 		var composed_us := Time.get_ticks_usec()
 		var changes: Dictionary = {}
@@ -294,11 +363,14 @@ func _accept(response: Dictionary) -> void:
 		last_changes = {}
 	if response.get("model") is Dictionary:
 		model = response.model
+		annoncer_ouvertures(model)
 		model_changed.emit(model)
 	elif last_response_ok and response.get("progress") is Dictionary:
 		progressed.emit(response.progress)
+	if response.get("careerSlots") is Dictionary: career_slots = response.careerSlots
 	if not response.get("ok", false):
 		command_failed.emit(str(response.get("error", "Commande refusée.")))
+	elif response.get("careerSlots") is Dictionary: career_slots_changed.emit(career_slots)
 
 func _stderr_loop() -> void:
 	while true:
@@ -316,18 +388,26 @@ func _report_stderr(message: String) -> void:
 	if message.begins_with(EVENT_PREFIX):
 		handle_engine_event(message.substr(EVENT_PREFIX.length()))
 		return
-	command_failed.emit("Moteur local : " + message)
+	engine_diagnostic.emit("Moteur local : " + message)
 
 ## Interprète un événement du moteur ; renvoie vrai s'il a été reconnu (ligne illisible ou inconnue : ignorée).
 func handle_engine_event(json_text: String) -> bool:
 	var parsed: Variant = JSON.parse_string(json_text)
-	if not (parsed is Dictionary) or str(parsed.get("event", "")) != "persist": return false
+	if not (parsed is Dictionary): return false
+	var event := str(parsed.get("event", ""))
+	if event == "pack_import_error":
+		print("Import de pack : ", str(parsed.get("detail", "")).c_escape())
+		return true
+	if event != "persist": return false
 	var state := str(parsed.get("state", ""))
 	if not state in ["started", "done", "failed"]: return false
 	persist_changed.emit(state, str(parsed.get("message", "")))
 	return true
 
 func _transport_error(message: String) -> void:
+	# Le fil d’E/S rapporte aussi la fin du processus que l’on vient d’arrêter : même panne, pas de seconde alerte.
+	var deja := _panne_signalee
+	_panne_signalee = true
 	_stopping = true
 	_mutex.lock()
 	_queue.clear()
@@ -337,7 +417,7 @@ func _transport_error(message: String) -> void:
 			if OS.kill(child_pid) == OK: _release()
 		else:
 			_release()
-	command_failed.emit(message)
+	if not deja: command_failed.emit(message)
 
 func _process(_delta: float) -> void:
 	if child_pid <= 0: return
@@ -351,7 +431,8 @@ func _process(_delta: float) -> void:
 		# Libéré AVANT le signal : l'interface voit un moteur arrêté (child_pid <= 0) et propose de le relancer.
 		var unexpected := not _stopping
 		_release()
-		if unexpected:
+		if unexpected and not _panne_signalee:
+			_panne_signalee = true
 			command_failed.emit("Le processus moteur s’est arrêté.")
 
 func _release() -> void:

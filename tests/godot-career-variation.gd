@@ -1,5 +1,6 @@
 extends SceneTree
 const Entry = preload("res://ui/entry_screens.gd")
+const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -59,7 +60,8 @@ func run() -> void:
 	serial=app.bridge._next_id
 	var option := app.find_child("CreationVaryCurrent",true,false) as CheckBox
 	check(option!=null and option.button_pressed,"Niveau variable coché par défaut")
-	check(option.text=="Faire légèrement varier le niveau actuel","Libellé explicite")
+	# Accord de Léo via le directeur, 01/12 : bascule en pastille « Varie ±3 » (aucune phrase d'interface).
+	check(option.text=="Varie ±3","Libellé explicite")
 	await key(option)
 	check(not option.button_pressed and app.management_ui.creation_vary_current==false,"Espace décoche réellement la case")
 	await key(app.find_child("CreationBackToClubs",true,false) as Button)
@@ -76,6 +78,10 @@ func run() -> void:
 	await key(start); await response()
 	check(app.model.meta.careerVariation.version==1 and app.model.meta.careerVariation.varyCurrent==false,"Commande de création conserve réellement l’option et le manifeste")
 	check(app.bridge._next_id==serial+1,"Une seule commande explicite crée la carrière")
+	# La carrière créée s'ouvre sur les rencontres d'arrivée (réunions du club), qui bloquent la navigation : on les
+	# règle comme un joueur avant de rouvrir la création.
+	check(await Flow.settle_club_meetings(app,self,check),"Rencontres d'arrivée réglées")
+	check(not app.contextual_director.active_meeting(),"Aucune réunion en cours avant de rouvrir la création")
 	var profile := str(app.model.meta.dataDir).path_join("donnees.json")
 	var before := FileAccess.get_sha256(profile)
 	serial=app.bridge._next_id

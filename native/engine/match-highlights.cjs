@@ -37,7 +37,7 @@ const SEUIL_DYNAMIQUE=t=>86-32*t; // de 54 (tout se joue) à 80 (match plié)
 // d'une pénalité réussie, et le niveau dynamique en garde une part réelle (régulateur d'issue) :
 // voir docs/match-temps-forts-conception-20261111.md, § 13.
 const GROSSES=new Set(['franchissement','ballon_sauve','ballon_tenu_en_but','essai_refuse','penalite_manquee','pression_dans_les_22',
- 'pres_de_la_ligne','cinquante_22','jeu_au_pied_dangereux','contre_attaque','touche_5m','melee_5m','en_but_sous_pression','ballon_porte']);
+ 'pres_de_la_ligne','cinquante_22','jeu_au_pied_dangereux','pied_recupere','contre_attaque','touche_5m','melee_5m','en_but_sous_pression','ballon_porte']);
 // Régulateur d'issue du niveau dynamique : après quatre temps forts, si la part de ceux qui
 // marquent dépasse PART_POINTS, le seuil des grosses actions sans point baisse de BONUS_GROSSES
 // (et remonte d'autant si elles dépassent PART_GROSSES). Deux temps forts de même type à moins
@@ -51,7 +51,7 @@ const PART_POINTS=0.5,PART_GROSSES=0.5,BONUS_GROSSES=10,MEME_TYPE=8,REPETITION=1
 const DUREES=Object.freeze({
  kickoff:2.5,drop22:2.5,goalLine:2.5,reception:2,carry:1,kick:2.5,touch:1.5,
  lineout:1.5,scrum:1.5,'setpiece-win-touche':2,'setpiece-win-melee':3,'setpiece-loss':2.5,maul:5,
- turnover:2,'hand-fault':1.8,'quick-tap':2,penalty:1.5,card:2.5,goal:4.5,miss:4,try:3.5,transformation:4,ingoal:3,
+ turnover:2,'hand-fault':1.8,'quick-tap':2,penalty:1.5,'coup-franc':3,'essai-penalite':5,card:2.5,goal:4.5,miss:4,try:3.5,transformation:4,ingoal:3,
  break:1.5,end:2.5
 });
 const COURSE=6.5,ENTREE=0.6,SORTIE=0.8,COUPE=0.3,RALENTI=6;
@@ -60,6 +60,10 @@ const HORLOGE=Object.freeze({lente:3,normale:1.5,rapide:0.6,eclair:0.25});
 
 // Plans jamais joués en 3D : ils passent en bandeau ou dans le fil de commentaire.
 const BANDEAUX=new Set(['message','tactic','sub','advantage']);
+// Lois (dist/restarts.js, `scene.loi`, jamais le texte) : faits `message` joués en 3D sous le genre du fait de jeu
+// qu'ils sont (coup franc : coup de sifflet ; essai de pénalité : essai, sans marqueur ni transformation ; drop : tir au
+// but, réussi ou manqué). Le fait garde sa loi (`loi`) : type de temps fort, plan et geste de la vue 3D.
+const GENRES_LOIS=Object.freeze({'coup-franc':'penalty','essai-penalite':'try','drop-reussi':'goal','drop-rate':'miss'});
 // Événements qui terminent une action (ballon mort ou coup de sifflet).
 const FINS=new Set(['touch','hand-fault','try','goal','miss','ingoal','penalty','break','end']);
 // Événements qui lancent une action « déjà en place ».
@@ -72,7 +76,7 @@ const distanceLigne=(equipe,x)=>equipe===0?100-x:x; // mètres jusqu'à la ligne
 // carton dans la scène (`cause`, `card`). Les journaux commencés avant ces champs ne
 // les ont pas : pour eux seulement, la cause est lue dans le texte, ici et nulle part ailleurs.
 function cause(e){
- const s=e.scene;if(s?.cause)return s.cause;
+ const s=e.scene;if(s?.cause)return s.cause==='second-yellow'?'red':s.cause;
  if(s?.kind==='card'&&s.incident&&s.card)return s.card==='yellow'?'yellow':'red';
  const t=e.text||'';
  if(s?.kind==='touch'){
@@ -101,7 +105,8 @@ function normaliser(events){
  const lignes=[];let finPremiere=null,score=[0,0],essais=[0,0];
  for(let i=0;i<events.length;i++){
   const e=events[i]||{},s=e.scene&&typeof e.scene==='object'?e.scene:null;
-  const kind=s?.kind||(['turnover','try','goal','penalty','advantage','card','sub','tactic','break','end','miss'].includes(e.type)?e.type:'message');
+  const loi=s?.kind==='message'&&GENRES_LOIS[s.loi]?s.loi:null;
+  const kind=loi?GENRES_LOIS[loi]:s?.kind||(['turnover','try','goal','penalty','advantage','card','sub','tactic','break','end','miss'].includes(e.type)?e.type:'message');
   const periode=e.period===2||s?.period===2?2:1;
   const min=Number.isFinite(e.min)?e.min:0;
   const minute=periode===2&&finPremiere!==null?40+min-finPremiere:min;
@@ -112,11 +117,11 @@ function normaliser(events){
   const equipe=[0,1].includes(s?.team)?s.team:null,possession=[0,1].includes(s?.possession)?s.possession:null;
   const x=Number.isFinite(s?.to?.x)?s.to.x:null,depuis=Number.isFinite(s?.from?.x)?s.from.x:x;
   // Transformation : fait structuré de l'essai, sinon lue dans le score (7 ou 5 points).
-  const transformation=kind!=='try'?null:typeof s.conversion==='boolean'?s.conversion:equipe!==null&&score[equipe]-avant[equipe]===7;
-  lignes.push({i,kind,type:e.type||'play',periode,min,minute,equipe,possession,x,depuis,transformation,
+  const transformation=kind!=='try'||loi?null:typeof s.conversion==='boolean'?s.conversion:equipe!==null&&score[equipe]-avant[equipe]===7;
+  lignes.push({i,kind,...(loi?{loi}:{}),type:e.type||'play',periode,min,minute,equipe,possession,x,depuis,transformation,
    touche:s?Number.isFinite(s.from?.y)&&s.from.y<=4:false,move:s?.move||null,porte:s?.porte===true,incident:s?.incident===true,
    scoreAvant:avant,scoreApres:score,essaisAvant,essaisApres:essais,cause:cause(e),
-   bandeau:BANDEAUX.has(kind)||kind==='card'&&!s?.incident||kind==='miss'&&e.type!=='miss'});
+   bandeau:BANDEAUX.has(kind)||kind==='card'&&!s?.incident||kind==='miss'&&e.type!=='miss'&&!loi});
  }
  return lignes;
 }
@@ -138,9 +143,25 @@ function tension(ligne,{eliminatoire=false,bonus=true}={}){
  return borne(t,0,1);
 }
 
+// Coup de pied disputé gagné (option B de Léo, 26/11/2026) : chandelle, rasant, par-dessus ou croisé repris par
+// l'équipe qui botte (le fait `kick` garde le ballon à son équipe), ou chandelle relâchée par le receveur adverse
+// (en-avant de l'équipe qui reçoit, juste après et à la même minute). Lu sur la structure du journal, jamais sur le texte.
+function piedGagne(lignes,j){
+ const l=lignes[j];if(!l||l.kind!=='kick'||l.equipe===null||l.possession===null)return false;
+ if(l.possession===l.equipe)return true;
+ let k=j+1;while(k<lignes.length&&lignes[k].bandeau)k++;
+ const n=lignes[k];return !!n&&n.kind==='hand-fault'&&n.equipe===l.possession&&n.periode===l.periode&&n.min===l.min;
+}
+// Temps fort court d'un coup de pied gagné : un plan d'amorce au plus, le coup de pied, puis deux plans au plus.
+const PIED_COURT=Object.freeze({amorce:1,apres:2,base:62});
+
 // Action décisive portée par un événement : type de temps fort et intérêt de base (0–100).
 function action(l,lignes){
  const k=l.kind,d=l.equipe===null||l.x===null?null:distanceLigne(l.equipe,l.x);
+ // Drop : réussi, il compte comme des points ; manqué, comme une pénalité manquée (pas un « tir au but » de pénalité).
+ if(l.loi==='drop-reussi')return {type:'drop_reussi',base:74,force:true};
+ if(l.loi==='drop-rate')return {type:'drop_manque',base:70};
+ if(l.loi==='coup-franc')return {type:'coup_franc',base:d!==null&&d<=45?30:18};
  if(k==='try')return {type:'essai',base:100,force:true};
  if(k==='goal')return {type:'penalite_reussie',base:74,force:true};
  if(k==='miss'&&l.type==='miss')return {type:'penalite_manquee',base:70};
@@ -177,6 +198,7 @@ function action(l,lignes){
   if(reprise)return {type:'reprise',base:40,lancement:true};
   return null;
  }
+ if(k==='kick'&&piedGagne(lignes,l.i))return {type:'pied_recupere',base:PIED_COURT.base};
  // Jeu au pied dangereux : le ballon tombe dans les 22 adverses.
  if(k==='kick'&&l.depuis!==null&&d!==null&&d<=22&&Math.abs(l.x-l.depuis)>=20)return {type:'jeu_au_pied_dangereux',base:56};
  if(k==='kick'&&l.depuis!==null&&Math.abs(l.x-l.depuis)>=35)return {type:'long_jeu_au_pied',base:26};
@@ -222,6 +244,8 @@ function dureePlan(l){
  if(l.bandeau)return 0;
  if(l.kind==='setpiece-win')return (l.touche?DUREES['setpiece-win-touche']:DUREES['setpiece-win-melee'])+(l.move==='maul'||l.porte?DUREES.maul:0);
  if(l.kind==='carry')return mouvementPlan(l)+DUREES.carry;
+ // Coup franc (arbitre au bras plié) et essai de pénalité (arbitre sous les poteaux) : le temps du geste.
+ if(l.loi&&DUREES[l.loi])return DUREES[l.loi];
  return DUREES[l.kind]??0;
 }
 // Plans d'une fenêtre, dans l'ordre de lecture. `coupe` : coupe franche vers une phase
@@ -238,7 +262,7 @@ function plansDe(lignes,debut,fin,tout=false){
   // Une remise en jeu ou un tir au but suit toujours un arrêt : on y arrive par une coupe.
   plans.push({i:j,kind:l.kind,minute:l.minute,periode:l.periode,duree:d,mouvement:mouvementPlan(l),
    coupe:LANCEMENTS.has(l.kind)||l.kind==='goal'||l.kind==='miss'});
-  if(l.kind==='try')plans.push({i:j,kind:'transformation',minute:l.minute,periode:l.periode,duree:DUREES.transformation,mouvement:0,coupe:true,reussie:l.transformation===true});
+  if(l.kind==='try'&&!l.loi)plans.push({i:j,kind:'transformation',minute:l.minute,periode:l.periode,duree:DUREES.transformation,mouvement:0,coupe:true,reussie:l.transformation===true});
  }
  return {plans,bandeaux};
 }
@@ -253,7 +277,8 @@ function fenetre(lignes,ancre,avant,apres,plancher=0,plafond=lignes.length-1){
   // La pénalité qui précède un tir au but ou un carton appartient à l'action.
   // Le coup de sifflet qui précède une pénalité jouée à la main aussi (la pénalité est jouée vite).
   const tape=l.kind==='penalty'&&lignes.slice(j+1).find(q=>!q.bandeau)?.kind==='quick-tap';
-  const chaine=l.kind==='penalty'&&['penalite_reussie','penalite_manquee','carton_jaune','carton_rouge','penalite_jouee_a_la_main'].includes(ancre.type)||l.kind==='card'&&l.incident||tape;
+  // L'essai de pénalité (loi 8) garde le coup de sifflet de la faute qui l'a empêché.
+  const chaine=l.kind==='penalty'&&(['penalite_reussie','penalite_manquee','carton_jaune','carton_rouge','penalite_jouee_a_la_main'].includes(ancre.type)||lignes[ancre.i].loi==='essai-penalite')||l.kind==='card'&&l.incident||tape;
   if(FINS.has(l.kind)&&!chaine||lignes[debut].minute-l.minute>1)break; // jamais plus d'une minute d'écart entre deux plans
   debut=j;if(!chaine)vus++; // le coup de sifflet et le carton ne consomment pas l'amorce
   if(LANCEMENTS.has(l.kind)||l.kind==='turnover'||l.kind==='setpiece-loss'||l.kind==='penalty')break;
@@ -537,6 +562,12 @@ const DUREE_MAX=50;
 // danger sans point) ; moins de 30 % : il remonte.
 const ISSUE=Object.freeze({apres:4,haut:.5,bas:.3,pas:6});
 const finNaturelle=l=>FINS.has(l.kind)||l.kind==='turnover'||l.kind==='setpiece-loss';
+// Fin d'un temps fort court : `apres` plans montrables au plus après le fait j, sans dépasser la fin naturelle de l'action.
+function finCourte(lignes,j,plafond,apres){
+ const fin=finAction(lignes,j,plafond);let n=0,k=j;
+ for(let q=j+1;q<=fin;q++){if(montrable(lignes[q])){if(n>=apres)break;n++}k=q}
+ return k;
+}
 // Mi-temps et fin du match : jamais dans un temps fort déclenché (l'écran de pause s'en charge).
 const montrable=l=>!l.bandeau&&dureePlan(l)>0&&l.kind!=='break'&&l.kind!=='end';
 
@@ -618,7 +649,7 @@ function debutAction(lignes,j,plancher,amorce){
  let debut=j,vus=0;
  for(let k=j-1;k>=plancher&&vus<amorce;k--){
   const l=lignes[k];if(l.bandeau)continue;
-  const chaine=l.kind==='penalty'&&['goal','miss'].includes(lignes[j].kind)||l.kind==='card'&&l.incident;
+  const chaine=l.kind==='penalty'&&(['goal','miss'].includes(lignes[j].kind)||lignes[j].loi==='essai-penalite')||l.kind==='card'&&l.incident;
   if(finNaturelle(l)&&!chaine||lignes[debut].minute-l.minute>1)break;
   debut=k;if(!chaine)vus++;
   if(LANCEMENTS.has(l.kind)||l.kind==='penalty')break;
@@ -629,7 +660,8 @@ function debutAction(lignes,j,plancher,amorce){
 // tentée garde son tir ; le carton et les bandeaux de la même minute restent dans le temps fort.
 function finAction(lignes,j,plafond){
  let fin=j;
- const close=k=>finNaturelle(lignes[k])&&!(lignes[k].kind==='penalty'&&k<plafond&&['goal','miss'].includes(lignes.slice(k+1,plafond+1).find(q=>!q.bandeau&&!(q.kind==='card'&&q.incident))?.kind));
+ const apresSifflet=k=>lignes.slice(k+1,plafond+1).find(q=>!q.bandeau&&!(q.kind==='card'&&q.incident));
+ const close=k=>finNaturelle(lignes[k])&&!(lignes[k].kind==='penalty'&&k<plafond&&(['goal','miss'].includes(apresSifflet(k)?.kind)||apresSifflet(k)?.loi==='essai-penalite'));
  if(!close(j))for(let k=j+1;k<=plafond;k++){
   const l=lignes[k];if(l.bandeau)continue;
   if(l.kind==='kickoff'||l.kind==='drop22'||l.kind==='goalLine'||l.kind==='break'||l.kind==='end'||l.minute-lignes[fin].minute>1)break;
@@ -670,18 +702,28 @@ function en_direct_importance(events,options={}){
    membres.push({type:v.type,score:v.valeur,force:false});
    j=fin;
   }
-  // 3. Filet : un essai ou un carton rouge non couverts sont montrés depuis le début de leur action.
+  // 2 bis. Coup de pied disputé gagné non couvert : temps fort court (option B de Léo, 26/11/2026).
+  let court=false;
   for(let j=Math.max(r.debut,etat.montre+1);j<=r.fin;j++){
-   const l=lignes[j],grave=l.kind==='try'||l.kind==='card'&&l.incident&&l.cause==='red';
-   if(!grave||debut>=0&&j>=debut&&j<=fin)continue;
+   if(!piedGagne(lignes,j)||debut>=0&&j>=debut&&j<=fin)continue;
+   court=debut<0;
+   ajoute(debutAction(lignes,j,Math.max(etat.montre+1,0),PIED_COURT.amorce),finCourte(lignes,j,r.fin,PIED_COURT.apres));
+   membres.push({type:'pied_recupere',score:PIED_COURT.base,force:false});
+  }
+  // 3. Filet : un essai ou un carton rouge non couverts sont montrés depuis le début de leur action. Le tir au but (réussi
+  // ou manqué : l'issue ne se devine pas) aussi : un niveau plus complet montre au moins ce que montre le résumé (le score).
+  for(let j=Math.max(r.debut,etat.montre+1);j<=r.fin;j++){
+   const l=lignes[j],grave=l.kind==='try'||l.kind==='card'&&l.incident&&l.cause==='red',tir=l.kind==='goal'||l.kind==='miss'&&l.type==='miss';
+   if(!grave&&!tir||debut>=0&&j>=debut&&j<=fin)continue;
    ajoute(debutAction(lignes,j,Math.max(etat.montre+1,0),regle.amorce),finAction(lignes,j,r.fin));
-   rattrapage=declencheur===null&&!suite;
-   membres.push({type:l.kind==='try'?'essai':'carton_rouge',score:100,force:true});
+   if(grave)rattrapage=declencheur===null&&!suite;court=false;
+   membres.push(tir?{type:'tir_au_but',score:74,force:true}:{type:l.kind==='try'?'essai':'carton_rouge',score:100,force:true});
   }
   // 50 s au plus par temps fort (suites comprises) : la fin recule jusqu'au dernier plan qui tient,
-  // sans jamais couper un essai ou un carton rouge déjà retenus.
+  // sans jamais couper un essai ou un carton rouge déjà retenus (y compris dans une suite d'action ou une fenêtre ouverte par
+  // un autre fait : le filet ci-dessus ne les rattrape pas, puisqu'ils sont déjà couverts).
   if(debut>=0){
-   const deja=suite?etat.dureeEpisode:0,garde=membres.some(m=>m.force)?Math.max(...[...Array(fin-debut+1).keys()].map(k=>debut+k).filter(k=>lignes[k].kind==='try'||lignes[k].kind==='card'&&lignes[k].incident&&lignes[k].cause==='red')):-1;
+   const deja=suite?etat.dureeEpisode:0,garde=Math.max(-1,...[...Array(fin-debut+1).keys()].map(k=>debut+k).filter(k=>lignes[k].kind==='try'||lignes[k].kind==='card'&&lignes[k].incident&&lignes[k].cause==='red'));
    while(fin>Math.max(debut,garde)&&deja+decrire(lignes,debut,fin,membres.length?membres:[{type:'jeu',score:0}],false,suite).duree>DUREE_MAX)fin--;
    if(garde<0&&deja+decrire(lignes,debut,fin,membres.length?membres:[{type:'jeu',score:0}],false,suite).duree>DUREE_MAX){debut=-1;fin=-1}
   }
@@ -691,14 +733,14 @@ function en_direct_importance(events,options={}){
     const desc=decrire(lignes,debut,fin,membres,false,suite);
     // Types a posteriori (mesure seulement : jamais montrés avant l'image).
     const issues=[];for(let k=debut;k<=fin;k++){const a=lignes[k].bandeau?null:action(lignes[k],lignes);if(a)issues.push(a.type)}
-    const tf={cle:debut+'-'+plans.at(-1).i,suite,...desc,type:suite?'suite_de_l_action':declencheur?.type||(membres[0]?.type??'jeu'),
+    const tf={cle:debut+'-'+plans.at(-1).i,suite,...desc,type:suite?'suite_de_l_action':declencheur?.type||(membres.find(m=>m.force)??membres[0])?.type||'jeu',
      types:[...new Set([...membres.map(m=>m.type),...issues])],plans,bandeaux,nombrePlans:plans.length,
      declencheur:declencheur?.i??null,importance:declencheur?.importance??null,seuil:declencheur?.seuil??null,signaux:declencheur?.signaux??null,rattrapage};
     decision.joue=true;decision.tempsFort=tf;
     etat.montre=fin;etat.cumul+=tf.duree;
     etat.dureeEpisode=suite?etat.dureeEpisode+tf.duree:tf.duree;
     const dernierMontre=lignes[plans.at(-1).i],resteRafale=lignes.slice(fin+1,r.fin+1).some(montrable);
-    etat.ouvert=etat.dureeEpisode<DUREE_MAX&&!resteRafale&&!finNaturelle(dernierMontre)&&dernierMontre.kind!=='card';
+    etat.ouvert=!court&&etat.dureeEpisode<DUREE_MAX&&!resteRafale&&!finNaturelle(dernierMontre)&&dernierMontre.kind!=='card';
     if(!suite){
      etat.episodes++;
      if(plans.some(p=>p.kind==='try'||p.kind==='goal'))etat.points++;
@@ -733,6 +775,6 @@ function en_direct(events,options={}){
  return en_direct_importance(events,options);
 }
 
-module.exports=Object.freeze({NIVEAUX,DUREES,HORLOGE,GROSSES,FINS,LANCEMENTS,IMPORTANCE,DUREE_MAX,dansLes22,normaliser,tension,
+module.exports=Object.freeze({PIED_COURT,piedGagne,NIVEAUX,DUREES,HORLOGE,GROSSES,FINS,LANCEMENTS,IMPORTANCE,DUREE_MAX,dansLes22,normaliser,tension,
  importance,debutAction,finAction,temps_forts,en_direct,en_direct_retrospectif});
 

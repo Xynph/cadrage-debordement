@@ -145,8 +145,8 @@ function factory() {
     let rounds = legacy ? circle(clubs.map(c => c.id)) : berger(clubs.map(c => c.id));
     if (competitionId === 'urc') {
       const groups = new Map();
-      for (const c of clubs) { assert(typeof c.shield === 'string' && c.shield, 'URC shield required'); if (!groups.has(c.shield)) groups.set(c.shield, []); groups.get(c.shield).push(c.id); }
-      assert(groups.size === 4 && [...groups.values()].every(g => g.length === 4), 'URC requires four geographical groups of four');
+      for (const c of clubs) { assert(typeof c.shield === 'string' && c.shield, 'Intercontinental league shield required'); if (!groups.has(c.shield)) groups.set(c.shield, []); groups.get(c.shield).push(c.id); }
+      assert(groups.size === 4 && [...groups.values()].every(g => g.length === 4), 'Intercontinental league requires four geographical groups of four');
       if (!legacy) rounds = urcRounds(groups);
       else {
       const cross = rounds.flat().filter(([a,b]) => byId.get(a).shield !== byId.get(b).shield), directed = orient(cross);
@@ -180,6 +180,15 @@ function factory() {
   const metric = (r, k) => Number.isFinite(r[k]) ? r[k] : 0;
   const descending = (a,b,keys) => { for(const k of keys) { const d=metric(b,k)-metric(a,k);if(d) return d; } return 0; };
   const epcrCompare = (a,b) => descending(a,b,['points','won','diff','tf']);
+  // Bonus d'une rencontre (règle `bonus` du profil, voir rules) : `side` marque le bonus offensif (écart d'essais ou
+  // nombre d'essais marqués) et/ou défensif (défaite d'au plus `losingMargin` points). Seule source du calcul : le
+  // classement (table) et le direct (dilemme du bonus en fin de match, native/engine/match-bonus.cjs).
+  function bonusFor(bonus, score, tries, side) {
+    if(!bonus) return {bo:false,bd:false};
+    const margin=score[side]-score[1-side], gap=tries[side]-tries[1-side];
+    return {bo:bonus.tryMargin!==undefined?gap>=bonus.tryMargin:tries[side]>=bonus.tries, bd:margin<0 && -margin<=bonus.losingMargin};
+  }
+  const matchBonus = (competitionId, score, tries) => { const b=rules(competitionId).bonus; return [0,1].map(side=>bonusFor(b,score,tries,side)); };
   function table(clubIds, results, competitionId, options = {}) {
     const list = ids(clubIds), allowed = new Set(list), p=rules(competitionId);
     assert(Array.isArray(results),'results array required');
@@ -201,7 +210,7 @@ function factory() {
       included.push(r);
       for(let side=0;side<2;side++) {
         const row=byId.get(r.pair[side]), other=1-side, margin=r.score[side]-r.score[other], tries=r.tries[side]-r.tries[other];
-        const win=margin>0, draw=margin===0, bo=p.bonus && (p.bonus.tryMargin!==undefined?tries>=p.bonus.tryMargin:r.tries[side]>=p.bonus.tries), bd=p.bonus && margin<0 && -margin<=p.bonus.losingMargin;
+        const win=margin>0, draw=margin===0, {bo,bd}=bonusFor(p.bonus,r.score,r.tries,side);
         row.played++;row.won+=+win;row.drawn+=+draw;row.lost+=+(!win&&!draw);row.pf+=r.score[side];row.pa+=r.score[other];row.tf+=r.tries[side];row.ta+=r.tries[other];row.offensiveBonus+=+!!bo;row.defensiveBonus+=+!!bd;row.bonus+=+!!bo + +!!bd;row.points+=(win?p.win:draw?p.draw:p.loss)+ +!!bo + +!!bd;row.form.push(win?'W':draw?'D':'L');
       }
     }
@@ -272,8 +281,8 @@ function factory() {
       assert(pool.every(id=>byId.has(id)),'unknown pool club');let edges=[];
       for(let a=0;a<6;a++) for(let b=a+1;b<6;b++) if(competitionId==='challenge'||byId.get(pool[a]).leagueId!==byId.get(pool[b]).leagueId) edges.push([pool[a],pool[b]]);
       if(competitionId==='champions') {
-        assert(['elite','prem','urc'].every(l=>pool.filter(id=>byId.get(id).leagueId===l).length===2),'Champions pool requires two from each league');
-        const shields=pool.filter(id=>byId.get(id).leagueId==='urc').map(id=>byId.get(id).shield);assert(shields[0]!==shields[1],'same URC shield in Champions pool');
+        assert(['elite','prem','urc'].every(l=>pool.filter(id=>byId.get(id).leagueId===l).length===2),'Elite cup pool requires two from each league');
+        const shields=pool.filter(id=>byId.get(id).leagueId==='urc').map(id=>byId.get(id).shield);assert(shields[0]!==shields[1],'same intercontinental league shield in elite cup pool');
       } else {
         const omit=matchings(pool).sort((a,b)=>b.filter(([x,y])=>byId.get(x).leagueId===byId.get(y).leagueId).length-a.filter(([x,y])=>byId.get(x).leagueId===byId.get(y).leagueId).length)[0];
         const blocked=new Set(omit.map(pair=>edgeKey(...pair)));edges=edges.filter(pair=>!blocked.has(edgeKey(...pair)));
@@ -289,7 +298,7 @@ function factory() {
       assert(typeof f.id==='string'&&!seen.has(f.id),'duplicate initial pool fixture ID');seen.add(f.id);
       assert(Number.isInteger(f.round)&&f.round>=0&&f.round<4&&weekKey(f.date)===weekKey(days[f.round]),'initial pool fixture outside round week');
       assert(groupOf.has(f.homeId)&&groupOf.has(f.awayId)&&f.homeId!==f.awayId&&groupOf.get(f.homeId)===f.poolId&&groupOf.get(f.awayId)===f.poolId,'initial pool fixture crosses pools');
-      if(competitionId==='champions')assert(byId.get(f.homeId).leagueId!==byId.get(f.awayId).leagueId,'same league in Champions pool fixture');
+      if(competitionId==='champions')assert(byId.get(f.homeId).leagueId!==byId.get(f.awayId).leagueId,'same league in elite cup pool fixture');
       const key=edgeKey(f.homeId,f.awayId);assert(!edges.has(key),'repeated initial pool opponent');edges.add(key);
       for(const id of [f.homeId,f.awayId]) {const slot=`${f.round}:${id}`;assert(!slots.has(slot),'club twice in initial pool round');slots.add(slot);}
       home.set(f.homeId,(home.get(f.homeId)||0)+1);
@@ -315,7 +324,7 @@ function factory() {
     let qualifiers, moved=[];
     if(competitionId==='champions') {qualifiers=[...tiers.flat(),...remaining.slice(0,4)];moved=remaining.slice(4,8).map((r,i)=>({...r,transferSeed:i+1,fromCompetition:'champions'}));}
     else {
-      assert(competitionId==='challenge'&&Array.isArray(transfers)&&transfers.length===4,'four Champions transfers required');
+      assert(competitionId==='challenge'&&Array.isArray(transfers)&&transfers.length===4,'four elite cup transfers required');
       ids([...pools.flat(),...transfers].map(r=>r.clubId));
       qualifiers=[...tiers[0],...tiers[1],...tiers[2].slice(0,2),...transfers.map(r=>({...r,fromCompetition:'champions'})),tiers[2][2],...remaining.slice(0,3)];
     }
@@ -330,9 +339,9 @@ function factory() {
     const idsOf=value=>ids(value.map(r=>typeof r==='number'?r:r.clubId));
     const lists={};for(const l of Object.keys(quotas)){lists[l]=idsOf(tables[l]||[]);assert(lists[l].length===rules(l).clubs,'complete league table required: '+l);assert(lists[l].every(id=>byId.has(id)&&byId.get(id).leagueId===l),'table league mismatch');}
     const titleIds=['champions','challenge','urc'].map(k=>titles[k]).filter(id=>id!==undefined&&id!==null);ids([...new Set(titleIds)]);
-    if(titles.urc!==undefined&&titles.urc!==null)assert(lists.urc.slice(0,8).includes(titles.urc),'URC champion must come from its top-eight playoff field');
+    if(titles.urc!==undefined&&titles.urc!==null)assert(lists.urc.slice(0,8).includes(titles.urc),'Intercontinental league champion must come from its top-eight playoff field');
     const premFinalists=['prem','premFinalist'].map(k=>titles[k]).filter(id=>id!==undefined&&id!==null);
-    ids(premFinalists);assert(premFinalists.every(id=>lists.prem.slice(0,4).includes(id)),'PREM finalists must come from its top-four playoff field');
+    ids(premFinalists);assert(premFinalists.every(id=>lists.prem.slice(0,4).includes(id)),'English elite finalists must come from its top-four playoff field');
     for(const id of new Set(titleIds)) {
       const c=byId.get(id);
       if(c&&c.leagueId==='accession')ineligibleTitles.push({code:'LNR_TOP14_REQUIRED',clubId:id,source:SOURCES.lnr,section:'2010'});
@@ -355,13 +364,13 @@ function factory() {
     // immutable first-season participant list.
     if(guests.length<2)unresolved.push({code:'INVITATIONS_REQUIRED',season,missing:2-guests.length});
     const challenge=[...lists.elite.filter(id=>!championSet.has(id)),...lists.prem.filter(id=>!championSet.has(id)),...lists.urc.filter(id=>!championSet.has(id)),...guests];
-    return {season,champions,challenge,byLeague:selected,invitations:guests.slice(),unresolved,ineligibleTitles,provenance:{status:'published-quota-with-game-assumptions',quotaSource:SOURCES.calendar,urcTitleHolderAllocation:{url:SOURCES.urcTitleHolder,edition:'qualification-2026/27',status:'confirmed'},premFinalistPriority:{url:SOURCES.prem,section:'3.1(c)',edition:'qualification-2027/28',status:'confirmed'},caveat:'Official URC 2026/27 qualification confirms European title-holder displacement within eight places and protection of the URC champion. Later seasons reuse this model; a complete rule for invited winners or every cross-league exception was not located.'}};
+    return {season,champions,challenge,byLeague:selected,invitations:guests.slice(),unresolved,ineligibleTitles,provenance:{status:'published-quota-with-game-assumptions',quotaSource:SOURCES.calendar,urcTitleHolderAllocation:{url:SOURCES.urcTitleHolder,edition:'qualification-2026/27',status:'confirmed'},premFinalistPriority:{url:SOURCES.prem,section:'3.1(c)',edition:'qualification-2027/28',status:'confirmed'},caveat:'Official 2026/27 qualification of the intercontinental league confirms continental title-holder displacement within eight places and protection of the intercontinental league champion. Later seasons reuse this model; a complete rule for invited winners or every cross-league exception was not located.'}};
   }
   const CHALLENGE_DRAW_POLICY='balanced-challenge-v1';
   function drawBalancedChallenge(arranged,byId) {
     const from=league=>arranged.filter(id=>byId.get(id).leagueId===league);
     const elite=from('elite'),prem=from('prem'),urc=from('urc'),guests=from('guest');
-    assert(elite.length===6&&prem.length===2&&urc.length===8&&guests.length===2,'balanced Challenge requires 6 TOP 14, 2 PREM, 8 URC and 2 guests');
+    assert(elite.length===6&&prem.length===2&&urc.length===8&&guests.length===2,'balanced accession cup requires 6 French elite, 2 English elite, 8 intercontinental league and 2 guests');
 
     // Game model. Only the Scottish-Italian shield spans two federations.
     const federation=c=>c.shield==='scotland-italy'?c.country:c.shield;
@@ -386,7 +395,7 @@ function factory() {
       }
     }
     placeURC(0,0,0);
-    assert(best,'no balanced Challenge pool allocation');
+    assert(best,'no balanced accession cup pool allocation');
     elite.forEach((id,i)=>best[(i+orderIndex.get(elite[0]))%3].push(id));
 
     // The 3/3/2 URC split leaves 1/1/2 places. Each of the other leagues
@@ -402,7 +411,7 @@ function factory() {
       }
       return false;
     }
-    assert(placeOthers(0),'no balanced Challenge pool allocation');
+    assert(placeOthers(0),'no balanced accession cup pool allocation');
     return best.map(pool=>pool.sort((a,b)=>orderIndex.get(a)-orderIndex.get(b)));
   }
 
@@ -417,16 +426,16 @@ function factory() {
     const pools=Array.from({length:p.pools},()=>[]);
     if(competitionId==='challenge') {
       if(challengeDrawPolicy!==null){
-        assert(challengeDrawPolicy===CHALLENGE_DRAW_POLICY,'unknown Challenge draw policy');
+        assert(challengeDrawPolicy===CHALLENGE_DRAW_POLICY,'unknown accession cup draw policy');
         return drawBalancedChallenge(arranged,byId);
       }
       // Open game draw: callers supply the persisted shuffled order. No same-
       // league prohibition exists here, unlike the Champions competition.
       arranged.forEach((id,i)=>pools[i%p.pools].push(id));return pools;
     }
-    assert(challengeDrawPolicy===null,'Challenge draw policy on another competition');
-    assert(competitionId==='champions' && ['elite','prem','urc'].every(l=>entrants.filter(id=>byId.get(id).leagueId===l).length===8), 'Champions requires eight entrants per league');
-    assert(entrants.filter(id=>byId.get(id).leagueId==='urc').every(id=>typeof byId.get(id).shield==='string'), 'URC shield required for draw');
+    assert(challengeDrawPolicy===null,'accession cup draw policy on another competition');
+    assert(competitionId==='champions' && ['elite','prem','urc'].every(l=>entrants.filter(id=>byId.get(id).leagueId===l).length===8), 'Elite cup requires eight entrants per league');
+    assert(entrants.filter(id=>byId.get(id).leagueId==='urc').every(id=>typeof byId.get(id).shield==='string'), 'Intercontinental league shield required for draw');
     const protectedOrder=arranged.filter(id=>protectedSet.has(id));
     protectedOrder.forEach((id,i)=>pools[i].push(id));
     const todo=arranged.filter(id=>!protectedSet.has(id));
@@ -443,7 +452,7 @@ function factory() {
       }
       return false;
     }
-    assert(visit(0), 'no legal Champions pool allocation for supplied entrants');return pools;
+    assert(visit(0), 'no legal elite cup pool allocation for supplied entrants');return pools;
   }
   function knockoutWinner(result,competitionId) {
     rules(competitionId);
@@ -528,6 +537,6 @@ function factory() {
     }
     return fixturesFor(phase);
   }
-  return {CHALLENGE_DRAW_POLICY,rules,regularFixtures,table,europeanWeeks,weekKey,poolStage,poolQualifiers,qualifyEurope,drawPools,knockoutWinner,knockoutFixtures};
+  return {CHALLENGE_DRAW_POLICY,rules,matchBonus,regularFixtures,table,europeanWeeks,weekKey,poolStage,poolQualifiers,qualifyEurope,drawPools,knockoutWinner,knockoutFixtures};
 }
 module.exports = { factory };

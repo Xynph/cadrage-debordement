@@ -66,9 +66,21 @@ test('chemins clients, symlinks et taille abusive ne sont jamais suivis', t => {
 test('quota octets inclut les fichiers corrompus ; aucune copie disparue', t => {
   const { root, store, input } = fixture(t);
   const entries = Array.from({ length: 4 }, (_, i) => store.checkpoint(input(i)));
-  for (const entry of entries) fs.truncateSync(path.join(root, 'Copies-securite', entry.id, 'profil.json'), 70 * 1024 * 1024);
-  assert.throws(() => store.checkpoint(input(99)), /limite atteinte/);
+  // Quatre profils d'un quart de la limite chacun : avec leurs exports et descriptifs, la place est dépassée.
+  for (const entry of entries) fs.truncateSync(path.join(root, 'Copies-securite', entry.id, 'profil.json'), LIMITS.bytes / 4);
+  assert.throws(() => store.checkpoint(input(99)), /limite atteinte \(8 copies ou 512 Mio\)/);
   assert.equal(store.project().entries.length, 4);
+});
+test('huit copies d’une vraie carrière (60 Mio) tiennent dans la place disque', t => {
+  const { root, store, input } = fixture(t);
+  for (let i = 0; i < LIMITS.entries - 1; i++) {
+    const entry = store.checkpoint(input(i));
+    fs.truncateSync(path.join(root, 'Copies-securite', entry.id, 'profil.json'), 60 * 1024 * 1024);
+  }
+  // La huitième est acceptée alors qu'il reste au moins 60 Mio pour elle.
+  assert.ok(LIMITS.bytes - store.project().quotaBytes >= 60 * 1024 * 1024);
+  assert.equal(store.checkpoint(input(99)).seed, 99);
+  assert.equal(store.project().quotaEntries, LIMITS.entries);
 });
 test('refus disque avant publication : pas de copie incomplète rendue disponible', t => {
   const { root, store, input } = fixture(t);
@@ -105,4 +117,13 @@ test('une tentative répétée à une autre heure ne consomme pas une nouvelle c
   const second = input(); second.text = JSON.stringify({ format: 'test', exportedAt: '2026-11-10T10:00:10.000Z', state: { value: 1 } });
   assert.equal(store.checkpoint(second).id, original.id);
   assert.equal(store.project().entries.length, 1);
+});
+test('relecture : un fichier remplacé est vu même avec des numéros voisins au-delà de 2^53', t => {
+  const { root, store } = fixture(t);
+  const file = path.join(root, 'profil.json'); fs.writeFileSync(file, '{}');
+  const lstat = fs.lstatSync, fstat = fs.fstatSync;
+  const numbered = (stat, options, id) => Object.assign(stat, { ino: options?.bigint ? id : Number(id) });
+  t.mock.method(fs, 'lstatSync', (target, options) => target === file ? numbered(lstat(target, options), options, 2n ** 60n + 1n) : lstat(target, options));
+  t.mock.method(fs, 'fstatSync', (fd, options) => numbered(fstat(fd, options), options, 2n ** 60n + 2n));
+  assert.throws(() => store.readProfile(file), /remplacé pendant sa lecture/);
 });

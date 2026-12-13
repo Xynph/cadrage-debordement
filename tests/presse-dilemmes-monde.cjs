@@ -3,9 +3,10 @@
 //   1. Balayage de la banque : aucun ton n'est meilleur ou égal sur tous les axes (moral, médias, confiance de la
 //      direction, relation) dans plus de ~30 % des questions, quel que soit le style du journaliste et le contexte
 //      (neutre, série de défaites, série de victoires, derby).
-//   2. Échantillon de vraies conférences (carrière `world-champ`) : même exigence sur les aperçus affichés, puis la
-//      délégation à Gabi ne donne jamais de moral ni de confiance de la direction ; à partir de la 3e conférence de
-//      suite déléguée, la confiance de la direction baisse ; une conférence en personne remet la série à zéro.
+//   2. Échantillon de vraies conférences (carrière `world-champ`, calendrier de presse façon FM du 18/11/2026 : rentrée
+//      la semaine du 1er match, puis après-matchs et conférences d'événement) : même exigence sur les aperçus affichés.
+//      Conférence obligatoire (décision de Léo, 30/11/2026 ; adaptation : accord de Léo via le directeur, 30/11/2026) :
+//      plus de délégation à Gabi ; chaque conférence de l'échantillon refuse l'adjoint et se tient en personne.
 //   3. Compatibilité : archives (identifiants de réponse et textes cités) inchangées par le rééquilibrage.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,6 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test, before, after } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
+const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 const C = require('../native/engine/continuer.cjs');
 const relations = require('../dist/press-relations.js');
 const bank = require('../dist/press-question-bank.js');
@@ -87,26 +89,48 @@ before(() => {
   origine = path.join(racine, 'origine');
   const jeu = M.ouvrir({ dataDir: origine });
   try {
-    jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' });
+    // Club 0 (le plus fort effectif du Monde) : l'échantillon de conférences d'après-match n'est pas noyé par une série de
+    // défaites (3 revers de suite = « crise », grand moment obligatoire en personne, jamais délégable).
+    jeu.call('new_career', { mode: 'world-champ', club: 0, start: 'premiers-clubs' });
     jeu.call('save');
   } finally { jeu.bridge.close(); }
 });
 after(() => { if (racine) fs.rmSync(racine, { recursive: true, force: true }); });
 
 const conferenceOuverte = model => model.clubLife?.press?.conference?.available === true;
-function jusquALaConference(jeu, model, garde = 30) {
+// Jour d'amical (lot 4) : « Continuer » le refuse, « Jour suivant » le laisse au staff.
+const passerAmical = (jeu, model) => model.next?.competitionId === 'amical' && model.meta.calendarCadence?.matchReady
+  ? jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday })) : model;
+// Avance (décisions de reprise et rendez-vous hors presse réglés) jusqu'à la conférence d'arrivée : lundi de la semaine du 1er match.
+function jusquALArrivee(jeu, model, garde = 40) {
   for (let i = 0; i < garde; i++) {
-    if (conferenceOuverte(model)) return model;
-    if (model.clubLife?.clubMeetings?.scene || model.clubLife?.reprise?.due?.length) model = jeu.regler(model);
+    model = passerAmical(jeu, jeu.reglerSaufPresse(model));
     if (conferenceOuverte(model)) return model;
     model = jeu.call('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer: FACULTATIFS } });
-    if (model.meta.advanceUntilEvent?.stop?.kind === 'match') model = M.jouerLeMatch(jeu, model);
+  }
+  assert.fail('la conférence d’arrivée ne s’ouvre pas');
+}
+// Prochaine conférence ouverte (après-match du match joué, ou conférence d'événement) : on avance jour par jour et on joue
+// (match délégué) le jour de la rencontre sans régler l'après-match.
+function jusquALaConference(jeu, model, garde = 150) {
+  for (let i = 0; i < garde; i++) {
+    model = jeu.reglerSaufPresse(model);
+    if (conferenceOuverte(model)) return model;
+    if (model.meta.calendarCadence?.matchReady && model.next) {
+      if (!model.selection.valid) model = jeu.call('auto_lineup');
+      model = skipMatchTalk(jeu.call('begin_match'), jeu.call);
+      model = skipMatchTalk(jeu.call('delegate'), jeu.call);
+      if (model.live) model = skipMatchTalk(jeu.call('finish_round'), jeu.call);
+      continue;
+    }
+    assert.equal(model.meta.calendarCadence?.canAdvance, true, 'journée autorisée (' + model.meta.calendarToday + ')');
+    model = jeu.call('advance_day', { fromDate: model.meta.calendarToday });
   }
   assert.fail('aucune conférence ouverte');
 }
 const apercu = conf => conf.questions.map(q => Object.fromEntries(q.answers.map(a => [a.tone, a.effects])));
 
-test('Échantillon de conférences : aucun ton dominant, délégation sans gain, malus de la série', { timeout: 3000000 }, () => {
+test('Échantillon de conférences : aucun ton dominant, toujours en personne', { timeout: 3000000 }, () => {
   const dir = path.join(racine, 'jeu');
   fs.cpSync(origine, dir, { recursive: true });
   fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
@@ -114,7 +138,8 @@ test('Échantillon de conférences : aucun ton dominant, délégation sans gain,
   try {
     let model = jeu.call('snapshot');
     const echantillon = [];
-    // Arrivée (grand moment) : en personne, ton honnête partout.
+    // Arrivée (grand moment) : atteinte en avançant jusqu'à la semaine du 1er match, en personne, ton honnête partout.
+    model = jusquALArrivee(jeu, model);
     let conf = model.clubLife.press.conference;
     assert.equal(conf.moment?.kind, 'arrivee');
     echantillon.push(...apercu(conf));
@@ -122,46 +147,26 @@ test('Échantillon de conférences : aucun ton dominant, délégation sans gain,
     model = jeu.call('press_conference', { context: model.clubLife.press.context, invitationId: conf.invitationId,
       answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === 'honest').id })) });
     assert.equal(model.clubLife.press.history.filter(h => h.delegated).length, 0);
-    // Quatre conférences ordinaires déléguées de suite, puis une en personne, puis une déléguée.
+    // Cinq conférences convoquées après l'arrivée (autant qu'en demandait l'ancienne série déléguée) : l'adjoint est refusé,
+    // chacune se tient en personne (ton prudent pour un grand moment, honnête sinon).
     const resultats = [];
-    for (let n = 1; n <= 6; n++) {
+    for (let n = 0; n < 5; n++) {
       model = jeu.regler(model);
       model = jusquALaConference(jeu, model);
       const press = model.clubLife.press;
       conf = press.conference;
-      if (conf.moment) { // grand moment éventuel : en personne (remet la série à zéro comme une conférence ordinaire)
-        model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId,
-          answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === 'cautious').id })) });
-        resultats.push({ n, enPersonne: true, moment: true });
-        n--; continue;
-      }
       echantillon.push(...apercu(conf));
-      const avant = press.metrics;
-      const attendu = resultats.filter(r => r.delegue).length;
-      const enPersonne = n === 5;
-      if (enPersonne) {
-        model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId,
-          answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === 'honest').id })) });
-        resultats.push({ n, enPersonne: true });
-      } else {
-        assert.equal(conf.delegation.allowed, true);
-        const serie = conf.delegation.streak;
-        model = jeu.call('press_delegate', { context: press.context, invitationId: conf.invitationId });
-        const issue = model.clubLife.press.lastOutcome;
-        assert.equal(issue.delegated, true);
-        assert.ok(issue.delta.morale <= 0, `Gabi ne donne pas de moral (${issue.delta.morale})`);
-        const malus = serie >= 3 ? 2 : serie === 2 ? 1 : 0;
-        assert.equal(issue.delta.trust, malus ? -malus : 0, `confiance de la direction : ${-malus} (série précédente ${serie})`);
-        assert.equal(issue.delta.mediaTrust <= -2 || avant.mediaTrust <= 2, true, 'coût médias conservé');
-        assert.ok(model.clubLife.press.metrics.boardPressure >= avant.boardPressure, 'pression du conseil jamais réduite par Gabi');
-        resultats.push({ n, delegue: true, serie, malus });
-      }
+      assert.equal(conf.delegation.allowed, false, 'plus de délégation à Gabi');
+      const refus = jeu.brut('press_delegate', { context: press.context, invitationId: conf.invitationId });
+      assert.equal(refus.ok, false, 'press_delegate refusé');
+      model = jeu.call('press_conference', { context: press.context, invitationId: conf.invitationId,
+        answers: conf.questions.map(q => ({ questionId: q.id, answerId: q.answers.find(a => a.tone === (conf.moment ? 'cautious' : 'honest')).id })) });
+      assert.notEqual(model.clubLife.press.lastOutcome.delegated, true, 'tenue en personne');
+      resultats.push({ n, semaine: press.context.week, moment: conf.moment?.kind || null });
       if (model.clubLife?.clubMeetings?.scene?.completed) model = jeu.call('club_meeting_continue', { meetingId: model.clubLife.clubMeetings.scene.id });
     }
-    console.log('séries de délégations :', JSON.stringify(resultats.map(r => r.delegue ? 'D' + r.serie + (r.malus ? '(−' + r.malus + ')' : '') : 'P')));
-    const gabi = resultats.filter(r => r.delegue);
-    assert.ok(gabi.some(r => r.malus >= 1), 'la série déléguée finit par coûter');
-    assert.ok(gabi.filter(r => r.serie < 2).every(r => r.malus === 0), 'pas de malus avant la 3e');
+    console.log('conférences tenues :', JSON.stringify(resultats));
+    assert.equal(model.clubLife.press.history.filter(h => h.delegated).length, 0, 'aucune archive tenue par l’adjoint');
     // Échantillon réel : aucun ton dominant.
     const p = parts(echantillon);
     console.log('échantillon de', echantillon.length, 'questions :', TONS.map(t => t + ' ' + Math.round(p[t] * 100) + ' %').join(' · '));

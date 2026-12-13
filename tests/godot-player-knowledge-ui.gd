@@ -2,6 +2,7 @@ extends SceneTree
 const Rooms = preload("res://qa_runner.gd")
 const G = preload("res://ui/game_skin.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 const Observation = preload("res://ui/player_observation.gd")
 const Comparison = preload("res://ui/immersive08/recruitment_comparison.gd")
 const U = preload("res://ui/management_state.gd")
@@ -67,47 +68,63 @@ func run() -> void:
 	var before:=FileAccess.get_sha256(profile)
 	var commands: int=app.bridge._next_id
 	for person: Dictionary in original.squad:
-		check(person.knowledge.owned and G.rating_text(person)==G.n(person.rating),"Niveau exact du propre effectif")
+		check(person.knowledge.owned and G.rating_text(person)==Notation.texte_champ(person,"rating",true,app.model) and not G.rating_text(person).is_valid_int(),"Niveau du propre effectif en lettre du staff, jamais le chiffre")
 		check(person.potential==null and person.potentialRange.max-person.potentialRange.min==4,"Potentiel propre : cinq valeurs fournies")
 	app._navigate("Effectif");await settle()
 	for row: Node in app.find_child("CarnetSquad",true,false).rows.get_children():
 		if not row.has_meta("player_id"):continue
 		var person: Dictionary=original.squad.filter(func(p:Dictionary):return str(p.id)==str(row.get_meta("player_id")))[0]
-		var level:=row.find_child("RosterLevel",true,false) as Label
-		var potential:=row.find_child("RosterPotential",true,false) as Label
-		check(potential!=null and potential.text==G.potential_text(person),"Colonne propre reprend sa fourchette")
-		check(potential.get_theme_color("font_color")==G.POTENTIAL_COLOR,"Potentiel orange")
+		# Notation façon FM (option B, 24/11) : Potentiel en pastille ronde de la lettre du staff, à sa couleur.
+		var potential:=row.find_child("RosterPotential",true,false) as Control
+		check(potential!=null and str(potential.get_meta("lettre",""))==G.potential_text(person),"Colonne propre reprend la lettre du potentiel")
+		var i_pot:=Notation.LETTRES.find(G.potential_text(person))
+		var fond: Variant=potential.get_theme_stylebox("panel") if potential!=null else null
+		check(fond is StyleBoxFlat and (fond as StyleBoxFlat).bg_color==Notation.couleur(i_pot),"Potentiel à la couleur de sa lettre")
 	await capture("effectif-connaissance-modele-reel-1440")
 	var own: Dictionary=original.squad[0]
+	for candidate: Dictionary in original.squad:
+		if not preload("res://ui/immersive08/squad_canvas.gd").secondary_numbers(candidate).is_empty():
+			own=candidate;break
 	app.selected_player=str(own.id);app.set_meta("immersive08_full_player",true);app._render();await settle()
 	check(labels(app).any(func(label:Label):return label.text==G.potential_text(own)),"Fiche propre affiche la fourchette, pas le potentiel exact")
 	check(not labels(app).any(func(label:Label):return label.text=="NOTE AU POSTE"),"La note au poste reste réservée à la tactique")
 	var roles = preload("res://ui/immersive08/squad_canvas.gd")
 	var pitch: Control=app.find_child("PlayerRolePitch",true,false)
-	check(pitch.primary_numbers==roles.primary_numbers(own) and pitch.secondary_numbers==roles.secondary_numbers(own),"Terrain de la fiche : uniquement les vrais postes maîtrisés")
-	check(app.find_child("PlayerOtherRoles",true,false).text=="Autres : "+roles.secondary_caption(own),"Fiche et Effectif partagent les rôles abrégés")
+	var fiche_roles = preload("res://ui/immersive08/fiche_roles.gd")
+	var postes_roles: Array = []
+	for n: int in fiche_roles.numeros(own): postes_roles.append(fiche_roles.FAMILLE[n-1])
+	var roles_listes: Array = app.find_children("PlayerRole_*","Button",true,false)
+	check(pitch!=null and pitch.principaux==roles.primary_numbers(own) and not roles_listes.is_empty() and roles_listes.all(func(b:Button):return fiche_roles.role(b.name.trim_prefix("PlayerRole_"))[1] in postes_roles),"Fiche : rôles et terrain tirés des vrais postes maîtrisés")
+	var other: Label=app.find_child("PlayerOtherRoles",true,false)
+	var autres_noms: Array[String]=[]
+	for ligne: String in roles.secondary_tooltip(own,app.model).split("\n"):autres_noms.append(ligne.get_slice(" · ",1))
+	check(other!=null and other.text.replace("–","-")=="Autres postes : "+", ".join(autres_noms).replace("–","-"),"Fiche : postes secondaires en toutes lettres : "+(other.text if other!=null else "absent")+" / "+", ".join(autres_noms))
 	await capture("fiche-potentiel-modele-reel-1440")
 	app.set_meta("immersive08_full_player",false)
 	app._navigate("Recrutement");await settle()
 	var target: Dictionary=original.market.filter(func(p:Dictionary):return p.get("scouting",{}).get("available",false))[0]
-	check(G.rating_text(target)=="—" and G.potential_text(target)=="—","Étranger non observé : niveau et potentiel inconnus")
-	check(A.detail(target).is_empty(),"Attributs étrangers non observés masqués")
+	# Option « Précises » (Léo, 09/12/2026) : joueur jamais observé, qualités exactes ; Niveau et Potentiel inconnus.
+	check(K.exact(target) and not target.has("attributesV2Range") and G.rating_text(target)=="?" and G.potential_text(target)=="?","Étranger non observé (Précises) : Niveau et potentiel inconnus")
+	check(A.detail(target).size()==36,"Étranger non observé (Précises) : 36 qualités visibles")
+	var fiche_roles_inconnus = preload("res://ui/immersive08/fiche_roles.gd")
+	check(fiche_roles_inconnus.note_role(A.detail(target),fiche_roles_inconnus.ROLES[0])>=0.0,"Qualités visibles : note du rôle calculée")
+	check(fiche_roles_inconnus.note_role(A.detail({}),fiche_roles_inconnus.ROLES[0])==-1.0,"Qualités inconnues : note du rôle en « ? », jamais inventée")
+	var masque: Dictionary=target.duplicate(true)
+	masque.attributesV2={};masque.positionRatings={};masque.rating=null;masque.erase("niveauCalcule");masque.knowledge={"owned":false,"stage":"unobserved"}
+	check(A.detail(masque).is_empty() and G.rating_text(masque)=="?","Option « En fourchette », pas observé : aucune qualité exacte ni Niveau")
 	var page: Control=app.find_child("CarnetMarket",true,false)
 	page.state.player_id=str(target.id)
 	page.state.immersive_tab=1;app._render(false);await settle()
 	await capture("recrutement-inconnu-modele-reel-1440")
-	var button: Button=app.find_child("ObservePlayer_"+str(target.id).replace(":","_"),true,false)
+	var button: Button=app.find_child("ObserveRecruitment",true,false)
 	check(button!=null and button.visible and not button.disabled,"Action Observer issue de l’API réelle")
 	if button!=null:
-		button.pressed.emit();await settle()
-		var dialog: AcceptDialog=null
-		for child in app.get_children():
-			if child is AcceptDialog and child.visible and child!=app.file_dialog:dialog=child
-		check(dialog!=null and dialog.dialog_text.contains("5 000") and dialog.dialog_text.contains(G.n(target.scouting.workCycles)+" semaine"),"Confirmation : frais et délai réels")
-		check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Ouvrir l’observation ne change ni argent ni connaissance")
+		# Clic direct (règle du 23/11, accord de Léo via le directeur, 30/11) : l'enjeu est lu sur la pastille avant le clic ;
+		# le clic lui-même est vérifié dans godot-recrutement-da.gd (ici, la carrière doit rester intacte pour l'export).
+		check(button.tooltip_text.contains("5 000") and button.tooltip_text.contains(G.n(target.scouting.workCycles)+" semaine") and button.text.contains("k€"),"Pastille d’observation : frais et délai réels avant le clic")
+		check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Afficher l’observation ne change ni argent ni connaissance")
 		await capture("observation-confirmation-modele-reel-1440")
-		if dialog!=null:dialog.canceled.emit();dialog.queue_free();await settle()
-	check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Consultation et annulation sans mutation")
+	check(FileAccess.get_sha256(profile)==before and app.bridge._next_id==commands,"Consultation sans mutation")
 	for scenario: String in ["missing","own","pending","unavailable","waiting","live"]:
 		var person: Dictionary=target.duplicate(true)
 		if scenario=="missing":person.erase("scouting")
@@ -158,13 +175,24 @@ func run() -> void:
 		fixture.append(p)
 	app.model.market=fixture
 	app.management_ui.compare=[str(fixture[0].id),str(fixture[1].id)]
-	Comparison.open(app,str(fixture[0].id),{});await settle()
-	var comparison: AcceptDialog=app.find_child("MarketComparison",true,false)
-	var rating_row: HBoxContainer=comparison.find_child("MarketComparisonRow_rating",true,false)
-	var potential_row: HBoxContainer=comparison.find_child("MarketComparisonRow_potential",true,false)
-	check(rating_row.get_child(1).text=="70–78" and rating_row.get_child(2).text=="72–80","Comparateur : intervalles fournis, scalaires étrangers ignorés")
-	check(comparison.find_child("MarketComparisonDelta_rating",true,false).text=="-6 à +10","Comparateur : écart intervalle, pas fausse différence exacte")
-	check(potential_row.get_child(1).text=="80–90" and potential_row.get_child(1).get_theme_color("font_color")==G.POTENTIAL_COLOR,"Comparateur : potentiel orange")
+	# Accord de Léo via le directeur, 30/11 : l'ancienne fenêtre « MarketComparison » est remplacée par la page plein écran
+	# « Comparateur » (pastille « Comparer » du Recrutement) ; mêmes contrôles, seule la page attendue change : lettres du
+	# staff en pastilles (méta « lettre »), écart montré par ▲ sur les lettres, jamais en points.
+	app.management_ui.market.player_id=str(fixture[0].id);app._navigate("Recrutement");await settle()
+	var compare_market: Button=app.find_child("CompareMarket",true,false)
+	check(compare_market!=null,"Pastille Comparer du Recrutement")
+	if compare_market!=null:compare_market.pressed.emit();await settle()
+	var comparison: Control=app.find_child("ImmersiveComparateur",true,false)
+	check(comparison!=null and app.route=="Comparateur","Comparateur plein écran ouvert depuis le Recrutement")
+	var lettre := func(nom: String) -> String:
+		var n: Node=comparison.find_child(nom,true,false) if comparison!=null else null
+		return str(n.get_meta("lettre","")) if n!=null else "<absent>"
+	var valeur := func(nom: String) -> String:
+		var n: Label=comparison.find_child(nom,true,false) as Label if comparison!=null else null
+		return n.text if n!=null else "<absent>"
+	check(lettre.call("RadarSynthese0_NiveauLettre")==Notation.texte_champ(fixture[0],"rating",false,app.model) and lettre.call("RadarSynthese1_NiveauLettre")==Notation.texte_champ(fixture[1],"rating",false,app.model) and not lettre.call("RadarSynthese0_NiveauLettre").contains("7"),"Comparateur : lettres du staff tirées des intervalles, scalaires étrangers ignorés")
+	check(RegEx.create_from_string("\\d").search(valeur.call("RadarSynthese0_Niveau")+valeur.call("RadarSynthese1_Niveau"))==null and valeur.call("RadarSynthese0_Niveau")!="<absent>","Comparateur : écart en lettres (▲), jamais en points")
+	check(lettre.call("RadarSynthese0_PotentielLettre")==Notation.texte_champ(fixture[0],"potential",false,app.model),"Comparateur : potentiel en lettre du staff")
 	check(Comparison.value(fixture[0],"attribute:tackling",{})==null,"Attributs contrôlés masqués au premier suivi")
 	await capture("comparaison-fourchettes-cas-ui-controle-1440")
 	await clear_dialogs()
@@ -175,9 +203,7 @@ func run() -> void:
 	app._navigate("Recrutement");await settle()
 	var observe: Button=app.find_child("ObservePlayer_"+str(target.id).replace(":","_"),true,false)
 	if observe!=null:
-		observe.pressed.emit();await settle()
-		for child in app.get_children():
-			if child is AcceptDialog and child.visible and child!=app.file_dialog:child.confirmed.emit();break
+		observe.pressed.emit();await settle()  # clic direct : plus de boîte de confirmation à valider
 		if not await ready_engine():await stop_failed();return
 		var after: Dictionary=app.model.market.filter(func(p:Dictionary):return p.id==target.id)[0]
 		check(after.scouting.pending and after.knowledge.stage=="unobserved","Confirmation réelle planifie sans révéler immédiatement le joueur")

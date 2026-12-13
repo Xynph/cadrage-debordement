@@ -53,6 +53,22 @@ sans instruction ») **ne s'applique pas** ici. Léo veut un maximum d'autonomie
   `README.md` en entier : chercher la section.
 - `.ignore` exclut des recherches les bases du monde et données d'une ligne
   (jusqu'à 11 Mo) : les interroger avec `node -e` ou `jq`, pas avec Grep.
+- Écran à modifier : lire `docs/carte-code/ECRANS.md` d'abord, puis
+  `node scripts/carte-code.cjs <fichier>` (fonctions et lignes) avant tout Read
+  d'un .gd de plus de 20 Ko, puis Read `offset`/`limit` ; `--cherche <motif>`
+  remplace un Grep large.
+- Chantier touchant plusieurs écrans : lancer d'abord l'agent `eclaireur`
+  (Sonnet, rapport dans `temp/eclairage-*.md`) et donner son rapport aux exécutants.
+- Un agent = une tâche : au-delà d'environ 60 tours, ou la tâche finie, il rend
+  la main avec un résumé ; la suite repart d'un agent neuf avec le rapport
+  `temp/eclairage-*.md`.
+- Grouper dans un même tour les lectures et commandes indépendantes.
+- Fichier existant : outil Edit (remplacement ciblé), jamais le fichier entier
+  réécrit (Write, Set-Content, python) pour quelques lignes.
+- Captures : réduire ou recadrer pour un détail ; avant/après avec
+  `node scripts/diff-captures.cjs <a.png> <b.png>` (rend la zone changée) ;
+  l'image entière une seule fois.
+- Chaque semaine : `node scripts/mesure-tokens.cjs` (part par catégorie, fichiers les plus lus).
 - Journaux de CI et sorties de tests longues : `log-reader` (Haiku), qui rend
   seulement les échecs.
 - 53 commandes CCGS hors sujet sont masquées au modèle
@@ -92,7 +108,19 @@ une partie du raisonnement sont perdus au changement).
   racine) ne s'appliquent pas. Commandes réelles :
   - retour rapide : `git diff --name-only origin/main > /tmp/diff.txt && node ci/quick-check.cjs /tmp/diff.txt` (un **fichier** listant les chemins, pas les chemins en arguments ; trop long sur la machine cloud : laisser la CI) ;
   - une suite JS : `node tests/<suite>.cjs` ;
+  - simulations de carrière (mesures, sondes) : `ouvrir({ testVm: true, hebdomadaire: true, rapide: true })` dans `tests/helpers/carriere-monde.cjs` (écritures différées, ni connaissance ni présentation sur le modèle rendu, ni copie d'annulation : même carrière au bit près que le jeu) ; une saison Monde (club 29) coûte ≈ 6 à 7 min par graine. Points de reprise : `ouvrirSaison({ graine, saison })` et `jouerSaison` (`tests/helpers/carriere-reprise.cjs`) partent du début de la saison demandée, gardé sur disque (`CD_REPRISES`, défaut `<tmp>/rl27-reprises`) par graine et invalidé dès que `dist/`, `native/engine/` ou `tests/helpers/` changent : la 1re sonde joue les saisons, les suivantes repartent en quelques secondes. Graines en parallèle : `node scripts/carriere-graines.cjs --graines 7,4242,99 -- <sonde> --graine {graine} …` (un processus invisible par graine). PC de Léo : au plus 5 simulations en parallèle, node et Godot confondus (décision de Léo, 13/12/2026, avant : 14 node et 10 Godot) ; machine cloud : 3 graines. Contrôle d'identité avant/après une optimisation : `scripts/carriere-chrono.cjs` (`--sortie`, puis `--comparer a.json b.json` : 98 sections de S, soldes, effectifs, graine) ; ne jamais couper une étape de la projection sans ce contrôle sur 2 graines × 2 saisons (des mémoires du budget et le direct du match changent la suite de la carrière) ;
   - suites Godot (SDK 4.7.2 requis) : `bash ci/run-godot-suites.sh <liste>` ;
+  - feuille « historique » (composition « comme FM », 03/12/2026) : la CI pose `CD_HARNAIS_FEUILLE_HISTORIQUE=1`
+    pour chaque suite (`ci/suite-tmp.sh`, `cd_feuille_harnais`), ce qui rend aux carrières créées sans réglage de
+    feuille l'ancien comportement (le staff compose) ; les suites de la vraie règle y reçoivent `0`. Lancement local
+    d'une suite écrite avant ce réglage : `CD_HARNAIS_FEUILLE_HISTORIQUE=1 node tests/<suite>.cjs` (PowerShell :
+    `$env:CD_HARNAIS_FEUILLE_HISTORIQUE='1'`) ; `bash ci/run-godot-suites.sh` et `ci/run-shard-suites.sh` le font seuls ;
+  - négociation « donnant-donnant » (10/12/2026) : les suites Godot écrites pour l'ancienne fenêtre de prolongation ou
+    l'ancien « Contrat avec l'agent » reçoivent `CD_HARNAIS_NEGO_CLASSIQUE=1` du même `cd_feuille_harnais` (liste
+    dans `ci/suite-tmp.sh`) ; en local, poser la variable à la main pour elles ;
+  - règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. La CI pose
+    `CD_HARNAIS_COURRIER_LU=1` (courrier tenu pour lu et tranché) sauf pour `tests/godot-regle-courrier.cjs` ;
+    en local, poser la variable à la main pour les suites écrites avant la règle ;
   - projet Godot : `godot --path native/godot`.
 - PC de Léo indisponible : voir `AGENTS.md` (tests en ligne via `bash ci/en-ligne.sh`).
 

@@ -15,7 +15,7 @@ module.exports = function srpMatchFactory(rules) {
   const pair = (a, max) => Array.isArray(a) && a.length === 2 && a.every(n => integer(n, 0, max));
   const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const keys = (value, allowed) => plain(value) && Object.keys(value).length === allowed.length && allowed.every(k => Object.hasOwn(value, k));
-  const check = (ok, reason) => { if (!ok) throw Error('Super Rugby Pacific — ' + reason); };
+  const check = (ok, reason) => { if (!ok) throw Error('Ligue du Pacifique — ' + reason); };
   const golden = kind => kind === 'super-point' || kind === 'sudden-death';
   const tied = score => score[0] === score[1];
   const lastPeriod = l => Array.isArray(l?.srpExtra?.periods) ? l.srpExtra.periods.at(-1) : null;
@@ -187,11 +187,23 @@ module.exports = function srpMatchFactory(rules) {
     }
     check(keys(score,['kind','side','minute']) && ['try','goal'].includes(score.kind)
       && integer(score.side,0,1) && score.minute === after.minute, 'première marque invalide.');
-    const side = score.side, other = 1-side, isTry = score.kind === 'try';
-    check(after.score[side] === before.score[side] + (isTry ? 5 : 3) && after.score[other] === before.score[other]
-      && after.tries[side] === before.tries[side]+(isTry ? 1 : 0) && after.goals[side] === before.goals[side]+(isTry ? 0 : 1)
-      && equal(after.conversions,before.conversions) && equal(after.conversionAttempts,before.conversionAttempts),
+    const side = score.side, other = 1-side, isTry = score.kind === 'try', penalty = isTry && penaltyTry(before,after,side);
+    // Essai de pénalité : 7 points, dont 2 sans tir comptés comme une transformation (dist/restarts.js) ; essai normal : 5 points
+    // et le match s'arrête avant la transformation.
+    const kicks = penalty
+      ? after.conversions.every((n,i) => n === before.conversions[i]+(i === side ? 1 : 0))
+        && after.conversionAttempts.every((n,i) => n === before.conversionAttempts[i]+(i === side ? 1 : 0))
+      : equal(after.conversions,before.conversions) && equal(after.conversionAttempts,before.conversionAttempts);
+    check(after.score[side] === before.score[side] + (penalty ? 7 : isTry ? 5 : 3) && after.score[other] === before.score[other]
+      && after.tries[side] === before.tries[side]+(isTry ? 1 : 0) && after.goals[side] === before.goals[side]+(isTry ? 0 : 1) && kicks,
     'la première marque doit arrêter le match sans action supplémentaire.');
+  }
+
+  // Essai de pénalité (loi 8) accordé en Super Point ou en mort subite : essai + « transformation » sans tir, 7 points en tout.
+  function penaltyTry(before, after, side) {
+    return after.score[side] === before.score[side]+7 && after.tries[side] === before.tries[side]+1
+      && after.conversions[side] === before.conversions[side]+1 && after.conversionAttempts[side] === before.conversionAttempts[side]+1
+      && after.goals[side] === before.goals[side];
   }
 
   function validateExtra(proof, phase, current, finished) {
@@ -217,8 +229,10 @@ module.exports = function srpMatchFactory(rules) {
         if (golden(p.kind)) goldenProof(previous,current,null);
       } else {
         check(!isLast || finished, 'une période close doit déclencher la suivante ou finir le match.');
-        witnessValid(p.end,p.firstScore?.kind === 'try' ? p.firstScore.side : null);
-        check(p.end.minute > p.start && (p.firstScore !== null || p.end.minute >= p.limit), 'durée effective de prolongation invalide.');
+        const trySide = p.firstScore?.kind === 'try' ? p.firstScore.side : null;
+        witnessValid(p.end,trySide !== null && penaltyTry(previous,p.end,trySide) ? null : trySide);
+        // Moteur à la minute : une première marque peut tomber dans la minute même du coup d'envoi de la période.
+        check(p.firstScore !== null ? p.end.minute >= p.start : p.end.minute > p.start && p.end.minute >= p.limit, 'durée effective de prolongation invalide.');
         cumulative(previous,p.end);
         if (golden(p.kind)) goldenProof(previous,p.end,p.firstScore);
         if (isLast) {
@@ -303,7 +317,10 @@ module.exports = function srpMatchFactory(rules) {
       actualRestarts[i].cause === causes[p.kind] && restartAllowed(actualRestarts[i],l)), 'reprises de prolongation manquantes ou incohérentes.');
     if (last.firstScore) {
       const mark = last.firstScore;
-      const scoringEvents = l.events.filter(e => ['try','goal'].includes(e.type) && e.min > last.start);
+      // À la minute du coup d'envoi, seule une marque qui dépasse le total réglementaire appartient à la prolongation.
+      const regulationTotal = l.srpExtra.regulation.score[0] + l.srpExtra.regulation.score[1];
+      const scoringEvents = l.events.filter(e => ['try','goal'].includes(e.type) && (e.min > last.start
+        || e.min === last.start && Array.isArray(e.scene?.score) && e.scene.score[0] + e.scene.score[1] > regulationTotal));
       check(scoringEvents.length === 1 && scoringEvents[0].type === mark.kind && scoringEvents[0].min === mark.minute
         && scoringEvents[0].scene?.team === mark.side && equal(scoringEvents[0].scene.score,l.score)
         && equal(scoringEvents[0].scene.tries,l.tries), 'première marque absente du journal causal.');

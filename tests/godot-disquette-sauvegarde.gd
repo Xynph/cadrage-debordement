@@ -35,8 +35,10 @@ func executer() -> void:
 	root.add_child(bridge)
 	var etats: Array[String] = []
 	var erreurs: Array[String] = []
+	var diagnostics: Array[String] = []
 	bridge.persist_changed.connect(func(state: String, _m: String): etats.append(state))
 	bridge.command_failed.connect(func(m: String): erreurs.append(m))
+	bridge.engine_diagnostic.connect(func(m: String): diagnostics.append(m))
 	bridge._report_stderr('CD_EVENT {"event":"persist","state":"started","command":"advance_day"}')
 	bridge._report_stderr('CD_EVENT {"event":"persist","state":"done"}')
 	verifier(not bridge.handle_engine_event('{"event":"persist","state":"bizarre"}'), "état inconnu ignoré")
@@ -44,8 +46,13 @@ func executer() -> void:
 	verifier(not bridge.handle_engine_event('{"event":"autre","state":"done"}'), "événement inconnu ignoré")
 	verifier(etats == ["started", "done"], "pont : début puis fin (%s)" % str(etats))
 	verifier(erreurs.is_empty(), "pont : aucun événement pris pour une erreur (%s)" % str(erreurs))
+	verifier(diagnostics.is_empty(), "pont : aucun événement pris pour un diagnostic")
 	bridge._report_stderr("vraie erreur")
-	verifier(erreurs.size() == 1, "pont : une vraie ligne d'erreur reste annoncée")
+	verifier(diagnostics == ["Moteur local : vraie erreur"], "pont : une vraie ligne d'erreur reste annoncée intégralement")
+	verifier(erreurs.is_empty(), "pont : le diagnostic ne termine aucune commande")
+	bridge._accept({"id": 1, "ok": false, "error": "refus corrélé"})
+	verifier(erreurs == ["refus corrélé"], "pont : le refus corrélé reste annoncé")
+	verifier(diagnostics.size() == 1, "pont : le refus corrélé reste distinct du diagnostic")
 	bridge.queue_free()
 
 	# Fond et bouton derrière la disquette : il doit rester cliquable.

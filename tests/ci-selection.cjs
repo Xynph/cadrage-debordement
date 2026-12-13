@@ -35,6 +35,10 @@ for(const p of ['dist/rugby.js','dist/game.js','dist/saves.js'])assert.ok(select
 for(const p of ['dist/economy.js','dist/game.js','dist/saves.js'])assert.ok(selectTests([p]).includes('tests/v38-individual-objectives.cjs'),p);
 for(const p of ['dist/economy.js','dist/game.js','dist/saves.js','dist/development.js'])assert.ok(selectTests([p]).includes('tests/v36-satisfaction.cjs'),p);
 assert.ok(!allTests.includes('tests/harness.cjs'));
+// Arbitrage fin (dist/arbitrage.js) : suivi par sa suite dédiée, et par les modules qui l'appellent.
+assert.ok(allTests.includes('tests/arbitrage-fin.cjs'));
+for(const p of ['dist/arbitrage.js','dist/rugby.js','dist/restarts.js'])assert.ok(selectTests([p]).includes('tests/arbitrage-fin.cjs'),p);
+for(const test of ['cartons-realistes','discipline','saves'])assert.ok(selectTests(['dist/arbitrage.js']).includes('tests/'+test+'.cjs'),test);
 
 assert.ok(allTests.includes('tests/manager-mobility.cjs'));
 for(const file of ['dist/manager-mobility.js','dist/game.js','dist/saves.js','dist/index.html'])assert.ok(selectTests([file]).includes('tests/manager-mobility.cjs'),file);
@@ -48,7 +52,7 @@ equals(['tests/missing-test.cjs'],allTests.slice());
 
 // Le code de gameplay sélectionne les dépendances critiques (sauvegardes incluses).
 equals(['dist/tactical-plans.js'],[
- 'tests/match-regles.cjs','tests/meteo-match.cjs','tests/tactical-plans.cjs','tests/v20-numerical-ai.cjs',
+ 'tests/match-consignes-direct.cjs','tests/match-ia-decisions.cjs','tests/match-jeu-au-pied.cjs','tests/match-defense-regroupee.cjs','tests/match-equilibre-consignes.cjs','tests/match-notes-effets.cjs','tests/match-regles.cjs','tests/meteo-match.cjs','tests/tactical-plans.cjs','tests/v20-numerical-ai.cjs',
  'tests/v21-numerical-advice.cjs','tests/v22-tactical-comparison.cjs','tests/v23-local-zones.cjs','tests/v24-four-zones.cjs','tests/v25-whatif.cjs','tests/v26-dual-whatif.cjs','tests/saves.cjs'
 ]);
 const rugby=selectTests(['dist/rugby.js']);
@@ -79,6 +83,8 @@ equals(['ci/select-tests.cjs','.github/workflows/tests.yml'],['tests/ci-selectio
 assert.ok(selectTests(['dist/match-preparation.js']).includes('tests/v28-collective-preparation.cjs'));
 assert.ok(selectTests(['dist/restarts.js']).includes('tests/v28-collective-preparation.cjs'));
 assert.ok(['dist/rugby.js','dist/restarts.js'].every(p=>selectTests([p]).includes('tests/derbys-monde.cjs')));
+// Fin de période (sirène, pénalité après la sirène, prolongations, tirs au but) : suit le déroulement et la pénalité.
+for(const p of ['dist/matchflow.js','dist/rugby.js'])assert.ok(selectTests([p]).includes('tests/fin-de-periode.cjs'),p);
 assert.ok(selectTests(['dist/game.js']).includes('tests/v28-collective-preparation.cjs'));
 assert.ok(selectTests(['dist/rugby.js']).includes('tests/v28-collective-preparation.cjs'));
 assert.ok(selectTests(['dist/development.js']).includes('tests/v29-focused-development.cjs'));

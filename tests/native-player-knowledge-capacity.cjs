@@ -22,9 +22,9 @@ test('32 000 strictly valid knowledge records export and resume inside a dedicat
  const exported=bridge.handle({id:2,command:'export'});assert.equal(exported.ok,true,exported.error);assert.equal(JSON.parse(exported.model.meta.exportText).state.playerKnowledge.records.flat().length,32000);
  // Un enregistrement corrompu est refusé à l'écriture de la sauvegarde (état de la VM du worker).
  bridge.inspect('S.playerKnowledge.records[0][0][8]++');assert.throws(()=>bridge.inspect('createSaveDocument()'),/Connaissance des joueurs/);
- // The allowance does not enlarge the rest of the career's existing budget (Monde : 2 600 000 nœuds, édition v5).
+ // The allowance does not enlarge the rest of the career's existing budget (Monde : 4 200 000 nœuds, édition v5).
  // Remplissage par des notes de carnet valides (le Monde refuse une clé inconnue avant de compter les nœuds) :
- // 1500 notes de 2000 points dépassent à elles seules le budget général une fois les rapports retirés.
- const notebook=loaded.model.clubLife.coachNotebook,targets=career.state.clubs.flatMap(c=>c.players).slice(0,1500);
+ // 2000 notes de 2000 points (4 M nœuds) dépassent à elles seules le budget général une fois les rapports retirés.
+ const notebook=loaded.model.clubLife.coachNotebook,targets=career.state.clubs.flatMap(c=>c.players).slice(0,2000);
  bridge.inspect('delete S.playerKnowledge;S.coachNotebook='+JSON.stringify({version:1,entries:targets.map(p=>({target:p.id,textCodes:Array(2000).fill(65),...notebook.context}))}));assert.throws(()=>bridge.inspect('createSaveDocument()'),/trop complexe/);
 });

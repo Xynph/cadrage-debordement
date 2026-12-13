@@ -4,9 +4,9 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
-const COLORS := {"fragile": Color("ef8477"), "correcte": Color("d7ad59"), "saine": Color("82e3a3"), "riche": Color("54de81")}
-const POSITIVE := Color("53cd75")
-const NEGATIVE := Color("ee7970")
+const Charte = preload("res://ui/charte.gd")
+## Couleur franche par état (palette commune) : perte rouge, état moyen bleu (information), bon état vert gain.
+const COLORS := {"fragile": Charte.PERTE, "correcte": Charte.MORAL, "saine": Charte.GAIN, "riche": Charte.GAIN}
 
 ## Trois barres, une par saison close (la plus récente à droite), vertes au-dessus de l’équilibre, rouges en dessous.
 ## L’échelle est propre au club : la forme compte, pas le montant.
@@ -25,7 +25,9 @@ class Sparkline extends Control:
 			var height := maxf(C.px(3), (size.y * .46) * absf(v) / peak)
 			var x := slot * (3 - values.size() + i) + slot * .22
 			var bar := Rect2(x, zero - height if v >= 0.0 else zero, slot * .56, height)
-			draw_rect(bar, POSITIVE if v >= 0.0 else NEGATIVE)
+			# Au-dessus de la ligne : barre pleine ; en dessous : barre creuse (la forme porte le signe, pas la couleur).
+			if v >= 0.0: draw_rect(bar, Charte.GAIN)
+			else: draw_rect(bar, Charte.PERTE, false, maxf(1.5, C.px(2)))
 
 static func color(health: Variant) -> Color:
 	if health is Dictionary: return COLORS.get(str(health.get("etiquette", "")), C.MUTED)
@@ -39,6 +41,12 @@ static func owner(health: Variant) -> String:
 	return "—"
 
 ## Lecture des saisons pour une infobulle : « 2026-2027 : dans le vert · 2027-2028 : en perte ».
+## Verdict de la dernière saison seule (« en perte », « à l’équilibre », « dans le vert ») : court, pour la colonne du classement.
+static func derniere(health: Variant) -> String:
+	if not health is Dictionary or not health.get("courbe") is Array or health.courbe.is_empty(): return ""
+	var result := float((health.courbe as Array).back().get("resultat", 0))
+	return "à l’équilibre" if absf(result) < 250000.0 else ("dans le vert" if result > 0.0 else "en perte")
+
 static func reading(health: Variant) -> String:
 	if not health is Dictionary or not health.get("courbe") is Array or health.courbe.is_empty():
 		return "Pas encore de saison close sous cette direction."

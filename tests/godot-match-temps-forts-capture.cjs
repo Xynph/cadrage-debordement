@@ -1,4 +1,5 @@
 'use strict';
+process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé dans le jeu (native/godot/match_3d.gd).
 // Capture d'un match en temps forts dans la vraie interface, avec le vrai moteur :
 // ce que le joueur voit par défaut (temps forts, gestes, cadrage), sans variable de mode.
 // Outil manuel : sans CD_MATCH_TEMPS_FORTS_PROOF il ne fait rien (la CI le saute).

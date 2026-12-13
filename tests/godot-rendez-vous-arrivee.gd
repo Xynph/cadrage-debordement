@@ -2,7 +2,7 @@ extends SceneTree
 ## Début de carrière Monde (world-champ) avec la conférence de presse d'arrivée en attente (recette native du 16/11/2026) :
 ## 1. une décision refusée nomme la conférence et n'allume pas « Stockage à vérifier » ;
 ## 2. les invitations du club disent qu'elles viennent après la conférence et y mènent, sans « OUVRIR » voué au refus ;
-## 3. le bouton principal « Conf. de presse » ouvre la vraie salle de presse ;
+## 3. le bouton rouge « ACTION À FAIRE » ouvre la vraie salle de presse ;
 ## 4. un libellé long du bouton principal (« Décision attendue ») n'est jamais rogné.
 var app: Control
 var checks := 0
@@ -76,7 +76,9 @@ func run() -> void:
 	root.add_child(app)
 	var until := Time.get_ticks_msec() + 60000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
-	app._command("new_career", {"mode": "world-champ", "club": 0, "start": "club"})
+	# Presse façon FM (18/11/2026) : la conférence d'arrivée est celle de la rentrée, la semaine du 1er match ; le départ
+	# « veille de la 1re journée » l'ouvre dès la création.
+	app._command("new_career", {"mode": "world-champ", "club": 0, "start": "veille"})
 	await idle()
 	if is_instance_valid(app.coach): app.coach.close()
 	var meeting: Variant = app.model.get("clubLife", {}).get("clubMeetings", {}).get("scene")
@@ -95,7 +97,9 @@ func run() -> void:
 	app._render()
 	await frames()
 	var dock_texts := texts(app)
-	check(not dock_texts.has("Stockage à vérifier") and dock_texts.has("Sauvegarde automatique"), "Barre latérale : « Sauvegarde automatique », pas « Stockage à vérifier »")
+	# Coque commune : la ligne de sauvegarde du rail dit « Sauvegardé <date> ».
+	var saved_line := dock_texts.any(func(t): return str(t).begins_with("Sauvegardé"))
+	check(not dock_texts.has("Stockage à vérifier") and saved_line, "Barre latérale : « Sauvegardé … », pas « Stockage à vérifier »")
 
 	# 2. Invitations du club pendant la conférence.
 	app._show_press_inbox()
@@ -112,11 +116,12 @@ func run() -> void:
 		var enabled := app.find_children("InboxOpenSceneInvitation", "Button", true, false).filter(func(b: Button): return not b.disabled)
 		check(enabled.is_empty(), "Aucune invitation du club ouvrable pendant la conférence")
 
-	# 3. Bouton principal « Conf. de presse » : la vraie salle de presse.
-	check(str(app.primary_button.text) == "Conf. de presse", "Bouton principal « Conf. de presse » (" + str(app.primary_button.text) + ")")
+	# 3. Bouton principal : le bouton rouge « ACTION À FAIRE » (accord de Léo via le directeur, 30/11) remplace « Conf. de presse »
+	# et ouvre la vraie salle de presse par son courrier.
+	check(str(app.primary_button.text) == "ACTION À FAIRE", "Bouton principal « ACTION À FAIRE » (" + str(app.primary_button.text) + ")")
 	app.primary_action()
 	await frames(10)
-	check(app.contextual_director.active() and app.contextual_director.kind == "press", "« Conf. de presse » ouvre la salle de presse (route " + str(app.route) + ")")
+	check(app.contextual_director.active() and app.contextual_director.kind == "press", "« ACTION À FAIRE » ouvre la salle de presse (route " + str(app.route) + ")")
 
 	# 4. Libellé long du bouton principal entièrement lisible.
 	var button: Button = app.primary_button

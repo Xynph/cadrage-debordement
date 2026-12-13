@@ -21,7 +21,7 @@ assert.equal(run('LNR_PROD2.length'),16);
 assert.equal(run('LNR_CATALOGUE.clubs.reduce((n,c)=>n+c[3].length,0)'),1592);
 assert.equal(run('new Set(LNR_CATALOGUE.clubs.flatMap(c=>c[3].map(p=>p[0]))).size'),1592);
 run('mainMenuNewCareer()');run("mainMenuChooseMode('fiction')");assert.ok(run("lnrChooseMode('lnr')"));
-assert.match(g.app.innerHTML,/Effectifs LNR/,'opt-in visible before a career');
+assert.match(g.app.innerHTML,/Effectifs LPR/,'opt-in visible before a career');
 run("start(0,'lnr')");
 assert.equal(run('S.clubs.length'),14);
 assert.equal(run('lnrCareerMode(S)'),true);
@@ -31,7 +31,7 @@ assert.equal(run('S.clubs.every(c=>c.players.filter(p=>p.id.startsWith("lnr:")).
 assert.equal(run('sheetErrors().length'),0,'native XV+8 possible');
 assert.ok(run('!!parseSaveDocument(JSON.stringify(createSaveDocument()))'),'LNR export accepted');
 run("nav('team')");
-assert.match(g.app.innerHTML,/Catalogue LNR/);
+assert.match(g.app.innerHTML,/Catalogue LPR/);
 assert.match(g.app.innerHTML,/Source officielle/);
 const state=run('JSON.stringify(S)'),stored=g.store['bdt-v1'];
 run('lnrBrowseClub(16)');

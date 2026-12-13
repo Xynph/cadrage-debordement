@@ -219,6 +219,11 @@ static func preview_state(app: Control, club_id: int) -> String:
 	if int(app.management_ui.get(PREVIEW_REQUESTED, -1)) == club_id and not app.waiting: return "fallback"
 	return "pending"
 
+## Page reconstruite après une réponse reçue ; un clic tenu (souris enfoncée) reporte le rendu à son relâchement.
+static func _rendre(app: Control) -> void:
+	if app.pointer_held: load("res://main_moteur.gd").render_on_release(app)
+	else: app.call_deferred("_render", false)
+
 ## Demande l'aperçu une seule fois par club, après la construction de la page (la réponse la reconstruit).
 ## Une commande déjà en cours (mesure de la machine) repousse la demande au rendu suivant.
 static func request_preview(app: Control, club_id: int) -> void:
@@ -235,7 +240,7 @@ static func request_preview(app: Control, club_id: int) -> void:
 		# Sans carrière, toute réponse reconstruit la page ; avec une carrière en cours, l'écran pourrait être
 		# jugé à jour (rafraîchissement par écran) : on le reconstruit ici.
 		app.bridge.model_changed.connect(func(_model: Dictionary) -> void:
-			if is_instance_valid(app) and app._has_career() and app.route == "Création": app.call_deferred("_render", false), CONNECT_ONE_SHOT)
+			if is_instance_valid(app) and app._has_career() and app.route == "Création": _rendre(app), CONNECT_ONE_SHOT)
 		app._command("club_preview", {"club": club_id})
 	send.call_deferred()
 

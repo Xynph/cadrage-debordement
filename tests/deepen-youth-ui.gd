@@ -7,6 +7,32 @@ func response(id: String) -> void:
 	app.timer.stop()
 	await settle()
 
+## Choix du club d'accueil, visible dans la page de prêt.
+func loan_choice() -> OptionButton:
+	for item: OptionButton in app.find_children("YouthPathwayLoanClub","OptionButton",true,false):
+		if item.is_visible_in_tree(): return item
+	return null
+
+func pick(field: OptionButton, index: int) -> void:
+	check(field!=null and field.is_visible_in_tree() and not field.disabled,"Choix visible et actif")
+	if field==null: return
+	field.select(index);field.item_selected.emit(index);await settle()
+
+## Annulation de la confirmation : fenêtre d'origine, ou bloc EN PLACE dans la page (« …ConfirmationAnnuler »).
+func confirmation_cancel() -> Button:
+	var windows:=app.find_children("*","ConfirmationDialog",true,false).filter(func(d):return d.visible)
+	var en_place:=app.find_children("*ConfirmationAnnuler","Button",true,false).filter(func(b):return b.is_visible_in_tree())
+	if windows.size()+en_place.size()!=1: return null
+	return windows[0].get_cancel_button() if windows.size()==1 else en_place[0]
+
+## Choix du club d'accueil : le prêt part tout de suite, sans fenêtre ni bloc de confirmation.
+func pick_direct(field: OptionButton, index: int) -> void:
+	check(field!=null and field.is_visible_in_tree() and not field.disabled,"Choix visible et actif")
+	if field==null: return
+	field.select(index);field.item_selected.emit(index)
+	await direct_action("academy_loan")
+	await settle()
+
 func visible_dialog(view: AcceptDialog) -> void:
 	if view == null: return
 	var title := Vector2(0,view.get_theme_constant("title_height","Window"))
@@ -22,7 +48,7 @@ func run() -> void:
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var view := await open_youth()
 	await press(button("YouthDevelopmentEnable"))
-	await confirm_action()
+	await direct_action("suivi démarré")
 	var people: Array = app.model.clubLife.youthDevelopment.players
 	var eligible := people.filter(func(p: Dictionary): return p.stage=="academy" and p.age>=18 and p.review.recommendation.key=="promotion")
 	check(not eligible.is_empty(),"Jeune réellement éligible au premier contrat")
@@ -38,17 +64,16 @@ func run() -> void:
 		await press(button("YouthReviewPrepare"))
 		await command("export")
 		check(before==app.model.meta.exportText,"Aperçu local sans mutation "+str(resolution))
-		await press(button("YouthPlanSave"))
-		var confirmations := app.find_children("*","ConfirmationDialog",true,false).filter(func(d):return d.visible)
-		check(confirmations.size()==1,"Confirmation explicite du plan")
-		if confirmations.size()==1: await press(confirmations[0].get_cancel_button())
+		# Clic direct (accord de la direction 29/11) : l'enjeu est montré avant le clic ; sans clic, rien n'est appliqué.
+		reset_badge_matches(view,person)
+		check(button("YouthPlanSave")!=null,"Objectif applicable d'un clic")
 		await command("export")
 		check(before==app.model.meta.exportText,"Annuler le plan conserve la carrière")
 	view = await open_youth()
 	await search(view,"YouthDevelopmentSearch",person.name)
 	await press(button("YouthReviewPrepare"))
 	await press(button("YouthPlanSave"))
-	await confirm_action()
+	await direct_action("objectif appliqué")
 	view = await open_youth()
 	await search(view,"YouthDevelopmentSearch",person.name)
 	var objective := view.find_child("YouthShortTermObjective",true,false) as Label
@@ -94,23 +119,16 @@ func run() -> void:
 		check(recent!=null and recent.text.contains("4 semaines"),"Fenêtre récente réelle rendue dans le suivi")
 		await command("export")
 		var before_loan: String = app.model.meta.exportText
+		# Le prêt s'ouvre en sous-page de la Formation (« Prêt d’un jeune professionnel »), plus en fenêtre sur le Centre.
 		await press(button("YouthReviewLoan"))
-		check(app.route=="Centre" and dialog("YouthLoanPathway")!=null,"Réorientation ouvre le parcours de prêt du joueur")
-		visible_dialog(dialog("YouthLoanPathway"))
-		var choice := dialog("YouthLoanPathway").find_child("YouthPathwayLoanClub",true,false) as OptionButton
-		check(choice!=null and choice.item_count>1 and str(choice.get_meta("player_id",""))==str(loan_player.id),"Clubs d’accueil et identité issus de la projection existante")
+		var loan_page := app.find_child("FormationSubpage_pret",true,false) as Control
+		var page_state: Variant = app.management_ui.get("formation_page")
+		check(app.route=="Formation" and page_state is Dictionary and page_state.get("kind")=="pret" and str(page_state.get("player_id",""))==str(loan_player.id) and loan_page!=null and loan_page.is_visible_in_tree(),"Réorientation ouvre la page de prêt du joueur")
+		var choice := loan_choice()
+		check(choice!=null and choice.item_count>1 and not choice.disabled and Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(choice.get_global_rect()) and str(choice.get_meta("player_id",""))==str(loan_player.id),"Clubs d’accueil et identité issus de la projection existante")
 		if choice!=null and choice.item_count>1:
-			await choose(dialog("YouthLoanPathway"),"YouthPathwayLoanClub",1)
-			confirmations = app.find_children("*","ConfirmationDialog",true,false).filter(func(d):return d.visible)
-			check(confirmations.size()==1,"Prêt soumis à confirmation distincte")
-			if confirmations.size()==1: await press(confirmations[0].get_cancel_button())
-			await command("export")
-			check(before_loan==app.model.meta.exportText,"Annuler le prêt conserve la carrière")
-			view = await open_youth()
-			await search(view,"YouthDevelopmentSearch",loan_player.name)
-			await press(button("YouthReviewLoan"))
-			await choose(dialog("YouthLoanPathway"),"YouthPathwayLoanClub",1)
-			await confirm_action()
+			# Prêt : un clic sur le club prête directement (règle de Léo « clic direct sans confirmation »).
+			await pick_direct(choice,1)
 			check(not app.model.squad.any(func(p):return p.id==loan_player.id),"Prêt réel : départ de l’effectif courant")
 			check(not app.model.clubLife.youthDevelopment.players.any(func(p):return p.id==loan_player.id),"Prêt réel : suivi limité au club courant")
 			check(app.model.clubLife.academyPathways.loans.any(func(p):return p.id==loan_player.id),"Prêt réel enregistré dans le parcours existant")

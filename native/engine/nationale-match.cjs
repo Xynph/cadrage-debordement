@@ -6,7 +6,7 @@ module.exports = function nationaleMatchFactory(rules) {
   const editions = {4:'rugby-world-2026-11-09-nationale-v4',5:'rugby-world-2026-11-09-champ-v5'};
   const phases = ['barrage', 'semi', 'final'];
   const sportKeys = ['score', 'tries', 'goals', 'goalAttempts', 'conversions', 'conversionAttempts'];
-  const fail = (valid, reason) => { if (!valid) throw Error('Nationale — ' + reason + '.'); };
+  const fail = (valid, reason) => { if (!valid) throw Error('Division fédérale française — ' + reason + '.'); };
   const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
   const vector = (a, max) => Array.isArray(a) && a.length === 2 && Array.from(a).every(n => integer(n, 0, max));
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -106,7 +106,11 @@ module.exports = function nationaleMatchFactory(rules) {
       fail(p.end === null && l.knockout?.period === 2, 'seconde prolongation incohérente');
       p.end = l.minute;
     }
+    // Annonces et commentaire tir par tir : texte seul, après coup, sans tirage (world-knockout.cjs).
+    CDWorldKnockout.extraTimeEnd(l);
     const shootout = tied(l.score) && tied(l.tries) ? playShootout(l) : null;
+    if (shootout) CDWorldKnockout.commentShootout(l,
+      shootout.attempts.flat().map(k => ({side: k.side, playerId: k.playerId, made: k.scored})), 5);
     const decision = {extraTime: Boolean(p), redCards: l.sheets.map(sh => sh.redCards.length),
       ...(shootout ? {shootout} : {})};
     const framed = asRuleResult({...l, ...l.worldContext, decision});
@@ -114,7 +118,8 @@ module.exports = function nationaleMatchFactory(rules) {
     l.winner = winner;
     l.decision = {method, ...decision};
     if (method !== 'score') addEvent(l, S.clubs[winner].abbr +
-      (method === 'tries' ? ' se qualifie au nombre d’essais.' : ' remporte la séance de tirs au but.'), 'end');
+      (method === 'tries' ? ' se qualifie au nombre d’essais.' :
+        ` remporte la séance de tirs au but${shootout ? ` (${shootout.score[0]} – ${shootout.score[1]})` : ''}.`), 'end');
     return false;
   }
 
@@ -183,7 +188,7 @@ module.exports = function nationaleMatchFactory(rules) {
       l.flowVersion === 1 && l.restartVersion === 1 && Array.isArray(l.restartLog), 'contexte de match incompatible');
     const p = l.nationaleExtra;
     if (p === undefined) {
-      fail(l.knockout === undefined, 'prolongation sans preuve Nationale');
+      fail(l.knockout === undefined, 'prolongation sans preuve de la Division fédérale française');
       validateSport(sport(l));
     } else {
       validateExtra(p, sport(l), l.minute, l.finished);

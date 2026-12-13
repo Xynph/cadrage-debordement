@@ -29,10 +29,11 @@ function replaceStaged(temporary, destination) {
     if (samePath(temporary, destination)) return refusal('INVALID_PATH');
     // Same real directory also excludes cross-volume moves and alias bypasses.
     if (!samePath(fs.realpathSync(path.dirname(temporary)), fs.realpathSync(path.dirname(destination)))) return refusal('DIFFERENT_DIRECTORY');
-    const source = fs.lstatSync(temporary);
+    // bigint : un numéro de fichier NTFS dépasse 2^53, arrondi deux fichiers distincts se confondent.
+    const source = fs.lstatSync(temporary, { bigint: true });
     if (!source.isFile()) return refusal('INVALID_SOURCE');
     let target;
-    try { target = fs.lstatSync(destination); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    try { target = fs.lstatSync(destination, { bigint: true }); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (target && !target.isFile()) return refusal('INVALID_DESTINATION');
     if (target && target.dev === source.dev && target.ino === source.ino) return refusal('INVALID_PATH');
     const descriptor = fs.openSync(temporary, 'r+');

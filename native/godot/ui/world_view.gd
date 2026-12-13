@@ -41,8 +41,8 @@ static func build(app: Control) -> Control:
 		advance.tooltip_text = "Le calendrier avance jour par jour jusqu’à la rencontre." if app.model.meta.has("calendarCadence") else "La préparation avance semaine après semaine. L’avance s’arrête au prochain match."
 		block.add_child(advance)
 	var duels := G.scroll(left)
-	var slug := str(G.identity(app.model.club).get("slug", ""))
-	if ResourceLoader.exists("res://assets/club-atlas/%s-city.webp" % slug):
+	var territory := int(G.identity(app.model.club).get("id", -1))
+	if territory >= 0 and territory < 30:
 		G.photo_note(duels, app.model.club, "Territoires de rugby", G.club_name(app.model.club), "city", 140)
 	var pairs: Array = data.get("pairs", [])
 	if pairs.is_empty(): duels.add_child(G.wrap("Les premières confrontations apparaîtront après les rencontres réellement disputées.", 17))
@@ -61,7 +61,7 @@ static func build(app: Control) -> Control:
 		elif archive.get("champion") != null:
 			duels.add_child(G.wrap("%s · %s" % [G.season_label(archive.season), _club(app, archive.champion)], 15))
 	for year: Dictionary in data.get("years", []):
-		duels.add_child(G.wrap("%s · %s rencontres suivies · %s rivalité(s) intenses" % [G.season_label(year.season), int(year.matches), int(year.rivalries)], 13))
+		duels.add_child(G.wrap("%s · %s rencontres suivies · %s rivalité(s) intense(s)" % [G.season_label(year.season), int(year.matches), int(year.rivalries)], 13))
 	var right := G.panel(page, 1.25)
 	G.chapter(right, "14", "Les échos des clubs", "Les résultats qui agitent les vestiaires.", app.accent)
 	var events := G.scroll(right)
@@ -69,6 +69,7 @@ static func build(app: Control) -> Control:
 	for e: Dictionary in data.get("events", []):
 		var card := G.card(events, G.accent_ink(app.accent))
 		var stage := ClubViews.phase_name(e.phase) if international else str({"league":"Championnat", "barrage":"Barrage", "semi":"Demi-finale", "final":"Finale", "access":"Accession"}.get(e.phase, e.phase))
+		stage = str(e.get("phaseLabel", stage))
 		var competition := ClubViews.competition_name(e.get("leagueId", ""), app.model) + " · " if international else ""
 		var unit := "semaine" if international else "journée"
 		card.add_child(G.label("%s · %s%s · %s %s" % [G.season_label(e.season), competition, stage, unit, int(e.round) + 1], 13, G.GOLD))

@@ -5,13 +5,13 @@
 const assert = require('node:assert/strict');
 const { allTestFiles, testFilesOnDisk, legacyTestFiles, planShards, planLoads, WEIGHTS_SECONDS, godotTestFiles, GODOT_WEIGHTS_SECONDS,
   GODOT_DEFAULT_WEIGHT, suitesForShard, simulateShard, MEMORY, isExclusive, canStart } = require('../ci/shard-tests.cjs');
-const { SHARD_COUNT, SHARD_PARALLEL, GODOT_SHARD_COUNT } = require('../ci/ci-jobs.cjs');
-const PROFILE = require('./fixtures/ci/profile-runs-20261113.json');
+const { SHARD_COUNT, SHARD_PARALLEL, GODOT_SHARD_COUNT, SUITES_DOUBLES } = require('../ci/ci-jobs.cjs');
+const PROFILE = require('./fixtures/ci/profile-runs-20261128.json');
 const LEGACY = require('./fixtures/ci/weights-5-shards-20261111.json');
 const weights = require('../ci/suite-weights.json');
 
 const files = allTestFiles();
-assert.equal(PROFILE.runs.length, 7, 'Sept runs de référence');
+assert.equal(PROFILE.runs.length, 8, 'Huit runs de référence (27-28/11/2026)');
 assert.deepEqual(weights.js.runs, PROFILE.runs, 'Les poids viennent des runs rejoués');
 for (const [file, seconds] of Object.entries(WEIGHTS_SECONDS))
   assert.ok(Number.isInteger(seconds) && seconds > 1, 'poids invalide : ' + file);
@@ -60,11 +60,14 @@ for (let run = 0; run < PROFILE.runs.length; run++) {
   }
   // Sept places au lieu de dix : au plus 5 min de plus que 10 × 2 sur chaque run rejoué.
   assert.ok(after[run] <= before[run] + 5 * 60, 'Run ' + PROFILE.runs[run] + ' : ' + before[run] + ' -> ' + after[run] + ' s');
-  assert.ok(after[run] <= 20 * 60, 'Pic rejoué trop long : ' + after[run] + ' s');
+  // Plafond : la coupure d'étape du job (45 min). Les suites ont grossi depuis le 19/11 (711 min de travail au total le 28/11
+  // contre ≈ 400) : l'ancien plafond de 25 min ne mesurait plus la répartition mais la taille de la batterie (accord de Léo, 28/11).
+  assert.ok(after[run] <= 45 * 60, 'Pic rejoué trop long : ' + after[run] + ' s');
 }
-const OLD = require('./fixtures/ci/weights-js-20261112.json');
+const OLD = require('./fixtures/ci/weights-js-20261113.json');
 const median = values => { const s = values.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
-assert.ok(median(after) <= 19 * 60, 'Pic médian rejoué au-delà de 19 min : ' + median(after) + ' s');
+// 42 min depuis le train du 08/12/2026 : la batterie a grossi (2470 s rejouées), la coupure d'étape reste à 45 min.
+assert.ok(median(after) <= 42 * 60, 'Pic médian rejoué au-delà de 42 min : ' + median(after) + ' s');
 // Avant/après le recalcul des poids : même 7×3, mêmes durées rejouées, répartition faite avec
 // les anciens poids (runs 10×2 du 12/11) contre les nouveaux (runs 7×3 du 13/11).
 {
@@ -112,6 +115,27 @@ const loads = planLoads(current);
 assert.ok(Math.max(...loads) - Math.min(...loads) <= 5, 'Déséquilibre : ' + loads.join('/'));
 assert.ok(Math.max(...Object.values(WEIGHTS_SECONDS)) <= Math.max(...loads));
 
+// Plan réel des lots (11/12/2026) : un rechargement du budget joue deux carrières en parallèle pendant 35 à 75 min et
+// occupe les deux cœurs. Compté pour une suite, il laissait son lot rempli comme les autres : à trois processus sur deux
+// cœurs, recherche-ciblee passait de 152 s à plus de 250 s et sa limite de 426 s sautait sur un runner lent
+// (main 2c490ece1 et 06af1fe14).
+{
+  assert.ok(SUITES_DOUBLES.length > 0);
+  for (const f of SUITES_DOUBLES) assert.ok(files.includes(f), 'Suite double absente de tests/ : ' + f);
+  const plan = Array.from({ length: SHARD_COUNT }, (_, i) => suitesForShard(i + 1, 'full'));
+  assert.deepEqual(plan.flat().sort(), files, 'Plan réel : chaque suite exactement une fois');
+  const doubles = group => group.filter(f => SUITES_DOUBLES.includes(f));
+  // Charge en cœurs : une suite double compte une seconde fois. Son lot ne dépasse pas les autres.
+  const charges = planLoads(plan).map((load, i) => load + planLoads([doubles(plan[i])])[0]);
+  const autres = Math.max(...charges.filter((_, i) => !doubles(plan[i]).length));
+  plan.forEach((group, i) => {
+    if (!doubles(group).length) return;
+    assert.ok(charges[i] <= autres + 5, 'Lot ' + (i + 1) + ' surchargé par ' + doubles(group) + ' : ' + charges[i] + ' pour ' + autres);
+    for (const f of ['tests/match-cris-joueur.cjs', 'tests/recherche-ciblee.cjs'])
+      assert.ok(!group.includes(f), f + ' à côté de ' + doubles(group));
+  });
+}
+
 // Jobs Godot : suites qui lisent CD_GODOT_EXE ou CD_GODOT_EXECUTABLE, réparties sans perte.
 const godot = godotTestFiles(files);
 assert.ok(godot.length >= 40, 'Suites Godot découvertes : ' + godot.length);
@@ -120,9 +144,10 @@ for (const name of ['godot-match-rendu', 'godot-match-animations', 'godot-match-
 // Mode Monde uniquement : les suites Godot à ancien mode de carrière (CD_MODES_HERITES) sont exclues des jobs Godot.
 const godotExcluded = godotTestFiles(testFilesOnDisk()).filter(f => !godot.includes(f));
 assert.ok(godotExcluded.length > 0 && godotExcluded.every(f => legacyTestFiles().includes(f)));
-for (const name of ['godot-engine', 'deepen-match'])
+// godot-engine est passé au Monde (#828, 16/11/2026) : il tourne désormais dans les jobs Godot.
+for (const name of ['deepen-match'])
   assert.ok(godotExcluded.includes('tests/' + name + '.cjs'), name + ' est exclue (ancien mode)');
-for (const name of ['godot-immersive08', 'deepen-analytics-real-ui'])
+for (const name of ['godot-immersive08', 'deepen-analytics-real-ui', 'godot-interface-layout'])
   assert.ok(godot.includes('tests/' + name + '.cjs'), name + ' tourne en mode Monde');
 for (const name of ['godot-assets', 'godot-common-rosters', 'saves'])
   assert.ok(!godot.includes('tests/' + name + '.cjs'), name + ' est du JavaScript pur');
@@ -131,5 +156,5 @@ assert.deepEqual(godotPlan.flat().sort(), godot);
 assert.deepEqual(godotPlan, planShards(godot, GODOT_WEIGHTS_SECONDS, GODOT_SHARD_COUNT, GODOT_DEFAULT_WEIGHT));
 
 console.log('ci-shard-replay PASS : pic rejoué 10×2 ' + before.map(s => Math.round(s / 60)).join('/') +
-  ' min -> 7×3 ' + after.map(s => Math.round(s / 60)).join('/') + ' min (estimation, pas une mesure) ; ' +
+  ' min -> ' + SHARD_COUNT + '×3 ' + after.map(s => Math.round(s / 60)).join('/') + ' min (estimation, pas une mesure) ; ' +
   files.length + ' suites, ' + godot.length + ' suites Godot en ' + GODOT_SHARD_COUNT + ' jobs');

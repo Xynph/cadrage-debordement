@@ -11,6 +11,10 @@ extends RefCounted
 ## Exemple : `PortraitWarmup.schedule(app)` après chaque modèle reçu (main.gd) ; `pending()` pour les tests.
 const G = preload("res://ui/game_skin.gd")
 const PortraitLoader = preload("res://ui/portrait_loader.gd")
+const BanqueImages = preload("res://ui/banque_images.gd")
+## Photo de fond de la Composition (shell.gd, FONDS) : son 1er décodage (~13 ms) pesait sur la 1re ouverture ; elle est
+## lue au repos, seule dans son image, avant les portraits.
+const FOND_COMPOSITION := "fond-composition"
 ## Temps maximal consacré au préchauffage dans une image (µs). Un portrait au moins par image au repos.
 const BUDGET_USEC := 4000
 ## Écrans où l'on ne prend aucune image : match en direct, accueil, création de carrière.
@@ -19,6 +23,7 @@ const BUSY_ROUTES := ["Match", "Accueil", "Création"]
 static var _queue: Array = []
 static var _signature := ""
 static var _running := false
+static var _fond_lu := false
 static var _app: WeakRef
 ## Mesures (diagnostic et tests) : portraits fabriqués et plus longue étape d'un seul portrait (µs).
 static var warmed := 0
@@ -98,6 +103,10 @@ static func _pump() -> void:
 			_queue.clear()
 			break
 		if not _idle(app): continue
+		if not _fond_lu:
+			_fond_lu = true
+			BanqueImages.texture(FOND_COMPOSITION)
+			continue
 		var started := Time.get_ticks_usec()
 		while not _queue.is_empty() and Time.get_ticks_usec() - started < BUDGET_USEC:
 			var player: Dictionary = _queue.pop_front()

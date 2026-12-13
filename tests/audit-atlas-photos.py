@@ -89,6 +89,7 @@ class AtlasTest(unittest.TestCase):
         self.native_pack(city=b'', stadium=b'')
         code, r = self.cli('--public', self.public, self.files, '--pack', self.pack, '--verify-assets')
         self.assertEqual(code, 2)
+        self.assertEqual([source['kind'] for source in r['inputs']], ['public-atlas', 'native-pack'])
         for source in r['inputs']:
             with self.subTest(kind=source['kind']):
                 self.assertEqual(source['issues']['invalidMetadata'], 2)

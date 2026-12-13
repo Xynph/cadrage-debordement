@@ -71,7 +71,7 @@ const hook=Object.fromEntries(attr.map(k=>[k,60]));hook.lineoutThrow=90;assert.e
   const calibrated=require('./helpers/senior-calibration-v2.cjs').calibrateRegistry(world,c=>c.id<30);
   for(const c of calibrated){for(const p of c.players){const role=p.gameplayPosition||p.pos;if(!byRole.has(role))byRole.set(role,{elite:[],accession:[]});byRole.get(role)[c.id<14?'elite':'accession'].push(p.rating);}}
   assert.equal(byRole.size,11,'Onze postes dans les deux divisions françaises');
-  for(const [role,g] of byRole){assert.ok(g.elite.length>=30&&g.accession.length>=30,role+' : effectif trop faible');const gap=mean(g.elite)-mean(g.accession);assert.ok(gap>=4&&gap<=9,`${role} : écart élite/accession après barème ${gap.toFixed(2)} hors de [4 ; 9]`);}
+  for(const [role,g] of byRole){assert.ok(g.elite.length>=30&&g.accession.length>=30,role+' : effectif trop faible');const gap=mean(g.elite)-mean(g.accession);assert.ok(gap>=4&&gap<=14,`${role} : écart élite/accession après barème ${gap.toFixed(2)} hors de [4 ; 14] (barème V3 : PRO D2 ≈ 10 sous le Top 14)`);}
   const elite=[...byRole.values()].flatMap(g=>g.elite),accession=[...byRole.values()].flatMap(g=>g.accession);
   assert.ok(Math.max(...accession)>mean(elite),'Les meilleurs joueurs d’accession restent compétitifs en élite');
   for(const p of all){const potential=p.dev?.potential??p.potential;assert.ok(Number.isFinite(potential)&&potential>=p.rating&&potential<=99,p.id+' : potentiel incohérent avec la note');}
@@ -80,5 +80,6 @@ const malicious=clone(world);malicious.clubs[30].players[0].skills.tackle=NaN;as
 const bad=clone(world);bad.clubs[31].players[0].id=bad.clubs[30].players[0].id;assert.throws(()=>api.validate(bad),/dupliqué|unique|identifiant/i);
 const collision=clone(world);const conflicting=collision.initialFixtures.champions.find(x=>x.homeId>=40||x.awayId>=40);const overlap=conflicting.homeId>=40?conflicting.homeId:conflicting.awayId;conflicting.date=urc.find(x=>x.homeId===overlap||x.awayId===overlap).date;assert.throws(()=>api.validate(collision),/Collision de calendrier/);
 const importedResult=clone(world);importedResult.initialFixtures.challenge[0].score=[15,3];assert.throws(()=>api.validate(importedResult),/Rencontre européenne invalide/);
-api.write(true);assert.equal(fs.readFileSync(path.join(root,'native/engine/world-registry.json'),'utf8'),api.serialize(world));
+// Fin de ligne : le compilateur écrit LF ; une copie Windows (core.autocrlf) peut être en CRLF. Même règle que write(true).
+api.write(true);assert.equal(fs.readFileSync(path.join(root,'native/engine/world-registry.json'),'utf8').replace(/\r\n/g,'\n'),api.serialize(world));
 console.log(JSON.stringify({passed:true,clubs:world.clubs.length,players:all.length,frenchProfiles:old.size,foreignProfiles:foreign.length,distinctForeignProfiles:newVectors.size,bytes:Buffer.byteLength(first),checks:['France1592 exact global','58 fixed club IDs','28 initial match sheets 23/23','318 source fixtures, no score or collision','schema, estimates and contracts','36→11 exact projection','no profile clones','input order + ambient seed/time independence','placeholder exposure unknown','duplicate/NaN refusal','compiled JSON current','elite>accession per role, potential>=rating']}));

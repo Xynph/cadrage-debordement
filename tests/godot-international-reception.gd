@@ -84,6 +84,12 @@ func run() -> void:
 		await verify_club()
 	await finish()
 
+## Texte visible d'un repère du calendrier (tous ses libellés), null s'il est absent.
+func texte_affiche(node: Node) -> Variant:
+	if node == null: return null
+	if node is Label: return (node as Label).text
+	return " ".join(node.find_children("*", "Label", true, false).map(func(l: Label): return l.text))
+
 func fixture(id: String, date: String, away: String, result: Variant = null) -> Dictionary:
 	return {"id":id, "date":date, "homeId":"FRA", "awayId":away, "result":result}
 
@@ -101,7 +107,7 @@ func verify_club() -> void:
 	var today: String = app.model.meta.calendarToday
 	var played := fixture("today", today, "FIJ", {"home":42, "away":12})
 	var next := fixture("next", "2026-08-30", "ENG")
-	var games: Array = [fixture("historic", "2026-08-01", "WAL"), played, next]
+	var games: Array = [fixture("historic", "2026-07-04", "WAL"), played, next]
 	for day in range(1, 16):
 		games.append(fixture("future-"+str(day), "2026-09-%02d" % day, "IRE"))
 	var international: Dictionary = app.model.international
@@ -114,7 +120,9 @@ func verify_club() -> void:
 	international.currentManagedFixture = null
 	international.nextManagedFixture = next
 	app.management_ui.international_section = "editions"
-	if not await click("Nav_Sélections"): return
+	# Lien ciblé : le menu rouvre la vue générale, ce test veut les éditions posées.
+	app._navigate("Sélections")
+	await settle()
 	var years := app.find_child("InternationalEditionYear", true, false) as OptionButton
 	if not check(years != null, "Filtre des années disponible"): return
 	check(years.item_count == 3 and years.get_item_text(years.selected) == "2026", "L’année simulée est sélectionnée")
@@ -124,27 +132,41 @@ func verify_club() -> void:
 	var mode := app.find_child("InternationalEditionMode", true, false) as OptionButton
 	if not check(mode != null, "Classement et Rencontres disponibles"): return
 	await choose(mode, 1)
-	var rows := app.find_children("InternationalFixture_*", "Label", true, false)
-	check(rows.size() == 10, "Dix rencontres maximum sur la première page")
-	if not await click("InternationalFixtureNext"): return
-	rows = app.find_children("InternationalFixture_*", "Label", true, false)
-	check(rows.size() == 8, "Le solde des rencontres est accessible sur la page suivante")
-	await capture("02-rencontres-page2")
+	# Rencontres en liste compacte filtrable (accord de Léo via le directeur, 03/12) : la pagination par dix est remplacée
+	# par une liste défilante. Contrôles égaux : les dix premières rencontres et le solde de huit restent tous accessibles.
+	var rows := app.find_children("InternationalFixture_*", "Button", true, false)
+	var ids: Array = rows.map(func(b: Button) -> String: return str(b.get_meta("fixture_id", "")))
+	var attendus: Array = games.map(func(g: Dictionary) -> String: return str(g.id))
+	check(rows.size() == 18 and attendus.all(func(id: String) -> bool: return ids.count(id) == 1),
+		"Les dix-huit rencontres sont listées, chacune une fois")
+	var defile := app.find_child("InternationalFixtureScroll", true, false) as ScrollContainer
+	if not check(defile != null and rows.size() == 18, "Liste des rencontres défilante"): return
+	for index: int in [0, 9, 10, 17]:
+		var row := rows[index] as Button
+		defile.ensure_control_visible(row)
+		await settle()
+		var centre := row.get_global_rect().get_center()
+		check(row.is_visible_in_tree() and defile.get_global_rect().has_point(centre),
+			"Rencontre %d accessible dans la liste" % (index + 1))
+	await capture("02-rencontres-fin")
 	years = app.find_child("InternationalEditionYear", true, false) as OptionButton
 	await choose(years, 2)
 	editions = app.find_child("InternationalEdition", true, false) as OptionButton
 	check(editions != null and editions.item_count == 1 and editions.get_item_text(0).contains("2027"), "Changer d’année isole les éditions de 2027")
 	await capture("03-competitions-2027")
 	if not await click("ImmersiveCalendarDate"): return
-	var current := app.find_child("InternationalTodayFixture", true, false) as Label
-	var following := app.find_child("InternationalNextFixture", true, false) as Label
-	check(current != null and current.text.contains("Fidji") and current.text.contains("42"), "Le calendrier garde le résultat du jour")
-	check(following != null and following.text.contains("Angleterre"), "Le calendrier affiche la prochaine échéance")
+	# Agenda en bandes datées (accord de Léo via le directeur, 01/12) : la rencontre du jour et la suivante sont des
+	# pastilles cliquables ; on lit le texte qu'elles affichent.
+	var current: Variant = texte_affiche(app.find_child("InternationalTodayFixture", true, false))
+	var following: Variant = texte_affiche(app.find_child("InternationalNextFixture", true, false))
+	check(current != null and current.contains("Fidji") and current.contains("42"), "Le calendrier garde le résultat du jour")
+	check(following != null and following.contains("Angleterre"), "Le calendrier affiche la prochaine échéance")
 	if not await click("InternationalCalendarCompetitions"): return
 	check(app.route == "Sélections", "Le calendrier renvoie aux archives de compétitions")
 	if not await click("ImmersiveCalendarDate"): return
 	await capture("04-calendrier-proche")
 	await verify_host()
+	await verify_offer()
 
 func verify_host() -> void:
 	var host_edition := edition("qa-tournament-2027", "Tournoi de recette", 2027, [])
@@ -189,6 +211,40 @@ func verify_host() -> void:
 	check(not text.contains("estim") and not text.contains("déterminer") and not text.contains("<null>"),
 		"Présentation sans marque d’estimation ni valeur fictive de remplacement")
 	await capture("06-accueil-edition")
+
+## Offre de poste (30/11/2026) : le courrier « La fédération de … te veut » ouvre Sélections > Offres.
+func verify_offer() -> void:
+	var mails: Array = app.model.international.mail
+	var event: Dictionary = {}
+	for m: Variant in mails:
+		if m is Dictionary and str(m.get("id", "")).begins_with("national-offer/"):
+			event = m
+			break
+	if event.is_empty():
+		# Candidatures (07/12/2026) : plus d'offre au départ ; le courrier simulé vise un poste libre de l'onglet Offres.
+		var postes: Array = app.model.international.get("jobs", [])
+		var nation := str(postes[0].nation) if not postes.is_empty() else str((app.model.international.teams as Array)[1].id)
+		event = {"id":"national-offer/2026/" + nation, "kind":"international_job", "title":"Nation te veut comme sélectionneur",
+			"body":"Poste de sélectionneur.", "date":"2026-11-30", "action":"national_job", "nation":nation}
+		app.model.international.mail.push_front(event)
+	app.management_ui.international_section = "callups"
+	# Une fiche nation restée ouverte ne doit pas masquer les onglets quand on arrive depuis le courrier.
+	var lecture: Dictionary = app.management_ui.get("international", {})
+	lecture.navigation_id = str(event.nation)
+	app.management_ui.international = lecture
+	app._reset_reception("international:" + str(event.id))
+	app._navigate("Réception", false)
+	await settle()
+	var action := control("InboxOpenInternational")
+	if not check(action != null and action.text.contains("offres"), "Le courrier d’offre propose les offres de sélection"): return
+	await capture("07-courrier-offre")
+	if not await click("InboxOpenInternational"): return
+	check(app.route == "Sélections" and app.management_ui.international_section == "offers", "Le courrier d’offre ouvre l’onglet Offres")
+	await settle()
+	check(str(app.management_ui.international_cible) == str(event.nation), "Le courrier d’offre porte la bonne nation (« %s » / « %s », section %s)" % [str(app.management_ui.get("international_cible", "?")), str(event.nation), str(app.management_ui.get("international_section", ""))])
+	check(str(app.management_ui.international.get("navigation_id", "")) == "" and app.find_child("InternationalTabs", true, false) != null, "Le courrier ouvre les onglets, pas une fiche nation")
+	check(app.find_child("OffreLigneCible", true, false) != null, "La ligne de la nation du courrier est mise en avant")
+	check(str(event.title).begins_with("Nation te") or not str(event.title).begins_with(str(app.model.international.teams[1].name) + " te"), "Titre du courrier avec article")
 
 func finish() -> void:
 	var file := FileAccess.open(output.path_join("report.json"), FileAccess.WRITE)

@@ -1,8 +1,20 @@
 'use strict';
 (function(root){
  const REGIONS=['Atlantique','Bretagne','Centre','Sud-Ouest','Mediterranee','Alpes'];
+ // Carrière Monde (Centre d'un vrai club, 22/11/2026) : filières par grande zone du rugby ; « national » = l'union du club.
+ const WORLD_REGIONS=['France','Îles Britanniques','Europe','Afrique australe','Océanie','Japon'];
+ const ALL_REGIONS=REGIONS.concat(WORLD_REGIONS);
+ const ZONES={FR:'France',GB:'Îles Britanniques',IE:'Îles Britanniques',IT:'Europe',GE:'Europe',PT:'Europe',ZA:'Afrique australe',NZ:'Océanie',AU:'Océanie',FJ:'Océanie',JP:'Japon'};
+ const worldNet=s=>!!root.CDNativeAcademy?.worldTopology?.(s);
+ const homeUnionOf=s=>worldNet(s)?root.CDNativeAcademy.homeUnion(s):'FR';
+ const regionsOf=s=>worldNet(s)?WORLD_REGIONS:REGIONS;
+ const homeZone=s=>ZONES[homeUnionOf(s)]||'Europe';
  const IDENTITIES=['mouvement','puissance','defense','polyvalence'];
  const DECISIONS=['accompagner','pret','professionnel','patienter'];
+ // Charge de travail gardée par jeune d'une saison à l'autre (22/11/2026) : une ligne par Espoir du centre (75 au plus,
+ // comme le centre élargi ; un centre du Monde compte souvent 60 jeunes) ; réponses à l'ambition : une par jeune et par
+ // saison, jeunes partis en cours de saison compris (bilan de fin de saison). Anciennes sauvegardes (35 et 40) valides.
+ const LOADS=['allegee','equilibree','intensive'],LOADS_MAX=75,AMBITIONS_MAX=120;
  const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clean=x=>String(x??'').replace(/[&<>"'\x00-\x1f]/g,' ').slice(0,100);
  const copy=x=>JSON.parse(JSON.stringify(x));
@@ -13,17 +25,17 @@
  const potential=p=>Number.isFinite(p?.dev?.potential)?p.dev.potential:(p?.potential??p?.rating??0);
  function valid(st){
   return !!st&&st.version===1&&Number.isInteger(st.season)&&st.season>0&&
-   REGIONS.includes(st.region)&&IDENTITIES.includes(st.identity)&&
+   ALL_REGIONS.includes(st.region)&&IDENTITIES.includes(st.identity)&&
    Number.isInteger(st.cohesion)&&st.cohesion>=0&&st.cohesion<=100&&
    Number.isInteger(st.reputation)&&st.reputation>=0&&st.reputation<=100&&
    Number.isInteger(st.scouts)&&st.scouts>=0&&st.scouts<=3&&
    Number.isInteger(st.meetings)&&st.meetings>=0&&st.meetings<=3&&
    Array.isArray(st.candidates)&&st.candidates.length<=9&&
    Array.isArray(st.recruits)&&st.recruits.length<=5&&
-   Array.isArray(st.loads)&&st.loads.length<=35&&
-   Array.isArray(st.ambitions)&&st.ambitions.length<=40&&
+   Array.isArray(st.loads)&&st.loads.length<=LOADS_MAX&&
+   Array.isArray(st.ambitions)&&st.ambitions.length<=AMBITIONS_MAX&&
    Array.isArray(st.history)&&st.history.length<=15&&
-   st.candidates.every(x=>x&&typeof x.id==='string'&&REGIONS.includes(x.region)&&Number.isInteger(x.rating)&&Number.isInteger(x.potential))&&
+   st.candidates.every(x=>x&&typeof x.id==='string'&&ALL_REGIONS.includes(x.region)&&Number.isInteger(x.rating)&&Number.isInteger(x.potential))&&
    st.loads.every(x=>x&&typeof x.id==='string'&&['allegee','equilibree','intensive'].includes(x.load))&&
    st.ambitions.every(x=>x&&typeof x.id==='string'&&DECISIONS.includes(x.decision)&&Number.isInteger(x.season))&&
    st.history.every(x=>x&&Number.isInteger(x.season)&&Number.isInteger(x.reputation))&&
@@ -40,11 +52,12 @@
   if(old!==undefined){
    if(!valid(old)||old.season>s.season)return null;
    if(old.season===s.season){network(old,s);return old;}
-   s.v95to100={...old,season:s.season,scouts:0,meetings:0,candidates:[],recruits:[],loads:[],ambitions:[],
+   const kept=old.loads.filter(l=>youth(s).some(p=>p.id===l.id&&p.age<=21)).slice(0,LOADS_MAX);
+   s.v95to100={...old,season:s.season,scouts:0,meetings:0,candidates:[],recruits:[],loads:kept,ambitions:[],
     history:old.history.slice(0,15)};
    evolveNetwork(network(s.v95to100,s),s);return s.v95to100;
   }
-  s.v95to100={version:1,season:s.season,region:'Atlantique',identity:'polyvalence',
+  s.v95to100={version:1,season:s.season,region:worldNet(s)?homeZone(s):'Atlantique',identity:'polyvalence',
    cohesion:55,reputation:45,scouts:0,meetings:0,candidates:[],recruits:[],loads:[],ambitions:[],history:[]};
   network(s.v95to100,s);return s.v95to100;
  }
@@ -55,6 +68,8 @@
  }
  function unlocked(s){return !!s&&!s.live&&s.phase!=='ended'}
  function cost(s,amount){return Number.isFinite(s?.clubs?.[s.club]?.cash)&&s.clubs[s.club].cash>=amount}
+ // Carrière Monde : prix indexés sur les moyens du club (CDNativeAcademy.fee) ; ailleurs, prix historiques.
+ const price=(s,v)=>root.CDNativeAcademy?.fee?root.CDNativeAcademy.fee(s,v):v;
 
  // This fictional feeder network is distinct from LNR clubs and official calendars.
  const FEEDERS=[
@@ -67,28 +82,50 @@
   ['Cardiff Vallée','Pays de Galles','GB'],['Fiji Islands Youth','Fidji','FJ'],
   ['Cape Youth Rugby','Afrique du Sud','ZA'],['Rosario Club','Argentine','AR']
  ];
+ const WORLD_FEEDERS=[
+  ['Garonne Ovalie','France','FR'],['Val de Loire','France','FR'],['Massif Central','France','FR'],
+  ['Cardiff Vallée','Îles Britanniques','GB'],['Pennine Colts','Îles Britanniques','GB'],['Liffey Schools','Îles Britanniques','IE'],
+  ['Porto Académie','Europe','PT'],['Tbilissi Espoir','Europe','GE'],['Veneto Giovani','Europe','IT'],
+  ['Cape Youth Rugby','Afrique australe','ZA'],['Highveld Juniors','Afrique australe','ZA'],
+  ['Fiji Islands Youth','Océanie','FJ'],['Canterbury Plains Colts','Océanie','NZ'],['Queensland Coast Juniors','Océanie','AU'],
+  ['Kansai Gakuen','Japon','JP'],['Kanto Rugby School','Japon','JP']
+ ];
+ // Prénoms et noms des jeunes des filières mondiales, par union (les filières françaises gardent leurs listes).
+ const WORLD_NAMES={
+  GB:[['Oliver','Harry','Jack','Tom','Rhys','Owen','Callum','Finn'],['Evans','Hughes','Walker','Price','Morgan','Fraser','Bennett','Hall']],
+  IE:[['Conor','Cian','Darragh','Sean','Eoin','Oisin'],['Byrne','Murphy','Doyle','Kelly','Ryan','Walsh']],
+  ZA:[['Ruan','Pieter','Thabo','Siya','Johan','Lwazi'],['Botha','Nkosi','van der Merwe','Pretorius','Dlamini','Venter']],
+  NZ:[['Tane','Wiremu','Sam','Ngani','Caleb','Rieko'],['Taufa','Ngata','Smith','Parata','Mitchell','Tuhoe']],
+  AU:[['Lachlan','Josh','Tate','Will','Kurt','Max'],['Kelly','Nguyen','Robertson','Fraser','Gibson','Daley']],
+  FJ:[['Semi','Josua','Waisea','Viliame','Iosefo','Kalivati'],['Ravouvou','Tuilagi','Naivalu','Vatubua','Matanavou','Botia']],
+  JP:[['Haruto','Ren','Sota','Yuki','Kaito','Takumi'],['Sato','Tanaka','Watanabe','Yamamoto','Nakamura','Kobayashi']],
+  IT:[['Matteo','Lorenzo','Giacomo','Paolo','Marco','Luca'],['Rossi','Bianchi','Ferrari','Greco','Conti','Russo']],
+  GE:[['Giorgi','Luka','Davit','Nika','Lasha','Beka'],['Beridze','Kapanadze','Tsiklauri','Gelashvili','Lomidze','Japaridze']],
+  PT:[['Tomás','João','Rodrigo','Duarte','Martim','Afonso'],['Santos','Silva','Pereira','Marques','Lima','Costa']]
+ };
+ const nameFor=(union,seed,div)=>{const l=WORLD_NAMES[union];return l?l[0][seed%l[0].length]+' '+l[1][Math.floor(seed/div)%l[1].length]:firstnames[seed%firstnames.length]+' '+surnames[Math.floor(seed/div)%surnames.length];};
+ const recruitersOf=s=>worldNet(s)?[{name:'Recruteur national',zone:homeZone(s),skill:81},{name:'Recruteur régional',zone:homeZone(s),skill:75},{name:'Recruteur International',zone:'International',skill:72}]:
+  [{name:'Recruteur Nord',zone:'Bretagne',skill:75},{name:'Recruteur Sud',zone:'Sud-Ouest',skill:81},{name:'Recruteur International',zone:'International',skill:72}];
  const surnames=['Ferrandou','Bernard','Vergnolles','Le Goff','Robert','Santos','Morel','Silva','Laurent','Dumas','Tavita','Beridze'];
  const firstnames=['Eliott','Noam','Mael','Hugo','Mathis','Timo','Leo','Tane','Lucas','Pablo','Nino','Sami'];
  const fam=(s,p)=>s?.development?.academy?.find(q=>q.pos===p.pos)||s?.development?.academy?.[0];
  function network(st,s){
-  if(st.network){if(!Array.isArray(st.network.recruiters))st.network.recruiters=[{name:'Recruteur Nord',zone:'Bretagne',skill:75},{name:'Recruteur Sud',zone:'Sud-Ouest',skill:81},{name:'Recruteur International',zone:'International',skill:72}];return st.network;}
-  const feeders=FEEDERS.map((f,i)=>({id:'feeder-'+i,name:f[0]+' RC',region:f[1],union:f[2],relationship:0}));
+  if(st.network){if(!Array.isArray(st.network.recruiters))st.network.recruiters=recruitersOf(s);return st.network;}
+  const feeders=(worldNet(s)?WORLD_FEEDERS:FEEDERS).map((f,i)=>({id:'feeder-'+i,name:f[0]+' RC',region:f[1],union:f[2],relationship:0}));
   const players=[];
   for(let i=0;i<feeders.length;i++)for(let j=0;j<2;j++){
    const seed=hash('feeder:'+s.club+':'+i+':'+j),age=15+seed%5,rating=44+Math.floor(seed/7)%20;
    const native=youth(s),pos=native.length?native[(seed>>>4)%native.length].pos:'10';
    players.push({id:'feeder-youth-'+i+'-'+j,clubId:feeders[i].id,clubName:feeders[i].name,
     region:feeders[i].region,union:feeders[i].union,
-    name:firstnames[seed%firstnames.length]+' '+surnames[Math.floor(seed/13)%surnames.length],
+    name:nameFor(feeders[i].union,seed,13),
     pos,age,rating,potential:Math.min(94,rating+10+Math.floor(seed/31)%24),
     schooling:40+Math.floor(seed/77)%61,family:40+Math.floor(seed/107)%61,
     ambition:40+Math.floor(seed/167)%61,scouted:0,trial:false,offers:0,
     status:'available',originSeason:s.season,homeClub:feeders[i].id});
   }
   st.network={version:1,feeders,players,partners:[],history:[],credits:[],lastSeason:s.season,
-   recruiters:[{name:'Recruteur Nord',zone:'Bretagne',skill:75},
-    {name:'Recruteur Sud',zone:'Sud-Ouest',skill:81},
-    {name:'Recruteur International',zone:'International',skill:72}]};
+   recruiters:recruitersOf(s)};
   return st.network;
  }
  function evolveNetwork(n,s){
@@ -114,7 +151,7 @@
     const native=youth(s),pos=native.length?native[(seed>>>3)%native.length].pos:'10';
     n.players.push({id:'feeder-youth-'+i+'-season-'+year,clubId:base.id,clubName:base.name,
      region:base.region,union:base.union,
-     name:firstnames[seed%firstnames.length]+' '+surnames[Math.floor(seed/17)%surnames.length],
+     name:nameFor(base.union,seed,17),
      pos,age:15+Math.floor(seed/71)%3,rating:rate,potential:Math.min(94,rate+12+Math.floor(seed/29)%20),
      schooling:40+Math.floor(seed/37)%61,family:40+Math.floor(seed/67)%61,
      ambition:40+Math.floor(seed/89)%61,scouted:0,trial:false,offers:0,
@@ -127,7 +164,7 @@
  }
  function model(s,p,net){
   const feeder=net.feeders.find(x=>x.id===p.clubId);
-  const partner=net.partners.includes(p.clubId),local=feeder?.union==='FR';
+  const partner=net.partners.includes(p.clubId),local=feeder?.union===homeUnionOf(s);
   const reputation=Number.isInteger(s.v95to100?.reputation)?s.v95to100.reputation:45;
   const school=Math.round(45+(partner?20:0)+Math.max(0,50-p.schooling)*.1);
   const proximity=local?58+(partner?20:0):10;
@@ -142,25 +179,25 @@
  }
  function watch(s,id,save){
   const st=ensure(s),n=st&&network(st,s),p=n?.players.find(x=>x.id===id);
-  if(!st||!unlocked(s)||!p||p.status!=='available'||p.scouted>=3||!cost(s,500))return false;
-  return transact(s,()=>{s.clubs[s.club].cash-=500;p.scouted++;
-   const scout=n.recruiters.find(r=>r.zone===p.region)||(p.union==='FR'?n.recruiters[1]:n.recruiters[2]);
+  if(!st||!unlocked(s)||!p||p.status!=='available'||p.scouted>=3||!cost(s,price(s,500)))return false;
+  return transact(s,()=>{s.clubs[s.club].cash-=price(s,500);p.scouted++;
+   const scout=n.recruiters.find(r=>r.zone===p.region)||(p.union===homeUnionOf(s)?n.recruiters[1]:n.recruiters[2]);
    p.lastReport={season:s.season,recruiter:scout.name,reliability:Math.min(95,scout.skill+p.scouted*4)};
    return true},save);
  }
  function trial(s,id,save){
   const st=ensure(s),n=st&&network(st,s),p=n?.players.find(x=>x.id===id);
-  if(!st||!unlocked(s)||!p||p.status!=='available'||p.scouted<1||p.trial||!cost(s,1000))return false;
-  return transact(s,()=>{s.clubs[s.club].cash-=1000;p.trial=true;return true},save);
+  if(!st||!unlocked(s)||!p||p.status!=='available'||p.scouted<1||p.trial||!cost(s,price(s,1000)))return false;
+  return transact(s,()=>{s.clubs[s.club].cash-=price(s,1000);p.trial=true;return true},save);
  }
  function partner(s,clubId,save){
   const st=ensure(s),n=st&&network(st,s),c=n?.feeders.find(x=>x.id===clubId);
-  if(!st||!unlocked(s)||!c||n.partners.includes(clubId)||n.partners.length>=8||!cost(s,2000))return false;
-  return transact(s,()=>{s.clubs[s.club].cash-=2000;n.partners.push(clubId);c.relationship++;return true},save);
+  if(!st||!unlocked(s)||!c||n.partners.includes(clubId)||n.partners.length>=8||!cost(s,price(s,2000)))return false;
+  return transact(s,()=>{s.clubs[s.club].cash-=price(s,2000);n.partners.push(clubId);c.relationship++;return true},save);
  }
  function clearance(s,id,save){
   const st=ensure(s),n=st&&network(st,s),p=n?.players.find(x=>x.id===id);
-  if(!st||!unlocked(s)||!p||p.union==='FR'||p.age<18||!p.trial)return false;
+  if(!st||!unlocked(s)||!p||p.union===homeUnionOf(s)||p.age<18||!p.trial)return false;
   // A manager marks that clearance has been received in this fictional universe.
   return transact(s,()=>{p.clearanceRecorded=true;return true},save);
  }
@@ -168,9 +205,9 @@
   const st=ensure(s),n=st&&network(st,s),p=n?.players.find(x=>x.id===id),academy=youth(s);
   const capacity=[1,2,3].includes(s.academyGroupPolicy)?75:35;
   if(!st||!unlocked(s)||!p||p.status!=='available'||p.scouted<2||!p.trial||
-     academy.length>=capacity||st.recruits.length>=5||!cost(s,8000)||academy.some(x=>x.id===id))return false;
+     academy.length>=capacity||st.recruits.length>=5||!cost(s,price(s,8000))||academy.some(x=>x.id===id))return false;
   // Underage international recruitment is not simulated as an ordinary domestic transfer.
-  if(p.union!=='FR'&&(p.age<18||p.clearanceRecorded!==true))return false;
+  if(p.union!==homeUnionOf(s)&&(p.age<18||p.clearanceRecorded!==true))return false;
   const template=fam(s,p);
   if(!template?.dev||!Number.isInteger(template.fam))return false;
   const score=model(s,p,n);
@@ -187,7 +224,7 @@
    newPlayer.trainingOrigin={clubId:p.clubId,clubName:p.clubName,union:p.union,region:p.region,
      joinedSeason:s.season,history:[{season:s.season,club:p.clubId,phase:'amateur'},
        {season:s.season,club:s.club,phase:'academy'}]};
-   academy.push(newPlayer);s.clubs[s.club].cash-=8000;
+   academy.push(newPlayer);s.clubs[s.club].cash-=price(s,8000);
    p.status='recruited';st.recruits.push({id:p.id,name:p.name,season:s.season,origin:p.clubId});
    n.history.push({id:p.id,season:s.season,action:'recruited',club:p.clubId});
    return true;
@@ -221,42 +258,84 @@
    }).join('')+'</ul>'+
    '<p class="help">Tous les clubs et joueurs sont fictifs. Les recrutements internationaux mineurs sont bloqués ; les clearance et accords sont simulés, jamais une preuve de conformité administrative réelle. L’historique formateur reste associé à chaque recrue.</p></section>';
  }
- function discover(s,region,save){
-  const st=ensure(s),n=st&&network(st,s);
-  if(!st||!unlocked(s)||!REGIONS.includes(region)||st.scouts>=3||!cost(s,3000))return false;
+ // Observer la région (08/12/2026) : `rule` = {stage:id=>étape de l'estimation du staff ('observed', 'deep' ou rien)}.
+ // Les trois jeunes visés sont d'abord ceux sans estimation, puis ceux à affiner ('observed') ; aucun = commande refusée,
+ // rien débité. Sans `rule` (ligne de journal du moteur de main) : les trois premiers de la région, comme avant.
+ function regionPool(n,region){
+  const clubs=n.feeders.filter(x=>x.region===region);
+  return n.players.filter(x=>clubs.some(c=>c.id===x.clubId)&&x.status==='available');
+ }
+ function regionTargets(s,region,stage){
+  const n=s?.v95to100?.network;if(!n||!regionsOf(s).includes(region))return [];
+  const pool=regionPool(n,region),known=p=>typeof stage==='function'?stage(p.id):(p.scouted>0?'observed':undefined);
+  // À affiner : estimé mais pas encore à deux observations (le passage le porte à 2, comme une 2e observation individuelle :
+  // cran visible, projet débloqué). Au-delà, un passage ne changerait rien de visible.
+  return [...pool.filter(p=>!known(p)),...pool.filter(p=>known(p)&&p.scouted<2)].slice(0,3).map(p=>p.id);
+ }
+ function discover(s,region,save,rule){
+  const st=ensure(s),n=st&&network(st,s),targets=rule&&n?regionTargets(s,region,rule.stage):null;
+  const refine=new Set((targets||[]).filter(id=>{const p=n.players.find(x=>x.id===id);return typeof rule.stage==='function'?!!rule.stage(id):p.scouted>0}));
+  if(rule)rule.ids=[];
+  if(!st||!unlocked(s)||!regionsOf(s).includes(region)||st.scouts>=3||(targets&&!targets.length)||!cost(s,price(s,3000)))return false;
   return transact(s,()=>{
-   s.clubs[s.club].cash-=3000;st.scouts++;st.region=region;
-   const clubs=n.feeders.filter(x=>x.region===region);
-   const pool=n.players.filter(x=>clubs.some(c=>c.id===x.clubId)&&x.status==='available');
-   for(const p of pool.slice(0,3))p.scouted=Math.max(1,p.scouted);
+   s.clubs[s.club].cash-=price(s,3000);st.scouts++;st.region=region;
+   const pool=regionPool(n,region);
+   for(const p of targets?pool.filter(x=>targets.includes(x.id)):pool.slice(0,3))p.scouted=Math.max(refine.has(p.id)?2:1,p.scouted);
+   if(rule)rule.ids=targets.slice();
    return true;
   },save);
  }
  function recruit(s,id,save){return recruitFeeder(s,id,save)}
  function meeting(s,save){
   const st=ensure(s);
-  if(!st||!unlocked(s)||st.meetings>=3||!cost(s,2000))return false;
-  return transact(s,()=>{s.clubs[s.club].cash-=2000;st.meetings++;st.cohesion=clamp(st.cohesion+9,0,100);return true},save);
+  if(!st||!unlocked(s)||st.meetings>=3||!cost(s,price(s,2000)))return false;
+  return transact(s,()=>{s.clubs[s.club].cash-=price(s,2000);st.meetings++;st.cohesion=clamp(st.cohesion+9,0,100);return true},save);
  }
  function load(s,id,value,save){
   const st=ensure(s),p=youth(s).find(x=>x.id===id);
-  if(!st||!unlocked(s)||!p||!['allegee','equilibree','intensive'].includes(value)||p.age>21)return false;
+  if(!st||!unlocked(s)||!p||!LOADS.includes(value)||p.age>21)return false;
   return transact(s,()=>{
+   // Jeunes partis (promus, prêtés, sortis) : leur ligne est retirée avant de compter la place.
+   st.loads=st.loads.filter(x=>x.id===id||youth(s).some(q=>q.id===x.id));
    const existing=st.loads.find(x=>x.id===id);
    if(existing)existing.load=value;
-   else{if(st.loads.length>=35)return false;st.loads.push({id,load:value})}
+   else{if(st.loads.length>=LOADS_MAX)return false;st.loads.push({id,load:value})}
    return true;
   },save);
  }
  function ambition(s,id,decision,save){
   const st=ensure(s),p=youth(s).find(x=>x.id===id);
-  if(!st||!unlocked(s)||!p||p.age>21||!DECISIONS.includes(decision)||
+  if(!st||!unlocked(s)||!p||p.age>21||!DECISIONS.includes(decision)||st.ambitions.length>=AMBITIONS_MAX||
    st.ambitions.some(x=>x.id===id&&x.season===s.season))return false;
   return transact(s,()=>{
    st.ambitions.push({id,season:s.season,decision,fulfilled:decision==='accompagner'||decision==='patienter'});
    st.cohesion=clamp(st.cohesion+(decision==='patienter'?-2:2),0,100);
    return true;
   },save);
+ }
+ // Choix actifs d'un Espoir : charge (« equilibree » sans choix) et réponse à l'ambition de la saison en cours.
+ function choices(s,id){
+  const st=s?.v95to100,current=st&&st.season===s.season;
+  return {load:st?.loads?.find(x=>x.id===id)?.load||'equilibree',
+   ambition:current?st.ambitions.find(x=>x.id===id&&x.season===s.season)?.decision||null:null};
+ }
+ // Effet de la charge à chaque entraînement de la semaine (en plus du bilan de fin de saison) : « allegee » récupère
+ // (condition +4, fatigue des matchs de jeunes -6), « intensive » fait progresser plus vite tant que le jeune est en
+ // forme (condition 55 et plus) mais fatigue (condition -3, fatigue des matchs +4) ; « equilibree » = entraînement normal.
+ function train(s,grow){
+  const st=ensure(s);if(!st)return 0;
+  let count=0;
+  for(const l of st.loads){
+   const p=youth(s).find(x=>x.id===l.id);if(!p||p.injury>0||l.load==='equilibree')continue;
+   const y=Array.isArray(p.youthLoad)&&p.youthLoad.length===10&&p.youthLoad[0]===s.season?p.youthLoad:null;
+   const c=Number.isFinite(p.condition)?p.condition:75;
+   if(l.load==='allegee'){p.condition=clamp(Math.round(c+4),35,100);if(y)y[4]=clamp(y[4]-6,0,100);count++;continue}
+   if(c>=55&&p.dev&&typeof grow==='function'){
+    const age=typeof root.ageGrowth==='function'?root.ageGrowth(p):1;grow(p,.045*age);
+   }
+   p.condition=clamp(Math.round(c-3),35,100);if(y)y[4]=clamp(y[4]+4,0,100);count++;
+  }
+  return count;
  }
  function identity(s,value,save){
   const st=ensure(s);
@@ -320,7 +399,7 @@
    n.credits=n.credits.slice(-80);
    n.history=n.history.slice(-150);
    const graduates=(s.v77Promotions?.promotions||[]).length;
-   const completed=(root.CDNativeAcademy?.active(s)&&root.CDNativeAcademy.own(s).division==='accession'?s.v74Accession.results:s.v73Espoirs?.results||[]).filter(m=>Array.isArray(m.pair)&&m.pair.includes(root.CDNativeAcademy?.active(s)?root.CDNativeAcademy.own(s).slot:s.club)).length;
+   const completed=worldNet(s)?root.CDNativeAcademy.juniorResults(s,'C').length+root.CDNativeAcademy.juniorResults(s,'E').length:(root.CDNativeAcademy?.active(s)&&root.CDNativeAcademy.own(s).division==='accession'?s.v74Accession.results:s.v73Espoirs?.results||[]).filter(m=>Array.isArray(m.pair)&&m.pair.includes(root.CDNativeAcademy?.active(s)?root.CDNativeAcademy.own(s).slot:s.club)).length;
    const performance=completed>0?Math.min(5,Math.round(completed/5)):0;
    st.cohesion=clamp(st.cohesion+(fulfilled-broken)*2-Math.ceil(overloaded/4),0,100);
    st.reputation=clamp(st.reputation+graduates*3+performance+Math.floor((st.cohesion-50)/12)-broken*2,0,100);
@@ -383,7 +462,7 @@
   }
   return true;
  }
- const api={valid,ensure,network,model,watch,trial,partner,clearance,recruitFeeder,networkPanel,discover,recruit,meeting,load,ambition,identity,rankings,settle,panel,install};
+ const api={regions:regionsOf,homeUnion:homeUnionOf,valid,ensure,network,model,watch,trial,partner,clearance,recruitFeeder,networkPanel,discover,regionTargets,recruit,meeting,load,ambition,choices,train,identity,rankings,settle,panel,install};
  root.CDEspoirsStrategyV95V100=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
  if(!root.CDNativeHeadless&&typeof document!=='undefined')install(root);

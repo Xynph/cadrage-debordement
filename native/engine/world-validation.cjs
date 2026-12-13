@@ -27,11 +27,11 @@ module.exports=function worldValidation(){
  }
  function result(r,f,live=null,editionVersion){
   const champ=typeof CDWorldChampMatch!=='undefined'&&CDWorldChampMatch.isFixture(f);
-  check(r.champExtra===undefined||champ,'preuve Champ hors de sa compétition.');
+  check(r.champExtra===undefined||champ,'preuve de la Division d’accession anglaise hors de sa compétition.');
   if(champ)return CDWorldChampMatch.validateResult(r,f,live);
   const japan=typeof CDWorldJapanMatch!=='undefined'&&CDWorldJapanMatch.isFixture(f);
   const nationale=typeof CDWorldNationaleMatch!=='undefined'&&CDWorldNationaleMatch.isFixture(f);
-  check(r.nationaleExtra===undefined||nationale,'preuve Nationale hors de sa competition.');
+  check(r.nationaleExtra===undefined||nationale,'preuve de la Division fédérale française hors de sa competition.');
   if(nationale)return CDWorldNationaleMatch.validateResult(r,f,live);
   check(r.japanExtra===undefined||japan,'preuve Japon hors de sa compétition.');
   if(japan)return CDWorldJapanMatch.validateResult(r,f,live);
@@ -52,11 +52,11 @@ module.exports=function worldValidation(){
  function live(l,f,editionVersion){
   check(!!f&&eq(l.worldContext,f)&&eq(l.pair,[f.homeId,f.awayId])&&l.franceContext===undefined,'match en cours hors calendrier.');
   const champ=typeof CDWorldChampMatch!=='undefined'&&CDWorldChampMatch.isFixture(f);
-  check(l.champExtra===undefined||champ,'preuve Champ hors de sa compétition.');
+  check(l.champExtra===undefined||champ,'preuve de la Division d’accession anglaise hors de sa compétition.');
   if(champ)return CDWorldChampMatch.validateLive(l,f);
   const japan=typeof CDWorldJapanMatch!=='undefined'&&CDWorldJapanMatch.isFixture(f);
   const nationale=typeof CDWorldNationaleMatch!=='undefined'&&CDWorldNationaleMatch.isFixture(f);
-  check(l.nationaleExtra===undefined||nationale,'preuve Nationale hors de sa competition.');
+  check(l.nationaleExtra===undefined||nationale,'preuve de la Division fédérale française hors de sa competition.');
   if(nationale)return CDWorldNationaleMatch.validateLive(l,f);
   check(l.japanExtra===undefined||japan,'preuve Japon hors de sa compétition.');
   if(japan)return CDWorldJapanMatch.validateLive(l,f);

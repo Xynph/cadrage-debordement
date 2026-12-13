@@ -16,6 +16,6 @@ assert.equal(new Set(alt.clubs.map(x=>x.name)).size,30);
 assert.deepEqual(calendar.calendarPolicy.worlds,['alternative-original','optional-real-rugby']);
 assert.equal(calendar.fixtures.length,0,'do not invent a real match schedule');
 assert.ok(calendar.events.every(x=>x.status.startsWith('official')));
-assert.equal(calendar.events.find(x=>x.competition==='TOP 14'&&x.type==='final').start,'2027-06-26');
-assert.equal(calendar.events.find(x=>x.competition==='PRO D2'&&x.type==='round1').start,'2026-08-27');
+assert.equal(calendar.events.find(x=>x.competition==='ÉLITE FRANÇAISE'&&x.type==='final').start,'2027-06-26');
+assert.equal(calendar.events.find(x=>x.competition==='ACCESSION FRANÇAISE'&&x.type==='round1').start,'2026-08-27');
 console.log(JSON.stringify({passed:true,clubs:30,calendarEvents:calendar.events.length,fixtureClaims:0}));

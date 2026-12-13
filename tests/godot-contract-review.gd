@@ -1,6 +1,7 @@
 extends SceneTree
 const Rooms = preload("res://qa_runner.gd")
 const Review = preload("res://ui/contract_review.gd")
+const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -49,20 +50,34 @@ func activate(control: Control, keyboard: bool) -> void:
 		await process_frame
 	await settle()
 func pure_cases() -> void:
-	check(Review.projected_mark({"rating":77,"note":91,"potential":88}, "rating") == "77", "Niveau global lu sans utiliser la note au poste")
-	check(Review.projected_mark({"rating":77,"potential":99,"potentialRange":{"min":86,"max":90}}, "potential") == "86–90", "Potentiel fourni en fourchette, jamais scalaire")
-	check(Review.projected_mark({"potential":99}, "potential") == "—", "Ancien potentiel scalaire masqué")
-	check(Review.projected_mark({}, "rating") == "—" and Review.projected_mark({"potential":null}, "potential") == "—", "Notes absentes affichées sans zéro inventé")
+	# Notation façon FM (24/11) : lettres du staff, jamais le chiffre du moteur.
+	var N: Script = load("res://ui/notation_staff.gd")
+	var lu := Review.projected_mark({"id":"x","rating":77,"note":91,"potential":88}, "rating")
+	check(lu == Review.projected_mark({"id":"x","rating":77}, "rating") and lu in N.LETTRES, "Niveau global en lettre, lu sans utiliser la note au poste (%s)" % lu)
+	var pot := Review.projected_mark({"id":"x","rating":77,"potential":99,"potentialRange":{"min":86,"max":90}}, "potential")
+	check(pot == Review.projected_mark({"id":"x","rating":77,"potential":10,"potentialRange":{"min":86,"max":90}}, "potential") and pot in N.LETTRES, "Potentiel en lettre tirée de la fourchette, jamais du scalaire (%s)" % pot)
+	check(Review.projected_mark({"potential":99}, "potential") == "?", "Ancien potentiel scalaire masqué")
+	check(Review.projected_mark({}, "rating") == "?" and Review.projected_mark({"potential":null}, "potential") == "?", "Notes absentes affichées sans zéro inventé")
 	var sorting: Array = [{"id":"a","name":"Émile","pos":"Ailier","rating":70,"potential":90,"age":23,"contractEnd":2,"salary":10000,"minutes":20,"status":"Titulaire","renewal":{"available":true}}, {"id":"b","name":"Alice","pos":"Centre","rating":80,"potential":85,"age":24,"contractEnd":1,"salary":2000,"minutes":10,"status":"Hors groupe","renewal":{"available":false,"reason":"Z"}}, {"id":"u","name":"","pos":""}]
 	for person: Dictionary in sorting:
 		if person.has("potential"): person.potentialRange={"min":int(person.potential)-2,"max":int(person.potential)+2}
 	var tied: Dictionary = sorting[0].duplicate(true)
 	tied.id = "c"
 	sorting.append(tied)
-	for scenario in [["salary", ["b","a","c","u"], ["a","c","b","u"]], ["rating", ["a","c","b","u"], ["b","a","c","u"]], ["potential", ["b","a","c","u"], ["a","c","b","u"]], ["name", ["b","a","c","u"], ["a","c","b","u"]], ["contractEnd", ["b","a","c","u"], ["a","c","b","u"]]]:
+	for scenario in [["salary", ["b","a","c","u"], ["a","c","b","u"]], ["name", ["b","a","c","u"], ["a","c","b","u"]], ["contractEnd", ["b","a","c","u"], ["a","c","b","u"]]]:
 		for descending in [false, true]:
 			var ordered: Array = Review.filtered(sorting, {"sort":scenario[0], "descending":descending}).map(func(player): return player.id)
 			check(ordered == scenario[2 if descending else 1], "Tri %s %s : valeurs exactes, égalités par ID et inconnues dernières" % [scenario[0], "descendant" if descending else "ascendant"])
+	# Tri par Niveau (revue du 24/11, écart 5) : sur la lettre MONTRÉE, à lettre égale par identifiant, inconnues dernières.
+	for descending in [false, true]:
+		var par_lettre: Array = Review.filtered(sorting, {"sort":"rating", "descending":descending})
+		var ordre_ok: bool = par_lettre[-1].id == "u"
+		for k in range(1, par_lettre.size() - 1):
+			var g: float = N.tri_champ(par_lettre[k - 1], "rating", true)
+			var d: float = N.tri_champ(par_lettre[k], "rating", true)
+			if (d > g if not descending else d < g) == false and d != g: ordre_ok = false
+			if d == g and str(par_lettre[k - 1].id) > str(par_lettre[k].id): ordre_ok = false
+		check(ordre_ok, "Tri rating %s : lettre montrée, égalités par ID, inconnues dernières" % ("descendant" if descending else "ascendant"))
 	for key in Review.SORT_KEYS:
 		for descending in [false,true]: check(Review.filtered(sorting, {"sort":key,"descending":descending})[-1].id == "u", "Inconnues dernières pour " + key)
 	var players: Array = []
@@ -102,6 +117,80 @@ func capture(id: String) -> void:
 	var image := root.get_texture().get_image()
 	check(image.get_size() == Vector2i(2560,1440), "Image exclusivement 1440p")
 	check(image.save_png(OS.get_environment("CD_CONTRACT_REVIEW_OUTPUT").path_join(id + ".png")) == OK, "Capture : " + id)
+## Tuiles, pastilles, barres et icônes de l'onglet Contrats : chaque clic arrive où il doit (filtre ou changement d'écran).
+func rouvrir_contrats() -> void:
+	app._navigate("Effectif")
+	await settle()
+	var onglet := app.find_child("RosterTab2", true, false) as Button
+	if onglet != null: onglet.pressed.emit()
+	await settle()
+
+func cliquer(id: String) -> bool:
+	var cible := app.find_child(id, true, false) as Button
+	check(cible != null, "Élément cliquable présent : " + id)
+	if cible == null: return false
+	cible.pressed.emit()
+	await settle()
+	return true
+
+func clics_et_destinations() -> void:
+	var etat: Dictionary = app.management_ui.roster.contract_review
+	var saison := int(app.model.meta.season)
+	app.find_child("ContractReviewReset", true, false).pressed.emit()
+	await settle()
+	# Tuiles et barres : une petite fenêtre de portraits, fermée par ✕, Échap, clic à côté ; un portrait ouvre la fiche.
+	var cibles: Array = []
+	for barre: Node in app.find_children("ContractReviewBar_*", "Button", true, false): cibles.append(str(barre.name))
+	check(cibles.size() > 1, "Barres Échéances par année cliquables")
+	for cible: String in cibles:
+		if not await cliquer(cible): continue
+		var fenetre := app.find_child("ContractWindow", true, false)
+		check(fenetre != null and PetiteFenetre.ouverte(app.get_tree()) != null, "Petite fenêtre ouverte : " + cible)
+		check(app.find_child("ContractWindowTitle", true, false) != null, "Fenêtre : titre court " + cible)
+		var tuiles := app.find_children("ContractWindowPlayer_*", "Button", true, false)
+		if cible == "ContractReviewBar_%d" % saison: check(tuiles.size() == Review.filtered(app.model.squad, {"season": saison}).size(), "Fenêtre échéances : un portrait par joueur concerné")
+		if fenetre != null:
+			for etiquette: Node in fenetre.find_children("*", "Label", true, false): check(not (etiquette as Label).text.ends_with("…"), "Fenêtre : aucun nom tronqué")
+		check(PetiteFenetre.fermer_derniere(app.get_tree()), "Échap ferme la petite fenêtre : " + cible)
+		await settle()
+		check(app.find_child("ContractWindow", true, false) == null, "Petite fenêtre refermée par Échap : " + cible)
+		if not await cliquer(cible): continue
+		app.find_child("ContractWindowClose", true, false).pressed.emit()
+		await settle()
+		check(app.find_child("ContractWindow", true, false) == null, "Petite fenêtre refermée par ✕ : " + cible)
+		if not await cliquer(cible): continue
+		var voile := app.find_child("ContractWindowVeil", true, false) as Control
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = true
+		voile.gui_input.emit(clic)
+		await settle()
+		check(app.find_child("ContractWindow", true, false) == null, "Petite fenêtre refermée par clic à côté : " + cible)
+	if not cibles.is_empty() and await cliquer(str(cibles[0])):
+		await capture("contrats-fenetre-echeance")
+		var portraits := app.find_children("ContractWindowPlayer_*", "Button", true, false)
+		if not portraits.is_empty():
+			portraits[0].pressed.emit()
+			await settle()
+			check(review() == null and app.find_child("ContractWindow", true, false) == null, "Portrait de la fenêtre : fiche du joueur")
+			await rouvrir_contrats()
+	app.find_child("ContractReviewReset", true, false).pressed.emit()
+	await settle()
+	var passages := [["ContractReviewStatWages", "Finances", "Tuile salaires : Finances"], ["ContractDelegationChip", "Staff", "Pastille Staff : écran Staff"], ["ContractReviewDepartures", "Recrutement", "Pastille départs : Recrutement"], ["ContractReviewOpenSales", "Recrutement", "Tuile Offres : Recrutement"], ["ContractReviewSalesListed", "Recrutement", "Tuile Proposés : Recrutement"], ["ContractReviewSalesPending", "Recrutement", "Tuile Ventes : Recrutement"]]
+	for passage: Array in passages:
+		await rouvrir_contrats()
+		if passage[0] == "ContractDelegationChip" and app.find_child("ContractDelegationChip", true, false) == null: continue  # pas de délégation hors mode Monde
+		if await cliquer(passage[0]): check(str(app.route) == passage[1], passage[2] + " (route : " + str(app.route) + ")")
+	check(str(app.management_ui.get("recrutement_page", {}).get("kind", "")) in ["affaires", "offre_recue"], "Les tuiles du marché ouvrent le flux des offres reçues")
+	await rouvrir_contrats()
+	var temps := app.find_children("ContractPlaytime_*", "Button", true, false)
+	check(not temps.is_empty(), "Rôle et temps de jeu cliquables")
+	if not temps.is_empty():
+		temps[0].pressed.emit()
+		await settle()
+		check(review() == null, "Rôle et temps de jeu : quitte l'onglet pour la fiche du joueur")
+	await rouvrir_contrats()
+
 func run() -> void:
 	pure_cases()
 	root.size = Vector2i(2560,1440)
@@ -149,7 +238,7 @@ func run() -> void:
 		if caption.is_empty(): continue
 		if not caption in found_roles: found_roles.append(caption)
 		var row := view.find_child(Review.action_id("ContractRow", str(person.id)), true, false)
-		var position_label := row.get_child(0).get_child(1) as Label
+		var position_label := row.find_children("*", "HBoxContainer", false, false)[0].get_child(1) as Label
 		check(position_label.text == ("3E L" if caption == "Troisième ligne aile" else "8") and position_label.tooltip_text.contains(caption), "Colonne POSTE réelle : rôle distinct et nom principal complet pour " + str(person.id))
 	for caption in ["Troisième ligne aile", "Troisième ligne centre"]:
 		check(caption in found_roles and caption in captions, "Filtre réel : poste principal complet disponible pour " + caption)
@@ -212,11 +301,13 @@ func run() -> void:
 	var expected: Array = Review.filtered(app.model.squad, app.management_ui.roster.contract_review)
 	check(view.find_child("ContractReviewRows", true, false).get_child_count() == expected.size(), "Filtre saison reçu sur les bons identifiants")
 	var target: Dictionary = expected[0]
-	var level := app.find_child(Review.action_id("ContractLevel", str(target.id)), true, false) as Label
-	var potential := app.find_child(Review.action_id("ContractPotential", str(target.id)), true, false) as Label
-	check(level != null and level.text == Review.projected_mark(target, "rating"), "Colonne Niveau égale au niveau global projeté")
-	check(potential != null and potential.text == Review.projected_mark(target, "potential"), "Colonne Potentiel égale au potentiel projeté")
-	check(level.get_index() == 2 and potential.get_index() == 3, "Niveau et Potentiel côte à côte après le poste")
+	# Notation façon FM (revue du 24/11, écart 1) : lettre du staff en pastille, jamais le chiffre du moteur.
+	var level := app.find_child(Review.action_id("ContractLevel", str(target.id)), true, false) as Control
+	var notation: Script = load("res://ui/notation_staff.gd")
+	var attendue: String = notation.texte_note(notation.lettre_champ(target, "rating", true, app.model))
+	check(level != null and str(level.get_meta("lettre", "")) == attendue and attendue == Review.projected_mark(target, "rating"), "Colonne Niveau : lettre du staff (%s)" % attendue)
+	check(level != null and level.find_children("*", "Label", true, false).all(func(l: Label) -> bool: return RegEx.create_from_string("\\d").search(l.text) == null), "Colonne Niveau : aucun chiffre")
+	check(level.get_index() == 2, "Niveau juste après le poste")
 	for scenario: Array in [["ContractNameLink", "", true], ["ContractPortraitLink", "", false], ["ContractSalaryLink", "contract", true], ["ContractEndLink", "contract", false]]:
 		view = review()
 		var link := button(str(scenario[0]), str(target.id))
@@ -242,7 +333,7 @@ func run() -> void:
 		link = button(str(scenario[0]), str(target.id))
 		check(link != null and link.has_focus(), "Focus rendu au lien horizon exact")
 		check(absi(view.find_child("ContractReviewScroll", true, false).scroll_vertical - int(reading_before.scroll)) <= 1, "Défilement de la revue conservé")
-	var profile := button("ContractProfile", str(target.id))
+	var profile := button("ContractNameLink", str(target.id))
 	view.find_child("ContractReviewScroll", true, false).ensure_control_visible(profile)
 	profile.grab_focus()
 	await settle()
@@ -256,7 +347,7 @@ func run() -> void:
 	await settle()
 	view = review()
 	check(view != null and int(app.management_ui.roster.contract_review.season) == Review.horizon(target), "Filtre saison conservé au retour")
-	profile = button("ContractProfile", str(target.id))
+	profile = button("ContractNameLink", str(target.id))
 	check(profile != null and profile.has_focus(), "Focus rendu à la fiche consultée")
 	var eligible: Dictionary = {}
 	for player: Dictionary in expected:
@@ -277,6 +368,7 @@ func run() -> void:
 	app.find_child("ContractReviewReset", true, false).pressed.emit()
 	await settle()
 	check(app.find_child("ContractReviewCount", true, false).text.contains("%d / %d" % [app.model.squad.size(),app.model.squad.size()]), "Réinitialisation retrouve l’effectif")
+	await clics_et_destinations()
 	var original: Dictionary = app.model.squad[0].duplicate(true)
 	app.model.squad[0].name = "Jean-Baptiste des Très Longs Noms de Club et de Famille pour la Lecture des Contrats"
 	app.management_ui.roster.contract_review.search = "Très Longs"

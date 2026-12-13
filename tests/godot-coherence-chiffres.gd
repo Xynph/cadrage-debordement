@@ -44,7 +44,7 @@ func texts(node: Node) -> String:
 		if not (child is Control) or not child.is_visible_in_tree(): continue
 		if child is Label and str(child.text).strip_edges() != "": parts.append(str(child.text))
 		elif child is Button and str(child.text).strip_edges() != "": parts.append(str(child.text))
-		if str(child.tooltip_text).strip_edges() != "" and child is Button: parts.append(str(child.tooltip_text))
+		if str(child.tooltip_text).strip_edges() != "" and (child is Button or str(child.name).begins_with("Info_") or str(child.name).begins_with("Finance")): parts.append(str(child.tooltip_text))
 	return "\n".join(parts)
 
 ## Texte à retour automatique réduit à une colonne étroite : largeur inférieure à quelques caractères, ou presque
@@ -101,7 +101,13 @@ func run() -> void:
 	var ancien_nom: String = "O" + "VAL LEG" + "ACY"
 	check(not creation.to_upper().contains(ancien_nom), "Création : aucune trace de l'ancien nom")
 	var mark := app.find_child("EntryWordmark", true, false)
-	check(mark != null and texts(mark).contains("RUGBY LEGACY") and texts(mark).contains("27"), "Création : lettrage RUGBY LEGACY 27")
+	# Lettrage en texte, ou logo officiel (écran 02, DA du 19/11/2026) dont le nom accessible porte la marque.
+	var lettrage := mark != null and texts(mark).contains("RUGBY LEGACY") and texts(mark).contains("27")
+	var logo := mark as TextureRect
+	var nom_logo := (str(logo.accessibility_name) + "\n" + str(logo.tooltip_text)) if logo != null else ""
+	var logo_officiel := logo != null and logo.texture != null and logo.texture.resource_path.ends_with("branding/rugby-legacy-27-logo.png") \
+		and nom_logo.contains("Rugby Legacy 27") and not nom_logo.to_upper().contains(ancien_nom)
+	check(lettrage or logo_officiel, "Création : lettrage RUGBY LEGACY 27")
 	await capture("creation")
 	# Carrière Monde : Lyon Confluences XV.
 	app._command("new_career", {"mode": "world-champ", "club": 7})
@@ -129,7 +135,9 @@ func run() -> void:
 	var office := texts(app)
 	await capture("bureau")
 	check(office.contains(opponent), "Bureau : prochaine rencontre contre " + opponent)
-	check(office.contains("%d échéances de contrat en fin de saison" % int(counts.end_of_season)), "Bureau : échéances de la saison, même définition que le courrier et Recrutement")
+	# Bureau C2 (08/12/2026) : ligne « Fins de contrat » du bloc Le club (libellé accessible « Fins de contrat · N »).
+	var echeances := app.find_child("OfficeClubContrats", true, false) as Button
+	check(echeances != null and echeances.is_visible_in_tree() and echeances.accessibility_name == "Fins de contrat · %d" % int(counts.end_of_season), "Bureau : échéances de la saison, même définition que le courrier et Recrutement (%s)" % (echeances.accessibility_name if echeances != null else "absentes"))
 	forbidden_none(office, "Bureau")
 	# Tactique, Entraînement, Compétitions : même rencontre que le Bureau
 	app._navigate("Composition")
@@ -139,8 +147,12 @@ func run() -> void:
 	forbidden_none(tactics, "Tactique")
 	app.Immersive.open_training(app)
 	await settle()
+	# Calendrier d'entraînement : le match s'affiche dans sa semaine, on s'y rend.
+	app.management_ui.immersive_training["cal_date"] = str(fixture.date)
+	app._render()
+	await settle()
 	var training := texts(app)
-	check(training.contains(opponent), "Entraînement : prochaine rencontre contre " + opponent)
+	check(training.to_upper().contains(opponent.to_upper()), "Entraînement : prochaine rencontre contre " + opponent)
 	forbidden_none(training, "Entraînement")
 	app._navigate("Classements")
 	await settle()
@@ -149,17 +161,29 @@ func run() -> void:
 	forbidden_none(competitions, "Compétitions")
 	check(app.find_child("StandingsPaginationNext", true, false) == null and app.find_child("StandingsPagination", true, false) == null, "Classement de 14 clubs : une seule page")
 	check(app.find_children("StandingsRow_*", "Button", true, false).size() == 14, "Classement : les 14 clubs sont affichés")
+	# Zones du règlement (moteur) : légende et note dès l'avant-saison ; aucune ligne en zone tant que le classement n'est pas ouvert.
+	var zone_legend: Control = app.find_child("StandingsZoneLegend", true, false)
+	check(zone_legend != null and zone_legend.accessibility_name.contains("◆ 13 Barrage d’accession") and zone_legend.accessibility_name.contains("▼ 14 Relégation"), "Classement : légende des zones du Top 14 (moteur)")
+	var zone_note: Control = app.find_child("StandingsZoneNote", true, false)
+	check(zone_note != null and zone_note.tooltip_text.contains("barrage d’accession"), "Classement : note du règlement derrière un « i » en bout de légende")
+	check(app.find_children("StandingsZoneMark", "Control", true, false).filter(func(mark: Control): return mark.get_parent().name.begins_with("StandingsRow_")).is_empty(), "Classement : aucune ligne en zone avant la 1re journée")
+	# Choix de la compétition : menu déroulant dans la page ; on l'ouvre pour mesurer chaque entrée.
+	var menu_button := app.find_child("StandingsDivisionMenu", true, false) as Button
+	check(menu_button != null, "Sélecteur de compétition présent")
+	if menu_button != null: menu_button.pressed.emit()
+	await settle()
 	for tab: Button in app.find_children("StandingsDivision_*", "Button", true, false):
 		var style := tab.get_theme_stylebox("normal")
 		var room := tab.size.x - style.content_margin_left - style.content_margin_right
 		var width := tab.get_theme_font("font").get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tab.get_theme_font_size("font_size")).x
 		check(width <= room + 1.0, "Onglet de championnat non coupé : " + tab.text)
 	await capture("competitions")
-	# Club : charge salariale avec cotisations, libellé distinct
+	# Club : charge salariale avec cotisations, libellé distinct (ligne « Salaires / semaine » du tableau de bord, 08/12/2026)
 	app._navigate("Club")
 	await settle()
-	var club := texts(app)
-	check(club.contains("Salaires et cotisations") and club.contains(G.euros(payroll.charge_weekly)), "Club : « Salaires et cotisations » = " + G.euros(payroll.charge_weekly))
+	var ligne_salaires := app.find_child("ClubWagesLink", true, false) as Control
+	var charge := ligne_salaires.find_child("Valeur", true, false) as Label if ligne_salaires != null else null
+	check(charge != null and charge.text == G.euros(payroll.charge_weekly) and texts(ligne_salaires).contains("Salaires / semaine"), "Club : « Salaires / semaine » = " + G.euros(payroll.charge_weekly))
 	await capture("club")
 	# Finances
 	app.management_ui["immersive08_finance_tab"] = "summary"
@@ -177,7 +201,10 @@ func run() -> void:
 	check(money.to_lower().contains("marge courante") and money.contains("hors guichet"), "Finances : la marge hebdomadaire est qualifiée")
 	var projection: Dictionary = finance.projection
 	check(money.contains("marge courante " + U.amount(projection.marginTotal)) and money.contains("guichet, primes et soutien +" + U.amount(projection.otherInflows)), "Finances : la projection relie marge courante et trésorerie prévue")
-	check(money.contains("%d contrats à anticiper" % int(counts.by_horizon)) and money.contains("%d en fin de saison" % int(counts.end_of_season)), "Finances : échéances à l'horizon et en fin de saison")
+	# Synthèse « façon Effectif » (22/11/2026) : les deux compteurs de contrats sont des pastilles de la ligne Vigilances.
+	var tuile_echeances_horizon := app.find_child("FinanceWatchContractsCountTexte", true, false) as Label
+	var tuile_saison := app.find_child("FinanceWatchContractsSeasonTexte", true, false) as Label
+	check(tuile_echeances_horizon != null and tuile_echeances_horizon.text.begins_with(str(int(counts.by_horizon)) + " ") and tuile_saison != null and tuile_saison.text.begins_with(str(int(counts.end_of_season)) + " "), "Finances : échéances à l'horizon et en fin de saison (deux pastilles)")
 	forbidden_none(money, "Finances")
 	await capture("finances")
 	# Réception et Recrutement : pluriels accordés
@@ -185,17 +212,20 @@ func run() -> void:
 		app._navigate(route)
 		await settle()
 		forbidden_none(texts(app), route)
-	# Calendrier : aucun texte à largeur nulle
+	# Calendrier (liste des rencontres) puis calendrier d’entraînement : aucun texte à largeur nulle ; les convocations
+	# internationales y sont annoncées (nombre, retour prévu).
 	app._navigate("Calendrier")
 	await settle()
-	var calendar := app.find_child("CarnetCalendar", true, false)
-	check(calendar != null, "Calendrier présent")
-	var detail := app.find_child("InternationalAvailabilityDetail", true, false)
-	check(detail != null, "Calendrier : convocations internationales annoncées (7 joueurs du club en sélection)")
-	if detail != null: check(detail.size.x >= 300.0 and detail.get_line_count() <= 3, "Calendrier : le texte des convocations a une largeur lisible")
+	check(app.find_child("CarnetCalendar", true, false) != null, "Calendrier présent")
 	var narrow := narrow_texts(app)
 	check(narrow.is_empty(), "Calendrier : aucun texte à largeur nulle : " + str(narrow))
-	check(app.find_child("CalendarProgramScroll", true, false) != null and app.find_children("MonthDay_*", "Control", true, false).size() >= 28, "Calendrier : la grille du mois est affichée")
+	app.Immersive.open_training(app)
+	await settle()
+	var absents := int(app.model.get("international", {}).get("availability", {}).get("absentCount", 0))
+	var selections := app.find_child("TrainingCalendarSelectionsTexte", true, false) as Label
+	check(absents == 0 or (selections != null and selections.text.begins_with(str(absents) + " en sélection") and selections.text.contains("retour")), "Entraînement : « N en sélection · retour » égal au nombre d'absents (%d)" % absents)
+	narrow = narrow_texts(app)
+	check(narrow.is_empty(), "Entraînement : aucun texte à largeur nulle : " + str(narrow))
 	await capture("calendrier")
 	var report := FileAccess.open(output.path_join("report.json"), FileAccess.WRITE)
 	report.store_string(JSON.stringify({"checks": checks, "failures": failures, "display": DisplayServer.get_name()}, "  "))

@@ -16,6 +16,10 @@ var last_error := ""
 var _directory := ""
 var _available := false
 
+## Son coupé pour le moment (project.godot, [audio]) : les écrans masquent leurs réglages de son.
+static func coupe() -> bool:
+	return bool(ProjectSettings.get_setting("audio/rl27/son_coupe", false))
+
 func _fail(message: String) -> bool:
 	last_error = message
 	error_changed.emit(message)
@@ -79,7 +83,7 @@ func load_profile(directory: String) -> bool:
 			return _fail("Lecture des réglages sonores interrompue. Original conservé.")
 		var parser := JSON.new()
 		if parser.parse(content) != OK:
-			return _fail("Réglages sonores JSON illisibles. Original conservé.")
+			return _fail("Réglages sonores illisibles. Original conservé.")
 		candidate = _validated(parser.data)
 		if candidate.is_empty():
 			return false

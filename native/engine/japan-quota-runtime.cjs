@@ -3,7 +3,7 @@
 function factory(eligibility){
  const leagueIds=['jlo-d1','jlo-d2'];
  const basisRank={ 'official-2026-27':3,'derived-official-criteria':2,estimated:1 };
- const check=(yes,message)=>{if(!yes)throw Error('League One : '+message);};
+ const check=(yes,message)=>{if(!yes)throw Error('Championnat japonais : '+message);};
  const count=(xs,c)=>xs.filter(p=>p.category===c).length;
  const valid=xs=>new Set(xs.map(p=>p?.id)).size===xs.length&&xs.every(p=>p&&typeof p.id==='string'&&eligibility.categories.includes(p.category));
  function selectRegistration(players){
@@ -71,6 +71,39 @@ function factory(eligibility){
   if([...one,...two].some(p=>!allowed.has(p.id)))return false;
   return partial?partialSheet(one,two):eligibility.teamSheet(one,two,{frontRow:6}).valid;
  }
+ // Preuve de faisabilité pour le secours du club joué. Hors des six places de première ligne,
+ // l'aptitude n'impose pas de poste. À première ligne fixée, attribuer le XV avant le banc et
+ // prendre les catégories les moins contraintes en premier conserve toute solution possible.
+ function hasAvailableSheet(s,available){
+  if(available.length<23)return false;
+  const e=edition(s),categories=eligibility.categories;
+  const players=available.map(p=>({...classified(s,p,e),player:p})).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category));
+  const front=[0,1,2,15,16,17],options=new Map(),byId=new Map(players.map(p=>[p.id,p]));
+  const groups=front.map(slot=>categories.map(category=>players.filter(p=>p.category===category&&
+   (slot<15?slotEligible(p.player,slot):benchEligible(p.player,slot-15)))).filter(group=>group.length));
+  function fitsRemaining(assigned){
+   if(assigned.size!==front.length)return false;
+   const chosen=new Set(assigned.values()),starters=[],bench=[];
+   for(const [slot,id] of assigned)(slot<15?starters:bench).push(byId.get(id));
+   for(const p of players){
+    if(!chosen.has(p.id)&&starters.length<15&&partialSheet([...starters,p],bench)){starters.push(p);chosen.add(p.id);}
+   }
+   if(starters.length!==15)return false;
+   for(const p of players){
+    if(!chosen.has(p.id)&&bench.length<8&&partialSheet(starters,[...bench,p]))bench.push(p);
+   }
+   return bench.length===8;
+  }
+  function search(i){
+   if(i===front.length)return fitsRemaining(nativePositionAptitudes.assignFront(options,front));
+   for(const group of groups[i]){
+    options.set(front[i],group);
+    if(search(i+1))return true;
+   }
+   return false;
+  }
+  return search(0);
+ }
  function onField(s,l,side){
   const sh=l.sheets[side];
   return list(s,s.clubs[l.pair[side]],sh.on.filter(id=>!sh.cards.some(c=>c.id===id&&c.until>l.minute)));
@@ -127,9 +160,9 @@ function factory(eligibility){
    const available=registrationIds(S,c),team={...c,players:c.players.filter(p=>available.has(p.id))};
    let normal=originalBuild(team,preferred,preferredBench);
    if(nominations(S,c,normal.lineup,normal.bench))return normal;
-   const favorites=[...preferred,...preferredBench],picks=team.players.filter(p=>!p.injury);
+   const favorites=[...preferred,...preferredBench];
    const slots=Array.from({length:23},(_,slot)=>({
-    slot,starter:slot<15,candidates:picks.filter(p=>slot<15?slotEligible(p,slot):benchEligible(p,slot-15))
+    slot,starter:slot<15,candidates:team.players.filter(p=>(slot<15?slotEligible(p,slot):benchEligible(p,slot-15))&&clubMatchEligible(p))
      .map(p=>({...classified(S,p),rank:fitScore(p)+(favorites[slot]===p.id?1000:0)}))
    }));
    if(slots.every(s=>s.candidates.length)){
@@ -145,8 +178,9 @@ function factory(eligibility){
    }
    return {lineup:ids.slice(0,15),bench:ids.slice(15)};
   };
-  managerSheet=function(c,opponent,weather,level){
-   const proposed=originalManager(c,opponent,weather,level);
+  // `rest` : arguments suivants (semaine européenne, ROTATION_EUROPE de dist/opposition.js), transmis tels quels.
+  managerSheet=function(c,opponent,weather,level,...rest){
+   const proposed=originalManager(c,opponent,weather,level,...rest);
    if(!activeClub(S,c.id)||c.id===S.club||nominations(S,c,proposed.lineup,proposed.bench))return proposed;
    // Keep the tactical preferences where the quota-aware builder can use them.
    const adjusted=buildSheet(c,proposed.lineup,proposed.bench);
@@ -154,11 +188,11 @@ function factory(eligibility){
   };
   sheetErrors=function(){
    const errors=originalErrors();
-   if(activeClub(S,S.club)&&!nominations(S,club(),S.lineup,S.reserves))errors.push('League One : vérifie les inscriptions et les quotas de la feuille (14 A-1, au plus 6 B/C).');
+   if(activeClub(S,S.club)&&!nominations(S,club(),S.lineup,S.reserves))errors.push('Championnat japonais : vérifie les inscriptions et les quotas de la feuille (14 A-1, au plus 6 B/C).');
    return errors;
   };
-  promoteCover=function(){
-   if(!activeClub(S,S.club))return originalCover();
+  promoteCover=function(apercu=false){
+   if(!activeClub(S,S.club))return originalCover(apercu);
    if(S.live)return;
    repairSheet();
    const vacancy=[...S.lineup,...S.reserves].map((id,i)=>id?null:i).filter(i=>i!==null);
@@ -170,11 +204,12 @@ function factory(eligibility){
     p.rating=rand(52,61);p.age=19;p.condition=100;p.salary=COVER_WEEKLY_SALARY;delete p.skills;
     ensureSkills(p);ensureContract(p);ensureDevelopment(p);club().players.push(p);list[bench?i-15:i]=p.id;
    }
+   if(apercu)return;
    if(vacancy.length)news(vacancy.length+' espoir(s) promu(s) pour compléter la feuille de match.');
    save();render();toast(vacancy.length?vacancy.length+' espoir(s) rejoint le groupe.':'Ta feuille de match est complète.');
   };
-  legalChange=function(l,side,slot,incoming){
-   return originalLegal(l,side,slot,incoming)&&matchChange(S,l,side,l.sheets[side].on[slot],incoming,slot);
+  legalChange=function(l,side,slot,incoming,reason,credit){
+   return originalLegal(l,side,slot,incoming,reason,credit)&&matchChange(S,l,side,l.sheets[side].on[slot],incoming,slot);
   };
  }
  function project(s,m){
@@ -188,6 +223,6 @@ function factory(eligibility){
   const rows=registered(s,c),selected=list(s,c,[...s.lineup,...s.reserves]);
   m.japanEligibility={registered:rows.length,notRegistered:c.players.length-rows.length,counts:Object.fromEntries(eligibility.categories.map(cat=>[cat,count(selected,cat)])),valid:nominations(s,c,s.lineup,s.reserves),minimumA1:14,maximumBC:6,maximumC:3};
  }
- return Object.freeze({youthCategory,selectRegistration,partialSheet,changeAllowed,activeClub,classified,registrationIds,nominations,matchChange,validate,installHooks,project});
+ return Object.freeze({youthCategory,selectRegistration,partialSheet,changeAllowed,activeClub,classified,registrationIds,nominations,hasAvailableSheet,matchChange,validate,installHooks,project});
 }
 module.exports={factory,...factory(require('./japan-eligibility.cjs'))};

@@ -16,7 +16,9 @@ test('international availability: real routes, player identity, coverage and no 
     '--audio-driver','Dummy','--max-fps','60','--path','native/godot','--script',path.resolve(__dirname,'godot-international-availability.gd')],
     {cwd:path.resolve(__dirname,'..'),encoding:'utf8',timeout:150000,env:{...process.env,CD_GODOT_SELF_TEST:'0',CD_GODOT_GUIDE_MODULE_TEST:'1',
       CD_NODE_EXECUTABLE:process.execPath,CD_GODOT_DATA_DIR:fs.mkdtempSync(path.join(os.tmpdir(),'oval-availability-profile-')),
-      CD_INTERNATIONAL_AVAILABILITY_OUTPUT:output,QA_RESOLUTION:resolution}});
+      CD_INTERNATIONAL_AVAILABILITY_OUTPUT:output,QA_RESOLUTION:resolution,
+      // Graine fixe (07/12/2026) : au hasard, la carrière pouvait n'avoir aucun poste libre pour « Postuler ».
+      CD_GODOT_SEED:'4242'}});
   const log=(result.stdout||'')+(result.stderr||'');
   fs.writeFileSync(path.join(output,'godot.log'),log);console.log(log.trim());console.log('Preuves : '+output);
   if(result.error)throw result.error;

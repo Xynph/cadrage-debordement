@@ -43,7 +43,7 @@ try{
  assert.equal(m.finance.cash,cash);
  good('shutdown');b=open();m=good('snapshot');
  assert.deepEqual(m.market.find(p=>p.id===recruit.id).negotiation,{status:'counter',salary:recruitCounter.salary,years:1,attempts:1});
- m=good('recruit',{playerId:recruit.id,salary:100000,years:1,confirmed:true});assert.equal(m.meta.negotiation.status,'signed');assert.equal(m.squad.length,squadSize+1);assert.equal(m.finance.cash,cash-recruit.fee);
+ m=good('recruit',{playerId:recruit.id,salary:recruit.salaryMax,years:1,confirmed:true});assert.equal(m.meta.negotiation.status,'signed');assert.equal(m.squad.length,squadSize+1);assert.equal(m.finance.cash,cash-recruit.fee);
  m=settle(m);
  const renewal=m.squad.find(p=>p.renewal.available&&p.salary>2*floor);
  assert.ok(renewal,'Le club offre un contrat renouvelable avec un salaire supérieur au plancher.');
@@ -60,10 +60,10 @@ try{
   assert.equal(m.finance.cash,renewalCash);assert.equal(m.finance.wage,renewalWage);
  }
  const locked=fs.readFileSync(file);
- bad('extend_contract',{...renewalTerms,salary:100000});
+ bad('extend_contract',{...renewalTerms,salary:renewal.renewal.salaryMax});
  assert.deepEqual(fs.readFileSync(file),locked,'Un quatrième essai refusé conserve le profil.');
  m=good('set_delegation',{key:'lineup',enabled:true});assert.equal(m.decisions.delegation.lineup,true);good('set_delegation',{key:'lineup',enabled:false});bad('set_delegation',{key:'contracts',enabled:'oui'});bad('set_delegation',{key:'finances',enabled:true});good('set_delegation',{key:'contracts',enabled:false});good('set_delegation',{key:'contracts',enabled:true});bad('set_delegation',{key:'training',enabled:'yes'});
- m=good('set_collective_focus',{focus:'conquete'});assert.equal(m.decisions.training.collective.selected,'conquete');bad('set_collective_focus',{focus:'magic'});
+ m=good('set_collective_focus',{focus:'conquete'});assert.equal(m.decisions.training.collective.selected,'conquete');assert.ok(['pret','charge','fatigue'].includes(m.decisions.training.adviceState.kind)&&Number.isInteger(m.decisions.training.adviceState.count),'Avis du préparateur en état structuré');bad('set_collective_focus',{focus:'magic'});
  m=good('set_opponent_level',{level:'expert'});assert.equal(m.decisions.difficulty.selected,'expert');bad('set_opponent_level',{level:'cheat'});
  const prospect=m.decisions.development.academy[0];bad('promote_academy',{playerId:prospect.id});
  m=good('set_development_focus',{playerId:prospect.id,focus:prospect.development.options[1].id});assert.equal(m.decisions.development.academy.find(p=>p.id===prospect.id).development.focus,prospect.development.options[1].id);

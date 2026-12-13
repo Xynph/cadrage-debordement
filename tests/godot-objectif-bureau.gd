@@ -1,6 +1,6 @@
 extends SceneTree
-## Bureau (profil préparé par tests/godot-objectif-bureau.cjs) : pastille de l'objectif du conseil en tête
-## de la carte du classement, sans chevaucher le titre ni sortir de la carte. Capture 1920×1080 en graphique.
+## Bureau (profil préparé par tests/godot-objectif-bureau.cjs) : objectif du conseil et place actuelle au Club, atteints
+## depuis le Bureau ; géométrie du Bureau. Capture 1920×1080 en graphique.
 var app: Control
 var sortie := OS.get_environment("CD_OBJECTIF_OUTPUT")
 var echecs: Array[String] = []
@@ -23,32 +23,125 @@ func attendre_moteur() -> void:
 	verifier(not app.waiting and app.bridge.last_response_ok, "réponse du vrai moteur : " + str(app.last_error))
 	await poser(10)
 
+const Office = preload("res://ui/immersive08/office.gd")
+const C = preload("res://ui/immersive08/components.gd")
+
+func luminance(c: Color) -> float:
+	var canaux := [c.r, c.g, c.b].map(func(v: float): return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4))
+	return 0.2126 * canaux[0] + 0.7152 * canaux[1] + 0.0722 * canaux[2]
+
+func contraste(a: Color, b: Color) -> float:
+	var la := luminance(a)
+	var lb := luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+## Bureau en 1280 × 720 (mise en page en conteneurs) et 1920 × 1080 (gabarit) : aucun bloc n'en recouvre un autre,
+## un seul défilement pour la page, chaque ligne du classement lisible en entier une fois amenée à l'écran.
+func geometrie_bureau(taille: Vector2i) -> void:
+	root.size = taille
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+	await poser(6)
+	app._navigate("Bureau"); await poser(20)
+	if is_instance_valid(app.coach) and app.coach.has_method("close"): app.coach.close()
+	await poser(4)
+	var blocs: Array[Control] = []
+	for id: String in Office.PAGE_BLOCKS:
+		var bloc := app.find_child(id, true, false) as Control
+		if bloc != null and bloc.is_visible_in_tree(): blocs.append(bloc)
+	# Bureau C2 : quatre colonnes (au moins cinq blocs quelles que soient les données).
+	verifier(blocs.size() >= 5, "Bureau %s : les blocs principaux sont affichés (%d)" % [taille, blocs.size()])
+	for i in blocs.size():
+		var a := blocs[i]
+		var minimum := a.get_combined_minimum_size().y * a.get_global_transform().get_scale().y
+		verifier(a.get_global_rect().size.y + 1.0 >= minimum, "Bureau %s : %s garde sa hauteur entière" % [taille, a.name])
+		for j in range(i + 1, blocs.size()):
+			var b := blocs[j]
+			if a.is_ancestor_of(b) or b.is_ancestor_of(a): continue
+			verifier(not a.get_global_rect().grow(-1.0).intersects(b.get_global_rect().grow(-1.0)), "Bureau %s : %s ne recouvre pas %s (%s / %s)" % [taille, a.name, b.name, a.get_global_rect(), b.get_global_rect()])
+	for bloc: Control in blocs:
+		var parent := bloc.get_parent()
+		while parent != null and parent != app.body_scroll:
+			verifier(not parent is ScrollContainer, "Bureau %s : %s défile avec la page, pas dans un cadre à part" % [taille, bloc.name])
+			parent = parent.get_parent()
+	var classement := app.find_child("OfficeStandings", true, false) as Control
+	var zone: Rect2 = app.body_scroll.get_global_rect().grow(1.0)
+	if classement != null:
+		for ligne: Node in classement.find_children("OfficeStandingRow_*", "Button", true, false):
+			var bouton := ligne as Control
+			app.body_scroll.ensure_control_visible(bouton)
+			await poser(2)
+			verifier(zone.encloses(bouton.get_global_rect()), "Bureau %s : ligne du classement %s lisible en entier" % [taille, bouton.name])
+	app.body_scroll.scroll_vertical = 0
+	# La frise « Prochains matchs » n'existe plus (30/11) : le calendrier reste ouvrable depuis le bloc Calendrier.
+	var calendrier := app.find_child("OfficeCalendarPorte", true, false) as Control
+	verifier(calendrier != null and calendrier.is_visible_in_tree() and zone.encloses(calendrier.get_global_rect()), "Bureau %s : le calendrier reste ouvrable depuis le bloc Calendrier" % taille)
+	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(sortie.path_join("bureau-%d.png" % taille.x))
+
+## En-tête Effectif (1920 × 1080) : quatre tuiles chiffre (aptes, indisponibles, fins de contrat, niveau du XV),
+## cliquables, gros chiffre sous sa légende et détail à droite du chiffre, lisibles (contraste ≥ 4,5:1 sur leur fond).
+func chiffres_effectif() -> void:
+	app._navigate("Effectif"); await poser(20)
+	var trouves := 0
+	for id: String in ["Aptes", "Indisponibles", "Contrats", "Niveau"]:
+		var tuile := app.find_child("EffectifTuile" + id, true, false) as Button
+		if tuile == null: continue
+		trouves += 1
+		verifier(tuile.is_visible_in_tree() and not tuile.disabled and tuile.focus_mode == Control.FOCUS_ALL, "Effectif : tuile %s visible et cliquable" % id)
+		var fond: Color = (tuile.get_theme_stylebox("normal") as StyleBoxFlat).bg_color
+		var valeur := tuile.find_child("EffectifTuileValeur", false, false) as Label
+		var legende: Label = null
+		for enfant in tuile.get_children():
+			if enfant is Label and enfant != valeur and str(enfant.name) != "EffectifTuileDetail": legende = enfant; break
+		verifier(valeur != null and legende != null and not legende.text.is_empty(), "Effectif : chiffre %s avec sa légende" % id)
+		if valeur == null or legende == null: continue
+		verifier(valeur.get_theme_font_size("font_size") >= C.px(36), "Effectif : gros chiffre %s (%s)" % [id, valeur.text])
+		verifier(valeur.get_theme_font_size("font_size") > legende.get_theme_font_size("font_size"), "Effectif : chiffre plus grand que sa légende %s" % id)
+		var detail := tuile.find_child("EffectifTuileDetail", false, false) as Label
+		var textes: Array[Label] = [valeur, legende]
+		if detail != null: textes.append(detail)
+		for l: Label in textes:
+			var ratio := contraste(l.get_theme_color("font_color"), fond)
+			verifier(ratio >= 4.5, "Effectif : contraste %.1f:1 de « %s »" % [ratio, l.text])
+			verifier(tuile.get_global_rect().grow(1.0).encloses(l.get_global_rect()), "Effectif : « %s » dans sa tuile" % l.text)
+		verifier(legende.get_global_rect().position.y < valeur.get_global_rect().position.y, "Effectif : légende au-dessus du chiffre %s" % id)
+		if detail != null:
+			verifier(valeur.get_global_rect().position.x + C.px(20) <= detail.get_global_rect().position.x, "Effectif : détail à droite du chiffre %s" % id)
+	verifier(trouves == 4, "Effectif : quatre chiffres clés en 1920 × 1080 (%d)" % trouves)
+
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	app._navigate("Bureau"); await poser(20)
-	var carte := app.find_child("OfficeStandings", true, false) as Control
-	verifier(carte != null, "carte du classement")
+	# Bureau C2 (08/12/2026) : l'objectif du conseil n'est plus écrit au Bureau ; la porte « Direction » (bloc Le club)
+	# mène à l'écran Club, qui l'écrit avec la place actuelle (la tendance n'est plus affichée nulle part).
+	var porte := app.find_child("OfficeClubDirection", true, false) as Button
+	verifier(porte != null and porte.is_visible_in_tree(), "porte Direction au Bureau")
+	if porte != null: porte.pressed.emit()
+	await poser(20)
+	var carte := app.find_child("ClubObjectives", true, false) as Control
+	verifier(carte != null, "objectif de la saison au Club")
 	var texte := ""
 	if carte != null:
-		var chip := carte.find_child("OfficeBoardObjective", true, false) as Control
-		verifier(chip != null, "pastille de l'objectif")
-		if chip != null:
-			for l: Node in chip.find_children("*", "Label", true, false): texte += (l as Label).text
-			var zone := chip.get_global_rect()
-			verifier(carte.get_global_rect().encloses(zone), "pastille dans la carte")
-			for l: Node in carte.get_children():
-				if l is Label and (l as Label).text.begins_with("CLASSEMENT"):
-					# Largeur réelle du texte (le titre est tronqué par une ellipse : sa taille minimale ne dit rien).
-					var titre := l as Label
-					var echelle := titre.get_global_transform().get_scale().x
-					var largeur := titre.get_theme_font("font").get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x * echelle
-					verifier(titre.global_position.x + largeur <= zone.position.x and titre.global_position.x + titre.size.x * echelle <= zone.position.x, "titre non chevauché (%s)" % titre.text)
+		var objectif := carte.find_child("ClubGoal", true, false) as Label
+		var place := carte.find_child("ClubObjectiveRow0", true, false) as Button
+		verifier(objectif != null and place != null, "objectif du conseil et place actuelle")
+		if objectif != null and place != null:
+			texte = objectif.text + " · " + place.accessibility_name.trim_prefix("En cours : ").get_slice(" après ", 0)
+			verifier(carte.get_global_rect().grow(1.0).encloses(objectif.get_global_rect()), "objectif dans son bloc")
+			verifier(objectif.get_global_rect().position.y < place.get_global_rect().position.y, "objectif au-dessus de la place actuelle")
 	await poser(14)
 	if DisplayServer.get_name() != "headless" and not sortie.is_empty():
 		verifier(root.get_texture().get_image().save_png(sortie.path_join("bureau-objectif.png")) == OK, "capture")
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await geometrie_bureau(taille)
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+	await poser(6)
+	await chiffres_effectif()
 	print("OBJECTIF ", JSON.stringify({"controles": controles, "failures": echecs, "texte": texte}))
 	app.closing = true
 	app.bridge.stop()

@@ -2,7 +2,7 @@
 // Courrier du club avec réponses (décision de Léo, 16/11/2026 ; native/engine/club-mail.cjs + club-mail.json).
 //   1. Données : catégories, déclencheurs, formulations (au moins deux par type), réponses et effets connus.
 //   2. Carrière Monde (`world-champ`, départ « veille », calendrier journalier, journal d'actions) jouée à « Continuer »
-//      sur quatre semaines, en répondant aux mails : au moins 25 types reçus, jamais deux fois de suite la même
+//      sur cinq semaines (fenêtre allongée le 18/11/2026 : certains courriers dépendent d'une série de défaites), en répondant aux mails : au moins 25 types reçus, jamais deux fois de suite la même
 //      formulation pour un type, une réception n'écrit que la boîte (monde et graine inchangés), une réponse ne se
 //      donne qu'une fois, et les mails qui le demandent arrêtent « Continuer » sur le bon écran.
 //   3. Journal : profil copié en cours de partie (arrêt imprévu), rouvert : les réponses rejouées donnent la même
@@ -17,7 +17,18 @@ const DATA = require('../native/engine/club-mail.json');
 const M = require('./helpers/carriere-monde.cjs');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 
-const EFFETS = ['moral', 'confiance', 'supporters', 'medias', 'pression', 'satisfaction', 'fatigue', 'condition', 'plan', 'entrainement', 'focus', 'promesse', 'promouvoir', 'caisse', 'suite', 'appel', 'contratDS', 'consigneDS', 'orientation'];
+const EFFETS = ['moral', 'confiance', 'supporters', 'medias', 'pression', 'satisfaction', 'fatigue', 'condition', 'plan', 'entrainement', 'focus', 'promesse', 'promouvoir', 'caisse', 'suite', 'appel', 'contratDS', 'consigneDS', 'orientation', 'pret', 'a2r', 'reprise', 'rechute', 'retour', 'doublon', 'repos_liste', 'specialiste'];
+
+test('Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »', () => {
+  // Décision de Léo (18/11/2026) : action = arrêt à lui seul ; info = arrêt d'info du jour ; routine = jamais seule.
+  for (const [k, t] of Object.entries(DATA.types)) {
+    assert.ok(['action', 'info', 'routine'].includes(t.nature), k + ' : nature ' + t.nature);
+    assert.equal(t.arret, undefined, k + ' : ancien drapeau « arret »');
+  }
+  // Routine nommée par Léo : bulletin météo, affluence, article du lendemain ; réponses attendues : agent, contrat.
+  for (const k of ['meteo', 'affluence', 'article']) assert.equal(DATA.types[k].nature, 'routine', k);
+  for (const k of ['agent', 'prolongation', 'temps_de_jeu', 'cadre_rdv']) assert.equal(DATA.types[k].nature, 'action', k);
+});
 
 test('Données : catalogue complet, formulations variées, effets connus', () => {
   const types = Object.entries(DATA.types);
@@ -35,13 +46,18 @@ test('Données : catalogue complet, formulations variées, effets connus', () =>
       for (const k of ['moral', 'confiance', 'supporters', 'medias', 'pression']) if (r.effets[k] !== undefined) assert.ok(Math.abs(r.effets[k]) <= 3, id + '/' + r.id + ' ' + k);
       if (r.effets.satisfaction !== undefined) assert.ok(Math.abs(r.effets.satisfaction) <= 8);
       if (r.effets.caisse !== undefined) assert.ok(Math.abs(r.effets.caisse) <= 20000);
+      // Médical : risque de rechute à ±20 points, date de retour à ±2 semaines.
+      if (r.effets.rechute !== undefined) assert.ok(Number.isInteger(r.effets.rechute) && Math.abs(r.effets.rechute) <= 20, id + '/' + r.id + ' rechute');
+      if (r.effets.retour !== undefined) assert.ok(Number.isInteger(r.effets.retour) && Math.abs(r.effets.retour) <= 2, id + '/' + r.id + ' retour');
     }
   }
 });
 
 // Choix du manager pendant la partie (sinon la première réponse possible).
 const CHOIX = { temps_de_jeu: 'plus_tard', relance_temps_de_jeu: 'promettre', agent: 'rapport', discipline: 'appel', gene: 'medecin', surcharge: 'alleger', president: 'bilan', cadre_rdv: 'recevoir', prolongation: 'reporter', pepite: 'progresser', moral_groupe: 'sortie', seance_adjoint: 'garder', analyste: 'conquete', kine_bilan: 'programme', critique: 'calme' };
-const FIN = '2026-10-14';
+// Mails délégués à l'adjoint (« Déléguer », 23/11/2026) : Gabi répond, la réponse est rejouée à l'identique par le journal.
+const DELEGUES = ['tests_physiques', 'article', 'serie', 'rumeur', 'jalon', 'anniversaire', 'arbitre', 'meteo', 'une_derby', 'tour_championnats', 'recrue', 'bilan_match'];
+const FIN = '2026-10-21';
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
 const etat = jeu => ({ texte: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed() });
@@ -75,7 +91,9 @@ test('Carrière Monde : courrier varié, réponses enregistrées, monde inchang�
       // Réponses aux mails en attente (choix scénarisés), puis une seconde réponse refusée.
       // Une réponse par type de mail (chaque réponse coûte une projection complète du modèle).
       for (const mail of m.clubLife.clubMail.mails.filter(x => x.status === 'nouveau' && x.reponses.some(r => r.disponible) && !reponses.some(y => y.startsWith(x.type + '/')))) {
-        const choix = mail.reponses.find(r => r.id === CHOIX[mail.type] && r.disponible) || mail.reponses.find(r => r.disponible);
+        const gabi = DELEGUES.includes(mail.type) && mail.adjoint ? mail.adjoint : null;
+        const choix = gabi ? { id: 'deleguer' } : mail.reponses.find(r => r.id === CHOIX[mail.type] && r.disponible) || mail.reponses.find(r => r.disponible);
+        const retenu = gabi || choix.id;
         // Réponse déclarée « club du manager seulement » (state-versions.cjs, OWN_CLUB) : sections lourdes autres que les
         // clubs et clubs autres que celui du manager intacts (sinon la projection garderait un texte périmé).
         const horsClub = () => sha(vm.run('JSON.stringify([S.aiRoster,S.staffCareer,S.potentialEvolution,S.worldMode,S.matchNotes,S.clubs.filter((c,i)=>i!==S.club)])'));
@@ -85,9 +103,10 @@ test('Carrière Monde : courrier varié, réponses enregistrées, monde inchang�
         if (r.ok) assert.equal(horsClub(), avantReponse, mail.type + '/' + choix.id + ' : seul le club du manager change');
         assert.equal(r.ok, true, mail.type + '/' + choix.id + ' : ' + r.error);
         m = r.model;
-        assert.equal(m.meta.clubMailReply.choice, choix.id);
-        assert.equal(m.clubLife.clubMail.reponses[mail.id], choix.id);
-        reponses.push(mail.type + '/' + choix.id);
+        assert.equal(m.meta.clubMailReply.choice, retenu);
+        assert.equal(m.meta.clubMailReply.delegue, !!gabi);
+        assert.equal(m.clubLife.clubMail.reponses[mail.id], retenu);
+        reponses.push(mail.type + '/' + (gabi ? 'gabi:' : '') + retenu);
         if (reponses.length === 1) assert.match(jeu.brut('club_mail_reply', { id: mail.id, choice: choix.id }).error, /déjà répondu/);
       }
       if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
@@ -132,6 +151,7 @@ test('Carrière Monde : courrier varié, réponses enregistrées, monde inchang�
     // Réponses variées et arrêts : le mail qui attend une réponse arrête « Continuer » sur la Réception.
     assert.ok(new Set(reponses.map(x => x.split('/')[0])).size >= 10, 'réponses à au moins 10 types de mails');
     assert.ok(reponses.includes('agent/rapport') && types.includes('rapport_agent'), 'rapport demandé à un agent puis reçu');
+    assert.ok(reponses.filter(x => x.includes('/gabi:')).length >= 3, 'au moins trois mails délégués à Gabi');
     const courrier = arrets.filter(x => x.type === 'courrier');
     assert.ok(courrier.length >= 3 && courrier.every(x => x.mail && x.ecran === 'Réception'), 'arrêts courrier : ' + courrier.length);
     assert.ok(arrets.some(x => x.type === 'veille' && x.ecran === 'Composition'), 'veille : composition');

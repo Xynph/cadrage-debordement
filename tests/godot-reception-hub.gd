@@ -56,7 +56,7 @@ func run() -> void:
 		return message.get("international_event", {}).get("id") == mail.id)
 	check(rows.size() == 1, "La convocation apparaît une seule fois")
 	check(app.find_child("InboxOpenInternational", true, false) != null, "Le courrier de convocation propose son lien")
-	check(app.primary_button.text == "Continuer" and not app.primary_button.disabled, "La convocation laisse l’avance disponible")
+	check(app.primary_button.text == "CONTINUER" and not app.primary_button.disabled, "La convocation laisse l’avance disponible")
 	var action := app.find_child("InboxOpenInternational", true, false) as Button
 	if action != null: action.pressed.emit()
 	await settle()
@@ -79,7 +79,15 @@ func run() -> void:
 	await settle()
 	var tabs := app.find_child("InternationalTabs", true, false) as TabContainer
 	check(tabs != null and tabs.current_tab == 2 and tabs.get_tab_title(2) == "Offres", "Le courrier d’offre ouvre les offres")
+	# Le choix du rôle est derrière l'action de la ligne du poste (accord de Léo via le directeur, 30/11) ; un poste « en place » n'en a pas.
+	var poste := app.find_child("OffrePays_FRA", true, false) as Button
+	if poste != null:
+		poste.pressed.emit()
+		await settle()
 	check(app.find_child("NationalJobDual_FRA", true, false) != null, "L’offre expose la prise de poste mixte")
+	var calque_offre := app.get_node_or_null("SelectionsPetiteFenetre")
+	if calque_offre != null: calque_offre.queue_free()
+	await settle()
 	next = next.duplicate(true)
 	next.international.role = "nation"
 	next.international.nation = "FRA"
@@ -90,7 +98,7 @@ func run() -> void:
 	await settle()
 	check(app.find_child("Nav_Bureau", true, false) == null and app.find_child("Nav_Effectif", true, false) == null,
 		"Une carrière de sélectionneur masque le club simulé")
-	check(app.primary_button.text == "Courrier match", "Le match international du jour pilote l’action principale")
+	check(app.primary_button.text == "ACTION À FAIRE" and app.continue_block().is_empty(), "Le match international du jour pilote l’action principale (courrier obligatoire : bouton rouge « ACTION À FAIRE »)")
 	app._navigate("Calendrier")
 	await settle()
 	check(app.find_child("InternationalCalendar", true, false) != null, "Le calendrier de sélection affiche les échéances internationales")

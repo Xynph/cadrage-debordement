@@ -8,11 +8,18 @@ const Gestes = preload("res://match_gestes.gd")
 const Regie = preload("res://ui/contextual/match_temps_forts.gd")
 const STEP := 1.0 / 30.0
 const TV_OFFSET := View.TV_OFFSET  # caméra TV de la vue (plus haute depuis le 12 novembre 2026)
-const ACTION_OFFSET := Vector3(5.0, 12.0, 18.0)
+const ACTION_OFFSET := View.ACTION_OFFSET
 const TICK := 0.32
 ## Allure de pointe crédible d'un ballon porté qui avance, en m/s (valeur choisie : un ballon porté
 ## d'élite avance à 1,5 à 2,5 m/s ; le paquet ne sprinte pas).
 const MAUL_PEAK_MAX := 2.8
+## Bustes et têtes (capsules de la sonde des contacts du match filmé) : pénétration franche au-delà de
+## BUST_OVERLAP_MAX m ; au ballon porté, au plus BUSTS_MERGED_MAX couples-images franches sur tout le
+## geste (arrivées en course d'une ou deux images ; avant le 25/11/2026 : 1 239, bloc de saut et
+## adversaires face à face, bustes confondus pendant toute la poussée).
+const BUSTES := [["Hips", "Abdomen", 0.13], ["Abdomen", "Torso", 0.14], ["Torso", "Neck", 0.14], ["Head", 0.22, 0.1]]
+const BUST_OVERLAP_MAX := 0.08
+const BUSTS_MERGED_MAX := 20
 
 var failures: Array[String] = []
 var checks := 0
@@ -48,10 +55,78 @@ func hands(view, id: String) -> float:
 		worst = maxf(worst, rig.to_global(rig.get_bone_global_pose(rig.find_bone(hand)).origin).distance_to(view._ball.global_position))
 	return worst
 
+static func _busts(rig: Skeleton3D) -> Array:
+	var g := rig.global_transform
+	var out: Array = []
+	for v: Array in BUSTES:
+		var a := g * rig.get_bone_global_pose(rig.find_bone(v[0]))
+		var b: Vector3 = (g * rig.get_bone_global_pose(rig.find_bone(v[1]))).origin if v[1] is String else a.origin + a.basis.y.normalized() * float(v[1])
+		out.append([a.origin, b, float(v[2])])
+	return out
+
+## Plus forte pénétration (m) entre les bustes et têtes de deux joueurs.
+func busts_overlap(view, a: String, b: String) -> float:
+	if (view._actors[a].node as Node3D).global_position.distance_to((view._actors[b].node as Node3D).global_position) > 2.6:
+		return 0.0
+	var worst := -INF
+	for s1: Array in _busts(view._actors[a].rig):
+		for s2: Array in _busts(view._actors[b].rig):
+			var r := Geometry3D.get_closest_points_between_segments(s1[0], s1[1], s2[0], s2[1])
+			worst = maxf(worst, float(s1[2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return worst
+
+## Ballon porté (26/11/2026, sonde des contacts : bras dans les corps jusqu'à 20 cm) : plus forte pénétration (m)
+## d'un bras de `a` (haut du bras hors articulation de l'épaule, avant-bras) dans le corps de `b` (bras exclus).
+const CORPS_SANS_BRAS := [["Hips", "Abdomen", 0.13], ["Abdomen", "Torso", 0.14], ["Torso", "Neck", 0.14], ["UpperLeg.L", "LowerLeg.L", 0.08],
+	["UpperLeg.R", "LowerLeg.R", 0.08], ["LowerLeg.L", "Foot.L", 0.06], ["LowerLeg.R", "Foot.R", 0.06]]
+const EPAULE := 0.06
+## Couples-images au plus avec un bras au-delà de 8 cm (3158 avant le 26/11/2026, 5 après ; restent ceux dont le
+## haut du bras part de l'intérieur de l'autre, liés au contact : option A de Léo, paquets du maul inchangés).
+const ARMS_IN_BODY_MAX := 8
+
+func arm_in_body(view, a: String, b: String) -> float:
+	if (view._actors[a].node as Node3D).global_position.distance_to((view._actors[b].node as Node3D).global_position) > 2.6:
+		return 0.0
+	var worst := -INF
+	var bras := _capsules(view._actors[a].rig, BRAS)
+	var corps := _capsules(view._actors[b].rig, CORPS_SANS_BRAS)
+	corps.append(_busts(view._actors[b].rig).back())
+	for x in bras.size():
+		for s2: Array in corps:
+			var r := Geometry3D.get_closest_points_between_segments(bras[x][0], bras[x][1], s2[0], s2[1])
+			if x < 2 and (r[0] as Vector3).distance_to(bras[x][0]) < EPAULE:
+				continue
+			worst = maxf(worst, float(bras[x][2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return worst
+
+## Touche (26/11/2026, sonde des contacts : avant-bras des porteurs dans les cuisses du sauteur, jusqu'à
+## 17 cm) : plus forte pénétration (m) des bras d'un porteur dans les cuisses de son sauteur.
+const BRAS := [["UpperArm.L", "LowerArm.L", 0.06], ["UpperArm.R", "LowerArm.R", 0.06], ["LowerArm.L", "Palm.L", 0.05], ["LowerArm.R", "Palm.R", 0.05]]
+const CUISSES := [["UpperLeg.L", "LowerLeg.L", 0.08], ["UpperLeg.R", "LowerLeg.R", 0.08]]
+const GRIP_OVERLAP_MAX := 0.08
+
+static func _capsules(rig: Skeleton3D, liste: Array) -> Array:
+	var g := rig.global_transform
+	var out: Array = []
+	for v: Array in liste:
+		out.append([(g * rig.get_bone_global_pose(rig.find_bone(v[0]))).origin, (g * rig.get_bone_global_pose(rig.find_bone(v[1]))).origin, float(v[2])])
+	return out
+
+func grip_overlap(view, lifter: String, jumper: String) -> float:
+	var worst := -INF
+	for s1: Array in _capsules(view._actors[lifter].rig, BRAS):
+		for s2: Array in _capsules(view._actors[jumper].rig, CUISSES):
+			var r := Geometry3D.get_closest_points_between_segments(s1[0], s1[1], s2[0], s2[1])
+			worst = maxf(worst, float(s1[2]) + float(s2[2]) - (r[0] as Vector3).distance_to(r[1]))
+	return worst
+
 ## La caméra suivie applique exactement la formule d'origine : point suivi + décalage fixe, taille fixe.
 func camera_plain(view, offset: Vector3, size: float) -> bool:
 	var camera: Camera3D = view._camera
-	return camera.position.is_equal_approx(view._camera_focus + offset) and is_equal_approx(camera.size, size) and camera.global_basis.is_equal_approx(Basis.looking_at(-offset, Vector3.UP))
+	# Caméra-grue : direction relevée près de la touche proche (offset_suivi).
+	offset = view.offset_suivi(offset, view._camera_focus.z)
+	# Caméras en perspective (18 novembre 2026) : position déduite du point visé final, de la hauteur visible et de la direction.
+	return camera.position.is_equal_approx(view.pose_camera(view._camera_look, size, offset)[0]) and is_equal_approx(camera.size, size) and camera.global_basis.is_equal_approx(Basis.looking_at(-offset, Vector3.UP))
 
 func make_view(gestes: bool):
 	var view = View.new()
@@ -61,11 +136,38 @@ func make_view(gestes: bool):
 	view.set_live_cadence(1)
 	return view
 
+## Essai de pénalité (26/11/2026) : accordé entre les poteaux, la même image pour une faute loin ou près de la ligne :
+## ballon sous les poteaux, équipe qui marque autour d'eux, plan centré sur les poteaux et l'arbitre.
+func essai_penalite() -> void:
+	var lecture: Script = load("res://ui/contextual/match_temps_forts_lecture.gd")
+	var attaques: Array = []
+	for faute: float in [72.0, 97.0]:
+		var joueurs: Array = []
+		for side in 2:
+			for slot in 15:
+				joueurs.append({"id": "%d-%d" % [side, slot], "side": side, "slot": slot, "x": faute - 6.0 + slot, "y": 10.0 + slot * 3.0})
+		var s: Dictionary = lecture.scene_essai_penalite({"kind": "message", "team": 0, "possession": 1, "ball": {"x": faute, "y": 20.0}, "players": joueurs})
+		check(absf(float(s.ball.x) - 100.0) < 1.0 and absf(float(s.ball.y) - 35.0) < 0.5, "Essai de pénalité : ballon sous les poteaux (faute à %d m de la ligne)" % int(100.0 - faute))
+		var points: Array = lecture.points_essai_penalite(50.0, 1.0)
+		points.append(Vector3(46.5, 0.0, -1.5)) # arbitre sous les poteaux, bras levé
+		points.append(Vector3(float(s.ball.x) - 50.0, 0.0, float(s.ball.y) - 35.0))
+		var centre := Vector3.ZERO
+		for p: Vector3 in points: centre += Vector3(p.x, 0.0, p.z)
+		centre /= float(points.size())
+		check(absf(centre.x - 50.0) < 8.0 and absf(centre.z) < 2.0, "Essai de pénalité : plan centré sur les poteaux et l'arbitre " + str(centre))
+		var attaque: Array = []
+		for p: Dictionary in s.players:
+			if int(p.side) == 0: attaque.append([float(p.x), float(p.y)])
+		check(attaque.size() == 15 and attaque.all(func(a: Array) -> bool: return a[0] >= 78.0 and a[0] < 100.0 and absf(a[1] - 35.0) <= 14.0), "Essai de pénalité : l'équipe qui marque autour des poteaux")
+		attaques.append(attaque)
+	check(attaques.size() == 2 and attaques[0] == attaques[1], "Essai de pénalité : même image pour une faute loin ou près")
+
 func run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(1280, 720)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../../tests/fixtures/match-gestes-sequence.json")))
 	check(parsed is Dictionary and parsed.get("frames") is Array, "Séquence du moteur lisible")
+	essai_penalite()
 	if not failures.is_empty():
 		quit(1)
 		return
@@ -77,20 +179,71 @@ func run() -> void:
 	check(at_lineout >= 0 and at_try == at_lineout + 2 and kinds[at_lineout + 1] == "setpiece-win", "La séquence contient alignement, touche conservée puis essai")
 	check(at_try + 1 < frames.size(), "Une scène suit l'essai")
 
-	# Sans le drapeau : aucun geste, aucune attente, le jeu reste celui d'avant.
+	# Sans le drapeau : aucun geste complet ; seule la touche reste jouée (18/11/2026 : lancer du
+	# talonneur et saut porté, la mise en scène de match_gestes.gd réduite à la touche). Le direct
+	# n'attend que cette touche, la caméra garde sa formule d'origine.
 	var plain = make_view(false)
 	await process_frame
-	check(plain._gestes == null, "Sans CD_MATCH_GESTES la vue n'a pas de gestes")
+	check(plain._gestes == null, "Sans CD_MATCH_GESTES la vue n'a pas de gestes complets")
+	var directe: RefCounted = plain._touche_directe
+	check(directe != null and directe.touche_seule and plain.mise_en_scene() == directe, "Sans gestes complets, la touche du direct est mise en scène")
 	var plain_camera := true
+	var plain_bases := {}
+	var direct_thrower_overhead := false
+	var direct_thrower := ""
+	var direct_jumper := ""
+	var direct_peak := 0.0
+	var direct_ball_top := 0.0
+	var direct_caught := false
+	var direct_jump_clip := false
+	var direct_waited := 0.0
 	for index in frames.size():
 		plain.apply_frame(live(frames, index))
-		for frame in 12:
+		if index == 0:
+			plain._process(1.0)
+			for id: String in plain._actors:
+				plain_bases[id] = (plain._actors[id].model as Node3D).position.y
+		var steps := 0
+		while steps < 12 or (plain.is_presenting_extended_pass() and steps < 400):
 			plain._process(STEP)
+			steps += 1
 			plain_camera = plain_camera and camera_plain(plain, TV_OFFSET, View.TV_TAILLE)
-		check(not plain.is_presenting_extended_pass(), "Sans gestes le match n'attend jamais : " + str(kinds[index]))
+			if plain.is_presenting_extended_pass():
+				direct_waited += STEP
+			if directe.phase != "touche":
+				continue
+			if directe.awaiting and directe.done and plain._actors.has(directe.thrower):
+				direct_thrower = directe.thrower
+				direct_thrower_overhead = direct_thrower_overhead or (hands(plain, directe.thrower) < 0.3 and plain._ball.global_position.y > 1.9)
+			if not directe.awaiting and not str(directe.jumper).is_empty() and plain_bases.has(directe.jumper):
+				direct_jumper = directe.jumper
+				direct_peak = maxf(direct_peak, lift(plain, directe.jumper, plain_bases))
+				direct_ball_top = maxf(direct_ball_top, plain._ball.global_position.y)
+				var clip: String = str((plain._actors[directe.jumper].animation as AnimationPlayer).current_animation)
+				direct_jump_clip = direct_jump_clip or clip.ends_with("Man_Jump") or plain.geste_adapte(directe.jumper)
+				if absf(directe.time - (Gestes.CATCH + 0.1)) < STEP * 0.6:
+					direct_caught = hands(plain, directe.jumper) < 0.3 and plain._ball.global_position.y > 2.8
+		if kinds[index] not in ["lineout", "setpiece-win"]:
+			check(not plain.is_presenting_extended_pass(), "Sans gestes complets le match n'attend que la touche : " + str(kinds[index]))
+			check(not directe.active(), "Hors touche, rien n'est mis en scène sans gestes complets : " + str(kinds[index]))
 	check(plain_camera, "Sans gestes la caméra TV garde sa formule d'origine à chaque image")
+	var thrower_slot := -1
+	for player: Dictionary in frames[at_lineout].scene.players:
+		if str(player.id) == direct_thrower:
+			thrower_slot = int(player.slot)
+	check(thrower_slot == 1, "Direct : le talonneur (n° 2) lance : " + direct_thrower)
+	check(direct_thrower_overhead, "Direct : le talonneur tient le ballon au-dessus de la tête avant le lancer")
+	check(not direct_jumper.is_empty() and direct_jumper != direct_thrower, "Direct : un sauteur saute pour capter")
+	check(direct_peak > 0.95, "Direct : le sauteur est porté à plus de 95 cm : " + str(direct_peak))
+	check(direct_jump_clip, "Direct : le sauteur joue le saut du modèle (ou le geste adapté)")
+	check(direct_ball_top > 2.8, "Direct : le ballon lancé monte au sauteur : " + str(direct_ball_top))
+	check(direct_caught, "Direct : prise à deux mains au sommet")
+	check(direct_waited < 12.0, "Direct : la touche ne retient pas le match plus de 12 s : " + str(direct_waited))
+	print("MATCH_GESTES_DIRECT ", JSON.stringify({"lanceur": direct_thrower, "sauteur": direct_jumper, "levee_m": snappedf(direct_peak, 0.01), "ballon_haut_m": snappedf(direct_ball_top, 0.01), "attente_s": snappedf(direct_waited, 0.01)}))
+	for frame in 30:
+		plain._process(STEP)
 	for id: String in plain._actors:
-		check(is_zero_approx((plain._actors[id].model as Node3D).rotation.x), "Sans gestes aucun corps n'est incliné")
+		check(is_zero_approx((plain._actors[id].model as Node3D).rotation.x), "Sans gestes aucun corps ne reste incliné")
 	plain.queue_free()
 
 	var view = make_view(true)
@@ -107,6 +260,7 @@ func run() -> void:
 	var clock := 0.0
 	var peak := 0.0
 	var rival_peak := 0.0
+	var grip_worst := 0.0
 	var caught := false
 	var waited := 0.0
 	var maul_checked := false
@@ -132,6 +286,10 @@ func run() -> void:
 	var hold_by_kind := {}
 	var try_grounded_at := -1.0
 	var maul_drive := 0.0
+	var maul_busts_merged := 0
+	var maul_busts_worst := 0.0
+	var maul_arm_worst := 0.0
+	var maul_arm_frames := 0
 	var maul_try_follows_seen := false
 	var maul_lead := 0.0
 	var aplati_too_early := false
@@ -240,6 +398,20 @@ func run() -> void:
 			waited += STEP
 			hold_by_kind[kinds[index]] = float(hold_by_kind.get(kinds[index], 0.0)) + STEP
 		if gestes.phase in ["maul", "essai_maul"]:
+			# Liés mais pas fondus (Léo, 25/11/2026) : entre deux joueurs du ballon porté, bras et
+			# épaules au contact permis, jamais un buste ou une tête dans un autre.
+			var staged: Array = gestes.cast.keys().filter(func(id: String) -> bool: return view._actors.has(id) and str(gestes.cast[id].get("role", "")) != "walk")
+			for i in staged.size():
+				for j in range(i + 1, staged.size()):
+					var fondu := busts_overlap(view, staged[i], staged[j])
+					if fondu > BUST_OVERLAP_MAX:
+						maul_busts_merged += 1
+						maul_busts_worst = maxf(maul_busts_worst, fondu)
+					# Bras liés posés sur le corps de l'autre, pas dedans (26/11/2026).
+					var bras_dedans := maxf(arm_in_body(view, staged[i], staged[j]), arm_in_body(view, staged[j], staged[i]))
+					maul_arm_worst = maxf(maul_arm_worst, bras_dedans)
+					if bras_dedans > BUST_OVERLAP_MAX:
+						maul_arm_frames += 1
 			var center: Vector3 = gestes._frame().center
 			if last_drive_phase == gestes.phase and last_center.is_finite():
 				var moved: float = Vector2(center.x - last_center.x, center.z - last_center.z).length()
@@ -311,6 +483,10 @@ func run() -> void:
 				rival_peak = maxf(rival_peak, lift(view, rival, bases))
 			if absf(gestes.time - (Gestes.CATCH + 0.1)) < STEP * 0.6:
 				caught = hands(view, gestes.jumper) < 0.3 and view._ball.global_position.y > 2.8
+			for id: String in gestes.cast:
+				var member: Dictionary = gestes.cast[id]
+				if member.role in ["lift_front", "lift_back"] and not str(gestes.jumpers[member.team]).is_empty():
+					grip_worst = maxf(grip_worst, grip_overlap(view, id, gestes.jumpers[member.team]))
 		if gestes.phase == "maul" and gestes.done and not maul_checked:
 			maul_checked = true
 			maul_drive = float(gestes.drive)
@@ -358,6 +534,8 @@ func run() -> void:
 	print("MATCH_GESTES_PACE ", JSON.stringify({"visible_peak_m_s": snappedf(fastest, 0.01), "by_phase": pace_by_phase, "fast_steps_off_screen": hidden_jumps, "cuts": cut_frames, "per_player": peaks}))
 	check(winner_jumper == gestes.jumpers[0] or winner_jumper == gestes.jumpers[1], "Le sauteur appartient à un bloc de saut")
 	check(peak > 0.95, "Le sauteur est porté à plus de 95 cm : " + str(peak))
+	check(grip_worst <= GRIP_OVERLAP_MAX, "Les porteurs tiennent les cuisses du sauteur sans que leurs bras y entrent : %.3f m (%.2f m au plus)" % [grip_worst, GRIP_OVERLAP_MAX])
+	print("MATCH_GESTES_PRISE ", JSON.stringify({"bras_dans_cuisses_m": snappedf(grip_worst, 0.001)}))
 	check(rival_peak > 0.4 and rival_peak < peak - 0.2, "Le bloc adverse conteste, moins haut : " + str(rival_peak))
 	check(caught, "Prise à deux mains au sommet, ballon à plus de 2,8 m")
 	check(maul_checked, "La touche conservée « ballon porté » forme un regroupement")
@@ -367,6 +545,9 @@ func run() -> void:
 	check(maul_opponents >= 1, "Au moins un adversaire est lié : c'est bien un maul")
 	check(maul_spread < 3.8, "Le regroupement reste compact : " + str(maul_spread))
 	check(maul_pitch > 0.2, "Les liés poussent buste engagé : " + str(maul_pitch))
+	print("MATCH_GESTES_MAUL_BUSTES ", JSON.stringify({"couples_images": maul_busts_merged, "pire_m": snappedf(maul_busts_worst, 0.001), "bras_pire_m": snappedf(maul_arm_worst, 0.001), "bras_couples_images": maul_arm_frames}))
+	check(maul_arm_frames <= ARMS_IN_BODY_MAX, "Ballon porté : bras posés sur le corps de l'autre, pas dedans (%d couples-images au-delà de %.2f m, pire %.3f m)" % [maul_arm_frames, BUST_OVERLAP_MAX, maul_arm_worst])
+	check(maul_busts_merged <= BUSTS_MERGED_MAX, "Ballon porté : aucun buste ni aucune tête dans un autre (%d couples-images au-delà de %.2f m, pire %.2f m)" % [maul_busts_merged, BUST_OVERLAP_MAX, maul_busts_worst])
 	check(try_checked, "L'essai prolonge le ballon porté")
 	# Lot 8 : le ballon porté avance à allure de ballon porté (pas de sprint du paquet), le porteur
 	# aplatit dans l'en-but avant la fin du plan (la régie n'attend un geste que ECHEANCE_GESTE s par
@@ -387,7 +568,8 @@ func run() -> void:
 	check(waited > 6.0, "Le match attend la fin des gestes : " + str(waited))
 	check(kinds[index] == kinds[frames.size() - 1] and not gestes.active() and gestes.cast.is_empty(), "La scène suivante libère tous les joueurs")
 	check(not zoom_before_geste and geste_started_at > 0.0 and is_equal_approx(zoom_started_at, geste_started_at), "Le recadrage commence avec le geste : %s / %s" % [zoom_started_at, geste_started_at])
-	check(smallest_in.touche < 42.0 and smallest_in.maul < 27.0 and smallest_in.essai_maul < 34.0, "La caméra TV se rapproche pendant chaque geste : " + str(smallest_in))
+	# Seuils relatifs à la hauteur visible de base (42, 27 et 34 m pour 30 m jusqu'au 19 novembre 2026 au soir).
+	check(smallest_in.touche < View.TV_TAILLE * 1.4 and smallest_in.maul < View.TV_TAILLE * 0.9 and smallest_in.essai_maul < View.TV_TAILLE * 1.13, "La caméra TV se rapproche pendant chaque geste : " + str(smallest_in))
 	check(smallest >= Gestes.FRAME_MIN.tv - 0.001, "Jamais plus près que le minimum prévu : " + str(smallest))
 	check(size_step < 0.06, "Rapprochement progressif, sans coupe : %.4f par image" % size_step)
 	check(yaw_step < 0.02, "Pivot lent, sans rotation rapide : %.4f rad par image" % yaw_step)
@@ -448,7 +630,9 @@ func run() -> void:
 	check(camera_plain(view, ACTION_OFFSET, View.ACTION_TAILLE), "Caméra action d'origine hors geste")
 	view.apply_frame(live(frames, at_lineout))
 	for frame in int(ceil(Gestes.FRAME_IN / STEP)) + 2: view._process(STEP)
-	check(gestes.zoom == 1.0 and camera.size < View.ACTION_TAILLE and camera.global_basis.is_equal_approx(Basis.looking_at(-ACTION_OFFSET, Vector3.UP)), "Caméra action : rapprochée, angle inchangé : " + str(camera.size))
+	# 19 novembre 2026 (nuit) : cadrage de base du contact resserré à 12 m ; l'alignement (14,5 m de
+	# profondeur) peut le remplir : le geste ne l'élargit jamais (au plus la taille de base).
+	check(gestes.zoom == 1.0 and camera.size <= View.ACTION_TAILLE + 0.01 and camera.global_basis.is_equal_approx(Basis.looking_at(-view.offset_suivi(ACTION_OFFSET, view._camera_focus.z), Vector3.UP)), "Caméra action : rapprochée, angle inchangé : " + str(camera.size))
 	print("MATCH_GESTES_ACTION_TOUCHE_SIZE ", camera.size)
 	view.set_camera("tactical")
 	check(gestes.zoom == 0.0, "Vue tactique : aucun recadrage")

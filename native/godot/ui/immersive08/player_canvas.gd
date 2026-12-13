@@ -1,7 +1,12 @@
 extends RefCounted
+## Fiche joueur complète (design/ux/08-fiche-joueur.md, maquette validée du 19/11/2026) : barre de retour et de
+## précédent / suivant, bandeau d'identité, onglets ; la Vue d'ensemble montre les 36 attributs au barème de la charte.
+## Sources : effectif (« squad »), piste du marché (« market »), Espoir du centre (« academy ») ; toute valeur vient du
+## joueur projeté, une donnée absente est omise.
 const C = preload("res://ui/immersive08/components.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Tactics = preload("res://ui/immersive08/tactics_canvas.gd")
@@ -13,6 +18,32 @@ const Academy = preload("res://ui/immersive08/academy_canvas.gd")
 const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Roster = preload("res://ui/immersive08/squad_canvas.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
+const Charte = preload("res://ui/charte.gd")
+const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const Commune = preload("res://ui/immersive08/fiche_commune.gd")
+const Identity = preload("res://ui/player_identity.gd")
+const Link = preload("res://ui/entity_link.gd")
+const Observation = preload("res://ui/player_observation.gd")
+const Sort = preload("res://ui/recruitment_sort.gd")
+const Sales = preload("res://ui/player_sales_view.gd")
+const FicheCharge = preload("res://ui/immersive08/fiche_charge.gd")
+const FicheRoles = preload("res://ui/immersive08/fiche_roles.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const TempsJeu = preload("res://ui/immersive08/fiche_temps_jeu.gd")
+const Progression = preload("res://ui/immersive08/progression_fiche.gd")
+const AgentJoueur = preload("res://ui/agent_joueur.gd")
+const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
+const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
+const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
+
+## Onglets : [index d'état, libellé]. L'index 1 (ancien onglet Attributs) n'existe plus : ses 36 attributs sont en
+## première page ; un état resté sur 1 ouvre la Vue d'ensemble.
+const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [5, "Repères"], [6, "Blessures"]]
+const HAUTEUR := 1296
+const HAUT := 332
+const GAUCHE := 1420
+const DROITE_X := 1440
+const DROITE := 808
 
 class ConditionDial extends Control:
 	var condition := 0.0
@@ -25,214 +56,663 @@ class ConditionDial extends Control:
 		if condition > 0:
 			draw_arc(size * .5, radius, -PI * .5, -PI * .5 + TAU * condition / 100.0, 64, ink, width, true)
 
-class PositionPitch extends Control:
-	const MARKS = [Vector2(.25,.14), Vector2(.5,.14), Vector2(.75,.14), Vector2(.38,.27), Vector2(.62,.27),
-		Vector2(.25,.40), Vector2(.75,.40), Vector2(.5,.40), Vector2(.4,.53), Vector2(.6,.62),
-		Vector2(.12,.75), Vector2(.36,.75), Vector2(.64,.75), Vector2(.88,.75), Vector2(.5,.88)]
-	var primary_numbers: Array[int] = []
-	var secondary_numbers: Array[int] = []
+## Courbe des notes de match de la saison (notes enregistrées, 1 à 10), moyenne en pointillé.
+class NoteCurve extends Control:
+	var notes: Array[float] = []
+	var etiquettes: Array[String] = []
+	var moyenne := 6.5
+	var ink := Charte.CLUB_TRAIT
 
-	func _point(x: float, y: float) -> Vector2:
-		var margin := lerpf(.12,.025,y)
-		return Vector2(lerpf(margin,1.0-margin,x)*size.x,lerpf(.05,.95,y)*size.y)
+	func _y(valeur: float, bas: float, haut: float) -> float:
+		var top := float(C.px(26))
+		var bottom := size.y - C.px(34)
+		return lerpf(bottom, top, inverse_lerp(bas, haut, valeur))
 
 	func _draw() -> void:
-		var factor := size.x/432.0
-		var stroke := maxf(1.0,factor)
-		var outline := PackedVector2Array([_point(0,0),_point(1,0),_point(1,1),_point(0,1)])
-		draw_colored_polygon(outline,Color("14452e"))
-		outline.append(outline[0])
-		draw_polyline(outline,Color(C.IVORY,.85),stroke*1.5,true)
-		for row in [.13,.32,.50,.68,.87]:
-			draw_line(_point(0,row),_point(1,row),Color(C.IVORY,.48),stroke,true)
-		for row in [.23,.42,.58,.77]:
-			for segment in 12:
-				draw_line(_point(segment/12.0,row),_point((segment+.46)/12.0,row),Color(C.IVORY,.37),stroke,true)
-		for end in [0.0,1.0]:
-			var inside := .13 if end==0.0 else .87
-			for side in [.445,.555]: draw_line(_point(side,end),_point(side,inside),C.IVORY,stroke,true)
-			draw_line(_point(.445,lerpf(end,inside,.52)),_point(.555,lerpf(end,inside,.52)),C.IVORY,stroke,true)
-		for index in MARKS.size():
-			var mark: Vector2 = MARKS[index]
-			var center := _point(mark.x,mark.y)
-			if index+1 not in primary_numbers and index+1 not in secondary_numbers:
-				draw_circle(center,8*factor,C.IVORY,true,-1,true)
-				continue
-			var ink: Color = C.MINT if index+1 in primary_numbers else C.GOLD
-			for radius in [46,34,23]: draw_circle(center,radius*factor,Color(ink,.10),true,-1,true)
-			draw_circle(center,15*factor,ink,true,-1,true)
-			var number := str(index+1)
-			var font := C.font(700)
-			var font_size := maxi(10,roundi(20*factor))
-			var width := font.get_string_size(number,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-			draw_string(font,center+Vector2(-width/2.0,6*factor),number,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,C.BG)
+		if notes.is_empty(): return
+		var font := C.font(600)
+		var pixels := maxi(12, C.px(18))
+		var bas := clampf(floorf(minf(notes.min(), moyenne) - .5), 1.0, 9.0)
+		var haut := clampf(ceilf(maxf(notes.max(), moyenne) + .5), bas + 1.0, 10.0)
+		var left := float(C.px(64))
+		var right := size.x - C.px(24)
+		for valeur: float in [haut, (haut + bas) / 2.0, bas]:
+			var y := _y(valeur, bas, haut)
+			draw_string(font, Vector2(0, y + pixels * .35), ("%.1f" % valeur).replace(".", ","), HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, Charte.IVOIRE_2)
+			draw_line(Vector2(left, y), Vector2(right, y), Color(Charte.FILET, .7), 1.0)
+		var ya := _y(moyenne, bas, haut)
+		draw_dashed_line(Vector2(left, ya), Vector2(right, ya), Color(Charte.IVOIRE_2, .8), maxf(1.0, C.px(1.5)), C.px(8))
+		draw_string(font, Vector2(left + C.px(8), ya + pixels + C.px(2)), "moyenne " + ("%.1f" % moyenne).replace(".", ","), HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, Charte.IVOIRE_2)
+		var points := PackedVector2Array()
+		for i in notes.size():
+			var fraction := float(i) / (notes.size() - 1) if notes.size() > 1 else .5
+			points.append(Vector2(lerpf(left + C.px(40), right - C.px(20), fraction), _y(notes[i], bas, haut)))
+		if points.size() > 1: draw_polyline(points, ink, maxf(1.5, C.px(3)), true)
+		for i in points.size():
+			draw_circle(points[i], maxf(3.0, C.px(6)), ink, true, -1, true)
+			var texte := ("%.1f" % notes[i]).replace(".", ",")
+			var largeur := font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+			draw_string(font, points[i] + Vector2(-largeur / 2.0, -C.px(12)), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, Charte.IVOIRE)
+			var mot := etiquettes[i] if i < etiquettes.size() else ""
+			var large := font.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+			draw_string(font, Vector2(points[i].x - large / 2.0, size.y - C.px(6)), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, Charte.IVOIRE_2)
 
-static func build(app:Control,player:Dictionary) -> Control:
-	var page:=Control.new();page.name="ImmersivePlayerFull";page.custom_minimum_size=Vector2(2248,1236)*C.density;C.fill(page,true)
-	var hero:=D.panel(page,Rect2(0,0,2248,350),"","","","FullPlayerHero")
+static func build(app:Control,player:Dictionary,source:String="squad") -> Control:
+	var page:=Control.new();page.name="ImmersivePlayerFull";page.custom_minimum_size=Vector2(2248,HAUTEUR)*C.density;C.fill(page,true)
+	page.set_meta("player_id",str(player.get("id","")))
+	page.set_meta("fiche_source",source)
+	# Charge individuelle : sous-page de la fiche (jamais une fenêtre), avec retour et historique.
+	if source=="squad" and FicheCharge.active(app,player):
+		FicheCharge.build(app,page,player)
+		return page
+	player = Commune.completer(app,player,source)
+	var detailed := Commune.valeurs(player,source)
+	_barre(page,app,player,source)
+	_bandeau(page,app,player,source)
+	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"]] if source=="academy" else [[0,"Vue d’ensemble"]])
+	var active:=int(app.management_ui.get("immersive_player_tab",0))
+	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
+	for k in onglets.size():
+		var index:int=onglets[k][0]
+		_onglet(page,app,Rect2(k*236,276,224,44),str(onglets[k][1]),index,active==index)
+	var top := HAUT
+	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
+	if C.dense() and active in [0,4]: page.custom_minimum_size.y = 1250 * C.density
+	match active:
+		0:
+			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
+			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,HAUTEUR-top-446-50),"","","","PlayerPositionsCard"),app,player,source)
+			if source=="market":
+				_recrutement(D.panel(page,Rect2(DROITE_X,top,DROITE,500),"","","","PlayerRecruitmentCard"),app,player)
+				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
+			else:
+				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
+				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
+				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
+				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
+		2:
+			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
+			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
+			_history(D.panel(page,Rect2(0,top+554,1670,360),"HISTORIQUE DES MATCHS","calendar","","PlayerMatchHistory"),app,player)
+			_health(D.panel(page,Rect2(1686,top,562,520),"DISPONIBILITÉ","heart"),app,player)
+			_selection(D.panel(page,Rect2(1686,top+536,562,270),"SÉLECTION","flag","","PlayerSelectionNotes"),app,player)
+		3:
+			_contrat_temps_jeu(page,app,player,top)
+		4 when source=="squad" and not Progression.valeurs(player).is_empty():
+			# Progression par qualité (idée FM27 n° 14) : courbe 12 mois du relevé mensuel, grille des 36 qualités à cocher.
+			Progression.construire(page,app,player,top)
+		4:
+			_development(D.panel(page,Rect2(0,top,1670,560),"DÉVELOPPEMENT ET PROGRESSION","school","","PlayerDevelopmentCard"),app,player,source)
+			var poste := BanqueImages.poste(str(player.get("pos", "")))
+			D.photo(page,poste if not poste.is_empty() else "academy-player",Rect2(1686,top,562,560))
+		5:
+			_contexts(D.panel(page,Rect2(0,top,1498,806),"LE JOUEUR DANS LE GROUPE","people","","FullPlayerContexts"),app,player)
+			_sources(D.panel(page,Rect2(1514,top,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)
+			D.photo(page,"scouting",Rect2(1514,top+536,734,270))
+		6:
+			# Planche anatomique (choix 28 C de Léo, 07/12/2026) : blessures reliées au corps, reprise à droite.
+			FicheBlessures.construire(D.panel(page,Rect2(0,top,1670,HAUTEUR-top-50),"BLESSURES","heart","","PlayerInjuryHistory"),app,player)
+			FicheBlessures.colonne(page,app,player,Rect2(1686,top,562,HAUTEUR-top-50))
+	# Plus de pied « nom · 18 / 36 · tri » (04/12/2026) : il répétait la ligne de navigation de l'en-tête et passait sous
+	# « Espace Continuer » à 1280 × 720.
+	return page
+
+## Anton droite (jeton Charte.TITRE_FICHE) : nom, numéro, niveau, potentiel et titres de blocs de la fiche.
+static func _anton(label: Label) -> Label:
+	label.add_theme_font_override("font", Charte.TITRE_FICHE)
+	return label
+
+## Titre de carte en capitales Anton, badge à droite, filet dessous (gabarit de la maquette).
+static func _titre(card: Panel, titre: String, badge: String = "") -> void:
+	var largeur := card.size.x / C.density
+	_anton(D.text(card,24,40,titre,26,Charte.IVOIRE,800,largeur*.5)).name = "CardTitle"
+	if not badge.is_empty(): D.text(card,largeur-24,38,badge,17,Charte.IVOIRE_2,700,largeur*.45,HORIZONTAL_ALIGNMENT_RIGHT)
+	D.line(card,Vector2(20,56),Vector2(largeur-20,56),Color(Charte.FILET,.9))
+
+## Touche de clavier dessinée (« Échap », « Maj ← → ») ; renvoie sa largeur en unités.
+static func _touche(parent: Control, x: float, ligne: float, texte: String) -> float:
+	var police := C.font(700)
+	var largeur := police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(17))).x/C.density+20
+	D.rect(parent,Rect2(x,ligne-22,largeur,30),Charte.PANNEAU_3,3)
+	D.text(parent,x+10,ligne-1,texte,17,Charte.IVOIRE_2,700,largeur-12)
+	return largeur
+
+## Largeur (unités) d'un texte de lien en DM Sans 500.
+static func _largeur(texte: String, taille: int) -> float:
+	return Charte.texte_moyen().get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(taille))).x/C.density + 12
+
+## Lien texte (« ← Retour… », « Comparer → ») : bouton plat en DM Sans, focus visible ; largeur 0 = celle du texte.
+static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable, id: String, taille: int = 21) -> Button:
+	if zone.size.x <= 0: zone.size.x = _largeur(texte,taille)
+	var bouton := Link.styled_button(parent,zone,texte,taille,Charte.IVOIRE,id)
+	bouton.add_theme_font_override("font",Charte.texte_moyen())
+	bouton.pressed.connect(action)
+	bouton.tooltip_text = texte
+	return bouton
+
+static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
+	var mentorat := str(app.management_ui.get("retour_mentorat","")) == str(player.get("id",""))
+	var libelle: String = "Retour au Mentorat" if mentorat else Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
+	var x := barre_retour(page,libelle,func():
+		app.set_meta("immersive08_full_player",false)
+		app.management_ui.erase("fiche_joueur")
+		if mentorat:
+			app.management_ui.erase("retour_mentorat")
+			load("res://ui/immersive08/club_pages.gd").ouvrir(app,"mentorat")
+		else: app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
+	var ids: Array[String] = Commune.liste(app,source)
+	var id := str(player.get("id",""))
+	barre_voisins(page,x,ids,id,Commune.libelle_liste(app,source),
+		func(cible: String) -> String: return str((Commune.trouver(app,cible,source).get("joueur",{}) as Dictionary).get("name","")),
+		func(cible: String): _ouvrir(app,cible,source),"Joueur")
+	var reserve := 0.0
+	if source == "squad":
+		var note := "Ma note →"
+		var largeur_note := _largeur(note,21)
+		_lien(page,Rect2(2248-largeur_note,4,largeur_note,38),note,func():Notes.open(app,str(player.id)),"OpenPlayerCoachNote")
+		var comparer := "Comparer →"
+		var largeur_comparer := _largeur(comparer,21)
+		reserve = largeur_note + 28.0 + largeur_comparer + 28.0
+		# Comparateur pleine page : cette fiche rejoint la mémoire (trois joueurs au plus) puis l'écran s'ouvre.
+		_lien(page,Rect2(2248-largeur_note-28-largeur_comparer,4,largeur_comparer,38),comparer,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,str(player.id)),"FullPlayerCompare")
+	elif source == "market":
+		# Piste de la relève : son dossier (Profil, Observation, Contrat, Ton effectif) reste à un clic depuis la fiche.
+		var vivier: Dictionary = (app.model.get("clubLife",{}) as Dictionary).get("regenScouting",{}) if app.model.get("clubLife") is Dictionary else {}
+		var source_dossier := ""
+		for cle in ["candidates","shortlist"]:
+			for p: Variant in (vivier.get(cle,[]) if vivier.get(cle) is Array else []):
+				if source_dossier.is_empty() and p is Dictionary and str(p.get("playerId",p.get("id",""))) == id and str(p.get("name","")) != "": source_dossier = "regen-" + cle
+		if not source_dossier.is_empty():
+			# Pastille commune (icône dossier + un mot, jamais un lien à flèche : charte) ; la commande garde le nom FicheDossierPiste.
+			var largeur_dossier: float = Pieces.largeur_pastille("Dossier","folder")
+			# Écartée de la barre de défilement (24 px de marge à droite, comme une colonne de liste).
+			var marge_droite := 24.0
+			reserve = largeur_dossier + 28.0 + marge_droite
+			Pieces.pastille(page,2248.0-marge_droite-largeur_dossier,2,"Dossier","folder","FicheDossierPisteForme","",Charte.IVOIRE,Charte.PANNEAU_3)
+			var forme := page.get_node("FicheDossierPisteForme") as Control
+			# Icône du dossier agrandie (28 px de conception, 14 px à 1280) dans la même pilule : le mot ne bouge pas.
+			for icone: Node in forme.get_children():
+				if icone is TextureRect: D.place(icone as TextureRect, Rect2(5, 3, 28, 28))
+			var vers_dossier := Pieces.rendre_cliquable(forme,Vector2(largeur_dossier,34),func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app,source_dossier,id),"FicheDossierPiste","Dossier de la piste","Dossier de la piste",Charte.RAYON_PILULE)
+			vers_dossier.tooltip_text = "Dossier de la piste"
+			# Petite fenêtre : zone cliquable portée à 24 px (le dessin de la pastille ne bouge pas).
+			vers_dossier.set_meta("cible_posee", true)
+			C.cible(vers_dossier)
+		# Comparateur (maquette A du 07/12/2026) : la piste rejoint la mémoire, l'écran Comparateur s'ouvre.
+		var comparer_piste := "Comparer →"
+		var largeur_piste := _largeur(comparer_piste,21)
+		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
+		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
+		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
+	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
+	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
+	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
+	if not affaire.is_empty():
+		var mot := "Affaire · " + str(affaire.get("etapeLibelle", "en cours"))
+		var largeur_pastille: float = Pieces.largeur_pastille(mot, "mail")
+		Pieces.pastille(page,2248.0-reserve-largeur_pastille,2,mot,"mail","FicheAffaireTransfert","",Pieces.ORANGE,Charte.PANNEAU_3,func(): Transfert.ouvrir_affaire(app,affaire,Transfert.origine(app)))
+
+## « ← Retour… » et sa touche, en tête d'une fiche (joueur ou staff) ; renvoie l'abscisse libre à sa droite.
+static func barre_retour(page: Control, libelle: String, action: Callable, id_retour: String) -> float:
+	var retour := _lien(page,Rect2(0,4,0,38),"← "+libelle,action,id_retour)
+	retour.tooltip_text = retour.text.trim_prefix("← ") + " · Échap"
+	var x := retour.size.x/C.density + 8
+	return x + _touche(page,x,32,"Échap") + 36
+
+## « ‹ précédent · 3 / 36 · liste · suivant › » : voisins de la liste d'origine, nommés, avec Maj ← →.
+static func barre_voisins(page: Control, x: float, ids: Array[String], id: String, liste: String, nom_de: Callable, ouvrir: Callable, genre: String) -> void:
+	var rang := ids.find(id)
+	var precedent := ids[rang-1] if rang > 0 else ""
+	var suivant := ids[rang+1] if rang >= 0 and rang < ids.size()-1 else ""
+	var voisin := func(cible: String, sens: String, debut: float, nom: String) -> float:
+		var texte := sens if cible.is_empty() else (("‹ " + str(nom_de.call(cible))) if sens=="‹" else (str(nom_de.call(cible)) + " ›"))
+		var bouton := _lien(page,Rect2(debut,4,0,38),texte,func(): ouvrir.call(cible),nom,20)
+		bouton.disabled = cible.is_empty()
+		bouton.tooltip_text = (genre + (" précédent" if sens=="‹" else " suivant")) + (" · Maj+" + ("←" if sens=="‹" else "→") if not cible.is_empty() else " · début de la liste" if sens=="‹" else " · fin de la liste")
+		return bouton.size.x/C.density
+	x += voisin.call(precedent,"‹",x,"FichePrecedent") + 10
+	var rang_texte := ("%d / %d · %s" % [rang+1,ids.size(),liste]) if rang >= 0 else liste
+	var position := D.text(page,x,32,rang_texte,19,Charte.IVOIRE_2,500,_largeur(rang_texte,19),HORIZONTAL_ALIGNMENT_LEFT,true)
+	position.name = "FicheRangListe"
+	x += _largeur(rang_texte,19) + 10
+	x += voisin.call(suivant,"›",x,"FicheSuivant") + 8
+	_touche(page,x,32,"Maj ← →")
+
+## Joueur voisin de la liste d'origine (Maj+← / Maj+→) : même historique que tout lien joueur.
+static func _ouvrir(app: Control, id: String, source: String) -> void:
+	if id.is_empty(): return
+	var kind: String = {"squad":"player","market":"market","academy":"academy"}.get(source,"player")
+	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
+
+static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var portrait: TextureRect
 	if not str(player.get("id","")).is_empty():
-		portrait = G.portrait(int(player.get("portraitIndex",0)),0,player)
+		portrait = G.portrait(int(player.get("portraitIndex",0)),C.px(210),player)
 	else:
 		portrait = C.photo("player-hero",Vector2.ZERO,false)
 		portrait.tooltip_text = "Portrait du joueur"
-	hero.add_child(portrait)
-	# Le portrait occupe aussi la marge à gauche des onglets.
-	D.place(portrait,Rect2(1,1,469,429))
-	hero.tooltip_text = portrait.tooltip_text
+	var hero := cadre_bandeau(page,portrait,"FullPlayerHero")
 	var shirt_number: Variant = player.get("shirtNumber")
 	var number := G.n(shirt_number) if shirt_number != null else "—"
-	var shirt := _slanted_badge(hero,Rect2(510,41,140,102),Color("102724"),Color(C.IVORY,.78))
+	var shirt := _anton(D.text(hero,212,196,number,120,Color(Charte.IVOIRE,.16),800,120))
+	shirt.name="FullPlayerNumber"
 	shirt.mouse_filter = Control.MOUSE_FILTER_PASS
 	shirt.tooltip_text = "Numéro sur la feuille de match" if shirt_number != null else "Aucun numéro sur la feuille de match"
-	ClubUI.italic(D.text(shirt,70,82,number,82,C.IVORY,800,110,HORIZONTAL_ALIGNMENT_CENTER),800).name="FullPlayerNumber"
-	var heading:=ClubUI.italic(D.text(hero,668,123,str(player.name).to_upper(),88,C.IVORY,800,1030),800)
-	heading.name="ProfilePlayerName"
-	D.text(hero,671,180,Roster.primary_caption(player).to_upper(),39,C.GOLD,700,1020)
-	var facts: Dictionary = player.get("playerFacts", {})
-	D.text(hero,671,231 if facts.is_empty() else 217,G.n(player.get("age","—"))+" ans  ·  Saison "+G.season_label(app.model.meta.get("season",1)),31 if facts.is_empty() else 28,C.IVORY,500,1020)
+	titre_bandeau(hero,"FICHE JOUEUR · "+Roster.primary_caption(player).to_upper(),str(player.name).to_upper(),"FullPlayerKicker","ProfilePlayerName")
+	var facts: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
+	var identite: HBoxContainer
 	if not facts.is_empty():
-		var identity := preload("res://ui/player_identity.gd").row(facts,22,C.IVORY,app)
-		hero.add_child(identity)
-		D.place(identity,Rect2(671,228,1010,30))
+		identite = Identity.row(facts,22,Charte.IVOIRE_2,app)
+	else:
+		identite = C.h(7)
+		identite.name = "PlayerIdentityFacts"
+	var age := C.label(G.n(player.get("age","—"))+" ans",22,Charte.IVOIRE_2)
+	age.name = "PlayerAgeFact"
+	identite.add_child(age)
+	# Ordre de la maquette : drapeau, pays, âge, taille, poids, sélections.
+	var origine := identite.get_node_or_null("PlayerOriginFact")
+	if origine != null:
+		var point := C.label("·",22,Charte.IVOIRE_2)
+		identite.add_child(point)
+		identite.move_child(point,origine.get_index()+1)
+		identite.move_child(age,origine.get_index()+2)
+		var pays := origine as Label
+		pays.add_theme_color_override("font_color",Charte.IVOIRE)
+	# Agent du joueur (agents nommés, ui/agent_joueur.gd) : « Agent : <nom> », clic = sa petite fenêtre.
+	var agent := AgentJoueur.de_joueur(app, str(player.get("id","")))
+	if not agent.is_empty():
+		identite.add_child(C.label("·",22,Charte.IVOIRE_2))
+		identite.add_child(AgentJoueur.visage(agent,30,"PlayerAgentFace"))
+		var lien := Button.new()
+		lien.name = "PlayerAgentLink"
+		lien.text = "Agent : " + str(agent.get("nom",""))
+		lien.tooltip_text = str(agent.get("agence",""))
+		lien.flat = true
+		lien.focus_mode = Control.FOCUS_ALL
+		lien.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		lien.add_theme_font_override("font",C.font(700))
+		lien.add_theme_font_size_override("font_size",maxi(12,C.px(22)))
+		for etat in ["font_color","font_focus_color"]: lien.add_theme_color_override(etat,Pastilles.BLEU)
+		lien.add_theme_color_override("font_hover_color",Charte.IVOIRE)
+		var plat := C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0)
+		for etat in ["normal","hover","pressed","focus"]: lien.add_theme_stylebox_override(etat,plat)
+		var ag := str(agent.get("id",""))
+		var pid := str(player.get("id",""))
+		var ligne := AgentJoueur.ligne_de(player,"effectif" if source == "squad" else "marche" if source == "market" else "club")
+		lien.pressed.connect(func(): AgentJoueur.ouvrir(app,page,ag,pid,ligne))
+		identite.add_child(lien)
+	hero.add_child(identite)
+	D.place(identite,Rect2(300,106,1220,34))
+	var autres := Roster.secondary_tooltip(player,app.model)
+	if autres != "—":
+		var noms: Array[String] = []
+		for ligne: String in autres.split("\n"): noms.append(ligne.get_slice(" · ",1))
+		if not C.dense():
+			D.text(hero,300,166,"Autres postes : "+", ".join(noms),19,Charte.IVOIRE_2,500,1220,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerOtherRoles"
+		else:
+			# Petite fenêtre (plancher de 12 px) : pas de place entre l'identité et le verdict ; les autres postes suivent
+			# le poste principal sur la ligne du haut, jusqu'au filet du Niveau (04/12/2026).
+			var haut := hero.get_node("FullPlayerKicker") as Label
+			var debut := 300.0 + haut.get_theme_font("font").get_string_size(haut.text,HORIZONTAL_ALIGNMENT_LEFT,-1,haut.get_theme_font_size("font_size")).x/C.density + 4.0
+			D.text(hero,debut,36,"· AUTRES POSTES : "+", ".join(noms).to_upper(),17,Charte.IVOIRE_2,700,1580.0-debut).name = "PlayerOtherRoles"
+	_verdict(hero,app,player,source)
+	# Niveau et potentiel, à droite du bandeau.
+	D.line(hero,Vector2(1600,22),Vector2(1601,188),Color(Charte.FILET,.9))
+	# Notation façon FM (planche 24/11) : estimation du staff, lettre relative à notre effectif + palier vague ;
+	# potentiel en lettre + phrase. Aucun chiffre du moteur.
+	# Convoqué ouvert depuis la feuille de la sélection : lettres relatives aux convoqués, comme son maillot et sa mini-fiche
+	# (04/12/2026) ; puis la référence du club est rétablie pour le reste de l'écran.
+	var note := Notation.resume(_notation(app,source),player,Commune.notre_joueur(source))
+	if source=="selection": Notation.reference_effectif(app.model)
+	D.text(hero,1640,40,"NIVEAU",17,Charte.IVOIRE_2,700,200)
+	# Staff pas sûr (qualités en fourchette) : pastille double, la même que « son rôle ».
+	Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
+	var lettre_l := Notation.largeur_note(note.niveau_note,64)
+	# Tendance du Niveau sur 12 mois, à côté du titre, comme dans l'Effectif et la Formation.
+	if source=="squad" or source=="academy":
+		var Tendances: Script = load("res://ui/fleches_progression.gd")
+		var fl_niveau: Dictionary = Tendances.donnees(app,player).get("niveau",{})
+		if not fl_niveau.is_empty(): Tendances.poser(app,hero,Rect2(1712,20,44,28),int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
+	Notation.poser_palier(hero,1640+lettre_l+14,88,note.palier,19,1950-(1640+lettre_l+14),"PlayerPalier")
+	D.text(hero,1966,40,"POTENTIEL",17,Charte.IVOIRE_2,700,200)
+	var lettre_p := Notation.pastille(hero,1966,88,int(note.potentiel),64,"PlayerGlobalPotential")
+	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
+	phrase.name = "PlayerPotentielPhrase"
+	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	phrase.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	phrase.size.y *= 2.1
+	phrase.position.y -= phrase.size.y * 0.25
+	var dispo := Commune.disponibilite(app,player,source)
+	var etat := "Disponible" if dispo.etat == "apte" else str(dispo.texte)
+	D.text(hero,1640,150,etat,20,dispo.couleur,600,580,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerHeroAvailability"
+	if facts.get("listeElite", false):
+		var liste := D.text(hero,1640,182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
+		liste.name = "PlayerHeroListeElite"
+		liste.mouse_filter = Control.MOUSE_FILTER_PASS
+		liste.tooltip_text = "Liste élite du XV de France (protocole Fédération-Ligue) : au moins 2 repos sur 8 matchs de club."
+
+## Panneau du bandeau d'identité (joueur ou staff), portrait à gauche.
+static func cadre_bandeau(page: Control, portrait: Control, id: String) -> Panel:
+	var hero := D.panel(page,Rect2(0,52,2248,210),"","","",id)
+	hero.clip_contents = true
+	hero.add_child(portrait)
+	D.place(portrait,Rect2(1,1,208,208))
+	return hero
+
+## Surtitre et nom en Anton du bandeau d'identité ; renvoie le nom.
+static func titre_bandeau(hero: Panel, surtitre: String, nom: String, id_surtitre: String, id_nom: String) -> Label:
+	D.text(hero,300,36,surtitre,17,Charte.IVOIRE_2,700,1200).name = id_surtitre
+	var heading := _anton(D.text(hero,298,92,nom,52,Charte.IVOIRE,800,1220))
+	heading.name = id_nom
+	return heading
+
+## Verdict en une ligne : statut de feuille · condition · contrat (le contrat ouvre l'onglet Contrat).
+static func _verdict(hero: Panel, app: Control, player: Dictionary, source: String) -> void:
+	var morceaux: Array[String] = []
+	var statut := Commune.statut_feuille(player,source)
+	if not statut.is_empty(): morceaux.append(statut.left(1).to_upper()+statut.substr(1))
+	var forme: Variant = Commune.condition(player)
+	if forme != null: morceaux.append("%d %%" % roundi(float(forme)))
+	var fin := Commune.echeance(app,player)
+	ligne_verdict(hero,Charte.club_trait(app.accent)," · ".join(morceaux),"contrat jusqu’en "+fin if source == "squad" and fin != "—" else "",func():
+		app.management_ui.immersive_player_tab = 3
+		app._render()
+		ClubUI.focus(app,"FullPlayerTab3"),["PlayerVerdict","PlayerVerdictContract","PlayerVerdictPoint"])
+
+## Ligne de verdict du bandeau (trait du club, texte, lien facultatif) ; `ids` : [ligne, lien, point].
+static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_texte: String, action: Callable, ids: Array) -> void:
+	D.rect(hero,Rect2(300,178,6,30),trait_club,0)
+	var ligne := D.text(hero,322,202,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
+	ligne.name = ids[0]
+	if not lien_texte.is_empty():
+		var police := C.BODY
+		var corps_verdict := maxi(C.plancher,C.px(22))
+		var fin_texte := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density if not texte.is_empty() else 0.0)
+		var x := fin_texte + (18.0 if not texte.is_empty() else 0.0)
+		var lien := _lien(hero,Rect2(x,172,0,36),lien_texte,action,ids[1],21)
+		lien.tooltip_text = "Ouvrir le contrat et la prolongation"
+		# Même ligne de base que le verdict (texte du bouton centré entre les marges de son style) : à 1280 × 720, le lien
+		# ne descend plus sous la ligne et le bas de « jusqu'en » n'est plus coupé par le bord de l'en-tête.
+		var police_lien: Font = lien.get_theme_font("font")
+		var corps_lien: int = lien.get_theme_font_size("font_size")
+		var style_lien: StyleBox = lien.get_theme_stylebox("normal")
+		var marge_haut := style_lien.get_margin(SIDE_TOP) if style_lien != null else 0.0
+		var marge_bas := style_lien.get_margin(SIDE_BOTTOM) if style_lien != null else 0.0
+		var base_locale := marge_haut + (lien.size.y - marge_haut - marge_bas - police_lien.get_height(corps_lien)) / 2.0 + police_lien.get_ascent(corps_lien)
+		lien.position.y = ligne.position.y + ligne.get_theme_font("font").get_ascent(ligne.get_theme_font_size("font_size")) - base_locale
+		# Point centré entre la fin du verdict et le début du TEXTE du lien (marge de son style comprise), même police
+		# que le verdict : « 100 % · contrat » garde deux espaces égaux à toute résolution (04/12/2026, 1280 × 720).
+		if not texte.is_empty():
+			var largeur_point := police.get_string_size("·",HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density
+			var debut_lien := x + (style_lien.get_margin(SIDE_LEFT) if style_lien != null else 0.0)/C.density
+			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,202,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
+			point.name = ids[2]
+			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+static func _onglet(page: Control, app: Control, zone: Rect2, texte: String, index: int, choisi: bool) -> void:
+	var id := "FullPlayerTab"+str(index)
+	onglet(page,zone,texte,choisi,id,func():
+		app.management_ui.immersive_player_tab=index
+		app._render()
+		ClubUI.focus(app,id))
+
+## Onglet en pilule d'une fiche (joueur ou staff).
+static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: String, action: Callable) -> void:
+	var tab := Button.new()
+	tab.name = id
+	tab.text = texte
+	tab.toggle_mode = true
+	tab.set_pressed_no_signal(choisi)
+	tab.focus_mode = Control.FOCUS_ALL
+	tab.add_theme_font_override("font",Charte.texte_moyen() if choisi else C.BODY)
+	tab.add_theme_font_size_override("font_size",maxi(12,C.px(21)))
+	for etat in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		tab.add_theme_color_override(etat,Charte.PANNEAU if choisi else Charte.IVOIRE_2)
+	# Charte finale : onglet en pilule, actif = aplat crème (texte panneau).
+	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT,Color.TRANSPARENT,Charte.RAYON_PILULE,12)
+	var survol := C.box(Charte.PANNEAU_2,Color.TRANSPARENT,Charte.RAYON_PILULE,12)
+	for etat in ["normal","pressed","hover_pressed"]: tab.add_theme_stylebox_override(etat,fond)
+	tab.add_theme_stylebox_override("hover",survol if not choisi else fond)
+	var focus := C.box(Color.TRANSPARENT,Charte.OR,Charte.RAYON_PILULE,0)
+	focus.set_border_width_all(2)
+	tab.add_theme_stylebox_override("focus",focus)
+	tab.pressed.connect(action)
+	page.add_child(tab)
+	D.place(tab,zone)
+
+static func _attributs(card: Panel, app: Control, player: Dictionary, source: String, values: Dictionary) -> void:
+	_titre(card,"ATTRIBUTS")
+	Commune.legende(card,1110,40,20)
+	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
+	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
+		var bouton := Button.new()
+		Observation.configure(bouton,app,player)
+		bouton.name = "PlayerObserveAttributes"
+		bouton.text = "Fais-le observer pour connaître ses attributs"
+		bouton.flat = true
+		bouton.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		bouton.add_theme_font_override("font",C.BODY)
+		bouton.add_theme_font_size_override("font_size",maxi(12,C.px(18)))
+		bouton.add_theme_color_override("font_color",Charte.IVOIRE)
+		bouton.add_theme_color_override("font_disabled_color",Charte.IVOIRE_3)
+		if not bouton.visible:
+			# Aucune mission possible (joueur sans dossier d'observation) : la phrase reste lisible et mène au recrutement.
+			bouton.visible = true
+			bouton.disabled = not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"})
+			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
+			bouton.tooltip_text = "Confie une mission d’observation dans Recrutement"
+		card.add_child(bouton)
+		D.place(bouton,Rect2(1120,14,280,36))
+		bouton.custom_minimum_size = Vector2.ZERO
+		bouton.size = Vector2(280,36)*C.density
+		bouton.clip_text = true
+		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	else:
+		D.text(card,1396,38,"36 ATTRIBUTS",17,Charte.IVOIRE_2,700,240,HORIZONTAL_ALIGNMENT_RIGHT)
+	var Tendances: Script = load("res://ui/fleches_progression.gd")
+	var propre := source=="squad" or source=="academy"
+	if propre and not Tendances.donnees(app,player).get("qualites",{}).is_empty(): Tendances.legende(card,300,34)
+	FicheRoles.bandes(card,Vector2(24,72),Vector2(1372,340),FicheRoles.role(str(FicheRoles.etat(app,player,values).role)))
+	Commune.grille_attributs(card,Vector2(24,72),Vector2(1372,340),values,"PlayerDetailedAttribute_",({"app":app,"joueur":player} if propre else {}).merged({"fourchettes":Commune.fourchettes(player)}))
+
+## Carte Postes et rôles : rôles des postes du joueur (note du rôle + familiarité au poste), qualités du rôle choisi,
+## terrain des 15 postes coloré par familiarité (fiche_roles.gd), puis courbe des notes de match.
+static func _postes(card: Panel, app: Control, player: Dictionary, source: String) -> void:
+	_titre(card,"POSTES ET RÔLES")
+	FicheRoles.carte(card,app,player,Commune.valeurs(player,source),_notation(app,source))
+	if source=="selection": Notation.reference_effectif(app.model)
+	# Apprendre un poste (23/11/2026) : joueurs de notre effectif seulement, à droite du titre.
+	if source != "market" and _dans_effectif(app,str(player.get("id",""))): FicheRoles.apprendre(card,app,player,card.size.x/C.density-24)
+	_courbe(card,app,player,source)
+
+## Modèle de notation des lettres de la fiche : convoqué ouvert depuis la feuille de la sélection = référence des convoqués
+## (comme son maillot et sa mini-fiche, 04/12/2026) ; sinon le club. L'appelant rétablit ensuite la référence du club.
+static func _notation(app: Control, source: String) -> Dictionary:
+	return load("res://ui/immersive08/tactics_nation.gd").notation(app) if source=="selection" else app.model
+
+static func _dans_effectif(app: Control, id: String) -> bool:
+	for p: Variant in app.model.get("squad",[]):
+		if p is Dictionary and str(p.get("id","")) == id: return true
+	return false
+
+static func _courbe(card: Panel, app: Control, player: Dictionary, source: String) -> void:
+	if source == "market": return
+	# Courbe des notes match par match (notes enregistrées de la saison, la plus ancienne à gauche).
+	var notes := NotesMatch.joueur(app.model,str(player.id))
+	var lignes: Array = notes.get("historique",[]) if notes.get("historique") is Array else []
+	var hauteur := card.size.y / C.density
+	if lignes.is_empty():
+		D.text(card,24,300,"NOTE MATCH PAR MATCH",17,Charte.IVOIRE_2,700,600)
+		D.text(card,24,344,"Aucun match noté cette saison",20,Charte.IVOIRE_3,500,1300,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerNoteCurveEmpty"
+		return
+	var choisies := lignes.slice(0,12)
+	choisies.reverse()
+	var courbe := NoteCurve.new()
+	courbe.name = "PlayerNoteCurve"
+	courbe.ink = Charte.club_trait(app.accent)
+	for ligne: Variant in choisies:
+		if not ligne is Dictionary: continue
+		courbe.notes.append(float(ligne.get("note",6.5)))
+		courbe.etiquettes.append("S"+G.n(int(ligne.get("semaine",0))+1))
+	courbe.moyenne = float(notes.get("moyenne",6.5)) if notes.get("moyenne") != null else 6.5
+	courbe.mouse_filter = Control.MOUSE_FILTER_PASS
+	var resume: Array[String] = []
+	for ligne: Variant in choisies:
+		if ligne is Dictionary: resume.append("S%s %s : %s" % [G.n(int(ligne.get("semaine",0))+1),str(ligne.get("adversaire","")),NotesMatch.texte_note(ligne.get("note"))])
+	courbe.tooltip_text = "\n".join(resume)
+	D.text(card,24,292,"NOTE MATCH PAR MATCH · %s À %s" % [courbe.etiquettes[0],courbe.etiquettes[-1]],17,Charte.IVOIRE_2,700,900)
+	card.add_child(courbe)
+	D.place(courbe,Rect2(24,300,1372,hauteur-312))
+
+## Colonne droite : condition, fatigue, plan de charge, satisfaction, blessure.
+static func _disponibilite(card: Panel, app: Control, player: Dictionary, source: String) -> void:
+	var dispo := Commune.disponibilite(app,player,source)
+	_titre(card,"DISPONIBILITÉ")
+	var forme: Variant = Commune.condition(player)
+	var y := 96.0
+	if forme != null:
+		_ligne(card,y,"Condition","%d %%" % roundi(float(forme)),Charte.IVOIRE,"PlayerConditionValue")
+		D.bar(card,Rect2(430,y-12,200,6),float(forme),Charte.V if float(forme) >= 85 else Charte.N)
+		y += 34
+	var charge: Variant = player.get("physicalLoad")
+	if charge is int or charge is float:
+		_ligne(card,y,"Fatigue",G.n(charge)+" / 100",Charte.IVOIRE,"PlayerFatigueValue")
+		D.bar(card,Rect2(430,y-12,200,6),float(charge),Charte.N)
+		y += 34
+	if source == "squad":
+		var plan: String = Training.INDIVIDUAL.get(player.get("loadPlan",""),"Non renseigné")
+		_ligne(card,y,"Plan de charge",plan,Charte.IVOIRE,"PlayerTrainingLoadPlan")
+		y += 34
+		var satisfaction: Variant = null
+		for member: Dictionary in app.model.get("clubLife",{}).get("relationships",{}).get("players",[]):
+			if member.get("id") == player.id:
+				satisfaction = member.get("score")
+				break
+		if satisfaction != null:
+			_ligne(card,y,"Satisfaction",G.n(satisfaction)+" / 100",Charte.IVOIRE,"PlayerSatisfaction")
+			y += 34
+	var etat := "aucune" if dispo.etat in ["apte","reprise"] else str(dispo.texte)
+	if dispo.etat == "reprise": etat = "en reprise"
+	_ligne(card,y,"Blessure" if dispo.etat in ["apte","reprise","blesse"] else "Disponibilité",etat,dispo.couleur if dispo.etat != "apte" else Charte.IVOIRE,"PlayerAvailability")
+	if source == "squad":
+		_lien(card,Rect2(18,246,420,38),"Régler la charge individuelle →",func():Tactics._individual(app,player),"PlayerLoad",20)
+
+static func _ligne(card: Panel, y: float, libelle: String, valeur: String, couleur: Color, id: String) -> Label:
+	var largeur := card.size.x / C.density
+	D.text(card,24,y,libelle,20,Charte.IVOIRE_2,500,400,HORIZONTAL_ALIGNMENT_LEFT,true)
+	var texte := D.text(card,largeur-24,y,valeur,20,couleur,600,largeur-460,HORIZONTAL_ALIGNMENT_RIGHT,true)
+	texte.name = id
+	return texte
+
+## Trois points forts et trois points à travailler sur les 36 attributs. `observable` : Recrutement accessible (sinon,
+## sélectionneur seul : aucune invitation à faire observer, 04/12/2026).
+static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {}, observable: bool = true) -> void:
+	_titre(card,"VALEUR","SUR 36 ATTRIBUTS")
+	var paires := Commune.points(values)
+	if values.is_empty():
+		D.text(card,24,110,"Attributs inconnus : fais-le observer." if observable else "Attributs inconnus",20,Charte.IVOIRE_3,500,700,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerValueUnknown"
+		return
+	for k in 2:
+		var x := 24.0 + k * 392
+		D.text(card,x,88,["POINTS FORTS","À TRAVAILLER"][k],16,Charte.IVOIRE_2,700,360)
+		var liste: Array = paires[k]
+		for i in liste.size():
+			var entree: Array = liste[i]
+			var y := 124.0 + i * 30
+			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,200,HORIZONTAL_ALIGNMENT_LEFT,true)
+			D.bar(card,Rect2(x+214,y-10,90,5),float(entree[2]),Charte.IVOIRE_2)
+			# Qualité encore en fourchette (option de carrière) : la fourchette, jamais la valeur exacte.
+			var plage: Variant = fourchettes.get(entree[0])
+			var texte_valeur := "%d-%d" % [int(plage.min), int(plage.max)] if plage is Dictionary else PlayerAttributes.caption(entree[2])
+			D.text(card,x+360,y,texte_valeur,20,Charte.couleur_attribut(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
+
+## Contrat en résumé (Vue d'ensemble) : salaire, échéance, prolongation, action.
+static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> void:
+	var fin: Variant = player.get("contractEnd")
+	var echeance_saison: bool = fin != null and int(fin) <= int(app.model.get("meta",{}).get("season",1))
+	_titre(card,"CONTRAT","ÉCHÉANCE CETTE SAISON" if echeance_saison else "")
+	var y := 96.0
+	if player.get("salary") is int or player.get("salary") is float:
+		_ligne(card,y,"Salaire",G.salary(player.salary),Charte.IVOIRE,"PlayerSalaryValue")
+		y += 34
+	_ligne(card,y,"Fin de contrat",Commune.echeance(app,player),Charte.IVOIRE,"PlayerContractEndValue")
+	y += 34
+	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
+	var reason := str(renewal.get("reason", ""))
+	var etat := "Disponible" if renewal.get("available",false) else (reason if not reason.is_empty() else "Non ouverte")
+	_ligne(card,y,"Prolongation",etat,Charte.IVOIRE if renewal.get("available",false) else Charte.IVOIRE_2,"PlayerRenewalState")
+	y += 34
+	var vente := Sales.short(player)
+	_ligne(card,y,"Transferts",vente if not vente.is_empty() else "Non proposé",Charte.IVOIRE if not vente.is_empty() else Charte.IVOIRE_2,"PlayerSaleShort")
+	_lien(card,Rect2(470,y+34,0,40),"Marché des transferts →",func():
+		app.management_ui.immersive_player_tab = 3
+		app._render()
+		ClubUI.focus(app,"PlayerSaleToggle","FullPlayerTab3"),"PlayerSaleOpen",20)
+	y -= 34
+	# Pilule à contour (charte §7.1) : Continuer porte l'unique aplat doré de l'écran.
+	var offer:=Kit.bouton_ivoire(card,Rect2(24,y+64,440,48),"Proposer une prolongation",func():app.SquadViews.contract(app,player,false),"OfferRenewal")
+	offer.disabled=not renewal.get("available",false) or not app._live().is_empty()
+	if not reason.is_empty(): offer.tooltip_text = reason
+
+## Piste du marché : conditions connues et actions du recrutement (suivre, observer, approcher).
+static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
+	_titre(card,"RECRUTEMENT",Sort.report_label(player).to_upper())
+	var player_id := str(player.get("id",""))
+	var y := 96.0
+	var fee: Variant = player.get("fee")
+	_ligne(card,y,"Prime d’acquisition",G.euros(fee) if fee is int or fee is float else "—",Charte.IVOIRE,"PlayerMarketFee")
+	y += 34
+	_ligne(card,y,"Salaire demandé",G.salary(player.get("salary")) if player.get("salary") is int or player.get("salary") is float else "—",Charte.IVOIRE,"PlayerMarketSalary")
+	y += 34
+	var max_years := int(player.get("maxYears",0))
+	if max_years > 0:
+		_ligne(card,y,"Durée proposée","%s à %s ans" % [G.n(player.get("minYears",1)),G.n(max_years)] if max_years > 1 else "1 an",Charte.IVOIRE,"PlayerMarketYears")
+		y += 34
+	var warning := str(player.get("reason",""))
+	if not warning.is_empty():
+		D.text(card,24,y,warning,19,Charte.D,500,760,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMarketReason"
+		y += 34
+	var rompue: bool = load("res://ui/immersive08/transfert_kit.gd").rompue_libre(app, player_id)
+	if rompue:
+		D.text(card,24,y,"Discussion rompue",19,Charte.D,500,760,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMarketRupture"
+		y += 34
+	var context: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
+	var can_track: bool = not app.waiting and app._live().is_empty() and app.model.get("meta",{}).get("phase", "") != "ended"
+	var suivi: bool = player_id in app.management_ui.get("shortlist",[])
+	var track := D.button(card,Rect2(24,y+20,370,46),"Retirer du suivi" if suivi else "Suivre cette piste",func():
+		app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}),false,"star",true,app.accent,"Follow"+player_id.replace(":","_"))
+	track.disabled = not can_track or not context is Dictionary
+	if player.get("scouting") is Dictionary:
+		var observer := D.button(card,Rect2(410,y+20,374,46),"",func(): pass,false,"search",true,app.accent,"ObserveRecruitment")
+		Observation.configure(observer,app,player)
+	var consultation_only: bool = rompue or player.get("negotiation",{}).get("status","") == "withdrawn"
+	var offer := D.button(card,Rect2(24,y+82,760,50),"Consulter la discussion" if consultation_only else "Approcher le joueur",func(): app.SquadViews.contract(app, player, true),false,"arrow",false,app.accent,"OfferRecruitment")
+	offer.set_meta("player_id",player_id)
+	offer.disabled = app.waiting or (not player.get("available", false) and not consultation_only) or not app._live().is_empty()
+	if not warning.is_empty(): offer.tooltip_text = warning
+
+## Espoir du centre : temps de jeu et suivi individuel (spécialisation dans l'onglet Développement).
+static func _formation(card: Panel, app: Control, player: Dictionary) -> void:
+	_titre(card,"FORMATION")
+	var y := 96.0
+	if player.get("minutes") is int or player.get("minutes") is float:
+		_ligne(card,y,"Temps de jeu",G.n(player.minutes)+" min",Charte.IVOIRE,"PlayerAcademyMinutes")
+		y += 34
+	var progress: Dictionary = player.get("development",{}) if player.get("development") is Dictionary else {}
+	var options := {}
+	for option: Variant in progress.get("options",[]):
+		if option is Dictionary: options[option.get("id")] = option.get("label")
+	if progress.get("focus") != null and options.has(progress.focus):
+		_ligne(card,y,"Spécialisation",str(options[progress.focus]),Charte.IVOIRE,"PlayerAcademyFocus")
+		y += 34
+	_lien(card,Rect2(18,y+6,520,38),"Suivi individuel et spécialisation →",func():
+		app.management_ui.immersive_player_tab = 4
+		app._render()
+		ClubUI.focus(app,"FullPlayerTab4"),"PlayerAcademyProgress",20)
+
+static func _health(card:Panel,app:Control,player:Dictionary) -> void:
 	var injury := float(player.get("injury", 0))
 	var recovering := injury <= 0 and P.player_in_recovery(app.model, str(player.id))
-	var availability := "Disponible"
-	var availability_color := C.MINT
-	if injury > 0:
-		availability = "Indisponible"
-		availability_color = C.ALERT
-	elif facts.get("onInternationalDuty", false):
-		availability = "En sélection"
-		availability_color = C.GOLD
-	elif recovering:
-		availability = "En reprise"
-		availability_color = C.AMBER
-	var selection := "Hors groupe"
-	if shirt_number != null:
-		selection = "Titulaire" if int(shirt_number) <= 15 else "Remplaçant"
-	D.chip(hero, Rect2(670,263,210,46), availability, availability_color).name = "PlayerHeroAvailability"
-	D.chip(hero, Rect2(894,263,220,46), selection, C.AMBER).name = "PlayerHeroSelection"
-	var rating := _slanted_badge(hero,Rect2(1710,43,236,160),Color("0a5735"),Color(C.MINT,.7))
-	ClubUI.italic(D.text(rating,118,129,G.rating_text(player,true),64,C.MINT,800,218,HORIZONTAL_ALIGNMENT_CENTER),800)
-	var potential := D.text(hero,2084,151,G.potential_text(player),64,G.POTENTIAL_COLOR,800,235,HORIZONTAL_ALIGNMENT_CENTER)
-	ClubUI.italic(potential,800)
-	potential.mouse_filter = Control.MOUSE_FILTER_PASS
-	potential.tooltip_text = G.potential_tooltip(player)
-	D.text(hero,1828,234,"NIVEAU",23,C.MUTED,600,220,HORIZONTAL_ALIGNMENT_CENTER)
-	D.text(hero,2084,234,"POTENTIEL",23,C.GOLD,600,235,HORIZONTAL_ALIGNMENT_CENTER)
-	D.button(hero,Rect2(1710,264,236,46),"Comparer",func():
-		# Le premier joueur est mémorisé ; si un autre est déjà en mémoire, il devient A et cette fiche B.
-		var memo:Array=app.management_ui.compare
-		if str(player.id) not in memo:
-			if memo.size()==1:memo.append(str(player.id))
-			else:memo.assign([str(player.id)])
-		app.SquadViews.comparison(app),false,"people",true,app.accent,"FullPlayerCompare")
-	D.button(hero,Rect2(1962,264,260,46),"Ma note",func():Notes.open(app,str(player.id)),false,"mail",true,app.accent,"OpenPlayerCoachNote")
-	var active:=clampi(int(app.management_ui.get("immersive_player_tab",0)),0,5)
-	var detailed := PlayerAttributes.detail(player,true)
-	for i in 6:
-		var id := "FullPlayerTab"+str(i)
-		var caption: String = ["Vue d’ensemble","Attributs","Performances","Contrat","Développement","Repères"][i]
-		var tab := ClubUI.tab(page,Rect2(500+i*230,365,218,44),caption,active==i,func():
-			app.management_ui.immersive_player_tab=i
-			app._render()
-			ClubUI.focus(app,id),id)
-		tab.toggle_mode = true
-		tab.set_pressed_no_signal(active==i)
-		tab.add_theme_stylebox_override("pressed",tab.get_theme_stylebox("normal"))
-	D.button(page,Rect2(1900,365,348,44),"Retour à l’effectif",func():app.set_meta("immersive08_full_player",false);app._navigate("Effectif"),false,"",true,app.accent,"PlayerBackToSquad")
-	match active:
-		0:
-			_position(D.panel(page,Rect2(0,430,480,520),"POSTE PRINCIPAL","tactic"),app,player)
-			_evaluation(D.panel(page,Rect2(496,430,1174,520),"ÉVALUATION DU JOUEUR","star"),app,player,not detailed.is_empty())
-			_health(D.panel(page,Rect2(1686,430,562,520),"DISPONIBILITÉ","heart"),app,player,injury,recovering)
-			_usage(D.panel(page,Rect2(0,966,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
-			_contract(D.panel(page,Rect2(1686,966,562,270),"CONTRAT","money"),app,player)
-		1:
-			if detailed.is_empty():
-				_evaluation(D.panel(page,Rect2(0,430,1174,520),"ÉVALUATION DU JOUEUR","star"),app,player,false)
-				_position(D.panel(page,Rect2(1190,430,480,520),"POSTE PRINCIPAL","tactic"),app,player)
-				_health(D.panel(page,Rect2(1686,430,562,520),"DISPONIBILITÉ","heart"),app,player,injury,recovering)
-			else:
-				_detailed_attributes(D.panel(page,Rect2(0,430,2248,590),"36 ATTRIBUTS DÉTAILLÉS","star","","PlayerDetailedAttributes"),detailed)
-		2:
-			_usage(D.panel(page,Rect2(0,430,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
-			_history(D.panel(page,Rect2(0,716,1670,420),"HISTORIQUE DES MATCHS","calendar","","PlayerMatchHistory"),app,player)
-			_health(D.panel(page,Rect2(1686,430,562,520),"DISPONIBILITÉ","heart"),app,player,injury,recovering)
-			_selection(D.panel(page,Rect2(1686,966,562,270),"SÉLECTION","flag","","PlayerSelectionNotes"),app,player)
-		3:
-			_contract(D.panel(page,Rect2(0,430,850,270),"CONTRAT ET NÉGOCIATION","money"),app,player)
-			_health(D.panel(page,Rect2(866,430,562,520),"CHARGE INDIVIDUELLE","heart"),app,player,injury,recovering)
-			D.photo(page,"hospitality",Rect2(1444,430,804,520))
-		4:
-			_development(D.panel(page,Rect2(0,430,1670,550),"DÉVELOPPEMENT ET PROGRESSION","school"),app,player)
-			var poste := BanqueImages.poste(str(player.get("pos", "")))
-			D.photo(page,poste if not poste.is_empty() else "academy-player",Rect2(1686,430,562,550))
-		5:
-			_contexts(D.panel(page,Rect2(0,430,1498,806),"LE JOUEUR DANS LE GROUPE","people","","FullPlayerContexts"),app,player)
-			_sources(D.panel(page,Rect2(1514,430,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)
-			D.photo(page,"scouting",Rect2(1514,966,734,270))
-	return page
-
-static func _slanted_badge(parent: Control, area: Rect2, fill: Color, border: Color) -> Control:
-	var badge := Control.new()
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(badge)
-	D.place(badge, area)
-	var slope := float(C.px(21))
-	var stroke := maxf(1.0, C.px(2))
-	badge.draw.connect(func():
-		var size := badge.size
-		var outline := PackedVector2Array([Vector2(slope,1), Vector2(size.x-1,1), Vector2(size.x-slope,size.y-1), Vector2(1,size.y-1)])
-		badge.draw_colored_polygon(outline, fill)
-		outline.append(outline[0])
-		badge.draw_polyline(outline, border, stroke, true))
-	return badge
-
-static func _position(card:Panel,app:Control,player:Dictionary) -> void:
-	var field := PositionPitch.new()
-	field.name = "PlayerRolePitch"
-	field.primary_numbers = Roster.primary_numbers(player)
-	field.secondary_numbers = Roster.secondary_numbers(player)
-	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(field)
-	D.place(field,Rect2(24,78,432,350))
-	D.text(card,24,464,Roster.primary_caption(player),26,C.GOLD,700,428)
-	var other := D.text(card,24,496,"Autres : "+Roster.secondary_caption(player),18,C.MUTED,500,428)
-	other.name = "PlayerOtherRoles"; other.mouse_filter = Control.MOUSE_FILTER_PASS
-	other.tooltip_text = "Vert : poste principal · Or : autres postes maîtrisés\n"+Roster.secondary_tooltip(player,app.model)
-
-static func _evaluation(card: Panel, app: Control, player: Dictionary, has_details: bool) -> void:
-	D.text(card,30,121,"NIVEAU / 100",26,C.MUTED,700,500)
-	D.text(card,30,225,G.rating_text(player,true),88,C.MINT,800,360).name = "PlayerGlobalRating"
-	D.text(card,30,285,"Niveau actuel du joueur.",26,C.IVORY,500,900)
-	if has_details:
-		D.button(card,Rect2(30,332,465,60),"Voir les 36 attributs",func():
-			app.management_ui.immersive_player_tab = 1
-			app._render()
-			ClubUI.focus(app,"FullPlayerTab1"),true,"arrow",true,app.accent,"OpenDetailedPlayerAttributes")
-	else:
-		D.text(card,30,344,"Le détail à 36 attributs est indisponible pour ce profil.",25,C.MUTED,500,1080)
-
-static func _detailed_attributes(card: Panel, values: Dictionary) -> void:
-	D.text(card,24,88,PlayerAttributes.SUBTITLE,23,C.MUTED,500,600)
-	for i in PlayerAttributes.GROUPS.size():
-		var group: Array = PlayerAttributes.GROUPS[i]
-		var x := 24 + i * 554
-		D.rect(card,Rect2(x,108,538,448),Color("121c1c"),5,C.LINE)
-		D.rect(card,Rect2(x,108,538,46),Color("123629"),4)
-		D.text(card,x+16,141,group[0],25,C.IVORY,700,506)
-		var entries: Array = group[1]
-		for j in entries.size():
-			var pair: Array = entries[j]
-			var y := 192 + j * 41
-			D.text(card,x+16,y,pair[1],24,C.IVORY,500,425)
-			var number := D.text(card,x+522,y,PlayerAttributes.caption(values.get(pair[0])),26,C.GOLD,700,80,HORIZONTAL_ALIGNMENT_RIGHT)
-			number.name = "PlayerDetailedAttribute_" + str(pair[0])
-			D.line(card,Vector2(x+14,y+10),Vector2(x+524,y+10),Color(C.LINE,.45))
-
-static func _health(card:Panel,app:Control,player:Dictionary,injury:float,recovering:bool) -> void:
 	var condition := clampf(float(player.get("condition", 0)), 0, 100)
 	var condition_color := C.AMBER if condition < 85 else C.MINT
 	var dial := ConditionDial.new()
@@ -252,9 +732,11 @@ static func _health(card:Panel,app:Control,player:Dictionary,injury:float,recove
 	D.text(card,348,149,"FATIGUE",22,C.MUTED,500,190)
 	D.line(card,Vector2(24,175),Vector2(538,175))
 	var available := "Disponible pour le groupe"
-	if injury > 0: available = "Indisponible · "+G.n(injury)+" sem."
+	var dispo := Commune.disponibilite(app, player, "squad")
+	if injury > 0: available = preload("res://ui/club_mail.gd").injury_label(app.model, player)+" · "+preload("res://ui/club_mail.gd").duree_blessure(player, G.n(injury)+" sem.")
+	elif dispo.etat == "suspendu": available = str(dispo.texte)
 	elif recovering: available = "En reprise"
-	D.text(card,24,222,available,29,C.ALERT if injury>0 else C.GOLD if recovering else C.MINT,700,514).name = "PlayerAvailability"
+	D.text(card,24,222,available,29,C.ALERT if injury>0 or dispo.etat == "suspendu" else C.GOLD if recovering else C.MINT,700,514).name = "PlayerAvailability"
 	var show_medical := injury > 0 or recovering
 	if show_medical: D.photo(card,"medical-recovery",Rect2(306,245,232,174))
 	var satisfaction: Variant = null
@@ -289,7 +771,10 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 		D.text(card,478,145,"—",64,C.MUTED,700,124,HORIZONTAL_ALIGNMENT_CENTER).name = "FullPlayerNoteAverage"
 	var matchs := int(notes.get("matchs",0))
 	# Deux lignes (le libellé entier ne tient pas sur 184 px) : « MOYENNE SAISON » puis « N matchs ».
-	var legende := D.text(card,416,182,"MOYENNE SAISON",20,C.MUTED,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
+	# Petite fenêtre (1280×720) : la police ne descend pas sous 12 px, le libellé entier déborderait : forme courte.
+	var libelle := "MOYENNE SAISON"
+	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
+	var legende := D.text(card,416,182,libelle,20,C.MUTED,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 	legende.name = "FullPlayerNoteMatches"
 	legende.tooltip_text = "Moyenne de la saison en cours sur %d match%s (notes de 1 à 10, 6,5 au coup d’envoi)." % [matchs,"s" if matchs>1 else ""]
 	if matchs>0:
@@ -309,7 +794,7 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	D.button(card,Rect2(946,181,670,48),"Ouvrir ma note",func():Notes.open(app,str(player.id)),false,"mail",true,app.accent,"OpenPlayerNoteFromUsage")
 
 ## Nom lisible de la compétition d'une ligne d'historique : le nom affiché du championnat (identités de compétition
-## appliquées au modèle, comme partout dans le jeu), pas l'identifiant interne du registre (« Champ Rugby »).
+## appliquées au modèle, comme partout dans le jeu), pas l'identifiant interne du registre (nom du registre).
 static func _competition(model:Dictionary,ligne:Dictionary) -> String:
 	var id := str(ligne.get("competitionId",""))
 	if not id.is_empty():
@@ -320,6 +805,7 @@ static func _competition(model:Dictionary,ligne:Dictionary) -> String:
 ## Historique des matchs de la saison (note enregistrée, minutes, essais, plaquages, mètres, passes,
 ## franchissements : feuille réaliste du match, la même que l'écran de match), moyennes par match de la
 ## saison, puis le résumé des saisons passées. « — » : match d'une ancienne sauvegarde (champ absent).
+## L'adversaire est un lien vers la fiche de son club.
 static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 	var notes := NotesMatch.joueur(app.model,str(player.id))
 	var lignes: Array = notes.get("historique",[]) if notes.get("historique") is Array else []
@@ -330,9 +816,9 @@ static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 	D.line(card,Vector2(20,110),Vector2(1650,110))
 	var distinctions: Array = notes.get("distinctions",[]) if notes.get("distinctions") is Array else []
 	if lignes.is_empty() and saisons.is_empty() and distinctions.is_empty():
-		D.text(card,24,160,"Aucun match noté cette saison. Chaque rencontre jouée est notée de 1 à 10 (6,5 au coup d’envoi).",22,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMatchHistoryEmpty"
+		D.text(card,24,160,"Aucun match noté cette saison",22,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerMatchHistoryEmpty"
 		return
-	var liste := _scroll(card,Rect2(20,118,1630,286))
+	var liste := _scroll(card,Rect2(20,118,1630,226))
 	liste.add_theme_constant_override("separation",C.px(2))
 	liste.name = "PlayerMatchHistoryRows"
 	for i in lignes.size():
@@ -341,9 +827,12 @@ static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 		rang.custom_minimum_size = Vector2(C.px(1630),C.px(36))
 		rang.name = "PlayerMatchRow"+str(i)
 		liste.add_child(rang)
-		if i%2==0: D.rect(rang,Rect2(0,0,1630,36),Color("141d1f"),3)
+		var rayure = load("res://ui/survol_ligne.gd").rayure(rang,i)
+		if rayure != null: D.place(rayure,Rect2(0,0,1630,36))
 		D.text(rang,4,26,"S"+G.n(int(ligne.get("semaine",0))+1),20,C.MUTED,500,70)
-		D.text(rang,84,26,str(ligne.get("adversaire","")),21,C.IVORY,600,360)
+		var adversaire := str(ligne.get("adversaire",""))
+		var club: Variant = ligne.get("adversaireId")
+		Link.name_link(app,rang,Rect2(80,1,364,34),"club",str(int(club)) if club is int or club is float else "",adversaire,21,C.IVORY,"PlayerMatchOpponent"+str(i))
 		D.text(rang,454,26,_competition(app.model,ligne),19,C.MUTED,500,280)
 		D.text(rang,744,26,G.n(ligne.get("minutes",0))+"′",20,C.IVORY,500,70)
 		NotesMatch.pastille(rang,Rect2(820,3,72,30),float(ligne.get("note",6.5)),0.62)
@@ -360,13 +849,18 @@ static func _history(card:Panel,app:Control,player:Dictionary) -> void:
 		repere.custom_minimum_size = Vector2(C.px(1630),C.px(34))
 		repere.name = "PlayerSeasonXV"
 		liste.add_child(repere)
-		D.text(repere,4,25,"XV de la saison %s · %s · moyenne %s sur %d matchs" % [str(d.get("libelleSaison","")),str(d.get("championnat","")),NotesMatch.texte_note(d.get("moyenne")),int(d.get("matchs",0))],19,C.GOLD,700,1600)
+		var matchs := int(d.get("matchs", 0))
+		D.text(repere,4,25,"XV de la saison %s · %s · moyenne %s sur %d match%s" % [str(d.get("libelleSaison","")),str(d.get("championnat","")),NotesMatch.texte_note(d.get("moyenne")),matchs,"" if matchs == 1 else "s"],19,C.GOLD,700,1600)
 	for saison: Variant in saisons:
 		if not saison is Dictionary: continue
 		var rang := Control.new()
 		rang.custom_minimum_size = Vector2(C.px(1630),C.px(34))
 		liste.add_child(rang)
-		D.text(rang,4,25,"Saison %s · %s · %d matchs · moyenne %s · %d essai%s%s" % [G.season_label(saison.get("saison",0)),str(saison.get("club","")),int(saison.get("matchs",0)),NotesMatch.texte_note(saison.get("moyenne")),int(saison.get("essais",0)),"s" if int(saison.get("essais",0))>1 else "",(" · %d× homme du match" % int(saison.hommeDuMatch)) if int(saison.get("hommeDuMatch",0))>0 else ""]+((" · %s plaquages · %s m" % [G.n(saison.plaquages),G.n(saison.metres)]) if saison.get("plaquages")!=null and saison.get("metres")!=null else ""),19,C.GOLD,500,1600)
+		var matchs := int(saison.get("matchs", 0))
+		var texte := "Saison %s · %s · %d match%s · moyenne %s · %d essai%s%s" % [G.season_label(saison.get("saison",0)),str(saison.get("club","")),matchs,"" if matchs == 1 else "s",NotesMatch.texte_note(saison.get("moyenne")),int(saison.get("essais",0)),"s" if int(saison.get("essais",0))>1 else "",(" · %d× homme du match" % int(saison.hommeDuMatch)) if int(saison.get("hommeDuMatch",0))>0 else ""]
+		if saison.get("plaquages") != null and saison.get("metres") != null:
+			texte += " · %s plaquage%s · %s m" % [G.n(saison.plaquages), "" if saison.plaquages == 1 else "s", G.n(saison.metres)]
+		D.text(rang,4,25,texte,19,C.GOLD,500,1600)
 
 ## Chiffre d'une ligne de feuille ; « — » quand l'ancienne sauvegarde ne l'a pas.
 static func _stat(valeur: Variant) -> String:
@@ -379,7 +873,10 @@ static func _moyennes(card:Panel,notes:Dictionary) -> void:
 	var par := func(cle:String) -> String:
 		var v: Variant = notes.get(cle)
 		if v == null: return "—"
-		return String.num(float(v)/m,1).replace(".",",")
+		var moyenne_match := float(v)/m
+		# Pas de « 20,0 » : une décimale seulement quand la moyenne n'est pas ronde.
+		if is_equal_approx(moyenne_match,roundf(moyenne_match)): return str(int(roundf(moyenne_match)))
+		return String.num(moyenne_match,1).replace(".",",")
 	var texte := "PAR MATCH  ·  %s plaquages  ·  %s m  ·  %s passes  ·  %s essai  ·  %s franch." % [par.call("plaquages"),par.call("metres"),par.call("passes"),par.call("essais"),par.call("franchissements")]
 	D.text(card,24,236,texte,21,C.GOLD,600,880).name = "PlayerSeasonPerMatch"
 
@@ -405,33 +902,88 @@ static func _selection(card:Panel,app:Control,player:Dictionary) -> void:
 		D.text(card,324,y+24,str(ligne.get("competition","")),16,C.MUTED,500,130)
 		NotesMatch.pastille(card,Rect2(470,y+4,68,28),float(ligne.get("note",6.5)),0.6).name = "PlayerSelectionRow"+str(i)
 
-static func _contract(card:Panel,app:Control,player:Dictionary) -> void:
-	var renewal: Dictionary = player.get("renewal", {})
-	var reason := str(renewal.get("reason", ""))
-	D.text(card,24,113,G.salary(player.get("salary",0)),40,C.IVORY,700,515)
-	D.text(card,24,151,"Fin de contrat : " + G.contract_year(player.get("contractEnd")),27,C.MUTED,500,515)
-	D.text(card,24,183,"Contrat du joueur" if reason.is_empty() else reason,19,C.MUTED if reason.is_empty() else C.ALERT,400,515,HORIZONTAL_ALIGNMENT_LEFT,true)
-	var offer:=D.button(card,Rect2(24,206,514,44),"Proposer une prolongation",func():app.SquadViews.contract(app,player,false),true,"arrow",true,app.accent,"OfferRenewal")
-	offer.disabled=not renewal.get("available",false) or not app._live().is_empty()
-	if not reason.is_empty(): offer.tooltip_text = reason
+## Onglet Contrat (temps de jeu promis, choix A de Léo du 23/11/2026, ui/immersive08/fiche_temps_jeu.gd) : contrat,
+## primes et clauses + marché, temps de jeu.
+static func _contrat_temps_jeu(page:Control,app:Control,player:Dictionary,top:float) -> void:
+	var bas := HAUTEUR-50-top
+	TempsJeu.contrat(D.panel(page,Rect2(0,top,730,bas),"CONTRAT","money","","PlayerContractTerms"),app,player,730,64,84)
+	TempsJeu.primes(D.panel(page,Rect2(746,top,730,500),"PRIMES ET CLAUSES","trophy","","PlayerContractClauses"),app,player,730,64,84)
+	_sale(D.panel(page,Rect2(746,top+516,730,bas-516),"MARCHÉ DES TRANSFERTS","money","","PlayerSalePanel"),app,player,730)
+	TempsJeu.temps(D.panel(page,Rect2(1492,top,756,bas),"TEMPS DE JEU","calendar","","PlayerPlayingTime"),app,player,756)
 
-static func _development(card:Panel,app:Control,player:Dictionary) -> void:
+## Marché des transferts (vente-joueurs.cjs, `squad[].sale`) : état de vente, raison d'un blocage écrite en clair,
+## Disponibilité (petite fenêtre : liste des transferts, prêt) et accès aux offres reçues.
+static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
+	var sale: Dictionary = player.get("sale",{}) if player.get("sale") is Dictionary else {}
+	var pending: bool = sale.get("pending") is Dictionary
+	var listed := bool(sale.get("listed",false))
+	var blocked := str(sale.get("blocked",""))
+	var status := Sales.status(player)
+	if status.is_empty(): status = "Valeur estimée %s. Il n’est pas proposé aux autres clubs." % G.euros(sale.get("value",0))
+	D.text(card,24,94,status,28,C.GOLD if pending else C.IVORY,600,width-48).name = "PlayerSaleStatus"
+	# Pré-contrat (calendrier-mutations.cjs, `squad[].preContract`) : approché par un autre club (prolongation à proposer
+	# avant l'échéance) ou parti à la fin de son contrat ; remplace la raison de blocage, qui dit la même chose.
+	var pre: Dictionary = player.get("preContract",{}) if player.get("preContract") is Dictionary else {}
+	if not pre.is_empty():
+		var line := D.text(card,24,142,str(pre.get("short",pre.get("label",""))),26,C.GOLD if str(pre.get("state","")) == "approche" else C.ALERT,600,width-48)
+		line.name = "PlayerPreContract"
+		line.tooltip_text = str(pre.get("label",""))
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+	elif not blocked.is_empty() and not pending:
+		D.text(card,24,142,blocked,26,C.ALERT,500,width-48).name = "PlayerSaleReason"
+	var half := (width-60)/2.0
+	# Disponibilité (idée FM 18, choix de Léo du 23/11/2026) : petite fenêtre avec la phrase de l'agent, liste des transferts
+	# ou prêt, qui remplace le bouton « Proposer aux autres clubs ».
+	var Nego := preload("res://ui/negociation_agent.gd")
+	var toggle := D.button(card,Rect2(24,162,half,52),Nego.libelle_disponibilite(player),func(): Nego.ouvrir_disponibilite(card.get_parent(),app,player),not listed,"money",false,app.accent,"PlayerSaleToggle")
+	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
+	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
+	if toggle.disabled: toggle.tooltip_text = blocked if not blocked.is_empty() else status
+	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
+	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
+
+## « Offres reçues » de la fiche : le flux des affaires. Une offre ouverte pour CE joueur : son écran Offre reçue ; sinon la liste des ventes.
+static func _ouvrir_offres(app:Control,player:Dictionary) -> void:
+	var Transfert := load("res://ui/immersive08/transfert_kit.gd")
+	var ouverte: Dictionary = Transfert.affaire_du_joueur(app,str(player.get("id","")))
+	if not ouverte.is_empty() and Transfert.vente(ouverte): Transfert.ouvrir_affaire(app,ouverte,Transfert.origine(app))
+	else: Transfert.ouvrir_liste(app,"vente")
+
+## Suivi individuel dans la fiche (plus de fenêtre « Progression ») : bilans annuels, progression de la saison et
+## spécialisation (commande `set_development_focus` du moteur, comme l'ancienne fenêtre).
+static func _development(card:Panel,app:Control,player:Dictionary,source:String="squad") -> void:
 	var player_id := str(player.id)
-	var record := Academy.professional_progress(app, player_id)
-	var development: Dictionary = record.get("development", {})
-	D.text(card,820,108,"POTENTIEL  "+G.potential_text(player),26,G.POTENTIAL_COLOR,700,700)
-	D.text(card,24,108,"NIVEAU ACTUEL  "+G.rating_text(player,true),26,C.MINT,700,700)
+	var record: Dictionary = player if source == "academy" else Academy.professional_progress(app, player_id)
+	var development: Dictionary = record.get("development", {}) if record.get("development") is Dictionary else {}
+	D.text(card,820,108,"POTENTIEL  "+G.potential_text(player),26,C.IVORY,700,700)
+	D.text(card,24,108,"NIVEAU ACTUEL  "+G.rating_text(player,true),26,C.IVORY,700,700)
 	if record.is_empty():
 		D.text(card,24,163,"Suivi individuel indisponible pour ce joueur.",22,C.MUTED,400,1550,HORIZONTAL_ALIGNMENT_LEFT,true)
 		return
-	D.text(card,24,163,"Bilan et objectifs de ce joueur.",22,C.MUTED,400,1550,HORIZONTAL_ALIGNMENT_LEFT,true)
-	var history:Array=development.get("history",[])
+	var bilan: Array[String] = []
+	if record.get("minutes") is int or record.get("minutes") is float: bilan.append(G.n(record.minutes) + " minutes")
+	if record.get("appearances") is int or record.get("appearances") is float: bilan.append(G.n(record.appearances) + (" apparition" if int(record.appearances) == 1 else " apparitions"))
+	var start: Variant = development.get("seasonStart")
+	if (start is int or start is float) and (player.get("rating") is int or player.get("rating") is float):
+		bilan.append(load("res://ui/notation_staff.gd").sens_depuis(app.model, player, start) + " de progression cette saison")
+	D.text(card,24,163," · ".join(bilan) if not bilan.is_empty() else "Bilan et objectifs de ce joueur.",22,C.MUTED,400,1550,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerDevelopmentSummary"
+	var history:Array=development.get("history",[]) if development.get("history") is Array else []
 	if history.is_empty():D.text(card,24,223,"Premier bilan annuel à venir.",25,C.MUTED,500,1550)
 	for i in mini(4,history.size()):
 		var year:Dictionary=history[history.size()-1-i]
-		D.text(card,24,223+i*42,"Saison %s · %s → %s · %s minutes" % [G.season_label(year.get("season","—")),G.n(year.get("start","—")),G.n(year.get("end","—")),G.n(year.get("minutes","—"))],24,C.IVORY,500,1500)
-	D.button(card,Rect2(24,352,520,42),"Ouvrir le suivi individuel",func():
-		Academy.open_professional_progress(app, player_id, "PlayerDevelopmentAction"),false,"school",true,app.accent,"PlayerDevelopmentAction")
+		D.text(card,24,223+i*42,"Saison %s · %s → %s · %s minutes" % [G.season_label(year.get("season","—")),load("res://ui/notation_staff.gd").texte_passe(app.model,player,year.get("start")),load("res://ui/notation_staff.gd").texte_passe(app.model,player,year.get("end")),G.n(year.get("minutes","—"))],24,C.IVORY,500,1500)
+	var choices := {}
+	for option: Variant in development.get("options", []):
+		if option is Dictionary: choices[option.get("id")] = option.get("label")
+	if choices.is_empty(): return
+	D.text(card,24,420,"SPÉCIALISATION",18,C.MUTED,700,600)
+	var control := Academy._option("Focus" + player_id.replace(":", "_"), "Spécialisation", choices, development.get("focus"), func(value):
+		app._command("set_development_focus", {"playerId":record.get("id", player_id), "focus":value}))
+	control.disabled = not development.get("available", false)
+	control.tooltip_text = "Changer d’axe remet à zéro l’expérience partielle non dépensée. Les qualités déjà acquises sont conservées."
+	card.add_child(control)
+	D.place(control,Rect2(24,436,760,48))
+	D.text(card,24,520,str(development.get("reason", "")) if control.disabled else "",19,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerDevelopmentFocusNote"
 
 static func _sources(card:Panel,_app:Control,player:Dictionary) -> void:
 	var profile:Dictionary=player.rosterProfile if player.get("rosterProfile") is Dictionary else {}

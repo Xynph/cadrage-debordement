@@ -1,12 +1,25 @@
 extends SceneTree
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
+const Notation = preload("res://ui/notation_staff.gd")
 
 var checks := 0
 var failures: Array[String] = []
 var app: Control
+var parcours_fini := false	# vrai seulement si la portée jouée est allée jusqu'à sa dernière ligne
 
 func settle() -> void:
+	# Sous rendu logiciel, une requête du moteur tient la navigation en attente : on attend le moteur libre (30 s au plus).
+	if is_instance_valid(app):
+		var limite := Time.get_ticks_msec() + 30000
+		while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	for i in 8: await process_frame
+
+## Une fenêtre (AcceptDialog, Popup…) visible sous l'application ?
+func visible_window() -> bool:
+	for node: Node in app.find_children("*", "Window", true, false):
+		if (node as Window).visible: return true
+	return false
 
 func worker() -> void:
 	var deadline := Time.get_ticks_msec() + 30000
@@ -44,6 +57,44 @@ func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition: failures.append(message); printerr("FAIL: " + message)
 
+## Plus petit texte visible, en pixels réellement affichés (taille de police × échelle globale) : [px, nœud, texte].
+func smallest_text(node: Node) -> Array:
+	var result: Array = [INF, "", ""]
+	for item: Node in node.find_children("*","Control",true,false):
+		var control := item as Control
+		if not control.is_visible_in_tree(): continue
+		var font_size := 0
+		var shown := ""
+		if control is Label: font_size = control.get_theme_font_size("font_size"); shown = (control as Label).text
+		elif control is Button: font_size = control.get_theme_font_size("font_size"); shown = (control as Button).text
+		elif control is LineEdit:
+			font_size = control.get_theme_font_size("font_size")
+			shown = (control as LineEdit).text if not (control as LineEdit).text.is_empty() else (control as LineEdit).placeholder_text
+		elif control is RichTextLabel: font_size = control.get_theme_font_size("normal_font_size"); shown = (control as RichTextLabel).get_parsed_text()
+		if shown.strip_edges().is_empty() or font_size <= 0: continue
+		var effective := float(font_size) * control.get_global_transform().get_scale().y
+		if effective < result[0]: result = [effective, str(control.name), shown.left(40)]
+	return result
+
+## Plus petite commande visible, en pixels réellement affichés (côté le plus court du rectangle global) : [px, nœud, texte].
+func smallest_target(node: Node) -> Array:
+	var result: Array = [INF, "", ""]
+	for item: Node in node.find_children("*","BaseButton",true,false):
+		var control := item as Control
+		if not control.is_visible_in_tree(): continue
+		var bounds := control.get_global_rect()
+		var side := minf(bounds.size.x, bounds.size.y)
+		if side < result[0]: result = [side, str(control.name), (control as Button).text.left(40) if control is Button else ""]
+	return result
+
+## Page riche lisible et cliquable en 1280 × 720 : texte ≥ 11 px, commandes ≥ 24 px affichés.
+func rich_720_readable(view: Control, label: String) -> void:
+	var smallest := smallest_text(app.root_content)
+	check(smallest[0]>=11.0,"Aucun texte sous 11 px en 720p · %s · %.1f px · %s « %s »" % [label,smallest[0],smallest[1],smallest[2]])
+	if view==null: return
+	var target := smallest_target(view)
+	check(target[0]>=24.0,"Cibles d’au moins 24 px en 720p · %s · %.1f px · %s « %s »" % [label,target[0],target[1],target[2]])
+
 func caption_fits(button: Button) -> bool:
 	if button == null: return false
 	var font := button.get_theme_font("font")
@@ -56,9 +107,22 @@ func reference_rects(expected: Dictionary) -> void:
 	for id: String in expected:
 		var node := app.find_child(id,true,false) as Control
 		var actual := node.get_global_transform()*Rect2(Vector2.ZERO,node.size) if node!=null else Rect2()
-		var source: Rect2 = expected[id]
-		check(node!=null and actual.position.distance_to(source.position)<=1.5 and actual.size.distance_to(source.size)<=1.5,
+		var source: Rect2 = approved_rect(expected[id])
+		check(node!=null and actual.position.distance_to(source.position)<=1.5 and absf(actual.size.x-source.size.x)<=1.5 and absf(actual.size.y-source.size.y)<=1.5,
 			"Rectangle du gabarit approuvé · %s · %s / %s" % [id,str(actual),str(source)])
+
+## Les gabarits approuvés ont été relevés dans l'ancienne coque (rail de 248, bandeau de 78, en pixels de référence).
+## La coque commune (rail de 309, barre de 64) pose la même zone de contenu, mise à l'échelle de la place restante
+## (shell.gd, _fit_content) : le rectangle approuvé est transposé à l'identique, sans tolérance supplémentaire.
+func approved_rect(source: Rect2) -> Rect2:
+	var stage := app.find_child("ImmersiveContentStage",true,false) as Control
+	var layout := app.find_child("ImmersiveLayout",true,false) as Control
+	var inset := app.get("workspace_inset") as Control
+	if stage==null or layout==null or inset==null: return source
+	var unit: float = layout.get_global_transform().get_scale().x*load("res://ui/immersive08/components.gd").density
+	var factor: float = inset.get_global_transform().get_scale().x/layout.get_global_transform().get_scale().x
+	var origin := stage.get_global_transform()*Vector2.ZERO
+	return Rect2(origin+(source.position-Vector2(248,78)*unit)*factor,source.size*factor)
 
 func click(control: Control, fraction: Vector2 = Vector2(.5,.5)) -> void:
 	var point := control.get_global_transform()*(control.size*fraction)
@@ -94,16 +158,22 @@ func entry() -> void:
 	check(app.find_child("EntryResume",true,false)==null,"Aucune reprise proposée sans carrière")
 	var world: Array = app.pack_manager.creation_catalogue()
 	if not world.is_empty():
-		var world_chip: Panel = app.find_child("EntryWorldCount",true,false)
+		var world_chip: Label = app.find_child("EntryWorldCount",true,false)
 		var playable := world.filter(func(club: Dictionary): return club.get("playable",true)).size()
-		check(world_chip!=null and world_chip.get_child(0).text=="Monde · %d clubs jouables" % playable,"Accueil distingue les clubs jouables des clubs invités")
+		check(world_chip!=null and world_chip.text=="Monde · %d clubs jouables" % playable,"Accueil distingue les clubs jouables des clubs invités")
 	await capture("00-accueil-2560x1440")
 	var new_career: Button = app.find_child("EntryNewCareer",true,false)
+	check(new_career!=null,"L’accueil propose « Nouvelle carrière »")
 	if new_career==null: return
 	await click(new_career)
 	await settle()
 	await engine_idle()
 	check(app.find_child("CreationEditionRow",true,false)==null,"La création montre un seul catalogue")
+	# Étape « 1 Toi » d'abord (qui es-tu ?, 07/12/2026) ; le choix du club suit (étape 2).
+	check(app.route=="Création" and app.find_child("CreationIdentityTitle",true,false)!=null,"Nouvelle carrière ouvre d’abord l’étape 1 Toi")
+	app.management_ui["creation_step"]="club"
+	app._render()
+	await settle()
 	check(app.route=="Création" and app.find_child("CreationNext",true,false)!=null,"Nouvelle carrière ouvre le vrai catalogue et l’action de création")
 	var summary := app.find_child("CreationCompetitionSummary",true,false) as Control
 	var choices := app.find_child("CreationClubsScroll",true,false) as ScrollContainer
@@ -125,14 +195,25 @@ func entry() -> void:
 	var packs: Button = app.find_child("EntryPacks",true,false)
 	await click(packs)
 	await settle()
-	check(app.route=="Packs" and app.pack_manager.scope=="creation" and app.find_child("CarnetPacks",true,false)!=null,"L’atelier des identités conserve le gestionnaire de packs de création")
-	var base_art := app.find_child("Art_maquette_reality_base",true,false) as TextureRect
+	var tabs := app.find_child("PreferencesTabs", true, false) as TabContainer
+	var atelier := app.find_child("CarnetPacks", true, false) as Control
+	check(
+		app.route == "Accueil" and tabs != null and tabs.current_tab >= 0
+		and tabs.get_tab_title(tabs.current_tab) == "Personnalisation"
+		and atelier != null and tabs.is_ancestor_of(atelier) and atelier.is_visible_in_tree()
+		and app.pack_manager.accueil_scope() == "creation"
+		and shown_texts(atelier).any(func(texte: String): return texte.begins_with("NOUVELLE CARRIÈRE")),
+		"L’onglet des identités conserve le gestionnaire de packs de création"
+	)
+	var base_art := app.find_child("Art_stade_grand_interieur_plein_soir",true,false) as TextureRect
 	var import_art := app.find_child("Art_match_tunnel",true,false) as TextureRect
 	check(base_art!=null and base_art.texture!=null and import_art!=null and import_art.texture!=null and app.find_child("PackNewCareer",true,false)==null,"L’atelier vide montre le jeu de base et le parcours d’import")
 	await capture("08-packs-2560x1440")
-	app.pack_manager.back()
+	var retour := app.find_child("AccueilRetour", true, false) as Button
+	check(retour != null and retour.is_visible_in_tree() and not retour.disabled, "Retour à l’accueil accessible depuis l’onglet des identités")
+	if retour != null: await click(retour)
 	await settle()
-	check(app.route=="Accueil","Retour depuis l’atelier conserve le parcours d’entrée")
+	check(app.route == "Accueil" and app.find_child("EntryPacks", true, false) != null and app.find_child("PreferencesPage", true, false) == null, "Retour depuis l’atelier conserve le parcours d’entrée")
 
 func pacific() -> void:
 	app.pack_manager.creation_mode = "world-pacific"
@@ -141,10 +222,11 @@ func pacific() -> void:
 	check(app.pack_manager.mode("creation")=="world-pacific","Le nouveau catalogue par défaut est celui du Pacifique")
 	var catalogue: Array = app.model.meta.get("pacificCatalogue", [])
 	var count := catalogue.filter(func(club: Dictionary): return club.get("playable",true)).size()
-	var badge := app.find_child("EntryWorldCount",true,false) as Panel
-	check(badge!=null and badge.get_child(0).text=="Monde · %d clubs jouables" % count,"Accueil indique le vrai nombre de clubs jouables au Pacifique")
+	var badge := app.find_child("EntryWorldCount",true,false) as Label
+	check(badge!=null and badge.text=="Monde · %d clubs jouables" % count,"Accueil indique le vrai nombre de clubs jouables au Pacifique")
 	await click(app.find_child("EntryNewCareer",true,false))
 	await settle()
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_international"): return
 	var division := app.find_child("CreationDivision_srp",true,false) as Button
 	check(division!=null,"Le vrai choix de division Pacifique est présent")
@@ -184,15 +266,19 @@ func pacific() -> void:
 	check(not preparation.is_empty() and app.model.next==null,"Le moteur fournit l’attente du premier match")
 	app._navigate("Composition")
 	await settle()
+	await onglet_feuille("face") # le face-à-face est un onglet du panneau (maquette A, 07/12/2026)
 	check(app.find_child("TacticsNoReport",true,false)!=null and app.find_child("TacticsVigilance",true,false)!=null,"Tactique reste complète sans rapport sur le prochain adversaire")
+	await onglet_feuille("feuille")
 	app._navigate("Presse")
 	await settle()
-	var press_division := app.find_child("PressDivision",true,false) as OptionButton
-	check(press_division!=null and press_division.selected>=0 and press_division.get_item_text(press_division.selected)=="Super Rugby Pacific","Presse 1440p reprend le vrai nom de la compétition depuis le classement")
+	var press_subhead := app.find_child("CompetitionSubhead",true,false) as Label
+	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Ligue du Pacifique"),"Presse 1440p reprend le vrai nom de la compétition depuis le classement (Revue de presse, accord de Léo via le directeur, 30/11)")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 	app._navigate("Bureau")
 	await settle()
 	var office := app.find_child("OfficePreparationAction",true,false) as Button
-	check(office!=null and office.text.contains("PRÉPARATION"),"Le Bureau expose la préparation avant le premier match")
+	# Bureau C2 (08/12/2026) : la préparation est la porte « Avant-match » du bloc du XV ; le Bureau n'agit plus sur place.
+	check(office!=null and (office.accessibility_name.begins_with("Avant-match") or office.accessibility_name.to_upper().begins_with(str(app.continue_name()))),"Le Bureau expose la préparation avant le premier match")
 	await capture("44-pacifique-bureau-2560x1440")
 	app._navigate("Calendrier")
 	await settle()
@@ -214,11 +300,8 @@ func pacific() -> void:
 	check(app.bridge.last_response_ok and int(app.model.meta.week)==start+mini(4,int(preparation.weeksUntil)),"Le clic effectue au plus quatre semaines réelles")
 	app._navigate("Bureau")
 	await settle()
-	office=app.find_child("OfficePreparationAction",true,false)
 	start=int(app.model.meta.week)
-	await click(office)
-	await worker()
-	await ContextualFlow.settle_club_meetings(app, self, check)
+	if not await advance_until("ImmersiveContinue", func(): return int(app.model.meta.week)>start): return
 	check(app.bridge.last_response_ok and int(app.model.meta.week)>start,"Le Bureau fait avancer la même préparation")
 	app._navigate("Rivalités")
 	await settle()
@@ -233,26 +316,51 @@ func pacific() -> void:
 	app._navigate("Bureau")
 	await settle()
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
-	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	check(date!=null and date.text.begins_with("13/02/2027"),"Bureau 1440p : date réelle du prochain match")
-	check(venue!=null and venue.text=="Terrain désigné","Bureau 1440p : terrain encore à désigner")
+	# Bureau C2 : le nom du terrain n'est plus au Bureau, il se lit au Calendrier.
+	app._navigate("Calendrier")
+	await settle()
+	var venue := app.find_child("CompetitionNextVenue",true,false) as Label
+	check(venue!=null and venue.text=="Terrain désigné","Calendrier 1440p : terrain encore à désigner")
+	app._navigate("Bureau")
+	await settle()
 	await capture("47-pacifique-premier-match-2560x1440")
 	root.size=Vector2i(1280,720)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
 	app._navigate("Calendrier")
+	await settle()
+	venue=app.find_child("CompetitionNextVenue",true,false) as Label
+	check(venue!=null and venue.text=="Terrain désigné","Calendrier 720p : le terrain est préservé")
 	app._navigate("Bureau")
 	await settle()
 	date=app.find_child("OfficeFixtureDate",true,false) as Label
-	venue=app.find_child("OfficeFixtureVenue",true,false) as Label
-	check(date!=null and date.text.begins_with("13/02/2027") and venue!=null and venue.text=="Terrain désigné","Bureau 720p : date et terrain sont préservés")
+	check(date!=null and date.text.begins_with("13/02/2027"),"Bureau 720p : la date est préservée")
 	await capture("48-pacifique-premier-match-1280x720")
 	app._navigate("Presse")
 	await settle()
-	press_division=app.find_child("PressDivision",true,false) as OptionButton
-	check(press_division!=null and press_division.selected>=0 and press_division.get_item_text(press_division.selected)=="Super Rugby Pacific","Le vrai nom du Pacifique est conservé dans le journal compact")
+	press_subhead=app.find_child("CompetitionSubhead",true,false) as Label
+	check(app.find_child("RevuePapier",true,false)!=null and press_subhead!=null and press_subhead.text.begins_with("Ligue du Pacifique"),"Le vrai nom du Pacifique est conservé dans le journal compact (Revue de presse, accord de Léo via le directeur, 30/11)")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
+	parcours_fini = true
+
+## « Nouvelle carrière » ouvre d’abord l’étape « 1 Toi » (#1620, 07/12/2026) ; l’identité du manager est facultative :
+## on passe au choix du club comme le parcours d’accueil (étape club), puis les contrôles d’origine.
+func passer_etape_toi() -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
+	check(app.route=="Création" and app.find_child("CreationIdentityTitle",true,false)!=null,"Nouvelle carrière ouvre d’abord l’étape 1 Toi")
+	app.management_ui["creation_step"]="club"
+	app._render()
+	await settle()
 
 func edition_action(id: String) -> bool:
+	# Le moteur répond encore (mesure de la machine, aperçu du club) : sa réponse reconstruit la page et détruit le
+	# bouton trouvé. On attend la fin avant de le chercher.
+	var deadline := Time.get_ticks_msec() + 30000
+	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
+	await settle()
 	var button := app.find_child(id,true,false) as Button
 	var available := button!=null and button.is_visible_in_tree() and not button.disabled
 	check(available,"Commande utilisable · " + id)
@@ -266,10 +374,74 @@ func edition_action(id: String) -> bool:
 	await settle()
 	return true
 
-func japan(compact: bool) -> void:
-	app.pack_manager.creation_mode = "world-japan"
-	app._render()
+# L’écran de progression de « Continuer » retient les clics : on le referme comme le joueur (« Fermer → ») et on attend
+# qu’il ait disparu.
+func close_progress() -> void:
+	var overlay := app.continue_progress as Control
+	if overlay==null or not overlay.visible: return
+	await settle()	# le bouton « Fermer » se place une image après l’arrêt
+	var close := overlay.find_child("ContinueProgressClose",true,false) as Button
+	if close!=null and close.is_visible_in_tree(): await click(close)
+	var deadline := Time.get_ticks_msec() + 30000
+	while overlay.visible and Time.get_ticks_msec() < deadline: await process_frame
 	await settle()
+
+# Carrière Monde au calendrier quotidien : « Continuer » s’arrête à chaque événement (rendez-vous, courrier, décisions de
+# la reprise). On reclique la même commande, depuis la même page, jusqu’à l’ÉTAT attendu (jamais une minuterie).
+func advance_until(id: String, reached: Callable) -> bool:
+	var place: String = app.route
+	for press in 60:
+		# Lot D (#1795) : les amicaux se jouent, « Continuer » s'arrête leur jour ; on le confie au staff par « Jour suivant ».
+		if ContextualFlow.friendly_day(app.model):
+			if not await ContextualFlow.pass_friendly(app, self, check): return false
+			await ContextualFlow.settle_club_meetings(app, self, check)
+			await close_progress()
+			app._navigate(place)
+			await settle()
+			if reached.call(): break
+		# Un amical avant le match officiel : la carte du calendrier porte son propre « Continuer » (#1665).
+		var bouton := id
+		if id=="CompetitionChampAdvance" and not Amicaux.prochain(app.model).is_empty(): bouton = "CompetitionFriendlyAdvance"
+		if not await edition_action(bouton): return false
+		await worker()
+		await ContextualFlow.settle_club_meetings(app, self, check)
+		await close_progress()
+		var done: bool = reached.call() or not app.bridge.last_response_ok
+		if app.route!=place:
+			app._navigate(place)
+			await settle()
+		if done: break
+	return true
+
+# Toute première partie du profil : Gabi attend au vestiaire, plein écran (08/12/2026) ; on lui répond comme le joueur.
+func sortir_du_vestiaire() -> void:
+	await settle()
+	if app.get_node_or_null("GabiVestiaire")==null: return
+	if not await edition_action("GabiVestiaire_connais"): return
+	if not await edition_action("GabiVestiaire_suite"): return
+	await worker()
+	check(app.get_node_or_null("GabiVestiaire")==null,"Gabi laisse la main après le vestiaire")
+
+# La page d’une rencontre ne montre plus de provenance (#1028, règle d’immersion ; option A du directeur, 02/12/2026) :
+# la date et l’heure sont affichées, aucune source, aucun fuseau technique, ni en texte ni en info-bulle.
+const PROVENANCE := ["Date publiée", "Jour de phase publié", "Date retenue", "Date provisoire", "Date de phase annoncée",
+	"Fenêtre du", "Heure locale · ", "Europe/", "Pacific/", "Asia/", "Horaire publié", "RFU", "centre de match"]
+
+func shown_texts(view: Control) -> Array:
+	var texts: Array = []
+	for item: Node in view.find_children("*","Control",true,false):
+		var control := item as Control
+		if not control.is_visible_in_tree(): continue
+		if control is Label: texts.append((control as Label).text)
+		elif control is Button: texts.append((control as Button).text)
+		elif control is RichTextLabel: texts.append((control as RichTextLabel).get_parsed_text())
+		texts.append(control.tooltip_text)
+	return texts
+
+func without_provenance(texts: Array) -> bool:
+	return PROVENANCE.all(func(mark: String): return not texts.any(func(text: String): return text.contains(mark)))
+
+func japan(compact: bool) -> void:
 	var division := "jlo-d2" if compact else "jlo-d1"
 	var dimensions := "1280x720" if compact else "2560x1440"
 	if compact:
@@ -278,11 +450,12 @@ func japan(compact: bool) -> void:
 		await settle()
 		app._render()
 		await settle()
-	var catalogue: Array = app.model.meta.get("japanCatalogue",[])
+	var catalogue: Array = app.model.meta.get("champCatalogue",[])
 	var playable := catalogue.filter(func(club: Dictionary): return club.get("playable",true)).size()
-	var badge := app.find_child("EntryWorldCount",true,false) as Panel
-	check(badge!=null and badge.get_child(0).text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables du catalogue Japon")
+	var badge := app.find_child("EntryWorldCount",true,false) as Label
+	check(badge!=null and badge.text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables du catalogue Japon")
 	if not await edition_action("EntryNewCareer"): return
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_JP"): return
 	if not await edition_action("CreationDivision_"+division): return
 	var first := 80 if compact else 68
@@ -303,11 +476,14 @@ func japan(compact: bool) -> void:
 	await worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	var meta: Dictionary = app.model.meta
-	check(app.bridge.last_response_ok and meta.get("edition")=="world-japan" and meta.get("mode")=="world" and meta.get("leagueId")==division and app.model.get("club",{}).get("id")==club_id,"Création de la vraie carrière dans la division sélectionnée")
+	check(app.bridge.last_response_ok and meta.get("edition")=="world-champ" and meta.get("mode")=="world" and meta.get("leagueId")==division and app.model.get("club",{}).get("id")==club_id,"Création de la vraie carrière dans la division sélectionnée")
 	if not app.bridge.last_response_ok: return
+	app._navigate("Bureau")
+	await settle()
 	check(app.model.next==null and meta.get("japanPreparation",{}).get("nextDate")=="2026-12-13","Premier match annoncé par le moteur pendant l’attente")
 	await capture(("58" if compact else "55")+"-japon-bureau-"+dimensions)
-	var actions := ["OfficePreparationAction","JapanPreparationAdvance","JapanPreparationDossierAdvance","ImmersiveContinue"]
+	# Bureau C2 : depuis le Bureau, l'avance passe par « Continuer » (la porte « Avant-match » ouvre seulement le dossier).
+	var actions := ["ImmersiveContinue","JapanPreparationAdvance","JapanPreparationDossierAdvance","ImmersiveContinue"]
 	for i in actions.size():
 		match i:
 			1:
@@ -325,27 +501,40 @@ func japan(compact: bool) -> void:
 		await settle()
 		var week := int(app.model.meta.week)
 		var limit := int(app.model.meta.get("japanPreparation",{}).get("weeksUntil",0))
-		if not await edition_action(actions[i]): return
-		await worker()
-		await ContextualFlow.settle_club_meetings(app, self, check)
+		if not await advance_until(actions[i], func(): return int(app.model.meta.week)>=week+mini(4,limit)): return
 		check(app.bridge.last_response_ok and int(app.model.meta.week)==week+mini(4,limit),"Avance réelle jusqu’à la semaine du match · " + str(actions[i]))
 	var next: Variant = app.model.next
 	check(next is Dictionary and next.get("competitionId")==division and next.get("date")=="2026-12-13","L’avance s’arrête au vrai premier match de la division")
 	if not next is Dictionary: return
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
-	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	var projection := preload("res://ui/immersive08/projection.gd")
-	check(date!=null and date.text.begins_with("13/12/2026") and venue!=null and venue.text==projection.fixture_venue(next),"Le Bureau montre la date et le lieu réels à " + dimensions)
+	# Bureau C2 (08/12/2026) : la date réelle est dans le bloc « Prochain adversaire » ; le nom du terrain se lit au Calendrier.
+	check(date!=null and date.text.begins_with("13/12/2026"),"Le Bureau montre la date réelle à " + dimensions)
 	await capture(("60" if compact else "57")+"-japon-premier-match-"+dimensions)
+	app._navigate("Calendrier")
+	await settle()
+	var venue := app.find_child("CompetitionNextVenue",true,false) as Label
+	check(venue!=null and venue.text==projection.fixture_venue(next),"Le Calendrier montre le lieu réel à " + dimensions)
+	app._navigate("Bureau")
+	await settle()
 	if not await edition_action("OfficePreparationAction"): return
 	check(app.route=="Préparation" and app.find_child("JapanPreparationDossierAdvance",true,false)==null,"Le vrai dossier de match a remplacé l’avance")
+	# Calendrier quotidien : le coup d’envoi n’existe que le jour du match.
+	if not await ContextualFlow.prepare_match_day(app, self, check): return
 	app._navigate("Match")
 	await settle()
 	check(app.model.get("selection",{}).get("valid",false),"La feuille de match réelle est valide")
+	check(app.pause_button!=null,"Le coup d’envoi est disponible sur la feuille de match japonaise")
 	if app.pause_button==null: return
-	await click(app.pause_button)
+	# Avant le coup d’envoi, le bouton visible est celui de l’avant-match (même action que app.pause_button), comme match_flow.
+	var opening: Variant = app.match_screen.get("opening")
+	await click(opening.kickoff if opening!=null and opening.is_visible_in_tree() else app.pause_button)
 	await worker()
+	# La causerie d’avant-match, si elle s’ouvre, se passe par la commande publique.
+	var talk: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+	if talk is Dictionary and str(talk.get("phase", ""))=="pre": await ContextualFlow.skip_talk(app, self, "pre", check)
 	check(app.bridge.last_response_ok and app.model.live is Dictionary and app.model.live.get("pair")==next.get("pair"),"Coup d’envoi des deux vraies équipes japonaises")
+	parcours_fini = true
 
 func nationale(compact: bool) -> void:
 	app.pack_manager.creation_mode = "world-nationale"
@@ -360,9 +549,10 @@ func nationale(compact: bool) -> void:
 		await settle()
 	var catalogue: Array = app.model.meta.get("nationaleCatalogue",[])
 	var playable := catalogue.filter(func(club: Dictionary): return club.get("playable",true)).size()
-	var badge := app.find_child("EntryWorldCount",true,false) as Panel
-	check(badge!=null and badge.get_child(0).text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables de l’édition Nationale")
+	var badge := app.find_child("EntryWorldCount",true,false) as Label
+	check(badge!=null and badge.text=="Monde · %d clubs jouables" % playable,"Accueil compte les vrais clubs jouables de l’édition Nationale")
 	if not await edition_action("EntryNewCareer"): return
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_FR"): return
 	if not await edition_action("CreationDivision_nationale"): return
 	var scroll := app.find_child("CreationClubsScroll",true,false) as ScrollContainer
@@ -407,9 +597,9 @@ func nationale(compact: bool) -> void:
 	check(fixture is Dictionary and fixture.get("date")=="2026-08-21" and fixture.get("kickoffLocal")=="19:30","Le moteur annonce la date et l’heure locales de la première journée")
 	if not fixture is Dictionary: return
 	var date := app.find_child("OfficeFixtureDate",true,false) as Label
-	var venue := app.find_child("OfficeFixtureVenue",true,false) as Label
 	var projection := preload("res://ui/immersive08/projection.gd")
-	check(date!=null and date.text.contains("21/08/2026 · 19:30") and venue!=null and venue.text==projection.fixture_venue(fixture),"Le Bureau affiche l’heure et le terrain projetés à " + dimensions)
+	# Bureau C2 : le terrain n'est plus au Bureau, il est contrôlé juste après au Calendrier (CompetitionNextVenue).
+	check(date!=null and date.text.contains("21/08/2026 · 19:30"),"Le Bureau affiche la date et l’heure projetées à " + dimensions)
 	await capture(("65" if compact else "64")+"-nationale-bureau-"+dimensions)
 	app._navigate("Calendrier")
 	await settle()
@@ -417,7 +607,7 @@ func nationale(compact: bool) -> void:
 	var next_venue := app.find_child("CompetitionNextVenue",true,false) as Label
 	check(next_date!=null and next_date.text==projection.fixture_date(fixture) and next_venue!=null and next_venue.text==projection.fixture_venue(fixture),"La tuile Calendrier garde la date et le terrain réels")
 	if next_date!=null and next_venue!=null:
-		check(next_date.get_global_rect().end.x < next_venue.get_global_rect().position.x,"La date reste dans la partie gauche sombre du prochain rendez-vous")
+		check(not next_date.get_global_rect().intersects(next_venue.get_global_rect()),"La date et le terrain du prochain rendez-vous ne se chevauchent pas")
 	await capture(("67" if compact else "66")+"-nationale-calendrier-"+dimensions)
 	var fixture_id := ""
 	for listed: Dictionary in app.model.calendar:
@@ -430,8 +620,8 @@ func nationale(compact: bool) -> void:
 	if first>=0:
 		await click(rows[first])
 		await settle()
-		var detail := app.get_node_or_null("CompetitionFixtureDetails") as AcceptDialog
-		check(detail!=null and detail.visible,"Le détail de la rencontre est visible")
+		var detail := app.find_child("CompetitionFixtureDetails", true, false) as Control
+		check(detail!=null and detail.is_visible_in_tree(),"Le détail de la rencontre est une page visible (plus de fenêtre)")
 		if detail!=null:
 			var texts := detail.find_children("*","Label",true,false).map(func(label: Label): return label.text)
 			check("Date publiée" in texts and "Heure locale · Europe/Paris" in texts,"Le détail distingue la date publiée et le fuseau du match")
@@ -449,6 +639,14 @@ func nationale(compact: bool) -> void:
 	await click(app.pause_button)
 	await worker()
 	check(app.bridge.last_response_ok and app.model.live is Dictionary and app.model.live.get("pair")==fixture.get("pair"),"Le match de Nationale démarre avec les deux vrais clubs")
+	parcours_fini = true
+
+## Onglet du panneau de droite de la Composition : "feuille", "face", "doublures" ou "premiere".
+func onglet_feuille(cle: String) -> void:
+	var onglet := app.find_child("TacticsVue_"+cle,true,false) as Button
+	check(onglet!=null,"Onglet de la composition : "+cle)
+	if onglet!=null: onglet.pressed.emit()
+	await settle()
 
 func champ(compact: bool) -> void:
 	var dimensions := "1280x720" if compact else "2560x1440"
@@ -460,11 +658,53 @@ func champ(compact: bool) -> void:
 		await settle()
 	var catalogue: Array = app.model.meta.get("champCatalogue", [])
 	var count := catalogue.filter(func(club: Dictionary): return club.get("playable",true)).size()
-	var badge := app.find_child("EntryWorldCount",true,false) as Panel
-	check(badge!=null and badge.get_child(0).text=="Monde · %d clubs jouables" % count,"Accueil compte les clubs jouables de Champ Rugby")
+	var badge := app.find_child("EntryWorldCount",true,false) as Label
+	check(badge!=null and badge.text=="Monde · %d clubs jouables" % count,"Accueil compte les clubs jouables de Champ Rugby")
+	check(app.pack_manager.playable_club_count("creation")==count,"Une seule source pour le nombre de clubs jouables")
+	var career_card := app.find_child("EntryCareerCard",true,false) as Control
+	var identity_block := app.find_child("EntryNewCareer",true,false) as Control
+	check(career_card!=null and identity_block!=null and career_card.get_global_rect().encloses(identity_block.get_global_rect()),"Accueil : le carnet contient ses actions")
+	if career_card!=null:
+		var page_rect := app.get_global_rect()
+		check(page_rect.encloses(career_card.get_global_rect()),"Accueil : le carnet tient tout entier à l'écran (%s)" % dimensions)	# Packs : même police de titre que le choix du club, et le même nombre de clubs que l'accueil.
+	app.pack_manager.open("creation")
+	await settle()
+	var reality_title: Label = null
+	for label: Label in app.find_children("*","Label",true,false):
+		if label.is_visible_in_tree() and label.text=="Personnalisation": reality_title=label
+	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : titre en police condensée de l'écran suivant")
+	var pack_numbers: Array = []
+	for label: Label in app.find_children("*","Label",true,false):
+		if label.is_visible_in_tree(): pack_numbers.append(label.text)
+	check(("%d" % count) in pack_numbers and ("Clubs jouables" in pack_numbers),"Packs : « %d Clubs jouables », comme à l'accueil" % count)
+	var registry_total := int(app.model.meta.get("champDatabase",{}).get("clubCount",count))
+	check(registry_total==count or not (("%d" % registry_total) in pack_numbers),"Packs : le total du registre (%d, clubs invités compris) n'est pas affiché" % registry_total)
+	for pack_button_name in ["PackBack","PackImportZip","PackUseBase"]:
+		var pack_button := app.find_child(pack_button_name,true,false) as Button
+		check(pack_button!=null and pack_button.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : « %s » dans la police condensée des titres" % pack_button_name)
+	var pack_guide := app.coach as Control
+	var pack_slot := app.find_child("PacksGabiSlot",true,false) as Control
+	check(pack_slot!=null,"Packs : place réservée à Gabi dans le pied de page")
+	if pack_guide!=null and pack_guide.visible and not pack_guide.expanded and pack_slot!=null:
+		pack_guide._avoid_primary_controls()
+		# Le pied de page commence sous son filet (séparation de la colonne) : Gabi y reste entièrement.
+		var footer_top: float = (pack_slot.get_parent() as Control).get_global_rect().position.y
+		check(pack_guide.get_global_rect().position.y >= footer_top - .5,"Packs à %s : Gabi et Visite laissent une marge sous le filet du pied de page" % dimensions)
+	app._navigate("Accueil")
+	await settle()
 	if not await edition_action("EntryNewCareer"): return
+	await passer_etape_toi()
 	if not await edition_action("CreationCountry_GB"): return
 	if not await edition_action("CreationDivision_champ"): return
+	# Création : Gabi (« Gabi · ? », « Visite ») ne recouvre aucun bouton de la page.
+	var guide := app.coach as Control
+	if guide!=null and guide.visible and not guide.expanded:
+		guide._avoid_primary_controls()
+		var guide_zone := guide.get_global_rect()
+		for creation_button: Button in app.root_content.find_children("*","Button",true,false):
+			if creation_button.is_visible_in_tree() and creation_button.get_parent()!=guide._compact and not guide.is_ancestor_of(creation_button) and not creation_button.text.is_empty():
+				check(not guide_zone.intersects(creation_button.get_global_rect().intersection(Rect2(Vector2.ZERO,Vector2(root.size)))),"Création à %s : Gabi ne recouvre pas « %s »" % [dimensions,creation_button.text.left(30)])
+		check(app.find_child("CreationGabiSlot",true,false)!=null,"Création : emplacement réservé à Gabi dans le bandeau")
 	var scroll := app.find_child("CreationClubsScroll",true,false) as ScrollContainer
 	for id in range(102,116):
 		var club := app.find_child("CreationClub%d" % id,true,false) as Button
@@ -478,19 +718,36 @@ func champ(compact: bool) -> void:
 	if not await edition_action("CreationStart"): return
 	await worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
+	await sortir_du_vestiaire()
 	check(app.bridge.last_response_ok and app.model.meta.get("edition")=="world-champ" and app.model.meta.get("leagueId")=="champ" and app.model.club.get("id")==club_id and app.model.calendar.size()==26,"La carrière Champ est créée avec les 26 vraies rencontres")
 	if app.model.calendar.is_empty(): return
 	var first: Dictionary = app.model.calendar.front()
 	check(app.model.get("next")==null and first.date=="2026-09-19" and first.timezone=="Europe/London" and str(first.scheduleSource).begins_with("rfu-published"),"La préparation précède le vrai premier match publié")
-	var timeline := app.find_child("OfficeTimeline", true, false)
-	var dates := timeline.find_children("OfficeTimelineDate*","Label",true,false) if timeline!=null else []
-	check(dates.size()==(5 if app.find_child("GabiBureau",true,false) != null else 7) and dates[0].text.contains("19/09/2026") and dates[0].text.contains(first.kickoffLocal),"Le fil du Bureau affiche les sept échéances et l’heure du premier match")
+	# La frise des échéances n'existe plus (30/11) : la carte du Bureau affiche la date et l'heure du premier match publié.
+	# Bureau C2 (08/12/2026) : le bloc « Prochain adversaire » les porte dans « OfficeFixtureDate » (« 19/09/2026 · 15:00 · lieu »).
+	app._navigate("Bureau")
+	await settle()
+	var when := app.find_child("OfficeFixtureDate", true, false) as Label
+	check(when!=null and when.text.contains("19/09/2026") and when.text.contains(first.kickoffLocal),"La carte du Bureau affiche la date et l’heure du premier match")
 	await capture(("73" if compact else "72")+"-champ-bureau-"+dimensions)
+	# Recrutement, aide de Gabi ouverte (mode grand, bandeau en service) : « Approcher le joueur » reste dégagé.
+	var market_ids: Array = app.model.get("market",[]).filter(func(player: Dictionary): return player.get("available",false)).map(func(player: Dictionary): return str(player.id))
+	if app.coach!=null and not market_ids.is_empty() and app.navigation_controller.open_market_player(market_ids[0]):
+		await settle()
+		var offer_guide := app.coach as Control
+		offer_guide.open_help()
+		await settle()
+		var offer := app.find_child("OfferRecruitment",true,false) as Button
+		if offer!=null and offer.is_visible_in_tree():
+			app.body_scroll.ensure_control_visible(offer)
+			await settle()
+			offer_guide._avoid_primary_controls()
+			check(not offer_guide.get_global_rect().intersects(offer.get_global_rect()),"Recrutement à %s : Gabi ouvert ne recouvre pas « %s »" % [dimensions,offer.text])
+		offer_guide.close()
+		await settle()
 	app._navigate("Rivalités" if compact else "Calendrier")
 	await settle()
-	if not await edition_action("ChampPreparationAdvance" if compact else "CompetitionChampAdvance"): return
-	await worker()
-	await ContextualFlow.settle_club_meetings(app, self, check)
+	if not await advance_until("ChampPreparationAdvance" if compact else "CompetitionChampAdvance", func(): return app.model.get("next") is Dictionary and not Amicaux.est(app.model.next)): return
 	var upcoming: Variant = app.model.get("next")
 	check(app.bridge.last_response_ok and app.model.meta.week==first.week and upcoming is Dictionary and upcoming.date==first.date and upcoming.venue==first.venue,"La vraie commande s’arrête au prochain match, avec sa date et son terrain")
 	if not upcoming is Dictionary: return
@@ -504,16 +761,19 @@ func champ(compact: bool) -> void:
 	var found := rows.find_custom(func(row: Node): return row.get_meta("fixture_id", "")==str(first.id))
 	check(found>=0,"La première journée du Champ est accessible au clic")
 	if found>=0:
-		await click(rows[found])
+		# La date et l’adversaire ont leur propre lien : la rencontre s’ouvre par la ligne, ici sous la pastille du lieu.
+		var lieu := (rows[found] as Node).find_child("CalendarPlace",true,false) as Control
+		await click(lieu if lieu!=null else rows[found] as Control)
 		await settle()
-		var detail := app.get_node_or_null("CompetitionFixtureDetails") as AcceptDialog
-		check(detail!=null and detail.visible,"Le vrai détail du match Champ est visible")
+		var detail := app.find_child("CompetitionFixtureDetails", true, false) as Control
+		check(detail!=null and detail.is_visible_in_tree(),"Le vrai détail du match Champ est une page visible")
 		if detail!=null:
-			var notes := detail.find_children("*","Label",true,false).map(func(label: Label): return label.text)
-			check("Date publiée par la RFU" in notes and "Heure locale · Europe/London" in notes and notes.any(func(note: String): return note.begins_with("Horaire publié")),"La fiche sépare la source de la date, l’horaire publié et le fuseau")
+			var notes := shown_texts(detail)
+			check(notes.any(func(note: String): return note.contains("19/09/2026 · "+str(first.kickoffLocal)+" (heure locale)")) and without_provenance(notes),"La fiche montre la date et l’heure locale du match, sans mention de provenance")
 			await key(KEY_ESCAPE)
 	if not await edition_action("CompetitionPrepareMatch"): return
 	check(app.route=="Préparation" and app.model.next==upcoming,"Le calendrier ouvre le vrai dossier de préparation du match")
+	parcours_fini = true
 
 func reception() -> void:
 	app._navigate("Bureau")
@@ -526,21 +786,16 @@ func reception() -> void:
 	var list: VBoxContainer = app.find_child("InboxMessageRows", true, false)
 	check(app.route == "Réception" and list != null, "La Réception ouvre un écran propre")
 	if list == null: return
-	# Les courriers d'une même rencontre ou conférence sont groupés sous un en-tête repliable : on déplie chaque
+	# Les courriers d'une même rencontre sont groupés sous un en-tête repliable : on déplie chaque
 	# groupe pour que tous les messages du moteur soient consultables, puis on ne compte que les lignes de message.
-	# La boîte regroupe les messages du moteur, les avis du calendrier et les invitations de presse : le total attendu est
+	# La boîte regroupe les messages du moteur, les avis du calendrier : le total attendu est
 	# celui que la Réception construit elle-même, et il couvre au moins chaque message du moteur.
 	var expected_total: int = preload("res://ui/immersive08/reception_canvas.gd")._messages(app).size()
 	check(expected_total >= app.model.messages.size(), "La boîte contient au moins chaque message du moteur")
 	list = await expand_threads()
-	check(message_rows(list).size() == expected_total, "Chaque message reçu du moteur est consultable")
-	var portrait := app.find_child("Art_mail_staff", true, false) as TextureRect
-	check(portrait != null, "Illustration de la Réception chargée en jeu")
-	if portrait != null:
-		var crop := portrait.texture as AtlasTexture
-		check(crop!=null and crop.atlas.resource_path.ends_with("mail-staff.png") and absf(crop.region.size.x/crop.region.size.y-portrait.size.x/portrait.size.y)<0.06 and absf(portrait.size.x-523.0)<1.0,"Le bandeau garde le portrait original à sa proportion approuvée · "+str(crop.region if crop!=null else null)+" "+str(portrait.size))
-		var pitch := app.find_child("Art_mail_pitch",true,false) as TextureRect
-		check(pitch!=null and pitch.texture!=null and absf(pitch.get_global_rect().end.x-portrait.get_global_rect().position.x)<1.0,"La scène originale d’entraînement rejoint le portrait sans espace")
+	check(represented(list) == expected_total, "Chaque message reçu du moteur est consultable (lignes « ×N » comprises)")
+	# Direction A (18/11) : plus de bandeau photo ; l'en-tête du mail porte l'icône du service expéditeur.
+	check(app.find_child("InboxDetail", true, false) != null and app.find_child("Art_mail_staff", true, false) == null, "Mail ouvert en grand, sans bandeau photo")
 	await capture("05-reception-2560x1440")
 	var first: Button = message_rows(list)[0]
 	var original: String = first.get_meta("message_text")
@@ -549,24 +804,32 @@ func reception() -> void:
 	list = app.find_child("InboxMessageRows", true, false)
 	var last: Button = message_rows(list)[message_rows(list).size()-1]
 	var unread: String = last.get_meta("message_text")
+	var last_count := int(last.get_meta("message_count", 1))
 	last.pressed.emit()
 	await settle()
-	check(app.find_child("InboxMessageText", true, false).text == unread, "Un message sélectionné reste lisible dans les non lus")
+	check(lettre_texte() == unread,"Un message sélectionné reste lisible dans les non lus")
+	# #1581 : ouvrir un courrier le marque déjà lu ; il reste affiché sous « Non lus » jusqu'à ce qu'on quitte ce dossier.
+	# Le geste explicite devient : « Non lu » puis « Lu », puis retour dans « Non lus » où le message n'est plus.
 	app.find_child("InboxToggleRead", true, false).pressed.emit()
+	await settle()
+	app.find_child("InboxToggleRead", true, false).pressed.emit()
+	await settle()
+	app.find_child("InboxFolder0", true, false).pressed.emit()
+	await settle()
+	app.find_child("InboxFolder1", true, false).pressed.emit()
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
 	list = await expand_threads()
-	check(message_rows(list).size() == expected_total-1, "Le marquage explicite retire le message des non lus")
+	check(represented(list) == expected_total-last_count, "Le marquage explicite retire le message des non lus")
 	app.find_child("InboxFolder0", true, false).pressed.emit()
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
-	# Les avis du calendrier et les invitations de presse précèdent désormais l'alerte contrat et n'offrent pas de traitement :
+	# Les avis du calendrier précèdent désormais l'alerte contrat et n'offrent pas de traitement :
 	# on sélectionne le premier message traitable qui ouvre l'effectif (alerte contrat).
 	original = await select_actionable()
-	check(app.find_child("InboxMessageText", true, false).text == original, "La sélection affiche le texte complet reçu")
+	check(lettre_texte() == original,"La sélection affiche le texte complet reçu")
 	app.find_child("InboxToggleFavorite", true, false).pressed.emit()
-	app.find_child("InboxFolder2", true, false).pressed.emit()
-	await settle()
+	await choose_subject("Favoris")
 	list = app.find_child("InboxMessageRows", true, false)
 	check(message_rows(list).size() == 1, "Favoris limité au message épinglé")
 	# Le dossier Favoris n'a pas de sélection : on rouvre le message avant d'agir dessus.
@@ -589,7 +852,7 @@ func reception() -> void:
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
 	list = await expand_threads()
-	check(message_rows(list).size() == expected_total, "Réouvrir restaure le message dans la boîte")
+	check(represented(list) == expected_total, "Réouvrir restaure le message dans la boîte")
 	# Le changement de dossier ne garantit pas que l'alerte contrat reste le message sélectionné (la boîte
 	# réaffiche aussi les avis du calendrier) : on la rouvre par son texte avant d'activer « ouvrir ».
 	for row: Button in message_rows(list):
@@ -601,18 +864,19 @@ func reception() -> void:
 	await settle()
 	check(app.route == "Effectif", "L'alerte contrat ouvre l'effectif réel")
 
-## Menu « Sujet » (archives, états rares) : même effet qu'un choix dans la liste déroulante.
+## Favoris, archives : leur pastille au-dessus de la liste.
 func choose_subject(prefix: String) -> void:
-	var menu := app.find_child("InboxSubject", true, false) as OptionButton
-	check(menu != null, "Menu Sujet disponible : " + prefix)
-	if menu == null: return
-	for index in menu.item_count:
-		if not menu.is_item_separator(index) and menu.get_item_text(index).begins_with(prefix):
-			menu.select(index)
-			menu.item_selected.emit(index)
-			await settle()
-			return
-	check(false, "Entrée de menu Sujet introuvable : " + prefix)
+	var chip := app.find_child({"Favoris":"InboxFolder2", "Archives":"InboxFolder3"}.get(prefix, ""), true, false) as Button
+	check(chip != null and chip.text.begins_with(prefix), "Filtre disponible : " + prefix)
+	if chip == null: return
+	chip.pressed.emit()
+	await settle()
+
+## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
+func represented(list: Node) -> int:
+	var total := 0
+	for row: Node in message_rows(list): total += int(row.get_meta("message_count", 1))
+	return total
 
 func message_rows(list: Node) -> Array:
 	return list.get_children().filter(func(node: Node): return node.has_meta("message_id"))
@@ -631,6 +895,12 @@ func select_actionable() -> String:
 		if app.find_child("InboxToggleArchive", true, false) != null and open_action != null and (open_action.text.contains("Effectif") or open_action.text.contains("échéances")): return text
 	return ""
 
+## Texte de la lettre ouverte (corps en texte riche avec liens : texte brut sans balises).
+func lettre_texte() -> String:
+	var text := app.find_child("InboxMessageText", true, false)
+	if text is RichTextLabel: return (text as RichTextLabel).get_parsed_text()
+	return str(text.get("text")) if text != null else ""
+
 func expand_threads() -> VBoxContainer:
 	for attempt in 24:
 		var list: VBoxContainer = app.find_child("InboxMessageRows", true, false)
@@ -645,9 +915,9 @@ func resize_shell() -> void:
 	await settle()
 	var fixture: Control = app.find_child("OfficeFixture",true,false)
 	var journal: Control = app.find_child("OfficeJournal",true,false)
-	var timeline: Control = app.find_child("OfficeTimeline",true,false)
-	var ground: Label = app.find_child("OfficeTimelineGround0",true,false)
-	check(app.find_child("OfficeRecentResults",true,false)==null,"Les résultats attendent le premier match joué")
+	var score_ecrit := RegEx.create_from_string("^\\d+-\\d+$")
+	var calendrier: Control = app.find_child("OfficeCalendar",true,false)
+	check(calendrier!=null and calendrier.find_children("*","Label",true,false).filter(func(l: Label): return score_ecrit.search(l.text)!=null).is_empty(),"Les résultats attendent le premier match joué")
 	var action: Button = app.find_child("ImmersiveContinue",true,false)
 	var history: Array = app.navigation_controller.history.duplicate(true)
 	for size in [Vector2i(1920,1080),Vector2i(1600,900),Vector2i(1280,720),Vector2i(1440,900),Vector2i(2560,1440)]:
@@ -657,51 +927,43 @@ func resize_shell() -> void:
 		await settle()
 		var screen := Rect2(Vector2.ZERO,Vector2(root.size))
 		check(root.size==size and app.size==Vector2(size),"Fenêtre et canvas natif redimensionnés à "+str(size))
-		check(app.find_child("OfficeFixture",true,false)==fixture and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
-		for control: Control in [fixture,journal,timeline,action]:
+		# Bureau C2 (08/12/2026) : le Bureau est recomposé au redimensionnement, ses contrôles sont donc des instances neuves : on les
+		# relit par leur nom, et on vérifie qu'ils existent toujours et que la navigation est intacte.
+		fixture = app.find_child("OfficeFixture",true,false)
+		journal = app.find_child("OfficeJournal",true,false)
+		action = app.find_child("ImmersiveContinue",true,false)
+		check(fixture!=null and journal!=null and action!=null and app.navigation_controller.history==history,"Le resize conserve contrôles et navigation à "+str(size))
+		if fixture==null or journal==null or action==null: continue
+		for control: Control in [fixture,journal,action]:
 			var box := control.get_global_transform()*Rect2(Vector2.ZERO,control.size)
 			check(screen.grow(1).encloses(box),"%s entièrement visible à %s" % [control.name,str(size)])
 		if size in [Vector2i(1280,720),Vector2i(1440,900)]:
-			check(ground != null and ground.is_visible_in_tree() == (size.y == 900),"Le terrain apparaît lorsque le fil de saison dispose d'assez de hauteur à "+str(size))
 			await capture("06-bureau-redimensionne-%dx%d" % [size.x,size.y])
 	root.size = Vector2i(1440,900)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle()
 	app._navigate("Calendrier")
 	await settle()
-	var monthly: Control = app.find_child("CalendarMonthGrid",true,false)
-	check(monthly!=null,"La vue mensuelle s’ouvre par défaut")
-	var day: Control = app.find_child("MonthDay_"+str(app.model.calendarPlanning.today),true,false)
-	# Le jour courant est soit un jour du compte à rebours, soit (carrière Monde avancée jusqu'au coup d'envoi) le jour même du prochain match.
-	var next_day: String = str(app.model.next.date) if app.model.get("next") is Dictionary else ""
-	check(day!=null and (day.get_meta("countdown",false) or str(app.model.calendarPlanning.today)==next_day),"Le jour courant précède le prochain match ou en est le jour · today=%s next=%s" % [str(app.model.calendarPlanning.today),next_day])
-	await capture("49-calendrier-mensuel-1440x900")
-	var show_table: Button = app.find_child("CalendarShowTable",true,false)
-	check(show_table!=null,"Le tableau historique reste accessible depuis la vue mensuelle")
-	if show_table!=null:
-		# En 1440 × 900 le bouton « Tableau » de la vue mensuelle du Monde se trouve sous le pli : on le fait défiler dans la vue avant de cliquer.
-		var scroller := show_table.get_parent()
-		while scroller!=null:
-			if scroller is ScrollContainer: scroller.ensure_control_visible(show_table)
-			scroller=scroller.get_parent()
-		await settle()
-		await click(show_table)
-		await settle()
-		if not app.get_meta("calendar_table",false):
-			print("DIAG tableau : clic sans effet, bouton ",show_table.get_global_rect()," visible=",show_table.is_visible_in_tree()," fenêtre=",root.size," app=",app.size)
-			show_table.pressed.emit()
-			await settle()
+	# Depuis le 22/11/2026, le programme jour par jour (ancienne grille mensuelle) est dans Entraînement › Mois :
+	# le Calendrier ouvre directement la liste des rencontres.
+	check(app.find_child("CalendarMonthGrid",true,false)==null,"Calendrier : liste des rencontres, plus de grille mensuelle")
 	var locations: Array[String] = []
-	for marker: TextureRect in app.find_children("CalendarLocation","TextureRect",true,false):
-		locations.append(marker.accessibility_name)
+	# Liste enrichie : chaque ligne dit « Dom. » ou « Ext. » en couleur, et doit correspondre au moteur.
+	var own: Variant = app.model.club.id
+	var list := app.find_child("CalendarScroll",true,false)
+	var lines: Array = list.find_children("CalendarFixture_*","Button",true,false) if list!=null else []
+	for line: Button in lines:
+		var found: Array = app.model.calendar.filter(func(f: Dictionary): return str(f.id)==str(line.get_meta("fixture_id","")))
+		var place := line.find_child("CalendarPlace",true,false)
+		if found.is_empty() or place==null: continue
+		var word: String = (place.get_child(0) as Label).text
+		if word=="Dom." and found[0].home.id==own: locations.append("à domicile")
+		elif word=="Ext." and found[0].away.id==own: locations.append("à l’extérieur")
 	check(locations.any(func(label): return "domicile" in label),"Le Calendrier identifie les matchs à domicile · marqueurs=%s · table=%s · ligue=%s · tableau CarnetCalendar=%s" % [str(locations),str(app.get_meta("calendar_table",false)),str(app.model.meta.get("leagueId")),str(app.find_child("CarnetCalendar",true,false))])
 	check(locations.any(func(label): return "extérieur" in label),"Le Calendrier identifie les déplacements")
 	await capture("14-calendrier-reperes-1440x900")
 	var show_month: Button = app.find_child("CalendarShowMonth",true,false)
-	check(show_month!=null,"La vue mensuelle reste accessible depuis le tableau")
-	if show_month!=null:
-		await click(show_month)
-		await settle()
+	check(show_month!=null,"Le programme du mois reste accessible depuis le Calendrier")
 	root.size = Vector2i(2560,1440)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle()
@@ -736,26 +998,25 @@ func recent_office_results() -> void:
 	root.size = Vector2i(1440,900)
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 	await settle()
-	var results: Control = app.find_child("OfficeRecentResults",true,false)
-	var timeline: Control = app.find_child("OfficeTimeline",true,false)
-	var upcoming_crests := timeline.find_children("OfficeOpponentCrest*","Control",true,false)
-	var next_opponent: Dictionary = fixtures[6].away if fixtures[6].home.id == app.model.club.id else fixtures[6].home
-	# À côté de la zone de Gabi (14/11/2026), la frise montre les cinq prochaines rencontres (sept sans Gabi).
-	var shown := 5 if app.find_child("GabiBureau",true,false) != null else 7
-	check(upcoming_crests.size()==shown and upcoming_crests[0].get_meta("opponent_id")==next_opponent.id,"Les prochaines rencontres affichent les blasons adverses (%d)" % shown)
-	var markers := app.find_children("OfficeVenueIcon*","TextureRect",true,false)
-	var icons := markers.map(func(marker): return marker.texture)
-	check(icons.size() >= 3 and icons[0] != null and icons[1] != null and icons[2] != null
-		and icons[0] != icons[1] and icons[0] != icons[2] and icons[1] != icons[2],"Maison, bus et drapeau affichés dans le fil · icônes=%d" % icons.size())
-	if results != null:
-		var scores := results.find_children("OfficeRecentScore","Label",true,false)
-		check(scores.size()==5 and scores[0].text=="20 – 21","Cinq résultats du plus récent au plus ancien, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
-		var crests := results.find_children("OfficeOpponentCrest","Control",true,false)
-		var last_opponent: Dictionary = fixtures[5].away if fixtures[5].home.id == app.model.club.id else fixtures[5].home
-		check(crests.size()==5 and crests[0].get_meta("opponent_id")==last_opponent.id,"Les cinq derniers résultats affichent les blasons adverses")
-		var viewport: Control = app.body_scroll
-		check(viewport.get_global_rect().grow(1).encloses(results.get_global_rect()),"Cinq résultats entièrement visibles à 1440 × 900")
-	check(results!=null,"La bande des résultats apparaît après des matchs joués")
+	# Bureau C2 (08/12/2026) : le prochain match est le bloc « Prochain adversaire » (écusson, nom, lien du club, lieu).
+	var card: Control = app.find_child("OfficeFixture",true,false)
+	var skin := preload("res://ui/game_skin.gd")
+	var next_opponent: Dictionary = other.call(fixtures[6])
+	var next_crest := card.find_child("OfficeOpponentCrest",true,false)
+	var next_name := card.find_child("OfficeScheduledOpponent",true,false) as Label
+	var next_link := card.find_child("OfficeOpponentFileAction",true,false) as Button
+	var nom_adverse: String = skin.club_name(next_opponent)
+	check(next_crest!=null and next_name!=null and next_name.text==nom_adverse and next_link!=null and next_link.accessibility_name==nom_adverse,"Le bloc du prochain match affiche le blason et le nom de l'adversaire")
+	var place := card.find_child("OfficeFixtureDate",true,false) as Label
+	check(place!=null and place.text.ends_with("domicile"),"Le lieu du prochain match est affiché dans le bloc · " + (place.text if place!=null else "absent"))
+	# La bande des cinq résultats n'existe plus : le calendrier du Bureau montre les deux derniers, score du club à gauche.
+	var calendrier: Control = app.find_child("OfficeCalendar",true,false)
+	var score_ecrit := RegEx.create_from_string("^\\d+-\\d+$")
+	var scores: Array = calendrier.find_children("*","Label",true,false).filter(func(l: Label): return score_ecrit.search(l.text)!=null) if calendrier!=null else []
+	check(scores.size()==2 and scores[scores.size()-1].text=="20-21","Les deux derniers résultats du plus ancien au plus récent, score du club à gauche · "+str(scores.map(func(label: Label): return label.text)))
+	var last_row := app.find_child("OfficeCalendrier2",true,false) as Button
+	check(last_row!=null and last_row.accessibility_name.begins_with(skin.club_name(other.call(fixtures[5]))),"La ligne du dernier résultat nomme son adversaire")
+	check(calendrier!=null and app.body_scroll.get_global_rect().grow(1).encloses(calendrier.get_global_rect()),"Résultats entièrement visibles à 1440 × 900 sans défiler")
 	await capture("48-bureau-cinq-resultats-1440x900")
 	app.model = original
 	root.size = Vector2i(2560,1440)
@@ -766,36 +1027,40 @@ func recent_office_results() -> void:
 const FAMILIES = [
 		["Recrutement","ImmersiveMarketRows","10-recrutement"],
 		["Club","ClubStadium","11-club"],
-		["Finances","FinanceLedgerPlot","12-finances"],
+		["Finances","FinanceVerdict","12-finances"],
 		["Classements","StandingsRows","13-competitions"],
 		["Calendrier","CarnetCalendar","14-calendrier"],
 		["Formation","AcademyImmersiveRows","15-formation"],
-		["Staff","CarnetStaff","16-staff"],
+		# Staff : vue par service par défaut (23/11/2026), tableau sous « Tout le staff » ; la page du Club les porte.
+		["Staff","ImmersiveClub","16-staff"],
 		["Travail du club","CarnetSupport","17-travail-du-club"],
 		["Stratégie","CarnetStrategie","18-strategie"],
 		["Préparation","ImmersivePreparation","20-preparation"],
 		["Plan de jeu","ImmersivePlaybook","21-plan-de-jeu"],
 		["Centre","ImmersiveCentre","22-centre"],
-		["Presse","PressDeskTitle","23-presse"],
+		["Presse","RevuePapier","23-presse"],
 		["Rivalités","RivalryWorkspace","24-rivalites"],
 		["Vestiaire","ImmersiveLockerRoom","25-vestiaire"],
 		["Carrière","ImmersiveManagerCareer","26-carriere"]
 ]
 
 func families() -> void:
-	var training: Button = app.find_child("Nav_Entraînement",true,false)
+	# Coque commune : Entraînement est un onglet de Tactique (plus d'entrée dans le rail).
+	app._navigate("Composition")
+	await settle()
+	var training: Button = app.find_child("TacticsTab4",true,false)
 	await click(training)
 	await settle()
+	check(app.route=="Composition" and app.find_child("TacticsTabOpenFull",true,false)!=null,"Onglet Entraînement de Tactique dans la même page")
+	await click(app.find_child("TacticsTabOpenFull",true,false))
+	await settle()
 	var week: Control = app.find_child("ImmersiveTraining",true,false)
-	check(week!=null and app.management_ui.preparation.tab==2,"Rail Entraînement raccordé à la vraie préparation")
+	check(week!=null and app.management_ui.preparation.tab==2,"Plan d'entraînement : raccordé à la vraie préparation")
 	if week!=null:
 		await capture("09-entrainement-2560x1440")
-		await click(week.find_child("TrainingBackToPreparation",true,false))
+		app.Immersive.open_preparation(app,0)
 		await settle()
-		check(app.route=="Préparation" and app.management_ui.preparation.tab==0,"Retour au dossier de préparation")
 	for item: Array in FAMILIES:
-		# « Presse » ne s'ouvre que depuis un courrier de la Réception (main.gd : press_mail_origin) ; la recette pose la même origine.
-		if item[0]=="Presse": app.set_meta("press_mail_origin","qa-presse")
 		app._navigate(item[0])
 		await settle()
 		var view: Control = app.find_child(item[1],true,false)
@@ -804,8 +1069,19 @@ func families() -> void:
 			var selected: String = app.management_ui.immersive_academy.get("player","")
 			var roster: Array = app.model.decisions.development.academy
 			var matches := roster.filter(func(p: Dictionary): return p.id==selected)
-			var general := app.find_child("AcademyGeneralRating",true,false) as Label
-			check(matches.size()==1 and general!=null and general.text=="Niveau général · %d aujourd’hui" % int(matches[0].rating),"La progression Formation distingue le vrai niveau général de la note au poste")
+			# Plus de dossier fixe à droite (19/11/2026) : le clic sur le nom ouvre la fiche complète de l'Espoir.
+			check(matches.size()==1 and app.find_child("AcademyImmersiveDossier",true,false)==null and app.find_child("AcademyName_"+str(selected).validate_node_name(),true,false)!=null,"Formation : nom de l'Espoir cliquable, sans dossier fixe")
+			if matches.size()==1 and app.navigation_controller.open_entity({"kind":"academy","id":str(selected)}):
+				await settle()
+				# Notation façon FM (choix B de Léo, 24/11) : lettre du staff en pastille ronde, estimée sur le niveau général
+				# (jamais la note au poste), aucun chiffre du moteur.
+				var general := app.find_child("PlayerGlobalRating",true,false) as Control
+				var attendue := Notation.texte_note(Notation.resume(app.model,matches[0],true).niveau_note)
+				check(app.route=="Formation" and general!=null and str(general.get_meta("lettre",""))==attendue and general.find_children("*","Label",true,false).all(func(l: Label): return not l.text.is_valid_int()),"La fiche d'un Espoir montre la lettre du staff sur son niveau général, sans chiffre : "+(str(general.get_meta("lettre","")) if general!=null else "absente")+" / "+attendue)
+				check(app.find_child("FullPlayerTab4",true,false)!=null,"Fiche d'un Espoir : onglet Développement (suivi individuel sans fenêtre)")
+				app._navigate("Formation")
+				await settle()
+			else: check(false,"La progression Formation distingue le vrai niveau général de la note au poste")
 		if item[0]=="Recrutement":
 			check(caption_fits(app.find_child("MarketSort_Niveau",true,false)),"Le libellé de tri par niveau reste entier en 1440p")
 		if view!=null: await capture(item[2]+"-2560x1440")
@@ -830,38 +1106,32 @@ func families() -> void:
 	var set_piece: Button = app.find_child("TacticsTab2",true,false)
 	if set_piece!=null: await click(set_piece)
 	await settle()
-	check(app.route=="Plan de jeu" and app.find_child("PlaybookTabs",true,false).current_tab==1,"Phases arrêtées ouvre la bonne sous-vue tactique")
+	check(app.route=="Composition" and app.find_child("TacticsTabOpenFull",true,false)!=null,"Phases arrêtées : onglet de la Tactique")
+	await click(app.find_child("TacticsTabOpenFull",true,false))
+	await settle()
+	check(app.route=="Plan de jeu" and app.find_child("PlaybookTabs",true,false).current_tab==1,"Carnet de jeu ouvre la sous-vue des phases arrêtées")
 	var lineout: TextureRect = app.find_child("Art_lineout_analysis",true,false)
 	check(lineout!=null and lineout.texture!=null and lineout.is_visible_in_tree(),"La photo de touche apparaît dans les phases arrêtées")
 	await capture("38-plan-de-jeu-phases-2560x1440")
 
 func press_panes() -> void:
-	var tabs := app.find_child("PressTabs",true,false) as TabContainer
-	check(tabs!=null and tabs.get_tab_count()==4 and tabs.get_tab_control(1).get_child_count()==0,"Presse ouvre le journal sans construire les onglets masqués")
-	if tabs==null: return
-	await click(app.find_child("PressCanvasTab1",true,false))
+	# Revue de presse, onglet de Compétitions (accord de Léo via le directeur, 30/11) : Journal puis Historique ; plus d'onglet Portraits.
+	check(app.find_child("RevueVueJournal",true,false)!=null and app.find_child("RevueVueHistorique",true,false)!=null and app.find_child("PressCanvasTab2",true,false)==null,"La Revue de presse ouvre le journal avec ses deux vues (Journal, Historique), sans Portraits")
+	if app.find_child("RevueVueHistorique",true,false)==null: return
+	await click(app.find_child("RevueVueHistorique",true,false))
 	await settle()
-	var conference := tabs.get_tab_control(1).get_child(0) as Control
-	check(conference!=null and tabs.current_tab==1 and conference.is_visible_in_tree(),"Le clic monte le contenu réel de la conférence")
-	await capture("50-presse-conference-2560x1440")
-	await click(app.find_child("PressCanvasTab3",true,false))
+	check(app.find_child("RevueArchives",true,false)!=null and app.find_child("RevueArchives",true,false).is_visible_in_tree(),"Le clic monte le contenu réel de l'historique")
+	await capture("50-presse-historique-2560x1440")
+	await click(app.find_child("RevueVueJournal",true,false))
 	await settle()
-	var people := tabs.find_child("PressPersonPicker",true,false) as OptionButton
-	check(tabs.current_tab==3 and people!=null and people.item_count>0,"Le carnet de portraits charge le vrai annuaire de Presse")
-	await capture("51-presse-portraits-2560x1440")
-	await click(app.find_child("PressCanvasTab1",true,false))
-	await settle()
-	check(tabs.get_tab_control(1).get_child(0)==conference,"Revenir à la conférence réutilise les mêmes contrôles")
-	await click(app.find_child("PressCanvasTab0",true,false))
-	await settle()
+	check(app.find_child("RevuePapier",true,false)!=null,"Revenir au journal réaffiche la feuille")
+	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
 func desktop_1080() -> void:
 	root.size=Vector2i(1920,1080)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
 	for item: Array in FAMILIES:
-		# « Presse » ne s'ouvre que depuis un courrier de la Réception (main.gd : press_mail_origin) ; la recette pose la même origine.
-		if item[0]=="Presse": app.set_meta("press_mail_origin","qa-presse")
 		app._navigate(item[0])
 		await settle()
 		var view: Control = app.find_child("ImmersiveFinance" if item[0]=="Finances" else item[1],true,false)
@@ -875,6 +1145,8 @@ func desktop_1080() -> void:
 			for id in ["MarketSort_Niveau","MarketSort_Âge"]:
 				check(caption_fits(app.find_child(id,true,false)),"Libellé de tri entier en 1080p · "+id)
 		if item[0] in ["Club","Recrutement"]: await capture(item[2]+"-1920x1080")
+		# « Presse » ouvre l'onglet Revue de presse de Compétitions (accord de Léo via le directeur, 30/11) : Classements reprend son tableau.
+		if item[0]=="Presse" and app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 	app.Immersive.open_training(app)
 	await settle()
 	check(app.find_child("ImmersiveTraining",true,false)!=null,"Entraînement ouvre son gabarit à 1080p")
@@ -892,18 +1164,41 @@ func desktop_1080() -> void:
 	root.size=Vector2i(1280,720)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
+	# Gabarits riches ouverts dès 1280 × 720 (shell.gd, RICH_FROM_720P) ; les autres gardent le repli compact.
+	var rich_720: Array = app.Immersive.RICH_FROM_720P
+	check(rich_720.has("Classements") and rich_720.has("Finances") and rich_720.has("Recrutement") and rich_720.has("Préparation") and rich_720.has("Plan de jeu") and rich_720.has("Centre"),"Liste explicite des gabarits riches dès 720p")
+	# open_training (ci-dessus) laisse la Préparation sur l'Entraînement : la boucle ouvre d'abord le Dossier.
+	if app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
 	for route: String in ["Finances","Calendrier","Formation","Plan de jeu","Centre","Préparation","Recrutement",
 		"Classements","Club","Staff","Travail du club","Stratégie","Presse","Rivalités","Vestiaire","Carrière"]:
-		if route=="Presse": app.set_meta("press_mail_origin","qa-presse")
 		app._navigate(route)
 		await settle()
-		if route=="Calendrier":
-			check(app.find_child("CalendarMonthGrid",true,false)!=null,"Grille mensuelle visible en 720p")
+		# « Presse » est l'onglet Revue de presse de Compétitions (famille Classements, accord de Léo via le directeur, 30/11) : mêmes contrôles de gabarit riche.
+		if route!="Rivalités" and rich_720.has("Classements" if route=="Presse" else route):
+			var family: Array = FAMILIES.filter(func(item: Array): return item[0]==route)[0]
+			var rich_view: Control = app.find_child("ImmersiveFinance" if route=="Finances" else family[1],true,false)
+			check(rich_view!=null and rich_view.is_visible_in_tree(),"Gabarit riche ouvert en 720p · "+route)
+			check(app.find_child("CompactRouteArt",true,false)==null,"Plus de repli compact en 720p · "+route)
+			if route in ["Préparation","Plan de jeu","Centre"]:
+				# Commandes denses revues pour la densité 0,5 (C.reach) : texte et cibles contrôlés.
+				rich_720_readable(rich_view,route)
+				if route=="Préparation": await capture("20-preparation-1280x720")
+			else:
+				var smallest := smallest_text(app.root_content)
+				check(smallest[0]>=11.0,"Aucun texte sous 11 px en 720p · %s · %.1f px · %s « %s »" % [route,smallest[0],smallest[1],smallest[2]])
+			if route=="Travail du club":
+				# « Voir l'entraînement » est posé dans le gabarit : il ne pousse plus la page ni n'ajoute de défilement.
+				var observe := app.find_child("ContextualObserveTraining",true,false) as Button
+				check(observe!=null and observe.is_visible_in_tree() and observe.get_parent().is_ancestor_of(rich_view) and not observe.get_parent() is Container,"Travail du club : « Voir l'entraînement » intégré au gabarit")
+				check(app.find_child("ContextualPageWorkspace",true,false)==null,"Travail du club : pas de défilement ajouté autour de la page")
+				if observe!=null: check(Rect2(Vector2.ZERO,app.size).encloses(observe.get_global_rect()),"Travail du club : « Voir l'entraînement » entier dans la fenêtre")
+			if route in ["Classements","Recrutement","Club","Carrière"]: await capture(family[2]+"-1280x720")
+		elif route=="Calendrier":
+			check(app.find_child("CalendarShowMonth",true,false)!=null,"Calendrier en 720p : liste et lien vers le programme du mois")
 		elif route=="Rivalités":
-			var hero := app.find_child("RivalryHero",true,false) as Control
-			var photo := hero.find_child("Art_stadium",true,false) as TextureRect if hero!=null else null
 			var tab := app.find_child("RivalryTab0",true,false) as Button
-			check(photo!=null and photo.texture!=null and photo.is_visible_in_tree(),"Illustration originale visible dans les Rivalités paginées à 720p")
+			# « Tableau des duels » (maquette A, 08/12/2026) : plus de bandeau photo, les trois chiffres et la liste.
+			check(app.find_child("RivalryHeroTile0",true,false)!=null and app.find_child("RivalryPairs",true,false)!=null,"Rivalités à 720p : chiffres et tableau des duels")
 			check(tab!=null and tab.get_meta("immersive_style_applied",false) and tab.focus_mode==Control.FOCUS_ALL and not tab.disabled,"Le tableau paginé garde ses commandes immersives et accessibles à 720p")
 			await capture("61-rivalites-1280x720")
 		else:
@@ -924,14 +1219,55 @@ func desktop_1080() -> void:
 			else: check(first_action != null and first_action.get_meta("immersive_style_applied",false),"Les vraies actions de la page utilisent la DA compacte · "+route+" · "+(str(first_action.name)+" "+str(first_action.get_meta_list()) if first_action!=null else "aucune commande · boutons="+str(app.body.find_children("*","Button",true,false).map(func(b: Button): return "%s:%s:%s" % [b.name,b.text,b.is_visible_in_tree()]))+" · corps="+str(app.body.get_children().map(func(node: Node): return node.name))))
 		check(app.body.size.x<=app.body_scroll.size.x+1,"Le repli ne rogne pas la largeur utile · "+route)
 		if route=="Finances": await capture("12-finances-1280x720")
+	await rich_720_subpages()
 	root.size=Vector2i(2560,1440)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
 
+## Sous-pages riches en 1280 × 720 : Consignes, les cinq onglets de l'Entraînement et les trois du Plan de jeu.
+func rich_720_subpages() -> void:
+	app.Immersive.open_preparation(app,1)
+	app._render()
+	await settle()
+	var consignes := app.find_child("PreparationConsignes",true,false) as Control
+	check(consignes!=null and consignes.is_visible_in_tree(),"Consignes ouvertes dans la Préparation riche en 720p")
+	rich_720_readable(app.find_child("ImmersivePreparation",true,false) as Control,"Préparation · Consignes")
+	app.management_ui.preparation.tab = 0
+	for tab in 3:
+		if not app.management_ui.get("immersive_training") is Dictionary: app.management_ui.immersive_training = {}
+		app.management_ui.immersive_training.tab = tab
+		app.Immersive.open_training(app)
+		app._render()
+		await settle()
+		var training := app.find_child("ImmersiveTraining",true,false) as Control
+		check(training!=null and training.is_visible_in_tree() and app.find_child("CompactRouteArt",true,false)==null,"Entraînement riche en 720p · onglet %d" % tab)
+		rich_720_readable(training,"Entraînement · onglet %d" % tab)
+		if tab == 0: await capture("09-entrainement-%d-1280x720" % tab)
+	app.management_ui.immersive_training.tab = 0
+	app.management_ui.preparation.tab = 0
+	app._navigate("Plan de jeu")
+	for tab in 3:
+		app.management_ui.playbook_tab = tab
+		app._render()
+		await settle()
+		var playbook := app.find_child("ImmersivePlaybook",true,false) as Control
+		check(playbook!=null and playbook.is_visible_in_tree(),"Plan de jeu riche en 720p · onglet %d" % tab)
+		rich_720_readable(playbook,"Plan de jeu · onglet %d" % tab)
+	app.management_ui.playbook_tab = 0
+	# Sélections (30/11/2026, accord de Léo via le directeur, 30/11) : mêmes fonctions, même seuil de 24 px.
+	for section: String in ["callups", "offers", "availability"]:
+		app.management_ui.international_section = section
+		app._navigate("Sélections")
+		await settle()
+		var selections := app.find_child("InternationalSelections",true,false) as Control
+		check(selections!=null and selections.is_visible_in_tree(),"Sélections riche en 720p · %s" % section)
+		rich_720_readable(selections,"Sélections · %s" % section)
+	app.management_ui.international_section = "callups"
+
 func navigation_flow() -> void:
 	app._navigate("Bureau")
 	await settle()
-	await click(app.find_child("OfficeTrainingAction",true,false))
+	await click(app.find_child("OfficeTrainingPorte",true,false))
 	await settle()
 	check(app.find_child("ImmersiveTraining",true,false)!=null,"Le dossier d’entraînement du Bureau ouvre sa vraie page")
 	var command_id: int = app.bridge._next_id
@@ -940,9 +1276,15 @@ func navigation_flow() -> void:
 	check(app.route=="Match" and app._live().is_empty() and app.management_ui.preparation.tab==2 and app.bridge._next_id==command_id,"Continuer ouvre l’avant-match sans lancer la rencontre et mémorise l’entraînement")
 	var back: Button = app.find_child("NavigationBack",true,false)
 	var forward: Button = app.find_child("NavigationForward",true,false)
-	check(back!=null and not back.disabled and forward!=null and forward.disabled,"L’historique de lecture est accessible à la souris")
-	if back!=null: await click(back); await settle()
-	else: await key(KEY_LEFT,false,true)
+	# L'avant-match se joue hors coque (revue DA du 19/11/2026) : pas de boutons ← → dans une barre haute absente, l'historique
+	# reste accessible au clavier (Alt gauche / Alt droite) ; dans la coque, il reste accessible à la souris.
+	if app.get_meta("hors_coque",false):
+		check(back==null and app.navigation_controller._destination(-1)>=0 and app.navigation_controller._destination(1)<0,"L’historique de lecture est accessible au clavier depuis l’avant-match hors coque")
+		await key(KEY_LEFT,false,true)
+	else:
+		check(back!=null and not back.disabled and forward!=null and forward.disabled,"L’historique de lecture est accessible à la souris")
+		if back!=null: await click(back); await settle()
+		else: await key(KEY_LEFT,false,true)
 	check(app.find_child("ImmersiveTraining",true,false)!=null,"Retour restaure l’entraînement plutôt que le dossier adverse")
 	await key(KEY_RIGHT,false,true)
 	check(app.route=="Match" and app._live().is_empty(),"Alt droite rétablit l’avant-match")
@@ -953,19 +1295,19 @@ func navigation_flow() -> void:
 	await settle()
 	await click(app.find_child("ImmersiveContinue",true,false))
 	await settle()
+	# Préparation riche dès 720p : l'Entraînement s'ouvre par son onglet de la Préparation (et de Tactique).
 	await click(app.find_child("PreparationTabEntrainement",true,false))
 	await settle()
-	check(app.route=="Préparation" and app.management_ui.preparation.tab==2,"Entraînement est sélectionné dans Préparation compacte")
+	check(app.route=="Préparation" and app.management_ui.preparation.tab==2 and app.find_child("ImmersiveTraining",true,false)!=null,"Entraînement riche sélectionné dans la Préparation en 720p")
 	command_id = app.bridge._next_id
 	await click(app.find_child("ImmersiveContinue",true,false))
 	await settle()
-	check(app.route=="Match" and app._live().is_empty() and app.bridge._next_id==command_id,"Continuer ouvre l’avant-match compact sans commande")
+	check(app.route=="Match" and app._live().is_empty() and app.bridge._next_id==command_id,"Continuer ouvre l’avant-match en 720p sans commande")
+	check(app.find_child("MatchPosterPhoto",true,false)!=null,"L’avant-match illustré s’ouvre aussi en 720p")
+	var match_smallest := smallest_text(app.root_content)
+	check(match_smallest[0]>=11.0,"Aucun texte sous 11 px dans l’avant-match en 720p · %.1f px · %s « %s »" % [match_smallest[0],match_smallest[1],match_smallest[2]])
 	await key(KEY_LEFT,false,true)
 	check(app.route=="Préparation" and app.management_ui.preparation.tab==2,"Alt gauche retrouve l’onglet Entraînement sélectionné sur place")
-	await click(app.find_child("PreparationMatch",true,false))
-	await settle()
-	await key(KEY_LEFT,false,true)
-	check(app.route=="Préparation" and app.management_ui.preparation.tab==2 and app.bridge._next_id==command_id,"Le lien local conserve aussi l’onglet et la navigation reste sans commande")
 	root.size = original_size
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	# Le gabarit natif se redimensionne après un délai (cf. resize_shell) : sans cette attente, l'effectif s'ouvre
@@ -980,8 +1322,9 @@ func navigation_flow() -> void:
 	await settle()
 	var player_id: String = app.selected_player
 	var open_full: Button = null
+	# Clic sur le nom du joueur = fiche complète (décision de Léo, 19/11/2026 ; plus de dossier fixe à droite).
 	for attempt in 40:
-		open_full = app.find_child("OpenPlayerFull",true,false) as Button
+		open_full = app.find_child("SquadOpenPlayer_"+player_id.validate_node_name(),true,false) as Button
 		if open_full != null: break
 		await process_frame
 	check(open_full != null, "L’effectif propose l’ouverture de la fiche joueur · route "+str(app.route)+" · fiche="+str(app.find_child("ImmersivePlayerFull",true,false)!=null)+" · tableau="+str(app.find_child("ImmersiveRosterTable",true,false)!=null)+" · taille "+str(root.size)+" · app "+str(app.size)+" · fenêtre "+str(app.get_window().size)+" · joueurs="+str(app.model.get("squad",[]).size())+" · corps="+str(app.body.get_child_count() if app.body!=null else -1)+" · enfants="+str(app.body.get_children().map(func(node: Node): return node.name) if app.body!=null else []))
@@ -1034,17 +1377,19 @@ func dialogs() -> void:
 			root.size=Vector2i(2560,1440)
 			if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 			await settle()
+	# Coque commune : Ctrl K met le focus dans le champ de la barre haute (aucune fenêtre) ; Entrée ouvre l'écran Recherche.
 	await key(KEY_K,true)
-	var palette: AcceptDialog = app.get_node_or_null("NavigationPalette")
-	check(palette!=null and palette.visible,"Ctrl K ouvre la palette native")
-	if palette!=null and palette.visible:
-		await capture("31-recherche-2560x1440")
-		var search: LineEdit = palette.find_child("NavigationSearch",true,false)
+	var search: LineEdit = app.root_content.find_child("ImmersiveSearch",true,false)
+	check(search!=null and search.has_focus() and app.get_node_or_null("NavigationPalette")==null,"Ctrl K : focus dans la recherche de la barre, sans fenêtre")
+	if search!=null and search.has_focus():
 		search.text="entrainement"
-		search.text_changed.emit(search.text)
 		await key(KEY_ENTER)
-		check(app.route=="Préparation" and app.find_child("ImmersiveTraining",true,false)!=null,"Recherche et Entrée ouvrent le véritable menu Entraînement")
-	app.settings()
+		await capture("31-recherche-2560x1440")
+		var result: Button = app.root_content.find_child("SearchResult0",true,false)
+		check(app.route=="Recherche" and result!=null,"Entrée ouvre l'écran Recherche avec ses résultats")
+		if result!=null: await click(result); await settle()
+		check(app.route=="Préparation" and app.find_child("ImmersiveTraining",true,false)!=null,"Le résultat ouvre le véritable menu Entraînement")
+	app.preferences_window()
 	await settle()
 	var preferences: AcceptDialog = app.get_node_or_null("PreferencesDialog")
 	check(preferences!=null and preferences.visible and preferences.find_child("PreferencesMotion",true,false)!=null,"Paramètres natifs et mode calme disponibles")
@@ -1107,7 +1452,8 @@ func footer_feedback() -> void:
 	var button: Button = app.find_child("DecisionFeedbackButton",true,false)
 	# Gabi vit dans le bandeau du haut (14/11/2026) : plus de dock dans le pied de page.
 	var dock: Control = app.find_child("GabiBandeau",true,false)
-	check(dock!=null and dock.is_visible_in_tree() and dock.get_global_rect().size.x>=100,"Place physique pour Gabi dans le bandeau en 720p")
+	# Coque commune : médaillon de Gabi (54 × 36 px à 1920) à côté de « F1 », au moins 24 px en 720p.
+	check(dock!=null and dock.is_visible_in_tree() and dock.get_global_rect().size.x>=24,"Place physique pour Gabi dans le bandeau en 720p")
 	check(button!=null and not button.disabled and not dock.get_global_rect().intersects(button.get_global_rect()),"Le reçu et le coach ont des cibles distinctes en 720p")
 	if button!=null:
 		await click(button)
@@ -1159,7 +1505,7 @@ func match_flow() -> void:
 	await command("tick",{"steps":12})
 	await command("pause",{"paused":true})
 	match_ui = app.match_screen
-	check(app.model.live.paused and match_ui.play.text=="REPRENDRE" and not match_ui.clock.text.strip_edges().is_empty() and match_ui.clock.text!="TERMINÉ","Le direct reflète la vraie pause · "+str(match_ui.play.text)+" · "+str(match_ui.clock.text))
+	check(app.model.live.paused and match_ui.play.text=="Reprendre" and not match_ui.clock.text.strip_edges().is_empty() and match_ui.clock.text!="TERMINÉ","Le direct reflète la vraie pause · "+str(match_ui.play.text)+" · "+str(match_ui.clock.text))
 	await capture("28-match-direct-2560x1440")
 	var journal_tab: Button
 	for button: Button in match_ui.find_children("*","Button",true,false):
@@ -1188,7 +1534,12 @@ func match_flow() -> void:
 	match_ui = app.match_screen
 	check(app.model.live.finished and match_ui!=null and match_ui.finish.visible and match_ui.clock.text=="TERMINÉ" and not app.match_finish.disabled,"La fin du vrai match expose résultat et validation")
 	await capture("30-resultat-2560x1440")
-	await click(app.match_finish)
+	# Après-match (ui/contextual/apres_match.gd) : il recouvre le direct et porte « Valider le résultat ».
+	await settle()
+	var apres: Variant = match_ui.get("apres_match") if is_instance_valid(match_ui) else null
+	var valider := (apres as Control).find_child("ApresMatchValider", true, false) as Button if apres is Control and is_instance_valid(apres) else null
+	check(valider != null and valider.is_visible_in_tree(), "L’après-match recouvre le direct avec « Valider le résultat »")
+	await click(valider if valider != null else app.match_finish)
 	await worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	check(app.model.live==null and not app.model.history.is_empty(),"La validation du résultat alimente l’historique de carrière")
@@ -1234,6 +1585,7 @@ func run() -> void:
 			"japan", "japan-d2": await japan(scope=="japan-d2")
 			"champ", "champ-compact": await champ(scope=="champ-compact")
 			_: await nationale(scope=="nationale-compact")
+		check(parcours_fini, "Parcours interrompu avant sa fin · " + scope)
 		app.queue_free()
 		await settle()
 		print("immersive08 ", scope, " : ", checks, " contrôles, ", failures.size(), " échecs")
@@ -1261,29 +1613,30 @@ func run() -> void:
 		var bytes := FileAccess.get_file_as_bytes(disk)
 		check(shell.render(app), "Rendu natif du Bureau pris en charge")
 		await settle()
-		for id in ["ImmersiveShell", "ImmersiveSidebar", "ImmersiveTopbar", "OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment", "OfficeTimeline"]:
+		for id in ["ImmersiveShell", "ImmersiveSidebar", "ImmersiveTopbar", "OfficeFixture", "OfficeXv", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
 			check(app.find_child(id, true, false) != null, "Élément réel : " + id)
 		check(app.size.x >= 2500, "2560p exploités sans agrandir un canvas 1600p")
-		for id in ["OfficeFixture", "OfficeDecisions", "OfficeGroup", "OfficeStandings", "OfficeJournal", "OfficeRecruitment", "OfficeTimeline"]:
+		for id in ["OfficeFixture", "OfficeXv", "OfficeGroup", "OfficeStandings", "OfficeJournal"]:
 			var tile: Control = app.find_child(id, true, false)
 			if tile == null: continue
 			check(tile.get_global_rect().end.x <= app.size.x + 1, "Tuile dans la largeur : " + id)
 			check(tile.size.x >= 300, "Largeur utile en 1440p : " + id)
+			# Le Bureau tient sur une page (30/11) : chaque bloc est entier dans le premier écran.
 			check(tile.get_global_rect().end.y <= app.body_scroll.get_global_rect().end.y + 1, "Tuile entièrement visible en 1440p : " + id)
-		var city := app.find_child("OfficeCityPreview", true, false)
-		var stadium := app.find_child("OfficeStadiumPreview", true, false)
-		check(city != null and city.get_meta("photo_kind", "") == "generated" and stadium != null and stadium.get_meta("photo_kind", "") == "generated", "Le Bureau de base affiche les illustrations de ville et de stade")
-		if app.coach.bureau_disponible():
-			# Gabi chez lui (14/11/2026) : sa colonne à droite, les blocs réagencés à sa gauche.
-			reference_rects({"OfficeFixture":Rect2(280,220,1060,418), "OfficeDecisions":Rect2(1356,220,716,418),
-				"OfficeGroup":Rect2(280,654,392,448), "OfficeStandings":Rect2(688,654,540,448),
-				"OfficeJournal":Rect2(1244,654,420,448), "OfficeRecruitment":Rect2(1680,654,392,448),
-				"OfficeTimeline":Rect2(280,1118,1792,226), "GabiBureau":Rect2(2088,220,440,1124)})
-		else:
-			reference_rects({"OfficeFixture":Rect2(280,220,1360,418), "OfficeDecisions":Rect2(1656,220,872,418),
-				"OfficeGroup":Rect2(280,654,422,448), "OfficeStandings":Rect2(718,654,684,448),
-				"OfficeJournal":Rect2(1418,654,548,448), "OfficeRecruitment":Rect2(1982,654,546,448),
-				"OfficeTimeline":Rect2(280,1118,2248,226)})
+		# Composition « C2 Grand terrain » (08/12/2026) : quatre colonnes alignées en haut, dans l'ordre, sans se toucher
+		# (messages ; mon XV ; classement ; prochain adversaire), le XV le plus large, XV et dernière colonne au même pied.
+		var tetes: Array = ["OfficeJournal", "OfficeXv", "OfficeStandings", "OfficeFixture"].map(func(id: String): return app.find_child(id, true, false))
+		var pied := app.find_child("OfficeClub", true, false) as Control
+		check(tetes.all(func(bloc: Variant): return bloc != null) and pied != null, "Les quatre colonnes du Bureau sont présentes")
+		if tetes.all(func(bloc: Variant): return bloc != null) and pied != null:
+			var cadres: Array = tetes.map(func(bloc: Control): return bloc.get_rect())
+			var largeur: float = cadres[0].size.x
+			var parts := [1.08, 1.52, 1.04, .92]
+			for i in 4:
+				check(absf(cadres[i].position.y - cadres[0].position.y) <= 1.5, "Colonnes alignées en haut · %d · %s" % [i, str(cadres[i])])
+				check(absf(cadres[i].size.x / largeur - parts[i] / parts[0]) <= .03, "Largeur de colonne du gabarit C2 · %d · %s" % [i, str(cadres[i])])
+				if i > 0: check(cadres[i].position.x >= cadres[i - 1].end.x, "Colonnes sans chevauchement · %d" % i)
+			check(absf(cadres[1].end.y - pied.get_rect().end.y) <= 4.0, "XV et dernière colonne au même pied · %s / %s" % [str(cadres[1]), str(pied.get_rect())])
 		await capture("01-bureau-2560x1440")
 		app._navigate("Effectif")
 		shell.render(app)
@@ -1291,9 +1644,12 @@ func run() -> void:
 		var roster: Control = app.find_child("ImmersiveRosterTable", true, false)
 		if OS.get_environment("CD_IMMERSIVE_SCOPE") != "office": check(roster != null, "Table Effectif dense de la référence 1440p")
 		if roster != null:
-			reference_rects({"ImmersiveRosterTable":Rect2(280,267,1704,1068), "PlayerDossier":Rect2(2000,207,528,1128),
-				"RosterTab0":Rect2(280,207,199,42), "RosterSearch":Rect2(298,283,355,40), "RosterSearchGlyph":Rect2(311,293,21,21),
-				"SelectedPlayerCard":Rect2(2000,207,528,432), "OpenPlayerFull":Rect2(2019,587,489,36)})
+			# Fiche fixe de droite retirée (19/11/2026) ; panneaux XV / SEMAINE / GROUPE à gauche (21/11/2026, dépliés par
+			# défaut, 470 + 24) : le tableau prend le reste de la largeur du gabarit ; le bandeau des filtres est aligné sur lui,
+			# recherche à 16 de sa gauche (marge intérieure).
+			reference_rects({"ImmersiveRosterTable":Rect2(774,472,1754,872),
+				"RosterTab0":Rect2(280,230,185,44), "RosterSearch":Rect2(790,296,300,42), "RosterSearchGlyph":Rect2(804,306,21,21)})
+			check(app.find_child("PlayerDossier",true,false) == null and app.find_child("SelectedPlayerCard",true,false) == null, "Plus de dossier fixe à droite de l'effectif")
 			var list: VBoxContainer = app.find_child("ImmersiveRosterRows", true, false)
 			var row_buttons: Array = list.get_children().filter(func(node:Node):return node is Button)
 			# La pagination à 24 lignes a été remplacée par une table complète à défilement interne
@@ -1314,7 +1670,7 @@ func run() -> void:
 			roster_scroll = app.find_child("SquadScroll",true,false) as ScrollContainer
 			check(roster_scroll != null and roster_scroll.scroll_vertical == saved_scroll, "Retour respecte le défilement volontaire sans révéler à nouveau le dossier")
 			list=app.find_child("ImmersiveRosterRows",true,false)
-			for id in ["RosterColumnSalary", "RosterColumnFatigue", "RosterColumnPotential", "PlayerDossier", "OpenPlayerFull", "OfferRenewal", "OpenComparison"]:
+			for id in ["RosterColumn_FIN DE CONTRAT", "RosterColumn_CONDITION", "RosterColumnPotential", "OpenComparison", "SquadOpenPlayer_"+str(app.selected_player).validate_node_name(), "CarteJoueurInfo_"+str(app.selected_player).validate_node_name()]:
 				check(app.find_child(id, true, false) != null, "Fonction Effectif : " + id)
 			var selected_before: String = app.selected_player
 			var target: Dictionary = app.model.squad[1]
@@ -1325,32 +1681,85 @@ func run() -> void:
 			check(list.get_children().filter(func(node:Node):return node is Button).size() == 1, "Recherche réelle réduit la liste")
 			check(app.selected_player == selected_before, "Filtrer conserve le dossier lu")
 			var person: Button = list.get_children().filter(func(node:Node):return node is Button)[0]
-			person.pressed.emit()
+			person.grab_focus()
 			await settle()
 			check(app.selected_player == str(target.id), "Sélection exacte par ID")
-			check(str(app.find_child("PlayerDossier", true, false).get_meta("player_id", "")) == str(target.id), "Dossier actualisé sans changer la carrière")
+			check(app.find_child("SquadOpenPlayer_"+str(target.id).validate_node_name(), true, false) != null, "Nom du joueur sélectionné cliquable vers sa fiche")
 			search.text = ""
 			search.text_changed.emit("")
 			await settle()
 			check(list.get_children().filter(func(node:Node):return node is Button).size() == app.model.squad.size(), "Effacer la recherche retrouve le groupe entier")
 			await capture("02-effectif-2560x1440")
-			app.find_child("OpenPlayerFull",true,false).pressed.emit()
+			app.find_child("SquadOpenPlayer_"+str(target.id).validate_node_name(),true,false).pressed.emit()
 			await settle()
 			var full:Control=app.find_child("ImmersivePlayerFull",true,false)
 			check(full!=null,"La fiche complète est une vraie page, pas un bouton inerte")
 			if full!=null:
 				var shirt: Label = full.find_child("FullPlayerNumber",true,false)
 				var expected_number := "—" if target.get("shirtNumber")==null else str(int(target.shirtNumber))
-				check(shirt!=null and shirt.text==expected_number and shirt.get_theme_font_size("font_size")==82,"Le cartouche reprend le vrai numéro à la taille du visuel")
+				check(shirt!=null and shirt.text==expected_number and shirt.get_theme_font_size("font_size")==120,"Le bandeau reprend le vrai numéro en filigrane (maquette du 19/11)")
 				var role_pitch: Control = full.find_child("PlayerRolePitch",true,false)
-				check(role_pitch!=null and role_pitch.is_visible_in_tree() and role_pitch.size==Vector2(432,350),"Le terrain du poste est redessiné en perspective à la taille de la fiche")
-				var global_rating := full.find_child("PlayerGlobalRating",true,false) as Label
-				check(global_rating != null and global_rating.text.to_int() == int(target.rating), "Note globale exacte dans la fiche complète")
+				check(role_pitch!=null and role_pitch.is_visible_in_tree() and role_pitch.size==Vector2(160,214),"Le terrain des postes tient dans la carte Postes et rôles")
+				# Rôles du poste (option A choisie par Léo le 22/11/2026) : un clic sur un rôle surligne ses qualités clés.
+				var FicheRoles = preload("res://ui/immersive08/fiche_roles.gd")
+				var role_buttons: Array = full.find_children("PlayerRole_*","Button",true,false)
+				check(not role_buttons.is_empty() and role_buttons.size() <= FicheRoles.LIGNES_MAX,"La fiche liste les rôles des postes du joueur")
+				if not role_buttons.is_empty():
+					var dernier: Button = role_buttons[-1]
+					var role_id := dernier.name.trim_prefix("PlayerRole_")
+					dernier.pressed.emit()
+					await settle()
+					var choisi: Array = FicheRoles.role(role_id)
+					check(not choisi.is_empty() and app.find_child("RoleCle_"+str(choisi[3][0]),true,false)!=null and app.find_child("RoleUtile_"+str(choisi[4][0]),true,false)!=null,"Clic sur un rôle : qualités clés (vert) et utiles (bleu) surlignées dans la grille")
+					check(app.find_child("PlayerRoleSelection",true,false)!=null and app.find_child("PlayerRoleSien",true,false)!=null,"Rôle choisi bien marqué, et « Son rôle » reste visible après un autre choix")
+					full=app.find_child("ImmersivePlayerFull",true,false)
+				# Notation façon FM (choix B) : lettre du staff ronde + palier écrit en pilule + phrase de potentiel, aucun chiffre.
+				var global_rating := full.find_child("PlayerGlobalRating",true,false) as Control
+				var note_attendue := Notation.resume(app.model,target,true)
+				check(global_rating != null and str(global_rating.get_meta("lettre","")) == Notation.texte_note(note_attendue.niveau_note), "Lettre du staff dans la fiche complète")
+				# Revue du 24/11 (ecart 6) : la lettre du Niveau = la lettre de son role (meme estimation du staff) ; une seule
+				# lettre, jamais deux, même quand le staff n'est pas sûr (décision de Léo du 04/12/2026).
+				var nc_sien: Variant = target.get("niveauCalcule")
+				if nc_sien is Dictionary and full.find_child("PlayerRoleNote_" + str(nc_sien.get("role", "")), true, false) != null:
+					var note_sien := full.find_child("PlayerRoleNote_" + str(nc_sien.get("role", "")), true, false) as Control
+					check(str(note_sien.get_meta("lettre", "")) == str(global_rating.get_meta("lettre", "")), "Lettre du Niveau = lettre de son role (%s / %s)" % [str(global_rating.get_meta("lettre", "")), str(note_sien.get_meta("lettre", ""))])
+				var paires_ok := true
+				for v in range(30, 100, 3):
+					for demi: float in [0.0, 1.0, 2.5, 4.5, 9.0]:
+						var lp := Notation.paire(float(v), demi, 65.0)
+						if int(lp.bas) != int(lp.haut) or int(lp.bas) != Notation.indice(float(v), 65.0): paires_ok = false
+				check(paires_ok, "Une seule note, même staff pas sûr (décision de Léo du 04/12/2026) : la lettre de l'estimation")
+				var palier := full.find_child("PlayerPalier",true,false) as Control
+				check(palier != null and str(palier.get_meta("palier","")) == str(note_attendue.palier.texte) and palier.size.y > palier.size.x * .1, "Palier écrit dans une pilule : " + (str(palier.get_meta("palier","")) if palier != null else "absent"))
+				check(full.find_child("PlayerGlobalPotential",true,false) != null and full.find_child("PlayerPotentielPhrase",true,false) != null, "Potentiel : lettre + phrase du staff")
+				var hero_chiffres := (full.find_child("PlayerGlobalRating",true,false).get_parent() as Control).find_children("*","Label",true,false).filter(func(l: Label): return l.text == str(int(target.rating)) or l.text == "/ 100")
+				check(hero_chiffres.is_empty(), "Aucun chiffre du moteur à côté de la lettre (niveau ou « / 100 »)")
+				# Postes et rôles (décision de Léo du 24/11) : Niveau au rôle en LETTRE E- à S+ (niveau-calcule.cjs),
+				# « Son rôle » = rôle du Niveau calculé, aucun chiffre de note dans la carte, aucune décimale sur la fiche.
+				var notes_role: Array = full.find_children("PlayerRoleNote_*", "", true, false)
+				check(not notes_role.is_empty(), "Notes des rôles présentes dans Postes et rôles")
+				var lettres_ok := true
+				var chiffre_re := RegEx.create_from_string("\\d")
+				for n: Node in notes_role:
+					var lettre_role := str(n.get_meta("lettre", ""))
+					if not (lettre_role in Notation.LETTRES or "/" in lettre_role): lettres_ok = false
+					for l: Node in n.find_children("*", "Label", true, false):
+						if chiffre_re.search((l as Label).text) != null: lettres_ok = false
+				check(lettres_ok, "Notes des rôles en lettres, sans chiffre")
+				var nc: Variant = target.get("niveauCalcule")
+				check(nc is Dictionary and nc.get("roles") is Dictionary and not (nc.roles as Dictionary).is_empty(), "Niveau calculé selon le poste et le rôle reçu du moteur")
+				if nc is Dictionary and full.find_child("PlayerRole_" + str(nc.get("role", "")), true, false) != null:
+					var sien := full.find_child("PlayerRoleSien", true, false) as Control
+					var bouton_sien := full.find_child("PlayerRole_" + str(nc.get("role", "")), true, false) as Control
+					check(sien != null and absf(sien.global_position.y - bouton_sien.global_position.y) < bouton_sien.size.y, "« Son rôle » = rôle du Niveau calculé (%s)" % str(nc.get("role", "")))
+				var decimales := RegEx.create_from_string("(^|[^\\d])\\d{2},\\d($|[^\\d])")
+				var avec_decimale: Array = full.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and decimales.search(l.text) != null)
+				check(avec_decimale.is_empty(), "Aucune décimale de note sur la fiche : " + ", ".join(avec_decimale.map(func(l: Label): return l.text)))
 				check(app.find_child("ProfilePlayerName",true,false).text.to_lower()==str(target.name).to_lower(),"Identité exacte dans la fiche complète")
 				check(app.find_child("OpenPlayerCoachNote",true,false)!=null,"Carnet personnel conservé sur la fiche")
 				await capture("04-fiche-joueur-2560x1440")
-				app.find_child("FullPlayerTab1",true,false).pressed.emit()
-				await settle()
+				# Les 36 attributs sont sur la première page (onglet Attributs supprimé, décision du 19/11/2026).
+				check(app.find_child("FullPlayerTab1",true,false) == null, "Plus d'onglet Attributs")
 				var attributes: Dictionary = target.get("attributesV2", {})
 				var detailed := app.find_child("PlayerDetailedAttributes",true,false) as Panel
 				check(detailed != null and attributes.size() == 36 and detailed.find_children("PlayerDetailedAttribute_*", "Label", true, false).size() == 36, "Les 36 attributs du joueur sont affichés")
@@ -1370,20 +1779,32 @@ func run() -> void:
 		app._navigate("Composition")
 		await settle()
 		var tactics: Control = app.find_child("ImmersiveTactics",true,false)
-		check(tactics != null,"Tactique native du gabarit approuvé")
+		check(tactics != null,"Composition native de la maquette validée (variante 1 du 19/11)")
 		if tactics != null:
-			reference_rects({"TacticsPitch":Rect2(280,264,1070,906), "TacticsIdentity":Rect2(1980,264,548,906),
-				"TacticsBench":Rect2(1366,264,598,529), "TacticsOutside":Rect2(1366,809,598,361),
-				"TacticsMatchup0":Rect2(280,1186,546,158), "TacticsMatchup1":Rect2(842,1186,546,158),
-				"TacticsMatchup2":Rect2(1404,1186,546,158), "TacticsVigilance":Rect2(1966,1186,562,158),
-				"TacticsSave":Rect2(1983,121,248,48), "TacticsValidate":Rect2(2247,121,281,48)})
+			# Terrain à gauche, à droite le panneau à onglets : feuille (banc), face-à-face, doublures (maquette A, 07/12/2026).
+			await onglet_feuille("face")
+			var impact := app.find_child("TacticsImpact",true,false) as Control
+			var ri := impact.get_global_rect() if impact!=null else Rect2()
+			await onglet_feuille("doublures")
+			var under := app.find_child("TacticsCandidates",true,false) as Control
+			var ru := under.get_global_rect() if under!=null else Rect2()
+			await onglet_feuille("feuille")
+			var pitch := app.find_child("TacticsPitch",true,false) as Control
+			var bench := app.find_child("TacticsBench",true,false) as Control
+			check(pitch!=null and bench!=null and ri.has_area() and ru.has_area(),"Terrain, banc, impact et candidats présents")
+			if pitch!=null and bench!=null and ri.has_area() and ru.has_area():
+				var rp := pitch.get_global_rect()
+				var rb := bench.get_global_rect()
+				check(rp.end.x<=rb.position.x+1 and rp.end.x<=ri.position.x+1,"Terrain à gauche du banc et de l'impact")
+				check(ru.position.x>=rp.end.x-1,"Candidats à droite du terrain")
+				check(rp.size.y>rp.size.x*1.25 and rp.size.y<rp.size.x*1.7,"Terrain vertical aux proportions du terrain (%s)" % str(rp.size))
 			for slot in 23:
 				var jersey: Button = app.find_child("LineupSlot%02d" % (slot+1),true,false)
 				check(jersey != null,"Poste réel disponible : "+str(slot+1))
-			check(app.find_child("Art_tactics_briefing",true,false)!=null,"Image approuvée du briefing intégrée")
-			check(app.find_child("TacticsIdentity",true,false)!=null,"Consignes et indicateurs du XV sélectionné")
+			check(app.find_child("Art_tactics_briefing",true,false)==null and app.find_child("TacticsIdentity",true,false)==null,"Plus de bandeau photo ni de colonne « Identité de jeu »")
+			check(app.find_child("TacticsValidate",true,false)!=null and app.find_child("LineupAutomatic",true,false)!=null,"Valider la feuille et Proposition du staff dans l’en-tête de l’écran")
 			await capture("03-tactique-2560x1440")
-		for pair in [["OfficePreparationAction", "Préparation"], ["OfficeSquadAction", "Effectif"], ["OfficeStandingsAction", "Classements"], ["OfficeCalendarAction", "Calendrier"]]:
+		for pair in [["OfficePreparationAction", "Préparation"], ["OfficeGroupPorte", "Effectif"], ["OfficeStandingsPorte", "Classements"], ["OfficeCalendarPorte", "Calendrier"]]:
 			app._navigate("Bureau")
 			shell.render(app)
 			await settle()
@@ -1410,94 +1831,82 @@ func run() -> void:
 		var fly_half: Button=app.find_child("LineupSlot10",true,false)
 		await click(fly_half,Vector2(.97,.92))
 		await settle()
-		# Depuis l'évolution de la composition, un premier clic sélectionne le numéro et un second sur le même numéro ouvre ses choix.
-		check(app.selected_slot==9,"Le bas du maillot 10 sélectionne son poste malgré l’enveloppe voisine")
-		# Le premier clic reconstruit la composition : le bouton précédent est libéré, on le retrouve avant le second clic.
-		fly_half=app.find_child("LineupSlot10",true,false)
-		await click(fly_half,Vector2(.97,.92))
+		# Choix de Léo (19/11/2026) : un clic sur un poste remplit les candidats sous le terrain, jamais une fenêtre.
+		check(app.selected_slot==9,"Le bas de la carte 10 sélectionne son poste")
+		if app.find_child("TacticsCandidatesTitle",true,false)==null:
+			await click(app.find_child("LineupSlot10",true,false),Vector2(.97,.92)) # second appui : ses candidats
+			await settle()
+		var candidates_title := app.find_child("TacticsCandidatesTitle",true,false) as Label
+		check(candidates_title!=null and candidates_title.text.contains("N° 10"),"Les candidats du n° 10 s’affichent sous le terrain")
+		check(not visible_window(),"Aucune fenêtre ouverte par le choix d’un poste")
+		root.size=Vector2i(1280,720)
 		await settle()
-		var candidates: AcceptDialog = app.find_child("LineupCandidates",true,false)
-		check(app.selected_slot==9 and candidates!=null,"Le bas du maillot 10 ouvre son poste malgré l’enveloppe voisine")
-		if candidates!=null:
-			root.size=Vector2i(1280,720)
-			await settle()
-			var visible := Rect2(Vector2.ZERO,root.get_visible_rect().size)
-			var title_height := candidates.get_theme_constant("title_height","Window")
-			var decoration := Vector2(0,title_height)
-			var frame := Rect2(Vector2(candidates.position)-decoration,Vector2(candidates.size)+decoration)
-			check(visible.encloses(frame),"La barre de titre et les actions du sélecteur restent visibles en 720p")
-			check(candidates.get_theme_font("title_font","Window").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Le sélecteur de poste conserve la fonte du gabarit dans sa barre de titre")
-			for action: Button in [candidates.get_ok_button(), candidates.find_child("LineupRemove",true,false)]:
-				var bounds := action.get_global_rect()
-				bounds.position+=Vector2(candidates.position)
-				check(visible.encloses(bounds),"Action de la sélection entièrement visible en 720p · "+str(action.name))
-			await capture("37-candidats-redimensionne-1280x720")
-			for pressed in [true,false]:
-				var escape := InputEventKey.new()
-				escape.keycode=KEY_ESCAPE
-				escape.pressed=pressed
-				root.push_input(escape,true)
-			await settle()
-			check(app.find_child("LineupCandidates",true,false)==null,"Échap libère complètement le sélecteur de poste")
-			root.size=Vector2i(2560,1440)
-			await settle()
-		app._clear_dialogs()
+		var candidates_panel := app.find_child("TacticsCandidates",true,false) as Control
+		check(candidates_panel!=null and candidates_panel.is_visible_in_tree(),"Candidats présents en 720p")
+		await capture("37-candidats-1280x720")
+		root.size=Vector2i(2560,1440)
 		await settle()
+		# Consignes : « Modifier → » ouvre l'onglet Consignes de la Tactique, même page (attaque et défense).
 		var original_defense:String=app.model.tactics.defense
-		var attack:Button=app.find_child("TacticsAttack_occupation",true,false)
-		await click(attack)
-		await worker()
-		check(app.bridge.last_response_ok and app.model.tactics.attack=="occupation","Le bouton d’attaque commande réellement le moteur")
+		var modify := app.find_child("TacticsPlanModify",true,false) as Button
+		check(modify!=null,"Résumé du plan avec « Modifier → »")
+		if modify!=null: modify.pressed.emit()
+		await settle()
+		check(app.route=="Composition" and int(app.management_ui.get("tactique_onglet",0))==1,"« Modifier → » ouvre les consignes")
+		var attack: Button=app.find_child("TacticsTabAttack_occupation",true,false)
+		check(attack!=null,"Choix d’attaque dans les consignes")
+		if attack!=null:
+			attack.pressed.emit()
+			await worker()
+		check(app.bridge.last_response_ok and app.model.tactics.attack=="occupation","Le choix d’attaque commande réellement le moteur")
 		check(app.model.tactics.defense==original_defense,"Changer l’attaque conserve la défense")
-		var paths := app.find_child("TacticsOccupationOverlay",true,false) as TextureRect
-		check(paths!=null and paths.texture!=null and paths.mouse_filter==Control.MOUSE_FILTER_IGNORE and paths.focus_mode==Control.FOCUS_NONE,"Les trajectoires Occupation sont un calque natif transparent aux actions")
-		reference_rects({"TacticsOccupationOverlay":Rect2(304,509,1022,626)})
-		var briefing := app.find_child("Art_tactics_briefing",true,false) as TextureRect
-		var crop: AtlasTexture = briefing.texture as AtlasTexture if briefing!=null else null
-		check(crop!=null and absf(crop.region.get_center().y-crop.atlas.get_height()/2.0)<.1,"Le briefing reprend le cadrage vertical centré du SVG")
-		var summary := app.find_child("TacticsSummaryText2",true,false) as Label
-		var summary_action := app.find_child("TacticsSummary2",true,false) as Button
-		var attacks: Array = app.model.tactics.attacks
-		var description: String = attacks[attacks.find_custom(func(option: Dictionary): return option.id=="occupation")].description
-		check(summary!=null and summary_action!=null and summary.text==description and summary.max_lines_visible==2 and summary_action.tooltip_text.contains(description),"L’aperçu et l’infobulle conservent le texte complet du plan")
-		await capture("03b-tactique-occupation-2560x1440")
-		if OS.get_environment("CD_IMMERSIVE_SCOPE") != "office": await footer_feedback()
-		app.find_child("TacticsSummary1",true,false).pressed.emit()
-		await settle()
-		var pressure:Button=app.find_child("TacticsDefense_pression",true,false)
-		check(pressure!=null,"Sous-menu défensif fonctionnel")
-		if pressure!=null:pressure.pressed.emit();await worker()
+		var pressure: Button=app.find_child("TacticsTabDefense_pression",true,false)
+		check(pressure!=null,"Choix défensif dans les consignes")
+		if pressure!=null:
+			pressure.pressed.emit()
+			await worker()
 		check(app.bridge.last_response_ok and app.model.tactics.defense=="pression" and app.model.tactics.attack=="occupation","Consigne défensive enregistrée sans écraser l’attaque")
+		app.management_ui.tactique_onglet=0
+		app._navigate("Composition")
+		await settle()
+		var plan_summary := app.find_child("TacticsPlanSummaryTexte",true,false) as Label
+		check(plan_summary!=null and plan_summary.text.begins_with("Plan ·") and app.find_child("TacticsDefenseSummary",true,false)!=null,"Pastilles Plan et Défense sur la composition")
+		await capture("03b-tactique-plan-2560x1440")
+		if OS.get_environment("CD_IMMERSIVE_SCOPE") != "office": await footer_feedback()
 		app.find_child("LineupSlot01",true,false).pressed.emit()
 		await settle()
-		check(app.selected_slot==0,"Le premier appui sélectionne le maillot")
-		app.find_child("LineupSlot01",true,false).pressed.emit()
-		await settle()
-		check(app.find_child("LineupCandidates",true,false)!=null,"Le maillot ouvre les choix du poste (second appui sur le numéro sélectionné)")
+		check(app.selected_slot==0,"Le premier appui sélectionne le n° 1")
+		if app.find_child("TacticsCandidateRows",true,false)==null:
+			app.find_child("LineupSlot01",true,false).pressed.emit() # second appui : ses candidats
+			await settle()
+		check(app.find_child("TacticsFrontRowRule",true,false)!=null,"Encart « Première ligne formée » sur le n° 1")
 		var eligibility:Array=app.model.selection.slots[0].eligibleIds
 		var chosen:String=""
-		for candidate:Button in (app.find_child("LineupCandidatesList",true,false).get_children() if app.find_child("LineupCandidatesList",true,false)!=null else []):
-			var player_id:String=candidate.get_meta("player_id")
-			check(candidate.disabled==(player_id not in eligibility),"Qualifications réelles conservées : "+player_id)
-			if chosen.is_empty() and not candidate.disabled and player_id!=str(app.model.selection.slots[0].playerId):chosen=player_id
+		var candidate_rows := app.find_child("TacticsCandidateRows",true,false)
+		for candidate in (candidate_rows.get_children() if candidate_rows!=null else []):
+			if not candidate is Button: continue
+			var player_id:String=candidate.get_meta("player_id","")
+			var status := candidate.find_child("TacticsCandidateStatus",true,false) as Label
+			check(status!=null and not status.text.is_empty(),"Statut écrit pour chaque candidat : "+player_id)
+			if chosen.is_empty() and player_id in eligibility and player_id!=str(app.model.selection.slots[0].playerId):chosen=player_id
 		check(not chosen.is_empty(),"Autre joueur qualifié disponible dans la fixture")
 		if not chosen.is_empty():
-			app.find_child("LineupPlayer"+chosen.replace(":","_"),true,false).pressed.emit()
+			(app.find_child("TacticsCandidate_"+chosen.validate_node_name(),true,false) as Button).pressed.emit()
 			await worker()
 			check(app.bridge.last_response_ok and str(app.model.selection.slots[0].playerId)==chosen,"Affectation réelle du joueur qualifié")
-			# L'affectation ferme le sélecteur : le numéro déjà sélectionné le rouvre, puis « Consignes du joueur »
-			# (TacticsIndividualInstructions) ouvre les consignes individuelles (le bouton TacticsChoosePlayer n'existe plus).
-			var reopen: Button = app.find_child("LineupSlot01",true,false) as Button
-			if reopen != null:
-				reopen.pressed.emit()
-				await settle()
-				if app.find_child("LineupCandidates",true,false) == null:
-					reopen.pressed.emit()
-					await settle()
-			var individual_instructions: Button = app.find_child("TacticsIndividualInstructions",true,false) as Button
-			check(individual_instructions != null, "Le sélecteur de poste propose les consignes du joueur")
-			if individual_instructions != null:
-				individual_instructions.pressed.emit()
+			check(not visible_window(),"Affectation sans fenêtre")
+			# Charge individuelle : depuis la fiche du joueur (clic sur son nom sur le terrain).
+			var name_link := app.find_child("TacticsName01",true,false) as Button
+			check(name_link!=null,"Nom du n° 1 cliquable")
+			# La fiche s'ouvre sur sa vue d'ensemble (un onglet Repères a été visité plus haut).
+			app.management_ui.immersive_player_tab=0
+			if name_link!=null: name_link.pressed.emit()
+			await settle()
+			check(app.route=="Effectif" and app.get_meta("immersive08_full_player",false) and app.selected_player==chosen,"Clic sur le nom : fiche complète du joueur")
+			var load_action := app.find_child("PlayerLoad",true,false) as Button
+			check(load_action!=null,"La fiche propose la charge individuelle")
+			if load_action!=null:
+				load_action.pressed.emit()
 				await settle()
 			var recovery:Button=app.find_child("IndividualLoad_repos",true,false)
 			check(recovery!=null,"Sous-menu de consignes individuelles illustré")

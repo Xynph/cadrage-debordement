@@ -1,0 +1,283 @@
+extends RefCounted
+## Supporters en camembert (revue FM27, idée n° 15 ; planche A/B du 22/11/2026).
+## Club › Direction › Supporters : types de supporters (part de la foule prévue), leurs attentes avec une barre
+## d'importance et leur réaction en pastille. Le plan sur 5 ans du Projet sportif est dans strategy_projet.gd.
+## Option B choisie par Léo le 23/11/2026 : anneau avec l'humeur au centre (l'humeur UNIQUE des supporters, qui fait
+## varier le public des matchs à domicile et compte dans le bilan du conseil) + une ligne par groupe (part, attente,
+## importance, réaction). Données : `clubStrategy.fans.supporters` (moteur, club-strategy.cjs). Chaque ligne, tranche ou cellule ouvre l'écran pertinent ou
+## une petite fenêtre ; le centre de l'anneau ouvre « Le public ».
+const C = preload("res://ui/immersive08/components.gd")
+const Charte = preload("res://ui/charte.gd")
+const G = preload("res://ui/carnet_skin.gd")
+const Tuile = preload("res://ui/tuile_choix.gd")
+const Visuel = preload("res://ui/strategy_visuals.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const JaugeAnneau = preload("res://ui/jauge_anneau.gd")
+
+const COULEURS := {"abonnes": Charte.MORAL, "familles": Charte.CONDITION, "amateurs": Charte.REPOS, "connectes": Charte.CONFIANCE,
+	"partenaires": Charte.INTENSIF, "occasionnels": Charte.ATTRIBUT_55}
+const ICONES := {"resultats": "trophy", "classement": "rating", "prix": "money", "proximite": "home", "formation": "school", "image": "globe", "accueil": "star"}
+const IMPORTANCE := ["", "Secondaire", "Souhaitée", "Importante", "Indispensable"]
+
+static func couleur(id: String) -> Color:
+	return COULEURS.get(id, Charte.IVOIRE_2)
+
+## Réaction d'un groupe (sur 100, null = pas encore de quoi juger) : [mot, couleur, icône].
+static func reaction(valeur: Variant) -> Array:
+	if not (valeur is int or valeur is float): return ["En attente", Charte.GRIS_VERT, "hourglass"]
+	var v := float(valeur)
+	if v >= 85: return ["Ravis", Charte.NOTE_EXCELLENTE, "heart"]
+	if v >= 70: return ["Très contents", Charte.CONDITION, "check"]
+	if v >= 55: return ["Contents", Charte.ATTRIBUT_55, "check"]
+	if v >= 40: return ["Partagés", Charte.INTENSIF, "warning"]
+	return ["Déçus", Charte.PERTE, "warning"]
+
+static func pastille_reaction(valeur: Variant) -> Control:
+	var r := reaction(valeur)
+	return Tuile.pastille(r[0], r[1], r[2])
+
+# --- Formes ------------------------------------------------------------------------------------------------------------
+
+## Camembert (plein) ou anneau : une tranche par groupe, dans sa couleur ; survol = tranche décollée ; clic = `choisir`.
+## `tranches` : [{id, share, label}]. `centre` (anneau) : chiffre et mot écrits au milieu.
+class Camembert extends Control:
+	var tranches: Array = []
+	var anneau := false
+	var choisie := -1
+	var survolee := -1
+	var centre_haut := ""
+	var centre_bas := ""
+	var couleur_centre := Charte.IVOIRE
+	var choisir: Callable = Callable()
+	## Clic au centre de l'anneau (humeur) : petite fenêtre « Le public ».
+	var choisir_centre: Callable = Callable()
+	func _init(liste: Array = [], diametre: float = 260.0, en_anneau: bool = false) -> void:
+		tranches = liste
+		anneau = en_anneau
+		custom_minimum_size = Vector2(C.px(diametre), C.px(diametre))
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_STOP
+	func _rayon() -> float: return minf(size.x, size.y) / 2.0 - C.px(10)
+	func _index(point: Vector2) -> int:
+		var centre := size / 2.0
+		var d := point.distance_to(centre)
+		if d > _rayon() + C.px(8) or (anneau and d < _rayon() * .58): return -1
+		var angle := fposmod(atan2(point.y - centre.y, point.x - centre.x) + PI / 2.0, TAU)
+		var debut := 0.0
+		for i in tranches.size():
+			var fin := debut + TAU * float(tranches[i].share) / 100.0
+			if angle >= debut and angle < fin: return i
+			debut = fin
+		return -1
+	func _au_centre(point: Vector2) -> bool:
+		return anneau and choisir_centre.is_valid() and point.distance_to(size / 2.0) < _rayon() * .58
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseMotion:
+			var i := _index(event.position)
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (i >= 0 and choisir.is_valid()) or _au_centre(event.position) else Control.CURSOR_ARROW
+			if i != survolee:
+				survolee = i
+				tooltip_text = "" if i < 0 else "%s · %d %%" % [tranches[i].label, int(tranches[i].share)]
+				queue_redraw()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			var i := _index(event.position)
+			if i >= 0 and choisir.is_valid():
+				accept_event()
+				choisir.call(i)
+			elif _au_centre(event.position):
+				accept_event()
+				choisir_centre.call()
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_MOUSE_EXIT and survolee != -1:
+			survolee = -1
+			queue_redraw()
+	## Centre de la tranche `index` (tests : clic réel sur une tranche).
+	func centre_tranche(index: int) -> Vector2:
+		var debut := 0.0
+		for i in index: debut += TAU * float(tranches[i].share) / 100.0
+		var milieu := debut + TAU * float(tranches[index].share) / 200.0 - PI / 2.0
+		var r := _rayon() * (.8 if anneau else .6)
+		return size / 2.0 + Vector2(cos(milieu), sin(milieu)) * r
+	func _draw() -> void:
+		var centre := size / 2.0
+		var rayon := _rayon()
+		var interieur := rayon * .58 if anneau else 0.0
+		var debut := -PI / 2.0
+		for i in tranches.size():
+			var part := float(tranches[i].share) / 100.0
+			if part <= 0: continue
+			var fin := debut + TAU * part
+			var decale := Vector2.ZERO
+			var milieu := (debut + fin) / 2.0
+			if i == survolee or i == choisie: decale = Vector2(cos(milieu), sin(milieu)) * C.px(7)
+			var points := PackedVector2Array()
+			var pas := maxi(3, int(48 * part))
+			for k in pas + 1:
+				var a := debut + (fin - debut) * k / pas
+				points.append(centre + decale + Vector2(cos(a), sin(a)) * rayon)
+			if anneau:
+				for k in range(pas, -1, -1):
+					var a := debut + (fin - debut) * k / pas
+					points.append(centre + decale + Vector2(cos(a), sin(a)) * interieur)
+			else:
+				points.append(centre + decale)
+			var teinte: Color = COULEURS.get(str(tranches[i].id), Charte.IVOIRE_2)
+			if choisie >= 0 and i != choisie: teinte = teinte.darkened(.45)
+			draw_colored_polygon(points, teinte.lightened(.12) if i == survolee else teinte)
+			# Filet sombre entre les tranches : lisible sans dépendre de la seule couleur.
+			draw_line(centre + decale + Vector2(cos(debut), sin(debut)) * interieur, centre + decale + Vector2(cos(debut), sin(debut)) * rayon, Charte.PANNEAU, C.px(3), true)
+			debut = fin
+		if anneau and not centre_haut.is_empty():
+			var police: Font = Charte.TITRE_FICHE
+			draw_string(police, centre + Vector2(-interieur, C.px(14)), centre_haut, HORIZONTAL_ALIGNMENT_CENTER, interieur * 2.0, C.font_px(56), couleur_centre)
+			draw_string(C.BOLD, centre + Vector2(-interieur, C.px(48)), centre_bas, HORIZONTAL_ALIGNMENT_CENTER, interieur * 2.0, C.font_px(19), Charte.IVOIRE_2)
+
+## Barre d'importance : 4 crans violets, le mot écrit à côté (jamais la couleur seule).
+class Importance extends Control:
+	var niveau := 0
+	var teinte := Charte.CONFIANCE
+	func _init(valeur: int = 0, largeur: float = 120.0) -> void:
+		niveau = clampi(valeur, 0, 4)
+		custom_minimum_size = Vector2(C.px(largeur), C.px(10))
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var ecart := C.px(5)
+		var largeur := (size.x - ecart * 3) / 4.0
+		for i in 4:
+			var zone := Rect2(i * (largeur + ecart), 0, largeur, size.y)
+			draw_rect(zone, teinte if i < niveau else Charte.PANNEAU_3)
+
+static func importance(niveau: int, largeur: float = 120.0) -> VBoxContainer:
+	var bloc := C.v(4)
+	bloc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bloc.add_child(C.label(IMPORTANCE[clampi(niveau, 0, 4)], 17, Charte.IVOIRE_2, true, 600))
+	bloc.add_child(Importance.new(niveau, largeur))
+	return bloc
+
+## Pastille carrée de la couleur d'un groupe.
+static func carre(id: String, cote: float = 18.0) -> Panel:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(C.px(cote), C.px(cote))
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", C.box(couleur(id), Color.TRANSPARENT, 4, 0))
+	return p
+
+# --- Lignes (grammaire de l'Effectif : colonnes, survol, clic) -----------------------------------------------------------
+
+## Ligne cliquable : survol éclairé, focus clavier ; `cellules` : [[Control, largeur px (0 = s'étire)]].
+static func ligne(nom: String, cellules: Array, action: Callable, hauteur: float = 58.0) -> Button:
+	var rangee := Button.new()
+	rangee.name = nom
+	Kit.styler_ligne(rangee, Color.TRANSPARENT)
+	rangee.custom_minimum_size.y = C.px(hauteur)
+	rangee.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rangee.pressed.connect(action)
+	var contenu := C.h(16)
+	contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contenu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	contenu.offset_left = C.px(12)
+	contenu.offset_right = -C.px(12)
+	rangee.add_child(contenu)
+	for cellule: Array in cellules:
+		var boite := HBoxContainer.new()
+		boite.add_theme_constant_override("separation", C.px(10))
+		boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		boite.alignment = BoxContainer.ALIGNMENT_BEGIN
+		if float(cellule[1]) <= 0: boite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else: boite.custom_minimum_size.x = C.px(float(cellule[1]))
+		var controle: Control = cellule[0]
+		controle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if controle is BoxContainer or controle is Label: controle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_ignorer(controle)
+		boite.add_child(controle)
+		contenu.add_child(boite)
+	Tuile.proteger(rangee)
+	return rangee
+
+static func _ignorer(controle: Control) -> void:
+	controle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for enfant in controle.find_children("*", "Control", true, false): (enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## En-tête de colonnes (texte faible, capitales).
+static func entete(colonnes: Array) -> HBoxContainer:
+	var tete := C.h(16)
+	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for colonne: Array in colonnes:
+		var etiquette := C.label(str(colonne[0]).to_upper(), 16, Charte.IVOIRE_3, true, 700)
+		if float(colonne[1]) <= 0: etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else: etiquette.custom_minimum_size.x = C.px(float(colonne[1]))
+		tete.add_child(etiquette)
+	var cadre := MarginContainer.new()
+	cadre.add_theme_constant_override("margin_left", C.px(12))
+	cadre.add_theme_constant_override("margin_right", C.px(12))
+	cadre.add_child(tete)
+	var h := C.h(0)
+	h.add_child(cadre)
+	C.fill(cadre)
+	return h
+
+static func _texte(valeur: String, taille: int = 22, couleur_texte: Color = Charte.IVOIRE, poids: int = 600) -> Label:
+	var l := C.label(valeur, taille, couleur_texte, true, poids)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.clip_text = true
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+# --- Supporters --------------------------------------------------------------------------------------------------------
+
+static func _attente(data: Dictionary, id: String) -> Dictionary:
+	for e: Dictionary in data.get("expectations", []):
+		if str(e.segment) == id: return e
+	return {}
+
+## Destination d'une attente : l'écran qui la juge, sinon la petite fenêtre de son groupe.
+static func _ouvrir_attente(app: Control, data: Dictionary, attente: Dictionary, public: Callable) -> void:
+	match str(attente.get("kind", "")):
+		"resultats": app._navigate("Calendrier")
+		"classement": app._navigate("Classements")
+		"formation": app._navigate("Centre")
+		"image": app._navigate("Presse")
+		"proximite", "accueil":
+			# Le territoire et le stade : Club › Territoire (même chemin que les liens du stade des Infrastructures).
+			app.management_ui.erase("club_page")
+			app.management_ui["immersive08_club_tab"] = "territory"
+			app.management_ui.club_tab = 0
+			app._navigate("Club")
+		_: if public.is_valid(): public.call()
+
+## Petite fenêtre d'un groupe : anneau avec sa tranche, part, nombre, attente (importance) et réaction ; un clic sur
+## l'attente ouvre l'écran qui la juge (ou « Le public » pour le prix des billets).
+static func fenetre_groupe(app: Control, data: Dictionary, id: String, public: Callable = Callable()) -> void:
+	var segments: Array = data.get("segments", [])
+	var index := -1
+	for i in segments.size():
+		if str(segments[i].id) == id: index = i
+	if index < 0: return
+	var seg: Dictionary = segments[index]
+	var att := _attente(data, id)
+	var pie := Camembert.new(segments, 220, true)
+	pie.choisie = index
+	pie.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var part := Visuel.tuile_chiffre("people", "%d %%" % int(seg.share), "Part du public")
+	var nombre := Visuel.tuile_chiffre("home", G.n(seg.count), "Spectateurs par match")
+	var haut := Visuel.rangee([pie, part, nombre])
+	var attente_ligne := C.h(18)
+	attente_ligne.add_child(C.icon(ICONES.get(str(att.get("kind", "")), "target"), 34, couleur(id)))
+	var titre := _texte(str(att.get("label", "—")), 26, Charte.IVOIRE, 700)
+	C.fill(titre)
+	attente_ligne.add_child(titre)
+	attente_ligne.add_child(importance(int(att.get("importance", 0)), 150))
+	attente_ligne.add_child(pastille_reaction(att.get("reaction")))
+	var attente_lien := ligne("SupportersFenetreAttente", [[attente_ligne, 0]], func(): _ouvrir_attente(app, data, att, public), 64)
+	Visuel.petite_fenetre(app, "SupportersFenetreGroupe", str(seg.label), [haut, attente_lien])
+
+static func _petit_chiffre(icone: String, valeur: String, legende: String) -> HBoxContainer:
+	var l := C.h(10)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.add_child(Visuel.picto(icone, 30, Visuel.teinte(icone)))
+	l.add_child(C.label(valeur, 30, Charte.IVOIRE, true, 700))
+	l.add_child(C.label(legende, 16, Charte.IVOIRE_2, true, 600))
+	return l

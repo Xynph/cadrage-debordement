@@ -33,6 +33,8 @@ MAX_FOREIGN_EDGE = 512
 SAFE_ASSET = re.compile(r'medias/[0-9a-f]{64}\.(?:png|jpg|webp)\Z')
 # Display names of the public staff catalogue, by identifier. None is derived from a private identity.
 BASE_STAFF_NAMES = ROOT / 'data/names/noms-monde-staffs-v1.json'
+# Generic function titles of the public catalogue, by identifier (the private pack keeps the source title).
+BASE_STAFF_ROLES = ROOT / 'data/names/fonctions-staffs-v1.json'
 
 
 def need(ok, message):
@@ -109,6 +111,7 @@ def compile_staff(french, overlay, private_french_names=()):
     reserved = {fold(name(x['name'])) for x in overlay['staff']} | {fold(x) for x in private_french_names}
     private, ids, by_club_name = [], {p['id'] for p in prior}, set()
     names = base_staff_names()
+    roles = json.loads(BASE_STAFF_ROLES.read_text(encoding='utf-8'))['fonctions']
     for person in sorted(overlay['staff'], key=lambda p: (p['clubId'], p['id'])):
         club = person['clubId']
         need(type(club) is int and 30 <= club < 58, 'Club étranger du staff invalide.')
@@ -121,7 +124,7 @@ def compile_staff(french, overlay, private_french_names=()):
         ids.add(ident)
         by_club_name.add((club, fold(real)))
         alias = base_name(names, ident, reserved, used)
-        clubs[club]['members'].append({'id': ident, 'clubId': club, 'name': alias, 'role': role,
+        clubs[club]['members'].append({'id': ident, 'clubId': club, 'name': alias, 'role': roles.get(ident, role),
                                        'sourceSeason': person.get('sourceSeason'),
                                        'sourceDate': person.get('sourceDate'),
                                        'historical': person.get('historical') is True,

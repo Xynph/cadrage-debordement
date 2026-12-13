@@ -16,7 +16,7 @@ module.exports=function installNationaleSquad(){
  function assignFront(c,draft){
   const assigned=new Map(),slots=new Map();
   const opts=new Map(front.map(i=>{
-   const candidates=c.players.filter(p=>!p.injury&&(i<15?slotEligible(p,i):benchEligible(p,i-15)));
+   const candidates=c.players.filter(p=>clubMatchEligible(p)&&(i<15?slotEligible(p,i):benchEligible(p,i-15)));
    if(draft)candidates.sort((a,b)=>(Number(b.id===draft[i])-Number(a.id===draft[i]))*1000+fitScore(b)-fitScore(a)||a.id.localeCompare(b.id));
    return [i,candidates];
   }));
@@ -48,8 +48,9 @@ module.exports=function installNationaleSquad(){
  };
  const strategy=managerSheet;
  const complete=sheet=>[...sheet.lineup,...sheet.bench].every(Boolean);
- managerSheet=function(c,opponent,weather,level){
-  const proposed=strategy(c,opponent,weather,level);
+ // `rest` : arguments suivants (semaine européenne, ROTATION_EUROPE de dist/opposition.js), transmis tels quels.
+ managerSheet=function(c,opponent,weather,level,...rest){
+  const proposed=strategy(c,opponent,weather,level,...rest);
   if((CDWorldEditions.forState(S)?.version??0)<4||complete(proposed))return proposed;
   // The tactical picker can consume a versatile prop in a different slot
   // after the pre-match AI has already built a legal sheet. Reassign the
@@ -61,7 +62,12 @@ module.exports=function installNationaleSquad(){
  // FFR 2026–27, règle 3. In regular Nationale, 22 can start with a
  // qualified replacement hooker and one replacement prop. Offer this only
  // when the missing prop slot cannot be filled by reassigning versatile players.
+ // Amical du club (reprise.cjs) : le banc suit le règlement de sa division, comme en championnat.
  function regularFixture(s){
+  if(s&&CDWorldCareer.active(s)&&typeof CDReprise!=='undefined'){
+   const a=CDReprise.rencontre(s);
+   if(a)return CDWorldCareer.leagueId(s,s.club)==='nationale'?a:null;
+  }
   if(s?.phase!=='league'||!CDWorldCareer.active(s))return null;
   const f=CDWorldCareer.userFixture(s);
   return f?.competitionId==='nationale'&&f.phase==='league'?f:null;
@@ -76,7 +82,7 @@ module.exports=function installNationaleSquad(){
   const eligible=(id,i)=>{
    if(i===15+vacancy)return id===null;
    const p=players.get(id);
-   return p&&!p.injury&&(i<15?slotEligible(p,i):benchEligible(p,i-15));
+   return clubMatchEligible(p)&&(i<15?slotEligible(p,i):benchEligible(p,i-15));
   };
   return ids.every(eligible)&&!assignFront(c,null)?16+vacancy:null;
  }

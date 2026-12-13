@@ -7,7 +7,7 @@ function factory(raw) {
   const regularDatePolicy = 'earliest-published-option', playoffDatePolicy = 'simulation-weekends-2026-27';
   const phases = Object.freeze(['quarter','semi','third-place','final']);
   const DAY = 86400000;
-  const check = (ok, why) => { if (!ok) throw Error('League One — ' + why); };
+  const check = (ok, why) => { if (!ok) throw Error('Championnat japonais — ' + why); };
   const integer = (n,min,max) => Number.isSafeInteger(n) && n>=min && n<=max;
   const clubId = v => integer(v,0,10000) || typeof v==='string' && /^[A-Za-z0-9:_-]{1,120}$/.test(v);
   const two = (items,valid) => Array.isArray(items) && items.length===2 && items.every(valid);
@@ -42,7 +42,7 @@ function factory(raw) {
 
   function scoring(result, requireConversions=false) {
     const {score,tries} = result;
-    const conversions = result.conversions ?? (Array.isArray(result.stats) ? result.stats.map(s=>s?.conversions) : undefined);
+    const conversions = result.conversions ?? (Array.isArray(result.stats) ? result.stats.map(s=>s?.conversions==null?s?.conversions:s.conversions-(Number(s.penaltyTries)||0)) : undefined);
     check(numbers(score) && numbers(tries,50) && tries.every((n,i)=>n*5<=score[i]), 'score ou essais invalides.');
     if (conversions!==undefined || requireConversions) check(numbers(conversions,50) && conversions.every((n,i)=>n<=tries[i] && tries[i]*5+n*2<=score[i]),'transformations invalides.');
     return {score:score.slice(),tries:tries.slice(),conversions:conversions?.slice() ?? [0,0]};
@@ -231,12 +231,13 @@ function factory(raw) {
       } else {
         check(status==='played','état de play-off invalide.');
         const o=result.overtime;
-        if (o!==undefined) check(o && integer(o.start,80,230) && integer(o.end,o.start+1,240)
+        // Fin égale au début : marque décisive dès la minute du coup d'envoi de la prolongation.
+        if (o!==undefined) check(o && integer(o.start,80,230) && integer(o.end,o.start,240)
           && numbers(o.regulationScore) && o.regulationScore[0]===o.regulationScore[1],'preuve de prolongation invalide.');
         if (score[0]!==score[1]) {
           side=score[0]>score[1]?0:1;
           if (o!==undefined) {
-            const mark=o.firstScore, delta=mark?.kind==='try'?5:['goal','drop'].includes(mark?.kind)?3:0;
+            const mark=o.firstScore, delta=mark?.kind==='try'?(mark.penalty===true?7:5):['goal','drop'].includes(mark?.kind)?3:0;
             check(delta && mark.side===side && mark.minute===o.end && score[side]===o.regulationScore[side]+delta
               && score[1-side]===o.regulationScore[1-side],'première marque incompatible avec le score.');
           }

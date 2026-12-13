@@ -1,11 +1,14 @@
 extends RefCounted
+const PackViews = preload("res://ui/pack_views.gd")
+const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
-const Packs = preload("res://ui/pack_views.gd")
 const Club = preload("res://ui/club_views.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Editorial = preload("res://ui/entry_editorial.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
+const Defis = preload("res://ui/creation_options/defis.gd")
+const Porte = preload("res://ui/immersive08/creation_porte.gd")
 const CREATION_SELECTION := "creation_selection"
 ## Étape de la création (accueil moderne) : « club » (choix du club) puis « carriere » (écran des options :
 ## championnats suivis, niveau de départ, départ de la partie), qui porte l'action de création.
@@ -18,7 +21,7 @@ class RatingRail extends Control:
 	var tint: Color
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("384440"))
+		draw_rect(Rect2(Vector2.ZERO, size), Charte.PANNEAU_3)
 		draw_rect(Rect2(0, 0, size.x * clampf(value / 100.0, 0.0, 1.0), size.y), tint)
 
 class PositionRank extends Control:
@@ -32,7 +35,7 @@ class PositionRank extends Control:
 		for index in clubs:
 			var active := index + 1 == rank
 			var height := size.y if active else size.y * .42
-			draw_rect(Rect2(index * step, (size.y - height) / 2, step - gap, height), tint if active else Color("3c4944"))
+			draw_rect(Rect2(index * step, (size.y - height) / 2, step - gap, height), tint if active else Charte.FILET)
 
 static func _cover(club: Dictionary) -> Control:
 	var identity := G.identity(club)
@@ -73,7 +76,7 @@ static func home(app: Control) -> Control:
 	page.add_child(veil)
 	page.move_child(veil, page.get_child_count() - 2)
 	var over: VBoxContainer = page.get_meta("content")
-	over.add_child(G.label("RUGBY LEGACY 27  /  BUILD YOUR CLUB. LEAVE YOUR MARK.", 14, G.WHITE))
+	over.add_child(G.label("RUGBY LEGACY 27", 14, G.WHITE))
 	over.add_child(G.spacer())
 	var row := G.h(28)
 	over.add_child(row)
@@ -95,7 +98,7 @@ static func home(app: Control) -> Control:
 	var choices := G.panel(row)
 	choices.get_parent().custom_minimum_size.x=380
 	choices.get_parent().size_flags_horizontal=Control.SIZE_SHRINK_END
-	choices.add_child(G.section("Ouvrir le carnet","Ton prochain chapitre commence ici."))
+	choices.add_child(G.section("Ouvrir le carnet"))
 	choices.add_child(G.separator())
 	if not club.is_empty():
 		var national: bool = app.Immersive.Selections.nation_only(app.model)
@@ -106,22 +109,24 @@ static func home(app: Control) -> Control:
 		var current := G.v(1)
 		G.fill(current)
 		identity.add_child(current)
-		current.add_child(G.label("CARNET EN COURS", 11, G.GOLD))
+		current.add_child(G.label("CARNET EN COURS", 12, G.GOLD))
 		current.add_child(G.wrap("Sélection nationale" if national else str(G.identity(club).get("city", "Ton territoire")), 18, G.INK))
 		choices.add_child(G.label("TA CARRIÈRE", 12, G.GOLD))
 		choices.add_child(G.wrap(str(team.get("name", "Sélection")) if national else G.club_name(club), 26, G.INK))
 		choices.add_child(G.label("Saison %s · %s" % [G.season_label(app.model.meta.get("season", 1)), app.model.meta.get("roundLabel", "Journée " + G.n(int(app.model.meta.get("round", 0)) + 1))], 12, G.MUTED))
 		choices.add_child(G.button("REPRENDRE LA CARRIÈRE  →", func(): app._navigate("Réception"), true))
 	var locked:bool=app.model.is_empty() or app.model.get("meta",{}).get("recoveryRequired",false)
-	var new_career:=G.button("NOUVELLE CARRIÈRE", func(): begin_creation(app), club.is_empty())
+	var new_career:=G.button("NOUVELLE CARRIÈRE", func(): begin_creation(app, true), club.is_empty())
 	new_career.disabled=locked
 	choices.add_child(new_career)
 	var importing:=G.button("IMPORTER UNE CARRIÈRE", func(): app.open_file(true))
 	importing.disabled=locked
 	choices.add_child(importing)
-	choices.add_child(G.button("PARAMÈTRES", app.settings))
+	var portee := "career" if app._has_career() else "creation"
+	var parametres := G.button("PARAMÈTRES", app.pack_manager.open.bind(portee))
+	parametres.disabled = app.model.is_empty()
+	choices.add_child(parametres)
 	choices.add_child(G.button("QUITTER", app.request_quit))
-	Packs.missing_warning(app, choices, "all",true)
 	var meta: Dictionary = app.model.get("meta", {})
 	# Mode unique Monde : les carrières des anciens modes ont été retirées au lancement (information seule).
 	if not str(meta.get("legacyPurgeNotice", "")).is_empty():
@@ -131,7 +136,7 @@ static func home(app: Control) -> Control:
 		choices.add_child(G.button("RÉCUPÉRER LE PROFIL", app.recover_profile))
 	elif app.connection_error or not app.last_error.is_empty():
 		choices.add_child(G.wrap(app.last_error, 13, G.ALERT))
-		choices.add_child(G.button("RÉESSAYER LA CONNEXION", app.reconnect) if app.connection_error else G.button("CHOISIR À NOUVEAU UN CLUB",func():app._navigate("Création")))
+		choices.add_child(G.button("RÉESSAYER LA CONNEXION", app.reconnect) if app.connection_error else G.button("CHOISIR À NOUVEAU UN CLUB",func():ouvrir_creation(app)))
 	over.add_child(G.spacer())
 	var footer := G.h()
 	over.add_child(footer)
@@ -155,26 +160,46 @@ const CREATION_COUNTRY_SCOPES := {
 }
 
 # Format joué par le moteur du Monde complet pour la première saison.
-const CREATION_FORMATS := {
-	"elite": ["26 matchs par club, en aller-retour. Les six premiers disputent les phases finales.", "Le dernier descend. Le 13e dispute un barrage contre le finaliste de deuxième division."],
-	"accession": ["30 matchs par club, en aller-retour. Les six premiers disputent les phases finales.", "Le champion monte en première division et le finaliste joue un barrage. Le dernier descend et le 15e joue un barrage chez le finaliste de troisième division."],
-	"nationale": ["26 matchs par club, en aller-retour. Les six premiers disputent les phases finales.", "Le champion monte en deuxième division. Le finaliste reçoit le 15e de deuxième division pour un barrage."],
-	"prem": ["18 matchs par club, en aller-retour. Les quatre premiers jouent les demi-finales.", "Le jeu conserve les mêmes clubs dans les deux divisions anglaises."],
-	"champ": ["26 matchs par club, en aller-retour. Les six premiers disputent les phases finales.", "Le jeu conserve les mêmes clubs dans les deux divisions anglaises."],
-	"jlo-d1": ["18 matchs par club. Les six premiers disputent les phases finales.", "Les deux derniers du classement final jouent des barrages aller-retour contre les deux premiers de Division 2."],
-	"jlo-d2": ["14 matchs par club, en aller-retour. Le premier au classement est champion.", "Les deux premiers disputent des barrages aller-retour contre des clubs de Division 1."],
-	"urc": ["18 matchs par club, dont trois rencontres régionales retour. Les huit premiers accèdent aux quarts de finale.", "Le jeu conserve les participants d’une saison à l’autre."],
-	"srp": ["16 matchs par club. Les six premiers disputent les phases finales.", "Le jeu conserve les participants d’une saison à l’autre."],
-}
+## Saison de départ et format d'une compétition à la création : lus dans les données (moteur, pack compris).
+## Donnée absente : chaîne ou liste vide, et l'écran omet la ligne.
+static func creation_format(app: Control, division: String) -> Array:
+	return Array(_competition_identity(app, division).get("formatLines", []))
 
-static func begin_creation(app: Control) -> void:
+static func creation_season(app: Control, division: String) -> String:
+	return str(_competition_identity(app, division).get("startSeasonLabel", ""))
+
+## Création remise à zéro. `identite` (boutons « Nouvelle carrière » du joueur) : la création s'ouvre sur l'étape
+## « 1 Toi » (qui es-tu ?, creation_identite.gd) ; sans elle (outils, tests), directement sur le choix du club.
+static func begin_creation(app: Control, identite: bool = false) -> void:
+	preparer_creation(app, identite)
+	app._navigate("Création")
+
+## Porte d'entrée vers la création hors des boutons « Nouvelle carrière » de l'accueil (page d'un fichier, Gabi…) : une
+## création déjà commencée reprend où elle en était ; sinon elle commence par le manager (jamais directement au club).
+static func ouvrir_creation(app: Control) -> void:
+	if creation_en_cours(app): app._navigate("Création")
+	else: begin_creation(app, true)
+
+static func creation_en_cours(app: Control) -> bool:
+	return app.management_ui.has(CREATION_STEP) or app.management_ui.has("creation_manager")
+
+## Remise à zéro seule, sans changer d'écran (le choix d'un fichier ouvre la création à la réponse du moteur).
+static func preparer_creation(app: Control, identite: bool) -> void:
 	app.management_ui.erase(CREATION_SELECTION)
 	app.management_ui.erase(CREATION_STEP)
+	app.management_ui.erase("creation_manager")
+	app.management_ui.erase("creation_toi")
+	app.management_ui.erase("club_cree")
+	app.management_ui.erase(Porte.PORTE)
+	if identite: app.management_ui[CREATION_STEP] = "toi"
+	app.management_ui.erase(LeagueDetail.SELECTION)
 	app.management_ui.erase("creation_role")
 	app.management_ui.erase("creation_nation")
 	app.management_ui.erase("creation_vary_current")
+	app.management_ui.erase("creation_qualites")
 	app.management_ui.erase("creation_start")
-	app._navigate("Création")
+	app.management_ui.erase(Defis.CHOIX)
+	app.management_ui.erase("creation_connu")
 
 static func _creation_country(club: Dictionary) -> String:
 	if club.get("division") in ["urc", "srp"]: return "international"
@@ -233,17 +258,19 @@ static func _competition_summary(app: Control, parent: VBoxContainer, division: 
 	var facts := C.h(18)
 	parent.add_child(facts)
 	Editorial.fact(facts, club_count, "Clubs du championnat")
-	Editorial.divider(facts)
-	Editorial.fact(facts, "2027" if division == "srp" else "2026-2027", "Saison de départ")
-	var format: Array = CREATION_FORMATS.get(division, [])
+	var season := creation_season(app, division)
+	if not season.is_empty():
+		Editorial.divider(facts)
+		Editorial.fact(facts, season, "Saison de départ")
+	var format: Array = creation_format(app, division)
 	if not format.is_empty():
 		parent.add_child(C.rule())
 		parent.add_child(C.label("FORMAT ET ENJEUX", 21, Editorial.BRASS))
 		for detail: String in format: parent.add_child(C.wrap(detail, 23, C.IVORY))
-	parent.add_child(C.wrap("Choisis un club pour découvrir son stade et son effectif.", 21))
 
+## Niveau d'un effectif de départ : palier écrit (notation façon FM, choix B de Léo), jamais la moyenne chiffrée.
 static func _rating(roster: Dictionary) -> String:
-	return String.num(float(roster.get("average", 0)), 1).replace(".", ",")
+	return str(load("res://ui/notation_staff.gd").palier_groupe(roster.get("xv", roster.get("average"))).texte)
 
 static func _creation_crest(club: Dictionary, width: int, use_mockup: bool) -> Control:
 	if use_mockup and int(club.id) == 0:
@@ -254,7 +281,6 @@ static func _creation_crest(club: Dictionary, width: int, use_mockup: bool) -> C
 	return G.crest(club, width)
 
 static func _club_preview(app: Control, parent: VBoxContainer, club: Dictionary, championship: String, base_identity: bool) -> void:
-	var toulouse := base_identity and int(club.id) == 0
 	var compact := app.get_window().size.y < 850
 	var history: Dictionary = club.get("history", {})
 	var results: Array = history.get("results", [])
@@ -269,7 +295,7 @@ static func _club_preview(app: Control, parent: VBoxContainer, club: Dictionary,
 	copy.alignment = BoxContainer.ALIGNMENT_CENTER
 	G.fill(copy)
 	identity.add_child(copy)
-	var title_text := "Toulouse\nCapitole XV" if toulouse else G.club_name(club)
+	var title_text := G.club_name(club)
 	var title := C.wrap(title_text, 42, C.IVORY, true, 800)
 	title.name = "CreationClubTitle"
 	title.uppercase = true
@@ -297,7 +323,7 @@ static func _club_preview(app: Control, parent: VBoxContainer, club: Dictionary,
 	var metrics := C.h(12)
 	parent.add_child(metrics)
 	if not roster.is_empty():
-		var summary := _dossier_fact(metrics, "Note moyenne", _rating(roster), "rating", compact)
+		var summary := _dossier_fact(metrics, "Niveau", _rating(roster), "rating", compact)
 		summary.name = "CreationRosterSummary"
 		_rating_rail(summary, float(roster.average), Editorial.RAIL_GOLD)
 	_dossier_fact(metrics, "Objectif du conseil", str(club.get("goal", "Développer le projet sportif")), "target", compact)
@@ -353,7 +379,6 @@ static func _history_competition(app: Control, id: String) -> String:
 		"sr-trans-tasman": "Championnat trans-tasman 2021",
 	}
 	var label := str(_competition_identity(app, id).get("name", historical.get(id, Club.competition_name(id))))
-	if id == "elite" and label.to_lower() == "top 14": return "Championnat de France"
 	return label
 
 static func _history_placement(result: Dictionary) -> String:
@@ -392,7 +417,7 @@ static func _dossier_honours(app: Control, parent: VBoxContainer, results: Array
 		var competition := str(result.competition)
 		var count := int(result.get("titles", 0))
 		var frame := PanelContainer.new()
-		frame.add_theme_stylebox_override("panel", C.box(Color("182322"), C.LINE, 3, 1 if dense else 3))
+		frame.add_theme_stylebox_override("panel", Charte.style_panneau(Charte.PANNEAU, Charte.RAYON_CARTE, 1 if dense else 3))
 		honours.add_child(C.fill(frame))
 		var row := C.h(5)
 		frame.add_child(row)
@@ -447,7 +472,7 @@ static func _dossier_position(parent: Container, position: String, detail: Dicti
 	var mid_table := ceili(clubs / 2.0)
 	var complete := starter_gap == 0 and reserve_gap == 0
 	var heading := "Atout actuel" if strength else ("Marge de progression" if complete and maxi(starter_rank, reserve_rank) <= mid_table else "Point à renforcer")
-	var tint := Color("a5c78f") if strength else Color("d79a7a")
+	var tint := Charte.VERT_CLAIR if strength else Charte.DORE
 	var column := C.v(2)
 	parent.add_child(C.fill(column))
 	if compact:
@@ -575,16 +600,38 @@ static func _show_creation_waiting(app: Control, workspace: Control) -> void:
 
 static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	var role: String = app.management_ui.get("creation_role", "club") if mode == "world-champ" else "club"
-	var payload := {"mode":mode,"varyCurrent":bool(app.management_ui.get("creation_vary_current",true))}
+	var payload := {"mode":mode,"varyCurrent":bool(app.management_ui.get("creation_vary_current",true)),"feuille":"manuel"}
+	# Option « Qualités des joueurs » (notation façon FM) : en fourchette tant que pas observé ; « Précises » = défaut.
+	if str(app.management_ui.get("creation_qualites", "precises")) == "fourchette": payload.qualites = "fourchette"
 	if mode == "world-champ" and role != "nation": payload.start = str(app.management_ui.get("creation_start", "premiers-clubs"))
 	if role != "nation": payload.club = int(selected.id)
+	# Club créé (porte « Créer mon club ») : jamais avec un défi ni en sélectionneur seul (refus du moteur).
+	var cree: Dictionary = Porte.champ(app, int(selected.get("id", -1)), role) if mode.begins_with("world") else {}
+	if Porte.creer(app) and role != "nation" and cree.is_empty():
+		# Brouillon incomplet ou autre place : retour au dessin du club, là où l'on corrige.
+		Porte.dessiner(app, {"selected": selected})
+		return
+	if not cree.is_empty(): payload.clubCree = cree
+	# Défi de départ choisi pour ce club : objectif du président et du conseil fixés par le moteur.
+	if mode == "world-champ" and role != "nation" and cree.is_empty():
+		var defi := Defis.charge(app, int(selected.id))
+		if not defi.is_empty(): payload.challenge = defi
 	# Championnats suivis en détail (les autres suivis de loin) : carrière Monde seulement.
 	if mode.begins_with("world"):
-		payload.detailedLeagues = LeagueDetail.payload(app, str(selected.get("division", "")) if role != "nation" else "", app.pack_manager.creation_catalogue())
+		payload.detailedLeagues = LeagueDetail.payload(app, selected if role != "nation" else {}, app.pack_manager.creation_catalogue())
 	if role in ["dual", "nation"]:
 		payload.nationalRole = role
 		payload.nation = app.management_ui.get("creation_nation", "")
+	# « Je connais déjà » (options de carrière) : lu par Gabi à la création (l'état d'écran peut être rejoué par l'historique).
+	# Identité du manager (étape « 1 Toi ») : envoyée seulement si la fiche est complète.
+	var manager: Dictionary = load("res://ui/immersive08/creation_identite.gd").payload(app)
+	if not manager.is_empty(): payload.manager = manager
+	var connu := bool(app.management_ui.get("creation_connu", false)) and role != "nation"
+	# Toute première partie sur ce profil (ni carrière en place, ni souvenir de Gabi) : rencontre au vestiaire, une fois.
+	var premiere: bool = mode == "world-champ" and role != "nation" and not connu and not app._has_career() 		and is_instance_valid(app.coach) and not app.coach.profile.data.has("accueil") and not app.coach.profile.data.has("premiers_pas")
 	var action := func():
+		app.set_meta("creation_connu", connu)
+		app.set_meta("gabi_vestiaire", premiere)
 		if app._command("new_career", payload) and is_instance_valid(app.entry_scroll):
 			_show_creation_waiting(app, app.entry_scroll)
 	if app._has_career():
@@ -592,44 +639,53 @@ static func _create(app: Control, selected: Dictionary, mode: String) -> void:
 	else:
 		action.call()
 
-static func _choose_role(app: Control, teams: Array) -> void:
+## Rôle de départ (club, club et sélection, sélection seule) et sélection : deux menus déroulants dans la page.
+## Un choix met la page à jour aussitôt (plus de fenêtre de confirmation).
+static func role_controls(app: Control, teams: Array, role: String) -> HBoxContainer:
 	var roles := ["club", "dual", "nation"]
-	var dialog := ConfirmationDialog.new()
-	dialog.name = "CreationRoleDialog"
-	dialog.title = "Ton rôle"
-	app._prepare_dialog(dialog, 630)
-	dialog.get_ok_button().text = "Confirmer"
-	dialog.get_cancel_button().text = "Annuler"
-	var fields := G.v()
-	dialog.add_child(fields)
-	fields.add_child(G.wrap("Choisis la responsabilité avec laquelle tu commences."))
+	var group := C.h(8)
+	group.name = "CreationChooseRole"
+	var caption := C.label("Rôle", 17, C.MUTED, false)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	group.add_child(caption)
 	var roles_list := OptionButton.new()
 	roles_list.name = "CreationCareerRole"
 	for title: String in ["Club", "Club et sélection", "Sélection seule"]: roles_list.add_item(title)
-	roles_list.select(maxi(0, roles.find(app.management_ui.get("creation_role", "club"))))
-	fields.add_child(roles_list)
+	roles_list.select(maxi(0, roles.find(role)))
+	# Un club créé ne se fonde pas en sélectionneur seul : choix grisé tant que la porte « Créer mon club » est ouverte.
+	roles_list.set_item_disabled(2, Porte.creer(app))
+	roles_list.add_theme_font_size_override("font_size", C.font_px(17))
+	roles_list.disabled = app.waiting and app.last_command == "new_career"
+	group.add_child(roles_list)
 	var nations := OptionButton.new()
 	nations.name = "CreationCareerNation"
 	for index in teams.size():
 		nations.add_item(str(teams[index].name))
 		if teams[index].id == app.management_ui.get("creation_nation", ""): nations.select(index)
-	if nations.selected < 0: nations.select(0)
-	nations.disabled = roles_list.selected == 0
-	fields.add_child(nations)
-	roles_list.item_selected.connect(func(index: int): nations.disabled = index == 0)
-	dialog.confirmed.connect(func():
-		app.management_ui.creation_role = roles[roles_list.selected]
-		app.management_ui.creation_nation = str(teams[nations.selected].id)
-		dialog.queue_free()
+	nations.add_theme_font_size_override("font_size", C.font_px(17))
+	nations.visible = role != "club"
+	nations.disabled = roles_list.disabled
+	group.add_child(nations)
+	roles_list.item_selected.connect(func(index: int):
+		app.management_ui.creation_role = roles[index]
+		if index > 0 and str(app.management_ui.get("creation_nation", "")).is_empty() and not teams.is_empty():
+			app.management_ui.creation_nation = str(teams[maxi(0, nations.selected)].id)
 		app._render(false))
-	dialog.canceled.connect(dialog.queue_free)
-	app.add_child(dialog)
-	dialog.popup_centered(Vector2i(630, 245))
+	nations.item_selected.connect(func(index: int):
+		app.management_ui.creation_nation = str(teams[index].id)
+		app._render(false))
+	return group
 
 static func creation(app: Control) -> Control:
 	var screen := app.get_window().size
 	C.configure(screen.y, screen.x)
 	var modern: bool = app.pack_manager.creation_mode == "auto"
+	# Étape « 1 Toi » : qui es-tu ? (visage et fiche du manager), avant le club et le rôle.
+	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "toi":
+		return load("res://ui/immersive08/creation_identite.gd").build(app)
+	# « Ton club » (club créé) : ouvert par « Dessiner mon club » (porte « Créer mon club » de l'étape Club).
+	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "club_cree":
+		return load("res://ui/immersive08/creation_club.gd").page(app)
 	var page := C.v(10) if modern else G.v(16)
 	page.name="CarnetCreation"
 	G.fill(page,true)
@@ -647,7 +703,7 @@ static func creation(app: Control) -> Control:
 	var japan := nationale or mode == "world-japan"
 	var pacific := japan or mode == "world-pacific"
 	var international := pacific or mode == "world"
-	var manage := G.button("PACKS ET IDENTITÉS", func(): app.pack_manager.open("creation"))
+	var manage := G.button("PERSONNALISATION", func(): app.pack_manager.open("creation"))
 	top.add_child(manage)
 	if modern:
 		Editorial.action(back, false, false, 34)
@@ -659,16 +715,13 @@ static func creation(app: Control) -> Control:
 		if team.id == app.management_ui.get("creation_nation", ""):
 			nation = team
 			break
-	if not teams.is_empty():
-		var caption: String = {"club":"Rôle · Club", "dual":"Rôle · Club et sélection", "nation":"Rôle · Sélection seule"}.get(role, "Rôle · Club")
-		var choose := G.button(caption, _choose_role.bind(app, teams))
-		choose.name = "CreationChooseRole"
+	if not teams.is_empty() and (role == "nation" or not modern):
+		# Rôle et sélection : menus déroulants dans la page (plus de petite fenêtre).
+		var choose := role_controls(app, teams, role)
 		top.add_child(choose)
 		top.move_child(choose, manage.get_index())
-		if modern: Editorial.action(choose, false, false, 34)
-	Packs.missing_warning(app, page, "creation")
 	if role == "nation":
-		_nation_creation(app, page, mode, preferred, nation, modern)
+		_nation_creation(app, page, mode, nation, modern)
 		return page
 	var candidates: Array = app.pack_manager.creation_catalogue()
 	var playable: Array = candidates.filter(func(club: Dictionary): return club.get("playable", true))
@@ -685,11 +738,11 @@ static func creation(app: Control) -> Control:
 			country = group
 	var clubs: Array = countries[country]
 	var division := str(app.club_division)
-	var divisions_data := [["elite", "ÉLITE"], ["accession", "ACCESSION"], ["prem", "PREM"], ["urc", "URC"]] if international else [["elite", "ÉLITE"], ["accession", "ACCESSION"]]
-	if pacific: divisions_data.append(["srp", "SUPER RUGBY PACIFIC"])
+	var divisions_data := [["elite", "ÉLITE"], ["accession", "ACCESSION"], ["prem", "ÉLITE ANGLAISE"], ["urc", "INTERCONTINENTALE"]] if international else [["elite", "ÉLITE"], ["accession", "ACCESSION"]]
+	if pacific: divisions_data.append(["srp", "PACIFIQUE"])
 	if japan: divisions_data.append_array([["jlo-d1", "JAPON D1"], ["jlo-d2", "JAPON D2"]])
-	if nationale: divisions_data.append(["nationale", "NATIONALE"])
-	if champ: divisions_data.append(["champ", "CHAMP"])
+	if nationale: divisions_data.append(["nationale", "FÉDÉRALE"])
+	if champ: divisions_data.append(["champ", "ACCESSION ANGLAISE"])
 	if not clubs.any(func(club: Dictionary): return club.division == division): division = str(clubs[0].division)
 	app.club_division = division
 	var division_clubs: Array = clubs.filter(func(club: Dictionary): return club.division == division)
@@ -700,9 +753,25 @@ static func creation(app: Control) -> Control:
 			selected = club
 			break
 	if not modern: app.selected_club = int(selected.id)
+	# Étape « 1 Club » (DA du 19/11/2026) : écran plein cadre, grille de cartes et panneau du club choisi.
+	if modern and str(app.management_ui.get(CREATION_STEP, "club")) != "carriere" or modern and selected.is_empty():
+		var installed_packs: Array = app.pack_manager.installed("creation")
+		var pack_label := "Jeu de base"
+		for pack: Dictionary in installed_packs:
+			if str(pack.get("id", "")) == preferred: pack_label = PackViews.titre_personnalisation(app, preferred, "creation")
+		page.queue_free()
+		var divisions_list := [["elite", "Élite"], ["accession", "Accession"], ["nationale", "Fédérale"], ["prem", "Élite anglaise"], ["champ", "Accession anglaise"], ["jlo-d1", "Japon D1"], ["jlo-d2", "Japon D2"], ["urc", "Intercontinentale"], ["srp", "Pacifique"]]
+		return load("res://ui/immersive08/creation_canvas.gd").build(app, {
+			"playable": playable, "countries": countries, "country": country, "clubs": clubs, "division": division,
+			"division_clubs": division_clubs, "selected": selected, "mode": mode, "preferred": preferred, "teams": teams,
+			"role": role, "nation": nation, "pack_name": pack_label, "divisions_data": divisions_list,
+		})
+	# Défis de départ : bandeau en tête du choix du club (carrière Monde, rôle club).
+	if modern and champ and role != "nation" and str(app.management_ui.get(CREATION_STEP, "club")) != "carriere":
+		Defis.build(app, page, playable)
 	# Étape 03 : écran dédié aux options de carrière, une fois le club choisi.
 	if modern and not selected.is_empty() and str(app.management_ui.get(CREATION_STEP, "club")) == "carriere":
-		_career_options(app, page, selected, mode, role, nation, candidates, preferred, division)
+		_career_options(app, page, selected, mode, role, nation, candidates, preferred)
 		return page
 	var row := C.h(21) if modern else G.h(24)
 	G.fill(row, true)
@@ -717,7 +786,7 @@ static func creation(app: Control) -> Control:
 		dossier = G.panel(row, dossier_width)
 		dossier.name = "CreationDossier"
 		dossier.add_theme_constant_override("separation", C.px(7))
-		Editorial.surface(dossier.get_parent(), Color("142020"), Editorial.LINE, 14)
+		Editorial.surface(dossier.get_parent(), Charte.PANNEAU, Editorial.LINE, 14)
 		var preview := C.v(3 if screen.y < 850 else 5)
 		dossier.add_child(C.fill(preview, true))
 		var photo_height := clampf(screen.y * .181, 124, 262)
@@ -731,12 +800,10 @@ static func creation(app: Control) -> Control:
 		row.add_child(photo)
 		var over: VBoxContainer = photo.get_meta("content")
 		over.add_child(G.label("TON FUTUR CLUB", 14, G.WHITE))
-		if is_champ:
-			over.add_child(G.label(str(_competition_identity(app, division).get("name", Club.competition_name(division))).to_upper() + "  /  SAISON 2026-2027", 22, G.WHITE, true))
-		if is_nationale:
-			over.add_child(G.label("NATIONALE  /  SAISON 2026-2027", 22, G.WHITE, true))
+		var start_label := creation_season(app, division)
+		if is_champ or is_nationale or is_srp:
+			over.add_child(G.label(str(_competition_identity(app, division).get("name", Club.competition_name(division))).to_upper() + ("  /  SAISON " + start_label if not start_label.is_empty() else ""), 22, G.WHITE, true))
 		if is_srp:
-			over.add_child(G.label("PACIFIQUE  /  SAISON 2027", 22, G.WHITE, true))
 			over.add_child(G.label(_territory(selected).to_upper(), 13, G.WHITE))
 		if is_japan:
 			over.add_child(G.label(str(_competition_identity(app, division).get("name", Club.competition_name(division))).to_upper(), 22, G.WHITE, true))
@@ -754,17 +821,15 @@ static func creation(app: Control) -> Control:
 	if modern:
 		Editorial.surface(list.get_parent(), Color.TRANSPARENT, Color.TRANSPARENT, 0)
 	else:
-		G.chapter(list,"01","Prendre les rênes","Choisis les identités puis ton club.",app.accent)
+		G.chapter(list,"01","Prendre les rênes","Choisis ton club et personnalise ta carrière.",app.accent)
 	var installed: Array = app.pack_manager.installed("creation")
 	var pack_name := "JEU DE BASE"
 	for pack: Dictionary in installed:
 		if str(pack.get("id", "")) == preferred:
-			pack_name = str(pack.get("name", "Pack personnalisé")).to_upper()
+			pack_name = PackViews.titre_personnalisation(app, preferred, "creation").to_upper()
 
-	var unavailable := preferred != "base" and not installed.any(func(pack: Dictionary): return str(pack.id) == preferred)
-	if unavailable: pack_name = "PACK INDISPONIBLE"
-	if modern: title.text = "RÉALITÉ ACTIVE   /   " + pack_name
-	else: list.add_child(G.wrap("IDENTITÉS  /  " + pack_name, 12, G.GOLD))
+	if modern: title.text = "FICHIER ACTIF   /   " + pack_name
+	else: list.add_child(G.wrap("FICHIER  /  " + pack_name, 12, G.GOLD))
 	var presentations := G.h(8)
 	if modern:
 		top.add_child(presentations)
@@ -774,7 +839,7 @@ static func creation(app: Control) -> Control:
 	base.name = "CreationBaseIdentity"
 	base.disabled = app.waiting or preferred == "base"
 	presentations.add_child(base)
-	var import_button := G.button("Importer une autre réalité", app.pack_manager.choose_creation_file, true)
+	var import_button := G.button("Importer un fichier", app.pack_manager.choose_creation_file, true)
 	import_button.name = "CreationImportReality"
 	import_button.disabled = app.waiting
 	presentations.add_child(import_button)
@@ -817,7 +882,7 @@ static func creation(app: Control) -> Control:
 	divisions.add_theme_constant_override("v_separation", C.px(6))
 	if modern:
 		var scope := PanelContainer.new()
-		Editorial.surface(scope, Color("152020"), Editorial.BRASS, 9)
+		Editorial.surface(scope, Charte.PANNEAU, Editorial.BRASS, 9)
 		var scope_style := scope.get_theme_stylebox("panel") as StyleBoxFlat
 		scope_style.content_margin_left = C.px(44)
 		scope_style.border_color = Editorial.RAIL_GOLD
@@ -894,13 +959,9 @@ static func creation(app: Control) -> Control:
 	if not modern and (is_srp or is_japan or is_nationale or is_champ):
 		var facts := G.h(8)
 		list.add_child(facts)
-		var fact_data := [["16", "MATCHS PAR CLUB"], ["6", "QUALIFIÉS POUR LES FINALES"], ["FÉV.–JUIN", "SAISON 2027"]]
-		if is_japan:
-			fact_data = [["18", "MATCHS PAR CLUB"], ["6", "QUALIFIÉS POUR LES FINALES"], ["DÉC.–JUIN", "SAISON 2026-2027"]] if division == "jlo-d1" else [["14", "MATCHS PAR CLUB"], ["2", "PLACES EN BARRAGES"], ["DÉC.–MAI", "SAISON 2026–27"]]
-		if is_nationale:
-			fact_data = [["26", "MATCHS PAR CLUB"], ["6", "QUALIFIÉS POUR LES FINALES"], ["PRO D2", "ACCESSION SPORTIVE"]]
-		if is_champ:
-			fact_data = [["26", "MATCHS PAR CLUB"], ["6", "QUALIFIÉS POUR LES FINALES"], ["SEPT.–MAI", "SAISON 2026-2027"]]
+		var start := creation_season(app, division)
+		# Saison de départ lue dans les données ; absente : aucune tuile.
+		var fact_data := [[start, "SAISON DE DÉPART"]] if not start.is_empty() else []
 		for fact in fact_data:
 			var tile := G.panel(facts, 1.0)
 			tile.add_child(G.label(fact[0], 20, G.INK, true))
@@ -936,7 +997,7 @@ static func creation(app: Control) -> Control:
 					var style := b.get_theme_stylebox(state) as StyleBoxFlat
 					style.border_color = Editorial.RAIL_GOLD
 					style.set_border_width_all(maxi(2, C.px(3)))
-					style.bg_color = Color("302d22") if state == "normal" else Color("403724")
+					style.bg_color = Charte.VOILE_DORE if state == "normal" else Charte.PANNEAU_2
 		elif club.get("id") == selected.get("id"): G.selected(b,Color(club.color))
 		var inset := G.margin(C.px(8) if modern else 8)
 		inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -977,13 +1038,13 @@ static func creation(app: Control) -> Control:
 		grid.add_child(b)
 	if modern: list_scroll.resized.connect(_fit_creation_grid.bind(list_scroll, grid, grid_rows))
 	var database: Dictionary = app.pack_manager.database("creation")
-	var world_info := "%s joueurs · %d clubs jouables" % [G.n(database.get("startingPlayerCount", database.get("playerCount", 0))), playable.size()]
+	var world_info := "%s joueurs · %d clubs jouables" % [G.euros(database.get("startingPlayerCount", database.get("playerCount", 0))).trim_suffix(" €"), app.pack_manager.playable_club_count("creation")]
 	if not modern: list.add_child(G.wrap(world_info, 12))
 	var caption := "CHOISISSEZ UN CLUB" if selected.is_empty() else "PRENDRE LES RÊNES DE " + G.club_abbr(selected) + "  →"
 	if modern: caption = "Choisis un club" if selected.is_empty() else "Prendre les rênes  →"
 	var can_start := not selected.is_empty() and (role == "club" or not nation.is_empty())
 	if not modern:
-		if mode.begins_with("world"): LeagueDetail.summary(app, list, str(selected.get("division", division)), candidates)
+		if mode.begins_with("world"): LeagueDetail.summary(app, list, selected, candidates)
 		_career_variation_controls(app,list,modern)
 		if mode == "world-champ" and role != "nation": _career_start_controls(app,list,modern,selected)
 	# Accueil moderne : les options de carrière ont leur propre écran (étape 03) ; ce bouton y mène.
@@ -995,7 +1056,7 @@ static func creation(app: Control) -> Control:
 			app._render()
 		else: _create(app, selected, mode), true)
 	start.name = "CreationNext" if modern else "CreationStart"
-	start.disabled = app.waiting or unavailable or not can_start
+	start.disabled = app.waiting or not can_start
 	if modern:
 		Editorial.action(start, true, false, maxi(40, C.px(72)))
 		start.add_theme_font_size_override("font_size", maxi(20, C.px(41)))
@@ -1015,15 +1076,15 @@ static func creation(app: Control) -> Control:
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 	return page
 
-## Écran « Options de carrière » (étape 03, accueil moderne, jamais sans club choisi) : page dense en grille,
-## construite par ui/creation_options/layout.gd (club, première saison, Gabi, président, rivalités, championnats
-## suivis, vestiaire et niveau de départ, rendez-vous, prise de poste).
-static func _career_options(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String, division: String) -> void:
+## Écran « Options de carrière » (étape 2, jamais sans club choisi) : trois colonnes de blocs en lignes, construites
+## par ui/creation_lignes.gd (club, président, rivalités | première saison, championnats suivis par pays, prise de
+## poste | vestiaire et niveau de départ, Gabi, rendez-vous).
+static func _career_options(app: Control, page: Control, selected: Dictionary, mode: String, role: String, nation: Dictionary, candidates: Array, preferred: String) -> void:
 	if selected.is_empty(): return
-	preload("res://ui/creation_options/layout.gd").build(app, page, selected, mode, role, nation, candidates, preferred, division)
+	load("res://ui/creation_lignes.gd").etape2(app, page, selected, mode, role, nation, candidates, preferred)
 	if app.waiting and app.last_command == "new_career": _show_creation_waiting(app, page)
 
-static func _nation_creation(app: Control, page: Control, mode: String, preferred: String, nation: Dictionary, modern: bool) -> void:
+static func _nation_creation(app: Control, page: Control, mode: String, nation: Dictionary, modern: bool) -> void:
 	var panel := G.panel(page)
 	panel.name = "CreationNationalDossier"
 	var identity := C.h(20)
@@ -1034,15 +1095,12 @@ static func _nation_creation(app: Control, page: Control, mode: String, preferre
 	var nation_name := str(nation.get("name", "Ta sélection"))
 	details.add_child(C.label("MANDAT INTERNATIONAL", 24, C.GOLD, true, 700))
 	details.add_child(C.label(nation_name, 48, C.IVORY, true, 700))
-	panel.add_child(C.wrap("Tu diriges cette sélection. Retrouve tes convocations, ton calendrier et tes résultats dans la Réception et l’espace Sélections.", 26, C.IVORY))
-	var installed: Array = app.pack_manager.installed("creation")
-	var missing := preferred != "base" and not installed.any(func(pack: Dictionary): return str(pack.id) == preferred)
 	_career_variation_controls(app,panel,modern)
 	var start := G.button("Diriger " + nation_name + "  →", _create.bind(app, {}, mode), true)
 	start.name = "CreationStart"
-	start.disabled = app.waiting or missing or nation.is_empty()
+	start.disabled = app.waiting or nation.is_empty()
 	if modern:
-		Editorial.surface(panel.get_parent(), Color("142020"), Editorial.LINE, 14)
+		Editorial.surface(panel.get_parent(), Charte.PANNEAU, Editorial.LINE, 14)
 		Editorial.action(start, true, false, maxi(40, C.px(72)))
 		start.add_theme_font_size_override("font_size", maxi(20, C.px(41)))
 	panel.add_child(start)
@@ -1057,10 +1115,9 @@ static func _career_variation_controls(app: Control, parent: Node, modern: bool)
 	option.text = "Faire légèrement varier le niveau actuel"
 	option.button_pressed = bool(app.management_ui.get("creation_vary_current",true))
 	option.add_theme_font_size_override("font_size",C.px(20) if modern else 16)
-	option.tooltip_text = "Les qualités de départ varient légèrement, jusqu’à ±3. Le potentiel varie toujours, jusqu’à ±5."
 	option.toggled.connect(func(value: bool): app.management_ui.creation_vary_current = value)
 	group.add_child(option)
-	group.add_child(C.wrap("Le potentiel varie à chaque nouvelle carrière (jusqu’à ±5), même lorsque cette case est décochée.",17,C.MUTED))
+	option.tooltip_text = "Les qualités de départ varient légèrement, jusqu’à ±3. Le potentiel varie toujours, jusqu’à ±5, à chaque nouvelle carrière, même lorsque cette case est décochée."
 
 const CAREER_STARTS := ["premiers-clubs", "club", "veille"]
 

@@ -112,6 +112,9 @@ func press_match_drawer(caption: String, expected: String) -> void:
 		root.push_input(event,true);await process_frame
 	await settle()
 	check(control.has_focus(),"Focus réel du bouton du direct : "+caption)
+	if expected=="Équipe":
+		check(screen.equipe.visible,"Le vrai clic ouvre la fenêtre Équipe")
+		return
 	check(screen.drawer_tab==expected and screen.drawer.visible,"Le vrai clic ouvre le tiroir contextuel : "+expected)
 func bounds(route: String) -> void:
 	var page := page_for(route)
@@ -155,8 +158,9 @@ func readability() -> void:
 		var tile := named(app,"LineupSlot%02d"%number) as Button
 		check(tile!=null,"Poste réel du terrain "+str(number))
 		if tile==null:continue
-		var captions := tile.find_children("*","Label",true,false)
-		var caption := captions.back() as Label if not captions.is_empty() else null
+		# Texte de la carte (nom du joueur ; la note au poste est passée en étoiles, sans texte) : hors numéro de l'ovale.
+		var captions := tile.find_children("*","Label",true,false).filter(func(l: Label): return not l.text.is_valid_int())
+		var caption: Control = captions.back() as Label if not captions.is_empty() else tile.find_child("TacticsName%02d"%number,true,false) as Control
 		var background := tile.get_theme_stylebox("normal") as StyleBoxFlat
 		var surfaces := tile.find_children("*","Panel",true,false)
 		if background==null and not surfaces.is_empty():background=surfaces.back().get_theme_stylebox("panel") as StyleBoxFlat
@@ -165,7 +169,7 @@ func readability() -> void:
 		var style := b.get_theme_stylebox("normal") as StyleBoxFlat
 		if style!=null and style.bg_color.a>.9 and not b.text.is_empty():
 			check(contrast(b.get_theme_color("font_focus_color"),style.bg_color)>=4.5,"Contraste du texte au focus " + b.text)
-	app.settings()
+	app.preferences_window()
 	for d in dialogs():
 		var border: StyleBoxFlat=d.get_theme_stylebox("embedded_border","Window")
 		check(contrast(d.get_theme_color("title_color","Window"),border.bg_color)>=4.5,"Titre du dialogue lisible")
@@ -253,7 +257,7 @@ func reading_actions() -> void:
 	if leagues.size()>1:
 		await press(str(leagues[1].name).to_upper())
 		check(app.table_division==leagues[1].id,"Changement réel de division")
-	app.settings()
+	app.preferences_window()
 	var preference_tabs := named(app,"PreferencesTabs") as TabContainer
 	check(preference_tabs!=null,"Onglets réels des paramètres")
 	if preference_tabs!=null:
@@ -261,11 +265,11 @@ func reading_actions() -> void:
 			if preference_tabs.get_tab_title(index)=="Affichage":preference_tabs.current_tab=index;break
 	await settle()
 	await capture_dialog("parametres-1440")
-	var packs_button: Button = button(app,"Importe un pack personnalisé")
+	var packs_button: Button = button(app,"Personnalisation")
 	check(packs_button != null and packs_button.is_visible_in_tree(),"Accès personnalisé aux packs visible dans les paramètres")
-	await press("Importe un pack personnalisé")
+	await press("Personnalisation")
 	check(app.route=="Packs" and app.pack_manager.scope=="career","Paramètres ouvrent les packs de carrière")
-	await press("Importer une autre réalité")
+	await press("Importer un fichier")
 	check(app.pack_manager.picker.visible,"Vrai dialogue ZIP accessible")
 	for list in app.pack_manager.picker.find_children("*","ItemList",true,false):
 		if list.is_visible_in_tree():
@@ -404,14 +408,16 @@ func decisions() -> void:
 			if p is Dictionary:p.name="Joueur de réception au nom particulièrement long pour éprouver le banc et les remplacements"
 	app.model=long_names
 	await render("Match")
-	await press_match_drawer("BANC","Banc")
+	await press_match_drawer("ÉQUIPE","Équipe")
 	bounds("Match")
+	for echec in app.match_screen.equipe.debordements(): check(false,"Fenêtre Équipe, noms longs : "+echec)
 	await capture("match-banc-projection-long")
+	app.match_screen.equipe.fermer(false)
 	app.model=actual
 	await render("Match")
 	await press_match_drawer("STATS","Stats")
 	await capture("match-statistiques-1440")
-	await press_match_drawer("BANC","Banc")
+	await press_match_drawer("ÉQUIPE","Équipe")
 	await capture("match-banc-1440")
 	var screen: Control=app.match_screen
 	var incoming: Dictionary={}
@@ -419,14 +425,16 @@ func decisions() -> void:
 		if not sub.get("inIds",[]).is_empty(): incoming=sub;break
 	if not incoming.is_empty():
 		check(app.model.live.lineup[int(incoming.slot)].id == incoming.outId,"Le poste publié désigne le vrai joueur sortant")
-		await activate_bench(bench_control(screen,"sortant:"+str(int(incoming.slot))),"sortant:"+str(int(incoming.slot)))
+		screen.equipe.choisir_poste(int(incoming.slot))
+		await settle()
 		for player: Dictionary in app.model.live.reserves:
-			var candidate := bench_control(screen,"entrant:"+str(player.id))
-			check(candidate != null and candidate.disabled == (not player.id in incoming.inIds),"Le banc respecte les aptitudes publiées et refuse les positions interdites : "+str(player.id))
+			var candidate: Control = screen.equipe.tuiles.get(str(player.id))
+			check(candidate != null and bool(candidate.get_meta("eligible", false)) == (player.id in incoming.inIds),"Le banc respecte les aptitudes publiées et refuse les positions interdites : "+str(player.id))
 		var reserve: Dictionary=app.model.live.reserves.filter(func(p):return p is Dictionary and p.id==incoming.inIds[0])[0]
-		await activate_bench(bench_control(screen,"entrant:"+str(reserve.id)),"entrant:"+str(reserve.id))
+		(screen.equipe.tuiles[str(reserve.id)] as Button).pressed.emit()
 		await wait_model()
 		check(app.bridge.last_response_ok and app.model.live.lineup.any(func(p):return p is Dictionary and p.id==reserve.id),"Remplacement réel depuis le banc")
+	screen.equipe.fermer(false)
 	await command("delegate")
 	await render("Effectif")
 	check(app.route=="Match" and app.contextual_director.kind=="live" and not app.root_content.is_visible_in_tree(),"La gestion reste verrouillée avant validation du résultat")
@@ -471,6 +479,7 @@ func projections() -> void:
 	for route in ["Effectif","Composition","Club","Calendrier","Classements"]:
 		await render(route)
 		bounds(route)
+		check(not texts(app.root_content).contains("Pack de carrière absent"), route + " : aucune alerte issue d'une ancienne projection")
 		await capture(route.to_lower()+"-projection-long-jaune-pack-absent")
 	app.model=saved
 	app.accent=Color(app.G.identity(saved.club).get("color","#d43e47"))

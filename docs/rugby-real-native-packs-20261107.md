@@ -20,7 +20,7 @@ La présentation **Base anonymisée** est toujours disponible. Un pack absent es
 
 ## Format personnalisé
 
-`pack.json` doit être à la racine du ZIP. L'exemple `Packs/Exemple-identites.zip` est livré sans image et peut être modifié :
+`pack.json` doit être à la racine du ZIP. L'exemple `Personnalisation/Exemple-personnalisation.zip` est livré sans image et peut être modifié :
 
 ```json
 {

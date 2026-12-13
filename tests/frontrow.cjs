@@ -10,10 +10,11 @@ for(const slot of [0,1,2]){
  run('var donor=sh.front.held[0],specialist=sh.on['+slot+'];l.paused=false;for(var i=0;i<10;i++)advanceRugby(l)');
  assert.equal(run('l.minute'),20);assert.equal(run(`sh.on[${slot}]===original`),true);assert.equal(run('sh.on[donor.slot]===donor.id'),true);assert.equal(run('activePlayers(l,side).length'),15);assert.equal(run('sh.minutes[original]||0'),0);assert.equal(run('sh.minutes[specialist]'),10);assert.equal(run('sh.minutes[donor.id]||0'),0);valid(run);
 }
-// A specialist already tactically replaced can cover even with all four returns consumed.
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
+// A specialist already replaced comes back to cover a front-row card (Law 3); no tactical return is allowed.
 let t=fixture(),run=t.run;
-run('var first=sh.on[0],reserve=sh.bench.find(id=>slotEligible(player(id),0));makeSub(l,side,0,reserve);makeSub(l,side,0,first);makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));for(var i=0;i<3;i++)makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));l.minute=10;giveMatchCard(l,side,first);prepareFrontRows(l)');
-assert.equal(run('sh.tacticalReturns'),4);assert.equal(run('sh.on[0]===reserve'),true);valid(run);expire(run,20);assert.equal(run('sh.tacticalReturns'),4);assert.equal(run('activePlayers(l,side).length'),15);valid(run);
+run('var first=sh.on[0],reserve=sh.bench.find(id=>slotEligible(player(id),0));makeSub(l,side,0,reserve);makeSub(l,side,0,first);makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));for(var i=0;i<3;i++)makeSub(l,side,1,sh.bench.find(id=>slotEligible(player(id),1)));l.minute=10;giveMatchCard(l,side,reserve);prepareFrontRows(l)');
+assert.equal(run('sh.tacticalReturns'),0);assert.equal(run('sh.on[0]===first'),true);valid(run);expire(run,20);assert.equal(run('sh.tacticalReturns'),0);assert.equal(run('activePlayers(l,side).length'),15);valid(run);
 // The nominated player cannot come back early during a temporary exclusion, even at another eligible position.
 t=fixture();run=t.run;run('sh.on.forEach(id=>player(id).condition=100);var donorId=sh.on[11];player(donorId).condition=12;l.minute=10;giveMatchCard(l,side,sh.on[0]);prepareFrontRows(l)');
 assert.equal(run('sh.front.held[0].id===donorId'),true);assert.equal(run('makeSub(l,side,12,donorId)'),false);valid(run);
@@ -27,11 +28,13 @@ expire(run,20);assert.equal(run('activePlayers(l,side).length'),14);assert.equal
 // Two 20-minute red cards: 12 before expiry, 13 after the first, 14 after both, since no qualified prop remains.
 t=fixture();run=t.run;run('var a=sh.on[0];l.minute=10;giveMatchCard(l,side,a,"red20");prepareFrontRows(l);var b=sh.on[0];l.minute=12;giveMatchCard(l,side,b,"red20");prepareFrontRows(l)');assert.equal(run('activePlayers(l,side).length'),12);valid(run);
 expire(run,30);assert.equal(run('activePlayers(l,side).length'),13);valid(run);expire(run,32);assert.equal(run('activePlayers(l,side).length'),14);assert.equal(run('sh.front.uncontested'),true);assert.equal(run('sh.redCards.every(c=>c.filled)'),true);assert.equal(run('sh.on.includes(a)||sh.on.includes(b)'),false);valid(run);
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
 // A permanent red retains the reduction; the nominated player may return through an ordinary legal replacement.
 t=fixture();run=t.run;run('sh.on.forEach(id=>player(id).condition=100);var a=sh.on[0],donorId=sh.on[11];player(donorId).condition=12;l.minute=10;giveMatchCard(l,side,a,"red");prepareFrontRows(l)');
-assert.equal(run('activePlayers(l,side).length'),14);assert.equal(run('sh.on[0]!==a'),true);assert.equal(run('makeSub(l,side,12,donorId)'),true);assert.equal(run('sh.tacticalReturns'),1);expire(run,40);assert.equal(run('activePlayers(l,side).length'),14);valid(run);
+assert.equal(run('activePlayers(l,side).length'),14);assert.equal(run('sh.on[0]!==a'),true);assert.equal(run('makeSub(l,side,12,donorId)'),true);assert.equal(run('sh.tacticalReturns'),0);expire(run,40);assert.equal(run('activePlayers(l,side).length'),14);valid(run);
+// accord du directeur, 03/12 : 8 remplacements définitifs (décision de Léo)
 // If the nominated player already returned elsewhere, an expired red fills the actual vacancy using another eligible player.
-t=fixture();run=t.run;run('sh.on.forEach(id=>player(id).condition=100);var a=sh.on[0],donorId=sh.on[11];player(donorId).condition=12;l.minute=10;giveMatchCard(l,side,a,"red20");prepareFrontRows(l);makeSub(l,side,12,donorId)');expire(run,30);assert.equal(run('activePlayers(l,side).length'),15);assert.equal(run('sh.redCards[0].filled'),true);assert.equal(run('sh.on[0]===a'),false);assert.equal(run('sh.tacticalReturns'),1);valid(run);
+t=fixture();run=t.run;run('sh.on.forEach(id=>player(id).condition=100);var a=sh.on[0],donorId=sh.on[11];player(donorId).condition=12;l.minute=10;giveMatchCard(l,side,a,"red20");prepareFrontRows(l);makeSub(l,side,12,donorId)');expire(run,30);assert.equal(run('activePlayers(l,side).length'),15);assert.equal(run('sh.redCards[0].filled'),true);assert.equal(run('sh.on[0]===a'),false);assert.equal(run('sh.tacticalReturns'),0);valid(run);
 // Both sides may be affected; a restored qualified row does not force the other side out of uncontested scrums.
 t=fixture();run=t.run;run('var other=1-side,os=l.sheets[other];l.minute=10;giveMatchCard(l,side,sh.on[0]);giveMatchCard(l,other,os.on[1]);prepareFrontRows(l)');assert.equal(run('activePlayers(l,side).length'),14);assert.equal(run('activePlayers(l,other).length'),14);valid(run);
 // Front-row eligibility and hostile structural changes remain checked even with a recomputed checksum.

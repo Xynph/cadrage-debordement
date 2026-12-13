@@ -47,8 +47,9 @@ function factory(){
  function row(st,s,clubId){
   return st.clubs[clubId]||(st.clubs[clubId]={q:seasonGoal(s,clubId),used:[],plan:null,sheets:0,total:0,window:0,windowTotal:0,low:0,lowTotal:0});
  }
- const isJiff=(s,p)=>typeof CDJiff!=='undefined'&&CDJiff&&CDJiff.isJiff?CDJiff.isJiff(s,p):false;
- const jiffOn=(s,c)=>typeof CDJiff!=='undefined'&&CDJiff&&s.jiff?.version===1&&CDJiff.subjectLeagues(s)&&Object.values(CDJiff.subjectLeagues(s)).some(l=>l.includes(c.id));
+ // Quota du club (JIFF en Top 14 / Pro D2, EQP en Premiership) : {target, yes(p)} ou null (jiff.cjs).
+ const quotaOf=(s,c)=>typeof CDJiff!=='undefined'&&CDJiff&&CDJiff.qualifierFor&&s.jiff?.version===1&&c?CDJiff.qualifierFor(s,c.id):null;
+ const jiffOn=(s,c)=>!!quotaOf(s,c);
  // Joueurs de l'équipe première absents ce week-end : sélections (mode monde) et blessés.
  function absences(s,c){
   let released=0;
@@ -86,7 +87,7 @@ function factory(){
   const st=ensure(s),key=weekKey(s),r=row(st,s,c.id);
   if(r.plan&&r.plan.key===key)return r.plan;
   const pool=academyOf(s,c.id)||[];
-  const eligible=pool.filter(p=>p&&id(p.id)&&p.age>=18&&p.age<=21&&!p.injury&&Number.isFinite(p.rating)&&Number.isInteger(p.fam));
+  const eligible=pool.filter(p=>clubMatchEligible(p)&&id(p.id)&&p.age>=18&&p.age<=21&&Number.isFinite(p.rating)&&Number.isInteger(p.fam));
   const week=weekOf(s),remaining=Math.max(1,roundsTotal()-week);
   const fx=fixtureOf(s,c);if(!fx){r.plan={key,ids:[],window:false,low:false,pending:false};return r.plan;}
   const opp=fx.opponent,abs=absences(s,c);
@@ -147,13 +148,13 @@ function factory(){
   const players=new Map(c.players.map(p=>[p.id,p]));
   const lineup=sheet.lineup.slice(),bench=sheet.bench.slice();
   const onSheet=new Set([...lineup,...bench].filter(Boolean));
-  const jiffGuard=jiffOn(s,c);
-  let jiffCount=[...onSheet].filter(x=>isJiff(s,players.get(x))).length;
-  const floor=Math.min(jiffCount,JIFF_TARGET);
+  const Q=quotaOf(s,c),jiffGuard=!!Q,isQ=p=>!!Q&&!!p&&Q.yes(p);
+  let jiffCount=[...onSheet].filter(x=>isQ(players.get(x))).length;
+  const floor=Math.min(jiffCount,Q?Q.target:JIFF_TARGET);
   const rate=p=>p?.rating||0;
   for(const pid of ids){
    if(onSheet.has(pid))continue;
-   const e=players.get(pid);if(!e||e.injury)continue;
+   const e=players.get(pid);if(!clubMatchEligible(e))continue;
    const options=[];
    bench.forEach((x,j)=>{if(typeof benchEligible!=='function'||benchEligible(e,j))options.push({list:bench,i:j,cur:players.get(x),bench:true});});
    lineup.forEach((x,i)=>{if(typeof slotEligible!=='function'||slotEligible(e,i))options.push({list:lineup,i,cur:players.get(x),bench:false});});
@@ -162,12 +163,12 @@ function factory(){
    const target=options.find(o=>{
     if(o.cur&&ids.includes(o.cur.id))return false;
     if(!jiffGuard)return true;
-    const drop=o.cur&&isJiff(s,o.cur)&&!isJiff(s,e)?1:0;
+    const drop=o.cur&&isQ(o.cur)&&!isQ(e)?1:0;
     return jiffCount-drop>=floor;
    });
    if(!target)continue;
-   if(target.cur&&isJiff(s,target.cur))jiffCount--;
-   if(isJiff(s,e))jiffCount++;
+   if(isQ(target.cur))jiffCount--;
+   if(isQ(e))jiffCount++;
    target.list[target.i]=pid;onSheet.add(pid);
   }
   return {...sheet,lineup,bench};
@@ -246,33 +247,43 @@ function factory(){
  const slotNumber=slot=>typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes.positionNumber(slot):slot+1;
  // Marqueur de prêt du club du joueur : identifiant de la rencontre pour laquelle le jeune est appelé (texte compact) ;
  // le jeune est rendu au centre dès que cette rencontre est passée. Les clubs de l'ordinateur posent simplement `true`.
- const ownFixtureId=s=>{try{return CDWorldCareer.userFixture(s)?.id??null;}catch(e){return null;}};
+ const ownFixtureId=s=>{try{return CDWorldCareer.matchFixture(s)?.id??null;}catch(e){return null;}};
  let inReturn=false;
- const callable=(s,p)=>!!p&&id(p.id)&&!p.espoirLoan&&p.age>=OWN_MIN_AGE&&!(p.injury>0);
+ const callable=(s,p)=>clubMatchEligible(p)&&id(p.id)&&!p.espoirLoan&&p.age>=OWN_MIN_AGE;
  // Places restant vides après le travail du staff sur la feuille actuelle (copie : aucun effet de bord).
  function repairedVacancies(s){
   const own=s.clubs[s.club],team={...own,players:own.players.map(p=>({...p}))};
   const sheet=buildSheet(team,s.lineup,s.reserves);
   return sheet.lineup.concat(sheet.bench).flatMap((x,i)=>x?[]:[i]);
  }
+ function callableVacancies(s){
+  const slots=repairedVacancies(s);
+  if(feuilleMode()==='historique')return slots;
+  const selected=s.lineup.concat(s.reserves);
+  return slots.filter(slot=>{
+   const p=player(selected[slot]);
+   return !p||p.injury||CDWorldCareer.clubReleaseOn(s,p.id)||!slotOk(p,slot);
+  });
+ }
+ const ownQ=(s,p)=>{const Q=quotaOf(s,s.clubs[s.club]);return !!Q&&Q.yes(p);};
  function ownCandidates(s,slot,taken,wantJiff){
   const out=[];
   for(const p of s.development.academy){
    if(!callable(s,p)||taken.has(p.id)||!slotOk(p,slot))continue;
    const note=noteAt(p,slot);if(!(note>=OWN_MIN_NOTE))continue;
-   out.push({p,slot,note,jiff:isJiff(s,p),value:note*(.5+(p.condition??100)*.005)});
+   out.push({p,slot,note,jiff:ownQ(s,p),value:note*(.5+(p.condition??100)*.005)});
   }
   return out.sort((a,b)=>(wantJiff?Number(b.jiff)-Number(a.jiff):0)||b.value-a.value||(a.p.id<b.p.id?-1:1));
  }
  // Meilleur jeune par place vide (jamais le même deux fois), places rares d'abord ; la règle JIFF guide le choix.
  function propose(s,slots){
   const own=s.clubs[s.club],byId=new Map(own.players.map(p=>[p.id,p]));
-  const jOn=jiffOn(s,own),onSheet=s.lineup.concat(s.reserves).filter(x=>x&&byId.has(x));
-  let jiffCount=jOn?onSheet.filter(x=>isJiff(s,byId.get(x))).length:0;
+  const Q=quotaOf(s,own),jOn=!!Q,onSheet=s.lineup.concat(s.reserves).filter(x=>x&&byId.has(x));
+  let jiffCount=jOn?onSheet.filter(x=>clubMatchEligible(byId.get(x))&&Q.yes(byId.get(x))).length:0;
   const order=slots.slice(0,OWN_MAX).map(slot=>({slot,n:ownCandidates(s,slot,new Set(),false).length})).sort((a,b)=>a.n-b.n||a.slot-b.slot).map(x=>x.slot);
   const taken=new Set(),picks=[],options=new Map();
   for(const slot of order){
-   const wantJiff=jOn&&jiffCount<JIFF_TARGET,list=ownCandidates(s,slot,taken,wantJiff);
+   const wantJiff=jOn&&jiffCount<Q.target,list=ownCandidates(s,slot,taken,wantJiff);
    options.set(slot,list);
    if(!list.length)continue;
    taken.add(list[0].p.id);picks.push(list[0]);if(list[0].jiff)jiffCount++;
@@ -284,7 +295,7 @@ function factory(){
  // Offre publiée dans le modèle (selection.espoirs) : places vides, jeune proposé par défaut et alternatives.
  function offers(s){
   if(!ownWorld(s)||s.live||s.phase==='ended'||ownRegistered(s))return null;
-  const slots=repairedVacancies(s);if(!slots.length)return null;
+  const slots=callableVacancies(s);if(!slots.length)return null;
   const {picks,options}=propose(s,slots);
   const proposed=new Map(picks.map(c=>[c.slot,c.p.id]));
   const rows=slots.slice(0,OWN_MAX).map(slot=>({slot,number:slotNumber(slot),label:slotLabel(slot),proposedId:proposed.get(slot)??null,
@@ -307,6 +318,9 @@ function factory(){
   const back=own.players.filter(p=>p.espoirLoan&&(which==='all'||(which==='stale'?typeof p.espoirLoan==='string'&&p.espoirLoan!==now:!sheet.has(p.id))));
   if(!back.length)return 0;
   if(s.live&&!s.live.finished&&s.live.pair?.includes(s.club))return 0;
+  // Matchs des jeunes joués jusqu'à aujourd'hui AVANT le retour : un jeune qui était avec les pros cette semaine
+  // ne joue pas aussi avec le centre le même week-end (calendrier journalier : ces matchs attendent la clôture).
+  if(!s.live&&typeof CDYouthMatches!=='undefined'&&CDYouthMatches&&typeof CDYouthMatches.process==='function')CDYouthMatches.process(s,CDYouthMatches.today(s));
   inReturn=true;
   try{
    const gone=new Set(back.map(p=>p.id));
@@ -331,7 +345,7 @@ function factory(){
   check(Array.isArray(assignments)&&assignments.length>=1&&assignments.length<=OWN_MAX&&assignments.every(a=>shape(a,['slot','playerId'])&&int(a.slot,0,22)&&id(a.playerId)),'places invalides');
   returnOwn(s);
   check(ownFixtureId(s)!==null,'aucune rencontre à préparer');
-  const vacant=new Set(repairedVacancies(s));
+  const vacant=new Set(callableVacancies(s));
   check(new Set(assignments.map(a=>a.slot)).size===assignments.length&&new Set(assignments.map(a=>a.playerId)).size===assignments.length,'doublon');
   const pairs=assignments.map(a=>{
    check(vacant.has(a.slot),'la place '+(a.slot+1)+' n’est pas vide');
@@ -340,8 +354,10 @@ function factory(){
    return {slot:a.slot,p};
   });
   // La feuille actuelle est conservée : un titulaire déjà placé ne bouge pas ; seules les places vides se remplissent.
-  const before=s.lineup.concat(s.reserves),sheet=buildSheet(s.clubs[s.club],before.slice(0,15),before.slice(15));
-  s.lineup=sheet.lineup;s.reserves=sheet.bench;
+  if(feuilleMode()==='historique'){
+   const before=s.lineup.concat(s.reserves),sheet=buildSheet(s.clubs[s.club],before.slice(0,15),before.slice(15));
+   s.lineup=sheet.lineup;s.reserves=sheet.bench;
+  }
   placeOwn(s,pairs);
   return {espoirAppele:pairs.map(({slot,p})=>({slot,playerId:p.id,name:p.name}))};
  }
@@ -355,7 +371,7 @@ function factory(){
  // JIFF comprise) ; chaque place restée vide reçoit ensuite le meilleur jeune apte du centre. Le jeune ne déplace
  // jamais un pro déjà retenu : il comble seulement le trou, comme en vrai.
  function completeOwn(s){
-  if(!ownWorld(s)||ownOff||s.live||s.phase!=='league'||ownRegistered(s)||typeof nextMatch!=='function'||!nextMatch())return false;
+  if(feuilleMode()!=='historique'||!ownWorld(s)||ownOff||s.live||s.phase!=='league'||ownRegistered(s)||typeof nextMatch!=='function'||!nextMatch())return false;
   returnOwn(s);
   const slots=s.lineup.concat(s.reserves).flatMap((x,i)=>x?[]:[i]);if(!slots.length)return false;
   const {picks}=propose(s,slots);if(!picks.length)return false;
@@ -373,7 +389,111 @@ function factory(){
   placeOwn(s,picks.map(c=>({slot:c.slot,p:c.p})));
   return picks.map(c=>c.p.id);
  }
+ function exactSheetPossible(s,team){
+  const slots=Array.from({length:23},(_,slot)=>slot);
+  const candidates=new Map(slots.map(slot=>[slot,team.players.filter(p=>slotOk(p,slot))]));
+  const assigned=nativePositionAptitudes.assignFront(candidates,slots);
+  if(assigned.size===23)return true;
+  if(assigned.size<22)return false;
+  for(const vacant of [16,17]){
+   const reduced=nativePositionAptitudes.assignFront(candidates,slots.filter(slot=>slot!==vacant));
+   if(reduced.size!==22)continue;
+   const ids=slots.map(slot=>reduced.get(slot)??null);
+   if(CDNationaleReducedBench?.vacancy({...s,lineup:ids.slice(0,15),reserves:ids.slice(15)}))return true;
+  }
+  return false;
+ }
+ // Vérifie aussi les permutations possibles entre le XV et le banc avant d'appeler un jeune.
+ // Impasse (décision de Léo, 03/12/2026) : aucune feuille complète possible avec les professionnels disponibles.
+ // Sans mutation : null si une feuille est possible, sinon les deux feuilles partielles à départager.
+ // Professionnels disponibles pour la rencontre du club : ni blessés, ni suspendus, ni en sélection, inscrits s'il le faut.
+ function ownAvailable(s){
+  const own=s.clubs[s.club],inscriptions=ownRegistered(s)?CDWorldJapanQuota.registrationIds(s,own):null;
+  return own.players.filter(p=>!p.injury&&!(p.suspension>0)&&!CDWorldCareer.clubReleaseOn(s,p.id)&&(!inscriptions||inscriptions.has(p.id)));
+ }
+ function ownImpasse(s){
+  if(!ownWorld(s)||!ownFixtureId(s))return null;
+  const own=s.clubs[s.club],registered=ownRegistered(s);
+  const available=ownAvailable(s);
+  const team={...own,players:available.map(p=>({...p}))};
+  const ids=sheet=>sheet.lineup.concat(sheet.bench);
+  const possible=sheet=>ids(sheet).every(Boolean)||CDNationaleReducedBench?.vacancy({...s,lineup:sheet.lineup,reserves:sheet.bench});
+  const preferred=buildSheet(team,s.lineup,s.reserves);
+  if(possible(preferred))return null;
+  const fresh=buildSheet(team);
+  if(possible(fresh))return null;
+  if(registered?CDWorldJapanQuota.hasAvailableSheet(s,available):exactSheetPossible(s,team))return null;
+  return {preferred,fresh};
+ }
+ // « Je fais moi-même » (décision du 03/12/2026) : en impasse, seules les places de la feuille du manager qu'aucun pro
+ // disponible hors de la feuille ne peut tenir (plus grand jumelage places/joueurs) reviennent au centre ; les autres
+ // places ouvertes restent au manager. Sans mutation : null hors impasse.
+ function ownImpossibleSlots(s){
+  if(!ownImpasse(s))return null;
+  const available=new Map(ownAvailable(s).map(p=>[p.id,p])),kept=new Set(),open=[];
+  s.lineup.concat(s.reserves).forEach((id,slot)=>{const p=available.get(id);if(p&&!kept.has(id)&&slotOk(p,slot))kept.add(id);else open.push(slot);});
+  const rest=[...available.values()].filter(p=>!kept.has(p.id));
+  const held=nativePositionAptitudes.assignFront(new Map(open.map(slot=>[slot,rest.filter(p=>slotOk(p,slot))])),open);
+  return {open,impossible:open.filter(slot=>!held.has(slot))};
+ }
+ // Impasse d'un club qui inscrit ses joueurs (League One) : le manager ne peut pas appeler d'espoir et le quota (14 A-1,
+ // au plus 6 B/C) peut rendre toute feuille illégale, avec ou sans place impossible. Chemin d'avant la composition
+ // « comme FM » (feuille déclarée complète, le staff complète au coup d'envoi), sinon la carrière resterait bloquée.
+ function quotaImpasse(s,r){return !!r&&ownRegistered(s);}
+ // Feuille du manager prête malgré l'impasse : chaque place encore ouverte est impossible (le centre la couvrira).
+ function manualImpasse(s){const r=ownImpossibleSlots(s);return quotaImpasse(s,r)||!!r&&r.impossible.length>0&&r.impossible.length===r.open.length;}
+ function emergencyOwnSheet(s){
+  if(feuilleMode()==='manuel'){const r=ownImpossibleSlots(s);if(!r)return [];if(!quotaImpasse(s,r))return fillOwnSlots(s,r.impossible,[]);}
+  const impasse=ownImpasse(s);if(!impasse)return [];
+  const {preferred,fresh}=impasse;
+  const ids=sheet=>sheet.lineup.concat(sheet.bench);
+  const count=sheet=>ids(sheet).filter(Boolean).length;
+  const best=count(preferred)>=count(fresh)?preferred:fresh;
+  s.lineup=best.lineup;s.reserves=best.bench;
+  const called=callUpProposed(s);
+  return fillOwnSlots(s,s.lineup.concat(s.reserves).flatMap((id,i)=>id?[]:[i]),called);
+ }
+ // Un jeune par place donnée : le meilleur apte du centre, sinon un jeune créé au poste (catégorie A-1 si inscription).
+ function fillOwnSlots(s,slots,called){
+  const own=s.clubs[s.club],registered=ownRegistered(s);
+  const used=new Set([...s.clubs.flatMap(c=>c.players),...s.development.academy,
+   ...(s.aiRoster?.academies??[]).flatMap(a=>a.players),...(s.economy?.freeAgents??[]),...s.market].map(p=>p.id));
+  let serial=500;
+  for(const slot of slots){
+   if(own.players.length>=100)break;
+   let p=registered?null:ownCandidates(s,slot,new Set(),false)[0]?.p;
+   if(!p){
+    const target=slot<15?slot:[1,0,2,3,5,8,9,10][slot-15];
+    do{
+     while(used.has('youth-'+s.club+'-'+s.season+'-'+serial))serial++;
+     p=academyPlayer(s.club,target,s.season,serial++,true);
+     p.age=Math.max(OWN_MIN_AGE,p.age);
+    }while(registered&&CDWorldJapanQuota.classified(s,p).category!=='A-1');
+    s.development.academy.push(p);used.add(p.id);
+   }
+   placeOwn(s,[{slot,p}]);called.push(p.id);
+  }
+  return called;
+ }
  function setOff(on){ownOff=Math.max(0,ownOff+(on?1:-1));}
+ // Alerte d'avant-match (décision de Léo du 19/11/2026, plus de plancher de 40 pour le club joué) : places de la
+ // feuille de 23 (premières lignes comprises) que les seuls professionnels disponibles le jour du prochain match ne
+ // peuvent pas tenir (blessés, suspendus, joueurs retenus en sélection et jeunes déjà appelés exclus). Lecture
+ // seule (copie de l'effectif) : {fixtureId, date, slots:[{slot, number, label}], youth} ou null si la feuille tient.
+ // `youth` : places que le centre de formation peut couvrir (même règle que l'appel d'un espoir).
+ function shortage(s){
+  if(!ownWorld(s)||s.live||s.phase==='ended'||ownRegistered(s))return null;
+  let f=null;try{f=CDWorldCareer.fixtures(s).find(x=>x.homeId===s.club||x.awayId===s.club)||null;}catch(e){f=null;}
+  if(!f)try{const today=CDWorldCareer.calendarToday(s);f=(s.worldMode.fixtures||[]).filter(x=>(x.homeId===s.club||x.awayId===s.club)&&(!today||x.date>=today)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)[0]||null;}catch(e){f=null;}
+  const own=s.clubs[s.club],date=f?.date||null;
+  const away=p=>{try{return !!date&&CDWorldCareer.clubReleaseOn(s,p.id,date);}catch(e){return false;}};
+  const pros=own.players.filter(p=>!p.espoirLoan&&!(p.suspension>0)&&!away(p)).map(p=>({...p}));
+  const sheet=buildSheet({...own,players:pros});
+  const slots=sheet.lineup.concat(sheet.bench).flatMap((x,i)=>x?[]:[i]);
+  if(!slots.length)return null;
+  const {picks}=propose(s,slots);
+  return {fixtureId:f?.id??null,date,slots:slots.map(slot=>({slot,number:slotNumber(slot),label:slotLabel(slot)})),youth:picks.length};
+ }
  // Fin du match : expérience et moral du jeune appelé, puis une ligne dans le fil d'actualité.
  function rewardOwn(s,l){
   if(!ownWorld(s)||!l||rewarded.has(l)||!l.pair?.includes(s.club)||l.userSide===undefined||l.userSide<0)return;
@@ -387,7 +507,9 @@ function factory(){
    if(!minutes&&!inscrit)continue;
    const part=minutes?0.1:0.033;
    if(typeof growPlayer==='function'&&typeof ageGrowth==='function'){try{growPlayer(p,part*ageGrowth(p),false);}catch(e){/* progression facultative */}}
-   if(p.satisfaction&&typeof p.satisfaction.score==='number')p.satisfaction.score=Math.min(100,p.satisfaction.score+(minutes?4:1));
+   // Moral borné comme partout ailleurs (20 à 95, saves.js le refuse au-delà) : sans plancher de 40, le même espoir
+   // peut être appelé souvent et dépassait 95 (« données de carrière incohérentes » à l'enregistrement).
+   if(p.satisfaction&&typeof p.satisfaction.score==='number')p.satisfaction.score=Math.max(20,Math.min(95,p.satisfaction.score+(minutes?4:1)));
    if(typeof news==='function')news(minutes?`${p.name}, appelé du centre de formation, a disputé ${Math.round(minutes)} minutes avec l’équipe première : de l’expérience et de la confiance.`:`${p.name}, appelé du centre de formation, était sur la feuille sans entrer en jeu : un peu d’expérience au contact de l’équipe première.`);
   }
  }
@@ -443,7 +565,7 @@ function factory(){
    const original=autoLineup,wrapped=function(){
     const s=state();
     // Les jeunes déjà appelés pour la feuille précédente retournent au centre : la sélection repart des seuls pros.
-    if(ownWorld(s)&&!s.live)returnOwn(s,'all');
+     if(ownWorld(s)&&!s.live)returnOwn(s,feuilleMode()==='historique'?'all':'stale');
     const result=original.apply(this,arguments);
     try{completeOwn(s);}catch(e){returnOwn(s,'all');throw e;}
     return result;
@@ -480,6 +602,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,returnOwn,setOff,completeOwn,rewardOwn};
+ return {project,validate,execute,installHooks,withArmed,plan,sheetFor,returnLoans,summary,seasonGoal,ensure,absences,offers,callUp,callUpProposed,emergencyOwnSheet,impasse:s=>!!ownImpasse(s),manualImpasse,returnOwn,setOff,completeOwn,rewardOwn,shortage};
 }
 module.exports={files,commands,factory};

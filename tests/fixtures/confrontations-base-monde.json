@@ -1,0 +1,87 @@
+{
+  "base": "e1a6d6e49",
+  "score": {
+    "pair": [
+      0,
+      4
+    ],
+    "tries": [
+      36,
+      0
+    ],
+    "score": [
+      252,
+      0
+    ],
+    "duration": 80,
+    "weather": "Sec",
+    "stats": [
+      {
+        "possession": 0,
+        "territory": 0,
+        "scrums": 0,
+        "scrumsWon": 0,
+        "lineouts": 0,
+        "lineoutsWon": 0,
+        "penalties": 0,
+        "yellows": 0,
+        "conversions": 36,
+        "conversionAttempts": 36,
+        "goalAttempts": 0,
+        "goals": 0
+      },
+      {
+        "possession": 0,
+        "territory": 0,
+        "scrums": 0,
+        "scrumsWon": 0,
+        "lineouts": 0,
+        "lineoutsWon": 0,
+        "penalties": 0,
+        "yellows": 0,
+        "conversions": 0,
+        "conversionAttempts": 0,
+        "goalAttempts": 0,
+        "goals": 0
+      }
+    ],
+    "fixtureId": "elite:2026:league:0:2",
+    "competitionId": "elite",
+    "leagueId": "elite",
+    "season": 1,
+    "round": 2,
+    "competitionRound": 0,
+    "week": 2,
+    "date": "2026-09-05",
+    "phase": "league",
+    "poolId": null,
+    "neutral": false,
+    "affluence": 18650
+  },
+  "reprise": {
+    "club": 0,
+    "rival": 6,
+    "season": 2,
+    "history": [],
+    "clubSheet": null,
+    "fenetre": 140,
+    "pair": [
+      "0:6",
+      {
+        "a": 0,
+        "b": 6,
+        "games": 2,
+        "winsA": 2,
+        "winsB": 0,
+        "draws": 0,
+        "tension": 36,
+        "years": [
+          1
+        ],
+        "lastWinner": 0,
+        "lastSeason": 1
+      }
+    ],
+    "events": []
+  }
+}

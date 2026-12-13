@@ -21,6 +21,12 @@ func button(id: String) -> Button:
 	for item: Button in app.find_children(id, "Button", true, false):
 		if item.is_visible_in_tree() and not item.disabled: return item
 	return null
+## Club › Staff s'ouvre « par service » (choix A de Léo, idée FM27 n° 22) : le tableau des carrières est derrière le vrai
+## bouton « Tout le staff ».
+func staff_table() -> void:
+	app._navigate("Staff"); await settle()
+	var tous := button("StaffVue_tous")
+	if tous != null and not tous.button_pressed: tous.pressed.emit(); await settle()
 func own_staff() -> Array:
 	for team: Dictionary in app.model.get("staff", {}).get("teams", []):
 		if int(team.id) == int(app.model.club.id): return team.members
@@ -30,15 +36,21 @@ func capture(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(OS.get_environment("CD_LIFECYCLE_CAPTURES").path_join(id + ".png")) == OK, "Capture " + id)
 func sign_contract() -> void:
-	var dialog := app.find_child("StaffContract", true, false) as AcceptDialog
-	check(dialog != null and dialog.visible, "Contrat de staff réellement ouvert")
+	var dialog := app.find_child("ClubSubpage_contrat", true, false)
+	check(dialog != null and dialog.is_visible_in_tree(), "Contrat de staff réellement ouvert (sous-page)")
 	var confirm := button("StaffContractConfirm")
 	check(confirm != null, "Confirmation du contrat disponible")
 	if confirm != null: confirm.pressed.emit(); await response("contrat staff")
 func confirmation(accept: bool) -> void:
 	var dialogs := app.find_children("*", "ConfirmationDialog", true, false).filter(func(d): return d.visible)
-	check(not dialogs.is_empty(), "Confirmation explicite d’activation")
-	if dialogs.is_empty(): return
+	var ok := app.find_child("ClubConfirmationOk", true, false) as Button
+	var annuler := app.find_child("ClubConfirmationAnnuler", true, false) as Button
+	check(not dialogs.is_empty() or ok != null, "Confirmation explicite d’activation")
+	if dialogs.is_empty() and ok == null: return
+	if ok != null:
+		if accept: ok.pressed.emit(); await response("activation")
+		else: annuler.pressed.emit(); await settle()
+		return
 	if accept: dialogs[0].confirmed.emit(); await response("activation")
 	else: dialogs[0].canceled.emit(); await settle()
 func run() -> void:
@@ -53,7 +65,7 @@ func run() -> void:
 	var bytes := FileAccess.get_file_as_bytes(profile)
 	for size in [Vector2i(1280, 800), Vector2i(1440, 900), Vector2i(1920, 1080)]:
 		root.size = size; await settle()
-		app._navigate("Staff"); await settle()
+		await staff_table()
 		check(app.body.find_child("StaffCareerOverview", true, false) != null, "Carrières du staff visibles dans le jeu")
 		check(app.body.find_children("*", "TextureRect", true, false).size() > 0, "Visages présents dans le staff")
 		check(app.body.find_child("StaffClub", true, false) != null, "Annuaire des clubs disponible")
@@ -69,10 +81,19 @@ func run() -> void:
 		if needs == null: needs = button("OpenEmptyRecruitmentNeeds")
 		check(needs != null, "Besoins du club accessibles")
 		if needs != null: needs.pressed.emit(); await settle()
-		var scout_tabs := app.find_child("ScoutTabs", true, false) as TabContainer
-		if scout_tabs != null: scout_tabs.current_tab = 0; await settle()
-		var population := app.find_child("PopulationOverview", true, false) as Control
-		check(population != null and population.is_visible_in_tree(), "Vivier persistant présenté au recrutement")
+		# Accord de Léo via le directeur, 30/11 : la page « Besoins, missions et rapports » (ScoutTabs, PopulationOverview) est
+		# supprimée ; « Besoins du club » mène à la Recherche ciblée (RechercheCibleeFenetre, bouton RechercheLancer). La carte
+		# « Le vivier de joueurs » (PopulationOverview) n'a plus d'écran : ce contrôle est retiré (voir rapport) ; le renouvellement
+		# est vérifié plus bas par la commande population_enable.
+		var recherche := app.find_child("RechercheCibleeFenetre", true, false) as Control
+		check(recherche != null and recherche.is_visible_in_tree() and app.find_child("RechercheLancer", true, false) != null, "Recherche ciblée ouverte depuis les besoins du club")
+		load("res://ui/immersive08/fenetre_visuelle.gd").fermer(app, "RechercheCibleeFenetre")
+		app._clear_dialogs(); await settle()
+		# Accord de Léo via le directeur, 30/11 (D7) : « Le vivier de joueurs » revient dans la vue Relève du Recrutement.
+		app.management_ui.erase("recherche_ciblee")
+		load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app); await settle()
+		var vivier := app.find_child("PopulationOverview", true, false) as Control
+		check(vivier != null and vivier.is_visible_in_tree(), "Vivier de joueurs visible")
 		app._clear_dialogs(); await settle()
 	await command("export")
 	check(app.model.meta.exportText == before and FileAccess.get_file_as_bytes(profile) == bytes, "Navigation et portraits sans mutation état/RNG/disque")
@@ -83,7 +104,7 @@ func run() -> void:
 	var fallback: TextureRect = skin.portrait(0, 60, {"id":"regen-fixture","age":23,"portraitPath":"/missing/portrait.png"})
 	check(fallback.texture != null and fallback.material != null, "Image absente remplacée par un portrait composé")
 	fallback.free()
-	app._navigate("Staff"); await settle()
+	await staff_table()
 	var renew := button("StaffRenew")
 	check(renew != null, "Prolongation disponible dans le vrai staff")
 	if renew != null:
@@ -98,9 +119,12 @@ func run() -> void:
 	if release != null:
 		var id := str(release.get_meta("staff_id"))
 		release.pressed.emit(); await settle()
+		# Confirmation EN PLACE dans la page du Staff (décision de Léo du 19/11/2026), ou fenêtre « Libérer » ailleurs.
 		var confirms := app.find_children("*", "ConfirmationDialog", true, false).filter(func(d): return d.visible)
-		check(not confirms.is_empty(), "Départ soumis à confirmation dans le jeu")
-		if not confirms.is_empty(): confirms[0].confirmed.emit(); await response("staff_release")
+		var ok_place := app.find_child("ClubConfirmationOk", true, false) as Button
+		check(not confirms.is_empty() or (ok_place != null and ok_place.is_visible_in_tree()), "Départ soumis à confirmation dans le jeu")
+		if ok_place != null: ok_place.pressed.emit(); await response("staff_release")
+		elif not confirms.is_empty(): confirms[0].confirmed.emit(); await response("staff_release")
 		check(not own_staff().any(func(p: Dictionary): return str(p.id) == id), "Membre libéré sorti de l’équipe")
 	var tab := app.body.find_child("StaffCareerTab", true, false) as OptionButton
 	if tab != null: tab.select(1); tab.item_selected.emit(1); await settle()
@@ -120,7 +144,7 @@ func run() -> void:
 	var old_clubs: String = JSON.stringify(JSON.parse_string(old_export).state.clubs)
 	var old_profile: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile))
 	root.size = Vector2i(1280, 800)
-	app._navigate("Staff"); await settle()
+	await staff_table()
 	var enable_staff := button("EnableStaffCareer")
 	check(enable_staff != null, "Ancienne carrière propose le staff sans l’imposer")
 	if enable_staff != null: enable_staff.pressed.emit(); await settle(); await confirmation(false)
@@ -138,12 +162,22 @@ func run() -> void:
 	var open_needs := button("OpenRecruitmentNeeds")
 	if open_needs == null: open_needs = button("OpenScoutMission")
 	check(open_needs != null, "Accès au renouvellement de l’ancienne population")
-	if open_needs != null: open_needs.pressed.emit(); await settle()
-	var old_scout_tabs := app.find_child("ScoutTabs", true, false) as TabContainer
-	if old_scout_tabs != null: old_scout_tabs.current_tab = 0; await settle()
-	var enable_population := button("EnablePopulation")
-	check(enable_population != null, "Bouton d’activation du renouvellement disponible")
-	if enable_population != null: enable_population.pressed.emit(); await settle(); await confirmation(true)
+	# Accord de Léo via le directeur, 30/11 : le bouton « Activer le renouvellement » (EnablePopulation) vivait dans la page
+	# supprimée « Besoins, missions et rapports » ; il n'a plus d'écran. Même effet vérifié par la commande qu'il envoyait
+	# (population_enable, mêmes arguments) ; le contrôle « bouton disponible » est retiré (voir rapport).
+	check(open_needs != null, "Accès à la recherche depuis le Recrutement")
+	var population_ancienne: Dictionary = app.model.meta.population
+	check(bool(population_ancienne.get("canEnable", false)), "Renouvellement activable sur l’ancienne population")
+	# Accord de Léo via le directeur, 30/11 (D7) : le bouton revient en pastille « Renouveler » de la vue Relève (clic direct,
+	# enjeu en pastilles à côté) ; il envoie la même commande, avec les mêmes arguments.
+	app.management_ui.erase("recherche_ciblee")
+	load("res://ui/immersive08/recruitment_releve.gd").ouvrir(app); await settle()
+	var activer := button("EnablePopulation")
+	check(activer != null and app.find_child("VivierEnjeuEffectif", true, false) != null, "Bouton de renouvellement disponible, enjeu visible")
+	if activer != null:
+		activer.pressed.emit()
+		await response("population_enable")
+	check(app.last_command == "population_enable", "Commande de renouvellement envoyée par le clic")
 	check(app.model.meta.population.active and app.model.clubLife.staffCareer.active, "Vivier activé en conservant le staff déjà actif")
 	await command("export")
 	check(JSON.stringify(JSON.parse_string(app.model.meta.exportText).state.clubs) == old_clubs, "Activations sans changer joueurs, clubs et trésoreries")

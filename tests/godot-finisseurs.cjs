@@ -1,0 +1,30 @@
+'use strict';
+// Banc de finisseurs dans le vrai jeu : carrière Monde préparée côté Node au jour d'un match, puis Tactique › Finisseurs,
+// le direct à vitesse maximale (bulle de Gabi, fenêtre « Banc ») et la page « Les finisseurs » d'après-match.
+// CD_CAPTURES_FINISSEURS=<dossier> reçoit les images (1920 et 1280). Jeu rendu : à lancer sur le bureau caché (godot-slot.ps1).
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const {spawnSync} = require('node:child_process');
+const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
+if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-finisseurs : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
+const {ouvrir, creer, jusquAuMatch} = require('./helpers/carriere-monde.cjs');
+const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-finisseurs-'));
+const dossier = process.env.CD_CAPTURES_FINISSEURS || path.join(directory, 'captures');
+fs.mkdirSync(dossier, {recursive: true});
+{
+  const jeu = ouvrir({seed: 7});
+  try {
+    let model = jusquAuMatch(jeu, creer(jeu, 0));
+    if (!model.selection.valid) model = jeu.call('auto_lineup');
+    if (!model.selection.valid) model = jeu.call('promote_cover', {confirmed: true});
+    fs.writeFileSync(path.join(directory, 'monde.json'), jeu.call('export').meta.exportText);
+  } finally { jeu.fermer?.(); }
+}
+const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu', 'PrototypeGodot'),
+  CD_CAPTURES_FINISSEURS: dossier, CD_FINISSEURS_CARRIERES: directory, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '8', CD_MATCH_TEMPS_FORTS_NIVEAU: 'aucun', CD_GODOT_SEED: '3'};
+for (const name of ['CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_MATCH_SORTIE', 'CD_VARIANTE_VISUELLE']) delete env[name];
+const result = spawnSync(godot, ['--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-finisseurs.gd')],
+  {env, encoding: 'utf8', windowsHide: true, timeout: 900000});
+const output = (result.stdout || '') + (result.stderr || '');
+console.log(output.split(/\r?\n/).filter(l => /FINISSEURS|ECHEC|SCRIPT ERROR|^  - |^\s+at: /.test(l)).join('\n'));
+fs.rmSync(directory, {recursive: true, force: true});
+process.exit(result.status !== 0 || /SCRIPT ERROR/.test(output) ? 1 : 0);

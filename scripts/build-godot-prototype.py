@@ -110,15 +110,7 @@ def stage(node):
     assets = PROJECT / "assets"
     assets.mkdir(exist_ok=True)
     (assets / "voice-coverage.json").write_text(json.dumps(voice_coverage, ensure_ascii=False, indent=2), encoding="utf-8")
-    atlas = ROOT / "dist/assets/club-atlas"
-    manifest = json.loads((atlas / "manifest.json").read_text(encoding="utf-8-sig"))
-    assert len(manifest["photos"]) == 60
-    for item in manifest["photos"]:
-        # Stored filenames are relative; never follow source metadata as a path.
-        path = atlas / f'{item["slug"]}-{item["kind"]}.webp'
-        assert path.is_file(), path
-        assert digest(path) == item["sha256"], path
-    shutil.copytree(atlas, assets / "club-atlas", dirs_exist_ok=True)
+    shutil.rmtree(assets / "club-atlas", ignore_errors=True)
     editorial = assets / "editorial"
     editorial.mkdir(exist_ok=True)
     for n in ("portraits-0.webp", "portraits-1.webp", "manifest.json"):
@@ -127,10 +119,19 @@ def stage(node):
     model.mkdir(exist_ok=True)
     for n in ("quaternius-rugby-athlete.glb", "QUATERNIUS-CC0-v22.md", "ATTRIBUTION.md", "ASSETS-V23-LICENSES.md"):
         shutil.copy2(ROOT / "dist/match3d/assets" / n, model / n)
+    # Joueurs 3D v5 (CC0) : dix gabarits sur le squelette Quaternius, peaux et manifeste.
+    joueurs = ROOT / "dist/match3d/assets/joueurs"
+    if (joueurs / "joueurs.json").is_file():
+        catalogue = json.loads((joueurs / "joueurs.json").read_text(encoding="utf-8-sig"))
+        for profil in catalogue["profils"].values():
+            assert (joueurs / profil["fichier"]).is_file(), profil["fichier"]
+        for peau in catalogue["peaux"]:
+            assert (joueurs / "peaux" / peau).is_file(), peau
+        shutil.copytree(joueurs, model / "joueurs", dirs_exist_ok=True)
     script = "process.stdout.write(JSON.stringify(require('./dist/france-clubs.js').clubs))"
     data = subprocess.check_output([str(node), "-e", script], cwd=ROOT)
     (assets / "clubs.json").write_bytes(data)
-    print(f"Staging vérifié : registres anonymisés, {voice_coverage['recorded']}/{voice_coverage['total']} bulles enregistrées, {voice_coverage['pending']} en attente explicite ; 60 photos, 30 territoires, portraits et modèle CC0.", flush=True)
+    print(f"Staging vérifié : registres anonymisés, {voice_coverage['recorded']}/{voice_coverage['total']} bulles enregistrées, {voice_coverage['pending']} en attente explicite ; portraits et modèle CC0.", flush=True)
 
 
 def stage_windows_qa(project):
@@ -171,8 +172,12 @@ def build(args):
     config += "\n[editor]\n\nimport/use_multiple_threads=false\n"
     project_file.write_text(config, encoding="utf-8")
     voice_coverage = validate_voice_assets(source)
-    preset = (PROJECT / "windows-release.cfg").read_text(encoding="utf-8-sig")
-    preset = preset.replace("{{RELEASE_TEMPLATE}}", template.as_posix())
+    # Steam (scripts/build-steam.py) choisit son propre réglage d'export et ses valeurs ; défaut inchangé.
+    preset = (PROJECT / getattr(args, "preset", "windows-release.cfg")).read_text(encoding="utf-8-sig")
+    values = {"RELEASE_TEMPLATE": template.as_posix(), "VERSION": BUILD_VERSION, **getattr(args, "preset_values", {})}
+    for key, value in values.items():
+        preset = preset.replace("{{" + key + "}}", str(value).replace('"', "'"))
+    assert "{{" not in preset, "Valeur manquante dans le réglage d'export"
     (source / "export_presets.cfg").write_text(preset, encoding="utf-8")
     app = target / "RugbyLegacy27-PrototypeGodot"
     app.mkdir()
@@ -182,8 +187,9 @@ def build(args):
     executable = app / "RugbyLegacy27.exe"
     for name, tail in [("import", ["--import"]), ("export", ["--export-release", "Windows Desktop", str(executable)])]:
         cmd = [str(editor), "--headless", "--path", str(source)] + tail
+        # Import complet sur un runner neuf (3D Mixamo, banque d'images) : plus de 180 s depuis fin novembre 2026.
         result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                encoding="utf-8", errors="replace", timeout=180,
+                                encoding="utf-8", errors="replace", timeout=900 if name == "import" else 300,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         (work / f"{name}.log").write_text(result.stdout, encoding="utf-8")
         if result.returncode or "ERROR:" in result.stdout or "SCRIPT ERROR" in result.stdout:
@@ -213,28 +219,25 @@ def build(args):
     copy_build_licenses(sdk_licenses, licenses, node_notices)
     shutil.copy2(PROJECT / "art/flags/LICENSE.txt", licenses / "drapeaux.txt")
     shutil.copytree(PROJECT / "fonts", licenses / "fontes", ignore=shutil.ignore_patterns("*.import"))
-    shutil.copy2(ROOT / "docs/club-atlas-credits.md", licenses / "photos.md")
     shutil.copy2(PROJECT / "guide/assets/NOTICE.md", licenses / "coach-original.md")
     shutil.copy2(PROJECT / "guide/assets/NOTICE-coach-poses.md", licenses / "coach-16-poses.md")
+    shutil.copy2(PROJECT / "ui/contextual/rooms/assets/furniture/LICENSE.txt", licenses / "mobilier-kenney.txt")
     voice_licenses = licenses / "voix-coach"
     voice_licenses.mkdir()
     for document in (PROJECT / "guide/assets/voice").iterdir():
         if document.suffix in (".txt", ".md"):
             shutil.copy2(document, voice_licenses / document.name)
-    shutil.copy2(ROOT / "dist/assets/club-atlas/manifest.json", licenses / "photos-manifest.json")
     shutil.copytree(ROOT / "dist/match3d/assets", licenses / "modele3d",
-                    ignore=shutil.ignore_patterns("*.glb", "*.gltf", "*.bin", "*.png", "*.jpg"))
+                    ignore=shutil.ignore_patterns("*.glb", "*.gltf", "*.bin", "*.png", "*.jpg", "*.webp"))
     (app / "LISEZ-MOI.txt").write_text(
         f"RUGBY LEGACY 27 — PRÉALPHA {BUILD_VERSION}\n\n"
         "Lancer RugbyLegacy27.exe. Aucun navigateur, Godot ou Node à installer.\n"
         "Conserver le dossier complet avec runtime et engine. Windows x64.\n\n"
         "Monde + Champ : 116 clubs, dont 114 jouables. Chaque club démarre avec au moins 40 pros, 30 U18 et 30 U21.\n"
         "Pour compléter les centres d’une ancienne carrière, ouvrez Formation puis vérifiez le passage aux nouveaux effectifs.\n"
-        "Le jeu de base et les réalités importées partagent le même catalogue et les mêmes règles.\n"
         "Choisissez un pays ou International, puis une division et un club.\n"
-        "À la création, « Importer une autre réalité » ouvre le sélecteur de fichiers ZIP.\n"
+        "À la création, ouvrez Personnalisation puis « Importer un fichier » pour choisir un ZIP.\n"
         "Disponible à la création et dans les paramètres de carrière.\n"
-        "Les packs changent les noms/images, pas les statistiques/progrès.\n"
         "Composition à23, entraînement, tactiques, recrutement et contrats.\n"
         "Staffs par club, centre de formation, dossier adverse et besoins de recrutement.\n"
         "Presse : ouvrez l’invitation dans la Réception et publiez vos réponses pour reprendre la progression.\n"
@@ -264,26 +267,25 @@ def build(args):
         "Validez le résultat après le match. Menu & sauvegardes permet d’exporter la carrière.\n"
         "Les promotions du centre peuvent compléter une feuille incomplète ;\n"
         "leur coût salarial est annoncé avant confirmation.\n\n"
-        "Capacités et finances de jeu, non officielles. Crédits atlas dans Licences.\n"
-        "Photos officielles et illustrations IA des packs signalées séparément.\n"
+        "Capacités et finances de jeu, non officielles. Crédits dans Licences.\n"
         "Profil séparé : %APPDATA%/CadrageDebordement/PrototypeGodot.\n"
         "Format2026/27 ; lois de match existantes2025, couverture partielle.\n"
         "Monde : 46 semaines de gestion, calendriers sourcés et générés identifiés.\n"
         "France historique : 34 semaines, sans Nationale ; stade3D générique.\n"
         "Préalpha à tester ; publication Steam et finition commerciale à venir.\n", encoding="utf-8")
-    modding = app / "Packs"
+    modding = app / "Personnalisation"
     modding.mkdir()
     example = {"schema": "cd-identity-pack-v1", "id": "mon-club", "name": "Mon univers", "version": "1.0.0",
                "databaseId": "rugby-common-2026-10-31-v1", "rightsStatus": "user-provided",
                "clubs": [{"id": 0, "name": "Les Albatros XV"}],
                "players": [{"id": "lnr:2399", "name": "Mon premier joueur"}], "assets": []}
-    with zipfile.ZipFile(modding / "Exemple-identites.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example, ensure_ascii=False, indent=2))
     staff = json.loads((ROOT / "native/engine/staff-registry.json").read_text(encoding="utf-8-sig"))
     staff_id = staff["clubs"][0]["members"][0]["id"]
     example_v2 = dict(example, schema="cd-identity-pack-v2", id="mon-univers-staff", name="Mon univers avec staff",
                       staff=[{"id": staff_id, "name": "Mon entraîneur"}])
-    with zipfile.ZipFile(modding / "Exemple-staff-identites.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation-staff.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example_v2, ensure_ascii=False, indent=2))
     world = json.loads((ROOT / "native/engine/world-registry.json").read_text(encoding="utf-8"))
     world_staff = json.loads((ROOT / "native/engine/world-staff-registry.json").read_text(encoding="utf-8"))
@@ -325,58 +327,57 @@ def build(args):
                          clubs=[{"id": 30, "name": "Les Albatros XV"}],
                          players=[{"id": world["clubs"][30]["players"][0]["id"], "name": "Mon premier joueur"}],
                          staff=[{"id": world_staff["clubs"][30]["members"][0]["id"], "name": "Mon entraîneur"}])
-    with zipfile.ZipFile(modding / "Exemple-identites-monde.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation-monde.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example_world, ensure_ascii=False, indent=2))
     example_pacific = dict(example_v2, id="mon-univers-pacifique", name="Mon univers Pacifique", databaseId=pacific["id"],
                            clubs=[{"id": 58, "name": "Mon club du Pacifique"}],
                            players=[{"id": pacific["clubs"][0]["players"][0]["id"], "name": "Mon premier joueur"}],
                            staff=[{"id": pacific_staff["clubs"][0]["members"][0]["id"], "name": "Mon entraîneur"}])
-    with zipfile.ZipFile(modding / "Exemple-identites-pacifique.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation-pacifique.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example_pacific, ensure_ascii=False, indent=2))
     example_japan = dict(example_v2, id="mon-univers-japon", name="Mon univers Japon", databaseId=japan["id"],
                          clubs=[{"id": 68, "name": "Mon club du Japon"}],
                          players=[{"id": japan["clubs"][0]["players"][0]["id"], "name": "Mon premier joueur"}],
                          staff=[{"id": japan_staff["clubs"][0]["members"][0]["id"], "name": "Mon entraîneur"}])
-    with zipfile.ZipFile(modding / "Exemple-identites-japon.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation-japon.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example_japan, ensure_ascii=False, indent=2))
     example_nationale = dict(example_v2, id="mon-univers-nationale", name="Mon univers Nationale", databaseId=nationale["id"],
                              clubs=[{"id": 88, "name": "Mon club de Nationale"}],
                              players=[{"id": nationale["clubs"][0]["players"][0]["id"], "name": "Mon premier joueur"}],
                              staff=[{"id": nationale_staff["clubs"][0]["members"][0]["id"], "name": "Mon entraîneur"}])
-    with zipfile.ZipFile(modding / "Exemple-identites-nationale.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation-nationale.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example_nationale, ensure_ascii=False, indent=2))
     example_champ = dict(example_v2, id="mon-univers-champ", name="Mon univers Champ", databaseId=champ["id"],
                           clubs=[{"id": 102, "name": "Mon club du Champ"}],
                           players=[{"id": champ["clubs"][0]["players"][0]["id"], "name": "Mon premier joueur"}],
                           staff=[{"id": champ_staff["clubs"][0]["members"][0]["id"], "name": "Mon entraîneur"}])
-    with zipfile.ZipFile(modding / "Exemple-identites-champ.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
+    with zipfile.ZipFile(modding / "Exemple-personnalisation-champ.zip", "w", zipfile.ZIP_DEFLATED) as example_zip:
         example_zip.writestr("pack.json", json.dumps(example_champ, ensure_ascii=False, indent=2))
     (modding / "LIRE-MOI.txt").write_text(
-        "PACKS RUGBY LEGACY 27\n\nÀ la création, « Importer une autre réalité » ouvre le sélecteur de fichiers ZIP.\n"
-        "En carrière : Menu → Paramètres → Importez un pack personnalisé.\n"
-        "Après analyse, installer puis sélectionner le pack. La base anonymisée reste disponible.\n\n"
-        "Exemple-identites-champ.zip cible la création d’une carrière dans le Monde complet.\n"
+        "PERSONNALISATION RUGBY LEGACY 27\n\nÀ la création, ouvrez Personnalisation puis « Importer un fichier » pour choisir un ZIP.\n"
+        "En carrière : Menu → Paramètres → Personnalisation → Importer un fichier.\n"
+        "Après analyse, installer puis sélectionner le fichier.\n\n"
+        "Exemple-personnalisation-champ.zip cible la création d’une carrière dans le Monde complet.\n"
         "Les autres exemples ciblent les anciennes carrières compatibles. Décompresser, modifier\n"
         "pack.json puis zipper ce fichier à la racine du ZIP. Les IDs sont stables ;\n"
         "les noms et images peuvent être partiels. Aucune statistique ne change.\n"
         "Pour les images PNG/JPEG/WebP, déclarer assets [{id,path,sha256,bytes}], puis\n"
         "référencer leur id dans clubs[].logo ou players[].portrait.\n"
         "players[].synthetic=true signale une illustration IA. Les chemins restent relatifs.\n"
-        "Exemple-staff-identites.zip utilise cd-identity-pack-v2 : staff[] contient\n"
+        "Exemple-personnalisation-staff.zip utilise cd-identity-pack-v2 : staff[] contient\n"
         "id, name et éventuellement portrait/synthetic. Les IDs staff sont distincts\n"
         "des joueurs ; consulter engine/staff-registry.json pour les correspondances.\n"
         "Le format v1 reste accepté ; les statistiques ne sont pas importées.\n"
-        "Exemple-identites-monde.zip cible la nouvelle édition Monde. Ses IDs sont dans\n"
+        "Exemple-personnalisation-monde.zip cible la nouvelle édition Monde. Ses IDs sont dans\n"
         "engine/world-registry.json et engine/world-staff-registry.json.\n"
-        "Exemple-identites-pacifique.zip cible Monde + Pacifique ; les IDs supplémentaires\n"
+        "Exemple-personnalisation-pacifique.zip cible Monde + Pacifique ; les IDs supplémentaires\n"
         "sont dans engine/world-pacific-extension.json et world-pacific-staff-extension.json.\n"
-        "Exemple-identites-japon.zip cible Monde + Japon ; ses nouveaux IDs sont dans\n"
+        "Exemple-personnalisation-japon.zip cible Monde + Japon ; ses nouveaux IDs sont dans\n"
         "engine/world-japan-extension.json et world-japan-staff-extension.json.\n"
-        "Exemple-identites-nationale.zip cible Monde + Nationale et les identifiants dans\n"
+        "Exemple-personnalisation-nationale.zip cible Monde + Nationale et les identifiants dans\n"
         "engine/world-nationale-extension.json et world-nationale-staff-extension.json.\n"
-        "Exemple-identites-champ.zip cible Monde + Champ et ses nouveaux identifiants dans\n"
-        "engine/world-champ-extension.json et world-champ-staff-extension.json.\n"
-        "Les images personnalisées sont fournies séparément dans les packs importés.\n",
+        "Exemple-personnalisation-champ.zip cible Monde + Champ et ses nouveaux identifiants dans\n"
+        "engine/world-champ-extension.json et world-champ-staff-extension.json.\n",
         encoding="utf-8")
     if source_provenance(args.source_commit) != provenance:
         raise ValueError("La provenance Git a changé pendant la construction")

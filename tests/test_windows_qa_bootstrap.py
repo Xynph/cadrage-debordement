@@ -101,7 +101,7 @@ func run() -> void:
         (self.project / 'trap.gd').write_text('extends Control\nfunc _ready() -> void:\n\tprinterr("PRODUCT_SCENE_LOADED_BEFORE_QA")\n\tget_tree().quit(4)\n')
         (self.project / 'qa_runner.gd').write_text('extends Node\nstatic func continue_match_phase(_app, _tree, _check, _phase): return false\n')
         (self.project / 'guide').mkdir()
-        (self.project / 'guide/coach_portrait_3d.gd').write_text('extends TextureRect\nvar _profile := ""\nvar _animations: AnimationPlayer\n')
+        (self.project / 'guide/coach_portrait.gd').write_text('extends TextureRect\n')
         (self.project / 'ui/contextual').mkdir(parents=True)
         (self.project / 'ui/contextual/match_temps_forts.gd').write_text('extends Node\nenum { INTER, JEU, ATTENTE }\n')
         godot = os.environ['CD_GODOT_EXE']

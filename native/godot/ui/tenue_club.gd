@@ -6,6 +6,7 @@ extends RefCounted
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentity = preload("res://ui/contextual/rooms/room_identity.gd")
 const SHADER = preload("res://shaders/recoloration.gdshader")
+const Maillot = preload("res://ui/maillot.gd")
 const MOTIFS := ["uni", "cerceaux", "bandes-verticales", "quartiers", "chevron", "ceinture", "manches-contrastees", "col-poignets-contrastes"]
 const BAS := ["uni", "bande", "deux-bandes"]
 const ECUSSONS := ["bouclier-classique", "bouclier-moderne", "blason-banniere", "rond", "ovale", "hexagone", "losange", "etoile"]
@@ -22,7 +23,14 @@ static func couleurs(club: Dictionary) -> Array[Color]:
 	return [base, RoomIdentity.secondary(_identite(club), base)]
 
 static func motif(club: Dictionary) -> String: return MOTIFS[_graine(club) % MOTIFS.size()]
-static func forme_ecusson(club: Dictionary) -> String: return ECUSSONS[(_graine(club) / 7) % ECUSSONS.size()]
+## Boucliers seuls (choix de Léo, 04/12/2026) : en petit, rond, ovale, hexagone, losange, étoile et bannière passaient
+## pour des icônes, et la bannière barrait les initiales en grand. Un club qui avait déjà un bouclier le garde ; les
+## autres reçoivent l'un des deux, stable pour le club.
+const BLASONS := ["bouclier-classique", "bouclier-moderne"]
+static func forme_ecusson(club: Dictionary) -> String:
+	var rang := _graine(club) / 7
+	var forme: String = ECUSSONS[rang % ECUSSONS.size()]
+	return forme if forme in BLASONS else BLASONS[rang % BLASONS.size()]
 
 ## TextureRect recoloré ; null si la banque n'a pas l'image ou son masque.
 static func image(id: String, base: Color, motif_couleur: Color, taille: Vector2 = Vector2.ZERO, dominer: bool = true) -> TextureRect:
@@ -51,18 +59,42 @@ static func image(id: String, base: Color, motif_couleur: Color, taille: Vector2
 	rect.set_meta("banque_image", id)
 	return rect
 
+## Maillot dessiné d'un club créé (clé `maillots`, ui/maillot.gd) : le domicile, de face avec son blason ou de dos.
+## null pour tout club existant : ses images ne changent pas.
+static func _dessine(club: Dictionary, piece: String, taille: Vector2) -> TextureRect:
+	var jeux := Maillot.jeux_de(_identite(club))
+	if jeux.is_empty(): return null
+	var largeur := clampi(roundi(maxf(taille.x, taille.y)) if taille != Vector2.ZERO else 256, 96, 640)
+	var tex: Texture2D
+	match piece:
+		"short": tex = Maillot.texture_short(jeux.domicile, largeur)
+		"chaussettes": tex = Maillot.texture_chaussettes(jeux.domicile, largeur)
+		"dos": tex = Maillot.texture(jeux.domicile, largeur, null, true, int(jeux.get("numero", 10)), str(jeux.get("nomDos", "")))
+		_: tex = Maillot.texture(jeux.domicile, largeur, _identite(club).get("blason"))
+	var rect := Maillot.controle(tex, taille)
+	rect.name = {"face": "ClubKitShirt", "dos": "ClubKitShirtBack"}.get(piece, "ClubKit" + piece.capitalize())
+	return rect
+
 static func maillot(club: Dictionary, taille: Vector2 = Vector2.ZERO) -> TextureRect:
+	var cree := _dessine(club, "face", taille)
+	if cree != null: return cree
 	var c := couleurs(club)
 	var rect := image("maillot-%s-face" % motif(club), c[0], c[1], taille)
 	if rect != null: rect.name = "ClubKitShirt"
 	return rect
 
 ## Écusson recoloré avec les initiales du club ; null sans image.
-static func ecusson(club: Dictionary, largeur: int = 56) -> Control:
+static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float = 11.0) -> Control:
+	# Club créé (clé `blason`) : son blason dessiné (ui/blason.gd), simplifié en petit ; les autres clubs ne changent pas.
+	if _identite(club).get("blason") is Dictionary: return load("res://ui/blason.gd").controle(_identite(club).blason, largeur)
+	# Nation (match de la sélection) : son drapeau.
+	if not str(_identite(club).get("flagCode", "")).is_empty(): return load("res://ui/international_view.gd").nation_badge(_identite(club), largeur)
 	var c := couleurs(club)
 	var rect := image("ecusson-%s" % forme_ecusson(club), c[0], c[1], Vector2(largeur, largeur))
 	if rect == null: return null
 	rect.name = "ClubCrestRecolored"
+	# Écusson sans initiales (seuil démesuré, ex. Bureau : moins de 140 px) : aucun Label créé, pas seulement masqué.
+	if seuil_initiales >= 1.0e8: return rect
 	var initiales := Label.new()
 	initiales.text = str(_identite(club).get("abbr", "XV"))
 	initiales.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -74,11 +106,24 @@ static func ecusson(club: Dictionary, largeur: int = 56) -> Control:
 	initiales.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	initiales.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.add_child(initiales)
+	# Écusson réduit (tableaux, fiches à 1280) : des initiales sous 11 px seraient illisibles ; l'écusson garde
+	# alors ses seules couleurs, le nom du club étant toujours écrit à côté.
+	# Référence faible : une lambda qui capture le Label lui-même lève « Lambda capture was freed » si l'écusson est
+	# détruit entre l'appel différé et son exécution (écran reconstruit dans la même image).
+	var faible: WeakRef = weakref(initiales)
+	var lisible := func() -> void:
+		var etiquette := faible.get_ref() as Label
+		if etiquette != null and etiquette.is_inside_tree():
+			etiquette.visible = float(etiquette.get_theme_font_size("font_size")) * etiquette.get_global_transform().get_scale().y >= seuil_initiales
+	initiales.ready.connect(func() -> void: lisible.call_deferred())
+	rect.item_rect_changed.connect(func() -> void: lisible.call_deferred())
 	return rect
 
 ## Short et chaussettes : short dans l'encre de contraste (liseré à la couleur du club), chaussettes à la
 ## couleur du club (bandes dans l'encre). Variante stable par club.
 static func bas(club: Dictionary, piece: String, taille: Vector2 = Vector2.ZERO) -> TextureRect:
+	var cree := _dessine(club, piece, taille)
+	if cree != null: return cree
 	var c := couleurs(club)
 	var variante: String = BAS[(_graine(club) / 11) % BAS.size()]
 	var id := "%s-%s-face" % [piece, variante]
@@ -97,7 +142,9 @@ static func planche(club: Dictionary, hauteur: float = 300.0) -> Control:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var c := couleurs(club)
-	for piece: Control in [face, image("maillot-%s-dos" % motif(club), c[0], c[1], Vector2(hauteur, hauteur)), bas(club, "short", Vector2(hauteur * 0.8, hauteur * 0.8)), bas(club, "chaussettes", Vector2(hauteur * 0.6, hauteur * 0.8))]:
+	var dos := _dessine(club, "dos", Vector2(hauteur, hauteur))
+	if dos == null: dos = image("maillot-%s-dos" % motif(club), c[0], c[1], Vector2(hauteur, hauteur))
+	for piece: Control in [face, dos, bas(club, "short", Vector2(hauteur * 0.8, hauteur * 0.8)), bas(club, "chaussettes", Vector2(hauteur * 0.6, hauteur * 0.8))]:
 		if piece != null:
 			piece.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			rangee.add_child(piece)

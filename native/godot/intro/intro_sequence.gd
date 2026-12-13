@@ -110,11 +110,9 @@ func setup(host: Control, profile_directory: String) -> void:
 	_goto(0)
 	if _prechauffer(): _hold_clock()
 
-## Shaders compilés avant le premier mouvement de l'introduction. Au tout premier lancement (aucun cache de
-## shaders), le portrait 3D de Gabi, rendu sous l'introduction dès l'arrivée du moteur, compilait ses shaders
-## en plein prologue : fil principal figé 1 à 2 s (recette du 16/11 : une seconde à 9 i/s). Ce rendu, et celui
-## des shaders des cartes suivantes (hors écran), sont faits dès la première image, encore immobile ; les
-## horloges de l'introduction ne partent qu'ensuite (_hold_clock). Avec un cache, cela ne coûte que quelques ms.
+## Shaders compilés avant le premier mouvement de l'introduction. Les shaders des cartes suivantes (hors écran) sont
+## rendus dès la première image, encore immobile ; les horloges de l'introduction ne partent qu'ensuite
+## (_hold_clock). Avec un cache, cela ne coûte que quelques ms.
 const SHADERS_CARTES := [
 	"res://intro/canvas_intro_fond.gdshader", "res://intro/canvas_intro_filet.gdshader",
 	"res://intro/canvas_intro_stade.gdshader", "res://intro/canvas_intro_halo.gdshader",
@@ -123,10 +121,6 @@ const SHADERS_CARTES := [
 var _warming := false
 
 func _prechauffer() -> bool:
-	var guide: Variant = app.get("coach") if is_instance_valid(app) else null
-	if guide is Node and is_instance_valid(guide):
-		var portrait: Variant = guide.get("portrait")
-		if portrait is Node and is_instance_valid(portrait) and portrait.has_method("prechauffer"): portrait.prechauffer()
 	var viewport := SubViewport.new()
 	viewport.name = "IntroPrechauffage"
 	viewport.size = Vector2i(16, 16)

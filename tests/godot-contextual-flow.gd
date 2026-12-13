@@ -1,8 +1,12 @@
 extends SceneTree
+const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ContextualFlow = preload("helpers/contextual_flow.gd")
+const Causerie = preload("helpers/causerie_geometrie.gd")
 # Run against the staged native project and an empty CD_GODOT_DATA_DIR. Every
 # career/match transition below goes through main._command and the real worker.
 const G = preload("res://ui/game_skin.gd")
+## Contour du bouton « Voir l'entraînement » (director.gd, _add_training_entry).
+const OBSERVE_BORDER = preload("res://ui/immersive08/components.gd").GOLD
 var app: Control
 var director: Node
 var failures: Array[String] = []
@@ -66,6 +70,12 @@ func viewport_check(container_name: String) -> void:
 		var viewport: SubViewport = container.get_child(0)
 		check(viewport.size == root.size, "Native viewport pixels follow application")
 
+## Plus de décor 3D (Léo, 10/12/2026) : une image de la banque couvre l'application, aucune salle n'est construite.
+func backdrop_check() -> void:
+	var photo: TextureRect = director.view.find_child("ContextualRoomPhoto", true, false)
+	check(photo != null and photo.texture != null and photo.size.distance_to(Vector2(root.size)) < 1.0, "Locker backdrop photo covers application at " + str(root.size))
+	check(director.view.find_children("*", "SubViewportContainer", true, false).is_empty(), "No 3D room behind the talk")
+
 func immersive_check(kind: String) -> void:
 	check(director.active() and director.kind == kind, "Contextual director displays " + kind)
 	check(not app.root_content.is_visible_in_tree(), "Career management shell hidden during " + kind)
@@ -77,7 +87,7 @@ func immersive_check(kind: String) -> void:
 func locker_check(phase: String) -> void:
 	check(talk().get("phase") == phase, "Real career phase " + phase)
 	immersive_check("locker")
-	viewport_check("ContextualRoomViewport")
+	backdrop_check()
 	var grid: GridContainer = director.view.find_child("TalkDeclarations", true, false)
 	check(grid != null and grid.get_child_count() == 6, phase + " has exactly six declaration buttons")
 	if grid != null:
@@ -91,6 +101,8 @@ func locker_check(phase: String) -> void:
 	var ids: Array = talk().get("participants", []).map(func(player: Dictionary): return str(player.id))
 	check(cards.size() == 23 and ids.size() == 23, "All actual 15 starters and 8 substitutes are represented")
 	var found: Array[String] = []
+	Causerie.page(self, director.view, Vector2(root.size), phase + " avant la parole")
+	Causerie.avant_la_parole(self, director.view, phase)
 	for card in cards:
 		var id := str(card.get_meta("participant_id"))
 		check(id in ids and not id in found, "Card belongs to one actual match participant")
@@ -108,14 +120,14 @@ func locker_check(phase: String) -> void:
 				if int(slot.slot) == number - 1: expected_position = str(slot.label)
 			if number in [6, 7] and expected_position == "Troisième ligne": expected_position = "Troisième ligne aile"
 		if expected_position in ["Numéro 8", "N° 8", "N°8"]: expected_position = "Troisième ligne centre"
+		check(str(card.get_meta("position", "")) == expected_position and not expected_position.is_empty(), "Jersey role for starter or actual primary position for substitute " + id)
+		var name_label: Label = card.find_child("ParticipantName", true, false)
+		check(str(card.get_meta("player_name", "")) == str(player.get("name", "")) and name_label != null and not name_label.text.is_empty(), "Card names the actual player")
 		var position_label: Label = card.find_child("ParticipantPosition", true, false)
-		check(position_label != null and position_label.text == expected_position and not expected_position.is_empty(), "Jersey role for starter or actual primary position for substitute " + id)
-		if position_label != null:
+		check((position_label != null) == (number > 15), "Substitutes write their position, starters are placed by their jersey")
+		if position_label != null and name_label != null:
 			check(position_label.is_visible_in_tree() and card.get_global_rect().encloses(position_label.get_global_rect()), "Position is visibly contained in the actual player card")
-			var name_label: Label
-			for label in card.find_children("*", "Label", true, false):
-				if not str(player.get("name", "")).is_empty() and str(label.text).contains(str(player.name)): name_label = label
-			check(name_label != null and position_label.get_global_rect().position.y > name_label.get_global_rect().position.y, "Actual position is displayed below the player name")
+			check(position_label.get_global_rect().position.y > name_label.get_global_rect().position.y, "Actual position is displayed under the player name, in his row")
 		var portrait: TextureRect = card.find_child("ParticipantPortrait", true, false)
 		check(portrait != null and portrait.texture != null, "Actual participant has a visible portrait")
 		if portrait != null and not player.is_empty():
@@ -126,6 +138,29 @@ func locker_check(phase: String) -> void:
 	# Tone is supplied by the selected declaration, never a second control.
 	for control in director.view.find_children("*", "OptionButton", true, false):
 		check(false, "No independent tone selector in the talk: " + str(control.name))
+
+## Échap réel (pression puis relâchement) envoyé à la fenêtre, comme au clavier.
+func press_escape() -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_ESCAPE
+		key.physical_keycode = KEY_ESCAPE
+		key.pressed = pressed
+		root.push_input(key)
+	await settle()
+	while app.waiting: await process_frame
+	await settle()
+
+func pause_menu_open() -> bool:
+	var menu: Node = root.find_child("ImmersivePauseMenu", true, false)
+	return menu != null and menu is Window and (menu as Window).visible
+
+func close_pause_menu() -> void:
+	var menu: Node = root.find_child("ImmersivePauseMenu", true, false)
+	if menu != null:
+		menu.hide()
+		menu.queue_free()
+	await settle()
 
 func capture(name: String) -> void:
 	if directory.is_empty() or DisplayServer.get_name() == "headless": return
@@ -190,6 +225,19 @@ func run() -> void:
 	if director == null:
 		await finish()
 		return
+	# Échap et petites fenêtres (mécanisme commun ui/petite_fenetre.gd) : la fenêtre d'abord, le menu de la carrière ensuite.
+	if not director.active():
+		var shell_window := Control.new()
+		shell_window.name = "TestPetiteFenetreCoque"
+		app.add_child(shell_window)
+		PetiteFenetre.enregistrer(shell_window)
+		await press_escape()
+		check(not is_instance_valid(shell_window) or shell_window.is_queued_for_deletion(), "Escape closes an open small window first (shell)")
+		check(not pause_menu_open(), "Escape that closed a small window does not open the career menu")
+		await press_escape()
+		check(pause_menu_open(), "Escape without a small window opens the career menu")
+		await close_pause_menu()
+	else: check(false, "Shell reachable for the Escape check")
 	# The office is entered from an actual invitation, and a read cannot create it.
 	var entries: Array = app.model.clubLife.sceneInvitations.invitations
 	check(not entries.is_empty(), "New career has a contextual invitation")
@@ -210,7 +258,25 @@ func run() -> void:
 		await wait_command("scene_invitation_open")
 		immersive_check("conversation")
 		await capture("office-real-career")
-		await ask("scene_invitation_close", {"id":entries[0].id, "dismiss":true})
+		var ouverte := str(entries[0].id)
+		# Entretien d'un joueur : clic sur son nom = sa fiche posée sur la scène ; Échap la ferme sans quitter l'entretien.
+		var joueur: Array = entries.filter(func(e: Dictionary) -> bool: return e.kind == "private_player" and e.status == "pending")
+		check(not joueur.is_empty(), "New career has a private player interview")
+		if not joueur.is_empty():
+			if str(joueur[0].id) != ouverte:
+				await ask("scene_invitation_close", {"id":ouverte, "dismiss":true})
+				ouverte = str(joueur[0].id)
+				director.open_invitation(ouverte)
+				await wait_command("scene_invitation_open")
+				immersive_check("conversation")
+			var name_link: Button = director.view.find_child("ConversationPersonName", true, false)
+			check(name_link != null, "Interview shows the player's name as a link")
+			if name_link != null: name_link.pressed.emit()
+			await settle()
+			check(director.kind == "conversation" and director.view.find_child("ConversationPlayerSheet", true, false) != null, "Clicking the name opens the sheet over the interview")
+			await press_escape()
+			check(director.kind == "conversation" and director.view.find_child("ConversationPlayerSheet", true, false) == null, "Escape closes the sheet and stays in the interview")
+		await ask("scene_invitation_close", {"id":ouverte, "dismiss":true})
 	# Visiting training is pure: it uses actual condition/load and does not train.
 	await ask("export")
 	var prior: String = app.model.meta.exportText
@@ -221,7 +287,13 @@ func run() -> void:
 		check(root.size == resolution, "Actual training client area matches requested " + str(resolution))
 		var observe: Button = app.root_content.find_child("ContextualObserveTraining", true, false)
 		check(observe != null and observe.is_visible_in_tree(), "Actual training route exposes Observe at " + str(resolution))
-		if observe != null: observe.pressed.emit()
+		if observe != null:
+			var fond := observe.get_theme_stylebox("normal") as StyleBoxFlat
+			# Charte : pilule à contour (fond transparent) ou fond sombre, jamais l'aplat blanc pleine largeur du thème Godot.
+			var fond_sombre := fond != null and (fond.bg_color.a < .05 or fond.bg_color.get_luminance() < .3)
+			var contour := fond != null and fond.border_width_top > 0 and fond.border_color.is_equal_approx(OBSERVE_BORDER)
+			check(fond_sombre and contour and observe.size_flags_horizontal != Control.SIZE_EXPAND_FILL and observe.has_theme_stylebox_override("normal"), "Observe : style de bouton du jeu, plus le bouton blanc pleine largeur")
+			observe.pressed.emit()
 		else: director.open_training()
 		await settle()
 		immersive_check("training")
@@ -235,12 +307,46 @@ func run() -> void:
 	if not await ContextualFlow.settle_club_meetings(app, self, check): await finish(); return
 	await ask("auto_lineup")
 	await ask("begin_match")
-	for resolution in resolutions([Vector2i(1280,720),Vector2i(1600,900)]):
+	for resolution in resolutions([Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)]):
 		root.size = resolution
 		await settle()
 		check(root.size == resolution, "Actual locker client area matches requested " + str(resolution))
 		locker_check("pre")
 		await capture("pre-" + str(resolution.x))
+	# Toute tuile agit : un joueur cliqué (onglet Groupe) ouvre sa petite fenêtre, puis sa fiche complète, puis le retour.
+	var first_card: Button = director.view.find_child("Participant_1", true, false)
+	check(first_card != null, "Player tile 1 exists")
+	if first_card != null:
+		first_card.pressed.emit()
+		await settle()
+		var popup: Node = director.view.find_child("TalkPlayerPopup", true, false)
+		check(popup != null and popup.is_visible_in_tree(), "Clicking a player tile opens his window")
+		Causerie.au_dessus(self, director.view, "TalkPlayerWindowLayer")
+		await capture("pre-window")
+		var full_sheet: Button = director.view.find_child("TalkPlayerFullSheet", true, false)
+		check(full_sheet != null, "Player window offers the full sheet")
+		if full_sheet != null:
+			full_sheet.pressed.emit()
+			await settle()
+			check(director.view.find_child("TalkPlayerSheetCanvas", true, false) != null, "Full sheet opens over the locker")
+			Causerie.au_dessus(self, director.view, "TalkPlayerSheet")
+			await capture("pre-sheet")
+			var back: Button = director.view.find_child("TalkPlayerSheetBack", true, false)
+			if back != null: back.pressed.emit()
+			await settle()
+			check(director.view.find_child("TalkPlayerSheet", true, false) == null, "Back closes the full sheet")
+		# Échap : la fenêtre du joueur se ferme, le vestiaire reste (ni menu, ni sortie) ; la fiche complète aussi.
+		first_card = director.view.find_child("Participant_1", true, false)
+		first_card.pressed.emit()
+		await settle()
+		check(director.view.find_child("TalkPlayerPopup", true, false) != null, "Player window reopens")
+		await press_escape()
+		check(director.view.find_child("TalkPlayerPopup", true, false) == null, "Escape closes the player window")
+		check(director.active() and director.kind == "locker" and talk().get("phase") == "pre" and not pause_menu_open(), "Escape on the player window leaves the locker and opens no menu")
+		director.view.open_full_sheet(talk().participants[0].id)
+		await settle()
+		await press_escape()
+		check(director.view.find_child("TalkPlayerSheet", true, false) == null and director.active(), "Escape closes the full sheet back to the locker")
 	root.size = initial_resolution
 	await settle()
 	# A rejected public command remains visible inside the immersive surface.
@@ -250,19 +356,35 @@ func run() -> void:
 	check(talk().get("phase") == "pre", "Refusal leaves original talk active")
 	await ask("snapshot")
 	var option: Dictionary = talk().options[0]
-	director.view._select_choice(option)
 	director.view._toggle_player(talk().participants[0].id)
-	var pronounce: Button = director.view.find_child("TalkPronounce", true, false)
-	check(pronounce != null and not pronounce.disabled, "Preview and real selected recipient enable Prononcer")
-	if pronounce != null: pronounce.pressed.emit()
-	check(app.waiting and app.last_command == "match_talk_decide", "Prononcer uses public command bookkeeping")
+	var choice_button: Button = null
+	var declarations: GridContainer = director.view.find_child("TalkDeclarations", true, false)
+	if declarations != null:
+		for button in declarations.get_children():
+			if str(button.get_meta("choice_id", "")) == str(option.id): choice_button = button
+	check(choice_button != null and not choice_button.disabled, "A real selected recipient enables the declarations")
+	if choice_button != null: choice_button.pressed.emit()
+	check(app.waiting and app.last_command == "match_talk_decide", "Clicking a declaration pronounces it at once (public command bookkeeping)")
+	# « Relancer le moteur » (caché tant que le moteur répond) n'est pas une décision : il ne se grise jamais.
 	var disabled_while_waiting := true
 	for button in director.overlay.find_children("*", "BaseButton", true, false):
-		if not button.disabled: disabled_while_waiting = false
+		if not button.disabled and button.name != "ContextualReconnect": disabled_while_waiting = false
 	check(disabled_while_waiting, "Contextual decisions disabled while real worker is pending")
 	await wait_command("match_talk_decide")
 	check(talk().decision.choiceId == option.id and talk().decision.playerIds.size() == 1, "Real decision records offered choice and actual selected player")
-	await capture("pre-decision")
+	# Ton cliqué : la ligne du joueur visé prend la couleur franche de sa réaction, le mot reste dans la pastille.
+	await process_frame
+	var reaction: Dictionary = director.view.reaction_of(talk().decision, talk().participants[0].id)
+	var ligne: Button = director.view.find_child("Participant_%d" % int(talk().participants[0].number), true, false)
+	check(not reaction.is_empty() and ligne != null and (ligne.get_meta("teinte", Color.BLACK) as Color).is_equal_approx(director.view.couleur_reaction(reaction)), "The addressed player takes his reaction colour")
+	check(Causerie.reactions_portees(director.view, talk().decision) == 1, "Symbol, colour and written word of the addressed player's reaction")
+	for resolution in resolutions([Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(1280,720)]):
+		root.size = resolution
+		await settle()
+		Causerie.page(self, director.view, Vector2(root.size), "après la parole")
+		await capture("pre-decision-" + str(resolution.x))
+	root.size = initial_resolution
+	await settle()
 	director.view._continue()
 	await wait_command("match_talk_continue")
 	immersive_check("live")
@@ -270,17 +392,15 @@ func run() -> void:
 	var stage: Node3D = director.view.stage
 	check(stage != null and stage.get_script().resource_path == "res://match_view.gd", "Live match uses the production moving NativeMatchView")
 	if stage != null:
-		var club_crest := G.crest(app.model.club)
-		var expected_texture: Texture2D = club_crest.texture if club_crest is TextureRect else null
-		check(stage._club_crest == expected_texture, "Production stadium resolves the actual active club crest")
+		check(stage._club_crest != null and club_crest_matches(stage._club_crest, app.model.club), "Production stadium resolves the actual active club crest (pack, official, else recoloured club crest)")
 		var branding: MultiMeshInstance3D = stage.get_node_or_null("ManagedClubCrests")
-		check(branding != null and branding.visible == (expected_texture != null), "Missing active crest leaves neutral stadium fascia")
-		if branding != null: check(branding.material_override.albedo_texture == expected_texture, "Stadium fascia uses the active club identity")
-		var advertisements := stage.find_children("*", "Label3D", true, false)
+		check(branding != null and branding.visible, "Stadium fascia always carries the club crest")
+		if branding != null: check(branding.material_override.albedo_texture == stage._club_crest, "Stadium fascia uses the active club identity")
+		# Panneaux du pourtour : enfants directs du stade (les numéros des marqueurs tactiques des joueurs sont aussi des Label3D).
+		var advertisements := stage.find_children("*", "Label3D", false, false)
 		check(advertisements.size() == 16, "All sixteen Rugby Legacy advertising boards remain present")
 		for label in advertisements:
 			check(str(label.text) == "RUGBY LEGACY 27", "Advertising boards retain Rugby Legacy 27")
-		club_crest.free()
 	var original_scene := JSON.stringify(app.model.live.scene)
 	var original_positions: Array[Vector3] = actor_positions(stage) if stage != null else []
 	await ask("tick", {"steps":6})
@@ -290,11 +410,39 @@ func run() -> void:
 	app.timer.stop()
 	if stage != null: check(actor_positions(stage) != original_positions, "Production athlete positions move after actual worker events")
 	await capture("match-live")
+	# En match : une petite fenêtre se ferme avant le menu du match ; puis Échap ouvre le menu, et le referme.
+	var live_window := Control.new()
+	live_window.name = "TestPetiteFenetreMatch"
+	app.add_child(live_window)
+	PetiteFenetre.enregistrer(live_window)
+	await press_escape()
+	var match_menu: Variant = director.view.get("menu")
+	check(not is_instance_valid(live_window) or live_window.is_queued_for_deletion(), "Escape closes an open small window first (match)")
+	check(not (match_menu is Control and is_instance_valid(match_menu) and match_menu.visible), "Escape that closed a small window does not open the match menu")
+	await press_escape()
+	match_menu = director.view.get("menu")
+	check(match_menu is Control and is_instance_valid(match_menu) and match_menu.visible, "Escape without a small window opens the match menu")
+	await press_escape()
+	check(not (match_menu is Control and is_instance_valid(match_menu) and match_menu.visible), "Escape closes the match menu again")
+	app.timer.stop()
 	await reach("half")
 	locker_check("half")
 	check(app.model.live.atBreak, "Talk opens on real atBreak boundary")
 	await capture("half")
-	director.view._continue(true)
+	# Mi-temps : tout le groupe, par une carte de ton ; les réactions sont portées par les visages.
+	var carte_ton: Button = director.view.options_grid.get_child(2)
+	carte_ton.pressed.emit()
+	await wait_command("match_talk_decide")
+	await process_frame
+	check(Causerie.reactions_portees(director.view, talk().decision) == talk().decision.reactions.size() and talk().decision.reactions.size() > 1, "Half-time group talk shows every reaction")
+	for resolution in resolutions([Vector2i(1920,1080),Vector2i(1280,720)]):
+		root.size = resolution
+		await settle()
+		Causerie.page(self, director.view, Vector2(root.size), "mi-temps après la parole")
+		await capture("half-decision-" + str(resolution.x))
+	root.size = initial_resolution
+	await settle()
+	director.view._continue()
 	await wait_command("match_talk_continue")
 	await reach("post")
 	locker_check("post")
@@ -335,3 +483,20 @@ func finish() -> void:
 	app.queue_free()
 	await process_frame
 	quit(0 if failures.is_empty() else 1)
+
+## Blason attendu sur une surface 3D : celui du pack ou l'écusson officiel s'il existe, sinon l'écusson recoloré du
+## club rendu depuis le contrôle de l'interface (ses initiales, sa couleur), jamais le bouclier gris de la banque.
+func club_crest_matches(texture: Texture2D, club: Dictionary) -> bool:
+	var Skin = load("res://ui/game_skin.gd")
+	var real: Texture2D = Skin.crest_texture(club)
+	if real != null: return texture == real
+	var shown: Control = Skin.crest_render_control(texture)
+	if shown == null or shown.name != "ClubCrestRecolored" or not shown.material is ShaderMaterial: return false
+	var identity: Dictionary = club.get("presentation", club) if club.get("presentation") is Dictionary else club
+	var initials := false
+	for label in shown.find_children("*", "Label", true, false):
+		if label.text == str(identity.get("abbr", "XV")): initials = true
+	var primary: Color = load("res://ui/contextual/rooms/room_identity.gd").primary(identity)
+	var material := shown.material as ShaderMaterial
+	var tinted: bool = (material.get_shader_parameter("couleur_base") as Color).is_equal_approx(primary) or (material.get_shader_parameter("couleur_motif") as Color).is_equal_approx(primary)
+	return initials and tinted

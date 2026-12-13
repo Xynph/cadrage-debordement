@@ -34,13 +34,15 @@ function carriere(t) {
 }
 // Continuer jusqu'au prochain arrêt obligatoire (rendez-vous du club réglés en chemin).
 function continuer(j, model, attendu) {
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 20; i++) {
     model = j.regler(model);
+    // Jour d'amical (lot 4) : « Jour suivant » le laisse au staff, « Continuer » repart ensuite.
+    if (model.next?.competitionId === 'amical' && model.meta.calendarCadence?.matchReady) model = j.regler(j.go('advance_day', { fromDate: model.meta.calendarToday }));
     const r = j.brut('advance_until_event', { fromDate: model.meta.calendarToday, stops: { messages: 'aucun', ignorer: FACULTATIFS } });
     assert.equal(r.ok, true, r.error);
     const a = r.model.meta.advanceUntilEvent;
-    if (a.stop.kind === attendu) return r.model;
-    assert.ok(['rendez_vous', 'conference', 'ouverture', 'conversation', 'a_noter'].includes(a.stop.kind), 'arrêt inattendu : ' + JSON.stringify(a.stop));
+    if (a.stop.kind === attendu && !(a.stop.kind === 'match' && r.model.next?.competitionId === 'amical')) return r.model;
+    assert.ok(['match', 'rendez_vous', 'conference', 'ouverture', 'conversation', 'a_noter'].includes(a.stop.kind), 'arrêt inattendu : ' + JSON.stringify(a.stop));
     model = r.model;
   }
   assert.fail('arrêt « ' + attendu + ' » jamais atteint');

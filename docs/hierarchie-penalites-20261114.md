@@ -260,7 +260,7 @@ CCCP/A2R ; points par match pour comparer des formats différents)
 | Pro D2 | 3,2-3,7 (20-23/30) | 1,1-1,6 (5-9/30) | serré en bas |
 | Nationale | 3,7-4,0 (18-21/26) | — (forfaits, retraits) | bas de tableau inexploitable |
 | Premiership | 3,3-4,0 (12-14/18) | 0,3-0,7 (0-2/18), 1,55 en 2022-23 | dernier très faible (Newcastle) |
-| URC | 3,7-4,4 (13-16/18) | 0,5-0,8 (0-1/18) | dernier très faible (Zebre, Dragons) |
+| URC | 3,7-4,4 (13-16/18) | 0,5-0,8 (0-1/18) | derniers très faibles |
 | Super Rugby | 3,6-4,2 (11-13/14) | 0,6-1,4 (1-3/14) | |
 | League One D1 | 3,9-4,7 (14-16/16-18) | 0,3-0,8 (1-3) | très étagé |
 | League One D2 | 3,7-4,6 | 0,4-0,8 | très étagé |

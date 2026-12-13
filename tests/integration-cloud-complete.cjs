@@ -37,7 +37,7 @@ function playToPost(f,model){
 }
 
 for(const [mode,club] of [['Top 14',0],['Pro D2',14]]){
- test(mode+' (Monde): debrief confirms the result, preserves its day and closes the week only on Sunday',t=>{
+ test(mode+' (Monde): validating the match summary preserves its day and closes the week only on Sunday',t=>{
   const f=fixture(t,{dailyCalendar:true});
   let model=settleClubMeetings(f.good('new_career',{mode:'world-champ',club}),f.good);
   while(!model.meta.calendarCadence.matchReady)model=settleClubMeetings(f.good('advance_day',{fromDate:model.meta.calendarToday}),f.good);
@@ -46,13 +46,27 @@ for(const [mode,club] of [['Top 14',0],['Pro D2',14]]){
   const post=talk(model),payload={key:post.key,phase:post.phase};
   if(club===0){
    const before=fs.readFileSync(f.file);
-   const refused=refuseSavePublication(f.file,()=>f.send('match_talk_continue',payload));
-   assert.equal(refused.ok,false);assert.deepEqual(fs.readFileSync(f.file),before);
+   assert.equal(f.send('finish_round').ok,false,'The result cannot be validated during the debrief');
+   assert.deepEqual(fs.readFileSync(f.file),before);
    assert.equal(talk(f.good('snapshot')).phase,'post');
   }
   model=f.good('match_talk_continue',payload);
-  assert.equal(model.meta.calendarToday,day,'Debrief cannot skip the remaining days');
-  assert.equal(model.meta.week,week,'Debrief does not pay or simulate a second weekly cycle');
+  const checkSummary=m=>{
+   assert.equal(m.live?.finished,true,'The finished match is available at the summary');
+   assert.deepEqual(m.live.score,score);
+   assert.equal(talk(m),null);
+   assert.equal(m.meta.calendarCadence.resultConfirmed??false,false);
+  };
+  checkSummary(model);
+  if(club===0){
+   const before=fs.readFileSync(f.file);
+   const refused=refuseSavePublication(f.file,()=>f.send('finish_round'));
+   assert.equal(refused.ok,false);assert.deepEqual(fs.readFileSync(f.file),before);
+   checkSummary(f.good('snapshot'));
+  }
+  model=f.good('finish_round');
+  assert.equal(model.meta.calendarToday,day,'Validation cannot skip the remaining days');
+  assert.equal(model.meta.week,week,'Validation does not pay or simulate a second weekly cycle');
   assert.equal(model.meta.calendarCadence.resultConfirmed,true);
   assert.equal(model.live,null);assert.equal(talk(model),null);
   assert.equal(f.raw().contextualMatch.current,null);

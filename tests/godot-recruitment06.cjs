@@ -2,14 +2,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
 const {test}=require('node:test');
 const godot=process.env.CD_GODOT_EXE||process.env.CD_GODOT_EXECUTABLE;
-test('Recrutement et presse : présentations natives des rapports et relances', {skip:!godot&&'SDK Godot absent : réception non exécutée'},()=>{
+test('Recrutement : présentations natives des rapports', {skip:!godot&&'SDK Godot absent : réception non exécutée'},()=>{
 const root=fs.mkdtempSync(path.join(process.env.TEMP||require('node:os').tmpdir(),'cd-recruitment06-'));
-const {context}=require('./monde-harness.cjs'),h=context(10606),decisions=require('../native/engine/decisions.cjs'),press=require('../native/engine/press.cjs');
-h.run(`const nativePress=(${press.factory.toString()})();`);
-h.run(`{const p=managerPool()[0];S.manager.reports=[{id:'report-ui',playerId:p.id,name:'Émile D’Ávila — profil à comparer à nos solutions',pos:p.pos,family:p.fam,age:25,note:72,potential:81,salary:p.salary,price:p.price,grade:'B',season:1,week:0}];S.round=2;var nativeMandatoryPress=true;nativePress.observeInvitation();const q=nativePress.project().conference.questions[0],source=CDPressQuestionBank.questions.find(source=>source.theme===q.theme&&source.id!==q.id);S.pressConference={version:1,history:[{id:source.id,season:1,week:0,club:0,answerId:'r4',questionText:'Comment voyez-vous le projet ?',answerText:'Nous avançons ensemble, sans promesse de victoire.',journalist:{id:q.journalist.id,name:q.journalist.name,outlet:q.journalist.outlet}}]};}`);
+const {context}=require('./monde-harness.cjs'),h=context(10606),decisions=require('../native/engine/decisions.cjs');
+h.run(`{const p=managerPool()[0];S.manager.reports=[{id:'report-ui',playerId:p.id,name:'Émile D’Ávila — profil à comparer à nos solutions',pos:p.pos,family:p.fam,age:25,note:72,potential:81,salary:p.salary,price:p.price,grade:'B',season:1,week:0}];S.round=2;}`);
 h.run("S.manager.reports.push({...S.manager.reports[0],id:'report-ui2',name:'Zoé — autre rapport daté',note:61,grade:'C'});");
 h.prepareNativeProjection();
-fs.writeFileSync(path.join(root,'model.json'),h.run('JSON.stringify({decisions:nativeDecisions(),clubLife:{press:nativePress.project()},club:{id:S.club},squad:[],leagues:[],meta:{}})'));
+fs.writeFileSync(path.join(root,'model.json'),h.run('JSON.stringify({decisions:nativeDecisions(),clubLife:{},club:{id:S.club},squad:[],leagues:[],meta:{}})'));
 const script=path.join(root,'recruitment.gd');fs.writeFileSync(script,`extends SceneTree
 var failures: Array[String] = []
 var checks := 0
@@ -31,17 +30,24 @@ func run() -> void:
  var app := App.new()
  app.model = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_RECRUITMENT06_ROOT").path_join("model.json")))
  root.add_child(app); app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ # Accord de Léo via le directeur, 30/11 : la fenêtre « Construire l'effectif » (ScoutTabs en trois sous-onglets, sélecteur
+ # ScoutReportPicker) est supprimée avec la page « Besoins, missions et rapports ». Les rapports se lisent un à un, dans le dossier
+ # d'observation (même chemin que recruitment_canvas.open_report : dialog RecruitmentReport + scout_report). Mêmes contrôles de carte,
+ # de sections, de source datée, de faits / avis / réserves et de largeur ; « sous-onglets » et « sélecteur » n'ont plus d'objet.
  var view = load("res://ui/decision_views.gd")
- view.recruitment(app)
+ var reports: Array = app.model.decisions.recruitment.reports
+ check(reports.size() == 2,"Les deux rapports de la fixture sont présents")
+ var dossier = func(index: int) -> AcceptDialog:
+  app._clear_dialogs()
+  var fenetre: Array = view.dialog(app,"Rapport d’observation","RecruitmentReport",920)
+  view.scout_report(fenetre[1],reports[index])
+  fenetre[0].popup_centered(Vector2i(920,580))
+  return fenetre[0]
+ var dialog: AcceptDialog = dossier.call(0)
  await settle()
- var dialog: AcceptDialog = app.find_child("RecruitmentNeeds",true,false)
- check(dialog != null,"Dossier recrutement présent")
+ check(dialog != null,"Dossier d’observation présent")
  if dialog == null: quit(1); return
- var tabs: TabContainer = dialog.find_child("ScoutTabs",true,false)
- check(tabs != null and tabs.get_tab_count() == 3,"Besoins, missions et rapports en sous-onglets")
- if tabs != null: tabs.current_tab = 2; await settle()
- var picker: OptionButton = dialog.find_child("ScoutReportPicker",true,false)
- check(picker != null and picker.item_count == app.model.decisions.recruitment.reports.size(),"Un rapport sélectionné à la fois")
+ check(dialog.find_children("ScoutReport_*","",true,false).size() == 1,"Un rapport présenté à la fois")
  var card: Control = dialog.find_child("ScoutReport_report-ui",true,false)
  check(card != null,"Rapport humain présenté en carte dédiée")
  if card != null:
@@ -54,29 +60,13 @@ func run() -> void:
   for dimensions in [Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080)]:
    root.size = dimensions; await settle()
    check(card.size.x <= dialog.size.x,"Carte contenue dans le dialogue")
-  if picker != null:
-   picker.select(1); picker.item_selected.emit(1); await settle()
-   check(dialog.find_child("ScoutReport_report-ui2",true,false) != null,"Autre rapport accessible par le sélecteur")
-   check(dialog.find_child("ScoutReport_report-ui",true,false) == null,"Rapports non empilés après sélection")
-   picker.select(0); picker.item_selected.emit(0); await settle()
-   check(dialog.find_child("ScoutReport_report-ui",true,false) != null,"Retour au premier rapport sans perte de données")
- app._clear_dialogs()
- var surface := PanelContainer.new();app.add_child(surface);surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- app.set_meta("press_mail_origin", app.model.clubLife.press.conference.invitationId)
- var page: Control = load("res://ui/press_view.gd").build(app)
- surface.add_child(page);await settle()
- var questions: Array = app.model.clubLife.press.conference.questions
- for q: Dictionary in questions:
-  if q.has("followUp"):
-   var source: Label = page.find_child("PressFollowUp_" + str(q.id),true,false)
-   check(source != null and source.text.contains("saison 2026-2027"),"Source de relance datée visible")
-  for answer: Dictionary in q.answers:
-   var option: Button = page.find_child("PressAnswer_"+str(q.id)+"_"+str(answer.id),true,false)
-   check(option != null,"Les cinq réponses restent présentes")
-   if option != null: check(option.get_theme_font_size("font_size") <= 13,"Corps de réponse compact sans suppression du texte")
- check(page.find_child("PressMemoryNotice",true,false) != null,"Limite des archives expliquée")
+  dialog = dossier.call(1); await settle()
+  check(dialog.find_child("ScoutReport_report-ui2",true,false) != null,"Autre rapport accessible")
+  check(dialog.find_child("ScoutReport_report-ui",true,false) == null,"Rapports non empilés après changement")
+  dialog = dossier.call(0); await settle()
+  check(dialog.find_child("ScoutReport_report-ui",true,false) != null,"Retour au premier rapport sans perte de données")
  app.queue_free(); await settle()
- print("Recrutement/presse06 headless : ",checks," contrôles ; ",failures.size()," échec(s)")
+ print("Recrutement06 headless : ",checks," contrôles ; ",failures.size()," échec(s)")
  quit(0 if failures.is_empty() else 1)
 `);
 const result=spawnSync(godot,['--headless','--log-file',path.join(root,'godot-engine.log'),'--path',path.resolve(__dirname,'../native/godot'),'--script',script],{encoding:'utf8',windowsHide:true,timeout:60000,env:{...process.env,CD_RECRUITMENT06_ROOT:root}});

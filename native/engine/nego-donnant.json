@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "toursMax": 8,
+  "questionsMax": 2,
+  "dossiersMax": 24,
+  "etoiles": { "1": 0.5, "2": 1, "3": 1.6 },
+  "etoilesSalaire": { "1": 0.85, "2": 1, "3": 1.2 },
+  "marges": {
+    "gourmand": { "ouverture": 0.09, "recul": 0.2, "patience": 0 },
+    "poker": { "ouverture": 0.11, "recul": 0.15, "patience": 0 },
+    "fidele": { "ouverture": 0.07, "recul": 0.25, "patience": 1 },
+    "presse": { "ouverture": 0.05, "recul": 0.35, "patience": -1 },
+    "arrangeant": { "ouverture": 0.04, "recul": 0.3, "patience": 1 },
+    "": { "ouverture": 0.07, "recul": 0.25, "patience": 0 }
+  },
+  "ouvertureEnPlus": 0.03,
+  "relationParCran": 0.01,
+  "insulte": 0.1,
+  "valeurs": {
+    "roleParCran": 0.06,
+    "saison": 0.04,
+    "departDescente": 0.035,
+    "logementPart": 0.07, "logementMin": 200, "logementMax": 800, "logementPas": 50, "logementAttrait": 1.35,
+    "primeMatchPart": 0.2, "primeMatchMin": 200, "primeMatchPas": 100, "matchsParSaison": 26,
+    "partJeu": { "titulaire": 0.8, "rotation": 0.5, "espoir": 0.25, "appoint": 0.15 },
+    "primeSelectionFois": 1.5, "primeSelectionMin": 2000, "primeSelectionPas": 500, "rassemblementsParSaison": 3, "primeSelectionAttrait": 1.2,
+    "selectionNote": 80,
+    "hausse": 5
+  },
+  "adjoint": { "precis": 75, "moyen": 60, "flou": [0.1, 0.2, 0.35] },
+  "balance": 0.12,
+  "repliques": {
+    "accepte": ["Marché conclu.", "Ça nous va.", "D'accord, on avance.", "Ça me paraît juste."],
+    "contre": ["{montant}, pas plus.", "Je peux aller jusqu'à {montant}.", "{montant}, c'est mon dernier mot sur ce point."],
+    "refuse": ["Il y tient.", "Non, ça il le garde.", "Pas question."],
+    "insulte": ["Vous plaisantez ?", "On n'est pas là pour perdre du temps.", "Mon client mérite mieux que ça."],
+    "rupture": ["On s'arrête là.", "Mon client va écouter les autres clubs."],
+    "question": { "1": "Ce n'est pas sa priorité.", "2": "Ça compte pour lui.", "3": "C'est essentiel pour lui." },
+    "ouverture": { "role": "Il veut être {role}.", "salaire": "Son salaire d'abord.", "saisons": "Il veut de la durée.", "clause": "Il veut pouvoir partir.", "logement": "Il lui faut un logement.", "primeSelection": "Il vise la sélection.", "departDescente": "Il ne jouera pas en dessous." }
+  }
+}

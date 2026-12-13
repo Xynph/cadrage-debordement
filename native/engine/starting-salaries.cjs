@@ -171,7 +171,7 @@ function apply(state, forces, economie = null, limites = null) {
 //   mouvements : Map club -> -1 (relégué) ou +1 (promu) : les clauses de contrat s'appliquent cette saison ;
 //   limites    : Map club -> {limite}, comme à la création.
 // L'échelle de chaque championnat est recalculée sur ses clubs restés en place.
-function recaler(state, forces, economie = null, { saufClub = null, mouvements = null, limites = null } = {}) {
+function recaler(state, forces, economie = null, { saufClub = null, mouvements = null, limites = null, plafondHebdo = Infinity } = {}) {
   if (!state || state.startingSalaries === undefined) return state;
   const { parClub, division } = brut(state, forces, economie);
   if (economie) {
@@ -182,11 +182,14 @@ function recaler(state, forces, economie = null, { saufClub = null, mouvements =
     }
     state.startingSalaries = { ...state.startingSalaries, calage };
   }
+  const plafondAnnuel = plafondHebdo * 52;
   for (const equipe of state.clubs) {
     const salaires = parClub.get(equipe.id);
     if (!salaires || equipe.id === saufClub) continue;
     const facteur = facteurDe(state, division.get(equipe.id)), sens = mouvements?.get(equipe.id) ?? 0;
-    const annuels = new Map((equipe.players ?? []).map(joueur => [joueur.id, { annuel: salaires.get(joueur.id).annuel * facteur * clause(joueur.id, sens) }]));
+    const annuels = new Map((equipe.players ?? []).map(joueur => [joueur.id, {
+      annuel: Math.min(plafondAnnuel, salaires.get(joueur.id).annuel * facteur * clause(joueur.id, sens)),
+    }]));
     const retenue = borne(annuels, limites?.get(equipe.id)?.limite);
     for (const joueur of equipe.players ?? []) joueur.salary = Math.max(10, Math.round(Math.max(PLANCHER_MONDE, annuels.get(joueur.id).annuel * retenue) / 52 / 10) * 10);
   }
@@ -194,14 +197,25 @@ function recaler(state, forces, economie = null, { saufClub = null, mouvements =
 }
 
 // Club du manager qui change de division : les clauses de ses contrats jouent, une fois.
-// Renvoie la masse annuelle avant et après, et le nombre de contrats touchés.
-function clauses(state, clubId, sens) {
+// Renvoie la masse annuelle avant et après, le nombre de clauses de montée jouées ou de baisses versées, et parmi
+// elles les contrats relevés au plancher de la division d'arrivée (destination) en cas de descente.
+function clauses(state, clubId, sens, plafondHebdo = Infinity, destination = null) {
   const equipe = state?.clubs?.find(c => c.id === clubId), bilan = { avant: 0, apres: 0, touches: 0 };
   if (!equipe || !sens || state.startingSalaries === undefined) return bilan;
+  const plancher = sens < 0 && destination ? plancherHebdo(state, destination) : 10;
+  // Descente seulement : contrats relevés au plancher de la division d'arrivée.
+  if (sens < 0) { bilan.misesAuPlancher = 0; bilan.haussePlancher = 0; }
   for (const joueur of equipe.players ?? []) {
-    const multiplicateur = clause(joueur.id, sens), nouveau = Math.max(10, Math.round(joueur.salary * multiplicateur / 10) * 10);
+    const multiplicateur = clause(joueur.id, sens);
+    const nouveau = Math.min(plafondHebdo, Math.max(plancher, Math.round(joueur.salary * multiplicateur / 10) * 10));
     bilan.avant += joueur.salary * 52; bilan.apres += nouveau * 52;
-    if (nouveau !== joueur.salary) bilan.touches += 1;
+    if (sens > 0 ? multiplicateur > 1 : nouveau !== joueur.salary) {
+      bilan.touches += 1;
+      if (sens < 0 && joueur.salary < plancher) {
+        bilan.misesAuPlancher += 1;
+        bilan.haussePlancher += (nouveau - joueur.salary) * 52;
+      }
+    }
     joueur.salary = nouveau;
   }
   return bilan;
@@ -246,7 +260,30 @@ function demande(state, forces, clubId, joueur, economie = null) {
   return hebdo(annuelDans([...autres, joueur], joueur, categorie(force.division, economie), politique), facteurDe(state, force.division));
 }
 
+// Même résultat que demande(), pour une série de joueurs lus d'affilée (liste du marché) : l'effectif du club, sa politique
+// et sa division sont lus une fois. À ne garder que tant que la carrière ne change pas. Note ou identifiant inhabituel
+// (note non numérique, doublon) : calcul d'origine.
+function demandeur(state, forces, clubId, economie = null) {
+  const equipe = state.clubs.find(c => c.id === clubId), force = forces.find(f => f.id === clubId), politique = politiquesDe(forces, state.seniorCalibrationVersion === 2).get(clubId);
+  if (!equipe || !force || !politique) throw Error('Demande salariale : club inconnu.');
+  const division = categorie(force.division, economie), facteur = facteurDe(state, force.division);
+  const effectif = (equipe.players ?? []).map(x => ({ brut: x.id, id: String(x.id), note: x.rating }));
+  const simple = effectif.every(x => Number.isFinite(x.note)) && new Set(effectif.map(x => x.id)).size === effectif.length;
+  return joueur => {
+    const brut = joueur.id, id = String(brut), note = joueur.rating;
+    if (!simple || !Number.isFinite(note)) return demande(state, forces, clubId, joueur, economie);
+    let rang = 0;
+    for (const x of effectif) {
+      if (x.brut === brut) continue;
+      if (x.id === id) return demande(state, forces, clubId, joueur, economie);
+      if (((note - x.note) || (x.id < id ? -1 : 1)) < 0) rang++;
+    }
+    const contratEspoir = rang >= NOYAU && Number.isFinite(joueur.age) && joueur.age <= AGE_ESPOIR;
+    return hebdo(contratEspoir ? espoir(joueur, division, politique) : detail(joueur, politique).annuel, facteur);
+  };
+}
+
 // Valeur de marché hebdomadaire d'un joueur sans club, pour un club moyen de la référence.
 const marche = joueur => hebdo(detail(joueur, 1).annuel, 1);
 
-module.exports = Object.freeze({ VERSION, REFERENCE, POSTE, NOYAU, AGE_ESPOIR, PLANCHER_ANNUEL, reference, facteurAge, politiques, detail, espoir, club, clause, apply, recaler, clauses, demande, marche, plancherHebdo });
+module.exports = Object.freeze({ VERSION, REFERENCE, POSTE, NOYAU, AGE_ESPOIR, PLANCHER_ANNUEL, reference, facteurAge, politiques, detail, espoir, club, clause, apply, recaler, clauses, demande, demandeur, marche, plancherHebdo });

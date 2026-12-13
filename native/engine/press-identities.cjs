@@ -9,7 +9,7 @@ const JOURNALIST_ID=/^(presse|fiction)-\d{1,2}$/;
 const OUTLET_ID=/^redaction-\d{1,2}$/;
 const MAX_NAME=80;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-function ensure(ok,message){if(!ok)throw Error('Pack refusé : '+message);}
+function ensure(ok,message){if(!ok)throw Error('Fichier refusé : '+message);}
 function only(value,allowed,message){ensure(object(value)&&Object.keys(value).every(k=>allowed.includes(k)),message);}
 
 // Un nom de presse reste du texte brut : ni balise, ni balisage BBCode, ni

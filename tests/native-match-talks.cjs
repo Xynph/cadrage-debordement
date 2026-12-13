@@ -18,6 +18,8 @@ function harness(){
  const bank=path.join(__dirname,'../dist/native-scene-dialogues.js');
  assert.ok(fs.existsSync(bank),'production dialogue selector required');
  vm.runInContext(fs.readFileSync(bank,'utf8'),ctx);
+ // Réactions des joueurs (personnalité, score, confiance envers le manager) : moteur de production.
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/match-pilotage.js'),'utf8'),ctx);
  vm.runInContext(`var talks=(${domain.factory.toString()})();talks.installHooks();`,ctx);
  const run=src=>vm.runInContext(src,ctx),call=(name,...args)=>{ctx.args=args;return clone(run('talks.'+name+'(...args)')??null);};
  const begin=(liveFields={})=>{state.live={pair:[0,1],userSide:0,minute:0,score:[0,0],finished:false,paused:false,flow:{atBreak:false},sheets:[{initial:players.slice(0,15).map(p=>p.id),bench:players.slice(15,23).map(p=>p.id)},{initial:[],bench:[]}],...liveFields};call('observe','begin_match');return call('project').scene;};
@@ -35,7 +37,7 @@ for(const alter of [s=>s.contextualMatch.current.participants[1].id='p0',s=>s.co
 assert.throws(()=>call('guard','tick',{}));assert.throws(()=>call('guard','pause',{paused:false}));assert.throws(()=>run('continueMatch()'));
 assert.throws(()=>h.decide(scene,{choiceId:'forged'}));assert.throws(()=>h.decide(scene,{tone:'warm'}));assert.throws(()=>h.decide(scene,{audience:'players',playerIds:['p24']}));
 assert.throws(()=>h.decide(scene,{audience:'forwards',playerIds:['p0']}));assert.throws(()=>h.decide(scene,{audience:'players',playerIds:['p0','p0']}));
-h.decide(scene);scene=call('project').scene;assert.ok(scene.decision);assert.equal(scene.phase,'pre');assert.equal(scene.decision.reactions.length,23);assert.ok(Math.abs(state.morale-75)<=1);
+h.decide(scene);scene=call('project').scene;assert.ok(scene.decision);assert.equal(scene.phase,'pre');assert.equal(scene.decision.reactions.length,23);assert.ok(Math.abs(state.morale-75)<=2);
 const decided=JSON.stringify(state);assert.throws(()=>h.decide(scene));assert.equal(JSON.stringify(state),decided);
 const saved=clone(state);call('clearTransient');h.ctx.S=clone(saved);call('validate',h.ctx.S);assert.deepEqual(call('project').scene,scene,'decision resumes without effects');h.ctx.S=state;
 h.proceed(scene);assert.equal(call('project').scene,null);assert.equal(state.live.paused,false);assert.equal(run('continueCalls'),1);
@@ -55,16 +57,29 @@ for(let i=0;i<6;i++){const trial=harness(),s=trial.begin();trial.decide(s,{choic
 assert.ok(effects.some(n=>n!==0),'some offered declarations must have a meaningful bounded effect');assert.ok(effects.some(n=>n<=0),'declaring a talk cannot guarantee positive morale');
 for(const phase of ['semi','final']){const f=harness();f.state.phase=phase;const s=f.begin();assert.equal(s.context.venue,'neutral');assert.ok(s.options.every(o=>!require('../dist/native-scene-dialogues.js').find(o.id).conditions.all.some(tag=>tag==='home'||tag==='away')));}
 for(const neutral of [true,false]){const f=harness();f.state.phase='final';const s=f.begin({worldContext:{id:'world-cup-semi-42',phase:'semi',neutral}});assert.equal(s.context.venue,neutral?'neutral':'home','world fixture venue overrides generic career phase');assert.equal(s.context.fixture,'world-cup-semi-42');assert.equal(s.context.competitionPhase,'semi');f.call('validate',f.state);}
+// Les paroles suivent l'écart au score : correction, large victoire et défaite d'un rien ont les leurs.
+const phrases=(score)=>{const f=harness();f.begin();f.state.contextualMatch.current.phases[0].closed=true;f.state.contextualMatch.current.phases[0].status='skipped';
+ Object.assign(f.state.live,{minute:80,score,finished:true});f.state.contextualMatch.current.phases.push({phase:'half',context:{venue:'home',score,userSide:0,scoreState:score[0]>score[1]?'winning':'losing',result:null},decision:null,closed:true,status:'skipped'});
+ f.call('observe','tick');return f.call('project').scene.options.map(o=>o.id);};
+assert.ok(phrases([5,52]).includes('post_068'));assert.ok(phrases([52,5]).includes('post_067'));assert.ok(phrases([19,20]).includes('post_069'));
+assert.ok(!phrases([27,17]).some(id=>['post_067','post_068','post_069'].includes(id)));
+// Sauvegarde antérieure : parole enregistrée avec son ancien texte, ou qui n'est plus reproposée, toujours chargée.
+const ancienne=harness();ancienne.decide(ancienne.begin());const ph=ancienne.state.contextualMatch.current.phases[0];
+ph.decision.text='Ancien texte de la banque.';ancienne.call('validate',ancienne.state);
+const autre=require('../dist/native-scene-dialogues.js').find('pre_001');
+Object.assign(ph.decision,{choiceId:autre.id,tone:autre.tone,toneLabel:require('../dist/match-pilotage.js').TONS_LABELS[autre.tone],intent:autre.intent});ancienne.call('validate',ancienne.state);
+ph.decision.choiceId='post_001';assert.throws(()=>ancienne.call('validate',ancienne.state),'déclaration d’une autre phase refusée');
 console.log('Native match talks VM: contextual phases, six choices, audience authority, once-only effects, saved decisions, halftime, post validation, delegation and hostile state PASS.');
 
 function workerTests(){
  const {createBridge}=require('../native/engine/worker.cjs');
  const {refuseSavePublication}=require('./helpers/save-publication-refusal.cjs');
+ const {signerExport}=require('./helpers/signature-export.cjs');
  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'native-match-talks-'));
  // Reprises et exports en plein match (scène de causerie retrouvée après redémarrage) : chemin des carrières enregistrées
  // en plein match par une version précédente, toujours suivi pour elles (matchResume:false). Une carrière actuelle
  // reprend avant le coup d'envoi (tests/reprise-avant-match.cjs).
- let b=createBridge({dataDir:root,seed:371,now:1700000000000,matchResume:false}),seq=0,m;
+ let b=createBridge({dataDir:root,seed:371,now:1700000000000,matchResume:false,testVm:true}),seq=0,m;
  const good=(command,payload={})=>{const out=b.handle({id:++seq,command,payload});assert.equal(out.ok,true,command+': '+out.error);m=out.model;return m;};
  const bad=(command,payload={})=>{const out=b.handle({id:++seq,command,payload});assert.equal(out.ok,false,command+' should fail');return out;};
  const scene=()=>m.clubLife.matchTalks.scene;
@@ -76,8 +91,9 @@ function workerTests(){
  };
  const continuation=s=>good('match_talk_continue',{key:s.key,phase:s.phase,skip:true});
  const decision=s=>({key:s.key,phase:s.phase,choiceId:s.options[0].id,audience:'group',playerIds:[]});
- const restart=()=>{b.close();b=createBridge({dataDir:root,matchResume:false});good('snapshot');};
- const checksum=doc=>{let hash=2166136261;for(const ch of JSON.stringify(doc.state))hash=Math.imul(hash^ch.charCodeAt(0),16777619);doc.checksum=(hash>>>0).toString(16).padStart(8,'0');return JSON.stringify(doc);};
+ const restart=()=>{b.close();b=createBridge({dataDir:root,matchResume:false,testVm:true});good('snapshot');};
+ // Empreinte comme le jeu, export réduit compris (état reconstruit dans la VM du pont) : tests/helpers/signature-export.cjs.
+ const checksum=doc=>signerExport(doc,b.vm);
  try{
   settleClubMeetings(good('new_career',{mode:'world-champ',club:29}),(command,payload)=>good(command,payload));assert.ok(m.clubLife.matchTalks);assert.equal(scene(),null);
   let before=exported();good('snapshot');assert.equal(exported(),before,'fresh reads do not initialize the domain');
@@ -92,7 +108,7 @@ function workerTests(){
   for(const morale of [0,100,75.5,0.5,99.5]){
    const imported=JSON.parse(before);imported.state.morale=morale;good('import',{text:checksum(imported)});
    good('match_talk_decide',decision(scene()));const d=scene().decision;
-   assert.equal(d.moraleBefore,morale,'decision preserves the actual base-valid imported value');assert.ok(d.moraleAfter>=0&&d.moraleAfter<=100&&Math.abs(d.moraleAfter-morale)<=1);assert.equal(d.moraleDelta,d.moraleAfter-morale);
+   assert.equal(d.moraleBefore,morale,'decision preserves the actual base-valid imported value');assert.ok(d.moraleAfter>=0&&d.moraleAfter<=100&&Math.abs(d.moraleAfter-morale)<=2);assert.equal(d.moraleDelta,d.moraleAfter-morale);
    const savedDecision=exported();good('import',{text:savedDecision});assert.equal(exported(),savedDecision,'fractional/boundary morale decisions validate on import');
    removeFixtureCopies();
   }

@@ -76,7 +76,9 @@ func fiche_joueur() -> void:
 		var largeur := police.get_string_size(legende.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 		check(legende.get_line_count() == 1, "« %s » tient sur une seule ligne (%d lignes)" % [legende.text, legende.get_line_count()])
 		check(largeur <= legende.size.x + 1.0, "Texte entier visible : %.0f px de texte pour %.0f px de largeur" % [largeur, legende.size.x])
-		check(legende.text == "MOYENNE SAISON", "Libellé complet : " + legende.text)
+		# En 1280×720 la police ne descend pas sous 12 px : la forme courte remplace le libellé entier.
+		check(legende.text in ["MOYENNE SAISON", "MOY. SAISON"], "Libellé de la moyenne : " + legende.text)
+		if app.get_window().size.x >= 1600: check(legende.text == "MOYENNE SAISON", "Libellé complet à grande taille : " + legende.text)
 	var compte := app.find_child("FullPlayerNoteCount", true, false) as Label
 	check(compte != null and compte.text.ends_with("match") or compte != null and compte.text.ends_with("matchs"), "Nombre de matchs sur sa ligne : " + (compte.text if compte != null else "absent"))
 	if compte != null:
@@ -98,6 +100,19 @@ func fiche_joueur() -> void:
 		if texts(ligne).contains(nom): trouve = true
 	check(trouve, "La colonne compétition affiche « %s »" % nom)
 	await capture("fiche-performances")
+	# Vue d'ensemble en petite fenêtre : le bouton « Proposer une prolongation » du Contrat est entièrement visible.
+	app.management_ui.immersive_player_tab = 0
+	app._render()
+	await settle(30)
+	var offre := app.find_child("OfferRenewal", true, false) as Control
+	var fiche := app.find_child("ImmersivePlayerFull", true, false) as Control
+	check(offre != null and fiche != null, "Vue d'ensemble de la fiche avec son bouton de contrat")
+	if offre != null and fiche != null and app.get_window().size.y <= 800:
+		var defilement: Node = fiche.get_parent()
+		while defilement != null and not defilement is ScrollContainer: defilement = defilement.get_parent()
+		if defilement != null:
+			var zone := (defilement as Control).get_global_rect()
+			check(zone.grow(1).encloses(offre.get_global_rect()), "Bouton de contrat entièrement visible sans défiler (%s dans %s)" % [offre.get_global_rect(), zone])
 	app.set_meta("immersive08_full_player", false)
 
 # ---- 3 : Gabi, voile -----------------------------------------------------------------------------------------------
@@ -166,7 +181,10 @@ func continuer() -> void:
 	panneau.size = Vector2(1920, 1080)
 	panneau.begin({"date": "2026-09-01", "accent": Color("d43e47"), "next": {"date": "2026-09-11", "opponent": "Stade Test"}}, false)
 	await settle(6)
-	check(panneau.title.text == "Jusqu’au match contre Stade Test", "Titre : l'arrêt attendu : " + panneau.title.text)
+	# Fenêtre TRAITEMENT (L3) : pas de titre pendant l'avance, plus de ligne « Arrêt prévu » pendant l'avance ; l'arrêt attendu se lit dans le rond.
+	check(not panneau.title.visible, "Pas de titre pendant l'avance : " + panneau.title.text)
+	check(not panneau.detail.visible, "Plus de ligne « Arrêt prévu » pendant l'avance : " + panneau.detail.text)
+	check(panneau.kicker.text == "TRAITEMENT", "Surtitre : " + panneau.kicker.text)
 	check(not panneau.title.text.contains("défilent"), "Plus de « Les jours défilent… »")
 	check(is_equal_approx(panneau.bar.value, 0.0), "Barre au départ : %.2f" % panneau.bar.value)
 	panneau.advance_to({"today": "2026-09-06", "days": 5, "next": {"date": "2026-09-11", "opponent": "Stade Test"}})
@@ -174,7 +192,7 @@ func continuer() -> void:
 	await capture("continuer-match")
 	# Le moteur annonce un arrêt plus proche (rendez-vous) : le titre et la barre le suivent.
 	panneau.advance_to({"today": "2026-09-07", "days": 6, "next": {"date": "2026-09-11", "opponent": "Stade Test"}, "plan": {"kind": "rendez_vous", "date": "2026-09-09", "detail": "Point médical"}})
-	check(panneau.title.text.begins_with("Jusqu’au rendez-vous") and panneau.title.text.contains("point médical"), "Titre : rendez-vous annoncé : " + panneau.title.text)
+	check(not panneau.detail.visible, "Rendez-vous annoncé : toujours pas de ligne : " + panneau.detail.text)
 	check(absf(panneau.bar.value - 0.75) < 0.01, "Barre vers le rendez-vous (6 jours sur 8) : %.2f" % panneau.bar.value)
 	await capture("continuer-rendez-vous")
 	panneau.dismiss()
@@ -218,14 +236,28 @@ func fatigue() -> void:
 	coach.fermer_bulle()
 	# Carte « État du groupe » : jamais « Aucune alerte physique » avec des titulaires sous 70 %.
 	await settle(10)
-	var groupe := app.find_child("OfficeSquadAction", true, false)
-	check(groupe != null, "Carte de l'état du groupe au Bureau")
-	var page := app.find_child("OfficeSquadAction", true, false)
-	var racine: Node = page
-	while racine != null and not (racine is Panel or racine is PanelContainer): racine = racine.get_parent()
+	# Bureau C2 (08/12/2026) : la carte « État du groupe » devient le bloc INFIRMERIE, qui liste un par un les joueurs
+	# fatigués (sous le seuil de la Composition, 75 %) avec leur %, au lieu d'une pastille « N fatigués < 70 % ».
+	var racine := app.find_child("OfficeGroup", true, false) as Control
+	check(racine != null, "Bloc Infirmerie (état du groupe) au Bureau")
 	var carte := texts(racine) if racine != null else texts(app)
-	check(not carte.contains("Aucune alerte physique"), "Carte du groupe : pas d'« Aucune alerte physique » (%d sous 70 %%)" % nombre)
-	check(carte.contains("%d titulaire" % nombre) and carte.contains("sous 70 %"), "Carte du groupe : « %d titulaires du prochain match sous 70 %% » : %s" % [nombre, carte.replace("\n", " | ")])
+	check(not carte.contains("Aucune alerte physique"), "Infirmerie : pas d'« Aucune alerte physique » (%d sous 70 %%)" % nombre)
+	# Chaque titulaire sous 70 % y est, nommé avec son % (ou compté dans « +N » quand le bloc est plein) : même exigence
+	# que l'ancienne pastille « N fatigués < 70 % », titulaire par titulaire.
+	var lignes: Array = racine.find_children("OfficeInfirmerie*", "Button", true, false) if racine != null else []
+	var aides: Array = lignes.filter(func(b: Node): return str(b.name) != "OfficeInfirmeriePlus").map(func(b: Node): return str((b as Button).accessibility_name))
+	var bouton_plus := racine.find_child("OfficeInfirmeriePlus", true, false) as Button if racine != null else null
+	var restants := int(str(bouton_plus.accessibility_name).get_slice(" ", 0)) if bouton_plus != null else 0
+	var absents: Array[String] = []
+	for starter: Variant in donnees.starters:
+		if not starter is Dictionary: continue
+		var joueur: Dictionary = {}
+		for p: Dictionary in app.model.get("squad", []):
+			if str(p.get("id", "")) == str(starter.get("playerId", "")): joueur = p
+		var nom_joueur := str(joueur.get("name", starter.get("playerId", "")))
+		var attendu := "%s · %d %%" % [nom_joueur, roundi(float(joueur.get("condition", starter.get("condition", 0))))]
+		if not aides.has(attendu): absents.append(attendu)
+	check(absents.size() <= restants, "Infirmerie : chaque titulaire sous 70 %% listé avec son %% (%d sur %d, « +%d ») ; manquent %s : %s" % [nombre - absents.size(), nombre, restants, str(absents), str(aides)])
 	await capture("bureau-etat-groupe")
 	# Sans alerte du moteur : l'ancien message revient seulement quand rien n'est à signaler.
 	var sans: Dictionary = app.model.duplicate(true)
@@ -235,31 +267,33 @@ func fatigue() -> void:
 # ---- 7 : calendrier ------------------------------------------------------------------------------------------------
 
 func calendrier() -> void:
-	app._navigate("Calendrier")
+	# Calendrier d'entraînement : deux semaines et la palette entières dans la fenêtre, sans défilement.
+	load("res://ui/immersive08/training_mois.gd").ouvrir(app)
 	await settle(30)
-	var scroll := app.find_child("CalendarProgramScroll", true, false) as ScrollContainer
-	var panneau := app.find_child("CalendarUpcomingContext", true, false) as Control
-	check(scroll != null and panneau != null, "Calendrier : défilement et panneau « Prochains rendez-vous publiés »")
-	if scroll == null or panneau == null: return
-	# Le panneau est fixe sous le planning (hors du défilement) ou, à défaut, entier dans la zone défilante.
 	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size))
-	var rect := panneau.get_global_rect()
-	check(fenetre.encloses(rect), "Panneau entier dans la fenêtre : %s pour %s" % [str(rect), str(fenetre)])
-	if scroll.is_ancestor_of(panneau):
-		scroll.scroll_vertical = 0
-		await settle(6)
-		check(panneau.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1.0, "Panneau entier dans la zone défilante")
-	else:
-		check(rect.position.y >= scroll.get_global_rect().end.y - 1.0, "Panneau fixe sous le planning, sans recouvrement (haut %.0f, bas du planning %.0f)" % [rect.position.y, scroll.get_global_rect().end.y])
-	var barre := scroll.get_v_scroll_bar()
-	check(barre.max_value > barre.page or scroll.get_global_rect().size.y > 200.0, "Le planning garde une zone lisible (%.0f px)" % scroll.get_global_rect().size.y)
+	for id in ["TrainingWeek_0", "TrainingWeek_1", "TrainingPalette"]:
+		var bloc := app.find_child(id, true, false) as Control
+		check(bloc != null and fenetre.grow(1).encloses(bloc.get_global_rect()), "Calendrier d'entraînement : %s entier dans la fenêtre" % id)
 	await capture("calendrier-haut")
-	scroll.scroll_vertical = int(barre.max_value)
-	await capture("calendrier-bas")
-	scroll.scroll_vertical = 0
-	# Vue semaine : même exigence.
-	var semaine := app.find_child("CalendarViewWeek", true, false)
-	print("DIAG semaine : bouton=", semaine)
+
+# ---- 8 : tour des écrans jamais capturés (28/11/2026) ---------------------------------------------------------------
+
+## Effectif, Recrutement, Formation, Club, Staff, Plan de jeu, Préparation, Classements, Carrière, Rivalités :
+## chaque page s'ouvre sans erreur, n'est pas vide, et est capturée en 1080p puis en 1280×720.
+const TOUR := ["Effectif", "Recrutement", "Formation", "Club", "Staff", "Plan de jeu", "Préparation", "Classements", "Carrière", "Rivalités"]
+
+func tour_ecrans() -> void:
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		root.size = taille
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+		for route: String in TOUR:
+			app._navigate(route)
+			await settle(20)
+			check(app.route == route, "Tour des écrans : %s ouvert (%s)" % [route, app.route])
+			check(texts(app.body).length() > 40, "Tour des écrans : %s n'est pas vide en %dx%d" % [route, taille.x, taille.y])
+			await capture("tour-%s-%dx%d" % [route.to_lower().replace(" ", "-").replace("î", "i").replace("é", "e"), taille.x, taille.y])
+	root.size = Vector2i(1920, 1080)
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
 
 func run() -> void:
 	create_timer(1200.0).timeout.connect(func():
@@ -277,7 +311,7 @@ func run() -> void:
 	app.timer.stop()
 	check(app.model.get("club") is Dictionary and str(app.model.get("meta", {}).get("mode")) == "world", "Carrière Monde importée")
 	check(str(app.model.get("meta", {}).get("leagueId", "")) == "champ", "Club de Champ Rugby")
-	for phase in ["fiche_joueur", "gabi_voile", "continuer", "fatigue", "calendrier"]:
+	for phase in ["fiche_joueur", "gabi_voile", "continuer", "fatigue", "calendrier", "tour_ecrans"]:
 		print("PHASE ", phase)
 		await call(phase)
 	fin()

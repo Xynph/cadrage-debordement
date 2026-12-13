@@ -15,11 +15,11 @@ test('Monde : préparation EPCR consultative, pas une inscription officielle',t=
  for(const mode of ['world-champ']){
   const f=fixture(t,mode),m=f.good('snapshot'),p=m.epcrPreparation;
   assert.equal(p.season,'2026/27');assert.equal(p.competitionId,'champions');assert.equal(p.supported,true);
-  assert.equal(p.candidates.length,m.squad.length);assert.deepEqual(p.registeredIds,m.squad.map(x=>x.id));
+  assert.equal(p.candidates.length,m.squad.length);assert.deepEqual(p.registeredIds,[],'aucun joueur inscrit d’office');assert.equal(p.validated,null);
   assert.ok(p.candidates.every(x=>x.frontRow===null&&!x.qualificationKnown),'aucune qualification inventée à partir du poste');
-  assert.match(p.notice,/sans inscription officielle/);assert.match(p.notice,/contractuelles/);
-  assert.equal(p.registration.status,'invalid','effectif de Toulouse >42 : choisir une liste, pas tronquer silencieusement');
-  assert.ok(p.registration.violations.some(x=>x.code==='registration-size'));
+  assert.equal(p.registration.status,'invalid','liste vide');
+  const tous=f.good('epcr_preview',{registeredIds:m.squad.map(x=>x.id),competitionId:'champions'}).epcrPreparation;
+  assert.ok(tous.registration.violations.some(x=>x.code==='registration-size'),'effectif >42 : choisir une liste, pas tronquer silencieusement');
  }
 });
 test('Vrai worker : liste choisie, feuille et refus gardent disque, RNG, horloge et export exacts',t=>{
@@ -68,8 +68,7 @@ test('La coupe Challenge et les saisons ultérieures restent explicitement disti
  model.meta.season=2;const future=preparation.project(model);
  assert.equal(future.season,'2027/28');assert.equal(future.supported,false);
  assert.ok(future.registration.violations.some(x=>x.code==='unsupported-season'));
- assert.match(future.notice,/aucune inscription/);
  const large=JSON.parse(JSON.stringify(base));large.squad=Array.from({length:101},(_,i)=>({...base.squad[0],id:'synthetic:'+i}));large.lineup=[];large.reserves=[];
- assert.equal(preparation.project(large).registration.counts.players,101,'une liste ancienne trop grande reste diagnostiquable sans casser le snapshot');
+ assert.equal(preparation.project(large).registration.counts.players,0,'un effectif de 101 joueurs ne casse pas le snapshot et n’inscrit personne');
  assert.throws(()=>preparation.project(large,{competitionId:'champions',registeredIds:large.squad.map(p=>p.id)}),/100 au maximum/);
 });

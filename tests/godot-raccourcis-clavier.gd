@@ -8,6 +8,11 @@ var checks := 0
 
 func _initialize() -> void:
 	call_deferred("run")
+	# Garde-fou : une erreur de script dans run() laisserait la scène tourner sans fin (le test n'avait alors que le
+	# délai de 240 s du processus) ; on échoue vite, avec un message.
+	create_timer(150.0).timeout.connect(func():
+		printerr("FAIL: délai de 150 s dépassé (suite interrompue)")
+		quit(1))
 
 func check(ok: bool, message: String) -> void:
 	checks += 1
@@ -24,17 +29,90 @@ func wait_idle(limit_ms := 240000) -> void:
 	app.timer.stop()
 	await settle()
 
-func key(code: int, ctrl := false, shift := false) -> void:
+func key(code: int, ctrl := false, shift := false, alt := false) -> void:
 	for down in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = code
 		event.physical_keycode = code
 		event.ctrl_pressed = ctrl
 		event.shift_pressed = shift
+		event.alt_pressed = alt
 		event.pressed = down
 		Input.parse_input_event(event)
 		await process_frame
 	await settle()
+
+# Appuie sur Espace avec le bouton Continuer actif ou rendu inactif, et rend le nombre d'activations. Le bureau peut se
+# redessiner pendant la touche (réponse tardive du worker sur un poste lent) : le bouton tenu en main est alors libéré,
+# donc on le retrouve à chaque essai au lieu d'écrire sur un nœud libéré, et on recommence sur le nouveau bouton.
+func espace_sur_continuer(inactif: bool) -> int:
+	for _essai in 4:
+		var cible := app.find_child("ImmersiveContinue", true, false) as Button
+		if cible == null: return -1
+		var compte := [0]
+		cible.pressed.connect(func(): compte[0] += 1)
+		cible.disabled = inactif
+		await key(KEY_SPACE)
+		if is_instance_valid(cible) and cible.is_inside_tree():
+			cible.disabled = false
+			# Bouton actif et aucune activation : le bureau se redessinait encore (poste lent), on laisse le temps et on recommence.
+			if not inactif and compte[0] == 0 and _essai < 3:
+				await settle(30)
+				continue
+			return compte[0]
+		# Bouton libéré pendant la touche : l'activation a déjà redessiné le bureau (on garde son compte) ; Continuer
+		# inactif ne compte rien ; sinon la touche est arrivée avant le redessin, on recommence sur le nouveau bouton.
+		if compte[0] > 0 or inactif: return compte[0]
+	return -2
+
+## Pose une petite fenêtre native sous un bouton de la coque, sans prise de focus (comme l'infobulle du moteur) ;
+## avec la variation « TooltipPanel » c'est une infobulle, sans elle un vrai panneau ouvert.
+func panneau(infobulle: bool) -> PopupPanel:
+	var ancre := app.root_content.find_child("Nav_*", true, false) as Control
+	var fenetre := PopupPanel.new()
+	if infobulle: fenetre.theme_type_variation = &"TooltipPanel"
+	fenetre.unfocusable = true
+	var texte := Label.new()
+	texte.text = "Essai"
+	fenetre.add_child(texte)
+	ancre.add_child(fenetre)
+	fenetre.popup(Rect2i(Vector2i(600, 300), Vector2i(120, 40)))
+	await settle(2)
+	return fenetre
+
+func infobulle_et_raccourcis() -> void:
+	app._navigate("Bureau")
+	await settle()
+	var bulle := await panneau(true)
+	check(bulle.visible, "Infobulle d'essai affichée")
+	check(not app.navigation_controller._blocked(), "Infobulle : les commandes de navigation restent disponibles")
+	await key(KEY_2)
+	check(app.route == "Réception", "Infobulle : touche 2 agit (" + app.route + ")")
+	if not is_instance_valid(bulle) or not bulle.visible: bulle = await panneau(true)
+	check(bulle.visible, "Infobulle encore affichée avant Alt+Gauche")
+	await key(KEY_LEFT, false, false, true)
+	check(app.route == "Bureau", "Infobulle : Alt+Gauche revient au Bureau (" + app.route + ")")
+	if is_instance_valid(bulle): bulle.free()
+	app._navigate("Bureau")
+	await settle()
+	var vrai := await panneau(false)
+	check(vrai.visible and app.navigation_controller._blocked(), "Vrai panneau ouvert : navigation bloquée")
+	await key(KEY_2)
+	check(app.route == "Bureau" and vrai.visible, "Vrai panneau ouvert : touche 2 ignorée (" + app.route + ")")
+	if is_instance_valid(vrai): vrai.free()
+	app._navigate("Bureau")
+	await settle()
+	var menu := PopupMenu.new()
+	menu.unfocusable = true
+	menu.add_item("Essai")
+	app.add_child(menu)
+	menu.popup(Rect2i(Vector2i(600, 300), Vector2i(120, 40)))
+	await settle(2)
+	check(menu.visible and app.navigation_controller._blocked(), "Menu ouvert : navigation bloquée")
+	await key(KEY_2)
+	check(app.route == "Bureau", "Menu ouvert : touche 2 ignorée (" + app.route + ")")
+	if is_instance_valid(menu): menu.free()
+	await settle(2)
 
 func finish() -> void:
 	print("RACCOURCIS : ", checks, " contrôles ; ", failures.size(), " échec(s)")
@@ -55,6 +133,11 @@ func run() -> void:
 	await wait_idle()
 	await Flow.settle_club_meetings(app, self, check)
 	if is_instance_valid(app.coach): app.coach.close()
+	# Premiers pas masqués : leur bulle d'accueil (premier passage sur un écran) rend 1 à 9 et Espace muets tant qu'elle est
+	# ouverte ; la bulle de Gabi est vérifiée à part, plus bas.
+	if is_instance_valid(app.coach) and app.coach.profile != null:
+		preload("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+		if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
 	app._navigate("Bureau")
 	await settle()
 	var gestionnaire := app.get_node_or_null("RaccourcisClavier")
@@ -62,14 +145,16 @@ func run() -> void:
 	if gestionnaire == null: return finish()
 	check(app.get_viewport().gui_get_focus_owner() == null or not (app.get_viewport().gui_get_focus_owner() is LineEdit), "Aucun champ de saisie au départ")
 
-	# Menus 1 à 9 : dans l'ordre affiché (Réception, Bureau, Effectif, Tactique…).
+	# Menus 1 à 9 : dans l'ordre affiché (Bureau, Réception, Effectif, Tactique…), sans numéro écrit devant.
 	var menus: Array = app.root_content.find_children("Nav_*", "Button", true, false)
 	check(menus.size() >= 9, "Au moins neuf menus à gauche (" + str(menus.size()) + ")")
-	check(menus[2].tooltip_text.contains("(3)") and menus[0].tooltip_text.contains("(1)"), "Info-bulles « (1) », « (3) » sur les menus")
+	check(menus[2].tooltip_text.contains("touche 3") and menus[0].tooltip_text.contains("touche 1") and not menus[0].text.substr(0, 1).is_valid_int(), "Info-bulles « touche 1 », « touche 3 » sur les menus, sans numéro affiché")
 	await key(KEY_3)
 	check(app.route == "Effectif", "Touche 3 : Effectif (" + app.route + ")")
 	await key(KEY_KP_2)
-	check(app.route == "Bureau", "Pavé numérique 2 : Bureau (" + app.route + ")")
+	check(app.route == "Réception", "Pavé numérique 2 : Réception (" + app.route + ")")
+	await key(KEY_1)
+	check(app.route == "Bureau", "Touche 1 : Bureau (" + app.route + ")")
 	await key(KEY_4)
 	check(app.route == "Composition", "Touche 4 : Tactique (" + app.route + ")")
 	await key(KEY_2, true)
@@ -99,15 +184,105 @@ func run() -> void:
 	check(not app.get_meta("immersive08_full_player", false) and app.route == "Effectif", "Échap referme la fiche joueur")
 	check(app.find_child("ImmersivePauseMenu", true, false) == null, "Échap sur la fiche : pas de menu de pause")
 
-	# Ctrl+F : l'accès rapide (seule recherche existante), refermé par Échap.
+	# Ctrl+F (comme Ctrl+K) : focus dans le champ « Rechercher » de la barre haute, aucune fenêtre ; Échap le rend.
 	await key(KEY_F, true)
-	var palette := app.find_child("NavigationPalette", true, false) as Window
-	check(palette != null and palette.visible, "Ctrl+F ouvre l'accès rapide")
+	var recherche := app.root_content.find_child("ImmersiveSearch", true, false) as LineEdit
+	check(recherche != null and recherche.has_focus() and app.find_child("NavigationPalette", true, false) == null, "Ctrl+F met le focus dans la recherche, sans fenêtre")
+	# Champ ciblé : les raccourcis du bureau restent muets.
+	await key(KEY_5)
+	check(app.route == "Effectif", "Recherche ciblée : touche 5 ignorée (" + app.route + ")")
+	await key(KEY_ESCAPE)
+	check(recherche != null and not recherche.has_focus() and app.find_child("ImmersivePauseMenu", true, false) == null, "Échap rend le focus sans ouvrir le menu")
 	# Dialogue ouvert : les raccourcis du bureau restent muets.
+	app.notice("Essai", "Fenêtre ouverte")
+	await settle()
 	await key(KEY_5)
 	check(app.route == "Effectif", "Dialogue ouvert : touche 5 ignorée (" + app.route + ")")
-	await key(KEY_ESCAPE)
-	check(palette != null and not palette.visible, "Échap referme l'accès rapide")
+	app._clear_dialogs()
+	await settle()
+	# Petite fenêtre du jeu (un calque inscrit dans PetiteFenetre, pas une `Window`) : 1 à 9 restent muets tant qu'elle est
+	# ouverte, puis agissent de nouveau une fois fermée.
+	var calque := Control.new()
+	calque.name = "EssaiPetiteFenetre"
+	app.add_child(calque)
+	preload("res://ui/petite_fenetre.gd").enregistrer(calque, func(): calque.queue_free())
+	await settle()
+	await key(KEY_6)
+	check(app.route == "Effectif", "Petite fenêtre ouverte : touche 6 ignorée (" + app.route + ")")
+	check(not gestionnaire.actif(), "Petite fenêtre ouverte : raccourcis du bureau inactifs")
+	preload("res://ui/petite_fenetre.gd").fermer_derniere(app.get_tree())
+	await settle()
+	check(gestionnaire.actif(), "Petite fenêtre fermée : raccourcis du bureau actifs de nouveau")
+
+	# Bulle de Gabi (adjoint) ouverte : 1 à 9 et Espace muets ; fermée, ils agissent de nouveau (défaut de Léo, 07/12).
+	var bouton_suite := app.find_child("ImmersiveContinue", true, false) as Button
+	var coach: Control = app.get("coach")
+	check(is_instance_valid(coach) and coach.has_method("_montrer"), "Gabi adjoint présent")
+	if is_instance_valid(coach) and coach.has_method("_montrer"):
+		coach._montrer({"genre": "contexte", "titre": "GABI · ESSAI", "texte": "Coach, un mot avant d'avancer.", "categorie": "question"})
+		await settle()
+		var bulle := coach.find_child("GabiBulle", true, false) as Control
+		check(bulle != null and bulle.is_visible_in_tree(), "Bulle de Gabi ouverte")
+		check(not gestionnaire.actif(), "Bulle de Gabi ouverte : raccourcis du bureau inactifs")
+		await key(KEY_6)
+		check(app.route == "Effectif", "Bulle de Gabi ouverte : touche 6 ignorée (" + app.route + ")")
+		var appuis := [0]
+		if bouton_suite != null:
+			bouton_suite.pressed.connect(func(): appuis[0] += 1)
+			bouton_suite.grab_focus()
+			await key(KEY_SPACE)
+			check(appuis[0] == 0, "Bulle de Gabi ouverte : Espace ne lance pas Continuer (%d)" % appuis[0])
+			app.get_viewport().gui_release_focus()
+		# Un champ de saisie garde son espace, bulle ouverte ou non (« a b », pas « ab »).
+		var saisie := app.root_content.find_child("ImmersiveSearch", true, false) as LineEdit
+		check(saisie != null, "Champ de recherche présent")
+		if saisie != null:
+			saisie.grab_focus()
+			saisie.text = "a"
+			saisie.caret_column = 1
+			var espace := InputEventKey.new()
+			espace.keycode = KEY_SPACE
+			espace.physical_keycode = KEY_SPACE
+			espace.unicode = 32
+			espace.pressed = true
+			Input.parse_input_event(espace)
+			await settle()
+			check(saisie.text == "a ", "Bulle de Gabi ouverte : l'espace s'écrit dans la recherche (« %s »)" % saisie.text)
+			saisie.text = ""
+			saisie.release_focus()
+		coach.fermer_bulle()
+		await settle()
+		check(gestionnaire.actif(), "Bulle de Gabi fermée : raccourcis du bureau actifs de nouveau")
+		# Grand mode (aide de l'écran) : même règle.
+		coach.open_help()
+		await settle()
+		check(not gestionnaire.actif(), "Aide de Gabi ouverte : raccourcis du bureau inactifs")
+		await key(KEY_6)
+		check(app.route == "Effectif", "Aide de Gabi ouverte : touche 6 ignorée (" + app.route + ")")
+		coach.close()
+		await settle()
+		check(gestionnaire.actif(), "Aide de Gabi refermée : raccourcis du bureau actifs de nouveau")
+
+	# Panneau de conversation (joueurs et staff) ouvert : 1 à 9 et Espace muets, même si « Continuer » garde le focus.
+	var panneau: Control = load("res://ui/conversation_ecran.gd").new()
+	panneau.name = "ConversationEcran"
+	app.add_child(panneau)
+	await settle()
+	check(not gestionnaire.actif(), "Panneau de conversation ouvert : raccourcis du bureau inactifs")
+	await key(KEY_6)
+	check(app.route == "Effectif", "Panneau de conversation ouvert : touche 6 ignorée (" + app.route + ")")
+	bouton_suite = app.find_child("ImmersiveContinue", true, false) as Button
+	if bouton_suite != null:
+		var appuis_panneau := [0]
+		bouton_suite.pressed.connect(func(): appuis_panneau[0] += 1)
+		bouton_suite.grab_focus()
+		await key(KEY_SPACE)
+		check(appuis_panneau[0] == 0, "Panneau de conversation ouvert : Espace ne lance pas Continuer (%d)" % appuis_panneau[0])
+		app.get_viewport().gui_release_focus()
+	app.remove_child(panneau)
+	panneau.queue_free()
+	await settle()
+	check(gestionnaire.actif(), "Panneau de conversation fermé : raccourcis du bureau actifs de nouveau")
 
 	# Rappels : une seule table pour le pied de page, les paramètres et l'aide F1.
 	var Table = load("res://ui/raccourcis_clavier.gd")
@@ -131,6 +306,7 @@ func run() -> void:
 			check(not pied_bureau.get_global_rect().intersects(bouton.get_global_rect()), "Bureau : le pied de page ne chevauche pas Continuer")
 			check(not pied_bureau.get_global_rect().intersects(zone.get_global_rect()), "Bureau : le pied de page ne recouvre pas la zone de travail")
 		check(pied_bureau.get_global_rect().position.y > bouton.get_global_rect().end.y, "Bureau : le pied de page est sous Continuer")
+	await infobulle_et_raccourcis()
 	app._navigate("Effectif")
 	await settle()
 	var options = load("res://ui/preferences_dialog.gd").open(app, app.user_preferences)
@@ -144,7 +320,8 @@ func run() -> void:
 		var noms: Array[String] = []
 		for index in onglets.get_tab_count(): noms.append(onglets.get_tab_title(index))
 		check(noms == ["Confort", "Son", "Affichage", "Raccourcis clavier"], "Paramètres : onglets dans l'ordre " + str(noms))
-		check(rappel.get_parent() == onglets.get_tab_control(3), "Paramètres : le rappel est dans le dernier onglet")
+		# Chaque onglet est une zone défilante (la rangée d'onglets reste fixe) : le rappel est dans sa colonne.
+		check(onglets.get_tab_control(3).is_ancestor_of(rappel), "Paramètres : le rappel est dans le dernier onglet")
 		check(onglets.find_children("PreferencesShortcuts", "", true, false).size() == 1, "Paramètres : un seul onglet de raccourcis")
 		check(onglets.get_tab_control(1).find_child("PreferencesMatchSounds", true, false) != null and onglets.get_tab_control(1).find_child("PreferencesMusic*", true, false) == null, "Paramètres : onglet Son sans musique")
 	app._clear_dialogs()
@@ -157,15 +334,14 @@ func run() -> void:
 	app.coach.close()
 	await settle(2)
 
-	# Espace : d'abord le prochain message non lu, puis seulement Continuer.
+	# Espace = Continuer et rien d'autre (coque commune : un raccourci garde un seul sens) ; même avec des non-lus,
+	# Espace n'ouvre jamais le courrier (le bouton « Courrier suivant non lu » de la Réception reste là pour ça).
 	var Reception = load("res://ui/immersive08/reception_canvas.gd")
 	app._navigate("Bureau")
 	await settle()
 	var continuer := app.find_child("ImmersiveContinue", true, false) as Button
 	check(continuer != null and not continuer.disabled, "Bouton Continuer actif")
 	if continuer == null: return finish()
-	var compteur := [0]
-	continuer.pressed.connect(func(): compteur[0] += 1)
 	var avant: int = Reception.unread(app)
 	if avant == 0:
 		# Rend un message non lu pour couvrir ce cas.
@@ -174,16 +350,14 @@ func run() -> void:
 		marques[cible.id] = {"read": false}
 		avant = Reception.unread(app)
 	check(avant > 0, "Au moins un message non lu au départ (" + str(avant) + ")")
-	var attendu: Dictionary = Reception.next_unread(app)
 	continuer.mouse_entered.emit()
-	check(continuer.tooltip_text.ends_with("Espace : prochain message"), "Info-bulle : prochain message (" + continuer.tooltip_text + ")")
+	check(continuer.tooltip_text.ends_with("Espace : continuer"), "Info-bulle avec non-lus : continuer (" + continuer.tooltip_text + ")")
 	continuer.mouse_entered.emit()
 	check(continuer.tooltip_text.count("Espace :") == 1, "Indication jamais doublée")
-	await key(KEY_SPACE)
-	check(compteur[0] == 0, "Non lus restants : Espace ne déclenche pas Continuer")
-	check(app.route == "Réception", "Espace ouvre la Réception (" + app.route + ")")
-	check(app.management_ui.reception.selected == attendu.get("id", "?"), "Le prochain message non lu est sélectionné")
-	check(Reception.unread(app) == avant - 1, "Ce message est marqué lu (" + str(Reception.unread(app)) + " pour " + str(avant) + ")")
+	# Bouton rendu inactif le temps de la vérification : Espace ne doit ni avancer ni ouvrir le courrier.
+	var inactif_1 := await espace_sur_continuer(true)
+	check(inactif_1 == 0 and app.route == "Bureau", "Non lus restants : Espace n'ouvre pas la Réception (" + app.route + ")")
+	check(Reception.unread(app) == avant, "Aucun message marqué lu par Espace (" + str(Reception.unread(app)) + " pour " + str(avant) + ")")
 	# Tout lire : Espace = Continuer.
 	var marques2: Dictionary = app.management_ui.reception.marks
 	for message: Dictionary in Reception._messages(app): marques2[message.id] = {"read": true}
@@ -194,16 +368,14 @@ func run() -> void:
 	if continuer == null: return finish()
 	continuer.mouse_entered.emit()
 	check(continuer.tooltip_text.ends_with("Espace : continuer"), "Info-bulle : continuer (" + continuer.tooltip_text + ")")
-	compteur[0] = 0
-	continuer.pressed.connect(func(): compteur[0] += 1)
-	continuer.disabled = true
-	await key(KEY_SPACE)
-	check(compteur[0] == 0, "Continuer inactif : Espace ne fait rien")
-	continuer.disabled = false
-	await key(KEY_SPACE)
-	check(compteur[0] == 1, "Zéro non lu : Espace = Continuer (" + str(compteur[0]) + ")")
+	var inactif_2 := await espace_sur_continuer(true)
+	check(inactif_2 == 0, "Continuer inactif : Espace ne fait rien")
+	var actif := await espace_sur_continuer(false)
+	check(actif == 1, "Zéro non lu : Espace = Continuer (" + str(actif) + ")")
 	# Entrée ne déclenche plus Continuer.
-	compteur[0] = 0
+	var compteur := [0]
+	var courant := app.find_child("ImmersiveContinue", true, false) as Button
+	if courant != null: courant.pressed.connect(func(): compteur[0] += 1)
 	await key(KEY_ENTER)
 	check(compteur[0] == 0, "Entrée : pas de Continuer (" + str(compteur[0]) + ")")
 	# Un autre bouton ciblé : Espace l'active, pas Continuer.

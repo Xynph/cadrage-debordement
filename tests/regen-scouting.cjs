@@ -73,7 +73,10 @@ test('Vrai worker commun : mission existante payée une fois, rapport après deu
  h.go('scout_mission',{family:p.family,maxAge:40,budget:10000000,maxWage:100000,confirmed:true});a.equal(initial.clubs[0].cash-h.state().clubs[0].cash,5000);a.equal(h.state().manager.missions.length,1);
  for(let i=0;i<2;i++){const m=h.go('snapshot');if(m.next){h.go('begin_match');h.go('delegate');}settleClubMeetings(h.go('finish_round'),(command,payload)=>h.go(command,payload));}
  const m=h.model();a.equal(m.missions[0].status,'done');a(m.candidates.some(p=>p.evidence.seen));
- const candidate=m.candidates.find(p=>p.available),s=h.state();a(candidate);const result=h.go('recruit',{playerId:candidate.id,salary:candidate.salary,years:candidate.minYears,confirmed:true});a.equal(result.meta.negotiation.status,'signed');
+ const candidate=m.candidates.find(p=>p.available),s=h.state();a(candidate);const offre=salary=>h.go('recruit',{playerId:candidate.id,salary,years:candidate.minYears,confirmed:true});let result=offre(candidate.salary);
+ // Agent de joueurs (#1209) : une seule contre-proposition permise, au-dessus de l’offre et au plus le salaire affiché arrondi à la centaine supérieure, puis signature à ce montant.
+ if(result.meta.negotiation.status==='counter'){const demande=result.meta.negotiation.salary;a(demande>candidate.salary,'contre-proposition au-dessus de l’offre');a(demande<=Math.ceil(candidate.salary/100)*100,'contre-proposition au plus le salaire affiché arrondi à la centaine');result=offre(demande);}
+ a.equal(result.meta.negotiation.status,'signed');
  const end=h.state();a(end.clubs[0].players.some(q=>q.id===candidate.id));a.equal(s.clubs[0].cash-end.clubs[0].cash,candidate.fee);a(!end.economy.freeAgents.some(q=>q.id===candidate.id));a(!h.model().candidates.some(q=>q.id===candidate.id));
  const saved=h.export();h.restart();a.equal(h.export(),saved);
 });

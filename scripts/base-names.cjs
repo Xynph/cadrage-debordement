@@ -33,6 +33,14 @@ const worldPlayers=()=>table(FILES.worldPlayers,'noms','aliasHistoriques');
 const worldStaff=()=>table(FILES.worldStaff,'noms');
 const players=()=>merge(frenchPlayers(),worldPlayers());
 const staff=()=>merge(frenchStaff(),worldStaff());
+// Generic function titles, by staff identifier: they replace a source title that is specific to one organisation.
+const ROLES_FILE='fonctions-staffs-v1.json';
+function staffRoles(){
+ const doc=readJson(path.join(DIR,ROLES_FILE));
+ if(doc.format!=='rugby-legacy-fonctions-generiques'||doc.version!==1||!Object.values(doc.fonctions||{}).every(valid))throw Error('Fichier des fonctions invalide : '+ROLES_FILE);
+ return new Map(Object.entries(doc.fonctions));
+}
+const roleOf=(roles,id,role)=>roles.get(id)??role;
 function nameOf(names,id){
  const name=names.get(id);
  if(name===undefined)throw Error('Nom de base absent : '+id);
@@ -48,8 +56,8 @@ function edit(file,check,change){
  return count;
 }
 function apply(check=false){
- const playerNames=worldPlayers(),french=frenchStaff(),world=worldStaff(),report={};
- const rename=(list,names)=>{for(const person of list)person.name=nameOf(names,person.id);return list.length;};
+ const playerNames=worldPlayers(),french=frenchStaff(),world=worldStaff(),roles=staffRoles(),report={};
+ const rename=(list,names)=>{for(const person of list){person.name=nameOf(names,person.id);if(roles.has(person.id))person.role=roles.get(person.id);}return list.length;};
  report['data/world/foreign-inputs.json']=edit(path.join(ROOT,'data/world/foreign-inputs.json'),check,data=>{for(const input of data.players)input.alias=nameOf(playerNames,input.id);return data.players.length;});
  for(const file of PLAYER_EXTENSIONS)report['native/engine/'+file]=edit(path.join(ENGINE,file),check,data=>rename(data.clubs.flatMap(club=>club.players),playerNames));
  report['native/engine/world-legacy-aliases.json']=edit(path.join(ENGINE,'world-legacy-aliases.json'),check,data=>rename(Object.values(data.aliases).map(row=>row.player),playerNames));
@@ -57,7 +65,7 @@ function apply(check=false){
  for(const file of STAFF_EXTENSIONS)report['native/engine/'+file]=edit(path.join(ENGINE,file),check,data=>rename(data.clubs.flatMap(club=>club.members),world));
  return report;
 }
-module.exports={FILES,frenchPlayers,frenchStaff,worldPlayers,worldStaff,players,staff,nameOf,valid,apply};
+module.exports={FILES,frenchPlayers,frenchStaff,worldPlayers,worldStaff,players,staff,nameOf,valid,apply,ROLES_FILE,staffRoles,roleOf};
 if(require.main===module){
  const check=process.argv.includes('--check'),report=apply(check);
  console.log('Noms de base '+(check?'vérifiés':'appliqués')+' : '+Object.entries(report).map(([file,count])=>file+' '+count).join(', ')+'.');

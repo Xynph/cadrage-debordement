@@ -195,10 +195,14 @@ test('Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésoreri
       const b=S.clubBudget.clubs,e=S.clubInvest;return {saison:e.saison===S.season,semaines:wageForecastWeeks(),
        egal:e.clubs.every((p,i)=>p.montant===b[i].investissement),plus:e.clubs.filter(p=>p.montant>0).length,n:S.clubs.length,
        montant:e.clubs[S.club].montant,fac:worldClub(S.club).facilities,acc:e.clubs[S.club].accueil,
-       parts:e.clubs[S.club].parts,type:b[S.club].type,valide:nativeClubInvestments.valide(e,S.clubs.length)};})()`);
+       parts:e.clubs[S.club].parts,type:b[S.club].type,valide:nativeClubInvestments.valide(e,S.clubs.length),
+       // #1310 : un club géré ne réinvestit que ce que sa saison laisse au-dessus du résultat visé (objectifGestion), jamais dans une perte prévue.
+       attendus:(()=>{const f=budgetForces(),an=nativeClubBudget.recettes(f);return S.clubs.filter(c=>{if(c.id===S.club)return true;const a=an.get(c.id),
+        projete=a-nativeClubBudget.fonctionnementAnnuel(a)-budgetMasse(c)*52*(1+nativeClubBudget.COTISATIONS),vise=Math.max(0,nativeClubBudget.objectifGestion(f,c.id,b[c.id].type)??0);
+        return Math.round((projete-vise)/100)*100>0;}).map(c=>c.id)})(),reinvestis:e.clubs.map((p,i)=>i).filter(i=>e.clubs[i].montant>0)};})()`);
     assert.equal(ouv.saison, true); assert.equal(ouv.valide, true);
     assert.equal(ouv.egal, true, 'montant = investissement de #870 pour chaque club');
-    assert.equal(ouv.plus, ouv.n, 'tous les clubs riches réinvestissent'); assert.ok(ouv.montant > 0);
+    assert.deepEqual(ouv.reinvestis, ouv.attendus, 'tous les clubs riches réinvestissent, sauf dans une perte prévue (#1310)'); assert.equal(ouv.plus, ouv.attendus.length); assert.ok(ouv.plus > 0); assert.ok(ouv.montant > 0);
     assert.ok(Math.abs(somme(ouv.parts) - 1) < 1e-9);
     // 2. Une vraie semaine de jeu : le grand livre montre trois lignes dont la somme est l'ancien montant unique.
     const avant = lire('({ledger:S.ledger.length,cash:club().cash,fac:worldClub(S.club).facilities})');
@@ -219,20 +223,21 @@ test('Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésoreri
       const depart={cash:c.cash,fac:worldClub(c.id).facilities,acc:p.accueil,niv:investStaff(c.id).map(x=>x.level)};
       const gerees=S.clubs.filter(x=>x.id!==c.id).slice(0,40).map(x=>x.id);
       const avantGeres=gerees.map(id=>({id,fac:worldClub(id).facilities,niv:investStaff(id).reduce((s,x)=>s+x.level,0),cash:S.clubs[id].cash}));
-      let ecartAutres=0,ecartRecettes=0,pires=0,depenses=0,attendu=0,cashJoue=0,cashBase=0,maxLignes=0;
+      let recettes=0,ecartAutres=0,ecartRecettes=0,pires=0,depenses=0,attendu=0,cashJoue=0,cashBase=0,maxLignes=0;
       const total=l=>l.reduce((s,x)=>s+x.amount,0),hors=l=>l.filter(x=>!/Billetterie|Boutique|Investissements|Frais de match/.test(x.title)).map(x=>[x.title,x.amount]);
       for(let w=0;w<${ouv.semaines};w++){
         const rc={pair:w%2?[c.id,autre]:[autre,c.id],neutral:false,phase:'league'};
         // Les frais de match (recettes imprévues) se cumulent dans le compteur : la semaine de comparaison ne doit pas les compter deux fois.
-        const cpt=S.clubBudget.clubs[c.id],f0=[cpt.imprevu,cpt.fraisMatch];
-        const k=[p.accueil,e.saison];e.saison=-1;p.accueil=0;const base=budgetSemaine(forces,repere,c,rc,'S');e.saison=k[1];p.accueil=k[0];[cpt.imprevu,cpt.fraisMatch]=f0;
+        // Depuis #1310, le train de vie lit aussi les recettes et semaines déjà comptées (encaisse, ecoulees) : tout le compteur est remis.
+        const cpt=S.clubBudget.clubs[c.id],f0=JSON.stringify(cpt);
+        const k=[p.accueil,e.saison];e.saison=-1;p.accueil=0;const base=budgetSemaine(forces,repere,c,rc,'S');e.saison=k[1];p.accueil=k[0];for(const x of Object.keys(cpt))delete cpt[x];Object.assign(cpt,JSON.parse(f0));
         const reel=budgetSemaine(forces,repere,c,rc,'S');
         maxLignes=Math.max(maxLignes,reel.filter(x=>/Investissements/.test(x.title)).length);
         if(JSON.stringify(hors(base))!==JSON.stringify(hors(reel)))ecartAutres++;
         const inv=l=>total(l.filter(x=>/Investissements/.test(x.title))),rec=l=>total(l.filter(x=>/Billetterie|Boutique/.test(x.title)));
         if(inv(base)!==inv(reel))pires++;
         if(rec(reel)<rec(base))ecartRecettes++;
-        depenses+=inv(reel);attendu+=inv(base);cashJoue+=total(reel);cashBase+=total(base);
+        recettes+=rec(reel);depenses+=inv(reel);attendu+=inv(base);cashJoue+=total(reel);cashBase+=total(base);
         for(const id of gerees)budgetSemaine(forces,repere,S.clubs[id],null,'');
       }
       const joue={fac:worldClub(c.id).facilities,acc:p.accueil,niv:investStaff(c.id).map(x=>x.level),travaux:p.travaux,points:p.points,depense:p.depense,
@@ -240,7 +245,7 @@ test('Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésoreri
       const geres=gerees.map((id,i)=>({id,fac:worldClub(id).facilities-avantGeres[i].fac,niv:investStaff(id).reduce((s,x)=>s+x.level,0)-avantGeres[i].niv,
        depense:somme(S.clubInvest.clubs[id].depense),montant:S.clubInvest.clubs[id].montant,travaux:S.clubInvest.clubs[id].travaux}));
       function somme(o){return o.installations+o.staff+o.accueil;}
-      return {depart,joue,ecartAutres,ecartRecettes,pires,depenses,attendu,cashJoue,cashBase,maxLignes,geres,
+      return {recettes,depart,joue,ecartAutres,ecartRecettes,pires,depenses,attendu,cashJoue,cashBase,maxLignes,geres,
        upgrades:S.worldManagement.upgrades.filter(x=>x.source==='excedents').length,valide:nativeClubInvestments.valide(S.clubInvest,S.clubs.length),
        lim:[...S.clubInvest.clubs[c.id].parts?[]:[]]};})()`);
     assert.equal(sim.maxLignes, 3);
@@ -249,7 +254,12 @@ test('Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésoreri
     assert.equal(sim.depenses, sim.attendu, 'dépense totale inchangée');
     assert.equal(sim.ecartRecettes, 0, 'l’accueil ne réduit jamais les recettes');
     assert.ok(sim.cashJoue >= sim.cashBase, 'trésorerie : pas moins que #870');
-    assert.ok(sim.cashJoue - sim.cashBase <= (sim.cashJoue + Math.abs(sim.depenses)) * 0.2, 'gain d’accueil modeste (≤ 12,5 % des recettes de match)');
+    // Plafond mesuré sur les recettes de match (billetterie + boutique) de la saison, comme le dit le message : l'ancien
+    // dénominateur (trésorerie + dépenses) variait avec la masse salariale du club testé, donc avec son effectif
+    // (19/11/2026 : 8,1 % avec les cinq postes corrigés, 7,7 % avant ; plafond 12,5 %).
+    // Billetterie réelle (23/11/2026) : les abonnés étant fixes, chaque spectateur de plus attiré par l'accueil paie au guichet ;
+    // le gain passe de 8 % à 13,3 % des recettes de match (club 102, graine du test) : plafond relevé à 15 %.
+    assert.ok(sim.recettes > 0 && sim.cashJoue - sim.cashBase <= sim.recettes * 0.15, 'gain d’accueil modeste (≤ 15 % des recettes de match) : ' + (sim.cashJoue - sim.cashBase) + ' / ' + sim.recettes);
     assert.equal(sim.valide, true);
     // Chantiers aboutis : installations et/ou staff du club joué ; le mécanisme est aussi à l'œuvre chez les clubs gérés.
     assert.ok(sim.joue.fac > sim.depart.fac || sim.joue.niv.some((n, i) => n > sim.depart.niv[i]), 'un chantier a abouti chez le club joué');

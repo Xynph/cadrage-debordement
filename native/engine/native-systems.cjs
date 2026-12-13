@@ -2,6 +2,20 @@
 const academyGroups=require('./academy-groups.cjs'),matchNotes=require('./match-notes.cjs');
 // Feuille de statistiques réaliste (match-stats.cjs) : la même que l'écran de match, enregistrée par les notes.
 const matchStats=require('./match-stats.cjs');
+// Formes féminines des banques de textes pour une manager (accords-manager.cjs).
+const accordsManager=require('./accords-manager.cjs');
+// Effets d'un match simulé sur les joueurs (effets-simules.cjs) : installé tel quel dans la VM (CDEffetsSimules).
+const effetsSimules=require('./effets-simules.cjs');
+// Direct du match de la sélection dirigée (selection-direct.cjs, « bulle ») : installé tel quel dans la VM (CDSelectionDirect).
+const selectionDirect=require('./selection-direct.cjs');
+// Règles de la liste européenne (CDEpcr, liste-europe.cjs) : chargées hors du texte injecté, pour que le nom du
+// fichier ne soit pas lu comme un texte du jeu (tests/jeu-base-sans-nom-reel.cjs).
+const reglesListeEurope=require('./epcr-eligibility.cjs');
+// Niveau calculé selon le poste et le rôle (niveau-calcule.cjs, fonctions pures sans require) : son texte est injecté
+// tel quel dans la VM (CDNiveauCalcule), lu par le Niveau du match (role-joueur.cjs).
+const niveauCalculeSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'niveau-calcule.cjs'),'utf8');
+// Fil du multiplex (multiplex-fil.cjs, fonctions pures sans require) : injecté tel quel dans la VM (CDMultiplexFil).
+const multiplexFilSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'multiplex-fil.cjs'),'utf8');
 // Closed production manifest. Each domain owns its rules and strict validator;
 // the worker remains the only disk transaction and save authority.
 const domains={clubMeetings:require('./club-meetings.cjs'),matchTalks:require('./match-talks.cjs'),matchDelegation:require('./match-delegation.cjs'),sceneInvitations:require('./scene-invitations.cjs'),playerMatchHistory:require('./player-match-history.cjs'),staffEmployment:require('./staff-employment.cjs'),customCompetition:require('./custom-competition.cjs'),interclubMarket:require('./interclub-market.cjs'),staffMentoring:require('./staff-mentoring.cjs'),performanceAnalysis:require('./performance-analysis.cjs'),press:require('./press.cjs'),relationships:require('./relationships.cjs'),clubWorld:require('./club-world.cjs'),academyPathways:require('./academy.cjs'),clubStrategy:require('./club-strategy.cjs'),clubSupport:require('./club-support.cjs'),managerCareer:require('./manager-career.cjs'),playbook:require('./playbook.cjs'),coachNotebook:require('./coach-notes.cjs'),staffCareer:require('./staff-career.cjs'),regenScouting:require('./regen-scouting.cjs'),youthDevelopment:require('./youth-development.cjs'),academyIntake:require('./academy-intake.cjs'),jiff:require('./jiff.cjs'),youthNational:require('./youth-national.cjs'),formationFees:require('./formation-fees.cjs'),academyFollowUp:require('./academy-follow-up.cjs'),youthMatches:require('./youth-matches.cjs'),matchNotes,espoirsMatch:require('./espoirs-match.cjs'),preseason:require('./avant-saison.cjs'),reprise:require('./reprise.cjs'),leagueDetail:require('./league-detail.cjs')};
@@ -10,16 +24,36 @@ const commands=Object.freeze(Object.values(domains).flatMap(d=>d.commands));
 if(new Set(commands).size!==commands.length)throw Error('Commandes natives de domaine en double.');
 function bootstrap(){
  const definitions=Object.entries(domains).map(([key,d])=>JSON.stringify(key)+':('+d.factory.toString()+')()').join(',');
- return `${domains.clubMail.prelude}
+ return `// Accord des textes qui parlent du manager ou s'adressent à lui (identite-manager.cjs) : forme féminine pour une
+ // manager, masculine sinon (toutes les carrières d'avant, sans identité : textes inchangés).
+ function accordManager(masculin,feminin){return typeof S!=='undefined'&&S&&S.identiteManager&&S.identiteManager.genre==='f'?feminin:masculin;}
+ ${accordsManager.prelude}
+ ${domains.clubMail.prelude}
+ ${domains.pretsPros.prelude}
+ ${domains.imprevus.prelude}
+ ${domains.affairesTransferts.prelude}
+ ${domains.negoDonnant.prelude}
+ ${domains.conversations.prelude}
+ ${domains.conversationsStaff.prelude}
+ ${domains.conversationsGroupe.prelude}
  const nativeStaffCareerSources=(()=>{const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};return freeze(typeof nativeStaffCareerSourcesText==='string'?JSON.parse(nativeStaffCareerSourcesText):{});})();
  let nativeStaffTransition=null;
+ const CDNiveauCalcule=(()=>{const module={exports:{}};${niveauCalculeSource}
+ return module.exports;})();
+ const CDMultiplexFil=(()=>{const module={exports:{}};${multiplexFilSource}
+ return module.exports;})();
  const CDMatchNotesMoteur=(${matchNotes.moteur.toString()})();
  const CDMatchStats=(${matchStats.fabrique.toString()})();
+ const CDEffetsSimules=(${effetsSimules.fabrique.toString()})();
+ const CDSelectionDirect=(${selectionDirect.fabrique.toString()})();
+ const CDEpcr=(${reglesListeEurope.factory.toString()})();
  const nativeSystems=(()=>{
   const domains={${definitions}},owners=new Map(),memo=new Map(),memoStats={};
   // Domaines mémorisables : projections coûteuses relues sans changement entre deux décisions (marché entre clubs,
   // carrière du manager, staff…), sans état transitoire ni dépendance au déroulé d'une commande.
-  const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','press']);
+  const MEMO_DOMAINS=new Set(['interclubMarket','managerCareer','regenScouting','clubSupport','staffCareer','coachNotebook','youthDevelopment','staffMentoring','clubWorld','performanceAnalysis','staffEmployment','staffNegociation','press','rechercheCiblee','conseilJeu']);
+  // Domaines mémorisables que les simulations du harnais lisent (rendez-vous médicaux, conférence de presse).
+  const MINIMAL_GARDES=new Set(['clubSupport','press']);
   // Réglage hors de S dont dépend une projection mémorisée (d.memoKey, ex. presse obligatoire) : un autre réglage périme la mémoire.
   const extraOf=d=>typeof d.memoKey==='function'?String(d.memoKey()):'';
   ${Object.entries(domains).map(([key,d])=>d.commands.map(c=>`owners.set(${JSON.stringify(c)},domains[${JSON.stringify(key)}]);`).join('')).join('')}
@@ -42,8 +76,12 @@ function bootstrap(){
    projectParts(sections,skip=null){
     if(!S)return [];
     const parts=[];
+    // Simulations de carrière (option projectionMinimale, harnais testVm) : les domaines lourds que le harnais ne lit pas
+    // (marché, staff, centre…) ne sont ni calculés ni rendus ; seuls ceux de MINIMAL_GARDES le sont.
+    const minimale=typeof nativeProjectionMinimale!=='undefined'&&nativeProjectionMinimale===true;
     for(const [key,d] of Object.entries(domains)){
      let text;
+     if(minimale&&MEMO_DOMAINS.has(key)&&!MINIMAL_GARDES.has(key)){continue;}
      if(skip&&skip.has(key)&&MEMO_DOMAINS.has(key)){parts.push([key,null]);continue;}
      if(!MEMO_DOMAINS.has(key)){text=JSON.stringify(d.project());}
      else{
@@ -89,6 +127,7 @@ function bootstrap(){
  const CDMatchNotes=nativeSystems.domain('matchNotes');
  const CDYouthDevelopment=nativeSystems.domain('youthDevelopment');
  const CDJiff=nativeSystems.domain('jiff');
+ const CDDiscipline=nativeSystems.domain('discipline');
  const CDYouthNational=nativeSystems.domain('youthNational');
  // Suivi du centre : le chantier des compétitions de jeunes s'y branche par CDAcademyFollowUp.connect().
  const CDAcademyFollowUp=nativeSystems.domain('academyFollowUp');
@@ -98,7 +137,10 @@ function bootstrap(){
  const CDMultiplex=nativeSystems.domain('multiplex');
  const CDNativeAcademyGroups=(${academyGroups.toString()})();
  const nativeBaseValidator=validateCareer;
- validateCareer=state=>{const result=nativeBaseValidator(state);nativeSystems.validate(state);if(state)CDNativeAcademyGroups.validate(state);return result;};
+ validateCareer=state=>{
+  nativeSystems.domain('clubMail').migrerSignaturesLibres(state);CDStaffCareer.alignRoles(state);
+  const result=nativeBaseValidator(state);nativeSystems.validate(state);if(state)CDNativeAcademyGroups.validate(state);return result;
+ };
  nativeSystems.installHooks();
  CDNativeAcademyGroups.installHooks();
  const staffBaseRoll=rollDevelopmentYear;
@@ -109,7 +151,7 @@ function bootstrap(){
   return result;
  };
  const staffBaseAdvance=advanceSeason;
- advanceSeason=function(){const state=S,completed=S?.season;const prior=nativeStaffTransition;nativeStaffTransition={state,completed};try{const result=staffBaseAdvance();if(S===state&&S?.season===completed+1)CDStaffCareer.advance(S,completed);return result;}finally{nativeStaffTransition=prior;}};
+ advanceSeason=function(){const state=S,completed=S?.season,derniere=S?.worldMode?.week??S?.franceMode?.week??S?.round;const prior=nativeStaffTransition;nativeStaffTransition={state,completed};try{const result=staffBaseAdvance();if(S===state&&S?.season===completed+1){CDStaffCareer.advance(S,completed);nativeSystems.domain('staffMentoring').constater(S,[completed,derniere]);}return result;}finally{nativeStaffTransition=prior;}};
  // Capture entrants before their first operation, then measure actual changes.
  // Both observations remain outside import and validation.
  // Preserve existing academy/staff wrappers, their results and hook markers.
@@ -131,7 +173,91 @@ domains.clubMail=require('./club-mail.cjs');
 domains.multiplex=require('./match-multiplex.cjs');
 // Écran Match avant le coup d'envoi : forme, forces en présence, confrontations, joueurs à surveiller, clés de Gabi (native/engine/avant-match.cjs).
 domains.avantMatch=require('./avant-match.cjs');
-const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files])]);
-const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands]);
+// Doublons et liste élite des Bleus (native/engine/doublons.cjs).
+domains.doublons=require('./doublons.cjs');
+// Incidents de match : blessures, saignements, choix du manager sur les remplacements forcés (native/engine/incidents-match.cjs).
+domains.matchIncidents=require('./incidents-match.cjs');
+// Programme de la semaine jour par jour : séance collective, veille, match, récupération (native/engine/programme-semaine.cjs).
+domains.weekProgram=require('./programme-semaine.cjs');
+// Fragilité physique des joueurs : risque de blessure modulé de −25 % à +25 % (native/engine/fragilite.cjs).
+domains.fragilite=require('./fragilite.cjs');
+// Familiarité au poste (0-20 par maillot) : efficacité au poste, progression par match et entraînement, oubli (native/engine/familiarite-poste.cjs).
+domains.familiarite=require('./familiarite-poste.cjs');
+// Staff par service : postes visés au-delà du minimum (bonus et salaire), avis des dirigeants (native/engine/staff-services.cjs).
+domains.staffServices=require('./staff-services.cjs');
+// Relevé mensuel des qualités (12 mois glissants, courbe de l'onglet Développement) : native/engine/releve-qualites.cjs.
+domains.releveQualites=require('./releve-qualites.cjs');
+// Entraînement ciblé : chaque séance et l'entraînement au poste / au rôle font progresser leurs qualités (native/engine/entrainement-cible.cjs).
+domains.entrainementCible=require('./entrainement-cible.cjs');
+// Rôle promis au contrat (titulaire, rotation, espoir, appoint), enregistré à la signature (native/engine/role-contrat.cjs).
+domains.roleContrat=require('./role-contrat.cjs');
+// Discussion avec un joueur : phrases selon la situation, effet selon le caractère (native/engine/discussion-joueur.cjs).
+domains.discussionJoueur=require('./discussion-joueur.cjs');
+// Vraies conversations avec un joueur : il répond, on relance, fin naturelle (native/engine/conversations.cjs).
+domains.conversations=require('./conversations.cjs');
+// Conversations avec le staff (adjoint, médecin, préparateur) : même panneau, estimation selon le niveau (native/engine/conversations-staff.cjs).
+domains.conversationsStaff=require('./conversations-staff.cjs');
+// Réunion du groupe dans le même panneau : le capitaine répond, une voix discordante peut parler (native/engine/conversations-groupe.cjs).
+domains.conversationsGroupe=require('./conversations-groupe.cjs');
+// Offre guidée : prime à la signature négociable, clause libératoire, clauses payées par les clubs gérés (native/engine/clauses-contrat.cjs).
+domains.clausesContrat=require('./clauses-contrat.cjs');
+// Recherche ciblée du recruteur (maillot, rôle, critères, priorité, recruteurs) : native/engine/recherche-ciblee.cjs.
+domains.rechercheCiblee=require('./recherche-ciblee.cjs');
+// Agents de joueurs nommés : annuaire tiré par la graine, un agent par joueur (native/engine/agents-joueurs.cjs).
+domains.agentsJoueurs=require('./agents-joueurs.cjs');
+// Discussion avec l'agent : ton (demande, propositions) et relation gardée (native/engine/ton-agent.cjs).
+domains.tonAgent=require('./ton-agent.cjs');
+// Affaires de transfert, un écran par offre : devis, offre, contrat, signature, ventes (native/engine/affaires-transferts.cjs).
+domains.affairesTransferts=require('./affaires-transferts.cjs');
+// File « prochain arrêt de jeu », rôles du poste et consignes individuelles en direct (native/engine/match-arrets.cjs).
+domains.matchArrets=require('./match-arrets.cjs');
+// Banc de finisseurs par vagues : plan avant le match, exécution au prochain arrêt, bilan (native/engine/finisseurs.cjs).
+domains.finisseurs=require('./finisseurs.cjs');
+// Avis du conseil sur notre jeu : chiffres de la saison, attentes du club, note du jeu au bilan (native/engine/conseil-jeu.cjs).
+domains.conseilJeu=require('./conseil-jeu.cjs');
+// Tests physiques avant le match et historique des blessures (native/engine/tests-physiques.cjs).
+domains.testsPhysiques=require('./tests-physiques.cjs');
+// Rôle choisi par le club (p.roleId) et Niveau du match au rôle (niveauMatch) : native/engine/role-joueur.cjs.
+domains.roleJoueur=require('./role-joueur.cjs');
+// Blessures survenues pendant la saison du club (compteur persisté, récap de fin de saison) : native/engine/blessures-saison.cjs.
+domains.blessuresSaison=require('./blessures-saison.cjs');
+
+// Mémoire des saisons du club (bilan, capitaine, marqueurs, affluence), relevée au passage de saison : native/engine/memoire-club.cjs.
+domains.memoireClub=require('./memoire-club.cjs');
+// Jauges plafond salarial et JIFF / EQP sur trois saisons, lecture seule (native/engine/jauges-reglement.cjs).
+domains.jauges=require('./jauges-reglement.cjs');
+// Relevé des records du club (lecture seule : mémoire du club + saison en cours), assemblé côté worker : native/engine/records-club-etat.cjs.
+domains.recordsClubReleve=require('./records-club-etat.cjs');
+// Joueurs passés au club (identité, arrivées, départs, effectif de chaque saison), relevés après les commandes et au passage de saison : native/engine/memoire-joueurs.cjs.
+domains.memoireJoueurs=require('./memoire-joueurs.cjs');
+// Suspensions après carton, carrières nouvelles (S.suspensionsCartons) : native/engine/suspensions.cjs.
+domains.discipline=require('./suspensions.cjs');
+// Fiche d'arbitre du courrier de désignation (lecture seule).
+domains.arbitreFiche=require('./arbitre-fiche.cjs');
+// Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
+domains.santeLisible=require('./sante-lisible.cjs');
+// Semaine de doublon : absents et relais, arrêt, bilan de retour, crédit JIFF des 33 ; inactif sans la marque de journal
+// `semaineDoublon` (native/engine/semaine-doublon.cjs).
+domains.semaineDoublon=require('./semaine-doublon.cjs');
+// Imprévus rares (gel, car bloqué, polémique d'arbitrage) : native/engine/imprevus-carriere.cjs (règles : imprevus.cjs).
+domains.imprevus=require('./imprevus-carriere.cjs');
+// Négociation des contrats du staff (maquette B, 07/12/2026) : offres libres, contre-offres, clauses (native/engine/staff-negociation.cjs).
+domains.staffNegociation=require('./staff-negociation.cjs');
+// Joker médical du club du manager (native/engine/joker-medical.cjs), nouvelles carrières seulement.
+domains.jokerMedical=require('./joker-medical.cjs');
+// Négociation salariale « donnant-donnant » (maquette B, 10/12/2026) : prolongations, recrues, joueurs libres (native/engine/nego-donnant.cjs).
+domains.negoDonnant=require('./nego-donnant.cjs');
+// Responsabilités confiées au staff (Club › Staff) : tâches nouvelles, éteintes par défaut (native/engine/responsabilites.cjs).
+domains.responsabilites=require('./responsabilites.cjs');
+const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
+const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.staffNegociation.commands,...domains.responsabilites.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
-module.exports={files:allFiles,commands:allCommands,bootstrap};
+// Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
+domains.pretsPros=require('./prets-pros.cjs');
+const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands,...domains.jokerMedical.commands]);
+if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
+// Liste européenne validée par le manager (native/engine/liste-europe.cjs).
+domains.listeEurope=require('./liste-europe.cjs');
+// « Même chose que la semaine dernière » : feuille et entraînement de la semaine passée repris en un clic (native/engine/meme-semaine.cjs).
+domains.memeSemaine=require('./meme-semaine.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands]),bootstrap};

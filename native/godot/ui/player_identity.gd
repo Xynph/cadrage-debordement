@@ -5,18 +5,21 @@ const C = preload("res://ui/immersive08/components.gd")
 static func identity_parts(facts: Dictionary) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	if facts.is_empty(): return parts
-	var origin := str(facts.get("nationality", "—"))
+	# Nationalité absente (ex. convoqué d'un autre club lu par la sélection) : partie omise, jamais « <null> ».
+	var origin := str(facts.nationality) if facts.get("nationality") is String else ""
 	var flag := str(facts.get("flagCode", "")) if facts.get("flagCode") is String else ""
 	var selection := str(facts.get("seniorNationName", "")) if facts.get("seniorNationName") is String else ""
 	var selection_flag := str(facts.get("seniorFlagCode", "")) if facts.get("seniorFlagCode") is String else ""
-	var caps := "%d sélections XV" % int(facts.get("seniorCaps", 0))
-	var same_team := not selection.is_empty() and (origin == selection or (not flag.is_empty() and flag == selection_flag))
-	parts.append({"flag": flag, "text": origin + (" · " + caps if same_team else ""), "key": "Origin"})
+	var nombre := int(facts.get("seniorCaps", 0))
+	var caps := "%d sélection%s XV" % [nombre, "s" if nombre > 1 else ""]
+	var same_team := not selection.is_empty() and not origin.is_empty() and (origin == selection or (not flag.is_empty() and flag == selection_flag))
+	if not origin.is_empty(): parts.append({"flag": flag, "text": origin + (" · " + caps if same_team else ""), "key": "Origin"})
 	var sizes: Array[String] = []
 	if facts.get("heightCm") is float or facts.get("heightCm") is int: sizes.append("%d cm" % int(facts.heightCm))
 	if facts.get("weightKg") is float or facts.get("weightKg") is int: sizes.append("%d kg" % int(facts.weightKg))
 	if not sizes.is_empty(): parts.append({"flag": "", "text": " · ".join(sizes), "key": "Dimensions"})
-	if not same_team:
+	# `sansSelections` : personne sans carrière internationale à écrire (membre du staff).
+	if not same_team and not facts.get("sansSelections", false):
 		parts.append({"flag": selection_flag, "text": (selection + " · " if not selection.is_empty() else "") + caps, "key": "Caps"})
 	return parts
 
@@ -64,6 +67,11 @@ static func row(facts: Dictionary, size: int, color: Color, app: Control = null)
 				link.add_child(flag)
 				flag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			else: body.add_child(flag)
+		elif not str(part.flag).is_empty():
+			# Pas de drapeau dessiné pour ce pays : son code reste écrit (jamais une case vide).
+			var code := C.label(str(part.flag).to_upper(), size, color)
+			code.name = "Player" + str(part.key) + "FlagCode"
+			body.add_child(code)
 		var label := C.label(part.text, size, color)
 		label.name = "Player" + str(part.key) + "Fact"
 		body.add_child(label)
