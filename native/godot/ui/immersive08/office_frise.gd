@@ -10,8 +10,6 @@ const VOILE_D := Color("2d2321")
 const VOILE_SARCELLE := Color("182f2e")
 const PAD := 28.0
 const ECART := 24.0
-## Largeur maximale (unités) de la pastille de la coupe : le texte se resserre plutôt que de manger les journées.
-const PLAFOND_COUPE := 300.0
 
 ## Hauteur du bandeau (unités) : 42 px réels en 1280 × 720, jamais sous les deux lignes du prochain match.
 static func frise_h() -> float:
@@ -121,40 +119,43 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var phases: Array = f.get("phases", []) if f.get("phases") is Array else []
 	var journees: Array = f.get("journees", []) if f.get("journees") is Array else []
 	var hauteur_p := lh(25, 800) + 6.0
-	var textes: Array[String] = []
-	var largeurs: Array[float] = []
+	# Éléments du rail après les journées, dans l'ordre du temps : phases finales de la ligue, la coupe (ou autre) à sa date.
+	var elements: Array[Dictionary] = []
 	var total := 0.0
+	for i in phases.size():
+		elements.append({"texte": str(phases[i].libelle), "etat": str(phases[i].get("etat", "avenir")), "fin": i == phases.size() - 1, "nom": "OfficeFrisePhase%d" % i})
 	var autre: Variant = f.get("autre")
-	var a_autre: bool = autre is Dictionary and not autre.is_empty()
-	if a_autre:
+	if autre is Dictionary and not autre.is_empty():
 		var id_autre := str(autre.get("competitionId", ""))
-		var etape_autre := str(autre.get("libelle", ""))
+		var etape_autre := str(autre.get("court", autre.get("libelle", "")))
 		var texte_autre := etape_autre if bool(autre.get("memeLigue", false)) else ("%s · %s" % [_nom_competition(app.model, id_autre), etape_autre]).trim_suffix(" · ")
-		textes.append(texte_autre)
-		largeurs.append(minf(lw(texte_autre, 25) + 20.0, PLAFOND_COUPE))
-		total += largeurs[0] + 4.0
-	for p: Dictionary in phases:
-		textes.append(str(p.libelle))
-		largeurs.append(lw(str(p.libelle), 25) + 20.0)
-		total += largeurs[-1] + 4.0
+		# Avant la première phase de la ligue qui tombe après cette rencontre, sinon après toutes (ordre du temps).
+		var rang := elements.size()
+		for i in phases.size():
+			var date_phase := str(phases[i].get("date", ""))
+			if not date_phase.is_empty() and date_phase > str(autre.get("date", "")):
+				rang = i
+				break
+		elements.insert(rang, {"texte": texte_autre, "etat": "prochain", "fin": false, "nom": "OfficeFriseCoupe"})
+	for e: Dictionary in elements:
+		e["largeur"] = lw(str(e.texte), 25) + 20.0
+		total += float(e.largeur) + 4.0
 	var n_j := journees.size()
 	var plancher_pastille := lw("00", 25, 800) + 2.0 + 4.0
-	var reste := droite - x - (largeur_mercato if largeur_mercato > 0.0 else 0.0) - (total + 16.0 if not textes.is_empty() else 0.0)
+	var reste := droite - x - (largeur_mercato if largeur_mercato > 0.0 else 0.0) - (total + 16.0 if not elements.is_empty() else 0.0)
 	var avec_mercato := largeur_mercato > 0.0 and (n_j == 0 or reste >= plancher_pastille * n_j)
 	if avec_mercato:
 		droite = _etiquette(card, droite, cy, texte_mercato, VOILE_SARCELLE, Charte.REPOS, "OfficeFriseMercato") - ECART
 	var rail := droite - x
-	var dispo := rail - (total + 16.0 if not textes.is_empty() else 0.0)
+	var dispo := rail - (total + 16.0 if not elements.is_empty() else 0.0)
 	if n_j > 0 and dispo > 0.0:
 		var pas := 4.0
 		var pw := (dispo - pas * (n_j - 1)) / n_j
 		var avec_chiffre := pw >= lw("00", 25, 800) + 2.0
 		for i in n_j: _pastille_journee(card, x + i * (pw + pas), cy, pw, hauteur_p, journees[i], avec_chiffre)
 		x += dispo + 16.0
-	elif not textes.is_empty():
+	elif not elements.is_empty():
 		x = droite - total
-	for i in textes.size():
-		var est_autre: bool = a_autre and i == 0
-		var p: Dictionary = {"etat": "prochain"} if est_autre else phases[i - (1 if a_autre else 0)]
-		_pastille_texte(card, x, cy, largeurs[i], hauteur_p, textes[i], str(p.get("etat", "avenir")), i == textes.size() - 1 and not est_autre, "OfficeFriseCoupe" if est_autre else "OfficeFrisePhase%d" % (i - (1 if a_autre else 0)))
-		x += largeurs[i] + 4.0
+	for e: Dictionary in elements:
+		_pastille_texte(card, x, cy, float(e.largeur), hauteur_p, str(e.texte), str(e.etat), bool(e.fin), str(e.nom))
+		x += float(e.largeur) + 4.0

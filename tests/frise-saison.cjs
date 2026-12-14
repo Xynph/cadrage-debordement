@@ -75,7 +75,7 @@ test('semaine de coupe : le prochain match dit sa compétition, une pastille cer
   assert.equal(f.prochain.libelle, 'J1');
   assert.equal(f.prochain.enLigue, false);
   assert.equal(f.prochain.competitionId, 'champions');
-  assert.deepEqual(f.autre, { competitionId: 'champions', libelle: 'J1', date: '2026-10-18', memeLigue: false });
+  assert.deepEqual(f.autre, { competitionId: 'champions', libelle: 'J1', court: 'J1', date: '2026-10-18', memeLigue: false });
   assert.ok(f.journees.every(j => j.etat !== 'prochain'));
 });
 
@@ -152,6 +152,17 @@ test('amical à venir : aucune pastille cernée ; dès que le prochain match est
   m.amicaux[0].played = false;
   m.amicaux[0].date = '2027-01-20';  // après la prochaine rencontre officielle (17/01) : plus le prochain match
   assert.equal(F.build(m).amical, false);
+});
+
+test('pastille de coupe : forme courte pour chaque tour, jamais plus de 12 caractères ni un code interne', () => {
+  const codes = ['pool', 'barrage', 'elimination', 'promotion', 'third-place', 'r16', 'round-of-16', 'quarter', 'quarter-final', 'semi', 'semi-final', 'final', 'bronze-final', 'placement', 'access', 'relegation', 'maintien'];
+  for (const phase of codes) {
+    const m = modele();
+    m.calendar = [coupe(2, '2027-04-03', phase)];
+    const { autre } = F.build(m);
+    assert.ok(autre.court.length > 0 && autre.court.length <= 12, phase + ' : « ' + autre.court + ' »');
+    assert.doesNotMatch(autre.court, /^[a-z0-9-]+$/, phase);
+  }
 });
 
 test('contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet', () => {

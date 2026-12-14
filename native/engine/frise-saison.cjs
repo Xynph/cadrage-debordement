@@ -4,7 +4,7 @@
 // (calendrier du club : `played` / `score`, contrats, bracket de la ligue, fenêtre des mutations).
 // build(model) → null hors carrière Monde, sinon
 //   { journees:[{n, date, etat:'V'|'N'|'D'|'joue'|'prochain'|'avenir', adversaire, lieu}],
-//     prochain:{libelle, journee, competitionId, enLigue, adversaire, lieu, date, heure}|null, autre:{competitionId, libelle, date, memeLigue}|null,
+//     prochain:{libelle, journee, competitionId, enLigue, adversaire, lieu, date, heure}|null, autre:{competitionId, libelle, court, date, memeLigue}|null,
 //     amical:true quand le prochain match du club est un amical (aucune pastille cernée),
 //     phases:[{cle, libelle, date, etat:'joue'|'prochain'|'courant'|'avenir'|'hors'}],
 //     mercato:{ouvert, date}|null, contrats:{date, nombre} }
@@ -21,6 +21,12 @@ const MOTS = {
   semi: 'Demi-finale', 'semi-final': 'Demi-finale', final: 'Finale', 'bronze-final': 'Petite finale', placement: 'Match de classement',
   access: 'Barrage d’accession', relegation: 'Match de maintien', 'relegation-playoff': 'Match de maintien', maintien: 'Match de maintien',
 };
+// Forme courte pour la pastille de la frise (« Coupe Accession · Huitième ») : le texte n'est jamais rétréci ni coupé.
+const COURT = {
+  barrage: 'Barrage', elimination: 'Barrage', promotion: 'Barrage', 'third-place': 'Petite finale', r16: 'Huitième', 'round-of-16': 'Huitième',
+  quarter: 'Quart', 'quarter-final': 'Quart', semi: 'Demi', 'semi-final': 'Demi', final: 'Finale', 'bronze-final': 'Petite finale',
+  placement: 'Classement', access: 'Accession', relegation: 'Maintien', 'relegation-playoff': 'Maintien', maintien: 'Maintien',
+};
 const CODE = /^[a-z0-9-]+$/;
 
 // Étape d'une rencontre : « J13 » en championnat ou en poule, sinon le mot du Calendrier.
@@ -29,6 +35,12 @@ function etape(f) {
   if (MOTS[f.phase]) return MOTS[f.phase];
   const fin = typeof f.label === 'string' ? f.label.split(' · ').slice(1).join(' · ') : '';
   return fin && !CODE.test(fin) ? fin : 'Rencontre';
+}
+
+// Étape courte : « J1 » en poule ou championnat, sinon la forme courte, sinon l'étape entière.
+function courte(f) {
+  const e = etape(f);
+  return (f.phase === 'league' || f.phase === 'pool') ? e : COURT[f.phase] || e;
 }
 
 // Rencontre perdue par le club : vainqueur nommé par le moteur (tirs au but compris), sinon le score.
@@ -137,7 +149,7 @@ function build(model) {
       date: suivante.date, heure: typeof suivante.kickoffLocal === 'string' ? suivante.kickoffLocal : '',
     };
     // Coupe, barrage d'accession… : une pastille de plus, cernée, pour que le prochain match se voie dans la frise.
-    if (!enLigue && !amical) autre = { competitionId: prochain.competitionId, libelle: prochain.libelle, date: suivante.date, memeLigue };
+    if (!enLigue && !amical) autre = { competitionId: prochain.competitionId, libelle: prochain.libelle, court: courte(suivante), date: suivante.date, memeLigue };
   }
   const annee = Number.isInteger(model.meta?.seasonStartYear) ? model.meta.seasonStartYear + 1 : (today ? +today.slice(0, 4) + (today.slice(5) > '07-01' ? 1 : 0) : null);
   const echus = (model.squad || []).filter(p => p && p.contractEnd === model.meta?.season).length;

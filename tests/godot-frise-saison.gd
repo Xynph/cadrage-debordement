@@ -78,6 +78,24 @@ func controles(nom: String, premiers_pas: bool) -> void:
 		if lettres.has(t): lettres[t] += 1
 	check(lettres == etats, "%s : la lettre V / N / D est écrite sur chaque pastille jouée %s / %s" % [nom, lettres, etats])
 	check(f.phases.size() == bandeau.find_children("OfficeFrisePhase*", "Panel", true, false).size(), "%s : une pastille par phase finale" % nom)
+	# Aucun texte de pastille rétréci : même corps que « 1er juillet · N contrats » (25 unités de la maquette).
+	var reference := 0
+	for l: Node in bandeau.find_children("*", "Label", true, false):
+		if (l as Label).text.begins_with("1er juillet"): reference = (l as Label).get_theme_font_size("font_size")
+	var libelles_phases: Array[String] = []
+	for p: Dictionary in f.phases: libelles_phases.append(str(p.libelle))
+	for l: Node in bandeau.find_children("*", "Label", true, false):
+		var t := (l as Label).text
+		var pastille_texte := t in libelles_phases or (t.contains(" · ") and l.name != "OfficeFriseProchain" and not t.begins_with("1er juillet") and not t.begins_with("Mercato"))
+		if pastille_texte and reference > 0: check((l as Label).get_theme_font_size("font_size") == reference, "%s : texte de pastille non rétréci « %s » (%d / %d)" % [nom, t, (l as Label).get_theme_font_size("font_size"), reference])
+	# La pastille de la coupe est placée dans l'ordre du temps parmi les phases de la ligue.
+	var coupe_p := bandeau.find_child("OfficeFriseCoupe", true, false) as Control
+	if coupe_p != null and f.get("autre") is Dictionary:
+		for i in f.phases.size():
+			var phase_p := bandeau.find_child("OfficeFrisePhase%d" % i, true, false) as Control
+			var date_phase := str(f.phases[i].get("date", ""))
+			if phase_p == null or date_phase.is_empty(): continue
+			check((phase_p.position.x > coupe_p.position.x) == (date_phase > str(f.autre.get("date", ""))), "%s : « %s » (%s) et la coupe (%s) dans l'ordre du temps" % [nom, f.phases[i].libelle, date_phase, f.autre.get("date", "")])
 	var a_venir := 0
 	for j: Dictionary in f.journees:
 		if str(j.etat) in ["avenir", "prochain"]: a_venir += 1
@@ -155,6 +173,28 @@ func run() -> void:
 			app.model = lu
 			await par_tailles({"CD_FRISE_MODELE": "mi-saison", "CD_FRISE_MODELE_TARD": "fin-de-saison-30-journees-un-nul", "CD_FRISE_MODELE_COUPE": "semaine-de-coupe"}[variable], false)
 		app.model = reel
+	# Tous les tours de coupe et de phases hors ligue, sur la ligue à 30 journées (pire cas), pour les deux coupes.
+	var tard := OS.get_environment("CD_FRISE_MODELE_TARD")
+	if not tard.is_empty() and FileAccess.file_exists(tard):
+		var base: Variant = JSON.parse_string(FileAccess.get_file_as_string(tard))
+		if base is Dictionary:
+			for competition: String in ["champions", "challenge"]:
+				for tour: Array in [["J1", "2026-10-18"], ["J4", "2027-01-20"], ["Huitième", "2027-04-03"], ["Quart", "2027-04-10"], ["Demi", "2027-05-01"], ["Finale", "2027-05-22"], ["Petite finale", "2027-06-20"], ["Barrage", "2027-06-05"], ["Maintien", "2027-06-05"], ["Accession", "2027-06-06"]]:
+					var copie: Dictionary = base.duplicate(true)
+					for j: Dictionary in copie.frise.journees:
+						if str(j.etat) == "prochain": j.etat = "avenir"
+					copie.frise.prochain.enLigue = false
+					copie.frise.prochain.competitionId = competition
+					copie.frise.amical = false
+					copie.frise.autre = {"competitionId": competition, "libelle": tour[0], "court": tour[0], "date": tour[1], "memeLigue": competition == "elite"}
+					app.model = copie
+					for taille: Vector2i in TAILLES:
+						root.size = taille
+						await settle()
+						await controles("tour %s %s %dx%d" % [competition, tour[0], taille.x, taille.y], false)
+			root.size = Vector2i(1920, 1080)
+			app.model = reel
+			await settle()
 	print("FRISE SAISON : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	app.queue_free()
