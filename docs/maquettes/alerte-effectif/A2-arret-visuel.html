@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1280"><title>Arrêt · Effectif au 1er juillet (visuel)</title>
+<link rel="stylesheet" href="jeu.css"></head><body>
+<div class="ecran" data-page="Bureau" data-fil="Bureau" data-jour="13/05" data-dateh="JEU. 13 MAI 2027" data-datel="Aujourd'hui 09:00"></div>
+<script src="coque.js"></script><script src="arret.js"></script>
+<script>
+var N={A:"nA",B:"nB",C:"nC",D:"nD",E:"nE",S:"nS"};
+function note(l){return '<span class="n '+N[l[0]]+'" style="width:18px;height:18px;font-size:11px">'+l+'</span>';}
+function f(n,nom,l,cls,tag){return '<div class="col"><span class="face '+cls+'"><img src="visages/'+n+'.png" alt=""></span><span class="nom">'+nom+'</span>'+note(l)+(tag?'<span style="font:800 11px \'Barlow Condensed\';letter-spacing:.3px;color:'+(tag==='PART'?'#e9806e':'#7fd9cf')+'">'+tag+'</span>':'<span style="height:13px"></span>')+'</div>';}
+function t(){return '<div class="col"><span class="trouc">+</span><span class="nom" style="color:var(--perte)">Trou</span><span style="height:16px"></span><span style="font:800 11px \'Barlow Condensed\';color:var(--perte)">▲</span></div>';}
+function bande(num,nom,n,faces,w){return '<div class="band" style="width:'+w+'px"><div style="margin-bottom:8px"><span class="titrepo"><em>'+num+'</em>'+nom+'<b style="color:var(--creme)">'+n+'</b></span></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+faces+'</div></div>';}
+var corps='<div style="display:flex;flex-direction:column;gap:12px;flex:1">'
++'<div style="display:flex;align-items:center;gap:22px;height:60px"><span style="font:800 56px/1 \'Barlow Condensed\'">36<span style="color:var(--ivoire3);padding:0 12px">→</span><span style="color:var(--dore)">31</span></span><span class="r trou" style="font-size:16px">'+'<svg viewBox="0 0 12 12" style="width:14px;height:14px"><path d="M6 1 11 11H1z" fill="currentColor"/></svg>1 trou</span><span class="r juste" style="font-size:16px"><svg viewBox="0 0 12 12" style="width:14px;height:14px"><path d="M6 .8 11.2 6 6 11.2.8 6z" fill="currentColor"/></svg>2 justes</span></div>'
++'<div style="display:flex;gap:10px">'
++bande(3,"3e ligne",4,f("bickerstaff","Bickerstaff","B+","part","PART")+f("mcculloch","McCulloch","C","part","PART")+f("wakefield","Wakefield","A-","reste")+f("slingsby","Slingsby","C+","reste")+t(),370)
++bande(2,"Talonneur",2,f("ollerenshaw","Ollerenshaw","B-","part","PART")+f("blackburn","Blackburn","C+","reste")+f("bevan","Bevan","B+","neuf","JEUNE"),262)
++bande(1,"Pilier gauche",2,f("blakeley","Blakeley","E+","part","PART")+f("fairclough","Fairclough","B","reste")+f("simmons","Simmons","D-","reste"),262)
++bande(4,"2e ligne",4,f("coates","Coates","D","part","PART")+f("haines","Haines","C+","reste"),180)
++'</div>'
++'<div style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--gris)"><span class="inter" style="margin:0">Aussi <u>3</u></span>'
++'<span style="display:flex;align-items:center;gap:6px"><span class="face part" style="width:26px;height:26px"><img src="visages/boothroyd.png" alt=""></span>Boothroyd <span class="pill an" style="height:18px;font-size:11.5px">Fin</span></span>'
++'<span style="display:flex;align-items:center;gap:6px;margin-left:12px"><span class="face part" style="width:26px;height:26px"><img src="visages/jowett.png" alt=""></span>Jowett <span class="pill ret" style="height:18px;font-size:11.5px">Retraite</span></span>'
++'<span style="display:flex;align-items:center;gap:6px;margin-left:12px"><span class="face neuf" style="width:26px;height:26px"><img src="visages/goodwin.png" alt=""></span>Goodwin <span class="pill arrive" style="height:18px;font-size:11.5px">+ Académie</span></span></div>'
++'</div>';
+arret("Effectif au 1er juillet","36 → 31 joueurs",corps,'<span class="lien or">Après le 1er juillet →</span><span class="lien">Calendrier →</span>');
+</script></body></html>

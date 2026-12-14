@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1280"><title>Effectif · Après le 1er juillet</title>
+<link rel="stylesheet" href="jeu.css"></head><body>
+<div class="ecran" data-page="Effectif" data-fil="Effectif &nbsp;/&nbsp; <b>Après le 1er juillet</b>" data-jour="13/05" data-dateh="JEU. 13 MAI 2027" data-datel="Aujourd'hui 09:00">
+<div class="page">
+ <h1 class="titre">Effectif</h1>
+ <div class="sous"><span>36 joueurs</span><span>2026-27</span></div>
+ <div class="tuiles">
+  <div class="tuile"><i>Au 1er juillet</i><b style="color:var(--dore)">31</b><u>/ 36</u></div>
+  <div class="tuile"><i>Indisponibles</i><b>0</b></div>
+  <div class="tuile"><i>Fins de contrat</i><b>8</b><u>cette saison</u></div>
+  <div class="tuile"><i>Niveau du XV</i><b>Semi-pro</b></div>
+ </div>
+ <div class="onglets"><span>Vue d'ensemble</span><span>Condition</span><span>Contrats</span><span>Développement</span><span>Planificateur</span><span class="on">Après le 1er juillet</span><span>Style de jeu</span></div>
+
+ <div class="bandeau" style="top:104px">
+  <div style="display:flex;gap:6px;margin-bottom:5px">
+   <span class="chip">⌕ Recherche <b style="background:none">/</b></span><span class="chip on">Tous <b>36</b></span><span class="chip">Partent <b>7</b></span><span class="chip">Arrivent <b>2</b></span><span class="chip">Restent <b>29</b></span><span class="chip">En négociation <b>1</b></span><span class="chip">Poste : Tous ▾</span>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:5px">
+   <span class="stat"><b>36</b><i>Joueurs aujourd'hui</i></span><span class="stat"><b style="color:#e9806e">−7</b><i>Partent</i></span><span class="stat"><b style="color:var(--vert-clair)">+2</b><i>Arrivent</i></span><span class="stat" style="border-color:var(--dore);background:var(--voile-dore)"><b style="color:var(--dore);font-size:22px">31</b><i style="color:var(--or-vif)">Au 1er juillet</i></span><span class="stat"><b>C+</b><i>Niveau moyen</i></span><span class="stat"><b>24,6</b><i>Âge moyen</i></span>
+  </div>
+  <div id="postes" style="display:flex;gap:4px"></div>
+ </div>
+
+ <div class="tab" style="top:208px">
+  <div class="th"><span style="width:34px;padding-left:10px">N°</span><span style="width:240px">Joueur</span><span style="width:138px">Poste</span><span style="width:60px">Niv.</span><span style="width:54px">Âge</span><span style="width:128px">Fin de contrat</span><span class="s" style="width:190px">Après le 1er juillet ▲</span><span>Action</span></div>
+  <div id="lignes"></div>
+ </div>
+</div>
+</div>
+<script src="coque.js"></script>
+<script>
+var N={A:"nA",B:"nB",C:"nC",D:"nD",E:"nE",S:"nS"};
+function note(l){return '<span class="n '+N[l[0]]+'">'+l+'</span>';}
+var SV={trou:'<svg viewBox="0 0 12 12"><path d="M6 1 11 11H1z" fill="currentColor"/></svg>',juste:'<svg viewBox="0 0 12 12"><path d="M6 .8 11.2 6 6 11.2.8 6z" fill="currentColor"/></svg>',ok:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>'};
+var MOT={trou:"Trou",juste:"Juste",ok:"Couvert"};
+[["1-3 Piliers · Talon","8","6","juste"],["2e ligne","5","4","juste"],["3e ligne","6","4","trou"],["Charnière","6","5","ok"],["Centres","4","4","ok"],["Ailiers · Arrière","7","8","ok"]].forEach(function(p){
+ document.getElementById("postes").insertAdjacentHTML("beforeend",'<span class="chip" style="height:24px;padding:0 7px;gap:4px">'+p[0]+' <b>'+p[1]+' → '+p[2]+'</b><span class="r '+p[3]+'">'+SV[p[3]]+MOT[p[3]]+'</span></span>');});
+var G=[["PARTENT 7"],
+["blakeley","Kyle BLAKELEY","Pilier gauche","E+",31,"2027","part","Fin de contrat",1],
+["ollerenshaw","Blake OLLERENSHAW","Talonneur","B-",27,"2027","part","Fin de contrat",1],
+["bickerstaff","Piers BICKERSTAFF","3e ligne aile","B+",28,"2027","part","Fin de contrat",1],
+["mcculloch","Alasdair McCULLOCH","Numéro 8","C",30,"2027","part","Fin de contrat",1],
+["coates","Luke COATES","Deuxième ligne","D",31,"2027","part","Fin de contrat",1],
+["boothroyd","Sam BOOTHROYD","Demi de mêlée","D+",24,"2027","part","Fin de contrat",1],
+["jowett","Brodie JOWETT","Pilier droit","D+",35,"2028","ret","Retraite",0],
+["ARRIVENT 2"],
+["bevan","Rory BEVAN","Talonneur","B+",19,"—","arrive","Académie",0,1],
+["goodwin","Tom GOODWIN","Ailier","D",19,"—","arrive","Académie",0,1],
+["RESTENT 29"],
+["fairclough","Kyle FAIRCLOUGH","Pilier gauche","B",28,"2028","reste","Reste",0],
+["smart","Logan SMART","Pilier droit","C+",25,"2029","reste","Reste",0]
+];
+var h="",i=0,alt=0;
+G.forEach(function(g){ if(g.length===1){h+='<div style="height:22px;background:var(--bandeau-entete);display:flex;align-items:center;padding-left:10px;font:700 11.5px \'Barlow Condensed\';letter-spacing:.4px;color:var(--gris)">'+g[0]+'</div>';alt=0;return;}
+ alt++;var bg=alt%2?"var(--ligne-a)":"var(--ligne-b)";
+ var pill=g[6]==="part"?'<span class="pill part">→ '+g[7]+'</span>':g[6]==="ret"?'<span class="pill ret">'+g[7]+'</span>':g[6]==="arrive"?'<span class="pill arrive">+ '+g[7]+'</span>':'<span class="pill reste">Reste</span>';
+ var fin=g[5]==="—"?'<span style="color:var(--ivoire3)">—</span>':'<span class="pill an" style="height:18px;font-size:11.5px">'+g[5]+'</span>';
+ var act=g[8]?'<span class="btn fin'+(i===0?" focus":"")+'" style="height:21px;font-size:12.5px;border-color:var(--creme);padding:0 12px">Prolonger</span>':'';
+ i++;
+ h+='<div class="tr" style="background:'+bg+'"><span style="width:34px;padding-left:10px;color:var(--ivoire3)">—</span><span style="width:240px;display:flex;align-items:center"><span class="vis"><img src="visages/'+g[0]+'.png" alt=""></span>'+g[1]+(g[9]?'<span class="tag">Jeune</span>':'')+'</span><span style="width:138px;color:var(--gris)">'+g[2]+'</span><span style="width:60px">'+note(g[3])+'</span><span style="width:54px;color:var(--gris)">'+g[4]+'</span><span style="width:128px">'+fin+'</span><span style="width:190px">'+pill+'</span><span>'+act+'</span></div>';});
+document.getElementById("lignes").innerHTML=h;
+</script></body></html>
