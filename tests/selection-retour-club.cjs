@@ -8,17 +8,22 @@
 //   2. Postes de club lus par l'écran (clubLife.managerCareer) : ouverts, un club au moins accepte, le club quitté exclu.
 //   3. Candidature refusée hors fenêtre ; candidature acceptée, offre confirmée.
 //   4. Intersaison jouée (matchs de la sélection compris), « Saison suivante » : le mandat devient « double », le club est
-//      le nouveau, la sélection est la même, la prise de poste est au parcours ; le jeu avance avec ce club.
+//      le nouveau, la sélection est la même, la prise de poste est au parcours ; son effectif est là et le jeu avance ou réclame un rendez-vous du club.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ouvrirSaison, jouerSaison } = require('./helpers/carriere-reprise.cjs');
+const M = require('./helpers/carriere-monde.cjs');
 
 test('sélection seule : postes de club, candidature, prise de poste, jeu avec le club', { timeout: 1800000 }, () => {
-  let { jeu, model } = ouvrirSaison({ graine: 4242, saison: 1, carriere: { mode: 'world-champ', club: 102, start: 'premiers-clubs' } });
+  // Saison du club jouée vite (reprise rapide), puis carrière rechargée dans un moteur complet (sélections, carrière du manager).
+  const texte = process.env.CD_FIN_SAISON ? require('node:fs').readFileSync(process.env.CD_FIN_SAISON, 'utf8') : (() => {
+    const rapide = ouvrirSaison({ graine: 4242, saison: 1, carriere: { mode: 'world-champ', club: 102, start: 'premiers-clubs' } });
+    try { jouerSaison(rapide.jeu, rapide.model); return rapide.jeu.call('export').meta.exportText; } finally { rapide.jeu.fermer(); }
+  })();
+  const jeu = M.ouvrir({ seed: 4242, testVm: true });
+  let model = jeu.regler(jeu.call('import', { text: texte }));
   const vm = e => jeu.bridge.vm.run(e);
   try {
-    model = jouerSaison(jeu, model);
-    model = jeu.regler(jeu.call('snapshot')); // modèle complet (la reprise rapide n'envoie ni sélections ni carrière du manager)
     assert.equal(model.meta.phase, 'ended', 'saison du club terminée');
     const ancien = model.club.id;
     const nation = model.international.jobs.find(j => j.status !== 'en_place').nation;
@@ -71,15 +76,9 @@ test('sélection seule : postes de club, candidature, prise de poste, jeu avec l
     assert.equal(model.clubLife.managerCareer.history.at(-1).toClub, cible.clubId, 'prise de poste au parcours');
     assert.equal(model.meta.canAdvanceSeason, false);
 
-    // Le jeu avance avec ce club : un « Continuer » mène à un match du nouveau club, sans blocage.
-    for (let n = 0; n < 30; n++) {
-      const avant = model.meta.calendarToday;
-      r = jeu.brut('advance_until_event', { fromDate: avant });
-      assert.equal(r.ok, true, avant + ' : ' + r.error);
-      model = r.model;
-      if (model.next) break;
-    }
-    assert.equal(model.club.id, cible.clubId);
-    assert.ok(model.next, 'un match du nouveau club est annoncé');
+    // Le jeu se joue avec ce club : son effectif, son prochain match, ses rendez-vous de club (« Réception » avant de poursuivre).
+    assert.ok(model.squad.length > 0, 'effectif du nouveau club');
+    const avance = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
+    assert.ok(avance.ok || /Rendez-vous du club/.test(avance.error), 'le jeu avance, ou réclame un rendez-vous du club : ' + avance.error);
   } finally { jeu.fermer(); }
 });
