@@ -29,6 +29,15 @@ func modele(role := "nation") -> Dictionary:
 		{"id": "match-day/eng-ire", "kind": "international_match_day", "date": "2026-07-18", "title": "Jour de match avec ta sélection", "body": "", "action": "international", "nation": "ENG"},
 	]}}
 
+## Modèle avec son club, son moral et un prochain match ; `role` vide : manager avec club.
+func avec_club(role: String) -> Dictionary:
+	var m := modele(role if not role.is_empty() else "nation")
+	if role.is_empty(): m.erase("international")
+	m.meta["morale"] = 70
+	m["club"] = {"id": "c1", "name": "Mon club"}
+	m["calendar"] = [{"id": "f1", "date": "2026-07-25", "played": false, "home": {"id": "c1"}, "away": {"id": "c2"}}]
+	return m
+
 func titres(panneau: Control) -> Array:
 	var out: Array = []
 	# Lignes du fil : enfants directs de la liste (les homonymes sont renommés par Godot).
@@ -76,6 +85,24 @@ func run() -> void:
 	cles.sort()
 	check(cles == ["club-medecin", "club-president"], "Double poste : courriers du club, comme avant (%s)" % str(cles))
 	check(panneau._seances_faites().size() == 1 and panneau._blesses() == 1, "Club : séance et blessé comptés")
+	# Motif, moral et fil vide (14/12/2026) : le sélectionneur seul ne lit rien du club quitté ; le manager avec club, tout comme avant.
+	var stop_club := {"type": "blessure", "label": "Blessure", "detail": "Un joueur du club est blessé"}
+	for cas: Array in [["nation", true], ["", false]]:
+		var m := avec_club(str(cas[0]))
+		panneau.begin({"date": "2026-07-13", "model": m}, false)
+		panneau.finish({"to": "2026-07-18", "stop": stop_club}, m)
+		await settle(6)
+		var seul: bool = cas[1]
+		check(panneau.title.visible != seul and panneau.detail.visible != seul, "Motif du club %s (seul : %s)" % ["masqué" if seul else "affiché", str(seul)])
+		check(panneau._gabi.visible != seul, "Pastille de moral du groupe %s (seul : %s)" % ["masquée" if seul else "affichée", str(seul)])
+		check(panneau._matchs_du_club().is_empty() == seul and panneau._prochain_match().is_empty() == seul, "Prochain match du club %s (seul : %s)" % ["absent" if seul else "présent", str(seul)])
+		panneau.dismiss()
+	# Arrêt de la sélection : son motif reste affiché pour le sélectionneur seul.
+	var m2 := avec_club("nation")
+	panneau.begin({"date": "2026-07-13", "model": m2}, false)
+	panneau.finish({"to": "2026-07-18", "stop": {"type": "international", "label": "Courrier international", "detail": "Jour de match avec ta sélection"}}, m2)
+	await settle(6)
+	check(panneau.detail.visible or panneau.title.visible, "Arrêt de la sélection : motif affiché pour le sélectionneur seul")
 	panneau.dismiss()
 	panneau.queue_free()
 	await settle()
