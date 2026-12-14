@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Retour en club : écran Carrière du sélectionneur seul, candidature et offre
+ok 1 - Retour en club : écran Carrière du sélectionneur seul, candidature et offre
+  ---
+  duration_ms: 831467.172214
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 831767.192829
