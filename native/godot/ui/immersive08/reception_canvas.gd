@@ -569,7 +569,7 @@ static func build(app: Control) -> Control:
 		if message.id == state.selected: current=message; break
 	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + (8.0 if C.dense() else 12.0)
 	# Débuts d'un jeune (maquette B du 14/12/2026) : bandeau pleine largeur au pied, tant que son courrier n'est pas lu.
-	var debut := Debut.courrier(messages, state.marks)
+	var debut := Debut.courrier(app, messages, state.marks)
 	var pied := Debut.HAUTEUR + GAP if not debut.is_empty() else 0.0
 	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top-pied),"InboxMessages")
 	Liste._list(list,app,state,visible,entries,height-top-pied)

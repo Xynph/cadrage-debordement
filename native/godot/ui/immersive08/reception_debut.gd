@@ -15,12 +15,17 @@ const TYPE := "debut_jeune"
 const HAUTEUR := 214.0
 const MOTS := {1: "Convocation", 2: "Titulaire", 3: "Essai"}
 
-## Courrier « débuts » le plus récent encore non lu ({} s'il n'y en a pas).
-static func courrier(messages: Array, marks: Dictionary) -> Dictionary:
+## Le jeune est-il du club actuel (effectif ou centre) ? Un courrier non lu d'un ancien club n'a plus de bandeau.
+static func du_club(app: Control, mail: Dictionary) -> bool:
+	var id := str(mail.get("joueur", ""))
+	return not Commune.trouver(app, id, "squad").is_empty() or not Commune.trouver(app, id, "academy").is_empty()
+
+## Courrier « débuts » le plus récent encore non lu, d'un jeune du club actuel ({} s'il n'y en a pas).
+static func courrier(app: Control, messages: Array, marks: Dictionary) -> Dictionary:
 	var trouve := {}
 	for message: Dictionary in messages:
 		var mail: Dictionary = message.get("club_mail", {})
-		if str(mail.get("type", "")) != TYPE or marks.get(message.id, {}).get("read", false): continue
+		if str(mail.get("type", "")) != TYPE or marks.get(message.id, {}).get("read", false) or not du_club(app, mail): continue
 		if trouve.is_empty() or str(message.id).trim_prefix("mail-").to_int() > str(trouve.id).trim_prefix("mail-").to_int(): trouve = message
 	return trouve
 

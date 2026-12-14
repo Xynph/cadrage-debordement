@@ -55,6 +55,27 @@ func run() -> void:
 	var debuts: Array = app.model.clubLife.memoireJoueurs.debuts
 	check(debuts.size() >= 3, "Journal des débuts dans le modèle")
 	var joueur := str(debuts[0][0])
+	if OS.get_environment("CD_DEBUTS_AUTRE_CLUB") == "1":
+		# Le manager a changé de club avec ses courriers de débuts non lus : le jeune de l'ancien club n'a plus de bandeau,
+		# ni de mention « Formé au club » ; son courrier reste dans la liste.
+		# Modèle d'un autre club (la bascule réelle passe par la fin de saison) : autre nom, le jeune n'est plus ni dans
+		# l'effectif ni au centre ; le courrier non lu reste dans la boîte.
+		app.model.club = {"id": 29, "name": "Autre club"} if not app.model.club is Dictionary else app.model.club.merged({"id": 29, "name": "Autre club"}, true)
+		app.model.squad = app.model.squad.filter(func(x: Variant) -> bool: return str(x.get("id", "")) != joueur)
+		if app.model.get("decisions", {}).get("development", {}).has("academy"):
+			app.model.decisions.development.academy = app.model.decisions.development.academy.filter(func(x: Variant) -> bool: return str(x.get("id", "")) != joueur)
+		check(Commune.trouver(app, joueur).is_empty(), "Le jeune de l'ancien club n'est ni dans l'effectif ni au centre")
+		check(app.model.clubLife.clubMail.mails.any(func(m: Dictionary) -> bool: return str(m.get("type", "")) == "debut_jeune"), "Le courrier de débuts reste dans la boîte")
+		for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+			await taille(t)
+			Reception._state(app).marks.clear()
+			app._reset_reception("")
+			app._navigate("Réception")
+			await settle(20)
+			check(found("InboxDebutBandeau") == null, "%d : aucun bandeau d'un jeune de l'ancien club" % t.x)
+			check(found("DebutDetails") == null and found("DebutNom") == null, "%d : aucune mention « Formé au club »" % t.x)
+			check(found("InboxMessages") != null, "%d : le Courrier s'ouvre" % t.x)
+		finish(); return
 	check(Parcours.moments(app, joueur).size() == 3, "Trois premiers moments connus")
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		var cle := "%d" % t.x

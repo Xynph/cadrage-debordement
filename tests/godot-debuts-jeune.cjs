@@ -45,19 +45,14 @@ function preparer(dossier) {
   } finally { jeu.fermer(); }
 }
 
-test('Débuts d’un jeune : bandeau du Courrier, onglet Parcours, à 1280 et 1920', {
-  skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
-  timeout: 900000,
-}, () => {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-debuts-jeune-'));
-  preparer(profile);
-  const graphique = !!process.env.CD_DEBUTS_CAPTURES;
+function lancer(profile, autreClub) {
+  const graphique = !!process.env.CD_DEBUTS_CAPTURES && !autreClub;
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
     ...(graphique ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless']),
     '--audio-driver', 'Dummy', '--max-fps', '120', '--path', 'native/godot',
     '--script', path.resolve(__dirname, 'godot-debuts-jeune.gd'),
   ], {
-    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile },
+    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile, CD_DEBUTS_AUTRE_CLUB: autreClub ? '1' : '' },
     encoding: 'utf8', windowsHide: true, timeout: 600000,
   });
   const output = (result.stdout || '') + (result.stderr || '');
@@ -66,5 +61,14 @@ test('Débuts d’un jeune : bandeau du Courrier, onglet Parcours, à 1280 et 19
   assert.equal(result.status, 0, output);
   assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);
   assert.match(output, /DEBUTS JEUNE : [1-9][0-9]* contrôles, 0 échec/);
-  fs.rmSync(profile, { recursive: true, force: true });
-});
+}
+
+for (const autreClub of [false, true]) {
+  test(autreClub ? 'Débuts d’un jeune : au nouveau club, aucun bandeau pour un jeune de l’ancien club' : 'Débuts d’un jeune : bandeau du Courrier, onglet Parcours, à 1280 et 1920', {
+    skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
+    timeout: 900000,
+  }, () => {
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-debuts-jeune-'));
+    try { preparer(profile); lancer(profile, autreClub); } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+  });
+}
