@@ -117,7 +117,7 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var largeurs: Array[float] = []
 	var total := 0.0
 	var autre: Variant = f.get("autre")
-	var a_autre := autre is Dictionary and not autre.is_empty()
+	var a_autre: bool = autre is Dictionary and not autre.is_empty()
 	if a_autre:
 		var id_autre := str(autre.get("competitionId", ""))
 		var texte_autre := ("%s · %s" % [World.short_name(id_autre, World.name_for(app.model, id_autre), app.model), str(autre.get("libelle", ""))]).trim_suffix(" · ")
@@ -140,7 +140,7 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	elif not textes.is_empty():
 		x = droite - total
 	for i in textes.size():
-		var est_autre := a_autre and i == 0
+		var est_autre: bool = a_autre and i == 0
 		var p: Dictionary = {"etat": "prochain"} if est_autre else phases[i - (1 if a_autre else 0)]
 		_pastille_texte(card, x, cy, largeurs[i], hauteur_p, textes[i], str(p.get("etat", "avenir")), i == textes.size() - 1 and not est_autre, "OfficeFriseCoupe" if est_autre else "OfficeFrisePhase%d" % (i - (1 if a_autre else 0)))
 		x += largeurs[i] + 4.0
