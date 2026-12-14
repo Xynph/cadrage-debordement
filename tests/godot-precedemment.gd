@@ -179,6 +179,30 @@ func recharger() -> void:
 	await wait_model("snapshot après la reprise")
 	await bureau()
 	check(app.has_meta(Ligne.META_ARMEE) and textes() == avant, "Après un snapshot, la ligne est identique (%s / %s)" % [str(avant), str(textes())])
+	# Une réponse en Réception baisse « N à répondre » ET la ligne : le résultat reste figé, les courriers sont recomptés.
+	if n > 0:
+		var reel_avant: Dictionary = app.model
+		var baisse := false
+		for lettre: Dictionary in load("res://ui/immersive08/office_canvas.gd").messages_essentiels(app).a_faire:
+			var copie: Dictionary = reel_avant.duplicate(true)
+			var boite: Variant = copie.get("clubLife", {}).get("clubMail", {})
+			if not boite is Dictionary: break
+			var mails: Array = (boite.get("mails", []) as Array).filter(func(m: Variant): return not (m is Dictionary and str(m.get("id", "")) == str(lettre.get("id", "")) and str(lettre.get("id", "")) != ""))
+			boite["mails"] = mails
+			app.model = copie
+			if a_repondre() < n:
+				baisse = true
+				break
+		check(baisse, "Un courrier traité fait baisser le compte du Bureau (essai de recompte)")
+		if baisse:
+			var n2 := a_repondre()
+			await bureau()
+			var apres := " | ".join(textes())
+			check(app.has_meta(Ligne.META_ARMEE), "Après une réponse, la ligne est toujours armée")
+			check(n2 == 0 or ("%d courrier" % n2) in apres, "Après une réponse : la ligne dit %d courrier(s), comme « %d à répondre » (« %s »)" % [n2, n2, apres])
+			check(str(attendu.score) in apres, "Après une réponse, le résultat reste figé (« %s »)" % apres)
+		app.model = reel_avant
+		await bureau()
 	# Sélectionneur sans club : pas de ligne.
 	var reel: Dictionary = app.model
 	var selecteur: Dictionary = reel.duplicate(true)
@@ -197,9 +221,11 @@ func recharger() -> void:
 	for nom: String in variantes:
 		var fige: Dictionary = {"dernier": app.model.precedemment.dernier if app.model.precedemment.dernier is Dictionary else {}, "n": 0, "signature": JSON.stringify(app.model.precedemment.dernier), "modeles": modeles, "titre": "Précédemment"}
 		for k: String in variantes[nom]: fige[k] = variantes[nom][k]
+		Ligne.n_force = int(fige.n)
 		Ligne.armer(app, true, str(app.model.meta.calendarToday))
 		app.set_meta(Ligne.META_FIGE, fige)
 		await par_tailles(nom)
+	Ligne.n_force = -1
 	# Retour à la vraie reprise : les courriers de la ligne mènent à la Réception, sans rien bloquer.
 	Ligne.armer(app, true, str(app.model.meta.calendarToday))
 	await bureau()

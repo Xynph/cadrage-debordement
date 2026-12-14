@@ -14,6 +14,8 @@ const VOILE_D := Color("2d2321")
 ## Le texte posé sur sa ligne de base tombe ~3 px réels trop bas quand le corps est relevé au plancher de 12 px (petite
 ## fenêtre, mesuré en ligne) : remonté, seulement dans ce cas (unités).
 const DECAL := 7.0
+## Réservé aux essais de mise en page : impose le nombre de courriers (≥ 0) à la place du compte du Bureau.
+static var n_force := -1
 
 static func decal(u: float) -> float:
 	return DECAL if C.px(u) < C.plancher else 0.0
@@ -37,17 +39,22 @@ static func surveiller(app: Control) -> void:
 	var nouveau_resultat: bool = fige is Dictionary and str(fige.get("signature", "")) != signature
 	if change_de_jour or nouveau_resultat or not app._live().is_empty(): armer(app, false)
 
-## Contenu montré : dernier résultat du moteur et courriers à traiter (le compte du bloc Messages). Vide = rien à montrer.
-## Figé dès qu'il y a quelque chose : « Précédemment » raconte ce qui s'est passé avant la reprise.
+## Contenu montré : dernier résultat du moteur (FIGÉ au premier dessin : « Précédemment » raconte ce qui s'est passé avant la
+## reprise) et courriers à traiter, RECOMPTÉS à chaque dessin avec le bloc Messages du Bureau (« N à répondre » : une réponse
+## en Réception baisse les deux ensemble, rien à 0). Vide = rien à montrer.
 static func figer(app: Control, a_repondre: int) -> Dictionary:
-	if app.has_meta(META_FIGE): return app.get_meta(META_FIGE)
-	var p: Variant = app.model.get("precedemment")
-	if not p is Dictionary: return {}
-	var dernier: Variant = p.get("dernier")
-	var fige := {"dernier": dernier if dernier is Dictionary else {}, "n": a_repondre, "signature": JSON.stringify(dernier), "modeles": p.get("modeles", {}), "titre": str(p.get("titre", ""))}
-	if (fige.dernier as Dictionary).is_empty() and a_repondre <= 0: return {}
-	app.set_meta(META_FIGE, fige)
-	return fige
+	var fige: Dictionary = app.get_meta(META_FIGE) if app.has_meta(META_FIGE) else {}
+	if fige.is_empty():
+		var p: Variant = app.model.get("precedemment")
+		if not p is Dictionary: return {}
+		var dernier: Variant = p.get("dernier")
+		fige = {"dernier": dernier if dernier is Dictionary else {}, "signature": JSON.stringify(dernier), "modeles": p.get("modeles", {}), "titre": str(p.get("titre", ""))}
+		app.set_meta(META_FIGE, fige)
+	var montre := fige.duplicate()
+	var n := n_force if n_force >= 0 else maxi(0, a_repondre)
+	montre["n"] = n
+	if (montre.dernier as Dictionary).is_empty() and n <= 0: return {}
+	return montre
 
 ## Vrai si la ligne peut s'afficher : armée, carrière avec club (un sélectionneur sans club n'a pas de « club d'avant »).
 static func visible(app: Control) -> bool:

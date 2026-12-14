@@ -209,7 +209,9 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var club := lignes_club(app)
 	var club_h := tete_h() + club.size() * pas_club() + 8.0
 	var inf_h := hc - adv_h - GAP - (ent_h + GAP if ent_h > 0.0 else 0.0) - club_h - GAP
-	var inf_min := tete_h() + pas_infirmerie() + 8.0
+	# Au moins un nom ET « +N » quand l'infirmerie est plus longue (la ligne « Précédemment » ne doit pas les faire disparaître) :
+	# le bloc « Le club » perd ses dernières lignes avant.
+	var inf_min := tete_h() + pas_infirmerie() * float(clampi(infirmerie(app.model).size(), 1, 2)) + 8.0
 	if inf_h < inf_min:
 		# Petite fenêtre : le club perd ses dernières lignes entières avant l'infirmerie.
 		var manque := inf_min - inf_h
