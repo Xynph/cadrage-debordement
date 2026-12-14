@@ -281,7 +281,16 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 		func(v: String): regler.call("continue_rythme", v))
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
 	blessures.name = "PreferencesContinueBlessures"
-	majs.append(func(): blessures.visible = str(profile.data.get("continue_rythme", "equilibre")) == "equilibre")
+	# Place réservée quand la rangée se masque : la rangée « Rythme » ne bouge pas (colonne centrée).
+	var reserve := Control.new()
+	reserve.name = "PreferencesContinueReserve"
+	reserve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(reserve)
+	majs.append(func():
+		var visible_ := str(profile.data.get("continue_rythme", "equilibre")) == "equilibre"
+		blessures.visible = visible_
+		reserve.visible = not visible_
+		if not visible_: reserve.custom_minimum_size = blessures.get_combined_minimum_size())
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,
 		func() -> String: return str(profile.data.get("continue_injuries", "titulaires")),
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide

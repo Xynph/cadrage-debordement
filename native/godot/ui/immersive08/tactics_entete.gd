@@ -136,7 +136,9 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 	if valide:
 		etat = _pastille(page, x, y, "Valide", "check", "TacticsValidity", Pieces.VERT, rappels.get("valide", func(): _focus(app, "TacticsValidate")))
 	else:
-		etat = _pastille(page, x, y, "Incomplète", "warning", "TacticsValidity", Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), "\n".join(erreurs))
+		# Réglage « Le staff fait la composition » : il complétera la feuille au coup d'envoi, ce n'est pas une alerte (bleu, sans triangle).
+		var staff := str(app.model.get("meta", {}).get("feuilleMode", "")) == "staff"
+		etat = _pastille(page, x, y, "Incomplète", "flag" if staff else "warning", "TacticsValidity", Pieces.BLEU if staff else Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), "\n".join(erreurs))
 		var lien := (etat[0] as Control).get_node_or_null("TacticsValidityLien")
 		if lien != null: lien.name = "TacticsCorriger"
 	x += float(etat[1]) + 10
