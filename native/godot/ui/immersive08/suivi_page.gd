@@ -316,6 +316,6 @@ func _barre() -> void:
 		var texte: String = a[0]
 		var larg := Pastille.largeur(texte, false) + 20
 		x -= larg
-		var p := Pastille.creer(barre, x + larg, 33, texte, "", a[1], Charte.IVOIRE if not a[2] else Charte.ENCRE, a[3], false, true, true)
+		var p := Pastille.creer(barre, x + larg, 33, texte, "", a[1], Charte.DORE if a[2] else Charte.IVOIRE, a[3], false, true, true)
 		p.name = a[1]
 		x -= 12.0
