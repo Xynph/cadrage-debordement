@@ -94,6 +94,8 @@ func executer() -> void:
 	app._command("suivi_epingler", {"playerId": notre, "categorie": "a_vendre"}); await attendre_moteur()
 	for id: String in autres:
 		app._command("suivi_epingler", {"playerId": id, "categorie": "cibles"}); await attendre_moteur()
+	var suivis: Array = app.model.clubLife.listeSuivi.get("rows", [])
+	print("SUIVIS ", JSON.stringify(suivis.map(func(r): return [r.get("id"), r.get("name"), r.get("available"), r.get("categorie")])), " AUTRES ", autres)
 	for t: Vector2i in TAILLES:
 		var cle := cle_de(t)
 		etape("taille " + cle)
