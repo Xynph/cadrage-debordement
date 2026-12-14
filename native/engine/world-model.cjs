@@ -146,7 +146,34 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   }
   return league;
  }
+ // Certitudes de classement (14/12/2026) : « Qualifié », « Maintenu », « Non qualifié », « Relégué » quand c'est
+ // mathématiquement acquis (classement-certitudes.cjs), rien sinon. Projection seulement : aucun état, rien dans la
+ // sauvegarde. Compétitions couvertes : championnats à zones publiées (Top 14, Pro D2, PREM, URC, Nationale, Champ) et
+ // poules d'Europe (« Qualifié » aux trois premières places de la poule, seule certitude : les rangs 4 à 6 dépendent des
+ // autres poules). Les autres (Super Rugby, Japon) ne sont pas vérifiées : aucune ligne n'est annotée.
+ const CERT_CHAMPIONNATS=['elite','accession','prem','urc','nationale','champ'],CERT_POULES=['champions','challenge'];
+ let certJoues=null;
+ function withCertitudes(league){
+  for(const row of league.rows)row.certitude=null;
+  if(typeof CDClassementCertitudes==='undefined')return league;
+  const poule=CERT_POULES.includes(league.id);
+  if(!poule&&!CERT_CHAMPIONNATS.includes(league.id))return league;
+  try{
+   if(!certJoues)certJoues={ids:new Set(S.history.filter(r=>r.season===S.season).map(r=>r.fixtureId))};
+   const phase=poule?'pool':'league',ouverts=S.worldMode.fixtures.filter(f=>f.competitionId===league.id&&f.phase===phase&&!certJoues.ids.has(f.id));
+   const groupes=poule?league.pools.map(p=>p.rows):[league.rows];
+   for(const rows of groupes){
+    if(!rows.length||rows.some(r=>!Number.isInteger(r.rank)||r.rank<1))continue;
+    const membres=new Set(rows.map(r=>r.id)),restants=ouverts.filter(f=>membres.has(f.homeId)&&membres.has(f.awayId)).map(f=>({homeId:f.homeId,awayId:f.awayId}));
+    const zones=poule?[{id:'phase-finale',nature:'qualification',entree:3,sortie:rows.length,principale:true}]:CDClassementCertitudes.zonesDepuisCarte(zoneData()?.competitions[league.id]?.zones||[],rows.length);
+    const mots=CDClassementCertitudes.pourClassement({lignes:rows.map(r=>({clubId:r.id,points:r.points,rang:r.rank,egaliteOuverte:!!r.unresolvedTie})),restants,zones});
+    for(const r of rows)r.certitude=mots.get(r.id)??null;
+   }
+  }catch{for(const row of league.rows)row.certitude=null;}
+  return league;
+ }
  return function project(){
+  certJoues=null;
   const m=base(),old=CDWorldEditions.forMode('world').registry,pacific=CDWorldEditions.forMode('world-pacific')?.registry,japan=CDWorldEditions.forMode('world-japan')?.registry,nationale=CDWorldEditions.forMode('world-nationale')?.registry,champ=CDWorldEditions.forMode('world-champ')?.registry;
   m.meta.legacyCatalogue=m.meta.catalogue;m.meta.legacyDatabase={...m.meta.database,startingPlayerCount:startingCount(CDCommonRosters)};m.meta.worldDatabase=database(old);
   m.meta.worldCatalogue=catalogue(old);m.meta.availableModes=['fiction','france','common','world'];
@@ -200,7 +227,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
    const first=openingFixtures.get(league.id);
    league.openingDate=first?.date??null;
    league.openingKickoffLocal=first?.kickoffLocal??null;
-   withZones(league);
+   withZones(league);withCertitudes(league);
    league.bracket=CDWorldPhases.tableau(W.phaseSpec(S,league.id),S.club);
    // Clubs du tableau absents de ce classement (barrages entre divisions, reversés de coupe).
    const cites=[...league.bracket.stages.flatMap(t=>t.matches.flatMap(x=>x.sides)),...league.bracket.ties.flatMap(t=>[t.home,t.away])];
