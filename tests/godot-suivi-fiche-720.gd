@@ -108,6 +108,8 @@ func executer() -> void:
 		await capturer("suivi", t)
 		# Fiche d'un joueur à nous, ouverte depuis le Suivi : retour au Suivi par « Retour » et par Échap.
 		for pour in [[notre, "nous"], [autres[0], "autre"]]:
+			if app.route != "Suivi":
+				app._navigate("Suivi"); await poser(20)
 			var ligne := ligne_suivi(str(pour[0]))
 			verifier(ligne != null, cle + " : ligne du Suivi " + str(pour[1]))
 			if ligne == null: continue
