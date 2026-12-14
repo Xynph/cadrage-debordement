@@ -27,7 +27,7 @@ func run() -> void:
 	var deadline := Time.get_ticks_msec() + 20000
 	while (app.model.is_empty() or app.waiting) and Time.get_ticks_msec() < deadline: await process_frame
 	app.timer.stop()
-	await ask("new_career",{"mode":"world","club":0})
+	await ask("new_career",{"mode":"world-champ","club":29,"start":"premiers-clubs"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await ask("export")
 	var saved: String = app.model.meta.exportText
