@@ -17,6 +17,10 @@ const MOTS := {1: "Convocation", 2: "Titulaire", 3: "Essai"}
 
 ## Le jeune est-il du club actuel (effectif ou centre) ? Un courrier non lu d'un ancien club n'a plus de bandeau.
 static func du_club(app: Control, mail: Dictionary) -> bool:
+	# Courrier estampillé du club du manager au moment de l'annonce : un autre club (jeune recruté depuis) = pas formé ici.
+	var annonce: Variant = mail.get("debut", {}).get("club")
+	var actuel: Variant = app.model.get("club", {}).get("id")
+	if annonce != null and actuel != null and int(annonce) != int(actuel): return false
 	var id := str(mail.get("joueur", ""))
 	return not Commune.trouver(app, id, "squad").is_empty() or not Commune.trouver(app, id, "academy").is_empty()
 

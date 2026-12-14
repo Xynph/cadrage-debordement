@@ -61,6 +61,7 @@ func run() -> void:
 		# Modèle d'un autre club (la bascule réelle passe par la fin de saison) : autre nom, le jeune n'est plus ni dans
 		# l'effectif ni au centre ; le courrier non lu reste dans la boîte.
 		app.model.club = {"id": 29, "name": "Autre club"} if not app.model.club is Dictionary else app.model.club.merged({"id": 29, "name": "Autre club"}, true)
+		var vrai_joueur: Dictionary = Commune.trouver(app, joueur).get("joueur", {}).duplicate(true)
 		app.model.squad = app.model.squad.filter(func(x: Variant) -> bool: return str(x.get("id", "")) != joueur)
 		if app.model.get("decisions", {}).get("development", {}).has("academy"):
 			app.model.decisions.development.academy = app.model.decisions.development.academy.filter(func(x: Variant) -> bool: return str(x.get("id", "")) != joueur)
@@ -75,6 +76,23 @@ func run() -> void:
 			check(found("InboxDebutBandeau") == null, "%d : aucun bandeau d'un jeune de l'ancien club" % t.x)
 			check(found("DebutDetails") == null and found("DebutNom") == null, "%d : aucune mention « Formé au club »" % t.x)
 			check(found("InboxMessages") != null, "%d : le Courrier s'ouvre" % t.x)
+			# Courrier de l'ancien jeune ouvert : « Ouvrir · Parcours du joueur » n'est plus proposé (il ne ferait rien).
+			var mails_debuts: Array = app.model.clubLife.clubMail.mails.filter(func(m: Dictionary) -> bool: return str(m.get("type", "")) == "debut_jeune")
+			Reception._state(app).selected = str(mails_debuts[0].id)
+			app._reset_reception(str(mails_debuts[0].id))
+			app._navigate("Réception")
+			await settle(20)
+			check(found("InboxClubMailOpen") == null, "%d : pas de lien « Parcours du joueur » pour un jeune parti" % t.x)
+		# Le nouveau club recrute ce jeune avant lecture du courrier : il n'y a pas été formé, le bandeau ne revient pas.
+		app.model.squad.append(vrai_joueur)
+		check(not Commune.trouver(app, joueur).is_empty(), "Le jeune recruté est dans l'effectif du nouveau club")
+		for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+			await taille(t)
+			Reception._state(app).marks.clear()
+			app._reset_reception("")
+			app._navigate("Réception")
+			await settle(20)
+			check(found("InboxDebutBandeau") == null, "%d : jeune recruté, pas de bandeau « Formé au club »" % t.x)
 		finish(); return
 	check(Parcours.moments(app, joueur).size() == 3, "Trois premiers moments connus")
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:

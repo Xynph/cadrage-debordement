@@ -1428,7 +1428,7 @@ function factory() {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-          ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age } } : {}),
+          ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
@@ -1686,7 +1686,7 @@ function factory() {
       if (!fiche) continue;
       for (const x of lignes) st.sent['debut:' + x[0] + ':' + x[1]] = d;
       st.mails.push({ id: 'mail-' + (++st.seq), type: 'debut_jeune', date: d, f: hash('debut:' + e[0] + ':' + e[1]) % TYPES.debut_jeune.formulations.length,
-        vars: sanitize({ joueur: fiche[1], moment: MOMENTS_DEBUT[e[1]], genre: e[1], poste: fiche[2] ?? '', age: fiche[3] ?? '',
+        vars: sanitize({ joueur: fiche[1], moment: MOMENTS_DEBUT[e[1]], genre: e[1], poste: fiche[2] ?? '', age: fiche[3] ?? '', club: s.club,
           detail: [e[1] === 3 && e[4] !== null ? e[4] + 'e minute' : null, e[5] + '-' + e[6], s.clubs?.[e[7]]?.name ? 'face à ' + s.clubs[e[7]].name : null].filter(Boolean).join(' · ') }),
         player: e[0], status: 'info', choice: null });
       ecrit = true;
