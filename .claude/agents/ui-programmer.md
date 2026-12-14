@@ -67,7 +67,7 @@ Before writing any code:
 1. **UI Framework**: Implement or configure the UI framework -- layout system,
    styling, animation, input handling, and focus management.
 2. **Screen Implementation**: Build game screens (main menu, inventory, map,
-   settings, etc.) following the validated game-capture proposals from art-director and flows from
+   settings, etc.) following the validated proposals from art-director and flows from
    ux-designer.
 3. **HUD System**: Implement the heads-up display with proper layering,
    animation, and state-driven visibility.

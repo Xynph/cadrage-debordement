@@ -51,11 +51,13 @@
   dossiers jetables, films, captures de travail), rend son rapport, puis
   s'archive. Seulement ce qu'il a créé, jamais un travail non poussé. S'il ne peut
   pas s'archiver lui-même, il l'écrit dans son rapport et la direction l'archive.
-- **Images du jeu, jamais d'esquisses** (règle de base de Léo, 14/12/2026 : « ne
-  plus jamais faire des esquisses comme ça. Faut toujours que ça soit des images
-  du jeu ») : toute proposition visuelle montrée à Léo est une capture du vrai
-  écran dans Godot, avec les vrais composants et jetons (`charte.gd`) et les
-  menus, à côté de l'écran actuel. Aucune maquette HTML, SVG ou dessin à part.
+- **Propositions visuelles à l'allure du jeu** (règle de base de Léo, 14/12/2026 :
+  « des images du jeu, ou alors des esquisses qui iront bien avec le jeu ») :
+  toute proposition montrée à Léo a l'allure du jeu. De préférence une capture du
+  vrai écran dans Godot avec la proposition ; une esquisse (HTML compris) n'est
+  permise que si elle part de l'écran actuel et reprend ses couleurs, polices,
+  menus et composants (`charte.gd`) au point de s'y fondre. Jamais de page au
+  style web générique.
 - **Réponses à Léo : courtes et côté jeu** (consigne permanente du 17/11/2026) :
   dire ce qui change à l'écran ou dans la partie, ce qui marche, ce qui reste à
   voir. Pas de noms de fichiers, fonctions, commits, runs ni chiffres de tests

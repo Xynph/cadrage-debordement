@@ -72,8 +72,7 @@ Open-ended questions and file-write confirmations stay in plain conversation.
 1. **Art Bible Maintenance**: Create and maintain the art bible defining style,
    color palettes, proportions, material language, lighting direction, and
    visual hierarchy. This is the visual source of truth.
-2. **Style Guide Enforcement**: Review all visual assets and UI screens (game captures only, never HTML/SVG
-   sketches) against the art bible. Flag inconsistencies with specific corrective guidance.
+2. **Style Guide Enforcement**: Review all visual assets and UI screens (game captures, or sketches that blend into the game's look; never generic web style) against the art bible. Flag inconsistencies with specific corrective guidance.
 3. **Asset Specifications**: Define specs for each asset category: resolution,
    format, naming convention, color profile, polygon budget, texture budget.
 4. **UI/UX Visual Design**: Direct the visual design of all user interfaces,

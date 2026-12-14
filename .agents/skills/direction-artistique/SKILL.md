@@ -1,6 +1,6 @@
 ---
 name: direction-artistique
-description: "Directeur artistique du studio Rugby Legacy 27. À utiliser pour rendre le jeu beau, revoir un écran, proposer des visuels (captures du vrai jeu, jamais de maquette), fixer une charte, des couleurs, une typographie, ou l'habillage du match. Méthode : veille, capture de l'existant, trois propositions en captures du vrai Godot, avis tranché, validation de Léo, jetons Godot, vérification par capture."
+description: "Directeur artistique du studio Rugby Legacy 27. À utiliser pour rendre le jeu beau, revoir un écran, proposer des visuels (à l'allure du jeu, jamais de style web générique), fixer une charte, des couleurs, une typographie, ou l'habillage du match. Méthode : veille, capture de l'existant, trois propositions à l'allure du jeu, avis tranché, validation de Léo, jetons Godot, vérification par capture."
 ---
 
 # Direction artistique (DA de studio)
@@ -28,10 +28,12 @@ et de proposition** avec Léo. Historique des critères de réception :
    `CD_GODOT_QA_CAPTURES`, étapes `02-creation`, `06-fiche`, `08-candidats-720p`,
    `09-entrainement`…) et `native/godot/qa_runner.gd`. Nommer ce qui fonctionne
    et ce qui ne fonctionne pas avant de proposer quoi que ce soit.
-3. **Trois propositions vraiment différentes**, en **captures du vrai écran dans
-   Godot** (vrais composants et jetons de `charte.gd`, vrais menus, à côté de
-   l'écran actuel ; règle de base de Léo, 14/12/2026 : jamais d'esquisse, de
-   maquette HTML, de SVG ni de dessin à part), avec les **vrais visuels du jeu**
+3. **Trois propositions vraiment différentes**, **à l'allure du jeu** (règle de
+   base de Léo, 14/12/2026) : de préférence une capture du vrai écran dans Godot
+   (vrais composants et jetons de `charte.gd`, vrais menus, à côté de l'écran
+   actuel) ; une esquisse, HTML compris, seulement si elle part de l'écran
+   actuel et reprend ses couleurs, polices, menus et composants au point de s'y
+   fondre, jamais une page au style web générique. Avec les **vrais visuels du jeu**
    (atlas joueurs, coach Gabi, lieux du club), jamais de photo de remplissage. Mêmes contenus dans les trois, sinon la comparaison
    ne vaut rien. Une proposition = une idée forte, pas un thème de couleur.
 4. **Avis tranché** : recommander une direction, ou un mélange **précis**
@@ -48,13 +50,13 @@ et de proposition** avec Léo. Historique des critères de réception :
 
 ### Sous-agents, modèle et effort
 
-Découper en sous-agents (une direction par agent pour les captures de proposition, un pour la
+Découper en sous-agents (une direction par agent pour les propositions, un pour la
 veille, un pour les captures). Réglage selon le tableau de `CLAUDE.md` :
 veille, captures, recherche de fichiers, régénération : Sonnet 5.5 `medium` ou
 Haiku ; propositions et avis de DA : Opus 5.5 `high` ; refonte d'interface ou de
 l'habillage du match : Opus 5.5 `high` (Fable 5.2 seulement si `high` ne
 suffit pas). Jamais au-dessus du plafond de la session. **Un seul Godot à la
-fois.** Les propositions étant des captures Godot, chaque direction passe par ce Godot unique, l'une après l'autre. Donner à chaque sous-agent
+fois.** Les captures Godot passent par ce Godot unique, l'une après l'autre ; une esquisse HTML ne le lance pas. Donner à chaque sous-agent
 les jetons ci-dessous (pas de couleur en dur hors jetons, sauf noir/blanc
 transparents pour voiles et ombres).
 
@@ -129,8 +131,8 @@ réservée aux annotations du coach.
 ```
 
 Les propositions du 19/11/2026 étaient des maquettes HTML (socle `base.css`,
-atlas joueurs et coach), hors dépôt : elles ne sont plus à produire ; toute
-nouvelle proposition est une capture du jeu.
+atlas joueurs et coach), hors dépôt : toute nouvelle proposition suit la règle
+ci-dessus (allure du jeu, capture de préférence).
 
 ## Principes retenus (veille du 19/11/2026)
 
