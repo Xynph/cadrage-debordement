@@ -248,7 +248,7 @@ func _sync_choices() -> void:
 	for index in _season.item_count:
 		if int(_season.get_item_metadata(index)) == int(state.season): _season.select(index)
 	_select_text(_status_choice, str(state.status), "Contrats : tous")
-	_select_text(_precision_choice, str(state.precision), "Échéance : toutes")
+	_select_text(_precision_choice, str(state.precision), "Échéances")
 	_select_text(_position, str(state.position), "Tous les postes")
 
 func _select_text(choice: OptionButton, value: String, first: String) -> void:

@@ -208,6 +208,9 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 		var entete := D.text(parent, x, origine.y + titre, str(group[0]).to_upper(), titre, Charte.IVOIRE, 700, colonne - (100.0 if mot_moy else 40.0))
 		entete.name = prefixe.trim_suffix("_") + "Famille" + str(i)
 		entete.tooltip_text = str(group[0])
+		# Colonne trop étroite (mini-fiche en 1280 × 720) : le mot clé de la famille, jamais un titre coupé.
+		if C.dense() and PlayerAttributes.TITRES_COURTS.has(group[0]) and entete.get_theme_font("font").get_string_size(entete.text, HORIZONTAL_ALIGNMENT_LEFT, -1, entete.get_theme_font_size("font_size")).x > entete.size.x:
+			entete.text = str(PlayerAttributes.TITRES_COURTS[group[0]]).to_upper()
 		var moyenne: Variant = moyenne_famille(values, group[1])
 		if moyenne != null:
 			if mot_moy: D.text(parent, x + colonne - 38, origine.y + titre, "moy.", titre - 3, Charte.IVOIRE_2, 500, 56, HORIZONTAL_ALIGNMENT_RIGHT)
