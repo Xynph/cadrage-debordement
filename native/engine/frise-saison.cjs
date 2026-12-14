@@ -6,7 +6,7 @@
 //   { journees:[{n, date, etat:'V'|'N'|'D'|'joue'|'prochain'|'avenir', adversaire, lieu}],
 //     prochain:{libelle, journee, competitionId, enLigue, adversaire, lieu, date, heure}|null, autre:{competitionId, libelle, court, date, memeLigue}|null,
 //     amical:true quand le prochain match du club est un amical (aucune pastille cernée),
-//     phases:[{cle, libelle, date, etat:'joue'|'prochain'|'courant'|'avenir'|'hors'}],
+//     phases:[{cle, libelle, date, etat:'joue'|'perdu'|'prochain'|'courant'|'avenir'|'hors'}],
 //     mercato:{ouvert, date}|null, contrats:{date, nombre} }
 const VENTE = require('./vente-joueurs.json');
 
@@ -23,9 +23,9 @@ const MOTS = {
 };
 // Forme courte pour la pastille de la frise (« Coupe Accession · Huitième ») : le texte n'est jamais rétréci ni coupé.
 const COURT = {
-  barrage: 'Barrage', elimination: 'Barrage', promotion: 'Barrage', 'third-place': 'Petite finale', r16: 'Huitième', 'round-of-16': 'Huitième',
+  barrage: 'Barrage', elimination: 'Barrage', promotion: 'Barrage aller-retour', 'third-place': 'Petite finale', r16: 'Huitième', 'round-of-16': 'Huitième',
   quarter: 'Quart', 'quarter-final': 'Quart', semi: 'Demi', 'semi-final': 'Demi', final: 'Finale', 'bronze-final': 'Petite finale',
-  placement: 'Classement', access: 'Accession', relegation: 'Maintien', 'relegation-playoff': 'Maintien', maintien: 'Maintien',
+  placement: 'Classement', access: 'Barrage d’accession', relegation: 'Maintien', 'relegation-playoff': 'Maintien', maintien: 'Maintien',
 };
 const CODE = /^[a-z0-9-]+$/;
 
@@ -110,8 +110,8 @@ function phases(model, own, ligueFinie, suivante, nos) {
     let etat = hors ? 'hors' : joue ? 'joue' : 'avenir';
     if (!hors && mes.some(f => f.played)) {
       etat = 'joue';
-      // Battu dans cette phase : toutes les suivantes sont hors de portée, celle-ci reste « jouée ».
-      if (mes.some(f => f.played && perdu(f, own))) hors = true;
+      // Battu dans cette phase : elle prend l'aspect d'une défaite (« perdu »), toutes les suivantes sont hors de portée.
+      if (mes.some(f => f.played && perdu(f, own))) { etat = 'perdu'; hors = true; }
     } else if (!hors && !joue && ligueFinie && !courant) { etat = 'courant'; courant = true; }
     // Le prochain match du club est dans cette phase de sa ligue : c'est elle qui est cernée.
     if (etat !== 'hors' && !joue && suivante && suivante.competitionId === model.meta?.leagueId && PHASES[suivante.phase] === libelle) etat = 'prochain';

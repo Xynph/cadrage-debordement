@@ -118,10 +118,10 @@ test('club battu en phase finale : la phase perdue reste jouée, toutes les suiv
   const moi = club(7, 'TRC');
   m.calendar.push(match(26, '2027-06-05', moi, club(3, 'PAU'), { phase: 'barrage', competitionId: 'elite', played: true, score: [24, 20], winner: 7 }));
   m.calendar.push(match(27, '2027-06-12', club(2, 'LAR'), moi, { phase: 'semi', competitionId: 'elite', played: true, score: [30, 29], winner: 2 }));
-  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'joue', 'hors']);
+  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'perdu', 'hors']);
   // Tirs au but : score égal, le vainqueur nommé par le moteur fait foi.
   m.calendar[m.calendar.length - 1].score = [22, 22];
-  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'joue', 'hors']);
+  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'perdu', 'hors']);
   m.calendar[m.calendar.length - 1].winner = 7;
   assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'joue', 'courant']);
 });
@@ -154,13 +154,13 @@ test('amical à venir : aucune pastille cernée ; dès que le prochain match est
   assert.equal(F.build(m).amical, false);
 });
 
-test('pastille de coupe : forme courte pour chaque tour, jamais plus de 13 caractères ni un code interne', () => {
+test('pastille de coupe : forme courte pour chaque tour, jamais plus de 20 caractères ni un code interne', () => {
   const codes = ['pool', 'barrage', 'elimination', 'promotion', 'third-place', 'r16', 'round-of-16', 'quarter', 'quarter-final', 'semi', 'semi-final', 'final', 'bronze-final', 'placement', 'access', 'relegation', 'maintien'];
   for (const phase of codes) {
     const m = modele();
     m.calendar = [coupe(2, '2027-04-03', phase)];
     const { autre } = F.build(m);
-    assert.ok(autre.court.length > 0 && autre.court.length <= 13, phase + ' : « ' + autre.court + ' »');
+    assert.ok(autre.court.length > 0 && autre.court.length <= 20, phase + ' : « ' + autre.court + ' »');
     assert.doesNotMatch(autre.court, /^[a-z0-9-]+$/, phase);
   }
 });
@@ -173,6 +173,22 @@ test('barrage d’accession : la compétition se nomme seule, sans étape en dou
     assert.equal(f.autre.competitionId, competitionId);
     assert.equal(f.autre.court, '');
     assert.ok(f.prochain.libelle, 'le côté gauche garde son étape');
+  }
+});
+
+test('quart, demi ou finale perdus : la phase prend l’aspect d’une défaite, les suivantes sont hors', () => {
+  const ordre = ['quarter', 'semi', 'final'];
+  for (let perdue = 0; perdue < ordre.length; perdue++) {
+    const m = modele();
+    m.calendar.forEach(f => { f.played = true; f.score = [10, 3]; });
+    m.leagues[0].bracket = { basis: 'qualified', seeds: [7, 1, 2, 3, 4, 5, 6, 8], stages: ordre.map((phase, i) => ({ phase, matches: [{ date: '2027-06-0' + (i + 1), played: i <= perdue }] })) };
+    const moi = club(7, 'TRC');
+    ordre.slice(0, perdue + 1).forEach((phase, i) => {
+      const gagne = i < perdue;
+      m.calendar.push(match(30 + i, '2027-06-0' + (i + 1), moi, club(3, 'PAU'), { phase, competitionId: 'elite', played: true, score: gagne ? [20, 10] : [10, 20], winner: gagne ? 7 : 3 }));
+    });
+    const attendu = ordre.map((_, i) => i < perdue ? 'joue' : i === perdue ? 'perdu' : 'hors');
+    assert.deepEqual(F.build(m).phases.map(p => p.etat), attendu, 'perdu en ' + ordre[perdue]);
   }
 });
 

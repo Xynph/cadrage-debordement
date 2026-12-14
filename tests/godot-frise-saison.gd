@@ -192,6 +192,10 @@ func run() -> void:
 						root.size = taille
 						await settle()
 						await controles("tour %s %s %dx%d" % [competition, tour[0], taille.x, taille.y], false)
+						if competition == "access" and str(tour[0]).is_empty():
+							var textes_pastille: Array[String] = []
+							for l: Node in page().find_child("OfficeFrise", true, false).find_children("*", "Label", true, false): textes_pastille.append((l as Label).text)
+							check("Barrage d’accession" in textes_pastille, "barrage d'accession nommé en entier, sans « Barrage » court (%s)" % str(textes_pastille.slice(-6)))
 			root.size = Vector2i(1920, 1080)
 			app.model = reel
 			await settle()

@@ -57,13 +57,15 @@ static func _pastille_journee(card: Control, x: float, cy: float, w: float, h: f
 
 ## Pastille à texte (phase finale, coupe) : `prochain` = cernée de crème, comme la journée à venir.
 static func _pastille_texte(card: Control, x: float, cy: float, w: float, h: float, texte: String, etat: String, fin: bool, nom: String) -> void:
-	var vert := (fin and etat != "hors") or etat == "joue"
+	var vert := (fin and etat != "hors" and etat != "perdu") or etat == "joue"
 	var fond := Charte.VOILE_VERT if vert else Charte.PANNEAU_3
 	var couleur := Charte.VERT_CLAIR if vert else Charte.GRIS_VERT
 	var bord := Color.TRANSPARENT
 	match etat:
 		"prochain": fond = Charte.SELECTION; couleur = Charte.IVOIRE; bord = Charte.IVOIRE
 		"courant": couleur = Charte.IVOIRE
+		# Phase perdue : même aspect qu'une journée perdue (jetons existants).
+		"perdu": fond = VOILE_D; couleur = Charte.PERTE
 		"hors": couleur = Charte.IVOIRE_3
 	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(3, C.px(12)), bord)
 	plaque.name = nom
@@ -128,7 +130,9 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	if autre is Dictionary and not autre.is_empty():
 		var id_autre := str(autre.get("competitionId", ""))
 		var etape_autre := str(autre.get("court", autre.get("libelle", "")))
-		var texte_autre := etape_autre if bool(autre.get("memeLigue", false)) else ("%s · %s" % [_nom_competition(app.model, id_autre), etape_autre]).trim_suffix(" · ")
+		# Compétition qui est elle-même un barrage (étape vide) : son nom entier (« Barrage d’accession »), jamais le « Barrage » court
+		# qu'on confondrait avec les « Barrages » de la ligue.
+		var texte_autre := etape_autre if bool(autre.get("memeLigue", false)) else (World.name_for(app.model, id_autre) if etape_autre.is_empty() else "%s · %s" % [_nom_competition(app.model, id_autre), etape_autre])
 		# Avant la première phase de la ligue qui tombe après cette rencontre, sinon après toutes (ordre du temps).
 		var rang := elements.size()
 		for i in phases.size():
