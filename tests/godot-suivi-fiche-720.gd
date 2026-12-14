@@ -186,7 +186,8 @@ func controler_dossier(cle: String) -> void:
 		for l: Node in tabs.get_tab_control(i).find_children("*", "Label", true, false):
 			var texte := (l as Label).text.strip_edges()
 			if not (l as Label).is_visible_in_tree() or texte.is_empty(): continue
-			var phrase := texte.ends_with(".") and texte.split(" ", false).size() >= 4
+			# « /sem. » est l'abréviation d'une période, pas la fin d'une phrase.
+			var phrase := texte.ends_with(".") and not texte.ends_with("/sem.") and texte.split(" ", false).size() >= 4
 			verifier(not phrase and not texte.contains(". ") and not texte.contains("propose-lui"), "%s : onglet %s, phrase explicative « %s »" % [cle, tabs.get_tab_title(i), texte.left(60)])
 
 ## Fil d'Ariane d'une fiche : le dernier morceau tient dans son bouton, sans points de suspension.
