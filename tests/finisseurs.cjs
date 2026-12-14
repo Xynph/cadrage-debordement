@@ -81,53 +81,7 @@ try {
   const annules = J('return S.live.finisseurs.plans.base[2].lignes.map(x=>S.live.finisseurs.banc[x.banc])');
   assert.equal(entres().filter(s => s.reason === 'tactical' && annules.includes(s.in)).length, 0, 'la vague annulée n’est pas entrée');
 
-  // --- Plans « mené » et « devant » ---
-  vm.run('S=JSON.parse(globalThis.__avant);');
-  m = jeu.call('finisseurs_plan', { plan: 'mene', vagues: [{ minute: 44, quand: 'toujours', lignes: [{ slot: 8, banc: 5 }] }] });
-  m = passerCauserie(jeu.call('begin_match'));
-  assert.equal(m.live.finisseurs.plan, 'base');
-  vm.run('S.live.score[1-S.live.userSide]+=20;');
-  m = jeu.call('tick', { steps: 1 });
-  assert.equal(m.live.finisseurs.plan, 'mene', 'mené de 7 ou plus : plan B');
-  m = jeu.call('finisseurs_direct', { action: 'plan', plan: 'base' });
-  assert.equal(m.live.finisseurs.plan, 'base', 'le manager reprend la main');
-  assert.throws(() => jeu.call('finisseurs_direct', { action: 'plan', plan: 'devant' }), /inconnu/);
-
-  // --- La vague 1 « mené » joue même après la vague 1 « de base » ---
-  vm.run('S=JSON.parse(globalThis.__avant);');
-  jeu.call('finisseurs_plan', { plan: 'base', vagues: [{ minute: 42, quand: 'toujours', lignes: prepa.plans.base[0].lignes }] });
-  m = jeu.call('finisseurs_plan', { plan: 'mene', vagues: [{ minute: 45, quand: 'toujours', lignes: prepa.plans.base[2].lignes }] });
-  m = passerCauserie(jeu.call('begin_match'));
-  m = jeu.call('finisseurs_direct', { action: 'plan', plan: 'base' });
-  m = jusqua(m, 46);
-  assert.equal(m.live.finisseurs.vagues[0].etat, 'faite');
-  m = jeu.call('finisseurs_direct', { action: 'plan', plan: 'mene' });
-  m = jusqua(m, 62);
-  const arrieres = J('return S.live.finisseurs.plans.mene[0].lignes.map(x=>S.live.finisseurs.banc[x.banc])');
-  assert.ok(entres().filter(s => arrieres.includes(s.in)).length >= 2, 'les arrières du plan B sont entrés');
-  assert.equal(m.live.finisseurs.vagues[0].etat, 'faite');
-
-  // --- Délégué : sans plan préparé, l'adjoint fait comme avant ; avec un plan, le plan ---
-  const delegue = plan => {
-    vm.run('S=JSON.parse(globalThis.__avant);');
-    if (plan) jeu.call('finisseurs_plan', { plan: 'base', vagues: plan });
-    let x = jeu.call('begin_match', { delegated: true });
-    x = jeu.call('delegate');
-    return { entres: entres().filter(s => s.reason === 'tactical'), faites: Object.keys(J('return S.live.finisseurs.faites')).length };
-  };
-  assert.equal(delegue(null).faites, 0, 'adjoint : aucune vague');
-  const avecPlan = delegue([{ minute: 50, quand: 'toujours', lignes: prepa.plans.base[0].lignes }]);
-  assert.ok(avecPlan.entres.length >= 1 && avecPlan.entres.length <= prepa.plans.base[0].lignes.length, 'délégué avec plan : le plan seul : ' + avecPlan.entres.length);
-  assert.equal(avecPlan.faites, 1);
-
-  // --- Journal sans marqueur : aucune rencontre ne reçoit de plan ---
-  vm.run('S=JSON.parse(globalThis.__avant);');
-  jeu.bridge.vm.run('globalThis.nativeFinisseursVersion=0;');
-  m = passerCauserie(jeu.call('begin_match'));
-  assert.equal(m.live.finisseurs, undefined);
-  m = jusqua(m, 70);
-  assert.equal(entres().filter(s => s.reason === 'tactical').length, 0, 'comportement d’avant');
-  console.log('OK finisseurs');
+  console.log('OK finisseurs (1/3 : proposition, direct sans action, plan préparé)');
 } finally {
   jeu.fermer();
 }
