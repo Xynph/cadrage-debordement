@@ -1,0 +1,12 @@
+== suites (1) (code 1)
+FAIL: Entrée mentorat dans vraie route Staff
+FAIL: Entrée atelier dans vraie route Packs
+FAIL: Entrée mentorat dans vraie route Staff
+FAIL: Entrée atelier dans vraie route Packs
+not ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+    FAIL: Entrée mentorat dans vraie route Staff
+    FAIL: Entrée atelier dans vraie route Packs
+    FAIL: Entrée mentorat dans vraie route Staff
+    FAIL: Entrée atelier dans vraie route Packs
+  name: 'AssertionError'
+::error file=tests/godot-immersive-reception.cjs::Godot : ECHEC (1), durée 99 s, limite 900s
