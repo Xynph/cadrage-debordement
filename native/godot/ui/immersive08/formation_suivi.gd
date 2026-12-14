@@ -825,7 +825,6 @@ func _detail(p: Dictionary) -> void:
 		suivre.disabled = app.waiting or not p.get("canPlan", false)
 		actions.add_child(suivre)
 		if _remet_a_zero(p, _cible(p, str(conseille))):
-			suivre.tooltip_text = TEXTE_REMISE
 			var remise := Jauges.pastille("Progression ciblée remise à zéro", ORANGE, "warning", 18)
 			remise.name = "YouthPlanReset"
 			actions.add_child(remise)

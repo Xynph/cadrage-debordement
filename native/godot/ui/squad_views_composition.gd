@@ -133,7 +133,6 @@ static func lineup(app:Control) -> Control:
 		titre.name = "LineupBleusTitle"
 		pile.add_child(titre)
 		pile.add_child(G.wrap("Protocole de la liste des 33 : au moins 2 repos sur 8 matchs de club. L'aligner quand même coûte la confiance du staff des Bleus.", 12, G.MUTED))
-		cadre.tooltip_text = "Liste de 33 joueurs du XV de France : les clubs les laissent hors de la feuille au moins 2 fois sur 8 rencontres. Ligne directrice, ajustable par accord avec le staff des Bleus."
 		var echanges: Array = bleus.echanges
 		var lignes: Array = bleus.lignes
 		# Capture du 19/11 : après 6 matchs sans repos, 9 titulaires d'un coup ; 9 boutons repoussaient la liste des
@@ -154,7 +153,6 @@ static func lineup(app:Control) -> Control:
 				var e: Dictionary = echanges[i]
 				var faire := G.button("FAIRE SOUFFLER " + str(lignes[i]).replace(" → ", "  →  "), func(): app._command("set_lineup", {"playerId": e.playerId, "slot": e.slot}))
 				faire.name = "LineupBleusRest" + str(e.sortant).replace(":", "_")
-				faire.tooltip_text = "Remplaçant proposé par le staff au même poste, hors feuille et disponible."
 				faire.disabled = not app._live().is_empty()
 				pile.add_child(faire)
 		side.add_child(cadre)
@@ -181,7 +179,6 @@ static func lineup(app:Control) -> Control:
 		b.set_meta("player_id",str(p.id))
 		b.name="LineupPlayer"+str(p.id).replace(":","_")
 		b.disabled=not app._live().is_empty() or float(p.get("injury",0))>0 or (eligible is Array and p.id not in eligible)
-		if b.disabled:b.tooltip_text+="\nIndisponible ou qualification incompatible avec ce poste. Pendant un match, utilise les remplacements."
 		var inset := G.margin(8)
 		inset.add_theme_constant_override("margin_top",0)
 		inset.add_theme_constant_override("margin_bottom",0)
