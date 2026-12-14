@@ -24,6 +24,9 @@ const Socle = preload("res://ui/immersive08/competition_socle.gd")
 const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
 const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
 const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
+## Largeur (unités) de l'étoile de suivi en tête d'une ligne de joueur.
+const ETOILE_LIGNE := 34.0
 
 const W := 2248.0
 const HAUT := 150.0
@@ -398,10 +401,14 @@ static func _ligne_joueur(page, parent: Node, y: float, largeur: float, hauteur:
 	var club := _club(page, j.get("club"))
 	var ligne := _ligne(page, parent, Rect2(0, y, largeur, hauteur - 2), rang - 1, nous, _cible_joueur(page, j), "%s · %s" % [str(j.get("name", "")), G.club_name(club)], id)
 	var mi := hauteur / 2.0
-	D.text(ligne, 22, mi + 8, str(rang), 21, Charte.OR if nous else C.MUTED, 800, 34, HORIZONTAL_ALIGNMENT_CENTER)
+	# Étoile de suivi en tête de ligne (catégorie « adversaires ») ; rang, visage et nom se décalent de sa largeur.
+	var id_joueur := str(j.get("id", ""))
+	if not id_joueur.is_empty():
+		EtoileSuivi.poser(page.app, ligne, id_joueur, str(j.get("name", "")), "adversaires", Rect2(0, 0, ETOILE_LIGNE, hauteur - 2))
+	D.text(ligne, 22 + ETOILE_LIGNE, mi + 8, str(rang), 21, Charte.OR if nous else C.MUTED, 800, 34, HORIZONTAL_ALIGNMENT_CENTER)
 	var face := minf(hauteur - 6, 34.0)
-	_portrait(ligne, j, Rect2(42, mi - face / 2.0, face, face))
-	var x_nom := 42 + face + 10
+	_portrait(ligne, j, Rect2(42 + ETOILE_LIGNE, mi - face / 2.0, face, face))
+	var x_nom := 42 + ETOILE_LIGNE + face + 10
 	var reste := largeur - x_nom - 214
 	# En 1280, les trois colonnes sont trop étroites pour le poste : le nom prend toute la place (poste au survol).
 	var avec_poste := C.density >= 0.6 or reste * 0.32 >= 120.0

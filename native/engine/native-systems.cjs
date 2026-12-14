@@ -260,4 +260,6 @@ if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes n
 domains.listeEurope=require('./liste-europe.cjs');
 // « Même chose que la semaine dernière » : feuille et entraînement de la semaine passée repris en un clic (native/engine/meme-semaine.cjs).
 domains.memeSemaine=require('./meme-semaine.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands]),bootstrap};
+// Liste de suivi des joueurs (maquette A du 14/12/2026) : épinglage, catégorie, dernier mouvement (native/engine/liste-suivi.cjs).
+domains.listeSuivi=require('./liste-suivi.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands]),bootstrap};

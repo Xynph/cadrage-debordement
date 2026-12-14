@@ -287,6 +287,10 @@ func _input(event: InputEvent) -> void:
 		if offre != null and not offre.disabled:
 			get_viewport().set_input_as_handled()
 			offre.pressed.emit()
+	elif touche.keycode == KEY_Y and focus is Button and focus.has_meta("player_id") and table_rows.is_ancestor_of(focus):
+		# Liste de suivi : Y suit / retire la ligne focalisée (en Relève, seulement un joueur du marché ; sinon l'ancienne étoile).
+		if _releve() and _market_player(str(focus.get_meta("player_id"))).is_empty(): return
+		if EtoileSuivi.touche_y(app, touche, focus, "cibles"): get_viewport().set_input_as_handled()
 	elif touche.keycode in [KEY_UP, KEY_DOWN] and focus is Button and focus.has_meta("player_id") and table_rows.is_ancestor_of(focus):
 		var rang := _ids_affiches.find(str(focus.get_meta("player_id")))
 		var voisin := rang + (1 if touche.keycode == KEY_DOWN else -1)
