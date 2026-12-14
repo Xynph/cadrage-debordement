@@ -1,0 +1,52 @@
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 27 contrôles, 2 échecs
+FAIL: Entrée mentorat dans vraie route Staff
+FAIL: Entrée mentorat dans vraie route Staff
+Preuves réception : /tmp/tmp.7dYs74gBvp/suite.wcSmh2/cd-reception-ui-rPTLia
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+not ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 128091.669775
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive-reception.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    Réception immersive : 27 contrôles, 2 échecs
+    FAIL: Entrée mentorat dans vraie route Staff
+    FAIL: Entrée mentorat dans vraie route Staff
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive-reception.cjs:28:44)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128099.452274
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=338.81 system_s=9.46 wall_s=128.13 cpu_pct=271% max_rss_kb=1435628
+::error file=tests/godot-immersive-reception.cjs::Godot : ECHEC (1), durée 128 s, limite 900s
+::endgroup::
