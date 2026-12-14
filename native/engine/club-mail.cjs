@@ -1193,6 +1193,10 @@ const MAX_CARTES_DEPART = 60;
     } else if (m.type === 'proprietaire_depart') {
       const nouveau = vars.nouveau ?? '';
       vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
+    } else if (m.type === 'depart_suivi') {
+      // « de Benoît » mais « d’Aphiwe » : élision devant une voyelle ou un h.
+      const nom = String(vars.joueur ?? '');
+      vars = { ...vars, de_joueur: /^[aeiouyhàâäéèêëîïôöùûüœæ]/i.test(nom) ? 'd’' + nom : 'de ' + nom };
     } else if (m.type === 'doublon') {
       const seul = Number(vars.n) === 1;
       const titulaires = Number(vars.titulaires);
@@ -1482,7 +1486,7 @@ const MAX_CARTES_DEPART = 60;
       if (!m || !(m.date > depuis) || !TYPES[m.type]) continue;
       const t = TYPES[m.type], r = render(m), cat = D.categories?.[t.categorie] || {};
       // Expéditeur à illustrer (visage du joueur, blason du club, agent) : mêmes champs que project().
-      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null };
+      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null, ...(t.sansArret === true ? { sansArret: true } : {}) };
       const agent = agentDuMail(m);
       if (agent) c.agent = agent.id;
       out.push(c);
@@ -1744,7 +1748,8 @@ const MAX_CARTES_DEPART = 60;
   // carrière n'a pas de courrier du club (cadence hebdomadaire d'avant) : le joueur sort alors sans lettre.
   function deposerDeparts(s, cartes) {
     if (!TYPES.depart_suivi || !world(s) || !Array.isArray(cartes) || !cartes.length) return null;
-    const d = todayOf(s), st = ensure(s);
+    // Jour vu par le joueur : en pré-saison, la date de la pré-saison (comme « Continuer » et le courrier du médecin), jamais le jour du calendrier du monde, qui est en avance.
+    const d = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s), st = ensure(s);
     if (!date(d)) return false;
     const liste = cartes.slice(0, MAX_CARTES_DEPART), key = 'depart_suivi:' + d + ':' + (hash(liste.map(c => c.id).join('|')) >>> 0);
     if (st.sent[key]) return true;
