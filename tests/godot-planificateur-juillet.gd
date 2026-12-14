@@ -332,7 +332,9 @@ func jeu() -> void:
 		if str(q.repere) == "trou": trous += 1
 		if str(q.repere) == "juste": justes += 1
 	check(trous == int(p.trous) and justes == int(p.justes), "Trous et justes comptés comme l'alerte (%d, %d)" % [trous, justes])
-	check(app.find_child("PlanJuilletRepere_trou", true, false) != null or int(p.trous) == 0, "Repère ▲ trou en tête")
+	check(int(p.trous) >= 1 and app.find_child("PlanJuilletRepere_trou", true, false) != null, "Un trou à l'arrière, lu comme à l'alerte : repère ▲ trou en tête (%d)" % int(p.trous))
+	var arriere := found("PlanJuilletPoste_arriere")
+	check(arriere != null and texte_de(arriere, "PlanJuilletPosteRepere") == "TROU" and texte_de(arriere, "PlanJuilletPosteSigne") == "▲", "Arrière : ▲ TROU dans la colonne des postes")
 	lisible("1280×720")
 	await capture("juillet-1280x720")
 	# Filtre par poste : un vrai clic ; un second clic rend tout l'effectif.

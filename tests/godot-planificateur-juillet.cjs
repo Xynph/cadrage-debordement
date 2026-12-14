@@ -42,6 +42,8 @@ function preparer(sortie) {
     const nego = model.squad.find(p => p.id === cible.id)?.renewal?.negotiation?.status === 'counter' ? cible.id : '';
     // Un autre joueur en fin de contrat, sans négociation : « Prolonger » le concerne (et le test le prolonge vraiment).
     const autre = info.joueurs.find(j => j.id !== cible.id && j.demande > 0);
+    // Un vrai trou à l'arrière (comme pour l'alerte) : tous ceux qui tiennent le poste finissent leur contrat, le centre n'a personne de prêt.
+    jeu.bridge.vm.run(`(function(){const c=S.clubs[S.club],tient=p=>CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p))[14]>=3;for(const p of c.players.filter(tient))if(!(S.economy.talks&&S.economy.talks[talkKey(p.id,'renew')]))p.contractEnd=S.season;S.development.academy=S.development.academy.filter(p=>!tient(p));})()`);
     fs.writeFileSync(sortie, jeu.call('export').meta.exportText);
     return { nego, pre, libre: autre?.id || '', salaire: autre ? Math.ceil(autre.demande) : 0, annees: autre?.annees || 0 };
   } finally { jeu.fermer(); }
