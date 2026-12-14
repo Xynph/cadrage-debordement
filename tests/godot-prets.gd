@@ -201,7 +201,9 @@ func run() -> void:
 			# Fiche du prêté (décision de Léo, 14/12/2026) : rappel en un clic, ou la raison en un mot.
 			app.selected_player = str(prete[0].joueur)
 			app.navigation_controller.open_entity({"kind": "player", "id": str(prete[0].joueur)})
-			await settle(20)
+			await wait_worker()
+			await settle(40)
+			print("INFO fiche prete hero=%s page=%s pret=%s raison=%s" % [found("FullPlayerHero") != null, found("ImmersivePlayerFull") != null, Prets.pret_de(app, str(prete[0].joueur)).get("id", "AUCUN"), found("PlayerPretRaison") != null])
 			if bool(prete[0].rappelable): check(found("PlayerPretRappeler") != null, "Fiche du prêté : bouton « Le faire revenir »")
 			else: check(found("PlayerPretRaison") != null and not str(prete[0].get("raison", "")).is_empty(), "Fiche du prêté : raison du refus de rappel")
 			await onglet()
