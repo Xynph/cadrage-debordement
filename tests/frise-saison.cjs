@@ -1,0 +1,104 @@
+'use strict';
+// Frise de la saison (bandeau du Bureau) : lecture seule du modèle (native/engine/frise-saison.cjs).
+// V/N/D par journée, prochain match, phases de la ligue, fenêtre du mercato, contrats échus au 1er juillet ;
+// une carrière rechargée (modèle relu en JSON) redonne la même frise.
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const F = require('../native/engine/frise-saison.cjs');
+
+const club = (id, abbr) => ({ id, abbr, name: abbr + ' XV' });
+const match = (n, date, dom, ext, extra = {}) => ({ id: 'elite:2026:league:' + n, date, phase: 'league', competitionId: 'elite', competitionRound: n, home: dom, away: ext, played: false, score: null, neutral: false, kickoffLocal: '21:05', ...extra });
+
+function modele(extra = {}) {
+  const moi = club(7, 'TRC'), a = club(1, 'BOR'), b = club(2, 'LAR'), c = club(3, 'PAU'), d = club(4, 'TLN');
+  return {
+    club: moi,
+    meta: { mode: 'world', leagueId: 'elite', season: 1, seasonStartYear: 2026, calendarToday: '2027-01-15' },
+    calendar: [
+      match(0, '2026-09-05', moi, a, { played: true, score: [27, 14] }),   // V à domicile
+      match(1, '2026-09-12', b, moi, { played: true, score: [20, 20] }),   // N
+      match(2, '2026-09-19', moi, c, { played: true, score: [10, 21] }),   // D
+      match(3, '2026-09-26', d, moi, { played: true, score: [12, 30] }),   // V à l'extérieur
+      match(4, '2027-01-17', moi, a),
+      match(5, '2027-01-24', b, moi),
+    ],
+    squad: [{ contractEnd: 1 }, { contractEnd: 1 }, { contractEnd: 2 }, { contractEnd: 3 }],
+    leagues: [{ id: 'elite', bracket: { seeds: null, stages: [
+      { phase: 'barrage', matches: [{ date: '2027-06-05', played: false }, { date: '2027-06-05', played: false }] },
+      { phase: 'semi', matches: [{ date: '2027-06-12', played: false }, { date: '2027-06-12', played: false }] },
+      { phase: 'final', matches: [{ date: '2027-06-19', played: false }] },
+    ] } }],
+    mutations: { interclub: { open: false, reopens: '2027-05-01' } },
+    ...extra,
+  };
+}
+
+test('journée jouée : V, N ou D du point de vue du manager, domicile comme extérieur', () => {
+  const f = F.build(modele());
+  assert.deepEqual(f.journees.map(j => j.etat), ['V', 'N', 'D', 'V', 'prochain', 'avenir']);
+  assert.deepEqual(f.journees.map(j => j.n), [1, 2, 3, 4, 5, 6]);
+});
+
+test('prochain match : journée, adversaire, lieu, date et heure', () => {
+  const p = F.build(modele()).prochain;
+  assert.deepEqual(p, { libelle: 'J5', journee: 5, adversaire: 'BOR', lieu: 'Domicile', date: '2027-01-17', heure: '21:05' });
+});
+
+test('phases : ordre du bracket de la ligue, la première non jouée est « courant » une fois la phase régulière close', () => {
+  assert.deepEqual(F.build(modele()).phases.map(p => [p.libelle, p.etat]), [['Barrages', 'avenir'], ['Demi-finales', 'avenir'], ['Finale', 'avenir']]);
+  const fini = modele();
+  fini.calendar.forEach(f => { f.played = true; f.score = [10, 3]; });
+  fini.leagues[0].bracket.stages[0].matches.forEach(m => { m.played = true; });
+  assert.deepEqual(F.build(fini).phases.map(p => p.etat), ['joue', 'courant', 'avenir']);
+});
+
+test('phases : un club hors des qualifiés (têtes de série connues) les voit toutes « hors »', () => {
+  const m = modele();
+  m.leagues[0].bracket.seeds = [1, 2, 3, 4, 5, 6];
+  assert.ok(F.build(m).phases.every(p => p.etat === 'hors'));
+});
+
+test('contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet', () => {
+  assert.deepEqual(F.build(modele()).contrats, { date: '2027-07-01', nombre: 2 });
+});
+
+test('mercato : fermé, date de réouverture ; ouvert, date de fin de la période', () => {
+  assert.deepEqual(F.build(modele()).mercato, { ouvert: false, date: '2027-05-01' });
+  const m = modele({ mutations: { interclub: { open: true, reopens: null } } });
+  m.meta.calendarToday = '2027-05-10';
+  assert.deepEqual(F.build(m).mercato, { ouvert: true, date: '2027-06-30' });
+});
+
+test('hors carrière Monde : rien', () => {
+  assert.equal(F.build({ club: { id: 1 }, meta: { mode: 'legacy' } }), null);
+  assert.equal(F.build(null), null);
+});
+
+test('lecture seule : le modèle n’est pas modifié et la frise survit à un rechargement', () => {
+  const m = modele();
+  const avant = JSON.stringify(m);
+  const f = F.build(m);
+  assert.equal(JSON.stringify(m), avant);
+  assert.deepEqual(F.build(JSON.parse(avant)), f);
+});
+
+test('carrière Monde réelle : frise au début de saison, puis V/N/D du match joué', { timeout: 300000 }, () => {
+  const { ouvrir, creer, jouer } = require('./helpers/carriere-monde.cjs');
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
+  try {
+    let model = creer(jeu, 29);
+    assert.ok(model.frise, 'le modèle porte la frise');
+    assert.equal(model.frise.journees.length, 30);
+    assert.equal(model.frise.journees[0].etat, 'prochain');
+    assert.equal(model.frise.prochain.libelle, 'J1');
+    assert.equal(model.frise.contrats.nombre, model.squad.filter(p => p.contractEnd === model.meta.season).length);
+    assert.ok(model.frise.phases.length >= 2, 'barrages / demi-finales / finale de la ligue');
+    model = jouer(jeu, model, 1);
+    const own = model.club.id;
+    const f = model.calendar.filter(x => x.home.id === own || x.away.id === own).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    assert.equal(f.played, true);
+    const [pour, contre] = f.home.id === own ? f.score : [f.score[1], f.score[0]];
+    assert.equal(model.frise.journees[0].etat, pour > contre ? 'V' : pour < contre ? 'D' : 'N');
+    assert.equal(model.frise.journees[1].etat, 'prochain');
+  } finally { jeu.fermer(); }
+});

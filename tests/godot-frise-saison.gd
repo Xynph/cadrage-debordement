@@ -1,0 +1,135 @@
+extends SceneTree
+## Frise de la saison (bandeau du Bureau, maquette B de Léo du 14/12/2026) : présente en début de carrière avec « Premiers pas »
+## dessous, présente aussi sans eux, une pastille par journée avec sa lettre V / N / D, 42 px réels au moins, rien de coupé ni de
+## hors de l'écran à 1280 × 720 et 1920 × 1080, un clic ouvre le Calendrier. Vraie interface, vrai moteur, carrière Monde.
+## CD_FRISE_CAPTURES=<dossier> : écrit les captures ; CD_FRISE_MODELE=<json> : modèle de mi-saison joué par le moteur Node.
+const Charte = preload("res://ui/charte.gd")
+const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080)]
+var app: Control
+var failures: Array[String] = []
+var checks := 0
+
+func _initialize() -> void:
+	if OS.get_environment("CD_GODOT_DATA_DIR").is_empty():
+		quit(2)
+		return
+	call_deferred("run")
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+	if not value:
+		failures.append(message)
+		printerr("FAIL: ", message)
+
+func settle() -> void:
+	for frame in 10: await process_frame
+
+func wait_model(id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 30000
+	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < deadline: await process_frame
+	app.timer.stop()
+	check(not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok, "Réponse du vrai moteur " + id)
+	await settle()
+
+func page() -> Control:
+	return app.find_child("ImmersiveOffice", true, false) as Control
+
+func bureau() -> void:
+	app.management_ui.erase("fiche_joueur")
+	app._navigate("Bureau")
+	await settle()
+	if is_instance_valid(app.coach) and app.coach.has_method("close") and app.coach.expanded: app.coach.close()
+	if is_instance_valid(app.coach): app.coach.fermer_bulle()
+	await settle()
+
+func capture(nom: String) -> void:
+	var dossier := OS.get_environment("CD_FRISE_CAPTURES")
+	if dossier.is_empty(): return
+	DirAccess.make_dir_recursive_absolute(dossier)
+	await RenderingServer.frame_post_draw
+	var image := root.get_viewport().get_texture().get_image()
+	if image != null: image.save_png("%s/%s.png" % [dossier, nom])
+
+func controles(nom: String, premiers_pas: bool) -> void:
+	await bureau()
+	var f: Variant = app.model.get("frise")
+	check(f is Dictionary, "%s : le modèle porte la frise" % nom)
+	if not f is Dictionary or page() == null: return
+	var bandeau := page().find_child("OfficeFrise", true, false) as Control
+	check(bandeau != null, "%s : bandeau présent" % nom)
+	if bandeau == null: return
+	var rect := bandeau.get_global_rect()
+	check(rect.size.y >= 41.0, "%s : bandeau de 42 px réels au moins (%.1f)" % [nom, rect.size.y])
+	check(bandeau.position.y < 2.0, "%s : bandeau tout en haut de la page (%.1f)" % [nom, bandeau.position.y])
+	check((page().find_child("GabiPremiersPasCarte", true, false) != null) == premiers_pas, "%s : « Premiers pas » %s" % [nom, "dessous" if premiers_pas else "absents"])
+	var pastilles := bandeau.find_children("OfficeFriseJournee*", "Panel", true, false)
+	check(pastilles.size() == f.journees.size(), "%s : une pastille par journée (%d / %d)" % [nom, pastilles.size(), f.journees.size()])
+	var etats := {"V": 0, "N": 0, "D": 0}
+	for j: Dictionary in f.journees:
+		if etats.has(str(j.etat)): etats[str(j.etat)] += 1
+	var lettres := {"V": 0, "N": 0, "D": 0}
+	for l: Node in bandeau.find_children("*", "Label", true, false):
+		var t := (l as Label).text
+		if lettres.has(t): lettres[t] += 1
+	check(lettres == etats, "%s : la lettre V / N / D est écrite sur chaque pastille jouée %s / %s" % [nom, lettres, etats])
+	check(f.phases.size() == bandeau.find_children("OfficeFrisePhase*", "Panel", true, false).size(), "%s : une pastille par phase finale" % nom)
+	check(bandeau.find_child("OfficeFriseContrats", true, false) != null, "%s : repère « 1er juillet · N contrats »" % nom)
+	var vue: Rect2 = app.body_scroll.get_global_rect().grow(1.0)
+	check(vue.encloses(rect), "%s : bandeau dans la zone du Bureau" % nom)
+	var barre: VScrollBar = app.body_scroll.get_v_scroll_bar()
+	check(barre.max_value - barre.page <= 1.0, "%s : la page tient sans défiler (%.0f / %.0f)" % [nom, barre.max_value, barre.page])
+	var coupes: Array[String] = []
+	for n: Node in bandeau.find_children("*", "Label", true, false):
+		var l := n as Label
+		if l.text.strip_edges().is_empty(): continue
+		var px := l.get_theme_font_size("font_size") * l.get_global_transform_with_canvas().get_scale().y
+		if px < 11.9: coupes.append("« %s » %.1f px" % [l.text, px])
+		if not rect.grow(1.0).encloses(l.get_global_rect()): coupes.append("« %s » hors du bandeau" % l.text)
+		var police: Font = l.get_theme_font("font")
+		if police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.0: coupes.append("« %s » coupé" % l.text)
+	check(coupes.is_empty(), "%s : textes de 12 px réels au moins, rien de coupé %s" % [nom, str(coupes.slice(0, 5))])
+	for b: Node in bandeau.find_children("*", "Button", true, false):
+		check((b as Button).tooltip_text.is_empty(), "%s : pas de bulle au survol" % nom)
+
+func par_tailles(nom: String, premiers_pas: bool) -> void:
+	for taille: Vector2i in TAILLES:
+		root.size = taille
+		await settle()
+		var etiquette := "%s %dx%d" % [nom, taille.x, taille.y]
+		await controles(etiquette, premiers_pas)
+		await capture("%s-%dx%d" % [nom.replace(" ", "-"), taille.x, taille.y])
+	root.size = Vector2i(1920, 1080)
+	await settle()
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://main.tscn").instantiate()
+	root.add_child(app)
+	await wait_model("snapshot initial")
+	check(app._command("new_career", {"club": 29, "mode": "world-champ"}), "Commande publique new_career")
+	await wait_model("new_career")
+	var maximize := Callable(app, "_keep_filled_display")
+	if root.size_changed.is_connected(maximize): root.size_changed.disconnect(maximize)
+	if root.focus_entered.is_connected(maximize): root.focus_entered.disconnect(maximize)
+	root.mode = Window.MODE_WINDOWED
+	await bureau()
+	check(app.coach.premiers_pas_visibles(), "Début de carrière : « Premiers pas » encore là")
+	await par_tailles("debut-premiers-pas", true)
+	# Les premiers pas faits (ou masqués) : le bandeau reste, au même endroit.
+	var reel: Dictionary = app.model
+	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+	await bureau()
+	if not app.coach.premiers_pas_visibles(): await par_tailles("debut-sans-premiers-pas", false)
+	# Mi-saison : modèle joué par le moteur Node (CD_FRISE_MODELE), posé sur l'interface.
+	var chemin := OS.get_environment("CD_FRISE_MODELE")
+	if not chemin.is_empty() and FileAccess.file_exists(chemin):
+		var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+		if lu is Dictionary:
+			app.model = lu
+			await par_tailles("mi-saison", false)
+		app.model = reel
+	print("FRISE SAISON : ", checks, " contrôles ; ", failures.size(), " échec(s)")
+	app.bridge.stop()
+	app.queue_free()
+	await settle()
+	quit(0 if failures.is_empty() else 1)

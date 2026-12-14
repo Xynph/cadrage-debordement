@@ -1,0 +1,122 @@
+extends "res://ui/immersive08/office_bureau_socle.gd"
+## « Frise de la saison » : bandeau compact sous l'en-tête du Bureau (maquette B choisie par Léo le 14/12/2026), toujours
+## visible. Journée en cours et prochain match, une pastille par journée (V / N / D, la lettre est toujours écrite), puis
+## les phases finales de la ligue, la fenêtre des mutations et le « 1er juillet · N contrats ». Tout vient de `model.frise`
+## (moteur, lecture seule : native/engine/frise-saison.cjs) ; une donnée absente = rien de dessiné. Le doré n'y marque que
+## le prochain match. Un seul clic : le bandeau ouvre le Calendrier.
+
+const VOILE_N := Color("2d2a20")
+const VOILE_D := Color("2d2321")
+const VOILE_SARCELLE := Color("182f2e")
+const PAD := 28.0
+const ECART := 24.0
+
+## Hauteur du bandeau (unités) : 42 px réels en 1280 × 720, jamais sous les deux lignes du prochain match.
+static func frise_h() -> float:
+	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0))
+
+static func visible(model: Dictionary) -> bool:
+	return model.get("frise") is Dictionary
+
+static func _haut_ligne(cy: float, u: float, poids: int) -> float:
+	return cy - lh(u, poids) / 2.0 + asc(u, poids)
+
+static func _fr(iso: String) -> String:
+	return date_breve(iso)
+
+static func _etiquette(card: Control, x_droit: float, cy: float, texte: String, fond: Color, couleur: Color, id: String) -> float:
+	var h := lh(25) + 10.0
+	var w := lw(texte, 25) + 28.0
+	var x := x_droit - w
+	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(3, C.px(12)))
+	plaque.name = id
+	_t(card, x, cy - lh(25) / 2.0 + asc(25), texte, 25, couleur, 700, w, HORIZONTAL_ALIGNMENT_CENTER)
+	return x
+
+static func _pastille_journee(card: Control, x: float, cy: float, w: float, h: float, journee: Dictionary, avec_chiffre: bool) -> void:
+	var etat := str(journee.get("etat", "avenir"))
+	var fond := Charte.PANNEAU_3
+	var couleur := Charte.IVOIRE_3
+	var texte := str(int(journee.get("n", 0))) if avec_chiffre else ""
+	var bord := Color.TRANSPARENT
+	match etat:
+		"V": fond = Charte.VOILE_VERT; couleur = Charte.GAIN; texte = "V"
+		"N": fond = VOILE_N; couleur = Charte.INTENSIF; texte = "N"
+		"D": fond = VOILE_D; couleur = Charte.PERTE; texte = "D"
+		"prochain": fond = Charte.SELECTION; couleur = Charte.DORE; bord = Charte.DORE
+	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(2, C.px(6)), bord)
+	plaque.name = "OfficeFriseJournee%d" % int(journee.get("n", 0))
+	plaque.set_meta("etat", etat)
+	if not texte.is_empty(): _t(card, x, cy - lh(25, 800) / 2.0 + asc(25, 800), texte, 25, couleur, 800, w, HORIZONTAL_ALIGNMENT_CENTER)
+
+static func frise(page: Control, app: Control, r: Rect2) -> void:
+	var f: Variant = app.model.get("frise")
+	if not f is Dictionary: return
+	var card := Panel.new()
+	card.name = "OfficeFrise"
+	card.add_theme_stylebox_override("panel", Charte.style_panneau(PANNEAU_BUREAU, maxi(3, C.px(20)), 0))
+	page.add_child(card)
+	D.place(card, r)
+	var w := r.size.x
+	var cy := r.size.y / 2.0
+	_ligne(card, Rect2(0, 0, w, r.size.y), func(): app._navigate("Calendrier"), "OfficeFriseOuvrir", "")
+	# Gauche : la journée à venir (seul doré du bandeau), puis adversaire, lieu, date et heure.
+	var x := PAD
+	var prochain: Variant = f.get("prochain")
+	if prochain is Dictionary and not prochain.is_empty():
+		var u := 49.0 if int(prochain.get("journee", 0)) > 0 else 34.0
+		var libelle := str(prochain.get("libelle", ""))
+		_t(card, x, _haut_ligne(cy, u, 800), libelle, u, Charte.DORE, 800, lw(libelle, u, 800) + 2.0)
+		x += lw(libelle, u, 800) + 16.0
+		var ligne1 := "%s · %s" % [str(prochain.get("adversaire", "")), str(prochain.get("lieu", ""))]
+		var ligne2 := _fr(str(prochain.get("date", "")))
+		if not str(prochain.get("heure", "")).is_empty(): ligne2 += " · " + str(prochain.heure)
+		var h1 := lh(31)
+		var h2 := lh(25, 600)
+		var haut := cy - (h1 + h2) / 2.0
+		var l1 := _t(card, x, haut + asc(31), ligne1, 31, Charte.IVOIRE, 700, lw(ligne1, 31) + 2.0)
+		l1.name = "OfficeFriseProchain"
+		_t(card, x, haut + h1 + asc(25, 600), ligne2, 25, Charte.IVOIRE_2, 600, lw(ligne2, 25, 600) + 2.0)
+		x += maxf(lw(ligne1, 31), lw(ligne2, 25, 600)) + ECART
+	# Droite : le 1er juillet puis le mercato, calés sur le bord.
+	var droite := w - PAD
+	var contrats: Variant = f.get("contrats")
+	if contrats is Dictionary and not str(contrats.get("date", "")).is_empty():
+		var n := int(contrats.get("nombre", 0))
+		droite = _etiquette(card, droite, cy, "1er juillet · %d contrat%s" % [n, "s" if n > 1 else ""], Charte.VOILE_DORE, Charte.DORE, "OfficeFriseContrats") - 12.0
+	var mercato: Variant = f.get("mercato")
+	if mercato is Dictionary and not str(mercato.get("date", "")).is_empty():
+		var texte_mercato := ("Mercato · fin %s" if bool(mercato.get("ouvert", false)) else "Mercato %s") % _fr(str(mercato.date))
+		droite = _etiquette(card, droite, cy, texte_mercato, VOILE_SARCELLE, Charte.REPOS, "OfficeFriseMercato") - ECART
+	# Milieu : une pastille par journée, puis les phases finales.
+	var phases: Array = f.get("phases", []) if f.get("phases") is Array else []
+	var journees: Array = f.get("journees", []) if f.get("journees") is Array else []
+	var hauteur_p := lh(25, 800) + 6.0
+	var largeurs: Array[float] = []
+	var total_phases := 0.0
+	for p: Dictionary in phases:
+		var lp := lw(str(p.libelle), 25) + 20.0
+		largeurs.append(lp)
+		total_phases += lp + 4.0
+	var rail := droite - x
+	var dispo := rail - (total_phases + 16.0 if not phases.is_empty() else 0.0)
+	var n_j := journees.size()
+	if n_j > 0 and dispo > 0.0:
+		var pas := 4.0
+		var pw := (dispo - pas * (n_j - 1)) / n_j
+		var avec_chiffre := pw >= lw("00", 25, 800) + 2.0
+		for i in n_j: _pastille_journee(card, x + i * (pw + pas), cy, pw, hauteur_p, journees[i], avec_chiffre)
+		x += dispo + 16.0
+	elif not phases.is_empty():
+		x = droite - total_phases
+	for i in phases.size():
+		var p: Dictionary = phases[i]
+		var fin := i == phases.size() - 1
+		var etat := str(p.get("etat", "avenir"))
+		var fond := Charte.VOILE_VERT if fin or etat == "joue" else Charte.PANNEAU_3
+		var couleur := Charte.VERT_CLAIR if fin or etat == "joue" else (Charte.IVOIRE if etat == "courant" else Charte.IVOIRE_3 if etat == "hors" else Charte.GRIS_VERT)
+		var plaque := D.rect(card, Rect2(x, cy - hauteur_p / 2.0, largeurs[i], hauteur_p), fond, maxi(3, C.px(12)))
+		plaque.name = "OfficeFrisePhase%d" % i
+		plaque.set_meta("etat", etat)
+		_t(card, x, cy - lh(25) / 2.0 + asc(25), str(p.libelle), 25, couleur, 700, largeurs[i], HORIZONTAL_ALIGNMENT_CENTER)
+		x += largeurs[i] + 4.0
