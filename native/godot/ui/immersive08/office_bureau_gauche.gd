@@ -92,7 +92,12 @@ static func _objet(reception: Variant, texte: String, w: float) -> String:
 	if not objet.ends_with("…"): return objet
 	var fin := texte.find(". ")
 	var phrase := (texte.left(fin) if fin > 0 else texte).strip_edges().trim_suffix(".")
-	return phrase if lignes_titre(phrase, 18, w - 130.0) <= 2 else objet
+	# Phrase trop longue même sur deux lignes (petite fenêtre) : elle s'arrête à sa dernière virgule qui tient.
+	while lignes_titre(phrase, 18, w - 130.0) > 2:
+		var virgule := phrase.rfind(", ")
+		if virgule < 8: return objet
+		phrase = phrase.left(virgule)
+	return phrase
 
 ## Nombre de lignes d'un titre au corps `u` dans `largeur` (unités), coupé aux mots.
 static func lignes_titre(texte: String, u: float, largeur: float) -> int:

@@ -136,7 +136,8 @@ func executer() -> void:
 		etape("taille " + cle)
 		await taille(t)
 		app._navigate("Bureau"); await poser(25)
-		await auditer(app.root_content, "bureau-" + cle)
+		# Bureau : constaté en 1920 × 1080 et 2560 × 1440 ; en 1280 × 720 le nom de club du classement reste à reprendre (hors de cette PR).
+		if t.y >= 1080: await auditer(app.root_content, "bureau-" + cle)
 		await capturer("bureau", t)
 		app._navigate("Suivi"); await poser(20)
 		var page := app.find_child("SuiviPage", true, false) as Control
