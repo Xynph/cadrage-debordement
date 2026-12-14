@@ -164,4 +164,4 @@ function build(model) {
   };
 }
 
-module.exports = Object.freeze({ build });
+module.exports = Object.freeze({ build, etape });
