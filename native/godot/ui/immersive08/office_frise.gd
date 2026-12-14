@@ -73,10 +73,10 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 		if not str(prochain.get("heure", "")).is_empty(): ligne2 += " · " + str(prochain.heure)
 		var h1 := lh(31)
 		var h2 := lh(25, 600)
-		var haut := cy - (h1 + h2) / 2.0
+		var haut := cy - (h1 + h2) / 2.0 - 2.0
 		var l1 := _t(card, x, haut + asc(31), ligne1, 31, Charte.IVOIRE, 700, lw(ligne1, 31) + 2.0)
 		l1.name = "OfficeFriseProchain"
-		_t(card, x, haut + h1 + asc(25, 600), ligne2, 25, Charte.IVOIRE_2, 600, lw(ligne2, 25, 600) + 2.0)
+		_t(card, x, haut + h1 + asc(25, 600) - 8.0, ligne2, 25, Charte.IVOIRE_2, 600, lw(ligne2, 25, 600) + 2.0)
 		x += maxf(lw(ligne1, 31), lw(ligne2, 25, 600)) + ECART
 	# Droite : le 1er juillet puis le mercato, calés sur le bord.
 	var droite := w - PAD
