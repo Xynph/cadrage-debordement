@@ -19,7 +19,21 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  const japanPromotion=id=>!!JP&&id===JP.promotionId;
  const srpOptions={policy:SRP?.referencePolicy,futurePolicy:SRP?.futurePolicy};
  // Copie JSON (nativeJsonCopy, json-copy.cjs : même résultat, plus rapide) ; hors du moteur, JSON.
- const copy=typeof nativeJsonCopy==='function'?nativeJsonCopy:x=>JSON.parse(JSON.stringify(x)),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // Vrai seulement si les deux valeurs sont des données JSON de même forme et de mêmes valeurs (clés dans le même ordre) :
+ // leurs textes JSON sont alors forcément identiques. Faux ne dit rien (autre forme, NaN, dates, toJSON…) : l'appelant compare alors les textes.
+ const memeJson=(a,b)=>{
+  if(a===b)return a===a;
+  if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
+  const tableau=Array.isArray(a);
+  if(tableau!==Array.isArray(b))return false;
+  if(tableau){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!memeJson(a[i],b[i]))return false;return true;}
+  if(Object.prototype.toString.call(a)!=='[object Object]'||Object.prototype.toString.call(b)!=='[object Object]'||typeof a.toJSON==='function'||typeof b.toJSON==='function')return false;
+  const ka=Object.keys(a),kb=Object.keys(b);
+  if(ka.length!==kb.length)return false;
+  for(let i=0;i<ka.length;i++){const k=ka[i];if(k!==kb[i]||!memeJson(a[k],b[k]))return false;}
+  return true;
+ };
+ const copy=typeof nativeJsonCopy==='function'?nativeJsonCopy:x=>JSON.parse(JSON.stringify(x)),eq=(a,b)=>memeJson(a,b)||JSON.stringify(a)===JSON.stringify(b);
  const check=(yes,message)=>{if(!yes)throw Error('Monde international : '+message);};
  const leagueId=(s,id=s.club)=>IDS.find(k=>s.worldMode.leagues[k].members.includes(id))||'guest';
  const sizing=()=>({clubCount:REG.clubs.length,maxRound:WEEKS,rounds:WEEKS});
@@ -1089,14 +1103,14 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    // The saved display name belongs to the career: one started on an earlier table of base names keeps its names.
    if(String(p.id).startsWith('world:')||p.worldRatingsVersion!==undefined){
     check(source&&profile&&p.worldRatingsVersion===1&&p.lnrRatingsVersion===undefined,'identité de joueur mondiale inconnue.');
-    check(eq(p.worldProfile,profile),'référence initiale mondiale modifiée.');
+    check(p.worldProfile===profile||eq(p.worldProfile,profile),'référence initiale mondiale modifiée.');
     const facts=REAL_FACTS[p.id]?realFacts(copy(source)):source;
     for(const key of ['potential','birthYear','birthDate','ageEstimated','gameplayPosition','pos','fam']){
      const expected=key==='potential'&&s.careerVariation!==undefined?nativeCareerVariation.sourcePotential(source.potential,p.id,s.careerVariation):facts[key];
-     check(eq(p[key],expected),'profil de joueur mondial incompatible : '+key);
+     check(p[key]===expected||eq(p[key],expected),'profil de joueur mondial incompatible : '+key);
     }
     check(p.attributesV2&&Object.keys(p.attributesV2).length===36&&Object.keys(source.attributesV2).every(k=>Number.isFinite(p.attributesV2[k])&&p.attributesV2[k]>=20&&p.attributesV2[k]<=97),'attributs mondiaux invalides.');
-    check(eq(p.hiddenTraitsV2,source.hiddenTraitsV2),'traits initiaux mondiaux modifiés.');
+    check(p.hiddenTraitsV2===source.hiddenTraitsV2||eq(p.hiddenTraitsV2,source.hiddenTraitsV2),'traits initiaux mondiaux modifiés.');
    }else check(eq(p.worldProfile,profile),'référence initiale mondiale modifiée.');
   }
   return s;
