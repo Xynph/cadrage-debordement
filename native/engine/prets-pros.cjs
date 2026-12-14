@@ -370,7 +370,10 @@ function factory(){
  // d'accueil et leur titulaire à chaque poste concerné, les réponses de chaque club et le suivi de nos prêtés.
  function ligneJoueur(s,p,clubId){
   const base=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet').lignesNiveau(s,[[p.id,clubId]])[String(p.id)]:null;
-  return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,
+  // Faits du joueur (taille, poids, nation) : la projection des visages (portrait-looks) en tient compte, comme pour l'effectif ;
+  // sans eux le prêté recevrait un autre visage que dans l'effectif (lecture seule, rien n'est écrit).
+  const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{},faits=qa.playerFacts||p.playerFacts;
+  return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,...(faits?{playerFacts:faits}:{}),
    appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null};
  }
  const MOTIFS=Object.freeze({'joueur blessé':'blesse','contrat terminé':'contrat','joueur dans les 23':'feuille','joueur déjà prêté cette saison':'prete'});

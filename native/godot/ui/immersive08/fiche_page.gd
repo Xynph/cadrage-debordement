@@ -76,7 +76,7 @@ static func pret_complet(app: Control, joueur: Dictionary) -> Dictionary:
 	var faits := {"nationality": ligne.get("nationality"), "flagCode": ligne.get("flagCode"), "onInternationalDuty": ligne.get("onInternationalDuty", false), "seniorNationName": ligne.get("seniorNationName")}
 	for cle: String in ["seniorCaps", "heightCm", "weightKg"]:
 		if ligne.get(cle) is int or ligne.get(cle) is float: faits[cle] = ligne[cle]
-	copie.playerFacts = faits
+	if not copie.get("playerFacts") is Dictionary: copie.playerFacts = faits
 	return copie
 
 static func build(app: Control, canvas: Control) -> void:
