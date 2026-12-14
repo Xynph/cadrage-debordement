@@ -101,6 +101,7 @@ func layout(width: int, height: int, capture: bool = false) -> void:
 	for id: String in ["TrainingCopyWeek","TrainingPriority","TrainingOpenGroups","ContextualObserveTraining"]:
 		var b:=found(id) as Button
 		if b!=null: check(texte_entier(b,b.text),"%d : libellé entier · %s" % [width,b.text])
+		if b!=null and id=="TrainingCopyWeek": check(not b.text.contains("\n"),"%d : libellé de recopie sur une seule ligne · %s" % [width,b.text.replace("\n","|")])
 	var priorite:=found("TrainingPriority") as Button
 	if priorite!=null:
 		for o: Dictionary in app.model.decisions.training.collective.options:
