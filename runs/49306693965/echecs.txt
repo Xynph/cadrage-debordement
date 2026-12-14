@@ -1,0 +1,8 @@
+== suites (1) (code 1)
+FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+not ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+    FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+    FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+  name: 'AssertionError'
+::error file=tests/godot-immersive-reception.cjs::Godot : ECHEC (1), durée 129 s, limite 900s

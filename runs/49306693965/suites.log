@@ -1,0 +1,52 @@
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 27 contrôles, 2 échecs
+FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+Preuves réception : /tmp/tmp.yxs48EeJmI/suite.QQGjyU/cd-reception-ui-OF70OI
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+not ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 128415.919007
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive-reception.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    Réception immersive : 27 contrôles, 2 échecs
+    FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+    FAIL: Entrée mentorat dans vraie route Staff DIAG true vue=<null> ids=[] vues=[&"StaffVue_responsabilites", &"StaffVue_tous", &"StaffVue_services"]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive-reception.cjs:28:44)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128423.707818
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=338.10 system_s=7.33 wall_s=128.46 cpu_pct=268% max_rss_kb=1560044
+::error file=tests/godot-immersive-reception.cjs::Godot : ECHEC (1), durée 129 s, limite 900s
+::endgroup::
