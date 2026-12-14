@@ -396,6 +396,9 @@ function factory(){
   // Saison régulière d'un championnat : les deux clubs en sont membres (équipe-type, équipe de la saison).
   const lg=regulier(s,l)?ligueDe(s,l.pair[0]):null,ligue=lg&&ligueDe(s,l.pair[1])===lg?lg:null;
   const reg=ligue?(st.reg[ligue]||(st.reg[ligue]={})):null;
+  // Débuts d'un jeune (memoire-joueurs.cjs, noterDebuts) : joueurs de la feuille du club sans aucun match officiel avant celui-ci.
+  let vierges=null;
+  if(user>=0){vierges=new Set();for(const id of l.sheets?.[user]?.initial||[])if(id!=null&&!(st.joueurs[String(id)]?.s?.[0]>0)&&!(st.passees?.[String(id)]?.length))vierges.add(String(id));}
   for(const [id,n] of Object.entries(r.joueurs)){
    if(n.minutes<=0)continue;
    const note10=Math.round(n.note*10),hdm=r.hommeDuMatch===id?1:0;
@@ -426,6 +429,7 @@ function factory(){
    st.semaine.comp=comp;
    const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
    st.dernier=resume(s,l,r,w,comp);
+   try{if(typeof nativeSystems!=='undefined')nativeSystems.domain('memoireJoueurs')?.noterDebuts?.(s,l,r,user,vierges,journalDe(l));}catch(e){}
    if(hp){distinction(s,'hdm',h,hp.name,l.pair[side],Math.round(r.joueurs[h].note*10));if(typeof news==='function')news('Homme du match : '+hp.name+' ('+String(r.joueurs[h].note).replace('.',',')+'), '+(s.clubs[l.pair[side]]?.name||'')+'.');}
    moral(s,l,r,user);
   }

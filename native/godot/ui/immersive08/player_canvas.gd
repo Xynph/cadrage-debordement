@@ -35,10 +35,11 @@ const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
 const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
+const FicheParcours = preload("res://ui/immersive08/fiche_parcours.gd")
 
 ## Onglets : [index d'état, libellé]. L'index 1 (ancien onglet Attributs) n'existe plus : ses 36 attributs sont en
 ## première page ; un état resté sur 1 ouvre la Vue d'ensemble.
-const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [5, "Repères"], [6, "Blessures"]]
+const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [7, "Parcours"], [5, "Repères"], [6, "Blessures"]]
 const HAUTEUR := 1296
 const HAUT := 332
 const GAUCHE := 1420
@@ -118,6 +119,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var top := HAUT
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
 	if C.dense() and active in [0,4]: page.custom_minimum_size.y = 1250 * C.density
+	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top) * C.density
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
@@ -145,6 +147,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_development(D.panel(page,Rect2(0,top,1670,560),"DÉVELOPPEMENT ET PROGRESSION","school","","PlayerDevelopmentCard"),app,player,source)
 			var poste := BanqueImages.poste(str(player.get("pos", "")))
 			D.photo(page,poste if not poste.is_empty() else "academy-player",Rect2(1686,top,562,560))
+		7 when source=="squad":
+			FicheParcours.construire(page,app,player,top)
 		5:
 			_contexts(D.panel(page,Rect2(0,top,1498,806),"LE JOUEUR DANS LE GROUPE","people","","FullPlayerContexts"),app,player)
 			_sources(D.panel(page,Rect2(1514,top,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)

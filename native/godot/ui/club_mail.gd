@@ -14,7 +14,7 @@ const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Mé
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
 const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Bureau"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
-const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
+const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
 ## fiche sur l'onglet Contrat pour lui proposer une prolongation.
 const PROLONGATION := "Proposer une prolongation"
@@ -96,7 +96,7 @@ static func route_of(ecran: String) -> String:
 	if ecran == "Plan de jeu": return ecran
 	# Tests de reprise du médecin : sous-page de l'avant-match.
 	if ecran == "tests": return "Match"
-	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "affaire" or ecran == "joker" or ecran == "dernier_jour": return "Recrutement"
+	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "parcours" or ecran == "affaire" or ecran == "joker" or ecran == "dernier_jour": return "Recrutement"
 	return ecran if ecran in ROUTES else "Bureau"
 
 ## Prépare l'écran utile (filtres de l'effectif) et rend la route à ouvrir ; "" si une fiche de joueur a été ouverte.
@@ -151,10 +151,11 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 		"ventes":
 			app.set_meta("open_player_sales", true)
 			return "Recrutement"
-		"fiche", "prolongation":
+		"fiche", "prolongation", "parcours":
 			if joueur.is_empty() or not is_instance_valid(app.navigation_controller): return "Recrutement"
 			var target := {"kind":"player", "id":joueur}
 			if ecran == "prolongation": target.section = "contract"
+			if ecran == "parcours": target.section = "parcours"
 			if deferred: app.navigation_controller.call_deferred("open_entity", target)
 			else: app.navigation_controller.open_entity(target)
 			return ""

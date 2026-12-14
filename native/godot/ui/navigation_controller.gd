@@ -864,6 +864,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 			app.set_meta("immersive08_full_player", target.get("section", "") != "roster")
 			app.management_ui.player_section = str(target.get("section", ""))
 			if target.get("section", "") == "contract": app.management_ui.immersive_player_tab = 3
+			if target.get("section", "") == "parcours": app.management_ui.immersive_player_tab = 7
 		"market":
 			destination = "Recrutement"
 			# Clic sur le nom d'une piste = sa fiche complète (décision de Léo, 19/11/2026) ; « liste » révèle sa ligne.
