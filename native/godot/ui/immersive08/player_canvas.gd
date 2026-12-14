@@ -33,6 +33,8 @@ const TempsJeu = preload("res://ui/immersive08/fiche_temps_jeu.gd")
 const Progression = preload("res://ui/immersive08/progression_fiche.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
 const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
 
@@ -244,6 +246,21 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
 		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
+	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
+	if not id.is_empty():
+		var suivi := EtoileSuivi.suivi(app,id)
+		var mot_suivi := "★ Suivi" if suivi else "☆ Suivre"
+		var droite_suivi := 2248.0 - (reserve if reserve > 0.0 else 24.0)
+		var pastille_suivi := PastilleAction.creer(page,droite_suivi,5,mot_suivi,"","FicheSuivi",Charte.IVOIRE if suivi else Charte.IVOIRE_2,Callable(),false,true,true)
+		var nom_suivi := str(player.get("name",""))
+		pastille_suivi.accessibility_name = ("Retirer du suivi : " if suivi else "Suivre : ") + nom_suivi
+		pastille_suivi.tooltip_text = ""
+		pastille_suivi.disabled = EtoileSuivi.bloquee(app,id)
+		pastille_suivi.set_meta("player_id",id)
+		pastille_suivi.set_meta("suivi",suivi)
+		var categorie_suivi := "a_vendre" if source == "squad" else "cibles"
+		pastille_suivi.pressed.connect(func(): EtoileSuivi.basculer(app,id,categorie_suivi))
+		reserve = 2248.0 - droite_suivi + PastilleAction.largeur(mot_suivi,false) + 28.0
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)

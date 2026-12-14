@@ -2163,6 +2163,8 @@ function createBridge(options={}){
      // Joueurs passés au club (memoire-joueurs.cjs) : arrivées, départs, montants du grand livre ; seulement après une commande
      // qui peut toucher les clubs (aucun mouvement possible sinon).
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('memoireJoueurs').observe();");
+     // Liste de suivi (liste-suivi.cjs) : adopte les anciennes étoiles et note le dernier mouvement des joueurs suivis ; sans joueur suivi, n'écrit rien.
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('listeSuivi').observe();");
      // Joker médical (joker-medical.cjs) : absences, retenue du blessé et départs, avant le courrier du médecin.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('jokerMedical').observe();");
      // Recrutement confié au staff (responsabilites.cjs) : avant le courrier, une offre refusée n'en crée aucun.
