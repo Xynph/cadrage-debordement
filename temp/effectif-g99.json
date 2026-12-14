@@ -1,0 +1,302 @@
+{
+ "graine": 99,
+ "bilans": [
+  {
+   "saison": 1,
+   "finDeSaison": {
+    "effectif": 40,
+    "ageMoy": 28,
+    "contratsFinis": 3,
+    "contratsN1": 21,
+    "retraiteProche": 1,
+    "academie": 60,
+    "ia": {
+     "moy": 51.7,
+     "min": 40,
+     "max": 75
+    }
+   },
+   "apresBascule": {
+    "effectif": 37,
+    "academie": 57,
+    "ia": {
+     "moy": 49.8,
+     "min": 40,
+     "max": 67
+    }
+   }
+  },
+  {
+   "saison": 2,
+   "finDeSaison": {
+    "effectif": 37,
+    "ageMoy": 28.4,
+    "contratsFinis": 9,
+    "contratsN1": 25,
+    "retraiteProche": 2,
+    "academie": 74,
+    "ia": {
+     "moy": 50.2,
+     "min": 40,
+     "max": 67
+    }
+   },
+   "apresBascule": {
+    "effectif": 28,
+    "academie": 70,
+    "ia": {
+     "moy": 49,
+     "min": 40,
+     "max": 60
+    }
+   }
+  },
+  {
+   "saison": 3,
+   "finDeSaison": {
+    "effectif": 28,
+    "ageMoy": 29.1,
+    "contratsFinis": 5,
+    "contratsN1": 18,
+    "retraiteProche": 3,
+    "academie": 75,
+    "ia": {
+     "moy": 49.4,
+     "min": 40,
+     "max": 60
+    }
+   },
+   "apresBascule": {
+    "effectif": 23,
+    "academie": 64,
+    "ia": {
+     "moy": 48.7,
+     "min": 40,
+     "max": 60
+    }
+   }
+  }
+ ],
+ "journal": [
+  {
+   "etiq": "s1-bascule",
+   "season": 2,
+   "phase": "league",
+   "week": 0,
+   "round": 0,
+   "avant": 40,
+   "apres": 37,
+   "evt": [
+    {
+     "sens": "sortie",
+     "id": "lnr:11923",
+     "name": "Zander ERASMUS",
+     "pos": "Troisième ligne",
+     "age": 36,
+     "fin": 1,
+     "retire": 39,
+     "note": 59,
+     "cause": "fin_contrat_libre"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:3123",
+     "name": "Ronan MURPHY",
+     "pos": "Pilier droit",
+     "age": 34,
+     "fin": 1,
+     "retire": 36,
+     "note": 61,
+     "cause": "transfert->club60"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:8242",
+     "name": "Léo HAMIDI",
+     "pos": "Deuxième ligne",
+     "age": 36,
+     "fin": 1,
+     "retire": 36,
+     "note": 68,
+     "cause": "inconnu"
+    }
+   ]
+  },
+  {
+   "etiq": "s2-bascule",
+   "season": 3,
+   "phase": "league",
+   "week": 0,
+   "round": 0,
+   "avant": 37,
+   "apres": 28,
+   "evt": [
+    {
+     "sens": "sortie",
+     "id": "lnr:10450",
+     "name": "Owen LEROUX",
+     "pos": "Demi de mêlée",
+     "age": 31,
+     "fin": 2,
+     "retire": 34,
+     "note": 63,
+     "cause": "inconnu"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:11784",
+     "name": "Jaba BAKRADZE",
+     "pos": "Pilier droit",
+     "age": 23,
+     "fin": 2,
+     "retire": 39,
+     "note": 60,
+     "cause": "transfert->club22"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:11918",
+     "name": "Titouan FERRARI",
+     "pos": "Troisième ligne",
+     "age": 28,
+     "fin": 2,
+     "retire": 36,
+     "note": 71,
+     "cause": "transfert->club112"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:11934",
+     "name": "Olivier ZIMMERMANN",
+     "pos": "Demi d’ouverture",
+     "age": 22,
+     "fin": 2,
+     "retire": 34,
+     "note": 58,
+     "cause": "transfert->club80"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:13408",
+     "name": "Rawiri TAPSELL",
+     "pos": "Troisième ligne",
+     "age": 27,
+     "fin": 2,
+     "retire": 38,
+     "note": 64,
+     "cause": "fin_contrat_libre"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:1441",
+     "name": "Pacôme MEUNIER",
+     "pos": "Troisième ligne",
+     "age": 34,
+     "fin": 2,
+     "retire": 35,
+     "note": 80,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:2079",
+     "name": "Sébastien SCHNEIDER",
+     "pos": "Centre",
+     "age": 34,
+     "fin": 2,
+     "retire": 35,
+     "note": 70,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:8724",
+     "name": "Maxime PREVOST",
+     "pos": "Talonneur",
+     "age": 31,
+     "fin": 2,
+     "retire": 37,
+     "note": 72,
+     "cause": "transfert->club18"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:876",
+     "name": "Loïc MAURY",
+     "pos": "Pilier droit",
+     "age": 33,
+     "fin": 2,
+     "retire": 36,
+     "note": 65,
+     "cause": "inconnu"
+    }
+   ]
+  },
+  {
+   "etiq": "s3-bascule",
+   "season": 4,
+   "phase": "league",
+   "week": 0,
+   "round": 0,
+   "avant": 28,
+   "apres": 23,
+   "evt": [
+    {
+     "sens": "sortie",
+     "id": "lnr:11182",
+     "name": "Firmin BRAHIMI",
+     "pos": "Pilier gauche",
+     "age": 36,
+     "fin": 3,
+     "retire": 37,
+     "note": 65,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:1164",
+     "name": "Charles BENAISSA",
+     "pos": "Centre",
+     "age": 35,
+     "fin": 3,
+     "retire": 36,
+     "note": 74,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:12405",
+     "name": "Tanguy THIERRY",
+     "pos": "Troisième ligne",
+     "age": 37,
+     "fin": 3,
+     "retire": 38,
+     "note": 60,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:1548",
+     "name": "Mahé BOSC",
+     "pos": "Ailier",
+     "age": 29,
+     "fin": 3,
+     "retire": 38,
+     "note": 61,
+     "cause": "transfert->club92"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:9158",
+     "name": "Emmanuel DESJARDINS",
+     "pos": "Demi d’ouverture",
+     "age": 33,
+     "fin": 3,
+     "retire": 35,
+     "note": 74,
+     "cause": "transfert->club92"
+    }
+   ]
+  }
+ ]
+}

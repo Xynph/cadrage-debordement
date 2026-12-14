@@ -1,0 +1,247 @@
+{
+ "graine": 4242,
+ "bilans": [
+  {
+   "saison": 1,
+   "finDeSaison": {
+    "effectif": 40,
+    "ageMoy": 28,
+    "contratsFinis": 4,
+    "contratsN1": 22,
+    "retraiteProche": 1,
+    "academie": 60,
+    "ia": {
+     "moy": 51.6,
+     "min": 40,
+     "max": 75
+    }
+   },
+   "apresBascule": {
+    "effectif": 36,
+    "academie": 57,
+    "ia": {
+     "moy": 49.8,
+     "min": 40,
+     "max": 66
+    }
+   }
+  },
+  {
+   "saison": 2,
+   "finDeSaison": {
+    "effectif": 36,
+    "ageMoy": 28.4,
+    "contratsFinis": 3,
+    "contratsN1": 21,
+    "retraiteProche": 2,
+    "academie": 74,
+    "ia": {
+     "moy": 50.1,
+     "min": 40,
+     "max": 66
+    }
+   },
+   "apresBascule": {
+    "effectif": 33,
+    "academie": 70,
+    "ia": {
+     "moy": 49,
+     "min": 40,
+     "max": 59
+    }
+   }
+  },
+  {
+   "saison": 3,
+   "finDeSaison": {
+    "effectif": 33,
+    "ageMoy": 29,
+    "contratsFinis": 5,
+    "contratsN1": 21,
+    "retraiteProche": 3,
+    "academie": 75,
+    "ia": {
+     "moy": 49.4,
+     "min": 40,
+     "max": 59
+    }
+   },
+   "apresBascule": {
+    "effectif": 28,
+    "academie": 64,
+    "ia": {
+     "moy": 48.8,
+     "min": 40,
+     "max": 60
+    }
+   }
+  }
+ ],
+ "journal": [
+  {
+   "etiq": "s1-bascule",
+   "season": 2,
+   "phase": "league",
+   "week": 0,
+   "round": 0,
+   "avant": 40,
+   "apres": 36,
+   "evt": [
+    {
+     "sens": "sortie",
+     "id": "lnr:11923",
+     "name": "Zander ERASMUS",
+     "pos": "Troisième ligne",
+     "age": 36,
+     "fin": 1,
+     "retire": 39,
+     "note": 57,
+     "cause": "inconnu"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:3123",
+     "name": "Ronan MURPHY",
+     "pos": "Pilier droit",
+     "age": 34,
+     "fin": 1,
+     "retire": 36,
+     "note": 61,
+     "cause": "transfert->club60"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:551",
+     "name": "Taniela RAVOUVOU",
+     "pos": "Demi de mêlée",
+     "age": 26,
+     "fin": 1,
+     "retire": 38,
+     "note": 73,
+     "cause": "transfert->club56"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:8242",
+     "name": "Léo HAMIDI",
+     "pos": "Deuxième ligne",
+     "age": 36,
+     "fin": 1,
+     "retire": 36,
+     "note": 67,
+     "cause": "inconnu"
+    }
+   ]
+  },
+  {
+   "etiq": "s2-bascule",
+   "season": 3,
+   "phase": "league",
+   "week": 0,
+   "round": 0,
+   "avant": 36,
+   "apres": 33,
+   "evt": [
+    {
+     "sens": "sortie",
+     "id": "lnr:1441",
+     "name": "Pacôme MEUNIER",
+     "pos": "Troisième ligne",
+     "age": 34,
+     "fin": 2,
+     "retire": 35,
+     "note": 79,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:2079",
+     "name": "Sébastien SCHNEIDER",
+     "pos": "Centre",
+     "age": 34,
+     "fin": 2,
+     "retire": 35,
+     "note": 70,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:8724",
+     "name": "Maxime PREVOST",
+     "pos": "Talonneur",
+     "age": 31,
+     "fin": 2,
+     "retire": 37,
+     "note": 72,
+     "cause": "transfert->club72"
+    }
+   ]
+  },
+  {
+   "etiq": "s3-bascule",
+   "season": 4,
+   "phase": "league",
+   "week": 0,
+   "round": 0,
+   "avant": 33,
+   "apres": 28,
+   "evt": [
+    {
+     "sens": "sortie",
+     "id": "lnr:10372",
+     "name": "Geoffrey CHATELAIN",
+     "pos": "Centre",
+     "age": 31,
+     "fin": 3,
+     "retire": 38,
+     "note": 59,
+     "cause": "inconnu"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:1069",
+     "name": "Corentin GARREAU",
+     "pos": "Demi de mêlée",
+     "age": 24,
+     "fin": 3,
+     "retire": 38,
+     "note": 62,
+     "cause": "transfert->club21"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:11182",
+     "name": "Firmin BRAHIMI",
+     "pos": "Pilier gauche",
+     "age": 36,
+     "fin": 3,
+     "retire": 37,
+     "note": 68,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:1164",
+     "name": "Charles BENAISSA",
+     "pos": "Centre",
+     "age": 35,
+     "fin": 3,
+     "retire": 36,
+     "note": 74,
+     "cause": "retraite"
+    },
+    {
+     "sens": "sortie",
+     "id": "lnr:12405",
+     "name": "Tanguy THIERRY",
+     "pos": "Troisième ligne",
+     "age": 37,
+     "fin": 3,
+     "retire": 38,
+     "note": 60,
+     "cause": "retraite"
+    }
+   ]
+  }
+ ]
+}
