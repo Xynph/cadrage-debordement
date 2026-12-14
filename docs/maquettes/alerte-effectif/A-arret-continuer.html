@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1280"><title>Arrêt · Effectif au 1er juillet</title>
+<link rel="stylesheet" href="jeu.css"></head><body>
+<div class="ecran" data-page="Bureau" data-fil="Bureau" data-jour="13/05" data-dateh="JEU. 13 MAI 2027" data-datel="Aujourd'hui 09:00"></div>
+<script src="coque.js"></script><script src="arret.js"></script>
+<script>
+var N={A:"nA",B:"nB",C:"nC",D:"nD",E:"nE",S:"nS"};
+function note(l){return '<span class="n '+N[l[0]]+'">'+l+'</span>';}
+var SV={trou:'<svg viewBox="0 0 12 12"><path d="M6 1 11 11H1z" fill="currentColor"/></svg>',juste:'<svg viewBox="0 0 12 12"><path d="M6 .8 11.2 6 6 11.2.8 6z" fill="currentColor"/></svg>',ok:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>'};
+var MOT={trou:"Trou",juste:"Juste",ok:"Couvert"};
+var P=[["Piliers · Talon",8,6,"juste"],["Deuxième ligne",5,4,"juste"],["Troisième ligne",6,4,"trou"],["Charnière",6,5,"ok"],["Centres",4,4,"ok"],["Ailiers · Arrière",7,8,"ok"]];
+var c1='<div style="width:440px"><div class="inter">Postes <u>6</u></div>'+P.map(function(p){return '<div class="lg"><span class="poste">'+p[0]+'</span><span class="num">'+p[1]+'<s>→</s>'+p[2]+'</span><span class="r '+p[3]+'">'+SV[p[3]]+MOT[p[3]]+'</span></div>';}).join("")+'</div>';
+var L=[["blakeley","Kyle BLAKELEY","Pilier gauche","E+","Fin","an"],["ollerenshaw","Blake OLLERENSHAW","Talonneur","B-","Fin","an"],["bickerstaff","Piers BICKERSTAFF","3e ligne aile","B+","Fin","an"],["mcculloch","Alasdair McCULLOCH","Numéro 8","C","Fin","an"],["coates","Luke COATES","Deuxième ligne","D","Fin","an"],["boothroyd","Sam BOOTHROYD","Demi de mêlée","D+","Fin","an"],["jowett","Brodie JOWETT","Pilier droit","D+","Retraite","ret"]];
+var c2='<div style="width:400px"><div class="inter">Partent <u>7</u></div>'+L.map(function(l){return '<div class="lg" style="height:31px;gap:8px"><span class="vis" style="width:22px;height:22px;margin:0"><img src="visages/'+l[0]+'.png" alt=""></span><span style="flex:1;font-size:13px">'+l[1]+'</span>'+note(l[3])+'<span class="pill '+l[5]+'" style="height:18px;font-size:11.5px;min-width:62px;justify-content:center">'+l[4]+'</span></div>';}).join("")+'</div>';
+var A=[["bevan","Rory BEVAN","Talonneur","B+"],["goodwin","Tom GOODWIN","Ailier","D"]];
+var c3='<div style="width:242px"><div class="inter">Arrivent <u>2</u></div>'+A.map(function(l){return '<div class="lg" style="height:34px;gap:8px"><span class="vis" style="width:24px;height:24px;margin:0"><img src="visages/'+l[0]+'.png" alt=""></span><span style="flex:1;line-height:1.1;font-size:12.5px">'+l[1]+'<br><span style="color:var(--gris);font-size:11.5px">'+l[2]+'</span></span>'+note(l[3])+'</div>';}).join("")
+ +'<div class="carte2" style="margin-top:14px;display:flex;align-items:center;gap:12px;border:1px solid var(--dore);background:var(--voile-dore)"><span style="font:800 46px/1 \'Barlow Condensed\';color:var(--dore)">31</span><span style="font:700 14px \'Barlow Condensed\';letter-spacing:.4px;color:var(--or-vif);line-height:1.25">AU 1ER JUILLET<br><span style="color:var(--gris)">sur 36 aujourd\'hui</span></span></div></div>';
+arret("Effectif au 1er juillet","36 → 31 joueurs",c1+c2+c3,'<span class="lien or">Après le 1er juillet →</span><span class="lien">Calendrier →</span>');
+</script></body></html>
