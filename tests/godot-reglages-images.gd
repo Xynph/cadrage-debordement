@@ -157,7 +157,11 @@ func executer() -> void:
 	verifier(str(PremiersPas.etat(guide.data).fin).is_empty() and app.route == "Bureau", "Revoir les premiers pas : de nouveau actifs, retour au Bureau (%s)" % app.route)
 	app._navigate("Réglages"); await poser(10); await attendre_moteur()
 	verifier(nomme("PreferencesRevoirPremiersPas") == null or not nomme("PreferencesRevoirPremiersPas").is_visible_in_tree(), "bouton absent quand les premiers pas sont actifs")
-	verifier(nomme("PreferencesShortcuts") != null and nomme("ReglagesTouches").get_child_count() == 7, "les sept raccourcis")
+	verifier(nomme("PreferencesShortcuts") != null and nomme("ReglagesTouches").get_child_count() == load("res://ui/raccourcis_clavier.gd").TABLE.size(), "tous les raccourcis de la table (la table est la référence, #1834 en a ajouté un)")
+	var avec_bulle: Array[String] = []
+	for rang: Node in nomme("ReglagesTouches").get_children():
+		if rang is Control and not (rang as Control).tooltip_text.is_empty(): avec_bulle.append((rang as Control).tooltip_text)
+	verifier(avec_bulle.is_empty(), "aucune bulle de survol sur la table des raccourcis %s" % str(avec_bulle))
 	# Monde : une puce par championnat, le sien verrouillé, un clic suit un championnat dès la semaine suivante.
 	var puces := nomme("ReglagesChampionnats").find_children("ReglagesLigue_*", "Button", true, false)
 	verifier(puces.size() >= 9, "une puce par championnat (%d)" % puces.size())

@@ -582,8 +582,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 	raccourcis.add_child(grille)
 	for ligne: Array in Raccourcis.TABLE:
 		var rang := C.h(8)
-		rang.tooltip_text = str(ligne[2])
-		rang.mouse_filter = Control.MOUSE_FILTER_STOP
+		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var touche := PanelContainer.new()
 		var cle := _pastille(Charte.PANNEAU_3, 10)
 		cle.set_corner_radius_all(maxi(3, C.px(8)))

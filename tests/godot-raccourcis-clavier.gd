@@ -351,9 +351,9 @@ func run() -> void:
 		avant = Reception.unread(app)
 	check(avant > 0, "Au moins un message non lu au départ (" + str(avant) + ")")
 	continuer.mouse_entered.emit()
-	check(continuer.tooltip_text.ends_with("Espace : continuer"), "Info-bulle avec non-lus : continuer (" + continuer.tooltip_text + ")")
+	check(not continuer.tooltip_text.contains("Espace"), "Pas d'info-bulle « Espace : … » sur Continuer, la touche est au pied de page (" + continuer.tooltip_text + ")")
 	continuer.mouse_entered.emit()
-	check(continuer.tooltip_text.count("Espace :") == 1, "Indication jamais doublée")
+	check(continuer.tooltip_text.count("Espace :") == 0, "Aucune indication « Espace : » ajoutée, même après un second survol")
 	# Bouton rendu inactif le temps de la vérification : Espace ne doit ni avancer ni ouvrir le courrier.
 	var inactif_1 := await espace_sur_continuer(true)
 	check(inactif_1 == 0 and app.route == "Bureau", "Non lus restants : Espace n'ouvre pas la Réception (" + app.route + ")")
@@ -367,7 +367,11 @@ func run() -> void:
 	continuer = app.find_child("ImmersiveContinue", true, false) as Button
 	if continuer == null: return finish()
 	continuer.mouse_entered.emit()
-	check(continuer.tooltip_text.ends_with("Espace : continuer"), "Info-bulle : continuer (" + continuer.tooltip_text + ")")
+	check(not continuer.tooltip_text.contains("Espace"), "Pas d'info-bulle « Espace : … » sur Continuer (" + continuer.tooltip_text + ")")
+	var phrases: Array[String] = []
+	for entree: Array in load("res://ui/raccourcis_clavier.gd").TABLE:
+		if str(entree[2]).length() > 30 or str(entree[2]).contains(". ") or str(entree[2]).ends_with("."): phrases.append(str(entree[2]))
+	check(phrases.is_empty(), "Table des raccourcis : précisions courtes, aucune phrase explicative %s" % str(phrases))
 	var inactif_2 := await espace_sur_continuer(true)
 	check(inactif_2 == 0, "Continuer inactif : Espace ne fait rien")
 	var actif := await espace_sur_continuer(false)

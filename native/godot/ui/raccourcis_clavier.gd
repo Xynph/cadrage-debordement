@@ -10,17 +10,15 @@ const NOM := "RaccourcisClavier"
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const Navigation = preload("res://ui/navigation_controller.gd")
-## Ancienne indication « prochain message » gardée pour la retirer des infobulles déjà écrites.
-const INDICES := [" · Espace : continuer", " · Espace : prochain message"]
-## Table unique des raccourcis : [touche, libellé court, explication, dans le pied de page]. Pied de page, paramètres et aide F1 la lisent.
+## Table unique des raccourcis : [touche, libellé court, précision en quelques mots (jamais une phrase), dans le pied de page]. Pied de page, paramètres et aide F1 la lisent.
 const TABLE := [
-	["Espace", "Continuer", "Continuer : passe à la suite du calendrier (ou ouvre ce qui l'arrête). Sur un bouton ciblé au clavier, Espace l'active lui-même.", true],
-	["1 à 9", "Menus", "Ouvre l'écran du menu de gauche, dans l'ordre affiché.", true],
-	["Échap", "Retour", "Referme la fiche ou la fenêtre au premier plan.", true],
-	["Ctrl F", "Rechercher", "Cherche un joueur, un club ou un écran (Ctrl K aussi).", true],
-	["F1", "Aide", "Les conseils de Gabi pour l'écran en cours.", true],
-	["Ctrl S", "Sauvegarder", "Enregistre la carrière.", false],
-	["Alt ← / →", "Historique", "Revient à l'écran précédent ou suivant.", false],
+	["Espace", "Continuer", "Suite du calendrier", true],
+	["1 à 9", "Menus", "Écran du menu de gauche", true],
+	["Échap", "Retour", "Ferme la fiche ou la fenêtre", true],
+	["Ctrl F", "Rechercher", "Joueur, club ou écran", true],
+	["F1", "Aide", "Conseils de Gabi", true],
+	["Ctrl S", "Sauvegarder", "Sauvegarde de la carrière", false],
+	["Alt ← / →", "Historique", "Écran précédent ou suivant", false],
 	["Ctrl Tab", "Onglets", "Onglet voisin", false],
 ]
 var app: Control
@@ -42,20 +40,6 @@ static func installer(owner_app: Control) -> void:
 		gestionnaire.name = NOM
 		gestionnaire.app = owner_app
 		owner_app.add_child(gestionnaire)
-	gestionnaire.annoncer_continuer()
-
-## Info-bulle « Espace : continuer », recalculée au survol et au focus (le texte est réécrit chaque jour).
-func annoncer_continuer() -> void:
-	var bouton: Button = app.primary_button if is_instance_valid(app) else null
-	if not is_instance_valid(bouton): return
-	for signal_bouton: Signal in [bouton.mouse_entered, bouton.focus_entered]:
-		if not signal_bouton.is_connected(_ajouter_indice): signal_bouton.connect(_ajouter_indice.bind(bouton))
-
-func _ajouter_indice(bouton: Button) -> void:
-	if not is_instance_valid(bouton) or bouton.disabled: return
-	var texte := bouton.tooltip_text
-	for indice: String in INDICES: texte = texte.trim_suffix(indice)
-	bouton.tooltip_text = texte + INDICES[0]
 
 ## Passe avant les contrôles quand Espace tombe sur « Continuer » lui-même, resté ciblé après un clic, ou sur un bouton
 ## ciblé à la souris alors que du courrier attend. Sinon le contrôle reçoit Espace d'abord ; le gestionnaire ne voit la
