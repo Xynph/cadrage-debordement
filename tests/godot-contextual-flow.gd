@@ -471,10 +471,13 @@ func finish() -> void:
 	app.timer.stop()
 	if is_instance_valid(app.coach): app.coach.destroy()
 	if is_instance_valid(app.soundscape): app.soundscape.dispose()
+	var stop_ms := Time.get_ticks_msec()
 	app.bridge.stop()
-	var deadline := Time.get_ticks_msec() + 3000
-	while app.bridge.child_pid > 0 and Time.get_ticks_msec() < deadline: await process_frame
-	check(app.bridge.child_pid <= 0, "Owned worker closes")
+	# Contrat d'arrêt du pont (engine_bridge.gd) : le moteur écrit d'abord la décision en attente, répond, puis sort seul ;
+	# le pont ne le tue qu'au bout de STOP_GRACE_MS. Même attente que la fermeture du jeu.
+	while app.bridge.child_pid > 0 and Time.get_ticks_msec() - stop_ms < NativeEngineBridge.STOP_GRACE_MS + 300: await process_frame
+	var left_alone: bool = Time.get_ticks_msec() - stop_ms < NativeEngineBridge.STOP_GRACE_MS
+	check(app.bridge.child_pid <= 0 and left_alone, "Owned worker closes")
 	var report := {"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"real_worker":true,"sporting_rules_changed":false}
 	if not directory.is_empty():
 		var file := FileAccess.open(directory.path_join("report.json"), FileAccess.WRITE)
