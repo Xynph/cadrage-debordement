@@ -124,6 +124,8 @@ static func renvoi(page: Control, app: Control, id: String, reserve: float) -> f
 			if app.waiting: return
 			# Le joueur repart : sa fiche de prêté reprend la place de la fiche d'effectif.
 			app.management_ui.fiche_joueur = {"id": id, "source": "pret"}
+			# « Retour aux prêts » mène aux prêts, même si la fiche d'effectif a été ouverte depuis une autre vue.
+			if app.management_ui.get("roster") is Dictionary: app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
 			app.set_meta("immersive08_full_player", false)
 			Prets.decider(app, "pret_pro_renvoyer", {"pretId": pret}))
 		return reserve + PastilleAction.largeur(mot, false) + 28.0 + (0.0 if reserve > 0.0 else 24.0)

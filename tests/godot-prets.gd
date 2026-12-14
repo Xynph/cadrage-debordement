@@ -219,6 +219,9 @@ func run() -> void:
 			check(carte != null and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(carte.get_global_rect()) or carte.get_global_rect().position.y < root.size.y, "La carte du prêt commence à l'écran")
 			await capture("fiche")
 			# Autant d'onglets utiles que pour un joueur du club : Performances et Contrat, avec les vraies données.
+			check(found("PlayerOriginFact") != null and found("PlayerAgeFact") != null, "Identité du prêté : pays et âge sous le nom")
+			var visage_fiche := str(load("res://ui/immersive08/fiche_page.gd").actuelle(app).get("joueur", {}).get("appearanceId", ""))
+			print("INFO visage fiche du prêté ", visage_fiche)
 			check(found("FullPlayerTab2") != null and found("FullPlayerTab3") != null, "Onglets Performances et Contrat")
 			await click_id("FullPlayerTab3")
 			await settle(15)
@@ -251,6 +254,11 @@ func run() -> void:
 				await settle(20)
 				await wait_worker()
 				check(app.model.squad.size() == avant + 1, "Rappelé en un clic")
+				var rappele_face: Dictionary = {}
+				for p: Variant in app.model.squad:
+					if str(p.id) == str(prete[0].joueur): rappele_face = p
+				print("INFO visage effectif ", str(rappele_face.get("appearanceId", "")))
+				check(str(rappele_face.get("appearanceId", "")) == visage_fiche, "Même visage sur la fiche du prêté et sur celle de l'effectif")
 				# Rappelé : « Le renvoyer là-bas » sur sa fiche d'effectif quand le prêt le permet, et il repart en un clic.
 				await settle(20)
 				await wait_worker()

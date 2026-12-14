@@ -70,8 +70,16 @@ static func pret_complet(app: Control, joueur: Dictionary) -> Dictionary:
 		load("res://ui/immersive08/club_sheet_canvas.gd").request(app, club)
 		return joueur
 	var copie := joueur.duplicate()
-	for cle: String in ["contractEnd", "salary", "starts", "benchEntries", "matches", "average", "tries", "tackles", "metres", "playerOfMatch", "playerFacts", "heightCm", "weightKg"]:
+	for cle: String in ["contractEnd", "salary", "starts", "benchEntries", "matches", "average", "tries", "tackles", "metres", "playerOfMatch", "heightCm", "weightKg"]:
 		if ligne.has(cle): copie[cle] = ligne[cle]
+	# Visage : celui de la fiche du club (même joueur que dans l'effectif), jamais celui de la feuille des prêts.
+	for cle: String in ["appearanceId", "appearanceBuild", "appearanceBankVersion", "appearanceAge", "sourcePlayerId", "portraitPath"]:
+		if ligne.get(cle) != null: copie[cle] = ligne[cle]
+	# Identité (pays, taille, poids, sélections) : construite comme pour un joueur d'un autre club (Commune.adverse, convoque).
+	var faits := {"nationality": ligne.get("nationality"), "flagCode": ligne.get("flagCode"), "onInternationalDuty": ligne.get("onInternationalDuty", false), "seniorNationName": ligne.get("seniorNationName")}
+	for cle: String in ["seniorCaps", "heightCm", "weightKg"]:
+		if ligne.get(cle) is int or ligne.get(cle) is float: faits[cle] = ligne[cle]
+	copie.playerFacts = faits
 	return copie
 
 static func build(app: Control, canvas: Control) -> void:
