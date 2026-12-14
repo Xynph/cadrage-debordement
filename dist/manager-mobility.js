@@ -80,7 +80,7 @@ function managerMobilityOnSeasonStart(){
  for(const a of m.applications)if(a.status==='offered'&&a.season<S.season){a.status='expired';a.reason='expired'}
  if(!p){m.applications=m.applications.filter(a=>a.season>=S.season-2);return false}
  if(p.season+1!==S.season||p.fromClub!==S.club||p.toClub===S.club&&!managerMobilitySansPasse()||S.phase!=='league'||S.round!==0||S.live)throw Error('Transition de poste incoherente.');
- if(p.toClub===S.club){const a=m.applications.find(x=>x.id===p.offerId);a.status='completed';a.reason='completed';m.pending=null;m.applications=m.applications.filter(x=>x.clubId!==x.fromClub||x.status==='completed');news('Tu prends en charge '+club().name+'.');return true}
+ if(p.toClub===S.club){const a=m.applications.find(x=>x.id===p.offerId);a.status='completed';a.reason='completed';m.pending=null;m.applications=m.applications.filter(x=>x.season>=S.season-2&&(x.clubId!==x.fromClub||x.status==='completed'));news('Tu prends en charge '+club().name+'.');return true}
  const target=S.aiRoster.academies.find(a=>a.clubId===p.toClub);if(!target)throw Error('Centre de formation du nouveau club introuvable.');
  // APRES les comptes, contrats et promotions natifs. Aucun mouvement d'argent ou de professionnel.
  const oldId=S.club,archive=m.archives.find(a=>a.clubId===p.toClub);
