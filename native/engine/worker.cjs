@@ -19,7 +19,7 @@ const makePlayerFacts=require('./player-facts.cjs');
 const nomsNationalite=require('./noms-nationalite.cjs');
 const makePortraitLooks=require('./portrait-looks.cjs').createLooks;
 const makeNational=require('./international-native.cjs');
-const continuer=require('./continuer.cjs');
+const continuer=require('./continuer.cjs');const effectifJuillet=require('./effectif-juillet.cjs');
 const horloge=require('./horloge.cjs');
 const actionJournal=require('./action-journal.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
@@ -2384,6 +2384,10 @@ function createBridge(options={}){
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
    try{const signal=advanceSignal();model.meta.continuePlan=packs.projectLate(continuer.plan(signal,repriseDate(),continueIgnore));model.meta.decisionsDue=signal?.decisions||[];mark('prochain_arret');}catch{delete model.meta.continuePlan;delete model.meta.decisionsDue;}
   }
+  // Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : marquée vue seulement quand l'interface confirme l'avoir montrée
+  // (stops.alerteVue, à l'appui suivant sur Continuer) : une fenêtre fermée pendant l'avance, un arrêt resté en file puis perdu à
+  // la fermeture de la partie ne comptent pas, l'alerte reste due. Écrite au début de l'avance, avant tout enregistrement.
+  const marquerAlerteEffectif=stop=>{if(stop&&stop.type==='effectif_juillet'&&Number.isFinite(stop.palier))try{run(effectifJuillet.marquerVM(stop.palier));}catch{/* marque facultative : l'alerte reviendrait */}};
   function finishAdvance(id,session,stop){
    stateEpoch++;
    try{
@@ -2435,6 +2439,7 @@ function createBridge(options={}){
    try{
     if(closed)throw Error('Le moteur est fermé.');
     opts=continuer.validate(request.payload??{});
+    if(opts.alerteVue!==undefined)marquerAlerteEffectif({type:'effectif_juillet',palier:opts.alerteVue});
     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
    }catch(error){advanceSession=null;return {id:Number.isSafeInteger(id)||typeof id==='string'?id:null,ok:false,model:closed?null:snapshot(),error:error.message};}
    const started=performance.now(),session=advanceSession;advanceSession=null;continueIgnore=opts.ignorer;
