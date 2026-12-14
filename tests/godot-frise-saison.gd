@@ -78,6 +78,16 @@ func controles(nom: String, premiers_pas: bool) -> void:
 		if lettres.has(t): lettres[t] += 1
 	check(lettres == etats, "%s : la lettre V / N / D est écrite sur chaque pastille jouée %s / %s" % [nom, lettres, etats])
 	check(f.phases.size() == bandeau.find_children("OfficeFrisePhase*", "Panel", true, false).size(), "%s : une pastille par phase finale" % nom)
+	var a_venir := 0
+	for j: Dictionary in f.journees:
+		if str(j.etat) in ["avenir", "prochain"]: a_venir += 1
+	var numeros := 0
+	for l: Node in bandeau.find_children("*", "Label", true, false):
+		if (l as Label).text.strip_edges().is_valid_int(): numeros += 1
+	check(numeros == a_venir, "%s : les numéros des journées à venir sont écrits (%d / %d)" % [nom, numeros, a_venir])
+	var plus_etroite := 1e9
+	for l: Node in bandeau.find_children("OfficeFriseJournee*", "Panel", true, false): plus_etroite = minf(plus_etroite, (l as Control).get_global_rect().size.x)
+	check(f.journees.is_empty() or plus_etroite >= 12.0, "%s : pastilles de journée de 12 px réels au moins (%.1f)" % [nom, plus_etroite])
 	var code := RegEx.create_from_string("^[a-z][a-z0-9-]*$")
 	for l: Node in bandeau.find_children("*", "Label", true, false):
 		var t := (l as Label).text.strip_edges()
