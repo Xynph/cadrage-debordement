@@ -156,7 +156,7 @@ func executer() -> void:
 			if str(pour[1]) == "nous" and not apres_1861: controler_ariane(cle)
 			else: await auditer(app.root_content, "fiche-%s-%s" % [pour[1], cle])
 			await capturer("fiche-" + str(pour[1]), t)
-			if str(pour[1]) == "autre": controler_dossier(cle)
+			if str(pour[1]) == "autre": await controler_dossier(cle)
 			if str(pour[1]) == "nous" and not apres_1861: continue
 			for geste in ["Retour", "Échap"]: await revenir(cle, str(pour[0]), str(pour[1]), geste)
 	print("SUIVI720 ", JSON.stringify({"controles": controles, "mesures": mesures, "failures": echecs}))
@@ -176,9 +176,18 @@ func controler_dossier(cle: String) -> void:
 	var p := portrait.get_global_rect()
 	verifier(not p.intersects(nom.get_global_rect().grow(-1.0)), cle + " : portrait sur le nom (%s / %s)" % [p, nom.get_global_rect()])
 	verifier(not p.intersects(onglets.get_global_rect().grow(-1.0)), cle + " : portrait sur les onglets (%s / %s)" % [p, onglets.get_global_rect()])
-	for l: Node in app.root_content.find_children("*", "Label", true, false):
-		verifier(not (l as Label).text.begins_with("Consulte les observations"), cle + " : phrase explicative « %s »" % (l as Label).text.left(40))
-		verifier(not (l as Label).text.contains("propose-lui"), cle + " : phrase explicative « %s »" % (l as Label).text.left(40))
+	# Chaque onglet est ouvert : aucune phrase explicative (texte terminé par un point, ou de plusieurs phrases).
+	var tabs := onglets as TabContainer
+	verifier(tabs != null and tabs.get_tab_count() >= 4, cle + " : onglets du dossier")
+	if tabs == null: return
+	for i in tabs.get_tab_count():
+		tabs.current_tab = i
+		await poser(6)
+		for l: Node in tabs.get_tab_control(i).find_children("*", "Label", true, false):
+			var texte := (l as Label).text.strip_edges()
+			if not (l as Label).is_visible_in_tree() or texte.is_empty(): continue
+			var phrase := texte.ends_with(".") and texte.split(" ", false).size() >= 4
+			verifier(not phrase and not texte.contains(". ") and not texte.contains("propose-lui"), "%s : onglet %s, phrase explicative « %s »" % [cle, tabs.get_tab_title(i), texte.left(60)])
 
 ## Fil d'Ariane d'une fiche : le dernier morceau tient dans son bouton, sans points de suspension.
 func controler_ariane(cle: String) -> void:

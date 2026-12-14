@@ -165,19 +165,18 @@ static func _profile(parent: Container, person: Dictionary, source: String) -> v
 		if person.has("matchingSlots"): parent.add_child(G.wrap("%d besoin(s) du club compatible(s) avec ce profil." % person.matchingSlots.size(), 14))
 	var reason := str(person.get("reason", ""))
 	# Fin de contrat : le moteur donne une phrase, le dossier n'en montre que l'étiquette (échéance et date du pré-contrat).
-	var date_precontrat := reason.get_slice(" à partir du ", 1) if reason.begins_with("Son contrat s’achève cette saison") else ""
+	var date_precontrat := reason.get_slice(" à partir du ", 1) if reason.begins_with("Son contrat s’achève cette saison") and reason.contains(" à partir du ") else ""
 	if not date_precontrat.is_empty(): parent.add_child(G.section("Contrat", "Fin cette saison · pré-contrat dès le " + date_precontrat))
 	elif not reason.is_empty(): parent.add_child(G.wrap(Copy.notice("interclub" if source == "interclub" else "scouting", reason), 14, G.ALERT))
 
 static func _observation(parent: Container, person: Dictionary) -> void:
 	parent.add_child(G.section("Observation", Sort.report_label(person)))
 	parent.add_child(G.wrap("Niveau : %s · potentiel : %s" % [G.rating_text(person), G.potential_text(person)], 16, G.INK))
-	parent.add_child(G.wrap("Le potentiel est une fourchette évolutive, sans garantie de l’atteindre.", 13))
 	var observed: Variant = person.get("knowledge", {}).get("observedAt")
 	if observed is Dictionary and observed.get("season") != null:
 		parent.add_child(G.wrap("Dernière observation · saison %s · semaine %s" % [G.season_label(observed.season), G.n(observed.get("week", "—"))], 14))
 	var evidence: Dictionary = person.get("evidence", {})
-	if evidence.get("stale", false): parent.add_child(G.wrap("Rapport ancien : les qualités actuelles restent à vérifier.", 14, G.GOLD))
+	if evidence.get("stale", false): parent.add_child(G.wrap("Rapport ancien", 14, G.GOLD))
 	var assessment: Dictionary = person.get("assessment", {})
 	for section: Array in [["observed", "Faits relevés"], ["estimates", "Appréciations du recruteur"]]:
 		var entries: Array = assessment.get(section[0], [])
@@ -201,12 +200,11 @@ static func _contract(parent: Container, person: Dictionary, source: String) -> 
 		for term: Dictionary in person.get("terms", []):
 			parent.add_child(G.section("%s saison(s) · %s échéances" % [G.n(term.get("years", "—")), G.n(term.get("payments", "—"))]))
 			parent.add_child(G.wrap("Engagement connu : %s · prime %s et salaire %s" % [_money(term.get("knownCommitment")), _money(term.get("fee")), _salary(term.get("salary"))], 14, G.INK))
-	parent.add_child(G.wrap("Ces conditions ne réservent pas le joueur. La consultation ne soumet aucune proposition.", 13))
 
 static func _squad(parent: Container, squad: Array, person: Dictionary) -> void:
 	parent.add_child(G.section("Tes joueurs au même poste"))
 	var peers: Array = squad.filter(func(member: Dictionary): return str(member.get("pos", "")) == str(person.get("pos", "")))
-	if peers.is_empty(): parent.add_child(G.wrap("Aucun joueur de ton effectif n’occupe ce poste principal.", 14))
+	if peers.is_empty(): parent.add_child(G.wrap("Aucun joueur à ce poste", 14))
 	for member: Dictionary in peers:
 		parent.add_child(G.section(str(member.get("name", "")), "%s ans · niveau %s" % [G.n(member.get("age", "—")), G.rating_text(member, true)]))
 		parent.add_child(G.wrap("Contrat jusqu’à la saison %s · %s" % [G.season_label(member.get("contractEnd", "—")), _salary(member.get("salary"))], 14))
