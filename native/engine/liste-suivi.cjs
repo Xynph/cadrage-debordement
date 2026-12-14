@@ -108,7 +108,9 @@ function factory(){
   const source=e?.ep?'epingle':ancien(s).includes(id)?'recrutement':marche(s).includes(id)?'marche':'epingle';
   if(!p)return {id,name:e?.nom||'',available:false,categorie:e?.cat||'cibles',source,mouvement:mv||{k:'retraite',texte:textes.retraite(''),ton:'rouge',season:s.season,week:semaine(s)},since};
   const own=!!c&&c.id===s.club;
-  return {id,name:p.name,available:true,pos:p.pos,family:p.fam,age:p.age,clubId:c?c.id:null,club:c?c.name:'',own,libre:!c,contractEnd:Number.isSafeInteger(p.contractEnd)?p.contractEnd:null,blesse:semainesBlessure(p),...(niveau(p)!==null?{niveauCalcule:{niveau:niveau(p)}}:{}),categorie:e?.cat||'cibles',source,mouvement:mv,since};
+  // Drapeau : même source que la fiche (player-facts.cjs), code seul.
+  let drapeau=null;try{if(typeof nativeFacts!=='undefined')drapeau=nativeFacts.project(p.id,undefined,p)?.flagCode??null;}catch(e){drapeau=null;}
+  return {id,name:p.name,available:true,pos:p.pos,family:p.fam,age:p.age,clubId:c?c.id:null,club:c?c.name:'',own,libre:!c,...(drapeau?{playerFacts:{flagCode:drapeau}}:{}),contractEnd:Number.isSafeInteger(p.contractEnd)?p.contractEnd:null,blesse:semainesBlessure(p),...(niveau(p)!==null?{niveauCalcule:{niveau:niveau(p)}}:{}),categorie:e?.cat||'cibles',source,mouvement:mv,since};
  }
  function project(){
   const s=etat();

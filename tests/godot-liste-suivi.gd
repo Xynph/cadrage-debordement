@@ -111,7 +111,11 @@ func run() -> void:
 	await settle(15)
 	for id: String in ids: check(node("SuiviLigne_" + id.replace(":", "_")) != null, "Ligne de " + id)
 	check(node("SuiviOnglet_a_vendre") != null and node("SuiviOnglet_a_vendre").text.ends_with(" 2"), "Onglet À vendre : 2 joueurs (%s)" % (node("SuiviOnglet_a_vendre").text if node("SuiviOnglet_a_vendre") != null else ""))
-	check(node("SuiviApprocher") != null and node("SuiviFiche") != null and node("SuiviRetirer") != null and node("SuiviCategorie_Suivante") != null, "Barre d'actions du joueur choisi")
+	check(node("SuiviFiche") != null and node("SuiviRetirer") != null and node("SuiviCategorie_Suivante") != null and node("SuiviApprocher") == null, "Barre d'actions d'un de nos joueurs : fiche, catégorie, retrait, pas d'approche")
+	app.management_ui.suivi.choisi = autres[0]
+	app._render(false)
+	await settle(12)
+	check(node("SuiviApprocher") != null, "Barre d'actions d'un joueur d'un autre club : Approcher le joueur")
 	await controles("1920")
 	await capture("suivi-liste-1920")
 	# Onglet, filtre de poste, tri.

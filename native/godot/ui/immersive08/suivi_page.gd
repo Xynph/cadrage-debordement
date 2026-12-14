@@ -249,7 +249,7 @@ func _ligne(l: Dictionary, index: int) -> void:
 		var fin: Variant = l.get("contractEnd")
 		D.text(row, COL.contrat[0], 22 + dy, Portraits.contract_year(fin) if fin != null else "—", 20, gris, 500, COL.contrat[1])
 	var cat := str(l.get("categorie", "cibles"))
-	var tag := D.rect(row, Rect2(COL.categorie[0], 4 + dy, minf(COL.categorie[1], Kit.largeur(Etoile.NOMS.get(cat, cat), 18) + 30), 24), Charte.VOILE_VERT, Charte.RAYON_PETIT)
+	var tag := D.rect(row, Rect2(COL.categorie[0], 4 + dy, minf(COL.categorie[1], Kit.largeur(Etoile.NOMS.get(cat, cat), 18) + 30), 24), Color(Charte.VERT_FRANC, 0.5), Charte.RAYON_PETIT)
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.name = "SuiviCategorie"
 	D.text(tag, 14, 18, str(Etoile.NOMS.get(cat, cat)), 18, Charte.VERT_CLAIR, 700, COL.categorie[1])
