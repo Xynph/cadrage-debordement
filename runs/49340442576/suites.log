@@ -1,0 +1,50 @@
+::group::tests/godot-precontrat-prime-affichee.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+precontrat-prime-affichee.gd : 0 échec(s)
+
+Pré-contrat, bandeau de la prime exacte : PASS
+CD_CPU_PROFILE suite=tests/godot-precontrat-prime-affichee.cjs user_s=5.44 system_s=0.25 wall_s=5.76 cpu_pct=98% max_rss_kb=517420
+PASS tests/godot-precontrat-prime-affichee.cjs (6 s)
+::endgroup::
+::group::tests/godot-marche-besoins.cjs
+Marché par besoin de poste (Godot 1280) : 1636 contrôles
+TAP version 13
+# Subtest: Marché entre clubs par besoin de poste · 1280
+ok 1 - Marché entre clubs par besoin de poste · 1280
+  ---
+  duration_ms: 76445.039789
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76450.468577
+CD_CPU_PROFILE suite=tests/godot-marche-besoins.cjs user_s=84.47 system_s=2.41 wall_s=76.47 cpu_pct=113% max_rss_kb=1513112
+PASS tests/godot-marche-besoins.cjs (76 s)
+::endgroup::
+::group::tests/godot-entre-clubs-accord.cjs
+TAP version 13
+# Subtest: Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+ok 1 - Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+  ---
+  duration_ms: 40168.069484
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40173.775048
+CD_CPU_PROFILE suite=tests/godot-entre-clubs-accord.cjs user_s=47.75 system_s=1.95 wall_s=40.20 cpu_pct=123% max_rss_kb=1712288
+PASS tests/godot-entre-clubs-accord.cjs (41 s)
+::endgroup::

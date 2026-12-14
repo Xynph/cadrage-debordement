@@ -1,0 +1,3 @@
+tests/godot-precontrat-prime-affichee.cjs
+tests/godot-marche-besoins.cjs
+tests/godot-entre-clubs-accord.cjs
