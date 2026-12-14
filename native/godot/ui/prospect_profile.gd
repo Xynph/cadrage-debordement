@@ -155,45 +155,50 @@ static func _restore_focus(owner: Window, reference: WeakRef) -> void:
 	if is_instance_valid(target) and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
 		target.grab_focus()
 
-## Étiquette courte d'un motif d'indisponibilité du marché entre clubs (interclub-market.cjs : `reason`). Jamais la phrase du
-## moteur ; un motif inconnu donne « Indisponible ». Les motifs à date gardent la date (« arrivée le 3 janvier »).
+## Étiquette courte d'un motif d'indisponibilité du marché entre clubs (interclub-market.cjs : `reason`). Jamais la phrase
+## du moteur, mais chaque montant, date et échéance qu'elle donne (« 9 100 000 € par an », « le 3 janvier », « avant le 30 juin »,
+## « la saison prochaine »). Motif inconnu : « Indisponible ». Format : [motif du moteur (regex), étiquette avec {1}, {2}, {3}].
+const MOTIFS := [
+	["^Accord conclu : il rejoindra ton club le (.+)$", "Accord conclu · arrivée le {1}"],
+	["^Pré-contrat signé : il rejoindra ton club le (.+)$", "Pré-contrat signé · arrivée le {1}"],
+	["^Accords disponibles hors match en saison régulière$", "Accords hors match, en saison régulière"],
+	["^Hors budget de transferts : il reste (.+) sur l’enveloppe de (.+) fixée par le conseil(?:\\. Une rallonge du conseil ne suffirait pas : la caisse doit rester au-dessus de (.+))?$", "Hors budget de transferts : reste {1} sur {2}{3}"],
+	["^La caisse ne permet plus de transfert : elle doit rester au-dessus de (.+)$", "Caisse à garder au-dessus de {1}"],
+	["^Réserve de trésorerie de (.+) requise après indemnité$", "Réserve de trésorerie de {1} requise après l’indemnité"],
+	["^La demande salariale dépasse le plafond de (.+) par semaine$", "Salaire demandé au-dessus du plafond de {1} par semaine"],
+	["^Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire$", "Trésorerie insuffisante : huit prochaines semaines de salaire à provisionner"],
+	["^L’A2R encadre la masse salariale du club : pas au-delà de (.+) par an(?:\\. .*)?$", "A2R : masse salariale limitée à {1} par an"],
+	["^L’A2R n’homologue pas les contrats des nouvelles recrues tant que les comptes du club ne sont pas rétablis$", "A2R : contrats des recrues non homologués tant que les comptes ne sont pas rétablis"],
+	["^L’A2R n’homologuera aucune recrue sans l’apport de (.+) demandé avant le (.+)$", "A2R : apport de {1} demandé avant le {2}"],
+	["^L’A2R a interdit au club de recruter jusqu’au début de la saison prochaine$", "A2R : recrutement interdit jusqu’au début de la saison prochaine"],
+	["^Ton effectif de la saison prochaine est déjà complet \\((.+)\\)$", "Effectif de la saison prochaine complet ({1})"],
+	["^Effectif acheteur complet$", "Effectif acheteur complet"],
+	["^Nouvelle recrue : attends trois journées avant de la revendre$", "Recrue récente : trois journées d’attente avant la revente"],
+	["^Le vendeur conserve au moins (\\d+) professionnels$", "Vendeur : au moins {1} professionnels à conserver"],
+	["^Le vendeur doit conserver deux joueurs de cette famille de poste$", "Vendeur : deux joueurs de cette famille de poste à conserver"],
+	["^Il vise un club plus ambitieux$", "Il vise un club plus ambitieux"],
+	["^A annoncé qu’il arrêtera sa carrière à la fin de la saison$", "Retraite annoncée à la fin de la saison"],
+	["^Transfert conclu avec (.+) : il le rejoindra le (.+)$", "Transfert conclu avec {1} · arrivée le {2}"],
+	["^A signé un pré-contrat avec (.+) pour la saison prochaine$", "Pré-contrat signé avec {1} pour la saison prochaine"],
+	["^Il a déjà signé un pré-contrat avec un autre club$", "Pré-contrat signé avec un autre club"],
+	["^Joueur concerné par un prêt$", "Joueur concerné par un prêt"],
+	["^Joueur majeur sous contrat requis$", "Joueur majeur sous contrat requis"],
+	["^Espoir : disponible à la vente à partir de (.+)$", "Espoir : vente à partir de {1}"],
+	["^Pré-contrats indisponibles dans cette carrière$", "Pré-contrats indisponibles dans cette carrière"],
+]
+
 static func motif_court(reason: String) -> String:
 	var texte := reason.strip_edges().trim_suffix(".")
-	var bas := texte.to_lower()
-	var date := texte.substr(texte.rfind(" le ") + 4) if texte.contains(" le ") else ""
-	var nombre := ""
-	for mot: String in texte.split(" ", false):
-		if mot.is_valid_int(): nombre = mot; break
-	var apres_avec := texte.get_slice(" avec ", 1).get_slice(" :", 0).get_slice(" pour ", 0) if texte.contains(" avec ") else ""
-	for regle: Array in [
-		["accord conclu : il rejoindra", "Accord conclu" + (" · arrivée le " + date if not date.is_empty() else "")],
-		["pré-contrat signé", "Pré-contrat signé" + (" · arrivée le " + date if not date.is_empty() else "")],
-		["accords disponibles hors match", "Accords hors match en saison régulière"],
-		["hors budget de transferts", "Hors budget de transferts"],
-		["la caisse ne permet", "Caisse à garder au-dessus du seuil"],
-		["réserve de trésorerie", "Réserve de trésorerie requise après l’indemnité"],
-		["trésorerie insuffisante", "Trésorerie : huit semaines de salaire à provisionner"],
-		["plafond de 100 000", "Salaire au-dessus du plafond hebdomadaire"],
-		["encadre la masse salariale", "Masse salariale encadrée par l’A2R"],
-		["n’homologue pas", "Contrats non homologués par l’A2R"],
-		["n’homologuera aucune recrue", "Apport demandé par l’A2R avant le 30 juin" + (" : " + texte.get_slice("l’apport de ", 1).get_slice(" demandé", 0) if texte.contains("l’apport de ") else "")],
-		["a interdit au club de recruter", "Recrutement interdit jusqu’à la saison prochaine"],
-		["effectif de la saison prochaine", "Effectif complet la saison prochaine"],
-		["effectif acheteur complet", "Effectif complet"],
-		["nouvelle recrue", "Recrue récente : trois journées d’attente"],
-		["conserve au moins", "Vendeur : " + nombre + " professionnels au minimum"],
-		["doit conserver deux joueurs", "Vendeur : deux joueurs à garder par famille de poste"],
-		["plus ambitieux", "Vise un club plus ambitieux"],
-		["arrêtera sa carrière", "Retraite annoncée en fin de saison"],
-		["concerné par un prêt", "Joueur concerné par un prêt"],
-		["espoir :", "Espoir : vente dès 20 ans"],
-		["transfert conclu avec", "Transfert conclu avec " + apres_avec],
-		["a signé un pré-contrat avec", "Pré-contrat signé avec " + apres_avec],
-		["déjà signé un pré-contrat", "Pré-contrat signé avec un autre club"],
-		["pré-contrats indisponibles", "Pré-contrats indisponibles dans cette carrière"],
-		["joueur majeur sous contrat", "Joueur majeur sous contrat requis"],
-	]:
-		if bas.contains(str(regle[0])): return str(regle[1])
+	for regle: Array in MOTIFS:
+		var trouve := RegEx.create_from_string(str(regle[0])).search(texte)
+		if trouve == null: continue
+		var etiquette := str(regle[1])
+		for n in range(1, 4):
+			var valeur := trouve.get_string(n) if n < trouve.get_group_count() + 1 else ""
+			# Dernier groupe optionnel (rallonge du conseil) : « · caisse au-dessus de X ».
+			if n == 3 and not valeur.is_empty() and str(regle[1]).begins_with("Hors budget"): valeur = " · caisse à garder au-dessus de " + valeur
+			etiquette = etiquette.replace("{%d}" % n, valeur)
+		return etiquette
 	return "Indisponible"
 
 static func _profile(parent: Container, person: Dictionary, source: String) -> void:

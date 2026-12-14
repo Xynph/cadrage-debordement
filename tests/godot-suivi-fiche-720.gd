@@ -118,55 +118,84 @@ func controler_masse() -> void:
 		soiree.free()
 	Periode.configure("weekly")
 
-## Un motif d'indisponibilité du marché entre clubs (interclub-market.cjs, y compris les motifs dynamiques : retraite, engagé ailleurs,
-## A2R, budget de transferts, vendeur, vedette, accord conclu, pré-contrat signé) s'affiche en étiquette courte, jamais en phrase.
-const MOTIFS := [
-	["Accords disponibles hors match en saison régulière", "Accords hors match en saison régulière"],
-	["A annoncé qu’il arrêtera sa carrière à la fin de la saison", "Retraite annoncée en fin de saison"],
-	["Transfert conclu avec Toulon : il le rejoindra le 3 janvier", "Transfert conclu avec Toulon"],
-	["A signé un pré-contrat avec Pau pour la saison prochaine", "Pré-contrat signé avec Pau"],
-	["Il a déjà signé un pré-contrat avec un autre club.", "Pré-contrat signé avec un autre club"],
-	["Joueur concerné par un prêt", "Joueur concerné par un prêt"],
-	["Joueur majeur sous contrat requis", "Joueur majeur sous contrat requis"],
-	["Espoir : disponible à la vente à partir de 20 ans.", "Espoir : vente dès 20 ans"],
-	["Nouvelle recrue : attends trois journées avant de la revendre.", "Recrue récente : trois journées d’attente"],
-	["Le vendeur conserve au moins 30 professionnels", "Vendeur : 30 professionnels au minimum"],
-	["Le vendeur doit conserver deux joueurs de cette famille de poste", "Vendeur : deux joueurs à garder par famille de poste"],
-	["Effectif acheteur complet", "Effectif complet"],
-	["Ton effectif de la saison prochaine est déjà complet (40/40 avec les arrivées prévues)", "Effectif complet la saison prochaine"],
-	["L’A2R encadre la masse salariale du club : pas au-delà de 9 M€ par an. Libère d’abord des salaires.", "Masse salariale encadrée par l’A2R"],
-	["L’A2R n’homologue pas les contrats des nouvelles recrues tant que les comptes du club ne sont pas rétablis.", "Contrats non homologués par l’A2R"],
-	["L’A2R n’homologuera aucune recrue sans l’apport de 2 M€ demandé avant le 30 juin.", "Apport demandé par l’A2R avant le 30 juin : 2 M€"],
-	["L’A2R a interdit au club de recruter jusqu’au début de la saison prochaine.", "Recrutement interdit jusqu’à la saison prochaine"],
-	["Réserve de trésorerie de 400 000 € requise après indemnité", "Réserve de trésorerie requise après l’indemnité"],
-	["La demande salariale dépasse le plafond de 100 000 € par semaine", "Salaire au-dessus du plafond hebdomadaire"],
-	["Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire", "Trésorerie : huit semaines de salaire à provisionner"],
-	["Hors budget de transferts : il reste 440 000 € sur l’enveloppe de 440 000 € fixée par le conseil.", "Hors budget de transferts"],
-	["La caisse ne permet plus de transfert : elle doit rester au-dessus de 400 000 €.", "Caisse à garder au-dessus du seuil"],
-	["Il vise un club plus ambitieux", "Vise un club plus ambitieux"],
-	["Accord conclu : il rejoindra ton club le 3 janvier.", "Accord conclu · arrivée le 3 janvier"],
-	["Pré-contrat signé : il rejoindra ton club le 1er janvier.", "Pré-contrat signé · arrivée le 1er janvier"],
-	["Pré-contrats indisponibles dans cette carrière.", "Pré-contrats indisponibles dans cette carrière"],
-	["Un motif que le moteur ajoutera plus tard, écrit en phrase.", "Indisponible"],
+## Messages exacts du moteur (interclub-market.cjs, a2r.cjs, budget-transferts.cjs, calendrier-mutations.cjs, economy.js) pour chaque
+## motif d'indisponibilité du marché entre clubs. Le dossier montre une étiquette courte qui garde TOUS les montants, dates et
+## échéances du message (extraits ci-dessous), tient sur deux lignes au plus et n'est jamais la phrase du moteur.
+const MESSAGES := [
+	"Accord conclu : il rejoindra ton club le 3 janvier.",
+	"Pré-contrat signé : il rejoindra ton club le 1er janvier.",
+	"Accords disponibles hors match en saison régulière",
+	"Hors budget de transferts : il reste 440 000 € sur l’enveloppe de 440 000 € fixée par le conseil.",
+	"Hors budget de transferts : il reste 120 000 € sur l’enveloppe de 440 000 € fixée par le conseil. Une rallonge du conseil ne suffirait pas : la caisse doit rester au-dessus de 400 000 €.",
+	"La caisse ne permet plus de transfert : elle doit rester au-dessus de 400 000 €.",
+	"Réserve de trésorerie de 400 000 € requise après indemnité",
+	"La demande salariale dépasse le plafond de 100 000 € par semaine",
+	"Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire",
+	"L’A2R encadre la masse salariale du club : pas au-delà de 9 100 000 € par an. Libère d’abord des salaires.",
+	"L’A2R n’homologue pas les contrats des nouvelles recrues tant que les comptes du club ne sont pas rétablis.",
+	"L’A2R n’homologuera aucune recrue sans l’apport de 2 000 000 € demandé avant le 30 juin.",
+	"L’A2R a interdit au club de recruter jusqu’au début de la saison prochaine.",
+	"Ton effectif de la saison prochaine est déjà complet (41/40 avec les arrivées prévues).",
+	"Effectif acheteur complet",
+	"Nouvelle recrue : attends trois journées avant de la revendre.",
+	"Le vendeur conserve au moins 30 professionnels",
+	"Le vendeur doit conserver deux joueurs de cette famille de poste",
+	"Il vise un club plus ambitieux.",
+	"A annoncé qu’il arrêtera sa carrière à la fin de la saison.",
+	"Transfert conclu avec Toulon : il le rejoindra le 3 janvier.",
+	"A signé un pré-contrat avec Pau pour la saison prochaine.",
+	"Il a déjà signé un pré-contrat avec un autre club.",
+	"Joueur concerné par un prêt",
+	"Joueur majeur sous contrat requis",
+	"Espoir : disponible à la vente à partir de 20 ans.",
+	"Pré-contrats indisponibles dans cette carrière.",
 ]
+const ECHEANCES := ["saison prochaine", "par semaine", "par an", "fin de la saison", "début de la saison", "trois journées", "huit prochaines semaines", "à partir de", "avant le"]
+
+## Montants, dates, nombres et mots d'échéance d'un message (espaces insécables ramenés à l'espace).
+func elements(message: String) -> Array:
+	var sortie: Array = []
+	var texte := message.replace("\u00a0", " ").replace("\u202f", " ")
+	for motif: String in ["\\d+(?: \\d{3})*(?:,\\d+)? ?(?:M€|k€|€)", "\\d{1,2}(?:er)? (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)", "\\d+"]:
+		for r: RegExMatch in RegEx.create_from_string(motif).search_all(texte): sortie.append(r.get_string())
+	for mot: String in ECHEANCES:
+		if texte.contains(mot): sortie.append(mot)
+	return sortie
 
 func controler_motifs() -> void:
 	var Prospect: Variant = load("res://ui/prospect_profile.gd")
-	for m: Array in MOTIFS:
-		var etiquette: String = Prospect.motif_court(str(m[0]))
-		verifier(etiquette == str(m[1]), "motif « %s » : étiquette « %s » au lieu de « %s »" % [str(m[0]).left(40), etiquette, m[1]])
+	var scene := Control.new()
+	scene.size = Vector2(600, 400)
+	root.add_child(scene)
+	for message: String in MESSAGES:
+		var etiquette: String = Prospect.motif_court(message)
+		var cle := "motif « %s »" % message.left(50)
+		verifier(etiquette != "Indisponible" and not etiquette.ends_with(".") and etiquette.length() <= 110, "%s : étiquette « %s »" % [cle, etiquette])
+		var etiquette_ok := etiquette.replace("\u00a0", " ")
+		for element: String in elements(message):
+			# « à partir de » / « avant le » : les mots eux-mêmes ne sont exigés que s'ils portent une date ou un nombre (déjà contrôlés).
+			if element in ["à partir de", "avant le"]: continue
+			verifier(etiquette_ok.contains(element), "%s : « %s » manque dans l'étiquette « %s »" % [cle, element, etiquette])
 		var profil := VBoxContainer.new()
-		Prospect._profile(profil, {"club": "Toulouse", "reason": m[0]}, "interclub")
+		profil.custom_minimum_size.x = 600
+		scene.add_child(profil)
+		Prospect._profile(profil, {"club": "Toulouse", "reason": message}, "interclub")
+		await poser(2)
 		var textes: Array = []
-		for l: Node in profil.find_children("*", "Label", true, false): textes.append((l as Label).text)
-		# Motif déjà court : l'étiquette peut être le texte du moteur lui-même ; sinon la phrase du moteur ne s'affiche pas.
-		verifier(textes.has(str(m[1])) and (str(m[1]) == str(m[0]) or not textes.has(str(m[0]))), "motif « %s » : le dossier montre %s" % [str(m[0]).left(40), textes])
+		for l: Node in profil.find_children("*", "Label", true, false):
+			var lab := l as Label
+			textes.append(lab.text)
+			if lab.text == etiquette:
+				verifier(lab.get_line_count() <= 2 and lab.get_visible_line_count() == lab.get_line_count(), "%s : étiquette sur %d lignes (%d visibles) à 600 px" % [cle, lab.get_line_count(), lab.get_visible_line_count()])
+		verifier(textes.has(etiquette) and not textes.has(message), "%s : le dossier montre %s" % [cle, textes])
 		profil.free()
-	# Fin de contrat sans la date du pré-contrat : jamais la phrase du moteur.
+	# Motif inconnu ou fin de contrat sans la date du pré-contrat : jamais la phrase du moteur.
+	verifier(Prospect.motif_court("Un motif que le moteur ajoutera plus tard.") == "Indisponible", "motif inconnu : Indisponible")
 	var profil_fin := VBoxContainer.new()
+	scene.add_child(profil_fin)
 	Prospect._profile(profil_fin, {"club": "Toulouse", "reason": "Son contrat s’achève cette saison : à voir."}, "interclub")
 	for l: Node in profil_fin.find_children("*", "Label", true, false): verifier(not (l as Label).text.contains("Son contrat s’achève"), "fin de contrat sans date : phrase du moteur affichée")
-	profil_fin.free()
+	scene.queue_free()
 
 func executer() -> void:
 	root.size = Vector2i(1280, 720)
@@ -175,7 +204,7 @@ func executer() -> void:
 	if is_instance_valid(app.coach): app.coach.close()
 	etape("moteur prêt")
 	controler_masse()
-	controler_motifs()
+	await controler_motifs()
 	# Liste de suivi : un joueur à nous, deux d'autres clubs (candidats du marché entre clubs).
 	var notre: String = str(app.model.squad[0].id)
 	var autres: Array = []
