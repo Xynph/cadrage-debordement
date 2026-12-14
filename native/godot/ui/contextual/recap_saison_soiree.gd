@@ -62,6 +62,8 @@ func monter(r: Dictionary) -> void:
 	droite.size_flags_stretch_ratio = 1.0
 	corps.add_child(droite)
 	pile.add_child(_bande_basse())
+	# Aucune bulle de survol (règle de Léo) : écussons et portraits n'en portent pas.
+	for c: Node in find_children("*", "Control", true, false): (c as Control).tooltip_text = ""
 	resized.connect(_layout)
 	_layout.call_deferred()
 

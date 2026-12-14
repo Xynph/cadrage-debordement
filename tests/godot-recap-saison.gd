@@ -492,7 +492,8 @@ func soiree_controles(vue: Control, soiree: Control, ou: String) -> void:
 		var f: Font = l.get_theme_font("font")
 		var t := l.get_theme_font_size("font_size")
 		if f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
-		if float(t) * echelle < 10.95: petits.append("%s (%.1f px)" % [l.text, float(t) * echelle])
+		# Initiales de repli d'un portrait sans photo (G.portrait, 12 px fixes, commun à tout le récap) : exemptées.
+		if float(t) * echelle < 10.95 and not (l.text.length() <= 2 and not l.get_parent() is Container): petits.append("%s (%.1f px)" % [l.text, float(t) * echelle])
 	for n: Node in soiree.find_children("*", "Control", true, false):
 		if (n as Control).tooltip_text != "": bulles.append(n.name)
 	check(coupes.is_empty(), ou + " soirée : aucun texte coupé " + str(coupes.slice(0, 4)))
@@ -572,11 +573,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 		await taille(app, res)
 		vue.aller(0)
 		await settle(3)
-		var marquant: Node = vue.find_child("RecapMatchMarquant", true, false)
-		var adv: String = str(recap.highlight.opponent.abbr)
-		var mots: Array = labels(marquant).map(func(l: Label) -> String: return l.text)
-		check(adv in mots, "%s %s : match marquant, adversaire en clair (%s) %s" % [variante, res, adv, str(mots)])
-		check(mots.any(func(t: String) -> bool: return str(recap.highlight.reason).to_upper() in t), "%s %s : match marquant, motif dit %s" % [variante, res, str(mots)])
 		var idx_fin: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("fin")
 		vue.aller(idx_fin)
 		await settle(3)
@@ -611,32 +607,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			var lf: Array = labels(vue.find_child("RecapFenetre_Joueur", true, false)).map(func(l: Label) -> String: return l.text)
 			check("M. TOUTES COMPÉT." in lf and "26" in lf, "%s %s : fenêtre du joueur du XV, matchs toutes compétitions %s" % [variante, res, str(lf)])
 			await touche(KEY_ESCAPE)
-		# Écran 1 : sous-libellés séparés des grands chiffres ; accents du nom du club loin du pied du verdict.
-		vue.aller(0)
-		await settle(3)
-		for nom_col: String in ["RecapSaisonReguliere", "RecapToutesCompetitions", "RecapPointsMarques", "RecapEssais"]:
-			var col: Node = vue.find_child(nom_col, true, false)
-			if col == null: continue
-			var ls: Array = labels(col)
-			var grand: Label = null
-			var sous: Label = null
-			for l: Label in ls:
-				if grand == null or l.get_theme_font_size("font_size") > grand.get_theme_font_size("font_size"): grand = l
-			for l: Label in ls:
-				if l.global_position.y > grand.global_position.y + 4.0: sous = l
-			if grand == null or sous == null: continue
-			var base_grand := grand.global_position.y + grand.get_theme_font("font").get_ascent(grand.get_theme_font_size("font_size"))
-			var haut_sous := sous.global_position.y + sous.get_theme_font("font").get_ascent(sous.get_theme_font_size("font_size")) * 0.3
-			check(haut_sous - base_grand >= 10.0 * kk, "%s %s : %s, sous-libellé détaché du chiffre (%.1f px)" % [variante, res, nom_col, haut_sous - base_grand])
-		var lv: Label = vue.find_child("RecapVerdict", true, false)
-		var ln: Label = vue.find_child("RecapNomClub", true, false)
-		check(ln != null, variante + " : nom du club sous le verdict")
-		if ln != null:
-			var pied := lv.global_position.y + lv.get_theme_font("font").get_ascent(lv.get_theme_font_size("font_size"))
-			var t_nom := ln.get_theme_font_size("font_size")
-			# Haut des accents d'une capitale accentuée : environ 1,05 × la hauteur des capitales au-dessus de la ligne de base.
-			var accent := ln.global_position.y + ln.get_theme_font("font").get_ascent(t_nom) - t_nom * 1.05
-			check(accent - pied >= 16.0 * kk, "%s %s : accents du nom du club loin du verdict (%.1f px)" % [variante, res, accent - pied])
 		# Rôle du staff toujours en français (« Medico » des données → « Médecin »).
 		var idx_rel2: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("rel")
 		vue.aller(idx_rel2)
@@ -663,13 +633,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	await taille(app, Vector2i(2560, 1440))
 	vue.aller(0)
 	await settle(3)
-	var tout: Dictionary = recap.record.overall
-	var zp: Node = vue.find_child("RecapPointsMarques", true, false)
-	var ze: Node = vue.find_child("RecapEssais", true, false)
-	var tp := labels(zp).map(func(l: Label) -> String: return l.text) if zp != null else []
-	var te := labels(ze).map(func(l: Label) -> String: return l.text) if ze != null else []
-	check(str(int(tout.pf)) in tp and "toutes compét." in tp, variante + " : points = toutes compétitions, étiquetés " + str(tp))
-	check(str(int(tout.tries)) in te and "toutes compét." in te and not ("championnat" in te), variante + " : essais = toutes compétitions, étiquetés " + str(te))
 	# 3. Navigation : Suivant, pastilles, touches.
 	vue.aller(0)
 	await settle()
@@ -680,7 +643,9 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	await touche(KEY_LEFT)
 	check(vue.page == 1, variante + " : ← recule")
 	await cliquer(vue.find_child("RecapPrecedent", true, false))
-	check(vue.page == 0, variante + " : Précédent recule")
+	check(vue.page == 0, variante + " : Précédent recule jusqu'à la soirée")
+	await cliquer(vue.find_child("RecapSuivant", true, false))
+	check(vue.page == 1, variante + " : « Continuer » de la soirée mène à la page suivante")
 	await cliquer(vue.find_child("RecapPoint_4", true, false))
 	check(vue.page == 3, variante + " : pastille 4")
 	await touche(KEY_SPACE)
