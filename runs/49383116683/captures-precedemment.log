@@ -1,0 +1,128 @@
+PRECEDEMMENT reprise : PRÉCÉDEMMENT | 4 courriers à traiter → | Victoire | Brive Corrèze XV   37 – 25 | Division d’accession française · J1 | <null>
+PRECEDEMMENT reprise 1280x720 ligne=true
+PRECEDEMMENT reprise 1600x900 ligne=true
+PRECEDEMMENT reprise 1920x1080 ligne=true
+PRECEDEMMENT reprise 2560x1440 ligne=true
+PRECEDEMMENT defaite 1280x720 ligne=true
+PRECEDEMMENT defaite 1600x900 ligne=true
+PRECEDEMMENT defaite 1920x1080 ligne=true
+PRECEDEMMENT defaite 2560x1440 ligne=true
+PRECEDEMMENT nul-un-courrier 1280x720 ligne=true
+PRECEDEMMENT nul-un-courrier 1600x900 ligne=true
+PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true
+PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true
+PRECEDEMMENT courriers-seuls 1280x720 ligne=true
+PRECEDEMMENT courriers-seuls 1600x900 ligne=true
+PRECEDEMMENT courriers-seuls 1920x1080 ligne=true
+PRECEDEMMENT courriers-seuls 2560x1440 ligne=true
+PRECEDEMMENT resultat-seul 1280x720 ligne=true
+PRECEDEMMENT resultat-seul 1600x900 ligne=true
+PRECEDEMMENT resultat-seul 1920x1080 ligne=true
+PRECEDEMMENT resultat-seul 2560x1440 ligne=true
+PRECEDEMMENT : 307 contrôles ; 0 échec(s)
+ERROR: The object does not have any 'meta' values with the key 'precedemment_fige'.
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+not ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 176197.615342
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      'OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)\n' +
+      '\n' +
+      'PRECEDEMMENT reprise : PRÉCÉDEMMENT | 4 courriers à traiter → | Victoire | Brive Corrèze XV   37 – 25 | Division d’accession française · J1 | <null>\n' +
+      'PRECEDEMMENT reprise 1280x720 ligne=true\n' +
+      'PRECEDEMMENT reprise 1600x900 ligne=true\n' +
+      'PRECEDEMMENT reprise 1920x1080 ligne=true\n' +
+      'PRECEDEMMENT reprise 2560x1440 ligne=true\n' +
+      'PRECEDEMMENT defaite 1280x720 ligne=true\n' +
+      'PRECEDEMMENT defaite 1600x900 ligne=true\n' +
+      'PRECEDEMMENT defaite 1920x1080 ligne=true\n' +
+      'PRECEDEMMENT defaite 2560x1440 ligne=true\n' +
+      'PRECEDEMMENT nul-un-courrier 1280x720 ligne=true\n' +
+      'PRECEDEMMENT nul-un-courrier 1600x900 ligne=true\n' +
+      'PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true\n' +
+      'PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true\n' +
+      'PRECEDEMMENT courriers-seuls 1280x720 ligne=true\n' +
+      'PRECEDEMMENT courriers-seuls 1600x900 ligne=true\n' +
+      'PRECEDEMMENT courriers-seuls 1920x1080 ligne=true\n' +
+      'PRECEDEMMENT courriers-seuls 2560x1440 ligne=true\n' +
+      'PRECEDEMMENT resultat-seul 1280x720 ligne=true\n' +
+      'PRECEDEMMENT resultat-seul 1600x900 ligne=true\n' +
+      'PRECEDEMMENT resultat-seul 1920x1080 ligne=true\n' +
+      'PRECEDEMMENT resultat-seul 2560x1440 ligne=true\n' +
+      'PRECEDEMMENT : 307 contrôles ; 0 échec(s)\n' +
+      'libspeechd.so.2: cannot open shared object file: No such file or directory\n' +
+      'WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\n' +
+      '     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)\n' +
+      "ERROR: The object does not have any 'meta' values with the key 'precedemment_fige'.\n" +
+      '   at: get_meta (core/object/object.cpp:1053)\n' +
+      '   GDScript backtrace (most recent call first):\n' +
+      '       [0] surveiller (res://ui/immersive08/office_precedemment.gd:35)\n' +
+      '       [1] receive (res://main_moteur.gd:111)\n' +
+      '       [2] _receive_model (res://main.gd:180)\n' +
+      '       [3] _accept (res://engine_bridge.gd:367)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    PRECEDEMMENT reprise : PRÉCÉDEMMENT | 4 courriers à traiter → | Victoire | Brive Corrèze XV   37 – 25 | Division d’accession française · J1 | <null>
+    PRECEDEMMENT reprise 1280x720 ligne=true
+    PRECEDEMMENT reprise 1600x900 ligne=true
+    PRECEDEMMENT reprise 1920x1080 ligne=true
+    PRECEDEMMENT reprise 2560x1440 ligne=true
+    PRECEDEMMENT defaite 1280x720 ligne=true
+    PRECEDEMMENT defaite 1600x900 ligne=true
+    PRECEDEMMENT defaite 1920x1080 ligne=true
+    PRECEDEMMENT defaite 2560x1440 ligne=true
+    PRECEDEMMENT nul-un-courrier 1280x720 ligne=true
+    PRECEDEMMENT nul-un-courrier 1600x900 ligne=true
+    PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true
+    PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true
+    PRECEDEMMENT courriers-seuls 1280x720 ligne=true
+    PRECEDEMMENT courriers-seuls 1600x900 ligne=true
+    PRECEDEMMENT courriers-seuls 1920x1080 ligne=true
+    PRECEDEMMENT courriers-seuls 2560x1440 ligne=true
+    PRECEDEMMENT resultat-seul 1280x720 ligne=true
+    PRECEDEMMENT resultat-seul 1600x900 ligne=true
+    PRECEDEMMENT resultat-seul 1920x1080 ligne=true
+    PRECEDEMMENT resultat-seul 2560x1440 ligne=true
+    PRECEDEMMENT : 307 contrôles ; 0 échec(s)
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: The object does not have any 'meta' values with the key 'precedemment_fige'.
+       at: get_meta (core/object/object.cpp:1053)
+       GDScript backtrace (most recent call first):
+           [0] surveiller (res://ui/immersive08/office_precedemment.gd:35)
+           [1] receive (res://main_moteur.gd:111)
+           [2] _receive_model (res://main.gd:180)
+           [3] _accept (res://engine_bridge.gd:367)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    lancer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:41:12)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:43:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176203.909959
