@@ -221,6 +221,9 @@ func run() -> void:
 			# Autant d'onglets utiles que pour un joueur du club : Performances et Contrat, avec les vraies données.
 			check(found("PlayerOriginFact") != null and found("PlayerAgeFact") != null, "Identité du prêté : pays et âge sous le nom")
 			var visage_fiche := str(load("res://ui/immersive08/fiche_page.gd").actuelle(app).get("joueur", {}).get("appearanceId", ""))
+			var connu: Dictionary = (prete[0].get("fiche", {}) as Dictionary)
+			check(bool((connu.get("knowledge", {}) as Dictionary).get("owned", false)), "Le prêté reste connu comme le nôtre (Niveau et potentiel du club)")
+			var potentiel_pret := str(connu.get("potentialRange", ""))
 			print("INFO visage fiche du prêté ", visage_fiche, " · feuille ", str(prete[0].get("fiche", {}).get("appearanceId", "")))
 			check(found("FullPlayerTab2") != null and found("FullPlayerTab3") != null, "Onglets Performances et Contrat")
 			await click_id("FullPlayerTab3")
@@ -259,6 +262,7 @@ func run() -> void:
 					if str(p.id) == str(prete[0].joueur): rappele_face = p
 				print("INFO visage effectif ", str(rappele_face.get("appearanceId", "")))
 				check(str(rappele_face.get("appearanceId", "")) == visage_fiche, "Même visage sur la fiche du prêté et sur celle de l'effectif")
+				check(potentiel_pret.is_empty() or potentiel_pret == str(rappele_face.get("potentialRange", "")), "Même potentiel prêté et rappelé (%s / %s)" % [potentiel_pret, str(rappele_face.get("potentialRange", ""))])
 				# Rappelé : « Le renvoyer là-bas » sur sa fiche d'effectif quand le prêt le permet, et il repart en un clic.
 				await settle(20)
 				await wait_worker()
