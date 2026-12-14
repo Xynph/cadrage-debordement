@@ -907,7 +907,8 @@ function factory(){
   if(payload?.fromDate!==st.today||!['semaine','reprise','saison'].includes(payload?.until))throw Error('La date de carrière a changé.');
   const opening=engineStart(s),goal=payload.until==='saison'?opening:payload.until==='reprise'?decide(s,s.club,s.reprise):dayOf(st.today)+7;
   if(!(goal>dayOf(st.today)))throw Error('Date déjà atteinte.');
-  if(goal>=opening){P().open(s);sync(s);}else st.today=iso(goal);
+  if(P().follows(s)){P().goTo(s,goal);if(!pending(s))sync(s);}
+  else if(goal>=opening){P().open(s);sync(s);}else st.today=iso(goal);
   return {repriseAdvance:{today:pending(s)?.today??null}};
  }
  // Décision de la préparation : {decision:'amicaux'|'stage', option:<id>|'staff'} ; « staff » confie la
@@ -1226,20 +1227,40 @@ function factory(){
   wrap('applyMatchInjuries',(result,l)=>extraInjuries(l),null);
   wrap('initializeCollectivePreparation',(result,l)=>scaleCollective(l));
   // Nouvelle saison : la décision prise en fin de saison s'applique, sinon la date habituelle.
-  wrap('advanceSeason',()=>{const s=live();if(!s)return;const st=s.reprise;
+  // Jour des sélections au clic (14/12/2026) : « Nouvelle saison » s'ouvre au jour de la reprise du club (jourOuverture) et
+  // la sélection continue son été en parallèle, au même jour : l'été du club commence ce jour-là, jamais avant.
+  let jourDuClic=null;
+  wrap('advanceSeason',()=>{const s=live();const plancher=jourDuClic;jourDuClic=null;if(!s)return;const st=s.reprise;
    const keep=st.season===s.season;st.season=s.season;st.auto=false;if(!keep){st.choice=null;st.youth=null;st.program=null;st.camp=null;}if(Array.isArray(st.notes))st.notes=[];
-   if(!ete(s))handover(s);},()=>retainNextDefault(live()));
+   if(!ete(s,plancher))handover(s);},()=>{const s=live();jourDuClic=s&&g.nativeAncienRepriseOuvre!==true&&s.phase==='ended'&&typeof s.national?.career?.date==='string'?dayOf(s.national.career.date):null;retainNextDefault(s);});
   return true;
  }
  // Dès la saison 2 : l'été vécu jour par jour, de la reprise du club à l'ouverture du calendrier, quand un amical tombe
  // avant elle. Le plan de la saison se fige à l'ouverture, comme en saison 1 (sync).
- function ete(s){
+ // `plancher` : jour des sélections au clic. Elles gardent leur été en parallèle (CDPreseason.summer, `suit`) : l'été du club
+ // commence à la reprise, au plus tôt ce jour-là (ancienne sauvegarde déjà passée la reprise : jamais de recul), et il est
+ // vécu même sans amical tant que les sélections n'ont pas rejoint l'ouverture. Ligne de journal sans la marque
+ // `repriseOuvre` (plancher null) : comme avant.
+ function ete(s,plancher=null){
   if(g.nativeAncienAmicalDirect===true||g.nativeAncienAmicaux===true||!active(s)||!hasClub(s)||s.worldMode?.day===undefined||typeof CDPreseason==='undefined')return false;
-  const rep=decide(s,s.club,s.reprise),opening=engineStart(s);
-  if(rep===null||rep>=opening||!datesAmicaux(s).some(d=>d<opening))return false;
+  const opening=engineStart(s),repriseClub=decide(s,s.club,s.reprise);
+  if(repriseClub===null)return false;
+  const rep=plancher===null?repriseClub:Math.max(repriseClub,plancher),suit=plancher!==null&&plancher<opening;
+  if(rep>=opening||!(suit||datesAmicaux(s).some(d=>d<opening)))return false;
   s.reprise.plan=null;s.reprise.report=null;
-  CDPreseason.summer(s,iso(rep));
+  CDPreseason.summer(s,iso(rep),suit);
   return true;
+ }
+ // Jour où « Nouvelle saison » s'ouvre à l'intersaison : la reprise du club pour la saison suivante (date choisie, sinon
+ // habituelle ou premier lundi encore possible, comme retainNextDefault), au plus tard l'ouverture du calendrier. null :
+ // pas de club dirigé, pas d'été à vivre ou ligne de journal d'avant (ouverture du calendrier, comme avant).
+ function jourOuverture(s){
+  const st=s?.reprise;
+  if(g.nativeAncienRepriseOuvre===true||g.nativeAncienAmicalDirect===true||g.nativeAncienAmicaux===true||!active(s)||!hasClub(s)||!st||s.phase!=='ended'||s.worldMode?.day===undefined||typeof CDPreseason==='undefined')return null;
+  const calendar=upcomingCalendar(s);if(!calendar)return null;
+  const choice=st.season===s.season+1&&st.choice!==null?st.choice:nextDefault(s,calendar)??null;
+  const day=choice===null?calendar.def.day:calendar.fm-choice*WEEK;
+  return Math.min(day,engineStart({...s,season:s.season+1}));
  }
  // Internationaux du club encore en tournée ou en congés à la date de la carrière : même liste et mêmes dates
  // de retour que le panneau « La reprise » ; le panneau « Absences internationales » de la Préparation les lit ici.
@@ -1250,7 +1271,7 @@ function factory(){
    return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore});
+ const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,jourOuverture:s=>{const d=jourOuverture(s);return d===null?null:iso(d);},journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }

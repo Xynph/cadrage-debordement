@@ -15,8 +15,10 @@ const convocations = require('../native/engine/international-callups.cjs');
 const { createInternationalCareer } = require('../native/engine/international-career.cjs');
 const { createManagerRole } = require('../native/engine/international-manager.cjs');
 
-const NOUVELLE = /waiting=!!off&&\(\(date, finie, ouverture\) => [^\n]*?\)\(off,\(\)=>s\.phase==='ended',\(\)=>CDWorldCareer\.nextOpening\(s\)\);/;
-const ANCIENNE_EXPRESSION = 'waiting=!!off&&off<CDWorldCareer.nextOpening(s);';
+// 14/12/2026 : « Nouvelle saison » s'ouvre au jour de la reprise du club (CDReprise.jourOuverture), à défaut l'ouverture du
+// calendrier : l'expression de référence suit la même ouverture ; la règle commune doit en rester l'équivalent exact.
+const NOUVELLE = /waiting=!!off&&\(\(date, finie, ouverture\) => [^\n]*?\)\(off,\(\)=>s\.phase==='ended',\(\)=>\(typeof CDReprise!=='undefined'\?CDReprise\.jourOuverture\(s\):null\)\?\?CDWorldCareer\.nextOpening\(s\)\);/;
+const ANCIENNE_EXPRESSION = "waiting=!!off&&off<((typeof CDReprise!=='undefined'?CDReprise.jourOuverture(s):null)??CDWorldCareer.nextOpening(s));";
 const ANCIEN_SIGNAL = C.SIGNAL_SOURCE.replace(NOUVELLE, ANCIENNE_EXPRESSION);
 // Ancienne attenteReouverture (moteur, avant la règle commune).
 const ancienneAttente = (date, finie, ouverture) => date !== null && !!finie && date < ouverture;
@@ -59,7 +61,7 @@ test('table de cas limites : ancienne expression et règle commune donnent le m�
   }
 });
 
-// Sélectionneur dont le club a fini sa saison : sélection à 3 jours de la prochaine ouverture.
+// Sélectionneur dont le club a fini sa saison : sélection à 3 jours du jour de reprise du club (ouverture de « Nouvelle saison »).
 function carriere() {
   const jeu = ouvrir({ testVm: true, internationalCareer: false, mandatoryPress: false });
   const vm = jeu.bridge.vm;
@@ -67,7 +69,7 @@ function carriere() {
   terminerCalendrier(vm);
   const national = createInternationalCareer(competitions, convocations);
   vm.run(`S.national=${JSON.stringify({ career: national.initial('2027-07-06', 4242), role: createManagerRole({ date: '2027-07-06' }, []), mail: [] })}`);
-  vm.run('S.national.career.date=new Date(Date.parse(CDWorldCareer.nextOpening(S))-3*86400000).toISOString().slice(0,10)');
+  vm.run('S.national.career.date=new Date(Date.parse(CDReprise.jourOuverture(S))-3*86400000).toISOString().slice(0,10)');
   return jeu;
 }
 
@@ -79,7 +81,7 @@ function parcours(source) {
   try {
     const lire = () => ({ signalAncien: JSON.parse(vm.run('JSON.stringify(' + ANCIEN_SIGNAL + ')')),
       signalNouveau: JSON.parse(vm.run('JSON.stringify(' + propre + ')')), attente: vm.run('nativeSaisonEnAttente()') });
-    const ouverture = vm.run('CDWorldCareer.nextOpening(S)');
+    const ouverture = vm.run('CDReprise.jourOuverture(S)');
     const avant = jeu.call('snapshot'), lu = lire();
     // Appuis successifs sur « Continuer » jusqu'à l'ouverture (arrêts intermédiaires possibles : courrier, etc.).
     const appuis = [];
@@ -115,7 +117,7 @@ test('Monde : sélectionneur en attente puis rouvert, « Continuer » propose et
   assert.deepEqual([nouveau.lu.signalNouveau.canAdvance, nouveau.lu.signalNouveau.ended], [true, false]);
   assert.deepEqual(nouveau.lu.signalNouveau, nouveau.lu.signalAncien, 'en attente : même signal');
   assert.equal(nouveau.avant.saison, false);
-  // Rouvert : l'avance s'arrête à l'ouverture, la saison suivante redevient possible.
+  // Rouvert : l'avance s'arrête au jour de reprise du club, la saison suivante redevient possible.
   assert.equal(nouveau.apres.today, nouveau.ouverture);
   assert.ok(nouveau.appuis.length >= 1 && nouveau.appuis.every(a => a.ok && a.avance.days >= 1), JSON.stringify(nouveau.appuis.map(a => a.avance)));
   assert.equal(nouveau.appuis.reduce((n, a) => n + a.avance.days, 0), 3, 'trois jours d’attente avancés');
