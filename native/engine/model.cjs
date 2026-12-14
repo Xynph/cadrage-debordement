@@ -92,7 +92,7 @@ module.exports=function nativeModel(){
  };
  // Salaire auquel l'agent ouvrira (nego-donnant.cjs) : montré par l'écran à la place de `salary`, qui reste le devis du marché.
  const annonceLibre=source=>{const n=typeof negoDemandeLibre==='function'&&negoDemandeLibre(source);return n?{salaireOuverture:n}:{};};
- const market=(typeof recrueMemoAvec==='function'?recrueMemoAvec:f=>f())(()=>(typeof nativeProjectionMinimale!=='undefined'&&nativeProjectionMinimale===true?[]:S.market).map(source=>{
+ const marcheCalcul=()=>(typeof recrueMemoAvec==='function'?recrueMemoAvec:f=>f())(()=>(typeof nativeProjectionMinimale!=='undefined'&&nativeProjectionMinimale===true?[]:S.market).map(source=>{
   const p=JSON.parse(JSON.stringify(source));
   const negotiation=currentNegotiation(p.id,'recruit'),maxYears=Math.min(3,careerContractYears(p));
   const withdrawn=negotiation?.status==='withdrawn';
@@ -105,6 +105,10 @@ module.exports=function nativeModel(){
    ...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit'):{}),
    salary:askingWage(p,'recruit'),...annonceLibre(source),fee,minYears:1,maxYears,available,reason,...(vedette?{vedette:true}:{}),loan:pretPiste(p),...(typeof clausesOffre==='function'?{offre:clausesOffre(p,'recruit')}:{}),...(negotiation?{negotiation}:{}),...(quotaBadge(p)?{quota:quotaBadge(p)}:{}),...(formeRecente(p.id)?{formeRecente:formeRecente(p.id)}:{}),...(typeof roleContratRoles==='function'?{roles:roleContratRoles(source,'recruit')}:{}),...(typeof tonAgentVue==='function'?{agent:tonAgentVue(p.id)}:{})};
  }));
+ // Lignes du marché des libres : calcul différé quand la projection par sections le demande (worker.cjs, nativeMarche) ;
+ // le calcul est alors repris d'une réponse à l'autre tant que ses entrées (relevé des lectures de S + valeurs locales
+ // ci-dessous, lues hors relevé) sont les mêmes. Sinon (tests, projection complète) : calcul immédiat, comme avant.
+ const market=typeof nativeMarcheDiffere!=='undefined'&&nativeMarcheDiffere===true?(globalThis.nativeMarcheEnAttente={calcul:marcheCalcul,cle:JSON.stringify([places,cash,transferBudget,calendrierFerme,withdrawnReason])},null):marcheCalcul();
  const pair=nextMatch(),l=S.live;
  // Météo vue par le manager : libellé, conseil du staff (sans la phrase du vent, composée par l'écran avec
  // les noms affichés) et camp qui a le vent dans le dos à chaque période ([1re, 2e]), null sans vent orienté.

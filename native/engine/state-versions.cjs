@@ -334,16 +334,18 @@ const SOURCE = `const nativeStateVersions=(()=>{
   // Fonctions de S seulement : à n'utiliser qu'après refresh, dans la même projection. En vérification, recalcul et
   // comparaison.
   // \`stringify\` (facultatif) : mise en texte de la valeur, identique à JSON.stringify pour elle.
-  memoText(name,compute,stringify=JSON.stringify){
+  // \`key\` (facultatif) : entrées du calcul lues hors de S (valeurs locales du modèle) ; la mémoire n'est reprise que si cette
+  // chaîne est la même que lors du calcul.
+  memoText(name,compute,stringify=JSON.stringify,key){
    const hit=memos.get(name);
-   if(hit&&!hit.all&&hit.deps.every(([k,v])=>current.get(k)===v)){
+   if(hit&&!hit.all&&hit.key===key&&hit.deps.every(([k,v])=>current.get(k)===v)){
     if(verifying){const fresh=stringify(compute(S));if(fresh!==hit.text)throw Error('Mémoire de projection périmée : '+name+'.');}
     return hit.text;
    }
    const real=S,t=trace(real);computed[name]=(computed[name]||0)+1;
    let text;S=t.proxy;
    try{text=stringify(compute(t.proxy));}finally{S=real;t.done();}
-   memos.set(name,{text,all:t.all(),deps:[...t.read].map(k=>[k,current.get(k)])});
+   memos.set(name,{text,key,all:t.all(),deps:[...t.read].map(k=>[k,current.get(k)])});
    return text;
   },
   // Comme memoText, sans relevé au calcul : sur une mémoire périmée, calcul direct (sans mandataires, environ deux fois
