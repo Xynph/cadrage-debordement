@@ -1,0 +1,18 @@
+'use strict';
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const M = require('../tests/helpers/carriere-monde.cjs');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-expl-'));
+fs.cpSync(process.argv[2], dir, { recursive: true });
+fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
+const jeu = M.ouvrir({ testVm: true, deferredCommits: true, mandatoryPress: false, dataDir: dir });
+const vm = jeu.bridge.vm, m = jeu.call('snapshot');
+console.log('model keys', Object.keys(m).join(','));
+console.log('selection keys', Object.keys(m.selection || {}).join(','));
+console.log('standings?', Object.keys(m).filter(k => /stand|table|class|rank|compet/i.test(k)).join(','));
+const p = JSON.parse(vm.run('JSON.stringify(S.clubs[S.club].players[0])'));
+console.log('player keys', Object.keys(p).join(','));
+console.log('S keys', vm.run('Object.keys(S).join(",")').slice(0, 1500));
+console.log('inj', vm.run('S.clubs[S.club].players.filter(p=>p.injured||p.injury||p.out).length'));
+console.log('lineup keys', vm.run('Object.keys(S.lineup||S.selection||{}).join(",")'));
+console.log('injured sample', vm.run('JSON.stringify(S.clubs[S.club].players.filter(p=>p.injury).slice(0,2).map(p=>[p.id,p.injury]))'));console.log('league model', JSON.stringify(m.league).slice(0,700));console.log('leagues', JSON.stringify(m.leagues).slice(0,500));console.log('contract', vm.run('JSON.stringify(S.clubs[S.club].players.slice(0,3).map(p=>[p.contractEnd,p.salary]))'), 'season', vm.run('S.season'));
+jeu.fermer(); fs.rmSync(dir, { recursive: true, force: true });
