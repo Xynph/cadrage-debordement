@@ -1,0 +1,26 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Liste de suivi, B : volet latéral</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-nav="effectif" data-suivi="non" data-crumb="Effectif &nbsp;/&nbsp; <b>Vue d’ensemble</b>" data-pied="L Liste de suivi">
+<main>
+ <div style="display:flex;align-items:flex-start;gap:10px;width:780px">
+  <div><div class="titre" style="font-size:22px">Effectif</div><div class="sous"><span>36 joueurs</span><span>2026-27</span></div></div>
+  <div class="tuiles" style="margin-left:auto"><div class="tuile"><small>Aptes</small><b>35 <em>/ 36</em></b></div><div class="tuile"><small>Indisponibles</small><b>1</b></div><div class="tuile"><small>Fins de contrat</small><b>8</b></div></div>
+ </div>
+ <div class="onglets" style="margin-top:8px"><a class="on">Vue d’ensemble</a><a>Condition</a><a>Contrats</a><a>Développement</a><a>Planificateur</a></div>
+ <div class="bandeau" style="margin-top:4px;width:780px"><div style="display:flex;gap:5px"><span class="pil on">Tous <span class="c">36</span></span><span class="pil">Avants <span class="c">19</span></span><span class="pil">Arrières <span class="c">17</span></span><span class="pil">Fin de contrat <span class="c">8</span></span><span class="pil garde"><b>Recherches gardées</b> <span class="c">2</span></span></div></div>
+ <div class="tab" style="margin-top:6px;width:780px"><div class="th" style="grid-template-columns:20px 230px 110px 46px 60px 1fr"><span></span><span>JOUEUR</span><span class="tri">POSTE ▲</span><span>NIV.</span><span>CONTRAT</span><span>STATUT</span></div><div id="rows"></div></div>
+
+ <aside id="volet" class="pan" style="position:absolute;right:0;top:0;width:300px;height:566px;border-radius:var(--r-panneau);padding:12px 10px;box-shadow:-6px 0 14px rgba(0,0,0,.35)">
+  <div style="display:flex;align-items:baseline;gap:8px;padding:0 4px"><span class="titre" style="font-size:20px">Suivi</span><span class="muted" style="font-size:11px">12 joueurs</span><span class="pil" style="margin-left:auto;height:18px;font-size:11px;padding:0 6px">L</span></div>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px"><span class="pil on foc">Tous <span class="c">12</span></span><span class="pil">Cibles <span class="c">5</span></span><span class="pil">Jeunes <span class="c">3</span></span><span class="pil">À vendre <span class="c">2</span></span><span class="pil">Adversaires <span class="c">2</span></span></div>
+  <div class="tab" style="background:transparent;box-shadow:none"><div class="th" style="grid-template-columns:18px 1fr 26px 24px;column-gap:6px"><span></span><span class="tri">JOUEUR ▲</span><span>ÂGE</span><span>NIV.</span></div><div id="vol"></div></div>
+  <div style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px"><span class="btn prim" style="flex:1;justify-content:center;padding:0">Ouvrir le Suivi</span><span class="btn">Échap</span></div>
+ </aside>
+</main>
+<script src="shell.js"></script>
+<script>
+const R=[['Sebastian Atherton','Pilier droit','D','2029',3,'gb-eng'],['Brodie Jowett','Pilier droit','D+','2028',5,'gb-eng'],['Logan Smart','Pilier droit','C+','2029',1,'gb-eng'],['David Blakeley','Pilier gauche','E+','2027',7,'gb-eng'],['Kyle Fairclough','Pilier gauche','B','2028',9,'gb-eng'],['Linden Simmons','Pilier gauche','D-','2028',12,'gb-eng'],['Jacob Blackburn','Talonneur','C+','2029',2,'gb-eng'],['Blake Ollerenshaw','Talonneur','B-','2027',14,'gb-eng'],['Luke Coates','Deuxième ligne','D','2027',6,'gb-eng'],['Kyle Dangerfield','Deuxième ligne','C-','2028',10,'gb-eng'],['Phil Haines','Deuxième ligne','C+','2028',11,'gb-eng'],['Kurt Wakefield','Deuxième ligne','S','2029',8,'gb-eng']];
+document.getElementById('rows').innerHTML='<div class="tr grp" style="grid-template-columns:20px 1fr"><span></span><span>AVANTS 19</span></div>'+R.map((r,i)=>'<div class="tr" style="grid-template-columns:20px 230px 110px 46px 60px 1fr"><span>'+etoile(i==5||i==3||i==8)+'</span><span class="j">'+face(r[4])+drap(r[5])+'<b>'+r[0]+'</b><span class="i">i</span></span><span class="muted">'+r[1]+'</span><span>'+note(r[2])+'</span><span>'+r[3]+'</span><span class="muted">Hors groupe</span></div>').join('');
+const J=JOUEURS;
+document.getElementById('vol').innerHTML=J.map((j,i)=>'<div class="tr'+(i==0?' sel foc':'')+'" style="grid-template-columns:18px 1fr 26px 24px;column-gap:6px;height:34px"><span>'+etoile(1)+'</span><span class="j" style="gap:6px">'+face(j.f%16)+'<span style="display:flex;flex-direction:column;line-height:1.15;overflow:hidden"><b style="font-weight:500">'+j.n+'</b><span class="faint" style="font-size:11px;text-overflow:ellipsis;overflow:hidden">'+j.p+' · '+j.c+'</span></span></span><span class="num muted">'+j.a+'</span><span>'+note(j.niv,'s')+'</span></div>').join('');
+</script></body></html>

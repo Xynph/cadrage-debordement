@@ -1,0 +1,110 @@
+/* Charte réelle du jeu (native/godot/ui/charte.gd), coque 1280×720 : mêmes couleurs, mêmes polices (fichiers du dépôt). */
+@font-face{font-family:"DM Sans";src:url("../../../native/godot/fonts/DMSans.ttf");font-weight:100 1000}
+@font-face{font-family:"Barlow Condensed";src:url("../../../native/godot/ui/immersive08/fonts/BarlowCondensed-Medium.ttf");font-weight:500}
+@font-face{font-family:"Barlow Condensed";src:url("../../../native/godot/fonts/BarlowCondensed-SemiBold.ttf");font-weight:600}
+@font-face{font-family:"Barlow Condensed";src:url("../../../native/godot/ui/immersive08/fonts/BarlowCondensed-Bold.ttf");font-weight:700}
+@font-face{font-family:"Barlow Condensed";src:url("../../../native/godot/ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf");font-weight:800}
+:root{
+  --ardoise:#202d2d;--panneau:#0b1517;--panneau2:#192223;--panneau3:#222a2b;--filet:#272f2f;--selection:#1d392e;
+  --creme:#f2ecdc;--gris-vert:#abb7b1;--ivoire3:#96968d;--vert-franc:#32644b;--dore:#d7aa5a;--vert-clair:#b6d6b6;
+  --bandeau:#1b3029;--bandeau-entete:#13241f;--bandeau-bord:rgba(242,236,220,.22);--voile-dore:#2c2d22;--voile-vert:#252f2c;
+  --rouge:#d9534a;--gain:#7fbf7a;--perte:#d9634f;--encre:#0b1517;--bleu:#5b9bd5;
+  --r-panneau:18px;--r-carte:12px;--r-petit:6px;--r-pilule:999px;--ombre:0 0 4px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#05090a;height:100%;overflow:hidden}
+body{font-family:"DM Sans",sans-serif;color:var(--creme);font-size:12px}
+.cadre{width:1280px;height:720px;transform-origin:0 0;position:absolute;left:0;top:0;overflow:hidden;
+  background:radial-gradient(120% 90% at 60% 20%,#233233 0%,#1a2625 55%,#121b1b 100%)}
+.cadre::before{content:"";position:absolute;inset:0;background:rgba(32,45,45,.55);z-index:0}
+.cadre>*{position:relative;z-index:1}
+.bc{font-family:"Barlow Condensed",sans-serif}
+.muted{color:var(--gris-vert)}.faint{color:var(--ivoire3)}
+/* barre latérale */
+.sb{position:absolute;left:0;top:0;bottom:0;width:150px;background:var(--panneau);padding:20px 8px 12px;display:flex;flex-direction:column;box-shadow:var(--ombre)}
+.sb .club{padding:0 8px 8px;margin-bottom:14px;border-bottom:2px solid var(--rouge)}
+.sb .club b{display:block;font:800 14px/1.1 "Barlow Condensed";letter-spacing:.3px;text-transform:uppercase}
+.sb .club span{display:block;font-size:12px;line-height:1.35;margin-top:2px;color:var(--gris-vert)}
+.sb nav a{display:flex;align-items:center;gap:8px;height:29px;padding:0 8px;border-radius:var(--r-pilule);color:var(--gris-vert);font-weight:500;font-size:12px;text-decoration:none;margin-bottom:0}
+.sb nav a svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb nav a.on{background:var(--creme);color:var(--encre);font-weight:700}
+.sb nav a.on svg{stroke:var(--encre)}
+.sb nav a .n{margin-left:auto;background:var(--creme);color:var(--encre);border-radius:4px;font-size:10px;font-weight:700;padding:1px 5px}
+.sb .bas{margin-top:auto}
+.sb .bas a{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--gris-vert);font-weight:500}
+.sb .bas svg{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+/* barre haute */
+.top{position:absolute;left:162px;right:16px;top:3px;height:42px;display:flex;align-items:center;gap:8px}
+.top .btn{height:26px}
+.top .crumb{font-size:12px;color:var(--gris-vert);margin-left:6px}.top .crumb b{color:var(--creme);font-weight:500}
+.top .rech{margin-left:auto;width:132px;height:26px;border:1px solid var(--filet);background:var(--panneau);border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12px;color:var(--gris-vert)}
+.top .rech kbd{margin-left:auto;font:600 11px "DM Sans";background:var(--panneau3);border-radius:4px;padding:1px 4px;color:var(--gris-vert)}
+.top .date{text-align:center;font-size:11px;line-height:1.2;color:var(--gris-vert)}.top .date b{display:block;font:700 11px "DM Sans";color:var(--creme);letter-spacing:.2px}
+.top .heure{font:700 11px "DM Sans";background:var(--panneau);border:1px solid var(--filet);border-radius:999px;padding:3px 8px}
+.top .action{display:flex;align-items:center;gap:8px;height:26px;width:190px;border-radius:999px;background:var(--rouge);color:#fff;padding:0 12px;font:700 13px "Barlow Condensed";letter-spacing:.3px;text-transform:uppercase}
+.top .action i{margin-left:auto;font:500 11px "DM Sans";text-transform:none;border-left:1px solid rgba(255,255,255,.4);padding-left:10px}
+/* corps */
+.corps{position:absolute;left:166px;right:16px;top:50px;bottom:100px}
+.pied{position:absolute;left:168px;right:16px;bottom:34px;font-size:12px;color:var(--creme);display:flex;gap:14px}
+.pied span{white-space:nowrap}
+.pied .j{position:absolute;right:0;top:-10px;height:26px;border:1px solid var(--filet);border-radius:999px;padding:0 24px;display:flex;align-items:center;font-weight:700;font-size:11px;background:rgba(11,21,23,.6)}
+.etat{position:absolute;left:168px;bottom:10px;font-size:12px}
+/* panneaux, pilules, boutons */
+.pan{background:var(--panneau);border-radius:var(--r-carte);box-shadow:var(--ombre)}
+.btn{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 12px;border-radius:999px;border:1px solid var(--filet);color:var(--creme);font-size:11px;font-weight:700;white-space:nowrap;background:transparent}
+.btn.fond{background:var(--panneau);}
+.btn svg,.pil svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.prim{background:transparent;border:1px solid var(--creme);height:24px;padding:0 20px;letter-spacing:.2px;text-transform:uppercase;font:700 12px "Barlow Condensed"}
+.pil{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border-radius:999px;border:1px solid var(--filet);background:var(--panneau);font-size:11px;font-weight:700;color:var(--creme);white-space:nowrap}
+.pil.on{background:var(--creme);color:var(--encre);border-color:var(--creme)}
+.pil .c{font-weight:500;color:var(--gris-vert)}.pil.on .c{color:#4d5853}
+.pil.foc{outline:2px solid var(--dore);outline-offset:1px}
+.pil.v{background:var(--voile-vert);border-color:transparent;color:var(--vert-clair)}
+.pil.o{background:var(--voile-dore);border-color:transparent;color:var(--dore)}
+.pil.garde{height:22px;background:var(--panneau2);border-color:var(--bandeau-bord)}
+.pil.garde b{font-weight:700}.pil.garde .x{color:var(--ivoire3);font-weight:500}
+.onglets{display:flex;gap:2px;align-items:center}
+.onglets a{padding:6px 16px;border-radius:999px;font-size:12px;font-weight:500;color:var(--creme)}
+.onglets a.on{background:var(--creme);color:var(--encre);font-weight:700}
+.bandeau{background:var(--bandeau);border:1px solid var(--bandeau-bord);border-radius:var(--r-carte);padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.titre{font:800 21px/1 "Barlow Condensed";letter-spacing:.2px;text-transform:uppercase}
+.sous{font-size:11px;color:var(--gris-vert);display:flex;gap:6px;margin-top:3px;align-items:center}
+.sous span{background:var(--panneau);border-radius:var(--r-petit);padding:2px 7px;color:var(--gris-vert)}
+.tuiles{display:flex;gap:6px}
+.tuile{border-radius:var(--r-carte);background:var(--panneau);padding:5px 10px;min-width:90px;box-shadow:var(--ombre)}
+.tuile small{display:block;font:700 11px "Barlow Condensed";letter-spacing:.5px;color:var(--gris-vert);text-transform:uppercase}
+.tuile b{font:800 20px/1.1 "Barlow Condensed";color:var(--creme)}.tuile b em{font:500 11px "DM Sans";font-style:normal;color:var(--gris-vert)}
+.tuile.mini{padding:3px 9px;display:flex;align-items:center;gap:6px;border-radius:var(--r-pilule);background:var(--bandeau-entete)}
+.tuile.mini b{font-size:15px}.tuile.mini small{letter-spacing:.4px}
+/* tableau (colonnes et lignes du Recrutement / de l'Effectif) */
+.tab{background:var(--panneau);border-radius:var(--r-carte);overflow:hidden;box-shadow:var(--ombre)}
+.tab .th,.tab .tr{display:grid;align-items:center;padding:0 10px}
+.tab .th{height:20px;background:var(--bandeau-entete);font:700 11px "Barlow Condensed";letter-spacing:.6px;color:var(--ivoire3);text-transform:uppercase;border-bottom:1px solid var(--bandeau-bord)}
+.tab .th .tri{color:var(--creme);box-shadow:inset 0 -2px var(--creme);padding-bottom:3px}
+.tab .th.foc .tri{box-shadow:inset 0 -2px var(--dore)}
+.tab .tr{height:24px;font-size:12px;color:var(--creme);position:relative}
+.tab .tr:nth-child(even){background:rgba(242,236,220,.045)}
+.tab .tr.sel{background:var(--selection);border-radius:var(--r-petit)}
+.tab .tr.foc{outline:2px solid var(--dore);outline-offset:-2px;border-radius:var(--r-petit)}
+.tab .tr.grp{height:20px;font:800 12px "Barlow Condensed";letter-spacing:.8px;color:var(--gris-vert);text-transform:uppercase;background:transparent}
+.tab .tr .j{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.tab .tr .j img.f{width:19px;height:18px;object-fit:cover;border-radius:2px;image-rendering:auto}
+.tab .tr .j img.d{width:17px;height:11px;object-fit:cover;border-radius:1px}
+.tab .tr .j b{font-weight:500}
+.i{display:inline-flex;width:13px;height:13px;border:1px solid var(--gris-vert);border-radius:50%;align-items:center;justify-content:center;font:600 8px "DM Sans";color:var(--gris-vert);flex:none}
+.etoile{width:13px;height:13px;stroke:var(--gris-vert);fill:none;stroke-width:1.5}
+.etoile.p{fill:var(--creme);stroke:var(--creme)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+/* note unique en lettres (palette du staff, notation_staff.gd) */
+.note{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font:800 11px/1 "Barlow Condensed";color:var(--creme)}
+.note.s{width:19px;height:19px;font-size:11px}
+.nv{display:inline-flex;align-items:center;gap:3px}.nv u{text-decoration:none;color:var(--gris-vert);font-size:10px}
+.vert{color:var(--vert-clair)}.or{color:var(--dore)}.rouge{color:var(--perte)}
+.tag{display:inline-block;font:700 11px "DM Sans";border-radius:var(--r-petit);padding:1px 6px;background:var(--voile-dore);color:var(--dore)}
+.tag.v{background:var(--voile-vert);color:var(--vert-clair)}
+.tag.g{background:var(--panneau3);color:var(--gris-vert)}
+.cond{display:inline-block;width:40px;height:3px;background:var(--panneau3);border-radius:2px;vertical-align:middle;position:relative}
+.cond i{position:absolute;left:0;top:0;bottom:0;background:var(--gain);border-radius:2px}
+img.d{width:19px;height:12px;object-fit:cover;border-radius:1px;flex:none}
+img.f{flex:none}
+.top .rech kbd{white-space:nowrap}.top .rech{width:150px;white-space:nowrap}

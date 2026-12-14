@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Liste de suivi, C : cartes par catégorie</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-nav="suivi" data-crumb="Alder Fen XV &nbsp;/&nbsp; <b>Suivi</b>" data-pied="Y Suivre / retirer">
+<main>
+ <div style="display:flex;align-items:flex-start;gap:10px">
+  <div><div class="titre" style="font-size:22px">Suivi</div><div class="sous"><span>12 joueurs</span></div></div>
+  <div style="margin-left:auto;display:flex;gap:6px;align-items:center"><span class="pil garde"><b>Recherches gardées</b> <span class="c">3</span></span><span class="btn">Trier : Niveau ▼</span></div>
+ </div>
+ <div id="cols" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;height:500px"></div>
+</main>
+<script src="shell.js"></script>
+<script>
+const cats=[['Cibles','Recrutement'],['Jeunes','Centre'],['À vendre','Effectif'],['Adversaires','Prochains matchs']];
+const J=JOUEURS;
+document.getElementById('cols').innerHTML=cats.map((c,ci)=>{const l=J.filter(j=>j.cat===c[0]);
+return '<section class="pan" style="padding:10px 8px;display:flex;flex-direction:column;gap:4px;border-radius:var(--r-panneau)"><div style="display:flex;align-items:baseline;gap:6px;padding:0 4px 4px;border-bottom:1px solid var(--filet)"><span class="titre" style="font-size:17px">'+c[0]+'</span><span class="bc muted" style="font:800 17px \'Barlow Condensed\'">'+l.length+'</span></div>'+
+ l.map((j,i)=>'<div style="display:flex;align-items:center;gap:7px;height:46px;padding:0 6px;border-radius:var(--r-petit);background:'+(ci==0&&i==0?'var(--selection)':'rgba(242,236,220,.045)')+';'+(ci==0&&i==0?'outline:2px solid var(--dore);outline-offset:-2px;':'')+'">'+face(j.f%16)+'<span style="flex:1;display:flex;flex-direction:column;line-height:1.2;overflow:hidden"><span style="display:flex;gap:5px;align-items:center;font-weight:500;white-space:nowrap">'+drap(j.pays)+j.n+'</span><span class="faint" style="font-size:11px;white-space:nowrap">'+j.p+' · '+j.a+' ans</span></span>'+note(j.niv)+'</div>').join('')+
+ '<div style="display:flex;align-items:center;justify-content:center;height:30px;border:1px dashed var(--ivoire3);border-radius:var(--r-petit);color:var(--ivoire3);font-size:16px;margin-top:2px">+</div></section>'}).join('');
+</script></body></html>
