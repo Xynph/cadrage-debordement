@@ -59,6 +59,8 @@ const STOPS = Object.freeze({
 const MAX_DAYS = 120;
 // Réglage des arrêts informatifs de la saison (types, priorité, seuils) : données, pas code.
 const ARRETS = require('./continuer-arrets.json');
+// Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : lecture dans la VM, projection et paliers.
+const EJ = require('./effectif-juillet.cjs');
 // Règle d'attente de la réouverture de la sélection : seule source, reprise telle quelle dans SIGNAL_SOURCE.
 const { regleAttenteReouverture } = require('./international-native.cjs');
 const MESSAGE_MODES = ['importants', 'tous', 'aucun'];
@@ -133,6 +135,8 @@ const SIGNAL_SOURCE = `(function(){
   actualites:(s.news||[]).slice(0,40).map(String),
   // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
   court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
+  // Effectif au 1er juillet (effectif-juillet.cjs, lecture seule) : nul hors des 6 semaines qui précèdent la bascule.
+  juillet:world&&today?(()=>{try{return ${EJ.appelVM('s','today')};}catch(e){return null;}})():null,
   ...(world&&today?saison(s,today,fixtures,next,name,byId,players):{})};
  // Faits de la saison pour les arrêts informatifs (continuer-arrets.json) : lecture seule, calculés seulement les
  // jours où ils servent (veille, lendemain, mi-saison, fin de phase).
@@ -344,6 +348,12 @@ function informatifs(before, after, settings = {}) {
   // ou le jour même si le manque naît à l'entraînement).
   const ck = courtKey(after);
   if (ck && (ck !== courtKey(before) || courtDays(after) === 1)) push('effectif_court', ck, courtText(after));
+  // Effectif au 1er juillet : au passage du palier (6 puis 2 semaines avant), seulement s'il y a un trou à un poste.
+  const palier = after.juillet ? EJ.franchi(before.today, after.today) : null;
+  if (palier !== null) {
+    const projection = EJ.projeter(after.juillet);
+    if (projection.trous > 0) push('effectif_juillet', after.season + ':' + palier, projection.total.aujourdhui + ' → ' + projection.total.juillet + ' joueurs', { projection, palier });
+  }
   const l = after.lendemain;
   if (l && (!before.lendemain || before.lendemain.id !== l.id)) {
     const issue = l.us > l.them ? 'Victoire' : l.us < l.them ? 'Défaite' : 'Match nul';
@@ -416,6 +426,7 @@ const rangItem = item => ({ action: 0, info: 1, routine: 2 })[item.nature || 'in
 
 // Écran utile ouvert par l'interface sur cet arrêt (continuer-arrets.json, « ecran ») ; mail ou joueur concerné.
 const infoStop = item => ({ kind: 'info', label: item.label, detail: item.detail, type: item.type, nature: item.nature || 'info',
+  ...(item.projection ? { projection: item.projection, palier: item.palier } : {}),
   ...(TYPES[item.type]?.ecran ? { ecran: TYPES[item.type].ecran } : {}), ...(item.mail ? { mail: item.mail } : {}), ...(item.joueur ? { joueur: item.joueur } : {}) });
 // Arrêt d'info du jour (décision de Léo, 18/11/2026) : un seul, qui range tous les éléments sans réponse attendue —
 // moments de la saison (veille, lendemain, rapport médical…), courriers d'info et de routine. Le plus important est
@@ -462,9 +473,11 @@ function arrets(before, after, settings, repriseDate = null) {
   const primary = detect(before, after, settings, repriseDate);
   if (primary && primary.kind === 'blocage' && !after) return { stop: primary, queue: [] };
   const items = informatifs(before, after, settings);
-  const info = arretInfo(items.filter(i => i.nature !== 'action'));
+  // L'effectif au 1er juillet a son arrêt à part (fenêtre dédiée), jamais rangé dans l'arrêt d'info du jour.
+  const juillet = items.filter(i => i.type === 'effectif_juillet').map(infoStop);
+  const info = arretInfo(items.filter(i => i.nature !== 'action' && i.type !== 'effectif_juillet'));
   const actions = items.filter(i => i.nature === 'action').map(infoStop);
-  const all = [...(primary ? [primary] : []), ...(info ? [info] : []), ...actions];
+  const all = [...(primary ? [primary] : []), ...juillet, ...(info ? [info] : []), ...actions];
   // Règle du courrier du jeu : un jour qui apporte du courrier ne se passe pas, même sans autre raison de s'arrêter.
   if (!all.length && settings.courrier) {
     const titre = arrivee(before, after);
