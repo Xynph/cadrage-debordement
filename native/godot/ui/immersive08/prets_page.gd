@@ -74,6 +74,24 @@ static func en_cours(model: Dictionary) -> int:
 
 # ---------------------------------------------------------------- lecture du moteur
 
+## Prêt en cours de ce joueur dans la feuille des prêts (fiche joueur) ; vide s'il n'est pas prêté par nous.
+static func pret_de(owner_app: Control, joueur: String) -> Dictionary:
+	for l: Variant in lue(owner_app).get("prets", []):
+		if l is Dictionary and str(l.get("joueur", "")) == joueur and str(l.get("statut", "")) == "en-cours": return l
+	# Feuille pas encore lue : le prêt brut du modèle (le moteur refuse et dit pourquoi si le rappel est interdit).
+	var vie: Variant = owner_app.model.get("clubLife")
+	var brut: Variant = vie.get("pretsPros") if vie is Dictionary else null
+	if brut is Dictionary:
+		for l: Variant in brut.get("prets", []):
+			if l is Dictionary and str(l.get("joueur", "")) == joueur and str(l.get("statut", "")) == "en-cours": return l
+	return {}
+
+## Rappel en un clic depuis la fiche : même commande que la liste, sans confirmation.
+static func rappeler(owner_app: Control, pret_id: String) -> void:
+	if owner_app.waiting: return
+	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(owner_app)
+	owner_app._command("pret_pro_rappeler", {"pretId": pret_id})
+
 static func _instant(owner_app: Control) -> String:
 	var vie: Variant = owner_app.model.get("clubLife")
 	var prets: Variant = vie.get("pretsPros") if vie is Dictionary else null
@@ -484,7 +502,7 @@ func _fenetre() -> void:
 		var commande := "pret_pro_renvoyer" if rappele else "pret_pro_rappeler"
 		D.button(cadre, Rect2(36, 408, 360, 70), "Le renvoyer là-bas" if rappele else "Le faire revenir", func(): _decider(commande, {"pretId": str(l.id)}), true, "arrow", false, app.accent, "PretsRenvoyer" if rappele else "PretsRappeler")
 	else:
-		var pourquoi := "RAPPELÉ" if rappele else ("PAS DE RAPPEL" if not bool(l.get("rappel", false)) and not bool(l.get("rappelDoublons", false)) else "RAPPEL PENDANT LES DOUBLONS" if not bool(l.get("rappel", false)) else "RETOUR IMPOSSIBLE")
+		var pourquoi := "RAPPELÉ" if rappele else str(l.get("raison", "")) if not str(l.get("raison", "")).is_empty() else "RETOUR IMPOSSIBLE"
 		R.pastille(cadre, 36, 450, pourquoi, Charte.IVOIRE_2, "", "PretsSansRetour", 20)
 	var fermer := _lien(cadre, Rect2(900 - 80, 24, 52, 52), "PretsFenetreFermer", "Fermer", _fermer, null)
 	D.text(fermer, 26, 37, "✕", 30, Charte.IVOIRE, 800, 52, HORIZONTAL_ALIGNMENT_CENTER)

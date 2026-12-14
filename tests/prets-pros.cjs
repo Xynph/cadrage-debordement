@@ -251,3 +251,33 @@ test('Liste commune des prêtés (marché, ventes, clubs de l’ordinateur) : en
   s.pretsPros.prets[0].saison = 0;
   assert.deepEqual(sortants(s), []);
 });
+
+// Rappel (décision de Léo, 14/12/2026) : la liste des prêtés dit en un mot pourquoi on ne peut pas rappeler.
+test('Feuille des prêtés : raison courte quand le rappel est impossible, aucun reprêt après un rappel', () => {
+  const s = carriere();
+  let jour = '2026-10-01';
+  globalThis.S = s; globalThis.CDWorldCareer = { calendarToday: () => jour };
+  try {
+    // Élite → Élite avec clause doublons seulement : hors doublon, la raison le dit.
+    accepter(s, offre(s, 'c0-pilier2', 1), { rappelDoublons: true });
+    // Élite → deuxième division avec clause : rappelable, puis plus de raison.
+    accepter(s, offre(s, 'c0-pilier1', 3), { rappel: true });
+    // Sans aucune clause.
+    accepter(s, offre(s, 'c0-ailier2', 4));
+    const lire = () => Object.fromEntries(K.feuille().prets.map(l => [l.joueur, l]));
+    let f = lire();
+    assert.deepEqual([f['c0-pilier2'].rappelable, f['c0-pilier2'].raison], [false, 'RAPPEL PENDANT LES DOUBLONS']);
+    assert.deepEqual([f['c0-pilier1'].rappelable, f['c0-pilier1'].raison], [true, '']);
+    assert.deepEqual([f['c0-ailier2'].rappelable, f['c0-ailier2'].raison], [false, 'PAS DE RAPPEL']);
+    // Après la date limite : la raison l'écrit.
+    jour = '2027-04-07';
+    f = lire();
+    assert.equal(f['c0-pilier1'].raison, 'DATE LIMITE PASSÉE');
+    // Rappelé : le joueur compte toujours comme prêté de la saison, le staff ne peut pas le reprêter.
+    jour = '2026-10-01';
+    K.rappeler(s, s.pretsPros.prets.find(l => l.joueur === 'c0-pilier1').id, jour);
+    const rappele = s.clubs[0].players.find(p => p.id === 'c0-pilier1');
+    assert.equal(K.eligible(s, s.pretsPros, rappele), false);
+    assert.throws(() => K.conclure(s, 'c0-pilier1', 3, jour), /déjà prêté cette saison/);
+  } finally { delete globalThis.S; delete globalThis.CDWorldCareer; }
+});

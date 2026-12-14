@@ -198,6 +198,13 @@ func run() -> void:
 	if prete.size() == 1:
 		var id := str(prete[0].id)
 		if found("PretsPrete_" + id) != null:
+			# Fiche du prêté (décision de Léo, 14/12/2026) : rappel en un clic, ou la raison en un mot.
+			app.selected_player = str(prete[0].joueur)
+			app.navigation_controller.open_entity({"kind": "player", "id": str(prete[0].joueur)})
+			await settle(20)
+			if bool(prete[0].rappelable): check(found("PlayerPretRappeler") != null, "Fiche du prêté : bouton « Le faire revenir »")
+			else: check(found("PlayerPretRaison") != null and not str(prete[0].get("raison", "")).is_empty(), "Fiche du prêté : raison du refus de rappel")
+			await onglet()
 			await click_id("PretsPrete_" + id)
 			check(found("PretsFenetre") != null, "Suivi du prêt en petite fenêtre")
 			await capture("suivi")
