@@ -306,7 +306,16 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 	row.accessibility_name += standing
 	parent.add_child(row)
 	D.place(row, Rect2(0, index * stride, LEFT, stride))
-	if zone.a > 0:
+	# Certitude acquise (« Qualifié », « Maintenu », « Non qualifié », « Relégué ») : son liseré remplace celui de la zone ;
+	# rien tant que rien n'est acquis. Le mot vient du moteur (projection, aucun état) : jamais calculé ici.
+	var certitude := _certitude(club, rank)
+	var style: Dictionary = _style_certitude(certitude)
+	if not style.is_empty():
+		row.set_meta("certitude", certitude)
+		row.accessibility_name += " · " + certitude
+		var lisere := D.rect(row, Rect2(0, 1, 5, stride - 2), style.lisere)
+		lisere.name = "StandingsZoneEdge"
+	elif zone.a > 0:
 		var edge := D.rect(row, Rect2(0, 1, 5, stride - 2), zone)
 		edge.name = "StandingsZoneEdge"
 	if not zone_info.is_empty():
@@ -328,7 +337,11 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 	var emblem := mini(26, stride - 4)
 	_crest(row, club, Rect2(152, (stride - emblem) / 2.0, emblem, emblem))
 	var baseline := stride / 2.0 + 7
-	D.text(row, 192, baseline, G.club_name(club), 21, C.IVORY, 800 if mine else 600, 430)
+	var largeur_nom := 430.0
+	if not style.is_empty():
+		_pastille_certitude(row, certitude, style, float(stride))
+		largeur_nom = CERTITUDE_DROITE - _largeur_certitude(certitude) - 192.0 - 8.0
+	D.text(row, 192, baseline, G.club_name(club), 21, C.IVORY, 800 if mine else 600, largeur_nom)
 	for column: Array in TABLE_COLUMNS:
 		var key: String = column[3]
 		var value := _standing_text(club, key)
@@ -339,6 +352,39 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 			caption.name = "StandingCount_" + key
 			caption.set_meta("outcome_code", column[0])
 	_recent_form(row, club.get("form"), 1292, (stride - 26) / 2.0)
+
+const CERTITUDE_DROITE := 618.0  ## bord droit de la pastille (la colonne « J » commence à 625)
+const CERTITUDE_TAILLE := 22
+
+## Mot de certitude de la ligne (vide : rien d'acquis, ligne sans classement ouvert ou compétition non couverte).
+func _certitude(club: Dictionary, rank: int) -> String:
+	if not international or rank <= 0: return ""
+	var mot := str(club.get("certitude", ""))
+	return mot if mot in ["Qualifié", "Maintenu", "Non qualifié", "Relégué"] else ""
+
+## Couleurs d'une certitude (jetons de charte.gd, aucun nouvel aplat doré) : fond, encre, liseré de ligne, bord.
+func _style_certitude(mot: String) -> Dictionary:
+	match mot:
+		"Qualifié": return {"fond": Charte.VOILE_VERT, "encre": Charte.VERT_CLAIR, "lisere": Charte.VERT_CLAIR, "bord": Color.TRANSPARENT}
+		"Maintenu": return {"fond": Color.TRANSPARENT, "encre": Charte.IVOIRE_2, "lisere": Charte.IVOIRE_2, "bord": Charte.IVOIRE_3}
+		"Non qualifié": return {"fond": Charte.PANNEAU_3, "encre": Charte.IVOIRE_3, "lisere": Charte.IVOIRE_3, "bord": Color.TRANSPARENT}
+		"Relégué": return {"fond": Charte.PANNEAU.lerp(Charte.PERTE, 0.16), "encre": Charte.PERTE, "lisere": Charte.PERTE, "bord": Color.TRANSPARENT}
+	return {}
+
+## Largeur de la pastille (unités de référence) : le mot mesuré avec sa police, plus la marge ; jamais coupé.
+func _largeur_certitude(mot: String) -> float:
+	var mesure := C.font(700).get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(CERTITUDE_TAILLE))).x / C.density
+	return ceilf(mesure) + 28.0
+
+## Pastille collée à la colonne « J », à droite du nom.
+func _pastille_certitude(row: Control, mot: String, style: Dictionary, stride: float) -> Panel:
+	var largeur := _largeur_certitude(mot)
+	var haut := stride - 8.0
+	var pastille := D.rect(row, Rect2(CERTITUDE_DROITE - largeur, 4, largeur, haut), style.fond, Charte.RAYON_PETIT, style.bord)
+	pastille.name = "CertitudePastille"
+	var texte := D.text(row, CERTITUDE_DROITE - largeur / 2.0, 4 + haut / 2.0 + 8, mot, CERTITUDE_TAILLE, style.encre, 700, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+	texte.name = "CertitudeTexte"
+	return pastille
 
 func _standing_text(club: Dictionary, key: String) -> String:
 	if key == "difference":
