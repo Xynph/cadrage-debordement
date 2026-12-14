@@ -456,6 +456,10 @@ func synthetique(app: FakeApp, director: Node) -> void:
 			var cle: String = vue.cle_page()
 			var toile: Control = vue.find_child("RecapToile", true, false)
 			check(toile.find_children("RecapPage_*", "Control", true, false).size() == 1, "synthétique %s écran %d : une seule page dessinée" % [res, i + 1])
+			if cle == "soiree":
+				soiree_controles(vue, toile, "synthétique %s" % res)
+				await capturer("recap-synthetique-%d-%s-%dx%d" % [i + 1, cle, res.x, res.y])
+				continue
 			var fautes := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue)
 			check(fautes.is_empty(), "synthétique %s écran %d : aucun texte coupé %s" % [res, i + 1, str(fautes.slice(0, 4))])
 			check(aplats_dores(vue) == 1, "synthétique %s écran %d : un seul aplat doré" % [res, i + 1])
