@@ -61,7 +61,7 @@ func _build() -> void:
 	var status := _choice(filters, "ContractReviewStatus", "Contrats : tous", func(index): state.status = STATUS_OPTIONS[index]; state.scroll = 0; _refresh())
 	_status_choice = status
 	_fill_choice(status, STATUS_OPTIONS.slice(1), str(state.status))
-	var precision := _choice(filters, "ContractReviewPrecision", "Échéance : toutes", func(index): state.precision = ["Toutes","Échéance connue","Non renseignée"][index]; state.scroll = 0; _refresh())
+	var precision := _choice(filters, "ContractReviewPrecision", "Échéances", func(index): state.precision = ["Toutes","Échéance connue","Non renseignée"][index]; state.scroll = 0; _refresh())
 	_precision_choice = precision
 	_fill_choice(precision, ["Échéance connue", "Non renseignée"], str(state.precision))
 	_position = _choice(filters, "ContractReviewPosition", "Tous les postes", func(index): state.position = "Tous" if index == 0 else _position.get_item_text(index); state.scroll = 0; _refresh())

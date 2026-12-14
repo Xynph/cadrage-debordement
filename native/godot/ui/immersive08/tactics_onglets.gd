@@ -429,13 +429,17 @@ static func _carte_forme(app: Control, page: Control) -> void:
 		pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(pilule, lw / 2.0, 19, texte, 17, couleur, 700, lw, HORIZONTAL_ALIGNMENT_CENTER, true)
 		var court := Kit.casse(str(person.get("name", "")), true)
-		var nw := minf(190.0 if C.dense() else 150.0, Kit.largeur(court, 15) + 6)
+		# 1280 × 720 : trop long pour la plaque (corps de 12 px minimum), le nom de famille seul, sans élargir la plaque (l'icône ⓘ du voisin la couvrirait).
+		if C.dense() and Kit.largeur(court, 15) + 6 > 150.0 and court.contains(" "): court = court.substr(court.find(" ") + 1)
+		var nw := minf(150, Kit.largeur(court, 15) + 6)
 		# Plaque sombre sous le nom : il ne se perd plus dans les lignes blanches du terrain.
 		var pw := nw + 16.0
 		var plaque := D.rect(page, Rect2(centre.x - pw / 2.0, centre.y + 49, pw, 24), Color(Charte.PANNEAU, .9), Charte.RAYON_PILULE)
 		plaque.name = "TacticsTabFormePlaque%02d" % numero
 		plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Kit.nom(app, page, Rect2(centre.x - nw / 2.0, centre.y + 49, nw, 24), court, str(person.get("id", "")), "TacticsTabFormeNom%02d" % numero, Charte.IVOIRE, 15)
+		var bouton_nom := Kit.nom(app, page, Rect2(centre.x - nw / 2.0, centre.y + 49, nw, 24), court, str(person.get("id", "")), "TacticsTabFormeNom%02d" % numero, Charte.IVOIRE, 15)
+		# Joueurs voisins quasi collés : l'icône ⓘ monte au-dessus du bout droit du nom (hors de la pilule de condition), pas sur la plaque d'à côté.
+		load("res://ui/carte_joueur_survol.gd").deplacer_info(bouton_nom, Vector2(maxf(nw * C.density - 14.0, (nw + lw) / 2.0 * C.density + 2.0), -14.0))
 
 # --- Alertes des sélections (ligne des onglets) ---------------------------------------------------------------
 

@@ -46,7 +46,7 @@ static func coupe(c: Control) -> bool:
 		if police == null: return false
 		var style: StyleBox = l.get_theme_stylebox("normal")
 		var marge := style.get_minimum_size().x if style != null else 0.0
-		return police.get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x - marge + 1.0
+		return police.get_multiline_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x - marge
 	if c is Button:
 		var b: Button = c
 		if b.text.strip_edges().is_empty() or b.autowrap_mode != TextServer.AUTOWRAP_OFF: return false
@@ -55,7 +55,7 @@ static func coupe(c: Control) -> bool:
 		if police == null: return false
 		var style: StyleBox = b.get_theme_stylebox("normal")
 		var marge := style.get_minimum_size().x if style != null else 0.0
-		return police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x > b.size.x - marge + 1.0
+		return police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x > b.size.x - marge
 	return false
 
 ## Textes coupés et textes sous 11 px affichés sous `racine` (noms de contrôles et de textes).
@@ -75,7 +75,7 @@ func scanner(nom: String, racine: Node) -> Dictionary:
 		var police: Font = c.get_theme_font("font")
 		if police != null and c.size.x > 4.0 and not coupe(c) and not (c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF) and not (c is Button and (c as Button).autowrap_mode != TextServer.AUTOWRAP_OFF):
 			var large := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
-			if large > c.size.x + 1.5: coupes.append("%s « %s » DÉBORDE %.0f > %.0f" % [c.name, texte.left(30), large, c.size.x])
+			if large > c.size.x: coupes.append("%s « %s » DÉBORDE %.0f > %.0f" % [c.name, texte.left(30), large, c.size.x])
 		if coupe(c): coupes.append("%s « %s » %.0f/%.0f px" % [c.name, texte.left(40), c.size.x, 0.0])
 		if px < 10.95: petits.append("%s « %s » %.1f px" % [c.name, texte.left(30), px])
 	mesures.append("MESURE %s : %d coupés, %d petits ; coupés %s" % [nom, coupes.size(), petits.size(), str(coupes.slice(0, 12))])
@@ -105,6 +105,11 @@ func run() -> void:
 	# Constat 3 : Effectif › Contrats.
 	app.management_ui.roster.immersive_tab = 2
 	await navigue("Effectif")
+	var tailles_noms := {}
+	for lien: Button in app.root_content.find_children("ContractNameLink_*", "Button", true, false):
+		for l: Label in lien.find_children("*", "Label", true, false):
+			tailles_noms[l.get_theme_font_size("font_size")] = int(tailles_noms.get(l.get_theme_font_size("font_size"), 0)) + 1
+	mesures.append("MESURE Contrats : tailles des noms (px de police : nombre) %s" % str(tailles_noms))
 	var c3 := scanner("Contrats", app.root_content)
 	check(c3.coupes.is_empty(), "Contrats : aucun texte coupé %s" % str(c3.coupes.slice(0, 8)))
 	check(c3.petits.is_empty(), "Contrats : aucun texte sous 11 px %s" % str(c3.petits.slice(0, 8)))
@@ -163,6 +168,16 @@ func run() -> void:
 			for j in range(i + 1, plaques.size()):
 				if (plaques[i] as Control).get_global_rect().intersects((plaques[j] as Control).get_global_rect()): chevauchent.append("%s/%s" % [plaques[i].name, plaques[j].name])
 		check(chevauchent.is_empty(), "Tactique › Entraînement : deux plaques de noms ne se chevauchent pas %s" % str(chevauchent))
+		# L'icône ⓘ d'un joueur ne se pose ni sur la plaque ni sur le nom d'un autre joueur.
+		var sur_voisin: Array[String] = []
+		var noms: Array = app.root_content.find_children("TacticsTabFormeNom*", "Button", true, false)
+		for nom_bouton: Button in noms:
+			var num := str(nom_bouton.name).trim_prefix("TacticsTabFormeNom")
+			for icone: Node in nom_bouton.find_children("CarteJoueurInfo_*", "Control", false, false):
+				var zone := (icone as Control).get_global_rect()
+				for autre: Node in plaques + app.root_content.find_children("TacticsTabFormeCond*", "Control", true, false):
+					if str(autre.name).trim_prefix("TacticsTabFormePlaque").trim_prefix("TacticsTabFormeCond") != num and zone.intersects((autre as Control).get_global_rect()): sur_voisin.append("%s sur %s" % [icone.name, autre.name])
+		check(not noms.is_empty() and sur_voisin.is_empty(), "Tactique › Entraînement : l'icône ⓘ ne se pose pas sur le nom d'un voisin (%d noms) %s" % [noms.size(), str(sur_voisin)])
 		var c10b := scanner("Tactique Entraînement", app.root_content)
 		check(c10b.coupes.is_empty(), "Tactique › Entraînement : aucun texte coupé %s" % str(c10b.coupes.slice(0, 8)))
 	for m in mesures: print(m)
