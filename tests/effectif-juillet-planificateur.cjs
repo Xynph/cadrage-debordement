@@ -176,7 +176,8 @@ function bascule(jeu) {
   const p = EJ.projeter(J(EJ.appelVMHorsFenetre('S', 'CDWorldCareer.calendarToday(S)')));
   const avant = J('S.clubs[S.club].players.map(p=>p.id)');
   jeu.bridge.vm.run("S.phase='ended'");
-  jeu.bridge.vm.run('advanceSeason()');
+  // Comme la commande next_season : les « Prolonger » choisis au récap sont négociés, puis la bascule.
+  jeu.bridge.vm.run("if(typeof recapContratsAppliquer==='function')recapContratsAppliquer();advanceSeason()");
   const reel = new Set(J('S.clubs[S.club].players.map(p=>p.id)'));
   return { p, avant, reel };
 }
@@ -196,7 +197,7 @@ test('Vraie bascule (club 102) : une prolongation en discussion non signée part
     for (const x of [...p.restent, ...p.arrivants]) assert.ok(reel.has(x.id), 'annoncé « reste » ou « arrive », présent à la vraie bascule : ' + x.id);
     const inattendus = [...reel].filter(id => ![...p.restent, ...p.arrivants].some(x => x.id === id));
     assert.ok(inattendus.length > 0, 'le directeur sportif prolonge des joueurs : l’effectif réel dépasse le plancher annoncé');
-    for (const id of inattendus) assert.ok(p.partants.some(x => x.id === id && x.ds), 'tout joueur gardé en plus était signalé « au directeur sportif » : ' + id);
+    for (const id of inattendus) assert.ok(p.partants.some(x => x.id === id && (x.ds || x.voulu)), 'tout joueur gardé en plus était signalé (directeur sportif ou prolongation voulue) : ' + id);
     assert.ok(p.ouverts >= inattendus.length, 'le total de juillet est un plancher : ' + p.total.juillet + ' annoncé, ' + reel.size + ' réel');
     assert.ok(reel.size >= p.total.juillet && reel.size <= p.total.juillet + p.ouverts, 'le réel tient entre le plancher et le plancher + les fins ouvertes');
   } finally { jeu.fermer(); }
@@ -219,6 +220,52 @@ test('Vraie bascule (club 30) : un jeune du centre prêté revient, annoncé par
     assert.ok(p.arrivants.some(x => x.id === prete && x.source === 'pret'), 'annoncé parmi les retours de prêt');
     assert.ok(reel.has(prete), 'et bien de retour à la vraie bascule');
     for (const x of [...p.restent, ...p.arrivants]) assert.ok(reel.has(x.id), 'annoncé et présent : ' + x.id);
-    for (const id of [...reel].filter(id => ![...p.restent, ...p.arrivants].some(x => x.id === id))) assert.ok(p.partants.some(x => x.id === id && x.ds), 'gardé en plus : signalé au directeur sportif : ' + id);
+    for (const id of [...reel].filter(id => ![...p.restent, ...p.arrivants].some(x => x.id === id))) assert.ok(p.partants.some(x => x.id === id && (x.ds || x.voulu)), 'gardé en plus : signalé au directeur sportif : ' + id);
+  } finally { jeu.fermer(); }
+});
+
+test('Vraie bascule (club 102) : les « Prolonger » choisis au récap sont signalés, le total est un plancher (jamais « 28 » sans « + »)', { timeout: 600000 }, () => {
+  const M = require('./helpers/carriere-monde.cjs');
+  const jeu = M.ouvrir({ testVm: true });
+  try {
+    M.creer(jeu, 102);
+    const J = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
+    const lecture = () => EJ.projeter(J(EJ.appelVMHorsFenetre('S', 'CDWorldCareer.calendarToday(S)')));
+    const avant = lecture();
+    const fins = avant.partants.filter(x => x.motif === 'fin');
+    assert.ok(fins.length >= 4, 'plusieurs fins de contrat');
+    assert.ok(fins.every(x => x.ds && !x.voulu), 'avant tout choix : toutes ouvertes au directeur sportif');
+    // Le choix du récap (commande recap_contract, saison close) : la même fonction du moteur, appelée sans forcer la phase de la carrière.
+    for (const x of fins) assert.deepEqual(J(`recapContratChoisir(${JSON.stringify(x.id)},'prolonger')`), { recapContract: { playerId: x.id, choice: 'prolonger' } });
+    const apres = lecture();
+    assert.ok(apres.ouverts > 0, 'un « Prolonger » voulu n’est pas acquis : le total reste un plancher (+)');
+    assert.ok(apres.partants.filter(x => x.motif === 'fin').every(x => x.voulu && !x.ds), 'chaque fin choisie est marquée « voulue » (et plus « au directeur sportif »)');
+    assert.equal(apres.total.juillet, avant.total.juillet, 'compté parmi les départs tant que rien n’est signé');
+    const { p, avant: ids, reel } = bascule(jeu);
+    assert.equal(ids.length, p.total.aujourdhui);
+    for (const x of [...p.restent, ...p.arrivants]) assert.ok(reel.has(x.id), 'annoncé et présent : ' + x.id);
+    const gardes = [...reel].filter(id => ![...p.restent, ...p.arrivants].some(x => x.id === id));
+    assert.ok(gardes.length > 0, 'des prolongations voulues aboutissent : l’effectif réel dépasse le plancher');
+    for (const id of gardes) assert.ok(p.partants.some(x => x.id === id && x.voulu), 'tout gardé en plus était une prolongation voulue : ' + id);
+    assert.ok(reel.size >= p.total.juillet && reel.size <= p.total.juillet + p.ouverts, 'le réel tient entre le plancher et le plancher + les ouverts (' + p.total.juillet + ' / ' + reel.size + ' / +' + p.ouverts + ')');
+  } finally { jeu.fermer(); }
+});
+
+test('Vraie bascule (club 102) : délégation retirée et aucun choix : plus rien d’ouvert, l’annonce est exacte (pas de « + »)', { timeout: 600000 }, () => {
+  const M = require('./helpers/carriere-monde.cjs');
+  const jeu = M.ouvrir({ testVm: true });
+  try {
+    M.creer(jeu, 102);
+    const J = s => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + s + ')'));
+    const lecture = () => EJ.projeter(J(EJ.appelVMHorsFenetre('S', 'CDWorldCareer.calendarToday(S)')));
+    assert.ok(lecture().ouverts > 0, 'directeur sportif actif : des fins ouvertes');
+    const r = jeu.brut('set_delegation', { key: 'contracts', enabled: false });
+    assert.equal(r.ok, true, r.error);
+    const sans = lecture();
+    assert.equal(sans.ouverts, 0, 'délégation retirée : rien n’est plus au directeur sportif');
+    assert.ok(sans.partants.every(x => !x.ds && !x.voulu), 'aucune marque');
+    const { p, reel } = bascule(jeu);
+    const annonces = new Set([...p.restent, ...p.arrivants].map(x => x.id));
+    assert.deepEqual([...reel].sort(), [...annonces].sort(), 'sans directeur sportif ni choix, l’effectif réel est exactement l’effectif annoncé (' + p.total.juillet + ')');
   } finally { jeu.fermer(); }
 });

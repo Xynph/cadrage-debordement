@@ -41,6 +41,9 @@ function lire(s, today, cfg, deps) {
   const directeur = (() => { try { return new Set((deps.directeur ? deps.directeur() || [] : []).map(String)); } catch (e) { return new Set(); } })();
   // Prêts du centre de formation (academy_loan) : ceux du club reviennent à la bascule, ceux qu'il accueille repartent.
   const centre = (() => { try { return deps.pretsCentre ? deps.pretsCentre() || [] : []; } catch (e) { return []; } })();
+  // Récap de fin de saison : un « Prolonger » choisi par le manager est négocié au passage de saison avec les règles ordinaires
+  // (recapContratsAppliquer) ; rien n'est acquis (une contre-demande n'est suivie que de 10 % au plus), le joueur peut donc encore partir.
+  const voulus = (() => { try { return new Set((deps.voulus ? deps.voulus() || [] : []).map(String)); } catch (e) { return new Set(); } })();
   const accueillis = new Set(centre.filter(l => l.to === s.club && l.from !== s.club).map(l => String(l.id)));
   const joueurs = club.players.map(p => {
     // Prolongation en discussion (contre-offre de l'agent) : lue sur la négociation de la carrière (deps.nego) ; `renewal` n'existe que
@@ -53,14 +56,15 @@ function lire(s, today, cfg, deps) {
     const conclu = partent.get(String(p.id)) || ((p.sale && p.sale.pending) ? 'vente' : null);
     const finContrat = fin !== null && fin <= s.season;
     const motif = retraite ? 'retraite' : conclu ? conclu : accueillis.has(String(p.id)) ? 'pret' : finContrat ? 'fin' : null;
-    return { ...vue(p), fin, motif, nego: nego && fin !== null && fin <= s.season, ds: motif === 'fin' && !nego && directeur.has(String(p.id)) };
+    const voulu = motif === 'fin' && voulus.has(String(p.id));
+    return { ...vue(p), fin, motif, nego: nego && fin !== null && fin <= s.season, voulu, ds: motif === 'fin' && !nego && !voulu && directeur.has(String(p.id)) };
   });
   // Joueurs prêtés à un autre club (prets-pros.cjs, puis prêts du centre) : ils ne sont plus dans l'effectif, ils reviennent à la bascule.
   const prets = ((s.pretsPros && s.pretsPros.prets) || []).filter(x => x.de === s.club && x.saison === s.season && (x.statut === 'en-cours' || x.statut === 'rappele'));
   const enPret = p => {
     const fin = Number.isFinite(p.contractEnd) ? p.contractEnd : null;
     const retraite = !!(p.dev && Number.isFinite(p.dev.retireAge) && Number.isFinite(p.age) && p.age + 1 >= p.dev.retireAge);
-    return { ...vue(p), fin, pret: true, motif: retraite ? 'retraite' : fin !== null && fin <= s.season ? 'fin' : null, nego: false, ds: false };
+    return { ...vue(p), fin, pret: true, motif: retraite ? 'retraite' : fin !== null && fin <= s.season ? 'fin' : null, nego: false, voulu: false, ds: false };
   };
   const loues = prets.map(x => { const p = deps.tous(x.joueur); return p && !club.players.includes(p) ? p : null; }).filter(Boolean).map(enPret);
   const vus = new Set(loues.map(p => p.id));
@@ -104,7 +108,7 @@ function projeter(donnees, regles = REGLES) {
       aujourdhui: effectif.filter(j => !j.pret).length, couverture, repere,
       // Places à trouver pour sortir du trou (jamais en dessous d'une).
       manque: repere === 'trou' ? Math.max(1, Math.ceil(regles.trouSous * g.titulaires) - couverture) : 0,
-      partent: partent.map(j => ({ id: j.id, nom: j.nom, motif: j.motif, ...(j.ds ? { ds: true } : {}) })), restent: restent.map(j => j.id),
+      partent: partent.map(j => ({ id: j.id, nom: j.nom, motif: j.motif, ...(j.voulu ? { voulu: true } : {}), ...(j.ds ? { ds: true } : {}) })), restent: restent.map(j => j.id),
       arrivent: venus.map(j => j.id), jeunes: jeunes.map(j => j.id)
     };
   });
@@ -118,9 +122,10 @@ function projeter(donnees, regles = REGLES) {
     total: { aujourdhui: presents.length, juillet: restants.length + arrivees.length },
     trous: compte('trou'), justes: compte('juste'),
     // `nego` : prolongation en discussion (il part tant que rien n'est signé). `ds` : fin de contrat que le directeur sportif n'a pas encore
-    // tranchée (il peut la prolonger : le total « juillet » est alors un plancher, voir `ouverts`).
-    partants: partants.map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age, motif: j.motif, ...(j.nego ? { nego: true } : {}), ...(j.ds ? { ds: true } : {}) })),
-    ouverts: partants.filter(j => j.ds).length,
+    // tranchée ; `voulu` : « Prolonger » choisi au récap de fin de saison, négocié au passage (rien n'est acquis). Dans les deux cas il peut
+    // rester : le total « juillet » est un plancher, voir `ouverts`.
+    partants: partants.map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age, motif: j.motif, ...(j.nego ? { nego: true } : {}), ...(j.voulu ? { voulu: true } : {}), ...(j.ds ? { ds: true } : {}) })),
+    ouverts: partants.filter(j => j.ds || j.voulu).length,
     // Ceux qui restent sous contrat (hors retours de prêt, comptés avec les arrivants) : le tableau « Après le 1er juillet »
     // du Planificateur. total.juillet = restent + arrivants.
     restent: joueurs.filter(j => !j.motif && !j.pret).map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age })),
@@ -146,7 +151,7 @@ function du(donnees, regles = REGLES) {
 const marquerVM = (palier, regles = REGLES) => `(function(){const e=S.alerteEffectif&&S.alerteEffectif.saison===S.season&&Array.isArray(S.alerteEffectif.vus)?S.alerteEffectif:(S.alerteEffectif={saison:S.season,vus:[]});for(const p of ${JSON.stringify(regles.paliers)})if(p>=${Number(palier)}&&!e.vus.includes(p))e.vus.push(p);return true;})()`;
 
 // Texte d'appel de `lire` dans la VM de la carrière (variables `s` et `today` du lecteur de signaux de continuer.cjs).
-const appelVM = (s = 's', today = 'today', cfg = REGLES) => `(${lire})(${s},${today},${JSON.stringify(cfg)},{mouvements:()=>typeof calJoueMouvements==='function'?calJoueMouvements():[],nego:p=>{try{const t=${s}.economy&&${s}.economy.talks&&${s}.economy.talks[talkKey(p.id,'renew')];return !!t&&t.status==='counter';}catch(e){return false;}},directeur:()=>{try{if(typeof dsContratsActif!=='function'||typeof dsContratsCandidats!=='function'||!dsContratsActif())return [];const m=${s}.manager,b=m&&m.contractDesk&&m.contractDesk.season===${s}.season?m.contractDesk:{decisions:[]};return dsContratsCandidats(b).map(p=>String(p.id));}catch(e){return [];}},pretsCentre:()=>{try{return typeof CDNativeAcademy!=='undefined'&&typeof CDNativeAcademy.dueLoans==='function'?CDNativeAcademy.dueLoans(${s}).map(l=>({id:String(l.id),from:l.from,to:l.to})):[];}catch(e){return [];}},niveaux:p=>CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p)),tous:id=>{for(const c of ${s}.clubs){const p=c.players.find(x=>x.id===id);if(p)return p;}return null;}})`;
+const appelVM = (s = 's', today = 'today', cfg = REGLES) => `(${lire})(${s},${today},${JSON.stringify(cfg)},{mouvements:()=>typeof calJoueMouvements==='function'?calJoueMouvements():[],nego:p=>{try{const t=${s}.economy&&${s}.economy.talks&&${s}.economy.talks[talkKey(p.id,'renew')];return !!t&&t.status==='counter';}catch(e){return false;}},directeur:()=>{try{if(typeof dsContratsActif!=='function'||typeof dsContratsCandidats!=='function'||!dsContratsActif())return [];const m=${s}.manager,b=m&&m.contractDesk&&m.contractDesk.season===${s}.season?m.contractDesk:{decisions:[]};return dsContratsCandidats(b).map(p=>String(p.id));}catch(e){return [];}},voulus:()=>{try{if(typeof recapContratsChoix!=='function'||typeof dsContratsMonde!=='function'||!dsContratsMonde())return [];const c=recapContratsChoix(),k=${s}.clubs[${s}.club];return k.players.filter(p=>c[p.id]==='prolonger'&&p.contractEnd<=${s}.season&&!(typeof recapContratBlocage==='function'&&recapContratBlocage(p))).map(p=>String(p.id));}catch(e){return [];}},pretsCentre:()=>{try{return typeof CDNativeAcademy!=='undefined'&&typeof CDNativeAcademy.dueLoans==='function'?CDNativeAcademy.dueLoans(${s}).map(l=>({id:String(l.id),from:l.from,to:l.to})):[];}catch(e){return [];}},niveaux:p=>CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p)),tous:id=>{for(const c of ${s}.clubs){const p=c.players.find(x=>x.id===id);if(p)return p;}return null;}})`;
 
 // Planificateur › « Après le 1er juillet » : lecture à toute date (hors de la fenêtre de l'alerte), puis la même projection.
 const appelVMHorsFenetre = (s = 's', today = 'today') => appelVM(s, today, { ...REGLES, horsFenetre: true });

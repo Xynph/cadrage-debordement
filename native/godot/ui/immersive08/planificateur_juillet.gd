@@ -35,9 +35,10 @@ const REPERES := {
 }
 ## Mot de chaque départ (les mêmes que l'alerte) ; « libre » = pré-contrat signé avec un autre club, jamais une vente.
 const MOTIFS := {"fin": "FIN DE CONTRAT", "retraite": "RETRAITE", "vente": "VENDU", "libre": "PRÉ-CONTRAT", "pret": "FIN DE PRÊT"}
-## Seconde ligne d'un départ : fin de contrat que le directeur sportif n'a pas encore tranchée (il peut la prolonger ; la lecture ne dit rien de
+## Seconde ligne d'un départ : « Prolonger » choisi au récap de fin de saison (négocié au passage, rien n'est acquis), fin de contrat que le directeur sportif n'a pas encore tranchée (il peut la prolonger ; la lecture ne dit rien de
 ## sa décision), ou prolongation déjà en discussion (il part tant que rien n'est signé).
 const MOT_DIRECTEUR := "AU DIRECTEUR SPORTIF"
+const MOT_VOULU := "PROLONGATION VOULUE"
 const MOT_DISCUSSION := "EN DISCUSSION"
 const GROUPES := [
 	{"etat": "part", "titre": "PARTENT", "couleur": Charte.PERTE},
@@ -109,7 +110,7 @@ static func _ligne(index: Dictionary, d: Dictionary, etat: String, extra: Dictio
 	var joueur: Dictionary = index.get(id, {})
 	var nom := str(joueur.get("name", d.get("nom", "")))
 	var age: Variant = d.get("age") if d.get("age") != null else joueur.get("age")
-	var ligne := {"id": id, "nom": nom, "pos": str(d.get("pos", "")), "age": _age(age), "etat": etat, "motif": str(d.get("motif", "")), "source": str(d.get("source", "")), "precontrat": bool(d.get("precontrat", false)), "nego": bool(d.get("nego", false)), "ds": bool(d.get("ds", false)), "joueur": joueur}
+	var ligne := {"id": id, "nom": nom, "pos": str(d.get("pos", "")), "age": _age(age), "etat": etat, "motif": str(d.get("motif", "")), "source": str(d.get("source", "")), "precontrat": bool(d.get("precontrat", false)), "nego": bool(d.get("nego", false)), "voulu": bool(d.get("voulu", false)), "ds": bool(d.get("ds", false)), "joueur": joueur}
 	ligne.merge(extra, true)
 	return ligne
 
@@ -290,7 +291,11 @@ static func _ligne_joueur(pile: VBoxContainer, app: Control, l: Dictionary, larg
 		"part":
 			mot = "✕ " + str(MOTIFS.get(str(l.motif), "PART"))
 			couleur_mot = Charte.PERTE
-			if bool(l.nego):
+			# Un « Prolonger » choisi au récap prime : c'est le choix du manager, négocié au passage de saison (rien n'est acquis).
+			if bool(l.voulu):
+				second = MOT_VOULU
+				couleur_second = Charte.OR
+			elif bool(l.nego):
 				second = MOT_DISCUSSION
 				couleur_second = Plan.BLEU_FRANC
 			elif bool(l.ds): second = MOT_DIRECTEUR

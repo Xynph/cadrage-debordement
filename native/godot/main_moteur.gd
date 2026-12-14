@@ -36,6 +36,11 @@ const READ_ONLY_COMMANDS := ["prets_sheet", "effectif_juillet", "club_sheet", "m
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var receive_us := Time.get_ticks_usec()
+	# Planificateur › « Après le 1er juillet » : sa projection n'est valable que tant qu'aucune commande n'a changé la carrière
+	# (délégation du directeur sportif, choix du récap, prolongation, vente…). Seule une lecture pure la garde.
+	if not (m.bridge.last_response_ok and m.last_command in READ_ONLY_COMMANDS):
+		m.remove_meta("plan_juillet")
+		m.remove_meta("plan_juillet_demande")
 	# Une lecture moteur sans changement d'état (fiche club) ne périme pas les lecteurs suspendus.
 	if is_instance_valid(m.navigation_controller) and not (m.bridge.last_response_ok and m.last_command in READ_ONLY_COMMANDS): m.navigation_controller.invalidate_readers()
 	if m._startup_trace and not m._startup_model_seen:

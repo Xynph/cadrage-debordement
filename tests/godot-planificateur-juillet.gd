@@ -120,6 +120,7 @@ func calculs() -> void:
 	var discussion: Array = g[0].lignes.filter(func(l: Dictionary) -> bool: return bool(l.nego))
 	check(ds.size() == 1 and str(ds[0].id) == "a" and discussion.size() == 1 and str(discussion[0].id) == "k", "Au directeur sportif (a) et en discussion (k) : deux marques distinctes, tous deux parmi ceux qui partent")
 	check(not g[2].lignes.any(func(l: Dictionary) -> bool: return bool(l.nego)), "Une prolongation en discussion n'est jamais parmi ceux qui restent")
+	check(Juillet.MOT_VOULU == "PROLONGATION VOULUE", "Mot du « Prolonger » choisi au récap")
 	check(Juillet.MOTIFS.libre == "PRÉ-CONTRAT" and Juillet.MOTIFS.vente == "VENDU" and Juillet.MOTIFS.pret == "FIN DE PRÊT", "Pré-contrat = départ libre, jamais « vendu » ; prêt fini")
 	check(int(g[2].lignes[0].age) == 27 and int(g[0].lignes[0].age) == 27, "Âge à la bascule : un an de plus (27 lus pour 26)")
 	# Sans âge dans la projection, l'âge de la fiche (+1).
@@ -403,6 +404,35 @@ func jeu() -> void:
 	sans_lecture.erase("effectifJuillet")
 	avant_sauvegarde.erase("effectifJuillet")
 	check(int(sans_lecture.squad.size()) == int(avant_sauvegarde.squad.size()), "Rien ne change dans l'effectif en ouvrant le mode")
+	# Délégation des prolongations retirée : l'affichage ne reste pas périmé (la projection est relue, plus de « + » ni de marque).
+	var delegue: Dictionary = Juillet.lue(app)
+	check(int(delegue.get("ouverts", 0)) >= 1 and found("PlanJuilletTableau") != null, "Directeur sportif actif : des fins de contrat lui restent (%d)" % int(delegue.get("ouverts", 0)))
+	check(app._command("set_delegation", {"key": "contracts", "enabled": false}), "Délégation des prolongations retirée")
+	await wait_idle()
+	await ouvrir_planificateur()
+	await ouvrir_mode()
+	var retiree: Dictionary = Juillet.lue(app)
+	check(not retiree.is_empty() and int(retiree.get("ouverts", -1)) == 0, "Délégation retirée : la projection est relue, plus rien d'ouvert (%s)" % str(retiree.get("ouverts", "?")))
+	check(found("PlanJuilletStatutSecond") == null or texte_de(found("PlanJuilletTableau"), "PlanJuilletStatutSecond") != "AU DIRECTEUR SPORTIF", "Délégation retirée : plus de « AU DIRECTEUR SPORTIF » à l'écran")
+	var marques: Array = app.find_children("PlanJuilletStatutSecond", "Label", true, false).filter(func(l: Node) -> bool: return (l as Label).text == "AU DIRECTEUR SPORTIF")
+	check(marques.is_empty(), "Délégation retirée : aucune ligne « AU DIRECTEUR SPORTIF » (%d)" % marques.size())
+	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(retiree.total.juillet)), "Délégation retirée : total exact, sans « + » (%s)" % texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet"))
+	# « Prolonger » choisi au récap : marqué « PROLONGATION VOULUE », total en plancher (projection posée comme le moteur la rendrait).
+	var voulue: Dictionary = retiree.duplicate(true)
+	var fin_id := ""
+	for d: Dictionary in voulue.partants:
+		if str(d.motif) == "fin" and not str(d.id).is_empty():
+			d["voulu"] = true
+			fin_id = str(d.id)
+			break
+	voulue["ouverts"] = 1
+	app.model["effectifJuillet"] = voulue
+	app.remove_meta("plan_juillet")
+	app._render(false)
+	await settle(14)
+	check(not fin_id.is_empty() and texte_de(ligne(fin_id), "PlanJuilletStatutSecond") == "PROLONGATION VOULUE", "Choix « Prolonger » du récap : la ligne dit « %s »" % texte_de(ligne(fin_id), "PlanJuilletStatutSecond"))
+	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(voulue.total.juillet)) + "+", "Choix du récap : le total est un plancher « + » (%s)" % texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet"))
+	lisible("1280×720, choix du récap")
 	# Lien de l'alerte : « Après le 1er juillet → » ouvre ce mode.
 	app.management_ui.roster[Plan.CLE_MODE] = 0
 	app.management_ui.roster[Plan.CLE_SAISON] = 0

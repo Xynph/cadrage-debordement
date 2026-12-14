@@ -178,19 +178,22 @@ func controler_polyvalents() -> void:
 func controler_directeur() -> void:
 	var a := joueur(4)
 	var b := joueur(8)
+	var c := joueur(11)
 	var base := {"total": {"aujourdhui": 30, "juillet": 28}, "ouverts": 1, "trous": 1, "justes": 0, "autres": 0, "joueurs": {}, "arrivants": [],
-		"partants": [{"id": a.id, "nom": a.nom, "pos": "Arrière", "motif": "fin", "ds": true}, {"id": b.id, "nom": b.nom, "pos": "Arrière", "motif": "pret"}],
+		"partants": [{"id": a.id, "nom": a.nom, "pos": "Arrière", "motif": "fin", "ds": true}, {"id": b.id, "nom": b.nom, "pos": "Arrière", "motif": "pret"}, {"id": c.id, "nom": c.nom, "pos": "Arrière", "motif": "fin", "voulu": true}],
 		"bandes": [{"id": "arriere", "nom": "Arrière", "sigle": "AR", "numeros": [15], "titulaires": 1, "repere": "trou", "couverture": 0, "manque": 1,
-			"partent": [{"id": a.id, "nom": a.nom, "motif": "fin", "ds": true}, {"id": b.id, "nom": b.nom, "motif": "pret"}], "restent": [], "arrivent": [], "jeunes": []}]}
+			"partent": [{"id": a.id, "nom": a.nom, "motif": "fin", "ds": true}, {"id": b.id, "nom": b.nom, "motif": "pret"}, {"id": c.id, "nom": c.nom, "motif": "fin", "voulu": true}], "restent": [], "arrivent": [], "jeunes": []}]}
 	var corps: Control = load("res://ui/effectif_juillet_corps.gd").construire(base, app.model)
 	check(texte_juillet(corps, "EffectifJuilletJuillet") == "28+", "Directeur sportif : le total de juillet est un plancher « 28+ » (%s)" % texte_juillet(corps, "EffectifJuilletJuillet"))
 	var mots: Array = corps.find_children("EffectifJuilletMot", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
-	check(mots.has("DIR. SPORTIF") and mots.has("FIN DE PRÊT") and not mots.has("FIN"), "Mots des départs : DIR. SPORTIF (fin ouverte), FIN DE PRÊT (%s)" % str(mots))
+	check(mots.has("DIR. SPORTIF") and mots.has("FIN DE PRÊT") and mots.has("À PROLONGER") and not mots.has("FIN"), "Mots des départs : DIR. SPORTIF (fin ouverte), À PROLONGER (choix du récap), FIN DE PRÊT (%s)" % str(mots))
 	corps.queue_free()
 	var sans: Dictionary = base.duplicate(true)
 	sans.ouverts = 0
 	sans.partants[0].erase("ds")
 	sans.bandes[0].partent[0].erase("ds")
+	sans.partants.pop_back()
+	sans.bandes[0].partent.pop_back()
 	var corps2: Control = load("res://ui/effectif_juillet_corps.gd").construire(sans, app.model)
 	check(texte_juillet(corps2, "EffectifJuilletJuillet") == "28", "Rien d'ouvert : le total reste « 28 »")
 	var mots2: Array = corps2.find_children("EffectifJuilletMot", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
