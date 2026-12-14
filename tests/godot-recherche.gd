@@ -108,6 +108,8 @@ func run() -> void:
 	etape("ouvertures")
 	await vides()
 	etape("vides")
+	await actions()
+	etape("actions")
 	await fonctions()
 	etape("fonctions")
 	print("RECHERCHE ", JSON.stringify({"checks":checks, "failures":failures}))
@@ -243,3 +245,70 @@ func roles(place: String) -> void:
 				if str(person.get("id", "")) == str(entry.id): attendu = str(person.get("roleLabel", person.get("role", "")))
 		if texte.replace(" ", "") != attendu.to_upper().replace(" ", ""): faux.append("incomplète : %s au lieu de %s" % [texte, attendu])
 	check(faux.is_empty(), "%s : fonctions entières (%s)" % [place, " | ".join(faux.slice(0, 4))])
+
+## Famille « Actions » : verbes courts et gestes d'un joueur choisi ; seulement ceux d'aujourd'hui, par les écrans existants.
+func actions() -> void:
+	# Début de carrière : pas encore de prochain match ; une rencontre posée dans le modèle ouvre « Composer ».
+	await search("composer")
+	var sans_match := app.model.get("next") == null
+	check(not sans_match or trouver("composer") == null, "Actions : pas de « Composer » sans prochain match")
+	var origine: Variant = app.model.get("next")
+	app.model.next = {"label": "Division test · Journée 1", "round": 1, "week": 1}
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		await size_to(size)
+		var place := "Actions %d" % size.x
+		await search("composer")
+		check(trouver("composer") != null, place + " : « Composer » trouvé")
+		await search("a")
+		check((named("SearchColumn_Actions") != null) == (size.x >= 1920), place + " : colonne Actions, ou pastilles en petite fenêtre")
+		check(trouver("composer") != null, place + " : « Composer » parmi les résultats de « a »")
+		geometry(place + " colonnes")
+		await capture("recherche-actions-colonnes-%d" % size.x)
+		await search("composer")
+		geometry(place)
+		await capture("recherche-actions-%d" % size.x)
+		# « Préparer le match » : seulement le jour où Continuer y mène (même signal que les autres écrans).
+		await search("preparer")
+		check((trouver("match") != null) == (app.continue_name() in ["PRÉPARATION", "AVANT-MATCH"]), place + " : « Préparer le match » suit le jour de match (%s)" % app.continue_name())
+	# Entrée sur « Composer » : l'écran Composition.
+	await search("composer")
+	var ligne := trouver("composer")
+	if ligne != null:
+		ligne.pressed.emit()
+		await settle(20)
+		check(app.route == "Composition", "« Composer » ouvre la Composition (%s)" % app.route)
+	app.model.next = origine
+	# Joueur choisi : fiche, prolongation (effectif) et offre (marché), jamais pour plus de trois joueurs.
+	var effectif: Dictionary = {}
+	for p: Dictionary in app.model.squad:
+		if p.get("renewal") is Dictionary and p.renewal.get("available", false) == true and not str(p.get("name", "")).is_empty(): effectif = p; break
+	check(not effectif.is_empty(), "Actions : un joueur de l'effectif prolongeable")
+	if not effectif.is_empty():
+		await search(str(effectif.name))
+		check(trouver("fiche:" + str(effectif.id)) != null and trouver("prolonger:" + str(effectif.id)) != null, "Actions : fiche et prolongation du joueur choisi")
+		check(trouver("offre:" + str(effectif.id)) == null, "Actions : pas d'offre pour son propre joueur")
+		geometry("Actions joueur")
+		await capture("recherche-actions-joueur")
+		var prolonger := trouver("prolonger:" + str(effectif.id))
+		if prolonger != null:
+			prolonger.pressed.emit()
+			await settle(20)
+			check(app.management_ui.get("nego_donnant") is Dictionary or app.get_tree().root.find_children("*", "Window", true, false).any(func(w: Node): return w is Window and (w as Window).visible), "« Prolonger » ouvre la négociation de prolongation")
+	var marche: Dictionary = {}
+	for p: Dictionary in app.model.market:
+		if not str(p.get("name", "")).is_empty(): marche = p; break
+	if not marche.is_empty():
+		await search("Offre pour " + str(marche.name))
+		check(trouver("offre:" + str(marche.id)) != null, "Actions : offre pour un joueur du marché")
+	await search("a")
+	var gestes := 0
+	for bouton: Button in results():
+		var entry: Dictionary = bouton.get_meta("search_candidate")
+		if str(entry.kind) == "action" and str(entry.get("id", "")).contains(":"): gestes += 1
+	check(gestes == 0, "Actions : aucun geste de joueur pour une recherche large")
+
+func trouver(id: String) -> Button:
+	for bouton: Button in results():
+		var entry: Dictionary = bouton.get_meta("search_candidate")
+		if str(entry.kind) == "action" and str(entry.id) == id: return bouton
+	return null
