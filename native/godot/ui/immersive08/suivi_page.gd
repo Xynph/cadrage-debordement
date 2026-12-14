@@ -14,6 +14,7 @@ const Notation = preload("res://ui/notation_staff.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Portraits = preload("res://ui/game_skin.gd")
 const Connaissance = preload("res://ui/player_knowledge_text.gd")
+const FocusLater = preload("res://ui/focus_later.gd")
 
 const ROUTE := "Suivi"
 const LARGEUR := 2248.0
@@ -73,6 +74,7 @@ func _construire() -> void:
 	_filtrer()
 	_tableau()
 	_barre()
+	_rendre_focus()
 
 func _compte(cat: String) -> int:
 	var n := 0
@@ -260,7 +262,7 @@ func _ligne(l: Dictionary, index: int) -> void:
 	D.text(row, COL.fiche[0], 22 + dy, "Fiche", 19, Charte.IVOIRE, 800, COL.fiche[1], HORIZONTAL_ALIGNMENT_RIGHT)
 	row.pressed.connect(func():
 		etat.choisi = id
-		app.management_ui.suivi_focus = row.name
+		etat.focus_id = id
 		app._render(false))
 	row.gui_input.connect(_touche.bind(row, id, l))
 	Etoile.poser(app, row, id, str(l.get("name", "")), cat, Rect2(2, 0, maxf(48.0, C.reach(48.0)), h))
@@ -273,8 +275,26 @@ func _touche(event: InputEvent, row: Button, id: String, l: Dictionary) -> void:
 			if l.get("available", false): _fiche(id)
 			row.accept_event()
 		KEY_DELETE, KEY_Y:
-			if not event.ctrl_pressed and not event.alt_pressed: Etoile.basculer(app, id, str(l.get("categorie", "cibles")))
+			if not event.ctrl_pressed and not event.alt_pressed:
+				# Le retrait redessine la page : le focus passe à la ligne voisine (suivante, sinon précédente), sinon au tableau.
+				var i := visibles.find(l)
+				var voisine: Dictionary = visibles[i + 1] if i >= 0 and i + 1 < visibles.size() else (visibles[i - 1] if i > 0 else {})
+				etat.focus_id = str(voisine.get("id", ""))
+				if str(etat.choisi) == id: etat.choisi = etat.focus_id
+				Etoile.basculer(app, id, str(l.get("categorie", "cibles")))
 			row.accept_event()
+
+## Rend le focus clavier à la ligne voulue (après un clic de ligne ou un retrait) ; liste vide : en-tête du tri.
+func _rendre_focus() -> void:
+	if not etat.has("focus_id"): return
+	var voulu := str(etat.focus_id)
+	# Gardé tant que le moteur répond (le retrait redessine la page deux fois), rendu seulement une fois la réponse reçue.
+	if not app.waiting: etat.erase("focus_id")
+	var cible: Control = null
+	for ligne: Node in table_rows.get_children():
+		if ligne is Button and str(ligne.get_meta("player_id", "")) == voulu and not voulu.is_empty(): cible = ligne
+	if cible == null: cible = find_child("SuiviTri_joueur", true, false) as Control
+	if cible != null: FocusLater.grab(cible)
 
 func _fiche(id: String) -> void:
 	load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)

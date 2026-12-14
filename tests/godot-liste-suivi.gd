@@ -146,9 +146,13 @@ func run() -> void:
 	var ev := InputEventKey.new()
 	ev.keycode = KEY_DELETE
 	ev.pressed = true
+	ligne.grab_focus()
 	ligne.gui_input.emit(ev)
 	await wait_engine()
+	await settle(10)
 	check(not Etoile.suivi(app, cible) and Etoile.ids(app).size() == 4, "Suppr : joueur retiré")
+	var f := app.get_viewport().gui_get_focus_owner()
+	check(f != null and f is Button and f.has_meta("player_id") and str(f.get_meta("player_id")) != cible and str(f.name).begins_with("SuiviLigne_"), "Suppr : le focus passe à la ligne voisine (%s)" % (str(f.name) if f != null else "aucun"))
 	# L'étoile du Recrutement (ancienne liste) apparaît dans la liste, catégorie Cibles.
 	var ctx: Variant = app.model.clubLife.managerCareer.context
 	var pool: Variant = app.model.clubLife.managerCareer.recruitment[0].playerId if (app.model.clubLife.managerCareer.recruitment as Array).size() > 0 else null
