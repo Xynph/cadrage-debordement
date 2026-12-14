@@ -260,15 +260,15 @@ function factory(){
   const m=assurer(s),sh=l.sheets[cote],w=semaine(s),adv=Number.isSafeInteger(l.pair?.[1-cote])?l.pair[1-cote]:null;
   const pour=Number(l.score?.[cote])|0,contre=Number(l.score?.[1-cote])|0;
   if(adv===null)return false;
-  m.debuts??=[];
   const a23=(sh.initial||[]).filter(x=>x!=null).map(String),a15=new Set((sh.initial||[]).slice(0,15).filter(x=>x!=null).map(String));
   const ids=new Map(groupe(s).map(p=>[String(p.id),p]));
-  const connus=new Set(m.debuts.filter(d=>d[9]===s.club).map(d=>d[0]+':'+d[1]));
-  const suivis=new Set(m.debuts.filter(d=>d[9]===s.club&&d[1]===1).map(d=>d[0]));
+  const deja=m.debuts||[];
+  const connus=new Set(deja.filter(d=>d[9]===s.club).map(d=>d[0]+':'+d[1]));
+  const suivis=new Set(deja.filter(d=>d[9]===s.club&&d[1]===1).map(d=>d[0]));
   let ecrit=false;
   const pousserDebut=(id,moment,minute,p)=>{
-   if(m.debuts.length>=MAX_DEBUTS)return;
-   m.debuts.push([id,moment,s.season,w,minute,pour,contre,adv,niveau(p),s.club]);connus.add(id+':'+moment);ecrit=true;
+   if((m.debuts?.length||0)>=MAX_DEBUTS)return;
+   (m.debuts??=[]).push([id,moment,s.season,w,minute,pour,contre,adv,niveau(p),s.club]);connus.add(id+':'+moment);ecrit=true;
   };
   for(const id of a23){
    const p=ids.get(id);
