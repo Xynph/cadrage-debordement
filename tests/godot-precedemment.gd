@@ -96,11 +96,22 @@ func controles(nom: String) -> void:
 		var bloc := page().find_child(id, true, false) as Control
 		check(bloc != null and bloc.get_global_rect().position.y >= rect.end.y - 1.0 and vue.encloses(bloc.get_global_rect()), "%s : %s sous la ligne et entier" % [nom, id])
 
+## L'infirmerie garde au moins un nom (et « +N » quand elle est plus longue) : la ligne ne la fait pas disparaître.
+func controle_infirmerie(nom: String) -> void:
+	var liste: Array = load("res://ui/immersive08/office_canvas.gd").infirmerie(app.model)
+	if liste.is_empty(): return
+	var premier := page().find_child("OfficeInfirmerie1", true, false) as Control
+	check(premier != null, "%s : l'infirmerie montre au moins un nom (%d absents ou diminués)" % [nom, liste.size()])
+	if liste.size() > 1 and premier != null:
+		var vue: Rect2 = app.body_scroll.get_global_rect().grow(1.0)
+		check(vue.encloses(premier.get_global_rect()), "%s : le nom de l'infirmerie est entier" % nom)
+
 func par_tailles(nom: String) -> void:
 	for taille: Vector2i in TAILLES:
 		root.size = taille
 		await settle()
 		await controles("%s %dx%d" % [nom, taille.x, taille.y])
+		controle_infirmerie("%s %dx%d" % [nom, taille.x, taille.y])
 		await capture("%s-%dx%d" % [nom.replace(" ", "-"), taille.x, taille.y])
 	root.size = Vector2i(1920, 1080)
 	await settle()
