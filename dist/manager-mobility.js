@@ -80,7 +80,7 @@ function managerMobilityOnSeasonStart(){
  for(const a of m.applications)if(a.status==='offered'&&a.season<S.season){a.status='expired';a.reason='expired'}
  if(!p){m.applications=m.applications.filter(a=>a.season>=S.season-2);return false}
  if(p.season+1!==S.season||p.fromClub!==S.club||p.toClub===S.club&&!managerMobilitySansPasse()||S.phase!=='league'||S.round!==0||S.live)throw Error('Transition de poste incoherente.');
- if(p.toClub===S.club){const a=m.applications.find(x=>x.id===p.offerId);a.status='completed';a.reason='completed';m.pending=null;m.currentFrom=S.season;news('Tu prends en charge '+club().name+'.');return true}
+ if(p.toClub===S.club){const a=m.applications.find(x=>x.id===p.offerId);a.status='completed';a.reason='completed';m.pending=null;m.applications=m.applications.filter(x=>x.clubId!==x.fromClub||x.status==='completed');news('Tu prends en charge '+club().name+'.');return true}
  const target=S.aiRoster.academies.find(a=>a.clubId===p.toClub);if(!target)throw Error('Centre de formation du nouveau club introuvable.');
  // APRES les comptes, contrats et promotions natifs. Aucun mouvement d'argent ou de professionnel.
  const oldId=S.club,archive=m.archives.find(a=>a.clubId===p.toClub);
@@ -103,7 +103,7 @@ function managerMobilityOnSeasonStart(){
  worldClub(oldId).coachConfidence=55;worldClub(oldId).coachChanges++;
  const info=worldClub(S.club);info.coachChanges=Math.max(info.coachChanges,p.coachChanges+1);info.coachConfidence=60;info.consecutiveLosses=0;
  m.history.push({fromClub:oldId,toClub:S.club,departureSeason:p.season,arrivalSeason:S.season,offerId:p.offerId});m.history=m.history.slice(-30);m.currentFrom=S.season;
- const accepted=m.applications.find(a=>a.id===p.offerId);accepted.status='completed';accepted.reason='completed';m.pending=null;m.applications=m.applications.filter(a=>a.season>=S.season-2);
+ const accepted=m.applications.find(a=>a.id===p.offerId);accepted.status='completed';accepted.reason='completed';m.pending=null;m.applications=m.applications.filter(a=>a.season>=S.season-2&&(a.clubId!==a.fromClub||a.status==='completed'));
  feuilleDepart();club().players.forEach(ensureSatisfaction);careerRecord('manager','Prise de poste a '+club().abbr,S.club,'mobilite');
  news('Tu rejoins '+club().name+'. Les comptes, effectifs et espoirs de chaque club sont conserves.');return true;
 }
