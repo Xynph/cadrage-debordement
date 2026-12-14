@@ -114,6 +114,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Source apt Microsoft inutile au projet : son 403 intermittent (InRelease) faisait échouer « apt-get update ».
+          sudo rm -fv /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/*microsoft*
           sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get -o Acquire::Retries=5 install -y --fix-missing --no-install-recommends xvfb libgl1-mesa-dri
       - name: Cache de l'archive du SDK Godot

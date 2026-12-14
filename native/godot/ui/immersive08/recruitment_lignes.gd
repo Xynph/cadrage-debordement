@@ -1,6 +1,7 @@
 extends "res://ui/immersive08/recruitment_cout.gd"
 ## Écran Recrutement : une ligne du tableau (cellules, étoile, action, survol) (découpe de recruitment_canvas.gd, sans changement).
 const Style = preload("res://ui/style_lecture.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const SIGNES_JEU := {"▲▲": Color("2ee676"), "▲": Color("9be0ad"), "=": Color("b9c4bf"), "▼": Color("ff6b66"), "—": Color("7f8c87")}
 
 func _cellule(row: Control, id: String, valeur: String, couleur: Color = Charte.IVOIRE, gras: bool = false) -> Label:
@@ -67,7 +68,9 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 	D.line(row, Vector2(0, h - 1), Vector2(WIDTH, h - 1), Color(Charte.FILET, .5))
 	var assessment: Dictionary = report.get("assessment", {})
 	var releve := _releve()
-	var suivi: bool = Releve.suivi(item) if releve else player_id in app.management_ui.shortlist
+	var ancienne: bool = Releve.suivi(item) if releve else player_id in app.management_ui.shortlist
+	# Liste de suivi (toutes sources) : l'étoile est pleine aussi pour un joueur épinglé ailleurs ou suivi au Marché entre clubs.
+	var suivi: bool = ancienne or EtoileSuivi.suivi(app, player_id)
 	_portrait(row, Rect2(56, 2 + dy, 28, 28), player, player_id)
 	var drapeau := Identity.flag_texture(str(player.get("playerFacts", {}).get("flagCode", "")) if player.get("playerFacts") is Dictionary else "")
 	var x_nom := 128.0
@@ -144,10 +147,15 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		if releve:
 			# Relève : la commande de suivi de l'ancienne page (`regen_shortlist`), même liste suivie partagée.
 			etoile.disabled = Releve.suivi_bloque(app, item)
-			etoile.pressed.connect(func(): Releve.suivre(app, item))
+			etoile.pressed.connect(func():
+				if suivi and not ancienne: EtoileSuivi.basculer(app, player_id, "cibles")
+				else: Releve.suivre(app, item))
 		else:
 			etoile.disabled = app.waiting or not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary
-			etoile.pressed.connect(func(): app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}))
+			etoile.pressed.connect(func():
+				# Joueur suivi ailleurs (liste de suivi) mais pas dans l'ancienne liste : le retrait passe par la liste de suivi.
+				if suivi and not ancienne: EtoileSuivi.basculer(app, player_id, "cibles")
+				else: app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}))
 		etoile.set_meta("player_id", player_id)
 		row.add_child(etoile)
 		# 48 unités de large, portées à 24 px affichés au moins à 720p (C.reach), sans mordre sur le portrait (x 56).

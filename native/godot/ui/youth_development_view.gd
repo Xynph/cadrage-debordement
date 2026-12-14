@@ -303,7 +303,6 @@ func _objectif(card: Container, person: Dictionary, annual: bool) -> void:
 	# qualité réellement travaillée alors qu'une progression ciblée est en cours (le moteur la remet alors à zéro).
 	var enjeu := Jauges.pastille("Ciblée remise à 0", Jauges.ORANGE, "warning", 15)
 	enjeu.name = "YouthPlanReset"
-	enjeu.tooltip_text = "La progression ciblée en cours repart de zéro."
 	enjeu.mouse_filter = Control.MOUSE_FILTER_STOP
 	var update_enjeu := func():
 		var key: String = str(plan.get_item_metadata(plan.selected)) if plan.item_count>0 else ""
@@ -455,7 +454,7 @@ func _faits(parent: Container, person: Dictionary) -> void:
 	if not baseline is Dictionary or not deltas is Dictionary:
 		var sans := Jauges.pastille("Sans référence",Charte.IVOIRE_2,"info",16,false)
 		sans.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		sans.tooltip_text = "Pas encore de référence suivie : aucun gain passé n’est attribué à cet objectif."; sans.mouse_filter = Control.MOUSE_FILTER_STOP
+		sans.mouse_filter = Control.MOUSE_FILTER_STOP
 		parent.add_child(sans)
 		return
 	parent.add_child(_t("Depuis %s · semaine %s : niveau %s · minutes %s" % [G.season_label(baseline.get("season","—")),G.n(baseline.get("week","—")),_sens_niveau(person,baseline),_signed(deltas.get("minutes",0))],13))

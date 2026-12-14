@@ -15,6 +15,7 @@ const Conversation = preload("res://ui/conversation_fiche.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Ligues = preload("res://ui/creation_options/leagues.gd")
 const Presentation = preload("res://ui/immersive08/projection.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 
 const TOUS := 1000000
 const LARGEUR := 2248.0
@@ -278,6 +279,9 @@ static func _joueur(app: Control, ligne: Control, taille: Vector2, contexte: Dic
 	var notre := str(entry.kind) == "squad"
 	var cote := minf(70.0, taille.y - 20.0)
 	var milieu := taille.y / 2.0
+	# Étoile de suivi en tête de ligne, dans la marge gauche (aucune colonne décalée) ; Button enfant : la ligne ne s'ouvre pas.
+	if not p.is_empty() and not str(entry.id).is_empty():
+		EtoileSuivi.poser(app, ligne, str(entry.id), str(p.get("name", "")), "cibles", Rect2(0, 0, 22, taille.y))
 	_visage(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), p)
 	var x := 22.0 + cote + 16.0
 	var droite := taille.x - 22.0

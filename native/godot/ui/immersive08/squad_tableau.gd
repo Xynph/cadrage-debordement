@@ -12,7 +12,7 @@ func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 	var centre := HORIZONTAL_ALIGNMENT_CENTER
 	var droite := HORIZONTAL_ALIGNMENT_RIGHT
 	var num := {"k": "num", "t": "N°", "s": "Numéro", "x": 14.0, "w": 90.0, "a": gauche}
-	var joueur := {"k": "joueur", "t": "JOUEUR", "s": "Nom", "x": 176.0, "w": 360.0 if not etroit else 440.0, "a": gauche}
+	var joueur := {"k": "joueur", "t": "JOUEUR", "s": "Nom", "x": 176.0 + ETOILE_NOM, "w": (360.0 if not etroit else 440.0) - ETOILE_NOM, "a": gauche}
 	var motif := {"k": "motif", "t": "MOTIF DE SURVEILLANCE", "s": "Motif", "x": 1560.0, "w": 330.0, "a": gauche}
 	var colonnes: Array = []
 	match vue:
@@ -75,7 +75,7 @@ func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 ## largeur minimale]. « joueur » (le nom) est toujours là ; sa largeur comprend le portrait et le drapeau (RETRAIT_NOM).
 const CATALOGUE := {
 	"num": ["Numéro", "N°", "N°", "Numéro", 0, 90.0, 70.0],
-	"joueur": ["Nom", "JOUEUR", "JOUEUR", "Nom", 0, 440.0, 360.0],
+	"joueur": ["Nom", "JOUEUR", "JOUEUR", "Nom", 0, 440.0 + ETOILE_NOM, 360.0 + ETOILE_NOM],
 	"info": ["Info", "INFO", "INFO", "Info", 1, 76.0, 56.0],
 	"poste": ["Poste", "POSTE", "POSTE", "Poste", 0, 220.0, 140.0],
 	"autres": ["Autres postes", "AUTRES POSTES", "AUTRES", "Autres postes", 0, 130.0, 76.0],
@@ -98,8 +98,8 @@ const CATALOGUE := {
 const ECART_COLONNES := 8.0
 ## Écart d'une vue composée qui n'est pas pleine : un salaire calé à droite ne colle pas au texte suivant.
 const ECART_AISE := 16.0
-## Du début de la colonne « joueur » à son nom : portrait et drapeau.
-const RETRAIT_NOM := 80.0
+## Du début de la colonne « joueur » à son nom : étoile de suivi (ETOILE_NOM), portrait et drapeau.
+const RETRAIT_NOM := 80.0 + ETOILE_NOM
 
 func _cle_vue() -> String:
 	return "effectif_%d" % int(state.get("immersive_tab", 0))
@@ -349,8 +349,6 @@ func _sort_header_state() -> void:
 		var detail := "par famille puis poste" if key == "Poste" else "par "+key
 		header.button.tooltip_text = "Tri "+direction+" "+detail+" · cliquer pour inverser" if active else "Trier "+detail+" · valeurs inconnues en dernier"
 
-		if key == "Moyenne": header.button.tooltip_text += "\nMoyenne de la saison en cours (notes de match de 1 à 10)."
-		if key == "Forme": header.button.tooltip_text += "\nCinq dernières notes de match, la plus récente à droite."
 		header.button.accessibility_name = str(header.caption)+" · "+("tri "+direction if active else "trier")
 		Listes.styler_entete(header.button, header.label, active, state.descending, header.caption)
 

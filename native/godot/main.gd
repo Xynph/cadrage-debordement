@@ -59,7 +59,7 @@ const IntroSequence = preload("res://intro/intro_sequence.gd")
 const NAV_CHAPTERS = [
 	{"label":"Bureau", "routes":["Réception","Bureau"]},
 	{"label":"Équipe", "routes":["Effectif","Composition","Préparation","Plan de jeu","Vestiaire","Match"]},
-	{"label":"Développement", "routes":["Recrutement","Formation","Centre","Suivi des jeunes"]},
+	{"label":"Développement", "routes":["Recrutement","Suivi","Formation","Centre","Suivi des jeunes"]},
 	{"label":"Club", "routes":["Club","Staff","Travail du club","Stratégie","Finances"]},
 	{"label":"Compétitions", "routes":["Calendrier","Classements","Rivalités"]},
 	{"label":"Carrière", "routes":["Carrière"]}

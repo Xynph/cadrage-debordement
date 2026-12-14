@@ -523,7 +523,6 @@ static func _position_rank(parent: Container, caption: String, line: Dictionary,
 	track.custom_minimum_size.y = maxi(4, C.px(9))
 	track.accessibility_name = caption + " · " + label.text + " à ce poste"
 	track.mouse_filter = Control.MOUSE_FILTER_PASS
-	track.tooltip_text = "Rang à ce poste dans le championnat, selon les notes et les places couvertes."
 	track.resized.connect(track.queue_redraw)
 	parent.add_child(track)
 
