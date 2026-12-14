@@ -156,6 +156,7 @@ func _trace_startup(stage: String) -> void:
 
 func _ready() -> void:
 	MainDemarrage.ready(self)
+	ManetteValider.installer(get_tree())
 
 func _profile_path() -> String:
 	var explicit := OS.get_environment("CD_GODOT_DATA_DIR")
@@ -523,11 +524,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0: pointer_held = false
 	# Prevent the focused control and shortcuts from bypassing the pointer veil.
 	# The fade-out after a response no longer holds input (like the pointer).
-	if is_instance_valid(command_wait_overlay) and command_wait_overlay.blocks_input() and (event is InputEventKey or event is InputEventJoypadButton):
+	if is_instance_valid(command_wait_overlay) and command_wait_overlay.blocks_input() and (event is InputEventKey or event is InputEventJoypadButton) and event.pressed:
+		# Les relâchements passent toujours (« Nouvelle saison » tenu, creation_lignes.gd) : le voile ne retient que les appuis.
 		command_wait_overlay.handle_key(event)
 		get_viewport().set_input_as_handled()
-		return
-	if ManetteValider.traduire(event): get_viewport().set_input_as_handled()
 
 ## Échap hors coque : packs ouverts depuis l'Accueil ou la création, et étape 2 vers l'étape 1.
 func _echap_creation() -> bool:

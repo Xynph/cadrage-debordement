@@ -7,12 +7,16 @@ var failures: Array[String] = []
 var checks := 0
 var entrees := 0
 var echaps := 0
+var relaches := 0
 
 class Sonde extends Node:
 	var haut: Object
 	func _input(event: InputEvent) -> void:
 		var k := event as InputEventKey
-		if k == null or not k.pressed or k.echo: return
+		if k == null or k.echo: return
+		if not k.pressed:
+			if k.keycode == KEY_ENTER: haut.relaches += 1
+			return
 		if k.keycode == KEY_ENTER: haut.entrees += 1
 		elif k.keycode == KEY_ESCAPE: haut.echaps += 1
 
@@ -30,6 +34,16 @@ func check(ok: bool, message: String) -> void:
 
 func settle(frames := 5) -> void:
 	for frame in frames: await process_frame
+
+func manette_seul(index: int, appui: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = index
+	e.pressed = appui
+	Input.parse_input_event(e)
+	await settle(3)
+
+func fenetres_ouvertes() -> int:
+	return app.find_children("*", "Window", true, false).filter(func(w: Node) -> bool: return (w as Window).visible).size()
 
 func manette(index: int) -> void:
 	for appui in [true, false]:
@@ -94,6 +108,56 @@ func run() -> void:
 	var b0 := echaps
 	await manette(JOY_BUTTON_B)
 	check(echaps - b0 == 1, "B = une seule touche Échap (%d)" % (echaps - b0))
+	# Menu de la carrière : B (Échap) l'ouvre au Bureau, B le referme.
+	app._navigate("Bureau")
+	await settle(5)
+	var f0 := fenetres_ouvertes()
+	# Comme au clavier, un premier Échap peut être pris par un autre élément du Bureau : au plus trois B pour l'ouvrir.
+	for _essai in 3:
+		await manette(JOY_BUTTON_B)
+		await settle(10)
+		if fenetres_ouvertes() > f0: break
+	check(fenetres_ouvertes() > f0, "B ouvre le menu de la carrière au Bureau")
+	await manette(JOY_BUTTON_B)
+	await settle(10)
+	check(fenetres_ouvertes() == f0, "B referme le menu de la carrière (%d fenêtre(s))" % fenetres_ouvertes())
+	# Fenêtre de confirmation : A valide, B ferme sans valider.
+	var valide := [0]
+	app.confirm("Essai", "Texte", func() -> void: valide[0] += 1)
+	await settle(5)
+	check(fenetres_ouvertes() > f0, "confirmation ouverte")
+	await manette(JOY_BUTTON_A)
+	check(valide[0] == 1 and fenetres_ouvertes() == f0, "A valide la fenêtre de confirmation (%d, %d fenêtre(s))" % [valide[0], fenetres_ouvertes()])
+	app.confirm("Essai", "Texte", func() -> void: valide[0] += 1)
+	await settle(5)
+	await manette(JOY_BUTTON_B)
+	check(valide[0] == 1 and fenetres_ouvertes() == f0, "B ferme la confirmation sans valider (%d, %d fenêtre(s))" % [valide[0], fenetres_ouvertes()])
+	# Liste déroulante : A l'ouvre, croix bas + A choisit, B la referme sans choisir.
+	var liste := OptionButton.new()
+	for nom in ["a", "b", "c"]: liste.add_item(nom)
+	app.add_child(liste)
+	liste.position = Vector2(40, 40)
+	liste.grab_focus()
+	await settle(3)
+	var choix := [0]
+	liste.item_selected.connect(func(_i: int) -> void: choix[0] += 1)
+	await manette(JOY_BUTTON_A)
+	check(liste.get_popup().visible, "A ouvre la liste déroulante")
+	await manette(JOY_BUTTON_DPAD_DOWN)
+	await manette(JOY_BUTTON_A)
+	check(choix[0] == 1 and not liste.get_popup().visible, "croix bas + A choisit dans la liste (%d)" % choix[0])
+	await manette(JOY_BUTTON_A)
+	await manette(JOY_BUTTON_B)
+	check(not liste.get_popup().visible and choix[0] == 1, "B referme la liste sans choisir")
+	liste.queue_free()
+	await settle(2)
+	# Une attente commence pendant que A est tenu : le relâchement atteint quand même les contrôles.
+	var r0 := relaches
+	await manette_seul(JOY_BUTTON_A, true)
+	if is_instance_valid(app.command_wait_overlay): app.command_wait_overlay.visible = true
+	await manette_seul(JOY_BUTTON_A, false)
+	check(relaches - r0 == 1, "relâchement d'Entrée livré malgré l'attente (%d)" % (relaches - r0))
+	if is_instance_valid(app.command_wait_overlay): app.command_wait_overlay.visible = false
 	# Attente du moteur : la touche est prise par le voile, aucune touche rejouée.
 	app.waiting = true
 	if is_instance_valid(app.command_wait_overlay) and app.command_wait_overlay.has_method("blocks_input") and app.command_wait_overlay.blocks_input():
