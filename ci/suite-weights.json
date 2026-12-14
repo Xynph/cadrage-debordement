@@ -1035,6 +1035,7 @@
       "tests/godot-prolongations-staff-carriere.cjs": 43,
       "tests/godot-quitter-pendant-match.cjs": 9,
       "tests/godot-raccourcis-clavier.cjs": 26,
+      "tests/godot-raccourcis-onglets.cjs": 26,
       "tests/godot-rapport-recruteur.cjs": 270,
       "tests/godot-reactivite-interface.cjs": 58,
       "tests/godot-reader-history.cjs": 114,
