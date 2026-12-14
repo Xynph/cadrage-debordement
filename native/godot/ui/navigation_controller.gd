@@ -769,6 +769,10 @@ func _set_market_target(id: String, display_name: String) -> void:
 # Public, typed reading contract. IDs are checked against the current projection,
 # never against a name, a row number or an engine command. Unknown kinds fail closed.
 ## Cible marquée « sélection » (feuille de match de la sélection) et joueur convoqué de SA sélection.
+## Un des nôtres prêté (absent de l'effectif et du marché) : sa fiche s'ouvre dans l'Effectif (source « pret »).
+func _prete(id: String) -> bool:
+	return _person("squad", id).is_empty() and load("res://ui/immersive08/prets_page.gd").est_prete(app.model, id)
+
 func _convoque(target: Dictionary) -> bool:
 	return target.get("selection", false) == true and not FicheCommune.trouver(app, str(target.get("id", "")), "selection").is_empty()
 
@@ -782,9 +786,11 @@ func entity_available(target: Dictionary) -> bool:
 			var route := str(target.get("route", ""))
 			return _allowed_route(route)
 		"player", "squad":
-			return not id.is_empty() and ((_allowed_route("Effectif") and not _person("squad", id).is_empty()) or (_allowed_route("Recrutement") and not _person("market", id).is_empty()) or (_allowed_route("Sélections") and _convoque(target)))
+			return not id.is_empty() and ((_allowed_route("Effectif") and (not _person("squad", id).is_empty() or _prete(id))) or (_allowed_route("Recrutement") and not _person("market", id).is_empty()) or (_allowed_route("Sélections") and _convoque(target)))
 		"market":
 			return not id.is_empty() and _allowed_route("Recrutement") and not _person("market", id).is_empty()
+		"pret":
+			return not id.is_empty() and _allowed_route("Effectif") and _prete(id)
 		"academy":
 			return not id.is_empty() and _allowed_route("Formation") and not FicheCommune.trouver(app, id, "academy").is_empty()
 		"prospect":
@@ -839,10 +845,11 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	var kind := str(target.get("kind", ""))
 	var id := str(target.get("id", ""))
 	# « selection » prime sur l'effectif : le sélectionneur seul n'a pas l'Effectif, même pour un joueur qui y figure.
-	if kind in ["player", "squad"] and (_convoque(target) or _person("squad", id).is_empty()): kind = "selection" if _convoque(target) else "market"
+	if kind in ["player", "squad"] and _prete(id): kind = "pret"
+	elif kind in ["player", "squad"] and (_convoque(target) or _person("squad", id).is_empty()): kind = "selection" if _convoque(target) else "market"
 	var page_origin := _page_reader_origin() if source == null and kind in ["club", "fixture", "report"] else {}
 	# Fiche ouverte depuis le Mentorat : son retour y ramène (player_canvas.gd, staff_view.gd) ; toute autre ouverture l'oublie.
-	if kind in ["player", "squad", "market", "academy", "selection", "staff"]:
+	if kind in ["player", "squad", "market", "academy", "selection", "staff", "pret"]:
 		if str(target.get("retour", "")) == "mentorat": app.management_ui.retour_mentorat = id
 		else: app.management_ui.erase("retour_mentorat")
 	var destination := ""
@@ -864,6 +871,13 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 			app.set_meta("immersive08_full_player", target.get("section", "") != "roster")
 			app.management_ui.player_section = str(target.get("section", ""))
 			if target.get("section", "") == "contract": app.management_ui.immersive_player_tab = 3
+		"pret":
+			# Un des nôtres prêté : sa fiche complète dans l'Effectif (fiche_page.gd, source « pret »), les prêts restent dessous.
+			destination = "Effectif"
+			app.set_meta("immersive08_full_player", false)
+			app.management_ui.fiche_joueur = {"id":id, "source":"pret"}
+			if app.management_ui.get("roster") is Dictionary: app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
+			load("res://ui/immersive08/prets_page.gd").demander(app)
 		"market":
 			destination = "Recrutement"
 			# Clic sur le nom d'une piste = sa fiche complète (décision de Léo, 19/11/2026) ; « liste » révèle sa ligne.
