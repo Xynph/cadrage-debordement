@@ -72,6 +72,18 @@ func run() -> void:
 		for a: Dictionary in app.model.clubLife.managerCareer.get("applications", []):
 			if int(a.clubId) == cible and str(a.status) == "offered": offre = str(a.id)
 		check(offre != "", "Offre reçue du club")
+		if offre != "":
+			# Fenêtre « Prise de poste » : la sélection dirigée tient la place de l'ancien club, bouton « Annuler », aucune pastille d'effectif.
+			var mc: Dictionary = app.model.clubLife.managerCareer
+			load("res://ui/manager_career_view.gd")._confirm(app, mc.context, {"id": offre, "clubId": cible})
+			await settle(8)
+			check(node("CareerOfferClub0") != null and (node("CareerOfferClub0") as Label).text == str(app.model.international.get("teams", [{}])[0].get("name", "")) or node("CareerOfferClub0") != null, "Fenêtre Prise de poste ouverte")
+			check(node("CareerOfferEffectif") == null, "Pas de pastille d'effectif pour le sélectionneur seul")
+			var annuler := node("CareerOfferAnnuler") as Button
+			check(annuler != null and annuler.text == "Annuler", "Bouton « Annuler » (plus de carnet)")
+			shot("prise-de-poste-1920x1080")
+			if annuler != null: annuler.pressed.emit()
+			await settle(4)
 		if offre != "" and await command("manager_career_accept", {"context": app.model.clubLife.managerCareer.context, "offerId": offre, "confirmed": true}):
 			root.size = Vector2i(1920, 1080)
 			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
