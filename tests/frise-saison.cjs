@@ -75,7 +75,7 @@ test('semaine de coupe : le prochain match dit sa compétition, une pastille cer
   assert.equal(f.prochain.libelle, 'J1');
   assert.equal(f.prochain.enLigue, false);
   assert.equal(f.prochain.competitionId, 'champions');
-  assert.deepEqual(f.autre, { competitionId: 'champions', libelle: 'J1', date: '2026-10-18' });
+  assert.deepEqual(f.autre, { competitionId: 'champions', libelle: 'J1', date: '2026-10-18', memeLigue: false });
   assert.ok(f.journees.every(j => j.etat !== 'prochain'));
 });
 
@@ -105,6 +105,37 @@ test('phase finale de la ligue : quand le prochain match est un barrage, c’est
   assert.equal(f.prochain.enLigue, true);
   assert.equal(f.autre, null);
   assert.deepEqual(f.phases.map(p => p.etat), ['prochain', 'avenir', 'avenir']);
+});
+
+test('club battu en phase finale : la phase perdue reste jouée, toutes les suivantes passent « hors »', () => {
+  const m = modele();
+  m.calendar.forEach(f => { f.played = true; f.score = [10, 3]; });
+  m.leagues[0].bracket = { basis: 'qualified', seeds: [7, 1, 2, 3, 4, 5], stages: [
+    { phase: 'barrage', matches: [{ date: '2027-06-05', played: true }] },
+    { phase: 'semi', matches: [{ date: '2027-06-12', played: true }, { date: '2027-06-12', played: true }] },
+    { phase: 'final', matches: [{ date: '2027-06-19', played: false }] },
+  ] };
+  const moi = club(7, 'TRC');
+  m.calendar.push(match(26, '2027-06-05', moi, club(3, 'PAU'), { phase: 'barrage', competitionId: 'elite', played: true, score: [24, 20], winner: 7 }));
+  m.calendar.push(match(27, '2027-06-12', club(2, 'LAR'), moi, { phase: 'semi', competitionId: 'elite', played: true, score: [30, 29], winner: 2 }));
+  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'joue', 'hors']);
+  // Tirs au but : score égal, le vainqueur nommé par le moteur fait foi.
+  m.calendar[m.calendar.length - 1].score = [22, 22];
+  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'joue', 'hors']);
+  m.calendar[m.calendar.length - 1].winner = 7;
+  assert.deepEqual(F.build(m).phases.map(p => p.etat), ['joue', 'joue', 'courant']);
+});
+
+test('match de maintien, petite finale : jamais sans nom d’étape, une pastille cernée de plus', () => {
+  for (const phase of ['relegation', 'relegation-playoff', 'maintien', 'third-place', 'promotion', 'access', 'inconnue']) {
+    const m = modele();
+    m.calendar = [match(0, '2027-05-29', club(7, 'TRC'), club(3, 'PAU'), { phase, competitionId: 'elite', label: 'Élite française · ' + phase })];
+    const f = F.build(m);
+    assert.ok(f.prochain.libelle && !/^[a-z0-9-]+$/.test(f.prochain.libelle), phase + ' : étape nommée (« ' + f.prochain.libelle + ' »)');
+    assert.equal(f.prochain.enLigue, false, phase);
+    assert.equal(f.autre.memeLigue, true, phase);
+    assert.equal(f.autre.libelle, f.prochain.libelle, phase);
+  }
 });
 
 test('contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet', () => {
