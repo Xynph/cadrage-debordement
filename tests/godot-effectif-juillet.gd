@@ -149,6 +149,30 @@ func controler_nombres() -> void:
 	check(corps.find_child("EffectifJuilletPosteCache_centre", true, false) != null, "Nombres : le poste juste sans bande est nommé (Centre)")
 	corps.queue_free()
 
+## Joueur polyvalent : il part et tombe dans plusieurs postes affichés (le moteur le met dans le `partent` de chacun). Il n'est montré
+## qu'une fois, avec une seule lettre (celle de sa fiche : Niveau), et les mouvements lus restent égaux aux mouvements réels.
+func controler_polyvalents() -> void:
+	var bourdon := joueur(3)
+	var autre := joueur(7)
+	var postes: Array = []
+	for k in 3:
+		var partent: Array = [{"id": bourdon.id, "nom": bourdon.nom, "motif": "fin"}]
+		if k == 1: partent.append({"id": autre.id, "nom": autre.nom, "motif": "retraite"})
+		postes.append({"id": "poste%d" % k, "nom": "Poste %d" % k, "sigle": "P", "numeros": [6 + k], "titulaires": 1, "repere": "trou", "couverture": 0, "manque": 1, "partent": partent, "restent": [], "arrivent": [], "jeunes": []})
+	var p := {"total": {"aujourdhui": 30, "juillet": 28}, "trous": 3, "justes": 0, "partants": [{"id": bourdon.id, "nom": bourdon.nom, "pos": "x", "motif": "fin"}, {"id": autre.id, "nom": autre.nom, "pos": "x", "motif": "retraite"}], "arrivants": [], "bandes": postes, "postes": postes, "joueurs": {}}
+	var corps: Control = load("res://ui/effectif_juillet_corps.gd").construire(p, app.model)
+	var visages := corps.find_children("EffectifJuilletJoueur_*", "VBoxContainer", true, false)
+	check(visages.size() == 2, "Polyvalent : 2 joueurs montrés pour 2 départs réels (%d)" % visages.size())
+	var bourdons := visages.filter(func(v: Node): return str(v.name).contains(str(bourdon.id).validate_node_name()))
+	check(bourdons.size() == 1, "Polyvalent : montré une seule fois malgré trois postes (%d)" % bourdons.size())
+	var notes := corps.find_children("EffectifJuilletNote", "Panel", true, false)
+	check(notes.size() <= visages.size(), "Une seule lettre par joueur (%d lettres pour %d joueurs)" % [notes.size(), visages.size()])
+	var fiche: Dictionary = load("res://ui/notation_staff.gd").lettre_niveau(app.model, app.model.squad[3], true)
+	var lue := ""
+	for n: Node in bourdons[0].find_children("EffectifJuilletNote", "Panel", true, false): lue = str(n.get_meta("lettre", ""))
+	check(lue == load("res://ui/notation_staff.gd").texte_note(fiche), "La lettre lue = celle de la fiche (%s / %s)" % [lue, load("res://ui/notation_staff.gd").texte_note(fiche)])
+	corps.queue_free()
+
 func run() -> void:
 	create_timer(300.0).timeout.connect(func():
 		check(false, "Blocage : test non terminé en 300 s")
@@ -230,6 +254,7 @@ func run() -> void:
 	check(not fenetre.visible and fenetre.alerte_vue_palier == -1, "Fenêtre fermée pendant l'avance : rien à confirmer (%d)" % fenetre.alerte_vue_palier)
 	check(not load("res://main_moteur.gd").continue_payload(app, jour).stops.has("alerteVue"), "Fenêtre fermée : aucune confirmation envoyée, l'alerte reste due")
 	controler_nombres()
+	controler_polyvalents()
 	# Échap = « Plus tard » : la fenêtre se ferme.
 	await resolution(Vector2i(1280, 720))
 	fenetre.begin({"date": jour, "model": app.model}, false)
@@ -265,4 +290,16 @@ func run() -> void:
 	check(fenetre._fil_corps.visible and not fenetre._corps_juillet.visible and fenetre._lien_reception.visible and not fenetre._lien_juillet.visible, "Autre arrêt : fil, Réception, pas de lien Après le 1er juillet")
 	check(fenetre._halt_texte.text == "Fermer" and not fenetre._halt_touche.visible, "Autre arrêt : « Fermer » sans touche")
 	fenetre.dismiss()
+	# Nouvelle carrière après une alerte montrée : la confirmation de l'ancienne carrière ne suit jamais dans la nouvelle.
+	app._navigate("Bureau")
+	await settle(4)
+	fenetre.begin({"date": jour, "model": app.model}, false)
+	fenetre.finish({"to": jour, "stop": arret}, app.model)
+	await settle(6)
+	check(fenetre.alerte_vue_palier == 42, "Avant la nouvelle carrière : confirmation en attente (%d)" % fenetre.alerte_vue_palier)
+	fenetre.dismiss()
+	app._command("new_career", {"mode": "world-champ", "club": 9, "start": "premiers-clubs"})
+	await wait_idle()
+	check(fenetre.alerte_vue_palier == -1, "Nouvelle carrière : confirmation remise à zéro (%d)" % fenetre.alerte_vue_palier)
+	check(not load("res://main_moteur.gd").continue_payload(app, str(app.model.meta.calendarToday)).stops.has("alerteVue"), "Nouvelle carrière : le premier Continuer n'envoie aucune confirmation")
 	finish()

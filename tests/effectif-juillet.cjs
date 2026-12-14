@@ -162,6 +162,12 @@ test('Monde : lecture dans la VM, en lecture seule, retraite annoncée = retrait
     assert.ok(lu.espoirs.length > 0 && lu.espoirs.every(x => x.age >= EJ.REGLES.ageEspoir), 'jeunes du centre : 19 ans à la saison suivante');
     const proj = EJ.projeter(lu);
     assert.equal(proj.total.aujourdhui, lu.joueurs.length);
+    // Vrais polyvalents (Confirmé à plusieurs postes) : un départ figure dans plusieurs postes mais une seule fois dans les départs ;
+    // total d'aujourd'hui − départs + arrivants = total de juillet, sur la vraie carrière.
+    assert.equal(new Set(proj.partants.map(x => x.id)).size, proj.partants.length, 'chaque départ une seule fois');
+    const parPoste = proj.postes.flatMap(q => q.partent.map(x => x.id));
+    assert.ok(parPoste.every(id => proj.partants.some(x => x.id === id)), 'tout départ de poste est un départ réel');
+    assert.equal(proj.total.juillet, proj.total.aujourdhui - proj.partants.length + proj.arrivants.length);
     // Fins de contrat : contractEnd <= saison, hors prolongation en négociation.
     const fins = lu.joueurs.filter(x => x.motif === 'fin').map(x => x.id).sort();
     const attendu = JSON.parse(jeu.bridge.vm.run(`JSON.stringify(club().players.filter(p=>p.contractEnd<=S.season&&!(p.renewal&&p.renewal.negotiation&&p.renewal.negotiation.status==='counter')&&!(p.dev&&p.age+1>=p.dev.retireAge)).map(p=>String(p.id)).sort())`));

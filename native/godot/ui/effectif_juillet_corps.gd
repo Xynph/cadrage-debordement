@@ -8,7 +8,6 @@ extends RefCounted
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
-const Plan = preload("res://ui/immersive08/planificateur.gd")
 const PersonName = preload("res://ui/person_name.gd")
 
 const FOND_BANDE := Color("1b3029")
@@ -43,8 +42,9 @@ static func construire(p: Dictionary, model: Dictionary) -> Control:
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corps.add_child(rangee)
 	var montres := {}
+	var faces := {}
 	for poste: Variant in bandes:
-		if poste is Dictionary: rangee.add_child(_bande(poste, p, index, model, bandes.size(), montres))
+		if poste is Dictionary: rangee.add_child(_bande(poste, p, index, model, bandes.size(), montres, faces))
 	var montres_ids := {}
 	for b: Variant in bandes: montres_ids[str((b as Dictionary).id)] = true
 	var caches: Array = []
@@ -114,7 +114,7 @@ static func _repere(cle: String, n: int) -> Control:
 	return pastille
 
 
-static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: Dictionary, nombre: int, montres: Dictionary) -> Control:
+static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: Dictionary, nombre: int, montres: Dictionary, faces: Dictionary) -> Control:
 	var repere: Dictionary = REPERES[str(poste.repere)]
 	var carte := PanelContainer.new()
 	carte.name = "EffectifJuilletBande_" + str(poste.id)
@@ -155,6 +155,9 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 	for id: Variant in poste.get("arrivent", []): items.append({"id": str(id), "etat": "arrive", "source": str(sources.get(str(id), ""))})
 	for id: Variant in poste.get("jeunes", []): items.append({"id": str(id), "etat": "jeune"})
 	for id: Variant in poste.get("restent", []): items.append({"id": str(id), "etat": "reste"})
+	# Un joueur polyvalent (plusieurs postes en trou ou justes) n'est montré qu'une fois, dans la première bande où il tombe :
+	# chaque joueur une seule fois à l'écran, donc chaque mouvement une seule fois dans ce que le joueur lit.
+	items = items.filter(func(it: Dictionary) -> bool: return not faces.has(str(it.id)))
 	var manque := int(poste.get("manque", 0))
 	var place := maxi(1, cap - manque)
 	var gardes: Array = items.slice(0, place)
@@ -165,6 +168,7 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 		var inconnu: Dictionary = (p.get("joueurs", {}) as Dictionary).get(str(it.id), {}) if p.get("joueurs") is Dictionary else {}
 		var nom := str(joueur.get("name", inconnu.get("nom", it.get("nom", ""))))
 		colonnes.add_child(_colonne(joueur, nom, it, numeros, model, str(poste.id)))
+		faces[str(it.id)] = true
 		if str(it.etat) in ["part", "arrive"]: montres[str(it.id)] = true
 	for k in manque: colonnes.add_child(_trou(str(poste.id), k))
 	return carte
@@ -197,9 +201,8 @@ static func _colonne(joueur: Dictionary, nom: String, it: Dictionary, numeros: A
 	puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(puce)
 	if not joueur.is_empty():
-		var note := Plan.note_groupe(joueur, numeros)
-		var lettre := Plan.lettre_poste(model, joueur, numeros, note, Plan.niveau_groupe(joueur, numeros))
-		puce.add_child(_pastille(lettre, "EffectifJuilletNote", COLONNE / 2.0 - 18.0))
+		# Une seule note par joueur, la même que sur sa fiche (Niveau), jamais une note par poste.
+		puce.add_child(_pastille(Notation.lettre_niveau(model, joueur, true), "EffectifJuilletNote", COLONNE / 2.0 - 18.0))
 	var mot := ""
 	var couleur := Charte.IVOIRE_3
 	match etat:

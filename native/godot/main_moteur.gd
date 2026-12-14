@@ -54,6 +54,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
 		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value))))
 	var reset_career_ui: bool = career_changed
+	# Alerte « Effectif au 1er juillet » montrée dans l'ancienne carrière : sa confirmation ne doit jamais suivre dans une autre
+	# (création, import, chargement d'une sauvegarde, autre identité).
+	if career_changed and is_instance_valid(m.continue_progress): m.continue_progress.alerte_vue_palier = -1
 	if not career_changed:
 		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok, value)
 		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
