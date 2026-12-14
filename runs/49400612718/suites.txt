@@ -1,0 +1,2 @@
+tests/godot-precedemment.cjs
+tests/godot-bureau-c2.cjs
