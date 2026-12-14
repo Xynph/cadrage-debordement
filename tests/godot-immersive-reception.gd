@@ -42,7 +42,7 @@ func run() -> void:
 		check(analysis != null,"Analyses accessibles via Club/Histoire Monde " + str(resolution))
 		if analysis != null: check(analysis.is_visible_in_tree(),"Panneau analyses réellement visible")
 		app._navigate("Staff"); await settle()
-		var mentor: Button = app.root_content.find_child("StaffMentoringOpen",true,false)
+		var mentor: Button = app.root_content.find_child("ClubStaffMentoring",true,false)
 		check(mentor != null,"Entrée mentorat dans vraie route Staff")
 		if mentor != null:
 			mentor.pressed.emit(); await settle()
