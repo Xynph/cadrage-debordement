@@ -65,6 +65,7 @@ for (let i = 0; i < maxStops && !fin; i++) {
   controles(m, 'arret');
   if (s.kind === 'blocage') { log({ t: 'BLOCAGE', stop: s }); fin = /terminée|saison/.test(s.detail || ''); if (!fin) break; }
   if (politique === 'actif') {
+    m = jeu.regler(m);
     const mails = (m.clubLife?.clubMail?.mails || []).filter(x => x.status === 'nouveau' && (x.reponses || []).length);
     for (const x of mails) {
       const choix = x.reponses.find(r => r.disponible && !r.ouvrir);
