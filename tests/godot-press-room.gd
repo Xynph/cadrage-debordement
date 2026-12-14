@@ -218,6 +218,7 @@ func run() -> void:
 	all_within(view)
 	continuation.pressed.emit()
 	check(director.continuations == 1, "Continue uses director's server-validated meeting transition")
+	await citations_entieres()
 	var next_week := career.duplicate(true)
 	next_week.clubLife.press.context.week += 1
 	var next_context: Dictionary = next_week.clubLife.press.context
@@ -228,6 +229,38 @@ func run() -> void:
 	check(view.choices.is_empty() and view.find_child("PressReturn", true, false) == null, "new context discards old draft and prior completion")
 	check(FileAccess.get_file_as_bytes(saved_path) == saved_before, "component fixtures never mutate real worker save")
 	finish()
+
+## Compte rendu (D10, chasse du 11/12/2026) : une relance longue (« Il y a 38 semaines, vous m'aviez répondu : « … » ») et la
+## réponse s'affichent en entier, carte agrandie au besoin, de 1280x720 à 3840x2160.
+func citations_entieres() -> void:
+	var longue := "Il y a 38 semaines, vous m’aviez répondu : « Je suis plus patient et plus à l’écoute, et je veux que l’on tienne ensemble, que l’on joue avec le cœur et que l’on reste fidèles à nos valeurs. Avec les joueurs, avec le staff et avec les supporters, nous bâtirons quelque chose de solide. » Comment voyez-vous la suite de la saison, après tout ce que vous venez de nous dire ?"
+	var posees := 0
+	for fiche: Dictionary in view.data.get("history", []):
+		if view._context_key(fiche) != view._context: continue
+		fiche["question"] = longue
+		fiche["answer"] = "Renoncer à l’ambition. Même sous pression, nous voulons jouer le ballon et rester fidèles à ce que nous savons faire, quoi qu’il arrive, avec le groupe et avec les supporters."
+		posees += 1
+	check(posees >= 1, "compte rendu : au moins une déclaration du jour (%d)" % posees)
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]:
+		root.size = taille
+		await settle()
+		view._render_ui()
+		await settle()
+		var page: Control = view.find_child("PressFmPage", true, false)
+		check(page != null, "compte rendu présent à %s" % taille)
+		if page == null: continue
+		var lues := 0
+		for texte: Label in page.find_children("*", "Label", true, false):
+			if texte.autowrap_mode != TextServer.AUTOWRAP_WORD_SMART: continue
+			lues += 1
+			var carte := texte.get_parent() as Control
+			check(texte.get_visible_line_count() == texte.get_line_count(), "compte rendu à %s : « %s… » toutes les lignes visibles (%d sur %d)" % [taille, texte.text.left(22), texte.get_visible_line_count(), texte.get_line_count()])
+			check(texte.get_global_rect().end.y <= carte.get_global_rect().end.y + 1.0, "compte rendu à %s : « %s… » reste dans sa carte" % [taille, texte.text.left(22)])
+		check(lues >= 2, "compte rendu à %s : relance et réponses lues (%d)" % [taille, lues])
+	root.size = Vector2i(1280, 720)
+	await settle()
+	view._render_ui()
+	await settle()
 
 func finish() -> void:
 	if is_instance_valid(bridge): bridge.stop()

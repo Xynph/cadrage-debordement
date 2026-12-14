@@ -25,6 +25,14 @@ func confirmation_cancel() -> Button:
 	if windows.size()+en_place.size()!=1: return null
 	return windows[0].get_cancel_button() if windows.size()==1 else en_place[0]
 
+## Choix du club d'accueil : le prêt part tout de suite, sans fenêtre ni bloc de confirmation.
+func pick_direct(field: OptionButton, index: int) -> void:
+	check(field!=null and field.is_visible_in_tree() and not field.disabled,"Choix visible et actif")
+	if field==null: return
+	field.select(index);field.item_selected.emit(index)
+	await direct_action("academy_loan")
+	await settle()
+
 func visible_dialog(view: AcceptDialog) -> void:
 	if view == null: return
 	var title := Vector2(0,view.get_theme_constant("title_height","Window"))
@@ -119,17 +127,8 @@ func run() -> void:
 		var choice := loan_choice()
 		check(choice!=null and choice.item_count>1 and not choice.disabled and Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(choice.get_global_rect()) and str(choice.get_meta("player_id",""))==str(loan_player.id),"Clubs d’accueil et identité issus de la projection existante")
 		if choice!=null and choice.item_count>1:
-			await pick(choice,1)
-			var cancel := confirmation_cancel()
-			check(cancel!=null,"Prêt soumis à confirmation distincte")
-			if cancel!=null: await press(cancel)
-			await command("export")
-			check(before_loan==app.model.meta.exportText,"Annuler le prêt conserve la carrière")
-			view = await open_youth()
-			await search(view,"YouthDevelopmentSearch",loan_player.name)
-			await press(button("YouthReviewLoan"))
-			await pick(loan_choice(),1)
-			await confirm_action()
+			# Prêt : un clic sur le club prête directement (règle de Léo « clic direct sans confirmation »).
+			await pick_direct(choice,1)
 			check(not app.model.squad.any(func(p):return p.id==loan_player.id),"Prêt réel : départ de l’effectif courant")
 			check(not app.model.clubLife.youthDevelopment.players.any(func(p):return p.id==loan_player.id),"Prêt réel : suivi limité au club courant")
 			check(app.model.clubLife.academyPathways.loans.any(func(p):return p.id==loan_player.id),"Prêt réel enregistré dans le parcours existant")

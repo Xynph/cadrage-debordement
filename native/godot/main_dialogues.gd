@@ -49,7 +49,7 @@ static func confirm(m: Control, title: String, text: String, callback: Callable,
 	garder_focus(d)
 	d.confirmed.connect(func(): callback.call(); d.queue_free())
 	d.canceled.connect(d.queue_free)
-	d.popup_centered(Vector2i(650,180))
+	ImmersiveDialogs.show_scaled(d, Vector2i(650,180))
 	if focus_cancel: d.get_cancel_button().grab_focus()
 
 static func prepare_dialog(m: Control, dialog: AcceptDialog, width: int) -> void:
@@ -196,7 +196,7 @@ static func notice(m: Control, title: String, text: String, acquitter: Callable 
 	if acquitter.is_valid():
 		d.confirmed.connect(acquitter)
 		d.canceled.connect(acquitter)
-	d.popup_centered(Vector2i(620,190))
+	ImmersiveDialogs.show_scaled(d, Vector2i(620,190))
 
 static func clear_dialogs(m: Control) -> void:
 	# Le générique des crédits (page plein cadre) se referme avec les fenêtres.

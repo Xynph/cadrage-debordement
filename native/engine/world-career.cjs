@@ -59,8 +59,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
  // Fixe la météo du prochain match du club à partir de la veille (calendrier journalier). Rien pendant un match.
  function fixerMeteo(s){
   if(!active(s)||s.worldMode.day===undefined||s.live||!hasClubRole(s))return null;
-  // L'amical est la rencontre d'aujourd'hui (date d'avant-saison, hors calendrier du championnat).
-  const a=amical(s),f=a||userFixture(s);
+  // L'amical est la rencontre d'aujourd'hui (date d'avant-saison, hors calendrier du championnat) ; celui de demain a
+  // sa météo décidée dès la veille, comme un match officiel.
+  const a=amical(s)||(typeof CDReprise!=='undefined'&&typeof CDReprise.amicalVeille==='function'?CDReprise.amicalVeille(s):null),f=a||userFixture(s);
   if(!f||!a&&(daysTo(s,f.date)>1||daysTo(s,f.date)<0))return null;
   if(s.worldMode.meteo?.fixtureId!==f.id)s.worldMode.meteo=meteoPrevue(s,f);
   return s.worldMode.meteo;
@@ -833,6 +834,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   check(active(S)&&S.round<WEEKS&&!(S.live&&!S.live.finished),'semaine indisponible.');
   // Quotas JIFF/EQP (jiff.cjs) : feuilles de la semaine comptées ici, aussi en calendrier journalier.
   if(typeof CDJiff!=='undefined'&&CDJiff&&typeof CDJiff.beforeWeek==='function')withMatchSuspensions(S,fixtures(S),()=>CDJiff.beforeWeek(S));
+  // Ce que le manager avait réglé cette semaine, pour « Même chose que la semaine dernière » (meme-semaine.cjs).
+  if(typeof nativeSystems!=='undefined')nativeSystems.domain('memeSemaine')?.retenir();
   trainWeek();
   // Le dimanche, la séance fournit l'état du coup d'envoi avant les convocations du lundi.
   afterTraining?.();
@@ -1126,7 +1129,7 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
      }
     }
    }
-   if(active(S)&&!S.live&&amical(S))return kickoffFriendly();
+   if(active(S)&&!S.live&&amical(S))return kickoffFriendly(reducedBench);
    return oldBegin(reducedBench,afterTraining);
   };
   label=function(){return active(S)?worldLabel(S):oldLabel();};
@@ -1157,18 +1160,27 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   };
  }
  // Coup d'envoi d'un amical : celui de dist/rugby.js sans la séance d'entraînement qu'il déclenche.
- function kickoffFriendly(){
+ // Division fédérale française, pilier manquant : feuille à 22 comme en championnat (dist/rugby.js rugbyBegin).
+ function kickoffFriendly(reducedBench=false){
+  const reduced=reducedBench===true&&typeof CDNationaleReducedBench!=='undefined'?CDNationaleReducedBench:null;
+  const vacantNumber=reduced?.vacancy(S);
+  if(reducedBench===true&&!vacantNumber)return;
   if([...S.lineup,...S.reserves].some(id=>player(id)?.suspension>0))repairSheet();
   const preparation=matchDossier();
   if(S.manager?.delegation.lineup)autoLineup();
-  if(sheetErrors().length)return;
-  applyStaffSelection(23);
-  if(sheetErrors().length)return;
+  if(!reduced&&sheetErrors().length)return;
+  applyStaffSelection(reduced?22:23);
+  if(reduced?reduced.vacancy(S)!==vacantNumber:sheetErrors().length)return;
   S.live=createRugbyMatch(nextMatch(),null,false,preparation);
   if(typeof initPilotage==='function')initPilotage(S.live);
+  if(reduced){
+   const sh=S.live.sheets[S.live.userSide];
+   sh.bench=sh.bench.filter(Boolean);
+   S.live.nationaleReducedBench={vacantNumber};
+  }
   playback(S.live).cursor=0;if(!restartRules(S.live))addEvent(S.live,`Coup d’envoi. Météo : ${meteoLibelle(S.live)}.`);
   view='match';save();render();startTimer();
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,prepareDailySheet,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

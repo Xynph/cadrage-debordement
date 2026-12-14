@@ -990,6 +990,26 @@ function factory() {
     }
   }
 
+  // Prise de poste dans un autre club (chasse du 12/12/2026) : les demandes encore « à répondre » concernent l'ancien
+  // club (ses joueurs, sa direction). Elles sont classées sans réponse, comme à leur échéance : aucun effet de réponse,
+  // l'amende d'une convocation de discipline restée sans suite revient à l'ancien club. Les suites prévues pour l'ancien
+  // club tombent (sauf le verdict d'un appel déjà formé, déjà porté à l'ancien club). Le courrier reste consultable.
+  // Journal d'avant la marque `courrierMutation` (worker.cjs, nativeAncienCourrierMutation) : boîte inchangée.
+  function quitterClub(s, ancien) {
+    const st = s?.clubMail;
+    if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true) return 0;
+    const sx = TYPES.discipline?.seuils || {};
+    let n = 0;
+    for (const m of st.mails) {
+      if (m.status !== 'nouveau') continue;
+      if (m.type === 'discipline' && s.clubs?.[ancien]) debitDiscipline(s, ancien, sx.amende || 5000);
+      m.status = 'classe';
+      n++;
+    }
+    if (Array.isArray(st.suites)) st.suites = st.suites.filter(su => su.type === 'verdict_appel');
+    return n;
+  }
+
   function receive(s, d) {
     typeInjuries(s, d);
     const st = ensure(s), F = facts(s, d);
@@ -1748,6 +1768,15 @@ function factory() {
         return result;
       };
       Object.assign(wrapped, prior); wrapped.__injuryOrigin = true; applyMatchInjuries = wrapped;
+    }
+    if (typeof managerMobilityOnSeasonStart === 'function' && !managerMobilityOnSeasonStart.__courrierMutation) {
+      const prior = managerMobilityOnSeasonStart, wrapped = function () {
+        const st = typeof S === 'undefined' ? null : S, ancien = st?.club;
+        const result = prior.apply(this, arguments);
+        if (st && typeof S !== 'undefined' && S === st && st.club !== ancien) quitterClub(st, ancien);
+        return result;
+      };
+      Object.assign(wrapped, prior); wrapped.__courrierMutation = true; managerMobilityOnSeasonStart = wrapped;
     }
     return true;
   }

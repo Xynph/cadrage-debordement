@@ -973,6 +973,11 @@ static func action(cadre: Control, zone: Rect2, libelle: String, id: String, app
 
 # --- Squelette commun -----------------------------------------------------------------------------------------------------
 
+## Pas des rangées d'un récapitulatif pour que le corps remplisse la hauteur utile : `libre` = hauteur du corps moins ce qui
+## est posé au-dessus et au-dessous du récapitulatif ; jamais moins que `mini` (gabarit), jamais plus de 1,8 fois.
+static func pas_rangees(libre: float, n: int, mini: float) -> float:
+	return clampf((libre - 12.0) / maxf(1.0, float(n)), mini, mini * 1.8)
+
 ## Pose le cadre de la page (2248 de large, 1000 de haut au moins), la frise (sur la page), le budget, le fil et le joueur.
 ## Renvoie {corps: Rect2, a: Dictionary, nom_club, nom_agent}. `a` : l'affaire (peut être vide). `joueur` : {nom, poste, age,
 ## contratFin}. `courante` : étape en cours (1-4 achat, 1-3 vente).

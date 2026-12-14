@@ -341,6 +341,8 @@ function createBridge(options={}){
   ctx.nativeSemaineDoublon=options.semaineDoublon===true;
   // Essais seulement : plafond d'export abaissé pour exercer la réduction sans perte des grands exports.
   if(Number.isInteger(options.saveBytes)&&options.saveBytes>0)ctx.nativeSaveBytes=options.saveBytes;
+  // Simulations seulement (harnais testVm) : projection minimale, sans les domaines lourds que le harnais ne lit pas ni la liste du marché.
+  if(options.testVm===true&&options.projectionMinimale===true)ctx.nativeProjectionMinimale=true;
   // Export compressé sans perte (exportVersion 4, dist/saves.js) : gzip + base64 quand le document dépasse le plafond.
   saveCompression.install(ctx);
   ctx.nativeLegacyModes=legacyModes;ctx.nativeLegacyCareerMessage=LEGACY_CAREER_MESSAGE;
@@ -434,13 +436,24 @@ function createBridge(options={}){
    function nativeValidateSaved(full){nativeSafeTreeArmed=full?null:S;try{return validateCareer(S);}finally{nativeSafeTreeArmed=null;}}validatingStartup=false;const nativeCareerVariation=(${careerVariation.toString()})();const nativeDepthOptions=${JSON.stringify({managedFloor:process.env.CD_PLANCHER_CLUBS_GERES!=='0'})};const nativeProfessionalDepth=(${professionalDepth.toString()})();${worldVm.bootstrap()}const nativePositionAptitudes=(${positionAptitudes.toString()})();nativePositionAptitudes.installHooks();const CDCommonCareer=(${common.toString()})(CDWorldSeniorCalibration);const nativeAttributeStore=(${playerAttributes.toString()})();const nativeFacts=(${makePlayerFacts.toString()})(${JSON.stringify(playerFactsCatalogue)},${JSON.stringify(factOrigins)},${JSON.stringify(factClubs)},${JSON.stringify({regles:eqpEligibilite,homes:factHomes})});const nativeNomsNationalite=(${nomsNationalite.toString()})(${JSON.stringify(factClubs)},id=>nativeFacts.origin(id),${JSON.stringify(nomsNationalite.reservesDeBase(dist))});const nativeNomsCreation=${JSON.stringify(process.env.CD_NOMS_NATIONALITE!=='0')};
    const nativeCallups=(${internationalCallups.toString()})();
    const nativeInternationalStatus=new WeakMap();
+   // Jour d'amical (reprise.cjs) : les internationaux encore en tournée d'été sont retenus en sélection, comme des convoqués.
+   let nativeTournee=null;
+   const nativeEnTournee=id=>{
+    // Sortie rapide hors avant-saison : plus aucun amical à disputer.
+    if(!S?.reprise?.amicaux?.matchs?.some(m=>!m.r)||typeof CDReprise==='undefined'||!CDWorldCareer.active(S))return false;
+    const f=CDReprise.rencontre(S);
+    if(!f)return false;
+    const tour=CDReprise.tourists(S),effectifs=S.clubs[f.homeId].players.length+':'+S.clubs[f.awayId].players.length;
+    if(nativeTournee?.s!==S||nativeTournee.id!==f.id||nativeTournee.tour!==tour||nativeTournee.effectifs!==effectifs)nativeTournee={s:S,id:f.id,tour,effectifs,ids:new Set(CDReprise.absentsAmical(S,f.date).flatMap(a=>a.playerIds))};
+    return nativeTournee.ids.has(id);
+   };
    const nativePlayerAttributes=p=>{
     const career=S?.national?.career;
     // Avant-saison : « En sélection » suit le jour du jeu, pas la date (ouverture) de la carrière internationale.
     const today=career&&S?.preseason!==undefined&&typeof CDPreseason!=='undefined'&&CDPreseason.pending(S)&&CDPreseason.opening(S)===career.date?CDPreseason.pending(S).today:undefined;
     let status=career&&nativeInternationalStatus.get(career);
     if(career&&(!status||status.today!==today)){status={...nativeCallups.internationalStatus(career,CDWorldCareer.active(S)?camp=>CDWorldCareer.clubReleaseFrom(S,camp):undefined,today),today};nativeInternationalStatus.set(career,status);}
-    return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:status?.released.has(p.id)??false,listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
+    return {...nativeAttributeStore.project(p),...nativePositionAptitudes.project(p),playerFacts:{...nativeFacts.project(p.id,status?.caps.get(p.id),p),onInternationalDuty:(status?.released.has(p.id)??false)||nativeEnTournee(p.id),listeElite:nativeSystems.domain('doublons').isListed(S,p.id)}};
    };
    const nativePublishedVenue=(${publishedVenue.factory.toString()})(${JSON.stringify(publishedVenue.data)});
    const nativeWorldVenue=(${publishedVenue.resolve.toString()}).bind(null,nativePublishedVenue);
@@ -726,6 +739,11 @@ function createBridge(options={}){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     planning=calendarPlanning[CALENDAR_CAMPS[operation.command]](planningModel,planning,operation.payload,today,{anchors:calendarMail.anchors(mail),trained:model.meta?.trained===true,
      ...(operation.command==='calendar_follow_assistant'?{staff:adjointChoisi(operation.payload?.weekStart)}:{})});
+   }else if(operation?.command==='meme_semaine'){
+    // Séances de la semaine d'avant recopiées sur la semaine en cours quand c'est possible (sinon le calendrier reste tel quel).
+    if(today&&!simulatedDates&&!model.live&&model.meta?.trained!==true){
+     try{planning=calendarPlanning.copyWeek(planningModel,planning,{weekStart:calendarPlanning.weekStart(today)},today,{anchors:calendarMail.anchors(mail),trained:false});}catch(e){/* aucune séance à recopier */}
+    }
    }else if(operation?.command==='calendar_mail_decide'){
     if(!today||simulatedDates||model.live)throw Error('La planification est indisponible.');
     const anchors=calendarMail.anchors(mail);
@@ -1069,7 +1087,7 @@ function createBridge(options={}){
   // sans littéral dans la ligne de snapshotProjection (tests/textes-jeu-base.cjs lit les littéraux par parité de guillemets).
   const bulleEntrer=()=>run('CDSelectionDirect.entrer()'),bulleSortir=()=>run('CDSelectionDirect.sortir()');
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&(!!m.live&&!m.live.finished||peek("typeof CDSelectionDirect!=='undefined'&&CDSelectionDirect.actif()"))&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
-   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));if(!(leanModel))result.tirages=sub('tirages',()=>tiragesProjection.project(result,JSON.parse(peek("JSON.stringify(typeof S!=='undefined'&&S&&typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.tirageEurope==='function'?CDWorldCareer.tirageEurope(S):null)"))));sub('calendar',()=>projectCalendar(result,operation));/* Direct de la sélection dirigée (international-native.cjs, directProjection) : rencontre du jour, direct de la bulle, cadence. */const bulle=!leanModel&&peek('!!S')&&sub('selection',()=>{national.directProjection(result,{international:()=>sectionMemo.kept('international')?sectionMemo.finalCopy('international'):result.international});return peek("CDSelectionDirect.actif()");});if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */if(bulle)bulleEntrer();try{result.live.direct=sub('direct',()=>packs.projectExtra(matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography})));}catch(error){result.live.directError=String(error?.message||error);}finally{if(bulle)bulleSortir();}}return result;};
+   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));if(!(leanModel))result.tirages=sub('tirages',()=>tiragesProjection.project(result,JSON.parse(peek("JSON.stringify(typeof S!=='undefined'&&S&&typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.tirageEurope==='function'?CDWorldCareer.tirageEurope(S):null)"))));sub('calendar',()=>projectCalendar(result,operation));/* Direct de la sélection dirigée (international-native.cjs, directProjection) : rencontre du jour, direct de la bulle, cadence. */const bulle=!leanModel&&peek('!!S')&&sub('selection',()=>{national.directProjection(result,{international:()=>sectionMemo.kept('international')?sectionMemo.finalCopy('international'):result.international,remplace:path=>sectionMemo.release(path)});return peek("CDSelectionDirect.actif()");});if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */if(bulle)bulleEntrer();try{result.live.direct=sub('direct',()=>packs.projectExtra(matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography})));}catch(error){result.live.directError=String(error?.message||error);}finally{if(bulle)bulleSortir();}}return result;};
   // Raw models stay private; every protocol path still applies the final
   // knowledge boundary after attaching receipts, previews or export metadata.
   const snapshot=operation=>{const m=snapshotRaw(operation);continuePlan(m);return projectKnowledge(m);};
@@ -1275,7 +1293,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1467,12 +1485,16 @@ function createBridge(options={}){
      ctx.nativeAncienMemoireClub=replay.memoireClub!==true;
      // Avant prodigesSansContrat : un jeune de 15 ans pouvait être promu ou signer un contrat Espoir (academy-groups.cjs).
      ctx.nativeAncienProdiges=replay.prodigesSansContrat!==true;
+     // Avant feuilleAmicale : le jour d'un amical, les internationaux en tournée restaient sur la feuille jusqu'au coup d'envoi (avant-saison.cjs).
+     ctx.nativeAncienFeuilleAmicale=replay.feuilleAmicale!==true;
      // Semaine de doublon (semaine-doublon.cjs) : seulement les lignes qui portent la marque.
      ctx.nativeSemaineDoublon=replay.semaineDoublon===true;
      // Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs).
      ctx.nativeAncienRiviere=replay.riviereCentre!==true;
      // Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail).
      ctx.nativeAncienArchives=replay.archivesDetaillees!==true;
+     // Avant courrierMutation : à la prise de poste, le courrier « à répondre » de l'ancien club restait ouvert (club-mail.cjs).
+     ctx.nativeAncienCourrierMutation=replay.courrierMutation!==true;
      // Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus).
      ctx.nativeAncienVedettes=replay.vedettes!==true;
      // Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026).
@@ -1481,6 +1503,8 @@ function createBridge(options={}){
      ctx.nativeAncienMentoratSuivi=replay.mentoratSuivi!==true;
      // Avant dispoHebdo : le relevé hebdomadaire du groupe ne comptait pas les joueurs disponibles (club-budget.cjs).
      ctx.nativeAncienDispoHebdo=replay.dispoHebdo!==true;
+     // Avant repriseConseillee : un joueur resté en reprise sans décision du manager y restait (club-support.cjs).
+     ctx.nativeAncienneReprise=replay.repriseConseillee!==true;
      // Avant bilanCourrier : pas de courrier récapitulatif à la fin du championnat (club-mail.cjs).
      ctx.nativeAncienBilanCourrier=replay.bilanCourrier!==true;
      // Avant adieuxCourrier : pas de courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs).
@@ -1543,14 +1567,14 @@ function createBridge(options={}){
      ctx.nativePayload={club:payload.club};
      const model=snapshotRaw();model.clubSheet=JSON.parse(run('JSON.stringify(nativeSystems.domain("clubSheet").sheet(nativePayload.club))'));model.clubSheet.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,payload.club,clubHistory[payload.club]),archives:model.archives,clubId:payload.club,clubName:model.clubSheet.name});
      // La fiche est lue à part : même présentation que le modèle (noms, logos, compétitions du pack actif).
-     model.clubSheet=packs.projectExtra(model.clubSheet);
+     model.clubSheet=packs.projectExtra(model.clubSheet);continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Onglet Effectif › Prêts (lecture seule, rien n'est écrit) : native/engine/prets-pros.cjs, `feuille`.
     if(command==='prets_sheet'){
      if(Object.keys(payload).length)throw Error('Paramètres des prêts invalides.');
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
-     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));
+     const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Page d'une rencontre (lecture seule, rien n'est écrit) : native/engine/avant-match.cjs, `rencontre`.
@@ -1560,7 +1584,7 @@ function createBridge(options={}){
      ctx.nativePayload={fixture:payload.fixture};
      const model=snapshotRaw(),lu=JSON.parse(run('JSON.stringify(nativeSystems.domain("avantMatch").rencontre(nativePayload.fixture))'));
      // Rencontre inconnue : réponse vide mais datée, la page ne la redemande pas.
-     model.matchSheet=packs.projectExtra(lu||{fixtureId:payload.fixture,inconnue:true});
+     model.matchSheet=packs.projectExtra(lu||{fixtureId:payload.fixture,inconnue:true});continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Compétitions › Statistiques (lecture seule, rien n'est écrit) : native/engine/stats-competition.cjs.
@@ -1569,7 +1593,7 @@ function createBridge(options={}){
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
      const priorPayload=ctx.nativePayload;ctx.nativePayload=voulu;
      let brut;try{brut=JSON.parse(run(statsCompetition.VM_SOURCE));}finally{if(priorPayload===undefined)delete ctx.nativePayload;else ctx.nativePayload=priorPayload;}
-     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);
+     const model=snapshotRaw();model.competitionStats=packs.projectExtra(brut);continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Aperçu d'un club à la création (écran « Options de carrière ») : lecture seule, sans carrière requise,
@@ -2273,13 +2297,16 @@ function createBridge(options={}){
      delete ctx.nativeAncienQualites;
      delete ctx.nativeAncienMemoireClub;
      delete ctx.nativeAncienProdiges;
+     delete ctx.nativeAncienFeuilleAmicale;
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
+     delete ctx.nativeAncienCourrierMutation;
      delete ctx.nativeAncienVedettes;
      delete ctx.nativeAncienMemoireJoueurs;
      delete ctx.nativeAncienMentoratSuivi;
      delete ctx.nativeAncienDispoHebdo;
+     delete ctx.nativeAncienneReprise;
      delete ctx.nativeAncienBilanCourrier;
      delete ctx.nativeAncienAdieux;
      delete ctx.nativeAncienSansRecuStaff;
@@ -2348,6 +2375,8 @@ function createBridge(options={}){
   // l'entraînement ou rendez-vous en file. Lecture seule, seulement en calendrier journalier.
   const repriseDate=()=>run("(()=>{try{return CDReprise.project()?.club?.date??null}catch(e){return null}})()");
   var continueIgnore=[]; // var : lisible par continuePlan même pendant l'initialisation du pont.
+  // Aussi sur les lectures à part (fiche club, prêts, rencontre, statistiques) : leur modèle remplace celui de l'écran, et
+  // sans decisionsDue le bouton principal redevenait « Continuer » sur « La reprise » (chasse du 12/12/2026).
   function continuePlan(model){
    if(!model?.meta?.calendarCadence)return;
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
@@ -2463,7 +2492,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

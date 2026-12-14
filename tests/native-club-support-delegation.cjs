@@ -25,9 +25,10 @@ try{
   if(medical)d.state.manager.delegation.medical=true;
   return d;};
  const lire=id=>doc().state.clubs[29].players.find(p=>p.id===id);
- // Sans délégation : la séance garde le suivi standard et laisse la reprise à décider.
+ // Sans délégation : la séance garde le suivi standard ; un joueur resté en reprise sans décision reçoit le conseil du médecin
+ // (reprise progressive, repriseConseillee, 12/12/2026) au lieu d'y rester indéfiniment.
  importer(preparer(false));settleClubMeetings(good('train'),good);
- assert.equal(lire(blesse).medicalV68.protocol,'standard');assert.equal(lire(retour).medicalV68.stage,'reprise');
+ assert.equal(lire(blesse).medicalV68.protocol,'standard');assert.equal(lire(retour).medicalV68.stage,'progressif');
  // Confié : à la séance, rééducation prudente et reprise progressive.
  importer(preparer(true));settleClubMeetings(good('train'),good);
  assert.equal(lire(blesse).medicalV68.protocol,'prudent');assert.equal(lire(retour).medicalV68.stage,'progressif');

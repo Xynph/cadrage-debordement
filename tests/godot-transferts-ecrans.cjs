@@ -86,7 +86,7 @@ for (const taille of tailles) {
       if (process.env.CD_TRANSFERTS_VERBOSE) console.log(journal.split('\n').filter(l => /^(FAIL|ETAPE)/.test(l)).join('\n'));
       console.log('Écrans de transfert (Godot) : ' + rapport.checks + ' contrôles');
       assert.deepEqual(rapport.failures, [], journal.slice(-3000));
-      assert.ok(rapport.checks >= 120, 'contrôles : ' + rapport.checks);
+      assert.ok(rapport.checks >= (process.env.CD_TRANSFERTS_SOUS_ENSEMBLE ? 40 : 120), 'contrôles : ' + rapport.checks);
       assert.equal(r.status, 0, journal.slice(-3000));
     } finally { fs.rmSync(profil, { recursive: true, force: true }); }
   });

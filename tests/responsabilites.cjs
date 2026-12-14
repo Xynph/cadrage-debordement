@@ -1,20 +1,10 @@
 'use strict';
-// Responsabilités confiées au staff (native/engine/responsabilites.cjs) : tout est à la main au départ et absent de la
-// carrière ; chaque tâche confiée agit vraiment ; « Tout reprendre » rend la main ; le journal rejoue à l'identique.
-// Carrière Monde journalière, vrai worker.
-const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { ouvrir, jusquAuMatch, jouerLeMatch, jusquALaSemaineSuivante } = require('./helpers/carriere-monde.cjs');
-const { signerExport } = require('./helpers/signature-export.cjs');
-
-const dossiers = [], dossier = prefixe => { const d = fs.mkdtempSync(path.join(os.tmpdir(), prefixe)); dossiers.push(d); return d; };
+// Responsabilités confiées au staff (native/engine/responsabilites.cjs), part 1/3 : contrats, séances, charges, travail individuel, choix de la personne, consignes en direct, « Tout reprendre », import hostile.
+// Mêmes contrôles que l'ancienne suite unique, répartis en trois fichiers (tests/responsabilites.cjs, -courrier.cjs, -journal.cjs) ;
+// mise en place commune : tests/helpers/responsabilites-banc.cjs. Carrière Monde journalière, vrai worker.
+const { assert, ctx, dossier, doc, etat, lire, confier, refuse, semaineSuivante, nettoyer, ouvrir, jusquAuMatch, signerExport, NOUVELLES } = require('./helpers/responsabilites-banc.cjs').banc();
 const dataDir = dossier('cd-responsabilites-');
-let jeu = ouvrir({ dataDir, journal: true, testVm: true });
-const doc = () => JSON.parse(jeu.call('export').meta.exportText);
-const etat = () => jeu.bridge.vm.run('S');
-const lire = expression => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + expression + ')'));
-const confier = (key, value = true) => jeu.call('responsabilite', { key, value });
-const refuse = (command, payload) => assert.equal(jeu.brut(command, payload).ok, false, command + ' doit être refusé');
-const NOUVELLES = ['seances', 'charges', 'individuel', 'doublon', 'ete', 'jeunes', 'consignes', 'courrier', 'offres', 'ventes', 'prets'];
+let jeu = ctx.jeu = ouvrir({ dataDir, journal: true, testVm: true });
 
 try {
   let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
@@ -44,7 +34,6 @@ try {
 
   // Séances de la semaine : posées par l'adjoint dès qu'on les confie.
   // Première semaine de championnat passée : on travaille ensuite sur des semaines ordinaires.
-  const semaineSuivante = () => jusquALaSemaineSuivante(jeu, jouerLeMatch(jeu, jusquAuMatch(jeu, jeu.call('snapshot'))));
   m = semaineSuivante();
   const lundi = date => { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
   const jour = () => jeu.call('snapshot').meta.calendarToday;
@@ -77,18 +66,8 @@ try {
   assert.equal(etat().manager.delegation.chargesStaff, undefined);
   confier('charges');
 
-  // Courrier courant : Gabi répond aux courriers ordinaires, jamais à ceux qui engagent.
+  // Courrier courant : la part 2/3 (tests/responsabilites-courrier.cjs) le vérifie ; ici il reste confié pour la suite.
   confier('courrier');
-  for (let i = 0; i < 5; i++) m = semaineSuivante();
-  const mails = lire('S.clubMail.mails');
-  const parGabi = mails.filter(x => x.delegue);
-  assert.ok(parGabi.length > 0, 'au moins un courrier traité par Gabi');
-  const interdits = ['temps_de_jeu', 'relance_temps_de_jeu', 'promesse_rompue', 'cadre_rdv', 'ds_prolongation', 'ds_depart', 'ds_staff', 'agent', 'prolongation', 'transferts_dernier_jour', 'discipline', 'sponsor', 'investissements'];
-  assert.deepEqual(parGabi.filter(x => interdits.includes(x.type)).map(x => x.type), [], 'rien d’engageant');
-  assert.deepEqual(parGabi.filter(x => ['article', 'rumeur', 'critique', 'une_derby'].includes(x.type)).map(x => x.type), [], 'jamais la presse');
-  const vestiaire = parGabi.filter(x => x.type === 'moral_groupe');
-  assert.ok(vestiaire.length > 0, 'un mot du capitaine traité');
-  assert.deepEqual(vestiaire.filter(x => x.choice === 'sortie'), [], 'jamais une dépense');
 
   // La personne : sans choix, rien ne change ; avec un choix, son niveau pèse.
   const A_QUI = ['officiels', 'feuille', 'consignes', 'individuel', 'seances', 'training', 'charges', 'briefing', 'billets'];
@@ -152,6 +131,9 @@ try {
   // Consignes, matchs confiés et autres tâches : le choix est gardé.
   for (const tache of ['officiels', 'consignes', 'individuel', 'seances', 'charges', 'briefing']) r = choisir(tache, dernier(tache));
   const officiel = r.qui.officiels;
+  // Consignes en direct : l'avis du staff est relu toutes les 5 minutes et « peut ne rien voir » selon sa compétence : on prend ici le meilleur
+  // candidat (le moins bon, choisi ci-dessus, peut laisser passer tout un match).
+  r = choisir('consignes', r.candidats.consignes[0]);
 
   // Consignes en direct : pendant un match que le manager dirige, le staff les ajuste.
   confier('consignes');
@@ -163,10 +145,14 @@ try {
   m = jeu.call('begin_match', { delegated: false });
   refuse('responsabilite', { key: 'consignes', value: false });
   const scene = () => m.clubLife.matchTalks?.scene;
-  for (let i = 0; i < 80 && m.live && !m.live.finished; i++) {
+  // Pas de 40 (et non 120) : sans les cinq semaines de la part 2/3, le staff pouvait ne corriger qu'au dernier pas, match fini.
+  for (let i = 0; i < 240 && m.live && !m.live.finished; i++) {
     if (scene()) m = jeu.call('match_talk_continue', { key: scene().key, phase: scene().phase, skip: true });
     else if (m.live.paused) m = jeu.call('pause', { paused: false });
-    m = jeu.call('tick', { steps: 120 });
+    // Le staff corrige la discipline après deux pénalités concédées en 5 minutes : on les concède à chaque pas pour que le test ne dépende pas
+    // de l'allure du match (elle change avec la carrière jouée avant, ex. la reprise conseillée) ; seul le tirage « il voit ou non » reste.
+    jeu.bridge.vm.run('(()=>{const l=S.live;if(l&&!l.finished){const s=l.stats[l.userSide];s.penalties=(s.penalties||0)+2}})()');
+    m = jeu.call('tick', { steps: 40 });
     if (jeu.bridge.vm.run("!!S.live&&S.live.pilotage?.journal?.some(x=>x.auteur==='staff')")) break;
   }
   const journalMatch = lire('S.live?.pilotage?.journal||[]');
@@ -194,7 +180,7 @@ try {
 
   // Tout reprendre : plus rien n'est confié.
   jeu.bridge.close();
-  jeu = ouvrir({ dataDir, journal: true, testVm: true });
+  jeu = ctx.jeu = ouvrir({ dataDir, journal: true, testVm: true });
   m = jeu.call('snapshot');
   for (const key of NOUVELLES) assert.equal(m.clubLife.responsabilites.valeurs[key], true, key + ' gardée après réouverture');
   m = jeu.regler(m);
@@ -212,29 +198,8 @@ try {
   hostile.state.manager.delegation.courrier = 'oui';
   signerExport(hostile, jeu.bridge.vm);
   refuse('import', { text: JSON.stringify(hostile) });
-  jeu.bridge.close();
-
-  // Journal (arrêt imprévu) : les décisions du staff se rejouent à l'identique.
-  const source = dossier('cd-responsabilites-journal-'), copie = source + '-copie';
-  dossiers.push(copie);
-  const differe = dossier => ouvrir({ dataDir: dossier, journal: true, deferredCommits: true, savePolicy: 'mois', testVm: true });
-  jeu = differe(source);
-  m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
-  for (const key of NOUVELLES) confier(key);
-  jeu.call('set_delegation', { key: 'training', enabled: true });
-  const candidats = jeu.call('snapshot').clubLife.responsabilites.candidats;
-  for (const tache of Object.keys(candidats)) confier('qui:' + tache, candidats[tache].at(-1));
-  for (let i = 0; i < 3; i++) m = semaineSuivante();
-  const empreinte = () => ({ graine: jeu.bridge.vm.seed(), suite: lire('[S.manager.delegation,S.calendarPlanning,S.clubs[29].players.map(p=>[p.id,p.physicalLoad,p.dev?.specialization?.focus]),S.clubMail.mails.map(x=>[x.id,x.status,x.choice||null]),S.economy.listings,S.economy.offers,S.pretsPros?.prets??null]') });
-  const attendu = empreinte();
-  fs.cpSync(source, copie, { recursive: true, filter: f => !/lock/i.test(path.basename(f)) });
-  jeu.bridge.close();
-  jeu = differe(copie);
-  const notice = jeu.call('snapshot').meta.autosave.notice;
-  assert.ok(notice && !notice.alert && notice.replayed > 0 && notice.replayed === notice.total, 'journal rejoué : ' + notice?.text);
-  assert.deepEqual(empreinte(), attendu, 'même carrière après rejeu');
-  console.log('Responsabilités confiées au staff : PASS (' + notice.replayed + ' actions rejouées)');
+  console.log('OK responsabilites (1/3 : contrats, séances, charges, individuel, personne, consignes en direct, reprendre, import hostile)');
 } finally {
-  jeu.bridge.close();
-  for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true });
+  jeu?.bridge.close();
+  nettoyer();
 }

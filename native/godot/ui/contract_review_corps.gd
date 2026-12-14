@@ -47,7 +47,7 @@ func _build() -> void:
 	search.add_theme_font_size_override("font_size", 18)
 	filters.add_child(search)
 	search.text_changed.connect(func(value): state.search = value; state.scroll = 0; _refresh())
-	_season = _choice(filters, "ContractReviewSeason", "Toutes les années", func(index): state.season = int(_season.get_item_metadata(index)); state.scroll = 0; _refresh())
+	_season = _choice(filters, "ContractReviewSeason", "Années", func(index): state.season = int(_season.get_item_metadata(index)); state.scroll = 0; _refresh())
 	_season.set_item_metadata(0, 0)
 	var years: Array[int] = []
 	for player: Dictionary in squad:
@@ -61,7 +61,7 @@ func _build() -> void:
 	var status := _choice(filters, "ContractReviewStatus", "Contrats : tous", func(index): state.status = STATUS_OPTIONS[index]; state.scroll = 0; _refresh())
 	_status_choice = status
 	_fill_choice(status, STATUS_OPTIONS.slice(1), str(state.status))
-	var precision := _choice(filters, "ContractReviewPrecision", "Échéance : toutes", func(index): state.precision = ["Toutes","Échéance connue","Non renseignée"][index]; state.scroll = 0; _refresh())
+	var precision := _choice(filters, "ContractReviewPrecision", "Échéances", func(index): state.precision = ["Toutes","Échéance connue","Non renseignée"][index]; state.scroll = 0; _refresh())
 	_precision_choice = precision
 	_fill_choice(precision, ["Échéance connue", "Non renseignée"], str(state.precision))
 	_position = _choice(filters, "ContractReviewPosition", "Tous les postes", func(index): state.position = "Tous" if index == 0 else _position.get_item_text(index); state.scroll = 0; _refresh())
@@ -93,7 +93,7 @@ func _build() -> void:
 	var inset := Control.new()
 	inset.custom_minimum_size.x = 8
 	header.add_child(inset)
-	var entetes: Array = [["JOUEUR",0,"name"],["POSTE",0,"pos"],["NIV.",0,"rating"],["ÂGE",0,"age"],["SALAIRE " + G.salary_period(true).to_upper(),0,"salary"],["% MASSE",0,"share"],["RÔLE · TEMPS DE JEU",0,"playtime"],["ÉCHÉANCE",0,"contractEnd"],["CONSEIL DU STAFF",0,"conseil"],["",0,""]]
+	var entetes: Array = [["JOUEUR",0,"name"],["POSTE",0,"pos"],["NIV.",0,"rating"],["ÂGE",0,"age"],["SAL. " + G.salary_period(true).to_upper(),0,"salary"],["% MASSE",0,"share"],["RÔLE · TEMPS DE JEU",0,"playtime"],["ÉCHÉANCE",0,"contractEnd"],["CONSEIL DU STAFF",0,"conseil"],["",0,""]]
 	for column in entetes:
 		if str(column[2]).is_empty():
 			header.add_child(_fit(_cell(column[0], 0, C.MUTED, 16), "actions"))

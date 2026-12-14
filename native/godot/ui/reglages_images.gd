@@ -274,7 +274,23 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 		(colonne as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 		zone.add_child(colonne)
 	var aide := "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
+	# Rythme d'avancée : Express et Complet décident seuls des arrêts, la rangée « Blessures » ne reste qu'en Équilibré.
+	var rythme := _groupe(colonne, "RYTHME")
+	_segments(rythme, "PreferencesContinueRythme", ["Express", "Équilibré", "Complet"], ["express", "equilibre", "complet"], majs,
+		func() -> String: return str(profile.data.get("continue_rythme", "equilibre")),
+		func(v: String): regler.call("continue_rythme", v))
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
+	blessures.name = "PreferencesContinueBlessures"
+	# Place réservée quand la rangée se masque : la rangée « Rythme » ne bouge pas (colonne centrée).
+	var reserve := Control.new()
+	reserve.name = "PreferencesContinueReserve"
+	reserve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(reserve)
+	majs.append(func():
+		var visible_ := str(profile.data.get("continue_rythme", "equilibre")) == "equilibre"
+		blessures.visible = visible_
+		reserve.visible = not visible_
+		if not visible_: reserve.custom_minimum_size = blessures.get_combined_minimum_size())
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,
 		func() -> String: return str(profile.data.get("continue_injuries", "titulaires")),
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide
@@ -575,8 +591,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 	raccourcis.add_child(grille)
 	for ligne: Array in Raccourcis.TABLE:
 		var rang := C.h(8)
-		rang.tooltip_text = str(ligne[2])
-		rang.mouse_filter = Control.MOUSE_FILTER_STOP
+		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var touche := PanelContainer.new()
 		var cle := _pastille(Charte.PANNEAU_3, 10)
 		cle.set_corner_radius_all(maxi(3, C.px(8)))

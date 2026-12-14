@@ -99,7 +99,8 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var dy := 100.0 if avec_bandeau else 0.0
 	if avec_bandeau: _bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, offre, etat, joueur, nom_acheteur)
 	# Rangées écartées sur un grand écran (contenu centré dans chacune).
-	var pas := LIGNE + (T.hauteur - T.HAUTEUR) / 6.0
+	var sous_recap := (28.0 + (150.0 if avec_bandeau else 170.0)) if ouvert else 0.0
+	var pas := T.pas_rangees(corps.size.y - dy - sous_recap, 6, LIGNE)
 	var centre := (pas - LIGNE) / 2.0
 	var fond := D.rect(cadre, Rect2(corps.position.x, corps.position.y + dy, corps.size.x, 6.0 * pas + 12.0), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_vente_recap"

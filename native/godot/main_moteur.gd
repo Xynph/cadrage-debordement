@@ -167,6 +167,10 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "info":
 			var info_route := ClubMail.stop_route(m, m.model.meta.advanceUntilEvent.stop)
 			if not info_route.is_empty(): m.route = info_route
+		# Jour de match, feuille à faire : l'arrêt du moteur désigne la Composition, on y arrive tout de suite (un clic, pas
+		# un jour passé sur place puis un second appui).
+		elif received_command == CareerProgression.CONTINUE_COMMAND and m._stop_kind(m.model) == "match" and str(m.model.meta.advanceUntilEvent.stop.get("ecran", "")) == "Composition" and FeuilleMatch.incomplete(m.model.meta):
+			MainNavigation.arrive_at(m, "Composition")
 		# Mémoire de « Continuer » : le dernier écran où il a mené (tirage varié ou écran imposé par le moteur).
 		if received_command == CareerProgression.CONTINUE_COMMAND and arrivee.is_empty() and m.route != route_before:
 			ContinuerArrivee.memoriser_destination(m, m.route)
@@ -240,6 +244,10 @@ static func _send_queued_action(m: Control) -> void:
 	if m.closing or m.waiting or m.queued_action.is_empty(): return
 	var next: Dictionary = m.queued_action.duplicate(true)
 	m.queued_action.clear()
+	# « Confier la fin » resté en file derrière une minute qui a fini le match : plus rien à confier, jamais envoyé.
+	if next.command == "delegate" and m.model.get("live") is Dictionary and bool(m.model.live.get("finished", false)):
+		m.command_wait_overlay.dismiss()
+		return
 	var suite_roles: Array = next.get("suite_roles", [])
 	if not suite_roles.is_empty():
 		m.queued_action = suite_roles.pop_front()
@@ -577,7 +585,7 @@ static func failed(m: Control, message: String) -> void:
 		d.canceled.connect(d.queue_free)
 	m.add_child(d)
 	if is_instance_valid(m.navigation_controller): d.visibility_changed.connect(m.navigation_controller._refresh_controls)
-	d.popup_centered(Vector2i(590, 180))
+	preload("res://ui/immersive08/dialogs.gd").show_scaled(d, Vector2i(590, 180))
 	d.confirmed.connect(d.queue_free)
 	var acquitter := func(): m.set_meta("refus_acquitte", true)
 	d.confirmed.connect(acquitter)

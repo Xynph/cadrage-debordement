@@ -53,6 +53,13 @@
       "ecran": "Réception"
     }
   },
+  "rythmes": {
+    "_doc": "Rythme d'avancée (réglage du joueur, profil : continue_rythme ; 11/12/2026). equilibre = comportement d'avant le réglage, valeur par défaut : rien ne change pour une carrière existante. express : seuls les arrêts obligatoires (jamais désactivables : match, rendez-vous, décision, conférence, entretien, imprévu, doublon, calendrier) et les courriers qui attendent une réponse arrêtent « Continuer » ; tout le reste (blessure, mouvement d'effectif, marché, offre, fatigue, invitation, courrier international, reprise, éléments « À noter », moments à savoir, courrier d'info et de routine) arrive en Réception sans arrêter, et un courrier non lu qui n'attend aucune réponse ne retient plus le temps. complet : équilibre, plus la blessure de tout l'effectif, le retour de blessure, la fatigue à toute échéance et un arrêt pour chaque message du jour (Équilibré n\u0027en montre qu\u0027un).",
+    "defaut": "equilibre",
+    "liste": ["express", "equilibre", "complet"],
+    "express": { "garde": [] },
+    "complet": { "blessures": "effectif", "messages": "tous" }
+  },
   "phases": {
     "league": "phase régulière",
     "pool": "phase de poules",

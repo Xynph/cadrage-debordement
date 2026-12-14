@@ -405,6 +405,7 @@ func run() -> void:
 		await parcours(app, director, variante)
 	# Accords et entiers : « 1 match », « 2 matchs », légendes au singulier, flottants entiers redevenus entiers.
 	check(Outils.accord(1, "match") == "1 match" and Outils.accord(0, "match") == "0 match" and Outils.accord(14.0, "match") == "14 matchs", "accord : 1 match, 14 matchs")
+	check(Outils.milliers(3850) == "3 850" and Outils.milliers(-1200.0) == "−1 200" and Outils.milliers(null) == "—" and Outils.milliers("x") == "—", "milliers : nombre espacé, null sans erreur")
 	check(Outils.legende(1, "BLESSURES") == "BLESSURE" and Outils.legende("1", "Hommes du match") == "Homme du match" and Outils.legende(3, "ESSAIS") == "ESSAIS", "légende au singulier pour 1")
 	var norm: Variant = Outils.entiers({"a":24.0, "b":[7.0, 7.5], "c":{"d":-3.0}, "e":"x"})
 	check(typeof(norm.a) == TYPE_INT and typeof(norm.b[0]) == TYPE_INT and typeof(norm.b[1]) == TYPE_FLOAT and typeof(norm.c.d) == TYPE_INT, "entiers : 24.0 redevient 24, 7.5 reste décimal")
@@ -414,10 +415,60 @@ func run() -> void:
 	MainNavigation.primary_action(app)
 	await settle()
 	check(not director.recap_ouvert() and app.confirms.size() == 1 and app.confirms[0].text == TEXTE_CONFIRMATION, "sans seasonRecap : confirmation directe")
+	await synthetique(app, director)
 	app.free()
 	director.free()
 	print("RECAP_SAISON_CHECKS ", JSON.stringify({"checks":checks, "failures":failures}))
 	quit(0 if failures.is_empty() else 1)
+
+## Saison sans données de supporters, de vestiaire ni de tribunes (champs présents mais nuls, comme le moteur les écrit
+## quand l'humeur ou l'historique du vestiaire manque) et sans XV : aucune erreur, six écrans, jamais deux blocs l'un
+## sur l'autre (la liste des contrats avait été dessinée par-dessus le conseil).
+func synthetique(app: FakeApp, director: Node) -> void:
+	var recap := reussie()
+	recap.fans = {"mood":null, "moraleStart":null, "moraleEnd":null}
+	recap.finances.attendance = {"average":null, "capacity":4200, "fill":null, "homeMatches":0}
+	recap.xv = null
+	recap.clubXv = null
+	recap.availability = null
+	app.model = modele(JSON.parse_string(JSON.stringify(recap)))
+	app.confirms.clear()
+	app.commands.clear()
+	await taille(app, Vector2i(2560, 1440))
+	MainNavigation.primary_action(app)
+	await settle()
+	var vue: Control = director.view
+	check(director.recap_ouvert() and vue != null, "synthétique : le récap s'ouvre")
+	if vue == null: return
+	check(vue.etapes.size() == 6, "synthétique : 6 écrans, XV sauté sans XV de la saison (%d)" % vue.etapes.size())
+	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1280, 720)]:
+		await taille(app, res)
+		for i in vue.etapes.size():
+			vue.aller(i)
+			await settle(3)
+			var cle: String = vue.cle_page()
+			var toile: Control = vue.find_child("RecapToile", true, false)
+			check(toile.find_children("RecapPage_*", "Control", true, false).size() == 1, "synthétique %s écran %d : une seule page dessinée" % [res, i + 1])
+			var fautes := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue)
+			check(fautes.is_empty(), "synthétique %s écran %d : aucun texte coupé %s" % [res, i + 1, str(fautes.slice(0, 4))])
+			check(aplats_dores(vue) == 1, "synthétique %s écran %d : un seul aplat doré" % [res, i + 1])
+			if cle == "con":
+				var contrats := vue.find_children("RecapContrat_*", "Control", true, false).filter(func(c: Control) -> bool: return c.is_visible_in_tree() and not c.name.begins_with("RecapContratNom"))
+				var autres: Array = []
+				for motif: String in ["RecapObjectif_*", "RecapGroupe_*", "RecapNote_sup", "RecapSignature_sup"]:
+					autres.append_array(vue.find_children(motif, "Control", true, false).filter(func(c: Control) -> bool: return c.is_visible_in_tree()))
+				check(not contrats.is_empty() and not autres.is_empty(), "synthétique %s : contrats et objectifs dessinés (%d, %d)" % [res, contrats.size(), autres.size()])
+				var chevauche: Array = []
+				for c: Control in contrats:
+					for a: Control in autres:
+						if c.get_global_rect().intersects(a.get_global_rect()): chevauche.append("%s sur %s" % [c.name, a.name])
+				check(chevauche.is_empty(), "synthétique %s : la liste des contrats ne recouvre aucun autre bloc %s" % [res, str(chevauche.slice(0, 3))])
+				var titres := labels(vue).filter(func(l: Label) -> bool: return l.text == "SUPPORTERS ET VESTIAIRE")
+				for t: Label in titres:
+					for c: Control in contrats: check(not t.get_global_rect().intersects(c.get_global_rect()), "synthétique %s : contrats et titre « supporters » séparés" % res)
+				check(vue.find_child("RecapGroupe_Supporters", true, false) == null and vue.find_child("RecapGroupe_Vestiaire", true, false) == null, "synthétique %s : pas de barre sans chiffre" % res)
+			await capturer("recap-synthetique-%d-%s-%dx%d" % [i + 1, cle, res.x, res.y])
+	await touche(KEY_ESCAPE)
 
 func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var recap := reussie() if variante == "reussie" else ratee()

@@ -98,6 +98,7 @@ func run() -> void:
 	app._navigate("Recrutement", false)
 	await settle(10)
 	await layout()
+	await besoins_sans_chevauchement()
 	await bas_du_tableau()
 	await tuiles_cliquables()
 	await names_open_sheets()
@@ -596,6 +597,63 @@ func needs_and_sort() -> void:
 		await settle(6)
 		check(str(app.management_ui.market.get("sort", "")) == "Suivi", "★ trie les pistes suivies d'abord")
 
+## Rectangle occupé par ce qu'on voit : pour un texte, la largeur réelle du texte (pas celle, plus large, du cadre).
+func _rect_vu(controle: Control) -> Rect2:
+	var rect := controle.get_global_rect()
+	if controle is Label:
+		var texte := controle as Label
+		var vrai := texte.get_theme_font("font").get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
+		rect.size.x = minf(rect.size.x, vrai)
+	return rect
+
+## Besoins du club (D9, chasse du 11/12/2026) : la pastille « relève contractuelle insuffisante » ne passe ni sur le nom du poste,
+## ni sur une autre pastille, ni hors de la carte, et aucun texte n'est coupé (1280x720 à 3840x2160).
+func besoins_sans_chevauchement() -> void:
+	var postes: Array[String] = []
+	for joueur: Dictionary in app.model.get("market", []):
+		var poste := str(joueur.get("pos", ""))
+		if not poste.is_empty() and not postes.has(poste): postes.append(poste)
+		if postes.size() == 3: break
+	check(postes.size() == 3, "Besoins : trois postes avec des pistes sur le marché (%d)" % postes.size())
+	var recrutement: Dictionary = app.model.decisions.recruitment
+	var avant: Variant = recrutement.get("needs")
+	var besoins: Array = []
+	for poste in postes: besoins.append({"pos": poste, "need": true, "reasons": ["relève contractuelle insuffisante"]})
+	recrutement["needs"] = besoins
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]:
+		root.size = taille
+		await settle(10)
+		app._navigate("Recrutement", false)
+		await settle(10)
+		for i in postes.size():
+			var carte := node("MarketNeed_" + str(i))
+			check(carte != null, "Besoin %d présent à %s" % [i, taille])
+			if carte == null: continue
+			var cadre := carte.get_global_rect()
+			var blocs: Array = []
+			for enfant in carte.get_children():
+				if enfant is Label and ((enfant as Label).text == postes[i] or (enfant as Label).text.begins_with("PRIORITÉ") or (enfant as Label).text.begins_with("À SURVEILLER")):
+					blocs.append(enfant)
+				elif enfant is Panel and (str(enfant.name).begins_with("MarketNeedReason_") or str(enfant.name).begins_with("MarketNeedStock_") or str(enfant.name).begins_with("MarketNeedFollowed_") or str(enfant.name) == "MarketPriorityStock"):
+					blocs.append(enfant)
+					var texte := enfant.find_child(str(enfant.name) + "Texte", false, false) as Label
+					if texte != null:
+						var police := texte.get_theme_font("font")
+						var vrai := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
+						check(vrai <= texte.size.x + 1.0 and not str(texte.text).ends_with("…"), "Besoin %d à %s : « %s » entier (%d px dans %d)" % [i, taille, texte.text, roundi(vrai), roundi(texte.size.x)])
+			check(blocs.size() >= 5, "Besoin %d à %s : titre, nom et 3 pastilles lus (%d)" % [i, taille, blocs.size()])
+			for a in blocs.size():
+				var ra := _rect_vu(blocs[a] as Control)
+				check(cadre.grow(1.0).encloses(ra), "Besoin %d à %s : « %s » reste dans la carte (%s hors de %s)" % [i, taille, blocs[a].name, ra, cadre])
+				for b in range(a + 1, blocs.size()):
+					var rb := _rect_vu(blocs[b] as Control)
+					check(not ra.grow(-1.0).intersects(rb.grow(-1.0)), "Besoin %d à %s : %s et %s ne se chevauchent pas (%s / %s)" % [i, taille, blocs[a].name, blocs[b].name, ra, rb])
+	recrutement["needs"] = avant
+	root.size = Vector2i(1920, 1080)
+	await settle(10)
+	app._navigate("Recrutement", false)
+	await settle(10)
+
 ## Listes (choix de Léo du 21/11/2026) : en-tête trié souligné ▲/▼, pastilles de poste, forme récente en cases.
 func listes() -> void:
 	app._navigate("Recrutement", false)
@@ -668,8 +726,37 @@ func listes() -> void:
 	app._navigate("Recrutement", false)
 	await settle(8)
 
+## Onglet Contrat d'un dossier ouvert en sous-page : chaque ligne d'argent se lit sur le fond de l'onglet (contraste WCAG ≥ 4,5:1 ;
+## avant : encre du carnet 0b1517 sur panneau sombre, environ 1,1:1, les chiffres étaient là mais invisibles).
+func contrat_lisible(debuts: Array, contexte: String) -> void:
+	var onglets := node("ProspectProfileTabs") as TabContainer
+	check(onglets != null, "Dossier (%s) : onglets présents" % contexte)
+	if onglets == null: return
+	for i in onglets.get_tab_count():
+		if onglets.get_tab_title(i) == "Contrat": onglets.current_tab = i
+	await settle(4)
+	var fond := Charte.PANNEAU
+	var style := onglets.get_theme_stylebox("panel") as StyleBoxFlat
+	if style != null and style.bg_color.a > .95: fond = style.bg_color
+	for debut: String in debuts:
+		var lignes: Array = onglets.find_children("*", "Label", true, false).filter(func(l: Node) -> bool: return (l as Label).text.begins_with(debut))
+		check(lignes.size() == 1 and (lignes[0] as Label).is_visible_in_tree(), "Dossier (%s) : une ligne « %s » visible" % [contexte, debut])
+		if lignes.size() != 1: continue
+		var rapport := Charte.contraste((lignes[0] as Label).get_theme_color("font_color"), fond)
+		check(rapport >= 4.5, "Dossier (%s) : « %s » lisible sur le fond de l'onglet (contraste %.2f:1, 4,5 attendu)" % [contexte, debut, rapport])
+
 ## Dossier : sous-page (retour au catalogue, Échap), jamais une fenêtre.
 func dossier_page() -> void:
+	# Joueur d'un autre club (marché entre clubs) : Indemnité au club / Salaire proposé lisibles.
+	var vendeurs: Array = app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", [])
+	check(not vendeurs.is_empty(), "Marché entre clubs : au moins un joueur d'un autre club")
+	if not vendeurs.is_empty():
+		var vendeur := str(vendeurs[0].get("playerId", vendeurs[0].get("id", "")))
+		check(load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app, "interclub", vendeur), "Dossier d'un joueur d'un autre club ouvert en sous-page")
+		await settle(10)
+		await contrat_lisible(["Indemnité au club", "Salaire proposé"], "joueur d'un autre club")
+		load("res://ui/immersive08/recruitment_pages.gd").fermer(app)
+		await settle(10)
 	# Accord de Léo via le directeur, 30/11 (D7) : dans la relève (source du tableau), le nom d'une piste ouvre la fiche
 	# complète (règle du 25/11), plus le dossier ; mêmes contrôles : aucune fenêtre, retour au catalogue d'origine.
 	await press("OpenRegenScouting")
@@ -693,6 +780,7 @@ func dossier_page() -> void:
 		for i in onglets.get_tab_count(): noms.append(onglets.get_tab_title(i))
 	var retour := node("RecrutementRetour") as Button
 	check(onglets != null and noms == ["Profil", "Observation", "Contrat", "Ton effectif"] and retour != null, "Dossier : onglets et retour au catalogue (%s)" % str(noms))
+	await contrat_lisible(["Prime à la signature", "Salaire demandé"], "piste de la relève")
 	if retour != null: retour.pressed.emit()
 	await settle(10)
 	check(app.route == "Recrutement" and str(app.management_ui.market.get("source", "")) == "releve" and node("ImmersivePlayerFull") == null, "Retour du dossier : la relève")

@@ -362,6 +362,7 @@ func _refresh(reveal: bool) -> void:
 	state.visible_player=app.selected_player
 	count.text="%d / %d joueurs" % [players.size(),app.model.get("squad",[]).size()]
 	_totaux(players)
+	_maj_gardees()
 	if compare != null: compare.text="Comparer %d/2 →" % app.management_ui.compare.size()
 	# Construction progressive : les lignes visibles sont créées tout de suite, le reste sur les
 	# images suivantes (60 lignes d'un coup coûtaient plus de 100 ms avant la première image).

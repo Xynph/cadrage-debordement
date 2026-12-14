@@ -123,6 +123,12 @@ func executer() -> void:
 	await poser(10)
 	verifier(app.route == "Réception" and str(app.management_ui.get("reception", {}).get("selected", "")) == str(attendu.mail), "le bouton rouge ouvre le courrier")
 	verifier(str(app.model.meta.calendarToday) == date_avant, "aucune avance tant que le courrier attend")
+	# Second appui, le courrier déjà ouvert : rien n'avance, ses réponses s'allument (jamais un clic mort).
+	app.primary_action()
+	await poser(6)
+	var signe: Variant = app.get_node_or_null("SigneDecision")
+	verifier(signe != null and is_instance_valid(signe.cible) and str(signe.cible.name) == "InboxReplyBand" and signe.cible.is_visible_in_tree(), "courrier déjà ouvert : ses réponses s'allument")
+	verifier(app.route == "Réception" and str(app.model.meta.calendarToday) == date_avant, "courrier déjà ouvert : même écran, aucune avance")
 	if clic("InboxClubMailReply_voir"):
 		await attendre_moteur()
 		await attendre(func(): return Pages.actuelle(app) == "dernier_jour", "« Voir le dernier jour » ouvre la page « Dernière minute »", 10000)

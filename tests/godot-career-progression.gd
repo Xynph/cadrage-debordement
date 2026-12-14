@@ -32,6 +32,7 @@ func _initialize() -> void:
 	check(progression.daily(preseason, null, "Bureau").get("command") == "advance_until_event", "L’avant-saison avance aussi jusqu’au prochain événement (plus de « + 7 jours »).")
 	check(progression.continue_stops({}) == {"messages": "importants", "blessures": "titulaires"}, "Arrêts par défaut : messages importants, blessures des titulaires.")
 	check(progression.continue_stops({"continue_messages": "aucun", "continue_injuries": "effectif", "continue_flow": "complet"}) == {"messages": "importants", "blessures": "effectif"}, "Réglages d’arrêt du joueur (les messages ne se règlent plus) transmis au moteur ; l’ancien flux n’est plus envoyé (pas de niveaux).")
+	check(progression.continue_stops({"continue_rythme": "equilibre"}) == {"messages": "importants", "blessures": "titulaires"} and progression.continue_stops({"continue_rythme": "express"}).get("rythme") == "express" and progression.continue_stops({"continue_rythme": "complet"}).get("rythme") == "complet", "Rythme d’avancée : Équilibré garde le dictionnaire d’avant, Express et Complet ajoutent la clé rythme.")
 	# « Doit répondre » : une décision due change le bouton, qui ouvre « La reprise » au lieu d'avancer.
 	var due := {"calendarToday": date, "calendarCadence": {"matchReady": false, "canAdvance": true}, "decisionsDue": ["amicaux"]}
 	var answer: Dictionary = progression.daily(due, fixture, "Bureau")
@@ -52,5 +53,14 @@ func _initialize() -> void:
 	meta.calendarCadence = {"matchReady": false, "canAdvance": false}
 	check(progression.daily(meta, null, "Match").get("disabled") == true and progression.daily(meta, null, "Match").get("label") == "CALENDRIER  →" and progression.daily(meta, null, "Calendrier").get("label") == "CONTINUER" and progression.daily(meta, null, "Calendrier").get("state") == "Avance indisponible", "Une avance refusée par le moteur reste inactive : le bouton nomme le calendrier qu’il ouvre, sauf déjà dessus (pastille d’état).")
 	check(not progression.has_method("press_required"), "Plus d'obligation presse à détecter dans le parcours quotidien.")
-	if failures == 0: print("Parcours quotidien Godot · 24 contrôles réussis")
+	# Jour d'amical : « Jour suivant » le confie au staff, sauf feuille du manager à faire (jamais jouée à sa place).
+	var amical := {"date": date, "competitionId": "amical"}
+	var jour_amical := {"calendarToday": date, "calendarCadence": {"matchReady": true, "canAdvance": true}, "feuille": {"complete": true, "compte": 23, "requis": 23}}
+	check(progression.next_day(jour_amical, amical).get("command") == "advance_day", "Jour d’amical, feuille faite : « Jour suivant » reste permis.")
+	jour_amical.feuille = {"complete": false, "compte": 0, "requis": 23}
+	check(progression.next_day(jour_amical, amical).is_empty(), "Jour d’amical, feuille vide : « Jour suivant » ne joue pas l’amical à la place du manager.")
+	check(progression.daily(jour_amical, amical, "Bureau").get("route") == "Composition", "Jour d’amical, feuille vide : Continuer mène à la Composition.")
+	jour_amical.calendarCadence.matchReady = false
+	check(progression.next_day(jour_amical, amical).get("command") == "advance_day", "Veille de l’amical, feuille vide : « Jour suivant » reste permis.")
+	if failures == 0: print("Parcours quotidien Godot · 28 contrôles réussis")
 	quit(failures)

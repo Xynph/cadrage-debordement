@@ -120,6 +120,13 @@ func depart() -> void:
 		check(found(id) != null, "Présent · " + id)
 	tient("Départ")
 	await capture("depart")
+	# Second appui, page déjà ouverte : le choix attendu s'allume (sinon l'appui semblait mort), sans rien envoyer.
+	var envoi: int = app.bridge._next_id
+	Action.ouvrir(app, app.model)
+	await settle(6)
+	var signe: Variant = app.get_node_or_null("SigneDecision")
+	check(signe != null and is_instance_valid(signe.cible) and str(signe.cible.name).begins_with("DoublonMode_"), "Page du doublon déjà ouverte : le choix s'allume (%s)" % str(signe.cible.name if signe != null and is_instance_valid(signe.cible) else "aucun"))
+	check(app.route == "Doublon" and app.bridge._next_id == envoi, "Second appui : même écran, aucune commande")
 	# « Placer » : le premier candidat prend la place visée.
 	var cible := premier_trou()
 	if cible.is_empty():

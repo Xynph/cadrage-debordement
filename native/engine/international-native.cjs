@@ -652,7 +652,10 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   // `international()` : section `international` du modèle, ou sa présentation reprise quand la projection par sections
   // la reprend (worker.cjs : à ce stade model.international n'en porte que managerReputation et jobs) ; sans lui,
   // model.international est lu tel quel.
-  function directProjection(model, { international = () => model.international } = {}) {
+  // `remplace(chemin)` : section du modèle réécrite ici (clubLife.avantMatch) ; la projection par sections (worker.cjs)
+  // prend alors son texte final au lieu de la présentation mémorisée du club (sinon le mot de Gabi disparaît dès que
+  // l'avant-match du club est repris de la mémoire, ex. le 19/09 après le match de championnat).
+  function directProjection(model, { international = () => model.international, remplace = () => {} } = {}) {
     const actif = run("typeof CDSelectionDirect!=='undefined'&&CDSelectionDirect.actif()");
     let intl;
     const lire = () => intl === undefined ? (intl = international() ?? null) : intl;
@@ -683,7 +686,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       if (!actif) {
         const gabi = JSON.parse(run(`JSON.stringify(nativeSystems.domain('avantMatch').gabiSelection(S,${JSON.stringify({ r: next, meteo: brute && brute !== 'null' ? JSON.parse(brute) : null,
           convoques: (lire()?.squad ?? []).map(p => ({ condition: p.condition, injury: p.injury, nationalReserve: p.nationalReserve })), classement: (lire()?.rankings ?? []).map(x => ({ nation: x.nation, rank: x.rank })) })}))`));
-        if (gabi) model.clubLife = { ...(model.clubLife ?? {}), avantMatch: { fixtureId: next.international.fixtureId, gabi } };
+        if (gabi) { model.clubLife = { ...(model.clubLife ?? {}), avantMatch: { fixtureId: next.international.fixtureId, gabi } }; remplace('clubLife.avantMatch'); }
       }
     } catch (_) { /* présentation seule */ }
     model.next = next;

@@ -145,3 +145,25 @@ func tester() -> void:
 	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
 	verifier(deleguer != null and deleguer.disabled and deleguer.tooltip_text == "Feuille 19/23", "Délégation inactive avec le compteur de places")
 	await capture("jour-de-match-feuille-incomplete")
+	# Pastille « Incomplète » du bandeau (14/12/2026) : rouge avec « Je fais moi-même » ; neutre quand le staff compose.
+	app._navigate("Composition")
+	await process_frame
+	var manuel_rouge := _couleur_validite()
+	verifier(manuel_rouge == Color("e8736a") or manuel_rouge.r > manuel_rouge.b + .15, "Je fais moi-même : « Incomplète » en alerte (rouge)")
+	var liste_staff := app.find_child("FeuilleMode", true, false) as OptionButton
+	if liste_staff != null and await choisir(liste_staff, 2, "staff"):
+		app._navigate("Composition")
+		await process_frame
+		var pastille := app.find_child("TacticsValidity", true, false)
+		var staff_couleur := _couleur_validite()
+		verifier(pastille != null and staff_couleur.b > staff_couleur.r, "Le staff compose : « Incomplète » sans alerte rouge")
+		verifier(app.find_child("TacticsCorriger", true, false) != null, "Le staff compose : le clic mène toujours à la place à corriger")
+		liste_staff = app.find_child("FeuilleMode", true, false) as OptionButton
+		if liste_staff != null and await choisir(liste_staff, 0, "manuel"):
+			app._navigate("Composition")
+			await process_frame
+			verifier(_couleur_validite() == manuel_rouge, "Retour à « Je fais moi-même » : alerte rouge identique")
+
+func _couleur_validite() -> Color:
+	var mot := app.find_child("TacticsValidityTexte", true, false) as Label
+	return mot.get_theme_color("font_color") if mot != null else Color.BLACK

@@ -388,9 +388,14 @@ func _affichage() -> void:
 			1 if profile.data.stadium == "evening" else 0, BLEU, func(i: int): _regler("stadium", ["day", "evening"][i]))
 		for bouton: Button in eclairage: bouton.tooltip_text = "Le réglage s’applique au stade 3D et est conservé pour les prochains matchs."
 	_groupe("Continuer s’arrête sur", "message", SARCELLE)
-	var blessures := _segments(_ligne("Blessures", "soin", SARCELLE), "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"],
-		1 if profile.data.get("continue_injuries") == "effectif" else 0, SARCELLE, func(i: int): _regler("continue_injuries", ["titulaires", "effectif"][i]))
-	for bouton: Button in blessures: bouton.tooltip_text = "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
+	# Rythme d'avancée : Express et Complet décident seuls des arrêts, la rangée « Blessures » ne reste qu'en Équilibré.
+	var rythme := str(profile.data.get("continue_rythme", "equilibre"))
+	_segments(_ligne("Rythme", "calme", SARCELLE), "PreferencesContinueRythme", ["Express", "Équilibré", "Complet"],
+		["express", "equilibre", "complet"].find(rythme), SARCELLE, func(i: int): _regler("continue_rythme", ["express", "equilibre", "complet"][i]))
+	if rythme == "equilibre":
+		var blessures := _segments(_ligne("Blessures", "soin", SARCELLE), "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"],
+			1 if profile.data.get("continue_injuries") == "effectif" else 0, SARCELLE, func(i: int): _regler("continue_injuries", ["titulaires", "effectif"][i]))
+		for bouton: Button in blessures: bouton.tooltip_text = "Les matchs, rendez-vous et décisions obligatoires arrêtent toujours « Continuer », comme les moments à savoir (veille et lendemain de match, rapport médical, fin de phase, mi-saison, marché, recruteur), parfois plusieurs fois le même jour."
 	_groupe("Ailleurs", "cadenas", DORE)
 	_apres_le_match(_ligne("Personnalisation", "perso", DORE), "PreferencesPack")
 	_apres_le_match(_ligne("Aide du coach", "aide", DORE), "PreferencesCoachHelp")

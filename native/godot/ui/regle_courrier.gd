@@ -15,6 +15,13 @@ const META_DEPUIS := "regle_courrier_depuis"
 static func active() -> bool:
 	return OS.get_environment(HARNAIS) != "1"
 
+## Rythme d'avancée des préférences (« express », « equilibre », « complet ») ; « equilibre » sans préférences.
+static func rythme(app: Control) -> String:
+	var preferences: Variant = app.get("user_preferences") if is_instance_valid(app) else null
+	var valeur := "equilibre"
+	if preferences != null and preferences.get("data") is Dictionary: valeur = str(preferences.data.get("continue_rythme", "equilibre"))
+	return valeur if valeur in ["express", "complet"] else "equilibre"
+
 ## Courriers non lus qui retiennent le temps, le plus ancien d'abord ([] en match, hors carrière ou sous le harnais).
 static func non_lus(app: Control) -> Array:
 	if not active() or not is_instance_valid(app) or app.model.is_empty(): return []
@@ -22,9 +29,12 @@ static func non_lus(app: Control) -> Array:
 	var reception: Variant = load("res://ui/immersive08/reception_canvas.gd")
 	var depuis: String = load("res://ui/immersive08/reception_memoire.gd").debut_regle(app)
 	var marks: Dictionary = reception._state(app).marks
+	var express := rythme(app) == "express"
 	var result: Array = reception.display_order(app).filter(func(message: Dictionary):
 		var jour: String = reception._day(message)
-		return jour.length() >= 10 and jour >= depuis and reception._any_unread(marks, message))
+		if jour.length() < 10 or jour < depuis or not reception._any_unread(marks, message): return false
+		# Express : un courrier sans décision à prendre arrive en Réception sans retenir « Continuer ».
+		return not express or exige_decision(app.model, message.get("club_mail", {})) or message.get("calendar_notice", {}).get("status") == "pending")
 	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))
 	return result
 

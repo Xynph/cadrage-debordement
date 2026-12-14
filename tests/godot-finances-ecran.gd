@@ -59,6 +59,15 @@ func ouvrir(tab: String) -> void:
 	await settle()
 	app._navigate("Finances")
 	await settle()
+## Textes dont la largeur naturelle dépasse leur boîte (le jeu les coupe avec « … »).
+func textes_coupes(vue: Node) -> Array[String]:
+	var coupes: Array[String] = []
+	for noeud: Node in vue.find_children("*", "Label", true, false):
+		var l := noeud as Label
+		if not l.is_visible_in_tree() or l.text.is_empty() or l.size.x <= 0.0: continue
+		var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		if largeur > l.size.x + 1.0: coupes.append("%s (%d dans %d)" % [l.text, int(largeur), int(l.size.x)])
+	return coupes
 func etat() -> String:
 	return "%s|%s|%s" % [app.route, str(app.management_ui.get(Finance.KEY, "")), str(app.management_ui.get(Finance.WAGES_SCOPE_KEY, false))]
 func cliquables(tab: String) -> Array[String]:
@@ -99,6 +108,15 @@ func run() -> void:
 		check(open_windows() == fenetres_avant, "Aucune fenêtre ouverte par l'onglet " + tab)
 		var verdict := Finance.verdict(app, app.model.get("finance", {}), U.strategy(app.model).get("finance", {}))
 		check(int(verdict.palier) in [-1, 0, 1, 2], "Palier du verdict dans 0..2 (ou inconnu)")
+	# Aucun texte coupé (points de suspension) dans la Synthèse, de 1280×720 à 2560×1440.
+	var origine := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(2560, 1440)]:
+		root.size = taille
+		await ouvrir("summary")
+		var coupes := textes_coupes(app.find_child("ImmersiveFinance", true, false))
+		check(coupes.is_empty(), "Synthèse %d×%d : aucun texte coupé %s" % [taille.x, taille.y, str(coupes)])
+	root.size = origine
+	await ouvrir("summary")
 	# Seuils du verdict (design/ux/17-finances.md §13) sur des valeurs posées.
 	var seuils := [[{"weeklyIncome": 10, "weeklyCosts": 4, "baseForecast": 5}, 0], [{"weeklyIncome": 4, "weeklyCosts": 10, "baseForecast": 5}, 1], [{"weeklyIncome": 4, "weeklyCosts": 10, "baseForecast": -5}, 2]]
 	for cas: Array in seuils:

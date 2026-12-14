@@ -74,8 +74,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 		rangees.insert(2, ["flag", "Rôle promis"])
 		rangees.insert(3, ["lock", libelle_clause(app, player_id)])
 	# Rangées écartées sur un grand écran (contenu centré dans chacune).
-	var plus := T.hauteur - T.HAUTEUR
-	var pas := LIGNE + plus / rangees.size()
+	var pas := T.pas_rangees(corps.size.y - 100.0, rangees.size(), LIGNE)
 	var haut := func(i: int) -> float: return 6.0 + i * pas + (pas - LIGNE) / 2.0
 	var zone_recap := Rect2(corps.position.x, corps.position.y + 100, corps.size.x, float(rangees.size()) * pas + 12.0)
 	var fond := D.rect(cadre, zone_recap, Charte.PANNEAU_2, Charte.RAYON_CARTE)

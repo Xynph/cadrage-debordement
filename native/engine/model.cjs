@@ -92,7 +92,7 @@ module.exports=function nativeModel(){
  };
  // Salaire auquel l'agent ouvrira (nego-donnant.cjs) : montré par l'écran à la place de `salary`, qui reste le devis du marché.
  const annonceLibre=source=>{const n=typeof negoDemandeLibre==='function'&&negoDemandeLibre(source);return n?{salaireOuverture:n}:{};};
- const market=S.market.map(source=>{
+ const market=(typeof recrueMemoAvec==='function'?recrueMemoAvec:f=>f())(()=>(typeof nativeProjectionMinimale!=='undefined'&&nativeProjectionMinimale===true?[]:S.market).map(source=>{
   const p=JSON.parse(JSON.stringify(source));
   const negotiation=currentNegotiation(p.id,'recruit'),maxYears=Math.min(3,careerContractYears(p));
   const withdrawn=negotiation?.status==='withdrawn';
@@ -104,7 +104,7 @@ module.exports=function nativeModel(){
   return {...(p.appearanceBankVersion===undefined?{}:{appearanceBankVersion:p.appearanceBankVersion}),...(p.appearanceId===undefined?{}:{appearanceId:p.appearanceId}),id:p.id,name:p.name,pos:p.pos,age:p.age,rating:p.rating,...nativePlayerAttributes(p),
    ...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit'):{}),
    salary:askingWage(p,'recruit'),...annonceLibre(source),fee,minYears:1,maxYears,available,reason,...(vedette?{vedette:true}:{}),loan:pretPiste(p),...(typeof clausesOffre==='function'?{offre:clausesOffre(p,'recruit')}:{}),...(negotiation?{negotiation}:{}),...(quotaBadge(p)?{quota:quotaBadge(p)}:{}),...(formeRecente(p.id)?{formeRecente:formeRecente(p.id)}:{}),...(typeof roleContratRoles==='function'?{roles:roleContratRoles(source,'recruit')}:{}),...(typeof tonAgentVue==='function'?{agent:tonAgentVue(p.id)}:{})};
- });
+ }));
  const pair=nextMatch(),l=S.live;
  // Météo vue par le manager : libellé, conseil du staff (sans la phrase du vent, composée par l'écran avec
  // les noms affichés) et camp qui a le vent dans le dos à chaque période ([1re, 2e]), null sans vent orienté.
@@ -122,12 +122,15 @@ module.exports=function nativeModel(){
  const nextMeteo=()=>{try{const m=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.meteoAnnoncee==='function'?CDWorldCareer.meteoAnnoncee(S):null;return pair?meteoAffiche(m,pair):null;}catch(e){return null;}};
  const fixture=france?CDFranceCompetition.userFixture(S):null;
  const errors=sheetErrors(),all=[...S.lineup,...S.reserves];
+ // Convoqués ou absents le jour du prochain match (tournée, congés d'un amical) : jamais proposés sur la feuille, et
+ // celui qui y reste est une place à corriger, comme le compte de la feuille du moteur (world-career.cjs, feuilleStatus).
+ const partis=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&!S.live?new Set(own.players.filter(p=>CDWorldCareer.clubReleaseOn(S,p.id)).map(p=>p.id)):new Set();
  const selection={valid:errors.length===0,errors,slots:all.map((playerId,slot)=>({
   slot,
   ...(typeof nativePositionAptitudes==='undefined'?{}:{positionNumber:nativePositionAptitudes.positionNumber(slot)}),
   label:slot<15?POS[slot]:BENCH_LABELS[slot-15],
   playerId,
-  eligibleIds:own.players.filter(p=>!p.injury&&(slot<15?slotEligible(p,slot):benchEligible(p,slot-15))).map(p=>p.id)
+  eligibleIds:own.players.filter(p=>!p.injury&&!partis.has(p.id)&&(slot<15?slotEligible(p,slot):benchEligible(p,slot-15))).map(p=>p.id)
  }))};
  // Alerte de fatigue (Gabi) : titulaires de la feuille du prochain match sous 70 % de condition et remplaçants frais.
  if(!errors.length&&!l&&pair&&S.phase!=='ended'&&typeof nativePositionAptitudes!=='undefined'){const advice=nativePositionAptitudes.fatigueAdvice(own,S.lineup,S.reserves,70);if(advice)selection.fatigue=advice;}

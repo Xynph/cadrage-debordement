@@ -23,6 +23,7 @@ const CarteClub = preload("res://ui/carte_club_survol.gd")
 const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Dialogue = preload("res://ui/delegation_dialog.gd")
+const MemeSemaine = preload("res://ui/immersive08/meme_semaine.gd")
 ## Deux couleurs de club plus proches que cela : l'adversaire passe en anneau (comme l'Avant-match).
 const CLUBS_PROCHES := 0.22
 const LIGNE_1 := 12.0
@@ -54,7 +55,7 @@ static func _actions(app: Control, page: Control, rappels: Dictionary) -> float:
 	droite -= Kit.touche(page, droite, 40, "Ctrl Entrée", true) + 14
 	var selection: Dictionary = app.model.get("selection", {})
 	var valider := bouton(page, droite, "Valider la feuille", "check", rappels.valider, "TacticsValidate", true)
-	valider.disabled = not selection.get("valid", false) or not Selection.editable(app)
+	valider.disabled = not selection.get("valid", false) or int(rappels.get("corriger", -1)) >= 0 or not Selection.editable(app)
 	valider.tooltip_text = "Valider la feuille et passer à la préparation · Ctrl+Entrée" if not valider.disabled else "Feuille à compléter"
 	droite -= valider.size.x / C.density + 16
 	if not Roles.view(app.model).is_empty():
@@ -111,7 +112,8 @@ static func _pastille(parent: Control, x: float, y: float, texte: String, icone:
 
 static func _feuille(app: Control, page: Control, x: float, limite: float, rappels: Dictionary) -> void:
 	var selection: Dictionary = app.model.get("selection", {})
-	var valide := bool(selection.get("valid", false))
+	# Un joueur parti (sélection, absent de l'amical) encore sur la feuille : place à corriger, la feuille n'est pas valide.
+	var valide := bool(selection.get("valid", false)) and int(rappels.get("corriger", -1)) < 0
 	var erreurs: Array = selection.get("errors", [])
 	var choisir: Callable = rappels.choisir
 	var titulaires := 0
@@ -134,7 +136,9 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 	if valide:
 		etat = _pastille(page, x, y, "Valide", "check", "TacticsValidity", Pieces.VERT, rappels.get("valide", func(): _focus(app, "TacticsValidate")))
 	else:
-		etat = _pastille(page, x, y, "Incomplète", "warning", "TacticsValidity", Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), "\n".join(erreurs))
+		# Réglage « Le staff fait la composition » : il complétera la feuille au coup d'envoi, ce n'est pas une alerte (bleu, sans triangle).
+		var staff := str(app.model.get("meta", {}).get("feuilleMode", "")) == "staff"
+		etat = _pastille(page, x, y, "Incomplète", "flag" if staff else "warning", "TacticsValidity", Pieces.BLEU if staff else Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), "\n".join(erreurs))
 		var lien := (etat[0] as Control).get_node_or_null("TacticsValidityLien")
 		if lien != null: lien.name = "TacticsCorriger"
 	x += float(etat[1]) + 10
@@ -394,3 +398,9 @@ static func plan(app: Control, page: Control, plan_: String, defense: String, fi
 	var besoin := Charte.TEXTE.get_string_size(mode_feuille.get_item_text(mode_feuille.selected), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 64
 	var largeur := minf(maxf(400, besoin), x - fin_alertes - 24)
 	D.place(mode_feuille, Rect2(x - largeur - 12, 132, largeur, 44))
+	# « Comme la semaine dernière » : à gauche du réglage de la feuille ; absent au premier tour (aucune semaine passée).
+	if MemeSemaine.visible(app):
+		var semaine := bouton(page, x - largeur - 24, MemeSemaine.LIBELLE, MemeSemaine.ICONE, func(): MemeSemaine.agir(app), MemeSemaine.ID)
+		semaine.disabled = not MemeSemaine.possible(app) or not Selection.editable(app)
+		var l_semaine := semaine.size.x / C.density
+		D.place(semaine, Rect2(x - largeur - 24 - l_semaine, 132, l_semaine, 44))

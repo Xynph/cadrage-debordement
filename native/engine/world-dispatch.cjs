@@ -28,7 +28,7 @@ module.exports=function worldDispatcher(editions,makeCareer){
   previewFixtures:(mode,dailyCalendar=false)=>byEdition.get(editions.forMode(mode)).previewFixtures(dailyCalendar),
   sizing:onState('sizing'),leagueId:onState('leagueId'),ranked:onState('ranked'),rows:onState('rows'),
   cupTables:onState('cupTables'),phaseSpec:onState('phaseSpec'),fixtures:onState('fixtures'),userFixture:onState('userFixture'),matchFixture:onState('matchFixture'),calendarToday:onState('calendarToday'),
-  nextOpening:onState('nextOpening'),nextClubCalendar:onState('nextClubCalendar'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),clearReleasedSlots:onState('clearReleasedSlots'),
+  nextOpening:onState('nextOpening'),nextClubCalendar:onState('nextClubCalendar'),clubReleaseOn:onState('clubReleaseOn'),clubReleaseFrom:onState('clubReleaseFrom'),clearReleasedSlots:onState('clearReleasedSlots'),prepareDailySheet:onState('prepareDailySheet'),
   enableDaily:s=>{if(edition(s))current(s).enableDaily(s);},
   dailyStatus:onState('dailyStatus'),feuilleStatus:onState('feuilleStatus'),advanceDay:onState('advanceDay'),
   purgeDailySuspensions:onState('purgeDailySuspensions'),purgeConfirmedSuspensions:onState('purgeConfirmedSuspensions'),

@@ -130,7 +130,13 @@ static func montrer_la_place(app: Control) -> void:
 		montrer_candidats(app, place)
 		return
 	var corriger := app.root_content.find_child("TacticsCorriger", true, false) as Control
-	if corriger != null: FocusLater.grab(corriger)
+	if corriger != null:
+		FocusLater.grab(corriger)
+		return
+	# Feuille complète mais pas validée : « Valider la feuille » s'allume (jamais validée à la place du joueur).
+	var valider := app.root_content.find_child("TacticsValidate", true, false) as BaseButton
+	if valider != null and valider.is_visible_in_tree() and not valider.disabled:
+		load("res://ui/signe_decision.gd").signaler(app, valider, "TacticsValidate")
 
 ## Onglets du chapitre Tactique et pastilles Plan / Défense (→ Consignes).
 static func _onglets(app: Control, page: Control) -> void:
@@ -314,7 +320,7 @@ static func _restore_focus(app: Control) -> void:
 ## « Valider la feuille » : feuille valide → préparation du match. Sinon rien n'est envoyé : la ligne de validité dit
 ## pourquoi (pastille « Incomplète ») et son lien prend le focus (aucune fenêtre).
 static func validate(app: Control) -> void:
-	if app.model.get("selection", {}).get("valid", false):
+	if app.model.get("selection", {}).get("valid", false) and _place_a_corriger(app) < 0:
 		app._navigate("Préparation")
 		return
 	var corriger := app.root_content.find_child("TacticsCorriger", true, false) as Control

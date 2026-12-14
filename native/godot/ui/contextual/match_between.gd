@@ -750,6 +750,8 @@ func _colonne_droite(grille: Control) -> void:
 	confirmer.name = "MatchBetweenHandOverConfirm"
 	confirmer.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	confirmer.set_meta("contextual_enabled", true)
+	# Jamais grisé pendant une minute en route : l'ordre est retenu par le directeur (director.command), pas perdu.
+	confirmer.set_meta("toujours_cliquable", true)
 	cadre_delegation.add_child(confirmer)
 
 ## « Bord de terrain » (D3, choix de Léo du 21/11/2026) devenu « tableau de bord » (option A de la revue FM27, choix de

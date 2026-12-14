@@ -59,6 +59,9 @@ const CONTINUE_COMMAND := "advance_until_event"
 ## Jour d'amical : permis, le moteur le confie alors au staff.
 static func next_day(meta: Dictionary, fixture: Variant) -> Dictionary:
 	var amical := Amicaux.est(fixture) and bool(meta.get("calendarCadence", {}).get("canAdvance", false))
+	# Jour de l'amical, feuille à faire par le manager (non confiée au staff) : pas joué à sa place ; Ctrl+J mène,
+	# comme Continuer, à la Composition.
+	if amical and fixture is Dictionary and kickoff_allowed(meta) and FeuilleMatch.incomplete(meta): return {}
 	if not amical and not daily(meta, fixture, "").has("command"): return {}
 	return {"command": "advance_day", "payload": {"fromDate": str(meta.get("calendarToday", ""))}, "label": "JOUR SUIVANT", "short": "Jour suivant"}
 
@@ -66,7 +69,11 @@ static func next_day(meta: Dictionary, fixture: Variant) -> Dictionary:
 static func continue_stops(preferences: Dictionary) -> Dictionary:
 	var blessures := str(preferences.get("continue_injuries", "titulaires"))
 	# « messages » n'est plus réglable : tout courrier qui arrive arrête l'avance (ui/regle_courrier.gd).
-	return {"messages": "importants", "blessures": blessures if blessures in ["titulaires", "effectif"] else "titulaires"}
+	var stops := {"messages": "importants", "blessures": blessures if blessures in ["titulaires", "effectif"] else "titulaires"}
+	# Rythme d'avancée : « équilibré » (défaut) n'ajoute rien, le dictionnaire reste celui d'avant.
+	var rythme := str(preferences.get("continue_rythme", "equilibre"))
+	if rythme in ["express", "complet"]: stops["rythme"] = rythme
+	return stops
 
 ## Sauvegarde complète due entre `last` et `now` (AAAA-MM-JJ) pour la fréquence des Réglages : même règle que
 ## `due` dans native/engine/action-journal.cjs (jour : date changée ; semaine : autre lundi ; mois : autre mois).

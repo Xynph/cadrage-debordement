@@ -12,6 +12,7 @@ extends SceneTree
 ## Imprime une ligne TRANSFERTS_ECRANS {checks, failures}. Captures : CD_TRANSFERTS_CAPTURES=<dossier>.
 const Flow = preload("helpers/contextual_flow.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
+const Compo = preload("res://ui/immersive08/components.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
@@ -58,6 +59,38 @@ func shot(name: String) -> void:
 	if capture_dir.is_empty() or DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(capture_dir)
 	check(root.get_texture().get_image().save_png(capture_dir.path_join("%s-%s.png" % [name, taille_capture])) == OK, "Capture " + name)
+
+## Place vide sous le corps de la page (unités du cadre) : de son dernier bloc au pied (boutons en bas), ou -1 sans page.
+func vide_bas() -> float:
+	var cadre := app.root_content.find_child("RecrutementSubpage_*", true, false) as Control if is_instance_valid(app.root_content) else null
+	if cadre == null: return -1.0
+	var d := Compo.density
+	var bas := 0.0
+	for n: Node in cadre.get_children():
+		if not n is Control or not (n as Control).visible: continue
+		var c := n as Control
+		if c.position.x < T.CORPS_X * d - 2.0 or c.position.y >= (T.pied_y() - 8.0) * d or c.size.x < 300.0 * d: continue
+		bas = maxf(bas, (c.position.y + c.size.y) / d)
+	return (T.pied_y() - 16.0) - bas
+
+## Le corps de la page occupe la hauteur utile à 1280×720 comme à 2560×1440 : pas de grand vide au-dessus des boutons du pied.
+## La page est redessinée à chaque taille (la hauteur mesurée est gardée par taille d'écran), puis la taille d'origine revient.
+func remplit(nom: String, vide_max := 64.0) -> void:
+	var origine := root.size
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+		root.size = taille
+		for i in 3:
+			await settle()
+			app._render()
+			await wait_engine()
+		var vide := vide_bas()
+		print("VIDE_BAS %s %dx%d : %d (au plus %d)" % [nom, taille.x, taille.y, int(vide), int(vide_max)])
+		check(vide >= 0.0 and vide <= vide_max, "%s à %d×%d : le corps occupe la hauteur (vide sous le dernier bloc : %d, au plus %d)" % [nom, taille.x, taille.y, int(vide), int(vide_max)])
+	root.size = origine
+	for i in 3:
+		await settle()
+		app._render()
+		await wait_engine()
 
 ## Noms des nœuds de transfert de la page (aide au diagnostic des messages d'échec).
 func noms() -> String:
@@ -109,6 +142,14 @@ func run() -> void:
 	if attendu == null: await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await Flow.settle_club_meetings(app, self, check)
 	choisir_candidat()
+	# Sous-ensemble « remplissage » (tests/godot-transferts-remplissage.cjs) : seulement les pages Réponse du club, Offre reçue et
+	# Vente conclue, pour mesurer que leur corps occupe la hauteur sans dépendre des autres parcours.
+	if OS.get_environment("CD_TRANSFERTS_SOUS_ENSEMBLE") == "remplissage":
+		etape("offre_seule"); await offre_seule()
+		etape("reponse_du_club"); await reponse_du_club()
+		etape("vente_reception"); await vente_reception()
+		finish()
+		return
 	etape("liste_vide"); await liste_vide()
 	etape("offre_depuis_le_dossier"); await offre_depuis_le_dossier()
 	etape("reponse_du_club"); await reponse_du_club()
@@ -350,6 +391,18 @@ func offre_depuis_le_dossier() -> void:
 
 ## Un clic sur le palier le plus bas : l'offre part, l'étape change. Si le club accepte tout de suite (étape 3), on tente
 ## les joueurs suivants du marché jusqu'à une contre-proposition.
+## Ouvre la page A1 depuis le dossier du candidat (sans le parcours complet du marché entre clubs).
+func offre_seule() -> void:
+	if candidat.is_empty(): return
+	check(Pages.ouvrir_dossier(app, "interclub", str(candidat.id)), "Dossier du joueur d'un autre club ouvert")
+	await settle(10)
+	var faire := node("TransfertFaireUneOffre") as Button
+	check(faire != null, "Bouton « Faire une offre » sur le dossier")
+	if faire != null: faire.pressed.emit()
+	await wait_engine()
+	await attendre("Transfert_offre_paliers")
+	check(page_kind() == "offre_club", "« Faire une offre » → page A1")
+
 func reponse_du_club() -> void:
 	if candidat.is_empty() or page_kind() != "offre_club": return
 	var premier := 0
@@ -374,6 +427,7 @@ func reponse_du_club() -> void:
 	check(node("Transfert_commun_fil_montant_1") != null, "Le fil s'allonge : deux échanges")
 	sans_effet_exact("A2", true)
 	shot("transferts-2-reponse-club")
+	await remplit("transferts-2-reponse-club")
 
 ## Revoir l'offre : retour à A1 avec le fil gardé ; palier le plus généreux ; puis, si besoin, « Accepter sa demande ».
 func revoir_puis_accepter() -> void:
@@ -765,6 +819,7 @@ func contrat_et_accord() -> void:
 	check(node("Transfert_commun_frise") != null and int(node("Transfert_commun_frise").get_meta("etape", 0)) == 4, "A4 : frise à l'étape 4")
 	sans_effet_exact("A4 · avant signature")
 	shot("transferts-4-accord-avant")
+	await remplit("transferts-4-accord-avant")
 	var effectif_avant: int = (app.model.get("squad", []) as Array).size()
 	check(await press("Transfert_accord_signer"), "A4 : un clic = signature")
 	var signee := affaire_de(id)
@@ -778,6 +833,7 @@ func contrat_et_accord() -> void:
 	check(node("Transfert_accord_signer") == null and node("Transfert_accord_fiche") != null and node("Transfert_accord_recrutement") != null, "A4 conclu : Voir la fiche et Retour au recrutement")
 	sans_effet_exact("A4 · conclu")
 	shot("transferts-4-accord-conclu")
+	await remplit("transferts-4-accord-conclu")
 	check(await press("Transfert_accord_recrutement") and page_kind().is_empty(), "A4 conclu : Retour au recrutement")
 
 # --- Joueur libre (affaire libre, 30/11/2026) : Contrat puis Accord, sans club ni rivaux -------------------------------------------
@@ -1125,6 +1181,7 @@ func vente_reception() -> void:
 	check(node("Transfert_vente_confirmer") == null, "V1 : aucun bouton Confirmer")
 	sans_effet_exact("V1 · avant d'agir", true)
 	shot("transferts-5-offre-recue")
+	await remplit("transferts-5-offre-recue")
 	# Échap = ← Retour (raccourci du jeu) : retour à la liste des affaires, puis l'offre se rouvre.
 	var touche := InputEventKey.new()
 	touche.keycode = KEY_ESCAPE
@@ -1155,6 +1212,7 @@ func vente_reception() -> void:
 		check(node("Transfert_vente_accepter") == null and node("Transfert_vente_recrutement") != null, "V1 conclue : sortie vers le recrutement")
 		sans_effet_exact("V1 · conclue", true)
 		shot("transferts-5-vente-conclue")
+		await remplit("transferts-5-vente-conclue")
 	check(await press("RecrutementRetour"), "V1 : ← Retour")
 	# 2. Offre dont l'acheteur n'a plus les moyens : Accepter grisé avec sa pastille ; Refuser.
 	await ouvrir_vente("godot-fauche")

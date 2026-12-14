@@ -174,7 +174,8 @@ module.exports=function positionAptitudes(){
  function availablePool(team){
   let pool=team.players.filter(clubMatchEligible);
   if(typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)){
-   const fixture=CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
+   const amical=typeof CDReprise!=='undefined'?CDReprise.rencontre(S):null;
+   const fixture=amical&&(amical.homeId===team.id||amical.awayId===team.id)?amical:CDWorldCareer.fixtures(S).find(f=>f.homeId===team.id||f.awayId===team.id);if(fixture)pool=pool.filter(p=>!CDWorldCareer.clubReleaseOn(S,p.id,fixture.date));
   }
   if(typeof CDWorldJapanQuota!=='undefined'&&CDWorldJapanQuota.activeClub(S,team.id)){
    const registered=CDWorldJapanQuota.registrationIds(S,team);pool=pool.filter(p=>registered.has(p.id));
@@ -311,7 +312,7 @@ module.exports=function positionAptitudes(){
   }
   // En Nationale, la même règle qu'au coup d'envoi peut autoriser le banc à sept après une promotion.
   if(pool.length>=22&&typeof CDNationaleReducedBench!=='undefined'&&CDNationaleReducedBench&&team.id===S?.club
-   &&CDWorldCareer.userFixture(S)?.competitionId==='nationale'){
+   &&(CDWorldCareer.userFixture(S)?.competitionId==='nationale'||CDWorldCareer.leagueId(S,S.club)==='nationale'&&typeof CDReprise!=='undefined'&&!!CDReprise.rencontre(S))){
    const a22=places=>{
     for(const k of [16,17]){
      const feuille=meilleure(places,22,k);

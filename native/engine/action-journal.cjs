@@ -38,6 +38,8 @@
 // blessure d’un joueur en protocole, tous matchs (club-mail.cjs) ; sans elle, type tiré comme avant.
 // "prodigesSansContrat":true : à 15 ans, un jeune du centre est sans contrat, promotion et contrat Espoir refusés jusqu'à
 // ses 16 ans (academy-groups.cjs, 08/12/2026) ; sans ce champ, il peut signer comme avant.
+// "feuilleAmicale":true : le jour d'un amical, les internationaux encore en tournée quittent la feuille du manager dès le
+// passage du jour (avant-saison.cjs, 12/12/2026) ; sans ce champ, ils restent jusqu'au coup d'envoi, comme avant.
 // "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
 // sélection, crédit JIFF des 33). Écrite quand le moteur est ouvert avec l'option `semaineDoublon` (le jeu, depuis son écran du
 // 08/12/2026, et les tests qui la demandent) ; sans elle, rien de ce lot.
@@ -55,8 +57,12 @@
 // lignes : QUALITES, dist/match-pilotage.js), marque distincte d'equilibreTactique ; sans ce champ (ligne d'avant, ou
 // ligne portant seulement equilibreTactique), le match créé au rejeu garde les règles d'avant. Seules les rencontres
 // mises au calendrier depuis le renvoi du 05/12/2026 (renvoiScoreVersion) y ont droit.
+// "courrierMutation":true (next_season) : à la prise de poste dans un autre club, le courrier « à répondre » de l'ancien
+// club est classé sans réponse (club-mail.cjs, quitterClub) ; sans ce champ, la boîte passe telle quelle, comme avant.
 // "dispoHebdo":true : relevé hebdomadaire du groupe avec le nombre de joueurs disponibles (club-budget.cjs, récap de
 // saison) ; sans ce champ, le relevé reste celui d'avant.
+// "repriseConseillee":true : médical non confié, un joueur resté « en reprise » sans décision du manager reçoit à la
+// séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,

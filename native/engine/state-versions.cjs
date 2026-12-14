@@ -65,7 +65,7 @@ const UNTOUCHED = Object.freeze({
   // chez le rival (clubs, accords IA) : absentes, tout est relu. Offre, demande acceptée et contrat ne font que poser le rival.
   affaire_devis: NONE, affaire_devis_contrat: NONE, affaire_offre: NONE, affaire_accepter_demande: NONE, affaire_contrat: NONE,
   // Décisions sur les joueurs du club : la section des clubs est relue.
-  set_player_load: except('clubs'), appliquer_avis_kine: except('clubs'), set_development_focus: except('clubs'), training_plan: except('clubs'),
+  set_player_load: except('clubs'), meme_semaine: except('clubs'), appliquer_avis_kine: except('clubs'), set_development_focus: except('clubs'), training_plan: except('clubs'),
   // Poste à apprendre (familiarite-poste.cjs) : un champ du joueur du club, appliqué aux prochaines séances.
   set_position_learning: except('clubs'),
   // Rôle choisi par le club (role-joueur.cjs) : un champ du joueur du club (p.roleId).

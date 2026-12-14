@@ -91,6 +91,11 @@ static func texte(app: Control, joueur: Dictionary) -> String:
 static func taille() -> Vector2:
 	return Vector2(maxf(36.0, 28.0 / C.density), maxf(22.0, 15.0 / C.density))
 
+## Taille du code « RSQ / BLE » : plancher de la coque (12 px RÉELS une fois le gabarit mis à l'échelle), pas 11 déclarés.
+static func taille_code() -> int:
+	var outils: Variant = load("res://ui/immersive08/shell_outils.gd")
+	return outils._fpx(17)
+
 ## Largeur de colonne qui contient la pile au repos (trois états au plus visibles).
 static func largeur_colonne() -> float:
 	return taille().x + 16.0
@@ -122,7 +127,7 @@ static func pastille(parent: Control, x: float, y: float, cle: String, nom: Stri
 	code.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	code.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	code.add_theme_font_override("font", Charte.TITRE_GRAS)
-	code.add_theme_font_size_override("font_size", maxi(11, C.px(17)))
+	code.add_theme_font_size_override("font_size", taille_code())
 	code.add_theme_color_override("font_color", ENCRE_PASTILLE if ETATS[cle][3] else ETATS[cle][2])
 	code.add_theme_constant_override("shadow_offset_x", 0)
 	code.add_theme_constant_override("shadow_offset_y", 0)

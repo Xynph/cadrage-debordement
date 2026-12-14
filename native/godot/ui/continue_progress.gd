@@ -27,6 +27,7 @@ signal ouverture_demandee(cible: Dictionary)
 const Charte = preload("res://ui/charte.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
 const Semaine = preload("res://ui/semaine_defile.gd")
+const Selections = preload("res://ui/international_view.gd")
 ## Fond ou filet invisible.
 const RIEN := Color(Charte.PANNEAU, 0.0)
 const MONTHS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
@@ -813,12 +814,13 @@ func _show_gabi() -> void:
 func _show_calendar() -> void:
 	if _parts(_today).is_empty(): return
 	_grille_lundi = Semaine.lundi_de(_today)
-	_grille.remplir(Semaine.donnees(_model, _today, _courriers.values() + Semaine.courriers_du_modele(_model)), _today)
+	var semaine: Dictionary = _model_du_club()
+	_grille.remplir(Semaine.donnees(semaine, _today, _courriers.values() + Semaine.courriers_du_modele(semaine)), _today)
 
 
 func _compter() -> void:
 	# Le courrier qui a arrêté l'avance compte, même absent du modèle rendu, sauf s'il a déjà été montré.
-	var arret_hors_fil := 1 if not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
+	var arret_hors_fil := 1 if not _seul() and not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
 	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]
@@ -830,10 +832,20 @@ func _compter() -> void:
 
 ## Séances du programme dont le jour est passé depuis le départ (règle du moteur : date antérieure au jour atteint).
 func _seances_faites() -> Array:
-	var planning: Variant = _model.get("calendarPlanning")
+	var planning: Variant = _model_du_club().get("calendarPlanning")
 	if not planning is Dictionary or not planning.get("sessions") is Array or _from.is_empty(): return []
 	return (planning.sessions as Array).filter(func(s: Variant) -> bool:
 		return s is Dictionary and str(s.get("date", "")) >= _from and str(s.get("date", "")) < _today)
+
+
+## Sélectionneur seul (ui/international_view.gd) : le modèle garde un club qu'il n'a plus.
+func _seul() -> bool:
+	return Selections.nation_only(_model)
+
+
+## Part du modèle propre au club (séances, effectif, calendrier, courrier) : rien pour le sélectionneur seul.
+func _model_du_club() -> Dictionary:
+	return {"meta": _model.get("meta", {}), "international": _model.get("international", {})} if _seul() else _model
 
 
 ## Joueurs blessés pendant la période : bulletins « blessure » reçus, puis blessures datées de l'effectif à l'arrivée.
@@ -841,7 +853,7 @@ func _blesses() -> int:
 	var ids := {}
 	for c: Dictionary in _courriers.values():
 		if str(c.get("type", "")) == "blessure" and c.get("joueur") != null: ids[str(c.joueur)] = true
-	var effectif: Variant = _model.get("squad")
+	var effectif: Variant = _model_du_club().get("squad")
 	if effectif is Array:
 		for p: Variant in effectif:
 			if not p is Dictionary or int(p.get("injury", 0)) <= 0: continue
@@ -970,6 +982,8 @@ func _ajouter_courriers(liste: Array) -> void:
 	var neufs: Array[String] = []
 	for c: Variant in liste:
 		if not c is Dictionary or str(c.get("id", "")).is_empty(): continue
+		# Sélectionneur seul : aucun courrier de club (la Réception n'en montre pas), seulement celui de la sélection.
+		if _seul() and not c.get("selection", false): continue
 		var id := str(c.id)
 		if not _courriers.has(id): neufs.append(id)
 		_courriers[id] = c
@@ -980,7 +994,7 @@ func _ajouter_courriers(liste: Array) -> void:
 ## d'arrêt postérieurs à l'heure atteinte ne sont pas encore arrivés.
 func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	var mails: Variant = model.get("clubLife", {}).get("clubMail", {}).get("mails") if model.get("clubLife") is Dictionary and model.clubLife.get("clubMail") is Dictionary else null
-	if not mails is Array: return
+	if not mails is Array or Selections.nation_only(model): mails = []
 	var horloge: Dictionary = model.get("meta", {}).get("horloge", {}) if model.get("meta") is Dictionary and model.meta.get("horloge") is Dictionary else {}
 	var heures: Dictionary = horloge.get("courriers", {}) if horloge.get("courriers") is Dictionary else {}
 	var maintenant := str(horloge.get("heure", ""))
@@ -1001,6 +1015,7 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 		liste.append({"id": str(m.id), "date": str(m.date), "heure": heure, "categorie": str(m.get("categorie", "")),
 			"categorieLabel": str(m.get("categorieLabel", "")), "expediteur": str(m.get("expediteur", "")), "sujet": str(m.get("sujet", "")),
 			"type": m.get("type"), "joueur": m.get("joueur"), "club": m.get("club"), "agent": m.get("agent")})
+	liste.append_array(_courriers_internationaux(model, to))
 	# Une tranche a pu montrer un courrier du jour d'arrêt plus tardif que l'heure atteinte : il n'est pas encore arrivé.
 	var retires := false
 	if maintenant.length() == 5:
@@ -1013,10 +1028,30 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	_ajouter_courriers(liste)
 
 
+## Sélectionneur seul : courrier des sélections (`international.mail`, hors `clubMail`) arrivé pendant l'avance, avec
+## l'identifiant, l'objet, l'expéditeur et l'heure de la Réception (reception_canvas.gd : début de journée du moteur, jamais
+## après l'horloge le jour même), service Sélections. Ceux du jour de départ y étaient déjà. Club et double poste : inchangé.
+func _courriers_internationaux(model: Dictionary, to: String) -> Array:
+	var liste: Array = []
+	if not Selections.nation_only(model): return liste
+	var Reception: Script = load("res://ui/immersive08/reception_canvas.gd")
+	var horloge: Variant = model.get("meta", {}).get("horloge") if model.get("meta") is Dictionary else null
+	var maintenant := str(horloge.get("heure", "")) if horloge is Dictionary else ""
+	var debut := "%02d:%02d" % [Reception.DEBUT_JOURNEE / 60, Reception.DEBUT_JOURNEE % 60]
+	for event: Dictionary in Reception.international_mail(model):
+		var id := "international:" + str(event.id)
+		var d := str(event.get("date", ""))
+		if _deja_montres.has(id) or d.length() < 10 or d <= _from or (to.length() >= 10 and d > to): continue
+		var heure := maintenant if d == to and maintenant.length() == 5 and maintenant < debut else debut
+		liste.append({"id": id, "date": d, "heure": heure, "categorie": "", "categorieLabel": "", "expediteur": "Fédération",
+			"sujet": str(event.get("title", "Sélections internationales")), "type": null, "joueur": null, "club": null, "agent": null, "selection": true})
+	return liste
+
+
 # ---------------------------------------------------------------- fil et filtres
 
 static func service(c: Dictionary) -> String:
-	if str(c.get("type", "")) in TYPES_SELECTION: return "sel"
+	if str(c.get("type", "")) in TYPES_SELECTION or c.get("selection", false): return "sel"
 	return str(SERVICE_CATEGORIE.get(str(c.get("categorie", "")), "clu"))
 
 

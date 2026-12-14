@@ -95,7 +95,7 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 		var base := y + h / 2.0 + 7.0
 		_t(p, 22, base, "Sem. %02d" % week, 18, Charte.IVOIRE_2, 100)
 		_icone(p, Rect2(130, y + (h - 24) / 2.0, 24, 24), str(item[4]), item[5])
-		_t(p, 166, base, str(item[0]), 20, Charte.IVOIRE, w - 166 - 230)
+		_t(p, 166, base, str(item[0]), 20, Charte.IVOIRE, w - 166 - 170)
 		_t(p, w - 34, base, _signe(item[1], float(item[6])), 22, GAIN if float(item[6]) > 0.0 else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 
 ## Où va l'argent en liste : poste, barre colorée, montant, part ; puis recettes et charges de la semaine.
@@ -109,7 +109,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 	var destinations := [func(): F._open_wages(app, false), func(): F._vers_formation_ou_budget(app), func(): F._strategy(app)]
 	var noms := ["Salaires", "Formation" if F._onglet_courant(app) == "budget" else "Budget", "Infrastructures"]
 	var couleurs := [SALAIRES, FORMATION, FONCTIONNEMENT]
-	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", 300, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
+	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", 344, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var y := TITRE_H + 40.0
 	var rang := 0
 	for i in rows.size():
@@ -119,8 +119,8 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_ligne(p, Rect2(12, y, w - 24, 52), rang, destinations[i], "FinanceAllocationRow" + str(i), "Ouvrir · %s. %s" % [noms[i], reste])
 		rang += 1
 		_icone(p, Rect2(22, y + 14, 24, 24), str(item[1]), couleurs[i])
-		_t(p, 56, y + 33, str(item[0]), 20, Charte.IVOIRE, 236)
-		_barre(p, Rect2(300, y + 22, w - 300 - 300, 9), ratio, couleurs[i])
+		_t(p, 56, y + 33, str(item[0]), 20, Charte.IVOIRE, 282)
+		_barre(p, Rect2(344, y + 22, w - 344 - 300, 9), ratio, couleurs[i])
 		_t(p, w - 112, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		_t(p, w - 34, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 54.0
@@ -130,7 +130,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 			_ligne(p, Rect2(12, y, w - 24, 44), rang, func(): F._open_wages(app, false), "FinancePlayersPayroll", "Salaires des joueurs, hors cotisations")
 			rang += 1
 			D.rect(p, Rect2(34, y + 8, 2, 28), Charte.FILET)
-			_t(p, 56, y + 29, ("dont joueurs " if G.salary_period(true) == "/sem." else "joueurs ") + G.salary_period(true), 18, Charte.IVOIRE_2, 200)
+			_t(p, 56, y + 29, ("dont joueurs " if G.salary_period(true) == "/sem." else "joueurs ") + G.salary_period(true), 18, Charte.IVOIRE_2, 240)
 			_t(p, w - 112, y + 29, G.salary_amount(payroll.players_weekly), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 			y += 46.0
 	y += 10.0

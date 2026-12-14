@@ -65,7 +65,7 @@ static func _solde(app: Control, canvas: Control, card: Panel, accounts: Diction
 		D.place(zone, Rect2(x - case_largeur * .5, haut, case_largeur, hauteur))
 	if not semaines.is_empty() and semaines.back().get("courant", false):
 		var x_courant := gauche + large - case_largeur * .5
-		Brique._texte(card, x_courant - 150, haut - 8, "cette semaine", 15, Charte.IVOIRE_2, 140, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(card, x_courant - 150, haut - 8, "cette semaine", 15, Charte.IVOIRE_2, 176, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Légende : forme et mot (trait du solde, barres ▲ gain et ▼ perte).
 	Brique._bloc(card, Rect2(380, 28, 30, 5), Charte.IVOIRE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Brique._texte(card, 420, 38, "Solde", 16, Charte.IVOIRE, 120)

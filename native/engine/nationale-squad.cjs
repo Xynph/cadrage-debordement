@@ -62,7 +62,12 @@ module.exports=function installNationaleSquad(){
  // FFR 2026–27, règle 3. In regular Nationale, 22 can start with a
  // qualified replacement hooker and one replacement prop. Offer this only
  // when the missing prop slot cannot be filled by reassigning versatile players.
+ // Amical du club (reprise.cjs) : le banc suit le règlement de sa division, comme en championnat.
  function regularFixture(s){
+  if(s&&CDWorldCareer.active(s)&&typeof CDReprise!=='undefined'){
+   const a=CDReprise.rencontre(s);
+   if(a)return CDWorldCareer.leagueId(s,s.club)==='nationale'?a:null;
+  }
   if(s?.phase!=='league'||!CDWorldCareer.active(s))return null;
   const f=CDWorldCareer.userFixture(s);
   return f?.competitionId==='nationale'&&f.phase==='league'?f:null;
