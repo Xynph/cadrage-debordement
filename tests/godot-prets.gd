@@ -218,6 +218,18 @@ func run() -> void:
 			var carte := found("PlayerPretCard")
 			check(carte != null and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(carte.get_global_rect()) or carte.get_global_rect().position.y < root.size.y, "La carte du prêt commence à l'écran")
 			await capture("fiche")
+			# Autant d'onglets utiles que pour un joueur du club : Performances et Contrat, avec les vraies données.
+			check(found("FullPlayerTab2") != null and found("FullPlayerTab3") != null, "Onglets Performances et Contrat")
+			await click_id("FullPlayerTab3")
+			await settle(15)
+			check(found("PlayerPretContrat") != null and found("PretsContratLigne1") != null, "Onglet Contrat du prêté")
+			await capture("contrat")
+			await click_id("FullPlayerTab2")
+			await settle(15)
+			check(found("PlayerPretChez") != null and found("PlayerPretSaison") != null and found("PretsMatchs") != null, "Onglet Performances du prêté")
+			await capture("performances")
+			await click_id("FullPlayerTab0")
+			await settle(10)
 			# Échap revient aux prêts, d'où l'on vient.
 			await touche(KEY_ESCAPE)
 			await settle(15)
@@ -239,6 +251,19 @@ func run() -> void:
 				await settle(20)
 				await wait_worker()
 				check(app.model.squad.size() == avant + 1, "Rappelé en un clic")
+				# Rappelé : « Le renvoyer là-bas » sur sa fiche d'effectif quand le prêt le permet, et il repart en un clic.
+				await settle(20)
+				await wait_worker()
+				await settle(20)
+				var rappeles: Array = Prets.lue(app).get("prets", [])
+				if rappeles.any(func(x: Dictionary) -> bool: return bool(x.get("renvoyable", false))):
+					check(found("FicheRenvoyer") != null, "« Le renvoyer là-bas » sur la fiche du rappelé")
+					if found("FicheRenvoyer") != null:
+						await click_id("FicheRenvoyer")
+						await wait_worker()
+						await settle(20)
+						await wait_worker()
+						check(app.model.squad.size() == avant, "Renvoyé en un clic")
 			else:
 				check(rappel == null and found("PretsSansRetour") != null, "Sans clause : pas de bouton, la raison en pastille")
 				check(not str(prete[0].get("raison", "")).is_empty(), "La raison du refus de rappel vient du moteur")

@@ -112,7 +112,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var detailed := Commune.valeurs(player,source)
 	_barre(page,app,player,source)
 	_bandeau(page,app,player,source)
-	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"]] if source=="academy" else [[0,"Vue d’ensemble"]])
+	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"]] if source=="academy" else [[0,"Vue d’ensemble"],[2,"Performances"],[3,"Contrat"]] if source=="pret" else [[0,"Vue d’ensemble"]])
 	var active:=int(app.management_ui.get("immersive_player_tab",0))
 	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
 	for k in onglets.size():
@@ -134,6 +134,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 				elif source=="pret": FichePret.carte(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerPretCard"),app,player)
+		2 when source=="pret": FichePret.performances(page,app,player,top)
+		3 when source=="pret": FichePret.contrat(page,app,player,top)
 		2:
 			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
 			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
@@ -248,6 +250,8 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
 		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
+	# Joueur rappelé de son prêt : « Le renvoyer là-bas » quand le prêt le permet.
+	if source == "squad": reserve = FichePret.renvoi(page,app,str(player.get("id","")),reserve)
 	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
 	if not id.is_empty() and source != "pret":
 		var suivi := EtoileSuivi.suivi(app,id)

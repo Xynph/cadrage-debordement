@@ -107,6 +107,15 @@ static func est_prete(model: Dictionary, id: String) -> bool:
 		if str(l.get("joueur", "")) == id and str(l.get("statut", "")) == "en-cours": return true
 	return false
 
+## Joueur à nous rappelé de son prêt (de retour dans l'effectif, renvoyable ou non).
+static func est_rappele(model: Dictionary, id: String) -> bool:
+	var vie: Variant = model.get("clubLife")
+	var prets: Variant = vie.get("pretsPros") if vie is Dictionary else null
+	if not prets is Dictionary: return false
+	for l: Variant in prets.get("prets", []):
+		if str(l.get("joueur", "")) == id and str(l.get("statut", "")) == "rappele": return true
+	return false
+
 ## Demande la feuille des prêts une fois par état de la carrière (la réponse reconstruit l'écran).
 static func demander(owner_app: Control) -> void:
 	var cle := _instant(owner_app)
