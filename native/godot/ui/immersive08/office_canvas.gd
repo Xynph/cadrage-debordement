@@ -15,6 +15,7 @@ const Affiche = preload("res://ui/immersive08/office_affiche.gd")
 const Groupe = preload("res://ui/immersive08/office_priorites_groupe.gd")
 const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
+const Frise = preload("res://ui/immersive08/office_frise.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
@@ -111,6 +112,12 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	C.plancher = maxi(12, ceili(12.0 / Socle.echelle - .02))
 	var coach: Variant = app.get("coach")
 	var y := 0.0
+	# Frise de la saison (maquette B, 14/12/2026) : bandeau fixe tout en haut, présent même sans « Premiers pas » ; ceux-ci,
+	# tant qu'ils existent, se posent dessous (une seule constante à changer pour les en retirer).
+	if Frise.visible(app.model):
+		var frise_h := Frise.frise_h()
+		Frise.frise(page, app, Rect2(0, y, largeur, frise_h))
+		y += frise_h + GAP * .5
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
@@ -168,6 +175,10 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var cal_min := tete_h() + entete_tableau() + 3.0 * pas_calendrier() + 6.0
 	var stats := meilleurs(app.model)
 	var class_h := minf(classement_h(clubs), hc - cal_min - GAP)
+	# La frise de la saison prend deux lignes de hauteur en haut de page : le classement garde toute la ligue, c'est le calendrier
+	# qui cède ses lignes (une au moins) avant que le moindre club ne disparaisse sans « … +N ».
+	if class_h < classement_h(clubs):
+		class_h = minf(classement_h(clubs), hc - (tete_h() + entete_tableau() + pas_calendrier() + 6.0) - GAP)
 	var reste := hc - class_h - GAP
 	var stats_h := 0.0
 	if not stats.is_empty():
