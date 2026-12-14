@@ -24,7 +24,7 @@ const REPERES := {
 	"juste": {"signe": "◆", "mot": "Juste", "mots": "justes", "couleur": Charte.OR},
 	"couvert": {"signe": "●", "mot": "Couvert", "mots": "couverts", "couleur": VERT},
 }
-const MOTIFS := {"fin": "FIN", "retraite": "RETRAITE", "vente": "VENDU"}
+const MOTIFS := {"fin": "FIN", "retraite": "RETRAITE", "vente": "VENDU", "libre": "PRÉ-CONTRAT"}
 
 
 ## Corps complet pour la projection `p` ; `model` : modèle du jeu (portraits, lettres de note).
@@ -45,7 +45,12 @@ static func construire(p: Dictionary, model: Dictionary) -> Control:
 	var montres := {}
 	for poste: Variant in bandes:
 		if poste is Dictionary: rangee.add_child(_bande(poste, p, index, model, bandes.size(), montres))
-	var aussi := _aussi(p, index, montres, int(p.get("autres", 0)))
+	var montres_ids := {}
+	for b: Variant in bandes: montres_ids[str((b as Dictionary).id)] = true
+	var caches: Array = []
+	for q: Variant in p.get("postes", []):
+		if q is Dictionary and str(q.repere) != "couvert" and not montres_ids.has(str(q.id)): caches.append(q)
+	var aussi := _aussi(p, index, montres, caches)
 	if aussi != null: corps.add_child(aussi)
 	# Ni bulle ni infobulle au survol (consigne de Léo) : rien de ce corps n'en porte.
 	for c: Node in corps.find_children("*", "Control", true, false): (c as Control).tooltip_text = ""
@@ -138,27 +143,21 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 	colonnes.add_theme_constant_override("separation", 6)
 	colonnes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pile.add_child(colonnes)
-	# Colonnes montrées : ce qui part, ce qui reste, ce qui arrive, puis les places à trouver. Si la bande est trop étroite,
-	# les restants en trop passent dans une puce « +n » (les trous et les départs ne sont jamais cachés).
+	# Colonnes montrées : les mouvements du poste d'abord (départs, arrivées et retours), puis les jeunes qui le couvrent et les
+	# joueurs qui restent tant qu'il y a de la place. Un mouvement qui ne tient pas dans sa bande n'est PAS marqué montré : il est
+	# nommé dans « Aussi », donc compté une fois (jamais de « +n » de joueurs cachés dans une bande).
 	var cap := maxi(3, int((LARGEUR / float(maxi(1, nombre)) - 28.0 - 10.0 * float(nombre - 1) / float(maxi(1, nombre))) / (COLONNE + 6.0)))
 	var items: Array = []
 	for d: Variant in poste.get("partent", []): items.append({"id": str(d.id), "etat": "part", "motif": str(d.motif), "nom": str(d.nom)})
-	for id: Variant in poste.get("restent", []): items.append({"id": str(id), "etat": "reste"})
 	var sources := {}
 	for a: Variant in p.get("arrivants", []):
 		if a is Dictionary: sources[str(a.id)] = str(a.get("source", ""))
 	for id: Variant in poste.get("arrivent", []): items.append({"id": str(id), "etat": "arrive", "source": str(sources.get(str(id), ""))})
 	for id: Variant in poste.get("jeunes", []): items.append({"id": str(id), "etat": "jeune"})
+	for id: Variant in poste.get("restent", []): items.append({"id": str(id), "etat": "reste"})
 	var manque := int(poste.get("manque", 0))
-	var place := cap - manque
-	var caches := 0
-	var gardes: Array = []
-	# Priorité à garder : départs, arrivées et jeunes, puis les restants.
-	for etat: String in ["part", "arrive", "jeune", "reste"]:
-		for it: Dictionary in items:
-			if str(it.etat) != etat: continue
-			if gardes.size() < place - (1 if items.size() > place else 0): gardes.append(it)
-			else: caches += 1
+	var place := maxi(1, cap - manque)
+	var gardes: Array = items.slice(0, place)
 	gardes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return ["part", "reste", "arrive", "jeune"].find(str(a.etat)) < ["part", "reste", "arrive", "jeune"].find(str(b.etat)))
 	var numeros: Array = poste.get("numeros", [])
 	for it: Dictionary in gardes:
@@ -166,8 +165,7 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 		var inconnu: Dictionary = (p.get("joueurs", {}) as Dictionary).get(str(it.id), {}) if p.get("joueurs") is Dictionary else {}
 		var nom := str(joueur.get("name", inconnu.get("nom", it.get("nom", ""))))
 		colonnes.add_child(_colonne(joueur, nom, it, numeros, model, str(poste.id)))
-		montres[str(it.id)] = true
-	if caches > 0: colonnes.add_child(_puce_plus(caches, str(poste.id)))
+		if str(it.etat) in ["part", "arrive"]: montres[str(it.id)] = true
 	for k in manque: colonnes.add_child(_trou(str(poste.id), k))
 	return carte
 
@@ -315,35 +313,28 @@ static func _trou(poste_id: String, k: int) -> Control:
 	return col
 
 
-static func _puce_plus(n: int, poste_id: String) -> Control:
-	var col := VBoxContainer.new()
-	col.name = "EffectifJuilletPlus_" + poste_id
-	col.custom_minimum_size = Vector2(56, 0)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var rond := CenterContainer.new()
-	rond.custom_minimum_size = Vector2(56, VISAGE)
-	rond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(rond)
-	rond.add_child(_label("+%d" % n, 24, Charte.IVOIRE_2, Charte.TITRE_EXTRA))
-	return col
+## « Aussi » : les mouvements (départs, arrivées, retours) qui ne sont pas dans une bande, nommés un à un ; « +n autres » = exactement
+## ceux qui ne tiennent pas (départs et arrivées confondus : chaque mouvement est compté une seule fois, dans une bande ou ici).
+## Les jeunes du centre ne sont pas des mouvements du total : ils n'y figurent pas. Puis les postes à surveiller que les bandes
+## n'ont pas la place de montrer, nommés avec leur repère.
+const MAX_NOMS := 4
 
-
-## « Aussi » : les autres départs et arrivées (hors des bandes), nommés un à un ; « +n » = exactement ceux qui ne tiennent pas.
-## Les jeunes du centre qui couvrent un poste ne sont pas des arrivants (ils ne sont pas dans le total) : ils n'y figurent pas.
-static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, autres_postes: int) -> Control:
+static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, postes_caches: Array) -> Control:
 	var reste: Array = []
 	for d: Variant in p.get("partants", []):
 		if d is Dictionary and not montres.has(str(d.id)): reste.append({"id": str(d.id), "nom": str(d.nom), "mot": str(MOTIFS.get(str(d.motif), "PART")).capitalize(), "couleur": Charte.PERTE, "parti": true})
 	for a: Variant in p.get("arrivants", []):
 		if a is Dictionary and not montres.has(str(a.id)): reste.append({"id": str(a.id), "nom": str(a.nom), "mot": "Retour" if str(a.source) == "pret" else "Arrive", "couleur": VERT, "parti": false})
-	if reste.is_empty() and autres_postes <= 0: return null
+	if reste.is_empty() and postes_caches.is_empty(): return null
 	var ligne := HBoxContainer.new()
 	ligne.name = "EffectifJuilletAussi"
 	ligne.add_theme_constant_override("separation", 10)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(_label("AUSSI", 15, Charte.IVOIRE_3, Charte.TITRE_GRAS))
-	for it: Dictionary in reste.slice(0, 4):
+	for rang in mini(MAX_NOMS, reste.size()):
+		var it: Dictionary = reste[rang]
 		var h := HBoxContainer.new()
+		h.name = "EffectifJuilletAussiMouvement_%d" % rang
 		h.add_theme_constant_override("separation", 6)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var joueur: Dictionary = index.get(str(it.id), {})
@@ -355,6 +346,8 @@ static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, autres
 		pilule.add_child(_label(str(it.mot), 15, it.couleur, Charte.TITRE_GRAS))
 		h.add_child(pilule)
 		ligne.add_child(h)
-	if reste.size() > 4: ligne.add_child(_label("+%d" % (reste.size() - 4), 17, Charte.IVOIRE_2, Charte.TEXTE, "EffectifJuilletAussiPlus"))
-	if autres_postes > 0: ligne.add_child(_label("+ %d poste%s" % [autres_postes, "s" if autres_postes > 1 else ""], 17, Charte.IVOIRE_2, Charte.TEXTE, "EffectifJuilletAutresPostes"))
+	if reste.size() > MAX_NOMS: ligne.add_child(_label("+%d autres" % (reste.size() - MAX_NOMS), 17, Charte.IVOIRE_2, Charte.TEXTE, "EffectifJuilletAussiPlus"))
+	for q: Dictionary in postes_caches:
+		var r: Dictionary = REPERES[str(q.repere)]
+		ligne.add_child(_label("%s %s" % [r.signe, str(q.nom)], 17, r.couleur, Charte.TEXTE, "EffectifJuilletPosteCache_" + str(q.id)))
 	return ligne

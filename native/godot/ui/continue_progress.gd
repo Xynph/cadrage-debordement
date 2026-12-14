@@ -114,6 +114,9 @@ var _lien_juillet := Button.new()
 var _fil_corps: Control
 var _corps_juillet := VBoxContainer.new()
 var _juillet := false
+## Palier de l'alerte « Effectif au 1er juillet » réellement montrée à l'arrivée (fenêtre ouverte) : confirmé au moteur à l'appui suivant
+## sur Continuer (stops.alerteVue) ; -1 sinon. Une fenêtre fermée pendant l'avance ne la compte jamais.
+var alerte_vue_palier := -1
 var _affiche_pied: Control
 var _halt_texte := Label.new()
 var _halt_touche := Label.new()
@@ -733,6 +736,7 @@ func _ouvrir(cible: Dictionary) -> void:
 
 ## Fin de l'avance : motif d'arrêt (libellé, détail), puis effacement. `model` : modèle rendu à l'arrêt (courriers).
 func finish(info: Dictionary, model: Dictionary = {}) -> void:
+	alerte_vue_palier = -1
 	running = false
 	stopping = false
 	_verdict_on = true
@@ -789,6 +793,7 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	call_deferred("_layout")
 	# Arrêt de l'effectif : la fenêtre reste jusqu'à « Plus tard » (focus d'ouverture), « Après le 1er juillet → » ou la croix.
 	if _juillet:
+		alerte_vue_palier = int(stop.get("palier", -1))
 		halt_button.grab_focus.call_deferred()
 		return
 	_closing.start(VERDICT_SECONDS if _motion else VERDICT_SECONDS + 0.6)

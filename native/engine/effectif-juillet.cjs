@@ -5,7 +5,7 @@
 //   lire     : lecture dans la VM (fonction sans fermeture, injectée telle quelle dans SIGNAL_SOURCE de continuer.cjs) ;
 //   projeter : calcul pur (Node) sur ce que `lire` rend ;
 //   paliers  : 6 puis 2 semaines avant. Une alerte est DUE tant qu'un palier échu n'a pas été vu (marque `S.alerteEffectif`
-//              écrite par le worker quand l'arrêt est effectivement montré, enregistrée avec la carrière) : un autre
+//              écrite par le worker quand l'interface confirme l'avoir MONTRÉE (stops.alerteVue), enregistrée avec la carrière) : un autre
 //              motif le même jour, une partie fermée puis rouverte ou un « +1 j » ne la perdent pas ; une fois montrée
 //              elle ne revient pas (« Plus tard » fait taire jusqu'au rappel). Sans marque (carrière d'avant), rien n'a
 //              été vu : la carrière s'ouvre à l'identique et l'alerte vient à son heure.
@@ -31,16 +31,17 @@ function lire(s, today, cfg, deps) {
   if (!club || !Array.isArray(club.players)) return null;
   const nums = p => { let n = []; try { n = deps.niveaux(p) || []; } catch (e) { n = []; } const r = []; n.forEach((v, i) => { if (v >= cfg.niveauMin) r.push(i + 1); }); return r; };
   const mouv = (() => { try { return deps.mouvements() || []; } catch (e) { return []; } })();
-  const partent = new Set(mouv.filter(x => x.de === s.club).map(x => String(x.playerId)));
+  const partent = new Map(mouv.filter(x => x.de === s.club).map(x => [String(x.playerId), x.type === 'precontrat' ? 'libre' : 'vente']));
   const venus = mouv.filter(x => x.vers === s.club);
   const vue = p => ({ id: String(p.id), nom: String(p.name || ''), pos: String(p.pos || ''), age: Number.isFinite(p.age) ? p.age : null, nums: nums(p), note: Number.isFinite(p.rating) ? p.rating : null });
   const joueurs = club.players.map(p => {
     const nego = !!(p.renewal && p.renewal.negotiation && p.renewal.negotiation.status === 'counter');
     const fin = Number.isFinite(p.contractEnd) ? p.contractEnd : null;
     const retraite = !!(p.dev && Number.isFinite(p.dev.retireAge) && Number.isFinite(p.age) && p.age + 1 >= p.dev.retireAge);
-    const vente = !!(p.sale && p.sale.pending) || partent.has(String(p.id));
+    // Départ conclu : vendu (accord de vente) ou parti libre (pré-contrat signé avec un autre club : aucune vente).
+    const conclu = partent.get(String(p.id)) || ((p.sale && p.sale.pending) ? 'vente' : null);
     const finContrat = fin !== null && fin <= s.season && !nego;
-    return { ...vue(p), fin, motif: retraite ? 'retraite' : vente ? 'vente' : finContrat ? 'fin' : null, nego: nego && fin !== null && fin <= s.season };
+    return { ...vue(p), fin, motif: retraite ? 'retraite' : conclu ? conclu : finContrat ? 'fin' : null, nego: nego && fin !== null && fin <= s.season };
   });
   // Joueurs prêtés à un autre club (prets-pros.cjs) : ils ne sont plus dans l'effectif, ils reviennent à la bascule.
   const prets = ((s.pretsPros && s.pretsPros.prets) || []).filter(x => x.de === s.club && x.saison === s.season && (x.statut === 'en-cours' || x.statut === 'rappele'));
@@ -65,11 +66,12 @@ function projeter(donnees, regles = REGLES) {
   const { joueurs, arrivees, espoirs } = donnees;
   // Prêtés : pas dans l'effectif d'aujourd'hui, de retour à la bascule (sauf fin de contrat ou retraite).
   const presents = joueurs.filter(j => !j.pret);
-  const partants = joueurs.filter(j => j.motif);
+  // Un prêté dont le contrat finit ne quitte pas l'effectif d'aujourd'hui (il n'y est pas) : ni départ listé, ni retour.
+  const partants = joueurs.filter(j => j.motif && !j.pret);
   const restants = joueurs.filter(j => !j.motif);
   const sur = (liste, numeros) => liste.filter(x => x.nums.some(n => numeros.includes(n)));
   const postes = regles.postes.map(g => {
-    const effectif = sur(joueurs, g.numeros), partent = effectif.filter(j => j.motif), restent = effectif.filter(j => !j.motif && !j.pret);
+    const effectif = sur(joueurs, g.numeros), partent = effectif.filter(j => j.motif && !j.pret), restent = effectif.filter(j => !j.motif && !j.pret);
     const venus = sur(arrivees, g.numeros).concat(effectif.filter(j => !j.motif && j.pret));
     const rang = [...restent, ...venus].sort((a, b) => (b.note ?? -1) - (a.note ?? -1) || (a.id < b.id ? -1 : 1));
     // Un jeune est prêt s'il passe devant les titulaires de rang trois fois le nombre de maillots (profondeur du poste).
@@ -114,7 +116,7 @@ function du(donnees, regles = REGLES) {
   return echus.some(p => !vus.includes(p)) ? Math.min(...echus) : null;
 }
 
-// Texte évalué dans la VM par le worker quand l'arrêt est effectivement montré : tous les paliers échus (jusqu'à celui
+// Texte évalué dans la VM par le worker quand l'interface confirme avoir montré l'alerte : tous les paliers échus (jusqu'à celui
 // montré) sont vus. Écrit dans `S.alerteEffectif`, enregistré avec la carrière ; une nouvelle saison repart de zéro.
 const marquerVM = (palier, regles = REGLES) => `(function(){const e=S.alerteEffectif&&S.alerteEffectif.saison===S.season&&Array.isArray(S.alerteEffectif.vus)?S.alerteEffectif:(S.alerteEffectif={saison:S.season,vus:[]});for(const p of ${JSON.stringify(regles.paliers)})if(p>=${Number(palier)}&&!e.vus.includes(p))e.vus.push(p);return true;})()`;
 

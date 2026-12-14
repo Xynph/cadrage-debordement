@@ -179,8 +179,10 @@ const SIGNAL_SOURCE = `(function(){
 
 function options(payload = {}) {
   const stops = payload.stops ?? {};
-  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
+  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme', 'alerteVue'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
     throw Error('Réglages d’arrêt invalides.');
+  // Alerte « Effectif au 1er juillet » réellement montrée au joueur (l'interface le confirme à l'appui suivant sur Continuer) : palier vu.
+  if (stops.alerteVue !== undefined && !EJ.REGLES.paliers.includes(stops.alerteVue)) throw Error('Réglages d’arrêt invalides.');
   const rythme = stops.rythme ?? RYTHME_DEFAUT;
   if (!RYTHMES.includes(rythme)) throw Error('Rythme d’avancée inconnu.');
   const messages = stops.messages ?? 'importants', blessures = stops.blessures ?? 'titulaires';
@@ -188,7 +190,7 @@ function options(payload = {}) {
   // Arrêts facultatifs ignorés (outils, essais, réglage avancé) : jamais un arrêt obligatoire.
   const ignorer = stops.ignorer ?? [];
   if (!Array.isArray(ignorer) || ignorer.length > 20 || ignorer.some(k => !STOPS[k] || STOPS[k].mandatory)) throw Error('Arrêt obligatoire ou inconnu : il ne peut pas être ignoré.');
-  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}) }, rythme);
+  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}), ...(stops.alerteVue !== undefined ? { alerteVue: stops.alerteVue } : {}) }, rythme);
 }
 // Rythme d'avancée appliqué aux réglages d'arrêt. Équilibré : tels quels (aucune clé en plus : même résultat qu'avant
 // le réglage). Express : tous les arrêts facultatifs ignorés (le courrier à réponse reste, voir informatifs) et plus

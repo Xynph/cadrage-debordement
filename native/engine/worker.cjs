@@ -2384,11 +2384,12 @@ function createBridge(options={}){
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
    try{const signal=advanceSignal();model.meta.continuePlan=packs.projectLate(continuer.plan(signal,repriseDate(),continueIgnore));model.meta.decisionsDue=signal?.decisions||[];mark('prochain_arret');}catch{delete model.meta.continuePlan;delete model.meta.decisionsDue;}
   }
-  // Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : marquée vue au moment où l'arrêt est montré (jamais avant : un arrêt
-  // resté en file puis perdu à la fermeture de la partie reste dû). Écrite avant l'enregistrement de l'avance.
+  // Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : marquée vue seulement quand l'interface confirme l'avoir montrée
+  // (stops.alerteVue, à l'appui suivant sur Continuer) : une fenêtre fermée pendant l'avance, un arrêt resté en file puis perdu à
+  // la fermeture de la partie ne comptent pas, l'alerte reste due. Écrite au début de l'avance, avant tout enregistrement.
   const marquerAlerteEffectif=stop=>{if(stop&&stop.type==='effectif_juillet'&&Number.isFinite(stop.palier))try{run(effectifJuillet.marquerVM(stop.palier));}catch{/* marque facultative : l'alerte reviendrait */}};
   function finishAdvance(id,session,stop){
-   stateEpoch++;marquerAlerteEffectif(stop);
+   stateEpoch++;
    try{
     const model=snapshotRaw({command:'advance_day',payload:{fromDate:session.lastFrom}});mark('projection');
     // Mode journal : chaque jour est déjà noté ; la sauvegarde complète n'a lieu qu'à la fin de l'avance, si la
@@ -2438,6 +2439,7 @@ function createBridge(options={}){
    try{
     if(closed)throw Error('Le moteur est fermé.');
     opts=continuer.validate(request.payload??{});
+    if(opts.alerteVue!==undefined)marquerAlerteEffectif({type:'effectif_juillet',palier:opts.alerteVue});
     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
    }catch(error){advanceSession=null;return {id:Number.isSafeInteger(id)||typeof id==='string'?id:null,ok:false,model:closed?null:snapshot(),error:error.message};}
    const started=performance.now(),session=advanceSession;advanceSession=null;continueIgnore=opts.ignorer;
@@ -2452,7 +2454,6 @@ function createBridge(options={}){
    if(!session&&!queued)infoQueue=null;
    if(queued){
     if(!infoQueue.stops.length)infoQueue=null;
-    marquerAlerteEffectif(queued);
     const model=snapshotRaw();if(horloge.valide(queued.heure)&&model.meta.calendarToday)horlogeCourante={date:model.meta.calendarToday,heure:queued.heure};
     model.meta.advanceUntilEvent=packs.projectLate({days:0,from:opts.fromDate,to:model.meta.calendarToday??null,stop:queued,queued:infoQueue?.stops.length||0});
     continuePlan(model);return {id,ok:true,model:projectKnowledge(model)};

@@ -101,7 +101,7 @@ test('Projection : un joueur prêté revient à la bascule, hors du total d’au
   assert.deepEqual(r.total, { aujourdhui: 1, juillet: 2 }, 'le prêté est de retour (+1), celui dont le contrat finit ne revient pas');
   assert.deepEqual(r.arrivants.map(x => [x.id, x.source]), [['x1', 'pret']]);
   assert.equal(r.postes.find(p => p.id === 'arriere').couverture, 1);
-  assert.deepEqual(r.partants.map(x => x.id), ['x2']);
+  assert.deepEqual(r.partants.map(x => x.id), [], 'le prêté dont le contrat finit n’est pas un départ de l’effectif d’aujourd’hui');
 });
 
 test('Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, une fois par palier', () => {
@@ -230,6 +230,38 @@ test('Monde : carrière rechargée, signaux réels : l’arrêt sort au passage 
       assert.equal(C.arrets(signal('2027-06-16'), signal('2027-06-17'), opts()).stop.palier, 14, 'rappel à 2 semaines tant que le trou reste');
     } finally { jeu.fermer(); }
   } finally { fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+test('Nombres : chaque mouvement compté une fois, total d’aujourd’hui − départs + arrivants = total de juillet (prêtés compris)', () => {
+  const joueurs = [];
+  for (let i = 0; i < 30; i++) joueurs.push(j('p' + i, 'Centre', [12, 13], { motif: i < 12 ? ['fin', 'retraite', 'vente', 'libre'][i % 4] : null }));
+  joueurs.push(j('l1', 'Arrière', [15], { pret: true }), j('l2', 'Arrière', [15], { pret: true, motif: 'fin' }), j('l3', 'Arrière', [15], { pret: true, motif: 'retraite' }));
+  const arrivees = [j('a1', 'Ailier', [11, 14]), j('a2', 'Ailier', [11, 14])];
+  const r = EJ.projeter(donnees(joueurs, arrivees));
+  assert.equal(r.total.aujourdhui, 30, 'les prêtés ne sont pas dans l’effectif d’aujourd’hui');
+  assert.equal(r.partants.length, 12, 'un prêté en fin de contrat ou à la retraite n’est pas un départ de l’effectif d’aujourd’hui');
+  assert.deepEqual(r.arrivants.map(x => [x.id, x.source]), [['a1', 'transfert'], ['a2', 'transfert'], ['l1', 'pret']]);
+  assert.equal(r.total.juillet, r.total.aujourdhui - r.partants.length + r.arrivants.length, 'le total se vérifie : 30 − 12 + 3');
+  assert.equal(r.total.juillet, 21);
+  assert.deepEqual([...new Set(r.partants.map(x => x.motif))].sort(), ['fin', 'libre', 'retraite', 'vente'], 'pré-contrat = parti libre, jamais « vendu »');
+});
+
+test('Départ conclu : « vente » pour un accord de vente, « libre » pour un pré-contrat signé avec un autre club', () => {
+  const club = { players: [{ id: 'v', name: 'V', pos: 'Centre', age: 27, rating: 70, contractEnd: 5 }, { id: 'f', name: 'F', pos: 'Centre', age: 27, rating: 70, contractEnd: 5 }, { id: 'k', name: 'K', pos: 'Centre', age: 27, rating: 70, contractEnd: 5 }] };
+  const deps = { mouvements: () => [{ playerId: 'v', de: 0, vers: 9, type: 'vente' }, { playerId: 'f', de: 0, vers: 9, type: 'precontrat' }], niveaux: () => [], tous: () => null };
+  const lu = EJ.lire({ clubs: [club], club: 0, season: 1, phase: 'league' }, '2027-05-20', EJ.REGLES, deps);
+  const motif = id => lu.joueurs.find(x => x.id === id).motif;
+  assert.equal(motif('v'), 'vente');
+  assert.equal(motif('f'), 'libre');
+  assert.equal(motif('k'), null);
+});
+
+test('Confirmation de l’interface : stops.alerteVue accepte un palier connu et lui seul', () => {
+  assert.equal(C.validate({ fromDate: '2027-05-20', stops: { alerteVue: 42 } }).alerteVue, 42);
+  assert.equal(C.validate({ fromDate: '2027-05-20', stops: { alerteVue: 14, rythme: 'express' } }).alerteVue, 14);
+  assert.equal(C.validate({ fromDate: '2027-05-20' }).alerteVue, undefined);
+  assert.throws(() => C.validate({ fromDate: '2027-05-20', stops: { alerteVue: 7 } }), /invalides/);
+  assert.throws(() => C.validate({ fromDate: '2027-05-20', stops: { alerteVue: '42' } }), /invalides/);
 });
 
 test('Sélectionneur seul (aucun club) ou saison finie : aucune lecture, donc aucun arrêt', () => {

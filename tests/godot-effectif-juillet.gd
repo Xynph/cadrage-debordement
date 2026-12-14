@@ -113,6 +113,42 @@ func etendue(fenetre: Control, cle: String) -> void:
 	var pied := vivant(fenetre.card, "ContinueProgressFooter")
 	if corps != null and pied != null: check(corps.get_global_rect().end.y <= pied.get_global_rect().position.y + 1.0, "%s : le corps ne passe pas sous le pied (%.0f > %.0f)" % [cle, corps.get_global_rect().end.y, pied.get_global_rect().position.y])
 
+## Beaucoup de départs : ce que le joueur lit (visages de mouvement dans les bandes, mouvements nommés dans « Aussi », « +n autres »)
+## s'additionne exactement aux mouvements réels (départs + arrivants), chacun compté une seule fois.
+func controler_nombres() -> void:
+	var departs: Array = []
+	var bandes: Array = []
+	var motifs := ["fin", "retraite", "vente", "libre"]
+	for poste in 4:
+		var partent: Array = []
+		for k in 6:
+			var j := joueur(poste * 6 + k)
+			var d := {"id": j.id, "nom": j.nom, "pos": "x", "motif": motifs[(poste + k) % 4]}
+			departs.append(d)
+			partent.append({"id": j.id, "nom": j.nom, "motif": d.motif})
+		bandes.append({"id": "poste%d" % poste, "nom": "Poste %d" % poste, "sigle": "P", "numeros": [1 + poste], "titulaires": 1, "repere": "trou", "couverture": 0, "manque": 1, "partent": partent, "restent": [], "arrivent": [], "jeunes": []})
+	# Un départ de plus que les bandes ne montrent, sans bande (autre poste), et des arrivées hors des bandes.
+	for k in 9:
+		var j := joueur(24 + k)
+		departs.append({"id": j.id, "nom": j.nom, "pos": "x", "motif": "fin"})
+	var arrivants: Array = []
+	for k in 5: arrivants.append({"id": joueur(34 + k).id, "nom": joueur(34 + k).nom, "pos": "x", "source": "pret" if k == 0 else "transfert"})
+	var postes: Array = bandes.duplicate()
+	postes.append({"id": "centre", "nom": "Centre", "sigle": "C", "repere": "juste"})
+	var p := {"total": {"aujourdhui": 40, "juillet": 40 - departs.size() + arrivants.size()}, "trous": 4, "justes": 1, "partants": departs, "arrivants": arrivants, "bandes": bandes, "postes": postes, "joueurs": {}}
+	var corps: Control = load("res://ui/effectif_juillet_corps.gd").construire(p, app.model)
+	var mots := ["FIN", "RETRAITE", "VENDU", "PRÉ-CONTRAT", "ARRIVE", "RETOUR"]
+	var visages := corps.find_children("EffectifJuilletMot", "Label", true, false).filter(func(l: Node): return (l as Label).text in mots).size()
+	var nommes := corps.find_children("EffectifJuilletAussiMouvement_*", "HBoxContainer", true, false).size()
+	var plus := 0
+	var etiquette := corps.find_child("EffectifJuilletAussiPlus", true, false)
+	if etiquette != null: plus = int((etiquette as Label).text.get_slice(" ", 0).trim_prefix("+"))
+	var reels := departs.size() + arrivants.size()
+	check(visages + nommes + plus == reels, "Nombres : %d visages de mouvement + %d nommés + %d « autres » = %d mouvements réels" % [visages, nommes, plus, reels])
+	check(int(p.total.juillet) == int(p.total.aujourdhui) - departs.size() + arrivants.size(), "Nombres : le total affiché se vérifie (40 − %d + %d)" % [departs.size(), arrivants.size()])
+	check(corps.find_child("EffectifJuilletPosteCache_centre", true, false) != null, "Nombres : le poste juste sans bande est nommé (Centre)")
+	corps.queue_free()
+
 func run() -> void:
 	create_timer(300.0).timeout.connect(func():
 		check(false, "Blocage : test non terminé en 300 s")
@@ -178,6 +214,22 @@ func run() -> void:
 		check(fenetre.close_button.get_node(fenetre.close_button.focus_next) == fenetre.halt_button, "%s : Tab : croix → Plus tard" % cle)
 		fenetre.dismiss()
 		await settle(4)
+	# Confirmation au moteur : seulement quand la fenêtre est réellement ouverte à l'arrivée. Fermée pendant l'avance (croix, Échap,
+	# clic sur une ligne du fil), rien n'est confirmé : l'alerte reste due côté moteur.
+	fenetre.begin({"date": jour, "model": app.model}, false)
+	fenetre.finish({"to": jour, "stop": arret}, app.model)
+	await settle(8)
+	check(fenetre.alerte_vue_palier == 42, "Alerte montrée : palier 42 à confirmer au moteur (%d)" % fenetre.alerte_vue_palier)
+	var charge: Dictionary = load("res://main_moteur.gd").continue_payload(app, jour)
+	check(charge.stops.get("alerteVue", -1) == 42, "Alerte montrée : confirmée dans l'appui suivant sur Continuer (stops.alerteVue)")
+	fenetre.dismiss()
+	fenetre.begin({"date": jour, "model": app.model}, false)
+	fenetre.request_stop()
+	fenetre.finish({"to": jour, "stop": arret}, app.model)
+	await settle(8)
+	check(not fenetre.visible and fenetre.alerte_vue_palier == -1, "Fenêtre fermée pendant l'avance : rien à confirmer (%d)" % fenetre.alerte_vue_palier)
+	check(not load("res://main_moteur.gd").continue_payload(app, jour).stops.has("alerteVue"), "Fenêtre fermée : aucune confirmation envoyée, l'alerte reste due")
+	controler_nombres()
 	# Échap = « Plus tard » : la fenêtre se ferme.
 	await resolution(Vector2i(1280, 720))
 	fenetre.begin({"date": jour, "model": app.model}, false)
