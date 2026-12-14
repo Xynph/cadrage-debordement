@@ -433,6 +433,26 @@ func jeu() -> void:
 	check(not fin_id.is_empty() and texte_de(ligne(fin_id), "PlanJuilletStatutSecond") == "PROLONGATION VOULUE", "Choix « Prolonger » du récap : la ligne dit « %s »" % texte_de(ligne(fin_id), "PlanJuilletStatutSecond"))
 	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(voulue.total.juillet)) + "+", "Choix du récap : le total est un plancher « + » (%s)" % texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet"))
 	lisible("1280×720, choix du récap")
+	# Lecture en échec : un seul appel, puis « Réessayer » (jamais une demande en boucle). La réponse en échec d'une lecture pure
+	# ne doit pas effacer la marque de demande.
+	app.remove_meta("plan_juillet")
+	app.model.erase("effectifJuillet")
+	app.set_meta("plan_juillet_demande", Juillet.instant(app))
+	var appels_avant: int = (app.bridge.sent_commands as Array).count("effectif_juillet")
+	app.bridge.last_response_ok = false
+	app.last_command = "effectif_juillet"
+	load("res://main_moteur.gd").receive(app, app.model, false)
+	await settle(14)
+	check(app.has_meta("plan_juillet_demande") and app.get_meta("plan_juillet_demande") == Juillet.instant(app), "Lecture en échec : la marque de demande est gardée")
+	app._render(false)
+	await settle(20)
+	check(not app.waiting and (app.bridge.sent_commands as Array).count("effectif_juillet") == appels_avant, "Lecture en échec : aucun nouvel appel au moteur, malgré les rendus (%d appels de plus)" % ((app.bridge.sent_commands as Array).count("effectif_juillet") - appels_avant))
+	check(found("PlanJuilletReessayer") != null, "Lecture en échec : « Réessayer » est visible")
+	var essai := found("PlanJuilletReessayer")
+	if essai != null:
+		await cliquer(essai)
+		await settle(10)
+		check((app.bridge.sent_commands as Array).count("effectif_juillet") == appels_avant + 1, "« Réessayer » : un seul appel de plus (%d)" % ((app.bridge.sent_commands as Array).count("effectif_juillet") - appels_avant))
 	# Lien de l'alerte : « Après le 1er juillet → » ouvre ce mode.
 	app.management_ui.roster[Plan.CLE_MODE] = 0
 	app.management_ui.roster[Plan.CLE_SAISON] = 0

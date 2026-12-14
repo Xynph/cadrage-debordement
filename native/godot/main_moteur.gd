@@ -37,8 +37,9 @@ const READ_ONLY_COMMANDS := ["prets_sheet", "effectif_juillet", "club_sheet", "m
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var receive_us := Time.get_ticks_usec()
 	# Planificateur › « Après le 1er juillet » : sa projection n'est valable que tant qu'aucune commande n'a changé la carrière
-	# (délégation du directeur sportif, choix du récap, prolongation, vente…). Seule une lecture pure la garde.
-	if not (m.bridge.last_response_ok and m.last_command in READ_ONLY_COMMANDS):
+	# (délégation du directeur sportif, choix du récap, prolongation, vente…). Seule une lecture pure la garde, réussie ou non : une lecture en
+	# échec ne doit pas effacer la marque de demande (sinon la page redemande en boucle au lieu d'offrir « Réessayer »).
+	if not m.last_command in READ_ONLY_COMMANDS:
 		m.remove_meta("plan_juillet")
 		m.remove_meta("plan_juillet_demande")
 	# Une lecture moteur sans changement d'état (fiche club) ne périme pas les lecteurs suspendus.
