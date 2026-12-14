@@ -31,11 +31,21 @@ test('Marché : un jeune jamais recruté sort après une saison entière, sauf s
         etoile:faire('t-etoile','academy',2),        // ancienne étoile du Recrutement : reste
         discussion:faire('t-discussion','academy',2),// négociation en cours : reste
         precontrat:faire('t-precontrat','academy',2),// pré-contrat : reste
+        rapport:faire('t-rapport','academy',2),      // rapport du recruteur : reste
+        observation:faire('t-observation','academy',2), // observation payée en cours : reste
+        courrier:faire('t-courrier','academy',2),    // cité par le courrier du club : reste
         sorti2:faire('t-sorti2','academy',2),        // second jeune sans lien : sort
       };
       S.listeSuivi={version:1,entries:[{id:'t-epingle',nom:'x',cat:'jeunes',ep:true,since:[2,10],snap:{club:null,fin:null,bl:0,lib:true,parti:false},mv:null}]};
       S.manager.watch=['t-etoile'];
-      S.economy.talks['t-discussion']={};
+      // Formes réelles : négociation (clé saison:semaine:type:joueur, vue dans dist/economy.js), rapport (recherche-ciblee.cjs),
+      // observation (player-knowledge.cjs), courrier (club-mail.cjs : S.clubMail.mails[].player).
+      globalThis.__avant=JSON.stringify([S.economy.talks,S.manager.reports,S.playerKnowledge,S.clubMail]);
+      S.economy.talks['3:10:recruit:t-discussion']={id:'t-discussion',kind:'recruit',week:S.economy.week,attempts:1,years:2,salary:900,status:'counter'};
+      S.manager.reports=[{id:'report-9',mission:'mission-1',playerId:'t-rapport',name:'x',pos:'Centre',family:2,age:22,note:60,potential:65}].concat(S.manager.reports||[]);
+      S.playerKnowledge={...(S.playerKnowledge||{version:1,records:[]}),jobs:[{id:'observation-9',playerId:'t-observation',remaining:1,status:'active',season:3,week:10,club:S.club,completedSeason:null,completedWeek:null,workCycles:1,sourceScoutId:null,sourceScoutLevel:null}]};
+      S.clubMail=S.clubMail||{version:1,seq:0,mails:[]};
+      S.clubMail.mails=S.clubMail.mails.concat([{id:'mail-t',type:'recrutement',date:'2027-01-10',f:0,vars:{},player:'t-courrier'}]);
       S.calendrierMutations.preContrats=(S.calendrierMutations.preContrats||[]).concat([{id:'pre-t',playerId:'t-precontrat'}]);
       S.market=aiRosterMarketPool([]);
     })()`);
@@ -45,14 +55,17 @@ test('Marché : un jeune jamais recruté sort après une saison entière, sauf s
     run('aiRosterTrimFreeAgents()');
     run('S.season=__saison;S.aiRoster.population.history=S.aiRoster.population.history.filter(r=>r.season<=__saison)');
     for (const liste of [marche(), libres()]) {
-      for (const reste of ['t-recent', 't-signe', 't-libere', 't-epingle', 't-etoile', 't-discussion', 't-precontrat']) assert.ok(liste.includes(reste), reste + ' doit rester');
+      for (const reste of ['t-recent', 't-signe', 't-libere', 't-epingle', 't-etoile', 't-discussion', 't-precontrat', 't-rapport', 't-observation', 't-courrier']) assert.ok(liste.includes(reste), reste + ' doit rester');
       for (const part of ['t-ancien', 't-sorti2']) assert.ok(!liste.includes(part), part + ' doit sortir');
     }
     // Aucune référence orpheline : le marché reste cohérent avec les libres, et la carrière (sans nos joueurs d'essai,
     // dont la saison fictive ne passe pas la validation) reste lisible et se projette.
     assert.deepEqual(marche().filter(id => !libres().includes(id)), []);
     run(`S.economy.freeAgents=S.economy.freeAgents.filter(p=>!p.id.startsWith('t-'));S.market=S.market.filter(p=>!p.id.startsWith('t-'));
-      S.listeSuivi=undefined;delete S.listeSuivi;S.manager.watch=[];delete S.economy.talks['t-discussion'];
+      S.listeSuivi=undefined;delete S.listeSuivi;S.manager.watch=[];
+      [S.economy.talks,S.manager.reports,S.playerKnowledge,S.clubMail]=JSON.parse(__avant);
+      for(const k of ['playerKnowledge','clubMail'])if(S[k]===null)delete S[k];
+      if(S.manager.reports===null)delete S.manager.reports;
       S.calendrierMutations.preContrats=S.calendrierMutations.preContrats.filter(x=>x.id!=='pre-t')`);
     assert.equal(run('!!parseSaveDocument(JSON.stringify(createSaveDocument()))'), true);
     // Une carrière déjà commencée : le modèle de l'interface se projette sans erreur après le départ.
