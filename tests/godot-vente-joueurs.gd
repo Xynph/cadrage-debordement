@@ -206,6 +206,7 @@ func executer() -> void:
 		verifier(noeud(panneau, "PlayerSaleReason") == null, "aucune phrase explicative de blocage sous l'état de vente (règle : pas de phrase à l'écran)")
 		verifier((noeud(panneau, "PlayerSaleToggle") as Button).disabled, "« Disponibilité » grisé pour une recrue (ni vente ni prêt)")
 		sans_chevauchement(panneau, ["PlayerSaleStatus", "PlayerSaleReason", "PlayerSaleToggle", "PlayerSaleOffers"], "fiche recrue")
+	await capturer("vente-fiche-recrue.png")
 	app.selected_player = str(attendu.enAttente)
 	app._render(); await poser(16)
 	panneau = noeud(app, "PlayerSalePanel") as Control
@@ -266,6 +267,8 @@ func executer() -> void:
 	var rouverte := noeud(app, "PlayerSales") as AcceptDialog
 	var page_courrier := str(app.management_ui.get("recrutement_page", {}).get("kind", ""))
 	verifier((rouverte == null or not rouverte.visible) and page_courrier in ["affaires", "offre_recue"] and noeud(app, "RecrutementSubpage_offres") == null, "le lien ouvre le flux des affaires (%s)" % page_courrier)
+	app._navigate("Composition"); await poser(20)
+	await capturer("vente-composition.png")
 
 	print("VENTE ", JSON.stringify({"controles": controles, "failures": echecs, "offres": n_offres}))
 	app.closing = true
