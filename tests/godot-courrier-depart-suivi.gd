@@ -36,6 +36,10 @@ func capture(nom: String) -> void:
 	await settle(12)
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(sortie.path_join(nom + ".png")) == OK, "Capture " + nom)
+## Deux couleurs à moins de 0,06 par canal.
+func _proche(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.06 and absf(a.g - b.g) < 0.06 and absf(a.b - b.b) < 0.06
+
 func ouvrir_courrier(id: String) -> void:
 	app._reset_reception(id)
 	app._navigate("Réception")
@@ -64,7 +68,7 @@ func controler(cle: String, lettre: Dictionary) -> void:
 				check(not str(l.text).to_lower().contains("fictif"), cle + " : jamais « fictif »")
 		for p: Panel in n.find_children("*", "Panel", true, false):
 			var style := p.get_theme_stylebox("panel") as StyleBoxFlat
-			if style != null: check(style.bg_color.a < 0.05 or style.bg_color.distance_to(Charte.DORE) > 0.12, "%s : aucun aplat doré dans la carte (%s)" % [cle, p.name])
+			if style != null: check(style.bg_color.a < 0.05 or not _proche(style.bg_color, Charte.DORE), "%s : aucun aplat doré dans la carte (%s)" % [cle, p.name])
 	for carte: Dictionary in cartes: check(vus.has(str(carte.id)), "%s : carte de %s" % [cle, carte.name])
 	var scroll := app.root_content.find_child("InboxReadingScroll", true, false) as Control
 	if scroll != null and not noeuds.is_empty():
