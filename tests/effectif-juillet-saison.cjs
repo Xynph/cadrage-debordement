@@ -1,17 +1,19 @@
 'use strict';
 // Alerte « Effectif au 1er juillet » jouée à « Continuer » sur une saison réelle (calendrier journalier, carrière Monde
-// `world-champ`), avec un TROU : sonde jetable posée avant la 1re journée (les joueurs capables de tenir l'arrière finissent
-// leur contrat à la fin de la saison, les jeunes du centre qui peuvent le tenir sont retirés). Trois parcours de la même
-// carrière :
+// `world-champ`, club 102), avec un TROU. Sonde jetable posée le 1er mai (avant le premier palier) : les joueurs capables de
+// tenir l'arrière (maillot 15, Confirmé ou Naturel) finissent leur contrat à la fin de la saison et les jeunes du centre qui
+// le tiennent sont retirés. (Posée au départ, le jeu prolonge ces joueurs en cours de saison : le trou disparaît seul.)
+// La saison est jouée une fois jusqu'au 1er mai (étape « prépare », la plus longue), puis trois parcours repartent de ce
+// point jusqu'au 2 juillet :
 //   A. arrêts par défaut : l'arrêt « Effectif au 1er juillet » tombe une fois à 6 semaines (20/05), une fois au rappel
 //      de 2 semaines (17/06) tant que le trou reste, jamais deux fois le même jour ni en boucle ; « Plus tard » est le
 //      geste du joueur qui relance « Continuer » sans rien changer (aucune commande moteur : l'arrêt ne garde aucune
 //      mémoire) ;
-//   B. mêmes jours avec les arrêts d'info ignorés (réglage « info » ignoré) : l'état de la carrière (empreinte de S) et la
-//      graine du hasard au 02/07, après la bascule, sont identiques à A : l'arrêt ne touche ni la date, ni l'économie, ni
-//      l'aléa ;
+//   B. mêmes jours avec les arrêts d'info ignorés : l'état de la carrière (empreinte de S) et la graine du hasard au 02/07,
+//      après la bascule, sont identiques à A : l'arrêt ne touche ni la date, ni l'économie, ni l'aléa ;
 //   C. le manager comble le trou au premier arrêt (prolongation des joueurs en fin de contrat) : le rappel ne vient pas.
-// Lourd (une saison par parcours, ~15 min chacun) : EFFECTIF_JUILLET_SAISON=1 (créneau lourd, ou à la demande).
+// Lourd (une saison) : EFFECTIF_JUILLET_SAISON=1 (créneau lourd, ou à la demande). Les étapes s'enchaînent dans l'ordre
+// du fichier ; EFFECTIF_JUILLET_SORTIE = dossier du point du 1er mai et des empreintes.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -24,10 +26,11 @@ const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 const ACTIF = process.env.EFFECTIF_JUILLET_SAISON === '1';
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 const jours = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
-const REPERE = '2027-07-02';
+const POINT = '2027-05-01', REPERE = '2027-07-02';
+const SORTIE = process.env.EFFECTIF_JUILLET_SORTIE || path.join(os.tmpdir(), 'rl27-juillet-sortie');
 const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false });
 
-// Sonde : plus personne ne tient l'arrière (maillot 15, Confirmé ou Naturel) au 1er juillet.
+// Sonde : plus personne ne tient l'arrière au 1er juillet ; rend les identifiants des joueurs en fin de contrat.
 const TROU = `(function(){
   const c=S.clubs[S.club],tient=p=>{const n=CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p));return n[14]>=3;};
   const partants=c.players.filter(tient);
@@ -35,71 +38,93 @@ const TROU = `(function(){
   S.development.academy=S.development.academy.filter(p=>!tient(p));
   return JSON.stringify(partants.map(p=>String(p.id)));
 })()`;
-const COMBLER = ids => `(function(){const ids=new Set(${JSON.stringify(ids)});for(const p of S.clubs[S.club].players)if(ids.has(String(p.id)))p.contractEnd=S.season+2;})()`;
+// Le jeu prolonge de lui-même les joueurs en dernière année de contrat (constaté : 3 des 4 joueurs en fin de contrat du point du
+// 1er mai étaient prolongés le 20 mai) : le trou est donc rendu durable par la retraite, que rien ne prolonge. Posée au départ
+// de chaque parcours (jeu identique pour A, B et C).
+const RETRAITE = ids => `(function(){const ids=new Set(${JSON.stringify(ids)});for(const p of S.clubs[S.club].players)if(ids.has(String(p.id))&&p.dev){p.contractEnd=S.season;p.dev.retireAge=p.age+1;}})()`;
+const COMBLER = ids => `(function(){const ids=new Set(${JSON.stringify(ids)});for(const p of S.clubs[S.club].players)if(ids.has(String(p.id))){p.contractEnd=S.season+2;if(p.dev)p.dev.retireAge=p.age+4;}})()`;
 
-function creer() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-juillet-saison-'));
-  const jeu = ouvrir(dir);
-  let partants;
-  try {
-    jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
-    partants = JSON.parse(jeu.bridge.vm.run(TROU));
-    jeu.call('save');
-  } finally { jeu.bridge.close(); }
-  return { dir, partants };
+// Joue à « Continuer » (matchs délégués, scènes refermées) jusqu'à `jusqua` ; `surArret(stop, date)` à chaque arrêt.
+function jouer(jeu, m, { jusqua, ignorer = [], surArret = () => {}, repere = null }) {
+  const arrets = [];
+  let empreinte = null;
+  for (let i = 0; i < 1500; i++) {
+    m = jeu.regler(m);
+    if (repere && m.meta.calendarToday === repere && !empreinte) empreinte = { etat: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed(), date: m.meta.calendarToday };
+    if (m.meta.calendarToday >= jusqua) break;
+    if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
+    if (m.live) { m = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call)); continue; }
+    const r = jeu.brut('advance_until_event', { fromDate: m.meta.calendarToday, maxDays: Math.min(120, jours(m.meta.calendarToday, jusqua)), stops: { messages: 'aucun', ignorer } });
+    if (!r.ok) {
+      if (jeu.bridge.vm.run('S.phase') === 'ended') break;
+      assert.fail('Continuer refusé le ' + m.meta.calendarToday + ' : ' + r.error);
+    }
+    m = r.model;
+    const a = m.meta.advanceUntilEvent;
+    if (process.env.EFFECTIF_JUILLET_TRACE) process.stderr.write(i + ' ' + m.meta.calendarToday + ' ' + a.days + 'j ' + a.stop.kind + ' ' + (a.stop.type || '') + '\n');
+    if (a.stop.kind !== 'limite') { arrets.push([m.meta.calendarToday, a.stop.kind, a.stop.type || null, a.stop.detail]); surArret(a.stop, m.meta.calendarToday); }
+    if (a.stop.kind === 'blocage') {
+      if (/terminée/.test(a.stop.detail || '')) break;
+      assert.fail('blocage : ' + JSON.stringify(a.stop));
+    }
+    const scene = jeu.bridge.vm.run('S.sceneInvitations?.activeId||null');
+    if (scene) m = jeu.call('scene_invitation_close', { id: scene, dismiss: true });
+  }
+  return { m, arrets, empreinte };
 }
 
-function parcours({ dir: origine, partants }, { ignorer = [], combler = false } = {}) {
+const POINT_DIR = () => path.join(SORTIE, 'point-mai');
+const ecrire = (nom, r) => { fs.mkdirSync(SORTIE, { recursive: true }); fs.writeFileSync(path.join(SORTIE, nom + '.json'), JSON.stringify(r)); };
+const lire = nom => JSON.parse(fs.readFileSync(path.join(SORTIE, nom + '.json'), 'utf8'));
+// EFFECTIF_JUILLET_ETAPE = prepare | A | B | C | AB : une seule étape (sans elle, toutes, dans l'ordre du fichier).
+const ETAPE = process.env.EFFECTIF_JUILLET_ETAPE || '';
+const options = nom => ({ skip: (!ACTIF && 'EFFECTIF_JUILLET_SAISON=1 requis (une saison)') || (ETAPE && ETAPE !== nom && 'autre étape demandée'), timeout: 7200000 });
+
+test('Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé', options('prepare'), () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-juillet-saison-'));
-  fs.cpSync(origine, dir, { recursive: true });
-  fs.rmSync(path.join(dir, 'PrototypeGodot', 'profil.lock'), { force: true });
   const jeu = ouvrir(dir);
-  const arrets = [], juillet = [];
-  let empreinte = null;
   try {
-    let m = jeu.regler(jeu.call('snapshot'));
+    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'premiers-clubs' }));
     for (const decision of m.clubLife?.reprise?.due || []) m = jeu.call('reprise_decide', { decision, option: 'equilibre' });
-    for (let i = 0; i < 1500; i++) {
-      m = jeu.regler(m);
-      if (m.meta.calendarToday === REPERE && !empreinte) empreinte = { etat: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed(), date: m.meta.calendarToday };
-      if (m.meta.calendarToday >= REPERE) break;
-      if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
-      if (m.live) { m = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call)); continue; }
-      const borne = m.meta.calendarToday < REPERE ? { maxDays: Math.min(120, jours(m.meta.calendarToday, REPERE)) } : {};
-      const r = jeu.brut('advance_until_event', { fromDate: m.meta.calendarToday, ...borne, stops: { messages: 'aucun', ignorer } });
-      if (!r.ok) {
-        if (jeu.bridge.vm.run('S.phase') === 'ended') break;
-        assert.fail('Continuer refusé le ' + m.meta.calendarToday + ' : ' + r.error);
-      }
-      m = r.model;
-      const a = m.meta.advanceUntilEvent;
-      if (a.stop.kind !== 'limite') arrets.push([m.meta.calendarToday, a.stop.kind, a.stop.type || null, a.stop.detail]);
-      if (a.stop.type === 'effectif_juillet') {
-        const s = a.stop;
-        juillet.push({ date: m.meta.calendarToday, palier: s.palier, trous: s.projection.trous, total: s.projection.total, bandes: s.projection.bandes.map(b => [b.id, b.repere, b.manque]) });
-        if (combler) jeu.bridge.vm.run(COMBLER(partants));
-      }
-      if (a.stop.kind === 'blocage') {
-        if (/terminée/.test(a.stop.detail || '')) break;
-        assert.fail('blocage : ' + JSON.stringify(a.stop));
-      }
-      const scene = jeu.bridge.vm.run('S.sceneInvitations?.activeId||null');
-      if (scene) m = jeu.call('scene_invitation_close', { id: scene, dismiss: true });
-    }
-    return { arrets, juillet, empreinte, date: m.meta.calendarToday };
+    ({ m } = jouer(jeu, m, { jusqua: POINT, ignorer: ['info'] }));
+    assert.equal(m.meta.calendarToday, POINT, 'point du 1er mai atteint');
+    const partants = JSON.parse(jeu.bridge.vm.run(TROU));
+    console.log('Trou posé le', POINT, ':', partants.length, 'joueur(s) qui tenaient l’arrière');
+    assert.ok(partants.length >= 1, 'sonde : des joueurs tiennent l’arrière');
+    jeu.call('save');
+    jeu.bridge.close();
+    fs.rmSync(POINT_DIR(), { recursive: true, force: true });
+    fs.mkdirSync(SORTIE, { recursive: true });
+    fs.cpSync(dir, POINT_DIR(), { recursive: true });
+    fs.rmSync(path.join(POINT_DIR(), 'PrototypeGodot', 'profil.lock'), { force: true });
+    ecrire('partants', partants);
+  } finally { try { jeu.fermer(); } catch (e) { /* déjà fermé */ } fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Repart du point du 1er mai.
+function depuis({ ignorer = [], combler = false } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-juillet-saison-'));
+  fs.cpSync(POINT_DIR(), dir, { recursive: true });
+  const partants = lire('partants');
+  const jeu = ouvrir(dir);
+  const juillet = [];
+  try {
+    const m = jeu.regler(jeu.call('snapshot'));
+    assert.equal(m.meta.calendarToday, POINT, 'repart du 1er mai');
+    jeu.bridge.vm.run(RETRAITE(partants));
+    const surArret = (s, date) => {
+      if (s.type !== 'effectif_juillet') return;
+      juillet.push({ date, palier: s.palier, trous: s.projection.trous, total: s.projection.total, bandes: s.projection.bandes.map(b => [b.id, b.repere, b.manque]) });
+      if (combler) jeu.bridge.vm.run(COMBLER(partants));
+    };
+    const r = jouer(jeu, m, { jusqua: REPERE, ignorer, surArret, repere: REPERE });
+    return { ...r, m: undefined, juillet, date: r.m.meta.calendarToday };
   } finally { jeu.fermer(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
-const SORTIE = process.env.EFFECTIF_JUILLET_SORTIE || path.join(os.tmpdir(), 'rl27-juillet-sortie');
-const garder = (nom, r) => { fs.mkdirSync(SORTIE, { recursive: true }); fs.writeFileSync(path.join(SORTIE, nom + '.json'), JSON.stringify(r)); };
-const lire = nom => JSON.parse(fs.readFileSync(path.join(SORTIE, nom + '.json'), 'utf8'));
-const options = { skip: !ACTIF && 'EFFECTIF_JUILLET_SAISON=1 requis (une saison par parcours)', timeout: 7200000 };
-function avecOrigine(fn) { const origine = creer(); try { return fn(origine); } finally { fs.rmSync(origine.dir, { recursive: true, force: true }); } }
-
-test('Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois', options, () => avecOrigine(origine => {
-  assert.ok(origine.partants.length >= 1, 'sonde : des joueurs tiennent l’arrière');
-  const a = parcours(origine);
-  garder('A', a);
+test('Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois', options('A'), () => {
+  const a = depuis();
+  ecrire('A', a);
   console.log('A', JSON.stringify(a.juillet), 'date finale', a.date);
   assert.deepEqual(a.juillet.map(x => [x.palier, x.date]), [[42, '2027-05-20'], [14, '2027-06-17']], 'un arrêt à 6 semaines, un rappel à 2 semaines, pas d’autre');
   assert.ok(a.juillet.every(x => x.trous >= 1), 'toujours avec un trou');
@@ -107,22 +132,22 @@ test('Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines 
   const parJour = {};
   for (const x of a.arrets.filter(x => x[2] === 'effectif_juillet')) parJour[x[0]] = (parJour[x[0]] || 0) + 1;
   for (const [d, n] of Object.entries(parJour)) assert.equal(n, 1, d + ' : ' + n + ' arrêts de l’effectif le même jour');
-}));
+});
 
-test('Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif', options, () => avecOrigine(origine => {
-  const b = parcours(origine, { ignorer: ['info'] });
-  garder('B', b);
+test('Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif', options('B'), () => {
+  const b = depuis({ ignorer: ['info'] });
+  ecrire('B', b);
   assert.equal(b.juillet.length, 0, 'arrêts d’info ignorés : aucun arrêt de l’effectif');
-}));
+});
 
-test('Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel', options, () => avecOrigine(origine => {
-  const c = parcours(origine, { combler: true });
-  garder('C', c);
+test('Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel', options('C'), () => {
+  const c = depuis({ combler: true });
+  ecrire('C', c);
   console.log('C', JSON.stringify(c.juillet));
   assert.deepEqual(c.juillet.map(x => x.palier), [42], 'trou comblé au premier arrêt : pas de rappel');
-}));
+});
 
-test('Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt', { skip: !ACTIF && 'EFFECTIF_JUILLET_SAISON=1 requis' }, () => {
+test('Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt', options('AB'), () => {
   const a = lire('A'), b = lire('B');
   assert.ok(a.empreinte && b.empreinte, 'repère du 02/07 atteint dans les deux parcours');
   assert.equal(b.empreinte.etat, a.empreinte.etat, 'état de la carrière au 02/07 identique avec ou sans l’arrêt');
