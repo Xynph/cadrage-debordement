@@ -1,0 +1,31 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Liste de suivi, A : onglet dédié</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-nav="suivi" data-crumb="Alder Fen XV &nbsp;/&nbsp; <b>Suivi</b>" data-pied="Y Suivre / retirer">
+<main>
+ <div style="display:flex;align-items:flex-start;gap:10px">
+  <div><div class="titre" style="font-size:22px">Suivi</div><div class="sous"><span id="nb"></span></div></div>
+  <div class="tuiles" style="margin-left:auto"><div class="tuile"><small>Joueurs suivis</small><b>12 <em>/ 60</em></b></div><div class="tuile"><small>Observés</small><b>8</b></div><div class="tuile"><small>Offres en cours</small><b>2</b></div><div class="tuile"><small>Contrats finissant</small><b>3</b></div></div>
+ </div>
+ <div class="onglets" style="margin-top:8px"><a class="on">Tous 12</a><a>Cibles 5</a><a>Jeunes 3</a><a>À vendre 2</a><a>Adversaires 2</a></div>
+ <div class="bandeau" style="margin-top:4px">
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:nowrap">
+   <span class="pil" style="width:150px;height:24px;color:var(--gris-vert);font-weight:500;justify-content:flex-start;background:var(--panneau3)">Rechercher…</span>
+   <span class="pil on">✓ Tous les postes</span><span class="pil">Avants</span><span class="pil">Demis</span><span class="pil">Trois-quarts</span>
+   <span style="margin-left:auto" class="pil garde"><b>Recherches gardées</b> <span class="c">3</span></span><span class="btn">Colonnes</span>
+  </div>
+ </div>
+ <div class="tab" style="margin-top:6px">
+  <div class="th" id="th" style="grid-template-columns:20px 220px 116px 130px 36px 44px 86px 54px 1fr 70px"><span></span><span class="tri foc" style="justify-self:start">JOUEUR ▲</span><span>POSTE</span><span>CLUB</span><span class="num">ÂGE</span><span style="text-align:center">NIV.</span><span>CATÉGORIE</span><span>CONTRAT</span><span>DERNIER MOUVEMENT</span><span style="text-align:right">ACTION</span></div>
+  <div id="rows"></div>
+ </div>
+ <div class="pan" style="margin-top:8px;display:flex;align-items:center;gap:14px;padding:8px 14px">
+  <div style="flex:1"><div class="faint" style="font:700 11px 'Barlow Condensed';letter-spacing:.7px">CALLUM REITH SÉLECTIONNÉ</div><div class="bc" style="font:800 16px 'Barlow Condensed';text-transform:uppercase">Callum Reith</div><div class="muted" style="font-size:11px">Demi d’ouverture · 21 ans · Harrow Vale</div></div>
+  <span class="btn prim">Approcher le joueur</span><span class="btn">Observer · 5 k€</span><span class="btn">Fiche</span><span class="btn">Changer de catégorie</span><span class="btn">Retirer du suivi</span>
+ </div>
+</main>
+<script src="shell.js"></script>
+<script>
+const J=JOUEURS;document.getElementById('nb').textContent=J.length+' joueurs';
+const mv=t=>t==='rouge'?'rouge':t==='or'?'or':'vert';
+document.getElementById('rows').innerHTML=J.map((j,i)=>'<div class="tr'+(i==0?' sel foc':'')+'" style="grid-template-columns:20px 220px 116px 130px 36px 44px 86px 54px 1fr 70px"><span>'+etoile(1)+'</span>'+ligneJ(j)+'<span>'+j.p+'</span><span class="muted">'+j.c+'</span><span class="num">'+j.a+'</span><span style="text-align:center">'+note(j.niv)+'</span><span><span class="tag g">'+j.cat+'</span></span><span class="muted">'+j.ct+'</span><span class="'+mv(j.t)+'">'+j.m+'</span><span style="text-align:right;font-weight:700;font-size:11px">Fiche</span></div>').join('');
+</script></body></html>
