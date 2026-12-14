@@ -60,8 +60,15 @@ static func convoque(app: Control, joueur: Dictionary, demander: bool = true) ->
 ## Prêté : sa ligne de la fiche du club d'accueil (commande de lecture `club_sheet`, demandée par `completer` à
 ## l'affichage) apporte contrat, salaire, statistiques de la saison et identité ; le prêt garde ses chiffres.
 static func pret_complet(app: Control, joueur: Dictionary) -> Dictionary:
-	var ligne: Dictionary = Commune.adverse(app, str(joueur.get("id", ""))).get("joueur", {})
-	if ligne.is_empty(): return joueur
+	var club := int(float(str(joueur.get("clubId", -1))))
+	if club < 0: return joueur
+	var fiche: Dictionary = load("res://ui/immersive08/club_sheet_canvas.gd").cached(app, club)
+	var ligne: Dictionary = {}
+	for candidat: Variant in fiche.get("squad", []):
+		if candidat is Dictionary and str(candidat.get("id", "")) == str(joueur.get("id", "")): ligne = candidat
+	if ligne.is_empty():
+		load("res://ui/immersive08/club_sheet_canvas.gd").request(app, club)
+		return joueur
 	var copie := joueur.duplicate()
 	for cle: String in ["contractEnd", "salary", "starts", "benchEntries", "matches", "average", "tries", "tackles", "metres", "playerOfMatch", "playerFacts", "heightCm", "weightKg"]:
 		if ligne.has(cle): copie[cle] = ligne[cle]
