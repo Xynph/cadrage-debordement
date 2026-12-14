@@ -42,6 +42,9 @@
   Main rouge : le corriger avant toute autre fusion.
 - Expliquer chaque phase en une phrase, rendre le résultat, le lien de PR et
   la prochaine étape. Messages courts.
+- **Un chantier par conversation** (règle de base de Léo, 14/12/2026) : chaque
+  chantier part dans sa propre conversation ; les corrections demandées par la
+  relecture restent dans la même.
 - **Fin de conversation** (règle de base de Léo, rappelée le 14/12/2026) : une
   conversation ou un agent qui a fini son travail supprime ses propres fichiers
   et dossiers devenus inutiles (worktrees fusionnés ou propres et poussés,
