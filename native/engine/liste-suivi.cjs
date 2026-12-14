@@ -129,8 +129,10 @@ function factory(){
   if(partis.length){
    // Une seule lettre pour tous ceux qui partent au même relevé. Sans date de courrier valable, ils restent (relevé suivant).
    const courrier=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubMail'):null;
-   const ecrit=s.national?.role?.club===false||(courrier&&typeof courrier.deposerDeparts==='function'&&courrier.deposerDeparts(s,partis.map(e=>carte(e,s))));
-   if(ecrit){oublier(s,partis.map(e=>e.id));change=true;}
+   // Faux : pas encore de date de courrier, les joueurs restent suivis. Sans courrier possible (sélection seule, cadence
+   // hebdomadaire d'avant), ils sortent sans lettre : jamais de ligne fantôme.
+   const ecrit=s.national?.role?.club===false||!courrier||typeof courrier.deposerDeparts!=='function'?null:courrier.deposerDeparts(s,partis.map(e=>carte(e,s)));
+   if(ecrit!==false){oublier(s,partis.map(e=>e.id));change=true;}
   }
   return change;
  }

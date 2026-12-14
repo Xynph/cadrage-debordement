@@ -1740,9 +1740,10 @@ const MAX_CARTES_DEPART = 60;
 
   // Lettre du responsable du recrutement quand des joueurs suivis quittent le circuit (liste-suivi.cjs) : une seule lettre,
   // une carte par joueur (portrait, poste, âge, Niveau du staff relevés avant leur départ). Vrai si la lettre est écrite
-  // ou déjà écrite ; faux sans date de courrier (les joueurs restent suivis jusqu'au relevé suivant).
+  // ou déjà écrite ; faux sans date de courrier (les joueurs restent suivis jusqu'au relevé suivant) ; null quand cette
+  // carrière n'a pas de courrier du club (cadence hebdomadaire d'avant) : le joueur sort alors sans lettre.
   function deposerDeparts(s, cartes) {
-    if (!TYPES.depart_suivi || !world(s) || !Array.isArray(cartes) || !cartes.length) return false;
+    if (!TYPES.depart_suivi || !world(s) || !Array.isArray(cartes) || !cartes.length) return null;
     const d = todayOf(s), st = ensure(s);
     if (!date(d)) return false;
     const liste = cartes.slice(0, MAX_CARTES_DEPART), key = 'depart_suivi:' + d + ':' + (hash(liste.map(c => c.id).join('|')) >>> 0);

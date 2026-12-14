@@ -285,7 +285,6 @@ static func carte_partant(message: Dictionary, carte: Dictionary, largeur: float
 	var droite := largeur - 150.0
 	var nom_label := _etiquette(bloc, str(carte.get("name", "")), 34, C.IVORY, 800, "InboxDepartNom")
 	nom_label.add_theme_font_override("font", C.Charte.TITRE_FICHE)
-	nom_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var ligne1: float = C.Charte.TITRE_FICHE.get_height(nom_label.get_theme_font_size("font_size")) / C.density
 	var role := _etiquette(bloc, " · ".join(morceaux), 20, C.MUTED, 600, "InboxDepartRole")
 	var ligne2 := _dim(role).y / C.density
@@ -295,13 +294,14 @@ static func carte_partant(message: Dictionary, carte: Dictionary, largeur: float
 	D.place(fond, Rect2(0, 0, largeur, CARTE_PARTANT))
 	D.place(visage, Rect2(20, (CARTE_PARTANT - 88.0) / 2.0, 88, 88))
 	nom_label.position = Vector2(C.px(x0), C.px(haut))
-	nom_label.size.x = C.px(droite - x0)
 	role.position = Vector2(C.px(x0), C.px(haut + ligne1 + 6.0))
 	var milieu := CARTE_PARTANT / 2.0
-	D.text(bloc, droite - 40, milieu - 40, "NIVEAU", 17, C.MUTED, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(bloc, droite + 25, milieu - 14, "NIVEAU", 17, C.MUTED, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
 	var note: Dictionary = Notation.lettre_champ(joueur, "rating", false)
-	var pastille := Notation.pastille_note(bloc, droite + 25 - Notation.largeur_note(note, 52) / 2.0, milieu + 8, note, 52, "InboxDepartNote")
+	var pastille := Notation.pastille_note(bloc, droite + 25 - Notation.largeur_note(note, 52) / 2.0, milieu + 24, note, 52, "InboxDepartNote")
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Aucune bulle au survol : ni sur les textes posés par D.text, ni sur le portrait (qui porte le nom du joueur).
+	for enfant: Node in bloc.find_children("*", "Control", true, false): (enfant as Control).tooltip_text = ""
 	return bloc
 
 

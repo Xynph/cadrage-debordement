@@ -44,6 +44,13 @@ func ouvrir_courrier(id: String) -> void:
 	app._reset_reception(id)
 	app._navigate("Réception")
 	await settle(25)
+	# Portraits chargés à la demande : on attend que chaque visage de carte ait sa texture (4 s au plus).
+	var until := Time.get_ticks_msec() + 4000
+	while Time.get_ticks_msec() < until:
+		var sans: Array = app.root_content.find_children("InboxDepartVisage", "Control", true, false).filter(func(v: Node) -> bool:
+			return not (v.get_children().any(func(e: Node) -> bool: return e is TextureRect and (e as TextureRect).texture != null)))
+		if sans.is_empty(): break
+		await settle(5)
 
 ## Une carte par joueur : dans la fenêtre, une seule note, pas de bulle, pas de potentiel, texte ≥ 11 px, aucun aplat doré.
 func controler(cle: String, lettre: Dictionary) -> void:
@@ -60,7 +67,8 @@ func controler(cle: String, lettre: Dictionary) -> void:
 		check(n.find_children("InboxDepartNom", "Label", true, false).size() == 1 and n.find_children("InboxDepartRole", "Label", true, false).size() == 1, cle + " : nom, poste et âge")
 		check(n.find_children("*", "Button", true, false).is_empty(), cle + " : aucun lien ni bouton dans la carte")
 		for c: Control in n.find_children("*", "Control", true, false):
-			check(c.tooltip_text.is_empty(), "%s : pas de bulle (%s)" % [cle, c.name])
+			# Une infobulle ne s'affiche que sur un contrôle qui reçoit la souris : ici aucun (le chargeur de portrait en pose une après coup).
+			check(c.tooltip_text.is_empty() or c.mouse_filter == Control.MOUSE_FILTER_IGNORE, "%s : pas de bulle (%s)" % [cle, c.name])
 			check(c.mouse_filter == Control.MOUSE_FILTER_IGNORE or c is ScrollContainer, "%s : %s sans survol" % [cle, c.name])
 		for l: Label in n.find_children("*", "Label", true, false):
 			if l.is_visible_in_tree() and not str(l.text).is_empty():
@@ -77,7 +85,13 @@ func controler(cle: String, lettre: Dictionary) -> void:
 		var premiere := (noeuds[0] as Control).get_global_rect()
 		check(premiere.position.x >= zone.position.x - 1.0 and premiere.end.x <= zone.end.x + 1.0, "%s : carte dans la colonne de lecture (%s / %s)" % [cle, str(premiere), str(zone)])
 	var texte := app.root_content.find_child("InboxMessageText", true, false) as RichTextLabel
-	check(texte != null and texte.text.split("\n").size() <= 3, cle + " : deux lignes de lettre")
+	var lignes: PackedStringArray = texte.get_parsed_text().split("\n", false) if texte != null else PackedStringArray()
+	# Deux lignes de lettre, puis la signature que la Réception ajoute à tout courrier du club.
+	check(texte != null and lignes.size() == 3 and lignes[2].begins_with("—"), "%s : deux lignes de lettre et la signature (%d : %s)" % [cle, lignes.size(), str(lignes)])
+	check(texte != null and lignes.size() == 3 and not lignes[0].contains("\n") and lignes[0].length() < 160 and lignes[1].length() < 160, cle + " : lignes courtes")
+	for n: Control in noeuds:
+		var nom := n.find_child("InboxDepartNom", true, false) as Label
+		check(nom != null and nom.is_visible_in_tree() and not nom.text.is_empty() and nom.get_global_rect().size.x > 40.0 and n.get_global_rect().encloses(nom.get_global_rect().grow(-1)), "%s : nom du joueur lisible dans sa carte" % cle)
 	check(app.root_content.find_child("InboxPlayerBanner", true, false) == null, cle + " : pas de bandeau de joueur existant")
 
 func run() -> void:
