@@ -1027,7 +1027,7 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 		var c: Array = cases[i]
 		if i > 0: D.rect(bande, Rect2(i * lc, 16, 1, 64), Color(Charte.IVOIRE, .12))
 		T.legende(bande, i * lc + 28, 34, str(c[0]), lc - 40)
-		T.chiffre(bande, i * lc + 28, 76, str(c[1]), c[2], 38, lc - 40).name = str(c[3])
+		T.chiffre(bande, i * lc + 28, 76, str(c[1]), Charte.IVOIRE_2 if str(c[1]) == "—" else c[2], 38, lc - 40).name = str(c[3])
 
 ## Cases du bandeau [légende, texte, couleur, nom du nœud] : fin de contrat, salaire, prime à la signature, demande ouverte.
 ## Un pré-contrat se fait sans indemnité (le calendrier le dit) : le seul argent est la prime, celle du devis (ouvert) ou
@@ -1185,7 +1185,7 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 		if detail.has("salary"): cases.append(["salaire", 1.0])
 		if detail.has("years") or detail.has("premium"): cases.append(["termes", 1.4])
 		if detail.is_empty(): cases.append(["raison", 1.6])
-	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 3.0])
+	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 4.0])
 	cases.append(["poste", 1.9])
 	var forme: Dictionary = load("res://ui/interclub_market_view.gd").forme_recente(p, {})
 	if not est_signe and not forme.is_empty(): cases.append(["forme", 1.1])
@@ -1211,7 +1211,7 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 				if detail.has("years"): xt += T.pastille(rangee, xt, base - 28, "%d saison%s" % [int(detail.years), "s" if int(detail.years) > 1 else ""], Charte.IVOIRE_2, "calendar", "PreContractAnneesSigne") + 10
 				if detail.has("premium"): T.pastille(rangee, xt, base - 28, "Prime ▼ " + G.euros(detail.premium), Pieces.ROUGE, "money", "PreContractPrimePayee")
 			"raison":
-				T.legende(rangee, xc, haut, "Pré-contrat", lc)
+				T.legende(rangee, xc, haut - 14.0, "Pré-contrat", lc)
 				var raison := str(p.get("reason", "")) if est_signe else str(pre.get("reason", ""))
 				# Raison longue : deux lignes coupées aux mots (taille réduite au besoin), jamais de points de suspension.
 				# Le texte occupe la place sous la légende : bas de la rangée fixé avant l'ajustement, hauteur limitée à ce qui reste.
@@ -1219,7 +1219,7 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 				etiquette.name = "PreContractRaison"
 				var bas := zone.size.y - 8.0
 				etiquette.position.y = C.px(bas) - etiquette.size.y
-				D.fit_title(etiquette, lc, bas - (haut + 14.0), 3, 13)
+				D.fit_title(etiquette, lc, bas - (haut + 2.0), 3, 13)
 			"poste":
 				var cellule := D.rect(rangee, Rect2(x, 0, l, zone.size.y), Color.TRANSPARENT)
 				cellule.name = "PreContractAuPoste"
