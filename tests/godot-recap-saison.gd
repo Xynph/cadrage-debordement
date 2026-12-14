@@ -496,7 +496,7 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	if vue == null: return
 	var nb := 7 if variante == "reussie" else 6
 	check(vue.etapes.size() == nb, variante + " : %d écrans (XV sauté sans XV de la saison)" % nb)
-	check(vue.find_child("RecapPrecedent", true, false).disabled, variante + " : Précédent grisé au 1er écran")
+	check(vue.find_child("RecapPrecedent", true, false) == null and vue.find_child("RecapSuivant", true, false) != null, variante + " : la soirée n'a que son « Continuer »")
 	var verdict: Label = vue.find_child("RecapSoireeVerdict", true, false)
 	check(verdict != null and verdict.text == recap.verdict.word.substr(0, 1) + recap.verdict.word.substr(1).to_lower(), variante + " : verdict de la soirée lu dans le moteur")
 	# 2. Les écrans, aux deux tailles : textes entiers, un seul aplat doré, captures.
