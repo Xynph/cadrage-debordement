@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+FAIL: commande worker : new_career
+FAIL: commande worker : export
+SCRIPT ERROR: Invalid access to property or key 'exportText' on a base object of type 'Dictionary'.
+not ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+::error file=tests/godot-immersive-reception.cjs::Godot : ECHEC (1), durée 146 s, limite 900s
