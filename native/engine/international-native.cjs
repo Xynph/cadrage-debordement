@@ -593,6 +593,33 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     write(opened);
   }
 
+  // ------------------------------------------------------------ retour en club du sélectionneur seul (14/12/2026)
+  // Comme dans FM : qui a quitté son club pour la seule sélection postule aux clubs par les candidatures de mobilité
+  // (manager-career.cjs, phase « saison terminée »), sans réglage à faire : elles s'activent d'elles-mêmes.
+  function ouvrirCandidatures() {
+    if (!isNationalOnly()) return;
+    run("if(typeof managerMobilityActive==='function'&&!managerMobilityActive()&&!S.live)try{managerMobilityEnable()}catch(e){}");
+  }
+  // Prise de poste effectuée au passage de saison (managerMobilityOnSeasonStart) : le mandat redevient « double »,
+  // la sélection est gardée (règle applyManagerRole : une prise de poste effective en club est exigée).
+  function reprendreClub() {
+    const profile = read();
+    if (!profile || ancienOffres()) return;
+    const before = role(profile);
+    if (before.club || !before.nation) return;
+    const arrive = run("(()=>{const h=S.managerMobility?.history?.at(-1);return h&&h.arrivalSeason===S.season&&h.toClub===S.club?S.club:null})()");
+    if (!Number.isInteger(arrive)) return;
+    const date = profile.career.date;
+    const next = manager.applyManagerRole(profile.role, { mode: 'dual', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },
+      { supportedNations: teamIds, date, nationalOffer: null, clubOffer: { status: 'completed', clubId: arrive }, activeClubId: arrive, matchInProgress: false });
+    const nom = run('S.clubs[S.club].name');
+    const mail = { id: `national-job/${date}/${profile.role.history.length}/retour-club`, kind: 'international_job', date, title: 'Retour en club',
+      body: 'Tu diriges '+nom+' et tu gardes la sélection de '+teamNames[before.nation]+'.', action: 'international', nation: before.nation };
+    const updated = { ...profile, role: next, mail: append(profile, [mail]) };
+    delete updated.reputationGardee;
+    write(updated);
+  }
+
   // ------------------------------------------------------------ direct de la sélection dirigée (double poste, 11/12/2026)
   // Contrat « bulle » (selection-direct.cjs) : le jour d'un match de la sélection, une fois le match du club du jour
   // validé (ou sans match du club ce jour-là), la rencontre de la sélection devient LA rencontre du jour (model.next) ;
@@ -1132,6 +1159,6 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return out;
   }
 
-  return { directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
+  return { directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;
