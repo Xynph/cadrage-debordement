@@ -563,6 +563,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const today = mode === 'nation' && nation ? rebuildDay(profile) : null;
     const base = today ? rebuiltProfile(profile, today) : profile;
     const at = today ?? date;
+    // Le dernier choix du joueur gagne : une prise de poste en club déjà acceptée est annulée s'il se consacre ensuite à la seule sélection.
+    if (mode === 'nation' && before.club) run("if(typeof managerMobilityActive==='function'&&managerMobilityActive()&&S.managerMobility.pending)managerMobilityCancel()");
     const next = manager.applyManagerRole(base.role,{mode,nation,date:at,fromMode:before.mode,fromNation:before.nation},
       {supportedNations:teamIds,date:at,nationalOffer:offer,matchInProgress:false});
     let detail = 'Tu poursuis ton travail en club.';

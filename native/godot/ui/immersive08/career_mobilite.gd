@@ -703,8 +703,10 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 		if droite < x: break
 		var pas := R.pastille(p, droite, cy + 8, d[1], d[2], d[3], str(d[0]) + "Texte", 21)
 		pas.name = str(d[0]) + "Pastille"
-		var b := R.cliquable(pas, d[5], str(d[0]), str(d[4]))
-		b.custom_minimum_size = Vector2.ZERO
+		# Sélectionneur seul : le classement des clubs lui est fermé, la pastille Réputation n'ouvre rien (pas de porte morte).
+		if not (Selections.nation_only(app.model) and str(d[0]) == "VitrineReputation"):
+			var b := R.cliquable(pas, d[5], str(d[0]), str(d[4]))
+			b.custom_minimum_size = Vector2.ZERO
 		droite -= 8.0
 
 ## Postes ouverts : tous les clubs, triés par affinité ; la liste seule défile.

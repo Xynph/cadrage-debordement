@@ -2116,8 +2116,9 @@ function createBridge(options={}){
       delete ctx.nativeRepriseStart;
      }
      else if(command==='next_season'){run('CDNativeAcademyGroups.afterSeason(S,'+previousAcademyClub+');');national.reprendreClub();}
-     // Sélectionneur seul : les candidatures de club sont toujours ouvertes (activées une fois, sans réglage à faire).
-     national.ouvrirCandidatures();
+     // Sélectionneur seul : les candidatures de club s'activent une fois, sur une commande qui fait avancer la carrière ou
+     // change le mandat (jamais sur un affichage ni une sauvegarde : la carrière ne change pas sans action).
+     if(advancesCareer||command==='national_take_job')national.ouvrirCandidatures();
      if(command==='new_career'||command==='import')national.initialize(seed,command==='new_career'?payload:null);
      // Reprise choisie : le plan de la saison se fige dès que l'avant-saison s'achève (jour suivant, avance).
      run('if(S)CDReprise.sync(S)');

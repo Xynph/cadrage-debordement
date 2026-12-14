@@ -44,6 +44,7 @@ test('sélection seule : postes de club, candidature, prise de poste, jeu avec l
     assert.ok(mc.opportunities.every(o => o.clubId !== ancien), 'le club quitté n’est pas proposé');
     const cible = mc.opportunities.find(o => o.accepted);
     assert.ok(cible, 'au moins un club accepte ce manager');
+    assert.equal(mc.opportunities[0].reputation, vm('S.national.reputationGardee'), 'les clubs jugent la réputation gardée du sélectionneur');
 
     // 3. Candidature, offre, confirmation.
     r = jeu.brut('manager_career_apply', { context: mc.context, clubId: cible.clubId });
@@ -80,5 +81,30 @@ test('sélection seule : postes de club, candidature, prise de poste, jeu avec l
     assert.ok(model.squad.length > 0, 'effectif du nouveau club');
     const avance = jeu.brut('advance_until_event', { fromDate: model.meta.calendarToday });
     assert.ok(avance.ok || /Rendez-vous du club/.test(avance.error), 'le jeu avance, ou réclame un rendez-vous du club : ' + avance.error);
+  } finally { jeu.fermer(); }
+});
+
+test('offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée', { timeout: 1800000 }, () => {
+  const texte = process.env.CD_FIN_SAISON ? require('node:fs').readFileSync(process.env.CD_FIN_SAISON, 'utf8') : (() => {
+    const rapide = ouvrirSaison({ graine: 4242, saison: 1, carriere: { mode: 'world-champ', club: 102, start: 'premiers-clubs' } });
+    try { jouerSaison(rapide.jeu, rapide.model); return rapide.jeu.call('export').meta.exportText; } finally { rapide.jeu.fermer(); }
+  })();
+  const jeu = M.ouvrir({ seed: 4242, testVm: true });
+  const vm = e => jeu.bridge.vm.run(e);
+  try {
+    let model = jeu.regler(jeu.call('import', { text: texte }));
+    model = jeu.regler(jeu.call('manager_career_activate', { context: model.clubLife.managerCareer.context }));
+    let mc = model.clubLife.managerCareer;
+    const cible = mc.opportunities.find(o => o.accepted);
+    model = jeu.regler(jeu.call('manager_career_apply', { context: mc.context, clubId: cible.clubId }));
+    mc = model.clubLife.managerCareer;
+    const offre = mc.applications.find(a => a.clubId === cible.clubId);
+    model = jeu.regler(jeu.call('manager_career_accept', { context: mc.context, offerId: offre.id, confirmed: true }));
+    assert.ok(model.clubLife.managerCareer.pending, 'prise de poste acceptée');
+    const nation = model.international.jobs.find(j => j.status !== 'en_place').nation;
+    model = jeu.regler(jeu.call('national_take_job', { role: 'nation', nation, confirmed: true }));
+    assert.equal(model.international.role, 'nation');
+    assert.equal(vm('S.managerMobility.pending'), null, 'offre acceptée annulée par le choix suivant');
+    assert.equal(vm("S.managerMobility.applications.find(a=>a.id==='" + offre.id + "').status"), 'cancelled');
   } finally { jeu.fermer(); }
 });

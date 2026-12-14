@@ -16,6 +16,9 @@ function managerMobilityRankIds(id){
  return typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)?CDWorldCareer.rows(S,CDWorldCareer.leagueId(S,id)).map(r=>r.clubId):S.franceMode&&typeof CDFranceCompetition!=='undefined'?CDFranceCompetition.ranked(S,CDFranceCompetition.leagueId(S,id)).map(c=>c.id):ranked().map(c=>c.id);
 }
 function managerMobilityProfile(){
+ // Sélectionneur sans club (14/12/2026) : les clubs jugent sa réputation gardée, que les résultats de sa sélection font bouger, non l'ancien club joué sans lui.
+ const gardee=S?.national?.role?.club===false?S.national.reputationGardee:undefined;
+ if(Number.isInteger(gardee))return clamp(gardee,0,100);
  const international=typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S),ids=managerMobilityRankIds(S.club),position=ids.indexOf(S.club)+1,n=S.franceMode||international?ids.length:14;
  return clamp(Math.round(worldClub(S.club).reputation*.6+S.trust*.2+(n+1-position)/n*20),0,100);
 }
