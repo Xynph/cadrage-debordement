@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+FAIL: Fiche du prêté : bouton « Le faire revenir »
+not ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+    FAIL: Fiche du prêté : bouton « Le faire revenir »
+  name: 'AssertionError'
+::error file=tests/godot-prets.cjs::Godot : ECHEC (1), durée 101 s, limite 600s
