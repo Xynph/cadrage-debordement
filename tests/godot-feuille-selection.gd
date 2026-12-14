@@ -94,6 +94,10 @@ func tester() -> void:
 	app.primary_action()
 	for i in 5: await process_frame
 	verifier(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "Continuer ouvre la Feuille de match de la sélection (" + app.route + ")")
+	# Second clic, Feuille déjà ouverte et vide : la première case à remplir s'allume (le bouton n'est pas inerte).
+	app.primary_action()
+	for i in 12: await process_frame
+	verifier(app.route == "Sélections" and app.get_node_or_null("SigneDecision") != null, "« Action à faire » depuis la Feuille vide allume la première case à remplir")
 	# Écran Composition du club pour la sélection : terrain (15 maillots), banc, candidats ; plus aucune liste déroulante.
 	verifier(noeud("ImmersiveTactics") != null and noeud("NationalSheetRelay") != null, "Écran de composition du club ouvert pour la sélection")
 	verifier(noeud("LineupSlot01") != null and noeud("LineupSlot15") != null and noeud("TacticsBench") != null and noeud("TacticsHorsGroupe") != null, "Terrain, banc et liste des joueurs")

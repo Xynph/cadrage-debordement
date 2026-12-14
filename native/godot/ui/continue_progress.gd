@@ -67,6 +67,8 @@ const SERVICE_CATEGORIE := {
 	"competition": "com", "meteo": "com", "formation": "clu", "moments": "clu",
 }
 const TYPES_SELECTION := Semaine.TYPES_SELECTION
+## Arrêts qui gardent leur motif pour le sélectionneur seul : ceux de la sélection ou du jeu, pas ceux du club quitté.
+const MOTIFS_SELECTION := ["international", "match", "limite", "arret", "blocage", "calendrier", "ouverture", "doublon"]
 ## Visage d'un courrier (médical : joueur concerné ou médecin ; joueur qui signe), règle commune avec la Réception et le Bureau.
 const ExpediteurCourrier = preload("res://ui/immersive08/expediteur_courrier.gd")
 
@@ -718,13 +720,15 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	# Option A (Léo, 04/12) : l'arrêt sur un courrier déjà dans le fil ne se répète pas ailleurs ; le courrier passe en
 	# tête, visible sans défiler. Tout autre motif reste affiché.
 	var motif_en_liste := not _mail_arret.is_empty() and _courriers.has(_mail_arret)
+	# Sélectionneur seul : un arrêt qui parle du club quitté (blessé, séance, offre, courrier masqué) n'affiche pas de motif.
+	var motif_du_club := _seul() and not str(stop.get("type", "")) in MOTIFS_SELECTION
 	if motif_en_liste: _filtre = ""
-	title.text = str(stop.get("label", "Avance arrêtée"))
+	title.text = "" if motif_du_club else str(stop.get("label", "Avance arrêtée"))
 	var queued := int(info.get("queued", 0))
-	if queued > 0: title.text += "  +%d" % queued
-	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null else ""
+	if queued > 0 and not motif_du_club: title.text += "  +%d" % queued
+	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null and not motif_du_club else ""
 	detail.visible = not detail.text.is_empty() and not motif_en_liste
-	title.visible = not motif_en_liste
+	title.visible = not motif_en_liste and not motif_du_club
 	_rebuild_messages()
 	for id: String in _courriers.keys(): _deja_montres[id] = true
 	_montres_jour = jour
@@ -800,7 +804,8 @@ func _show_date(iso: String) -> void:
 
 ## Chiffre de Gabi : moral du groupe du modèle ; rien quand le modèle ne le donne pas.
 func _show_gabi() -> void:
-	var valeur := Semaine.moral(_model)
+	# Le moral du modèle est celui du groupe du club : rien pour le sélectionneur seul.
+	var valeur := -1 if _seul() else Semaine.moral(_model)
 	var cle := "%d|%d" % [valeur, _moral_depart]
 	if cle == _gabi_cle: return
 	_gabi_cle = cle
@@ -961,7 +966,7 @@ func _matchs_du_club() -> Array:
 	var own: Variant = _model.get("club", {}).get("id") if _model.get("club") is Dictionary else null
 	var out: Array = []
 	var cal: Variant = _model.get("calendar")
-	if own == null or not cal is Array: return out
+	if own == null or _seul() or not cal is Array: return out
 	for f: Variant in cal:
 		if not f is Dictionary or str(f.get("date", "")).length() < 10: continue
 		var h: Dictionary = f.get("home", {}) if f.get("home") is Dictionary else {}
@@ -1187,7 +1192,7 @@ func _remplir_repos() -> void:
 	var amical := _prochain_amical(officiel)
 	var f := officiel if amical.is_empty() else amical
 	var a := _derniere_nouvelle()
-	if a.is_empty(): a = _affiche_du_club(officiel)
+	if a.is_empty() and not _seul(): a = _affiche_du_club(officiel)
 	var gauche := _colonne_repos()
 	if not f.is_empty(): gauche.add_child(_repos_match(f))
 	var suite := _a_venir(f)

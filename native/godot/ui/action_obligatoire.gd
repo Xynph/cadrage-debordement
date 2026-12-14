@@ -119,7 +119,10 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 	if str(action.ouvrir) == "conference":
 		app._open_press_conference()
 	elif str(action.ouvrir) == "feuille_selection":
+		# Feuille déjà ouverte (sélectionneur seul, feuille vide) : la première case à remplir s'allume, sinon l'appui semblerait mort.
+		var deja_feuille: bool = str(app.route) == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet"
 		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+		if deja_feuille: load("res://ui/signe_decision.gd").signaler_plus_tard(app, _premiere_case_vide(model))
 	elif str(action.ouvrir) == "imprevu":
 		load("res://ui/imprevu_fenetre.gd").ouvrir(app)
 	elif str(action.ouvrir) == "doublon":
@@ -151,6 +154,17 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		ouvrir_courrier(app, str(action.id))
 		if deja: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "InboxReplyBand")
 	return true
+
+## Nom de la première case vide de la feuille de la sélection (LineupSlot01…23 de la composition), sinon le motif de toutes les cases.
+static func _premiere_case_vide(model: Dictionary) -> String:
+	var feuille: Variant = model.get("international", {}).get("feuille") if model.get("international") is Dictionary else null
+	if feuille is Dictionary:
+		var cases: Array = []
+		if feuille.get("lineup") is Array: cases.append_array(feuille.lineup)
+		if feuille.get("reserves") is Array: cases.append_array(feuille.reserves)
+		for i in cases.size():
+			if cases[i] == null or str(cases[i]).is_empty(): return "LineupSlot%02d" % (i + 1)
+	return "LineupSlot*"
 
 ## La lettre `id` est celle affichée en Réception.
 static func _lettre_ouverte(app: Control, id: String) -> bool:
