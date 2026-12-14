@@ -8,6 +8,7 @@ extends Control
 
 const G = preload("res://ui/game_skin.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const ManetteValider = preload("res://ui/manette_valider.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CommandWaitOverlay = preload("res://ui/command_wait_overlay.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -525,6 +526,8 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(command_wait_overlay) and command_wait_overlay.blocks_input() and (event is InputEventKey or event is InputEventJoypadButton):
 		command_wait_overlay.handle_key(event)
 		get_viewport().set_input_as_handled()
+		return
+	if ManetteValider.traduire(event): get_viewport().set_input_as_handled()
 
 ## Échap hors coque : packs ouverts depuis l'Accueil ou la création, et étape 2 vers l'étape 1.
 func _echap_creation() -> bool:

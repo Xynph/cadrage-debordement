@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
 const Fenetres = preload("res://ui/contextual/recap_saison_fenetres.gd")
+const ManetteValider = preload("res://ui/manette_valider.gd")
 const TEXTE_CONFIRMATION := "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?"
 var failures: Array[String] = []
 var checks := 0
@@ -377,6 +378,42 @@ func capturer(nom: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(captures.path_join(nom + ".png"))
 
+## Rejoue la traduction de main.gd (A -> Entrée) devant la FakeApp.
+class RelaisManette extends Node:
+	func _input(event: InputEvent) -> void:
+		if load("res://ui/manette_valider.gd").traduire(event): get_viewport().set_input_as_handled()
+
+func bouton_manette(index: int) -> void:
+	for appui in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = index
+		e.pressed = appui
+		Input.parse_input_event(e)
+		await process_frame
+	await settle(3)
+
+## Soirée : Entrée (clavier) et A (manette) = « Continuer », un appui = une seule page, rien pendant une attente.
+func soiree_valider(app: FakeApp, vue: Control) -> void:
+	var relais := RelaisManette.new()
+	root.add_child(relais)
+	vue.aller(0)
+	await settle(3)
+	check(vue.cle_page() == "soiree", "Soirée valider : départ sur la Soirée")
+	await touche(KEY_ENTER)
+	check(vue.page == 1, "Soirée : Entrée = Continuer, une seule page (page %d)" % vue.page)
+	vue.aller(0)
+	await settle(3)
+	await bouton_manette(JOY_BUTTON_A)
+	check(vue.page == 1, "Soirée : A de la manette = Continuer, une seule page (page %d)" % vue.page)
+	vue.aller(0)
+	await settle(3)
+	app.waiting = true
+	await touche(KEY_ENTER)
+	await bouton_manette(JOY_BUTTON_A)
+	check(vue.page == 0, "Soirée : ni Entrée ni A pendant une attente du moteur (page %d)" % vue.page)
+	app.waiting = false
+	relais.queue_free()
+
 func touche(code: Key) -> void:
 	for appui in [true, false]:
 		var e := InputEventKey.new()
@@ -479,6 +516,7 @@ func synthetique(app: FakeApp, director: Node) -> void:
 					for c: Control in contrats: check(not t.get_global_rect().intersects(c.get_global_rect()), "synthétique %s : contrats et titre « supporters » séparés" % res)
 				check(vue.find_child("RecapGroupe_Supporters", true, false) == null and vue.find_child("RecapGroupe_Vestiaire", true, false) == null, "synthétique %s : pas de barre sans chiffre" % res)
 			await capturer("recap-synthetique-%d-%s-%dx%d" % [i + 1, cle, res.x, res.y])
+	await soiree_valider(app, vue)
 	await touche(KEY_ESCAPE)
 
 ## Soirée de fin de saison (page 1) : fenêtre entière dans l'écran, aucun texte coupé, texte affiché ≥ 11 px, un seul
