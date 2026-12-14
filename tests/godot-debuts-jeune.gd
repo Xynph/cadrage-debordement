@@ -116,14 +116,36 @@ func run() -> void:
 	var pires := 0
 	for nom: String in noms:
 		if nom.is_empty(): continue
-		for cas: Array in [[68, 40, 540.0, true], [36, 26, 330.0, false]]:
-			var etiquette := Debut.tenir(bac, 0.0, 200.0, nom, int(cas[0]), int(cas[1]), Color.WHITE, 600, float(cas[2]), bool(cas[3]))
+		for cas: Array in [[68, 30, 540.0, 96.0], [36, 26, 330.0, -1.0]]:
+			var etiquette := Debut.tenir(bac, 0.0, 200.0, nom, int(cas[0]), int(cas[1]), Color.WHITE, 600, float(cas[2]), float(cas[3]))
 			var lignes := etiquette.get_line_count()
 			if lignes > 2 or etiquette.get_visible_line_count() < lignes or etiquette.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and etiquette.get_theme_font("font").get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, etiquette.get_theme_font_size("font_size")).x > etiquette.size.x:
 				pires += 1
 				printerr("NOM COUPÉ : ", nom)
 	check(pires == 0, "Aucun nom coupé sur %d noms (clubs et joueurs)" % noms.size())
 	bac.queue_free()
+	# Nom long sur deux lignes : jamais par-dessus le surtitre ni la ligne de détails (1280 et 1920).
+	var vrai: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
+	var nom_vrai := str(vrai.get("name", ""))
+	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		await taille(t)
+		for longueur: int in [14, 27, 32, 40, 58]:
+			vrai.name = "Jean-Baptiste Saint-Exupéry de la Rochefoucauld-Montbel de Vaucouleurs".substr(0, longueur)
+			var scene := Control.new()
+			root.add_child(scene)
+			var msg := {"id": "mail-essai", "club_mail": {"joueur": joueur, "debut": {"genre": 1, "poste": "Troisième ligne", "age": 18}}}
+			var b3 := Debut.construire(scene, app, msg, Rect2(0, 0, 2248, Debut.HAUTEUR), func(): pass)
+			await settle(3)
+			var n3 := b3.find_child("DebutNom", true, false) as Label
+			var s3 := b3.find_child("DebutSurtitre", true, false) as Label
+			var d3 := b3.find_child("DebutDetails", true, false) as Label
+			var lignes3 := n3.get_line_count()
+			check(lignes3 <= 2 and n3.get_visible_line_count() == lignes3, "%d : nom de %d caractères entier (%d ligne(s))" % [t.x, longueur, lignes3])
+			check(not n3.get_global_rect().intersects(s3.get_global_rect()), "%d : nom de %d caractères hors du surtitre" % [t.x, longueur])
+			check(not n3.get_global_rect().intersects(d3.get_global_rect()), "%d : nom de %d caractères hors des détails" % [t.x, longueur])
+			scene.queue_free()
+			await settle(1)
+	vrai.name = nom_vrai
 	# Espoir appelé puis reparti au centre : plus dans l'effectif, mais le bandeau garde son nom et son Niveau, et le clic
 	# ouvre sa fiche du centre sur l'onglet Parcours.
 	var p_espoir: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
@@ -155,6 +177,19 @@ func run() -> void:
 		check(int(garde.matchs) > 0 and int(garde.minutes) > 0, "Espoir reparti : le journal garde ses totaux")
 		check(matchs_tuile != null and matchs_tuile.text == str(garde.matchs) and essais_tuile.text == str(garde.essais), "Espoir reparti : tuiles Matchs et Essais = journal (%s / %s)" % [matchs_tuile.text, essais_tuile.text])
 		check(minutes_tuile != null and minutes_tuile.text.replace(" ", "").replace(" ", "") == str(garde.minutes), "Espoir reparti : tuile Minutes = journal (%s)" % minutes_tuile.text)
+	# Histoire inconnue (carrière d'avant : pas de journal, Espoir au centre sans notes de match) : « — », jamais un 0.
+	app.model.clubLife.memoireJoueurs.debuts = []
+	app.model.clubLife.memoireJoueurs.totaux = []
+	if app.model.clubLife.matchNotes.get("joueurs") is Dictionary: app.model.clubLife.matchNotes.joueurs.erase(joueur) # le projeté ne porte plus l'Espoir
+	app.management_ui.immersive_player_tab = 0
+	app._navigate("Formation")
+	await settle(10)
+	app.navigation_controller.open_entity({"kind": "academy", "id": joueur, "section": "parcours"})
+	await settle(30)
+	for cle: String in ["PlayerParcoursMatchs", "PlayerParcoursEssais", "PlayerParcoursMinutes"]:
+		var carte := found(cle)
+		var valeur := carte.find_child("Valeur", true, false) as Label if carte != null else null
+		check(valeur != null and valeur.text == "—", "Histoire inconnue : « — » et non 0 (%s : %s)" % [cle, valeur.text if valeur != null else "absent"])
 	finish()
 
 func finish() -> void:

@@ -397,6 +397,8 @@ function factory(){
   const lg=regulier(s,l)?ligueDe(s,l.pair[0]):null,ligue=lg&&ligueDe(s,l.pair[1])===lg?lg:null;
   const reg=ligue?(st.reg[ligue]||(st.reg[ligue]={})):null;
   // Débuts d'un jeune (memoire-joueurs.cjs, noterDebuts) : joueurs de la feuille du club sans aucun match officiel avant celui-ci.
+  // `avant` : le club avait déjà des matchs officiels enregistrés (carrière commencée avant le journal des débuts).
+  const avant=user>=0&&(Object.keys(st.detail||{}).length>0||Object.keys(st.passees||{}).length>0||(s.memoireJoueurs?.saisons||[]).length>0);
   let vierges=null;
   if(user>=0){vierges=new Set();for(const id of (typeof nativeSystems!=='undefined'?nativeSystems.domain('memoireJoueurs')?.feuille23?.(l.sheets?.[user]):null)||[])if(id!=null&&!(st.joueurs[String(id)]?.s?.[0]>0)&&!(st.passees?.[String(id)]?.length))vierges.add(String(id));}
   for(const [id,n] of Object.entries(r.joueurs)){
@@ -429,7 +431,7 @@ function factory(){
    st.semaine.comp=comp;
    const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
    st.dernier=resume(s,l,r,w,comp);
-   try{if(typeof nativeSystems!=='undefined')nativeSystems.domain('memoireJoueurs')?.noterDebuts?.(s,l,r,user,vierges,journalDe(l));}catch(e){}
+   try{if(typeof nativeSystems!=='undefined')nativeSystems.domain('memoireJoueurs')?.noterDebuts?.(s,l,r,user,vierges,journalDe(l),avant);}catch(e){}
    if(hp){distinction(s,'hdm',h,hp.name,l.pair[side],Math.round(r.joueurs[h].note*10));if(typeof news==='function')news('Homme du match : '+hp.name+' ('+String(r.joueurs[h].note).replace('.',',')+'), '+(s.clubs[l.pair[side]]?.name||'')+'.');}
    moral(s,l,r,user);
   }

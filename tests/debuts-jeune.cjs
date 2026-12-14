@@ -23,7 +23,10 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
     // Deux jeunes formés au club, un joueur recruté (jamais au journal).
     run(`for(const id of [${JSON.stringify(jeune)},${JSON.stringify(autre)}]){const p=S.clubs[S.club].players.find(p=>String(p.id)===id);p.trainingOrigin={clubId:S.club};}
       S.matchNotes=S.matchNotes||{};'' `);
-    const match = (initial, score, essais, minute) => run(`(()=>{
+    const match = (initial, score, essais, minute, avant = false) => run(`(()=>{
+      // Notes de match comme les écrit enregistrer() : totaux de la saison des joueurs qui ont joué.
+      S.matchNotes=S.matchNotes||{saison:S.season,joueurs:{}};S.matchNotes.joueurs=S.matchNotes.joueurs||{};
+      for(const id of ${JSON.stringify(essais)}){const j=S.matchNotes.joueurs[id]||(S.matchNotes.joueurs[id]={s:Array(14).fill(0),f:[]});j.s[0]++;j.s[2]+=80;j.s[3]++;}
       const l={pair:[S.club,S.club===0?1:0],score:${JSON.stringify(score)},sheets:[{initial:${JSON.stringify(initial.slice(0, 15))},bench:${JSON.stringify(initial.slice(15))},nominated:${JSON.stringify(initial)}},{initial:[]}]};
       const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1, minutes: 80 }])))}};
       const journal=${JSON.stringify(essais.map(id => ({ min: minute, scene: { kind: 'try', team: 0, actor: id } })))};
@@ -92,6 +95,13 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
     assert.equal(nombre(), 3, 'jamais deux fois');
     assert.equal(run("nativeSystems.domain('clubMail').validate(S)"), true, 'boîte valide');
 
+    // Joueur déjà vu sur une feuille de match d'une saison passée (effectif des saisons gardé) : jamais une fausse « première ».
+    const revenant = ids[21];
+    run(`S.clubs[S.club].players.find(p=>String(p.id)===${JSON.stringify(revenant)}).trainingOrigin={clubId:S.club};S.memoireJoueurs.saisons=[{saison:1,club:S.club,matchs:1,joueurs:[[${JSON.stringify(revenant)},49,null]]}];''`);
+    match([...ids.slice(0, 15), ids[15], ids[16], ids[17], ids[18], ids[19], ids[20], revenant, ids[22]], [20, 10], [], 0);
+    assert.equal(debuts().filter(x => x[0] === revenant).length, 0, 'déjà joué en saison passée : aucune première convocation');
+    run('S.memoireJoueurs.saisons=[];\'\'');
+
     // Carrière d'avant : aucun journal, projection vide, rien ne casse.
     run('delete S.memoireJoueurs.debuts;\'\'');
     assert.deepEqual(debuts(), []);
@@ -124,9 +134,40 @@ test('Débuts d’un jeune : un vrai match joué (feuille du manager, fin de mat
       const j = json(`S.matchNotes.joueurs[${JSON.stringify(id)}]?.s`);
       assert.deepEqual([saison, matchs, essais, minutes], [json('S.season'), j[0], j[3], j[2]], 'totaux de ' + id);
     }
+    assert.equal(json('S.memoireJoueurs.suivi'), 1, 'journal actif depuis le premier match');
     assert.equal(run("nativeSystems.domain('memoireJoueurs').validate(S)"), true);
     run("nativeSystems.domain('clubMail').observe();''"); // la tournée du worker, après la commande
     assert.ok(json('(S.clubMail?.mails||[]).filter(m=>m.type==="debut_jeune").length') >= 1, 'courrier des débuts');
     assert.equal(run("nativeSystems.domain('clubMail').validate(S)"), true);
+  } finally { jeu.fermer(); }
+});
+
+test('Débuts d’un jeune : carrière commencée avant le journal — aucune « première » inventée, totaux exacts', { timeout: 900000 }, () => {
+  const jeu = M.ouvrir({ testVm: true, seed: 7 });
+  const run = src => jeu.bridge.vm.run(src, 600000);
+  const json = src => JSON.parse(run(`JSON.stringify(${src})`));
+  try {
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille' }));
+    run(`for(const p of S.clubs[S.club].players){p.trainingOrigin={clubId:99,clubName:'Amateur',union:'x',region:'x',joinedSeason:1,history:[{season:1,club:S.club,phase:'academy'}]};}''`);
+    // Premier match comme sur main (moteur d'avant : ligne de journal sans la marque debutsJeune).
+    run("globalThis.nativeAncienDebuts=true;''");
+    for (let i = 0; i < 6 && !json('Object.keys(S.matchNotes?.detail||{}).length'); i++) model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model)); // jusqu'à un match officiel (hors amical)
+    assert.ok(json('Object.keys(S.matchNotes.detail).length') > 0, 'un match officiel joué avant la reprise du journal');
+    run("delete globalThis.nativeAncienDebuts;''");
+    assert.equal(run('S.memoireJoueurs?.suivi===undefined'), true, 'rien d’écrit par un journal d’avant');
+    model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
+    assert.equal(json('S.memoireJoueurs.suivi'), 0, 'carrière déjà en cours à la reprise du journal');
+    assert.deepEqual(json('S.memoireJoueurs.debuts||[]'), [], 'aucune première convocation, titularisation ou essai inventé');
+    run("nativeSystems.domain('clubMail').observe();''");
+    assert.equal(json('(S.clubMail?.mails||[]).filter(m=>m.type==="debut_jeune").length'), 0, 'aucun courrier');
+    // Totaux exacts : ceux des notes de match, y compris le match joué avant la reprise du journal.
+    const t = json('nativeSystems.domain("memoireJoueurs").project().totaux');
+    assert.ok(t.length >= 15, 'totaux des joueurs qui ont joué : ' + t.length);
+    for (const [id, saison, matchs, essais, minutes] of t) {
+      const j = json(`S.matchNotes.joueurs[${JSON.stringify(id)}].s`);
+      assert.deepEqual([saison, matchs, essais, minutes], [json('S.season'), j[0], j[3], j[2]], 'totaux de ' + id);
+    }
+    assert.ok(t.some(x => x[2] === 2), 'un joueur qui a joué les deux matchs en compte deux');
+    assert.equal(run("nativeSystems.domain('memoireJoueurs').validate(S)"), true);
   } finally { jeu.fermer(); }
 });

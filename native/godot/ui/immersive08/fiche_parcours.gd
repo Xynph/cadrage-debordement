@@ -74,9 +74,9 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 	_rail(rail, liste, saison, courante, semaine_courante, semaines)
 	var y := top + HAUT_RAIL + ECART
 	var largeur := (LARGEUR - 3.0 * ECART) / 4.0
-	var totaux := _totaux(app, id, saison, courante)
-	var tuiles: Array = [["Matchs", "PlayerParcoursMatchs", str(totaux.matchs)], ["Essais", "PlayerParcoursEssais", str(totaux.essais)],
-		["Minutes", "PlayerParcoursMinutes", G.n(totaux.minutes)], ["Niveau", "PlayerParcoursNiveau", ""]]
+	var totaux := _totaux(app, id, saison, courante, not liste.is_empty())
+	var tuiles: Array = [["Matchs", "PlayerParcoursMatchs", str(totaux.matchs) if totaux.has("matchs") else "—"], ["Essais", "PlayerParcoursEssais", str(totaux.essais) if totaux.has("essais") else "—"],
+		["Minutes", "PlayerParcoursMinutes", G.n(totaux.minutes) if totaux.has("minutes") else "—"], ["Niveau", "PlayerParcoursNiveau", ""]]
 	for i in tuiles.size():
 		var carte := _carte(page, Rect2(i * (largeur + ECART), y, largeur, HAUT_TUILE), str(tuiles[i][1]))
 		_label(carte, 32, 66, str(tuiles[i][0]).to_upper(), 26, Charte.IVOIRE_2, 600, largeur - 64)
@@ -121,25 +121,20 @@ static func _rail(rail: Panel, liste: Array[Dictionary], saison: int, courante: 
 		var nom := _label(rail, centre, y - 48.0 - 46.0 * niveau, str(LIBELLES.get(int(m.moment), "")), 34, Charte.OR, 700, 320, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "ParcoursNom%d" % int(m.moment)
 
-## Matchs, essais et minutes de la saison montrée : le journal des débuts d'abord, sinon les notes de match (saison en
-## cours) et les bilans gardés (saisons passées).
-static func _totaux(app: Control, id: String, saison: int, courante: int) -> Dictionary:
-	# Joueur suivi par le journal des débuts : ses totaux de saison y sont gardés (effectif pro, Espoir reparti au centre ou
-	# saison passée : les notes de match ne les portent plus).
-	var gardes := false
-	var garde := {"matchs": 0, "essais": 0, "minutes": 0}
+## Matchs, essais et minutes de la saison montrée : le journal d'abord (instantané des notes de match gardé par le moteur,
+## exact pour un Espoir reparti au centre ou une saison passée), puis les notes de match de l'effectif pro, puis les bilans
+## gardés. Une valeur absente de la rendue = inconnue (« — »), jamais un 0 : un joueur suivi dès sa première convocation
+## qui n'a pas joué compte vraiment 0.
+static func _totaux(app: Control, id: String, saison: int, courante: int, suivi: bool) -> Dictionary:
 	for r: Variant in releve(app).get("totaux", []):
-		if not (r is Array) or r.size() < 5 or str(r[0]) != id: continue
-		gardes = true
-		if int(r[1]) == saison:
-			garde.matchs = int(r[2])
-			garde.essais = int(r[3])
-			garde.minutes = int(r[4])
-	if gardes: return garde
+		if r is Array and r.size() >= 5 and str(r[0]) == id and int(r[1]) == saison:
+			return {"matchs": int(r[2]), "essais": int(r[3]), "minutes": int(r[4])}
+	if suivi: return {"matchs": 0, "essais": 0, "minutes": 0}
 	var notes := NotesMatch.joueur(app.model, id)
 	if saison == courante:
+		if notes.is_empty(): return {}
 		return {"matchs": int(notes.get("matchs", 0)), "essais": int(notes.get("essais", 0)), "minutes": int(notes.get("minutes", 0))}
-	var sortie := {"matchs": 0, "essais": 0, "minutes": 0}
+	var sortie := {}
 	for b: Variant in notes.get("saisons", []):
 		if b is Dictionary and int(b.get("saison", -1)) == saison:
 			sortie.matchs = int(b.get("matchs", 0))

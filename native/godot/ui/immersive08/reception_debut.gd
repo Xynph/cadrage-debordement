@@ -37,9 +37,9 @@ static func _t(parent: Node, x: float, base: float, texte: String, taille: int, 
 	l.tooltip_text = ""
 	return l
 
-## Texte qui tient dans `largeur` sans être coupé : taille réduite jusqu'à `mini`, puis deux lignes (la première remontée d'une
-## ligne si `remonter`, pour garder la base de la dernière).
-static func tenir(parent: Node, x: float, base: float, texte: String, taille: int, mini: int, couleur: Color, poids: int, largeur: float, remonter: bool = false, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+## Texte qui tient dans `largeur` sans être coupé : taille réduite jusqu'à `mini`, puis deux lignes ; `base_sur_deux` (si
+## positif) = base de la première ligne quand il passe sur deux lignes (sinon la première garde `base`, la seconde descend).
+static func tenir(parent: Node, x: float, base: float, texte: String, taille: int, mini: int, couleur: Color, poids: int, largeur: float, base_sur_deux: float = -1.0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := _t(parent, x, base, texte, taille, couleur, poids, largeur, align)
 	var police: Font = l.get_theme_font("font")
 	var choisie := taille
@@ -49,7 +49,7 @@ static func tenir(parent: Node, x: float, base: float, texte: String, taille: in
 	l.add_theme_font_size_override("font_size", px)
 	var haut := police.get_height(px)
 	var sur_deux := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > C.px(largeur)
-	l.position.y = C.px(base) - police.get_ascent(px) - (haut if sur_deux and remonter else 0.0)
+	l.position.y = C.px(base_sur_deux if sur_deux and base_sur_deux >= 0.0 else base) - police.get_ascent(px)
 	if sur_deux:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -80,8 +80,8 @@ static func construire(page: Control, app: Control, message: Dictionary, zone: R
 	var trouve := Commune.trouver(app, id)
 	var joueur: Dictionary = trouve.get("joueur", {}) if trouve.get("joueur") is Dictionary else {}
 	var x := 700.0
-	_t(bandeau, x, 56, str(Parcours.MOMENTS.get(genre, "")).to_upper(), 26, Charte.OR, 600, 540)
-	tenir(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, 40, Charte.IVOIRE, 600, 540, true).name = "DebutNom"
+	_t(bandeau, x, 50, str(Parcours.MOMENTS.get(genre, "")).to_upper(), 26, Charte.OR, 600, 540).name = "DebutSurtitre"
+	tenir(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, 30, Charte.IVOIRE, 600, 540, 96.0).name = "DebutNom"
 	var details: Array[String] = []
 	var poste := str(mail.get("debut", {}).get("poste", ""))
 	if poste != "": details.append(poste)
@@ -90,7 +90,7 @@ static func construire(page: Control, app: Control, message: Dictionary, zone: R
 	# « Académie » tant qu'il est au centre (appelé pour un match compris) ; promu sous contrat pro : « Formé au club ».
 	var au_centre := str(trouve.get("source", "")) == "academy" or bool(joueur.get("espoirLoan", false)) or bool(joueur.get("academy", false))
 	details.append("Académie" if au_centre else "Formé au club")
-	tenir(bandeau, x, 176, " · ".join(details), 28, 24, Charte.IVOIRE_2, 500, 540)
+	tenir(bandeau, x, 188, " · ".join(details), 28, 24, Charte.IVOIRE_2, 500, 540).name = "DebutDetails"
 	# Score du match, de notre point de vue.
 	if not m.is_empty():
 		var sx := 1280.0

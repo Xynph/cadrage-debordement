@@ -21,6 +21,9 @@ function preparer(dossier) {
     const jeune = ids[18];
     run(`(()=>{const p=S.clubs[S.club].players.find(p=>String(p.id)===${JSON.stringify(jeune)});p.trainingOrigin={clubId:S.club};p.age=18;})()`);
     const match = (initial, essais, minute) => run(`(()=>{
+      // Notes de match comme les écrit enregistrer() : totaux de la saison des joueurs qui ont joué.
+      S.matchNotes=S.matchNotes||{saison:S.season,joueurs:{}};S.matchNotes.joueurs=S.matchNotes.joueurs||{};
+      for(const id of ${JSON.stringify(essais)}){const j=S.matchNotes.joueurs[id]||(S.matchNotes.joueurs[id]={s:Array(14).fill(0),f:[]});j.s[0]++;j.s[2]+=80;j.s[3]++;}
       const l={pair:[S.club,S.club===0?1:0],score:[17,10],sheets:[{initial:${JSON.stringify(initial)}},{initial:[]}]};
       const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1, minutes: 80 }])))}};
       const journal=${JSON.stringify(essais.map(id => ({ min: minute, scene: { kind: 'try', team: 0, actor: id } })))};
