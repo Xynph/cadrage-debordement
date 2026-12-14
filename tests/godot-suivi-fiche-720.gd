@@ -18,6 +18,8 @@ func verifier(ok: bool, message: String) -> void:
 		echecs.append(message)
 		printerr("FAIL: ", message)
 
+func etape(nom: String) -> void: print("ETAPE ", nom)
+
 func poser(images := 6) -> void:
 	for i in images: await process_frame
 
@@ -83,6 +85,7 @@ func executer() -> void:
 	if app.timer: app.timer.stop()
 	if is_instance_valid(app.coach): app.coach.close()
 	# Liste de suivi : un joueur à nous, deux d'autres clubs (candidats du marché entre clubs).
+	etape("moteur prêt")
 	var notre: String = str(app.model.squad[0].id)
 	var autres: Array = []
 	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
@@ -93,6 +96,7 @@ func executer() -> void:
 		app._command("suivi_epingler", {"playerId": id, "categorie": "cibles"}); await attendre_moteur()
 	for t: Vector2i in TAILLES:
 		var cle := cle_de(t)
+		etape("taille " + cle)
 		await taille(t)
 		app._navigate("Suivi"); await poser(20)
 		var page := app.find_child("SuiviPage", true, false) as Control
