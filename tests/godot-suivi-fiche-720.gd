@@ -187,7 +187,8 @@ func controler_motifs() -> void:
 			textes.append(lab.text)
 			if lab.text == etiquette:
 				verifier(lab.get_line_count() <= 2 and lab.get_visible_line_count() == lab.get_line_count(), "%s : étiquette sur %d lignes (%d visibles) à 600 px" % [cle, lab.get_line_count(), lab.get_visible_line_count()])
-		verifier(textes.has(etiquette) and not textes.has(message), "%s : le dossier montre %s" % [cle, textes])
+		# Motif déjà court : l'étiquette peut être le texte du moteur lui-même (aucune phrase à retirer).
+		verifier(textes.has(etiquette) and (etiquette == message or not textes.has(message)), "%s : le dossier montre %s" % [cle, textes])
 		profil.free()
 	# Motif inconnu ou fin de contrat sans la date du pré-contrat : jamais la phrase du moteur.
 	verifier(Prospect.motif_court("Un motif que le moteur ajoutera plus tard.") == "Indisponible", "motif inconnu : Indisponible")
