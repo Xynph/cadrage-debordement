@@ -10,7 +10,8 @@
 //      geste du joueur qui relance « Continuer » sans rien changer (aucune commande moteur : l'arrêt ne garde aucune
 //      mémoire) ;
 //   B. mêmes jours avec les arrêts d'info ignorés : l'état de la carrière (empreinte de S) et la graine du hasard au 02/07,
-//      après la bascule, sont identiques à A : l'arrêt ne touche ni la date, ni l'économie, ni l'aléa ;
+//      après la bascule, sont identiques à A (hors la marque `alerteEffectif` « alerte vue », seule écriture de l'arrêt) :
+//      l'arrêt ne touche ni la date, ni l'économie, ni l'aléa ;
 //   C. le manager comble le trou au premier arrêt (prolongation des joueurs en fin de contrat) : le rappel ne vient pas.
 // Lourd (une saison) : EFFECTIF_JUILLET_SAISON=1 (créneau lourd, ou à la demande). Les étapes s'enchaînent dans l'ordre
 // du fichier ; EFFECTIF_JUILLET_SORTIE = dossier du point du 1er mai et des empreintes.
@@ -50,7 +51,7 @@ function jouer(jeu, m, { jusqua, ignorer = [], surArret = () => {}, repere = nul
   let empreinte = null;
   for (let i = 0; i < 1500; i++) {
     m = jeu.regler(m);
-    if (repere && m.meta.calendarToday === repere && !empreinte) empreinte = { etat: sha(jeu.bridge.vm.run('JSON.stringify(S)')), graine: jeu.bridge.vm.seed(), date: m.meta.calendarToday };
+    if (repere && m.meta.calendarToday === repere && !empreinte) empreinte = { etat: sha(jeu.bridge.vm.run("JSON.stringify(S,(k,v)=>k==='alerteEffectif'?undefined:v)")), graine: jeu.bridge.vm.seed(), date: m.meta.calendarToday };
     if (m.meta.calendarToday >= jusqua) break;
     if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
     if (m.live) { m = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call)); continue; }
@@ -118,7 +119,8 @@ function depuis({ ignorer = [], combler = false } = {}) {
       if (combler) jeu.bridge.vm.run(COMBLER(partants));
     };
     const r = jouer(jeu, m, { jusqua: REPERE, ignorer, surArret, repere: REPERE });
-    return { ...r, m: undefined, juillet, date: r.m.meta.calendarToday };
+    const alerte = JSON.parse(JSON.stringify(jeu.bridge.vm.run('S.alerteEffectif||null')));
+    return { ...r, m: undefined, juillet, alerte, date: r.m.meta.calendarToday };
   } finally { jeu.fermer(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -128,6 +130,7 @@ test('Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines 
   console.log('A', JSON.stringify(a.juillet), 'date finale', a.date);
   assert.deepEqual(a.juillet.map(x => [x.palier, x.date]), [[42, '2027-05-20'], [14, '2027-06-17']], 'un arrêt à 6 semaines, un rappel à 2 semaines, pas d’autre');
   assert.ok(a.juillet.every(x => x.trous >= 1), 'toujours avec un trou');
+  assert.deepEqual(a.alerte.vus.slice().sort((x, y) => x - y), [14, 42], 'les deux paliers sont marqués vus (marque écrite quand l’arrêt est montré)');
   assert.ok(a.juillet[0].bandes.some(b => b[0] === 'arriere' && b[1] === 'trou'), 'le trou est à l’arrière');
   const parJour = {};
   for (const x of a.arrets.filter(x => x[2] === 'effectif_juillet')) parJour[x[0]] = (parJour[x[0]] || 0) + 1;
@@ -138,6 +141,7 @@ test('Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’ef
   const b = depuis({ ignorer: ['info'] });
   ecrire('B', b);
   assert.equal(b.juillet.length, 0, 'arrêts d’info ignorés : aucun arrêt de l’effectif');
+  assert.equal(b.alerte, null, 'rien montré, rien de marqué');
 });
 
 test('Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel', options('C'), () => {
@@ -145,6 +149,35 @@ test('Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel', o
   ecrire('C', c);
   console.log('C', JSON.stringify(c.juillet));
   assert.deepEqual(c.juillet.map(x => x.palier), [42], 'trou comblé au premier arrêt : pas de rappel');
+});
+
+test('Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel', options('D'), () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-juillet-saison-'));
+  fs.cpSync(POINT_DIR(), dir, { recursive: true });
+  const partants = lire('partants');
+  let jeu = ouvrir(dir);
+  const vus = [];
+  const surArret = (s, date) => { if (s.type === 'effectif_juillet') vus.push([date, s.palier]); };
+  try {
+    let m = jeu.regler(jeu.call('snapshot'));
+    jeu.bridge.vm.run(RETRAITE(partants));
+    // Le joueur passe le 20/05 sans s'arrêter (arrêts d'info ignorés, comme « +1 j » jour après jour) : rien n'est vu.
+    ({ m } = jouer(jeu, m, { jusqua: '2027-05-22', ignorer: ['info'] }));
+    assert.equal(m.meta.calendarToday, '2027-05-22');
+    assert.equal(JSON.parse(JSON.stringify(jeu.bridge.vm.run('S.alerteEffectif||null'))), null, 'rien vu, rien de marqué');
+    // Premier « Continuer » après le 20/05 : l'alerte (palier de 6 semaines) vient, une seule fois.
+    ({ m } = jouer(jeu, m, { jusqua: '2027-05-26', surArret }));
+    assert.deepEqual(vus.map(x => x[1]), [42], 'l’alerte sautée est montrée au premier Continuer : ' + JSON.stringify(vus));
+    jeu.call('save');
+    jeu.bridge.close();
+    // Partie fermée puis rouverte : la marque est enregistrée, l'alerte ne revient pas avant le rappel du 17/06.
+    jeu = ouvrir(dir);
+    m = jeu.regler(jeu.call('snapshot'));
+    assert.deepEqual(JSON.parse(JSON.stringify(jeu.bridge.vm.run('S.alerteEffectif'))).vus, [42], 'marque rechargée');
+    ({ m } = jouer(jeu, m, { jusqua: '2027-06-20', surArret }));
+    assert.deepEqual(vus.map(x => x[1]), [42, 14], 'le rappel seul vient ensuite : ' + JSON.stringify(vus));
+    assert.equal(vus[1][0], '2027-06-17');
+  } finally { try { jeu.fermer(); } catch (e) { /* déjà fermé */ } fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt', options('AB'), () => {

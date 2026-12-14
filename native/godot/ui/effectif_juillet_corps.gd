@@ -134,11 +134,6 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 	pile.add_child(titre)
 	titre.add_child(_label(str(repere.signe), 20, repere.couleur, Charte.TITRE_GRAS, "EffectifJuilletBandeSigne"))
 	titre.add_child(_label(str(poste.nom).to_upper(), 20, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletBandeNom"))
-	var vide := Control.new()
-	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	titre.add_child(vide)
-	titre.add_child(_label(str(int(poste.couverture)), 24, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletBandeCompte"))
 	var colonnes := HBoxContainer.new()
 	colonnes.add_theme_constant_override("separation", 6)
 	colonnes.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -149,7 +144,10 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 	var items: Array = []
 	for d: Variant in poste.get("partent", []): items.append({"id": str(d.id), "etat": "part", "motif": str(d.motif), "nom": str(d.nom)})
 	for id: Variant in poste.get("restent", []): items.append({"id": str(id), "etat": "reste"})
-	for id: Variant in poste.get("arrivent", []): items.append({"id": str(id), "etat": "arrive"})
+	var sources := {}
+	for a: Variant in p.get("arrivants", []):
+		if a is Dictionary: sources[str(a.id)] = str(a.get("source", ""))
+	for id: Variant in poste.get("arrivent", []): items.append({"id": str(id), "etat": "arrive", "source": str(sources.get(str(id), ""))})
 	for id: Variant in poste.get("jeunes", []): items.append({"id": str(id), "etat": "jeune"})
 	var manque := int(poste.get("manque", 0))
 	var place := cap - manque
@@ -211,7 +209,7 @@ static func _colonne(joueur: Dictionary, nom: String, it: Dictionary, numeros: A
 			mot = str(MOTIFS.get(str(it.get("motif", "")), "PART"))
 			couleur = Charte.PERTE
 		"arrive":
-			mot = "ARRIVE"
+			mot = "RETOUR" if str(it.get("source", "")) == "pret" else "ARRIVE"
 			couleur = VERT
 		"jeune":
 			mot = "JEUNE"
@@ -330,19 +328,20 @@ static func _puce_plus(n: int, poste_id: String) -> Control:
 	return col
 
 
-## « Aussi n » : les autres départs et arrivées, hors des bandes, en petits visages avec leur mot.
+## « Aussi » : les autres départs et arrivées (hors des bandes), nommés un à un ; « +n » = exactement ceux qui ne tiennent pas.
+## Les jeunes du centre qui couvrent un poste ne sont pas des arrivants (ils ne sont pas dans le total) : ils n'y figurent pas.
 static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, autres_postes: int) -> Control:
 	var reste: Array = []
 	for d: Variant in p.get("partants", []):
 		if d is Dictionary and not montres.has(str(d.id)): reste.append({"id": str(d.id), "nom": str(d.nom), "mot": str(MOTIFS.get(str(d.motif), "PART")).capitalize(), "couleur": Charte.PERTE, "parti": true})
 	for a: Variant in p.get("arrivants", []):
-		if a is Dictionary and not montres.has(str(a.id)): reste.append({"id": str(a.id), "nom": str(a.nom), "mot": "+ Académie" if str(a.source) == "academie" else "Arrive", "couleur": VERT, "parti": false})
+		if a is Dictionary and not montres.has(str(a.id)): reste.append({"id": str(a.id), "nom": str(a.nom), "mot": "Retour" if str(a.source) == "pret" else "Arrive", "couleur": VERT, "parti": false})
 	if reste.is_empty() and autres_postes <= 0: return null
 	var ligne := HBoxContainer.new()
 	ligne.name = "EffectifJuilletAussi"
 	ligne.add_theme_constant_override("separation", 10)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_child(_label("AUSSI %d" % (reste.size() + (1 if autres_postes > 0 else 0)), 15, Charte.IVOIRE_3, Charte.TITRE_GRAS))
+	ligne.add_child(_label("AUSSI", 15, Charte.IVOIRE_3, Charte.TITRE_GRAS))
 	for it: Dictionary in reste.slice(0, 4):
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 6)
@@ -356,5 +355,6 @@ static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, autres
 		pilule.add_child(_label(str(it.mot), 15, it.couleur, Charte.TITRE_GRAS))
 		h.add_child(pilule)
 		ligne.add_child(h)
-	if autres_postes > 0: ligne.add_child(_label("+ %d poste%s" % [autres_postes, "s" if autres_postes > 1 else ""], 17, Charte.IVOIRE_2, Charte.TEXTE))
+	if reste.size() > 4: ligne.add_child(_label("+%d" % (reste.size() - 4), 17, Charte.IVOIRE_2, Charte.TEXTE, "EffectifJuilletAussiPlus"))
+	if autres_postes > 0: ligne.add_child(_label("+ %d poste%s" % [autres_postes, "s" if autres_postes > 1 else ""], 17, Charte.IVOIRE_2, Charte.TEXTE, "EffectifJuilletAutresPostes"))
 	return ligne

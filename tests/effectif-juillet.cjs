@@ -15,19 +15,29 @@ const C = require('../native/engine/continuer.cjs');
 const j = (id, pos, nums, extra = {}) => ({ id, nom: id.toUpperCase(), pos, age: 27, nums, note: 70, fin: 5, motif: null, nego: false, ...extra });
 const donnees = (joueurs, arrivees = [], espoirs = [], jours = 42) => ({ jours, bascule: '2027-07-01', saison: 1, joueurs, arrivees, espoirs });
 
-test('Paliers : 6 puis 2 semaines avant le 1er juillet, chacun franchi une seule fois', () => {
+test('Paliers : 6 puis 2 semaines avant le 1er juillet ; l’alerte est due tant qu’un palier échu n’a pas été vu', () => {
   assert.equal(EJ.joursAvant('2027-05-20'), 42);
   assert.equal(EJ.joursAvant('2027-07-01'), 0);
   assert.equal(EJ.joursAvant('2027-07-02'), 365, 'après le 1er juillet : la bascule suivante');
-  assert.equal(EJ.franchi('2027-05-19', '2027-05-20'), 42);
-  assert.equal(EJ.franchi('2027-05-20', '2027-05-21'), null, 'palier déjà franchi : pas de second arrêt');
-  assert.equal(EJ.franchi('2027-06-16', '2027-06-17'), 14, 'rappel');
-  assert.equal(EJ.franchi('2027-06-17', '2027-06-18'), null);
-  assert.equal(EJ.franchi('2027-05-10', '2027-05-11'), null, 'trop tôt');
-  assert.equal(EJ.franchi('2027-06-30', '2027-07-01'), null);
-  assert.equal(EJ.franchi('2027-07-01', '2027-07-02'), null, 'la saison suivante n’a pas commencé');
-  assert.equal(EJ.franchi('2027-05-20', '2027-05-20'), null);
   assert.deepEqual(EJ.REGLES.paliers, [42, 14], 'paliers en données');
+  assert.equal(EJ.du({ jours: 43, vus: [] }), null, 'trop tôt');
+  assert.equal(EJ.du({ jours: 42, vus: [] }), 42);
+  assert.equal(EJ.du({ jours: 30, vus: [] }), 42, 'palier manqué (« +1 j », partie fermée) : toujours dû');
+  assert.equal(EJ.du({ jours: 30, vus: [42] }), null, 'vu : plus dû jusqu’au rappel');
+  assert.equal(EJ.du({ jours: 14, vus: [42] }), 14, 'rappel');
+  assert.equal(EJ.du({ jours: 3, vus: [42, 14] }), null);
+  assert.equal(EJ.du({ jours: 14, vus: [] }), 14, 'aucun des deux vu : une seule alerte, au palier le plus proche');
+  assert.equal(EJ.du(null), null);
+  // La marque (S.alerteEffectif) écrite par le worker : tous les paliers échus jusqu'à celui montré sont vus ; nouvelle saison : zéro.
+  const S = { season: 1 };
+  new Function('S', 'return ' + EJ.marquerVM(14))(S);
+  assert.deepEqual(S.alerteEffectif.vus.sort((a, b) => a - b), [14, 42], 'rappel montré : le palier de 6 semaines, resté dû, est vu avec lui (une seule alerte)');
+  const T = { season: 1 };
+  new Function('S', 'return ' + EJ.marquerVM(42))(T);
+  assert.deepEqual(T.alerteEffectif, { saison: 1, vus: [42] }, 'palier de 6 semaines montré : lui seul est vu, le rappel reste dû');
+  S.season = 2;
+  new Function('S', 'return ' + EJ.marquerVM(42))(S);
+  assert.equal(S.alerteEffectif.saison, 2, 'nouvelle saison : repart de zéro');
 });
 
 test('Projection : départs, retraites, ventes, arrivées, jeunes prêts, repères par poste', () => {
@@ -61,7 +71,7 @@ test('Projection : départs, retraites, ventes, arrivées, jeunes prêts, repèr
   // Total des professionnels : les jeunes du centre n'y sont pas comptés.
   assert.deepEqual(r.total, { aujourdhui: 11, juillet: 5 + 1 });
   assert.equal(r.partants.length, 6);
-  assert.deepEqual(r.arrivants.map(x => [x.id, x.source]), [['a1', 'transfert'], ['e1', 'academie'], ['e2', 'academie']]);
+  assert.deepEqual(r.arrivants.map(x => [x.id, x.source]), [['a1', 'transfert']], 'les jeunes du centre ne sont pas des arrivants du total');
   assert.ok(r.trous >= 1 && r.justes >= 1);
   // Trous d'abord, puis justes ; les postes couverts ne sont pas montrés ; au plus maxBandes bandes.
   assert.ok(r.bandes.length <= EJ.REGLES.maxBandes);
@@ -79,10 +89,20 @@ const base = { today: '2027-05-19', matchReady: false, canAdvance: true, ended: 
   sceneActive: null, sceneIds: [], serial: 3, inbox: [], national: [], nationalTitles: {}, fixtures: 'f', next: { date: '2027-05-29', opponent: 'Rivaux' },
   starters: ['t1'], injured: [], names: {}, tired: [], squad: 't1,r1', window: null, preseason: false,
   round: 25, season: 1, leagueId: 'champ', phases: { champ: { phase: 'league', champion: null } }, longInjured: [], injuryWeeks: {}, missions: [] };
-const avecTrou = jours => ({ juillet: donnees([j('p1', 'Pilier gauche', [1], { motif: 'fin' })], [], [], jours) });
+const avecTrou = (jours, vus = []) => ({ juillet: { ...donnees([j('p1', 'Pilier gauche', [1], { motif: 'fin' })], [], [], jours), vus } });
 const sansTrou = jours => ({ juillet: donnees(['PG:1', 'PG:2', 'T:1', 'T:2', 'PD:1', 'PD:2', 'N8:1', 'N8:2', 'DM:1', 'DM:2', 'DO:1', 'DO:2', 'AR:1', 'AR:2']
   .map((c, i) => j('x' + i, 'x', [[1, 1, 2, 2, 3, 3, 8, 8, 9, 9, 10, 10, 15, 15][i]])).concat([4, 5, 4, 5, 4, 5, 4, 5, 6, 7, 6, 7, 6, 7, 6, 7, 12, 13, 12, 13, 12, 13, 12, 13, 11, 14, 11, 14, 11, 14, 11, 14].map((n, i) => j('y' + i, 'y', [n]))), [], [], jours) });
 const opts = (extra = {}) => C.validate({ fromDate: '2027-05-01', stops: { ...extra } });
+
+test('Projection : un joueur prêté revient à la bascule, hors du total d’aujourd’hui', () => {
+  const pret = j('x1', 'Arrière', [15], { pret: true });
+  const fini = j('x2', 'Arrière', [15], { pret: true, motif: 'fin' });
+  const r = EJ.projeter(donnees([j('c1', 'Centre', [12, 13]), pret, fini]));
+  assert.deepEqual(r.total, { aujourdhui: 1, juillet: 2 }, 'le prêté est de retour (+1), celui dont le contrat finit ne revient pas');
+  assert.deepEqual(r.arrivants.map(x => [x.id, x.source]), [['x1', 'pret']]);
+  assert.equal(r.postes.find(p => p.id === 'arriere').couverture, 1);
+  assert.deepEqual(r.partants.map(x => x.id), ['x2']);
+});
 
 test('Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, une fois par palier', () => {
   assert.equal(C.ARRETS.types.effectif_juillet.label, 'Effectif au 1er juillet');
@@ -96,13 +116,16 @@ test('Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, u
   assert.equal(r.stop.projection.trous, 11, 'aucun joueur ne reste : tous les postes en trou');
   assert.equal(r.stop.ecran, undefined, 'aucun écran imposé à l’arrivée');
   assert.deepEqual(r.queue, []);
-  // Une fois par palier : le lendemain, rien.
-  assert.equal(C.arrets(jour, { ...base, today: '2027-05-21', ...avecTrou(41) }, opts()).stop, null);
+  // Une fois par palier : une fois montrée (marque posée par le worker), le lendemain, rien.
+  assert.equal(C.arrets(jour, { ...base, today: '2027-05-21', ...avecTrou(41, [42]) }, opts()).stop, null);
+  // Pas montrée (arrêt resté en file puis perdu, partie fermée, « +1 j » qui saute le 20/05) : elle reste due, sans boucle
+  // dès qu'elle est montrée. Même sans passage de palier entre les deux jours.
+  assert.equal(C.arrets({ ...base, today: '2027-05-21', ...avecTrou(41) }, { ...base, today: '2027-05-22', ...avecTrou(40) }, opts()).stop.palier, 42, '« +1 j » sur le 20/05 : l’alerte vient au premier Continuer');
   // Rappel à 2 semaines : seulement s'il reste un trou.
-  const rappel = C.arrets({ ...base, today: '2027-06-16', ...avecTrou(15) }, { ...base, today: '2027-06-17', ...avecTrou(14) }, opts());
+  const rappel = C.arrets({ ...base, today: '2027-06-16', ...avecTrou(15, [42]) }, { ...base, today: '2027-06-17', ...avecTrou(14, [42]) }, opts());
   assert.equal(rappel.stop.type, 'effectif_juillet');
   assert.equal(rappel.stop.palier, 14);
-  assert.equal(C.arrets({ ...base, today: '2027-06-16', ...sansTrou(15) }, { ...base, today: '2027-06-17', ...sansTrou(14) }, opts()).stop, null, 'aucun trou : rien ne s’affiche');
+  assert.equal(C.arrets({ ...base, today: '2027-06-16', ...sansTrou(15) }, { ...base, today: '2027-06-17', ...sansTrou(14) }, opts()).stop, null, 'aucun trou : rien ne s’affiche (et rien n’est marqué vu)');
   assert.equal(C.arrets(veille, { ...jour, ...sansTrou(42) }, opts()).stop, null, 'aucun trou au premier palier : rien');
   // Hors fenêtre (lecture nulle) et signal absent (anciennes données) : aucun arrêt.
   assert.equal(C.arrets(veille, { ...jour, juillet: null }, opts()).stop, null);
@@ -184,10 +207,36 @@ test('Monde : carrière rechargée, signaux réels : l’arrêt sort au passage 
       assert.equal(r.stop.type, 'effectif_juillet');
       assert.equal(r.stop.palier, 42);
       assert.ok(r.stop.projection.bandes.some(b => b.id === 'arriere' && b.repere === 'trou'), 'trou à l’arrière');
-      assert.equal(C.arrets(jour, lendemain, opts()).stop, null, 'le lendemain : pas de second arrêt (une fois par palier)');
+      assert.equal(C.arrets(jour, lendemain, opts()).stop.palier, 42, 'pas montrée (rien de marqué) : toujours due le lendemain');
+      jeu.bridge.vm.run(EJ.marquerVM(42));
+      assert.deepEqual(JSON.parse(JSON.stringify(jeu.bridge.vm.run('S.alerteEffectif'))), { saison: 1, vus: [42] });
+      // La date de la carrière est rendue avant l'enregistrement (les jours de la sonde sont fictifs).
+      jeu.bridge.vm.run(`S.worldMode.day=${info.day}`);
+      jeu.call('save');
       assert.equal(C.arrets(hier, jour, opts({ rythme: 'express' })).stop, null, 'Express : aucun arrêt facultatif, celui-ci compris');
       assert.equal(C.arrets(hier, jour, opts({ ignorer: ['info'] })).stop, null, 'arrêts d’info ignorés : aucun arrêt');
       assert.equal(signal('2027-05-18').juillet, null, 'plus de 6 semaines avant : lecture nulle');
     } finally { jeu.fermer(); }
+    // Carrière rechargée APRÈS l'arrêt montré : la marque est enregistrée avec la carrière, l'alerte ne revient pas avant le
+    // rappel ; elle reviendrait si elle n'avait pas été montrée.
+    jeu = ouvrir();
+    try {
+      assert.deepEqual(JSON.parse(JSON.stringify(jeu.bridge.vm.run('S.alerteEffectif'))), { saison: 1, vus: [42] }, 'marque enregistrée avec la carrière');
+      const info = JSON.parse(JSON.stringify(jeu.bridge.vm.run('({day:S.worldMode.day,today:CDWorldCareer.calendarToday(S)})')));
+      const aujourdhui = Date.parse(info.today) / 86400000;
+      const signal = iso => { jeu.bridge.vm.run(`S.worldMode.day=${info.day + (Date.parse(iso) / 86400000 - aujourdhui)}`); return JSON.parse(JSON.stringify(jeu.bridge.vm.run(C.SIGNAL_SOURCE))); };
+      const opts = (extra = {}) => C.validate({ fromDate: '2027-05-20', stops: { ...extra } });
+      assert.equal(C.arrets(signal('2027-05-20'), signal('2027-05-21'), opts()).stop, null, 'rechargée, déjà montrée : pas de second arrêt');
+      assert.equal(C.arrets(signal('2027-06-16'), signal('2027-06-17'), opts()).stop.palier, 14, 'rappel à 2 semaines tant que le trou reste');
+    } finally { jeu.fermer(); }
   } finally { fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+test('Sélectionneur seul (aucun club) ou saison finie : aucune lecture, donc aucun arrêt', () => {
+  const deps = { mouvements: () => [], niveaux: () => [], tous: () => null };
+  const cfg = EJ.REGLES;
+  assert.equal(EJ.lire({ clubs: [], club: null, season: 1, phase: 'league' }, '2027-05-20', cfg, deps), null, 'pas de club géré');
+  assert.equal(EJ.lire({ clubs: [{ players: [] }], club: 0, season: 1, phase: 'ended' }, '2027-05-20', cfg, deps), null, 'saison finie');
+  assert.equal(EJ.lire({ clubs: [{ players: [] }], club: 0, season: 1, phase: 'league' }, '2027-05-01', cfg, deps), null, 'plus de 6 semaines avant');
+  assert.notEqual(EJ.lire({ clubs: [{ players: [] }], club: 0, season: 1, phase: 'league' }, '2027-05-20', cfg, deps), null);
 });

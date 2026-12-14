@@ -348,8 +348,10 @@ function informatifs(before, after, settings = {}) {
   // ou le jour même si le manque naît à l'entraînement).
   const ck = courtKey(after);
   if (ck && (ck !== courtKey(before) || courtDays(after) === 1)) push('effectif_court', ck, courtText(after));
-  // Effectif au 1er juillet : au passage du palier (6 puis 2 semaines avant), seulement s'il y a un trou à un poste.
-  const palier = after.juillet ? EJ.franchi(before.today, after.today) : null;
+  // Effectif au 1er juillet : due tant qu'un palier échu (6 puis 2 semaines avant) n'a pas été vu (marque écrite par le worker
+  // quand l'arrêt est montré), seulement s'il y a un trou à un poste. Un autre arrêt le même jour, une partie rouverte ou un
+  // « +1 j » ne la font pas perdre ; une fois montrée elle ne revient pas.
+  const palier = after.juillet ? EJ.du(after.juillet) : null;
   if (palier !== null) {
     const projection = EJ.projeter(after.juillet);
     if (projection.trous > 0) push('effectif_juillet', after.season + ':' + palier, projection.total.aujourdhui + ' → ' + projection.total.juillet + ' joueurs', { projection, palier });

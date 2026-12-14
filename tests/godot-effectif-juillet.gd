@@ -80,11 +80,12 @@ func projection() -> Dictionary:
 	var e := joueur(15)
 	var f := joueur(18)
 	var g := joueur(21)
+	var h := joueur(24)
 	return {
 		"bascule": "2027-07-01", "jours": 42, "saison": 1,
-		"total": {"aujourdhui": 36, "juillet": 31}, "trous": 1, "justes": 2,
+		"total": {"aujourdhui": 36, "juillet": 34}, "trous": 1, "justes": 2,
 		"partants": [{"id": a.id, "nom": a.nom, "pos": "Talonneur", "motif": "fin"}, {"id": b.id, "nom": b.nom, "pos": "Pilier gauche", "motif": "retraite"}, {"id": g.id, "nom": g.nom, "pos": "Centre", "motif": "vente"}],
-		"arrivants": [{"id": f.id, "nom": f.nom, "pos": "Talonneur", "source": "academie"}],
+		"arrivants": [{"id": h.id, "nom": h.nom, "pos": "Ailier", "source": "transfert"}],
 		"autres": 0, "joueurs": {},
 		"bandes": [
 			{"id": "troisieme-ligne", "nom": "3e ligne aile", "sigle": "3L", "numeros": [6, 7], "titulaires": 2, "repere": "trou", "couverture": 1, "manque": 1,
@@ -134,7 +135,7 @@ func run() -> void:
 	await settle(6)
 	var fenetre: Control = app.continue_progress
 	var jour := str(app.model.meta.calendarToday)
-	var arret := {"kind": "info", "label": "Effectif au 1er juillet", "detail": "36 → 31 joueurs", "type": "effectif_juillet", "nature": "info", "palier": 42, "projection": projection()}
+	var arret := {"kind": "info", "label": "Effectif au 1er juillet", "detail": "36 → 34 joueurs", "type": "effectif_juillet", "nature": "info", "palier": 42, "projection": projection()}
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await resolution(taille)
 		var cle := "%dx%d" % [taille.x, taille.y]
@@ -143,7 +144,7 @@ func run() -> void:
 		await settle(14)
 		check(fenetre.title.text == "Effectif au 1er juillet" and fenetre.title.is_visible_in_tree(), "%s : motif « Effectif au 1er juillet » (%s)" % [cle, fenetre.title.text])
 		check(not fenetre.detail.visible, "%s : pas de second « 36 → 31 joueurs » sous le motif" % cle)
-		check(vivant(fenetre.card, "EffectifJuilletAujourdhui").text == "36" and vivant(fenetre.card, "EffectifJuilletJuillet").text == "31", "%s : le total 36 → 31, une seule fois, en grand" % cle)
+		check(vivant(fenetre.card, "EffectifJuilletAujourdhui").text == "36" and vivant(fenetre.card, "EffectifJuilletJuillet").text == "34", "%s : le total 36 → 34, une seule fois, en grand" % cle)
 		check(fenetre._lien_juillet.get_theme_stylebox("normal").bg_color == Charte.OR, "%s : « Après le 1er juillet → » = l'action principale, seul aplat doré" % cle)
 		check(vivant(fenetre.card, "EffectifJuilletCorps") != null, "%s : corps de l'arrêt présent" % cle)
 		check(not fenetre._fil_corps.visible, "%s : fil caché" % cle)
@@ -156,6 +157,16 @@ func run() -> void:
 		check(vivant(fenetre.card, "EffectifJuilletRepereTexte_juste").text.contains("◆") and vivant(fenetre.card, "EffectifJuilletRepereTexte_juste").text.contains("justes"), "%s : repère juste = forme + mot (2 justes)" % cle)
 		check(vivant(fenetre.card, "EffectifJuilletTrou_troisieme-ligne_0") != null, "%s : trou = cercle pointillé « + » à la 3e ligne" % cle)
 		check(vivant(fenetre.card, "EffectifJuilletBande_troisieme-ligne") != null and vivant(fenetre.card, "EffectifJuilletBande_talonneur") != null and vivant(fenetre.card, "EffectifJuilletBande_pilier-gauche") != null, "%s : trois bandes de poste" % cle)
+		# Chaque nombre affiché correspond à ce qui est listé : « AUSSI » sans compte, les deux noms (un départ, une arrivée) nommés.
+		var aussi := vivant(fenetre.card, "EffectifJuilletAussi")
+		check(aussi != null, "%s : « Aussi » : les autres mouvements" % cle)
+		if aussi != null:
+			var noms := aussi.find_children("*", "Label", true, false).filter(func(l: Node): return not (l as Label).text.is_empty())
+			check((noms[0] as Label).text == "AUSSI", "%s : « AUSSI » sans nombre devant" % cle)
+			var pilules := aussi.find_children("*", "PanelContainer", true, false).size()
+			check(pilules == 2, "%s : deux mouvements nommés (%d) : un départ, une arrivée" % [cle, pilules])
+			for l: Node in noms: check(not (l as Label).text.is_valid_int(), "%s : aucun compte isolé dans « Aussi » (%s)" % [cle, (l as Label).text])
+		check(vivant(fenetre.card, "EffectifJuilletBandeCompte") == null, "%s : pas de compte à côté du titre d'un poste" % cle)
 		var notes: int = fenetre.card.find_children("EffectifJuilletNote*", "", true, false).size()
 		check(notes >= 4, "%s : une lettre du staff par joueur (%d)" % [cle, notes])
 		etendue(fenetre, cle)
