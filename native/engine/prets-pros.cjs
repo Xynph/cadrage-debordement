@@ -374,7 +374,8 @@ function factory(){
   // sans eux le prêté recevrait un autre visage que dans l'effectif (lecture seule, rien n'est écrit).
   const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{},faits=qa.playerFacts||p.playerFacts;
   return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,...(faits?{playerFacts:faits}:{}),
-   appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null};
+   // Clés absentes quand le joueur n'en a pas (comme l'effectif) : un « null » changerait la banque de visages de la projection.
+   ...Object.fromEntries(['appearanceId','appearanceBuild','appearanceBankVersion','portraitPath'].filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]]))};
  }
  const MOTIFS=Object.freeze({'joueur blessé':'blesse','contrat terminé':'contrat','joueur dans les 23':'feuille','joueur déjà prêté cette saison':'prete'});
  function feuille(){
