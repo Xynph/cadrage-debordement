@@ -78,6 +78,13 @@ func rien_ne_se_chevauche(cle: String, page: String, prefixes: Array, table: Str
 		if tableau != null: check(not a.intersects(tableau.get_global_rect()), "%s : %s au-dessus du tableau" % [cle, boutons[i].name])
 		check(str(boutons[i].tooltip_text).is_empty(), "%s : aucune bulle (%s)" % [cle, boutons[i].name])
 		if str(boutons[i].name).begins_with("SavedSearchDelete"):
+			# Croix collée à sa pastille, et ordre du clavier : pastille → croix → pastille suivante.
+			var rang := str(boutons[i].name).trim_prefix("SavedSearchDelete_")
+			var pastille := node("SavedSearch_" + rang)
+			var ecart: float = boutons[i].get_global_rect().position.x - pastille.get_global_rect().end.x
+			check(ecart >= -1.0 and ecart <= 6.0, "%s : croix %s collée à sa pastille (%.1f px)" % [cle, rang, ecart])
+			check(pastille.get_node((pastille as Button).focus_neighbor_right) == boutons[i], "%s : flèche droite, pastille %s → sa croix" % [cle, rang])
+			if node("SavedSearch_%d" % (int(rang) + 1)) != null: check((boutons[i] as Button).get_node((boutons[i] as Button).focus_neighbor_right) == node("SavedSearch_%d" % (int(rang) + 1)), "%s : flèche droite, croix %s → pastille suivante" % [cle, rang])
 			# Croix lisible à toute taille : icône d'au moins 12 px, centrée dans la pastille, zone d'au moins 20 px.
 			var croix := boutons[i] as Button
 			var icone := croix.get_theme_constant("icon_max_width")
@@ -171,6 +178,7 @@ func garder() -> void:
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await taille(t)
 		rien_ne_se_chevauche("Effectif %d, huit recherches" % t.x, "CarnetSquad", ["SavedSearch", "PostePastille_", "RosterSaveSearch"], "ImmersiveRosterTable")
+		for i in 8: check(not (node("SavedSearch_%d" % i) as Button).text.contains("…"), "Effectif %d : pastille gardée %d entière, aucun mot coupé (%s)" % [t.x, i, (node("SavedSearch_%d" % i) as Button).text])
 		await capture("effectif-huit-%d" % t.x)
 	for i in 6: await press("SavedSearchDelete_%d" % (liste_effectif().size() - 1))
 	check(liste_effectif().size() == 2 and node("SavedSearch_2") == null, "Effectif : supprimées d'un clic")
