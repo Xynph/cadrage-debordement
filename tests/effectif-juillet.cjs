@@ -157,3 +157,37 @@ test('Monde : lecture dans la VM, en lecture seule, retraite annoncée = retrait
     assert.ok(retraites.length >= 0);
   } finally { jeu.fermer(); }
 });
+
+test('Monde : carrière rechargée, signaux réels : l’arrêt sort au passage du palier, Express et « info » ignorés le taisent', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const M = require('./helpers/carriere-monde.cjs');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-juillet-recharge-'));
+  const ouvrir = () => M.ouvrir({ dataDir, deferredCommits: true, testVm: true, mandatoryPress: false });
+  try {
+    // Carrière créée, un trou posé (les joueurs qui tiennent l'arrière finissent leur contrat), enregistrée puis fermée.
+    let jeu = ouvrir();
+    try {
+      jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29 }));
+      jeu.bridge.vm.run(`(function(){const c=S.clubs[S.club],tient=p=>CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p))[14]>=3;for(const p of c.players.filter(tient))p.contractEnd=S.season;S.development.academy=S.development.academy.filter(p=>!tient(p));})()`);
+      jeu.call('save');
+    } finally { jeu.bridge.close(); }
+    // Rechargée : une sauvegarde sans la moindre trace de l'alerte (rien n'est écrit dans la carrière) s'ouvre et l'arrêt sort.
+    jeu = ouvrir();
+    try {
+      const info = JSON.parse(JSON.stringify(jeu.bridge.vm.run('({day:S.worldMode.day,today:CDWorldCareer.calendarToday(S)})')));
+      const aujourdhui = Date.parse(info.today) / 86400000;
+      const signal = iso => { jeu.bridge.vm.run(`S.worldMode.day=${info.day + (Date.parse(iso) / 86400000 - aujourdhui)}`); return JSON.parse(JSON.stringify(jeu.bridge.vm.run(C.SIGNAL_SOURCE))); };
+      const [hier, jour, lendemain] = [signal('2027-05-19'), signal('2027-05-20'), signal('2027-05-21')];
+      assert.equal(hier.juillet, null, 'la veille du palier (43 jours) : encore hors fenêtre');
+            const opts = (extra = {}) => C.validate({ fromDate: '2027-05-19', stops: { ...extra } });
+      const r = C.arrets(hier, jour, opts());
+      assert.equal(r.stop.type, 'effectif_juillet');
+      assert.equal(r.stop.palier, 42);
+      assert.ok(r.stop.projection.bandes.some(b => b.id === 'arriere' && b.repere === 'trou'), 'trou à l’arrière');
+      assert.equal(C.arrets(jour, lendemain, opts()).stop, null, 'le lendemain : pas de second arrêt (une fois par palier)');
+      assert.equal(C.arrets(hier, jour, opts({ rythme: 'express' })).stop, null, 'Express : aucun arrêt facultatif, celui-ci compris');
+      assert.equal(C.arrets(hier, jour, opts({ ignorer: ['info'] })).stop, null, 'arrêts d’info ignorés : aucun arrêt');
+      assert.equal(signal('2027-05-18').juillet, null, 'plus de 6 semaines avant : lecture nulle');
+    } finally { jeu.fermer(); }
+  } finally { fs.rmSync(dataDir, { recursive: true, force: true }); }
+});

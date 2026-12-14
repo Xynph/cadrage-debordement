@@ -287,12 +287,13 @@ func _pied() -> Control:
 	_lien_juillet.focus_mode = Control.FOCUS_ALL
 	_lien_juillet.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_lien_juillet.add_theme_font_override("font", Charte.TITRE_GRAS)
-	_lien_juillet.add_theme_font_size_override("font_size", 16)
-	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: _lien_juillet.add_theme_color_override(k, Charte.OR)
-	_lien_juillet.add_theme_stylebox_override("normal", Charte.style_pilule(Charte.VOILE_DORE, Charte.OR, 14, 4))
-	_lien_juillet.add_theme_stylebox_override("hover", Charte.style_pilule(Charte.PANNEAU_3, Charte.OR, 14, 4))
-	_lien_juillet.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.PANNEAU_3, Charte.OR, 14, 4))
-	_lien_juillet.add_theme_stylebox_override("focus", Charte.style_pilule(Charte.VOILE_DORE, Charte.IVOIRE, 14, 4))
+	_lien_juillet.add_theme_font_size_override("font_size", 18)
+	# Action principale de l'arrêt (maquette A') : le seul aplat doré de la fenêtre, texte sombre.
+	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: _lien_juillet.add_theme_color_override(k, Charte.PANNEAU)
+	_lien_juillet.add_theme_stylebox_override("normal", Charte.style_pilule(Charte.OR, Charte.OR, 20, 4))
+	_lien_juillet.add_theme_stylebox_override("hover", Charte.style_pilule(Charte.OR.lightened(0.18), Charte.OR.lightened(0.18), 20, 4))
+	_lien_juillet.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.OR.darkened(0.12), Charte.OR, 20, 4))
+	_lien_juillet.add_theme_stylebox_override("focus", Charte.style_pilule(Charte.OR, Charte.IVOIRE, 20, 4))
 	_lien_juillet.pressed.connect(func() -> void: _ouvrir({"route": "Effectif", "planificateur": 1}))
 	_lien_juillet.hide()
 	pied.add_child(_lien_juillet)
@@ -805,6 +806,8 @@ func _mode_juillet(actif: bool, projection: Dictionary = {}) -> void:
 	_lien_juillet.visible = actif
 	_lien_reception.visible = not actif
 	_affiche_pied.visible = not actif
+	# Le total « 36 → 31 » est en grand dans le corps : pas de second « 36 → 31 joueurs » sous le motif.
+	if actif: detail.visible = false
 	if actif:
 		_corps_juillet.add_child(load("res://ui/effectif_juillet_corps.gd").construire(projection, _model))
 		var chaine: Array[Control] = [halt_button, _lien_juillet, _lien_calendrier, close_button]

@@ -85,7 +85,7 @@ static func _totaux(p: Dictionary) -> Control:
 	var total: Dictionary = p.get("total", {}) if p.get("total") is Dictionary else {}
 	ligne.add_child(_label(str(int(total.get("aujourdhui", 0))), 64, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletAujourdhui"))
 	ligne.add_child(_label("→", 44, Charte.IVOIRE_3, Charte.TITRE_EXTRA))
-	ligne.add_child(_label(str(int(total.get("juillet", 0))), 64, Charte.OR, Charte.TITRE_EXTRA, "EffectifJuilletJuillet"))
+	ligne.add_child(_label(str(int(total.get("juillet", 0))), 64, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletJuillet"))
 	var espace := Control.new()
 	espace.custom_minimum_size = Vector2(10, 0)
 	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE

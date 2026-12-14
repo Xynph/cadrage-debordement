@@ -6,6 +6,7 @@ extends SceneTree
 ## « Après le 1er juillet → » ouvre le Planificateur sur la saison prochaine. Un autre arrêt garde le fil et « Fermer ».
 ## CD_EFFECTIF_CAPTURES=<dossier> (rendu graphique) : captures 1280×720 et 1920×1080.
 const Flow = preload("helpers/contextual_flow.gd")
+const Charte = preload("res://ui/charte.gd")
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -47,6 +48,23 @@ func vivant(parent: Node, motif: String) -> Control:
 	for n: Node in parent.find_children(motif, "", true, false):
 		if n is Control and (n as Control).is_visible_in_tree() and not n.is_queued_for_deletion(): return n
 	return null
+
+## Vrai clic de souris au centre d'une commande.
+func cliquer(c: Control) -> void:
+	var centre := c.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = centre
+	move.global_position = centre
+	Input.parse_input_event(move)
+	await settle(3)
+	for appui: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appui
+		e.position = centre
+		e.global_position = centre
+		Input.parse_input_event(e)
+		await settle(3)
 
 func joueur(i: int) -> Dictionary:
 	var effectif: Array = app.model.get("squad", [])
@@ -124,7 +142,9 @@ func run() -> void:
 		fenetre.finish({"to": jour, "stop": arret}, app.model)
 		await settle(14)
 		check(fenetre.title.text == "Effectif au 1er juillet" and fenetre.title.is_visible_in_tree(), "%s : motif « Effectif au 1er juillet » (%s)" % [cle, fenetre.title.text])
-		check(fenetre.detail.text == "36 → 31 joueurs", "%s : détail = total (%s)" % [cle, fenetre.detail.text])
+		check(not fenetre.detail.visible, "%s : pas de second « 36 → 31 joueurs » sous le motif" % cle)
+		check(vivant(fenetre.card, "EffectifJuilletAujourdhui").text == "36" and vivant(fenetre.card, "EffectifJuilletJuillet").text == "31", "%s : le total 36 → 31, une seule fois, en grand" % cle)
+		check(fenetre._lien_juillet.get_theme_stylebox("normal").bg_color == Charte.OR, "%s : « Après le 1er juillet → » = l'action principale, seul aplat doré" % cle)
 		check(vivant(fenetre.card, "EffectifJuilletCorps") != null, "%s : corps de l'arrêt présent" % cle)
 		check(not fenetre._fil_corps.visible, "%s : fil caché" % cle)
 		check(not fenetre._lien_reception.visible and fenetre._lien_juillet.visible and fenetre._lien_calendrier.visible, "%s : liens du pied (Après le 1er juillet, Calendrier)" % cle)
@@ -162,10 +182,16 @@ func run() -> void:
 	fenetre.begin({"date": jour, "model": app.model}, false)
 	fenetre.finish({"to": jour, "stop": arret}, app.model)
 	await settle(8)
-	fenetre._lien_juillet.pressed.emit()
+	await cliquer(fenetre._lien_juillet)
 	await settle(14)
-	check(not fenetre.visible, "« Après le 1er juillet → » ferme l'arrêt")
+	check(not fenetre.visible, "« Après le 1er juillet → » (vrai clic) ferme l'arrêt")
 	check(str(app.route) == "Effectif" and int(app.management_ui.roster.get("immersive_tab", -1)) == 4 and int(app.management_ui.roster.get("plan_saison", -1)) == 1, "« Après le 1er juillet → » : Effectif, Planificateur, saison prochaine (%s, %s)" % [app.route, str(app.management_ui.roster.get("plan_saison"))])
+	var prochaine := vivant(app, "PlanSaisonFond1")
+	var actuelle := vivant(app, "PlanSaisonFond0")
+	check(prochaine != null and actuelle != null, "Planificateur affiché avec ses trois saisons")
+	if prochaine != null and actuelle != null:
+		check((prochaine as Panel).get_theme_stylebox("panel").bg_color == Charte.CREME and (actuelle as Panel).get_theme_stylebox("panel").bg_color != Charte.CREME, "Planificateur : la saison PROCHAINE est la saison choisie (pastille crème)")
+	await capture("planificateur-prochaine-1280x720")
 	# Un autre arrêt garde le fil, « Fermer » et le lien Réception.
 	app._navigate("Bureau")
 	await settle(6)
