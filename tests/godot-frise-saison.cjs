@@ -25,7 +25,7 @@ test('Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080', { skip: 
   const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, argv, { env, encoding: 'utf8', windowsHide: true, timeout: 900000 });
   const output = (result.stdout || '') + (result.stderr || '');
   fs.writeFileSync(path.join(profile, 'godot.log'), output);
-  console.log(output.trim().split('\n').filter(l => /FRISE SAISON|FAIL|ERROR/.test(l)).join('\n'));
+  console.log(output.trim().split('\n').filter(l => /FRISE|FAIL|ERROR/.test(l)).join('\n'));
   if (result.error) throw result.error;
   assert.equal(result.status, 0, output.slice(-6000));
   assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);

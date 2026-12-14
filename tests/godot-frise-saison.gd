@@ -4,6 +4,7 @@ extends SceneTree
 ## hors de l'écran à 1280 × 720 et 1920 × 1080, un clic ouvre le Calendrier. Vraie interface, vrai moteur, carrière Monde.
 ## CD_FRISE_CAPTURES=<dossier> : écrit les captures ; CD_FRISE_MODELE=<json> : modèle de mi-saison joué par le moteur Node.
 const Charte = preload("res://ui/charte.gd")
+const ContextualFlow = preload("helpers/contextual_flow.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080)]
 var app: Control
 var failures: Array[String] = []
@@ -53,7 +54,9 @@ func capture(nom: String) -> void:
 func controles(nom: String, premiers_pas: bool) -> void:
 	await bureau()
 	var f: Variant = app.model.get("frise")
+	print("FRISE ", nom, " frise=", f is Dictionary, " page=", page() != null, " bandeau=", page() != null and page().find_child("OfficeFrise", true, false) != null)
 	check(f is Dictionary, "%s : le modèle porte la frise" % nom)
+	check(page() != null, "%s : Bureau affiché" % nom)
 	if not f is Dictionary or page() == null: return
 	var bandeau := page().find_child("OfficeFrise", true, false) as Control
 	check(bandeau != null, "%s : bandeau présent" % nom)
@@ -112,6 +115,7 @@ func run() -> void:
 	if root.size_changed.is_connected(maximize): root.size_changed.disconnect(maximize)
 	if root.focus_entered.is_connected(maximize): root.focus_entered.disconnect(maximize)
 	root.mode = Window.MODE_WINDOWED
+	await ContextualFlow.settle_club_meetings(app, self, check)
 	await bureau()
 	check(app.coach.premiers_pas_visibles(), "Début de carrière : « Premiers pas » encore là")
 	await par_tailles("debut-premiers-pas", true)
