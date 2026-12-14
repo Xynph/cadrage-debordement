@@ -178,8 +178,8 @@ func run() -> void:
 	if not tard.is_empty() and FileAccess.file_exists(tard):
 		var base: Variant = JSON.parse_string(FileAccess.get_file_as_string(tard))
 		if base is Dictionary:
-			for competition: String in ["champions", "challenge"]:
-				for tour: Array in [["J1", "2026-10-18"], ["J4", "2027-01-20"], ["Huitième", "2027-04-03"], ["Quart", "2027-04-10"], ["Demi", "2027-05-01"], ["Finale", "2027-05-22"], ["Petite finale", "2027-06-20"], ["Barrage", "2027-06-05"], ["Maintien", "2027-06-05"], ["Accession", "2027-06-06"]]:
+			for competition: String in ["champions", "challenge", "access"]:
+				for tour: Array in [["", "2027-06-05"], ["J1", "2026-10-18"], ["J4", "2027-01-20"], ["Huitième", "2027-04-03"], ["Quart", "2027-04-10"], ["Demi", "2027-05-01"], ["Finale", "2027-05-22"], ["Petite finale", "2027-06-20"], ["Barrage", "2027-06-05"], ["Maintien", "2027-06-05"], ["Accession", "2027-06-06"]]:
 					var copie: Dictionary = base.duplicate(true)
 					for j: Dictionary in copie.frise.journees:
 						if str(j.etat) == "prochain": j.etat = "avenir"

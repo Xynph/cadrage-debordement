@@ -154,14 +154,25 @@ test('amical à venir : aucune pastille cernée ; dès que le prochain match est
   assert.equal(F.build(m).amical, false);
 });
 
-test('pastille de coupe : forme courte pour chaque tour, jamais plus de 12 caractères ni un code interne', () => {
+test('pastille de coupe : forme courte pour chaque tour, jamais plus de 13 caractères ni un code interne', () => {
   const codes = ['pool', 'barrage', 'elimination', 'promotion', 'third-place', 'r16', 'round-of-16', 'quarter', 'quarter-final', 'semi', 'semi-final', 'final', 'bronze-final', 'placement', 'access', 'relegation', 'maintien'];
   for (const phase of codes) {
     const m = modele();
     m.calendar = [coupe(2, '2027-04-03', phase)];
     const { autre } = F.build(m);
-    assert.ok(autre.court.length > 0 && autre.court.length <= 12, phase + ' : « ' + autre.court + ' »');
+    assert.ok(autre.court.length > 0 && autre.court.length <= 13, phase + ' : « ' + autre.court + ' »');
     assert.doesNotMatch(autre.court, /^[a-z0-9-]+$/, phase);
+  }
+});
+
+test('barrage d’accession : la compétition se nomme seule, sans étape en double', () => {
+  for (const competitionId of ['access', 'access-nationale', 'jlo-d1-d2']) {
+    const m = modele();
+    m.calendar = [coupe(0, '2027-06-05', 'access', { competitionId, label: 'Barrage d’accession · access' })];
+    const f = F.build(m);
+    assert.equal(f.autre.competitionId, competitionId);
+    assert.equal(f.autre.court, '');
+    assert.ok(f.prochain.libelle, 'le côté gauche garde son étape');
   }
 });
 

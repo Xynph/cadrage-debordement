@@ -38,7 +38,10 @@ function etape(f) {
 }
 
 // Étape courte : « J1 » en poule ou championnat, sinon la forme courte, sinon l'étape entière.
+// Une compétition qui est elle-même un barrage (« Barrage d’accession ») se nomme sans étape : pas de « Barrage · Accession ».
+const BARRAGES = new Set(['access', 'access-nationale', 'jlo-d1-d2']);
 function courte(f) {
+  if (BARRAGES.has(f.competitionId)) return '';
   const e = etape(f);
   return (f.phase === 'league' || f.phase === 'pool') ? e : COURT[f.phase] || e;
 }
