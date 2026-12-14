@@ -1,8 +1,8 @@
 'use strict';
-// Banc de finisseurs (native/engine/finisseurs.cjs) en carrière Monde : en direct, sans action du manager, les vagues
-// du staff entrent aux arrêts de jeu ; plan préparé, « Me demander », avancer / retarder / annuler, plans « mené » et
-// « devant », bilan par vague ; match délégué sans plan = banc de l'adjoint comme avant ; sans le marqueur de journal
-// `finisseurs` (anciennes lignes), aucune rencontre ne reçoit de plan.
+// Banc de finisseurs (native/engine/finisseurs.cjs), 1/3, en carrière Monde : proposition du staff avant le match, entrées en
+// direct sans action du manager (vagues du staff aux arrêts de jeu), plan préparé, « Me demander », avancer / retarder / annuler.
+// Suite coupée en trois (#1840) : plans « mené » / « devant » et vague « mené » dans tests/finisseurs-2.cjs ; banc délégué et
+// journal sans marqueur dans tests/finisseurs-3.cjs (mise en place des parts 2 et 3 : tests/helpers/finisseurs-banc.cjs).
 const assert = require('node:assert/strict');
 const { ouvrir, creer, jusquAuMatch } = require('./helpers/carriere-monde.cjs');
 

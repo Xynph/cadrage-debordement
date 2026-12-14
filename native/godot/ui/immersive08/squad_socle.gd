@@ -23,6 +23,9 @@ const Etoiles = preload("res://ui/immersive08/liste_etoiles.gd")
 const Sante = preload("res://ui/pastilles_sante.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
 const ColonnesVue = preload("res://ui/immersive08/colonnes_vue.gd")
+const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
 const ROW_HEIGHT := 34
 const GROUP_HEIGHT := 30
 const FIRST_ROWS := 26
@@ -63,6 +66,9 @@ const Y_POSTES := Y_FILTRES + 122.0
 const DY_RANGEES := 118.0
 var _dy := 0.0
 var _bandeau_totaux: Control
+## Recherches gardées : pastille « Garder » et indice de la recherche gardée affichée (-2 : rangée pas encore posée).
+var _garder: Button
+var _gardee_active := -2
 ## Poste (1-15) dont la liste montre la note au poste et la familiarité, choisi d'un clic sur un maillot du terrain XV ; 0 = aucun.
 var _poste := 0
 
