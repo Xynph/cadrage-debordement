@@ -177,7 +177,7 @@ func ecran_reglages() -> void:
 	await settle(10)
 	await wait_engine()
 	check(app.route == "Réglages" and nomme("PreferencesPage") != null, "Écran Réglages ouvert")
-	var haut_rythme := -1.0
+	var haut_rythme := Vector2(-1, -1)
 	for rythme: String in RYTHMES:
 		var nom := "PreferencesContinueRythme_" + rythme
 		var bouton := nomme(nom) as Button
@@ -188,9 +188,9 @@ func ecran_reglages() -> void:
 		await settle(4)
 		check(str(p.data.get("continue_rythme", "equilibre")) == rythme and bool(nomme(nom).get_meta("choisi", false)), nom + " : enregistré et allumé")
 		# La rangée Rythme ne bouge pas quand « Arrêt sur blessures » apparaît ou disparaît (14/12/2026).
-		var y_rythme := nomme(nom).get_global_rect().position.y
-		if haut_rythme < 0.0: haut_rythme = y_rythme
-		check(absf(y_rythme - haut_rythme) < 0.5, nom + " : rangée Rythme à la même place (%.1f / %.1f)" % [y_rythme, haut_rythme])
+		var y_rythme := nomme("PreferencesContinueRythme").get_parent().get_global_rect().position
+		if haut_rythme.x < 0.0: haut_rythme = y_rythme
+		check((y_rythme - haut_rythme).length() < 0.5, nom + " : rangée Rythme à la même place (%s / %s)" % [y_rythme, haut_rythme])
 		var blessures := nomme("PreferencesContinueInjuries_effectif")
 		check(blessures != null and blessures.is_visible_in_tree() == (rythme == "equilibre"), nom + " : rangée Blessures " + ("visible" if rythme == "equilibre" else "masquée"))
 	check((nomme("PreferencesContinueRythme") as Control).tooltip_text == "", "Réglages : rangée Rythme sans bulle")
