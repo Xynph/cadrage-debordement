@@ -120,3 +120,27 @@ test('Marché : à la vraie bascule, chaque jeune sorti du centre reste une sais
     assert.ok(note && note.available !== false, 'le carnet retrouve le dossier');
   } finally { jeu.fermer(); }
 });
+
+test('Marché : le manager change de club à la bascule, les jeunes de son ancien centre restent une saison entière', () => {
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
+  try {
+    jeu.call('new_career', { mode: 'world-champ', club: 29 });
+    const run = src => jeu.bridge.vm.run(src);
+    run(`{const [propre]=S.development.academy.filter(p=>p.age<=21);propre.age=21;propre.dev.retireAge=37;globalThis.__id=propre.id;}`);
+    const present = () => run('S.economy.freeAgents.some(p=>p.id===__id)&&S.market.some(p=>p.id===__id)');
+    // Vraie mutation de poste : candidature, acceptation, puis changement d'année (managerMobilityOnSeasonStart).
+    assert.equal(run('managerMobilityEnable()'), true);
+    run('S.phase="ended";worldClub(S.club).coachConfidence=100;worldClub(S.club).reputation=100');
+    const cible = run('S.clubs.filter(c=>c.id!==S.club).map(c=>managerMobilityDecision(c.id)).find(c=>c.accepted)?.clubId');
+    assert.ok(Number.isInteger(cible), 'un club accepte le manager');
+    assert.equal(run(`managerMobilityApply(${cible})`), true);
+    assert.equal(run(`managerMobilityAccept("job-1-"+${cible})`), true);
+    run('advanceSeason()');
+    assert.equal(run('S.club'), cible, 'le manager est dans son nouveau club');
+    assert.ok(present(), 'jeune de l\'ancien centre : sur le marché à la première semaine');
+    run('aiRosterTrimFreeAgents()');
+    assert.ok(present(), 'jeune de l\'ancien centre : encore là après le premier tri (une saison entière)');
+    run('S.phase="ended";advanceSeason()');
+    assert.ok(!present(), 'jeune de l\'ancien centre : sorti à la bascule suivante');
+  } finally { jeu.fermer(); }
+});

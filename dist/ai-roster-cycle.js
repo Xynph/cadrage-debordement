@@ -581,7 +581,14 @@ function aiRosterPoolEntry(p,origin,clubId=null){
 // `joinedSeason` ; une remise sur le marché ne change pas la provenance : seul le jeune jamais signé est visé.
 // Les jeunes du centre du manager sortent avant le changement d'année (rollDevelopmentYear, availableSince = saison finie) ; ceux des
 // clubs gérés après (aiRosterPopulationYouthIntake, saison nouvelle) : les premiers ont une saison de retard dans le compte.
-function aiRosterYouthIdle(p){const o=p.population;return !!o&&o.origin==='academy'&&p.joinedSeason===undefined&&S.season-o.availableSince>=(o.clubId===S.club?2:1)}
+// Le centre du manager est celui du club qu'il dirigeait cette saison-là, pas celui qu'il dirige au moment du tri
+// (un changement de club, managerMobilityOnSeasonStart, intervient après la sortie des jeunes).
+function aiRosterManagerClubIn(season){
+ let club=S.club;const history=S.managerMobility?.history;
+ if(Array.isArray(history))for(let i=history.length-1;i>=0;i--)if(history[i].arrivalSeason>season)club=history[i].fromClub;
+ return club;
+}
+function aiRosterYouthIdle(p){const o=p.population;return !!o&&o.origin==='academy'&&p.joinedSeason===undefined&&S.season-o.availableSince>=(o.clubId===aiRosterManagerClubIn(o.availableSince)?2:1)}
 // Identifiants (parmi `ids`) que le manager suit ou dont une discussion est en cours : liste de suivi, étoiles, pistes, négociations,
 // affaires, pré-contrats, pistes et rapports du recruteur, observations payées en cours, courrier (S.clubMail), notes personnelles (S.coachNotebook), invitations. Les historiques (mémoire des joueurs, évolution, relevés) ne retiennent personne.
 const AI_YOUTH_ENGAGED=Object.freeze([['listeSuivi'],['manager','watch'],['manager','inbox'],['manager','missions'],['manager','reports'],['manager','contractDesk'],['interclubSuivis'],['playerKnowledge','jobs'],['clubMail','mails'],['coachNotebook','entries'],
