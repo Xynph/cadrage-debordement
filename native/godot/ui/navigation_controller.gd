@@ -196,16 +196,90 @@ func submit_search(text: String) -> void:
 	app._navigate("Recherche")
 
 ## Candidats de recherche (écrans, joueurs, clubs, staff, sélections, compétitions) : les `limit` premiers et le total.
-func search_results(query: String, limit: int = RESULT_LIMIT) -> Dictionary:
+## `avec_actions` : la famille « Actions » (écran Recherche de la coque) ; la petite fenêtre d'accès rapide n'en a pas.
+func search_results(query: String, limit: int = RESULT_LIMIT, avec_actions: bool = false) -> Dictionary:
 	var needle := U.fold(query).strip_edges()
+	var nom := _nom_cherche(needle)
 	var found: Array[Dictionary] = []
+	var personnes: Array[Dictionary] = []
 	var total := 0
-	for candidate: Dictionary in _candidates():
+	for candidate: Dictionary in _candidates(avec_actions):
 		if not entity_available(candidate): continue
+		if nom.length() >= 2 and candidate.kind in ["squad", "market"] and U.fold(candidate.label).contains(nom): personnes.append(candidate)
 		if not needle.is_empty() and not U.fold(candidate.label).contains(needle): continue
 		total += 1
 		if found.size() < limit: found.append(candidate)
+	# Un joueur choisi (trois au plus) : ses gestes (fiche, offre, prolongation) rejoignent la famille « Actions ».
+	if avec_actions and personnes.size() <= 3:
+		for candidate: Dictionary in _actions_joueur(personnes):
+			if not entity_available(candidate) or not U.fold(candidate.label).contains(needle): continue
+			total += 1
+			if found.size() < limit: found.append(candidate)
 	return {"matches":found, "total":total}
+
+## Recherche sans le verbe d'une action (« prolonger dupont » → « dupont »).
+func _nom_cherche(needle: String) -> String:
+	for verbe: String in ["fiche de ", "fiche ", "offre pour ", "offre ", "prolonger "]:
+		if needle.begins_with(verbe): return needle.substr(verbe.length()).strip_edges()
+	return needle
+
+## Actions du jour (verbes courts) : n'existent que si l'écran concerné s'ouvre ce jour-là (voir action_available).
+func _actions() -> Array[Dictionary]:
+	var live: bool = not app._live().is_empty()
+	return [
+		{"kind":"action", "id":"composer", "route":"Composition", "label":"Action · Composer"},
+		{"kind":"action", "id":"match", "route":"Match" if live else "Préparation", "label":"Action · " + ("Rejoindre le match" if live else "Préparer le match")},
+	]
+
+func _actions_joueur(personnes: Array[Dictionary]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for candidate: Dictionary in personnes:
+		var id := str(candidate.id)
+		var nom := str(_person(str(candidate.kind), id).get("name", ""))
+		if nom.is_empty(): continue
+		result.append({"kind":"action", "id":"fiche:" + id, "route":"Effectif" if candidate.kind == "squad" else "Recrutement", "label":"Action · Fiche de " + nom})
+		if candidate.kind == "market": result.append({"kind":"action", "id":"offre:" + id, "route":"Recrutement", "label":"Action · Offre pour " + nom})
+		else: result.append({"kind":"action", "id":"prolonger:" + id, "route":"Effectif", "label":"Action · Prolonger " + nom})
+	return result
+
+## Disponibilité d'une action CE jour : mêmes conditions que les boutons des écrans (Bureau, fiche joueur).
+func action_available(target: Dictionary) -> bool:
+	if app == null or not app._has_career(): return false
+	if not app._live().is_empty() and str(target.get("id", "")) != "match": return false
+	var morceaux := str(target.get("id", "")).split(":", true, 1)
+	var id: String = morceaux[0]
+	var joueur: String = morceaux[1] if morceaux.size() > 1 else ""
+	match id:
+		"composer": return _allowed_route("Composition") and app.model.get("next") != null
+		"match":
+			if not app._live().is_empty(): return _allowed_route("Match")
+			# Même jour que le libellé « Préparer le match » des écrans (match_day_caption) : Continuer y mène.
+			return _allowed_route("Préparation") and app.continue_name() in ["PRÉPARATION", "AVANT-MATCH"]
+		"fiche": return not joueur.is_empty() and (not _person("squad", joueur).is_empty() or not _person("market", joueur).is_empty())
+		"offre": return _allowed_route("Recrutement") and not _person("market", joueur).is_empty()
+		"prolonger":
+			var renewal: Variant = _person("squad", joueur).get("renewal")
+			return _allowed_route("Effectif") and renewal is Dictionary and renewal.get("available", false) == true
+	return false
+
+## Exécute une action par les écrans et commandes existants (fiche, négociation, écran du jour) : rien n'écrit l'état ici.
+func _executer_action(target: Dictionary) -> bool:
+	var morceaux := str(target.get("id", "")).split(":", true, 1)
+	var joueur: String = morceaux[1] if morceaux.size() > 1 else ""
+	match morceaux[0]:
+		"composer", "match": return open_entity({"kind":"menu", "route":str(target.route)})
+		"fiche": return open_entity({"kind":"player", "id":joueur})
+		# La recherche est une page dédiée (shell) : on quitte d'abord pour la fiche du joueur, puis la négociation s'ouvre
+		# comme depuis le bouton de cette fiche (« Proposer une prolongation » / « Faire une offre »).
+		"offre":
+			if not open_entity({"kind":"market", "id":joueur}): return false
+			app.SquadViews.contract(app, _person("market", joueur), true)
+			return true
+		"prolonger":
+			if not open_entity({"kind":"player", "id":joueur}): return false
+			app.SquadViews.contract(app, _person("squad", joueur), false)
+			return true
+	return false
 
 ## Ouvre un résultat de recherche (écran Recherche de la coque) : fiche joueur, fiche club ou écran.
 func open_search_result(candidate: Dictionary) -> bool:
@@ -388,7 +462,7 @@ func _refresh_results(query: String) -> void:
 	_count.text = "Aucun résultat · essaie un autre nom ou menu." if total == 0 else "%d résultat(s)%s" % [total, " · les 12 premiers, précise ta recherche" if total > RESULT_LIMIT else ""]
 	_dialog.get_ok_button().disabled = total == 0
 
-func _candidates() -> Array[Dictionary]:
+func _candidates(avec_actions: bool = false) -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
 	if not app._has_career():
 		candidates.append({"kind":"menu", "route":"Accueil", "label":"Menu · Accueil"})
@@ -399,6 +473,7 @@ func _candidates() -> Array[Dictionary]:
 		if app.model.get("international") is Dictionary:
 			candidates.append({"kind":"menu", "route":"Sélections", "label":"Menu · Sélections internationales"})
 		candidates.append({"kind":"training","route":"Préparation","label":"Menu · Entraînement · Équipe"})
+		if avec_actions: candidates.append_array(_actions())
 		for extra: Array in [["Presse", "Compétitions · Revue de presse"], ["Réglages", "Menu · Réglages · confort de jeu"]]:
 			candidates.append({"kind":"menu", "route":extra[0], "label":extra[1]})
 		for team: Dictionary in app.model.get("staff", {}).get("teams", []):
@@ -702,6 +777,7 @@ func entity_available(target: Dictionary) -> bool:
 	var kind := str(target.get("kind", ""))
 	var id := str(target.get("id", ""))
 	match kind:
+		"action": return action_available(target)
 		"menu":
 			var route := str(target.get("route", ""))
 			return _allowed_route(route)
@@ -734,6 +810,7 @@ func _reading_source(source: Window) -> bool:
 	return is_instance_valid(source) and not source.is_queued_for_deletion() and source.visible and app.is_ancestor_of(source) and source.get_meta("navigation_read_only", false)
 
 func open_entity(target: Dictionary, source_window: Window = null) -> bool:
+	if str(target.get("kind", "")) == "action": return action_available(target) and _executer_action(target)
 	var source: Window = source_window if _reading_source(source_window) else null
 	if str(target.get("kind", "")) == "prospect" or not entity_available(target): return false
 	# Clic pendant une requête du moteur (retour d'une fiche, rafraîchissement) : gardé et ouvert dès la réponse
