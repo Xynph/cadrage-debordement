@@ -191,10 +191,6 @@ func ecran_reglages() -> void:
 		var y_rythme: Vector2 = nomme("PreferencesContinueRythme").get_parent().get_global_rect().position
 		if haut_rythme.x < 0.0: haut_rythme = y_rythme
 		check((y_rythme - haut_rythme).length() < 0.5, nom + " : rangée Rythme à la même place (%s / %s)" % [y_rythme, haut_rythme])
-		var dossier := OS.get_environment("CD_REGLAGES_CAPTURES")
-		if not dossier.is_empty():
-			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(dossier.path_join("reglages-%s.png" % rythme))
 		var blessures := nomme("PreferencesContinueInjuries_effectif")
 		check(blessures != null and blessures.is_visible_in_tree() == (rythme == "equilibre"), nom + " : rangée Blessures " + ("visible" if rythme == "equilibre" else "masquée"))
 	check((nomme("PreferencesContinueRythme") as Control).tooltip_text == "", "Réglages : rangée Rythme sans bulle")

@@ -160,7 +160,6 @@ func tester() -> void:
 		await process_frame
 		var pastille := app.find_child("TacticsValidity", true, false)
 		var staff_couleur := _couleur_validite()
-		await capture("composition-staff-incomplete")
 		verifier(pastille != null and staff_couleur.b > staff_couleur.r, "Le staff compose : « Incomplète » sans alerte rouge")
 		verifier(app.find_child("TacticsCorriger", true, false) != null, "Le staff compose : le clic mène toujours à la place à corriger")
 		liste_staff = app.find_child("FeuilleMode", true, false) as OptionButton
