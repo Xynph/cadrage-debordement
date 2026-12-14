@@ -168,3 +168,17 @@ test('recent form keeps its public match marks for an unobserved player while th
   assert.deepEqual(m.market[0].formeRecente,forme);assert.deepEqual(m.targets[0].forme,forme);
  }
 });
+test('prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt',()=>{
+ const s=fixture(),avant=clone(k.visibility(s).own),p=s.clubs[0].players.pop();
+ s.clubs[1].players.push(p);
+ // Sans prêt déclaré : un joueur d'un autre club (inchangé).
+ assert.equal(k.visibility(s).own.knowledge.owned,false);
+ s.pretsPros={saison:1,prets:[{id:'pret-1',joueur:p.id,de:0,vers:1,saison:1,statut:'en-cours'}]};
+ const pendant=k.visibility(s).own;assert.equal(pendant.knowledge.owned,true);assert.equal(pendant.rating,avant.rating);assert.deepEqual(pendant.potentialRange,avant.potentialRange);
+ // Prêt d'une autre saison ou d'un autre prêteur : pas à nous.
+ s.pretsPros.prets[0].saison=0;assert.equal(k.visibility(s).own.knowledge.owned,false);
+ s.pretsPros.prets[0].saison=1;s.pretsPros.prets[0].de=1;assert.equal(k.visibility(s).own.knowledge.owned,false);
+ // Rappelé : de retour chez nous.
+ s.pretsPros.prets[0].de=0;s.pretsPros.prets[0].statut='rappele';s.clubs[1].players.pop();s.clubs[0].players.push(p);
+ const apres=k.visibility(s).own;assert.equal(apres.rating,avant.rating);assert.deepEqual(apres.potentialRange,avant.potentialRange);
+});

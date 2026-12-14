@@ -370,8 +370,12 @@ function factory(){
  // d'accueil et leur titulaire à chaque poste concerné, les réponses de chaque club et le suivi de nos prêtés.
  function ligneJoueur(s,p,clubId){
   const base=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet').lignesNiveau(s,[[p.id,clubId]])[String(p.id)]:null;
-  return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,
-   appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null};
+  // Faits du joueur (taille, poids, nation) : la projection des visages (portrait-looks) en tient compte, comme pour l'effectif ;
+  // sans eux le prêté recevrait un autre visage que dans l'effectif (lecture seule, rien n'est écrit).
+  const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{},faits=qa.playerFacts||p.playerFacts;
+  return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,...(faits?{playerFacts:faits}:{}),
+   // Clés absentes quand le joueur n'en a pas (comme l'effectif) : un « null » changerait la banque de visages de la projection.
+   ...Object.fromEntries(['appearanceId','appearanceBuild','appearanceBankVersion','portraitPath'].filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]]))};
  }
  const MOTIFS=Object.freeze({'joueur blessé':'blesse','contrat terminé':'contrat','joueur dans les 23':'feuille','joueur déjà prêté cette saison':'prete'});
  function feuille(){
@@ -398,9 +402,11 @@ function factory(){
    const dansLesDates=jour<=limite(s,division(s,l.vers));
    const rappelable=l.statut==='en-cours'&&dansLesDates&&places(s,moi)>0&&((l.rappelDoublons&&periodeDoublon(s,l.de,jour))||(l.rappel&&allersRetours(s,l)));
    const renvoyable=l.statut==='rappele'&&dansLesDates&&!!p&&!p.injury&&!(s.lineup||[]).includes(l.joueur)&&!(s.reserves||[]).includes(l.joueur)&&(l.doublon||allersRetours(s,l))&&places(s,s.clubs[l.vers])>0;
+   // Raison courte quand le rappel est impossible (la date limite reste affichée par la raison « DATE LIMITE »).
+   const raison=l.statut!=='en-cours'?'':rappelable?'':!dansLesDates?'DATE LIMITE PASSÉE':places(s,moi)<=0?'EFFECTIF COMPLET':!l.rappel&&!l.rappelDoublons?'PAS DE RAPPEL':!l.rappel?'RAPPEL PENDANT LES DOUBLONS':'RETOUR IMPOSSIBLE';
    return {id:l.id,joueur:l.joueur,nom:l.nom,club:l.vers,statut:l.statut,partPreteur:l.partPreteur,temps:l.temps,depuis:l.jour,rappel:l.rappel,rappelDoublons:l.rappelDoublons,
     // Matchs de championnat joués par le club d'accueil depuis le départ.
-    matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
+    matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,raison,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
   });
   const q=quotas(s,st,s.club,s.club),div=division(s,s.club);
   return {ouvert:true,jour,quota:{pris:q.sortants,max:REGLES.quotaPrets[div]},limites:{nationale:limite(s,'nationale'),autres:limite(s,'elite')},joueurs,clubs,reponses,prets};
