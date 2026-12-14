@@ -3,14 +3,25 @@
   "titre": "Précédemment",
   "bouton": "Continuer",
   "passer": "Passer",
-  "resultat": { "victoire": "Victoire", "nul": "Match nul", "defaite": "Défaite" },
-  "lieu": { "domicile": "à domicile", "exterieur": "à l'extérieur" },
+  "resultat": {
+    "victoire": "Victoire",
+    "nul": "Match nul",
+    "defaite": "Défaite"
+  },
+  "lieu": {
+    "domicile": "à domicile",
+    "exterieur": "à l'extérieur"
+  },
   "ligne_resultat": "{resultat} {lieu} contre {adversaire}, {score}",
-  "essais": "{n} essais",
-  "essai": "{n} essai",
+  "essais": "{pour} {mot} à {contre}",
+  "essai": {
+    "un": "essai",
+    "plusieurs": "essais"
+  },
   "attente": {
-    "courrier": { "un": "1 courrier à lire", "plusieurs": "{n} courriers à lire" },
-    "decision": { "un": "1 décision à prendre", "plusieurs": "{n} décisions à prendre" },
-    "match": { "aujourdhui": "Match aujourd'hui contre {adversaire}", "demain": "Match demain contre {adversaire}", "bientot": "Match contre {adversaire} dans {n} jours" }
+    "courrier": {
+      "un": "1 courrier à traiter",
+      "plusieurs": "{n} courriers à traiter"
+    }
   }
 }
