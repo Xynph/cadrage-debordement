@@ -30,7 +30,7 @@ static func _etiquette(card: Control, x_droit: float, cy: float, texte: String, 
 	var x := x_droit - w
 	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(3, C.px(12)))
 	plaque.name = id
-	_t(card, x, cy - lh(25) / 2.0 + asc(25), texte, 25, couleur, 700, w, HORIZONTAL_ALIGNMENT_CENTER)
+	_t(card, x + w / 2.0, cy - lh(25) / 2.0 + asc(25), texte, 25, couleur, 700, w, HORIZONTAL_ALIGNMENT_CENTER)
 	return x
 
 static func _pastille_journee(card: Control, x: float, cy: float, w: float, h: float, journee: Dictionary, avec_chiffre: bool) -> void:
@@ -47,7 +47,7 @@ static func _pastille_journee(card: Control, x: float, cy: float, w: float, h: f
 	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(2, C.px(6)), bord)
 	plaque.name = "OfficeFriseJournee%d" % int(journee.get("n", 0))
 	plaque.set_meta("etat", etat)
-	if not texte.is_empty(): _t(card, x, cy - lh(25, 800) / 2.0 + asc(25, 800), texte, 25, couleur, 800, w, HORIZONTAL_ALIGNMENT_CENTER)
+	if not texte.is_empty(): _t(card, x + w / 2.0, cy - lh(25, 800) / 2.0 + asc(25, 800), texte, 25, couleur, 800, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var f: Variant = app.model.get("frise")
@@ -118,5 +118,5 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 		var plaque := D.rect(card, Rect2(x, cy - hauteur_p / 2.0, largeurs[i], hauteur_p), fond, maxi(3, C.px(12)))
 		plaque.name = "OfficeFrisePhase%d" % i
 		plaque.set_meta("etat", etat)
-		_t(card, x, cy - lh(25) / 2.0 + asc(25), str(p.libelle), 25, couleur, 700, largeurs[i], HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, x + largeurs[i] / 2.0, cy - lh(25) / 2.0 + asc(25), str(p.libelle), 25, couleur, 700, largeurs[i], HORIZONTAL_ALIGNMENT_CENTER)
 		x += largeurs[i] + 4.0
