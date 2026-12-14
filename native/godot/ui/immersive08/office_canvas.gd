@@ -175,6 +175,10 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var cal_min := tete_h() + entete_tableau() + 3.0 * pas_calendrier() + 6.0
 	var stats := meilleurs(app.model)
 	var class_h := minf(classement_h(clubs), hc - cal_min - GAP)
+	# La frise de la saison prend deux lignes de hauteur en haut de page : le classement garde toute la ligue, c'est le calendrier
+	# qui cède ses lignes (une au moins) avant que le moindre club ne disparaisse sans « … +N ».
+	if class_h < classement_h(clubs):
+		class_h = minf(classement_h(clubs), hc - (tete_h() + entete_tableau() + pas_calendrier() + 6.0) - GAP)
 	var reste := hc - class_h - GAP
 	var stats_h := 0.0
 	if not stats.is_empty():
