@@ -234,7 +234,7 @@ func lisible(cle: String) -> void:
 	var mauvaises: Array[String] = []
 	for n: Node in notes:
 		var lettre := str(n.get_meta("lettre", ""))
-		if not (lettre == "?" or lettre.split("/").all(func(t: String) -> bool: return t in Notation.LETTRES)): mauvaises.append(lettre)
+		if not (lettre == "?" or Array(lettre.split("/")).all(func(t: String) -> bool: return t in Notation.LETTRES)): mauvaises.append(lettre)
 	check(not notes.is_empty() and mauvaises.is_empty(), cle + " : notes en lettres du staff, jamais un chiffre (%d notes, mauvaises : %s)" % [notes.size(), str(mauvaises.slice(0, 3))])
 	for l1c: Node in l1:
 		check(l1c.find_children("PlanJuilletNote", "", true, false).size() <= 1, cle + " : une seule note sur la ligne " + str(l1c.name))

@@ -300,7 +300,7 @@ static func _ligne_joueur(pile: VBoxContainer, app: Control, l: Dictionary, larg
 static func _prolonger(ligne: Control, app: Control, joueur: Dictionary, zone: Rect2) -> void:
 	var id := str(joueur.get("id", ""))
 	var devis: Dictionary = joueur.get("renewal", {}) if joueur.get("renewal") is Dictionary else {}
-	var ouverte := bool(devis.get("available", false)) and app._live().is_empty()
+	var ouverte: bool = bool(devis.get("available", false)) and app._live().is_empty()
 	var b := _bouton(ligne, zone, "Prolonger", Charte.INTENSIF, "PlanJuilletProlonger_" + id.validate_node_name(), func() -> void:
 		app.selected_player = id
 		app.SquadViews.contract(app, joueur, false))
