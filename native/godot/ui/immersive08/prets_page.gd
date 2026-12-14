@@ -1,7 +1,7 @@
 extends Control
 ## Effectif › Prêts (maquette B choisie par Léo, 08/12/2026) : nos joueurs à gauche, les clubs d'accueil à droite ; un
 ## joueur déposé sur un club part tout de suite, aux conditions écrites sur la ligne (aucune confirmation). Les joueurs
-## prêtés se suivent dans la dernière colonne (un clic : petite fenêtre, rappel ou renvoi).
+## prêtés se suivent dans la dernière colonne (un clic : leur fiche complète, d'où on les rappelle).
 ## Données : commande moteur en lecture seule `prets_sheet` (native/engine/prets-pros.cjs, `feuille`), redemandée quand
 ## la carrière change. Décisions : `pret_pro_conclure`, `pret_pro_rappeler`, `pret_pro_renvoyer`.
 
@@ -12,7 +12,6 @@ const R = preload("res://ui/immersive08/reperes.gd")
 const Charte = preload("res://ui/charte.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const PersonName = preload("res://ui/person_name.gd")
-const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 
 const LARGEUR := 2248.0
 const Y_ZONE := 196.0
@@ -87,12 +86,52 @@ static func lue(owner_app: Control) -> Dictionary:
 	var garde: Dictionary = owner_app.get_meta("prets_sheet", {})
 	return garde.get("feuille", {}) if garde.get("instant", "") == _instant(owner_app) else {}
 
-func _demander() -> void:
-	var cle := _instant(app)
-	if app.get_meta("prets_demande", "") == cle or app.waiting: return
-	app.set_meta("prets_demande", cle)
+## Nos joueurs prêtés (prêt en cours) au format d'une fiche joueur (fiche_commune.gd, source « pret ») : la ligne du moteur,
+## le nom du club d'accueil (`club`) et le prêt lui-même (`pret`, avec « rappelable » et la raison du refus).
+static func joueurs_prets(owner_app: Control) -> Array:
+	var sortie: Array = []
+	for l: Variant in lue(owner_app).get("prets", []):
+		if str(l.get("statut", "")) != "en-cours" or not l.get("fiche") is Dictionary: continue
+		var joueur: Dictionary = (l.fiche as Dictionary).duplicate()
+		joueur.club = G.club_name(rang_club(owner_app.model, int(l.get("club", -2))))
+		joueur.pret = l
+		sortie.append(joueur)
+	return sortie
+
+## Joueur à nous prêté en ce moment (lu sur le modèle, sans attendre la feuille des prêts).
+static func est_prete(model: Dictionary, id: String) -> bool:
+	var vie: Variant = model.get("clubLife")
+	var prets: Variant = vie.get("pretsPros") if vie is Dictionary else null
+	if not prets is Dictionary: return false
+	for l: Variant in prets.get("prets", []):
+		if str(l.get("joueur", "")) == id and str(l.get("statut", "")) == "en-cours": return true
+	return false
+
+## Joueur à nous rappelé de son prêt (de retour dans l'effectif, renvoyable ou non).
+static func est_rappele(model: Dictionary, id: String) -> bool:
+	var vie: Variant = model.get("clubLife")
+	var prets: Variant = vie.get("pretsPros") if vie is Dictionary else null
+	if not prets is Dictionary: return false
+	for l: Variant in prets.get("prets", []):
+		if str(l.get("joueur", "")) == id and str(l.get("statut", "")) == "rappele": return true
+	return false
+
+## Demande la feuille des prêts une fois par état de la carrière (la réponse reconstruit l'écran).
+static func demander(owner_app: Control) -> void:
+	var cle := _instant(owner_app)
+	if owner_app.get_meta("prets_demande", "") == cle or owner_app.waiting: return
+	owner_app.set_meta("prets_demande", cle)
 	# Jamais pendant la construction de la page : la réponse la reconstruit.
-	app.call_deferred("_command", "prets_sheet", {})
+	owner_app.call_deferred("_command", "prets_sheet", {})
+
+## Décision sur un prêt (rappel, renvoi, conclusion) : les fiches des deux clubs gardées en mémoire sont à relire.
+static func decider(owner_app: Control, commande: String, charge: Dictionary) -> void:
+	if owner_app.waiting: return
+	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(owner_app)
+	owner_app._command(commande, charge)
+
+func _demander() -> void:
+	demander(app)
 
 func _construire() -> void:
 	feuille = lue(app)
@@ -110,7 +149,6 @@ func _construire() -> void:
 	_droite = _calque("PretsDroite")
 	_dessiner_joueurs()
 	_dessiner_clubs()
-	if not str(state.get("pret_fiche", "")).is_empty(): _fenetre()
 
 func _calque(nom: String) -> Control:
 	var calque := Control.new()
@@ -254,11 +292,14 @@ func choisir_en_glisser(id: String) -> void:
 
 # ---------------------------------------------------------------- clubs d'accueil
 
-func _rang_club(id: int) -> Dictionary:
-	for ligue: Variant in app.model.get("leagues", []):
+static func rang_club(model: Dictionary, id: int) -> Dictionary:
+	for ligue: Variant in model.get("leagues", []):
 		for rang: Variant in ligue.get("rows", []):
 			if int(rang.get("id", -1)) == id: return rang
 	return {"id": id, "name": "Club %d" % id}
+
+func _rang_club(id: int) -> Dictionary:
+	return rang_club(app.model, id)
 
 func _prets_de(club: int) -> Array:
 	return (feuille.get("prets", []) as Array).filter(func(l: Dictionary) -> bool: return int(l.get("club", -1)) == club)
@@ -402,7 +443,7 @@ func _rangee_club(panneau: Control, ligne: Dictionary, joueur: Dictionary, y: fl
 ## Un des nôtres chez eux : visage, nom, dernières notes ; un clic ouvre son suivi.
 func _prete(rangee: Control, l: Dictionary, zone: Rect2) -> void:
 	var rappele := str(l.get("statut", "")) == "rappele"
-	var bouton := _lien(rangee, zone, "PretsPrete_" + str(l.id), "Suivi du prêt · " + str(l.get("nom", "")), func(): state.pret_fiche = str(l.id); app._render(false), rangee)
+	var bouton := _lien(rangee, zone, "PretsPrete_" + str(l.id), "Fiche · " + str(l.get("nom", "")), func(): _fiche_joueur(str(l.joueur)), rangee)
 	var fiche: Variant = l.get("fiche")
 	if fiche is Dictionary: _visage(bouton, Rect2(4, 5, 56, 56), fiche, "PretsPreteVisage", false).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var etroit := zone.size.x < 300.0
@@ -415,12 +456,12 @@ func _prete(rangee: Control, l: Dictionary, zone: Rect2) -> void:
 	else:
 		var notes: Array = l.get("notes", [])
 		for note: Variant in notes.slice(maxi(0, notes.size() - 2)):
-			x += _note(bouton, x, base - 23, float(note)) + 6.0
+			x += note_match(bouton, x, base - 23, float(note)) + 6.0
 		if _peu_joue(l): R.pastille(bouton, x, base, "PEU", R.ORANGE, "", "PretsPeu", 15)
 
 ## Un des nôtres parmi plusieurs : visage seul, point de couleur s'il est blessé, rappelé ou peu utilisé.
 func _prete_visage(rangee: Control, l: Dictionary, zone: Rect2) -> void:
-	var bouton := _lien(rangee, zone, "PretsPrete_" + str(l.id), "Suivi du prêt · " + str(l.get("nom", "")), func(): state.pret_fiche = str(l.id); app._render(false), rangee)
+	var bouton := _lien(rangee, zone, "PretsPrete_" + str(l.id), "Fiche · " + str(l.get("nom", "")), func(): _fiche_joueur(str(l.joueur)), rangee)
 	var cote := minf(56.0, zone.size.x - 4.0)
 	var fiche: Variant = l.get("fiche")
 	if fiche is Dictionary: _visage(bouton, Rect2((zone.size.x - cote) / 2.0, (66.0 - cote) / 2.0, cote, cote), fiche, "PretsPreteVisage", false).mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -432,76 +473,21 @@ func _prete_visage(rangee: Control, l: Dictionary, zone: Rect2) -> void:
 static func _peu_joue(l: Dictionary) -> bool:
 	return int(l.get("joues", 0)) >= 2 and int(l.get("minutes", 0)) < 30 * int(l.get("joues", 0))
 
-func _note(parent: Control, x: float, y: float, note: float) -> float:
+static func note_match(parent: Control, x: float, y: float, note: float) -> float:
 	var couleur := Color("9fd65c") if note >= 7.0 else (Color("ecca35") if note >= 6.0 else Color("ff9a3d"))
 	var boite := D.rect(parent, Rect2(x, y, 46, 30), couleur, 8)
 	boite.name = "PretsNoteMatch"
 	D.text(boite, 23, 22, ("%.1f" % note).replace(".", ","), 19, Charte.ENCRE, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
 	return 46.0
 
-# ---------------------------------------------------------------- suivi d'un prêt
-
-func _fermer() -> void:
-	state.pret_fiche = ""
-	app._render(false)
-
-func _fenetre() -> void:
-	var trouves: Array = (feuille.get("prets", []) as Array).filter(func(l: Dictionary) -> bool: return str(l.id) == str(state.get("pret_fiche", "")))
-	if trouves.is_empty():
-		state.pret_fiche = ""
-		return
-	var l: Dictionary = trouves[0]
-	var voile := Button.new()
-	voile.name = "PretsFenetreVoile"
-	voile.accessibility_name = "Fermer"
-	for etat: String in ["normal", "hover", "pressed", "focus"]: voile.add_theme_stylebox_override(etat, C.box(Color(0, 0, 0, .6), Color.TRANSPARENT, 22, 0))
-	voile.pressed.connect(_fermer)
-	add_child(voile)
-	D.place(voile, Rect2(0, 0, LARGEUR, bas))
-	var cadre := D.rect(self, Rect2((LARGEUR - 900) / 2.0, (bas - 520) / 2.0, 900, 520), Charte.FOND, 24, Color(Charte.DORE, .6))
-	cadre.name = "PretsFenetre"
-	cadre.mouse_filter = Control.MOUSE_FILTER_STOP
-	var fiche: Variant = l.get("fiche")
-	if fiche is Dictionary: _visage(cadre, Rect2(36, 32, 140, 140), fiche, "PretsFenetreVisage", true)
-	var nom := _lien(cadre, Rect2(200, 44, minf(R.largeur(str(l.nom), 38, 800) + 12, 600.0), 52), "PretsFenetreNom", "Fiche · " + str(l.nom), func(): _fiche_joueur(str(l.joueur)), null)
-	D.text(nom, 0, 40, str(l.nom), 38, Charte.IVOIRE, 800, 590)
-	var rang := _rang_club(int(l.club))
-	var blason: Control = G.crest(rang, C.px(42), 7.5)
-	cadre.add_child(blason)
-	D.place(blason, Rect2(200, 112, 42, 42))
-	D.text(cadre, 254, 143, G.club_name(rang), 26, Charte.IVOIRE_2, 700, 560)
-	var blessure := int(fiche.get("injury", 0)) if fiche is Dictionary else 0
-	R.tuile(cadre, Rect2(36, 200, 262, 90), str(int(l.get("matchs", 0))), "matchs", Color("4da3ff"), "PretsFenetreMatchs")
-	R.tuile(cadre, Rect2(310, 200, 280, 90), str(int(l.get("minutes", 0))), "minutes", R.ORANGE if _peu_joue(l) else Color("3fcf7e"), "PretsFenetreMinutes")
-	R.tuile(cadre, Rect2(602, 200, 262, 90), "%d %%" % int(l.get("partPreteur", 0)), "on paie", Color("ecca35"), "PretsFenetrePaie")
-	var x := 36.0
-	for note: Variant in l.get("notes", []): x += _note(cadre, x, 322, float(note)) + 8.0
-	if (l.get("notes", []) as Array).is_empty(): R.pastille(cadre, x, 346, "PAS ENCORE JOUÉ", Charte.IVOIRE_2, "", "PretsPasJoue", 18)
-	if blessure > 0: R.pastille(cadre, 864 - R.largeur("%d sem." % blessure, 20) - 60, 346, "%d sem." % blessure, R.ROUGE, "plus", "PretsFenetreBlesse", 20)
-	var rappele := str(l.get("statut", "")) == "rappele"
-	var action := bool(l.get("renvoyable" if rappele else "rappelable", false))
-	if action:
-		var commande := "pret_pro_renvoyer" if rappele else "pret_pro_rappeler"
-		D.button(cadre, Rect2(36, 408, 360, 70), "Le renvoyer là-bas" if rappele else "Le faire revenir", func(): _decider(commande, {"pretId": str(l.id)}), true, "arrow", false, app.accent, "PretsRenvoyer" if rappele else "PretsRappeler")
-	else:
-		var pourquoi := "RAPPELÉ" if rappele else str(l.get("raison", "")) if not str(l.get("raison", "")).is_empty() else "RETOUR IMPOSSIBLE"
-		R.pastille(cadre, 36, 450, pourquoi, Charte.IVOIRE_2, "", "PretsSansRetour", 20)
-	var fermer := _lien(cadre, Rect2(900 - 80, 24, 52, 52), "PretsFenetreFermer", "Fermer", _fermer, null)
-	D.text(fermer, 26, 37, "✕", 30, Charte.IVOIRE, 800, 52, HORIZONTAL_ALIGNMENT_CENTER)
-	PetiteFenetre.enregistrer(cadre, _fermer)
-
+## Fiche complète du joueur (même page que les autres joueurs) ; un joueur rappelé est déjà dans l'effectif.
 func _fiche_joueur(id: String) -> void:
-	app.selected_player = id
 	app.navigation_controller.open_entity({"kind": "player", "id": id})
 
 # ---------------------------------------------------------------- décisions
 
 func _decider(commande: String, charge: Dictionary) -> void:
-	if app.waiting: return
-	state.pret_fiche = ""
-	# L'effectif des deux clubs change : leurs fiches gardées en mémoire sont à relire.
-	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(app)
-	app._command(commande, charge)
+	decider(app, commande, charge)
 
 func accepte(club: int, data: Variant) -> bool:
 	if not (data is Dictionary and data.get("kind") == "pret_joueur"): return false

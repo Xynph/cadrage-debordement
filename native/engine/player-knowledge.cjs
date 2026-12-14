@@ -45,7 +45,9 @@ function factory(){
   const found=new Map();
   const add=(p,owned=false)=>{if(!p||!id(p.id)||!number(p.rating))return;const old=found.get(p.id);if(!old||owned)found.set(p.id,{id:p.id,name:p.name??p.id,pos:p.pos??null,age:p.age??null,clubId:p.clubId??null,family:p.fam??null,rating:p.rating,potential:potential(p),owned:owned||old?.owned===true,joinedSeason:Number.isSafeInteger(p.joinedSeason)?p.joinedSeason:null,joinedRound:Number.isSafeInteger(p.joinedRound)?p.joinedRound:null});};
   const clubOwned=s?.national?.role?.club!==false;
-  const ownedLoans=new Set([s?.v78to81,...Object.values(s?.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.from===s.club&&l.season===s.season).map(l=>l.id));
+  const ownedLoans=new Set([s?.v78to81,...Object.values(s?.nativeAcademy?.offices||{}).map(o=>o.v78to81)].flatMap(o=>o?.loans||[]).filter(l=>l.from===s.club&&l.season===s.season).map(l=>l.id)
+   // Prêts de pros sortants (prets-pros.cjs) : notre joueur prêté reste connu comme le nôtre (même Niveau et même potentiel avant, pendant et après le prêt).
+   .concat((s?.pretsPros?.prets||[]).filter(l=>l.de===s.club&&l.saison===s.season&&l.statut==='en-cours').map(l=>l.joueur)));
   for(const c of s?.clubs||[])for(const p of c.players||[])add(p,clubOwned&&(c.id===s.club||ownedLoans.has(p.id)));
   for(const p of s?.development?.academy||[])add(p,clubOwned);
   for(const p of s?.academyIntake?.players||[])add(p,clubOwned);

@@ -222,7 +222,6 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Prêts", func():
 		state.immersive_tab = ONGLET_PRETS
 		state.erase("plan_fenetre")
-		state.pret_fiche = ""
 		app._render(), "RosterTab%d" % ONGLET_PRETS, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 	onglet.accessibility_name = "Onglet Prêts" + (" · actif" if actif else "")
 	D.tab_state(onglet, Vector2(largeur, 44), actif, "")

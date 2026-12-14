@@ -16,8 +16,11 @@ static func actuelle(app: Control) -> Dictionary:
 	var etat: Variant = app.management_ui.get("fiche_joueur")
 	if not etat is Dictionary: return {}
 	var source := str(etat.get("source", ""))
-	if source not in ["market", "academy", "selection"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
+	if source not in ["market", "academy", "selection", "pret"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
 	var trouve := Commune.trouver(app, str(etat.get("id", "")), source)
+	# Prêté : la feuille des prêts n'est pas encore lue (ou plus à jour) ; sa réponse reconstruit la page.
+	if source == "pret" and trouve.is_empty(): load("res://ui/immersive08/prets_page.gd").demander(app)
+	if source == "pret" and not trouve.is_empty(): trouve.joueur = pret_complet(app, trouve.joueur)
 	if source == "selection" and not trouve.is_empty(): trouve.joueur = convoque(app, trouve.joueur)
 	return trouve
 
@@ -52,6 +55,28 @@ static func convoque(app: Control, joueur: Dictionary, demander: bool = true) ->
 		if person.has(cle): copie[cle] = person[cle]
 	if person.get("niveauCalcule") is Dictionary: copie.niveauCalcule = person.niveauCalcule
 	else: copie.erase("niveauCalcule")
+	return copie
+
+## Prêté : sa ligne de la fiche du club d'accueil (commande de lecture `club_sheet`, demandée par `completer` à
+## l'affichage) apporte contrat, salaire, statistiques de la saison et identité ; le prêt garde ses chiffres.
+static func pret_complet(app: Control, joueur: Dictionary) -> Dictionary:
+	var club := int(float(str(joueur.get("clubId", -1))))
+	if club < 0: return joueur
+	var fiche: Dictionary = load("res://ui/immersive08/club_sheet_canvas.gd").cached(app, club)
+	var ligne: Dictionary = {}
+	for candidat: Variant in fiche.get("squad", []):
+		if candidat is Dictionary and str(candidat.get("id", "")) == str(joueur.get("id", "")): ligne = candidat
+	if ligne.is_empty():
+		load("res://ui/immersive08/club_sheet_canvas.gd").request(app, club)
+		return joueur
+	var copie := joueur.duplicate()
+	for cle: String in ["contractEnd", "salary", "starts", "benchEntries", "matches", "average", "tries", "tackles", "metres", "playerOfMatch", "heightCm", "weightKg"]:
+		if ligne.has(cle): copie[cle] = ligne[cle]
+	# Identité (pays, taille, poids, sélections) : construite comme pour un joueur d'un autre club (Commune.adverse, convoque).
+	var faits := {"nationality": ligne.get("nationality"), "flagCode": ligne.get("flagCode"), "onInternationalDuty": ligne.get("onInternationalDuty", false), "seniorNationName": ligne.get("seniorNationName")}
+	for cle: String in ["seniorCaps", "heightCm", "weightKg"]:
+		if ligne.get(cle) is int or ligne.get(cle) is float: faits[cle] = ligne[cle]
+	if not copie.get("playerFacts") is Dictionary: copie.playerFacts = faits
 	return copie
 
 static func build(app: Control, canvas: Control) -> void:

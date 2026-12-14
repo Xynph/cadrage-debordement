@@ -17,14 +17,16 @@ const NotesMatch = preload("res://ui/notes_match.gd")
 const SOURCES := ["squad", "market", "academy"]
 ## Route de l'écran d'origine de chaque source (retour, fil d'Ariane).
 ## « selection » : convoqué de SA sélection, fiche ouverte depuis la feuille de match (hors SOURCES : jamais cherché seul).
-const ROUTES := {"squad":"Effectif", "market":"Recrutement", "academy":"Formation", "selection":"Sélections"}
-const RETOURS := {"squad":"Retour à l’effectif", "market":"Retour au recrutement", "academy":"Retour à la formation", "selection":"Retour à la feuille de match"}
+## « pret » : un des nôtres prêté (prets_page.gd), lu dans la feuille des prêts ; la fiche reste dans l'Effectif.
+const ROUTES := {"squad":"Effectif", "market":"Recrutement", "academy":"Formation", "selection":"Sélections", "pret":"Effectif"}
+const RETOURS := {"squad":"Retour à l’effectif", "market":"Retour au recrutement", "academy":"Retour à la formation", "selection":"Retour à la feuille de match", "pret":"Retour aux prêts"}
 
 static func _personnes(app: Control, source: String) -> Array:
 	match source:
 		"squad": return app.model.get("squad", [])
 		"market": return app.model.get("market", [])
 		"academy": return app.model.get("decisions", {}).get("development", {}).get("academy", [])
+		"pret": return load("res://ui/immersive08/prets_page.gd").joueurs_prets(app)
 		"selection":
 			# Convoqués de la sélection dirigée (knowledge.selection, posé par le moteur) ; jamais un autre joueur.
 			var inter: Variant = app.model.get("international")
@@ -41,7 +43,7 @@ static func retour_selection(app: Control) -> String:
 static func trouver(app: Control, id: String, source: String = "") -> Dictionary:
 	if id.is_empty(): return {}
 	if source == "adverse": return adverse(app, id)
-	for candidate: String in ([source] if source in SOURCES or source == "selection" else SOURCES):
+	for candidate: String in ([source] if source in SOURCES or source in ["selection", "pret"] else SOURCES):
 		for person: Variant in _personnes(app, candidate):
 			if person is Dictionary and str(person.get("id", "")) == id: return {"joueur":person, "source":candidate}
 	return {}
@@ -110,11 +112,13 @@ static func libelle_liste(app: Control, source: String) -> String:
 		var tri := str(lecture.get("sort", "Poste")) if lecture is Dictionary else "Poste"
 		return "tri : " + tri.to_lower()
 	if source == "selection": return "convoqués"
+	if source == "pret": return "joueurs prêtés"
 	return "pistes du marché" if source == "market" else "Espoirs du centre"
 
 ## Statut de feuille lisible : « titulaire n° 2 », « remplaçant n° 18 », « hors groupe » ; vide hors effectif.
 static func statut_feuille(player: Dictionary, source: String) -> String:
 	if source == "adverse": return str(player.get("club", ""))
+	if source == "pret": return "Prêté · " + str(player.get("club", ""))
 	if source == "academy": return "Espoir · " + ("U18" if int(player.get("age", 99)) <= 18 else "U21")
 	if source != "squad": return ""
 	var numero: Variant = player.get("shirtNumber")
