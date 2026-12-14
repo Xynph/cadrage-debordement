@@ -60,6 +60,15 @@ test('le résultat est celui du match réellement joué, même avant la clôture
   assert.equal(d.essaisTexte, null, 'pas encore dans l\'historique : pas d\'essais inventés');
 });
 
+test('semaine pas close : les essais viennent du match terminé que le moteur garde ; autre match ou autre score : aucun essai inventé', () => {
+  const m = modele({ calendar: [{ id: 'f9', label: 'Deuxième division française · J9', phase: 'league', competitionRound: 8, played: true, score: [28, 25], date: '2026-10-30', home: club(29, 'Valence Romans Drôme XV'), away: club(7, 'Aurillac Cantal XV') }], history: [] });
+  assert.equal(P.contenu(m, { pair: [29, 7], score: [28, 25], tries: [4, 3] }).dernier.essaisTexte, '4 essais à 3');
+  assert.equal(P.contenu(modele({ calendar: [{ ...m.calendar[0], home: club(7, 'Aurillac Cantal XV'), away: club(29, 'Valence Romans Drôme XV'), score: [25, 28] }], history: [] }), { pair: [7, 29], score: [25, 28], tries: [3, 4] }).dernier.essaisTexte, '4 essais à 3', 'vu du club');
+  assert.equal(P.contenu(m, { pair: [29, 7], score: [10, 25], tries: [1, 3] }).dernier.essaisTexte, null, 'autre score : pas les mêmes essais');
+  assert.equal(P.contenu(m, { pair: [3, 4], score: [28, 25], tries: [4, 3] }).dernier.essaisTexte, null, 'autre match');
+  assert.equal(P.contenu(m).dernier.essaisTexte, null);
+});
+
 test('phase finale : étape écrite comme au Calendrier, jamais « semi » ; tirs au but tranchés par le vainqueur du moteur', () => {
   const m = modele({ calendar: [{ id: 's', label: 'Élite française · semi', phase: 'semi', played: true, score: [20, 20], winner: 29, date: '2027-05-01', home: club(29, 'Valence Romans Drôme XV'), away: club(7, 'Aurillac Cantal XV') }], history: [] });
   const d = P.contenu(m).dernier;

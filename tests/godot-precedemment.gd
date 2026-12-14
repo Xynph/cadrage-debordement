@@ -174,6 +174,7 @@ func recharger() -> void:
 	var tous := " | ".join(textes())
 	print("PRECEDEMMENT reprise : ", tous)
 	check(str(attendu.adversaire) in tous and str(attendu.score).replace(" – ", " ") .length() > 0, "Le dernier résultat est le match réellement joué (« %s » dans « %s »)" % [attendu.adversaire, tous])
+	check(OS.get_environment("CD_PREC_ESSAIS") in tous, "Les essais du match joué sont là, semaine pas close (« %s » dans « %s »)" % [OS.get_environment("CD_PREC_ESSAIS"), tous])
 	check(str(attendu.score) in tous, "Score du match joué « %s » dans « %s »" % [attendu.score, tous])
 	check(not "null" in tous.to_lower(), "Aucune donnée absente écrite (« %s »)" % tous)
 	check(not RegEx.create_from_string("\\b(semi|final|league|pool|quarter)\\b").search(tous), "Aucun identifiant brut à l'écran (« %s »)" % tous)

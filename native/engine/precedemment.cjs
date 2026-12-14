@@ -31,7 +31,7 @@ function nomsDesClubs(model) {
 // de la ligue, lui, ne se complète qu'à la clôture de la semaine) : le plus récent par date, à date égale le dernier de
 // la liste. Les essais viennent de l'historique quand il les a déjà ; la compétition porte l'étape du Calendrier
 // (« J1 », « Demi-finale »), jamais un code interne.
-function dernierMatch(model, noms) {
+function dernierMatch(model, noms, enAttente) {
   const id = model.club && model.club.id;
   let meilleur = null;
   tableau(model.calendar).forEach((f, rang) => {
@@ -46,7 +46,10 @@ function dernierMatch(model, noms) {
   // Égalité en phase finale : le vainqueur nommé par le moteur (tirs au but) tranche.
   const issue = pour > contre ? 'victoire' : pour < contre ? 'defaite' : Number.isSafeInteger(f.winner) ? (f.winner === id ? 'victoire' : 'defaite') : 'nul';
   const h = tableau(model.history).find(x => x && x.fixtureId === f.id && Array.isArray(x.tries));
-  const essais = h ? (h.pair[0] === id ? h.tries : [h.tries[1], h.tries[0]]) : null;
+  // Semaine pas close : l'historique n'a pas encore le match ; ses essais sont dans le match terminé que le moteur garde (`enAttente`).
+  const direct = !h && enAttente && Array.isArray(enAttente.pair) && Array.isArray(enAttente.tries) && enAttente.pair[0] === f.home.id && enAttente.pair[1] === f.away.id
+    && Array.isArray(enAttente.score) && enAttente.score[0] === +f.score[0] && enAttente.score[1] === +f.score[1] ? enAttente : null;
+  const essais = h ? (h.pair[0] === id ? h.tries : [h.tries[1], h.tries[0]]) : direct ? (f.home.id === id ? direct.tries : [direct.tries[1], direct.tries[0]]) : null;
   const nom = typeof f.label === 'string' ? f.label.split(' · ')[0] : '';
   return {
     issue, domicile, adversaireId, adversaire: noms.get(adversaireId) || (domicile ? f.away : f.home).name || null,
@@ -58,9 +61,9 @@ function dernierMatch(model, noms) {
 // Le moteur rend toujours la structure pour une carrière avec club : le dernier résultat et les mots des courriers. Le compte de
 // courriers à traiter est celui du bloc Messages du Bureau (« N à répondre ») : l'interface le fait elle-même, avec `modeles`
 // (le moteur n'a pas encore la boîte du club au moment où il attache ce contenu).
-function contenu(model) {
+function contenu(model, enAttente = null) {
   if (!model || !model.club || model.club.id == null) return { afficher: false, raison: 'rien-a-dire' };
-  const noms = nomsDesClubs(model), dernier = dernierMatch(model, noms);
+  const noms = nomsDesClubs(model), dernier = dernierMatch(model, noms, enAttente);
   return {
     afficher: !!dernier, titre: TEXTES.titre,
     dernier: dernier && { ...dernier, resultat: TEXTES.resultat[dernier.issue], texte: texteResultat(dernier), score: dernier.pour + ' – ' + dernier.contre, essaisTexte: texteEssais(dernier) },

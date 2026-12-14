@@ -12,10 +12,11 @@ const { test } = require('node:test');
 test('Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-prec-'));
   const env = { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SEED: process.env.CD_GODOT_SEED || '7', CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile };
-  const { ouvrir, creer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
+  const { ouvrir, creer, jusquAuMatch, jouerLeMatch, jusquALaSemaineSuivante } = require('./helpers/carriere-monde.cjs');
   // Vrai moteur, cadence réelle du jeu (journées) : un match joué et SAUVEGARDÉ, la semaine pas close. Le Godot de la phase
   // « recharger » rouvre ce profil comme le ferait le joueur à la reprise.
   const P = require('../native/engine/precedemment.cjs');
+  let avant = null;
   const jeu = ouvrir({ dataDir: profile, mandatoryPress: false, seed: Number(env.CD_GODOT_SEED) });
   try {
     let modele = jouerLeMatch(jeu, jusquAuMatch(jeu, creer(jeu, 29)));
@@ -29,7 +30,18 @@ test('Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440', { 
     assert.doesNotMatch(JSON.stringify(d), /"(semi|final|league|pool)"/, 'aucun identifiant brut');
     env.CD_PREC_ATTENDU = JSON.stringify({ adversaire: d.adversaire, score: d.score, issue: d.issue, competition: d.competition, date: modele.meta.calendarToday });
     // Un second match joué plus tard : contenu différent (la ligne doit alors disparaître au lieu de se mettre à jour).
+    assert.match(d.essaisTexte || '', /^\d+ essais? à \d+$/, 'semaine pas close : les essais du match joué sont déjà là');
+    env.CD_PREC_ESSAIS = d.essaisTexte;
+    avant = { score: d.score, essais: d.essaisTexte };
   } finally { jeu.fermer(); }
+  // Même carrière (même graine), la semaine CLOSE : mêmes essais, même score (avant et après clôture).
+  const autre = ouvrir({ mandatoryPress: false, seed: Number(env.CD_GODOT_SEED) });
+  try {
+    let modele = jouerLeMatch(autre, jusquAuMatch(autre, creer(autre, 29)));
+    modele = jusquALaSemaineSuivante(autre, modele);
+    const d = modele.precedemment.dernier;
+    assert.deepEqual({ score: d.score, essais: d.essaisTexte }, avant, 'avant et après la clôture de la semaine : mêmes essais et même score');
+  } finally { autre.fermer(); }
   const lancer = phase => {
     const argv = ['--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-precedemment.gd')];
     if (!process.env.CD_PREC_CAPTURES) argv.unshift('--headless');
