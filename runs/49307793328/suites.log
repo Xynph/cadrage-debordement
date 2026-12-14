@@ -1,0 +1,33 @@
+::group::tests/godot-immersive-reception.cjs
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+not ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 90141.897605
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive-reception.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: 'spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT'
+  code: 'ETIMEDOUT'
+  stack: |-
+    Object.spawnSync (node:internal/child_process:1120:20)
+    spawnSync (node:child_process:902:24)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive-reception.cjs:23:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90150.849588
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=332.07 system_s=3.75 wall_s=90.18 cpu_pct=372% max_rss_kb=1102532
+::error file=tests/godot-immersive-reception.cjs::Godot : ECHEC (1), durée 91 s, limite 900s
+::endgroup::
