@@ -221,7 +221,7 @@ func run() -> void:
 			# Autant d'onglets utiles que pour un joueur du club : Performances et Contrat, avec les vraies données.
 			check(found("PlayerOriginFact") != null and found("PlayerAgeFact") != null, "Identité du prêté : pays et âge sous le nom")
 			var visage_fiche := str(load("res://ui/immersive08/fiche_page.gd").actuelle(app).get("joueur", {}).get("appearanceId", ""))
-			print("INFO visage fiche du prêté ", visage_fiche)
+			print("INFO visage fiche du prêté ", visage_fiche, " · feuille ", str(prete[0].get("fiche", {}).get("appearanceId", "")))
 			check(found("FullPlayerTab2") != null and found("FullPlayerTab3") != null, "Onglets Performances et Contrat")
 			await click_id("FullPlayerTab3")
 			await settle(15)
