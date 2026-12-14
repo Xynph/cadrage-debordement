@@ -254,7 +254,12 @@ function factory(){
  // Débuts d'un jeune (journal des premiers moments). Appelé à la fin d'un match officiel du club (notes de match) avec
  // `vierges` (joueurs du club sans aucun match officiel avant celui-ci) et le journal du match pour la minute de l'essai.
  const MOMENTS=[1,2,3];
- function formeAuClub(s,p){return !!p&&(/^(academy|youth)-/.test(String(p.id))||p.trainingOrigin?.clubId===s.club);}
+ // Formé au club : appelé du centre pour un match, passé par l'académie du club (historique de formation) ou né chez lui.
+ function formeAuClub(s,p){
+  if(!p)return false;
+  const o=p.trainingOrigin;
+  return !!p.espoirLoan||/^(academy|youth)-/.test(String(p.id))||o?.clubId===s.club||(Array.isArray(o?.history)&&o.history.some(h=>h?.club===s.club&&h?.phase==='academy'));
+ }
  function noterDebuts(s,l,notes,cote,vierges,journal){
   if(ancienDebuts()||ancien()||!actif(s)||!l?.sheets?.[cote]||!(vierges instanceof Set))return false;
   const m=assurer(s),sh=l.sheets[cote],w=semaine(s),adv=Number.isSafeInteger(l.pair?.[1-cote])?l.pair[1-cote]:null;

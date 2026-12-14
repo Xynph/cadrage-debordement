@@ -94,3 +94,26 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
     assert.equal(run("nativeSystems.domain('memoireJoueurs').validate(S)"), true);
   } finally { jeu.fermer(); }
 });
+
+test('Débuts d’un jeune : un vrai match joué (feuille du manager, fin de match officielle) écrit le journal et le courrier', { timeout: 900000 }, () => {
+  const jeu = M.ouvrir({ testVm: true, seed: 7 });
+  const run = src => jeu.bridge.vm.run(src, 600000);
+  const json = src => JSON.parse(run(`JSON.stringify(${src})`));
+  try {
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille' }));
+    // Tout l'effectif est passé par l'académie du club (historique de formation) et n'a encore aucun match officiel.
+    run(`for(const p of S.clubs[S.club].players){p.trainingOrigin={clubId:99,clubName:'Amateur',union:'x',region:'x',joinedSeason:1,history:[{season:1,club:S.club,phase:'academy'}]};}''`);
+    for (let i = 0; i < 6 && json('(S.memoireJoueurs?.debuts||[]).length') === 0; i++) {
+      model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
+    }
+    const d = json('S.memoireJoueurs.debuts');
+    assert.ok(d.length >= 15, 'convocations de la feuille du premier match officiel : ' + d.length);
+    assert.ok(d.some(x => x[1] === 2), 'titularisations');
+    assert.ok(d.every(x => x[9] === json('S.club')), 'club du manager');
+    assert.equal(json('nativeSystems.domain("memoireJoueurs").project().debuts').length, d.length);
+    assert.equal(run("nativeSystems.domain('memoireJoueurs').validate(S)"), true);
+    run("nativeSystems.domain('clubMail').observe();''"); // la tournée du worker, après la commande
+    assert.ok(json('(S.clubMail?.mails||[]).filter(m=>m.type==="debut_jeune").length') >= 1, 'courrier des débuts');
+    assert.equal(run("nativeSystems.domain('clubMail').validate(S)"), true);
+  } finally { jeu.fermer(); }
+});
