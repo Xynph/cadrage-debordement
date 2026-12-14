@@ -1,0 +1,87 @@
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+PRETS 125 controles, 21 echec
+FAIL: Fiche du prêté : PretsListe à l'écran
+FAIL: Fiche du prêté : PretsClubs à l'écran
+FAIL: Fiche du prêté : PretsQuota à l'écran
+FAIL: Fiche du prêté : PretsDates à l'écran
+FAIL: Fiche du prêté : RosterTab6 à l'écran
+FAIL: Fiche du prêté : PretsListeHors et PretsListeTous sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsClubsTous sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_toutes sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_elite sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_accession sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_nationale sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_toutes sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_elite sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_accession sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_nationale sans recouvrement
+FAIL: Fiche du prêté : PretsDivision_toutes et PretsDivision_elite sans recouvrement
+FAIL: Fiche du prêté : PretsDivision_toutes et PretsDivision_accession sans recouvrement
+FAIL: Fiche du prêté : PretsDivision_toutes et PretsDivision_nationale sans recouvrement
+FAIL: Fiche du prêté : PretsDivision_elite et PretsDivision_accession sans recouvrement
+FAIL: Fiche du prêté : PretsDivision_elite et PretsDivision_nationale sans recouvrement
+FAIL: Fiche du prêté : PretsDivision_accession et PretsDivision_nationale sans recouvrement
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+not ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 63781.003445
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets.cjs:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    INFO glisser lnr:1117 vers PretsClub_18
+    PRETS 125 controles, 21 echec
+    FAIL: Fiche du prêté : PretsListe à l'écran
+    FAIL: Fiche du prêté : PretsClubs à l'écran
+    FAIL: Fiche du prêté : PretsQuota à l'écran
+    FAIL: Fiche du prêté : PretsDates à l'écran
+    FAIL: Fiche du prêté : RosterTab6 à l'écran
+    FAIL: Fiche du prêté : PretsListeHors et PretsListeTous sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsInteresses et PretsClubsTous sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_toutes sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_elite sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_accession sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_nationale sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_toutes sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_elite sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_accession sans recouvrement
+    FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_nationale sans recouvrement
+    FAIL: Fiche du prêté : PretsDivision_toutes et PretsDivision_elite sans recouvrement
+    FAIL: Fiche du prêté : PretsDivision_toutes et PretsDivision_accession sans recouvrement
+    FAIL: Fiche du prêté : PretsDivision_toutes et PretsDivision_nationale sans recouvrement
+    FAIL: Fiche du prêté : PretsDivision_elite et PretsDivision_accession sans recouvrement
+    FAIL: Fiche du prêté : PretsDivision_elite et PretsDivision_nationale sans recouvrement
+    FAIL: Fiche du prêté : PretsDivision_accession et PretsDivision_nationale sans recouvrement
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets.cjs:46:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63785.834455
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=67.43 system_s=5.69 wall_s=64.21 cpu_pct=113% max_rss_kb=2616020
+::error file=tests/godot-prets.cjs::Godot : ECHEC (1), durée 64 s, limite 600s
+::endgroup::

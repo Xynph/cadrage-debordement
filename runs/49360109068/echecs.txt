@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+FAIL: Fiche du prêté : PretsListe à l'écran
+FAIL: Fiche du prêté : PretsClubs à l'écran
+FAIL: Fiche du prêté : PretsQuota à l'écran
+FAIL: Fiche du prêté : PretsDates à l'écran
+FAIL: Fiche du prêté : RosterTab6 à l'écran
+FAIL: Fiche du prêté : PretsListeHors et PretsListeTous sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsClubsTous sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_toutes sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_elite sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_accession sans recouvrement
+FAIL: Fiche du prêté : PretsClubsInteresses et PretsDivision_nationale sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_toutes sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_elite sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_accession sans recouvrement
+FAIL: Fiche du prêté : PretsClubsTous et PretsDivision_nationale sans recouvrement
