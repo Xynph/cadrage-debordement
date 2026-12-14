@@ -1,0 +1,61 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Débuts d'un jeune — C Le Vestiaire</title><meta name="viewport" content="width=1280">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:1280px;height:720px;overflow:hidden}
+:root{--fond:#0F1512;--pan:#17201B;--pan2:#1F2A24;--bois:#3B2A1D;--trait:#34413A;--craie:#ECE8DB;--t1:#EDE8DA;--t2:#A7B0A6;--menthe:#8FD9A8;--ambre:#E2B45E;--ruban:#F2EEDF;--acc:#8E2633}
+body{font-family:"DM Sans","Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--t1);position:relative}
+.tag{position:absolute;top:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);font-weight:700}.t1{left:28px}.t2{left:652px}
+.cap{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;text-transform:uppercase}
+.mq{font-family:"Permanent Marker","Segoe Print","Comic Sans MS",cursive}
+.bur{position:absolute;left:28px;top:34px;width:596px;height:658px;border:1px solid var(--trait);border-radius:6px;background:var(--pan);overflow:hidden}
+.bh{height:44px;background:var(--bois);display:flex;align-items:center;padding:0 18px;gap:14px;font-size:13px;color:var(--craie)}.bh b{font-size:15px}.bh .sp{flex:1}.bh .c{background:var(--ruban);color:#1b1b1b;font-weight:800;padding:6px 14px;font-size:13px;border-radius:3px}
+.courrier{padding:16px 18px}.courrier h4{font-size:12px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.lg{display:flex;align-items:center;gap:12px;background:var(--pan2);border-radius:4px;padding:11px 14px;margin-bottom:8px;font-size:14px;color:var(--t2)}
+.lg .d{width:8px;height:8px;border-radius:50%;background:var(--trait);flex:none}
+.lg.nv{background:var(--ruban);color:#1d241f;border-left:6px solid var(--acc);padding:14px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.lg.nv .et{background:var(--acc);color:var(--ruban);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:2px;flex:none}
+.lg.nv .tx{flex:1;line-height:1.25}.lg.nv b{display:block;font-size:17px}.lg.nv small{font-size:13px;color:#3d4a41}
+.lg.nv .go{font-size:13px;font-weight:700;color:var(--acc)}
+.fond{opacity:.55}
+.photo{margin:14px 18px 0;height:170px;border-radius:4px;background:linear-gradient(120deg,#1f3a2a 0%,#0f1512 100%);position:relative;overflow:hidden}
+.photo:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 60px)}
+.photo .n{position:absolute;right:20px;bottom:-24px;font-size:190px;line-height:1;font-weight:800;color:rgba(236,232,219,.14);font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+.photo .q{position:absolute;left:20px;bottom:18px;font-size:13px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase}
+.esc{position:absolute;left:18px;bottom:14px;font-size:12px;color:var(--t2)}.k{border:1px solid var(--t2);border-radius:3px;padding:0 6px;font-size:11px}
+/* casier */
+.fiche{position:absolute;left:652px;top:34px;width:600px;height:658px;border:1px solid var(--trait);border-radius:6px;background:var(--pan);overflow:hidden}
+.fh{background:var(--bois);padding:14px 22px;display:flex;gap:16px;align-items:center}
+.mai{width:60px;height:60px;border-radius:6px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;font-size:44px;color:var(--ruban);flex:none}
+.fh h2{font-size:30px;line-height:1}.fh .m{font-size:13px;color:#d6cdb8;margin-top:3px}.fh .sp{flex:1}
+.rub{background:var(--ruban);color:#1d241f;padding:6px 12px 5px;border-radius:2px;text-align:center}.rub .l{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;font-size:44px;line-height:.9}.rub .d{font-size:12px;font-weight:700;color:#2a6a3f}
+.on{display:flex;gap:22px;padding:0 22px;font-size:14px;color:var(--t2);background:var(--pan2)}.on span{padding:10px 0}.on .a{color:var(--t1);font-weight:700;border-bottom:3px solid var(--ambre)}
+.mur{padding:16px 22px 0;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.et2{background:var(--ruban);color:#1d241f;border-radius:3px;padding:10px 12px 9px;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.et2:before{content:"";position:absolute;left:50%;top:-5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#b9b19a;box-shadow:inset 0 0 0 3px #8c8470}
+.et2 .w{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.et2 h5{font-size:17px;margin-top:2px;line-height:1.15}.et2 p{font-size:13px;color:#3d4a41;margin-top:2px}
+.et2.or{background:#f7e3b0}
+.stats{grid-column:1/-1;display:flex;gap:26px;align-items:baseline;border-top:1px dashed var(--trait);padding-top:12px}
+.stats div{font-size:13px;color:var(--t2);text-transform:uppercase;letter-spacing:.08em}.stats b{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:36px;color:var(--craie);margin-right:6px;letter-spacing:0}
+.tab{position:absolute;left:22px;right:22px;bottom:16px;background:#1a2b22;border:4px solid var(--bois);border-radius:4px;padding:12px 18px;display:flex;gap:14px;align-items:center}
+.tab .mq{font-style:italic;font-size:20px;color:var(--craie);line-height:1.25;flex:1}.tab .au{font-size:12px;color:var(--t2);text-align:right;flex:none}
+</style></head><body>
+<div class="tag t1">C · Le Vestiaire — moment</div><div class="tag t2">Fiche joueur — Parcours</div>
+<div class="bur"><div class="bh"><b>Valmorin Rugby</b><span>Dimanche 22 novembre · Saison 1</span><div class="sp"></div><div class="c">CONTINUER</div></div>
+<div class="courrier"><h4>Courrier</h4>
+<div class="lg nv"><span class="et">Une première</span><div class="tx"><b>Mathis Verrier marque son premier essai</b><small>54e minute · Valmorin 31 – 19 Hautebrande</small></div><span class="go">Parcours ›</span></div>
+<div class="fond"><div class="lg"><span class="d"></span>Hautebrande Rugby : feuille de match</div><div class="lg"><span class="d"></span>Bilan médical de la semaine</div><div class="lg"><span class="d"></span>Académie : point d'étape</div></div></div>
+<div class="photo"><div class="n">8</div><div class="q">Académie de Valmorin</div></div>
+<div class="esc"><span class="k">Échap</span></div></div>
+
+<div class="fiche"><div class="fh"><div class="mai">8</div><div><h2 class="cap">Mathis Verrier</h2><div class="m">19 ans · Troisième ligne centre · Académie</div></div><div class="sp"></div><div class="rub"><div class="l">D</div><div class="d">▲ depuis E+</div></div></div>
+<div class="on"><span>Résumé</span><span>Postes</span><span>Développement</span><span class="a">Parcours</span><span>Contrat</span></div>
+<div class="mur">
+<div class="et2 or"><div class="w">Semaine 14</div><h5>Premier essai</h5><p>54e · ballon porté · Hautebrande</p></div>
+<div class="et2"><div class="w">Semaine 12</div><h5>Première titularisation</h5><p>Numéro 8 · 71 minutes</p></div>
+<div class="et2"><div class="w">Semaine 9</div><h5>Premier match</h5><p>Entre à la 68e · Pontcerf</p></div>
+<div class="et2"><div class="w">Semaine 6</div><h5>Première convocation</h5><p>Sur le banc, n° 22 · Castelrive</p></div>
+<div class="et2"><div class="w">Semaine 3</div><h5>Monte de l'académie</h5><p>Note E+ → D−</p></div>
+<div class="et2"><div class="w">Semaine 1</div><h5>Arrivée à l'académie</h5><p>18 ans · Note E+</p></div>
+<div class="stats"><div><b>6</b>matchs</div><div><b>1</b>essai</div><div><b>312</b>minutes</div></div></div>
+<div class="tab"><div class="mq">« Il réclame le ballon à chaque touche. »</div><div class="au">Gabi<br>entraîneur des avants</div></div></div>
+<script>document.documentElement.style.zoom=innerWidth/1280</script></body></html>

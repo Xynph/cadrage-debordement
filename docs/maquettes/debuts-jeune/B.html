@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Débuts d'un jeune — B Soir de match</title><meta name="viewport" content="width=1280">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:1280px;height:720px;overflow:hidden}
+:root{--fond:#0E1621;--pan:#152130;--pan2:#1C2B3D;--trait:#2A3B50;--t1:#EEF2F6;--t2:#9AABBF;--club:#C8323F;--or:#F2B33D;--data:#46C2E0;--v:#3FBF7F}
+body{font-family:"DM Sans","Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--t1);position:relative}
+.tag{position:absolute;top:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);font-weight:700}.t1{left:28px}.t2{left:652px}
+.cap{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.bur{position:absolute;left:28px;top:34px;width:596px;height:658px;border:1px solid var(--trait);border-radius:6px;background:var(--pan);overflow:hidden}
+.bh{height:44px;background:var(--fond);display:flex;align-items:center;padding:0 18px;gap:14px;font-size:13px;color:var(--t2)}.bh b{color:var(--t1);font-size:15px}.bh .sp{flex:1}.bh .c{background:var(--club);color:#fff;font-weight:700;padding:6px 14px;font-size:13px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.grille{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;opacity:.45}
+.cc{height:110px;background:var(--pan2);border-radius:4px;padding:10px 12px}.cc h4{font-size:12px;color:var(--t2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}.cc i{display:block;height:9px;background:var(--trait);border-radius:5px;margin:9px 0}.cc i:nth-child(3){width:65%}
+/* bandeau télé */
+.ban{position:absolute;left:0;right:0;bottom:30px;height:112px;display:flex;align-items:stretch}
+.ban .or{flex:none;width:196px;background:var(--or);color:#0E1621;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);display:flex;flex-direction:column;justify-content:center;padding:0 40px 0 20px}
+.ban .or small{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ban .or .cap{font-size:32px;line-height:.95}
+.ban .mid{flex:1;min-width:0;background:var(--pan2);margin-left:-18px;padding:12px 14px 8px 30px;display:flex;flex-direction:column;justify-content:center;border-top:3px solid var(--or)}
+.ban .nm{white-space:nowrap;font-size:26px;line-height:1}.ban .su{font-size:13px;color:var(--t2);margin-top:4px}
+.ban .sc{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:13px;color:var(--t2)}.ban .sc b{font-size:22px;color:var(--t1);font-variant-numeric:tabular-nums}
+.ban .nt{flex:none;width:84px;background:var(--fond);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-left:-8px;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%)}
+.ban .nt .l{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:52px;line-height:.9;color:var(--or)}.ban .nt .d{font-size:12px;color:var(--v);font-weight:700}
+.esc{position:absolute;right:16px;bottom:6px;font-size:12px;color:var(--t2)}.k{border:1px solid var(--t2);border-radius:3px;padding:0 6px;font-size:11px}
+/* fiche */
+.fiche{position:absolute;left:652px;top:34px;width:600px;height:658px;border:1px solid var(--trait);border-radius:6px;background:var(--pan);overflow:hidden}
+.fh{background:var(--pan2);padding:14px 22px;display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--club)}
+.vis{width:52px;height:52px;border-radius:50%;background:var(--trait);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.fh h2{font-size:30px;line-height:1}.fh .m{font-size:13px;color:var(--t2);margin-top:3px}.fh .sp{flex:1}
+.note{display:flex;align-items:center;gap:10px}.note .l{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:64px;line-height:.85;color:var(--or)}.note .d{font-size:13px;color:var(--v);font-weight:700;line-height:1.3}.note .d small{display:block;color:var(--t2);font-weight:500;font-size:12px}
+.on{display:flex;gap:22px;padding:0 22px;font-size:14px;color:var(--t2);background:var(--fond)}.on span{padding:10px 0}.on .a{color:var(--t1);font-weight:700;border-bottom:3px solid var(--or)}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 22px 6px}
+.ch{background:var(--pan2);padding:8px 12px;transform:skewX(-14deg)}.ch>*{transform:skewX(14deg)}
+.ch .v{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}.ch .u{font-size:12px;color:var(--t2);text-transform:uppercase;letter-spacing:.08em}
+.saison{padding:6px 22px 0}.saison h6{font-size:12px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.rail{position:relative;height:150px;margin:0 4px}
+.rail .ax{position:absolute;left:0;right:0;top:92px;height:4px;background:var(--trait)}
+.rail .pr{position:absolute;left:0;top:92px;height:4px;width:78%;background:var(--data)}
+.mk{position:absolute;top:0;width:110px;margin-left:-55px;text-align:center}
+.mk .b{font-size:13px;font-weight:700;line-height:1.15;height:34px;display:flex;align-items:flex-end;justify-content:center}.mk .s{font-size:12px;color:var(--t2);margin-top:2px}
+.mk .p{position:absolute;left:50%;top:90px;width:12px;height:12px;margin-left:-6px;background:var(--or);transform:rotate(45deg);}
+.mk.lo{top:0}.mk.hi{top:0}
+.mk .tg{position:absolute;left:50%;top:58px;width:1px;height:32px;background:var(--trait)}
+.sem{position:absolute;top:112px;font-size:12px;color:var(--t2);margin-left:-18px;width:36px;text-align:center}
+.mot{position:absolute;left:22px;right:22px;bottom:16px;background:var(--pan2);padding:10px 16px;border-left:5px solid var(--club);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.mot q{font-size:15px;display:block;quotes:"« " " »"}.mot span{font-size:12px;color:var(--t2);display:block;margin-top:4px}
+</style></head><body>
+<div class="tag t1">B · Soir de match — moment</div><div class="tag t2">Fiche joueur — Parcours</div>
+<div class="bur"><div class="bh"><b>Valmorin Rugby</b><span>Dimanche 22 novembre · Saison 1</span><div class="sp"></div><div class="c">CONTINUER</div></div>
+<div class="grille"><div class="cc"><h4>Prochain match</h4><i></i><i></i><i></i></div><div class="cc"><h4>Effectif</h4><i></i><i></i><i></i></div><div class="cc"><h4>Courrier</h4><i></i><i></i><i></i></div><div class="cc"><h4>Classement</h4><i></i><i></i><i></i></div><div class="cc"><h4>Formation</h4><i></i><i></i><i></i></div><div class="cc"><h4>Finances</h4><i></i><i></i><i></i></div></div>
+<div class="ban"><div class="or"><small>Une première</small><div class="cap">Premier essai</div></div>
+<div class="mid"><div class="nm cap">Mathis Verrier</div><div class="su">3e ligne centre · 54e minute</div><div class="sc">Valmorin <b>31</b> – <b>19</b> Hautebrande</div></div>
+<div class="nt"><div class="l">D</div><div class="d">▲ E+</div></div></div>
+<div class="esc"><span class="k">Échap</span></div></div>
+
+<div class="fiche"><div class="fh"><div class="vis">MV</div><div><h2 class="cap">Mathis Verrier</h2><div class="m">19 ans · Troisième ligne centre · Académie</div></div><div class="sp"></div><div class="note"><div class="l">D</div><div class="d">▲ +2 crans<small>depuis E+</small></div></div></div>
+<div class="on"><span>Résumé</span><span>Postes</span><span>Développement</span><span class="a">Parcours</span><span>Contrat</span></div>
+<div class="chiffres"><div class="ch"><div class="v">6</div><div class="u">Matchs</div></div><div class="ch"><div class="v">1</div><div class="u">Essai</div></div><div class="ch"><div class="v">312</div><div class="u">Minutes</div></div></div>
+<div class="saison"><h6>Saison 1 · semaine par semaine</h6>
+<div class="rail"><div class="ax"></div><div class="pr"></div>
+<div class="mk" style="left:21%"><div class="b">Première convocation</div><div class="s">Banc · n° 22</div><div class="tg"></div><div class="p"></div></div>
+<div class="mk" style="left:41%"><div class="b">Premier match</div><div class="s">68e · Pontcerf</div><div class="tg"></div><div class="p"></div></div>
+<div class="mk" style="left:60%"><div class="b">Première titularisation</div><div class="s">N° 8 · 71 min</div><div class="tg"></div><div class="p"></div></div>
+<div class="mk" style="left:80%"><div class="b" style="color:var(--or)">Premier essai</div><div class="s">54e · Hautebrande</div><div class="tg"></div><div class="p"></div></div>
+<div class="sem" style="left:21%">S 6</div><div class="sem" style="left:41%">S 9</div><div class="sem" style="left:60%">S 12</div><div class="sem" style="left:80%">S 14</div></div></div>
+<div class="mot"><q>Il réclame le ballon à chaque touche. On lui en donnera davantage.</q><span>Gabi · entraîneur des avants</span></div></div>
+<script>document.documentElement.style.zoom=innerWidth/1280</script></body></html>
