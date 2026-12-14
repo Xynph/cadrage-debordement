@@ -173,4 +173,9 @@ static func ouvrir_depuis_traitement(cible: Dictionary, m: Control) -> void:
 	if m.closing or m.waiting or not m._has_career(): return
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active(): return
 	if cible.has("courrier"): load("res://ui/immersive08/reception_canvas.gd").open_message(m, str(cible.courrier))
+	elif cible.has("planificateur"):
+		# « Après le 1er juillet → » (arrêt de l'effectif) : le Planificateur sur la saison prochaine.
+		m.management_ui.roster.immersive_tab = 4
+		m.management_ui.roster[load("res://ui/immersive08/planificateur.gd").CLE_SAISON] = int(cible.planificateur)
+		m._navigate("Effectif")
 	else: m._navigate(str(cible.get("route", "Bureau")))

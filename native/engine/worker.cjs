@@ -19,7 +19,7 @@ const makePlayerFacts=require('./player-facts.cjs');
 const nomsNationalite=require('./noms-nationalite.cjs');
 const makePortraitLooks=require('./portrait-looks.cjs').createLooks;
 const makeNational=require('./international-native.cjs');
-const continuer=require('./continuer.cjs');
+const continuer=require('./continuer.cjs');const effectifJuillet=require('./effectif-juillet.cjs');
 const horloge=require('./horloge.cjs');
 const actionJournal=require('./action-journal.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
@@ -68,7 +68,7 @@ const calendarPlanning=require('./calendar-planning.cjs'),calendarMail=require('
 const rotationPremiereLigne=require('./rotation-premiere-ligne.cjs');
 const jsonCopy=require('./json-copy.cjs'),worldVm=require('./world-vm.cjs'),worldModel=require('./world-model.cjs'),publishedVenue=require('./world-venues.cjs'),worldRegistry=require('./world-registry.json');
 const clubHistory=require('./club-history.json');
-const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs');
+const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs'),friseSaison=require('./frise-saison.cjs');
 const precedemment=require('./precedemment.cjs');
 const {createWorldEditions}=require('./world-editions.cjs');
 const {extendWorldRegistry,extendJapanRegistry,extendNationaleRegistry,extendChampRegistry}=require('./world-pacific-registry.cjs');
@@ -945,7 +945,7 @@ function createBridge(options={}){
    if(valeur.legendes)model.legendesClub=packs.projectExtra(valeur.legendes);
    if(valeur.devenus)model.devenusClub=packs.projectExtra(valeur.devenus);
   };
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);if(model?.club&&model.meta?.mode==='world'){const p=precedemment.contenu(model);if(p.afficher)model.precedemment=p;}return model;};
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);if(model?.meta?.mode==='world')model.frise=friseSaison.build(model);if(model?.club&&model.meta?.mode==='world'){const p=precedemment.contenu(model);if(p.afficher)model.precedemment=p;}return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.
@@ -2385,6 +2385,10 @@ function createBridge(options={}){
    // Arrêts facultatifs ignorés par la dernière avance demandée (outils, essais) : aucun par défaut.
    try{const signal=advanceSignal();model.meta.continuePlan=packs.projectLate(continuer.plan(signal,repriseDate(),continueIgnore));model.meta.decisionsDue=signal?.decisions||[];mark('prochain_arret');}catch{delete model.meta.continuePlan;delete model.meta.decisionsDue;}
   }
+  // Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : marquée vue seulement quand l'interface confirme l'avoir montrée
+  // (stops.alerteVue, à l'appui suivant sur Continuer) : une fenêtre fermée pendant l'avance, un arrêt resté en file puis perdu à
+  // la fermeture de la partie ne comptent pas, l'alerte reste due. Écrite au début de l'avance, avant tout enregistrement.
+  const marquerAlerteEffectif=stop=>{if(stop&&stop.type==='effectif_juillet'&&Number.isFinite(stop.palier))try{run(effectifJuillet.marquerVM(stop.palier));}catch{/* marque facultative : l'alerte reviendrait */}};
   function finishAdvance(id,session,stop){
    stateEpoch++;
    try{
@@ -2436,6 +2440,7 @@ function createBridge(options={}){
    try{
     if(closed)throw Error('Le moteur est fermé.');
     opts=continuer.validate(request.payload??{});
+    if(opts.alerteVue!==undefined)marquerAlerteEffectif({type:'effectif_juillet',palier:opts.alerteVue});
     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
    }catch(error){advanceSession=null;return {id:Number.isSafeInteger(id)||typeof id==='string'?id:null,ok:false,model:closed?null:snapshot(),error:error.message};}
    const started=performance.now(),session=advanceSession;advanceSession=null;continueIgnore=opts.ignorer;

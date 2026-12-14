@@ -398,9 +398,11 @@ function factory(){
    const dansLesDates=jour<=limite(s,division(s,l.vers));
    const rappelable=l.statut==='en-cours'&&dansLesDates&&places(s,moi)>0&&((l.rappelDoublons&&periodeDoublon(s,l.de,jour))||(l.rappel&&allersRetours(s,l)));
    const renvoyable=l.statut==='rappele'&&dansLesDates&&!!p&&!p.injury&&!(s.lineup||[]).includes(l.joueur)&&!(s.reserves||[]).includes(l.joueur)&&(l.doublon||allersRetours(s,l))&&places(s,s.clubs[l.vers])>0;
+   // Raison courte quand le rappel est impossible (la date limite reste affichée par la raison « DATE LIMITE »).
+   const raison=l.statut!=='en-cours'?'':rappelable?'':!dansLesDates?'DATE LIMITE PASSÉE':places(s,moi)<=0?'EFFECTIF COMPLET':!l.rappel&&!l.rappelDoublons?'PAS DE RAPPEL':!l.rappel?'RAPPEL PENDANT LES DOUBLONS':'RETOUR IMPOSSIBLE';
    return {id:l.id,joueur:l.joueur,nom:l.nom,club:l.vers,statut:l.statut,partPreteur:l.partPreteur,temps:l.temps,depuis:l.jour,rappel:l.rappel,rappelDoublons:l.rappelDoublons,
     // Matchs de championnat joués par le club d'accueil depuis le départ.
-    matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
+    matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,raison,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
   });
   const q=quotas(s,st,s.club,s.club),div=division(s,s.club);
   return {ouvert:true,jour,quota:{pris:q.sortants,max:REGLES.quotaPrets[div]},limites:{nationale:limite(s,'nationale'),autres:limite(s,'elite')},joueurs,clubs,reponses,prets};

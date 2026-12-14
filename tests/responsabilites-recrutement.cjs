@@ -74,6 +74,8 @@ try {
   for (let i = 0; i < 4; i++) m = jusquALaSemaineSuivante(jeu, jouerLeMatch(jeu, jusquAuMatch(jeu, jeu.call('snapshot'))));
   const pretes = lire('(S.pretsPros?.prets||[]).filter(l=>(S.manager.delegation.pretsStaff||[]).includes(l.joueur))');
   assert.ok(pretes.length <= 3);
+  // Le manager doit pouvoir rappeler ce que le staff a prêté (décision de Léo, 14/12/2026) : clause de rappel de division.
+  for (const l of pretes) assert.equal(l.rappel, true, 'clause de rappel : ' + l.nom);
   for (const l of pretes) assert.deepEqual([l.temps, l.partPreteur], ['titulaire', 20], l.nom);
   assert.equal(lire('S.venteJoueurs?.accords?.length??0'), accords, 'toujours aucune vente conclue');
 

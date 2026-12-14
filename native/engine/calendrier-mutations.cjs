@@ -232,12 +232,12 @@ function calJoueMouvements(){
  const r=[];
  if(typeof venteEtat==='function')for(const a of venteEtat().accords){
   if(!a.bascule||a.clubId!==S.club)continue;
-  if(a.sens==='achat'){const p=S.clubs[a.seller]?.players.find(q=>q.id===a.playerId);r.push({playerId:a.playerId,pos:p?.pos,salaire:a.salary||0,de:a.seller,vers:S.club});}
-  else{const p=player(a.playerId);r.push({playerId:a.playerId,pos:p?.pos,salaire:p?.salary||0,de:S.club,vers:a.buyer});}
+  if(a.sens==='achat'){const p=S.clubs[a.seller]?.players.find(q=>q.id===a.playerId);r.push({playerId:a.playerId,pos:p?.pos,salaire:a.salary||0,de:a.seller,vers:S.club,type:'achat'});}
+  else{const p=player(a.playerId);r.push({playerId:a.playerId,pos:p?.pos,salaire:p?.salary||0,de:S.club,vers:a.buyer,type:'vente'});}
  }
  if(calEtatValide(S.calendrierMutations))for(const x of S.calendrierMutations.preContrats){
   if(x.etat!=='signe'||x.saison!==S.season||x.clubId!==S.club)continue;
-  r.push(x.sens==='arrivee'?{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:x.autreId,vers:S.club}:{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:S.club,vers:x.autreId});
+  r.push(x.sens==='arrivee'?{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:x.autreId,vers:S.club,type:'precontrat'}:{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:S.club,vers:x.autreId,type:'precontrat'});
  }
  return r;
 }
