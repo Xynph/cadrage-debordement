@@ -203,7 +203,7 @@ func executer() -> void:
 	app._render(); await poser(16)
 	panneau = noeud(app, "PlayerSalePanel") as Control
 	if panneau != null:
-		verifier(texte(panneau, "PlayerSaleReason") == str(attendu.raisonRecrue), "raison de blocage en clair : " + texte(panneau, "PlayerSaleReason"))
+		verifier(noeud(panneau, "PlayerSaleReason") == null, "aucune phrase explicative de blocage sous l'état de vente (règle : pas de phrase à l'écran)")
 		verifier((noeud(panneau, "PlayerSaleToggle") as Button).disabled, "« Disponibilité » grisé pour une recrue (ni vente ni prêt)")
 		sans_chevauchement(panneau, ["PlayerSaleStatus", "PlayerSaleReason", "PlayerSaleToggle", "PlayerSaleOffers"], "fiche recrue")
 	app.selected_player = str(attendu.enAttente)

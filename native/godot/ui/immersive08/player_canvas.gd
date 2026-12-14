@@ -922,15 +922,13 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	if status.is_empty(): status = "Valeur estimée %s. Il n’est pas proposé aux autres clubs." % G.euros(sale.get("value",0))
 	D.text(card,24,94,status,28,C.GOLD if pending else C.IVORY,600,width-48).name = "PlayerSaleStatus"
 	# Pré-contrat (calendrier-mutations.cjs, `squad[].preContract`) : approché par un autre club (prolongation à proposer
-	# avant l'échéance) ou parti à la fin de son contrat ; remplace la raison de blocage, qui dit la même chose.
+	# avant l'échéance) ou parti à la fin de son contrat ; 
 	var pre: Dictionary = player.get("preContract",{}) if player.get("preContract") is Dictionary else {}
 	if not pre.is_empty():
 		var line := D.text(card,24,142,str(pre.get("short",pre.get("label",""))),26,C.GOLD if str(pre.get("state","")) == "approche" else C.ALERT,600,width-48)
 		line.name = "PlayerPreContract"
 		line.tooltip_text = str(pre.get("label",""))
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
-	elif not blocked.is_empty() and not pending:
-		D.text(card,24,142,blocked,26,C.ALERT,500,width-48).name = "PlayerSaleReason"
 	var half := (width-60)/2.0
 	# Disponibilité (idée FM 18, choix de Léo du 23/11/2026) : petite fenêtre avec la phrase de l'agent, liste des transferts
 	# ou prêt, qui remplace le bouton « Proposer aux autres clubs ».
