@@ -11,6 +11,8 @@ extends RefCounted
 ## (ci/suite-tmp.sh) ; les suites de la règle y reçoivent 0.
 const HARNAIS := "CD_HARNAIS_COURRIER_LU"
 const META_DEPUIS := "regle_courrier_depuis"
+## Courrier d'information qui ne retient jamais « Continuer » (demande de Léo, 14/12/2026 : lettre de départ d'un joueur suivi).
+const NON_BLOQUANTS := ["depart_suivi"]
 
 static func active() -> bool:
 	return OS.get_environment(HARNAIS) != "1"
@@ -33,6 +35,7 @@ static func non_lus(app: Control) -> Array:
 	var result: Array = reception.display_order(app).filter(func(message: Dictionary):
 		var jour: String = reception._day(message)
 		if jour.length() < 10 or jour < depuis or not reception._any_unread(marks, message): return false
+		if str(message.get("club_mail", {}).get("type", "")) in NON_BLOQUANTS: return false
 		# Express : un courrier sans décision à prendre arrive en Réception sans retenir « Continuer ».
 		return not express or exige_decision(app.model, message.get("club_mail", {})) or message.get("calendar_notice", {}).get("status") == "pending")
 	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))

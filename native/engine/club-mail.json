@@ -910,6 +910,17 @@
       ],
       "reponses": []
     },
+    "depart_suivi": {
+      "categorie": "recrutement", "declencheur": "suite", "priorite": 28, "nature": "routine", "ecran": "Suivi",
+      "expediteur": "Le responsable du recrutement",
+      "formulations": [
+        {"sujet":"{joueur} a quitté le circuit","corps":"Coach, {joueur} n’est plus nulle part sur le circuit : plus de club, plus d’agent au bout du fil.\nJe l’ai retiré de ton suivi ; mes notes sur lui restent dans mes dossiers."},
+        {"sujet":"Plus de nouvelles de {joueur}","corps":"Coach, {joueur} a quitté le circuit : je n’ai plus personne à appeler à son sujet.\nJe le sors de ton suivi, mes notes sur lui restent dans mes dossiers."},
+        {"sujet":"{n} joueurs suivis ont quitté le circuit","corps":"Coach, {n} joueurs de ton suivi ont quitté le circuit : je n’ai plus personne à appeler à leur sujet.\nJe les sors de ta liste, mes notes sur eux restent dans mes dossiers."},
+        {"sujet":"Du changement dans ton suivi","corps":"Coach, {n} joueurs que tu suivais ne sont plus sur le circuit : plus de club, plus d’agent.\nJe les ai retirés de ton suivi ; mes notes sur eux restent dans mes dossiers."}
+      ],
+      "reponses": []
+    },
     "bilan_championnat": {
       "categorie": "competition", "declencheur": "bilan_championnat", "priorite": 25, "nature": "info", "ecran": "Classements",
       "expediteur": "Le service communication",

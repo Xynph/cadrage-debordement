@@ -67,6 +67,8 @@
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
 // aucun courrier.
+// "departSuivi":true : un joueur suivi qui quitte le circuit sort de la liste de suivi avec une lettre du responsable du
+// recrutement (liste-suivi.cjs, club-mail.cjs) ; sans ce champ, il reste en ligne « Retraité » et rien n'est écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.

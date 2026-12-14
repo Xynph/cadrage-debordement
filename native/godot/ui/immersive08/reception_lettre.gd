@@ -106,6 +106,11 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	if selection.is_empty() or not bool(selection.complet):
 		blocs.append(_texte(app, message, joueur, width))
 		if not selection.is_empty(): blocs.append(_table_selection(app, message, selection, width))
+	# Lettre de départ du suivi : une carte par joueur parti (ils n'existent plus dans le jeu, la carte vient de la lettre).
+	var cartes: Variant = message.get("club_mail", {}).get("cartes") if message.get("club_mail") is Dictionary else null
+	if cartes is Array:
+		for carte: Variant in cartes:
+			if carte is Dictionary: blocs.append(Haut.carte_partant(message, carte, width))
 	var echeances := Tableau.echeances(app, message, width)
 	if echeances != null: blocs.append(echeances)
 	if poste != null and not decision: blocs.append(poste)

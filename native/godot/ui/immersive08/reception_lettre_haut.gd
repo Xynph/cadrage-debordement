@@ -252,6 +252,59 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	return bandeau
 
 
+## Carte d'un joueur suivi parti du circuit (lettre du responsable du recrutement, `club_mail.cartes`) : même carte que le
+## bandeau du joueur concerné (visage, nom en police de fiche, poste et âge, pastille de Niveau du staff), sans lien, sans
+## bulle ni son au survol (le joueur n'existe plus dans le jeu), une seule note. Hauteur connue (meta « hauteur_px »).
+const CARTE_PARTANT := 120.0
+static func carte_partant(message: Dictionary, carte: Dictionary, largeur: float) -> Control:
+	var joueur: Dictionary = carte.duplicate()
+	if carte.get("look") is Dictionary: joueur.merge(carte.look, false)
+	var id := str(carte.get("id", ""))
+	var bloc := Control.new()
+	bloc.name = "InboxDepartCarte_" + id.replace(":", "_")
+	bloc.set_meta("player_id", id)
+	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fond := D.rect(bloc, Rect2(0, 0, 10, 10), C.Charte.PANNEAU_2, 12)
+	fond.name = "InboxDepartFond"
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
+	var couleur: Color = Messages.couleur(Canvas._service(message))
+	var visage := D.rect(bloc, Rect2(20, 0, 88, 88), C.Charte.PANNEAU_3, 44, couleur)
+	visage.name = "InboxDepartVisage"
+	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	C.Charte.sans_ombre(visage.get_theme_stylebox("panel") as StyleBoxFlat)
+	visage.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var image: Control = G.portrait_lazy(int(joueur.get("portraitIndex", 0)), C.px(88), joueur)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visage.add_child(image)
+	D.place(image, Rect2(0, 3, 88, 97))
+	var morceaux: Array[String] = []
+	if not str(carte.get("pos", "")).is_empty(): morceaux.append(str(carte.pos))
+	if (carte.get("age") is int or carte.get("age") is float) and int(carte.age) > 0: morceaux.append("%d ans" % int(carte.age))
+	var x0 := 132.0
+	var droite := largeur - 150.0
+	var nom_label := _etiquette(bloc, str(carte.get("name", "")), 34, C.IVORY, 800, "InboxDepartNom")
+	nom_label.add_theme_font_override("font", C.Charte.TITRE_FICHE)
+	nom_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var ligne1: float = C.Charte.TITRE_FICHE.get_height(nom_label.get_theme_font_size("font_size")) / C.density
+	var role := _etiquette(bloc, " · ".join(morceaux), 20, C.MUTED, 600, "InboxDepartRole")
+	var ligne2 := _dim(role).y / C.density
+	var haut := (CARTE_PARTANT - (ligne1 + 6.0 + ligne2)) / 2.0
+	bloc.custom_minimum_size = Vector2(0, C.px(CARTE_PARTANT))
+	bloc.set_meta("hauteur_px", float(C.px(CARTE_PARTANT)))
+	D.place(fond, Rect2(0, 0, largeur, CARTE_PARTANT))
+	D.place(visage, Rect2(20, (CARTE_PARTANT - 88.0) / 2.0, 88, 88))
+	nom_label.position = Vector2(C.px(x0), C.px(haut))
+	nom_label.size.x = C.px(droite - x0)
+	role.position = Vector2(C.px(x0), C.px(haut + ligne1 + 6.0))
+	var milieu := CARTE_PARTANT / 2.0
+	D.text(bloc, droite - 40, milieu - 40, "NIVEAU", 17, C.MUTED, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
+	var note: Dictionary = Notation.lettre_champ(joueur, "rating", false)
+	var pastille := Notation.pastille_note(bloc, droite + 25 - Notation.largeur_note(note, 52) / 2.0, milieu + 8, note, 52, "InboxDepartNote")
+	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bloc
+
+
 ## Nom du joueur en lien (fiche) ; mêmes règles que la rangée « Concerné » (pas de faux lien).
 static func _nom_joueur(app: Control, message: Dictionary, parent: Control, zone: Rect2, player: Dictionary, nom: String) -> Control:
 	var id := str(player.get("id", ""))

@@ -14,8 +14,16 @@
 // contrat, blessure, libre, retraite) ; un seul mouvement gardé, le plus lourd. Aucun tirage de hasard, aucune horloge :
 // même état, même résultat ; le relevé est rejoué avec les commandes du journal.
 //
+// Départ du circuit (14/12/2026, version B de Léo) : un joueur suivi qui n'est plus nulle part (retraite, départ à l'étranger,
+// sortie du marché des libres, quelle qu'en soit la raison) sort proprement des trois sources ; le responsable du recrutement
+// écrit UNE lettre (club-mail.cjs, type depart_suivi) avec une carte par joueur parti au même relevé. Les cartes viennent de
+// `fiche`, relevée à chaque passage tant que le joueur existe (il n'existe plus au moment du départ). Marque de journal
+// `departSuivi` : sans elle (rejeu d'un ancien journal), ni fiche, ni lettre, ni sortie de la liste, comme avant. Une entrée
+// déjà marquée « parti » avant cette règle (ligne fantôme d'une ancienne sauvegarde) sort sans lettre : aucune lettre rétroactive.
+//
 // Sauvegarde : S.listeSuivi = {version:1, entries:[{id, nom, cat, ep, since:[saison, semaine],
-//  snap:{club:int|null, fin:int|null, bl:int, lib:bool, parti:bool}, mv:null|{k, s, w, d}}]}.
+//  snap:{club:int|null, fin:int|null, bl:int, lib:bool, parti:bool}, mv:null|{k, s, w, d},
+//  fiche?:{s:saison, pos, age, niv:number|null, look:{portraitIndex, …}}}]}.
 // Projection : clubLife.listeSuivi = {available, max, ids, rows:[…]} ; la lettre « Niv. » reste celle du staff
 // (niveau-calcule.cjs, masquée en mode « fourchette » comme partout).
 const files=Object.freeze([]),commands=Object.freeze(['suivi_epingler','suivi_retirer']);
@@ -38,6 +46,8 @@ function factory(){
   for(const p of [...(s.economy?.freeAgents||[]),...(s.market||[])])if(!m.has(p.id))m.set(p.id,[p,null]);
   return m;
  }
+ const ancienDepart=()=>globalThis.nativeAncienDepartSuivi===true;
+ const LOOK=Object.freeze(['appearanceBankVersion','appearanceId','appearanceAge','appearanceBuild','sourcePlayerId','portraitPath']);
  const semainesBlessure=p=>{const n=Number(p?.injury);return Number.isFinite(n)&&n>0?Math.max(1,Math.ceil(n)):0;};
  const releve=(p,c)=>({club:c?c.id:null,fin:Number.isSafeInteger(p?.contractEnd)?p.contractEnd:null,bl:semainesBlessure(p),lib:!c,parti:false});
  const ancien=s=>(Array.isArray(s.manager?.watch)?s.manager.watch:[]).filter(idOk);
@@ -47,6 +57,25 @@ function factory(){
  function niveau(p){
   if(typeof CDNiveauCalcule==='undefined'||!CDNiveauCalcule||S.qualitesJoueurs?.mode==='fourchette')return null;
   try{const q=typeof recrueNiveauJoueur==='function'?recrueNiveauJoueur(p):CDNiveauCalcule.niveauJoueur(p);return q&&Number.isFinite(q.niveau)?Math.round(q.niveau*10)/10:null;}catch(e){return null;}
+ }
+ // Ce que la carte du courrier montre d'un joueur : poste, âge, Niveau du staff (null masqué en mode « fourchette »), visage
+ // (mêmes champs que la fiche : indice de portrait puis apparence). Relevé tant que le joueur existe.
+ function fiche(p,s){
+  let h=2166136261;for(const ch of p.id){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}
+  const natif=/^p\d+-(\d+)-\d+$/.exec(p.id),look={portraitIndex:natif?Number(natif[1])%32:(h>>>0)%32};
+  for(const k of LOOK)if(p[k]!==undefined&&p[k]!==null)look[k]=p[k];
+  return {s:s.season,pos:String(p.pos||''),age:Number.isFinite(p.age)?Math.round(p.age):0,niv:niveau(p),look};
+ }
+ // Carte d'un joueur parti : l'âge suit les saisons écoulées depuis le dernier relevé.
+ function carte(e,s){
+  const f=e.fiche||null;
+  return {id:e.id,name:e.nom,pos:f?f.pos:'',age:f&&f.age>0?f.age+Math.max(0,s.season-f.s):0,niveau:f?f.niv:null,look:f?JSON.parse(JSON.stringify(f.look)):{}};
+ }
+ function oublier(s,ids){
+  const out=new Set(ids);
+  if(s.listeSuivi)s.listeSuivi.entries=s.listeSuivi.entries.filter(e=>!out.has(e.id));
+  if(s.manager&&Array.isArray(s.manager.watch))s.manager.watch=s.manager.watch.filter(id=>!out.has(id));
+  if(Array.isArray(s.interclubSuivis))s.interclubSuivis=s.interclubSuivis.filter(id=>!out.has(id));
  }
  function mouvementEntre(avant,apres,nomClub){
   if(avant.parti)return null;
@@ -78,14 +107,30 @@ function factory(){
    if((liste?.entries.length||0)>=MAX)break;
    const hit=dir.get(id);if(!hit)continue;
    liste=s.listeSuivi=liste||{version:VERSION,entries:[]};
-   liste.entries.push({id,nom:hit[0].name,cat:'cibles',ep:false,since:[s.season,semaine(s)],snap:releve(hit[0],hit[1]),mv:null});change=true;
+   liste.entries.push({id,nom:hit[0].name,cat:'cibles',ep:false,since:[s.season,semaine(s)],snap:releve(hit[0],hit[1]),mv:null,...(ancienDepart()?{}:{fiche:fiche(hit[0],s)})});change=true;
   }
-  if(!liste)return false;
+  const nouveau=!ancienDepart(),partis=[],fantomes=[];
+  if(nouveau)for(const id of ids)if(!dir.has(id)&&!liste?.entries.some(e=>e.id===id))fantomes.push(id);
+  if(!liste){if(fantomes.length){oublier(s,fantomes);return true;}return false;}
   for(const e of liste.entries){
    const hit=dir.get(e.id),apres=hit?releve(hit[0],hit[1]):{...e.snap,parti:true};
+   if(nouveau){
+    // Ligne fantôme d'avant la règle : elle sort sans lettre. Joueur disparu à ce relevé : lettre, puis sortie.
+    if(e.snap.parti){fantomes.push(e.id);continue;}
+    if(!hit){partis.push(e);continue;}
+    const f=fiche(hit[0],s);
+    if(JSON.stringify(f)!==JSON.stringify(e.fiche)){e.fiche=f;change=true;}
+   }
    const mv=mouvementEntre(e.snap,apres,nom);
    if(mv){e.mv={k:mv.k,s:s.season,w:semaine(s),d:mv.d};change=true;}
    if(JSON.stringify(apres)!==JSON.stringify(e.snap)){e.snap=apres;change=true;}
+  }
+  if(fantomes.length){oublier(s,fantomes);change=true;}
+  if(partis.length){
+   // Une seule lettre pour tous ceux qui partent au même relevé. Sans date de courrier valable, ils restent (relevé suivant).
+   const courrier=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubMail'):null;
+   const ecrit=s.national?.role?.club===false||(courrier&&typeof courrier.deposerDeparts==='function'&&courrier.deposerDeparts(s,partis.map(e=>carte(e,s))));
+   if(ecrit){oublier(s,partis.map(e=>e.id));change=true;}
   }
   return change;
  }
@@ -95,9 +140,10 @@ function factory(){
   check(shape(l,['version','entries'])&&l.version===VERSION&&Array.isArray(l.entries)&&l.entries.length<=MAX,'schéma ou limite de '+MAX+' joueurs invalide');
   const vus=new Set();
   for(const e of l.entries){
-   check(shape(e,['id','nom','cat','ep','since','snap','mv'])&&idOk(e.id)&&!vus.has(e.id)&&typeof e.nom==='string'&&e.nom.length<=120&&CATS.includes(e.cat)&&typeof e.ep==='boolean','entrée invalide ou répétée');vus.add(e.id);
+   check(shape(e,e.fiche===undefined?['id','nom','cat','ep','since','snap','mv']:['id','nom','cat','ep','since','snap','mv','fiche'])&&idOk(e.id)&&!vus.has(e.id)&&typeof e.nom==='string'&&e.nom.length<=120&&CATS.includes(e.cat)&&typeof e.ep==='boolean','entrée invalide ou répétée');vus.add(e.id);
    check(Array.isArray(e.since)&&e.since.length===2&&int(e.since[0],1,9999)&&int(e.since[1],0,200),'date d\'ajout invalide');
    check(shape(e.snap,['club','fin','bl','lib','parti'])&&(e.snap.club===null||int(e.snap.club,0,s.clubs?.length??100000))&&(e.snap.fin===null||int(e.snap.fin,0,9999))&&int(e.snap.bl,0,1000)&&typeof e.snap.lib==='boolean'&&typeof e.snap.parti==='boolean','état noté invalide');
+   check(e.fiche===undefined||(shape(e.fiche,['s','pos','age','niv','look'])&&int(e.fiche.s,1,9999)&&typeof e.fiche.pos==='string'&&e.fiche.pos.length<=40&&int(e.fiche.age,0,80)&&(e.fiche.niv===null||Number.isFinite(e.fiche.niv))&&obj(e.fiche.look)&&Object.keys(e.fiche.look).length<=8&&Object.values(e.fiche.look).every(v=>typeof v==='number'?Number.isFinite(v):typeof v==='string'&&v.length<=300)),'fiche du joueur invalide');
    check(e.mv===null||shape(e.mv,['k','s','w','d'])&&MOUVEMENTS.includes(e.mv.k)&&int(e.mv.s,1,9999)&&int(e.mv.w,0,200)&&typeof e.mv.d==='string'&&e.mv.d.length<=120,'dernier mouvement invalide');
   }
   return true;
@@ -144,7 +190,7 @@ function factory(){
   const liste=s.listeSuivi=s.listeSuivi||{version:VERSION,entries:[]};
   const prec=liste.entries.find(e=>e.id===p.playerId);
   if(prec){prec.cat=p.categorie;prec.ep=true;}
-  else liste.entries.push({id:p.playerId,nom:hit[0].name,cat:p.categorie,ep:true,since:[s.season,semaine(s)],snap:releve(hit[0],hit[1]),mv:{k:'ajoute',s:s.season,w:semaine(s),d:''}});
+  else liste.entries.push({id:p.playerId,nom:hit[0].name,cat:p.categorie,ep:true,since:[s.season,semaine(s)],snap:releve(hit[0],hit[1]),mv:{k:'ajoute',s:s.season,w:semaine(s),d:''},...(ancienDepart()?{}:{fiche:fiche(hit[0],s)})});
   // Un joueur d'un autre club allume aussi l'étoile du Marché entre clubs (même liste de lecture, 60 au plus).
   if(hit[1]&&hit[1].id!==s.club){
    const m=Array.isArray(s.interclubSuivis)?s.interclubSuivis:[];
