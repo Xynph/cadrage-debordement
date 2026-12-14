@@ -41,7 +41,7 @@ test('journée jouée : V, N ou D du point de vue du manager, domicile comme ext
 
 test('prochain match : journée, adversaire, lieu, date et heure', () => {
   const p = F.build(modele()).prochain;
-  assert.deepEqual(p, { libelle: 'J5', journee: 5, adversaire: 'BOR', lieu: 'Domicile', date: '2027-01-17', heure: '21:05' });
+  assert.deepEqual(p, { libelle: 'J5', journee: 5, competitionId: 'elite', enLigue: true, adversaire: 'BOR', lieu: 'Domicile', date: '2027-01-17', heure: '21:05' });
 });
 
 test('phases : ordre du bracket de la ligue, la première non jouée est « courant » une fois la phase régulière close', () => {
@@ -64,6 +64,47 @@ test('phases : une projection du classement du jour n’élimine jamais un club 
   m.leagues[0].bracket.seeds = [1, 2, 3, 4, 5, 6];
   m.leagues[0].bracket.basis = 'projected';
   assert.ok(F.build(m).phases.every(p => p.etat !== 'hors'));
+});
+
+const coupe = (n, date, phase, extra = {}) => ({ id: 'champions:2026:' + phase + ':' + n, date, phase, competitionId: 'champions', competitionRound: n, label: 'champions · ' + phase, home: club(7, 'TRC'), away: club(9, 'EDI'), played: false, score: null, neutral: false, kickoffLocal: '16:00', ...extra });
+
+test('semaine de coupe : le prochain match dit sa compétition, une pastille cernée de plus, aucune journée cernée', () => {
+  const m = modele();
+  m.calendar = [...m.calendar.slice(0, 4).map(f => ({ ...f })), coupe(0, '2026-10-18', 'pool'), ...m.calendar.slice(4)];
+  const f = F.build(m);
+  assert.equal(f.prochain.libelle, 'J1');
+  assert.equal(f.prochain.enLigue, false);
+  assert.equal(f.prochain.competitionId, 'champions');
+  assert.deepEqual(f.autre, { competitionId: 'champions', libelle: 'J1', date: '2026-10-18' });
+  assert.ok(f.journees.every(j => j.etat !== 'prochain'));
+});
+
+test('jamais un code interne de phase à l’écran : libellé du prochain match et phases', () => {
+  const codes = ['pool', 'barrage', 'elimination', 'promotion', 'third-place', 'r16', 'round-of-16', 'quarter', 'quarter-final', 'semi', 'semi-final', 'final', 'bronze-final', 'placement', 'access'];
+  for (const phase of codes) {
+    for (const label of ['champions · ' + phase, undefined]) {
+      const m = modele();
+      m.calendar = [coupe(0, '2027-03-28', phase, { label })];
+      const f = F.build(m);
+      assert.ok(f.prochain.libelle, phase + ' : un mot est affiché');
+      assert.doesNotMatch(f.prochain.libelle, /^[a-z0-9-]+$/, phase + ' : pas de code interne (« ' + f.prochain.libelle + ' »)');
+      assert.doesNotMatch(f.autre.libelle, /^[a-z0-9-]+$/, phase);
+    }
+  }
+  const m = modele();
+  m.calendar = [coupe(2, '2027-03-28', 'r16')];
+  assert.equal(F.build(m).prochain.libelle, 'Huitième de finale');
+  for (const p of F.build(modele()).phases) assert.doesNotMatch(p.libelle, /^[a-z0-9-]+$/);
+});
+
+test('phase finale de la ligue : quand le prochain match est un barrage, c’est la pastille « Barrages » qui est cernée', () => {
+  const m = modele();
+  m.calendar.forEach(f => { f.played = true; f.score = [10, 3]; });
+  m.calendar.push(match(26, '2027-06-05', club(7, 'TRC'), club(3, 'PAU'), { phase: 'barrage', competitionId: 'elite', label: 'Élite française · barrage' }));
+  const f = F.build(m);
+  assert.equal(f.prochain.enLigue, true);
+  assert.equal(f.autre, null);
+  assert.deepEqual(f.phases.map(p => p.etat), ['prochain', 'avenir', 'avenir']);
 });
 
 test('contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet', () => {

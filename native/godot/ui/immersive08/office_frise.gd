@@ -49,6 +49,21 @@ static func _pastille_journee(card: Control, x: float, cy: float, w: float, h: f
 	plaque.set_meta("etat", etat)
 	if not texte.is_empty(): _t(card, x + w / 2.0, cy - lh(25, 800) / 2.0 + asc(25, 800), texte, 25, couleur, 800, w, HORIZONTAL_ALIGNMENT_CENTER)
 
+## Pastille à texte (phase finale, coupe) : `prochain` = cernée de crème, comme la journée à venir.
+static func _pastille_texte(card: Control, x: float, cy: float, w: float, h: float, texte: String, etat: String, fin: bool, nom: String) -> void:
+	var vert := (fin and etat != "hors") or etat == "joue"
+	var fond := Charte.VOILE_VERT if vert else Charte.PANNEAU_3
+	var couleur := Charte.VERT_CLAIR if vert else Charte.GRIS_VERT
+	var bord := Color.TRANSPARENT
+	match etat:
+		"prochain": fond = Charte.SELECTION; couleur = Charte.IVOIRE; bord = Charte.IVOIRE
+		"courant": couleur = Charte.IVOIRE
+		"hors": couleur = Charte.IVOIRE_3
+	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(3, C.px(12)), bord)
+	plaque.name = nom
+	plaque.set_meta("etat", etat)
+	_t(card, x + w / 2.0, cy - lh(25) / 2.0 + asc(25), texte, 25, couleur, 700, w, HORIZONTAL_ALIGNMENT_CENTER)
+
 static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var f: Variant = app.model.get("frise")
 	if not f is Dictionary: return
@@ -66,11 +81,17 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	if prochain is Dictionary and not prochain.is_empty():
 		var u := 49.0 if int(prochain.get("journee", 0)) > 0 else 34.0
 		var libelle := str(prochain.get("libelle", ""))
+		var en_ligue := bool(prochain.get("enLigue", true))
+		if not en_ligue:
+			# Coupe, barrage d'accession… : la compétition en gros (mêmes noms que le Calendrier), l'étape sur la 2e ligne.
+			var id := str(prochain.get("competitionId", ""))
+			libelle = World.short_name(id, World.name_for(app.model, id), app.model)
 		_t(card, x, _haut_ligne(cy, u, 800), libelle, u, Charte.IVOIRE, 800, lw(libelle, u, 800) + 2.0)
 		x += lw(libelle, u, 800) + 16.0
 		var ligne1 := "%s · %s" % [str(prochain.get("adversaire", "")), str(prochain.get("lieu", ""))]
 		var ligne2 := _fr(str(prochain.get("date", "")))
 		if not str(prochain.get("heure", "")).is_empty(): ligne2 += " · " + str(prochain.heure)
+		if not en_ligue and not str(prochain.get("libelle", "")).is_empty(): ligne2 = "%s · %s" % [str(prochain.libelle), ligne2]
 		var h1 := lh(31)
 		var h2 := lh(25, 600)
 		var haut := cy - (h1 + h2) / 2.0 - 2.0
@@ -88,18 +109,27 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	if mercato is Dictionary and not str(mercato.get("date", "")).is_empty():
 		var texte_mercato := ("Mercato · fin %s" if bool(mercato.get("ouvert", false)) else "Mercato %s") % _fr(str(mercato.date))
 		droite = _etiquette(card, droite, cy, texte_mercato, VOILE_SARCELLE, Charte.REPOS, "OfficeFriseMercato") - ECART
-	# Milieu : une pastille par journée, puis les phases finales.
+	# Milieu : une pastille par journée, la coupe quand c'est elle le prochain match, puis les phases finales de la ligue.
 	var phases: Array = f.get("phases", []) if f.get("phases") is Array else []
 	var journees: Array = f.get("journees", []) if f.get("journees") is Array else []
 	var hauteur_p := lh(25, 800) + 6.0
+	var textes: Array[String] = []
 	var largeurs: Array[float] = []
-	var total_phases := 0.0
+	var total := 0.0
+	var autre: Variant = f.get("autre")
+	var a_autre := autre is Dictionary and not autre.is_empty()
+	if a_autre:
+		var id_autre := str(autre.get("competitionId", ""))
+		var texte_autre := ("%s · %s" % [World.short_name(id_autre, World.name_for(app.model, id_autre), app.model), str(autre.get("libelle", ""))]).trim_suffix(" · ")
+		textes.append(texte_autre)
+		largeurs.append(lw(texte_autre, 25) + 20.0)
+		total += largeurs[0] + 4.0
 	for p: Dictionary in phases:
-		var lp := lw(str(p.libelle), 25) + 20.0
-		largeurs.append(lp)
-		total_phases += lp + 4.0
+		textes.append(str(p.libelle))
+		largeurs.append(lw(str(p.libelle), 25) + 20.0)
+		total += largeurs[-1] + 4.0
 	var rail := droite - x
-	var dispo := rail - (total_phases + 16.0 if not phases.is_empty() else 0.0)
+	var dispo := rail - (total + 16.0 if not textes.is_empty() else 0.0)
 	var n_j := journees.size()
 	if n_j > 0 and dispo > 0.0:
 		var pas := 4.0
@@ -107,16 +137,10 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 		var avec_chiffre := pw >= lw("00", 25, 800) + 2.0
 		for i in n_j: _pastille_journee(card, x + i * (pw + pas), cy, pw, hauteur_p, journees[i], avec_chiffre)
 		x += dispo + 16.0
-	elif not phases.is_empty():
-		x = droite - total_phases
-	for i in phases.size():
-		var p: Dictionary = phases[i]
-		var fin := i == phases.size() - 1
-		var etat := str(p.get("etat", "avenir"))
-		var fond := Charte.VOILE_VERT if fin or etat == "joue" else Charte.PANNEAU_3
-		var couleur := Charte.VERT_CLAIR if fin or etat == "joue" else (Charte.IVOIRE if etat == "courant" else Charte.IVOIRE_3 if etat == "hors" else Charte.GRIS_VERT)
-		var plaque := D.rect(card, Rect2(x, cy - hauteur_p / 2.0, largeurs[i], hauteur_p), fond, maxi(3, C.px(12)))
-		plaque.name = "OfficeFrisePhase%d" % i
-		plaque.set_meta("etat", etat)
-		_t(card, x + largeurs[i] / 2.0, cy - lh(25) / 2.0 + asc(25), str(p.libelle), 25, couleur, 700, largeurs[i], HORIZONTAL_ALIGNMENT_CENTER)
+	elif not textes.is_empty():
+		x = droite - total
+	for i in textes.size():
+		var est_autre := a_autre and i == 0
+		var p: Dictionary = {"etat": "prochain"} if est_autre else phases[i - (1 if a_autre else 0)]
+		_pastille_texte(card, x, cy, largeurs[i], hauteur_p, textes[i], str(p.get("etat", "avenir")), i == textes.size() - 1 and not est_autre, "OfficeFriseCoupe" if est_autre else "OfficeFrisePhase%d" % (i - (1 if a_autre else 0)))
 		x += largeurs[i] + 4.0

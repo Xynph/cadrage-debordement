@@ -4,14 +4,31 @@
 // (calendrier du club : `played` / `score`, contrats, bracket de la ligue, fenêtre des mutations).
 // build(model) → null hors carrière Monde, sinon
 //   { journees:[{n, date, etat:'V'|'N'|'D'|'joue'|'prochain'|'avenir', adversaire, lieu}],
-//     prochain:{libelle, adversaire, lieu, date, heure, journee}|null,
-//     phases:[{cle, libelle, date, etat:'joue'|'courant'|'avenir'|'hors'}],
+//     prochain:{libelle, journee, competitionId, enLigue, adversaire, lieu, date, heure}|null, autre:{competitionId, libelle, date}|null,
+//     phases:[{cle, libelle, date, etat:'joue'|'prochain'|'courant'|'avenir'|'hors'}],
 //     mercato:{ouvert, date}|null, contrats:{date, nombre} }
 const VENTE = require('./vente-joueurs.json');
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const iso = v => typeof v === 'string' && ISO.test(v);
+// Phases finales de la ligue (pluriel : plusieurs matchs).
 const PHASES = { barrage: 'Barrages', elimination: 'Barrages', quarter: 'Quarts', semi: 'Demi-finales', final: 'Finale' };
+// Une rencontre précise (singulier), mêmes mots que le Calendrier (ui/club_views.gd phase_name) : jamais un code interne.
+const MOTS = {
+  barrage: 'Barrage', elimination: 'Match de barrage', promotion: 'Barrage aller-retour', 'third-place': 'Petite finale',
+  r16: 'Huitième de finale', 'round-of-16': 'Huitième de finale', quarter: 'Quart de finale', 'quarter-final': 'Quart de finale',
+  semi: 'Demi-finale', 'semi-final': 'Demi-finale', final: 'Finale', 'bronze-final': 'Petite finale', placement: 'Match de classement',
+  access: 'Barrage d’accession',
+};
+const CODE = /^[a-z0-9-]+$/;
+
+// Étape d'une rencontre : « J13 » en championnat ou en poule, sinon le mot du Calendrier.
+function etape(f) {
+  if ((f.phase === 'league' || f.phase === 'pool') && Number.isInteger(f.competitionRound)) return 'J' + (f.competitionRound + 1);
+  if (MOTS[f.phase]) return MOTS[f.phase];
+  const fin = typeof f.label === 'string' ? f.label.split(' · ').slice(1).join(' · ') : '';
+  return fin && !CODE.test(fin) ? fin : '';
+}
 
 function score(f) {
   const s = f?.score;
@@ -48,7 +65,7 @@ function mercato(model, today) {
   return null;
 }
 
-function phases(model, own, ligueFinie) {
+function phases(model, own, ligueFinie, suivante) {
   const ligue = (model.leagues || []).find(l => l.id === model.meta?.leagueId);
   const etapes = ligue?.bracket?.stages;
   if (!Array.isArray(etapes)) return [];
@@ -67,6 +84,8 @@ function phases(model, own, ligueFinie) {
     const joue = e.matches.every(m => m.played);
     let etat = hors ? 'hors' : joue ? 'joue' : 'avenir';
     if (!hors && !joue && ligueFinie && !courant) { etat = 'courant'; courant = true; }
+    // Le prochain match du club est dans cette phase de sa ligue : c'est elle qui est cernée.
+    if (!hors && !joue && suivante && suivante.competitionId === model.meta?.leagueId && PHASES[suivante.phase] === libelle) etat = 'prochain';
     sorties.push({ cle: e.phase, libelle, date: dates[0] || null, etat });
   }
   return sorties;
@@ -85,22 +104,25 @@ function build(model) {
     const etat = f.played ? resultat(f, own) : suivante === f ? 'prochain' : 'avenir';
     return { n, date: f.date, etat, adversaire: (f.home?.id === own ? f.away : f.home)?.abbr || '', lieu: lieu(f, own) };
   });
-  let prochain = null;
+  let prochain = null, autre = null;
   if (suivante) {
     const adv = suivante.home?.id === own ? suivante.away : suivante.home;
     const j = suivante.phase === 'league' && Number.isInteger(suivante.competitionRound) ? suivante.competitionRound + 1 : 0;
+    const enLigue = (suivante.competitionId ?? ligueId) === ligueId;
     prochain = {
-      libelle: j ? 'J' + j : (PHASES[suivante.phase] || suivante.phase || ''),
-      journee: j, adversaire: adv?.abbr || adv?.name || '', lieu: lieu(suivante, own),
+      libelle: etape(suivante), journee: j, competitionId: suivante.competitionId ?? ligueId, enLigue,
+      adversaire: adv?.abbr || adv?.name || '', lieu: lieu(suivante, own),
       date: suivante.date, heure: typeof suivante.kickoffLocal === 'string' ? suivante.kickoffLocal : '',
     };
+    // Coupe, barrage d'accession… : une pastille de plus, cernée, pour que le prochain match se voie dans la frise.
+    if (!enLigue) autre = { competitionId: prochain.competitionId, libelle: prochain.libelle, date: suivante.date };
   }
   const today = [model.meta?.calendarToday, model.meta?.date].find(iso) || null;
   const annee = Number.isInteger(model.meta?.seasonStartYear) ? model.meta.seasonStartYear + 1 : (today ? +today.slice(0, 4) + (today.slice(5) > '07-01' ? 1 : 0) : null);
   const echus = (model.squad || []).filter(p => p && p.contractEnd === model.meta?.season).length;
   const ligueFinie = reguliers.length > 0 && reguliers.every(f => f.played);
   return {
-    journees, prochain, phases: phases(model, own, ligueFinie),
+    journees, prochain, autre, phases: phases(model, own, ligueFinie, suivante),
     mercato: mercato(model, today),
     contrats: { date: annee ? annee + '-07-01' : null, nombre: echus },
   };

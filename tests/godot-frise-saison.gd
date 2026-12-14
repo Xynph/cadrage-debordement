@@ -78,6 +78,16 @@ func controles(nom: String, premiers_pas: bool) -> void:
 		if lettres.has(t): lettres[t] += 1
 	check(lettres == etats, "%s : la lettre V / N / D est écrite sur chaque pastille jouée %s / %s" % [nom, lettres, etats])
 	check(f.phases.size() == bandeau.find_children("OfficeFrisePhase*", "Panel", true, false).size(), "%s : une pastille par phase finale" % nom)
+	var code := RegEx.create_from_string("^[a-z0-9-]+$")
+	for l: Node in bandeau.find_children("*", "Label", true, false):
+		var t := (l as Label).text.strip_edges()
+		check(t.is_empty() or code.search(t) == null, "%s : aucun code interne à l'écran (« %s »)" % [nom, t])
+	var cernees := 0
+	for n: Node in bandeau.find_children("OfficeFrise*", "Panel", true, false):
+		if str(n.get_meta("etat", "")) == "prochain": cernees += 1
+	check(cernees == 1 or f.prochain == null, "%s : exactement un prochain match cerné (%d)" % [nom, cernees])
+	if f.prochain is Dictionary and not bool(f.prochain.get("enLigue", true)):
+		check(bandeau.find_child("OfficeFriseCoupe", true, false) != null, "%s : semaine de coupe, pastille de la coupe présente" % nom)
 	check(bandeau.find_child("OfficeFriseContrats", true, false) != null, "%s : repère « 1er juillet · N contrats »" % nom)
 	var vue: Rect2 = app.body_scroll.get_global_rect().grow(1.0)
 	check(vue.encloses(rect), "%s : bandeau dans la zone du Bureau" % nom)
@@ -127,13 +137,13 @@ func run() -> void:
 	await bureau()
 	if not app.coach.premiers_pas_visibles(): await par_tailles("debut-sans-premiers-pas", false)
 	# Mi-saison : modèle joué par le moteur Node (CD_FRISE_MODELE), posé sur l'interface.
-	for variable: String in ["CD_FRISE_MODELE", "CD_FRISE_MODELE_TARD"]:
+	for variable: String in ["CD_FRISE_MODELE", "CD_FRISE_MODELE_TARD", "CD_FRISE_MODELE_COUPE"]:
 		var chemin := OS.get_environment(variable)
 		if chemin.is_empty() or not FileAccess.file_exists(chemin): continue
 		var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
 		if lu is Dictionary:
 			app.model = lu
-			await par_tailles("mi-saison" if variable == "CD_FRISE_MODELE" else "fin-de-saison-30-journees-un-nul", false)
+			await par_tailles({"CD_FRISE_MODELE": "mi-saison", "CD_FRISE_MODELE_TARD": "fin-de-saison-30-journees-un-nul", "CD_FRISE_MODELE_COUPE": "semaine-de-coupe"}[variable], false)
 		app.model = reel
 	print("FRISE SAISON : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()

@@ -19,6 +19,15 @@ test('Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080', { skip: 
       env.CD_FRISE_MODELE = path.join(profile, 'mi-saison.json');
       fs.writeFileSync(env.CD_FRISE_MODELE, JSON.stringify(modele));
     } finally { jeu.fermer(); }
+    // Semaine de coupe d'Europe (Toulouse, club 0) : on joue jusqu'à ce que le prochain match soit celui de la coupe.
+    const coupe = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: Number(env.CD_GODOT_SEED) });
+    try {
+      let modele = creer(coupe, 0);
+      for (let k = 0; k < 14 && modele.frise.prochain?.enLigue !== false; k++) modele = jouer(coupe, modele, 1);
+      assert.equal(modele.frise.prochain?.enLigue, false, 'prochain match de coupe atteint');
+      env.CD_FRISE_MODELE_COUPE = path.join(profile, 'coupe.json');
+      fs.writeFileSync(env.CD_FRISE_MODELE_COUPE, JSON.stringify(modele));
+    } finally { coupe.fermer(); }
     // Ligue à 30 journées (club 29), 22 jouées, un nul : la frise est reconstruite par le même module sur un calendrier
     // dont un match joué est ramené à l'égalité (la pastille N n'a pas toujours un nul réel à montrer).
     const tard = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: Number(env.CD_GODOT_SEED) });
