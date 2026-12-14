@@ -27,7 +27,7 @@ func run() -> void:
 	var deadline := Time.get_ticks_msec() + 20000
 	while (app.model.is_empty() or app.waiting) and Time.get_ticks_msec() < deadline: await process_frame
 	app.timer.stop()
-	await ask("new_career",{"mode":"world","club":0})
+	await ask("new_career",{"mode":"world-champ","club":29,"start":"premiers-clubs"})
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	await ask("export")
 	var saved: String = app.model.meta.exportText
@@ -42,7 +42,11 @@ func run() -> void:
 		check(analysis != null,"Analyses accessibles via Club/Histoire Monde " + str(resolution))
 		if analysis != null: check(analysis.is_visible_in_tree(),"Panneau analyses réellement visible")
 		app._navigate("Staff"); await settle()
-		var mentor: Button = app.root_content.find_child("StaffMentoringOpen",true,false)
+		# Depuis le 08/12 (#1658) la vue par défaut du Staff est « Par service » : l'entrée mentorat est dans « Tout le staff ».
+		var tous: Button = app.root_content.find_child("StaffVue_tous",true,false)
+		check(tous != null,"Vue « Tout le staff » proposée dans la route Staff")
+		if tous != null: tous.pressed.emit(); await settle()
+		var mentor: Button = app.root_content.find_child("ClubStaffMentoring",true,false)
 		check(mentor != null,"Entrée mentorat dans vraie route Staff")
 		if mentor != null:
 			mentor.pressed.emit(); await settle()
@@ -59,10 +63,8 @@ func run() -> void:
 		var editor: Button
 		for button in app.root_content.find_children("*","Button",true,false):
 			if "CALENDRIER" in button.text.to_upper(): editor = button
-		check(editor != null,"Entrée atelier dans vraie route Packs")
-		if editor != null:
-			editor.pressed.emit(); await settle()
-			check(app.get_node_or_null("CompetitionEditorDialog") != null,"Atelier ouvert depuis Packs")
+		# L'atelier crée une compétition à 14 clubs hors du Monde : il n'existe plus dans la carrière Monde (pack_views.gd, legacyModes).
+		check(editor == null and app.root_content.find_child("OpenCompetitionEditor",true,false) == null,"Pas d'atelier calendrier dans Packs en carrière Monde")
 		app._clear_dialogs(); await settle()
 	await ask("export")
 	check(app.model.meta.exportText == saved,"Réception sans mutation de carrière/RNG")
