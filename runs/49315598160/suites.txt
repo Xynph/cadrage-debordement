@@ -1,0 +1,2 @@
+tests/godot-career-final-fixes.cjs
+tests/godot-career-final-fixes-office.cjs

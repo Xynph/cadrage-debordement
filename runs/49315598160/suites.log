@@ -1,0 +1,81 @@
+::group::tests/godot-career-final-fixes.cjs
+Témoins Monde du direct : {"club":0,"avantCarton":19,"apresCarton":21,"miTemps":41,"reprise":66}
+Préparation des témoins Monde du direct : 139.034 s
+Native fixture receipts: {"root":"/tmp/tmp.eITWOTOjns/suite.byabvb/cd-godot-final-fixes-HWhzt8","halftime":41,"resumed":66,"extraStart":82,"extraSecond":95}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes snapshot
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes import
+Fermeture du moteur : 1830 ms (parti seul : true)
+{"checks":84,"failures":[],"passed":true}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes import
+SDK_COMMAND godot-career-final-fixes snapshot
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes pause
+SDK_COMMAND godot-career-final-fixes import
+Fermeture du moteur : 2016 ms (parti seul : true)
+{"checks":94,"failures":[],"passed":true}
+TAP version 13
+# Subtest: Actual Godot bench in both live modes, clock and extra time consume native fixtures
+    # Subtest: Direct de repli : banc, chrono et prolongation
+    ok 1 - Direct de repli : banc, chrono et prolongation
+      ---
+      duration_ms: 36281.4187
+      type: 'test'
+      ...
+    # Subtest: Direct standard : banc, chrono sans données de rejeu et prolongation
+    ok 2 - Direct standard : banc, chrono sans données de rejeu et prolongation
+      ---
+      duration_ms: 37662.591032
+      type: 'test'
+      ...
+    1..2
+ok 1 - Actual Godot bench in both live modes, clock and extra time consume native fixtures
+  ---
+  duration_ms: 213555.704427
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 213563.373799
+CD_CPU_PROFILE suite=tests/godot-career-final-fixes.cjs user_s=248.20 system_s=9.94 wall_s=214.23 cpu_pct=120% max_rss_kb=2746472
+PASS tests/godot-career-final-fixes.cjs (214 s)
+::endgroup::
+::group::tests/godot-career-final-fixes-office.cjs
+Préparation des témoins Monde du Bureau : 107.969 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Fermeture du moteur : 72 ms (parti seul : true)
+{"checks":104,"failures":[],"passed":true}
+TAP version 13
+# Subtest: Actual Godot office and neutral venue views consume native fixtures
+ok 1 - Actual Godot office and neutral venue views consume native fixtures
+  ---
+  duration_ms: 122314.296668
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122320.393176
+CD_CPU_PROFILE suite=tests/godot-career-final-fixes-office.cjs user_s=135.72 system_s=2.07 wall_s=122.71 cpu_pct=112% max_rss_kb=1857764
+PASS tests/godot-career-final-fixes-office.cjs (123 s)
+::endgroup::
