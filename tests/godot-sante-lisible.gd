@@ -289,6 +289,19 @@ func dates_commotion(id: String) -> void:
 	preparation.match_context.free()
 	preparation.free()
 
+## Les codes « RSQ / BLE » mesurés à la taille RENDUE (déclarée × échelle globale du gabarit) : 12 px au moins.
+func codes_assez_grands(contexte: String) -> void:
+	var n := 0
+	var petits: Array[String] = []
+	for noeud: Node in app.find_children("Code", "Label", true, false):
+		var code := noeud as Label
+		if not code.is_visible_in_tree() or not code.get_parent().has_meta("etat"): continue
+		n += 1
+		var rendu := code.get_theme_font_size("font_size") * code.get_global_transform_with_canvas().get_scale().y
+		if rendu < 11.9: petits.append("%s %.1f px" % [code.text, rendu])
+	check(n > 0, contexte + " : des codes santé sont affichés (%d)" % n)
+	check(petits.is_empty(), contexte + " : codes santé de 12 px RENDUS au moins : " + ", ".join(petits.slice(0, 4)))
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -341,6 +354,7 @@ func run() -> void:
 		if pile == null: continue
 		check(str(pile.find_child("SanteDevant", false, false).get_meta("etat")) == "haut", nom + " : la plus grave devant")
 		check(pile.find_child("SanteDos_rep", false, false) != null and pile.find_child("SanteDos_fat", false, false) != null, nom + " : les autres empilées derrière")
+		codes_assez_grands(nom + " Effectif")
 		await capture("effectif-repos-" + nom)
 		# Léo, 08/12/2026 : plus rien ne s'ouvre au survol d'une pastille.
 		var avant := app.get_child_count()
@@ -402,6 +416,7 @@ func run() -> void:
 		check(app.find_child("TacticsColonneInfo", true, false) != null, nom + " : colonne INFO de la feuille")
 		var carte := app.find_child("LineupSlot01", true, false)
 		var unes: Array = carte.find_children("SanteUne_*", "Button", true, false) if carte != null else []
+		codes_assez_grands(nom + " Composition")
 		check(unes.size() == 1, nom + " : une seule pastille sur le maillot (%d, %s, %s)" % [unes.size(), Sante.etats(app, Selection.occupant(app.model, 0)), carte.get_class() if carte != null else "absente"])
 		for n: Node in app.find_children("SanteInfo_*", "Button", true, false):
 			var case_ := n as Button
