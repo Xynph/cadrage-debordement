@@ -1682,8 +1682,9 @@ function factory() {
     let ecrit = false;
     for (const lignes of groupes.values()) {
       const e = lignes.reduce((a, b) => b[1] > a[1] ? b : a), fiche = releve.fiches.find(f => f[0] === e[0]);
-      for (const x of lignes) st.sent['debut:' + x[0] + ':' + x[1]] = d;
+      // Marqué annoncé seulement si le courrier est écrit : sans identité connue, l'annonce attend (jamais perdue).
       if (!fiche) continue;
+      for (const x of lignes) st.sent['debut:' + x[0] + ':' + x[1]] = d;
       st.mails.push({ id: 'mail-' + (++st.seq), type: 'debut_jeune', date: d, f: hash('debut:' + e[0] + ':' + e[1]) % TYPES.debut_jeune.formulations.length,
         vars: sanitize({ joueur: fiche[1], moment: MOMENTS_DEBUT[e[1]], genre: e[1], poste: fiche[2] ?? '', age: fiche[3] ?? '',
           detail: [e[1] === 3 && e[4] !== null ? e[4] + 'e minute' : null, e[5] + '-' + e[6], s.clubs?.[e[7]]?.name ? 'face à ' + s.clubs[e[7]].name : null].filter(Boolean).join(' · ') }),

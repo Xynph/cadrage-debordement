@@ -32,9 +32,9 @@
 //   frais:[[nom, "A"|"S"|"D", montant, saison]], grand:[signature des 3 dernières écritures], retraites?:[id],
 //   debuts?:[[id, moment 1|2|3, saison, semaine, minute|null, pour, contre, adversaire, niveau|null, club]],
 //   totaux?:{id:[[saison, matchs, essais, minutes]]} (joueurs formés au club qui ont joué : instantané des notes de match),
-//   suivi?:1|0}
-//  suivi : 1 = journal actif depuis le premier match officiel de la carrière ; 0 = carrière commencée avant (aucune « première »
-//  inventée : l'histoire d'avant est inconnue ; les totaux restent exacts).
+//   suivi?:{club:1|0}}
+//  suivi (par club du manager) : 1 = journal actif depuis le premier match officiel de la carrière à ce club ; 0 = carrière ou
+//  club commencé avant (aucune « première » inventée : l'histoire d'avant est inconnue ; les totaux restent exacts).
 //  debuts (14/12/2026, « Les débuts d'un jeune ») : journal des premiers moments d'un jeune formé au club, un par moment et
 //  par joueur : 1 première convocation (dans les 23 d'un match officiel), 2 première titularisation (dans les 15), 3 premier
 //  essai (minute lue dans le journal du match). Un joueur n'entre au journal qu'à sa première convocation, quand il n'avait
@@ -281,8 +281,10 @@ function factory(){
   // Carrière commencée avant ce journal : ni convocation ni titularisation ni essai passés ne sont connus, donc aucune
   // « première » n'est inventée (suivi = 0) ; les totaux de saison, eux, restent exacts (lus des notes de match).
   let ecrit=false;
-  if(m.suivi===undefined){m.suivi=avant?0:1;ecrit=true;}
-  const silence=m.suivi===0;
+  // Le suivi vaut par club du manager : au nouveau club d'un manager qui change, l'histoire d'avant est inconnue (suivi 0).
+  if(!obj(m.suivi))m.suivi={};
+  if(m.suivi[s.club]===undefined){m.suivi[s.club]=avant?0:1;ecrit=true;}
+  const silence=m.suivi[s.club]===0;
   // Joueurs dont un match officiel est déjà connu : notes de match, bilans, effectif des saisons passées, totaux gardés.
   const connuJoue=new Set([...(m.saisons||[]).flatMap(l=>l.joueurs.filter(j=>j[1]>0).map(j=>j[0])),...Object.keys(m.totaux||{})]);
   const deja=m.debuts||[];
@@ -291,6 +293,7 @@ function factory(){
   const pousserDebut=(id,moment,minute,p)=>{
    if((m.debuts?.length||0)>=MAX_DEBUTS)return;
    (m.debuts??=[]).push([id,moment,s.season,w,minute,pour,contre,adv,niveau(p),s.club]);connus.add(id+':'+moment);ecrit=true;
+   poserFiche(m,p); // identité gardée : un Espoir appelé puis reparti au centre n'est ni dans l'effectif ni dans les mouvements
   };
   for(const id of a23){
    const p=ids.get(id);
@@ -336,6 +339,7 @@ function factory(){
   const ids=new Set(eff.map(e=>e[0]));
   for(const x of mouvements)ids.add(x[2]);
   for(const l of saisons)for(const j of l[2])ids.add(j[0]);
+  for(const d of m?.debuts||[])if(d[9]===club)ids.add(d[0]);
   const ou=lieux(s),partis=retraites(s),connus=estimations(s);
   const jeunes=new Map(jeunesDuClub(s).map(p=>[String(p.id),p]));
   const fiches=[];
@@ -381,7 +385,7 @@ function factory(){
   for(const [id,lignes] of Object.entries(m?.totaux||{}))for(const r of lignes)totaux.push([id,...r]);
   // Longueur de la saison en semaines (rail de la fiche, onglet Parcours) : dernière semaine du calendrier du club.
   let semaines=0;for(const f of s.worldMode?.fixtures||[])if(Number.isSafeInteger(f?.week)&&f.week+1>semaines)semaines=f.week+1;
-  return {club,saison:s.season,semaines:Math.min(semaines,100),termine:s.phase==='ended',debut:m?.debut??null,pretes,pretesNiveaux,centre:[...jeunes.keys()],effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom,debuts,totaux,suivi:m?.suivi===1};
+  return {club,saison:s.season,semaines:Math.min(semaines,100),termine:s.phase==='ended',debut:m?.debut??null,pretes,pretesNiveaux,centre:[...jeunes.keys()],effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom,debuts,totaux,suivi:m?.suivi?.[club]===1};
  }
  function validate(s){
   if(!s||s.memoireJoueurs===undefined)return true;
@@ -390,7 +394,7 @@ function factory(){
   check(m.retraites===undefined||Array.isArray(m.retraites)&&m.retraites.length<=MAX_FICHES&&m.retraites.every(x=>texte(x)),'retraites invalides');
   check(m.debuts===undefined||Array.isArray(m.debuts)&&m.debuts.length<=MAX_DEBUTS&&m.debuts.every(d=>Array.isArray(d)&&d.length===10&&texte(d[0])&&MOMENTS.includes(d[1])
    &&int(d[2],1,s.season)&&int(d[3],0,1000)&&(d[4]===null||int(d[4],0,200))&&int(d[5],0,500)&&int(d[6],0,500)&&int(d[7],0,nbClubs)&&(d[8]===null||int(d[8],0,100))&&int(d[9],0,nbClubs)),'débuts invalides');
-  check(m.suivi===undefined||m.suivi===0||m.suivi===1,'suivi des débuts invalide');
+  check(m.suivi===undefined||obj(m.suivi)&&Object.entries(m.suivi).every(([c,v])=>int(Number(c),0,nbClubs)&&(v===0||v===1)),'suivi des débuts invalide');
   check(m.totaux===undefined||obj(m.totaux)&&Object.keys(m.totaux).length<=MAX_DEBUTS&&Object.entries(m.totaux).every(([id,l])=>texte(id)&&Array.isArray(l)&&l.length<=50
    &&l.every(r=>Array.isArray(r)&&r.length===4&&int(r[0],1,s.season)&&int(r[1],0,500)&&int(r[2],0,500)&&int(r[3],0,100000))),'totaux des débuts invalides');
   const c=m.courant;
