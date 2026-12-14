@@ -1,0 +1,1 @@
+CD_RETOUR_CLUB_OUTPUT=/home/runner/work/_temp/resultats/captures/retour-club

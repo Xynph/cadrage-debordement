@@ -1,0 +1,4 @@
+== captures retour en club du sélectionneur seul (Carrière, postes de club, offre ; 1080p, 720p) (code 1)
+not ok 1 - Retour en club : écran Carrière du sélectionneur seul, candidature et offre
+    FAIL: Moteur réel · national_take_job · Une offre de la sélection est nécessaire.
+  name: 'AssertionError'
