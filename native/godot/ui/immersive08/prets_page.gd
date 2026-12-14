@@ -484,7 +484,7 @@ func _fenetre() -> void:
 		var commande := "pret_pro_renvoyer" if rappele else "pret_pro_rappeler"
 		D.button(cadre, Rect2(36, 408, 360, 70), "Le renvoyer là-bas" if rappele else "Le faire revenir", func(): _decider(commande, {"pretId": str(l.id)}), true, "arrow", false, app.accent, "PretsRenvoyer" if rappele else "PretsRappeler")
 	else:
-		var pourquoi := "RAPPELÉ" if rappele else ("PAS DE RAPPEL" if not bool(l.get("rappel", false)) and not bool(l.get("rappelDoublons", false)) else "RAPPEL PENDANT LES DOUBLONS" if not bool(l.get("rappel", false)) else "RETOUR IMPOSSIBLE")
+		var pourquoi := "RAPPELÉ" if rappele else str(l.get("raison", "")) if not str(l.get("raison", "")).is_empty() else "RETOUR IMPOSSIBLE"
 		R.pastille(cadre, 36, 450, pourquoi, Charte.IVOIRE_2, "", "PretsSansRetour", 20)
 	var fermer := _lien(cadre, Rect2(900 - 80, 24, 52, 52), "PretsFenetreFermer", "Fermer", _fermer, null)
 	D.text(fermer, 26, 37, "✕", 30, Charte.IVOIRE, 800, 52, HORIZONTAL_ALIGNMENT_CENTER)

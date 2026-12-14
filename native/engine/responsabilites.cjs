@@ -226,8 +226,9 @@ function factory(){
   for(const p of parNiveau(s.clubs[s.club].players).reverse()){
    if(attendus.has(p.id)||venteRaisonListe(p))continue;
    if(!(p.age<=23)||titulaires.has(p.id)||s.economy.listings[p.id]||rang(s,p)<2||!domaine.eligible(s,st,p)||venteGarde(p))continue;
-   // Titulaire seulement : c'est la plus petite part de salaire gardée.
-   const ouverts=accueils.filter(c=>{const x=domaine.destination(s,st,p,c,jour);return !x.blocage&&x.temps==='titulaire';})
+   // Titulaire seulement : c'est la plus petite part de salaire gardée. Seulement un accueil qui laisse le rappel (14/12/2026 :
+   // le manager doit pouvoir rappeler un joueur prêté par le staff) ; sans cela, le staff garde le joueur.
+   const ouverts=accueils.filter(c=>{const x=domaine.destination(s,st,p,c,jour);return !x.blocage&&x.temps==='titulaire'&&x.rappel;})
     .sort((a,b)=>ordre.indexOf(domaine.division(s,a.id))-ordre.indexOf(domaine.division(s,b.id))||a.id-b.id);
    if(!ouverts.length)continue;
    // Un responsable moins bon se contente du niveau le plus bas.
