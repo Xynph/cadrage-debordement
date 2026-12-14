@@ -1,0 +1,75 @@
+diff --git a/native/godot/ui/club_mail.gd b/native/godot/ui/club_mail.gd
+index f21ac95..5a09fc3 100644
+--- a/native/godot/ui/club_mail.gd
++++ b/native/godot/ui/club_mail.gd
+@@ -24,6 +24,10 @@ static func mails(model: Dictionary) -> Array:
+ 	var box: Variant = model.get("clubLife", {}).get("clubMail")
+ 	if not box is Dictionary or not box.get("mails") is Array: return []
+ 	var result: Array = box.mails.duplicate()
++	var cert: Dictionary = load("res://ui/maquette_certitudes.gd").article()
++	if not cert.is_empty() and OS.get_environment("CD_MAQUETTE").contains("C"):
++		result.append({"id": "mail-99999", "type": "certitude", "categorie": "presse", "ecran": "Classements", "date": str(model.get("meta", {}).get("calendarToday", "")), "f": 0, "vars": {}, "player": null, "status": "info", "choice": null,
++			"sujet": cert.sujet, "corps": cert.corps, "expediteur": "Le quotidien régional"})
+ 	result.reverse()
+ 	return result
+ 
+diff --git a/native/godot/ui/immersive08/competition_classement.gd b/native/godot/ui/immersive08/competition_classement.gd
+index 0291495..41e4768 100644
+--- a/native/godot/ui/immersive08/competition_classement.gd
++++ b/native/godot/ui/immersive08/competition_classement.gd
+@@ -309,6 +309,11 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int)
+ 	if zone.a > 0:
+ 		var edge := D.rect(row, Rect2(0, 1, 5, stride - 2), zone)
+ 		edge.name = "StandingsZoneEdge"
++	var cert_lisere: Color = load("res://ui/maquette_certitudes.gd").lisere(club)
++	if cert_lisere.a > 0:
++		for ancien in row.get_children():
++			if ancien.name == "StandingsZoneEdge": ancien.queue_free()
++		D.rect(row, Rect2(0, 1, 5, stride - 2), cert_lisere).name = "StandingsZoneEdge"
+ 	if not zone_info.is_empty():
+ 		var side := Zones.mark_side()
+ 		Zones.mark(row, str(zone_info.get("kind", "")), Rect2(36, (stride - side) / 2.0, side, side), zone)
+@@ -339,6 +344,7 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int)
+ 			caption.name = "StandingCount_" + key
+ 			caption.set_meta("outcome_code", column[0])
+ 	_recent_form(row, club.get("form"), 1292, (stride - 26) / 2.0)
++	load("res://ui/maquette_certitudes.gd").pastille(row, club, 630.0, float(stride))
+ 
+ func _standing_text(club: Dictionary, key: String) -> String:
+ 	if key == "difference":
+diff --git a/native/godot/ui/immersive08/match_avant_affiche.gd b/native/godot/ui/immersive08/match_avant_affiche.gd
+index a870d61..19155b8 100644
+--- a/native/godot/ui/immersive08/match_avant_affiche.gd
++++ b/native/godot/ui/immersive08/match_avant_affiche.gd
+@@ -167,6 +167,8 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int)
+ 		colonne.add_child(plaque)
+ 		var detail_forme: Array = data.get("formeMatchs", [[], []])
+ 		colonne.add_child(_classement(clubs[side], side, forme[side] if forme.size() > side and forme[side] is Array else [], detail_forme[side] if detail_forme.size() > side and detail_forme[side] is Array else [], not Amicaux.hors_championnat(next)))
++		var cert_bloc: Control = load("res://ui/maquette_certitudes.gd").bloc_avant_match(clubs[side], side, texte)
++		if cert_bloc != null: colonne.add_child(cert_bloc)
+ 	rangee.add_child(colonnes[0])
+ 	rangee.add_child(_centre(next, data, nous))
+ 	rangee.add_child(colonnes[1])
+diff --git a/native/godot/ui/immersive08/reception_canvas.gd b/native/godot/ui/immersive08/reception_canvas.gd
+index e92799e..339c7fe 100644
+--- a/native/godot/ui/immersive08/reception_canvas.gd
++++ b/native/godot/ui/immersive08/reception_canvas.gd
+@@ -51,7 +51,7 @@ const SIDE_LINE_EXTRA := 26.0
+ ## Condition sous laquelle un joueur apte figure à l'infirmerie comme « incertain » pour le prochain match.
+ const INCERTAIN := 65.0
+ ## Rubrique du journal selon le type de courrier de presse (club-mail.json).
+-const RUBRIQUES = {"article":"COMPTE RENDU", "rumeur":"MERCATO", "critique":"TRIBUNE", "une_derby":"DERBY"}
++const RUBRIQUES = {"article":"COMPTE RENDU", "rumeur":"MERCATO", "critique":"TRIBUNE", "une_derby":"DERBY", "certitude":"CLASSEMENT"}
+ const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+ const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
+ # Trois formes : singulier et pluriel accordés (moteur actuel) et la forme historique « contrat(s) expire(nt) » des anciennes carrières.
+@@ -67,6 +67,9 @@ static func _state(app: Control) -> Dictionary:
+ 	if not app.management_ui.has("reception"):
+ 		app.management_ui.reception = {"folder":0, "category":"Tous", "selected":"", "oldest_first":false, "marks":{}, "scroll":0}
+ 	var state: Dictionary = app.management_ui.reception
++	if OS.get_environment("CD_MAQUETTE").contains("C") and not state.has("maquette_c"):
++		state.maquette_c = true
++		state.selected = "mail-99999"
+ 	if not state.has("activity_filter"): state.activity_filter = "all"
+ 	if not state.has("expanded_threads"): state.expanded_threads = {}
+ 	# Courriers ouverts sous « Non lus » : lus, mais gardés à leur place jusqu’au changement de filtre ou d’écran.
