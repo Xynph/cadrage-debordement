@@ -55,6 +55,8 @@ static func coupe(c: Control) -> bool:
 		if police == null: return false
 		var style: StyleBox = b.get_theme_stylebox("normal")
 		var marge := style.get_minimum_size().x if style != null else 0.0
+		# Liste déroulante : la flèche et son écart prennent aussi de la place sur la ligne.
+		if b is OptionButton: marge += b.get_theme_icon("arrow").get_width() + b.get_theme_constant("h_separation") + b.get_theme_constant("arrow_margin")
 		return police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x > b.size.x - marge
 	return false
 

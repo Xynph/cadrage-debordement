@@ -47,7 +47,7 @@ func _build() -> void:
 	search.add_theme_font_size_override("font_size", 18)
 	filters.add_child(search)
 	search.text_changed.connect(func(value): state.search = value; state.scroll = 0; _refresh())
-	_season = _choice(filters, "ContractReviewSeason", "Toutes les années", func(index): state.season = int(_season.get_item_metadata(index)); state.scroll = 0; _refresh())
+	_season = _choice(filters, "ContractReviewSeason", "Années", func(index): state.season = int(_season.get_item_metadata(index)); state.scroll = 0; _refresh())
 	_season.set_item_metadata(0, 0)
 	var years: Array[int] = []
 	for player: Dictionary in squad:
