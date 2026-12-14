@@ -5,7 +5,6 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## (moteur, lecture seule : native/engine/frise-saison.cjs) ; une donnée absente = rien de dessiné. Aucun doré : celui de l'écran
 ## est « Préparation » (règle : un seul aplat doré par écran). Un seul clic : le bandeau ouvre le Calendrier.
 
-const CompetitionTag = preload("res://ui/competition_tag.gd")
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
 const VOILE_SARCELLE := Color("182f2e")
