@@ -37,6 +37,27 @@ static func _t(parent: Node, x: float, base: float, texte: String, taille: int, 
 	l.tooltip_text = ""
 	return l
 
+## Texte qui tient dans `largeur` sans être coupé : taille réduite jusqu'à `mini`, puis deux lignes (la première remontée d'une
+## ligne si `remonter`, pour garder la base de la dernière).
+static func tenir(parent: Node, x: float, base: float, texte: String, taille: int, mini: int, couleur: Color, poids: int, largeur: float, remonter: bool = false, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := _t(parent, x, base, texte, taille, couleur, poids, largeur, align)
+	var police: Font = l.get_theme_font("font")
+	var choisie := taille
+	while choisie > mini and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(choisie))).x > C.px(largeur):
+		choisie -= 2
+	var px := maxi(C.plancher, C.px(choisie))
+	l.add_theme_font_size_override("font_size", px)
+	var haut := police.get_height(px)
+	var sur_deux := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > C.px(largeur)
+	l.position.y = C.px(base) - police.get_ascent(px) - (haut if sur_deux and remonter else 0.0)
+	if sur_deux:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		l.size = Vector2(C.px(largeur), haut * 2.0)
+	else:
+		l.size = Vector2(C.px(largeur), haut)
+	return l
+
 ## Bandeau posé dans `zone` (unités de la page) ; `ouvrir` est appelé au clic ou à Entrée.
 static func construire(page: Control, app: Control, message: Dictionary, zone: Rect2, ouvrir: Callable) -> Panel:
 	var mail: Dictionary = message.get("club_mail", {})
@@ -60,22 +81,24 @@ static func construire(page: Control, app: Control, message: Dictionary, zone: R
 	var joueur: Dictionary = trouve.get("joueur", {}) if trouve.get("joueur") is Dictionary else {}
 	var x := 700.0
 	_t(bandeau, x, 56, str(Parcours.MOMENTS.get(genre, "")).to_upper(), 26, Charte.OR, 600, 540)
-	_t(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, Charte.IVOIRE, 600, 540).name = "DebutNom"
+	tenir(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, 40, Charte.IVOIRE, 600, 540, true).name = "DebutNom"
 	var details: Array[String] = []
 	var poste := str(mail.get("debut", {}).get("poste", ""))
 	if poste != "": details.append(poste)
 	var age := str(int(float(mail.get("debut", {}).get("age", 0)))) if str(mail.get("debut", {}).get("age", "")) != "" else ""
 	if age != "": details.append("%s ans" % age)
-	details.append("Académie" if id.begins_with("academy-") or id.begins_with("youth-") else "Formé au club")
-	_t(bandeau, x, 176, " · ".join(details), 28, Charte.IVOIRE_2, 500, 540)
+	# « Académie » tant qu'il est au centre (appelé pour un match compris) ; promu sous contrat pro : « Formé au club ».
+	var au_centre := str(trouve.get("source", "")) == "academy" or bool(joueur.get("espoirLoan", false)) or bool(joueur.get("academy", false))
+	details.append("Académie" if au_centre else "Formé au club")
+	tenir(bandeau, x, 176, " · ".join(details), 28, 24, Charte.IVOIRE_2, 500, 540)
 	# Score du match, de notre point de vue.
 	if not m.is_empty():
 		var sx := 1280.0
 		var nous := str(app.model.get("club", {}).get("name", ""))
 		var eux := Kit.club_name(app, m.adversaire, "")
-		_t(bandeau, sx, 84, nous, 36, Charte.VERT_CLAIR, 600, 330).name = "DebutClubNous"
+		tenir(bandeau, sx, 84, nous, 36, 26, Charte.VERT_CLAIR, 600, 330).name = "DebutClubNous"
 		_t(bandeau, sx + 520.0, 90, str(m.pour), 68, Charte.IVOIRE, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutPour"
-		_t(bandeau, sx, 162, eux, 36, Charte.IVOIRE_2, 600, 330).name = "DebutClubEux"
+		tenir(bandeau, sx, 162, eux, 36, 26, Charte.IVOIRE_2, 600, 330).name = "DebutClubEux"
 		_t(bandeau, sx + 520.0, 168, str(m.contre), 68, Charte.IVOIRE_2, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutContre"
 	# Niveau, en lettres : de l'arrivée à aujourd'hui (la même note que sur la fiche).
 	var nx := largeur - 330.0

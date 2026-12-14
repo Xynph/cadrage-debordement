@@ -121,8 +121,21 @@ static func _rail(rail: Panel, liste: Array[Dictionary], saison: int, courante: 
 		var nom := _label(rail, centre, y - 48.0 - 46.0 * niveau, str(LIBELLES.get(int(m.moment), "")), 34, Charte.OR, 700, 320, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "ParcoursNom%d" % int(m.moment)
 
-## Matchs, essais et minutes de la saison montrée (notes de match de la saison en cours ; saisons passées : bilans gardés).
+## Matchs, essais et minutes de la saison montrée : le journal des débuts d'abord, sinon les notes de match (saison en
+## cours) et les bilans gardés (saisons passées).
 static func _totaux(app: Control, id: String, saison: int, courante: int) -> Dictionary:
+	# Joueur suivi par le journal des débuts : ses totaux de saison y sont gardés (effectif pro, Espoir reparti au centre ou
+	# saison passée : les notes de match ne les portent plus).
+	var gardes := false
+	var garde := {"matchs": 0, "essais": 0, "minutes": 0}
+	for r: Variant in releve(app).get("totaux", []):
+		if not (r is Array) or r.size() < 5 or str(r[0]) != id: continue
+		gardes = true
+		if int(r[1]) == saison:
+			garde.matchs = int(r[2])
+			garde.essais = int(r[3])
+			garde.minutes = int(r[4])
+	if gardes: return garde
 	var notes := NotesMatch.joueur(app.model, id)
 	if saison == courante:
 		return {"matchs": int(notes.get("matchs", 0)), "essais": int(notes.get("essais", 0)), "minutes": int(notes.get("minutes", 0))}

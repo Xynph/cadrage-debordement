@@ -22,7 +22,7 @@ function preparer(dossier) {
     run(`(()=>{const p=S.clubs[S.club].players.find(p=>String(p.id)===${JSON.stringify(jeune)});p.trainingOrigin={clubId:S.club};p.age=18;})()`);
     const match = (initial, essais, minute) => run(`(()=>{
       const l={pair:[S.club,S.club===0?1:0],score:[17,10],sheets:[{initial:${JSON.stringify(initial)}},{initial:[]}]};
-      const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1 }])))}};
+      const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1, minutes: 80 }])))}};
       const journal=${JSON.stringify(essais.map(id => ({ min: minute, scene: { kind: 'try', team: 0, actor: id } })))};
       nativeSystems.domain('memoireJoueurs').noterDebuts(S,l,notes,0,new Set(${JSON.stringify(initial)}),journal);
       nativeSystems.domain('clubMail').observe();return '';})()`);
@@ -31,8 +31,6 @@ function preparer(dossier) {
     // Quelques semaines plus tard (jours du vrai calendrier), le jeune est titulaire et marque.
     for (let i = 0; i < 16; i++) { try { jeu.regler(jeu.call('advance_day', {})); } catch (e) { break; } }
     match([jeune, ...reste.slice(0, 14), ...reste.slice(14, 22)], [jeune], 63);
-    // Totaux de la saison du jeune, comme les écrit la fin d'un match (match-notes.cjs) : 2 matchs, 1 essai, 233 minutes.
-    run(`(()=>{const st=S.matchNotes;if(st&&st.joueurs)st.joueurs[${JSON.stringify(jeune)}]={s:[2,130,233,1,0,0,0,0,0,0,0,0,0,0],f:[65,65]};return '';})()`);
     jeu.regler(jeu.call('snapshot'));
     jeu.call('save');
     jeu.fermer();

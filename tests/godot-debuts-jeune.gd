@@ -8,6 +8,7 @@ const Parcours = preload("res://ui/immersive08/fiche_parcours.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
+const Debut = preload("res://ui/immersive08/reception_debut.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -104,6 +105,25 @@ func run() -> void:
 		check(found("DebutMoment") == null or (found("DebutMoment") as Label).text != "ESSAI", cle + " : courrier de l'essai lu, le bandeau passe au moment suivant non lu")
 		# Rendre le courrier non lu pour la taille suivante.
 		Reception._state(app).marks.clear()
+	# Aucun nom coupé : tous les noms de clubs du jeu et de joueurs connus, plus des noms longs, tiennent sur deux lignes au plus.
+	var bac := Control.new()
+	root.add_child(bac)
+	var noms: Array[String] = ["Valence Romans Drôme Rugby", "Clermont-Ferrand Auvergne Rugby", "Mont-de-Marsan Landes Rugby Association", "Jean-Baptiste Saint-Exupéry de la Rochefoucauld-Montbel"]
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/clubs.json"))
+	if catalogue is Array: for c: Variant in catalogue: noms.append(str(c.get("name", "")))
+	for liste: String in ["squad", "market"]:
+		for p: Variant in app.model.get(liste, []): if p is Dictionary: noms.append(str(p.get("name", "")))
+	var pires := 0
+	for nom: String in noms:
+		if nom.is_empty(): continue
+		for cas: Array in [[68, 40, 540.0, true], [36, 26, 330.0, false]]:
+			var etiquette := Debut.tenir(bac, 0.0, 200.0, nom, int(cas[0]), int(cas[1]), Color.WHITE, 600, float(cas[2]), bool(cas[3]))
+			var lignes := etiquette.get_line_count()
+			if lignes > 2 or etiquette.get_visible_line_count() < lignes or etiquette.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and etiquette.get_theme_font("font").get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, etiquette.get_theme_font_size("font_size")).x > etiquette.size.x:
+				pires += 1
+				printerr("NOM COUPÉ : ", nom)
+	check(pires == 0, "Aucun nom coupé sur %d noms (clubs et joueurs)" % noms.size())
+	bac.queue_free()
 	# Espoir appelé puis reparti au centre : plus dans l'effectif, mais le bandeau garde son nom et son Niveau, et le clic
 	# ouvre sa fiche du centre sur l'onglet Parcours.
 	var p_espoir: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
@@ -126,6 +146,15 @@ func run() -> void:
 		check(int(app.management_ui.get("immersive_player_tab", -1)) == Parcours.ONGLET, "Espoir reparti : la fiche du centre s'ouvre sur Parcours")
 		check(found("FullPlayerTab7") != null and found("PlayerParcoursRail") != null, "Espoir reparti : onglet et rail Parcours")
 		check(str(app.management_ui.get("fiche_joueur", {}).get("source", "")) == "academy", "Espoir reparti : fiche du centre")
+		var matchs_tuile := found("PlayerParcoursMatchs").find_child("Valeur", true, false) as Label
+		var essais_tuile := found("PlayerParcoursEssais").find_child("Valeur", true, false) as Label
+		var minutes_tuile := found("PlayerParcoursMinutes").find_child("Valeur", true, false) as Label
+		var garde := {"matchs": 0, "essais": 0, "minutes": 0}
+		for r: Array in app.model.clubLife.memoireJoueurs.totaux:
+			if str(r[0]) == joueur: garde = {"matchs": int(r[2]), "essais": int(r[3]), "minutes": int(r[4])}
+		check(int(garde.matchs) > 0 and int(garde.minutes) > 0, "Espoir reparti : le journal garde ses totaux")
+		check(matchs_tuile != null and matchs_tuile.text == str(garde.matchs) and essais_tuile.text == str(garde.essais), "Espoir reparti : tuiles Matchs et Essais = journal (%s / %s)" % [matchs_tuile.text, essais_tuile.text])
+		check(minutes_tuile != null and minutes_tuile.text.replace(" ", "").replace(" ", "") == str(garde.minutes), "Espoir reparti : tuile Minutes = journal (%s)" % minutes_tuile.text)
 	finish()
 
 func finish() -> void:

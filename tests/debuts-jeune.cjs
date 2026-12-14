@@ -25,7 +25,7 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
       S.matchNotes=S.matchNotes||{};'' `);
     const match = (initial, score, essais, minute) => run(`(()=>{
       const l={pair:[S.club,S.club===0?1:0],score:${JSON.stringify(score)},sheets:[{initial:${JSON.stringify(initial.slice(0, 15))},bench:${JSON.stringify(initial.slice(15))},nominated:${JSON.stringify(initial)}},{initial:[]}]};
-      const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1 }])))}};
+      const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1, minutes: 80 }])))}};
       const journal=${JSON.stringify(essais.map(id => ({ min: minute, scene: { kind: 'try', team: 0, actor: id } })))};
       const vierges=new Set(${JSON.stringify(initial)}.map(String));
       return nativeSystems.domain('memoireJoueurs').noterDebuts(S,l,notes,0,vierges,journal);})()`);
@@ -63,6 +63,10 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
     assert.deepEqual([essai[2], essai[3], essai[5], essai[6]], [run('S.season'), 14, 17, 10], 'saison, semaine, score');
     assert.equal(titu[4], null);
     assert.equal(debuts().filter(x => x[0] === autre).length, 1, 'l’autre jeune reste au banc');
+    // Totaux de la saison gardés dans le journal (l'écran ne les lit plus des notes de match de l'effectif pro).
+    const totaux = () => json("nativeSystems.domain('memoireJoueurs').project().totaux");
+    assert.deepEqual(totaux().filter(x => x[0] === jeune), [[jeune, run('S.season'), 1, 1, 80]], 'un match, un essai, 80 minutes');
+    assert.deepEqual(totaux().filter(x => x[0] === autre), [], 'resté au banc : aucun match joué');
     match(feuille2, [30, 0], [jeune], 12);
     assert.equal(debuts().filter(x => x[0] === jeune).length, 3, 'premier essai seulement');
 
@@ -113,6 +117,13 @@ test('Débuts d’un jeune : un vrai match joué (feuille du manager, fin de mat
     assert.equal(d.filter(x => x[1] === 2).length, 15, 'les 15 de départ sont titulaires');
     assert.ok(d.every(x => x[9] === json('S.club')), 'club du manager');
     assert.equal(json('nativeSystems.domain("memoireJoueurs").project().debuts').length, d.length);
+    // Totaux du journal = notes de match de l'effectif pro (même saison) pour tous les joueurs suivis qui ont joué.
+    const t = json('nativeSystems.domain("memoireJoueurs").project().totaux');
+    assert.ok(t.length >= 15, 'totaux des joueurs qui ont joué : ' + t.length);
+    for (const [id, saison, matchs, essais, minutes] of t) {
+      const j = json(`S.matchNotes.joueurs[${JSON.stringify(id)}]?.s`);
+      assert.deepEqual([saison, matchs, essais, minutes], [json('S.season'), j[0], j[3], j[2]], 'totaux de ' + id);
+    }
     assert.equal(run("nativeSystems.domain('memoireJoueurs').validate(S)"), true);
     run("nativeSystems.domain('clubMail').observe();''"); // la tournée du worker, après la commande
     assert.ok(json('(S.clubMail?.mails||[]).filter(m=>m.type==="debut_jeune").length') >= 1, 'courrier des débuts');
