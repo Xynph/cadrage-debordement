@@ -5,6 +5,7 @@
 // build(model) → null hors carrière Monde, sinon
 //   { journees:[{n, date, etat:'V'|'N'|'D'|'joue'|'prochain'|'avenir', adversaire, lieu}],
 //     prochain:{libelle, journee, competitionId, enLigue, adversaire, lieu, date, heure}|null, autre:{competitionId, libelle, date, memeLigue}|null,
+//     amical:true quand le prochain match du club est un amical (aucune pastille cernée),
 //     phases:[{cle, libelle, date, etat:'joue'|'prochain'|'courant'|'avenir'|'hors'}],
 //     mercato:{ouvert, date}|null, contrats:{date, nombre} }
 const VENTE = require('./vente-joueurs.json');
@@ -112,9 +113,14 @@ function build(model) {
     .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const reguliers = nos.filter(f => f.phase === 'league' && (f.competitionId ?? ligueId) === ligueId);
   const suivante = nos.find(f => !f.played);
+  const today = [model.meta?.calendarToday, model.meta?.date].find(iso) || null;
+  // Tant que le prochain match du club est un amical (même règle que la carte « Prochain adversaire » : un amical non joué,
+  // pas encore passé, avant la prochaine rencontre officielle), la frise reste sur les seuls matchs officiels et n'en
+  // cerne aucun.
+  const amical = (model.amicaux || []).some(a => a && !a.played && iso(a.date) && (!today || a.date >= today) && (!suivante || a.date < suivante.date));
   const journees = reguliers.map(f => {
     const n = Number.isInteger(f.competitionRound) ? f.competitionRound + 1 : 0;
-    const etat = f.played ? resultat(f, own) : suivante === f ? 'prochain' : 'avenir';
+    const etat = f.played ? resultat(f, own) : suivante === f && !amical ? 'prochain' : 'avenir';
     return { n, date: f.date, etat, adversaire: (f.home?.id === own ? f.away : f.home)?.abbr || '', lieu: lieu(f, own) };
   });
   let prochain = null, autre = null;
@@ -131,14 +137,13 @@ function build(model) {
       date: suivante.date, heure: typeof suivante.kickoffLocal === 'string' ? suivante.kickoffLocal : '',
     };
     // Coupe, barrage d'accession… : une pastille de plus, cernée, pour que le prochain match se voie dans la frise.
-    if (!enLigue) autre = { competitionId: prochain.competitionId, libelle: prochain.libelle, date: suivante.date, memeLigue };
+    if (!enLigue && !amical) autre = { competitionId: prochain.competitionId, libelle: prochain.libelle, date: suivante.date, memeLigue };
   }
-  const today = [model.meta?.calendarToday, model.meta?.date].find(iso) || null;
   const annee = Number.isInteger(model.meta?.seasonStartYear) ? model.meta.seasonStartYear + 1 : (today ? +today.slice(0, 4) + (today.slice(5) > '07-01' ? 1 : 0) : null);
   const echus = (model.squad || []).filter(p => p && p.contractEnd === model.meta?.season).length;
   const ligueFinie = reguliers.length > 0 && reguliers.every(f => f.played);
   return {
-    journees, prochain, autre, phases: phases(model, own, ligueFinie, suivante, nos),
+    journees, prochain, autre, phases: phases(model, own, ligueFinie, amical ? null : suivante, nos), amical,
     mercato: mercato(model, today),
     contrats: { date: annee ? annee + '-07-01' : null, nombre: echus },
   };

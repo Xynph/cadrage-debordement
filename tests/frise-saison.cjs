@@ -138,6 +138,22 @@ test('match de maintien, petite finale : jamais sans nom d’étape, une pastill
   }
 });
 
+test('amical à venir : aucune pastille cernée ; dès que le prochain match est officiel, l’entourage revient', () => {
+  const m = modele();
+  m.meta.calendarToday = '2027-01-10';
+  m.amicaux = [{ id: 'amical:2027-01-12', date: '2027-01-12', played: false, label: 'Amical 1/2' }];
+  const f = F.build(m);
+  assert.equal(f.amical, true);
+  assert.ok(f.journees.every(j => j.etat !== 'prochain'));
+  assert.equal(f.prochain.libelle, 'J5', 'le prochain match officiel reste annoncé à gauche');
+  m.amicaux[0].played = true;
+  assert.equal(F.build(m).amical, false);
+  assert.equal(F.build(m).journees.filter(j => j.etat === 'prochain').length, 1);
+  m.amicaux[0].played = false;
+  m.amicaux[0].date = '2027-01-20';  // après la prochaine rencontre officielle (17/01) : plus le prochain match
+  assert.equal(F.build(m).amical, false);
+});
+
 test('contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet', () => {
   assert.deepEqual(F.build(modele()).contrats, { date: '2027-07-01', nombre: 2 });
 });
@@ -181,4 +197,23 @@ test('carrière Monde réelle : frise au début de saison, puis V/N/D du match j
     assert.equal(model.frise.journees[0].etat, pour > contre ? 'V' : pour < contre ? 'D' : 'N');
     assert.equal(model.frise.journees[1].etat, 'prochain');
   } finally { jeu.fermer(); }
+});
+
+test('carrière Monde réelle avec amicaux programmés : aucune pastille cernée tant qu’un amical reste à jouer', { timeout: 600000 }, () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const A = require('./helpers/amicaux.cjs');
+  const { settleClubMeetings } = require('./helpers/club-meetings.cjs');
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-frise-amicaux-'));
+  const jeu = A.ouvrir(path.join(racine, 'partie'));
+  try {
+    let model = jeu.call('new_career', { mode: 'world-champ', club: 9, start: 'premiers-clubs', detailedLeagues: [] });
+    model = settleClubMeetings(model, jeu.call);
+    assert.equal(model.frise.amical, false, 'avant le programme : rien d’amical');
+    assert.equal(model.frise.journees.filter(j => j.etat === 'prochain').length, 1);
+    model = jeu.regler(jeu.call('reprise_decide', { decision: 'amicaux', option: 'equilibre' }));
+    assert.ok(model.amicaux.length > 0, 'amicaux programmés');
+    assert.equal(model.frise.amical, true);
+    assert.equal(model.frise.journees.filter(j => j.etat === 'prochain').length, 0);
+    assert.ok(model.frise.prochain.enLigue, 'le prochain match officiel reste annoncé');
+  } finally { jeu.fermer(); fs.rmSync(racine, { recursive: true, force: true }); }
 });

@@ -95,7 +95,7 @@ func controles(nom: String, premiers_pas: bool) -> void:
 	var cernees := 0
 	for n: Node in bandeau.find_children("OfficeFrise*", "Panel", true, false):
 		if str(n.get_meta("etat", "")) == "prochain": cernees += 1
-	check(cernees == 1 or f.prochain == null, "%s : exactement un prochain match cerné (%d)" % [nom, cernees])
+	check(cernees == (0 if bool(f.get("amical", false)) else 1) or f.prochain == null, "%s : un prochain match cerné, aucun tant qu'un amical reste à jouer (%d)" % [nom, cernees])
 	if f.prochain is Dictionary and not bool(f.prochain.get("enLigue", true)):
 		check(bandeau.find_child("OfficeFriseCoupe", true, false) != null, "%s : semaine de coupe, pastille de la coupe présente" % nom)
 	check(bandeau.find_child("OfficeFriseContrats", true, false) != null, "%s : repère « 1er juillet · N contrats »" % nom)
