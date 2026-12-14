@@ -56,7 +56,11 @@ function reprendre(dossier, suite) {
 const calendrier = createInternationalCareer(competitions, convocations);
 const dateInternationale = jour => vm => vm.run(`S.national=${JSON.stringify(
   { career: calendrier.initial(jour, 4242), role: createManagerRole({ date: jour }, []), mail: [] })}`);
-const journee = () => ['advance_day', { fromDate: '2027-07-19' }];
+// Journée d'intersaison écrite par un jeu d'avant le 14/12/2026 (« Nouvelle saison » s'ouvrait à l'ouverture du calendrier,
+// la journée du jour de la reprise était permise) : le jeu actuel la refuse, l'essai l'enregistre sous l'ancienne règle.
+const journee = vm => { vm.run('globalThis.nativeAncienRepriseOuvre=true'); return ['advance_day', { fromDate: '2027-07-19' }]; };
+// Journée d'intersaison du jeu actuel : la veille du jour de la reprise (19/07), jamais le jour même (« Nouvelle saison »).
+const veille = () => ['advance_day', { fromDate: '2027-07-18' }];
 const decisionReprise = jeu => JSON.parse(jeu.bridge.vm.run('JSON.stringify([S.reprise.season,S.reprise.choice])'));
 
 test('Monde : ancien journal, journée d’intersaison internationale sans décision de reprise', t => {
@@ -66,9 +70,10 @@ test('Monde : ancien journal, journée d’intersaison internationale sans déci
   assert.deepEqual(reprendre(copie, decisionReprise), [1, null], 'la base ne fixait aucune date en quittant le jour');
 });
 
-test('Monde : journal actuel, la journée d’intersaison fige le lundi échu', t => {
+test('Monde : journal actuel, la journée d’intersaison de la veille de la reprise se rejoue sans date figée', t => {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-journal-journee-'));
   t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
-  const copie = partieAvecJournal(racine, 30, dateInternationale('2027-07-19'), journee, false);
-  assert.deepEqual(reprendre(copie, decisionReprise), [2, 6]);
+  const copie = partieAvecJournal(racine, 30, dateInternationale('2027-07-18'), veille, false);
+  // Le jour de la reprise (19/07) n'est plus quitté : « Nouvelle saison » s'ouvre ; rien n'est figé avant le clic.
+  assert.deepEqual(reprendre(copie, decisionReprise), [1, null]);
 });

@@ -86,7 +86,7 @@ const SIGNAL_SOURCE = `(function(){
  // (international-native.cjs, advance) ; le jour suivant reste permis jusqu'à l'ouverture, comme à l'écran. Attente :
  // même règle que « saison suivante » grisée et le récap (regleAttenteReouverture), sur la date de la sélection.
  const off=world&&s.phase==='ended'?s.national?.career?.date??null:null,
-  waiting=!!off&&(${regleAttenteReouverture})(off,()=>s.phase==='ended',()=>CDWorldCareer.nextOpening(s));
+  waiting=!!off&&(${regleAttenteReouverture})(off,()=>s.phase==='ended',()=>(typeof CDReprise!=='undefined'?CDReprise.jourOuverture(s):null)??CDWorldCareer.nextOpening(s));
  const today=off??(pre?pre.today:world&&s.worldMode?.day!==undefined?CDWorldCareer.calendarToday(s):null);
  const club=s.clubs?.[s.club],players=club?.players||[],byId=new Map(players.map(p=>[p.id,p]));
  const starters=(s.lineup||[]).slice(0,15).map(id=>byId.get(id)).filter(Boolean);
