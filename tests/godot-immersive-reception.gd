@@ -47,7 +47,7 @@ func run() -> void:
 		check(tous != null,"Vue « Tout le staff » proposée dans la route Staff")
 		if tous != null: tous.pressed.emit(); await settle()
 		var mentor: Button = app.root_content.find_child("ClubStaffMentoring",true,false)
-		check(mentor != null,"Entrée mentorat dans vraie route Staff)
+		check(mentor != null,"Entrée mentorat dans vraie route Staff")
 		if mentor != null:
 			mentor.pressed.emit(); await settle()
 			check(app.root_content.find_child("ClubSubpage_mentorat",true,false) != null and app.get_node_or_null("StaffMentoringOverview") == null,"Mentorat ouvert en sous-page, sans fenêtre")
