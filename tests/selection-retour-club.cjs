@@ -18,6 +18,7 @@ test('sélection seule : postes de club, candidature, prise de poste, jeu avec l
   const vm = e => jeu.bridge.vm.run(e);
   try {
     model = jouerSaison(jeu, model);
+    model = jeu.regler(jeu.call('snapshot')); // modèle complet (la reprise rapide n'envoie ni sélections ni carrière du manager)
     assert.equal(model.meta.phase, 'ended', 'saison du club terminée');
     const ancien = model.club.id;
     const nation = model.international.jobs.find(j => j.status !== 'en_place').nation;
