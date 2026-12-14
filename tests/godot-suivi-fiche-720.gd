@@ -79,13 +79,49 @@ func auditer(racine: Node, cle: String) -> void:
 func ligne_suivi(id: String) -> Button:
 	return app.find_child("SuiviLigne_" + id.replace(":", "_"), true, false) as Button
 
+## Retour et Échap d'une fiche ouverte depuis le Suivi : l'écran d'arrivée est le Suivi.
+func revenir(cle: String, id: String, qui: String, geste: String) -> void:
+	if app.route != "Suivi":
+		app._navigate("Suivi"); await poser(20)
+	(app.find_child("SuiviPage", true, false) as Control).call("_fiche", id)
+	await poser(25)
+	await attendre_moteur()
+	if geste == "Échap":
+		var raccourcis := app.find_child("RaccourcisClavier", true, false)
+		verifier(raccourcis != null, cle + " : gestionnaire d'Échap")
+		if raccourcis != null: raccourcis.call("_retour")
+	else:
+		var retour := app.root_content.find_child("PlayerBackToSquad", true, false) as Button
+		if retour == null: retour = app.root_content.find_child("RecrutementRetour", true, false) as Button
+		verifier(retour != null, "%s : bouton Retour de la fiche %s" % [cle, qui])
+		if retour != null: retour.pressed.emit()
+	await poser(25)
+	await attendre_moteur()
+	verifier(app.route == "Suivi", "%s : %s de la fiche %s ramène au Suivi (écran %s)" % [cle, geste, qui, app.route])
+
+## Masse salariale de la saison suivante (soirée de fin de saison) : le moteur la tient par semaine ; l'écran dit la période.
+func controler_masse() -> void:
+	var Soiree: Script = load("res://ui/contextual/recap_saison_soiree.gd")
+	var Periode: Script = load("res://ui/salary_display.gd")
+	for periode: String in ["weekly", "monthly", "annual"]:
+		Periode.configure(periode)
+		var soiree: Control = Soiree.new()
+		var carte: Control = soiree.call("_suivante", {"label": "2027-28", "effectif": 38, "masse": 15000})
+		var texte := ""
+		for n: Node in carte.find_children("*", "Label", true, false): texte += (n as Label).text + " | "
+		var attendu: String = Periode.period_label(true)
+		verifier(texte.contains("Masse salariale " + attendu), "soirée (%s) : « Masse salariale » sans sa période %s dans « %s »" % [periode, attendu, texte])
+		soiree.free()
+	Periode.configure("weekly")
+
 func executer() -> void:
 	root.size = Vector2i(1280, 720)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
 	if is_instance_valid(app.coach): app.coach.close()
-	# Liste de suivi : un joueur à nous, deux d'autres clubs (candidats du marché entre clubs).
 	etape("moteur prêt")
+	controler_masse()
+	# Liste de suivi : un joueur à nous, deux d'autres clubs (candidats du marché entre clubs).
 	var notre: String = str(app.model.squad[0].id)
 	var autres: Array = []
 	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
@@ -94,43 +130,44 @@ func executer() -> void:
 	app._command("suivi_epingler", {"playerId": notre, "categorie": "a_vendre"}); await attendre_moteur()
 	for id: String in autres:
 		app._command("suivi_epingler", {"playerId": id, "categorie": "cibles"}); await attendre_moteur()
-	var suivis: Array = app.model.clubLife.listeSuivi.get("rows", [])
-	print("SUIVIS ", JSON.stringify(suivis.map(func(r): return [r.get("id"), r.get("name"), r.get("available"), r.get("categorie")])), " AUTRES ", autres)
 	for t: Vector2i in TAILLES:
 		var cle := cle_de(t)
 		etape("taille " + cle)
 		await taille(t)
+		app._navigate("Bureau"); await poser(25)
+		await auditer(app.root_content, "bureau-" + cle)
+		await capturer("bureau", t)
 		app._navigate("Suivi"); await poser(20)
 		var page := app.find_child("SuiviPage", true, false) as Control
 		verifier(page != null and page.is_visible_in_tree(), cle + " : page Suivi")
 		if page == null: continue
 		await auditer(page, "suivi-" + cle)
 		await capturer("suivi", t)
-		# Fiche d'un joueur à nous, ouverte depuis le Suivi : retour au Suivi par « Retour » et par Échap.
 		for pour in [[notre, "nous"], [autres[0], "autre"]]:
 			if app.route != "Suivi":
 				app._navigate("Suivi"); await poser(20)
-			var ligne := ligne_suivi(str(pour[0]))
-			verifier(ligne != null, cle + " : ligne du Suivi " + str(pour[1]))
-			if ligne == null: continue
-			var fiche := app.find_child("SuiviPage", true, false) as Control
-			fiche.call("_fiche", str(pour[0])); await poser(25)
+			(app.find_child("SuiviPage", true, false) as Control).call("_fiche", str(pour[0])); await poser(25)
 			await attendre_moteur()
 			await auditer(app.root_content, "fiche-%s-%s" % [pour[1], cle])
 			await capturer("fiche-" + str(pour[1]), t)
-			for geste in ["Retour", "Échap"]:
-				var retour := app.root_content.find_child("PlayerBackToSquad", true, false) as Button
-				verifier(retour != null, "%s : bouton Retour de la fiche %s" % [cle, pour[1]])
-				if retour != null:
-					retour.pressed.emit()
-					await poser(25)
-					verifier(app.route == "Suivi", "%s : %s de la fiche %s ramène au Suivi (écran %s)" % [cle, geste, pour[1], app.route])
-				if app.route != "Suivi":
-					app._navigate("Suivi"); await poser(20)
-				if geste == "Retour":
-					(app.find_child("SuiviPage", true, false) as Control).call("_fiche", str(pour[0])); await poser(25); await attendre_moteur()
-				break
+			if str(pour[1]) == "autre": controler_dossier(cle)
+			for geste in ["Retour", "Échap"]: await revenir(cle, str(pour[0]), str(pour[1]), geste)
 	print("SUIVI720 ", JSON.stringify({"controles": controles, "mesures": mesures, "failures": echecs}))
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if echecs.is_empty() else 1)
+
+## Dossier d'un joueur d'un autre club : le portrait ne recouvre ni le nom ni les onglets, aucune phrase explicative.
+func controler_dossier(cle: String) -> void:
+	var portrait: Control = null
+	for n: Node in app.root_content.find_children("*", "TextureRect", true, false):
+		if (n as Control).is_visible_in_tree() and (n as Control).tooltip_text != "": portrait = n; break
+	var nom := app.root_content.find_child("ProspectProfileName", true, false) as Control
+	var onglets := app.root_content.find_child("ProspectProfileTabs", true, false) as Control
+	verifier(portrait != null and nom != null and onglets != null, cle + " : dossier complet (portrait, nom, onglets)")
+	if portrait == null or nom == null or onglets == null: return
+	var p := portrait.get_global_rect()
+	verifier(not p.intersects(nom.get_global_rect().grow(-1.0)), cle + " : portrait sur le nom (%s / %s)" % [p, nom.get_global_rect()])
+	verifier(not p.intersects(onglets.get_global_rect().grow(-1.0)), cle + " : portrait sur les onglets (%s / %s)" % [p, onglets.get_global_rect()])
+	for l: Node in app.root_content.find_children("*", "Label", true, false):
+		verifier(not (l as Label).text.begins_with("Consulte les observations"), cle + " : phrase explicative « %s »" % (l as Label).text.left(40))
