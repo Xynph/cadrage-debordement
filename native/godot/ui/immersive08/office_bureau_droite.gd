@@ -144,7 +144,8 @@ static func fenetre_calendrier(model: Dictionary, nombre: int) -> Array:
 		if not bool(liste[i].get("played", false)):
 			premier = i
 			break
-	var debut := clampi(premier - 2, 0, maxi(0, liste.size() - nombre))
+	# Deux rencontres jouées au plus avant la prochaine ; une seule ligne : la prochaine rencontre elle-même.
+	var debut := clampi(premier - mini(2, maxi(0, nombre - 1)), 0, maxi(0, liste.size() - nombre))
 	return liste.slice(debut, debut + nombre)
 
 static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
