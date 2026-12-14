@@ -155,6 +155,43 @@ static func _restore_focus(owner: Window, reference: WeakRef) -> void:
 	if is_instance_valid(target) and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
 		target.grab_focus()
 
+## Étiquette courte d'un motif d'indisponibilité du marché entre clubs (interclub-market.cjs : `reason`). Jamais la phrase du
+## moteur ; un motif inconnu donne « Indisponible ». Les motifs à date gardent la date (« arrivée le 3 janvier »).
+static func motif_court(reason: String) -> String:
+	var texte := reason.strip_edges()
+	var bas := texte.to_lower()
+	var sans_point := texte.trim_suffix(".")
+	var rang := sans_point.rfind(" le ")
+	var date := sans_point.substr(rang + 4) if rang >= 0 else ""
+	for regle: Array in [
+		["accord conclu : il rejoindra", "Accord conclu" + (" · arrivée le " + date if not date.is_empty() else "")],
+		["pré-contrat signé", "Pré-contrat signé" + (" · arrivée le " + date if not date.is_empty() else "")],
+		["accords disponibles hors match", "Accords hors match"],
+		["hors budget de transferts", "Hors budget de transferts"],
+		["la caisse ne permet", "Trésorerie insuffisante"],
+		["réserve de trésorerie", "Trésorerie insuffisante"],
+		["trésorerie insuffisante", "Trésorerie insuffisante"],
+		["plafond de 100 000", "Plafond salarial"],
+		["a2r", "Masse salariale encadrée"],
+		["effectif acheteur complet", "Effectif complet"],
+		["déjà complet", "Effectif complet"],
+		["nouvelle recrue", "Recrue récente"],
+		["conserve au moins", "Effectif du vendeur au minimum"],
+		["doit conserver deux joueurs", "Poste à conserver chez le vendeur"],
+		["plus ambitieux", "Refuse de venir"],
+		["retraite", "Retraite annoncée"],
+		["arrêtera sa carrière", "Retraite annoncée"],
+		["espoir :", "Espoir : vente dès 20 ans"],
+		["prêt", "Joueur prêté"],
+		["transfert conclu avec", "Engagé ailleurs"],
+		["a signé un pré-contrat avec", "Engagé ailleurs"],
+		["déjà signé un pré-contrat", "Engagé ailleurs"],
+		["pré-contrats indisponibles", "Pré-contrats indisponibles"],
+		["joueur majeur sous contrat", "Non éligible"],
+	]:
+		if bas.contains(str(regle[0])): return str(regle[1])
+	return "Indisponible"
+
 static func _profile(parent: Container, person: Dictionary, source: String) -> void:
 	if source == "interclub":
 		parent.add_child(G.section("Club actuel", str(person.get("club", "—"))))
@@ -162,12 +199,14 @@ static func _profile(parent: Container, person: Dictionary, source: String) -> v
 		var origin: Dictionary = person.get("origin", {})
 		parent.add_child(G.section("Parcours", Copy.notice("scouting", origin.get("label", "Origine non précisée"))))
 		if origin.get("season") != null: parent.add_child(G.wrap("Origine en saison %s · disponible depuis la saison %s" % [G.season_label(origin.season), G.season_label(origin.get("availableSince", "—"))], 14))
-		if person.has("matchingSlots"): parent.add_child(G.wrap("%d besoin(s) du club compatible(s) avec ce profil." % person.matchingSlots.size(), 14))
+		if person.has("matchingSlots"): parent.add_child(G.wrap("Besoins du club compatibles : %d" % person.matchingSlots.size(), 14))
 	var reason := str(person.get("reason", ""))
 	# Fin de contrat : le moteur donne une phrase, le dossier n'en montre que l'étiquette (échéance et date du pré-contrat).
 	var date_precontrat := reason.get_slice(" à partir du ", 1) if reason.begins_with("Son contrat s’achève cette saison") and reason.contains(" à partir du ") else ""
 	if not date_precontrat.is_empty(): parent.add_child(G.section("Contrat", "Fin cette saison · pré-contrat dès le " + date_precontrat))
-	elif not reason.is_empty(): parent.add_child(G.wrap(Copy.notice("interclub" if source == "interclub" else "scouting", reason), 14, G.ALERT))
+	elif not reason.is_empty():
+		# Marché entre clubs : le moteur donne une phrase (parfois écrite pour le vendeur) ; le dossier n'en montre que l'étiquette.
+		parent.add_child(G.wrap(motif_court(reason) if source == "interclub" else Copy.notice("scouting", reason), 14, G.ALERT))
 
 static func _observation(parent: Container, person: Dictionary) -> void:
 	parent.add_child(G.section("Observation", Sort.report_label(person)))

@@ -118,6 +118,55 @@ func controler_masse() -> void:
 		soiree.free()
 	Periode.configure("weekly")
 
+## Un motif d'indisponibilité du marché entre clubs (interclub-market.cjs, y compris les motifs dynamiques : retraite, engagé ailleurs,
+## A2R, budget de transferts, vendeur, vedette, accord conclu, pré-contrat signé) s'affiche en étiquette courte, jamais en phrase.
+const MOTIFS := [
+	["Accords disponibles hors match en saison régulière", "Accords hors match"],
+	["A annoncé qu’il arrêtera sa carrière à la fin de la saison", "Retraite annoncée"],
+	["Transfert conclu avec Toulon : il le rejoindra le 3 janvier", "Engagé ailleurs"],
+	["A signé un pré-contrat avec Pau pour la saison prochaine", "Engagé ailleurs"],
+	["Il a déjà signé un pré-contrat avec un autre club.", "Engagé ailleurs"],
+	["Joueur concerné par un prêt", "Joueur prêté"],
+	["Joueur majeur sous contrat requis", "Non éligible"],
+	["Espoir : disponible à la vente à partir de 20 ans.", "Espoir : vente dès 20 ans"],
+	["Nouvelle recrue : attends trois journées avant de la revendre.", "Recrue récente"],
+	["Le vendeur conserve au moins 30 professionnels", "Effectif du vendeur au minimum"],
+	["Le vendeur doit conserver deux joueurs de cette famille de poste", "Poste à conserver chez le vendeur"],
+	["Effectif acheteur complet", "Effectif complet"],
+	["Ton effectif de la saison prochaine est déjà complet (40/40 avec les arrivées prévues)", "Effectif complet"],
+	["L’A2R encadre la masse salariale du club : pas au-delà de 9 M€ par an. Libère d’abord des salaires.", "Masse salariale encadrée"],
+	["L’A2R n’homologue pas les contrats des nouvelles recrues tant que les comptes du club ne sont pas rétablis.", "Masse salariale encadrée"],
+	["L’A2R n’homologuera aucune recrue sans l’apport de 2 M€ demandé avant le 30 juin.", "Masse salariale encadrée"],
+	["L’A2R a interdit au club de recruter jusqu’au début de la saison prochaine.", "Masse salariale encadrée"],
+	["Réserve de trésorerie de 400 000 € requise après indemnité", "Trésorerie insuffisante"],
+	["La demande salariale dépasse le plafond de 100 000 € par semaine", "Plafond salarial"],
+	["Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire", "Trésorerie insuffisante"],
+	["Hors budget de transferts : il reste 440 000 € sur l’enveloppe de 440 000 € fixée par le conseil.", "Hors budget de transferts"],
+	["La caisse ne permet plus de transfert : elle doit rester au-dessus de 400 000 €.", "Trésorerie insuffisante"],
+	["Il vise un club plus ambitieux", "Refuse de venir"],
+	["Accord conclu : il rejoindra ton club le 3 janvier.", "Accord conclu · arrivée le 3 janvier"],
+	["Pré-contrat signé : il rejoindra ton club le 1er janvier.", "Pré-contrat signé · arrivée le 1er janvier"],
+	["Pré-contrats indisponibles dans cette carrière.", "Pré-contrats indisponibles"],
+	["Un motif que le moteur ajoutera plus tard, écrit en phrase.", "Indisponible"],
+]
+
+func controler_motifs() -> void:
+	var Prospect: Variant = load("res://ui/prospect_profile.gd")
+	for m: Array in MOTIFS:
+		var etiquette: String = Prospect.motif_court(str(m[0]))
+		verifier(etiquette == str(m[1]), "motif « %s » : étiquette « %s » au lieu de « %s »" % [str(m[0]).left(40), etiquette, m[1]])
+		var profil := VBoxContainer.new()
+		Prospect._profile(profil, {"club": "Toulouse", "reason": m[0]}, "interclub")
+		var textes: Array = []
+		for l: Node in profil.find_children("*", "Label", true, false): textes.append((l as Label).text)
+		verifier(textes.has(str(m[1])) and not textes.has(str(m[0])), "motif « %s » : le dossier montre %s" % [str(m[0]).left(40), textes])
+		profil.free()
+	# Fin de contrat sans la date du pré-contrat : jamais la phrase du moteur.
+	var profil_fin := VBoxContainer.new()
+	Prospect._profile(profil_fin, {"club": "Toulouse", "reason": "Son contrat s’achève cette saison : à voir."}, "interclub")
+	for l: Node in profil_fin.find_children("*", "Label", true, false): verifier(not (l as Label).text.contains("Son contrat s’achève"), "fin de contrat sans date : phrase du moteur affichée")
+	profil_fin.free()
+
 func executer() -> void:
 	root.size = Vector2i(1280, 720)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
@@ -125,6 +174,7 @@ func executer() -> void:
 	if is_instance_valid(app.coach): app.coach.close()
 	etape("moteur prêt")
 	controler_masse()
+	controler_motifs()
 	# Liste de suivi : un joueur à nous, deux d'autres clubs (candidats du marché entre clubs).
 	var notre: String = str(app.model.squad[0].id)
 	var autres: Array = []
