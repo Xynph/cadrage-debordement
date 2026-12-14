@@ -429,7 +429,7 @@ static func _carte_forme(app: Control, page: Control) -> void:
 		pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(pilule, lw / 2.0, 19, texte, 17, couleur, 700, lw, HORIZONTAL_ALIGNMENT_CENTER, true)
 		var court := Kit.casse(str(person.get("name", "")), true)
-		var nw := minf(150, Kit.largeur(court, 15) + 6)
+		var nw := minf(190.0 if C.dense() else 150.0, Kit.largeur(court, 15) + 6)
 		# Plaque sombre sous le nom : il ne se perd plus dans les lignes blanches du terrain.
 		var pw := nw + 16.0
 		var plaque := D.rect(page, Rect2(centre.x - pw / 2.0, centre.y + 49, pw, 24), Color(Charte.PANNEAU, .9), Charte.RAYON_PILULE)

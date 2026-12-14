@@ -53,8 +53,27 @@ func _identite(line: HBoxContainer, player: Dictionary) -> void:
 	var portrait: Control = G.portrait(int(player.get("portraitIndex", 0)), 34, player)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	identity.add_child(_reading_cell(portrait, player, "ContractPortraitLink"))
-	identity.add_child(_fit(_reading_cell(_cell(str(player.get("name", "Joueur")), 0, C.IVORY, 18), player, "ContractNameLink"), "name"))
+	var nom := _cell(str(player.get("name", "Joueur")), 0, C.IVORY, 18)
+	# Nom complet si la colonne le permet, sinon prénom en initiale, sinon un cran plus petit : jamais coupé (nom entier dans l'info-bulle).
+	nom.resized.connect(func(): _nom_tenant(nom, str(player.get("name", "Joueur"))))
+	identity.add_child(_fit(_reading_cell(nom, player, "ContractNameLink"), "name"))
 	identity.get_child(1).custom_minimum_size.x = 60
+
+## Forme du nom qui tient dans la largeur du libellé : complet, initiale du prénom, puis tailles 16, 14 et 12.
+static func _nom_tenant(label: Label, complet: String) -> void:
+	var largeur := label.size.x
+	if largeur < 4.0: return
+	var police: Font = label.get_theme_font("font")
+	var morceaux := complet.strip_edges().split(" ", false)
+	var court := (morceaux[0].left(1) + ". " + " ".join(morceaux.slice(1))) if morceaux.size() > 1 else complet
+	var choix := [[complet, 18], [court, 18], [court, 16], [court, 14], [court, 12]]
+	var retenu: Array = choix[4]
+	for forme: Array in choix:
+		if police.get_string_size(forme[0], HORIZONTAL_ALIGNMENT_LEFT, -1, forme[1]).x <= largeur - 3.0:
+			retenu = forme
+			break
+	if label.text != retenu[0]: label.text = retenu[0]
+	if label.get_theme_font_size("font_size") != retenu[1]: label.add_theme_font_size_override("font_size", retenu[1])
 
 ## Conseil du staff : pastille icône + mot ; un clic agit (prolongation, offres) ou ouvre l'onglet Contrat de la fiche.
 func _cellule_conseil(player: Dictionary) -> Control:

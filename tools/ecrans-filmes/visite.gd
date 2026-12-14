@@ -1420,11 +1420,12 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 						meilleur = ecart
 						premier = bouton
 				if premier == null: return {"statut": "echec", "note": "aucun bouton " + str(ecran.ouvrir_prefixe)}
+				# Nom lu AVANT l'appui : le bouton peut être libéré par la reconstruction de l'écran pendant `stabiliser`.
+				var ouvreur := str(premier.name)
 				premier.pressed.emit()
 				await stabiliser()
 				await stabiliser()
 				# « enchainer » : toute la liste dans l'ordre ; « @rouvrir » attend la réponse du moteur puis rouvre la même prolongation.
-				var ouvreur := str(premier.name)
 				for nom_suite: String in ecran.get("puis", []):
 					if nom_suite == "@rouvrir":
 						while app.waiting: await process_frame

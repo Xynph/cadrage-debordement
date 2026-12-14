@@ -166,6 +166,10 @@ func _division_menu(parent: Control, x: float, y: float, w: float) -> void:
 	var main := Button.new()
 	main.name = "StandingsDivisionMenu"
 	main.text = _league_short(league) + ("   ·   ma compétition" if str(league.id) == own_league else "")
+	# Menu étroit (archives en 1280 × 720) : la mention « ma compétition » tombe plutôt que le nom d'être coupé (elle reste dans la liste).
+	var taille_menu := maxi(12, C.px(22))
+	var place := w * C.density - float(C.px(14) + C.px(40))
+	if C.BOLD.get_string_size(main.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_menu).x > place: main.text = _league_short(league)
 	main.focus_mode = Control.FOCUS_ALL
 	main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	main.clip_text = true
