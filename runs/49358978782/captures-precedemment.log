@@ -1,0 +1,33 @@
+PRECEDEMMENT reprise 1280x720 ligne=true
+PRECEDEMMENT reprise 1920x1080 ligne=true
+PRECEDEMMENT reprise 2560x1440 ligne=true
+PRECEDEMMENT defaite 1280x720 ligne=true
+PRECEDEMMENT defaite 1920x1080 ligne=true
+PRECEDEMMENT defaite 2560x1440 ligne=true
+PRECEDEMMENT nul-un-courrier 1280x720 ligne=true
+PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true
+PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true
+PRECEDEMMENT courriers-seuls 1280x720 ligne=true
+PRECEDEMMENT courriers-seuls 1920x1080 ligne=true
+PRECEDEMMENT courriers-seuls 2560x1440 ligne=true
+PRECEDEMMENT resultat-seul 1280x720 ligne=true
+PRECEDEMMENT resultat-seul 1920x1080 ligne=true
+PRECEDEMMENT resultat-seul 2560x1440 ligne=true
+PRECEDEMMENT : 226 contrôles ; 0 échec(s)
+PRECEDEMMENT : 4 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 151927.705131
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151933.533656
