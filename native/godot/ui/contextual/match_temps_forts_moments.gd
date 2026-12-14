@@ -6,6 +6,17 @@ func _presenter(valeur: bool) -> void:
 	var sons: Variant = app.get("soundscape") if is_instance_valid(app) else null
 	if is_instance_valid(sons) and sons.has_method("set_presenting"): sons.set_presenting(valeur)
 
+func _sonner(kind: String, camp: int = -1, distance: float = -1.0) -> void:
+	var sons: Variant = app.get("soundscape") if is_instance_valid(app) else null
+	if is_instance_valid(sons) and sons.has_method("play_shown"): sons.play_shown(kind, camp, distance)
+
+## Mi-temps ou fin montrée à l'écran intermédiaire : « ? » tant que rien n'a été vu (ouverture silencieuse).
+var _fin_sonnee := "?"
+
+func _sonner_fin(etat_fin: String) -> void:
+	if etat_fin != _fin_sonnee and _fin_sonnee == "" and not etat_fin.is_empty(): _sonner(etat_fin)
+	_fin_sonnee = etat_fin
+
 ## Camp (0 domicile, 1 extérieur) du fait montré, -1 si le plan ne le dit pas.
 func _camp_du_plan(plan: Dictionary) -> int:
 	var fait: Variant = plan.get("scene")
@@ -337,6 +348,8 @@ func _habiller() -> void:
 		if _live.get("finished", false) and _retenu.is_empty() and not en_retard: view.clock.text = "TERMINÉ"
 		elif montre_live.get("atBreak", false) and not en_retard: view.clock.text = "MI-TEMPS"
 		elif not heure.is_empty(): view.clock.text = heure
+		# Long coup de sifflet quand « MI-TEMPS » ou « TERMINÉ » apparaît, pas à l'ouverture d'un match déjà arrêté.
+		_sonner_fin("end" if _live.get("finished", false) and _retenu.is_empty() and not en_retard else ("break" if montre_live.get("atBreak", false) and not en_retard else ""))
 		_habiller_horloge()
 		_valider(_live.get("finished", false) and _retenu.is_empty() and not en_retard)
 		if not voile.visible:

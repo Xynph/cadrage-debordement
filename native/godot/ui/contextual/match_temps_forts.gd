@@ -586,6 +586,8 @@ func _lire(delta: float, reel: float) -> void:
 			stage.apply_frame(_image(_interpole(plan.scene, clampf(temps / mouvement, 0.0, 1.0)), false, int(plan.index)))
 	if mouvement > 0.0 and temps >= mouvement and not _plaque:
 		_plaque = true
+		# Contact en fin de course (pas quand l'essai suit) : coup sourd, avec ou sans animation de plaquage.
+		if str(plan.get("kind", "")) == "carry" and not (index + 1 < tf.plans.size() and str(tf.plans[index + 1].get("kind", "")) == "try"): _sonner("tackle")
 		_plaquer(plan)
 	if temps < float(plan.get("duree", 1.0)): return
 	# Le plan n'est fini qu'une fois joué à l'écran : les joueurs proches du ballon ont rejoint leur place.
