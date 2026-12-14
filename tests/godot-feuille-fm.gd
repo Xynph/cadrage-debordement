@@ -148,10 +148,14 @@ func tester() -> void:
 	# Pastille « Incomplète » du bandeau (14/12/2026) : rouge avec « Je fais moi-même » ; neutre quand le staff compose.
 	app._navigate("Composition")
 	await process_frame
+	var vides_staff := []
+	for poste in range(19, 23): vides_staff.append({"slot": poste, "playerId": null})
 	var manuel_rouge := _couleur_validite()
 	verifier(manuel_rouge == Color("e8736a") or manuel_rouge.r > manuel_rouge.b + .15, "Je fais moi-même : « Incomplète » en alerte (rouge)")
 	var liste_staff := app.find_child("FeuilleMode", true, false) as OptionButton
 	if liste_staff != null and await choisir(liste_staff, 2, "staff"):
+		# Le moteur peut compléter la feuille dès le réglage : on la revide pour juger la pastille d'une feuille incomplète.
+		if not await Parcours.command_wait(app, self, verifier, "set_lineup", {"changes": vides_staff}): return
 		app._navigate("Composition")
 		await process_frame
 		var pastille := app.find_child("TacticsValidity", true, false)
