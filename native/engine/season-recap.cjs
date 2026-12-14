@@ -225,7 +225,7 @@ module.exports=function nativeSeasonRecapFactory(){
   else{const best=rounds.filter(r=>r.result==='V').sort((a,b)=>(b.score[0]-b.score[1])-(a.score[0]-a.score[1])||a.round-b.round)[0];if(best)highlight={phase:'league',label:'Journée '+best.round,opponent:best.opponent,home:best.home,neutral:best.neutral,score:best.score,won:true,reason:'Plus large victoire'};}
   if(highlight)highlight.venue=highlight.neutral?'Terrain neutre':highlight.home?(own.stadium||''):(S.clubs[highlight.opponent.id]?.stadium||'');
 
-  const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),won:r.won,drawn:r.drawn,lost:r.lost,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:finalist===r.id,mine:r.id===clubId}));
+  const standings=rowsFinal.map((r,i)=>({rank:i+1,club:club(r.id),played:r.played|0,won:r.won,drawn:r.drawn,lost:r.lost,pf:r.pf|0,pa:r.pa|0,diff:r.pf-r.pa,bonus:r.bonus,points:r.points,zone:r.zone?{kind:r.zone.kind,label:r.zone.label}:null,champion:league.champion===r.id,finalist:finalist===r.id,mine:r.id===clubId}));
 
   // Joueurs : totaux de la saison (feuilles de match, toutes compétitions).
   const st=S.matchNotes,current=st&&st.saison===season;
@@ -310,6 +310,37 @@ module.exports=function nativeSeasonRecapFactory(){
   // Joueurs disponibles semaine par semaine (relevé du groupe) : seulement les semaines réellement relevées, sinon rien.
   const dispo=groups.filter(h=>Number.isInteger(h.dispo)).map(h=>({date:h.date,n:h.dispo}));
   const availability=dispo.length>=2?{seuil:23,weeks:dispo}:null;
+  // Soirée de fin de saison (lecture seule, rien n'est écrit ni tiré) : révélation, départs et arrivées du 1er juillet,
+  // effectif et masse salariale de la saison suivante. Départ = retraite, transfert ou pré-contrat conclu, contrat qui
+  // s'achève sans prolongation voulue ; arrivée = accord ou pré-contrat signé (calJoueMouvements, calendrier-mutations.cjs).
+  const soiree=(()=>{
+   const trouve=id=>{for(const c of S.clubs)for(const p of c.players||[])if(String(p.id)===String(id))return p;return null;};
+   const mouvements=typeof calJoueMouvements==='function'?calJoueMouvements():[];
+   const rev=squad.filter(x=>x.p.age<=21&&x.t.matchs>=5&&num(x.t.moyenne)&&x.p.id!==seasonPlayer?.id)
+    .sort((a,b)=>b.t.moyenne-a.t.moyenne||b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1))[0];
+   const nomClub=id=>{const c=id==null?null:club(id);return c&&c.name?c.name:'';};
+   const departs=[],vus=new Set();
+   const ajouter=(x,raison,vers)=>{if(vus.has(x.p.id))return;vus.add(x.p.id);departs.push({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,raison,...(vers?{vers}:{})});};
+   for(const x of squad)if(Number.isInteger(x.p.dev?.retireAge)&&x.p.age+1>=x.p.dev.retireAge)ajouter(x,'retraite');
+   for(const m of mouvements)if(m.de===clubId){const x=squad.find(y=>y.p.id===m.playerId);if(x)ajouter(x,'transfert',nomClub(m.vers));}
+   for(const x of squad){
+    if(!(Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season))continue;
+    const e=typeof recapContratEtat==='function'?recapContratEtat(x.p):null;
+    if(e&&(e.choix==='prolonger'||e.delegue===true&&e.staffDepart!==true&&e.choix!=='liberer'))continue;
+    ajouter(x,'contrat');
+   }
+   const arrivees=[];
+   for(const m of mouvements){
+    if(m.vers!==clubId)continue;
+    const p=trouve(m.playerId);if(!p)continue;
+    const t=totals(p);
+    arrivees.push({...person(p),moyenne:t.moyenne,matchs:t.matchs,salaire:Math.round(m.salaire||0),de:nomClub(m.de)});
+   }
+   const restent=squad.filter(x=>!vus.has(x.p.id));
+   const masse=restent.reduce((a,x)=>a+(num(x.p.salary)?x.p.salary:0),0)+arrivees.reduce((a,x)=>a+x.salaire,0);
+   return {revelation:rev?{...person(rev.p),...rev.t}:null,departs,arrivees,
+    prochaine:{label:(typeof libelleSaison==='function'?libelleSaison:String)(season+1),effectif:restent.length+arrivees.length,masse:Math.round(masse)}};
+  })();
   const verdict={code,word:WORDS[code],regularRank};
   const facts={verdict,injuries:injuries.count,leagueSize,xvMine:xv?xv.mine:0,seasonPlayer,launched,targetMet:finances.targetMet,result:finances.result,mood:fans.mood,moraleStart:fans.moraleStart,moraleEnd:fans.moraleEnd,fill:finances.attendance.fill,met:boardOut.met,total:boardOut.total,rankMissed:objectives.some(o=>o.type==='rank'&&o.status==='missed'),trustStart,trustEnd:boardOut.trustEnd};
   const idx=grades(facts),letters={},mentions={};
@@ -318,7 +349,7 @@ module.exports=function nativeSeasonRecapFactory(){
    league:{id:leagueId,name:mLeague?.name||leagueId,rounds:leagueRounds},verdict,highlight,record,rounds,rankBest,rankWorst,winStreak:streak,knockouts,standings,xv,clubXv,bilanCourrier:!!S.clubMail?.mails?.some(c=>c.type==='bilan_championnat'&&c.bilan?.saison===season),
    players:{seasonPlayer,list,totals:playerTotals},
    youth:{launched,progressions},injuries,availability,
-   finances,board:boardOut,fans,contracts,retraites,trophies,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId)};
+   finances,board:boardOut,fans,contracts,retraites,trophies,soiree,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId)};
  }
 
  return {
@@ -337,7 +368,7 @@ module.exports=function nativeSeasonRecapFactory(){
    const cloture=typeof budgetBilanCloture==='function'?budgetBilanCloture():null;
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
-   const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges,JSON.stringify(S.manager?.recapContrats??null),S.clubMail?.seq,S.manager?.delegation?.contracts].join(':');
+   const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges,JSON.stringify(S.manager?.recapContrats??null),S.clubMail?.seq,S.manager?.delegation?.contracts,typeof calJoueMouvements==='function'?calJoueMouvements().length:0].join(':');
    if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(compute(m,club,cloture));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
    return JSON.parse(cacheText);
   }
