@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Frise B — bandeau compact</title>
+<link rel="stylesheet" href="charte.css"><script src="donnees.js"></script>
+<style>
+/* B : bandeau de 42 px sous l'en-tête du Bureau, à la place de « Premiers pas » ; toujours visible */
+#frise{left:166px;top:86px;width:1098px;height:42px;padding:0 14px;display:flex;align-items:center;gap:14px;border-radius:var(--rayon-carte)}
+.jn{font-family:"Barlow Condensed";font-weight:800;font-size:24px;color:var(--dore);line-height:1}
+.suiv{font-family:"Barlow Condensed";font-weight:700;font-size:15px;line-height:1.05;white-space:nowrap}
+.suiv small{display:block;font-weight:600;font-size:12px;color:var(--gris-vert)}
+.rail{flex:1;display:flex;align-items:center;gap:2px;height:22px}
+.pt{flex:1;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-family:"Barlow Condensed";font-weight:800;font-size:12px;background:var(--panneau-3);color:var(--faible)}
+.pt.V{background:var(--voile-vert);color:var(--v)}.pt.N{background:var(--voile-n);color:var(--n)}.pt.D{background:var(--voile-d);color:var(--d)}
+.pt.prochain{background:var(--selection);color:var(--dore);box-shadow:inset 0 0 0 1px var(--dore)}
+.sep{width:8px}.ph{flex:0 0 auto;padding:0 5px;border-radius:var(--rayon-petit);background:var(--panneau-3);color:var(--gris-vert);font-family:"Barlow Condensed";font-weight:700;font-size:12px;height:22px;display:flex;align-items:center}
+.ph.fin{background:var(--voile-vert);color:var(--vert-clair)}
+.droite{display:flex;gap:6px;align-items:center}
+</style>
+<div class="cadre"><div class="ecran">
+ <div class="panneau" id="frise">
+  <div class="jn" id="jn"></div>
+  <div class="suiv" id="suiv"></div>
+  <div class="rail" id="rail"></div>
+  <div class="droite" id="dr"></div>
+ </div>
+</div></div>
+<script>
+document.getElementById("jn").textContent="J"+SUIVANT.n;
+document.getElementById("suiv").innerHTML=SUIVANT.adv+" · "+(SUIVANT.dom?"Domicile":"Extérieur")+"<small>"+fr(SUIVANT.date)+" · 21:05</small>";
+const r=document.getElementById("rail");
+J.forEach(x=>{const c=document.createElement("div");c.className="pt "+(x.res?x.res:SUIVANT===x?"prochain":"");c.textContent=x.res?x.res:x.n;r.appendChild(c);});
+const s=document.createElement("div");s.className="sep";r.appendChild(s);
+PH.forEach((q,i)=>{const e=document.createElement("div");e.className="ph"+(i==2?" fin":"");e.textContent=q.k;r.appendChild(e);});
+document.getElementById("dr").innerHTML='<span class="tag bleu">Mercato 04/01</span><span class="tag or">1er juillet · '+NB_CONTRATS+'</span>';
+</script></html>

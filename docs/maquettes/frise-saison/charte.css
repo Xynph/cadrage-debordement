@@ -1,0 +1,27 @@
+/* Charte réelle du jeu (native/godot/ui/charte.gd, ui/immersive08/components.gd). Aucune couleur hors jetons. */
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/BarlowCondensed-SemiBold.ttf)}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/BarlowCondensed-Bold.ttf)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(fonts/BarlowCondensed-ExtraBold.ttf)}
+@font-face{font-family:"DM Sans";font-weight:100 1000;src:url(fonts/DMSans.ttf)}
+:root{
+ --ardoise:#202d2d;--noir-panneau:#0b1517;--creme:#f2ecdc;--gris-vert:#abb7b1;--vert-franc:#32644b;--dore:#d7aa5a;--vert-clair:#b6d6b6;
+ --panneau:#0d1618;--panneau-2:#192223;--panneau-3:#222a2b;--filet:#272f2f;--selection:#1c372d;--voile-dore:#2c2d22;--voile-vert:#252f2c;
+ --faible:#96968d;--lien:#9dc3e6;--v:#7fbf7a;--n:#e0a04a;--d:#d9634f;--voile-n:#2d2a20;--voile-d:#2d2321;--bleu:#5b9bd5;
+ --rayon-panneau:18px;--rayon-carte:12px;--rayon-petit:6px;--ombre:0 0 0 4px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;height:100%;overflow:hidden}
+.cadre{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.ecran{position:relative;width:1280px;height:720px;background:url(ref/bureau.png) 0 0/1280px 720px no-repeat;font-family:"DM Sans",sans-serif;color:var(--creme);overflow:hidden}
+.panneau{position:absolute;background:var(--panneau);border-radius:var(--rayon-panneau);box-shadow:var(--ombre);padding:10px 14px}
+.entete{display:flex;justify-content:space-between;align-items:baseline;font-family:"Barlow Condensed";height:22px;border-bottom:1px solid var(--filet);margin-bottom:6px}
+.entete b{font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.entete i{font-style:normal;font-weight:600;font-size:15px;color:var(--lien)}
+.bar{font-family:"Barlow Condensed";font-weight:600}
+.surtitre{font-family:"Barlow Condensed";font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dore)}
+.faible{color:var(--gris-vert)}
+/* pastille de résultat : lettre + couleur (jamais la couleur seule) */
+.res{display:inline-flex;align-items:center;justify-content:center;font-family:"Barlow Condensed";font-weight:800;border-radius:var(--rayon-petit)}
+.res.V{background:var(--voile-vert);color:var(--v)}.res.N{background:var(--voile-n);color:var(--n)}.res.D{background:var(--voile-d);color:var(--d)}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:var(--rayon-petit);font-family:"Barlow Condensed";font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.tag.or{background:var(--voile-dore);color:var(--dore)}.tag.vert{background:var(--voile-vert);color:var(--vert-clair)}.tag.bleu{background:#182f2e;color:#4fb3a9}.tag.gris{background:var(--panneau-3);color:var(--gris-vert)}

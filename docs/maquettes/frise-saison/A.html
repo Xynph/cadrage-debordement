@@ -1,0 +1,30 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Frise A — une case par journée</title>
+<link rel="stylesheet" href="charte.css"><script src="donnees.js"></script>
+<style>
+/* A : un panneau « Saison » en bas du Bureau (à la place du mini-calendrier), une case par journée */
+#frise{left:166px;top:486px;width:874px;height:178px;padding:8px 14px 0}
+.grille{display:grid;grid-template-columns:repeat(13,1fr);gap:5px}
+.cas{height:46px;border-radius:var(--rayon-petit);background:var(--panneau-2);padding:6px 0 0;text-align:center;line-height:1}
+.cas .j{font-family:"Barlow Condensed";font-weight:600;font-size:12px;color:var(--gris-vert)}
+.cas .v{font-family:"Barlow Condensed";font-weight:700;font-size:15px;margin-top:6px;color:var(--faible)}
+.cas.V .v{color:var(--v)}.cas.N .v{color:var(--n)}.cas.D .v{color:var(--d)}
+.cas.V{background:var(--voile-vert)}.cas.N{background:var(--voile-n)}.cas.D{background:var(--voile-d)}
+.cas.prochain{background:var(--selection);box-shadow:inset 0 0 0 1px var(--dore)}.cas.prochain .j{color:var(--dore)}.cas.prochain .v{color:var(--creme)}
+.cas.futur{background:var(--panneau-2)}
+.pieds{display:flex;gap:6px;margin-top:10px;align-items:center}
+</style>
+<div class="cadre"><div class="ecran">
+ <div class="panneau" id="frise">
+  <div class="entete"><b>Saison 2026-2027</b><i>Calendrier →</i></div>
+  <div class="grille" id="g"></div>
+  <div class="pieds" id="p"></div>
+ </div>
+</div></div>
+<script>
+const g=document.getElementById("g");
+J.forEach(x=>{const c=document.createElement("div");c.className="cas "+(x.res?x.res:SUIVANT===x?"prochain":"futur");
+ c.innerHTML='<div class="j">J'+x.n+'</div><div class="v">'+(x.res?x.res+" "+x.score:SUIVANT===x?x.adv+" "+(x.dom?"D":"E"):fr(x.date))+'</div>';g.appendChild(c);});
+const p=document.getElementById("p");
+const t=(c,s)=>'<span class="tag '+c+'">'+s+'</span>';
+p.innerHTML=t("or","Prochain · J"+SUIVANT.n+" · "+fr(SUIVANT.date))+t("bleu","Mercato d’hiver · 04/01 → 31/01")+t("gris","Barrages "+fr(PH[0].date))+t("gris","Demi-finales "+fr(PH[1].date))+t("vert","Finale "+fr(PH[2].date))+t("or","1er juillet · "+NB_CONTRATS+" contrats");
+</script></html>
