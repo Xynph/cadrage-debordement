@@ -1,0 +1,97 @@
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+not ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 75646.785907
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    model.precedemment attaché par le moteur à chaque réponse
+    + actual - expected
+    
+      {
+        afficher: true,
+    +   attente: [],
+    -   attente: [
+    -     {
+    -       n: 5,
+    -       texte: '5 courriers à traiter',
+    -       type: 'courrier'
+    -     }
+    -   ],
+        dernier: {
+          adversaire: 'Brive Corrèze XV',
+          adversaireId: 16,
+          competition: 'Division d’accession française · J1',
+          contre: 25,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    afficher: true
+    titre: 'Précédemment'
+    dernier:
+      issue: 'victoire'
+      domicile: false
+      adversaireId: 16
+      adversaire: 'Brive Corrèze XV'
+      pour: 37
+      contre: 25
+      essaisPour: ~
+      essaisContre: ~
+      date: '2026-08-28'
+      competition: 'Division d’accession française · J1'
+      resultat: 'Victoire'
+      texte: "Victoire à l'extérieur contre Brive Corrèze XV, 37 à 25"
+      score: '37 – 25'
+      essaisTexte: ~
+    attente:
+      0:
+        type: 'courrier'
+        n: 5
+        texte: '5 courriers à traiter'
+    modeles:
+      courrier:
+        un: '1 courrier à traiter'
+        plusieurs: '{n} courriers à traiter'
+  actual:
+    afficher: true
+    titre: 'Précédemment'
+    dernier:
+      issue: 'victoire'
+      domicile: false
+      adversaireId: 16
+      adversaire: 'Brive Corrèze XV'
+      pour: 37
+      contre: 25
+      essaisPour: ~
+      essaisContre: ~
+      date: '2026-08-28'
+      competition: 'Division d’accession française · J1'
+      resultat: 'Victoire'
+      texte: "Victoire à l'extérieur contre Brive Corrèze XV, 37 à 25"
+      score: '37 – 25'
+      essaisTexte: ~
+    attente:
+    modeles:
+      courrier:
+        un: '1 courrier à traiter'
+        plusieurs: '{n} courriers à traiter'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:24:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75652.251741
