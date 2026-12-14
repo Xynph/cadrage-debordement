@@ -218,3 +218,34 @@ func _choix_menu(id: int) -> void:
 	state.scroll = 0
 	_refresh(false)
 	_styler_puces()
+
+
+# ---------------------------------------------------------------- recherches gardées
+
+## « Garder » : éteint sans rien à garder ou si c'est déjà fait ; la recherche gardée affichée est allumée. Appelé à chaque
+## rafraîchissement de la liste (saisie, puces et tri ne reconstruisent pas l'écran).
+func _maj_gardees() -> void:
+	if _garder == null: return
+	var recherches := Gardees.liste(app, Gardees.EFFECTIF)
+	var courante := Gardees.criteres(state, Gardees.EFFECTIF)
+	var active := recherches.find(courante)
+	_garder.disabled = Gardees.vierge(courante, Gardees.EFFECTIF) or active >= 0 or recherches.size() >= Gardees.maximum(Gardees.EFFECTIF)
+	if active == _gardee_active: return
+	_gardee_active = active
+	var ancienne := get_node_or_null("RosterSavedSearches")
+	if ancienne != null:
+		remove_child(ancienne)
+		ancienne.queue_free()
+	if recherches.is_empty(): return
+	GardeesRangee.poser(self, Gardees.EFFECTIF, "RosterSavedSearches", _x0 + Bandeau.MARGE, _x0 + _lt - Bandeau.MARGE, Y_POSTES + 51.0, active,
+		func(c: Dictionary, i: int):
+			Gardees.appliquer(state, c, Gardees.EFFECTIF)
+			app.roster_filter = state.family
+			app.roster_sort = state.sort
+			state.focus = "SavedSearch_%d" % i
+			app._render(false),
+		func(i: int):
+			Gardees.supprimer(app, i, Gardees.EFFECTIF)
+			state.focus = "RosterSearch"
+			app._render(false),
+		true)

@@ -21,6 +21,9 @@ const Survol = preload("res://ui/survol_ligne.gd")
 const Postes = preload("res://ui/squad_views_socle.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
+const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
 
 const W := 2248.0
 const HAUT := 150.0
@@ -217,6 +220,49 @@ static func _bandeau_vues(page, etat: Dictionary) -> void:
 			_rerendre(page))
 		x += 198
 	page._division_menu(page, x + 16, HAUT + 2, 520)
+	_gardees(page, etat, x + 16 + 520 + 24)
+
+## Recherches gardées (même rangée que le Recrutement) : « Garder » puis une pastille par vue gardée, à droite du menu du
+## championnat ; un clic la rappelle, la croix la retire. Fichier de profil, jamais la carrière.
+static func _gardees(page, etat: Dictionary, x: float) -> void:
+	var app: Control = page.app
+	var recherches := Gardees.liste(app, Gardees.STATS)
+	var courante := Gardees.criteres(etat, Gardees.STATS)
+	var active := recherches.find(courante)
+	var pleine := recherches.size() >= Gardees.maximum(Gardees.STATS)
+	var garder := PastilleAction.creer(page, x, HAUT + 6.0, "Garder %d/%d" % [recherches.size(), recherches.size()] if pleine else "Garder", "save", "StatsGarder", Charte.IVOIRE_2, func():
+		Gardees.garder(app, etat, Gardees.STATS)
+		etat.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.STATS).size() - 1)
+		_rerendre(page), false, false, true)
+	garder.accessibility_name = "Garder cette vue"
+	garder.disabled = Gardees.vierge(courante, Gardees.STATS) or active >= 0 or pleine
+	if not recherches.is_empty():
+		_rangee_gardees(page, etat, recherches, active, x + garder.size.x / C.density + 12.0)
+	_focus_gardees(page, etat)
+
+## Focus clavier et manette : la pastille posée ou rappelée (ou « Garder ») reprend le focus au rendu suivant.
+static func _focus_gardees(page, etat: Dictionary) -> void:
+	var voulu := str(etat.get("focus", ""))
+	if not (voulu.begins_with("SavedSearch") or voulu == "StatsGarder"): return
+	etat.focus = ""
+	for nom: String in [voulu, "StatsGarder", "SavedSearch_0"]:
+		var cible := page.find_child(nom, true, false) as Button
+		if cible != null and not cible.disabled:
+			cible.grab_focus.call_deferred()
+			return
+
+static func _rangee_gardees(page, etat: Dictionary, recherches: Array, active: int, x: float) -> void:
+	var app: Control = page.app
+	GardeesRangee.poser(page, Gardees.STATS, "StatsSavedSearches", x, W - 8.0, HAUT + 6.0, active,
+		func(c: Dictionary, i: int):
+			Gardees.appliquer(etat, c, Gardees.STATS)
+			etat.focus = "SavedSearch_%d" % i
+			_rerendre(page),
+		func(i: int):
+			Gardees.supprimer(app, i, Gardees.STATS)
+			etat.focus = "StatsGarder"
+			_rerendre(page),
+		true)
 
 ## Pilule cliquable (sous-onglet, famille, tri) ; allumée = aplat de sa couleur.
 static func _pilule(parent: Node, zone: Rect2, texte: String, allumee: bool, teinte: Color, id: String, taille: int = 21) -> Button:
