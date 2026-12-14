@@ -877,6 +877,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 		"academy":
 			destination = "Formation"
 			app.management_ui.fiche_joueur = {"id":id, "source":"academy"}
+			if target.get("section", "") == "parcours": app.management_ui.immersive_player_tab = 7
 		"selection":
 			# Convoqué ouvert depuis la feuille de la sélection (04/12/2026) : sa fiche dans Sélections (fiche_page.gd).
 			destination = "Sélections"

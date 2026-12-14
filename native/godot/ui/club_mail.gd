@@ -154,6 +154,9 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 		"fiche", "prolongation", "parcours":
 			if joueur.is_empty() or not is_instance_valid(app.navigation_controller): return "Recrutement"
 			var target := {"kind":"player", "id":joueur}
+			# Espoir appelé puis reparti au centre : sa fiche est celle du centre (onglet Parcours compris).
+			var FicheCommune: Script = load("res://ui/immersive08/fiche_commune.gd") # chargé ici : fiche_commune précharge déjà ce fichier
+			if ecran == "parcours" and FicheCommune.trouver(app, joueur, "squad").is_empty() and not FicheCommune.trouver(app, joueur, "academy").is_empty(): target.kind = "academy"
 			if ecran == "prolongation": target.section = "contract"
 			if ecran == "parcours": target.section = "parcours"
 			if deferred: app.navigation_controller.call_deferred("open_entity", target)

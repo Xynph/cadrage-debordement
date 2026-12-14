@@ -49,40 +49,42 @@ static func construire(page: Control, app: Control, message: Dictionary, zone: R
 	var largeur := zone.size.x
 	# Liseré doré à gauche (le seul doré plein du bandeau), mot du moment et sa minute.
 	D.rect(bandeau, Rect2(0, 0, 16, zone.size.y), Charte.OR)
-	_t(bandeau, 64, 128, str(MOTS.get(genre, "")).to_upper(), 120, Charte.OR, 700, 640).name = "DebutMoment"
+	_t(bandeau, 64, 128, str(MOTS.get(genre, "")).to_upper(), 120, Charte.OR, 700, 620).name = "DebutMoment"
 	var quand := ""
 	if not m.is_empty():
 		quand = "%de minute" % int(m.minute) if int(m.minute) >= 0 and genre == 3 else "S%d" % (int(m.semaine) + 1)
-	_t(bandeau, 68, 178, quand, 32, Charte.IVOIRE_2, 600, 640).name = "DebutQuand"
+	_t(bandeau, 68, 178, quand, 32, Charte.IVOIRE_2, 600, 620).name = "DebutQuand"
 	# Nom du jeune et ce qu'on sait de lui.
-	var joueur: Dictionary = Commune.trouver(app, id, "squad")
+	# Commune.trouver rend {joueur, source} : effectif, puis centre (un Espoir appelé puis reparti reste lisible).
+	var trouve := Commune.trouver(app, id)
+	var joueur: Dictionary = trouve.get("joueur", {}) if trouve.get("joueur") is Dictionary else {}
 	var x := 700.0
-	_t(bandeau, x, 56, str(Parcours.MOMENTS.get(genre, "")).to_upper(), 26, Charte.OR, 600, 640)
-	_t(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, Charte.IVOIRE, 600, 900).name = "DebutNom"
+	_t(bandeau, x, 56, str(Parcours.MOMENTS.get(genre, "")).to_upper(), 26, Charte.OR, 600, 540)
+	_t(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, Charte.IVOIRE, 600, 540).name = "DebutNom"
 	var details: Array[String] = []
 	var poste := str(mail.get("debut", {}).get("poste", ""))
 	if poste != "": details.append(poste)
 	var age := str(int(float(mail.get("debut", {}).get("age", 0)))) if str(mail.get("debut", {}).get("age", "")) != "" else ""
 	if age != "": details.append("%s ans" % age)
 	details.append("Académie" if id.begins_with("academy-") or id.begins_with("youth-") else "Formé au club")
-	_t(bandeau, x, 176, " · ".join(details), 28, Charte.IVOIRE_2, 500, 900)
+	_t(bandeau, x, 176, " · ".join(details), 28, Charte.IVOIRE_2, 500, 540)
 	# Score du match, de notre point de vue.
 	if not m.is_empty():
-		var sx := 1150.0
+		var sx := 1280.0
 		var nous := str(app.model.get("club", {}).get("name", ""))
 		var eux := Kit.club_name(app, m.adversaire, "")
-		_t(bandeau, sx, 84, nous, 36, Charte.VERT_CLAIR, 600, 420)
-		_t(bandeau, sx + 560.0, 90, str(m.pour), 68, Charte.IVOIRE, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutPour"
-		_t(bandeau, sx, 162, eux, 36, Charte.IVOIRE_2, 600, 420)
-		_t(bandeau, sx + 560.0, 168, str(m.contre), 68, Charte.IVOIRE_2, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutContre"
-	# Niveau : de l'arrivée au moment, en lettres.
+		_t(bandeau, sx, 84, nous, 36, Charte.VERT_CLAIR, 600, 330).name = "DebutClubNous"
+		_t(bandeau, sx + 520.0, 90, str(m.pour), 68, Charte.IVOIRE, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutPour"
+		_t(bandeau, sx, 162, eux, 36, Charte.IVOIRE_2, 600, 330).name = "DebutClubEux"
+		_t(bandeau, sx + 520.0, 168, str(m.contre), 68, Charte.IVOIRE_2, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutContre"
+	# Niveau, en lettres : de l'arrivée à aujourd'hui (la même note que sur la fiche).
 	var nx := largeur - 330.0
 	_t(bandeau, nx + 150.0, 56, "NIVEAU", 26, Charte.IVOIRE_2, 600, 300, HORIZONTAL_ALIGNMENT_CENTER)
 	var etapes: Array = []
 	var venue := Parcours.arrivee(app, id)
 	if not joueur.is_empty():
 		if not venue.is_empty() and int(venue.niveau) >= 0: etapes.append(Notation.lettre_passee(app.model, joueur, venue.niveau, true))
-		if not m.is_empty() and int(m.niveau) >= 0: etapes.append(Notation.lettre_passee(app.model, joueur, m.niveau, true))
+		etapes.append(Notation.lettre_niveau(app.model, joueur, true))
 	var retenues: Array = []
 	for l: Dictionary in etapes:
 		if int(l.get("bas", -1)) < 0: continue
@@ -103,8 +105,10 @@ static func construire(page: Control, app: Control, message: Dictionary, zone: R
 	bouton.flat = true
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	bouton.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
-	bouton.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	# Retour visuel au survol et à la pression : voile crème de la charte (survol 6 %), sans bulle ni son.
+	var survol := C.box(Color(Charte.IVOIRE, 0.06), Color.TRANSPARENT, maxi(3, C.px(24)), 0)
+	bouton.add_theme_stylebox_override("hover", survol)
+	bouton.add_theme_stylebox_override("pressed", C.box(Color(Charte.IVOIRE, 0.1), Color.TRANSPARENT, maxi(3, C.px(24)), 0))
 	var focus := C.box(Color.TRANSPARENT, Charte.OR, maxi(3, C.px(24)), 0)
 	focus.set_border_width_all(2)
 	bouton.add_theme_stylebox_override("focus", focus)

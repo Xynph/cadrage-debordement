@@ -24,7 +24,7 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
     run(`for(const id of [${JSON.stringify(jeune)},${JSON.stringify(autre)}]){const p=S.clubs[S.club].players.find(p=>String(p.id)===id);p.trainingOrigin={clubId:S.club};}
       S.matchNotes=S.matchNotes||{};'' `);
     const match = (initial, score, essais, minute) => run(`(()=>{
-      const l={pair:[S.club,S.club===0?1:0],score:${JSON.stringify(score)},sheets:[{initial:${JSON.stringify(initial)}},{initial:[]}]};
+      const l={pair:[S.club,S.club===0?1:0],score:${JSON.stringify(score)},sheets:[{initial:${JSON.stringify(initial.slice(0, 15))},bench:${JSON.stringify(initial.slice(15))},nominated:${JSON.stringify(initial)}},{initial:[]}]};
       const notes={joueurs:${JSON.stringify(Object.fromEntries(essais.map(id => [id, { essais: 1 }])))}};
       const journal=${JSON.stringify(essais.map(id => ({ min: minute, scene: { kind: 'try', team: 0, actor: id } })))};
       const vierges=new Set(${JSON.stringify(initial)}.map(String));
@@ -107,8 +107,10 @@ test('Débuts d’un jeune : un vrai match joué (feuille du manager, fin de mat
       model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
     }
     const d = json('S.memoireJoueurs.debuts');
-    assert.ok(d.length >= 15, 'convocations de la feuille du premier match officiel : ' + d.length);
-    assert.ok(d.some(x => x[1] === 2), 'titularisations');
+    // Vraie feuille du moteur : `initial` = le XV, remplaçants dans `bench`, les 23 dans `nominated`. Les 23 sont convoqués,
+    // seuls les 15 de départ sont titularisés (aucun remplaçant exclu du journal).
+    assert.equal(d.filter(x => x[1] === 1).length, 23, 'les 23 de la feuille sont convoqués, remplaçants compris');
+    assert.equal(d.filter(x => x[1] === 2).length, 15, 'les 15 de départ sont titulaires');
     assert.ok(d.every(x => x[9] === json('S.club')), 'club du manager');
     assert.equal(json('nativeSystems.domain("memoireJoueurs").project().debuts').length, d.length);
     assert.equal(run("nativeSystems.domain('memoireJoueurs').validate(S)"), true);

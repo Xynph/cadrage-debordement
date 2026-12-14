@@ -110,7 +110,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var detailed := Commune.valeurs(player,source)
 	_barre(page,app,player,source)
 	_bandeau(page,app,player,source)
-	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"]] if source=="academy" else [[0,"Vue d’ensemble"]])
+	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"],[7,"Parcours"]] if source=="academy" else [[0,"Vue d’ensemble"]])
 	var active:=int(app.management_ui.get("immersive_player_tab",0))
 	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
 	for k in onglets.size():
@@ -147,7 +147,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_development(D.panel(page,Rect2(0,top,1670,560),"DÉVELOPPEMENT ET PROGRESSION","school","","PlayerDevelopmentCard"),app,player,source)
 			var poste := BanqueImages.poste(str(player.get("pos", "")))
 			D.photo(page,poste if not poste.is_empty() else "academy-player",Rect2(1686,top,562,560))
-		7 when source=="squad":
+		7 when source=="squad" or source=="academy":
 			FicheParcours.construire(page,app,player,top)
 		5:
 			_contexts(D.panel(page,Rect2(0,top,1498,806),"LE JOUEUR DANS LE GROUPE","people","","FullPlayerContexts"),app,player)

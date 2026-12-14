@@ -4,8 +4,10 @@ extends SceneTree
 ## fiche du jeune (rail de la saison avec les premières, tuiles) et lit le courrier. À 1280×720 et 1920×1080.
 ## CD_DEBUTS_CAPTURES=<dossier> (hors --headless) : captures.
 const Flow = preload("helpers/contextual_flow.gd")
-const Debut = preload("res://ui/immersive08/reception_debut.gd")
 const Parcours = preload("res://ui/immersive08/fiche_parcours.gd")
+const Commune = preload("res://ui/immersive08/fiche_commune.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -67,6 +69,16 @@ func run() -> void:
 		check(mot != null and mot.text == "ESSAI", cle + " : le dernier moment est l'essai")
 		check(found("DebutNom") != null and str((found("DebutNom") as Label).text).length() > 2, cle + " : nom du jeune")
 		check(found("DebutPour") != null and (found("DebutPour") as Label).text == "17" and (found("DebutContre") as Label).text == "10", cle + " : score 17-10")
+		var fiche_joueur: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
+		check(not fiche_joueur.is_empty() and (found("DebutNom") as Label).text == str(fiche_joueur.get("name", "?")), cle + " : le nom du jeune (pas un titre de moment)")
+		for ennemi: String in ["DebutClubNous", "DebutClubEux", "DebutPour", "DebutContre"]:
+			var autre := found(ennemi) as Label
+			check(autre != null and not autre.get_global_rect().intersects((found("DebutNom") as Label).get_global_rect()), cle + " : « %s » ne chevauche pas le nom" % ennemi)
+		var dernier: Control = null
+		for k in 3:
+			var p := found("DebutNiveau%d" % k)
+			if p != null: dernier = p
+		check(dernier != null and str(dernier.get_meta("lettre", "")) == Notation.texte_note(Notation.lettre_niveau(app.model, fiche_joueur, true)), cle + " : Niveau du bandeau = Niveau de la fiche")
 		for etiquette: Label in bandeau.find_children("*", "Label", true, false):
 			check(etiquette.tooltip_text.is_empty(), cle + " : aucune infobulle (%s)" % etiquette.text)
 			check(etiquette.get_theme_font_size("font_size") >= 11, cle + " : texte ≥ 11 px (%s)" % etiquette.text)
@@ -89,10 +101,31 @@ func run() -> void:
 		# Lu : le bandeau a disparu en revenant au Courrier.
 		app._navigate("Réception")
 		await settle(20)
-		check(found("InboxDebutBandeau") == null or Debut.courrier(app.call("_messages") if false else [], {}).is_empty(), cle + " : courrier lu")
+		check(found("DebutMoment") == null or (found("DebutMoment") as Label).text != "ESSAI", cle + " : courrier de l'essai lu, le bandeau passe au moment suivant non lu")
 		# Rendre le courrier non lu pour la taille suivante.
-		var etat: Dictionary = app.management_ui.get("reception", {})
-		if etat.has("marks"): etat.marks.clear()
+		Reception._state(app).marks.clear()
+	# Espoir appelé puis reparti au centre : plus dans l'effectif, mais le bandeau garde son nom et son Niveau, et le clic
+	# ouvre sa fiche du centre sur l'onglet Parcours.
+	var p_espoir: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
+	app.model.squad = app.model.squad.filter(func(x: Variant) -> bool: return str(x.get("id", "")) != joueur)
+	if not app.model.has("decisions"): app.model.decisions = {}
+	if not app.model.decisions.has("development"): app.model.decisions.development = {}
+	var centre: Array = app.model.decisions.development.get("academy", [])
+	centre.append(p_espoir)
+	app.model.decisions.development.academy = centre
+	Reception._state(app).marks.clear()
+	app._navigate("Réception")
+	await settle(20)
+	var b2 := found("InboxDebutBandeau")
+	check(b2 != null, "Espoir reparti : le bandeau reste")
+	if b2 != null:
+		check((found("DebutNom") as Label).text == str(p_espoir.get("name", "?")), "Espoir reparti : son nom")
+		check(found("DebutNiveau0") != null, "Espoir reparti : son Niveau en lettres")
+		(found("InboxDebutOuvrir") as Button).pressed.emit()
+		await settle(30)
+		check(int(app.management_ui.get("immersive_player_tab", -1)) == Parcours.ONGLET, "Espoir reparti : la fiche du centre s'ouvre sur Parcours")
+		check(found("FullPlayerTab7") != null and found("PlayerParcoursRail") != null, "Espoir reparti : onglet et rail Parcours")
+		check(str(app.management_ui.get("fiche_joueur", {}).get("source", "")) == "academy", "Espoir reparti : fiche du centre")
 	finish()
 
 func finish() -> void:

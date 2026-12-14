@@ -260,12 +260,19 @@ function factory(){
   const o=p.trainingOrigin;
   return !!p.espoirLoan||/^(academy|youth)-/.test(String(p.id))||o?.clubId===s.club||(Array.isArray(o?.history)&&o.history.some(h=>h?.club===s.club&&h?.phase==='academy'));
  }
+ // Les 23 joueurs de la feuille d'un match (convoqués), XV de départ puis remplaçants.
+ function feuille23(sh){
+  const noms=Array.isArray(sh?.nominated)&&sh.nominated.length?sh.nominated:[...(sh?.initial||[]),...(sh?.bench||[])];
+  return noms.filter(x=>x!=null).map(String);
+ }
  function noterDebuts(s,l,notes,cote,vierges,journal){
   if(ancienDebuts()||ancien()||!actif(s)||!l?.sheets?.[cote]||!(vierges instanceof Set))return false;
   const m=assurer(s),sh=l.sheets[cote],w=semaine(s),adv=Number.isSafeInteger(l.pair?.[1-cote])?l.pair[1-cote]:null;
   const pour=Number(l.score?.[cote])|0,contre=Number(l.score?.[1-cote])|0;
   if(adv===null)return false;
-  const a23=(sh.initial||[]).filter(x=>x!=null).map(String),a15=new Set((sh.initial||[]).slice(0,15).filter(x=>x!=null).map(String));
+  // Feuille du match : `initial` ne porte que le XV de départ ; les 8 remplaçants sont dans `bench` (qui se vide au fil des
+  // changements) et tous les 23 dans `nominated`, figés au coup d'envoi.
+  const a23=[...new Set(feuille23(sh))],a15=new Set((sh.initial||[]).slice(0,15).filter(x=>x!=null).map(String));
   const ids=new Map(groupe(s).map(p=>[String(p.id),p]));
   const deja=m.debuts||[];
   const connus=new Set(deja.filter(d=>d[9]===s.club).map(d=>d[0]+':'+d[1]));
@@ -394,6 +401,6 @@ function factory(){
   Object.assign(wrapped,original);wrapped.__memoireJoueurs=true;advanceSeason=wrapped;
   return true;
  }
- return {project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile,noterDebuts};
+ return {feuille23,project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile,noterDebuts,feuille23};
 }
 module.exports={files,commands,factory};

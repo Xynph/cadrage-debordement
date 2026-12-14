@@ -398,7 +398,7 @@ function factory(){
   const reg=ligue?(st.reg[ligue]||(st.reg[ligue]={})):null;
   // Débuts d'un jeune (memoire-joueurs.cjs, noterDebuts) : joueurs de la feuille du club sans aucun match officiel avant celui-ci.
   let vierges=null;
-  if(user>=0){vierges=new Set();for(const id of l.sheets?.[user]?.initial||[])if(id!=null&&!(st.joueurs[String(id)]?.s?.[0]>0)&&!(st.passees?.[String(id)]?.length))vierges.add(String(id));}
+  if(user>=0){vierges=new Set();for(const id of (typeof nativeSystems!=='undefined'?nativeSystems.domain('memoireJoueurs')?.feuille23?.(l.sheets?.[user]):null)||[])if(id!=null&&!(st.joueurs[String(id)]?.s?.[0]>0)&&!(st.passees?.[String(id)]?.length))vierges.add(String(id));}
   for(const [id,n] of Object.entries(r.joueurs)){
    if(n.minutes<=0)continue;
    const note10=Math.round(n.note*10),hdm=r.hommeDuMatch===id?1:0;
