@@ -159,7 +159,8 @@ func controler_motifs() -> void:
 		Prospect._profile(profil, {"club": "Toulouse", "reason": m[0]}, "interclub")
 		var textes: Array = []
 		for l: Node in profil.find_children("*", "Label", true, false): textes.append((l as Label).text)
-		verifier(textes.has(str(m[1])) and not textes.has(str(m[0])), "motif « %s » : le dossier montre %s" % [str(m[0]).left(40), textes])
+		# Motif déjà court : l'étiquette peut être le texte du moteur lui-même ; sinon la phrase du moteur ne s'affiche pas.
+		verifier(textes.has(str(m[1])) and (str(m[1]) == str(m[0]) or not textes.has(str(m[0]))), "motif « %s » : le dossier montre %s" % [str(m[0]).left(40), textes])
 		profil.free()
 	# Fin de contrat sans la date du pré-contrat : jamais la phrase du moteur.
 	var profil_fin := VBoxContainer.new()
