@@ -164,7 +164,10 @@ static func _profile(parent: Container, person: Dictionary, source: String) -> v
 		if origin.get("season") != null: parent.add_child(G.wrap("Origine en saison %s · disponible depuis la saison %s" % [G.season_label(origin.season), G.season_label(origin.get("availableSince", "—"))], 14))
 		if person.has("matchingSlots"): parent.add_child(G.wrap("%d besoin(s) du club compatible(s) avec ce profil." % person.matchingSlots.size(), 14))
 	var reason := str(person.get("reason", ""))
-	if not reason.is_empty(): parent.add_child(G.wrap(Copy.notice("interclub" if source == "interclub" else "scouting", reason), 14, G.ALERT))
+	# Fin de contrat : le moteur donne une phrase, le dossier n'en montre que l'étiquette (échéance et date du pré-contrat).
+	var date_precontrat := reason.get_slice(" à partir du ", 1) if reason.begins_with("Son contrat s’achève cette saison") else ""
+	if not date_precontrat.is_empty(): parent.add_child(G.section("Contrat", "Fin cette saison · pré-contrat dès le " + date_precontrat))
+	elif not reason.is_empty(): parent.add_child(G.wrap(Copy.notice("interclub" if source == "interclub" else "scouting", reason), 14, G.ALERT))
 
 static func _observation(parent: Container, person: Dictionary) -> void:
 	parent.add_child(G.section("Observation", Sort.report_label(person)))

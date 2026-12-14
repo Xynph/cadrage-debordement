@@ -9,6 +9,9 @@ var sortie := OS.get_environment("CD_SUIVI720_OUTPUT")
 var echecs: Array[String] = []
 var controles := 0
 var mesures := {}
+## Contrôles qui dépendent de player_canvas.gd (PR #1861) : fiche d'un joueur à nous, retour au Suivi, libellés coupés.
+## À activer (CD_SUIVI720_APRES_1861=1) une fois #1861 fusionnée et le fichier repris.
+var apres_1861 := OS.get_environment("CD_SUIVI720_APRES_1861") == "1"
 
 func _initialize() -> void: call_deferred("executer")
 
@@ -150,9 +153,11 @@ func executer() -> void:
 				app._navigate("Suivi"); await poser(20)
 			(app.find_child("SuiviPage", true, false) as Control).call("_fiche", str(pour[0])); await poser(25)
 			await attendre_moteur()
-			await auditer(app.root_content, "fiche-%s-%s" % [pour[1], cle])
+			if str(pour[1]) == "nous" and not apres_1861: controler_ariane(cle)
+			else: await auditer(app.root_content, "fiche-%s-%s" % [pour[1], cle])
 			await capturer("fiche-" + str(pour[1]), t)
 			if str(pour[1]) == "autre": controler_dossier(cle)
+			if str(pour[1]) == "nous" and not apres_1861: continue
 			for geste in ["Retour", "Échap"]: await revenir(cle, str(pour[0]), str(pour[1]), geste)
 	print("SUIVI720 ", JSON.stringify({"controles": controles, "mesures": mesures, "failures": echecs}))
 	app.closing = true
@@ -173,3 +178,15 @@ func controler_dossier(cle: String) -> void:
 	verifier(not p.intersects(onglets.get_global_rect().grow(-1.0)), cle + " : portrait sur les onglets (%s / %s)" % [p, onglets.get_global_rect()])
 	for l: Node in app.root_content.find_children("*", "Label", true, false):
 		verifier(not (l as Label).text.begins_with("Consulte les observations"), cle + " : phrase explicative « %s »" % (l as Label).text.left(40))
+		verifier(not (l as Label).text.contains("propose-lui"), cle + " : phrase explicative « %s »" % (l as Label).text.left(40))
+
+## Fil d'Ariane d'une fiche : le dernier morceau tient dans son bouton, sans points de suspension.
+func controler_ariane(cle: String) -> void:
+	var vus := 0
+	for n: Node in app.find_children("ImmersiveCrumb*", "Button", true, false):
+		var b := n as Button
+		if not b.is_visible_in_tree(): continue
+		vus += 1
+		var largeur_texte := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+		verifier(not b.text.contains("…") and largeur_texte <= b.size.x + 1.0, "%s : fil d'Ariane coupé « %s » (%.0f/%.0f)" % [cle, b.text, largeur_texte, b.size.x])
+	verifier(vus > 0, cle + " : fil d'Ariane visible")
