@@ -419,7 +419,6 @@ static func _briefing(app: Control, p: Panel, data: Dictionary, qui: Dictionary,
 		if b.evidence is Dictionary:
 			var lecture := _texte(p, x, y + 24, GAUCHE - MARGE - x - 220.0, "%s · avants %+d · passe/vitesse %+d · danger %+d" % [affiche, int(b.evidence.pack), int(b.evidence.backs), int(b.evidence.danger)], 20, Charte.IVOIRE_2)
 			lecture.name = "SemaineBriefingLecture"
-			lecture.tooltip_text = "Lecture du staff : nos avants face aux leurs, nos arrières face aux leurs, leur vitesse face à nos plaquages"
 			lecture.mouse_filter = Control.MOUSE_FILTER_STOP
 		_lien(p, GAUCHE - MARGE, y + 24, "Dossier adverse →", "SemaineDossier", liens.dossier)
 	else:

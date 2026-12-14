@@ -232,11 +232,17 @@ func _run() -> void:
 		await _bench()
 		_clocks()
 	var pid: int = app.bridge.child_pid
+	var stop_ms := Time.get_ticks_msec()
 	app.bridge.stop()
-	deadline = Time.get_ticks_msec() + 2500
-	while app.bridge.child_pid > 0 and Time.get_ticks_msec() < deadline: await process_frame
+	# Contrat d'arrêt du pont (engine_bridge.gd) : le moteur écrit d'abord la décision en attente (≈ 2,5 s après un gros
+	# import), répond, puis sort seul ; le pont ne le tue qu'au bout de STOP_GRACE_MS. Même attente que la fermeture du jeu.
+	while app.bridge.child_pid > 0 and Time.get_ticks_msec() - stop_ms < NativeEngineBridge.STOP_GRACE_MS + 300: await process_frame
+	var released_ms := Time.get_ticks_msec()
+	# Le pont tue le moteur à l'échéance (20 s sans réponse, ou réponse + STOP_AFTER_REPLY_MS sans sortie) : parti seul = libéré avant elle.
+	var left_alone: bool = released_ms < app.bridge._stop_deadline_ms
+	print("Fermeture du moteur : %d ms (parti seul : %s)" % [released_ms - stop_ms, left_alone])
 	# Sous Unix, interroger un enfant déjà récolté fait journaliser une ERREUR au moteur : on lit /proc.
 	var worker_gone: bool = not DirAccess.dir_exists_absolute("/proc/%d" % pid) if OS.has_feature("linux") else not OS.is_process_running(pid)
-	_check(app.bridge.child_pid <= 0 and worker_gone, "Owned worker closes")
+	_check(app.bridge.child_pid <= 0 and worker_gone and left_alone, "Owned worker closes")
 	print(JSON.stringify({"checks":checks,"failures":failures,"passed":failures.is_empty()}))
 	quit(0 if failures.is_empty() else 1)

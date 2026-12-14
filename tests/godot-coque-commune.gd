@@ -10,8 +10,8 @@ extends SceneTree
 const Flow = preload("helpers/contextual_flow.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
-const ORDRE := ["Bureau", "Réception", "Effectif", "Tactique", "Recrutement", "Club", "Finances", "Compétitions", "Formation"]
-const DESTINATIONS := {"Bureau":"Bureau", "Réception":"Réception", "Effectif":"Effectif", "Tactique":"Composition", "Recrutement":"Recrutement",
+const ORDRE := ["Bureau", "Réception", "Effectif", "Tactique", "Recrutement", "Suivi", "Club", "Finances", "Compétitions", "Formation"]
+const DESTINATIONS := {"Bureau":"Bureau", "Réception":"Réception", "Effectif":"Effectif", "Tactique":"Composition", "Recrutement":"Recrutement", "Suivi":"Suivi",
 	"Club":"Club", "Finances":"Finances", "Compétitions":"Classements", "Formation":"Formation", "Sélections":"Sélections"}
 var app: Control
 var failures: Array[String] = []

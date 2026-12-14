@@ -3,6 +3,10 @@ extends "res://ui/immersive08/squad_entete.gd"
 
 # ---------------------------------------------------------------- lignes
 
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
+## Largeur (unités) de l'étoile de suivi, à gauche du portrait ; comprise dans le retrait du nom (RETRAIT_NOM).
+const ETOILE_NOM := 36.0
+
 ## Niveau à l'étroit (réglé par le tableau, en unités) : tendance affinée, puis lettre et tendance reculées vers la gauche.
 var _niveau_rogne := 0.0
 var _niveau_recul := 0.0
@@ -262,6 +266,9 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(portrait)
 	D.place(portrait, Rect2(xn - 80, (h - 30) / 2.0, 31, 30))
+	# Étoile de suivi, en tête de ligne (Button enfant : un clic dessus ne rouvre pas la fiche) ; sans id, pas d'étoile.
+	if not id.is_empty():
+		EtoileSuivi.poser(app, row, id, str(player.get("name", "")), "a_vendre", Rect2(xn - 80 - ETOILE_NOM, 0, ETOILE_NOM, h))
 	var faits: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
 	var code := str(faits.get("flagCode", "")) if faits.get("flagCode") is String else ""
 	var drapeau := Identity.flag_texture(code)
@@ -350,6 +357,9 @@ func _selectionner(id: String) -> void:
 
 func _row_key(event: InputEvent, current: Button) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed: return
+	if EtoileSuivi.touche_y(app, event, current, "a_vendre"):
+		get_viewport().set_input_as_handled()
+		return
 	if event.keycode == KEY_SPACE and event.shift_pressed:
 		get_viewport().set_input_as_handled()
 		_basculer_comparaison(str(current.get_meta("player_id", "")))

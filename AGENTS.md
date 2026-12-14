@@ -42,6 +42,22 @@
   Main rouge : le corriger avant toute autre fusion.
 - Expliquer chaque phase en une phrase, rendre le résultat, le lien de PR et
   la prochaine étape. Messages courts.
+- **Un chantier par conversation** (règle de base de Léo, 14/12/2026) : chaque
+  chantier part dans sa propre conversation ; les corrections demandées par la
+  relecture restent dans la même.
+- **Fin de conversation** (règle de base de Léo, rappelée le 14/12/2026) : une
+  conversation ou un agent qui a fini son travail supprime ses propres fichiers
+  et dossiers devenus inutiles (worktrees fusionnés ou propres et poussés,
+  dossiers jetables, films, captures de travail), rend son rapport, puis
+  s'archive. Seulement ce qu'il a créé, jamais un travail non poussé. S'il ne peut
+  pas s'archiver lui-même, il l'écrit dans son rapport et la direction l'archive.
+- **Propositions visuelles à l'allure du jeu** (règle de base de Léo, 14/12/2026 :
+  « des images du jeu, ou alors des esquisses qui iront bien avec le jeu ») :
+  toute proposition montrée à Léo a l'allure du jeu. De préférence une capture du
+  vrai écran dans Godot avec la proposition ; une esquisse (HTML compris) n'est
+  permise que si elle part de l'écran actuel et reprend ses couleurs, polices,
+  menus et composants (`charte.gd`) au point de s'y fondre. Jamais de page au
+  style web générique.
 - **Réponses à Léo : courtes et côté jeu** (consigne permanente du 17/11/2026) :
   dire ce qui change à l'écran ou dans la partie, ce qui marche, ce qui reste à
   voir. Pas de noms de fichiers, fonctions, commits, runs ni chiffres de tests

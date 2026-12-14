@@ -109,6 +109,15 @@ var _next_line := Label.new()
 var _halt_carre := Panel.new()
 var _lien_calendrier := Button.new()
 var _lien_reception := Button.new()
+## Arrêt « Effectif au 1er juillet » (effectif_juillet_corps.gd) : corps à la place du fil, « Plus tard » à la place de « Fermer ».
+var _lien_juillet := Button.new()
+var _fil_corps: Control
+var _corps_juillet := VBoxContainer.new()
+var _juillet := false
+## Palier de l'alerte « Effectif au 1er juillet » réellement montrée à l'arrivée (fenêtre ouverte) : confirmé au moteur à l'appui suivant
+## sur Continuer (stops.alerteVue) ; -1 sinon. Une fenêtre fermée pendant l'avance ne la compte jamais.
+var alerte_vue_palier := -1
+var _affiche_pied: Control
 var _halt_texte := Label.new()
 var _halt_touche := Label.new()
 var _nouveaux := PanelContainer.new()
@@ -173,7 +182,13 @@ func _ready() -> void:
 	_pile.add_child(_tete())
 	_pile.add_child(_semaine())
 	_pile.add_child(_motif())
-	_pile.add_child(_fil())
+	_fil_corps = _fil()
+	_pile.add_child(_fil_corps)
+	_corps_juillet.name = "ContinueProgressJuillet"
+	_corps_juillet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_corps_juillet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corps_juillet.hide()
+	_pile.add_child(_corps_juillet)
 	_pile.add_child(_pied())
 	_closing.one_shot = true
 	add_child(_closing)
@@ -268,6 +283,23 @@ func _pied() -> Control:
 	pied.name = "ContinueProgressFooter"
 	pied.add_theme_constant_override("separation", 12)
 	pied.add_child(_bouton_arret())
+	_lien_juillet.name = "ContinueProgressJuilletLink"
+	_lien_juillet.text = "Après le 1er juillet →"
+	_lien_juillet.custom_minimum_size = Vector2(0, 40)
+	_lien_juillet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_lien_juillet.focus_mode = Control.FOCUS_ALL
+	_lien_juillet.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_lien_juillet.add_theme_font_override("font", Charte.TITRE_GRAS)
+	_lien_juillet.add_theme_font_size_override("font_size", 18)
+	# Action principale de l'arrêt (maquette A') : le seul aplat doré de la fenêtre, texte sombre.
+	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: _lien_juillet.add_theme_color_override(k, Charte.PANNEAU)
+	_lien_juillet.add_theme_stylebox_override("normal", Charte.style_pilule(Charte.OR, Charte.OR, 20, 4))
+	_lien_juillet.add_theme_stylebox_override("hover", Charte.style_pilule(Charte.OR.lightened(0.18), Charte.OR.lightened(0.18), 20, 4))
+	_lien_juillet.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.OR.darkened(0.12), Charte.OR, 20, 4))
+	_lien_juillet.add_theme_stylebox_override("focus", Charte.style_pilule(Charte.OR, Charte.IVOIRE, 20, 4))
+	_lien_juillet.pressed.connect(func() -> void: _ouvrir({"route": "Effectif", "planificateur": 1}))
+	_lien_juillet.hide()
+	pied.add_child(_lien_juillet)
 	for lien: Array in [[_lien_calendrier, "ContinueProgressCalendarLink", "Calendrier →", "Calendrier"], [_lien_reception, "ContinueProgressInboxLink", "Réception →", "Réception"]]:
 		var b: Button = lien[0]
 		b.name = lien[1]
@@ -290,7 +322,8 @@ func _pied() -> Control:
 	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pied.add_child(vide)
-	pied.add_child(_affiche())
+	_affiche_pied = _affiche()
+	pied.add_child(_affiche_pied)
 	_style_label(_range, "", 30, Charte.IVOIRE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_RIGHT)
 	_range.name = "ContinueProgressRange"
 	_range.custom_minimum_size = Vector2(230, 0)
@@ -566,6 +599,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	stop_button.show()
 	close_button.hide()
 	_habiller_bas()
+	_mode_juillet(false)
 	title.text = ""
 	title.hide()
 	# Pendant l'avance : plus de ligne « Arrêt prévu » (choix de Léo, 04/12) ; l'arrêt visé guide seulement la barre du jour.
@@ -647,10 +681,11 @@ func _appui_bas() -> void:
 
 func _habiller_bas() -> void:
 	halt_button.disabled = running and stopping
-	_halt_texte.text = "Arrêter" if running else "Fermer"
+	_halt_texte.text = "Arrêter" if running else ("Plus tard" if _juillet else "Fermer")
 	_halt_texte.add_theme_color_override("font_color", Charte.PERTE if running else Charte.IVOIRE)
 	_halt_carre.visible = running
-	_halt_touche.visible = running
+	_halt_touche.text = "Espace" if running else "Échap"
+	_halt_touche.visible = running or _juillet
 	var trait_c: Color = Charte.PERTE if running else Charte.IVOIRE_3
 	halt_button.add_theme_stylebox_override("normal", Charte.style_pilule(RIEN, trait_c))
 	for etat: String in ["hover", "pressed"]: halt_button.add_theme_stylebox_override(etat, Charte.style_pilule(Color(trait_c, 0.16), trait_c))
@@ -701,6 +736,7 @@ func _ouvrir(cible: Dictionary) -> void:
 
 ## Fin de l'avance : motif d'arrêt (libellé, détail), puis effacement. `model` : modèle rendu à l'arrêt (courriers).
 func finish(info: Dictionary, model: Dictionary = {}) -> void:
+	alerte_vue_palier = -1
 	running = false
 	stopping = false
 	_verdict_on = true
@@ -729,6 +765,9 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null and not motif_du_club else ""
 	detail.visible = not detail.text.is_empty() and not motif_en_liste
 	title.visible = not motif_en_liste and not motif_du_club
+	var projection: Variant = stop.get("projection")
+	var juillet := str(stop.get("type", "")) == "effectif_juillet" and projection is Dictionary and not motif_du_club
+	_mode_juillet(juillet, projection as Dictionary if juillet else {})
 	_rebuild_messages()
 	for id: String in _courriers.keys(): _deja_montres[id] = true
 	_montres_jour = jour
@@ -752,7 +791,39 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	modulate.a = 1.0
 	_layout()
 	call_deferred("_layout")
+	# Arrêt de l'effectif : la fenêtre reste jusqu'à « Plus tard » (focus d'ouverture), « Après le 1er juillet → » ou la croix.
+	if _juillet:
+		alerte_vue_palier = int(stop.get("palier", -1))
+		halt_button.grab_focus.call_deferred()
+		return
 	_closing.start(VERDICT_SECONDS if _motion else VERDICT_SECONDS + 0.6)
+
+
+## Arrêt « Effectif au 1er juillet » : le corps de la maquette A' remplace le fil ; au pied « Plus tard » (Échap), puis
+## « Après le 1er juillet → », « Calendrier → » et la croix (ordre du clavier et de la manette) ; plus de lien Réception.
+func _mode_juillet(actif: bool, projection: Dictionary = {}) -> void:
+	_juillet = actif
+	for enfant: Node in _corps_juillet.get_children():
+		_corps_juillet.remove_child(enfant)
+		enfant.queue_free()
+	_corps_juillet.visible = actif
+	_fil_corps.visible = not actif
+	_lien_juillet.visible = actif
+	_lien_reception.visible = not actif
+	_affiche_pied.visible = not actif
+	# Le total « 36 → 31 » est en grand dans le corps : pas de second « 36 → 31 joueurs » sous le motif.
+	if actif: detail.visible = false
+	if actif:
+		_corps_juillet.add_child(load("res://ui/effectif_juillet_corps.gd").construire(projection, _model))
+		var chaine: Array[Control] = [halt_button, _lien_juillet, _lien_calendrier, close_button]
+		for i in chaine.size():
+			var suivant: Control = chaine[(i + 1) % chaine.size()]
+			var precedent: Control = chaine[(i + chaine.size() - 1) % chaine.size()]
+			chaine[i].focus_next = chaine[i].get_path_to(suivant)
+			chaine[i].focus_previous = chaine[i].get_path_to(precedent)
+			chaine[i].focus_neighbor_right = chaine[i].get_path_to(suivant)
+			chaine[i].focus_neighbor_left = chaine[i].get_path_to(precedent)
+	_habiller_bas()
 
 
 func dismiss() -> void:

@@ -1,6 +1,6 @@
 ---
 name: direction-artistique
-description: "Directeur artistique du studio Rugby Legacy 27. À utiliser pour rendre le jeu beau, revoir un écran, proposer des visuels ou des maquettes, fixer une charte, des couleurs, une typographie, ou l'habillage du match. Méthode : veille, capture de l'existant, trois propositions HTML, avis tranché, validation de Léo, jetons Godot, vérification par capture."
+description: "Directeur artistique du studio Rugby Legacy 27. À utiliser pour rendre le jeu beau, revoir un écran, proposer des visuels (à l'allure du jeu, jamais de style web générique), fixer une charte, des couleurs, une typographie, ou l'habillage du match. Méthode : veille, capture de l'existant, trois propositions à l'allure du jeu, avis tranché, validation de Léo, jetons Godot, vérification par capture."
 ---
 
 # Direction artistique (DA de studio)
@@ -28,10 +28,12 @@ et de proposition** avec Léo. Historique des critères de réception :
    `CD_GODOT_QA_CAPTURES`, étapes `02-creation`, `06-fiche`, `08-candidats-720p`,
    `09-entrainement`…) et `native/godot/qa_runner.gd`. Nommer ce qui fonctionne
    et ce qui ne fonctionne pas avant de proposer quoi que ce soit.
-3. **Trois propositions vraiment différentes**, en maquettes HTML 1280×720
-   (une classe `.dir-x` sur `.ecran`, mise à l'échelle dans `.cadre`), avec les
-   **vrais visuels du jeu** (atlas joueurs, coach Gabi, lieux du club), jamais
-   de photo de remplissage. Mêmes contenus dans les trois, sinon la comparaison
+3. **Trois propositions vraiment différentes**, **à l'allure du jeu** (règle de
+   base de Léo, 14/12/2026) : de préférence une capture du vrai écran dans Godot
+   (vrais composants et jetons de `charte.gd`, vrais menus) ; une esquisse, HTML compris, seulement si elle part de l'écran
+   actuel et reprend ses couleurs, polices, menus et composants au point de s'y
+   fondre, jamais une page au style web générique. Avec les **vrais visuels du jeu**
+   (atlas joueurs, coach Gabi, lieux du club), jamais de photo de remplissage. Mêmes contenus dans les trois, sinon la comparaison
    ne vaut rien. Une proposition = une idée forte, pas un thème de couleur.
 4. **Avis tranché** : recommander une direction, ou un mélange **précis**
    (quoi vient de A, quoi de B, quoi de C). Pas de « ça dépend ». Dire ce qui
@@ -47,14 +49,15 @@ et de proposition** avec Léo. Historique des critères de réception :
 
 ### Sous-agents, modèle et effort
 
-Découper en sous-agents (une direction par agent pour les maquettes, un pour la
+Découper en sous-agents (une direction par agent pour les propositions, un pour la
 veille, un pour les captures). Réglage selon le tableau de `CLAUDE.md` :
 veille, captures, recherche de fichiers, régénération : Sonnet 5.5 `medium` ou
-Haiku ; maquettes et avis de DA : Opus 5.5 `high` ; refonte d'interface ou de
+Haiku ; propositions et avis de DA : Opus 5.5 `high` ; refonte d'interface ou de
 l'habillage du match : Opus 5.5 `high` (Fable 5.2 seulement si `high` ne
 suffit pas). Jamais au-dessus du plafond de la session. **Un seul Godot à la
-fois.** Les maquettes HTML ne lancent pas Godot. Donner à chaque sous-agent
-les jetons ci-dessous (pas de couleur en dur hors jetons, sauf noir/blanc
+fois.** Les captures Godot passent par ce Godot unique, l'une après l'autre ; une esquisse HTML ne le lance pas. Donner à chaque sous-agent
+les jetons et polices de `native/godot/ui/charte.gd` (pas les palettes
+« historiques » du 19/11 plus bas ; pas de couleur en dur hors jetons, sauf noir/blanc
 transparents pour voiles et ombres).
 
 ## Décisions déjà prises par Léo
@@ -81,9 +84,12 @@ C ci-dessous). Tant qu'il n'a pas tranché, ne pas appliquer l'une d'elles au
 code ni les présenter comme décidées. Quand il choisit, consigner ici : la
 direction (ou le mélange exact), la date, les écrans concernés, les rejets.
 
-## Les trois directions proposées (19/11/2026)
+## Les trois directions proposées (19/11/2026) — historique, ne pas utiliser comme jetons
 
-Jetons exacts du socle de maquettes (polices : Barlow Condensed pour les titres,
+Palettes de la revue du 19/11, gardées pour mémoire des trois idées. Les jetons
+à utiliser sont ceux de `native/godot/ui/charte.gd`.
+
+Jetons exacts des trois directions (polices : Barlow Condensed pour les titres,
 DM Sans pour le texte ; à vérifier comme licence et import Godot avant usage).
 
 ### A. « Le Carnet du club » (prolonge la v6 validée)
@@ -127,10 +133,9 @@ réservée aux annotations du coach.
 --accent #8E2633  --v #8FD9A8  --n #E2B45E  --d #E0867B
 ```
 
-Socle de maquettes (feuille `base.css`, atlas joueurs 4×4 `.visage.f0…f15`,
-atlas coach `.gabi.g0…g15`) : à régénérer depuis les assets du jeu si
-absent ; le fichier de la revue du 19/11/2026 est dans la session de Léo, pas
-dans le dépôt.
+Les propositions du 19/11/2026 étaient des maquettes HTML (socle `base.css`,
+atlas joueurs et coach), hors dépôt : toute nouvelle proposition suit la règle
+ci-dessus (allure du jeu, capture de préférence).
 
 ## Principes retenus (veille du 19/11/2026)
 

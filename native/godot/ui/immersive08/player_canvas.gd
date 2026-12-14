@@ -33,6 +33,8 @@ const TempsJeu = preload("res://ui/immersive08/fiche_temps_jeu.gd")
 const Progression = preload("res://ui/immersive08/progression_fiche.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
 const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
 const FicheParcours = preload("res://ui/immersive08/fiche_parcours.gd")
@@ -248,6 +250,21 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
 		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
+	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
+	if not id.is_empty():
+		var suivi := EtoileSuivi.suivi(app,id)
+		var mot_suivi := "★ Suivi" if suivi else "☆ Suivre"
+		var droite_suivi := 2248.0 - (reserve if reserve > 0.0 else 24.0)
+		var pastille_suivi := PastilleAction.creer(page,droite_suivi,5,mot_suivi,"","FicheSuivi",Charte.IVOIRE if suivi else Charte.IVOIRE_2,Callable(),false,true,true)
+		var nom_suivi := str(player.get("name",""))
+		pastille_suivi.accessibility_name = ("Retirer du suivi : " if suivi else "Suivre : ") + nom_suivi
+		pastille_suivi.tooltip_text = ""
+		pastille_suivi.disabled = EtoileSuivi.bloquee(app,id)
+		pastille_suivi.set_meta("player_id",id)
+		pastille_suivi.set_meta("suivi",suivi)
+		var categorie_suivi := "a_vendre" if source == "squad" else "cibles"
+		pastille_suivi.pressed.connect(func(): EtoileSuivi.basculer(app,id,categorie_suivi))
+		reserve = 2248.0 - droite_suivi + PastilleAction.largeur(mot_suivi,false) + 28.0
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
@@ -393,7 +410,6 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		var liste := D.text(hero,1640,182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
 		liste.name = "PlayerHeroListeElite"
 		liste.mouse_filter = Control.MOUSE_FILTER_PASS
-		liste.tooltip_text = "Liste élite du XV de France (protocole Fédération-Ligue) : au moins 2 repos sur 8 matchs de club."
 
 ## Panneau du bandeau d'identité (joueur ou staff), portrait à gauche.
 static func cadre_bandeau(page: Control, portrait: Control, id: String) -> Panel:
@@ -504,7 +520,6 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 			bouton.visible = true
 			bouton.disabled = not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"})
 			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
-			bouton.tooltip_text = "Confie une mission d’observation dans Recrutement"
 		card.add_child(bouton)
 		D.place(bouton,Rect2(1120,14,280,36))
 		bouton.custom_minimum_size = Vector2.ZERO
@@ -780,7 +795,6 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
 	var legende := D.text(card,416,182,libelle,20,C.MUTED,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 	legende.name = "FullPlayerNoteMatches"
-	legende.tooltip_text = "Moyenne de la saison en cours sur %d match%s (notes de 1 à 10, 6,5 au coup d’envoi)." % [matchs,"s" if matchs>1 else ""]
 	if matchs>0:
 		var nombre := D.text(card,416,210,"%d match%s" % [matchs,"s" if matchs>1 else ""],20,C.IVORY,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 		nombre.name = "FullPlayerNoteCount"
@@ -921,9 +935,8 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	var sale: Dictionary = player.get("sale",{}) if player.get("sale") is Dictionary else {}
 	var pending: bool = sale.get("pending") is Dictionary
 	var listed := bool(sale.get("listed",false))
-	var blocked := str(sale.get("blocked",""))
 	var status := Sales.status(player)
-	if status.is_empty(): status = "Valeur estimée %s. Il n’est pas proposé aux autres clubs." % G.euros(sale.get("value",0))
+	if status.is_empty(): status = "Valeur estimée %s" % G.euros(sale.get("value",0))
 	D.text(card,24,94,status,28,C.GOLD if pending else C.IVORY,600,width-48).name = "PlayerSaleStatus"
 	# Pré-contrat (calendrier-mutations.cjs, `squad[].preContract`) : approché par un autre club (prolongation à proposer
 	# avant l'échéance) ou parti à la fin de son contrat ; 
@@ -940,7 +953,6 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	var toggle := D.button(card,Rect2(24,162,half,52),Nego.libelle_disponibilite(player),func(): Nego.ouvrir_disponibilite(card.get_parent(),app,player),not listed,"money",false,app.accent,"PlayerSaleToggle")
 	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
-	if toggle.disabled: toggle.tooltip_text = blocked if not blocked.is_empty() else status
 	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
 	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 
@@ -982,7 +994,6 @@ static func _development(card:Panel,app:Control,player:Dictionary,source:String=
 	var control := Academy._option("Focus" + player_id.replace(":", "_"), "Spécialisation", choices, development.get("focus"), func(value):
 		app._command("set_development_focus", {"playerId":record.get("id", player_id), "focus":value}))
 	control.disabled = not development.get("available", false)
-	control.tooltip_text = "Changer d’axe remet à zéro l’expérience partielle non dépensée. Les qualités déjà acquises sont conservées."
 	card.add_child(control)
 	D.place(control,Rect2(24,436,760,48))
 	D.text(card,24,520,str(development.get("reason", "")) if control.disabled else "",19,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerDevelopmentFocusNote"

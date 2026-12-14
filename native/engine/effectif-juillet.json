@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "_doc": "Alerte « Effectif au 1er juillet » (décision de Léo du 14/12/2026, maquette A') : à 6 semaines puis 2 semaines du 1er juillet, « Continuer » s'arrête sur l'effectif tel qu'il sera à la bascule (départs de fin de contrat et de retraite, ventes conclues, arrivées conclues, jeunes du centre prêts) quand un poste est en trou. Tout est lu sur l'état de la carrière ; la seule écriture est la marque `S.alerteEffectif` (paliers vus), posée par le worker quand l'arrêt est montré : l'alerte reste due tant qu'elle n'a pas été vue (autre arrêt le même jour, partie rouverte, « +1 j »), une fois montrée elle ne revient pas (« Plus tard » fait taire jusqu'au rappel). Seuil de poste (valeurs de départ prudentes, à valider par Léo) : un poste est en TROU quand moins de trouSous × titulaires joueurs Confirmés ou Naturels y restent ; JUSTE sous couvertDes × titulaires (deux par maillot, comme les « postes courts » du Planificateur) ; COUVERT au-delà. rappelSeulementSiTrou : le 2e palier ne s'affiche que s'il reste au moins un trou ; le 1er aussi (jamais d'arrêt sans trou).",
+  "paliers": [42, 14],
+  "dateBascule": "07-01",
+  "niveauMin": 3,
+  "ageEspoir": 19,
+  "trouSous": 1,
+  "couvertDes": 2,
+  "maxBandes": 4,
+  "postes": [
+    { "id": "pilier-gauche", "nom": "Pilier gauche", "sigle": "PG", "numeros": [1], "titulaires": 1 },
+    { "id": "talonneur", "nom": "Talonneur", "sigle": "T", "numeros": [2], "titulaires": 1 },
+    { "id": "pilier-droit", "nom": "Pilier droit", "sigle": "PD", "numeros": [3], "titulaires": 1 },
+    { "id": "deuxieme-ligne", "nom": "Deuxième ligne", "sigle": "2L", "numeros": [4, 5], "titulaires": 2 },
+    { "id": "troisieme-ligne", "nom": "3e ligne aile", "sigle": "3L", "numeros": [6, 7], "titulaires": 2 },
+    { "id": "numero-8", "nom": "Numéro 8", "sigle": "N8", "numeros": [8], "titulaires": 1 },
+    { "id": "demi-de-melee", "nom": "Demi de mêlée", "sigle": "DM", "numeros": [9], "titulaires": 1 },
+    { "id": "demi-d-ouverture", "nom": "Demi d’ouverture", "sigle": "DO", "numeros": [10], "titulaires": 1 },
+    { "id": "centre", "nom": "Centre", "sigle": "C", "numeros": [12, 13], "titulaires": 2 },
+    { "id": "ailier", "nom": "Ailier", "sigle": "AL", "numeros": [11, 14], "titulaires": 2 },
+    { "id": "arriere", "nom": "Arrière", "sigle": "AR", "numeros": [15], "titulaires": 1 }
+  ]
+}

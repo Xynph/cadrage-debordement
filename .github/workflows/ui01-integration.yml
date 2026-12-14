@@ -25,6 +25,8 @@ jobs:
       - name: Install fixed browser test dependency
         run: |
           python -m pip install playwright==1.57.0
+          # Source apt Microsoft inutile au projet : son 403 intermittent (InRelease) fait échouer le « apt-get update » de --with-deps (voir #1860).
+          sudo rm -fv /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/*microsoft*
           python -m playwright install --with-deps chromium
       - name: Actual game navigation, contrast and screenshots
         run: |

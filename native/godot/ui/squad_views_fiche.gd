@@ -79,7 +79,6 @@ static func _profile(app:Control,parent:VBoxContainer,p:Dictionary) -> void:
 		app._render())
 	compare.name="CompareSelected"
 	compare.disabled=not compared and app.management_ui.compare.size()>=2
-	compare.tooltip_text="Deux joueurs maximum. Le dialogue Comparer permet de changer les deux dossiers."
 	G.fill(compare)
 	actions.add_child(compare)
 	var renewal:Dictionary=p.get("renewal",{})
@@ -87,7 +86,6 @@ static func _profile(app:Control,parent:VBoxContainer,p:Dictionary) -> void:
 	extend.name="OfferRenewal"
 	extend.disabled=not renewal.get("available",false) or not app._live().is_empty()
 	var renewal_reason := str(renewal.get("reason", ""))
-	extend.tooltip_text=renewal_reason if not renewal_reason.is_empty() else ("Le contrat ne permet pas de prolongation supplémentaire dans la limite de trois saisons." if not renewal.get("available",false) else "Une offre sera soumise au joueur avant toute signature.")
 	if not renewal_reason.is_empty(): contracts.add_child(G.wrap(renewal_reason,13,G.ALERT))
 	contracts.add_child(extend)
 	# Vente (vente-joueurs.cjs) : état, raison d'un blocage en clair, proposer / retirer, offres reçues.

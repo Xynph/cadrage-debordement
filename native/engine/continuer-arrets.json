@@ -8,6 +8,10 @@
       "joursAvant": 7,
       "ecran": "Composition"
     },
+    "effectif_juillet": {
+      "label": "Effectif au 1er juillet",
+      "priorite": 4
+    },
     "veille": {
       "label": "Veille de match",
       "priorite": 10,

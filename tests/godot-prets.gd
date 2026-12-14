@@ -212,6 +212,7 @@ func run() -> void:
 				check(app.model.squad.size() == avant + 1, "Rappelé en un clic")
 			else:
 				check(rappel == null and found("PretsSansRetour") != null, "Sans clause : pas de bouton, la raison en pastille")
+				check(not str(prete[0].get("raison", "")).is_empty(), "La raison du refus de rappel vient du moteur")
 				await click_id("PretsFenetreFermer")
 				check(found("PretsFenetre") == null, "La fenêtre se ferme")
 	# Trois des nôtres dans le même club : tous cliquables, et ce club reste en première page pour chaque joueur.
