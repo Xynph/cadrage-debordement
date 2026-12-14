@@ -1,0 +1,8 @@
+== suites (2) (code 1)
+FAIL: Premiers pas 1280x720 : « OfficePrecedemmentOuvrir » a une destination connue
+FAIL: Sans prochain match : « OfficePrecedemmentOuvrir » a une destination connue
+not ok 1 - Bureau C2 : mise en page, destinations, survol, états
+    FAIL: Premiers pas 1280x720 : « OfficePrecedemmentOuvrir » a une destination connue
+    FAIL: Sans prochain match : « OfficePrecedemmentOuvrir » a une destination connue
+  name: 'AssertionError'
+::error file=tests/godot-bureau-c2.cjs::Godot : ECHEC (1), durée 469 s, limite 1800s
