@@ -15,7 +15,7 @@ test('Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080', { skip: 
     const { ouvrir, creer, jouer } = require('./helpers/carriere-monde.cjs');
     const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed: Number(env.CD_GODOT_SEED) });
     try {
-      const modele = jouer(jeu, creer(jeu, 29), 14);
+      const modele = jouer(jeu, creer(jeu, 0), 14);
       env.CD_FRISE_MODELE = path.join(profile, 'mi-saison.json');
       fs.writeFileSync(env.CD_FRISE_MODELE, JSON.stringify(modele));
     } finally { jeu.fermer(); }

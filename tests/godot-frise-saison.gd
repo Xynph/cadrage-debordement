@@ -106,7 +106,7 @@ func run() -> void:
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	await wait_model("snapshot initial")
-	check(app._command("new_career", {"club": 29, "mode": "world-champ"}), "Commande publique new_career")
+	check(app._command("new_career", {"club": 0, "mode": "world-champ"}), "Commande publique new_career")
 	await wait_model("new_career")
 	var maximize := Callable(app, "_keep_filled_display")
 	if root.size_changed.is_connected(maximize): root.size_changed.disconnect(maximize)
