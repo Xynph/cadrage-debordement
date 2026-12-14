@@ -43,6 +43,7 @@ func run() -> void:
 		if analysis != null: check(analysis.is_visible_in_tree(),"Panneau analyses réellement visible")
 		app._navigate("Staff"); await settle()
 		var mentor: Button = app.root_content.find_child("OrgaMentorat",true,false)
+		print("DIAG avail=",app.model.get("clubLife",{}).get("staffMentoring",{}).get("available"),"vue=",app.management_ui.get("staff_services_vue"),"tab=",app.management_ui.get("club_tab")," ids=",app.root_content.find_children("*Orga*","",true,false).map(func(n): return n.name).slice(0,12)," vues=",app.root_content.find_children("StaffVue_*","",true,false).map(func(n): return n.name))
 		check(mentor != null,"Entrée mentorat dans vraie route Staff")
 		if mentor != null:
 			mentor.pressed.emit(); await settle()
