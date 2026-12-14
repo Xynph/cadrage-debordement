@@ -7,6 +7,8 @@ const BOUTONS := {JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_B: KEY_ESCAPE}
 ## écoute seulement `window_input` de la racine (une seconde écoute dans un dialogue doublerait l'Entrée).
 static func installer(arbre: SceneTree) -> void:
 	if not arbre.root.window_input.is_connected(traduire): arbre.root.window_input.connect(traduire)
+	# Le focus à la croix et au stick (manette_focus.gd) s'écoute après la traduction de A et B.
+	(load("res://ui/manette_focus.gd") as GDScript).installer(arbre)
 
 ## Vrai si l'événement de manette a été pris et rejoué en touche.
 static func traduire(event: InputEvent) -> bool:

@@ -142,6 +142,7 @@
       "tests/gabi-repliques.cjs": 55,
       "tests/godot-engine.cjs": 452,
       "tests/godot-historique-redimensionnement.cjs": 20,
+      "tests/godot-manette-focus.cjs": 45,
       "tests/godot-manette-valider.cjs": 30,
       "tests/godot-match-gestes-scenes.cjs": 22,
       "tests/godot-match-gestes.cjs": 23,
