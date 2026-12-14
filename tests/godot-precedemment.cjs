@@ -22,7 +22,9 @@ test('Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440', { 
     let modele = jouerLeMatch(jeu, jusquAuMatch(jeu, creer(jeu, 29)));
     modele = jeu.call('snapshot');
     jeu.call('save');
-    assert.deepEqual(modele.precedemment, P.contenu(modele), 'model.precedemment attaché par le moteur à chaque réponse');
+    // Même contenu que le module lu sur le modèle, aux essais près (le moteur y ajoute ceux du match terminé pas encore classé).
+    const sansEssais = c => ({ ...c, dernier: c.dernier && { ...c.dernier, essaisPour: null, essaisContre: null, essaisTexte: null } });
+    assert.deepEqual(sansEssais(modele.precedemment), sansEssais(P.contenu(modele)), 'model.precedemment attaché par le moteur à chaque réponse');
     const d = modele.precedemment.dernier;
     assert.ok(d, 'un match joué : le moteur donne le dernier résultat');
     const enCours = modele.calendar.filter(f => f.played && (f.home.id === 29 || f.away.id === 29)).at(-1);
