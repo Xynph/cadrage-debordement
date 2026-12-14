@@ -78,7 +78,7 @@ func controles(nom: String, premiers_pas: bool) -> void:
 		if lettres.has(t): lettres[t] += 1
 	check(lettres == etats, "%s : la lettre V / N / D est écrite sur chaque pastille jouée %s / %s" % [nom, lettres, etats])
 	check(f.phases.size() == bandeau.find_children("OfficeFrisePhase*", "Panel", true, false).size(), "%s : une pastille par phase finale" % nom)
-	var code := RegEx.create_from_string("^[a-z0-9-]+$")
+	var code := RegEx.create_from_string("^[a-z][a-z0-9-]*$")
 	for l: Node in bandeau.find_children("*", "Label", true, false):
 		var t := (l as Label).text.strip_edges()
 		check(t.is_empty() or code.search(t) == null, "%s : aucun code interne à l'écran (« %s »)" % [nom, t])

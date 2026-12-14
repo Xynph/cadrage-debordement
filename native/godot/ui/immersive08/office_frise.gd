@@ -5,6 +5,7 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## (moteur, lecture seule : native/engine/frise-saison.cjs) ; une donnée absente = rien de dessiné. Aucun doré : celui de l'écran
 ## est « Préparation » (règle : un seul aplat doré par écran). Un seul clic : le bandeau ouvre le Calendrier.
 
+const CompetitionTag = preload("res://ui/competition_tag.gd")
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
 const VOILE_SARCELLE := Color("182f2e")
@@ -14,6 +15,12 @@ const ECART := 24.0
 ## Hauteur du bandeau (unités) : 42 px réels en 1280 × 720, jamais sous les deux lignes du prochain match.
 static func frise_h() -> float:
 	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0))
+
+## Nom court de la compétition, comme le Calendrier (« Coupe Élite ») ; jamais l'identifiant interne.
+static func _nom_competition(model: Dictionary, id: String) -> String:
+	var nom := CompetitionTag.texte(id, model, true)
+	if nom == id or nom == "Compétition": nom = World.name_for(model, id)
+	return nom
 
 static func visible(model: Dictionary) -> bool:
 	return model.get("frise") is Dictionary
@@ -85,7 +92,7 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 		if not en_ligue:
 			# Coupe, barrage d'accession… : la compétition en gros (mêmes noms que le Calendrier), l'étape sur la 2e ligne.
 			var id := str(prochain.get("competitionId", ""))
-			libelle = World.short_name(id, World.name_for(app.model, id), app.model)
+			libelle = _nom_competition(app.model, id)
 		_t(card, x, _haut_ligne(cy, u, 800), libelle, u, Charte.IVOIRE, 800, lw(libelle, u, 800) + 2.0)
 		x += lw(libelle, u, 800) + 16.0
 		var ligne1 := "%s · %s" % [str(prochain.get("adversaire", "")), str(prochain.get("lieu", ""))]
@@ -120,7 +127,7 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var a_autre: bool = autre is Dictionary and not autre.is_empty()
 	if a_autre:
 		var id_autre := str(autre.get("competitionId", ""))
-		var texte_autre := ("%s · %s" % [World.short_name(id_autre, World.name_for(app.model, id_autre), app.model), str(autre.get("libelle", ""))]).trim_suffix(" · ")
+		var texte_autre := ("%s · %s" % [_nom_competition(app.model, id_autre), str(autre.get("libelle", ""))]).trim_suffix(" · ")
 		textes.append(texte_autre)
 		largeurs.append(lw(texte_autre, 25) + 20.0)
 		total += largeurs[0] + 4.0
