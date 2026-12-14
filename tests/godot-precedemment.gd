@@ -80,7 +80,7 @@ func controles(nom: String) -> void:
 		nb_textes += 1
 		var px := t.get_theme_font_size("font_size") * t.get_global_transform_with_canvas().get_scale().y
 		if px < 11.9: defauts.append("« %s » %.1f px" % [t.text, px])
-		if not rect.grow(1.0).encloses(t.get_global_rect()): defauts.append("« %s » hors de la ligne" % t.text)
+		if not rect.grow(1.0).encloses(t.get_global_rect()): defauts.append("« %s » hors de la ligne %s / %s" % [t.text, t.get_global_rect(), rect])
 		var police: Font = t.get_theme_font("font")
 		if police.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x > t.size.x + 1.0: defauts.append("« %s » coupé" % t.text)
 	check(nb_textes >= 2, "%s : la ligne porte du texte (%d)" % [nom, nb_textes])
