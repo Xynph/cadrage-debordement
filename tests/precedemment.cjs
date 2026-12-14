@@ -1,7 +1,7 @@
 'use strict';
 // « Précédemment… » (native/engine/precedemment.cjs) : contenu de la carte de reprise, lu sur l'état existant.
 // Cas écrits à la main (modèle réduit gelé : toute écriture ferait échouer le test), puis la même lecture sur une
-// vraie carrière Monde : dernier résultat après un match joué, et un vrai courrier du club en attente de réponse.
+// vraie carrière Monde : dernier résultat après un match joué.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../native/engine/precedemment.cjs');
@@ -24,7 +24,7 @@ function modele(extra = {}) {
   });
 }
 
-test('le module existe et rend une carte lisible : dernier résultat, courriers à traiter, un bouton', () => {
+test('le module rend le dernier résultat lisible, du côté du club', () => {
   const c = P.contenu(modele());
   assert.equal(c.afficher, true);
   assert.equal(c.dernier.resultat, 'Victoire');
@@ -35,7 +35,6 @@ test('le module existe et rend une carte lisible : dernier résultat, courriers 
   assert.equal(c.dernier.texte, 'Victoire à l\'extérieur contre Brive Corrèze XV, 18 à 14');
   assert.equal(c.dernier.competition, 'Deuxième division française · J1');
   assert.equal(c.modeles.courrier.un, '1 courrier à traiter', 'les mots viennent du moteur');
-  assert.deepEqual(c.attente.map(a => a.texte), ['2 courriers à traiter'], 'seuls les courriers au statut « nouveau » comptent ; pas de ligne de match (le Bureau la montre déjà)');
 });
 
 test('défaite, nul, domicile, essai au singulier : lus du côté du club', () => {
@@ -69,11 +68,11 @@ test('phase finale : étape écrite comme au Calendrier, jamais « semi » ; tir
   assert.doesNotMatch(JSON.stringify(P.contenu(m)), /\bsemi\b|\bfinal\b/);
 });
 
-test('courrier : un seul, plusieurs, aucun', () => {
-  const avec = clubLife => modele({ clubLife });
-  assert.deepEqual(P.contenu(avec(boite('nouveau'))).attente.map(a => a.texte), ['1 courrier à traiter']);
-  assert.deepEqual(P.contenu(avec(boite('repondu', 'classe', 'info'))).attente, [], 'rien à traiter : pas de ligne');
-  assert.deepEqual(P.contenu(avec({})).attente, []);
+test('les mots des courriers viennent du moteur ; le compte, lui, est celui du Bureau (interface) : le moteur n\'en rend aucun', () => {
+  const c = P.contenu(modele());
+  assert.equal(c.attente, undefined);
+  assert.deepEqual(Object.keys(c.modeles.courrier).sort(), ['plusieurs', 'un']);
+  assert.match(c.modeles.courrier.plusieurs, /\{n\} courriers à traiter/);
 });
 
 test('rien à dire : carrière neuve sans courrier ni résultat, ou sans club', () => {
@@ -82,9 +81,7 @@ test('rien à dire : carrière neuve sans courrier ni résultat, ou sans club', 
   assert.equal(P.contenu(neuve).dernier, null);
   assert.equal(P.contenu({}).raison, 'rien-a-dire');
   assert.equal(P.contenu(null).raison, 'rien-a-dire');
-  const courrierSeul = P.contenu(modele({ history: [], calendar: [] }));
-  assert.equal(courrierSeul.afficher, true, 'un courrier à traiter suffit');
-  assert.equal(courrierSeul.dernier, null);
+  assert.equal(P.contenu(neuve).dernier, null);
 });
 
 test('lecture seule : modèle gelé, résultat identique à chaque appel, aucun champ de sauvegarde ajouté', () => {
@@ -97,13 +94,13 @@ test('lecture seule : modèle gelé, résultat identique à chaque appel, aucun 
 test('texte seulement : aucun mot « fictif », libellés tous issus du fichier de textes, aucune clé morte', () => {
   assert.doesNotMatch(JSON.stringify(P.TEXTES).toLowerCase(), /fictif|généré/);
   const c = P.contenu(modele());
-  for (const ligne of [c.dernier.texte, c.dernier.essaisTexte, ...c.attente.map(a => a.texte)]) assert.ok(ligne && !/[{}]/.test(ligne), 'variable non remplie : ' + ligne);
+  for (const ligne of [c.dernier.texte, c.dernier.essaisTexte]) assert.ok(ligne && !/[{}]/.test(ligne), 'variable non remplie : ' + ligne);
   // Chaque clé du JSON (hors note) est utilisée par le module.
   const source = require('node:fs').readFileSync(require.resolve('../native/engine/precedemment.cjs'), 'utf8');
   for (const cle of Object.keys(P.TEXTES).filter(k => k !== '_note')) assert.match(source, new RegExp('TEXTES\\.' + cle + '\\b'), 'clé de texte non utilisée : ' + cle);
 });
 
-test('vraie carrière Monde : dernier résultat après un match joué, puis un vrai courrier du club en attente', { timeout: 900000 }, () => {
+test('vraie carrière Monde : dernier résultat après un match joué', { timeout: 900000 }, () => {
   const M = require('./helpers/carriere-monde.cjs');
   const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
   try {
@@ -117,20 +114,4 @@ test('vraie carrière Monde : dernier résultat après un match joué, puis un v
     assert.ok(c.dernier.competition, 'compétition retrouvée par l\'identifiant de rencontre');
     assert.match(c.dernier.essaisTexte, /^\d+ essais? à \d+$/);
   } finally { jeu.fermer(); }
-
-  // Vrai courrier : l'arrivée d'un nouvel actionnaire (même mise en scène que tests/argent-proprietaire.cjs).
-  const reel = M.ouvrir({ testVm: true, mandatoryPress: false });
-  try {
-    let model = reel.regler(reel.call('new_career', { mode: 'world-champ', club: 19, start: 'veille' }));
-    reel.bridge.vm.run(`(()=>{const k=S.clubBudget.clubs[S.club];k.type='association';proprietairesChanger([{id:S.club,de:'association',vers:'mecene',raison:'ambition'}]);budgetOuvrir(true,false);})()`);
-    for (let j = 0; j < 12 && !model.clubLife.clubMail.mails.some(m => m.type === 'proprietaire_arrivee'); j++) model = reel.regler(reel.call('advance_day', { fromDate: model.meta.calendarToday }));
-    const mail = model.clubLife.clubMail.mails.find(m => m.type === 'proprietaire_arrivee');
-    assert.ok(mail, 'le courrier du nouvel actionnaire est arrivé');
-    assert.equal(mail.status, 'nouveau');
-    const enAttente = P.courriersEnAttente(model);
-    assert.ok(enAttente >= 1 && enAttente === model.clubLife.clubMail.attente, 'même décompte que le moteur : ' + enAttente);
-    assert.match(P.contenu(model).attente[0].texte, /^\d+ courriers? à traiter$/);
-    model = reel.call('club_mail_reply', { id: mail.id, choice: 'ambition' });
-    assert.equal(P.courriersEnAttente(model), enAttente - 1, 'répondre retire le courrier de la carte');
-  } finally { reel.fermer(); }
 });
