@@ -133,6 +133,7 @@ func _dessiner() -> void:
 		# Première page : la soirée de fin de saison (fenêtre unique, son « Continuer » = page suivante), sans bandeau ni pied.
 		var soiree: Control = Soiree.new()
 		ui.add_child(soiree)
+		soiree.name = "RecapToile"
 		soiree.monter(recap)
 		soiree.continuer.connect(suivant)
 		toile = soiree

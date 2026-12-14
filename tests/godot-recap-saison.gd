@@ -477,6 +477,33 @@ func synthetique(app: FakeApp, director: Node) -> void:
 			await capturer("recap-synthetique-%d-%s-%dx%d" % [i + 1, cle, res.x, res.y])
 	await touche(KEY_ESCAPE)
 
+## Soirée de fin de saison (page 1) : fenêtre entière dans l'écran, aucun texte coupé, texte affiché ≥ 11 px, un seul
+## aplat doré (« Continuer »), une seule note par ligne de joueur, aucune bulle de survol.
+func soiree_controles(vue: Control, soiree: Control, ou: String) -> void:
+	var carte: Control = soiree.find_child("RecapPage_soiree", true, false)
+	check(carte != null and Rect2(Vector2.ZERO, soiree.size).encloses(carte.get_global_rect()), ou + " soirée : fenêtre entière dans l'écran")
+	var echelle: float = carte.scale.x if carte != null else 1.0
+	var coupes: Array = []
+	var petits: Array = []
+	var bulles: Array = []
+	for n: Node in soiree.find_children("*", "Label", true, false):
+		var l := n as Label
+		if not l.is_visible_in_tree() or l.text.is_empty(): continue
+		var f: Font = l.get_theme_font("font")
+		var t := l.get_theme_font_size("font_size")
+		if f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
+		if float(t) * echelle < 10.95: petits.append("%s (%.1f px)" % [l.text, float(t) * echelle])
+	for n: Node in soiree.find_children("*", "Control", true, false):
+		if (n as Control).tooltip_text != "": bulles.append(n.name)
+	check(coupes.is_empty(), ou + " soirée : aucun texte coupé " + str(coupes.slice(0, 4)))
+	check(petits.is_empty(), ou + " soirée : texte affiché ≥ 11 px " + str(petits.slice(0, 4)))
+	check(bulles.is_empty(), ou + " soirée : aucune bulle de survol " + str(bulles.slice(0, 4)))
+	check(aplats_dores(vue) == 1, ou + " soirée : un seul aplat doré (%d)" % aplats_dores(vue))
+	for nom: String in ["RecapSoireeMeilleur", "RecapSoireeRevelation"]:
+		var c: Node = soiree.find_child(nom, true, false)
+		if c != null: check(c.find_children("RecapSoireeNote", "", true, false).size() == 1, ou + " " + nom + " : une seule note")
+	check(soiree.find_children("RecapSoireeNous", "", true, false).size() == 1, ou + " soirée : notre ligne repérée dans le classement")
+
 func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var recap := reussie() if variante == "reussie" else ratee()
 	# Le vrai jeu transmet le model par JSON : tous les nombres y arrivent en flottants (24 devient 24.0).
@@ -506,6 +533,10 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			vue.aller(i)
 			await settle(3)
 			var toile: Control = vue.find_child("RecapToile", true, false)
+			if vue.cle_page() == "soiree":
+				soiree_controles(vue, toile, "%s %s" % [variante, res])
+				await capturer("recap-%s-1-soiree-%dx%d" % [variante, res.x, res.y])
+				continue
 			var fautes := textes_coupes(vue, toile.get_global_rect())
 			check(fautes.is_empty(), "%s %s écran %d : aucun texte coupé %s" % [variante, res, i + 1, str(fautes.slice(0, 4))])
 			check(aplats_dores(vue) == 1, "%s %s écran %d : un seul aplat doré (%d)" % [variante, res, i + 1, aplats_dores(vue)])

@@ -23,7 +23,6 @@ var o1 := Outils.new(1.0)
 
 func monter(r: Dictionary) -> void:
 	recap = r
-	name = "RecapSoiree"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var fond := ColorRect.new()
@@ -147,7 +146,7 @@ func _ecusson(club: Variant, cote: float) -> Control:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var e := o1.ecusson(h, 0, 0, cote, club)
 	e.tooltip_text = ""
-	return e
+	return h
 
 static func _mot(texte: String) -> String:
 	var t := texte.to_lower()
@@ -372,7 +371,9 @@ func _rang() -> Control:
 
 func _joueur_carte(titre: String, joueur: Dictionary, nom: String) -> Control:
 	var c := _carte(nom)
-	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Deux cartes joueur : elles se partagent la hauteur ; une seule : elle garde sa taille, les objectifs remplissent.
+	var deux: bool = _d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if deux else Control.SIZE_SHRINK_BEGIN
 	var p := _pile(nom + "Corps", 4)
 	c.add_child(p)
 	p.add_child(_etiquette(titre))
@@ -404,6 +405,7 @@ func _objectifs() -> Control:
 	var liste: Array = _a(_d("board"), "objectives")
 	if liste.is_empty(): return null
 	var c := _carte("RecapSoireeObjectifs")
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL if not (_d("players").get("seasonPlayer") is Dictionary and _d("soiree").get("revelation") is Dictionary) else Control.SIZE_SHRINK_BEGIN
 	var p := _pile("RecapSoireeObjectifsCorps", 2)
 	c.add_child(p)
 	p.add_child(_etiquette("Objectifs du conseil"))
