@@ -16,8 +16,10 @@ static func actuelle(app: Control) -> Dictionary:
 	var etat: Variant = app.management_ui.get("fiche_joueur")
 	if not etat is Dictionary: return {}
 	var source := str(etat.get("source", ""))
-	if source not in ["market", "academy", "selection"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
+	if source not in ["market", "academy", "selection", "pret"] or str(Commune.ROUTES.get(source, "")) != app.route: return {}
 	var trouve := Commune.trouver(app, str(etat.get("id", "")), source)
+	# Prêté : la feuille des prêts n'est pas encore lue (ou plus à jour) ; sa réponse reconstruit la page.
+	if source == "pret" and trouve.is_empty(): load("res://ui/immersive08/prets_page.gd").demander(app)
 	if source == "selection" and not trouve.is_empty(): trouve.joueur = convoque(app, trouve.joueur)
 	return trouve
 
