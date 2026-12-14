@@ -434,15 +434,6 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 		app.management_ui.immersive_player_tab = 3
 		app._render()
 		ClubUI.focus(app,"FullPlayerTab3"),["PlayerVerdict","PlayerVerdictContract","PlayerVerdictPoint"])
-	# Prêté par nous : rappel en un clic (même commande que la liste des prêtés) ou, s'il est interdit, la raison en un mot.
-	var Prets := load("res://ui/immersive08/prets_page.gd")
-	var pret: Dictionary = Prets.pret_de(app,str(player.get("id","")))
-	if not pret.is_empty():
-		if bool(pret.get("rappelable",true)):
-			var rappel := _lien(hero,Rect2(640,172,0,36),"Le faire revenir",func(): Prets.rappeler(app,str(pret.get("id",""))),"PlayerPretRappeler",21)
-			rappel.tooltip_text = ""
-		else:
-			D.text(hero,640,202,str(pret.get("raison","RETOUR IMPOSSIBLE")),21,Charte.IVOIRE_2,600,300,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerPretRaison"
 
 ## Ligne de verdict du bandeau (trait du club, texte, lien facultatif) ; `ids` : [ligne, lien, point].
 static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_texte: String, action: Callable, ids: Array) -> void:

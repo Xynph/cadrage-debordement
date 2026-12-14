@@ -198,15 +198,6 @@ func run() -> void:
 	if prete.size() == 1:
 		var id := str(prete[0].id)
 		if found("PretsPrete_" + id) != null:
-			# Fiche du prêté (décision de Léo, 14/12/2026) : rappel en un clic, ou la raison en un mot.
-			app.selected_player = str(prete[0].joueur)
-			app.navigation_controller.open_entity({"kind": "player", "id": str(prete[0].joueur)})
-			await wait_worker()
-			await settle(40)
-			print("INFO fiche prete hero=%s page=%s pret=%s raison=%s" % [found("FullPlayerHero") != null, found("ImmersivePlayerFull") != null, Prets.pret_de(app, str(prete[0].joueur)).get("id", "AUCUN"), found("PlayerPretRaison") != null])
-			if bool(prete[0].rappelable): check(found("PlayerPretRappeler") != null, "Fiche du prêté : bouton « Le faire revenir »")
-			else: check(found("PlayerPretRaison") != null and not str(prete[0].get("raison", "")).is_empty(), "Fiche du prêté : raison du refus de rappel")
-			await onglet()
 			await click_id("PretsPrete_" + id)
 			check(found("PretsFenetre") != null, "Suivi du prêt en petite fenêtre")
 			await capture("suivi")
@@ -221,6 +212,7 @@ func run() -> void:
 				check(app.model.squad.size() == avant + 1, "Rappelé en un clic")
 			else:
 				check(rappel == null and found("PretsSansRetour") != null, "Sans clause : pas de bouton, la raison en pastille")
+				check(not str(prete[0].get("raison", "")).is_empty(), "La raison du refus de rappel vient du moteur")
 				await click_id("PretsFenetreFermer")
 				check(found("PretsFenetre") == null, "La fenêtre se ferme")
 	# Trois des nôtres dans le même club : tous cliquables, et ce club reste en première page pour chaque joueur.
