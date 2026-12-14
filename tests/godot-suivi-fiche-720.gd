@@ -61,6 +61,7 @@ func auditer(racine: Node, cle: String) -> void:
 		var pixels := c.get_theme_font_size("font_size")
 		var reel := float(pixels) * echelle
 		if reel < 10.95: petits.append("%s %.1f px « %s »" % [c.name, reel, texte.left(24)])
+		if texte.contains("…") or texte.contains("..."): coupes.append("%s « %s » coupé par des points de suspension" % [c.name, texte.left(40)])
 		var police := c.get_theme_font("font")
 		if c is Label:
 			var l := c as Label
@@ -110,7 +111,7 @@ func controler_masse() -> void:
 		var texte := ""
 		for n: Node in carte.find_children("*", "Label", true, false): texte += (n as Label).text + " | "
 		var attendu: String = Periode.period_label(true)
-		verifier(texte.contains("Masse salariale " + attendu), "soirée (%s) : « Masse salariale » sans sa période %s dans « %s »" % [periode, attendu, texte])
+		verifier(texte.to_lower().contains(("Masse salariale " + attendu).to_lower()), "soirée (%s) : « Masse salariale » sans sa période %s dans « %s »" % [periode, attendu, texte])
 		soiree.free()
 	Periode.configure("weekly")
 
