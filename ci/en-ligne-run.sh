@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|plancher-pot|strategie-finances) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|plancher-pot|strategie-finances) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -211,6 +211,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut mobilite; then
     mkdir -p "$cap/mobilite"
     phase "captures Carrière › Mobilité (carte du monde et postes ouverts ; 1440p, 1080p, 1280x720)" captures-mobilite.log       env CD_MOBILITE_GRAPHICS=1 CD_MOBILITE_OUTPUT="$cap/mobilite" node tests/godot-carriere-mobilite.cjs
+  fi
+  if veut retour-club; then
+    mkdir -p "$cap/retour-club"
+    phase "captures retour en club du sélectionneur seul (Carrière, postes de club, offre ; 1080p, 720p)" captures-retour-club.log \
+      env CD_RETOUR_CLUB_OUTPUT="$cap/retour-club" node --test tests/godot-retour-club.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"
