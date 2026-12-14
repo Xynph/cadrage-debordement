@@ -1185,10 +1185,14 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 		if detail.has("salary"): cases.append(["salaire", 1.0])
 		if detail.has("years") or detail.has("premium"): cases.append(["termes", 1.4])
 		if detail.is_empty(): cases.append(["raison", 1.6])
-	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 4.0])
+	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 5.0])
 	cases.append(["poste", 1.9])
 	var forme: Dictionary = load("res://ui/interclub_market_view.gd").forme_recente(p, {})
-	if not est_signe and not forme.is_empty(): cases.append(["forme", 1.1])
+	# Une raison de refus affichée prend la place des derniers matchs (elle tient alors sur 2 lignes sans toucher la légende).
+	var raison_affichee := false
+	for c0: Array in cases:
+		if str(c0[0]) == "raison": raison_affichee = true
+	if not est_signe and not forme.is_empty() and not raison_affichee: cases.append(["forme", 1.1])
 	if not est_signe: cases.append(["transfert", 1.0])
 	var total := 0.0
 	for c: Array in cases: total += float(c[1])
