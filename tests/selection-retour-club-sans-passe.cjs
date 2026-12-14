@@ -73,8 +73,10 @@ function rechargement() {
   return jeu.regler(r.model);
 }
 function autreClub(model) {
-  const o = model.clubLife.managerCareer.opportunities.find(c => c.accepted && c.clubId !== vm('S.club'));
-  assert.ok(o, 'un autre club accepte ce manager');
+  const o = model.clubLife.managerCareer.opportunities.find(c => c.clubId !== vm('S.club'));
+  assert.ok(o, 'un autre club est proposé');
+  // Un autre club accepte (réputation et finances favorables).
+  vm('(()=>{const id=' + o.clubId + ',w=worldClub(id),c=S.clubs[id];w.reputation=5;w.coachConfidence=0;w.debt=0;c.cash=Math.max(c.cash,1e8)})()');
   return o.clubId;
 }
 

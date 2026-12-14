@@ -5,7 +5,7 @@
 // Toutes les suites de 3 saisons, plus des écarts de 0 à 4 saisons sans rien entre un refus et une signature. Les saisons sont
 // enchaînées par les vraies fonctions de mobilité (candidature, décision, annulation, `managerMobilityOnSeasonStart`) sur l'état exporté
 // en fin de saison ; le reste de la carrière n'est pas rejoué (c'est `selection-retour-club*.cjs` qui joue les saisons).
-// Carrière : CD_FIN_SAISON_SANS_PASSE=<export en fin de saison d'un sélectionneur créé seul> (sinon jouée ici, ≈ 15 min).
+// CD_SUITES_ECARTS=1 : seulement les écarts (rapide). Carrière : CD_FIN_SAISON_SANS_PASSE=<export en fin de saison d'un sélectionneur créé seul> (sinon jouée ici, ≈ 15 min).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test } = require('node:test');
@@ -69,7 +69,7 @@ test('toutes les suites de candidatures passent la validation de sauvegarde, ave
     vm(PROGRAMME);
     vm('globalThis.__depart = JSON.stringify(S)');
     const suites = [];
-    for (const a of EVENTS) for (const b of EVENTS) for (const c of EVENTS) suites.push([a, b, c]);
+    if (!process.env.CD_SUITES_ECARTS) for (const a of EVENTS) for (const b of EVENTS) for (const c of EVENTS) suites.push([a, b, c]);
     // Écarts de 0 à 4 saisons sans rien entre un refus et une signature, avec le club de la partie ou un autre.
     for (const debut of ['refus-soi', 'declin-soi', 'annul-soi', 'expire-soi', 'declin-autre', 'annul-autre'])
       for (const signe of ['signe-soi', 'signe-autre'])
