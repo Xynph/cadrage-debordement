@@ -269,14 +269,14 @@ func _executer_action(target: Dictionary) -> bool:
 	match morceaux[0]:
 		"composer", "match": return open_entity({"kind":"menu", "route":str(target.route)})
 		"fiche": return open_entity({"kind":"player", "id":joueur})
+		# La recherche est une page dédiée (shell) : on quitte d'abord pour la fiche du joueur, puis la négociation s'ouvre
+		# comme depuis le bouton de cette fiche (« Proposer une prolongation » / « Faire une offre »).
 		"offre":
-			if _blocked(): return false
-			capture_current()
+			if not open_entity({"kind":"market", "id":joueur}): return false
 			app.SquadViews.contract(app, _person("market", joueur), true)
 			return true
 		"prolonger":
-			if _blocked(): return false
-			capture_current()
+			if not open_entity({"kind":"player", "id":joueur}): return false
 			app.SquadViews.contract(app, _person("squad", joueur), false)
 			return true
 	return false

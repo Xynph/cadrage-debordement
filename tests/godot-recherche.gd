@@ -292,14 +292,21 @@ func actions() -> void:
 		var prolonger := trouver("prolonger:" + str(effectif.id))
 		if prolonger != null:
 			prolonger.pressed.emit()
-			await settle(20)
-			check(app.management_ui.get("nego_donnant") is Dictionary or app.get_tree().root.find_children("*", "Window", true, false).any(func(w: Node): return w is Window and (w as Window).visible), "« Prolonger » ouvre la négociation de prolongation")
+			await settle(30)
+			await negociation_affichee("« Prolonger » (Entrée)", "Effectif")
+			await capture("recherche-actions-prolonger")
 	var marche: Dictionary = {}
 	for p: Dictionary in app.model.market:
 		if not str(p.get("name", "")).is_empty(): marche = p; break
 	if not marche.is_empty():
 		await search("Offre pour " + str(marche.name))
-		check(trouver("offre:" + str(marche.id)) != null, "Actions : offre pour un joueur du marché")
+		var offre := trouver("offre:" + str(marche.id))
+		check(offre != null, "Actions : offre pour un joueur du marché")
+		if offre != null:
+			offre.pressed.emit()
+			await settle(30)
+			await negociation_affichee("« Offre pour » (Entrée)", "Recrutement")
+			await capture("recherche-actions-offre")
 	await search("a")
 	var gestes := 0
 	for bouton: Button in results():
@@ -312,3 +319,15 @@ func trouver(id: String) -> Button:
 		var entry: Dictionary = bouton.get_meta("search_candidate")
 		if str(entry.kind) == "action" and str(entry.id) == id: return bouton
 	return null
+
+## L'écran obtenu est réellement affiché : la route a quitté la Recherche, la page de recherche n'est plus dans l'arbre
+## et la page de négociation ou de transfert est visible (un état posé sans dessin ne suffit pas).
+func negociation_affichee(place: String, route: String) -> void:
+	check(app.route == route, "%s : route %s (%s)" % [place, route, app.route])
+	var recherche := named("SearchPage") as Control
+	check(recherche == null or not recherche.is_visible_in_tree(), place + " : la page de recherche n'est plus affichée")
+	var vue: Control = null
+	for noeud: Node in app.root_content.find_children("*", "Control", true, false):
+		if (str(noeud.name) == "NegoDonnant" or str(noeud.name).begins_with("RecrutementSubpage_")) and (noeud as Control).is_visible_in_tree(): vue = noeud
+	check(vue != null, place + " : page de négociation ou de transfert visible")
+	if vue != null: check(vue.get_global_rect().size.x > 400.0 and root.get_visible_rect().intersects(vue.get_global_rect()), place + " : page dans la fenêtre")
