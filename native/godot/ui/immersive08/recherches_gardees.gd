@@ -109,9 +109,9 @@ static func appliquer(etat: Dictionary, c: Dictionary, famille: String = "") -> 
 			"caret": 0, "selection_from": -1, "selection_to": -1}, true)
 
 ## Mots d'une recherche : ce qui est filtré, puis le tri (▼ décroissant, ▲ croissant).
-static func libelle(c: Dictionary, famille: String = "") -> String:
+static func libelle(c: Dictionary, famille: String = "", court: bool = false) -> String:
 	if famille == EFFECTIF: return _libelle_effectif(c)
-	if famille == STATS: return _libelle_stats(c)
+	if famille == STATS: return _libelle_stats(c, court)
 	var mots: Array[String] = []
 	if not str(c.search).is_empty(): mots.append("« %s »" % c.search)
 	if c.source == "releve": mots.append("Relève")
@@ -140,11 +140,11 @@ static func _libelle_effectif(c: Dictionary) -> String:
 	return " · ".join(mots)
 
 ## Statistiques : la vue, puis ce qu'elle montre (famille de classements, paire d'axes, tri de la liste).
-static func _libelle_stats(c: Dictionary) -> String:
+static func _libelle_stats(c: Dictionary, court: bool = false) -> String:
 	var stats = load("res://ui/immersive08/competition_statistiques.gd")
 	var mots: Array[String] = []
 	for v: Array in stats.VUES:
-		if v[0] == c.stats_vue: mots.append(str(v[1]))
+		if v[0] == c.stats_vue and not court: mots.append(str(v[1]))
 	if c.stats_vue == "joueurs":
 		var nom := ""
 		for f: Array in stats.FAMILLES:

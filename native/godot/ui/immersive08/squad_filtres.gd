@@ -247,4 +247,5 @@ func _maj_gardees() -> void:
 		func(i: int):
 			Gardees.supprimer(app, i, Gardees.EFFECTIF)
 			state.focus = "RosterSearch"
-			app._render(false))
+			app._render(false),
+		true)

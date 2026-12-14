@@ -126,7 +126,7 @@ func _rangees_listes() -> void:
 	_garder = PastilleAction.creer(self, _x0 + Bandeau.MARGE + fin + 16.0, Y_POSTES + 3.0, "Garder %d/%d" % [Gardees.MAX, Gardees.MAX] if pleine else "Garder", "save", "RosterSaveSearch", Charte.IVOIRE_2, func():
 		Gardees.garder(app, state, Gardees.EFFECTIF)
 		state.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.EFFECTIF).size() - 1)
-		app._render(false))
+		app._render(false), false, false, true)
 	_garder.accessibility_name = "Garder cette recherche"
 	# Poste choisi sur le terrain XV : titre, nombre de Naturels et de Confirmés, ✕ (au bout de la rangée).
 	Etoiles.titre_poste(self, _x0 + _lt - Bandeau.MARGE, Y_POSTES, joueurs, _poste, choisir_etoiles)

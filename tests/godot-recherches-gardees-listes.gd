@@ -31,6 +31,9 @@ func press(name: String) -> bool:
 	b.pressed.emit()
 	await settle(12)
 	return true
+func focus() -> String:
+	var f := app.get_viewport().gui_get_focus_owner()
+	return str(f.name) if f != null else ""
 func eteint(nom: String) -> bool:
 	var b := node(nom) as Button
 	return b != null and b.disabled
@@ -74,7 +77,13 @@ func rien_ne_se_chevauche(cle: String, page: String, prefixes: Array, table: Str
 		check(fenetre.encloses(a), "%s : %s dans la fenêtre" % [cle, boutons[i].name])
 		if tableau != null: check(not a.intersects(tableau.get_global_rect()), "%s : %s au-dessus du tableau" % [cle, boutons[i].name])
 		check(str(boutons[i].tooltip_text).is_empty(), "%s : aucune bulle (%s)" % [cle, boutons[i].name])
-		if str(boutons[i].name).begins_with("SavedSearch"): check(boutons[i].get_theme_font_size("font_size") >= 11 or str(boutons[i].text).is_empty(), "%s : texte ≥ 11 px (%s)" % [cle, boutons[i].name])
+		if str(boutons[i].name).begins_with("SavedSearchDelete"):
+			# Croix lisible à toute taille : icône d'au moins 12 px, centrée dans la pastille, zone d'au moins 20 px.
+			var croix := boutons[i] as Button
+			var icone := croix.get_theme_constant("icon_max_width")
+			var marge := croix.get_theme_stylebox("normal").content_margin_left
+			check(icone >= 12 and croix.size.x >= 20.0 and croix.size.y >= 20.0 and 2.0 * marge + float(icone) <= croix.size.x + 1.0, "%s : croix lisible (icône %d, marge %.1f, zone %s)" % [cle, icone, marge, str(croix.size)])
+		if str(boutons[i].name).begins_with("SavedSearch") and not str(boutons[i].name).begins_with("SavedSearchDelete"): check(boutons[i].get_theme_font_size("font_size") >= 11 or str(boutons[i].text).is_empty(), "%s : texte ≥ 11 px (%s)" % [cle, boutons[i].name])
 		for j in range(i + 1, boutons.size()):
 			check(not a.grow(-1).intersects((boutons[j] as Button).get_global_rect().grow(-1)), "%s : %s ne chevauche pas %s" % [cle, boutons[i].name, boutons[j].name])
 
@@ -173,6 +182,7 @@ func garder() -> void:
 	check(not eteint("StatsGarder"), "Stats : famille choisie, « Garder » allumé")
 	await press("StatsGarder")
 	check(liste_stats().size() == 1 and liste_stats()[0] == Gardees.criteres(stats(), Gardees.STATS), "Stats : vue gardée %s" % str(liste_stats()))
+	check(focus() == "SavedSearch_0", "Stats : après « Garder », le focus passe à la pastille (%s)" % focus())
 	rappel = node("SavedSearch_0") as Button
 	check(rappel != null and rappel.text.contains("Défense") and rappel.text.contains("Joueurs"), "Stats : pastille nommée (%s)" % (rappel.text if rappel != null else "absente"))
 	check(eteint("StatsGarder"), "Stats : déjà gardée, « Garder » éteint")
@@ -181,6 +191,7 @@ func garder() -> void:
 	await press("StatsGarder")
 	check(liste_stats().size() == 2 and (node("SavedSearch_1") as Button).text.contains("Conquête"), "Stats : vue Clubs gardée (%s)" % str(liste_stats()))
 	await press("SavedSearch_0")
+	check(focus() == "SavedSearch_0", "Stats : après un rappel, le focus reste sur la pastille (%s)" % focus())
 	check(str(stats().stats_vue) == "joueurs" and stats().stats_colonnes == ["plaquages", "recuperations", "plaquagesManques"] and node("StatsClassements") != null, "Stats : un clic rappelle la vue et la famille")
 	await press("StatsVue_saison")
 	await press("StatsGarder")
@@ -194,6 +205,7 @@ func garder() -> void:
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await taille(t)
 		rien_ne_se_chevauche("Stats %d, quatre vues" % t.x, "CarnetStandings", ["SavedSearch", "StatsGarder", "StatsVue_"], "")
+		for i in 4: check(not (node("SavedSearch_%d" % i) as Button).text.contains("…"), "Stats %d : libellé %d lisible, sans mot coupé (%s)" % [t.x, i, (node("SavedSearch_%d" % i) as Button).text])
 		await capture("stats-quatre-%d" % t.x)
 	for i in 2: await press("SavedSearchDelete_%d" % (liste_stats().size() - 1))
 	check(liste_stats().size() == 2 and node("SavedSearch_2") == null, "Stats : supprimées d'un clic")

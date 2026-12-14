@@ -233,11 +233,27 @@ static func _gardees(page, etat: Dictionary, x: float) -> void:
 	var garder := PastilleAction.creer(page, x, HAUT + 6.0, "Garder %d/%d" % [recherches.size(), recherches.size()] if pleine else "Garder", "save", "StatsGarder", Charte.IVOIRE_2, func():
 		Gardees.garder(app, etat, Gardees.STATS)
 		etat.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.STATS).size() - 1)
-		_rerendre(page))
+		_rerendre(page), false, false, true)
 	garder.accessibility_name = "Garder cette vue"
 	garder.disabled = Gardees.vierge(courante, Gardees.STATS) or active >= 0 or pleine
-	if recherches.is_empty(): return
-	GardeesRangee.poser(page, Gardees.STATS, "StatsSavedSearches", x + garder.size.x / C.density + 12.0, W - 8.0, HAUT + 6.0, active,
+	if not recherches.is_empty():
+		_rangee_gardees(page, etat, recherches, active, x + garder.size.x / C.density + 12.0)
+	_focus_gardees(page, etat)
+
+## Focus clavier et manette : la pastille posée ou rappelée (ou « Garder ») reprend le focus au rendu suivant.
+static func _focus_gardees(page, etat: Dictionary) -> void:
+	var voulu := str(etat.get("focus", ""))
+	if not (voulu.begins_with("SavedSearch") or voulu == "StatsGarder"): return
+	etat.focus = ""
+	for nom: String in [voulu, "StatsGarder", "SavedSearch_0"]:
+		var cible := page.find_child(nom, true, false) as Button
+		if cible != null and not cible.disabled:
+			cible.grab_focus.call_deferred()
+			return
+
+static func _rangee_gardees(page, etat: Dictionary, recherches: Array, active: int, x: float) -> void:
+	var app: Control = page.app
+	GardeesRangee.poser(page, Gardees.STATS, "StatsSavedSearches", x, W - 8.0, HAUT + 6.0, active,
 		func(c: Dictionary, i: int):
 			Gardees.appliquer(etat, c, Gardees.STATS)
 			etat.focus = "SavedSearch_%d" % i
@@ -245,7 +261,8 @@ static func _gardees(page, etat: Dictionary, x: float) -> void:
 		func(i: int):
 			Gardees.supprimer(app, i, Gardees.STATS)
 			etat.focus = "StatsGarder"
-			_rerendre(page))
+			_rerendre(page),
+		true)
 
 ## Pilule cliquable (sous-onglet, famille, tri) ; allumée = aplat de sa couleur.
 static func _pilule(parent: Node, zone: Rect2, texte: String, allumee: bool, teinte: Color, id: String, taille: int = 21) -> Button:
