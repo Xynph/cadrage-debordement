@@ -95,7 +95,6 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 static func _list(card: Panel, app: Control, state: Dictionary, messages: Array, entries: Array, height: float) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = "InboxMessageScroll"
-	scroll.tooltip_text = "↑ ↓ choisir · Entrée ouvrir le courrier"
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card.add_child(scroll)
@@ -141,7 +140,6 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 			toggle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			toggle.name = group_id
 			toggle.set_meta("thread_key", key)
-			toggle.tooltip_text = "Déplier ou réduire les courriers de la même rencontre, édition ou conférence"
 			toggle.add_theme_stylebox_override("normal", C.box(Color(C.PANEL, 0), Color(C.LINE, .35), 0, 16))
 			rows.add_child(toggle)
 			if not opened: continue

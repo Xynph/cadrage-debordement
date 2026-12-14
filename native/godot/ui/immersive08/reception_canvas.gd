@@ -530,7 +530,6 @@ static func heading(row: Control, app: Control) -> Label:
 	C.style_bouton_lien(all_read, 19)
 	all_read.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	all_read.disabled = pending == 0
-	all_read.tooltip_text = "Tout marquer comme lu : les courriers d'information ; les décisions à prendre restent à faire."
 	bandeau.add_child(all_read)
 	Pastilles.poser_a_droite(row, bandeau, PAGE.x - 24, 50)
 	return title

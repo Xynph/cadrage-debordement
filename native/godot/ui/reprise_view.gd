@@ -96,7 +96,6 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 	if selected.is_empty():
 		var staff := G.button("Confier à Gabi", func(): app._command("reprise_decide", {"decision": key, "option": "staff"}))
 		staff.name = "RepriseDecisionStaff_" + key
-		staff.tooltip_text = "Gabi retient le choix prudent du staff, sans écart avec la préparation habituelle."
 		line.add_child(staff)
 
 ## `onglet` : "date" (date de reprise, groupe, avance, bilan) ou "stage" (orientation du stage) ; les amicaux ont leur

@@ -389,7 +389,6 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		var liste := D.text(hero,1640,182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
 		liste.name = "PlayerHeroListeElite"
 		liste.mouse_filter = Control.MOUSE_FILTER_PASS
-		liste.tooltip_text = "Liste élite du XV de France (protocole Fédération-Ligue) : au moins 2 repos sur 8 matchs de club."
 
 ## Panneau du bandeau d'identité (joueur ou staff), portrait à gauche.
 static func cadre_bandeau(page: Control, portrait: Control, id: String) -> Panel:
@@ -500,7 +499,6 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 			bouton.visible = true
 			bouton.disabled = not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"})
 			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
-			bouton.tooltip_text = "Confie une mission d’observation dans Recrutement"
 		card.add_child(bouton)
 		D.place(bouton,Rect2(1120,14,280,36))
 		bouton.custom_minimum_size = Vector2.ZERO
@@ -776,7 +774,6 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
 	var legende := D.text(card,416,182,libelle,20,C.MUTED,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 	legende.name = "FullPlayerNoteMatches"
-	legende.tooltip_text = "Moyenne de la saison en cours sur %d match%s (notes de 1 à 10, 6,5 au coup d’envoi)." % [matchs,"s" if matchs>1 else ""]
 	if matchs>0:
 		var nombre := D.text(card,416,210,"%d match%s" % [matchs,"s" if matchs>1 else ""],20,C.IVORY,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 		nombre.name = "FullPlayerNoteCount"
@@ -917,9 +914,8 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	var sale: Dictionary = player.get("sale",{}) if player.get("sale") is Dictionary else {}
 	var pending: bool = sale.get("pending") is Dictionary
 	var listed := bool(sale.get("listed",false))
-	var blocked := str(sale.get("blocked",""))
 	var status := Sales.status(player)
-	if status.is_empty(): status = "Valeur estimée %s. Il n’est pas proposé aux autres clubs." % G.euros(sale.get("value",0))
+	if status.is_empty(): status = "Valeur estimée %s" % G.euros(sale.get("value",0))
 	D.text(card,24,94,status,28,C.GOLD if pending else C.IVORY,600,width-48).name = "PlayerSaleStatus"
 	# Pré-contrat (calendrier-mutations.cjs, `squad[].preContract`) : approché par un autre club (prolongation à proposer
 	# avant l'échéance) ou parti à la fin de son contrat ; 
@@ -936,7 +932,6 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	var toggle := D.button(card,Rect2(24,162,half,52),Nego.libelle_disponibilite(player),func(): Nego.ouvrir_disponibilite(card.get_parent(),app,player),not listed,"money",false,app.accent,"PlayerSaleToggle")
 	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
-	if toggle.disabled: toggle.tooltip_text = blocked if not blocked.is_empty() else status
 	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
 	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 
@@ -978,7 +973,6 @@ static func _development(card:Panel,app:Control,player:Dictionary,source:String=
 	var control := Academy._option("Focus" + player_id.replace(":", "_"), "Spécialisation", choices, development.get("focus"), func(value):
 		app._command("set_development_focus", {"playerId":record.get("id", player_id), "focus":value}))
 	control.disabled = not development.get("available", false)
-	control.tooltip_text = "Changer d’axe remet à zéro l’expérience partielle non dépensée. Les qualités déjà acquises sont conservées."
 	card.add_child(control)
 	D.place(control,Rect2(24,436,760,48))
 	D.text(card,24,520,str(development.get("reason", "")) if control.disabled else "",19,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerDevelopmentFocusNote"
