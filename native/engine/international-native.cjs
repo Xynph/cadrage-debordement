@@ -609,7 +609,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!profile || ancienOffres()) return;
     const before = role(profile);
     if (before.club || !before.nation) return;
-    const arrive = run("(()=>{const h=S.managerMobility?.history?.at(-1);return h&&h.arrivalSeason===S.season&&h.toClub===S.club?S.club:null})()");
+    const arrive = run("(()=>{const h=S.managerMobility?.history?.at(-1);if(h&&h.arrivalSeason===S.season&&h.toClub===S.club)return S.club;const a=S.managerMobility?.applications?.find(x=>x.status==='completed'&&x.season===S.season-1&&x.clubId===S.club&&x.fromClub===S.club);return a?S.club:null})()");
     if (!Number.isInteger(arrive)) return;
     const date = profile.career.date;
     const next = manager.applyManagerRole(profile.role, { mode: 'dual', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },

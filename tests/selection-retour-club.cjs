@@ -108,3 +108,19 @@ test('offre de club acceptée puis « sélection seule » : le dernier choix gag
     assert.equal(vm("S.managerMobility.applications.find(a=>a.id==='" + offre.id + "').status"), 'cancelled');
   } finally { jeu.fermer(); }
 });
+
+test('sélectionneur seul créé tel quel : réputation de sélectionneur (50), aucun club exclu', { timeout: 900000 }, () => {
+  const jeu = M.ouvrir({ seed: 4242, testVm: true });
+  const vm = e => jeu.bridge.vm.run(e);
+  try {
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'USA' }));
+    assert.equal(vm('S.national.role.club'), false);
+    assert.equal(vm('managerMobilitySansPasse()'), true, 'aucun club dirigé avant');
+    assert.equal(vm('managerMobilityProfile()'), 50, 'jugé sur sa réputation de sélectionneur, pas sur le club par défaut');
+    assert.notEqual(vm('managerMobilityOutlook(S.club)'), null, 'le club de la partie n’est pas exclu (jamais quitté)');
+    jeu.call('manager_career_activate', { context: model.clubLife.managerCareer.context });
+    model = jeu.regler(jeu.call('snapshot'));
+    const clubs = model.clubLife.managerCareer.outlook.clubs.map(c => c.clubId);
+    assert.ok(clubs.includes(vm('S.club')), 'le club de la partie est proposé');
+  } finally { jeu.fermer(); }
+});
