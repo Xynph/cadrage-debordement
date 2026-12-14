@@ -1,7 +1,6 @@
 extends SceneTree
-## Retour en club du sélectionneur seul (14/12/2026) : vraie carrière Monde (fin de saison du club, importée), « Se consacrer à la
-## sélection », puis l'écran Carrière (postes de club) en 1920×1080 et 1280×720 ; candidature et offre acceptée par les vraies commandes.
-## Sortie : CD_RETOUR_CLUB_OUTPUT=<dossier> ; carrière : CD_RETOUR_CLUB_SAVE=<fichier>. Imprime une ligne RETOUR_CLUB {checks, failures}.
+## Retour en club du sélectionneur seul (14/12/2026) : vraie carrière Monde (fin de saison du club, départ vers la sélection seule, importée), puis l'écran Carrière (postes de club) en 1920×1080 et 1280×720 ; candidature et offre acceptée par les vraies commandes.
+## Sortie : CD_RETOUR_CLUB_OUTPUT=<dossier> ; carrière : CD_RETOUR_CLUB_SAVE=<export déjà en « sélection seule »>. Imprime une ligne RETOUR_CLUB {checks, failures}.
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -55,11 +54,6 @@ func run() -> void:
 	app.timer.stop()
 	var texte := FileAccess.get_file_as_string(OS.get_environment("CD_RETOUR_CLUB_SAVE"))
 	if not await command("import", {"text": texte}): return finish()
-	var nation := ""
-	for job: Dictionary in app.model.international.get("jobs", []):
-		if str(job.get("status", "")) != "en_place": nation = str(job.nation); break
-	check(nation != "", "Un poste de sélectionneur est libre")
-	if not await command("national_take_job", {"role": "nation", "nation": nation, "confirmed": true}): return finish()
 	check(app.model.international.get("role") == "nation", "Sélectionneur seul")
 	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		root.size = size
