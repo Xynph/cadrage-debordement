@@ -15,8 +15,8 @@ function modele(extra = {}) {
     club: club(29, 'Valence Romans Drôme XV'),
     meta: { calendarToday: '2026-09-02' },
     calendar: [
-      { id: 'f1', label: 'Deuxième division française · J1', home: club(16, 'Brive Corrèze XV'), away: club(29, 'Valence Romans Drôme XV') },
-      { id: 'f2', label: 'Deuxième division française · J2', home: club(29, 'Valence Romans Drôme XV'), away: club(7, 'Aurillac Cantal XV') },
+      { id: 'f1', label: 'Deuxième division française · J1', phase: 'league', competitionRound: 0, played: true, score: [14, 18], date: '2026-09-05', home: club(16, 'Brive Corrèze XV'), away: club(29, 'Valence Romans Drôme XV') },
+      { id: 'f2', label: 'Deuxième division française · J2', phase: 'league', competitionRound: 1, home: club(29, 'Valence Romans Drôme XV'), away: club(7, 'Aurillac Cantal XV') },
     ],
     history: [{ pair: [3, 4], score: [10, 10], date: '2026-09-06', fixtureId: 'autre' }, { pair: [16, 29], score: [14, 18], tries: [2, 3], date: '2026-09-05', fixtureId: 'f1' }],
     clubLife: boite('nouveau', 'nouveau', 'repondu', 'info'),
@@ -34,18 +34,39 @@ test('le module existe et rend une carte lisible : dernier résultat, courriers 
   assert.equal(c.dernier.essaisTexte, '3 essais à 2');
   assert.equal(c.dernier.texte, 'Victoire à l\'extérieur contre Brive Corrèze XV, 18 à 14');
   assert.equal(c.dernier.competition, 'Deuxième division française · J1');
+  assert.equal(c.modeles.courrier.un, '1 courrier à traiter', 'les mots viennent du moteur');
   assert.deepEqual(c.attente.map(a => a.texte), ['2 courriers à traiter'], 'seuls les courriers au statut « nouveau » comptent ; pas de ligne de match (le Bureau la montre déjà)');
 });
 
 test('défaite, nul, domicile, essai au singulier : lus du côté du club', () => {
-  const h = (pair, score, tries) => ({ ...modele(), history: [{ pair, score, tries, date: '2026-09-05', fixtureId: 'f2' }] });
+  const h = (pair, score, tries) => ({ ...modele(), calendar: [{ id: 'f2', label: 'Deuxième division française · J2', phase: 'league', competitionRound: 1, played: true, score, date: '2026-09-12', home: club(pair[0], 'x'), away: club(pair[1], 'y') }], history: tries ? [{ pair, score, tries, date: '2026-09-12', fixtureId: 'f2' }] : [] });
   const defaite = P.contenu(h([29, 7], [10, 12], [1, 2])).dernier;
   assert.equal(defaite.issue, 'defaite'); assert.equal(defaite.domicile, true); assert.equal(defaite.score, '10 – 12');
-  assert.equal(defaite.texte, 'Défaite à domicile contre Aurillac Cantal XV, 10 à 12');
+  assert.equal(defaite.texte, 'Défaite à domicile contre y, 10 à 12');
   assert.equal(defaite.essaisTexte, '1 essai à 2');
   const nul = P.contenu(h([7, 29], [15, 15])).dernier;
   assert.equal(nul.issue, 'nul');
   assert.equal(nul.essaisTexte, null, 'essais inconnus : pas de ligne inventée');
+});
+
+test('le résultat est celui du match réellement joué, même avant la clôture de la semaine (l\'historique est encore en retard)', () => {
+  const m = modele({
+    calendar: [
+      { id: 'f1', label: 'Deuxième division française · J1', phase: 'league', competitionRound: 0, played: true, score: [14, 18], date: '2026-09-05', home: club(16, 'Brive Corrèze XV'), away: club(29, 'Valence Romans Drôme XV') },
+      { id: 'f2', label: 'Deuxième division française · J2', phase: 'league', competitionRound: 1, played: true, score: [32, 10], date: '2026-09-12', home: club(29, 'Valence Romans Drôme XV'), away: club(7, 'Aurillac Cantal XV') },
+    ],
+  });
+  const d = P.contenu(m).dernier;
+  assert.equal(d.issue, 'victoire'); assert.equal(d.score, '32 – 10'); assert.equal(d.competition, 'Deuxième division française · J2');
+  assert.equal(d.essaisTexte, null, 'pas encore dans l\'historique : pas d\'essais inventés');
+});
+
+test('phase finale : étape écrite comme au Calendrier, jamais « semi » ; tirs au but tranchés par le vainqueur du moteur', () => {
+  const m = modele({ calendar: [{ id: 's', label: 'Élite française · semi', phase: 'semi', played: true, score: [20, 20], winner: 29, date: '2027-05-01', home: club(29, 'Valence Romans Drôme XV'), away: club(7, 'Aurillac Cantal XV') }], history: [] });
+  const d = P.contenu(m).dernier;
+  assert.equal(d.competition, 'Élite française · Demi-finale');
+  assert.equal(d.issue, 'victoire');
+  assert.doesNotMatch(JSON.stringify(P.contenu(m)), /\bsemi\b|\bfinal\b/);
 });
 
 test('courrier : un seul, plusieurs, aucun', () => {
@@ -56,11 +77,12 @@ test('courrier : un seul, plusieurs, aucun', () => {
 });
 
 test('rien à dire : carrière neuve sans courrier ni résultat, ou sans club', () => {
-  const neuve = modele({ history: [], clubLife: boite() });
-  assert.deepEqual(P.contenu(neuve), { afficher: false, raison: 'rien-a-dire' });
+  const neuve = modele({ history: [], calendar: [], clubLife: boite() });
+  assert.equal(P.contenu(neuve).afficher, false);
+  assert.equal(P.contenu(neuve).dernier, null);
   assert.equal(P.contenu({}).raison, 'rien-a-dire');
   assert.equal(P.contenu(null).raison, 'rien-a-dire');
-  const courrierSeul = P.contenu(modele({ history: [] }));
+  const courrierSeul = P.contenu(modele({ history: [], calendar: [] }));
   assert.equal(courrierSeul.afficher, true, 'un courrier à traiter suffit');
   assert.equal(courrierSeul.dernier, null);
 });

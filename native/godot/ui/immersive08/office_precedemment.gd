@@ -2,29 +2,61 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## Ligne « Précédemment » du Bureau (décision de Léo, 14/12/2026, proposition A) : une seule ligne au-dessus de la rangée
 ## d'accès, affichée à la reprise d'une carrière, jamais bloquante. Dernier résultat (pastille V / N / D écrite en toutes
 ## lettres), adversaire et score, compétition, essais ; à droite « N courriers à traiter → » qui mène à la Réception.
-## Les mots viennent du moteur (`model.precedemment`, native/engine/precedemment.cjs, lecture seule) ; donnée absente = rien.
-## Elle part au premier « Continuer » (META_ARMEE retirée par main_moteur.continue_payload) ; rien n'est écrit dans la carrière.
-## Aucun doré plein : le doré de l'écran reste « Préparation » (ici seulement du texte doré sur voile, comme les pastilles « à traiter »).
+## Le résultat vient du moteur (`model.precedemment`, native/engine/precedemment.cjs, lecture seule, lu sur le calendrier) ;
+## le compte de courriers est celui du bloc Messages du Bureau (« N à répondre »). Le contenu est figé au premier dessin.
+## Elle part dès que la partie avance (`surveiller`) ou au premier « Continuer » ; rien n'est écrit dans la carrière.
+## Aucun doré plein : le doré de l'écran reste « Préparation » (ici seulement du texte doré sur voile sombre).
 
 const META_ARMEE := "precedemment_arme"
+const META_FIGE := "precedemment_fige"
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
-## Le texte posé sur sa ligne de base tombait ~3 px réels trop bas à 1280 × 720 (mesuré en ligne) : remonté (unités).
+## Le texte posé sur sa ligne de base tombe ~3 px réels trop bas quand le corps est relevé au plancher de 12 px (petite
+## fenêtre, mesuré en ligne) : remonté, seulement dans ce cas (unités).
 const DECAL := 7.0
 
-## Arme la ligne (chargement d'une carrière) ou la retire (premier « Continuer »).
-static func armer(app: Control, actif: bool) -> void:
-	if actif: app.set_meta(META_ARMEE, true)
+static func decal(u: float) -> float:
+	return DECAL if C.px(u) < C.plancher else 0.0
+
+## Arme la ligne (reprise d'une carrière ; `date` = jour de la carrière à la reprise) ou la retire.
+static func armer(app: Control, actif: bool, date: String = "") -> void:
+	if app.has_meta(META_FIGE): app.remove_meta(META_FIGE)
+	if actif: app.set_meta(META_ARMEE, date)
 	elif app.has_meta(META_ARMEE): app.remove_meta(META_ARMEE)
 
+## Appelée à chaque réponse du moteur : la ligne part dès que la partie avance (jour qui change, match en cours ou
+## nouveau résultat), quelle que soit la commande (Continuer, jour suivant, jouer le match…).
+static func surveiller(app: Control) -> void:
+	if not app.has_meta(META_ARMEE): return
+	var meta: Variant = app.model.get("meta")
+	var date := str(meta.get("calendarToday", "")) if meta is Dictionary else ""
+	var p: Variant = app.model.get("precedemment")
+	var signature := JSON.stringify(p.get("dernier")) if p is Dictionary else ""
+	var fige: Variant = app.get_meta(META_FIGE, null)
+	var change_de_jour := not date.is_empty() and date != str(app.get_meta(META_ARMEE))
+	var nouveau_resultat: bool = fige is Dictionary and str(fige.get("signature", "")) != signature
+	if change_de_jour or nouveau_resultat or not app._live().is_empty(): armer(app, false)
+
+## Contenu montré : dernier résultat du moteur et courriers à traiter (le compte du bloc Messages). Vide = rien à montrer.
+## Figé dès qu'il y a quelque chose : « Précédemment » raconte ce qui s'est passé avant la reprise.
+static func figer(app: Control, a_repondre: int) -> Dictionary:
+	if app.has_meta(META_FIGE): return app.get_meta(META_FIGE)
+	var p: Variant = app.model.get("precedemment")
+	if not p is Dictionary: return {}
+	var dernier: Variant = p.get("dernier")
+	var fige := {"dernier": dernier if dernier is Dictionary else {}, "n": a_repondre, "signature": JSON.stringify(dernier), "modeles": p.get("modeles", {}), "titre": str(p.get("titre", ""))}
+	if (fige.dernier as Dictionary).is_empty() and a_repondre <= 0: return {}
+	app.set_meta(META_FIGE, fige)
+	return fige
+
+## Vrai si la ligne peut s'afficher : armée, carrière avec club (un sélectionneur sans club n'a pas de « club d'avant »).
 static func visible(app: Control) -> bool:
-	return bool(app.get_meta(META_ARMEE, false)) and app.model.get("precedemment") is Dictionary
+	return app.has_meta(META_ARMEE) and app.model.get("precedemment") is Dictionary and not load("res://ui/international_view.gd").nation_only(app.model)
 
 static func precedemment_h() -> float:
 	return atteinte(maxf(52.0, lh(22) + 20.0))
 
-static func precedemment(page: Control, app: Control, r: Rect2) -> void:
-	var p: Dictionary = app.model.precedemment
+static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -> void:
 	var card := Panel.new()
 	card.name = "OfficePrecedemment"
 	card.add_theme_stylebox_override("panel", Charte.style_panneau(PANNEAU_BUREAU, maxi(3, C.px(20)), 0))
@@ -33,25 +65,27 @@ static func precedemment(page: Control, app: Control, r: Rect2) -> void:
 	var w := r.size.x
 	var cy := r.size.y / 2.0
 	var u := 22.0
-	var base := cy - lh(u) / 2.0 + asc(u) - DECAL
+	var base := cy - lh(u) / 2.0 + asc(u) - decal(u)
 	var x := 28.0
 	var titre := str(p.get("titre", "")).to_upper()
-	_t(card, x, base, titre, 19, Charte.DORE, 800, lw(titre, 19, 800) + 2.0).name = "OfficePrecedemmentTitre"
+	_t(card, x, cy - lh(19) / 2.0 + asc(19) - decal(19), titre, 19, Charte.DORE, 800, lw(titre, 19, 800) + 2.0).name = "OfficePrecedemmentTitre"
 	x += lw(titre, 19, 800) + 20.0
 	# Droite d'abord : les courriers à traiter gardent leur place, le reste se serre ou s'efface devant eux.
 	var droite := w - 20.0
-	var attente: Variant = p.get("attente")
-	if attente is Array:
-		for a: Variant in attente:
-			if not a is Dictionary or str(a.get("texte", "")).is_empty(): continue
-			var texte := str(a.texte) + " →"
+	var n := int(p.get("n", 0))
+	if n > 0:
+		var modeles: Variant = p.get("modeles", {}).get("courrier", {})
+		var gabarit := str(modeles.get("un" if n == 1 else "plusieurs", "")) if modeles is Dictionary else ""
+		var libelle := gabarit.replace("{n}", str(n))
+		if not libelle.is_empty():
+			var texte := libelle + " →"
 			var largeur := lw(texte, 20, 800) + 28.0
 			var h := lh(20) + 10.0
 			var fond := D.rect(card, Rect2(droite - largeur, cy - h / 2.0, largeur, h), Charte.VOILE_DORE, 999)
 			fond.name = "OfficePrecedemmentCourriers"
-			_t(card, droite - largeur / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - DECAL, texte, 20, Charte.DORE, 800, largeur - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, droite - largeur / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - decal(20), texte, 20, Charte.DORE, 800, largeur - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
 			# Aucune bulle au survol (décision de Léo) : le nom accessible suffit.
-			_ligne(card, Rect2(droite - largeur, 0, largeur, r.size.y), func(): app._navigate("Réception"), "OfficePrecedemmentOuvrir", str(a.texte)).tooltip_text = ""
+			_ligne(card, Rect2(droite - largeur, 0, largeur, r.size.y), func(): app._navigate("Réception"), "OfficePrecedemmentOuvrir", libelle).tooltip_text = ""
 			droite -= largeur + 20.0
 	var dernier: Variant = p.get("dernier")
 	if dernier is Dictionary and not dernier.is_empty():
@@ -67,7 +101,7 @@ static func precedemment(page: Control, app: Control, r: Rect2) -> void:
 			var pastille := D.rect(card, Rect2(x, cy - ph / 2.0, pw, ph), fond_pastille, maxi(3, C.px(10)))
 			pastille.name = "OfficePrecedemmentResultat"
 			pastille.set_meta("issue", etat)
-			_t(card, x + pw / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - DECAL, mot, 20, couleur, 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, x + pw / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - decal(20), mot, 20, couleur, 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
 			x += pw + 18.0
 		var principal := ("%s   %s" % [str(dernier.get("adversaire", "")), str(dernier.get("score", ""))]).strip_edges()
 		var morceaux: Array = [[principal, Charte.IVOIRE, 800], [str(dernier.get("competition", "")), Charte.IVOIRE_2, 600], [str(dernier.get("essaisTexte", "")), Charte.IVOIRE_2, 600]]

@@ -130,10 +130,13 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		coach.carte_premiers_pas(page, Rect2(0, y, largeur, carte_h))
 		y += carte_h + GAP * .5
 	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
+	var msg := messages_essentiels(app)
 	if Precedemment.visible(app):
-		var prec_h := Precedemment.precedemment_h()
-		Precedemment.precedemment(page, app, Rect2(0, y, largeur, prec_h))
-		y += prec_h + GAP * .5
+		var fige := Precedemment.figer(app, msg.a_faire.size())
+		if not fige.is_empty():
+			var prec_h := Precedemment.precedemment_h()
+			Precedemment.precedemment(page, app, Rect2(0, y, largeur, prec_h), fige)
+			y += prec_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))
 	y += acces_h() + GAP * .5
 	var hc := floorf(hauteur - y)
@@ -148,7 +151,6 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var budget := lignes_budget(app.model)
 	var budget_h := tete_h() + budget.size() * pas_budget() + 8.0 if not budget.is_empty() else 0.0
 	var actus: Array = articles(app.model).filter(func(a: Dictionary): return lignes_titre(str(a.get("titre", "")), 19, w0 - 42.0) <= 2)
-	var msg := messages_essentiels(app)
 	var msg_min := tete_h() + pas_message() * 3.0 + 8.0
 	var actus_h := 0.0
 	if not actus.is_empty():

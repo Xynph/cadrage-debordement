@@ -12,6 +12,7 @@
 // (carrière toute neuve) ; sinon le dernier résultat et/ou les courriers à traiter, rien d'autre.
 // Armer/effacer (au chargement, au premier « Continuer ») est l'affaire de l'interface : rien n'est écrit dans la carrière.
 const TEXTES = require('./precedemment-textes.json');
+const friseSaison = require('./frise-saison.cjs');
 
 const tableau = v => (Array.isArray(v) ? v : []);
 const nombre = v => (Number.isFinite(v) ? v : 0);
@@ -27,24 +28,31 @@ function nomsDesClubs(model) {
   return noms;
 }
 
-// Dernier match terminé du club : le plus récent par date, à date égale le dernier de la liste (ordre de jeu).
+// Dernier match joué du club, lu sur le calendrier (le résultat y est posé dès le coup de sifflet final ; l'historique
+// de la ligue, lui, ne se complète qu'à la clôture de la semaine) : le plus récent par date, à date égale le dernier de
+// la liste. Les essais viennent de l'historique quand il les a déjà ; la compétition porte l'étape du Calendrier
+// (« J1 », « Demi-finale »), jamais un code interne.
 function dernierMatch(model, noms) {
   const id = model.club && model.club.id;
   let meilleur = null;
-  tableau(model.history).forEach((h, rang) => {
-    if (!h || !Array.isArray(h.pair) || !Array.isArray(h.score) || !h.pair.includes(id)) return;
-    if (!meilleur || String(h.date || '') >= String(meilleur.h.date || '')) meilleur = { h, rang };
+  tableau(model.calendar).forEach((f, rang) => {
+    if (!f || !f.played || !f.home || !f.away || (f.home.id !== id && f.away.id !== id)) return;
+    const s = f.score;
+    if (!Array.isArray(s) || s.length < 2 || !Number.isFinite(+s[0]) || !Number.isFinite(+s[1])) return;
+    if (!meilleur || String(f.date || '') >= String(meilleur.f.date || '')) meilleur = { f, rang };
   });
   if (!meilleur) return null;
-  const { h } = meilleur, domicile = h.pair[0] === id, [pour, contre] = domicile ? h.score : [h.score[1], h.score[0]];
-  const adversaireId = domicile ? h.pair[1] : h.pair[0];
-  const issue = pour > contre ? 'victoire' : pour < contre ? 'defaite' : 'nul';
-  const essais = Array.isArray(h.tries) ? (domicile ? h.tries : [h.tries[1], h.tries[0]]) : null;
-  const rencontre = tableau(model.calendar).find(c => c && c.id === h.fixtureId);
+  const { f } = meilleur, domicile = f.home.id === id, [pour, contre] = domicile ? [+f.score[0], +f.score[1]] : [+f.score[1], +f.score[0]];
+  const adversaireId = domicile ? f.away.id : f.home.id;
+  // Égalité en phase finale : le vainqueur nommé par le moteur (tirs au but) tranche.
+  const issue = pour > contre ? 'victoire' : pour < contre ? 'defaite' : Number.isSafeInteger(f.winner) ? (f.winner === id ? 'victoire' : 'defaite') : 'nul';
+  const h = tableau(model.history).find(x => x && x.fixtureId === f.id && Array.isArray(x.tries));
+  const essais = h ? (h.pair[0] === id ? h.tries : [h.tries[1], h.tries[0]]) : null;
+  const nom = typeof f.label === 'string' ? f.label.split(' · ')[0] : '';
   return {
-    issue, domicile, adversaireId, adversaire: noms.get(adversaireId) || null,
+    issue, domicile, adversaireId, adversaire: noms.get(adversaireId) || (domicile ? f.away : f.home).name || null,
     pour: nombre(pour), contre: nombre(contre), essaisPour: essais ? nombre(essais[0]) : null, essaisContre: essais ? nombre(essais[1]) : null,
-    date: h.date || null, competition: rencontre ? rencontre.label : null,
+    date: f.date || null, competition: nom ? nom + ' · ' + friseSaison.etape(f) : null,
   };
 }
 
@@ -55,18 +63,20 @@ function courriersEnAttente(model) {
   return boite ? tableau(boite.mails).filter(m => m && m.status === 'nouveau').length : 0;
 }
 
+// Le moteur rend toujours la structure pour une carrière avec club (`afficher` dit s'il y a quelque chose à montrer) :
+// l'interface compte elle-même les courriers à traiter (le même compte que « N à répondre » du Bureau) et remplit `modeles`.
 function contenu(model) {
   if (!model || !model.club || model.club.id == null) return { afficher: false, raison: 'rien-a-dire' };
   const noms = nomsDesClubs(model), dernier = dernierMatch(model, noms);
   const attente = [];
   const courriers = courriersEnAttente(model);
   if (courriers > 0) attente.push({ type: 'courrier', n: courriers });
-  if (!dernier && attente.length === 0) return { afficher: false, raison: 'rien-a-dire' };
   const lignes = attente.map(a => ({ ...a, texte: texteAttente(a) }));
   return {
-    afficher: true, titre: TEXTES.titre,
+    afficher: !!dernier || attente.length > 0, titre: TEXTES.titre,
     dernier: dernier && { ...dernier, resultat: TEXTES.resultat[dernier.issue], texte: texteResultat(dernier), score: dernier.pour + ' – ' + dernier.contre, essaisTexte: texteEssais(dernier) },
     attente: lignes,
+    modeles: { courrier: TEXTES.attente.courrier },
   };
 }
 

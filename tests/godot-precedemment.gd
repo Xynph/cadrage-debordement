@@ -1,13 +1,13 @@
 extends SceneTree
 ## Ligne « Précédemment » du Bureau (proposition A de Léo, 14/12/2026) : une seule ligne au-dessus de la rangée d'accès,
 ## à la reprise d'une carrière, jamais sur une carrière neuve, partie au premier « Continuer » ; 1280×720, 1920×1080 et
-## 2560×1440 sans rien de coupé ni sous 12 px réels, sans bulle ni doré plein ; les courriers mènent à la Réception.
-## Phase « creer » : carrière neuve, puis modèles joués posés sur l'interface. Phase « recharger » : même profil rouvert.
-## CD_PREC_MODELE=<json> : modèle joué par le moteur Node ; CD_PREC_CAPTURES=<dossier> : captures (affichage réel).
+## 2560×1440 (et 1600×900) sans rien de coupé ni sous 12 px réels, sans bulle ni doré plein ; les courriers mènent à la Réception.
+## Phase « recharger » : profil réel (match joué par le vrai moteur, sauvegardé) rouvert comme à la reprise ; phase « neuve » :
+## carrière toute neuve. CD_PREC_ATTENDU=<json> : le dernier résultat attendu ; CD_PREC_CAPTURES=<dossier> : captures.
 const Charte = preload("res://ui/charte.gd")
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Ligne = preload("res://ui/immersive08/office_precedemment.gd")
-const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const TAILLES := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 var app: Control
 var failures: Array[String] = []
 var checks := 0
@@ -125,70 +125,102 @@ func fin() -> void:
 func run() -> void:
 	await ouvrir_app()
 	if OS.get_environment("CD_PREC_PHASE") == "recharger": await recharger()
-	else: await creer()
+	else: await neuve()
 	await fin()
 
-## Phase 2 : le profil existant (carrière neuve de la phase 1) est rouvert : la ligne est armée au chargement, mais une
-## carrière toute neuve n'a rien à dire : aucune ligne.
-func recharger() -> void:
-	check(app._has_career(), "Rechargement : la carrière existante est reprise")
-	check(app.has_meta(Ligne.META_ARMEE), "Rechargement : la ligne est armée au chargement")
-	await bureau()
-	check(ligne() == null, "Rechargement d'une carrière toute neuve : rien du tout à l'écran")
+func textes() -> Array[String]:
+	var liste: Array[String] = []
+	if ligne() == null: return liste
+	for n: Node in ligne().find_children("*", "Label", true, false): liste.append((n as Label).text)
+	return liste
 
-func creer() -> void:
+func a_repondre() -> int:
+	return load("res://ui/immersive08/office_canvas.gd").messages_essentiels(app).a_faire.size()
+
+## Carrière toute neuve : rien, ni à la création ni quand la ligne est armée.
+func neuve() -> void:
 	check(app._command("new_career", {"club": 29, "mode": "world-champ"}), "Commande publique new_career")
 	await wait_model("new_career")
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	check(not app.has_meta(Ligne.META_ARMEE), "Nouvelle carrière : la ligne n'est pas armée")
 	await bureau()
-	check(ligne() == null and not app.model.has("precedemment"), "Carrière neuve : rien du tout")
-	var reel: Dictionary = app.model
-	var chemin := OS.get_environment("CD_PREC_MODELE")
-	check(not chemin.is_empty() and FileAccess.file_exists(chemin), "Modèle joué fourni")
-	var joue: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
-	if not joue is Dictionary: return
-	# Carrière rechargée : ligne armée, modèle joué par le vrai moteur.
-	app.model = joue
-	Ligne.armer(app, false)
+	check(ligne() == null, "Carrière neuve : rien du tout")
+	Ligne.armer(app, true, str(app.model.meta.calendarToday))
 	await bureau()
-	check(ligne() == null, "Ligne non armée : rien (elle n'apparaît qu'à la reprise)")
-	Ligne.armer(app, true)
+	check(ligne() == null or a_repondre() > 0, "Carrière neuve armée : rien si ni match ni courrier à traiter")
+
+## Reprise réelle : le profil contient un match joué (vrai moteur), la semaine n'est pas close.
+func recharger() -> void:
+	var attendu: Variant = JSON.parse_string(OS.get_environment("CD_PREC_ATTENDU"))
+	check(attendu is Dictionary, "Dernier résultat attendu fourni")
+	if not attendu is Dictionary: return
+	check(app._has_career(), "Rechargement : la carrière existante est reprise")
+	check(app.has_meta(Ligne.META_ARMEE), "Rechargement : la ligne est armée au chargement")
+	await bureau()
+	var l := ligne()
+	check(l != null, "Reprise : la ligne est affichée")
+	if l == null: return
+	var tous := " | ".join(textes())
+	print("PRECEDEMMENT reprise : ", tous)
+	check(str(attendu.adversaire) in tous and str(attendu.score).replace(" – ", " ") .length() > 0, "Le dernier résultat est le match réellement joué (« %s » dans « %s »)" % [attendu.adversaire, tous])
+	check(str(attendu.score) in tous, "Score du match joué « %s » dans « %s »" % [attendu.score, tous])
+	check(not RegEx.create_from_string("\\b(semi|final|league|pool|quarter)\\b").search(tous), "Aucun identifiant brut à l'écran (« %s »)" % tous)
+	var n := a_repondre()
+	if n > 0:
+		check(("%d courrier" % n) in tous, "Un seul compte : « %d à répondre » du Bureau = %d courriers de la ligne (« %s »)" % [n, n, tous])
+	else:
+		check(not "courrier" in tous, "Aucun courrier à traiter : aucun courrier dans la ligne")
 	await par_tailles("reprise")
-	# Les courriers à traiter mènent à la Réception ; la ligne ne bloque rien.
-	var p: Dictionary = joue.precedemment
-	var avec_courriers := not (p.get("attente", []) as Array).is_empty()
-	if avec_courriers:
+	# Un snapshot du moteur après la reprise ne change rien (contenu figé, rien ne disparaît).
+	var avant := textes()
+	await bureau()
+	check(app._command("snapshot", {}), "Snapshot après la reprise")
+	await wait_model("snapshot après la reprise")
+	await bureau()
+	check(app.has_meta(Ligne.META_ARMEE) and textes() == avant, "Après un snapshot, la ligne est identique (%s / %s)" % [str(avant), str(textes())])
+	# Sélectionneur sans club : pas de ligne.
+	var reel: Dictionary = app.model
+	var selecteur: Dictionary = reel.duplicate(true)
+	selecteur["international"] = {"role": "nation"}
+	app.model = selecteur
+	check(not Ligne.visible(app), "Sélectionneur sans club : pas de ligne (ni résultat ni courriers de l'ancien club)")
+	app.model = reel
+	# Variantes d'affichage (contenu posé : défaite, nul, nombreux courriers, courriers seuls, résultat seul).
+	var variantes := {
+		"defaite": {"dernier": {"issue": "defaite", "resultat": "Défaite", "adversaire": "Clermont-Ferrand Volcans XV", "score": "10 – 12", "competition": "Élite française · J12", "essaisTexte": "1 essai à 2"}, "n": 8},
+		"nul-un-courrier": {"dernier": {"issue": "nul", "resultat": "Match nul", "adversaire": "Montpellier Garrigues Hérault XV", "score": "15 – 15", "competition": "Élite française · Demi-finale", "essaisTexte": "2 essais à 2"}, "n": 1},
+		"courriers-seuls": {"dernier": {}, "n": 27},
+		"resultat-seul": {"n": 0},
+	}
+	var modeles: Dictionary = app.model.precedemment.modeles
+	for nom: String in variantes:
+		var fige: Dictionary = {"dernier": app.model.precedemment.dernier if app.model.precedemment.dernier is Dictionary else {}, "n": 0, "signature": JSON.stringify(app.model.precedemment.dernier), "modeles": modeles, "titre": "Précédemment"}
+		for k: String in variantes[nom]: fige[k] = variantes[nom][k]
+		Ligne.armer(app, true, str(app.model.meta.calendarToday))
+		app.set_meta(Ligne.META_FIGE, fige)
+		await par_tailles(nom)
+	# Retour à la vraie reprise : les courriers de la ligne mènent à la Réception, sans rien bloquer.
+	Ligne.armer(app, true, str(app.model.meta.calendarToday))
+	await bureau()
+	if n > 0:
 		var bouton := ligne().find_child("OfficePrecedemmentOuvrir", true, false) as Button
 		check(bouton != null, "Courriers à traiter : entrée vers la Réception")
 		if bouton != null: bouton.pressed.emit()
 		await settle()
 		check(app.route == "Réception", "Les courriers à traiter mènent à la Réception (%s)" % app.route)
 		await bureau()
-	# Variantes d'affichage : défaite, nul, courriers nombreux, rien que des courriers, rien que le résultat.
-	var base: Dictionary = (p.duplicate(true))
-	var variantes := {
-		"defaite": {"dernier": {"issue": "defaite", "resultat": "Défaite", "adversaire": "Clermont-Ferrand Volcans XV", "score": "10 – 12", "competition": "Élite française · J12", "essaisTexte": "1 essai à 2"}, "attente": [{"type": "courrier", "n": 8, "texte": "8 courriers à traiter"}]},
-		"nul-un-courrier": {"dernier": {"issue": "nul", "resultat": "Match nul", "adversaire": "Montpellier Garrigues Hérault XV", "score": "15 – 15", "competition": "Élite française · J3", "essaisTexte": "2 essais à 2"}, "attente": [{"type": "courrier", "n": 1, "texte": "1 courrier à traiter"}]},
-		"courriers-seuls": {"dernier": null, "attente": [{"type": "courrier", "n": 27, "texte": "27 courriers à traiter"}]},
-		"resultat-seul": {"attente": []},
-	}
-	for nom: String in variantes:
-		var v: Dictionary = base.duplicate(true)
-		for k: String in variantes[nom]: v[k] = variantes[nom][k]
-		var copie: Dictionary = joue.duplicate(true)
-		copie.precedemment = v
-		app.model = copie
-		await par_tailles(nom)
-	# Premier « Continuer » : la ligne s'efface (Ligne retirée par continue_payload), l'état de la carrière n'est pas touché.
-	app.model = joue
-	Ligne.armer(app, true)
-	await bureau()
-	check(ligne() != null, "Avant « Continuer » : la ligne est là")
-	var avant := JSON.stringify(joue)
-	app._continue_payload(str((joue.meta as Dictionary).get("calendarToday", "")))
-	check(not app.has_meta(Ligne.META_ARMEE), "Premier « Continuer » : la ligne est retirée")
-	await bureau()
-	check(ligne() == null, "Après « Continuer » : plus de ligne")
-	check(JSON.stringify(app.model) == avant, "Le modèle de la carrière n'est pas modifié par la ligne")
-	app.model = reel
+	# Dès qu'on avance (jour suivant), la ligne part ; le modèle de la carrière n'est pas écrit par la ligne.
+	check(ligne() != null, "Avant d'avancer : la ligne est là")
+	var date_avant := str(app.model.meta.calendarToday)
+	var accepte: bool = app._command("advance_day", {"fromDate": date_avant})
+	if accepte:
+		await wait_model("jour suivant")
+		check(not app.has_meta(Ligne.META_ARMEE), "Jour suivant : la ligne est retirée")
+		await bureau()
+		check(ligne() == null, "Après avoir avancé d'un jour : plus de ligne")
+	else:
+		print("PRECEDEMMENT avance d'un jour refusée par le jeu (action obligatoire) : repli sur « Continuer »")
+		app._continue_payload(date_avant)
+		check(not app.has_meta(Ligne.META_ARMEE), "Premier « Continuer » : la ligne est retirée")
+		await bureau()
+		check(ligne() == null, "Après « Continuer » : plus de ligne")
