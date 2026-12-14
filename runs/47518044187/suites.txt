@@ -1,4 +1,0 @@
-tests/godot-defauts-1280.cjs
-tests/godot-immersive08.cjs
-tests/godot-panneaux-effectif.cjs
-tests/godot-creation-da.cjs

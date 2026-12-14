@@ -1,2 +1,0 @@
-tests/world-nouvelle-saison-rapide.cjs
-tests/aide-relegation-rejeu-main.cjs

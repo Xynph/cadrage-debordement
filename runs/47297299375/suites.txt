@@ -1,1 +1,0 @@
-tests/godot-ecrans-choix-robustesse.cjs

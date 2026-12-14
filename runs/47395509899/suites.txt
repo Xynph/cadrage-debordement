@@ -1,4 +1,0 @@
-tests/godot-continuer.cjs
-tests/godot-presse-rapide.cjs
-tests/godot-presse-da.cjs
-tests/godot-presse-promesses.cjs

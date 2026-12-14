@@ -1,2 +1,0 @@
-== suites (7) (code 1)
-::error file=tests/multiplex-direct.cjs::Godot : ECHEC (124), durée 300 s, limite 300s

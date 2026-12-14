@@ -1,2 +1,0 @@
-Suite godot-contract-review EXCLUE, non exécutée (ancien mode de carrière)
-Suite godot-tactics-position-drag EXCLUE, non exécutée (ancien mode de carrière)

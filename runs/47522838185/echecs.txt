@@ -1,3 +1,0 @@
-== suites (39) (code 124)
-::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
-::error file=tests/calendrier-mutations.cjs::Godot : ECHEC (124), durée 300 s, limite 300s

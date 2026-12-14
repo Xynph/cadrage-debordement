@@ -1,2 +1,0 @@
-Suite godot-finance-ledger-links EXCLUE, non exécutée (ancien mode de carrière)
-Suite godot-club-life-strategy EXCLUE, non exécutée (ancien mode de carrière)

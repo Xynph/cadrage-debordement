@@ -1,2 +1,0 @@
-tests/godot-vente-joueurs.cjs
-tests/godot-transfert-vente-plafond.cjs

@@ -1,3 +1,0 @@
-::group::tests/reprise-ancien-journal-semaine.cjs
-::error file=tests/reprise-ancien-journal-semaine.cjs::Godot : ECHEC (124), durée 300 s, limite 300s
-::endgroup::

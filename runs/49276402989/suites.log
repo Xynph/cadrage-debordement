@@ -1,0 +1,15 @@
+::group::tests/godot-engine.cjs
+{"passed":true,"checks":["bounded protocol","legacy career refused","world career determinism (twin worker)","snapshot RNG invariance","normalized scene parity","delegated match parity","atomic persistence/restart","import rollback","real disk write refusal","profile lock","pre-match resume on live import","closed commands"]}
+JSON-lines process: PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS unterminated
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_TRANSPORT_PASS fragments
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GODOT_BRIDGE_PASS frames=5272
+CD_CPU_PROFILE suite=tests/godot-engine.cjs user_s=568.13 system_s=40.38 wall_s=527.60 cpu_pct=115% max_rss_kb=5858148
+PASS tests/godot-engine.cjs (528 s)
+::endgroup::

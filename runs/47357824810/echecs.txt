@@ -1,1 +1,0 @@
-Suite godot-navigation EXCLUE, non exécutée (ancien mode de carrière)
