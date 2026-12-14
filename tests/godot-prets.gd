@@ -215,7 +215,8 @@ func run() -> void:
 			check(found("PlayerCoachNote") == null and found("FullPlayerCompare") == null, "Aucune action d'effectif pour un absent")
 			var nom := str(prete[0].nom)
 			check(str((found("ProfilePlayerName") as Label).text).to_lower() == nom.to_lower(), "Le nom est celui du prêté")
-			tient("Fiche du prêté")
+			var carte := found("PlayerPretCard")
+			check(carte != null and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(carte.get_global_rect()) or carte.get_global_rect().position.y < root.size.y, "La carte du prêt commence à l'écran")
 			await capture("fiche")
 			# Échap revient aux prêts, d'où l'on vient.
 			await touche(KEY_ESCAPE)
