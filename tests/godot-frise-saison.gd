@@ -87,7 +87,7 @@ func controles(nom: String, premiers_pas: bool) -> void:
 		if l.text.strip_edges().is_empty(): continue
 		var px := l.get_theme_font_size("font_size") * l.get_global_transform_with_canvas().get_scale().y
 		if px < 11.9: coupes.append("« %s » %.1f px" % [l.text, px])
-		if not rect.grow(1.0).encloses(l.get_global_rect()): coupes.append("« %s » hors du bandeau" % l.text)
+		if not rect.grow(1.0).encloses(l.get_global_rect()): coupes.append("« %s » hors du bandeau %s / %s" % [l.text, l.get_global_rect(), rect])
 		var police: Font = l.get_theme_font("font")
 		if police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.0: coupes.append("« %s » coupé" % l.text)
 	check(coupes.is_empty(), "%s : textes de 12 px réels au moins, rien de coupé %s" % [nom, str(coupes.slice(0, 5))])
