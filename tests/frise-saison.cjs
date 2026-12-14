@@ -52,10 +52,18 @@ test('phases : ordre du bracket de la ligue, la première non jouée est « cour
   assert.deepEqual(F.build(fini).phases.map(p => p.etat), ['joue', 'courant', 'avenir']);
 });
 
-test('phases : un club hors des qualifiés (têtes de série connues) les voit toutes « hors »', () => {
+test('phases : un club hors des qualifiés réels les voit toutes « hors »', () => {
   const m = modele();
   m.leagues[0].bracket.seeds = [1, 2, 3, 4, 5, 6];
+  m.leagues[0].bracket.basis = 'qualified';
   assert.ok(F.build(m).phases.every(p => p.etat === 'hors'));
+});
+
+test('phases : une projection du classement du jour n’élimine jamais un club avant l’heure', () => {
+  const m = modele();
+  m.leagues[0].bracket.seeds = [1, 2, 3, 4, 5, 6];
+  m.leagues[0].bracket.basis = 'projected';
+  assert.ok(F.build(m).phases.every(p => p.etat !== 'hors'));
 });
 
 test('contrats : le nombre de joueurs dont le contrat s’achève à la fin de la saison, au 1er juillet', () => {

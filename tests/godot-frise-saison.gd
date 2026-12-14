@@ -54,6 +54,8 @@ func capture(nom: String) -> void:
 func controles(nom: String, premiers_pas: bool) -> void:
 	await bureau()
 	var f: Variant = app.model.get("frise")
+	var journal := page().find_child("OfficeJournal", true, false) as Control if page() != null else null
+	print("FRISE_POS ", nom, " journal_y=", snappedf(journal.get_global_rect().position.y, .1) if journal != null else -1.0, " hauteur=", snappedf(journal.get_global_rect().size.y, .1) if journal != null else -1.0)
 	print("FRISE ", nom, " frise=", f is Dictionary, " page=", page() != null, " bandeau=", page() != null and page().find_child("OfficeFrise", true, false) != null)
 	check(f is Dictionary, "%s : le modèle porte la frise" % nom)
 	check(page() != null, "%s : Bureau affiché" % nom)
@@ -125,12 +127,13 @@ func run() -> void:
 	await bureau()
 	if not app.coach.premiers_pas_visibles(): await par_tailles("debut-sans-premiers-pas", false)
 	# Mi-saison : modèle joué par le moteur Node (CD_FRISE_MODELE), posé sur l'interface.
-	var chemin := OS.get_environment("CD_FRISE_MODELE")
-	if not chemin.is_empty() and FileAccess.file_exists(chemin):
+	for variable: String in ["CD_FRISE_MODELE", "CD_FRISE_MODELE_TARD"]:
+		var chemin := OS.get_environment(variable)
+		if chemin.is_empty() or not FileAccess.file_exists(chemin): continue
 		var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
 		if lu is Dictionary:
 			app.model = lu
-			await par_tailles("mi-saison", false)
+			await par_tailles("mi-saison" if variable == "CD_FRISE_MODELE" else "fin-de-saison-30-journees-un-nul", false)
 		app.model = reel
 	print("FRISE SAISON : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()

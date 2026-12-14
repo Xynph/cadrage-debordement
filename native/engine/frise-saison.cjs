@@ -52,8 +52,11 @@ function phases(model, own, ligueFinie) {
   const ligue = (model.leagues || []).find(l => l.id === model.meta?.leagueId);
   const etapes = ligue?.bracket?.stages;
   if (!Array.isArray(etapes)) return [];
-  const graines = ligue.bracket.seeds;
-  const hors = Array.isArray(graines) && graines.length > 0 && graines.every(Number.isInteger) && !graines.includes(own);
+  // « Hors » seulement quand c'est acquis : têtes de série réellement qualifiées (base « qualified » ou « done »). Une
+  // projection du classement du jour (base « projected ») bouge à chaque journée : jamais un « éliminé » avant l'heure.
+  const { seeds: graines, basis } = ligue.bracket;
+  const acquis = basis === 'qualified' || basis === 'done';
+  const hors = acquis && Array.isArray(graines) && graines.length > 0 && graines.every(Number.isInteger) && !graines.includes(own);
   const sorties = [];
   let courant = false;
   for (const e of etapes) {

@@ -2,8 +2,8 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## « Frise de la saison » : bandeau compact sous l'en-tête du Bureau (maquette B choisie par Léo le 14/12/2026), toujours
 ## visible. Journée en cours et prochain match, une pastille par journée (V / N / D, la lettre est toujours écrite), puis
 ## les phases finales de la ligue, la fenêtre des mutations et le « 1er juillet · N contrats ». Tout vient de `model.frise`
-## (moteur, lecture seule : native/engine/frise-saison.cjs) ; une donnée absente = rien de dessiné. Le doré n'y marque que
-## le prochain match. Un seul clic : le bandeau ouvre le Calendrier.
+## (moteur, lecture seule : native/engine/frise-saison.cjs) ; une donnée absente = rien de dessiné. Aucun doré : celui de l'écran
+## est « Préparation » (règle : un seul aplat doré par écran). Un seul clic : le bandeau ouvre le Calendrier.
 
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
@@ -43,7 +43,7 @@ static func _pastille_journee(card: Control, x: float, cy: float, w: float, h: f
 		"V": fond = Charte.VOILE_VERT; couleur = Charte.GAIN; texte = "V"
 		"N": fond = VOILE_N; couleur = Charte.INTENSIF; texte = "N"
 		"D": fond = VOILE_D; couleur = Charte.PERTE; texte = "D"
-		"prochain": fond = Charte.SELECTION; couleur = Charte.DORE; bord = Charte.DORE
+		"prochain": fond = Charte.SELECTION; couleur = Charte.IVOIRE; bord = Charte.IVOIRE
 	var plaque := D.rect(card, Rect2(x, cy - h / 2.0, w, h), fond, maxi(2, C.px(6)), bord)
 	plaque.name = "OfficeFriseJournee%d" % int(journee.get("n", 0))
 	plaque.set_meta("etat", etat)
@@ -60,13 +60,13 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var w := r.size.x
 	var cy := r.size.y / 2.0
 	_ligne(card, Rect2(0, 0, w, r.size.y), func(): app._navigate("Calendrier"), "OfficeFriseOuvrir", "")
-	# Gauche : la journée à venir (seul doré du bandeau), puis adversaire, lieu, date et heure.
+	# Gauche : la journée à venir (en crème : l'unique aplat doré de l'écran reste « Préparation »), puis adversaire, lieu, date et heure.
 	var x := PAD
 	var prochain: Variant = f.get("prochain")
 	if prochain is Dictionary and not prochain.is_empty():
 		var u := 49.0 if int(prochain.get("journee", 0)) > 0 else 34.0
 		var libelle := str(prochain.get("libelle", ""))
-		_t(card, x, _haut_ligne(cy, u, 800), libelle, u, Charte.DORE, 800, lw(libelle, u, 800) + 2.0)
+		_t(card, x, _haut_ligne(cy, u, 800), libelle, u, Charte.IVOIRE, 800, lw(libelle, u, 800) + 2.0)
 		x += lw(libelle, u, 800) + 16.0
 		var ligne1 := "%s · %s" % [str(prochain.get("adversaire", "")), str(prochain.get("lieu", ""))]
 		var ligne2 := _fr(str(prochain.get("date", "")))
@@ -83,7 +83,7 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	var contrats: Variant = f.get("contrats")
 	if contrats is Dictionary and not str(contrats.get("date", "")).is_empty():
 		var n := int(contrats.get("nombre", 0))
-		droite = _etiquette(card, droite, cy, "1er juillet · %d contrat%s" % [n, "s" if n > 1 else ""], Charte.VOILE_DORE, Charte.DORE, "OfficeFriseContrats") - 12.0
+		droite = _etiquette(card, droite, cy, "1er juillet · %d contrat%s" % [n, "s" if n > 1 else ""], Charte.PANNEAU_3, Charte.GRIS_VERT, "OfficeFriseContrats") - 12.0
 	var mercato: Variant = f.get("mercato")
 	if mercato is Dictionary and not str(mercato.get("date", "")).is_empty():
 		var texte_mercato := ("Mercato · fin %s" if bool(mercato.get("ouvert", false)) else "Mercato %s") % _fr(str(mercato.date))
