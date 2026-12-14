@@ -274,6 +274,7 @@ func run() -> void:
 	await settle(14)
 	check(not fenetre.visible, "« Après le 1er juillet → » (vrai clic) ferme l'arrêt")
 	check(str(app.route) == "Effectif" and int(app.management_ui.roster.get("immersive_tab", -1)) == 4 and int(app.management_ui.roster.get("plan_saison", -1)) == 1, "« Après le 1er juillet → » : Effectif, Planificateur, saison prochaine (%s, %s)" % [app.route, str(app.management_ui.roster.get("plan_saison"))])
+	check(int(app.management_ui.roster.get("plan_mode", 0)) == 1 and vivant(app, "PlanJuilletTableau") != null, "« Après le 1er juillet → » ouvre le mode « Après le 1er juillet » (tableau de l'effectif de la bascule)")
 	var prochaine := vivant(app, "PlanSaisonFond1")
 	var actuelle := vivant(app, "PlanSaisonFond0")
 	check(prochaine != null and actuelle != null, "Planificateur affiché avec ses trois saisons")
