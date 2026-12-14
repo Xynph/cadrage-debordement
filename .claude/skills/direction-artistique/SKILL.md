@@ -30,8 +30,7 @@ et de proposition** avec Léo. Historique des critères de réception :
    et ce qui ne fonctionne pas avant de proposer quoi que ce soit.
 3. **Trois propositions vraiment différentes**, **à l'allure du jeu** (règle de
    base de Léo, 14/12/2026) : de préférence une capture du vrai écran dans Godot
-   (vrais composants et jetons de `charte.gd`, vrais menus, à côté de l'écran
-   actuel) ; une esquisse, HTML compris, seulement si elle part de l'écran
+   (vrais composants et jetons de `charte.gd`, vrais menus) ; une esquisse, HTML compris, seulement si elle part de l'écran
    actuel et reprend ses couleurs, polices, menus et composants au point de s'y
    fondre, jamais une page au style web générique. Avec les **vrais visuels du jeu**
    (atlas joueurs, coach Gabi, lieux du club), jamais de photo de remplissage. Mêmes contenus dans les trois, sinon la comparaison
@@ -57,7 +56,8 @@ Haiku ; propositions et avis de DA : Opus 5.5 `high` ; refonte d'interface ou de
 l'habillage du match : Opus 5.5 `high` (Fable 5.2 seulement si `high` ne
 suffit pas). Jamais au-dessus du plafond de la session. **Un seul Godot à la
 fois.** Les captures Godot passent par ce Godot unique, l'une après l'autre ; une esquisse HTML ne le lance pas. Donner à chaque sous-agent
-les jetons ci-dessous (pas de couleur en dur hors jetons, sauf noir/blanc
+les jetons et polices de `native/godot/ui/charte.gd` (pas les palettes
+« historiques » du 19/11 plus bas ; pas de couleur en dur hors jetons, sauf noir/blanc
 transparents pour voiles et ombres).
 
 ## Décisions déjà prises par Léo
@@ -84,7 +84,10 @@ C ci-dessous). Tant qu'il n'a pas tranché, ne pas appliquer l'une d'elles au
 code ni les présenter comme décidées. Quand il choisit, consigner ici : la
 direction (ou le mélange exact), la date, les écrans concernés, les rejets.
 
-## Les trois directions proposées (19/11/2026)
+## Les trois directions proposées (19/11/2026) — historique, ne pas utiliser comme jetons
+
+Palettes de la revue du 19/11, gardées pour mémoire des trois idées. Les jetons
+à utiliser sont ceux de `native/godot/ui/charte.gd`.
 
 Jetons exacts des trois directions (polices : Barlow Condensed pour les titres,
 DM Sans pour le texte ; à vérifier comme licence et import Godot avant usage).
