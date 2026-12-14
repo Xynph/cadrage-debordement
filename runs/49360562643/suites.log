@@ -1,0 +1,78 @@
+::group::tests/godot-precedemment.cjs
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+not ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 30240.201546
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    model.precedemment attaché par le moteur
+    + actual - expected
+    
+    + undefined
+    - {
+    -   afficher: true,
+    -   attente: [],
+    -   dernier: {
+    -     adversaire: 'Brive Corrèze XV',
+    -     adversaireId: 16,
+    -     competition: 'Deuxième division française · J1',
+    -     contre: 43,
+    -     date: '2026-09-05',
+    -     domicile: false,
+    -     essaisContre: 6,
+    -     essaisPour: 1,
+    -     essaisTexte: '1 essai à 6',
+    -     issue: 'defaite',
+    -     pour: 7,
+    -     resultat: 'Défaite',
+    -     score: '7 – 43',
+    -     texte: "Défaite à l'extérieur contre Brive Corrèze XV, 7 à 43"
+    -   },
+    -   titre: 'Précédemment'
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    afficher: true
+    titre: 'Précédemment'
+    dernier:
+      issue: 'defaite'
+      domicile: false
+      adversaireId: 16
+      adversaire: 'Brive Corrèze XV'
+      pour: 7
+      contre: 43
+      essaisPour: 1
+      essaisContre: 6
+      date: '2026-09-05'
+      competition: 'Deuxième division française · J1'
+      resultat: 'Défaite'
+      texte: "Défaite à l'extérieur contre Brive Corrèze XV, 7 à 43"
+      score: '7 – 43'
+      essaisTexte: '1 essai à 6'
+    attente:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-precedemment.cjs:21:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30244.654514
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-precedemment.cjs user_s=37.50 system_s=1.50 wall_s=30.37 cpu_pct=128% max_rss_kb=1321216
+::error file=tests/godot-precedemment.cjs::Godot : ECHEC (1), durée 31 s, limite 900s
+::endgroup::

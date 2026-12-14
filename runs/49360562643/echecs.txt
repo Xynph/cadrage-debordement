@@ -1,0 +1,4 @@
+== suites (1) (code 1)
+not ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  name: 'AssertionError'
+::error file=tests/godot-precedemment.cjs::Godot : ECHEC (1), durée 31 s, limite 900s
