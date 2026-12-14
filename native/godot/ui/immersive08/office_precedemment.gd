@@ -9,6 +9,8 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 const META_ARMEE := "precedemment_arme"
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
+## Le texte posé sur sa ligne de base tombait ~3 px réels trop bas à 1280 × 720 (mesuré en ligne) : remonté (unités).
+const DECAL := 7.0
 
 ## Arme la ligne (chargement d'une carrière) ou la retire (premier « Continuer »).
 static func armer(app: Control, actif: bool) -> void:
@@ -19,7 +21,7 @@ static func visible(app: Control) -> bool:
 	return bool(app.get_meta(META_ARMEE, false)) and app.model.get("precedemment") is Dictionary
 
 static func precedemment_h() -> float:
-	return atteinte(maxf(52.0, lh(22) + 16.0))
+	return atteinte(maxf(52.0, lh(22) + 20.0))
 
 static func precedemment(page: Control, app: Control, r: Rect2) -> void:
 	var p: Dictionary = app.model.precedemment
@@ -31,7 +33,7 @@ static func precedemment(page: Control, app: Control, r: Rect2) -> void:
 	var w := r.size.x
 	var cy := r.size.y / 2.0
 	var u := 22.0
-	var base := cy - lh(u) / 2.0 + asc(u)
+	var base := cy - lh(u) / 2.0 + asc(u) - DECAL
 	var x := 28.0
 	var titre := str(p.get("titre", "")).to_upper()
 	_t(card, x, base, titre, 19, Charte.DORE, 800, lw(titre, 19, 800) + 2.0).name = "OfficePrecedemmentTitre"
@@ -47,7 +49,7 @@ static func precedemment(page: Control, app: Control, r: Rect2) -> void:
 			var h := lh(20) + 10.0
 			var fond := D.rect(card, Rect2(droite - largeur, cy - h / 2.0, largeur, h), Charte.VOILE_DORE, 999)
 			fond.name = "OfficePrecedemmentCourriers"
-			_t(card, droite - largeur / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800), texte, 20, Charte.DORE, 800, largeur - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, droite - largeur / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - DECAL, texte, 20, Charte.DORE, 800, largeur - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
 			# Aucune bulle au survol (décision de Léo) : le nom accessible suffit.
 			_ligne(card, Rect2(droite - largeur, 0, largeur, r.size.y), func(): app._navigate("Réception"), "OfficePrecedemmentOuvrir", str(a.texte)).tooltip_text = ""
 			droite -= largeur + 20.0
@@ -65,7 +67,7 @@ static func precedemment(page: Control, app: Control, r: Rect2) -> void:
 			var pastille := D.rect(card, Rect2(x, cy - ph / 2.0, pw, ph), fond_pastille, maxi(3, C.px(10)))
 			pastille.name = "OfficePrecedemmentResultat"
 			pastille.set_meta("issue", etat)
-			_t(card, x + pw / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800), mot, 20, couleur, 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, x + pw / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - DECAL, mot, 20, couleur, 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
 			x += pw + 18.0
 		var principal := ("%s   %s" % [str(dernier.get("adversaire", "")), str(dernier.get("score", ""))]).strip_edges()
 		var morceaux: Array = [[principal, Charte.IVOIRE, 800], [str(dernier.get("competition", "")), Charte.IVOIRE_2, 600], [str(dernier.get("essaisTexte", "")), Charte.IVOIRE_2, 600]]
