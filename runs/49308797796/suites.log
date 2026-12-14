@@ -1,0 +1,25 @@
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 31 contrôles, 0 échecs
+Preuves réception : /tmp/tmp.DldfcOZPUv/suite.5t2uPA/cd-reception-ui-Qnzum3
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 100398.974909
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100404.166362
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=273.74 system_s=3.85 wall_s=100.42 cpu_pct=276% max_rss_kb=1439088
+PASS tests/godot-immersive-reception.cjs (100 s)
+::endgroup::
