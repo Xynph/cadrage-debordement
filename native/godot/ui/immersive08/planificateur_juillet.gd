@@ -294,7 +294,7 @@ static func _ligne_joueur(pile: VBoxContainer, app: Control, l: Dictionary, larg
 			mot = "EN NÉGOCIATION" if bool(l.nego) else "RESTE"
 			couleur_mot = Plan.BLEU_FRANC if bool(l.nego) else Charte.IVOIRE_2
 	_etiquette(ligne, 984, milieu, mot, couleur_mot, 300, "PlanJuilletStatut", 800)
-	if prolongeable(l): _prolonger(ligne, app, joueur, Rect2(1290, milieu - 24.0, 172, 48))
+	if prolongeable(l): _prolonger(ligne, app, joueur, Rect2(1262, milieu - 24.0, 172, 48))
 
 ## « Prolonger » : la négociation existante. Fermée (négociation close, match en cours), la commande reste là mais inactive.
 static func _prolonger(ligne: Control, app: Control, joueur: Dictionary, zone: Rect2) -> void:

@@ -117,7 +117,10 @@ func calculs() -> void:
 	var motifs: Array = g[0].lignes.map(func(l: Dictionary) -> String: return str(l.motif))
 	check(motifs.has("fin") and motifs.has("retraite") and motifs.has("vente") and motifs.has("libre"), "Les quatre motifs de départ lus (fin, retraite, vente, libre)")
 	check(Juillet.MOTIFS.libre == "PRÉ-CONTRAT" and Juillet.MOTIFS.vente == "VENDU", "Pré-contrat = départ libre, jamais « vendu »")
-	check(int(g[2].lignes[0].age) == 27 and int(g[0].lignes[0].age) == 31, "Âge à la bascule : un an de plus (27 lus pour 26 ; 31 pour 30)")
+	check(int(g[2].lignes[0].age) == 27 and int(g[0].lignes[0].age) == 27, "Âge à la bascule : un an de plus (27 lus pour 26)")
+	# Sans âge dans la projection, l'âge de la fiche (+1).
+	var sans_age := {"id": "a", "pos": "Talonneur", "motif": "fin"}
+	check(int(Juillet._ligne(Juillet._index(modele), sans_age, "part").age) == 31, "Âge repris de la fiche : 30 lus 31")
 	var arrive: Dictionary = g[1].lignes[0]
 	check(bool(arrive.precontrat) and str(g[1].lignes[1].source) == "pret", "Arrivée par pré-contrat marquée ; retour de prêt distingué")
 	# Prolonger : joueur de l'effectif en fin de contrat, ou dont la prolongation est en discussion ; jamais un retraité, un vendu ni un arrivant.
@@ -183,7 +186,8 @@ func lisible(cle: String) -> void:
 	for n: Node in zone.find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree(): continue
-		if not c.tooltip_text.is_empty(): avec_bulle.append("%s « %s »" % [c.name, c.tooltip_text.left(24)])
+		# Une bulle ne peut sortir que d'une commande qui reçoit la souris (les portraits sont transparents au clic).
+		if not c.tooltip_text.is_empty() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE: avec_bulle.append("%s « %s »" % [c.name, c.tooltip_text.left(24)])
 		var texte := ""
 		var taille := 0
 		if c is Label:
