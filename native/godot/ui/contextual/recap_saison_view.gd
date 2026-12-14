@@ -10,12 +10,13 @@ extends Control
 const Charte = preload("res://ui/charte.gd")
 const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
 ## Un fichier par écran (socle commun : recap_saison_ecran.gd).
-const ECRANS := {"verdict":"res://ui/contextual/recap_saison_ecran_verdict.gd", "res":"res://ui/contextual/recap_saison_ecran_resultats.gd",
+const ECRANS := {"res":"res://ui/contextual/recap_saison_ecran_resultats.gd",
 	"xv":"res://ui/contextual/recap_saison_ecran_xv.gd", "jou":"res://ui/contextual/recap_saison_ecran_joueurs.gd",
 	"rel":"res://ui/contextual/recap_saison_ecran_releve.gd", "fin":"res://ui/contextual/recap_saison_ecran_finances.gd",
 	"con":"res://ui/contextual/recap_saison_ecran_conseil.gd"}
-const FONCTIONS := {"verdict":"verdict", "res":"resultats", "xv":"xv", "jou":"joueurs", "rel":"releve", "fin":"finances", "con":"conseil"}
+const FONCTIONS := {"res":"resultats", "xv":"xv", "jou":"joueurs", "rel":"releve", "fin":"finances", "con":"conseil"}
 const Fenetres = preload("res://ui/contextual/recap_saison_fenetres.gd")
+const Soiree = preload("res://ui/contextual/recap_saison_soiree.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 
 ## Matières du bulletin : clé de note, numéro, libellé d'étape, photo de repli, rôle et mots du staff cherché.
@@ -70,7 +71,7 @@ func _rafraichir() -> void:
 
 func _etapes() -> Array:
 	var notes: Dictionary = recap.get("grades", {}) if recap.get("grades") is Dictionary else {}
-	var liste := [{"cle":"verdict", "libelle":"Verdict", "note":str(notes.get("gen", ""))},
+	var liste := [{"cle":"soiree", "libelle":"Soirée", "note":str(notes.get("gen", ""))},
 		{"cle":"res", "libelle":"Résultats", "note":str(notes.get("res", ""))}]
 	if not club_xv_joueurs().is_empty() or not xv_joueurs().is_empty(): liste.append({"cle":"xv", "libelle":"XV de la saison", "note":"XV"})
 	for cle in ["jou", "rel", "fin", "con"]: liste.append({"cle":cle, "libelle":MATIERES[cle][1], "note":str(notes.get(cle, ""))})
@@ -128,6 +129,15 @@ func _dessiner() -> void:
 	nuit.color = Outils.NUIT_PHOTO
 	nuit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(nuit)
+	if cle_page() == "soiree":
+		# Première page : la soirée de fin de saison (fenêtre unique, son « Continuer » = page suivante), sans bandeau ni pied.
+		var soiree: Control = Soiree.new()
+		ui.add_child(soiree)
+		soiree.monter(recap)
+		soiree.continuer.connect(suivant)
+		toile = soiree
+		if is_instance_valid(director) and director.has_method("_refresh_controls"): director._refresh_controls()
+		return
 	toile = Control.new()
 	toile.name = "RecapToile"
 	toile.size = Vector2(2560.0, 1440.0) * k

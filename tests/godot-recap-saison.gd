@@ -92,7 +92,7 @@ func reussie() -> Dictionary:
 		if i < 2: zone = {"kind":"semi", "label":"Demies"}
 		elif i < 6: zone = {"kind":"quarter", "label":"Quarts"}
 		elif i == 13: zone = {"kind":"relegation", "label":"Relégation"}
-		standings.append({"rank":i + 1, "club":clubs[i], "won":s[0], "drawn":s[1], "lost":s[2], "diff":s[3], "bonus":s[4], "points":s[5],
+		standings.append({"rank":i + 1, "club":clubs[i], "played":26, "won":s[0], "drawn":s[1], "lost":s[2], "pf":500 + s[3] / 2, "pa":500 - s[3] / 2, "diff":s[3], "bonus":s[4], "points":s[5],
 			"zone":zone, "champion":i == 2, "finalist":i == 0, "mine":i == 2})
 	var resultats := "DNDVVVVDVVVVVDVDVDVVVDVDVV"
 	var rangs := [9, 11, 9, 9, 8, 5, 4, 6, 5, 5, 5, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
@@ -159,6 +159,13 @@ func reussie() -> Dictionary:
 			"met":3, "total":4, "trustStart":68, "trustEnd":84},
 		"fans":{"mood":81, "moraleStart":74, "moraleEnd":86},
 		"contracts":[liste[7].merged(decisions), liste[8].merged(decisions), liste[4].merged(decisions), joueur("zero", "Ewan ZEROMATCH", "Ailier", 22, {"matchs":0, "moyenne":null, "essais":0, "points":0, "minutes":0, "hommeDuMatch":0, "ratingStart":50, "rating":52}).merged(decisions)], "trophies":["Champion de Division d’accession anglaise"],
+		"soiree":{"revelation":liste[5], "departs":[joueur("cazalis", "Yvan Cazalis", "Talonneur", 36, {"matchs":18, "moyenne":7.1, "raison":"retraite"}),
+				joueur("rouvier", "Mathieu Rouvier", "Pilier gauche", 31, {"matchs":15, "moyenne":6.6, "raison":"contrat"}),
+				joueur("vasseur", "Paul Vasseur", "Ailier", 24, {"matchs":9, "moyenne":6.2, "raison":"transfert", "vers":"Alder Fen XV"}),
+				joueur("denis", "Hugo Denis", "Centre", 29, {"matchs":4, "moyenne":null, "raison":"contrat"})],
+			"arrivees":[joueur("vidalenc", "Tom Vidalenc", "Demi d’ouverture", 25, {"matchs":22, "moyenne":7.4, "de":"Meadowbridge Rovers"}),
+				joueur("ndour", "Ismaël Ndour", "Deuxième ligne", 24, {"matchs":20, "moyenne":7.0, "de":"Greycliff Ravens"})],
+			"prochaine":{"label":"2027-2028", "effectif":38, "masse":8400000}},
 		"grades":{"res":"A", "jou":"A", "rel":"B+", "fin":"B", "sup":"A", "con":"B+", "gen":"A-"},
 		"mentions":{"res":"Excellent", "jou":"Excellent", "rel":"Bien", "fin":"Assez bien", "sup":"Excellent", "con":"Bien", "gen":"Très bien"},
 		"quotes":{"res":"De la 11e place au titre.", "jou":"Quatre des nôtres dans le XV.", "rel":"Trop de blessures, belle relève.",
@@ -490,8 +497,8 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var nb := 7 if variante == "reussie" else 6
 	check(vue.etapes.size() == nb, variante + " : %d écrans (XV sauté sans XV de la saison)" % nb)
 	check(vue.find_child("RecapPrecedent", true, false).disabled, variante + " : Précédent grisé au 1er écran")
-	var verdict: Label = vue.find_child("RecapVerdict", true, false)
-	check(verdict != null and verdict.text == recap.verdict.word, variante + " : verdict lu dans le moteur")
+	var verdict: Label = vue.find_child("RecapSoireeVerdict", true, false)
+	check(verdict != null and verdict.text == recap.verdict.word.substr(0, 1) + recap.verdict.word.substr(1).to_lower(), variante + " : verdict de la soirée lu dans le moteur")
 	# 2. Les écrans, aux deux tailles : textes entiers, un seul aplat doré, captures.
 	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await taille(app, res)
