@@ -32,7 +32,7 @@ static func surveiller(app: Control) -> void:
 	var date := str(meta.get("calendarToday", "")) if meta is Dictionary else ""
 	var p: Variant = app.model.get("precedemment")
 	var signature := JSON.stringify(p.get("dernier")) if p is Dictionary else ""
-	var fige: Variant = app.get_meta(META_FIGE, null)
+	var fige: Variant = app.get_meta(META_FIGE) if app.has_meta(META_FIGE) else null
 	var change_de_jour := not date.is_empty() and date != str(app.get_meta(META_ARMEE))
 	var nouveau_resultat: bool = fige is Dictionary and str(fige.get("signature", "")) != signature
 	if change_de_jour or nouveau_resultat or not app._live().is_empty(): armer(app, false)
@@ -104,10 +104,12 @@ static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -
 			_t(card, x + pw / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - decal(20), mot, 20, couleur, 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
 			x += pw + 18.0
 		var principal := ("%s   %s" % [str(dernier.get("adversaire", "")), str(dernier.get("score", ""))]).strip_edges()
-		var morceaux: Array = [[principal, Charte.IVOIRE, 800], [str(dernier.get("competition", "")), Charte.IVOIRE_2, 600], [str(dernier.get("essaisTexte", "")), Charte.IVOIRE_2, 600]]
+		# Une donnée absente (null) ne s'écrit jamais : ni « null » ni « <null> » à l'écran.
+		var morceaux: Array = [[principal, Charte.IVOIRE, 800], [dernier.get("competition"), Charte.IVOIRE_2, 600], [dernier.get("essaisTexte"), Charte.IVOIRE_2, 600]]
 		for i in morceaux.size():
+			if morceaux[i][0] == null: continue
 			var texte := str(morceaux[i][0])
-			if texte.is_empty() or texte == "null": continue
+			if texte.is_empty(): continue
 			var lt := lw(texte, u, int(morceaux[i][2]))
 			# Rien de coupé : un morceau qui ne tient plus s'efface (essais, puis compétition) ; le principal se rétrécit seulement s'il est seul.
 			if x + lt > droite and i > 0: break

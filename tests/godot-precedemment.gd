@@ -164,6 +164,7 @@ func recharger() -> void:
 	print("PRECEDEMMENT reprise : ", tous)
 	check(str(attendu.adversaire) in tous and str(attendu.score).replace(" – ", " ") .length() > 0, "Le dernier résultat est le match réellement joué (« %s » dans « %s »)" % [attendu.adversaire, tous])
 	check(str(attendu.score) in tous, "Score du match joué « %s » dans « %s »" % [attendu.score, tous])
+	check(not "null" in tous.to_lower(), "Aucune donnée absente écrite (« %s »)" % tous)
 	check(not RegEx.create_from_string("\\b(semi|final|league|pool|quarter)\\b").search(tous), "Aucun identifiant brut à l'écran (« %s »)" % tous)
 	var n := a_repondre()
 	if n > 0:
