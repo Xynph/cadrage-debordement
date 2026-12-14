@@ -91,3 +91,32 @@ test('Marché : la règle des jeunes ne touche que les jeunes sortis des centres
     assert.equal(compte.apres, compte.avant, 'les libres d\'autre provenance ne sont pas visés');
   } finally { jeu.fermer(); }
 });
+
+test('Marché : à la vraie bascule, chaque jeune sorti du centre reste une saison entière (centre du manager comme centres des autres clubs)', () => {
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
+  try {
+    jeu.call('new_career', { mode: 'world-champ', club: 29 });
+    const run = src => jeu.bridge.vm.run(src);
+    // Vrais joueurs de la carrière créée (attributs complets), vieillis à 21 ans : ils sortent des centres à la bascule.
+    run(`{
+      const prendre=(liste,n)=>liste.filter(p=>p.age<=21).slice(0,n);
+      const [propre]=prendre(S.development.academy,1),[autre,carnet]=prendre(aiRosterAcademy(S.clubs[1]).players,2);
+      for(const p of [propre,autre,carnet]){p.age=21;p.dev.retireAge=37}
+      globalThis.__ids={propre:propre.id,autre:autre.id,carnet:carnet.id};
+    }`);
+    const present = id => run(`S.economy.freeAgents.some(p=>p.id===${JSON.stringify(id)})&&S.market.some(p=>p.id===${JSON.stringify(id)})`);
+    const ids = JSON.parse(run('JSON.stringify(__ids)'));
+    const bascule = () => run('S.phase="ended";advanceSeason();S.season');
+    assert.equal(bascule(), 2);
+    for (const id of Object.values(ids)) assert.ok(present(id), id + ' : sur le marché à la bascule même de sa sortie');
+    // Note personnelle du manager (forme enregistrée par coach_note_save, coach-notes.cjs) : le jeune reste.
+    run(`S.coachNotebook={version:1,entries:[{target:__ids.carnet,textCodes:[65],season:S.season,week:0,club:S.club}]}`);
+    run('S.phase="league"');
+    assert.equal(bascule(), 3);
+    assert.ok(!present(ids.propre), 'jeune du centre du manager : sorti après une saison entière');
+    assert.ok(!present(ids.autre), 'jeune d\'un autre centre : sorti après une saison entière');
+    assert.ok(present(ids.carnet), 'jeune avec une note personnelle : gardé');
+    const note = jeu.call('snapshot').clubLife.coachNotebook.entries.find(e => e.target === ids.carnet);
+    assert.ok(note && note.available !== false, 'le carnet retrouve le dossier');
+  } finally { jeu.fermer(); }
+});

@@ -579,10 +579,12 @@ function aiRosterPoolEntry(p,origin,clubId=null){
 // Jeune sorti d'un centre de formation que aucun club n'a jamais recruté : une saison entière sur le marché des libres, puis il part
 // (décision de Léo, 14/12/2026 : le marché gonflait de ~80 à ~970 joueurs et ralentissait les saisons). Une signature laisse
 // `joinedSeason` ; une remise sur le marché ne change pas la provenance : seul le jeune jamais signé est visé.
-function aiRosterYouthIdle(p){const o=p.population;return !!o&&o.origin==='academy'&&p.joinedSeason===undefined&&S.season-o.availableSince>=1}
+// Les jeunes du centre du manager sortent avant le changement d'année (rollDevelopmentYear, availableSince = saison finie) ; ceux des
+// clubs gérés après (aiRosterPopulationYouthIntake, saison nouvelle) : les premiers ont une saison de retard dans le compte.
+function aiRosterYouthIdle(p){const o=p.population;return !!o&&o.origin==='academy'&&p.joinedSeason===undefined&&S.season-o.availableSince>=(o.clubId===S.club?2:1)}
 // Identifiants (parmi `ids`) que le manager suit ou dont une discussion est en cours : liste de suivi, étoiles, pistes, négociations,
-// affaires, pré-contrats, pistes et rapports du recruteur, observations payées en cours, courrier (S.clubMail), invitations. Les historiques (mémoire des joueurs, évolution, relevés) ne retiennent personne.
-const AI_YOUTH_ENGAGED=Object.freeze([['listeSuivi'],['manager','watch'],['manager','inbox'],['manager','missions'],['manager','reports'],['manager','contractDesk'],['interclubSuivis'],['playerKnowledge','jobs'],['clubMail','mails'],
+// affaires, pré-contrats, pistes et rapports du recruteur, observations payées en cours, courrier (S.clubMail), notes personnelles (S.coachNotebook), invitations. Les historiques (mémoire des joueurs, évolution, relevés) ne retiennent personne.
+const AI_YOUTH_ENGAGED=Object.freeze([['listeSuivi'],['manager','watch'],['manager','inbox'],['manager','missions'],['manager','reports'],['manager','contractDesk'],['interclubSuivis'],['playerKnowledge','jobs'],['clubMail','mails'],['coachNotebook','entries'],
  ['economy','talks'],['economy','offers'],['economy','listings'],['negoDonnant'],['affairesTransferts'],['calendrierMutations','preContrats'],['sceneInvitations']]);
 function aiRosterYouthEngaged(ids){
  const held=new Set();
