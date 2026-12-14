@@ -54,6 +54,11 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
 		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value))))
 	var reset_career_ui: bool = career_changed
+	# « Précédemment » (ligne du Bureau) : armée quand une carrière existante se charge (ouverture du jeu, sauvegarde
+	# ouverte, import), retirée au premier « Continuer » (continue_payload). Pur affichage : rien n'est écrit dans la carrière.
+	if response_ok and value.get("club") is Dictionary and (sauvegarde_ouverte or received_command == "import" or (received_command == "snapshot" and not m._reconnexion_en_cours and not m.has_meta("precedemment_demarre"))):
+		if received_command == "snapshot": m.set_meta("precedemment_demarre", true)
+		load("res://ui/immersive08/office_precedemment.gd").armer(m, true)
 	if not career_changed:
 		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok, value)
 		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
@@ -445,6 +450,7 @@ static func render_on_release(m: Control) -> void:
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
 ## arrêts réglés dans les préférences. Les arrêts obligatoires (match, rendez-vous, presse) ne se règlent pas.
 static func continue_payload(m: Control, from_date: String) -> Dictionary:
+	load("res://ui/immersive08/office_precedemment.gd").armer(m, false)
 	var stops := CareerProgression.continue_stops(m.user_preferences.data)
 	# L'avance de plusieurs jours s'arrête au jour où un courrier arrive (ui/regle_courrier.gd).
 	if RegleCourrier.active(): stops.courrier = true

@@ -15,6 +15,7 @@ const Affiche = preload("res://ui/immersive08/office_affiche.gd")
 const Groupe = preload("res://ui/immersive08/office_priorites_groupe.gd")
 const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
+const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
@@ -121,6 +122,11 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		var carte_h := maxf(PREMIERS_PAS_H, ceilf(haut_libelle + 24.0 + corps + 2.0 + 4.0))
 		coach.carte_premiers_pas(page, Rect2(0, y, largeur, carte_h))
 		y += carte_h + GAP * .5
+	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
+	if Precedemment.visible(app):
+		var prec_h := Precedemment.precedemment_h()
+		Precedemment.precedemment(page, app, Rect2(0, y, largeur, prec_h))
+		y += prec_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))
 	y += acces_h() + GAP * .5
 	var hc := floorf(hauteur - y)
