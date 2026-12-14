@@ -158,36 +158,40 @@ static func _restore_focus(owner: Window, reference: WeakRef) -> void:
 ## Étiquette courte d'un motif d'indisponibilité du marché entre clubs (interclub-market.cjs : `reason`). Jamais la phrase du
 ## moteur ; un motif inconnu donne « Indisponible ». Les motifs à date gardent la date (« arrivée le 3 janvier »).
 static func motif_court(reason: String) -> String:
-	var texte := reason.strip_edges()
+	var texte := reason.strip_edges().trim_suffix(".")
 	var bas := texte.to_lower()
-	var sans_point := texte.trim_suffix(".")
-	var rang := sans_point.rfind(" le ")
-	var date := sans_point.substr(rang + 4) if rang >= 0 else ""
+	var date := texte.substr(texte.rfind(" le ") + 4) if texte.contains(" le ") else ""
+	var nombre := ""
+	for mot: String in texte.split(" ", false):
+		if mot.is_valid_int(): nombre = mot; break
+	var apres_avec := texte.get_slice(" avec ", 1).get_slice(" :", 0).get_slice(" pour ", 0) if texte.contains(" avec ") else ""
 	for regle: Array in [
 		["accord conclu : il rejoindra", "Accord conclu" + (" · arrivée le " + date if not date.is_empty() else "")],
 		["pré-contrat signé", "Pré-contrat signé" + (" · arrivée le " + date if not date.is_empty() else "")],
-		["accords disponibles hors match", "Accords hors match"],
+		["accords disponibles hors match", "Accords hors match en saison régulière"],
 		["hors budget de transferts", "Hors budget de transferts"],
-		["la caisse ne permet", "Trésorerie insuffisante"],
-		["réserve de trésorerie", "Trésorerie insuffisante"],
-		["trésorerie insuffisante", "Trésorerie insuffisante"],
-		["plafond de 100 000", "Plafond salarial"],
-		["a2r", "Masse salariale encadrée"],
+		["la caisse ne permet", "Caisse à garder au-dessus du seuil"],
+		["réserve de trésorerie", "Réserve de trésorerie requise après l’indemnité"],
+		["trésorerie insuffisante", "Trésorerie : huit semaines de salaire à provisionner"],
+		["plafond de 100 000", "Salaire au-dessus du plafond hebdomadaire"],
+		["encadre la masse salariale", "Masse salariale encadrée par l’A2R"],
+		["n’homologue pas", "Contrats non homologués par l’A2R"],
+		["n’homologuera aucune recrue", "Apport demandé par l’A2R avant le 30 juin" + (" : " + texte.get_slice("l’apport de ", 1).get_slice(" demandé", 0) if texte.contains("l’apport de ") else "")],
+		["a interdit au club de recruter", "Recrutement interdit jusqu’à la saison prochaine"],
+		["effectif de la saison prochaine", "Effectif complet la saison prochaine"],
 		["effectif acheteur complet", "Effectif complet"],
-		["déjà complet", "Effectif complet"],
-		["nouvelle recrue", "Recrue récente"],
-		["conserve au moins", "Effectif du vendeur au minimum"],
-		["doit conserver deux joueurs", "Poste à conserver chez le vendeur"],
-		["plus ambitieux", "Refuse de venir"],
-		["retraite", "Retraite annoncée"],
-		["arrêtera sa carrière", "Retraite annoncée"],
+		["nouvelle recrue", "Recrue récente : trois journées d’attente"],
+		["conserve au moins", "Vendeur : " + nombre + " professionnels au minimum"],
+		["doit conserver deux joueurs", "Vendeur : deux joueurs à garder par famille de poste"],
+		["plus ambitieux", "Vise un club plus ambitieux"],
+		["arrêtera sa carrière", "Retraite annoncée en fin de saison"],
+		["concerné par un prêt", "Joueur concerné par un prêt"],
 		["espoir :", "Espoir : vente dès 20 ans"],
-		["prêt", "Joueur prêté"],
-		["transfert conclu avec", "Engagé ailleurs"],
-		["a signé un pré-contrat avec", "Engagé ailleurs"],
-		["déjà signé un pré-contrat", "Engagé ailleurs"],
-		["pré-contrats indisponibles", "Pré-contrats indisponibles"],
-		["joueur majeur sous contrat", "Non éligible"],
+		["transfert conclu avec", "Transfert conclu avec " + apres_avec],
+		["a signé un pré-contrat avec", "Pré-contrat signé avec " + apres_avec],
+		["déjà signé un pré-contrat", "Pré-contrat signé avec un autre club"],
+		["pré-contrats indisponibles", "Pré-contrats indisponibles dans cette carrière"],
+		["joueur majeur sous contrat", "Joueur majeur sous contrat requis"],
 	]:
 		if bas.contains(str(regle[0])): return str(regle[1])
 	return "Indisponible"
