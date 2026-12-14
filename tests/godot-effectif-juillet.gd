@@ -173,6 +173,34 @@ func controler_polyvalents() -> void:
 	check(lue == load("res://ui/notation_staff.gd").texte_note(fiche), "La lettre lue = celle de la fiche (%s / %s)" % [lue, load("res://ui/notation_staff.gd").texte_note(fiche)])
 	corps.queue_free()
 
+## Directeur sportif : une fin de contrat qu'il n'a pas encore tranchée porte son mot, et le total est un plancher (« + ») ; un prêt fini
+## se lit « FIN DE PRÊT ». La lecture ne dit rien de sa décision.
+func controler_directeur() -> void:
+	var a := joueur(4)
+	var b := joueur(8)
+	var base := {"total": {"aujourdhui": 30, "juillet": 28}, "ouverts": 1, "trous": 1, "justes": 0, "autres": 0, "joueurs": {}, "arrivants": [],
+		"partants": [{"id": a.id, "nom": a.nom, "pos": "Arrière", "motif": "fin", "ds": true}, {"id": b.id, "nom": b.nom, "pos": "Arrière", "motif": "pret"}],
+		"bandes": [{"id": "arriere", "nom": "Arrière", "sigle": "AR", "numeros": [15], "titulaires": 1, "repere": "trou", "couverture": 0, "manque": 1,
+			"partent": [{"id": a.id, "nom": a.nom, "motif": "fin", "ds": true}, {"id": b.id, "nom": b.nom, "motif": "pret"}], "restent": [], "arrivent": [], "jeunes": []}]}
+	var corps: Control = load("res://ui/effectif_juillet_corps.gd").construire(base, app.model)
+	check(texte_juillet(corps, "EffectifJuilletJuillet") == "28+", "Directeur sportif : le total de juillet est un plancher « 28+ » (%s)" % texte_juillet(corps, "EffectifJuilletJuillet"))
+	var mots: Array = corps.find_children("EffectifJuilletMot", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	check(mots.has("DIR. SPORTIF") and mots.has("FIN DE PRÊT") and not mots.has("FIN"), "Mots des départs : DIR. SPORTIF (fin ouverte), FIN DE PRÊT (%s)" % str(mots))
+	corps.queue_free()
+	var sans: Dictionary = base.duplicate(true)
+	sans.ouverts = 0
+	sans.partants[0].erase("ds")
+	sans.bandes[0].partent[0].erase("ds")
+	var corps2: Control = load("res://ui/effectif_juillet_corps.gd").construire(sans, app.model)
+	check(texte_juillet(corps2, "EffectifJuilletJuillet") == "28", "Rien d'ouvert : le total reste « 28 »")
+	var mots2: Array = corps2.find_children("EffectifJuilletMot", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	check(mots2.has("FIN"), "Fin de contrat tranchée : « FIN » (%s)" % str(mots2))
+	corps2.queue_free()
+
+func texte_juillet(corps: Node, nom: String) -> String:
+	var l := corps.find_child(nom, true, false)
+	return (l as Label).text if l is Label else ""
+
 func run() -> void:
 	create_timer(300.0).timeout.connect(func():
 		check(false, "Blocage : test non terminé en 300 s")
@@ -255,6 +283,7 @@ func run() -> void:
 	check(not load("res://main_moteur.gd").continue_payload(app, jour).stops.has("alerteVue"), "Fenêtre fermée : aucune confirmation envoyée, l'alerte reste due")
 	controler_nombres()
 	controler_polyvalents()
+	controler_directeur()
 	# Échap = « Plus tard » : la fenêtre se ferme.
 	await resolution(Vector2i(1280, 720))
 	fenetre.begin({"date": jour, "model": app.model}, false)

@@ -34,7 +34,11 @@ const REPERES := {
 	"couvert": {"signe": "●", "mot": "Couvert", "mots": "couverts", "couleur": Charte.VERT_CLAIR},
 }
 ## Mot de chaque départ (les mêmes que l'alerte) ; « libre » = pré-contrat signé avec un autre club, jamais une vente.
-const MOTIFS := {"fin": "FIN DE CONTRAT", "retraite": "RETRAITE", "vente": "VENDU", "libre": "PRÉ-CONTRAT"}
+const MOTIFS := {"fin": "FIN DE CONTRAT", "retraite": "RETRAITE", "vente": "VENDU", "libre": "PRÉ-CONTRAT", "pret": "FIN DE PRÊT"}
+## Seconde ligne d'un départ : fin de contrat que le directeur sportif n'a pas encore tranchée (il peut la prolonger ; la lecture ne dit rien de
+## sa décision), ou prolongation déjà en discussion (il part tant que rien n'est signé).
+const MOT_DIRECTEUR := "AU DIRECTEUR SPORTIF"
+const MOT_DISCUSSION := "EN DISCUSSION"
 const GROUPES := [
 	{"etat": "part", "titre": "PARTENT", "couleur": Charte.PERTE},
 	{"etat": "arrive", "titre": "ARRIVENT", "couleur": Charte.VERT_CLAIR},
@@ -105,7 +109,7 @@ static func _ligne(index: Dictionary, d: Dictionary, etat: String, extra: Dictio
 	var joueur: Dictionary = index.get(id, {})
 	var nom := str(joueur.get("name", d.get("nom", "")))
 	var age: Variant = d.get("age") if d.get("age") != null else joueur.get("age")
-	var ligne := {"id": id, "nom": nom, "pos": str(d.get("pos", "")), "age": _age(age), "etat": etat, "motif": str(d.get("motif", "")), "source": str(d.get("source", "")), "precontrat": bool(d.get("precontrat", false)), "nego": bool(d.get("nego", false)), "joueur": joueur}
+	var ligne := {"id": id, "nom": nom, "pos": str(d.get("pos", "")), "age": _age(age), "etat": etat, "motif": str(d.get("motif", "")), "source": str(d.get("source", "")), "precontrat": bool(d.get("precontrat", false)), "nego": bool(d.get("nego", false)), "ds": bool(d.get("ds", false)), "joueur": joueur}
 	ligne.merge(extra, true)
 	return ligne
 
@@ -146,9 +150,9 @@ static func groupes(modele: Dictionary, p: Dictionary, filtre: int = -1) -> Arra
 		sortie.append({"etat": g.etat, "titre": g.titre, "couleur": g.couleur, "lignes": lignes})
 	return sortie
 
-## « Prolonger » : joueur de l'effectif en fin de contrat, ou dont la prolongation est déjà en discussion.
+## « Prolonger » : joueur de l'effectif en fin de contrat (prolongation en discussion ou fin encore ouverte au directeur sportif comprises).
 static func prolongeable(l: Dictionary) -> bool:
-	return not (l.joueur as Dictionary).is_empty() and (str(l.etat) == "part" and str(l.motif) == "fin" or str(l.etat) == "reste" and bool(l.nego))
+	return not (l.joueur as Dictionary).is_empty() and str(l.etat) == "part" and str(l.motif) == "fin"
 
 # ---------------------------------------------------------------- mise en page
 
@@ -194,7 +198,8 @@ static func _barre(cadre: Control, p: Dictionary) -> void:
 	var total: Dictionary = p.get("total", {})
 	var x := 28.0
 	var a := str(int(total.get("aujourdhui", 0)))
-	var j := str(int(total.get("juillet", 0)))
+	# Un « + » derrière le total quand des fins de contrat restent à trancher par le directeur sportif : c'est un plancher (comme à l'alerte).
+	var j := str(int(total.get("juillet", 0))) + ("+" if int(p.get("ouverts", 0)) > 0 else "")
 	var grand := 64
 	_etiquette(cadre, x, 54, a, Charte.IVOIRE, R.largeur(a, grand, 800) + 6.0, "PlanJuilletAujourdhui", 800, grand)
 	x += R.largeur(a, grand, 800) + 20.0
@@ -263,7 +268,6 @@ static func _ligne_joueur(pile: VBoxContainer, app: Control, l: Dictionary, larg
 	var anneau := Color.TRANSPARENT
 	if etat == "part": anneau = Charte.PERTE
 	elif etat == "arrive" or etat == "jeune": anneau = Charte.VERT_CLAIR
-	elif bool(l.nego): anneau = Plan.BLEU_FRANC
 	_visage(ligne, Rect2(16, milieu - 24.0, 48, 48), joueur, str(l.nom), anneau, etat == "part")
 	var nom := str(l.nom)
 	if R.largeur(nom, TAILLE, 700) > 350.0: nom = PersonName.initial_and_surname(nom)
@@ -279,21 +283,27 @@ static func _ligne_joueur(pile: VBoxContainer, app: Control, l: Dictionary, larg
 	# Une seule note par joueur : la lettre de sa fiche (Niveau). Sans fiche dans le modèle (arrivant d'un autre club), pas de lettre.
 	if not joueur.is_empty(): Notation.pastille_note(ligne, 882, milieu, Notation.lettre_niveau(app.model, joueur, true), NOTE, "PlanJuilletNote")
 	var mot := ""
+	var second := ""
 	var couleur_mot := Charte.IVOIRE_2
+	var couleur_second := Charte.IVOIRE_2
 	match etat:
 		"part":
 			mot = "✕ " + str(MOTIFS.get(str(l.motif), "PART"))
 			couleur_mot = Charte.PERTE
+			if bool(l.nego):
+				second = MOT_DISCUSSION
+				couleur_second = Plan.BLEU_FRANC
+			elif bool(l.ds): second = MOT_DIRECTEUR
 		"arrive":
 			mot = "+ RETOUR DE PRÊT" if str(l.source) == "pret" else "+ PRÉ-CONTRAT" if bool(l.precontrat) else "+ ARRIVE"
 			couleur_mot = Charte.VERT_CLAIR
 		"jeune":
 			mot = "▲ JEUNE"
 			couleur_mot = Charte.VERT_CLAIR
-		_:
-			mot = "EN NÉGOCIATION" if bool(l.nego) else "RESTE"
-			couleur_mot = Plan.BLEU_FRANC if bool(l.nego) else Charte.IVOIRE_2
-	_etiquette(ligne, 984, milieu, mot, couleur_mot, 300, "PlanJuilletStatut", 800)
+		_: mot = "RESTE"
+	# Une seconde ligne seulement pour un départ qui n'est pas acquis : le mot du départ monte, la marque se lit dessous.
+	_etiquette(ligne, 984, milieu - (12.0 if not second.is_empty() else 0.0), mot, couleur_mot, 300, "PlanJuilletStatut", 800)
+	if not second.is_empty(): _etiquette(ligne, 984, milieu + 14.0, second, couleur_second, 270, "PlanJuilletStatutSecond", 700, 22)
 	if prolongeable(l): _prolonger(ligne, app, joueur, Rect2(1262, milieu - 24.0, 172, 48))
 
 ## « Prolonger » : la négociation existante. Fermée (négociation close, match en cours), la commande reste là mais inactive.

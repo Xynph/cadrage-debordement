@@ -86,15 +86,15 @@ func projection_fabriquee() -> Dictionary:
 		d.merge(extra, true)
 		return d
 	return {
-		"total": {"aujourdhui": 6, "juillet": 4}, "trous": 1, "justes": 1,
-		"partants": [membre.call("a", "Talonneur", {"motif": "fin"}), membre.call("b", "Centre", {"motif": "retraite"}), membre.call("c", "Ailier", {"motif": "vente"}), membre.call("d", "Arrière", {"motif": "libre"})],
-		"restent": [membre.call("e", "Centre", {"nego": true}), membre.call("f", "Centre", {"nego": false})],
+		"total": {"aujourdhui": 7, "juillet": 4}, "trous": 1, "justes": 1, "ouverts": 1,
+		"partants": [membre.call("a", "Talonneur", {"motif": "fin", "ds": true}), membre.call("b", "Centre", {"motif": "retraite"}), membre.call("c", "Ailier", {"motif": "vente"}), membre.call("d", "Arrière", {"motif": "libre"}), membre.call("k", "Ailier", {"motif": "fin", "nego": true})],
+		"restent": [membre.call("e", "Centre"), membre.call("f", "Centre")],
 		"arrivants": [membre.call("g", "Ailier", {"source": "transfert", "precontrat": true}), membre.call("h", "Arrière", {"source": "pret"})],
 		"postes": [
-			{"id": "talonneur", "nom": "Talonneur", "repere": "trou", "partent": [{"id": "a", "nom": "A", "motif": "fin"}], "restent": [], "arrivent": [], "jeunes": ["j"]},
+			{"id": "talonneur", "nom": "Talonneur", "repere": "trou", "partent": [{"id": "a", "nom": "A", "motif": "fin", "ds": true}], "restent": [], "arrivent": [], "jeunes": ["j"]},
 			{"id": "centre", "nom": "Centre", "repere": "couvert", "partent": [{"id": "b", "nom": "B", "motif": "retraite"}], "restent": ["e", "f"], "arrivent": [], "jeunes": []},
 			# « a » est aussi capable à la troisième ligne : il y figure, mais n'est qu'un départ.
-			{"id": "troisieme", "nom": "3e ligne", "repere": "juste", "partent": [{"id": "a", "nom": "A", "motif": "fin"}, {"id": "b", "nom": "B", "motif": "retraite"}], "restent": ["f"], "arrivent": ["g"], "jeunes": ["j"]},
+			{"id": "troisieme", "nom": "3e ligne", "repere": "juste", "partent": [{"id": "a", "nom": "A", "motif": "fin", "ds": true}, {"id": "b", "nom": "B", "motif": "retraite"}], "restent": ["f"], "arrivent": ["g"], "jeunes": ["j"]},
 		],
 		"joueurs": {"j": {"nom": "J", "pos": "Centre", "age": 19}},
 	}
@@ -104,7 +104,7 @@ func calculs() -> void:
 	var p := projection_fabriquee()
 	var g := Juillet.groupes(modele, p)
 	check(g.size() == 4 and (g[0].etat == "part" and g[1].etat == "arrive" and g[2].etat == "reste" and g[3].etat == "jeune"), "Quatre groupes : partent, arrivent, restent, du centre")
-	check([g[0].lignes.size(), g[1].lignes.size(), g[2].lignes.size(), g[3].lignes.size()] == [4, 2, 2, 1], "Effectifs des groupes : 4 partent, 2 arrivent, 2 restent, 1 du centre (%s)" % str([g[0].lignes.size(), g[1].lignes.size(), g[2].lignes.size(), g[3].lignes.size()]))
+	check([g[0].lignes.size(), g[1].lignes.size(), g[2].lignes.size(), g[3].lignes.size()] == [5, 2, 2, 1], "Effectifs des groupes : 5 partent, 2 arrivent, 2 restent, 1 du centre (%s)" % str([g[0].lignes.size(), g[1].lignes.size(), g[2].lignes.size(), g[3].lignes.size()]))
 	var ids := {}
 	var doublons := 0
 	for groupe: Dictionary in g:
@@ -116,7 +116,11 @@ func calculs() -> void:
 	check(str(g[0].lignes[0].motif) == "fin" and str(g[0].lignes[0].id) == "a", "Les fins de contrat d'abord (c'est là que « Prolonger » sert)")
 	var motifs: Array = g[0].lignes.map(func(l: Dictionary) -> String: return str(l.motif))
 	check(motifs.has("fin") and motifs.has("retraite") and motifs.has("vente") and motifs.has("libre"), "Les quatre motifs de départ lus (fin, retraite, vente, libre)")
-	check(Juillet.MOTIFS.libre == "PRÉ-CONTRAT" and Juillet.MOTIFS.vente == "VENDU", "Pré-contrat = départ libre, jamais « vendu »")
+	var ds: Array = g[0].lignes.filter(func(l: Dictionary) -> bool: return bool(l.ds))
+	var discussion: Array = g[0].lignes.filter(func(l: Dictionary) -> bool: return bool(l.nego))
+	check(ds.size() == 1 and str(ds[0].id) == "a" and discussion.size() == 1 and str(discussion[0].id) == "k", "Au directeur sportif (a) et en discussion (k) : deux marques distinctes, tous deux parmi ceux qui partent")
+	check(not g[2].lignes.any(func(l: Dictionary) -> bool: return bool(l.nego)), "Une prolongation en discussion n'est jamais parmi ceux qui restent")
+	check(Juillet.MOTIFS.libre == "PRÉ-CONTRAT" and Juillet.MOTIFS.vente == "VENDU" and Juillet.MOTIFS.pret == "FIN DE PRÊT", "Pré-contrat = départ libre, jamais « vendu » ; prêt fini")
 	check(int(g[2].lignes[0].age) == 27 and int(g[0].lignes[0].age) == 27, "Âge à la bascule : un an de plus (27 lus pour 26)")
 	# Sans âge dans la projection, l'âge de la fiche (+1).
 	var sans_age := {"id": "a", "pos": "Talonneur", "motif": "fin"}
@@ -126,7 +130,8 @@ func calculs() -> void:
 	# Prolonger : joueur de l'effectif en fin de contrat, ou dont la prolongation est en discussion ; jamais un retraité, un vendu ni un arrivant.
 	var avec_fiche := {"id": "x", "name": "X"}
 	check(Juillet.prolongeable({"etat": "part", "motif": "fin", "nego": false, "joueur": avec_fiche}), "Prolonger : fin de contrat")
-	check(Juillet.prolongeable({"etat": "reste", "motif": "", "nego": true, "joueur": avec_fiche}), "Prolonger : prolongation déjà en discussion")
+	check(Juillet.prolongeable({"etat": "part", "motif": "fin", "nego": true, "ds": false, "joueur": avec_fiche}) and Juillet.prolongeable({"etat": "part", "motif": "fin", "nego": false, "ds": true, "joueur": avec_fiche}), "Prolonger : prolongation déjà en discussion, ou fin ouverte au directeur sportif")
+	check(not Juillet.prolongeable({"etat": "reste", "motif": "", "nego": false, "joueur": avec_fiche}), "Pas de Prolonger pour qui reste")
 	check(not Juillet.prolongeable({"etat": "part", "motif": "retraite", "nego": false, "joueur": avec_fiche}) and not Juillet.prolongeable({"etat": "part", "motif": "vente", "nego": false, "joueur": avec_fiche}), "Pas de Prolonger pour un retraité ni un vendu")
 	check(not Juillet.prolongeable({"etat": "arrive", "motif": "", "nego": false, "joueur": {}}) and not Juillet.prolongeable({"etat": "part", "motif": "fin", "nego": false, "joueur": {}}), "Pas de Prolonger sans fiche dans l'effectif (arrivant)")
 	# Filtre par poste : seulement les joueurs de ce poste, toujours une ligne chacun.
@@ -137,7 +142,7 @@ func calculs() -> void:
 	vus.sort()
 	check(vus == ["a", "b", "f", "g", "j"], "Filtre « 3e ligne » : a, b, f, g, j, chacun une fois (%s)" % str(vus))
 	var plein := Juillet.groupes(modele, p, -1)
-	check(plein[0].lignes.size() == 4, "Sans filtre : tout l'effectif")
+	check(plein[0].lignes.size() == 5, "Sans filtre : tout l'effectif")
 
 # ---------------------------------------------------------------- 2. vrai jeu
 
@@ -294,7 +299,7 @@ func jeu() -> void:
 		return
 	check(int(p.jours) > 42, "Lue hors de la fenêtre de l'alerte : %d jours avant le 1er juillet" % int(p.jours))
 	check(int(app.model.get("squad", []).size()) == int(p.total.aujourdhui), "Effectif d'aujourd'hui = celui de la carrière (%d / %d)" % [app.model.squad.size(), int(p.total.aujourdhui)])
-	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletAujourdhui") == str(int(p.total.aujourdhui)) and texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(p.total.juillet)), "Total « %d → %d » affiché, une seule fois" % [int(p.total.aujourdhui), int(p.total.juillet)])
+	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletAujourdhui") == str(int(p.total.aujourdhui)) and texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(p.total.juillet)) + ("+" if int(p.get("ouverts", 0)) > 0 else ""), "Total « %d → %d » affiché, une seule fois, avec « + » quand des fins de contrat restent au directeur sportif (%d)" % [int(p.total.aujourdhui), int(p.total.juillet), int(p.get("ouverts", 0))])
 	var lignes := noms_lignes()
 	check((lignes.part as Array).size() == (p.partants as Array).size(), "Qui part : %d lignes pour %d départs" % [(lignes.part as Array).size(), (p.partants as Array).size()])
 	check((lignes.reste as Array).size() == (p.restent as Array).size(), "Qui reste : %d lignes pour %d" % [(lignes.reste as Array).size(), (p.restent as Array).size()])
@@ -310,14 +315,15 @@ func jeu() -> void:
 	var id_nego := nego.validate_node_name()
 	var id_pre := pre.validate_node_name()
 	var id_libre := libre.validate_node_name()
-	check((lignes.reste as Array).has(id_nego), "Prolongation en négociation : il reste")
-	check(texte_de(ligne(nego), "PlanJuilletStatut").contains("NÉGOCIATION"), "…et la ligne le dit : « %s »" % texte_de(ligne(nego), "PlanJuilletStatut"))
+	check((lignes.part as Array).has(id_nego) and not (lignes.reste as Array).has(id_nego), "Prolongation en discussion non signée : il part encore (vérifié par la vraie bascule côté moteur)")
+	check(texte_de(ligne(nego), "PlanJuilletStatutSecond") == "EN DISCUSSION", "…et la ligne le dit : « %s »" % texte_de(ligne(nego), "PlanJuilletStatutSecond"))
 	check((lignes.arrive as Array).has(id_pre), "Pré-contrat signé : il arrive")
 	check(texte_de(ligne(pre), "PlanJuilletStatut").contains("PRÉ-CONTRAT"), "…marqué pré-contrat : « %s »" % texte_de(ligne(pre), "PlanJuilletStatut"))
 	check((lignes.part as Array).has(id_libre), "Fin de contrat sans prolongation : il part")
 	check(texte_de(ligne(libre), "PlanJuilletStatut").contains("FIN DE CONTRAT"), "…« %s »" % texte_de(ligne(libre), "PlanJuilletStatut"))
+	check(int(p.get("ouverts", 0)) >= 1 and texte_de(ligne(libre), "PlanJuilletStatutSecond") == "AU DIRECTEUR SPORTIF", "…fin de contrat que le directeur sportif n'a pas tranchée : marquée « %s »" % texte_de(ligne(libre), "PlanJuilletStatutSecond"))
 	check(app.find_child("PlanJuilletProlonger_" + id_libre, true, false) != null, "« Prolonger » sur la ligne du joueur en fin de contrat")
-	check(app.find_child("PlanJuilletProlonger_" + id_nego, true, false) != null, "« Prolonger » aussi sur la ligne de la prolongation en discussion")
+	check(app.find_child("PlanJuilletProlonger_" + id_nego, true, false) != null, "« Prolonger » aussi sur la ligne de la prolongation en discussion (il part tant que rien n'est signé)")
 	check(app.find_child("PlanJuilletProlonger_" + id_pre, true, false) == null, "Pas de « Prolonger » pour un arrivant")
 	# Les trous par poste : les mêmes repères que l'alerte, un par poste du moteur.
 	var postes: Array = p.postes
@@ -391,7 +397,7 @@ func jeu() -> void:
 	var lignes2 := noms_lignes()
 	check((lignes2.reste as Array).has(id_libre) and not (lignes2.part as Array).has(id_libre), "Le joueur prolongé est passé de « partent » à « restent »")
 	check(app.find_child("PlanJuilletProlonger_" + id_libre, true, false) == null, "Plus de « Prolonger » sur sa ligne")
-	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(apres.total.juillet)), "Le total affiché suit")
+	check(texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet") == str(int(apres.total.juillet)) + ("+" if int(apres.get("ouverts", 0)) > 0 else ""), "Le total affiché suit (%s)" % texte_de(found("PlanJuilletTableau"), "PlanJuilletJuillet"))
 	# Lecture seule : ouvrir le mode n'a rien écrit (le même modèle de carrière, hors la lecture ajoutée).
 	var sans_lecture: Dictionary = app.model.duplicate(true)
 	sans_lecture.erase("effectifJuillet")
