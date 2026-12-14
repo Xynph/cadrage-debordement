@@ -476,7 +476,10 @@ func finish() -> void:
 	# Contrat d'arrêt du pont (engine_bridge.gd) : le moteur écrit d'abord la décision en attente, répond, puis sort seul ;
 	# le pont ne le tue qu'au bout de STOP_GRACE_MS. Même attente que la fermeture du jeu.
 	while app.bridge.child_pid > 0 and Time.get_ticks_msec() - stop_ms < NativeEngineBridge.STOP_GRACE_MS + 300: await process_frame
-	var left_alone: bool = Time.get_ticks_msec() - stop_ms < NativeEngineBridge.STOP_GRACE_MS
+	var released_ms := Time.get_ticks_msec()
+	# Le pont tue le moteur à l'échéance (20 s sans réponse, ou réponse + STOP_AFTER_REPLY_MS sans sortie) : parti seul = libéré avant elle.
+	var left_alone: bool = released_ms < app.bridge._stop_deadline_ms
+	print("Fermeture du moteur : %d ms (parti seul : %s)" % [released_ms - stop_ms, left_alone])
 	check(app.bridge.child_pid <= 0 and left_alone, "Owned worker closes")
 	var report := {"checks":checks,"failures":failures,"display":DisplayServer.get_name(),"real_worker":true,"sporting_rules_changed":false}
 	if not directory.is_empty():
