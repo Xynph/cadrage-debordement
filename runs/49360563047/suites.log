@@ -1,0 +1,66 @@
+::group::tests/godot-precedemment.cjs
+PRECEDEMMENT reprise 1280x720 ligne=true
+PRECEDEMMENT reprise 1920x1080 ligne=true
+PRECEDEMMENT reprise 2560x1440 ligne=true
+PRECEDEMMENT defaite 1280x720 ligne=true
+PRECEDEMMENT defaite 1920x1080 ligne=true
+PRECEDEMMENT defaite 2560x1440 ligne=true
+PRECEDEMMENT nul-un-courrier 1280x720 ligne=true
+PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true
+PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true
+PRECEDEMMENT courriers-seuls 1280x720 ligne=true
+PRECEDEMMENT courriers-seuls 1920x1080 ligne=true
+PRECEDEMMENT courriers-seuls 2560x1440 ligne=true
+PRECEDEMMENT resultat-seul 1280x720 ligne=true
+PRECEDEMMENT resultat-seul 1920x1080 ligne=true
+PRECEDEMMENT resultat-seul 2560x1440 ligne=true
+PRECEDEMMENT : 226 contrôles ; 0 échec(s)
+PRECEDEMMENT : 4 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 115233.262068
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115242.101761
+CD_CPU_PROFILE suite=tests/godot-precedemment.cjs user_s=128.54 system_s=4.61 wall_s=115.35 cpu_pct=115% max_rss_kb=1326104
+PASS tests/godot-precedemment.cjs (116 s)
+::endgroup::
+::group::tests/godot-frise-saison.cjs
+FRISE_POS debut-premiers-pas 1280x720 journal_y=205.5 hauteur=273.8
+FRISE debut-premiers-pas 1280x720 frise=true page=true bandeau=true
+FRISE_POS debut-premiers-pas 1920x1080 journal_y=293.0 hauteur=496.0
+FRISE debut-premiers-pas 1920x1080 frise=true page=true bandeau=true
+FRISE_POS debut-sans-premiers-pas 1280x720 journal_y=164.0 hauteur=315.3
+FRISE debut-sans-premiers-pas 1280x720 frise=true page=true bandeau=true
+FRISE_POS debut-sans-premiers-pas 1920x1080 journal_y=242.6 hauteur=546.4
+FRISE debut-sans-premiers-pas 1920x1080 frise=true page=true bandeau=true
+FRISE SAISON : 229 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080
+ok 1 - Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080
+  ---
+  duration_ms: 32080.394675
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32087.116546
+CD_CPU_PROFILE suite=tests/godot-frise-saison.cjs user_s=34.64 system_s=1.62 wall_s=32.12 cpu_pct=112% max_rss_kb=1219264
+PASS tests/godot-frise-saison.cjs (32 s)
+::endgroup::

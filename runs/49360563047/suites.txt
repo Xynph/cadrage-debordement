@@ -1,0 +1,2 @@
+tests/godot-precedemment.cjs
+tests/godot-frise-saison.cjs
