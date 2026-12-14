@@ -11,7 +11,7 @@ var relaches := 0
 
 class Sonde extends Node:
 	var haut: Object
-	func _input(event: InputEvent) -> void:
+	func vu(event: InputEvent) -> void:
 		var k := event as InputEventKey
 		if k == null or k.echo: return
 		if not k.pressed:
@@ -69,9 +69,10 @@ func run() -> void:
 	await settle()
 	await Flow.settle_club_meetings(app, self, check)
 	if is_instance_valid(app.coach): app.coach.close()
+	# Compte à l'entrée de la fenêtre racine, qui voit aussi les touches destinées aux dialogues intégrés.
 	var sonde := Sonde.new()
 	sonde.haut = self
-	root.add_child(sonde)
+	root.window_input.connect(sonde.vu)
 	app._navigate("Bureau")
 	await settle()
 	# A sur un bouton sélectionné = Entrée : le menu de gauche (2e entrée) ouvre son écran.
@@ -126,7 +127,9 @@ func run() -> void:
 	app.confirm("Essai", "Texte", func() -> void: valide[0] += 1)
 	await settle(5)
 	check(fenetres_ouvertes() > f0, "confirmation ouverte")
+	var e2 := entrees
 	await manette(JOY_BUTTON_A)
+	check(entrees - e2 == 1, "A = une seule Entrée avec un dialogue ouvert (%d)" % (entrees - e2))
 	check(valide[0] == 1 and fenetres_ouvertes() == f0, "A valide la fenêtre de confirmation (%d, %d fenêtre(s))" % [valide[0], fenetres_ouvertes()])
 	app.confirm("Essai", "Texte", func() -> void: valide[0] += 1)
 	await settle(5)
@@ -151,6 +154,26 @@ func run() -> void:
 	check(not liste.get_popup().visible and choix[0] == 1, "B referme la liste sans choisir")
 	liste.queue_free()
 	await settle(2)
+	# Liste déroulante dans un dialogue : A l'ouvre, croix bas + A choisit, une seule fois.
+	var dialogue := AcceptDialog.new()
+	var liste2 := OptionButton.new()
+	for nom in ["a", "b", "c"]: liste2.add_item(nom)
+	dialogue.add_child(liste2)
+	app.add_child(dialogue)
+	dialogue.popup_centered(Vector2i(400, 200))
+	await settle(5)
+	liste2.grab_focus()
+	await settle(3)
+	var choix2 := [0]
+	liste2.item_selected.connect(func(_i: int) -> void: choix2[0] += 1)
+	var e3 := entrees
+	await manette(JOY_BUTTON_A)
+	check(liste2.get_popup().visible and entrees - e3 == 1, "A ouvre la liste d'un dialogue, une seule Entrée (%d)" % (entrees - e3))
+	await manette(JOY_BUTTON_DPAD_DOWN)
+	await manette(JOY_BUTTON_A)
+	check(choix2[0] == 1 and not liste2.get_popup().visible, "croix bas + A choisit dans la liste d'un dialogue (%d)" % choix2[0])
+	dialogue.queue_free()
+	await settle(3)
 	# Une attente commence pendant que A est tenu : le relâchement atteint quand même les contrôles.
 	var r0 := relaches
 	await manette_seul(JOY_BUTTON_A, true)
