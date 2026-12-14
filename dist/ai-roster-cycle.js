@@ -576,6 +576,34 @@ function aiRosterPoolEntry(p,origin,clubId=null){
  p.price=Math.max(0,Math.round(p.salary*2/1000)*1000);
  S.economy.freeAgents.push(p);
 }
+// Jeune sorti d'un centre de formation que aucun club n'a jamais recruté : une saison entière sur le marché des libres, puis il part
+// (décision de Léo, 14/12/2026 : le marché gonflait de ~80 à ~970 joueurs et ralentissait les saisons). Une signature laisse
+// `joinedSeason` ; une remise sur le marché ne change pas la provenance : seul le jeune jamais signé est visé.
+// Les jeunes du centre du manager sortent avant le changement d'année (rollDevelopmentYear, availableSince = saison finie) ; ceux des
+// clubs gérés après (aiRosterPopulationYouthIntake, saison nouvelle) : les premiers ont une saison de retard dans le compte.
+// Le centre du manager est celui du club qu'il dirigeait cette saison-là, pas celui qu'il dirige au moment du tri
+// (un changement de club, managerMobilityOnSeasonStart, intervient après la sortie des jeunes).
+function aiRosterManagerClubIn(season){
+ let club=S.club;const history=S.managerMobility?.history;
+ if(Array.isArray(history))for(let i=history.length-1;i>=0;i--)if(history[i].arrivalSeason>season)club=history[i].fromClub;
+ return club;
+}
+function aiRosterYouthIdle(p){const o=p.population;return !!o&&o.origin==='academy'&&p.joinedSeason===undefined&&S.season-o.availableSince>=(o.clubId===aiRosterManagerClubIn(o.availableSince)?2:1)}
+// Identifiants (parmi `ids`) que le manager suit ou dont une discussion est en cours : liste de suivi, étoiles, pistes, négociations,
+// affaires, pré-contrats, pistes et rapports du recruteur, observations payées en cours, courrier (S.clubMail), notes personnelles (S.coachNotebook), invitations. Les historiques (mémoire des joueurs, évolution, relevés) ne retiennent personne.
+const AI_YOUTH_ENGAGED=Object.freeze([['listeSuivi'],['manager','watch'],['manager','inbox'],['manager','missions'],['manager','reports'],['manager','contractDesk'],['interclubSuivis'],['playerKnowledge','jobs'],['clubMail','mails'],['coachNotebook','entries'],
+ ['economy','talks'],['economy','offers'],['economy','listings'],['negoDonnant'],['affairesTransferts'],['calendrierMutations','preContrats'],['sceneInvitations']]);
+function aiRosterYouthEngaged(ids){
+ const held=new Set();
+ const walk=v=>{
+  if(typeof v==='string'){if(ids.has(v))held.add(v);return}
+  if(!v||typeof v!=='object')return;
+  if(Array.isArray(v)){for(const x of v)walk(x);return}
+  for(const k of Object.keys(v)){if(ids.has(k))held.add(k);walk(v[k])}
+ };
+ for(const path of AI_YOUTH_ENGAGED){let v=S;for(const k of path)v=v==null?undefined:v[k];if(v!==undefined)walk(v)}
+ return held;
+}
 function aiRosterTrimFreeAgents(){
  if(!aiRosterPopulationActive())return;
  const owned=new Set(S.clubs.flatMap(c=>c.players.map(p=>p.id))),seen=new Set(),pool=[];
@@ -588,6 +616,9 @@ function aiRosterTrimFreeAgents(){
  // Comme dans FM : un trentenaire resté libre une saison prend sa retraite, et tout joueur
  // libre depuis deux saisons part (étranger, divisions inférieures). Les petits clubs remplacent.
  const unsigned=pool.filter(p=>S.season-p.population.availableSince>=2||(p.age>=32&&S.season-p.population.availableSince>=1));
+ // Jeune jamais recruté, resté une saison entière : il sort, sauf s'il est suivi ou en discussion avec le manager.
+ const already=new Set(unsigned.map(p=>p.id)),idle=pool.filter(p=>aiRosterYouthIdle(p)&&!already.has(p.id));
+ if(idle.length){const held=aiRosterYouthEngaged(new Set(idle.map(p=>p.id)));for(const p of idle)if(!held.has(p.id))unsigned.push(p)}
  if(unsigned.length){
   const gone=new Set(unsigned.map(p=>p.id));
   pool.splice(0,pool.length,...pool.filter(p=>!gone.has(p.id)));

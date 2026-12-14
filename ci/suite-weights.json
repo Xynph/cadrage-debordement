@@ -1081,6 +1081,7 @@
       "tests/godot-vente-joueurs.cjs": 56,
       "tests/godot-vestiaire-semaine.cjs": 175,
       "tests/godot-world-entity-targets.cjs": 4,
+      "tests/godot-certitudes-classement.cjs": 3,
       "tests/godot-zones-classement.cjs": 3,
       "tests/match-pass-live.cjs": 3,
       "tests/mesure-vitesse-jeu.cjs": 521,
