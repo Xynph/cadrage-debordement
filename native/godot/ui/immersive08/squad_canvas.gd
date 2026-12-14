@@ -54,7 +54,7 @@ func _build() -> void:
 		# Style de jeu (maquette A du 07/12/2026) : mon effectif sait-il jouer le style que je veux ? (style_page.gd).
 		preload("res://ui/immersive08/style_page.gd").construire(self, app, HAUT_PAGE - 4)
 		return
-	_dy = DY_RANGEES
+	_dy = DY_RANGEES + GardeesRangee.hauteur(Gardees.liste(app, Gardees.EFFECTIF).size())
 	_poste = int(state.get("etoiles_poste", 0))
 	# Panneaux latéraux à gauche : bandeau des filtres, totaux, pastilles de poste et tableau prennent la largeur restante.
 	_x0 = Panneaux.reserve(app)
@@ -117,7 +117,17 @@ func poste_etoiles() -> int:
 
 func _rangees_listes() -> void:
 	var joueurs: Array = app.model.get("squad", [])
-	Listes.pastilles_postes(self, Vector2(_x0 + Bandeau.MARGE, Y_POSTES), Listes.compter_groupes(joueurs), joueurs.size(), str(state.get("poste_groupe", "")), _choisir_groupe)
+	var postes := Listes.pastilles_postes(self, Vector2(_x0 + Bandeau.MARGE, Y_POSTES), Listes.compter_groupes(joueurs), joueurs.size(), str(state.get("poste_groupe", "")), _choisir_groupe)
+	# « Garder » au bout des pastilles de poste (recherches gardées, comme au Recrutement).
+	var fin := 0.0
+	for pastille: Node in postes.get_children():
+		if pastille is Control: fin = maxf(fin, ((pastille as Control).position.x + (pastille as Control).size.x) / C.density)
+	var pleine := Gardees.liste(app, Gardees.EFFECTIF).size() >= Gardees.maximum(Gardees.EFFECTIF)
+	_garder = PastilleAction.creer(self, _x0 + Bandeau.MARGE + fin + 16.0, Y_POSTES + 3.0, "Garder %d/%d" % [Gardees.MAX, Gardees.MAX] if pleine else "Garder", "save", "RosterSaveSearch", Charte.IVOIRE_2, func():
+		Gardees.garder(app, state, Gardees.EFFECTIF)
+		state.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.EFFECTIF).size() - 1)
+		app._render(false))
+	_garder.accessibility_name = "Garder cette recherche"
 	# Poste choisi sur le terrain XV : titre, nombre de Naturels et de Confirmés, ✕ (au bout de la rangée).
 	Etoiles.titre_poste(self, _x0 + _lt - Bandeau.MARGE, Y_POSTES, joueurs, _poste, choisir_etoiles)
 	_bandeau_totaux = Control.new()
