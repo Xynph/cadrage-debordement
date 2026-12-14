@@ -2,7 +2,9 @@
 // Alerte « Effectif au 1er juillet » (décision de Léo du 14/12/2026, maquette A', GDD calendrier-mutations § 3 quater) :
 // effectif du club joué tel qu'il sera à la bascule, par poste, à la date de l'alerte. Lecture seule : rien n'est écrit
 // dans la carrière (sauf la marque « alerte vue », voir `marquerVM`), aucun tirage. Les seuils et les postes sont des données (effectif-juillet.json).
-//   lire     : lecture dans la VM (fonction sans fermeture, injectée telle quelle dans SIGNAL_SOURCE de continuer.cjs) ;
+//   lire     : lecture dans la VM (fonction sans fermeture, injectée telle quelle dans SIGNAL_SOURCE de continuer.cjs) ; avec
+//              `cfg.horsFenetre` (Planificateur › « Après le 1er juillet », commande `effectif_juillet`), la même lecture à
+//              toute date de la saison : mêmes règles, mêmes chiffres que l'alerte, seule la fenêtre de 6 semaines tombe ;
 //   projeter : calcul pur (Node) sur ce que `lire` rend ;
 //   paliers  : 6 puis 2 semaines avant. Une alerte est DUE tant qu'un palier échu n'a pas été vu (marque `S.alerteEffectif`
 //              écrite par le worker quand l'interface confirme l'avoir MONTRÉE (stops.alerteVue), enregistrée avec la carrière) : un autre
@@ -26,7 +28,7 @@ const joursAvant = (iso, regles = REGLES) => jours(iso, bascule(iso, regles));
 function lire(s, today, cfg, deps) {
   const annee = Number(today.slice(0, 4)), b = (today.slice(5) > cfg.dateBascule ? annee + 1 : annee) + '-' + cfg.dateBascule;
   const reste = Math.round((Date.parse(b) - Date.parse(today)) / 86400000);
-  if (!(reste >= 0 && reste <= cfg.paliers[0]) || s.phase === 'ended') return null;
+  if (!cfg.horsFenetre && (!(reste >= 0 && reste <= cfg.paliers[0]) || s.phase === 'ended')) return null;
   const club = s.clubs && s.clubs[s.club];
   if (!club || !Array.isArray(club.players)) return null;
   const nums = p => { let n = []; try { n = deps.niveaux(p) || []; } catch (e) { n = []; } const r = []; n.forEach((v, i) => { if (v >= cfg.niveauMin) r.push(i + 1); }); return r; };
@@ -35,7 +37,9 @@ function lire(s, today, cfg, deps) {
   const venus = mouv.filter(x => x.vers === s.club);
   const vue = p => ({ id: String(p.id), nom: String(p.name || ''), pos: String(p.pos || ''), age: Number.isFinite(p.age) ? p.age : null, nums: nums(p), note: Number.isFinite(p.rating) ? p.rating : null });
   const joueurs = club.players.map(p => {
-    const nego = !!(p.renewal && p.renewal.negotiation && p.renewal.negotiation.status === 'counter');
+    // Prolongation en discussion (contre-offre de l'agent) : lue sur la négociation de la carrière (deps.nego) ; `renewal` n'existe que
+    // sur le modèle de l'interface, jamais sur le joueur de la VM.
+    const nego = deps.nego ? !!deps.nego(p) : !!(p.renewal && p.renewal.negotiation && p.renewal.negotiation.status === 'counter');
     const fin = Number.isFinite(p.contractEnd) ? p.contractEnd : null;
     const retraite = !!(p.dev && Number.isFinite(p.dev.retireAge) && Number.isFinite(p.age) && p.age + 1 >= p.dev.retireAge);
     // Départ conclu : vendu (accord de vente) ou parti libre (pré-contrat signé avec un autre club : aucune vente).
@@ -50,7 +54,7 @@ function lire(s, today, cfg, deps) {
     const retraite = !!(p.dev && Number.isFinite(p.dev.retireAge) && Number.isFinite(p.age) && p.age + 1 >= p.dev.retireAge);
     return { ...vue(p), fin, pret: true, motif: retraite ? 'retraite' : fin !== null && fin <= s.season ? 'fin' : null, nego: false };
   });
-  const arrivees = venus.map(x => { const p = deps.tous(x.playerId); return p ? { ...vue(p), source: 'transfert' } : null; }).filter(Boolean);
+  const arrivees = venus.map(x => { const p = deps.tous(x.playerId); return p ? { ...vue(p), source: 'transfert', precontrat: x.type === 'precontrat' } : null; }).filter(Boolean);
   const espoirs = ((s.development && s.development.academy) || [])
     .filter(p => Number.isFinite(p.age) && p.age + 1 >= cfg.ageEspoir)
     .map(p => ({ ...vue(p), age: p.age + 1 }));
@@ -98,10 +102,13 @@ function projeter(donnees, regles = REGLES) {
     bascule: donnees.bascule, jours: donnees.jours, saison: donnees.saison,
     total: { aujourdhui: presents.length, juillet: restants.length + arrivees.length },
     trous: compte('trou'), justes: compte('juste'),
-    partants: partants.map(j => ({ id: j.id, nom: j.nom, pos: j.pos, motif: j.motif })),
+    partants: partants.map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age, motif: j.motif })),
+    // Ceux qui restent sous contrat (hors retours de prêt, comptés avec les arrivants) : le tableau « Après le 1er juillet »
+    // du Planificateur. `nego` = prolongation en discussion (il reste). total.juillet = restent + arrivants.
+    restent: joueurs.filter(j => !j.motif && !j.pret).map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age, nego: j.nego })),
     // Arrivants comptés dans le total : arrivées conclues et retours de prêt. Les jeunes du centre qui couvrent un poste sont
     // dans `jeunes` de chaque poste, jamais dans le total.
-    arrivants: [...arrivees.map(j => ({ id: j.id, nom: j.nom, pos: j.pos, source: 'transfert' })), ...restants.filter(j => j.pret).map(j => ({ id: j.id, nom: j.nom, pos: j.pos, source: 'pret' }))],
+    arrivants: [...arrivees.map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age, source: 'transfert', precontrat: !!j.precontrat })), ...restants.filter(j => j.pret).map(j => ({ id: j.id, nom: j.nom, pos: j.pos, age: j.age, source: 'pret' }))],
     postes, bandes: bandes.slice(0, regles.maxBandes), autres: Math.max(0, bandes.length - regles.maxBandes),
     joueurs: Object.fromEntries([...nomDe].filter(([id]) => postes.some(p => p.partent.some(x => x.id === id) || p.restent.includes(id) || p.arrivent.includes(id) || p.jeunes.includes(id))).map(([id, x]) => [id, { nom: x.nom, pos: x.pos, age: x.age }]))
   };
@@ -121,6 +128,9 @@ function du(donnees, regles = REGLES) {
 const marquerVM = (palier, regles = REGLES) => `(function(){const e=S.alerteEffectif&&S.alerteEffectif.saison===S.season&&Array.isArray(S.alerteEffectif.vus)?S.alerteEffectif:(S.alerteEffectif={saison:S.season,vus:[]});for(const p of ${JSON.stringify(regles.paliers)})if(p>=${Number(palier)}&&!e.vus.includes(p))e.vus.push(p);return true;})()`;
 
 // Texte d'appel de `lire` dans la VM de la carrière (variables `s` et `today` du lecteur de signaux de continuer.cjs).
-const appelVM = (s = 's', today = 'today') => `(${lire})(${s},${today},${JSON.stringify(REGLES)},{mouvements:()=>typeof calJoueMouvements==='function'?calJoueMouvements():[],niveaux:p=>CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p)),tous:id=>{for(const c of ${s}.clubs){const p=c.players.find(x=>x.id===id);if(p)return p;}return null;}})`;
+const appelVM = (s = 's', today = 'today', cfg = REGLES) => `(${lire})(${s},${today},${JSON.stringify(cfg)},{mouvements:()=>typeof calJoueMouvements==='function'?calJoueMouvements():[],nego:p=>{try{const t=${s}.economy&&${s}.economy.talks&&${s}.economy.talks[talkKey(p.id,'renew')];return !!t&&t.status==='counter';}catch(e){return false;}},niveaux:p=>CDFamiliarite.niveaux(p,nativePositionAptitudes.structure(p)),tous:id=>{for(const c of ${s}.clubs){const p=c.players.find(x=>x.id===id);if(p)return p;}return null;}})`;
 
-module.exports = { REGLES, lire, projeter, du, marquerVM, joursAvant, bascule, appelVM };
+// Planificateur › « Après le 1er juillet » : lecture à toute date (hors de la fenêtre de l'alerte), puis la même projection.
+const appelVMHorsFenetre = (s = 's', today = 'today') => appelVM(s, today, { ...REGLES, horsFenetre: true });
+
+module.exports = { REGLES, lire, projeter, du, marquerVM, joursAvant, bascule, appelVM, appelVMHorsFenetre };
