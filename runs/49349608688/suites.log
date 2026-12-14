@@ -1,0 +1,22 @@
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+PRETS 93 controles, 0 echec
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 67411.423704
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67416.334018
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=75.59 system_s=4.84 wall_s=68.34 cpu_pct=117% max_rss_kb=2616216
+PASS tests/godot-prets.cjs (68 s)
+::endgroup::
