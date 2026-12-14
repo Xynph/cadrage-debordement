@@ -209,7 +209,10 @@ func selection_archivee() -> bool:
 	app._navigate("Réglages")
 	if not await rouge(): return false
 	if not await attendre(func(): return lettre(id, "InboxOpenInternational"), "Le rouge rouvre la lettre de match archivée"): return false
-	return check(reception().marks.get(id, {}).get("archived", false) and app.primary_text() == "ACTION À FAIRE", "La lettre reste archivée et le match reste à traiter")
+	if not check(reception().marks.get(id, {}).get("archived", false) and app.primary_text() == "ACTION À FAIRE", "La lettre reste archivée et le match reste à traiter"): return false
+	# Lettre déjà ouverte en Réception (chasse du 11/12, A-1) : le rouge suit son lien vers Sélections, jamais inerte.
+	if not await rouge(): return false
+	return await attendre(func(): return app.route == "Sélections", "Lettre du match déjà ouverte : le rouge mène aux Sélections (" + str(app.route) + ")")
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)

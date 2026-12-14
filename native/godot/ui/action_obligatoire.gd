@@ -134,6 +134,13 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		load("res://ui/conversation_panneau.gd").ouvrir(app, true)
 	elif str(action.ouvrir) == "conversation_groupe":
 		load("res://ui/conversation_panneau.gd").ouvrir(app, false, true)
+	elif str(action.type) == "selection" and _lettre_ouverte(app, str(action.id)):
+		# Lettre du match déjà ouverte en Réception : le clic suit son lien (« Préparer la feuille de match »), jamais inerte.
+		var event: Dictionary = {}
+		for mail: Dictionary in load("res://ui/immersive08/reception_canvas.gd").international_mail(model):
+			if "international:" + str(mail.id) == str(action.id): event = mail
+		if event.is_empty(): app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+		else: load("res://ui/immersive08/reception_reponses.gd")._open_international(app, event)
 	elif str(action.ouvrir) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()
@@ -144,6 +151,10 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		ouvrir_courrier(app, str(action.id))
 		if deja: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "InboxReplyBand")
 	return true
+
+## La lettre `id` est celle affichée en Réception.
+static func _lettre_ouverte(app: Control, id: String) -> bool:
+	return str(app.route) == "Réception" and str(app.management_ui.get("reception", {}).get("selected", "")) == id
 
 ## Ouvre la lettre dans son dossier et laisse son action au manager.
 static func ouvrir_courrier(app: Control, id: String, presse := false) -> void:
