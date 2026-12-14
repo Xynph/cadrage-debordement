@@ -1,0 +1,75 @@
+/* Charte réelle du jeu (native/godot/ui/charte.gd) : mêmes jetons, mêmes polices (fichiers du dépôt). */
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url("../../../native/godot/fonts/BarlowCondensed-SemiBold.ttf")}
+@font-face{font-family:"DM Sans";font-weight:100 900;src:url("../../../native/godot/fonts/DMSans.ttf")}
+:root{
+ --ardoise:#202d2d;--panneau:#0b1517;--panneau2:#192223;--panneau3:#222a2b;--filet:#272f2f;--selection:#1d392e;
+ --voile-dore:#2c2d22;--voile-vert:#252f2c;--bandeau:#1b3029;--bandeau-entete:#13241f;--bandeau-bord:rgba(242,236,220,.22);
+ --creme:#f2ecdc;--gris-vert:#abb7b1;--ivoire3:#96968d;--vert-franc:#32644b;--dore:#d7aa5a;--dore-vif:#e2bc77;--vert-clair:#b6d6b6;
+ --perte:#d9634f;--condition:#7fbf7a;--note-top:#3f9a5a;--citron:#c9cf62;--encre:#0b1517;
+ --club:#71322f;--club-trait:#b5524a;--pelouse:#1d4631;
+ --titre:"Barlow Condensed","Arial Narrow",sans-serif;--corps:"DM Sans",Arial,sans-serif;
+ --ombre:0 0 6px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;width:1280px;height:720px;overflow:hidden;font-family:var(--corps);color:var(--creme);font-size:13px}
+.ecran{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(120% 90% at 60% 0%,#2a3a37 0%,var(--ardoise) 45%,#141d1d 100%)}
+/* coque : barre latérale (150 px) + barre du haut, sous le voile de la fenêtre */
+.lateral{position:absolute;left:0;top:0;bottom:0;width:150px;background:var(--panneau);padding:16px 8px;font-family:var(--titre);font-size:13px;color:var(--gris-vert)}
+.lateral .club{padding:4px 8px 14px;border-bottom:2px solid var(--club-trait);margin-bottom:18px;display:flex;gap:8px;align-items:flex-start;line-height:1.1}
+.lateral .club b{display:block;color:var(--creme);font-weight:600;font-size:13px;letter-spacing:.03em}
+.lateral .club i{font-style:normal;font-size:13px;color:var(--gris-vert)}
+.ecu{width:14px;height:18px;background:var(--club-trait);border-radius:2px 2px 7px 7px;flex:none;margin-top:2px}
+.lateral .it{height:29px;display:flex;align-items:center;padding:0 12px;border-radius:999px;gap:9px;font-weight:600;letter-spacing:.02em;font-size:13px}
+.lateral .it::before{content:"";width:11px;height:11px;border:1.5px solid currentColor;border-radius:3px;opacity:.8}
+.lateral .it.on{background:var(--gris-vert);color:var(--encre)}
+.haut{position:absolute;left:150px;right:0;top:0;height:30px;display:flex;align-items:center;gap:16px;padding:0 14px;font-family:var(--titre);font-size:13px;color:var(--gris-vert)}
+.haut .pil{margin-left:auto;background:var(--dore);color:var(--encre);border-radius:999px;padding:3px 14px;font-weight:600}
+.voile{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+/* fenêtre d'arrêt : grande, arrondie 18, ardoise noire, ombre de la charte ; surtitre doré, croix ronde */
+.fenetre{position:absolute;left:50px;top:30px;width:1180px;height:660px;background:var(--panneau);border-radius:18px;box-shadow:var(--ombre);padding:20px 24px 18px;display:flex;flex-direction:column}
+.entete{display:flex;align-items:center;gap:12px;height:38px;flex:none}
+.sur{font-family:var(--titre);font-weight:600;color:var(--dore);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.titre{font-family:var(--titre);font-weight:600;color:var(--creme);font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.croix{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--filet);display:grid;place-items:center;color:var(--creme);font-size:16px}
+.heure{font-family:var(--titre);font-weight:600;font-size:30px;color:var(--dore);letter-spacing:.02em}
+/* composants */
+.carte{background:var(--panneau2);border:1px solid var(--filet);border-radius:12px;padding:12px 14px;box-shadow:var(--ombre)}
+.carte.bande{background:var(--bandeau);border-color:var(--bandeau-bord)}
+.lbl{font-family:var(--titre);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ivoire3)}
+.lbl.dore{color:var(--dore)}
+.t2{font-family:var(--titre);font-weight:600;font-size:18px;letter-spacing:.02em;text-transform:uppercase;color:var(--creme);line-height:1.05}
+.nom{white-space:nowrap;font-weight:600;font-size:14px;color:var(--creme)}
+.sec{font-size:12px;color:var(--gris-vert)}
+.num{font-family:var(--titre);font-weight:600;color:var(--creme);letter-spacing:.01em}
+.pastille{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:6px;font-family:var(--titre);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panneau3);color:var(--gris-vert)}
+.pastille.v{background:var(--voile-vert);color:var(--vert-clair)}
+.pastille.d{background:var(--voile-dore);color:var(--dore)}
+.note{display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 6px;border-radius:6px;font-family:var(--titre);font-weight:600;font-size:14px;color:var(--encre)}
+.note.n1{background:var(--note-top);color:#fff}.note.n2{background:var(--condition)}.note.n3{background:var(--citron)}
+.f{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-family:var(--titre);font-weight:600;font-size:12px;color:var(--encre)}
+.f.V{background:var(--vert-clair)}.f.N{background:var(--gris-vert)}.f.D{background:var(--perte)}
+.forme{display:inline-flex;gap:4px}
+.bouton{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 26px;border-radius:999px;background:var(--dore);color:var(--encre);font-family:var(--titre);font-weight:600;font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+.bouton small{font-size:12px;color:var(--ivoire3);letter-spacing:.04em;opacity:1;color:#4d5853}
+.pilule{display:inline-flex;align-items:center;height:28px;padding:0 14px;border-radius:999px;border:1px solid var(--filet);font-family:var(--titre);font-weight:600;font-size:13px;color:var(--gris-vert);letter-spacing:.03em}
+.pilule.on{background:var(--creme);color:var(--encre);border-color:var(--creme)}
+table.tab{width:100%;border-collapse:collapse;font-size:13px}
+table.tab th{font-family:var(--titre);font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--ivoire3);text-transform:uppercase;text-align:right;padding:0 6px 6px;border-bottom:1px solid var(--filet)}
+table.tab th:nth-child(2){text-align:left}
+table.tab td{padding:0 6px;height:var(--h,26px);text-align:right;white-space:nowrap;color:var(--gris-vert);border-bottom:1px solid rgba(39,47,47,.6)}
+table.tab td:first-child{text-align:center;color:var(--gris-vert);font-family:var(--titre);font-weight:600;width:28px}
+table.tab td:nth-child(2){text-align:left;color:var(--creme);font-weight:600}
+table.tab td.pts{color:var(--creme);font-weight:700}
+table.tab tr.nous td{background:var(--selection);color:var(--creme)}
+table.tab tr.nous td:first-child{border-radius:6px 0 0 6px}table.tab tr.nous td:last-child{border-radius:0 6px 6px 0}
+.blason{display:inline-block;width:10px;height:12px;border-radius:2px 2px 5px 5px;margin-right:8px;vertical-align:-1px}
+.ligne-j{display:flex;align-items:center;gap:10px;height:38px;border-bottom:1px solid var(--filet)}
+.ligne-j:last-child{border-bottom:0}
+.vis{width:28px;height:28px;border-radius:50%;background:var(--panneau3);border:1.5px solid var(--gris-vert);display:grid;place-items:center;font-family:var(--titre);font-weight:600;font-size:12px;color:var(--creme);flex:none}
+.vis.g{width:48px;height:48px;font-size:19px;border-width:2px;border-color:var(--dore)}
+.coche{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.coche.ok{background:var(--voile-vert);color:var(--vert-clair)}
+.coche.ko{background:var(--voile-dore);color:var(--dore)}
+.pied{display:flex;align-items:center;gap:14px;flex:none;margin-top:12px}
+.pied .sp{margin-left:auto}
+.grille{display:grid;gap:12px;flex:1;min-height:0}
