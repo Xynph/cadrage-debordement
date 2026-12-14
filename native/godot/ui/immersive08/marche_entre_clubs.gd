@@ -705,7 +705,7 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	# Indemnité : vert dans le budget, rouge au-delà ; la clause libératoire seule libère un joueur « non vendable ».
 	var montant := int(_valeur_tri(p, "fee"))
 	var hors := not budget.is_empty() and montant > int(budget.get("disponible", 0))
-	T.chiffre(ligne, 962, 40, texte_indemnite(p), Pieces.ROUGE if hors else Pieces.VERT, 24, 150, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
+	T.chiffre(ligne, 962, 40, texte_indemnite(p), Charte.IVOIRE_2 if montant < 0 else Pieces.ROUGE if hors else Pieces.VERT, 24, 150, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
 	T.texte(ligne, 986, 37, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 170).name = "InterclubSalaire_" + cle
 	var pre_fin := p.get("preContract") is Dictionary
 	T.texte(ligne, 1156, 37, G.contract_year(p.get("contractEnd", 0)), Pieces.ORANGE if pre_fin else Charte.IVOIRE_2, 18, 70, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "InterclubFin_" + cle
@@ -1185,7 +1185,7 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 		if detail.has("salary"): cases.append(["salaire", 1.0])
 		if detail.has("years") or detail.has("premium"): cases.append(["termes", 1.4])
 		if detail.is_empty(): cases.append(["raison", 1.6])
-	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 2.0])
+	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 3.0])
 	cases.append(["poste", 1.9])
 	var forme: Dictionary = load("res://ui/interclub_market_view.gd").forme_recente(p, {})
 	if not est_signe and not forme.is_empty(): cases.append(["forme", 1.1])
@@ -1214,9 +1214,12 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 				T.legende(rangee, xc, haut, "Pré-contrat", lc)
 				var raison := str(p.get("reason", "")) if est_signe else str(pre.get("reason", ""))
 				# Raison longue : deux lignes coupées aux mots (taille réduite au besoin), jamais de points de suspension.
+				# Le texte occupe la place sous la légende : bas de la rangée fixé avant l'ajustement, hauteur limitée à ce qui reste.
 				var etiquette := T.texte(rangee, xc, base - 6, T.sans_mutations(raison), Charte.IVOIRE, 24, lc)
 				etiquette.name = "PreContractRaison"
-				D.fit_title(etiquette, lc, 46.0, 2, 14)
+				var bas := zone.size.y - 8.0
+				etiquette.position.y = C.px(bas) - etiquette.size.y
+				D.fit_title(etiquette, lc, bas - (haut + 14.0), 3, 13)
 			"poste":
 				var cellule := D.rect(rangee, Rect2(x, 0, l, zone.size.y), Color.TRANSPARENT)
 				cellule.name = "PreContractAuPoste"
