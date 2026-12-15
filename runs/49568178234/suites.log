@@ -1,0 +1,127 @@
+::group::tests/transferts-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+ok 1 - Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+  ---
+  duration_ms: 98197.234174
+  type: 'test'
+  ...
+# Subtest: Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+ok 2 - Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+  ---
+  duration_ms: 50701.978371
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148905.593494
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet.cjs user_s=170.05 system_s=10.28 wall_s=149.58 cpu_pct=120% max_rss_kb=3503056
+PASS tests/transferts-1er-juillet.cjs (149 s)
+::endgroup::
+::group::tests/dernier-jour-transferts-carriere.cjs
+TAP version 13
+# Subtest: sans marqueur : rien (ni vue, ni courrier, ni offre de dernière minute)
+ok 1 - sans marqueur : rien (ni vue, ni courrier, ni offre de dernière minute)
+  ---
+  duration_ms: 25198.352453
+  type: 'test'
+  ...
+# Subtest: avec marqueur : 30 juin, offres, courrier, rumeurs ; accepter, refuser ; 1er juillet, clôture
+ok 2 - avec marqueur : 30 juin, offres, courrier, rumeurs ; accepter, refuser ; 1er juillet, clôture
+  ---
+  duration_ms: 32347.509376
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57553.750208
+CD_CPU_PROFILE suite=tests/dernier-jour-transferts-carriere.cjs user_s=63.51 system_s=4.49 wall_s=58.02 cpu_pct=117% max_rss_kb=3063252
+PASS tests/dernier-jour-transferts-carriere.cjs (58 s)
+::endgroup::
+::group::tests/prolongations-staff.cjs
+Toulouse : 9 prolongés, 14 laissés partir (plafond, budget, plafond, plafond, budget, budget, plafond, budget, budget, budget, niveau, niveau, niveau, niveau)
+TAP version 13
+# Subtest: Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+ok 1 - Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+  ---
+  duration_ms: 1.219156
+  type: 'test'
+  ...
+# Subtest: Plan pur : consignes économe et jeunes, profondeur et effectif
+ok 2 - Plan pur : consignes économe et jeunes, profondeur et effectif
+  ---
+  duration_ms: 0.257307
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+ok 3 - Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+  ---
+  duration_ms: 21465.634938
+  type: 'test'
+  ...
+# Subtest: Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+ok 4 - Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+  ---
+  duration_ms: 13227.483231
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34699.732008
+CD_CPU_PROFILE suite=tests/prolongations-staff.cjs user_s=39.25 system_s=2.88 wall_s=35.16 cpu_pct=119% max_rss_kb=2629384
+PASS tests/prolongations-staff.cjs (36 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 74 mails · 30 types · 26 réponses · 32 arrêts informatifs · 211 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, gene, arbitre, rapport_agent, affluence, surcharge, anniversaire, contrats, rapport_centre, plan_adverse, kine_bilan, sponsor, prolongation, retour_blesse, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, gene/medecin, entraineur_avants/conquete, analyste/conquete, affluence/operation, surcharge/alleger, anniversaire/gabi:feter, plan_adverse/composition, kine_bilan/programme, sponsor/objectif, prolongation/reporter, retour_blesse/progressif, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 220 s {"creation":19559,"reponses":17605,"controles":5915,"partie":211176}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.663058
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.987728
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 221280.889557
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221289.110006
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=237.92 system_s=19.42 wall_s=221.75 cpu_pct=116% max_rss_kb=3060912
+PASS tests/club-mail.cjs (221 s)
+::endgroup::

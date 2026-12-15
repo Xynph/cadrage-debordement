@@ -1,0 +1,4 @@
+tests/transferts-1er-juillet.cjs
+tests/dernier-jour-transferts-carriere.cjs
+tests/prolongations-staff.cjs
+tests/club-mail.cjs
