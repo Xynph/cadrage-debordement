@@ -39,12 +39,25 @@ test('Avantage de logement : Finances, salaires de la semaine et devis comptent 
   const jeu = ouvrir(OPTIONS);
   try {
     creer(jeu, 9);
-    jeu.bridge.vm.run('{const p=club().players[0];p.avantagesContrat={club:S.club,fin:p.contractEnd,logement:500};}');
+    jeu.bridge.vm.run('{const p=club().players[0];p.avantagesContrat={club:S.club,fin:p.contractEnd,saison:S.season,logement:500};}');
+    assert.equal(jeu.bridge.vm.run('negoAvantagesHebdo(club())'), 500, 'le logement posé est valide et compté');
     verifie(jeu, 'avec logement');
+    assert.equal(recalcule(jeu).hebdo - jeu.bridge.vm.run('club().players.reduce((n,p)=>n+p.salary,0)'), 500, 'la masse des contrats contient le logement');
     const c = recrue(jeu);
     const devis = jeu.call('affaire_devis_contrat', { playerId: c.id }).meta.devis;
     assert.equal(devis.masse.actuelle, recalcule(jeu).hebdo, 'masse actuelle du devis');
     assert.ok(devis.paliers.every(p => p.masseApres === recalcule(jeu).hebdo + p.salaire), 'masse après chaque palier');
+  } finally { jeu.fermer(); }
+});
+
+test('Masse de la saison suivante (directeur sportif) : le logement des joueurs qui continuent y est compté', () => {
+  const jeu = ouvrir(OPTIONS);
+  try {
+    creer(jeu, 9);
+    const suivante = () => jeu.bridge.vm.run('dsContratsMasseSuivante(club().players.filter(dsContratsContinue))');
+    const avant = suivante();
+    jeu.bridge.vm.run('{const p=club().players.find(dsContratsContinue);p.avantagesContrat={club:S.club,fin:p.contractEnd,saison:S.season,logement:700};}');
+    assert.equal(suivante() - avant, 700, 'le logement entre dans la masse suivante');
   } finally { jeu.fermer(); }
 });
 
