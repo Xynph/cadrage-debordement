@@ -31,11 +31,17 @@ const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["prets_sheet", "club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats", "measure_checkpoint"]
+const READ_ONLY_COMMANDS := ["prets_sheet", "effectif_juillet", "club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats", "measure_checkpoint"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var receive_us := Time.get_ticks_usec()
+	# Planificateur › « Après le 1er juillet » : sa projection n'est valable que tant qu'aucune commande n'a changé la carrière
+	# (délégation du directeur sportif, choix du récap, prolongation, vente…). Seule une lecture pure la garde, réussie ou non : une lecture en
+	# échec ne doit pas effacer la marque de demande (sinon la page redemande en boucle au lieu d'offrir « Réessayer »).
+	if not m.last_command in READ_ONLY_COMMANDS:
+		m.remove_meta("plan_juillet")
+		m.remove_meta("plan_juillet_demande")
 	# Une lecture moteur sans changement d'état (fiche club) ne périme pas les lecteurs suspendus.
 	if is_instance_valid(m.navigation_controller) and not (m.bridge.last_response_ok and m.last_command in READ_ONLY_COMMANDS): m.navigation_controller.invalidate_readers()
 	if m._startup_trace and not m._startup_model_seen:

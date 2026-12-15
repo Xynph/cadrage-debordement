@@ -177,5 +177,7 @@ static func ouvrir_depuis_traitement(cible: Dictionary, m: Control) -> void:
 		# « Après le 1er juillet → » (arrêt de l'effectif) : le Planificateur sur la saison prochaine.
 		m.management_ui.roster.immersive_tab = 4
 		m.management_ui.roster[load("res://ui/immersive08/planificateur.gd").CLE_SAISON] = int(cible.planificateur)
+		# Ouvert sur le mode « Après le 1er juillet » (mêmes chiffres que l'alerte).
+		m.management_ui.roster[load("res://ui/immersive08/planificateur.gd").CLE_MODE] = 1
 		m._navigate("Effectif")
 	else: m._navigate(str(cible.get("route", "Bureau")))

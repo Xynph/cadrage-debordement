@@ -23,7 +23,11 @@ const REPERES := {
 	"juste": {"signe": "◆", "mot": "Juste", "mots": "justes", "couleur": Charte.OR},
 	"couvert": {"signe": "●", "mot": "Couvert", "mots": "couverts", "couleur": VERT},
 }
-const MOTIFS := {"fin": "FIN", "retraite": "RETRAITE", "vente": "VENDU", "libre": "PRÉ-CONTRAT"}
+## « DIR. SPORTIF » : fin de contrat que le directeur sportif (prolongations déléguées) n'a pas encore tranchée ; la lecture ne dit rien de sa décision.
+const MOT_DIRECTEUR := "DIR. SPORTIF"
+## « À PROLONGER » : « Prolonger » choisi au récap de fin de saison, négocié au passage (rien n'est acquis).
+const MOT_VOULU := "À PROLONGER"
+const MOTIFS := {"fin": "FIN", "retraite": "RETRAITE", "vente": "VENDU", "libre": "PRÉ-CONTRAT", "pret": "FIN DE PRÊT"}
 
 
 ## Corps complet pour la projection `p` ; `model` : modèle du jeu (portraits, lettres de note).
@@ -90,7 +94,8 @@ static func _totaux(p: Dictionary) -> Control:
 	var total: Dictionary = p.get("total", {}) if p.get("total") is Dictionary else {}
 	ligne.add_child(_label(str(int(total.get("aujourdhui", 0))), 64, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletAujourdhui"))
 	ligne.add_child(_label("→", 44, Charte.IVOIRE_3, Charte.TITRE_EXTRA))
-	ligne.add_child(_label(str(int(total.get("juillet", 0))), 64, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletJuillet"))
+	# Un « + » derrière le total quand des fins de contrat restent à trancher par le directeur sportif : c'est un plancher.
+	ligne.add_child(_label(str(int(total.get("juillet", 0))) + ("+" if int(p.get("ouverts", 0)) > 0 else ""), 64, Charte.IVOIRE, Charte.TITRE_EXTRA, "EffectifJuilletJuillet"))
 	var espace := Control.new()
 	espace.custom_minimum_size = Vector2(10, 0)
 	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -148,7 +153,7 @@ static func _bande(poste: Dictionary, p: Dictionary, index: Dictionary, model: D
 	# nommé dans « Aussi », donc compté une fois (jamais de « +n » de joueurs cachés dans une bande).
 	var cap := maxi(3, int((LARGEUR / float(maxi(1, nombre)) - 28.0 - 10.0 * float(nombre - 1) / float(maxi(1, nombre))) / (COLONNE + 6.0)))
 	var items: Array = []
-	for d: Variant in poste.get("partent", []): items.append({"id": str(d.id), "etat": "part", "motif": str(d.motif), "nom": str(d.nom)})
+	for d: Variant in poste.get("partent", []): items.append({"id": str(d.id), "etat": "part", "motif": str(d.motif), "nom": str(d.nom), "ds": bool(d.get("ds", false)), "voulu": bool(d.get("voulu", false))})
 	var sources := {}
 	for a: Variant in p.get("arrivants", []):
 		if a is Dictionary: sources[str(a.id)] = str(a.get("source", ""))
@@ -207,7 +212,7 @@ static func _colonne(joueur: Dictionary, nom: String, it: Dictionary, numeros: A
 	var couleur := Charte.IVOIRE_3
 	match etat:
 		"part":
-			mot = str(MOTIFS.get(str(it.get("motif", "")), "PART"))
+			mot = MOT_VOULU if bool(it.get("voulu", false)) else MOT_DIRECTEUR if bool(it.get("ds", false)) else str(MOTIFS.get(str(it.get("motif", "")), "PART"))
 			couleur = Charte.PERTE
 		"arrive":
 			mot = "RETOUR" if str(it.get("source", "")) == "pret" else "ARRIVE"
@@ -325,7 +330,7 @@ const MAX_NOMS := 4
 static func _aussi(p: Dictionary, index: Dictionary, montres: Dictionary, postes_caches: Array) -> Control:
 	var reste: Array = []
 	for d: Variant in p.get("partants", []):
-		if d is Dictionary and not montres.has(str(d.id)): reste.append({"id": str(d.id), "nom": str(d.nom), "mot": str(MOTIFS.get(str(d.motif), "PART")).capitalize(), "couleur": Charte.PERTE, "parti": true})
+		if d is Dictionary and not montres.has(str(d.id)): reste.append({"id": str(d.id), "nom": str(d.nom), "mot": (MOT_VOULU if bool(d.get("voulu", false)) else MOT_DIRECTEUR if bool(d.get("ds", false)) else str(MOTIFS.get(str(d.motif), "PART"))).capitalize(), "couleur": Charte.PERTE, "parti": true})
 	for a: Variant in p.get("arrivants", []):
 		if a is Dictionary and not montres.has(str(a.id)): reste.append({"id": str(a.id), "nom": str(a.nom), "mot": "Retour" if str(a.source) == "pret" else "Arrive", "couleur": VERT, "parti": false})
 	if reste.is_empty() and postes_caches.is_empty(): return null
