@@ -15,6 +15,7 @@ const U = preload("res://ui/management_state.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
+const Debut = preload("res://ui/immersive08/reception_debut.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Liste = preload("res://ui/immersive08/reception_liste.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
@@ -566,12 +567,19 @@ static func build(app: Control) -> Control:
 	for message: Dictionary in visible:
 		if message.id == state.selected: current=message; break
 	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + (8.0 if C.dense() else 12.0)
-	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top),"InboxMessages")
-	Liste._list(list,app,state,visible,entries,height-top)
+	# Débuts d'un jeune (maquette B du 14/12/2026) : bandeau pleine largeur au pied, tant que son courrier n'est pas lu.
+	var debut := Debut.courrier(app, messages, state.marks)
+	var pied := Debut.HAUTEUR + GAP if not debut.is_empty() else 0.0
+	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top-pied),"InboxMessages")
+	Liste._list(list,app,state,visible,entries,height-top-pied)
 	# Deux colonnes seulement (1/3, 2/3) : les joueurs, clubs et rencontres cités sont des liens dans la lettre et sous
 	# elle (mini-fiche au survol d'un joueur).
 	_w = DETAIL_WIDTH
-	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,top,_w,height-top),"InboxDetail"),app,state,current,height-top)
+	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,top,_w,height-top-pied),"InboxDetail"),app,state,current,height-top-pied)
+	if not debut.is_empty():
+		Debut.construire(page, app, debut, Rect2(0, height - Debut.HAUTEUR, PAGE.x, Debut.HAUTEUR), func():
+			_mark_members(state, debut, "read", true)
+			ClubMail.open_screen(app, "parcours", str(debut.club_mail.get("joueur", ""))))
 	if state.get("return_focus", false):
 		state.return_focus = false
 		_restore_reading.call_deferred(page, state)

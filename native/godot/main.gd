@@ -8,6 +8,7 @@ extends Control
 
 const G = preload("res://ui/game_skin.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const ManetteValider = preload("res://ui/manette_valider.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CommandWaitOverlay = preload("res://ui/command_wait_overlay.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -155,6 +156,7 @@ func _trace_startup(stage: String) -> void:
 
 func _ready() -> void:
 	MainDemarrage.ready(self)
+	ManetteValider.installer(get_tree())
 
 func _profile_path() -> String:
 	var explicit := OS.get_environment("CD_GODOT_DATA_DIR")
@@ -522,7 +524,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0: pointer_held = false
 	# Prevent the focused control and shortcuts from bypassing the pointer veil.
 	# The fade-out after a response no longer holds input (like the pointer).
-	if is_instance_valid(command_wait_overlay) and command_wait_overlay.blocks_input() and (event is InputEventKey or event is InputEventJoypadButton):
+	if is_instance_valid(command_wait_overlay) and command_wait_overlay.blocks_input() and (event is InputEventKey or event is InputEventJoypadButton) and event.pressed:
+		# Les relâchements passent toujours (« Nouvelle saison » tenu, creation_lignes.gd) : le voile ne retient que les appuis.
 		command_wait_overlay.handle_key(event)
 		get_viewport().set_input_as_handled()
 

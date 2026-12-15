@@ -65,6 +65,12 @@ static func fermer(app: Control) -> void:
 	app.management_ui.erase("recrutement_page")
 	app._navigate("Recrutement", true, true)
 
+## Ferme la sous-page et rouvre l'écran d'où l'on vient (le Suivi).
+static func fermer_vers(app: Control, route: String) -> void:
+	_vider_hote(app)
+	app.management_ui.erase("recrutement_page")
+	app._navigate(route, true, true)
+
 ## « ← Retour » : un dossier revient au catalogue d'où il vient (relève ou marché entre clubs), le reste à la liste.
 static func retour(app: Control) -> void:
 	var courant := etat(app)
@@ -90,7 +96,9 @@ static func retour(app: Control) -> void:
 		elif genre in ["affaires", "dernier_jour"] or bool(courant.get("libre", false)): fermer(app)
 		else: ouvrir(app, "affaires")
 		return
-	if str(courant.get("kind", "")) == "dossier" and str(courant.get("retour", "")) in ["releve", "interclub"]: ouvrir(app, str(courant.retour))
+	if genre == "dossier" and str(courant.get("retour", "")) == "suivi":
+		fermer_vers(app, "Suivi")
+	elif str(courant.get("kind", "")) == "dossier" and str(courant.get("retour", "")) in ["releve", "interclub"]: ouvrir(app, str(courant.retour))
 	# Vue du pré-contrat : posée sur le marché entre clubs, le retour revient à sa liste.
 	elif genre == "interclub" and courant.has("precontrat"):
 		courant.erase("precontrat")
@@ -102,7 +110,8 @@ static func ouvrir_dossier(app: Control, source: String, id: String) -> bool:
 	var Prospect: Variant = load("res://ui/prospect_profile.gd")
 	if not Prospect.target_available(app, source, id): return false
 	var origine := actuelle(app)
-	var retour_vers := origine if origine in ["releve", "interclub"] else "interclub" if source == "interclub" else "releve"
+	# Ouvert depuis le Suivi : « Retour » et Échap y ramènent (la liste d'origine, pas le catalogue).
+	var retour_vers := "suivi" if str(app.route) == "Suivi" else origine if origine in ["releve", "interclub"] else "interclub" if source == "interclub" else "releve"
 	ouvrir(app, "dossier", {"source": source, "id": id, "retour": retour_vers})
 	return true
 
@@ -148,7 +157,7 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		# Joueur libre approché depuis le Recrutement (sans page de retour) : le retour ferme la page, vers le Recrutement.
 		if genre_retour.is_empty() and (bool(courant.get("libre", false)) or kind == "dernier_jour"): libelle_retour = "← Retour au recrutement"
 		if genre_retour == "origine": libelle_retour = {"Recrutement": "← Retour au recrutement", "Effectif": "← Retour à la fiche"}.get(str(courant.retour_page.get("route", "")), "← Retour")
-	if kind == "dossier": libelle_retour = "← Retour " + ("au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
+	if kind == "dossier": libelle_retour = "← Retour " + ("au Suivi" if str(courant.get("retour", "")) == "suivi" else "au marché entre clubs" if str(courant.get("retour", "")) == "interclub" else "à la relève")
 	var fiche_cible: bool = kind == "interclub" and load("res://ui/immersive08/marche_entre_clubs.gd").vue_ouverte(app, courant)
 	if fiche_cible: libelle_retour = "← Marché entre clubs"
 	var lien_retour := Kit.lien(page, Rect2(0, 4, 0, 38), libelle_retour, func(): retour(app), "RecrutementRetour", 20)
@@ -313,7 +322,7 @@ static func _dossier(app: Control, cadre: Control, titre: Label, courant: Dictio
 		D.text(cadre, 28, 60, "Ce dossier n’est plus disponible.", 22, Charte.IVOIRE_2, 600, 1200)
 		return
 	titre.text = ("Dossier · " + str(personne.get("name", ""))).to_upper()
-	var portrait: Control = G.portrait(0, 72, personne)
+	var portrait: Control = G.portrait(0, C.px(96), personne)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(portrait)
 	D.place(portrait, Rect2(28, 24, 96, 96))

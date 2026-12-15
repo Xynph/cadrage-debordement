@@ -34,9 +34,11 @@ function factory(){
   return s.preseason;
  }
  // Été des saisons suivantes (reprise.cjs, `ete`) : mêmes journées vécues, à partir de la reprise du club.
- function summer(s,today){
+ // `suit` (14/12/2026) : les sélections vivent leur été en parallèle, au même jour que le club (marqueur « avant-saison »,
+ // comme le sélectionneur seul de la saison 1) ; sans lui, elles restent datées de l'ouverture, comme avant.
+ function summer(s,today,suit=false){
   if(!world(s)||s.round!==0||!valid(today)||dayOf(today)>=dayOf(opening(s)))return null;
-  s.preseason={version:1,today};
+  s.preseason={version:1,today,...(suit?{calendrierInternational:'avant-saison'}:{})};
   return s.preseason;
  }
  // Les sélections suivent le jour de l'avant-saison (sélectionneur seul, partie créée avec le marqueur).
@@ -87,8 +89,13 @@ function factory(){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(s.live)throw Error('Termine le match amical avant de changer de jour.');
   if(!object(payload)||payload.fromDate!==st.today||!['semaine','saison'].includes(payload.until))throw Error('Avance d’avant-saison invalide.');
-  let goal=payload.until==='saison'?dayOf(opening(s)):dayOf(st.today)+7;
-  // Sélections : l'avance s'arrête au jour du match de la sélection dirigée, qu'il faut jouer.
+  goTo(s,payload.until==='saison'?dayOf(opening(s)):dayOf(st.today)+7);
+  return {preseasonAdvance:{today:pending(s)?.today??null}};
+ }
+ // Avance jusqu'au jour `goal`, sélections comprises quand elles suivent l'avant-saison (« reprise_advance » de reprise.cjs
+ // passe aussi par là, 14/12/2026) : l'avance s'arrête au jour du match de la sélection dirigée, qu'il faut jouer.
+ function goTo(s,goal){
+  const st=pending(s);
   if(follows(s)){
    if(typeof nativeNationalToward!=='function')throw Error('Les sélections ne suivent pas l’avant-saison.');
    goal=dayOf(nativeNationalToward(iso(Math.min(goal,dayOf(opening(s))))));
@@ -97,7 +104,6 @@ function factory(){
   if(goal>=dayOf(opening(s)))open(s);else st.today=iso(goal);
   reponsesSelections();
   feuilleAmical(s);
-  return {preseasonAdvance:{today:pending(s)?.today??null}};
  }
  function execute(command,payload){
   if(command==='preseason_advance')return advance(S,payload);
@@ -136,7 +142,7 @@ function factory(){
    Object.assign(wrapped,original);g[name]=wrapped;}
   return true;
  }
- const api=Object.freeze({summer,FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
+ const api=Object.freeze({goTo,summer,FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
  g.CDPreseason=api;
  return {project,validate,execute,installHooks};
 }

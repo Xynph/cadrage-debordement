@@ -87,9 +87,12 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const worldDay = () => run("typeof CDPreseason!=='undefined'?CDPreseason.followDay(S):null") ?? run('CDWorldCareer.calendarToday(S)');
   const ended = () => peek("S.phase==='ended'");
   const nextOpening = () => run('CDWorldCareer.nextOpening(S)');
+  // Jour où « Nouvelle saison » s'ouvre à l'intersaison (14/12/2026) : la reprise du club, la sélection continuant son été en
+  // parallèle (reprise.cjs, jourOuverture) ; sans club dirigé, ou ligne de journal d'avant : l'ouverture du calendrier.
+  const ouvertureSaison = () => run("typeof CDReprise!=='undefined'?CDReprise.jourOuverture(S):null") ?? nextOpening();
   // Saison du club close, sélection en attente de la prochaine ouverture : « saison suivante » grisée (project,
   // canAdvanceSeason) et récap de fin de saison inaccessible, donc non calculé (season-recap.cjs). Règle : regleAttenteReouverture.
-  const attenteReouverture = (date = peek('S?.national?.career?.date??null')) => regleAttenteReouverture(date, ended, nextOpening);
+  const attenteReouverture = (date = peek('S?.national?.career?.date??null')) => regleAttenteReouverture(date, ended, ouvertureSaison);
   const role = profile => manager.managerRole(profile?.role);
   const isNationalOnly = () => peek('S?.national?.role?.club===false');
   // Carrière tenue par une manager (identite-manager.cjs) : accord des courriers d’offre.
@@ -450,7 +453,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const offSeason = ended();
     const date = profile.career.date;
     if (from !== date) throw Error('La date de carrière a changé.');
-    if (offSeason && date >= nextOpening()) throw Error('Commence la saison suivante.');
+    if (offSeason && date >= ouvertureSaison()) throw Error('Commence la saison suivante.');
     const next = advanceProfile(profile,dateAfter(date));
     if (offSeason) run("if(typeof CDReprise!=='undefined')CDReprise.retainNextDefault(S,true)");
     write(next);
@@ -480,7 +483,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
 
   function checkSeason() {
     const profile = read();
-    if (profile && ended() && profile.career.date !== nextOpening()) throw Error('Termine les journées de l’intersaison avant de changer de saison.');
+    if (profile && ended() && profile.career.date < ouvertureSaison()) throw Error('Termine les journées de l’intersaison avant de changer de saison.');
   }
 
   function command(command, payload) {

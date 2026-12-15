@@ -469,13 +469,27 @@ static func _potentiel(app: Control, p: Dictionary) -> int:
 static func _niveau_tri(app: Control, p: Dictionary) -> float:
 	return Staff.rang_lettre(_lettre_niveau(app, p))
 
+## Argent d'une ligne de pré-contrat : la prime à la signature (celle du devis, ou celle de l'accord signé), jamais la valeur
+## de transfert (un pré-contrat se fait sans indemnité) ; -1 quand le moteur n'en annonce pas (fermé).
+static func prime_pre(p: Dictionary) -> int:
+	var pre: Dictionary = p.get("preContract") if p.get("preContract") is Dictionary else {}
+	var signe: Dictionary = pre.get("signed") if pre.get("signed") is Dictionary else {}
+	if signe.has("premium"): return int(signe.premium)
+	if bool(pre.get("available", false)) and pre.has("premium"): return int(pre.premium)
+	return -1
+
+## Montant écrit dans la colonne « Indemnité » de la liste : la prime pour un pré-contrat (« — » si rien), sinon l'indemnité.
+static func texte_indemnite(p: Dictionary) -> String:
+	var montant := int(_valeur_tri(p, "fee"))
+	return "—" if montant < 0 else G.euros(montant)
+
 static func _valeur_tri(p: Dictionary, cle: String) -> Variant:
 	match cle:
 		"nom": return str(p.get("name", "")).to_lower()
 		"club": return str(p.get("club", "")).to_lower()
 		"poste": return str(p.get("pos", ""))
 		"age": return int(p.get("age", 0))
-		"fee": return int(p.get("clause", 0)) if p.get("clauseRequise", false) else int(p.get("fee", 0))
+		"fee": return prime_pre(p) if p.get("preContract") is Dictionary else int(p.get("clause", 0)) if p.get("clauseRequise", false) else int(p.get("fee", 0))
 		"salary": return int(p.get("salary", 0))
 		"fin": return int(p.get("contractEnd", 0))
 	return 0
@@ -594,6 +608,8 @@ static func _titre_section(app: Control, racine: Control, contenu: Control, y: f
 	mot.name = "InterclubSectionMot"
 	var x := 36.0 + Charte.TITRE_GRAS.get_string_size(mot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(24))).x / C.density + 14.0
 	T.chiffre(titre, x, 34, str(n), Charte.IVOIRE_2, 22, 120).name = "InterclubSectionNombre"
+	# Pré-contrat : la colonne d'argent est la prime à la signature (sans indemnité), pas l'indemnité des autres sections.
+	if cle == "libres": T.legende(titre, 962, 33, "Prime à la signature", 240, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubSectionPrime"
 	if cle in ["hors", "indispos"] and not replie:
 		var e := etat(app)
 		Kit.lien(titre, Rect2(LIGNE_L - 8, 6, 0, 38), "Replier ▲", func():
@@ -689,7 +705,7 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	# Indemnité : vert dans le budget, rouge au-delà ; la clause libératoire seule libère un joueur « non vendable ».
 	var montant := int(_valeur_tri(p, "fee"))
 	var hors := not budget.is_empty() and montant > int(budget.get("disponible", 0))
-	T.chiffre(ligne, 962, 40, G.euros(montant), Pieces.ROUGE if hors else Pieces.VERT, 24, 150, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
+	T.chiffre(ligne, 962, 40, texte_indemnite(p), Charte.IVOIRE_2 if montant < 0 else Pieces.ROUGE if hors else Pieces.VERT, 24, 150, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubIndemnite_" + cle
 	T.texte(ligne, 986, 37, G.salary(p.get("salary", 0)), Charte.IVOIRE_2, 18, 170).name = "InterclubSalaire_" + cle
 	var pre_fin := p.get("preContract") is Dictionary
 	T.texte(ligne, 1156, 37, G.contract_year(p.get("contractEnd", 0)), Pieces.ORANGE if pre_fin else Charte.IVOIRE_2, 18, 70, HORIZONTAL_ALIGNMENT_LEFT, 700).name = "InterclubFin_" + cle
@@ -1011,7 +1027,7 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 		var c: Array = cases[i]
 		if i > 0: D.rect(bande, Rect2(i * lc, 16, 1, 64), Color(Charte.IVOIRE, .12))
 		T.legende(bande, i * lc + 28, 34, str(c[0]), lc - 40)
-		T.chiffre(bande, i * lc + 28, 76, str(c[1]), c[2], 38, lc - 40).name = str(c[3])
+		T.chiffre(bande, i * lc + 28, 76, str(c[1]), Charte.IVOIRE_2 if str(c[1]) == "—" else c[2], 38, lc - 40).name = str(c[3])
 
 ## Cases du bandeau [légende, texte, couleur, nom du nœud] : fin de contrat, salaire, prime à la signature, demande ouverte.
 ## Un pré-contrat se fait sans indemnité (le calendrier le dit) : le seul argent est la prime, celle du devis (ouvert) ou
@@ -1169,10 +1185,14 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 		if detail.has("salary"): cases.append(["salaire", 1.0])
 		if detail.has("years") or detail.has("premium"): cases.append(["termes", 1.4])
 		if detail.is_empty(): cases.append(["raison", 1.6])
-	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 2.0])
+	if not est_signe and not bool(pre.get("available", false)) and T.jours_avant(app, pre.get("opens")) <= 0: cases.append(["raison", 5.0])
 	cases.append(["poste", 1.9])
 	var forme: Dictionary = load("res://ui/interclub_market_view.gd").forme_recente(p, {})
-	if not est_signe and not forme.is_empty(): cases.append(["forme", 1.1])
+	# Une raison de refus affichée prend la place des derniers matchs (elle tient alors sur 2 lignes sans toucher la légende).
+	var raison_affichee := false
+	for c0: Array in cases:
+		if str(c0[0]) == "raison": raison_affichee = true
+	if not est_signe and not forme.is_empty() and not raison_affichee: cases.append(["forme", 1.1])
 	if not est_signe: cases.append(["transfert", 1.0])
 	var total := 0.0
 	for c: Array in cases: total += float(c[1])
@@ -1195,9 +1215,15 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 				if detail.has("years"): xt += T.pastille(rangee, xt, base - 28, "%d saison%s" % [int(detail.years), "s" if int(detail.years) > 1 else ""], Charte.IVOIRE_2, "calendar", "PreContractAnneesSigne") + 10
 				if detail.has("premium"): T.pastille(rangee, xt, base - 28, "Prime ▼ " + G.euros(detail.premium), Pieces.ROUGE, "money", "PreContractPrimePayee")
 			"raison":
-				T.legende(rangee, xc, haut, "Pré-contrat", lc)
+				T.legende(rangee, xc, haut - 14.0, "Pré-contrat", lc)
 				var raison := str(p.get("reason", "")) if est_signe else str(pre.get("reason", ""))
-				T.texte(rangee, xc, base - 6, T.sans_mutations(raison), Charte.IVOIRE, 24, lc).name = "PreContractRaison"
+				# Raison longue : deux lignes coupées aux mots (taille réduite au besoin), jamais de points de suspension.
+				# Le texte occupe la place sous la légende : bas de la rangée fixé avant l'ajustement, hauteur limitée à ce qui reste.
+				var etiquette := T.texte(rangee, xc, base - 6, T.sans_mutations(raison), Charte.IVOIRE, 24, lc)
+				etiquette.name = "PreContractRaison"
+				var bas := zone.size.y - 8.0
+				etiquette.position.y = C.px(bas) - etiquette.size.y
+				D.fit_title(etiquette, lc, bas - (haut + 2.0), 3, 13)
 			"poste":
 				var cellule := D.rect(rangee, Rect2(x, 0, l, zone.size.y), Color.TRANSPARENT)
 				cellule.name = "PreContractAuPoste"

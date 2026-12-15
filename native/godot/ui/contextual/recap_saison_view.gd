@@ -360,8 +360,8 @@ func _fenetre_systeme() -> bool:
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not event is InputEventKey: return
 	var touche: int = event.keycode if event.keycode != 0 else event.physical_keycode
-	# Espace sur le dernier écran : maintenir comme le bouton (relâcher annule).
-	if touche == KEY_SPACE and page >= etapes.size() - 1:
+	# Espace, Entrée (et A à la manette, rejoué en Entrée) : page suivante ; sur le dernier écran, maintenir comme le bouton (relâcher annule).
+	if touche in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and page >= etapes.size() - 1:
 		if not event.pressed: _fin_maintien()
 		elif not event.echo and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed) and PetiteFenetre.ouverte(get_tree()) == null and not _fenetre_systeme(): _debut_maintien()
 		get_viewport().set_input_as_handled()
@@ -373,7 +373,7 @@ func _input(event: InputEvent) -> void:
 	match code:
 		KEY_LEFT: precedent()
 		KEY_RIGHT: aller(page + 1)
-		KEY_SPACE: suivant()
+		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER: suivant()
 		_: return
 	get_viewport().set_input_as_handled()
 

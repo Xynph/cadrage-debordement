@@ -44,5 +44,16 @@ func run() -> void:
 			for ligne: Array in Marche.chiffres_cible(fiche, cas[0], cas[1], cas[2]):
 				check(str(ligne[0]) != "Clause" and str(ligne[0]) != "Indemnité", "aucune case Clause/Indemnité dans un pré-contrat (lu : %s %s)" % [ligne[0], ligne[1]])
 				check(str(ligne[1]) != valeur and str(ligne[1]) != G.euros(25000), "la valeur de transfert n'apparaît pas (case %s : %s)" % [ligne[0], ligne[1]])
+	# Liste « Entre clubs » : la colonne d'argent d'une ligne de pré-contrat est la prime (ou « — »), la valeur de tri aussi ;
+	# une ligne d'achat garde l'indemnité (ou la clause requise).
+	var ligne_ouvert := {"fee": 10000, "preContract": ouvert}
+	var ligne_signe := {"fee": 10000, "preContract": signe}
+	var ligne_ferme := {"fee": 10000, "preContract": ferme}
+	check(int(Marche._valeur_tri(ligne_ouvert, "fee")) == 2000, "liste : tri d'un pré-contrat ouvert sur la prime 2000 (lu : %s)" % str(Marche._valeur_tri(ligne_ouvert, "fee")))
+	check(Marche.texte_indemnite(ligne_ouvert) == prime, "liste : pré-contrat ouvert « %s » (lu : %s)" % [prime, Marche.texte_indemnite(ligne_ouvert)])
+	check(Marche.texte_indemnite(ligne_signe) == prime, "liste : pré-contrat signé « %s » (lu : %s)" % [prime, Marche.texte_indemnite(ligne_signe)])
+	check(Marche.texte_indemnite(ligne_ferme) == "—", "liste : pré-contrat fermé « — » (lu : %s)" % Marche.texte_indemnite(ligne_ferme))
+	check(Marche.texte_indemnite({"fee": 10000}) == valeur, "liste : un achat garde l'indemnité (lu : %s)" % Marche.texte_indemnite({"fee": 10000}))
+	check(Marche.texte_indemnite({"fee": 10000, "clause": 25000, "clauseRequise": true}) == G.euros(25000), "liste : un achat à clause garde la clause")
 	print("precontrat-prime-affichee.gd : %d échec(s)" % failures.size())
 	quit(1 if failures.size() > 0 else 0)

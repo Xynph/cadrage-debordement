@@ -324,10 +324,15 @@ static func _place_crumbs(panel: Control, app: Control, crumbs: Array, left: flo
 		# Le dernier morceau (la page) se resserre jusqu'au plancher de 12 px avant tout « … ».
 		var size := 17.0
 		var room := maxf(40.0, right - x)
-		while Outils._fpx(size) > Outils._coque_floor and Outils._rw(font, str(shown[i][0]), size) + 8.0 > room: size -= 1.0
-		var width := minf(Outils._rw(font, str(shown[i][0]), size) + 8.0, room)
+		var texte := str(shown[i][0])
+		while Outils._fpx(size) > Outils._coque_floor and Outils._rw(font, texte, size) + 8.0 > room: size -= 1.0
+		# Encore trop long au plancher (fiche d'un joueur au nom long, petite fenêtre) : le nom seul, sans « Fiche joueur : »,
+		# plutôt qu'un nom coupé par « … » (choix réversible, à valider par Léo).
+		if last and Outils._rw(font, texte, size) + 8.0 > room and texte.begins_with("Fiche joueur : "):
+			texte = texte.trim_prefix("Fiche joueur : ")
+		var width := minf(Outils._rw(font, texte, size) + 8.0, room)
 		var crumb := Outils._shell_button("ImmersiveCrumb%d" % (first_index + i))
-		crumb.text = str(shown[i][0])
+		crumb.text = texte
 		crumb.tooltip_text = str(shown[i][0])
 		crumb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		crumb.add_theme_font_override("font", font)

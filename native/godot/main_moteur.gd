@@ -54,6 +54,17 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
 		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value))))
 	var reset_career_ui: bool = career_changed
+	# « Précédemment » (ligne du Bureau) : armée à chaque reprise d'une carrière existante (ouverture du jeu, sauvegarde ouverte,
+	# import, retour à un point de reprise), jamais reportée d'une carrière à l'autre ; elle part dès qu'on avance (voir
+	# `surveiller`, appelé plus bas, et continue_payload). Pur affichage : rien n'est écrit dans la carrière.
+	var ligne_precedemment: Script = load("res://ui/immersive08/office_precedemment.gd")
+	if career_changed: ligne_precedemment.armer(m, false)
+	if response_ok and value.get("club") is Dictionary and (sauvegarde_ouverte or received_command in ["import", "restore_checkpoint"] or (received_command == "snapshot" and not m._reconnexion_en_cours and not m.has_meta("precedemment_demarre"))):
+		if received_command == "snapshot": m.set_meta("precedemment_demarre", true)
+		ligne_precedemment.armer(m, true, str(value.get("meta", {}).get("calendarToday", "")))
+	# Alerte « Effectif au 1er juillet » montrée dans l'ancienne carrière : sa confirmation ne doit jamais suivre dans une autre
+	# (création, import, chargement d'une sauvegarde, autre identité).
+	if career_changed and is_instance_valid(m.continue_progress): m.continue_progress.alerte_vue_palier = -1
 	if not career_changed:
 		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok, value)
 		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
@@ -97,6 +108,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if not response_ok and not m.queued_action.is_empty(): m.set_meta(ROLE_QUEUE_REFUSAL, true)
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.
 	if response_ok and m.queued_action.get("optimistic") is Array: m.model = Optimistic.apply(m.model, m.queued_action.optimistic)
+	load("res://ui/immersive08/office_precedemment.gd").surveiller(m)
 	if m.model.get("meta", {}).has("seasonStartYear"): SeasonLabel.start_year = int(m.model.meta.seasonStartYear)
 	# Écrans de transfert : l'affaire change d'étape, la page suit (rien ne s'affiche ici, le rendu qui suit la lit).
 	if response_ok and (received_command.begins_with("affaire_") or received_command in ["transfer_budget_extension", "sale_answer"]): load("res://ui/immersive08/transfert_kit.gd").apres_reponse(m, received_command, response_ok)
@@ -445,9 +457,13 @@ static func render_on_release(m: Control) -> void:
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
 ## arrêts réglés dans les préférences. Les arrêts obligatoires (match, rendez-vous, presse) ne se règlent pas.
 static func continue_payload(m: Control, from_date: String) -> Dictionary:
+	load("res://ui/immersive08/office_precedemment.gd").armer(m, false)
 	var stops := CareerProgression.continue_stops(m.user_preferences.data)
 	# L'avance de plusieurs jours s'arrête au jour où un courrier arrive (ui/regle_courrier.gd).
 	if RegleCourrier.active(): stops.courrier = true
+	# Alerte « Effectif au 1er juillet » réellement montrée par la dernière arrivée : le moteur la marque vue (jamais avant).
+	var vue: int = int(m.continue_progress.alerte_vue_palier) if is_instance_valid(m.continue_progress) else -1
+	if vue >= 0: stops.alerteVue = vue
 	return {"fromDate": from_date, "budgetMs": CONTINUE_SLICE_MS, "partial": true, "stops": stops}
 
 static func continue_context(m: Control) -> Dictionary:

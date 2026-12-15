@@ -175,7 +175,7 @@ func _tableau() -> void:
 		b.text = FOCUS_CHAMP[i] + fleche
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT if k != "age" else HORIZONTAL_ALIGNMENT_RIGHT
 		b.add_theme_font_override("font", Charte.TITRE_GRAS)
-		b.add_theme_font_size_override("font_size", maxi(11, C.px(19)))
+		b.add_theme_font_size_override("font_size", C.font_px(19))
 		for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(e, Charte.IVOIRE if str(etat.tri) == k else Charte.IVOIRE_3)
 		var foc := C.box(Color.TRANSPARENT, Charte.DORE, 6, 0)
 		foc.set_border_width_all(2)

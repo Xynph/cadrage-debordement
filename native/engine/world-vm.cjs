@@ -17,6 +17,7 @@ const playerCorrections=require('./world-player-corrections.json');
 const stadiumCapacities=require('./world-stadium-capacities.json');
 // Zones de classement (qualifiés, barrages, relégation) : projection seulement, lue par world-model.cjs.
 const standingsZones=require('./world-standings-zones.json');
+const certitudes=require('./classement-certitudes.cjs');
 const lnrCalendar=require('./lnr-calendar-2026-27.json');
 const dispatch=require('./world-dispatch.cjs');
 const pacificRules=require('./super-rugby-pacific.cjs');
@@ -56,6 +57,7 @@ function bootstrap(){
   `const CDWorldPlayerCorrections=${JSON.stringify(playerCorrections)};`,
   `const CDWorldStadiumCapacities=${JSON.stringify(stadiumCapacities.capacities)};`,
   `const CDWorldStandingsZones=${JSON.stringify({symbols:standingsZones.symbols,competitions:standingsZones.competitions})};`,
+  `const CDClassementCertitudes=(${certitudes.factory.toString()})();`,
   `const CDWorldLnrCalendar=${JSON.stringify(lnrCalendar)};`,
   `const CDWorldSeniorCalibration=(${seniorCalibration.toString()})(lnrProjectV12,roleNote,ROLE_WEIGHTS,${JSON.stringify(roleAttributePriors.roles)},${JSON.stringify(ratingScale)},${JSON.stringify(ratingLevels)});`,
   `const CDWorldCareer=(${dispatch.toString()})(CDWorldEditions,(edition,active)=>(${career.toString()})(edition,active,CDWorldInitialContracts,CDWorldLnrCalendar,CDWorldSeniorCalibration,CDWorldPlayerCorrections));`,

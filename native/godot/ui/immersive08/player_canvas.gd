@@ -27,6 +27,7 @@ const Observation = preload("res://ui/player_observation.gd")
 const Sort = preload("res://ui/recruitment_sort.gd")
 const Sales = preload("res://ui/player_sales_view.gd")
 const FicheCharge = preload("res://ui/immersive08/fiche_charge.gd")
+const FichePret = preload("res://ui/immersive08/fiche_pret.gd")
 const FicheRoles = preload("res://ui/immersive08/fiche_roles.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const TempsJeu = preload("res://ui/immersive08/fiche_temps_jeu.gd")
@@ -37,10 +38,11 @@ const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
 const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
 const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
+const FicheParcours = preload("res://ui/immersive08/fiche_parcours.gd")
 
 ## Onglets : [index d'état, libellé]. L'index 1 (ancien onglet Attributs) n'existe plus : ses 36 attributs sont en
 ## première page ; un état resté sur 1 ouvre la Vue d'ensemble.
-const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [5, "Repères"], [6, "Blessures"]]
+const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [7, "Parcours"], [5, "Repères"], [6, "Blessures"]]
 const HAUTEUR := 1296
 const HAUT := 332
 const GAUCHE := 1420
@@ -111,7 +113,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var detailed := Commune.valeurs(player,source)
 	_barre(page,app,player,source)
 	_bandeau(page,app,player,source)
-	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"]] if source=="academy" else [[0,"Vue d’ensemble"]])
+	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"],[7,"Parcours"]] if source=="academy" else [[0,"Vue d’ensemble"],[2,"Performances"],[3,"Contrat"]] if source=="pret" else [[0,"Vue d’ensemble"]])
 	var active:=int(app.management_ui.get("immersive_player_tab",0))
 	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
 	for k in onglets.size():
@@ -120,6 +122,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var top := HAUT
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
 	if C.dense() and active in [0,4]: page.custom_minimum_size.y = 1250 * C.density
+	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top) * C.density
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
@@ -132,6 +135,9 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
 				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
+				elif source=="pret": FichePret.carte(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerPretCard"),app,player)
+		2 when source=="pret": FichePret.performances(page,app,player,top)
+		3 when source=="pret": FichePret.contrat(page,app,player,top)
 		2:
 			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
 			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
@@ -147,6 +153,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_development(D.panel(page,Rect2(0,top,1670,560),"DÉVELOPPEMENT ET PROGRESSION","school","","PlayerDevelopmentCard"),app,player,source)
 			var poste := BanqueImages.poste(str(player.get("pos", "")))
 			D.photo(page,poste if not poste.is_empty() else "academy-player",Rect2(1686,top,562,560))
+		7 when source=="squad" or source=="academy":
+			FicheParcours.construire(page,app,player,top)
 		5:
 			_contexts(D.panel(page,Rect2(0,top,1498,806),"LE JOUEUR DANS LE GROUPE","people","","FullPlayerContexts"),app,player)
 			_sources(D.panel(page,Rect2(1514,top,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)
@@ -246,8 +254,10 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
 		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
+	# Joueur rappelé de son prêt : « Le renvoyer là-bas » quand le prêt le permet.
+	if source == "squad": reserve = FichePret.renvoi(page,app,str(player.get("id","")),reserve)
 	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
-	if not id.is_empty():
+	if not id.is_empty() and source != "pret":
 		var suivi := EtoileSuivi.suivi(app,id)
 		var mot_suivi := "★ Suivi" if suivi else "☆ Suivre"
 		var droite_suivi := 2248.0 - (reserve if reserve > 0.0 else 24.0)
@@ -298,7 +308,7 @@ static func barre_voisins(page: Control, x: float, ids: Array[String], id: Strin
 ## Joueur voisin de la liste d'origine (Maj+← / Maj+→) : même historique que tout lien joueur.
 static func _ouvrir(app: Control, id: String, source: String) -> void:
 	if id.is_empty(): return
-	var kind: String = {"squad":"player","market":"market","academy":"academy"}.get(source,"player")
+	var kind: String = {"squad":"player","market":"market","academy":"academy","pret":"pret"}.get(source,"player")
 	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
 
 static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
@@ -551,7 +561,7 @@ static func _dans_effectif(app: Control, id: String) -> bool:
 	return false
 
 static func _courbe(card: Panel, app: Control, player: Dictionary, source: String) -> void:
-	if source == "market": return
+	if source == "market" or source == "pret": return
 	# Courbe des notes match par match (notes enregistrées de la saison, la plus ancienne à gauche).
 	var notes := NotesMatch.joueur(app.model,str(player.id))
 	var lignes: Array = notes.get("historique",[]) if notes.get("historique") is Array else []

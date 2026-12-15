@@ -144,7 +144,8 @@ static func fenetre_calendrier(model: Dictionary, nombre: int) -> Array:
 		if not bool(liste[i].get("played", false)):
 			premier = i
 			break
-	var debut := clampi(premier - 2, 0, maxi(0, liste.size() - nombre))
+	# Deux rencontres jouées au plus avant la prochaine ; une seule ligne : la prochaine rencontre elle-même.
+	var debut := clampi(premier - mini(2, maxi(0, nombre - 1)), 0, maxi(0, liste.size() - nombre))
 	return liste.slice(debut, debut + nombre)
 
 static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
@@ -336,7 +337,7 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 	var place := maxi(1, int((h - y - 4.0) / pi))
 	var nombre := mini(liste.size(), place)
 	# Liste plus longue que le bloc : la dernière ligne dit combien restent (« +N »), et ouvre l'Effectif.
-	if liste.size() > place:
+	if liste.size() > place and place > 1:
 		nombre = place - 1
 		var ry_plus := y + nombre * pi
 		var restants := liste.size() - nombre

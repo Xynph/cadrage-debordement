@@ -47,6 +47,10 @@
 // (academy.cjs) ; sans ce champ, rien n'est noté et la saison s'affiche inconnue.
 // "archivesDetaillees":true : la saison close garde aussi ses lignes finales et ses phases finales (`detail` de l'archive,
 // world-career.cjs, 08/12/2026) ; sans ce champ, archive d'avant (rangs, champion, finaliste). Écrit sur la seule ligne next_season.
+// "repriseOuvre":true : à l'intersaison, « Nouvelle saison » s'ouvre au jour de la reprise du club et les sélections vivent leur
+// été en parallèle, au même jour (reprise.cjs, jourOuverture et ete ; avant-saison.cjs, summer) ; sans ce champ, il s'ouvre à
+// l'ouverture du calendrier (16 août) et l'été du club repart de la reprise. Écrit sur toutes les lignes, sauf une consigne tactique
+// (ligne courte : elle ne fait avancer aucun jour).
 // "listeEurope":1 : sur la seule commande epcr_validate, version des règles de la liste européenne (liste-europe.cjs) ;
 // les journaux d'avant n'ont ni cette commande ni cette marque et se rejouent sans rien écrire de plus.
 // "equilibreTactique":true : seulement sur la ligne qui a créé le match du manager, avec l'équilibre des consignes du
@@ -67,6 +71,8 @@
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
 // aucun courrier.
+// "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
+// `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
