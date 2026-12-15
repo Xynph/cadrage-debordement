@@ -279,15 +279,17 @@ function factory() {
   return s.venteJoueurs?.accords?.find(m => m.sens !== 'achat' && m.playerId === a.playerId
    && m.buyer === a.clubId && m.conclu === a.conclu && m.fee === a.accord?.indemnite);
  }
+ // La masse d'un accord conclu n'est pas figée à la signature : elle se relit à chaque affichage (même valeur que Finances).
+ const vivant = (a, accord) => accord && a.statut === 'conclu' && entier(accord.masseApres) ? { ...accord, masseApres: engagee() } : accord;
  function accordVenteVue(s, a) {
-  const accord = a.accord;
+  const accord = vivant(a, a.accord);
   if (!accord || fini(accord.budgetRendu)) return accord;
   // Les anciennes affaires ne gardent le crédit que tant que le mouvement payé attend son exécution.
   const vente = venteDifferee(s, a);
   return vente?.paye && fini(vente.rendu) ? { ...accord, budgetRendu: vente.rendu } : accord;
  }
  function accordAchatVue(s, a) {
-  const accord = a.accord;
+  const accord = vivant(a, a.accord);
   if (!accord || a.statut !== 'conclu' || entier(accord.fin)) return accord;
   const differe = accordDiffere(s, a, a.suiviRecrue?.club ?? s.club);
   const saisonEntree = a.suiviRecrue?.entree?.[0];
@@ -364,7 +366,9 @@ function factory() {
   return ctx && typeof nativeBudgetTransferts !== 'undefined' ? nativeBudgetTransferts.demandeRallonge(ctx.e, fee, ctx.cash, ctx.matelas) : 0;
  }
  const horsBudget = fee => typeof budgetTransfertsRefus === 'function' ? budgetTransfertsRefus(fee) : null;
- function masse() { return Math.round(typeof totalWages === 'function' ? totalWages() : vm().clubs[vm().club].players.reduce((n, p) => n + p.salary, 0)); }
+ // Une seule masse : celle de Finances (club-budget.cjs : salaires + avantages). « Engagée » : plus les accords déjà signés pour le 1er juillet.
+ function masse() { return Math.round(typeof budgetMasse === 'function' ? budgetMasse(vm().clubs[vm().club]) : vm().clubs[vm().club].players.reduce((n, p) => n + p.salary, 0)); }
+ function engagee() { return Math.round(typeof masseEngagee === 'function' ? masseEngagee(vm().clubs[vm().club]) : masse()); }
  // ------------------------------------------------------------------ achat : devis (indemnité)
  function palierIndemnite(s, dv, fee) {
   const E = R().estimation, estime = dv.plancher * (1 + bruit(s, 'indemnite:' + dv.player.id)), ratio = fee / estime;
@@ -551,10 +555,10 @@ function factory() {
    arrivee: arrivee(IM().periode()),
    // Demande pour chaque durée (lecture seule) : jamais sous le minimum de l'agent pour cette durée ; la reprendre conclut.
    demandes: Object.fromEntries(saisons.map(y => [y, Math.max(demande.salaire, minimums[y])])),
-   saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
+   saisons, paliers: paliersSalaire.map((w, i) => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: engagee() + w * 1, accueil: Object.fromEntries(saisons.map(y => [y, grille[y][i]])) })),
    masse: { actuelle, caisse: Math.round(s.clubs[s.club].cash) }, indemnite: a.indemnite, propositions: { ...a.propositions },
    ...(maximum < SALAIRE_MAX ? { salaireMax: maximum } : {}),
-   ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, masseApres: actuelle + p.salaire,
+   ...(p.salaire !== undefined ? { salaireLibre: { salaire: p.salaire, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(p.salaire) : false, masseApres: engagee() + p.salaire,
     accueil: Object.fromEntries(saisons.map(y => [y, accueilDe(p.salaire, estimes[y])])), bornes: salaireBornes(1000, maximum) } } : {}) } };
  }
  function niveauReaction(ratio, humeur) {
@@ -579,7 +583,7 @@ function factory() {
  }
  function accordAchat(s, a, salaire, saisons) {
   const per = IM().periode(), v = budgetVue();
-  return { indemnite: a.indemnite, salaire, saisons, arrivee: arrivee(per), budgetApres: v.actif ? Math.max(0, v.disponible - a.indemnite) : Math.max(0, Math.round(s.clubs[s.club].cash) - a.indemnite), masseApres: masse() + salaire };
+  return { indemnite: a.indemnite, salaire, saisons, arrivee: arrivee(per), budgetApres: v.actif ? Math.max(0, v.disponible - a.indemnite) : Math.max(0, Math.round(s.clubs[s.club].cash) - a.indemnite), masseApres: engagee() + salaire };
  }
  // Réponse de l'agent à une proposition (achat entre clubs et joueur libre) : accord, refus ou contre-demande, réaction en
  // trois mots, patience et relation (ton-agent.cjs). `accord()` rend l'accord de principe propre au sens de l'affaire.
@@ -710,7 +714,7 @@ function factory() {
   const actuelle = masse(), nom = typeof tonAgentNom === 'function' ? tonAgentNom(pl.id) : 'L’agent';
   const maximum = salaireMax(pl, ouverte);
   const ouverteDemande = ouverte?.agent.demande || { salaire: Math.max(base, voulues ? seuil : 0), saisons: voulues };
-  const palier = w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: actuelle + w,
+  const palier = w => ({ salaire: w, a2r: typeof a2rRefusRecrue === 'function' ? !!a2rRefusRecrue(w) : false, masseApres: engagee() + w,
    accueil: Object.fromEntries(saisons.map(y => [y, w / estime[y] >= G.accueil.bon ? 'bon' : w / estime[y] >= G.accueil.incertain ? 'incertain' : 'mal'])) });
   return { devis: { id: ouverte ? ouverte.id : null, libre: true, playerId: pl.id, joueur: { nom: pl.name, poste: pl.pos, age: pl.age },
    agent: { nom, demande: ouverteDemande, saisonsVoulues: voulues },
@@ -751,7 +755,7 @@ function factory() {
    repondreAgent(s, a, pl, p, ask, min, () => {
     Object.assign(a.contrat, o);
     const v = budgetVue();
-    return { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: masse() + p.salaire };
+    return { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: engagee() + p.salaire };
    });
   });
   // Conditions de cette offre gardées dans l'affaire (clé explicite `memoriser`, écran « Contrat avec l'agent » du
@@ -801,7 +805,7 @@ function factory() {
   const refus = [...ferme, ...(c.blocage ? [c.blocage] : [])];
   const actuelle = masse();
   // Hors plafond ou A2R à ce salaire précis (le reste est dans `refus`).
-  const palier = w => ({ salaire: w, a2r: !c.blocage && !!jokerConditions(playerId, blesseId, w)?.blocage, masseApres: actuelle + w,
+  const palier = w => ({ salaire: w, a2r: !c.blocage && !!jokerConditions(playerId, blesseId, w)?.blocage, masseApres: engagee() + w,
    accueil: { 1: w / estime >= G.accueil.bon ? 'bon' : w / estime >= G.accueil.incertain ? 'incertain' : 'mal' } });
   const vu = new Set(), paliers = G.paliers.map(r => Math.max(c.plancher, arrondi(ask * r, G.arrondi))).filter(f => !vu.has(f) && vu.add(f));
   const demande = a?.agent.demande || { salaire: ask, saisons: 1 };
@@ -834,7 +838,7 @@ function factory() {
   const { ask, min } = salairesJoker(c, playerId);
   repondreAgent(s, a, trouverJoker(a).p, p, ask, min, () => {
    const v = budgetVue();
-   return { indemnite: 0, salaire: p.salaire, saisons: 1, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() + p.salaire };
+   return { indemnite: 0, salaire: p.salaire, saisons: 1, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: engagee() + p.salaire };
   });
   return reponse(a);
  }
@@ -847,7 +851,7 @@ function factory() {
   ouvrirEchange(a, signe ? { de: 'nous', kind: 'signature', montant: 0, unite: 'eur', verdict: 'ok', delta: null }
    : { de: 'club', kind: 'refus', montant: 0, unite: 'eur', verdict: null });
   a.statut = signe ? 'conclu' : 'refuse';
-  if (signe) { a.accord = { ...a.accord, masseApres: masse() }; a.conclu = jourEcritA(); }
+  if (signe) { a.accord = { ...a.accord, masseApres: engagee() }; a.conclu = jourEcritA(); }
   else a.joker.refus = 'club';
   return reponse(a, res);
  }
@@ -938,7 +942,7 @@ function factory() {
   ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });
   a.statut = 'conclu';
   const v = budgetVue();
-  a.accord = { ...a.accord, indemnite: a.indemnite, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() };
+  a.accord = { ...a.accord, indemnite: a.indemnite, arrivee: 'immediate', budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: engagee() };
   a.conclu = jourEcritA();
   arriveeConfirmee(suivi, recrueDuClub(s, s.club, a.playerId), a.conclu);
   a.suiviRecrue = suivi;
@@ -956,7 +960,7 @@ function factory() {
   ouvrirEchange(a, { de: 'nous', kind: 'signature', montant: a.indemnite, unite: 'eur', verdict: 'ok', delta: null });
   a.statut = 'conclu';
   const v = budgetVue(), per = IM().periode();
-  a.accord = { ...a.accord, arrivee: arrivee(per), budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: masse() + (res.interclubTransfer.deferred ? a.contrat.salaire : 0) };
+  a.accord = { ...a.accord, arrivee: arrivee(per), budgetApres: v.actif ? v.disponible : Math.round(s.clubs[s.club].cash), masseApres: engagee() };
   a.conclu = jourEcritA();
   if (res.interclubTransfer.deferred) suivi.prevue = res.interclubTransfer.date;
   else arriveeConfirmee(suivi, recrueDuClub(s, s.club, a.playerId), a.conclu);
@@ -1006,7 +1010,7 @@ function factory() {
    ouvrirEchange(a, { de: 'agent', kind: 'accord', montant: p.salaire, unite: 'eur_sem', saisons: p.saisons, verdict: null });
    a.reaction = 'satisfait'; a.contrat = { salaire: p.salaire, saisons: p.saisons, ...o }; a.agent.demande = null; a.etape = 4;
    const v = budgetVue();
-   a.accord = { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: masse() + p.salaire };
+   a.accord = { indemnite: prime, salaire: p.salaire, saisons: p.saisons, arrivee: 'immediate', budgetApres: v.actif ? Math.max(0, v.disponible - prime) : Math.max(0, Math.round(s.clubs[s.club].cash) - prime), masseApres: engagee() + p.salaire };
   });
   return signer({ id: a.id });
  }
@@ -1069,9 +1073,9 @@ function factory() {
    const budgetApres = v.actif ? v.disponible : Math.round(s.clubs[s.club].cash);
    // Décision d'un journal écrit avant le lot : accord écrit comme l'ancien moteur (ni budget d'avant ni budget rendu).
    a.accord = rejeuAncien()
-    ? { indemnite: ans.fee, salaire: null, saisons: null, arrivee: ans.deferred ? arrivee(per) : 'immediate', budgetApres, masseApres: masse() }
+    ? { indemnite: ans.fee, salaire: null, saisons: null, arrivee: ans.deferred ? arrivee(per) : 'immediate', budgetApres, masseApres: engagee() }
     : { indemnite: ans.fee, salaire: null, saisons: null, arrivee: ans.deferred ? arrivee(per) : 'immediate',
-     budgetAvant, budgetApres, budgetRendu: ans.budgetReturn, masseApres: masse() };
+     budgetAvant, budgetApres, budgetRendu: ans.budgetReturn, masseApres: engagee() };
   }
   purger(e);
   return { ...r, affaire: ligne(a), affaires: lignes() };

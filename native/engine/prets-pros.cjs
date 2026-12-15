@@ -143,6 +143,7 @@ function factory(){
   const from=s.clubs[de],to=s.clubs[vers],p=from?.players.find(x=>x.id===id);
   check(p&&to&&!to.players.some(x=>x.id===id),'joueur introuvable ou déjà présent.');
   from.players=from.players.filter(x=>x.id!==id);to.players.push(p);
+  if((de===s.club||vers===s.club)&&typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
   if(de===s.club){s.lineup=(s.lineup||[]).map(x=>x===id?null:x);s.reserves=(s.reserves||[]).filter(x=>x!==id);}
   return p;
  }

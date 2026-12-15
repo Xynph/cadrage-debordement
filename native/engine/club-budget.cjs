@@ -912,6 +912,9 @@ const budgetForces=(liguesProjetees=null)=>{
 const budgetSemaineNo=()=>S.franceMode?S.franceMode.week:S.worldMode.week;
 // Avantages en nature du club joué (logement, nego-donnant.cjs) : payés avec les salaires et comptés dans le plafond.
 const budgetMasse=c=>c.players.reduce((s,p)=>s+p.salary,0)+(typeof negoAvantagesHebdo==='function'?negoAvantagesHebdo(c):0);
+// Masse « engagée » : celle des contrats en cours plus les arrivées déjà signées pour le 1er juillet (accords d'achat, pré-contrats).
+// C'est elle que l'écran d'accord compare au plafond ; Finances affiche la masse des contrats en cours (transferts à venir non comptés).
+const masseEngagee=(c=club())=>budgetMasse(c)+(c.id===S.club&&typeof calJoueMouvements==='function'?calJoueMouvements().filter(x=>x.vers===S.club&&(x.type==='achat'||x.type==='precontrat')).reduce((n,x)=>n+(x.salaire||0),0):0);
 // Source unique des masses salariales affichées (Finances, Club, Bureau) : trois mesures nommées, jamais confondues.
 //   joueursHebdo : somme des salaires des contrats (base de 52 semaines, celle des tables de contrats) ;
 //   verseHebdo : ce même salaire versé sur les semaines de gestion de la saison ; chargeHebdo : versé + cotisations.
@@ -1924,7 +1927,9 @@ function budgetFinance(hebdoFormation,hebdoPartenaire,entretien){
  // À la reprise, l'affichage corrige le compte ouvert sans écrire dans le journal.
  // Les changements de contrat ou de postes entre deux clôtures comptent aussitôt dans Finances.
  const postesEnPlus=budgetMonde()&&!globalThis.nativeAncienForfaitStaff&&S.staffServices?.club===c.id;
- const prevision=compte.clos!==true&&(creditManquant||aideNonVentilee)||postesEnPlus||budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
+ // Effectif changé depuis la dernière prévision (prêt, promotion, prolongation, signature…) : la prévision se recalcule ici, sans rien écrire.
+ const masseChangee=Math.round(b.prevision.masseSalariale)!==Math.round(masse*52);
+ const prevision=compte.clos!==true&&(creditManquant||aideNonVentilee||masseChangee)||postesEnPlus||budgetEmploiStaff()&&S.staffEmployment.clubs.some(e=>e.clubId===c.id)?budgetCalculPrevision(forces,repere,paie).prevision:b.prevision;
  const staff=budgetStaff(c),type=budgetCopie(nativeClubBudget.semaine({forces,clubId:c.id,masseHebdo:masse,semaines,domicile:false,alea:0.5,libelle:'',gere:true,formation:budgetCentre(c),billets:budgetBillets(c,null,repere),staff})),somme=f=>type.filter(f).reduce((s,e)=>s+e.amount,0);
  // Charges hors joueurs : tout ce que la semaine type débite, moins les salaires des joueurs et leurs cotisations.
  const salaires=chiffresMasse().chargeHebdo,fonctionnement=Math.max(0,-somme(e=>e.amount<0)-salaires)+paie.hebdo,centre=-somme(e=>/Centre de formation/.test(e.title)),recettes=somme(e=>e.amount>0)+hebdoPartenaire;
