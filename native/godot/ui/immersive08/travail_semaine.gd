@@ -368,7 +368,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 		_ligne_joueur(app, p, yr, id, "Soin")
 		var blesse := int(j.injury) > 0
 		_pastille(p, X + 420, yr + H_RANG * .5, "%d sem." % int(j.injury) if blesse else "Reprise", Charte.PERTE if blesse else Charte.INTENSIF)
-		_texte(p, X + 540, yr + H_RANG * .5, 136, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
+		_texte(p, X + 540, yr + H_RANG * .5, 200, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
 		var choix: Array = []
 		if blesse:
 			for protocole: Dictionary in medical.protocols:
