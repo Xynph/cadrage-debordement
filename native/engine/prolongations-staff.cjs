@@ -401,6 +401,8 @@ function dsContratsAction(kind,playerId){
  if(kind==='annuler'){
   if(e.fee)ledgerEntry('Prolongation annulée : '+p.name,e.fee);
   p.contractEnd=e.oldEnd;e.etat='annule';
+  // Nouveau salaire déjà versé depuis le 1er juillet : rendu avec l'ancien contrat.
+  if(typeof calJuilletEtat==='function'&&calJuilletEtat()&&Number.isFinite(e.oldSalary))p.salary=e.oldSalary;
   transferEvent('La prolongation de '+p.name+' est annulée : il quittera le club à la fin de son contrat.');
   return true;
  }

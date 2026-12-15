@@ -454,6 +454,9 @@ function calJuilletObserver(){
  const bascule=fn=>typeof budgetTransfertsPendantBascule==='function'?budgetTransfertsPendantBascule(fn):fn();
  globalThis.nativeJourMouvements=jour;let n=0,ia=null,retours=0;
  try{
+  // Les prêtés rentrent d'abord (comme à la bascule, avant les contrats) : un joueur prêté ne peut pas être vendu ni partir avant son retour.
+  const pp=typeof nativeSystems!=='undefined'?nativeSystems.domain('pretsPros'):null;
+  if(pp&&typeof pp.retours==='function')retours=pp.retours(S)||0;
   n+=bascule(()=>{
    calExecuterPreContrats();
    let k=venteExecuterAccords('achats')||0;
@@ -461,8 +464,6 @@ function calJuilletObserver(){
    k+=venteExecuterAccords('ventes')||0;
    return k;
   })||0;
-  const pp=typeof nativeSystems!=='undefined'?nativeSystems.domain('pretsPros'):null;
-  if(pp&&typeof pp.retours==='function')retours=pp.retours(S)||0;
   if(typeof dsContratsMonde==='function'&&dsContratsMonde()&&typeof dsContratsSalairesAppliquer==='function')dsContratsSalairesAppliquer();
  }finally{delete globalThis.nativeJourMouvements;}
  const apres=ids(),arrives=[...apres].filter(id=>!avant.has(id)),partis=[...avant].filter(id=>!apres.has(id));
@@ -475,7 +476,7 @@ function calJuilletObserver(){
  // Arrivées des clubs gérés : gardées pour que la bascule libère leur masse comme avant (calIAMasseBascule).
  if(ia)for(const [id,x] of ia){const l=j.ia.find(e=>e[0]===id);if(l){l[1]+=x.salaires;for(const i of x.ids)if(!l[2].includes(i))l[2].push(i);}else j.ia.push([id,x.salaires,[...x.ids]]);}
  if(!gestes)return false;
- const total=n+retours;
+ const total=Math.max(n+retours,arrives.length+partis.length>0?1:0);
  if(total>0){const t=total>1?total+' mouvements prennent effet le 1er juillet.':'Un mouvement prend effet le 1er juillet.';calActu(t);calMercatoLigne(calMercatoEtat(),'temps-fort',t,0);}
  if(arrives.length||partis.length||retours>0){if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();if(typeof repairSheet==='function')repairSheet();}
  return true;
