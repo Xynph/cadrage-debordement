@@ -337,7 +337,7 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 	var place := maxi(1, int((h - y - 4.0) / pi))
 	var nombre := mini(liste.size(), place)
 	# Liste plus longue que le bloc : la dernière ligne dit combien restent (« +N »), et ouvre l'Effectif.
-	if liste.size() > place:
+	if liste.size() > place and place > 1:
 		nombre = place - 1
 		var ry_plus := y + nombre * pi
 		var restants := liste.size() - nombre

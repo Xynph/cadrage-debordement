@@ -161,7 +161,7 @@ func destination(nom: String) -> Array:
 	var fixes := {"OfficeJournalPorte": "Réception", "OfficeActualitesPorte": "Classements", "OfficeBudgetPorte": "Finances",
 		"OfficeXvPorte": "Composition", "OfficeXvPlanDeJeu": "Plan de jeu", "OfficePreparationAction": "Préparation",
 		"OfficeStandingsPorte": "Classements", "OfficeCalendarPorte": "Calendrier", "OfficeMesJoueursPorte": "Effectif",
-		"OfficeFixturePorte": "Calendrier", "OfficeFriseOuvrir": "Calendrier", "OfficeCalendarAction": "Calendrier", "OfficeStandingsAction": "Classements",
+		"OfficeFixturePorte": "Calendrier", "OfficeFriseOuvrir": "Calendrier", "OfficePrecedemmentOuvrir": "Réception", "OfficeCalendarAction": "Calendrier", "OfficeStandingsAction": "Classements",
 		"OfficeLiveOpen": "Match", "OfficeGroupPorte": "Effectif", "OfficeTrainingPorte": "Préparation", "OfficeClubPorte": "Club",
 		"OfficeClubRecrutement": "Recrutement", "OfficeClubOffres": "Recrutement", "OfficeClubContrats": "Effectif",
 		"OfficeClubDirection": "Club", "OfficeClubVestiaire": "Vestiaire", "OfficeClubFormation": "Formation", "OfficeClubSelections": "Sélections"}

@@ -15,6 +15,7 @@ const Affiche = preload("res://ui/immersive08/office_affiche.gd")
 const Groupe = preload("res://ui/immersive08/office_priorites_groupe.gd")
 const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
+const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 const Frise = preload("res://ui/immersive08/office_frise.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
@@ -128,6 +129,14 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		var carte_h := maxf(PREMIERS_PAS_H, ceilf(haut_libelle + 24.0 + corps + 2.0 + 4.0))
 		coach.carte_premiers_pas(page, Rect2(0, y, largeur, carte_h))
 		y += carte_h + GAP * .5
+	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
+	var msg := messages_essentiels(app)
+	if Precedemment.visible(app):
+		var fige := Precedemment.figer(app, msg.a_faire.size())
+		if not fige.is_empty():
+			var prec_h := Precedemment.precedemment_h()
+			Precedemment.precedemment(page, app, Rect2(0, y, largeur, prec_h), fige)
+			y += prec_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))
 	y += acces_h() + GAP * .5
 	var hc := floorf(hauteur - y)
@@ -142,7 +151,6 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var budget := lignes_budget(app.model)
 	var budget_h := tete_h() + budget.size() * pas_budget() + 8.0 if not budget.is_empty() else 0.0
 	var actus: Array = articles(app.model).filter(func(a: Dictionary): return lignes_titre(str(a.get("titre", "")), 19, w0 - 42.0) <= 2)
-	var msg := messages_essentiels(app)
 	var msg_min := tete_h() + pas_message() * 3.0 + 8.0
 	var actus_h := 0.0
 	if not actus.is_empty():
@@ -201,7 +209,9 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var club := lignes_club(app)
 	var club_h := tete_h() + club.size() * pas_club() + 8.0
 	var inf_h := hc - adv_h - GAP - (ent_h + GAP if ent_h > 0.0 else 0.0) - club_h - GAP
-	var inf_min := tete_h() + pas_infirmerie() + 8.0
+	# Au moins un nom ET « +N » quand l'infirmerie est plus longue (la ligne « Précédemment » ne doit pas les faire disparaître) :
+	# le bloc « Le club » perd ses dernières lignes avant.
+	var inf_min := tete_h() + pas_infirmerie() * float(clampi(infirmerie(app.model).size(), 1, 2)) + 8.0
 	if inf_h < inf_min:
 		# Petite fenêtre : le club perd ses dernières lignes entières avant l'infirmerie.
 		var manque := inf_min - inf_h

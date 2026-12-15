@@ -27,7 +27,7 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 	for i in nombre:
 		var m: Dictionary = liste[i]
 		var rang := str(i + 1)
-		var titre := str(m.get("subject", m.get("pack_subject", reception._subject(str(m.get("text", ""))))))
+		var titre := str(m.get("subject", m.get("pack_subject", _objet(reception, str(m.get("text", "")), w))))
 		var service := str(reception._service(m))
 		var expediteur := str(reception._sender(app, m))
 		var teinte: Color = Messages.couleur(service) if Messages != null else Charte.IVOIRE_2
@@ -84,6 +84,20 @@ static func articles(model: Dictionary) -> Array:
 
 static func pas_actu() -> float:
 	return atteinte(maxf(62.0, maxf(lh(19, 700) + lh(15, 500), 2.0 * lh(19, 700)) + 12.0))
+
+## Objet d'un courrier sans objet propre : l'objet de la Réception, sauf s'il est coupé à 70 signes par « … » ; la première
+## phrase entière le remplace alors (deux lignes dans le Bureau), et la coupe de secours ne vient qu'au-delà.
+static func _objet(reception: Variant, texte: String, w: float) -> String:
+	var objet := str(reception._subject(texte))
+	if not objet.ends_with("…"): return objet
+	var fin := texte.find(". ")
+	var phrase := (texte.left(fin) if fin > 0 else texte).strip_edges().trim_suffix(".")
+	# Phrase trop longue même sur deux lignes (petite fenêtre) : elle s'arrête à sa dernière virgule qui tient.
+	while lignes_titre(phrase, 18, w - 130.0) > 2:
+		var virgule := phrase.rfind(", ")
+		if virgule < 8: return objet
+		phrase = phrase.left(virgule)
+	return phrase
 
 ## Nombre de lignes d'un titre au corps `u` dans `largeur` (unités), coupé aux mots.
 static func lignes_titre(texte: String, u: float, largeur: float) -> int:

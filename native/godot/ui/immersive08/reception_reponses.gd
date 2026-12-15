@@ -6,6 +6,7 @@ const U = preload("res://ui/management_state.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Doublon = preload("res://ui/immersive08/doublon_page.gd")
+const Debut = preload("res://ui/immersive08/reception_debut.gd")
 
 static func _action_rect(index: int, top: int) -> Rect2:
 	var width := minf(520.0, (Canvas._reading_width() - 18) / 2.0)
@@ -70,6 +71,10 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 			ouverture = Tirage.ouvrir.bind(app, str(ceremonie.id))
 		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxTirageOpen" if not ceremonie.is_empty() else "InboxClubMailOpen")
 		action.disabled = indisponible
+		# Débuts d'un jeune parti du club : son Parcours n'est plus ouvrable, le lien disparaît (le courrier reste lisible).
+		if str(mail.get("type", "")) == Debut.TYPE and not Debut.du_club(app, mail):
+			action.visible = false
+			action.queue_free()
 		# Lot 5 : il demande à te voir -> « Le recevoir » ouvre l'entretien dans le panneau de droite (le moteur répond au courrier à
 		# la fin). Absent si l'entretien n'est pas possible cette semaine : les réponses du courrier restent les seules.
 		var entretien: Dictionary = load("res://ui/conversation_panneau.gd").courrier(app.model, str(mail.get("id", "")))

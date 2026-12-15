@@ -871,6 +871,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 			app.set_meta("immersive08_full_player", target.get("section", "") != "roster")
 			app.management_ui.player_section = str(target.get("section", ""))
 			if target.get("section", "") == "contract": app.management_ui.immersive_player_tab = 3
+			if target.get("section", "") == "parcours": app.management_ui.immersive_player_tab = 7
 		"pret":
 			# Un des nôtres prêté : sa fiche complète dans l'Effectif (fiche_page.gd, source « pret »), les prêts restent dessous.
 			destination = "Effectif"
@@ -890,6 +891,7 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 		"academy":
 			destination = "Formation"
 			app.management_ui.fiche_joueur = {"id":id, "source":"academy"}
+			if target.get("section", "") == "parcours": app.management_ui.immersive_player_tab = 7
 		"selection":
 			# Convoqué ouvert depuis la feuille de la sélection (04/12/2026) : sa fiche dans Sélections (fiche_page.gd).
 			destination = "Sélections"

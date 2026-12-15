@@ -155,6 +155,52 @@ static func _restore_focus(owner: Window, reference: WeakRef) -> void:
 	if is_instance_valid(target) and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
 		target.grab_focus()
 
+## Étiquette courte d'un motif d'indisponibilité du marché entre clubs (interclub-market.cjs : `reason`). Jamais la phrase
+## du moteur, mais chaque montant, date et échéance qu'elle donne (« 9 100 000 € par an », « le 3 janvier », « avant le 30 juin »,
+## « la saison prochaine »). Motif inconnu : « Indisponible ». Format : [motif du moteur (regex), étiquette avec {1}, {2}, {3}].
+const MOTIFS := [
+	["^Accord conclu : il rejoindra ton club le (.+)$", "Accord conclu · arrivée le {1}"],
+	["^Pré-contrat signé : il rejoindra ton club le (.+)$", "Pré-contrat signé · arrivée le {1}"],
+	["^Accords disponibles hors match en saison régulière$", "Accords hors match, en saison régulière"],
+	["^Hors budget de transferts : il reste (.+) sur l’enveloppe de (.+) fixée par le conseil(?:\\. Une rallonge du conseil ne suffirait pas : la caisse doit rester au-dessus de (.+))?$", "Hors budget de transferts : reste {1} sur {2}{3}"],
+	["^La caisse ne permet plus de transfert : elle doit rester au-dessus de (.+)$", "Caisse à garder au-dessus de {1}"],
+	["^Réserve de trésorerie de (.+) requise après indemnité$", "Réserve de trésorerie de {1} requise après l’indemnité"],
+	["^La demande salariale dépasse le plafond de (.+) par semaine$", "Salaire demandé au-dessus du plafond de {1} par semaine"],
+	["^Trésorerie insuffisante pour provisionner les huit prochaines semaines du nouveau salaire$", "Trésorerie insuffisante : huit prochaines semaines de salaire à provisionner"],
+	["^L’A2R encadre la masse salariale du club : pas au-delà de (.+) par an(?:\\. .*)?$", "A2R : masse salariale limitée à {1} par an"],
+	["^L’A2R n’homologue pas les contrats des nouvelles recrues tant que les comptes du club ne sont pas rétablis$", "A2R : contrats des recrues non homologués tant que les comptes ne sont pas rétablis"],
+	["^L’A2R n’homologuera aucune recrue sans l’apport de (.+) demandé avant le (.+)$", "A2R : apport de {1} demandé avant le {2}"],
+	["^L’A2R a interdit au club de recruter jusqu’au début de la saison prochaine$", "A2R : recrutement interdit jusqu’au début de la saison prochaine"],
+	["^Ton effectif de la saison prochaine est déjà complet \\((.+)\\)$", "Effectif de la saison prochaine complet ({1})"],
+	["^Effectif acheteur complet$", "Effectif acheteur complet"],
+	["^Nouvelle recrue : attends trois journées avant de la revendre$", "Recrue récente : trois journées d’attente avant la revente"],
+	["^Le vendeur conserve au moins (\\d+) professionnels$", "Vendeur : au moins {1} professionnels à conserver"],
+	["^Le vendeur doit conserver deux joueurs de cette famille de poste$", "Vendeur : deux joueurs de cette famille de poste à conserver"],
+	["^Il vise un club plus ambitieux$", "Il vise un club plus ambitieux"],
+	["^A annoncé qu’il arrêtera sa carrière à la fin de la saison$", "Retraite annoncée à la fin de la saison"],
+	["^Transfert conclu avec (.+) : il le rejoindra le (.+)$", "Transfert conclu avec {1} · arrivée le {2}"],
+	["^A signé un pré-contrat avec (.+) pour la saison prochaine$", "Pré-contrat signé avec {1} pour la saison prochaine"],
+	["^Il a déjà signé un pré-contrat avec un autre club$", "Pré-contrat signé avec un autre club"],
+	["^Joueur concerné par un prêt$", "Joueur concerné par un prêt"],
+	["^Joueur majeur sous contrat requis$", "Joueur majeur sous contrat requis"],
+	["^Espoir : disponible à la vente à partir de (.+)$", "Espoir : vente à partir de {1}"],
+	["^Pré-contrats indisponibles dans cette carrière$", "Pré-contrats indisponibles dans cette carrière"],
+]
+
+static func motif_court(reason: String) -> String:
+	var texte := reason.strip_edges().trim_suffix(".")
+	for regle: Array in MOTIFS:
+		var trouve := RegEx.create_from_string(str(regle[0])).search(texte)
+		if trouve == null: continue
+		var etiquette := str(regle[1])
+		for n in range(1, 4):
+			var valeur := trouve.get_string(n) if n < trouve.get_group_count() + 1 else ""
+			# Dernier groupe optionnel (rallonge du conseil) : « · caisse au-dessus de X ».
+			if n == 3 and not valeur.is_empty() and str(regle[1]).begins_with("Hors budget"): valeur = " · caisse à garder au-dessus de " + valeur
+			etiquette = etiquette.replace("{%d}" % n, valeur)
+		return etiquette
+	return "Indisponible"
+
 static func _profile(parent: Container, person: Dictionary, source: String) -> void:
 	if source == "interclub":
 		parent.add_child(G.section("Club actuel", str(person.get("club", "—"))))
@@ -162,20 +208,23 @@ static func _profile(parent: Container, person: Dictionary, source: String) -> v
 		var origin: Dictionary = person.get("origin", {})
 		parent.add_child(G.section("Parcours", Copy.notice("scouting", origin.get("label", "Origine non précisée"))))
 		if origin.get("season") != null: parent.add_child(G.wrap("Origine en saison %s · disponible depuis la saison %s" % [G.season_label(origin.season), G.season_label(origin.get("availableSince", "—"))], 14))
-		if person.has("matchingSlots"): parent.add_child(G.wrap("%d besoin(s) du club compatible(s) avec ce profil." % person.matchingSlots.size(), 14))
+		if person.has("matchingSlots"): parent.add_child(G.wrap("Besoins du club compatibles : %d" % person.matchingSlots.size(), 14))
 	var reason := str(person.get("reason", ""))
-	if not reason.is_empty(): parent.add_child(G.wrap(Copy.notice("interclub" if source == "interclub" else "scouting", reason), 14, G.ALERT))
-	parent.add_child(G.wrap("Consulte les observations, les conditions connues et les joueurs de ton effectif au même poste avant de revenir au catalogue.", 14))
+	# Fin de contrat : le moteur donne une phrase, le dossier n'en montre que l'étiquette (échéance et date du pré-contrat).
+	var date_precontrat := reason.get_slice(" à partir du ", 1) if reason.begins_with("Son contrat s’achève cette saison") and reason.contains(" à partir du ") else ""
+	if not date_precontrat.is_empty(): parent.add_child(G.section("Contrat", "Fin cette saison · pré-contrat dès le " + date_precontrat))
+	elif not reason.is_empty():
+		# Marché entre clubs : le moteur donne une phrase (parfois écrite pour le vendeur) ; le dossier n'en montre que l'étiquette.
+		parent.add_child(G.wrap(motif_court(reason) if source == "interclub" else Copy.notice("scouting", reason), 14, G.ALERT))
 
 static func _observation(parent: Container, person: Dictionary) -> void:
 	parent.add_child(G.section("Observation", Sort.report_label(person)))
 	parent.add_child(G.wrap("Niveau : %s · potentiel : %s" % [G.rating_text(person), G.potential_text(person)], 16, G.INK))
-	parent.add_child(G.wrap("Le potentiel est une fourchette évolutive, sans garantie de l’atteindre.", 13))
 	var observed: Variant = person.get("knowledge", {}).get("observedAt")
 	if observed is Dictionary and observed.get("season") != null:
 		parent.add_child(G.wrap("Dernière observation · saison %s · semaine %s" % [G.season_label(observed.season), G.n(observed.get("week", "—"))], 14))
 	var evidence: Dictionary = person.get("evidence", {})
-	if evidence.get("stale", false): parent.add_child(G.wrap("Rapport ancien : les qualités actuelles restent à vérifier.", 14, G.GOLD))
+	if evidence.get("stale", false): parent.add_child(G.wrap("Rapport ancien", 14, G.GOLD))
 	var assessment: Dictionary = person.get("assessment", {})
 	for section: Array in [["observed", "Faits relevés"], ["estimates", "Appréciations du recruteur"]]:
 		var entries: Array = assessment.get(section[0], [])
@@ -199,12 +248,11 @@ static func _contract(parent: Container, person: Dictionary, source: String) -> 
 		for term: Dictionary in person.get("terms", []):
 			parent.add_child(G.section("%s saison(s) · %s échéances" % [G.n(term.get("years", "—")), G.n(term.get("payments", "—"))]))
 			parent.add_child(G.wrap("Engagement connu : %s · prime %s et salaire %s" % [_money(term.get("knownCommitment")), _money(term.get("fee")), _salary(term.get("salary"))], 14, G.INK))
-	parent.add_child(G.wrap("Ces conditions ne réservent pas le joueur. La consultation ne soumet aucune proposition.", 13))
 
 static func _squad(parent: Container, squad: Array, person: Dictionary) -> void:
 	parent.add_child(G.section("Tes joueurs au même poste"))
 	var peers: Array = squad.filter(func(member: Dictionary): return str(member.get("pos", "")) == str(person.get("pos", "")))
-	if peers.is_empty(): parent.add_child(G.wrap("Aucun joueur de ton effectif n’occupe ce poste principal.", 14))
+	if peers.is_empty(): parent.add_child(G.wrap("Aucun joueur à ce poste", 14))
 	for member: Dictionary in peers:
 		parent.add_child(G.section(str(member.get("name", "")), "%s ans · niveau %s" % [G.n(member.get("age", "—")), G.rating_text(member, true)]))
 		parent.add_child(G.wrap("Contrat jusqu’à la saison %s · %s" % [G.season_label(member.get("contractEnd", "—")), _salary(member.get("salary"))], 14))

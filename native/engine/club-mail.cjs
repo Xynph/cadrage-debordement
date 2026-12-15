@@ -1433,6 +1433,7 @@ const MAX_CARTES_DEPART = 60;
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = (t.reponses || []).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
+          ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
@@ -1666,6 +1667,40 @@ const MAX_CARTES_DEPART = 60;
     while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return ecrit;
   }
+  // Courrier « Les débuts d'un jeune » (maquette B, 14/12/2026) : un jeune formé au club vit un premier moment (journal
+  // `debuts` de la mémoire des joueurs : convocation, titularisation, essai). Un seul courrier par joueur et par match, le
+  // plus fort des moments nouveaux ; hors quotas, sans tirage, n'écrit que la boîte. Journal d'avant `debutsJeune` : rien.
+  const MOMENTS_DEBUT = { 1: 'Première convocation', 2: 'Première titularisation', 3: 'Premier essai' };
+  function annoncerDebuts(s, commande) {
+    if (globalThis.nativeAncienDebuts === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.debut_jeune) return false;
+    const d = todayOf(s), st = s.clubMail;
+    if (!date(d) || s.national?.role?.club === false) return false;
+    const releve = nativeSystems.domain('memoireJoueurs')?.project();
+    if (!releve?.debuts?.length) return false;
+    // Moments pas encore annoncés, groupés par joueur et semaine du match.
+    const groupes = new Map();
+    for (const e of releve.debuts) {
+      const [id, moment, saison, semaine] = e;
+      if (saison !== s.season || st.sent['debut:' + id + ':' + moment]) continue;
+      const k = id + '|' + semaine;
+      (groupes.get(k) || groupes.set(k, []).get(k)).push(e);
+    }
+    let ecrit = false;
+    for (const lignes of groupes.values()) {
+      const e = lignes.reduce((a, b) => b[1] > a[1] ? b : a), fiche = releve.fiches.find(f => f[0] === e[0]);
+      // Marqué annoncé seulement si le courrier est écrit : sans identité connue, l'annonce attend (jamais perdue).
+      if (!fiche) continue;
+      for (const x of lignes) st.sent['debut:' + x[0] + ':' + x[1]] = d;
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'debut_jeune', date: d, f: hash('debut:' + e[0] + ':' + e[1]) % TYPES.debut_jeune.formulations.length,
+        vars: sanitize({ joueur: fiche[1], moment: MOMENTS_DEBUT[e[1]], genre: e[1], poste: fiche[2] ?? '', age: fiche[3] ?? '', club: s.club,
+          detail: [e[1] === 3 && e[4] !== null ? e[4] + 'e minute' : null, e[5] + '-' + e[6], s.clubs?.[e[7]]?.name ? 'face à ' + s.clubs[e[7]].name : null].filter(Boolean).join(' · ') }),
+        player: e[0], status: 'info', choice: null });
+      ecrit = true;
+    }
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return ecrit;
+  }
   // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.
   function sansAdieuxAnnules(s, mails) {
     if (!mails.some(m => m.type === 'adieux' && m.vars.saison === s.season)) return mails;
@@ -1676,8 +1711,8 @@ const MAX_CARTES_DEPART = 60;
   function observe(commande) {
     if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
-    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande);
-    if (S.phase === 'ended') return bilan || adieux;
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande);
+    if (S.phase === 'ended') return bilan || adieux || debuts;
     const d = todayOf(S);
     typeInjuries(S, d);
     if (!date(d) || S.clubMail?.last === d) return false;
