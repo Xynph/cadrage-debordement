@@ -230,7 +230,8 @@ func _remplir_fil() -> void:
 			ligne.modulate.a = 0.0
 			create_tween().tween_property(ligne, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
 		_dernier_fait = i
-	else: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
+	# Seulement avant le coup d'envoi : en cours de match (terrain en retard sur le moteur), pas de phrase d'avant-match.
+	elif _brut.size() < 2 or float(_brut[1].get("minute", 0.0)) < 1.0: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
 
 ## Occasion de la photo de fin de match : finale, victoire bonifiée selon la règle du championnat (`fin.bonus`,
 ## calculé par le moteur : 3 essais d'écart en élite française, 4 essais marqués en élite anglaise et en ligue intercontinentale…), sinon championnat.
