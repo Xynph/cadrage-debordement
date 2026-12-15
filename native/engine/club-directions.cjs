@@ -454,7 +454,7 @@ module.exports=function clubDirections(T,N){
   if((reports.get(c.id)?.sold||0)>=MAX_SALES)return [];
   const goal=aiRosterTarget(c);
   if(c.players.length<=goal-3)return [];
-  const fresh=p=>p.joinedSeason===S.season||p.contractEnd==null||p.contractEnd<S.season||onLoan(p.id)||deferred&&(p.contractEnd<=S.season||engaged(p));
+  const fresh=p=>p.joinedSeason>=S.season||p.contractEnd==null||p.contractEnd<S.season||onLoan(p.id)||deferred&&(p.contractEnd<=S.season||engaged(p));
   // L'effectif ne change pas pendant cette lecture : profondeur par poste et notes calculées une fois
   // (covered(c,slot,p.id) = profondeur du poste moins p lui-même s'il y compte ; identifiants uniques).
   const depth=new Map(),notes=new Map();

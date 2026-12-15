@@ -70,7 +70,7 @@ module.exports=function clubTransfers(){
   if((reports.get(c.id)?.sold||0)>=MAX_SALES)return [];
   const goal=aiRosterTarget(c),floor=goal-3;
   if(c.players.length<=floor)return [];
-  const fresh=p=>p.joinedSeason===S.season||p.contractEnd==null||p.contractEnd<S.season||deferred&&(p.contractEnd<=S.season||engaged(p));
+  const fresh=p=>p.joinedSeason>=S.season||p.contractEnd==null||p.contractEnd<S.season||deferred&&(p.contractEnd<=S.season||engaged(p));
   const keep=p=>covered(c,primarySlot(p),p.id)<Math.max(2,slotGoal(c,primarySlot(p))-1);
   const pool=c.players.filter(p=>!fresh(p)&&!keep(p)&&p.age<p.dev.retireAge-1);
   const ranked=pool.slice().sort((a,b)=>estimate(c.id,b)-estimate(c.id,a)||a.id.localeCompare(b.id));
