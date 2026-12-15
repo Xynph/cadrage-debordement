@@ -393,7 +393,14 @@ static func _ligne(page: Control, corps: Control, f: Dictionary, y: float, large
 	var pilule := _pilule(ligne, Rect2(200, 16, 96, 28), _mot_lieu(genre), _couleur_lieu(genre))
 	pilule.name = "CalendarPlace"
 	page._crest(ligne, club, Rect2(col.nom - 4, 13, 34, 34))
-	D.text(ligne, col.nom + 40, 38, G.club_name(club), 23, C.IVORY, 700, col.rang - col.nom - 52)
+	var nom_adverse := D.text(ligne, col.nom + 40, 38, G.club_name(club), 23, C.IVORY, 700, col.rang - col.nom - 52)
+	# Nom long (« Clermont-Ferrand Volcans XV ») : la police rétrécit d'un cran à la fois jusqu'à tenir sur une ligne.
+	var police_adverse: Font = nom_adverse.get_theme_font("font")
+	var taille_adverse := nom_adverse.get_theme_font_size("font_size")
+	var plancher_adverse := maxi(12, roundi(taille_adverse * 0.72))
+	while taille_adverse > plancher_adverse and police_adverse.get_string_size(nom_adverse.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_adverse).x > nom_adverse.size.x:
+		taille_adverse -= 1
+	nom_adverse.add_theme_font_size_override("font_size", taille_adverse)
 	page._entity_area(ligne, Rect2(col.nom - 6, 0, col.rang - col.nom - 2, 60), {"kind": "club", "id": str(club.get("id", ""))}, "CalendarOpponent_" + fid, "Ouvrir le club · " + G.club_name(club))
 	var rang := {} if amical else _rang(page, club)
 	if not rang.is_empty() and P.standings_open(rang) and int(rang.get("rank", 0)) > 0:
