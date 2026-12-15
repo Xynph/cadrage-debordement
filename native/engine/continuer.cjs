@@ -130,8 +130,8 @@ const SIGNAL_SOURCE = `(function(){
   imprevu:(()=>{try{return nativeSystems.domain('imprevus').arret(s);}catch(e){return null;}})(),
   doublon:(()=>{try{const a=nativeSystems.domain('semaineDoublon').arret(s);return a?{raison:a.raison,cle:a.raison+':'+(a.fixtureId??a.playerIds.join(','))}:null;}catch(e){return null;}})(),
   courrier:(()=>{try{return nativeSystems.domain('clubMail').stops(s);}catch(e){return [];}})(),
-  // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités.
-  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).map(m=>({id:m.id,sujet:m.sujet})):[];}catch(e){return [];}})(),
+  // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités. Un courrier « sansArret » (club-mail.json : lettre de départ d'un joueur suivi) y arrive sans retenir « Continuer ».
+  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).filter(m=>!m.sansArret).map(m=>({id:m.id,sujet:m.sujet})):[];}catch(e){return [];}})(),
   actualites:(s.news||[]).slice(0,40).map(String),
   // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
   court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
