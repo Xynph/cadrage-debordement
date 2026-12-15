@@ -1298,6 +1298,9 @@ const MAX_CARTES_DEPART = 60;
       if (!prot) return 'Il a terminé son protocole commotion.';
       if (prot.exception !== 'possible') return prot.exception === 'non' ? 'L’exception à 7 jours n’est pas ouverte : 12 jours de repos.' : 'Le spécialiste a déjà rendu son avis.';
     }
+    // Promouvoir un jeune (promoteYouth) est refusé tant que la journée reste ouverte : après le match, S.live demeure
+    // jusqu'à la clôture de la semaine, même résultat confirmé (même garde que la promesse de temps de jeu).
+    if ((e.promouvoir || e.doublon === 'jeunes') && s.live) return 'Promotion possible une fois la journée close.';
     if (e.promouvoir) {
       const y = (s.development?.academy || []).find(x => x.id === m.player);
       if (!y) return 'Ce jeune n’est plus au centre.';
