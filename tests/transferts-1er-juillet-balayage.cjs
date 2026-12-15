@@ -21,8 +21,9 @@ const GESTES = ['vente', 'achat', 'precontrat', 'pret', 'libre'];
 const prng = graine => { let x = (graine * 2654435761) >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
 
 function sequence(i) {
-  const hasard = prng(i + 1000), club = CLUBS[Math.floor(hasard() * CLUBS.length)], graine = 100 + i;
-  const gestes = GESTES.filter(() => hasard() < 0.6), rechargement = i % 2 === 1;
+  const hasard = prng(i + 1000), club = CLUBS[Math.floor(hasard() * CLUBS.length)], graine = i || 60000;
+  // Au moins 4 gestes tentés sur 5 (ordre tiré au hasard), pour que chaque séquence ait de quoi vérifier.
+  const gestes = GESTES.map(g => [hasard(), g]).sort().map(x => x[1]).slice(0, 4 + Math.floor(hasard() * 2)), rechargement = i % 2 === 1;
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-balayage-'));
   const options = { hebdomadaire: true, simulation: true, testVm: true, dataDir, seed: graine };
   let jeu = ouvrir(options);
@@ -30,6 +31,7 @@ function sequence(i) {
   try {
     creer(jeu, club);
     const pose = J.poser(jeu, gestes);
+    assert.ok(pose.acceptes.length >= 3, etiquette + ' : seulement ' + pose.acceptes.length + ' geste(s) accepté(s) (' + pose.acceptes.join('+') + ') sur ' + gestes.join('+'));
     // Quelques semaines jouées pour que les accords vivent un peu avant la fin de saison.
     for (let k = 0; k < 2; k++) J.semaine(jeu);
     J.controler(jeu, etiquette + ' début');
@@ -58,18 +60,25 @@ function sequence(i) {
     for (const k of ['achat', 'precontrat']) if (pose[k]) assert.equal(present(pose[k].id), true, etiquette + ' : ' + k + ' reparti à la bascule');
     if (pose.vente) assert.equal(present(pose.vente.id), false, etiquette + ' : vendu revenu à la bascule');
     J.controler(jeu, etiquette + ' bascule');
-    return { etiquette, ok: true, sha: sha.sha.slice(0, 8) };
+    return { etiquette, ok: true, tentes: pose.tentes, acceptes: pose.acceptes, sha: sha.sha.slice(0, 8) };
   } finally { try { jeu.fermer(); } catch (e) { /* fermé */ } fs.rmSync(dataDir, { recursive: true, force: true }); }
 }
 
 test('Balayage du 1er juillet : ' + N + ' séquences aléatoires', { timeout: 6 * 3600 * 1000 }, () => {
   const echecs = [];
   let faites = 0;
+  const T = Object.fromEntries(GESTES.map(g => [g, [0, 0]]));
   for (let i = DEBUT; i < DEBUT + N; i++) {
     if (i % PAS !== RESTE) continue;
-    try { const r = sequence(i); faites++; console.log('# ok ' + r.etiquette); }
+    try { const r = sequence(i); faites++; for (const g of r.tentes) T[g][0]++; for (const g of r.acceptes) T[g][1]++; console.log('# ok ' + r.etiquette); }
     catch (e) { echecs.push('#' + i + ' ' + e.message.split('\n')[0]); console.log('# ECHEC #' + i + ' ' + e.message.split('\n')[0]); }
   }
   console.log('# ' + faites + ' séquences sans écart, ' + echecs.length + ' échec(s)');
+  const tot = Object.values(T).reduce((a, [t, o]) => [a[0] + t, a[1] + o], [0, 0]);
+  console.log('# gestes tentés/acceptés : ' + GESTES.map(g => g + ' ' + T[g][1] + '/' + T[g][0]).join(', ') + ' ; total ' + tot[1] + '/' + tot[0]);
   assert.deepEqual(echecs, []);
+  if (faites >= 20) {
+    assert.ok(tot[1] >= 0.7 * tot[0], 'moins de 70 % des gestes acceptés : ' + tot[1] + '/' + tot[0]);
+    for (const g of GESTES) assert.ok(T[g][1] >= 1, 'geste jamais accepté : ' + g);
+  }
 });

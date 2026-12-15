@@ -17,6 +17,8 @@ const semaine = jeu => { const m = jeu.regler(jeu.call('snapshot')); return m.ne
 // Chaque geste refusé par le jeu est simplement sauté ; rend ce qui a été posé.
 function poser(jeu, quoi) {
   const L = lire(jeu), r = run(jeu), pose = {};
+  // pose.tentes : gestes tentés ; pose.acceptes : gestes que le jeu a réellement acceptés (un refus n'est plus silencieux).
+  pose.tentes = quoi.slice(); pose.acceptes = [];
   r('club().cash=Math.max(club().cash,20e6)');
   r('(()=>{const e=budgetTransfertsEtat(true);e.enveloppe=Math.max(e.enveloppe,8e6);})()');
   const saison = L('S.season');
@@ -64,6 +66,7 @@ function poser(jeu, quoi) {
       }
     } catch (e) { /* aucun libre signable */ }
   }
+  for (const g of quoi) if (pose[g === 'precontrat' ? 'precontrat' : g]) pose.acceptes.push(g);
   return pose;
 }
 
