@@ -4,15 +4,18 @@
 //   selection : sélectionneur créé seul (USA, graine 4242) à la fin de sa première saison.
 // Les jouer coûte 10 à 15 min chacune (plus que la limite d'une suite) : elles sont générées une fois par
 // scripts/generer-sauvegardes-retour-club.cjs (les deux en parallèle), puis mises en cache sous une empreinte du moteur
-// (un changement de dist/ ou de native/engine/ invalide le cache : la sauvegarde n'est jamais périmée).
-//   CD_MOBILITE_DIR : dossier du cache (défaut : <tmp>/rl27-mobilite) ; en CI, cache GitHub sur ce dossier.
+// Clé du cache : le générateur et VERSION seulement, PAS le moteur : une sauvegarde plus ancienne reste une sauvegarde valide
+// que le moteur courant doit importer (c'est ce que ces essais exercent) ; changer le moteur ne coûte donc pas une régénération
+// (~25 min en CI). Si le format des sauvegardes devient illisible pour l'import, ce sont les essais qui le disent : monter VERSION.
+//   CD_RETOUR_CLUB_DIR : dossier du cache (défaut : <tmp>/rl27-retour-club) ; en CI, cache GitHub sur ce dossier.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { createHash } = require('node:crypto');
 const ROOT = path.join(__dirname, '..', '..');
-const SOURCES = ['dist', 'native/engine', 'scripts/generer-sauvegardes-retour-club.cjs', 'tests/helpers/club-meetings.cjs', 'tests/helpers/carriere-monde.cjs', 'tests/helpers/carriere-reprise.cjs'];
+const VERSION = 1;
+const SOURCES = ['scripts/generer-sauvegardes-retour-club.cjs'];
 const GENRES = ['club', 'selection'];
 
 function fichiers(dir, out = []) {
@@ -26,10 +29,11 @@ function fichiers(dir, out = []) {
 }
 function empreinteMoteur() {
   const h = createHash('sha256');
+  h.update('v' + VERSION);
   for (const s of SOURCES) for (const f of fichiers(s)) { h.update(f); h.update(fs.readFileSync(path.join(ROOT, f))); }
   return h.digest('hex').slice(0, 16);
 }
-const dossier = () => process.env.CD_MOBILITE_DIR || path.join(os.tmpdir(), 'rl27-mobilite');
+const dossier = () => process.env.CD_RETOUR_CLUB_DIR || path.join(os.tmpdir(), 'rl27-retour-club');
 const chemin = genre => path.join(dossier(), 'retour-club-' + genre + '-' + empreinteMoteur() + '.json.gz');
 function lire(genre) {
   const f = chemin(genre);

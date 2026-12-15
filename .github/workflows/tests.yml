@@ -136,21 +136,20 @@ jobs:
           node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 19 > "$RUNNER_TEMP/shard-suites.txt"
           if grep -q -F -x -f ci/mobilite-suites.txt "$RUNNER_TEMP/shard-suites.txt"; then echo "mobilite=true" >> "$GITHUB_OUTPUT"; fi
           echo "CD_MOBILITE_DIR=$RUNNER_TEMP/mobilite" >> "$GITHUB_ENV"
+          echo "CD_RETOUR_CLUB_DIR=$RUNNER_TEMP/retour-club" >> "$GITHUB_ENV"
       - name: Cache de la sauvegarde de fin de saison
         id: sauvegarde
         if: ${{ steps.plan.outputs.mobilite == 'true' }}
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/mobilite
-          key: mobilite-fin-de-saison-${{ hashFiles('dist/**', 'native/engine/**', 'scripts/generer-sauvegarde-mobilite.cjs', 'scripts/generer-sauvegardes-retour-club.cjs', 'tests/helpers/club-meetings.cjs', 'tests/helpers/carriere-monde.cjs', 'tests/helpers/carriere-reprise.cjs') }}
+          key: mobilite-fin-de-saison-${{ hashFiles('dist/**', 'native/engine/**', 'scripts/generer-sauvegarde-mobilite.cjs', 'tests/helpers/club-meetings.cjs') }}
       - name: Générer la sauvegarde de fin de saison (absente du cache)
         if: ${{ steps.plan.outputs.mobilite == 'true' }}
         shell: bash
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: |
-          node scripts/generer-sauvegarde-mobilite.cjs
-          node scripts/generer-sauvegardes-retour-club.cjs
+        run: node scripts/generer-sauvegarde-mobilite.cjs
       # Enregistrée tout de suite : « actions/cache » ne sauvegarde qu'en fin de job réussi, un lot coupé ou rouge
       # perdait la sauvegarde et la regénérait à chaque run.
       - name: Enregistrer la sauvegarde de fin de saison
@@ -159,6 +158,27 @@ jobs:
         with:
           path: ${{ runner.temp }}/mobilite
           key: ${{ steps.sauvegarde.outputs.cache-primary-key }}
+      # Fins de saison des essais selection-retour-club* : clé = générateur seulement (pas le moteur), générées une fois
+      # (~25 min à froid), reprises par tous les runs ensuite (voir tests/helpers/fin-de-saison-retour-club.cjs).
+      - name: Cache des fins de saison du retour en club
+        id: retour-club
+        if: ${{ steps.plan.outputs.mobilite == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/retour-club
+          key: retour-club-fin-de-saison-${{ hashFiles('scripts/generer-sauvegardes-retour-club.cjs', 'tests/helpers/fin-de-saison-retour-club.cjs') }}
+      - name: Générer les fins de saison du retour en club (absentes du cache)
+        if: ${{ steps.plan.outputs.mobilite == 'true' && steps.retour-club.outputs.cache-hit != 'true' }}
+        shell: bash
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/generer-sauvegardes-retour-club.cjs
+      - name: Enregistrer les fins de saison du retour en club
+        if: ${{ steps.plan.outputs.mobilite == 'true' && steps.retour-club.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/retour-club
+          key: ${{ steps.retour-club.outputs.cache-primary-key }}
       - name: Tests du jeu et bilan des erreurs
         shell: bash
         env:

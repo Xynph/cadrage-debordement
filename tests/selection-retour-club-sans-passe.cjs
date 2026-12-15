@@ -20,7 +20,7 @@ after(() => { jeu?.fermer(); });
 
 function ouvrir() {
   jeu?.fermer();
-  jeu = M.ouvrir({ seed: 4242, testVm: true });
+  jeu = M.ouvrir({ seed: 4242, testVm: true, simulation: true }); // pas de sauvegarde du jeu à chaque commande (export et import sont explicites ici)
   const model = jeu.regler(jeu.call('import', { text: texte }));
   assert.equal(model.meta.phase, 'ended');
   assert.equal(vm('managerMobilitySansPasse()'), true, 'aucun club dirigé avant');

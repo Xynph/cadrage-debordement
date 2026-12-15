@@ -9,8 +9,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test } = require('node:test');
-const M = require('./helpers/carriere-monde.cjs');
-const { lire } = require('./helpers/fin-de-saison-retour-club.cjs');
+const M = require('./carriere-monde.cjs');
+const { lire } = require('./fin-de-saison-retour-club.cjs');
 
 const EVENTS = ['rien', 'refus-soi', 'declin-soi', 'annul-soi', 'expire-soi', 'declin-autre', 'annul-autre', 'signe-soi', 'signe-autre'];
 const PROGRAMME = `(() => {
@@ -49,7 +49,10 @@ function etat() {
   return lire('selection');
 }
 
-test('toutes les suites de candidatures passent la validation de sauvegarde, avec ou sans passé de club', { timeout: 3600000 }, () => {
+// Tranche `numero` sur `total` : les suites d'indice ≡ numero − 1 (mod total) ; la réunion des tranches est la liste entière.
+const TOTAL_SUITES = 9 * 9 * 9 + 6 * 2 * 5;
+function lancer(numero, total) {
+test('toutes les suites de candidatures passent la validation de sauvegarde, avec ou sans passé de club (tranche ' + numero + '/' + total + ')', { timeout: 3600000 }, () => {
   const jeu = M.ouvrir({ seed: 4242, testVm: true });
   const vm = e => jeu.bridge.vm.run(e);
   try {
@@ -65,12 +68,16 @@ test('toutes les suites de candidatures passent la validation de sauvegarde, ave
     for (const debut of ['refus-soi', 'declin-soi', 'annul-soi', 'expire-soi', 'declin-autre', 'annul-autre'])
       for (const signe of ['signe-soi', 'signe-autre'])
         for (let ecart = 0; ecart <= 4; ecart++) suites.push([debut, ...Array(ecart).fill('rien'), signe, 'rien', 'rien']);
+    if (!process.env.CD_SUITES_ECARTS) assert.equal(suites.length, TOTAL_SUITES, 'liste complète des suites');
     const echecs = [];
-    for (const suite of suites) {
+    const miennes = process.env.CD_SUITES_ECARTS ? suites : suites.filter((_, i) => i % total === numero - 1);
+    for (const suite of miennes) {
       vm('S = JSON.parse(__depart)');
       const r = JSON.parse(vm('JSON.stringify(__seq(' + JSON.stringify(suite) + '))'));
       if (!r.ok) echecs.push(r);
     }
-    assert.deepEqual(echecs.slice(0, 5), [], echecs.length + ' suites sur ' + suites.length + ' invalident la sauvegarde');
+    assert.deepEqual(echecs.slice(0, 5), [], echecs.length + ' suites sur ' + miennes.length + ' (tranche ' + numero + '/' + total + ') invalident la sauvegarde');
   } finally { jeu.fermer(); }
 });
+}
+module.exports = { lancer };
