@@ -48,9 +48,10 @@ func _adversaire(model: Dictionary, next: Dictionary, data: Dictionary, nous: in
 		place_info.custom_minimum_size = Vector2(M(18), 0)
 		place_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ligne.add_child(place_info)
-		var detail := "%s · %s" % [str(joueur.get("poste", "")), str(joueur.get("role", ""))]
+		# « titulaire » seul : la colonne porte déjà « PROBABLE » ; en 1280 × 720 le texte entier était coupé (« titulaire… »).
+		var detail := "%s · %s" % [str(joueur.get("poste", "")), str(joueur.get("role", "")).replace("titulaire probable", "titulaire")]
 		if joueur.get("chiffre") is String: detail += " · " + str(joueur.chiffre)
-		var role := lignes(detail, 13, Charte.IVOIRE_2, 1, false, 500)
+		var role := lignes(detail, 13, Charte.IVOIRE_2, 2, false, 500)
 		role.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		C.fill(role)
 		ligne.add_child(role)
