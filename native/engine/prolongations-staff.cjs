@@ -298,7 +298,7 @@ function dsContratsRefusMasse(p,salaire){
  if(contractRulesVersion()<2||S.franceMode||!CDWorldCareer.active(S))return '';
  const autres=club().players.filter(q=>q.id!==p.id&&dsContratsContinue(q));
  const suivante=dsContratsMasseSuivante(autres)+salaire;
- const actuelle=S.phase==='ended'?0:totalWages()-p.salary+salaire;
+ const actuelle=S.phase==='ended'?0:(typeof budgetMasse==='function'?budgetMasse(club()):totalWages())-p.salary+salaire;
  const masse=Math.max(actuelle,suivante),{limite,plafond}=dsContratsLimites();
  if(masse>plafond)return nativeProlongations.RAISONS.plafond;
  return masse>limite?nativeProlongations.RAISONS.budget:'';
