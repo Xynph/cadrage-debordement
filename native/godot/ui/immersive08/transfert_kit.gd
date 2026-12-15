@@ -363,9 +363,11 @@ static func notre_joueur(app: Control, id: String) -> bool:
 	return false
 
 ## Fiche complète du joueur : la nôtre ou celle du marché ; pour un joueur d'un autre club, son dossier (page du marché entre clubs).
-static func ouvrir_fiche(app: Control, id: String) -> void:
+static func ouvrir_fiche(app: Control, id: String, retour: String = "") -> void:
 	if not load("res://ui/immersive08/fiche_commune.gd").trouver(app, id).is_empty():
-		app.navigation_controller.open_entity({"kind": "player", "id": id})
+		var cible := {"kind": "player", "id": id}
+		if not retour.is_empty(): cible["retour"] = retour
+		app.navigation_controller.open_entity(cible)
 	else:
 		load("res://ui/immersive08/recruitment_pages.gd").ouvrir_dossier(app, "interclub", id)
 
