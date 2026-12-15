@@ -291,14 +291,15 @@ function dsContratsMasseSuivante(joueurs){
  const mouvements=contractRulesVersion()>=2?calJoueMouvements():[];
  const depart=new Set(mouvements.filter(m=>m.de===S.club).map(m=>m.playerId));
  const arrivees=mouvements.reduce((s,m)=>s+(m.vers===S.club?m.salaire:0),0);
- return joueurs.reduce((s,p)=>s+(depart.has(p.id)?0:dsContratsSalaireSuivant(p)),arrivees);
+ const logement=p=>typeof negoAvantagesHebdo==='function'&&dsContratsContinue(p)?negoAvantagesHebdo({id:S.club,players:[p]}):0;
+ return joueurs.reduce((s,p)=>s+(depart.has(p.id)?0:dsContratsSalaireSuivant(p)+logement(p)),arrivees);
 }
 const dsContratsContinue=p=>Number.isFinite(p.contractEnd)&&p.contractEnd>S.season&&dsContratsAgeEntree(p)<(p.dev?.retireAge??40);
 function dsContratsRefusMasse(p,salaire){
  if(contractRulesVersion()<2||S.franceMode||!CDWorldCareer.active(S))return '';
  const autres=club().players.filter(q=>q.id!==p.id&&dsContratsContinue(q));
  const suivante=dsContratsMasseSuivante(autres)+salaire;
- const actuelle=S.phase==='ended'?0:totalWages()-p.salary+salaire;
+ const actuelle=S.phase==='ended'?0:(typeof budgetMasse==='function'?budgetMasse(club()):totalWages())-p.salary+salaire;
  const masse=Math.max(actuelle,suivante),{limite,plafond}=dsContratsLimites();
  if(masse>plafond)return nativeProlongations.RAISONS.plafond;
  return masse>limite?nativeProlongations.RAISONS.budget:'';

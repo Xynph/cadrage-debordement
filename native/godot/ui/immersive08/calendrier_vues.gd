@@ -85,15 +85,7 @@ static func donnees(page: Control) -> Dictionary:
 			prochain = f
 			break
 	var dispo: Dictionary = Dispo.data(app.model)
-	var fenetres: Array = []
-	var brutes: Array = dispo.get("windows", []) if dispo.get("windows") is Array else []
-	for w: Dictionary in brutes:
-		var debut := str(w.get("from", ""))
-		var fin := str(w.get("through", ""))
-		if not Agenda.valid_date(debut) or not Agenda.valid_date(fin): continue
-		if not fenetres.is_empty() and debut <= Agenda.shift(str(fenetres[-1].fin), 1):
-			if fin > str(fenetres[-1].fin): fenetres[-1].fin = fin
-		else: fenetres.append({"debut": debut, "fin": fin, "nom": str(w.get("competitionName", ""))})
+	var fenetres: Array = Dispo.fenetres(dispo)
 	return {"today": today, "toutes": toutes, "datees": datees, "competitions": competitions, "prochain": prochain,
 		"planning": planning, "dispo": dispo, "fenetres": fenetres}
 

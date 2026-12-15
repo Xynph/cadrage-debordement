@@ -473,11 +473,7 @@ static func _relations(app: Control) -> Dictionary:
 
 ## Forme : moyenne des dernières notes de match (5 au plus), ou null.
 static func forme(app: Control, id: String) -> Variant:
-	var notes := NotesMatch.forme(NotesMatch.joueur(app.model, id))
-	if notes.is_empty(): return null
-	var total := 0.0
-	for v: Variant in notes: total += float(v)
-	return total / notes.size()
+	return NotesMatch.forme_moyenne(app.model, id)
 
 static func _valeur(app: Control, entree: Dictionary, cle: String, ctx: Dictionary) -> Variant:
 	var person: Dictionary = entree.person

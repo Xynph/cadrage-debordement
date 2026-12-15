@@ -612,7 +612,7 @@ function factory() {
    echanges: d.echanges.map(e => ({ ...e })), contre: d.contre ? { ...d.contre } : null,
    estimation: d.statut === 'ouvert' ? estimation(s, d) : null,
    plancher: plancher(d), clauseFinSaison: paysClub(s) === 'FR',
-   masse: { actuelle: Math.round(s.clubs[s.club].players.reduce((n, p) => n + p.salary, 0) + avantagesHebdo(s.clubs[s.club])), caisse: Math.round(s.clubs[s.club].cash) } };
+   masse: { actuelle: Math.round(typeof budgetMasse === 'function' ? budgetMasse(s.clubs[s.club]) : s.clubs[s.club].players.reduce((n, p) => n + p.salary, 0) + avantagesHebdo(s.clubs[s.club])), caisse: Math.round(s.clubs[s.club].cash) } };
  }
  function project() {
   const s = vm(); if (!actif(s)) return { available: false, dossiers: {} };

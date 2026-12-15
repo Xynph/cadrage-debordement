@@ -4,6 +4,7 @@ const World = preload("res://ui/world_view.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
+const Proj = preload("res://ui/immersive08/projection.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Link = preload("res://ui/entity_link.gd")
@@ -367,7 +368,7 @@ static func build(app: Control) -> Control:
 	for report: Dictionary in data.get("reports", []).slice(-8):
 		var ligne := _rangee(recruitment)
 		ligne.add_child(_lien(app, "player", report.playerId, _player(app, report.playerId), 20))
-		ligne.add_child(Pastilles.pastille("%s · S%d" % [G.season_label(report.season), int(report.week)], Pastilles.BLEU, "calendar", "", 17))
+		ligne.add_child(Pastilles.pastille("%s · S%d" % [G.season_label(report.season), Proj.semaine_affichee(report.week)], Pastilles.BLEU, "calendar", "", 17))
 		var note := str(report.get("grade")) if report.get("grade") != null else "—"
 		ligne.add_child(Pastilles.tuile(note, "note", Charte.IVOIRE, Charte.PANNEAU_2, 22, "ManagerRapportNote", true))
 	return page

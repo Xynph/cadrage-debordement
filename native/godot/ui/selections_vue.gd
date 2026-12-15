@@ -355,13 +355,11 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 	# Joueurs uniques convoqués (clubCallupCounts), jamais absentCount qui compte aussi la tournée d'été.
 	var appeles: int = donnees.compte
 	var today: String = donnees.today
-	var proche := {}
-	for w: Dictionary in donnees.windows:
-		if str(w.get("from", "")) > today and (proche.is_empty() or str(w.from) < str(proche.from)): proche = w
-	var valeur_fenetre := _jour_mois(str(proche.from)) if not proche.is_empty() else "—"
+	var proche: Dictionary = Availability.prochaine_fenetre(dispo, today)
+	var valeur_fenetre := _jour_mois(str(proche.debut)) if not proche.is_empty() else "—"
 	var delai := ""
 	if not proche.is_empty():
-		var jours := int(ceil(_jours(str(proche.from)) - _jours(today)))
+		var jours := int(ceil(_jours(str(proche.debut)) - _jours(today)))
 		delai = "demain" if jours <= 1 else "dans %d j" % jours if jours < 14 else "dans %d sem." % int(round(jours / 7.0))
 	var postes: Array = international.get("jobs", []) if international.get("jobs") is Array else []
 	var offres := 0
@@ -446,10 +444,8 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 		puce.add_child(_texte_ligne(str((g.joueurs as Array).size()), Charte.IVOIRE, 21))
 		pastilles.add_child(puce)
 	var today: String = donnees.today
-	var proche := {}
-	for w: Dictionary in donnees.windows:
-		if str(w.get("from", "")) > today and (proche.is_empty() or str(w.from) < str(proche.from)): proche = w
-	if not proche.is_empty(): pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.from)), _jour_mois(str(proche.get("through", "")))], PastillesClub.ORANGE, "hourglass", 18))
+	var proche: Dictionary = Availability.prochaine_fenetre(donnees.dispo, today)
+	if not proche.is_empty(): pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
 	if not vert:
 		var visages := C.h(6)
 		mots.add_child(_optionnel(visages, 6.0))

@@ -23,7 +23,7 @@ const KEY = "immersive08_finance_tab"
 const PAGE_KEY_PREFIX = "immersive08_finance_page_"
 const LEDGER_SELECTION_KEY := "immersive08_finance_ledger_selection"
 const WAGES_SCOPE_KEY = "immersive08_finance_wages_due"
-const TABS = [["summary","Synthèse"],["cash","Trésorerie"],["wages","Salaires"],["transfers","Transferts"],["budget","Budget"],["clubs","Classement"]]
+const TABS = [["summary","Synthèse"],["cash","Trésorerie"],["wages","Salaires"],["transfers","Transferts"],["budget","Budget"],["clubs","Rang financier"]]
 ## Mouvements par page du journal (onglet Trésorerie) ; les autres journaux gardent huit lignes.
 const LEDGER_PAGE := 12
 ## Zone de contenu sous les onglets chiffrés.

@@ -54,7 +54,7 @@ static func _jauges(model: Dictionary) -> Array:
 	var meta: Dictionary = model.get("meta", {})
 	if meta.get("trust") is float or meta.get("trust") is int:
 		var confiance := clampf(float(meta.trust), 0.0, 100.0)
-		sortie.append({"id": "OfficeSeasonTrust", "libelle": "CONFIANCE", "valeur": G.n(roundi(confiance)), "suffixe": "/ 100", "part": confiance / 100.0, "repere": -1.0,
+		sortie.append({"id": "OfficeSeasonTrust", "libelle": "CONSEIL", "valeur": G.n(roundi(confiance)), "suffixe": "/ 100", "part": confiance / 100.0, "repere": -1.0,
 			"couleur": Charte.CONFIANCE, "aide": "Confiance du conseil", "route": "Club"})
 	var strategie: Variant = model.get("clubLife", {}).get("clubStrategy", {})
 	var finance: Dictionary = strategie.get("finance", {}) if strategie is Dictionary and strategie.get("finance") is Dictionary else {}
@@ -76,7 +76,7 @@ static func _jauges(model: Dictionary) -> Array:
 			part = clampf(ratio, 0.0, 1.0)
 			couleur = Charte.GAIN if ratio <= .7 else Charte.INTENSIF if ratio <= 1.0 else Charte.PERTE
 			aide += " · revenus : " + G.euros(revenus)
-		sortie.append({"id": "OfficeSeasonPayroll", "libelle": "SALAIRES / SEM.", "valeur": _court(float(salaires)), "suffixe": "", "part": part, "repere": -1.0,
+		sortie.append({"id": "OfficeSeasonPayroll", "libelle": "SALAIRES ET COTISATIONS", "valeur": _court(float(salaires)), "suffixe": "", "part": part, "repere": -1.0,
 			"couleur": couleur, "aide": aide, "route": "Finances"})
 	return sortie
 

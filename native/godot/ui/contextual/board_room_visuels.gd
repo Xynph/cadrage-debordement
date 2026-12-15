@@ -221,7 +221,7 @@ static func colonne(espace: int = 12) -> VBoxContainer:
 static func contenu_confiance(confiance: Variant, board: Dictionary, priorites: Dictionary) -> Control:
 	var c := colonne(14)
 	var r := rangee(18)
-	r.add_child(anneau(confiance, "Confiance", Charte.CONFIANCE, "BoardWindowTrust", Callable(), 190.0))
+	r.add_child(anneau(confiance, "Conseil", Charte.CONFIANCE, "BoardWindowTrust", Callable(), 190.0))
 	var tuiles := GridContainer.new()
 	tuiles.columns = 2
 	tuiles.add_theme_constant_override("h_separation", 10)

@@ -30,6 +30,7 @@ static func build(app: Control) -> Control:
 	if not preparation.is_empty():
 		var next_date := str(preparation.get("nextDate", ""))
 		var weeks := int(preparation.get("weeksUntil", 0))
+		if preparation.get("daysUntil") != null: weeks = maxi(1, ceili(float(preparation.daysUntil) / 7.0))
 		var prep_id := str(meta.get("leagueId", ""))
 		var nodes := {"pacific":"PacificPreparationAdvance", "japan":"JapanPreparationAdvance", "champ":"ChampPreparationAdvance"}
 		var block := G.card(left, G.accent_ink(app.accent))

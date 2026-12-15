@@ -157,10 +157,10 @@ func conseil() -> void:
 	await stabiliser()
 	var finance: Dictionary = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {})
 	var salaires := salle.find_child("BoardFinance_weeklyWages", true, false) as Button
-	var tuile := " · ".join(textes(salaires))
+	var tuile := " · ".join(textes(salaires)).replace("\n", " ")
 	# La tuile du Conseil écrit le montant en forme courte et son libellé en capitales.
 	var versement: String = load("res://ui/contextual/board_room_visuels.gd").euros(finance.get("weeklyWages", 0))
-	verifier(versement in textes(salaires) and tuile.to_upper().contains("SALAIRES / SEM."), "Conseil · salaires versés par semaine : " + tuile)
+	verifier(versement in textes(salaires) and tuile.to_upper().contains("SALAIRES ET COTISATIONS"), "Conseil · salaires versés par semaine : " + tuile)
 	if salaires != null:
 		salaires.pressed.emit()
 		await stabiliser()
@@ -190,7 +190,7 @@ func club() -> void:
 	var valeur := lien.find_child("Valeur", true, false) as Label
 	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
 	var ligne := valeur.text if valeur != null else ""
-	verifier(ligne == G.euros(masse.charge_weekly) and textes(lien).has("Salaires / semaine"), "Club : charge versée par semaine · " + ligne)
+	verifier(ligne == G.euros(masse.charge_weekly) and textes(lien).has("Salaires et cotisations"), "Club : charge versée par semaine · " + ligne)
 
 func recrutement() -> void:
 	app.management_ui.market.immersive_tab = 1

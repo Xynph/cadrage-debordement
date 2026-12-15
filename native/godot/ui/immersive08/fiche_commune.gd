@@ -119,7 +119,7 @@ static func libelle_liste(app: Control, source: String) -> String:
 static func statut_feuille(player: Dictionary, source: String) -> String:
 	if source == "adverse": return str(player.get("club", ""))
 	if source == "pret": return "Prêté · " + str(player.get("club", ""))
-	if source == "academy": return "Espoir · " + ("U18" if int(player.get("age", 99)) <= 18 else "U21")
+	if source == "academy": return "Espoir · " + ("U18" if int(player.get("age", 99)) <= 17 else "U21")  # coupure du moteur : 17 ans et moins
 	if source != "squad": return ""
 	var numero: Variant = player.get("shirtNumber")
 	if not (numero is int or numero is float): return "hors groupe"

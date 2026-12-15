@@ -84,6 +84,18 @@ static func payroll(model: Dictionary) -> Dictionary:
 	for player: Dictionary in model.get("squad", []): total += float(player.get("salary", 0))
 	return {"players_weekly": total, "paid_weekly": total, "charge_weekly": total, "weeks": 0, "contributions": 0.0}
 
+## Joueurs aptes : sous contrat et sans blessure, suspension ni départ en sélection (une seule définition : Effectif « Aptes »,
+## Direction « Joueurs disponibles »).
+## Semaine affichée au joueur (la semaine du moteur commence à 0) : une seule règle pour tous les écrans.
+static func semaine_affichee(semaine_moteur: Variant) -> int:
+	return int(semaine_moteur) + 1
+
+static func aptes(model: Dictionary) -> int:
+	var total := 0
+	for player: Variant in model.get("squad", []):
+		if player is Dictionary and U.indisponibilite(player).is_empty(): total += 1
+	return total
+
 ## Échéances de contrat : fin de saison (contractEnd <= saison) et horizon (jusqu'à la fin de la saison suivante).
 static func contract_counts(model: Dictionary) -> Dictionary:
 	var season := int(model.get("meta", {}).get("season", 1))
@@ -154,7 +166,7 @@ static func group(model: Dictionary) -> Dictionary:
 			rating += float(level.min)
 			rated += 1
 		if not U.watch_reason(player).is_empty(): watched += 1
-	return {"total":squad.size(), "available":squad.size()-injured, "injured":injured, "condition":roundi(condition/maxi(1,squad.size())), "rating":roundi(rating/squad.size()) if not squad.is_empty() and rated == squad.size() else "—", "watched":watched}
+	return {"total":squad.size(), "available":aptes(model), "injured":injured, "condition":roundi(condition/maxi(1,squad.size())), "rating":roundi(rating/squad.size()) if not squad.is_empty() and rated == squad.size() else "—", "watched":watched}
 
 static func contracts(model: Dictionary) -> Array:
 	var result: Array = []

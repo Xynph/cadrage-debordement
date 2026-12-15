@@ -71,7 +71,7 @@ func _filters(group: String) -> void:
 	_picker(Rect2(droite, 204, 280, 38), "AcademyImmersivePosition", "Poste", positions, state.get("position", ""), func(value): _set_filter("position", value))
 	var puces_groupe: Array = []
 	for cle: String in ["professional", "academy", "u18", "u21"]:
-		var effectif: int = professionals.size() if cle == "professional" else roster.size() if cle == "academy" else roster.filter(func(p: Dictionary): return int(p.get("age", 0)) <= 18 if cle == "u18" else (int(p.get("age", 0)) > 18 and int(p.get("age", 0)) <= 21)).size()
+		var effectif: int = professionals.size() if cle == "professional" else roster.size() if cle == "academy" else roster.filter(func(p: Dictionary): return (int(p.get("age", 0)) <= AGE_MAX_U18) == (cle == "u18")).size()
 		var court: String = {"u21":"U21", "u18":"U18", "academy":"Tous", "professional":"Jeunes pros"}[cle]
 		puces_groupe.append([cle, "%s  %d" % [court, effectif]])
 	droite -= 16

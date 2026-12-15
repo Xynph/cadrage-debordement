@@ -211,7 +211,7 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	etiquette.name = "OfficeXvNom" + numero
 	_t(card, nx, ny + asc(19, 800), nom, 19, Charte.IVOIRE_2 if etat == "blesse" else Charte.IVOIRE, 800, nom_w - 14.0, HORIZONTAL_ALIGNMENT_CENTER)
 	# Sans note de saison (aucun match joué) : la condition seule, jamais un tiret qui se lirait « - 100 % ».
-	var note: Variant = note_saison(app.model, str(p.get("id", ""))) if not p.is_empty() else null
+	var note: Variant = note_forme(app.model, str(p.get("id", ""))) if not p.is_empty() else null
 	var sous := absence(p) if etat == "blesse" else ((texte_note(note) + "  " if note != null else "") + condition(p) if not p.is_empty() else "")
 	if not sous.is_empty() and avec_sous:
 		var sw := lw(sous, 15, 700) + 10.0
@@ -259,7 +259,7 @@ static func _remplacant(card: Panel, app: Control, r: Rect2, place: Dictionary) 
 		_ligne(card, r, func(): ouvrir_joueur(app, str(p.id)), "OfficeXvBanc" + numero, "Fiche de " + nom.capitalize())
 	var etat := etat_joueur(p)
 	var base := r.position.y + (r.size.y - lh(18)) / 2.0 + asc(18)
-	var droite_txt := absence(p) if etat == "blesse" else texte_note(note_saison(app.model, str(p.get("id", "")))) if not p.is_empty() else ""
+	var droite_txt := absence(p) if etat == "blesse" else texte_note(note_forme(app.model, str(p.get("id", "")))) if not p.is_empty() else ""
 	var dw := lw(droite_txt, 17) + 4.0 if not droite_txt.is_empty() else 0.0
 	var nw := lw(numero, 18, 800) + 8.0
 	_t(card, r.position.x + 8.0, base, numero, 18, Charte.IVOIRE_3, 800, nw)

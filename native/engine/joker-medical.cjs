@@ -129,7 +129,7 @@ function factory(){
  }
 
  // ------------------------------------------------------------------ règles d'un candidat
- const masseCompteur=s=>{const hors=horsPlafondHebdo(s.club);return (s.clubs[s.club].players.reduce((n,p)=>n+p.salary,0)-hors)*52;};
+ const masseCompteur=s=>{const hors=horsPlafondHebdo(s.club);return ((typeof budgetMasse==='function'?budgetMasse(s.clubs[s.club]):s.clubs[s.club].players.reduce((n,p)=>n+p.salary,0))-hors)*52;};
  const plafondClub=s=>typeof budgetPlafondAnnuel==='function'?budgetPlafondAnnuel(s.clubs[s.club]):null;
  // Salaire hebdomadaire du joker hors plafond encore au club.
  function horsPlafondHebdo(clubId){

@@ -281,12 +281,14 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   const vacantNumber=CDNationaleReducedBench?.vacancy(S);
   if(vacantNumber)m.selection.reducedBench={size:22,vacantNumber};
   if(m.live&&S.live?.nationaleReducedBench)m.live.nominationSize=22;
-  if(edition.version>=2&&m.meta.leagueId==='srp'&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.pacificPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round};}
-  if(edition.version>=3&&['jlo-d1','jlo-d2'].includes(m.meta.leagueId)&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.japanPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round};}
+  // Jours avant la prochaine rencontre (dates du calendrier, comme « Dans N j » de la barre du haut) : l'indice de semaine du moteur, lui, ne suit pas les jours de présaison ; `weeksUntil` reste le nombre de semaines à faire avancer.
+  const joursJusqua=date=>{const j=Math.round((Date.parse(String(date).slice(0,10)+'T12:00:00Z')-Date.parse(String(m.meta.calendarToday||'').slice(0,10)+'T12:00:00Z'))/86400000);return Number.isFinite(j)&&j>=0?j:null;};
+  if(edition.version>=2&&m.meta.leagueId==='srp'&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.pacificPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round,daysUntil:joursJusqua(upcoming.date)};}
+  if(edition.version>=3&&['jlo-d1','jlo-d2'].includes(m.meta.leagueId)&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.japanPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round,daysUntil:joursJusqua(upcoming.date)};}
   if(edition.version>=4){m.meta.competitionRules+=' · Division fédérale';m.nationalePromotion=copy(S.worldMode.nationale);const cards=f?CDWorldNationaleCards.project(S,{...f,season:years[0]},[...S.lineup,...S.reserves]):null;if(cards)m.selection.nationaleQualification=cards;}
   if(edition.version===5){
    m.meta.competitionRules+=' · Accession anglaise';m.champBoundary=copy(S.worldMode.champ);
-   if(m.meta.leagueId==='champ'&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.champPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round};}
+   if(m.meta.leagueId==='champ'&&!m.next&&!confirmedResult){const upcoming=m.calendar.find(x=>!x.played&&x.week>S.round);if(upcoming)m.meta.champPreparation={nextWeek:upcoming.week,nextDate:upcoming.date,weeksUntil:upcoming.week-S.round,daysUntil:joursJusqua(upcoming.date)};}
   }
   m.archives={limit:15,seasons:S.worldMode.yearbook.map(y=>({...copy(y),champions:Object.entries(y.champions).map(([leagueId,clubId])=>({leagueId,clubId}))}))};m.finance.notice='La saison couvre '+W.sizing(S).rounds+' semaines de gestion.';
   if(S.worldMode.annualResults)m.archives.annualResults=copy(S.worldMode.annualResults);

@@ -183,7 +183,7 @@ func run() -> void:
 	await settle()
 	var ligne_salaires := app.find_child("ClubWagesLink", true, false) as Control
 	var charge := ligne_salaires.find_child("Valeur", true, false) as Label if ligne_salaires != null else null
-	check(charge != null and charge.text == G.euros(payroll.charge_weekly) and texts(ligne_salaires).contains("Salaires / semaine"), "Club : « Salaires / semaine » = " + G.euros(payroll.charge_weekly))
+	check(charge != null and charge.text == G.euros(payroll.charge_weekly) and texts(ligne_salaires).contains("Salaires et cotisations"), "Club : « Salaires et cotisations » = " + G.euros(payroll.charge_weekly))
 	await capture("club")
 	# Finances
 	app.management_ui["immersive08_finance_tab"] = "summary"
