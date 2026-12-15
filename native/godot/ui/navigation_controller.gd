@@ -852,6 +852,9 @@ func open_entity(target: Dictionary, source_window: Window = null) -> bool:
 	if kind in ["player", "squad", "market", "academy", "selection", "staff", "pret"]:
 		if str(target.get("retour", "")) == "mentorat": app.management_ui.retour_mentorat = id
 		else: app.management_ui.erase("retour_mentorat")
+		# Fiche ouverte depuis le Suivi : son retour (lien et Échap) y ramène, quel que soit le joueur (à nous, du marché).
+		if str(target.get("retour", "")) == "suivi": app.management_ui.retour_suivi = id
+		else: app.management_ui.erase("retour_suivi")
 	var destination := ""
 	var opened := true
 	match kind:

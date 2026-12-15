@@ -66,6 +66,7 @@ static func forget_subpages(m: Control, target: String) -> void:
 	# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
 	m.management_ui.erase("club_page")
 	m.management_ui.erase("retour_mentorat")
+	m.management_ui.erase("retour_suivi")
 	m.management_ui.erase("charge_joueur")
 	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
 	m.management_ui.erase("avant_page")

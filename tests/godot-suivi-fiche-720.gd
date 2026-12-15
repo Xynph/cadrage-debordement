@@ -10,8 +10,8 @@ var echecs: Array[String] = []
 var controles := 0
 var mesures := {}
 ## Contrôles qui dépendent de player_canvas.gd (PR #1861) : fiche d'un joueur à nous, retour au Suivi, libellés coupés.
-## À activer (CD_SUIVI720_APRES_1861=1) une fois #1861 fusionnée et le fichier repris.
-var apres_1861 := OS.get_environment("CD_SUIVI720_APRES_1861") == "1"
+## Actifs depuis #1861 (CD_SUIVI720_APRES_1861=0 les coupe, pour comparer avec l'ancien état).
+var apres_1861 := OS.get_environment("CD_SUIVI720_APRES_1861") != "0"
 
 func _initialize() -> void: call_deferred("executer")
 
@@ -97,6 +97,7 @@ func revenir(cle: String, id: String, qui: String, geste: String) -> void:
 	else:
 		var retour := app.root_content.find_child("PlayerBackToSquad", true, false) as Button
 		if retour == null: retour = app.root_content.find_child("RecrutementRetour", true, false) as Button
+		if retour != null and retour.name == "PlayerBackToSquad": verifier(retour.text.contains("Suivi"), "%s : le retour de la fiche %s dit « %s » au lieu de « Retour au Suivi »" % [cle, qui, retour.text])
 		verifier(retour != null, "%s : bouton Retour de la fiche %s" % [cle, qui])
 		if retour != null: retour.pressed.emit()
 	await poser(25)

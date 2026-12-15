@@ -202,11 +202,16 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 
 static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var mentorat := str(app.management_ui.get("retour_mentorat","")) == str(player.get("id",""))
-	var libelle: String = "Retour au Mentorat" if mentorat else Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
+	# Ouverte depuis le Suivi (joueur à nous ou du marché) : le retour y ramène.
+	var du_suivi := not mentorat and str(app.management_ui.get("retour_suivi","")) == str(player.get("id",""))
+	var libelle: String = "Retour au Mentorat" if mentorat else "Retour au Suivi" if du_suivi else Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
 	var x := barre_retour(page,libelle,func():
 		app.set_meta("immersive08_full_player",false)
 		app.management_ui.erase("fiche_joueur")
-		if mentorat:
+		if du_suivi:
+			app.management_ui.erase("retour_suivi")
+			app._navigate("Suivi")
+		elif mentorat:
 			app.management_ui.erase("retour_mentorat")
 			load("res://ui/immersive08/club_pages.gd").ouvrir(app,"mentorat")
 		else: app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
@@ -362,6 +367,9 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		for etat in ["font_color","font_focus_color"]: lien.add_theme_color_override(etat,Pastilles.BLEU)
 		lien.add_theme_color_override("font_hover_color",Charte.IVOIRE)
 		var plat := C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0)
+		# Marge de 3 px de chaque côté : le nom de l'agent ne touche plus le bord du bouton (jamais rogné).
+		plat.content_margin_left = 3.0
+		plat.content_margin_right = 3.0
 		for etat in ["normal","hover","pressed","focus"]: lien.add_theme_stylebox_override(etat,plat)
 		var ag := str(agent.get("id",""))
 		var pid := str(player.get("id",""))
@@ -644,8 +652,8 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 		for i in liste.size():
 			var entree: Array = liste[i]
 			var y := 124.0 + i * 30
-			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,200,HORIZONTAL_ALIGNMENT_LEFT,true)
-			D.bar(card,Rect2(x+214,y-10,90,5),float(entree[2]),Charte.IVOIRE_2)
+			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,212,HORIZONTAL_ALIGNMENT_LEFT,true)
+			D.bar(card,Rect2(x+224,y-10,82,5),float(entree[2]),Charte.IVOIRE_2)
 			# Qualité encore en fourchette (option de carrière) : la fourchette, jamais la valeur exacte.
 			var plage: Variant = fourchettes.get(entree[0])
 			var texte_valeur := "%d-%d" % [int(plage.min), int(plage.max)] if plage is Dictionary else PlayerAttributes.caption(entree[2])
