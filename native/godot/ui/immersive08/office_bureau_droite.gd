@@ -430,7 +430,7 @@ static func lignes_club(app: Control) -> Array:
 	var fins := P.contracts_ending(model).size()
 	sortie.append(["Fins de contrat", G.n(fins), ORANGE if fins > 0 else Charte.IVOIRE, func(): Office.open_roster_contracts(app), "OfficeClubContrats"])
 	var meta: Dictionary = model.get("meta", {})
-	if _num(meta.get("trust")): sortie.append(["Direction", "confiance %d" % roundi(float(meta.trust)), Charte.CONFIANCE, func(): app._navigate("Club"), "OfficeClubDirection"])
+	if _num(meta.get("trust")): sortie.append(["Direction", "conseil %d" % roundi(float(meta.trust)), Charte.CONFIANCE, func(): app._navigate("Club"), "OfficeClubDirection"])
 	if _num(meta.get("morale")): sortie.append(["Vestiaire", "moral %d" % roundi(float(meta.morale)), Charte.MORAL, func(): app._navigate("Vestiaire"), "OfficeClubVestiaire"])
 	var jeunes: Variant = model.get("clubLife", {}).get("youthDevelopment") if model.get("clubLife") is Dictionary else null
 	# Les jeunes du centre (U18 + U21) : la liste de la Formation, pas le suivi qui compte aussi les jeunes professionnels.

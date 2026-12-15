@@ -151,6 +151,8 @@ func run() -> void:
 	await ouvrir("Stratégie")
 	var direction := app.find_child("DirectionLien_Disponibles", true, false) as Control
 	check(direction != null and tout(direction).begins_with(str(aptes)), "Direction : Joueurs disponibles = %d (%s)" % [aptes, tout(direction).replace("\n", " | ") if direction != null else "absent"])
+	var plan := tout(app).to_upper()
+	check(plan.contains("SAISON ACTUELLE · S%d / " % semaine), "Club > Direction (projet sportif) : « Saison actuelle · S%d / … » comme les autres écrans" % semaine)
 	await capture("direction")
 	var Salle: GDScript = load("res://ui/contextual/board_room_view.gd")
 	var salle: Control = Salle.new()

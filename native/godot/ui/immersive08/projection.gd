@@ -86,6 +86,10 @@ static func payroll(model: Dictionary) -> Dictionary:
 
 ## Joueurs aptes : sous contrat et sans blessure, suspension ni départ en sélection (une seule définition : Effectif « Aptes »,
 ## Direction « Joueurs disponibles »).
+## Semaine affichée au joueur (la semaine du moteur commence à 0) : une seule règle pour tous les écrans.
+static func semaine_affichee(semaine_moteur: Variant) -> int:
+	return int(semaine_moteur) + 1
+
 static func aptes(model: Dictionary) -> int:
 	var total := 0
 	for player: Variant in model.get("squad", []):

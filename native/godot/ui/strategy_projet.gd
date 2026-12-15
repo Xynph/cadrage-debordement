@@ -235,7 +235,7 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 	var colonnes: Array = [["Objectif", 0], ["Importance", L_IMPORTANCE]]
 	for saison: Dictionary in plan:
 		if saison.get("current", false):
-			colonnes.append(["Saison actuelle · S%d / %d" % [maxi(1, int(data.context.week)), int(data.finance.weeksPerSeason)], L_ACTUELLE])
+			colonnes.append(["Saison actuelle · S%d / %d" % [maxi(1, Proj.semaine_affichee(data.context.week)), int(data.finance.weeksPerSeason)], L_ACTUELLE])
 		else:
 			colonnes.append([G.season_label(saison.season), L_SAISON])
 	var tete := Lignes.entete(colonnes)
@@ -467,7 +467,7 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	var bas := C.h(10)
 	bloc.add_child(bas)
 	bas.add_child(_etiquette("Échéance", Charte.IVOIRE_3, L_TETE))
-	var regle := Regle.new(semaines, semaine)
+	var regle := Regle.new(semaines, Proj.semaine_affichee(semaine))
 	regle.name = "BoardObjectiveRuler"
 	bas.add_child(regle)
 	for valeur: int in echeances:
