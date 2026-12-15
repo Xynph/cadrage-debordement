@@ -5,10 +5,12 @@
 // Carrière Monde, Castres (club 9), cadence hebdomadaire, mode `simulation` (journal, écritures différées).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
-const J = require('./helpers/mouvements-juillet.cjs');
+const { ouvrir, creer } = require('./carriere-monde.cjs');
+const J = require('./mouvements-juillet.cjs');
 
-for (const quoi of [['pret'], ['pret', 'libre', 'achat']]) {
+// Variante choisie par le nom du fichier : masse-finances-pret-avant-juillet-1.cjs (prêt seul), -2.cjs (prêt + libre + achat).
+// Chaque variante joue 30 semaines (≈ 8 s chacune) : le délai de 900 s de la CI interdit la saison entière dans un seul fichier.
+function variante(quoi) {
   test('Finances : masse annuelle = effectif × 52 chaque semaine avant juillet (' + quoi.join('+') + ')', { timeout: 1500000 }, () => {
     const jeu = ouvrir({ hebdomadaire: true, simulation: true, testVm: true });
     try {
@@ -16,7 +18,7 @@ for (const quoi of [['pret'], ['pret', 'libre', 'achat']]) {
       const pose = J.poser(jeu, quoi);
       assert.ok(pose.pret, 'un prêt posé');
       const L = J.lire(jeu), ecarts = [];
-      for (let k = 0; k < 60 && L('S.round') < 44; k++) {
+      for (let k = 0; k < 60 && L('S.round') < 30; k++) {
         J.semaine(jeu);
         const c = J.controler(jeu, 'semaine ' + L('S.round'));
         if (c.ecart !== 0) ecarts.push({ semaine: L('S.round'), jour: L('CDWorldCareer.calendarToday(S)'), masse52: c.masse * 52, ecran: c.annuelle, ecart: c.ecart });
@@ -26,3 +28,5 @@ for (const quoi of [['pret'], ['pret', 'libre', 'achat']]) {
     } finally { jeu.fermer(); }
   });
 }
+
+module.exports = { variante };

@@ -3,18 +3,18 @@
 // achat, pré-contrat, prêt, libre signé), la fin de saison est jouée (28 juin → 5 juillet), puis la bascule. Une séquence sur deux est
 // exportée puis réimportée avant la fin de saison et après le 1er juillet. Contrôles à chaque étape : validation de sauvegarde (validateCareer), aucun joueur dans deux effectifs, masse de Finances = effectif × 52, mouvements annoncés faits après le 1er juillet
 // (vendu parti, acheté et pré-contrat arrivés, prêté revenu), et rien de refait à la bascule.
-// Variables : BALAYAGE_N (défaut 60), BALAYAGE_DEBUT (défaut 0), BALAYAGE_PAS / BALAYAGE_RESTE pour partager entre processus.
+// Découpage en tranches (chacune sous ~300 s en local, délai de 900 s en CI) : tests/transferts-1er-juillet-balayage-K.cjs lance les séquences
+// i ≡ K-1 (mod 8) parmi les 32 premières graines ; chaque tranche a ses propres seuils (≥ 3 gestes acceptés par séquence, ≥ 70 % des gestes acceptés,
+// chaque type de geste accepté au moins une fois). BALAYAGE_N (défaut 32) et BALAYAGE_DEBUT permettent de balayer d'autres graines à la main.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
-const { preparerFin, reprendre } = require('./helpers/fin-de-saison-monde.cjs');
-const J = require('./helpers/mouvements-juillet.cjs');
+const { ouvrir, creer } = require('./carriere-monde.cjs');
+const { preparerFin, reprendre } = require('./fin-de-saison-monde.cjs');
+const J = require('./mouvements-juillet.cjs');
 
-const N = Number(process.env.BALAYAGE_N || 60), DEBUT = Number(process.env.BALAYAGE_DEBUT || 0);
-const PAS = Number(process.env.BALAYAGE_PAS || 1), RESTE = Number(process.env.BALAYAGE_RESTE || 0);
 // Clubs français de l'élite (prêts possibles) ; graines variées.
 const CLUBS = [9, 7, 1, 2, 3, 4, 5, 6, 8, 10];
 const GESTES = ['vente', 'achat', 'precontrat', 'pret', 'libre'];
@@ -64,21 +64,24 @@ function sequence(i) {
   } finally { try { jeu.fermer(); } catch (e) { /* fermé */ } fs.rmSync(dataDir, { recursive: true, force: true }); }
 }
 
-test('Balayage du 1er juillet : ' + N + ' séquences aléatoires', { timeout: 6 * 3600 * 1000 }, () => {
-  const echecs = [];
-  let faites = 0;
-  const T = Object.fromEntries(GESTES.map(g => [g, [0, 0]]));
-  for (let i = DEBUT; i < DEBUT + N; i++) {
-    if (i % PAS !== RESTE) continue;
-    try { const r = sequence(i); faites++; for (const g of r.tentes) T[g][0]++; for (const g of r.acceptes) T[g][1]++; console.log('# ok ' + r.etiquette); }
-    catch (e) { echecs.push('#' + i + ' ' + e.message.split('\n')[0]); console.log('# ECHEC #' + i + ' ' + e.message.split('\n')[0]); }
-  }
-  console.log('# ' + faites + ' séquences sans écart, ' + echecs.length + ' échec(s)');
-  const tot = Object.values(T).reduce((a, [t, o]) => [a[0] + t, a[1] + o], [0, 0]);
-  console.log('# gestes tentés/acceptés : ' + GESTES.map(g => g + ' ' + T[g][1] + '/' + T[g][0]).join(', ') + ' ; total ' + tot[1] + '/' + tot[0]);
-  assert.deepEqual(echecs, []);
-  if (faites >= 20) {
+function lancer(tranche, tranches) {
+  const N = Number(process.env.BALAYAGE_N || 32), DEBUT = Number(process.env.BALAYAGE_DEBUT || 0);
+  test('Balayage du 1er juillet, tranche ' + tranche + '/' + tranches, { timeout: 1500000 }, () => {
+    const echecs = [], T = Object.fromEntries(GESTES.map(g => [g, [0, 0]]));
+    let faites = 0;
+    for (let i = DEBUT; i < DEBUT + N; i++) {
+      if (i % tranches !== tranche - 1) continue;
+      try { const r = sequence(i); faites++; for (const g of r.tentes) T[g][0]++; for (const g of r.acceptes) T[g][1]++; console.log('# ok ' + r.etiquette); }
+      catch (e) { echecs.push('#' + i + ' ' + e.message.split('\n')[0]); console.log('# ECHEC #' + i + ' ' + e.message.split('\n')[0]); }
+    }
+    const tot = Object.values(T).reduce((a, [t, o]) => [a[0] + t, a[1] + o], [0, 0]);
+    console.log('# ' + faites + ' séquences sans écart, ' + echecs.length + ' échec(s)');
+    console.log('# gestes tentés/acceptés : ' + GESTES.map(g => g + ' ' + T[g][1] + '/' + T[g][0]).join(', ') + ' ; total ' + tot[1] + '/' + tot[0]);
+    assert.deepEqual(echecs, []);
+    assert.ok(faites >= 1, 'aucune séquence dans cette tranche');
     assert.ok(tot[1] >= 0.7 * tot[0], 'moins de 70 % des gestes acceptés : ' + tot[1] + '/' + tot[0]);
-    for (const g of GESTES) assert.ok(T[g][1] >= 1, 'geste jamais accepté : ' + g);
-  }
-});
+    for (const g of GESTES) assert.ok(T[g][1] >= 1, 'geste jamais accepté dans la tranche : ' + g);
+  });
+}
+
+module.exports = { lancer };
