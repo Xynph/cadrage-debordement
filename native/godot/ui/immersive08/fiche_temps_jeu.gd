@@ -139,6 +139,15 @@ static func contrat(card: Panel, app: Control, player: Dictionary, largeur: floa
 	offre.disabled = not _prolongation_disponible(app, player)
 	if renewal.has("reason"): offre.tooltip_text = str(renewal.reason)
 
+## « 2 à 3 saisons » ; une seule durée possible : « 3 saisons » ; contrat encore trop long (minimum au-dessus du maximum) : « — ».
+static func _duree_possible(renewal: Dictionary) -> String:
+	if not renewal.has("maxYears"): return "—"
+	var mini := int(renewal.get("minYears", 1))
+	var maxi := int(renewal.get("maxYears", 3))
+	if maxi < mini or maxi < 1: return "—"
+	if maxi == mini: return "%s saison%s" % [G.n(maxi), "s" if maxi > 1 else ""]
+	return "%s à %s saisons" % [G.n(mini), G.n(maxi)]
+
 static func primes(card: Panel, app: Control, player: Dictionary, largeur: float, pas: float, y0: float) -> void:
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	var role := role_de(player)
@@ -150,7 +159,7 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 		["Temps de jeu promis", Role.libelle(role) + " · " + str(EXIGENCES.get(role, "—")), Role.couleur(role), "temps"],
 		["Prime de prolongation", G.euros(renewal.get("fee")) if renewal.has("fee") else "—", Pieces.TURQUOISE, "prolonger"],
 		["Salaire demandé", (G.salary(demande) + ("  ▲" if ecart > 0 else "  ▼" if ecart < 0 else "")) if demande != null else "—", Pieces.ROUGE if ecart > 0 else Pieces.VERT, "prolonger"],
-		["Durée possible", ("%s à %s saisons" % [G.n(renewal.get("minYears", 1)), G.n(renewal.get("maxYears", 3))]) if renewal.has("maxYears") else "—", Pieces.VIOLET, "prolonger"],
+		["Durée possible", _duree_possible(renewal), Pieces.VIOLET, "prolonger"],
 		["Prolongation", "Ouverte" if bool(renewal.get("available", false)) else "Fermée", Pieces.VERT if bool(renewal.get("available", false)) else Pieces.ROUGE, "prolonger"],
 		["Marché", vente if not vente.is_empty() else "Non proposé", Pieces.ORANGE if not vente.is_empty() else Charte.GRIS_VERT, ""],
 	]
