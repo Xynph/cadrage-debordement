@@ -128,7 +128,7 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 	var moral: Variant = app.model.meta.get("morale")
 	var chiffres := [
 		["ClubMorale", "Moral", G.n(moral) if moral != null else "—", "", Pastilles.BLEU, Rect2(18, 62, 96, 96)],
-		["ClubAvailable", "Disponibles", str(squad.size() - absents.size()), "/ %d" % squad.size(), Pastilles.VERT, Rect2(118, 62, 140, 96)]]
+		["ClubAvailable", "Disponibles", str(P.aptes(app.model)), "/ %d" % squad.size(), Pastilles.VERT, Rect2(118, 62, 140, 96)]]
 	for chiffre: Array in chiffres:
 		var zone: Rect2 = chiffre[5]
 		var bouton := _rangee(panneau, zone, str(chiffre[0]), "%s · %s %s · vestiaire" % [chiffre[1], chiffre[2], chiffre[3]], vers_vestiaire)

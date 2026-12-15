@@ -362,7 +362,7 @@ func _haut() -> void:
 		o.texte(toile, libelle, BARLOW_GRAS, taille, Charte.ENCRE if cur else Charte.GAIN if fait else Charte.IVOIRE_3, tx, 29 + (h - o.hauteur(BARLOW_GRAS, taille)) * 0.5)
 		x += w + 6.0
 	var s := D.semaine(model)
-	var sem := "S%d / S%d" % [s, D.fin_saison(model)] if s > 0 else "Présaison"
+	var sem := "S%d / S%d" % [s + 1, D.fin_saison(model)] if s > 0 else "Présaison"  # même numéro de semaine que partout : semaine du moteur + 1
 	var ts := _t(18, 22)
 	var ws := 46.0 + o.largeur(sem, BARLOW_GRAS, ts)
 	o.aplat(toile, 1890 - ws, 30, ws, 34, Color(Charte.CREME, 0.08), 999)
@@ -401,7 +401,7 @@ func _anneau(x: float, valeur: Variant, couleur: Color, libelle: String, icone: 
 	o.texte(zone, libelle.to_upper(), BARLOW, tl, couleur, 87 - wl * 0.5 + 26, 150)
 
 func _anneaux() -> void:
-	_anneau(60, model.get("meta", {}).get("trust"), Charte.CONFIANCE, "Confiance", "shield", "BoardRoomTrust", _fenetre_confiance)
+	_anneau(60, model.get("meta", {}).get("trust"), Charte.CONFIANCE, "Conseil", "shield", "BoardRoomTrust", _fenetre_confiance)
 	_anneau(1726, _board().get("organizationScore"), Charte.REPOS, "Organisation", "target", "BoardRoomOrganization", _fenetre_organisation)
 
 class Humeur extends Control:
@@ -502,7 +502,7 @@ func _moyens(y0: float, h: float) -> void:
 	_titre_panneau(50, y0 + 18, "Les moyens", "money")
 	var f := _finance()
 	var lignes := [["cash", "money", Charte.GAIN, "Trésorerie", D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
-		["weeklyWages", "people", Charte.INTENSIF, "Salaires / sem.", D.keur(f.get("weeklyWages")), Charte.INTENSIF],
+		["weeklyWages", "people", Charte.INTENSIF, "Salaires et cotisations", D.keur(f.get("weeklyWages")), Charte.INTENSIF],
 		["weeklyIncome", "arrow", Charte.REPOS, "Revenus / sem.", "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
 		["weeklyCosts", "warning", Charte.PERTE, "Coûts / sem.", "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
 		["baseForecast", "flag", Charte.MORAL, "Fin de saison", D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
@@ -513,7 +513,15 @@ func _moyens(y0: float, h: float) -> void:
 		var z := _bouton(o.zone(toile, 40, y + 2, 310, pas - 4, _fenetre_moyens, "BoardFinance_" + str(l[0]), 12), true)
 		z.tooltip_text = str(l[3])
 		_case(z, str(l[1]), l[2], 10, (pas - 4 - 46) * 0.5, 46)
-		o.texte(z, str(l[3]).to_upper(), BARLOW_GRAS, _t(16, 19), Charte.IVOIRE_2, 68, (pas - 4 - o.hauteur(BARLOW_GRAS, _t(16, 19))) * 0.5, 120)
+		var tl := _t(16, 19)
+		var etiquette := o.texte(z, str(l[3]).to_upper(), BARLOW_GRAS, tl, Charte.IVOIRE_2, 68, 0)
+		# Libellé long (« Salaires et cotisations ») : deux lignes plutôt qu'une police réduite ou coupée.
+		if o.largeur(str(l[3]).to_upper(), BARLOW_GRAS, tl) > 112.0:
+			etiquette.text = etiquette.text.replace(" ET ", " ET\n")
+			etiquette.size = Vector2(o.pf(112), etiquette.size.y * 2.0)
+			etiquette.position.y = (o.pf(pas - 4) - etiquette.size.y) * 0.5
+		else:
+			etiquette.position.y = (o.pf(pas - 4) - etiquette.size.y) * 0.5
 		o.texte(z, str(l[4]), BARLOW, 32, l[5], 168, (pas - 4 - o.hauteur(BARLOW, 32)) * 0.5, 132, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += pas
 

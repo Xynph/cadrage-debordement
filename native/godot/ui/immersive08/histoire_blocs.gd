@@ -241,7 +241,7 @@ static func _objectif(app: Control, carte: Control) -> void:
 	var debut := COACH_W - 16 - jauge
 	D.rect(carte, Rect2(debut, 185, jauge, 9), Charte.PANNEAU_3, 999)
 	if confiance != null: D.rect(carte, Rect2(debut, 185, jauge * clampf(float(confiance) / 100.0, 0.0, 1.0), 9), V.OR, 999)
-	var legende := "CONFIANCE" if confiance != null else "CONFIANCE —"
+	var legende := "CONSEIL" if confiance != null else "CONSEIL —"
 	var place := debut - x - 8
 	var etiquette := V.ecrire(carte, debut - 8, 196, legende, V.taille_pour(legende, 19, place, 700, 16), Charte.IVOIRE_3, 700, maxf(10, place), HORIZONTAL_ALIGNMENT_RIGHT)
 	etiquette.name = "ClubHistoryTrust"

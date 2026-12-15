@@ -237,7 +237,7 @@ static func _diagnostic(app: Control, p: Panel, data: Dictionary, faits: Array[b
 	var x := MARGE + _large(titre, 36, C.EXTRA_BOLD) + 40.0
 	for anneau: Array in [[float(d.mean), "Condition", Charte.CONDITION, "Condition", "Effectif › Condition", vers_condition.bind(app, "Tous")],
 			[float(d.morale), "Moral", Charte.MORAL, "Moral", "Vestiaire", func(): app._navigate("Vestiaire")],
-			[float(d.trust), "Confiance", Charte.CONFIANCE, "Confiance", "Club › Direction", vers_direction.bind(app)]]:
+			[float(d.trust), "Conseil", Charte.CONFIANCE, "Conseil", "Club › Direction", vers_direction.bind(app)]]:
 		var a := Anneau.new()
 		a.valeur = anneau[0]
 		a.mot = anneau[1]

@@ -13,7 +13,7 @@ func _heading() -> void:
 	Kit.texte(self, 0, 78, phrase, Charte.IVOIRE_2, 0, 18)
 	var suivi := Kit.lien(self, Rect2(Kit.largeur(phrase, 18) + 30, 52, 0, 34), "Suivre les objectifs et gains observés →", func(): Pages.ouvrir(app, "suivi"), "OpenYouthDevelopment", 18)
 	suivi.tooltip_text = ""
-	var u18 := roster.filter(func(p: Dictionary): return int(p.get("age", 0)) <= 18).size()
+	var u18 := roster.filter(func(p: Dictionary): return int(p.get("age", 0)) <= AGE_MAX_U18).size()
 	var pepites := _compter(roster, "pepite")
 	var recruitment: Dictionary = app.model.get("decisions", {}).get("recruitment", {})
 	var places: Variant = recruitment.get("places")

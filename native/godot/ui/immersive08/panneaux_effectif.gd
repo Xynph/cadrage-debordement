@@ -281,7 +281,7 @@ static func _semaine(parent: Control, app: Control, zone: Rect2) -> void:
 static func _groupe(parent: Control, page: Control, app: Control, zone: Rect2) -> void:
 	var rel := _relations(app)
 	var y := zone.position.y + 8
-	for m: Array in [["morale", "Moral", Charte.MORAL, "heart"], ["playerTrust", "Confiance", Charte.CONFIANCE, "shield"]]:
+	for m: Array in [["morale", "Moral", Charte.MORAL, "heart"], ["playerTrust", "Confiance en toi", Charte.CONFIANCE, "shield"]]:
 		var v: Variant = rel.get(m[0])
 		var ligne := Rect2(zone.position.x, y, zone.size.x, 50)
 		var icone := C.icon(m[3], 24, m[2])

@@ -107,7 +107,7 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 	var largeur := card.size.x / C.density
 	var lignes := [
 		["ClubCashLink", "cash", "money", "Trésorerie", U.amount(cash), Charte.D if cash != null and float(cash) < 0.0 else Pastilles.VERT],
-		["ClubWagesLink", "wages", "people", "Salaires / semaine", G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
+		["ClubWagesLink", "wages", "people", "Salaires et cotisations", G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
 	for i in lignes.size():
 		var ligne: Array = lignes[i]
 		var haut := depart + i * 51.0

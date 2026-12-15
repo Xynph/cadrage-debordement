@@ -130,9 +130,9 @@ static func _num(v: Variant) -> bool:
 	return v is int or v is float
 
 ## Note de saison (moyenne des notes de match du moteur), null sans match noté.
-static func note_saison(model: Dictionary, id: String) -> Variant:
-	var j := NotesMatch.joueur(model, id)
-	return j.get("moyenne") if int(j.get("matchs", 0)) > 0 and _num(j.get("moyenne")) else null
+## Même note que la colonne « Forme » de la Composition (une seule note par joueur à l'écran).
+static func note_forme(model: Dictionary, id: String) -> Variant:
+	return NotesMatch.forme_moyenne(model, id)
 
 static func texte_note(v: Variant) -> String:
 	return TIRET if v == null else ("%.1f" % float(v)).replace(".", ",")

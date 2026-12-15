@@ -17,6 +17,14 @@ static func joueur(model: Dictionary, id: String) -> Dictionary:
 		return joueurs.get(id)
 	return {}
 
+## Note affichée d'un joueur partout (Composition « Forme », Bureau) : moyenne de ses dernières notes (null sans match noté).
+static func forme_moyenne(model: Dictionary, id: String) -> Variant:
+	var notes := forme(joueur(model, id))
+	if notes.is_empty(): return null
+	var total := 0.0
+	for v: Variant in notes: total += float(v)
+	return total / notes.size()
+
 static func texte_note(valeur: Variant) -> String:
 	if valeur == null:
 		return "—"

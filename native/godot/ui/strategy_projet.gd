@@ -11,6 +11,7 @@ const Visuel = preload("res://ui/strategy_visuals.gd")
 const LienZone = preload("res://ui/lien_zone.gd")
 const Lignes = preload("res://ui/supporters_camembert.gd")
 const Copy = preload("res://ui/management_copy.gd")
+const Proj = preload("res://ui/immersive08/projection.gd")
 
 ## Priorités du cap : [mot, pictogramme, couleur de donnée].
 const CAP := {"performance": ["Résultats", "trophy", Visuel.VIOLET], "stabilite": ["Stabilité", "target", Visuel.TURQUOISE],
@@ -234,7 +235,7 @@ static func _frise(app: Control, card: VBoxContainer, data: Dictionary, plan: Ar
 	var colonnes: Array = [["Objectif", 0], ["Importance", L_IMPORTANCE]]
 	for saison: Dictionary in plan:
 		if saison.get("current", false):
-			colonnes.append(["Saison actuelle · S%d / %d" % [maxi(1, int(data.context.week)), int(data.finance.weeksPerSeason)], L_ACTUELLE])
+			colonnes.append(["Saison actuelle · S%d / %d" % [maxi(1, Proj.semaine_affichee(data.context.week)), int(data.finance.weeksPerSeason)], L_ACTUELLE])
 		else:
 			colonnes.append([G.season_label(saison.season), L_SAISON])
 	var tete := Lignes.entete(colonnes)
@@ -466,7 +467,7 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 	var bas := C.h(10)
 	bloc.add_child(bas)
 	bas.add_child(_etiquette("Échéance", Charte.IVOIRE_3, L_TETE))
-	var regle := Regle.new(semaines, semaine)
+	var regle := Regle.new(semaines, Proj.semaine_affichee(semaine))
 	regle.name = "BoardObjectiveRuler"
 	bas.add_child(regle)
 	for valeur: int in echeances:
@@ -533,7 +534,7 @@ static func _cap(app: Control, parent: Container, b: Dictionary, locked: bool, a
 	var health := C.h(24)
 	card.add_child(health)
 	var effectif := func(): app._navigate("Effectif")
-	_chiffre(health, "people", Charte.IVOIRE, G.n(b.readiness.available), "Joueurs disponibles", "DirectionLien_Disponibles", "Effectif", effectif)
+	_chiffre(health, "people", Charte.IVOIRE, G.n(Proj.aptes(app.model)), "Joueurs disponibles", "DirectionLien_Disponibles", "Effectif", effectif)
 	_chiffre(health, "shield", Charte.CONDITION, "%d %%" % b.readiness.coverage, "Condition satisfaisante", "DirectionLien_Condition", "Effectif", effectif)
 	_chiffre(health, "target", Charte.REPOS, "%d / 100" % b.organizationScore, "Organisation", "DirectionLien_Organisation", "Organisation du club", organisation)
 	var air_bas := Control.new()
