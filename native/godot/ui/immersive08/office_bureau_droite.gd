@@ -433,8 +433,10 @@ static func lignes_club(app: Control) -> Array:
 	if _num(meta.get("trust")): sortie.append(["Direction", "confiance %d" % roundi(float(meta.trust)), Charte.CONFIANCE, func(): app._navigate("Club"), "OfficeClubDirection"])
 	if _num(meta.get("morale")): sortie.append(["Vestiaire", "moral %d" % roundi(float(meta.morale)), Charte.MORAL, func(): app._navigate("Vestiaire"), "OfficeClubVestiaire"])
 	var jeunes: Variant = model.get("clubLife", {}).get("youthDevelopment") if model.get("clubLife") is Dictionary else null
-	if jeunes is Dictionary and bool(jeunes.get("available", false)) and jeunes.get("players") is Array:
-		sortie.append(["Formation", P.plural(jeunes.players.size(), "jeune", "jeunes"), Charte.IVOIRE, func(): app._navigate("Formation"), "OfficeClubFormation"])
+	# Les jeunes du centre (U18 + U21) : la liste de la Formation, pas le suivi qui compte aussi les jeunes professionnels.
+	var du_centre: Variant = model.get("decisions", {}).get("development", {}).get("academy") if model.get("decisions") is Dictionary else null
+	if jeunes is Dictionary and bool(jeunes.get("available", false)) and du_centre is Array:
+		sortie.append(["Formation", P.plural(du_centre.size(), "jeune", "jeunes"), Charte.IVOIRE, func(): app._navigate("Formation"), "OfficeClubFormation"])
 	if model.get("international") is Dictionary and not model.international.is_empty():
 		var appeles := 0
 		for p: Dictionary in model.get("squad", []):

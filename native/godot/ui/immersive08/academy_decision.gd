@@ -287,7 +287,7 @@ func _choisir_depuis_carte(p: Dictionary) -> void:
 	state.player = p.id
 	if not deja_visible:
 		state.erase("status"); state.erase("position"); state.erase("search")
-		state.group = "professional" if _professional(p) else ("u18" if int(p.get("age", 0)) <= 18 else "u21")
+		state.group = "professional" if _professional(p) else ("u18" if int(p.get("age", 0)) <= AGE_MAX_U18 else "u21")
 		app._render()
 		return
 	_select(p)

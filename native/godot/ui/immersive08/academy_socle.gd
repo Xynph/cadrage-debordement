@@ -22,6 +22,9 @@ const Identity = preload("res://ui/player_identity.gd")
 const Words = preload("res://ui/management_state.gd")
 const Bandeau = preload("res://ui/bandeau_filtres.gd")
 const TABS = ["Effectif", "Progression", "Passerelles", "Encadrement"]
+## U18 = Juniors (17 ans et moins), U21 = Espoirs (18 ans et plus) : la coupure du moteur (academy-groups.cjs `juniors`), lue aussi
+## par le Centre (« 17 ans et moins ») et le Suivi des jeunes.
+const AGE_MAX_U18 := 17
 const GROUPES := {"u21":"U21", "u18":"U18", "academy":"Tous les Espoirs", "professional":"Jeunes professionnels"}
 const TRIS := {"decide":"À décider d’abord", "note":"Niveau", "potential":"Potentiel", "age":"Âge", "name":"Nom"}
 const WIDTH := 2248
@@ -101,8 +104,8 @@ func _filtered(group: String, avec_statut: bool) -> Array:
 	var recherche := Words.fold(str(state.get("search", ""))).strip_edges()
 	return people.filter(func(p: Dictionary):
 		var age := int(p.get("age", 0))
-		if group == "u18" and age > 18: return false
-		if group == "u21" and (age <= 18 or age > 21): return false
+		if group == "u18" and age > AGE_MAX_U18: return false
+		if group == "u21" and age <= AGE_MAX_U18: return false
 		if not str(state.get("position", "")).is_empty() and p.get("pos") != state.position: return false
 		if not recherche.is_empty() and not Words.fold(str(p.get("name", "")) + " " + str(p.get("pos", ""))).contains(recherche): return false
 		if avec_statut and not str(state.get("status", "")).is_empty() and not _est(p, str(state.status)): return false

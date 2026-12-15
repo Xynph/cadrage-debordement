@@ -112,7 +112,7 @@ func run() -> void:
  check(semaine.find_child("SemaineAvisReunion", true, false) != null and semaine.find_child("SemaineAvisCharges", true, false) != null and semaine.find_child("SemaineAvisBriefing", true, false) != null, "Avis du staff sur la réunion, les charges et le briefing")
  # Règle de Léo : chaque anneau ou chiffre ouvre l'écran qui le détaille (vrai clic, jamais de fenêtre).
  root.size = Vector2i(1920,1080)
- var liens := [["SupportLien_Condition","Effectif","Tous"],["SupportLien_Moral","Vestiaire",""],["SupportLien_Confiance","Stratégie",""],["SupportLien_Sous65","Effectif","Sous 65"],["SupportLien_Sous85","Effectif","Sous 85"]]
+ var liens := [["SupportLien_Condition","Effectif","Tous"],["SupportLien_Moral","Vestiaire",""],["SupportLien_Conseil","Stratégie",""],["SupportLien_Sous65","Effectif","Sous 65"],["SupportLien_Sous85","Effectif","Sous 85"]]
  var diagnostic: Dictionary = app.model.clubLife.clubSupport.diagnostic
  for lien: Array in liens:
   var depart: Node = await open_tab(0)
