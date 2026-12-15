@@ -188,7 +188,8 @@ function factory(){
    let montant=prendre(m,String(p.name||''),'A'),motif=montant!==null?'transfert':null;
    if(motif===null){const libre=prendre(m,String(p.name||''),'S');if(libre!==null){montant=0;motif='libre';}}
    if(motif===null&&(/^(academy|youth)-/.test(id)||p.trainingOrigin?.clubId===s.club)){montant=0;motif='formation';}
-   pousser(m,[s.season,s.club,1,id,w,montant,niveau(p),motif,null]);
+   // Arrivée du 1er juillet (avant la bascule) : rangée dans la saison qui commence, comme quand elle avait lieu à la bascule.
+   pousser(m,[Math.max(s.season,Number.isFinite(p.joinedSeason)?p.joinedSeason:s.season),s.club,1,id,w,montant,niveau(p),motif,null]);
   }
   let ou=null,partis=null;
   for(const [id,j] of avant){

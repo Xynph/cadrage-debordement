@@ -473,6 +473,18 @@ function recapContratsAppliquer(){
   else if(!(p.contractEnd>S.season))news(p.name+' n’a pas trouvé d’accord avec le club.');
  }
 }
+// Les prolongations du directeur sportif prennent effet avec la nouvelle saison : nouveau salaire le 1er juillet (calJuilletObserver)
+// ou, au plus tard, à la bascule. Même valeur aux deux moments : l'application se rejoue sans effet.
+function dsContratsSalairesAppliquer(){
+ const version=contractRulesVersion(),b=S.manager.contractDesk;
+ if(b&&b.season===S.season)for(const e of b.decisions){
+  const p=dsContratsEnAttente(e);
+  if(!p)continue;
+  // La paie prend effet en juillet. Le montant promis par l'ancien directeur reste dans son dossier.
+  p.salary=version<=-3?e.salary:Math.min(e.salary,CONTRACT_MAX_WEEKLY_WAGE);
+  if(version===-2)e.salary=p.salary;
+ }
+}
 // Filet de la bascule de saison : ce qui n'a pas été tranché l'est avant le départ des joueurs libres.
 const dsContratsSettleV1=settleContracts;
 settleContracts=function(){
@@ -480,15 +492,7 @@ settleContracts=function(){
   const version=contractRulesVersion();
   if(version===-1||version===1)nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE);
   dsContratsTrancher(true);
-  // Les prolongations du directeur sportif prennent effet avec la nouvelle saison : nouveau salaire à la bascule.
-  const b=S.manager.contractDesk;
-  if(b&&b.season===S.season)for(const e of b.decisions){
-   const p=dsContratsEnAttente(e);
-   if(!p)continue;
-   // La paie prend effet en juillet. Le montant promis par l'ancien directeur reste dans son dossier.
-   p.salary=version<=-3?e.salary:Math.min(e.salary,CONTRACT_MAX_WEEKLY_WAGE);
-   if(version===-2)e.salary=p.salary;
-  }
+  dsContratsSalairesAppliquer();
  }
  return dsContratsSettleV1.apply(this,arguments);
 };

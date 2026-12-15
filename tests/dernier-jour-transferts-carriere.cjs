@@ -110,7 +110,8 @@ test('avec marqueur : 30 juin, offres, courrier, rumeurs ; accepter, refuser ; 1
   for (const r of rumeurs.filter(x => x.piste === 'fausse')) assert.equal(r.suite, 'dementi');
   for (const r of rumeurs.filter(x => x.suite === 'signe')) {
     assert.equal(r.piste, 'vraie');
-    assert.ok(c.L(`calIAListe('accordsIA').some(a=>a.playerId===${JSON.stringify(r.playerId)}&&a.date==='2027-06-30')`), 'accord conclu le 30 juin');
+    // Le 1er juillet (15/12/2026) l'accord conclu le 30 juin est exécuté ce jour-là : encore en attente, ou déjà chez l'acheteur.
+    assert.ok(c.L(`calIAListe('accordsIA').some(a=>a.playerId===${JSON.stringify(r.playerId)}&&a.date==='2027-06-30')||S.clubs[${JSON.stringify(r.interesseId)}].players.some(p=>p.id===${JSON.stringify(r.playerId)})`), 'accord conclu le 30 juin');
   }
   assert.ok(f.bilan && Number.isFinite(f.bilan.total));
   // Plus de courrier le lendemain ; le texte de la vue ne dit jamais « mutation ».

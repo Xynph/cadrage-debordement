@@ -93,7 +93,7 @@ module.exports=function clubTransfers(){
   if(rs>rb-5||c.players.length<=aiRosterTarget(c)-3)return [];
   if(!ranked.has(c.id))ranked.set(c.id,c.players.slice().sort((a,b)=>estimate(c.id,b)-estimate(c.id,a)||a.id.localeCompare(b.id)));
   const order=ranked.get(c.id),best=new Set(order.slice(0,3).map(p=>p.id));
-  return order.filter(p=>!best.has(p.id)&&p.joinedSeason!==S.season&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=29&&p.age<p.dev.retireAge-1&&
+  return order.filter(p=>!best.has(p.id)&&!(p.joinedSeason>=S.season)&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=29&&p.age<p.dev.retireAge-1&&
    covered(c,primarySlot(p),p.id)>=Math.max(2,slotGoal(c,primarySlot(p))-1)).slice(0,4)
    .map(p=>({p,seller:c,fee:Math.round(value(p)*1.5/10000)*10000,listed:false}));
  }

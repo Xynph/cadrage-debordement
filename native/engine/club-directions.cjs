@@ -481,7 +481,7 @@ module.exports=function clubDirections(T,N){
   if(!cache.has(c.id)){
    const notes=new Map(c.players.map(p=>[p,roleNote(p)]));
    const order=c.players.slice().sort((a,b)=>notes.get(b)-notes.get(a)||a.id.localeCompare(b.id)),best=new Set(order.slice(0,3).map(p=>p.id));
-   cache.set(c.id,order.filter(p=>!best.has(p.id)&&p.joinedSeason!==S.season&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=30&&p.age<p.dev.retireAge-1&&
+   cache.set(c.id,order.filter(p=>!best.has(p.id)&&!(p.joinedSeason>=S.season)&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=30&&p.age<p.dev.retireAge-1&&
     covered(c,primarySlot(p),p.id)>=Math.max(2,slotGoal(c,primarySlot(p))-1)).slice(0,4).map(p=>({p,seller:c,ask:Math.round(T.value(p)*(plans.get(c.id)==='vente'?1.1:1.5)/10000)*10000,listed:false})));
   }
   return cache.get(c.id);
@@ -690,7 +690,7 @@ module.exports=function clubDirections(T,N){
    const keen=plans.get(c.id)==='formateur'||x.coach.traits.youth>=55||x.director.traits.formation>=60;
    if(!keen||c.players.length<aiRosterTarget(c)-1)continue;
    let lent=d.loans.filter(l=>l.from===c.id).length;
-   const ranked=c.players.filter(p=>p.age>=18&&p.age<=21&&p.joinedSeason!==S.season&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>S.season)
+   const ranked=c.players.filter(p=>p.age>=18&&p.age<=21&&!(p.joinedSeason>=S.season)&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>S.season)
     .filter(p=>{const slot=primarySlot(p);return c.players.filter(q=>slotEligible(q,slot)&&roleNote(q)>roleNote(p)).length>=slotGoal(c,slot)-1;})
     .sort((a,b)=>roleNote(b)-roleNote(a)||a.id.localeCompare(b.id));
    for(const p of ranked){

@@ -325,12 +325,18 @@ function factory(){
   return true;
  }
  // Fin de saison : chaque prêté en cours revient (avant les contrats et le vieillissement de l'intersaison).
- function finSaison(s){
-  const st=s.pretsPros;if(!obj(st))return false;
+ // Retour des prêtés (1er juillet, calJuilletObserver ; sinon au passage de saison) : seuls les prêts en cours bougent, donc rejouable.
+ function retours(s){
+  const st=s.pretsPros;if(!obj(st))return 0;let n=0;
   for(const l of st.prets)if(l.statut==='en-cours'){
    if(s.clubs[l.vers]?.players.some(x=>x.id===l.joueur)&&!s.clubs[l.de].players.some(x=>x.id===l.joueur))deplacer(s,l.joueur,l.vers,l.de);
-   l.statut='termine';
+   l.statut='termine';n++;
   }
+  return n;
+ }
+ function finSaison(s){
+  const st=s.pretsPros;if(!obj(st))return false;
+  retours(s);
   for(const o of st.offres)if(o.statut==='ouverte')o.statut='expiree';
   archiver(st);st.liste=[];st.offres=[];st.saison=s.season+1;delete st.derniereSemaine;
   return true;
@@ -448,7 +454,7 @@ function factory(){
   return true;
  }
  const courant=s=>s.pretsPros&&s.pretsPros.saison===s.season?s.pretsPros:vierge(s);
- return {REGLES,project,validate,execute,installHooks,run,courant,creer,feuille,conclure,destination,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,finSaison,clubSuivi,limite};
+ return {REGLES,project,validate,execute,installHooks,run,courant,creer,feuille,conclure,destination,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,retours,finSaison,clubSuivi,limite};
 }
 // Joueurs concernés par un prêt de pro de la saison (en cours ou rappelé), au format des prêts du centre ({id, from, to,
 // season}) : le marché (interclub-market.cjs, vente-joueurs.cjs, calendrier-mutations.cjs) et les clubs de l'ordinateur
