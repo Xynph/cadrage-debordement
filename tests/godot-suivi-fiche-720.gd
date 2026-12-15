@@ -241,6 +241,7 @@ func executer() -> void:
 			if str(pour[1]) == "nous" and not apres_1861: controler_ariane(cle)
 			else: await auditer(app.root_content, "fiche-%s-%s" % [pour[1], cle])
 			await capturer("fiche-" + str(pour[1]), t)
+			if str(pour[1]) != "autre": controler_valeur(cle, str(pour[1]))
 			if str(pour[1]) == "autre": await controler_dossier(cle)
 			if str(pour[1]) == "nous" and not apres_1861: continue
 			for geste in ["Retour", "Échap"]: await revenir(cle, str(pour[0]), str(pour[1]), geste)
@@ -248,6 +249,31 @@ func executer() -> void:
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if echecs.is_empty() else 1)
+
+## Carte « Valeur » : la jauge d'une ligne ne passe ni sur le libellé ni sur le chiffre de sa ligne (libellés longs compris).
+func controler_valeur(cle: String, qui: String) -> void:
+	var carte := app.root_content.find_child("PlayerValueCard", true, false) as Control
+	if carte == null or not carte.is_visible_in_tree(): return
+	var textes: Array = []
+	var jauges: Array = []
+	for n: Node in carte.get_children():
+		if n is Label and (n as Label).text.strip_edges() != "":
+			var l := n as Label
+			var police := l.get_theme_font("font")
+			var pixels := l.get_theme_font_size("font_size")
+			var larg := minf(largeur(l.text, police, pixels), l.size.x)
+			var x := l.position.x + (l.size.x - larg if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else 0.0)
+			textes.append([l.text, Rect2(x, l.position.y, larg, l.size.y)])
+		elif n is Control and (n as Control).size.y <= 10.0 and (n as Control).size.y >= 1.5 and (n as Control).size.x > 4.0: jauges.append(n)
+	verifier(jauges.size() >= 3 and textes.size() >= 6, "%s %s : carte Valeur lue (%d jauges, %d textes)" % [cle, qui, jauges.size(), textes.size()])
+	for j: Control in jauges:
+		var rect := Rect2(j.position, j.size)
+		for t: Array in textes:
+			var zone: Rect2 = t[1]
+			# Même ligne : le centre de la jauge tombe dans la bande centrale du texte (les lignes sont plus serrées que leur boîte).
+			var centre := rect.position.y + rect.size.y * 0.5
+			if absf(centre - (zone.position.y + zone.size.y * 0.5)) > 5.0: continue
+			verifier(not rect.intersects(zone.grow(-0.5)), "%s %s : jauge %s sur « %s » %s" % [cle, qui, rect, t[0], zone])
 
 ## Dossier d'un joueur d'un autre club : le portrait ne recouvre ni le nom ni les onglets, aucune phrase explicative.
 func controler_dossier(cle: String) -> void:
