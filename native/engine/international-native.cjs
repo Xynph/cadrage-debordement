@@ -566,6 +566,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const today = mode === 'nation' && nation ? rebuildDay(profile) : null;
     const base = today ? rebuiltProfile(profile, today) : profile;
     const at = today ?? date;
+    // Le dernier choix du joueur gagne : une prise de poste en club déjà acceptée est annulée s'il se consacre ensuite à la seule sélection.
+    if (mode === 'nation' && before.club) run("if(typeof managerMobilityActive==='function'&&managerMobilityActive()&&S.managerMobility.pending)managerMobilityCancel()");
     const next = manager.applyManagerRole(base.role,{mode,nation,date:at,fromMode:before.mode,fromNation:before.nation},
       {supportedNations:teamIds,date:at,nationalOffer:offer,matchInProgress:false});
     let detail = 'Tu poursuis ton travail en club.';
@@ -594,6 +596,33 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const opened = advanceProfile(read(),today,true);
     validate(opened);
     write(opened);
+  }
+
+  // ------------------------------------------------------------ retour en club du sélectionneur seul (14/12/2026)
+  // Comme dans FM : qui a quitté son club pour la seule sélection postule aux clubs par les candidatures de mobilité
+  // (manager-career.cjs, phase « saison terminée »), sans réglage à faire : elles s'activent d'elles-mêmes.
+  function ouvrirCandidatures() {
+    if (!isNationalOnly()) return;
+    run("if(typeof managerMobilityActive==='function'&&!managerMobilityActive()&&!S.live)try{managerMobilityEnable()}catch(e){}");
+  }
+  // Prise de poste effectuée au passage de saison (managerMobilityOnSeasonStart) : le mandat redevient « double »,
+  // la sélection est gardée (règle applyManagerRole : une prise de poste effective en club est exigée).
+  function reprendreClub() {
+    const profile = read();
+    if (!profile || ancienOffres()) return;
+    const before = role(profile);
+    if (before.club || !before.nation) return;
+    const arrive = run("(()=>{const h=S.managerMobility?.history?.at(-1);if(h&&h.arrivalSeason===S.season&&h.toClub===S.club)return S.club;const a=S.managerMobility?.applications?.find(x=>x.status==='completed'&&x.season===S.season-1&&x.clubId===S.club&&x.fromClub===S.club);return a?S.club:null})()");
+    if (!Number.isInteger(arrive)) return;
+    const date = profile.career.date;
+    const next = manager.applyManagerRole(profile.role, { mode: 'dual', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },
+      { supportedNations: teamIds, date, nationalOffer: null, clubOffer: { status: 'completed', clubId: arrive }, activeClubId: arrive, matchInProgress: false });
+    const nom = run('S.clubs[S.club].name');
+    const mail = { id: `national-job/${date}/${profile.role.history.length}/retour-club`, kind: 'international_job', date, title: 'Retour en club',
+      body: 'Tu diriges '+nom+' et tu gardes la sélection de '+teamNames[before.nation]+'.', action: 'international', nation: before.nation };
+    const updated = { ...profile, role: next, mail: append(profile, [mail]) };
+    delete updated.reputationGardee;
+    write(updated);
   }
 
   // ------------------------------------------------------------ direct de la sélection dirigée (double poste, 11/12/2026)
@@ -1135,6 +1164,6 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return out;
   }
 
-  return { directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
+  return { directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;

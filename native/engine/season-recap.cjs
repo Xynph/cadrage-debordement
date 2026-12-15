@@ -7,7 +7,7 @@
 module.exports=function nativeSeasonRecapFactory(){
  const GRADES=['A+','A','A-','B+','B','B-','C+','C','C-','D'];
  const MENTION={'A+':'Exceptionnel',A:'Excellent','A-':'Très bien','B+':'Bien',B:'Assez bien','B-':'Correct','C+':'Passable',C:'Moyen','C-':'Fragile',D:'Insuffisant'};
- const WORDS={champion:'CHAMPION',finalist:'FINALISTE',semi:'DEMI-FINALISTE',quarter:'QUART DE FINALISTE',playoff:'BARRAGISTE',qualified:'QUALIFIÉ',promoted:'PROMU',maintained:'MAINTENU',relegated:'RELÉGUÉ',eliminated:'ÉLIMINÉ'};
+ const WORDS={champion:'CHAMPION',finalist:'FINALISTE',semi:'DEMI-FINALISTE',quarter:'QUART DE FINALISTE',playoff:'BARRAGISTE',qualified:'QUALIFIÉ',promoted:'PROMU',maintained:'MAINTENU',relegated:'RELÉGUÉ',eliminated:'NON QUALIFIÉ'};
  const PHASE_LABELS={final:'Finale',semi:'Demi-finale',quarter:'Quart de finale',r16:'Huitième de finale',barrage:'Barrage',elimination:'Match éliminatoire','third-place':'Petite finale',access:'Barrage d’accession',promotion:'Barrage'};
  const OBJECTIVE_LABELS={rank:'Rang',wins:'Victoires',points:'Points',cash:'Trésorerie'};
  const REGULAR=new Set(['league','pool']),CUPS=new Set(['champions','challenge']);
@@ -80,7 +80,7 @@ module.exports=function nativeSeasonRecapFactory(){
    qualified:['Qualifiés : la place est prise.','Le contrat sportif est rempli.'],
    promoted:['Promus : l’étage supérieur nous attend !','La montée, au bout de l’effort.'],
    relegated:['Relégués : une saison à reconstruire.','La descente, un coup dur pour tous.'],
-   eliminated:r<=n/3?['Bien classés, mais hors des phases finales.','Il a manqué peu pour aller plus loin.']:['Hors des phases finales cette saison.','Éliminés, il faudra viser plus haut.']
+   eliminated:r<=n/3?['Bien classés, mais hors des phases finales.','Il a manqué peu pour aller plus loin.']:['Hors des phases finales cette saison.','Non qualifiés, il faudra viser plus haut.']
   };
   res.maintained=r<=n/3?['Bien classés, sans phases finales cette fois.','Haut du tableau, sans phases finales.']:r<=2*n/3?['Saison moyenne, au milieu du tableau.','Ni exploit ni naufrage cette saison.']:['Le maintien, et rien de plus.','Une saison difficile, le maintien assuré.'];
   q.res=pick(res[v],key+':res');
@@ -353,7 +353,7 @@ module.exports=function nativeSeasonRecapFactory(){
  }
 
  return {
-  GRADES,MENTION,
+  GRADES,MENTION,WORDS,
   // Tests : citations à partir de faits et de notes donnés.
   quotes,bestRun,
   // Tests : oublie la mémoire (calcul refait au prochain appel).

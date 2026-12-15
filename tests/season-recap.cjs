@@ -330,3 +330,15 @@ if (arg >= 0) {
     }
   });
 }
+
+// Choix de Léo (14/12/2026) : hors des phases finales, la soirée de fin de saison dit « Non qualifié », jamais « Éliminé »
+// (qui ne se dit qu'après un match à élimination, par les mots BARRAGISTE, QUART DE FINALISTE…).
+test('Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »', () => {
+  const R = require('../native/engine/season-recap.cjs')();
+  assert.equal(R.WORDS.eliminated, 'NON QUALIFIÉ');
+  for (const mot of Object.values(R.WORDS)) assert.doesNotMatch(mot, /^ÉLIMINÉ$/u);
+  const faits = { verdict: { code: 'eliminated', regularRank: 12 }, injuries: 0, leagueSize: 14, xvMine: 0, seasonPlayer: null, launched: [], targetMet: false,
+    result: 0, mood: 60, moraleStart: 60, moraleEnd: 60, fill: 0.9, met: 0, total: 1, rankMissed: true, trustStart: 50, trustEnd: 50 };
+  const q = R.quotes(faits, { res: 7, jou: 5, rel: 5, fin: 5, sup: 5, con: 5, gen: 6 }, 'eliminated:12');
+  assert.doesNotMatch(q.res, /Éliminé/u, 'la citation du verdict ne dit pas « Éliminés » : ' + q.res);
+});
