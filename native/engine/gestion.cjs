@@ -249,6 +249,8 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Le président reprend la main si l'achat fait passer la trésorerie sous la réserve (president-reprise.cjs),
  // sauf pour un achat dans l'enveloppe de transferts fixée par le conseil.
  if(kind==='recruit'&&talk.status==='signed'&&typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(club(),avant);
+ // La prévision de la saison (masse annuelle, marge sous le plafond) suit le contrat signé sans attendre la clôture de la semaine.
+ if(talk.status==='signed'&&typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
  return {negotiation:{playerId:p.playerId,status:talk.status,message:talk.status==='signed'?'Contrat signé.':talk.message,fee:talk.fee,salary:talk.demandeExterne??talk.acceptedSalary,years:talk.years,...(extras?{clause:extras.niveau,clauseMontant:extras.montant}:{})}};
  }finally{if(extras)clausesFin();}
 };

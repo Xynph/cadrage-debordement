@@ -64,10 +64,12 @@ try {
   const apres = mouvement();
   assert.equal(apres.texte, 'Rejoint ' + lire('S.clubs[7].name'));
   vm.run(`(()=>{const [p,c]=${joueur(ids.other)};c.players=c.players.filter(x=>x!==p);})()`); releve();
-  assert.equal(lire(`S.listeSuivi.entries.find(e=>e.id==='${ids.other}').mv.k`), 'retraite');
-  const parti = rows(jeu.call('suivi_epingler', { playerId: ids.own, categorie: 'jeunes' })).find(x => x.id === ids.other);
-  assert.equal(parti.available, false, 'joueur parti : ligne gardée, rien de perdu');
-  assert.equal(parti.name.length > 0, true);
+  // Départ du circuit (14/12/2026) : plus de ligne fantôme « Retraité ». Cette carrière à cadence hebdomadaire n'a pas de
+  // courrier du club : le joueur sort de la liste sans lettre (la lettre : tests/courrier-depart-suivi.cjs).
+  assert.equal(lire(`S.listeSuivi.entries.some(e=>e.id==='${ids.other}')`), false, 'joueur parti : sorti de la liste, aucune ligne fantôme');
+  const parti = rows(jeu.call('suivi_epingler', { playerId: ids.own, categorie: 'jeunes' }));
+  assert.equal(parti.some(x => x.id === ids.other), false);
+  assert.equal(lire('S.interclubSuivis').includes(ids.other), false, 'sorti aussi du Marché entre clubs');
 
   // Une commande du jeu qui touche les clubs lance le relevé (advance_day).
   vm.run(`S.listeSuivi.entries.find(e=>e.id==='${ids.own}').snap.fin-=1`);
@@ -92,5 +94,5 @@ try {
   const plein = jeu.brut('suivi_epingler', { playerId: libre, categorie: 'cibles' });
   assert.equal(plein.ok, false); assert.match(plein.error, /60 joueurs/);
   assert.ok(empreinte.length > 0);
-  console.log('Liste de suivi PASS : épinglage, catégories, anciennes étoiles lues et adoptées, mouvements, retrait, refus, plafond de 60.');
+  console.log('Liste de suivi PASS : épinglage, catégories, anciennes étoiles lues et adoptées, mouvements, départ du circuit sans fantôme, retrait, refus, plafond de 60.');
 } finally { jeu.fermer(); }

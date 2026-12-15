@@ -27,7 +27,7 @@ const X := 104.0
 const L := GAUCHE - X - MARGE
 const H_CARTE := 112.0
 const H_RANG := 66.0
-const TEINTES_ETAPES := [Charte.OR, Charte.REPOS, Charte.PERTE, Charte.CONDITION, Charte.INTENSIF]
+const TEINTES_ETAPES := [Charte.MORAL, Charte.REPOS, Charte.PERTE, Charte.CONDITION, Charte.INTENSIF]
 
 ## Petit anneau de lecture (condition, moral, confiance) : le chiffre et son mot à droite.
 class Anneau extends Control:
@@ -368,7 +368,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 		_ligne_joueur(app, p, yr, id, "Soin")
 		var blesse := int(j.injury) > 0
 		_pastille(p, X + 420, yr + H_RANG * .5, "%d sem." % int(j.injury) if blesse else "Reprise", Charte.PERTE if blesse else Charte.INTENSIF)
-		_texte(p, X + 540, yr + H_RANG * .5, 136, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
+		_texte(p, X + 540, yr + H_RANG * .5, 200, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
 		var choix: Array = []
 		if blesse:
 			for protocole: Dictionary in medical.protocols:

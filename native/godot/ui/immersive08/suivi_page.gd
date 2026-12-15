@@ -297,7 +297,7 @@ func _rendre_focus() -> void:
 	if cible != null: FocusLater.grab(cible)
 
 func _fiche(id: String) -> void:
-	load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
+	load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id, "suivi")
 
 func _choisi() -> Dictionary:
 	for l: Dictionary in visibles:

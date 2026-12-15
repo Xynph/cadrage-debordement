@@ -10,8 +10,8 @@ var echecs: Array[String] = []
 var controles := 0
 var mesures := {}
 ## Contrôles qui dépendent de player_canvas.gd (PR #1861) : fiche d'un joueur à nous, retour au Suivi, libellés coupés.
-## À activer (CD_SUIVI720_APRES_1861=1) une fois #1861 fusionnée et le fichier repris.
-var apres_1861 := OS.get_environment("CD_SUIVI720_APRES_1861") == "1"
+## Actifs depuis #1861 (CD_SUIVI720_APRES_1861=0 les coupe, pour comparer avec l'ancien état).
+var apres_1861 := OS.get_environment("CD_SUIVI720_APRES_1861") != "0"
 
 func _initialize() -> void: call_deferred("executer")
 
@@ -97,6 +97,7 @@ func revenir(cle: String, id: String, qui: String, geste: String) -> void:
 	else:
 		var retour := app.root_content.find_child("PlayerBackToSquad", true, false) as Button
 		if retour == null: retour = app.root_content.find_child("RecrutementRetour", true, false) as Button
+		if retour != null and retour.name == "PlayerBackToSquad": verifier(retour.text.contains("Suivi"), "%s : le retour de la fiche %s dit « %s » au lieu de « Retour au Suivi »" % [cle, qui, retour.text])
 		verifier(retour != null, "%s : bouton Retour de la fiche %s" % [cle, qui])
 		if retour != null: retour.pressed.emit()
 	await poser(25)
@@ -215,6 +216,9 @@ func executer() -> void:
 	app._command("suivi_epingler", {"playerId": notre, "categorie": "a_vendre"}); await attendre_moteur()
 	for id: String in autres:
 		app._command("suivi_epingler", {"playerId": id, "categorie": "cibles"}); await attendre_moteur()
+	var marche: String = str(app.model.market[0].id) if app.model.get("market") is Array and not app.model.market.is_empty() else ""
+	verifier(not marche.is_empty(), "un joueur du marché pour le Suivi")
+	app._command("suivi_epingler", {"playerId": marche, "categorie": "cibles"}); await attendre_moteur()
 	for t: Vector2i in TAILLES:
 		var cle := cle_de(t)
 		etape("taille " + cle)
@@ -229,7 +233,7 @@ func executer() -> void:
 		if page == null: continue
 		await auditer(page, "suivi-" + cle)
 		await capturer("suivi", t)
-		for pour in [[notre, "nous"], [autres[0], "autre"]]:
+		for pour in [[notre, "nous"], [autres[0], "autre"], [marche, "marche"]]:
 			if app.route != "Suivi":
 				app._navigate("Suivi"); await poser(20)
 			(app.find_child("SuiviPage", true, false) as Control).call("_fiche", str(pour[0])); await poser(25)
@@ -237,6 +241,7 @@ func executer() -> void:
 			if str(pour[1]) == "nous" and not apres_1861: controler_ariane(cle)
 			else: await auditer(app.root_content, "fiche-%s-%s" % [pour[1], cle])
 			await capturer("fiche-" + str(pour[1]), t)
+			if str(pour[1]) != "autre": controler_valeur(cle, str(pour[1]))
 			if str(pour[1]) == "autre": await controler_dossier(cle)
 			if str(pour[1]) == "nous" and not apres_1861: continue
 			for geste in ["Retour", "Échap"]: await revenir(cle, str(pour[0]), str(pour[1]), geste)
@@ -244,6 +249,31 @@ func executer() -> void:
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if echecs.is_empty() else 1)
+
+## Carte « Valeur » : la jauge d'une ligne ne passe ni sur le libellé ni sur le chiffre de sa ligne (libellés longs compris).
+func controler_valeur(cle: String, qui: String) -> void:
+	var carte := app.root_content.find_child("PlayerValueCard", true, false) as Control
+	if carte == null or not carte.is_visible_in_tree(): return
+	var textes: Array = []
+	var jauges: Array = []
+	for n: Node in carte.get_children():
+		if n is Label and (n as Label).text.strip_edges() != "":
+			var l := n as Label
+			var police := l.get_theme_font("font")
+			var pixels := l.get_theme_font_size("font_size")
+			var larg := minf(largeur(l.text, police, pixels), l.size.x)
+			var x := l.position.x + (l.size.x - larg if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else 0.0)
+			textes.append([l.text, Rect2(x, l.position.y, larg, l.size.y)])
+		elif n is Control and (n as Control).size.y <= 10.0 and (n as Control).size.y >= 1.5 and (n as Control).size.x > 4.0: jauges.append(n)
+	verifier(jauges.size() >= 3 and textes.size() >= 6, "%s %s : carte Valeur lue (%d jauges, %d textes)" % [cle, qui, jauges.size(), textes.size()])
+	for j: Control in jauges:
+		var rect := Rect2(j.position, j.size)
+		for t: Array in textes:
+			var zone: Rect2 = t[1]
+			# Même ligne : le centre de la jauge tombe dans la bande centrale du texte (les lignes sont plus serrées que leur boîte).
+			var centre := rect.position.y + rect.size.y * 0.5
+			if absf(centre - (zone.position.y + zone.size.y * 0.5)) > 5.0: continue
+			verifier(not rect.intersects(zone.grow(-0.5)), "%s %s : jauge %s sur « %s » %s" % [cle, qui, rect, t[0], zone])
 
 ## Dossier d'un joueur d'un autre club : le portrait ne recouvre ni le nom ni les onglets, aucune phrase explicative.
 func controler_dossier(cle: String) -> void:
