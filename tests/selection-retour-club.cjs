@@ -11,15 +11,12 @@
 //      le nouveau, la sélection est la même, la prise de poste est au parcours ; son effectif est là et le jeu avance ou réclame un rendez-vous du club.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { ouvrirSaison, jouerSaison } = require('./helpers/carriere-reprise.cjs');
+const { lire } = require('./helpers/fin-de-saison-retour-club.cjs');
 const M = require('./helpers/carriere-monde.cjs');
 
 test('sélection seule : postes de club, candidature, prise de poste, jeu avec le club', { timeout: 1800000 }, () => {
-  // Saison du club jouée vite (reprise rapide), puis carrière rechargée dans un moteur complet (sélections, carrière du manager).
-  const texte = process.env.CD_FIN_SAISON ? require('node:fs').readFileSync(process.env.CD_FIN_SAISON, 'utf8') : (() => {
-    const rapide = ouvrirSaison({ graine: 4242, saison: 1, carriere: { mode: 'world-champ', club: 102, start: 'premiers-clubs' } });
-    try { jouerSaison(rapide.jeu, rapide.model); return rapide.jeu.call('export').meta.exportText; } finally { rapide.jeu.fermer(); }
-  })();
+  // Fin de saison du club (sauvegarde générée et mise en cache : scripts/generer-sauvegardes-retour-club.cjs), rechargée dans un moteur complet (sélections, carrière du manager).
+  const texte = process.env.CD_FIN_SAISON ? require('node:fs').readFileSync(process.env.CD_FIN_SAISON, 'utf8') : lire('club');
   const jeu = M.ouvrir({ seed: 4242, testVm: true });
   let model = jeu.regler(jeu.call('import', { text: texte }));
   const vm = e => jeu.bridge.vm.run(e);
@@ -85,10 +82,7 @@ test('sélection seule : postes de club, candidature, prise de poste, jeu avec l
 });
 
 test('offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée', { timeout: 1800000 }, () => {
-  const texte = process.env.CD_FIN_SAISON ? require('node:fs').readFileSync(process.env.CD_FIN_SAISON, 'utf8') : (() => {
-    const rapide = ouvrirSaison({ graine: 4242, saison: 1, carriere: { mode: 'world-champ', club: 102, start: 'premiers-clubs' } });
-    try { jouerSaison(rapide.jeu, rapide.model); return rapide.jeu.call('export').meta.exportText; } finally { rapide.jeu.fermer(); }
-  })();
+  const texte = process.env.CD_FIN_SAISON ? require('node:fs').readFileSync(process.env.CD_FIN_SAISON, 'utf8') : lire('club');
   const jeu = M.ouvrir({ seed: 4242, testVm: true });
   const vm = e => jeu.bridge.vm.run(e);
   try {

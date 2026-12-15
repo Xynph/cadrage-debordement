@@ -1,2 +1,5 @@
 tests/native-manager-career-reverse-offre.cjs
 tests/native-manager-career-reverse-saison.cjs
+tests/selection-retour-club.cjs
+tests/selection-retour-club-sans-passe.cjs
+tests/selection-retour-club-validation.cjs

@@ -3,27 +3,18 @@
 // d'une candidature à ce club doit laisser une carrière qui se sauvegarde et se recharge après la saison suivante :
 //   - il signe avec ce club (mandat « double », sauvegarde valide) ;
 //   - ce club refuse (rejected), il refuse l'offre (declined), annule (cancelled) ou l'offre expire (expired), puis il signe ailleurs.
-// Carrière : CD_FIN_SAISON_SANS_PASSE=<export à la fin de la saison> (sinon la saison est jouée ici, ≈ 15 min).
+// Carrière : CD_FIN_SAISON_SANS_PASSE=<export à la fin de la saison> (sinon la sauvegarde générée par scripts/generer-sauvegardes-retour-club.cjs, mise en cache).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test, before, after } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
+const { lire } = require('./helpers/fin-de-saison-retour-club.cjs');
 
 let texte, jeu;
 const vm = e => jeu.bridge.vm.run(e);
 before(() => {
   if (process.env.CD_FIN_SAISON_SANS_PASSE) { texte = fs.readFileSync(process.env.CD_FIN_SAISON_SANS_PASSE, 'utf8'); return; }
-  const j = M.ouvrir({ seed: 4242, testVm: true });
-  try {
-    let model = j.regler(j.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'USA' }));
-    for (let n = 0; n < 600 && model.meta.phase !== 'ended'; n++) {
-      const m = model.international.currentManagedFixture;
-      const r = m && m.date === model.meta.calendarToday ? j.brut('national_play_match', { fromDate: m.date, fixtureId: m.id }) : j.brut('advance_until_event', { fromDate: model.meta.calendarToday });
-      assert.equal(r.ok, true, r.error);
-      model = r.model;
-    }
-    texte = j.call('export').meta.exportText;
-  } finally { j.fermer(); }
+  texte = lire('selection');
 });
 after(() => { jeu?.fermer(); });
 

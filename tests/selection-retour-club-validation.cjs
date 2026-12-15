@@ -5,11 +5,12 @@
 // Toutes les suites de 3 saisons, plus des écarts de 0 à 4 saisons sans rien entre un refus et une signature. Les saisons sont
 // enchaînées par les vraies fonctions de mobilité (candidature, décision, annulation, `managerMobilityOnSeasonStart`) sur l'état exporté
 // en fin de saison ; le reste de la carrière n'est pas rejoué (c'est `selection-retour-club*.cjs` qui joue les saisons).
-// CD_SUITES_ECARTS=1 : seulement les écarts (rapide). Carrière : CD_FIN_SAISON_SANS_PASSE=<export en fin de saison d'un sélectionneur créé seul> (sinon jouée ici, ≈ 15 min).
+// CD_SUITES_ECARTS=1 : seulement les écarts (rapide). Carrière : CD_FIN_SAISON_SANS_PASSE=<export en fin de saison d'un sélectionneur créé seul> (sinon la sauvegarde générée par scripts/generer-sauvegardes-retour-club.cjs, mise en cache).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
+const { lire } = require('./helpers/fin-de-saison-retour-club.cjs');
 
 const EVENTS = ['rien', 'refus-soi', 'declin-soi', 'annul-soi', 'expire-soi', 'declin-autre', 'annul-autre', 'signe-soi', 'signe-autre'];
 const PROGRAMME = `(() => {
@@ -45,17 +46,7 @@ const PROGRAMME = `(() => {
 
 function etat() {
   if (process.env.CD_FIN_SAISON_SANS_PASSE) return fs.readFileSync(process.env.CD_FIN_SAISON_SANS_PASSE, 'utf8');
-  const j = M.ouvrir({ seed: 4242, testVm: true });
-  try {
-    let model = j.regler(j.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'USA' }));
-    for (let n = 0; n < 600 && model.meta.phase !== 'ended'; n++) {
-      const m = model.international.currentManagedFixture;
-      const r = m && m.date === model.meta.calendarToday ? j.brut('national_play_match', { fromDate: m.date, fixtureId: m.id }) : j.brut('advance_until_event', { fromDate: model.meta.calendarToday });
-      assert.equal(r.ok, true, r.error);
-      model = r.model;
-    }
-    return j.call('export').meta.exportText;
-  } finally { j.fermer(); }
+  return lire('selection');
 }
 
 test('toutes les suites de candidatures passent la validation de sauvegarde, avec ou sans passé de club', { timeout: 3600000 }, () => {
