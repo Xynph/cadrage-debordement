@@ -10,6 +10,7 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Charte = preload("res://ui/charte.gd")
 const Views = preload("res://ui/club_views.gd")
+const Selections = preload("res://ui/international_view.gd")
 const FENETRE_OFFRE := "CareerOfferFenetre"
 ## État d'une candidature : un mot, une icône, une couleur (jamais la couleur seule) ; la phrase d'origine reste en infobulle.
 const ETATS := {
@@ -78,27 +79,36 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 		return
 	var fond := Fenetre.ouvrir(page, FENETRE_OFFRE, "PRISE DE POSTE", "flag", 1000, 540)
 	var mien: Dictionary = app.model.get("club", {})
+	# Sélectionneur seul : la sélection dirigée remplace l'ancien club, qu'il a quitté.
+	var seul := Selections.nation_only(app.model)
+	var nation: Dictionary = Selections.managed_team(app.model) if seul else {}
 	var autre := _identite(app, offer.clubId)
 	for i in 2:
 		var club: Dictionary = mien if i == 0 else autre
 		var x := 120.0 if i == 0 else 700.0
-		if not club.is_empty():
+		if i == 0 and seul:
+			var drapeau := Selections.nation_badge(nation, C.px(150))
+			fond.add_child(drapeau)
+			D.place(drapeau, Rect2(x + 25, 96, 150, 160))
+		elif not club.is_empty():
 			var ecusson := G.crest(club, C.px(150))
 			fond.add_child(ecusson)
 			D.place(ecusson, Rect2(x + 25, 96, 150, 160))
-		var nom := D.text(fond, x + 100, 296, G.club_name(club) if not club.is_empty() else _club(app, offer.clubId), 28, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
+		var texte_nom: String = str(nation.get("name", "Sélection")) if i == 0 and seul else (G.club_name(club) if not club.is_empty() else _club(app, offer.clubId))
+		var nom := D.text(fond, x + 100, 296, texte_nom, 28, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "CareerOfferClub" + str(i)
 	var fleche := C.icon("arrow", 44, Charte.IVOIRE_2)
 	fond.add_child(fleche)
 	D.place(fleche, Rect2(478, 150, 44, 44))
 	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
 	var x := 28.0
-	for pastille: Array in [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]:
+	# Sélectionneur seul : ni effectif ni dossiers de recrutement à mentionner (aucun club quitté).
+	for pastille: Array in ([] if seul else [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]):
 		x += Pieces.pastille(fond, x, 340, pastille[0], pastille[1], "CareerOffer" + str(pastille[3]), pastille[2], Charte.IVOIRE, Charte.PANNEAU_3) + 10.0
 	# Avec `refuser` : trois boutons ; « Refuser l'offre » au milieu, en rouge, distinct de « Rester sur le carnet ».
 	var trois := refuser.is_valid()
 	var lb := 300.0 if trois else 450.0
-	D.button(fond, Rect2(28, 430, lb, 62), "Rester sur le carnet", func():
+	D.button(fond, Rect2(28, 430, lb, 62), "Annuler" if seul else "Rester sur le carnet", func():
 		Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
 	if trois:
 		var rouge := Color("e0605a")

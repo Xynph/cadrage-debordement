@@ -139,7 +139,9 @@ COMMANDS.add('national_edition');
 COMMANDS.add('national_xv');
 // Champs de la ligne du joueur utiles au seul calcul du Niveau : retirés après la frontière de connaissance.
 const NATIONAL_XV_KEYS=['id','name','pos','fam','age','rating','renfort','clubId','niveauCalcule','knowledge','portrait','portraitIndex','portraitPath','identity','appearanceId','appearanceBuild','appearanceBankVersion','playerFacts'];
-const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS]);
+// Retour en club (14/12/2026) : le sélectionneur seul postule aux clubs par les candidatures de mobilité (manager-career.cjs) ;
+// le suivi de joueurs du recrutement (manager_recruitment_watch) reste réservé au manager d'un club.
+const NATIONAL_ONLY_COMMANDS=new Set(['new_career','import','save','advance_day','next_season',...NATIONAL_COMMANDS,'manager_career_activate','manager_career_apply','manager_career_accept','manager_career_decline','manager_career_cancel']);
 // Avant-saison d'un sélectionneur seul : l'avance par semaine ou jusqu'à l'ouverture lui est aussi permise.
 const NATIONAL_ONLY_PRESEASON='preseason_advance';
 const FULL_VALIDATION=new Set(['new_career','import','finish_round','next_season']);
@@ -2131,7 +2133,10 @@ function createBridge(options={}){
       }
       delete ctx.nativeRepriseStart;
      }
-     else if(command==='next_season')run('CDNativeAcademyGroups.afterSeason(S,'+previousAcademyClub+');');
+     else if(command==='next_season'){run('CDNativeAcademyGroups.afterSeason(S,'+previousAcademyClub+');');national.reprendreClub();}
+     // Sélectionneur seul : les candidatures de club s'activent une fois, sur une commande qui fait avancer la carrière ou
+     // change le mandat (jamais sur un affichage ni une sauvegarde : la carrière ne change pas sans action).
+     if(advancesCareer||command==='national_take_job')national.ouvrirCandidatures();
      if(command==='new_career'||command==='import')national.initialize(seed,command==='new_career'?payload:null);
      // Reprise choisie : le plan de la saison se fige dès que l'avant-saison s'achève (jour suivant, avance).
      run('if(S)CDReprise.sync(S)');

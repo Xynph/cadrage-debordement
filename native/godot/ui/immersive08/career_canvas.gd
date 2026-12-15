@@ -15,6 +15,8 @@ static func build(app: Control, canvas: Control) -> void:
 	canvas.name = "ImmersiveManagerCareer"
 	var data: Dictionary = app.model.get("clubLife",{}).get("managerCareer",{})
 	var tab := str(app.management_ui.get(KEY,"summary"))
+	# Sélectionneur seul : une seule page, les postes de club (retour en club).
+	if load("res://ui/international_view.gd").nation_only(app.model): tab = "details"
 	# Synthèse « façon Effectif » (choix de Léo du 22/11/2026) ; Plan et Mobilité gardent leur page.
 	if tab not in ["plan","details"]:
 		load("res://ui/immersive08/career_synthese.gd").construire(app,canvas,data)
