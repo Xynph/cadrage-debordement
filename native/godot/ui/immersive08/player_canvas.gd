@@ -314,7 +314,10 @@ static func barre_voisins(page: Control, x: float, ids: Array[String], id: Strin
 static func _ouvrir(app: Control, id: String, source: String) -> void:
 	if id.is_empty(): return
 	var kind: String = {"squad":"player","market":"market","academy":"academy","pret":"pret"}.get(source,"player")
-	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
+	var cible := {"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id}
+	# Fiche ouverte du Suivi : le joueur voisin garde le retour au Suivi.
+	if not str(app.management_ui.get("retour_suivi","")).is_empty(): cible["retour"] = "suivi"
+	app.navigation_controller.open_entity(cible)
 
 static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var portrait: TextureRect
@@ -652,8 +655,8 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 		for i in liste.size():
 			var entree: Array = liste[i]
 			var y := 124.0 + i * 30
-			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,212,HORIZONTAL_ALIGNMENT_LEFT,true)
-			D.bar(card,Rect2(x+224,y-10,82,5),float(entree[2]),Charte.IVOIRE_2)
+			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,276,HORIZONTAL_ALIGNMENT_LEFT,true)
+			D.bar(card,Rect2(x+288,y-10,64,5),float(entree[2]),Charte.IVOIRE_2)
 			# Qualité encore en fourchette (option de carrière) : la fourchette, jamais la valeur exacte.
 			var plage: Variant = fourchettes.get(entree[0])
 			var texte_valeur := "%d-%d" % [int(plage.min), int(plage.max)] if plage is Dictionary else PlayerAttributes.caption(entree[2])

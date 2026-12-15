@@ -216,6 +216,9 @@ func executer() -> void:
 	app._command("suivi_epingler", {"playerId": notre, "categorie": "a_vendre"}); await attendre_moteur()
 	for id: String in autres:
 		app._command("suivi_epingler", {"playerId": id, "categorie": "cibles"}); await attendre_moteur()
+	var marche: String = str(app.model.market[0].id) if app.model.get("market") is Array and not app.model.market.is_empty() else ""
+	verifier(not marche.is_empty(), "un joueur du marché pour le Suivi")
+	app._command("suivi_epingler", {"playerId": marche, "categorie": "cibles"}); await attendre_moteur()
 	for t: Vector2i in TAILLES:
 		var cle := cle_de(t)
 		etape("taille " + cle)
@@ -230,7 +233,7 @@ func executer() -> void:
 		if page == null: continue
 		await auditer(page, "suivi-" + cle)
 		await capturer("suivi", t)
-		for pour in [[notre, "nous"], [autres[0], "autre"]]:
+		for pour in [[notre, "nous"], [autres[0], "autre"], [marche, "marche"]]:
 			if app.route != "Suivi":
 				app._navigate("Suivi"); await poser(20)
 			(app.find_child("SuiviPage", true, false) as Control).call("_fiche", str(pour[0])); await poser(25)
