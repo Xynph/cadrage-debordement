@@ -27,7 +27,7 @@ const X := 104.0
 const L := GAUCHE - X - MARGE
 const H_CARTE := 112.0
 const H_RANG := 66.0
-const TEINTES_ETAPES := [Charte.OR, Charte.REPOS, Charte.PERTE, Charte.CONDITION, Charte.INTENSIF]
+const TEINTES_ETAPES := [Charte.MORAL, Charte.REPOS, Charte.PERTE, Charte.CONDITION, Charte.INTENSIF]
 
 ## Petit anneau de lecture (condition, moral, confiance) : le chiffre et son mot à droite.
 class Anneau extends Control:

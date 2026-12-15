@@ -448,7 +448,12 @@ func run() -> void:
 			var texte := FileAccess.get_file_as_string(OS.get_environment("CD_RECETTE_EXPORT"))
 			await commande("import", {"text": texte})
 			await Flow.settle_club_meetings(app, self, faux_check)
-			for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+			var tailles_env := OS.get_environment("CD_RECETTE_TAILLES")
+			var tailles: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080)]
+			if tailles_env != "":
+				tailles = []
+				for part: String in tailles_env.split(","): tailles.append(Vector2i(int(part.split("x")[0]), int(part.split("x")[1])))
+			for t: Vector2i in tailles:
 				await appliquer_taille(t)
 				await tour(true, OS.get_environment("CD_RECETTE_JALON"))
 		"reprise":
