@@ -1,0 +1,4 @@
+tests/transferts-1er-juillet.cjs
+tests/calendrier-mutations.cjs
+tests/dernier-jour-transferts-carriere.cjs
+tests/prets-pros-carriere.cjs

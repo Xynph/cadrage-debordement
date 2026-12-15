@@ -1,0 +1,4 @@
+== suites (4) (code 1)
+not ok 1 - Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+  name: 'AssertionError'
+::error file=tests/transferts-1er-juillet.cjs::Godot : ECHEC (1), durée 117 s, limite 900s

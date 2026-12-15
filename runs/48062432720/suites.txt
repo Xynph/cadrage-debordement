@@ -1,2 +1,0 @@
-tests/godot-strategie-supporters.cjs
-tests/godot-billetterie.cjs
