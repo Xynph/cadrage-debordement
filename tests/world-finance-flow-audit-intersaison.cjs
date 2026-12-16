@@ -21,6 +21,9 @@ test('Every managed club reconciles to the euro over a whole season and the star
     assert.equal(w.rows.find(x => x.kind === 'human-ledger').status, 'reconciled-ledger');
   }
   assert.ok(r.weeks.some(w => w.accords.length), 'accords between managed clubs are audited');
+  // Fins de contrat au 1er juillet : les prolongations des clubs gérés sont payées une fois, dans une semaine de la saison 1.
+  const juillet = r.weeks.filter(w => w.ai.contracts !== 0);
+  assert.deepEqual(juillet.map(w => [w.season, w.ai.contracts < 0]), [[1, true]], 'renewal fees are paid once, on July 1');
   for (const w of r.weeks) for (const row of w.rows.filter(x => x.kind === 'ai')) { assert.equal(row.debtConserved, true); assert.deepEqual(row.unknownDebts, []); }
   // Les prêts accordés à la bascule sont remboursés chaque semaine de la saison 2 : la dette suit au même euro.
   assert.ok(r.weeks.filter(w => w.season === 2).every(w => w.ai.loanClubs > 0 && w.ai.loanRepayments < 0), 'owner loans are repaid weekly');
@@ -39,7 +42,9 @@ test('The season change reconciles every managed club: closing, loans, facilitie
   assert.ok(s.ai.loans > 0, 'owner contributions turned into loans');
   assert.ok(f.worldNewSeason < 0 && s.upgrades > 0, 'facility levels bought');
   assert.ok(f.budgetOuvrir < 0, 'dividends paid to shareholder groups');
-  assert.ok(f.aiRosterContracts < 0 && f.aiRosterRecruitmentWeek < 0, 'renewal and recruitment fees');
+  // Les prolongations ont été réglées au 1er juillet (test ci-dessus) : la bascule ne les recommence pas.
+  assert.equal(f.aiRosterContracts, 0, 'renewals are not paid twice at the season change');
+  assert.ok(f.aiRosterRecruitmentWeek < 0, 'recruitment fees');
   // Entre clubs, au même euro : ce que les clubs gérés versent au club joué (ou en reçoivent) est son solde d'indemnités.
   assert.ok(s.formationFees > 0 && f.settle + s.humanFormationFees === 0, 'formation fees move cash between clubs');
   assert.ok(s.jiff > 0 && f.closeSeason !== 0, 'JIFF fund and EQP fines');
