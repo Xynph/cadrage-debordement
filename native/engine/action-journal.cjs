@@ -84,6 +84,8 @@
 // écrit de Gabi, aussi sur la séance de la semaine (club-mail.cjs) ; sans ce champ, les textes et le rythme d'avant.
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
+// "rapportsAvantSaison":true : avant la saison, chaque lundi franchi compte pour une semaine de travail du recruteur
+// (avant-saison.cjs : missions et observations payées aboutissent, délai annoncé avec la file) ; sans ce champ, rien n'avance.
 // "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
 // `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).

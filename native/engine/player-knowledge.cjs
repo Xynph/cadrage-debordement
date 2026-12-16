@@ -139,6 +139,8 @@ function factory(){
   if(changed)store(s,out);return changed;
  }
  function pending(s){return [...(s?.manager?.missions||[]),...(s?.playerKnowledge?.jobs||[])].filter(j=>j.status!=='done');}
+ // Semaines avant le rapport : ce travail et ceux passés avant lui (même ordre que queue()).
+ function weeksLeft(s,job){const serial=j=>Number(String(j.id).match(/(\d+)$/)?.[1]??0);return pending(s).filter(j=>serial(j)<=serial(job)).reduce((n,j)=>n+j.remaining,0);}
  function scout(s){
   if(s?.staffCareer?.version!==1)return null;
   return s.staffCareer.people.flat().filter(p=>p.role==='scout'&&p.clubId===s.club&&number(p.level)&&p.contractEnd>=s.season).sort((a,b)=>b.level-a.level||(a.id<b.id?-1:a.id>b.id?1:0))[0]??null;
@@ -151,7 +153,7 @@ function factory(){
  function scouting(s,p,staff=scout(s),cost=coutObservation(s)){
   const job=(s?.playerKnowledge?.jobs||[]).find(j=>j.playerId===p.id&&j.status!=='done'),workCycles=job?.workCycles??(staff?.level>=70?1:2),context={season:s.season,week:week(s),club:s.club};
   const reason=p.owned?'Les joueurs du club sont déjà suivis.':s?.national?.role?.club===false?(s.identiteManager?.genre==='f'?'Observation réservée à la manager d’un club.':'Observation réservée au manager d’un club.'):s.live?'Observation indisponible pendant le match.':s.phase==='ended'?'Saison terminée.':job?'Observation en cours.':pending(s).length>=4?'Quatre missions sont déjà en attente.':(s.clubs[s.club]?.cash??0)<cost?'Trésorerie insuffisante ('+montant(cost)+' €).':'';
-  return {available:!reason,reason,cost,workCycles,workUnit:'week',sourceScoutId:job?job.sourceScoutId:staff?.id??null,sourceScoutLevel:job?job.sourceScoutLevel:staff?.level??null,pending:!!job,job:job?{id:job.id,status:job.status,remaining:job.remaining,remainingWeeks:job.remaining}:null,context};
+  return {available:!reason,reason,cost,workCycles,workUnit:'week',sourceScoutId:job?job.sourceScoutId:staff?.id??null,sourceScoutLevel:job?job.sourceScoutLevel:staff?.level??null,pending:!!job,job:job?{id:job.id,status:job.status,remaining:job.remaining,remainingWeeks:weeksLeft(s,job)}:null,context};
  }
  function plan(s,payload,effects={}){
   check(s&&shape(payload,['playerId','confirmed','context'])&&id(payload.playerId)&&payload.confirmed===true&&shape(payload.context,['season','week','club']),'confirme le coût et le contexte de l’observation');
@@ -163,7 +165,9 @@ function factory(){
   const st=s.playerKnowledge??{version:VERSION,records:[]},jobs=(st.jobs||[]).filter(j=>j.status!=='done').concat((st.jobs||[]).filter(j=>j.status==='done').slice(-19));
   const serial=++s.manager.serial;
   jobs.push({id:'observation-'+serial,playerId:p.id,remaining:status.workCycles,status:pending(s).some(j=>j.status==='active')?'queued':'active',season:s.season,week:week(s),club:s.club,completedSeason:null,completedWeek:null,workCycles:status.workCycles,sourceScoutId:status.sourceScoutId,sourceScoutLevel:status.sourceScoutLevel});
-  s.playerKnowledge={...st,jobs};validate(s);effects.message?.('Observation confiée au recruteur',montant(status.cost)+' €. Rapport après '+status.workCycles+' semaine(s) de travail du recruteur.');return {scoutingAction:{command:'observe_player',playerId:p.id}};
+  // Un seul travail à la fois : le délai annoncé compte les missions et observations déjà en file.
+  const attente=typeof nativeAncienRapportsAvantSaison!=='undefined'&&nativeAncienRapportsAvantSaison===true?0:pending(s).reduce((n,j)=>n+j.remaining,0);
+  s.playerKnowledge={...st,jobs};validate(s);effects.message?.('Observation confiée au recruteur',montant(status.cost)+' €. Rapport après '+(attente+status.workCycles)+' semaine(s) de travail du recruteur.');return {scoutingAction:{command:'observe_player',playerId:p.id}};
  }
  function queue(s){
   const jobs=pending(s);if(!jobs.length)return;
@@ -192,7 +196,7 @@ function factory(){
   return (s?.playerKnowledge?.jobs||[]).filter(j=>j.status==='done').slice(-20).reverse().flatMap(j=>{
    const p=people.get(j.playerId);if(!p)return [];
    return [{id:'target-report:'+j.id,mission:j.id,playerId:p.id,name:p.name,pos:p.pos,family:p.family,age:p.age,rating:p.rating,note:p.rating,potential:p.potential,salary:null,price:null,grade:null,season:j.completedSeason,week:j.completedWeek,
-    assessment:{source:'Observation ciblée · saison '+(typeof libelleSaison==='function'?libelleSaison:String)(j.completedSeason)+' · semaine '+j.completedWeek,age:null,stale:null,available:true,availability:'Joueur identifié dans son effectif actuel. Conditions et accord à vérifier avant toute signature.',fit:'Observation individuelle ciblée.',observed:[],estimates:[],limits:['Salaires et coûts à vérifier dans la négociation actuelle.'],caution:'Le suivi indique les dernières informations de ton staff.'}}];
+    assessment:{source:'Observation ciblée · saison '+(typeof libelleSaison==='function'?libelleSaison:String)(j.completedSeason)+' · '+(j.completedWeek===0?'avant-saison':'semaine '+j.completedWeek),age:null,stale:null,available:true,availability:'Joueur identifié dans son effectif actuel. Conditions et accord à vérifier avant toute signature.',fit:'Observation individuelle ciblée.',observed:[],estimates:[],limits:['Salaires et coûts à vérifier dans la négociation actuelle.'],caution:'Le suivi indique les dernières informations de ton staff.'}}];
   });
  }
  // Option de nouvelle carrière « Qualités des joueurs » (notation façon FM, 24/11/2026) : « En fourchette tant que pas
