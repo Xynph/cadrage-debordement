@@ -74,6 +74,8 @@
 // saison) ; sans ce champ, le relevé reste celui d'avant.
 // "repriseConseillee":true : médical non confié, un joueur resté « en reprise » sans décision du manager reçoit à la
 // séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
+// "presseRoles":true (press_conference) : le joueur affiché sous une question a le rôle dont elle parle et, après le
+// match, l'a joué (press.cjs) ; sans ce champ, l'ancien choix, donc les mêmes morals au rejeu.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,

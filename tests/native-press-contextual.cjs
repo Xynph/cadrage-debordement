@@ -206,7 +206,7 @@ run('S=' + snapshot);
 run(`S.satisfactionVersion=1;
   globalThis.ensureSatisfaction=p=>p.satisfaction||(p.satisfaction={version:1,score:65,season:S.season,baseline:0,promise:null,history:[]});
   S.clubs[29].players=[
-   {id:'cadre',name:'Paul Cadre',age:29,rating:80},
+   {id:'cadre',name:'Paul Cadre',age:29,rating:80,pos:'Centre'},
    {id:'forme',name:'Hugo Forme',age:26,rating:70},
    {id:'recrue',name:'Léo Recrue',age:25,rating:72,joinedSeason:2},
    {id:'jeune',name:'Tom Jeune',age:20,rating:60},

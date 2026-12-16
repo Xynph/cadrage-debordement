@@ -433,20 +433,79 @@ function factory(){
    cadre:players.filter(p=>!(Number.isFinite(p.injury)&&p.injury>0)&&(!Number.isFinite(p.age)||p.age>=23)).sort(byRating)
   };
  }
+ // Retour testeur « buteur-pilier » (16/12/2026) : une question qui parle d'un rôle ne montre qu'un joueur qui le tient
+ // (capitaine, buteur, poste, âge) ; après un match, seulement un joueur qui l'a joué. Personne ne convient : pas de carte.
+ // Ligne du journal sans « presseRoles » (worker.cjs) : l'ancien choix, pour rejouer les mêmes morals.
+ const ancienChoix=()=>typeof nativeAncienPresseRoles!=='undefined'&&nativeAncienPresseRoles===true;
+ // Clé : question (« theme-sujet-n »), sujet ou thème de la banque.
+ const ROLES={'blessures-0':'capitaine','vestiaire-1':'capitaine','discipline-0-1':'capitaine','discipline-2-1':'capitaine','contrats-0':'capitaine',
+  'blessures-1':'buteur','phase_finale-1-2':'buteur','joueurs-1':'buteur',
+  'joueurs-4':'charniere','joueurs-4-1':'melee','joueurs-4-2':'ouvreur','recrutement-1':'charniere','attaque-1-3':'charniere','attaque-3-3':'ouvreur',
+  'recrutement-0':'pilier','conquete-0':'pilier','conquete-0-2':'premiereLigne','blessures-2':'premiereLigne','recrutement-2':'troisiemeLigne','victoire-0-2':'huit',
+  'attaque-0-2':'ailier','defense-2-2':'ailier','defense-2-1':'arriere','defense-0-2':'centre',
+  'joueurs-0':'jeune','formation':'jeune','recrutement-0-3':'jeune','recrutement-3-3':'jeune','rotation-1':'jeune','contrats-2':'jeune',
+  'crise-1-3':'cadre','discipline-4-2':'cadre','rotation-0-2':'cadre','contrats-1':'cadre','contrats-4-3':'cadre','joueurs-3':'cadre','avant_match-1-1':'cadre',
+  'phase_finale-2-1':'ancien','contrats-4-2':'meilleur','vestiaire-2':'recrue'};
+ const POSTES={pilier:['Pilier gauche','Pilier droit'],premiereLigne:['Pilier gauche','Talonneur','Pilier droit'],troisiemeLigne:['Troisième ligne','Numéro 8'],
+  huit:['Numéro 8'],melee:['Demi de mêlée'],ouvreur:['Demi d’ouverture'],charniere:['Demi de mêlée','Demi d’ouverture'],ailier:['Ailier'],arriere:['Arrière'],centre:['Centre']};
+ const roleOf=q=>{const role=ROLES[q.id]??ROLES[q.id.slice(0,q.id.lastIndexOf('-'))]??ROLES[q.theme];
+  // Question réécrite sur le match ou sur un fait : elle ne parle plus du rôle de la banque (sauf la question des jeunes).
+  return q.rewritten&&role!=='jeune'?null:role??null;};
+ const MATCH_THEMES=['victoire','defaite','serie','attaque','defense','discipline','crise','conquete'];
+ // Joueurs du match qui vient d'être validé (entrés en jeu) ; null avant un match.
+ function playedIds(s){
+  const sheet=afterMatch(s)?s.live.sheets?.[s.live.userSide]:null;
+  return sheet?new Set([...(sheet.used||[]),...(sheet.on||[])].filter(Boolean).map(String)):null;
+ }
+ // Capitaine : le même que l'écran du club et ses courriers (club-mail.cjs).
+ function captainOf(s){
+  let lead=null;try{lead=typeof CDRelationsV70!=='undefined'?CDRelationsV70.leader(s):null;}catch(e){}
+  return lead||[...(s.clubs?.[s.club]?.players||[])].filter(p=>!p.injury).sort((a,b)=>(b.attributesV2?.leadership??0)-(a.attributesV2?.leadership??0)||String(a.id).localeCompare(String(b.id)))[0]||null;
+ }
+ // Buteurs : celui désigné par le manager, sa doublure, puis le meilleur des alignés (comme le moteur de match).
+ function kickersOf(s,played){
+  const club=s.clubs?.[s.club],ids=played?[...played]:(s.lineup||[]).filter(Boolean);
+  const best=typeof chooseScorer==='function'?chooseScorer(club,ids.filter(id=>club.players.some(p=>p.id===id))):null;
+  return [s.playerRoles?.buteur,s.playerRoles?.secours,best?.id].filter(Boolean).map(id=>(club?.players||[]).find(p=>String(p.id)===String(id))).filter(Boolean);
+ }
  function assignPlayers(s,questions,facts){
   const lists=playerNews(s),used=new Set(),picks=new Array(questions.length).fill(null);
+  const legacy=ancienChoix(),skip=new Set(),played=legacy?null:playedIds(s);
+  const present=(q,p)=>!played||!MATCH_THEMES.includes(q.theme)||played.has(String(p.id));
   // Un blessé n'est présenté ni en forme, ni en méforme, ni comme jeune qui perce.
   for(const news of ['forme','recrue','jeune','meforme'])lists[news]=lists[news].filter(p=>!(Number.isFinite(p.injury)&&p.injury>0));
   const take=(i,p,news)=>{used.add(p.id);picks[i]={p,news};};
   // Le blessé nommé par la question des blessures passe d'abord : la question et la carte parlent du même joueur.
   questions.forEach((q,i)=>{if(q.theme==='blessures'&&facts.injuredId!==undefined){const p=lists.blesse.find(x=>x.id===facts.injuredId);if(p)take(i,p,'blesse');}});
   // De même pour la recrue ou le joueur en fin de contrat que la question nomme.
-  questions.forEach((q,i)=>{if(picks[i]||!q.about)return;const found=Object.entries(lists).flatMap(([news,list])=>list.map(p=>[news,p])).find(([,p])=>p.id===q.about);if(found)take(i,found[1],found[0]);});
-  questions.forEach((q,i)=>{
-   if(picks[i])return;
-   for(const news of [...(THEME_NEWS[q.theme]||[]),...NEWS_FALLBACK]){const p=lists[news].find(x=>!used.has(x.id));if(p){take(i,p,news);break;}}
+  questions.forEach((q,i)=>{if(picks[i]||!q.about)return;const found=Object.entries(lists).flatMap(([news,list])=>list.map(p=>[news,p])).find(([,p])=>p.id===q.about);if(found)take(i,found[1],found[0]);
+   // Joueur nommé sans actualité à afficher : pas de carte plutôt que celle d'un autre.
+   else if(!legacy)skip.add(i);});
+  const order=q=>[...new Set([...(THEME_NEWS[q.theme]||[]),...NEWS_FALLBACK])];
+  // Les questions de rôle d'abord, pour qu'une question générale ne prenne pas leur joueur.
+  if(!legacy)questions.forEach((q,i)=>{
+   const role=roleOf(q);if(picks[i]||skip.has(i)||!role)return;
+   skip.add(i);
+   const known=order(q).flatMap(news=>lists[news].map(p=>({p,news})));
+   let choices;
+   if(role==='capitaine'||role==='buteur'){
+    const holders=role==='capitaine'?[captainOf(s)].filter(Boolean):kickersOf(s,played);
+    choices=holders.filter(p=>!(p.injury>0)||role==='capitaine'&&q.theme==='blessures').map(p=>known.find(e=>e.p.id===p.id)??(role==='capitaine'||p.age>=23?{p,news:p.injury>0?'blesse':'cadre'}:null)).filter(Boolean);
+   }else{
+    const best=role==='meilleur'?[...(s.clubs?.[s.club]?.players||[])].sort((a,b)=>(b.rating||0)-(a.rating||0))[0]?.id:undefined;
+    const fits={jeune:e=>e.p.age<=21,cadre:e=>e.p.age>=23,ancien:e=>e.p.age>=30,meilleur:e=>e.p.id===best,recrue:e=>e.news==='recrue'}[role]??(e=>POSTES[role].includes(e.p.pos));
+    // « Votre arrière », « votre charnière » : un titulaire de la feuille d'abord.
+    const starters=new Set((s.lineup||[]).slice(0,15)),fit=known.filter(fits);
+    choices=POSTES[role]?[...fit.filter(e=>starters.has(e.p.id)),...fit.filter(e=>!starters.has(e.p.id))]:fit;
+   }
+   const eligible=choices.filter(e=>present(q,e.p)),pick=eligible.find(e=>!used.has(e.p.id))??eligible[0];
+   if(pick)take(i,pick.p,pick.news);
   });
-  return questions.map(({about,...q},i)=>{
+  questions.forEach((q,i)=>{
+   if(picks[i]||skip.has(i))return;
+   for(const news of [...(THEME_NEWS[q.theme]||[]),...NEWS_FALLBACK]){const p=lists[news].find(x=>!used.has(x.id)&&(legacy||present(q,x)));if(p){take(i,p,news);break;}}
+  });
+  return questions.map(({about,rewritten,...q},i)=>{
    const pick=picks[i];if(!pick)return q;
    const name=nameOf(pick.p.name),youth=q.theme==='formation'||q.id.startsWith('joueurs-0-'),lead=q.followUp||q.question.includes(name)||!(youth&&LEADS[pick.news])?'':LEADS[pick.news](name,pick.p)+' ';
    return {...q,question:lead+q.question,player:{id:pick.p.id,name,news:pick.news}};
@@ -489,7 +548,7 @@ function factory(){
  ];
  function contextualQuestion(q,facts){
   const {fixture,result,injured}=facts,heard=part=>(facts.said||[]).some(t=>t.includes(part));
-  const write=(question,answers,about)=>({...q,question,...(about===undefined?{}:{about}),answers:q.answers.map((a,i)=>({...a,text:answers[i]}))});
+  const write=(question,answers,about)=>({...q,question,rewritten:true,...(about===undefined?{}:{about}),answers:q.answers.map((a,i)=>({...a,text:answers[i]}))});
   if(fixture&&(q.theme==='avant_match'||q.theme==='phase_finale'&&fixture.stage)){
    const match=(fixture.stage||'le match')+' face à '+fixture.opponent,first=Number(q.id.split('-')[2])||0,turn=MATCH_REPLIES.map((_,i)=>MATCH_REPLIES[(first+i)%MATCH_REPLIES.length]),[asked,replies]=turn.find(([a])=>!heard(a))||turn[0];
    return write('Pour '+match+', '+asked,replies(match,fixture.opponent));
