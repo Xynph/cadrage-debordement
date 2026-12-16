@@ -79,26 +79,36 @@ function factory(){
   return !!p.espoirLoan||!!s.venteJoueurs?.accords?.some(a=>a.playerId===p.id)
    ||typeof preContratSigne==='function'&&!!preContratSigne(p.id)||typeof calRetraite==='function'&&!!calRetraite(p);
  }
+ // Ce qui empêche la demande avant toute réponse, hors argent : la raison, ou null. Partagé avec la feuille des candidats.
+ function empechement(s,p,c,jour){
+  const P=sortants(),moi=s.clubs[s.club];
+  if(!P.ouvert(s))return 'Prêts réservés aux clubs d’Élite et de deuxième division.';
+  if(jour>limite(s))return 'Date limite des prêts passée.';
+  if(c.id===s.club)return 'Ce joueur est déjà au club.';
+  if(!preteuse(s,c.id))return 'Aucun prêt possible avec ce club prêteur.';
+  if(!apte(p))return 'Ce joueur est blessé.';
+  if(!(p.contractEnd>=s.season))return 'Son contrat est terminé.';
+  if(!(p.age>=REGLES.ageMin)||engage(s,p))return 'Ce joueur n’est pas disponible.';
+  if(!P.eligible(s,P.courant(s),p))return 'Joueur déjà prêté cette saison.';
+  if(!(places(s,moi)>0))return 'Effectif complet.';
+  if(!P.quotas(s,P.courant(s),c.id,s.club).ok)return 'Quota de prêts atteint.';
+  return null;
+ }
+ // Masse hebdomadaire comptée contre le plafond : celle de la jauge du bandeau (joker médical hors plafond retiré).
+ function masseHebdo(s){
+  const moi=s.clubs[s.club],masse=typeof budgetMasse==='function'?budgetMasse(moi):moi.players.reduce((n,q)=>n+q.salary,0);
+  return masse-(typeof jokerMedicalHorsPlafondHebdo==='function'?jokerMedicalHorsPlafondHebdo(s.club):0);
+ }
+ const plafondAnnuel=s=>typeof budgetPlafondAnnuel==='function'?budgetPlafondAnnuel(s.clubs[s.club]):null;
+ // Ce qui empêche de payer `salaireMoi` par semaine : la raison, ou null.
+ function empechementArgent(s,salaireMoi){
+  const plafond=plafondAnnuel(s);
+  if(plafond!==null&&!((masseHebdo(s)+salaireMoi)*52<=plafond))return 'Plafond salarial dépassé.';
+  return typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(salaireMoi)||null;
+ }
  // Ce qui empêche la demande, avant toute réponse (lève la raison). `salaireMoi` : notre part hebdomadaire.
  function verifier(s,p,c,salaireMoi,jour){
-  const P=sortants(),moi=s.clubs[s.club];
-  requis(P.ouvert(s),'Prêts réservés aux clubs d’Élite et de deuxième division.');
-  requis(jour<=limite(s),'Date limite des prêts passée.');
-  requis(c.id!==s.club,'Ce joueur est déjà au club.');
-  requis(preteuse(s,c.id),'Aucun prêt possible avec ce club prêteur.');
-  requis(apte(p),'Ce joueur est blessé.');
-  requis(p.contractEnd>=s.season,'Son contrat est terminé.');
-  requis(p.age>=REGLES.ageMin&&!engage(s,p),'Ce joueur n’est pas disponible.');
-  requis(P.eligible(s,P.courant(s),p),'Joueur déjà prêté cette saison.');
-  requis(places(s,moi)>0,'Effectif complet.');
-  requis(P.quotas(s,P.courant(s),c.id,s.club).ok,'Quota de prêts atteint.');
-  const plafond=typeof budgetPlafondAnnuel==='function'?budgetPlafondAnnuel(moi):null;
-  if(plafond!==null){
-   const masse=typeof budgetMasse==='function'?budgetMasse(moi):moi.players.reduce((n,q)=>n+q.salary,0);
-   const hors=typeof jokerMedicalHorsPlafondHebdo==='function'?jokerMedicalHorsPlafondHebdo(s.club):0;
-   requis((masse-hors+salaireMoi)*52<=plafond,'Plafond salarial dépassé.');
-  }
-  const gestion=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salaireMoi):'';requis(!gestion,gestion);
+  const raison=empechement(s,p,c,jour)||empechementArgent(s,salaireMoi);requis(!raison,raison);
  }
  // Le club compte sur lui : fixé pour la saison, jamais montré avant la demande.
  const compte=(s,playerId,clubId)=>hash('pret-entrant|'+(s.careerVariation?.seed||0)+'|'+s.season+'|'+clubId+'|'+playerId)%100<REGLES.refusCompte;
@@ -152,6 +162,48 @@ function factory(){
   if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
   journal(s,p.name+' arrive en prêt de '+c.name+'.');
   return {ok:true,accepte:true,id:l.id,playerId:p.id,nom:p.name,club:c.id,fin:l.fin};
+ }
+
+ // ------------------------------------------------------------------ la feuille des candidats (lecture seule)
+ // Recrutement › Prêts (commande `prets_entrants_sheet`) : rien n'est écrit, aucun tirage, aucune note du moteur (la frontière
+ // de connaissance complète ensuite chaque ligne avec ce que le staff sait, comme au marché).
+ function fermeture(s,jour){
+  if(s.live||s.phase==='ended')return 'Prêts indisponibles pendant le match ou après la saison.';
+  if(jour>limite(s))return 'Date limite des prêts passée.';
+  if(!(places(s,s.clubs[s.club])>0))return 'Effectif complet.';
+  return null;
+ }
+ function quotaSaison(s){
+  const P=sortants(),autre=s.clubs.find(c=>c.id!==s.club&&preteuse(s,c.id));
+  const q=autre?P.quotas(s,P.courant(s),autre.id,s.club):{entrants:0,maxAccueil:0};
+  return {pris:q.entrants,max:q.maxAccueil,maxClub:P.REGLES.maxMemePreteur};
+ }
+ function ligne(s,p,c,masse){
+  const P=sortants(),copie=JSON.parse(JSON.stringify(p)),fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(copie):{};
+  return {...fiche,
+   // Clés absentes quand le joueur n'en a pas (comme l'effectif) : un « null » changerait la banque de visages.
+   ...Object.fromEntries(['appearanceId','appearanceBuild','appearanceBankVersion','portraitPath'].filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]])),
+   id:p.id,playerId:p.id,name:p.name,pos:p.pos,age:p.age,condition:p.condition??null,salary:p.salary,clubId:c.id,clubName:c.name,division:P.division(s,c.id),
+   // Sa place à son poste chez lui (1 = titulaire).
+   rang:devant(c,p,false)+1,clubPris:P.quotas(s,P.courant(s),c.id,s.club).memePreteur,
+   parts:REGLES.parts.map(part=>{const montant=Math.round(p.salary*part/100);return {part,montant,masseApres:masse+montant*52,blocage:empechementArgent(s,montant)};})};
+ }
+ function feuille(payload={}){
+  const s=etat(),jour=s?aujourdhui(s):null;
+  if(!s||!sortants().ouvert(s)||!iso(jour))return {ouvert:false};
+  const moi=s.clubs[s.club],masse=masseHebdo(s)*52,fermee=fermeture(s,jour),quota=quotaSaison(s);
+  const examines=[];
+  if(!fermee)for(const c of s.clubs)for(const p of c.players)if(!empechement(s,p,c,jour))examines.push({p,c});
+  const ordre=[...new Set(typeof POS!=='undefined'?POS:s.clubs.flatMap(c=>c.players.map(p=>p.pos)))];
+  const blesses=moi.players.filter(p=>!apte(p));
+  const postes=ordre.map(pos=>({pos,n:examines.filter(x=>x.p.pos===pos).length,blesses:blesses.filter(p=>p.pos===pos).length}));
+  // Sans choix : le poste de notre meilleur blessé, sinon le premier poste qui a des candidats.
+  const poste=ordre.includes(payload.poste)?payload.poste
+   :[...blesses].sort((a,b)=>niveau(b)-niveau(a)||(a.id<b.id?-1:1)).find(p=>ordre.includes(p.pos))?.pos??postes.find(x=>x.n)?.pos??ordre[0];
+  return {ouvert:true,jour,limite:limite(s),fermee:fermee||(quota.max!==null&&quota.pris>=quota.max?'Quota de prêts atteint.':null),quota,masse,plafond:plafondAnnuel(s),
+   durees:REGLES.durees.map(duree=>({duree,fin:echeance(s,jour,duree)})),postes,poste,
+   blesses:blesses.filter(p=>p.pos===poste).map(p=>({id:p.id,name:p.name,injury:Number(p.injury)})),
+   candidats:examines.filter(x=>x.p.pos===poste).map(x=>ligne(s,x.p,x.c,masse))};
  }
 
  // ------------------------------------------------------------------ retour et paie
@@ -255,6 +307,6 @@ function factory(){
   }
   return true;
  }
- return {REGLES,project,validate,execute,installHooks,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,_tests:{compte}};
+ return {REGLES,project,validate,execute,installHooks,feuille,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,_tests:{compte}};
 }
 module.exports={files,commands,factory};

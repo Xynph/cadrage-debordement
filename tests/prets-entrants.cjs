@@ -211,3 +211,59 @@ test('Marché : un emprunté compte comme un prêt, et un état abîmé est refu
   casse.clubs[0].players = casse.clubs[0].players.filter(p => p.id !== id);
   assert.throws(() => K.validate(casse), /Prêts entrants/);
 });
+
+// ------------------------------------------------------------------ la feuille des candidats (onglet Recrutement › Prêts)
+function lireFeuille(s, payload = {}, jour = JOUR) {
+  globalThis.S = s; globalThis.CDWorldCareer = { calendarToday: () => jour };
+  try { return K.feuille(payload); } finally { delete globalThis.S; delete globalThis.CDWorldCareer; }
+}
+
+test('Feuille : les candidats sont exactement ceux que la demande examine, sans rien écrire', () => {
+  const s = carriere(), x = id => joueur(s, id);
+  x('c1-ouvreur2').injury = 3;          // blessé
+  x('c2-ouvreur2').contractEnd = 0;     // contrat terminé
+  x('c6-ouvreur2').age = 17;            // trop jeune
+  const avant = JSON.stringify(s);
+  const f = lireFeuille(s, { poste: 'ouvreur' });
+  assert.equal(JSON.stringify(s), avant, 'lecture seule');
+  assert.equal(f.ouvert, true); assert.equal(f.fermee, null); assert.equal(f.poste, 'ouvreur');
+  const vus = new Set(f.candidats.map(c => c.id));
+  for (const c of s.clubs) for (const p of c.players.filter(p => p.pos === 'ouvreur' && c.id !== s.club)) {
+    let examine = true;
+    try { demander(JSON.parse(avant), p.id, 100); } catch (e) { examine = false; }
+    assert.equal(vus.has(p.id), examine, p.id);
+  }
+  for (const id of ['c1-ouvreur2', 'c2-ouvreur2', 'c6-ouvreur2', 'c5-ouvreur2', 'c0-ouvreur0']) assert.equal(vus.has(id), false, id);
+  const c = f.candidats.find(c => c.id === 'c3-ouvreur3');
+  assert.deepEqual([c.playerId, c.clubId, c.clubName, c.division, c.rang, c.salary, c.clubPris], ['c3-ouvreur3', 3, 'Club 3', 'accession', 4, 4000, 0]);
+  assert.equal('rating' in c, false, 'aucune note du moteur');
+  assert.deepEqual(c.parts.map(p => [p.part, p.montant]), [[25, 1000], [50, 2000], [75, 3000], [100, 4000]]);
+  assert.ok(c.parts.every(p => p.masseApres === f.masse + p.montant * 52 && p.blocage === null));
+  const masse = s.clubs[0].players.reduce((n, p) => n + p.salary, 0) * 52;
+  assert.equal(f.masse, masse);
+  assert.deepEqual(f.blesses.map(b => b.id), ['c0-ouvreur0', 'c0-ouvreur1']);
+  assert.deepEqual(f.quota, { pris: 0, max: 6, maxClub: 3 });
+  assert.equal(f.limite, '2027-04-06');
+  assert.deepEqual(f.durees, [{ duree: 4, fin: '2026-11-02' }, { duree: 8, fin: '2026-11-30' }, { duree: 12, fin: '2026-12-28' }, { duree: 'saison', fin: '2027-07-01' }]);
+  const pilier = f.postes.find(p => p.pos === 'pilier');
+  assert.equal(pilier.blesses, 0);
+  assert.equal(pilier.n, lireFeuille(s, { poste: 'pilier' }).candidats.length);
+  assert.equal(f.postes.find(p => p.pos === 'ouvreur').blesses, 2);
+  assert.equal(lireFeuille(s).poste, 'ouvreur', 'sans choix : le poste de notre blessé');
+});
+
+test('Feuille : demande fermée avec sa raison, club prêteur au complet, club hors divisions', () => {
+  const s = carriere();
+  const tard = lireFeuille(s, { poste: 'ouvreur' }, '2027-04-07');
+  assert.equal(tard.fermee, 'Date limite des prêts passée.');
+  assert.deepEqual(tard.candidats, []);
+  const c = [1, 2, 6, 7, 8, 3, 4].find(c => ['ouvreur2', 'ouvreur3', 'pilier2'].every(n => !K._tests.compte(s, 'c' + c + '-' + n, c)));
+  assert.ok(c !== undefined, 'un club qui prête les trois');
+  joueur(s, 'c' + c + '-pilier2').age = 20;    // à 24 ans et plus, il refuserait d’être 3e chez nous
+  for (const id of ['c' + c + '-ouvreur2', 'c' + c + '-ouvreur3', 'c' + c + '-pilier2']) { const r = demander(s, id, 100); assert.equal(r.accepte, true, id + ' ' + r.raison); }
+  const f = lireFeuille(s, { poste: 'pilier' });
+  assert.equal(f.candidats.some(x => x.clubId === c), false, 'trois prêts de ce club : plus rien à y demander');
+  assert.equal(f.quota.pris, 3);
+  const n = carriere(); n.club = 5;
+  assert.deepEqual(lireFeuille(n), { ouvert: false });
+});

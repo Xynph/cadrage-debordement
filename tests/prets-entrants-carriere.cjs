@@ -38,6 +38,7 @@ function emprunter(jeu, part, duree) {
 }
 
 const profil = dir => path.join(dir, 'PrototypeGodot');
+const run = (jeu, s) => J.run(jeu)(s);
 
 test('Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué', { timeout: 900000 }, t => {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-prets-entrants-'));
@@ -118,4 +119,50 @@ test('1er juillet : l’emprunté rentre avant les fins de contrat, jamais trait
     assert.equal(L(`(S.calendrierMutations.juillet?.libres||[]).includes(${id})`), false, 'jamais libéré par notre club');
     assert.equal(L('S.pretsEntrants.prets[0].statut'), 'termine');
   } finally { jeu.fermer(); }
+});
+
+test('Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après', { timeout: 900000 }, t => {
+  const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-prets-feuille-'));
+  t.after(() => fs.rmSync(racine, { recursive: true, force: true }));
+  const jeu = ouvrir({ hebdomadaire: true, testVm: true, journal: true, savePolicy: 'mois', dataDir: path.join(racine, 'partie') });
+  const L = J.lire(jeu);
+  const disque = () => ['donnees.json', FILE].map(f => { const x = path.join(profil(path.join(racine, 'partie')), f); return fs.existsSync(x) ? fs.readFileSync(x, 'utf8') : ''; });
+  const jauge = model => model.clubLife.jauges.seasons[0].wageBill;
+  try {
+    creer(jeu, CLUB);
+    run(jeu, 'S.clubs[S.club].players.filter(p=>p.pos===POS[9]).sort((a,b)=>niveauMatch(b)-niveauMatch(a))[0].injury=8');
+    jeu.call('save');
+    const avant = { etat: L('S'), disque: disque(), graine: jeu.bridge.vm.seed() };
+    const model = jeu.call('prets_entrants_sheet'), f = model.pretsEntrantsSheet;
+    const autre = jeu.call('prets_entrants_sheet', { poste: f.postes[0].pos }).pretsEntrantsSheet;
+    assert.deepEqual({ etat: L('S'), disque: disque(), graine: jeu.bridge.vm.seed() }, avant, 'consulter n’écrit rien');
+    assert.equal(jeu.brut('prets_entrants_sheet', { joueur: 'x' }).ok, false, 'paramètres inconnus refusés');
+    assert.equal(f.ouvert, true); assert.equal(f.fermee, null);
+    assert.equal(f.poste, L('POS[9]'), 'le poste de notre blessé'); assert.equal(f.blesses.length, 1);
+    assert.equal(autre.poste, f.postes[0].pos); assert.equal(autre.candidats.length, f.postes[0].n);
+    assert.ok(f.candidats.length > 10);
+    assert.equal(f.masse, jauge(model), 'masse de la jauge');
+    const inconnus = f.candidats.filter(c => c.knowledge?.stage === 'unobserved');
+    assert.ok(inconnus.length > 0, 'des joueurs jamais observés');
+    for (const c of inconnus) {
+      assert.deepEqual([c.rating ?? null, c.potential ?? null, c.niveauCalcule ?? null], [null, null, null], c.name);
+      assert.deepEqual(c.positionRatings ?? {}, {}, c.name);
+    }
+    for (const c of f.candidats) assert.ok(c.rang >= 1 && c.playerFacts, c.name);
+    const x = f.candidats.filter(c => c.rang >= 3 && c.age <= 23);
+    let oui = null;
+    for (const c of x) {
+      const r = jeu.brut('pret_entrant_demander', { playerId: c.id, part: 75, duree: 8 });
+      assert.equal(r.ok, true, r.error);
+      if (r.model.meta.pretEntrant.accepte) { oui = { c, model: r.model }; break; }
+    }
+    assert.ok(oui, 'un accord parmi les candidats');
+    const apres = jeu.call('prets_entrants_sheet', { poste: f.poste }).pretsEntrantsSheet;
+    const prevu = oui.c.parts.find(p => p.part === 75).masseApres;
+    assert.equal(jauge(oui.model), prevu, 'la jauge annonce la masse promise');
+    assert.equal(apres.masse, prevu);
+    assert.equal(apres.quota.pris, 1);
+    assert.equal(apres.candidats.some(c => c.id === oui.c.id), false, 'il n’est plus à emprunter');
+    assert.equal(oui.model.squad.find(p => p.id === oui.c.id).pretEntrant.club, oui.c.clubId);
+  } finally { jeu.bridge.close(); }
 });
