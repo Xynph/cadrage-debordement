@@ -84,7 +84,7 @@ test('Séance de la semaine : Gabi donne un avis qui suit la situation, et le su
   const mails = saison(jeu, 98, 'seance_adjoint', 1, (i, k) => [55, 88, 97][Math.floor(k / 14) % 3]);
   const mots = mails.map(m => m.corps.split('\n\n').at(-1));
   console.log(mails.length, 'séances ·', new Set(mots).size, 'avis écrits ·', new Set(mails.map(m => m.vars.avis)).size, 'choix');
-  assert.ok(mails.length >= 8 && mots.every(m => m.startsWith('Gabi ajoute')), 'un avis à chaque fois');
+  assert.ok(mails.length >= 8 && mots.every(m => m.startsWith('Mon avis : «')), 'Gabi signe : un avis à la première personne');
   assert.ok(new Set(mots).size >= 3 && new Set(mails.map(m => m.vars.avis)).size >= 2, 'l’avis change avec la situation');
   for (let i = 1; i < mots.length; i++) assert.notEqual(mots[i], mots[i - 1], 'deux fois la même phrase');
   for (const m of mails) assert.equal(m.adjoint, m.vars.avis);

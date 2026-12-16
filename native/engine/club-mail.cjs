@@ -1297,7 +1297,7 @@ const MAX_CARTES_DEPART = 60;
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
     const mot = String(m.vars.mot || '').split(':'), phrase = mot.length > 1 ? mot.reduce((o, k) => o?.[k], D.avisGabi) : null;
-    return { sujet: fill(form.sujet, vars), corps: typeof phrase === 'string' ? corps + '\n\nGabi ajoute : « ' + fill(phrase, vars) + ' »' : corps, expediteur: agentDuMail(m)?.nom || fill(form.expediteur || t.expediteur, m.vars), ligueId };
+    return { sujet: fill(form.sujet, vars), corps: typeof phrase === 'string' ? corps + '\n\n' + ((form.expediteur || t.expediteur).startsWith('Gabi') ? 'Mon avis' : 'Gabi ajoute') + ' : « ' + fill(phrase, vars) + ' »' : corps, expediteur: agentDuMail(m)?.nom || fill(form.expediteur || t.expediteur, m.vars), ligueId };
   }
   // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
   function agentDuMail(m) {
