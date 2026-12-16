@@ -161,7 +161,13 @@ func _habiller_horloge() -> void:
 	# Sinon, la minute du dernier fait montré (le moteur a de l'avance : rien d'un temps fort à venir).
 	if differee.is_empty(): differee = _horloge_montree.trim_suffix("′").strip_edges()
 	# Fait d'une période finie (« 40+2 », le moteur déjà en seconde période) : ce n'est pas l'heure du jeu.
-	if _minute_lisible(differee) and not (_minute_lisible(heure) and nouvelle_periode(differee, heure)): heure = differee
+	if _minute_lisible(differee) and not (_minute_lisible(heure) and nouvelle_periode(differee, heure)):
+		# Terrain en train de jouer : les secondes suivent ce qu'il montre (sinon attente sur « :59 »). Sur la minute du
+		# moteur, elles ne la finissent pas avant lui (vitesse posée : le terrain a joué avant la fin de la minute).
+		if _retenu.is_empty() and not between.horloge_differee().is_empty():
+			var joue: float = minf(between.terrain.part_minute(), 0.999)
+			part = minf(part, joue) if differee == heure else joue
+		heure = differee
 	# Arrêt-décision ouvert : sa carte dit la minute du fait (« CARTON JAUNE · 33′ ») ; l'horloge la rejoint, sans
 	# jamais reculer (vérificateur de #1319, film 2 : carte « 33′ » sous une horloge à 31:59).
 	var minute_arret := str(arret.get("horloge", "")).trim_suffix("′").strip_edges() if not arret.is_empty() else ""
