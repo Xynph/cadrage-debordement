@@ -149,6 +149,16 @@ test('Feuille des candidats : rien d’écrit ni de journalisé, rien de caché,
       assert.deepEqual(c.positionRatings ?? {}, {}, c.name);
     }
     for (const c of f.candidats) assert.ok(c.rang >= 1 && c.playerFacts, c.name);
+    // Note estimée par notre recruteur : une par joueur jamais observé, la même à la visite suivante, jamais le vrai Niveau
+    // à coup sûr ; celui de l'arrivée reste à découvrir.
+    assert.ok(inconnus.every(c => Number.isSafeInteger(c.noteEstimee)), 'une estimation par joueur jamais observé');
+    assert.ok(f.candidats.filter(c => c.knowledge?.stage !== 'unobserved').every(c => c.noteEstimee === undefined));
+    const revu = jeu.call('prets_entrants_sheet', { poste: f.poste }).pretsEntrantsSheet.candidats;
+    assert.deepEqual(revu.map(c => [c.id, c.noteEstimee]), f.candidats.map(c => [c.id, c.noteEstimee]), 'stable');
+    const vrais = L(`Object.fromEntries(S.clubs.flatMap(c=>c.players.map(p=>[p.id,CDNiveauCalcule.niveauJoueur({...nativePlayerAttributes(JSON.parse(JSON.stringify(p))),pos:p.pos})?.niveau??p.rating])))`);
+    const ecarts = inconnus.map(c => Math.abs(c.noteEstimee - vrais[c.id]));
+    assert.ok(ecarts.every(e => e <= 9) && ecarts.some(e => e > 0), 'le recruteur se trompe, dans les bornes : ' + ecarts.join());
+    console.log('INFO recruteurs', L(`(S.staffCareer?.people.flat()||[]).filter(p=>p.role==='scout'&&p.clubId===S.club).map(p=>p.level)`).join(), 'écart moyen', (ecarts.reduce((a, b) => a + b, 0) / ecarts.length).toFixed(1));
     const x = f.candidats.filter(c => c.rang >= 3 && c.age <= 23);
     let oui = null;
     for (const c of x) {

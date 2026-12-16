@@ -34,6 +34,9 @@ function factory(){
   refusCompte:25,
   // Le joueur refuse de venir pour être encore 3e à son poste chez nous, à partir de cet âge.
   joueur:Object.freeze({ageRefusBanc:24,rangRefus:2}),
+  // Note estimée par notre recruteur (joueur jamais observé) : écart maximal, en points de Niveau (2 points = un cran de
+  // lettre), selon le niveau de notre meilleur recruteur ; entre les deux, en proportion ; sans recruteur, le plus grand.
+  estimation:Object.freeze({bon:Object.freeze({niveau:85,erreur:3}),faible:Object.freeze({niveau:45,erreur:9})}),
   maxPrets:60,
   maxArchives:10
  });
@@ -165,8 +168,9 @@ function factory(){
  }
 
  // ------------------------------------------------------------------ la feuille des candidats (lecture seule)
- // Recrutement › Prêts (commande `prets_entrants_sheet`) : rien n'est écrit, aucun tirage, aucune note du moteur (la frontière
- // de connaissance complète ensuite chaque ligne avec ce que le staff sait, comme au marché).
+ // Recrutement › Prêts (commande `prets_entrants_sheet`) : rien n'est écrit, aucun tirage, aucune note vraie du moteur (la
+ // frontière de connaissance complète ensuite chaque ligne avec ce que le staff sait, comme au marché ; joueur jamais
+ // observé : `noteEstimee` en plus).
  function fermeture(s,jour){
   if(s.live||s.phase==='ended')return 'Prêts indisponibles pendant le match ou après la saison.';
   if(jour>limite(s))return 'Date limite des prêts passée.';
@@ -178,9 +182,23 @@ function factory(){
   const q=autre?P.quotas(s,P.courant(s),autre.id,s.club):{entrants:0,maxAccueil:0};
   return {pris:q.entrants,max:q.maxAccueil,maxClub:P.REGLES.maxMemePreteur};
  }
- function ligne(s,p,c,masse){
+ // La note estimée : le Niveau du joueur (celui qu'on découvrira à son arrivée) décalé d'une erreur fixe par carrière et par
+ // joueur, d'autant plus grande que le recruteur est faible. Seulement pour un joueur jamais observé : sinon l'écran reprend
+ // la note du marché et de sa fiche. Rien d'écrit, aucun tirage ; seul le résultat part vers l'écran.
+ function ecartRecruteur(s){
+  const {bon,faible}=REGLES.estimation;
+  const niveaux=s.staffCareer?.version===1?s.staffCareer.people.flat().filter(p=>p.role==='scout'&&p.clubId===s.club&&Number.isFinite(p.level)&&p.contractEnd>=s.season).map(p=>p.level):[];
+  const n=Math.min(bon.niveau,Math.max(faible.niveau,...niveaux));
+  return faible.erreur+(bon.erreur-faible.erreur)*(n-faible.niveau)/(bon.niveau-faible.niveau);
+ }
+ function noteEstimee(s,p,fiche,ecart){
+  const calcule=typeof CDNiveauCalcule!=='undefined'?CDNiveauCalcule.niveauJoueur({...fiche,pos:p.pos})?.niveau:undefined;
+  const hasard=hash('pret-estime|jamais-observe|'+(s.careerVariation?.seed||0)+'|'+p.id)/0xffffffff*2-1;
+  return Math.min(99,Math.max(15,Math.round((Number.isFinite(calcule)?calcule:p.rating)+hasard*ecart)));
+ }
+ function ligne(s,p,c,masse,estime){
   const P=sortants(),copie=JSON.parse(JSON.stringify(p)),fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(copie):{};
-  return {...fiche,
+  return {...fiche,...(estime.vus.has(p.id)?{}:{noteEstimee:noteEstimee(s,p,fiche,estime.ecart)}),
    // Clés absentes quand le joueur n'en a pas (comme l'effectif) : un « null » changerait la banque de visages.
    ...Object.fromEntries(['appearanceId','appearanceBuild','appearanceBankVersion','portraitPath'].filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]])),
    id:p.id,playerId:p.id,name:p.name,pos:p.pos,age:p.age,condition:p.condition??null,salary:p.salary,clubId:c.id,clubName:c.name,division:P.division(s,c.id),
@@ -196,6 +214,7 @@ function factory(){
   if(!fermee)for(const c of s.clubs)for(const p of c.players)if(!empechement(s,p,c,jour)&&devant(c,p,false)>=REGLES.rangMin)examines.push({p,c});
   const ordre=[...new Set(typeof POS!=='undefined'?POS:s.clubs.flatMap(c=>c.players.map(p=>p.pos)))];
   const blesses=moi.players.filter(p=>!apte(p));
+  const estime={vus:typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map(),ecart:ecartRecruteur(s)};
   const postes=ordre.map(pos=>({pos,n:examines.filter(x=>x.p.pos===pos).length,blesses:blesses.filter(p=>p.pos===pos).length}));
   // Sans choix : le poste de notre meilleur blessé, sinon le premier poste qui a des candidats.
   const poste=ordre.includes(payload.poste)?payload.poste
@@ -203,7 +222,7 @@ function factory(){
   return {ouvert:true,jour,limite:limite(s),fermee:fermee||(quota.max!==null&&quota.pris>=quota.max?'Quota de prêts atteint.':null),quota,masse,plafond:plafondAnnuel(s),
    durees:REGLES.durees.map(duree=>({duree,fin:echeance(s,jour,duree)})),postes,poste,
    blesses:blesses.filter(p=>p.pos===poste).map(p=>({id:p.id,name:p.name,injury:Number(p.injury)})),
-   candidats:examines.filter(x=>x.p.pos===poste).map(x=>ligne(s,x.p,x.c,masse))};
+   candidats:examines.filter(x=>x.p.pos===poste).map(x=>ligne(s,x.p,x.c,masse,estime))};
  }
 
  // ------------------------------------------------------------------ retour et paie

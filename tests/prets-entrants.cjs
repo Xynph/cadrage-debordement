@@ -268,3 +268,59 @@ test('Feuille : demande fermée avec sa raison, club prêteur au complet, club h
   const n = carriere(); n.club = 5;
   assert.deepEqual(lireFeuille(n), { ouvert: false });
 });
+
+// ------------------------------------------------------------------ la note estimée par notre recruteur
+const recruteur = level => ({ version: 1, people: [[{ id: 'r' + level, role: 'scout', clubId: 0, level, contractEnd: 3 }]] });
+// Une carrière avec beaucoup de candidats au même poste, tous de Niveau 68 (l'erreur se lit sur la moyenne).
+function vivierEstime(niveauRecruteur, graine = 7) {
+  const s = carriere();
+  s.careerVariation = { seed: graine };
+  if (niveauRecruteur !== null) s.staffCareer = recruteur(niveauRecruteur);
+  for (const club of s.clubs) {
+    if (!club.id) continue;
+    // Deux meilleurs devant eux : ils sont à partir du 3e chez eux, donc proposés.
+    for (const [k, note] of [[8, 90], [9, 89]]) club.players.push({ id: 'c' + club.id + '-arriere' + k, name: 'A' + club.id + k, pos: 'arriere', rating: note, age: 26, salary: 4000, injury: 0, condition: 100, contractEnd: 3 });
+    for (let k = 0; k < 8; k++) club.players.push({ id: 'c' + club.id + '-arriere' + k, name: 'A' + club.id + k, pos: 'arriere', rating: 68, age: 26, salary: 4000, injury: 0, condition: 100, contractEnd: 3 });
+  }
+  return s;
+}
+const estimations = s => Object.fromEntries(lireFeuille(s, { poste: 'arriere' }).candidats.map(c => [c.id, c.noteEstimee]));
+const ecart = s => { const v = Object.values(estimations(s)); assert.ok(v.length > 30); return v.reduce((n, x) => n + Math.abs(x - 68), 0) / v.length; };
+
+test('Note estimée : entière, stable d’une visite à l’autre, propre à la carrière, rien d’écrit', () => {
+  const s = vivierEstime(70), avant = JSON.stringify(s);
+  const a = estimations(s);
+  assert.ok(Object.values(a).every(Number.isSafeInteger), 'une estimation entière par joueur jamais observé');
+  assert.deepEqual(estimations(s), a, 'la même à la visite suivante');
+  s.worldMode.week += 3;
+  assert.deepEqual(estimations(s), a, 'le temps seul ne la change pas');
+  s.worldMode.week -= 3;
+  assert.equal(JSON.stringify(s), avant, 'consulter n’écrit rien');
+  assert.notDeepEqual(estimations(vivierEstime(70, 8)), a, 'une autre carrière, d’autres estimations');
+  assert.ok(Object.values(a).some(x => x !== 68), 'le recruteur peut se tromper');
+});
+
+test('Note estimée : un recruteur faible (ou absent) se trompe plus, dans des bornes réglées', () => {
+  const bon = ecart(vivierEstime(90)), faible = ecart(vivierEstime(45)), aucun = ecart(vivierEstime(null));
+  assert.ok(faible > bon * 2, 'faible ' + faible + ' > bon ' + bon);
+  assert.equal(aucun, faible, 'sans recruteur : comme le plus faible');
+  const E = R.estimation;
+  for (const [niveau, max] of [[90, E.bon.erreur], [45, E.faible.erreur]])
+    for (const x of Object.values(estimations(vivierEstime(niveau)))) assert.ok(Math.abs(x - 68) <= max, niveau + ' : ' + x);
+  // Le meilleur de nos recruteurs compte ; un contrat terminé ne compte plus.
+  const s = vivierEstime(45);
+  s.staffCareer.people[0].push({ id: 'r90', role: 'scout', clubId: 0, level: 90, contractEnd: 3 });
+  assert.deepEqual(estimations(s), estimations(vivierEstime(90)));
+  s.staffCareer.people[0][1].contractEnd = 0;
+  assert.deepEqual(estimations(s), estimations(vivierEstime(45)));
+});
+
+test('Note estimée : un joueur déjà observé n’en a pas (l’écran reprend la note du marché et de sa fiche)', () => {
+  const s = vivierEstime(70), vu = 'c1-arriere0';
+  globalThis.nativeKnowledge = { stages: () => new Map([[vu, 'observed']]) };
+  try {
+    const e = estimations(s);
+    assert.equal(e[vu], undefined);
+    assert.ok(Number.isSafeInteger(e['c1-arriere1']));
+  } finally { delete globalThis.nativeKnowledge; }
+});
