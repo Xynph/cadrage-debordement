@@ -186,6 +186,22 @@ test('Chaque semaine, le prêteur paie sa part ; fin de saison : tout rentre et 
   assert.equal(K.validate(s), true);
 });
 
+test('Emprunté disparu avant l’échéance : prêt interrompu, la carrière reste enregistrable', () => {
+  const s = carriere(), c = ouvert(s), id = 'c' + c + '-ouvreur2';
+  demander(s, id, 100, 12);
+  s.clubs[0].players = s.clubs[0].players.filter(p => p.id !== id);
+  assert.equal(K.observer(s, '2026-10-06'), 0);
+  assert.equal(s.pretsEntrants.prets[0].statut, 'interrompu');
+  assert.equal(K.validate(s), true);
+});
+
+test('Ancienne carrière sans monde : l’observateur ne lit même pas la date', () => {
+  globalThis.CDWorldCareer = { calendarToday: () => { throw TypeError('pas de worldMode'); } };
+  try {
+    assert.equal(K.observer({ season: 1, clubs: [] }), 0);
+  } finally { delete globalThis.CDWorldCareer; }
+});
+
 test('Marché : un emprunté compte comme un prêt, et un état abîmé est refusé', () => {
   const s = carriere(), c = ouvert(s), id = 'c' + c + '-ouvreur2';
   demander(s, id);

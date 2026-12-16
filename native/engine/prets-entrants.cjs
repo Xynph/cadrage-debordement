@@ -143,7 +143,7 @@ function factory(){
   const st=s.pretsEntrants||creer(s);ouvrirSaison(s,st);
   check(st.prets.length<REGLES.maxPrets,'trop de prêts cette saison.');
   const l={id:'pret-entrant-'+(++st.compteur),joueur:p.id,nom:p.name,de:c.id,vers:s.club,saison:s.season,jour,duree,fin:echeance(s,jour,duree),part,salaire,salaireMoi,paye:0,
-   avant:{salary:salaire,joinedSeason:p.joinedSeason??null,joinedRound:p.joinedRound??null,formerClub:p.formerClub??null},statut:'en-cours'};
+   avant:{salary:salaire,contractEnd:p.contractEnd,joinedSeason:p.joinedSeason??null,joinedRound:p.joinedRound??null,formerClub:p.formerClub??null},statut:'en-cours'};
   c.players=c.players.filter(q=>q.id!==p.id);
   sansOffres(s,p.id);
   p.salary=salaireMoi;p.joinedSeason=s.season;p.joinedRound=s.round;p.formerClub=c.name;
@@ -159,7 +159,7 @@ function factory(){
   const hote=s.clubs[l.vers],p=hote?.players.find(q=>q.id===l.joueur),origine=s.clubs[l.de];
   if(!p||origine.players.some(q=>q.id===l.joueur)){l.statut='interrompu';return false;}
   hote.players=hote.players.filter(q=>q.id!==p.id);
-  p.salary=l.avant.salary;
+  p.salary=l.avant.salary;p.contractEnd=l.avant.contractEnd;
   for(const k of ['joinedSeason','joinedRound','formerClub']){if(l.avant[k]===null)delete p[k];else p[k]=l.avant[k];}
   origine.players.push(p);l.statut='termine';
   sansOffres(s,p.id);
@@ -175,7 +175,11 @@ function factory(){
  function observer(s,jour){
   if(!s?.pretsEntrants||!iso(jour)||s.live&&!s.live.finished)return 0;
   let n=0;
-  for(const l of enCours(s))if(jour>=l.fin&&terminer(s,l))n++;
+  for(const l of enCours(s)){
+   // Joueur parti du club d'accueil avant l'échéance : prêt interrompu tout de suite (la carrière reste valide).
+   if(!s.clubs[l.vers]?.players.some(p=>p.id===l.joueur)){l.statut='interrompu';continue;}
+   if(jour>=l.fin&&terminer(s,l))n++;
+  }
   return n;
  }
  // 1er juillet (calendrier-mutations.cjs, avant les fins de contrat) et passage de saison : tout rentre.
@@ -251,6 +255,6 @@ function factory(){
   }
   return true;
  }
- return {REGLES,project,validate,execute,installHooks,demander,observer:(s=etat(),jour)=>observer(s,jour??(s?aujourdhui(s):null)),retours,finSaison,semaine,estEntrant,_tests:{compte}};
+ return {REGLES,project,validate,execute,installHooks,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,_tests:{compte}};
 }
 module.exports={files,commands,factory};

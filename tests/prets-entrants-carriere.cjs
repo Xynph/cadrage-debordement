@@ -65,12 +65,14 @@ test('Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l
     for (const [commande, payload] of [
       ['extend_contract', { playerId: x.id, salary: Math.max(5000, x.salary * 2), years: 2, confirmed: true }],
       ['nego_ouvrir', { playerId: x.id, kind: 'renew' }],
-      ['sale_list', { playerId: x.id, listed: true }]
+      ['sale_list', { playerId: x.id, listed: true }],
+      ['agent_negotiate', { context: x.model.clubLife.clubSupport.context, id: x.id, years: 2, policy: L('Object.keys(CDAgentsV71.POLICY)[0]') }]
     ]) {
       const r = jeu.brut(commande, payload);
       assert.equal(r.ok, false, commande); assert.match(r.error, /prêt/i, commande + ' : ' + r.error);
     }
     assert.equal(L(`pretsProsSortants(S).some(l=>l.id===${id})`), true, 'protégé sur le marché');
+    assert.equal(L(`repriseJoueurs(S.clubs[S.club]).find(p=>p.id===${id}).bloque`), true, 'le propriétaire ne peut pas le vendre');
     J.semaine(jeu);
     assert.equal(L('S.pretsEntrants.prets[0].paye'), x.salary - part, 'le prêteur paie sa part');
     assert.equal(chez(CLUB), true);
