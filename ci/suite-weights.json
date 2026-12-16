@@ -16,6 +16,8 @@
       "tests/masse-finances-pret-avant-juillet-2.cjs": 412,
       "tests/paie-staff-monde.cjs": 642,
       "tests/rejeu-ancien-journal-juillet.cjs": 84,
+      "tests/fins-de-contrat-1er-juillet.cjs": 170,
+      "tests/rejeu-carriere-en-cours-fins-juillet.cjs": 70,
       "tests/selections-effets-simules.cjs": 1000,
       "tests/staff-bareme-contrats.cjs": 286,
       "tests/staff-double-paie-semaine.cjs": 422,

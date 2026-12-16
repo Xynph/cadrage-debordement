@@ -709,6 +709,23 @@ module.exports=function clubDirections(T,N){
   }
   return out;
  }
+ // 1er juillet (calendrier-mutations.cjs) : TOUS les prêts de la saison rentrent, club du manager compris, sans prolongation de
+ // prêt : le plafond de la ligue se règle après les fins de contrat du même jour. Renvoie les retours {playerId,from,to}.
+ function rentrerPrets(){
+  if(!S.clubDirections?.loans)return [];
+  const d=state(),rentres=[];
+  d.loans=d.loans.filter(l=>{
+   if(l.until>S.season)return true;
+   const host=S.clubs[l.to],home=S.clubs[l.from],p=host?.players.find(q=>q.id===l.playerId);
+   if(!p||!home||home===host||home.players.some(q=>q.id===p.id))return false;
+   host.players=host.players.filter(q=>q.id!==p.id);home.players.push(p);
+   p.joinedSeason=S.season+1;p.joinedRound=0;
+   if(home.id===S.club){if(typeof transferEvent==='function')transferEvent(p.name+' revient de son prêt à '+host.name+'.');}
+   rentres.push({playerId:p.id,from:home.id,to:host.id});count('retour-pret',home.id);
+   return false;
+  });
+  return rentres;
+ }
  function returnLoans(){
   const d=state();
   d.loans=d.loans.filter(l=>{
@@ -820,6 +837,6 @@ module.exports=function clubDirections(T,N){
    return {key,role,id,name,age:48+e(id,'age')%25,temper,...(own?{traits:{...own.traits}}:{})};
   });
  }
- return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
+ return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,rentrerPrets,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
   _internal:{seasonReview,plansFor,returnLoans,medicalJokers,count}};
 };

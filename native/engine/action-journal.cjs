@@ -51,6 +51,9 @@
 // retour des prêtés, nouveau salaire des prolongations du directeur sportif) s'exécutent ce jour-là (calendrier-mutations.cjs,
 // calJuilletObserver, 15/12/2026) ; sans ce champ (ligne d'avant), ils attendent la bascule de saison, comme avant. Écrit sur toutes
 // les lignes, sauf une consigne tactique.
+// "finsJuillet":true : au 1er juillet, les joueurs en fin de contrat non prolongés deviennent libres (club du manager et clubs
+// gérés) et les prêts du centre et des clubs gérés rentrent aussi (calendrier-mutations.cjs, 16/12/2026) ; sans ce champ (ligne
+// d'avant, même marquée `juillet`), tout cela attend la bascule de saison. Écrit sur les mêmes lignes que `juillet`.
 // "repriseOuvre":true : à l'intersaison, « Nouvelle saison » s'ouvre au jour de la reprise du club et les sélections vivent leur
 // été en parallèle, au même jour (reprise.cjs, jourOuverture et ete ; avant-saison.cjs, summer) ; sans ce champ, il s'ouvre à
 // l'ouverture du calendrier (16 août) et l'été du club repart de la reprise. Écrit sur toutes les lignes, sauf une consigne tactique

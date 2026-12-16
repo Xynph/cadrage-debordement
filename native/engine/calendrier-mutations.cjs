@@ -444,19 +444,87 @@ function calCapaciteBascule(){
 // En intersaison (phase terminée) le calendrier de la carrière est figé : la date vivante est celle de la carrière internationale.
 const calJourVivant=()=>{const j=calJour(),n=S.phase==='ended'&&typeof S.national?.career?.date==='string'?S.national.career.date:null;return n&&j&&n>j?n:j;};
 const calJuilletEtat=()=>{const st=S.calendrierMutations;return calEtatValide(st)&&st.juillet&&st.juillet.saison===S.season?st.juillet:null;};
+// Décisions de Léo du 16/12/2026 : au 1er juillet, les joueurs en fin de contrat non prolongés deviennent libres (club du manager
+// et clubs gérés) et TOUS les prêts rentrent (pros, centre, clubs gérés). Une seule passe par saison (juillet.contrats) : un joueur
+// signé ensuite reste jusqu'à la bascule. Rejeu d'un journal sans la marque finsJuillet : tout attend la bascule, comme avant.
+// Retraite à la fin de la saison : le joueur ne devient pas libre, il prend sa retraite à la bascule.
+const calFinCarriere=p=>!!p.dev&&p.age+1>=p.dev.retireAge;
+// Les prêtés des clubs gérés et du centre rentrent ; renvoie {n, ia: prêtés rentrés chez un club géré}.
+function calJuilletRetoursPrets(){
+ const centre=typeof CDNativeAcademy!=='undefined'&&CDNativeAcademy&&typeof CDNativeAcademy.rentrerPrets==='function'?CDNativeAcademy.rentrerPrets(S):[];
+ const ia=typeof nativeClubDirections!=='undefined'&&typeof nativeClubDirections.rentrerPrets==='function'?nativeClubDirections.rentrerPrets():[];
+ return {n:centre.length+ia.length,centre,ia};
+}
+// Club du manager : mêmes effets que les départs de la bascule (dist/economy.js, settleContracts).
+function calContratsClubJuillet(){
+ const e=S.economy,own=club(),choix=typeof recapContratsChoix==='function'?recapContratsChoix():{};
+ const partants=own.players.filter(p=>p.contractEnd<=S.season&&!p.espoirLoan&&!calFinCarriere(p)&&choix[p.id]!=='prolonger');
+ if(!partants.length)return [];
+ const ids=new Set(partants.map(p=>p.id));
+ own.players=own.players.filter(p=>!ids.has(p.id));
+ for(const p of partants){
+  p.formerClub=own.name;p.price=Math.round(p.salary*2/1000)*1000;p.contractEnd=null;p.condition=100;p.injury=0;
+  if(p.population)p.population.availableSince=S.season;
+  e.freeAgents.push(p);delete e.listings[p.id];
+  transferEvent(p.name+' quitte le club libre, son contrat n’ayant pas été prolongé.');
+ }
+ e.offers=e.offers.filter(o=>!ids.has(o.playerId));
+ for(const k of Object.keys(e.talks||{}))if(ids.has(e.talks[k]?.id))delete e.talks[k];
+ S.lineup=S.lineup.map(id=>ids.has(id)?null:id);S.reserves=S.reserves.map(id=>ids.has(id)?null:id);
+ return [...ids];
+}
+// Clubs gérés : mêmes prolongations et libérations qu'à la bascule (aiRosterContracts, qui ne recommence pas ensuite). La dotation
+// d'intersaison n'est versée qu'à la bascule : elle est comptée le temps des décisions (worldPrepareRenewalLiquidity).
+const CAL_DOTATION_INTERSAISON=2500000;
+function calContratsIAJuillet(){
+ if(typeof aiRosterContracts!=='function'||!aiRosterActive()||S.aiRoster.lastContracts===S.season)return;
+ // Jeunes appelés pour un match et joueurs en fin de carrière : hors décision, comme à la bascule.
+ const autres=S.clubs.filter(c=>c.id!==S.club),hors=new Map();
+ for(const c of autres){const h=c.players.filter(p=>p.espoirLoan||calFinCarriere(p));if(h.length){hors.set(c.id,h);c.players=c.players.filter(p=>!h.includes(p));}}
+ for(const c of autres)c.cash+=CAL_DOTATION_INTERSAISON;
+ try{aiRosterContracts();}
+ finally{
+  for(const c of autres)c.cash-=CAL_DOTATION_INTERSAISON;
+  for(const [id,h] of hors)S.clubs[id].players.push(...h);
+ }
+}
+// Toutes les fins de contrat du 1er juillet : jokers repartis, clause de descente, directeur sportif, club du manager, clubs gérés.
+function calContratsJuillet(retours,arriveesIA){
+ if(typeof jokerMedicalFinSaison==='function')jokerMedicalFinSaison();
+ if(S.phase==='ended'&&S.negoDonnant)nativeSystems.domain('negoDonnant').avantSaison(S);
+ if(typeof dsContratsSolder==='function')dsContratsSolder();
+ const libres=calContratsClubJuillet();
+ calContratsIAJuillet();
+ // Arrivées des clubs gérés : leur masse se règle après les prolongations, comme à la bascule.
+ calIAArrivees=arriveesIA;calIAMasseBascule();
+ // Prêtés rentrés chez un club géré au-dessus du plafond de la ligue : il fait de la place, sinon le prêté part libre.
+ for(const x of retours.ia){
+  const c=S.clubs[x.from];if(!c||c.id===S.club||typeof aiRosterLeagueCap!=='function')continue;
+  const p=c.players.find(q=>q.id===x.playerId),dessus=p?aiRosterPayroll(c)-aiRosterLeagueCap(c):0;
+  if(!p||dessus<=0||aiRosterMakeRoom(c,dessus,new Set([p.id])))continue;
+  c.players=c.players.filter(q=>q!==p);aiRosterReleaseForRoom(c,p);
+ }
+ if(typeof aiRosterPopulationActive==='function'&&aiRosterPopulationActive()){aiRosterTrimFreeAgents();S.market=aiRosterMarketPool(S.market);}
+ return libres;
+}
 function calJuilletObserver(){
- if(globalThis.nativeAncienJuillet===true||!calBascule()||!S.economy||S.live||!calEtatValide(S.calendrierMutations))return false;
+ if(globalThis.nativeAncienJuillet===true||!calBascule()||!S.economy||S.live)return false;
+ const fins=globalThis.nativeAncienFinsJuillet!==true;
+ if(!fins&&!calEtatValide(S.calendrierMutations))return false;
  if(S.economy.settled===S.season)return false;
  if(typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'&&CDPreseason.pending(S))return false;
  const jour=calJourVivant(),arrivee=calArrivee();if(!jour||jour<arrivee)return false;
- const st=S.calendrierMutations,ids=()=>new Set(club().players.map(p=>p.id));
+ const passe=fins&&!calJuilletEtat()?.contrats;
+ if(!passe&&!calEtatValide(S.calendrierMutations))return false;
+ const st=calEtat(true),ids=()=>new Set(club().players.map(p=>p.id));
  const avant=ids();
  const bascule=fn=>typeof budgetTransfertsPendantBascule==='function'?budgetTransfertsPendantBascule(fn):fn();
- globalThis.nativeJourMouvements=jour;let n=0,ia=null,retours=0;
+ globalThis.nativeJourMouvements=jour;let n=0,ia=null,retours=0,libres=[],departsContrats=0,prets={n:0,centre:[],ia:[]};
  try{
   // Les prêtés rentrent d'abord (comme à la bascule, avant les contrats) : un joueur prêté ne peut pas être vendu ni partir avant son retour.
   const pp=typeof nativeSystems!=='undefined'?nativeSystems.domain('pretsPros'):null;
   if(pp&&typeof pp.retours==='function')retours=pp.retours(S)||0;
+  if(passe){prets=calJuilletRetoursPrets();retours+=prets.n;}
   n+=bascule(()=>{
    calExecuterPreContrats();
    let k=venteExecuterAccords('achats')||0;
@@ -464,23 +532,33 @@ function calJuilletObserver(){
    k+=venteExecuterAccords('ventes')||0;
    return k;
   })||0;
+  if(passe){
+   const avantContrats=ids();
+   libres=calContratsJuillet(prets,ia);ia=null;
+   departsContrats=[...avantContrats].filter(id=>!ids().has(id)).length;
+  }
   if(typeof dsContratsMonde==='function'&&dsContratsMonde()&&typeof dsContratsSalairesAppliquer==='function')dsContratsSalairesAppliquer();
  }finally{delete globalThis.nativeJourMouvements;}
  const apres=ids(),arrives=[...apres].filter(id=>!avant.has(id)),partis=[...avant].filter(id=>!apres.has(id));
  const gestes=n>0||retours>0||arrives.length>0||partis.length>0||(ia&&ia.size>0);
  let j=calJuilletEtat();
- if(!j&&!gestes)return false;
+ if(!j&&!gestes&&!passe)return false;
  if(!j)j=st.juillet={saison:S.season,jour,arrivees:[],departs:[],ia:[]};
+ if(passe){j.contrats=true;j.libres=libres;if(prets.centre.length)j.pretsCentre=prets.centre;}
  for(const id of arrives)if(!j.arrivees.includes(id))j.arrivees.push(id);
  for(const id of partis)if(!j.departs.includes(id))j.departs.push(id);
  // Arrivées des clubs gérés : gardées pour que la bascule libère leur masse comme avant (calIAMasseBascule).
  if(ia)for(const [id,x] of ia){const l=j.ia.find(e=>e[0]===id);if(l){l[1]+=x.salaires;for(const i of x.ids)if(!l[2].includes(i))l[2].push(i);}else j.ia.push([id,x.salaires,[...x.ids]]);}
  if(!gestes)return false;
- const total=Math.max(n+retours,arrives.length+partis.length>0?1:0);
+ // Les fins de contrat ont déjà leur ligne au fil des transferts : l'actualité ne compte que les mouvements annoncés.
+ const total=Math.max(n+retours,arrives.length+partis.length-departsContrats>0?1:0);
  if(total>0){const t=total>1?total+' mouvements prennent effet le 1er juillet.':'Un mouvement prend effet le 1er juillet.';calActu(t);calMercatoLigne(calMercatoEtat(),'temps-fort',t,0);}
  if(arrives.length||partis.length||retours>0){if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();if(typeof repairSheet==='function')repairSheet();}
  return true;
 }
+// Signature après le passage du 1er juillet, avant la bascule : le contrat compte à partir de la saison qui vient.
+const contractBaseCalV1=contractBase;
+contractBase=function(){return S.phase!=='ended'&&calJuilletEtat()?.contrats?S.season+1:contractBaseCalV1.apply(this,arguments);};
 const settleContractsCalV1=settleContracts;
 settleContracts=function(){
  const du=!!S.economy&&S.economy.settled!==S.season&&calActif(),v2=du&&calBascule();let n=0;

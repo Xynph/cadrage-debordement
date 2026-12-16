@@ -448,8 +448,13 @@ function recapContratEtat(p){
  const b=S.manager.contractDesk,e=b&&b.season===S.season?b.decisions.find(x=>x.id===p.id):null;
  return {choix:recapContratsChoix()[p.id]||'',blocage:recapContratBlocage(p),staffDepart:!!e&&(e.d==='libere'&&e.etat==='actif'||e.etat==='annule'),delegue:dsContratsActif()};
 }
+// Joueur parti libre le 1er juillet (calContratsClubJuillet), toujours sans club.
+function recapContratParti(id){
+ const j=typeof calJuilletEtat==='function'?calJuilletEtat():null;
+ return j&&j.libres?.includes(id)?S.economy.freeAgents.find(p=>p.id===id)||null:null;
+}
 function recapContratChoisir(id,choix){
- const p=dsContratsMonde()?club().players.find(x=>x.id===id):null;
+ const p=dsContratsMonde()?club().players.find(x=>x.id===id)||recapContratParti(id):null;
  if(!p||!(p.contractEnd<=S.season)||!nativeProlongations.CHOIX_RECAP.includes(choix))throw Error('Ce contrat ne se décide pas ici.');
  if(choix==='prolonger'&&recapContratBlocage(p))throw Error('Ce joueur ne peut plus être prolongé.');
  S.manager.recapContrats={season:S.season,choix:{...recapContratsChoix(),[p.id]:choix}};
@@ -461,6 +466,12 @@ function recapContratChoisir(id,choix){
 function recapContratsAppliquer(){
  for(const [id,choix] of Object.entries(recapContratsChoix())){
   if(choix!=='prolonger')continue;
+  // Parti libre le 1er juillet et toujours sans club : le récap peut encore le reprendre (mêmes règles de prolongation).
+  const parti=club().players.some(x=>x.id===id)?null:recapContratParti(id);
+  if(parti){
+   S.economy.freeAgents=S.economy.freeAgents.filter(x=>x!==parti);S.market=S.market.filter(x=>x.id!==id);
+   parti.contractEnd=S.season;club().players.push(parti);
+  }
   const p=club().players.find(x=>x.id===id);
   if(!p||!(p.contractEnd<=S.season)||recapContratBlocage(p))continue;
   const plancher=typeof budgetActif==='function'&&budgetActif()?budgetPlancherHebdo():1000;
@@ -474,6 +485,9 @@ function recapContratsAppliquer(){
   const b=S.manager.contractDesk;
   if(p.contractEnd>S.season&&b&&b.season===S.season)b.decisions=b.decisions.filter(x=>x.id!==id);
   else if(!(p.contractEnd>S.season))news(p.name+' n’a pas trouvé d’accord avec le club.');
+  if(parti&&!(p.contractEnd>S.season)){
+   club().players=club().players.filter(x=>x!==p);p.contractEnd=null;S.economy.freeAgents.push(p);S.market.push(p);
+  }
  }
 }
 // Les prolongations du directeur sportif prennent effet avec la nouvelle saison : nouveau salaire le 1er juillet (calJuilletObserver)
@@ -489,14 +503,17 @@ function dsContratsSalairesAppliquer(){
  }
 }
 // Filet de la bascule de saison : ce qui n'a pas été tranché l'est avant le départ des joueurs libres.
+// Au 1er juillet (calContratsJuillet) puis, au plus tard, à la bascule : ce que le directeur sportif n'a pas tranché l'est.
+function dsContratsSolder(){
+ if(!dsContratsMonde())return;
+ const version=contractRulesVersion();
+ if(version===-1||version===1)nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE);
+ dsContratsTrancher(true);
+ dsContratsSalairesAppliquer();
+}
 const dsContratsSettleV1=settleContracts;
 settleContracts=function(){
- if(S.economy&&S.economy.settled!==S.season&&dsContratsMonde()){
-  const version=contractRulesVersion();
-  if(version===-1||version===1)nativeProlongations.corrigerPromesses(S,CONTRACT_MAX_WEEKLY_WAGE);
-  dsContratsTrancher(true);
-  dsContratsSalairesAppliquer();
- }
+ if(S.economy&&S.economy.settled!==S.season)dsContratsSolder();
  return dsContratsSettleV1.apply(this,arguments);
 };
 `;

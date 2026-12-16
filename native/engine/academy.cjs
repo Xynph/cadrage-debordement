@@ -66,8 +66,21 @@ function factory(){
    if(kept.length>professionalCapacity(c,s))throw Error('Formation : places de retour de prêt insuffisantes après les départs contractuels.');
   }return loans;
  }
+ // 1er juillet : les prêtés du centre rentrent et le prêt est clos (la bascule n'en trouve plus). Sans contrôle de places : les
+ // fins de contrat du même jour en libèrent. Renvoie les prêts rentrés, avec les minutes de la saison (bilan des prêts).
+ function rentrerPrets(s){
+  const rentres=[],vus=new Set();
+  for(const l of dueLoans(s)){
+   const to=s.clubs[l.to],from=s.clubs[l.from];if(vus.has(l.id)||!to||!from||from===to)continue;
+   const p=to.players.find(q=>q.id===l.id);if(!p||from.players.some(q=>q.id===l.id))continue;
+   vus.add(l.id);to.players=to.players.filter(q=>q!==p);from.players.push(p);
+   rentres.push({id:l.id,name:l.name,from:l.from,to:l.to,minutes:Math.max(0,Math.round(p.dev?.minutes||0))});
+  }
+  for(const o of [s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(x=>x.v78to81)])if(o?.loans)o.loans=o.loans.filter(l=>l.season!==s.season||!vus.has(l.id));
+  return rentres;
+ }
  function returnLoans(s){const loans=loanReturnPlan(s),players=new Map(loans.map(l=>[l.id,s.clubs[l.to].players.find(p=>p.id===l.id)]));for(const l of loans)s.clubs[l.to].players=s.clubs[l.to].players.filter(p=>p.id!==l.id);for(const l of loans)s.clubs[l.from].players.push(players.get(l.id));return true;}
- g.CDNativeAcademy={noterLiberes,validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,dueLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
+ g.CDNativeAcademy={noterLiberes,validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,rentrerPrets,dueLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
  function advance(s){if(!active(s)||worldTopology(s))return;for(const c of s.nativeAcademy.centers)replenish(s,c);CDEspoirsV73.advance(s);CDEspoirsAccessionV74.advance(s);for(let i=0;i<s.v73Espoirs.fixtures.length;i++)if(!s.v73Espoirs.fixtures[i])s.v73Espoirs.fixtures[i]=[];}
  function closeSeason(s){const n=s.nativeAcademy;if(!active(s)||n.lastClosed===s.season)return null;if(worldTopology(s)){
   if(typeof budgetCapturerCreditsAcademie==='function')budgetCapturerCreditsAcademie();

@@ -327,6 +327,8 @@ function factory(){
   globalThis.jokerMedicalEst=estJoker;
   globalThis.jokerMedicalHorsPlafondHebdo=horsPlafondHebdo;
   globalThis.jokerMedicalHorsPlafondCloture=horsPlafondCloture;
+  // 1er juillet (calendrier-mutations.cjs) : les jokers repartent avant les fins de contrat du jour.
+  globalThis.jokerMedicalFinSaison=()=>{const s=etat();if(!actif(s)||s.live&&!s.live.finished)return;const auj=aujourdhui(s);if(auj)for(const c of enCours(s))terminer(s,c,'saison',auj);};
   // Fin de saison : les jokers repartent avant les échéances de contrat.
   const avancer=globalThis.advanceSeason;
   if(typeof avancer==='function'&&!avancer.__jokerMedical){
