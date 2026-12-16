@@ -39,6 +39,7 @@ globalThis.__auditFinance={on(snapshot){
   const compte=S.clubBudget?.clubs?.[c.id],cap={args:null,compte:{imprevu:compte?.imprevu,fraisMatch:compte?.fraisMatch},invest:null};
   // Investissements des excédents (club-investments.cjs) : répartition du club entre ses chantiers, cette saison.
   const ie=typeof investActif==='function'&&investActif()?investEtat():null;if(ie&&ie.saison===S.season&&ie.clubs?.[c.id])cap.invest={parts:{...ie.clubs[c.id].parts}};
+  cap.masse=budgetMasse(c);
   const prev=a.inBudget;a.inBudget=cap;try{const r=bs(forces,repere,c,rencontre,libelle);cap.ecritures=JSON.parse(JSON.stringify(r));
    if(c.id!==S.club&&a.inBilling)a.billing[c.id]=cap;return r;}finally{a.inBudget=prev;}};
  worldWeeklyEconomy=function(results){
@@ -55,7 +56,8 @@ const READ = `JSON.stringify({mode:CDWorldCareer.active(S)&&S.worldMode?.champ?'
  accordsIA:S.calendrierMutations?.accordsIA||[],fixtures:S.history.length,budgetActif:budgetActif(),
  debt:Object.fromEntries(S.clubs.map(c=>[c.id,worldClub(c.id).debt])),upgrades:S.worldManagement.upgrades||[],
  dividends:Object.fromEntries((S.clubBudget?.clubs||[]).map((k,id)=>[id,k?.dividende||0])),budgetSeason:S.clubBudget?.saison??null,
- jiff:S.jiff?.results||[],formationFees:S.formationFees?.payments||[],prets:S.pretsActionnaires||{},a2r:S.a2r?.decisions||{}})`;
+ jiff:S.jiff?.results||[],formationFees:S.formationFees?.payments||[],prets:S.pretsActionnaires||{},a2r:S.a2r?.decisions||{},
+ pretsEntrants:(S.pretsEntrants?.prets||[]).filter(l=>l.statut==='en-cours').map(l=>({id:l.id,joueur:l.joueur,de:l.de,vers:l.vers,salaire:l.salaire,salaireMoi:l.salaireMoi}))})`;
 
 // Contre-épreuve sur une copie isolée de l'état pris à l'entrée de la facturation, dans un second worker :
 // la vraie fonction de production est rejouée ; un salaire de +1000 € pour un club géré change sa caisse

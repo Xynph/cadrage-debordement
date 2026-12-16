@@ -5,7 +5,8 @@
 //
 // Le prêt : demande (joueur, part du salaire payée par nous, durée), réponse immédiate du club prêteur puis du joueur. Accepté,
 // le joueur rejoint l'effectif tout de suite ; sa fiche porte NOTRE part de son salaire (masse, plafond et paie de tous les
-// écrans suivent), le prêteur paie le reste chaque semaine. Aucune indemnité. Son contrat reste au prêteur. Retour à l'échéance,
+// écrans suivent) ; le reste demeure dans la masse facturée au prêteur à chaque clôture de semaine (club-budget.cjs,
+// budgetSemaine : même barème et mêmes cotisations que s'il jouait chez lui). Aucune indemnité. Son contrat reste au prêteur. Retour à l'échéance,
 // au plus tard le 1er juillet. Aucun rappel ni fin anticipée.
 //
 // S.pretsEntrants n'existe qu'après un premier prêt accepté : sans lui rien n'est lu ni écrit (anciennes sauvegardes et anciens
@@ -264,9 +265,15 @@ function factory(){
   retours(s);archiver(st);st.saison=s.season+1;delete st.derniereSemaine;
   return true;
  }
- // Une fois par semaine, le prêteur paie sa part (la nôtre part avec la paie du club).
+ // La part de salaire que ce club garde à sa charge pour ses joueurs prêtés, par semaine de contrat (la nôtre est dans
+ // notre masse). Comptée tant que le joueur est chez son club d'accueil au moment de la facturation : un seul payeur.
+ const pretesPar=(s,clubId)=>enCours(s).filter(l=>l.de===clubId&&s.clubs[l.vers]?.players.some(p=>p.id===l.joueur));
+ const masseGardee=(s,clubId)=>pretesPar(s,clubId).reduce((n,l)=>n+l.salaire-l.salaireMoi,0);
+ // Trace de ce qui a été facturé (barème : sur les semaines payées de la saison, cotisations comprises).
+ function noterPaie(s,clubId,semaines,charges){for(const l of pretesPar(s,clubId))l.paye+=Math.round((l.salaire-l.salaireMoi)*52/semaines*charges);}
+ // Carrière sans budget de saison (salaires versés à plat, sans cotisations) : le prêteur verse sa part de la même façon.
  function semaine(s,jour){
-  const st=s.pretsEntrants;if(!obj(st))return false;
+  const st=s.pretsEntrants;if(!obj(st)||typeof budgetActif==='function'&&budgetActif())return false;
   const cle=s.season+':'+(s.worldMode?.week??s.round);
   if(st.derniereSemaine===cle)return false;
   st.derniereSemaine=cle;
@@ -278,7 +285,9 @@ function factory(){
  }
 
  // ------------------------------------------------------------------ commandes, lecture, validation
- const aujourdhui=s=>typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.calendarToday==='function'?CDWorldCareer.calendarToday(s):null;
+ // Le jour de la barre du haut : pendant l'avant-saison, celui qu'on vit (avant-saison.cjs), pas encore celui de la reprise.
+ const aujourdhui=s=>(typeof CDPreseason!=='undefined'?CDPreseason.pending(s)?.today:null)
+  ??(typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.calendarToday==='function'?CDWorldCareer.calendarToday(s):null);
  function execute(command,payload){
   check(command==='pret_entrant_demander','commande inconnue.');
   requis(obj(payload)&&Object.keys(payload).every(k=>['playerId','part','duree'].includes(k))&&text(payload.playerId),'Demande de prêt invalide.');
@@ -312,6 +321,8 @@ function factory(){
  function installHooks(){
   globalThis.pretEntrantEst=estEntrant;
   globalThis.pretEntrantPret=pretDe;
+  globalThis.pretsEntrantsMasse=clubId=>{const s=etat();return s?.pretsEntrants?masseGardee(s,clubId):0;};
+  globalThis.pretsEntrantsPaie=(clubId,semaines,charges)=>{const s=etat();if(s?.pretsEntrants)noterPaie(s,clubId,semaines,charges);};
   globalThis.pretsEntrantsRetours=()=>{const s=etat();return s&&!(s.live&&!s.live.finished)?retours(s):[];};
   const train=globalThis.trainWeek;
   if(typeof train==='function'&&!train.__pretsEntrants){

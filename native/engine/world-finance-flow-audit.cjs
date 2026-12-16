@@ -9,7 +9,10 @@
 // moteur par ci/world-finance-flow-audit.cjs :
 //   writes  : [{clubId, delta, fn}] chaque écriture de `cash`, avec la fonction du moteur qui l'a faite ;
 //   billing : {clubId: {args, ecritures, compte}} : arguments du barème (club-budget.semaine), écritures
-//             rendues par budgetSemaine (frais de match compris) et compteur du club avant la semaine.
+//             rendues par budgetSemaine (frais de match compris) et compteur du club avant la semaine ; masse :
+//             salaires de son effectif au moment de la facturation.
+// Prêts entrants (prets-entrants.cjs, état `pretsEntrants` en cours avant la semaine) : le prêteur n'a plus le joueur dans
+// son effectif mais garde une part de son salaire ; la masse facturée doit être exactement l'effectif plus ces parts.
 const facilities = require('../../dist/facilities.js');
 const budget = require('./club-budget.cjs');
 const owner = require('./club-owner.cjs');
@@ -96,6 +99,8 @@ function reconcile(before, after, trace) {
         upkeep:-upkeep(before.facilities[c.id])};
       billing.matched = replayMatchesEngine && billing.expected === billing.observed;
     }
+    const pretes = sum((before.pretsEntrants || []).filter(l => l.de === c.id).map(l => l.salaire - l.salaireMoi));
+    const lent = !capture || (!pretes && capture.masse === undefined) || capture.args.masseHebdo - (capture.masse ?? wages(c)) === pretes;
     // Indemnités des accords conclus cette semaine : payées par l'acheteur, reçues par le vendeur.
     const mine = accords.filter(a => a.acheteurId === c.id || a.vendeurId === c.id);
     const transferExpected = sum(mine.map(a => (a.vendeurId === c.id ? a.montant : 0) - (a.acheteurId === c.id ? a.montant : 0)));
@@ -119,9 +124,9 @@ function reconcile(before, after, trace) {
     loan.matched = loan.expected === loan.observed && loan.outstandingAfter === loan.outstandingBefore + repaid;
     const unknownDebts = debts.filter(w => w.fn !== 'pretRembourser').map(w => ({fn:w.fn, delta:w.delta}));
     const reconciled = conserved && !!billing && billing.matched && transfers.matched && contracts.matched && !unknownWrites.length && humanFlow === 0 && residual === 0
-      && debtConserved && loan.matched && !unknownDebts.length;
+      && debtConserved && loan.matched && !unknownDebts.length && lent;
     return {clubId:c.id, kind:'ai', delta, traced, conserved, billing, transfers, contracts, unknownWrites, residual, debtDelta, debtConserved, loan, unknownDebts,
-      payrollBefore:wages(c), payrollAfter:wages(next),
+      payrollBefore:wages(c), payrollAfter:wages(next), pretes,
       status:reconciled ? 'reconciled' : 'unknown',
       ...(reconciled ? {} : {note:'Untraced write, unknown engine flow or residual: no invented attribution.'})};
   });
@@ -133,7 +138,7 @@ function reconcile(before, after, trace) {
       billingMatched:ai.filter(r => r.billing?.matched).length,
       transferClubs:ai.filter(r => r.transfers.accords.length).length,
       transferNet:sum(ai.map(r => r.transfers.observed)),
-      contracts:sum(ai.map(r => r.contracts.observed)),
+      contracts:sum(ai.map(r => r.contracts.observed)), loanedWages:sum(ai.map(r => r.pretes)),
       loanRepayments:sum(ai.map(r => r.loan.observed)), loanClubs:ai.filter(r => r.loan.observed).length,
       delta:sum(ai.map(r => r.delta)), residual:sum(ai.map(r => r.residual))}};
 }
