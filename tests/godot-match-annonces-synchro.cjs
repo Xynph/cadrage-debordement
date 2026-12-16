@@ -26,8 +26,10 @@ if (captures) fs.mkdirSync(captures, {recursive: true});
 // Deux passes : le match entier (graine 3 : pauses, arrêt-décision attendu à la 5e minute) ; la première période de la
 // graine MI_TEMPS (choix de première ligne au tick de la mi-temps, 6 faits encore à jouer après lui : jamais de
 // blocage). Graine 123 jusqu’au 08/12/2026 : depuis que les notes peu utilisées comptent dans le match (#1718), elle
-// ne donne plus aucun arrêt à la mi-temps.
-const MI_TEMPS = '175';
+// ne donne plus aucun arrêt à la mi-temps. Graine 175 jusqu’au 17/12/2026 : son arrêt de la 39′ n’atteignait la mi-temps
+// que parce que le 2D retenait des faits pour un temps fort qui ne venait jamais (chrono bloqué sur « :59 ») ; il s’ouvre
+// maintenant à la 39′. Graine 6 : carton à 40+2′, donc bien au tick de la mi-temps, 6 faits après lui.
+const MI_TEMPS = '6';
 const sorties = [];
 for (const [mode, graine] of [['', '3'], ['mi-temps', MI_TEMPS]]) {
   const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu-' + (mode || 'match'), 'PrototypeGodot'),
