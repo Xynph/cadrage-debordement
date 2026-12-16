@@ -87,6 +87,22 @@ test('A constructed week with billing and an accord reconciles', () => {
   assert.equal(r.ai.loanRepayments, -10000); assert.equal(r.rows.find(x => x.clubId === 2).loan.outstandingAfter, 290000);
   assert.equal(r.rows.find(x => x.clubId === 0).status, 'reconciled-ledger');
 });
+test('July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out', () => {
+  const july = () => {
+    const f = fixture();
+    f.b.clubs[1].cash -= 30000;
+    f.trace.writes.push({clubId: 1, delta: 2500000, fn: 'calContratsIAJuillet'}, {clubId: 1, delta: -30000, fn: 'aiRosterContractsMarche'},
+      {clubId: 1, delta: -2500000, fn: 'calContratsIAJuillet'});
+    f.trace.events = [{clubId: 1, kind: 'renew', fee: 30000, fn: 'aiRosterContractsMarche'}];
+    return f;
+  };
+  let f = july(), r = reconcile(f.a, f.b, f.trace);
+  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.contracts, -30000); assert.equal(r.ai.residual, 0);
+  f = july(); f.trace.events = [];                                   // indemnité non déclarée
+  assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
+  f = july(); f.trace.writes.pop(); f.b.clubs[1].cash += 2500000;    // dotation provisoire jamais retirée
+  assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
+});
 test('Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow', () => {
   let f = fixture(); f.b.clubs[1].cash += 999;                       // écriture non tracée
   assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
