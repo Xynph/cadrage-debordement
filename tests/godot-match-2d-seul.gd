@@ -76,6 +76,21 @@ func aucun_choix_3d(cas: String) -> void:
 			if str(c.name) == nom or str(c.name).begins_with(nom + "_"): trouves.append("commande " + str(c.name))
 	check(trouves.is_empty(), "%s : aucun choix 3D visible %s" % [cas, str(trouves.slice(0, 6))])
 
+## Match joué en déplacement (notre camp : 1). Comme au bandeau, l'équipe qui reçoit reste à gauche autour du terrain, et
+## chaque club porte au bandeau la couleur de ses pions (retour testeur du 16/12/2026, référence Football Manager).
+func ordre_du_bandeau(view: Control, between: Control) -> void:
+	var terrain: Control = between.terrain
+	check(terrain.camp == 1, "match en déplacement (camp %d)" % terrain.camp)
+	check(between.compos_fm.size() == 2 and between.compos_fm[0].cote == 0 and between.compos_fm[1].cote == 1,
+		"petits terrains dans l'ordre du bandeau")
+	var marque_frise: String = between.domination.texte_repere({"kind": "try", "equipe": 1, "nom": "Essai Test", "horloge": "2′", "score": [0, 7]})
+	check(marque_frise.ends_with("0-7"), "score des repères écrit comme au bandeau (%s)" % marque_frise)
+	check(between.compos_fm.size() == 2 and not between.compos_fm[0].plein and between.compos_fm[1].plein, "notre XV reste en pastilles pleines, à droite")
+	for cote in 2:
+		var repere := view.find_child("MatchClubJersey%d" % cote, true, false) as ColorRect
+		check(repere != null and repere.is_visible_in_tree() and repere.color.is_equal_approx(terrain.trait_maillot(cote)),
+			"bandeau : repère de maillot du club %d aux couleurs de ses pions" % cote)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	root.content_scale_size = root.size
@@ -172,6 +187,7 @@ func run() -> void:
 	aucun_choix_3d("en match")
 	aucune_image_3d("en match")
 	await capture("match-2d")
+	ordre_du_bandeau(view, regie.between)
 
 	# Menu « Plus » : aucune caméra, la vitesse reste.
 	var menu: PopupMenu = regie.between.plus.get_popup()

@@ -212,6 +212,12 @@ func _teintes_duel() -> Array[Color]:
 	if Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length() < 0.25: b = Charte.IVOIRE_2
 	return [a, b]
 
+## Couleurs des deux clubs dans l'ordre du bandeau (qui reçoit, puis le visiteur).
+func _teintes_ordre() -> Array[Color]:
+	var duel := _teintes_duel()
+	if terrain != null and terrain.camp == 1: return [duel[1], duel[0]]
+	return duel
+
 func _zone_rang(rang: int) -> Dictionary:
 	for z: Variant in _zones_journee:
 		if z is Dictionary and rang >= int(z.get("from", 0)) and rang <= int(z.get("to", -1)): return z

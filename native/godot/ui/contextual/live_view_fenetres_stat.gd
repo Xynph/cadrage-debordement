@@ -24,8 +24,9 @@ func ouvrir_fenetre_stat(rang: Dictionary) -> void:
 	var pourcent := str(rang.get("unite", "")) == "%"
 	var largeur := (L - 72.0 - 24.0) / 2.0
 	var teintes := teintes_stat(teams, nous)
+	# Colonnes dans l'ordre du bandeau (qui reçoit à gauche) ; `teintes` reste [nous, eux].
 	for k in 2:
-		var cote := nous if k == 0 else 1 - nous
+		var cote := k
 		var club: Dictionary = _club_complet(teams[cote]) if teams[cote] is Dictionary else {}
 		var x := 36.0 + k * (largeur + 24.0)
 		var ecusson := ecusson_club(club, C.px(70))
@@ -40,12 +41,12 @@ func ouvrir_fenetre_stat(rang: Dictionary) -> void:
 		var b := float(valeurs[1 - cote])
 		var mieux: bool = not vide and (a < b if inverse else a > b)
 		var valeur := "—" if vide else (("%d / %d" % [int(a), int((rang.sur as Array)[cote])]) if rang.get("sur") is Array else ("%d %%" % int(a) if pourcent else str(int(a))))
-		Pieces.tuile(fond, Rect2(x, 170, largeur, 130), valeur, "en tête" if mieux else ("à égalité" if a == b and not vide else "derrière"), teintes[k] if mieux else Charte.IVOIRE, "MatchFenetreStatValeur%d" % k, 64, "", "star" if mieux else "", mieux)
+		Pieces.tuile(fond, Rect2(x, 170, largeur, 130), valeur, "en tête" if mieux else ("à égalité" if a == b and not vide else "derrière"), teintes[0 if cote == nous else 1] if mieux else Charte.IVOIRE, "MatchFenetreStatValeur%d" % k, 64, "", "star" if mieux else "", mieux)
 	if not vide and float(valeurs[0]) + float(valeurs[1]) > 0.0:
-		var part := float(valeurs[nous]) / (float(valeurs[0]) + float(valeurs[1]))
+		var part := float(valeurs[0]) / (float(valeurs[0]) + float(valeurs[1]))
 		var rail := D.rect(fond, Rect2(36, 318, L - 72, 14), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		rail.name = "MatchFenetreStatBarre"
-		var plein := D.rect(rail, Rect2(0, 0, maxf(14.0, (L - 72) * part), 14), teintes[0], Charte.RAYON_PILULE)
+		var plein := D.rect(rail, Rect2(0, 0, maxf(14.0, (L - 72) * part), 14), teintes[0 if nous == 0 else 1], Charte.RAYON_PILULE)
 		plein.name = "MatchFenetreStatPart"
 	var y_bas := 346.0
 	if not tranches.is_empty():
