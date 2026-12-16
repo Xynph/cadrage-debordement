@@ -29,6 +29,8 @@ function lire(s, today, cfg, deps) {
   const annee = Number(today.slice(0, 4)), b = (today.slice(5) > cfg.dateBascule ? annee + 1 : annee) + '-' + cfg.dateBascule;
   const reste = Math.round((Date.parse(b) - Date.parse(today)) / 86400000);
   if (!cfg.horsFenetre && (!(reste >= 0 && reste <= cfg.paliers[0]) || s.phase === 'ended')) return null;
+  // Mouvements du 1er juillet déjà exécutés (calJuilletObserver) : plus rien à projeter, l'effectif est celui de la bascule.
+  if (!cfg.horsFenetre && s.calendrierMutations && s.calendrierMutations.juillet && s.calendrierMutations.juillet.saison === s.season) return null;
   const club = s.clubs && s.clubs[s.club];
   if (!club || !Array.isArray(club.players)) return null;
   const nums = p => { let n = []; try { n = deps.niveaux(p) || []; } catch (e) { n = []; } const r = []; n.forEach((v, i) => { if (v >= cfg.niveauMin) r.push(i + 1); }); return r; };

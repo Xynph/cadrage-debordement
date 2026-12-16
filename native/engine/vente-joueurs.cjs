@@ -61,7 +61,7 @@ const venteJour=()=>typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.cal
 // v2 (calendrier-mutations.cjs, calFenetreAccords) : accords toujours différés jusqu'au changement de saison.
 // Date ÉCRITE dans une affaire, un accord ou un événement : pendant l'avant-saison, le jour de la barre (S.preseason.today) ; venteJour() donnerait
 // l'ouverture du calendrier (17 août). Ligne de journal sans marque vDate (nativeReglesDateJournal === 0) : ancien jour. venteJour() reste pour la logique.
-const jourEcrit=()=>{if(globalThis.nativeReglesDateJournal!==0&&typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'){const t=CDPreseason.pending(S)?.today;if(typeof t==='string'&&t)return t;}return venteJour();};
+const jourEcrit=()=>{if(typeof globalThis.nativeJourMouvements==='string')return globalThis.nativeJourMouvements;if(globalThis.nativeReglesDateJournal!==0&&typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'){const t=CDPreseason.pending(S)?.today;if(typeof t==='string'&&t)return t;}return venteJour();};
 const venteFenetre=()=>(typeof calFenetreAccords==='function'?calFenetreAccords():null)||nativeVenteJoueurs.fenetre(venteJour(),venteReglages());
 const venteMinimum=()=>{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('interclubMarket'):null;return d&&typeof d.releasePolicy==='function'?d.releasePolicy(S).minimum:37;};
 const venteEuros=n=>nativeVenteJoueurs.euros(n);

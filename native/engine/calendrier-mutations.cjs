@@ -436,13 +436,60 @@ function calCapaciteBascule(){
   calFil(c.name+' libère '+partis.map(p=>p.name).join(', ')+' pour revenir à '+cap+' joueurs après ses arrivées.');
  }
 }
+// Mouvements du 1er juillet (correctif du 15/12/2026) : tout ce que les courriers et les fiches annoncent « le 1er juillet »
+// s'exécute ce jour-là (pré-contrats, achats et ventes du club joué, accords des clubs gérés, retour des prêtés, nouveau salaire des
+// prolongations du directeur sportif), pas au clic « Saison suivante ». Observateur appelé par le worker après chaque commande qui
+// avance le temps. Idempotent : chaque exécution retire ou clôt son entrée, donc le rejouer ne fait rien et la bascule (settleContracts)
+// ne retrouve plus rien à faire. Rejeu d'un ancien journal (globalThis.nativeAncienJuillet) : rien, comme avant.
+// En intersaison (phase terminée) le calendrier de la carrière est figé : la date vivante est celle de la carrière internationale.
+const calJourVivant=()=>{const j=calJour(),n=S.phase==='ended'&&typeof S.national?.career?.date==='string'?S.national.career.date:null;return n&&j&&n>j?n:j;};
+const calJuilletEtat=()=>{const st=S.calendrierMutations;return calEtatValide(st)&&st.juillet&&st.juillet.saison===S.season?st.juillet:null;};
+function calJuilletObserver(){
+ if(globalThis.nativeAncienJuillet===true||!calBascule()||!S.economy||S.live||!calEtatValide(S.calendrierMutations))return false;
+ if(S.economy.settled===S.season)return false;
+ if(typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'&&CDPreseason.pending(S))return false;
+ const jour=calJourVivant(),arrivee=calArrivee();if(!jour||jour<arrivee)return false;
+ const st=S.calendrierMutations,ids=()=>new Set(club().players.map(p=>p.id));
+ const avant=ids();
+ const bascule=fn=>typeof budgetTransfertsPendantBascule==='function'?budgetTransfertsPendantBascule(fn):fn();
+ globalThis.nativeJourMouvements=jour;let n=0,ia=null,retours=0;
+ try{
+  // Les prêtés rentrent d'abord (comme à la bascule, avant les contrats) : un joueur prêté ne peut pas être vendu ni partir avant son retour.
+  const pp=typeof nativeSystems!=='undefined'?nativeSystems.domain('pretsPros'):null;
+  if(pp&&typeof pp.retours==='function')retours=pp.retours(S)||0;
+  n+=bascule(()=>{
+   calExecuterPreContrats();
+   let k=venteExecuterAccords('achats')||0;
+   k+=calIAExecuter();ia=calIAArrivees;calIAArrivees=null;
+   k+=venteExecuterAccords('ventes')||0;
+   return k;
+  })||0;
+  if(typeof dsContratsMonde==='function'&&dsContratsMonde()&&typeof dsContratsSalairesAppliquer==='function')dsContratsSalairesAppliquer();
+ }finally{delete globalThis.nativeJourMouvements;}
+ const apres=ids(),arrives=[...apres].filter(id=>!avant.has(id)),partis=[...avant].filter(id=>!apres.has(id));
+ const gestes=n>0||retours>0||arrives.length>0||partis.length>0||(ia&&ia.size>0);
+ let j=calJuilletEtat();
+ if(!j&&!gestes)return false;
+ if(!j)j=st.juillet={saison:S.season,jour,arrivees:[],departs:[],ia:[]};
+ for(const id of arrives)if(!j.arrivees.includes(id))j.arrivees.push(id);
+ for(const id of partis)if(!j.departs.includes(id))j.departs.push(id);
+ // Arrivées des clubs gérés : gardées pour que la bascule libère leur masse comme avant (calIAMasseBascule).
+ if(ia)for(const [id,x] of ia){const l=j.ia.find(e=>e[0]===id);if(l){l[1]+=x.salaires;for(const i of x.ids)if(!l[2].includes(i))l[2].push(i);}else j.ia.push([id,x.salaires,[...x.ids]]);}
+ if(!gestes)return false;
+ const total=Math.max(n+retours,arrives.length+partis.length>0?1:0);
+ if(total>0){const t=total>1?total+' mouvements prennent effet le 1er juillet.':'Un mouvement prend effet le 1er juillet.';calActu(t);calMercatoLigne(calMercatoEtat(),'temps-fort',t,0);}
+ if(arrives.length||partis.length||retours>0){if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();if(typeof repairSheet==='function')repairSheet();}
+ return true;
+}
 const settleContractsCalV1=settleContracts;
 settleContracts=function(){
  const du=!!S.economy&&S.economy.settled!==S.season&&calActif(),v2=du&&calBascule();let n=0;
  // L'argent rendu au budget de transferts pendant la bascule (part des ventes, achats tombés) va à la saison qui commence.
  const bascule=fn=>typeof budgetTransfertsPendantBascule==='function'?budgetTransfertsPendantBascule(fn):fn();
  if(du&&calEtatValide(S.calendrierMutations))bascule(calExecuterPreContrats);
- if(v2){n+=bascule(()=>venteExecuterAccords('achats'))||0;n+=calIAExecuter();}
+ if(v2){n+=bascule(()=>venteExecuterAccords('achats'))||0;n+=calIAExecuter();
+  // Arrivées des clubs gérés déjà exécutées le 1er juillet : leur masse est encore à régler à la bascule.
+  const jl=calJuilletEtat();if(jl&&calIAArrivees)for(const [id,sal,liste] of jl.ia){const x=calIAArrivees.get(id)||{salaires:0,ids:new Set()};x.salaires+=sal;for(const i of liste)x.ids.add(i);calIAArrivees.set(id,x);}}
  const r=settleContractsCalV1.apply(this,arguments);
  if(v2)calIAMasseBascule();else calIAArrivees=null;
  if(v2){n+=bascule(()=>venteExecuterAccords('ventes'))||0;calCapaciteBascule();if(n){const t=n>1?n+' transferts entre clubs prennent effet en ce changement de saison.':'Un transfert entre clubs prend effet en ce changement de saison.';calActu(t);calMercatoLigne(calMercatoEtat(),'temps-fort',t,0);}}

@@ -6,13 +6,14 @@ const creerMonde = require('../../native/engine/world-career.cjs');
 // construit les phases finales, synchronise les classements et valide la carrière.
 // Les tests exercent ensuite la reprise et « Saison suivante » par leurs vraies commandes.
 // `dernierClub` perd tous ses matchs (relégation), `premierClub` les gagne tous (montée).
-function preparerFin(jeu, { derniereSemaine = false, dernierClub = null, premierClub = null } = {}) {
+// `jusqua` : s'arrête à cette journée au lieu de la fin de saison (les journées sautées sont posées sans les gestes du manager).
+function preparerFin(jeu, { derniereSemaine = false, dernierClub = null, premierClub = null, jusqua = null } = {}) {
   jeu.bridge.vm.run(`{
     CDPreseason.open(S);
     const edition = CDWorldCareer.edition(S);
     const monde = (${creerMonde.toString()})(edition, s => CDWorldCareer.edition(s) === edition,
       CDWorldInitialContracts, CDWorldLnrCalendar, CDWorldSeniorCalibration, CDWorldPlayerCorrections);
-    const limite = monde.sizing(S).maxRound - ${Number(derniereSemaine)};
+    const limite = ${jusqua === null ? `monde.sizing(S).maxRound - ${Number(derniereSemaine)}` : Number(jusqua)};
     const dernier = ${JSON.stringify(dernierClub)}; const premier = ${JSON.stringify(premierClub)};
     while (S.round < limite) {
       for (const f of monde.fixtures(S)) {
