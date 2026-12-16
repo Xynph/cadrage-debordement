@@ -10,6 +10,7 @@ const Fam = preload("res://ui/familiarite_poste.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Decisions = preload("res://ui/decision_views.gd")
 const Joker = preload("res://ui/immersive08/joker_medical_page.gd")
+const Etat = preload("res://ui/management_state.gd")
 
 const MOIS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
 const UNITES := {"Pilier gauche": "PILIER GAUCHE", "Talonneur": "TALONNEUR", "Pilier droit": "PILIER DROIT",
@@ -70,10 +71,10 @@ static func bloc_mail(app: Control, message: Dictionary, largeur: float) -> Cont
 			app._navigate("Recrutement", false))
 	return racine
 
-## Valides seulement, aisance au poste d'abord, puis la lettre de niveau que le joueur lit à côté du nom.
+## Disponibles seulement (ni blessé, ni suspendu, ni en sélection : règle de l'Effectif), aisance au poste d'abord, puis la lettre de niveau que le joueur lit à côté du nom.
 static func _choisis(app: Control, source: Array, blesse: String, numero: int, seuil: int) -> Array:
 	var cles := {}
-	var choisis := source.filter(func(p: Dictionary): return str(p.get("id", "")) != blesse and int(p.get("injury", 0)) <= 0 and Fam.niveau(p, numero) >= seuil)
+	var choisis := source.filter(func(p: Dictionary): return str(p.get("id", "")) != blesse and Etat.indisponibilite(p).is_empty() and Fam.niveau(p, numero) >= seuil)
 	for p: Dictionary in choisis:
 		var lettre: Dictionary = Notation.lettre_niveau(app.model, p, true)
 		cles[str(p.id)] = Fam.niveau(p, numero) * 1000 + int(lettre.get("bas", -1)) + int(lettre.get("haut", -1))

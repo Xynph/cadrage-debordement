@@ -3,6 +3,7 @@ extends SceneTree
 const ClubMail = preload("res://ui/club_mail.gd")
 const Fam = preload("res://ui/familiarite_poste.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Etat = preload("res://ui/management_state.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]
 var app: Control
 var checks := 0
@@ -45,7 +46,7 @@ func lignes(prefixe: String) -> Array:
 ## Attendu, recalculé ici : aisance au poste d'abord, puis la lettre de niveau affichée.
 func attendus(source: Array, seuil: int) -> Array:
 	var numero := int(blesse.get("primaryPosition", 10))
-	var choisis := source.filter(func(p: Dictionary): return str(p.id) != str(blesse.id) and int(p.get("injury", 0)) <= 0 and Fam.niveau(p, numero) >= seuil)
+	var choisis := source.filter(func(p: Dictionary): return str(p.id) != str(blesse.id) and Etat.indisponibilite(p).is_empty() and Fam.niveau(p, numero) >= seuil)
 	var cle := func(p: Dictionary) -> int:
 		var l: Dictionary = Notation.lettre_niveau(app.model, p, true)
 		return Fam.niveau(p, numero) * 1000 + int(l.get("bas", -1)) + int(l.get("haut", -1))
@@ -96,6 +97,25 @@ func run() -> void:
 		tient(taille)
 		if not captures.is_empty() and DisplayServer.get_name() != "headless":
 			check(root.get_texture().get_image().save_png(captures.path_join("blessure-%d.png" % taille.x)) == OK, "capture")
+
+	# Suspendu ou en sélection : jamais proposé, dans l'effectif comme au centre (règle de l'Effectif).
+	for cas: Array in [["BlessureDoublure_", app.model.squad, 1], ["BlessureEspoir_", app.model.decisions.development.academy, 3]]:
+		for motif: String in ["suspendu", "selection"]:
+			var vise := str(lignes(cas[0])[0])
+			var joueur := {}
+			for p: Dictionary in cas[1]:
+				if str(p.id) == vise: joueur = p
+			var avant := joueur.duplicate(true)
+			if motif == "suspendu": joueur.suspension = 3
+			else:
+				var faits: Dictionary = joueur.get("playerFacts", {}).duplicate()
+				faits.onInternationalDuty = true
+				joueur.playerFacts = faits
+			await redessiner()
+			check(not lignes(cas[0]).is_empty() and not vise in lignes(cas[0]), "%s %s : pas proposé (%s)" % [str(joueur.name), motif, cas[0]])
+			joueur.clear()
+			joueur.merge(avant)
+	await redessiner()
 
 	# Joueurs libres fermés : bouton grisé avec la date de réouverture.
 	var mutations: Dictionary = app.model.get("mutations", {}).duplicate(true)
