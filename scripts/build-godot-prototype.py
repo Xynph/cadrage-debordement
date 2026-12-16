@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import wave
 import zipfile
@@ -134,6 +135,58 @@ def stage(node):
     print(f"Staging vérifié : registres anonymisés, {voice_coverage['recorded']}/{voice_coverage['total']} bulles enregistrées, {voice_coverage['pending']} en attente explicite ; portraits et modèle CC0.", flush=True)
 
 
+def name_window_icon(executable, name="GODOT_ICON"):
+    """Redonne à l'icône de l'EXE exporté le nom que le moteur cherche.
+
+    Godot 4.7.2 charge l'icône de sa fenêtre sous le nom GODOT_ICON, mais son
+    export range la nôtre sous un nom vide : jusqu'à la fin du chargement, la
+    barre des tâches montrait l'icône Windows par défaut. Le nom est ajouté dans
+    la place libre de la section de ressources, sans déplacer le reste (le pck
+    embarqué suit dans le même fichier).
+    """
+    with open(executable, "r+b") as exe:
+        head = exe.read(4096)
+        pe = struct.unpack_from("<I", head, 0x3C)[0]
+        assert head[pe:pe + 4] == b"PE\0\0", "Exécutable Windows attendu"
+        sections, optional_size = struct.unpack_from("<H", head, pe + 6)[0], struct.unpack_from("<H", head, pe + 20)[0]
+        optional = pe + 24
+        assert struct.unpack_from("<H", head, optional)[0] == 0x20B, "Exécutable 64 bits attendu"
+        alignment = struct.unpack_from("<I", head, optional + 32)[0]
+        headers = [optional + optional_size + 40 * index for index in range(sections)]
+        header = next((offset for offset in headers if head[offset:offset + 8] == b".rsrc\0\0\0"), None)
+        assert header is not None, "Section de ressources absente"
+        used, _, room, start = struct.unpack_from("<IIII", head, header + 8)
+        exe.seek(start)
+        data = bytearray(exe.read(room))
+
+        def entries(table):
+            named, numbered = struct.unpack_from("<HH", data, table + 12)
+            return [(table + 16 + 8 * index, *struct.unpack_from("<II", data, table + 16 + 8 * index))
+                    for index in range(named + numbered)]
+
+        groups = next((target & 0x7FFFFFFF for _, kind, target in entries(0) if kind == 14), None)
+        assert groups is not None and len(entries(groups)) == 1, "Un seul groupe d'icônes attendu"
+        entry, current, _ = entries(groups)[0]
+        assert current & 0x80000000, "Groupe d'icônes nommé attendu"
+        at = current & 0x7FFFFFFF
+        length = struct.unpack_from("<H", data, at)[0]
+        if data[at + 2:at + 2 + 2 * length].decode("utf-16le") == name:
+            return
+        at = used + used % 2
+        label = struct.pack("<H", len(name)) + name.encode("utf-16le")
+        size = at + len(label)
+        rounded = lambda value: (value + alignment - 1) // alignment
+        assert size <= room and rounded(size) == rounded(used), "Plus de place pour le nom de l'icône"
+        data[at:size] = label
+        struct.pack_into("<I", data, entry, 0x80000000 | at)
+        exe.seek(start)
+        exe.write(data)
+        exe.seek(header + 8)
+        exe.write(struct.pack("<I", size))
+        exe.seek(optional + 112 + 2 * 8 + 4)  # Taille du répertoire de ressources.
+        exe.write(struct.pack("<I", size))
+
+
 def stage_windows_qa(project):
     # The official release template ignores --script. Ship named QA main loops,
     # dormant until an override.cfg is added to a verified, disposable QA copy.
@@ -194,6 +247,7 @@ def build(args):
         (work / f"{name}.log").write_text(result.stdout, encoding="utf-8")
         if result.returncode or "ERROR:" in result.stdout or "SCRIPT ERROR" in result.stdout:
             raise RuntimeError(f"Godot {name} échoué ; consulter {work / (name + '.log')}")
+    name_window_icon(executable)
     (app / "runtime").mkdir()
     runtime = app / "runtime/node.exe"
     shutil.copy2(args.node, runtime)
