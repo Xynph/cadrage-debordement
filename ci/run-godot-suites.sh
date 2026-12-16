@@ -105,8 +105,6 @@ declare -A suite_limits=(
   # Planificateur : carrière Monde créée côté Node (sans match), puis le vrai jeu (~30 s).
   [tests/godot-planificateur.cjs]=600
   [tests/godot-prets.cjs]=600
-  # Recrutement › Prêts : carrière Monde côté Node (~15 s), puis le vrai jeu (~100 s en local, 16/12/2026).
-  [tests/godot-prets-entrants.cjs]=600
   # Avant-match « Dernière rencontre » : carrière Monde jusqu'au 1er match, match délégué, match suivant, 3 tailles.
   [tests/godot-avant-match-bilan.cjs]=900
   # Après-match « Bilan en chiffres » : carrière Monde jusqu'au 1er match, match délégué, vrais clics, 3 tailles.
