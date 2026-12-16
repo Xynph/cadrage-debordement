@@ -800,6 +800,8 @@ const MAX_CARTES_DEPART = 60;
     // Investissements des excédents (club-investments.cjs) : une fois par saison, tant que le manager n'a pas orienté.
     // Bilan de fin de championnat : remis par bilanChampionnat (hors quotas), jamais par la tournée du jour.
     bilan_championnat() { return []; },
+    // Point de crise : écrit hors quotas par pointCrise (réception du jour), jamais par la boucle des déclencheurs.
+    point_crise() { return []; },
     investissements(F) {
       const v = typeof investCourrier === 'function' ? investCourrier() : null;
       return v ? [{ key: 'investissements:' + F.s.season, vars: v }] : [];
@@ -1141,6 +1143,8 @@ const MAX_CARTES_DEPART = 60;
     // hebdomadaire des contrats ne soit pas pris tout entier par un seul type (18/11/2026).
     const rang = {}, alterne = c => TYPES[c.type]?.declencheur === 'ds_contrats';
     for (const c of candidates) if (alterne(c)) c.rang = rang[c.type] = (rang[c.type] ?? -1) + 1;
+    // Point de crise (marqueur pointCrise) : hors quotas, il prend la place du débrief de ce match.
+    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; }
     candidates.sort((a, b) => (TYPES[a.type]?.priorite ?? 99) - (TYPES[b.type]?.priorite ?? 99) || (a.rang ?? 0) - (b.rang ?? 0) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0));
     const week = monday(d), counts = {};
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
@@ -1534,7 +1538,7 @@ const MAX_CARTES_DEPART = 60;
     return out;
   }
   function project() {
-    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
+    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, pointCrise: null, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
     const st = S.clubMail, list = sansAdieuxAnnules(S, st.mails.slice(-(C.projection ?? 80))).reverse();
     const reponses = {};
     for (const m of st.mails) if (m.choice) reponses[m.id] = m.choice;
@@ -1549,6 +1553,7 @@ const MAX_CARTES_DEPART = 60;
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
+        if (m.crise) mail.crise = { defaites: m.crise.defaites, gabi: m.crise.gabi, indicateurs: copy(m.crise.indicateurs), actions: actionsCrise(S, m.crise) };
         if (m.cartes) mail.cartes = cartesDuMail(S, m);
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
@@ -1570,6 +1575,7 @@ const MAX_CARTES_DEPART = 60;
       // Mails auxquels Gabi a répondu (délégation) : affichage « Gabi a répondu », retouché dès le clic par l'interface.
       delegues: Object.fromEntries(st.mails.filter(m => m.delegue === true).map(m => [m.id, true])),
       blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])),
+      pointCrise: criseEnCours(S),
     };
     // Du plus récent au plus ancien, comme la boîte.
     if (medecin.length) projection.mails = [...projection.mails, ...medecin].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -1752,6 +1758,184 @@ const MAX_CARTES_DEPART = 60;
       nous, meilleurs, marqueur, xv };
   }
 
+  // ------------------------------------------------------------------ point de crise (choix C de Léo, 16/12/2026)
+  // Après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite ; une victoire ou un nul la
+  // ferme), Gabi écrit le lendemain du match à la place du débrief : ce qui cloche, tiré des chiffres réels des matchs
+  // de la série (S.history des deux côtés, fiches de match de nos joueurs), et une ligne par levier existant. La photo
+  // (chiffres, réplique, joueurs) est gardée sur le courrier (m.crise) ; l'état de chaque levier se calcule à
+  // l'affichage, sans écriture. Hors quotas, sans réponse, sans tirage. Journal d'avant `pointCrise` : rien d'écrit.
+  const criseAncienne = () => globalThis.nativeAncienPointCrise === true;
+  const NOMBRES = ['Zéro', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'];
+  const virgule = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  const nomCourt = n => { const t = String(n || '').trim().split(/\s+/); return t.length > 1 ? t.slice(1).join(' ') : t[0] || ''; };
+  const LABELS_CRISE = { plaquages: 'Plaquages manqués', penalites: 'Pénalités concédées', touche: 'Touches gagnées', melee: 'Mêlées gagnées', fraicheur: 'Fraîcheur', moral: 'Moral' };
+  const ORDRE_CRISE = ['plaquages', 'penalites', 'touche', 'melee', 'fraicheur', 'moral'];
+  const SITUATION = { plaquages: 'defense', penalites: 'discipline', touche: 'touche', melee: 'melee', fraicheur: 'fatigue', moral: 'moral' };
+  // Fiche de match (match-notes.cjs, detail) : 1 adversaire, 12 plaquages manqués, 16 ballons perdus, 18 pénalités, 19-20 score.
+  const FICHE = { adv: 1, manques: 12, pertes: 16, penalites: 18, pour: 19, contre: 20 };
+  // Gravité : 0 au seuil orange, 1 au seuil rouge (mesure « mauvaise » croissante).
+  const gravite = (x, o, r) => (x - o) / (r - o);
+  const etatDe = g => g >= 1 ? 'rouge' : g >= 0 ? 'orange' : 'vert';
+  const borne01 = x => Math.round(clampN(x, 0, 1) * 1000) / 1000;
+  // Lignes de fiche de nos joueurs pour un match de la série (adversaire et score ; semaine la plus proche).
+  function lignesDuMatch(s, r) {
+    const out = [], parSemaine = new Map();
+    for (const [id, rows] of Object.entries(s.matchNotes?.detail || {})) for (const row of Array.isArray(rows) ? rows : []) {
+      if (!Array.isArray(row) || row[FICHE.adv] !== r.opp || row[FICHE.pour] !== r.us || row[FICHE.contre] !== r.them) continue;
+      (parSemaine.get(row[0]) || parSemaine.set(row[0], []).get(row[0])).push([id, row]);
+    }
+    if (!parSemaine.size) return out;
+    const semaine = Number.isFinite(r.week) ? r.week : null;
+    const w = [...parSemaine.keys()].sort((a, b) => (semaine === null ? b - a : Math.abs(a - semaine) - Math.abs(b - semaine) || b - a))[0];
+    return parSemaine.get(w);
+  }
+  function photoCrise(s, F, serie, n, cle) {
+    const sx = TYPES.point_crise.seuils || {}, ind = [];
+    const semaines = new Map((s.history || []).filter(h => h.fixtureId).map(h => [h.fixtureId, h.week]));
+    const matchs = serie.map(r => ({ ...r, week: semaines.get(r.fixtureId) ?? null }));
+    // Fiches : plaquages manqués de l'équipe par match, totaux par joueur.
+    const fiches = matchs.map(r => lignesDuMatch(s, r)).filter(l => l.length);
+    const parJoueur = new Map();
+    for (const l of fiches) for (const [id, row] of l) {
+      const j = parJoueur.get(id) || parJoueur.set(id, { manques: 0, pertes: 0, penalites: 0 }).get(id);
+      j.manques += Number(row[FICHE.manques]) || 0; j.pertes += Number(row[FICHE.pertes]) || 0; j.penalites += Number(row[FICHE.penalites]) || 0;
+    }
+    if (fiches.length) {
+      const moy = fiches.reduce((a, l) => a + l.reduce((b, [, row]) => b + (Number(row[FICHE.manques]) || 0), 0), 0) / fiches.length, t = sx.plaquages;
+      const g = gravite(moy, t.orange, t.rouge);
+      ind.push({ id: 'plaquages', g, affiche: String(Math.round(moy)), eux: null, ratio: borne01(moy / Math.max(t.echelle, moy)), repere: null });
+    }
+    // Statistiques du match, les deux côtés (pénalités, mêlée, touche).
+    const avec = matchs.filter(r => r.stats && r.other), som = (k, cote) => avec.reduce((a, r) => a + (Number(r[cote][k]) || 0), 0);
+    if (avec.length && avec.every(r => Number.isFinite(r.stats.penalties) && Number.isFinite(r.other.penalties))) {
+      const nous = som('penalties', 'stats') / avec.length, eux = som('penalties', 'other') / avec.length, t = sx.penalites, e = Math.max(t.echelle, nous, eux);
+      ind.push({ id: 'penalites', g: gravite(nous - eux, t.orange, t.rouge), affiche: virgule(nous), eux: virgule(eux), ratio: borne01(nous / e), repere: borne01(eux / e) });
+    }
+    for (const [id, gagne, total] of [['touche', 'lineoutsWon', 'lineouts'], ['melee', 'scrumsWon', 'scrums']]) {
+      const a = som(total, 'stats'), b = som(total, 'other');
+      if (!(a > 0 && b > 0)) continue;
+      const nous = Math.round(som(gagne, 'stats') / a * 100), eux = Math.round(som(gagne, 'other') / b * 100), t = sx[id];
+      ind.push({ id, g: gravite(eux - nous, t.orange, t.rouge), affiche: nous + ' %', eux: eux + ' %', ratio: borne01(nous / 100), repere: borne01(eux / 100) });
+    }
+    // Fraîcheur (condition moyenne des joueurs valides) et moral du groupe, aujourd'hui.
+    const valides = F.players.filter(p => !(p.injury > 0) && Number.isFinite(Number(p.condition)));
+    if (valides.length) {
+      const c = Math.round(F.mean(valides.map(conditionOf))), t = sx.fraicheur;
+      ind.push({ id: 'fraicheur', g: gravite(-c, -t.orange, -t.rouge), affiche: c + ' %', eux: null, ratio: borne01(c / 100), repere: null });
+    }
+    if (Number.isFinite(s.morale)) {
+      const m = Math.round(s.morale), t = sx.moral;
+      ind.push({ id: 'moral', g: gravite(-m, -t.orange, -t.rouge), affiche: String(m), eux: null, ratio: borne01(m / 100), repere: null });
+    }
+    ind.sort((a, b) => b.g - a.g || ORDRE_CRISE.indexOf(a.id) - ORDRE_CRISE.indexOf(b.id));
+    for (const x of ind) { x.etat = etatDe(x.g); x.label = LABELS_CRISE[x.id]; }
+    const probleme = x => x && x.etat !== 'vert', parId = id => ind.find(x => x.id === id);
+    // Tous les problèmes, puis les chiffres au vert les plus proches du seuil, quatre lignes au moins si possible.
+    const montres = [...ind.filter(probleme), ...ind.filter(x => !probleme(x))].slice(0, Math.max(4, ind.filter(probleme).length));
+    const top = probleme(ind[0]) ? ind[0] : null;
+    let situation = top ? SITUATION[top.id] : 'aucun';
+    if (top && ['plaquages', 'penalites'].includes(top.id) && probleme(parId('plaquages')) && probleme(parId('penalites'))) situation = 'defense_discipline';
+    if (top && ['touche', 'melee'].includes(top.id) && probleme(parId('touche')) && probleme(parId('melee'))) situation = 'conquete';
+    const tete = parId('fraicheur')?.etat === 'vert' && parId('moral')?.etat === 'vert';
+    const lignes = D.avisGabi?.crise?.[situation] || {};
+    const gabi = pick(tete && lignes.tete ? lignes.tete : lignes.defaut, cle);
+    // Le XV : le titulaire au chiffre le plus net pour le problème principal, remplacé seulement par un joueur au moins
+    // de son niveau vu par le staff (même note que l'avis sur la feuille) ; sinon aucun échange.
+    // Fraîcheur, moral ou rien de net : pas d'échange (aucun chiffre de joueur ne le justifie).
+    const chiffre = { plaquages: 'manques', penalites: 'penalites', touche: 'pertes', melee: 'pertes' }[top?.id] || null;
+    const xv = chiffre ? echangeCrise(s, F, parJoueur, chiffre, Math.max(1, fiches.length), sx.xv || {}) : null;
+    const focus = ['defense', 'discipline', 'defense_discipline'].includes(situation) ? 'defence' : ['touche', 'melee', 'conquete'].includes(situation) ? 'conquete' : null;
+    return { v: 1, cle, defaites: n, matchs: matchs.map(r => String(r.fixtureId || r.date)), probleme: situation, gabi,
+      indicateurs: montres.map(x => ({ id: x.id, label: x.label, affiche: x.affiche, eux: x.eux, ratio: x.ratio, repere: x.repere, etat: x.etat })),
+      xv, focus, plan: probleme(parId('penalites')) };
+  }
+  const MOTS_CHIFFRE = { manques: ['plaquage manqué', 'plaquages manqués'], pertes: ['ballon perdu', 'ballons perdus'], penalites: ['pénalité', 'pénalités'] };
+  function echangeCrise(s, F, parJoueur, chiffre, nMatchs, regle) {
+    const club = F.club, xv = (s.lineup || []).slice(0, 15), minimum = (regle[chiffre === 'manques' ? 'plaquages' : chiffre] ?? 2) * nMatchs;
+    const titulaires = xv.map((id, slot) => ({ id, slot, p: F.byId.get(id), v: parJoueur.get(id)?.[chiffre] || 0 }))
+      .filter(x => x.p && x.v >= minimum).sort((a, b) => b.v - a.v || String(a.id).localeCompare(String(b.id)));
+    if (!titulaires.length || typeof slotEligible !== 'function' || typeof FAMILIES === 'undefined') return null;
+    let juges = null;
+    try { juges = typeof staffSheetJudges === 'function' ? staffSheetJudges(club) : null; } catch (e) { juges = null; }
+    const note = (p, slot) => { try { return typeof staffSlotNote === 'function' ? staffSlotNote(juges, p, slot) : fitScore(p, FAMILIES[slot]); } catch (e) { return fitScore(p, FAMILIES[slot]); } };
+    const libre = p => !(p.injury > 0) && !(p.suspension > 0) && (typeof clubMatchEligible !== 'function' || clubMatchEligible(p))
+      && !(typeof CDWorldCareer.clubReleaseOn === 'function' && F.next && CDWorldCareer.clubReleaseOn(s, p.id, F.next.date));
+    for (const t of titulaires) {
+      const niveau = note(t.p, t.slot);
+      const entrants = F.players.filter(p => !xv.includes(p.id) && libre(p) && slotEligible(p, t.slot) && (parJoueur.get(p.id)?.[chiffre] || 0) < t.v)
+        .map(p => ({ p, n: note(p, t.slot) })).filter(x => x.n >= niveau - (regle.ecart ?? 2))
+        .sort((a, b) => b.n - a.n || String(a.p.id).localeCompare(String(b.p.id)));
+      if (!entrants.length) continue;
+      const e = entrants[0].p, mots = MOTS_CHIFFRE[chiffre];
+      return { sort: String(t.id), sortNom: nomCourt(t.p.name), entre: String(e.id), entreNom: nomCourt(e.name), slot: t.slot,
+        chiffre: t.v + ' ' + mots[t.v > 1 ? 1 : 0] };
+    }
+    return null;
+  }
+  function pointCrise(s, st, F, d) {
+    if (!TYPES.point_crise || s.live) return null;
+    const n = F.streak('D'), last = F.season[F.season.length - 1];
+    if (n < 3 || !last?.date || last.date < shift(d, -3) || last.date >= d) return null;
+    const start = F.season[F.season.length - n], cle = 'point_crise:' + (start.fixtureId || start.date);
+    if (st.sent[cle] || st.mails.some(m => m.type === 'point_crise' && m.crise?.cle === cle)) return null;
+    const crise = photoCrise(s, F, F.season.slice(-Math.min(n, 6)), n, cle);
+    const resume = crise.indicateurs.map(x => x.label + ' ' + x.affiche + (x.eux !== null ? ' (eux ' + x.eux + ')' : '')).join(' · ');
+    st.sent[cle] = d;
+    const nf = (TYPES.point_crise.formulations || []).length || 1;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'point_crise', date: d, f: hash(d + '|' + s.club + '|' + cle) % nf,
+      vars: sanitize({ defaites: n, nombre: NOMBRES[n] || String(n), gabi: crise.gabi, resume }), player: null, status: 'info', choice: null, crise });
+    return last.fixtureId || last.date;
+  }
+  // État de chaque levier aujourd'hui (lecture seule) : « fait », « delegue » (tâche confiée au staff), « indisponible »
+  // (la commande serait refusée, ou un fait a changé depuis), sinon « libre » avec la commande existante à envoyer.
+  function actionsCrise(s, c) {
+    const club = s.clubs[s.club], joueur = id => club?.players?.find(p => p.id === id) || null, dl = s.manager?.delegation || {};
+    const enMatch = !!s.live, fini = s.phase === 'ended', out = [];
+    const ligne = (id, titre, texte, bouton, ecran, etat, motif, commande) => {
+      if (etat === 'libre' && motif) etat = 'indisponible';
+      out.push({ id, titre, texte, bouton: etat === 'delegue' ? 'Voir' : bouton, etat, motif: etat === 'indisponible' ? motif : '', commande: etat === 'libre' ? commande : null, ecran });
+    };
+    if (c.xv) {
+      const x = c.xv, xv = (s.lineup || []).slice(0, 15), e = joueur(x.entre), o = joueur(x.sort), slot = xv.indexOf(x.sort);
+      const delegue = dl.lineup === true || (typeof feuilleMode === 'function' && feuilleMode() === 'staff');
+      const selection = e && typeof feuilleMode === 'function' && feuilleMode() !== 'historique' && typeof CDWorldCareer.clubReleaseOn === 'function' && CDWorldCareer.clubReleaseOn(s, e.id);
+      const motif = !e ? x.entreNom + ' a quitté le club' : e.injury > 0 ? x.entreNom + ' est blessé' : e.suspension > 0 ? x.entreNom + ' est suspendu' : selection ? x.entreNom + ' est en sélection'
+        : !o ? x.sortNom + ' a quitté le club' : slot < 0 ? x.sortNom + ' n’est plus dans le XV' : enMatch ? 'Match en cours' : fini ? 'Saison terminée' : '';
+      ligne('xv', 'Le XV', x.entreNom + ' pour ' + x.sortNom + ' · ' + x.chiffre, 'Changer', 'Composition', xv.includes(x.entre) ? 'fait' : delegue ? 'delegue' : 'libre', motif,
+        { name: 'set_lineup', payload: { slot, playerId: x.entre } });
+    }
+    if (c.focus) {
+      const motif = s.trained ? 'Séance déjà faite' : enMatch ? 'Match en cours' : fini ? 'Saison terminée' : s.collectivePrepVersion !== 1 ? 'Thème de semaine indisponible' : '';
+      ligne('entrainement', 'L’entraînement', (c.focus === 'defence' ? 'Défense' : 'Conquête') + ' · fatigue +4', 'Régler', 'Entraînement',
+        s.collectiveFocus === c.focus ? 'fait' : dl.training === true || dl.seances === true ? 'delegue' : 'libre', motif, { name: 'set_collective_focus', payload: { focus: c.focus } });
+    }
+    if (c.plan) {
+      const attaque = typeof TACTICS !== 'undefined' && Object.hasOwn(TACTICS, s.tactic) ? s.tactic : 'equilibre';
+      ligne('plan', 'Le plan de jeu', 'Glissée prudente · moins de pénalités', 'Adopter', 'Tactique', s.defence === 'prudente' ? 'fait' : 'libre',
+        enMatch ? 'Match en cours' : fini ? 'Saison terminée' : '', { name: 'set_tactics', payload: { attack: attaque, defense: 'prudente' } });
+    }
+    let g = null;
+    try { g = nativeSystems.domain('conversationsGroupe')?.project() || null; } catch (e) { g = null; }
+    const reunions = g?.reunions || [], r = reunions.find(x => x.sujet === 'repartir') || reunions[0] || null;
+    const tenue = typeof v39Active === 'function' && typeof v39Week === 'function' && v39Active() && s.v39?.lastTalk === v39Week();
+    const motif = s.live && !s.live.finished ? 'Match en cours' : g?.courante && !g.courante.fin ? 'Réunion déjà ouverte' : 'Pas de réunion possible cette semaine';
+    ligne('vestiaire', 'Le vestiaire', 'Moral ' + Math.round(s.morale ?? 70) + ' · effet léger', 'Réunir', 'Vestiaire', tenue ? 'fait' : 'libre', r && !(s.live && !s.live.finished) ? '' : motif,
+      r ? { name: 'conversation_groupe_ouvrir', payload: { context: g.context, invitation: r.invitation } } : null);
+    return out;
+  }
+  // Série de défaites en cours (saison) et son point de crise, s'il a été écrit : les répliques de Gabi s'y rangent.
+  function criseEnCours(s) {
+    const st = s.clubMail;
+    if (!obj(st) || !Array.isArray(st.mails)) return null;
+    const rows = (s.history || []).filter(r => Array.isArray(r.pair) && r.pair.includes(s.club) && Array.isArray(r.score) && (r.season ?? s.season) === s.season);
+    let n = 0;
+    for (let i = rows.length - 1; i >= 0; i--) { const k = rows[i].pair.indexOf(s.club); if (rows[i].score[k] < rows[i].score[1 - k]) n++; else break; }
+    if (n < 3) return null;
+    const start = rows[rows.length - n], cle = 'point_crise:' + (start.fixtureId || start.date);
+    const m = st.mails.findLast(x => x.type === 'point_crise' && x.crise?.cle === cle);
+    return m ? { mail: m.id, defaites: n, gabi: m.crise.gabi } : null;
+  }
+
   // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
   // et les totaux de carrière pour le club.
   function partants(s) {
@@ -1863,6 +2047,9 @@ const MAX_CARTES_DEPART = 60;
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
       check(m.bilan === undefined || (m.type === 'bilan_championnat' && obj(m.bilan) && Array.isArray(m.bilan.xv) && m.bilan.xv.length <= 15 && JSON.stringify(m.bilan).length <= 12000), 'bilan du championnat invalide');
+      check(m.crise === undefined || (m.type === 'point_crise' && obj(m.crise) && text(m.crise.cle, 300) && int(m.crise.defaites, 3, 99) && text(m.crise.gabi, 200) && Array.isArray(m.crise.indicateurs) && m.crise.indicateurs.length <= 6
+        && m.crise.indicateurs.every(x => obj(x) && LABELS_CRISE[x.id] !== undefined && text(x.affiche, 12) && (x.eux === null || text(x.eux, 12)) && Number.isFinite(x.ratio) && (x.repere === null || Number.isFinite(x.repere)) && ['rouge', 'orange', 'vert'].includes(x.etat))
+        && (m.crise.xv === null || (obj(m.crise.xv) && text(m.crise.xv.sort, 180) && text(m.crise.xv.entre, 180) && int(m.crise.xv.slot, 0, 14))) && JSON.stringify(m.crise).length <= 4000), 'point de crise invalide');
       check(m.cartes === undefined || (m.type === 'depart_suivi' && Array.isArray(m.cartes) && m.cartes.length >= 1 && m.cartes.length <= MAX_CARTES_DEPART && m.cartes.every(c => obj(c) && text(c.id, 180) && text(c.name, 120) && text(c.pos, 40) && int(c.age, 0, 80) && (c.niveau === null || Number.isFinite(c.niveau)) && obj(c.look) && Object.keys(c.look).length <= 8 && Object.values(c.look).every(v => typeof v === 'number' ? Number.isFinite(v) : text(v, 300)))), 'cartes du courrier invalides');
       for (const [k, v] of Object.entries(m.vars)) {
         const multiline = m.type === 'ds_staff' && k === 'resume';

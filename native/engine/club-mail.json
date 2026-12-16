@@ -214,6 +214,89 @@
         "Un gars qui a cette faim-là, je ne l’enferme pas. Qu’il joue.",
         "Il en veut, ça compte aussi. Moi je lui dirais oui, pour cette fois."
       ]
+    },
+    "_crise": "Point de crise (club-mail.cjs, marqueur pointCrise) : réplique de Gabi selon le plus gros problème de la série. « tete » : seulement si la fraîcheur et le moral sont affichés au vert (ces phrases disent que la forme et la tête vont bien) ; sinon « defaut », qui ne parle ni de l'une ni de l'autre. Deux phrases courtes au plus.",
+    "crise": {
+      "defense": {
+        "tete": [
+          "Ce n’est ni la forme ni la tête. On rate nos plaquages, c’est tout.",
+          "Les jambes et le moral tiennent. C’est en défense qu’on prend l’eau.",
+          "Physiquement ça va, dans la tête aussi. Mais on ne plaque plus."
+        ],
+        "defaut": [
+          "On rate trop de plaquages. Tant que ça dure, on prendra des points.",
+          "Notre défense fuit de partout. C’est là qu’il faut serrer.",
+          "Trop de plaquages manqués. Il faut remettre de l’engagement au contact."
+        ]
+      },
+      "defense_discipline": {
+        "tete": [
+          "Ce n’est ni la forme ni la tête. On plaque mal et on se fait siffler.",
+          "Les jambes et le moral sont là. On rate nos plaquages et on offre des pénalités."
+        ],
+        "defaut": [
+          "On plaque mal et on se fait siffler. Les deux vont ensemble.",
+          "Des plaquages ratés, des fautes pour compenser. Il faut casser ce cercle."
+        ]
+      },
+      "discipline": {
+        "tete": [
+          "Ni la forme ni la tête ne coincent. On donne trop de pénalités.",
+          "Physiquement on tient. Mais l’arbitre nous siffle bien plus qu’eux."
+        ],
+        "defaut": [
+          "On se fait siffler bien plus qu’eux. Chaque faute leur offre trois points.",
+          "Trop de pénalités concédées. Il faut rester sur nos pieds."
+        ]
+      },
+      "touche": {
+        "tete": [
+          "La forme et la tête vont bien. C’est notre touche qui nous coûte des ballons.",
+          "Rien à dire sur les jambes ni sur le moral. Notre alignement, lui, ne tient pas."
+        ],
+        "defaut": [
+          "On perd trop de ballons en touche. Sans lancer propre, on ne construit rien.",
+          "Notre touche est en panne. Il faut retravailler les annonces et les lancers."
+        ]
+      },
+      "melee": {
+        "tete": [
+          "Les gars sont frais et le moral tient. C’est en mêlée qu’on recule.",
+          "Ni la forme ni la tête. Notre mêlée se fait manger."
+        ],
+        "defaut": [
+          "Notre mêlée recule. Sans ballon propre, on subit.",
+          "On se fait bouger en mêlée. C’est la base, il faut la retrouver."
+        ]
+      },
+      "conquete": {
+        "tete": [
+          "Les jambes et la tête vont bien. C’est la conquête qui lâche, mêlée et touche.",
+          "Ce n’est pas la forme. On perd nos ballons en mêlée comme en touche."
+        ],
+        "defaut": [
+          "Mêlée et touche, on perd nos ballons. Sans conquête, pas de match.",
+          "Notre conquête ne tient plus, ni en mêlée ni en touche. Tout part de là."
+        ]
+      },
+      "fatigue": {
+        "defaut": [
+          "Les jambes sont lourdes. Il faut ménager les organismes.",
+          "La fraîcheur n’y est plus. On doit lever le pied pour repartir."
+        ]
+      },
+      "moral": {
+        "defaut": [
+          "Le moral est touché. Les gars doutent, ça se voit sur le terrain.",
+          "Les têtes sont basses. Il faut leur redonner confiance."
+        ]
+      },
+      "aucun": {
+        "defaut": [
+          "Les chiffres ne sont pas loin des leurs. Ça se joue sur des détails.",
+          "Rien ne saute aux yeux dans les chiffres. On perd les moments clés."
+        ]
+      }
     }
   },
   "types": {
@@ -1088,6 +1171,26 @@
       "formulations": [
         {"sujet":"Bilan du championnat","corps":"Champion : {champion}\nFinaliste : {finaliste}\nNotre classement : {rang}"},
         {"sujet":"Le championnat est terminé","corps":"Champion : {champion}\nFinaliste : {finaliste}\nNotre classement : {rang}"}
+      ],
+      "reponses": []
+    },
+    "point_crise": {
+      "_doc": "Point de crise (marqueur pointCrise) : après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite), Gabi écrit à la place du débrief du match. Hors quotas, sans réponse ; photo des chiffres et des leviers dans m.crise, état des actions calculé à l'affichage. Seuils : `seuils` (club-mail.cjs, gravite).",
+      "categorie": "staff", "declencheur": "point_crise", "priorite": 12, "nature": "info", "ecran": "Réception",
+      "expediteur": "Gabi, ton adjoint",
+      "seuils": {
+        "plaquages": { "orange": 24, "rouge": 28, "echelle": 40 },
+        "penalites": { "orange": 1.5, "rouge": 3, "echelle": 14 },
+        "touche": { "orange": 6, "rouge": 12 },
+        "melee": { "orange": 6, "rouge": 12 },
+        "fraicheur": { "orange": 85, "rouge": 75 },
+        "moral": { "orange": 62, "rouge": 50 },
+        "xv": { "ecart": 2, "plaquages": 2, "penalites": 1, "pertes": 2 }
+      },
+      "formulations": [
+        {"sujet":"{nombre} défaites : on fait quoi ?","corps":"{gabi}\n\n{resume}"},
+        {"sujet":"{nombre} défaites de suite : le point","corps":"{gabi}\n\n{resume}"},
+        {"sujet":"{nombre} défaites : ce que je vois","corps":"{gabi}\n\n{resume}"}
       ],
       "reponses": []
     },
