@@ -160,7 +160,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		row.add_child(etoile)
 		# 48 unités de large, portées à 24 px affichés au moins à 720p (C.reach), sans mordre sur le portrait (x 56).
 		D.place(etoile, Rect2(2, 0, maxf(48.0, C.reach(48.0)), h))
-	# Action de la ligne : Observer (choisit la piste, le coût s'affiche en bas), En cours, Approcher (écran d'offre).
+	# Action de la ligne : Observer · frais (envoie le recruteur, comme le bouton du bas), En cours, Approcher (écran d'offre).
 	if tab != 3 and not player.is_empty():
 		var col := _col("action")
 		var en_cours: bool = item.get("scouting", {}).get("pending", false) if item.get("scouting") is Dictionary else false
@@ -168,6 +168,11 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		# Vedette qui refuse notre club : dit sur la ligne, ni observation ni approche à proposer d’ici.
 		var refuse: bool = item.get("vedette", false) or player.get("vedette", false)
 		var libelle := "Refuse" if refuse else "En cours" if en_cours else "Approcher" if approcher else "Observer"
+		# Les frais sont sur le bouton avant le clic ; observation impossible (trésorerie, file pleine…) : grisé, raison en infobulle.
+		var suivi_ligne: Dictionary = player.scouting if player.get("scouting") is Dictionary else {}
+		var observe_ligne := libelle == "Observer" and not suivi_ligne.is_empty()
+		var impossible := observe_ligne and not bool(suivi_ligne.get("available", false))
+		if observe_ligne: libelle += " · " + G.euros(suivi_ligne.get("cost", 0))
 		var action := Button.new()
 		action.name = "MarketRowAction_" + player_id.replace(":", "_")
 		action.text = libelle
@@ -177,7 +182,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		action.add_theme_color_override("font_color", Charte.IVOIRE if approcher else Charte.IVOIRE_2)
 		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		# Relève : « Approcher » comme sur l'ancienne page, sans observation préalable, fermé si le candidat est bloqué.
-		action.disabled = refuse or en_cours or (releve and (app.waiting or not bool(item.get("available", false))))
+		action.disabled = refuse or en_cours or impossible or (releve and (app.waiting or not bool(item.get("available", false))))
+		if impossible: action.tooltip_text = str(suivi_ligne.get("reason", ""))
 		if refuse: action.tooltip_text = str(item.get("reason", player.get("reason", "")))
 		action.set_meta("player_id", player_id)
 		action.accessibility_name = "%s : %s" % [libelle, item.get("name", "")]
@@ -186,8 +192,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 			else:
 				state.player_id = str(item.id)
 				_refresh()
-				var bloc := cost.find_child("ObserveRecruitment", true, false) as Control
-				if bloc != null: bloc.grab_focus.call_deferred())
+				_observer(player))
 		row.add_child(action)
 		# Toute la hauteur de la ligne (≥ 24 px affichés à 720p).
 		D.place(action, Rect2(col.x + 6, 0, col.w - 12, h))
