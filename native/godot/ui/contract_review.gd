@@ -164,7 +164,10 @@ func _cellule_echeance(player: Dictionary) -> Control:
 	var couleur := tranche_couleur(tranche(mois))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
-	if horizon(player) < 0:
+	if player.get("pretEntrant") is Dictionary:
+		var retour := str(player.pretEntrant.get("fin", ""))
+		ligne.add_child(_cell("Prêt → %s/%s" % [retour.substr(8, 2), retour.substr(5, 2)], 0, C.MUTED, 16))
+	elif horizon(player) < 0:
 		ligne.add_child(_cell("Non renseignée", 0, C.MUTED, 16))
 	else:
 		var fond := PanelContainer.new()
@@ -220,6 +223,8 @@ func _row(player: Dictionary) -> void:
 	var discussion: Dictionary = player.get("renewal", {}).get("negotiation", {})
 	var quote := _button("Discussion" if not discussion.is_empty() else "Prolonger", action_id("ContractRenew", id), func(): _open_quote(id))
 	quote.set_meta("player_id", id)
+	# Emprunté : rien à prolonger.
+	quote.visible = not player.get("pretEntrant") is Dictionary
 	_compact(quote, 1.0)
 	quote.disabled = not app._live().is_empty() or (not bool(player.get("renewal", {}).get("available", false)) and discussion.is_empty())
 	quote.tooltip_text = renewal_reason(player, not app._live().is_empty())

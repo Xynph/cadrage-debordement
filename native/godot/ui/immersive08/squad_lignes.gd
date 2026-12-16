@@ -248,10 +248,15 @@ func _basculer_comparaison(id: String) -> void:
 		if b != null: _etat_comparaison(b, pid, false)
 
 func _echeance(player: Dictionary) -> String:
+	if player.get("pretEntrant") is Dictionary: return "Prêt → " + _jour_pret(player)
 	var fin: Variant = player.get("contractEnd")
 	var texte := G.contract_year(fin)
 	if texte != "—" and int(fin) <= int(app.model.get("meta", {}).get("season", 1)): texte += " ⧗ fin de saison"
 	return texte
+
+func _jour_pret(player: Dictionary) -> String:
+	var fin := str(player.pretEntrant.get("fin", ""))
+	return fin.substr(8, 2) + "/" + fin.substr(5, 2)
 
 func _repere_comparaison(id: String) -> String:
 	var memo: Array = app.management_ui.compare

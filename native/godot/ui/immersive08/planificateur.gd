@@ -122,6 +122,8 @@ static func projection(model: Dictionary, decalage: int) -> Dictionary:
 	for v: Variant in model.get("squad", []):
 		if not v is Dictionary: continue
 		var p: Dictionary = v
+		# Emprunté : reparti au plus tard le 1er juillet.
+		if decalage > 0 and p.get("pretEntrant") is Dictionary: continue
 		var fin: Variant = p.get("contractEnd")
 		var vente: Variant = p.get("sale")
 		var depart_vente: bool = vente is Dictionary and (vente as Dictionary).get("pending") is Dictionary

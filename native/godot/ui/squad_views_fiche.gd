@@ -90,7 +90,7 @@ static func _profile(app:Control,parent:VBoxContainer,p:Dictionary) -> void:
 	contracts.add_child(extend)
 	# Vente (vente-joueurs.cjs) : état, raison d'un blocage en clair, proposer / retirer, offres reçues.
 	var sale: Dictionary = p.get("sale",{}) if p.get("sale") is Dictionary else {}
-	if not sale.is_empty():
+	if not sale.is_empty() and not p.get("pretEntrant") is Dictionary:
 		var sale_status := Sales.status(p)
 		var blocked := str(sale.get("blocked",""))
 		var planned: bool = sale.get("pending") is Dictionary

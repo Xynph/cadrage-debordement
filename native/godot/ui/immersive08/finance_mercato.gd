@@ -234,7 +234,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 
 ## Contrats du poste qui finissent cette saison : visage et nom, clic = contrat ; « +N » mène aux Salaires.
 static func _fins(app: Control, panneau: Control, groupe: Array, saison: int, x: float, cy: float, place: float, rang: int) -> void:
-	var finissants := groupe.filter(func(joueur: Dictionary): return joueur.get("contractEnd") != null and int(joueur.contractEnd) <= saison)
+	var finissants := groupe.filter(func(joueur: Dictionary): return not joueur.get("pretEntrant") is Dictionary and joueur.get("contractEnd") != null and int(joueur.contractEnd) <= saison)
 	if finissants.is_empty():
 		D.text(panneau, x, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
 		return
