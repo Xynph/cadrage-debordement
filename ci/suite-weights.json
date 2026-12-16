@@ -1067,6 +1067,7 @@
       "tests/godot-preparation-ecran.cjs": 218,
       "tests/godot-preparation-tabs.cjs": 168,
       "tests/godot-presse-da.cjs": 22,
+      "tests/godot-prets-entrants.cjs": 115,
       "tests/godot-presse-promesses.cjs": 78,
       "tests/godot-presse-rapide.cjs": 265,
       "tests/godot-projet-sportif.cjs": 40,
