@@ -80,6 +80,8 @@
 // aucun courrier.
 // "departSuivi":true : un joueur suivi qui quitte le circuit sort de la liste de suivi avec une lettre du responsable du
 // recrutement (liste-suivi.cjs, club-mail.cjs) ; sans ce champ, il reste en ligne « Retraité » et rien n'est écrit.
+// "courrierRepos":true : courriers de repos (auteur et motif selon la situation, pas le même joueur en boucle) et avis
+// écrit de Gabi, aussi sur la séance de la semaine (club-mail.cjs) ; sans ce champ, les textes et le rythme d'avant.
 // "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
 // `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).

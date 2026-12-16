@@ -80,6 +80,100 @@
       "croises": {"libelle": "Rupture des ligaments croisés", "semaines": [16, 40], "poids": {"avants": 1, "arrieres": 1}, "conseil": "Opération et longue rééducation : la saison est compromise, on prendra le temps qu'il faut."}
     }
   },
+  "avisGabi": {
+    "seance": {
+      "intense": {
+        "treve": [
+          "Pas de match cette semaine : c’est maintenant qu’on charge.",
+          "On a le temps de se faire mal. Je durcirais, coach."
+        ],
+        "serie": [
+          "Après ce qu’on vient de prendre, il faut transpirer ensemble. Je durcirais.",
+          "Deux claques de suite : moi je remets du contact cette semaine."
+        ],
+        "frais": [
+          "Les gars pètent le feu. Je monterais d’un cran.",
+          "Ils en redemandent : profitons-en pour pousser."
+        ]
+      },
+      "garder": {
+        "defaut": [
+          "Je ne touche à rien, la semaine est bien calée.",
+          "Le plan me va. On change quand il y a une raison.",
+          "Laisse comme ça, je surveille les visages à l’échauffement."
+        ]
+      },
+      "alleger": {
+        "fatigue": [
+          "Ça tire dans les jambes. Cette semaine, on lève le pied.",
+          "Je les trouve lourds : de la récupération avant tout."
+        ],
+        "infirmerie": [
+          "L’infirmerie déborde, je ne veux pas un nom de plus. Allège.",
+          "Trop de monde sur la table du kiné : on travaille sans se rentrer dedans."
+        ],
+        "veille": [
+          "Le match est tout près : des lancements, pas de bagarre.",
+          "À si peu du coup d’envoi, on ne gagne plus rien à cogner."
+        ],
+        "recompense": [
+          "Ils viennent d’enchaîner les victoires. Offre-leur une semaine douce, ils l’ont gagnée.",
+          "Quand ça tourne, on ne les use pas. Je relâcherais un peu."
+        ]
+      }
+    },
+    "reposer": {
+      "rouge": [
+        "Au repos, sans discuter. Un joueur à plat, ça se blesse.",
+        "Là je ne joue pas au malin : laisse-le à la maison cette semaine."
+      ],
+      "treve": [
+        "Profite qu’il n’y ait rien au calendrier. Il dormira, et toi aussi.",
+        "Rien ne presse cette semaine. Moi je le mettrais au vert."
+      ],
+      "ancien": [
+        "Un ancien, ça se garde pour les matchs qui comptent. Repos.",
+        "J’ai été vieux avant l’âge, je sais ce que c’est. Laisse-le souffler."
+      ],
+      "las": [
+        "Quand un gars le dit lui-même, on l’écoute. Repos.",
+        "Il a la tête ailleurs. Quelques jours loin du terrain lui feront du bien."
+      ],
+      "defaut": [
+        "Coupe-le pour de bon, un demi-repos ne répare rien.",
+        "Moi je le mettrais au repos. On a des remplaçants, qu’ils servent."
+      ]
+    },
+    "alleger": {
+      "infirmerie": [
+        "On n’a plus assez de monde pour le perdre une semaine. Allège, mais garde-le.",
+        "L’infirmerie est pleine. Je réduirais sa charge sans le sortir du groupe."
+      ],
+      "defaut": [
+        "Entre les deux. Il s’entraîne à petite dose et il reste dans le coup.",
+        "Je ne le mettrais pas au frigo. Une semaine légère devrait suffire, à mon sens.",
+        "Pas de grand remède : moins de contacts, moins de courses, et on revoit ça."
+      ]
+    },
+    "ignorer": {
+      "choc": [
+        "Je ne suis pas d’accord. Contre {prochain}, il nous le faut ; sors-le à l’heure de jeu.",
+        "Moi je le ferais jouer. Ce match-là, on ne le prépare pas sans lui, quitte à serrer les fesses."
+      ],
+      "jeune": [
+        "À son âge on récupère en une nuit. Laisse-le jouer, il apprendra à gérer.",
+        "Je le laisserais faire : les jeunes jambes pardonnent beaucoup. Je peux me tromper."
+      ],
+      "serie": [
+        "Après ce qu’on vient de prendre, je ne touche pas à mes meilleurs. Il joue.",
+        "On ne gagnera pas en mettant nos hommes forts en tribune. Garde-le."
+      ],
+      "envie": [
+        "Un gars qui a cette faim-là, je ne l’enferme pas. Qu’il joue.",
+        "Il en veut, ça compte aussi. Moi je lui dirais oui, pour cette fois."
+      ]
+    }
+  },
   "types": {
     "kine_bilan": {
       "categorie": "infirmerie", "declencheur": "bilan_kine", "priorite": 40, "nature": "routine", "ecran": "infirmerie",
@@ -123,7 +217,23 @@
       "formulations": [
         { "sujet": "Alerte charge : {joueur}", "corps": "{joueur} enchaîne : {minutes} minute{minutes_s} cette saison et une charge qui monte à {fatigue}/100. Condition à {condition} %.\n\nLes données GPS montrent une baisse de vitesse sur ses dernières séances, c’est le signal qu’on surveille avant une blessure musculaire.\n\nRepos complet : il râlera mais repartira frais. Semaine allégée : un bon compromis. S’il continue au même rythme, le risque reste élevé et je ne pourrai rien garantir." },
         { "sujet": "{joueur} est dans le rouge", "corps": "Les GPS ne mentent pas : {joueur} accumule ({fatigue}/100 de charge, {condition} % de condition), avec {parcours}.\n\nÀ {age} ans, il récupère moins vite qu’avant, même s’il ne le dira jamais.\n\nJe propose de le reposer ou d’alléger sa semaine. Ta décision, coach." },
-        { "sujet": "Surcharge de {joueur}", "corps": "Surcharge détectée sur {joueur} ({poste_bas}) : {fatigue}/100 de charge pour {condition} % de condition.\n\nAvant {prochain}, j’aimerais le préserver. Il veut jouer, évidemment, mais les chiffres sont clairs.\n\nMettre au repos, alléger, ou le laisser continuer : dans le dernier cas, je le garde à l’œil chaque jour." }
+        { "sujet": "Surcharge de {joueur}", "corps": "Surcharge détectée sur {joueur} ({poste_bas}) : {fatigue}/100 de charge pour {condition} % de condition.\n\nAvant {prochain}, j’aimerais le préserver. Il veut jouer, évidemment, mais les chiffres sont clairs.\n\nMettre au repos, alléger, ou le laisser continuer : dans le dernier cas, je le garde à l’œil chaque jour." },
+        {"motif":"rouge","expediteur":"Le médecin du club","sujet":"{joueur} : je tire la sonnette d’alarme","corps":"Coach, je sors de la salle de soins avec {joueur} : {condition} % de condition, des courbatures partout et un sommeil qui ne suit plus.\n\nJe ne peux pas te garantir que ça tiendra jusqu’au coup de sifflet. Je préférerais le voir au calme quelques jours."},
+        {"motif":"rouge","expediteur":"Le kiné","sujet":"Les ischios de {joueur}","corps":"En le massant ce matin, j’ai trouvé {joueur} raide comme une planche. {condition} % de condition, ce n’est pas rien.\n\nPeut-être que ça passe. Peut-être pas. À toi de voir si tu veux tenter le coup."},
+        {"motif":"choc","expediteur":"L’analyste vidéo","sujet":"{joueur} avant {prochain}","corps":"J’ai revu les dernières séquences de {joueur} : il arrive une seconde en retard au soutien, surtout après l’heure de jeu.\n\n{prochain} joue vite sur les bords. Tel qu’il est ({condition} % de condition), ils risquent de le chercher."},
+        {"motif":"choc","expediteur":"Le préparateur physique","sujet":"Le match contre {prochain} et {joueur}","corps":"Tu vas vouloir {joueur} contre {prochain}, et je te comprends.\n\nIl est à {condition} % de condition. Si on le ménage maintenant, il a une chance d’arriver avec des jambes ; sinon, je ne réponds de rien."},
+        {"motif":"enchaine","expediteur":"Le préparateur physique","sujet":"{joueur} n’a pas soufflé","corps":"{joueur} enchaîne : {matchs} matchs dans les jambes cette saison, {minutes} minute{minutes_s}. Le corps finit par présenter la note.\n\nUn week-end sans lui maintenant coûterait sans doute moins cher qu’un mois sans lui au printemps."},
+        {"motif":"enchaine","expediteur":"Le kiné","sujet":"Toujours les mêmes : {joueur}","corps":"Sur ma table, ce sont toujours les mêmes qui reviennent, et {joueur} en tête. {matchs} matchs, des bleus qui n’ont plus le temps de partir.\n\nTu as quelqu’un derrière lui ? Ce serait le moment."},
+        {"motif":"ancien","expediteur":"Le kiné","sujet":"{joueur} récupère moins vite","corps":"{joueur} ne s’en plaindra pas, tu le connais. Mais à {age} ans, ce qui passait en deux jours en prend quatre.\n\nIl est à {condition} % de condition. Je lui ferais sauter une partie de la semaine."},
+        {"motif":"ancien","expediteur":"{capitaine}, capitaine","sujet":"Entre nous, au sujet de {joueur}","corps":"Coach, je ne veux pas parler à sa place. {joueur} a du métier, il donne l’exemple, mais je le vois boiter en rentrant au vestiaire.\n\nIl ne te le dira pas. Moi je te le dis."},
+        {"motif":"jeune","expediteur":"Le responsable de la formation","sujet":"On va vite avec {joueur}","corps":"{joueur} n’a que {age} ans et il tire la langue ({condition} % de condition). À cet âge, on veut tout jouer et on ne sent rien venir.\n\nJ’ai vu des carrières se compliquer pour une saison trop pleine. Je le protégerais, mais c’est ton équipe."},
+        {"motif":"jeune","expediteur":"Le préparateur physique","sujet":"{joueur} encaisse mal la charge","corps":"Le corps de {joueur} n’est pas encore fait à ce rythme : {age} ans, {minutes} minute{minutes_s} déjà, et une récupération qui traîne.\n\nJe propose de doser. Il apprendra aussi en regardant une semaine."},
+        {"motif":"las","expediteur":"{joueur}","sujet":"Coach, je suis cuit","corps":"Je n’aime pas écrire ça. Les jambes ne répondent plus et la tête non plus, en ce moment.\n\nSi tu peux me laisser souffler, je reviendrai mieux. Si tu as besoin de moi, je serai là quand même.","reponses":{"reposer":{"libelle":"Lui accorder du repos","resultat":"Repos individuel jusqu’à nouvel ordre ; il souffle enfin."},"alleger":{"libelle":"Alléger seulement","resultat":"Semaine allégée : il fera avec."},"ignorer":{"libelle":"Lui demander de serrer les dents","resultat":"Il continue, sans enthousiasme : le risque reste élevé."}}},
+        {"motif":"las","expediteur":"{capitaine}, capitaine","sujet":"{joueur} est au bout du rouleau","corps":"Il faut que tu le saches : {joueur} traîne des pieds, et ce n’est pas de la mauvaise volonté. Il est usé, et il n’est pas heureux en ce moment.\n\nUn geste de ta part compterait.","reponses":{"reposer":{"libelle":"Lui accorder du repos","resultat":"Repos individuel jusqu’à nouvel ordre ; il souffle enfin."},"alleger":{"libelle":"Alléger seulement","resultat":"Semaine allégée : il fera avec."},"ignorer":{"libelle":"Lui demander de serrer les dents","resultat":"Il continue, sans enthousiasme : le risque reste élevé."}}},
+        {"motif":"envie","expediteur":"{joueur}","sujet":"Ne me sors pas, coach","corps":"On m’a dit qu’on parlait de me mettre au repos. Je me sens bien, vraiment, et je ne veux pas regarder {prochain} depuis la tribune.\n\nFais-moi confiance.","reponses":{"reposer":{"libelle":"Le mettre quand même au repos","resultat":"Repos individuel ; il ne cache pas sa déception."},"alleger":{"libelle":"Couper la poire en deux","resultat":"Semaine allégée : il accepte sans grimacer."},"ignorer":{"libelle":"Le laisser jouer","resultat":"Il garde sa charge et te remercie : le risque reste élevé."}}},
+        {"motif":"envie","expediteur":"{capitaine}, capitaine","sujet":"{joueur} veut continuer","corps":"{joueur} est venu me voir : il sait que les chiffres ne sont pas bons ({condition} % de condition), mais il tient à sa place.\n\nIl est dans un bon moment. Le couper maintenant, il le prendrait mal.","reponses":{"reposer":{"libelle":"Le mettre quand même au repos","resultat":"Repos individuel ; il ne cache pas sa déception."},"alleger":{"libelle":"Couper la poire en deux","resultat":"Semaine allégée : il accepte sans grimacer."},"ignorer":{"libelle":"Le laisser jouer","resultat":"Il garde sa charge et te remercie : le risque reste élevé."}}},
+        {"motif":"charge","expediteur":"Le préparateur physique","sujet":"Point charge : {joueur}","corps":"Un mot sur {joueur} ({poste_bas}) : {fatigue}/100 de charge. Rien de cassé, mais la courbe monte.\n\nAvec {prochain} qui arrive, je préfère te prévenir maintenant qu’après."},
+        {"motif":"charge","expediteur":"Le kiné","sujet":"{joueur} passe de plus en plus en soins","corps":"{joueur} passe de plus en plus de temps avec moi et de moins en moins à courir ({condition} % de condition).\n\nCe n’est pas une blessure. Pas encore."}
       ],
       "reponses": [
         { "id": "reposer", "libelle": "Le mettre au repos", "effets": { "plan": "repos", "satisfaction": -1 }, "resultat": "Repos individuel jusqu’à nouvel ordre ; il aurait aimé continuer." },
@@ -138,7 +248,16 @@
       "formulations": [
         { "sujet": "{joueur} veut jouer malgré une gêne", "corps": "{joueur} traîne une gêne musculaire ({condition} % de condition) mais il insiste pour tenir sa place demain contre {adversaire}. Que décides-tu ?" },
         { "sujet": "Gêne pour {joueur} avant {adversaire}", "corps": "Il serre les dents, il dit que ça va. Moi je vois un joueur à {condition} %. {joueur} veut absolument jouer demain." },
-        { "sujet": "{joueur} : jouer ou pas ?", "corps": "Petite alerte : {joueur} s’est plaint d’une gêne à la fin de la séance. Il veut être sur la feuille contre {adversaire}. Je peux trancher si tu préfères." }
+        { "sujet": "{joueur} : jouer ou pas ?", "corps": "Petite alerte : {joueur} s’est plaint d’une gêne à la fin de la séance. Il veut être sur la feuille contre {adversaire}. Je peux trancher si tu préfères." },
+        {"motif":"rouge","expediteur":"Le médecin du club","sujet":"{joueur} : je ne suis pas rassuré","corps":"{joueur} est à {condition} % de condition et il veut tout de même affronter {adversaire} demain.\n\nJe l’ai dit à voix haute devant lui : c’est risqué. La feuille, c’est toi."},
+        {"motif":"las","expediteur":"{joueur}","sujet":"Demain, je ne sais pas","corps":"Coach, j’ai une gêne et je ne suis pas dans un bon moment. Si tu me mets demain contre {adversaire}, je jouerai, mais je préfère que tu saches."},
+        {"motif":"choc","expediteur":"{joueur}","sujet":"Contre {adversaire}, j’y serai","corps":"Je sens une petite gêne, je ne vais pas te mentir. Mais un match comme {adversaire}, je ne le regarde pas depuis la tribune.\n\nStrappe-moi et je suis prêt."},
+        {"motif":"ancien","expediteur":"{capitaine}, capitaine","sujet":"{joueur} serre les dents","corps":"{joueur} fait comme si de rien n’était, mais à {age} ans il descend les escaliers du vestiaire marche par marche.\n\nDemain contre {adversaire}, réfléchis-y."},
+        {"motif":"jeune","expediteur":"Le responsable de la formation","sujet":"{joueur} cache sa gêne","corps":"Le petit {joueur} a peur de perdre sa place : il minimise. {condition} % de condition, et {age} ans.\n\nQuelqu’un doit décider pour lui avant {adversaire}."},
+        {"motif":"enchaine","expediteur":"Le kiné","sujet":"Une gêne de trop pour {joueur} ?","corps":"{joueur} a {matchs} matchs dans les jambes et ce soir ça tire derrière la cuisse.\n\nIl jure qu’il sera prêt demain contre {adversaire}. J’ai déjà entendu ça."},
+        {"motif":"envie","expediteur":"{capitaine}, capitaine","sujet":"{joueur} tient à jouer demain","corps":"{joueur} m’a pris à part : il veut {adversaire}, gêne ou pas. Il a rarement eu autant d’envie.\n\nJe te transmets, tu tranches."},
+        {"motif":"charge","expediteur":"Le préparateur physique","sujet":"Dernière séance : {joueur} grimace","corps":"{joueur} a levé le pied à la fin de la séance et dit que « ça va passer ». Condition : {condition} %.\n\nAvant {adversaire}, je préfère que la décision soit la tienne."},
+        {"motif":"charge","expediteur":"Le kiné","sujet":"{joueur} sur la table ce soir","corps":"{joueur} est resté longtemps en soins. Rien de net, une raideur qui ne part pas.\n\nIl demande à être sur la feuille contre {adversaire}."}
       ],
       "reponses": [
         { "id": "aligner", "libelle": "L’aligner", "effets": { "satisfaction": 2, "fatigue": 6 }, "resultat": "Il joue : il est ravi, mais sa charge augmente." },
