@@ -1,0 +1,12 @@
+tests/godot-prets-entrants.cjs
+tests/godot-prets.cjs
+tests/godot-contrats-coup-oeil.cjs
+tests/godot-recruitment06.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-effectif-da.cjs
+tests/godot-joker-medical.cjs
+tests/prets-entrants.cjs
+tests/prets-entrants-carriere.cjs
+tests/prets-pros-carriere.cjs
+tests/native-systems.cjs

@@ -1,0 +1,4 @@
+== suites (12) (code 1)
+not ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  name: 'AssertionError'
+::error file=tests/godot-prets-entrants.cjs::Godot : ECHEC (1), durée 51 s, limite 600s

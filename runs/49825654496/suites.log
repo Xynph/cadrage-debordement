@@ -1,0 +1,344 @@
+::group::tests/godot-prets-entrants.cjs
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+not ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 50218.144749
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets-entrants.cjs:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Ce joueur est déjà au club.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    demander (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets-entrants.cjs:34:14)
+    preparer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets-entrants.cjs:41:77)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets-entrants.cjs:51:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50225.674594
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=55.47 system_s=4.29 wall_s=50.84 cpu_pct=117% max_rss_kb=2676576
+::error file=tests/godot-prets-entrants.cjs::Godot : ECHEC (1), durée 51 s, limite 600s
+::endgroup::
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+INFO visage fiche du prêté lnr:1037:c1 · feuille lnr:1037:c1
+INFO visage effectif lnr:1037:c1
+PRETS 118 controles, 0 echec
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 109540.466488
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109548.003613
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=119.04 system_s=7.89 wall_s=110.15 cpu_pct=115% max_rss_kb=2713948
+PASS tests/godot-prets.cjs (110 s)
+::endgroup::
+::group::tests/godot-contrats-coup-oeil.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONTRATS_COUP_OEIL 65 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-contrats-coup-oeil.cjs user_s=7.39 system_s=0.47 wall_s=7.95 cpu_pct=99% max_rss_kb=484212
+PASS tests/godot-contrats-coup-oeil.cjs (8 s)
+::endgroup::
+::group::tests/godot-recruitment06.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Recrutement06 headless : 17 contrôles ; 0 échec(s)
+
+Preuves headless : /tmp/tmp.60KLvGuzzU/suite.SNwaw3/cd-recruitment06-oy12wm
+TAP version 13
+# Subtest: Recrutement : présentations natives des rapports
+ok 1 - Recrutement : présentations natives des rapports
+  ---
+  duration_ms: 16699.315986
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16706.637535
+CD_CPU_PROFILE suite=tests/godot-recruitment06.cjs user_s=19.50 system_s=0.97 wall_s=16.90 cpu_pct=121% max_rss_kb=967332
+PASS tests/godot-recruitment06.cjs (17 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 114369.885579
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114377.819113
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=127.00 system_s=6.04 wall_s=114.41 cpu_pct=116% max_rss_kb=1760080
+PASS tests/godot-recrutement-da.cjs (115 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1799 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 44402.563946
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44410.270023
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=49.16 system_s=3.25 wall_s=44.44 cpu_pct=117% max_rss_kb=1650844
+PASS tests/godot-fiche-joueur.cjs (44 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 44768.877193
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44776.615818
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=46.79 system_s=2.48 wall_s=44.81 cpu_pct=109% max_rss_kb=1204584
+PASS tests/godot-effectif-da.cjs (45 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 80512.90763
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80520.248002
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=87.64 system_s=5.85 wall_s=81.08 cpu_pct=115% max_rss_kb=2718816
+PASS tests/godot-joker-medical.cjs (81 s)
+::endgroup::
+::group::tests/prets-entrants.cjs
+TAP version 13
+# Subtest: Sans prêt : rien ne change, aucune clé ni projection
+ok 1 - Sans prêt : rien ne change, aucune clé ni projection
+  ---
+  duration_ms: 2.39153
+  type: 'test'
+  ...
+# Subtest: Demande acceptée : le joueur arrive, seule notre part du salaire est chez nous
+ok 2 - Demande acceptée : le joueur arrive, seule notre part du salaire est chez nous
+  ---
+  duration_ms: 2.469827
+  type: 'test'
+  ...
+# Subtest: Refus du prêteur avec sa raison : titulaire, doublure, blessés à son poste, salaire, pas envie
+ok 3 - Refus du prêteur avec sa raison : titulaire, doublure, blessés à son poste, salaire, pas envie
+  ---
+  duration_ms: 2.934671
+  type: 'test'
+  ...
+# Subtest: Refus du joueur : il ne vient pas pour être troisième à son poste, sauf s’il est jeune
+ok 4 - Refus du joueur : il ne vient pas pour être troisième à son poste, sauf s’il est jeune
+  ---
+  duration_ms: 0.384363
+  type: 'test'
+  ...
+# Subtest: Ce qui bloque avant toute réponse : date, pays, joueur indisponible, effectif, plafond, quotas
+ok 5 - Ce qui bloque avant toute réponse : date, pays, joueur indisponible, effectif, plafond, quotas
+  ---
+  duration_ms: 1.053652
+  type: 'test'
+  ...
+# Subtest: Quotas réels : six accueillis en Élite, trois du même club, partagés avec les prêts sortants
+ok 6 - Quotas réels : six accueillis en Élite, trois du même club, partagés avec les prêts sortants
+  ---
+  duration_ms: 1.101783
+  type: 'test'
+  ...
+# Subtest: Durée et retour : à l’échéance, jamais avant, au plus tard le 1er juillet, salaire et fiche rendus
+ok 7 - Durée et retour : à l’échéance, jamais avant, au plus tard le 1er juillet, salaire et fiche rendus
+  ---
+  duration_ms: 0.976478
+  type: 'test'
+  ...
+# Subtest: Chaque semaine, le prêteur paie sa part ; fin de saison : tout rentre et s’archive
+ok 8 - Chaque semaine, le prêteur paie sa part ; fin de saison : tout rentre et s’archive
+  ---
+  duration_ms: 0.397748
+  type: 'test'
+  ...
+# Subtest: Emprunté disparu avant l’échéance : prêt interrompu, la carrière reste enregistrable
+ok 9 - Emprunté disparu avant l’échéance : prêt interrompu, la carrière reste enregistrable
+  ---
+  duration_ms: 0.546448
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière sans monde : l’observateur ne lit même pas la date
+ok 10 - Ancienne carrière sans monde : l’observateur ne lit même pas la date
+  ---
+  duration_ms: 0.944427
+  type: 'test'
+  ...
+# Subtest: Marché : un emprunté compte comme un prêt, et un état abîmé est refusé
+ok 11 - Marché : un emprunté compte comme un prêt, et un état abîmé est refusé
+  ---
+  duration_ms: 0.650144
+  type: 'test'
+  ...
+# Subtest: Feuille : les joueurs à partir du 3e chez eux que la demande examine, sans rien écrire
+ok 12 - Feuille : les joueurs à partir du 3e chez eux que la demande examine, sans rien écrire
+  ---
+  duration_ms: 9.081836
+  type: 'test'
+  ...
+# Subtest: Feuille : demande fermée avec sa raison, club prêteur au complet, club hors divisions
+ok 13 - Feuille : demande fermée avec sa raison, club prêteur au complet, club hors divisions
+  ---
+  duration_ms: 1.361291
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.085394
+CD_CPU_PROFILE suite=tests/prets-entrants.cjs user_s=0.06 system_s=0.02 wall_s=0.08 cpu_pct=106% max_rss_kb=60836
+PASS tests/prets-entrants.cjs (0 s)
+::endgroup::
+::group::tests/prets-entrants-carriere.cjs
+TAP version 13
+# Subtest: Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué
+ok 1 - Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué
+  ---
+  duration_ms: 125193.159937
+  type: 'test'
+  ...
+# Subtest: 1er juillet : l’emprunté rentre avant les fins de contrat, jamais traité comme un des nôtres
+ok 2 - 1er juillet : l’emprunté rentre avant les fins de contrat, jamais traité comme un des nôtres
+  ---
+  duration_ms: 91522.688791
+  type: 'test'
+  ...
+# Subtest: Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après
+ok 3 - Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après
+  ---
+  duration_ms: 30944.61252
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247671.566252
+CD_CPU_PROFILE suite=tests/prets-entrants-carriere.cjs user_s=288.22 system_s=14.18 wall_s=248.46 cpu_pct=121% max_rss_kb=3600940
+PASS tests/prets-entrants-carriere.cjs (249 s)
+::endgroup::
+::group::tests/prets-pros-carriere.cjs
+TAP version 13
+# Subtest: Option fermée : prêts de pros refusés, carrière et modèle sans trace
+ok 1 - Option fermée : prêts de pros refusés, carrière et modèle sans trace
+  ---
+  duration_ms: 31720.437688
+  type: 'test'
+  ...
+# Subtest: Banc d’essai : offre d’un club français, prêt accepté, remboursement, suivi détaillé, journal marqué et rejoué sans l’option
+ok 2 - Banc d’essai : offre d’un club français, prêt accepté, remboursement, suivi détaillé, journal marqué et rejoué sans l’option
+  ---
+  duration_ms: 87409.420875
+  type: 'test'
+  ...
+# offre {"id":"pret-offre-2","joueur":"lnr:11790","club":6,"jour":"2026-08-17","expire":"2026-08-31","temps":"titulaire","partAccueil":80,"interet":97,"statut":"ouverte"}
+# Subtest: Écran Prêts : lecture seule, joueur déposé sur un club, suivi et journal rejoué à l’identique
+ok 3 - Écran Prêts : lecture seule, joueur déposé sur un club, suivi et journal rejoué à l’identique
+  ---
+  duration_ms: 69200.49391
+  type: 'test'
+  ...
+# prêté : 0 matchs, 0 minutes, notes 
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188340.682494
+CD_CPU_PROFILE suite=tests/prets-pros-carriere.cjs user_s=222.34 system_s=10.78 wall_s=189.02 cpu_pct=123% max_rss_kb=3581996
+PASS tests/prets-pros-carriere.cjs (189 s)
+::endgroup::
+::group::tests/native-systems.cjs
+Systèmes natifs : manifeste, vraie conférence, projections pures et reprise PASS.
+CD_CPU_PROFILE suite=tests/native-systems.cjs user_s=40.02 system_s=2.82 wall_s=35.02 cpu_pct=122% max_rss_kb=1973536
+PASS tests/native-systems.cjs (35 s)
+::endgroup::
