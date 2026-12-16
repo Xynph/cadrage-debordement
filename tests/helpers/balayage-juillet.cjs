@@ -3,8 +3,8 @@
 // achat, pré-contrat, prêt, libre signé), la fin de saison est jouée (28 juin → 5 juillet), puis la bascule. Une séquence sur deux est
 // exportée puis réimportée avant la fin de saison et après le 1er juillet. Contrôles à chaque étape : validation de sauvegarde (validateCareer), aucun joueur dans deux effectifs, masse de Finances = effectif × 52, mouvements annoncés faits après le 1er juillet
 // (vendu parti, acheté et pré-contrat arrivés, prêté revenu), et rien de refait à la bascule.
-// Découpage en tranches (chacune sous ~300 s en local, délai de 900 s en CI) : tests/transferts-1er-juillet-balayage-K.cjs lance les séquences
-// i ≡ K-1 (mod 8) parmi les 32 premières graines ; chaque tranche a ses propres seuils (≥ 3 gestes acceptés par séquence, ≥ 70 % des gestes acceptés,
+// Découpage en tranches (2 séquences chacune, pour rester sous 500 s en CI (délai 900 s)) : tests/transferts-1er-juillet-balayage-K.cjs lance les séquences
+// i ≡ K-1 (mod 16) parmi les 32 premières graines ; chaque tranche a ses propres seuils (≥ 3 gestes acceptés par séquence, ≥ 70 % des gestes acceptés,
 // chaque type de geste accepté au moins une fois). BALAYAGE_N (défaut 32) et BALAYAGE_DEBUT permettent de balayer d'autres graines à la main.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
