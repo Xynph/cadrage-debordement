@@ -62,13 +62,14 @@ func gold_count(parent: Node) -> int:
 		if gold_on(control as Control): count += 1
 	return count
 
-## Boutons et contrôles cliquables dorés (la carte du jour de la fenêtre TRAITEMENT est dorée mais pas cliquable).
-func gold_clickable(parent: Node) -> int:
-	var count := 0
+## Boutons et contrôles cliquables dorés à l'écran (la carte du jour de la fenêtre TRAITEMENT est dorée mais pas
+## cliquable ; un bouton doré masqué, comme « Après le 1er juillet → » hors de son arrêt, ne compte pas).
+func gold_clickable(parent: Node) -> Array[String]:
+	var names: Array[String] = []
 	for control in parent.find_children("*", "Control", true, false):
 		var c := control as Control
-		if (c is BaseButton or c.focus_mode != Control.FOCUS_NONE) and gold_on(c): count += 1
-	return count
+		if c.is_visible_in_tree() and (c is BaseButton or c.focus_mode != Control.FOCUS_NONE) and gold_on(c): names.append(str(c.name))
+	return names
 
 func wait_engine() -> void:
 	var until := Time.get_ticks_msec() + 120000
@@ -214,7 +215,7 @@ func synthetic() -> void:
 	check(ring.stop_button.visible and not ring.stop_button.disabled, "Continuer : croix présente")
 	# Maquette C (08/12) : « Arrêter » en contour rouge, aucun contrôle cliquable doré ; liens Calendrier et Réception.
 	var contour := ring.halt_button.get_theme_stylebox("normal") as StyleBoxFlat
-	check(gold_clickable(ring) == 0 and contour != null and close(contour.border_color, Charte.PERTE), "Continuer : « Arrêter » en contour rouge, aucun contrôle cliquable doré (%d)" % gold_clickable(ring))
+	check(gold_clickable(ring).is_empty() and contour != null and close(contour.border_color, Charte.PERTE), "Continuer : « Arrêter » en contour rouge, aucun contrôle cliquable doré (%s)" % str(gold_clickable(ring)))
 	for lien: Array in [["ContinueProgressCalendarLink", "Calendrier →"], ["ContinueProgressInboxLink", "Réception →"]]:
 		var b := ring.find_child(lien[0], true, false) as Button
 		check(b != null and b.is_visible_in_tree() and b.text == lien[1], "Continuer : lien %s" % lien[1])
@@ -232,6 +233,10 @@ func synthetic() -> void:
 	await settle(3)
 	check(not ring.bar.determinate and ring.detail.text.is_empty(), "Sans arrêt prévu : aucune donnée inventée")
 	check(windows().is_empty(), "Continuer : aucune fenêtre")
+	# Arrêt « 1er juillet » (projection vide, aucun courrier dans le fil) : son lien est le seul cliquable doré.
+	ring.finish({"days": 1, "to": "2026-11-18", "stop": {"type": "effectif_juillet", "label": "Effectif au 1er juillet", "projection": {}, "palier": 1}})
+	await settle(3)
+	check(gold_clickable(ring) == ["ContinueProgressJuilletLink"], "Arrêt du 1er juillet : seul « Après le 1er juillet → » est cliquable et doré (%s)" % str(gold_clickable(ring)))
 	ring.dismiss()
 	host.queue_free()
 
