@@ -251,8 +251,11 @@ function factory(){
  }
  // Raison pour laquelle un type de recrutement est fermé aujourd'hui, ou ''.
  function typeFerme(s,t){
-  if(t==='pret'){const P=prets();return P?P.pretsFermes(s):'Prêts indisponibles.';}
-  if(t==='joker'){const J=joker();return J?J.jokerFerme(s):'Joker médical indisponible.';}
+  // Hors carrière Monde (anciens modes), les règles des prêts et du joker ne s'appliquent pas : type fermé.
+  try{
+   if(t==='pret'){const P=prets();return P?P.pretsFermes(s):'Prêts indisponibles.';}
+   if(t==='joker'){const J=joker();return J?J.jokerFerme(s):'Joker médical indisponible.';}
+  }catch{return t==='pret'?'Prêts indisponibles.':'Joker médical indisponible.';}
   return '';
  }
  function voiesDe(s,p,club,jour){
