@@ -69,13 +69,25 @@ function factory(){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(s.live)throw Error('Termine le match amical avant de changer de jour.');
   if(from!==st.today)throw Error('La date de carrière a changé.');
-  const next=dayOf(st.today)+1;
+  const next=dayOf(st.today)+1,avant=dayOf(st.today),fin=dayOf(opening(s));
   // Sélections d'abord : un match de la sélection dirigée refuse le jour suivant, la date du jeu ne bouge pas.
   if(follows(s))followTo(iso(Math.min(next,dayOf(opening(s)))));
   if(next>=dayOf(opening(s)))open(s);else st.today=iso(next);
+  semainesRecruteur(s,avant,Math.min(next,fin));
   reponsesSelections();
   feuilleAmical(s);
   return true;
+ }
+ // Missions et observations du recrutement (16/12/2026) : chaque lundi franchi avant l'ouverture compte pour une semaine de
+ // travail du recruteur, comme une journée close en saison (même traitement, managerWeek) ; sans cela une observation payée
+ // attendait la première journée jouée. Sans travail en attente : rien ne bouge.
+ function semainesRecruteur(s,avant,apres){
+  if(g.nativeAncienRapportsAvantSaison===true||!s.manager||typeof managerWeek!=='function')return;
+  const lundi=d=>Math.floor((d+3)/7);
+  for(let n=lundi(apres)-lundi(avant);n>0;n--){
+   if(![...s.manager.missions,...(s.playerKnowledge?.jobs||[])].some(j=>j.status!=='done'))return;
+   s.manager.lastWeek=s.economy.week-1;managerWeek();
+  }
  }
  // Jour d'un amical : les internationaux encore en tournée quittent la feuille du manager dès le passage du jour (comme
  // aux jours du calendrier, world-career.cjs prepareDailySheet), pas seulement au coup d'envoi (défaut du 12/12/2026).
@@ -101,7 +113,9 @@ function factory(){
    goal=dayOf(nativeNationalToward(iso(Math.min(goal,dayOf(opening(s))))));
    if(goal===dayOf(st.today))throw Error('Joue ton match international avant de changer de jour.');
   }
-  if(goal>=dayOf(opening(s)))open(s);else st.today=iso(goal);
+  const avant=dayOf(st.today),fin=dayOf(opening(s));
+  if(goal>=fin)open(s);else st.today=iso(goal);
+  semainesRecruteur(s,avant,Math.min(goal,fin));
   reponsesSelections();
   feuilleAmical(s);
  }

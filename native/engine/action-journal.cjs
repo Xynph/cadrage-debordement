@@ -74,6 +74,8 @@
 // saison) ; sans ce champ, le relevé reste celui d'avant.
 // "repriseConseillee":true : médical non confié, un joueur resté « en reprise » sans décision du manager reçoit à la
 // séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
+// "presseRoles":true (press_conference) : le joueur affiché sous une question a le rôle dont elle parle et, après le
+// match, l'a joué (press.cjs) ; sans ce champ, l'ancien choix, donc les mêmes morals au rejeu.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
@@ -82,6 +84,10 @@
 // recrutement (liste-suivi.cjs, club-mail.cjs) ; sans ce champ, il reste en ligne « Retraité » et rien n'est écrit.
 // "courrierRepos":true : courriers de repos (auteur et motif selon la situation, pas le même joueur en boucle) et avis
 // écrit de Gabi, aussi sur la séance de la semaine (club-mail.cjs) ; sans ce champ, les textes et le rythme d'avant.
+// "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
+// de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
+// "rapportsAvantSaison":true : avant la saison, chaque lundi franchi compte pour une semaine de travail du recruteur
+// (avant-saison.cjs : missions et observations payées aboutissent, délai annoncé avec la file) ; sans ce champ, rien n'avance.
 // "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
 // `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).

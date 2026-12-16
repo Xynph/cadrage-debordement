@@ -1296,11 +1296,13 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,departSuivi:true,courrierRepos:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,departSuivi:true,courrierRepos:true,pointCrise:true,rapportsAvantSaison:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
     if(/^(extend_contract|recruit|precontract_offer|affaire_|interclub_)/.test(command))action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
+    // Conférence de presse : joueur choisi selon le rôle de la question (press.cjs, 16/12/2026).
+    if(command==='press_conference')action.presseRoles=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1493,6 +1495,8 @@ function createBridge(options={}){
      ctx.nativeAncienProdiges=replay.prodigesSansContrat!==true;
      // Avant feuilleAmicale : le jour d'un amical, les internationaux en tournée restaient sur la feuille jusqu'au coup d'envoi (avant-saison.cjs).
      ctx.nativeAncienFeuilleAmicale=replay.feuilleAmicale!==true;
+     // Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs).
+     ctx.nativeAncienPresseRoles=replay.c==='press_conference'&&replay.presseRoles!==true;
      // Semaine de doublon (semaine-doublon.cjs) : seulement les lignes qui portent la marque.
      ctx.nativeSemaineDoublon=replay.semaineDoublon===true;
      // Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs).
@@ -1519,6 +1523,10 @@ function createBridge(options={}){
      ctx.nativeAncienDepartSuivi=replay.departSuivi!==true;
      // Avant courrierRepos : courriers de repos d'un seul auteur et aucun avis écrit de Gabi (club-mail.cjs, 16/12/2026).
      ctx.nativeAncienCourrierRepos=replay.courrierRepos!==true;
+     // Avant pointCrise : ni point de crise de Gabi après trois défaites, ni débrief remplacé (club-mail.cjs, 16/12/2026).
+     ctx.nativeAncienPointCrise=replay.pointCrise!==true;
+     // Avant rapportsAvantSaison : missions et observations du recrutement n'avançaient pas avant la saison (avant-saison.cjs).
+     ctx.nativeAncienRapportsAvantSaison=replay.rapportsAvantSaison!==true;
      // Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs).
      ctx.nativeAncienDebuts=replay.debutsJeune!==true;
      // Avant `juillet` : les mouvements annoncés « le 1er juillet » n'avaient lieu qu'à la bascule de saison (calendrier-mutations.cjs, 15/12/2026).
@@ -2346,6 +2354,7 @@ function createBridge(options={}){
      delete ctx.nativeAncienMemoireClub;
      delete ctx.nativeAncienProdiges;
      delete ctx.nativeAncienFeuilleAmicale;
+     delete ctx.nativeAncienPresseRoles;
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
@@ -2360,6 +2369,8 @@ function createBridge(options={}){
      delete ctx.nativeAncienDepartSuivi;
      delete ctx.nativeAncienDebuts;
      delete ctx.nativeAncienCourrierRepos;
+     delete ctx.nativeAncienPointCrise;
+     delete ctx.nativeAncienRapportsAvantSaison;
      delete ctx.nativeAncienJuillet;
      delete ctx.nativeAncienFinsJuillet;
      delete ctx.nativeAncienneDotationJuillet;
@@ -2551,7 +2562,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,departSuivi:true,courrierRepos:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,departSuivi:true,courrierRepos:true,pointCrise:true,rapportsAvantSaison:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).

@@ -199,14 +199,15 @@ static func _reception(model: Dictionary) -> Dictionary:
 static func _bureau(model: Dictionary) -> Dictionary:
 	var trust := _nombre(model.get("meta", {}).get("trust"), -1.0)
 	var morale := _nombre(model.get("meta", {}).get("morale"), -1.0)
-	var serie_ := serie(model)
 	var opponent := adversaire(model)
 	# Jour de match, feuille perfectible : le même conseil précis que le carnet de la semaine (avec « Suivre le
 	# conseil »), avant tout le reste, comme dans le carnet.
 	var precis := conseil_jour_de_match(model)
 	if not precis.is_empty(): return precis
-	if serie_.get("issue") == "defaite" and int(serie_.nombre) >= 3:
-		return _resultat("%d défaites d'affilée. On ne repeint pas une armoire bancale : reviens aux bases, la mêlée et la touche, et le reste suivra." % serie_.nombre, "mauvaise_nouvelle", NEGATIF)
+	# Série de défaites : Gabi a posé son point de crise au courrier, sa réplique reprend ce que les chiffres y disent.
+	var crise_ := point_crise(model)
+	if not crise_.is_empty():
+		return _resultat("%s C'est dans le courrier." % str(crise_.get("gabi", "")), "mauvaise_nouvelle", NEGATIF)
 	if trust >= 0 and trust < 45:
 		return _resultat("La confiance des dirigeants est à %d sur 100. Ne promets rien cette semaine : montre-leur un groupe qui se bat." % int(trust), "mise_en_garde", NEGATIF)
 	if not opponent.is_empty() and _jour_de_match(model):
@@ -883,6 +884,13 @@ static func humeur(model: Dictionary) -> Dictionary:
 		"victoire": return {"cle": cle, "ton": POSITIF, "categorie": "bonne_nouvelle"}
 		"defaite": return {"cle": cle, "ton": NEGATIF, "categorie": "mauvaise_nouvelle"}
 	return {"cle": cle, "ton": NEUTRE, "categorie": "souvenir"}
+
+## Point de crise de la série en cours (model.clubLife.clubMail.pointCrise : {mail, defaites, gabi}), {} sinon.
+static func point_crise(model: Dictionary) -> Dictionary:
+	var vie: Variant = model.get("clubLife")
+	var courrier: Variant = vie.get("clubMail") if vie is Dictionary else null
+	var p: Variant = courrier.get("pointCrise") if courrier is Dictionary else null
+	return p if p is Dictionary and not str(p.get("gabi", "")).is_empty() else {}
 
 ## Grosse crise : quatre défaites de suite, ou confiance des dirigeants sous 30.
 static func crise(model: Dictionary) -> bool:

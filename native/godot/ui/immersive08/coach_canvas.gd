@@ -86,7 +86,7 @@ func _moment_cle(model: Dictionary) -> bool:
 	var due := ""
 	if keys.debut not in profile.data.events: due = "debut"
 	elif Avis.finale(model) and keys.finale not in profile.data.events: due = "finale"
-	elif Avis.crise(model) and keys.crise not in profile.data.events: due = "crise"
+	elif Avis.crise(model) and Avis.point_crise(model).is_empty() and keys.crise not in profile.data.events: due = "crise"
 	if due.is_empty(): return false
 	var moment: Array = MOMENTS_CLES[due]
 	# Le voile assombri est réservé aux vrais moments clés (arrivée au club) et jamais posé sur un écran ou une

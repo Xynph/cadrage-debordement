@@ -33,14 +33,14 @@ func _columns_for(players: Array) -> Array:
 	# Liste trop large pour l'observation : la fin de contrat (la moins utile ici) laisse sa place ; elle reste sur la fiche.
 	var pris := 128.0
 	for definition: Array in definitions: pris += float(definition[3]) + 14.0
-	if avec_attributs and (dense or WIDTH - pris - 6.0 - 140.0 - 14.0 < 140.0): definitions = definitions.filter(func(d: Array): return d[0] != "fin")
+	if avec_attributs and (dense or WIDTH - pris - 6.0 - 180.0 - 14.0 < 140.0): definitions = definitions.filter(func(d: Array): return d[0] != "fin")
 	var colonnes: Array = [{"id":"suivi", "titre":"★", "tri":"Suivi", "x":8.0, "w":44.0, "align":0}]
 	var x := 128.0
 	var ecart := 14.0
 	for definition: Array in definitions:
 		colonnes.append({"id":definition[0], "titre":definition[1], "tri":definition[2], "x":x, "w":float(definition[3]), "align":definition[4]})
 		x += float(definition[3]) + ecart
-	var action := 140.0
+	var action := 180.0
 	colonnes.append({"id":"obs", "titre":"OBS." if dense else "OBSERVATION", "tri":"Avis", "x":x + 6.0, "w":maxf(60.0, WIDTH - x - 6.0 - action - ecart), "align":0})
 	colonnes.append({"id":"action", "titre":"ACTION", "tri":"", "x":WIDTH - action, "w":action, "align":1})
 	return colonnes
