@@ -97,6 +97,8 @@ function venteEncaisser(a){
 }
 // Raison pour laquelle un joueur ne peut pas être proposé ('' : possible).
 function venteRaisonListe(p,loans=venteLoans()){
+ // Emprunté (prets-entrants.cjs) : il n'est pas à nous, quelle que soit la fin de son contrat.
+ if(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))return 'Joueur en prêt : il appartient à son club.';
  const a=venteAccord(p.id);if(a)return 'Vente conclue avec '+(S.clubs[a.buyer]?.name||'un club')+' : départ le '+nativeVenteJoueurs.dateFr(a.date)+'.';
  const pre=typeof preContratSigne==='function'?preContratSigne(p.id):null;if(pre&&pre.sens==='depart')return 'A signé un pré-contrat avec '+pre.autre+' : il part libre le '+nativeVenteJoueurs.dateFr(pre.arrivee)+'.';
  const rt=typeof calRaisonRetraite==='function'?calRaisonRetraite(p):'';if(rt)return rt;

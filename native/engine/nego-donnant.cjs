@@ -290,6 +290,7 @@ function factory() {
   if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && (ancien.affaireId || null) === (p.id || null) && cadre(s, ancien)) return { negoDonnant: { cle, statut: 'ouvert' } };
   const t = trouver(p.playerId); if (!t) fail('Joueur introuvable.');
   if (p.kind === 'renew' && t.clubId !== s.club) fail('Ce joueur n’est pas au club.');
+  if (p.kind === 'renew' && typeof pretEntrantEst === 'function' && pretEntrantEst(p.playerId)) fail('Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');
   if (p.kind === 'recruit' && t.clubId === s.club) fail('Ce joueur est déjà au club.');
   // Affaire entre clubs : seulement à l'étape du contrat avec l'agent.
   let affaire = null;

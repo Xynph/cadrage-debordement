@@ -110,7 +110,7 @@ const LEGACY_PURGE_NOTICE='Les carrières des anciens modes de jeu ont été ret
 const CAREER_STATE_KEYS=['bdt-v1','bdt-backup-v1','bdt-before-import','bdt-recovery-invalid','bdt-backup-development','bdt-backup-economy'];
 const CAREER_SIDE_KEYS=['bdt-matchday-pending','bdt-exported-at'];
 const PRESS_PROGRESSION=new Set(['advance_day','begin_match','finish_round','next_season','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation']);
-const COMMANDS=new Set([...SYSTEM_COMMANDS,'recap_contract','population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','match_sheet','prets_sheet','effectif_juillet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
+const COMMANDS=new Set([...SYSTEM_COMMANDS,'recap_contract','population_enable','academy_groups_preview','academy_groups_enable','competition_editor_preview','epcr_preview','club_sheet','match_sheet','prets_sheet','prets_entrants_sheet','effectif_juillet','set_collective_focus','set_opponent_level','set_delegation','set_development_focus','promote_academy','scout_mission','snapshot','new_career','train','auto_lineup','begin_match','tick','pause','delegate','advance_day','finish_round','advance_pacific_preparation','advance_japan_preparation','advance_champ_preparation','save','import','export','shutdown','set_lineup','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','set_player_load','set_intensite_auto','appliquer_avis_kine','recruit','extend_contract','next_season','substitute','promote_cover','sale_list','sale_answer','precontract_offer','recover_profile','pack_inspect','pack_install','pack_select','advance_until_event']);
 COMMANDS.add('observe_player');
 // Rallonge demandée au conseil (budget-transferts.cjs) : contrôleur dans gestion.cjs.
 COMMANDS.add('transfer_budget_extension');
@@ -1337,7 +1337,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','prets_sheet','effectif_juillet','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
+  const READ_ONLY=new Set(['snapshot','prets_sheet','prets_entrants_sheet','effectif_juillet','club_sheet','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1593,6 +1593,14 @@ function createBridge(options={}){
      if(Object.keys(payload).length)throw Error('Paramètres des prêts invalides.');
      if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
      const model=snapshotRaw();model.pretsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsPros").feuille())')));continuePlan(model);
+     return {id,ok:true,model:projectKnowledge(model)};
+    }
+    // Recrutement › Prêts (lecture seule, rien n'est écrit, aucun tirage) : native/engine/prets-entrants.cjs, `feuille`.
+    if(command==='prets_entrants_sheet'){
+     if(Object.keys(payload).some(k=>k!=='poste')||payload.poste!==undefined&&(typeof payload.poste!=='string'||payload.poste.length>40))throw Error('Paramètres des prêts invalides.');
+     if(!peek('!!S'))throw Error('Crée ou importe une carrière.');
+     ctx.nativePayload={poste:payload.poste};
+     const model=snapshotRaw();model.pretsEntrantsSheet=packs.projectExtra(JSON.parse(run('JSON.stringify(nativeSystems.domain("pretsEntrants").feuille(nativePayload))')));continuePlan(model);
      return {id,ok:true,model:projectKnowledge(model)};
     }
     // Planificateur › « Après le 1er juillet » (lecture seule, rien n'est écrit, aucun tirage) : la projection de l'alerte « Effectif au
@@ -2202,6 +2210,8 @@ function createBridge(options={}){
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('listeSuivi').observe();");
      // Joker médical (joker-medical.cjs) : absences, retenue du blessé et départs, avant le courrier du médecin.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('jokerMedical').observe();");
+     // Prêts entrants (prets-entrants.cjs) : les empruntés arrivés à échéance repartent, avant le courrier du jour.
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('pretsEntrants').observer();");
      // Recrutement confié au staff (responsabilites.cjs) : avant le courrier, une offre refusée n'en crée aucun.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').recrutement();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");

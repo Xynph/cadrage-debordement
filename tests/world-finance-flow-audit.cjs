@@ -87,6 +87,30 @@ test('A constructed week with billing and an accord reconciles', () => {
   assert.equal(r.ai.loanRepayments, -10000); assert.equal(r.rows.find(x => x.clubId === 2).loan.outstandingAfter, 290000);
   assert.equal(r.rows.find(x => x.clubId === 0).status, 'reconciled-ledger');
 });
+test('Loaned-in players: the lender billed wage includes the share it keeps, and only that', () => {
+  const loan = (keeps = true) => {
+    const f = fixture();
+    // Club 0 (joué) emprunte le joueur p9 au club 1, qui garde 10 000 € par semaine de son salaire.
+    for (const s of [f.a, f.b]) s.clubs[0].players.push({id: 'p9', salary: 6000});
+    f.a.pretsEntrants = [{id: 'pret-entrant-1', joueur: 'p9', de: 1, vers: 0, salaire: 16000, salaireMoi: 6000}];
+    const cap = f.trace.billing[1];
+    cap.masse = 40000;
+    if (keeps) {
+      const before = cap.ecritures.reduce((n, e) => n + e.amount, 0);
+      cap.args.masseHebdo = 50000; cap.ecritures = billingReplay(cap);
+      const extra = cap.ecritures.reduce((n, e) => n + e.amount, 0) - before;
+      f.b.clubs[1].cash += extra; f.trace.writes.find(w => w.clubId === 1).delta += extra;
+    }
+    return f;
+  };
+  let f = loan(), r = reconcile(f.a, f.b, f.trace);
+  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.loanedWages, 10000);
+  assert.equal(r.rows.find(x => x.clubId === 1).pretes, 10000);
+  f = loan(false); r = reconcile(f.a, f.b, f.trace);                 // part gardée jamais facturée
+  assert.equal(r.rows.find(x => x.clubId === 1).status, 'unknown');
+  f = loan(); f.a.pretsEntrants = [];                                // masse gonflée sans prêt
+  assert.equal(reconcile(f.a, f.b, f.trace).rows.find(x => x.clubId === 1).status, 'unknown');
+});
 test('July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out', () => {
   const july = () => {
     const f = fixture();

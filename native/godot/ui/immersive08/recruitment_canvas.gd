@@ -81,6 +81,14 @@ func _build() -> void:
 		Joker.construire(self, app)
 		U.restore(app, self, "market")
 		return
+	# Onglet « Prêts » : seulement quand le club peut emprunter ; même principe.
+	if int(state.get("immersive_tab", 0)) == Emprunts.ONGLET and Emprunts.disponible(app) and str(state.get("navigation_id", "")).is_empty():
+		tab = Emprunts.ONGLET
+		_header()
+		_tabs()
+		Emprunts.construire(self, app)
+		U.restore(app, self, "market")
+		return
 	if not str(state.get("navigation_id", "")).is_empty():
 		tab = 1
 		state.immersive_tab = 1

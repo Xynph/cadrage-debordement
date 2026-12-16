@@ -205,7 +205,7 @@ static func _actions(app: Control, panneau: Control, joueur: Dictionary, k: int,
 		boutons.append(["Fiche", "ComparateurFiche%d" % k, func(): app.navigation_controller.open_entity({"kind": "player", "id": id}), false, false])
 		# Même règle que la fiche joueur : prolongation fermée par le moteur = bouton grisé, motif en infobulle.
 		var renewal: Dictionary = original.get("renewal", {}) if original.get("renewal") is Dictionary else {}
-		boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), verrou or not renewal.get("available", false), false, str(renewal.get("reason", ""))])
+		if not original.get("pretEntrant") is Dictionary: boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), verrou or not renewal.get("available", false), false, str(renewal.get("reason", ""))])
 	elif bool(joueur.get("__interclub", false)):
 		# Joueur sous contrat ailleurs : mêmes règles et même liste de suivis que le marché entre clubs.
 		var Marche: Script = load("res://ui/immersive08/marche_entre_clubs.gd")

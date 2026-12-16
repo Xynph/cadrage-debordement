@@ -53,6 +53,8 @@ static func groupes(joueurs: Array, saison: int, descendant: bool = false) -> Ar
 	var par_fin := {}
 	var sans_date: Array = []
 	for joueur: Dictionary in joueurs:
+		# Emprunté : son contrat n'est pas à renouveler chez nous.
+		if joueur.get("pretEntrant") is Dictionary: continue
 		var fin: Variant = joueur.get("contractEnd")
 		if fin == null:
 			sans_date.append(joueur)

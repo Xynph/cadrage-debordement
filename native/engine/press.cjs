@@ -162,7 +162,7 @@ function factory(){
   return top.some(p=>p.joinedSeason===s.season&&p.joinedRound===s.round&&!p.academy&&p.trainingOrigin?.clubId!==ownId(s));};
  // Rumeur de départ : le vendredi, dès la 5e semaine, un des 8 meilleurs joueurs en fin de contrat (comme la rumeur du
  // courrier du club) ; une seule conférence de ce type par saison.
- const expiringStar=s=>[...(s.clubs?.[s.club]?.players||[])].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,8).find(p=>p.contractEnd===s.season&&!(p.joinedSeason===s.season&&s.round-p.joinedRound<4));
+ const expiringStar=s=>[...(s.clubs?.[s.club]?.players||[])].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,8).find(p=>p.contractEnd===s.season&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))&&!(p.joinedSeason===s.season&&s.round-p.joinedRound<4));
  function rumour(s){
   if(s.worldMode?.day===undefined||!(s.round>=4))return false;
   if(new Date(CDWorldCareer.calendarToday(s)+'T00:00:00Z').getUTCDay()!==5)return false;

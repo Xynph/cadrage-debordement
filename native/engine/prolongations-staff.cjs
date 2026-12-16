@@ -227,6 +227,8 @@ function dsContratsMouvements(){
 function dsContratsPrets(){
  const prets=typeof CDNativeAcademy!=='undefined'&&typeof CDNativeAcademy.dueLoans==='function'?CDNativeAcademy.dueLoans(S):[];
  const partants=new Set(prets.filter(l=>l.to===S.club&&l.from!==S.club).map(l=>l.id)),vus=new Set(),revenants=[];
+ // Empruntés (prets-entrants.cjs) : ils repartent eux aussi.
+ for(const l of S.pretsEntrants?.prets||[])if(l.statut==='en-cours'&&l.vers===S.club)partants.add(l.joueur);
  for(const l of prets){
   if(l.from!==S.club||l.to===S.club||vus.has(l.id))continue;
   vus.add(l.id);
@@ -309,7 +311,7 @@ function dsContratsCandidats(bureau){
  const c=club(),decides=new Set(bureau.decisions.map(x=>x.id)),talks=S.economy?.talks||{};
  const enMain=new Set(Object.values(talks).filter(t=>t&&t.kind==='renew'&&['ready','counter','withdrawn'].includes(t.status)).map(t=>t.id));
  const choisis=recapContratsChoix();
- return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&choisis[p.id]!=='prolonger'&&choisis[p.id]!=='partir'&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&dsContratsDuree(p)>=1);
+ return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&choisis[p.id]!=='prolonger'&&choisis[p.id]!=='partir'&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))&&dsContratsDuree(p)>=1);
 }
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
@@ -322,7 +324,7 @@ function dsContratsTrancher(final){
  let candidats,plan;
  if(!juillet){
   const ids=new Set(liste.map(p=>p.id));
-  const restants=c.players.filter(p=>!ids.has(p.id)&&dsContratsContinue(p));
+  const partants=dsContratsPrets().partants,restants=c.players.filter(p=>!ids.has(p.id)&&!partants.has(p.id)&&dsContratsContinue(p));
   const engage=dsContratsMasseSuivante(restants),{limite,plafond}=dsContratsLimites();
   const cible=typeof aiRosterTarget==='function'?aiRosterTarget(c):32;
   candidats=liste.map(p=>({id:p.id,age:p.age,...dsContratsVue(p,ds.evaluation),demande:dsContratsSalaireDemande(p),prime:contractFee(p,'renew'),profondeur:restants.filter(q=>q.fam===p.fam).length}));
@@ -381,7 +383,7 @@ function dsContratsRefus(kind,playerId){
   if(nativeProlongations.saisonsAjoutees(p.age,careerContractYears(p))<1)return 'Il arrive au bout de sa carrière.';
   let masse,plafond;
   if(!juillet){
-   const autres=club().players.filter(x=>x.id!==p.id&&Number.isFinite(x.contractEnd)&&x.contractEnd>S.season);
+   const partants=dsContratsPrets().partants,autres=club().players.filter(x=>x.id!==p.id&&!partants.has(x.id)&&Number.isFinite(x.contractEnd)&&x.contractEnd>S.season);
    plafond=dsContratsLimites().plafond;
    masse=dsContratsMasseSuivante(autres)+dsContratsSalaireDemande(p);
   }else{
@@ -421,7 +423,7 @@ function dsContratsConseils(){
  const decides=new Map((bureau?.season===S.season?bureau.decisions:[]).filter(x=>x.etat!=='force'&&(x.d==='libere'||x.etat==='annule')).map(x=>[x.id,'libere']));
  const sous=c.players.filter(p=>Number.isFinite(p.contractEnd)&&!p.espoirLoan);
  const total=sous.reduce((t,p)=>t+(Number.isFinite(p.salary)?p.salary:0),0);
- const suivants=dsContratsJuillet()?dsContratsProjection():sous.filter(p=>p.contractEnd>S.season&&p.age+1<(p.dev?.retireAge??40));
+ const suivants=dsContratsJuillet()?dsContratsProjection():sous.filter(p=>p.contractEnd>S.season&&p.age+1<(p.dev?.retireAge??40)&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id)));
  const accord=id=>{try{return typeof venteAccord==='function'&&!!venteAccord(id);}catch(err){return false;}};
  const out=new Map();
  for(const p of sous){
@@ -439,6 +441,7 @@ function dsContratsConseils(){
 function recapContratsChoix(){const r=S.manager?.recapContrats;return r&&r.season===S.season?r.choix:{};}
 // Prolongation impossible : '' sinon 'ailleurs' (pré-contrat signé) ou 'retraite'.
 function recapContratBlocage(p){
+ if(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))return 'pret';
  if(typeof preContratRefusProlongation==='function'&&preContratRefusProlongation(p.id))return 'ailleurs';
  return p.dev&&dsContratsDuree(p)<1?'retraite':'';
 }

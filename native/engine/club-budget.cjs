@@ -926,7 +926,7 @@ const chiffresMasse=()=>{
 };
 // Échéances de contrat du club joué : fin de la saison en cours, et horizon (cette saison ou la suivante).
 const chiffresContrats=()=>{
- const c=club(),fin=c.players.filter(p=>p.contractEnd===S.season),horizon=c.players.filter(p=>Number.isFinite(p.contractEnd)&&p.contractEnd<=S.season+1);
+ const c=club(),notres=c.players.filter(p=>!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))),fin=notres.filter(p=>p.contractEnd===S.season),horizon=notres.filter(p=>Number.isFinite(p.contractEnd)&&p.contractEnd<=S.season+1);
  return {saison:S.season,horizonSaison:S.season+1,effectif:c.players.length,finDeSaison:fin,horizon};
 };
 // Effectif du centre d'un club : celui du club joué, sinon celui que l'ordinateur gère pour lui.
@@ -1403,7 +1403,9 @@ function budgetEtat(){if(!budgetLisible(S.clubBudget)||S.clubBudget.saison!==S.s
 // caisse : trésorerie du club avant la semaine (par défaut c.cash) ; ce qui l'a fait bouger hors budget depuis l'ouverture
 // (indemnités, entretien) est la dépense que le train de vie ne refait pas (margeTrain).
 function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
- const b=budgetEtat(),masse=budgetMasse(c),billets=budgetBillets(c,rencontre,repere),k=b.clubs[c.id];
+ // Joueurs prêtés par ce club (prets-entrants.cjs) : la part de salaire qu'il garde reste dans sa masse facturée.
+ const pretee=typeof pretsEntrantsMasse==='function'?pretsEntrantsMasse(c.id):0;
+ const b=budgetEtat(),masse=budgetMasse(c)+pretee,billets=budgetBillets(c,rencontre,repere),k=b.clubs[c.id];
  // Le forfait de séance a déjà quitté la caisse. Son équivalent nominatif est débité plus bas.
  const forfait=c.id===S.club?budgetEmploiStaff()?.payrollForecast(S,c.id).forfaitAPayer??0:0;
  const semaines=wageForecastWeeks(),semaine=budgetSemaineNo(),rembourse=Number.isFinite(k.rembourse)?k.rembourse:0;
@@ -1440,6 +1442,7 @@ function budgetSemaine(forces,repere,c,rencontre,libelle,caisse=c.cash){
   if(frais.montant>0)ecritures.push({title:libelle+' · '+nativeClubBudget.LIBELLE_FRAIS_MATCH,amount:-frais.montant});
  }
  nativeClubBudget.compter(b.clubs[c.id],ecritures,masse*52,repere.classement[c.id]||null);
+ if(pretee>0)pretsEntrantsPaie(c.id,semaines,1+nativeClubBudget.COTISATIONS);
  budgetCompterCredit(k,c);
  if(typeof pretRembourser==='function')for(const e of ecritures)if(e.title.endsWith(nativeClubBudget.LIBELLE_REMBOURSEMENT))pretRembourser(c.id,-e.amount);
  return ecritures;

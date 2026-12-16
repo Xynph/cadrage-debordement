@@ -47,6 +47,8 @@ function lire(s, today, cfg, deps) {
   // (recapContratsAppliquer) ; rien n'est acquis (une contre-demande n'est suivie que de 10 % au plus), le joueur peut donc encore partir.
   const voulus = (() => { try { return new Set((deps.voulus ? deps.voulus() || [] : []).map(String)); } catch (e) { return new Set(); } })();
   const accueillis = new Set(centre.filter(l => l.to === s.club && l.from !== s.club).map(l => String(l.id)));
+  // Empruntés (prets-entrants.cjs) : ils repartent au plus tard le 1er juillet, comme les prêtés du centre qu'il accueille.
+  for (const l of (s.pretsEntrants && s.pretsEntrants.prets) || []) if (l.vers === s.club && l.statut === 'en-cours') accueillis.add(String(l.joueur));
   const joueurs = club.players.map(p => {
     // Prolongation en discussion (contre-offre de l'agent) : lue sur la négociation de la carrière (deps.nego) ; `renewal` n'existe que
     // sur le modèle de l'interface, jamais sur le joueur de la VM. Tant que rien n'est signé il part (le directeur sportif ne reprend pas

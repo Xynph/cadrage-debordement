@@ -254,7 +254,9 @@ const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 // Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
 domains.pretsPros=require('./prets-pros.cjs');
-const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands,...domains.jokerMedical.commands]);
+// Prêts entrants en cours de saison (native/engine/prets-entrants.cjs) : rien sans un premier emprunt.
+domains.pretsEntrants=require('./prets-entrants.cjs');
+const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands,...domains.pretsEntrants.commands,...domains.jokerMedical.commands]);
 if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
 // Liste européenne validée par le manager (native/engine/liste-europe.cjs).
 domains.listeEurope=require('./liste-europe.cjs');

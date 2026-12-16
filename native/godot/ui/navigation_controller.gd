@@ -239,7 +239,7 @@ func _actions_joueur(personnes: Array[Dictionary]) -> Array[Dictionary]:
 		if nom.is_empty(): continue
 		result.append({"kind":"action", "id":"fiche:" + id, "route":"Effectif" if candidate.kind == "squad" else "Recrutement", "label":"Action · Fiche de " + nom})
 		if candidate.kind == "market": result.append({"kind":"action", "id":"offre:" + id, "route":"Recrutement", "label":"Action · Offre pour " + nom})
-		else: result.append({"kind":"action", "id":"prolonger:" + id, "route":"Effectif", "label":"Action · Prolonger " + nom})
+		elif not _person("squad", id).get("pretEntrant") is Dictionary: result.append({"kind":"action", "id":"prolonger:" + id, "route":"Effectif", "label":"Action · Prolonger " + nom})
 	return result
 
 ## Disponibilité d'une action CE jour : mêmes conditions que les boutons des écrans (Bureau, fiche joueur).

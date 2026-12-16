@@ -133,7 +133,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			else:
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
-				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
+				if source=="squad" and player.get("pretEntrant") is Dictionary: _emprunt(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
+				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 				elif source=="pret": FichePret.carte(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerPretCard"),app,player)
 		2 when source=="pret": FichePret.performances(page,app,player,top)
@@ -451,7 +452,12 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 	var forme: Variant = Commune.condition(player)
 	if forme != null: morceaux.append("%d %%" % roundi(float(forme)))
 	var fin := Commune.echeance(app,player)
-	ligne_verdict(hero,Charte.club_trait(app.accent)," · ".join(morceaux),"contrat jusqu’en "+fin if source == "squad" and fin != "—" else "",func():
+	var contrat := "contrat jusqu’en "+fin if source == "squad" and fin != "—" else ""
+	# Emprunté : le contrat est à son club, seul le retour nous concerne.
+	if source == "squad" and player.get("pretEntrant") is Dictionary:
+		var retour := str(player.pretEntrant.get("fin",""))
+		contrat = "en prêt jusqu’au %s/%s" % [retour.substr(8,2),retour.substr(5,2)]
+	ligne_verdict(hero,Charte.club_trait(app.accent)," · ".join(morceaux),contrat,func():
 		app.management_ui.immersive_player_tab = 3
 		app._render()
 		ClubUI.focus(app,"FullPlayerTab3"),["PlayerVerdict","PlayerVerdictContract","PlayerVerdictPoint"])
@@ -697,6 +703,21 @@ static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> vo
 	var offer:=Kit.bouton_ivoire(card,Rect2(24,y+64,440,48),"Proposer une prolongation",func():app.SquadViews.contract(app,player,false),"OfferRenewal")
 	offer.disabled=not renewal.get("available",false) or not app._live().is_empty()
 	if not reason.is_empty(): offer.tooltip_text = reason
+
+## Joueur emprunté (prets-entrants.cjs, `squad[].pretEntrant`) : son contrat reste à son club.
+static func _emprunt(card: Panel, app: Control, player: Dictionary) -> void:
+	var pret: Dictionary = player.pretEntrant
+	var fin := str(pret.get("fin", ""))
+	_titre(card,"PRÊT")
+	var y := 96.0
+	_ligne(card,y,"Club prêteur",str(pret.get("nomClub","")),Charte.IVOIRE,"PlayerLoanClub")
+	y += 34
+	_ligne(card,y,"Retour chez eux","%s/%s/%s" % [fin.substr(8,2),fin.substr(5,2),fin.substr(0,4)],Charte.IVOIRE,"PlayerLoanEnd")
+	y += 34
+	# `salary` de la ligne d'effectif = notre part (au réel, comme sur l'écran de la demande).
+	var paie: Variant = player.get("salary")
+	var montant := " · %d € / sem." % int(paie) if paie is int or paie is float else ""
+	_ligne(card,y,"Votre part","%d %%%s" % [int(pret.get("part",100)),montant],Charte.IVOIRE,"PlayerLoanShare")
 
 ## Piste du marché : conditions connues et actions du recrutement (suivre, observer, approcher).
 static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
@@ -949,6 +970,10 @@ static func _selection(card:Panel,app:Control,player:Dictionary) -> void:
 ## primes et clauses + marché, temps de jeu.
 static func _contrat_temps_jeu(page:Control,app:Control,player:Dictionary,top:float) -> void:
 	var bas := HAUTEUR-50-top
+	if player.get("pretEntrant") is Dictionary:
+		_emprunt(D.panel(page,Rect2(0,top,1476,bas),"","","","PlayerContractTerms"),app,player)
+		TempsJeu.temps(D.panel(page,Rect2(1492,top,756,bas),"TEMPS DE JEU","calendar","","PlayerPlayingTime"),app,player,756)
+		return
 	TempsJeu.contrat(D.panel(page,Rect2(0,top,730,bas),"CONTRAT","money","","PlayerContractTerms"),app,player,730,64,84)
 	TempsJeu.primes(D.panel(page,Rect2(746,top,730,500),"PRIMES ET CLAUSES","trophy","","PlayerContractClauses"),app,player,730,64,84)
 	_sale(D.panel(page,Rect2(746,top+516,730,bas-516),"MARCHÉ DES TRANSFERTS","money","","PlayerSalePanel"),app,player,730)
