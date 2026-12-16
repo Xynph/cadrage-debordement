@@ -54,6 +54,13 @@ func diagnostic_pause(view: Control) -> String:
 		"regie": regie.etat if regie != null else -1, "gel": regie.gel if regie != null else null, "pause_manager": regie.pause_manager if regie != null else null,
 		"image_seule": regie.image_seule() if regie != null else null, "bandeau": etat, "atBreak": app.model.live.get("atBreak"), "arret": regie != null and not regie.arret.is_empty(), "fenetre": view.fenetre_ouverte()})
 
+## Complément de diagnostic_pause : ce que la régie joue ou retient.
+func diagnostic_regie(view: Control) -> String:
+	var regie = view.get("regie")
+	if regie == null: return diagnostic_pause(view)
+	return diagnostic_pause(view) + " " + JSON.stringify({"etat": regie.etat, "phase": regie.phase, "index": regie.index, "temps": regie.temps,
+		"tf": str(regie.tf.get("cle", "")), "retenu": str(regie._retenu.get("cle", "")), "minute": app.model.live.get("minute"), "couvert": regie._couvert()})
+
 func settle(frames: int = 8) -> void:
 	for i in frames: await process_frame
 
@@ -865,6 +872,9 @@ func interval(view: Control) -> void:
 	await until(func(): return not app.waiting, 30000)
 	var avant: Dictionary = app.model.get("tactics", {}).duplicate()
 	view.ouvrir_equipe("consignes")
+	# Relevé à l'ouverture, pour le message d'échec de « aucun temps fort ne part ».
+	var ouverture := diagnostic_regie(view)
+	var suivi_ouverture: int = regie.suivi.size()
 	check(await until(func(): return app.model.live.paused and not app.waiting, 30000), "Fenêtre Équipe ouverte pendant l'entracte : le match se met en pause")
 	var horloge_figee: String = view.clock.text
 	await settle(2)
@@ -880,7 +890,9 @@ func interval(view: Control) -> void:
 	var temps_forts: int = regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size()
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 4000: await process_frame
-	check(regie.etat != regie.JEU and regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() == temps_forts, "Fenêtre Équipe ouverte : aucun temps fort ne part")
+	var temps_forts_apres: int = regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size()
+	var derniers: Array = regie.suivi.filter(func(e: Dictionary): return e.evenement != "legende")
+	check(regie.etat != regie.JEU and regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() == temps_forts, "Fenêtre Équipe ouverte : aucun temps fort ne part (temps forts %d puis %d ; paused %s ; maintenant %s ; à l'ouverture %s ; suivi %d entrées à l'ouverture, %d maintenant ; dernières %s)" % [temps_forts, temps_forts_apres, str(app.model.live.paused), diagnostic_regie(view), ouverture, suivi_ouverture, regie.suivi.size(), str(derniers.slice(-8))])
 	check(view.clock.text == horloge_figee, "Pause : l'horloge est figée (%s → %s)" % [horloge_figee, view.clock.text])
 	view.equipe.fermer()
 	check(await until(func(): return not app.model.live.paused and not app.waiting, 30000), "Valider et reprendre : le match reprend")
