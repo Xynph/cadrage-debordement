@@ -75,6 +75,7 @@ func run() -> void:
 		check(dans_la_minute.size() >= 20, "minute %d : les secondes défilent (%d valeurs)" % [m, dans_la_minute.size()])
 	check(vue.clock.text == "16:59", "dernière minute jouée en entier (%s)" % vue.clock.text)
 	controler_posee(regie, between, terrain, vue)
+	controler_mon_xv(between)
 	regie.free()
 	between.free()
 	terrain.free()
@@ -82,6 +83,32 @@ func run() -> void:
 	vue.free()
 	print("Horloge 2D Godot · %d contrôles %s" % [checks, "réussis" if failures.is_empty() else "dont %d échec(s)" % failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+## Retour testeur (16/12/2026, « des microbloquages à chaque 59 s ») : une minute qui ne change que des chiffres
+## (énergie, note, plaquages) met les cartes de Mon XV à jour sans rien reconstruire.
+func controler_mon_xv(between: Control) -> void:
+	var grille := GridContainer.new()
+	grille.columns = 15
+	root.add_child(grille)
+	between.xv = grille
+	var joueurs: Array = []
+	for n in 15: joueurs.append({"id": "p%d" % n, "name": "Jean Essai%d" % n, "pos": "Pilier", "condition": 90.0})
+	between._remplir_xv(joueurs, {})
+	var carte := grille.get_node("MatchBetweenPlayer1")
+	var avant := carte.find_children("*", "", true, false)
+	for j: Dictionary in joueurs: j.condition = 84.0
+	between._remplir_xv(joueurs, {"notes": {"p0": {"note": 7.3, "faits": 4}}})
+	var apres := carte.find_children("*", "", true, false)
+	var neufs := apres.filter(func(n: Node): return not avant.has(n) and not n.is_queued_for_deletion())
+	check(neufs.is_empty(), "Mon XV : %d éléments reconstruits pour une énergie qui bouge" % neufs.size())
+	var textes := carte.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+	check(textes.has("84 %") and not textes.has("90 %"), "Mon XV : énergie à jour (%s)" % str(textes))
+	check(textes.has("7,3"), "Mon XV : note à jour (%s)" % str(textes))
+	# Une alerte qui apparaît, elle, s'écrit sur la carte.
+	joueurs[0].condition = 30.0
+	between._remplir_xv(joueurs, {})
+	check(not carte.find_children("MatchBetweenPlayerAlert", "Label", true, false).is_empty(), "Mon XV : l'alerte « épuisé » apparaît")
+	grille.free()
 
 ## Vitesse posée (3 s la minute) : le terrain joue l'unique fait d'une minute en moins de 2 s. Les secondes ne
 ## finissent pas la minute avant le moteur.

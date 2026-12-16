@@ -283,8 +283,41 @@ func _remplir_carte_haute(case: Button, poste: int, joueur: Dictionary, info: Di
 	mot_moral.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_moral.add_child(mot_moral)
 	ligne_moral.visible = not moral.is_empty() and not serre
+	# Ce qui change de minute en minute : mis à jour en place (_maj_valeurs_carte).
+	case.set_meta("maj_carte", {"jauge": energie.get_child(0) if alerte.is_empty() else null, "valeur": valeur, "anneau": haut.find_child("MatchBetweenFaceRing", true, false),
+		"plaq": plaq, "note": bas.get_child(bas.get_child_count() - 1), "rond": rond, "mot": mot_moral})
+	case.set_meta("forme_carte", _forme_carte(poste, joueur, info, moral))
 	case.custom_minimum_size = Vector2(px(130), px(172))
 	return colonne
+
+## Ce qui oblige à refaire le contenu d'une carte : un autre joueur, numéro, alerte, taille, ou le moral qui apparaît.
+func _forme_carte(poste: int, joueur: Dictionary, info: Dictionary, moral: Dictionary) -> String:
+	return JSON.stringify([joueur.get("name", ""), str(info.id), _numero(str(info.id), poste + 1), str(info.alerte), _densite, moral.is_empty()])
+
+## Énergie, note, plaquages et moral d'une carte déjà posée (retour testeur du 16/12/2026 : les quinze cartes refaites
+## à chaque minute faisaient un à-coup du chrono).
+func _maj_valeurs_carte(case: Button, info: Dictionary, moral: Dictionary) -> void:
+	var noeuds: Dictionary = case.get_meta("maj_carte")
+	var condition := float(info.energie)
+	var teinte: Color = Jauge.teinte_vive(condition)
+	if noeuds.jauge != null:
+		noeuds.jauge.valeur = condition
+		noeuds.jauge.queue_redraw()
+	var valeur: Label = noeuds.valeur
+	valeur.text = ("! " if condition < EPUISE else "") + "%d %%" % roundi(condition)
+	valeur.add_theme_color_override("font_color", teinte)
+	if noeuds.anneau != null:
+		noeuds.anneau.valeur = condition
+		noeuds.anneau.couleur = teinte
+		noeuds.anneau.queue_redraw()
+	(noeuds.plaq as Label).text = str(int(info.get("plaquages", 0)))
+	_poser_note(noeuds.note, float(info.note))
+	var humeur := teinte_moral(str(moral.get("cle", "")))
+	var tendance := int(moral.get("tendance", 0))
+	var mot: Label = noeuds.mot
+	mot.text = str(moral.get("label", "")) + (" ▲" if tendance > 0 else (" ▼" if tendance < 0 else ""))
+	mot.add_theme_color_override("font_color", humeur)
+	(noeuds.rond as PanelContainer).add_theme_stylebox_override("panel", _case(humeur, Charte.RAYON_PILULE))
 
 ## La zone des tuiles de Mon XV garde la hauteur de ses tuiles (elle ne défile pas) : jamais écrasée par la page.
 func _tenir_xv() -> void:
@@ -536,6 +569,10 @@ func _maj_tuiles_xv(joueurs: Array, direct: Dictionary) -> bool:
 		var cle := JSON.stringify([joueur.get("name", ""), info, _numero(str(info.id), poste + 1), badge, moral_joueur(_pilotage, str(info.id)), _densite])
 		if str(case.get_meta("cle_carte", "")) == cle: continue
 		case.set_meta("cle_carte", cle)
+		var moral := moral_joueur(_pilotage, str(info.id))
+		if str(case.get_meta("forme_carte", "")) == _forme_carte(poste, joueur, info, moral) and str(case.get_meta("badge", "")) == str(badge[0]):
+			_maj_valeurs_carte(case, info, moral)
+			continue
 		var grave := str(info.alerte) in ["épuisé", "blessé"]
 		var fond := _case(Charte.VOILE_DORE if grave else RELIEF, Charte.RAYON_CARTE)
 		fond.set_content_margin_all(0)
