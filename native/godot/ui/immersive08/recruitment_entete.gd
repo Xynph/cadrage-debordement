@@ -214,9 +214,13 @@ func _needs() -> void:
 
 
 func _tabs() -> void:
-	var x := 0.0
-	# Sur les pages du joker médical et des prêts, la rangée d'onglets monte sous les compteurs (ni besoins ni sources).
-	var y_onglets := 154.0 if tab in [Joker.ONGLET, Emprunts.ONGLET] else 266.0
+	# Pages du joker médical et des prêts (ni besoins ni sources) : la rangée commune des onglets, sous les compteurs.
+	if tab in [Joker.ONGLET, Emprunts.ONGLET]:
+		Onglets.construire(self, app, tab, 154.0, false)
+		return
+	var y_onglets := 266.0
+	# Vues d'avant : un premier onglet ramène à la Base des joueurs (et à la rangée « Plan d'effectif… »).
+	var x := Onglets._onglet(self, 0.0, y_onglets, "MarketTabBase", "‹ Base", false, func(): Onglets.aller(self.app, Onglets.BASE, "MarketTabBase")) + 8.0
 	for i in TABS.size():
 		var id := "MarketFollowed" if i == 2 else "MarketTab" + str(i)
 		var libelle: String = TABS[i]
@@ -255,7 +259,6 @@ func _tabs() -> void:
 		x += largeur + 8
 	if Joker.disponible(app.model): x = _onglet_joker(x, y_onglets)
 	if Emprunts.disponible(app): x = _onglet_prets(x, y_onglets)
-	if tab in [Joker.ONGLET, Emprunts.ONGLET]: return
 	# Sources : le marché des joueurs et la relève (décision D7, accord de Léo via le directeur, 30/11) sont deux sources
 	# de ce tableau ; les autres clubs restent un écran à part.
 	var droite := float(WIDTH) - 8.0
