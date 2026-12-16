@@ -109,6 +109,7 @@ func run() -> void:
 	await recherche_ciblee()
 	await dossier_page()
 	await observation_confirmation()
+	await observation_ligne()
 	await offer_page()
 	shot("recrutement-1920x1080")
 	finish()
@@ -788,6 +789,29 @@ func dossier_page() -> void:
 
 ## Observation payante en clic direct (règle du 23/11, accord de Léo via le directeur, 30/11) : l'enjeu (frais, délai)
 ## est sur la pastille AVANT le clic ; un clic envoie la mission, sans bloc « Confirmer / Annuler » ni fenêtre.
+func observation_ligne() -> void:
+	var lignes := node("ImmersiveMarketRows")
+	var observer: Button = null
+	if lignes != null:
+		for b in lignes.find_children("MarketRowAction_*", "Button", true, false):
+			if (b as Button).text.begins_with("Observer") and not (b as Button).disabled:
+				observer = b
+				break
+	check(observer != null, "Ligne : un bouton Observer disponible")
+	if observer == null: return
+	check(observer.text.contains("€"), "Ligne : frais sur le bouton avant le clic (%s)" % observer.text)
+	shot("observer-ligne-avant")
+	var nom := str(observer.name)
+	var commandes := int(app.bridge._next_id)
+	observer.pressed.emit()
+	await settle(6)
+	check(int(app.bridge._next_id) == commandes + 1 and windows().is_empty(), "Ligne : un clic envoie le recruteur, sans fenêtre")
+	await wait_engine()
+	await settle(10)
+	var apres := node(nom) as Button
+	check(apres != null and apres.text == "En cours" and apres.disabled, "Ligne : « En cours » après le clic (%s)" % (apres.text if apres != null else "absente"))
+	shot("observer-ligne-apres")
+
 func observation_confirmation() -> void:
 	var lien := node("ObserveRecruitment") as Button
 	if lien == null or lien.disabled: return
