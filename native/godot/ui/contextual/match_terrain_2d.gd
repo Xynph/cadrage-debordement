@@ -53,6 +53,8 @@ var centres_dessin: Dictionary = {}
 var rayon_dessin := 0.0
 var _survolee := ""
 ## Survol d'une pastille (clé « camp:poste », vide en sortant) et clic sur elle.
+## Les équipes viennent de changer de camp (ou de revenir) : ce qui suit leur sens d'attaque se redessine.
+signal periode_changee
 signal pastille_survolee(cle: String)
 signal pastille_choisie(cle: String)
 ## Taille des pastilles (1 : terrain plein écran ; plus petit sur le terrain de l'entracte en tuiles).
@@ -241,6 +243,7 @@ func _changer_periode(scene: Dictionary) -> bool:
 	if suivante == periode: return false
 	periode = suivante
 	_trace.clear()
+	periode_changee.emit()
 	return true
 
 ## Camps échangés à l'écran (2e période ; la prolongation garde les côtés de la 2e).

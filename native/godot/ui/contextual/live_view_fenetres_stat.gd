@@ -229,11 +229,13 @@ func _courbe_periodes(fond: Control, zone: Rect2, tranches: Array, valeurs: Arra
 		var valeur := float(f[2])
 		D.text(cadre, p.x + 14, p.y + 9, ("%d%%" % roundi(valeur)) if pourcent else str(roundi(valeur)), 24, teintes[int(f[0])], 800, 84).name = "MatchFenetreStatFin%d" % int(f[0])
 
-## Parts : pastilles de légende (couleur et sigle des deux clubs), notre club toujours en premier.
+## Parts : pastilles de légende (couleur et sigle des deux clubs), dans l'ordre du bandeau (qui reçoit en premier) ;
+## `teintes` et `sigles` sont [nous, eux].
 func _legende_parts(cadre: Control, x: float, y: float, teintes: Array[Color], sigles: Array) -> void:
-	for s in 2:
+	for rang in 2:
+		var s := rang if nous_stat == 0 else 1 - rang
 		var case := D.rect(cadre, Rect2(x, y - 16, 22, 22), teintes[s], Charte.RAYON_PETIT)
-		case.name = "MatchFenetreStatLegende%d" % s
+		case.name = "MatchFenetreStatLegende%d" % rang
 		D.text(cadre, x + 32, y + 2, str(sigles[s]), 20, Charte.IVOIRE, 800, 120)
 		x += 150.0
 

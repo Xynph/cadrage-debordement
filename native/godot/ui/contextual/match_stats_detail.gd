@@ -87,7 +87,7 @@ static func _valeur(valeurs: Dictionary, id: String, cle: String) -> float:
 ## Chiffres du match d'après les faits `events` (déjà bornés à l'image). `nous` : camp du moteur du club dirigé ;
 ## `valeurs` : {id: {saut, melee}} d'avant-match ; `attribues` : répartitions déjà faites (complété ici, jamais réécrit) ;
 ## `deduire` faux tant que les qualités ne sont pas lues ; `depart` : les deux XV avant le premier fait.
-## Camps du résultat : 0 = nous, 1 = eux.
+## Camps du résultat : 0 = le camp `nous` demandé, 1 = l'autre (la fenêtre demande 0 : l'ordre du bandeau).
 static func releve(events: Array, nous: int, valeurs: Dictionary = {}, attribues: Dictionary = {}, deduire: bool = true, depart: Array = []) -> Dictionary:
 	var r := {"melee": {"total": [[0, 0], [0, 0]], "pen": [0, 0], "liste": []},
 		"touche": {"total": [[0, 0], [0, 0]], "lanceur": [[0, 0, 0], [0, 0, 0]], "lanceurs": [{}, {}]},
@@ -326,7 +326,7 @@ static func _nom_cliquable(corps: Control, d: Dictionary, camp: int, id: String,
 	for etat: String in ["normal", "focus", "hover", "pressed"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 	b.accessibility_name = nom
 	b.set_meta("player_id", id)
-	b.pressed.connect(func(): clic.call(id, "squad" if camp == 0 else "adverse", b))
+	b.pressed.connect(func(): clic.call(id, "squad" if camp == int(d.get("nous", 0)) else "adverse", b))
 	corps.add_child(b)
 	D.place(b, zone)
 
@@ -367,6 +367,12 @@ static func actualiser(fond: Panel, d: Dictionary) -> void:
 ## `xv` : [[15 × {nom, id}], [15 × …]] (nous, eux) ; `clic(id, source, ancre)` : mini-fiche ; `suite` : {valeurs,
 ## attribues, deduire, noms {id: nom}, decision, fermer}.
 static func donnees(events: Array, nous: int, xv: Array, teintes: Array, clubs: Array, minute: String, clic: Callable = Callable(), suite: Dictionary = {}) -> Dictionary:
+	# Ordre du bandeau : l'équipe qui reçoit (camp 0 du moteur) à gauche, même quand c'est l'adversaire. `nous` : la
+	# colonne du club dirigé, pour les « pour / contre » et les mini-fiches.
+	if nous == 1:
+		xv = [xv[1], xv[0]]
+		teintes = [teintes[1], teintes[0]]
+		clubs = [clubs[1], clubs[0]]
 	var depart: Array = [[], []]
 	var connus: Dictionary = (suite.get("noms", {}) as Dictionary).duplicate()
 	for camp in 2:
@@ -376,7 +382,7 @@ static func donnees(events: Array, nous: int, xv: Array, teintes: Array, clubs: 
 			var id := id_texte(j.get("id"))
 			depart[camp].append(id)
 			if not id.is_empty() and str(connus.get(id, "")).is_empty(): connus[id] = str(j.get("nom", ""))
-	var d := releve(events, nous, suite.get("valeurs", {}), suite.get("attribues", {}), suite.get("deduire", true), depart)
+	var d := releve(events, 0, suite.get("valeurs", {}), suite.get("attribues", {}), suite.get("deduire", true), depart)
 	var noms: Array = [[], []]
 	var ids: Array = [[], []]
 	for camp in 2:
@@ -386,7 +392,7 @@ static func donnees(events: Array, nous: int, xv: Array, teintes: Array, clubs: 
 	var courts := {}
 	for id: String in connus: courts[id] = nom_court(str(connus[id]))
 	d.merge({"noms": noms, "ids": ids, "courts": courts, "teintes": teintes, "clubs": clubs, "minute": minute, "clic": clic,
-		"limite": events.size(), "decision": suite.get("decision", false), "fermer": suite.get("fermer", Callable())}, true)
+		"limite": events.size(), "nous": nous, "decision": suite.get("decision", false), "fermer": suite.get("fermer", Callable())}, true)
 	return d
 
 static func _entete(corps: Control, d: Dictionary) -> void:
@@ -421,7 +427,7 @@ static func _entete(corps: Control, d: Dictionary) -> void:
 		t.ops.append(["boite", Rect2(x, 36, 28, 28), d.teintes[k], 6])
 		x -= 44.0
 
-## Terrain vu de dessus, couché : notre en-but à gauche. Renvoie la fonction x (0..100) → unités.
+## Terrain vu de dessus, couché : l'en-but de qui reçoit à gauche. Renvoie la fonction x (0..100) → unités.
 static func _terrain(t: Toile, parent: Node, zone: Rect2) -> Callable:
 	var en_but := zone.size.x * 0.045
 	var x0 := zone.position.x + en_but
@@ -466,7 +472,7 @@ static func _legende(corps: Control, t: Toile, x: float, y: float, elements: Arr
 		_texte(corps, x + 36, y, str(e[2]), 22, ENCRE2, 700)
 		x += 36.0 + Charte.TITRE_GRAS.get_string_size(str(e[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x * 0.22 + 44.0
 
-## Premières lignes vues de dessus : nous en bas, eux en haut (notre 1 face à leur 3 à gauche). `cx`, `cy` : impact.
+## Premières lignes vues de dessus : qui reçoit en bas, le visiteur en haut (le 1 face au 3 à gauche). `cx`, `cy` : impact.
 static func _face_a_face(t: Toile, corps: Control, d: Dictionary, cx: float, cy: float, e: float, noms_taille: int) -> void:
 	var ecart := 190.0 * e
 	var r := 56.0 * e
@@ -648,7 +654,7 @@ static func _page(corps: Control, d: Dictionary) -> void:
 	_gros(corps, xt, 742, "FAUTES AU RUCK", 28)
 	_fautes_rucks(t, corps, d, xt - 6, 776, 548, 52, 20)
 	_gros(corps, 36, 700, "OÙ SE JOUENT LES MÊLÉES", 24, ENCRE2)
-	# Terrain debout : leur en-but en haut, nos introductions à gauche, les leurs à droite.
+	# Terrain debout : l'en-but du visiteur en haut, les introductions de qui reçoit à gauche, les autres à droite.
 	var m := Rect2(148, 726, 300, 380)
 	t.ops.append(["boite", m, HERBE, 12])
 	var py := func(x: float) -> float: return m.end.y - 16.0 - (m.size.y - 32.0) * x / 100.0
@@ -660,8 +666,9 @@ static func _page(corps: Control, d: Dictionary) -> void:
 		var c := Vector2(m.position.x + (90.0 if camp == 0 else 210.0), py.call(float(k[0])))
 		match str(k[2]):
 			"gagnee": t.ops.append(["rond", c, 14.0, d.teintes[camp]])
-			"volee": _croix(t, c, 11.0, ROUGE if camp == 0 else VERT, 5.0)
-			"pen_nous", "pen_eux": t.ops.append(["anneau", c, 13.0, VERT if str(k[2]) == "pen_nous" else ROUGE, 0.0, TAU, 5.0])
+			"volee": _croix(t, c, 11.0, ROUGE if camp == int(d.nous) else VERT, 5.0)
+			# « pen_nous » : pénalité pour la colonne de gauche ; la couleur, elle, se lit toujours de notre côté.
+			"pen_nous", "pen_eux": t.ops.append(["anneau", c, 13.0, VERT if (0 if str(k[2]) == "pen_nous" else 1) == int(d.nous) else ROUGE, 0.0, TAU, 5.0])
 			_: t.ops.append(["anneau", c, 13.0, ENCRE3, 0.0, TAU, 3.0])
 	_legende(corps, t, 36, 1136, [["creux", VERT, "Pénalité pour"], ["creux", ROUGE, "contre"], ["croix", ROUGE, "Volée"]])
 	_legende(corps, t, 624, 1136, [["rond", OR, "Ballon récupéré"]])

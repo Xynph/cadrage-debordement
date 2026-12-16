@@ -258,6 +258,11 @@ func _retour_droite(titre: String) -> Control:
 	ligne.add_child(retour)
 	return ligne
 
+var _meteo_live: Dictionary = {}
+
+func _tourner_vent() -> void:
+	_poser_meteo(_meteo_live)
+
 ## Pastille météo du terrain 2D (données du moteur `live.meteo`) : vent, sens et force, pluie, chaleur ; infobulle complète.
 func _poser_meteo(live: Dictionary) -> void:
 	if not is_instance_valid(meteo_pastille): return
@@ -266,10 +271,12 @@ func _poser_meteo(live: Dictionary) -> void:
 	p.vent = int(m.get("vent", 0)) if m.get("vent") != null else 0
 	p.pluie = int(m.get("pluie", 0)) if m.get("pluie") != null else 0
 	p.chaleur = int(m.get("chaleur", 0)) if m.get("chaleur") != null else 0
-	var periode := 2 if live.get("atBreak", false) else int(live.get("period", 1))
-	var dos := Meteo.camp_vent(live, periode)
-	# Le camp 0 attaque vers la droite du terrain : le vent dans son dos souffle vers la droite.
-	p.sens = (1 if dos == 0 else -1) if dos in [0, 1] else 0
+	# La flèche suit la période que le terrain montre (mi-temps comprise : les équipes n'ont pas encore changé de camp) :
+	# le vent souffle dans le sens d'attaque, à l'écran, du camp qui l'a dans le dos.
+	_meteo_live = live
+	if not terrain.periode_changee.is_connected(_tourner_vent): terrain.periode_changee.connect(_tourner_vent)
+	var dos := Meteo.camp_vent(live, terrain.periode)
+	p.sens = int(terrain.sens_ecran(dos)) if dos in [0, 1] else 0
 	p.visible = not live.get("finished", false) and (p.vent > 0 or p.pluie > 0 or p.chaleur > 0)
 	var h := float(maxi(22, px(36)))
 	p.size = Vector2(p.largeur(h), h)
