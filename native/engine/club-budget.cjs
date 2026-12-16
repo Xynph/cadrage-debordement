@@ -926,7 +926,7 @@ const chiffresMasse=()=>{
 };
 // Échéances de contrat du club joué : fin de la saison en cours, et horizon (cette saison ou la suivante).
 const chiffresContrats=()=>{
- const c=club(),fin=c.players.filter(p=>p.contractEnd===S.season),horizon=c.players.filter(p=>Number.isFinite(p.contractEnd)&&p.contractEnd<=S.season+1);
+ const c=club(),notres=c.players.filter(p=>!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))),fin=notres.filter(p=>p.contractEnd===S.season),horizon=notres.filter(p=>Number.isFinite(p.contractEnd)&&p.contractEnd<=S.season+1);
  return {saison:S.season,horizonSaison:S.season+1,effectif:c.players.length,finDeSaison:fin,horizon};
 };
 // Effectif du centre d'un club : celui du club joué, sinon celui que l'ordinateur gère pour lui.

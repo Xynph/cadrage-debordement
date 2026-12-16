@@ -227,6 +227,8 @@ function dsContratsMouvements(){
 function dsContratsPrets(){
  const prets=typeof CDNativeAcademy!=='undefined'&&typeof CDNativeAcademy.dueLoans==='function'?CDNativeAcademy.dueLoans(S):[];
  const partants=new Set(prets.filter(l=>l.to===S.club&&l.from!==S.club).map(l=>l.id)),vus=new Set(),revenants=[];
+ // Empruntés (prets-entrants.cjs) : ils repartent eux aussi.
+ for(const l of S.pretsEntrants?.prets||[])if(l.statut==='en-cours'&&l.vers===S.club)partants.add(l.joueur);
  for(const l of prets){
   if(l.from!==S.club||l.to===S.club||vus.has(l.id))continue;
   vus.add(l.id);
@@ -309,7 +311,7 @@ function dsContratsCandidats(bureau){
  const c=club(),decides=new Set(bureau.decisions.map(x=>x.id)),talks=S.economy?.talks||{};
  const enMain=new Set(Object.values(talks).filter(t=>t&&t.kind==='renew'&&['ready','counter','withdrawn'].includes(t.status)).map(t=>t.id));
  const choisis=recapContratsChoix();
- return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&choisis[p.id]!=='prolonger'&&choisis[p.id]!=='partir'&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&dsContratsDuree(p)>=1);
+ return c.players.filter(p=>p.contractEnd===S.season&&!decides.has(p.id)&&!enMain.has(p.id)&&choisis[p.id]!=='prolonger'&&choisis[p.id]!=='partir'&&!p.espoirLoan&&!(typeof onLoan==='function'&&onLoan(p.id))&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))&&dsContratsDuree(p)>=1);
 }
 // Tranche toutes les fins de contrat encore ouvertes. final : bascule de saison (pas de courrier, filet seulement).
 function dsContratsTrancher(final){
@@ -439,6 +441,7 @@ function dsContratsConseils(){
 function recapContratsChoix(){const r=S.manager?.recapContrats;return r&&r.season===S.season?r.choix:{};}
 // Prolongation impossible : '' sinon 'ailleurs' (pré-contrat signé) ou 'retraite'.
 function recapContratBlocage(p){
+ if(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))return 'pret';
  if(typeof preContratRefusProlongation==='function'&&preContratRefusProlongation(p.id))return 'ailleurs';
  return p.dev&&dsContratsDuree(p)<1?'retraite':'';
 }

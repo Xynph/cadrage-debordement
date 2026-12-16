@@ -100,7 +100,9 @@ function factory(){
  function autresPrets(s){
   const academy=[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o?.v78to81)].flatMap(o=>Array.isArray(o?.loans)?o.loans:[]).filter(l=>l.season===s.season).map(l=>({joueur:l.id,de:l.from,vers:l.to}));
   const ia=(Array.isArray(s.clubDirections?.loans)?s.clubDirections.loans:[]).map(l=>({joueur:l.playerId,de:l.from,vers:l.to}));
-  return academy.concat(ia);
+  // Prêts entrants (prets-entrants.cjs) : comptés dans les mêmes quotas, un seul prêt par joueur et par saison.
+  const entrants=(s.pretsEntrants?.prets||[]).filter(l=>l.saison===s.season&&l.statut!=='interrompu').map(l=>({joueur:l.joueur,de:l.de,vers:l.vers}));
+  return academy.concat(ia,entrants);
  }
  // Prêts de la saison qui comptent (en cours ou rappelés : un rappel garde le prêt, art. 4055).
  const comptes=st=>st.prets.filter(l=>l.saison===st.saison&&l.statut!=='interrompu');
@@ -460,5 +462,6 @@ function factory(){
 // Joueurs concernés par un prêt de pro de la saison (en cours ou rappelé), au format des prêts du centre ({id, from, to,
 // season}) : le marché (interclub-market.cjs, vente-joueurs.cjs, calendrier-mutations.cjs) et les clubs de l'ordinateur
 // (club-directions.cjs, ai-roster-cycle.js) ne les achètent, vendent, libèrent ni reprêtent. Sans S.pretsPros : liste vide.
-const prelude=`function pretsProsSortants(s){const l=s&&s.pretsPros&&s.pretsPros.prets;return Array.isArray(l)?l.filter(x=>x.saison===s.season&&(x.statut==='en-cours'||x.statut==='rappele')).map(x=>({id:x.joueur,from:x.de,to:x.vers,season:x.saison})):[];}`;
+// Les empruntés (prets-entrants.cjs) suivent la même règle : ni achat, ni vente, ni libération.
+const prelude=`function pretsProsSortants(s){const l=s&&s.pretsPros&&s.pretsPros.prets,e=s&&s.pretsEntrants&&s.pretsEntrants.prets;return [].concat(Array.isArray(l)?l.filter(x=>x.saison===s.season&&(x.statut==='en-cours'||x.statut==='rappele')):[],Array.isArray(e)?e.filter(x=>x.saison===s.season&&x.statut==='en-cours'):[]).map(x=>({id:x.joueur,from:x.de,to:x.vers,season:x.saison}));}`;
 module.exports={files,commands,factory,prelude};

@@ -103,7 +103,7 @@ module.exports={
    const unseen=(topic,p)=>!st?.seen.includes(topic+':'+S.season+':'+S.club+':'+p.id);
    const candidate=roster().find(p=>Number.isFinite(p.satisfaction?.score)&&p.satisfaction.score<=40&&unseen('role',p));
    if(candidate){st=state();add(st,'private_player','role',candidate.id,'Le joueur n’est pas content (satisfaction '+candidate.satisfaction.score+'/100) : il veut parler de son rôle.','role:'+S.season+':'+S.club+':'+candidate.id);}
-   else if(S.round>=20){const p=roster().find(p=>p.contractEnd===S.season&&unseen('contract',p));if(p){st=state();add(st,'private_player','contract',p.id,'Son contrat se termine à la fin de la saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season)+' : il veut savoir ce que tu prévois.','contract:'+S.season+':'+S.club+':'+p.id);}}
+   else if(S.round>=20){const p=roster().find(p=>p.contractEnd===S.season&&unseen('contract',p)&&!(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id)));if(p){st=state();add(st,'private_player','contract',p.id,'Son contrat se termine à la fin de la saison '+(typeof libelleSaison==='function'?libelleSaison:String)(S.season)+' : il veut savoir ce que tu prévois.','contract:'+S.season+':'+S.club+':'+p.id);}}
    else {
     const games=(S.history||[]).filter(r=>r.pair?.includes(S.club)&&Array.isArray(r.score)&&(!r.season||r.season===S.season)).length;
     const p=games>=4&&roster().find(p=>integer(p.dev?.minutes,0,59)&&!p.injury&&unseen('playtime',p));

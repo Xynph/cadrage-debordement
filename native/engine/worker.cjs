@@ -2198,6 +2198,8 @@ function createBridge(options={}){
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('listeSuivi').observe();");
      // Joker médical (joker-medical.cjs) : absences, retenue du blessé et départs, avant le courrier du médecin.
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('jokerMedical').observe();");
+     // Prêts entrants (prets-entrants.cjs) : les empruntés arrivés à échéance repartent, avant le courrier du jour.
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('pretsEntrants').observer();");
      // Recrutement confié au staff (responsabilites.cjs) : avant le courrier, une offre refusée n'en crée aucun.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').recrutement();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");

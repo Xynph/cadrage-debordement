@@ -1,0 +1,256 @@
+'use strict';
+// Prêts ENTRANTS en cours de saison (validés par Léo le 16/12/2026, règles : captures/prets-entrants/regles.md) : le manager
+// emprunte le joueur d'un autre club français (Élite ou deuxième division) pour combler un poste. Règles du moteur seulement,
+// l'écran viendra ensuite. Les prêts sortants sont dans prets-pros.cjs, dont ce module reprend divisions, quotas et dates.
+//
+// Le prêt : demande (joueur, part du salaire payée par nous, durée), réponse immédiate du club prêteur puis du joueur. Accepté,
+// le joueur rejoint l'effectif tout de suite ; sa fiche porte NOTRE part de son salaire (masse, plafond et paie de tous les
+// écrans suivent), le prêteur paie le reste chaque semaine. Aucune indemnité. Son contrat reste au prêteur. Retour à l'échéance,
+// au plus tard le 1er juillet. Aucun rappel ni fin anticipée.
+//
+// S.pretsEntrants n'existe qu'après un premier prêt accepté : sans lui rien n'est lu ni écrit (anciennes sauvegardes et anciens
+// journaux identiques). Un refus n'écrit rien. Aucun tirage dans le flux de hasard de la carrière (empreintes seulement).
+//
+// Sauvegarde : S.pretsEntrants = {version:1, saison, compteur, prets:[{id, joueur, nom, de, vers, saison, jour, duree, fin, part,
+//  salaire, salaireMoi, paye, avant:{salary, joinedSeason, joinedRound, formerClub}, statut}], archives:[{saison, prets:[{joueur,
+//  nom, de, statut}]}], derniereSemaine?}.
+const files=Object.freeze([]),commands=Object.freeze(['pret_entrant_demander']);
+function factory(){
+ // Choix de jeu à valider par Léo : tous ici.
+ const REGLES=Object.freeze({
+  // Part du salaire que nous payons (%).
+  parts:Object.freeze([25,50,75,100]),
+  // Durées proposées : semaines, ou jusqu'à la fin de saison. Retour au plus tard le 1er juillet.
+  durees:Object.freeze([4,8,12,'saison']),
+  retourMax:'07-01',
+  // Dernier jour d'une demande (MM-JJ, saison suivante), comme les prêts sortants.
+  dateLimite:'04-06',
+  ageMin:18,
+  // Rang minimal chez le prêteur (0 = titulaire) : ni titulaire ni première doublure.
+  rangMin:2,
+  // Part minimale exigée : le 3e à son poste, puis les suivants ; un jeune est prêté pour jouer, à moindre frais.
+  partMinimale:Object.freeze({troisieme:75,autres:50,ageJeune:21,remiseJeune:25}),
+  // Part des clubs qui comptent sur le joueur et ne le prêtent pas de la saison (sur 100).
+  refusCompte:25,
+  // Le joueur refuse de venir pour être encore 3e à son poste chez nous, à partir de cet âge.
+  joueur:Object.freeze({ageRefusBanc:24,rangRefus:2}),
+  maxPrets:60,
+  maxArchives:10
+ });
+ const RAISONS=Object.freeze({
+  titulaire:'Il est titulaire chez eux, il ne part pas.',
+  doublure:'C’est leur première doublure, ils le gardent.',
+  blesses:'Ils ont des blessés à ce poste et ont besoin de lui.',
+  compte:'Ils comptent sur lui cette saison.',
+  salaire:'Ils veulent que vous preniez une plus grande part de son salaire.',
+  temps:'Il veut jouer : il y a trop de monde à son poste chez vous.'
+ });
+ const VERSION=1,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
+ const text=x=>typeof x==='string'&&x.length>0&&x.length<=200&&!/[\x00-\x1f]/.test(x);
+ const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const check=(ok,msg)=>{if(!ok)throw Error('Prêts entrants : '+msg);};
+ const requis=(ok,msg)=>{if(!ok)throw Error(msg);};
+ const etat=()=>typeof S!=='undefined'&&S?S:null;
+ const hash=value=>{let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;return h>>>0;};
+ const decaler=(jour,n)=>new Date(Date.parse(jour+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const sortants=()=>nativeSystems.domain('pretsPros');
+ const niveau=p=>typeof niveauMatch==='function'?niveauMatch(p):p.rating||0;
+ const auPoste=(q,p)=>typeof naturalSlot==='function'?naturalSlot(q,Math.max(0,POS.indexOf(p.pos))):q.pos===p.pos;
+ const apte=p=>!(Number(p.injury)>0);
+ // Joueurs du club mieux placés que lui à son poste.
+ const devant=(c,p,seulementAptes)=>c.players.filter(q=>q.id!==p.id&&auPoste(q,p)&&niveau(q)>niveau(p)&&(!seulementAptes||apte(q))).length;
+ const places=(s,c)=>typeof professionalPlaces==='function'?professionalPlaces(c,s):Math.max(0,42-c.players.length);
+ const preteuse=(s,clubId)=>sortants().REGLES.divisionsPreteuses.includes(sortants().division(s,clubId));
+ // Saison n : du 1er juillet (2025+n) au 30 juin suivant.
+ const limite=s=>(2026+s.season)+'-'+REGLES.dateLimite;
+ const retourMax=s=>(2026+s.season)+'-'+REGLES.retourMax;
+ const echeance=(s,jour,duree)=>{const max=retourMax(s);if(duree==='saison')return max;const fin=decaler(jour,duree*7);return fin<max?fin:max;};
+ const enCours=s=>s?.pretsEntrants?s.pretsEntrants.prets.filter(l=>l.statut==='en-cours'):[];
+ const estEntrant=id=>enCours(etat()).some(l=>l.joueur===id);
+ // Fiche d'effectif (model.cjs) : d'où il vient, jusqu'à quand, qui paie quoi.
+ const pretDe=id=>{const s=etat(),l=enCours(s).find(x=>x.joueur===id);return l?{club:l.de,nomClub:s.clubs[l.de]?.name||'',fin:l.fin,part:l.part,salaire:l.salaire}:null;};
+
+ // ------------------------------------------------------------------ la demande
+ function chercher(s,playerId){
+  for(const c of s.clubs){const p=c.players.find(x=>x.id===playerId);if(p)return {p,c};}
+  return null;
+ }
+ function engage(s,p){
+  return !!p.espoirLoan||!!s.venteJoueurs?.accords?.some(a=>a.playerId===p.id)
+   ||typeof preContratSigne==='function'&&!!preContratSigne(p.id)||typeof calRetraite==='function'&&!!calRetraite(p);
+ }
+ // Ce qui empêche la demande, avant toute réponse (lève la raison). `salaireMoi` : notre part hebdomadaire.
+ function verifier(s,p,c,salaireMoi,jour){
+  const P=sortants(),moi=s.clubs[s.club];
+  requis(P.ouvert(s),'Prêts réservés aux clubs d’Élite et de deuxième division.');
+  requis(jour<=limite(s),'Date limite des prêts passée.');
+  requis(c.id!==s.club,'Ce joueur est déjà au club.');
+  requis(preteuse(s,c.id),'Aucun prêt possible avec ce club prêteur.');
+  requis(apte(p),'Ce joueur est blessé.');
+  requis(p.contractEnd>=s.season,'Son contrat est terminé.');
+  requis(p.age>=REGLES.ageMin&&!engage(s,p),'Ce joueur n’est pas disponible.');
+  requis(P.eligible(s,P.courant(s),p),'Joueur déjà prêté cette saison.');
+  requis(places(s,moi)>0,'Effectif complet.');
+  requis(P.quotas(s,P.courant(s),c.id,s.club).ok,'Quota de prêts atteint.');
+  const plafond=typeof budgetPlafondAnnuel==='function'?budgetPlafondAnnuel(moi):null;
+  if(plafond!==null){
+   const masse=typeof budgetMasse==='function'?budgetMasse(moi):moi.players.reduce((n,q)=>n+q.salary,0);
+   const hors=typeof jokerMedicalHorsPlafondHebdo==='function'?jokerMedicalHorsPlafondHebdo(s.club):0;
+   requis((masse-hors+salaireMoi)*52<=plafond,'Plafond salarial dépassé.');
+  }
+  const gestion=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salaireMoi):'';requis(!gestion,gestion);
+ }
+ // Le club compte sur lui : fixé pour la saison, jamais montré avant la demande.
+ const compte=(s,playerId,clubId)=>hash('pret-entrant|'+(s.careerVariation?.seed||0)+'|'+s.season+'|'+clubId+'|'+playerId)%100<REGLES.refusCompte;
+ // Réponse du club prêteur puis du joueur : null s'ils disent oui, sinon le code de la raison.
+ function refus(s,p,c,part){
+  const rang=devant(c,p,false);
+  if(rang===0)return 'titulaire';
+  if(rang<REGLES.rangMin)return 'doublure';
+  if(devant(c,p,true)<REGLES.rangMin)return 'blesses';
+  if(compte(s,p.id,c.id))return 'compte';
+  const m=REGLES.partMinimale,mini=(rang===REGLES.rangMin?m.troisieme:m.autres)-(p.age<=m.ageJeune?m.remiseJeune:0);
+  if(part<mini)return 'salaire';
+  if(p.age>=REGLES.joueur.ageRefusBanc&&devant(s.clubs[s.club],p,true)>=REGLES.joueur.rangRefus)return 'temps';
+  return null;
+ }
+ function creer(s){return s.pretsEntrants={version:VERSION,saison:s.season,compteur:0,prets:[],archives:[]};}
+ function archiver(st){
+  if(st.prets.length)st.archives.unshift({saison:st.saison,prets:st.prets.map(l=>({joueur:l.joueur,nom:l.nom,de:l.de,statut:l.statut}))});
+  st.archives=st.archives.slice(0,REGLES.maxArchives);st.prets=[];
+ }
+ function ouvrirSaison(s,st){
+  if(st.saison===s.season)return;
+  check(!st.prets.some(l=>l.statut==='en-cours'),'prêt en cours d’une saison close.');
+  archiver(st);st.saison=s.season;
+ }
+ function journal(s,texte){if(Array.isArray(s.news)){s.news.unshift(texte);s.news=s.news.slice(0,100);}}
+ function sansOffres(s,id){
+  if(!s.economy)return;
+  if(s.economy.listings)delete s.economy.listings[id];
+  if(s.economy.offers?.some(o=>o.playerId===id))s.economy.offers=s.economy.offers.filter(o=>o.playerId!==id);
+  for(const key of Object.keys(s.economy.talks||{}))if(s.economy.talks[key]?.id===id)delete s.economy.talks[key];
+ }
+ function demander(s,payload,jour){
+  const {playerId,part,duree}=payload||{};
+  requis(REGLES.parts.includes(part),'Choisis la part du salaire.');
+  requis(REGLES.durees.includes(duree),'Choisis la durée du prêt.');
+  const x=chercher(s,playerId);requis(x,'Joueur introuvable.');
+  const {p,c}=x,salaire=p.salary,salaireMoi=Math.round(salaire*part/100);
+  verifier(s,p,c,salaireMoi,jour);
+  const code=refus(s,p,c,part);
+  if(code)return {ok:true,accepte:false,code,raison:RAISONS[code],playerId,nom:p.name,club:c.id};
+  const st=s.pretsEntrants||creer(s);ouvrirSaison(s,st);
+  check(st.prets.length<REGLES.maxPrets,'trop de prêts cette saison.');
+  const l={id:'pret-entrant-'+(++st.compteur),joueur:p.id,nom:p.name,de:c.id,vers:s.club,saison:s.season,jour,duree,fin:echeance(s,jour,duree),part,salaire,salaireMoi,paye:0,
+   avant:{salary:salaire,joinedSeason:p.joinedSeason??null,joinedRound:p.joinedRound??null,formerClub:p.formerClub??null},statut:'en-cours'};
+  c.players=c.players.filter(q=>q.id!==p.id);
+  sansOffres(s,p.id);
+  p.salary=salaireMoi;p.joinedSeason=s.season;p.joinedRound=s.round;p.formerClub=c.name;
+  s.clubs[s.club].players.push(p);
+  st.prets.push(l);
+  if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
+  journal(s,p.name+' arrive en prêt de '+c.name+'.');
+  return {ok:true,accepte:true,id:l.id,playerId:p.id,nom:p.name,club:c.id,fin:l.fin};
+ }
+
+ // ------------------------------------------------------------------ retour et paie
+ function terminer(s,l){
+  const hote=s.clubs[l.vers],p=hote?.players.find(q=>q.id===l.joueur),origine=s.clubs[l.de];
+  if(!p||origine.players.some(q=>q.id===l.joueur)){l.statut='interrompu';return false;}
+  hote.players=hote.players.filter(q=>q.id!==p.id);
+  p.salary=l.avant.salary;
+  for(const k of ['joinedSeason','joinedRound','formerClub']){if(l.avant[k]===null)delete p[k];else p[k]=l.avant[k];}
+  origine.players.push(p);l.statut='termine';
+  sansOffres(s,p.id);
+  if(l.vers===s.club){
+   s.lineup=(s.lineup||[]).map(x=>x===p.id?null:x);s.reserves=(s.reserves||[]).map(x=>x===p.id?null:x);
+   if(typeof repairSheet==='function')repairSheet();
+   if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
+  }
+  journal(s,p.name+' termine son prêt et retourne à '+origine.name+'.');
+  return true;
+ }
+ // Après chaque commande (worker.cjs) : les prêts arrivés à échéance se terminent.
+ function observer(s,jour){
+  if(!s?.pretsEntrants||!iso(jour)||s.live&&!s.live.finished)return 0;
+  let n=0;
+  for(const l of enCours(s))if(jour>=l.fin&&terminer(s,l))n++;
+  return n;
+ }
+ // 1er juillet (calendrier-mutations.cjs, avant les fins de contrat) et passage de saison : tout rentre.
+ function retours(s){
+  const out=[];
+  for(const l of enCours(s))if(terminer(s,l))out.push({from:l.de,playerId:l.joueur});
+  return out;
+ }
+ function finSaison(s){
+  const st=s.pretsEntrants;if(!obj(st))return false;
+  retours(s);archiver(st);st.saison=s.season+1;delete st.derniereSemaine;
+  return true;
+ }
+ // Une fois par semaine, le prêteur paie sa part (la nôtre part avec la paie du club).
+ function semaine(s,jour){
+  const st=s.pretsEntrants;if(!obj(st))return false;
+  const cle=s.season+':'+(s.worldMode?.week??s.round);
+  if(st.derniereSemaine===cle)return false;
+  st.derniereSemaine=cle;
+  for(const l of enCours(s)){
+   const montant=l.salaire-l.salaireMoi;if(!(montant>0)||jour>=l.fin)continue;
+   s.clubs[l.de].cash-=montant;l.paye+=montant;
+  }
+  return true;
+ }
+
+ // ------------------------------------------------------------------ commandes, lecture, validation
+ const aujourdhui=s=>typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.calendarToday==='function'?CDWorldCareer.calendarToday(s):null;
+ function execute(command,payload){
+  check(command==='pret_entrant_demander','commande inconnue.');
+  requis(obj(payload)&&Object.keys(payload).every(k=>['playerId','part','duree'].includes(k))&&text(payload.playerId),'Demande de prêt invalide.');
+  const s=etat();requis(s&&!s.live&&s.phase!=='ended','Prêts indisponibles pendant le match ou après la saison.');
+  const jour=aujourdhui(s);requis(iso(jour),'Date du jour inconnue.');
+  return {pretEntrant:demander(s,payload,jour)};
+ }
+ // Sans état : aucune clé dans le modèle.
+ function project(){
+  const s=etat(),st=s?.pretsEntrants;if(!obj(st))return undefined;
+  return {saison:st.saison,prets:st.prets.map(l=>({id:l.id,joueur:l.joueur,nom:l.nom,club:l.de,nomClub:s.clubs[l.de]?.name||'',depuis:l.jour,fin:l.fin,part:l.part,salaire:l.salaire,salaireMoi:l.salaireMoi,statut:l.statut})),archives:st.archives};
+ }
+ function validate(s){
+  if(!s||s.pretsEntrants===undefined)return true;
+  const st=s.pretsEntrants;
+  check(obj(st)&&st.version===VERSION&&int(st.saison,1,s.season+1)&&int(st.compteur,0,1e9),'état invalide.');
+  check(Object.keys(st).every(k=>['version','saison','compteur','prets','archives','derniereSemaine'].includes(k)),'champs inconnus.');
+  check(st.derniereSemaine===undefined||typeof st.derniereSemaine==='string'&&/^\d+:\d+$/.test(st.derniereSemaine),'semaine invalide.');
+  const club=id=>int(id,0,s.clubs.length-1),ids=new Set();
+  check(Array.isArray(st.prets)&&st.prets.length<=REGLES.maxPrets,'prêts invalides.');
+  for(const l of st.prets){
+   check(obj(l)&&text(l.id)&&text(l.joueur)&&typeof l.nom==='string'&&club(l.de)&&club(l.vers)&&l.de!==l.vers&&l.saison===st.saison&&iso(l.jour)&&iso(l.fin)&&REGLES.durees.includes(l.duree)&&REGLES.parts.includes(l.part)
+    &&int(l.salaire,0,100000)&&int(l.salaireMoi,0,l.salaire)&&Number.isFinite(l.paye)&&l.paye>=0&&obj(l.avant)&&int(l.avant.salary,0,100000)&&['en-cours','termine','interrompu'].includes(l.statut),'prêt invalide.');
+   if(l.statut!=='en-cours')continue;
+   check(!ids.has(l.joueur),'joueur prêté deux fois.');ids.add(l.joueur);
+   check(s.clubs[l.vers].players.some(p=>p.id===l.joueur)&&!s.clubs[l.de].players.some(p=>p.id===l.joueur),'emprunté absent du club d’accueil.');
+  }
+  check(Array.isArray(st.archives)&&st.archives.length<=REGLES.maxArchives&&st.archives.every(a=>obj(a)&&int(a.saison,1,s.season)&&Array.isArray(a.prets)&&a.prets.length<=REGLES.maxPrets),'archives invalides.');
+  return true;
+ }
+ function installHooks(){
+  globalThis.pretEntrantEst=estEntrant;
+  globalThis.pretEntrantPret=pretDe;
+  globalThis.pretsEntrantsRetours=()=>{const s=etat();return s&&!(s.live&&!s.live.finished)?retours(s):[];};
+  const train=globalThis.trainWeek;
+  if(typeof train==='function'&&!train.__pretsEntrants){
+   const wrapped=function(){const s=etat();if(s?.pretsEntrants&&!(s.live&&!s.live.finished)){const jour=aujourdhui(s);if(iso(jour))semaine(s,jour);}return train.apply(this,arguments);};
+   Object.assign(wrapped,train);wrapped.__pretsEntrants=true;globalThis.trainWeek=wrapped;
+  }
+  // Fin de saison : les empruntés repartent avant les échéances de contrat.
+  const avancer=globalThis.advanceSeason;
+  if(typeof avancer==='function'&&!avancer.__pretsEntrants){
+   const wrapped=function(){const s=etat();if(s?.pretsEntrants&&s.phase==='ended'&&!s.live)finSaison(s);return avancer.apply(this,arguments);};
+   Object.assign(wrapped,avancer);wrapped.__pretsEntrants=true;globalThis.advanceSeason=wrapped;
+  }
+  return true;
+ }
+ return {REGLES,project,validate,execute,installHooks,demander,observer:(s=etat(),jour)=>observer(s,jour??(s?aujourdhui(s):null)),retours,finSaison,semaine,estEntrant,_tests:{compte}};
+}
+module.exports={files,commands,factory};

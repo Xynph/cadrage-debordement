@@ -242,7 +242,9 @@ module.exports=function nativeSeasonRecapFactory(){
    return null;
   }).filter(Boolean);
   const effectifSaison=juillet?(own.players||[]).filter(p=>!arrivesJuillet.has(p.id)).concat(partisJuillet.filter(p=>!(own.players||[]).includes(p))):own.players||[];
-  const finDeContrat=p=>libresJuillet.has(p.id)||Number.isInteger(p.contractEnd)&&p.contractEnd<=season;
+  // Empruntés (prets-entrants.cjs) : leur contrat n'est pas le nôtre.
+  const empruntes=new Set((S.pretsEntrants?.prets||[]).filter(l=>l.statut==='en-cours').map(l=>l.joueur));
+  const finDeContrat=p=>!empruntes.has(p.id)&&(libresJuillet.has(p.id)||Number.isInteger(p.contractEnd)&&p.contractEnd<=season);
   const squad=effectifSaison.map(p=>{
    // Projeter la reprise sur une copie avec le programme courant et le joueur source pour reconnaître son club.
    const next=JSON.parse(JSON.stringify(p));

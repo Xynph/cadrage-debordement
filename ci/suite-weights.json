@@ -721,6 +721,8 @@
       "tests/precontrat-remboursement-budget.cjs": 26,
       "tests/presse-blocages-conference.cjs": 106,
       "tests/pret-vente-partielle-monde.cjs": 22,
+      "tests/prets-entrants-carriere.cjs": 115,
+      "tests/prets-entrants.cjs": 1,
       "tests/prets-pros-carriere.cjs": 87,
       "tests/prevention-blessures-sans-report.cjs": 41,
       "tests/profile-before-import-compression.cjs": 59,

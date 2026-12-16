@@ -78,7 +78,7 @@ function factory(){
   const c=clubDe(s);if(!c||!Array.isArray(c.players))return 0;
   let n=0;
   for(const p of c.players){
-   if(!sousContrat(p)||aJour(p,s))continue;
+   if(!sousContrat(p)||aJour(p,s)||typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))continue;
    poser(p,deduire(p,c.players),true,s);n++;
   }
   return n;
