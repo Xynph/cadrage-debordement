@@ -26,10 +26,13 @@ function preparer(sortie) {
     const soins = model.clubLife.clubSupport;
     model = jeu.regler(jeu.call('medical_protocol', { context: soins.context, id: ouvreur, protocol: 'standard' }));
     assert.equal(model.clubLife.clubMeetings.scene, null, 'aucun rendez-vous en attente');
-    fs.writeFileSync(sortie, jeu.call('export').meta.exportText);
+    const depart = jeu.call('export').meta.exportText;
+    fs.writeFileSync(sortie, depart);
     const candidats = jeu.call('prets_entrants_sheet').pretsEntrantsSheet.candidats;
     assert.ok(candidats.every(c => c.rang >= 3), 'ni titulaire ni première doublure dans la liste');
     const demander = c => {
+      // Chaque demande part de la même partie : un accord trouvé en cherchant ne doit pas fausser la suite.
+      jeu.call('import', { text: depart });
       const r = jeu.brut('pret_entrant_demander', { playerId: c.id, part: 75, duree: 8 });
       assert.equal(r.ok, true, r.error);
       return r.model.meta.pretEntrant;
