@@ -193,7 +193,7 @@ function factory(){
   if(!s||!sortants().ouvert(s)||!iso(jour))return {ouvert:false};
   const moi=s.clubs[s.club],masse=masseHebdo(s)*52,fermee=fermeture(s,jour),quota=quotaSaison(s);
   const examines=[];
-  if(!fermee)for(const c of s.clubs)for(const p of c.players)if(!empechement(s,p,c,jour))examines.push({p,c});
+  if(!fermee)for(const c of s.clubs)for(const p of c.players)if(!empechement(s,p,c,jour)&&devant(c,p,false)>=REGLES.rangMin)examines.push({p,c});
   const ordre=[...new Set(typeof POS!=='undefined'?POS:s.clubs.flatMap(c=>c.players.map(p=>p.pos)))];
   const blesses=moi.players.filter(p=>!apte(p));
   const postes=ordre.map(pos=>({pos,n:examines.filter(x=>x.p.pos===pos).length,blesses:blesses.filter(p=>p.pos===pos).length}));

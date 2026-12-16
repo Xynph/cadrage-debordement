@@ -218,7 +218,7 @@ function lireFeuille(s, payload = {}, jour = JOUR) {
   try { return K.feuille(payload); } finally { delete globalThis.S; delete globalThis.CDWorldCareer; }
 }
 
-test('Feuille : les candidats sont exactement ceux que la demande examine, sans rien écrire', () => {
+test('Feuille : les joueurs à partir du 3e chez eux que la demande examine, sans rien écrire', () => {
   const s = carriere(), x = id => joueur(s, id);
   x('c1-ouvreur2').injury = 3;          // blessé
   x('c2-ouvreur2').contractEnd = 0;     // contrat terminé
@@ -229,9 +229,10 @@ test('Feuille : les candidats sont exactement ceux que la demande examine, sans 
   assert.equal(f.ouvert, true); assert.equal(f.fermee, null); assert.equal(f.poste, 'ouvreur');
   const vus = new Set(f.candidats.map(c => c.id));
   for (const c of s.clubs) for (const p of c.players.filter(p => p.pos === 'ouvreur' && c.id !== s.club)) {
-    let examine = true;
-    try { demander(JSON.parse(avant), p.id, 100); } catch (e) { examine = false; }
-    assert.equal(vus.has(p.id), examine, p.id);
+    let propose = false;
+    // Ni leur titulaire ni leur première doublure : ils ne partent jamais, la liste ne les propose pas.
+    try { propose = !['titulaire', 'doublure'].includes(demander(JSON.parse(avant), p.id, 100).code); } catch (e) { /* écarté d'office */ }
+    assert.equal(vus.has(p.id), propose, p.id);
   }
   for (const id of ['c1-ouvreur2', 'c2-ouvreur2', 'c6-ouvreur2', 'c5-ouvreur2', 'c0-ouvreur0']) assert.equal(vus.has(id), false, id);
   const c = f.candidats.find(c => c.id === 'c3-ouvreur3');

@@ -28,6 +28,7 @@ function preparer(sortie) {
     assert.equal(model.clubLife.clubMeetings.scene, null, 'aucun rendez-vous en attente');
     fs.writeFileSync(sortie, jeu.call('export').meta.exportText);
     const candidats = jeu.call('prets_entrants_sheet').pretsEntrantsSheet.candidats;
+    assert.ok(candidats.every(c => c.rang >= 3), 'ni titulaire ni première doublure dans la liste');
     const demander = c => {
       const r = jeu.brut('pret_entrant_demander', { playerId: c.id, part: 75, duree: 8 });
       assert.equal(r.ok, true, r.error);
@@ -36,7 +37,7 @@ function preparer(sortie) {
     let non = null, oui = null;
     // Seulement ceux que le plafond salarial laisse demander à 75 % (les autres n'ont pas de bouton).
     const payables = candidats.filter(c => c.parts.find(p => p.part === 75).blocage === null);
-    for (const c of payables.filter(c => c.rang <= 2)) { if (!demander(c).accepte) { non = c; break; } }
+    for (const c of payables.filter(c => c.rang >= 3)) { if (!demander(c).accepte) { non = c; break; } }
     for (const c of payables.filter(c => c.rang >= 3 && c.age <= 23)) { if (demander(c).accepte) { oui = c; break; } }
     console.log('INFO payables', payables.length, 'sur', candidats.length);
     assert.ok(non && oui, 'un refus et un accord au poste du blessé');
