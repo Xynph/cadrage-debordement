@@ -3,7 +3,8 @@ extends RefCounted
 ## Tout vient du modèle projeté par le moteur (ce que le manager voit) : jamais d'information cachée.
 ## Les joueurs du marché non observés n'ont ni note ni attributs dans le modèle (couche connaissance) ;
 ## Gabi le dit au lieu de deviner. Déterministe : mêmes données, même avis (la variante de phrase dépend
-## de la semaine, pour ne pas radoter d'une semaine à l'autre).
+## de la semaine, pour ne pas radoter d'une semaine à l'autre). Son avis suit la situation (âge, adversaire, état) et
+## peut aller contre le réflexe (garder deux cadres un peu justes avant un gros match) : retour testeur, 16/12/2026.
 ## Ton : bienveillant, franc, imagé, un brin têtu sur la conquête, prudent avec les jeunes. 1 à 3 phrases.
 
 const G = preload("res://ui/game_skin.gd")
@@ -65,6 +66,9 @@ static func _semaine(model: Dictionary) -> int:
 
 static func _variante(model: Dictionary, choix: Array) -> String:
 	return str(choix[posmod(_semaine(model), choix.size())])
+
+static func _variante_rang(semaine: int, choix: Array) -> String:
+	return str(choix[posmod(semaine / 5, choix.size())])
 
 static func _nom(joueur: Dictionary) -> String:
 	var complet := str(joueur.get("name", "")).strip_edges()
@@ -209,7 +213,23 @@ static func _bureau(model: Dictionary) -> Dictionary:
 		return _resultat("C'est jour de match contre %s. Vérifie la feuille, la fraîcheur des avants, et laisse les gars respirer." % opponent, "consigne", NEUTRE)
 	if not opponent.is_empty():
 		var texte := "Prochain rendez-vous : %s. " % opponent
-		texte += "Le moral est haut (%d), ne le gaspille pas en séances de trop." % int(morale) if morale >= 75 else ("Le moral est bas (%d) : une séance légère et un mot à chacun, ça vaut mieux qu'un discours." % int(morale) if morale >= 0 and morale < 50 else "Prépare-le dans l'ordre : l'effectif, la composition, puis le plan de jeu.")
+		if morale >= 75:
+			texte += _variante(model, [
+				"Le moral est haut (%d), ne le gaspille pas en séances de trop." % int(morale),
+				"Les gars ont le sourire (%d de moral) : c'est le moment de leur demander un peu plus." % int(morale),
+				"Moral à %d. Ne t'endors pas dessus, c'est là qu'on se fait surprendre." % int(morale),
+			])
+		elif morale >= 0 and morale < 50:
+			texte += _variante(model, [
+				"Le moral est bas (%d) : une séance légère et un mot à chacun, ça vaut mieux qu'un discours." % int(morale),
+				"Moral à %d. Fais-les jouer à l'entraînement, des petits matchs : on se parle mieux après." % int(morale),
+			])
+		else:
+			texte += _variante(model, [
+				"Procède dans l'ordre : l'effectif, la composition, puis le plan de jeu.",
+				"Regarde d'abord leur dernier match, on choisira les hommes ensuite.",
+				"La semaine est ouverte : un point fort à travailler, pas trois.",
+			])
 		return _resultat(texte, "consigne", POSITIF if morale >= 75 else NEUTRE)
 	return _resultat("Pas de match à l'horizon immédiat. C'est le moment de régler les dossiers qui traînent : contrats, staff, jeunes.", "consigne", NEUTRE)
 
@@ -222,18 +242,49 @@ static func _effectif(model: Dictionary) -> Dictionary:
 	for person: Variant in squad(model):
 		if not person is Dictionary: continue
 		if blesse(person): injured.append(person)
-		elif condition(person) < 75: tired.append(person)
+		elif condition(person) < 75 and _nombre(person.get("suspension")) <= 0 and not _en_selection(person): tired.append(person)
 		if int(_nombre(person.get("contractEnd"), 9)) <= 1: expiring.append(person)
 		var f: Variant = forme(model, str(person.get("id", "")))
 		if f != null and float(f) > best_form: best_form = float(f); best = person
 	tired.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return condition(a) < condition(b))
 	if injured.size() >= 3:
-		return _resultat("%d blessés dans le groupe. Ne tire pas sur ceux qui restent : à force d'user les mêmes, on finit en demi-finale avec des fantômes." % injured.size(), "mauvaise_nouvelle", NEGATIF)
+		return _resultat("%d blessés dans le groupe. %s" % [injured.size(), _variante(model, [
+			"Ne tire pas sur ceux qui restent : à force d'user les mêmes, on finit en demi-finale avec des fantômes.",
+			"Va voir qui pousse au centre : il faudra peut-être lancer un gamin plus tôt que prévu.",
+			"Fais tourner à l'entraînement, et garde tes forces pour le samedi.",
+		])], "mauvaise_nouvelle", NEGATIF)
 	if not tired.is_empty():
 		var tired_player: Dictionary = tired[0]
 		var texte := "%s est à %d %% de condition" % [_nom(tired_player), int(condition(tired_player))]
 		texte += " et il n'est pas le seul (%d sous 75 %%). " % tired.size() if tired.size() > 1 else ". "
-		texte += "Allège sa charge, ou il te lâchera au mauvais moment."
+		var age := int(_nombre(tired_player.get("age"), 26))
+		if condition(tired_player) >= 62 and gros_match(model) and age < 33 and _aligne(model, tired_player):
+			texte += "Mais avec %s qui arrive, je ne le sortirais pas : ménage-le à l'entraînement, et qu'il joue." % adversaire(model)
+			return _resultat(texte, "consigne", NEUTRE)
+		# Très bas, l'âge ne rassure plus : aucune phrase légère.
+		if condition(tired_player) < 55 and age < 31:
+			texte += _variante(model, [
+				"Il est à plat : au repos, sans discuter.",
+				"Là, on ne tire plus dessus : deux jours au calme.",
+				"Je ne le ferais pas courir avant qu'il ait récupéré.",
+			])
+		elif age <= 22:
+			texte += _variante(model, [
+				"À son âge ça repart vite : un jour au calme et je le relance.",
+				"Les jeunes jambes pardonnent : je ne m'affolerais pas.",
+			])
+		elif age >= 31:
+			texte += _variante(model, [
+				"À son âge, je ne discute pas : au repos.",
+				"Un ancien ne récupère pas en courant : donne-lui deux jours.",
+			])
+		else:
+			texte += _variante(model, [
+				"Allège sa charge, ou il te lâchera au mauvais moment.",
+				"Une séance sans contact et il devrait repartir.",
+				"S'il y a quelqu'un de frais derrière, c'est le moment de le montrer.",
+				"Rien d'alarmant à mon sens, mais pas de zèle non plus.",
+			].slice(0, 4 if condition(tired_player) >= 65 else 3))
 		return _resultat(texte, "mise_en_garde", NEUTRE)
 	if expiring.size() >= 5:
 		return _resultat("%d contrats s'arrêtent à la fin de la saison. Prolonge ceux qui portent le maillot, pas ceux qui portent les beaux discours." % expiring.size(), "mise_en_garde", NEUTRE)
@@ -251,9 +302,17 @@ static func _entrainement(model: Dictionary) -> Dictionary:
 	if heavy >= 3:
 		return _resultat("%d joueurs sont dans le rouge côté charge. Une séance de conquête courte, sans plaquages, et tout le monde au bain froid." % heavy, "mise_en_garde", NEUTRE)
 	if _jour_de_match(model):
-		return _resultat("Veille ou jour de match : pas de charge. On répète les lancements de touche à vide, on rentre tôt.", "consigne", NEUTRE)
+		return _resultat(_variante(model, [
+			"Veille ou jour de match : pas de charge. On répète les lancements de touche à vide, on rentre tôt.",
+			"Plus rien à gagner à l'entraînement aujourd'hui. Des passes, deux lancements, et au calme.",
+			"Laisse-les tranquilles : ce qui n'est pas appris ne le sera pas ce soir.",
+		]), "consigne", NEUTRE)
 	if low >= 4:
-		return _resultat("%d joueurs sous 80 %% de condition. Tu peux travailler, mais la conquête d'abord et le physique léger : un pilier cuit ne pousse plus." % low, "mise_en_garde", NEUTRE)
+		return _resultat("%d joueurs sous 80 %% de condition. %s" % [low, _variante(model, [
+			"Tu peux travailler, mais la conquête d'abord et le physique léger : un pilier cuit ne pousse plus.",
+			"Vidéo et lancements cette semaine, les contacts attendront.",
+			"Je couperais les séances en deux : les frais chargent, les autres récupèrent.",
+		])], "mise_en_garde", NEUTRE)
 	return _resultat(_variante(model, [
 		"Les organismes vont bien. Mets de la mêlée cette semaine : on n'a jamais perdu un match pour avoir trop poussé à l'entraînement.",
 		"Le groupe est frais. Une bonne séance de touche, les sauteurs et les lanceurs ensemble : c'est là qu'on gagne les ballons qui comptent.",
@@ -515,8 +574,15 @@ static func fatigue_courte(model: Dictionary, avis: Dictionary) -> String:
 		parts.append("%s (%d %%) pour %s" % [_nom(entrant), int(condition(entrant)), _nom(sortant)])
 	var total := int(fatigue_donnees(model).get("count", parts.size()))
 	var qui := "%d des %d titulaires fatigués" % [parts.size(), total] if total > parts.size() else "%d titulaires fatigués" % parts.size()
-	if parts.size() > 2: return "Je ferais souffler %s : %s et %d autre%s." % [qui, ", ".join(parts.slice(0, 2)), parts.size() - 2, "s" if parts.size() > 3 else ""]
-	return "Je ferais souffler les fatigués : %s." % " ; ".join(parts)
+	var liste := " ; ".join(parts)
+	if parts.size() > 2: liste = "%s et %d autre%s" % [", ".join(parts.slice(0, 2)), parts.size() - 2, "s" if parts.size() > 3 else ""]
+	if parts.size() <= 2: qui = "les fatigués"
+	return _variante(model, [
+		"Je ferais souffler %s : %s.",
+		"Des jambes fraîches : je ferais souffler %s. %s.",
+		"Il est temps de laisser souffler %s : %s.",
+		"Ne tire pas sur la corde, fais souffler %s : %s.",
+	]) % [qui, liste]
 
 
 ## Protocole des Bleus : des joueurs de la liste de 33 sont sur la feuille alors qu'ils doivent souffler ce week-end
@@ -562,6 +628,8 @@ static func _liste(noms: Array) -> String:
 static func fatigue(model: Dictionary) -> Dictionary:
 	var data := fatigue_donnees(model)
 	if data.is_empty(): return {}
+	var gardes := a_garder(model)
+	if not gardes.is_empty(): return _garder(model, gardes)
 	var seuil := int(_nombre(data.get("threshold"), 70))
 	var changes: Array = []
 	for change: Variant in data.get("changes", []) if data.get("changes") is Array else []:
@@ -602,6 +670,54 @@ static func fatigue(model: Dictionary) -> Dictionary:
 	if changes.size() < n: court = "%s — je propose %d changement%s ; pour les autres, personne de frais au poste." % [titulaires, changes.size(), "s" if changes.size() > 1 else ""]
 	var resultat := _resultat(court, "mise_en_garde", NEUTRE, {"type": "composition", "changements": changes.map(func(c: Dictionary) -> Dictionary: return {"slot": int(c.slot), "playerId": str(c.playerId), "sortant": str(c.sortant)}), "libelle": "Suivre le conseil", "detail": "Faire souffler les titulaires fatigués"})
 	resultat["plus"] = texte
+	return resultat
+
+## Prochain adversaire parmi les quatre premiers après quatre matchs au moins (avant, la place ment) : un match où l'on ne
+## se prive pas de ses cadres.
+static func gros_match(model: Dictionary) -> bool:
+	var next: Variant = model.get("next")
+	if not next is Dictionary: return false
+	var own := str(model.get("club", {}).get("id", ""))
+	for side in ["home", "away"]:
+		var club: Variant = next.get(side)
+		if club is Dictionary and str(club.get("id", "")) != own:
+			var rang := int(_nombre(club.get("rank"), 0))
+			return bool(club.get("standingsOpen", false)) and int(_nombre(club.get("played"), 0)) >= 4 and rang >= 1 and rang <= 4
+	return false
+
+## Titulaires signalés fatigués que Gabi garderait quand même : avant un gros match, deux au plus, à peine sous le seuil
+## (62 % au moins) et de 32 ans au plus. Vide : il les fait souffler.
+static func a_garder(model: Dictionary) -> Array:
+	var starters: Array = fatigue_donnees(model).get("starters", [])
+	if starters.is_empty() or starters.size() > 2 or not gros_match(model): return []
+	for starter: Variant in starters:
+		if not starter is Dictionary or _nombre(starter.get("condition"), 0) < 62: return []
+		if not _aligne(model, joueur(model, str(starter.get("playerId", "")))): return []
+		if int(_nombre(joueur(model, str(starter.get("playerId", ""))).get("age"), 26)) > 32: return []
+	return starters
+
+static func _en_selection(person: Dictionary) -> bool:
+	return person.get("playerFacts") is Dictionary and bool(person.playerFacts.get("onInternationalDuty", false))
+
+## Titulaire qui peut jouer : ni suspendu, ni hors du XV, ni en sélection (aujourd'hui, ou le jour du match : le moteur
+## ne le propose alors plus à son maillot).
+static func _aligne(model: Dictionary, person: Dictionary) -> bool:
+	if str(person.get("status", "Titulaire")) != "Titulaire" or _nombre(person.get("suspension")) > 0 or _en_selection(person): return false
+	for slot: Variant in model.get("selection", {}).get("slots", []) if model.get("selection") is Dictionary else []:
+		if slot is Dictionary and str(slot.get("playerId", "")) == str(person.get("id", "")) and slot.get("eligibleIds") is Array:
+			return (slot.eligibleIds as Array).has(person.get("id"))
+	return true
+
+static func _garder(model: Dictionary, starters: Array) -> Dictionary:
+	var noms: Array = []
+	for starter: Dictionary in starters: noms.append(_nom(joueur(model, str(starter.get("playerId", "")))))
+	var le := "le" if noms.size() == 1 else "les"
+	var texte := _variante(model, [
+		"%s : un peu juste, mais contre %s je préfère %s garder et %s rappeler à l'heure de jeu." % [_liste(noms), adversaire(model), le, le],
+		"Contre %s, je veux mes cadres. Je vais %s garder : %s, quitte à changer tôt." % [adversaire(model), le, _liste(noms)],
+	])
+	var resultat := _resultat(texte, "consigne", NEUTRE)
+	resultat["garder"] = true
 	return resultat
 
 ## Nombre de titulaires du prochain match sous le seuil de condition (même source que l'alerte de Gabi :
