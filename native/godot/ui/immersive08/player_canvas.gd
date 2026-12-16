@@ -461,8 +461,6 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 		app.management_ui.immersive_player_tab = 3
 		app._render()
 		ClubUI.focus(app,"FullPlayerTab3"),["PlayerVerdict","PlayerVerdictContract","PlayerVerdictPoint"])
-	var lien := hero.find_child("PlayerVerdictContract", false, false) as Control
-	if lien != null and player.get("pretEntrant") is Dictionary: lien.tooltip_text = "Ouvrir le prêt"
 
 ## Ligne de verdict du bandeau (trait du club, texte, lien facultatif) ; `ids` : [ligne, lien, point].
 static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_texte: String, action: Callable, ids: Array) -> void:
