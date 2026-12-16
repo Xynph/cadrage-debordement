@@ -44,7 +44,13 @@ function preparer(sortie) {
     for (const c of payables.filter(c => c.rang >= 3 && c.age <= 23)) { if (demander(c).accepte) { oui = c; break; } }
     console.log('INFO payables', payables.length, 'sur', candidats.length);
     assert.ok(non && oui, 'un refus et un accord au poste du blessé');
-    return { non: non.id, oui: oui.id };
+    // Un second accord après le premier, pour la demande faite au clavier.
+    jeu.call('import', { text: depart });
+    assert.equal(jeu.call('pret_entrant_demander', { playerId: oui.id, part: 75, duree: 8 }).meta.pretEntrant.accepte, true);
+    const oui2 = payables.find(c => c.id !== oui.id && c.id !== non.id && c.age <= 23
+      && jeu.brut('pret_entrant_demander', { playerId: c.id, part: 75, duree: 8 }).model?.meta.pretEntrant.accepte);
+    assert.ok(oui2, 'un second accord au poste du blessé');
+    return { non: non.id, oui: oui.id, oui2: oui2.id };
   } finally { jeu.fermer(); }
 }
 
@@ -57,7 +63,7 @@ test('Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Ef
     ...(captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', process.env.CD_PRETS_ENTRANTS_TAILLE || '1920x1080'] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
     '--script', path.resolve(__dirname, 'godot-prets-entrants.gd'),
   ], {
-    env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: path.join(profile, 'donnees'), CD_PRETS_EXPORT: exportPath, CD_PRETS_NON: choix.non, CD_PRETS_OUI: choix.oui },
+    env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: path.join(profile, 'donnees'), CD_PRETS_EXPORT: exportPath, CD_PRETS_NON: choix.non, CD_PRETS_OUI: choix.oui, CD_PRETS_OUI2: choix.oui2 },
     encoding: 'utf8', windowsHide: true, timeout: 420000,
   });
   const output = (result.stdout || '') + (result.stderr || '');

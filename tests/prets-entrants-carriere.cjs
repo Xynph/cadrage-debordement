@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { test } = require('node:test');
-const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+const { ouvrir, creer, jusquAuMatch, jouerLeMatch, jusquALaSemaineSuivante } = require('./helpers/carriere-monde.cjs');
 const { preparerFin } = require('./helpers/fin-de-saison-monde.cjs');
 const J = require('./helpers/mouvements-juillet.cjs');
 const { FILE } = require('../native/engine/action-journal.cjs');
@@ -266,5 +266,55 @@ test('Argent : le prêteur paie sa part au même barème et aux mêmes charges q
     const nousDeux = (salaires - rond(effectif * 52 / N)) + x.salary * 0.5 * 52 / N;
     assert.ok(Math.abs(nousDeux - x.salary * 52 / N) <= 100, nousDeux + ' contre ' + x.salary * 52 / N);
     assert.equal(L('S.pretsEntrants.prets[0].paye'), Math.round(reste * 52 / N * 1.4));
+  } finally { jeu.fermer(); }
+});
+
+// Cadence journalière (celle du jeu, les sélections avancent) : en juillet, des empruntables sont déjà sur les listes d'été.
+test('Emprunté en sélection puis sur la feuille : appelé, rentré, il joue ; un retour de prêt pendant la sélection ne casse rien', { timeout: 450000 }, () => {
+  const jeu = ouvrir({ testVm: true });
+  const L = J.lire(jeu);
+  try {
+    creer(jeu, CLUB);
+    const appeles = L(`(S.national.career.callups||[]).filter(c=>c.from<='2026-07-26'&&c.through>='2026-08-10').flatMap(c=>c.playerIds.map(id=>({id,jusque:c.through})))
+      .filter(a=>S.clubs.some(c=>c.id!==S.club&&['elite','accession'].includes(CDWorldCareer.leagueId(S,c.id))&&c.players.some(p=>p.id===a.id&&!(p.injury>0))))`);
+    assert.ok(appeles.length > 3, 'des empruntables sur les listes d’été : ' + appeles.length);
+    const pris = [];
+    for (const a of appeles) {
+      if (pris.length === 2) break;
+      const r = jeu.brut('pret_entrant_demander', { playerId: a.id, part: 100, duree: pris.length ? 4 : 'saison' });
+      if (r.ok && r.model.meta.pretEntrant.accepte) pris.push({ ...a, club: r.model.meta.pretEntrant.club });
+    }
+    assert.equal(pris.length, 2, 'deux internationaux empruntés');
+    const [reste, repart] = pris;
+    const libere = (x, date) => L(`!!CDWorldCareer.clubReleaseOn(S,${JSON.stringify(x.id)},'${date}')`);
+    const chez = (club, x) => L(`S.clubs[${club}].players.some(p=>p.id===${JSON.stringify(x.id)})`);
+    assert.deepEqual([libere(reste, '2026-08-10'), libere(repart, '2026-08-10')], [true, true], 'appelés');
+    let model = jeu.call('snapshot');
+    for (let w = 0; w < 4; w++) model = jeu.regler(jeu.call('preseason_advance', { fromDate: model.meta.calendarToday, until: 'semaine' }));
+    // Le prêt court s'achève le 10 août, en pleine sélection : il rentre chez son club et reste convoqué.
+    assert.deepEqual([chez(CLUB, repart), chez(repart.club, repart), libere(repart, '2026-08-10')], [false, true, true]);
+    assert.equal(L('S.pretsEntrants.prets[1].statut'), 'termine');
+    assert.equal(chez(CLUB, reste), true);
+    jeu.call('save');
+    // Première rencontre : de retour de sélection, il se place sur la feuille et joue.
+    model = jusquAuMatch(jeu, model);
+    const id = JSON.stringify(reste.id), jour = L('CDWorldCareer.calendarToday(S)');
+    assert.ok(jour > reste.jusque, 'la sélection est finie : ' + jour);
+    assert.equal(libere(reste, jour), false, 'revenu');
+    L(`(S.clubs[S.club].players.find(p=>p.id===${id}).injury=0)`);
+    const poste = L(`[...Array(15).keys()].find(i=>naturalSlot(S.clubs[S.club].players.find(p=>p.id===${id}),i))`);
+    model = jeu.call('set_lineup', { slot: poste, playerId: reste.id });
+    if (!model.selection.valid) model = jeu.call('auto_lineup');
+    assert.ok(L(`S.lineup.includes(${id})`), 'sur la feuille');
+    model = jouerLeMatch(jeu, model);
+    // La feuille de la rencontre : titulaire, il a des minutes comme les autres.
+    const trace = L(`(()=>{const l=S.live||S.lastMatch,sh=l.sheets[l.userSide];return {minutes:sh.minutes[${id}]??0,utilise:sh.used.includes(${id})}})()`);
+    assert.ok(trace.utilise && trace.minutes > 0, 'il a joué : ' + JSON.stringify(trace));
+    // Journée close : le match entre dans le relevé du club et dans son temps de jeu.
+    jusquALaSemaineSuivante(jeu, model);
+    assert.equal(L(`nativeSystems.domain('clubSheet').compteurs(S,S.clubs[S.club]).parJoueur.get(${id})?.total??0`), 1, 'compté dans la feuille du club');
+    assert.ok(L(`S.clubs[S.club].players.find(p=>p.id===${id}).dev?.minutes??0`) > 0, 'temps de jeu enregistré');
+    assert.equal(chez(CLUB, reste), true);
+    jeu.call('save');
   } finally { jeu.fermer(); }
 });

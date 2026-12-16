@@ -197,6 +197,16 @@ func _retour() -> bool:
 	if is_instance_valid(composition) and composition.is_visible_in_tree():
 		composition.pressed.emit()
 		return true
+	# Recrutement › Prêts : Échap ferme le choix du poste, puis quitte la réponse « OUI » pour la liste.
+	if is_instance_valid(app.root_content.find_child("PretsPostes", true, false)):
+		var choix: Button = app.root_content.find_child("PretsPosteChoix", true, false) as Button
+		if is_instance_valid(choix) and choix.is_visible_in_tree():
+			choix.pressed.emit()
+			return true
+	var liste_prets: Button = app.root_content.find_child("PretsRetourListe", true, false) as Button
+	if is_instance_valid(liste_prets) and liste_prets.is_visible_in_tree():
+		liste_prets.pressed.emit()
+		return true
 	# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : Échap revient au recrutement.
 	var recrutement: Button = app.root_content.find_child("RecrutementRetour", true, false) as Button
 	if is_instance_valid(recrutement) and recrutement.is_visible_in_tree():

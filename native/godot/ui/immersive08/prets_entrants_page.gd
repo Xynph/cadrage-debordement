@@ -81,6 +81,8 @@ static func _recevoir(app: Control) -> void:
 	reponse.merge(meta, true)
 	reponse.jour = str(app.model.get("meta", {}).get("calendarToday", ""))
 	etat.pret_reponse = reponse
+	# Au clavier : après un OUI, le retour à la liste (après un NON, voir `_focus_apres_non`).
+	if bool(meta.get("accepte", false)): etat.focus = "PretsRetourListe"
 	# « Ils comptent sur lui » vaut pour toute la saison, quelle que soit la part demandée.
 	if str(meta.get("code", "")) == "compte":
 		var fixes: Dictionary = etat.get("pret_fixes", {})
@@ -109,6 +111,7 @@ static func _envoyer(app: Control, ligne: Dictionary, part: int, duree: Variant)
 	if app.waiting: return
 	app.management_ui.market.pret_demande = {"playerId": str(ligne.playerId), "part": part, "duree": str(duree), "modele": app.model, "ligne": ligne}
 	app.management_ui.market.pret_joueur = str(ligne.playerId)
+	app.management_ui.market.focus = "PretsDemander_" + Pieces._cle(str(ligne.playerId))
 	# Le poste affiché reste, même si le poste proposé d'office change après la réponse.
 	app.management_ui.market.pret_poste = str(ligne.pos)
 	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(app)
@@ -334,6 +337,7 @@ static func _panneau(page: Control, app: Control, f: Dictionary, haut: float, li
 		_texte(table, LARGEUR / 2.0, y + 130, "Aucun joueur", 28, Charte.IVOIRE_2, 700, 600, HORIZONTAL_ALIGNMENT_CENTER, "PretsEntrantsVide")
 	var defile := ScrollContainer.new()
 	defile.name = "PretsEntrantsListe"
+	defile.follow_focus = true
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	table.add_child(defile)
 	D.place(defile, Rect2(0, y, LARGEUR, h - y - 8))
@@ -351,10 +355,41 @@ static func _panneau(page: Control, app: Control, f: Dictionary, haut: float, li
 		_ligne(app, contenu, yl, e, defile)
 		yl += H_LIGNE
 	contenu.custom_minimum_size = Vector2(LARGEUR - 24, yl) * C.density
+	_focus_apres_non(etat, contenu)
+	_lier.call_deferred(page)
 	# La liste garde sa place quand l'écran est reconstruit.
 	var cible := int(etat.get("pret_defil", 0))
 	if cible > 0: (func(): if is_instance_valid(defile): defile.scroll_vertical = cible).call_deferred()
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): etat.pret_defil = int(v))
+
+## La ligne demandée a répondu NON (plus de bouton) : le focus passe à la demande suivante, sinon à la précédente.
+static func _focus_apres_non(etat: Dictionary, contenu: Control) -> void:
+	var voulu := str(etat.get("focus", ""))
+	if not voulu.begins_with("PretsDemander_"): return
+	var refusee := contenu.find_child("PretsLigne_" + voulu.trim_prefix("PretsDemander_"), false, false)
+	if refusee == null or refusee.find_child(voulu, false, false) != null: return
+	for ligne: Node in contenu.get_children():
+		var bouton := ligne.find_child("PretsDemander_*", false, false)
+		if bouton == null: continue
+		etat.focus = str(bouton.name)
+		if ligne.get_index() > refusee.get_index(): return
+
+## Flèches : des onglets à la première demande, de demande en demande, puis la barre du bas.
+static func _lier(page: Variant) -> void:
+	if not is_instance_valid(page) or not page.is_inside_tree(): return
+	var contenu: Node = page.find_child("PretsEntrantsLignes", true, false)
+	if contenu == null: return
+	var boutons: Array[Node] = contenu.find_children("PretsDemander_*", "Button", true, false)
+	if boutons.is_empty(): return
+	var onglet := page.find_child("MarketTabPrets", true, false) as Control
+	var barre := page.find_child("PretsPosteChoix", true, false) as Control
+	for i in boutons.size():
+		var b := boutons[i] as Control
+		var haut: Control = boutons[i - 1] if i > 0 else onglet
+		var bas: Control = boutons[i + 1] if i + 1 < boutons.size() else barre
+		if haut != null: b.focus_neighbor_top = b.get_path_to(haut)
+		if bas != null: b.focus_neighbor_bottom = b.get_path_to(bas)
+	if onglet != null: onglet.focus_neighbor_bottom = onglet.get_path_to(boutons[0])
 
 static func _ligne(app: Control, contenu: Control, y: float, e: Dictionary, defile: ScrollContainer) -> void:
 	var p: Dictionary = e.p
@@ -471,8 +506,13 @@ static func _pied(page: Control, app: Control, f: Dictionary, part: int, duree: 
 	barre.mouse_filter = Control.MOUSE_FILTER_PASS
 	var ouvert := bool(etat.get("pret_menu", false))
 	var n := (f.get("candidats", []) as Array).size()
+	# À l'ouverture, le focus entre dans les postes, sur celui affiché.
+	var rang := 0
+	var postes: Array = f.get("postes", [])
+	for i in postes.size():
+		if str(postes[i].pos) == str(f.poste): rang = i
 	var poste := Pieces._bouton(barre, Rect2(12, 10, 500, 54), "%s · %d  %s" % [str(f.poste), n, "▲" if ouvert else "▼"],
-		_regler.bind(app, "pret_menu", not ouvert, "PretsPosteChoix"), "PretsPosteChoix", false, 27)
+		_regler.bind(app, "pret_menu", not ouvert, "PretsPosteChoix" if ouvert else "PretsPoste_%d" % rang), "PretsPosteChoix", false, 27)
 	poste.set_meta("poste", str(f.poste))
 	_texte(barre, 544, 45, "VOTRE PART", 23, Charte.IVOIRE_2, 800, 150)
 	var parts: Array = REGLES_PARTS

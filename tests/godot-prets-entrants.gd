@@ -41,6 +41,109 @@ func click(point: Vector2) -> void:
 		var event := InputEventMouseButton.new(); event.button_index = MOUSE_BUTTON_LEFT; event.pressed = down; event.position = point; event.global_position = point
 		Input.parse_input_event(event); await process_frame
 	await settle()
+## Une touche, comme au clavier (appui puis relâchement).
+func touche(code: int) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new(); event.keycode = code; event.physical_keycode = code; event.pressed = down
+		Input.parse_input_event(event); await process_frame
+	await settle()
+func cible() -> String:
+	var c := root.gui_get_focus_owner()
+	return str(c.name) if c != null else ""
+## Flèche répétée jusqu'à ce que le focus réponde à `voulu` (limite d'appuis).
+func fleche_vers(code: int, voulu: Callable, limite := 8) -> bool:
+	for i in limite:
+		if voulu.call(cible()): return true
+		await touche(code)
+	return voulu.call(cible())
+## Rien qu'au clavier : liste, part, durée, poste, demande, Échap.
+func clavier(oui2: String) -> void:
+	app._navigate("Recrutement", false)
+	await wait_worker()
+	await create_timer(1.0).timeout
+	fermer_guide()
+	await click_id("MarketTabPrets")
+	await wait_worker()
+	await create_timer(0.5).timeout
+	(found("MarketTabPrets") as Control).grab_focus()
+	await settle()
+	check(await fleche_vers(KEY_DOWN, func(n: String) -> bool: return n.begins_with("PretsDemander_")), "Flèche bas : des onglets à la liste (%s)" % cible())
+	# La liste se parcourt jusqu'au bout, la ligne ciblée reste visible.
+	var vue := found("PretsEntrantsListe").get_global_rect()
+	var boutons := found("PretsEntrantsLignes").find_children("PretsDemander_*", "Button", true, false)
+	var vus := {}
+	var caches: Array[String] = []
+	for i in boutons.size() + 4:
+		var c := root.gui_get_focus_owner()
+		if c == null or not str(c.name).begins_with("PretsDemander_"): break
+		vus[str(c.name)] = true
+		if not vue.grow(2).encloses(c.get_global_rect()): caches.append(str(c.name))
+		await touche(KEY_DOWN)
+	check(boutons.size() > 13 and vus.size() == boutons.size(), "Flèches : toutes les lignes demandables atteintes (%d / %d)" % [vus.size(), boutons.size()])
+	check(caches.is_empty(), "La ligne ciblée reste à l'écran : " + ", ".join(caches.slice(0, 4)))
+	check(await fleche_vers(KEY_DOWN, func(n: String) -> bool: return n.begins_with("PretsPart") or n.begins_with("PretsDuree") or n == "PretsPosteChoix"), "Sous la liste : la barre des choix (%s)" % cible())
+	# Part et durée : flèches gauche / droite, Entrée choisit, le focus reste.
+	(found("PretsPart75") as Control).grab_focus()
+	await touche(KEY_RIGHT)
+	check(cible() == "PretsPart100", "Flèche droite : 100 %% (%s)" % cible())
+	await touche(KEY_ENTER)
+	check(bool(found("PretsPart100").get_meta("choisi")) and cible() == "PretsPart100", "Entrée choisit la part, focus gardé (%s)" % cible())
+	await touche(KEY_LEFT)
+	await touche(KEY_SPACE)
+	check(bool(found("PretsPart75").get_meta("choisi")) and cible() == "PretsPart75", "Espace choisit la part, focus gardé (%s)" % cible())
+	check(await fleche_vers(KEY_RIGHT, func(n: String) -> bool: return n == "PretsDuree12"), "Flèche droite : jusqu'à 12 semaines (%s)" % cible())
+	await touche(KEY_ENTER)
+	check(bool(found("PretsDuree12").get_meta("choisi")) and cible() == "PretsDuree12", "Entrée choisit la durée (%s)" % cible())
+	await touche(KEY_LEFT)
+	await touche(KEY_ENTER)
+	check(bool(found("PretsDuree8").get_meta("choisi")), "Retour à 8 semaines (%s)" % cible())
+	# Poste : la liste des postes s'ouvre, se parcourt, Échap la ferme.
+	(found("PretsPosteChoix") as Control).grab_focus()
+	await touche(KEY_ENTER)
+	check(found("PretsPostes") != null and cible().begins_with("PretsPoste_"), "Entrée ouvre les postes, focus dedans (%s)" % cible())
+	for i in 3: await touche(KEY_UP)
+	check(cible().begins_with("PretsPoste_"), "Flèches : le focus reste dans les postes (%s)" % cible())
+	await touche(KEY_ESCAPE)
+	check(found("PretsPostes") == null and cible() == "PretsPosteChoix", "Échap ferme les postes (%s)" % cible())
+	await touche(KEY_ENTER)
+	var depart := cible()
+	await touche(KEY_UP)
+	if cible() == depart: await touche(KEY_DOWN)
+	var voulu := str(root.gui_get_focus_owner().get_meta("poste", ""))
+	await touche(KEY_ENTER)
+	await wait_worker()
+	check(found("PretsPostes") == null and str(found("PretsPosteChoix").get_meta("poste")) == voulu and cible() == "PretsPosteChoix", "Entrée choisit le poste %s (%s)" % [voulu, cible()])
+	await touche(KEY_ENTER)
+	for b: Button in found("PretsPostes").find_children("PretsPoste_*", "Button", true, false):
+		if str(b.get_meta("poste")) == "Troisième ligne": b.grab_focus()
+	await touche(KEY_ENTER)
+	await wait_worker()
+	# Demander au clavier : la réponse laisse le focus sur la suite, pas en haut de l'écran.
+	var avant: int = app.model.squad.size()
+	var bouton := found("PretsDemander_" + cle(OS.get_environment("CD_PRETS_NON"))) as Control
+	check(bouton != null, "Le joueur à refuser est demandable")
+	if bouton != null:
+		bouton.grab_focus()
+		await settle()
+		await touche(KEY_ENTER)
+		await wait_worker()
+		await create_timer(0.5).timeout
+		check(texte("PretsReponse") == "NON" and app.model.squad.size() == avant, "Entrée demande : NON")
+		check(cible().begins_with("PretsDemander_"), "Après un NON, le focus reste dans la liste (%s)" % cible())
+	bouton = found("PretsDemander_" + cle(oui2)) as Control
+	check(bouton != null, "Le second joueur est demandable")
+	if bouton == null: return
+	bouton.grab_focus()
+	await settle()
+	await touche(KEY_SPACE)
+	await wait_worker()
+	await create_timer(0.5).timeout
+	check(texte("PretsReponse") == "OUI" and app.model.squad.size() == avant + 1 and emprunte(oui2), "Espace demande : OUI, sans avancer le calendrier")
+	check(cible() == "PretsRetourListe", "Après un OUI, le focus est sur le retour à la liste (%s)" % cible())
+	await touche(KEY_ESCAPE)
+	await wait_worker()
+	check(found("PretsReponseOui") == null and found("PretsBarre") != null and str(app.route) == "Recrutement", "Échap revient à la liste")
+
 func click_id(id: String) -> void:
 	var control := found(id)
 	check(control != null and control.is_visible_in_tree(), "Présent et visible · " + id)
@@ -318,6 +421,7 @@ func run() -> void:
 	check(found("PlayerContractTerms") != null and found("PlayerLoanEnd") != null, "Onglet Contrat : le prêt")
 	check(found("OfferRenewal") == null and found("PlayerSaleToggle") == null, "Onglet Contrat : ni prolonger ni vendre")
 	await capture("contrat")
+	await clavier(OS.get_environment("CD_PRETS_OUI2"))
 	print("PRETS ENTRANTS %d controles, %d echec" % [checks, failures.size()])
 	app.queue_free()
 	await settle(4)
