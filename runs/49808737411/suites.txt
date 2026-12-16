@@ -1,0 +1,3 @@
+tests/verif-ventes-a.cjs
+tests/verif-ventes-b.cjs
+tests/verif-ventes-c.cjs
