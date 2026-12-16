@@ -4,19 +4,17 @@
 //   - il signe avec ce club (mandat « double », sauvegarde valide) ;
 //   - ce club refuse (rejected), il refuse l'offre (declined), annule (cancelled) ou l'offre expire (expired), puis il signe ailleurs.
 // Carrière : CD_FIN_SAISON_SANS_PASSE=<export à la fin de la saison> (sinon la sauvegarde générée par scripts/generer-sauvegardes-retour-club.cjs, mise en cache).
+// Chaque issue joue une saison entière (~2 min 15 en CI) : les cinq ensemble (670 à 685 s sur un runner ordinaire) dépassaient
+// la limite de 900 s d'une suite sur un runner plus lent (run 49868777443, toutes les suites du lot ×1,33). Réparties en
+// tranches (tests/selection-retour-club-sans-passe-1..4.cjs) : les tranches ensemble jouent exactement les mêmes cinq essais.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test, before, after } = require('node:test');
-const M = require('./helpers/carriere-monde.cjs');
-const { lire } = require('./helpers/fin-de-saison-retour-club.cjs');
+const M = require('./carriere-monde.cjs');
+const { lire } = require('./fin-de-saison-retour-club.cjs');
 
 let texte, jeu;
 const vm = e => jeu.bridge.vm.run(e);
-before(() => {
-  if (process.env.CD_FIN_SAISON_SANS_PASSE) { texte = fs.readFileSync(process.env.CD_FIN_SAISON_SANS_PASSE, 'utf8'); return; }
-  texte = lire('selection');
-});
-after(() => { jeu?.fermer(); });
 
 function ouvrir() {
   jeu?.fermer();
@@ -71,7 +69,21 @@ function autreClub(model) {
   return o.clubId;
 }
 
-test('signe avec le club de la partie : mandat double, sauvegarde et rechargement valides', { timeout: 1800000 }, () => {
+// Issues de chaque tranche : leur réunion est la liste des cinq issues de l'ancien essai unique. Répartition choisie pour que
+// le rejeu tests/ci-shard-replay.cjs, avec les poids mesurés des tranches, reste sous ses plafonds.
+const ISSUES = ['signe', 'rejected', 'declined', 'cancelled', 'expired'];
+const TRANCHES = [['signe', 'expired'], ['rejected'], ['declined'], ['cancelled']];
+function lancer(numero) {
+const issues = TRANCHES[numero - 1];
+assert.ok(issues, 'tranche inconnue : ' + numero);
+assert.deepEqual(TRANCHES.flat().sort(), ISSUES.slice().sort(), 'les tranches couvrent chaque issue une fois');
+before(() => {
+  if (process.env.CD_FIN_SAISON_SANS_PASSE) { texte = fs.readFileSync(process.env.CD_FIN_SAISON_SANS_PASSE, 'utf8'); return; }
+  texte = lire('selection');
+});
+after(() => { jeu?.fermer(); });
+
+if (issues.includes('signe')) test('signe avec le club de la partie : mandat double, sauvegarde et rechargement valides', { timeout: 1800000 }, () => {
   let model = ouvrir();
   const club = vm('S.club');
   accueil(true);
@@ -86,7 +98,7 @@ test('signe avec le club de la partie : mandat double, sauvegarde et rechargemen
   assert.equal(vm('S.national.role.club'), true);
 });
 
-for (const statut of ['rejected', 'declined', 'cancelled', 'expired']) {
+for (const statut of ['rejected', 'declined', 'cancelled', 'expired'].filter(s => issues.includes(s))) {
   test('candidature au club de la partie « ' + statut + ' », puis signature ailleurs : sauvegarde valide à la saison suivante', { timeout: 1800000 }, () => {
     let model = ouvrir();
     const club = vm('S.club');
@@ -125,3 +137,5 @@ for (const statut of ['rejected', 'declined', 'cancelled', 'expired']) {
     assert.equal(vm('S.national.role.club'), true);
   });
 }
+}
+module.exports = { lancer, ISSUES, TRANCHES };
