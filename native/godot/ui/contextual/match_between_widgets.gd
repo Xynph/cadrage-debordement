@@ -39,7 +39,8 @@ class Domination extends Control:
 	func _haut() -> int:
 		return camp if camp in [0, 1] else 0
 
-	## Texte d'un repère : type (E essai, P pénalité ou drop, C carton), auteur s'il est connu, minute, score vu de nous.
+	## Texte d'un repère : type (E essai, P pénalité ou drop, C carton), auteur s'il est connu, minute, score écrit comme
+	## au bandeau (qui reçoit en premier), chez nous comme en déplacement.
 	func texte_repere(repere: Dictionary) -> String:
 		var kind := str(repere.get("kind", ""))
 		var lettre := "E" if kind == "try" else ("C" if kind == "card" else "P")
@@ -50,8 +51,7 @@ class Domination extends Control:
 		if not qui.is_empty(): morceaux.append(str(repere.get("horloge", "")))
 		var marque: Variant = repere.get("score") if repere.get("score") is Array else scores.get(int(repere.get("i", -1)))
 		if kind != "card" and marque is Array and (marque as Array).size() == 2:
-			var haut := _haut()
-			morceaux.append("%d-%d" % [int(marque[haut]), int(marque[1 - haut])])
+			morceaux.append("%d-%d" % [int(marque[0]), int(marque[1])])
 		return " ".join(morceaux)
 
 	## Échelle de la frise : la plus petite graduation (25, 50, 75, 100) qui contient la minute la plus nette.
@@ -382,9 +382,10 @@ class Icone extends Control:
 ## clair, l'adversaire en pilule vide au trait doré à droite ; rail `PANNEAU_2` en pilule.
 class Barre extends Control:
 	const Charte = preload("res://ui/charte.gd")
-	## [nous, eux].
+	## [qui reçoit, visiteur], comme au bandeau ; `nous` : le côté plein.
 	var valeurs: Array = [0, 0]
 	var couleurs: Array[Color] = [Charte.V, Charte.D]
+	var nous := 0
 	var densite := 0.5
 
 	func _pilule(r: Rect2, couleur: Color, plein: bool) -> void:
@@ -406,12 +407,16 @@ class Barre extends Control:
 		if a + b <= 0.0: return
 		var part := a / (a + b)
 		var jour := maxf(2.0, 4.0 * densite)
-		if part > 0.0: _pilule(Rect2(0, y, maxf(h, size.x * part - jour * 0.5), h), couleurs[0], true)
-		if part < 1.0:
-			var r := Rect2(size.x * part + jour * 0.5, y, maxf(h, size.x * (1.0 - part) - jour * 0.5), h)
+		var parts := [Rect2(0, y, maxf(h, size.x * part - jour * 0.5), h),
+			Rect2(size.x * part + jour * 0.5, y, maxf(h, size.x * (1.0 - part) - jour * 0.5), h)]
+		for k in 2:
+			if (part <= 0.0 and k == 0) or (part >= 1.0 and k == 1): continue
+			if k == nous:
+				_pilule(parts[k], couleurs[k], true)
+				continue
 			# Variantes C et D : leur part teintée à demi sous le contour (plus de couleur, toujours « vide » à côté du plein).
-			if couleurs[0] != Charte.V: _pilule(r, Color(couleurs[1], 0.45), true)
-			_pilule(r, couleurs[1], false)
+			if couleurs[nous] != Charte.V: _pilule(parts[k], Color(couleurs[k], 0.45), true)
+			_pilule(parts[k], couleurs[k], false)
 
 ## Évolution d'un club au classement en direct (`delta` du moteur) : triangle vers le haut s'il gagne des
 ## places, vers le bas s'il en perd, tiret sinon (la forme porte le sens, la couleur le double).
