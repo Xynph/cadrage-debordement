@@ -1,0 +1,3 @@
+::group::tests/verif-ventes-c.cjs
+::error file=tests/verif-ventes-c.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
