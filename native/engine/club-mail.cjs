@@ -256,7 +256,7 @@ const MAX_CARTES_DEPART = 60;
   const REPOS = { joueur: 28, surcharge: 6, gene: 13 };
   const REPONSE_AVIS = { surcharge: { reposer: 'reposer', alleger: 'alleger', ignorer: 'ignorer' }, gene: { reposer: 'preserver', alleger: 'medecin', ignorer: 'aligner' } };
   // Aligné mais suspendu ou retenu en sélection : ni courrier de repos ni courrier de gêne.
-  const retenu = (F, p) => !reposAncien() && (p.suspension > 0 || typeof CDWorldCareer.clubReleaseOn === 'function' && !!CDWorldCareer.clubReleaseOn(F.s, p.id, F.next?.date || F.d));
+  const retenu = (F, p) => !reposAncien() && (p.suspension > 0 || typeof CDWorldCareer.clubReleaseOn === 'function' && [F.d, F.next?.date].some(j => j && CDWorldCareer.clubReleaseOn(F.s, p.id, j)));
   function joueurARepos(F, st, type, list, cle) {
     if (reposAncien()) return list[0];
     const r = st.memo.repos || {};
@@ -280,7 +280,7 @@ const MAX_CARTES_DEPART = 60;
       : blesses >= 5 ? ['alleger', 'infirmerie'] : choc && cadre && forme >= 52 ? ['ignorer', 'choc'] : F.streak('D') >= 2 && cadre ? ['ignorer', 'serie']
       : age <= 21 && forme >= 55 ? ['ignorer', 'jeune'] : envie >= 80 && forme >= 58 ? ['ignorer', 'envie']
       : !F.next || daysBetweenIso(F.d, F.next.date) > 8 ? ['reposer', 'treve'] : forme <= 57 ? ['reposer', 'defaut'] : ['alleger', 'defaut'];
-    return { motifs, avis: avis[0], raison: avis[1] };
+    return { motifs, avis: avis[0], raison: avis[1], veille: !!F.next && daysBetweenIso(F.d, F.next.date) <= 1 };
   }
   // Avis de Gabi sur la séance de la semaine (courrier « La séance de la semaine »).
   function avisSeance(F, condition) {
@@ -293,8 +293,23 @@ const MAX_CARTES_DEPART = 60;
     if (F.streak('V') >= 3) return ['alleger', 'recompense'];
     return condition >= 93 && hash(F.d + '|seance') % 2 ? ['intense', 'frais'] : ['garder', 'defaut'];
   }
-  // La gêne se décide la veille du match : phrases propres quand le conseil général parlerait de « la semaine ».
-  const motsDe = (type, avis, raison) => type === 'gene' && D.avisGabi.veille?.[avis]?.[raison] ? ['veille', avis, raison] : [avis, raison];
+  // La veille du match (toujours, pour la gêne) : phrases propres quand le conseil général parlerait de « la semaine ».
+  const motsDe = (type, avis, raison, veille) => {
+    const liste = type === 'gene' ? 'veille' : veille ? 'veilleCharge' : null;
+    return liste && D.avisGabi[liste]?.[avis]?.[raison] ? [liste, avis, raison] : [avis, raison];
+  };
+  // Retirer un joueur de la feuille et le remplacer, par la règle de la feuille réparée (comblerFeuille) : {} s'il n'y
+  // est pas, null si le match est en cours ou la feuille ne resterait pas complète.
+  function retrait(s, joueur) {
+    const club = s.clubs[s.club], feuille = [...(s.lineup || []), ...(s.reserves || [])], place = feuille.indexOf(joueur);
+    if (place < 0) return {};
+    if (s.live || s.phase === 'ended' || typeof nativePositionAptitudes === 'undefined' || !nativePositionAptitudes.comblerFeuille) return null;
+    const sans = feuille.map(id => id === joueur ? null : id);
+    const neuve = nativePositionAptitudes.comblerFeuille({ ...club, players: club.players.filter(p => p.id !== joueur) }, sans.slice(0, 15), sans.slice(15));
+    const apres = [...neuve.lineup, ...neuve.bench];
+    if (apres.filter(Boolean).length < feuille.filter(Boolean).length || apres.includes(joueur)) return null;
+    return { lineup: neuve.lineup, bench: neuve.bench, remplacant: club.players.find(p => p.id === apres[place])?.name };
+  }
   // Phrase de Gabi (chemin « avis:raison:n » dans les données), jamais la même que la précédente.
   function motDeGabi(st, chemin, graine) {
     const list = chemin.reduce((o, k) => o?.[k], D.avisGabi) || [];
@@ -307,8 +322,9 @@ const MAX_CARTES_DEPART = 60;
   }
   // Formulation d'un courrier de repos : le motif le plus fort qu'on n'a pas lu récemment dans ce type de courrier,
   // d'un autre auteur que le dernier courrier de repos et que le dernier de ce type.
-  function formulationRepos(t, motifs, auteur, propre, graine) {
-    const tous = (t.formulations || []).map((x, i) => ({ ...x, i })).filter(x => x.motif && motifs.includes(x.motif));
+  function formulationRepos(t, motifs, auteur, propre, graine, veille) {
+    // La veille du match, aucun texte qui renvoie à « la semaine ».
+    const tous = (t.formulations || []).map((x, i) => ({ ...x, i })).filter(x => x.motif && motifs.includes(x.motif) && !(veille && /semaine|quelques jours|week-end/i.test(x.sujet + ' ' + x.corps)));
     let libres = tous.filter(x => x.expediteur !== auteur && x.expediteur !== propre.auteur && x.i !== propre.f);
     if (!libres.length) libres = tous.filter(x => x.expediteur !== auteur && x.i !== propre.f);
     if (!libres.length) libres = tous.filter(x => x.i !== propre.f);
@@ -1146,12 +1162,14 @@ const MAX_CARTES_DEPART = 60;
         const r = st.memo.repos ??= { joueurs: {}, types: {}, par: {} }, propre = r.par[c.type] || { motifs: [] };
         const cap = captain(F), motifs = c.repos.motifs;
         const sans = cap && cap.id !== c.player ? t : { ...t, formulations: (t.formulations || []).map(x => String(x.expediteur).includes('{capitaine}') ? {} : x) };
-        const choisie = formulationRepos(sans, motifs, r.auteur, propre, d + '|' + key);
+        const choisie = formulationRepos(sans, motifs, r.auteur, propre, d + '|' + key, c.repos.veille);
         f = choisie.i;
         for (const [id, jour] of Object.entries(r.joueurs)) if (jour < shift(d, -REPOS.joueur)) delete r.joueurs[id];
         r.joueurs[c.player] = d; r.types[c.type] = d; r.dernier = c.player; r.auteur = choisie.expediteur;
         r.par[c.type] = { auteur: choisie.expediteur, f, motifs: [choisie.motif, ...propre.motifs].slice(0, 3) };
-        c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, motsDe(c.type, c.repos.avis, c.repos.raison), d + '|' + key) };
+        // Personne pour le remplacer : Gabi ne dit pas « au repos », il donne un avis qu'il peut suivre.
+        if (c.type === 'gene' && c.repos.avis === 'reposer' && !retrait(s, c.player)) c.repos = { ...c.repos, avis: 'alleger', raison: 'defaut' };
+        c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, motsDe(c.type, c.repos.avis, c.repos.raison, c.repos.veille), d + '|' + key) };
       }
       if (c.seance) c.vars = { ...c.vars, avis: c.seance[0], mot: motDeGabi(st, ['seance', ...c.seance], d + '|' + key) };
       st.memo.lastF[c.type] = f;
@@ -1462,7 +1480,7 @@ const MAX_CARTES_DEPART = 60;
     if (!s || !m || m.status !== 'nouveau') return null;
     // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit, même si la réponse propose d'ouvrir un
     // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).
-    const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r));
+    const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r) && (m.type !== 'gene' || r.id !== 'preserver' || retrait(s, m.player)));
     if (dit) return dit;
     const options = reponsesDe(m).filter(r => !r.ouvrir && dispo(r));
     if (!options.length) return null;
@@ -1646,10 +1664,12 @@ const MAX_CARTES_DEPART = 60;
 
   function resultatReponse(m, r) {
     // resultatVerdict : confirmation propre à la réponse dont le verdict complète le texte (règles de la décision).
+    if (m.type === 'gene' && r.id === 'preserver' && m.vars?.remplacant) return 'Il est mis au repos et sort de la feuille : ' + m.vars.remplacant + ' prend sa place.';
     if (m.verdict) return (r.resultatVerdict || r.resultat) + ' ' + m.verdict;
     return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
   }
-  function execute(command, payload) {
+  // `gabi` : le courrier confié au staff (responsabilites.cjs) répond avec l'identifiant choisi par Gabi.
+  function execute(command, payload, gabi = false) {
     check(typeof S !== 'undefined' && !!S, 'aucune carrière');
     check(command === 'club_mail_reply', 'commande inconnue');
     check(obj(payload) && Object.keys(payload).every(k => ['id', 'choice'].includes(k)) && text(payload.id, 40) && text(payload.choice, 40), 'paramètres invalides');
@@ -1662,7 +1682,13 @@ const MAX_CARTES_DEPART = 60;
     check(!!r, delegue ? 'Gabi ne peut pas répondre à ta place à ce mail' : 'réponse inconnue');
     const reason = unavailable(S, m, r);
     check(!reason, reason.replace(/\.$/, ''));
+    // Gabi agit comme il le dit : « Le préserver » le sort aussi de la feuille.
+    const sortie = (delegue || gabi === true) && m.type === 'gene' && r.id === 'preserver' ? retrait(S, m.player) : null;
     apply(S, m, r);
+    if (sortie?.lineup) {
+      S.lineup = sortie.lineup; S.reserves = sortie.bench; m.vars.remplacant = String(sortie.remplacant || '');
+      nativeSystems.domain('espoirsMatch')?.returnOwn(S);
+    }
     m.status = 'repondu';
     m.choice = r.id;
     if (delegue) m.delegue = true;

@@ -191,7 +191,7 @@ static func _sujets(model: Dictionary, fixture: Dictionary) -> Array:
 	var adversaire := _adversaire(model, fixture)
 	if not adversaire.is_empty():
 		sujets.append(_ecran("Préparation", Avis._variante_rang(semaine, [
-			"Prépare %s dans l'ordre : l'effectif, la composition, puis le plan de jeu." % adversaire,
+			"Contre %s, procède dans l'ordre : l'effectif, la composition, puis le plan de jeu." % adversaire,
 			"Regarde jouer %s avant de décider quoi que ce soit : on travaillera ce qui les gêne." % adversaire,
 			"Choisis un seul axe contre %s cette semaine, et qu'ils le répètent jusqu'à l'ennui." % adversaire,
 		]), "consigne", Avis.POSITIF, "Ouvrir la préparation"))

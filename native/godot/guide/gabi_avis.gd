@@ -226,7 +226,7 @@ static func _bureau(model: Dictionary) -> Dictionary:
 			])
 		else:
 			texte += _variante(model, [
-				"Prépare-le dans l'ordre : l'effectif, la composition, puis le plan de jeu.",
+				"Procède dans l'ordre : l'effectif, la composition, puis le plan de jeu.",
 				"Regarde d'abord leur dernier match, on choisira les hommes ensuite.",
 				"La semaine est ouverte : un point fort à travailler, pas trois.",
 			])
@@ -242,7 +242,7 @@ static func _effectif(model: Dictionary) -> Dictionary:
 	for person: Variant in squad(model):
 		if not person is Dictionary: continue
 		if blesse(person): injured.append(person)
-		elif condition(person) < 75 and _nombre(person.get("suspension")) <= 0: tired.append(person)
+		elif condition(person) < 75 and _nombre(person.get("suspension")) <= 0 and not _en_selection(person): tired.append(person)
 		if int(_nombre(person.get("contractEnd"), 9)) <= 1: expiring.append(person)
 		var f: Variant = forme(model, str(person.get("id", "")))
 		if f != null and float(f) > best_form: best_form = float(f); best = person
@@ -258,7 +258,7 @@ static func _effectif(model: Dictionary) -> Dictionary:
 		var texte := "%s est à %d %% de condition" % [_nom(tired_player), int(condition(tired_player))]
 		texte += " et il n'est pas le seul (%d sous 75 %%). " % tired.size() if tired.size() > 1 else ". "
 		var age := int(_nombre(tired_player.get("age"), 26))
-		if condition(tired_player) >= 62 and gros_match(model) and age < 33 and _aligne(tired_player):
+		if condition(tired_player) >= 62 and gros_match(model) and age < 33 and _aligne(model, tired_player):
 			texte += "Mais avec %s qui arrive, je ne le sortirais pas : ménage-le à l'entraînement, et qu'il joue." % adversaire(model)
 			return _resultat(texte, "consigne", NEUTRE)
 		# Très bas, l'âge ne rassure plus : aucune phrase légère.
@@ -692,13 +692,21 @@ static func a_garder(model: Dictionary) -> Array:
 	if starters.is_empty() or starters.size() > 2 or not gros_match(model): return []
 	for starter: Variant in starters:
 		if not starter is Dictionary or _nombre(starter.get("condition"), 0) < 62: return []
-		if not _aligne(joueur(model, str(starter.get("playerId", "")))): return []
+		if not _aligne(model, joueur(model, str(starter.get("playerId", "")))): return []
 		if int(_nombre(joueur(model, str(starter.get("playerId", ""))).get("age"), 26)) > 32: return []
 	return starters
 
-## Titulaire qui peut jouer : ni suspendu, ni hors du XV.
-static func _aligne(person: Dictionary) -> bool:
-	return str(person.get("status", "Titulaire")) == "Titulaire" and _nombre(person.get("suspension")) <= 0
+static func _en_selection(person: Dictionary) -> bool:
+	return person.get("playerFacts") is Dictionary and bool(person.playerFacts.get("onInternationalDuty", false))
+
+## Titulaire qui peut jouer : ni suspendu, ni hors du XV, ni en sélection (aujourd'hui, ou le jour du match : le moteur
+## ne le propose alors plus à son maillot).
+static func _aligne(model: Dictionary, person: Dictionary) -> bool:
+	if str(person.get("status", "Titulaire")) != "Titulaire" or _nombre(person.get("suspension")) > 0 or _en_selection(person): return false
+	for slot: Variant in model.get("selection", {}).get("slots", []) if model.get("selection") is Dictionary else []:
+		if slot is Dictionary and str(slot.get("playerId", "")) == str(person.get("id", "")) and slot.get("eligibleIds") is Array:
+			return (slot.eligibleIds as Array).has(person.get("id"))
+	return true
 
 static func _garder(model: Dictionary, starters: Array) -> Dictionary:
 	var noms: Array = []

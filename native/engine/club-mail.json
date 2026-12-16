@@ -155,6 +155,29 @@
         "Pas de grand remède : moins de contacts, moins de courses, et on revoit ça."
       ]
     },
+    "veilleCharge": {
+      "reposer": {
+        "rouge": [
+          "Pas demain. Un joueur à plat, ça se blesse.",
+          "Là je ne joue pas au malin : laisse-le à la maison pour ce match."
+        ],
+        "las": [
+          "Quand un gars le dit lui-même, on l’écoute. Il saute ce match.",
+          "Il a la tête ailleurs. Demain, je jouerais sans lui."
+        ]
+      },
+      "alleger": {
+        "infirmerie": [
+          "On n’a plus assez de monde pour le perdre. Aujourd’hui au ralenti, mais garde-le.",
+          "L’infirmerie est pleine. Je réduirais sa charge sans le sortir du groupe."
+        ],
+        "defaut": [
+          "Entre les deux : une dernière séance au ralenti, et il tient sa place.",
+          "Qu’il s’économise aujourd’hui, on en reparle à l’échauffement.",
+          "Pas de grand remède : moins de contacts aujourd’hui, et on revoit ça après le match."
+        ]
+      }
+    },
     "veille": {
       "reposer": {
         "rouge": [

@@ -143,7 +143,7 @@ function factory(){
    try{
     const choice=boite.adjoint(s,m.id,depense);
     if(!choice)continue;
-    boite.execute('club_mail_reply',{id:m.id,choice});
+    boite.execute('club_mail_reply',{id:m.id,choice},true);
     m.delegue=true;
    }catch(e){}
   }

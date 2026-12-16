@@ -12,7 +12,7 @@ const JOUR = 86400000;
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * JOUR).toISOString().slice(0, 10);
 
 // Reçoit le courrier tous les `pas` jours pendant `jours` jours, titulaires tenus fatigués ; rend les courriers d'un type.
-function saison(jeu, jours = 98, type = 'surcharge', pas = 3, forme = (i, k) => 45 + (i * 3 + k) % 17, suspendu = 0) {
+function saison(jeu, jours = 98, type = 'surcharge', pas = 3, forme = (i, k) => 45 + (i * 3 + k) % 17, suspendu = 0, aReception = null) {
   const vm = code => jeu.bridge.vm.run(code);
   const depart = vm('CDWorldCareer.calendarToday(S)');
   const recus = new Map();
@@ -24,6 +24,7 @@ function saison(jeu, jours = 98, type = 'surcharge', pas = 3, forme = (i, k) => 
     for (const m of model.clubLife.clubMail.mails) if (m.type === type && !recus.has(m.id)) {
       const brut = JSON.parse(vm(`JSON.stringify(S.clubMail.mails.find(x=>x.id==='${m.id}'))`));
       recus.set(m.id, { ...m, f: brut.f, vars: brut.vars });
+      aReception?.(recus.get(m.id));
     }
   }
   return [...recus.values()].sort((a, b) => Number(a.id.slice(5)) - Number(b.id.slice(5)));
@@ -86,6 +87,63 @@ test('« Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, 
 
 test('Suspendu : ni courrier de repos ni courrier de gêne', { timeout: 600000 }, () => partie(jeu => {
   for (const type of ['surcharge', 'gene']) assert.equal(saison(jeu, 60, type, 1, undefined, 2).length, 0, type + ' pour un suspendu');
+}));
+
+const vm = (jeu, code) => jeu.bridge.vm.run(code);
+const feuille = jeu => JSON.parse(vm(jeu, 'JSON.stringify([...S.lineup,...S.reserves])'));
+
+test('« Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié', { timeout: 600000 }, () => partie(jeu => {
+  // Répondu dès la réception (le courrier est encore ouvert) : à la demande, puis comme le courrier confié au staff.
+  let traites = 0;
+  const traiter = m => {
+    if (m.vars.avis !== 'preserver' || traites >= 2) return;
+    const confie = traites++ === 1;
+    vm(jeu, `(()=>{const p=S.clubs[S.club].players.find(x=>x.id==='${m.joueur}');p.condition=45;if(![...S.lineup,...S.reserves].includes(p.id))S.lineup[0]=p.id;})()`);
+    assert.ok(feuille(jeu).includes(m.joueur), 'aligné avant la réponse');
+    if (!confie) jeu.call('club_mail_reply', { id: m.id, choice: 'deleguer' }); else vm(jeu, `nativeSystems.domain('clubMail').execute('club_mail_reply',{id:'${m.id}',choice:'preserver'},true)`);
+    const apres = feuille(jeu);
+    assert.ok(!apres.includes(m.joueur), 'sorti de la feuille (' + m.date + ')');
+    assert.equal(new Set(apres.filter(Boolean)).size, 23, 'feuille complète, sans doublon');
+    const lu = jeu.call('snapshot').clubLife.clubMail.mails.find(x => x.id === m.id);
+    assert.equal(lu.choice, 'preserver');
+    assert.match(lu.resultat, /prend sa place/, lu.resultat);
+  };
+  saison(jeu, 120, 'gene', 1, undefined, 0, traiter);
+  assert.equal(traites, 2, 'deux avis « au repos » délégués');
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/engine/responsabilites.cjs'), 'utf8'), /execute\('club_mail_reply',\{id:m\.id,choice\},true\)/);
+}));
+
+test('Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre', { timeout: 600000 }, () => partie(jeu => {
+  vm(jeu, `(()=>{const f=new Set([...S.lineup,...S.reserves]);for(const p of S.clubs[S.club].players)if(!f.has(p.id))p.injury=30;})()`);
+  const mails = saison(jeu, 60, 'gene', 1);
+  assert.ok(mails.length >= 2);
+  for (const m of mails) { assert.notEqual(m.vars.avis, 'preserver'); assert.equal(m.adjoint, m.vars.avis); }
+}));
+
+test('En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne', { timeout: 600000 }, () => partie(jeu => {
+  // Convoqués jusqu'au jour du courrier inclus, rentrés pour la rencontre suivante.
+  const depart = vm(jeu, 'CDWorldCareer.calendarToday(S)');
+  for (let k = 1; k <= 60; k++) {
+    const jour = plus(depart, k);
+    vm(jeu, `(()=>{const c=S.clubs[S.club];S.lineup.slice(0,15).forEach((id,i)=>{const p=c.players.find(x=>x.id===id);if(!p)return;p.injury=0;p.condition=45+(i*3+${k})%17;p.physicalLoad={version:1,fatigue:30+(i*7+${k})%40,plan:'collective'};});
+      const avant=S.national;S.national={...avant,career:{...avant?.career,callups:[{from:'${jour}',through:'${jour}',playerIds:S.lineup.filter(Boolean)}]}};
+      nativeSystems.domain('clubMail').recevoir(S,'${jour}');if(avant===undefined)delete S.national;else S.national=avant;})()`);
+  }
+  assert.deepEqual(JSON.parse(vm(jeu, "JSON.stringify((S.clubMail?.mails||[]).filter(m=>m.type==='surcharge'||m.type==='gene').map(m=>m.type+' '+m.date))")), [], 'courrier pour un joueur en sélection');
+}));
+
+test('Veille de match : aucun courrier de surcharge ne parle d’une semaine légère', { timeout: 600000 }, () => partie(jeu => {
+  const matchs = new Set(JSON.parse(vm(jeu, 'JSON.stringify(S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>f.date))')));
+  const veilles = [];
+  // Un joueur différent peut être visé chaque fois : on relance la saison depuis plusieurs jours.
+  for (let k = 1; k <= 140; k++) {
+    const jour = plus(vm(jeu, 'CDWorldCareer.calendarToday(S)'), k);
+    if (!matchs.has(plus(jour, 1))) continue;
+    vm(jeu, `(()=>{const c=S.clubs[S.club];if(S.clubMail){S.clubMail.memo.repos=undefined;S.clubMail.sent={};}S.lineup.slice(0,15).forEach((id,i)=>{const p=c.players.find(x=>x.id===id);if(!p)return;p.injury=0;p.condition=45+(i*3+${k})%17;p.physicalLoad={version:1,fatigue:30+(i*7+${k})%40,plan:'collective'};p.age=${k}%2?33:p.age;p.satisfaction={...(p.satisfaction||{}),score:${k}%3?40:65};});nativeSystems.domain('clubMail').recevoir(S,'${jour}');})()`);
+    veilles.push(...jeu.call('snapshot').clubLife.clubMail.mails.filter(m => m.type === 'surcharge' && m.date === jour));
+  }
+  assert.ok(veilles.length >= 4, 'des courriers de veille : ' + veilles.length);
+  for (const m of veilles) assert.doesNotMatch(m.sujet + ' ' + m.corps, /semaine|quelques jours|week-end/i, m.date + ' ' + m.corps);
 }));
 
 test('Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire', () => {

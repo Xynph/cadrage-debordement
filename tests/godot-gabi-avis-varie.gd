@@ -120,5 +120,22 @@ func _run() -> void:
 		var effectif := str(Avis.avis("Effectif", model).get("texte", ""))
 		_check(not effectif.contains("qu'il joue"), "%s : %s" % [cas[0], effectif])
 		_check(not Avis.fatigue(model).get("garder", false), "%s : personne à garder" % cas[0])
+	# En sélection : parti aujourd'hui, ou retenu le jour du match (hors des joueurs possibles à son maillot).
+	for cas: String in ["aujourd'hui", "le jour du match"]:
+		var model := _cas(base, 12, 1, 66, 27, 2)
+		var partis: Array = []
+		for person: Dictionary in model.squad:
+			if float(person.condition) != 66.0: continue
+			partis.append(str(person.id))
+			if cas == "aujourd'hui": person.playerFacts.onInternationalDuty = true
+		if cas == "le jour du match":
+			for slot: Dictionary in model.selection.slots:
+				slot.eligibleIds = (slot.eligibleIds as Array).filter(func(id: Variant) -> bool: return not partis.has(str(id)))
+		var effectif := str(Avis.avis("Effectif", model).get("texte", ""))
+		_check(not effectif.contains("qu'il joue"), "En sélection %s : %s" % [cas, effectif])
+		var conseil: Dictionary = Avis.fatigue(model)
+		var bref := str(Semaine.conseil(model, Semaine.prochain_match(model), 1).texte)
+		_check(not conseil.get("garder", false) and not bref.contains("garder"), "En sélection %s, personne à garder : %s | %s" % [cas, conseil.get("texte", ""), bref])
+	_check(not FileAccess.get_file_as_string("res://guide/gabi_semaine.gd").contains("Prépare %s dans l'ordre"), "Tournure « Prépare <adversaire> dans l'ordre »")
 	print("GABI_AVIS_VARIE %d controles, %d echec%s" % [checks, failures, "s" if failures > 1 else ""])
 	quit(1 if failures > 0 else 0)
