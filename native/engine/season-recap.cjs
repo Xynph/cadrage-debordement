@@ -233,7 +233,17 @@ module.exports=function nativeSeasonRecapFactory(){
   // Notes de la saison match par match (détail de l'effectif du manager, match-notes.cjs), dans l'ordre joué.
   const notesDe=id=>{const d=current?st.detail?.[id]:null;return Array.isArray(d)?d.map(r=>r[4]/10):[];};
   const programme=typeof nativeProgrammeBilan==='function'?nativeProgrammeBilan():undefined;
-  const squad=(own.players||[]).map(p=>{
+  // Après le 1er juillet (calJuilletObserver), la saison close se lit sur son effectif : les partis du jour y sont encore, les
+  // arrivés n'y sont pas.
+  const juillet=S.calendrierMutations?.juillet?.saison===season?S.calendrierMutations.juillet:null;
+  const arrivesJuillet=new Set(juillet?.arrivees||[]),libresJuillet=new Set(juillet?.libres||[]);
+  const partisJuillet=(juillet?.departs||[]).map(id=>{
+   for(const liste of [S.economy?.freeAgents,...S.clubs.map(c=>c.players)]){const p=(liste||[]).find(q=>q.id===id);if(p)return p;}
+   return null;
+  }).filter(Boolean);
+  const effectifSaison=juillet?(own.players||[]).filter(p=>!arrivesJuillet.has(p.id)).concat(partisJuillet.filter(p=>!(own.players||[]).includes(p))):own.players||[];
+  const finDeContrat=p=>libresJuillet.has(p.id)||Number.isInteger(p.contractEnd)&&p.contractEnd<=season;
+  const squad=effectifSaison.map(p=>{
    // Projeter la reprise sur une copie avec le programme courant et le joueur source pour reconnaître son club.
    const next=JSON.parse(JSON.stringify(p));
    ageDevelopmentPlayerWithoutPotentialReview(next,season,{joueur:p,programme});
@@ -297,7 +307,7 @@ module.exports=function nativeSeasonRecapFactory(){
   const groups=(Array.isArray(S.groupHistory)?S.groupHistory:[]).filter(h=>h.saison===season);
   const mood=typeof budgetHumeur==='function'?budgetHumeur():null;
   const fans={mood:num(mood)?mood:null,moraleStart:groups.length?groups[0].morale:null,moraleEnd:groups.length?groups[groups.length-1].morale:null};
-  const contracts=squad.filter(x=>Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,...(typeof recapContratEtat==='function'?recapContratEtat(x.p):null)}));
+  const contracts=squad.filter(x=>finDeContrat(x.p)).sort((a,b)=>b.t.matchs-a.t.matchs||(a.p.id<b.p.id?-1:1)).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,...(typeof recapContratEtat==='function'?recapContratEtat(x.p):null)}));
   // Retraites au passage (rollDevelopmentYear : âge + 1 ≥ retireAge), sous contrat ou non : comptées dans les départs.
   const retraites=squad.filter(x=>Number.isInteger(x.p.dev?.retireAge)&&x.p.age+1>=x.p.dev.retireAge).map(x=>({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne}));
   const trophies=(m.leagues||[]).filter(l=>l.champion?.id===clubId).map(l=>l.name);
@@ -323,10 +333,17 @@ module.exports=function nativeSeasonRecapFactory(){
    const ajouter=(x,raison,vers)=>{if(vus.has(x.p.id))return;vus.add(x.p.id);departs.push({...person(x.p),matchs:x.t.matchs,moyenne:x.t.moyenne,raison,...(vers?{vers}:{})});};
    for(const x of squad)if(Number.isInteger(x.p.dev?.retireAge)&&x.p.age+1>=x.p.dev.retireAge)ajouter(x,'retraite');
    for(const m of mouvements)if(m.de===clubId){const x=squad.find(y=>y.p.id===m.playerId);if(x)ajouter(x,'transfert',nomClub(m.vers));}
+   // Ventes et pré-contrats déjà exécutés le 1er juillet.
    for(const x of squad){
-    if(!(Number.isInteger(x.p.contractEnd)&&x.p.contractEnd<=season))continue;
+    if(!juillet?.departs.includes(x.p.id)||libresJuillet.has(x.p.id))continue;
+    const chez=S.clubs.find(c=>c.id!==clubId&&c.players.includes(x.p));
+    if(chez)ajouter(x,'transfert',nomClub(chez.id));
+   }
+   for(const x of squad){
+    if(!finDeContrat(x.p))continue;
     const e=typeof recapContratEtat==='function'?recapContratEtat(x.p):null;
-    if(e&&(e.choix==='prolonger'||e.delegue===true&&e.staffDepart!==true&&e.choix!=='liberer'))continue;
+    // Déjà libre : seul un « Prolonger » choisi ici le retient.
+    if(e&&(e.choix==='prolonger'||!libresJuillet.has(x.p.id)&&e.delegue===true&&e.staffDepart!==true&&e.choix!=='liberer'))continue;
     ajouter(x,'contrat');
    }
    const arrivees=[];
@@ -336,10 +353,17 @@ module.exports=function nativeSeasonRecapFactory(){
     const t=totals(p);
     arrivees.push({...person(p),moyenne:t.moyenne,matchs:t.matchs,salaire:Math.round(m.salaire||0),de:nomClub(m.de)});
    }
-   const restent=squad.filter(x=>!vus.has(x.p.id));
-   const masse=restent.reduce((a,x)=>a+(num(x.p.salary)?x.p.salary:0),0)+arrivees.reduce((a,x)=>a+x.salaire,0);
+   // Arrivés le 1er juillet : transferts et pré-contrats annoncés ; les prêtés rentrés comptent sans être des arrivées.
+   const venus=(own.players||[]).filter(p=>arrivesJuillet.has(p.id));
+   for(const p of venus){
+    if(p.joinedSeason!==season+1||arrivees.some(a=>a.id===p.id))continue;
+    const t=totals(p);
+    arrivees.push({...person(p),moyenne:t.moyenne,matchs:t.matchs,salaire:Math.round(p.salary||0),de:p.formerClub||''});
+   }
+   const restent=squad.filter(x=>!vus.has(x.p.id)),rentres=venus.filter(p=>!arrivees.some(a=>a.id===p.id));
+   const masse=restent.concat(rentres.map(p=>({p}))).reduce((a,x)=>a+(num(x.p.salary)?x.p.salary:0),0)+arrivees.reduce((a,x)=>a+x.salaire,0);
    return {revelation:rev?{...person(rev.p),...rev.t}:null,departs,arrivees,
-    prochaine:{label:(typeof libelleSaison==='function'?libelleSaison:String)(season+1),effectif:restent.length+arrivees.length,masse:Math.round(masse)}};
+    prochaine:{label:(typeof libelleSaison==='function'?libelleSaison:String)(season+1),effectif:restent.length+rentres.length+arrivees.length,masse:Math.round(masse)}};
   })();
   const verdict={code,word:WORDS[code],regularRank};
   const facts={verdict,injuries:injuries.count,leagueSize,xvMine:xv?xv.mine:0,seasonPlayer,launched,targetMet:finances.targetMet,result:finances.result,mood:fans.mood,moraleStart:fans.moraleStart,moraleEnd:fans.moraleEnd,fill:finances.attendance.fill,met:boardOut.met,total:boardOut.total,rankMissed:objectives.some(o=>o.type==='rank'&&o.status==='missed'),trustStart,trustEnd:boardOut.trustEnd};

@@ -54,9 +54,11 @@
  }
  function report(s){
   const st=ensure(s);if(!st)return [];
-  const loans=s.v78to81?.loans||[];
+  // Prêts rentrés le 1er juillet (calendrier-mutations.cjs) : toujours au bilan de la saison, avec leurs minutes.
+  const juillet=s.calendrierMutations?.juillet,rentres=juillet?.saison===s.season?(juillet.pretsCentre||[]).filter(l=>l.from===s.club):[];
+  const loans=(s.v78to81?.loans||[]).concat(rentres);
   return loans.map(l=>{
-   const p=s.clubs?.[l.to]?.players?.find(x=>x.id===l.id);
+   const p=Number.isInteger(l.minutes)?{dev:{minutes:l.minutes}}:s.clubs?.[l.to]?.players?.find(x=>x.id===l.id);
    const minutes=Math.max(0,Math.min(100000,Math.round(p?.dev?.minutes||0)));
    return {id:l.id,name:l.name,club:s.clubs[l.to]?.name||'Club',minutes,season:s.season,successful:minutes>=200};
   });
