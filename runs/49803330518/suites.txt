@@ -1,0 +1,3 @@
+tests/season-recap.cjs
+tests/transferts-1er-juillet.cjs
+tests/vente-joueurs.cjs
