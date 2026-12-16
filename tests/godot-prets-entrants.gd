@@ -1,5 +1,6 @@
 extends SceneTree
-## Recrutement › Prêts (maquette A, 16/12/2026) : onglet, liste, NON avec sa raison, OUI, Effectif et fiche de l'emprunté.
+## Recrutement › Prêts (proposition A, 16/12/2026) : onglet, liste classée autour du blessé (MIEUX / PAREIL / MOINS BIEN, note
+## « estimée »), NON avec sa raison, OUI, Effectif et fiche de l'emprunté.
 ## CD_PRETS_ENTRANTS_CAPTURES=<dossier> (+ CD_PRETS_ENTRANTS_TAILLE=LxH) : prets-entrants-<ecran>-<L>.png.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 var app: Control
@@ -94,6 +95,35 @@ func capture(nom: String) -> void:
 	check(image != null and image.get_size() == taille, "Image à la taille demandée : " + (str(image.get_size()) if image != null else "aucune"))
 	if image != null: image.save_png(captures.path_join("prets-entrants-%s-%d.png" % [nom, taille.x]))
 
+func cle(id: String) -> String: return id.replace(":", "_").replace(".", "_")
+func lignes() -> Array: return found("PretsEntrantsLignes").get_children().filter(func(n: Node) -> bool: return n.has_meta("genre") and not n.is_queued_for_deletion()) if found("PretsEntrantsLignes") != null else []
+## Aucun texte sous 11 px affichés (échelle de la page comprise).
+func textes_lisibles(contexte: String) -> void:
+	var petits: Array[String] = []
+	var page := found("CarnetMarket")
+	for c: Control in page.find_children("*", "Control", true, false):
+		if not (c is Label or c is Button) or not c.is_visible_in_tree() or str(c.get("text")).is_empty(): continue
+		var px := c.get_theme_font_size("font_size") * c.get_global_transform().get_scale().y
+		if px < 10.95: petits.append("%s « %s » %.1f px" % [c.name, c.get("text"), px])
+	check(petits.is_empty(), "Aucun texte sous 11 px (%s) : %s" % [contexte, ", ".join(petits.slice(0, 6))])
+## Aucun texte d'une ligne ne sort de sa place (coupe sans points de suspension, chevauchement du suivant).
+func textes_sans_chevauchement(contexte: String) -> void:
+	var fautes: Array[String] = []
+	for ligne: Control in lignes():
+		var zones: Array = []
+		for c: Control in ligne.find_children("*", "Label", true, false):
+			var l := c as Label
+			if l.text.is_empty(): continue
+			var police := l.get_theme_font("font")
+			var large := police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			var r := l.get_global_rect()
+			var encre := minf(large * l.get_global_transform().get_scale().x, r.size.x)
+			var x := r.position.x + (r.size.x - encre) * (1.0 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else 0.5 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
+			zones.append({"r": Rect2(x, r.position.y + r.size.y * .2, encre, r.size.y * .6), "t": l.text})
+		for i in zones.size():
+			for j in range(i + 1, zones.size()):
+				if (zones[i].r as Rect2).intersects(zones[j].r): fautes.append("%s × %s" % [zones[i].t, zones[j].t])
+	check(fautes.is_empty(), "Aucun chevauchement dans les lignes (%s) : %s" % [contexte, ", ".join(fautes.slice(0, 6))])
 func emprunte(id: String) -> bool:
 	return (app.model.get("squad", []) as Array).any(func(p: Dictionary) -> bool: return str(p.id) == id and p.get("pretEntrant") is Dictionary)
 
@@ -105,6 +135,8 @@ func run() -> void:
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	app.coach.speech.set_muted(true)
+	# Les captures montrent l'écran sans les conseils du guide.
+	if not captures.is_empty(): app.coach.disable()
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
@@ -122,59 +154,134 @@ func run() -> void:
 	await click_id("MarketTabPrets")
 	await wait_worker()
 	dedans("PretsEntrantsTable")
-	dedans("PretsEntrantsVolet")
-	# Les pilules de postes ne mordent ni les onglets ni le tableau.
+	dedans("PretsBarre")
 	var onglet_prets := found("MarketTabPrets").get_global_rect()
-	var pilule := found("PretsPoste_0")
-	check(pilule != null and pilule.get_global_rect().position.y >= onglet_prets.end.y - 1 and pilule.get_global_rect().end.y <= found("PretsEntrantsTable").get_global_rect().position.y + 1, "Pilules de postes entre les onglets et le tableau")
+	var table := found("PretsEntrantsTable").get_global_rect()
+	check(table.position.y >= onglet_prets.end.y - 1 and found("PretsBarre").get_global_rect().position.y >= table.end.y - 1, "Liste entre les onglets et la barre des choix")
 	var ariane := found("ImmersiveCrumb2") as Button
 	check(ariane != null and ariane.text == "Prêts", "Fil d'Ariane : « Prêts »")
 	check(texte("PretsEntrantsCompte").begins_with("0 /"), "Aucun prêt au départ : " + texte("PretsEntrantsCompte"))
-	var lignes: Array = found("PretsEntrantsLignes").get_children() if found("PretsEntrantsLignes") != null else []
-	print("INFO ", lignes.size(), " candidats au poste du blessé")
-	check(lignes.size() > 12, "La liste dépasse l'écran et défile")
-	check(found("PretsNotreBlesse") != null, "Notre blessé au poste est rappelé")
-	# Ceux que le club peut payer (part proposée d'office, 75 %) d'abord, les autres après.
 	var Prets: Script = load("res://ui/immersive08/prets_entrants_page.gd")
+	var feuille: Dictionary = Prets._lue(app).feuille
+	var toutes := lignes()
+	var candidats := toutes.filter(func(n: Node) -> bool: return n.get_meta("genre") == "candidat")
+	check(candidats.size() == feuille.candidats.size() and candidats.size() > 12, "Tous les candidats du poste, au-delà de l'écran : %d" % candidats.size())
+	var vue := found("PretsEntrantsListe").get_global_rect()
+	var visibles := toutes.filter(func(n: Control) -> bool: return vue.grow(1).encloses(n.get_global_rect())).size()
+	print("INFO ", candidats.size(), " candidats, ", visibles, " lignes visibles")
+	check(visibles >= 13, "Au moins 13 lignes visibles d'un coup : %d" % visibles)
+	# Le classement : les payables autour du blessé, puis les trop chers.
+	var blesse := found("PretsNotreBlesse")
+	check(blesse != null and texte("PretsReferenceTexte").begins_with("BLESSÉ · "), "Notre blessé est rangé dans la liste : " + texte("PretsReferenceTexte"))
 	var payables := {}
-	for c: Dictionary in Prets._lue(app).feuille.candidats:
-		payables["PretsLigne_" + str(c.playerId).replace(":", "_").replace(".", "_")] = c.parts.any(func(p: Dictionary) -> bool: return int(p.part) == 75 and p.get("blocage") == null)
-	var ordre: Array = lignes.map(func(n: Node) -> bool: return payables.get(str(n.name), false))
-	check(ordre.has(true) and ordre.has(false), "Des payables et des trop chers au poste")
-	check(ordre.rfind(true) < ordre.find(false), "Les joueurs payables d'abord, les trop chers après")
-	check(found("PretsDemander") != null, "Le joueur ouvert par défaut est payable : la demande est proposée")
+	var salaires := {}
+	for c: Dictionary in feuille.candidats:
+		payables[str(c.playerId)] = c.parts.any(func(p: Dictionary) -> bool: return int(p.part) == 75 and p.get("blocage") == null)
+		salaires[str(c.playerId)] = c
+	var avant_blesse: Array = []
+	var apres_blesse: Array = []
+	var hors: Array = []
+	var vu_blesse := false
+	var vu_hors := false
+	for n: Node in found("PretsEntrantsLignes").get_children():
+		if n is Label and (n as Label).text == "HORS BUDGET": vu_hors = true
+		if not n.has_meta("genre"): continue
+		if n.get_meta("genre") == "blesse": vu_blesse = true
+		elif vu_hors: hors.append(n)
+		elif vu_blesse: apres_blesse.append(str(n.get_meta("verdict")))
+		else: avant_blesse.append(str(n.get_meta("verdict")))
+	check(avant_blesse.all(func(v: String) -> bool: return v == "MIEUX"), "Au-dessus du blessé : mieux seulement " + str(avant_blesse))
+	check(not apres_blesse.has("MIEUX") and apres_blesse.rfind("PAREIL") <= maxi(-1, apres_blesse.find("MOINS BIEN") - 1 if apres_blesse.has("MOINS BIEN") else apres_blesse.size()), "Dessous : pareil puis moins bien")
+	var tous: Array = avant_blesse + apres_blesse
+	check(tous.has("MIEUX") and tous.has("PAREIL") and tous.has("MOINS BIEN"), "Les trois verdicts : %d / %d / %d" % [tous.count("MIEUX"), tous.count("PAREIL"), tous.count("MOINS BIEN")])
+	var montres := toutes.filter(func(n: Control) -> bool: return vue.grow(1).encloses(n.get_global_rect())).map(func(n: Node) -> String: return str(n.get_meta("verdict")))
+	check(montres.has("MIEUX") and montres.has("PAREIL") and montres.has("MOINS BIEN"), "Les trois verdicts visibles sans défiler")
+	check(candidats.all(func(n: Node) -> bool: return payables.get(str(n.get_meta("player_id")), false) != hors.has(n)), "Les payables d'abord, les trop chers sous « HORS BUDGET »")
+	check(hors.all(func(n: Node) -> bool: return n.find_child("PretsDemander_*", true, false) == null), "Trop cher : pas de bouton")
+	# Poste en toutes lettres avec numéro, pour le blessé et chaque joueur.
+	check(([blesse] + candidats).all(func(n: Node) -> bool: return n.find_children("PretsLignePoste_*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Troisième ligne · n° "))), "« Troisième ligne · n° … » sur chaque ligne")
+	# Note estimée marquée « estimée », jamais sur notre blessé ; un joueur jamais observé ne porte aucun Niveau.
+	var estimes := candidats.filter(func(n: Node) -> bool: return n.get_meta("estimee"))
+	check(not estimes.is_empty() and estimes.all(func(n: Node) -> bool: return n.find_children("PretsEstimee_*", "Label", true, false).size() == 1), "Notes estimées marquées : %d" % estimes.size())
+	check(not blesse.get_meta("estimee") and blesse.find_children("PretsEstimee_*", "Label", true, false).is_empty(), "Notre blessé : note connue")
+	check(candidats.all(func(n: Node) -> bool: return str(n.get_meta("lettre")) != "?"), "Une note pour chaque joueur")
+	for n: Node in estimes:
+		var c: Dictionary = salaires[str(n.get_meta("player_id"))]
+		check(c.get("rating") == null and not c.has("niveauCalcule"), "Aucun Niveau vrai envoyé : " + str(c.name))
 	var page := found("CarnetMarket")
 	var bulles := page.find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return (c.name.begins_with("Prets") or c.name.begins_with("MarketTabPrets")) and not c.tooltip_text.is_empty())
 	check(bulles.is_empty(), "Aucune bulle au survol sur l'écran des prêts : " + ", ".join(bulles.map(func(c: Control) -> String: return "%s « %s »" % [c.name, c.tooltip_text])))
+	textes_lisibles("liste")
+	textes_sans_chevauchement("liste")
 	await capture("avant")
-	# NON : la raison remplace le bouton, rien d'autre ne change.
+	# Poste, part, durée : clic direct.
+	var lettres := {}
+	for n: Node in lignes(): lettres[str(n.get_meta("player_id"))] = str(n.get_meta("lettre"))
+	await click_id("PretsPosteChoix")
+	dedans("PretsPostes")
+	textes_lisibles("choix du poste")
+	await capture("postes")
+	var autre: Button = null
+	var retour: Button = null
+	for b: Button in found("PretsPostes").find_children("PretsPoste_*", "Button", true, false):
+		if str(b.get_meta("poste")) == "Troisième ligne": retour = b
+		elif str(b.get_meta("poste")) == "Demi d’ouverture": autre = b
+	check(autre != null and retour != null, "Tous les postes proposés")
+	if autre != null:
+		await click_id(str(autre.name))
+		await wait_worker()
+		check(found("PretsPostes") == null and str(found("PretsPosteChoix").get_meta("poste")) == "Demi d’ouverture", "Un clic change de poste")
+		check(found("PretsNotreBlesse") == null and texte("PretsReferenceTexte").begins_with("VOTRE "), "Sans blessé : comparé au titulaire : " + texte("PretsReferenceTexte"))
+		textes_sans_chevauchement("sans blessé")
+		await capture("sans-blesse")
+		await click_id("PretsPosteChoix")
+		for b: Button in found("PretsPostes").find_children("PretsPoste_*", "Button", true, false):
+			if str(b.get_meta("poste")) == "Troisième ligne":
+				await click_id(str(b.name))
+				break
+		await wait_worker()
+	check(lignes().all(func(n: Node) -> bool: return lettres.get(str(n.get_meta("player_id")), "") == str(n.get_meta("lettre"))), "Même note à la visite suivante")
+	await click_id("PretsPart100")
+	check(bool(found("PretsPart100").get_meta("choisi")), "Part choisie en un clic")
+	await click_id("PretsPart75")
+	var retour8 := texte("PretsRetour")
+	await click_id("PretsDuree12")
+	check(texte("PretsRetour") != retour8, "Durée choisie en un clic : " + texte("PretsRetour"))
+	await click_id("PretsDuree8")
+	# NON : la raison en grand, la ligne le dit, rien d'autre ne change.
 	var effectif: int = app.model.squad.size()
-	await click_id("PretsChoisir_" + non.replace(":", "_").replace(".", "_"))
-	check(str(found("PretsEntrantsVolet").get_meta("player_id", "")) == non, "Le volet suit le joueur cliqué")
-	await click_id("PretsDemander")
+	await click_id("PretsDemander_" + cle(non))
 	await wait_worker()
 	check(texte("PretsReponse") == "NON" and not texte("PretsRaison").is_empty(), "NON avec sa raison : " + texte("PretsRaison"))
-	check(found("PretsDemander") == null, "Plus de bouton tant que la réponse vaut")
+	check(found("PretsDemander_" + cle(non)) == null and found("PretsNon_" + cle(non)) != null, "Plus de bouton tant que la réponse vaut")
 	check(app.model.squad.size() == effectif and not emprunte(non), "Personne n'est arrivé")
 	dedans("PretsReponseNon")
+	textes_lisibles("NON")
 	await capture("non")
-	# OUI : le joueur arrive, le compteur, la masse et l'onglet suivent.
-	await click_id("PretsChoisir_" + oui.replace(":", "_").replace(".", "_"))
-	check(found("PretsDemander") != null, "Un autre joueur : le bouton revient")
-	var promise := texte("PretsMasseApres")
-	await click_id("PretsDemander")
+	# OUI : le joueur arrive, rangé parmi nos troisièmes lignes ; compteur, masse et onglet suivent.
+	var promise := 0.0
+	for p: Dictionary in salaires[oui].parts:
+		if int(p.part) == 75: promise = float(p.masseApres)
+	await click_id("PretsDemander_" + cle(oui))
 	await wait_worker()
 	await create_timer(0.5).timeout
-	check(texte("PretsReponse") == "OUI", "OUI dans le volet : " + texte("PretsReponse"))
+	check(texte("PretsReponse") == "OUI", "OUI en grand : " + texte("PretsReponse"))
 	check(emprunte(oui) and app.model.squad.size() == effectif + 1, "Le joueur est dans l'effectif")
 	check(texte("PretsEntrantsCompte").begins_with("1 /"), "Compteur à jour : " + texte("PretsEntrantsCompte"))
-	check(found("PretsLigne_" + oui.replace(":", "_").replace(".", "_")) == null, "Il n'est plus à emprunter")
+	var recrue := found("PretsLigne_" + cle(oui))
+	check(recrue != null and recrue.get_meta("genre") == "recrue" and found("PretsNotreBlesse") != null, "Nos joueurs du poste, la recrue dedans, le blessé à sa place")
+	check(lignes().all(func(n: Node) -> bool: return not n.get_meta("estimee")), "Nos joueurs : notes connues")
+	var lettre_recrue := str(recrue.get_meta("lettre")) if recrue != null else ""
 	var onglet := found("MarketTabPrets") as Button
 	check(onglet != null and onglet.text.ends_with("1"), "L'onglet compte l'emprunté")
 	var jauge: Dictionary = app.model.get("clubLife", {}).get("jauges", {}).get("seasons", [{}])[0]
-	check(jauge.has("wageBill") and promise.begins_with(("%.2f" % (float(jauge.wageBill) / 1000000.0)).replace(".", ",")), "La masse annoncée (%s) est celle de la jauge (%s)" % [promise, str(jauge.get("wageBill"))])
+	check(jauge.has("wageBill") and is_equal_approx(float(jauge.wageBill), promise), "La masse promise (%s) est celle de la jauge (%s)" % [str(promise), str(jauge.get("wageBill"))])
 	dedans("PretsReponseOui")
+	textes_lisibles("OUI")
+	textes_sans_chevauchement("OUI")
 	await capture("oui")
+	await click_id("PretsRetourListe")
+	check(found("PretsReponseOui") == null and found("PretsLigne_" + cle(oui)) == null, "Retour à la liste : il n'est plus à emprunter")
 	# Effectif : il se reconnaît, sans prolongation ni vente.
 	app._navigate("Effectif", false)
 	await wait_worker()
@@ -194,6 +301,8 @@ func run() -> void:
 		await settle(10)
 		var badge := ligne.get_parent().find_child("RosterBadge_Emprunt", true, false)
 		check(badge != null, "Badge « Prêt » sur sa ligne")
+		var rond := ligne.get_parent().find_child("RosterLevel", true, false)
+		check(rond != null and str(rond.get_meta("lettre", "")) == lettre_recrue, "Même note à l'Effectif qu'après le OUI : " + lettre_recrue)
 		await capture("effectif")
 	app.navigation_controller.open_entity({"kind": "player", "id": oui})
 	await wait_worker()

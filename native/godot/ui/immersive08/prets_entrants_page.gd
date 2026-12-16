@@ -1,6 +1,8 @@
 extends RefCounted
-## Recrutement › Prêts : emprunter un joueur (maquette A choisie le 16/12/2026). Compteurs en haut, postes en pilules,
-## candidats du poste à gauche, demande à droite (part du salaire, durée, puis OUI / NON avec la raison).
+## Recrutement › Prêts : emprunter un joueur (proposition A du 16/12/2026). Les candidats du poste en une liste classée autour
+## de notre blessé (au-dessus = mieux, à côté = pareil, dessous = moins bien), un bouton par ligne ; poste, part du salaire et
+## durée dans la barre du bas ; OUI / NON en grand avec la raison. Note : celle que le staff connaît, sinon l'estimation de
+## notre recruteur, marquée « estimée ».
 ## Données : lecture moteur `prets_entrants_sheet` (native/engine/prets-entrants.cjs, `feuille`), décision :
 ## `pret_entrant_demander`. Onglet visible seulement quand le club peut emprunter (Élite, deuxième division).
 
@@ -10,34 +12,18 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const G = preload("res://ui/game_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
-const Attributs = preload("res://ui/player_attributes.gd")
 const Pieces = preload("res://ui/immersive08/joker_medical_page.gd")
 const Prets = preload("res://ui/immersive08/prets_page.gd")
 
+const Socle = preload("res://ui/immersive08/squad_socle.gd")
+
 const ONGLET := 5
 const LARGEUR := 2248.0
-const Y_PANNEAU := 252.0
-const H_PANNEAU := 1010.0
-const L_TABLE := 1540.0
-const L_VOLET := 692.0
-const H_ENTETE := 48.0
-const H_LIGNE := 82.0
+const Y_PIED := 1188.0
+const H_LIGNE := 64.0
+## Parts du salaire proposées (mêmes valeurs que le moteur, `REGLES.parts`).
+const REGLES_PARTS := [25, 50, 75, 100]
 const COMMANDE := "prets_entrants_sheet"
-
-## Libellé court d'un poste et ses quatre qualités visibles (tri et colonnes), par début du nom du moteur.
-const POSTES := [
-	["Pilier gauche", "Pilier g.", [["scrumTechnique", "MÊLÉE"], ["tackling", "PLAQ."], ["jackal", "GRATT."], ["ruckClearout", "RUCK"]]],
-	["Pilier droit", "Pilier d.", [["scrumTechnique", "MÊLÉE"], ["tackling", "PLAQ."], ["jackal", "GRATT."], ["ruckClearout", "RUCK"]]],
-	["Talonneur", "Talonneur", [["lineoutThrow", "LANCER"], ["scrumTechnique", "MÊLÉE"], ["tackling", "PLAQ."], ["jackal", "GRATT."]]],
-	["Deuxième", "2e ligne", [["lineoutJump", "SAUT"], ["scrumTechnique", "MÊLÉE"], ["tackling", "PLAQ."], ["ballCarry", "PORTAGE"]]],
-	["Troisième", "3e ligne", [["tackling", "PLAQ."], ["jackal", "GRATT."], ["ballCarry", "PORTAGE"], ["ruckClearout", "RUCK"]]],
-	["Numéro 8", "N°8 ·", [["ballCarry", "PORTAGE"], ["tackling", "PLAQ."], ["jackal", "GRATT."], ["ruckClearout", "RUCK"]]],
-	["Demi de mêlée", "Mêlée", [["passing", "PASSE"], ["vision", "VISION"], ["kickDistance", "PIED"], ["tackling", "PLAQ."]]],
-	["Demi d", "Ouvreur", [["passing", "PASSE"], ["kickAccuracy", "PIED"], ["goalAccuracy", "BUTS"], ["tackling", "PLAQ."]]],
-	["Centre", "Centre", [["ballCarry", "PORTAGE"], ["passing", "PASSE"], ["offload", "OFFL."], ["tackling", "PLAQ."]]],
-	["Ailier", "Ailier", [["topSpeed", "VITESSE"], ["evasion", "ÉVIT."], ["ballCarry", "PORTAGE"], ["tackling", "PLAQ."]]],
-	["Arrière", "Arrière", [["kickDistance", "PIED"], ["aerialAbility", "AIR"], ["topSpeed", "VITESSE"], ["tackling", "PLAQ."]]],
-]
 
 static func disponible(app: Control) -> bool:
 	return Prets.ouverts(app)
@@ -82,7 +68,7 @@ static func _demander_feuille(app: Control) -> void:
 	# Jamais pendant la construction de la page : la réponse la reconstruit.
 	app.call_deferred("_command", COMMANDE, {} if poste.is_empty() else {"poste": poste})
 
-## La réponse du club prêteur arrive dans `meta.pretEntrant` du modèle qui suit la demande : on la garde pour le volet.
+## La réponse du club prêteur arrive dans `meta.pretEntrant` du modèle qui suit la demande : on la garde pour l'écran.
 static func _recevoir(app: Control) -> void:
 	var etat: Dictionary = app.management_ui.market
 	var demande: Dictionary = etat.get("pret_demande", {})
@@ -123,6 +109,8 @@ static func _envoyer(app: Control, ligne: Dictionary, part: int, duree: Variant)
 	if app.waiting: return
 	app.management_ui.market.pret_demande = {"playerId": str(ligne.playerId), "part": part, "duree": str(duree), "modele": app.model, "ligne": ligne}
 	app.management_ui.market.pret_joueur = str(ligne.playerId)
+	# Le poste affiché reste, même si le poste proposé d'office change après la réponse.
+	app.management_ui.market.pret_poste = str(ligne.pos)
 	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(app)
 	app._command("pret_entrant_demander", {"playerId": str(ligne.playerId), "part": part, "duree": duree})
 
@@ -133,7 +121,7 @@ static func _texte(parent: Node, x: float, base: float, valeur: String, taille: 
 	t.tooltip_text = ""
 	return t
 
-## Nom coupé à sa largeur.
+## Texte coupé à sa largeur.
 static func _coupe(parent: Node, x: float, base: float, valeur: String, taille: int, largeur: float, couleur: Color = Charte.IVOIRE, id: String = "") -> Label:
 	var t := _texte(parent, x, base, valeur, taille, couleur, 700, largeur, HORIZONTAL_ALIGNMENT_LEFT, id)
 	t.clip_text = true
@@ -150,44 +138,86 @@ static func _euros(montant: Variant) -> String:
 static func _jour(date: String) -> String:
 	return Pieces._jour(date)
 
+## Écusson du club ; ses initiales seulement quand elles font au moins 11 px (le nom est écrit à côté).
 static func _ecusson(app: Control, parent: Control, zone: Rect2, id: int, nom: String) -> void:
-	load("res://ui/immersive08/transfert_kit.gd").ecusson(app, parent, zone, id, nom)
+	var blason: Control = G.crest(load("res://ui/immersive08/transfert_kit.gd").club_vue(app, id, nom), C.px(zone.size.x), 11.0)
+	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(blason)
+	D.place(blason, zone)
 
-static func _division(ligne: Dictionary) -> String:
-	return "ÉLITE" if str(ligne.get("division", "")) == "elite" else "D2"
+static func _duree_cle(duree: Variant) -> String:
+	return str(duree) if str(duree) == "saison" else str(int(duree))
 
-static func _rang(rang: int) -> String:
-	return "1er" if rang == 1 else "%de" % rang
+## « Ailier · n° 11 / 14 » : le poste en toutes lettres et ses numéros.
+static func _poste_long(p: Dictionary) -> String:
+	var numeros := Socle.primary_numbers(p)
+	if numeros.is_empty(): return str(p.get("pos", ""))
+	return "%s · n° %s" % [str(p.get("pos", "")), " / ".join(numeros.map(func(n: int) -> String: return str(n)))]
 
-static func _poste(pos: String) -> Array:
-	for p: Array in POSTES:
-		if pos.begins_with(str(p[0])): return p
-	return ["", pos, [["passing", "PASSE"], ["tackling", "PLAQ."], ["topSpeed", "VITESSE"], ["strength", "FORCE"]]]
+# ---------------------------------------------------------------- notes et classement
 
-## Ce que le staff sait d'une qualité : {texte, valeur} ; « ? » (valeur -1) sinon.
-static func _qualite(ligne: Dictionary, cle: String) -> Dictionary:
-	var plage := Attributs.plage(ligne, cle)
-	if not plage.is_empty(): return {"texte": "%d-%d" % [int(plage.min), int(plage.max)], "valeur": (float(plage.min) + float(plage.max)) / 2.0}
-	var v: Variant = Attributs.detail(ligne, false).get(cle)
-	if v is int or v is float: return {"texte": Attributs.caption(v), "valeur": float(v)}
-	return {"texte": "?", "valeur": -1.0}
+## La note d'un joueur sur cet écran : {note: {bas, haut}, estimee}. Celle que le staff connaît (nos joueurs, joueurs déjà
+## observés : la même qu'au marché et sur la fiche) ; sinon l'estimation de notre recruteur (`noteEstimee`, moteur), marquée.
+static func _note(app: Control, p: Dictionary, notre: bool) -> Dictionary:
+	var note := Notation.lettre_niveau(app.model, p, notre)
+	if int(note.bas) >= 0 or not p.has("noteEstimee"): return {"note": note, "estimee": false}
+	var i := Notation.indice(float(p.noteEstimee), Notation.reference_effectif(app.model))
+	return {"note": {"bas": i, "haut": i}, "estimee": true}
 
-## Tri affiché : moyenne des quatre qualités visibles du poste, les inconnus à la fin ; à égalité, le nom.
-static func _tries(candidats: Array, qualites: Array) -> Array:
-	var notes := {}
-	for l: Dictionary in candidats:
-		var somme := 0.0
-		for q: Array in qualites: somme += maxf(0.0, float(_qualite(l, str(q[0])).valeur))
-		notes[str(l.id)] = somme
-	var liste := candidats.duplicate()
-	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if notes[str(a.id)] != notes[str(b.id)]: return notes[str(a.id)] > notes[str(b.id)]
-		return str(a.name) < str(b.name))
-	return liste
+## MIEUX / PAREIL / MOINS BIEN que le joueur de référence ; "" sans référence.
+static func _verdict(note: Dictionary, reference: int) -> String:
+	var i := int(note.bas)
+	if i < 0 or reference < 0: return ""
+	return "MIEUX" if i > reference else "PAREIL" if i == reference else "MOINS BIEN"
 
-## Le club peut-il payer la part proposée d'office (75 %) ? Fixe : changer de part ne rebat pas la liste.
-static func _payable(l: Dictionary) -> bool:
-	return l.get("parts", []).any(func(p: Dictionary) -> bool: return int(p.part) == 75 and p.get("blocage") == null)
+static func _couleur(verdict: String) -> Color:
+	return Pieces.VERT if verdict == "MIEUX" else Pieces.ROUGE.lightened(.2) if verdict == "MOINS BIEN" else Charte.IVOIRE
+
+## Meilleure lettre d'abord ; à lettre égale, le nom (jamais un chiffre caché).
+static func _classer(entrees: Array) -> Array:
+	entrees.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.note.bas) != int(b.note.bas): return int(a.note.bas) > int(b.note.bas)
+		return str(a.p.name) < str(b.p.name))
+	return entrees
+
+static func _notres(app: Control, poste: String) -> Array:
+	return (app.model.get("squad", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and str(p.get("pos", "")) == poste)
+
+## Le joueur auquel on compare : notre meilleur blessé du poste ; sans blessé, notre titulaire (plus petit numéro du XV sur la
+## feuille), à défaut notre meilleur à ce poste. Jamais un emprunté. {} si personne.
+static func _reference(app: Control, f: Dictionary) -> Dictionary:
+	var notres := _notres(app, str(f.poste)).filter(func(p: Dictionary) -> bool: return not p.get("pretEntrant") is Dictionary)
+	var ids := (f.get("blesses", []) as Array).map(func(b: Dictionary) -> String: return str(b.id))
+	var entrees := _classer(notres.filter(func(p: Dictionary) -> bool: return ids.has(str(p.id))).map(func(p: Dictionary) -> Dictionary: return {"p": p, "note": _note(app, p, true).note}))
+	if not entrees.is_empty():
+		var blesse: Dictionary = entrees[0]
+		var semaines := 0
+		for b: Dictionary in f.blesses:
+			if str(b.id) == str(blesse.p.id): semaines = ceili(float(b.injury))
+		var texte := "BLESSÉ · %d SEM." % semaines
+		if entrees.size() > 1: texte += "  +%d" % (entrees.size() - 1)
+		return {"p": blesse.p, "note": blesse.note, "genre": "blesse", "texte": texte}
+	var titulaire := {}
+	for p: Dictionary in notres:
+		var numero: Variant = p.get("shirtNumber")
+		if (numero is int or numero is float) and int(numero) >= 1 and int(numero) <= 15 and (titulaire.is_empty() or int(numero) < int(titulaire.shirtNumber)): titulaire = p
+	if not titulaire.is_empty(): return {"p": titulaire, "note": _note(app, titulaire, true).note, "genre": "titulaire", "texte": "VOTRE TITULAIRE"}
+	entrees = _classer(notres.map(func(p: Dictionary) -> Dictionary: return {"p": p, "note": _note(app, p, true).note}))
+	if entrees.is_empty(): return {}
+	return {"p": entrees[0].p, "note": entrees[0].note, "genre": "titulaire", "texte": "VOTRE MEILLEUR"}
+
+## La ligne de référence, rangée à sa place : sous les meilleurs que lui, devant ses égaux et les moins bons.
+static func _ranger(entrees: Array, reference: Dictionary) -> Array:
+	if reference.is_empty(): return entrees
+	var place := 0
+	while place < entrees.size() and int(entrees[place].note.bas) > int(reference.note.bas): place += 1
+	entrees.insert(place, reference)
+	return entrees
+
+static func _part_de(ligne: Dictionary, part: int) -> Dictionary:
+	for p: Dictionary in ligne.get("parts", []):
+		if int(p.part) == part: return p
+	return {}
 
 # ---------------------------------------------------------------- l'onglet
 
@@ -203,22 +233,66 @@ static func construire(page: Control, app: Control) -> void:
 	var f: Dictionary = lu.feuille
 	if not bool(f.get("ouvert", false)): return
 	var etat: Dictionary = app.management_ui.market
+	var part := int(etat.get("pret_part", 75))
+	var duree := str(etat.get("pret_duree", "8"))
 	_compteurs(page, f)
-	_postes(page, app, f)
-	var colonnes: Array = _poste(str(f.poste))[2]
-	var tries := _tries(f.get("candidats", []), colonnes)
-	# Les payables d'abord (le premier est ouvert d'office), les trop chers après ; chaque groupe garde son tri.
-	var liste := tries.filter(_payable) + tries.filter(func(l: Dictionary) -> bool: return not _payable(l))
-	var choisi := {}
-	for l: Dictionary in liste:
-		if str(l.playerId) == str(etat.get("pret_joueur", "")): choisi = l
-	# Un OUI : le joueur n'est plus dans la liste, le volet garde la réponse sous les yeux.
 	var reponse: Dictionary = etat.get("pret_reponse", {})
-	var accord: bool = choisi.is_empty() and bool(reponse.get("accepte", false)) and str(reponse.get("playerId", "")) == str(etat.get("pret_joueur", "")) and str(reponse.get("jour", "")) == str(app.model.get("meta", {}).get("calendarToday", ""))
-	if accord: choisi = reponse.ligne
-	elif choisi.is_empty() and not liste.is_empty(): choisi = liste[0]
-	_table(page, app, f, liste, colonnes, choisi)
-	_volet(page, app, f, choisi, reponse if accord else {}, bool(lu.frais))
+	var id_reponse := str(reponse.get("playerId", ""))
+	# Un OUI : la réponse en grand, puis nos joueurs du poste avec la recrue dedans.
+	var accord: bool = bool(reponse.get("accepte", false)) and id_reponse == str(etat.get("pret_joueur", "")) and str(reponse.get("jour", "")) == str(app.model.get("meta", {}).get("calendarToday", "")) \
+		and str(reponse.ligne.pos) == str(f.poste) and _notres(app, str(f.poste)).any(func(p: Dictionary) -> bool: return str(p.id) == id_reponse)
+	if accord:
+		_bandeau_oui(page, app, reponse)
+		_panneau(page, app, f, 340.0, _lignes_apres(app, f, reponse), "VOS JOUEURS · " + str(f.poste).to_upper())
+		_pied_retour(page, app)
+		return
+	# Un NON : la raison en grand au-dessus de la liste, tant qu'elle vaut pour la part et la durée choisies.
+	var haut := 196.0
+	if not reponse.is_empty() and not bool(reponse.get("accepte", false)) and str(reponse.ligne.pos) == str(f.poste):
+		var raison := _non(app, id_reponse, part, duree)
+		if not raison.is_empty():
+			_bandeau_non(page, app, reponse.ligne, raison)
+			haut = 340.0
+	_panneau(page, app, f, haut, _lignes_candidats(app, f, part, duree, bool(lu.frais)), str(f.fermee).trim_suffix(".") if f.get("fermee") != null else "")
+	_pied(page, app, f, part, duree)
+
+## Les candidats classés autour de notre joueur de référence ; les trop chers pour la part choisie après.
+static func _lignes_candidats(app: Control, f: Dictionary, part: int, duree: String, frais: bool) -> Array:
+	var reference := _reference(app, f)
+	var rang := -1 if reference.is_empty() else int(reference.note.bas)
+	var payables := []
+	var chers := []
+	var ferme: bool = f.get("fermee") != null
+	for l: Dictionary in f.get("candidats", []):
+		var note := _note(app, l, false)
+		var choix := _part_de(l, part)
+		var e := {"p": l, "note": note.note, "estimee": note.estimee, "genre": "candidat", "verdict": _verdict(note.note, rang),
+			"non": _non(app, str(l.playerId), part, duree), "blocage": "" if choix.get("blocage") == null else str(choix.blocage),
+			"ferme": ferme, "envoi": frais, "part": part, "duree": duree}
+		if ferme or str(e.blocage).is_empty(): payables.append(e)
+		else: chers.append(e)
+	var lignes := _ranger(_classer(payables), reference)
+	for e: Dictionary in lignes:
+		if e.genre == "candidat" and str(e.non).is_empty() and not ferme:
+			e.premier = true
+			break
+	if not chers.is_empty():
+		lignes.append({"genre": "separateur", "texte": "HORS BUDGET"})
+		lignes.append_array(_classer(chers))
+	return lignes
+
+## Après un OUI : nos joueurs du poste (notes connues), la recrue comprise, comparés au même joueur de référence.
+static func _lignes_apres(app: Control, f: Dictionary, reponse: Dictionary) -> Array:
+	var reference := _reference(app, f)
+	var rang := -1 if reference.is_empty() else int(reference.note.bas)
+	var entrees := []
+	for p: Dictionary in _notres(app, str(f.poste)):
+		if not reference.is_empty() and str(p.id) == str(reference.p.id): continue
+		var note: Dictionary = _note(app, p, true).note
+		var pret: Variant = p.get("pretEntrant")
+		entrees.append({"p": p, "note": note, "genre": "recrue" if str(p.id) == str(reponse.playerId) else "notre", "verdict": _verdict(note, rang),
+			"texte": "PRÊTÉ PAR " + str(pret.get("nomClub", "")).to_upper() if pret is Dictionary else ""})
+	return _ranger(_classer(entrees), reference)
 
 static func _compteurs(page: Control, f: Dictionary) -> void:
 	var quota: Dictionary = f.get("quota", {})
@@ -227,7 +301,7 @@ static func _compteurs(page: Control, f: Dictionary) -> void:
 	for i in blocs.size():
 		var l: float = blocs[i][2]
 		var c := _fond(page, Rect2(x, 8, l, 104), Charte.PANNEAU, Charte.RAYON_CARTE, Color.TRANSPARENT, blocs[i][0])
-		_texte(c, 20, 34, blocs[i][1], 17, Charte.IVOIRE_2, 800, l - 30)
+		_texte(c, 20, 34, blocs[i][1], 22, Charte.IVOIRE_2, 800, l - 30)
 		match i:
 			0:
 				var pris := int(quota.get("pris", 0))
@@ -237,217 +311,202 @@ static func _compteurs(page: Control, f: Dictionary) -> void:
 			1:
 				var masse := Pieces._millions(f.get("masse"))
 				var plein: bool = f.get("plafond") != null and float(f.masse) > float(f.plafond)
-				_texte(c, 20, 85, masse, 36, Pieces.ROUGE if plein else Charte.IVOIRE, 800, 130)
-				if f.get("plafond") != null: _texte(c, 30 + Kit.largeur(masse, 36), 85, "/ %s M€" % Pieces._millions(f.plafond), 20, Charte.IVOIRE_2, 700, 170)
+				_texte(c, 20, 85, masse, 36, Pieces.ROUGE if plein else Charte.IVOIRE, 800, 130, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsMasseValeur")
+				if f.get("plafond") != null: _texte(c, 30 + Kit.largeur(masse, 36), 85, "/ %s M€" % Pieces._millions(f.plafond), 22, Charte.IVOIRE_2, 700, 170)
 			2:
 				var limite := str(f.get("limite", ""))
 				var reste := Pieces._jours(str(f.get("jour", "")), limite)
 				_texte(c, 20, 85, _jour(limite), 36, Charte.IVOIRE, 800, 130)
-				_texte(c, 36 + Kit.largeur(_jour(limite), 36), 85, "J-%d" % reste if reste >= 0 else "CLOS", 20, Pieces.ORANGE, 700, 100)
+				_texte(c, 36 + Kit.largeur(_jour(limite), 36), 85, "J-%d" % reste if reste >= 0 else "CLOS", 22, Pieces.ORANGE, 700, 100)
 		x += l + 12.0
 
-static func _postes(page: Control, app: Control, f: Dictionary) -> void:
-	var Pastille: Script = load("res://ui/immersive08/pastille_action.gd")
-	var x := 0.0
-	var i := 0
-	for p: Dictionary in f.get("postes", []):
-		var pos := str(p.pos)
-		var actif: bool = pos == str(app.management_ui.market.get("pret_poste", f.poste)) or (str(app.management_ui.market.get("pret_poste", "")).is_empty() and pos == str(f.poste))
-		var blesse := int(p.get("blesses", 0)) > 0
-		var texte := "%s%s %d" % [str(_poste(pos)[1]), " · blessé ·" if blesse and actif else "", int(p.n)]
-		if blesse and not actif: texte = "✚ " + texte
-		var b: Button = Pastille.creer(page, x, 196, texte, "", "PretsPoste_%d" % i, Pieces.ROUGE.lightened(.2) if blesse else Charte.IVOIRE,
-			func():
-				app.management_ui.market.pret_joueur = ""
-				app.management_ui.market.pret_defil = 0
-				_regler(app, "pret_poste", pos, "PretsPoste_%d" % i), actif, false)
-		b.set_meta("poste", pos)
-		x += b.size.x / C.density + 8.0
-		i += 1
+# ---------------------------------------------------------------- la liste
 
-static func _table(page: Control, app: Control, f: Dictionary, liste: Array, colonnes: Array, choisi: Dictionary) -> void:
-	var table := _fond(page, Rect2(0, Y_PANNEAU, L_TABLE, H_PANNEAU), Charte.PANNEAU, Charte.RAYON_PANNEAU, Color.TRANSPARENT, "PretsEntrantsTable")
+static func _panneau(page: Control, app: Control, f: Dictionary, haut: float, lignes: Array, titre: String) -> void:
+	var h := Y_PIED - 8.0 - haut
+	var table := _fond(page, Rect2(0, haut, LARGEUR, h), Charte.PANNEAU, Charte.RAYON_PANNEAU, Color.TRANSPARENT, "PretsEntrantsTable")
 	table.mouse_filter = Control.MOUSE_FILTER_PASS
-	_fond(table, Rect2(0, 0, L_TABLE, H_ENTETE), Charte.BANDEAU_ENTETE, Charte.RAYON_PETIT)
-	var titres := [["JOUEUR", 24.0, 0], ["ÂGE", 478.0, 1], ["NIV.", 544.0, 1], ["CLUB", 596.0, 0], ["CHEZ EUX", 946.0, 1]]
-	for i in colonnes.size(): titres.append([colonnes[i][1], 1032.0 + i * 80.0, 1])
-	titres.append(["€ / SEM.", 1438.0, 2])
-	for c: Array in titres:
-		_texte(table, c[1], 31, c[0], 17 if int(c[2]) != 1 else 16, Charte.IVOIRE_3, 800, 200 if int(c[2]) == 0 else 90,
-			HORIZONTAL_ALIGNMENT_CENTER if int(c[2]) == 1 else HORIZONTAL_ALIGNMENT_RIGHT if int(c[2]) == 2 else HORIZONTAL_ALIGNMENT_LEFT)
-	if liste.is_empty():
-		var motif := str(f.get("fermee")) if f.get("fermee") != null else "Aucun joueur"
-		_texte(table, L_TABLE / 2.0, 130, motif.trim_suffix("."), 26, Charte.IVOIRE_2, 700, L_TABLE - 80, HORIZONTAL_ALIGNMENT_CENTER, "PretsEntrantsVide")
-		return
+	var y := 8.0
+	if not titre.is_empty():
+		_texte(table, 30, 40, titre, 26, Charte.IVOIRE_2, 800, LARGEUR - 60, HORIZONTAL_ALIGNMENT_LEFT, "PretsEntrantsTitre")
+		y = 54.0
+	if not lignes.any(func(e: Dictionary) -> bool: return e.genre in ["candidat", "notre", "recrue"]):
+		_texte(table, LARGEUR / 2.0, y + 130, "Aucun joueur", 28, Charte.IVOIRE_2, 700, 600, HORIZONTAL_ALIGNMENT_CENTER, "PretsEntrantsVide")
 	var defile := ScrollContainer.new()
 	defile.name = "PretsEntrantsListe"
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	table.add_child(defile)
-	D.place(defile, Rect2(0, H_ENTETE, L_TABLE, H_PANNEAU - H_ENTETE - 6))
+	D.place(defile, Rect2(0, y, LARGEUR, h - y - 8))
 	var contenu := Control.new()
 	contenu.name = "PretsEntrantsLignes"
-	contenu.custom_minimum_size = Vector2(L_TABLE - 24, liste.size() * H_LIGNE) * C.density
 	contenu.mouse_filter = Control.MOUSE_FILTER_PASS
 	defile.add_child(contenu)
 	var etat: Dictionary = app.management_ui.market
-	var i := 0
-	for l: Dictionary in liste:
-		var id := str(l.playerId)
-		var ligne := Control.new()
-		ligne.name = "PretsLigne_" + Pieces._cle(id)
-		ligne.mouse_filter = Control.MOUSE_FILTER_PASS
-		ligne.set_meta("player_id", id)
-		contenu.add_child(ligne)
-		D.place(ligne, Rect2(0, i * H_LIGNE, L_TABLE - 20, H_LIGNE))
-		var actif: bool = str(choisi.get("playerId", "")) == id
-		if actif: _fond(ligne, Rect2(4, 3, L_TABLE - 28, H_LIGNE - 6), Charte.PANNEAU_3, 8, Charte.IVOIRE)
-		else:
-			if i % 2 == 1: _fond(ligne, Rect2(0, 0, L_TABLE - 20, H_LIGNE), Color(Charte.CREME, .03), 0)
-			D.line(ligne, Vector2(0, H_LIGNE - 1), Vector2(L_TABLE - 20, H_LIGNE - 1), Color(Charte.FILET, .6))
-		var zone := Pieces._zone(ligne, Rect2(0, 0, L_TABLE - 20, H_LIGNE),
-			func():
-				etat.pret_defil = defile.scroll_vertical
-				_regler(app, "pret_joueur", id, "PretsChoisir_" + Pieces._cle(id)),
-			"PretsChoisir_" + Pieces._cle(id), str(l.name), 8)
-		zone.mouse_filter = Control.MOUSE_FILTER_PASS
-		Pieces._visage(ligne, l, Rect2(18, 9, 64, 64))
-		Pieces._drapeau(ligne, l, Rect2(98, 29, 32, 24))
-		_coupe(ligne, 142, 50, Kit.casse(str(l.name)), 25, 300)
-		_texte(ligne, 478, 50, str(int(l.age)), 22, Charte.IVOIRE, 700, 60, HORIZONTAL_ALIGNMENT_CENTER)
-		Notation.pastille_note(ligne, 524, 41, Notation.lettre_niveau(app.model, l, false), 40)
-		_ecusson(app, ligne, Rect2(596, 20, 42, 42), int(l.clubId), str(l.clubName))
-		_coupe(ligne, 650, 40, str(l.clubName), 20, 256)
-		_texte(ligne, 650, 63, _division(l), 16, Charte.IVOIRE_3, 800, 80)
-		_texte(ligne, 946, 50, _rang(int(l.rang)), 22, Charte.IVOIRE, 700, 80, HORIZONTAL_ALIGNMENT_CENTER)
-		for k in colonnes.size():
-			var q := _qualite(l, str(colonnes[k][0]))
-			var connu: bool = float(q.valeur) >= 0.0
-			_texte(ligne, 1032 + k * 80.0, 50, str(q.texte), 23 if str(q.texte).length() <= 3 else 19, Charte.couleur_attribut(q.valeur) if connu else Charte.IVOIRE_3, 800, 78, HORIZONTAL_ALIGNMENT_CENTER)
-		_texte(ligne, 1438, 50, Pieces._milliers(l.salary), 23, Charte.IVOIRE, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
-		_texte(ligne, 1488, 52, "→", 30, Charte.IVOIRE if actif else Charte.IVOIRE_3, 800, 40, HORIZONTAL_ALIGNMENT_CENTER)
-		i += 1
-	# La liste garde sa place quand on choisit un joueur plus bas.
+	var yl := 0.0
+	for e: Dictionary in lignes:
+		if e.genre == "separateur":
+			_texte(contenu, 30, yl + 34, str(e.texte), 24, Pieces.ORANGE.lightened(.15), 800, 500, HORIZONTAL_ALIGNMENT_LEFT, "PretsHorsBudget")
+			yl += 46.0
+			continue
+		_ligne(app, contenu, yl, e, defile)
+		yl += H_LIGNE
+	contenu.custom_minimum_size = Vector2(LARGEUR - 24, yl) * C.density
+	# La liste garde sa place quand l'écran est reconstruit.
 	var cible := int(etat.get("pret_defil", 0))
 	if cible > 0: (func(): if is_instance_valid(defile): defile.scroll_vertical = cible).call_deferred()
 	defile.get_v_scroll_bar().value_changed.connect(func(v: float): etat.pret_defil = int(v))
 
-## Boutons à choix unique (part, durée) : choisi = contour crème et fond relevé ; jamais un second aplat.
-static func _choix(volet: Control, app: Control, zone: Rect2, valeurs: Array, textes: Array, sous: Array, choisi: int, cle: String, prefixe: String) -> void:
-	var n := valeurs.size()
-	var l := (zone.size.x - (n - 1) * 8.0) / n
-	for i in n:
-		var r := Rect2(zone.position.x + i * (l + 8), zone.position.y, l, zone.size.y)
-		var actif: bool = i == choisi
-		var c := _fond(volet, r, Charte.PANNEAU_3 if actif else Charte.PANNEAU_2, 10, Charte.IVOIRE if actif else Color(Charte.CREME, .14))
-		_texte(c, l / 2.0, zone.size.y / 2.0 - 2, str(textes[i]), 28 if actif else 26, Charte.IVOIRE, 800, l, HORIZONTAL_ALIGNMENT_CENTER)
-		_texte(c, l / 2.0, zone.size.y - 14, str(sous[i]), 17, Charte.IVOIRE if actif else Charte.IVOIRE_2, 700, l, HORIZONTAL_ALIGNMENT_CENTER)
-		var b := Pieces._zone(volet, r, _regler.bind(app, cle, valeurs[i], prefixe + str(valeurs[i])), prefixe + str(valeurs[i]), str(textes[i]))
+static func _ligne(app: Control, contenu: Control, y: float, e: Dictionary, defile: ScrollContainer) -> void:
+	var p: Dictionary = e.p
+	var genre := str(e.genre)
+	var id := str(p.get("playerId", p.get("id", "")))
+	var cle := Pieces._cle(id)
+	var verdict := str(e.get("verdict", ""))
+	var ligne := Control.new()
+	ligne.name = "PretsNotreBlesse" if genre == "blesse" else "PretsReference" if genre == "titulaire" else "PretsLigne_" + cle
+	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
+	ligne.set_meta("player_id", id)
+	ligne.set_meta("genre", genre)
+	ligne.set_meta("verdict", verdict)
+	ligne.set_meta("lettre", Notation.texte_note(e.note))
+	ligne.set_meta("estimee", bool(e.get("estimee", false)))
+	contenu.add_child(ligne)
+	D.place(ligne, Rect2(0, y, LARGEUR - 24, H_LIGNE))
+	var fond := Rect2(8, 3, LARGEUR - 40, H_LIGNE - 6)
+	match genre:
+		"blesse": _fond(ligne, fond, Charte.PANNEAU_2.lerp(Pieces.ROUGE, .2), 8, Pieces.ROUGE)
+		"titulaire": _fond(ligne, fond, Charte.PANNEAU_3, 8, Charte.IVOIRE)
+		"recrue": _fond(ligne, fond, Charte.PANNEAU_3.lerp(Pieces.VERT, .18), 8, Pieces.VERT)
+		_: _fond(ligne, fond, Charte.PANNEAU_2, 8)
+	if not verdict.is_empty(): _fond(ligne, Rect2(14, 10, 8, H_LIGNE - 20), _couleur(verdict), 4)
+	Pieces._visage(ligne, p, Rect2(36, 6, 52, 52))
+	Pieces._drapeau(ligne, p, Rect2(102, 11, 28, 20))
+	_coupe(ligne, 142, 30, Kit.casse(str(p.name)), 27, 450)
+	_coupe(ligne, 102, 55, _poste_long(p), 22, 490, Charte.IVOIRE_2, "PretsLignePoste_" + cle)
+	Notation.pastille_note(ligne, 610, H_LIGNE / 2.0, e.note, 46)
+	if bool(e.get("estimee", false)): _texte(ligne, 666, 40, "estimée", 22, Charte.IVOIRE_2, 600, 110, HORIZONTAL_ALIGNMENT_LEFT, "PretsEstimee_" + cle)
+	if genre in ["blesse", "titulaire"]:
+		_texte(ligne, 820, 41, str(e.texte), 27, Pieces.ROUGE.lightened(.2) if genre == "blesse" else Charte.IVOIRE, 800, 500, HORIZONTAL_ALIGNMENT_LEFT, "PretsReferenceTexte")
+		return
+	if not verdict.is_empty():
+		var signe := "▲" if verdict == "MIEUX" else "▼" if verdict == "MOINS BIEN" else "="
+		_texte(ligne, 836, 42, signe, 28, _couleur(verdict), 800, 40, HORIZONTAL_ALIGNMENT_CENTER)
+		_texte(ligne, 868, 41, verdict, 26, _couleur(verdict), 800, 210, HORIZONTAL_ALIGNMENT_LEFT, "PretsVerdict_" + cle)
+	if genre != "candidat":
+		_coupe(ligne, 1110, 41, str(e.get("texte", "")), 25, 720, Pieces.VERT.lightened(.15))
+		_texte(ligne, 2180, 41, "%d ans" % int(p.get("age", 0)), 24, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		return
+	_ecusson(app, ligne, Rect2(1100, 12, 40, 40), int(p.clubId), str(p.clubName))
+	_coupe(ligne, 1152, 41, str(p.clubName), 24, 360)
+	_texte(ligne, 1530, 41, "%d ans" % int(p.age), 24, Charte.IVOIRE_2, 700, 100)
+	_texte(ligne, 1650, 41, "%s / sem." % _euros(p.salary), 24, Charte.IVOIRE, 800, 240)
+	# Une seule zone d'action par ligne : le bouton, ou la réponse qui l'a remplacé, ou ce qui empêche la demande.
+	var zone := Rect2(1924, 8, 278, H_LIGNE - 16)
+	if not str(e.non).is_empty():
+		var non := _fond(ligne, zone, Charte.PANNEAU_3.lerp(Pieces.ROUGE, .3), 10, Pieces.ROUGE, "PretsNon_" + cle)
+		_texte(non, zone.size.x / 2.0, 34, "NON", 28, Pieces.ROUGE.lightened(.25), 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	if bool(e.ferme): return
+	if not str(e.blocage).is_empty():
+		_coupe(ligne, zone.position.x, 41, str(e.blocage).trim_suffix("."), 22, zone.size.x, Pieces.ORANGE.lightened(.15), "PretsBlocage_" + cle)
+		return
+	var duree := str(e.duree)
+	var bouton := Pieces._bouton(ligne, zone, "Demander", func():
+		app.management_ui.market.pret_defil = defile.scroll_vertical
+		_envoyer(app, p, int(e.part), duree if duree == "saison" else int(duree)), "PretsDemander_" + cle, bool(e.get("premier", false)), 25)
+	bouton.disabled = app.waiting or not bool(e.envoi) or not app._live().is_empty()
+	bouton.mouse_filter = Control.MOUSE_FILTER_PASS
+
+# ---------------------------------------------------------------- réponses
+
+static func _bandeau(page: Control, app: Control, p: Dictionary, mot: String, couleur: Color, id: String) -> Panel:
+	var b := _fond(page, Rect2(0, 196, LARGEUR, 136), Charte.PANNEAU_3.lerp(couleur, .28), Charte.RAYON_PANNEAU, couleur, id)
+	_texte(b, 40, 98, mot, 84, couleur.lightened(.2), 800, 200, HORIZONTAL_ALIGNMENT_LEFT, "PretsReponse")
+	Pieces._visage(b, p, Rect2(250, 14, 108, 108))
+	var nom := _coupe(b, 384, 66, Kit.casse(str(p.name)), 40, 620, Charte.IVOIRE, "PretsReponseNom")
+	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
+	_coupe(b, 384, 104, _poste_long(p), 26, 620)
+	return b
+
+static func _bandeau_non(page: Control, app: Control, p: Dictionary, raison: String) -> void:
+	var b := _bandeau(page, app, p, "NON", Pieces.ROUGE, "PretsReponseNon")
+	var t := _texte(b, 1040, 70, raison.trim_suffix("."), 34, Charte.IVOIRE, 800, 1170, HORIZONTAL_ALIGNMENT_LEFT, "PretsRaison")
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.position = Vector2(1040, 18) * C.density
+	t.size = Vector2(1170, 100) * C.density
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+static func _bandeau_oui(page: Control, app: Control, reponse: Dictionary) -> void:
+	var p: Dictionary = reponse.ligne
+	var b := _bandeau(page, app, p, "OUI", Pieces.VERT, "PretsReponseOui")
+	var fin := str(reponse.get("fin", ""))
+	var jour := str(reponse.get("jour", ""))
+	var blocs := [["JUSQU’AU", _jour(fin), "PretsOuiFin"]]
+	var own: Variant = app.model.get("club", {}).get("id")
+	var matchs: int = (app.model.get("calendar", []) as Array).filter(func(m: Variant) -> bool:
+		return m is Dictionary and not bool(m.get("played", false)) and (m.get("home", {}).get("id") == own or m.get("away", {}).get("id") == own) \
+			and str(m.get("date", "")) >= jour and str(m.get("date", "")) < fin).size()
+	if matchs > 0: blocs.append(["MATCHS AVEC LUI", str(matchs), "PretsOuiMatchs"])
+	blocs.append(["VOTRE PART", "%s / sem." % _euros(roundi(float(p.salary) * int(reponse.part) / 100.0)), "PretsOuiPart"])
+	var x := 1100.0
+	for bloc: Array in blocs:
+		_texte(b, x, 54, bloc[0], 24, Charte.IVOIRE_2, 800, 320)
+		_texte(b, x, 100, bloc[1], 40, Charte.IVOIRE, 800, 420, HORIZONTAL_ALIGNMENT_LEFT, bloc[2])
+		x += 340.0
+
+# ---------------------------------------------------------------- barre du bas : poste, part, durée
+
+static func _choix(barre: Control, app: Control, x: float, largeur: float, valeurs: Array, textes: Array, choisi: Variant, cle: String, prefixe: String) -> void:
+	for i in valeurs.size():
+		var r := Rect2(x + i * (largeur + 6), 10, largeur, 54)
+		var actif: bool = str(valeurs[i]) == str(choisi)
+		var c := _fond(barre, r, Charte.PANNEAU_3 if actif else Charte.PANNEAU_2, 10, Charte.IVOIRE if actif else Color(Charte.CREME, .14))
+		_texte(c, largeur / 2.0, 36, str(textes[i]), 26, Charte.IVOIRE if actif else Charte.IVOIRE_2, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+		var b := Pieces._zone(barre, r, _regler.bind(app, cle, valeurs[i], prefixe + str(valeurs[i])), prefixe + str(valeurs[i]), str(textes[i]))
 		b.set_meta("choisi", actif)
 
-static func _ligne_volet(volet: Control, y: float, gauche: String, droite: String, couleur: Color = Charte.IVOIRE, id: String = "") -> void:
-	_texte(volet, 28, y, gauche, 21, Charte.IVOIRE_2, 700, 300)
-	_texte(volet, 664, y, droite, 30, couleur, 800, 360, HORIZONTAL_ALIGNMENT_RIGHT, id)
+static func _pied(page: Control, app: Control, f: Dictionary, part: int, duree: String) -> void:
+	var etat: Dictionary = app.management_ui.market
+	var barre := _fond(page, Rect2(0, Y_PIED, LARGEUR, 74), Charte.PANNEAU, Charte.RAYON_PANNEAU, Color.TRANSPARENT, "PretsBarre")
+	barre.mouse_filter = Control.MOUSE_FILTER_PASS
+	var ouvert := bool(etat.get("pret_menu", false))
+	var n := (f.get("candidats", []) as Array).size()
+	var poste := Pieces._bouton(barre, Rect2(12, 10, 500, 54), "%s · %d  %s" % [str(f.poste), n, "▲" if ouvert else "▼"],
+		_regler.bind(app, "pret_menu", not ouvert, "PretsPosteChoix"), "PretsPosteChoix", false, 27)
+	poste.set_meta("poste", str(f.poste))
+	_texte(barre, 544, 45, "VOTRE PART", 23, Charte.IVOIRE_2, 800, 150)
+	var parts: Array = REGLES_PARTS
+	_choix(barre, app, 706, 128, parts, parts.map(func(v: int) -> String: return "%d %%" % v), part, "pret_part", "PretsPart")
+	_texte(barre, 1280, 45, "DURÉE", 23, Charte.IVOIRE_2, 800, 100)
+	var durees: Array = f.get("durees", [])
+	var cles := durees.map(func(d: Dictionary) -> String: return _duree_cle(d.duree))
+	_choix(barre, app, 1380, 138, cles, durees.map(func(d: Dictionary) -> String: return "Saison" if str(d.duree) == "saison" else "%d sem." % int(d.duree)), duree, "pret_duree", "PretsDuree")
+	for d: Dictionary in durees:
+		if _duree_cle(d.duree) == duree: _texte(barre, LARGEUR - 24, 45, "Retour " + _jour(str(d.fin)), 26, Charte.IVOIRE, 800, 240, HORIZONTAL_ALIGNMENT_RIGHT, "PretsRetour")
+	if ouvert: _menu_postes(page, app, f)
 
-static func _jauge(volet: Control, y: float, masse: float, plafond: float) -> void:
-	_fond(volet, Rect2(28, y, 636, 10), Charte.PANNEAU_3, 5)
-	_fond(volet, Rect2(28, y, 636 * clampf(masse / maxf(1.0, plafond), 0.0, 1.0), 10), Pieces.VERT if masse <= plafond else Pieces.ROUGE, 5)
+## Le choix du poste, ouvert au-dessus de la barre : un clic choisit.
+static func _menu_postes(page: Control, app: Control, f: Dictionary) -> void:
+	var postes: Array = f.get("postes", [])
+	var rangs := ceili(postes.size() / 2.0)
+	var h := rangs * 62.0 + 14.0
+	var menu := _fond(page, Rect2(0, Y_PIED - h - 6, 812, h), Charte.PANNEAU_2, Charte.RAYON_PANNEAU, Charte.IVOIRE, "PretsPostes")
+	menu.mouse_filter = Control.MOUSE_FILTER_STOP
+	for i in postes.size():
+		var pos := str(postes[i].pos)
+		var blesse := int(postes[i].get("blesses", 0)) > 0
+		var texte := "%s%s · %d" % ["✚ " if blesse else "", pos, int(postes[i].n)]
+		var b := Pieces._bouton(menu, Rect2(10 + (i / rangs) * 400.0, 10 + (i % rangs) * 62.0, 392, 54), texte, func():
+			var etat: Dictionary = app.management_ui.market
+			etat.pret_joueur = ""
+			etat.pret_defil = 0
+			etat.pret_menu = false
+			_regler(app, "pret_poste", pos, "PretsPosteChoix"), "PretsPoste_%d" % i, false, 25)
+		b.set_meta("poste", pos)
+		if pos == str(f.poste): b.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Charte.IVOIRE, Charte.RAYON_PILULE, 0))
+		if blesse:
+			for etat_bouton: String in ["font_color", "font_hover_color", "font_focus_color"]: b.add_theme_color_override(etat_bouton, Pieces.ROUGE.lightened(.3))
 
-static func _masse(f: Dictionary, masse: float) -> String:
-	if f.get("plafond") == null: return "%s M€" % Pieces._millions(masse)
-	return "%s / %s M€" % [Pieces._millions(masse), Pieces._millions(f.plafond)]
-
-static func _volet(page: Control, app: Control, f: Dictionary, choisi: Dictionary, accord: Dictionary, frais: bool) -> void:
-	var v := _fond(page, Rect2(LARGEUR - L_VOLET, 196, L_VOLET, 1066), Charte.PANNEAU, Charte.RAYON_PANNEAU, Color.TRANSPARENT, "PretsEntrantsVolet")
-	v.mouse_filter = Control.MOUSE_FILTER_PASS
-	if choisi.is_empty(): return
-	var id := str(choisi.playerId)
-	v.set_meta("player_id", id)
-	Pieces._visage(v, choisi, Rect2(28, 28, 156, 156))
-	Pieces._drapeau(v, choisi, Rect2(206, 40, 32, 24))
-	var nom := _coupe(v, 248, 64, Kit.casse(str(choisi.name)), 34, 420, Charte.IVOIRE, "PretsVoletNom")
-	nom.add_theme_font_override("font", Charte.TITRE_FICHE)
-	_texte(v, 206, 106, "%s · %d ans" % [str(choisi.pos), int(choisi.age)], 21, Charte.IVOIRE_2, 700, 440)
-	Notation.pastille_note(v, 206, 150, Notation.lettre_niveau(app.model, choisi, false), 46)
-	_ecusson(app, v, Rect2(290, 127, 46, 46), int(choisi.clubId), str(choisi.clubName))
-	_coupe(v, 348, 148, str(choisi.clubName), 21, 316)
-	_texte(v, 348, 173, "%s chez eux" % _rang(int(choisi.rang)), 18, Charte.IVOIRE_2, 700, 200)
-	D.line(v, Vector2(28, 214), Vector2(664, 214), Charte.FILET)
-	var quota: Dictionary = f.get("quota", {})
-	if not accord.is_empty():
-		var oui := _fond(v, Rect2(28, 244, 636, 190), Charte.PANNEAU_3.lerp(Pieces.VERT, .22), 14, Pieces.VERT, "PretsReponseOui")
-		_texte(oui, 318, 116, "OUI", 96, Pieces.VERT.lightened(.15), 800, 620, HORIZONTAL_ALIGNMENT_CENTER, "PretsReponse")
-		_texte(oui, 318, 164, "Dans votre effectif", 23, Charte.IVOIRE, 700, 620, HORIZONTAL_ALIGNMENT_CENTER, "PretsRaison")
-		var paie := roundi(float(choisi.salary) * int(accord.part) / 100.0)
-		_ligne_volet(v, 500, "Retour chez eux", _jour(str(accord.get("fin", ""))))
-		_ligne_volet(v, 558, "Votre part par semaine", "%s · %d %%" % [_euros(paie), int(accord.part)])
-		_ligne_volet(v, 616, "Masse salariale", _masse(f, float(f.masse)))
-		if f.get("plafond") != null: _jauge(v, 638, float(f.masse), float(f.plafond))
-		return
-	var parts: Array = choisi.parts
-	var part := int(app.management_ui.market.get("pret_part", 75))
-	var durees: Array = f.durees
-	var duree := str(app.management_ui.market.get("pret_duree", "8"))
-	var rang_part := 2
-	var rang_duree := 1
-	for i in parts.size():
-		if int(parts[i].part) == part: rang_part = i
-	for i in durees.size():
-		if _duree_cle(durees[i].duree) == duree: rang_duree = i
-	part = int(parts[rang_part].part)
-	duree = _duree_cle(durees[rang_duree].duree)
-	_texte(v, 28, 256, "SALAIRE QUE VOUS PAYEZ", 18, Charte.IVOIRE_2, 800, 400)
-	_texte(v, 664, 256, "%s / sem." % _euros(choisi.salary), 18, Charte.IVOIRE_3, 700, 220, HORIZONTAL_ALIGNMENT_RIGHT)
-	_choix(v, app, Rect2(28, 274, 636, 96), parts.map(func(p): return int(p.part)), parts.map(func(p): return "%d %%" % int(p.part)), parts.map(func(p): return _euros(p.montant)), rang_part, "pret_part", "PretsPart")
-	_texte(v, 28, 418, "DURÉE", 18, Charte.IVOIRE_2, 800, 200)
-	_choix(v, app, Rect2(28, 436, 636, 96), durees.map(func(d): return _duree_cle(d.duree)), durees.map(func(d): return "Saison" if str(d.duree) == "saison" else "%d sem." % int(d.duree)), durees.map(func(d): return _jour(str(d.fin))), rang_duree, "pret_duree", "PretsDuree")
-	D.line(v, Vector2(28, 566), Vector2(664, 566), Charte.FILET)
-	_blesse(v, app, f)
-	var ligne_part: Dictionary = parts[rang_part]
-	_ligne_volet(v, 752, "Votre part par semaine", _euros(ligne_part.montant), Charte.IVOIRE, "PretsVotrePart")
-	var depasse: bool = f.get("plafond") != null and float(ligne_part.masseApres) > float(f.plafond)
-	_ligne_volet(v, 802, "Masse salariale après", _masse(f, float(ligne_part.masseApres)), Pieces.ROUGE.lightened(.2) if depasse else Charte.IVOIRE, "PretsMasseApres")
-	if f.get("plafond") != null: _jauge(v, 820, float(ligne_part.masseApres), float(f.plafond))
-	_ligne_volet(v, 878, "Retour chez eux", _jour(str(durees[rang_duree].fin)))
-	_ligne_volet(v, 928, "Prêts de ce club", "%d / %d" % [int(choisi.clubPris), int(quota.get("maxClub", 0))])
-	# Une seule zone d'action : le bouton, ou la réponse qui l'a remplacé, ou ce qui empêche la demande.
-	var zone := Rect2(28, 960, 636, 86)
-	var raison := _non(app, id, part, duree)
-	if not raison.is_empty():
-		var non := _fond(v, zone, Charte.PANNEAU_3.lerp(Pieces.ROUGE, .22), 14, Pieces.ROUGE, "PretsReponseNon")
-		_texte(non, 28, 61, "NON", 48, Pieces.ROUGE.lightened(.2), 800, 130, HORIZONTAL_ALIGNMENT_LEFT, "PretsReponse")
-		var t := _texte(non, 164, 36, raison, 21, Charte.IVOIRE, 700, 456, HORIZONTAL_ALIGNMENT_LEFT, "PretsRaison")
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		t.size = Vector2(456, 70) * C.density
-		t.position = Vector2(164, 8) * C.density
-		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		return
-	var blocage: Variant = f.get("fermee") if f.get("fermee") != null else ligne_part.get("blocage")
-	if blocage != null:
-		var motif := _fond(v, zone, Charte.PANNEAU_2, 14, Pieces.ORANGE, "PretsBlocage")
-		_texte(motif, 318, 52, str(blocage).trim_suffix("."), 22, Pieces.ORANGE.lightened(.15), 800, 610, HORIZONTAL_ALIGNMENT_CENTER)
-		return
-	var bouton := Pieces._bouton(v, Rect2(28, 970, 636, 68), "Demander le prêt", _envoyer.bind(app, choisi, int(ligne_part.part), durees[rang_duree].duree if str(durees[rang_duree].duree) == "saison" else int(durees[rang_duree].duree)), "PretsDemander", true, 27)
-	bouton.disabled = app.waiting or not frais or not app._live().is_empty()
-
-static func _duree_cle(duree: Variant) -> String:
-	return str(duree) if str(duree) == "saison" else str(int(duree))
-
-## Notre blessé au poste (le meilleur d'abord, comme la feuille).
-static func _blesse(v: Control, app: Control, f: Dictionary) -> void:
-	var blesses: Array = f.get("blesses", [])
-	var court := str(_poste(str(f.poste))[1]).to_upper()
-	_texte(v, 28, 604, "VOTRE BLESSÉ · " + court if not blesses.is_empty() else court, 18, Charte.IVOIRE_2, 800, 420)
-	if blesses.size() > 1: _texte(v, 664, 604, "+ %d" % (blesses.size() - 1), 18, Charte.IVOIRE_3, 800, 100, HORIZONTAL_ALIGNMENT_RIGHT)
-	var carte := _fond(v, Rect2(28, 618, 636, 92), Charte.PANNEAU_2, 10, Color.TRANSPARENT, "PretsNotreBlesse")
-	if blesses.is_empty():
-		_texte(carte, 318, 54, "Aucun blessé à ce poste", 21, Charte.IVOIRE_3, 700, 600, HORIZONTAL_ALIGNMENT_CENTER)
-		return
-	var moi := {}
-	for p: Variant in app.model.get("squad", []):
-		if p is Dictionary and str(p.get("id", "")) == str(blesses[0].id): moi = p
-	if moi.is_empty(): return
-	Pieces._visage(carte, moi, Rect2(12, 10, 72, 72))
-	_coupe(carte, 100, 54, Kit.casse(str(moi.name)), 24, 270)
-	Notation.pastille_note(carte, 382, 46, Notation.lettre_niveau(app.model, moi, true), 40)
-	var texte := "BLESSÉ · %d SEM." % int(blesses[0].injury)
-	Pieces._pilule(carte, 624 - Pieces._largeur_pilule(texte), 30, texte, Pieces.ROUGE)
+static func _pied_retour(page: Control, app: Control) -> void:
+	Pieces._bouton(page, Rect2(LARGEUR - 512, Y_PIED + 10, 500, 54), "← La liste des joueurs", func():
+		_regler(app, "pret_joueur", "", "PretsPosteChoix"), "PretsRetourListe", false, 27)

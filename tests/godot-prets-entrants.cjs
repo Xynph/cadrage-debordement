@@ -1,6 +1,6 @@
 'use strict';
-// Recrutement › Prêts (maquette A choisie le 16/12/2026) dans le vrai jeu : carrière Monde (club d'Élite) avec l'ouvreur
-// numéro 1 blessé ; onglet, liste, demande refusée, demande acceptée, puis l'emprunté dans l'Effectif et sa fiche.
+// Recrutement › Prêts (proposition A choisie le 16/12/2026) dans le vrai jeu : carrière Monde (club d’Élite) avec un
+// troisième ligne blessé ; onglet, liste, demande refusée, demande acceptée, puis l’emprunté dans l’Effectif et sa fiche.
 // Les OUI et les NON viennent du moteur ; l'essai Node cherche seulement à qui les demander (après l'export).
 // CD_PRETS_ENTRANTS_CAPTURES=<dossier> (+ CD_PRETS_ENTRANTS_TAILLE=LxH) : captures.
 const assert = require('node:assert/strict');
@@ -12,19 +12,19 @@ const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const { signerExport } = require('./helpers/signature-export.cjs');
 
+// Le blessé : un troisième ligne que le staff note C+ (Léon Sow), pour voir MIEUX, PAREIL et MOINS BIEN d'un même écran.
 function preparer(sortie) {
   const jeu = M.ouvrir({ testVm: true, hebdomadaire: true });
   try {
     M.creer(jeu, 7);
     // Un blessé écrit hors moteur (le moteur n'a pas de commande pour blesser), puis rechargé par une sauvegarde signée,
     // comme dans helpers/support-ui-prepare.cjs ; son point médical est ensuite réglé par les commandes du jeu.
-    const doc = JSON.parse(jeu.call('export').meta.exportText), ouvreur = jeu.bridge.vm.run(
-      'S.clubs[S.club].players.filter(p=>p.pos===POS[9]).sort((a,b)=>niveauMatch(b)-niveauMatch(a))[0].id');
-    doc.state.clubs[7].players.find(p => p.id === ouvreur).injury = 8;
+    const doc = JSON.parse(jeu.call('export').meta.exportText), blesse = 'lnr:12477';
+    doc.state.clubs[7].players.find(p => p.id === blesse).injury = 8;
     signerExport(doc, jeu.bridge.vm);
     let model = jeu.call('import', { text: JSON.stringify(doc) });
     const soins = model.clubLife.clubSupport;
-    model = jeu.regler(jeu.call('medical_protocol', { context: soins.context, id: ouvreur, protocol: 'standard' }));
+    model = jeu.regler(jeu.call('medical_protocol', { context: soins.context, id: blesse, protocol: 'standard' }));
     assert.equal(model.clubLife.clubMeetings.scene, null, 'aucun rendez-vous en attente');
     const depart = jeu.call('export').meta.exportText;
     fs.writeFileSync(sortie, depart);
