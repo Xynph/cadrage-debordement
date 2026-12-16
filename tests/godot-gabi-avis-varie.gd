@@ -43,6 +43,18 @@ func _cas(base: Dictionary, semaine: int, jours: int, forme: int = 58, age: int 
 	model.selection.fatigue = {"threshold": 70, "count": 2, "starters": starters, "changes": changes}
 	return model
 
+## Un seul titulaire fatigué dans un groupe frais.
+func _seul(base: Dictionary, semaine: int, forme: int, age: int) -> Dictionary:
+	var model := _cas(base, semaine, 6)
+	var cible := str(model.selection.slots[0].playerId)
+	for person: Dictionary in model.squad:
+		person.injury = 0
+		person.condition = 96.0
+		if str(person.id) == cible:
+			person.condition = float(forme)
+			person.age = age
+	return model
+
 func _run() -> void:
 	var Avis: GDScript = load("res://guide/gabi_avis.gd")
 	var Semaine: GDScript = load("res://guide/gabi_semaine.gd")
@@ -91,5 +103,22 @@ func _run() -> void:
 		var a := str(Avis.avis(route, _cas(base, 12, 6)).get("texte", ""))
 		var b := str(Avis.avis(route, _cas(base, 13, 6)).get("texte", ""))
 		_check(a != b, "%s : même phrase deux semaines de suite : %s" % [route, a])
+	# Très bas en condition : jamais de phrase rassurante, quel que soit l'âge.
+	for forme in [39, 48, 52]:
+		for age in [20, 27]:
+			for semaine in range(10, 18):
+				var texte := str(Avis.avis("Effectif", _seul(base, semaine, forme, age)).get("texte", ""))
+				for rassure: String in ["Rien d'alarmant", "zèle", "pardonnent", "affolerais", "ça repart vite"]:
+					_check(not texte.contains(rassure), "Effectif à %d %% (%d ans) : %s" % [forme, age, texte])
+	# Avant un gros match : jamais « qu'il joue » d'un suspendu ni d'un joueur hors du XV, et personne à « garder ».
+	for cas: Array in [["Suspendu", 2], ["Suspendu", 0], ["Remplaçant", 0], ["Hors groupe", 0]]:
+		var model := _cas(base, 12, 1, 66, 27, 2)
+		for person: Dictionary in model.squad:
+			if float(person.condition) == 66.0:
+				person.status = cas[0]
+				if int(cas[1]) > 0: person.suspension = cas[1]
+		var effectif := str(Avis.avis("Effectif", model).get("texte", ""))
+		_check(not effectif.contains("qu'il joue"), "%s : %s" % [cas[0], effectif])
+		_check(not Avis.fatigue(model).get("garder", false), "%s : personne à garder" % cas[0])
 	print("GABI_AVIS_VARIE %d controles, %d echec%s" % [checks, failures, "s" if failures > 1 else ""])
 	quit(1 if failures > 0 else 0)

@@ -131,7 +131,8 @@ static func _table_selection(app: Control, message: Dictionary, selection: Dicti
 
 ## Texte du courrier : noms de joueurs et de clubs en liens ; le clic ouvre la fiche.
 static func _texte(app: Control, message: Dictionary, joueur: Dictionary, width: float) -> RichTextLabel:
-	var plain := Tableau.texte_en_lettres(app, joueur, str(message.get("text", "")))
+	var lu := Messages.texte_sans_avis(message) if Messages.attend(app, message) else str(message.get("text", ""))
+	var plain := Tableau.texte_en_lettres(app, joueur, lu)
 	var pixels := maxi(12, C.px(24))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var measured := C.BODY.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(width)), pixels, -1, flags)

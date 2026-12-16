@@ -12,13 +12,13 @@ const JOUR = 86400000;
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * JOUR).toISOString().slice(0, 10);
 
 // Reçoit le courrier tous les `pas` jours pendant `jours` jours, titulaires tenus fatigués ; rend les courriers d'un type.
-function saison(jeu, jours = 98, type = 'surcharge', pas = 3, forme = (i, k) => 45 + (i * 3 + k) % 17) {
+function saison(jeu, jours = 98, type = 'surcharge', pas = 3, forme = (i, k) => 45 + (i * 3 + k) % 17, suspendu = 0) {
   const vm = code => jeu.bridge.vm.run(code);
   const depart = vm('CDWorldCareer.calendarToday(S)');
   const recus = new Map();
   for (let k = 1; k <= jours; k += pas) {
     vm(`(()=>{const c=S.clubs[S.club];S.lineup.slice(0,15).forEach((id,i)=>{const p=c.players.find(x=>x.id===id);if(!p)return;
-      p.injury=0;p.condition=(${forme})(i,${k});p.physicalLoad={version:1,fatigue:30+(i*7+${k})%40,plan:'collective'};});
+      p.injury=0;p.suspension=${suspendu};p.condition=(${forme})(i,${k});p.physicalLoad={version:1,fatigue:30+(i*7+${k})%40,plan:'collective'};});
       nativeSystems.domain('clubMail').recevoir(S,'${plus(depart, k)}');})()`);
     const model = jeu.call('snapshot');
     for (const m of model.clubLife.clubMail.mails) if (m.type === type && !recus.has(m.id)) {
@@ -75,9 +75,29 @@ test('« Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, 
     const avant = mails.filter(x => x.joueur === m.joueur && x.date < m.date).at(-1);
     if (avant) assert.ok(Date.parse(m.date) - Date.parse(avant.date) >= 28 * JOUR, 'le même joueur revient trop tôt');
     assert.doesNotMatch(m.sujet + m.corps + m.expediteur, /\{|\}|undefined|NaN/, m.sujet);
+    // La veille du match : pas de « semaine légère » ; délégué, Gabi fait ce qu'il a dit (« au repos » compris).
+    assert.doesNotMatch(String(m.motGabi), /semaine/i, 'gêne la veille : ' + m.motGabi);
+    assert.ok(m.motGabi && m.corps.includes(m.motGabi), 'avis projeté à part pour la lettre');
+    assert.equal(m.adjoint, m.vars.avis, 'délégué, Gabi suit son avis (' + m.date + ')');
   }
+  assert.ok(mails.some(m => m.vars.avis === 'preserver'), 'au moins un « au repos » dans la saison');
   for (let i = 1; i < mails.length; i++) assert.notEqual(mails[i].expediteur, mails[i - 1].expediteur, 'même auteur deux fois de suite');
 }));
+
+test('Suspendu : ni courrier de repos ni courrier de gêne', { timeout: 600000 }, () => partie(jeu => {
+  for (const type of ['surcharge', 'gene']) assert.equal(saison(jeu, 60, type, 1, undefined, 2).length, 0, type + ' pour un suspendu');
+}));
+
+test('Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire', () => {
+  for (const f of DATA.types.surcharge.formulations.filter(f => f.motif === 'las' || f.motif === 'envie')) {
+    const effet = id => (f.reponses?.[id]?.effets ?? DATA.types.surcharge.reponses.find(r => r.id === id).effets).satisfaction ?? 0;
+    const signe = f.motif === 'las' ? 1 : -1;
+    assert.ok(effet('reposer') * signe > 0, f.sujet + ' : reposer');
+    assert.ok(effet('ignorer') * signe < 0, f.sujet + ' : le faire continuer');
+  }
+  for (const f of [...DATA.types.surcharge.formulations, ...DATA.types.gene.formulations].filter(x => x.motif))
+    assert.doesNotMatch(f.sujet + ' ' + f.corps, /(veut( tout de même)?( affronter)?|veut|avant|Avant|comme|regarder) \{(adversaire|prochain)\}/, f.sujet);
+});
 
 test('Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond', { timeout: 600000 }, () => partie(jeu => {
   // Le groupe passe par des semaines lourdes, puis fraîches.

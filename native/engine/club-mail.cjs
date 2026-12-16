@@ -255,6 +255,8 @@ const MAX_CARTES_DEPART = 60;
   const reposAncien = () => globalThis.nativeAncienCourrierRepos === true;
   const REPOS = { joueur: 28, surcharge: 6, gene: 13 };
   const REPONSE_AVIS = { surcharge: { reposer: 'reposer', alleger: 'alleger', ignorer: 'ignorer' }, gene: { reposer: 'preserver', alleger: 'medecin', ignorer: 'aligner' } };
+  // Aligné mais suspendu ou retenu en sélection : ni courrier de repos ni courrier de gêne.
+  const retenu = (F, p) => !reposAncien() && (p.suspension > 0 || typeof CDWorldCareer.clubReleaseOn === 'function' && !!CDWorldCareer.clubReleaseOn(F.s, p.id, F.next?.date || F.d));
   function joueurARepos(F, st, type, list, cle) {
     if (reposAncien()) return list[0];
     const r = st.memo.repos || {};
@@ -291,6 +293,8 @@ const MAX_CARTES_DEPART = 60;
     if (F.streak('V') >= 3) return ['alleger', 'recompense'];
     return condition >= 93 && hash(F.d + '|seance') % 2 ? ['intense', 'frais'] : ['garder', 'defaut'];
   }
+  // La gêne se décide la veille du match : phrases propres quand le conseil général parlerait de « la semaine ».
+  const motsDe = (type, avis, raison) => type === 'gene' && D.avisGabi.veille?.[avis]?.[raison] ? ['veille', avis, raison] : [avis, raison];
   // Phrase de Gabi (chemin « avis:raison:n » dans les données), jamais la même que la précédente.
   function motDeGabi(st, chemin, graine) {
     const list = chemin.reduce((o, k) => o?.[k], D.avisGabi) || [];
@@ -475,13 +479,13 @@ const MAX_CARTES_DEPART = 60;
     },
     surcharge(F, t, st) {
       const sx = t.seuils || {};
-      const list = F.lineup.filter(p => !(p.injury > 0) && fatigueOf(p) >= (sx.fatigue ?? 25) && conditionOf(p) <= (sx.condition ?? 62)).sort((a, b) => fatigueOf(b) - fatigueOf(a) || String(a.id).localeCompare(String(b.id)));
+      const list = F.lineup.filter(p => !(p.injury > 0) && !retenu(F, p) && fatigueOf(p) >= (sx.fatigue ?? 25) && conditionOf(p) <= (sx.condition ?? 62)).sort((a, b) => fatigueOf(b) - fatigueOf(a) || String(a.id).localeCompare(String(b.id)));
       const cle = p => p.id + ':' + Math.floor(dayNumber(F.d) / 14), p = joueurARepos(F, st, 'surcharge', list, cle); if (!p) return [];
       return [{ key: cle(p), player: p.id, vars: { ...playerVars(p), fatigue: Math.round(fatigueOf(p)), condition: conditionOf(p), minutes: Number(p.dev?.minutes) || 0 }, ...(reposAncien() ? {} : { repos: situationRepos(F, p) }) }];
     },
     gene(F, t, st) {
       if (!F.next || F.next.date !== shift(F.d, 1)) return [];
-      const list = F.lineup.filter(p => !(p.injury > 0) && conditionOf(p) < (t.seuils?.condition ?? 72) && conditionOf(p) >= (t.seuils?.conditionMin ?? 45)).sort((a, b) => conditionOf(a) - conditionOf(b) || String(a.id).localeCompare(String(b.id)));
+      const list = F.lineup.filter(p => !(p.injury > 0) && !retenu(F, p) && conditionOf(p) < (t.seuils?.condition ?? 72) && conditionOf(p) >= (t.seuils?.conditionMin ?? 45)).sort((a, b) => conditionOf(a) - conditionOf(b) || String(a.id).localeCompare(String(b.id)));
       const p = joueurARepos(F, st, 'gene', list, () => F.next.id); if (!p) return [];
       return [{ key: F.next.id, player: p.id, club: F.opponent(F.next), vars: { ...playerVars(p), condition: conditionOf(p), adversaire: F.name(F.opponent(F.next)) }, ...(reposAncien() ? {} : { repos: situationRepos(F, p) }) }];
     },
@@ -1147,7 +1151,7 @@ const MAX_CARTES_DEPART = 60;
         for (const [id, jour] of Object.entries(r.joueurs)) if (jour < shift(d, -REPOS.joueur)) delete r.joueurs[id];
         r.joueurs[c.player] = d; r.types[c.type] = d; r.dernier = c.player; r.auteur = choisie.expediteur;
         r.par[c.type] = { auteur: choisie.expediteur, f, motifs: [choisie.motif, ...propre.motifs].slice(0, 3) };
-        c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, [c.repos.avis, c.repos.raison], d + '|' + key) };
+        c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, motsDe(c.type, c.repos.avis, c.repos.raison), d + '|' + key) };
       }
       if (c.seance) c.vars = { ...c.vars, avis: c.seance[0], mot: motDeGabi(st, ['seance', ...c.seance], d + '|' + key) };
       st.memo.lastF[c.type] = f;
@@ -1297,7 +1301,8 @@ const MAX_CARTES_DEPART = 60;
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
     const mot = String(m.vars.mot || '').split(':'), phrase = mot.length > 1 ? mot.reduce((o, k) => o?.[k], D.avisGabi) : null;
-    return { sujet: fill(form.sujet, vars), corps: typeof phrase === 'string' ? corps + '\n\n' + ((form.expediteur || t.expediteur).startsWith('Gabi') ? 'Mon avis' : 'Gabi ajoute') + ' : « ' + fill(phrase, vars) + ' »' : corps, expediteur: agentDuMail(m)?.nom || fill(form.expediteur || t.expediteur, m.vars), ligueId };
+    const mot_ = typeof phrase === 'string' ? fill(phrase, vars) : '';
+    return { sujet: fill(form.sujet, vars), corps: mot_ ? corps + '\n\n' + ((form.expediteur || t.expediteur).startsWith('Gabi') ? 'Mon avis' : 'Gabi ajoute') + ' : « ' + mot_ + ' »' : corps, ...(mot_ ? { motGabi: mot_ } : {}), expediteur: agentDuMail(m)?.nom || fill(form.expediteur || t.expediteur, m.vars), ligueId };
   }
   // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
   function agentDuMail(m) {
@@ -1455,11 +1460,12 @@ const MAX_CARTES_DEPART = 60;
   // Réponse que Gabi donnerait aujourd'hui (objet de club-mail.json) ou null ; `dispo(r)` : vrai si possible.
   function adjoint(s, m, dispo = r => !unavailable(s, m, r)) {
     if (!s || !m || m.status !== 'nouveau') return null;
+    // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit, même si la réponse propose d'ouvrir un
+    // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).
+    const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r));
+    if (dit) return dit;
     const options = reponsesDe(m).filter(r => !r.ouvrir && dispo(r));
     if (!options.length) return null;
-    // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit.
-    const dit = m.vars?.avis && options.find(r => r.id === m.vars.avis);
-    if (dit) return dit;
     const x = contexteAdjoint(s, m);
     let best = null, top = -Infinity;
     for (const r of options) { const n = noteAdjoint(x, r); if (n > top) { top = n; best = r; } }
@@ -1519,7 +1525,7 @@ const MAX_CARTES_DEPART = 60;
       mails: list.map(m => {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = reponsesDe(m).find(x => x.id === m.choice);
-        const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
+        const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps, ...(r.motGabi ? { motGabi: r.motGabi } : {}),
           ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
