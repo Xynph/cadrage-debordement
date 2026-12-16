@@ -1504,6 +1504,12 @@ function groupeReleve(){
  }catch(e){}
 }
 const budgetCalculCloture=(compte,tresorerie,joue,creditAcademie=0)=>nativeClubBudget.cloture({division:compte.division,compte:joue&&typeof jokerMedicalHorsPlafondCloture==='function'&&jokerMedicalHorsPlafondCloture(S.club,S.clubBudget?.saison??S.season)?{...compte,masse:compte.masse-jokerMedicalHorsPlafondCloture(S.club,S.clubBudget?.saison??S.season)}:compte,tresorerie,rang:compte.rang,taille:compte.taille,joue,creditAcademie,reglesDettes:budgetReglesDettes(),saison:S.clubBudget?.saison??S.season,reglesOfficielles:budgetReglesLnr()});
+// Ce que la clôture versera à un club géré (prime de classement, amende, apport du propriétaire), sans rien écrire.
+function budgetApportCloture(c){
+ const compte=S.clubBudget?.clubs?.[c.id];
+ if(!budgetLisible(S.clubBudget)||compte.clos===true)return 0;
+ return budgetCalculCloture(compte,c.cash,false,compte.creditAcademie||0).ecritures.reduce((s,e)=>s+e.amount,0);
+}
 // Le récap anticipe les écritures de la saison close sans toucher à la caisse ni au grand livre.
 function budgetBilanCloture(){
  const b=S.clubBudget;

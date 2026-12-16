@@ -473,18 +473,22 @@ function calContratsClubJuillet(){
  S.lineup=S.lineup.map(id=>ids.has(id)?null:id);S.reserves=S.reserves.map(id=>ids.has(id)?null:id);
  return [...ids];
 }
-// Clubs gérés : mêmes prolongations et libérations qu'à la bascule (aiRosterContracts, qui ne recommence pas ensuite). La dotation
-// d'intersaison n'est versée qu'à la bascule : elle est comptée le temps des décisions (worldPrepareRenewalLiquidity).
+// Clubs gérés : mêmes prolongations et libérations qu'à la bascule (aiRosterContracts, qui ne recommence pas ensuite). L'argent
+// d'intersaison n'est versé qu'à la bascule : il est compté le temps des décisions. Budget de saison : ce que la clôture
+// versera vraiment (budgetApportCloture), à la place des 2,5 M€ forfaitaires. Sans budget de saison, et au rejeu d’un
+// journal sans la marque dotationCloture (worker.cjs) : worldPrepareRenewalLiquidity, 2,5 M€.
 const CAL_DOTATION_INTERSAISON=2500000;
 function calContratsIAJuillet(){
  if(typeof aiRosterContracts!=='function'||!aiRosterActive()||S.aiRoster.lastContracts===S.season)return;
  // Jeunes appelés pour un match et joueurs en fin de carrière : hors décision, comme à la bascule.
  const autres=S.clubs.filter(c=>c.id!==S.club),hors=new Map();
  for(const c of autres){const h=c.players.filter(p=>p.espoirLoan||calFinCarriere(p));if(h.length){hors.set(c.id,h);c.players=c.players.filter(p=>!h.includes(p));}}
- for(const c of autres)c.cash+=CAL_DOTATION_INTERSAISON;
+ const cloture=globalThis.nativeAncienneDotationJuillet!==true&&typeof budgetActif==='function'&&budgetActif();
+ const dotations=new Map(autres.map(c=>[c,cloture?budgetApportCloture(c):CAL_DOTATION_INTERSAISON]));
+ for(const c of autres)c.cash+=dotations.get(c);
  try{aiRosterContracts();}
  finally{
-  for(const c of autres)c.cash-=CAL_DOTATION_INTERSAISON;
+  for(const c of autres)c.cash-=dotations.get(c);
   for(const [id,h] of hors)S.clubs[id].players.push(...h);
  }
 }
