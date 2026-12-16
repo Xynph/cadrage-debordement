@@ -1,0 +1,15 @@
+tests/fins-de-contrat-1er-juillet.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs
+tests/transferts-1er-juillet.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/transferts-1er-juillet-balayage-1.cjs
+tests/transferts-1er-juillet-balayage-13.cjs
+tests/prets-pros.cjs
+tests/prets-pros-carriere.cjs
+tests/prem-credit-cloture-retour-pret.cjs
+tests/joker-medical.cjs
+tests/joker-medical-saison.cjs
+tests/devenus-passages.cjs
+tests/effectif-juillet.cjs
+tests/effectif-juillet-saison.cjs
+tests/marche-ia-renouvellement-sans-pret.cjs

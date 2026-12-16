@@ -1,0 +1,454 @@
+::group::tests/fins-de-contrat-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+ok 1 - Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+  ---
+  duration_ms: 120749.815976
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+ok 2 - Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+  ---
+  duration_ms: 54764.738399
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175522.379754
+CD_CPU_PROFILE suite=tests/fins-de-contrat-1er-juillet.cjs user_s=207.47 system_s=11.77 wall_s=176.47 cpu_pct=124% max_rss_kb=3780900
+PASS tests/fins-de-contrat-1er-juillet.cjs (177 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 28453.964255
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 41204.943878
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69672.726661
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=83.23 system_s=4.82 wall_s=70.37 cpu_pct=125% max_rss_kb=3320760
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (70 s)
+::endgroup::
+::group::tests/transferts-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+ok 1 - Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+  ---
+  duration_ms: 101759.973924
+  type: 'test'
+  ...
+# Subtest: Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+ok 2 - Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+  ---
+  duration_ms: 57074.467174
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158841.80865
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet.cjs user_s=189.76 system_s=9.44 wall_s=159.24 cpu_pct=125% max_rss_kb=3531064
+PASS tests/transferts-1er-juillet.cjs (159 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 26365.438825
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 38843.759759
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65219.907588
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=77.85 system_s=3.87 wall_s=65.91 cpu_pct=123% max_rss_kb=3167904
+PASS tests/rejeu-ancien-journal-juillet.cjs (66 s)
+::endgroup::
+::group::tests/transferts-1er-juillet-balayage-1.cjs
+# ok #0 club 9 graine 60000 gestes achat+pret+libre+vente
+# ok #16 club 10 graine 16 gestes vente+libre+achat+precontrat
+# 2 séquences sans écart, 0 échec(s)
+# gestes tentés/acceptés : vente 2/2, achat 2/2, precontrat 1/1, pret 1/1, libre 2/2 ; total 8/8
+TAP version 13
+# Subtest: Balayage du 1er juillet, tranche 1/16
+ok 1 - Balayage du 1er juillet, tranche 1/16
+  ---
+  duration_ms: 169654.914677
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169661.888162
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet-balayage-1.cjs user_s=200.22 system_s=8.15 wall_s=170.08 cpu_pct=122% max_rss_kb=2993892
+PASS tests/transferts-1er-juillet-balayage-1.cjs (170 s)
+::endgroup::
+::group::tests/transferts-1er-juillet-balayage-13.cjs
+# ok #12 club 4 graine 12 gestes achat+precontrat+vente+pret+libre
+# ok #28 club 5 graine 28 gestes precontrat+achat+libre+vente+pret
+# 2 séquences sans écart, 0 échec(s)
+# gestes tentés/acceptés : vente 2/2, achat 2/2, precontrat 2/2, pret 2/2, libre 2/2 ; total 10/10
+TAP version 13
+# Subtest: Balayage du 1er juillet, tranche 13/16
+ok 1 - Balayage du 1er juillet, tranche 13/16
+  ---
+  duration_ms: 177021.756914
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177031.244175
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet-balayage-13.cjs user_s=207.78 system_s=8.51 wall_s=177.47 cpu_pct=121% max_rss_kb=3359656
+PASS tests/transferts-1er-juillet-balayage-13.cjs (178 s)
+::endgroup::
+::group::tests/prets-pros.cjs
+TAP version 13
+# Subtest: Sans marqueur ni état : commandes refusées, aucune projection, validation inchangée
+ok 1 - Sans marqueur ni état : commandes refusées, aucune projection, validation inchangée
+  ---
+  duration_ms: 2.447582
+  type: 'test'
+  ...
+# Subtest: Liste et offres : clubs français seulement, temps de jeu promis, déterministes, une par semaine
+ok 2 - Liste et offres : clubs français seulement, temps de jeu promis, déterministes, une par semaine
+  ---
+  duration_ms: 3.01337
+  type: 'test'
+  ...
+# Subtest: Accepter : part de salaire, clause de rappel, réponse du joueur, mouvement et suivi
+ok 3 - Accepter : part de salaire, clause de rappel, réponse du joueur, mouvement et suivi
+  ---
+  duration_ms: 1.012034
+  type: 'test'
+  ...
+# Subtest: Quotas : 8 prêtés par l’Élite (Nationale hors quota), 6 accueillis en Élite, 3 du même prêteur, prêts existants comptés
+ok 4 - Quotas : 8 prêtés par l’Élite (Nationale hors quota), 6 accueillis en Élite, 3 du même prêteur, prêts existants comptés
+  ---
+  duration_ms: 0.449144
+  type: 'test'
+  ...
+# Subtest: Dates limites : 6 avril (Élite, deuxième division), 31 mars vers la Nationale
+ok 5 - Dates limites : 6 avril (Élite, deuxième division), 31 mars vers la Nationale
+  ---
+  duration_ms: 0.308348
+  type: 'test'
+  ...
+# Subtest: Rappels : allers-retours entre divisions différentes, Élite-Élite seulement en doublon écrit au départ
+ok 6 - Rappels : allers-retours entre divisions différentes, Élite-Élite seulement en doublon écrit au départ
+  ---
+  duration_ms: 0.646387
+  type: 'test'
+  ...
+# Subtest: Semaine : part du salaire remboursée, suivi, prêt interrompu ; fin de saison : retours et archives
+ok 7 - Semaine : part du salaire remboursée, suivi, prêt interrompu ; fin de saison : retours et archives
+  ---
+  duration_ms: 0.677603
+  type: 'test'
+  ...
+# Subtest: Validation : état altéré refusé
+ok 8 - Validation : état altéré refusé
+  ---
+  duration_ms: 1.034188
+  type: 'test'
+  ...
+# Subtest: Club joué hors des divisions LNR : prêts fermés
+ok 9 - Club joué hors des divisions LNR : prêts fermés
+  ---
+  duration_ms: 0.311336
+  type: 'test'
+  ...
+# Subtest: Liste commune des prêtés (marché, ventes, clubs de l’ordinateur) : en cours et rappelés, vide sans état
+ok 10 - Liste commune des prêtés (marché, ventes, clubs de l’ordinateur) : en cours et rappelés, vide sans état
+  ---
+  duration_ms: 0.500422
+  type: 'test'
+  ...
+# Subtest: Feuille des prêtés : raison courte quand le rappel est impossible, aucun reprêt après un rappel
+ok 11 - Feuille des prêtés : raison courte quand le rappel est impossible, aucun reprêt après un rappel
+  ---
+  duration_ms: 1.996391
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20.708446
+CD_CPU_PROFILE suite=tests/prets-pros.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=59416
+PASS tests/prets-pros.cjs (0 s)
+::endgroup::
+::group::tests/prets-pros-carriere.cjs
+TAP version 13
+# Subtest: Option fermée : prêts de pros refusés, carrière et modèle sans trace
+ok 1 - Option fermée : prêts de pros refusés, carrière et modèle sans trace
+  ---
+  duration_ms: 19745.243017
+  type: 'test'
+  ...
+# Subtest: Banc d’essai : offre d’un club français, prêt accepté, remboursement, suivi détaillé, journal marqué et rejoué sans l’option
+ok 2 - Banc d’essai : offre d’un club français, prêt accepté, remboursement, suivi détaillé, journal marqué et rejoué sans l’option
+  ---
+  duration_ms: 55973.086888
+  type: 'test'
+  ...
+# offre {"id":"pret-offre-2","joueur":"lnr:11790","club":6,"jour":"2026-08-17","expire":"2026-08-31","temps":"titulaire","partAccueil":80,"interet":97,"statut":"ouverte"}
+# Subtest: Écran Prêts : lecture seule, joueur déposé sur un club, suivi et journal rejoué à l’identique
+ok 3 - Écran Prêts : lecture seule, joueur déposé sur un club, suivi et journal rejoué à l’identique
+  ---
+  duration_ms: 44972.468827
+  type: 'test'
+  ...
+# prêté : 0 matchs, 0 minutes, notes 
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120979.970824
+CD_CPU_PROFILE suite=tests/prets-pros-carriere.cjs user_s=151.84 system_s=7.26 wall_s=121.43 cpu_pct=131% max_rss_kb=3595736
+PASS tests/prets-pros-carriere.cjs (121 s)
+::endgroup::
+::group::tests/prem-credit-cloture-retour-pret.cjs
+Premiership Monde : le retour de prêt ne modifie pas l’amende de l’exercice clôturé.
+CD_CPU_PROFILE suite=tests/prem-credit-cloture-retour-pret.cjs user_s=60.18 system_s=2.63 wall_s=50.30 cpu_pct=124% max_rss_kb=2681172
+PASS tests/prem-credit-cloture-retour-pret.cjs (51 s)
+::endgroup::
+::group::tests/joker-medical.cjs
+PASS joker médical
+CD_CPU_PROFILE suite=tests/joker-medical.cjs user_s=84.70 system_s=5.46 wall_s=75.76 cpu_pct=119% max_rss_kb=2814552
+PASS tests/joker-medical.cjs (76 s)
+::endgroup::
+::group::tests/joker-medical-saison.cjs
+PASS joker médical, fin de saison
+CD_CPU_PROFILE suite=tests/joker-medical-saison.cjs user_s=66.48 system_s=3.41 wall_s=58.29 cpu_pct=119% max_rss_kb=2693020
+PASS tests/joker-medical-saison.cjs (58 s)
+::endgroup::
+::group::tests/devenus-passages.cjs
+TAP version 13
+# Subtest: jeune appelé pour un match : ni arrivée ni départ, toujours du club
+ok 1 - jeune appelé pour un match : ni arrivée ni départ, toujours du club
+  ---
+  duration_ms: 78519.802857
+  type: 'test'
+  ...
+# Subtest: prêté par le club : pas parti, de retour sans mouvement
+ok 2 - prêté par le club : pas parti, de retour sans mouvement
+  ---
+  duration_ms: 125219.817135
+  type: 'test'
+  ...
+# Subtest: « Retraite » seulement quand le jeu la dit : libre puis absent du Monde = destination inconnue
+ok 3 - « Retraite » seulement quand le jeu la dit : libre puis absent du Monde = destination inconnue
+  ---
+  duration_ms: 165875.084994
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 369624.88813
+CD_CPU_PROFILE suite=tests/devenus-passages.cjs user_s=422.90 system_s=21.02 wall_s=370.06 cpu_pct=119% max_rss_kb=3177792
+PASS tests/devenus-passages.cjs (370 s)
+::endgroup::
+::group::tests/effectif-juillet.cjs
+TAP version 13
+# Subtest: Paliers : 6 puis 2 semaines avant le 1er juillet ; l’alerte est due tant qu’un palier échu n’a pas été vu
+ok 1 - Paliers : 6 puis 2 semaines avant le 1er juillet ; l’alerte est due tant qu’un palier échu n’a pas été vu
+  ---
+  duration_ms: 1.238293
+  type: 'test'
+  ...
+# Subtest: Projection : départs, retraites, ventes, arrivées, jeunes prêts, repères par poste
+ok 2 - Projection : départs, retraites, ventes, arrivées, jeunes prêts, repères par poste
+  ---
+  duration_ms: 1.763057
+  type: 'test'
+  ...
+# Subtest: Projection : un joueur prêté revient à la bascule, hors du total d’aujourd’hui
+ok 3 - Projection : un joueur prêté revient à la bascule, hors du total d’aujourd’hui
+  ---
+  duration_ms: 0.250102
+  type: 'test'
+  ...
+# Subtest: Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, une fois par palier
+ok 4 - Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, une fois par palier
+  ---
+  duration_ms: 2.223834
+  type: 'test'
+  ...
+# Subtest: Arrêt : à part de l’arrêt d’info du jour, ignoré en Express
+ok 5 - Arrêt : à part de l’arrêt d’info du jour, ignoré en Express
+  ---
+  duration_ms: 0.596852
+  type: 'test'
+  ...
+# Subtest: Monde : lecture dans la VM, en lecture seule, retraite annoncée = retraite appliquée à la bascule
+ok 6 - Monde : lecture dans la VM, en lecture seule, retraite annoncée = retraite appliquée à la bascule
+  ---
+  duration_ms: 10485.557733
+  type: 'test'
+  ...
+# Subtest: Monde : carrière rechargée, signaux réels : l’arrêt sort au passage du palier, Express et « info » ignorés le taisent
+ok 7 - Monde : carrière rechargée, signaux réels : l’arrêt sort au passage du palier, Express et « info » ignorés le taisent
+  ---
+  duration_ms: 23293.067199
+  type: 'test'
+  ...
+# Subtest: Nombres : chaque mouvement compté une fois, total d’aujourd’hui − départs + arrivants = total de juillet (prêtés compris)
+ok 8 - Nombres : chaque mouvement compté une fois, total d’aujourd’hui − départs + arrivants = total de juillet (prêtés compris)
+  ---
+  duration_ms: 0.505919
+  type: 'test'
+  ...
+# Subtest: Départ conclu : « vente » pour un accord de vente, « libre » pour un pré-contrat signé avec un autre club
+ok 9 - Départ conclu : « vente » pour un accord de vente, « libre » pour un pré-contrat signé avec un autre club
+  ---
+  duration_ms: 0.628344
+  type: 'test'
+  ...
+# Subtest: Confirmation de l’interface : stops.alerteVue accepte un palier connu et lui seul
+ok 10 - Confirmation de l’interface : stops.alerteVue accepte un palier connu et lui seul
+  ---
+  duration_ms: 0.639288
+  type: 'test'
+  ...
+# Subtest: Sélectionneur seul (aucun club) ou saison finie : aucune lecture, donc aucun arrêt
+ok 11 - Sélectionneur seul (aucun club) ou saison finie : aucune lecture, donc aucun arrêt
+  ---
+  duration_ms: 0.186837
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33793.986139
+CD_CPU_PROFILE suite=tests/effectif-juillet.cjs user_s=41.84 system_s=2.37 wall_s=33.95 cpu_pct=130% max_rss_kb=2733244
+PASS tests/effectif-juillet.cjs (34 s)
+::endgroup::
+::group::tests/effectif-juillet-saison.cjs
+TAP version 13
+# Subtest: Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé
+ok 1 - Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.597363
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois
+ok 2 - Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.132963
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif
+ok 3 - Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.06906
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel
+ok 4 - Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.066295
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel
+ok 5 - Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.114149
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, E : fenêtre fermée pendant l’avance (jamais confirmée) : l’alerte n’est pas marquée vue, elle revient, puis ne revient plus une fois confirmée
+ok 6 - Saison avec un trou, E : fenêtre fermée pendant l’avance (jamais confirmée) : l’alerte n’est pas marquée vue, elle revient, puis ne revient plus une fois confirmée # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.059382
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt
+ok 7 - Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.093828
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 7
+# todo 0
+# duration_ms 11.876377
+CD_CPU_PROFILE suite=tests/effectif-juillet-saison.cjs user_s=0.32 system_s=0.06 wall_s=0.31 cpu_pct=121% max_rss_kb=168096
+PASS tests/effectif-juillet-saison.cjs (0 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+Renouvellement sans prêt après une libération : OK
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=12.31 system_s=0.51 wall_s=9.84 cpu_pct=130% max_rss_kb=705236
+PASS tests/marche-ia-renouvellement-sans-pret.cjs (10 s)
+::endgroup::
