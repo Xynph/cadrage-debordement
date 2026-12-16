@@ -3,6 +3,9 @@
 const fs = require('node:fs'), vm = require('node:vm');
 const path = require('node:path'), assert = require('node:assert/strict');
 const source = fs.readFileSync(path.join(__dirname, '../ci/run-godot-sdk.cjs'), 'utf8');
+// La lecture de toute l'arborescence tests/ est faite ici, une fois : dans le contexte vm, elle comptait dans
+// le délai de 1 s du contrôleur et le dépassait sur un serveur lent.
+const legacy = require('../ci/legacy-modes.cjs').legacySuites();
 function run({missing = false, version = '4.7.2.stable.official.ed1daf0bf',
   output = 'PASS fixture\n', status = 0, error = null, variants, scope = 'full', suites = ['tests/probe.cjs']} = {}) {
   const config = {version: '4.7.2-stable', suites};
@@ -16,7 +19,7 @@ function run({missing = false, version = '4.7.2.stable.official.ed1daf0bf',
       console: {log() {}}, require(id) {
         if (id === 'node:fs') return {statSync: () => ({isFile: () => true}), existsSync: () => true};
         if (id === 'node:path') return path;
-        if (id === './legacy-modes.cjs') return require('../ci/legacy-modes.cjs');
+        if (id === './legacy-modes.cjs') return {legacySuites: () => legacy};
         if (id === './godot-sdk.json') return config;
         if (id === './godot-sdk-followup.json') return {suites: ['tests/new-a.cjs', 'tests/new-b.cjs'], suiteCases: {}, suiteEnvironment: {}};
         if (id === 'node:child_process') return {spawnSync(_executable, args) {
