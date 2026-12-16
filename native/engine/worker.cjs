@@ -1301,6 +1301,8 @@ function createBridge(options={}){
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
     if(/^(extend_contract|recruit|precontract_offer|affaire_|interclub_)/.test(command))action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
+    // Conférence de presse : joueur choisi selon le rôle de la question (press.cjs, 16/12/2026).
+    if(command==='press_conference')action.presseRoles=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1493,6 +1495,8 @@ function createBridge(options={}){
      ctx.nativeAncienProdiges=replay.prodigesSansContrat!==true;
      // Avant feuilleAmicale : le jour d'un amical, les internationaux en tournée restaient sur la feuille jusqu'au coup d'envoi (avant-saison.cjs).
      ctx.nativeAncienFeuilleAmicale=replay.feuilleAmicale!==true;
+     // Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs).
+     ctx.nativeAncienPresseRoles=replay.c==='press_conference'&&replay.presseRoles!==true;
      // Semaine de doublon (semaine-doublon.cjs) : seulement les lignes qui portent la marque.
      ctx.nativeSemaineDoublon=replay.semaineDoublon===true;
      // Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs).
@@ -2346,6 +2350,7 @@ function createBridge(options={}){
      delete ctx.nativeAncienMemoireClub;
      delete ctx.nativeAncienProdiges;
      delete ctx.nativeAncienFeuilleAmicale;
+     delete ctx.nativeAncienPresseRoles;
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
      delete ctx.nativeAncienRiviere;
      delete ctx.nativeAncienArchives;
