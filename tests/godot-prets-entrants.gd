@@ -134,6 +134,15 @@ func run() -> void:
 	print("INFO ", lignes.size(), " candidats au poste du blessé")
 	check(lignes.size() > 12, "La liste dépasse l'écran et défile")
 	check(found("PretsNotreBlesse") != null, "Notre blessé au poste est rappelé")
+	# Ceux que le club peut payer (part proposée d'office, 75 %) d'abord, les autres après.
+	var Prets: Script = load("res://ui/immersive08/prets_entrants_page.gd")
+	var payables := {}
+	for c: Dictionary in Prets._lue(app).feuille.candidats:
+		payables["PretsLigne_" + str(c.playerId).replace(":", "_").replace(".", "_")] = c.parts.any(func(p: Dictionary) -> bool: return int(p.part) == 75 and p.get("blocage") == null)
+	var ordre: Array = lignes.map(func(n: Node) -> bool: return payables.get(str(n.name), false))
+	check(ordre.has(true) and ordre.has(false), "Des payables et des trop chers au poste")
+	check(ordre.rfind(true) < ordre.find(false), "Les joueurs payables d'abord, les trop chers après")
+	check(found("PretsDemander") != null, "Le joueur ouvert par défaut est payable : la demande est proposée")
 	var page := found("CarnetMarket")
 	var bulles := page.find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return (c.name.begins_with("Prets") or c.name.begins_with("MarketTabPrets")) and not c.tooltip_text.is_empty())
 	check(bulles.is_empty(), "Aucune bulle au survol sur l'écran des prêts : " + ", ".join(bulles.map(func(c: Control) -> String: return "%s « %s »" % [c.name, c.tooltip_text])))

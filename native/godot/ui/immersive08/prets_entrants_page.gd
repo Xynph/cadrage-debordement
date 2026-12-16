@@ -185,6 +185,10 @@ static func _tries(candidats: Array, qualites: Array) -> Array:
 		return str(a.name) < str(b.name))
 	return liste
 
+## Le club peut-il payer la part proposée d'office (75 %) ? Fixe : changer de part ne rebat pas la liste.
+static func _payable(l: Dictionary) -> bool:
+	return l.get("parts", []).any(func(p: Dictionary) -> bool: return int(p.part) == 75 and p.get("blocage") == null)
+
 # ---------------------------------------------------------------- l'onglet
 
 static func construire(page: Control, app: Control) -> void:
@@ -202,7 +206,9 @@ static func construire(page: Control, app: Control) -> void:
 	_compteurs(page, f)
 	_postes(page, app, f)
 	var colonnes: Array = _poste(str(f.poste))[2]
-	var liste := _tries(f.get("candidats", []), colonnes)
+	var tries := _tries(f.get("candidats", []), colonnes)
+	# Les payables d'abord (le premier est ouvert d'office), les trop chers après ; chaque groupe garde son tri.
+	var liste := tries.filter(_payable) + tries.filter(func(l: Dictionary) -> bool: return not _payable(l))
 	var choisi := {}
 	for l: Dictionary in liste:
 		if str(l.playerId) == str(etat.get("pret_joueur", "")): choisi = l
