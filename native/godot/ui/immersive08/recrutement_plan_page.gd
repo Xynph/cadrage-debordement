@@ -240,7 +240,12 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: chercher.add_theme_color_override(etat, Charte.PANNEAU)
 	chercher.add_theme_font_override("font", Charte.TITRE_GRAS)
 	chercher.add_theme_font_size_override("font_size", maxi(12, C.px(32)))
-	chercher.pressed.connect(func(): Plan.recruter(app, o, i, decalage, saison))
+	chercher.pressed.connect(func():
+		var Recherches: Script = load("res://ui/immersive08/recrutement_recherches_page.gd")
+		var maillot := int(app.management_ui.market.get("plan_numero", 12))
+		app.management_ui.market.recherche_brouillon = {"maillot": maillot, "depuis": "Depuis le plan d’effectif · %s" % Plan.POSTES[i].nom}
+		app.management_ui.market.recherche_fenetre = true
+		Onglets.aller(app, Onglets.RECHERCHES, "RechercheFermer"))
 	panneau.add_child(chercher)
 	D.place(chercher, Rect2(30, zone.size.y - 96, zone.size.x - 60, 72))
 

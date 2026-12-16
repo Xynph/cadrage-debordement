@@ -9,6 +9,8 @@ extends "res://ui/immersive08/recruitment_tableau.gd"
 const Socle = preload("res://ui/immersive08/recruitment_socle.gd")
 const Entete = preload("res://ui/immersive08/recruitment_entete.gd")
 const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
+const BasePage = preload("res://ui/immersive08/recrutement_base_page.gd")
+const RecherchesPage = preload("res://ui/immersive08/recrutement_recherches_page.gd")
 
 ## Points d’entrée publics (fiches, tests) : redéfinis ici, car `has_method` d’un script ne voit pas les statiques hérités.
 static func fenetre_courte(resume: String) -> String: return Entete.fenetre_courte(resume)
@@ -138,7 +140,9 @@ func _build() -> void:
 ## Onglets « façon FM » : chacun dessine toute la page sous la rangée commune.
 func _nouvelle_page(onglet: int) -> void:
 	Onglets.construire(self, app, onglet)
-	if onglet == Onglets.PLAN: PlanPage.construire_plan(self, app)
+	if onglet == Onglets.BASE: BasePage.construire(self, app)
+	elif onglet == Onglets.RECHERCHES: RecherchesPage.construire(self, app)
+	elif onglet == Onglets.PLAN: PlanPage.construire_plan(self, app)
 	elif onglet == Onglets.XV: PlanPage.construire_xv(self, app)
 	U.restore(app, self, "market")
 	_apres_page()

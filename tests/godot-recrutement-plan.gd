@@ -47,6 +47,7 @@ func scenario() -> void:
 	await touche(KEY_ESCAPE)
 
 func verifier_recherche() -> void:
-	var Recherche: Script = load("res://ui/immersive08/recherche_ciblee.gd")
-	check(node(Recherche.NOM) != null and node(Recherche.NOM).is_visible_in_tree(), "Recherche ouverte en un clic")
-	check(Recherche._numero(Recherche._etat(app)) == 12, "Poste prérempli : centre")
+	check(node("RechercheFenetre") != null and node("RechercheFenetre").is_visible_in_tree(), "Recherche ouverte en un clic")
+	var poste := node("NouvellePoste_12")
+	check(poste != null and bool(poste.get_meta("choisi")), "Poste prérempli : centre")
+	check(node("RechercheDepuis") != null, "La recherche dit d'où elle vient")
