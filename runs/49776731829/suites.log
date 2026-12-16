@@ -1,0 +1,428 @@
+::group::tests/prolongations-staff.cjs
+Toulouse : 9 prolongés, 14 laissés partir (plafond, budget, plafond, plafond, budget, budget, plafond, budget, budget, budget, niveau, niveau, niveau, niveau)
+TAP version 13
+# Subtest: Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+ok 1 - Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+  ---
+  duration_ms: 1.661562
+  type: 'test'
+  ...
+# Subtest: Plan pur : consignes économe et jeunes, profondeur et effectif
+ok 2 - Plan pur : consignes économe et jeunes, profondeur et effectif
+  ---
+  duration_ms: 0.364143
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+ok 3 - Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+  ---
+  duration_ms: 27762.977033
+  type: 'test'
+  ...
+# Subtest: Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+ok 4 - Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+  ---
+  duration_ms: 16895.026139
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44667.008394
+CD_CPU_PROFILE suite=tests/prolongations-staff.cjs user_s=51.75 system_s=2.97 wall_s=45.16 cpu_pct=121% max_rss_kb=2629632
+PASS tests/prolongations-staff.cjs (45 s)
+::endgroup::
+::group::tests/prolongations-staff-credit-juillet.cjs
+Premiership Monde : le crédit de juillet couvre la prolongation et le précontrat signé.
+CD_CPU_PROFILE suite=tests/prolongations-staff-credit-juillet.cjs user_s=14.64 system_s=0.61 wall_s=11.77 cpu_pct=129% max_rss_kb=706452
+PASS tests/prolongations-staff-credit-juillet.cjs (12 s)
+::endgroup::
+::group::tests/prolongations-staff-plafond-juillet.cjs
+Premiership Monde : le crédit du joueur vendu ne finance ni la prolongation du directeur ni celle demandée par courrier.
+CD_CPU_PROFILE suite=tests/prolongations-staff-plafond-juillet.cjs user_s=62.75 system_s=2.27 wall_s=52.66 cpu_pct=123% max_rss_kb=1900444
+PASS tests/prolongations-staff-plafond-juillet.cjs (53 s)
+::endgroup::
+::group::tests/prolongations-staff-profondeur-juillet.cjs
+Monde : la vente et le pré-contrat signés comptent dans la profondeur, puis se matérialisent à la bascule.
+CD_CPU_PROFILE suite=tests/prolongations-staff-profondeur-juillet.cjs user_s=61.64 system_s=2.19 wall_s=51.70 cpu_pct=123% max_rss_kb=1891032
+PASS tests/prolongations-staff-profondeur-juillet.cjs (51 s)
+::endgroup::
+::group::tests/prolongations-staff-retour-pret-juillet.cjs
+Premiership Monde : le retour d’un prêté compte dans le plafond de juillet du courrier (projection commune au directeur sportif).
+CD_CPU_PROFILE suite=tests/prolongations-staff-retour-pret-juillet.cjs user_s=47.96 system_s=2.64 wall_s=40.34 cpu_pct=125% max_rss_kb=2601048
+PASS tests/prolongations-staff-retour-pret-juillet.cjs (41 s)
+::endgroup::
+::group::tests/prolongations-staff-sauvegarde.cjs
+TAP version 13
+# Subtest: Monde : une prolongation déléguée à 99 000 € ne bloque pas la rentrée
+ok 1 - Monde : une prolongation déléguée à 99 000 € ne bloque pas la rentrée
+  ---
+  duration_ms: 33029.7927
+  type: 'test'
+  ...
+# Subtest: Monde : reprise d’une ancienne prolongation au-delà de la borne
+ok 2 - Monde : reprise d’une ancienne prolongation au-delà de la borne
+  ---
+  duration_ms: 41518.904998
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74556.840914
+CD_CPU_PROFILE suite=tests/prolongations-staff-sauvegarde.cjs user_s=90.19 system_s=3.34 wall_s=75.03 cpu_pct=124% max_rss_kb=2970820
+PASS tests/prolongations-staff-sauvegarde.cjs (75 s)
+::endgroup::
+::group::tests/prolongations-staff-reception.cjs
+TAP version 13
+# Subtest: Monde : la lettre et l’annonce d’une ancienne prolongation conservent leurs montants à la reprise
+ok 1 - Monde : la lettre et l’annonce d’une ancienne prolongation conservent leurs montants à la reprise
+  ---
+  duration_ms: 20209.528845
+  type: 'test'
+  ...
+# Subtest: Monde : « Le prolonger quand même » annonce le salaire signé dans sa réponse
+ok 2 - Monde : « Le prolonger quand même » annonce le salaire signé dans sa réponse
+  ---
+  duration_ms: 15602.143036
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35817.664421
+CD_CPU_PROFILE suite=tests/prolongations-staff-reception.cjs user_s=44.12 system_s=2.27 wall_s=36.27 cpu_pct=127% max_rss_kb=2302644
+PASS tests/prolongations-staff-reception.cjs (36 s)
+::endgroup::
+::group::tests/reprise-prolongations-staff-monde.cjs
+TAP version 13
+# Subtest: Monde : la prolongation de mars journalisée par main est reprise avec son débit
+ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  ---
+  duration_ms: 11308.878663
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+ok 2 - Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+  ---
+  duration_ms: 21949.036819
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75339.13764
+CD_CPU_PROFILE suite=tests/reprise-prolongations-staff-monde.cjs user_s=89.10 system_s=3.79 wall_s=75.83 cpu_pct=122% max_rss_kb=3094208
+PASS tests/reprise-prolongations-staff-monde.cjs (76 s)
+::endgroup::
+::group::tests/masse-finances-pret-avant-juillet-1.cjs
+# pret : 12 contrôles (journées 1,2,3,4,18,19,20,32,33,34,45,46), 0 écart(s) []
+TAP version 13
+# Subtest: Finances : masse annuelle = effectif × 52 avant et après le 1er juillet, par paliers (pret)
+ok 1 - Finances : masse annuelle = effectif × 52 avant et après le 1er juillet, par paliers (pret)
+  ---
+  duration_ms: 189578.286968
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189585.806644
+CD_CPU_PROFILE suite=tests/masse-finances-pret-avant-juillet-1.cjs user_s=220.14 system_s=8.91 wall_s=190.08 cpu_pct=120% max_rss_kb=3195628
+PASS tests/masse-finances-pret-avant-juillet-1.cjs (190 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.391112
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 129.095323
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.310938
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 1.143808
+  type: 'test'
+  ...
+# club 40 : FINALISTE {"res":"A-","jou":"A","rel":"B","fin":"A","sup":"A","con":"A+","gen":"A-"} blessures 25
+# club 13 : RELÉGUÉ {"res":"D","jou":"C","rel":"B","fin":"A","sup":"D","con":"D","gen":"C"} blessures 25
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 419524.007844
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.634116
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 419661.732667
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=919.36 system_s=25.90 wall_s=420.04 cpu_pct=225% max_rss_kb=3514588
+PASS tests/season-recap.cjs (420 s)
+::endgroup::
+::group::tests/season-recap-soiree.cjs
+TAP version 13
+# Subtest: Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+ok 1 - Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+  ---
+  duration_ms: 15314.619396
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15320.346239
+CD_CPU_PROFILE suite=tests/season-recap-soiree.cjs user_s=19.28 system_s=1.08 wall_s=15.74 cpu_pct=129% max_rss_kb=1090084
+PASS tests/season-recap-soiree.cjs (16 s)
+::endgroup::
+::group::tests/season-recap-tresorerie.cjs
+TAP version 13
+# Subtest: Monde : le récap distingue la trésorerie à échéance et la clôture
+    # Subtest: la courbe finit au même montant que la tuile Fin
+    ok 1 - la courbe finit au même montant que la tuile Fin
+      ---
+      duration_ms: 1.248337
+      type: 'test'
+      ...
+    # Subtest: le Conseil conserve le montant jugé à la date limite
+    ok 2 - le Conseil conserve le montant jugé à la date limite
+      ---
+      duration_ms: 0.127725
+      type: 'test'
+      ...
+    # Subtest: la sauvegarde conserve le montant jugé et une seule clôture
+    ok 3 - la sauvegarde conserve le montant jugé et une seule clôture
+      ---
+      duration_ms: 28306.640067
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le récap distingue la trésorerie à échéance et la clôture
+  ---
+  duration_ms: 44693.083264
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44699.088011
+CD_CPU_PROFILE suite=tests/season-recap-tresorerie.cjs user_s=52.80 system_s=3.00 wall_s=45.15 cpu_pct=123% max_rss_kb=2238340
+PASS tests/season-recap-tresorerie.cjs (45 s)
+::endgroup::
+::group::tests/precontrat-echeance-bascule.cjs
+TAP version 13
+# Subtest: Une approche démarrant fin juin doit laisser le délai prévu avant l’arrivée
+ok 1 - Une approche démarrant fin juin doit laisser le délai prévu avant l’arrivée
+  ---
+  duration_ms: 14889.951848
+  type: 'test'
+  ...
+# Subtest: Une ancienne approche sauvegardée ne transfère pas le joueur avant son échéance
+ok 2 - Une ancienne approche sauvegardée ne transfère pas le joueur avant son échéance
+  ---
+  duration_ms: 24195.952645
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39091.861227
+CD_CPU_PROFILE suite=tests/precontrat-echeance-bascule.cjs user_s=46.25 system_s=2.59 wall_s=39.55 cpu_pct=123% max_rss_kb=2640812
+PASS tests/precontrat-echeance-bascule.cjs (39 s)
+::endgroup::
+::group::tests/precontrat-place-saison-suivante.cjs
+TAP version 13
+# Subtest: Pré-contrat : refusé quand la saison suivante est pleine (raison des achats), accepté avec une place ou un départ prévu
+ok 1 - Pré-contrat : refusé quand la saison suivante est pleine (raison des achats), accepté avec une place ou un départ prévu
+  ---
+  duration_ms: 49705.027118
+  type: 'test'
+  ...
+# Subtest: Pré-contrat accepté avant le contrôle de place : repris tel quel au rechargement du journal
+ok 2 - Pré-contrat accepté avant le contrôle de place : repris tel quel au rechargement du journal
+  ---
+  duration_ms: 25348.717313
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75060.574912
+CD_CPU_PROFILE suite=tests/precontrat-place-saison-suivante.cjs user_s=84.99 system_s=4.63 wall_s=75.52 cpu_pct=118% max_rss_kb=2717464
+PASS tests/precontrat-place-saison-suivante.cjs (76 s)
+::endgroup::
+::group::tests/reprise-date-bascule.cjs
+TAP version 13
+# Subtest: La reprise annonce le premier match et le lundi réellement appliqués en saison 2
+ok 1 - La reprise annonce le premier match et le lundi réellement appliqués en saison 2
+  ---
+  duration_ms: 34194.249974
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34200.864465
+CD_CPU_PROFILE suite=tests/reprise-date-bascule.cjs user_s=43.02 system_s=0.98 wall_s=34.63 cpu_pct=127% max_rss_kb=1090908
+PASS tests/reprise-date-bascule.cjs (35 s)
+::endgroup::
+::group::tests/limite-masse-saison.cjs
+limite de masse votée avec le budget de la saison : OK
+CD_CPU_PROFILE suite=tests/limite-masse-saison.cjs user_s=18.17 system_s=1.10 wall_s=15.33 cpu_pct=125% max_rss_kb=1393920
+PASS tests/limite-masse-saison.cjs (15 s)
+::endgroup::
+::group::tests/temps-jeu-contrat.cjs
+TAP version 13
+# Subtest: Règles chiffrées
+ok 1 - Règles chiffrées
+  ---
+  duration_ms: 1.126554
+  type: 'test'
+  ...
+# Subtest: Salaire : +5 % par cran au-dessus du rôle attendu, −4 % par cran en dessous
+ok 2 - Salaire : +5 % par cran au-dessus du rôle attendu, −4 % par cran en dessous
+  ---
+  duration_ms: 0.729567
+  type: 'test'
+  ...
+# Subtest: Acceptation : Espoir à 21 ans et moins, Appoint refusé par un ambitieux
+ok 3 - Acceptation : Espoir à 21 ans et moins, Appoint refusé par un ambitieux
+  ---
+  duration_ms: 0.341877
+  type: 'test'
+  ...
+# Subtest: Suivi des matchs : 10 derniers, indisponible non compté, d’une saison à l’autre
+ok 4 - Suivi des matchs : 10 derniers, indisponible non compté, d’une saison à l’autre
+  ---
+  duration_ms: 0.915844
+  type: 'test'
+  ...
+# Subtest: Satisfaction : seuils de Léo, jugée dès 3 matchs
+ok 5 - Satisfaction : seuils de Léo, jugée dès 3 matchs
+  ---
+  duration_ms: 0.709693
+  type: 'test'
+  ...
+# Subtest: Ancienne sauvegarde : reprise des notes de match de la saison à partir du 1er match joué
+ok 6 - Ancienne sauvegarde : reprise des notes de match de la saison à partir du 1er match joué
+  ---
+  duration_ms: 0.426348
+  type: 'test'
+  ...
+# Subtest: Validation : suivis abîmés refusés
+ok 7 - Validation : suivis abîmés refusés
+  ---
+  duration_ms: 0.487045
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : matchs suivis, temps de jeu à l’écran, rôle qui règle salaire et acceptation
+ok 8 - Carrière Monde : matchs suivis, temps de jeu à l’écran, rôle qui règle salaire et acceptation
+  ---
+  duration_ms: 40811.773994
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40826.766915
+CD_CPU_PROFILE suite=tests/temps-jeu-contrat.cjs user_s=50.29 system_s=1.73 wall_s=40.96 cpu_pct=127% max_rss_kb=2528388
+PASS tests/temps-jeu-contrat.cjs (41 s)
+::endgroup::
+::group::tests/recap-arrete-cache.cjs
+TAP version 13
+# Subtest: Monde : le bilan de clôture du récap est mémorisé par état et graine, et recalculé dès que la bascule change
+ok 1 - Monde : le bilan de clôture du récap est mémorisé par état et graine, et recalculé dès que la bascule change
+  ---
+  duration_ms: 77573.346431
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77579.141392
+CD_CPU_PROFILE suite=tests/recap-arrete-cache.cjs user_s=96.42 system_s=3.19 wall_s=78.04 cpu_pct=127% max_rss_kb=2258404
+PASS tests/recap-arrete-cache.cjs (78 s)
+::endgroup::

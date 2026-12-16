@@ -1,1 +1,0 @@
-tests/godot-rivalites.cjs

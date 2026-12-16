@@ -1,2 +1,0 @@
-tests/godot-club-organigramme.cjs
-tests/godot-creation-identite.cjs

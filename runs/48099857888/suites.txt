@@ -1,2 +1,0 @@
-tests/godot-rapport-club.cjs
-tests/godot-fiche-club.cjs
