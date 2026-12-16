@@ -139,6 +139,8 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 	var blesses := int(_nombre(P.group(model).get("injured"), 0))
 	if cash < 0:
 		ligne.texte = "On est dans le rouge : %s de trésorerie. Plus un euro sans regarder les comptes." % G.euros(cash)
+	elif not Avis.point_crise(model).is_empty():
+		ligne.texte = str(Avis.point_crise(model).gabi)
 	elif serie.get("issue") == "defaite" and int(serie.nombre) >= 3:
 		ligne.texte = "%d défaites d'affilée. Il faut couper la série, même avec un match moche." % int(serie.nombre)
 	elif trust < 45:
