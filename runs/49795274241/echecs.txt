@@ -1,0 +1,4 @@
+Suite club-budget EXCLUE, non exécutée (ancien mode de carrière)
+Suite native-club-support-medical EXCLUE, non exécutée (ancien mode de carrière)
+Suite native-club-support-season EXCLUE, non exécutée (ancien mode de carrière)
+== suites (55) (code 124)
