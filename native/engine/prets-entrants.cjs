@@ -197,6 +197,18 @@ function factory(){
   const hasard=hash('pret-estime|jamais-observe|'+(s.careerVariation?.seed||0)+'|'+p.id)/0xffffffff*2-1;
   return Math.min(99,Math.max(15,Math.round((Number.isFinite(calcule)?calcule:p.rating)+hasard*ecart)));
  }
+ // Même estimation pour un joueur seul (recherche ciblée, base des joueurs : recherche-ciblee.cjs).
+ function estimer(s,p,ecart=ecartRecruteur(s)){
+  const fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(JSON.parse(JSON.stringify(p))):{};
+  return noteEstimee(s,p,fiche,ecart);
+ }
+ // Prêt possible pour ce joueur aujourd'hui (règles de la demande, hors argent et hors réponse) : recherche ciblée.
+ const pretPossible=(s,p,c,jour)=>!!c&&!empechement(s,p,c,jour)&&devant(c,p,false)>=REGLES.rangMin;
+ // Prêts fermés au club joué aujourd'hui : la raison, ou ''.
+ function pretsFermes(s){
+  const jour=aujourdhui(s);if(!sortants().ouvert(s))return 'Prêts réservés aux clubs d’Élite et de deuxième division.';
+  if(!iso(jour))return 'Date du jour inconnue.';return fermeture(s,jour)||'';
+ }
  function ligne(s,p,c,masse,estime){
   const P=sortants(),copie=JSON.parse(JSON.stringify(p)),fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(copie):{};
   return {...fiche,...(estime.vus.has(p.id)?{}:{noteEstimee:noteEstimee(s,p,fiche,estime.ecart)}),
@@ -337,6 +349,6 @@ function factory(){
   }
   return true;
  }
- return {REGLES,project,validate,execute,installHooks,feuille,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,_tests:{compte}};
+ return {REGLES,project,validate,execute,installHooks,feuille,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,estimer,ecartRecruteur,pretPossible,pretsFermes,aujourdhui,_tests:{compte}};
 }
 module.exports={files,commands,factory};
