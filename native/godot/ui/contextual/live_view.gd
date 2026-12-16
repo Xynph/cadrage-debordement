@@ -194,6 +194,7 @@ func _process(_delta: float) -> void:
 		_recouvrir -= 1
 		if _recouvrir == 0: _recadrer()
 	_poser_periode()
+	_poser_maillots()
 	_suivre_journal()
 	_suivre_score_fenetre_club()
 	# Rappel « Échap » : en 3D seulement (l'entracte a ses propres rappels) et hors action en cours.

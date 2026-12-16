@@ -74,6 +74,12 @@ func _plaque(cote: int) -> PanelContainer:
 	souligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	souligne.modulate.a = 0.0
 	nom.add_child(souligne)
+	# Repère de maillot : la couleur des pions de l'équipe sur le terrain (tenue de rechange comprise).
+	var maillot := ColorRect.new()
+	maillot.name = "MatchClubJersey%d" % cote
+	maillot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	maillot.visible = false
+	nom.add_child(maillot)
 	if cote == 0:
 		rangee.add_child(puce)
 		rangee.add_child(nom)
@@ -278,6 +284,18 @@ func _suivre_possession(entracte: bool) -> void:
 			couleur = Charte.club_trait(Color.from_string(str(S.G.identity(equipes[cote]).get("color", "")), Charte.CLUB))
 	(_possession_trait as Marqueur).couleur = couleur
 	_possession_trait.queue_redraw()
+
+## Bandeau et pions aux mêmes couleurs : repris du terrain 2D, qui choisit la tenue de rechange si les deux se confondent.
+func _poser_maillots() -> void:
+	var terrain: Control = regie.between.get("terrain") if regie != null and regie.between != null else null
+	if terrain == null or (terrain.get("equipes") as Array).size() < 2: return
+	for cote in mini(plaques.size(), 2):
+		var maillot := plaques[cote].find_child("MatchClubJersey%d" % cote, true, false) as ColorRect
+		if maillot == null: continue
+		var couleur: Color = terrain.trait_maillot(cote)
+		if maillot.color != couleur: maillot.color = couleur
+		maillot.custom_minimum_size.y = maxf(3.0, roundf(6 * echelle * BARRE_HAUT))
+		maillot.visible = true
 
 ## Période sous l'horloge, et horloge plus petite quand elle écrit un mot (« MI-TEMPS », « TERMINÉ »).
 func _poser_periode() -> void:

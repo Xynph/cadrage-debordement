@@ -1654,7 +1654,7 @@ func terrain2d(view: Control) -> void:
 	check(minutes.all(func(v: Variant): return absf(float(v)) <= 100.0), "Domination bornée")
 	var rangs: Array = direct.get("tableau", [])
 	# Chiffres clés (DA du 19/11/2026) : possession, occupation, pénalités, entrées dans les 22, plaquages réussis,
-	# mêlées, touches ; notre valeur à gauche, la leur à droite, reprises du moteur.
+	# mêlées, touches ; qui reçoit à gauche, le visiteur à droite (ordre du bandeau), reprises du moteur.
 	var camp_xv := int(direct.camp)
 	var nous := camp_xv if camp_xv in [0, 1] else 0
 	var attendus: Array = between.STATS.filter(func(c: String): return rangs.any(func(r: Dictionary): return str(r.cle) == c) or (c == "zone22" and direct.get("zone22") is Dictionary) or (c == "plaquages_reussis" and rangs.any(func(r: Dictionary): return str(r.cle) == "plaquages_manques")))
@@ -1664,7 +1664,7 @@ func terrain2d(view: Control) -> void:
 		var rang: Array = rangs.filter(func(r: Dictionary): return str(r.cle) == cle)
 		if rang.is_empty(): continue
 		var textes: Array = ligne.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
-		check(rang[0].get("vide", false) and textes[1] == "—" or str(textes[1]).begins_with(str(int(rang[0].valeurs[nous]))) and str(textes[2]).begins_with(str(int(rang[0].valeurs[1 - nous]))), "Chiffre « %s » repris du moteur, le nôtre à gauche %s" % [cle, str(textes)])
+		check(rang[0].get("vide", false) and textes[1] == "—" or str(textes[1]).begins_with(str(int(rang[0].valeurs[0]))) and str(textes[2]).begins_with(str(int(rang[0].valeurs[1]))), "Chiffre « %s » repris du moteur, dans l'ordre du bandeau %s" % [cle, str(textes)])
 	var lineup: Array = between._passe(app.model, app.model.live, direct).lineup
 	# Mon XV : tableau par défaut (numéro, nom, énergie, plaquages, note).
 	check(between.vue_xv == "tableau" and between.xv.is_visible_in_tree(), "Mon XV s'ouvre en tableau")
@@ -1691,7 +1691,7 @@ func terrain2d(view: Control) -> void:
 	between.update_frame(app.model, app.model.live, avec_22, func(_c: Dictionary): pass)
 	var ligne_22: Node = between.chiffres.find_child("MatchBetweenFigure_zone22", false, false)
 	var textes_22: Array = ligne_22.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if ligne_22 != null else []
-	check(textes_22.size() == 3 and textes_22[1] == str([3, 1][nous]) and textes_22[2] == str([3, 1][1 - nous]), "Entrées dans les 22 : nos entrées à gauche " + str(textes_22))
+	check(textes_22.size() == 3 and textes_22[1] == "3" and textes_22[2] == "1", "Entrées dans les 22 : dans l'ordre du bandeau " + str(textes_22))
 	between.update_frame(app.model, app.model.live, direct, func(_c: Dictionary): pass)
 	await settle(2)
 	check((between.chiffres.find_child("MatchBetweenFigure_zone22", false, false) != null) == (direct.get("zone22") is Dictionary), "Entrées dans les 22 de nouveau absentes sans leur donnée")

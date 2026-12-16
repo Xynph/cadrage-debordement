@@ -236,8 +236,8 @@ func verifier_affichage(moment: String) -> void:
 		check(limite <= vus, "%s : faits comptés (%d) ≤ faits montrés par le terrain 2D (%d)" % [moment, limite, vus])
 	verifier_jamais_recul(moment, d)
 	var events: Array = (live().get("events", []) as Array).slice(0, limite)
-	var nous := camp_nous()
-	var r := Stats.releve(events, nous)
+	# La fenêtre range les deux équipes dans l'ordre du bandeau : le camp 0 du moteur en premier.
+	var r := Stats.releve(events, 0)
 	var lu: Array = []
 	var attendu: Array = []
 	for k in 2:
@@ -258,7 +258,7 @@ func verifier_affichage(moment: String) -> void:
 	comparaisons += 1
 	check(lu == attendu, "%s : affiché %s = relevé des faits montrés %s" % [moment, str(lu), str(attendu)])
 	# Le moteur a de l'avance : le relevé de tout le journal aurait d'autres chiffres (la fenêtre ne les montre pas).
-	var tout := Stats.releve(live().get("events", []), nous)
+	var tout := Stats.releve(live().get("events", []), 0)
 	if JSON.stringify([tout.melee.total, tout.touche.total, tout.pied.size(), tout.rucks.contacts, tout.rucks.fautes]) != JSON.stringify([r.melee.total, r.touche.total, r.pied.size(), r.rucks.contacts, r.rucks.fautes]): en_avance += 1
 
 # ------------------------------------------------------------------ répartitions (faits écrits à la main)
@@ -476,7 +476,7 @@ func run() -> void:
 		var memoire: Dictionary = app.get_meta("match_stats_memoire", {})
 		check(bool(memoire.get("pret", false)) and (memoire.get("valeurs", {}) as Dictionary).has(str(d.ids[0][3])) and (memoire.get("valeurs", {}) as Dictionary).has(str(d.ids[1][3])), "qualités d'avant-match des deux clubs lues")
 		var neuf := d.duplicate()
-		neuf.merge(Stats.releve((live().events as Array).slice(0, int(d.limite)), camp_nous(), memoire.valeurs), true)
+		neuf.merge(Stats.releve((live().events as Array).slice(0, int(d.limite)), 0, memoire.valeurs), true)
 		neuf.limite = d.limite
 		check(chiffres(neuf) == chiffres(d), "relevé refait de zéro = mêmes répartitions %s / %s" % [str(chiffres(neuf)), str(chiffres(d))])
 		await touche(KEY_ESCAPE)

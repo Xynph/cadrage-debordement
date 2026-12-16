@@ -31,7 +31,7 @@ func direct(minute: int, seuil: int = 10) -> Dictionary:
 		"fil": [{"i": 0, "horloge": "%d′" % minute, "texte": "Coup d’envoi.", "kind": "kickoff", "equipe": 0}],
 		"domination": {"minutes": [10, 20], "miTemps": null}, "reperes": [], "deroule": [], "borne": 1, "notes": {}, "cartons": []}
 
-## Textes d'un chiffre clé (libellé, notre valeur, la leur).
+## Textes d'un chiffre clé (libellé, qui reçoit, le visiteur).
 func textes_chiffre(between: Control, cle: String) -> Array:
 	var bloc: Node = between.chiffres.find_child("MatchBetweenFigure_" + cle, false, false)
 	return bloc.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if bloc != null else []
@@ -65,9 +65,9 @@ func run() -> void:
 	for i in 2: await process_frame
 	check(not between.echantillon_court and between.chiffres.modulate.a == 1.0, "12e minute : chiffres pleins")
 	check(not between.precision_chiffres.visible, "12e minute : plus d'avertissement")
-	# Notre camp (1) à gauche, l'adversaire à droite ; les deux parts du moteur dans la barre et l'infobulle.
-	check(textes_chiffre(between, "possession") == ["POSSESSION", "43 %", "57 %"] and between.chiffres.get_child(0).tooltip_text.contains("57 %"), "12e minute : possession affichée " + str(textes_chiffre(between, "possession")))
-	check(textes_chiffre(between, "occupation") == ["OCCUPATION", "30 %", "70 %"], "12e minute : occupation affichée " + str(textes_chiffre(between, "occupation")))
+	# Comme au bandeau : qui reçoit (camp 0) à gauche, même quand notre camp est le 1 ; les deux parts dans l'infobulle.
+	check(textes_chiffre(between, "possession") == ["POSSESSION", "57 %", "43 %"] and between.chiffres.get_child(0).tooltip_text.contains("57 %"), "12e minute : possession affichée " + str(textes_chiffre(between, "possession")))
+	check(textes_chiffre(between, "occupation") == ["OCCUPATION", "70 %", "30 %"], "12e minute : occupation affichée " + str(textes_chiffre(between, "occupation")))
 	gabi = texte_gabi(between)
 	check(gabi.contains("30 %") and gabi.contains("dégagement") and not gabi.contains("trop dans notre camp"), "12e minute : lecture de l'occupation, sans alarme (" + gabi + ")")
 	# Projection d'avant le lot 5 (sans `echantillon`) : rien n'est atténué.
