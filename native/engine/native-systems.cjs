@@ -264,4 +264,4 @@ domains.listeEurope=require('./liste-europe.cjs');
 domains.memeSemaine=require('./meme-semaine.cjs');
 // Liste de suivi des joueurs (maquette A du 14/12/2026) : épinglage, catégorie, dernier mouvement (native/engine/liste-suivi.cjs).
 domains.listeSuivi=require('./liste-suivi.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands]),bootstrap};
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};

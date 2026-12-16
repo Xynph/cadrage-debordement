@@ -19,8 +19,24 @@
 // les estimations du recruteur (note au poste, note de rôle, potentiel) : centre de la fourchette relevée, jamais la
 // valeur exacte. Clés françaises (nom, poste…) : la projection de la connaissance n'y greffe pas sa fiche complète.
 // Aucun tirage au sort : tout est déterministe.
-const files=Object.freeze([]),commands=Object.freeze([]);
+//
+// Recherche « comme FM » (16/12/2026, maquettes captures/recrutement-clair/tour2 ; marque de journal `rechercheFM`, sans
+// elle l'ancienne recherche ci-dessus, rejouée à l'identique). Recherches dans S.rechercheFM, chacune avec `fm` : {envoi, debut,
+// retour, recu, resultats:[…]} ; statut 'en-attente' → 'en-cours' → 'done' (hors de la file unique des anciennes missions et
+// des observations). Réponse à date fixe (jour de la carrière, avant-saison comprise : Prioritaire 7 jours, Standard 14,
+// Continue 14 par cycle) relevée après chaque commande (observer, worker.cjs). Joueurs rattachés à leur recherche, gardés
+// après la fin, jamais deux fois (ni d'une recherche à l'autre, ni un joueur déjà rapporté ou observé). Critères en plus :
+// origine (toutes, JIFF, Français, étrangers, pays) et type (transfert, libre, prêt, joker médical : règles de
+// prets-entrants.cjs et joker-medical.cjs). Commandes recherche_ecarter et recherche_supprimer ; lecture base_joueurs.
+const files=Object.freeze([]),commands=Object.freeze(['recherche_ecarter','recherche_supprimer']);
 function factory(){
+ // Choix provisoires (16/12/2026, à confirmer par Léo), à inverser ici :
+ //  parallele : deux recruteurs = deux recherches en même temps (capacité = recruteurs du club, 1 à 4) ; false : une à la
+ //   fois, chaque recruteur en plus = un joueur de plus (barème d'avant).
+ //  noteEstimee : un joueur trouvé arrive en note estimée, sans être observé (on l'observe ensuite, observe_player) ;
+ //   false : il arrive observé (rapport classique dans S.manager.reports, en plus de la recherche).
+ const REGLES=Object.freeze({parallele:true,noteEstimee:true,capaciteMax:4,resultatsMax:40,listeMax:24,vusMax:400});
+ const ORIGINES=Object.freeze(['toutes','jiff','francais','etrangers']),TYPES=Object.freeze(['transfert','libre','pret','joker']);
  const COUT=5000,PRIORITES=Object.freeze(['prioritaire','standard','continue']);
  const NOUVEAUX=Object.freeze({prioritaire:3,standard:2,continue:1}),SEMAINES=Object.freeze({prioritaire:1,standard:2,continue:2});
  const CYCLES_CONTINUE=4,CONNUS_MAX=3,RECRUTEURS_MAX=5,BONUS_RECRUTEURS=2,LISTE_MAX=600,FAMILIARITE_MIN=2,AGENTS_LIBRES_MAX=60;
@@ -98,6 +114,14 @@ function factory(){
   const club=recruteurs(s);
   if(club)check(scouts.every(id=>club.some(p=>p.id===id)),'recruteur absent du staff du club');
   const criteres={position:n,role,minNote,minPotential,minAge,priority,scouts:scouts.slice(),cycle:1};
+  // Origine et type (recherche « comme FM ») : rangés seulement s'ils sont envoyés.
+  if(Object.hasOwn(payload,'origine')){check(ORIGINES.includes(payload.origine),'origine inconnue');criteres.origine=payload.origine;}
+  if(Object.hasOwn(payload,'pays')&&payload.pays!==null){check(typeof payload.pays==='string'&&/^[A-Z]{3}$/.test(payload.pays),'pays invalide');criteres.pays=payload.pays;}
+  if(Object.hasOwn(payload,'types')){
+   const t=payload.types;check(Array.isArray(t)&&t.length>=1&&t.every(x=>TYPES.includes(x))&&new Set(t).size===t.length,'type de recrutement invalide');
+   for(const x of t){const r=typeFerme(s,x);if(r)throw Error(r);}
+   criteres.types=TYPES.filter(x=>t.includes(x));
+  }
   if(Object.hasOwn(payload,'rechercheId')){
    check(referenceEnvoi(payload.rechercheId),'référence d’envoi invalide');
    criteres.rechercheId=payload.rechercheId;
@@ -105,7 +129,10 @@ function factory(){
   return criteres;
  }
  function valideCible(c){
-  return object(c)&&Object.keys(c).length===CLES_CIBLE.length+Number(Object.hasOwn(c,'rechercheId'))&&CLES_CIBLE.every(k=>Object.hasOwn(c,k))&&entier(c.position,1,15)&&
+  const option=k=>Number(Object.hasOwn(c,k));
+  return object(c)&&Object.keys(c).length===CLES_CIBLE.length+option('rechercheId')+option('origine')+option('pays')+option('types')&&CLES_CIBLE.every(k=>Object.hasOwn(c,k))&&entier(c.position,1,15)&&
+   (!Object.hasOwn(c,'origine')||ORIGINES.includes(c.origine))&&(!Object.hasOwn(c,'pays')||typeof c.pays==='string'&&/^[A-Z]{3}$/.test(c.pays))&&
+   (!Object.hasOwn(c,'types')||Array.isArray(c.types)&&c.types.length>=1&&c.types.every(x=>TYPES.includes(x))&&new Set(c.types).size===c.types.length)&&
    (c.role===''||ROLE.has(c.role)&&ROLE.get(c.role)[1]===FAMILLE_ROLE[c.position-1])&&entier(c.minNote,0,100)&&entier(c.minPotential,0,100)&&
    entier(c.minAge,16,40)&&PRIORITES.includes(c.priority)&&Array.isArray(c.scouts)&&c.scouts.length<=RECRUTEURS_MAX&&c.scouts.every(identifiant)&&
    new Set(c.scouts).size===c.scouts.length&&entier(c.cycle,1,CYCLES_CONTINUE)&&
@@ -115,6 +142,13 @@ function factory(){
   for(const j of s?.manager?.missions||[]){
    if(j.cible===undefined)continue;
    if(!valideCible(j.cible)||j.cible.minAge>j.maxAge||FAMILLES[j.cible.position-1]!==j.family)throw Error('Recherche ciblée : mission invalide.');
+  }
+  const st=s?.rechercheFM;
+  if(st!==undefined){
+   if(!(object(st)&&st.version===1&&Object.keys(st).every(k=>['version','compteur','recherches','vus'].includes(k))&&entier(st.compteur,0,1e9)&&Array.isArray(st.recherches)&&st.recherches.length<=REGLES.listeMax&&
+    Array.isArray(st.vus)&&st.vus.length<=REGLES.vusMax&&st.vus.every(x=>identifiant(String(x)))&&new Set(st.recherches.map(j=>j.id)).size===st.recherches.length))throw Error('Recherche ciblée : recherches invalides.');
+   for(const j of st.recherches)if(!(object(j)&&identifiant(j.id)&&entier(j.family,0,8)&&entier(j.maxAge,18,40)&&entier(j.budget,0,10000000)&&entier(j.maxWage,1000,100000)&&valideCible(j.cible)&&
+    j.cible.minAge<=j.maxAge&&FAMILLES[j.cible.position-1]===j.family&&valideFM(j)))throw Error('Recherche ciblée : recherche invalide.');
   }
   for(const r of s?.manager?.reports||[])if(r.cible!==undefined&&!(object(r.cible)&&Object.keys(r.cible).length===3&&typeof r.cible.connu==='boolean'&&(r.cible.club===null||entier(r.cible.club,0,100000))&&entier(r.cible.maillot,1,15)))throw Error('Recherche ciblée : rapport invalide.');
   return true;
@@ -148,14 +182,24 @@ function factory(){
  function candidats(s,job){return memo(()=>candidatsBruts(s,job));}
  function candidatsBruts(s,job){
   const c=job.cible,n=c.position,role=c.role?ROLE.get(c.role):null,connus=suivis(s),out=[];
+  // Recherche « comme FM » : ni joueur déjà trouvé, rapporté ou observé ; note minimum sur l'estimation ; origine et type.
+  const fm=estFM(job),exclus=fm?dejaVus(s):null,jour=fm?aujourdhui(s):null,ecart=fm?prets()?.ecartRecruteur(s)??0:0;
   for(const {p,club} of vivier(s)){
    if(!nombre(p.age)||p.age<c.minAge||p.age>job.maxAge||engage(p))continue;
+   if(fm&&(exclus.has(p.id)||connus.has(p.id)))continue;
    const a=aptitudes(p);if(!a||!(a.positionFamiliarityLevels?.[n-1]>=FAMILIARITE_MIN))continue;
-   const note=a.positionRatings?.[n];if(!nombre(note)||note<c.minNote)continue;
+   const note=a.positionRatings?.[n];if(!nombre(note)||!fm&&note<c.minNote)continue;
    const pot=potentiel(p);if(!nombre(pot)||pot<c.minPotential)continue;
    const cond=conditions(s,p,club);if(cond.indemnite>job.budget||cond.salaire>job.maxWage)continue;
+   let extra=null;
+   if(fm){
+    if(!origineOk(s,p,c))continue;
+    const voies=voiesDe(s,p,club,jour);if(c.types&&!c.types.some(t=>voies.includes(t)))continue;
+    const ne=estimer(s,p,ecart);if(ne<c.minNote)continue;
+    extra={voies,noteEstimee:ne};
+   }
    const nr=role?noteRole(qualites(p),role):null;
-   out.push({p,club,note,pot,...cond,score:role&&nr!==null?.6*nr+.4*note:note,connu:connus.has(p.id)});
+   out.push({p,club,note,pot,...cond,...extra,score:role&&nr!==null?.6*nr+.4*note:note,connu:connus.has(p.id)});
   }
   return out.sort((x,y)=>y.score-x.score||y.pot-x.pot||(String(x.p.id)<String(y.p.id)?-1:1));
  }
@@ -183,7 +227,197 @@ function factory(){
    m.missions=m.missions.slice(-24);
   }
  }
- const attente=s=>[...(s?.manager?.missions||[]),...(s?.playerKnowledge?.jobs||[])].filter(j=>j.status!=='done').length;
+ const attente=s=>[...(s?.manager?.missions||[]),...(s?.playerKnowledge?.jobs||[]),...(s?.rechercheFM?.recherches||[])].filter(j=>j.status!=='done').length;
+ // --- Recherche « comme FM » ------------------------------------------------------------------------------------------
+ const ancienne=()=>typeof nativeAncienneRechercheFM!=='undefined'&&nativeAncienneRechercheFM===true;
+ const estFM=j=>object(j?.fm);
+ const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const plusJours=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ const dateFr=d=>Number(d.slice(8))+(d.slice(8)==='01'?'er':'')+' '+MOIS[Number(d.slice(5,7))-1];
+ const domaine=id=>typeof nativeSystems!=='undefined'?nativeSystems.domain(id):null;
+ const prets=()=>domaine('pretsEntrants'),joker=()=>domaine('jokerMedical');
+ // Le jour de la carrière : pendant l'avant-saison, celui qu'on vit (même lecture que les prêts entrants).
+ const aujourdhui=s=>{try{return prets()?.aujourdhui(s)??null;}catch{return null;}};
+ const estimer=(s,p,ecart)=>{const P=prets();return P?P.estimer(s,p,ecart):borne(Math.round(p.rating||0),15,99);};
+ const nation=p=>{try{return typeof nativeFacts!=='undefined'?nativeFacts.origin(p.id,p)||'':'';}catch{return '';}};
+ function origineOk(s,p,c){
+  const o=c.origine??'toutes';
+  if(c.pays&&nation(p)!==c.pays)return false;
+  if(o==='jiff')return !!domaine('jiff')?.isJiff(s,p);
+  if(o==='francais')return nation(p)==='FRA';
+  if(o==='etrangers')return nation(p)!=='FRA';
+  return true;
+ }
+ // Raison pour laquelle un type de recrutement est fermé aujourd'hui, ou ''.
+ function typeFerme(s,t){
+  if(t==='pret'){const P=prets();return P?P.pretsFermes(s):'Prêts indisponibles.';}
+  if(t==='joker'){const J=joker();return J?J.jokerFerme(s):'Joker médical indisponible.';}
+  return '';
+ }
+ function voiesDe(s,p,club,jour){
+  const v=club?['transfert']:['libre'],P=prets(),J=joker();
+  if(club&&P&&iso(jour)&&P.pretPossible(s,p,club,jour))v.push('pret');
+  if(J&&J.jokerPossible(s,p,club))v.push('joker');
+  return v;
+ }
+ // Joueurs déjà trouvés (toutes recherches, supprimées comprises) ou déjà rapportés.
+ function dejaVus(s){
+  const out=new Set([...(s.manager.reports||[]).map(r=>r.playerId),...(s.rechercheFM?.vus||[])]);
+  for(const j of liste(s))for(const r of j.fm.resultats)out.add(r.playerId);
+  return out;
+ }
+ const capacite=s=>REGLES.parallele?borne((recruteurs(s)||[]).length,1,REGLES.capaciteMax):1;
+ // S.rechercheFM (créé au premier envoi) : {version:1, compteur, recherches:[{id, family, maxAge, budget, maxWage, status, week,
+ //  cible, fm}], vus:[joueurs des recherches supprimées ou sorties de la liste]}. Hors de S.manager.missions : la sauvegarde
+ // n'y admet qu'une mission active et la file unique de l'ancien recruteur.
+ const liste=s=>s?.rechercheFM?.recherches||[];
+ const enFile=s=>liste(s).filter(j=>j.status!=='done');
+ function retirer(st,i){const [j]=st.recherches.splice(i,1);st.vus=[...st.vus,...j.fm.resultats.map(r=>r.playerId)].slice(-REGLES.vusMax);}
+ // Calendrier des places : fin de chaque recherche en cours (Continue : ses cycles restants), puis attribution des
+ // recherches en attente dans l'ordre d'envoi. prendre(priorité) : jour de réponse d'une recherche envoyée maintenant.
+ function fileAttente(s,jour){
+  const fin=j=>j.cible.priority==='continue'?plusJours(j.fm.retour,14*(CYCLES_CONTINUE-j.cible.cycle)):j.fm.retour;
+  const places=enFile(s).filter(j=>j.status==='en-cours').map(fin);
+  while(places.length<capacite(s))places.push(jour);
+  const prendre=prio=>{places.sort();const d0=places.shift(),d=d0>jour?d0:jour,retour=plusJours(d,7*SEMAINES[prio]);places.push(prio==='continue'?plusJours(d,14*CYCLES_CONTINUE):retour);return retour;};
+  const out=new Map();for(const j of enFile(s))if(j.status==='en-attente')out.set(j.id,prendre(j.cible.priority));
+  return {out,prendre};
+ }
+ function planifier(s,jour){
+  let libres=capacite(s)-enFile(s).filter(j=>j.status==='en-cours').length;
+  for(const j of enFile(s))if(j.status==='en-attente'&&libres>0){j.status='en-cours';j.fm.debut=jour;j.fm.retour=plusJours(jour,7*SEMAINES[j.cible.priority]);libres--;}
+ }
+ const nomPoste=n=>typeof POS!=='undefined'?POS[n-1]:'Poste '+n;
+ function creerFM(family,maxAge,budget,maxWage,criteres){
+  const s=S,m=s.manager;
+  if(s.live||![family,maxAge,budget,maxWage].every(Number.isInteger)||family<0||family>8||maxAge<18||maxAge>40||budget<0||budget>10000000||maxWage<1000||maxWage>100000)return false;
+  const jour=aujourdhui(s);
+  if(!iso(jour)||attente(s)>=4||(s.clubs[s.club]?.cash??0)<COUT)return false;
+  ledgerEntry('Mission de recrutement',-COUT);
+  const prevu=fileAttente(s,jour).prendre(criteres.priority);
+  const st=s.rechercheFM??(s.rechercheFM={version:1,compteur:0,recherches:[],vus:[]});
+  const job={id:'recherche-'+(++st.compteur),family,maxAge,budget,maxWage,status:'en-attente',week:s.economy.week,cible:criteres,fm:{envoi:jour,debut:null,retour:null,recu:null,resultats:[]}};
+  st.recherches.push(job);
+  while(st.recherches.length>REGLES.listeMax){const i=st.recherches.findIndex(j=>j.status==='done');if(i<0)break;retirer(st,i);}
+  planifier(s,jour);
+  const delai=SEMAINES[criteres.priority]===1?'une semaine':SEMAINES[criteres.priority]+' semaines';
+  if(typeof managerMessage==='function')managerMessage('Recherche confiée au recruteur',nomPoste(criteres.position)+' · réponse le '+dateFr(job.fm.retour??prevu)+(job.status==='en-attente'?' (en attente d’un recruteur libre, puis '+delai+')':' ('+delai+')')+'. Frais : 5 000 €.','recruitment','recruitment');
+  return true;
+ }
+ function terminerFM(s,job,jour){
+  const m=s.manager,c=job.cible,n=c.position;
+  const combien=REGLES.parallele?NOUVEAUX[c.priority]:nombreNouveaux(c);
+  const liste=candidats(s,job).slice(0,combien),noms=[];
+  for(const x of liste){
+   const p=x.p;
+   if(!x.club&&!s.economy.freeAgents.some(q=>q.id===p.id)&&s.economy.freeAgents.length<AGENTS_LIBRES_MAX){p.contractEnd=null;s.economy.freeAgents.push(p);}
+   job.fm.resultats.push({playerId:p.id,nom:p.name,poste:p.pos,age:p.age,clubId:x.club?x.club.id:null,salaire:x.salaire,indemnite:x.indemnite,noteEstimee:x.noteEstimee,voies:x.voies.slice(),trouveLe:jour,cycle:c.cycle,ecarte:false});
+   if(!REGLES.noteEstimee)m.reports.unshift({id:'report-'+(++m.serial),mission:job.id,playerId:p.id,name:p.name,pos:p.pos,family:p.fam,age:p.age,note:borne(Math.round(x.note),0,100),potential:borne(Math.round(x.pot),0,100),
+    salary:x.salaire,price:x.indemnite,grade:'B',week:s.economy.week,season:s.season,cible:{connu:false,club:x.club?x.club.id:null,maillot:n}});
+   noms.push(p.name+' ('+(x.club?x.club.short||x.club.name:'libre')+')');
+  }
+  if(job.fm.resultats.length>REGLES.resultatsMax)job.fm.resultats=job.fm.resultats.slice(-REGLES.resultatsMax);
+  m.reports=m.reports.slice(0,40);
+  job.fm.recu=jour;
+  if(typeof managerMessage==='function')managerMessage('Recherche ciblée · '+nomPoste(n),noms.length?(noms.length>1?noms.length+' joueurs trouvés : ':'1 joueur trouvé : ')+noms.join(', ')+'.':'Aucun nouveau joueur ne correspond à tous les critères.','recruitment','recruitment');
+  if(c.priority==='continue'&&c.cycle<CYCLES_CONTINUE&&s.phase!=='ended'){c.cycle++;job.fm.debut=jour;job.fm.retour=plusJours(jour,7*SEMAINES.continue);}
+  else job.status='done';
+ }
+ // Après chaque commande qui fait avancer la carrière (worker.cjs) : les recherches arrivées à leur jour répondent, les
+ // recherches en attente prennent une place libre. Sans recherche « comme FM » en cours : rien n'est lu ni écrit.
+ function observer(){
+  const s=typeof S==='undefined'?null:S;
+  if(!s?.manager||!enFile(s).length||s.live&&!s.live.finished)return 0;
+  const jour=aujourdhui(s);if(!iso(jour))return 0;
+  let n=0;
+  for(let tour=0;tour<8;tour++){
+   planifier(s,jour);
+   const dues=enFile(s).filter(j=>j.status==='en-cours'&&j.fm.retour<=jour);
+   if(!dues.length)break;
+   for(const j of dues){terminerFM(s,j,jour);n++;}
+  }
+  planifier(s,jour);
+  return n;
+ }
+ function valideFM(j){
+  const f=j.fm,date=x=>x===null||iso(x);
+  return object(f)&&Object.keys(f).every(k=>['envoi','debut','retour','recu','resultats'].includes(k))&&['en-attente','en-cours','done'].includes(j.status)&&
+   iso(f.envoi)&&date(f.debut)&&date(f.retour)&&date(f.recu)&&(j.status!=='en-cours'||iso(f.debut)&&iso(f.retour))&&
+   Array.isArray(f.resultats)&&f.resultats.length<=REGLES.resultatsMax&&f.resultats.every(r=>object(r)&&identifiant(String(r.playerId))&&typeof r.nom==='string'&&(r.clubId===null||entier(r.clubId,0,100000))&&
+    entier(r.noteEstimee,0,100)&&Array.isArray(r.voies)&&r.voies.every(x=>TYPES.includes(x))&&iso(r.trouveLe)&&typeof r.ecarte==='boolean');
+ }
+ const requis=(ok,msg)=>{if(!ok)throw Error(msg);};
+ function execute(command,payload){
+  const s=typeof S==='undefined'?null:S;
+  requis(s?.manager,'Crée ou importe une carrière.');requis(!s.live,'Recherche indisponible pendant le match.');
+  requis(object(payload)&&typeof payload.id==='string','Recherche introuvable.');
+  const st=s.rechercheFM,i=liste(s).findIndex(j=>j.id===payload.id),job=st?.recherches[i];requis(job,'Recherche introuvable.');
+  if(command==='recherche_ecarter'){
+   requis(Object.keys(payload).every(k=>['id','playerId','ecarte'].includes(k))&&(payload.ecarte===undefined||typeof payload.ecarte==='boolean'),'Demande invalide.');
+   const r=job.fm.resultats.find(x=>x.playerId===payload.playerId);requis(r,'Ce joueur n’est pas dans cette recherche.');
+   r.ecarte=payload.ecarte!==false;
+   return {rechercheCiblee:{id:job.id,playerId:r.playerId,ecarte:r.ecarte}};
+  }
+  if(command==='recherche_supprimer'){
+   requis(Object.keys(payload).length===1,'Demande invalide.');
+   // Arrêtée sans remboursement ; ses joueurs restent écartés des recherches suivantes (dejaVus).
+   retirer(st,i);
+   const jour=aujourdhui(s);if(iso(jour))planifier(s,jour);
+   return {rechercheCiblee:{id:job.id,supprimee:true}};
+  }
+  throw Error('Recherche ciblée : commande inconnue.');
+ }
+ // Notre meilleur joueur à ce maillot (Niveau de la fiche, même échelle que la note estimée).
+ function niveauFiche(p){
+  const fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(JSON.parse(JSON.stringify(p))):p;
+  try{const v=typeof CDNiveauCalcule!=='undefined'?CDNiveauCalcule.niveauJoueur({...fiche,pos:p.pos})?.niveau:null;return nombre(v)?v:p.rating||0;}catch{return p.rating||0;}
+ }
+ function nosMeilleurs(s){
+  const out={},liste=(s.clubs[s.club]?.players||[]).map(p=>({p,a:aptitudes(p),n:null}));
+  return n=>{if(Object.hasOwn(out,n))return out[n];let best=0;for(const x of liste)if(x.a?.positionFamiliarityLevels?.[n-1]>=FAMILIARITE_MIN){x.n??=niveauFiche(x.p);best=Math.max(best,x.n);}return out[n]=Math.round(best);};
+ }
+ function conseil(r,mieux){return mieux>=4?'recommande':r.age<=21&&mieux>=-8?'jeune-a-suivre':mieux>=-3?'a-observer':'complement';}
+ function projeterFM(s){
+  const jour=aujourdhui(s),fm=liste(s);
+  const types=TYPES.map(id=>{const raison=typeFerme(s,id);return {id,ouvert:!raison,raison};});
+  const prevision=prio=>iso(jour)?fileAttente(s,jour).prendre(prio):null;
+  const base={aujourdhui:jour,regles:{parallele:REGLES.parallele,noteEstimee:REGLES.noteEstimee},capacite:capacite(s),enCours:enFile(s).filter(j=>j.status==='en-cours').length,
+   maxRecherches:4,previsions:Object.fromEntries(PRIORITES.map(p=>[p,prevision(p)])),origines:ORIGINES.slice(),types,recherches:[]};
+  if(!fm.length)return base;
+  const file=iso(jour)?fileAttente(s,jour).out:new Map(),stades=typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map(),meilleur=nosMeilleurs(s);
+  const semaine=(j,total)=>{if(j.status==='done')return total;if(j.status!=='en-cours'||!iso(jour))return 0;return borne(total-Math.ceil((Date.parse(j.fm.retour)-Date.parse(jour))/(7*86400000)),0,total);};
+  base.recherches=fm.slice().reverse().map(j=>{
+   const c=j.cible,total=SEMAINES[c.priority];
+   return {id:j.id,maillot:c.position,role:c.role,priorite:c.priority,
+    criteres:{minAge:c.minAge,maxAge:j.maxAge,minNote:c.minNote,minPotential:c.minPotential,budget:j.budget,maxWage:j.maxWage,origine:c.origine??'toutes',pays:c.pays??null,types:c.types?c.types.slice():TYPES.slice(),scouts:c.scouts.slice()},
+    statut:j.status==='done'?'terminee':j.status,envoi:j.fm.envoi,debut:j.fm.debut,retour:j.status==='done'?null:j.fm.retour??file.get(j.id)??null,recu:j.fm.recu,
+    cycle:c.cycle,cycles:c.priority==='continue'?CYCLES_CONTINUE:1,semaine:{faite:semaine(j,total),total},
+    resultats:j.fm.resultats.map(r=>{const mieux=r.noteEstimee-meilleur(c.position);
+     return {playerId:r.playerId,nom:r.nom,poste:r.poste,age:r.age,clubId:r.clubId,clubNom:r.clubId===null?null:s.clubs[r.clubId]?.name??null,salaire:r.salaire,indemnite:r.indemnite,
+      noteEstimee:r.noteEstimee,mieux,conseil:conseil(r,mieux),voies:r.voies.slice(),trouveLe:r.trouveLe,cycle:r.cycle,ecarte:r.ecarte,suivi:stades.get(r.playerId)??null};})};
+  });
+  return base;
+ }
+ // --- Base des joueurs (commande en lecture base_joueurs) -------------------------------------------------------------
+ // Ce que le modèle ne donnait pas pour la liste unique : club, nation, JIFF, blessure, note estimée (même calcul que les
+ // Prêts, seulement pour un joueur jamais observé d'un autre club ou libre), suivi. Lignes compactes ; rien n'est écrit.
+ function baseJoueurs(){
+  const s=typeof S==='undefined'?null:S;if(!s)return null;
+  const ecart=prets()?.ecartRecruteur(s)??0,J=domaine('jiff'),stades=typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map();
+  const ligues={};for(const [k,l] of Object.entries(s.worldMode?.leagues||{}))for(const id of l.members||[])ligues[id]=k;
+  const lignes=[],vus=new Set(),nations=new Set(),clubs={};
+  const ligne=(p,club)=>{
+   if(!p||vus.has(p.id))return;vus.add(p.id);
+   const n=nation(p),st=stades.get(p.id),nous=!!club&&club.id===s.club;nations.add(n);
+   lignes.push([p.id,club?club.id:null,n,J?.isJiff(s,p)?1:0,Number(p.injury)>0?Math.round(Number(p.injury)):0,nous||st?null:estimer(s,p,ecart),nous||st==='deep'?2:st?1:0]);
+  };
+  for(const c of s.clubs){clubs[c.id]={nom:c.name,championnat:ligues[c.id]??''};for(const p of c.players)ligne(p,c);}
+  for(const p of typeof managerPool==='function'?managerPool():[])ligne(p,null);
+  const noms=typeof nativeFacts!=='undefined'?nativeFacts.nations:{};
+  const championnats={};for(const k of Object.keys(s.worldMode?.leagues||{}))championnats[k]=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.leagueName==='function'?CDWorldCareer.leagueName(k):k;
+  return {colonnes:['id','club','nation','jiff','blesse','noteEstimee','suivi'],lignes,clubs,championnats,nations:Object.fromEntries([...nations].filter(Boolean).sort().map(k=>[k,noms[k]?.[0]??k]))};
+ }
  // --- Projection -----------------------------------------------------------------------------------------------------
  function decoder(s){
   const out=[];for(const bloc of s?.playerKnowledge?.records||[])for(const r of bloc)out.push({id:r[0],stage:r[1],season:r[2],week:r[3],rating:r[5],rr:[r[7],r[8]],pr:[r[9],r[10]]});
@@ -218,6 +452,7 @@ function factory(){
   return {cout:COUT,disponible:!locked&&(s.clubs[s.club]?.cash??0)>=COUT&&attente(s)<4,attente:attente(s),
    priorites:PRIORITES.map(id=>({id,semaines:SEMAINES[id],nouveaux:NOUVEAUX[id]})),
    recruteurs:club?club.map(p=>({id:p.id,nom:p.name,niveau:p.level})):null,
+   ...projeterFM(s),
    missions:s.manager.missions.filter(j=>j.cible&&j.status!=='done').map(j=>({id:j.id,rechercheId:j.cible.rechercheId??j.id,status:j.status,remaining:j.remaining,maillot:j.cible.position,role:j.cible.role,priorite:j.cible.priority,cycle:j.cible.cycle})),
    connus:connus(s)};
  }
@@ -228,6 +463,8 @@ function factory(){
   if(typeof createScoutMission==='function'){
    const avant=createScoutMission;
    createScoutMission=function(family,maxAge,budget,maxWage,criteres){
+    // Recherche « comme FM » (marque rechercheFM) : sa propre file, ses dates ; l'ancienne mission sinon.
+    if(criteres&&!ancienne()&&typeof S!=='undefined'&&S?.manager)return creerFM(family,maxAge,budget,maxWage,criteres);
     const result=avant.call(this,family,maxAge,budget,maxWage);
     if(result&&criteres&&typeof S!=='undefined'&&S?.manager){const job=S.manager.missions[S.manager.missions.length-1];job.cible=criteres;job.remaining=SEMAINES[criteres.priority];}
     return result;
@@ -253,7 +490,7 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute(){throw Error('Recherche ciblée : aucune commande propre (scout_mission).');},installHooks,cible,
-  _tests:{candidats,terminer,connus,nombreNouveaux,noteRole},ROLES,PRIORITES,NOUVEAUX,SEMAINES,COUT};
+ return {project,validate,execute,installHooks,cible,observer,baseJoueurs,
+  _tests:{candidats,terminer,connus,nombreNouveaux,noteRole},ROLES,PRIORITES,NOUVEAUX,SEMAINES,COUT,REGLES,ORIGINES,TYPES};
 }
 module.exports={files,commands,factory};

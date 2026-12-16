@@ -172,7 +172,8 @@ const SIGNAL_SOURCE = `(function(){
   out.longInjured=players.filter(p=>p.injury>=MEDICAL_WEEKS).map(p=>p.id);
   out.injuryWeeks=Object.fromEntries(players.filter(p=>p.injury>=MEDICAL_WEEKS).map(p=>[p.id,p.injury]));
   const reports=s.manager?.reports||[];
-  out.missions=(s.manager?.missions||[]).filter(m=>m.status==='done').map(m=>{const r=reports.filter(x=>x.mission===m.id);return {id:m.id,n:r.length,player:r[0]?.playerId!=null?String(r[0].playerId):null};});
+  // Recherches « comme FM » (recherche-ciblee.cjs, S.rechercheFM) : leurs joueurs trouvés.
+  out.missions=[...(s.manager?.missions||[]),...(s.rechercheFM?.recherches||[])].filter(m=>m.status==='done').map(m=>{const r=m.fm?m.fm.resultats:reports.filter(x=>x.mission===m.id);return {id:m.id,n:r.length,player:r[0]?.playerId!=null?String(r[0].playerId):null};});
   return out;
  }
 })()`;

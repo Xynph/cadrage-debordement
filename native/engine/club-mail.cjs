@@ -630,9 +630,10 @@ const MAX_CARTES_DEPART = 60;
     },
     recruteur(F, t, st) {
       const seen = new Set(st.memo.missions || []), reports = F.s.manager?.reports || [];
-      const done = (F.s.manager?.missions || []).filter(m => m.status === 'done' && !seen.has(m.id));
+      // Recherches « comme FM » (recherche-ciblee.cjs, S.rechercheFM) : les joueurs trouvés, en note estimée.
+      const done = [...(F.s.manager?.missions || []), ...(F.s.rechercheFM?.recherches || [])].filter(m => m.status === 'done' && !seen.has(m.id));
       return done.slice(0, 1).flatMap(m => {
-        const list = reports.filter(r => r.mission === m.id), best = list[0];
+        const list = m.fm ? m.fm.resultats.map(r => ({ playerId: r.playerId, name: r.nom, pos: r.poste, age: r.age, note: r.noteEstimee })) : reports.filter(r => r.mission === m.id), best = list[0];
         if (!best) return [];
         return [{ key: m.id, player: String(best.playerId || ''), vars: { n: list.length, joueur: String(best.name || ''), poste: String(best.pos || ''), age: Number(best.age) || 0, note: Number(best.note) || 0 } }];
       });
@@ -1027,7 +1028,7 @@ const MAX_CARTES_DEPART = 60;
       const pendant = caps.some(x => before < x && now >= x && !st.sent['jalon_carriere:' + p.id + ':' + x]);
       return [p.id, pendant ? before : now];
     }));
-    m.missions = (s.manager?.missions || []).filter(x => x.status === 'done').map(x => String(x.id)).slice(-30);
+    m.missions = [...(s.manager?.missions || []), ...(s.rechercheFM?.recherches || [])].filter(x => x.status === 'done').map(x => String(x.id)).slice(-30);
     m.pools = Object.entries(s.worldMode.europe || {}).filter(([, c]) => (c.pools || []).some(p => Array.isArray(p) && p.includes(s.club))).map(([id]) => id + ':' + s.season);
     m.calendar = (s.calendarMail?.messages || []).map(x => x.id).slice(-40);
     const t = TYPES.discipline?.seuils?.cartons || 6, cards = F.season.reduce((a, r) => a + (Number(r.stats?.yellows) || 0), 0);
