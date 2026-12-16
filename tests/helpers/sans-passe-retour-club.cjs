@@ -6,7 +6,7 @@
 // Carrière : CD_FIN_SAISON_SANS_PASSE=<export à la fin de la saison> (sinon la sauvegarde générée par scripts/generer-sauvegardes-retour-club.cjs, mise en cache).
 // Chaque issue joue une saison entière (~2 min 15 en CI) : les cinq ensemble (670 à 685 s sur un runner ordinaire) dépassaient
 // la limite de 900 s d'une suite sur un runner plus lent (run 49868777443, toutes les suites du lot ×1,33). Réparties en
-// tranches (tests/selection-retour-club-sans-passe-1..3.cjs) : les tranches ensemble jouent exactement les mêmes cinq essais.
+// tranches (tests/selection-retour-club-sans-passe-1..4.cjs) : les tranches ensemble jouent exactement les mêmes cinq essais.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test, before, after } = require('node:test');
@@ -69,10 +69,14 @@ function autreClub(model) {
   return o.clubId;
 }
 
-// Issues, dans l'ordre de l'ancien essai unique ; tranche `numero` sur `total` : les issues d'indice ≡ numero − 1 (mod total).
+// Issues de chaque tranche : leur réunion est la liste des cinq issues de l'ancien essai unique. Répartition choisie pour que
+// le rejeu tests/ci-shard-replay.cjs, avec les poids mesurés des tranches, reste sous ses plafonds.
 const ISSUES = ['signe', 'rejected', 'declined', 'cancelled', 'expired'];
-function lancer(numero, total) {
-const issues = ISSUES.filter((_, i) => i % total === numero - 1);
+const TRANCHES = [['signe', 'expired'], ['rejected'], ['declined'], ['cancelled']];
+function lancer(numero) {
+const issues = TRANCHES[numero - 1];
+assert.ok(issues, 'tranche inconnue : ' + numero);
+assert.deepEqual(TRANCHES.flat().sort(), ISSUES.slice().sort(), 'les tranches couvrent chaque issue une fois');
 before(() => {
   if (process.env.CD_FIN_SAISON_SANS_PASSE) { texte = fs.readFileSync(process.env.CD_FIN_SAISON_SANS_PASSE, 'utf8'); return; }
   texte = lire('selection');
@@ -134,4 +138,4 @@ for (const statut of ['rejected', 'declined', 'cancelled', 'expired'].filter(s =
   });
 }
 }
-module.exports = { lancer, ISSUES };
+module.exports = { lancer, ISSUES, TRANCHES };
