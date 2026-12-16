@@ -951,6 +951,7 @@
       "tests/godot-contrats-coup-oeil.cjs": 5,
       "tests/godot-coque-commune.cjs": 37,
       "tests/godot-courrier-arbitre.cjs": 90,
+      "tests/godot-blessure-solutions.cjs": 45,
       "tests/godot-courrier-club.cjs": 45,
       "tests/godot-creation-da.cjs": 72,
       "tests/godot-creation-tenue.cjs": 124,

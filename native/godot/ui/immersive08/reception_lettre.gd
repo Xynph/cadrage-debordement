@@ -99,6 +99,9 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 		if not (selection.pastilles as Array).is_empty(): blocs.append(Tableau.pastilles(selection.pastilles, width))
 		blocs.append(_table_selection(app, message, selection, width))
 	if not joueur.is_empty(): blocs.append(Haut.bandeau_joueur(app, message, joueur, width))
+	# Courrier de blessure : les solutions au poste, sous la carte du blessé et avant le texte du médecin.
+	var solutions: Control = load("res://ui/immersive08/blessure_solutions.gd").bloc_mail(app, message, width)
+	if solutions != null: blocs.append(solutions)
 	# Décision sur un joueur : la comparaison au poste vient avant le texte, sous les yeux au moment de répondre.
 	var poste: Control = null if joueur.is_empty() else Tableau.comparaison(app, message, joueur, width)
 	var decision := poste != null and bool(poste.get_meta("decision", false))
