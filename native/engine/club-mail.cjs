@@ -630,10 +630,11 @@ const MAX_CARTES_DEPART = 60;
     },
     recruteur(F, t, st) {
       const seen = new Set(st.memo.missions || []), reports = F.s.manager?.reports || [];
-      // Recherches « comme FM » (recherche-ciblee.cjs, S.rechercheFM) : les joueurs trouvés, en note estimée.
+      // Recherches « comme FM » (recherche-ciblee.cjs, S.rechercheFM) : les joueurs trouvés, jamais observés, donc sans
+      // note (décision de Léo, 17/12/2026) ; son préféré est celui qu'il estime le mieux, pas le premier du moteur.
       const done = [...(F.s.manager?.missions || []), ...(F.s.rechercheFM?.recherches || [])].filter(m => m.status === 'done' && !seen.has(m.id));
       return done.slice(0, 1).flatMap(m => {
-        const list = m.fm ? m.fm.resultats.map(r => ({ playerId: r.playerId, name: r.nom, pos: r.poste, age: r.age, note: r.noteEstimee })) : reports.filter(r => r.mission === m.id), best = list[0];
+        const list = m.fm ? m.fm.resultats.slice().sort((a, b) => b.noteEstimee - a.noteEstimee || (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)).map(r => ({ playerId: r.playerId, name: r.nom, pos: r.poste, age: r.age, note: null })) : reports.filter(r => r.mission === m.id), best = list[0];
         if (!best) return [];
         return [{ key: m.id, player: String(best.playerId || ''), vars: { n: list.length, joueur: String(best.name || ''), poste: String(best.pos || ''), age: Number(best.age) || 0, note: Number(best.note) || 0 } }];
       });

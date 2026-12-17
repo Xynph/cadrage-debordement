@@ -33,7 +33,9 @@ function factory(){
  // Choix provisoires (16/12/2026, à confirmer par Léo), à inverser ici :
  //  parallele : deux recruteurs = deux recherches en même temps (capacité = recruteurs du club, 1 à 4) ; false : une à la
  //   fois, chaque recruteur en plus = un joueur de plus (barème d'avant).
- //  noteEstimee : un joueur trouvé arrive en note estimée, sans être observé (on l'observe ensuite, observe_player) ;
+ //  noteEstimee : un joueur trouvé arrive sans être observé (on l'observe ensuite, observe_player) ; tant qu'il ne l'est
+ //   pas, aucune note ne sort vers l'écran (décision de Léo du 17/12/2026, comme FM) ; observé, l'estimation du recruteur.
+ //   L'estimation gardée dans le résultat ne sert qu'au recruteur (note minimum, son préféré du courrier).
  //   false : il arrive observé (rapport classique dans S.manager.reports, en plus de la recherche).
  const REGLES=Object.freeze({parallele:true,noteEstimee:true,capaciteMax:4,resultatsMax:40,listeMax:24,vusMax:400});
  const ORIGINES=Object.freeze(['toutes','jiff','francais','etrangers']),TYPES=Object.freeze(['transfert','libre','pret','joker']);
@@ -389,6 +391,17 @@ function factory(){
    maxRecherches:4,previsions:Object.fromEntries(PRIORITES.map(p=>[p,prevision(p)])),origines:ORIGINES.slice(),types,recherches:[]};
   if(!fm.length)return base;
   const file=iso(jour)?fileAttente(s,jour).out:new Map(),stades=typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map(),meilleur=nosMeilleurs(s);
+  // Note d'un joueur trouvé (décision de Léo, 17/12/2026, comme FM) : jamais observé = aucune note, ni écart ni conseil ;
+  // observé = estimation du recruteur (centre de la fourchette relevée, rapporté à son Niveau, comme `connus`).
+  let releves=null,joueurs=null;
+  const estimeVu=id=>{
+   if(!stades.get(id))return null;
+   if(!releves){releves=new Map();for(const r of decoder(s))if(!releves.has(r.id))releves.set(r.id,r);joueurs=new Map();for(const x of vivier(s))joueurs.set(x.p.id,x.p);}
+   const r=releves.get(id),p=joueurs.get(id);if(!r||!p||!nombre(r.rr[0])||!nombre(r.rr[1]))return null;
+   return borne(Math.round(niveauFiche(p)*(r.rr[0]+r.rr[1])/2/Math.max(1,p.rating||1)),0,100);
+  };
+  // À date égale, par nom : l'ordre d'une réponse ne trahit pas le classement du moteur.
+  const ordre=(a,b)=>a.trouveLe<b.trouveLe?-1:a.trouveLe>b.trouveLe?1:a.nom<b.nom?-1:a.nom>b.nom?1:0;
   const semaine=(j,total)=>{if(j.status==='done')return total;if(j.status!=='en-cours'||!iso(jour))return 0;return borne(total-Math.ceil((Date.parse(j.fm.retour)-Date.parse(jour))/(7*86400000)),0,total);};
   base.recherches=fm.slice().reverse().map(j=>{
    const c=j.cible,total=SEMAINES[c.priority];
@@ -396,30 +409,31 @@ function factory(){
     criteres:{minAge:c.minAge,maxAge:j.maxAge,minNote:c.minNote,minPotential:c.minPotential,budget:j.budget,maxWage:j.maxWage,origine:c.origine??'toutes',pays:c.pays??null,types:c.types?c.types.slice():TYPES.slice(),scouts:c.scouts.slice()},
     statut:j.status==='done'?'terminee':j.status,envoi:j.fm.envoi,debut:j.fm.debut,retour:j.status==='done'?null:j.fm.retour??file.get(j.id)??null,recu:j.fm.recu,
     cycle:c.cycle,cycles:c.priority==='continue'?CYCLES_CONTINUE:1,semaine:{faite:semaine(j,total),total},
-    resultats:j.fm.resultats.map(r=>{const mieux=r.noteEstimee-meilleur(c.position);
+    resultats:j.fm.resultats.slice().sort(ordre).map(r=>{const note=estimeVu(r.playerId),mieux=note===null?null:note-meilleur(c.position);
      return {playerId:r.playerId,nom:r.nom,poste:r.poste,age:r.age,clubId:r.clubId,clubNom:r.clubId===null?null:s.clubs[r.clubId]?.name??null,salaire:r.salaire,indemnite:r.indemnite,
-      noteEstimee:r.noteEstimee,mieux,conseil:conseil(r,mieux),voies:r.voies.slice(),trouveLe:r.trouveLe,cycle:r.cycle,ecarte:r.ecarte,suivi:stades.get(r.playerId)??null};})};
+      noteEstimee:note,mieux,conseil:note===null?null:conseil(r,mieux),voies:r.voies.slice(),trouveLe:r.trouveLe,cycle:r.cycle,ecarte:r.ecarte,suivi:stades.get(r.playerId)??null};})};
   });
   return base;
  }
  // --- Base des joueurs (commande en lecture base_joueurs) -------------------------------------------------------------
- // Ce que le modèle ne donnait pas pour la liste unique : club, nation, JIFF, blessure, note estimée (même calcul que les
- // Prêts, seulement pour un joueur jamais observé d'un autre club ou libre), suivi. Lignes compactes ; rien n'est écrit.
+ // Ce que le modèle ne donnait pas pour la liste unique : club, nation, JIFF, blessure, suivi. Lignes compactes ; rien
+ // n'est écrit. Aucune note (décision de Léo, 17/12/2026) : un joueur jamais observé n'en a pas, celle d'un observé est
+ // l'estimation du staff que le modèle donne déjà (fourchette de la connaissance, comme sur sa fiche).
  function baseJoueurs(){
   const s=typeof S==='undefined'?null:S;if(!s)return null;
-  const ecart=prets()?.ecartRecruteur(s)??0,J=domaine('jiff'),stades=typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map();
+  const J=domaine('jiff'),stades=typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map();
   const ligues={};for(const [k,l] of Object.entries(s.worldMode?.leagues||{}))for(const id of l.members||[])ligues[id]=k;
   const lignes=[],vus=new Set(),nations=new Set(),clubs={};
   const ligne=(p,club)=>{
    if(!p||vus.has(p.id))return;vus.add(p.id);
    const n=nation(p),st=stades.get(p.id),nous=!!club&&club.id===s.club;nations.add(n);
-   lignes.push([p.id,club?club.id:null,n,J?.isJiff(s,p)?1:0,Number(p.injury)>0?Math.round(Number(p.injury)):0,nous||st?null:estimer(s,p,ecart),nous||st==='deep'?2:st?1:0]);
+   lignes.push([p.id,club?club.id:null,n,J?.isJiff(s,p)?1:0,Number(p.injury)>0?Math.round(Number(p.injury)):0,nous||st==='deep'?2:st?1:0]);
   };
   for(const c of s.clubs){clubs[c.id]={nom:c.name,championnat:ligues[c.id]??''};for(const p of c.players)ligne(p,c);}
   for(const p of typeof managerPool==='function'?managerPool():[])ligne(p,null);
   const noms=typeof nativeFacts!=='undefined'?nativeFacts.nations:{};
   const championnats={};for(const k of Object.keys(s.worldMode?.leagues||{}))championnats[k]=typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.leagueName==='function'?CDWorldCareer.leagueName(k):k;
-  return {colonnes:['id','club','nation','jiff','blesse','noteEstimee','suivi'],lignes,clubs,championnats,nations:Object.fromEntries([...nations].filter(Boolean).sort().map(k=>[k,noms[k]?.[0]??k]))};
+  return {colonnes:['id','club','nation','jiff','blesse','suivi'],lignes,clubs,championnats,nations:Object.fromEntries([...nations].filter(Boolean).sort().map(k=>[k,noms[k]?.[0]??k]))};
  }
  // --- Projection -----------------------------------------------------------------------------------------------------
  function decoder(s){
