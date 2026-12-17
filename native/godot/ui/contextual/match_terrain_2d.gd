@@ -88,6 +88,9 @@ var _file: Array = []
 var _courant: Dictionary = {}
 var _t := 0.0
 var _duree := 1.0
+## Minute que le terrain joue et nombre de ses faits déjà finis (secondes de l'horloge).
+var _minute := ""
+var _minute_faits := 0
 var _temps := 0.0
 var _trace: Array[Vector2] = []
 var _regroupement: Array = []
@@ -213,6 +216,13 @@ func horloge_montree() -> String:
 	var item: Dictionary = _courant if not _courant.is_empty() else joue
 	return str(item.get("horloge", ""))
 
+## Part déjà jouée de la minute montrée (0 à 1) : les secondes avancent avec le terrain quand il a du retard.
+func part_minute() -> float:
+	var reste := _file.filter(func(f: Dictionary): return str(f.get("horloge", "")) == _minute).size()
+	var en_cours := 0.0 if _courant.is_empty() else clampf(_t, 0.0, 1.0)
+	var total := _minute_faits + reste + (0 if _courant.is_empty() else 1)
+	return (_minute_faits + en_cours) / float(maxi(1, total))
+
 func file_attente() -> int:
 	return _file.size() + (0 if _courant.is_empty() else 1)
 
@@ -292,6 +302,9 @@ func avancer(delta: float) -> void:
 func _commencer(item: Dictionary) -> void:
 	_courant = item
 	_t = 0.0
+	if str(item.get("horloge", "")) != _minute:
+		_minute = str(item.get("horloge", ""))
+		_minute_faits = 0
 	var kind := str(item.get("kind", ""))
 	# Durée : celle du fait, raccourcie quand d'autres faits de la même minute attendent,
 	# pour que le terrain suive l'horloge accélérée sans se laisser distancer.
@@ -324,6 +337,7 @@ func _finir() -> void:
 	var item := _courant
 	_transition(1.0)
 	_courant = {}
+	_minute_faits += 1
 	joue_i = int(item.get("i", joue_i))
 	joue = item
 	var kind := str(item.get("kind", ""))
