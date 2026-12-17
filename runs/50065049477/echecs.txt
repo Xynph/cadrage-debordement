@@ -1,0 +1,3 @@
+== suites (1) (code 1)
+SCRIPT ERROR: Cannot call method 'get' on a previously freed instance.
+::error file=tests/godot-match-pause-barre.cjs::Godot : ECHEC (1), durée 620 s, limite 1200s

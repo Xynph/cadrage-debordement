@@ -1,0 +1,188 @@
+::group::tests/godot-match-pause-barre.cjs
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+MATCH_PAUSE_BARRE dbg 65540 jouer minute=1
+MATCH_PAUSE_BARRE dbg 67073 jouer minute=2
+MATCH_PAUSE_BARRE dbg 68087 jouer minute=3
+MATCH_PAUSE_BARRE dbg 69457 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=4 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 70058 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=4 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 70619 pret v2d=true pause=false arret=0 attendu=carton-10 menu=false waiting=true fen=false minute=5 brk=false fin=false retard=5
+MATCH_PAUSE_BARRE dbg 71310 pret v2d=true pause=true arret=carton-10 attendu= menu=false waiting=false fen=false minute=5 brk=false fin=false retard=3
+MATCH_PAUSE_BARRE dbg 73467 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=5 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 76072 check true Échap : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 76073 check true Échap n'ouvre pas le menu de la carrière
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : sept boutons dans l'ordre ["MatchMenuReprendre", "MatchMenuEquipe", "MatchMenuConsignes", "MatchMenuCris", "MatchMenuVitesse", "MatchMenuReglages", "MatchMenuQuitter"]
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : « PAUSE » en titre
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : minute et période sous « PAUSE » (6’ · 1re mi-temps · 0 – 0)
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : « ? » des raccourcis
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : fond anthracite satiné des fenêtres du match
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : Reprendre doré
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : Quitter en rouge
+MATCH_PAUSE_BARRE dbg 76073 check true 1920 : Quitter dit « ↺ coup d'envoi » (↺ coup d’envoi)
+MATCH_PAUSE_BARRE dbg 76074 check true 1920 : « MatchMenuReprendre » a son icône
+MATCH_PAUSE_BARRE dbg 76074 check true 1920 : « MatchMenuEquipe » a son icône
+MATCH_PAUSE_BARRE dbg 76074 check true 1920 : « MatchMenuConsignes » a son icône
+MATCH_PAUSE_BARRE dbg 76074 check true 1920 : « MatchMenuCris » a son icône
+MATCH_PAUSE_BARRE dbg 76074 check true 1920 : « MatchMenuVitesse » a son icône
+MATCH_PAUSE_BARRE dbg 76074 check true 1920 : « MatchMenuReglages » a son icône
+MATCH_PAUSE_BARRE dbg 76075 check true 1920 : « MatchMenuQuitter » a son icône
+MATCH_PAUSE_BARRE dbg 76075 check true 1920 : ◂ ▸ sous Vitesse
+MATCH_PAUSE_BARRE dbg 76075 check true focus sur Reprendre
+MATCH_PAUSE_BARRE dbg 78280 check true Espace referme la barre et le match repart
+MATCH_PAUSE_BARRE dbg 78281 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=7 brk=false fin=false retard=2
+MATCH_PAUSE_BARRE dbg 78825 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=7 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 81614 check true Échap 2 : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 83969 check true Échap referme la barre et le match repart
+MATCH_PAUSE_BARRE dbg 83970 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=9 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 84479 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=9 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 87165 check true Reprendre : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 87524 check true « MatchMenuReprendre » cliquable (visible true, grisé false, zone [P: (374.0, 902.0), S: (200.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 89575 check true Reprendre : barre fermée, le match repart
+MATCH_PAUSE_BARRE dbg 89577 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=11 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 90288 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=11 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 92962 check true Clic à côté : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 93796 check true clic à côté de la barre : fermée, le match repart
+MATCH_PAUSE_BARRE dbg 93797 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=12 brk=false fin=false retard=3
+MATCH_PAUSE_BARRE dbg 94347 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=12 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 97007 check true T : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 100539 check true T depuis la barre : fenêtre Équipe, match en pause
+MATCH_PAUSE_BARRE dbg 102023 check true Échap ferme la fenêtre Équipe
+MATCH_PAUSE_BARRE dbg 102023 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=13 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 103629 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=14 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 104756 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=15 brk=false fin=false retard=3
+MATCH_PAUSE_BARRE dbg 105310 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=15 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 105969 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=16 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 107101 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=17 brk=false fin=false retard=4
+MATCH_PAUSE_BARRE dbg 107777 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=17 brk=false fin=false retard=2
+MATCH_PAUSE_BARRE dbg 110530 check true Équipe : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 110888 check true « MatchMenuEquipe » cliquable (visible true, grisé false, zone [P: (586.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 112433 check true clic Équipe : fenêtre Équipe, match en pause
+MATCH_PAUSE_BARRE dbg 113833 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=18 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 114407 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=18 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 116962 check true Consignes : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 117322 check true « MatchMenuConsignes » cliquable (visible true, grisé false, zone [P: (748.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 118488 check true clic Consignes : fenêtre des consignes, match en pause
+MATCH_PAUSE_BARRE dbg 119862 check true Échap ferme les consignes
+MATCH_PAUSE_BARRE dbg 119862 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=19 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 123100 check true Cris : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 123100 check true Cris actif dans l'écran 2D
+MATCH_PAUSE_BARRE dbg 123479 check true « MatchMenuCris » cliquable (visible true, grisé false, zone [P: (910.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 124378 check true clic Cris : menu des cris ouvert, match en pause
+MATCH_PAUSE_BARRE dbg 125406 check true Échap ferme le menu des cris
+MATCH_PAUSE_BARRE dbg 125406 pret v2d=true pause=true arret=0 attendu= menu=false waiting=false fen=false minute=20 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 127557 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=20 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 128313 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=21 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 131078 check true Vitesse : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 135978 check true → quatre fois : focus sur Vitesse (MatchMenuVitesse:<Button#1501711837104>)
+MATCH_PAUSE_BARRE dbg 137200 check true ← : retour sur Cris
+MATCH_PAUSE_BARRE dbg 139650 check true ↑ sur Vitesse : plus rapide (eclair → lente)
+MATCH_PAUSE_BARRE dbg 140906 check true ↓ sur Vitesse : plus lent (eclair)
+MATCH_PAUSE_BARRE dbg 140906 check true les flèches ne ferment pas la barre
+MATCH_PAUSE_BARRE dbg 141268 check true « MatchMenuVitesse » cliquable (visible true, grisé false, zone [P: (1072.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 142271 check true clic Vitesse : un cran (eclair → lente)
+MATCH_PAUSE_BARRE dbg 142271 check true Vitesse affichée : Posée
+MATCH_PAUSE_BARRE dbg 142633 check true « MatchMenuVitesseMoins » cliquable (visible true, grisé false, zone [P: (1106.0, 991.0), S: (22.0, 22.0)])
+MATCH_PAUSE_BARRE dbg 143735 check true ◂ ralentit (eclair)
+MATCH_PAUSE_BARRE dbg 144097 check true « MatchMenuVitessePlus » cliquable (visible true, grisé false, zone [P: (1164.0, 991.0), S: (22.0, 22.0)])
+MATCH_PAUSE_BARRE dbg 145089 check true ▸ accélère (lente)
+MATCH_PAUSE_BARRE dbg 145468 check true « MatchMenuVitesseMoins » cliquable (visible true, grisé false, zone [P: (1106.0, 991.0), S: (22.0, 22.0)])
+MATCH_PAUSE_BARRE dbg 146459 check true Vitesse ne ferme pas la barre
+MATCH_PAUSE_BARRE dbg 146820 check true « MatchMenuReglages » cliquable (visible true, grisé false, zone [P: (1234.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 149126 check true Réglages : fenêtre des réglages
+MATCH_PAUSE_BARRE dbg 151789 check true Échap dans les réglages : retour à la barre
+MATCH_PAUSE_BARRE dbg 152387 check true « MatchMenuQuitter » cliquable (visible true, grisé false, zone [P: (1396.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 153379 check true Quitter : un premier clic prévient, le jeu reste ouvert
+MATCH_PAUSE_BARRE dbg 155940 check true Échap après Quitter armé : la barre se ferme, le match repart
+MATCH_PAUSE_BARRE dbg 155941 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=23 brk=false fin=false retard=2
+MATCH_PAUSE_BARRE dbg 156543 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=23 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 158702 check true Confier la fin : Confirmer et Annuler dans la barre ["MatchMenuConfirmer", "MatchMenuAnnuler"]
+MATCH_PAUSE_BARRE dbg 159879 check true T ne quitte pas la confirmation
+MATCH_PAUSE_BARRE dbg 160228 check true « MatchMenuAnnuler » cliquable (visible true, grisé false, zone [P: (991.0, 902.0), S: (150.0, 128.0)])
+MATCH_PAUSE_BARRE dbg 162888 check true Annuler : rien n'est confié, le match repart
+MATCH_PAUSE_BARRE dbg 162888 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=25 brk=false fin=false retard=2
+MATCH_PAUSE_BARRE dbg 163438 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=25 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 171229 pret v2d=true pause=false arret=0 attendu= menu=false waiting=false fen=false minute=31 brk=false fin=false retard=2
+MATCH_PAUSE_BARRE dbg 172078 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=31 brk=false fin=false retard=1
+MATCH_PAUSE_BARRE dbg 173119 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=32 brk=false fin=false retard=4
+MATCH_PAUSE_BARRE dbg 177048 check true 2560 : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 178908 check true 2560 : sept boutons dans l'ordre ["MatchMenuReprendre", "MatchMenuEquipe", "MatchMenuConsignes", "MatchMenuCris", "MatchMenuVitesse", "MatchMenuReglages", "MatchMenuQuitter"]
+MATCH_PAUSE_BARRE dbg 178908 check true 2560 : « PAUSE » en titre
+MATCH_PAUSE_BARRE dbg 178908 check true 2560 : minute et période sous « PAUSE » (32’ · 1re mi-temps · 7 – 7)
+MATCH_PAUSE_BARRE dbg 178908 check true 2560 : « ? » des raccourcis
+MATCH_PAUSE_BARRE dbg 178908 check true 2560 : fond anthracite satiné des fenêtres du match
+MATCH_PAUSE_BARRE dbg 178909 check true 2560 : Reprendre doré
+MATCH_PAUSE_BARRE dbg 178909 check true 2560 : Quitter en rouge
+MATCH_PAUSE_BARRE dbg 178909 check true 2560 : Quitter dit « ↺ coup d'envoi » (↺ coup d’envoi)
+MATCH_PAUSE_BARRE dbg 178910 check true 2560 : « MatchMenuReprendre » a son icône
+MATCH_PAUSE_BARRE dbg 178910 check true 2560 : « MatchMenuEquipe » a son icône
+MATCH_PAUSE_BARRE dbg 178910 check true 2560 : « MatchMenuConsignes » a son icône
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : « MatchMenuCris » a son icône
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : « MatchMenuVitesse » a son icône
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : « MatchMenuReglages » a son icône
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : « MatchMenuQuitter » a son icône
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : ◂ ▸ sous Vitesse
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : barre [P: (480.0, 1183.0), S: (1601.0, 209.0)] dans l'écran [P: (0.0, 0.0), S: (2560.0, 1440.0)]
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : barre en bas de l'écran ([P: (480.0, 1183.0), S: (1601.0, 209.0)])
+MATCH_PAUSE_BARRE dbg 178911 check true 2560 : barre centrée
+MATCH_PAUSE_BARRE dbg 178912 check true 2560 : « PAUSE » dans l'écran, au-dessus de la barre ([P: (1075.0, 472.0), S: (411.0, 265.0)] / [P: (480.0, 1183.0), S: (1601.0, 209.0)])
+MATCH_PAUSE_BARRE dbg 178912 check true 2560 : « PAUSE » sous le bandeau du score
+MATCH_PAUSE_BARRE dbg 178913 check true 2560 : rien de coupé []
+MATCH_PAUSE_BARRE dbg 181278 check true 2560 : Échap ferme la barre
+MATCH_PAUSE_BARRE dbg 181278 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=33 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 182201 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=34 brk=false fin=false retard=4
+MATCH_PAUSE_BARRE dbg 188119 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=38 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 190924 check true 1920 : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 192163 check true 1920 : sept boutons dans l'ordre ["MatchMenuReprendre", "MatchMenuEquipe", "MatchMenuConsignes", "MatchMenuCris", "MatchMenuVitesse", "MatchMenuReglages", "MatchMenuQuitter"]
+MATCH_PAUSE_BARRE dbg 192163 check true 1920 : « PAUSE » en titre
+MATCH_PAUSE_BARRE dbg 192163 check true 1920 : minute et période sous « PAUSE » (39’ · 1re mi-temps · 7 – 7)
+MATCH_PAUSE_BARRE dbg 192163 check true 1920 : « ? » des raccourcis
+MATCH_PAUSE_BARRE dbg 192163 check true 1920 : fond anthracite satiné des fenêtres du match
+MATCH_PAUSE_BARRE dbg 192163 check true 1920 : Reprendre doré
+MATCH_PAUSE_BARRE dbg 192164 check true 1920 : Quitter en rouge
+MATCH_PAUSE_BARRE dbg 192164 check true 1920 : Quitter dit « ↺ coup d'envoi » (↺ coup d’envoi)
+MATCH_PAUSE_BARRE dbg 192164 check true 1920 : « MatchMenuReprendre » a son icône
+MATCH_PAUSE_BARRE dbg 192164 check true 1920 : « MatchMenuEquipe » a son icône
+MATCH_PAUSE_BARRE dbg 192165 check true 1920 : « MatchMenuConsignes » a son icône
+MATCH_PAUSE_BARRE dbg 192165 check true 1920 : « MatchMenuCris » a son icône
+MATCH_PAUSE_BARRE dbg 192165 check true 1920 : « MatchMenuVitesse » a son icône
+MATCH_PAUSE_BARRE dbg 192165 check true 1920 : « MatchMenuReglages » a son icône
+MATCH_PAUSE_BARRE dbg 192165 check true 1920 : « MatchMenuQuitter » a son icône
+MATCH_PAUSE_BARRE dbg 192166 check true 1920 : ◂ ▸ sous Vitesse
+MATCH_PAUSE_BARRE dbg 192166 check true 1920 : barre [P: (360.0, 888.0), S: (1200.0, 156.0)] dans l'écran [P: (0.0, 0.0), S: (1920.0, 1080.0)]
+MATCH_PAUSE_BARRE dbg 192166 check true 1920 : barre en bas de l'écran ([P: (360.0, 888.0), S: (1200.0, 156.0)])
+MATCH_PAUSE_BARRE dbg 192166 check true 1920 : barre centrée
+MATCH_PAUSE_BARRE dbg 192166 check true 1920 : « PAUSE » dans l'écran, au-dessus de la barre ([P: (806.0, 353.0), S: (309.0, 201.0)] / [P: (360.0, 888.0), S: (1200.0, 156.0)])
+MATCH_PAUSE_BARRE dbg 192166 check true 1920 : « PAUSE » sous le bandeau du score
+MATCH_PAUSE_BARRE dbg 192167 check true 1920 : rien de coupé []
+MATCH_PAUSE_BARRE dbg 193657 check true 1920 : Échap ferme la barre
+MATCH_PAUSE_BARRE dbg 193658 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=39 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 195345 pret v2d=true pause=true arret=0 attendu= menu=false waiting=false fen=false minute=40 brk=true fin=false retard=1
+MATCH_PAUSE_BARRE dbg 201300 pret v2d=true pause=false arret=0 attendu= menu=false waiting=true fen=false minute=43 brk=false fin=false retard=0
+MATCH_PAUSE_BARRE dbg 203499 check true 1280 : Échap ouvre la barre de pause, match en pause (menu true, pause true)
+MATCH_PAUSE_BARRE dbg 204238 check true 1280 : sept boutons dans l'ordre ["MatchMenuReprendre", "MatchMenuEquipe", "MatchMenuConsignes", "MatchMenuCris", "MatchMenuVitesse", "MatchMenuReglages", "MatchMenuQuitter"]
+MATCH_PAUSE_BARRE dbg 204238 check true 1280 : « PAUSE » en titre
+MATCH_PAUSE_BARRE dbg 204238 check true 1280 : minute et période sous « PAUSE » (44’ · 2e mi-temps · 7 – 12)
+MATCH_PAUSE_BARRE dbg 204238 check true 1280 : « ? » des raccourcis
+MATCH_PAUSE_BARRE dbg 204238 check true 1280 : fond anthracite satiné des fenêtres du match
+MATCH_PAUSE_BARRE dbg 204238 check true 1280 : Reprendre doré
+MATCH_PAUSE_BARRE dbg 204239 check true 1280 : Quitter en rouge
+MATCH_PAUSE_BARRE dbg 204239 check true 1280 : Quitter dit « ↺ coup d'envoi » (↺ coup d’envoi)
+MATCH_PAUSE_BARRE dbg 204239 check true 1280 : « MatchMenuReprendre » a son icône
+MATCH_PAUSE_BARRE dbg 204239 check true 1280 : « MatchMenuEquipe » a son icône
+MATCH_PAUSE_BARRE dbg 204239 check true 1280 : « MatchMenuConsignes » a son icône
+MATCH_PAUSE_BARRE dbg 204239 check true 1280 : « MatchMenuCris » a son icône
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : « MatchMenuVitesse » a son icône
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : « MatchMenuReglages » a son icône
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : « MatchMenuQuitter » a son icône
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : ◂ ▸ sous Vitesse
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : barre [P: (241.0, 593.0), S: (799.0, 103.0)] dans l'écran [P: (0.0, 0.0), S: (1280.0, 720.0)]
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : barre en bas de l'écran ([P: (241.0, 593.0), S: (799.0, 103.0)])
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : barre centrée
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : « PAUSE » dans l'écran, au-dessus de la barre ([P: (537.0, 233.0), S: (207.0, 138.0)] / [P: (241.0, 593.0), S: (799.0, 103.0)])
+MATCH_PAUSE_BARRE dbg 204240 check true 1280 : « PAUSE » sous le bandeau du score
+MATCH_PAUSE_BARRE dbg 204241 check true 1280 : rien de coupé []
+SCRIPT ERROR: Cannot call method 'get' on a previously freed instance.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-pause-barre.gd:379)
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=1370.18 system_s=46.42 wall_s=619.82 cpu_pct=228% max_rss_kb=2846532
+::error file=tests/godot-match-pause-barre.cjs::Godot : ECHEC (1), durée 620 s, limite 1200s
+::endgroup::
