@@ -26,6 +26,7 @@ func scenario() -> void:
 		var trouve: Array = fiches.filter(func(p: Dictionary): return str(p.id) == id)
 		check(not trouve.is_empty() and int(trouve[0].age) <= 21, "21 ans au plus · " + id)
 	lisible("Meilleur XV")
+	sans_chevauchement(["XVPoste_*", "XVEspoir_*", "XVSansEspoir_*", "XVNumero_*"], "Meilleur XV")
 	await capture("3-meilleur-xv")
 	await click_id("XVPoste_10")
 	check(node("MeilleurXVTerrain") == null, "Un clic sur un joueur ouvre sa fiche")

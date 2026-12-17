@@ -124,6 +124,8 @@ func _build() -> void:
 	_table()
 	tiles = Control.new()
 	tiles.name = "RecruitmentBudgetTiles"
+	# Couvre le haut de la page : les tuiles sont cliquables, pas le fond (les onglets sont dessous).
+	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tiles)
 	D.place(tiles, Rect2(0, 0, WIDTH, 120))
 	cost = Control.new()

@@ -85,6 +85,7 @@ func _dessiner() -> void:
 	D.place(champ, Rect2(0, 96, 520, maxf(64, C.reach(40))))
 	_liste = _bloc("BaseListe")
 	_barre = _bloc("BaseBarre")
+	_acces()
 	_pied()
 	_volet = _bloc("BaseVolet")
 	_actualiser()
@@ -145,7 +146,7 @@ static func _milliers(n: int) -> String:
 
 func _dessiner_table() -> void:
 	_vider(_liste)
-	var zone := Rect2(0, 176, LARGEUR, bas - 176 - 180)
+	var zone := Rect2(0, 250, LARGEUR, bas - 250 - 180)
 	D.rect(_liste, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU).name = "BaseTableau"
 	var tri := str(_etat().get("base_tri", "niveau"))
 	var croissant := bool(_etat().get("base_croissant", false))
@@ -243,6 +244,54 @@ func _ouvrir(id: String, notre: bool) -> void:
 	if notre: Plan.ouvrir_nom(app, id, false)
 	else: load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
 
+# ---------------------------------------------------------------- accès d'avant, à un clic
+
+## Les accès de l'ancien tableau (offres reçues, marché entre clubs, mission, relève, fins de contrat, comparateur) et la vue
+## détaillée : une rangée de pastilles sous la barre de recherche. Le nombre à traiter est en orange.
+func _acces() -> void:
+	var kit: Script = load("res://ui/immersive08/transfert_kit.gd")
+	var offres := (load("res://ui/player_sales_view.gd").sales(app.model).get("offers", []) as Array).size()
+	var fins: int = (app.model.get("decisions", {}).get("recruitment", {}).get("expiring", []) as Array).size()
+	var releve: int = (load("res://ui/immersive08/recruitment_releve.gd").donnees(app).get("candidates", []) as Array).size()
+	var entrees: Array = [
+		["BaseOffres", "Offres reçues" + ("  %d" % offres if offres > 0 else ""), offres > 0, func(): kit.ouvrir_liste(app, "vente")],
+		["BaseMarcheClubs", "Marché entre clubs", false, func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub")],
+		["BaseMission", "Mission", false, func(): PlanPage.ouvrir_recherche(app, 0, "")],
+		["BaseReleve", "Relève  %d" % releve, false, _vers_releve],
+	]
+	if fins > 0: entrees.append(["BaseFins", "Fins  %d" % fins, true, _vers_fins])
+	entrees.append(["BaseComparer", "Comparer", false, func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)])
+	var x := 0.0
+	for entree: Array in entrees:
+		var libelle := str(entree[1])
+		var large := B.largeur(libelle, 24) + 46.0
+		B.pilule(self, Rect2(x, 178, large, 52), libelle, str(entree[0]), entree[3], false, 24, Charte.PANNEAU, B.ORANGE if bool(entree[2]) else Charte.IVOIRE, Charte.FILET)
+		x += large + 10.0
+	var vue := "Vue détaillée"
+	var large_vue := B.largeur(vue, 24) + 46.0
+	B.pilule(self, Rect2(LARGEUR - large_vue, 178, large_vue, 52), vue, "BaseVueDetaillee", func(): Onglets.aller(app, 1, "MarketSearch"), false, 24, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
+
+func _vers_releve() -> void:
+	var etat := _etat()
+	etat.source = "releve"
+	etat.position = "Tous"
+	etat.position_libre = true
+	etat.immersive_tab = 1
+	etat.followed = false
+	etat.navigation_id = ""
+	etat.page = 0
+	etat.scroll = 0
+	etat.focus = "OpenRegenScouting"
+	app._render(false)
+
+func _vers_fins() -> void:
+	var lecture: Dictionary = app.management_ui.roster
+	lecture.immersive_tab = 2
+	lecture.sort = "Échéance"
+	lecture.descending = false
+	app.roster_sort = "Échéance"
+	app._navigate("Effectif")
+
 # ---------------------------------------------------------------- panneaux du bas
 
 func _carte(zone: Rect2, titre: String, nom: String) -> Control:
@@ -263,7 +312,6 @@ func _pied() -> void:
 	var clubs: Dictionary = app.model.get("clubLife", {}).get("interclubMarket", {}).get("window", {})
 	if not clubs.is_empty():
 		B.texte(marche, 30, 138, "Autres clubs  " + ("ouvert" if clubs.get("open", false) else "arrivée au %s" % clubs.get("reopensLabel", "—")), 27, Charte.IVOIRE, 700, 480)
-	B.pilule(marche, Rect2(500, 58, 196, 60), "Vue détaillée", "BaseVueDetaillee", func(): Onglets.aller(app, 1, "MarketSearch"), false, 25)
 
 	var budgets := _carte(Rect2(736, y, 620, 166), "Budgets", "BaseBudgets")
 	var budget := Budget.data(app.model)

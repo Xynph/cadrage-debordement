@@ -209,7 +209,7 @@ static func construire(page: Control, app: Control) -> void:
 static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
 	var toutes := recherches(app)
-	B.intertitre(page, 0, 130, "Mes recherches  %d / %d" % [actives(app), int(donnees(app).get("maxRecherches", 4))]).name = "RecherchesCompte"
+	B.intertitre(page, 0, 130, "En cours  %d / %d" % [actives(app), int(donnees(app).get("maxRecherches", 4))]).name = "RecherchesCompte"
 	var hauteur_nouvelle := 100.0
 	var defile := ScrollContainer.new()
 	defile.name = "RecherchesDefile"

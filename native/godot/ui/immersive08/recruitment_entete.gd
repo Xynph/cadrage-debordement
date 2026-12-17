@@ -18,6 +18,8 @@ func _vers_finances(onglet: String) -> void:
 func _header() -> void:
 	var titre := Kit.titre_page(self, 0, 44, "Recrutement", 38, 700)
 	titre.name = "RecruitmentTitle"
+	# Large étiquette : elle ne doit pas prendre les clics des onglets posés à sa droite.
+	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Calendrier du recrutement (calendrier-mutations.cjs, model.mutations) : période des joueurs sans club en pastille
 	# (icône + « Ouvert · 31 déc. ») ; la raison et la période des mutations restent dans l'infobulle.
 	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
@@ -220,7 +222,9 @@ func _tabs() -> void:
 		return
 	var y_onglets := 266.0
 	# Vues d'avant : un premier onglet ramène à la Base des joueurs (et à la rangée « Plan d'effectif… »).
-	var x := Onglets._onglet(self, 0.0, y_onglets, "MarketTabBase", "‹ Base", false, func(): Onglets.aller(self.app, Onglets.BASE, "MarketTabBase")) + 8.0
+	# Les onglets « façon FM » restent atteignables d'ici : en petit, à droite du titre.
+	Onglets.construire_compact(self, app, 38.0, 360.0)
+	var x := 0.0
 	for i in TABS.size():
 		var id := "MarketFollowed" if i == 2 else "MarketTab" + str(i)
 		var libelle: String = TABS[i]

@@ -24,6 +24,12 @@ const PLACES := {1: Vector2(.22, .08), 2: Vector2(.50, .08), 3: Vector2(.78, .08
 	6: Vector2(.14, .33), 8: Vector2(.50, .40), 7: Vector2(.86, .33), 9: Vector2(.32, .52), 10: Vector2(.66, .57),
 	11: Vector2(.10, .74), 12: Vector2(.37, .72), 13: Vector2(.63, .75), 14: Vector2(.90, .72), 15: Vector2(.50, .90)}
 
+## Meilleur XV : chaque maillot porte sa carte, son espoir dessous et son numéro au-dessus ; deux maillots proches en largeur
+## sont écartés d'au moins 0,19 de la hauteur utile (la plus petite, en 720p, laisse encore passer toute la pièce).
+const PLACES_XV := {1: Vector2(.22, .0), 2: Vector2(.50, .0), 3: Vector2(.78, .0), 4: Vector2(.36, .19), 5: Vector2(.64, .19),
+	6: Vector2(.10, .30), 8: Vector2(.50, .38), 7: Vector2(.90, .30), 9: Vector2(.30, .38), 10: Vector2(.66, .57),
+	11: Vector2(.10, .76), 12: Vector2(.37, .76), 13: Vector2(.63, .76), 14: Vector2(.90, .76), 15: Vector2(.50, .95)}
+
 # ---------------------------------------------------------------- données
 
 ## Hauteur utile de la page : sous 900 px de haut, le pied des raccourcis prend sa place, rien ne doit passer dessous.
@@ -241,13 +247,17 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 	chercher.add_theme_font_override("font", Charte.TITRE_GRAS)
 	chercher.add_theme_font_size_override("font_size", maxi(12, C.px(32)))
 	chercher.pressed.connect(func():
-		var Recherches: Script = load("res://ui/immersive08/recrutement_recherches_page.gd")
 		var maillot := int(app.management_ui.market.get("plan_numero", 12))
-		app.management_ui.market.recherche_brouillon = {"maillot": maillot, "depuis": "Depuis le plan d’effectif · %s" % Plan.POSTES[i].nom}
-		app.management_ui.market.recherche_fenetre = true
-		Onglets.aller(app, Onglets.RECHERCHES, "RechercheFermer"))
+		ouvrir_recherche(app, maillot, "Depuis le plan d’effectif · %s" % Plan.POSTES[i].nom))
 	panneau.add_child(chercher)
 	D.place(chercher, Rect2(30, zone.size.y - 96, zone.size.x - 60, 72))
+
+## Ouvre la fenêtre « Nouvelle recherche » sur l'onglet Recherches, le poste préchoisi (`maillot` > 0) et d'où l'on vient.
+static func ouvrir_recherche(app: Control, maillot: int, depuis: String) -> void:
+	var etat: Dictionary = app.management_ui.market
+	etat.recherche_brouillon = {"maillot": maillot, "depuis": depuis} if maillot > 0 else {}
+	etat.recherche_fenetre = true
+	Onglets.aller(app, Onglets.RECHERCHES, "RechercheFermer")
 
 # ---------------------------------------------------------------- Meilleur XV
 
@@ -295,8 +305,8 @@ static func construire_xv(page: Control, app: Control) -> void:
 	Notation.pastille(actuel, 222, 38, roundi(somme / nombre) if nombre > 0 else -1, 56, "MeilleurXVLettre")
 	var legende := D.rect(page, Rect2(LARGEUR - 420, bas - 92, 380, 68), Charte.PANNEAU, 34)
 	_texte(legende, 190, 45, "▲  Meilleur espoir", 28, VERT, 800, 360, HORIZONTAL_ALIGNMENT_CENTER)
-	for n: int in PLACES:
-		var v: Vector2 = PLACES[n]
+	for n: int in PLACES_XV:
+		var v: Vector2 = PLACES_XV[n]
 		var c := Vector2(150 + v.x * (LARGEUR - 300), zone.position.y + 90 + v.y * (zone.size.y - 186))
 		if not places.has(n): continue
 		var i := poste_de(n)
@@ -311,6 +321,7 @@ static func construire_xv(page: Control, app: Control) -> void:
 		_texte(carte, 108, 84, "%d ans" % int(p.get("age", 0)), 24, Charte.IVOIRE_2, 700, 100)
 		Notation.pastille(carte, 318 - 31, 54, indice_poste(app, item, i), 62, "XVNote_%d" % n)
 		var rond := D.rect(page, Rect2(bx - 14, c.y - 76, 46, 46), Charte.IVOIRE, 23)
+		rond.name = "XVNumero_%d" % n
 		_texte(rond, 23, 32, str(n), 27, Charte.PANNEAU, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
 		var sous := Rect2(bx + 24, c.y + 50, 312, 48)
 		if jeunes.has(n):
@@ -324,4 +335,5 @@ static func construire_xv(page: Control, app: Control) -> void:
 			Notation.pastille(pilule, 264, 24, indice_poste(app, j, i), 40)
 		else:
 			var vide := D.rect(page, sous, Color("0b1517", .92), 24)
+			vide.name = "XVSansEspoir_%d" % n
 			_texte(vide, 156, 32, "Aucun espoir", 24, Charte.IVOIRE_3, 700, 280, HORIZONTAL_ALIGNMENT_CENTER)

@@ -30,6 +30,8 @@ func scenario() -> void:
 	check(int(liste()[0].maillot) == 11, "Au poste choisi")
 	var statut := node("RechercheStatut_0") as Label
 	check(statut != null and statut.text.contains("Retour le"), "Date de retour affichée")
+	var compte := node("RecherchesCompte") as Label
+	check(compte != null and compte.text.to_lower().begins_with("en cours") and compte.text.contains("1 / 4"), "Le compteur ne compte que les recherches en cours (%s)" % (compte.text if compte != null else "absent"))
 	var jours := 0
 	while jours < 24 and (liste().is_empty() or str(liste()[0].statut) != "terminee"):
 		app._command("advance_day", {"fromDate": str(app.model.meta.calendarToday)})
@@ -39,6 +41,9 @@ func scenario() -> void:
 	app._navigate("Recrutement", false)
 	await wait_engine()
 	await click_id("MarketTabRecherches")
+	compte = node("RecherchesCompte") as Label
+	var carte := node("RechercheStatut_0") as Label
+	check(compte != null and compte.text.contains("0 / 4") and carte != null and carte.text.contains("Rapport reçu"), "Une carte « Rapport reçu » reste affichée sans compter dans « En cours 0 / 4 » (%s)" % (compte.text if compte != null else "absent"))
 	var resultats: Array = liste()[0].resultats
 	check(not resultats.is_empty(), "Des joueurs trouvés")
 	if resultats.is_empty(): return

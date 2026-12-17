@@ -99,6 +99,23 @@ func capture(nom: String) -> void:
 	if img != null:
 		check(img.save_png(captures.path_join("%s-%dx%d.png" % [nom, resolution.x, resolution.y])) == OK, "Image enregistrée · " + nom)
 
+## Aucune carte ni pastille de la liste ne recouvre une autre (un même maillot peut empiéter sur ses propres pièces) :
+## le nom de chaque contrôle finit par « _<maillot> ».
+func _maillot(nom: String) -> String:
+	return nom.get_slice("_", 1) if nom.contains("_") else nom
+
+func sans_chevauchement(motifs: Array, nom: String) -> void:
+	var pieces: Array = []
+	for motif: String in motifs:
+		for c: Control in nodes(motif): pieces.append([c.get_global_rect(), str(c.name)])
+	var gens: Array = []
+	for i in pieces.size():
+		for j in range(i + 1, pieces.size()):
+			if _maillot(str(pieces[i][1])) == _maillot(str(pieces[j][1])): continue
+			var commun: Rect2 = (pieces[i][0] as Rect2).intersection(pieces[j][0])
+			if commun.get_area() > 4.0: gens.append("%s / %s" % [pieces[i][1], pieces[j][1]])
+	check(not pieces.is_empty() and gens.is_empty(), "Aucun recouvrement entre les pièces · %s (%d pièces) %s" % [nom, pieces.size(), str(gens.slice(0, 6))])
+
 ## Lisibilité de la page affichée. `hors` : contrôles (défilants) dont on ne vérifie pas le bas.
 func lisible(nom: String) -> void:
 	var racine := page()
