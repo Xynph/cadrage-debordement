@@ -5,6 +5,8 @@ var app: Control
 var checks := 0
 var failures: Array[String] = []
 var output := OS.get_environment("CD_RETOUR_CLUB_OUTPUT")
+## Tranche (tests/godot-retour-club-1.cjs, -2.cjs) : « 1 » = écran Carrière en deux tailles, « 2 » = candidature, offre, prise de poste, acceptation ; vide = tout (captures en ligne).
+var tranche := OS.get_environment("CD_RETOUR_CLUB_TRANCHE")
 
 func _initialize() -> void: call_deferred("run")
 
@@ -55,18 +57,25 @@ func run() -> void:
 	var texte := FileAccess.get_file_as_string(OS.get_environment("CD_RETOUR_CLUB_SAVE"))
 	if not await command("import", {"text": texte}): return finish()
 	check(app.model.international.get("role") == "nation", "Sélectionneur seul")
-	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
-		root.size = size
-		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(size)
-		var tag := "%dx%d" % [size.x, size.y]
-		await voir_carriere(tag)
-		shot("postes-" + tag)
+	if tranche == "2":
+		# Même point de départ que derrière les vues de la tranche 1 : écran Carrière en 1280×720 (sans recapturer les vues).
+		root.size = Vector2i(1280, 720)
+		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(root.size)
+		await voir_carriere("1280x720 · préparation")
+	else:
+		for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			root.size = size
+			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(size)
+			var tag := "%dx%d" % [size.x, size.y]
+			await voir_carriere(tag)
+			shot("postes-" + tag)
 	var data: Dictionary = app.model.clubLife.managerCareer
 	check(bool(data.get("window")) and (data.get("opportunities", []) as Array).size() > 0, "Des postes de club sont ouverts")
 	var cible := -1
 	for o: Dictionary in data.get("opportunities", []):
 		if bool(o.get("accepted")): cible = int(o.clubId); break
 	check(cible >= 0, "Un club accepte ce manager")
+	if tranche == "1": return finish()
 	if cible >= 0 and await command("manager_career_apply", {"context": data.context, "clubId": cible}):
 		var offre := ""
 		for a: Dictionary in app.model.clubLife.managerCareer.get("applications", []):
