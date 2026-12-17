@@ -287,8 +287,11 @@ static func _groupe(parent: Control, page: Control, app: Control, zone: Rect2) -
 		var icone := C.icon(m[3], 24, m[2])
 		parent.add_child(icone)
 		D.place(icone, Rect2(ligne.position.x, y + 13, 24, 24))
-		D.text(parent, ligne.position.x + 34, y + 33, m[1], 20, Charte.IVOIRE, 700, 130)
-		var rail := Rect2(ligne.position.x + 160, y + 20, zone.size.x - 160 - 62, 10)
+		# Largeur du libellé : celle du texte à sa taille réelle à l'écran (plancher de 11 px en 720p), jamais coupé.
+		var texte_px := C.font(700).get_string_size(str(m[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density
+		var debut_rail := maxf(160.0, 34.0 + texte_px + 14.0)
+		D.text(parent, ligne.position.x + 34, y + 33, m[1], 20, Charte.IVOIRE, 700, debut_rail - 34.0 - 4.0)
+		var rail := Rect2(ligne.position.x + debut_rail, y + 20, zone.size.x - debut_rail - 62, 10)
 		D.rect(parent, rail, Charte.PANNEAU_3, 5)
 		if v != null:
 			D.rect(parent, Rect2(rail.position, Vector2(maxf(10.0, rail.size.x * clampf(float(v) / 100.0, 0, 1)), rail.size.y)), m[2], 5)
