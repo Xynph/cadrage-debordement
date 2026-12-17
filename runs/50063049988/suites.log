@@ -1,0 +1,3 @@
+::group::tests/godot-match-pause-barre.cjs
+::error file=tests/godot-match-pause-barre.cjs::Godot : ECHEC (124), durée 1200 s, limite 1200s
+::endgroup::
