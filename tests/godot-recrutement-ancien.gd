@@ -42,6 +42,10 @@ func scenario() -> void:
 		var b := node(onglet)
 		check(b != null and b.is_visible_in_tree(), "Onglet sur l'ancien écran · " + onglet)
 	sans_chevauchement(["MarketTabBase", "MarketTabPlan", "MarketTabXV", "MarketTabRecherches"], "Onglets de l'ancien écran")
+	# Jamais observé : « — » au Niveau et au Potentiel, plus de « ? » (décision de Léo, 17/12/2026).
+	var points := page().find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text == "?")
+	var tirets := page().find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text == "—")
+	check(points.is_empty() and tirets.size() >= 4, "Ancien écran : « — » et aucun « ? » (%d « ? », %d « — »)" % [points.size(), tirets.size()])
 	await capture("5-ancien-ecran")
 	await click_id("MarketTabPlan")
 	check(node("PlanEffectifTerrain") != null, "Plan d'effectif depuis l'ancien écran")
