@@ -27,8 +27,11 @@ fs.mkdirSync(dossier, {recursive: true});
     assert.strictEqual(jeu.call('export').meta.exportText, avant, 'lire la fiche adverse ne change pas la partie');
   } finally { jeu.fermer?.(); }
 }
+// Horloge « Posée » (3 s par minute) : depuis #1906 le 2D ne retient plus de faits pour un temps fort qui ne vient pas, donc le match joue à la
+// vraie cadence de l'horloge ; en « Éclair » (0,25 s par minute) il finissait en ~20 s de jeu, avant la fin de cet essai sur un runner lent
+// (rendu logiciel), et chaque attente de « match en cours » courait jusqu'à son délai (1200 s au total).
 const env = {...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(directory, 'jeu', 'PrototypeGodot'),
-  CD_CAPTURES_STATS: dossier, CD_STATS_CARRIERES: directory, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'eclair', CD_MATCH_TEMPS_FORTS_VITESSE: '8', CD_MATCH_TEMPS_FORTS_NIVEAU: 'aucun', CD_GODOT_SEED: '3'};
+  CD_CAPTURES_STATS: dossier, CD_STATS_CARRIERES: directory, CD_MATCH_TEMPS_FORTS: '1', CD_MATCH_TEMPS_FORTS_HORLOGE: 'lente', CD_MATCH_TEMPS_FORTS_VITESSE: '8', CD_MATCH_TEMPS_FORTS_NIVEAU: 'aucun', CD_GODOT_SEED: '3'};
 for (const name of ['CD_MATCH_GESTES', 'CD_MATCH_CHOREGRAPHE', 'CD_MATCH_TEMPS_FORTS_ENTRACTE', 'CD_MATCH_SORTIE', 'CD_VARIANTE_VISUELLE']) delete env[name];
 const result = spawnSync(godot, ['--audio-driver', 'Dummy', '--max-fps', '60', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-match-stats-direct.gd')],
   {env, encoding: 'utf8', windowsHide: true, timeout: 1500000});
