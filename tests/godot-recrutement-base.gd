@@ -87,8 +87,9 @@ func scenario() -> void:
 		check(node(id) != null, "Filtre présent · " + id)
 	await click_id("BaseFiltrePoste_8")
 	check(trouves().size() < attendu and trouves().all(func(e: Dictionary): return e.pos == "Ailier"), "Poste : seuls les ailiers")
-	await click_id("BaseFiltreNiveau_10")
-	check(trouves().all(func(e: Dictionary): return int(e.niveau) >= 10), "Niveau : B au moins")
+	await click_id("BaseFiltreNiveau_7")
+	# C au moins (B au moins avant le 17/12 : sans les estimations des jamais observés, la liste des ailiers était vide).
+	check(not trouves().is_empty() and trouves().all(func(e: Dictionary): return int(e.niveau) >= 7), "Niveau : C au moins, jamais observés exclus")
 	check((node("BaseFiltres") as Button).text.ends_with("2"), "Le bouton compte les filtres actifs")
 	lisible("Base des joueurs, filtres")
 	await capture("1-base-joueurs-filtres")
