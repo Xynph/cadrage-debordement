@@ -298,6 +298,14 @@ jobs:
             > "$RUNNER_TEMP/godot-import.log" 2>&1 || { tail -50 "$RUNNER_TEMP/godot-import.log"; exit 1; }
           tail -5 "$RUNNER_TEMP/godot-import.log"
           echo "Import Godot : $((SECONDS-start)) s"
+      # Fin de la saison du club des tests/godot-retour-club-*.cjs : même cache que le lot « Suites » qui l'héberge (clé = générateur
+      # seulement, voir tests/helpers/fin-de-saison-retour-club.cjs). Restauré seulement, jamais généré ici : absent, chaque tranche
+      # rejoue la saison (~8 min) comme avant, sans rien relâcher.
+      - name: Cache de la fin de saison du retour en club
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/retour-club
+          key: retour-club-fin-de-saison-${{ hashFiles('scripts/generer-sauvegardes-retour-club.cjs', 'tests/helpers/fin-de-saison-retour-club.cjs') }}
       - name: Suites Godot (SDK obligatoire, xvfb, rendu logiciel)
         shell: bash
         # Délai d'étape (échec) plus court que celui du job (annulation) : un
@@ -309,6 +317,7 @@ jobs:
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
+          CD_RETOUR_CLUB_DIR: ${{ runner.temp }}/retour-club
         run: |
           set -euo pipefail
           node ci/shard-tests.cjs "$SHARD" godot 10 > "$RUNNER_TEMP/godot-suites.txt"

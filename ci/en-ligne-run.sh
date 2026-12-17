@@ -220,7 +220,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut retour-club; then
     mkdir -p "$cap/retour-club"
     phase "captures retour en club du sélectionneur seul (Carrière, postes de club, offre ; 1080p, 720p)" captures-retour-club.log \
-      env CD_RETOUR_CLUB_OUTPUT="$cap/retour-club" node --test tests/godot-retour-club.cjs
+      env CD_RETOUR_CLUB_OUTPUT="$cap/retour-club" node --test --test-concurrency=1 tests/godot-retour-club-1.cjs tests/godot-retour-club-2.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"
