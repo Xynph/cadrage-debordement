@@ -37,7 +37,8 @@ static func construire(page: Control, application: Control) -> void:
 	vue.name = "BasePage"
 	vue.app = application
 	vue.bas = PlanPage.hauteur(application)
-	vue.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Couvre toute la page : ne doit pas prendre les clics destinés à la rangée des onglets dessinée dessous.
+	vue.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(vue)
 	D.place(vue, Rect2(0, 0, LARGEUR, vue.bas))
 	vue._dessiner()
@@ -240,7 +241,7 @@ static func Plan_argent(montant: int) -> String:
 func _ouvrir(id: String, notre: bool) -> void:
 	_etat().focus = "BaseJoueur_" + id.replace(":", "_")
 	if notre: Plan.ouvrir_nom(app, id, false)
-	else: app.navigation_controller.open_entity({"kind": "market", "id": id})
+	else: load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
 
 # ---------------------------------------------------------------- panneaux du bas
 

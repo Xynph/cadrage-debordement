@@ -10,6 +10,7 @@ func scenario() -> void:
 	app._navigate("Recrutement", false)
 	print("MESURE ouverture du Recrutement ", (Time.get_ticks_usec() - avant) / 1000.0, " ms")
 	await wait_engine()
+	await attendre_lecture()
 	for onglet: String in ["MarketTabBase", "MarketTabPlan", "MarketTabXV", "MarketTabRecherches", "MarketFollowed", "MarketTabEnCours", "MarketTabPrets"]:
 		check(node(onglet) != null, "Onglet · " + onglet)
 	await click_id("MarketTabPlan")

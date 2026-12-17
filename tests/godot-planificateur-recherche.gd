@@ -78,8 +78,13 @@ func cas(decalage: int, poste: int, numero: int, nom: String) -> void:
 	var avant: Dictionary = app.model.get("clubLife", {}).get("rechercheCiblee", {}).duplicate(true)
 	var projection := Plan.projection(app.model, decalage)
 	var ordre := Plan.ordre(projection, poste)
+	var missions: int = app.bridge.sent_commands.count("scout_mission")
 	await click_id("PlanRecruterOuvrir")
-	check(not app.waiting and app.model.get("clubLife", {}).get("rechercheCiblee", {}) == avant, "Ouverture sans mission ni dépense")
+	# L'écran derrière la fenêtre lit la Base des joueurs (commande en lecture) : attendre sa réponse avant de comparer.
+	for tour in 100:
+		if not app.waiting: break
+		await settle()
+	check(not app.waiting and app.bridge.sent_commands.count("scout_mission") == missions and app.model.get("clubLife", {}).get("rechercheCiblee", {}) == avant, "Ouverture sans mission ni dépense")
 	var modal := found(Recherche.NOM)
 	check(modal != null and modal.is_visible_in_tree(), "Recherche ciblée ouverte en un clic · " + nom)
 	if modal == null: return
@@ -145,6 +150,10 @@ func run() -> void:
 	for p: Dictionary in app.model.get("decisions", {}).get("development", {}).get("academy", []):
 		if Plan.niveau_groupe(p, [3]) >= Familiarite.CONFIRME: p.age = Plan.AGE_ESPOIR - 2
 	await cas(1, 2, 3, "pilier-droit-prochain")
+	# Le Recrutement s'ouvre sur la Base des joueurs : le tableau (et son entrée « Recherche ciblée ») est un cran plus loin.
+	app.management_ui.market.immersive_tab = 0
+	app._navigate("Recrutement", false)
+	await settle()
 	await click_id("RechercheCibleeOuvrir")
 	check(found(Recherche.NOM) != null and found("RechercheBesoinSaison") == null, "Entrée habituelle sans contexte du Planificateur")
 	var e := Recherche._etat(app)

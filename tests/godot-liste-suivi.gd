@@ -170,6 +170,8 @@ func run() -> void:
 	await settle(20)
 	check(app.root_content.find_children("Suivi_*", "Button", true, false).size() >= 5, "Effectif : étoiles de suivi en tête de ligne")
 	await capture("effectif-1280")
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(20)
 	await wait_engine()

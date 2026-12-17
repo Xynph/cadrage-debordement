@@ -16,12 +16,6 @@ func saisir(texte: String) -> void:
 	champ.text_changed.emit(texte)
 	await settle()
 
-func attendre_lecture() -> void:
-	for tour in 40:
-		await settle(4)
-		if not app.waiting and app.model.get("baseJoueurs") is Dictionary: break
-	await wait_engine()
-
 func scenario() -> void:
 	app._navigate("Recrutement", false)
 	await wait_engine()

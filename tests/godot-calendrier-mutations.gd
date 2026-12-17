@@ -144,6 +144,8 @@ func executer() -> void:
 	verifier(str(app.model.get("mutations", {}).get("summary", "")) == str(attendu.summary), "calendrier lu par Godot = moteur")
 
 	# 1. Recrutement : période des joueurs sans club écrite au-dessus des accès au marché.
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement"); await poser(20)
 	var pastille := noeud(app, "RecruitmentWindow") as Control
 	var fenetre := noeud(app, "RecruitmentWindowTexte") as Label

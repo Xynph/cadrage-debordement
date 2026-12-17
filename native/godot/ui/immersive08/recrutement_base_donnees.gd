@@ -62,10 +62,17 @@ static func _demander(app: Control) -> void:
 static func _nombre(v: Variant) -> bool:
 	return (v is int or v is float) and is_finite(float(v))
 
+## Noms pliés gardés : ils ne changent pas, et la liste se reconstruit à chaque réponse du moteur.
+static var _plies: Dictionary = {}
+
 static func plier(texte: String) -> String:
+	var garde: Variant = _plies.get(texte)
+	if garde != null: return garde
 	var t := texte.to_lower()
 	for paire: Array in [["é", "e"], ["è", "e"], ["ê", "e"], ["ë", "e"], ["à", "a"], ["â", "a"], ["á", "a"], ["ã", "a"], ["î", "i"], ["ï", "i"], ["í", "i"], ["ô", "o"], ["ö", "o"], ["ó", "o"], ["ù", "u"], ["û", "u"], ["ü", "u"], ["ú", "u"], ["ç", "c"], ["ñ", "n"], ["’", "'"]]:
 		t = t.replace(paire[0], paire[1])
+	if _plies.size() > 40000: _plies.clear()
+	_plies[texte] = t
 	return t
 
 ## Toutes les entrées, mémorisées pour le modèle et la lecture courants.
@@ -97,8 +104,9 @@ static func entrees(app: Control) -> Array:
 	return liste
 
 static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre: bool, info: Dictionary, clubs: Dictionary, reference: float) -> Dictionary:
-	var note := Notation.lettre_niveau(app.model, p, notre)
-	var niveau := int(note.bas)
+	# Rien de connu (la grande majorité des autres clubs) : pas de calcul de lettre, l'estimation suffit.
+	var niveau := -1
+	if notre or p.get("rating") != null or p.get("niveauCalcule") != null: niveau = int(Notation.lettre_niveau(app.model, p, notre).bas)
 	var estime := false
 	if niveau < 0 and _nombre(info.get("noteEstimee")):
 		niveau = Notation.indice(float(info.noteEstimee), reference)

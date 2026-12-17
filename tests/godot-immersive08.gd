@@ -1045,6 +1045,8 @@ const FAMILIES = [
 ]
 
 func families() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	# Coque commune : Entraînement est un onglet de Tactique (plus d'entrée dans le rail).
 	app._navigate("Composition")
 	await settle()
@@ -1128,6 +1130,8 @@ func press_panes() -> void:
 	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
 func desktop_1080() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	root.size=Vector2i(1920,1080)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
@@ -1169,6 +1173,7 @@ func desktop_1080() -> void:
 	check(rich_720.has("Classements") and rich_720.has("Finances") and rich_720.has("Recrutement") and rich_720.has("Préparation") and rich_720.has("Plan de jeu") and rich_720.has("Centre"),"Liste explicite des gabarits riches dès 720p")
 	# open_training (ci-dessus) laisse la Préparation sur l'Entraînement : la boucle ouvre d'abord le Dossier.
 	if app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
+	app.management_ui.market.immersive_tab = 0
 	for route: String in ["Finances","Calendrier","Formation","Plan de jeu","Centre","Préparation","Recrutement",
 		"Classements","Club","Staff","Travail du club","Stratégie","Presse","Rivalités","Vestiaire","Carrière"]:
 		app._navigate(route)

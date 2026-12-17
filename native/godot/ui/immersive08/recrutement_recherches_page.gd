@@ -314,7 +314,7 @@ static func _carte(corps: Control, app: Control, r: Dictionary, q: Dictionary, e
 	load("res://ui/immersive08/recruitment_socle.gd")._portrait(carte, Rect2(24, 26, 150, 150), p, pid)
 	var nom := B.zone_ligne(carte, Rect2(192, 24, 620, 56), "RechercheFiche_%d" % i, str(q.get("nom", "")), func():
 		app.management_ui.market.focus = "RechercheFiche_%d" % i
-		app.navigation_controller.open_entity({"kind": "market", "id": pid}))
+		load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, pid))
 	B.texte(nom, 6, 42, str(q.get("nom", "")), 40, Charte.IVOIRE, 800, 610)
 	var club: Variant = q.get("clubNom")
 	B.texte(carte, 198, 116, "%s · %d ans" % ["Libre" if club == null else str(club), int(q.get("age", 0))], 27, Charte.IVOIRE_2, 700, 620)

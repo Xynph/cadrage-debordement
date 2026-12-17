@@ -5,6 +5,7 @@ func marque() -> String: return "RECRUTEMENT_XV"
 func scenario() -> void:
 	app._navigate("Recrutement", false)
 	await wait_engine()
+	await attendre_lecture()
 	await click_id("MarketTabXV")
 	check(node("MeilleurXVTerrain") != null and node("MeilleurXVLettre") != null, "Terrain et note du XV")
 	var vus := {}

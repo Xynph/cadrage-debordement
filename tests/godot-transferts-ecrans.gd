@@ -231,6 +231,8 @@ func niveau_observe() -> void:
 			if not await Flow.play_to_result(app, self, check): return
 		elif not await command("advance_day", {"fromDate": app.model.meta.calendarToday}): return
 	check(candidat_marche(id).get("knowledge", {}).get("stage", "") == "observed", "Rapport d'observation reçu")
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(6)
 	Pages.ouvrir(app, "interclub")
@@ -250,6 +252,8 @@ func niveau_observe() -> void:
 
 ## « Affaires en cours » sans affaire : pastille « Aucune affaire », retour au recrutement.
 func liste_vide() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	shot("transferts-0-recrutement-entete")

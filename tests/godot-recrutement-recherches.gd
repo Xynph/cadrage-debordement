@@ -10,6 +10,7 @@ func liste() -> Array:
 func scenario() -> void:
 	app._navigate("Recrutement", false)
 	await wait_engine()
+	await attendre_lecture()
 	await click_id("MarketTabRecherches")
 	check(node("RechercheNouvelle") != null and node("RechercheResultats") != null, "Page des recherches")
 	await click_id("RechercheNouvelle")

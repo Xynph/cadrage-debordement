@@ -55,6 +55,8 @@ func executer() -> void:
 	var reste := G.euros(budget.get("disponible", 0))
 	var enveloppe := G.euros(Budget.season_total(budget))
 	# 1. Recrutement : bandeau en tête, à côté de la priorité du poste.
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement"); await poser(20)
 	verifier(app.find_child("CarnetMarket", true, false) != null, "écran Recrutement ouvert")
 	verifier(texte("RecruitmentTransferBudgetLabel").to_lower() == "restant", "libellé Recrutement (tuile Restant) : « %s »" % texte("RecruitmentTransferBudgetLabel"))

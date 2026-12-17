@@ -31,6 +31,13 @@ func wait_engine() -> void:
 	app.timer.stop()
 	await settle()
 
+## La Base des joueurs demande sa lecture juste après l'affichage : attendre la réponse avant de cliquer.
+func attendre_lecture() -> void:
+	for tour in 60:
+		await settle(4)
+		if not app.waiting and app.model.get("baseJoueurs") is Dictionary: break
+	await wait_engine()
+
 func node(id: String) -> Control:
 	return app.root_content.find_child(id, true, false) as Control if is_instance_valid(app.root_content) else null
 
