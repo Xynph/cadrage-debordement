@@ -155,10 +155,13 @@ test('Feuille des candidats : rien d’écrit ni de journalisé, rien de caché,
     for (const c of f.candidats) assert.ok(c.rang >= 1 && c.playerFacts, c.name);
     // Note estimée par notre recruteur : une par joueur jamais observé, la même à la visite suivante, jamais le vrai Niveau
     // à coup sûr ; celui de l'arrivée reste à découvrir.
-    assert.ok(inconnus.every(c => Number.isSafeInteger(c.noteEstimee)), 'une estimation par joueur jamais observé');
-    assert.ok(f.candidats.filter(c => c.knowledge?.stage !== 'unobserved').every(c => c.noteEstimee === undefined));
-    const revu = jeu.call('prets_entrants_sheet', { poste: f.poste }).pretsEntrantsSheet.candidats;
-    assert.deepEqual(revu.map(c => [c.id, c.noteEstimee]), f.candidats.map(c => [c.id, c.noteEstimee]), 'stable');
+    // Décision de Léo (17/12/2026) : aucune note pour un jamais observé ; l'estimation reste le jugement interne du recruteur.
+    assert.ok(f.candidats.every(c => c.noteEstimee === undefined), 'aucune note estimée envoyée à l’écran');
+    const estimer = () => L(`Object.fromEntries(S.clubs.flatMap(c=>c.players).filter(p=>${JSON.stringify(inconnus.map(c => c.id))}.includes(p.id)).map(p=>[p.id,nativeSystems.domain('pretsEntrants').estimer(S,p)]))`);
+    const estime = estimer();
+    for (const c of inconnus) c.noteEstimee = estime[c.id];
+    assert.ok(inconnus.every(c => Number.isSafeInteger(c.noteEstimee)), 'une estimation interne par joueur jamais observé');
+    assert.deepEqual(estimer(), estime, 'stable');
     const vrais = L(`Object.fromEntries(S.clubs.flatMap(c=>c.players.map(p=>[p.id,CDNiveauCalcule.niveauJoueur({...nativePlayerAttributes(JSON.parse(JSON.stringify(p))),pos:p.pos})?.niveau??p.rating])))`);
     const ecarts = inconnus.map(c => Math.abs(c.noteEstimee - vrais[c.id]));
     assert.ok(ecarts.every(e => e <= 9) && ecarts.some(e => e > 0), 'le recruteur se trompe, dans les bornes : ' + ecarts.join());

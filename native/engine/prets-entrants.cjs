@@ -171,7 +171,7 @@ function factory(){
  // ------------------------------------------------------------------ la feuille des candidats (lecture seule)
  // Recrutement › Prêts (commande `prets_entrants_sheet`) : rien n'est écrit, aucun tirage, aucune note vraie du moteur (la
  // frontière de connaissance complète ensuite chaque ligne avec ce que le staff sait, comme au marché ; joueur jamais
- // observé : `noteEstimee` en plus).
+ // observé : aucune note, décision de Léo du 17/12/2026).
  function fermeture(s,jour){
   if(s.live||s.phase==='ended')return 'Prêts indisponibles pendant le match ou après la saison.';
   if(jour>limite(s))return 'Date limite des prêts passée.';
@@ -184,18 +184,19 @@ function factory(){
   return {pris:q.entrants,max:q.maxAccueil,maxClub:P.REGLES.maxMemePreteur};
  }
  // La note estimée : le Niveau du joueur (celui qu'on découvrira à son arrivée) décalé d'une erreur fixe par carrière et par
- // joueur, d'autant plus grande que le recruteur est faible. Seulement pour un joueur jamais observé : sinon l'écran reprend
- // la note du marché et de sa fiche. Rien d'écrit, aucun tirage ; seul le résultat part vers l'écran.
+ // joueur, d'autant plus grande que le recruteur est faible. Jugement interne du recruteur (recherche ciblée : note minimum,
+ // classement de ses propositions) : depuis le 17/12/2026 il ne part plus vers l'écran. Rien d'écrit, aucun tirage.
  function ecartRecruteur(s){
   const {bon,faible}=REGLES.estimation;
   const niveaux=s.staffCareer?.version===1?s.staffCareer.people.flat().filter(p=>p.role==='scout'&&p.clubId===s.club&&Number.isFinite(p.level)&&p.contractEnd>=s.season).map(p=>p.level):[];
   const n=Math.min(bon.niveau,Math.max(faible.niveau,...niveaux));
   return faible.erreur+(bon.erreur-faible.erreur)*(n-faible.niveau)/(bon.niveau-faible.niveau);
  }
+ // Erreur fixe du recruteur sur ce joueur (par carrière), entre -ecart et +ecart : la même pour toutes ses estimations.
+ function erreurEstimee(s,p,ecart=ecartRecruteur(s)){return (hash('pret-estime|jamais-observe|'+(s.careerVariation?.seed||0)+'|'+p.id)/0xffffffff*2-1)*ecart;}
  function noteEstimee(s,p,fiche,ecart){
   const calcule=typeof CDNiveauCalcule!=='undefined'?CDNiveauCalcule.niveauJoueur({...fiche,pos:p.pos})?.niveau:undefined;
-  const hasard=hash('pret-estime|jamais-observe|'+(s.careerVariation?.seed||0)+'|'+p.id)/0xffffffff*2-1;
-  return Math.min(99,Math.max(15,Math.round((Number.isFinite(calcule)?calcule:p.rating)+hasard*ecart)));
+  return Math.min(99,Math.max(15,Math.round((Number.isFinite(calcule)?calcule:p.rating)+erreurEstimee(s,p,ecart))));
  }
  // Même estimation pour un joueur seul (recherche ciblée, base des joueurs : recherche-ciblee.cjs).
  function estimer(s,p,ecart=ecartRecruteur(s)){
@@ -209,9 +210,10 @@ function factory(){
   const jour=aujourdhui(s);if(!sortants().ouvert(s))return 'Prêts réservés aux clubs d’Élite et de deuxième division.';
   if(!iso(jour))return 'Date du jour inconnue.';return fermeture(s,jour)||'';
  }
- function ligne(s,p,c,masse,estime){
+ function ligne(s,p,c,masse){
   const P=sortants(),copie=JSON.parse(JSON.stringify(p)),fiche=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(copie):{};
-  return {...fiche,...(estime.vus.has(p.id)?{}:{noteEstimee:noteEstimee(s,p,fiche,estime.ecart)}),
+  // Aucune note estimée vers l'écran (décision de Léo, 17/12/2026) : jamais observé = « — ».
+  return {...fiche,
    // Clés absentes quand le joueur n'en a pas (comme l'effectif) : un « null » changerait la banque de visages.
    ...Object.fromEntries(['appearanceId','appearanceBuild','appearanceBankVersion','portraitPath'].filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]])),
    id:p.id,playerId:p.id,name:p.name,pos:p.pos,age:p.age,condition:p.condition??null,salary:p.salary,clubId:c.id,clubName:c.name,division:P.division(s,c.id),
@@ -227,7 +229,6 @@ function factory(){
   if(!fermee)for(const c of s.clubs)for(const p of c.players)if(!empechement(s,p,c,jour)&&devant(c,p,false)>=REGLES.rangMin)examines.push({p,c});
   const ordre=[...new Set(typeof POS!=='undefined'?POS:s.clubs.flatMap(c=>c.players.map(p=>p.pos)))];
   const blesses=moi.players.filter(p=>!apte(p));
-  const estime={vus:typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map(),ecart:ecartRecruteur(s)};
   const postes=ordre.map(pos=>({pos,n:examines.filter(x=>x.p.pos===pos).length,blesses:blesses.filter(p=>p.pos===pos).length}));
   // Sans choix : le poste de notre meilleur blessé, sinon le premier poste qui a des candidats.
   const poste=ordre.includes(payload.poste)?payload.poste
@@ -235,7 +236,7 @@ function factory(){
   return {ouvert:true,jour,limite:limite(s),fermee:fermee||(quota.max!==null&&quota.pris>=quota.max?'Quota de prêts atteint.':null),quota,masse,plafond:plafondAnnuel(s),
    durees:REGLES.durees.map(duree=>({duree,fin:echeance(s,jour,duree)})),postes,poste,
    blesses:blesses.filter(p=>p.pos===poste).map(p=>({id:p.id,name:p.name,injury:Number(p.injury)})),
-   candidats:examines.filter(x=>x.p.pos===poste).map(x=>ligne(s,x.p,x.c,masse,estime))};
+   candidats:examines.filter(x=>x.p.pos===poste).map(x=>ligne(s,x.p,x.c,masse))};
  }
 
  // ------------------------------------------------------------------ retour et paie
@@ -349,6 +350,6 @@ function factory(){
   }
   return true;
  }
- return {REGLES,project,validate,execute,installHooks,feuille,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,estimer,ecartRecruteur,pretPossible,pretsFermes,aujourdhui,_tests:{compte}};
+ return {REGLES,project,validate,execute,installHooks,feuille,demander,observer:(s=etat(),jour)=>s?.pretsEntrants?observer(s,jour??aujourdhui(s)):0,retours,finSaison,semaine,estEntrant,estimer,erreurEstimee,ecartRecruteur,pretPossible,pretsFermes,aujourdhui,_tests:{compte}};
 }
 module.exports={files,commands,factory};

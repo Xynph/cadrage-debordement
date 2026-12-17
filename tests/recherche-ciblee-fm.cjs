@@ -97,9 +97,65 @@ test('avant-saison : deux recruteurs, deux recherches en même temps, réponse a
   }
 });
 
-test('note : jamais observé = aucune note ni ordre tiré de la note ; observé = note estimée', t => {
+// Le recruteur choisit sur son estimation (erreur fixe par joueur, plus grande s'il est faible), jamais sur le vrai
+// classement : sur trois graines de carrière et les quinze maillots, sa liste n'est jamais exactement triée par la vraie note.
+// (Une seule partie : la graine de la carrière, seule source de l'erreur du recruteur, est changée le temps de la lecture.)
+// Lu dans la partie de l'essai « note » ci-dessous : une VM de plus fait déborder la mémoire du processus d'essai.
+function classementEstime(jeu) {
+  const kendall = v => { let ok = 0, ko = 0; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { if (v[i] > v[j]) ok++; else if (v[i] < v[j]) ko++; } return ok + ko ? (ok - ko) / (ok + ko) : 1; };
+  let tries = 0, tete = 0, total = 0;
+  const taus = [];
+  const graineAvant = lire(jeu, 'S.careerVariation?.seed??null');
+  for (const seed of [graineAvant, 7, 99]) {
+    {
+      jeu.bridge.vm.run(`S.careerVariation={...(S.careerVariation||{}),seed:${JSON.stringify(seed)}}`);
+      const listes = lire(jeu, `(()=>{const R=nativeSystems.domain('rechercheCiblee'),out=[];for(let n=1;n<=15;n++){
+        const job={id:'essai',family:0,maxAge:40,budget:10000000,maxWage:100000,status:'en-cours',week:0,
+         cible:{position:n,role:'',minNote:0,minPotential:0,minAge:16,priority:'prioritaire',scouts:[],cycle:1},fm:{envoi:'2026-07-13',debut:null,retour:null,recu:null,resultats:[]}};
+        out.push(R._tests.candidats(S,job).map(x=>x.note));}return out;})()`);
+      for (const vraies of listes) {
+        if (vraies.length < 10) continue;
+        total++;
+        if (vraies.every((v, i) => i === 0 || vraies[i - 1] >= v)) tries++;
+        const top = vraies.slice().sort((a, b) => b - a).slice(0, 3);
+        if (vraies.slice(0, 3).some((v, i) => v !== top[i])) tete++;
+        taus.push(kendall(vraies));
+      }
+    }
+  }
+  jeu.bridge.vm.run(`S.careerVariation={...(S.careerVariation||{}),seed:${JSON.stringify(graineAvant)}}`);
+  const moyen = taus.reduce((a, b) => a + b, 0) / taus.length;
+  console.log('classement du recruteur : ' + total + ' listes, ' + tries + ' triées par la vraie note, ' + tete + ' têtes différentes, tau moyen ' + moyen.toFixed(2));
+  assert.ok(total >= 20, 'des listes à comparer');
+  assert.equal(tries, 0, 'aucune liste exactement triée par la vraie note');
+  assert.ok(tete >= total / 3, 'ses trois premiers ne sont souvent pas les trois vrais meilleurs');
+  assert.ok(moyen > 0.3 && moyen < 0.98, 'une estimation, ni le hasard ni la vérité : ' + moyen.toFixed(2));
+}
+
+// Courrier du recruteur après une recherche : ni « profils observés » ni « notes de match », pas de note.
+function courrierSansNote(jeu) {
+  const corps = (f, fm) => {
+    const id = jeu.bridge.vm.run(`(()=>{const st=S.clubMail??={version:1,seq:0,last:null,mails:[],sent:{},suites:[],memo:{}},id='mail-'+(++st.seq);st.mails.push({id,type:'recruteur',date:CDWorldCareer.calendarToday(S),f:${f},player:null,status:'info',choice:null,
+      vars:{n:3,joueur:'Jean ESSAI',poste:'Centre',age:24,note:null${fm ? ',fm:true' : ''}}});return id;})()`);
+    const trouve = o => { if (!o || typeof o !== 'object') return null; if (o.id === id && typeof o.corps === 'string') return o; for (const k in o) { const r = trouve(o[k]); if (r) return r; } return null; };
+    const m = trouve(jeu.call('snapshot'));
+    assert.ok(m, 'courrier projeté');
+    return m.sujet + '\n' + m.corps;
+  };
+  for (const f of [0, 1]) {
+    const texte = corps(f, true);
+    assert.doesNotMatch(texte, /profils? observés?|notes de match|matchs observés/i, texte);
+    assert.match(texte, /Jean ESSAI/);
+    assert.match(texte, /pas (encore )?de note|aucune note/i, texte);
+  }
+  // Ancienne mission (sans la marque de la recherche) : texte d'avant, inchangé.
+  assert.match(corps(0, false), /profils? observés?|profil observé/);
+}
+
+test('note : jamais observé = aucune note ni ordre tiré de la note ; observé = note estimée ; le recruteur classe sur son estimation, courrier sans note', t => {
   const partie = preparer(t), jeu = partie.jeu;
   let { model } = partie;
+  classementEstime(jeu);
   const scouts = rc(model).recruteurs.map(x => x.id);
   model = jeu.call('scout_mission', centre([scouts[0]]));
   const id = rc(model).recherches[0].id;
@@ -131,6 +187,7 @@ test('note : jamais observé = aucune note ni ordre tiré de la note ; observé 
   assert.ok(connu?.ratingRange, 'marché, observé : fourchette du staff');
   const b = jeu.call('base_joueurs').baseJoueurs;
   assert.ok(b.lignes.find(l => l[0] === cible)[b.colonnes.indexOf('suivi')] >= 1, 'base : observé');
+  courrierSansNote(jeu);
 });
 
 test('capacité : un seul recruteur envoyé par recherche, la 3e attend une place libre et annonce son vrai jour', t => {
