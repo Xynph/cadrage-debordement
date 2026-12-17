@@ -185,6 +185,8 @@ test('note : jamais observé = aucune note ni ordre tiré de la note ; observé 
   for (const r of res.filter(x => x.suivi === null)) assert.deepEqual([r.noteEstimee, r.mieux, r.conseil], [null, null, null], 'les autres : toujours rien');
   const connu = marche(model).find(p => p.id === cible);
   assert.ok(connu?.ratingRange, 'marché, observé : fourchette du staff');
+  // Même base que la lettre de l'écran (milieu de la fourchette du staff) : « mieux / moins bien » ne contredit pas la lettre.
+  assert.equal(vu.noteEstimee, Math.round((connu.ratingRange.min + connu.ratingRange.max) / 2), 'note estimée = milieu de la fourchette montrée');
   const b = jeu.call('base_joueurs').baseJoueurs;
   assert.ok(b.lignes.find(l => l[0] === cible)[b.colonnes.indexOf('suivi')] >= 1, 'base : observé');
   courrierSansNote(jeu);
