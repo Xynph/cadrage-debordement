@@ -1,0 +1,2 @@
+tests/godot-match-pause-barre.cjs
+tests/godot-match-stats-direct.cjs

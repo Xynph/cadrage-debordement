@@ -1,0 +1,14 @@
+::group::tests/godot-match-pause-barre.cjs
+MATCH_PAUSE_BARRE minute=6 largeurs={ 2560: 1601.0, 1920: 1200.0, 1280: 799.0 }
+MATCH_PAUSE_BARRE checks=140 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=506.39 system_s=19.99 wall_s=238.83 cpu_pct=220% max_rss_kb=2816088
+PASS tests/godot-match-pause-barre.cjs (239 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=24 en_avance=10 redessins=6 pastilles=0 attributions=5 minute=37
+MATCH_STATS_DIRECT checks=199 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=494.68 system_s=21.14 wall_s=246.68 cpu_pct=209% max_rss_kb=2828380
+PASS tests/godot-match-stats-direct.cjs (246 s)
+::endgroup::
