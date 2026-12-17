@@ -396,13 +396,13 @@ function factory(){
   if(!fm.length)return base;
   const file=iso(jour)?fileAttente(s,jour).out:new Map(),stades=typeof nativeKnowledge!=='undefined'?nativeKnowledge.stages(s):new Map(),meilleur=nosMeilleurs(s);
   // Note d'un joueur trouvé (décision de Léo, 17/12/2026, comme FM) : jamais observé = aucune note, ni écart ni conseil ;
-  // observé = estimation du recruteur (centre de la fourchette relevée, rapporté à son Niveau, comme `connus`).
-  let releves=null,joueurs=null;
+  // observé = estimation du recruteur : le centre de la fourchette relevée, la même base que la lettre de l'écran.
+  let releves=null;
   const estimeVu=id=>{
    if(!stades.get(id))return null;
-   if(!releves){releves=new Map();for(const r of decoder(s))if(!releves.has(r.id))releves.set(r.id,r);joueurs=new Map();for(const x of vivier(s))joueurs.set(x.p.id,x.p);}
-   const r=releves.get(id),p=joueurs.get(id);if(!r||!p||!nombre(r.rr[0])||!nombre(r.rr[1]))return null;
-   return borne(Math.round(niveauFiche(p)*(r.rr[0]+r.rr[1])/2/Math.max(1,p.rating||1)),0,100);
+   if(!releves){releves=new Map();for(const r of decoder(s))if(!releves.has(r.id))releves.set(r.id,r);}
+   const r=releves.get(id);if(!r||!nombre(r.rr[0])||!nombre(r.rr[1]))return null;
+   return borne(Math.round((r.rr[0]+r.rr[1])/2),0,100);
   };
   // À date égale, par nom : l'ordre d'une réponse ne trahit pas le classement du moteur.
   const ordre=(a,b)=>a.trouveLe<b.trouveLe?-1:a.trouveLe>b.trouveLe?1:a.nom<b.nom?-1:a.nom>b.nom?1:0;
