@@ -6,8 +6,11 @@
 // un autre club, prêt, rachat : le visage suit le joueur, personne d'autre n'est réattribué).
 // Sans aléa ni horloge : même carrière, même résultat. Actif seulement avec `S.visagesClub===1`, posé à la création d'une
 // carrière (et par la marque `visagesClub` du journal) : les carrières d'avant gardent exactement leurs visages.
+const portraits = require('./portraits.cjs');
 const VERSION = 1;
 const ESSAIS = 120; // identifiants essayés par joueur (la banque compte 160 visages, certains écartés par carrure et teinte)
+// Identifiant d'apparence court (la carrière en écrit un par joueur : ~7 octets au lieu de l'identifiant complet du joueur).
+const jeton = (id, lettre, k) => lettre + portraits.hash(id + ':' + lettre + k).toString(36) + (lettre === 'u' ? ':u' + k : '');
 const actif = s => !!s && s.visagesClub === VERSION;
 const sansPhoto = (looks, p) => p && typeof p === 'object' && typeof p.id === 'string' && !looks.hasRealPhoto(p);
 const visage = (looks, p) => looks.resolve(p, true).cell;
@@ -27,8 +30,8 @@ function assurer(s, looks) {
       let choix = null, cellule = -1, rare = Infinity;
       // Deux passes : visages de la teinte attendue (identifiants « :vN »), puis, si tous sont pris, toutes teintes (« :uN »).
       for (const lettre of ['v', 'u']) {
-        for (let k = lettre === 'v' ? 0 : 1; k < ESSAIS && rare > 0; k++) {
-          const essai = lettre === 'v' && k === 0 ? p.id : p.id + ':' + lettre + k;
+        for (let k = 0; k < ESSAIS && rare > 0; k++) {
+          const essai = jeton(p.id, lettre, k);
           // Identifiant définitif (le moteur de portrait peut le décliner en ':cN' selon carrure et teinte), puis visage qu'il donne.
           const id = looks.resolve({ ...p, appearanceId: essai }, true).appearanceId;
           const c = visage(looks, { ...p, appearanceId: id }), n = pris.get(c) || 0;
