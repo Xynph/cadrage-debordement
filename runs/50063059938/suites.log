@@ -1,0 +1,7 @@
+::group::tests/godot-match-pause-barre.cjs
+MATCH_PAUSE_BARRE minute=41 largeurs={ 2560: 1601.0, 1920: 1200.0, 1280: 799.0 }
+MATCH_PAUSE_BARRE checks=140 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=577.01 system_s=28.64 wall_s=276.26 cpu_pct=219% max_rss_kb=2841152
+PASS tests/godot-match-pause-barre.cjs (276 s)
+::endgroup::
