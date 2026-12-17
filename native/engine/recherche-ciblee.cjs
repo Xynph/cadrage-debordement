@@ -191,7 +191,10 @@ function factory(){
    if(fm&&(exclus.has(p.id)||connus.has(p.id)))continue;
    const a=aptitudes(p);if(!a||!(a.positionFamiliarityLevels?.[n-1]>=FAMILIARITE_MIN))continue;
    const note=a.positionRatings?.[n];if(!nombre(note)||!fm&&note<c.minNote)continue;
-   const pot=potentiel(p);if(!nombre(pot)||pot<c.minPotential)continue;
+   // Recherche « comme FM » : le recruteur juge avec son erreur fixe sur ce joueur (plus grande s'il est faible), jamais avec
+   // les vraies notes (décision de Léo, 17/12/2026) ; ancienne recherche : inchangée (erreur nulle).
+   const err=fm?erreurEstimee(s,p,ecart):0;
+   const pot=potentiel(p);if(!nombre(pot)||pot+err<c.minPotential)continue;
    const cond=conditions(s,p,club);if(cond.indemnite>job.budget||cond.salaire>job.maxWage)continue;
    let extra=null;
    if(fm){
@@ -201,9 +204,9 @@ function factory(){
     extra={voies,noteEstimee:ne};
    }
    const nr=role?noteRole(qualites(p),role):null;
-   out.push({p,club,note,pot,...cond,...extra,score:role&&nr!==null?.6*nr+.4*note:note,connu:connus.has(p.id)});
+   out.push({p,club,note,pot,...cond,...extra,score:(role&&nr!==null?.6*nr+.4*note:note)+err,connu:connus.has(p.id)});
   }
-  return out.sort((x,y)=>y.score-x.score||y.pot-x.pot||(String(x.p.id)<String(y.p.id)?-1:1));
+  return out.sort((x,y)=>y.score-x.score||(fm?0:y.pot-x.pot)||(String(x.p.id)<String(y.p.id)?-1:1));
  }
  function nombreNouveaux(c){return NOUVEAUX[c.priority]+Math.min(BONUS_RECRUTEURS,Math.max(0,c.scouts.length-1));}
  // Fin d'une mission ciblée : rapports (nouveaux puis déjà connus), message, relance d'une recherche continue.
@@ -242,6 +245,7 @@ function factory(){
  // Le jour de la carrière : pendant l'avant-saison, celui qu'on vit (même lecture que les prêts entrants).
  const aujourdhui=s=>{try{return prets()?.aujourdhui(s)??null;}catch{return null;}};
  const estimer=(s,p,ecart)=>{const P=prets();return P?P.estimer(s,p,ecart):borne(Math.round(p.rating||0),15,99);};
+ const erreurEstimee=(s,p,ecart)=>{const P=prets();return P&&typeof P.erreurEstimee==='function'?P.erreurEstimee(s,p,ecart):0;};
  const nation=p=>{try{return typeof nativeFacts!=='undefined'?nativeFacts.origin(p.id,p)||'':'';}catch{return '';}};
  function origineOk(s,p,c){
   const o=c.origine??'toutes';

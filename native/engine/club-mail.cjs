@@ -636,7 +636,7 @@ const MAX_CARTES_DEPART = 60;
       return done.slice(0, 1).flatMap(m => {
         const list = m.fm ? m.fm.resultats.slice().sort((a, b) => b.noteEstimee - a.noteEstimee || (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)).map(r => ({ playerId: r.playerId, name: r.nom, pos: r.poste, age: r.age, note: null })) : reports.filter(r => r.mission === m.id), best = list[0];
         if (!best) return [];
-        return [{ key: m.id, player: String(best.playerId || ''), vars: { n: list.length, joueur: String(best.name || ''), poste: String(best.pos || ''), age: Number(best.age) || 0, note: Number(best.note) || 0 } }];
+        return [{ key: m.id, player: String(best.playerId || ''), vars: { n: list.length, joueur: String(best.name || ''), poste: String(best.pos || ''), age: Number(best.age) || 0, note: Number(best.note) || 0, ...(m.fm ? { fm: true } : {}) } }];
       });
     },
     agent(F) {
@@ -1244,7 +1244,9 @@ const MAX_CARTES_DEPART = 60;
     return match < retour ? 'Il manquera le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ') : prévois son remplaçant dans la composition.' : 'Il devrait être rétabli pour le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ').';
   }
   function render(m) {
-    const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
+    // Courrier d'une recherche « comme FM » (vars.fm) : ses propres textes, sans note (décision de Léo, 17/12/2026).
+    const t = TYPES[m.type] || {}, recherche = m.vars?.fm === true && t.formulationsRecherche?.length ? t.formulationsRecherche : null;
+    const form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars, ligueId;
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
