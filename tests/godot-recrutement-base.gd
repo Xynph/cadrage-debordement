@@ -1,6 +1,6 @@
 extends "helpers/recrutement_fm.gd"
 ## Recrutement › Base des joueurs : tous les joueurs affichés par paquets, recherche libre, panneau « Filtres », puces,
-## note « estimé » pour les non observés, « Au recruteur » qui préremplit la recherche, clic = fiche.
+## aucune note pour les jamais observés (rangés en fin au tri), note estimée une fois observé, « Au recruteur » qui préremplit la recherche, clic = fiche.
 
 func marque() -> String: return "RECRUTEMENT_BASE"
 
@@ -26,9 +26,45 @@ func scenario() -> void:
 	check(trouves().size() == attendu and attendu > 1000, "Tous les joueurs : %d sur %d" % [trouves().size(), attendu])
 	var lignes := nodes("BaseRang_*").size()
 	check(lignes > 0 and lignes <= 60, "Affichage par paquets : %d lignes construites" % lignes)
-	check(nodes("BaseEstime").size() > 0, "Les non observés ont une note « estimé »")
+	# Décision de Léo (17/12/2026, comme FM) : jamais observé = aucune note ; observé = l'estimation du staff.
+	var jamais := trouves().filter(func(e: Dictionary): return not e.notre and not e.observe)
+	check(jamais.size() > 1000 and jamais.all(func(e: Dictionary): return int(e.niveau) == -1 and int(e.pot) == -1), "Jamais observés : ni note ni potentiel (%d)" % jamais.size())
+	check(nodes("BaseEstime").is_empty(), "Plus de note « estimé »")
+	var vise: Dictionary = jamais[jamais.size() / 2]
+	var scouting: Dictionary = vise.p.get("scouting", {})
+	check(app._command("observe_player", {"playerId": vise.id, "confirmed": true, "context": scouting.get("context", {})}), "Observation envoyée · " + str(vise.nom))
+	await wait_engine()
+	var jours := 0
+	var vu := {}
+	while jours < 21:
+		app._command("advance_day", {"fromDate": str(app.model.meta.calendarToday)})
+		await wait_engine()
+		jours += 1
+		app._navigate("Recrutement", false)
+		await wait_engine()
+		await attendre_lecture()
+		for e: Dictionary in trouves():
+			if e.id == vise.id: vu = e
+		if bool(vu.get("observe", false)): break
+	check(bool(vu.get("observe", false)) and int(vu.get("niveau", -1)) >= 0, "Observé après %d jours : note estimée" % jours)
+	# Tri par note, dans les deux sens : les jamais observés restent en fin, entre eux par nom (l'ordre ne trahit rien).
+	for sens in 2:
+		var tries := trouves()
+		var premier_sans := tries.find_custom(func(e: Dictionary): return int(e.niveau) < 0)
+		var fin := tries.slice(premier_sans)
+		check(premier_sans > 0 and fin.all(func(e: Dictionary): return int(e.niveau) < 0), "Tri %s : les sans note en fin" % ("décroissant" if sens == 0 else "croissant"))
+		var noms_ok := true
+		for k in range(1, mini(fin.size(), 400)):
+			if str(fin[k - 1].cle) > str(fin[k].cle): noms_ok = false
+		check(noms_ok, "Sans note : par nom, jamais par la vraie note")
+		await click_id("BaseTri_niveau")
+	await saisir(str(vu.get("club", "")))
+	check(nodes("BaseSansNote").size() > 0 and nodes("BaseNiveau").size() > 0, "Club du joueur observé : sa note, et « — » pour les autres")
 	lisible("Base des joueurs")
 	await capture("1-base-joueurs")
+	await saisir("")
+	# Des jours ont passé (observation) : le marché a pu bouger.
+	attendu = app.model.squad.size() + app.model.market.size() + app.model.clubLife.interclubMarket.candidates.size()
 	var defile := node("BaseDefile") as ScrollContainer
 	defile.scroll_vertical = 100000
 	await settle()

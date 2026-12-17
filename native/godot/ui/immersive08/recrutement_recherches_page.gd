@@ -1,6 +1,6 @@
 extends RefCounted
 ## Recrutement › Recherches (maquettes du 16/12/2026) : mes recherches (avancement, date de retour), les joueurs trouvés
-## rattachés à chacune (note estimée, conseil, Observer, Approcher, Suivre, Écarter), Modifier / Relancer, et la fenêtre
+## rattachés à chacune (note estimée une fois observés, rien avant ; conseil, Observer, Approcher, Suivre, Écarter), Modifier / Relancer, et la fenêtre
 ## « Nouvelle recherche ». Données : clubLife.rechercheCiblee (moteur) ; commandes scout_mission, recherche_ecarter,
 ## recherche_supprimer, observe_player.
 const C = preload("res://ui/immersive08/components.gd")
@@ -321,20 +321,21 @@ static func _carte(corps: Control, app: Control, r: Dictionary, q: Dictionary, e
 	var indemnite := int(q.get("indemnite", 0))
 	B.texte(carte, 198, 156, "%s /sem.  ·  %s" % [G.euros(int(q.get("salaire", 0))), "libre" if indemnite <= 0 else _argent(indemnite)], 28, Charte.IVOIRE, 800, 620)
 
+	# Jamais observé : aucune note ni comparaison (comme FM, décision de Léo du 17/12/2026) ; observé : l'estimation du
+	# staff, la même lettre que dans la Base (le moteur ne donne `noteEstimee` qu'à un observé).
 	var niveau := int(e.get("niveau", -1))
-	var estime := bool(e.get("estime", false))
-	if niveau < 0 and q.get("noteEstimee") != null:
+	if niveau < 0 and e.is_empty() and q.get("suivi") != null and q.get("noteEstimee") != null:
 		niveau = Notation.indice(float(q.noteEstimee), Notation.reference_effectif(app.model))
-		estime = true
 	B.texte(carte, large - 575, 48, "Niveau", 23, Charte.IVOIRE_2, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
-	Notation.pastille(carte, large - 614, 104, niveau, 78, "RechercheNiveau_%d" % i)
-	if estime: B.texte(carte, large - 575, 174, "estimée", 22, Charte.IVOIRE_2, 700, 130, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheEstimee_%d" % i
+	if niveau >= 0: Notation.pastille(carte, large - 614, 104, niveau, 78, "RechercheNiveau_%d" % i)
+	else: B.texte(carte, large - 575, 122, "—", 52, Charte.IVOIRE_3, 900, 130, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheSansNote_%d" % i
 	B.texte(carte, large - 435, 48, "Potentiel", 23, Charte.IVOIRE_2, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
 	var pot := int(e.get("pot", -1))
 	if pot >= 0: Notation.pastille(carte, large - 474, 104, pot, 78, "RecherchePot_%d" % i)
-	else: B.texte(carte, large - 435, 122, "?", 52, Charte.IVOIRE_3, 900, 130, HORIZONTAL_ALIGNMENT_CENTER)
-	var mieux := int(q.get("mieux", 0))
-	B.texte(carte, large - 350, 116, "▲ MIEUX" if mieux > 0 else "PAREIL" if mieux == 0 else "MOINS BIEN", 27, B.VERT if mieux > 0 else Charte.IVOIRE if mieux == 0 else Plan.ROUGE_FRANC, 800, 150)
+	else: B.texte(carte, large - 435, 122, "—", 52, Charte.IVOIRE_3, 900, 130, HORIZONTAL_ALIGNMENT_CENTER)
+	if q.get("mieux") != null and niveau >= 0:
+		var mieux := int(q.mieux)
+		B.texte(carte, large - 350, 116, "▲ MIEUX" if mieux > 0 else "PAREIL" if mieux == 0 else "MOINS BIEN", 27, B.VERT if mieux > 0 else Charte.IVOIRE if mieux == 0 else Plan.ROUGE_FRANC, 800, 150).name = "RechercheMieux_%d" % i
 	var conseil: Array = CONSEILS.get(str(q.get("conseil", "")), CONSEILS["a-observer"])
 	var boite := D.rect(carte, Rect2(large - 204, 82, 184, 48), Charte.PANNEAU_3, 24)
 	B.texte(boite, 92, 33, conseil[0], 23, conseil[1], 800, 184, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheConseil_%d" % i

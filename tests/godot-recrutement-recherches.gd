@@ -1,5 +1,5 @@
 extends "helpers/recrutement_fm.gd"
-## Recrutement › Recherches : créer, voir l'avancement et la date de retour, recevoir des joueurs (note estimée), les
+## Recrutement › Recherches : créer, voir l'avancement et la date de retour, recevoir des joueurs (aucune note avant observation, note estimée après), les
 ## écarter, modifier, relancer, supprimer.
 
 func marque() -> String: return "RECRUTEMENT_RECHERCHES"
@@ -47,8 +47,30 @@ func scenario() -> void:
 	var resultats: Array = liste()[0].resultats
 	check(not resultats.is_empty(), "Des joueurs trouvés")
 	if resultats.is_empty(): return
-	for id: String in ["RechercheResultat_0", "RechercheNiveau_0", "RechercheEstimee_0", "RechercheConseil_0", "RechercheObserver_0", "RechercheApprocher_0", "RechercheSuivre_0", "RechercheEcarter_0", "RechercheModifier", "RechercheRelancer"]:
+	for id: String in ["RechercheResultat_0", "RechercheSansNote_0", "RechercheConseil_0", "RechercheObserver_0", "RechercheApprocher_0", "RechercheSuivre_0", "RechercheEcarter_0", "RechercheModifier", "RechercheRelancer"]:
 		check(node(id) != null, "Résultat · " + id)
+	# Décision de Léo (17/12/2026, comme FM) : trouvé et jamais observé = aucune note, ni « mieux / moins bien ».
+	check(nodes("RechercheNiveau_*").is_empty() and nodes("RechercheMieux_*").is_empty() and nodes("RechercheEstimee_*").is_empty(), "Jamais observés : aucune note sur les cartes")
+	check(resultats.all(func(q: Dictionary): return q.get("noteEstimee") == null and q.get("mieux") == null and q.get("conseil") == null), "Moteur : rien de la note pour un jamais observé")
+	# Le premier est observé (commande existante) : sa carte prend la note estimée du staff, les autres restent sans note.
+	var vise := str(resultats[0].playerId)
+	var fiche := {}
+	for p: Variant in app.model.get("market", []) + app.model.clubLife.get("interclubMarket", {}).get("candidates", []):
+		if p is Dictionary and str(p.get("id", "")) == vise: fiche = p
+	check(app._command("observe_player", {"playerId": vise, "confirmed": true, "context": fiche.get("scouting", {}).get("context", {})}), "Observation envoyée")
+	await wait_engine()
+	jours = 0
+	while jours < 21 and liste()[0].resultats[0].get("suivi") == null:
+		app._command("advance_day", {"fromDate": str(app.model.meta.calendarToday)})
+		await wait_engine()
+		jours += 1
+	app._navigate("Recrutement", false)
+	await wait_engine()
+	await click_id("MarketTabRecherches")
+	var vu: Dictionary = liste()[0].resultats[0]
+	check(vu.get("suivi") != null and vu.get("noteEstimee") != null, "Observé après %d jours : note estimée du moteur" % jours)
+	check(node("RechercheNiveau_0") != null and node("RechercheSansNote_0") == null and node("RechercheMieux_0") != null, "Carte de l'observé : sa note et la comparaison")
+	if resultats.size() > 1: check(node("RechercheSansNote_1") != null and node("RechercheNiveau_1") == null, "Les autres : toujours « — »")
 	lisible("Recherches")
 	await capture("4-recherches")
 	var nombre := nodes("RechercheResultat_*").size()

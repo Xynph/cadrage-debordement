@@ -218,12 +218,11 @@ func _ligne(e: Dictionary, i: int, h: float) -> void:
 	B.texte(l, 554, milieu, str(e.club), 25, Charte.IVOIRE_2, 700, 370)
 	B.texte(l, 934, milieu, str(e.pos), 25, Charte.IVOIRE_2, 700, 240)
 	B.texte(l, 1215, milieu, str(e.age) if e.age > 0 else "—", 27, Charte.IVOIRE, 800, 90, HORIZONTAL_ALIGNMENT_CENTER)
-	if e.niveau >= 0:
-		Notation.pastille(l, 1300, h / 2.0, e.niveau, 44, "BaseNiveau")
-		if e.estime: B.texte(l, 1350, milieu, "estimé", 23, Charte.IVOIRE_2, 700, 90).name = "BaseEstime"
-	else: B.texte(l, 1322, milieu, "?", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
+	# Jamais observé : aucune note, un simple tiret (comme FM).
+	if e.niveau >= 0: Notation.pastille(l, 1300, h / 2.0, e.niveau, 44, "BaseNiveau")
+	else: B.texte(l, 1322, milieu, "—", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseSansNote"
 	if e.pot >= 0: Notation.pastille(l, 1462, h / 2.0, e.pot, 44, "BasePot")
-	else: B.texte(l, 1484, milieu, "?", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
+	else: B.texte(l, 1484, milieu, "—", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
 	B.texte(l, 1554, milieu, G.euros(e.salaire) if e.salaire >= 0 else "—", 26, Charte.IVOIRE, 800, 190)
 	B.texte(l, 1754, milieu, "—" if e.notre else "Libre" if e.prix <= 0 else Plan_argent(e.prix), 26, Charte.IVOIRE, 800, 170)
 	var statut := "Mon club" if e.notre else "En cours · %d sem." % e.semaines if e.semaines >= 0 else "Observé" if e.observe else "Non observé"

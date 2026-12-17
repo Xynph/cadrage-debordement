@@ -1,8 +1,8 @@
 extends RefCounted
 ## Base des joueurs : la liste unique (notre effectif, les libres, les joueurs des autres clubs) et ses filtres. Rien
-## n'est calculé ici que le moteur ne donne : nationalité, JIFF, blessure et note estimée viennent de la lecture
+## n'est calculé ici que le moteur ne donne : nationalité, JIFF et blessure viennent de la lecture
 ## `base_joueurs` (model.baseJoueurs). Une seule note par joueur : celle que le staff connaît (la même que sur la
-## fiche), sinon l'estimation, marquée « estimé ». Le potentiel n'existe que pour les nôtres et les observés.
+## fiche) ; un joueur jamais observé n'en a aucune (comme FM). Le potentiel n'existe que pour les nôtres et les observés.
 const Notation = preload("res://ui/notation_staff.gd")
 const G = preload("res://ui/game_skin.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
@@ -88,7 +88,6 @@ static func entrees(app: Control) -> Array:
 		for i in colonnes.size(): d[str(colonnes[i])] = ligne[i]
 		infos[str(d.get("id", ""))] = d
 	var clubs: Dictionary = lu.get("clubs", {})
-	var reference := Notation.reference_effectif(app.model)
 	var liste: Array = []
 	var vus := {}
 	var sources := [[app.model.get("squad", []), true, false], [app.model.get("market", []), false, true],
@@ -99,20 +98,17 @@ static func entrees(app: Control) -> Array:
 			var id := str(p.get("playerId", p.get("id", "")))
 			if id.is_empty() or vus.has(id): continue
 			vus[id] = true
-			liste.append(_entree(app, p, id, bool(source[1]), bool(source[2]), infos.get(id, {}), clubs, reference))
+			liste.append(_entree(app, p, id, bool(source[1]), bool(source[2]), infos.get(id, {}), clubs))
 	app.set_meta("base_entrees", {"modele": app.model, "feuille": lu, "liste": liste})
 	return liste
 
-static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre: bool, info: Dictionary, clubs: Dictionary, reference: float) -> Dictionary:
-	# Rien de connu (la grande majorité des autres clubs) : pas de calcul de lettre, l'estimation suffit.
-	var niveau := -1
-	if notre or p.get("rating") != null or p.get("niveauCalcule") != null: niveau = int(Notation.lettre_niveau(app.model, p, notre).bas)
-	var estime := false
-	if niveau < 0 and _nombre(info.get("noteEstimee")):
-		niveau = Notation.indice(float(info.noteEstimee), reference)
-		estime = true
+static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre: bool, info: Dictionary, clubs: Dictionary) -> Dictionary:
+	# Jamais observé (la grande majorité des autres clubs) : aucune note, comme FM (décision de Léo, 17/12/2026).
+	# Observé : l'estimation du staff (fourchette de la connaissance), la même lettre que partout ailleurs.
 	var connaissance: Dictionary = p.get("knowledge", {}) if p.get("knowledge") is Dictionary else {}
 	var observe: bool = str(connaissance.get("stage", "")) in ["observed", "deep"]
+	var niveau := -1
+	if notre or observe: niveau = int(Notation.lettre_niveau(app.model, p, notre).bas)
 	var pot := int(Notation.resume(app.model, p, notre).potentiel) if notre or observe else -1
 	var scouting: Dictionary = p.get("scouting", {}) if p.get("scouting") is Dictionary else {}
 	var semaines := -1
@@ -126,7 +122,7 @@ static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre:
 	var fin := G.contract_year(p.get("contractEnd")) if not libre else ""
 	var nom := str(p.get("name", ""))
 	return {"id": id, "p": p, "nom": nom, "cle": plier(nom + " " + club), "club": club, "pos": str(p.get("pos", "")),
-		"age": int(p.get("age", 0)) if _nombre(p.get("age")) else 0, "niveau": niveau, "estime": estime, "pot": pot,
+		"age": int(p.get("age", 0)) if _nombre(p.get("age")) else 0, "niveau": niveau, "pot": pot,
 		"salaire": int(salaire) if _nombre(salaire) else -1, "prix": -1 if notre else 0 if libre else int(p.get("fee", 0)),
 		"fin": fin, "libre": libre, "notre": notre, "observe": observe, "semaines": semaines,
 		"championnat": str(clubs.get(club_id, {}).get("championnat", "")) if clubs.get(club_id) is Dictionary else "",
@@ -174,9 +170,12 @@ static func _triees(app: Control, tri: String, croissant: bool) -> Array:
 	var cle := tri + str(croissant)
 	if garde.has("source") and is_same(garde.source, source) and garde.cle == cle: return garde.liste
 	var out: Array = source.duplicate()
+	var note := tri in ["niveau", "pot"]
 	out.sort_custom(func(a: Dictionary, b: Dictionary):
 		var x: Variant = a.cle if tri == "nom" else a[tri]
 		var y: Variant = b.cle if tri == "nom" else b[tri]
+		# Sans note (jamais observé) : toujours en fin de liste, entre eux par nom, dans les deux sens.
+		if note and (int(x) < 0) != (int(y) < 0): return int(y) < 0
 		if x != y: return (x < y) if croissant else (x > y)
 		return a.cle < b.cle)
 	app.set_meta("base_triees", {"source": source, "cle": cle, "liste": out})
