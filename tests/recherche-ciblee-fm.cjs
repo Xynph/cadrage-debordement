@@ -53,12 +53,14 @@ test('avant-saison : deux recruteurs, deux recherches en même temps, réponse a
   assert.ok(finie.resultats.length >= 1 && finie.resultats.length <= 3, 'Prioritaire : 3 joueurs au plus');
   const stades = lire(jeu, '[...nativeKnowledge.stages(S)]').reduce((m, [k, v]) => m.set(k, v), new Map());
   for (const r of finie.resultats) {
-    assert.ok(Number.isInteger(r.noteEstimee) && r.noteEstimee >= 15 && r.noteEstimee <= 99, 'note estimée');
+    // Décision de Léo (17/12/2026) : trouvé et jamais observé = aucune note (ni estimation, ni écart, ni conseil).
+    assert.equal(r.noteEstimee, null, 'jamais observé : pas de note');
+    assert.equal(r.mieux, null, 'jamais observé : pas de comparaison');
+    assert.equal(r.conseil, null, 'jamais observé : pas de conseil tiré de la note');
     assert.equal(r.rating, undefined, 'jamais la vraie note');
     assert.equal(stades.has(r.playerId), false, 'trouvé = pas observé');
     assert.equal(r.suivi, null);
     assert.equal(r.trouveLe, '2026-07-20');
-    assert.ok(['recommande', 'jeune-a-suivre', 'a-observer', 'complement'].includes(r.conseil));
   }
   const lettre = courriers(jeu, /^Recherche ciblée/)[0];
   for (const r of finie.resultats) assert.ok(lettre.body.includes(r.nom), 'le courrier nomme ' + r.nom);
@@ -93,6 +95,42 @@ test('avant-saison : deux recruteurs, deux recherches en même temps, réponse a
     model = jeu.call('observe_player', { playerId: p, confirmed: true, context: { season: model.meta.season, week: model.meta.week, club: CLUB } });
     assert.ok(model.meta.calendarToday);
   }
+});
+
+test('note : jamais observé = aucune note ni ordre tiré de la note ; observé = note estimée', t => {
+  const partie = preparer(t), jeu = partie.jeu;
+  let { model } = partie;
+  const scouts = rc(model).recruteurs.map(x => x.id);
+  model = jeu.call('scout_mission', centre([scouts[0]]));
+  const id = rc(model).recherches[0].id;
+  model = jusquAu(jeu, model, '2026-07-20');
+  let res = recherche(model, id).resultats;
+  assert.ok(res.length >= 2, 'au moins deux joueurs trouvés');
+  // L'ordre d'une même réponse ne suit pas la note (le nom à date égale) : il ne trahit rien.
+  const avant = (a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0);
+  assert.deepEqual(res.map(r => r.nom), res.slice().sort(avant).map(r => r.nom), 'à date égale : par nom');
+  // Aucune trace de la note dans ce que l'écran lit pour un joueur jamais observé : résultat, marché, base, courrier.
+  const marche = m => [...(m.market || []), ...(m.clubLife?.interclubMarket?.candidates || [])];
+  const inconnu = marche(model).find(p => p.id === res[0].playerId);
+  assert.ok(inconnu, 'le joueur trouvé est dans les listes du marché');
+  for (const k of ['rating', 'ratingRange', 'potential', 'potentialRange', 'noteEstimee', 'niveauCalcule']) assert.ok(inconnu[k] == null, 'marché, jamais observé : pas de ' + k);
+  const courrier = lire(jeu, 'S.manager.inbox').find(m => /^Recherche ciblée/.test(m.title));
+  assert.doesNotMatch(JSON.stringify(courrier), /"note"\s*:\s*\d/, 'courrier : pas de note');
+  // Observé ensuite (commande existante) : note estimée, écart et conseil.
+  const cible = res[0].playerId;
+  model = jeu.call('observe_player', { playerId: cible, confirmed: true, context: { season: model.meta.season, week: model.meta.week, club: CLUB } });
+  for (let i = 0; i < 21 && !recherche(model, id).resultats.find(r => r.playerId === cible).suivi; i++) model = jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
+  res = recherche(model, id).resultats;
+  const vu = res.find(r => r.playerId === cible);
+  assert.ok(['observed', 'deep'].includes(vu.suivi), 'observé');
+  assert.ok(Number.isInteger(vu.noteEstimee) && vu.noteEstimee >= 0 && vu.noteEstimee <= 100, 'observé : note estimée');
+  assert.ok(Number.isInteger(vu.mieux), 'observé : comparaison');
+  assert.ok(['recommande', 'jeune-a-suivre', 'a-observer', 'complement'].includes(vu.conseil), 'observé : conseil');
+  for (const r of res.filter(x => x.suivi === null)) assert.deepEqual([r.noteEstimee, r.mieux, r.conseil], [null, null, null], 'les autres : toujours rien');
+  const connu = marche(model).find(p => p.id === cible);
+  assert.ok(connu?.ratingRange, 'marché, observé : fourchette du staff');
+  const b = jeu.call('base_joueurs').baseJoueurs;
+  assert.ok(b.lignes.find(l => l[0] === cible)[b.colonnes.indexOf('suivi')] >= 1, 'base : observé');
 });
 
 test('capacité : un seul recruteur envoyé par recherche, la 3e attend une place libre et annonce son vrai jour', t => {
@@ -145,13 +183,16 @@ test('rapport d’un joueur sous contrat dans un autre club : pas annoncé « di
   assert.doesNotMatch(rapport.assessment.availability, /plus identifié/);
 });
 
-test('base des joueurs : une ligne par joueur, note estimée stable, compacte et rapide', t => {
+test('base des joueurs : une ligne par joueur, aucune note pour les non observés, compacte et rapide', t => {
   const partie = preparer(t), jeu = partie.jeu;
   let { model } = partie;
   const t0 = Date.now(); const b = jeu.call('base_joueurs').baseJoueurs; const ms = Date.now() - t0;
   const poids = JSON.stringify(b).length;
   console.log('base_joueurs : ' + b.lignes.length + ' lignes, ' + poids + ' octets, ' + ms + ' ms');
-  assert.deepEqual(b.colonnes, ['id', 'club', 'nation', 'jiff', 'blesse', 'noteEstimee', 'suivi']);
+  // Décision de Léo (17/12/2026) : plus de note estimée d'un joueur jamais observé ; la note d'un observé vient de la
+  // connaissance du staff (fourchette du marché), comme sur sa fiche.
+  assert.deepEqual(b.colonnes, ['id', 'club', 'nation', 'jiff', 'blesse', 'suivi']);
+  assert.ok(b.lignes.every(l => l.length === b.colonnes.length), 'aucune colonne en plus');
   const total = lire(jeu, 'S.clubs.reduce((n,c)=>n+c.players.length,0)+managerPool().length');
   assert.ok(b.lignes.length >= total - 5 && b.lignes.length <= total, 'tous les joueurs, une fois');
   assert.equal(new Set(b.lignes.map(l => l[0])).size, b.lignes.length);
@@ -160,15 +201,9 @@ test('base des joueurs : une ligne par joueur, note estimée stable, compacte et
   for (const l of b.lignes) {
     assert.ok(l[1] === null || b.clubs[l[1]], 'club connu');
     assert.ok(typeof l[2] === 'string' && b.nations[l[2]], 'nation nommée');
-    if (nous.has(l[0])) assert.equal(l[5], null, 'nos joueurs : pas d’estimation');
+    assert.ok(nous.has(l[0]) ? l[5] === 2 : [0, 1, 2].includes(l[5]), 'suivi : 0 jamais observé, 1 observé, 2 bien connu');
   }
-  const autres = b.lignes.filter(l => l[1] !== null && !nous.has(l[0]));
-  assert.ok(autres.every(l => Number.isInteger(l[5])), 'autres clubs : note estimée');
   assert.ok(Object.values(b.clubs).every(c => c.nom && typeof c.championnat === 'string'));
-  // Même estimation que l'onglet Prêts.
-  const prets = jeu.call('prets_entrants_sheet').pretsEntrantsSheet;
-  const parId = new Map(b.lignes.map(l => [l[0], l]));
-  for (const c of (prets.candidats || []).slice(0, 10)) if (c.noteEstimee !== undefined) assert.equal(parId.get(c.playerId)[5], c.noteEstimee, 'même note estimée que les Prêts');
   // Lecture seule : rien n'a changé.
   assert.equal(jeu.call('snapshot').meta.calendarToday, model.meta.calendarToday);
 });
