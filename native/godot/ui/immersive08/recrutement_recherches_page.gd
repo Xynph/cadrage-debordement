@@ -333,10 +333,13 @@ static func _carte(corps: Control, app: Control, r: Dictionary, q: Dictionary, e
 	var pot := int(e.get("pot", -1))
 	if pot >= 0: Notation.pastille(carte, large - 474, 104, pot, 78, "RecherchePot_%d" % i)
 	else: B.texte(carte, large - 435, 122, "—", 52, Charte.IVOIRE_3, 900, 130, HORIZONTAL_ALIGNMENT_CENTER)
-	if q.get("mieux") != null and niveau >= 0:
-		var mieux := int(q.mieux)
-		B.texte(carte, large - 350, 116, "▲ MIEUX" if mieux > 0 else "PAREIL" if mieux == 0 else "MOINS BIEN", 27, B.VERT if mieux > 0 else Charte.IVOIRE if mieux == 0 else Plan.ROUGE_FRANC, 800, 150).name = "RechercheMieux_%d" % i
-	var conseil: Array = CONSEILS.get(str(q.get("conseil", "")), CONSEILS["a-observer"])
+	# Une seule note par joueur : verdict et conseil partent de la lettre montrée (estimation du staff), comparée à la meilleure
+	# lettre de nos joueurs à ce maillot, comme sur l'onglet Prêts (jamais une autre échelle que celle de la pastille).
+	var reference := reference_maillot(app, int(r.get("maillot", 0)))
+	var ecart := niveau - reference if niveau >= 0 and reference >= 0 else 0
+	if niveau >= 0 and reference >= 0:
+		B.texte(carte, large - 350, 116, "▲ MIEUX" if ecart > 0 else "PAREIL" if ecart == 0 else "MOINS BIEN", 27, B.VERT if ecart > 0 else Charte.IVOIRE if ecart == 0 else Plan.ROUGE_FRANC, 800, 150).name = "RechercheMieux_%d" % i
+	var conseil: Array = CONSEILS[conseil_lettres(int(q.get("age", 0)), ecart) if niveau >= 0 and reference >= 0 else "a-observer"]
 	var boite := D.rect(carte, Rect2(large - 204, 82, 184, 48), Charte.PANNEAU_3, 24)
 	B.texte(boite, 92, 33, conseil[0], 23, conseil[1], 800, 184, HORIZONTAL_ALIGNMENT_CENTER).name = "RechercheConseil_%d" % i
 
@@ -362,6 +365,23 @@ static func _carte(corps: Control, app: Control, r: Dictionary, q: Dictionary, e
 		app.management_ui.market.focus = "RechercheModifier"
 		app._command("recherche_ecarter", {"id": str(r.get("id", "")), "playerId": pid, "ecarte": not ecarte}), false, 27, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
 	ecarter.disabled = app.waiting
+
+## Notre meilleure lettre de Niveau parmi les joueurs de l'effectif confirmés ou naturels à ce maillot (à défaut corrects) :
+## même calcul que la pastille du joueur trouvé (Notation.lettre_niveau). -1 si personne.
+static func reference_maillot(app: Control, maillot: int) -> int:
+	var meilleur := -1
+	for seuil: int in [Familiarite.CONFIRME, Familiarite.CORRECT]:
+		for p: Variant in app.model.get("squad", []):
+			if p is Dictionary and Familiarite.niveau(p, maillot) >= seuil: meilleur = maxi(meilleur, int(Notation.lettre_niveau(app.model, p, true).bas))
+		if meilleur >= 0: return meilleur
+	return meilleur
+
+## Conseil d'après l'écart de lettres (crans) : mêmes seuils que le moteur (4, -8 et -3 points de Niveau, un cran = 2 points).
+static func conseil_lettres(age: int, ecart: int) -> String:
+	if ecart >= 2: return "recommande"
+	if age <= 21 and ecart >= -4: return "jeune-a-suivre"
+	if ecart >= -1: return "a-observer"
+	return "complement"
 
 static func _argent(montant: int) -> String:
 	if montant >= 1000000: return ("%.1f M€" % (montant / 1000000.0)).replace(".", ",")

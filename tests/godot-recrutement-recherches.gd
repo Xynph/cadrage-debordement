@@ -52,15 +52,17 @@ func scenario() -> void:
 	# Décision de Léo (17/12/2026, comme FM) : trouvé et jamais observé = aucune note, ni « mieux / moins bien ».
 	check(nodes("RechercheNiveau_*").is_empty() and nodes("RechercheMieux_*").is_empty() and nodes("RechercheEstimee_*").is_empty(), "Jamais observés : aucune note sur les cartes")
 	check(resultats.all(func(q: Dictionary): return q.get("noteEstimee") == null and q.get("mieux") == null and q.get("conseil") == null), "Moteur : rien de la note pour un jamais observé")
-	# Le premier est observé (commande existante) : sa carte prend la note estimée du staff, les autres restent sans note.
-	var vise := str(resultats[0].playerId)
-	var fiche := {}
-	for p: Variant in app.model.get("market", []) + app.model.clubLife.get("interclubMarket", {}).get("candidates", []):
-		if p is Dictionary and str(p.get("id", "")) == vise: fiche = p
-	check(app._command("observe_player", {"playerId": vise, "confirmed": true, "context": fiche.get("scouting", {}).get("context", {})}), "Observation envoyée")
-	await wait_engine()
+	# Tous sauf le dernier sont observés (commande existante) : leur carte prend la note estimée du staff, le dernier reste sans note.
+	var observes := maxi(1, resultats.size() - 1)
+	for k in observes:
+		var vise := str(resultats[k].playerId)
+		var fiche := {}
+		for p: Variant in app.model.get("market", []) + app.model.clubLife.get("interclubMarket", {}).get("candidates", []):
+			if p is Dictionary and str(p.get("id", "")) == vise: fiche = p
+		check(app._command("observe_player", {"playerId": vise, "confirmed": true, "context": fiche.get("scouting", {}).get("context", {})}), "Observation envoyée · " + vise)
+		await wait_engine()
 	jours = 0
-	while jours < 21 and liste()[0].resultats[0].get("suivi") == null:
+	while jours < 21 and liste()[0].resultats.slice(0, observes).any(func(q: Dictionary): return q.get("suivi") == null):
 		app._command("advance_day", {"fromDate": str(app.model.meta.calendarToday)})
 		await wait_engine()
 		jours += 1
@@ -70,7 +72,27 @@ func scenario() -> void:
 	var vu: Dictionary = liste()[0].resultats[0]
 	check(vu.get("suivi") != null and vu.get("noteEstimee") != null, "Observé après %d jours : note estimée du moteur" % jours)
 	check(node("RechercheNiveau_0") != null and node("RechercheSansNote_0") == null and node("RechercheMieux_0") != null, "Carte de l'observé : sa note et la comparaison")
-	if resultats.size() > 1: check(node("RechercheSansNote_1") != null and node("RechercheNiveau_1") == null, "Les autres : toujours « — »")
+	if resultats.size() > 1: check(node("RechercheSansNote_%d" % (resultats.size() - 1)) != null and node("RechercheNiveau_%d" % (resultats.size() - 1)) == null, "Le jamais observé : toujours « — »")
+	# Une seule note par joueur : le verdict part de la même base que la lettre montrée (estimation du staff), comparée à la
+	# meilleure lettre de nos joueurs confirmés ou naturels à ce maillot (à défaut corrects).
+	var Notation: Script = load("res://ui/notation_staff.gd")
+	var Familiarite: Script = load("res://ui/familiarite_poste.gd")
+	var maillot := int(liste()[0].maillot)
+	var reference := -1
+	for seuil: int in [Familiarite.CONFIRME, Familiarite.CORRECT]:
+		for p: Variant in app.model.get("squad", []):
+			if p is Dictionary and Familiarite.niveau(p, maillot) >= seuil: reference = maxi(reference, int(Notation.lettre_niveau(app.model, p, true).bas))
+		if reference >= 0: break
+	var compares := 0
+	for k in observes:
+		var pastille := node("RechercheNiveau_%d" % k)
+		var verdict := node("RechercheMieux_%d" % k) as Label
+		if pastille == null or verdict == null: continue
+		var lettre: int = (Notation.LETTRES as Array).find(str(pastille.get_meta("lettre")))
+		var attendu: String = "▲ MIEUX" if lettre > reference else "PAREIL" if lettre == reference else "MOINS BIEN"
+		check(verdict.text == attendu, "Lettre %s face à notre meilleur %s : « %s » (montré « %s »)" % [pastille.get_meta("lettre"), Notation.texte_lettre(reference), attendu, verdict.text])
+		compares += 1
+	check(compares == observes, "Lettre et verdict comparés sur %d joueurs observés" % compares)
 	lisible("Recherches")
 	await capture("4-recherches")
 	var nombre := nodes("RechercheResultat_*").size()
