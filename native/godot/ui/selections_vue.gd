@@ -507,7 +507,13 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	C.fill(titre)
 	tete.add_child(titre)
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
+	# Colonne des noms : 330 au moins, élargie au besoin pour que le nom le plus long tienne en entier à la police plancher
+	# (12, soit 11 px affichés en 720p) : icône (px(16)), séparation (4) et marges du bouton (12) et un jeu de 12 compris. La piste des dates prend le reste.
 	var gauche := C.px(330)
+	for b: Dictionary in bandes:
+		var besoin := C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + float(C.px(16) + 4 + 12 + 12)
+		gauche = maxi(gauche, ceili(besoin))
+	gauche = mini(gauche, C.px(470))
 	# « +N » : lignes masquées faute de place ; un clic ouvre la petite fenêtre avec toutes les lignes (même principe que
 	# DispoFrisePlus). Le texte et la visibilité sont mis à jour par la colonne ajustée.
 	var plus_lignes: Button = load("res://ui/selections_visuel.gd")._pilule("+1", Charte.DORE, func(): _fenetre_lignes_frise(app, bandes), "InternationalFrisePlus", "calendar", 16)
