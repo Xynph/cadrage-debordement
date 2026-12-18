@@ -118,7 +118,9 @@ function factory(){
   if(version===-4)return SEMAINES_PAYEES;
   return typeof wageForecastWeeks==='function'?wageForecastWeeks():46;
  }
- const valeur=p=>typeof transferValue==='function'?transferValue(JSON.parse(JSON.stringify(p))):0;
+ // Copie profonde : transferValue (ensureDevelopment) écrit le développement, et roleNote (ensureSkills) les qualités, d'un joueur qui n'en a pas. Avec les deux déjà posés,
+ // il ne modifie rien : lecture directe, sans cloner le joueur (des milliers d'appels par liste « Entre clubs »).
+ const valeur=p=>typeof transferValue==='function'?transferValue(p&&typeof p==='object'&&p.dev&&p.skills?p:JSON.parse(JSON.stringify(p))):0;
  // Pays du club joué (registre du monde) ; hors carrière Monde, la France.
  function paysClub(s=vm()){
   if(!s)return null;

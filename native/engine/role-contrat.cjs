@@ -49,15 +49,48 @@ function factory(){
   return s.clubs.find(c=>c&&c.id===s.club)||s.clubs[s.club]||null;
  }
  // Rôle déduit de la hiérarchie actuelle au poste (pur : joueurs du club en argument).
- function deduire(p,joueurs){
+ function deduireTri(p,joueurs){
   const fam=p?.fam,meme=(Array.isArray(joueurs)?joueurs:[]).filter(q=>sousContrat(q)&&(fam===undefined?q.pos===p.pos:q.fam===fam));
   if(!meme.some(q=>q.id===p.id))meme.push(p);
   const note=q=>Number.isFinite(q.rating)?q.rating:0;
   const rang=meme.slice().sort((a,b)=>note(b)-note(a)||(String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0)).findIndex(q=>q.id===p.id);
+  return deduireRang(p,fam,rang);
+ }
+ function deduireRang(p,fam,rang){
   const places=Math.max(1,FAMILLES_XV.filter(f=>f===fam).length);
   if(rang<places)return 'titulaire';
   if(rang<2*places)return 'rotation';
   return Number.isFinite(p.age)&&p.age<=AGE_ESPOIR?'espoir':'appoint';
+ }
+ // Même rang que le tri de deduireTri, compté sans copie ni tri : nombre de joueurs de la famille classés avant p (note plus
+ // haute, ou même note et identifiant plus petit). Un autre joueur du club de même identifiant (ordre du tri non déterminé
+ // par la note et l'identifiant) : retour au tri. Dans une passe de lecture (recrueMemoAvec : rien ne change dans la carrière),
+ // la famille du club (joueurs sous contrat : note et identifiant) n'est extraite qu'une fois par famille et par effectif.
+ function groupe(joueurs,fam,pos){
+  const lire=()=>{
+   const items=[];
+   for(let i=0;i<joueurs.length;i++){
+    const q=joueurs[i];
+    if(sousContrat(q)&&(fam===undefined?q.pos===pos:q.fam===fam))items.push({q,n:Number.isFinite(q.rating)?q.rating:0,id:String(q.id)});
+   }
+   return {joueurs,longueur:joueurs.length,items};
+  };
+  if(typeof recrueMemoValeur!=='function')return lire();
+  const g=recrueMemoValeur('roleContrat:famille:'+(fam===undefined?'pos'+pos:'fam'+fam),lire);
+  return g.joueurs===joueurs&&g.longueur===joueurs.length?g:lire();
+ }
+ function deduire(p,joueurs){
+  const fam=p?.fam,liste=Array.isArray(joueurs)?joueurs:[];
+  const np=Number.isFinite(p.rating)?p.rating:0,ip=String(p.id);
+  const items=groupe(liste,fam,p.pos).items;
+  let rang=0;
+  for(let i=0;i<items.length;i++){
+   const it=items[i];
+   if(it.q===p)continue;
+   if(it.q.id===p.id)return deduireTri(p,joueurs);
+   if(it.n>np||it.n===np&&it.id<ip)rang++;
+  }
+  return deduireRang(p,fam,rang);
  }
  const valide=r=>!!r&&typeof r==='object'&&ROLES.includes(r.role)&&entier(r.saison)&&r.saison>=1&&entier(r.fin)&&entier(r.club)&&(r.deduit===undefined||r.deduit===true);
  // Rôle enregistré encore attaché au contrat en cours ?
