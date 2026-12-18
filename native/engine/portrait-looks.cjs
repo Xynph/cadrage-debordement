@@ -58,7 +58,10 @@ function createLooks(facts) {
     const want = persisted && /:look\d+$/.test(base) ? null : wantedTone(player.id, facts.origin(player.id));
     const cell = id => portraits.hash(id) % cells;
     let id = base;
-    if (!(fits(score, cell(base)) && (want === null || TONES[cell(base)] === want))) {
+    // Suffixe « :uN » (visages-clubs.cjs) : visage choisi pour être unique dans l'effectif quand la teinte attendue n'offrait plus de
+    // visage libre ; la carrure reste respectée, la teinte n'est plus exigée. Aucun identifiant d'avant ne porte ce suffixe.
+    const libre = /:u\d+$/.test(base);
+    if (!(fits(score, cell(base)) && (libre || want === null || TONES[cell(base)] === want))) {
       let found = null;
       for (const strict of [true, false]) {
         for (let k = 1; k <= 400 && found === null; k++) {
