@@ -94,6 +94,9 @@ func verifier_cadrage(etape: String) -> void:
 			check(cadre.grow(1).encloses(controle.get_global_rect()), "%s : « %s » dans son affiche" % [etape, str(controle.get("text")).left(40)])
 	var pied := node("PacksFooter")
 	check(pied != null and ecran.encloses(pied.get_global_rect()), etape + " : pied entier")
+	# Diagnostic seulement (aucune vérification de plus) : si un cadrage de cette étape échoue, le journal dit pourquoi.
+	if failures.any(func(m: String) -> bool: return m.begins_with(etape)):
+		printerr("DIAGNOSTIC %s : erreur=« %s » statut=« %s » attente=%s défilement=%s pied=%s écran=%s" % [etape, str(app.last_error), str(app.status.text) if app.status != null else "?", str(app.waiting), str((zone as ScrollContainer).get_v_scroll_bar().max_value) if zone != null else "?", str(pied.get_global_rect()) if pied != null else "?", str(ecran)])
 
 func textes() -> String:
 	var lus: Array[String] = []
