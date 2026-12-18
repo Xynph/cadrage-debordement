@@ -1,6 +1,6 @@
 extends SceneTree
 ## Recrutement › Prêts (proposition A, 16/12/2026) : onglet, liste classée autour du blessé (MIEUX / PAREIL / MOINS BIEN, note
-## « estimée »), NON avec sa raison, OUI, Effectif et fiche de l'emprunté.
+## du staff ; jamais observé : « — », sans verdict), NON avec sa raison, OUI, Effectif et fiche de l'emprunté.
 ## CD_PRETS_ENTRANTS_CAPTURES=<dossier> (+ CD_PRETS_ENTRANTS_TAILLE=LxH) : prets-entrants-<ecran>-<L>.png.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 var app: Control
@@ -294,23 +294,21 @@ func run() -> void:
 		elif vu_blesse: apres_blesse.append(str(n.get_meta("verdict")))
 		else: avant_blesse.append(str(n.get_meta("verdict")))
 	check(avant_blesse.all(func(v: String) -> bool: return v == "MIEUX"), "Au-dessus du blessé : mieux seulement " + str(avant_blesse))
-	check(not apres_blesse.has("MIEUX") and apres_blesse.rfind("PAREIL") <= maxi(-1, apres_blesse.find("MOINS BIEN") - 1 if apres_blesse.has("MOINS BIEN") else apres_blesse.size()), "Dessous : pareil puis moins bien")
-	var tous: Array = avant_blesse + apres_blesse
-	check(tous.has("MIEUX") and tous.has("PAREIL") and tous.has("MOINS BIEN"), "Les trois verdicts : %d / %d / %d" % [tous.count("MIEUX"), tous.count("PAREIL"), tous.count("MOINS BIEN")])
-	var montres := toutes.filter(func(n: Control) -> bool: return vue.grow(1).encloses(n.get_global_rect())).map(func(n: Node) -> String: return str(n.get_meta("verdict")))
-	check(montres.has("MIEUX") and montres.has("PAREIL") and montres.has("MOINS BIEN"), "Les trois verdicts visibles sans défiler")
+	# Sans note (jamais observé, décision de Léo du 17/12/2026) : ni verdict ni place au-dessus du blessé, rangé en fin par nom.
+	var premier_sans := apres_blesse.find("")
+	check(not apres_blesse.has("MIEUX") and (premier_sans < 0 or apres_blesse.slice(premier_sans).all(func(v: String) -> bool: return v.is_empty())), "Dessous : pareil, moins bien, puis les jamais observés")
+	var sans_note := candidats.filter(func(n: Node) -> bool: return str(n.get_meta("lettre")) == "?")
+	check(not sans_note.is_empty() and sans_note.all(func(n: Node) -> bool: return str(n.get_meta("verdict")).is_empty() and n.find_children("PretsSansNote_*", "Label", true, false).size() == 1), "Jamais observés : « — » et aucun verdict (%d)" % sans_note.size())
 	check(candidats.all(func(n: Node) -> bool: return payables.get(str(n.get_meta("player_id")), false) != hors.has(n)), "Les payables d'abord, les trop chers sous « HORS BUDGET »")
 	check(hors.all(func(n: Node) -> bool: return n.find_child("PretsDemander_*", true, false) == null), "Trop cher : pas de bouton")
 	# Poste en toutes lettres avec numéro, pour le blessé et chaque joueur.
 	check(([blesse] + candidats).all(func(n: Node) -> bool: return n.find_children("PretsLignePoste_*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Troisième ligne · n° "))), "« Troisième ligne · n° … » sur chaque ligne")
-	# Note estimée marquée « estimée », jamais sur notre blessé ; un joueur jamais observé ne porte aucun Niveau.
-	var estimes := candidats.filter(func(n: Node) -> bool: return n.get_meta("estimee"))
-	check(not estimes.is_empty() and estimes.all(func(n: Node) -> bool: return n.find_children("PretsEstimee_*", "Label", true, false).size() == 1), "Notes estimées marquées : %d" % estimes.size())
-	check(not blesse.get_meta("estimee") and blesse.find_children("PretsEstimee_*", "Label", true, false).is_empty(), "Notre blessé : note connue")
-	check(candidats.all(func(n: Node) -> bool: return str(n.get_meta("lettre")) != "?"), "Une note pour chaque joueur")
-	for n: Node in estimes:
+	# Plus de note « estimée » ; notre blessé garde sa note ; rien du vrai Niveau ni de l'estimation n'est envoyé pour un jamais observé.
+	check(found("PretsEstimee_*") == null and found("PretsEntrantsLignes").find_children("PretsEstimee_*", "", true, false).is_empty(), "Plus de note « estimée »")
+	check(str(blesse.get_meta("lettre")) != "?", "Notre blessé : note connue")
+	for n: Node in sans_note:
 		var c: Dictionary = salaires[str(n.get_meta("player_id"))]
-		check(c.get("rating") == null and not c.has("niveauCalcule"), "Aucun Niveau vrai envoyé : " + str(c.name))
+		check(c.get("rating") == null and not c.has("niveauCalcule") and not c.has("noteEstimee"), "Aucune note envoyée : " + str(c.name))
 	var page := found("CarnetMarket")
 	var bulles := page.find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return (c.name.begins_with("Prets") or c.name.begins_with("MarketTabPrets")) and not c.tooltip_text.is_empty())
 	check(bulles.is_empty(), "Aucune bulle au survol sur l'écran des prêts : " + ", ".join(bulles.map(func(c: Control) -> String: return "%s « %s »" % [c.name, c.tooltip_text])))
@@ -373,7 +371,7 @@ func run() -> void:
 	check(texte("PretsEntrantsCompte").begins_with("1 /"), "Compteur à jour : " + texte("PretsEntrantsCompte"))
 	var recrue := found("PretsLigne_" + cle(oui))
 	check(recrue != null and recrue.get_meta("genre") == "recrue" and found("PretsNotreBlesse") != null, "Nos joueurs du poste, la recrue dedans, le blessé à sa place")
-	check(lignes().all(func(n: Node) -> bool: return not n.get_meta("estimee")), "Nos joueurs : notes connues")
+	check(lignes().all(func(n: Node) -> bool: return str(n.get_meta("lettre")) != "?"), "Nos joueurs : notes connues")
 	var lettre_recrue := str(recrue.get_meta("lettre")) if recrue != null else ""
 	var onglet := found("MarketTabPrets") as Button
 	check(onglet != null and onglet.text.ends_with("1"), "L'onglet compte l'emprunté")

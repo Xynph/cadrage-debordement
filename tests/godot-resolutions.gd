@@ -69,6 +69,16 @@ func police_min(noeud: Node, mini: Array) -> void:
 			if px < mini[0]: mini[0] = px; mini[1] = str(l.text).left(30)
 		police_min(enfant, mini)
 
+## Libellés dont le texte, à sa taille réelle, dépasse la boîte (points de suspension affichés).
+func coupe_label(noeud: Node, sortie: Array) -> void:
+	for enfant in noeud.get_children():
+		if enfant is Label and (enfant as Label).is_visible_in_tree() and not (enfant as Label).text.strip_edges().is_empty():
+			var l: Label = enfant
+			var police := l.get_theme_font("font")
+			var largeur := police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and largeur > l.size.x + 1.0: sortie.append("%s (%d > %d)" % [l.text, roundi(largeur), roundi(l.size.x)])
+		coupe_label(enfant, sortie)
+
 func verifier(route: String, t: Vector2i) -> void:
 	var nom := "%s %dx%d" % [route, t.x, t.y]
 	var shell: Control = app.root_content
@@ -92,6 +102,12 @@ func verifier(route: String, t: Vector2i) -> void:
 	var mini := [INF, ""]
 	police_min(layout, mini)
 	check(mini[0] >= 11.0, nom + " : texte lisible (plus petite police %.1f px : %s)" % [mini[0], mini[1]])
+	# Panneau Groupe de l'Effectif : aucun libellé coupé (« Confiance en toi » l'était en 720p, plancher de 11 px).
+	var groupe := shell.find_child("PanneauEffectif_groupe", true, false)
+	if route == "Effectif" and groupe != null:
+		var coupes: Array = []
+		coupe_label(groupe, coupes)
+		check(coupes.is_empty(), nom + " : libellés du panneau Groupe coupés " + str(coupes.slice(0, 3)))
 	# 4K : la mise en page grandit avec l'écran (pas d'interface minuscule), sans dépasser l'échelle d'origine × 1,6.
 	if t.y >= 2160: check(layout.scale.y >= 1.4 and layout.scale.y <= 1.6, nom + " : interface à l'échelle de l'écran (%.2f)" % layout.scale.y)
 

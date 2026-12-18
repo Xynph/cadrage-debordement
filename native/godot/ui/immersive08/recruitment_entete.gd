@@ -18,6 +18,8 @@ func _vers_finances(onglet: String) -> void:
 func _header() -> void:
 	var titre := Kit.titre_page(self, 0, 44, "Recrutement", 38, 700)
 	titre.name = "RecruitmentTitle"
+	# Large étiquette : elle ne doit pas prendre les clics des onglets posés à sa droite.
+	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Calendrier du recrutement (calendrier-mutations.cjs, model.mutations) : période des joueurs sans club en pastille
 	# (icône + « Ouvert · 31 déc. ») ; la raison et la période des mutations restent dans l'infobulle.
 	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
@@ -214,9 +216,15 @@ func _needs() -> void:
 
 
 func _tabs() -> void:
+	# Pages du joker médical et des prêts (ni besoins ni sources) : la rangée commune des onglets, sous les compteurs.
+	if tab in [Joker.ONGLET, Emprunts.ONGLET]:
+		Onglets.construire(self, app, tab, 154.0, false)
+		return
+	var y_onglets := 266.0
+	# Vues d'avant : un premier onglet ramène à la Base des joueurs (et à la rangée « Plan d'effectif… »).
+	# Les onglets « façon FM » restent atteignables d'ici : en petit, à droite du titre.
+	Onglets.construire_compact(self, app, 38.0, 360.0)
 	var x := 0.0
-	# Sur les pages du joker médical et des prêts, la rangée d'onglets monte sous les compteurs (ni besoins ni sources).
-	var y_onglets := 154.0 if tab in [Joker.ONGLET, Emprunts.ONGLET] else 266.0
 	for i in TABS.size():
 		var id := "MarketFollowed" if i == 2 else "MarketTab" + str(i)
 		var libelle: String = TABS[i]
@@ -255,7 +263,6 @@ func _tabs() -> void:
 		x += largeur + 8
 	if Joker.disponible(app.model): x = _onglet_joker(x, y_onglets)
 	if Emprunts.disponible(app): x = _onglet_prets(x, y_onglets)
-	if tab in [Joker.ONGLET, Emprunts.ONGLET]: return
 	# Sources : le marché des joueurs et la relève (décision D7, accord de Léo via le directeur, 30/11) sont deux sources
 	# de ce tableau ; les autres clubs restent un écran à part.
 	var droite := float(WIDTH) - 8.0

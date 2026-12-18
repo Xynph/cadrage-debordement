@@ -178,6 +178,8 @@ func verifier_fourchettes() -> void:
 func avis_avant_signature() -> bool:
 	if not await command("new_career", {"mode": "world-champ", "club": 4, "start": "veille", "qualites": "fourchette"}): return false
 	if not await Flow.settle_club_meetings(app, self, check): return false
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	var besoins: Array = app.model.get("decisions", {}).get("recruitment", {}).get("needs", [])
 	piste_id = ""
@@ -226,6 +228,8 @@ func avis_avant_signature() -> bool:
 	if not await command("save") or not await command("export"): return false
 	var texte: String = app.model.meta.exportText
 	if not await command("import", {"text": texte}): return false
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await ouvrir_rapport()
 	check(texte_avis("Recruteur") == recruteur and texte_avis("Adjoint") == adjoint and not adjoint.is_empty(), "Les deux avis restent identiques après reprise de la sauvegarde")
@@ -258,6 +262,8 @@ func moteur_pret() -> void:
 
 ## Le lien de la piste choisie ouvre la sous-page ; Échap / retour ramènent à la liste.
 func lien_depuis_la_liste() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	if node("OpenRecruiterReport") == null and node("MarketShowAll") != null: await press("MarketShowAll")
@@ -592,6 +598,8 @@ func reception_et_fiche() -> void:
 		shot("final-fiche-agent-%d" % root.size.x)
 		PetiteFenetre.fermer_derniere(self)
 		await settle(6)
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(8)
 

@@ -45,6 +45,8 @@ func press(id: String) -> bool:
 
 ## Même critères, mission en cours : un seul envoi, bouton désarmé dès le clic puis après la réponse.
 func mission_unique() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle()
 	if not await press("RechercheCibleeOuvrir"): return

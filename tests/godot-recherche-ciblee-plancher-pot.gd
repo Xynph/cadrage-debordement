@@ -50,6 +50,8 @@ func run() -> void:
 	while app.waiting and Time.get_ticks_msec() < limite: await process_frame
 	check(not app.waiting and not app.model.get("squad", []).is_empty(), "Effectif chargé")
 	app.coach.close()
+	# Le Recrutement s'ouvre sur la Base des joueurs : le tableau (et son entrée « Recherche ciblée ») est un cran plus loin.
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle()
 	await presser("RechercheCibleeOuvrir")

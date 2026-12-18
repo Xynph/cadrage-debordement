@@ -33,7 +33,16 @@ test('Sous contrat : liste, recherche ciblée, rapports enregistrés et négocia
    const scouts = m.clubLife.rechercheCiblee.recruteurs.map(x => x.id).slice(0, 2);
    m = jeu.call('scout_mission', { family: 7, maxAge: 35, budget: 10000000, maxWage: 100000, confirmed: true, position: 12, minNote: 0, minPotential: 0, minAge: 18, scouts, role: 'centre-perceur', priority: 'prioritaire' });
    m = jouer(jeu, m, 2);
-   assert.ok(lire('S.manager.reports.length') >= 1, 'un vrai rapport de mission');
+   // Recherche « comme FM » (marque rechercheFM) : joueurs trouvés dans S.rechercheFM, en note estimée, pas observés ;
+   // l'un d'eux, sous contrat ailleurs, est ensuite observé (il rejoint la liste des joueurs observés lue plus bas).
+   const trouves = lire('S.rechercheFM.recherches.flatMap(r=>r.fm.resultats)');
+   assert.ok(trouves.length >= 1, 'une vraie recherche aboutie');
+   // Contrat qui continue : pour un contrat qui s'achève, l'agent n'ouvre pas de négociation (pré-contrat, autre chiffre).
+   const aObserver = trouves.find(r => r.clubId !== null && lire(`S.clubs[${r.clubId}].players.find(p=>p.id===${JSON.stringify(r.playerId)})?.contractEnd>S.season`));
+   assert.ok(aObserver, 'un joueur trouvé sous contrat ailleurs');
+   m = jeu.call('observe_player', { playerId: aObserver.playerId, confirmed: true, context: { season: m.meta.season, week: m.meta.week, club: 102 } });
+   m = jouer(jeu, m, 2);
+   assert.ok(m.clubLife.rechercheCiblee.connus.some(x => x.id === aObserver.playerId), 'joueur trouvé puis observé');
    // Joueur sous contrat et joueur libre dont la demande de l'affaire n'est pas l'ouverture, plus un joueur disparu.
    ancien = lire(`(()=>{
     const un=(p,club)=>({id:p.id,club,age:p.age,name:p.name,pos:p.pos,fam:p.fam,vieux:club===null?affairesDemandeLibre(p):affairesDemandeRecrue(p,club),neuf:club===null?negoDemandeLibre(p):negoDemandeRecrue(p,club)});
@@ -111,7 +120,9 @@ test('Sous contrat : liste, recherche ciblée, rapports enregistrés et négocia
   const connus = m.clubLife.rechercheCiblee.connus.filter(x => x.club);
   assert.ok(connus.length >= 1, 'joueurs sous contrat observés');
   for (const x of connus) {
-   const attendu = lire(`(()=>{const p=S.clubs[${x.club.id}].players.find(q=>q.id===${JSON.stringify(x.id)});return p?Math.max(1000,negoDemandeRecrue(p,${x.club.id})):null;})()`);
+   // Contrat qui s'achève cette saison : l'agent n'ouvre pas de négociation (negoDemandeRecrue nul), la demande de l'affaire
+   // s'applique (recherche-ciblee.cjs, conditions) ; joueurs observés en match plus nombreux avec les semaines de l'observation.
+   const attendu = lire(`(()=>{const p=S.clubs[${x.club.id}].players.find(q=>q.id===${JSON.stringify(x.id)});if(!p)return null;const o=negoDemandeRecrue(p,${x.club.id});return Math.max(1000,Number.isFinite(o)?o:affairesDemandeRecrue(p,${x.club.id}));})()`);
    if (attendu !== null) assert.equal(x.salaire, attendu, 'recherche ciblée : ' + x.nom);
   }
   // Signature au salaire convenu : la carrière rechargée se rejoue jusqu'au bout d'une recrue.

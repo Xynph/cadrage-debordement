@@ -155,6 +155,8 @@ func visible_paint_overlaps(control: Control) -> bool:
 			if node.get_global_rect().intersects(control.get_global_rect()): return true
 	return false
 func market_keyboard() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement"); await settle()
 	for expected in ["MarketDirection", "MarketReset"]:
 		var candidate: Button

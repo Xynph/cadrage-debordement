@@ -5,10 +5,13 @@ module.exports=function nativeDecisions(){
  if(!S)return null;
  const own=club(),locked=!!S.live||S.phase==='ended',capacity=professionalCapacity(own);
  const needs=recruitmentNeeds(JSON.parse(JSON.stringify(own))).map(x=>({...x,qualityLabel:ATTR[x.quality]}));
- const availableIds=new Set(managerPool().map(p=>p.id));
+ // Identifiés : libres ET sous contrat dans un autre club (recherche ciblée : un joueur trouvé chez un autre club n'est
+ // pas « disparu », 16/12/2026). Lecture seule ; les autres clubs ne sont lus qu'au premier rapport absent des libres.
+ const availableIds=new Set(managerPool().map(p=>p.id));let ailleurs=null;
+ const identifie=id=>{if(availableIds.has(id))return true;if(!ailleurs){ailleurs=new Set();for(const c of S.clubs)if(c.id!==S.club)for(const p of c.players)ailleurs.add(p.id);}return ailleurs.has(id);};
  function assessment(r){
   const known=n=>Number.isFinite(n),date=Number.isInteger(r.season)&&Number.isInteger(r.week),age=date&&known(S.economy?.week)&&r.week<=S.economy.week?S.economy.week-r.week:null;
-  const available=availableIds.has(r.playerId),stale=age===null?null:age>13;
+  const available=identifie(r.playerId),stale=age===null?null:age>13;
   const need=Number.isInteger(r.family)?needs.find(n=>n.family===r.family):null;
   const source=date?'Saison '+(typeof libelleSaison==='function'?libelleSaison:String)(r.season)+' · semaine de suivi '+r.week:'Date du rapport non conservée';
   const observed=[],estimates=[],limits=['Qualités détaillées non archivées : aucune force technique précise ne peut être affirmée.'];

@@ -15,8 +15,11 @@ const racine = path.resolve(__dirname, '..');
 test('Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)', { skip: !godot && 'SDK Godot requis', timeout: 1500000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-une-note-profil-'));
   try {
-    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
+    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
     try {
+      // Joueurs déjà observés pour ce parcours : l'ancienne mission de repérage (la recherche « comme FM » est couverte par
+      // tests/recherche-ciblee-fm.cjs et tests/godot-recrutement-recherches).
+      jeu.bridge.vm.run('globalThis.nativeAncienneRechercheFM=true');
       let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, qualites: 'fourchette' }));
       // Joueurs des autres clubs observés de loin : une vraie mission de recherche (comme tests/recherche-ciblee.cjs).
       const scouts = m.clubLife.rechercheCiblee.recruteurs.map(x => x.id);

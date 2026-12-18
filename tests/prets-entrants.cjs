@@ -284,7 +284,9 @@ function vivierEstime(niveauRecruteur, graine = 7) {
   }
   return s;
 }
-const estimations = s => Object.fromEntries(lireFeuille(s, { poste: 'arriere' }).candidats.map(c => [c.id, c.noteEstimee]));
+// L'estimation du recruteur (K.estimer) ne sort plus vers l'écran des Prêts (décision de Léo du 17/12/2026 : jamais observé =
+// aucune note) ; elle reste son jugement interne (recherche ciblée : note minimum, classement de ses propositions).
+const estimations = s => Object.fromEntries(lireFeuille(s, { poste: 'arriere' }).candidats.map(c => [c.id, K.estimer(s, joueur(s, c.id))]));
 const ecart = s => { const v = Object.values(estimations(s)); assert.ok(v.length > 30); return v.reduce((n, x) => n + Math.abs(x - 68), 0) / v.length; };
 
 test('Note estimée : entière, stable d’une visite à l’autre, propre à la carrière, rien d’écrit', () => {
@@ -315,12 +317,12 @@ test('Note estimée : un recruteur faible (ou absent) se trompe plus, dans des b
   assert.deepEqual(estimations(s), estimations(vivierEstime(45)));
 });
 
-test('Note estimée : un joueur déjà observé n’en a pas (l’écran reprend la note du marché et de sa fiche)', () => {
+test('Feuille des Prêts : aucune note estimée, observé ou non (l’écran reprend la note du staff, « — » sinon)', () => {
   const s = vivierEstime(70), vu = 'c1-arriere0';
   globalThis.nativeKnowledge = { stages: () => new Map([[vu, 'observed']]) };
   try {
-    const e = estimations(s);
-    assert.equal(e[vu], undefined);
-    assert.ok(Number.isSafeInteger(e['c1-arriere1']));
+    const f = lireFeuille(s, { poste: 'arriere' });
+    assert.ok(f.candidats.length > 30);
+    assert.ok(f.candidats.every(c => c.noteEstimee === undefined), 'aucune note estimée envoyée à l’écran');
   } finally { delete globalThis.nativeKnowledge; }
 });

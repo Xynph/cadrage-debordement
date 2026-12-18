@@ -44,6 +44,38 @@ static func _donnees(app: Control) -> Dictionary:
 	var d: Variant = app.model.get("clubLife", {}).get("rechercheCiblee")
 	return d if d is Dictionary else {}
 
+## Signature d'une recherche « comme FM » : deux sauvegardes peuvent donner le même identifiant « recherche-N ».
+static func _signature(r: Dictionary) -> String:
+	return "%s|%s|%d|%s" % [str(r.get("id", "")), str(r.get("envoi", "")), int(r.get("maillot", 0)), JSON.stringify(r.get("criteres", {}))]
+
+## Recherches non terminées du moteur (rechercheCiblee.recherches).
+static func _actives(donnees: Variant) -> Array:
+	if not donnees is Dictionary: return []
+	return (donnees as Dictionary).get("recherches", []).filter(func(r: Variant): return r is Dictionary and str(r.get("statut", "")) != "terminee")
+
+## Tout ce qui est en cours ou en file, sous une même forme : anciennes missions et recherches « comme FM ».
+static func _missions(donnees: Variant) -> Array:
+	if not donnees is Dictionary: return []
+	var out: Array = (donnees as Dictionary).get("missions", []).duplicate()
+	for r: Dictionary in _actives(donnees):
+		var semaine: Dictionary = r.get("semaine", {})
+		out.append({"id": str(r.id), "rechercheId": _signature(r), "status": "active" if str(r.statut) == "en-cours" else "queued",
+			"remaining": maxi(0, int(semaine.get("total", 0)) - int(semaine.get("faite", 0))), "maillot": int(r.get("maillot", 0)),
+			"role": str(r.get("role", "")), "priorite": str(r.get("priorite", "")), "cycle": int(r.get("cycle", 1))})
+	return out
+
+## Missions portant leurs critères (`cible`), pour la garde d'envoi et les vignettes des recruteurs.
+static func _ciblees(app: Control) -> Array:
+	var out: Array = []
+	var recrutement: Variant = app.model.get("decisions", {}).get("recruitment")
+	if recrutement is Dictionary: out.append_array(recrutement.get("missions", []))
+	for r: Dictionary in _actives(_donnees(app)):
+		var c: Dictionary = r.get("criteres", {})
+		out.append({"id": str(r.id), "status": "active", "maxAge": int(c.get("maxAge", 0)), "budget": int(c.get("budget", -1)),
+			"cible": {"position": int(r.get("maillot", 0)), "role": str(r.get("role", "")), "priority": str(r.get("priorite", "")),
+				"minAge": int(c.get("minAge", 0)), "minNote": int(c.get("minNote", 0)), "minPotential": int(c.get("minPotential", 0)), "scouts": c.get("scouts", [])}})
+	return out
+
 static func _nouveau_brouillon(app: Control, e: Dictionary) -> void:
 	var brouillons: Dictionary = app.get_meta(BROUILLONS, {"dernier_id": 0, "missions": {}})
 	brouillons.dernier_id = int(brouillons.dernier_id) + 1
@@ -237,7 +269,7 @@ static func _mission_en_cours(app: Control, e: Dictionary) -> bool:
 	var recherche_id := str(suivies.get(e.get("brouillon_id", 0), ""))
 	if recherche_id.is_empty(): return false
 	# La projection ne contient que les missions actives ou en file.
-	for mission: Dictionary in _donnees(app).get("missions", []):
+	for mission: Dictionary in _missions(_donnees(app)):
 		if mission.rechercheId == recherche_id: return true
 	return false
 
@@ -251,7 +283,8 @@ static func lancer(app: Control, e: Dictionary) -> bool:
 	var recherche_id := "recherche-" + Crypto.new().generate_random_bytes(16).hex_encode()
 	var payload := _charge(app, e)
 	payload["rechercheId"] = recherche_id
-	app.set_meta(ENVOI_EN_COURS, {"brouillon_id": e.brouillon_id, "recherche_id": recherche_id})
+	app.set_meta(ENVOI_EN_COURS, {"brouillon_id": e.brouillon_id, "recherche_id": recherche_id,
+		"avant": _actives(_donnees(app)).map(func(r: Dictionary): return _signature(r))})
 	var accepte: bool = app._command("scout_mission", payload)
 	if not accepte and not app.get_meta(ENVOI_EN_COURS, {}).get("interrompu", false): app.remove_meta(ENVOI_EN_COURS)
 	return accepte
@@ -262,12 +295,19 @@ static func apres_reponse(app: Control, ok: bool, model: Dictionary = {}) -> voi
 		var envoi: Dictionary = app.get_meta(ENVOI_EN_COURS)
 		var brouillons: Dictionary = app.get_meta(BROUILLONS)
 		# Les associations périmées ne sont plus utiles, même si on revient à un ancien brouillon.
-		var en_cours: Array = model.get("clubLife", {}).get("rechercheCiblee", {}).get("missions", [])
+		var donnees: Variant = model.get("clubLife", {}).get("rechercheCiblee")
+		var en_cours: Array = _missions(donnees)
 		var recherches: Array = en_cours.map(func(mission: Dictionary): return mission.rechercheId)
 		var suivies: Dictionary = brouillons.missions
 		for cle: Variant in suivies.keys():
 			if suivies[cle] not in recherches: suivies.erase(cle)
 		if envoi.recherche_id in recherches: suivies[envoi.brouillon_id] = envoi.recherche_id
+		else:
+			# Le moteur numérote lui-même les recherches « comme FM » : la nouvelle est celle qui n'existait pas à l'envoi.
+			for r: Dictionary in _actives(donnees):
+				if _signature(r) in envoi.get("avant", []): continue
+				suivies[envoi.brouillon_id] = _signature(r)
+				break
 	app.remove_meta(ENVOI_EN_COURS)
 
 static func interrompre(app: Control) -> void:
@@ -312,7 +352,7 @@ static func deja_envoyee(app: Control, e: Dictionary) -> bool:
 	if not recrutement is Dictionary: return false
 	var recruteurs_voulus: Array = (voulue.scouts as Array).duplicate()
 	recruteurs_voulus.sort()
-	for mission: Variant in recrutement.get("missions", []):
+	for mission: Variant in _ciblees(app):
 		if not mission is Dictionary or str(mission.get("status", "")) == "done": continue
 		var c: Variant = mission.get("cible")
 		if not c is Dictionary: continue
@@ -654,10 +694,10 @@ static func _ouvrir_joueur(app: Control, e: Dictionary, id: String) -> void:
 ## Mission ciblée qui occupe ce recruteur : [mission, poste, avancement] ou [] s'il est libre.
 static func _mission_de(app: Control, id: String) -> Array:
 	var cibles := {}
-	for m: Variant in app.model.get("decisions", {}).get("recruitment", {}).get("missions", []):
+	for m: Variant in _ciblees(app):
 		if m is Dictionary and m.get("cible") is Dictionary: cibles[str(m.get("id", ""))] = (m.cible as Dictionary).get("scouts", [])
 	var attente: Array = []
-	for mis: Dictionary in _donnees(app).get("missions", []):
+	for mis: Dictionary in _missions(_donnees(app)):
 		if id not in (cibles.get(str(mis.get("id", "")), []) as Array): continue
 		var n := int(mis.get("maillot", 0))
 		var poste := "?"
@@ -741,7 +781,7 @@ static func _pied(app: Control, page: Control, fond: Control, e: Dictionary) -> 
 	var x := _recruteurs(app, page, fond, e, vues) + 14.0
 	# Missions que personne ne porte à l'écran (file d'attente, club sans recruteur nommé) : en pilules.
 	var xm := x
-	for mis: Dictionary in _donnees(app).get("missions", []):
+	for mis: Dictionary in _missions(_donnees(app)):
 		if str(mis.get("id", "")) in vues or vues.size() >= 4: continue
 		var n := int(mis.get("maillot", 0))
 		var sigle := str(Roles.POSTE.get(str(Roles.FAMILLE[n - 1]), "")) if n >= 1 and n <= 15 else "?"

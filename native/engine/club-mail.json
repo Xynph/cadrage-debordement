@@ -564,6 +564,10 @@
         { "sujet": "Mission terminée : {n} profil{n_s}", "corps": "Rapport bouclé, coach : {n} profil{n_s} observé{n_s} sur la mission.\n\nMon préféré : {joueur}, {poste_bas} de {age} ans. Il a le volume de jeu et la tête pour s’adapter vite chez nous.\n\n{profils_notes} Si tu veux avancer, je peux relancer son entourage cette semaine." },
         { "sujet": "Rapport du recruteur", "corps": "J’ai vu ce qu’il fallait voir. {joueur} ({poste_bas}, {age} ans) sort du lot, avec une constance rare sur les matchs observés.\n\nIl ne coûtera pas rien, mais pour une équipe {classement}, c’est le genre de joueur qui fait la différence.\n\nLe dossier complet est dans Recrutement, avec {n} profil{n_s} au total." }
       ],
+      "formulationsRecherche": [
+        { "sujet": "Recherche terminée : {n} nom{n_s}", "corps": "Recherche bouclée, coach : {n} nom{n_s} pour toi.\n\nCelui qui m’intrigue le plus : {joueur}, {poste_bas} de {age} ans.\n\nPas encore de note : il faut d’abord l’observer. Tout est dans Recrutement › Recherches." },
+        { "sujet": "Rapport du recruteur", "corps": "{n} nom{n_s} pour ta recherche. {joueur} ({poste_bas}, {age} ans) mérite qu’on aille le voir jouer.\n\nPas de note tant qu’on ne l’a pas observé. Tout est dans Recrutement › Recherches." }
+      ],
       "reponses": []
     },
     "agent": {

@@ -426,7 +426,9 @@ static func lignes_club(app: Control) -> Array:
 	var ventes: Variant = model.get("sales")
 	if ventes is Dictionary and ventes.get("offers") is Array:
 		var n: int = ventes.offers.size()
-		sortie.append(["Offres reçues", G.n(n), ORANGE if n > 0 else Charte.IVOIRE, func(): app._navigate("Recrutement"), "OfficeClubOffres"])
+		sortie.append(["Offres reçues", G.n(n), ORANGE if n > 0 else Charte.IVOIRE, func():
+			app.set_meta("open_player_sales", true)
+			app._navigate("Recrutement"), "OfficeClubOffres"])
 	var fins := P.contracts_ending(model).size()
 	sortie.append(["Fins de contrat", G.n(fins), ORANGE if fins > 0 else Charte.IVOIRE, func(): Office.open_roster_contracts(app), "OfficeClubContrats"])
 	var meta: Dictionary = model.get("meta", {})

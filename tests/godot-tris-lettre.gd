@@ -390,6 +390,8 @@ func departages_formation_plan() -> void:
 	print("TRIS_LETTRE Planificateur : %d égalités comparées, %d écarts" % [comparees, ecarts.size()])
 
 func recrutement_couleur() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement")
 	await poser(24)
 	# L'écran arrive filtré sur le premier besoin (des jeunes inconnus, « ? ») : « Tout le marché », comme le bouton du même nom.
@@ -471,6 +473,8 @@ func captures(joueur: String) -> void:
 		app.navigation_controller.open_entity({"kind": "player", "id": joueur})
 		await capture("fiche-joueur-roles-postes", v)
 		load("res://ui/immersive08/recherche_ciblee.gd").demander(app, "Centre")
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement")
 		await poser(24)
 		await capture("recrutement-recherche-ciblee", v)

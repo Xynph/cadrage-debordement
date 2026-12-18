@@ -1,8 +1,7 @@
 extends RefCounted
 ## Recrutement › Prêts : emprunter un joueur (proposition A du 16/12/2026). Les candidats du poste en une liste classée autour
 ## de notre blessé (au-dessus = mieux, à côté = pareil, dessous = moins bien), un bouton par ligne ; poste, part du salaire et
-## durée dans la barre du bas ; OUI / NON en grand avec la raison. Note : celle que le staff connaît, sinon l'estimation de
-## notre recruteur, marquée « estimée ».
+## durée dans la barre du bas ; OUI / NON en grand avec la raison. Note : celle que le staff connaît ; jamais observé : « — ».
 ## Données : lecture moteur `prets_entrants_sheet` (native/engine/prets-entrants.cjs, `feuille`), décision :
 ## `pret_entrant_demander`. Onglet visible seulement quand le club peut emprunter (Élite, deuxième division).
 
@@ -159,13 +158,10 @@ static func _poste_long(p: Dictionary) -> String:
 
 # ---------------------------------------------------------------- notes et classement
 
-## La note d'un joueur sur cet écran : {note: {bas, haut}, estimee}. Celle que le staff connaît (nos joueurs, joueurs déjà
-## observés : la même qu'au marché et sur la fiche) ; sinon l'estimation de notre recruteur (`noteEstimee`, moteur), marquée.
+## La note d'un joueur sur cet écran : {note: {bas, haut}}. Celle que le staff connaît (nos joueurs, joueurs déjà observés :
+## la même qu'au marché et sur la fiche) ; jamais observé : aucune (bas = -1, « — », rangé en fin), décision de Léo du 17/12/2026.
 static func _note(app: Control, p: Dictionary, notre: bool) -> Dictionary:
-	var note := Notation.lettre_niveau(app.model, p, notre)
-	if int(note.bas) >= 0 or not p.has("noteEstimee"): return {"note": note, "estimee": false}
-	var i := Notation.indice(float(p.noteEstimee), Notation.reference_effectif(app.model))
-	return {"note": {"bas": i, "haut": i}, "estimee": true}
+	return {"note": Notation.lettre_niveau(app.model, p, notre)}
 
 ## MIEUX / PAREIL / MOINS BIEN que le joueur de référence ; "" sans référence.
 static func _verdict(note: Dictionary, reference: int) -> String:
@@ -269,7 +265,7 @@ static func _lignes_candidats(app: Control, f: Dictionary, part: int, duree: Str
 	for l: Dictionary in f.get("candidats", []):
 		var note := _note(app, l, false)
 		var choix := _part_de(l, part)
-		var e := {"p": l, "note": note.note, "estimee": note.estimee, "genre": "candidat", "verdict": _verdict(note.note, rang),
+		var e := {"p": l, "note": note.note, "genre": "candidat", "verdict": _verdict(note.note, rang),
 			"non": _non(app, str(l.playerId), part, duree), "blocage": "" if choix.get("blocage") == null else str(choix.blocage),
 			"ferme": ferme, "envoi": frais, "part": part, "duree": duree}
 		if ferme or str(e.blocage).is_empty(): payables.append(e)
@@ -404,7 +400,6 @@ static func _ligne(app: Control, contenu: Control, y: float, e: Dictionary, defi
 	ligne.set_meta("genre", genre)
 	ligne.set_meta("verdict", verdict)
 	ligne.set_meta("lettre", Notation.texte_note(e.note))
-	ligne.set_meta("estimee", bool(e.get("estimee", false)))
 	contenu.add_child(ligne)
 	D.place(ligne, Rect2(0, y, LARGEUR - 24, H_LIGNE))
 	var fond := Rect2(8, 3, LARGEUR - 40, H_LIGNE - 6)
@@ -418,8 +413,8 @@ static func _ligne(app: Control, contenu: Control, y: float, e: Dictionary, defi
 	Pieces._drapeau(ligne, p, Rect2(102, 11, 28, 20))
 	_coupe(ligne, 142, 30, Kit.casse(str(p.name)), 27, 450)
 	_coupe(ligne, 102, 55, _poste_long(p), 22, 490, Charte.IVOIRE_2, "PretsLignePoste_" + cle)
-	Notation.pastille_note(ligne, 610, H_LIGNE / 2.0, e.note, 46)
-	if bool(e.get("estimee", false)): _texte(ligne, 666, 40, "estimée", 22, Charte.IVOIRE_2, 600, 110, HORIZONTAL_ALIGNMENT_LEFT, "PretsEstimee_" + cle)
+	if int(e.note.get("bas", -1)) >= 0: Notation.pastille_note(ligne, 610, H_LIGNE / 2.0, e.note, 46)
+	else: _texte(ligne, 633, 42, "—", 28, Charte.IVOIRE_3, 800, 46, HORIZONTAL_ALIGNMENT_CENTER, "PretsSansNote_" + cle)
 	if genre in ["blesse", "titulaire"]:
 		_texte(ligne, 820, 41, str(e.texte), 27, Pieces.ROUGE.lightened(.2) if genre == "blesse" else Charte.IVOIRE, 800, 500, HORIZONTAL_ALIGNMENT_LEFT, "PretsReferenceTexte")
 		return
