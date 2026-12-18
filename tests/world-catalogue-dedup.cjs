@@ -24,6 +24,10 @@ function legacyDocument(text,vm){
  const doc=JSON.parse(text);
  // Les exports qui portaient ces fiches datent d'avant la mémoire des joueurs (memoire-joueurs.cjs, 07/12/2026).
  delete doc.state.memoireJoueurs;
+ // Ni les visages sans doublon dans un club (visages-clubs.cjs, 17/12/2026 : marque S.visagesClub et appearanceId de chaque joueur)
+ // : un export d'avant ne les porte pas, et le lecteur ne doit pas en inventer pour les six fiches (S.visagesClub absent = inactif).
+ delete doc.state.visagesClub;
+ for(const club of doc.state.clubs)for(const p of club.players)delete p.appearanceId;
  for(const[id,row]of Object.entries(loadLegacy().aliases)){
   const player={...structuredClone(row.player),worldProfile:structuredClone(row.worldProfile)};
   // The source potential follows the policy already declared by this export.
