@@ -95,6 +95,8 @@ func run() -> void:
 	app.timer.stop()
 	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
 	await Flow.settle_club_meetings(app, self, check)
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	await layout()
@@ -179,6 +181,8 @@ func layout() -> void:
 ## sur le poste ; « N suivie » → onglet Joueurs suivis ; « N fin » → Effectif trié par échéance ; pastille du marché →
 ## onglet Recherche ; salaire et durée → offre au joueur ; masse salariale → Finances › Salaires ; observation → confirmation.
 func tuiles_cliquables() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	for budget in ["RecruitmentTransferBudget", "RecruitmentBudgetAllocated", "RecruitmentBudgetSpent"]:
@@ -187,6 +191,8 @@ func tuiles_cliquables() -> void:
 		tuile.pressed.emit()
 		await settle(10)
 		check(app.route == "Finances" and str(app.management_ui.get("immersive08_finance_tab", "")) == "transfers", "Tuile budget « %s » → Finances › Transferts (%s)" % [budget, app.route])
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement", false)
 		await settle(10)
 	var pastille := node("RecruitmentWindowLien") as Button
@@ -215,6 +221,8 @@ func tuiles_cliquables() -> void:
 		pistes.pressed.emit()
 		await settle(8)
 		check(windows().is_empty() and node("CarnetMarket") != null, "Pastille « pistes » (%s) → liste du poste, sans fenêtre" % nom)
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement", false)
 		await settle(8)
 		break
@@ -228,6 +236,8 @@ func tuiles_cliquables() -> void:
 		await wait_engine()
 		# Accord de Léo via le directeur, 30/11 : l'offre au joueur est la sous-page « Contrat avec l'agent ».
 		check(node("RecrutementSubpage_contrat_agent") != null or app.find_child("RecrutementSubpage_contrat_agent", true, false) != null, "Tuile salaire → offre au joueur (sous-page)")
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement", false)
 		await wait_engine()
 	var masse := node("RecruitmentCostPayrollLien") as Button
@@ -235,6 +245,8 @@ func tuiles_cliquables() -> void:
 		masse.pressed.emit()
 		await wait_engine()
 		check(app.route == "Finances" and str(app.management_ui.get("immersive08_finance_tab", "")) == "wages", "Tuile masse salariale → Finances › Salaires (%s)" % app.route)
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement", false)
 		await wait_engine()
 	check(windows().is_empty(), "Aucune fenêtre ouverte par les tuiles et pastilles")
@@ -311,6 +323,8 @@ func subpages() -> void:
 ## Recherche ciblée (idée FM27 n° 26, option B) : une page en petite fenêtre ; liste = joueurs déjà observés seulement ;
 ## chaque clic s'applique ; « Envoyer le recruteur · 5 000 € » débite et lance la recherche (pastille « en cours »).
 func recherche_ciblee() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	var ouvert := await press("RechercheCibleeOuvrir")
@@ -369,7 +383,8 @@ func recherche_ciblee() -> void:
 	await command("export")
 	var apres: Dictionary = JSON.parse_string(app.model.meta.exportText).state
 	check(is_equal_approx(caisse - float(apres.clubs[int(apres.club)].cash), 5000.0), "5 000 € débités à l'envoi")
-	var mission: Dictionary = (apres.manager.missions as Array).back()
+	# La recherche « comme FM » a sa propre file dans la sauvegarde.
+	var mission: Dictionary = (apres.rechercheFM.recherches as Array).back()
 	check(mission.get("cible") is Dictionary and int(mission.cible.position) == 12 and str(mission.cible.priority) == "prioritaire" and str(mission.cible.role) == str(etat.role), "Critères envoyés au moteur (poste, rôle, priorité)")
 	check(app.find_child("RechercheCibleeFenetre", true, false) != null, "Recherche restée ouverte après l'envoi")
 	check(app.find_child("RechercheEnCours_0", true, false) != null, "Recherche en cours affichée")
@@ -624,6 +639,8 @@ func besoins_sans_chevauchement() -> void:
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]:
 		root.size = taille
 		await settle(10)
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement", false)
 		await settle(10)
 		for i in postes.size():
@@ -652,11 +669,15 @@ func besoins_sans_chevauchement() -> void:
 	recrutement["needs"] = avant
 	root.size = Vector2i(1920, 1080)
 	await settle(10)
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 
 ## Listes (choix de Léo du 21/11/2026) : en-tête trié souligné ▲/▼, pastilles de poste, forme récente en cases.
 func listes() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(8)
 	await press("MarketSort_Niveau")
@@ -694,6 +715,8 @@ func listes() -> void:
 	await press("PostePastille_tous")
 	app.management_ui.market.position = "Tous"
 	app.management_ui.market.search = ""
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(8)
 	lignes = app.root_content.find_children("MarketPlayer_*", "Button", true, false)
@@ -704,6 +727,8 @@ func listes() -> void:
 	for k in 5: matchs.append({"note": 5.0 + k, "semaine": k, "adversaire": "Rivaux %d" % k, "adversaireId": 1, "scorePour": 10, "scoreContre": 15 + k})
 	for p: Dictionary in app.model.market:
 		if str(p.id) == id: p["formeRecente"] = {"forme": [5.0, 6.0, 7.0, 8.0, 9.0], "matchs": matchs}
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	var ligne := node("MarketPlayer_" + id.replace(":", "_"))
@@ -724,6 +749,8 @@ func listes() -> void:
 	await settle(8)
 	check(node("FormeMatchFenetre") == null and app.route == "Recrutement", "Échap ferme la petite fenêtre du match")
 	for p: Dictionary in app.model.market: p.erase("formeRecente")
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(8)
 

@@ -36,8 +36,12 @@ func caisse() -> float:
 	var etat: Dictionary = sauvegarde.state
 	return float(etat.clubs[int(etat.club)].cash)
 
+## Recherches en cours ou en attente (le moteur garde aussi les terminées dans la même liste).
+func en_file(modele: Dictionary) -> Array:
+	return modele.get("clubLife", {}).get("rechercheCiblee", {}).get("recherches", []).filter(func(r: Dictionary): return r.statut != "terminee")
+
 func missions() -> int:
-	return app.model.get("clubLife", {}).get("rechercheCiblee", {}).get("missions", []).size()
+	return en_file(app.model).size()
 
 func identite() -> Variant:
 	var variation: Variant = app.model.get("meta", {}).get("careerVariation")
@@ -49,8 +53,13 @@ func fermer_refus() -> void:
 			d.hide()
 			d.confirmed.emit()
 
-func parcourir() -> void:
+## Le Recrutement s'ouvre sur la Base des joueurs : la fenêtre ciblée s'ouvre depuis le tableau.
+func aller_au_tableau() -> void:
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
+
+func parcourir() -> void:
+	aller_au_tableau()
 	if not presser("RechercheCibleeOuvrir") or not presser("RecherchePosteChoisir_8"): return
 	var avant := missions()
 	var montant: float = await caisse()
@@ -149,7 +158,7 @@ func relancer_apres_envoi(enregistre: bool) -> bool:
 	app.bridge.model_changed.connect(reception)
 	if not envoye: return false
 	var projection: Dictionary = app.bridge.model
-	var nouvelles: Array = projection.get("clubLife", {}).get("rechercheCiblee", {}).get("missions", [])
+	var nouvelles: Array = en_file(projection)
 	var attendu := ancien + int(enregistre)
 	if not check(app.bridge.last_timing.get("command") == "scout_mission" and app.bridge.last_response_ok == enregistre
 			and nouvelles.size() == attendu and missions() == ancien and app.waiting,
@@ -178,21 +187,17 @@ func rejouer_fin_mission() -> void:
 	# Rejoue l'évolution de la projection Monde au rapport, indépendamment du calendrier.
 	var modele: Dictionary = app.model
 	var projection: Dictionary = modele.duplicate(true)
-	var cible: Dictionary = projection.clubLife.rechercheCiblee
-	var liste: Array = cible.missions
+	var liste: Array = en_file(projection)
 	if not check(liste.size() >= 2, "La fin concerne une mission parmi plusieurs missions Monde"): return
+	# La liste du moteur va de la plus récente à la plus ancienne.
 	var terminee: Dictionary = liste.pop_back()
 	var identiques: Array = liste.filter(func(mission: Dictionary) -> bool:
 		return mission.maillot == terminee.maillot and mission.role == terminee.role and mission.priorite == terminee.priorite)
 	if not check(not identiques.is_empty(), "Un autre repérage aux mêmes critères reste en cours"): return
 	# Les repérages aux mêmes critères finissent aussi : rien ne court plus pour ce profil.
-	var finies: Array = identiques.map(func(mission: Dictionary): return mission.id)
-	finies.append(terminee.id)
-	cible.missions = liste.filter(func(mission: Dictionary) -> bool: return mission.id not in finies)
-	for mission: Dictionary in projection.clubLife.regenScouting.missions:
-		if mission.id in finies: mission.status = "done"
-	for mission: Variant in projection.get("decisions", {}).get("recruitment", {}).get("missions", []):
-		if mission is Dictionary and mission.get("id") in finies: mission.status = "done"
+	for mission: Dictionary in identiques + [terminee]:
+		mission.statut = "terminee"
+		mission.retour = null
 	app.model = projection
 	app._render(false)
 	var envoi := bouton("RechercheLancer")
@@ -209,25 +214,10 @@ func rejouer_premier_rapport_continue() -> void:
 	if not check(app.bridge.last_response_ok and missions() == 1, "Première mission Continue enregistrée"): return
 	var modele: Dictionary = app.model
 	var projection: Dictionary = modele.duplicate(true)
-	var cible: Dictionary = projection.clubLife.rechercheCiblee
-	var premier: Dictionary = cible.missions[0]
-	# Même évolution que dans la recette moteur : le rapport quitte la file et le deuxième cycle porte un nouvel ID.
-	var cycle: Dictionary = premier.duplicate()
-	cycle.id = "mission-cycle-suivant"
-	cycle.cycle = 2
-	cible.missions = [cycle]
-	var registre: Array = projection.clubLife.regenScouting.missions
-	var relance: Dictionary = {}
-	for mission: Dictionary in registre:
-		if mission.id == premier.id:
-			relance = mission.duplicate()
-			mission.status = "done"
-			mission.remaining = 0
-			relance.id = cycle.id
-			relance.week = int(mission.week) + 2
-			break
-	if not check(not relance.is_empty() and cible.disponible, "Le premier cycle est terminé et il reste de la place pour un envoi"): return
-	registre.append(relance)
+	var premier: Dictionary = en_file(projection)[0]
+	# Même évolution que dans la recette moteur : au premier rapport, la même recherche passe à son deuxième cycle.
+	premier.cycle = 2
+	if not check(projection.clubLife.rechercheCiblee.disponible, "Le premier cycle est terminé et il reste de la place pour un envoi"): return
 	app.model = projection
 	app._render(false)
 	var envoi := bouton("RechercheLancer")
@@ -237,12 +227,8 @@ func rejouer_premier_rapport_continue() -> void:
 		envoi.pressed.emit()
 		check(not app.waiting and app.bridge.sent_commands.count("scout_mission") == commandes, "Aucun départ forcé pendant le deuxième cycle")
 		await attendre()
-	cible.missions = []
-	relance.status = "done"
-	relance.remaining = 0
-	# Le registre du recrutement suit : plus aucune mission de ce profil ne court.
-	for mission: Variant in projection.get("decisions", {}).get("recruitment", {}).get("missions", []):
-		if mission is Dictionary and mission.get("id") in [premier.id, cycle.id]: mission.status = "done"
+	premier.statut = "terminee"
+	premier.retour = null
 	app.model = projection
 	app._render(false)
 	envoi = bouton("RechercheLancer")
@@ -278,6 +264,8 @@ func ouvrir_autre_carriere(carriere: Variant, id: String, perdre_reponse: bool =
 			"Mes carrières a ouvert une autre sauvegarde Monde du même club, sans repérage"): return
 	if not perdre_reponse:
 		check(not app.has_meta("recherche_ciblee_brouillons") and not app.management_ui.has("recherche_ciblee"), "La sauvegarde ouverte explicitement n'hérite ni du brouillon ni de son suivi")
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	if perdre_reponse:
 		var brouillon_charge: Dictionary = app.management_ui.get("recherche_ciblee", {})

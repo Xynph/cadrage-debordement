@@ -97,6 +97,8 @@ func executer() -> void:
 	verifier((app.model.get("sales", {}).get("offers", []) as Array).size() == n_offres, "offres lues par Godot = moteur (%d)" % n_offres)
 
 	# 1. Recrutement : accès « Offres reçues · n ».
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement"); await poser(20)
 	var acces := noeud(app, "OpenPlayerSales") as Button
 	verifier(acces != null and acces.is_visible_in_tree(), "bouton « Offres reçues » visible dans Recrutement")

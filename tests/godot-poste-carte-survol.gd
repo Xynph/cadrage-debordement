@@ -169,6 +169,8 @@ func run() -> void:
 		await settle(20)
 		await survoler("Effectif", cible("SquadOpenPlayer_*"), "effectif" + suffixe)
 		# Recrutement.
+		# Le Recrutement s'ouvre sur la Base des joueurs : la carte au survol se contrôle sur le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement")
 		await settle(30)
 		await survoler("Recrutement", cible("MarketEntity_*"), "recrutement" + suffixe)

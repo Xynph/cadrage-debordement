@@ -13,6 +13,9 @@ const M = require('./helpers/carriere-monde.cjs');
 function preparer(fichier) {
   const jeu = M.ouvrir({ testVm: true, rapide: true });
   try {
+    // Joueurs déjà observés pour ce parcours : l'ancienne mission de repérage (la recherche « comme FM » est couverte par
+    // tests/recherche-ciblee-fm.cjs et tests/godot-recrutement-recherches).
+    jeu.bridge.vm.run('globalThis.nativeAncienneRechercheFM=true');
     let model = M.creer(jeu, 0);
     const scouts = model.clubLife.rechercheCiblee.recruteurs.map(x => x.id).slice(0, 1);
     model = jeu.call('scout_mission', { family: 7, position: 12, maxAge: 40, minAge: 18, budget: 10000000, maxWage: 100000, minNote: 0, minPotential: 0, role: '', priority: 'prioritaire', scouts, confirmed: true });

@@ -169,6 +169,10 @@ static func joueur(app: Control, id: String) -> String:
 	if rc is Dictionary:
 		for p: Variant in (rc as Dictionary).get("connus", []):
 			if p is Dictionary and str(p.get("id")) == id: return str(p.get("nom", nom))
+		# Trouvé par une recherche et suivi avant d'avoir été observé : son nom est dans les résultats.
+		for r: Variant in (rc as Dictionary).get("recherches", []):
+			for x: Variant in (r as Dictionary).get("resultats", []):
+				if str((x as Dictionary).get("playerId")) == id: return str(x.get("nom", nom))
 	return nom
 
 static func _identite(app: Control, id: int) -> Dictionary:

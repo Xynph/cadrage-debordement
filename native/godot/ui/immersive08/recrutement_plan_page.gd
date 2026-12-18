@@ -1,0 +1,339 @@
+extends RefCounted
+## Recrutement › Plan d'effectif et Meilleur XV (maquettes du 16/12/2026). Aucune donnée propre : projection, ordre
+## par poste et lettres viennent du Planificateur (planificateur.gd). Un joueur n'est placé qu'une fois sur le terrain
+## (on sert d'abord le mieux noté). Un clic choisit un poste ; un clic sur un joueur ouvre sa fiche ; « Chercher un
+## joueur à ce poste » ouvre la recherche préremplie.
+const C = preload("res://ui/immersive08/components.gd")
+const D = preload("res://ui/immersive08/primitives.gd")
+const Charte = preload("res://ui/charte.gd")
+const G = preload("res://ui/game_skin.gd")
+const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Familiarite = preload("res://ui/familiarite_poste.gd")
+const Plan = preload("res://ui/immersive08/planificateur.gd")
+const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
+
+const LARGEUR := 2248.0
+const HAUTEUR := 1290.0
+const PELOUSE := Color("1f4a34")
+const ORANGE := Color("ffb257")
+const VERT := Color("7fd08a")
+const AGE_ESPOIR_XV := 21
+## Place de chaque maillot sur le terrain (fractions de la pelouse).
+const PLACES := {1: Vector2(.22, .08), 2: Vector2(.50, .08), 3: Vector2(.78, .08), 4: Vector2(.36, .24), 5: Vector2(.64, .24),
+	6: Vector2(.14, .33), 8: Vector2(.50, .40), 7: Vector2(.86, .33), 9: Vector2(.32, .52), 10: Vector2(.66, .57),
+	11: Vector2(.10, .74), 12: Vector2(.37, .72), 13: Vector2(.63, .75), 14: Vector2(.90, .72), 15: Vector2(.50, .90)}
+
+## Meilleur XV : chaque maillot porte sa carte, son espoir dessous et son numéro au-dessus ; deux maillots proches en largeur
+## sont écartés d'au moins 0,19 de la hauteur utile (la plus petite, en 720p, laisse encore passer toute la pièce).
+const PLACES_XV := {1: Vector2(.22, .0), 2: Vector2(.50, .0), 3: Vector2(.78, .0), 4: Vector2(.36, .19), 5: Vector2(.64, .19),
+	6: Vector2(.10, .30), 8: Vector2(.50, .38), 7: Vector2(.90, .30), 9: Vector2(.30, .38), 10: Vector2(.66, .57),
+	11: Vector2(.10, .76), 12: Vector2(.37, .76), 13: Vector2(.63, .76), 14: Vector2(.90, .76), 15: Vector2(.50, .95)}
+
+# ---------------------------------------------------------------- données
+
+## Hauteur utile de la page : sous 900 px de haut, le pied des raccourcis prend sa place, rien ne doit passer dessous.
+static func hauteur(app: Control) -> float:
+	return 1210.0 if app.get_window().size.y < 900 else HAUTEUR
+
+static func poste_de(numero: int) -> int:
+	for i in Plan.POSTES.size():
+		if numero in (Plan.POSTES[i].n as Array): return i
+	return 8
+
+## {numéro: entrée de l'ordre du poste} : le mieux noté d'abord, une seule place par joueur.
+static func placer(ordres: Array) -> Dictionary:
+	var paires: Array = []
+	for i in ordres.size():
+		for item: Dictionary in ordres[i].liste:
+			if float(item.rang) < 0.0: continue
+			paires.append({"item": item, "i": i})
+	paires.sort_custom(func(a: Dictionary, b: Dictionary):
+		var x: Dictionary = a.item
+		var y: Dictionary = b.item
+		if x.rang != y.rang: return x.rang > y.rang
+		if x.niveau != y.niveau: return x.niveau > y.niveau
+		return Notation.nom_avant(x.e.p, y.e.p))
+	var pris := {}
+	var places := {}
+	for paire: Dictionary in paires:
+		var id := str(paire.item.e.p.get("id", ""))
+		if pris.has(id): continue
+		for n: int in Plan.POSTES[paire.i].n:
+			if not places.has(n):
+				places[n] = paire.item
+				pris[id] = true
+				break
+	return places
+
+## Lettre du Niveau au poste (indice sur l'échelle des lettres).
+static func indice_poste(app: Control, item: Dictionary, i: int) -> int:
+	return int(Plan.lettre_poste(app.model, item.e.p, Plan.POSTES[i].n, float(item.note), int(item.niveau)).bas)
+
+static func _saison_texte(saison: int) -> String:
+	return "%d-%02d" % [2025 + saison, (26 + saison) % 100]
+
+static func _nombre(v: Variant) -> bool:
+	return (v is int or v is float) and is_finite(float(v))
+
+# ---------------------------------------------------------------- briques
+
+static func _texte(parent: Node, x: float, base: float, valeur: String, taille: int, couleur: Color = Charte.IVOIRE, gras: int = 700, largeur: float = 0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := D.text(parent, x, base, valeur, taille, couleur, gras, largeur, align)
+	l.tooltip_text = ""
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+static func _pelouse(page: Control, zone: Rect2, nom: String) -> void:
+	var fond := D.rect(page, zone, PELOUSE, 18)
+	fond.name = nom
+	for k in [.16, .36, .5, .64, .84]:
+		D.rect(page, Rect2(zone.position.x + 16, zone.position.y + zone.size.y * k, zone.size.x - 32, 2), Color(1, 1, 1, .14), 0)
+
+## Bouton transparent posé sur un dessin : survol discret, focus = contour ivoire.
+static func _zone(parent: Node, zone: Rect2, id: String, libelle: String, action: Callable, rayon: int = 14, choisi: bool = false, fond: Color = Color.TRANSPARENT) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.flat = false
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.accessibility_name = libelle
+	b.add_theme_stylebox_override("normal", C.box(Color(Charte.IVOIRE, .12) if choisi else fond, Charte.IVOIRE if choisi else Color.TRANSPARENT, rayon, 0))
+	b.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .12) if choisi else fond.blend(Color(1, 1, 1, .06)), Charte.IVOIRE if choisi else Color(Charte.IVOIRE, .35), rayon, 0))
+	b.add_theme_stylebox_override("pressed", C.box(Color(Charte.IVOIRE, .16), Charte.IVOIRE, rayon, 0))
+	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, rayon, 0)
+	focus.set_border_width_all(2)
+	b.add_theme_stylebox_override("focus", focus)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	D.place(b, zone)
+	return b
+
+static func _visage(parent: Control, p: Dictionary, zone: Rect2) -> void:
+	load("res://ui/immersive08/recruitment_socle.gd")._portrait(parent, zone, p, str(p.get("id", "")))
+
+static func _regler(app: Control, cle: String, valeur: int, focus: String) -> void:
+	app.management_ui.market[cle] = valeur
+	app.management_ui.market.focus = focus
+	app._render(false)
+
+# ---------------------------------------------------------------- Plan d'effectif
+
+static func construire_plan(page: Control, app: Control) -> void:
+	var state: Dictionary = app.management_ui.market
+	var decalage := clampi(int(state.get("plan_saison", 0)), 0, 2)
+	var proj := Plan.projection(app.model, decalage)
+	var ordres := Plan.ordres(proj)
+	var places := placer(ordres)
+	var saison := int(proj.saison)
+	var numero := clampi(int(state.get("plan_numero", 12)), 1, 15)
+	var choisi := poste_de(numero)
+
+	var x := 0.0
+	var h := C.reach(58.0)
+	for k in 3:
+		var libelle: String = "%s  %s" % [Plan.SAISONS[k], _saison_texte(int(app.model.get("meta", {}).get("season", 1)) + k)]
+		var largeur := Kit.largeur(libelle, 26) + 50.0
+		var actif := k == decalage
+		var b := Button.new()
+		b.name = "PlanEffectifSaison%d" % k
+		b.text = libelle
+		b.focus_mode = Control.FOCUS_ALL
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_override("font", Charte.TITRE_GRAS)
+		b.add_theme_font_size_override("font_size", maxi(12, C.px(26)))
+		D.tab_state(b, Vector2(largeur, h), actif, "")
+		b.icon = null
+		if not actif:
+			b.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PILULE, 8))
+		b.pressed.connect(func(): _regler(app, "plan_saison", k, "PlanEffectifSaison%d" % k))
+		page.add_child(b)
+		D.place(b, Rect2(x, 96, largeur, h))
+		x += largeur + 8.0
+
+	var zone := Rect2(0, 170, 1230, hauteur(app) - 170)
+	_pelouse(page, zone, "PlanEffectifTerrain")
+	var numeros_choisis: Array = Plan.POSTES[choisi].n
+	for n: int in PLACES:
+		var c: Vector2 = zone.position + Vector2(PLACES[n]) * zone.size
+		var i := poste_de(n)
+		var actif := n in numeros_choisis
+		var libelle := "Numéro %d, %s" % [n, Plan.POSTES[i].nom]
+		_zone(page, Rect2(c.x - 108, c.y - 76, 216, 174), "PlanPoste_%d" % n, libelle, _regler.bind(app, "plan_numero", n, "PlanPoste_%d" % n), 18, actif)
+		if places.has(n):
+			var item: Dictionary = places[n]
+			var p: Dictionary = item.e.p
+			Notation.pastille(page, c.x - 42, c.y - 22, indice_poste(app, item, i), 84, "PlanNotePoste_%d" % n)
+			var bandeau := D.rect(page, Rect2(c.x - 102, c.y + 24, 204, 40), Charte.PANNEAU, 20)
+			var nom := _texte(bandeau, 102, 29, Plan.nom_court(p), 26, Charte.IVOIRE, 800, 192, HORIZONTAL_ALIGNMENT_CENTER)
+			nom.name = "PlanNomPoste_%d" % n
+			nom.set_meta("joueur", str(p.get("id", "")))
+			var fin: Variant = p.get("contractEnd")
+			var finit: bool = not bool(item.e.espoir) and _nombre(fin) and int(fin) <= saison
+			_texte(page, c.x, c.y + 90, "fin %s" % G.contract_year(fin) if finit else "%d au poste" % Plan.profondeur(ordres[i]), 24, ORANGE if finit else Color(Charte.IVOIRE, .8), 800, 200, HORIZONTAL_ALIGNMENT_CENTER).name = "PlanSousPoste_%d" % n
+		else:
+			D.rect(page, Rect2(c.x - 42, c.y - 64, 84, 84), Color(0, 0, 0, .25), 42, Color(Charte.IVOIRE, .35))
+			_texte(page, c.x, c.y + 54, "Personne", 24, ORANGE, 800, 200, HORIZONTAL_ALIGNMENT_CENTER)
+		var rond := D.rect(page, Rect2(c.x - 66, c.y - 72, 44, 44), Charte.PANNEAU, 22)
+		_texte(rond, 22, 31, str(n), 26, Charte.IVOIRE, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
+	_liste_poste(page, app, ordres[choisi], choisi, saison, decalage)
+
+static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, saison: int, decalage: int) -> void:
+	var zone := Rect2(1248, 96, LARGEUR - 1248, hauteur(app) - 96)
+	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	panneau.name = "PlanEffectifListe"
+	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
+	var titre := Kit.titre_page(panneau, 30, 64, str(Plan.POSTES[i].nom).to_upper(), 44, 640)
+	titre.name = "PlanEffectifPoste"
+	titre.tooltip_text = ""
+	_texte(panneau, 30, 102, "n° " + " · ".join((Plan.POSTES[i].n as Array).map(func(n: int): return str(n))), 26, Charte.IVOIRE_2, 700, 200)
+	for entete: Array in [["Niv.", 624.0], ["Pot.", 724.0]]:
+		_texte(panneau, entete[1], 136, entete[0], 24, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
+	_texte(panneau, 816, 136, "Contrat", 24, Charte.IVOIRE_2, 800, 150)
+	var defile := ScrollContainer.new()
+	defile.name = "PlanEffectifDefile"
+	defile.follow_focus = true
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panneau.add_child(defile)
+	D.place(defile, Rect2(14, 148, zone.size.x - 28, zone.size.y - 148 - 116))
+	var lignes := Control.new()
+	lignes.name = "PlanEffectifLignes"
+	lignes.mouse_filter = Control.MOUSE_FILTER_PASS
+	defile.add_child(lignes)
+	var entrees: Array = []
+	for rang in o.liste.size(): entrees.append([o.liste[rang], rang, ""])
+	for parti: Dictionary in o.partis:
+		entrees.append([{"e": {"p": parti.d.p, "age": int(parti.d.p.get("age", 0)) + decalage, "espoir": false}, "note": parti.note, "niveau": parti.niveau}, -1,
+			"Vendu" if parti.d.vente else "Parti"])
+	var largeur := zone.size.x - 28.0 - 12.0
+	for k in entrees.size():
+		var item: Dictionary = entrees[k][0]
+		var rang: int = entrees[k][1]
+		var p: Dictionary = item.e.p
+		var parti: bool = rang < 0
+		var y := k * 108.0
+		var id := str(p.get("id", ""))
+		var ligne := _zone(lignes, Rect2(0, y, largeur, 98), "PlanRang_%d" % k, str(p.get("name", "")), Plan.ouvrir_nom.bind(app, id, bool(item.e.espoir)), 14, false, Charte.PANNEAU_2)
+		ligne.set_meta("joueur", id)
+		var encre := Charte.IVOIRE_3 if parti else Charte.IVOIRE
+		_texte(ligne, 50, 62, "—" if parti else str(rang + 1), 34, encre, 800, 60, HORIZONTAL_ALIGNMENT_CENTER)
+		_visage(ligne, p, Rect2(96, 11, 76, 76))
+		_texte(ligne, 192, 42, str(p.get("name", "")), 30, encre, 800, 380)
+		var role := str(entrees[k][2]) if parti else "Titulaire" if rang < int(o.titulaires) else "Doublure" if rang < int(o.titulaires) * 2 else "Réserve"
+		var age: String = "%d ans · " % int(item.e.age) if int(item.e.age) > 0 else ""
+		_texte(ligne, 192, 80, age + ("Espoir" if bool(item.e.espoir) else role), 24, Plan.ROUGE_FRANC if parti else Charte.IVOIRE_2, 600, 360)
+		if float(item.note) >= 0.0:
+			Notation.pastille(ligne, 624 - 14 - 29, 49, indice_poste(app, item, i), 58, "PlanRangNote_%d" % k)
+		var resume := Notation.resume(app.model, p, true)
+		Notation.pastille(ligne, 724 - 14 - 24, 49, int(resume.potentiel), 48, "PlanRangPot_%d" % k)
+		var fin: Variant = p.get("contractEnd")
+		var texte := "Centre" if bool(item.e.espoir) else "Juin %s" % G.contract_year(fin) if _nombre(fin) else "—"
+		_texte(ligne, 816 - 14, 59, texte, 28, ORANGE if not bool(item.e.espoir) and _nombre(fin) and int(fin) <= saison else encre, 800, 150)
+	lignes.custom_minimum_size = Vector2(0, C.px(maxf(1.0, entrees.size()) * 108.0))
+	if entrees.is_empty(): _texte(lignes, 20, 50, "Personne", 30, ORANGE, 800, 300)
+	var chercher := Button.new()
+	chercher.name = "PlanEffectifChercher"
+	chercher.text = "Chercher un joueur à ce poste"
+	chercher.focus_mode = Control.FOCUS_ALL
+	chercher.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	# Pilule crème, jamais dorée : « Continuer » porte le seul aplat doré de l'écran.
+	for etat: String in ["normal", "hover", "pressed"]:
+		chercher.add_theme_stylebox_override(etat, C.box(Charte.IVOIRE if etat == "normal" else Charte.IVOIRE.lerp(Color.WHITE, .4), Color.TRANSPARENT, Charte.RAYON_PILULE, 10))
+	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 0)
+	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(4)
+	chercher.add_theme_stylebox_override("focus", focus)
+	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: chercher.add_theme_color_override(etat, Charte.PANNEAU)
+	chercher.add_theme_font_override("font", Charte.TITRE_GRAS)
+	chercher.add_theme_font_size_override("font_size", maxi(12, C.px(32)))
+	chercher.pressed.connect(func():
+		var maillot := int(app.management_ui.market.get("plan_numero", 12))
+		ouvrir_recherche(app, maillot, "Depuis le plan d’effectif · %s" % Plan.POSTES[i].nom))
+	panneau.add_child(chercher)
+	D.place(chercher, Rect2(30, zone.size.y - 96, zone.size.x - 60, 72))
+
+## Ouvre la fenêtre « Nouvelle recherche » sur l'onglet Recherches, le poste préchoisi (`maillot` > 0) et d'où l'on vient.
+static func ouvrir_recherche(app: Control, maillot: int, depuis: String) -> void:
+	var etat: Dictionary = app.management_ui.market
+	etat.recherche_brouillon = {"maillot": maillot, "depuis": depuis} if maillot > 0 else {}
+	etat.recherche_fenetre = true
+	Onglets.aller(app, Onglets.RECHERCHES, "RechercheFermer")
+
+# ---------------------------------------------------------------- Meilleur XV
+
+## Espoirs par maillot : les 21 ans et moins (effectif et centre) hors des quinze titulaires.
+static func espoirs(app: Control, titulaires: Dictionary) -> Dictionary:
+	var pris := {}
+	for n: int in titulaires: pris[str(titulaires[n].e.p.get("id", ""))] = true
+	var presents: Array = []
+	for p: Dictionary in app.model.get("squad", []):
+		if _nombre(p.get("age")) and int(p.age) <= AGE_ESPOIR_XV and not pris.has(str(p.get("id", ""))):
+			presents.append({"p": p, "age": int(p.age), "espoir": false})
+	for v: Variant in app.model.get("decisions", {}).get("development", {}).get("academy", []):
+		if v is Dictionary and _nombre(v.get("age")) and int(v.age) <= AGE_ESPOIR_XV:
+			presents.append({"p": v, "age": int(v.age), "espoir": true})
+	var ordres: Array = []
+	for i in Plan.POSTES.size():
+		var numeros: Array = Plan.POSTES[i].n
+		var liste: Array = []
+		for e: Dictionary in presents:
+			var niveau := Plan.niveau_groupe(e.p, numeros)
+			if niveau < Familiarite.DEPANNE: continue
+			var note := Plan.note_groupe(e.p, numeros)
+			var lettre := Plan.lettre_poste(app.model, e.p, numeros, note, niveau)
+			if int(lettre.bas) < 0: continue
+			liste.append({"e": e, "note": note, "niveau": niveau, "rang": Notation.rang_lettre(lettre)})
+		ordres.append({"liste": liste})
+	return placer(ordres)
+
+static func construire_xv(page: Control, app: Control) -> void:
+	var places := placer(Plan.ordres(Plan.projection(app.model, 0)))
+	var jeunes := espoirs(app, places)
+	var bas := hauteur(app)
+	var zone := Rect2(0, 96, LARGEUR, bas - 96)
+	_pelouse(page, zone, "MeilleurXVTerrain")
+	var somme := 0.0
+	var nombre := 0
+	for n: int in places:
+		var indice := indice_poste(app, places[n], poste_de(n))
+		if indice >= 0:
+			somme += indice
+			nombre += 1
+	var actuel := D.rect(page, Rect2(40, zone.position.y + 28, 300, 76), Charte.PANNEAU, 38)
+	actuel.name = "MeilleurXVNote"
+	_texte(actuel, 34, 49, "XV ACTUEL", 28, Charte.IVOIRE, 800, 180)
+	Notation.pastille(actuel, 222, 38, roundi(somme / nombre) if nombre > 0 else -1, 56, "MeilleurXVLettre")
+	var legende := D.rect(page, Rect2(LARGEUR - 420, bas - 92, 380, 68), Charte.PANNEAU, 34)
+	_texte(legende, 190, 45, "▲  Meilleur espoir", 28, VERT, 800, 360, HORIZONTAL_ALIGNMENT_CENTER)
+	for n: int in PLACES_XV:
+		var v: Vector2 = PLACES_XV[n]
+		var c := Vector2(150 + v.x * (LARGEUR - 300), zone.position.y + 90 + v.y * (zone.size.y - 186))
+		if not places.has(n): continue
+		var i := poste_de(n)
+		var item: Dictionary = places[n]
+		var p: Dictionary = item.e.p
+		var id := str(p.get("id", ""))
+		var bx := c.x - 180
+		var carte := _zone(page, Rect2(bx, c.y - 62, 360, 108), "XVPoste_%d" % n, "%d, %s" % [n, p.get("name", "")], Plan.ouvrir_nom.bind(app, id, false), 18, false, Charte.PANNEAU)
+		carte.set_meta("joueur", id)
+		_visage(carte, p, Rect2(10, 10, 88, 88))
+		_texte(carte, 108, 44, Plan.nom_court(p), 30, Charte.IVOIRE, 800, 176)
+		_texte(carte, 108, 84, "%d ans" % int(p.get("age", 0)), 24, Charte.IVOIRE_2, 700, 100)
+		Notation.pastille(carte, 318 - 31, 54, indice_poste(app, item, i), 62, "XVNote_%d" % n)
+		var rond := D.rect(page, Rect2(bx - 14, c.y - 76, 46, 46), Charte.IVOIRE, 23)
+		rond.name = "XVNumero_%d" % n
+		_texte(rond, 23, 32, str(n), 27, Charte.PANNEAU, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
+		var sous := Rect2(bx + 24, c.y + 50, 312, 48)
+		if jeunes.has(n):
+			var j: Dictionary = jeunes[n]
+			var pj: Dictionary = j.e.p
+			var idj := str(pj.get("id", ""))
+			var pilule := _zone(page, sous, "XVEspoir_%d" % n, "Espoir %s" % pj.get("name", ""), Plan.ouvrir_nom.bind(app, idj, bool(j.e.espoir)), 24, false, Color("0b1517", .92))
+			pilule.set_meta("joueur", idj)
+			_texte(pilule, 16, 32, "▲ " + Plan.nom_court(pj), 24, VERT, 800, 160)
+			_texte(pilule, 176, 32, "%d ans" % int(pj.get("age", 0)), 24, Charte.IVOIRE_2, 700, 84)
+			Notation.pastille(pilule, 264, 24, indice_poste(app, j, i), 40)
+		else:
+			var vide := D.rect(page, sous, Color("0b1517", .92), 24)
+			vide.name = "XVSansEspoir_%d" % n
+			_texte(vide, 156, 32, "Aucun espoir", 24, Charte.IVOIRE_3, 700, 280, HORIZONTAL_ALIGNMENT_CENTER)

@@ -205,6 +205,8 @@ func onglets_planificateur() -> void:
 func liste_recrutement() -> void:
 	app._clear_dialogs()
 	for cle in ["recherche_ciblee_plan", "recherche_ciblee", "fiche_joueur", "recrutement_page"]: app.management_ui.erase(cle)
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await wait_worker()
 	await settle(16)

@@ -77,6 +77,8 @@ func run() -> void:
 	for m in 2: check(await Flow.play_to_result(app, self, check), "Match %d joué" % (m + 1))
 	check(await Flow.prepare_match_day(app, self, check), "Jour du match suivant")
 	# Référence : étoile du Recrutement.
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(20)
 	await wait_worker()

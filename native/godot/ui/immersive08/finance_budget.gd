@@ -281,7 +281,10 @@ static func _decisions(app: Control, canvas: Control, zone: Rect2, finance: Dict
 	if transfert.is_empty():
 		cartes.append(["Recettes régulières", "money", Charte.GAIN, [["+%s / sem." % G.euros(finance.get("weeklyIncome", 0)), Pieces.VERT]], func(): F._ouvrir_onglet(app, "cash"), "Ouvrir · Trésorerie"])
 	else:
-		cartes.append(["Rallonge du conseil", "money", Charte.CONFIANCE, [_rallonge(transfert)], func(): app._navigate("Recrutement"), "Ouvrir · Recrutement : la demande se fait sur une offre hors budget"])
+		cartes.append(["Rallonge du conseil", "money", Charte.CONFIANCE, [_rallonge(transfert)], func():
+			# La demande part d'une offre : on arrive sur le tableau et ses pistes, pas sur la Base.
+			if app.management_ui.get("market") is Dictionary: app.management_ui.market.immersive_tab = 0
+			app._navigate("Recrutement"), "Ouvrir · Recrutement : la demande se fait sur une offre hors budget"])
 	for i in cartes.size():
 		var carte: Array = cartes[i]
 		var x := zone.position.x + i * (largeur + 16.0)

@@ -98,8 +98,11 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		# Couleur de la lettre MONTRÉE (palette de la notation), jamais celle de la valeur cachée.
 		var staff: Script = load("res://ui/notation_staff.gd")
 		var lettre_niveau: Dictionary = staff.lettre_champ(item, "rating", load("res://ui/player_knowledge_text.gd").owned(item))
-		_cellule(row, "niveau", G.rating_text(item), staff.couleur(int(lettre_niveau.bas)).lightened(.15) if int(lettre_niveau.bas) >= 0 else Charte.IVOIRE_3, true)
-		_cellule(row, "potentiel", G.potential_text(item if not item.is_empty() else report), Charte.IVOIRE_2, true)
+		# Jamais observé : « — » plutôt que « ? », comme la Base des joueurs (décision de Léo, 17/12/2026).
+		var niv := G.rating_text(item)
+		var pot := G.potential_text(item if not item.is_empty() else report)
+		_cellule(row, "niveau", "—" if niv == "?" else niv, staff.couleur(int(lettre_niveau.bas)).lightened(.15) if int(lettre_niveau.bas) >= 0 else Charte.IVOIRE_3, true)
+		_cellule(row, "potentiel", "—" if pot == "?" else pot, Charte.IVOIRE_2, true)
 		var jeu := _col("jeu")
 		if not jeu.is_empty():
 			var style := Style.plan(app.model)
