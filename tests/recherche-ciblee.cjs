@@ -33,6 +33,8 @@ test('Carrière Monde : mission payée, critères tenus, nouveaux joueurs observ
   const jeu = ouvrir({ testVm: true, hebdomadaire: true, simulation: true });
   try {
     let m = creer(jeu);
+    // Ancienne recherche (lignes de journal sans la marque rechercheFM) : la nouvelle est dans tests/recherche-ciblee-fm.cjs.
+    jeu.bridge.vm.run('globalThis.nativeAncienneRechercheFM=true');
     const etat = () => JSON.parse(jeu.call('export').meta.exportText).state;
     const rc = m.clubLife.rechercheCiblee;
     assert.equal(rc.cout, 5000);

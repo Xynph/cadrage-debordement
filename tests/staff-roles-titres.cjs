@@ -84,7 +84,9 @@ test('Monde : le staff exerce les fonctions annoncées, même après reprise', a
       console.log(`Colomiers : ${faure.role}, mission ${r.ok ? 'acceptée' : r.error}, débit ${debit} €`);
       assert.equal(r.ok, true, r.error);
       assert.equal(debit, 5000);
-      assert.equal(jeu.bridge.vm.run('S.manager.missions.length'), 1);
+      // Recherche « comme FM » (marque rechercheFM) : rangée dans S.rechercheFM, confiée au recruteur choisi.
+      assert.equal(jeu.bridge.vm.run('S.rechercheFM.recherches.length'), 1);
+      assert.deepEqual(JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.rechercheFM.recherches[0].cible.scouts)')), [faure.id]);
     });
 
     await t.test('L’intitulé mixte de Paris garde son rôle', () => {
