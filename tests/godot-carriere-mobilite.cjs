@@ -14,8 +14,13 @@ const racine = path.resolve(__dirname, '..');
 test('Carrière › Mobilité : carte du monde déplaçable et postes ouverts', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-mobilite-'));
   try {
-    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
+    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
     try {
+      // Le Carnet liste les rapports datés (notes chiffrées) que seule l'ancienne mission de repérage produit : avec la
+      // recherche « comme FM » (décision du 17/12/2026), un joueur trouvé n'a ni note ni rapport tant qu'il n'est pas observé
+      // (couverte par tests/recherche-ciblee-fm.cjs et tests/godot-recrutement-recherches). Même méthode que
+      // tests/godot-une-seule-note.cjs et tests/godot-tris-lettre.cjs.
+      jeu.bridge.vm.run('globalThis.nativeAncienneRechercheFM=true');
       let m = M.creer(jeu, 102);
       // Vrais rapports datés : missions de recherche ciblée des recruteurs, terminées avant le premier match.
       const scouts = m.clubLife.rechercheCiblee.recruteurs.map(x => x.id);
