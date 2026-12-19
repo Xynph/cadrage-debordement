@@ -2,10 +2,7 @@ extends "res://ui/immersive08/match_avant_outils.gd"
 ## Écran « Avant-match » (voir match_avant.gd) — Bandeau haut : Menu, statut de la feuille, date et bouton « COUP D'ENVOI »
 ## (« SIMULER » quand le match est confié au staff ; verrou d'ouverture).
 
-## PROPOSITIONS VISUELLES (À RETIRER APRÈS LE CHOIX DE LÉO) : « Enjeu du match » ; variante A, B ou C (CD_ENJEU_VARIANTE).
-static func _enjeu_variante() -> String:
-	return OS.get_environment("CD_ENJEU_VARIANTE")
-
+## « Enjeu du match » (choix de Léo du 19/12/2026, variante A) : une ou deux pastilles sous le titre de la rencontre.
 ## `model.enjeu` (moteur, lecture seule) ; vide = aucun bloc, jamais un bloc vide.
 func _enjeu() -> Dictionary:
 	var enjeu = _model.get("enjeu")
@@ -50,116 +47,6 @@ func _enjeu_pastilles(nom: String, taille: float) -> Control:
 	rangee.add_theme_constant_override("separation", M(8))
 	for e in enjeu.etiquettes: rangee.add_child(_enjeu_pastille(e, taille))
 	return rangee
-
-## Variante B : duel de chiffres, deux clubs face à face (écusson, rang, points), écart au milieu avec les pastilles.
-func _enjeu_duel(next: Dictionary, nous: int) -> Control:
-	var enjeu := _enjeu()
-	if enjeu.is_empty(): return null
-	var duel = enjeu.get("duel")
-	var bloc := PanelContainer.new()
-	bloc.name = "MatchEnjeuDuel"
-	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
-	bloc.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.NOIR_PANNEAU, Charte.RAYON_PANNEAU, M(12))))
-	var ligne := HBoxContainer.new()
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ligne.add_theme_constant_override("separation", M(20))
-	bloc.add_child(ligne)
-	var clubs := [next.get("home", {}), next.get("away", {})]
-	var cotes := [duel.moi if nous == 0 else duel.lui, duel.lui if nous == 0 else duel.moi] if duel is Dictionary else [{}, {}]
-	for side in 2:
-		var cote_club := HBoxContainer.new()
-		cote_club.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cote_club.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cote_club.add_theme_constant_override("separation", M(12))
-		cote_club.alignment = BoxContainer.ALIGNMENT_BEGIN if side == 0 else BoxContainer.ALIGNMENT_END
-		var crest := G.crest(clubs[side], M(40))
-		crest.custom_minimum_size = Vector2(M(40), M(44))
-		crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var c: Dictionary = cotes[side] if cotes[side] is Dictionary else {}
-		var chiffres: Array[Control] = []
-		if not c.is_empty():
-			var rang := texte(Present.rank_ordinal({"rank": c.rang}), 30, Charte.IVOIRE, true, 800)
-			var pts := texte("%d pts" % int(c.points), 15, Charte.IVOIRE_2, false, 600)
-			pts.add_theme_font_override("font", C.BODY)
-			chiffres = [rang, pts]
-			if side == nous and duel is Dictionary:
-				var ecart := int(duel.ecart)
-				var mot_e := "= 0" if ecart == 0 else ("▲ +%d" % ecart if ecart > 0 else "▼ −%d" % -ecart)
-				var e_l := texte(mot_e, 17, Charte.GAIN if ecart > 0 else Charte.PERTE if ecart < 0 else Charte.IVOIRE, false, 700)
-				e_l.name = "MatchEnjeuEcart"
-				e_l.add_theme_font_override("font", C.BODY)
-				chiffres.append(e_l)
-		var nom := texte(G.club_name(clubs[side]), 16, Charte.IVOIRE, false, 700)
-		nom.add_theme_font_override("font", C.BODY)
-		var elements: Array[Control] = [crest, nom]
-		elements.append_array(chiffres)
-		if side == 1: elements.reverse()
-		for el in elements:
-			el.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			cote_club.add_child(el)
-		ligne.add_child(cote_club)
-		if side == 0:
-			var milieu := VBoxContainer.new()
-			milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			milieu.alignment = BoxContainer.ALIGNMENT_CENTER
-			milieu.add_theme_constant_override("separation", M(4))
-			milieu.add_child(_enjeu_pastilles("MatchEnjeu", 14))
-			ligne.add_child(milieu)
-	var lien := Button.new()
-	lien.flat = true
-	lien.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lien.focus_mode = Control.FOCUS_NONE
-	for look in ["normal", "hover", "pressed", "disabled", "focus"]: lien.add_theme_stylebox_override(look, StyleBoxEmpty.new())
-	lien.tooltip_text = ""
-	lien.pressed.connect(func(): _aller("Classements"))
-	lien.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bloc.add_child(lien)
-	var zone := MarginContainer.new()
-	zone.name = "MatchEnjeuZone"
-	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	zone.add_theme_constant_override("margin_left", M(32)); zone.add_theme_constant_override("margin_right", M(32))
-	zone.add_theme_constant_override("margin_top", M(8))
-	zone.add_child(bloc)
-	return zone
-
-## Variante C : jauge de tension en trois crans (mots : Enjeu, Important, Décisif), repère sur le cran du match.
-func _enjeu_jauge() -> Control:
-	var enjeu := _enjeu()
-	if enjeu.is_empty(): return null
-	var niveau := clampi(int(enjeu.get("niveau", 1)), 1, 3)
-	var colonne := VBoxContainer.new()
-	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	colonne.add_theme_constant_override("separation", M(4))
-	var barre := HBoxContainer.new()
-	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	barre.add_theme_constant_override("separation", M(4))
-	barre.alignment = BoxContainer.ALIGNMENT_CENTER
-	var mots := ["ENJEU", "IMPORTANT", "DÉCISIF"]
-	for i in 3:
-		var cran := VBoxContainer.new()
-		cran.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cran.add_theme_constant_override("separation", M(2))
-		var seg := Panel.new()
-		seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		seg.custom_minimum_size = Vector2(M(96), M(10))
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = [Charte.REPOS, Charte.INTENSIF, Charte.PERTE][niveau - 1] if i < niveau else Charte.PANNEAU_3
-		sb.set_corner_radius_all(M(4))
-		seg.add_theme_stylebox_override("panel", sb)
-		cran.add_child(seg)
-		var m := texte(mots[i], 17, Charte.IVOIRE if i == niveau - 1 else Charte.IVOIRE_2, false, 700 if i == niveau - 1 else 500)
-		m.add_theme_font_override("font", C.BODY)
-		m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cran.add_child(m)
-		barre.add_child(cran)
-	colonne.add_child(barre)
-	colonne.add_child(_enjeu_pastilles("MatchEnjeuPastilles", 16))
-	var fond := PanelContainer.new()
-	fond.name = "MatchEnjeu"
-	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fond.add_theme_stylebox_override("panel", Charte.ombrer(Charte.style_panneau(Charte.NOIR_PANNEAU, 12, M(10))))
-	fond.add_child(colonne)
-	return fond
 
 func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -> Control:
 	var barre := MarginContainer.new()
