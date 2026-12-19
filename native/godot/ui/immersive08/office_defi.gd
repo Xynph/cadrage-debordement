@@ -157,10 +157,13 @@ static func ligne_calendrier(card: Control, app: Control, r: Rect2, d: Dictionar
 	_ligne(card, r, func(): app._navigate("Club"), "OfficeDefiCalendrierOuvrir", str(d.get("titre", ""))).tooltip_text = ""
 	var cy := r.position.y + r.size.y / 2.0
 	var mot := mot_etat(etat).to_upper()
-	var pw := lw(mot, 16, 800) + 14.0
-	_t(card, r.end.x - 8.0 - pw / 2.0, cy - lh(16, 800) / 2.0 + asc(16, 800), mot, 16, teinte_etat(etat), 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
+	var pw := lw(mot, 18, 800) + 14.0
+	_t(card, r.end.x - 8.0 - pw / 2.0, cy - lh(18, 800) / 2.0 + asc(18, 800), mot, 18, teinte_etat(etat), 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
 	var tag := "DÉFI"
-	_t(card, r.position.x + 10.0, cy - lh(16, 800) / 2.0 + asc(16, 800), tag, 16, Charte.CONFIANCE, 800, lw(tag, 16, 800) + 2.0)
-	var x := r.position.x + 10.0 + lw(tag, 16, 800) + 10.0
-	var texte := "%s · %s" % [str(d.get("titre", "")), str(avance.get("texte", ""))]
-	_t(card, x, cy - lh(17) / 2.0 + asc(17), texte, 17, Charte.IVOIRE, 700, maxf(40.0, r.end.x - 8.0 - pw - 8.0 - x))
+	_t(card, r.position.x + 10.0, cy - lh(18, 800) / 2.0 + asc(18, 800), tag, 18, Charte.CONFIANCE, 800, lw(tag, 18, 800) + 2.0)
+	var x := r.position.x + 10.0 + lw(tag, 18, 800) + 10.0
+	# Jamais coupé : le nom entier s'il tient, sinon le progrès seul (« 1 sur 3 »).
+	var place := r.end.x - 8.0 - pw - 8.0 - x
+	var texte := str(d.get("titre", ""))
+	if lw(texte, 18, 700) > place: texte = str(avance.get("texte", ""))
+	_t(card, x, cy - lh(18) / 2.0 + asc(18), texte, 18, Charte.IVOIRE, 700, minf(lw(texte, 18, 700), maxf(40.0, place)) + 2.0)
