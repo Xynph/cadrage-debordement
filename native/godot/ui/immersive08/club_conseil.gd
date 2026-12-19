@@ -1,5 +1,6 @@
 extends "res://ui/immersive08/club_socle.gd"
 ## Écran Club, vue d'ensemble : cadres communs, fiche du club, le conseil et les objectifs de la saison.
+const Defi = preload("res://ui/immersive08/office_defi.gd")
 
 static func _cadre(parent: Control, zone: Rect2, id: String) -> Panel:
 	var cadre := D.rect(parent, zone, Charte.PANNEAU, 24)
@@ -158,6 +159,13 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	var apres := Pastilles.poser(etat, puce, 6, 6)
 	Kit.texte(etat, 20 + apres, 27, classement, Charte.IVOIRE, largeur - 80 - apres, 19)
 	var lignes: Array = []
+	# Défi du conseil (variante B) : première ligne, avant promesses et jalons.
+	var defi: Dictionary = Defi.defi(app.model)
+	if Defi.variante == "B" and not defi.is_empty():
+		var avance: Dictionary = defi.get("progres", {}) if defi.get("progres") is Dictionary else {}
+		var sur := float(avance.get("sur", 0))
+		var etat_defi := str(defi.get("etat", "en-cours"))
+		lignes.append({"texte": "Défi · %s" % str(defi.get("titre", "")), "detail": "%s · avant la sem. %s" % [str(avance.get("texte", "")), G.n(defi.get("echeance", "—"))], "part": clampf(float(avance.get("fait", 0)) / sur, 0.0, 1.0) if sur > 0.0 else -1.0, "statut": Defi.mot_etat(etat_defi), "couleur": Pastilles.VERT if etat_defi == "tenu" else (Pastilles.ROUGE if etat_defi == "manque" else Charte.IVOIRE_2)})
 	var promesses: Variant = app.model.get("clubLife", {}).get("pressPromises", {})
 	var actives: Array = promesses.get("active", []) if promesses is Dictionary else []
 	for i in mini(2, actives.size()):

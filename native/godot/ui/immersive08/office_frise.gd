@@ -5,6 +5,7 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## (moteur, lecture seule : native/engine/frise-saison.cjs) ; une donnée absente = rien de dessiné. Aucun doré : celui de l'écran
 ## est « Préparation » (règle : un seul aplat doré par écran). Un seul clic : le bandeau ouvre le Calendrier.
 
+const Defi = preload("res://ui/immersive08/office_defi.gd")
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
 const VOILE_SARCELLE := Color("182f2e")
@@ -13,7 +14,7 @@ const ECART := 24.0
 
 ## Hauteur du bandeau (unités) : 42 px réels en 1280 × 720, jamais sous les deux lignes du prochain match.
 static func frise_h() -> float:
-	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0))
+	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0) + (lh(19) + 6.0 if Defi.variante == "C" and Defi.present else 0.0))
 
 ## Nom court de la compétition, comme le Calendrier (« Coupe Élite ») ; jamais l'identifiant interne.
 static func _nom_competition(model: Dictionary, id: String) -> String:
@@ -81,7 +82,7 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 	page.add_child(card)
 	D.place(card, r)
 	var w := r.size.x
-	var cy := r.size.y / 2.0
+	var cy := (r.size.y - (lh(19) + 6.0 if Defi.variante == "C" and Defi.present else 0.0)) / 2.0
 	_ligne(card, Rect2(0, 0, w, r.size.y), func(): app._navigate("Calendrier"), "OfficeFriseOuvrir", "")
 	# Gauche : la journée à venir (en crème : l'unique aplat doré de l'écran reste « Préparation »), puis adversaire, lieu, date et heure.
 	var x := PAD
@@ -157,6 +158,19 @@ static func frise(page: Control, app: Control, r: Rect2) -> void:
 		var pw := (dispo - pas * (n_j - 1)) / n_j
 		var avec_chiffre := pw >= lw("00", 25, 800) + 2.0
 		for i in n_j: _pastille_journee(card, x + i * (pw + pas), cy, pw, hauteur_p, journees[i], avec_chiffre)
+		# Défi du conseil (variante C) : accolade sous les journées du défi.
+		var defi_c: Dictionary = Defi.defi(app.model)
+		if Defi.variante == "C" and not defi_c.is_empty():
+			var d0 := int(defi_c.get("journeeDebut", 0))
+			var d1 := int(defi_c.get("journeeFin", 0))
+			var i0 := -1
+			var i1 := -1
+			for i in n_j:
+				var nj := int(journees[i].get("n", 0))
+				if nj >= d0 and nj <= d1:
+					if i0 < 0: i0 = i
+					i1 = i
+			if i0 >= 0: Defi.accolade(card, x + i0 * (pw + pas), x + i1 * (pw + pas) + pw, cy + hauteur_p / 2.0 + 3.0, defi_c)
 		x += dispo + 16.0
 	elif not elements.is_empty():
 		x = droite - total

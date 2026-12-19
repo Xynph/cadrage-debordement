@@ -17,6 +17,7 @@ const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
 const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 const Frise = preload("res://ui/immersive08/office_frise.gd")
+const Defi = preload("res://ui/immersive08/office_defi.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
@@ -115,10 +116,16 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var y := 0.0
 	# Frise de la saison (maquette B, 14/12/2026) : bandeau fixe tout en haut, présent même sans « Premiers pas » ; ceux-ci,
 	# tant qu'ils existent, se posent dessous (une seule constante à changer pour les en retirer).
+	Defi.present = not Defi.defi(app.model).is_empty()
 	if Frise.visible(app.model):
 		var frise_h := Frise.frise_h()
 		Frise.frise(page, app, Rect2(0, y, largeur, frise_h))
 		y += frise_h + GAP * .5
+	# Défi du conseil (variante A) : une ligne sous la frise.
+	if Defi.visible(app.model):
+		var defi_h := Defi.defi_h()
+		Defi.bandeau(page, app, Rect2(0, y, largeur, defi_h), Defi.defi(app.model))
+		y += defi_h + GAP * .5
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
