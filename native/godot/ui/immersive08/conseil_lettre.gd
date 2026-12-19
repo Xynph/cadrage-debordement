@@ -67,6 +67,12 @@ static func palier(valeur: Variant) -> String:
 	if not (valeur is int or valeur is float): return ""
 	return "Solide" if float(valeur) >= 70 else ("Fragile" if float(valeur) >= 40 else "Menacé")
 
+## Mot du palier à la soirée de fin de saison : quand tous les objectifs du conseil sont tenus, une confiance de 40 à 69 ne
+## se lit plus « Fragile » (recette du 15/12 : 64/100 avec tous les objectifs tenus) mais « Satisfait ».
+static func palier_saison(valeur: Variant, tenus: int, total: int) -> String:
+	var mot := palier(valeur)
+	return "Satisfait" if mot == "Fragile" and total > 0 and tenus >= total and float(valeur) >= 50 else mot
+
 static func avis(note: Variant) -> String:
 	if not (note is int or note is float): return "neutre"
 	return "up" if float(note) >= ELOGE else ("down" if float(note) < CRITIQUE else "neutre")
