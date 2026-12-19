@@ -92,6 +92,22 @@ test('Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien
   assert.equal(souvenirs(jeu).length, 1);
 }));
 
+test('Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain', { timeout: 600000 }, () => partie((jeu, c) => {
+  const j0 = c.aujourdhui;
+  vm(jeu, 'delete S.preseason');
+  vm(jeu, `nativeSystems.domain('clubMail').recevoir(S,'${j0}')`);
+  jouer(jeu, c, { date: j0, adv: c.adv[0], us: 6, them: 41 });
+  vm(jeu, "nativeSystems.domain('clubMail').observe('advance_day')");
+  const l = recits(jeu);
+  assert.equal(l.length, 1);
+  assert.equal(l[0].date, j0);
+  assert.equal(souvenirs(jeu).length, 1);
+  vm(jeu, "nativeSystems.domain('clubMail').observe('advance_day')");
+  recevoir(jeu, plus(j0, 1));
+  assert.equal(recits(jeu).length, 1);
+  assert.equal(souvenirs(jeu).length, 1);
+}));
+
 test('Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine', { timeout: 600000 }, () => partie((jeu, c) => {
   const j0 = c.aujourdhui;
   vm(jeu, `S.clubs[S.club].players.forEach(p=>{p.age=28;});S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(c.xv[10])}).age=20`);

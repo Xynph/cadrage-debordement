@@ -1946,14 +1946,16 @@ const MAX_CARTES_DEPART = 60;
     if (F.streak('D') >= 2) return 'serie';
     return null;
   }
-  function recitDefaite(s, st, F, d, crise) {
+  // `soir` : le soir même du match (observe), une fois les fiches de nos joueurs écrites ; sinon les jours suivants (réception du jour).
+  function recitDefaite(s, st, F, d, crise, soir = false) {
     const t = TYPES.defaite_recit;
-    if (!t || s.live || F.streak('D') < 1) return false;
+    if (!t || F.streak('D') < 1 || (soir ? s.live && !s.live.finished : s.live)) return false;
     const r = F.season[F.season.length - 1];
-    if (!r?.date || r.date < shift(d, -3) || r.date >= d || !(r.us < r.them)) return false;
+    if (!r?.date || r.date < shift(d, -3) || (soir ? r.date !== d : r.date >= d) || !(r.us < r.them)) return false;
     const cle = 'defaite_recit:' + (r.fixtureId || r.date);
     if (st.sent[cle]) return false;
     // Joueurs de ce match (fiches de nos joueurs) : qui a joué, qui est touché, qui est jeune.
+    if (soir && !lignesDuMatch(s, r).length) return false;
     const joues = lignesDuMatch(s, r).map(([id, row]) => ({ p: F.byId.get(id), minutes: Number(row[3]) || 0 })).filter(x => x.p && x.minutes > 0);
     const blesse = joues.filter(x => x.p.injury > 0).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null;
     const genre = genreDefaite(F, r, !!blesse);
@@ -1979,6 +1981,15 @@ const MAX_CARTES_DEPART = 60;
     const max = C.boite ?? 160;
     while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
+  }
+  // Le soir du match : le récit de la défaite arrive tout de suite (après-match et Réception). La 3e défaite de suite garde le point
+  // de crise du lendemain : le souvenir seul est écrit. Sans effet avant la première réception ni sur les journaux d'avant.
+  function annoncerRecit(s, commande) {
+    if (defaiteAncienne() || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.defaite_recit || s.national?.role?.club === false) return false;
+    const d = todayOf(s), st = s.clubMail;
+    if (!date(d) || st.last === null) return false;
+    const F = facts(s, d);
+    return recitDefaite(s, st, F, d, F.streak('D') >= 3, true);
   }
   // Série de défaites en cours (saison) et son point de crise, s'il a été écrit : les répliques de Gabi s'y rangent.
   function criseEnCours(s) {
@@ -2071,11 +2082,11 @@ const MAX_CARTES_DEPART = 60;
   function observe(commande) {
     if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
-    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande);
-    if (S.phase === 'ended') return bilan || adieux || debuts;
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), recit = annoncerRecit(S, commande);
+    if (S.phase === 'ended') return bilan || adieux || debuts || recit;
     const d = todayOf(S);
     typeInjuries(S, d);
-    if (!date(d) || S.clubMail?.last === d) return false;
+    if (!date(d) || S.clubMail?.last === d) return recit;
     // Nouveau jour : le médecin recale d'abord les disponibilités des joueurs en protocole commotion (tous les clubs),
     // puis le courrier du jour est reçu (la réception elle-même n'écrit que la boîte).
     if (!(S.live && !S.live.finished)) commotionApi()?.syncAt(S, d);
