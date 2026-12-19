@@ -86,7 +86,11 @@ static func ready(m: Control) -> void:
 		m.coach = coach
 		m.add_child(coach)
 		coach.reserved_height_changed.connect(Callable(m, "_reserve_coach_space"))
-		coach.setup(m, false)
+		coach.setup(m, true)
+		# Gabi parle par défaut (Léo, 19/12/2026) ; le réglage de Paramètres la coupe, et c'est lui qui décide.
+		var voix_voulue: bool = m.user_preferences == null or bool(m.user_preferences.data.get("gabi_voice", true))
+		coach.set_meta("gabi_voice_etat", voix_voulue)
+		if coach.speech.muted == voix_voulue: coach.speech.set_muted(not voix_voulue)
 	m._trace_startup("guide.setup.end")
 	var soundscape: Node = preload("res://audio/soundscape.gd").new()
 	m.soundscape = soundscape
@@ -146,6 +150,10 @@ static func apply_user_preferences(m: Control) -> void:
 	m.user_preferences.apply_audio()
 	if is_instance_valid(m.coach) and is_instance_valid(m.coach.speech):
 		m.coach.speech.set_global_volume(int(m.user_preferences.data.volume))
+		var voix_voulue: bool = bool(m.user_preferences.data.get("gabi_voice", true))
+		if bool(m.coach.get_meta("gabi_voice_etat", true)) != voix_voulue:
+			m.coach.set_meta("gabi_voice_etat", voix_voulue)
+			m.coach.speech.set_muted(not voix_voulue)
 	if is_instance_valid(m.match_screen) and m.match_screen.has_method("apply_preferences"):
 		m.match_screen.apply_preferences()
 

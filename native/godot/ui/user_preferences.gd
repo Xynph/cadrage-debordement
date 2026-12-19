@@ -4,8 +4,8 @@ signal changed
 const Atomic = preload("res://atomic_file.gd")
 const AUTOMATIC_SCREEN := -1
 const MAX_SCREEN_INDEX := 2147483647
-const DEFAULTS := {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":AUTOMATIC_SCREEN,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine"}
-const OPTIONAL_KEYS := ["display_screen","stadium","salary_period","match_highlights","continue_messages","continue_injuries","autosave"]
+const DEFAULTS := {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":AUTOMATIC_SCREEN,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true}
+const OPTIONAL_KEYS := ["display_screen","stadium","salary_period","match_highlights","continue_messages","continue_injuries","autosave","gabi_voice"]
 ## Anciens réglages retirés : encore lus sans erreur dans un fichier existant, puis ignorés (et effacés à la
 ## prochaine écriture). « Flux de Continuer » retiré le 16/11/2026 (décision de Léo : pas de niveaux).
 const RETIRED_KEYS := ["continue_flow"]
@@ -89,7 +89,11 @@ func _validated(candidate: Variant) -> Dictionary:
 	if not autosave is String or autosave not in AUTOSAVE:
 		_fail("Fréquence de sauvegarde refusée : choisis chaque jour, chaque semaine ou chaque mois.")
 		return {}
-	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave}
+	var gabi_voice: Variant = candidate.get("gabi_voice",DEFAULTS.gabi_voice)
+	if not gabi_voice is bool:
+		_fail("Voix de Gabi refusée : choisis Activée ou Coupée.")
+		return {}
+	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave,"gabi_voice":gabi_voice}
 	if candidate.has(RYTHME_KEY): sortie[RYTHME_KEY] = continue_rythme
 	if candidate.has(PANNEAUX_KEY):
 		var panneaux: Variant = candidate[PANNEAUX_KEY]

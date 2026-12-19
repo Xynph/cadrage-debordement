@@ -63,10 +63,10 @@
       "titre": "Voix",
       "style": "voix",
       "paires": {
-        "0": [["Voix de Gabi", "Voix de synthèse ElevenLabs ; aucune voix d'une personne réelle n'est imitée.", ""]]
+        "0": [["Voix de Gabi", "Voix synthétique, timbre de référence ElevenLabs ; aucune voix d'une personne réelle n'est imitée.", ""]]
       },
       "lignes": [
-        "Voix de Gabi : voix de synthèse ElevenLabs ; aucune voix d'une personne réelle n'est imitée.",
+        "Voix de Gabi : voix synthétique, timbre de référence ElevenLabs ; aucune voix d'une personne réelle n'est imitée.",
         "Détails et conditions dans Licences/voix-coach."
       ]
     },
