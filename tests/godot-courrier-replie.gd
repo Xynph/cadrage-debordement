@@ -86,6 +86,11 @@ func replis() -> void:
 		var ouvert_id := str(reception()._state(app).selected)
 		check(not visibles.any(func(id: String): return id in ids_savoir and id != ouvert_id), variante + " : aucune information en ligne séparée tant que repliée")
 		await capture(variante + "-repliee")
+		if variante == "A" and not repliee.is_empty():
+			# A range la ligne après toutes les décisions : seconde capture, liste défilée jusqu'à elle.
+			var defilement := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
+			if defilement != null: defilement.scroll_vertical = maxi(0, int(repliee[0].position.y) - 300)
+			await capture("A-repliee-defilee")
 		for pile: Button in repliee: pile.pressed.emit()
 		await settle(10)
 		var ouvert := lignes().map(func(node: Button): return str(node.get_meta("message_id")))
