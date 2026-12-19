@@ -16,8 +16,8 @@ const manifest=JSON.parse(fs.readFileSync(path.join(folder,'assets/voice/manifes
 const active=fragments.filter(f=>manifest.clips.some(c=>c.id===f.id&&c.text===f.text));
 for(const f of fragments)assert.equal(f.audioStatus==='pending',!active.includes(f),'Une nouvelle parole exige un nouvel enregistrement : '+f.id);
 assert.equal(active.length,74,'Chaque réplique validée possède sa nouvelle prise exacte');
-assert.equal(manifest.voice.id,'xzXYWXH0dYPY9VdmuYZE','La voix choisie reste Gabi');
-assert.equal(manifest.model.id,'eleven_v4');
-assert.equal(manifest.licence.status,'generated-during-paid-subscription');
+assert.equal(manifest.voice.id,'gabi-r1','La voix choisie reste Gabi (R1)');
+assert.equal(manifest.model.id,'voxcpm2');
+assert.equal(manifest.licence.status,'synthetic-local-apache-2.0-reference-elevenlabs-starter');
 assert.ok(fragments.some(f=>/menuisier/.test(f.text))&&fragments.some(f=>/tort/.test(f.text)),'Passé et défaut assumé apparaissent réellement dans les paroles');
 console.log('GABI_PERSONNALITE06_PASS '+fragments.length+' fragments exacts, '+active.length+' prises Gabi, '+(fragments.length-active.length)+' à enregistrer');
