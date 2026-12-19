@@ -362,7 +362,7 @@ func _corps_c(colonne: VBoxContainer, o: Dictionary, d: Dictionary) -> void:
 	var t := _texte(str(o.titre).to_upper(), 68, Charte.ENCRE)
 	t.name = NOM + "Titre"
 	l.add_child(t)
-	var acc := _texte(str(o.accroche), 44, Charte.ENCRE_2, 600)
+	var acc := _texte(str(o.accroche), 44, Charte.ENCRE, 600)
 	acc.name = NOM + "Accroche"
 	acc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_child(acc)
