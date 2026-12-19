@@ -53,7 +53,7 @@ const DONNEES := {"legendes": "legendesClub", "devenus": "devenusClub"}
 
 ## « Souvenirs » reste masqué tant que le club n'a aucun souvenir de défaite.
 static func onglets(app: Control) -> Array:
-	var souvenirs := not load("res://ui/immersive08/recit_defaite.gd").souvenirs(app.model).is_empty()
+	var souvenirs: bool = not load("res://ui/immersive08/recit_defaite.gd").souvenirs(app.model).is_empty()
 	return SOUS_ONGLETS.filter(func(o: Array) -> bool: return (o[0] != "souvenirs" or souvenirs) and (not DONNEES.has(o[0]) or app.model.get(DONNEES[o[0]]) is Dictionary))
 
 static func actif(app: Control) -> String:
