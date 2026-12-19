@@ -100,25 +100,27 @@ func run() -> void:
 		return
 	app.model = lu
 	await ContextualFlow.settle_club_meetings(app, self, check)
-	for etat: String in ["en-cours", "tenu", "manque"]:
+	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
+	for etat: String in ["en-cours", "tenu", "manque", "vide"]:
 		app.model = (lu as Dictionary).duplicate(true)
-		poser_defi(etat)
-		for variante: String in ["A", "C", "B"]:
+		if etat != "vide": poser_defi(etat)
+		for variante: String in ["A", "B", "C"]:
 			Defi.variante = variante
+			if etat == "vide" and variante != "A": continue
 			for taille: Vector2i in TAILLES:
 				root.size = taille
 				await settle()
 				var nom := "%s-%s-%dx%d" % [variante, etat, taille.x, taille.y]
-				if variante == "B":
+				await bureau()
+				print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null, " accolade=", app.find_child("OfficeDefiAccolade", true, false) != null)
+				verifier(nom, app.body_scroll)
+				await capture(nom)
+				if variante == "A" and etat != "vide":
 					app.management_ui.erase("club_page")
 					app.management_ui["immersive08_club_tab"] = "overview"
 					app._navigate("Club")
-				else:
-					await bureau()
-				await settle()
-				print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null, " accolade=", app.find_child("OfficeDefiAccolade", true, false) != null, " ligneB=", app.find_child("ClubObjectiveRow1", true, false) != null)
-				verifier(nom, app.body_scroll)
-				if etat == "en-cours" or taille == TAILLES[1]: await capture(nom)
+					await settle()
+					await capture("conseil-%s-%dx%d" % [etat, taille.x, taille.y])
 	print("DEFI CONSEIL : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	app.queue_free()

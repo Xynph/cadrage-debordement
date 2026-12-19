@@ -159,9 +159,9 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	var apres := Pastilles.poser(etat, puce, 6, 6)
 	Kit.texte(etat, 20 + apres, 27, classement, Charte.IVOIRE, largeur - 80 - apres, 19)
 	var lignes: Array = []
-	# Défi du conseil (variante B) : première ligne, avant promesses et jalons.
+	# Défi du conseil (détail, toutes variantes) : première ligne, avant promesses et jalons.
 	var defi: Dictionary = Defi.defi(app.model)
-	if Defi.variante == "B" and not defi.is_empty():
+	if not defi.is_empty():
 		var avance: Dictionary = defi.get("progres", {}) if defi.get("progres") is Dictionary else {}
 		var sur := float(avance.get("sur", 0))
 		var etat_defi := str(defi.get("etat", "en-cours"))

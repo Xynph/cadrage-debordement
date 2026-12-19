@@ -15,7 +15,8 @@ const json = (jeu, code) => JSON.parse(vm(jeu, 'JSON.stringify(' + code + ')'));
 const observe = jeu => vm(jeu, "nativeSystems.domain('defisConseil').observe()");
 const etat = jeu => json(jeu, 'S.defisConseil ?? null');
 const vue = jeu => json(jeu, "nativeSystems.domain('defisConseil').project()");
-const mails = jeu => json(jeu, "(S.clubMail?.mails||[]).filter(m=>/^defi_conseil/.test(m.type))");
+// Lettres du président : déposées dans la boîte, ou en attente quand la boîte du jour est pleine (plafond par jour).
+const mails = jeu => json(jeu, "[...(S.clubMail?.mails||[]).filter(m=>/^defi_conseil/.test(m.type)).map(m=>({type:m.type,vars:m.vars})),...(S.defisConseil?.attente||[]).map(c=>({type:c.type,vars:c.vars}))]");
 
 function carriere(env, options = {}) {
   const avant = process.env.CD_DEFIS_CONSEIL;
@@ -96,7 +97,7 @@ test('Série de défaites : défi de redressement, déterministe, 4 à 6 semaine
     redressement(b);
     const st = etat(a);
     assert.deepEqual(st, etat(b), 'même carrière, même défi');
-    assert.deepEqual(mails(a).map(m => [m.type, m.vars]), mails(b).map(m => [m.type, m.vars]));
+    assert.deepEqual(mails(a), mails(b));
     assert.equal(st.actifs.length, 1);
     const d = st.actifs[0];
     assert.equal(d.genre, 'redressement');
@@ -211,5 +212,25 @@ test('Validation : état optionnel, deux défis au plus, durée de 6 semaines au
     assert.match(v('st.actifs[0].genre="serie"'), /défi invalide/);
     assert.match(v('st.saisons[S.season].tenus=5'), /bilan de saison invalide/);
     assert.match(v('st.version=2'), /état invalide/);
+  } finally { jeu.fermer(); }
+});
+
+test('Courrier : jamais plus de lettres par jour que le plafond de la boîte, la lettre attend le lendemain', { timeout: 600000 }, () => {
+  const jeu = carriere();
+  try {
+    const max = json(jeu, 'nativeClubMailData.cadence.maxParJour');
+    // Boîte du jour pleine : la lettre de proposition attend.
+    vm(jeu, `(()=>{const d=CDWorldCareer.calendarToday(S),st=S.clubMail;let n=st.mails.filter(m=>m.date===d).length;
+      while(n<${max}){st.mails.push({id:'mail-'+(++st.seq),type:'meteo',date:d,f:0,vars:{},player:null,status:'info',choice:null});n++;}})()`);
+    redressement(jeu);
+    const jour = vm(jeu, 'CDWorldCareer.calendarToday(S)');
+    assert.equal(json(jeu, `S.clubMail.mails.filter(m=>m.date==='${jour}').length`), max, 'plafond du jour respecté');
+    assert.equal(etat(jeu).attente.length, 1, 'lettre en attente');
+    assert.equal(vm(jeu, "nativeSystems.domain('defisConseil').validate(S)"), true);
+    // Place libérée (lendemain) : la lettre part, une seule fois.
+    vm(jeu, `S.clubMail.mails=S.clubMail.mails.filter(m=>m.type!=='meteo'||m.date!=='${jour}')`);
+    observe(jeu); observe(jeu);
+    assert.equal(etat(jeu).attente, undefined);
+    assert.equal(json(jeu, "S.clubMail.mails.filter(m=>m.type==='defi_conseil').length"), 1);
   } finally { jeu.fermer(); }
 });

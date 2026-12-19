@@ -2227,9 +2227,6 @@ function createBridge(options={}){
      run("nativeSystems.domain('blessuresSaison').observe();");
      // Imprévus (imprevus-carriere.cjs) : suites à leur date puis ouverture du jour ; inactif sans S.imprevusVersion.
      run("nativeSystems.domain('imprevus').observe();");
-     // Défis de période du conseil (defis-conseil.cjs) : clôtures et proposition de la semaine, avant le courrier du jour ;
-     // inactif sans S.defisConseil (carrière d'avant la marque `defisConseil`).
-     run("nativeSystems.domain('defisConseil').observe();");
      // Joueurs passés au club (memoire-joueurs.cjs) : arrivées, départs, montants du grand livre ; seulement après une commande
      // qui peut toucher les clubs (aucun mouvement possible sinon).
      if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('memoireJoueurs').observe();");
@@ -2244,6 +2241,9 @@ function createBridge(options={}){
      // Recrutement confié au staff (responsabilites.cjs) : avant le courrier, une offre refusée n'en crée aucun.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').recrutement();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
+     // Défis de période du conseil (defis-conseil.cjs) : clôtures et proposition de la semaine, après le courrier du jour (la
+     // lettre du président respecte le plafond du jour, sinon elle attend le lendemain) ; inactif sans S.defisConseil.
+     run("nativeSystems.domain('defisConseil').observe();");
      // Responsabilités confiées au staff (responsabilites.cjs) : après le courrier du jour, avant l'arrêt de « Continuer » ;
      // rien sans tâche confiée.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').observe();");

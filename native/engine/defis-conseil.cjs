@@ -13,13 +13,13 @@
 // Actif seulement si S.defisConseil existe : posé à la création d'une carrière (marque `defisConseil` du journal,
 // worker.cjs) ; les carrières d'avant n'ont ni état, ni courrier, ni effet.
 //
-// Sauvegarde : S.defisConseil = {version:1, seq, semaine, actifs:[défi], clos:[défi clos], saisons:{[saison]:{proposes,
-//  tenus, manques}}} ; défi = {id, genre, titre, saison, debut, echeance, cible, matchs?, adversaire?, fixture?} ;
+// Sauvegarde : S.defisConseil = {version:1, seq, semaine, saison, actifs:[défi], clos:[défi clos], saisons:{[saison]:{proposes,
+//  tenus, manques}}, attente?:[{type, cle, vars}] (courrier pas encore déposé)} ; défi = {id, genre, titre, saison, debut, echeance, cible, matchs?, adversaire?, fixture?} ;
 //  clos ajoute {etat:'tenu'|'manque', fin, progres:{fait,sur,texte}, effet}.
 // Projection : clubLife.defisConseil = {actif:[…], clos:[8 derniers], saison:{proposes,tenus,manques}} | null.
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
- const VERSION=1,MAX_CLOS=8,MAX_SAISONS=6,PAUSE=1,DUREE_MIN=4,DUREE_MAX=6,EFFET=2,AGE_JEUNE=21;
+ const VERSION=1,MAX_ATTENTE=4,MAX_CLOS=8,MAX_SAISONS=6,PAUSE=1,DUREE_MIN=4,DUREE_MAX=6,EFFET=2,AGE_JEUNE=21;
  const GENRES=['redressement','derby','infirmerie','tresorerie','jeunes','classement'];
  const ETATS=['tenu','manque'];
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -84,7 +84,20 @@ function factory(){
   return {fait:b,sur:d.cible,texte:pluriel(b,'blessé')+' · '+d.cible+' au plus',statut:echu?(b<=d.cible?'tenu':'manque'):null};
  }
  const stats=(st,saison)=>st.saisons[saison]||(st.saisons[saison]={proposes:0,tenus:0,manques:0});
- const courrier=(s,type,cle,vars)=>{try{const m=nativeSystems.domain('clubMail');return m&&typeof m.deposer==='function'?m.deposer(s,type,cle,vars):false;}catch(e){return false;}};
+ // Courrier du président : mis en attente, puis déposé après la réception du jour (worker.cjs : relevé après le courrier) tant
+ // que la boîte n'a pas son plafond du jour (cadence.maxParJour, comme les autres lettres) ; sinon le lendemain.
+ // Sans boîte du club tenue jour par jour (cadence hebdomadaire) : aucune lettre, l'attente est vidée.
+ const courrier=(st,type,cle,vars)=>{st.attente=(st.attente||[]).concat([{type,cle,vars}]).slice(-MAX_ATTENTE);};
+ function poster(s,st){
+  if(!Array.isArray(st.attente)||!st.attente.length)return 0;
+  const boite=s.clubMail;let d=null;try{d=CDWorldCareer.calendarToday(s);}catch(e){d=null;}
+  if(!obj(boite)||!boite.last||typeof d!=='string'){delete st.attente;return 1;}
+  const max=typeof nativeClubMailData!=='undefined'?nativeClubMailData.cadence?.maxParJour??3:3;
+  let n=boite.mails.filter(m=>m.date===d).length,k=0;
+  while(st.attente.length&&n<max){const c=st.attente.shift();let ok=false;try{ok=nativeSystems.domain('clubMail').deposer(s,c.type,c.cle,c.vars);}catch(e){ok=false;}if(ok)n++;k++;}
+  if(!st.attente.length)delete st.attente;
+  return k;
+ }
  // Défi proposé selon la situation, du plus pressant au plus ordinaire ; null si rien ne tient dans la période.
  function choisir(s,st,w,fin){
   const cle=s.season+':'+s.club+':'+w;
@@ -131,7 +144,7 @@ function factory(){
   const c={...d,etat:tenu?'tenu':'manque',fin:s.worldMode.week,progres:{fait:p.fait,sur:p.sur,texte:p.texte},effet:applique};
   st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
   const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;
-  courrier(s,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+d.titre,
+  courrier(st,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+d.titre,
    texte:'Coach, '+p.texte.charAt(0).toLowerCase()+p.texte.slice(1)+'.\n\n'+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
   return c;
  }
@@ -139,6 +152,9 @@ function factory(){
  function observe(){
   const s=etat();
   if(!actif(s)||!monde(s)||s.live&&!s.live.finished||!Number.isInteger(s.worldMode.week))return 0;
+  return releve(s)+poster(s,s.defisConseil);
+ }
+ function releve(s){
   const st=s.defisConseil,w=s.worldMode.week;let n=0;
   for(const d of st.actifs.slice()){
    const p=d.saison===s.season?progres(s,d):{fait:0,sur:d.cible,texte:'Saison terminée',statut:'manque'};
@@ -155,7 +171,7 @@ function factory(){
   if(fin<0||w<=premiereJournee(s)||!nosResultats(s).some(r=>r.phase==='league'))return n;
   for(const d of choisir(s,st,w,fin)){
    d.id='defi-'+(++st.seq);st.actifs.push(d);stats(st,s.season).proposes++;
-   courrier(s,'defi_conseil',d.id,{sujet:'Un cap pour les semaines à venir',texte:'Coach, pour les '+(d.echeance-d.debut)+' semaines à venir, le conseil fixe un cap : '+d.titre.charAt(0).toLowerCase()+d.titre.slice(1)+'.',signature:'Le président'});
+   courrier(st,'defi_conseil',d.id,{sujet:'Un cap pour les semaines à venir',texte:'Coach, pour les '+(d.echeance-d.debut)+' semaines à venir, le conseil fixe un cap : '+d.titre.charAt(0).toLowerCase()+d.titre.slice(1)+'.',signature:'Le président'});
   }
   const cles=Object.keys(st.saisons).map(Number).sort((a,b)=>a-b);
   for(const k of cles.slice(0,Math.max(0,cles.length-MAX_SAISONS)))delete st.saisons[k];
@@ -195,6 +211,7 @@ function factory(){
  function validate(s){
   if(!s||s.defisConseil===undefined)return true;
   const st=s.defisConseil;
+  check(st.attente===undefined||Array.isArray(st.attente)&&st.attente.length>=1&&st.attente.length<=MAX_ATTENTE&&st.attente.every(c=>obj(c)&&['defi_conseil','defi_conseil_bilan'].includes(c.type)&&/^defi-\d{1,9}$/.test(c.cle)&&obj(c.vars)&&Object.values(c.vars).every(v=>text(v,400))),'courrier en attente invalide');
   check(obj(st)&&st.version===VERSION&&int(st.seq,0,1e9)&&(st.semaine===null||int(st.semaine,0,200))&&(st.saison===null||int(st.saison,1,1e6))&&Array.isArray(st.actifs)&&st.actifs.length<=2&&Array.isArray(st.clos)&&st.clos.length<=MAX_CLOS&&obj(st.saisons)&&Object.keys(st.saisons).length<=MAX_SAISONS+1,'état invalide');
   const ids=new Set();
   for(const d of st.actifs){validDefi(d,false);check(!ids.has(d.id),'défi en double');ids.add(d.id);}
