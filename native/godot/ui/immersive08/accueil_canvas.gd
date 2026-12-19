@@ -7,7 +7,6 @@ extends RefCounted
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
-const CarteReprise = preload("res://ui/immersive08/carte_reprise.gd")
 const Club = preload("res://ui/club_views.gd")
 const Entry = preload("res://ui/entry_screens.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -305,11 +304,43 @@ static func _identite(app: Control, club: Dictionary, meta: Dictionary) -> Contr
 	texte.add_child(ligne)
 	return bloc
 
-## Carte de reprise (« où en étais-je ? ») : dernier match, prochain match, classement, ce qui attend, défi du conseil ;
-## lue du modèle déjà chargé (carte_reprise.gd). Une sélection nationale seule n'a pas de club d'avant : rien.
-static func _lecture(app: Control, _club: Dictionary, _meta: Dictionary) -> Control:
+## Classement et prochain match, lus du modèle ; une donnée absente omet sa colonne. Chaque valeur ouvre sa page.
+static func _lecture(app: Control, club: Dictionary, _meta: Dictionary) -> Control:
 	if app.Immersive.Selections.nation_only(app.model): return null
-	return CarteReprise.carte(app)
+	var colonnes := C.h(32)
+	colonnes.name = "EntryReading"
+	var rang := int(club.get("rank", 0))
+	if rang > 0:
+		var points := int(club.get("points", 0))
+		var bloc := C.v(2)
+		bloc.add_child(C.label("CLASSEMENT", 16, Charte.IVOIRE_2, true, 700))
+		var valeur := Button.new()
+		valeur.name = "EntryRank"
+		valeur.text = "%s · %d pt%s" % ["1er" if rang == 1 else "%de" % rang, points, "" if points <= 1 else "s"]
+		valeur.pressed.connect(func(): app._navigate("Classements"))
+		valeur.tooltip_text = "Ouvrir le classement"
+		C.style_bouton_lien(valeur, 20, true)
+		bloc.add_child(valeur)
+		colonnes.add_child(bloc)
+	var suivant: Variant = app.model.get("next")
+	if suivant is Dictionary and suivant.get("home") is Dictionary and suivant.get("away") is Dictionary:
+		var domicile: Dictionary = suivant.home
+		var exterieur: Dictionary = suivant.away
+		var adversaire: Dictionary = exterieur if domicile.get("id") == club.get("id") else domicile
+		var nom := str(adversaire.get("name", ""))
+		if not nom.is_empty():
+			var bloc := C.v(2)
+			bloc.add_child(C.label("PROCHAIN MATCH", 16, Charte.IVOIRE_2, true, 700))
+			var quand := _jour(str(suivant.get("date", "")))
+			var valeur := Button.new()
+			valeur.name = "EntryNextMatch"
+			valeur.text = nom + (" · " + quand if not quand.is_empty() else "")
+			valeur.pressed.connect(func(): app._navigate("Calendrier"))
+			valeur.tooltip_text = "Ouvrir le calendrier"
+			C.style_bouton_lien(valeur, 20, true)
+			bloc.add_child(valeur)
+			colonnes.add_child(bloc)
+	return colonnes if colonnes.get_child_count() > 0 else null
 
 static func _jour(iso: String) -> String:
 	if iso.length() < 10: return ""

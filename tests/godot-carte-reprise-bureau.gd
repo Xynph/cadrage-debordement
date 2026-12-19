@@ -1,8 +1,10 @@
 extends SceneTree
-## Bande « Reprise » du Bureau (trois structures proposées, CD_REPRISE_BANDE=tuiles|frise|liste) : présente dans la coque, entière aux trois
+## Bande « Reprise » du Bureau (« où en étais-je ? ») : présente dans la coque, entière aux trois
 ## tailles, sans texte sous 11 px réels, Bureau sans défilement, un seul aplat doré (celui du Bureau), profil intact.
+## Lecture du résumé sur une carrière jouée (copie du profil) : chronométrée, dernier match juste, courrier à traiter = celui du Bureau,
+## champ optionnel du défi du conseil, profil identique octet pour octet ; carrière neuve : pas de bande.
 ## Phases : « normal » (carrière existante rouverte), « plein » (blessés et offre ajoutés au modèle affiché), « vide » (carrière neuve).
-## CD_CARTE_CAPTURES=<dossier> : captures `<variante>/<etat>-<L>x<H>.png`.
+## CD_CARTE_CAPTURES=<dossier> : captures `<etat>-<L>x<H>.png`.
 const Charte = preload("res://ui/charte.gd")
 const Ligne = preload("res://ui/immersive08/office_precedemment.gd")
 const Carte = preload("res://ui/immersive08/carte_reprise.gd")
@@ -34,6 +36,12 @@ func wait_model(id: String) -> void:
 	check(not app.waiting and not app.model.is_empty() and app.bridge.last_response_ok, "Réponse du vrai moteur " + id)
 	await settle()
 
+func profil_octets() -> PackedByteArray:
+	var base := OS.get_environment("CD_GODOT_DATA_DIR")
+	for chemin: String in [base.path_join("donnees.json"), base.path_join("PrototypeGodot").path_join("donnees.json")]:
+		if FileAccess.file_exists(chemin): return FileAccess.get_file_as_bytes(chemin)
+	return PackedByteArray()
+
 func page() -> Control:
 	return app.find_child("ImmersiveOffice", true, false) as Control
 
@@ -48,7 +56,7 @@ func bureau() -> void:
 func capture(etat: String, taille: Vector2i) -> void:
 	var dossier := OS.get_environment("CD_CARTE_CAPTURES")
 	if dossier.is_empty(): return
-	var sous := dossier.path_join(OS.get_environment("CD_REPRISE_BANDE"))
+	var sous := dossier
 	DirAccess.make_dir_recursive_absolute(sous)
 	await RenderingServer.frame_post_draw
 	var image := root.get_viewport().get_texture().get_image()
@@ -90,7 +98,7 @@ func par_tailles(etat: String) -> void:
 	for taille: Vector2i in TAILLES:
 		root.size = taille
 		await settle()
-		await controles("%s %s %dx%d" % [OS.get_environment("CD_REPRISE_BANDE"), etat, taille.x, taille.y])
+		await controles("%s %dx%d" % [etat, taille.x, taille.y])
 		await capture(etat, taille)
 	root.size = Vector2i(1920, 1080)
 	await settle()
@@ -120,6 +128,32 @@ func run() -> void:
 
 func normal() -> void:
 	check(app._has_career() and app.has_meta(Ligne.META_ARMEE), "Carrière existante reprise, ligne armée")
+	var attendu: Variant = JSON.parse_string(OS.get_environment("CD_REPRISE_ATTENDU"))
+	check(attendu is Dictionary, "Dernier résultat attendu fourni")
+	var avant := profil_octets()
+	check(avant.size() > 0, "Profil copié lisible")
+	var debut := Time.get_ticks_usec()
+	var r := Carte.resume(app)
+	var mesure := (Time.get_ticks_usec() - debut) / 1000.0
+	print("CARTE-REPRISE lecture du résumé : %.2f ms" % mesure)
+	check(mesure < 50.0, "Lecture du résumé sous 50 ms (%.2f ms)" % mesure)
+	if attendu is Dictionary: check(str(r.dernier.get("adversaire")) == str(attendu.adversaire) and str(r.dernier.get("score")) == str(attendu.score), "Dernier match = match joué (%s / %s)" % [str(r.dernier), str(attendu)])
+	check(not r.prochain.is_empty() and not str(r.prochain.adversaire).is_empty(), "Prochain match nommé (%s)" % str(r.prochain))
+	var ouvert: bool = int(app.model.club.get("rank", 0)) > 0 and load("res://ui/immersive08/projection.gd").standings_open(app.model.club)
+	check(r.classement.is_empty() != ouvert, "Classement lu quand le classement est ouvert, absent sinon (%s)" % str(r.classement))
+	var a_faire: int = load("res://ui/immersive08/office_bureau_socle.gd").messages_essentiels(app).a_faire.size()
+	var courrier := 0
+	for x: Dictionary in r.attente:
+		if str(x.cle) == "courrier": courrier = int(x.n)
+	check(courrier == a_faire, "Courrier à traiter = celui du Bureau (%d / %d)" % [courrier, a_faire])
+	check(not "null" in Carte.attente_texte(r.attente).to_lower(), "Compteurs sans valeur absente")
+	check(r.defi.is_empty(), "Sans défi du conseil dans le modèle : pas de ligne défi")
+	var avec_defi: Dictionary = app.model.duplicate(true)
+	avec_defi.meta["defiConseil"] = {"titre": "Défi A", "avancement": "2 sur 3"}
+	var modele: Dictionary = app.model
+	app.model = avec_defi
+	check(Carte.resume(app).defi.get("titre") == "Défi A", "Défi du conseil : champ optionnel lu quand présent")
+	app.model = modele
 	await par_tailles("normal")
 	# État plein : trois blessés et une offre à traiter ajoutés au modèle affiché (aucune écriture dans la carrière).
 	var sauve: Dictionary = app.model
@@ -134,6 +168,7 @@ func normal() -> void:
 	app.model = avec
 	await par_tailles("plein")
 	app.model = sauve
+	check(profil_octets() == avant, "Profil identique après la lecture et l'affichage (carrière non modifiée)")
 
 func vide() -> void:
 	check(app._command("new_career", {"club": 29, "mode": "world-champ"}), "Commande publique new_career")
@@ -142,4 +177,13 @@ func vide() -> void:
 	Ligne.armer(app, true, str(app.model.meta.calendarToday))
 	var r := Carte.resume(app)
 	print("CARTE-REPRISE-BUREAU vide : visible=", Ligne.visible(app), " resume=", JSON.stringify(r).substr(0, 400), " vide=", Carte.vide(r))
-	await par_tailles("vide")
+	check(r.dernier.is_empty(), "Carrière neuve : pas de dernier match")
+	check(Carte.vide(r), "Carrière neuve : rien à résumer, donc pas de bande")
+	for taille: Vector2i in TAILLES:
+		root.size = taille
+		await settle()
+		await bureau()
+		check(bande() == null, "vide %dx%d : aucune bande sur une carrière neuve" % [taille.x, taille.y])
+		await capture("vide", taille)
+	root.size = Vector2i(1920, 1080)
+	await settle()

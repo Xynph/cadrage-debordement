@@ -1,21 +1,14 @@
 extends RefCounted
-## Carte de reprise de l'Accueil : « où en étais-je ? » (chantier jeu-addictif 04, idée 1 + 10).
+## Données de la bande « Reprise » du Bureau : « où en étais-je ? » (chantier jeu-addictif 04, idée 1 + 10).
 ## `resume(app)` lit le modèle DÉJÀ chargé (aucune lecture de fichier, aucun appel au moteur, rien d'écrit : une carrière
 ## rouverte est identique) : dernier résultat, prochain match, classement, ce qui attend une décision (courrier à traiter,
 ## offres à traiter, blessés) et, seulement si le modèle le porte (`meta.defiConseil`, chantier défis du conseil), le défi en cours.
-## `carte(app, club)` rend la carte : quelques lignes courtes, aucune phrase, aucune promesse ; le bouton « Reprendre » reste celui de
-## l'Accueil (seul aplat doré). Trois présentations (VARIANTE) proposées à Léo ; défaut = « lignes ».
+## Rien n'est affiché ici : la bande est dessinée par carte_reprise_bureau.gd.
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
-const VARIANTES := ["lignes", "pastilles", "ruban"]
-
-static func variante() -> String:
-	var v := OS.get_environment("CD_REPRISE_VARIANTE")
-	return v if v in VARIANTES else VARIANTES[0]
-
 static func resume(app: Control) -> Dictionary:
 	var model: Dictionary = app.model
 	var club: Variant = model.get("club")
@@ -91,7 +84,7 @@ static func _joueurs_blesses(model: Dictionary) -> Array:
 	return liste.slice(0, 3)
 
 static func vide(r: Dictionary) -> bool:
-	return r.is_empty() or (r.dernier.is_empty() and r.prochain.is_empty() and r.classement.is_empty() and r.attente.is_empty() and r.defi.is_empty())
+	return r.is_empty() or r.dernier.is_empty()
 
 static func _equipes(model: Dictionary) -> int:
 	var ligue: Variant = model.get("meta", {}).get("leagueId")
@@ -149,95 +142,3 @@ static func attente_texte(a: Array) -> String:
 
 static func couleur_issue(issue: String) -> Color:
 	return Charte.GAIN if issue == "victoire" else Charte.PERTE if issue == "defaite" else Charte.IVOIRE_2
-
-## La carte : null s'il n'y a rien à dire (carrière toute neuve sans match ni échéance connus).
-static func carte(app: Control, r: Dictionary = {}) -> Control:
-	if r.is_empty(): r = resume(app)
-	if vide(r): return null
-	var lignes: Array = []  # [clé, titre, texte, couleur, page]
-	if not r.dernier.is_empty(): lignes.append(["dernier", "DERNIER MATCH", dernier_texte(r.dernier), couleur_issue(str(r.dernier.issue)), "Calendrier"])
-	if not r.prochain.is_empty(): lignes.append(["prochain", "PROCHAIN MATCH", prochain_texte(r.prochain), Charte.IVOIRE, "Calendrier"])
-	if not r.classement.is_empty(): lignes.append(["classement", "CLASSEMENT", rang_texte(r.classement), Charte.IVOIRE, "Classements"])
-	if not r.attente.is_empty(): lignes.append(["attente", "À DÉCIDER", attente_texte(r.attente), Charte.IVOIRE, "Réception"])
-	if not r.defi.is_empty(): lignes.append(["defi", "DÉFI DU CONSEIL", str(r.defi.titre) + (" · " + str(r.defi.avancement) if not str(r.defi.avancement).is_empty() else ""), Charte.IVOIRE, "Bureau"])
-	var v := variante()
-	var cadre := PanelContainer.new()
-	cadre.name = "EntryResumeCard"
-	var fond := StyleBoxFlat.new()
-	fond.bg_color = Charte.PANNEAU_2
-	fond.set_corner_radius_all(maxi(0, C.px(18)))
-	for bord in ["left", "right", "top", "bottom"]: fond.set("content_margin_" + bord, C.px(24 if v != "ruban" else 18))
-	cadre.add_theme_stylebox_override("panel", fond)
-	cadre.set_meta("immersive_style_applied", true)
-	if v == "pastilles":
-		var grille := GridContainer.new()
-		grille.columns = 2
-		grille.add_theme_constant_override("h_separation", C.px(16))
-		grille.add_theme_constant_override("v_separation", C.px(14))
-		cadre.add_child(grille)
-		for l: Array in lignes: grille.add_child(_pastille(app, l))
-	elif v == "ruban":
-		# Pastilles à icône, sans titre : le bandeau se replie sur la ligne suivante quand la place manque.
-		var flux := HFlowContainer.new()
-		flux.add_theme_constant_override("h_separation", C.px(12))
-		flux.add_theme_constant_override("v_separation", C.px(12))
-		cadre.add_child(flux)
-		for l: Array in lignes: flux.add_child(_pilule(app, l))
-	else:
-		var pile := C.v(10)
-		cadre.add_child(pile)
-		for l: Array in lignes: pile.add_child(_ligne(app, l))
-	return cadre
-
-static func _ligne(app: Control, l: Array) -> Control:
-	var rangee := C.h(18)
-	rangee.name = "EntryResume_" + str(l[0])
-	var titre := C.label(str(l[1]), 16, Charte.IVOIRE_2, true, 700)
-	titre.custom_minimum_size.x = C.px(200)
-	rangee.add_child(titre)
-	rangee.add_child(_lien(app, l, 23))
-	return rangee
-
-static func _pastille(app: Control, l: Array, compact := false) -> Control:
-	var bloc := C.v(2)
-	bloc.name = "EntryResume_" + str(l[0])
-	if not compact: C.fill(bloc)
-	bloc.add_child(C.label(str(l[1]), 16, Charte.IVOIRE_2, true, 700))
-	# Deux lignes courtes par repère : la valeur, puis son complément.
-	var m := l.duplicate()
-	var coupe := str(l[2]).find(" · ")
-	if coupe > 0: m[2] = str(l[2]).substr(0, coupe) + "\n" + str(l[2]).substr(coupe + 3)
-	bloc.add_child(_lien(app, m, 22))
-	return bloc
-
-const ICONES := {"dernier": "ball", "prochain": "calendar", "classement": "trophy", "attente": "mail", "defi": "flag"}
-
-static func _pilule(app: Control, l: Array) -> Control:
-	var b := _lien(app, l, 22) as Button
-	b.name = "EntryResume_" + str(l[0])
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.icon = C.icon_texture(str(ICONES.get(str(l[0]), "check")), l[3])
-	b.expand_icon = true
-	b.add_theme_constant_override("icon_max_width", C.px(26))
-	var style := StyleBoxFlat.new()
-	style.bg_color = Charte.PANNEAU_3
-	style.set_corner_radius_all(C.px(30))
-	for bord in ["left", "right"]: style.set("content_margin_" + bord, C.px(20))
-	for bord in ["top", "bottom"]: style.set("content_margin_" + bord, C.px(10))
-	for etat in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(etat, style)
-	b.clip_text = false
-	return b
-
-static func _lien(app: Control, l: Array, taille: int) -> Control:
-	var b := Button.new()
-	b.name = "EntryResumeLien_" + str(l[0])
-	b.text = str(l[2])
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.focus_mode = Control.FOCUS_ALL
-	b.clip_text = true
-	var page := str(l[4])
-	b.pressed.connect(func(): app._navigate(page))
-	C.style_bouton_lien(b, taille, true)
-	b.add_theme_color_override("font_color", l[3])
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return b

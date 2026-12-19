@@ -115,6 +115,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	C.plancher = maxi(12, ceili(12.0 / Socle.echelle - .02))
 	var coach: Variant = app.get("coach")
 	var y := 0.0
+	var premiers_pas := false
 	# Frise de la saison (maquette B, 14/12/2026) : bandeau fixe tout en haut, présent même sans « Premiers pas » ; ceux-ci,
 	# tant qu'ils existent, se posent dessous (une seule constante à changer pour les en retirer).
 	if Frise.visible(app.model):
@@ -123,6 +124,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		y += frise_h + GAP * .5
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
+		premiers_pas = true
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
 		# Même plancher que la carte (14 px réels au moins, coach_bureau.carte_premiers_pas) : libellé, puis le pas en cours.
 		var corps := C.BODY.get_height(maxi(maxi(C.plancher, 14), C.px(19))) / C.density
@@ -133,9 +135,9 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		y += carte_h + GAP * .5
 	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
 	var msg := messages_essentiels(app)
-	# Bande « Reprise » (propositions de structure, CD_REPRISE_BANDE) : prend la place de « Précédemment ». Absente par défaut.
+	# Bande « Reprise » : prend la place de « Précédemment » à la reprise. Priorité des bandeaux : Premiers pas > Défi du conseil > Reprise.
 	var reprise := {}
-	if Reprise.variante() != "" and Precedemment.visible(app): reprise = Carte.resume(app)
+	if not premiers_pas and Precedemment.visible(app): reprise = Carte.resume(app)
 	if not reprise.is_empty() and not Carte.vide(reprise):
 		var bande_h := Reprise.hauteur(reprise)
 		Reprise.bande(page, app, Rect2(0, y, largeur, bande_h), reprise)
