@@ -439,18 +439,19 @@ func _coach_reception() -> void:
 		and app.coach.size.x <= 700.0, "Coach floats without reserving or intercepting the workspace")
 	_check(portrait.texture is AtlasTexture and portrait.texture.atlas != null, "Guide portrait is loaded")
 	await _capture("coach-developpe")
-	_check(app.coach.speech.player == null and app.coach.speech.voices.is_empty() and app.coach.speech.clips.is_empty(), "The visual coach initializes no audio player, clips or system voice")
+	# Décision de Léo, 19/12/2026 : Gabi parle par défaut ; le joueur peut couper sa voix dans Paramètres.
+	_check(app.user_preferences.data.get("gabi_voice", true) == true and app.coach.speech.has_complete_recordings(), "Gabi's voice is active by default with its complete recordings")
 	var options := app.coach.find_child("GuideOptions", true, false) as Button
 	_check(options != null, "Visual guide settings are available")
 	if options != null: options.pressed.emit()
 	await _settle()
-	for key in ["GuideReplay", "GuideStop", "GuideVoice", "GuideSpeed", "GuideMute"]:
-		var audio_control := app.coach.find_child(key, true, false) as Control
-		_check(audio_control == null or not audio_control.is_visible_in_tree(), "Audio option is unavailable: " + key)
-	app.coach.speech.set_muted(false)
+	var mute_control := app.coach.find_child("GuideMute", true, false) as Control
+	_check(mute_control != null and mute_control.is_visible_in_tree(), "Voice mute option is available by default")
+	# Le joueur coupe la voix dans Paramètres : plus aucun clip ni voix système ne démarre.
+	_check(app.user_preferences.set_value("gabi_voice", false) and app.coach.speech.muted, "Cutting Gabi's voice in settings mutes the guide")
 	app.coach.replay()
 	await _settle()
-	_check(app.coach.speech.muted and not app.coach.speech.speaking and requests.is_empty() and events.starts == 0 and events.ends == 0, "No clip or system fallback starts when speech is requested")
+	_check(app.coach.speech.muted and not app.coach.speech.speaking and requests.is_empty() and events.starts == 0 and events.ends == 0, "No clip or system fallback starts when speech is requested with the voice cut")
 	app.coach.close()
 	await _ask("export")
 	_check(app.model.meta.exportText == before and FileAccess.get_sha256(profile) == disk_before, "Coach leaves the actual career and its disk unchanged")
