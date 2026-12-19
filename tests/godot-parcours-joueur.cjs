@@ -1,7 +1,7 @@
 'use strict';
 // « Parcours du joueur » : frise « Carrière au club » dans l'onglet Parcours de la fiche (Godot réel + worker réel, carrière
 // Monde). Trois joueurs : un vétéran (nombreuses saisons), un jeune (débuts) et un nouveau sans aucun fait (rien dessiné).
-// CD_PARCOURS_CAPTURES=<dossier> : captures 1920×1080, 2560×1440 et 1280×720 ; CD_PARCOURS_VARIANTE=A|B|C force la présentation.
+// CD_PARCOURS_CAPTURES=<dossier> : captures 1920×1080, 2560×1440 et 1280×720.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

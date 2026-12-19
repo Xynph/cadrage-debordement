@@ -1,9 +1,7 @@
 extends RefCounted
 ## Fiche joueur › onglet « Parcours » › « Carrière au club » (19/12/2026) : la frise datée du joueur, assemblée par le moteur
-## (`model.parcoursClub[id]`, native/engine/parcours-joueur.cjs). Trois structures proposées (cadrage DA du 19/12,
-## direction-artistique/addictif/parcours-joueur.md) : A tableau-chronologie (une ligne par saison : club, matchs, essais,
-## minutes, lettre, faits), B frise horizontale (courbe de la lettre du staff au-dessus, faits en pastilles), C cartes de saison
-## (écusson, chiffres, lettre, faits). `VARIANTE` porte celle de la page, `CD_PARCOURS_VARIANTE` la force pour les captures.
+## (`model.parcoursClub[id]`, native/engine/parcours-joueur.cjs), en tableau-chronologie (choix de Léo, 19/12/2026 ; cadrage DA
+## direction-artistique/addictif/parcours-joueur.md) : une ligne par saison (club, matchs, essais, minutes, lettre, faits).
 ## Aucune phrase, aucune infobulle, jamais de chiffre de Niveau : une seule note, la lettre du staff (rien pour un joueur jamais
 ## observé). Joueur sans fait : rien ; une arrivée sans saison jouée : une ligne « Arrivé · saison » avec l'écusson.
 const C = preload("res://ui/immersive08/components.gd")
@@ -12,20 +10,12 @@ const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 
-const VARIANTE := "A"
 const LARGEUR := 2248.0
 const HAUT_TITRE := 76.0
-const MAX_SAISONS_B := 8
-const COLONNES_C := 4
-const HAUT_CARTE_C := 340.0
 const HAUT_LIGNE := 76.0
 const HAUT_PUCE := 44.0
 const ICONES := {"arrivee": "arrow", "debut": "ball", "capitaine": "star", "titre": "trophy", "blessure": "cross", "retour": "check",
 	"prolongation": "renew", "pret": "plane", "finpret": "home", "palier": "rating", "depart": "exit"}
-
-static func variante() -> String:
-	var v := OS.get_environment("CD_PARCOURS_VARIANTE").to_upper()
-	return v if v in ["A", "B", "C"] else VARIANTE
 
 ## Faits bruts du joueur : [[saison, semaine|-1, genre, a, b, c, d]].
 static func faits(app: Control, id: String) -> Array:
@@ -164,21 +154,13 @@ static func _puces(parent: Node, x: float, y: float, largeur: float, liste: Arra
 static func _lettre(parent: Node, x: float, centre_y: float, l: Dictionary, taille: float) -> void:
 	if int(l.get("bas", -1)) >= 0: Notation.pastille_note(parent, x, centre_y, l, taille, "FriseNote")
 
-## Hauteur de la frise (marge du bas comprise) pour la variante montrée.
+## Hauteur de la frise (marge du bas comprise) .
 static func hauteur(app: Control, player: Dictionary) -> float:
 	var liste := lignes(app, player)
 	if liste.is_empty(): return 0.0
 	var s := saisons(liste)
 	if _vide(liste): return HAUT_TITRE + 30.0 + HAUT_LIGNE + 40.0
-	match variante():
-		"B": return HAUT_TITRE + 30.0 + 320.0 + 70.0 + 56.0 * float(_pic_evenements(liste, s)) + 40.0
-		"C": return HAUT_TITRE + 30.0 + (HAUT_CARTE_C + 24.0) * float(ceili(float(s.size()) / float(COLONNES_C))) + 10.0
-		_: return HAUT_TITRE + 30.0 + 56.0 + (HAUT_LIGNE + 6.0) * float(s.size()) + 30.0
-
-static func _pic_evenements(liste: Array[Dictionary], s: Array[int]) -> int:
-	var pic := 0
-	for x: int in s.slice(maxi(0, s.size() - MAX_SAISONS_B)): pic = maxi(pic, _evenements(liste, x).size())
-	return pic
+	return HAUT_TITRE + 30.0 + 56.0 + (HAUT_LIGNE + 6.0) * float(s.size()) + 30.0
 
 ## Pose le panneau « Carrière au club » à `y` ; rend sa hauteur (0 si le joueur n'a aucun fait).
 static func construire(page: Control, app: Control, player: Dictionary, y: float) -> float:
@@ -186,13 +168,8 @@ static func construire(page: Control, app: Control, player: Dictionary, y: float
 	if liste.is_empty(): return 0.0
 	var h := hauteur(app, player)
 	var panneau := D.panel(page, Rect2(0, y, LARGEUR, h), "Carrière au club", "trophy", "", "PlayerFrise")
-	panneau.set_meta("variante", variante())
 	if _vide(liste): _ligne_unique(panneau, app, liste)
-	else:
-		match variante():
-			"B": _courbe(panneau, app, liste)
-			"C": _cartes(panneau, app, liste)
-			_: _tableau(panneau, app, liste)
+	else: _tableau(panneau, app, liste)
 	_sans_infobulle(panneau)
 	return h
 
@@ -243,87 +220,3 @@ static func _tableau(panneau: Panel, app: Control, liste: Array[Dictionary]) -> 
 			_lettre(panneau, COL_A.niveau, cy, bilan.note, 46.0)
 		_puces(panneau, COL_A.faits, cy, LARGEUR - COL_A.faits - 40.0, _evenements(liste, saison))
 		y += HAUT_LIGNE + 6.0
-
-# --- B : frise horizontale, courbe de la lettre au-dessus, faits en pastilles dessous ---------------------------------------
-static func _courbe(panneau: Panel, app: Control, liste: Array[Dictionary]) -> void:
-	var toutes := saisons(liste)
-	var vues: Array = toutes.slice(maxi(0, toutes.size() - MAX_SAISONS_B))
-	var pas := (LARGEUR - 80.0) / float(maxi(1, vues.size()))
-	var haut_courbe := HAUT_TITRE + 30.0
-	var bas_courbe := haut_courbe + 230.0
-	var points: PackedVector2Array = PackedVector2Array()
-	var rangs: Array = []
-	var mini := 99.0
-	var maxi_r := 0.0
-	for s: Variant in vues:
-		var rg := Notation.rang_lettre(_bilan(liste, int(s)).get("note", {}))
-		rangs.append(rg)
-		if rg >= 0.0: mini = minf(mini, rg); maxi_r = maxf(maxi_r, rg)
-	var etendue := maxf(2.0, maxi_r - mini)
-	for k in vues.size():
-		var cx := 40.0 + pas * (float(k) + 0.5)
-		if float(rangs[k]) >= 0.0:
-			points.append(Vector2(cx, bas_courbe - 20.0 - (float(rangs[k]) - mini) / etendue * (bas_courbe - haut_courbe - 70.0)))
-		else: points.append(Vector2(-1, -1))
-	var trace := Line2D.new()
-	trace.width = 4.0 * C.density
-	trace.default_color = Charte.IVOIRE_3
-	trace.antialiased = true
-	panneau.add_child(trace)
-	for p: Vector2 in points:
-		if p.x >= 0.0: trace.add_point(p * C.density)
-	for k in vues.size():
-		if points[k].x < 0.0: continue
-		var b := _bilan(liste, int(vues[k]))
-		Notation.pastille_note(panneau, points[k].x - 23.0, points[k].y, b.note, 46.0, "FriseNote")
-	D.rect(panneau, Rect2(40, bas_courbe + 20.0, LARGEUR - 80.0, 4), Charte.PANNEAU_3, 2)
-	for k in vues.size():
-		var x := 40.0 + pas * float(k)
-		var saison := int(vues[k])
-		D.rect(panneau, Rect2(x, bas_courbe + 16.0, 3, 52), Charte.FILET)
-		_label(panneau, x + 16.0, bas_courbe + 60.0, G.season_label(saison), 30, Charte.IVOIRE, 700, pas - 24.0).name = "FriseSaison%d" % saison
-		var bilan := _bilan(liste, saison)
-		var y := bas_courbe + 118.0
-		if not bilan.is_empty():
-			var resume := "%s m · %s e" % [str(bilan.matchs) if int(bilan.matchs) >= 0 else "—", str(bilan.essais) if int(bilan.essais) >= 0 else "—"]
-			_label(panneau, x + 16.0, y, resume, 24, Charte.IVOIRE_2, 600, pas - 24.0).name = "FriseBilan%d" % saison
-		y += 52.0
-		for e: Dictionary in _evenements(liste, saison):
-			var w := _puce_fait(panneau, x + 10.0, y, e)
-			if w > pas - 16.0: pass
-			y += 56.0
-
-# --- C : cartes de saison ---------------------------------------------------------------------------------------------------
-static func _cartes(panneau: Panel, app: Control, liste: Array[Dictionary]) -> void:
-	var toutes := saisons(liste)
-	var largeur := (LARGEUR - 80.0 - 24.0 * float(COLONNES_C - 1)) / float(COLONNES_C)
-	for i in toutes.size():
-		var saison := toutes[i]
-		var cx := 40.0 + float(i % COLONNES_C) * (largeur + 24.0)
-		var cy := HAUT_TITRE + 30.0 + float(i / COLONNES_C) * (HAUT_CARTE_C + 24.0)
-		var carte := D.rect(panneau, Rect2(cx, cy, largeur, HAUT_CARTE_C), Charte.PANNEAU_2, 12)
-		carte.name = "FriseCarte%d" % saison
-		var bouton := Button.new()
-		bouton.flat = true
-		bouton.focus_mode = Control.FOCUS_NONE
-		bouton.name = "FriseClub"
-		bouton.pressed.connect(_ouvrir_club.bind(app, _club(app)))
-		carte.add_child(bouton)
-		D.place(bouton, Rect2(0, 0, largeur, 74))
-		var blason := G.crest(_club(app), C.px(44))
-		blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		carte.add_child(blason)
-		D.place(blason, Rect2(24, 16, 44, 44))
-		_label(carte, 84, 52, G.season_label(saison), 32, Charte.IVOIRE, 700, largeur - 110.0).name = "FriseSaison%d" % saison
-		var bilan := _bilan(liste, saison)
-		if not bilan.is_empty():
-			var colonnes: Array = []
-			if int(bilan.matchs) >= 0: colonnes.append([str(bilan.matchs), "MATCHS"])
-			if int(bilan.essais) >= 0: colonnes.append([str(bilan.essais), "ESSAIS"])
-			colonnes.append([G.n(int(bilan.minutes)), "MIN"])
-			var w := (largeur - 160.0) / float(colonnes.size())
-			for k in colonnes.size():
-				_label(carte, 24.0 + w * float(k), 148, str(colonnes[k][0]), 50, Charte.IVOIRE, 600, w - 8.0)
-				_label(carte, 24.0 + w * float(k), 182, str(colonnes[k][1]), 22, Charte.IVOIRE_3, 600, w - 8.0)
-			_lettre(carte, largeur - 96.0, 120.0, bilan.note, 68.0)
-		_puces(carte, 18, 252.0, largeur - 36.0, _evenements(liste, saison), 50.0)

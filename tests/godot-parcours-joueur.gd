@@ -79,18 +79,14 @@ func run() -> void:
 		[1, 0, "arrivee", "formation", null, null, null], [1, 4, "debut", 1, 52, null, null], [1, 9, "debut", 2, 53, null, null],
 		[1, 9, "debut", 3, 54, null, null], [1, -1, "bilan", 8, 2, 520, 55]]
 	app.model["parcoursClub"] = {veteran: faits_v, jeune: faits_j, recrue: [[8, 3, "arrivee", "libre", 60, null, null]]}
-	var combos := [["A", Vector2i(1920, 1080), "1080"], ["B", Vector2i(1920, 1080), "1080"], ["C", Vector2i(1920, 1080), "1080"],
-		["A", Vector2i(2560, 1440), "1440"], ["B", Vector2i(2560, 1440), "1440"], ["C", Vector2i(2560, 1440), "1440"],
-		["A", Vector2i(1280, 720), "720"], ["B", Vector2i(1280, 720), "720"], ["C", Vector2i(1280, 720), "720"]]
+	var combos := [["A", Vector2i(1920, 1080), "1080"], ["A", Vector2i(2560, 1440), "1440"], ["A", Vector2i(1280, 720), "720"]]
 	for combo: Array in combos:
-		OS.set_environment("CD_PARCOURS_VARIANTE", str(combo[0]))
 		await taille(combo[1])
 		var cle := "%s-%s" % [combo[0], combo[2]]
 		await ouvrir(veteran)
 		var frise := found("PlayerFrise")
 		check(frise != null, cle + " : frise du vétéran")
 		if frise == null: continue
-		check(str(frise.get_meta("variante")) == combo[0], cle + " : variante demandée")
 		check(found("FriseFait") != null, cle + " : des faits dessinés")
 		for etiquette: Label in frise.find_children("*", "Label", true, false):
 			check(etiquette.tooltip_text.is_empty(), cle + " : aucune infobulle (%s)" % etiquette.text)
