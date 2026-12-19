@@ -717,10 +717,12 @@ const MAX_CARTES_DEPART = 60;
       const dernier = st.memo.veilleDerby || {}, mots = k => (t.variantes?.[k] || []);
       const choisir = k => { const l = mots(k); if (!l.length) return -1; let n = hash(F.d + '|' + F.next.id + '|' + k) % l.length; if (l.length > 1 && n === dernier[k]) n = (n + 1) % l.length; return n; };
       const g = choisir('gabi'), su = choisir('supporters');
-      let rappel = '';
+      let rappel = '', duel = {};
       try {
-        const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 1);
+        const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 5);
         const l = b.last?.[0];
+        // Faits pour l'écran (écussons, dernier score, cinq derniers duels, bilan) : lus tels quels, rien d'inventé.
+        if (b.played && l) duel = { dernierPour: l.for, dernierContre: l.against, dernierDate: l.date || '', cinq: b.last.map(x => x.outcome).join(''), bilanV: b.won, bilanN: b.drawn, bilanD: b.lost };
         const plur = (n, un, plus) => n + ' ' + (n > 1 ? plus : un);
         if (!b.played || !l) rappel = 'Premier duel sous ta direction.';
         else {
@@ -729,7 +731,7 @@ const MAX_CARTES_DEPART = 60;
             + 'Bilan : ' + [plur(b.won, 'victoire', 'victoires'), plur(b.drawn, 'nul', 'nuls'), plur(b.lost, 'défaite', 'défaites')].join(', ') + '.';
         }
       } catch (e) { rappel = ''; }
-      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { adversaire: F.name(opp), gabi: mots('gabi')[g] || '', supporters: mots('supporters')[su] || '', rappel } }];
+      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi: mots('gabi')[g] || '', supporters: mots('supporters')[su] || '', rappel } }];
     },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];
@@ -1583,6 +1585,8 @@ const MAX_CARTES_DEPART = 60;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
         if (m.crise) mail.crise = { defaites: m.crise.defaites, gabi: m.crise.gabi, indicateurs: copy(m.crise.indicateurs), actions: actionsCrise(S, m.crise) };
         if (m.cartes) mail.cartes = cartesDuMail(S, m);
+        // Veille du derby : faits du duel pour l'écran (écussons, dernier score, cinq derniers, bilan), tels que le moteur les a lus.
+        if (m.type === 'veille_derby' && obj(m.vars)) mail.vars = copy(m.vars);
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.

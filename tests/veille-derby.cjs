@@ -89,6 +89,7 @@ test('Veille du derby : le rappel reprend le vrai dernier duel et le bilan ; éc
   assert.ok(m, 'courrier reçu');
   assert.match(m.vars.rappel, /Dernier duel, le 14\/03 : défaite 10-13\./);
   assert.match(m.vars.rappel, /Bilan : 1 victoire, 0 nul, 1 défaite\./);
+  assert.deepEqual([m.vars.dernierPour, m.vars.dernierContre, m.vars.cinq, m.vars.bilanV, m.vars.bilanN, m.vars.bilanD], [10, 13, 'DV', 1, 0, 1], 'faits pour l’écran');
   assert.equal(duel()?.veille, true, 'écho au tableau des duels après le courrier');
 }));
 
