@@ -56,9 +56,8 @@ static func construire(app: Control, canvas: Control) -> void:
 		D.text(panneau, e[1], 50, e[0], 20, Charte.IVOIRE_3, 700, 190)
 	var y := 72.0
 	if liste.is_empty():
-		for g: String in ORDRE:
-			_ligne_vide(panneau, y, g)
-			y += LIGNE_H
+		_ligne_vide(panneau, y, ORDRE[0])
+		y += LIGNE_H
 	else:
 		for i in mini(liste.size(), LIGNES_MAX):
 			if liste[i] is Dictionary: _ligne(app, panneau, y, liste[i], i)

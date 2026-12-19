@@ -55,7 +55,7 @@ func _recit(parent: VBoxContainer) -> void:
 	var haut := _h(8)
 	col.add_child(haut)
 	haut.add_child(_pastille_fil(genre))
-	var auteur := _texte(str(mail.get("expediteur", "")), 13, Charte.GRIS_VERT, Charte.TITRE_GRAS)
+	var auteur := _texte(str(mail.get("expediteur", "")), 15, Charte.GRIS_VERT, Charte.TITRE_GRAS)
 	auteur.name = "ApresMatchRecitAuteur"
 	auteur.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	C.fill(auteur)
