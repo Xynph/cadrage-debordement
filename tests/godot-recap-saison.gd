@@ -447,6 +447,7 @@ func run() -> void:
 	root.add_child(director)
 	for variante: String in ["reussie", "ratee"]:
 		await parcours(app, director, variante)
+	await recit_scenario(app, director)
 	# Accords et entiers : « 1 match », « 2 matchs », légendes au singulier, flottants entiers redevenus entiers.
 	check(Outils.accord(1, "match") == "1 match" and Outils.accord(0, "match") == "0 match" and Outils.accord(14.0, "match") == "14 matchs", "accord : 1 match, 14 matchs")
 	check(Outils.milliers(3850) == "3 850" and Outils.milliers(-1200.0) == "−1 200" and Outils.milliers(null) == "—" and Outils.milliers("x") == "—", "milliers : nombre espacé, null sans erreur")
@@ -464,6 +465,83 @@ func run() -> void:
 	director.free()
 	print("RECAP_SAISON_CHECKS ", JSON.stringify({"checks":checks, "failures":failures}))
 	quit(0 if failures.is_empty() else 1)
+
+## Récit du moteur (recap.recit) tel que native/engine/recit-saison.cjs l'écrit pour la saison réussie : mêmes `ref`.
+func recit_pour(r: Dictionary, etat: String) -> Dictionary:
+	var rd: Array = r.rounds
+	var matchs: Array = []
+	for i in 3: matchs.append({"journee":i + 1, "adversaire":{"id":rd[i].opponent.id, "name":rd[i].opponent.name}, "score":rd[i].score, "resultat":rd[i].result, "domicile":rd[i].home})
+	var t: Dictionary = rd[5]
+	var verdict := {"cle":"verdict", "texte":"Champion : la saison s'achève au sommet. 3e sur 14 au classement. 17 victoires, 1 nul, 8 défaites.",
+		"ref":{"code":"champion", "mot":"CHAMPION", "rang":3, "sur":14, "victoires":17, "nuls":1, "defaites":8}}
+	if etat == "vide": return {"titre":"2026-2027", "club":r.club.name, "parties":[verdict]}
+	var parties: Array = [{"cle":"debut", "texte":"Un départ en demi-teinte.", "journee":1, "ref":{"matchs":matchs, "victoires":0, "defaites":2}},
+		{"cle":"tournant", "texte":"Tournant à la journée 6.", "journee":6, "ref":{"journee":6, "adversaire":{"id":t.opponent.id, "name":t.opponent.name}, "score":t.score, "resultat":t.result, "domicile":t.home, "rangAvant":8, "rangApres":5}},
+		{"cle":"sommet", "texte":"La finale, gagnée 24-22, est le sommet de la saison.", "ref":{"libelle":"Finale", "adversaire":{"id":1, "name":"Severn Crown XV"}, "score":[24, 22], "gagne":true, "raison":"Finale"}}]
+	if etat == "plein": parties.append({"cle":"epreuve", "texte":"Brodie JOWETT a manqué 6 semaines sur blessure.", "ref":{"type":"blessure", "joueur":joueur("jowett", "Brodie JOWETT", "Pilier droit", 32), "semaines":6}})
+	parties.append({"cle":"revelation", "texte":"Owen TREHARNE, 20 ans, s'impose.", "ref":{"joueur":joueur("treharne", "Owen TREHARNE", "2e ligne", 20), "matchs":18, "moyenne":6.8}})
+	parties.append(verdict)
+	return {"titre":"2026-2027", "club":r.club.name, "parties":parties}
+
+## Étape « Récit » (page 2) : huit étapes quand le moteur écrit un récit, sept sans (ancienne sauvegarde) ; trois états (vide,
+## normal, plein) aux trois tailles : aucun texte coupé, un seul aplat doré, chaque pastille ouvre sa petite fenêtre.
+func recit_scenario(app: FakeApp, director: Node) -> void:
+	app.model = modele(JSON.parse_string(JSON.stringify(reussie())))
+	app.confirms.clear()
+	app.commands.clear()
+	await taille(app, Vector2i(2560, 1440))
+	MainNavigation.primary_action(app)
+	await settle()
+	var vue: Control = director.view
+	check(director.recap_ouvert() and vue != null, "récit : le récap s'ouvre sans récit")
+	if vue == null: return
+	check(vue.etapes.size() == 7 and not vue.etapes.map(func(e: Dictionary) -> String: return e.cle).has("rec"), "récit : sans recap.recit, sept étapes et pas de Récit (%d)" % vue.etapes.size())
+	for etat: String in ["normal", "plein", "vide"]:
+		var r := reussie()
+		r["recit"] = recit_pour(r, etat)
+		app.model = modele(JSON.parse_string(JSON.stringify(r)))
+		vue.update_frame(app.model)
+		await settle(3)
+		check(vue.etapes.size() == 8 and str(vue.etapes[1].cle) == "rec" and str(vue.etapes[1].libelle) == "Récit", "récit %s : huit étapes, Récit juste après la Soirée" % etat)
+		vue.aller(0)
+		await settle(3)
+		vue.suivant()
+		await settle(3)
+		check(vue.cle_page() == "rec" and vue.page == 1, "récit %s : Suivant depuis la Soirée mène au Récit" % etat)
+		for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			await taille(app, res)
+			vue.aller(1)
+			await settle(3)
+			var toile: Control = vue.find_child("RecapToile", true, false)
+			var fautes := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue) + entiers_decimaux(vue) + pastilles_inertes(vue)
+			check(fautes.is_empty(), "récit %s %s : aucun texte coupé, police ≥ 13 px, pastilles cliquables %s" % [etat, res, str(fautes.slice(0, 4))])
+			check(aplats_dores(vue) == 1, "récit %s %s : un seul aplat doré (%d)" % [etat, res, aplats_dores(vue)])
+			var sig := sigles_debordent(vue)
+			check(sig.is_empty(), "récit %s %s : sigles contenus dans les écussons %s" % [etat, res, str(sig.slice(0, 3))])
+			await capturer("recit-%s-%dx%d" % [etat, res.x, res.y])
+		await taille(app, Vector2i(1920, 1080))
+		vue.aller(1)
+		await settle(3)
+		var zones := vue.find_children("RecapRecit_*", "Button", true, false)
+		var attendu: int = {"normal":5, "plein":6, "vide":1}[etat]
+		check(zones.size() == attendu, "récit %s : %d pastilles de fait (%d)" % [etat, attendu, zones.size()])
+		var chiffres := vue.find_children("RecapRecitChiffre_*", "Button", true, false)
+		check(chiffres.size() >= 2, "récit %s : tuiles de chiffres (%d)" % [etat, chiffres.size()])
+		for b: Button in zones + chiffres:
+			var nom := b.name
+			b.pressed.emit()
+			await settle(3)
+			check(vue.find_child("RecapFenetre_*", true, false) != null and vue.cle_page() == "rec", "récit %s : %s ouvre une petite fenêtre sans quitter le récap" % [etat, nom])
+			if etat == "plein" and nom in ["RecapRecit_epreuve", "RecapRecit_tournant"]: await capturer("recit-clic-%s-1920x1080" % nom.substr(10))
+			vue.fermer_fenetre()
+			await settle(2)
+		vue.aller(2)
+		await settle(3)
+		check(vue.cle_page() == "res", "récit %s : le Récit est suivi des Résultats" % etat)
+	await taille(app, Vector2i(2560, 1440))
+	director.recap_open = false
+	director.sync()
+	await settle()
 
 ## Saison sans données de supporters, de vestiaire ni de tribunes (champs présents mais nuls, comme le moteur les écrit
 ## quand l'humeur ou l'historique du vestiaire manque) et sans XV : aucune erreur, six écrans, jamais deux blocs l'un
