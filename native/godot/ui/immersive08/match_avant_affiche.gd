@@ -140,6 +140,9 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 		var competition := str(next.get("international", {}).get("competitionId", "")) if Amicaux.selection(next) else "amical"
 		pile.add_child(CompetitionTag.rangee(haut, competition, model, "MatchFixtureCompetition", M(26)))
 	else: pile.add_child(haut)
+	if _enjeu_variante() == "A":
+		var enjeu_a := _enjeu_rangee("MatchEnjeu", 14, true, true)
+		if enjeu_a != null: pile.add_child(enjeu_a)
 	var clubs := [next.get("home", {}), next.get("away", {})]
 	var couleurs: Array[Color] = []
 	for club: Dictionary in clubs: couleurs.append(RI.primary(G.identity(club)))
@@ -202,6 +205,9 @@ func _centre(next: Dictionary, data: Dictionary, nous: int) -> Control:
 	lien.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lien.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	colonne.add_child(lien)
+	if _enjeu_variante() == "C":
+		var enjeu_c := _enjeu_rangee("MatchEnjeu", 14, false, true)
+		if enjeu_c != null: colonne.add_child(enjeu_c)
 	# Le ciel, le vent et la pelouse se lisent dans « Conditions du match » ; le vent est aussi sur le terrain.
 	return colonne
 

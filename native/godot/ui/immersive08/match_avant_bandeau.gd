@@ -2,6 +2,47 @@ extends "res://ui/immersive08/match_avant_outils.gd"
 ## Écran « Avant-match » (voir match_avant.gd) — Bandeau haut : Menu, statut de la feuille, date et bouton « COUP D'ENVOI »
 ## (« SIMULER » quand le match est confié au staff ; verrou d'ouverture).
 
+## PROPOSITIONS VISUELLES (À RETIRER APRÈS LE CHOIX DE LÉO) : « Enjeu du match » ; variante A, B ou C (CD_ENJEU_VARIANTE).
+static func _enjeu_variante() -> String:
+	return OS.get_environment("CD_ENJEU_VARIANTE")
+
+## Étiquettes de `model.enjeu` (moteur, lecture seule) ; liste vide = aucun bandeau.
+func _enjeu_textes() -> Array[String]:
+	var sortie: Array[String] = []
+	var enjeu = _model.get("enjeu")
+	if enjeu is Dictionary and enjeu.get("etiquettes") is Array:
+		for e in enjeu.etiquettes:
+			if e is Dictionary and not str(e.get("texte", "")).is_empty(): sortie.append(str(e.texte))
+	return sortie
+
+## Une plaque courte (jamais dorée : l'aplat doré de l'écran est le coup d'envoi).
+func _enjeu_plaque(mot: String, taille: float, majuscules: bool) -> Control:
+	var plaque := PanelContainer.new()
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = Charte.PANNEAU_3
+	fond.border_color = Charte.IVOIRE_3
+	fond.set_border_width_all(1)
+	fond.set_corner_radius_all(M(4))
+	fond.content_margin_left = M(12); fond.content_margin_right = M(12)
+	fond.content_margin_top = M(4); fond.content_margin_bottom = M(4)
+	plaque.add_theme_stylebox_override("panel", fond)
+	var t := texte(mot.to_upper() if majuscules else mot, taille, Charte.IVOIRE, false, 700)
+	t.add_theme_font_override("font", C.BODY)
+	plaque.add_child(t)
+	return plaque
+
+func _enjeu_rangee(nom: String, taille: float, majuscules: bool, centre: bool) -> Control:
+	var textes := _enjeu_textes()
+	if textes.is_empty(): return null
+	var rangee := HBoxContainer.new()
+	rangee.name = nom
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.add_theme_constant_override("separation", M(10))
+	if centre: rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	for mot in textes: rangee.add_child(_enjeu_plaque(mot, taille, majuscules))
+	return rangee
+
 func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -> Control:
 	var barre := MarginContainer.new()
 	barre.name = "MatchPrematchHeader"
@@ -38,6 +79,11 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 	jour.name = "MatchDayTitle"
 	jour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(jour)
+	if _enjeu_variante() == "B" and not en_page:
+		var enjeu_b := _enjeu_rangee("MatchEnjeu", 14, false, false)
+		if enjeu_b != null:
+			enjeu_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			ligne.add_child(enjeu_b)
 	status = texte("", 15, Charte.IVOIRE, false, 700)
 	status.name = "MatchPrematchStatus"
 	status.visible = false
