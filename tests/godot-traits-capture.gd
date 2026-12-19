@@ -83,5 +83,15 @@ func run() -> void:
 				for c: Node in app.find_children("*", "CanvasLayer", true, false): (c as CanvasLayer).visible = false if str(c.name).contains("Guid") else (c as CanvasLayer).visible
 				await RenderingServer.frame_post_draw
 				root.get_viewport().get_texture().get_image().save_png(dossier.path_join("%s-%s-%d.png" % [prefixe, etat, v.x]))
+	app.model.clubLife.traitsSinguliers.joueurs[id] = etats["plein"]
+	await taille(Vector2i(1920, 1080))
+	var lien := app.find_child("PlayerTraitLien", true, false) as Button
+	print("TRAITS lien présent : ", lien != null)
+	if lien != null:
+		lien.pressed.emit()
+		await settle(10)
+		await wait_idle()
+		var page := app.find_child("ImmersivePlayerFull", true, false)
+		print("TRAITS lien ouvre la fiche du coéquipier : ", page != null and str(page.get_meta("player_id", "")) == str(partenaire.id))
 	app.bridge.stop()
 	quit(0)
