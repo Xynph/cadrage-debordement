@@ -83,7 +83,8 @@ func controles(nom: String) -> void:
 		var police: Font = b.get_theme_font("font")
 		var px := b.get_theme_font_size("font_size") * b.get_global_transform_with_canvas().get_scale().y
 		if px < 10.9: defauts.append("« %s » %.1f px" % [b.text, px])
-		if police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x > b.size.x + 1.0: defauts.append("« %s » coupé" % b.text)
+		for ligne_texte: String in b.text.split("\n"):
+			if police.get_string_size(ligne_texte, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x > b.size.x + 1.0: defauts.append("« %s » coupé" % ligne_texte)
 		check(b.tooltip_text.is_empty(), "%s : pas de bulle au survol" % nom)
 	check(defauts.is_empty(), "%s : rien de coupé ni sous 11 px %s" % [nom, str(defauts.slice(0, 5))])
 	# Un seul aplat doré par écran : « Reprendre » ; la carte n'en porte aucun.

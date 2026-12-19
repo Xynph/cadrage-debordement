@@ -135,13 +135,12 @@ static func carte(app: Control, r: Dictionary = {}) -> Control:
 		cadre.add_child(grille)
 		for l: Array in lignes: grille.add_child(_pastille(app, l))
 	elif v == "ruban":
-		var rangee := C.h(28)
-		cadre.add_child(rangee)
-		for i in lignes.size():
-			if i > 0:
-				var separateur := VSeparator.new()
-				rangee.add_child(separateur)
-			rangee.add_child(_pastille(app, lignes[i], true))
+		# Pastilles à icône, sans titre : le bandeau se replie sur la ligne suivante quand la place manque.
+		var flux := HFlowContainer.new()
+		flux.add_theme_constant_override("h_separation", C.px(12))
+		flux.add_theme_constant_override("v_separation", C.px(12))
+		cadre.add_child(flux)
+		for l: Array in lignes: flux.add_child(_pilule(app, l))
 	else:
 		var pile := C.v(10)
 		cadre.add_child(pile)
@@ -154,7 +153,7 @@ static func _ligne(app: Control, l: Array) -> Control:
 	var titre := C.label(str(l[1]), 16, Charte.IVOIRE_2, true, 700)
 	titre.custom_minimum_size.x = C.px(200)
 	rangee.add_child(titre)
-	rangee.add_child(_lien(app, l, 21))
+	rangee.add_child(_lien(app, l, 23))
 	return rangee
 
 static func _pastille(app: Control, l: Array, compact := false) -> Control:
@@ -162,8 +161,30 @@ static func _pastille(app: Control, l: Array, compact := false) -> Control:
 	bloc.name = "EntryResume_" + str(l[0])
 	if not compact: C.fill(bloc)
 	bloc.add_child(C.label(str(l[1]), 16, Charte.IVOIRE_2, true, 700))
-	bloc.add_child(_lien(app, l, 20))
+	# Deux lignes courtes par repère : la valeur, puis son complément.
+	var m := l.duplicate()
+	var coupe := str(l[2]).find(" · ")
+	if coupe > 0: m[2] = str(l[2]).substr(0, coupe) + "\n" + str(l[2]).substr(coupe + 3)
+	bloc.add_child(_lien(app, m, 22))
 	return bloc
+
+const ICONES := {"dernier": "ball", "prochain": "calendar", "classement": "trophy", "attente": "mail", "defi": "flag"}
+
+static func _pilule(app: Control, l: Array) -> Control:
+	var b := _lien(app, l, 22) as Button
+	b.name = "EntryResume_" + str(l[0])
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.icon = C.icon_texture(str(ICONES.get(str(l[0]), "check")), l[3])
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", C.px(26))
+	var style := StyleBoxFlat.new()
+	style.bg_color = Charte.PANNEAU_3
+	style.set_corner_radius_all(C.px(30))
+	for bord in ["left", "right"]: style.set("content_margin_" + bord, C.px(20))
+	for bord in ["top", "bottom"]: style.set("content_margin_" + bord, C.px(10))
+	for etat in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(etat, style)
+	b.clip_text = false
+	return b
 
 static func _lien(app: Control, l: Array, taille: int) -> Control:
 	var b := Button.new()
