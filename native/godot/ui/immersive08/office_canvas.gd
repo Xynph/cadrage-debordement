@@ -17,6 +17,8 @@ const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
 const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 const Frise = preload("res://ui/immersive08/office_frise.gd")
+const Carte = preload("res://ui/immersive08/carte_reprise.gd")
+const Reprise = preload("res://ui/immersive08/carte_reprise_bureau.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
@@ -131,7 +133,14 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		y += carte_h + GAP * .5
 	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
 	var msg := messages_essentiels(app)
-	if Precedemment.visible(app):
+	# Bande « Reprise » (propositions de structure, CD_REPRISE_BANDE) : prend la place de « Précédemment ». Absente par défaut.
+	var reprise := {}
+	if Reprise.variante() != "" and Precedemment.visible(app): reprise = Carte.resume(app)
+	if not reprise.is_empty() and not Carte.vide(reprise):
+		var bande_h := Reprise.hauteur(reprise)
+		Reprise.bande(page, app, Rect2(0, y, largeur, bande_h), reprise)
+		y += bande_h + GAP * .5
+	elif Precedemment.visible(app):
 		var fige := Precedemment.figer(app, msg.a_faire.size())
 		if not fige.is_empty():
 			var prec_h := Precedemment.precedemment_h()
