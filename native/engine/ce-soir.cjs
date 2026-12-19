@@ -116,8 +116,8 @@ function contenu(model) {
     const j = empreinte(principale + '|' + (suivant.id ?? suivant.date) + '|' + adv.id) % liste.length;
     const jour = jourLisible(suivant.date);
     prochainMatch = {
-      adversaireId: adv.id, adversaire: adv.name || null, domicile: suivant.home.id === model.club.id, date: suivant.date || null, jour, charge: tags,
-      texte: adv.name && jour ? gabarit(liste[j], { adversaire: adv.name, jour }) : null,
+      adversaireId: adv.id, adversaire: adv.name || null, domicile: suivant.home.id === model.club.id, date: suivant.date || null, jour, charge: tags, etiquettes: tags.slice(0, 2).map(t => TEXTES.etiquettes[t]),
+      texte: adv.name && jour ? majuscule(gabarit(liste[j], { adversaire: adv.name, jour })) : null,
     };
   }
   return {

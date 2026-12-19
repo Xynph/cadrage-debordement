@@ -96,6 +96,15 @@
       "{jour}, c'est {adversaire}."
     ]
   },
+  "etiquettes": {
+    "phase": "Phase finale",
+    "derby": "Derby",
+    "revanche": "Revanche",
+    "devant": "Juste devant nous",
+    "derriere": "Juste derrière",
+    "serie_victoires": "Série en jeu",
+    "serie_defaites": "À relever"
+  },
   "jours": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
   "mois": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 }

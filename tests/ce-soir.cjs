@@ -65,6 +65,8 @@ test('le prochain adversaire est chargé : phase finale > derby > revanche > voi
   const serie = charge([joue(8, 20, 10, '2026-09-05'), joue(9, 20, 10, '2026-09-12')], suiv(8));
   assert.ok(serie.includes('serie_victoires'));
   assert.equal(C.contenu(modele([joue(8, 20, 10, '2026-09-05')], suiv(8))).prochain.texte.includes('{'), false, 'aucune variable laissée');
+  const lies = C.contenu(modele([joue(7, 10, 20, '2026-08-29'), joue(8, 20, 10, '2026-09-05')], suiv(7, { derby: { tension: 70 } }))).prochain;
+  assert.deepEqual(lies.etiquettes, ['Derby', 'Revanche'], 'deux étiquettes au plus, en mots');
 });
 
 test('sans prochain match annoncé (fin de saison) ou sans match joué : pas de ligne inventée', () => {
