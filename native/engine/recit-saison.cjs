@@ -12,6 +12,10 @@ module.exports=function nativeRecitSaisonFactory(){
  const sem=n=>n+(n>1?' semaines':' semaine');
  const nombre=['aucune','une','deux','trois'];
  const JOURNEES=3;
+ // Références des faits (écrans : portraits, écussons, scores, pastilles) : mêmes données que le texte, rien de plus.
+ const adv=c=>c?{id:c.id,name:c.name||''}:null;
+ const pers=p=>p?{id:p.id,name:p.name||'',pos:p.pos||'',age:num(p.age)?p.age:null}:null;
+ const manche=r=>({journee:r.round,adversaire:adv(r.opponent),score:r.score,resultat:r.result,domicile:!!r.home});
 
  // Début : les trois premières journées du championnat.
  function debut(f,key){
@@ -24,7 +28,7 @@ module.exports=function nativeRecitSaisonFactory(){
   else if(d===n)t=pick(['Un début de saison difficile : '+n+' défaites d’affilée, à commencer par '+adv+'.','La saison s’ouvre sur '+n+' défaites, le club est déjà sous pression.'],key+':d');
   else if(v===0)t=pick(['Le club cherche ses marques : pas une victoire sur les '+nombre[n]+' premières journées.'],key+':d');
   else t=pick(['Le club lance sa saison avec '+(v>1?nombre[v]+' victoires':nombre[v]+' victoire')+' sur '+nombre[n]+', premier match face à '+adv+'.','Un départ en demi-teinte : '+v+' victoire'+(v>1?'s':'')+' sur les '+nombre[n]+' premières journées.'],key+':d');
-  return {cle:'debut',texte:t,journee:1};
+  return {cle:'debut',texte:t,journee:1,ref:{matchs:r.map(manche),victoires:v,defaites:d}};
  }
 
  // Tournant : le plus grand saut au classement entre deux journées (≥ 3 places), sinon la plus longue série de victoires (≥ 4).
@@ -36,10 +40,10 @@ module.exports=function nativeRecitSaisonFactory(){
    const t=best.dv>0
     ?pick(['Journée '+j+' : '+(best.r.result==='V'?'la victoire':'le résultat')+' face à '+adv+' fait grimper le club de la '+ORD(best.avant)+' à la '+ORD(best.r.rank)+' place.','Tournant à la journée '+j+' : le club passe de la '+ORD(best.avant)+' à la '+ORD(best.r.rank)+' place après '+adv+'.'],key+':t')
     :pick(['Journée '+j+' : face à '+adv+', le club chute de la '+ORD(best.avant)+' à la '+ORD(best.r.rank)+' place.','La saison bascule à la journée '+j+' : de la '+ORD(best.avant)+' à la '+ORD(best.r.rank)+' place après '+adv+'.'],key+':t');
-   return {cle:'tournant',texte:t,journee:j};
+   return {cle:'tournant',texte:t,journee:j,ref:{...manche(best.r),rangAvant:best.avant,rangApres:best.r.rank}};
   }
   const s=f.winStreak;
-  if(s&&s.n>=4)return {cle:'tournant',texte:pick(['De la journée '+s.from+' à la journée '+s.to+', '+s.n+' victoires de suite.',s.n+' victoires consécutives, de la journée '+s.from+' à la journée '+s.to+'.'],key+':t'),journee:s.from};
+  if(s&&s.n>=4)return {cle:'tournant',texte:pick(['De la journée '+s.from+' à la journée '+s.to+', '+s.n+' victoires de suite.',s.n+' victoires consécutives, de la journée '+s.from+' à la journée '+s.to+'.'],key+':t'),journee:s.from,ref:{serie:s.n,de:s.from,a:s.to}};
   return null;
  }
 
@@ -61,7 +65,7 @@ module.exports=function nativeRecitSaisonFactory(){
  // Épreuve : la blessure la plus longue (≥ 4 semaines), sinon le départ le plus marquant (celui qui a le plus joué).
  function epreuve(f,key){
   const l=f.injuries&&f.injuries.longest;
-  if(l&&l.name&&num(l.weeks)&&l.weeks>=4)return {cle:'epreuve',texte:pick([l.name+' a manqué '+sem(l.weeks)+' sur blessure.','Blessure de '+l.name+' : '+sem(l.weeks)+' d’absence.'],key+':e')};
+  if(l&&l.name&&num(l.weeks)&&l.weeks>=4)return {cle:'epreuve',texte:pick([l.name+' a manqué '+sem(l.weeks)+' sur blessure.','Blessure de '+l.name+' : '+sem(l.weeks)+' d’absence.'],key+':e'),ref:{type:'blessure',joueur:pers(l),semaines:l.weeks}};
   const ds=((f.soiree&&f.soiree.departs)||[]).filter(d=>d&&d.name&&num(d.matchs)&&d.matchs>0).sort((a,b)=>b.matchs-a.matchs||(a.id<b.id?-1:1));
   const d=ds[0];
   if(d)return {cle:'epreuve',texte:d.raison==='retraite'?d.name+' met un terme à sa carrière après '+d.matchs+' matchs cette saison.':d.raison==='transfert'?d.name+' quitte le club'+(d.vers?' pour '+d.vers:'')+' après '+d.matchs+' matchs cette saison.':d.name+' s’en va en fin de contrat, après '+d.matchs+' matchs cette saison.'};
@@ -97,6 +101,14 @@ module.exports=function nativeRecitSaisonFactory(){
   if(!f||!f.verdict)return null;
   const key=f.season+':'+(f.club&&f.club.id);
   const parts=[debut,tournant,sommet,epreuve,revelation,verdict].map(g=>{try{return g(f,key);}catch(e){return null;}}).filter(Boolean);
+  // Références des faits restants (sommet, départ, révélation, verdict) : lues dans le récap, comme le texte.
+  for(const p of parts){
+   if(p.ref)continue;
+   if(p.cle==='sommet'){const h=f.highlight;p.ref=h&&h.score&&h.opponent?{libelle:h.label||'',adversaire:adv(h.opponent),score:h.score,gagne:!!h.won,raison:h.reason||''}:{rang:f.rankBest&&f.rankBest.rank,de:f.rankBest&&f.rankBest.from,a:f.rankBest&&f.rankBest.to};}
+   else if(p.cle==='epreuve'){const d=((f.soiree&&f.soiree.departs)||[]).filter(x=>x&&x.name&&num(x.matchs)&&x.matchs>0).sort((a,b)=>b.matchs-a.matchs||(a.id<b.id?-1:1))[0];p.ref={type:'depart',joueur:pers(d),raison:d.raison,vers:d.vers||null,matchs:d.matchs};}
+   else if(p.cle==='revelation'){const r=f.soiree.revelation;p.ref={joueur:pers(r),matchs:r.matchs,moyenne:num(r.moyenne)?r.moyenne:null};}
+   else if(p.cle==='verdict'){const rec=f.record||{};p.ref={code:f.verdict.code,mot:f.verdict.word,rang:f.verdict.regularRank||null,sur:(f.standings||[]).length||null,victoires:rec.won,nuls:rec.drawn,defaites:rec.lost};}
+  }
   if(parts.length<2)return null;
   return {titre:String(f.label||''),club:nom(f.club),parties:parts};
  }

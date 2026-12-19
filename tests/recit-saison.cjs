@@ -76,3 +76,20 @@ test('dans le jeu : le récit est ajouté au récap sans rien écrire dans la ca
     for (const p of r.recit.parties) assert.ok(p.texte && !/undefined|NaN|\[object/.test(p.texte), p.texte);
   }
 });
+
+test('chaque phrase porte les références de son fait (joueur, adversaire, score) pour les écrans', () => {
+  const r = recit.build(recap());
+  const par = Object.fromEntries(r.parties.map(p => [p.cle, p.ref]));
+  assert.equal(par.debut.matchs.length, 3);
+  assert.equal(par.debut.matchs[0].adversaire.name, 'Penmar Tides');
+  assert.equal(par.tournant.rangAvant, 2);
+  assert.equal(par.tournant.rangApres, 9);
+  assert.deepEqual(par.sommet.score, [48, 3]);
+  assert.equal(par.epreuve.joueur.id, 'p1');
+  assert.equal(par.epreuve.semaines, 12);
+  assert.equal(par.revelation.joueur.id, 'p2');
+  assert.equal(par.verdict.rang, 3);
+  assert.equal(par.verdict.sur, 14);
+  assert.equal(par.verdict.victoires, 14);
+  for (const p of r.parties) assert.ok(p.ref, p.cle);
+});
