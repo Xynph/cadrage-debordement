@@ -147,6 +147,7 @@ func executer() -> void:
 	verifier(son.get_flag("match_sounds") != avant, "sons de match basculés")
 	match_sons.button_pressed = avant; await poser()
 	verifier(nomme("PreferencesPremiersPas") is CheckButton and nomme("PreferencesCoachHelp") is Button, "Gabi : premiers pas et aide")
+	verifier(nomme("PreferencesGabiVoice") is CheckButton and (nomme("PreferencesGabiVoice") as CheckButton).tooltip_text == "", "Gabi : bascule Voix présente, sans bulle au survol")
 	# « Je connais la maison » masque les premiers pas : un bouton des Réglages les ramène et mène au Bureau.
 	var guide: RefCounted = app.coach.profile
 	PremiersPas.masquer(guide)
