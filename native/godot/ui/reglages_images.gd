@@ -693,6 +693,7 @@ static func _gabi(parent: Node, app: Control) -> void:
 			colonne.add_child(rang_voix)
 			var voix := _interrupteur("PreferencesGabiVoice", "Voix de Gabi")
 			rang_voix.add_child(voix)
+			voix.tooltip_text = ""  # Règle de Léo : ni son ni bulle au survol.
 			rang_voix.add_child(_legende("VOIX", 0))
 			voix.set_pressed_no_signal(bool(app.user_preferences.data.get("gabi_voice", true)))
 			voix.toggled.connect(func(v: bool): app.user_preferences.set_value("gabi_voice", v))
