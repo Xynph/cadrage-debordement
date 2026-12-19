@@ -18,7 +18,11 @@ static func hauteur(r: Dictionary) -> float:
 	match variante():
 		"tuiles": return atteinte(maxf(200.0, lh(44) + lh(19) * 2.0 + 120.0))
 		"frise": return atteinte(maxf(176.0, lh(26) * 2.0 + lh(19) + 100.0))
-		_: return atteinte(float(_lignes(r).size()) * pas_ligne() + 62.0)
+		_: return atteinte(float(_rangees(r)) * pas_ligne() + 62.0)
+
+## Deux colonnes : jamais plus de trois rangées (la bande reste basse, le Bureau garde ses blocs aux petites tailles).
+static func _rangees(r: Dictionary) -> int:
+	return mini(3, ceili(float(_lignes(r).size()) / 2.0)) if _lignes(r).size() > 3 else _lignes(r).size()
 
 static func pas_ligne() -> float:
 	return atteinte(maxf(42.0, lh(22) + 14.0))
@@ -229,15 +233,21 @@ static func _sept_jours(model: Dictionary) -> Array:
 # ---------------------------------------------------------------------------------------------------------
 static func _liste(card: Control, app: Control, taille: Vector2, r: Dictionary) -> void:
 	var marge := 22.0
-	_tc(card, marge, 18.0 + lh(19) / 2.0, "CE QUI A BOUGÉ", 19, Charte.IVOIRE_2, 800, 300)
+	_tc(card, marge, 18.0 + lh(19) / 2.0, "REPRISE", 19, Charte.IVOIRE_2, 800, 300)
 	var lignes := _lignes(r)
+	var rangees := _rangees(r)
+	var colonnes := 2 if lignes.size() > 3 else 1
 	var pas := pas_ligne()
 	var top := 18.0 + lh(19) + 10.0
+	var cw := (taille.x - marge * 2.0 - 28.0 * float(colonnes - 1)) / float(colonnes)
 	for i in lignes.size():
 		var l: Array = lignes[i]
-		var cy := top + pas * (float(i) + .5)
-		if i > 0: D.rect(card, Rect2(marge, cy - pas / 2.0, taille.x - marge * 2.0, 1), Color(Charte.IVOIRE, .08))
-		var px := marge
+		var col := i / rangees
+		var rang := i % rangees
+		var x0 := marge + float(col) * (cw + 28.0)
+		var cy := top + pas * (float(rang) + .5)
+		if rang > 0: D.rect(card, Rect2(x0, cy - pas / 2.0, cw, 1), Color(Charte.IVOIRE, .08))
+		var px := x0
 		var wcat := 150.0
 		D.rect(card, Rect2(px, cy - (lh(19) + 10.0) / 2.0, wcat, lh(19) + 10.0), Charte.PANNEAU_3, 999)
 		_tc(card, px + wcat / 2.0, cy, str(l[1]), 19, l[2], 800, wcat, HORIZONTAL_ALIGNMENT_CENTER)
@@ -251,6 +261,6 @@ static func _liste(card: Control, app: Control, taille: Vector2, r: Dictionary) 
 		elif not (l[5] as Dictionary).is_empty():
 			_ecusson(card, l[5], px, cy, cote)
 			px += cote + 12.0
-		_tc(card, px, cy, str(l[3]), 22, Charte.IVOIRE, 700, taille.x - px - marge - 40.0)
-		_tc(card, taille.x - marge - 24.0, cy, "→", 22, Charte.IVOIRE_2, 700, 30.0, HORIZONTAL_ALIGNMENT_RIGHT)
-		_clic(card, app, Rect2(marge, cy - pas / 2.0, taille.x - marge * 2.0, pas), str(l[4]), "OfficeReprise_" + str(l[0]), str(l[1]))
+		_tc(card, px, cy, str(l[3]), 22, Charte.IVOIRE, 700, x0 + cw - px - 40.0)
+		_tc(card, x0 + cw - 24.0, cy, "→", 22, Charte.IVOIRE_2, 700, 30.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		_clic(card, app, Rect2(x0, cy - pas / 2.0, cw, pas), str(l[4]), "OfficeReprise_" + str(l[0]), str(l[1]))

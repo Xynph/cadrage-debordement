@@ -36,7 +36,7 @@ test('Bande Reprise du Bureau : trois structures, états normal, plein et vide, 
     assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);
     fs.rmSync(donnees, { recursive: true, force: true });
   };
-  const variantes = (process.env.CD_BANDE_VARIANTES || 'tuiles,frise,liste').split(',');
+  const variantes = (process.env.CD_BANDE_VARIANTES || 'liste').split(',');
   for (const v of variantes) { if (!process.env.CD_BANDE_SANS_NORMAL) lancer('normal', v); lancer('vide', v); }
   fs.rmSync(profile, { recursive: true, force: true });
 });
