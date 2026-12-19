@@ -2084,7 +2084,7 @@ const MAX_CARTES_DEPART = 60;
         && (m.crise.xv === null || (obj(m.crise.xv) && text(m.crise.xv.sort, 180) && text(m.crise.xv.entre, 180) && int(m.crise.xv.slot, 0, 14))) && JSON.stringify(m.crise).length <= 4000), 'point de crise invalide');
       check(m.cartes === undefined || (m.type === 'depart_suivi' && Array.isArray(m.cartes) && m.cartes.length >= 1 && m.cartes.length <= MAX_CARTES_DEPART && m.cartes.every(c => obj(c) && text(c.id, 180) && text(c.name, 120) && text(c.pos, 40) && int(c.age, 0, 80) && (c.niveau === null || Number.isFinite(c.niveau)) && obj(c.look) && Object.keys(c.look).length <= 8 && Object.values(c.look).every(v => typeof v === 'number' ? Number.isFinite(v) : text(v, 300)))), 'cartes du courrier invalides');
       for (const [k, v] of Object.entries(m.vars)) {
-        const multiline = m.type === 'ds_staff' && k === 'resume';
+        const multiline = (m.type === 'ds_staff' && k === 'resume') || (m.type === 'veille_derby' && k === 'rappel');
         check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
       }
       ids.add(m.id);
