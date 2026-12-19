@@ -163,11 +163,23 @@ function factory(){
  }
  // Création d'une carrière marquée (worker.cjs, marque de journal `defisConseil`).
  function activer(s){if(s&&!obj(s.defisConseil))s.defisConseil={version:VERSION,seq:0,semaine:null,saison:null,actifs:[],clos:[],saisons:{}};return true;}
- const vue=(d,p,e)=>({id:d.id,genre:d.genre,titre:d.titre,debut:d.debut,echeance:d.echeance,progres:{fait:p.fait,sur:p.sur,texte:p.texte},etat:e});
+ // Fenêtre du défi pour l'écran : journées de championnat couvertes (n = competitionRound + 1, comme la frise) et, pour un
+ // défi de matchs, une étape par rencontre : V, N, D jouée, « prochain » pour la suivante, « avenir » ensuite.
+ function fenetre(s,d){
+  const fx=nosRencontres(s).filter(f=>Number.isInteger(f.week)&&f.week>=d.debut&&f.week<d.echeance).sort((a,b)=>a.week-b.week||(a.date<b.date?-1:a.date>b.date?1:0));
+  const tours=fx.filter(f=>f.phase==='league'&&Number.isInteger(f.competitionRound)).map(f=>f.competitionRound+1);
+  const out={journeeDebut:tours.length?Math.min(...tours):0,journeeFin:tours.length?Math.max(...tours):0};
+  if(d.genre==='redressement'||d.genre==='derby'){
+   const res=new Map(nosResultats(s).map(r=>[r.fixtureId,r]));let suivant=false;
+   out.etapes=(d.genre==='derby'?fx.filter(f=>String(f.id)===d.fixture):fx).map(f=>{const r=res.get(f.id);if(r)return issue(s,r);if(!suivant){suivant=true;return 'prochain';}return 'avenir';});
+  }
+  return out;
+ }
+ const vue=(d,p,e,s)=>({id:d.id,genre:d.genre,titre:d.titre,debut:d.debut,echeance:d.echeance,...(s?fenetre(s,d):{}),progres:{fait:p.fait,sur:p.sur,texte:p.texte},etat:e});
  function project(){
   const s=etat();if(!actif(s))return null;
   const st=s.defisConseil,t=st.saisons[s.season]||{proposes:0,tenus:0,manques:0};
-  let act=[];try{act=monde(s)?st.actifs.map(d=>vue(d,progres(s,d),'en_cours')):[];}catch(e){act=[];}
+  let act=[];try{act=monde(s)?st.actifs.map(d=>vue(d,progres(s,d),'en-cours',s)):[];}catch(e){act=[];}
   return {actif:act,clos:st.clos.slice().reverse().map(d=>vue(d,d.progres,d.etat)),saison:{proposes:t.proposes,tenus:t.tenus,manques:t.manques}};
  }
  // Nombre de défis tenus et proposés de la saison (récap de fin de saison) ; null sans la marque.
