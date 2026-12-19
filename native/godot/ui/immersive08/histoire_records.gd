@@ -13,7 +13,7 @@ const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 
 const KEY := "club_history_sub"
 ## Sous-onglets existants, dans l'ordre de la barre : [clé, libellé]. Les suivants s'ajoutent ici.
-const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"], ["devenus", "Anciens et recrues"]]
+const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"], ["devenus", "Anciens et recrues"], ["souvenirs", "Souvenirs"]]
 const ROSE := Color("f07aa8")
 const GRIS := Color("8f9c97")
 const ORANGE := Color("f39a45")

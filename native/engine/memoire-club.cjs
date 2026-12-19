@@ -122,6 +122,8 @@ function factory(){
  }
  // Souvenir d'une défaite marquante (jamais deux pour le même match) ; sans effet sur les lignes de saison.
  const GENRES=['rival','suspense','lourde','blessure','serie'],MAX_SOUVENIRS=40;
+ // Libellé de chaque fil dans la mémoire du club (écran : une ligne, jamais une phrase).
+ const LIBELLES={rival:'À rendre à {adversaire}',suspense:'Perdu d’un rien',lourde:'Une soirée à oublier',blessure:'Blessé dans le match',serie:'Deux défaites de suite'};
  function souvenir(s,x){
   if(!s||!Number.isSafeInteger(s.club)||!GENRES.includes(x?.genre))return false;
   if(!obj(s.memoireClub)||s.memoireClub.version!==VERSION)s.memoireClub={version:VERSION,saisons:[]};
@@ -134,7 +136,7 @@ function factory(){
  // Souvenirs du club du manager pour l'écran (nom de l'adversaire), du plus récent au plus ancien.
  function souvenirs(s){
   const liste=obj(s.memoireClub)&&Array.isArray(s.memoireClub.souvenirs)?s.memoireClub.souvenirs.filter(y=>y.club===s.club):[];
-  return liste.slice().reverse().map(y=>({saison:y.saison,date:y.date,genre:y.genre,adversaire:{id:y.adversaire,nom:String(s.clubs?.[y.adversaire]?.name||'')},pour:y.pour,contre:y.contre,joueur:y.joueur,mail:y.mail}));
+  return liste.slice().reverse().map(y=>({saison:y.saison,date:y.date,genre:y.genre,libelle:LIBELLES[y.genre].replace('{adversaire}',String(s.clubs?.[y.adversaire]?.name||'')),adversaire:{id:y.adversaire,nom:String(s.clubs?.[y.adversaire]?.name||'')},pour:y.pour,contre:y.contre,joueur:y.joueur,mail:y.mail}));
  }
  // Résumé d'une ligne pour l'écran.
  function marqueur(rows){

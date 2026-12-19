@@ -50,7 +50,6 @@ test('Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, 
   for (const g of GENRES) {
     const l = t.formulations.filter(x => x.genre === g);
     assert.ok(l.length >= 3, g + ' : au moins trois textes');
-    assert.ok(t.souvenirs[g], g + ' : libellé du souvenir');
     for (const x of l) {
       assert.ok(x.expediteur && x.sujet && x.corps);
       assert.doesNotMatch(x.corps + x.sujet, /fictif|test|\/100|\d{2,} ?%/i, 'ni mot hors jeu ni chiffre caché');
@@ -82,6 +81,7 @@ test('Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien
   const sv = souvenirs(jeu);
   assert.equal(sv.length, 1);
   assert.equal(sv[0].genre, 'lourde');
+  assert.equal(sv[0].libelle, 'Une soirée à oublier');
   assert.equal(sv[0].pour, 6);
   assert.equal(sv[0].contre, 41);
   assert.equal(sv[0].adversaire.id, c.adv[2]);

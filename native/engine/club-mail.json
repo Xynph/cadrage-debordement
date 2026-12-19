@@ -1183,7 +1183,6 @@
       "categorie": "moments", "declencheur": "defaite_recit", "priorite": 17, "nature": "info", "ecran": "histoire", "intervalle": 6,
       "expediteur": "{auteur}",
       "seuils": { "suspense": 3, "lourde": 20 },
-      "souvenirs": { "rival": "À rendre à {adversaire}", "suspense": "Perdu d’un rien", "lourde": "Une soirée à oublier", "blessure": "Blessé dans le match", "serie": "Deux défaites de suite" },
       "formulations": [
         {"genre":"rival","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"{adversaire} : on s’en souviendra","corps":"Coach, {score} contre {adversaire}, ça ne s’oublie pas. Personne ne dit rien ce soir, mais tout le vestiaire compte déjà les jours jusqu’au prochain face-à-face.\n\nJe leur ai dit de garder ça au chaud."},
         {"genre":"rival","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Celle-là ne passe pas","corps":"Coach, perdre {score} face à {adversaire}, c’est la défaite qui reste. J’ai réuni les anciens après la douche : on la garde en tête, pas sur les épaules.\n\nOn leur doit une réponse."},
