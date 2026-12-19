@@ -15,6 +15,7 @@ const Identity = preload("res://ui/player_identity.gd")
 const Expediteur = preload("res://ui/immersive08/expediteur_courrier.gd")
 const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
 const Replie = preload("res://ui/immersive08/reception_replie.gd")
+const Ligne = preload("res://ui/immersive08/reception_ligne.gd")
 
 ## Réponses sur la ligne d'un courrier à faire : hauteur de base, corps du texte et écart.
 const ACTION_H := 36.0
@@ -249,6 +250,10 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 ## attend une décision, « À FAIRE » (doré) ou « ! URGENT » sinon. Un courrier à faire porte ses réponses en boutons
 ## sous cette étiquette (un clic envoie, sans ouvrir le courrier).
 static func _row(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:
+	var densite := Ligne.densite()
+	if not densite.is_empty():
+		Ligne.ligne(rows, app, state, message, densite)
+		return
 	var id := Canvas._row_id(message)
 	var selected: bool = message.id == state.selected
 	var mark: Dictionary = state.marks.get(message.id, {})
