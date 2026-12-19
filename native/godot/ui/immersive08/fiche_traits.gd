@@ -29,18 +29,24 @@ static func donnees(app: Control, id: String) -> Dictionary:
 	if not (bloc is Dictionary): return {}
 	var joueurs: Variant = (bloc as Dictionary).get("joueurs", {})
 	var ligne: Variant = (joueurs as Dictionary).get(id, {}) if joueurs is Dictionary else {}
-	return ligne as Dictionary if ligne is Dictionary else {}
+	# Rien de révélé encore : pas de bloc (un bandeau de tirets ferait un trou mort).
+	if not (ligne is Dictionary) or not ((ligne as Dictionary).get("traits", []) is Array) or ((ligne as Dictionary).get("traits", []) as Array).is_empty(): return {}
+	return ligne as Dictionary
 
-## A : carnet en liste dans la colonne de droite (entre Valeur et Contrat) ; B et C : bande sur toute la largeur, en bas.
+## A : carnet en liste sous « Postes et rôles » (colonne de gauche ; la colonne de droite, Contrat compris, ne bouge pas) ; B et C : bande sur toute la largeur, en bas.
 ## `extra` : de combien la page s'allonge (les cartes du bas gardent de quoi respirer).
 static func hauteur_carnet(v: String) -> float:
 	return 190.0 if v == "A" else 0.0
+
+## Hauteur de la carte « Postes et rôles » quand le carnet A la suit.
+static func hauteur_postes(v: String) -> float:
+	return 380.0 if v == "A" else 0.0
 
 static func hauteur_bande(v: String) -> float:
 	return 130.0 if v == "B" else 150.0 if v == "C" else 0.0
 
 static func extra(v: String) -> float:
-	return 110.0 if v == "A" else 60.0 if v == "B" else 80.0
+	return 118.0 if v == "A" else 60.0 if v == "B" else 80.0
 
 ## Pose le bloc dans `zone` ; `ouvrir.call(id_coequipier)` ouvre la fiche du lien.
 static func construire(parent: Control, zone: Rect2, ligne: Dictionary, ouvrir: Callable, v: String = "") -> Panel:
@@ -101,15 +107,16 @@ static func _pastilles(carte: Panel, zone: Rect2, traits: Array, vides: int, ouv
 	for t: Dictionary in traits:
 		var genre := str(t.get("genre", ""))
 		var texte := str(t.get("texte", ""))
-		var l := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 74.0 + (100.0 if t.get("nouveau", false) else 0.0)
+		var mot_genre: String = MOTS.get(genre, genre.to_upper())
+		var lm := police.get_string_size(mot_genre, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x * 1.3 + 8.0
+		var l := (lm + police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x) * 1.18 + 56.0 + (100.0 if t.get("nouveau", false) else 0.0)
 		if x + l > maxi_x and x > 24.0:
 			x = 24.0
 			y += 52.0
 		var fond := D.rect(carte, Rect2(x, y, l, 42), Charte.PANNEAU_3, 21)
-		D.rect(fond, Rect2(16, 15, 12, 12), couleur(genre), 6)
-		var mot := D.text(fond, 40, 29, texte, 22, Charte.IVOIRE, 600, l - 50)
+		D.text(fond, 20, 28, mot_genre, 16, couleur(genre), 700, lm + 6)
+		var mot := D.text(fond, 20 + lm + 14, 29, texte, 22, Charte.IVOIRE, 600, l - lm - 50)
 		mot.name = "PlayerTraitTexte"
-		mot.tooltip_text = ""
 		if genre == "lien": _lien(carte, Rect2(x, y, l, 42), t, ouvrir)
 		if t.get("nouveau", false): _nouveau(fond, l - 106, 7)
 		x += l + 12.0
