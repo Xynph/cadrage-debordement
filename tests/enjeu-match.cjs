@@ -13,7 +13,7 @@ const joue = (n, date, dom, ext, s) => match(n, date, dom, ext, { played: true, 
 const ligue = rangs => ({
   id: 'elite',
   zones: [{ from: 1, to: 2, kind: 'bye' }, { from: 3, to: 6, kind: 'playoff' }, { from: 13, to: 13, kind: 'relegation-playoff' }, { from: 14, to: 14, kind: 'relegation' }],
-  rows: Object.entries(rangs).map(([id, rank]) => ({ id: +id, rank, played: 9 })),
+  rows: Object.entries(rangs).map(([id, rank]) => ({ id: +id, rank, played: 9, points: 60 - rank * 3 })),
 });
 function modele({ rangs = { 7: 9, 1: 9 }, calendar, next, extra = {} } = {}) {
   const prochain = match(9, '2027-01-17', moi, a);
@@ -114,4 +114,22 @@ test('lecture seule : le modèle est inchangé, deux appels redonnent le même r
   const r1 = E.build(m), r2 = E.build(JSON.parse(avant));
   assert.equal(JSON.stringify(m), avant);
   assert.deepEqual(r1, r2);
+});
+
+test('niveau : 1 pour une étiquette légère, 2 pour un derby, 3 quand plusieurs enjeux se cumulent ou en phase finale', () => {
+  const rev = [joue(0, '2026-09-05', a, moi, [30, 10]), match(9, '2027-01-17', moi, a)];
+  assert.equal(E.build(modele({ calendar: rev })).niveau, 1);
+  const d = modele(); d.next.derby = { tension: 70 };
+  assert.equal(E.build(d).niveau, 2);
+  const dr = modele({ calendar: rev }); dr.next.derby = { tension: 70 };
+  assert.equal(E.build(dr).niveau, 3);
+  const sf = match(0, '2027-06-12', moi, a, { phase: 'semi' });
+  assert.equal(E.build(modele({ calendar: [sf], next: { pair: [7, 1], home: moi, away: a, phase: 'semi', competitionId: 'elite', leagueId: 'elite' } })).niveau, 3);
+});
+
+test('duel : rangs, points et écart des deux clubs en ligue ; absent hors championnat', () => {
+  const m = modele({ rangs: { 7: 12, 1: 13 } });
+  assert.deepEqual(E.build(m).duel, { moi: { rang: 12, points: 24 }, lui: { rang: 13, points: 21 }, ecart: 3 });
+  const sf = match(0, '2027-06-12', moi, a, { phase: 'semi' });
+  assert.equal(E.build(modele({ calendar: [sf], next: { pair: [7, 1], home: moi, away: a, phase: 'semi', competitionId: 'elite', leagueId: 'elite' } })).duel, null);
 });

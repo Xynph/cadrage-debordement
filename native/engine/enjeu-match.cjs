@@ -4,7 +4,9 @@
 // (le rejeu reste identique, rien n'entre dans la sauvegarde ni dans le journal).
 // Faits publics seulement (classement, séries, face-à-face, calendrier, effectif) : jamais de probabilité ni de note.
 // build(model) → null hors carrière Monde, hors match officiel à venir, ou quand rien de particulier ne se joue ; sinon
-//   { adversaire, lieu, etiquettes:[{cle, texte}] }  (une ou deux étiquettes courtes, par ordre d'importance)
+//   { adversaire, lieu, etiquettes:[{cle, texte}], niveau:1|2|3, duel:{moi:{rang,points}, lui:{rang,points}, ecart}|null }
+//   étiquettes : une ou deux, courtes, par ordre d'importance ; niveau : poids public des étiquettes (1 enjeu, 2 important, 3 décisif),
+//   jamais une probabilité ; duel : classement des deux clubs en ligue (faits publics), absent hors championnat.
 const { etape } = require('./frise-saison.cjs');
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -19,6 +21,8 @@ const BANDE = 2;
 // Taille d'un groupe de match : un jeune dans ce rang est prêt à jouer.
 const GROUPE = 23;
 
+// Poids de chaque étiquette dans le niveau du match.
+const POIDS = { phase: 3, maintien: 2, qualification: 2, tete: 2, derby: 2, revanche: 1, serie: 1, jeune: 1 };
 const ZONE_BAS = new Set(['relegation', 'relegation-playoff']);
 const ZONE_HAUT = new Set(['bye', 'playoff']);
 
@@ -106,8 +110,18 @@ function build(model) {
   }
 
   if (!etiquettes.length) return null;
+  const poids = etiquettes.reduce((t, e) => t + (POIDS[e.cle] || 1), 0);
+  const niveau = poids >= 3 ? 3 : poids >= 2 ? 2 : 1;
+  let duel = null;
+  if (enLigue) {
+    const ligue = (model.leagues || []).find(l => l.id === model.meta?.leagueId);
+    const a = (ligue?.rows || []).find(r => r.id === own), b = (ligue?.rows || []).find(r => r.id === advId);
+    if (a && b && Number.isInteger(a.rank) && Number.isInteger(b.rank) && Number.isFinite(a.points) && Number.isFinite(b.points) && (a.played > 0 || b.played > 0)) {
+      duel = { moi: { rang: a.rank, points: a.points }, lui: { rang: b.rank, points: b.points }, ecart: a.points - b.points };
+    }
+  }
   const adv = f.home?.id === own ? f.away : f.home;
-  return { adversaire: adv?.abbr || adv?.name || '', lieu: f.neutral ? 'Terrain neutre' : f.home?.id === own ? 'Domicile' : 'Extérieur', etiquettes };
+  return { adversaire: adv?.abbr || adv?.name || '', lieu: f.neutral ? 'Terrain neutre' : f.home?.id === own ? 'Domicile' : 'Extérieur', etiquettes, niveau, duel };
 }
 
 module.exports = Object.freeze({ build });

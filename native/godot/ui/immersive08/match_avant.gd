@@ -48,6 +48,9 @@ func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictio
 		return
 	var cote := _cote(model, next)
 	colonne.add_child(_affiche(model, next, data, cote))
+	if _enjeu_variante() == "B":
+		var duel_b := _enjeu_duel(next, cote)
+		if duel_b != null: colonne.add_child(duel_b)
 	# Les deux XV face à face sur un terrain, météo dessus, dans l'espace libre sous l'affiche (hors petite fenêtre).
 	# Sélection : pas de face-à-face (il lit la fiche du club adverse).
 	if FaceAFace.visible() and not Amicaux.selection(next):

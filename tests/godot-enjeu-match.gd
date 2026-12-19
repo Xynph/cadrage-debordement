@@ -37,11 +37,19 @@ func run() -> void:
 	if is_instance_valid(app.coach): app.coach.close()
 	var pret: bool = await Flow.prepare_match_day(app, self, chk)
 	print("ENJEU_PRET ", pret, " next=", app.model.get("next") is Dictionary)
-	app.model["enjeu"] = {"adversaire": "ADV", "lieu": "Domicile", "etiquettes": [{"cle": "derby", "texte": "Derby"}, {"cle": "serie", "texte": "3 défaites d’affilée"}]}
-	app._navigate("Match"); await settle(12)
 	var variante := OS.get_environment("CD_ENJEU_VARIANTE")
-	for t in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
-		await taille(t)
-		await capture("variante-%s-%d" % [variante, t.x])
+	var etats := {
+		"plein": {"adversaire": "ADV", "lieu": "Domicile", "niveau": 3, "etiquettes": [{"cle": "derby", "texte": "Derby"}, {"cle": "maintien", "texte": "Maintien en jeu"}], "duel": {"moi": {"rang": 12, "points": 24}, "lui": {"rang": 13, "points": 21}, "ecart": 3}},
+		"normal": {"adversaire": "ADV", "lieu": "Domicile", "niveau": 1, "etiquettes": [{"cle": "serie", "texte": "4 victoires d’affilée"}], "duel": {"moi": {"rang": 5, "points": 38}, "lui": {"rang": 9, "points": 29}, "ecart": 9}},
+		"vide": {},
+	}
+	for etat in etats:
+		if etat == "vide" and variante != "B": continue
+		if etats[etat].is_empty(): app.model.erase("enjeu")
+		else: app.model["enjeu"] = etats[etat]
+		app._navigate("Match"); await settle(12)
+		for t in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			await taille(t)
+			await capture("variante-%s-%s-%d" % [variante, etat, t.x])
 	print("ENJEU_MATCH ", ok, " ", variante)
 	quit(0)
