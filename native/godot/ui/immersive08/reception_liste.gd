@@ -41,6 +41,7 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 		if int(counts[key]) == 0 and state.activity_filter != key: continue
 		var mot: String = "En attente" if key == "waiting" else "Infos"
 		filters.append(["%s %d" % [mot, int(counts[key])], "InboxActivity_" + key, 0, key, "Tous", C.MUTED, "", state.folder != 3 and state.activity_filter == key, Reading.LABELS[key]])
+	filters = Replie.onglets(filters, counts)
 	var favoris := active.filter(func(item: Dictionary): return state.marks.get(item.id, {}).get("favorite", false)).size()
 	filters.append(["Favoris %d" % favoris, "InboxFolder2", 2, "all", "Tous", C.GOLD, "star", state.folder == 2 and neutre, "Messages favoris"])
 	filters.append(["Archives %d" % Canvas.messages_archived(app), "InboxFolder3", 3, "all", "Tous", C.MUTED, "", state.folder == 3 and neutre, "Messages archivés"])
@@ -108,13 +109,21 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 		D.text(card,26,52,"Aucun message dans cette vue.",24,C.MUTED,600,Canvas.LIST_WIDTH-52)
 	var section := ""
 	var sections := 0
-	for element: Dictionary in Replie.plan(app, state, entries):
+	var plan: Array = Replie.plan(app, state, entries)
+	for element: Dictionary in plan:
+		if element.has("vide"):
+			Replie.vide(rows)
+			continue
 		if element.has("pile"):
 			Replie.ligne(rows, app, state, element)
 			section = ""
 			continue
 		var entry: Dictionary = element.entry
 		var linked: Array = entry.messages
+		if element.get("court", false):
+			section = ""
+			for item: Dictionary in linked: Replie.ligne_courte(rows, app, state, item)
+			continue
 		if entry.section != section:
 			section = entry.section
 			_day_heading(rows, section, sections)
