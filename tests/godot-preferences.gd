@@ -93,7 +93,7 @@ func profile_cases() -> void:
 	check(not p.set_value("volume",10) and not p.last_error.is_empty(),"Écriture sans chargement refusée visiblement")
 	var folder := directory.path_join("valid")
 	check(p.load_profile(folder),"Dossier absolu neuf accepté")
-	check(p.data == {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":-1,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine"},"Valeurs par défaut sans carrière")
+	check(p.data == {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":-1,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true},"Valeurs par défaut sans carrière")
 	# Ancien « Flux de Continuer » (retiré le 16/11/2026) : fichier existant lu sans erreur, valeur ignorée.
 	var retired := directory.path_join("retired"); DirAccess.make_dir_recursive_absolute(retired)
 	var old := FileAccess.open(retired.path_join("interface.json"), FileAccess.WRITE)
@@ -335,7 +335,14 @@ func dialog_cases() -> void:
 	var fixed_region: Rect2 = portrait.frame_texture.region
 	await create_timer(0.25).timeout
 	check(stage._camera.transform == fixed_camera and portrait.frame_texture.region == fixed_region and not portrait.is_processing(), "Caméra fixe en mode calme, Gabi en image fixe")
-	check(app.coach.speech.muted and app.coach.speech.player == null, "Le guide de carrière reste silencieux, sans lecteur vocal")
+	check(not app.coach.speech.speaking, "Le guide de carrière ne lance aucune voix de lui-même (la voix ne part que sur demande)")
+	# Gabi parle par défaut ; le réglage de Paramètres la coupe, se retient et la rétablit (Léo, 19/12/2026).
+	check(p.data.get("gabi_voice", false) == true, "Voix de Gabi active par défaut")
+	var voix_audio_permis: bool = not app.coach.speech.muted
+	check(p.set_value("gabi_voice", false) and app.coach.speech.muted, "Couper la voix de Gabi dans les préférences la rend muette")
+	var rechargees: RefCounted = load("res://ui/user_preferences.gd").new()
+	check(rechargees.load_profile(str(app.model.meta.dataDir)) and rechargees.data.gabi_voice == false, "Voix coupée retenue au rechargement du profil")
+	check(p.set_value("gabi_voice", true) and p.data.gabi_voice == true and (not voix_audio_permis or not app.coach.speech.muted), "Rétablir la voix de Gabi")
 	check(app.match_screen._camera_controls.all(func(button): return button.disabled) and stage._actors.size() == 30,"Caméras verrouillées en mode calme et joueurs conservés")
 	check(JSON.stringify(app.model.live) == engine_before,"Confort ne change ni temps, ni positions moteur, ni RNG du vrai match")
 	if OS.get_environment("CD_PREFERENCES_GRAPHICS") == "1":
