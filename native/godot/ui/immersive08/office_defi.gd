@@ -154,7 +154,7 @@ static func ligne_calendrier(card: Control, app: Control, r: Rect2, d: Dictionar
 	var etat := str(d.get("etat", "en-cours"))
 	var avance: Dictionary = d.get("progres", {}) if d.get("progres") is Dictionary else {}
 	D.rect(card, r, Charte.PANNEAU_3, 4).name = "OfficeDefiCalendrier"
-	_ligne(card, r, func(): app._navigate("Club"), "OfficeDefiCalendrierOuvrir", str(d.get("titre", "")))
+	_ligne(card, r, func(): app._navigate("Club"), "OfficeDefiCalendrierOuvrir", str(d.get("titre", ""))).tooltip_text = ""
 	var cy := r.position.y + r.size.y / 2.0
 	var mot := mot_etat(etat).to_upper()
 	var pw := lw(mot, 16, 800) + 14.0
