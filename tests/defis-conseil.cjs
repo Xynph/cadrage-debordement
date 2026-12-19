@@ -113,6 +113,10 @@ test('Série de défaites : défi de redressement, déterministe, 4 à 6 semaine
     assert.equal(v.progres.texte, '0 victoire sur ' + d.cible + ' · 0/' + d.matchs + ' matchs');
     assert.equal(v.etapes.length, d.matchs);
     assert.equal(v.etapes[0], 'prochain');
+    // Journées de championnat couvertes, comme la frise du Bureau (journée de la rencontre + 1).
+    const tours = json(a, `S.worldMode.fixtures.filter(f=>(f.homeId===S.club||f.awayId===S.club)&&f.phase==='league'&&f.week>=${d.debut}&&f.week<${d.echeance}).map(f=>f.round+1)`);
+    assert.ok(tours.length >= 1);
+    assert.deepEqual([v.journeeDebut, v.journeeFin], [Math.min(...tours), Math.max(...tours)]);
     const m = mails(a);
     assert.equal(m.length, 1);
     assert.equal(m[0].type, 'defi_conseil');

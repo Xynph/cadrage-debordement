@@ -179,11 +179,11 @@ function factory(){
  }
  // Création d'une carrière marquée (worker.cjs, marque de journal `defisConseil`).
  function activer(s){if(s&&!obj(s.defisConseil))s.defisConseil={version:VERSION,seq:0,semaine:null,saison:null,actifs:[],clos:[],saisons:{}};return true;}
- // Fenêtre du défi pour l'écran : journées de championnat couvertes (n = competitionRound + 1, comme la frise) et, pour un
+ // Fenêtre du défi pour l'écran : journées de championnat couvertes (n = journée de la rencontre + 1, comme la frise) et, pour un
  // défi de matchs, une étape par rencontre : V, N, D jouée, « prochain » pour la suivante, « avenir » ensuite.
  function fenetre(s,d){
   const fx=nosRencontres(s).filter(f=>Number.isInteger(f.week)&&f.week>=d.debut&&f.week<d.echeance).sort((a,b)=>a.week-b.week||(a.date<b.date?-1:a.date>b.date?1:0));
-  const tours=fx.filter(f=>f.phase==='league'&&Number.isInteger(f.competitionRound)).map(f=>f.competitionRound+1);
+  const tour=f=>Number.isInteger(f.competitionRound)?f.competitionRound:f.round,tours=fx.filter(f=>f.phase==='league'&&Number.isInteger(tour(f))).map(f=>tour(f)+1);
   const out={journeeDebut:tours.length?Math.min(...tours):0,journeeFin:tours.length?Math.max(...tours):0};
   if(d.genre==='redressement'||d.genre==='derby'){
    const res=new Map(nosResultats(s).map(r=>[r.fixtureId,r]));let suivant=false;
