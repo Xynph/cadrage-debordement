@@ -1,6 +1,6 @@
 extends SceneTree
 ## Veille du derby (godot-veille-derby-capture.cjs) : le courrier de Gabi ouvert à la Réception et l'écho « veille » au
-## tableau des duels, pour chaque proposition (CD_VEILLE_VARIANTES : avant, A, B, C), aux trois tailles.
+## tableau des duels, aux trois tailles : état normal, vide (premier duel) et plein (cinq derniers).
 ## Pour A (recommandée) : état « vide » (rival jamais rencontré : premier duel) et « plein » (cinq derniers duels,
 ## données d'affichage seulement, comme le « chargé » de godot-rivalites.gd).
 const Flow = preload("helpers/contextual_flow.gd")
@@ -89,12 +89,9 @@ func plus_petit(racine: Node) -> float:
 			mini = minf(mini, l.get_theme_font_size("font_size") * l.get_global_transform().get_scale().x)
 	return mini
 
-func controle_courrier(v: String, nom: String, cle: String) -> void:
-	var bloc := found("InboxVeille" + v)
-	if v == "avant":
-		check(found("InboxMessageText") != null, nom + " : lettre actuelle")
-		return
-	check(bloc != null and bloc.is_visible_in_tree(), nom + " : bloc de la variante")
+func controle_courrier(nom: String, cle: String) -> void:
+	var bloc := found("InboxVeille")
+	check(bloc != null and bloc.is_visible_in_tree(), nom + " : bloc de la veille")
 	if bloc == null: return
 	var seuil := 11.0 if cle == "720p" else 13.0
 	var p := plus_petit(bloc)
@@ -106,35 +103,32 @@ func controle_courrier(v: String, nom: String, cle: String) -> void:
 	var zone: Rect2 = app.body_scroll.get_global_rect().grow(2)
 	check(zone.encloses(bloc.get_global_rect()), nom + " : bloc dans l'écran (%s dans %s)" % [bloc.get_global_rect(), zone])
 
-func variante(v: String, avec: Dictionary) -> void:
-	OS.set_environment("CD_VEILLE_VARIANTE", "" if v == "avant" else v)
-	check(Veille.variante() == ("" if v == "avant" else v), "Variante lue · " + v)
+## État normal (dernier duel) aux trois tailles : courrier et tableau des duels.
+func normal(avec: Dictionary) -> void:
 	for cle: String in ["1080p", "1440p", "720p"]:
 		await taille(TAILLES[cle])
 		await ouvrir(avec)
-		controle_courrier(v, "%s courrier %s" % [v, cle], cle)
-		await capture(v, "courrier-" + cle)
+		controle_courrier("normal courrier " + cle, cle)
+		await capture("normal", "courrier-" + cle)
 		await rivalites(avec)
-		var echo := {"A": "RivalryRowNext*Demain", "B": "RivalryVeilleLisere", "C": "RivalryVeillePoint"}
-		if echo.has(v): check(not app.find_children(echo[v], "", true, false).is_empty(), "%s duels %s : écho de la veille" % [v, cle])
-		await capture(v, "duels-" + cle)
+		check(not app.find_children("RivalryRowNext*Demain", "", true, false).is_empty(), "duels %s : écho de la veille" % cle)
+		await capture("normal", "duels-" + cle)
 
 ## Clic direct : le bandeau mène au tableau des duels, l'écusson adverse à sa fiche.
 func clics(avec: Dictionary) -> void:
-	OS.set_environment("CD_VEILLE_VARIANTE", "A")
 	await ouvrir(avec)
 	var lien := found("VeilleBandeauLien") as Button
-	check(lien != null, "A : bandeau cliquable")
+	check(lien != null, "bandeau cliquable")
 	if lien != null:
 		lien.pressed.emit()
 		await settle(14)
-		check(app.route == "Rivalités", "A : le bandeau ouvre les Rivalités (%s)" % app.route)
+		check(app.route == "Rivalités", "le bandeau ouvre les Rivalités (%s)" % app.route)
 	await ouvrir(avec)
 	var eux := found("VeilleEcussonEuxLien") as Button
 	if eux != null:
 		eux.pressed.emit()
 		await wait_worker()
-		check(app.route == app.Immersive.ClubSheet.ROUTE, "A : l'écusson ouvre la fiche du club (%s)" % app.route)
+		check(app.route == app.Immersive.ClubSheet.ROUTE, "l'écusson ouvre la fiche du club (%s)" % app.route)
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -170,17 +164,15 @@ func run() -> void:
 	print("VEILLE courrier " + JSON.stringify(avec.get("vars", {})))
 	var paire := Veille.duel(app, avec.club)
 	check(paire.get("veille", false) == true, "Projection : la paire porte veille:true (%s)" % str(paire.keys()))
-	for v: String in OS.get_environment("CD_VEILLE_VARIANTES").split(",", false):
-		await variante(v.strip_edges(), avec)
-	# Variante recommandée : vide (premier duel) et plein (cinq derniers duels, affichage seulement).
-	OS.set_environment("CD_VEILLE_VARIANTE", "A")
-	for cle: String in ["1080p", "720p"]:
+	await normal(avec)
+	# Vide (premier duel) et plein (cinq derniers duels, affichage seulement).
+	for cle: String in ["1080p", "1440p", "720p"]:
 		await taille(TAILLES[cle])
 		if not sans.is_empty():
 			await ouvrir(sans)
-			controle_courrier("A", "A vide " + cle, cle)
-			check(found("VeillePremier") != null and found("VeillePastille0") == null, "A vide %s : premier duel, sans pastilles" % cle)
-			await capture("A", "etat-vide-" + cle)
+			controle_courrier("vide " + cle, cle)
+			check(found("VeillePremier") != null and found("VeillePastille0") == null, "vide %s : premier duel, sans pastilles" % cle)
+			await capture("vide", "courrier-" + cle)
 	var garde: Dictionary = app.model.duplicate(true)
 	for mail: Dictionary in veilles():
 		if mail.id == avec.id:
@@ -188,12 +180,12 @@ func run() -> void:
 			mail.vars.bilanV = 6
 			mail.vars.bilanN = 1
 			mail.vars.bilanD = 3
-	for cle: String in ["1080p", "720p"]:
+	for cle: String in ["1080p", "1440p", "720p"]:
 		await taille(TAILLES[cle])
 		await ouvrir(avec)
-		check(found("VeillePastille4") != null, "A plein %s : cinq pastilles" % cle)
-		controle_courrier("A", "A plein " + cle, cle)
-		await capture("A", "etat-plein-" + cle)
+		check(found("VeillePastille4") != null, "plein %s : cinq pastilles" % cle)
+		controle_courrier("plein " + cle, cle)
+		await capture("plein", "courrier-" + cle)
 	app.model = garde
 	await clics(avec)
 	print("VEILLE %d controles, %d echec(s)" % [checks, failures.size()])

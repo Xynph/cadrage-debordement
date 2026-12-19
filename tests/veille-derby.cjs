@@ -91,6 +91,9 @@ test('Veille du derby : le rappel reprend le vrai dernier duel et le bilan ; éc
   assert.match(m.vars.rappel, /Bilan : 1 victoire, 0 nul, 1 défaite\./);
   assert.deepEqual([m.vars.dernierPour, m.vars.dernierContre, m.vars.cinq, m.vars.bilanV, m.vars.bilanN, m.vars.bilanD], [10, 13, 'DV', 1, 0, 1], 'faits pour l’écran');
   assert.equal(duel()?.veille, true, 'écho au tableau des duels après le courrier');
+  // Régression : le rappel tient sur deux lignes ; la sauvegarde ne doit pas le refuser (« variable invalide »).
+  assert.ok(m.vars.rappel.includes('\n'), 'rappel sur deux lignes');
+  assert.doesNotThrow(() => jeu.bridge.vm.run("nativeSystems.domain('clubMail').validate(S)"), 'la sauvegarde accepte le courrier de veille avec passé commun');
 }));
 
 test('Veille du derby : une carrière rejouée sans la marque du journal ne reçoit aucun de ces courriers', { timeout: 900000 }, () => partie(jeu => {

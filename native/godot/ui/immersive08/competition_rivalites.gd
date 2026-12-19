@@ -307,7 +307,7 @@ static func _row(page: Control, panel: Panel, pair: Dictionary, index: int, sele
 	else:
 		link = _pill(row, Rect2(at.next - 8, 15, 98, 42), short_date(date), false, func(): open_next(page, pair), "RivalryRowNext%d" % index, 24, true)
 		link.tooltip_text = "Prochain duel · " + short_date(date)
-	# Veille du derby (courrier reçu, match demain) : écho discret, proposition A/B/C (CD_VEILLE_VARIANTE).
+	# Veille du derby (courrier reçu, match demain) : écho discret (pastille « Demain »).
 	Veille.echo(row, pair, at, link, LEFT, ROW)
 
 ## La fiche d'une rencontre n'existe que pour nos affiches ; ailleurs la date choisit le duel.

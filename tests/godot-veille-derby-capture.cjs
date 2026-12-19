@@ -4,8 +4,8 @@
 // Côté Node : une journée jouée, le prochain adversaire (jamais rencontré) devient rival le temps de la réception du
 // moteur (état « premier duel ») ; puis des journées jouées jusqu'au retour contre un adversaire déjà rencontré, qui
 // devient rival : le moteur écrit le courrier de la veille (rien d'inventé), rangé au jour présent.
-// CD_VEILLE_CAPTURES=<dossier> : captures <variante>/courrier-<720p|1080p|1440p>.png et duels-… (rendu fenêtré).
-// CD_VEILLE_VARIANTES=avant,A,B,C (défaut) ; CD_VEILLE_PROFIL=<dossier> : carrière préparée gardée et reprise.
+// CD_VEILLE_CAPTURES=<dossier> : captures <normal|vide|plein>/courrier-<720p|1080p|1440p>.png et normal/duels-… (rendu fenêtré).
+// CD_VEILLE_PROFIL=<dossier> : carrière préparée gardée et reprise.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -64,7 +64,7 @@ function preparer(profil) {
   } finally { jeu.fermer(); }
 }
 
-test('Veille du derby : propositions A, B, C dans le vrai jeu (Réception et tableau des duels)', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 1800000 }, () => {
+test('Veille du derby : courrier de Gabi et écho aux duels dans le vrai jeu (Réception et tableau des duels)', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 1800000 }, () => {
   const garde = process.env.CD_VEILLE_PROFIL;
   const profil = garde ? path.resolve(garde) : fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-veille-derby-'));
   try {
@@ -78,7 +78,7 @@ test('Veille du derby : propositions A, B, C dans le vrai jeu (Réception et tab
     const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-veille-derby-capture.gd')], {
       env: { ...process.env, CD_GODOT_SEED: '4242', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil,
-        CD_VEILLE_CAPTURES: captures ? path.resolve(captures) : '', CD_VEILLE_VARIANTES: process.env.CD_VEILLE_VARIANTES || 'avant,A,B,C' },
+        CD_VEILLE_CAPTURES: captures ? path.resolve(captures) : '' },
       encoding: 'utf8', windowsHide: true, timeout: 1500000,
     });
     const sortie = (r.stdout || '') + (r.stderr || '');
