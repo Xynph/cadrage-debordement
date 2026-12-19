@@ -12,6 +12,8 @@ const json = (jeu, code) => JSON.parse(vm(jeu, 'JSON.stringify(' + code + ')'));
 const observe = jeu => vm(jeu, "nativeSystems.domain('defisConseil').observe()");
 const etat = jeu => json(jeu, 'S.defisConseil ?? null');
 const vue = jeu => json(jeu, "nativeSystems.domain('defisConseil').project()");
+// Lettres de clôture du président (déposées ou en attente) : variables du courrier.
+const bilans = jeu => json(jeu, "[...(S.clubMail?.mails||[]).filter(m=>m.type==='defi_conseil_bilan').map(m=>m.vars),...(S.defisConseil?.attente||[]).filter(c=>c.type==='defi_conseil_bilan').map(c=>c.vars)]");
 const genres = jeu => etat(jeu).actifs.map(d => d.genre);
 
 function carriere() {
@@ -80,6 +82,9 @@ test('Derby : un derby dans la fenêtre donne « Battre X dans le derby », éta
     assert.equal(apres.clos[0].genre, 'derby');
     assert.equal(apres.clos[0].etat, 'tenu');
     assert.equal(apres.clos[0].progres.texte, 'Gagné');
+    const lettre = bilans(jeu).at(-1);
+    assert.match(lettre.sujet, /^Cap tenu : Battre /);
+    assert.match(lettre.texte, /^Coach, victoire dans le derby contre .+\. Le conseil en prend note\. Merci\.$/);
     assert.equal(vm(jeu, "nativeSystems.domain('defisConseil').validate(S)"), true);
   } finally { jeu.fermer(); }
 });
@@ -102,6 +107,7 @@ test('Derby : défaite = manqué dès le coup de sifflet ; pas de derby = pas de
     assert.equal(c.etat, 'manque');
     assert.equal(c.progres.texte, 'Perdu');
     assert.equal(c.effet, -2);
+    assert.match(bilans(jeu).at(-1).texte, /^Coach, le derby contre .+ n’a pas été gagné\. Le conseil en prend note\. On repart\.$/);
   } finally { jeu.fermer(); sans.fermer(); }
 });
 
@@ -141,6 +147,7 @@ test('Infirmerie : 5 blessés ou plus déclenchent le défi ; 4 non ; tenu quand
     assert.equal(c.etat, 'tenu');
     assert.equal(c.progres.texte, '2 blessés · 3 au plus');
     assert.equal(c.effet, 2);
+    assert.match(bilans(cinq).at(-1).texte, /^Coach, 2 blessés à l’infirmerie pour 3 au plus\. /);
   } finally { quatre.fermer(); cinq.fermer(); }
 });
 
@@ -200,6 +207,8 @@ test('Trésorerie : tenue si elle reste au-dessus du seuil à l’échéance, ma
       semaine(jeu, d.echeance); observe(jeu);
       const c = etat(jeu).clos.find(x => x.genre === 'tresorerie');
       assert.equal(c.etat, attendu, 'cash final ' + final + ' semaines de salaires');
+      assert.match(bilans(jeu).at(-1).texte, /^Coach, la trésorerie est à .+ € pour un seuil de .+ €\. /);
+      assert.ok(!/·/.test(bilans(jeu).at(-1).texte), 'phrase, pas le compteur de l’écran');
     }
   } finally { a.fermer(); b.fermer(); }
 });

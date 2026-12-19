@@ -137,6 +137,15 @@ function factory(){
   }
   return liste.slice(0,2);
  }
+ // Phrase de la lettre de clôture : en toutes lettres, sans les séparateurs ni les compteurs de l'écran du Bureau.
+ function bilanTexte(s,d,p){
+  if(d.genre==='redressement')return pluriel(p.fait,'victoire')+' pour '+d.cible+' attendues sur les '+d.matchs+' matchs du cap';
+  if(d.genre==='derby')return p.fait?'victoire dans le derby contre '+nomClub(s,d.adversaire):'le derby contre '+nomClub(s,d.adversaire)+' n’a pas été gagné';
+  if(d.genre==='jeunes')return pluriel(p.fait,'jeune')+' aligné'+(p.fait>1?'s':'')+' sur '+d.cible+' attendus';
+  if(d.genre==='classement')return p.fait?'le club est '+ordinal(p.fait)+' pour un objectif de '+ordinal(d.cible)+' ou mieux':'le classement n’a pas atteint l’objectif de '+ordinal(d.cible)+' ou mieux';
+  if(d.genre==='tresorerie')return 'la trésorerie est à '+euros(p.fait)+' pour un seuil de '+euros(d.cible);
+  return pluriel(p.fait,'blessé')+' à l’infirmerie pour '+d.cible+' au plus';
+ }
  function clore(s,st,d,p){
   const tenu=p.statut==='tenu',effet=d.saison===s.season?(tenu?EFFET:-EFFET):0;
   const b=s.nativeBoardCalendar;let applique=0;
@@ -145,7 +154,7 @@ function factory(){
   st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
   const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;
   courrier(st,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+d.titre,
-   texte:'Coach, '+p.texte.charAt(0).toLowerCase()+p.texte.slice(1)+'. '+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
+   texte:'Coach, '+bilanTexte(s,d,p)+'. '+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
   return c;
  }
  // Relevé après chaque commande (worker.cjs) : clôtures, puis à chaque nouvelle semaine une éventuelle proposition.
