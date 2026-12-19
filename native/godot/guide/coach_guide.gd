@@ -829,6 +829,8 @@ func _toggle_mute() -> void:
 	if not _voice_enabled: return
 	speech.set_muted(not speech.muted)
 	profile.data.muted = speech.muted; _save()
+	# Même réglage que Paramètres : couper ou rétablir la voix ici se retrouve là-bas.
+	if app != null and app.get("user_preferences") != null: app.user_preferences.set_value("gabi_voice", not speech.muted)
 
 func destroy() -> void:
 	if is_instance_valid(_dock): _dock.hide()
