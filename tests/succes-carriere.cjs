@@ -114,3 +114,12 @@ test('Garde-fou : pas de monétisation, de série, de temps de jeu, ni de résea
   assert.doesNotMatch(src, /https?:|fetch\s*\(|require\(\s*['"](net|http|https|dgram|tls|child_process)['"]\)|XMLHttpRequest|WebSocket|Math\.random|Date\.now|new Date/);
   assert.doesNotMatch(src, /require\(/, 'module auto-contenu (injecté dans la VM)');
 });
+
+test('accord du nombre dans le fait d\'un succès non obtenu', () => {
+  const s = require('../native/engine/succes-carriere.cjs')();
+  const l = s.liste({});
+  const un = l.find(x => x.id === 'coupe_europe');
+  assert.match(un.fait, /^0 \/ 1 titre européen$/);
+  const cinq = l.find(x => x.id === 'cinq_formes');
+  assert.match(cinq.fait, /^0 \/ 5 joueurs formés$/);
+});

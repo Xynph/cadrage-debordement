@@ -283,7 +283,7 @@ module.exports=function nativeSuccesCarriereFactory(){
  function fait(r,n,obtenu){
   const f=r.montant?nombre:String;
   const u=r.unite[n>1?1:0];
-  return obtenu?`${f(n)} ${u}`:`${f(Math.min(n,r.seuil))} / ${f(r.seuil)} ${r.unite[1]}`;
+  return obtenu?`${f(n)} ${u}`:`${f(Math.min(n,r.seuil))} / ${f(r.seuil)} ${r.unite[r.seuil>1?1:0]}`;
  }
 
  // Liste des succès pour l'état s (par défaut S). Ne lève jamais : un état illisible donne des succès non obtenus.
