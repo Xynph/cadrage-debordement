@@ -177,7 +177,7 @@ func _acteur_joueur(model_acteur: Dictionary) -> Dictionary:
 	if liste is Array:
 		for p: Variant in liste:
 			if p is Dictionary and str(p.get("id", "")) == str(model_acteur.get("id", "")): return p
-	return {"name": str(model_acteur.get("name", ""))}
+	return {"name": str(model_acteur.get("name", "")), "portraitIndex": int(model_acteur.get("portraitIndex", 0))}
 
 ## Portraits et noms des personnes du dilemme (rôles : joueur, autre).
 func _acteurs(o: Dictionary, cote: int) -> Control:

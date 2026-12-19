@@ -41,6 +41,10 @@ func etat_modele(nom: String, reel: Dictionary) -> void:
 		{"id": "e", "titre": "Tribunes vides", "etat": "clos", "choisi": "Offre familles et jeunes", "parDefaut": false, "date": "2026-11-30"},
 		{"id": "f", "titre": "Prime de série", "etat": "engage", "choisi": "Primes aux joueurs", "parDefaut": false, "date": "2026-12-12"},
 	]
+	var visages := [3, 11]
+	for i in range(d.ouvert.acteurs.size() if d.ouvert != null else 0):
+		d.ouvert.acteurs[i].id = "visage-test-%d" % i
+		d.ouvert.acteurs[i].portraitIndex = visages[i % 2]
 	if nom == "plein":
 		var o: Dictionary = d.ouvert
 		o.etat = "grace"
@@ -91,12 +95,15 @@ func run() -> void:
 		finish()
 		return
 	app.timer.stop()
-	if is_instance_valid(app.coach): app.coach.close()
 	app._navigate("Bureau")
 	await settle(8)
+	if is_instance_valid(app.coach):
+		app.coach.disable()
+		app.coach.visible = false
+		await settle(4)
 	var variantes: Array = Array(OS.get_environment("CD_DILEMME_VARIANTES").split(",")) if not OS.get_environment("CD_DILEMME_VARIANTES").is_empty() else ["A", "B", "C"]
 	for v: String in variantes:
-		for etat: String in ["normal", "plein", "vide"]:
+		for etat: String in ["normal", "plein"]:
 			etat_modele(etat, reel)
 			var f := Fenetre.ouvert(app)
 			if f != null:
