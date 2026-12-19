@@ -84,6 +84,16 @@ func run() -> void:
 				await RenderingServer.frame_post_draw
 				root.get_viewport().get_texture().get_image().save_png(dossier.path_join("%s-%s-%d.png" % [prefixe, etat, v.x]))
 	app.model.clubLife.traitsSinguliers.joueurs[id] = etats["plein"]
+	await taille(Vector2i(1280, 720))
+	var zone_traits := app.find_child("PlayerTraits", true, false) as Control
+	var defil: Node = zone_traits
+	while defil != null and not (defil is ScrollContainer): defil = defil.get_parent()
+	if defil != null:
+		(defil as ScrollContainer).scroll_vertical = 100000
+		await settle(6)
+	for l: Node in zone_traits.find_children("*", "Label", true, false):
+		print("TRAITS 720 police ", (l as Label).text, " ", (l as Label).get_theme_font_size("font_size"), " px")
+	print("TRAITS 720 bloc ", zone_traits.get_global_rect(), " fenêtre ", app.get_viewport_rect().size, " défilement ", defil != null)
 	await taille(Vector2i(1920, 1080))
 	var lien := app.find_child("PlayerTraitLien", true, false) as Button
 	print("TRAITS lien présent : ", lien != null)
