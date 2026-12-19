@@ -251,11 +251,12 @@ function avancer(s,date){
 
 // ------------------------------------------------------------------ ce que l'écran peut montrer
 // Jamais d'effet en nombre : un bénéfice et un coût en mots, un montant seulement quand c'est de l'argent.
-const kE=n=>{const k=Math.round(Math.abs(n)/1000);return '≈ '+String(k).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' k€';};
+const kE=n=>{const k=Math.round(Math.abs(n)/1000);return String(k).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' k€';};
 function vueDossier(s,d){
  const m=modele(d.modele);
  return {id:d.id,modele:d.modele,titre:m.titre,cause:m.cause,accroche:texte(d,m.accroche),etat:d.etat,ouvert:d.ouvert,echeance:d.echeance,
   finGrace:d.finGrace,revirement:d.etat==='grace'&&!d.choisi.revire,
+  revirementCout:d.etat==='grace'?R.revirement.map(e=>({axe:e.k,axeLibelle:R.axes[e.k]})):[],
   acteurs:Object.entries(d.acteurs||{}).map(([role,a])=>({role,...a})),
   options:m.options.map(o=>{
    const cash=o.immediat.find(e=>e.k==='cash');
