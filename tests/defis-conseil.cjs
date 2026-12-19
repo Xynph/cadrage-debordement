@@ -43,6 +43,8 @@ function miSaison(jeu, issues) {
   ligue.slice(0, issues.length).forEach((f, i) => jouer(jeu, f, issues[i]));
   const w = ligue[issues.length - 1].week + 1;
   semaine(jeu, w);
+  // Boîte du club ouverte comme après le premier jour joué (première réception : mémoire seule, aucun mail).
+  vm(jeu, "S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
   return { fx, ligue, w };
 }
 const confiance = (jeu, t) => vm(jeu, `(()=>{if(!S.nativeBoardCalendar||S.nativeBoardCalendar.season!==S.season)S.nativeBoardCalendar=CDBoardCalendar.create('club-'+S.club,S.season);S.nativeBoardCalendar.trust=${t};return S.nativeBoardCalendar.trust;})()`);
@@ -219,6 +221,7 @@ test('Courrier : jamais plus de lettres par jour que le plafond de la boîte, la
   const jeu = carriere();
   try {
     const max = json(jeu, 'nativeClubMailData.cadence.maxParJour');
+    vm(jeu, "S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
     // Boîte du jour pleine : la lettre de proposition attend.
     vm(jeu, `(()=>{const d=CDWorldCareer.calendarToday(S),st=S.clubMail;let n=st.mails.filter(m=>m.date===d).length;
       while(n<${max}){st.mails.push({id:'mail-'+(++st.seq),type:'meteo',date:d,f:0,vars:{},player:null,status:'info',choice:null});n++;}})()`);
