@@ -114,16 +114,8 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 		if element.has("vide"):
 			Replie.vide(rows)
 			continue
-		if element.has("pile"):
-			Replie.ligne(rows, app, state, element)
-			section = ""
-			continue
 		var entry: Dictionary = element.entry
 		var linked: Array = entry.messages
-		if element.get("court", false):
-			section = ""
-			for item: Dictionary in linked: Replie.ligne_courte(rows, app, state, item)
-			continue
 		if entry.section != section:
 			section = entry.section
 			_day_heading(rows, section, sections)

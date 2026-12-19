@@ -1,5 +1,5 @@
 'use strict';
-// Courrier replié (19/12/2026) : les courriers à savoir derrière une seule ligne, rien de supprimé ni marqué lu.
+// Courrier replié (19/12/2026) : les courriers à savoir sous un onglet, rien de supprimé ni marqué lu.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -7,7 +7,7 @@ const { test } = require('node:test');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 const racine = path.resolve(__dirname, '..');
 
-test('Réception : courriers à savoir repliés derrière une ligne (trois mises en page)', { skip: !godot && 'SDK Godot requis' }, () => {
+test('Réception : courriers à savoir repliés derrière une ligne (onglets À décider / À savoir)', { skip: !godot && 'SDK Godot requis' }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-courrier-replie-'));
   const graphique = process.env.CD_COURRIER_GRAPHICS === '1';
   try {

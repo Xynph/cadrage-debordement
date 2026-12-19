@@ -1,7 +1,7 @@
 extends SceneTree
-## Courrier replié (19/12/2026) : les courriers « à savoir » derrière une seule ligne, carrière Monde world-champ.
-## Contrôle : une seule ligne, rien de supprimé ni marqué lu, décisions en vue. Capture facultative des trois mises en
-## page (CD_COURRIER_CAPTURE = dossier, avec --windowed). Imprime une ligne REPLIE {checks, failures}.
+## Courrier replié (19/12/2026) : les courriers « à savoir » sous leur onglet, carrière Monde world-champ.
+## Contrôle : une seule ligne, rien de supprimé ni marqué lu, décisions en vue. Capture facultative
+## de la mise en page (CD_COURRIER_CAPTURE = dossier, avec --windowed). Imprime une ligne REPLIE {checks, failures}.
 const Flow = preload("helpers/contextual_flow.gd")
 var app: Control
 var checks := 0
@@ -60,18 +60,13 @@ func messages() -> Array: return reception()._messages(app)
 func lignes() -> Array:
 	return app.root_content.find_children("*", "Button", true, false).filter(func(node: Button): return node.has_meta("message_id") and node.is_visible_in_tree())
 
-func piles() -> Array:
-	return app.root_content.find_children("InboxInfosPile*", "Button", true, false).filter(func(node: Button): return node.is_visible_in_tree() and node.has_meta("pile_cle"))
-
 func ouvert_id() -> String: return str(reception()._state(app).selected)
 
 func ids_visibles() -> Array:
 	return lignes().map(func(node: Button): return str(node.get_meta("message_id")))
 
-func rafraichir(variante: String) -> void:
-	OS.set_environment("CD_COURRIER_REPLIE", variante)
+func rafraichir() -> void:
 	var state: Dictionary = reception()._state(app)
-	state.infos_ouvertes = {}
 	state.folder = 0
 	state.category = "Tous"
 	state.activity_filter = "all"
@@ -109,56 +104,40 @@ func replis() -> void:
 	print("COURRIER total=", tous.size(), " savoir=", savoir.size(), " decisions=", tous.size() - savoir.size())
 	check(savoir.size() >= 3, "Assez de courrier à savoir pour replier (%d)" % savoir.size())
 	var lus_avant: Variant = reception()._state(app).marks.duplicate(true)
-	# A : groupes repliables par catégorie.
-	await rafraichir("A")
-	var groupes := piles()
-	check(groupes.size() >= 2, "A : une ligne-groupe par catégorie (%d)" % groupes.size())
-	check(not ids_visibles().any(func(id: String): return id in ids_savoir and id != ouvert_id()), "A : aucune information en ligne tant que repliée")
-	await capture("A-plein")
-	var defilement := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
-	if defilement != null and not groupes.is_empty():
-		defilement.scroll_vertical = maxi(0, int(groupes[0].position.y) - 300)
-		await capture("A-plein-defile")
-	var avant := ids_visibles().size()
-	groupes[0].pressed.emit()
-	await settle(10)
-	check(ids_visibles().size() > avant, "A : un groupe ouvert rend ses informations")
-	await capture("A-groupe-ouvert")
-	# B : onglets « À décider » / « À savoir ».
-	await rafraichir("B")
-	check(not ids_visibles().any(func(id: String): return id in ids_savoir and id != ouvert_id()), "B : « À décider » sans information")
-	check(piles().is_empty(), "B : pas de ligne-groupe")
+	await rafraichir()
+	check(not ids_visibles().any(func(id: String): return id in ids_savoir), "« À décider » sans information")
 	var onglet := app.root_content.find_child("InboxActivity_info", true, false) as Button
-	check(onglet != null and onglet.text.begins_with("À savoir"), "B : onglet « À savoir »")
-	check(app.root_content.find_child("InboxFolder0", true, false).text.begins_with("À décider"), "B : onglet « À décider »")
+	var decider := app.root_content.find_child("InboxFolder0", true, false) as Button
+	check(onglet != null and onglet.text.begins_with("À savoir %d" % savoir.size()) or onglet != null and onglet.text.begins_with("À savoir"), "Onglet « À savoir »")
+	check(decider != null and decider.text.begins_with("À décider"), "Onglet « À décider »")
+	check(app.root_content.find_child("InboxActivity_todo", true, false) == null, "Pas d'onglet « À faire » en double")
+	check(onglet != null and decider != null and onglet.global_position.x > decider.global_position.x and onglet.global_position.x - decider.global_position.x < 2.0 * decider.size.x + 60.0, "« À savoir » tout près de « À décider »")
+	check(ids_visibles().size() > 0 or tous.size() == savoir.size(), "Les décisions restent en vue")
 	await capture("B-plein")
+	var defilement := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
+	if defilement != null:
+		defilement.scroll_vertical = 100000
+		await capture("B-plein-defile")
 	if onglet != null:
 		onglet.pressed.emit()
 		await settle(10)
-		check(ids_visibles().any(func(id: String): return id in ids_savoir), "B : « À savoir » montre les informations")
+		check(ids_visibles().any(func(id: String): return id in ids_savoir), "« À savoir » montre les informations")
 		await capture("B-a-savoir")
-	# C : liste unique, informations en lignes courtes en fin de liste.
-	await rafraichir("C")
-	var ordre := ids_visibles()
-	var premiere_info := ordre.find_custom(func(id: String): return id in ids_savoir)
-	check(premiere_info > 0 and not ordre.slice(0, premiere_info).any(func(id: String): return id in ids_savoir), "C : décisions d'abord, informations ensuite")
-	await capture("C-plein")
-	var liste := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
-	if liste != null:
-		liste.scroll_vertical = 100000
-		await capture("C-plein-defile")
+		defilement = app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
+		if defilement != null:
+			defilement.scroll_vertical = 100000
+			await capture("B-a-savoir-defile")
 	check(reception()._state(app).marks == lus_avant, "Rien n'est marqué lu")
 	check(messages().size() == tous.size(), "Rien n'est supprimé")
-	# États normal et vide, pour chaque variante.
+	# États normal et vide.
 	var copie: Dictionary = app.model.clubLife.duplicate(true)
 	for etat: Array in [["normal", 3, 8], ["vide", 0, 8]]:
 		app.model.clubLife = copie.duplicate(true)
 		reduire(int(etat[1]), int(etat[2]))
-		for variante: String in ["A", "B", "C"]:
-			await rafraichir(variante)
-			await capture("%s-%s" % [variante, etat[0]])
+		await rafraichir()
+		if etat[0] == "vide": check(app.root_content.find_child("InboxAucuneDecision", true, false) != null, "Plus de décision : la coche verte")
+		await capture("B-%s" % etat[0])
 	app.model.clubLife = copie
-	OS.set_environment("CD_COURRIER_REPLIE", "")
 
 func capture(nom: String) -> void:
 	var dossier := OS.get_environment("CD_COURRIER_CAPTURE")
