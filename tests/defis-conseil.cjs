@@ -146,6 +146,9 @@ test('Suivi et coche : progrès lisibles, tenu dès la cible atteinte, confiance
     assert.equal(vue(jeu).clos[0].etat, 'tenu');
     const bilan = mails(jeu).find(m => m.type === 'defi_conseil_bilan');
     assert.ok(bilan && /^Cap tenu : /.test(bilan.vars.sujet), 'courrier de clôture');
+    // Boîte valide avec les lettres du président (variables sur une ligne, comme tout courrier).
+    assert.equal(vm(jeu, "nativeSystems.domain('clubMail').validate(S)"), true);
+    assert.equal(vm(jeu, "nativeSystems.domain('defisConseil').validate(S)"), true);
     // Pause : la semaine suivante, aucun défi ; la d'après, un nouveau (situation ordinaire), deux au plus.
     semaine(jeu, fin + 1); observe(jeu);
     assert.equal(etat(jeu).actifs.length, 0, 'une semaine de pause');

@@ -145,7 +145,7 @@ function factory(){
   st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
   const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;
   courrier(st,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+d.titre,
-   texte:'Coach, '+p.texte.charAt(0).toLowerCase()+p.texte.slice(1)+'.\n\n'+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
+   texte:'Coach, '+p.texte.charAt(0).toLowerCase()+p.texte.slice(1)+'. '+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
   return c;
  }
  // Relevé après chaque commande (worker.cjs) : clôtures, puis à chaque nouvelle semaine une éventuelle proposition.
@@ -211,7 +211,7 @@ function factory(){
  function validate(s){
   if(!s||s.defisConseil===undefined)return true;
   const st=s.defisConseil;
-  check(st.attente===undefined||Array.isArray(st.attente)&&st.attente.length>=1&&st.attente.length<=MAX_ATTENTE&&st.attente.every(c=>obj(c)&&['defi_conseil','defi_conseil_bilan'].includes(c.type)&&/^defi-\d{1,9}$/.test(c.cle)&&obj(c.vars)&&Object.values(c.vars).every(v=>text(v,400))),'courrier en attente invalide');
+  check(st.attente===undefined||Array.isArray(st.attente)&&st.attente.length>=1&&st.attente.length<=MAX_ATTENTE&&st.attente.every(c=>obj(c)&&['defi_conseil','defi_conseil_bilan'].includes(c.type)&&/^defi-\d{1,9}$/.test(c.cle)&&obj(c.vars)&&Object.values(c.vars).every(v=>text(v,400)&&!/[\n\r]/.test(v))),'courrier en attente invalide');
   check(obj(st)&&st.version===VERSION&&int(st.seq,0,1e9)&&(st.semaine===null||int(st.semaine,0,200))&&(st.saison===null||int(st.saison,1,1e6))&&Array.isArray(st.actifs)&&st.actifs.length<=2&&Array.isArray(st.clos)&&st.clos.length<=MAX_CLOS&&obj(st.saisons)&&Object.keys(st.saisons).length<=MAX_SAISONS+1,'état invalide');
   const ids=new Set();
   for(const d of st.actifs){validDefi(d,false);check(!ids.has(d.id),'défi en double');ids.add(d.id);}
