@@ -1,3 +1,5 @@
+MISE À JOUR 19/12/2026 — voix R1 : les 74 clips actifs (r1-*.wav) sont des voix synthétiques de Gabi, générées en local avec VoxCPM2 (Apache-2.0), timbre de référence pris sur la voix ElevenLabs validée (abonnement Starter). Aucun enregistrement humain. Crédits : « voix synthétiques ». Les conditions ElevenLabs sur l'usage d'un timbre de référence sont à vérifier avant toute sortie commerciale. Les WAV eleven-final-* (ElevenLabs) et Qwen sont conservés en archive, non actifs. Les mouvements de lèvres utilisent l'intensité du son (aucune piste phonétique pour R1).
+
 Gabi — Gaston Darroux, personnage original de Cadrage Débordement / Oval Legacy 27.
 Voix synthétique approuvée : ElevenLabs, voix Gabi xzXYWXH0dYPY9VdmuYZE, modèle Eleven v4.
 Stabilité 0,5 ; similarité 0,75. Aucun enregistrement humain ni imitation d'une personne réelle demandé.
