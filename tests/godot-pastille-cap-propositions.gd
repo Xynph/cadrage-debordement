@@ -262,6 +262,7 @@ func bouge_A(card: Control, page: Control, ribbon_h: float) -> void:
 	marquer(t)
 	var x := 28.0 + t.size.x / d + 26.0
 	for b: Dictionary in bouge:
+		var x_debut := x
 		disque(card, Rect2(x, cy - 15, 30, 30), b.joueur)
 		x += 38.0
 		var ton := Charte.GAIN if b.genre == "progres" else Charte.PERTE
@@ -271,6 +272,7 @@ func bouge_A(card: Control, page: Control, ribbon_h: float) -> void:
 		var tx := D.text(card, x, cy + 7, b.texte, 20, Charte.IVOIRE, 700, 0)
 		marquer(tx)
 		x += tx.size.x / d + 40.0
+		lien_joueur(card, Rect2(x_debut - 4.0, cy - 22.0, x - x_debut - 32.0, 44.0), str(b.id))
 
 func bouge_B(card: Control, ribbon_h: float) -> void:
 	var d := C.density
@@ -289,6 +291,7 @@ func bouge_B(card: Control, ribbon_h: float) -> void:
 		var w := 8.0 + (h - 8.0) + 8.0 + 20.0 + lt + 14.0
 		if x + w > x1: break
 		fond(card, Rect2(x, cy - h / 2.0, w, h), Charte.PANNEAU_3)
+		lien_joueur(card, Rect2(x, cy - h / 2.0, w, h), str(b.id))
 		disque(card, Rect2(x + 4, cy - (h - 8.0) / 2.0, h - 8.0, h - 8.0), b.joueur)
 		var ton := Charte.GAIN if b.genre == "progres" else Charte.PERTE
 		var signe := "▲" if b.genre == "progres" else ("▼" if b.genre == "recul" else "✚")
@@ -360,6 +363,178 @@ func bureau_captures(nom_taille: String) -> void:
 		var barre: VScrollBar = app.body_scroll.get_v_scroll_bar()
 		print("PC bureau ", v, " ", nom_taille, " défilement ", barre.max_value - barre.page)
 
+# ---------------------------------------------------------------------------------------------------------
+# V2 (verdict art-director du 19/12) : pilule pleine GAIN / PERTE avec la lettre atteinte, ≥ 18 px à 1080p
+# ---------------------------------------------------------------------------------------------------------
+const Fleches = preload("res://ui/fleches_progression.gd")
+var tous_bouge: Array = []
+var lien_essai: Button = null
+
+func largeur_texte(texte: String, taille: int, poids := 800) -> float:
+	return C.font(poids).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
+
+## Pilule pleine « ▲ B+ » : fond GAIN (PERTE), encre sombre. h en unités (30 u = 22 px à 1080, 15 px à 720). Renvoie la largeur.
+func pilule(parent: Control, x: float, cy: float, sens: int, idx: int, h := 30.0, taille := 18) -> float:
+	var ton := Charte.GAIN if sens > 0 else Charte.PERTE
+	var texte := ("▲ " if sens > 0 else "▼ ") + Notation.texte_lettre(idx)
+	var w := largeur_texte(texte, taille) + 20.0
+	fond(parent, Rect2(x, cy - h / 2.0, w, h), ton)
+	glyphe(parent, Rect2(x, cy - h / 2.0, w, h), texte, taille, Charte.ENCRE, 800)
+	return w
+
+func fleche_existante(parent: Control, zone: Rect2, cran: int) -> void:
+	var p := Fleches.pastille(parent, zone, cran, "")
+	p.set_meta("pc_greffe", true)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func greffer_v2(v: String, ligne: Control, rond: Control, sens: int, idx: int, avec_fleche := true) -> void:
+	var d := C.density
+	var x := rond.position.x / d
+	var cy := (rond.position.y + rond.size.y / 2.0) / d
+	var hl := ligne.size.y / d
+	if avec_fleche: fleche_existante(ligne, Rect2(x + 34.0, hl / 2.0 - 14.0, 44, 28), 2 if sens > 0 else -2)
+	var ton := Charte.GAIN if sens > 0 else Charte.PERTE
+	match v:
+		"A":
+			var texte := ("▲ " if sens > 0 else "▼ ") + Notation.texte_lettre(idx)
+			var w := largeur_texte(texte, 18) + 20.0
+			pilule(ligne, x - w - 5.0, cy, sens, idx)
+		"B":
+			marquer(D.rect(ligne, Rect2(0, 0, 6, hl), ton))
+			var nom := ligne.get_node_or_null("RosterNom") as Label
+			var xn := x - 200.0
+			if nom != null:
+				xn = nom.position.x / d + largeur_texte(nom.text, 20, 600) + 12.0 + 20.0 + 10.0
+				for c: Node in ligne.get_children():
+					if c.name.begins_with("CarteJoueurInfo_"): xn = ((c as Control).position.x + (c as Control).size.x) / d + 8.0
+			pilule(ligne, xn, cy, sens, idx)
+
+func effectif_v2(nom_taille: String) -> void:
+	app._navigate("Effectif")
+	await settle(14)
+	var page := app.find_child("CarnetSquad", true, false)
+	var etats := {1: 1, 3: -1, 5: 1, 8: -1}
+	var fleches := {1: true, 3: true, 5: false, 8: false}
+	for onglet: int in [0, 3]:
+		if onglet == 3:
+			var b := app.find_child("RosterTab3", true, false) as Button
+			if b != null: b.pressed.emit()
+			await settle(14)
+			page = app.find_child("CarnetSquad", true, false)
+			if nom_taille == "1080": dump(page, 0, 3)
+		var lignes: Array = page.rows.get_children().filter(func(n: Node): return n is Button and n.has_meta("player_id"))
+		for sc: Node in page.find_children("*", "ScrollContainer", true, false): (sc as ScrollContainer).scroll_vertical = 0
+		await settle(3)
+		print("PC lignes ", lignes.size(), " onglet ", onglet, " niveau_trouve ", lignes[1].get_node_or_null("RosterLevel") != null)
+		if onglet == 3:
+			for n: Node in lignes[1].get_children(): print("PCR ", n.name, " ", n.get_class())
+		await capture("pastille-v2-aucun-%s-%s" % ["dev" if onglet == 3 else "vue", nom_taille])
+		for v: String in ["A", "B", "C"]:
+			nettoyer(page)
+			entete_pose = false
+			if v == "C" and onglet == 0:
+				await settle(2)
+				await capture("pastille-v2-C-vue-%s" % nom_taille)
+				continue
+			for i: int in etats:
+				if i >= lignes.size(): continue
+				var ligne: Button = lignes[i]
+				var rond := ligne.get_node_or_null("RosterLevel") as Control
+				var joueur := Fiche.joueur(app.model, str(ligne.get_meta("player_id")))
+				if rond == null or joueur.is_empty(): continue
+				if v == "C": colonne_evolution(ligne, rond, etats[i], lettre_de(joueur), fleches[i])
+				else: greffer_v2(v, ligne, rond, etats[i], lettre_de(joueur), fleches[i])
+			await settle(3)
+			await capture("pastille-v2-%s-%s-%s" % [v, "dev" if onglet == 3 else "vue", nom_taille])
+		nettoyer(page)
+	# Retour à la vue d'ensemble pour la suite.
+	var b0 := app.find_child("RosterTab0", true, false) as Button
+	if b0 != null: b0.pressed.emit()
+	await settle(10)
+	# Nom des fichiers demandés : pastille-v2-X-<taille> = vue d'ensemble.
+	var src := sortie
+	for v: String in ["A", "B", "C"]:
+		var a := "%spastille-v2-%s-vue-%s.png" % [src, v, nom_taille]
+		var b := "%spastille-v2-%s-%s.png" % [src, v, nom_taille]
+		if FileAccess.file_exists(a): DirAccess.copy_absolute(a, b)
+
+func colonne_evolution(ligne: Control, rond: Control, sens: int, idx: int, fleche: bool) -> void:
+	# Colonne « Évolution » de l'onglet Développement : pilule dans une colonne libre à droite de la ligne (voir la capture pour l'emplacement).
+	var d := C.density
+	var hl := ligne.size.y / d
+	var x := colonne_x
+	pilule(ligne, x, hl / 2.0, sens, idx)
+	if not entete_pose:
+		entete_pose = true
+		marquer(D.text(app.find_child("CarnetSquad", true, false), 1955.0, 396.0, "ÉVOLUTION", 15, Charte.IVOIRE_3, 700, 160))
+
+var colonne_x := 1480.0
+var entete_pose := false
+
+func fiche_v2(nom_taille: String) -> void:
+	var page := app.find_child("CarnetSquad", true, false)
+	var lignes: Array = page.rows.get_children().filter(func(n: Node): return n is Button and n.has_meta("player_id"))
+	var id := str(lignes[1].get_meta("player_id"))
+	app.selected_player = id
+	app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""})
+	await settle(24)
+	var rond := app.find_child("PlayerGlobalRating", true, false) as Control
+	if rond == null: return
+	var hero := rond.get_parent() as Control
+	var idx := lettre_de(Fiche.joueur(app.model, id))
+	var d := C.density
+	var xr := rond.position.x / d
+	for v: String in ["A", "B", "C"]:
+		for etat: Array in [["", 1], ["-recul", -1]]:
+			nettoyer(app)
+			var sens: int = etat[1]
+			fleche_existante(hero, Rect2(xr + 72.0, 20.0, 44, 28), 2 if sens > 0 else -2)
+			if v == "B": marquer(D.rect(hero, Rect2(0, 0, 6, hero.size.y / d), Charte.GAIN if sens > 0 else Charte.PERTE))
+			pilule(hero, xr + 124.0, 34.0, sens, idx, 34.0, 21)
+			await settle(3)
+			await capture("pastille-v2-%s-fiche%s-%s" % [v, etat[0], nom_taille])
+	nettoyer(app)
+	app._navigate("Effectif")
+	await settle(10)
+
+func lien_joueur(parent: Control, r: Rect2, id: String) -> void:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = ""
+	b.set_meta("pc_greffe", true)
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	parent.add_child(b)
+	b.position = r.position * C.density
+	b.size = r.size * C.density
+	b.pressed.connect(func(): app.selected_player = id; app.navigation_controller.open_entity({"kind": "player", "id": id, "section": ""}))
+	if lien_essai == null: lien_essai = b
+
+func bureau_v2(nom_taille: String) -> void:
+	for v: String in ["A", "B"]:
+		for n: int in [0, 1, 2, 3]:
+			bouge = tous_bouge.slice(0, n)
+			var card := await bureau()
+			var page := card.get_parent() as Control
+			var ribbon_h := card.size.y / C.density
+			lien_essai = null
+			if n > 0:
+				if v == "A": bouge_A(card, page, ribbon_h)
+				else: bouge_B(card, ribbon_h)
+			await settle(3)
+			await capture("bouge-v2-%s-n%d-%s" % [v, n, nom_taille])
+			if n == 3:
+				await capture("bouge-v2-%s-%s" % [v, nom_taille])
+				if nom_taille == "1080" and lien_essai != null:
+					lien_essai.pressed.emit()
+					await settle(20)
+					print("PC clic entrée -> route ", app.route, " joueur ", app.selected_player)
+					app._navigate("Bureau")
+					await settle(6)
+	bouge = tous_bouge
+
 func run() -> void:
 	var etapes := OS.get_environment("CD_PC_ETAPES")
 	if etapes.is_empty(): etapes = "pastille,bureau"
@@ -383,12 +558,17 @@ func run() -> void:
 	await Flow.settle_club_meetings(app, self, func(a, b): pass)
 	if is_instance_valid(app.coach): app.coach.close()
 	preparer_bouge()
+	tous_bouge = bouge
 	for nom: String in ["1080", "1440", "720"]:
 		root.size = TAILLES[nom]
 		await settle(12)
 		if etapes.contains("pastille"):
 			await effectif_pastilles(nom)
 			await fiche_pastilles(nom)
+		if etapes.contains("v2"):
+			await effectif_v2(nom)
+			await fiche_v2(nom)
+			await bureau_v2(nom)
 		if etapes.contains("bureau"):
 			await bureau_captures(nom)
 	app.bridge.stop()
