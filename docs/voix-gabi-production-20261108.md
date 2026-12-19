@@ -30,4 +30,4 @@ Preuves locales : plan74textes, `production.json`, arrêt durable, QC et transcr
 
 **Lèvres** : `scripts/gabi-lip-sync-r1.py` régénère `lip-sync.json` d'après le son seul (ouverture, arrondi, étirement, fermeture dans les brèves pauses), sans alignement phonétique.
 
-**Voix du guide de carrière activée (19/12/2026)** : `main_demarrage.gd` appelle `coach.setup(m, true)`. Vérifié sur la vraie scène : 74 bulles enregistrées, parole lancée, lèvres animées (pilote audio factice, aucune écoute réelle). La parole reste lancée sur demande (réécoute), jamais à l'ouverture.
+**Le son du guide de carrière reste coupé** : `main_demarrage.gd` appelle `coach.setup(m, false)` ; les clips sont vérifiés par la suite `godot-guide-voice`, mais ne sortent pas dans le jeu tant que ce paramètre reste à `false`.
