@@ -60,6 +60,7 @@ func run() -> void:
 		await taille(t)
 		# Plus large victoire : le bouton mène à Club › Histoire.
 		await ouvrir_courrier(str(histoire.id))
+		check(found("InboxSouvenir") != null, cle + " : carte-photo « Il y a un an » affichée")
 		var bouton := found("InboxClubMailOpen") as Button
 		check(bouton != null and bouton.is_visible_in_tree() and not bouton.disabled, cle + " : bouton du courrier de victoire")
 		if bouton == null: continue
