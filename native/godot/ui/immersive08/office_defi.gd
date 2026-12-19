@@ -49,7 +49,7 @@ static func ligne_tenu_h() -> float:
 static func defi_h(model: Dictionary = {}) -> float:
 	var l := lignes(model)
 	var plein := 0.0 if l.is_empty() or l.tenu.is_empty() else ligne_tenu_h()
-	return atteinte(maxf(100.0, lh(40, 800) + lh(19, 800) + 26.0)) + plein
+	return atteinte(maxf(100.0, lh(36, 800) + lh(19, 800) + 26.0)) + plein
 
 static func _pilule_etat(card: Control, droite: float, cy: float, etat: String) -> float:
 	var mot := mot_etat(etat).to_upper()
@@ -82,7 +82,6 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 	_ligne(card, Rect2(0, 0, w, r0.size.y), func(): app._navigate("Club"), "OfficeDefiOuvrir", "")
 	if not l.tenu.is_empty(): _ligne_tenue(card, w, ligne_tenu_h(), l.tenu)
 	var etat := str(d.get("etat", "en-cours"))
-	var etapes: Array = d.get("etapes", []) if d.get("etapes") is Array else []
 	var avance: Dictionary = d.get("progres", {}) if d.get("progres") is Dictionary else {}
 	var x := 28.0
 	var droite := w - 24.0
@@ -93,20 +92,22 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 	var h1 := lh(31)
 	var h2 := lh(19, 800)
 	var haut := cy - (h1 + h2) / 2.0 - 2.0
-	var fait := int(avance.get("fait", 0))
-	var sur := int(avance.get("sur", 0))
-	var restant := 0
-	for e in etapes:
-		if str(e) in ["prochain", "avenir"]: restant += 1
-	var tuiles := [["OBJECTIF", str(sur), Charte.IVOIRE], ["ACTUEL", str(fait), Charte.GAIN if etat != "manque" else Charte.PERTE], ["MATCHS", str(restant), Charte.IVOIRE]]
-	var tw := lw("MATCHS", 19, 800) + 36.0
+	# Tuiles propres à chaque genre, déjà formatées par le moteur : objectif, actuel (vert quand l'objectif tient), puis matchs ou semaines restants.
+	var tuiles: Array = d.get("tuiles", []) if d.get("tuiles") is Array else []
 	var th := r.size.y - 24.0
+	var taille_v := 36
 	for k in range(tuiles.size() - 1, -1, -1):
+		var tuile: Dictionary = tuiles[k]
+		var valeur := str(tuile.get("v", ""))
+		var etiquette := str(tuile.get("l", ""))
+		var teinte: Color = Charte.IVOIRE
+		if k == 1: teinte = Charte.PERTE if etat == "manque" else (Charte.GAIN if bool(tuile.get("ok", false)) else Charte.IVOIRE)
+		var tw := maxf(lw(etiquette, 19, 800), lw(valeur, taille_v, 800)) + 36.0
 		var tx := droite - tw
 		var fond := D.rect(card, Rect2(tx, decal_y + 12.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
 		fond.name = "OfficeDefiTuile%d" % k
-		_t(card, tx + tw / 2.0, decal_y + 12.0 + 6.0 + asc(40, 800), str(tuiles[k][1]), 40, tuiles[k][2], 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
-		_t(card, tx + tw / 2.0, decal_y + 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, str(tuiles[k][0]), 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, tx + tw / 2.0, decal_y + 12.0 + 6.0 + asc(taille_v, 800), valeur, taille_v, teinte, 800, tw, HORIZONTAL_ALIGNMENT_CENTER).name = "OfficeDefiValeur%d" % k
+		_t(card, tx + tw / 2.0, decal_y + 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, etiquette, 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
 		droite = tx - 10.0
 	droite -= 10.0
 	var largeur_t := maxf(60.0, droite - x)

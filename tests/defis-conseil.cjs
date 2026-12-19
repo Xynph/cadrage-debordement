@@ -158,7 +158,7 @@ test('Suivi et coche : progrès lisibles, tenu dès la cible atteinte, confiance
     assert.equal(etat(jeu).actifs.length, 0, 'une semaine de pause');
     semaine(jeu, fin + 2); observe(jeu);
     const n = etat(jeu).actifs.length;
-    assert.ok(n >= 1 && n <= 2, n + ' défi(s)');
+    assert.ok(n <= 1, n + ' défi(s)');
     assert.ok(etat(jeu).actifs.every(x => x.genre !== 'redressement'), 'plus de série de défaites');
     assert.ok(w < fin);
   } finally { jeu.fermer(); }
@@ -183,7 +183,7 @@ test('Manqué : clos dès que la cible n’est plus atteignable, confiance −2 
   } finally { jeu.fermer(); }
 });
 
-test('Situation ordinaire : défi de classement et défi « jeunes » (deux au plus), jeunes comptés par leurs matchs joués', { timeout: 600000 }, () => {
+test('Situation ordinaire : un seul défi à la fois (« jeunes » avant le classement), jeunes comptés par leurs matchs joués', { timeout: 600000 }, () => {
   const jeu = carriere();
   try {
     // Deux jeunes de 21 ans ou moins, valides et sans match récent.
@@ -192,31 +192,30 @@ test('Situation ordinaire : défi de classement et défi « jeunes » (deux au p
     miSaison(jeu, [true, true, false, true]);
     observe(jeu);
     const st = etat(jeu);
-    assert.deepEqual(st.actifs.map(d => d.genre), ['classement', 'jeunes']);
-    const [cl, je] = st.actifs;
-    assert.match(cl.titre, /^(Rester \d+(er|e) ou mieux|Gagner une place : \d+e ou mieux)$/);
-    assert.equal(je.titre, 'Faire jouer 2 joueurs de 21 ans ou moins');
-    assert.equal(vue(jeu).actif[1].progres.texte, '0 jeune sur 2 aligné');
+    assert.deepEqual(st.actifs.map(d => d.genre), ['jeunes'], 'un seul défi actif, jamais deux');
+    assert.equal(st.actifs[0].titre, 'Faire jouer 2 joueurs de 21 ans ou moins');
+    assert.equal(vue(jeu).actif.length, 1);
+    assert.equal(vue(jeu).actif[0].progres.texte, '0 jeune sur 2 aligné');
     // Deux jeunes alignés dans la fenêtre (fiches de match) : défi tenu sans attendre l'échéance.
     vm(jeu, `(()=>{const S_=S,ids=S.clubs[S.club].players.filter(p=>p.age<=21).slice(0,2).map(p=>p.id);S.matchNotes=S.matchNotes||{version:2,saison:S.season,joueurs:{},detail:{},passees:{},confiance:{},semaine:null,recompenses:[],dernier:null,reg:{},regJ:{},equipes:{},saisons:[]};
       S.matchNotes.saison=S.season;for(const id of ids)(S.matchNotes.detail[id]=S.matchNotes.detail[id]||[]).push([S.worldMode.week,0,'elite',60,60,0,5,20,0]);})()`);
     observe(jeu);
     const apres = etat(jeu);
-    assert.deepEqual(apres.actifs.map(d => d.genre), ['classement']);
+    assert.deepEqual(apres.actifs.map(d => d.genre), []);
     assert.equal(apres.clos[0].genre, 'jeunes');
     assert.equal(apres.clos[0].etat, 'tenu');
     assert.equal(apres.clos[0].progres.texte, '2 jeunes sur 2 alignés');
   } finally { jeu.fermer(); }
 });
 
-test('Validation : état optionnel, deux défis au plus, durée de 6 semaines au plus, bilan cohérent', { timeout: 600000 }, () => {
+test('Validation : état optionnel, un seul défi à la fois, durée de 6 semaines au plus, bilan cohérent', { timeout: 600000 }, () => {
   const jeu = carriere();
   try {
     redressement(jeu);
     const v = cas => vm(jeu, `(()=>{const st=JSON.parse(JSON.stringify(S.defisConseil));${cas};try{nativeSystems.domain('defisConseil').validate({defisConseil:st});return 'ok';}catch(e){return e.message;}})()`);
     assert.equal(v(''), 'ok');
     assert.equal(vm(jeu, "nativeSystems.domain('defisConseil').validate({})"), true, 'absent : carrière d’avant');
-    assert.match(v("st.actifs.push({...st.actifs[0],id:'defi-8'},{...st.actifs[0],id:'defi-9'})"), /état invalide/);
+    assert.match(v("st.actifs.push({...st.actifs[0],id:'defi-8'})"), /état invalide/);
     assert.match(v('st.actifs[0].echeance=st.actifs[0].debut+7'), /défi invalide/);
     assert.match(v('st.actifs[0].genre="serie"'), /défi invalide/);
     assert.match(v('st.saisons[S.season].tenus=5'), /bilan de saison invalide/);

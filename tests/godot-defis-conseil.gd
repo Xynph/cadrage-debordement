@@ -50,21 +50,21 @@ func capture(nom: String) -> void:
 	if image != null: image.save_png("%s/%s.png" % [dossier, nom])
 
 
+## Vrais défis produits par le moteur (tests/helpers/defis-conseil-vrais.cjs), un par genre : { genre: entrée du projet, … }.
+var vrais: Dictionary = {}
+
+## Pose un défi réel : « en-cours:<genre> » (un des six genres), « tenu » (un redressement tenu puis le classement proposé) ou « plein ».
 func poser_defi(etat: String) -> void:
-	var f: Dictionary = app.model.frise
-	var n := 0
-	for j: Dictionary in f.journees:
-		if str(j.etat) == "prochain": n = int(j.n)
-	var etapes := ["V", "D", "prochain", "avenir"]
-	var fait := 1
-	if etat == "tenu": etapes = ["V", "V", "N", "V"]; fait = 3
-	if etat == "manque": etapes = ["D", "D", "V", "D"]; fait = 1
 	var vie: Dictionary = app.model.get("clubLife", {})
-	if etat == "plein":
-		vie["defisConseil"] = {"actif": [{"id": "demo2", "genre": "classement", "titre": "Gagner une place : 6e ou mieux", "debut": 15, "echeance": 20, "journeeDebut": 0, "journeeFin": 0, "etat": "en-cours", "progres": {"fait": 0, "sur": 1, "texte": "7e aujourd'hui"}}], "clos": [{"id": "demo", "genre": "victoires", "titre": "3 victoires sur 4 matchs", "debut": 10, "echeance": 15, "etat": "tenu", "progres": {"fait": 3, "sur": 3, "texte": "3 sur 3"}}], "saison": {"proposes": 2, "tenus": 1, "manques": 0}}
-		app.model["clubLife"] = vie
-		return
-	vie["defisConseil"] = {"actif": [{"id": "demo", "genre": "victoires", "titre": "3 victoires sur 4 matchs", "debut": 10, "echeance": 15, "journeeDebut": n - 2, "journeeFin": n + 1, "etat": etat, "etapes": etapes, "progres": {"fait": fait, "sur": 3, "texte": "%d sur 3" % fait}}], "clos": [], "saison": {"proposes": 1, "tenus": 0, "manques": 0}}
+	var saison := {"proposes": 2, "tenus": 1, "manques": 0}
+	if etat.begins_with("en-cours:"):
+		vie["defisConseil"] = {"actif": [vrais[etat.get_slice(":", 1)]], "clos": [], "saison": {"proposes": 1, "tenus": 0, "manques": 0}}
+	else:
+		var tenu: Dictionary = (vrais["redressement"] as Dictionary).duplicate(true)
+		tenu["etat"] = "tenu"
+		tenu.erase("tuiles")
+		tenu["echeance"] = int((vrais["classement"] as Dictionary).get("debut", 0)) - 1
+		vie["defisConseil"] = {"actif": [vrais["classement"]], "clos": [tenu], "saison": saison}
 	app.model["clubLife"] = vie
 
 func verifier(nom: String, racine: Control) -> void:
@@ -100,28 +100,39 @@ func run() -> void:
 	if not lu is Dictionary:
 		quit(1)
 		return
+	var lu_vrais: Variant = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_DEFI_VRAIS")))
+	check(lu_vrais is Dictionary and (lu_vrais as Dictionary).size() == 6, "Six vrais défis du moteur lus")
+	if not lu_vrais is Dictionary:
+		quit(1)
+		return
+	vrais = lu_vrais
 	app.model = lu
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
-	for etat: String in ["en-cours", "tenu", "plein", "manque", "vide"]:
+	for etat: String in ["en-cours:redressement", "en-cours:derby", "en-cours:infirmerie", "en-cours:tresorerie", "en-cours:jeunes", "en-cours:classement", "tenu", "vide"]:
 		app.model = (lu as Dictionary).duplicate(true)
 		if etat != "vide": poser_defi(etat)
 		else: app.model.clubLife["defisConseil"] = {"actif": [], "clos": [], "saison": {"proposes": 0, "tenus": 0, "manques": 0}}
 		for taille: Vector2i in TAILLES:
 			root.size = taille
 			await settle()
-			var nom := "%s-%dx%d" % [etat, taille.x, taille.y]
+			var nom := "%s-%dx%d" % [etat.replace(":", "-"), taille.x, taille.y]
 			await bureau()
 			print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null)
 			check((app.find_child("OfficeDefi", true, false) != null) == (etat != "vide"), "%s : carte du défi présente sauf sans défi" % nom)
 			verifier(nom, app.body_scroll)
+			if etat.begins_with("en-cours:"):
+				for k in 3:
+					var val := app.find_child("OfficeDefiValeur%d" % k, true, false) as Label
+					check(val != null and not val.text.is_empty(), "%s : tuile %d renseignée" % [nom, k])
+					if val != null: check(val.size.x >= val.get_theme_font("font").get_string_size(val.text, HORIZONTAL_ALIGNMENT_LEFT, -1, val.get_theme_font_size("font_size")).x - 1.0, "%s : tuile %d « %s » entière" % [nom, k, val.text])
 			await capture(nom)
-			if etat != "vide" and etat != "plein":
+			if etat != "vide" and etat != "tenu":
 				app.management_ui.erase("club_page")
 				app.management_ui["immersive08_club_tab"] = "overview"
 				app._navigate("Club")
 				await settle()
-				await capture("conseil-%s-%dx%d" % [etat, taille.x, taille.y])
+				await capture("conseil-%s-%dx%d" % [etat.replace(":", "-"), taille.x, taille.y])
 	print("DEFI CONSEIL : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	app.queue_free()
