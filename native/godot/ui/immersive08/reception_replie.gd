@@ -93,11 +93,17 @@ static func _pile(cle: String, savoir: Array, state: Dictionary, ouvertes: Dicti
 static func onglets(filters: Array, counts: Dictionary) -> Array:
 	if _variante() != "B": return filters
 	var result: Array = []
+	var a_savoir: Array = []
 	for filter: Array in filters:
 		if filter[1] == "InboxActivity_todo": continue
+		if filter[1] == "InboxActivity_info":
+			filter[0] = "À savoir %d" % int(counts.info)
+			a_savoir = filter
+			continue
 		if filter[1] == "InboxFolder0": filter[0] = "À décider %d" % (int(counts.todo) + int(counts.waiting))
-		if filter[1] == "InboxActivity_info": filter[0] = "À savoir %d" % int(counts.info)
 		result.append(filter)
+	# « À savoir » juste après « À décider » : les deux onglets se lisent ensemble ; la pastille « Non lus » vient après.
+	if not a_savoir.is_empty(): result.insert(1, a_savoir)
 	return result
 
 ## La ligne-groupe (A) : « ▸ Médical 5 », icône et teinte de la catégorie, non lus à droite ; un clic ouvre ou referme.
@@ -114,7 +120,7 @@ static func ligne(rows: Control, app: Control, state: Dictionary, element: Dicti
 	bouton.name = id
 	bouton.set_meta("pile_cle", cle)
 	bouton.set_meta("pile_nombre", nombre)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	bouton.add_theme_font_size_override("font_size", maxi(13, C.px(22)))
 	bouton.custom_minimum_size.y = C.px(46)
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	bouton.add_theme_stylebox_override("normal", C.box(Color(C.PANEL, 0), Color(C.LINE, .35), 0, 22))
@@ -127,7 +133,7 @@ static func ligne(rows: Control, app: Control, state: Dictionary, element: Dicti
 	barre.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	barre.offset_right = C.px(4)
 	if int(element.non_lus) > 0:
-		var pastille := C.label("%d non lus" % int(element.non_lus), 15, C.MUTED, true, 600)
+		var pastille := C.label("%d non lus" % int(element.non_lus), 23, C.MUTED, true, 600)
 		pastille.name = "InboxInfosPileUnread"
 		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pastille.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

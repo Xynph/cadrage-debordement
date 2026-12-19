@@ -143,10 +143,10 @@ func replis() -> void:
 	var premiere_info := ordre.find_custom(func(id: String): return id in ids_savoir)
 	check(premiere_info > 0 and not ordre.slice(0, premiere_info).any(func(id: String): return id in ids_savoir), "C : décisions d'abord, informations ensuite")
 	await capture("C-plein")
-	if defilement != null:
-		var liste := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
-		if liste != null: liste.scroll_vertical = 100000
-		await capture("C-plein-fin")
+	var liste := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
+	if liste != null:
+		liste.scroll_vertical = 100000
+		await capture("C-plein-defile")
 	check(reception()._state(app).marks == lus_avant, "Rien n'est marqué lu")
 	check(messages().size() == tous.size(), "Rien n'est supprimé")
 	# États normal et vide, pour chaque variante.
