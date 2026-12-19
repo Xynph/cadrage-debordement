@@ -982,7 +982,7 @@ func _systems_reception() -> void:
 func _settle_mandatory_actions() -> bool:
 	for count in 20:
 		var actions: Array = ActionObligatoire.en_attente(app.model)
-		if actions.is_empty() or str(actions[0].type) not in ["doublon", "imprevu", "dernier_jour"]: return true
+		if actions.is_empty() or str(actions[0].type) not in ["doublon", "imprevu", "dilemme", "dernier_jour"]: return true
 		var action: Dictionary = actions[0]
 		var prior_route: String = app.route
 		_check(ActionObligatoire.ouvrir(app, app.model), "The mandatory action opens: " + str(action.type))
@@ -995,6 +995,11 @@ func _settle_mandatory_actions() -> bool:
 			var choices: Array = window.find_children("ImprevuFenetreChoix_*", "Button", true, false) if window != null else []
 			_check(not choices.is_empty(), "The incident window offers its choices")
 			if not choices.is_empty(): pressed = _press_named(str(choices[0].name), window)
+		elif str(action.type) == "dilemme":
+			var fenetre: Node = app.get_node_or_null("DilemmeFenetre")
+			var options: Array = fenetre.find_children("DilemmeFenetreChoix_*", "Button", true, false) if fenetre != null else []
+			_check(not options.is_empty(), "The dilemma window offers its choices")
+			if not options.is_empty(): pressed = _press_named(str(options[0].name), fenetre)
 		else:
 			pressed = _press_named("InboxClubMailReply_laisser")
 		if not pressed: return false

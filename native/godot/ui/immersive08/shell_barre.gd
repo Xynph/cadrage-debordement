@@ -470,6 +470,7 @@ static func sync_continue(app: Control) -> void:
 	var rouge := not actions.is_empty()
 	# Imprévu en attente : sa fenêtre s'ouvre d'elle-même (avance, chargement, retour du moteur).
 	if rouge and str(actions[0].get("type", "")) == "imprevu": load("res://ui/imprevu_fenetre.gd").ouvrir.call_deferred(app)
+	if rouge and str(actions[0].get("type", "")) == "dilemme": load("res://ui/dilemme_fenetre.gd").ouvrir.call_deferred(app)
 	# TRAITEMENT pendant l'avance, MESSAGES quand des courriers de l'avance restent à lire (ui/barre_temps.gd) ; le rouge prime.
 	var etat: String = Temps.etat(app, rouge)
 	# Le courrier non lu se lit avant l'action obligatoire : le bouton dit ce que fait l'appui.

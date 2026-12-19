@@ -17,7 +17,7 @@ extends RefCounted
 ## Dernier jour des transferts (08/12/2026) : son courrier attend une réponse (« Voir le dernier jour » ou « Laisser filer »).
 ## Courrier à trancher le jour même (ui/regle_courrier.gd, 10/12/2026) : courrier du club qui exige une réponse, et
 ## changement de date d'une rencontre.
-const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "doublon", "dernier_jour", "courrier"]
+const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "dilemme", "doublon", "dernier_jour", "courrier"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -69,6 +69,10 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 		"imprevu":
 			var imprevu: Dictionary = load("res://ui/imprevu_fenetre.gd").attente(model)
 			if not imprevu.is_empty(): return [{"type": type, "id": str(imprevu.get("id", "")), "ouvrir": "imprevu"}]
+		# Dilemme de gestion (dilemmes-carriere.cjs) : choix à faire ; pendant la marge de revirement plus rien n'oblige.
+		"dilemme":
+			var dilemme: Dictionary = load("res://ui/dilemme_fenetre.gd").attente(model)
+			if load("res://ui/dilemme_fenetre.gd").obligatoire(model): return [{"type": type, "id": str(dilemme.get("id", "")), "ouvrir": "dilemme"}]
 		# Semaine de doublon (semaine-doublon.cjs, `arret`) : un titulaire manque au départ, ou un international rentre blessé.
 		"doublon":
 			var arret: Variant = load("res://ui/immersive08/doublon_page.gd").donnees(model).get("arret")
@@ -125,6 +129,8 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		if deja_feuille: load("res://ui/signe_decision.gd").signaler_plus_tard(app, _premiere_case_vide(model))
 	elif str(action.ouvrir) == "imprevu":
 		load("res://ui/imprevu_fenetre.gd").ouvrir(app)
+	elif str(action.ouvrir) == "dilemme":
+		load("res://ui/dilemme_fenetre.gd").ouvrir(app)
 	elif str(action.ouvrir) == "doublon":
 		var retour := str(action.id) == "doublon/retour"
 		var deja_doublon: bool = app.route == "Doublon"

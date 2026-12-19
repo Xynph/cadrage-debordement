@@ -94,6 +94,18 @@ static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -
 			# Aucune bulle au survol (décision de Léo) : le nom accessible suffit.
 			_ligne(card, Rect2(droite - largeur, 0, largeur, r.size.y), func(): app._navigate("Réception"), "OfficePrecedemmentOuvrir", libelle).tooltip_text = ""
 			droite -= largeur + 20.0
+	# Dilemme en marge de revirement : la fenêtre se rouvre d'ici (rien n'oblige à y rester).
+	var dilemme: Dictionary = load("res://ui/dilemme_fenetre.gd").attente(app.model)
+	if not dilemme.is_empty() and str(dilemme.get("etat", "")) == "grace":
+		var texte_d := "Marge · " + str(dilemme.get("titre", "")) + " →"
+		var largeur_d := lw(texte_d, 20, 800) + 28.0
+		var h_d := lh(20) + 10.0
+		if x + largeur_d + 200.0 < droite:
+			var fond_d := D.rect(card, Rect2(droite - largeur_d, cy - h_d / 2.0, largeur_d, h_d), Charte.VOILE_DORE, 999)
+			fond_d.name = "OfficeDilemme"
+			_t(card, droite - largeur_d / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - decal(20), texte_d, 20, Charte.DORE, 800, largeur_d - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
+			_ligne(card, Rect2(droite - largeur_d, 0, largeur_d, r.size.y), func(): load("res://ui/dilemme_fenetre.gd").ouvrir(app), "OfficeDilemmeOuvrir", texte_d).tooltip_text = ""
+			droite -= largeur_d + 20.0
 	var dernier: Variant = p.get("dernier")
 	if dernier is Dictionary and not dernier.is_empty():
 		var etat := str(dernier.get("issue", ""))

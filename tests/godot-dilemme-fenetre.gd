@@ -1,9 +1,10 @@
 extends SceneTree
-## Fenêtre de dilemme (ui/dilemme_fenetre.gd, trois variantes A/B/C) dans le vrai jeu, worker réel, carrière reprise avec un
+## Fenêtre de dilemme (ui/dilemme_fenetre.gd, variante A retenue par Léo le 19/12) dans le vrai jeu, worker réel, carrière reprise avec un
 ## dilemme ouvert (tests/helpers/dilemme-en-attente.cjs). États : normal (dilemme ouvert), plein (marge de revirement et
 ## cinq décisions de la saison), vide (aucun). Tailles 1280×720, 1920×1080, 2560×1440 : tout tient, rien de coupé, aucun défilement.
 ## CD_DILEMME_CAPTURES=<dossier> : captures <variante>-<état>-<largeur>.png (rendu fenêtré requis).
 const Fenetre = preload("res://ui/dilemme_fenetre.gd")
+const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 
 var app: Control
 var checks := 0
@@ -45,6 +46,11 @@ func etat_modele(nom: String, reel: Dictionary) -> void:
 	for i in range(d.ouvert.acteurs.size() if d.ouvert != null else 0):
 		d.ouvert.acteurs[i].id = "visage-test-%d" % i
 		d.ouvert.acteurs[i].portraitIndex = visages[i % 2]
+	if nom == "long" and d.ouvert != null:
+		d.ouvert.acteurs[0].name = "Bartholomew FITZGERALD-MONTAGUE-SMYTHE"
+		d.ouvert.acteurs[0].pos = "Troisième ligne aile"
+		d.ouvert.titre = "Le prodige est courtisé par un club étranger très riche"
+		d.ouvert.options[0].libelle = "Prime de fidélité exceptionnelle avec réengagement"
 	if nom == "plein":
 		var o: Dictionary = d.ouvert
 		o.etat = "grace"
@@ -101,41 +107,91 @@ func run() -> void:
 		app.coach.disable()
 		app.coach.visible = false
 		await settle(4)
-	var variantes: Array = Array(OS.get_environment("CD_DILEMME_VARIANTES").split(",")) if not OS.get_environment("CD_DILEMME_VARIANTES").is_empty() else ["A", "B", "C"]
-	for v: String in variantes:
-		for etat: String in ["normal", "plein"]:
-			etat_modele(etat, reel)
-			var f := Fenetre.ouvert(app)
-			if f != null:
-				app.remove_child(f)
-				f.queue_free()
-				await settle(2)
-			Fenetre.ouvrir(app, v, true)
-			await settle(4)
-			for taille in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
-				await mesurer(taille, "%s %s %d" % [v, etat, taille.x])
-				await capture("%s-%s-%d" % [v, etat, taille.x])
-	# Un clic décide : option sans marge du dilemme réel.
-	app.model.clubLife.dilemmes = reel
-	var f2 := Fenetre.ouvert(app)
-	if f2 != null:
-		app.remove_child(f2)
-		f2.queue_free()
-		await settle(2)
-	Fenetre.ouvrir(app, "A")
+	await parcours(reel)
+	await captures(reel)
+	finish()
+
+## Vraie carrière jouée : le dilemme attend, Continuer devient « action à faire », un clic décide, la marge se rouvre
+## depuis le Bureau, un autre clic revient en arrière, puis les jours passent et la suite arrive.
+func parcours(reel: Dictionary) -> void:
+	var actions := ActionObligatoire.en_attente(app.model)
+	check(not actions.is_empty() and str(actions[0].type) == "dilemme", "Continuer attend le dilemme (action à faire)")
+	check(ActionObligatoire.ouvrir(app, app.model), "L'action à faire ouvre la fenêtre du dilemme")
+	await settle(6)
+	check(Fenetre.ouvert(app) != null, "Fenêtre du dilemme ouverte")
+	var o: Dictionary = Fenetre.attente(app.model)
+	var avec_marge: Array = []
+	for opt: Dictionary in o.options:
+		if int(opt.get("marge", 0)) > 0: avec_marge.append(opt)
+	check(avec_marge.size() >= 2, "Au moins deux options avec marge de revirement (%d)" % avec_marge.size())
+	if avec_marge.size() < 2: return
+	await cliquer(str(avec_marge[0].id))
+	var apres: Dictionary = Fenetre.attente(app.model)
+	check(str(apres.get("etat", "")) == "grace", "Marge de revirement ouverte après le clic")
+	check(Fenetre.ouvert(app) != null, "La fenêtre reste ouverte pendant la marge")
+	check(ActionObligatoire.en_attente(app.model).filter(func(x): return str(x.type) == "dilemme").is_empty(), "Plus d'action à faire pendant la marge")
+	# Esc ferme, le Bureau propose de rouvrir.
+	var echap := InputEventKey.new()
+	echap.keycode = KEY_ESCAPE
+	echap.pressed = true
+	Input.parse_input_event(echap)
 	await settle(4)
-	var choix: Array = Fenetre.attente(app.model).options
-	var cible: Dictionary = choix[choix.size() - 1]
-	var bouton := n("DilemmeFenetreChoix_" + str(cible.id)) as Button
-	check(bouton != null and not bouton.disabled, "Choix cliquable")
-	if bouton != null: bouton.pressed.emit()
+	if Fenetre.ouvert(app) != null: Fenetre.ouvert(app).fermer()
+	await settle(4)
+	app._navigate("Bureau")
+	await settle(8)
+	var puce := app.find_child("OfficeDilemmeOuvrir", true, false) as Control
+	check(puce != null, "Le Bureau propose de rouvrir le dilemme")
+	Fenetre.ouvrir(app)
+	await settle(4)
+	await cliquer(str(avec_marge[1].id))
+	check(str(Fenetre.attente(app.model).get("etat", "")) == "grace" and str(Fenetre.attente(app.model).get("choisi", "")) != str(avec_marge[0].id), "Revirement pris en compte")
+	var f := Fenetre.ouvert(app)
+	if f != null: f.fermer()
+	await settle(2)
+	# Les jours passent : la décision s'engage, la suite arrive par courrier.
+	var avant := str(app.model.get("meta", {}).get("calendarToday", ""))
+	for jour in 14:
+		app._command("advance_day", {"fromDate": str(app.model.meta.calendarToday)})
+		var fin := Time.get_ticks_msec() + 90000
+		while app.waiting and Time.get_ticks_msec() < fin: await process_frame
+		await settle(2)
+	var vie: Dictionary = Fenetre.bloc(app.model)
+	var etats: Array = []
+	for s: Dictionary in vie.get("suivi", []): etats.append(str(s.get("etat", "")))
+	check(Fenetre.ouvert(app) == null, "Fenêtre fermée")
+	check("engage" in etats or "clos" in etats, "La décision est engagée après la marge (%s)" % str(etats))
+	var courriers := 0
+	for m: Variant in load("res://ui/club_mail.gd").mails(app.model):
+		if m is Dictionary and str(m.get("type", "")) == "dilemme_suite": courriers += 1
+	# Les suites arrivent à leur date (parfois après plus de deux semaines) : le courrier de suite est vérifié par tests/dilemmes-carriere.cjs.
+	print("courriers de suite après 14 jours : ", courriers, " (depuis ", avant, ")")
+
+func cliquer(id: String) -> void:
+	var bouton := n("DilemmeFenetreChoix_" + id) as Button
+	check(bouton != null and not bouton.disabled, "Choix cliquable " + id)
+	if bouton == null: return
+	bouton.pressed.emit()
 	await settle(2)
 	var fin := Time.get_ticks_msec() + 90000
 	while app.waiting and Time.get_ticks_msec() < fin: await process_frame
 	await settle(8)
 	check(app.bridge.last_response_ok, "Décision acceptée par le moteur · " + app.last_error)
-	check(Fenetre.attente(app.model).is_empty() or str(Fenetre.attente(app.model).get("etat", "")) == "grace", "Le dilemme n'attend plus de choix")
-	finish()
+
+## Captures de la variante retenue : normal et plein, noms longs, 720p / 1080p / 1440p.
+func captures(reel: Dictionary) -> void:
+	for etat: String in ["normal", "plein", "long"]:
+		etat_modele(etat, reel)
+		var f := Fenetre.ouvert(app)
+		if f != null:
+			app.remove_child(f)
+			f.queue_free()
+			await settle(2)
+		Fenetre.ouvrir(app)
+		await settle(4)
+		for taille in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+			await mesurer(taille, "%s %d" % [etat, taille.x])
+			await capture("A-%s-%d" % [etat, taille.x])
 
 var fini := false
 func finish() -> void:
