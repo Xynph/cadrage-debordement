@@ -82,6 +82,13 @@ func _enjeu_duel(next: Dictionary, nous: int) -> Control:
 			var pts := texte("%d pts" % int(c.points), 15, Charte.IVOIRE_2, false, 600)
 			pts.add_theme_font_override("font", C.BODY)
 			chiffres = [rang, pts]
+			if side == nous and duel is Dictionary:
+				var ecart := int(duel.ecart)
+				var mot_e := "= 0" if ecart == 0 else ("▲ +%d" % ecart if ecart > 0 else "▼ −%d" % -ecart)
+				var e_l := texte(mot_e, 17, Charte.GAIN if ecart > 0 else Charte.PERTE if ecart < 0 else Charte.IVOIRE, false, 700)
+				e_l.name = "MatchEnjeuEcart"
+				e_l.add_theme_font_override("font", C.BODY)
+				chiffres.append(e_l)
 		var nom := texte(G.club_name(clubs[side]), 16, Charte.IVOIRE, false, 700)
 		nom.add_theme_font_override("font", C.BODY)
 		var elements: Array[Control] = [crest, nom]
@@ -96,13 +103,6 @@ func _enjeu_duel(next: Dictionary, nous: int) -> Control:
 			milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			milieu.alignment = BoxContainer.ALIGNMENT_CENTER
 			milieu.add_theme_constant_override("separation", M(4))
-			if duel is Dictionary:
-				var ecart := int(duel.ecart)
-				var mot := "= ÉGALITÉ" if ecart == 0 else ("▲ %d PTS D'AVANCE" % ecart if ecart > 0 else "▼ %d PTS DE RETARD" % -ecart)
-				var e_l := texte(mot, 15, Charte.GAIN if ecart > 0 else Charte.PERTE if ecart < 0 else Charte.IVOIRE, false, 700)
-				e_l.add_theme_font_override("font", C.BODY)
-				e_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				milieu.add_child(e_l)
 			milieu.add_child(_enjeu_pastilles("MatchEnjeu", 14))
 			ligne.add_child(milieu)
 	var lien := Button.new()
@@ -141,19 +141,19 @@ func _enjeu_jauge() -> Control:
 		cran.add_theme_constant_override("separation", M(2))
 		var seg := Panel.new()
 		seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		seg.custom_minimum_size = Vector2(M(84), M(8))
+		seg.custom_minimum_size = Vector2(M(96), M(10))
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Charte.IVOIRE if i < niveau else Charte.PANNEAU_3
+		sb.bg_color = [Charte.REPOS, Charte.INTENSIF, Charte.PERTE][niveau - 1] if i < niveau else Charte.PANNEAU_3
 		sb.set_corner_radius_all(M(4))
 		seg.add_theme_stylebox_override("panel", sb)
 		cran.add_child(seg)
-		var m := texte(mots[i], 12, Charte.IVOIRE if i == niveau - 1 else Charte.IVOIRE_2, false, 700 if i == niveau - 1 else 500)
+		var m := texte(mots[i], 17, Charte.IVOIRE if i == niveau - 1 else Charte.IVOIRE_2, false, 700 if i == niveau - 1 else 500)
 		m.add_theme_font_override("font", C.BODY)
 		m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cran.add_child(m)
 		barre.add_child(cran)
 	colonne.add_child(barre)
-	colonne.add_child(_enjeu_pastilles("MatchEnjeuPastilles", 13))
+	colonne.add_child(_enjeu_pastilles("MatchEnjeuPastilles", 16))
 	var fond := PanelContainer.new()
 	fond.name = "MatchEnjeu"
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
