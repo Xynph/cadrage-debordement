@@ -17,7 +17,6 @@ const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
 const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 const Frise = preload("res://ui/immersive08/office_frise.gd")
-const Defi = preload("res://ui/immersive08/office_defi.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
