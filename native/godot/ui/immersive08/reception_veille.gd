@@ -3,7 +3,6 @@ extends RefCounted
 ## Gabi + bandeau du dernier duel (écussons, score, cinq derniers, bilan). Choix de Léo, 19/12/2026.
 ## Données : mails[].vars du moteur (club-mail.cjs `veille_derby`). Rien n'est calculé ni inventé ici.
 ## Écho au tableau des duels (Compétitions › Rivalités) : `echo`, pastille « Demain » à la place de la date.
-extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
