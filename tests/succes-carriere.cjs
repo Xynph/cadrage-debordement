@@ -123,3 +123,11 @@ test('accord du nombre dans le fait d\'un succès non obtenu', () => {
   const cinq = l.find(x => x.id === 'cinq_formes');
   assert.match(cinq.fait, /^0 \/ 5 joueurs formés$/);
 });
+
+test('« Sur le podium » : seulement la première division (ni champ, ni nationale, ni accession)', () => {
+  const faux = (st) => { const s = neuf(); s.season = 3; s.worldMode.yearbook = [{ season: 1, champions: {}, standings: st }]; return par(api.liste(s), 'podium').obtenu; };
+  assert.equal(faux({ champ: [1, 2, 7] }), false);
+  assert.equal(faux({ nationale: [1, 7, 3] }), false);
+  assert.equal(faux({ accession: [7, 1, 2] }), false);
+  assert.equal(faux({ prem: [1, 2, 7] }), true);
+});

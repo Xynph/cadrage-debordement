@@ -32,7 +32,7 @@ module.exports=function nativeSuccesCarriereFactory(){
  ];
  const REGLES={
   europe:['champions','challenge'],       // coupes d'Europe (compétitions de l'archive qui ne sont pas des championnats)
-  divisionDeux:['accession','jlo-d2'],    // deuxièmes divisions : un titre y compte, pas un podium de première division
+  divisionDeux:['accession','jlo-d2','champ','nationale'],    // deuxièmes divisions : un titre y compte, pas un podium de première division
   minMatchsSaison:10                      // saison « sans défaite » ou « à trois quarts » : au moins dix matchs
  };
  const SUCCES=[

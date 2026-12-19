@@ -427,8 +427,9 @@ func _carte(zone: Rect2, x: Dictionary, recent: bool) -> void:
 		ico(b, Rect2(96, bas + 6, 22, 22), "check", Charte.VERT_CLAIR)
 		txt(b, Rect2(126, bas, zone.size.x - 140, 34), "Saison " + saison_txt(x.saison), 20, Charte.VERT_CLAIR, 700)
 	else:
-		txt(b, Rect2(96, bas - 6 if not long else bas - 4, dispo, 30), str(x.fait), 19, Charte.IVOIRE_2, 500)
-		_gauge(b, Rect2(96, bas + 34.0, zone.size.x - 120, 9), x)
+		# Texte et jauge à la même hauteur sur toutes les cartes, titre sur une ou deux lignes.
+		txt(b, Rect2(96, 58, dispo, 30), str(x.fait), 19, Charte.IVOIRE_2, 500)
+		_gauge(b, Rect2(96, 96, zone.size.x - 120, 9), x)
 
 func _haut_table() -> float: return 266.0
 
