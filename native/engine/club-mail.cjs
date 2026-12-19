@@ -943,21 +943,21 @@ const MAX_CARTES_DEPART = 60;
       const out = [];
       const ligne = (Array.isArray(s.memoireClub?.saisons) ? s.memoireClub.saisons : []).find(l => l.saison === an && l.club === s.club);
       const g = ligne?.largeVictoire;
-      if (g && proche(g.semaine) && F.name(g.adversaire)) out.push({ prio: 5, key: 'v:' + an, vars: { genre: 'victoire', lien: 'histoire', adversaire: F.name(g.adversaire), score: g.pour + '-' + g.contre } });
+      if (g && proche(g.semaine) && F.name(g.adversaire)) out.push({ prio: 5, key: 'v:' + an, vars: { genre: 'victoire', lien: 'histoire', adversaire: F.name(g.adversaire), score: g.pour + '-' + g.contre, adv: g.adversaire, pour: g.pour, contre: g.contre, saison: an, semaine: g.semaine } });
       for (const e of releve?.debuts || []) {
         const [id, moment, saison, semaine, minute, pour, contre, adv] = e, f = fiche(id);
         if (saison !== an || !proche(semaine) || !f || !MOMENTS_SOUVENIR[moment]) continue;
         const detail = [moment === 3 && minute !== null ? minute + 'e minute' : null, pour + '-' + contre, F.name(adv) ? 'face à ' + F.name(adv) : null].filter(Boolean).join(' · ');
-        out.push({ prio: [0, 1, 4, 6][moment], key: 'd:' + id + ':' + moment, player: id, vars: { genre: 'debut', lien: lien(id), joueur: f[1], moment: MOMENTS_SOUVENIR[moment], detail } });
+        out.push({ prio: [0, 1, 4, 6][moment], key: 'd:' + id + ':' + moment, player: id, vars: { genre: 'debut', lien: lien(id), joueur: f[1], moment: MOMENTS_SOUVENIR[moment], detail, moment_id: moment, minute: minute ?? -1, pour, contre, adv, niveau: e[8] ?? -1, saison: an, semaine } });
       }
       const minutes = new Map();
       for (const [saison, , liste] of releve?.saisons || []) if (saison === an) for (const [id, m] of liste) minutes.set(id, m);
       for (const [saison, sens, id, semaine, , , motif] of releve?.mouvements || []) {
         const f = fiche(id);
         if (saison !== an || !proche(semaine) || !f) continue;
-        if (sens === 1 && motif === 'transfert' && F.byId.has(id)) out.push({ prio: 2, key: 'a:' + id, player: id, vars: { genre: 'arrivee', lien: 'parcours', joueur: f[1] } });
+        if (sens === 1 && motif === 'transfert' && F.byId.has(id)) out.push({ prio: 2, key: 'a:' + id, player: id, vars: { genre: 'arrivee', lien: 'parcours', joueur: f[1], saison: an, semaine } });
         else if (sens === -1 && MOTIFS_DEPART[motif] && !F.byId.has(id) && (minutes.get(id) || 0) >= (t.minutesCadre ?? 600))
-          out.push({ prio: 3, key: 'p:' + id, player: id, vars: { genre: 'depart', lien: 'histoire', joueur: f[1], motif: MOTIFS_DEPART[motif] } });
+          out.push({ prio: 3, key: 'p:' + id, player: id, vars: { genre: 'depart', lien: 'histoire', joueur: f[1], motif: MOTIFS_DEPART[motif], saison: an, semaine } });
       }
       const premier = out.filter(c => !vus.has(c.key) && !st.sent['souvenir:' + c.key]).sort((a, b) => b.prio - a.prio || (a.key < b.key ? -1 : 1))[0];
       return premier ? [{ key: premier.key, ...(premier.player ? { player: premier.player } : {}), vars: premier.vars }] : [];
@@ -1591,6 +1591,7 @@ const MAX_CARTES_DEPART = 60;
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = reponsesDe(m).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps, ...(r.motGabi ? { motGabi: r.motGabi } : {}),
+          ...(m.type === 'souvenir' ? { souvenir: { ...m.vars } } : {}),
           ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
           arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: m.type === 'souvenir' && ['parcours', 'histoire'].includes(m.vars.lien) ? m.vars.lien : t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
