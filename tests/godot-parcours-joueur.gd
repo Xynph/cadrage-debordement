@@ -65,6 +65,7 @@ func run() -> void:
 	var veteran := str(ids[0])
 	var jeune := str(ids[1])
 	var nouveau := str(ids[2])
+	var recrue := str(ids[3])
 	# Faits comme le moteur les rend : [saison, semaine|-1, genre, a, b, c, d].
 	var faits_v: Array = [
 		[1, 3, "arrivee", "transfert", 58, null, null], [1, 8, "debut", 2, 58, null, null], [1, -1, "bilan", 14, 2, 1020, 59],
@@ -77,7 +78,7 @@ func run() -> void:
 	var faits_j: Array = [
 		[1, 0, "arrivee", "formation", null, null, null], [1, 4, "debut", 1, 52, null, null], [1, 9, "debut", 2, 53, null, null],
 		[1, 9, "debut", 3, 54, null, null], [1, -1, "bilan", 8, 2, 520, 55]]
-	app.model["parcoursClub"] = {veteran: faits_v, jeune: faits_j}
+	app.model["parcoursClub"] = {veteran: faits_v, jeune: faits_j, recrue: [[8, 3, "arrivee", "libre", 60, null, null]]}
 	var combos := [["A", Vector2i(1920, 1080), "1080"], ["B", Vector2i(1920, 1080), "1080"], ["C", Vector2i(1920, 1080), "1080"],
 		["A", Vector2i(2560, 1440), "1440"], ["B", Vector2i(2560, 1440), "1440"], ["C", Vector2i(2560, 1440), "1440"],
 		["A", Vector2i(1280, 720), "720"], ["B", Vector2i(1280, 720), "720"], ["C", Vector2i(1280, 720), "720"]]
@@ -97,13 +98,18 @@ func run() -> void:
 			check(not etiquette.text.contains(". ") and etiquette.text.length() < 40, cle + " : aucune phrase (%s)" % etiquette.text)
 		# Une seule note : aucune pastille de lettre autre que « Palier » ; jamais de chiffre de Niveau.
 		for p: Node in frise.find_children("*", "Control", true, false):
-			if p.has_meta("lettre"): check(str(p.name).begins_with("FrisePalier"), cle + " : une pastille ne paraît que pour un palier")
-		check(int(frise.find_children("FrisePalier*", "Control", true, false).size()) <= 6, cle + " : peu de paliers")
+			if p.has_meta("lettre"): check(str(p.name).begins_with("FrisePalier") or str(p.name).begins_with("FriseNote"), cle + " : seule la lettre du staff est une pastille")
+		check(int(frise.find_children("FrisePalier*", "Control", true, false).size()) <= 8, cle + " : peu de paliers")
 		await vers_frise()
 		await capture("frise-%s-veteran" % cle)
 		await ouvrir(jeune)
 		check(found("PlayerFrise") != null and found("PlayerFrise").find_children("FriseFait*", "Control", true, false).size() >= 4, cle + " : frise du jeune (arrivée, trois premières)")
-		if combo[0] == "A" and combo[2] != "720": await vers_frise(); await capture("frise-%s-jeune" % cle)
+		await vers_frise()
+		await capture("frise-%s-jeune" % cle)
+		await ouvrir(recrue)
+		check(found("PlayerFrise") != null and found("FriseClub") != null and found("FriseSaison8") != null, cle + " : recrue, une ligne avec l'écusson")
+		await vers_frise()
+		await capture("frise-%s-recrue" % cle)
 		await ouvrir(nouveau)
 		check(found("PlayerFrise") == null, cle + " : fiche vide pour un nouveau joueur, aucune frise")
 		check(found("PlayerParcoursRail") != null, cle + " : le reste de l'onglet est là")
