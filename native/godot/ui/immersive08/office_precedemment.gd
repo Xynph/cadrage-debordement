@@ -48,20 +48,40 @@ static func figer(app: Control, a_repondre: int) -> Dictionary:
 		var p: Variant = app.model.get("precedemment")
 		if not p is Dictionary: return {}
 		var dernier: Variant = p.get("dernier")
-		fige = {"dernier": dernier if dernier is Dictionary else {}, "signature": JSON.stringify(dernier), "modeles": p.get("modeles", {}), "titre": str(p.get("titre", ""))}
+		fige = {"dernier": dernier if dernier is Dictionary else {}, "signature": JSON.stringify(dernier), "modeles": p.get("modeles", {}), "titre": str(p.get("titre", "")), "bouge": entrees_bouge(p.get("bouge"))}
 		app.set_meta(META_FIGE, fige)
 	var montre := fige.duplicate()
 	var n := n_force if n_force >= 0 else maxi(0, a_repondre)
 	montre["n"] = n
-	if (montre.dernier as Dictionary).is_empty() and n <= 0: return {}
+	if (montre.dernier as Dictionary).is_empty() and n <= 0 and (montre.get("bouge", []) as Array).is_empty(): return {}
 	return montre
 
 ## Vrai si la ligne peut s'afficher : armée, carrière avec club (un sélectionneur sans club n'a pas de « club d'avant »).
 static func visible(app: Control) -> bool:
 	return app.has_meta(META_ARMEE) and app.model.get("precedemment") is Dictionary and not load("res://ui/international_view.gd").nation_only(app.model)
 
-static func precedemment_h() -> float:
+## Hauteur du ruban seul.
+static func ruban_h() -> float:
 	return atteinte(maxf(52.0, lh(22) + 20.0))
+
+## Hauteur de la ligne « Ce qui a bougé » (sous le ruban).
+static func bouge_h() -> float:
+	return atteinte(maxf(46.0, lh(20) + 16.0))
+
+## Hauteur de la carte : le ruban, plus la ligne « Ce qui a bougé » seulement s'il y a au moins une entrée (0 entrée : inchangée).
+static func precedemment_h(p: Dictionary = {}) -> float:
+	return ruban_h() + (bouge_h() if not entrees_bouge(p.get("bouge")).is_empty() else 0.0)
+
+## Entrées de « Ce qui a bougé » lisibles ({genre, id, texte}), trois au plus, venues du moteur (model.precedemment.bouge).
+static func entrees_bouge(brut: Variant) -> Array:
+	var sortie: Array = []
+	if not brut is Array: return sortie
+	for e: Variant in brut:
+		if not e is Dictionary: continue
+		if str(e.get("texte", "")).strip_edges().is_empty() or str(e.get("id", "")).is_empty(): continue
+		sortie.append(e)
+		if sortie.size() >= 3: break
+	return sortie
 
 static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -> void:
 	var card := Panel.new()
@@ -70,7 +90,8 @@ static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -
 	page.add_child(card)
 	D.place(card, r)
 	var w := r.size.x
-	var cy := r.size.y / 2.0
+	var rh := ruban_h()
+	var cy := rh / 2.0
 	var u := 22.0
 	var base := cy - lh(u) / 2.0 + asc(u) - decal(u)
 	var x := 28.0
@@ -92,7 +113,7 @@ static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -
 			fond.name = "OfficePrecedemmentCourriers"
 			_t(card, droite - largeur / 2.0, cy - lh(20, 800) / 2.0 + asc(20, 800) - decal(20), texte, 20, Charte.DORE, 800, largeur - 8.0, HORIZONTAL_ALIGNMENT_CENTER)
 			# Aucune bulle au survol (décision de Léo) : le nom accessible suffit.
-			_ligne(card, Rect2(droite - largeur, 0, largeur, r.size.y), func(): app._navigate("Réception"), "OfficePrecedemmentOuvrir", libelle).tooltip_text = ""
+			_ligne(card, Rect2(droite - largeur, 0, largeur, rh), func(): app._navigate("Réception"), "OfficePrecedemmentOuvrir", libelle).tooltip_text = ""
 			droite -= largeur + 20.0
 	var dernier: Variant = p.get("dernier")
 	if dernier is Dictionary and not dernier.is_empty():
@@ -123,3 +144,47 @@ static func precedemment(page: Control, app: Control, r: Rect2, p: Dictionary) -
 			var etiquette := _t(card, x, base, texte, u, morceaux[i][1], int(morceaux[i][2]), minf(lt, maxf(40.0, droite - x)) + 2.0)
 			etiquette.name = "OfficePrecedemmentTexte%d" % i
 			x += lt + 22.0
+	_bouge(card, app, p, rh, w)
+
+## « Ce qui a bougé » (choix de Léo, 19/12/2026, variante A) : ligne sous le ruban, un visage rond + ▲ / ▼ / ✚ + la phrase du
+## moteur par joueur, un clic ouvre sa fiche. Aucune entrée : rien n'est dessiné. Une entrée qui ne tient plus s'efface (jamais coupée).
+static func _bouge(card: Control, app: Control, p: Dictionary, rh: float, w: float) -> void:
+	var entrees := entrees_bouge(p.get("bouge"))
+	if entrees.is_empty(): return
+	var hb := bouge_h()
+	var cy := rh + hb / 2.0
+	var filet := D.rect(card, Rect2(24, rh - 1.0, w - 48.0, 1), Charte.FILET)
+	filet.name = "OfficeBougeFilet"
+	var titre := "CE QUI A BOUGÉ"
+	var u := 20.0
+	_t(card, 28.0, cy - lh(17, 800) / 2.0 + asc(17, 800) - decal(17), titre, 17, Charte.IVOIRE_2, 800, lw(titre, 17, 800) + 2.0).name = "OfficeBougeTitre"
+	var x := 28.0 + lw(titre, 17, 800) + 28.0
+	var face := minf(30.0, hb - 10.0)
+	var squad: Array = app.model.get("squad", []) if app.model.get("squad") is Array else []
+	for i in entrees.size():
+		var e: Dictionary = entrees[i]
+		var genre := str(e.get("genre", ""))
+		var ton := Charte.GAIN if genre == "progres" else Charte.PERTE
+		var signe := "▲" if genre == "progres" else ("▼" if genre == "recul" else "✚")
+		var texte := str(e.texte)
+		var lt := lw(texte, u, 700)
+		var largeur := face + 8.0 + lw(signe, u, 900) + 8.0 + lt
+		if x + largeur > w - 24.0: break
+		var joueur: Dictionary = {}
+		for j: Variant in squad:
+			if j is Dictionary and str(j.get("id", "")) == str(e.id): joueur = j; break
+		var x0 := x
+		var visage := _portrait_cercle(card, Rect2(x, cy - face / 2.0, face, face), joueur)
+		visage.name = "OfficeBougeVisage%d" % i
+		x += face + 8.0
+		var s := _t(card, x, cy - lh(u, 900) / 2.0 + asc(u, 900) - decal(u), signe, u, ton, 900, lw(signe, u, 900) + 2.0)
+		s.name = "OfficeBougeSigne%d" % i
+		s.set_meta("genre", genre)
+		x += lw(signe, u, 900) + 8.0
+		var t := _t(card, x, cy - lh(u) / 2.0 + asc(u) - decal(u), texte, u, Charte.IVOIRE, 700, lt + 2.0)
+		t.name = "OfficeBougeTexte%d" % i
+		x += lt + 36.0
+		var id := str(e.id)
+		var lien := _ligne(card, Rect2(x0 - 4.0, rh, x - x0 - 28.0, hb), func(): ouvrir_joueur(app, id), "OfficeBougeLien%d" % i, texte)
+		lien.tooltip_text = ""
+		lien.set_meta("player_id", id)

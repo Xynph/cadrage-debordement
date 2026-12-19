@@ -42,25 +42,32 @@ function factory() {
   const indice = (v, ref) => borne(REFERENCE + arrondi((v - ref) / PAS), 0, NB_LETTRES - 1);
   const outil = () => (typeof CDNiveauCalcule !== 'undefined' ? CDNiveauCalcule : typeof niveauCalculeModule !== 'undefined' ? niveauCalculeModule : null);
   const releve = () => (typeof CDReleveQualites !== 'undefined' ? CDReleveQualites : null);
+  // Le joueur tel que l'écran le calcule : les traits cachés (régularité, grands matchs) ne sont pas montrés au manager,
+  // le Niveau de l'Effectif les prend à leur valeur par défaut (player-knowledge.cjs). Même Niveau ici, donc même lettre.
+  const vu = p => ({ ...p, hiddenTraitsV2: undefined });
   // Niveau calculé d'un joueur avec des qualités données (dixièmes) ; null si le calcul n'est pas possible.
   function niveauAvec(p, dix) {
     const nc = outil(), r = releve();
     if (!nc || !r || !Array.isArray(dix) || dix.length !== r.CLES.length) return null;
     const attributesV2 = Object.fromEntries(r.CLES.map((k, i) => [k, dix[i] / 10]));
-    const n = nc.niveauJoueur({ ...p, attributesV2 });
+    const n = nc.niveauJoueur({ ...vu(p), attributesV2 });
     return n && nombre(n.niveau) ? n.niveau : null;
   }
   function qualitesActuelles(p) {
     const nc = outil();
     return nc ? nc.qualites(p) : null;
   }
-  const decalage = (s, p) => erreur(s) * empreinte(s.club + '|' + p.id + '|n');
+  // Graine de l'erreur du staff : celle de l'écran (notation_staff.gd, _empreinte(str(club.id) + "|" + id + "|n")). Godot relit
+  // le numéro du club en nombre à virgule (str(102) donne « 102.0 ») : la graine de l'écran est donc « 102.0|… », que le moteur
+  // reproduit pour qu'une lettre de cap soit exactement la lettre montrée à l'Effectif (tests/godot-caps-reference.cjs).
+  const graineClub = club => (Number.isInteger(club) ? club + '.0' : String(club));
+  const decalage = (s, p) => erreur(s) * empreinte(graineClub(s.club) + '|' + p.id + '|n');
   // Effectif de référence : nos joueurs (S.clubs[club].players), niveau calculé du jour + erreur fixe du staff.
   function referenceClub(s, joueurs) {
     const vals = [];
     for (const p of joueurs) {
       const q = qualitesActuelles(p), nc = outil();
-      const n = q && nc ? nc.niveauJoueur(p) : null;
+      const n = q && nc ? nc.niveauJoueur(vu(p)) : null;
       if (n && nombre(n.niveau)) vals.push(n.niveau + decalage(s, p));
     }
     vals.sort((a, b) => b - a);
@@ -98,7 +105,7 @@ function factory() {
     memo = { s, cle, out };
     return out;
   }
-  const api = Object.freeze({ pourClub, lettre: i => LETTRES[i] ?? null, _tests: { empreinte, indice, jugement, erreur, referenceClub, capDe } });
+  const api = Object.freeze({ pourClub, lettre: i => LETTRES[i] ?? null, _tests: { empreinte, indice, jugement, erreur, referenceClub, capDe, graineClub, vu } });
   function installHooks() { globalThis.CDCapsJoueurs = api; return true; }
   return { project() { return null; }, validate() { return true; }, execute() { throw Error('Caps des joueurs : aucune commande.'); }, installHooks, ...api };
 }

@@ -102,7 +102,7 @@ test('Caps : aucun manqué, aucun doublé, courrier rare, adversaire exclu, jour
       const w = json(`(()=>{const p=S.clubs[S.club].players.find(p=>String(p.id)===${JSON.stringify(e)});
         const t=CDCapsJoueurs._tests,C=nativeSystems.domain('capsJoueurs')._tests;
         const ref=C.referenceClub(S,S.clubs[S.club].players),sem=CDReleveQualites.semaines(p);
-        const L=sem.map(w=>{const a=Object.fromEntries(CDReleveQualites.CLES.map((q,i)=>[q,w.dix[i]/10]));const n=CDNiveauCalcule.niveauJoueur({...p,attributesV2:a}).niveau;return C.indice(n+C.erreur(S)*C.empreinte(S.club+'|'+p.id+'|n'),ref);});
+        const L=sem.map(w=>{const a=Object.fromEntries(CDReleveQualites.CLES.map((q,i)=>[q,w.dix[i]/10]));const n=CDNiveauCalcule.niveauJoueur({...C.vu(p),attributesV2:a}).niveau;return C.indice(n+C.erreur(S)*C.empreinte(C.graineClub(S.club)+'|'+p.id+'|n'),ref);});
         return {L,cap:CDCapsJoueurs.pourClub(S,true)[p.id]||null};})()`);
       lettres.push(w.L[w.L.length - 1]);
       const attendu = w.L.length >= 2 && w.L[0] !== w.L[w.L.length - 1];
