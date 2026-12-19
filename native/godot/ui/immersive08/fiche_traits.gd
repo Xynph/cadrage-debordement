@@ -108,13 +108,13 @@ static func _pastilles(carte: Panel, zone: Rect2, traits: Array, vides: int, ouv
 		var genre := str(t.get("genre", ""))
 		var texte := str(t.get("texte", ""))
 		var mot_genre: String = MOTS.get(genre, genre.to_upper())
-		var lm := police.get_string_size(mot_genre, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x * 1.3 + 8.0
+		var lm := police.get_string_size(mot_genre, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x * 1.3 + 8.0
 		var l := (lm + police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x) * 1.18 + 56.0 + (100.0 if t.get("nouveau", false) else 0.0)
 		if x + l > maxi_x and x > 24.0:
 			x = 24.0
 			y += 52.0
 		var fond := D.rect(carte, Rect2(x, y, l, 42), Charte.PANNEAU_3, 21)
-		D.text(fond, 20, 28, mot_genre, 16, couleur(genre), 700, lm + 6)
+		D.text(fond, 20, 28, mot_genre, 19, couleur(genre), 700, lm + 6)
 		var mot := D.text(fond, 20 + lm + 14, 29, texte, 22, Charte.IVOIRE, 600, l - lm - 50)
 		mot.name = "PlayerTraitTexte"
 		if genre == "lien": _lien(carte, Rect2(x, y, l, 42), t, ouvrir)
