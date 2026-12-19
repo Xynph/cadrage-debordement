@@ -1,4 +1,4 @@
-extends "res://ui/contextual/apres_match_recit.gd"
+extends "res://ui/contextual/apres_match_finisseurs.gd"
 ## Après-match « Bilan en chiffres » (choix de Léo du 08/12/2026 : « C mais avec grand bandeau du score du B » ;
 ## maquettes captures/revue-nuit-20261208/maquettes/apres-match/). Posé par la vue du direct (live_view.gd) une fois
 ## tout le match montré et avant la validation du résultat : grand bandeau du score ; à gauche sept grandes barres
@@ -81,7 +81,6 @@ func _reconstruire() -> void:
 			gauche.add_child(vide)
 	_notes(_droite)
 	_gabi(_droite)
-	_recit(_droite)
 	_colonne_classement(_droite)
 	_finir_construction()
 	_ajuster.call_deferred()

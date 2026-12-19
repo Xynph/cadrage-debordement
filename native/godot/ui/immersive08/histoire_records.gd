@@ -51,8 +51,10 @@ static func _n(etiquette: Label, nom: String) -> Label:
 ## Sous-onglets montrés : « Légendes » et « Anciens et recrues » seulement quand le moteur les fournit.
 const DONNEES := {"legendes": "legendesClub", "devenus": "devenusClub"}
 
+## « Souvenirs » reste masqué tant que le club n'a aucun souvenir de défaite.
 static func onglets(app: Control) -> Array:
-	return SOUS_ONGLETS.filter(func(o: Array) -> bool: return not DONNEES.has(o[0]) or app.model.get(DONNEES[o[0]]) is Dictionary)
+	var souvenirs := not load("res://ui/immersive08/recit_defaite.gd").souvenirs(app.model).is_empty()
+	return SOUS_ONGLETS.filter(func(o: Array) -> bool: return (o[0] != "souvenirs" or souvenirs) and (not DONNEES.has(o[0]) or app.model.get(DONNEES[o[0]]) is Dictionary))
 
 static func actif(app: Control) -> String:
 	var cle := str(app.management_ui.get(KEY, "saisons"))

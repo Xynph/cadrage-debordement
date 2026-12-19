@@ -4,6 +4,7 @@ extends SceneTree
 ## pas de bulle, un clic mène à l'écran dit.
 const Flow = preload("helpers/contextual_flow.gd")
 const Souvenirs = preload("res://ui/immersive08/histoire_souvenirs.gd")
+const Records = preload("res://ui/immersive08/histoire_records.gd")
 var app: Control
 var checks := 0
 var failures := 0
@@ -76,6 +77,10 @@ func _courrier_ecran(taille: Vector2i) -> void:
 
 func _histoire_ecran(taille: Vector2i) -> void:
 	var ou := "%dx%d souvenirs" % [taille.x, taille.y]
+	if Souvenirs_donnees().is_empty():
+		var cles: Array = Records.onglets(app).map(func(o: Array) -> String: return str(o[0]))
+		_check(not cles.has("souvenirs"), ou + " : onglet masqué tant qu'il n'y a aucun souvenir")
+		return
 	Souvenirs.viser(app)
 	app._navigate("Club", false)
 	app._render()
