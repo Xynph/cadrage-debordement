@@ -39,6 +39,7 @@ const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
 const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
 const FicheParcours = preload("res://ui/immersive08/fiche_parcours.gd")
+const FicheTraits = preload("res://ui/immersive08/fiche_traits.gd")
 
 ## Onglets : [index d'état, libellé]. L'index 1 (ancien onglet Attributs) n'existe plus : ses 36 attributs sont en
 ## première page ; un état resté sur 1 ouvre la Vue d'ensemble.
@@ -120,13 +121,23 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 		var index:int=onglets[k][0]
 		_onglet(page,app,Rect2(k*236,276,224,44),str(onglets[k][1]),index,active==index)
 	var top := HAUT
+	# Traits singuliers (carnet du joueur) : Vue d'ensemble d'un joueur de l'effectif seulement ; la page s'allonge de ce que le bloc prend.
+	var traits: Dictionary = FicheTraits.donnees(app,str(player.get("id",""))) if source=="squad" and active==0 else {}
+	var forme_traits := FicheTraits.variante()
+	var extra := FicheTraits.extra(forme_traits) if not traits.is_empty() else 0.0
+	var bas := HAUTEUR+extra-50
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
-	if C.dense() and active in [0,4]: page.custom_minimum_size.y = 1250 * C.density
+	if C.dense() and active in [0,4]: page.custom_minimum_size.y = (1250+extra) * C.density
+	elif extra > 0.0: page.custom_minimum_size.y = (HAUTEUR+extra) * C.density
 	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top) * C.density
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
-			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,HAUTEUR-top-446-50),"","","","PlayerPositionsCard"),app,player,source)
+			var bande := FicheTraits.hauteur_bande(forme_traits) if not traits.is_empty() else 0.0
+			var carnet := FicheTraits.hauteur_carnet(forme_traits) if not traits.is_empty() else 0.0
+			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,bas-top-446-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerPositionsCard"),app,player,source)
+			if bande > 0.0: FicheTraits.construire(page,Rect2(0,bas-bande,2248,bande),traits,func(cible: String): _ouvrir(app,cible,"squad"),forme_traits)
+			if carnet > 0.0: FicheTraits.construire(page,Rect2(DROITE_X,top+542,DROITE,carnet),traits,func(cible: String): _ouvrir(app,cible,"squad"),forme_traits)
 			if source=="market":
 				_recrutement(D.panel(page,Rect2(DROITE_X,top,DROITE,500),"","","","PlayerRecruitmentCard"),app,player)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
@@ -134,7 +145,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
 				if source=="squad" and player.get("pretEntrant") is Dictionary: _emprunt(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
-				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
+				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542+(carnet+16 if carnet > 0.0 else 0.0),DROITE,bas-top-542-(carnet+16 if carnet > 0.0 else 0.0)-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 				elif source=="pret": FichePret.carte(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerPretCard"),app,player)
 		2 when source=="pret": FichePret.performances(page,app,player,top)
