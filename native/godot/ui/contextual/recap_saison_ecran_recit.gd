@@ -7,9 +7,11 @@ extends "res://ui/contextual/recap_saison_ecran.gd"
 ## Maquette choisie par Léo (variante A « courbe + moments »).
 
 const Resultats = preload("res://ui/contextual/recap_saison_ecran_resultats.gd")
-const W_CHIP := 400.0
+const W_CHIP := 400.0 ## largeur mini d'une pastille ; elle grandit avec ses textes (noms de clubs longs)
+const W_MAX := 620.0
+const X_LIBRE := 1520.0 ## à droite, les tuiles de chiffres commencent à 1560 : la rangée du bas reste à gauche
 const X0 := 260.0
-const X1 := 2230.0
+const X1 := 2050.0
 const Y1 := 560.0
 const BORD_G := 90.0
 const BORD_D := 2470.0
@@ -45,16 +47,16 @@ static func recit(v: Control, p: Control) -> void:
 		for pl: Dictionary in _placer(ancrees, pts):
 			var m: Dictionary = pl.m
 			var haut: bool = pl.lane == "h"
-			var yc := 406.0 if haut else 1020.0
-			var pin_x: float = pl.x + (52.0 if pl.anc == "g" else W_CHIP - 52.0)
+			var yc := 406.0 if haut else 1012.0
+			var pin_x: float = pl.x + (52.0 if pl.anc == "g" else float(m.w) - 52.0)
 			var pt: Vector2 = pl.pt
 			var trace: Control = courbe.trace
 			trace.tirets.append([Vector2(pin_x, yc + 100.0 if haut else yc) * o.k, Vector2(pt.x, pt.y - 14.0 if haut else pt.y + 14.0) * o.k, Color(m.etat, 0.85), maxf(2.0, o.pf(3)), o.pf(8)])
-			_chip(v, p, m, pl.x, yc, W_CHIP, pl.anc)
-		for k in hors.size(): _chip(v, p, hors[k], 100.0 + k * 460.0, 1150.0, 440.0, "g")
+			_chip(v, p, m, pl.x, yc, float(m.w), pl.anc)
+		_rangee(v, p, hors, 1118.0, false)
 		_tuiles(v, p, false)
 	else:
-		for k in hors.size(): _chip(v, p, hors[k], 100.0 + k * 460.0, 984.0, 440.0, "g")
+		_rangee(v, p, hors, 984.0, true)
 		_tuiles(v, p, true)
 	if courbe.has("trace"): (courbe.trace as Control).queue_redraw()
 
@@ -177,7 +179,9 @@ static func _faits(v: Control) -> Array:
 					"t2":(mot + " · " + rang_txt) if not rang_txt.is_empty() and not mot.is_empty() else (mot if not mot.is_empty() else rang_txt), "cible":{"type":"club", "d":_d(r, "club")}}
 		if m.is_empty(): continue
 		m["cle"] = cle
+		m["w"] = 0.0
 		sortie.append(m)
+	for m: Dictionary in sortie: m["w"] = _larg(v.o, m)
 	return sortie
 
 static func _ouvrir(v: Control, m: Dictionary) -> void:
@@ -211,7 +215,7 @@ static func _courbe(o: Outils, p: Control, r: Dictionary, tours: Array, fin: int
 		if haut >= y1 + float(r_max) * pas: continue
 		var haut_c := maxf(haut, y1 - pas * 0.5)
 		trace.bandes.append([Rect2(o.pf(X0 - 40), o.pf(haut_c), o.pf(X1 - X0 + 80), o.pf(bas - haut_c)), Color(z[2], 0.14)])
-		o.texte(p, str(z[3]).to_upper(), Outils.BARLOW_GRAS, 24, z[2], 2300, (haut_c + bas) * 0.5 - 14.0, 170)
+		o.texte(p, str(z[3]).to_upper(), Outils.BARLOW_GRAS, 24, z[2], X1 + 60.0, (haut_c + bas) * 0.5 - 14.0, 2490.0 - X1 - 60.0)
 	var reperes: Array = []
 	for rg: int in [1, 3, 6, 9, 12]:
 		if rg <= maxi(r_max, 3) + 1: reperes.append(rg)
@@ -244,18 +248,44 @@ static func _entite(o: Outils, p: Control, cx: float, cy: float, d: float, m: Di
 		o.rond(p, cx, cy, d, m.etat)
 		o.icone(p, str(m.ico), cx - 22.0, cy - 22.0, 44, Charte.ENCRE, 2.8)
 
-static func _chip(v: Control, p: Control, m: Dictionary, x: float, yc: float, larg: float, anc: String) -> void:
+static func _chip(v: Control, p: Control, m: Dictionary, x: float, yc: float, larg: float, anc: String, h: float = 100.0) -> void:
 	var o: Outils = v.o
-	var z := o.zone(p, x, yc, larg, 100, func() -> void: _ouvrir(v, m), "RecapRecit_" + str(m.cle))
-	o.aplat(z, 0, 0, larg, 100, Charte.PANNEAU_2, 12, true)
+	var z := o.zone(p, x, yc, larg, h, func() -> void: _ouvrir(v, m), "RecapRecit_" + str(m.cle))
+	o.aplat(z, 0, 0, larg, h, Charte.PANNEAU_2, 12, true)
 	var gauche := anc == "g"
-	_entite(o, z, 52.0 if gauche else larg - 52.0, 50, 88, m)
+	_entite(o, z, 52.0 if gauche else larg - 52.0, h * 0.5, h - 12.0, m)
 	var tx := 112.0 if gauche else 14.0
 	var tw := larg - 126.0
 	var ali := HORIZONTAL_ALIGNMENT_LEFT if gauche else HORIZONTAL_ALIGNMENT_RIGHT
-	o.icone(z, str(m.ico), tx if gauche else tx + tw - 30.0, 14, 30, m.etat, 2.4)
-	o.texte(z, str(m.t1), Outils.BARLOW_GRAS, 28, m.etat, tx + 38.0 if gauche else tx, 14, tw - 38.0, ali, 1)
-	o.texte(z, str(m.t2), Outils.DM, 28, Charte.CREME, tx, 54, tw, ali)
+	var y1 := (h - 72.0) * 0.5
+	o.icone(z, str(m.ico), tx if gauche else tx + tw - 30.0, y1 + 2.0, 30, m.etat, 2.4)
+	o.texte(z, str(m.t1), Outils.BARLOW_GRAS, 28, m.etat, tx + 38.0 if gauche else tx, y1, tw - 38.0, ali, 1)
+	o.texte(z, str(m.t2), Outils.DM, 28, Charte.CREME, tx, y1 + 40.0, tw, ali)
+
+## Largeur d'une pastille : celle de ses deux textes (nom de club long compris), de W_CHIP à W_MAX.
+static func _larg(o: Outils, m: Dictionary) -> float:
+	var w := maxf(o.largeur(str(m.t1), Outils.BARLOW_GRAS, 28) + 38.0, o.largeur(str(m.t2), Outils.DM, 28)) + 126.0 + 14.0
+	return clampf(w, W_CHIP, W_MAX)
+
+## Faits hors courbe, à gauche des tuiles de chiffres (jamais dessous) : une rangée si elle tient, sinon deux rangées de
+## pastilles plus basses qui se partagent la largeur libre.
+static func _rangee(v: Control, p: Control, hors: Array, y: float, grandes: bool) -> void:
+	var o: Outils = v.o
+	var n := hors.size()
+	if n == 0: return
+	var libre := (2460.0 if grandes else X_LIBRE) - 100.0
+	var total := 16.0 * float(n - 1)
+	for m: Dictionary in hors: total += _larg(o, m)
+	if total <= libre:
+		var x := 100.0
+		for m: Dictionary in hors:
+			_chip(v, p, m, x, y, _larg(o, m), "g")
+			x += _larg(o, m) + 16.0
+		return
+	var cols := int(ceil(float(n) / 2.0))
+	var larg := (libre - 16.0 * float(cols - 1)) / float(cols)
+	for k in n:
+		_chip(v, p, hors[k], 100.0 + float(k % cols) * (larg + 16.0), y + float(k / cols) * 92.0, larg, "g", 84.0)
 
 ## Placement : haut / bas alternés, décalage vers l'intérieur tant que la pastille touche sa voisine de la même rangée, ancre à
 ## droite près du bord droit, toujours entre BORD_G et BORD_D.
@@ -268,11 +298,12 @@ static func _placer(ancrees: Array, pts: Array) -> Array:
 	for m: Dictionary in tri:
 		var pt: Vector2 = pts[int(m.i)]
 		var anc := "g"
+		var w := float(m.w)
 		var x := pt.x - 52.0
-		if x + W_CHIP > BORD_D:
+		if x + w > BORD_D:
 			anc = "d"
-			x = pt.x + 52.0 - W_CHIP
-		x = clampf(x, BORD_G, BORD_D - W_CHIP)
+			x = pt.x + 52.0 - w
+		x = clampf(x, BORD_G, BORD_D - w)
 		var ordre := ["h", "b"] if derniere == "b" else ["b", "h"]
 		var choix := ""
 		var xf := x
@@ -282,18 +313,18 @@ static func _placer(ancrees: Array, pts: Array) -> Array:
 			for essai in 14:
 				var coll := false
 				for q: Rect2 in occupe[lane]:
-					if q.intersects(Rect2(xt, 0, W_CHIP, 10)): coll = true
+					if q.intersects(Rect2(xt, 0, w, 10)): coll = true
 				if not coll:
 					libre = true
 					break
 				xt += 60.0 if anc == "g" else -60.0
-				if xt < BORD_G or xt + W_CHIP > BORD_D: break
+				if xt < BORD_G or xt + w > BORD_D: break
 			if libre:
 				choix = lane
 				xf = xt
 				break
 		if choix.is_empty(): choix = ordre[0]
-		occupe[choix].append(Rect2(xf - 14.0, 0, W_CHIP + 28.0, 10))
+		occupe[choix].append(Rect2(xf - 14.0, 0, w + 28.0, 10))
 		derniere = choix
 		sortie.append({"m":m, "x":xf, "lane":choix, "anc":anc, "pt":pt})
 	return sortie

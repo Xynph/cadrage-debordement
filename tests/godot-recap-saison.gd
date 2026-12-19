@@ -466,22 +466,53 @@ func run() -> void:
 	print("RECAP_SAISON_CHECKS ", JSON.stringify({"checks":checks, "failures":failures}))
 	quit(0 if failures.is_empty() else 1)
 
-## Récit du moteur (recap.recit) tel que native/engine/recit-saison.cjs l'écrit pour la saison réussie : mêmes `ref`.
-func recit_pour(r: Dictionary, etat: String) -> Dictionary:
-	var rd: Array = r.rounds
-	var matchs: Array = []
-	for i in 3: matchs.append({"journee":i + 1, "adversaire":{"id":rd[i].opponent.id, "name":rd[i].opponent.name}, "score":rd[i].score, "resultat":rd[i].result, "domicile":rd[i].home})
-	var t: Dictionary = rd[5]
-	var verdict := {"cle":"verdict", "texte":"Champion : la saison s'achève au sommet. 3e sur 14 au classement. 17 victoires, 1 nul, 8 défaites.",
-		"ref":{"code":"champion", "mot":"CHAMPION", "rang":3, "sur":14, "victoires":17, "nuls":1, "defaites":8}}
-	if etat == "vide": return {"titre":"2026-2027", "club":r.club.name, "parties":[verdict]}
-	var parties: Array = [{"cle":"debut", "texte":"Un départ en demi-teinte.", "journee":1, "ref":{"matchs":matchs, "victoires":0, "defaites":2}},
-		{"cle":"tournant", "texte":"Tournant à la journée 6.", "journee":6, "ref":{"journee":6, "adversaire":{"id":t.opponent.id, "name":t.opponent.name}, "score":t.score, "resultat":t.result, "domicile":t.home, "rangAvant":8, "rangApres":5}},
-		{"cle":"sommet", "texte":"La finale, gagnée 24-22, est le sommet de la saison.", "ref":{"libelle":"Finale", "adversaire":{"id":1, "name":"Severn Crown XV"}, "score":[24, 22], "gagne":true, "raison":"Finale"}}]
-	if etat == "plein": parties.append({"cle":"epreuve", "texte":"Brodie JOWETT a manqué 6 semaines sur blessure.", "ref":{"type":"blessure", "joueur":joueur("jowett", "Brodie JOWETT", "Pilier droit", 32), "semaines":6}})
-	parties.append({"cle":"revelation", "texte":"Owen TREHARNE, 20 ans, s'impose.", "ref":{"joueur":joueur("treharne", "Owen TREHARNE", "2e ligne", 20), "matchs":18, "moyenne":6.8}})
-	parties.append(verdict)
-	return {"titre":"2026-2027", "club":r.club.name, "parties":parties}
+## Récits produits par le VRAI moteur (scripts/generer-recit-godot.cjs → tests/fixtures/godot-recit-cas.json) posés sur la
+## saison réussie : clubs, journées, finale et verdict viennent du fichier, `recit` est la sortie de recit-saison.cjs.
+func recit_cas(nom: String) -> Dictionary:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string((get_script() as Script).resource_path.get_base_dir().path_join("fixtures/godot-recit-cas.json")))
+	var cas: Dictionary = data[nom]
+	var r := reussie()
+	var clubs: Array = []
+	for i in (cas.clubs as Array).size(): clubs.append(club(i + 1, cas.clubs[i][0], cas.clubs[i][1], cas.clubs[i][2]))
+	var longs: bool = not nom.begins_with("reussie")
+	for i in 14:
+		r.standings[i].club = clubs[i]
+		if longs and r.standings[i].zone is Dictionary:
+			if r.standings[i].zone.kind == "semi": r.standings[i].zone = {"kind":"semi", "label":"Demi-finale directe"}
+			elif r.standings[i].zone.kind == "relegation": r.standings[i].zone = {"kind":"relegation", "label":"Barrage d’accession"}
+	r.club = clubs[2]
+	var rounds: Array = []
+	for i in (cas.rounds as Array).size():
+		var x: Array = cas.rounds[i]
+		rounds.append({"round":i + 1, "opponent":clubs[int(x[0])], "home":x[3], "score":x[4], "result":x[1], "rank":int(x[2])})
+	r.rounds = rounds
+	var h: Variant = cas.highlight
+	if h is Dictionary: r.highlight = {"label":h.label, "reason":h.reason, "opponent":clubs[int(h.club)], "score":h.score, "won":h.won}
+	else: r.highlight = null
+	r.verdict = cas.verdict
+	r["recit"] = cas.recit
+	return r
+
+## Récit réduit au verdict (aucun fait marquant) : état « vide », écrit à la main car le moteur donne toujours un début dès qu'il y a des matchs.
+func recit_vide() -> Dictionary:
+	var r := reussie()
+	r["recit"] = {"titre":"2026-2027", "club":r.club.name, "parties":[{"cle":"verdict", "texte":"Champion.",
+		"ref":{"code":"champion", "mot":"CHAMPION", "rang":3, "sur":14, "victoires":17, "nuls":1, "defaites":8}}]}
+	return r
+
+## Pastilles et tuiles du Récit : aucune ne recouvre une autre, toutes dans le panneau noir (rien « sous » les tuiles).
+func recit_recouvrements(vue: Control) -> Array:
+	var blocs: Array = []
+	for c: Control in vue.find_children("RecapRecit*", "Button", true, false):
+		if c.is_visible_in_tree() and (c.name.begins_with("RecapRecit_") or c.name.begins_with("RecapRecitChiffre_")): blocs.append(c)
+	var panneau: Control = vue.find_child("RecapRecitPanneau", true, false)
+	var fautes: Array = []
+	for i in blocs.size():
+		var a: Rect2 = (blocs[i] as Control).get_global_rect()
+		if panneau != null and not panneau.get_global_rect().grow(1.0).encloses(a): fautes.append("%s hors du panneau" % blocs[i].name)
+		for j in range(i + 1, blocs.size()):
+			if a.grow(-1.0).intersects((blocs[j] as Control).get_global_rect().grow(-1.0)): fautes.append("%s sur %s" % [blocs[i].name, blocs[j].name])
+	return fautes
 
 ## Étape « Récit » (page 2) : huit étapes quand le moteur écrit un récit, sept sans (ancienne sauvegarde) ; trois états (vide,
 ## normal, plein) aux trois tailles : aucun texte coupé, un seul aplat doré, chaque pastille ouvre sa petite fenêtre.
@@ -496,9 +527,8 @@ func recit_scenario(app: FakeApp, director: Node) -> void:
 	check(director.recap_ouvert() and vue != null, "récit : le récap s'ouvre sans récit")
 	if vue == null: return
 	check(vue.etapes.size() == 7 and not vue.etapes.map(func(e: Dictionary) -> String: return e.cle).has("rec"), "récit : sans recap.recit, sept étapes et pas de Récit (%d)" % vue.etapes.size())
-	for etat: String in ["normal", "plein", "vide"]:
-		var r := reussie()
-		r["recit"] = recit_pour(r, etat)
+	for etat: String in ["reussie_normal", "reussie_plein", "vide", "quatre_longs", "serie", "depart"]:
+		var r := recit_vide() if etat == "vide" else recit_cas(etat)
 		app.model = modele(JSON.parse_string(JSON.stringify(r)))
 		vue.update_frame(app.model)
 		await settle(3)
@@ -518,12 +548,14 @@ func recit_scenario(app: FakeApp, director: Node) -> void:
 			check(aplats_dores(vue) == 1, "récit %s %s : un seul aplat doré (%d)" % [etat, res, aplats_dores(vue)])
 			var sig := sigles_debordent(vue)
 			check(sig.is_empty(), "récit %s %s : sigles contenus dans les écussons %s" % [etat, res, str(sig.slice(0, 3))])
+			var rec := recit_recouvrements(vue)
+			check(rec.is_empty(), "récit %s %s : aucune pastille ni tuile n'en recouvre une autre, toutes dans le panneau %s" % [etat, res, str(rec.slice(0, 4))])
 			await capturer("recit-%s-%dx%d" % [etat, res.x, res.y])
 		await taille(app, Vector2i(1920, 1080))
 		vue.aller(1)
 		await settle(3)
 		var zones := vue.find_children("RecapRecit_*", "Button", true, false)
-		var attendu: int = {"normal":5, "plein":6, "vide":1}[etat]
+		var attendu: int = (r.recit.parties as Array).size()
 		check(zones.size() == attendu, "récit %s : %d pastilles de fait (%d)" % [etat, attendu, zones.size()])
 		var chiffres := vue.find_children("RecapRecitChiffre_*", "Button", true, false)
 		check(chiffres.size() >= 2, "récit %s : tuiles de chiffres (%d)" % [etat, chiffres.size()])
@@ -532,7 +564,7 @@ func recit_scenario(app: FakeApp, director: Node) -> void:
 			b.pressed.emit()
 			await settle(3)
 			check(vue.find_child("RecapFenetre_*", true, false) != null and vue.cle_page() == "rec", "récit %s : %s ouvre une petite fenêtre sans quitter le récap" % [etat, nom])
-			if etat == "plein" and nom in ["RecapRecit_epreuve", "RecapRecit_tournant"]: await capturer("recit-clic-%s-1920x1080" % nom.substr(10))
+			if etat == "reussie_plein" and nom in ["RecapRecit_epreuve", "RecapRecit_tournant"]: await capturer("recit-clic-%s-1920x1080" % nom.substr(10))
 			vue.fermer_fenetre()
 			await settle(2)
 		vue.aller(2)
