@@ -1,17 +1,13 @@
 extends "res://ui/immersive08/office_bureau_socle.gd"
 ## « Défi du conseil » (défis de 4 à 6 semaines, chantier jeu-addictif) : une ligne, un état. Lecture seule du moteur
 ## (`model.clubLife.defisConseil`, native/engine/defis-conseil.cjs) ; une donnée absente = rien de dessiné.
-## Trois propositions visuelles pour le choix de Léo (`variante`) :
-##   A : bandeau fin sous la frise du Bureau (titre, une pastille par match, état) ;
-##   B : tuiles chiffres (objectif, actuel, matchs restants) ; le détail est toujours dans Club › Vue d'ensemble ;
-##   C : défi dans la colonne CALENDRIER du Bureau (une ligne en tête du tableau).
+## Variante choisie par Léo (19/12/2026) : tuiles chiffres (objectif, actuel, matchs restants) sous la frise du Bureau, nom du
+## défi, « Le conseil → », état ; un défi tenu qui vient de se clore garde une ligne fine « ✓ DÉFI TENU » au-dessus du
+## nouveau. Le détail est dans Club › Vue d'ensemble (ligne « Défi · … », club_conseil.gd).
 ## Aucun doré plein (celui de l'écran reste « Préparation »), aucun son, aucune bulle au survol, aucune phrase explicative.
 
-const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
-## Variante montrée ; les captures la fixent (CD_DEFI_VARIANTE). Une seule sera gardée après le choix de Léo.
-static var variante := "A"
 
 ## Défi à montrer : le premier défi en cours, sinon le dernier clos de la semaine ; {} = rien à dessiner.
 static func defi(model: Dictionary) -> Dictionary:
@@ -45,7 +41,7 @@ static func lignes(model: Dictionary) -> Dictionary:
 	return {"actif": actif, "tenu": tenu}
 
 static func visible(model: Dictionary) -> bool:
-	return variante in ["A", "B"] and not lignes(model).is_empty()
+	return not lignes(model).is_empty()
 
 static func ligne_tenu_h() -> float:
 	return atteinte(maxf(48.0, lh(22) + 14.0))
@@ -53,22 +49,7 @@ static func ligne_tenu_h() -> float:
 static func defi_h(model: Dictionary = {}) -> float:
 	var l := lignes(model)
 	var plein := 0.0 if l.is_empty() or l.tenu.is_empty() else ligne_tenu_h()
-	if variante == "B": return atteinte(maxf(100.0, lh(40, 800) + lh(19, 800) + 26.0)) + plein
-	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0)) + plein
-
-## Rond numéroté d'une étape (comme les pas de « Premiers pas ») : FAIT vert, perdu rouge, nul orange, MAINTENANT bleu, ENSUITE gris.
-static func _rond_etape(card: Control, x: float, cy: float, d: float, etat: String, numero: int, nom: String) -> void:
-	var fond := Charte.PANNEAU_3
-	var encre := Charte.IVOIRE
-	match etat:
-		"V": fond = Charte.GAIN; encre = Charte.PANNEAU
-		"N": fond = Charte.INTENSIF; encre = Charte.PANNEAU
-		"D": fond = Charte.PERTE; encre = Charte.PANNEAU
-		"prochain": fond = Pastilles.BLEU; encre = Charte.PANNEAU
-	var rond := D.rect(card, Rect2(x, cy - d / 2.0, d, d), fond, 999)
-	rond.name = nom
-	rond.set_meta("etat", etat)
-	_t(card, x + d / 2.0, cy - lh(26, 800) / 2.0 + asc(26, 800), str(numero), 26, encre, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+	return atteinte(maxf(100.0, lh(40, 800) + lh(19, 800) + 26.0)) + plein
 
 static func _pilule_etat(card: Control, droite: float, cy: float, etat: String) -> float:
 	var mot := mot_etat(etat).to_upper()
@@ -112,29 +93,22 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 	var h1 := lh(31)
 	var h2 := lh(19, 800)
 	var haut := cy - (h1 + h2) / 2.0 - 2.0
-	if variante == "A":
-		var dd := 42.0
-		var largeur_r := etapes.size() * (dd + 8.0)
-		if not etapes.is_empty():
-			for i in etapes.size(): _rond_etape(card, droite - largeur_r + 8.0 + i * (dd + 8.0), cy, dd, str(etapes[i]), i + 1, "OfficeDefiMatch%d" % i)
-			droite -= largeur_r + 20.0
-	else:
-		var fait := int(avance.get("fait", 0))
-		var sur := int(avance.get("sur", 0))
-		var restant := 0
-		for e in etapes:
-			if str(e) in ["prochain", "avenir"]: restant += 1
-		var tuiles := [["OBJECTIF", str(sur), Charte.IVOIRE], ["ACTUEL", str(fait), Charte.GAIN if etat != "manque" else Charte.PERTE], ["MATCHS", str(restant), Charte.IVOIRE]]
-		var tw := lw("MATCHS", 19, 800) + 36.0
-		var th := r.size.y - 24.0
-		for k in range(tuiles.size() - 1, -1, -1):
-			var tx := droite - tw
-			var fond := D.rect(card, Rect2(tx, decal_y + 12.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
-			fond.name = "OfficeDefiTuile%d" % k
-			_t(card, tx + tw / 2.0, decal_y + 12.0 + 6.0 + asc(40, 800), str(tuiles[k][1]), 40, tuiles[k][2], 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
-			_t(card, tx + tw / 2.0, decal_y + 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, str(tuiles[k][0]), 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
-			droite = tx - 10.0
-		droite -= 10.0
+	var fait := int(avance.get("fait", 0))
+	var sur := int(avance.get("sur", 0))
+	var restant := 0
+	for e in etapes:
+		if str(e) in ["prochain", "avenir"]: restant += 1
+	var tuiles := [["OBJECTIF", str(sur), Charte.IVOIRE], ["ACTUEL", str(fait), Charte.GAIN if etat != "manque" else Charte.PERTE], ["MATCHS", str(restant), Charte.IVOIRE]]
+	var tw := lw("MATCHS", 19, 800) + 36.0
+	var th := r.size.y - 24.0
+	for k in range(tuiles.size() - 1, -1, -1):
+		var tx := droite - tw
+		var fond := D.rect(card, Rect2(tx, decal_y + 12.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
+		fond.name = "OfficeDefiTuile%d" % k
+		_t(card, tx + tw / 2.0, decal_y + 12.0 + 6.0 + asc(40, 800), str(tuiles[k][1]), 40, tuiles[k][2], 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, tx + tw / 2.0, decal_y + 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, str(tuiles[k][0]), 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
+		droite = tx - 10.0
+	droite -= 10.0
 	var largeur_t := maxf(60.0, droite - x)
 	_t(card, x, haut + asc(19, 800), libelle, 19, Charte.CONFIANCE, 800, minf(lw(libelle, 19, 800), largeur_t) + 2.0).name = "OfficeDefiTitre"
 	_t(card, x, haut + h2 + 2.0 + asc(31), titre, 31, Charte.IVOIRE, 700, minf(lw(titre, 31), largeur_t) + 2.0).name = "OfficeDefiLibelle"
@@ -148,22 +122,3 @@ static func _ligne_tenue(card: Control, w: float, h: float, d: Dictionary) -> vo
 	var droite := _pilule_etat(card, w - 24.0, cy, "tenu")
 	var libelle := "DÉFI TENU · %s" % str(d.get("titre", ""))
 	_t(card, 28.0 + dd + 16.0, cy - lh(22, 800) / 2.0 + asc(22, 800), libelle, 22, Charte.GAIN, 800, minf(lw(libelle, 22, 800), droite - dd - 60.0) + 2.0).name = "OfficeDefiTenu"
-
-## Variante C : ligne du défi en tête du tableau CALENDRIER du Bureau (même grammaire que les lignes de rencontre).
-static func ligne_calendrier(card: Control, app: Control, r: Rect2, d: Dictionary) -> void:
-	var etat := str(d.get("etat", "en-cours"))
-	var avance: Dictionary = d.get("progres", {}) if d.get("progres") is Dictionary else {}
-	D.rect(card, r, Charte.PANNEAU_3, 4).name = "OfficeDefiCalendrier"
-	_ligne(card, r, func(): app._navigate("Club"), "OfficeDefiCalendrierOuvrir", str(d.get("titre", ""))).tooltip_text = ""
-	var cy := r.position.y + r.size.y / 2.0
-	var mot := mot_etat(etat).to_upper()
-	var pw := lw(mot, 18, 800) + 14.0
-	_t(card, r.end.x - 8.0 - pw / 2.0, cy - lh(18, 800) / 2.0 + asc(18, 800), mot, 18, teinte_etat(etat), 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
-	var tag := "DÉFI"
-	_t(card, r.position.x + 10.0, cy - lh(18, 800) / 2.0 + asc(18, 800), tag, 18, Charte.CONFIANCE, 800, lw(tag, 18, 800) + 2.0)
-	var x := r.position.x + 10.0 + lw(tag, 18, 800) + 10.0
-	# Jamais coupé : le nom entier s'il tient, sinon le progrès seul (« 1 sur 3 »).
-	var place := r.end.x - 8.0 - pw - 8.0 - x
-	var texte := str(d.get("titre", ""))
-	if lw(texte, 18, 700) > place: texte = str(avance.get("texte", ""))
-	_t(card, x, cy - lh(18) / 2.0 + asc(18), texte, 18, Charte.IVOIRE, 700, minf(lw(texte, 18, 700), maxf(40.0, place)) + 2.0)

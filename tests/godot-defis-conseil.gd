@@ -1,10 +1,8 @@
 extends SceneTree
-## Défi du conseil (trois propositions A / B / C) : Bureau (A bandeau, C accolade dans la frise) et Club › Vue d'ensemble (B ligne
-## dans « Objectifs de la saison »). Défi posé sur un modèle de mi-saison joué par le moteur Node (CD_DEFI_MODELE).
+## Défi du conseil (tuiles chiffres, choix de Léo du 19/12/2026) : Bureau et Club › Vue d'ensemble (ligne dans « Objectifs de la saison »). Défi posé sur un modèle de mi-saison joué par le moteur Node (CD_DEFI_MODELE).
 ## Contrôles : rien de coupé ni hors écran, textes de 12 px réels au moins, la page du Bureau tient sans défiler, pas de bulle.
 const Charte = preload("res://ui/charte.gd")
 const ContextualFlow = preload("helpers/contextual_flow.gd")
-const Defi = preload("res://ui/immersive08/office_defi.gd")
 const TAILLES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 var app: Control
 var failures: Array[String] = []
@@ -109,23 +107,21 @@ func run() -> void:
 		app.model = (lu as Dictionary).duplicate(true)
 		if etat != "vide": poser_defi(etat)
 		else: app.model.clubLife["defisConseil"] = {"actif": [], "clos": [], "saison": {"proposes": 0, "tenus": 0, "manques": 0}}
-		for variante: String in ["A", "B", "C"]:
-			Defi.variante = variante
-			if etat == "vide" and variante != "A": continue
-			for taille: Vector2i in TAILLES:
-				root.size = taille
+		for taille: Vector2i in TAILLES:
+			root.size = taille
+			await settle()
+			var nom := "%s-%dx%d" % [etat, taille.x, taille.y]
+			await bureau()
+			print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null)
+			check((app.find_child("OfficeDefi", true, false) != null) == (etat != "vide"), "%s : carte du défi présente sauf sans défi" % nom)
+			verifier(nom, app.body_scroll)
+			await capture(nom)
+			if etat != "vide" and etat != "plein":
+				app.management_ui.erase("club_page")
+				app.management_ui["immersive08_club_tab"] = "overview"
+				app._navigate("Club")
 				await settle()
-				var nom := "%s-%s-%dx%d" % [variante, etat, taille.x, taille.y]
-				await bureau()
-				print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null, " accolade=", app.find_child("OfficeDefiAccolade", true, false) != null)
-				verifier(nom, app.body_scroll)
-				await capture(nom)
-				if variante == "A" and etat != "vide" and etat != "plein":
-					app.management_ui.erase("club_page")
-					app.management_ui["immersive08_club_tab"] = "overview"
-					app._navigate("Club")
-					await settle()
-					await capture("conseil-%s-%dx%d" % [etat, taille.x, taille.y])
+				await capture("conseil-%s-%dx%d" % [etat, taille.x, taille.y])
 	print("DEFI CONSEIL : ", checks, " contrôles ; ", failures.size(), " échec(s)")
 	app.bridge.stop()
 	app.queue_free()

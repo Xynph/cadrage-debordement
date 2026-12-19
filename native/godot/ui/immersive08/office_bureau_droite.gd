@@ -2,7 +2,6 @@ extends "res://ui/immersive08/office_bureau_terrain.gd"
 ## Bureau C2, colonnes de droite : CLASSEMENT complet, CALENDRIER, MES JOUEURS (meilleurs de la saison) ; PROCHAIN
 ## ADVERSAIRE (ce que le jeu montre déjà), INFIRMERIE, ENTRAÎNEMENT (7 jours), LE CLUB ; et la rangée d'accès du haut.
 
-const Defi = preload("res://ui/immersive08/office_defi.gd")
 const COULEURS_SEANCE := {"strength": Color("d0756c"), "speed": Color("4fcb78"), "team": Color("7fbf7a"), "skills": Color("d4e35c"),
 	"kicking": Color("e0a04a"), "tactics": Color("a88bd6"), "video": Color("5b9bd5"), "recovery": Color("4fb3a9"), "match": Color("d9634f")}
 const MOTS_SEANCE := {"strength": "Force", "speed": "Vitesse", "team": "Équipe", "skills": "Techn.", "kicking": "Pied",
@@ -151,8 +150,7 @@ static func fenetre_calendrier(model: Dictionary, nombre: int) -> Array:
 
 static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 	var pc := pas_calendrier()
-	var defi_c: Dictionary = Defi.defi(app.model) if Defi.variante == "C" else {}
-	var nombre := int((h - tete_h() - entete_tableau() - 4.0) / pc) - (1 if not defi_c.is_empty() else 0)
+	var nombre := int((h - tete_h() - entete_tableau() - 4.0) / pc)
 	var liste := fenetre_calendrier(app.model, maxi(1, nombre))
 	var own: Variant = app.model.get("club", {}).get("id")
 	var next := P.next_fixture(app.model)
@@ -168,9 +166,6 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 		cols = _colonnes(w, [["DATE", w_date, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", w_lieu, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", w_res, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()
-	if not defi_c.is_empty():
-		Defi.ligne_calendrier(card, app, Rect2(10, y + 1, w - 20, pc - 2), defi_c)
-		y += pc
 	if liste.is_empty(): _t(card, 20, y + 30, TIRET, 20, Charte.IVOIRE_3)
 	for i in liste.size():
 		var f: Dictionary = liste[i]
