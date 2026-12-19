@@ -90,6 +90,8 @@
 // (avant-saison.cjs : missions et observations payées aboutissent, délai annoncé avec la file) ; sans ce champ, rien n'avance.
 // "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
 // `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
+// "capsJoueur":true : courrier « à savoir » quand un joueur de notre club franchit un cap de lettre (club-mail.cjs, caps-joueurs.cjs,
+// 19/12/2026) ; sans ce champ, rien d'écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.

@@ -2008,6 +2008,32 @@ const MAX_CARTES_DEPART = 60;
     while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return ecrit;
   }
+  // Courrier « à savoir » d'un cap (chantier progrès visibles, 19/12/2026) : un joueur de NOTRE club franchit un palier de
+  // lettre vers le haut (caps-joueurs.cjs). Rare : un seul courrier par quinzaine, le plus net (plus de crans, puis le plus
+  // jeune) ; chaque cap (joueur + lettre atteinte) n'est jamais annoncé deux fois, même ceux qu'on a laissés de côté.
+  // Hors quotas, sans tirage, n'écrit que la boîte. Journal d'avant `capsJoueur` : rien.
+  const INTERVALLE_CAPS = 14;
+  function annoncerCaps(s, commande) {
+    if (globalThis.nativeAncienCaps === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.cap_joueur) return false;
+    const d = todayOf(s), st = s.clubMail;
+    if (!date(d) || s.national?.role?.club === false || typeof CDCapsJoueurs === 'undefined') return false;
+    const nouveaux = Object.values(CDCapsJoueurs.pourClub(s, true)).filter(c => c.sens === 1 && !st.sent['cap:' + c.id + ':' + c.vers]);
+    if (!nouveaux.length) return false;
+    const joueurs = new Map((s.clubs?.[s.club]?.players || []).map(p => [p.id, p]));
+    for (const c of nouveaux) st.sent['cap:' + c.id + ':' + c.vers] = d;
+    const dernier = st.sent['cap:dernier'];
+    if (dernier && (Date.parse(d + 'T00:00:00Z') - Date.parse(dernier + 'T00:00:00Z')) / 86400000 < INTERVALLE_CAPS) return true;
+    const choisi = nouveaux.map(c => ({ c, p: joueurs.get(c.id) })).filter(x => x.p)
+      .sort((a, b) => b.c.crans - a.c.crans || (a.p.age ?? 99) - (b.p.age ?? 99) || (a.c.id < b.c.id ? -1 : 1))[0];
+    if (!choisi) return true;
+    const { c, p } = choisi;
+    st.sent['cap:dernier'] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length,
+      vars: sanitize({ joueur: p.name, lettre: c.vers, poste: p.fam ?? p.pos ?? '', age: p.age ?? '' }), player: c.id, status: 'info', choice: null });
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
   // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.
   function sansAdieuxAnnules(s, mails) {
     if (!mails.some(m => m.type === 'adieux' && m.vars.saison === s.season)) return mails;
@@ -2018,8 +2044,8 @@ const MAX_CARTES_DEPART = 60;
   function observe(commande) {
     if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
-    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande);
-    if (S.phase === 'ended') return bilan || adieux || debuts;
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), caps = annoncerCaps(S, commande);
+    if (S.phase === 'ended') return bilan || adieux || debuts || caps;
     const d = todayOf(S);
     typeInjuries(S, d);
     if (!date(d) || S.clubMail?.last === d) return false;
