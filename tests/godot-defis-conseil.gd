@@ -62,6 +62,10 @@ func poser_defi(etat: String) -> void:
 	if etat == "tenu": etapes = ["V", "V", "N", "V"]; fait = 3
 	if etat == "manque": etapes = ["D", "D", "V", "D"]; fait = 1
 	var vie: Dictionary = app.model.get("clubLife", {})
+	if etat == "plein":
+		vie["defisConseil"] = {"actif": [{"id": "demo2", "genre": "classement", "titre": "Gagner une place : 6e ou mieux", "debut": 15, "echeance": 20, "journeeDebut": 0, "journeeFin": 0, "etat": "en-cours", "progres": {"fait": 0, "sur": 1, "texte": "7e aujourd'hui"}}], "clos": [{"id": "demo", "genre": "victoires", "titre": "3 victoires sur 4 matchs", "debut": 10, "echeance": 15, "etat": "tenu", "progres": {"fait": 3, "sur": 3, "texte": "3 sur 3"}}], "saison": {"proposes": 2, "tenus": 1, "manques": 0}}
+		app.model["clubLife"] = vie
+		return
 	vie["defisConseil"] = {"actif": [{"id": "demo", "genre": "victoires", "titre": "3 victoires sur 4 matchs", "debut": 10, "echeance": 15, "journeeDebut": n - 2, "journeeFin": n + 1, "etat": etat, "etapes": etapes, "progres": {"fait": fait, "sur": 3, "texte": "%d sur 3" % fait}}], "clos": [], "saison": {"proposes": 1, "tenus": 0, "manques": 0}}
 	app.model["clubLife"] = vie
 
@@ -101,7 +105,7 @@ func run() -> void:
 	app.model = lu
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	load("res://guide/gabi_premiers_pas.gd").masquer(app.coach.profile)
-	for etat: String in ["en-cours", "tenu", "manque", "vide"]:
+	for etat: String in ["en-cours", "tenu", "plein", "manque", "vide"]:
 		app.model = (lu as Dictionary).duplicate(true)
 		if etat != "vide": poser_defi(etat)
 		else: app.model.clubLife["defisConseil"] = {"actif": [], "clos": [], "saison": {"proposes": 0, "tenus": 0, "manques": 0}}
@@ -116,7 +120,7 @@ func run() -> void:
 				print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null, " accolade=", app.find_child("OfficeDefiAccolade", true, false) != null)
 				verifier(nom, app.body_scroll)
 				await capture(nom)
-				if variante == "A" and etat != "vide":
+				if variante == "A" and etat != "vide" and etat != "plein":
 					app.management_ui.erase("club_page")
 					app.management_ui["immersive08_club_tab"] = "overview"
 					app._navigate("Club")

@@ -3,8 +3,8 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## (`model.clubLife.defisConseil`, native/engine/defis-conseil.cjs) ; une donnée absente = rien de dessiné.
 ## Trois propositions visuelles pour le choix de Léo (`variante`) :
 ##   A : bandeau fin sous la frise du Bureau (titre, une pastille par match, état) ;
-##   B : ligne dans le panneau « Le conseil » (Club › Vue d'ensemble), sous le rang, avant les jalons ;
-##   C : défi posé sur la frise elle-même (accolade sous les journées concernées), aucune hauteur de plus.
+##   B : tuiles chiffres (objectif, actuel, matchs restants) ; le détail est toujours dans Club › Vue d'ensemble ;
+##   C : défi dans la colonne CALENDRIER du Bureau (une ligne en tête du tableau).
 ## Aucun doré plein (celui de l'écran reste « Préparation »), aucun son, aucune bulle au survol, aucune phrase explicative.
 
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
@@ -12,8 +12,6 @@ const VOILE_N := Color("2d2a20")
 const VOILE_D := Color("2d2321")
 ## Variante montrée ; les captures la fixent (CD_DEFI_VARIANTE). Une seule sera gardée après le choix de Léo.
 static var variante := "A"
-## Posé par le Bureau avant de mesurer la frise : un défi est à montrer (variante C : la frise grandit d'une ligne).
-static var present := false
 
 ## Défi à montrer : le premier défi en cours, sinon le dernier clos de la semaine ; {} = rien à dessiner.
 static func defi(model: Dictionary) -> Dictionary:
@@ -33,12 +31,30 @@ static func teinte_etat(etat: String) -> Color:
 static func fond_etat(etat: String) -> Color:
 	return {"en-cours": Charte.PANNEAU_3, "tenu": Charte.VOILE_VERT, "manque": VOILE_D}.get(etat, Charte.PANNEAU_3)
 
-static func visible(model: Dictionary) -> bool:
-	return variante in ["A", "B"] and not defi(model).is_empty()
+## Lignes à montrer sous la frise : le défi tenu qui vient de se clore (si un nouveau a pris sa place) puis le défi en cours.
+static func lignes(model: Dictionary) -> Dictionary:
+	var vie: Variant = model.get("clubLife")
+	var d: Variant = vie.get("defisConseil") if vie is Dictionary else null
+	if not d is Dictionary or not d.get("actif") is Array or d.actif.is_empty(): return {}
+	var actif: Dictionary = d.actif[0]
+	var tenu := {}
+	var clos: Variant = d.get("clos")
+	if clos is Array and not clos.is_empty() and clos[0] is Dictionary and str(clos[0].get("etat", "")) == "tenu":
+		var e := int(clos[0].get("echeance", -99))
+		if e >= int(actif.get("debut", 0)) - 2 and e <= int(actif.get("debut", 0)) + 1: tenu = clos[0]
+	return {"actif": actif, "tenu": tenu}
 
-static func defi_h() -> float:
-	if variante == "B": return atteinte(maxf(100.0, lh(40, 800) + lh(19, 800) + 26.0))
-	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0))
+static func visible(model: Dictionary) -> bool:
+	return variante in ["A", "B"] and not lignes(model).is_empty()
+
+static func ligne_tenu_h() -> float:
+	return atteinte(maxf(48.0, lh(22) + 14.0))
+
+static func defi_h(model: Dictionary = {}) -> float:
+	var l := lignes(model)
+	var plein := 0.0 if l.is_empty() or l.tenu.is_empty() else ligne_tenu_h()
+	if variante == "B": return atteinte(maxf(100.0, lh(40, 800) + lh(19, 800) + 26.0)) + plein
+	return atteinte(maxf(86.0, lh(31) + lh(25) + 14.0)) + plein
 
 ## Rond numéroté d'une étape (comme les pas de « Premiers pas ») : FAIT vert, perdu rouge, nul orange, MAINTENANT bleu, ENSUITE gris.
 static func _rond_etape(card: Control, x: float, cy: float, d: float, etat: String, numero: int, nom: String) -> void:
@@ -71,15 +87,19 @@ static func _lien_conseil(card: Control, app: Control, droite: float, cy: float,
 	return droite - pw - 20.0
 
 ## Variantes A (pastilles-étapes) et B (tuiles chiffres) : carte sous la frise, à la place des « Premiers pas ».
-static func bandeau(page: Control, app: Control, r: Rect2, d: Dictionary) -> void:
+static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> void:
+	var d: Dictionary = l.actif
+	var r := Rect2(r0.position, Vector2(r0.size.x, r0.size.y - (0.0 if l.tenu.is_empty() else ligne_tenu_h())))
+	var decal_y := 0.0 if l.tenu.is_empty() else ligne_tenu_h()
 	var card := Panel.new()
 	card.name = "OfficeDefi"
 	card.add_theme_stylebox_override("panel", Charte.style_panneau(PANNEAU_BUREAU, maxi(3, C.px(20)), 0))
 	page.add_child(card)
-	D.place(card, r)
+	D.place(card, r0)
 	var w := r.size.x
-	var cy := r.size.y / 2.0
-	_ligne(card, Rect2(0, 0, w, r.size.y), func(): app._navigate("Club"), "OfficeDefiOuvrir", "")
+	var cy := decal_y + r.size.y / 2.0
+	_ligne(card, Rect2(0, 0, w, r0.size.y), func(): app._navigate("Club"), "OfficeDefiOuvrir", "")
+	if not l.tenu.is_empty(): _ligne_tenue(card, w, ligne_tenu_h(), l.tenu)
 	var etat := str(d.get("etat", "en-cours"))
 	var etapes: Array = d.get("etapes", []) if d.get("etapes") is Array else []
 	var avance: Dictionary = d.get("progres", {}) if d.get("progres") is Dictionary else {}
@@ -109,24 +129,38 @@ static func bandeau(page: Control, app: Control, r: Rect2, d: Dictionary) -> voi
 		var th := r.size.y - 24.0
 		for k in range(tuiles.size() - 1, -1, -1):
 			var tx := droite - tw
-			var fond := D.rect(card, Rect2(tx, 12.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
+			var fond := D.rect(card, Rect2(tx, decal_y + 12.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
 			fond.name = "OfficeDefiTuile%d" % k
-			_t(card, tx + tw / 2.0, 12.0 + 6.0 + asc(40, 800), str(tuiles[k][1]), 40, tuiles[k][2], 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
-			_t(card, tx + tw / 2.0, 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, str(tuiles[k][0]), 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, tx + tw / 2.0, decal_y + 12.0 + 6.0 + asc(40, 800), str(tuiles[k][1]), 40, tuiles[k][2], 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
+			_t(card, tx + tw / 2.0, decal_y + 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, str(tuiles[k][0]), 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
 			droite = tx - 10.0
 		droite -= 10.0
 	var largeur_t := maxf(60.0, droite - x)
 	_t(card, x, haut + asc(19, 800), libelle, 19, Charte.CONFIANCE, 800, minf(lw(libelle, 19, 800), largeur_t) + 2.0).name = "OfficeDefiTitre"
 	_t(card, x, haut + h2 + 2.0 + asc(31), titre, 31, Charte.IVOIRE, 700, minf(lw(titre, 31), largeur_t) + 2.0).name = "OfficeDefiLibelle"
 
-## Variante C : accolade sous les pastilles des journées du défi, ouverte vers le Calendrier ; une seule ligne dessous.
-## Appelée par la frise, qui connaît la position de ses pastilles (`x0` de la 1re journée du défi, `x1` fin de la dernière).
-static func accolade(card: Control, x0: float, x1: float, y: float, d: Dictionary) -> void:
+## Défi tenu, coché tout seul : coche verte, nom, état. Ligne fine au-dessus du nouveau défi.
+static func _ligne_tenue(card: Control, w: float, h: float, d: Dictionary) -> void:
+	var cy := h / 2.0
+	var dd := minf(h - 12.0, 32.0)
+	D.rect(card, Rect2(28.0, cy - dd / 2.0, dd, dd), Charte.GAIN, 999).name = "OfficeDefiTenuCoche"
+	_t(card, 28.0 + dd / 2.0, cy - lh(22, 800) / 2.0 + asc(22, 800), "✓", 22, Charte.PANNEAU, 800, dd, HORIZONTAL_ALIGNMENT_CENTER)
+	var droite := _pilule_etat(card, w - 24.0, cy, "tenu")
+	var libelle := "DÉFI TENU · %s" % str(d.get("titre", ""))
+	_t(card, 28.0 + dd + 16.0, cy - lh(22, 800) / 2.0 + asc(22, 800), libelle, 22, Charte.GAIN, 800, minf(lw(libelle, 22, 800), droite - dd - 60.0) + 2.0).name = "OfficeDefiTenu"
+
+## Variante C : ligne du défi en tête du tableau CALENDRIER du Bureau (même grammaire que les lignes de rencontre).
+static func ligne_calendrier(card: Control, app: Control, r: Rect2, d: Dictionary) -> void:
 	var etat := str(d.get("etat", "en-cours"))
-	var teinte := teinte_etat(etat) if etat != "en-cours" else Charte.CONFIANCE
-	var barre_defi := D.rect(card, Rect2(x0, y, maxf(4.0, x1 - x0), maxi(2, C.px(5))), teinte, 2)
-	barre_defi.name = "OfficeDefiAccolade"
-	var texte := "DÉFI · %s" % str(d.get("progres", {}).get("texte", mot_etat(etat)))
-	var largeur := lw(texte, 19, 800)
-	var cx := (x0 + x1) / 2.0
-	_t(card, clampf(cx, largeur / 2.0 + 4.0, card.size.x / maxf(.1, C.density) - largeur / 2.0 - 4.0), y + lh(19) / 2.0 + asc(19) - lh(19) / 2.0 + 4.0, texte, 19, teinte, 800, largeur + 2.0, HORIZONTAL_ALIGNMENT_CENTER).name = "OfficeDefiAccoladeTexte"
+	var avance: Dictionary = d.get("progres", {}) if d.get("progres") is Dictionary else {}
+	D.rect(card, r, Charte.PANNEAU_3, 4).name = "OfficeDefiCalendrier"
+	_ligne(card, r, func(): app._navigate("Club"), "OfficeDefiCalendrierOuvrir", str(d.get("titre", "")))
+	var cy := r.position.y + r.size.y / 2.0
+	var mot := mot_etat(etat).to_upper()
+	var pw := lw(mot, 16, 800) + 14.0
+	_t(card, r.end.x - 8.0 - pw / 2.0, cy - lh(16, 800) / 2.0 + asc(16, 800), mot, 16, teinte_etat(etat), 800, pw, HORIZONTAL_ALIGNMENT_CENTER)
+	var tag := "DÉFI"
+	_t(card, r.position.x + 10.0, cy - lh(16, 800) / 2.0 + asc(16, 800), tag, 16, Charte.CONFIANCE, 800, lw(tag, 16, 800) + 2.0)
+	var x := r.position.x + 10.0 + lw(tag, 16, 800) + 10.0
+	var texte := "%s · %s" % [str(d.get("titre", "")), str(avance.get("texte", ""))]
+	_t(card, x, cy - lh(17) / 2.0 + asc(17), texte, 17, Charte.IVOIRE, 700, maxf(40.0, r.end.x - 8.0 - pw - 8.0 - x))
