@@ -86,7 +86,7 @@ static func ready(m: Control) -> void:
 		m.coach = coach
 		m.add_child(coach)
 		coach.reserved_height_changed.connect(Callable(m, "_reserve_coach_space"))
-		coach.setup(m, false)
+		coach.setup(m, true)
 	m._trace_startup("guide.setup.end")
 	var soundscape: Node = preload("res://audio/soundscape.gd").new()
 	m.soundscape = soundscape
