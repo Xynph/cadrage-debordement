@@ -14,7 +14,7 @@ let n = 0;
 const joue = (adv, pour, contre, date, domicile = true) => ({ id: 'f' + (++n), played: true, date, label: 'Division · J' + n, phase: 'league',
   home: domicile ? MOI : ADV[adv], away: domicile ? ADV[adv] : MOI, score: domicile ? [pour, contre] : [contre, pour] });
 const aVenir = (adv, date, extra = {}) => ({ id: 'g' + (++n), date, phase: 'league', home: MOI, away: ADV[adv], ...extra });
-function modele(calendar, next, club_ = MOI) { n = 0; return gele({ club: club_, calendar, next: next || null }); }
+function modele(calendar, next, club_ = MOI) { n = 0; return gele({ club: club_, calendar, next: next || null, league: [{ id: club_.id, played: calendar.filter(f => f.played).length }] }); }
 
 test('victoire ordinaire : phrase de victoire, prochain adversaire neutre, sauvegardé, deux sorties', () => {
   const m = modele([joue(8, 24, 15, '2026-09-05')], { home: MOI, away: ADV[7], date: '2026-09-12', phase: 'league' });
@@ -61,6 +61,8 @@ test('le prochain adversaire est chargé : phase finale > derby > revanche > voi
   assert.ok(!charge([joue(7, 20, 10, '2026-08-29'), joue(8, 20, 10, '2026-09-05')], suiv(7)).includes('revanche'), 'gagné contre eux : pas de revanche');
   assert.ok(charge([joue(8, 20, 10, '2026-09-05')], suiv(7)).includes('devant'), '3e contre notre 4e : juste devant');
   assert.ok(charge([joue(8, 20, 10, '2026-09-05')], suiv(9)).includes('derriere'), '5e : juste derrière');
+  const perime = gele({ ...modele([joue(8, 20, 10, '2026-09-05')], suiv(7)), league: [{ id: 29, played: 0 }] });
+  assert.ok(!C.contenu(perime).prochain.charge.includes('devant'), 'classement pas encore à jour : jamais de voisin de classement');
   assert.deepEqual(charge([joue(8, 20, 10, '2026-09-05')], suiv(8)), [], 'rien de particulier : neutre');
   const serie = charge([joue(8, 20, 10, '2026-09-05'), joue(9, 20, 10, '2026-09-12')], suiv(8));
   assert.ok(serie.includes('serie_victoires'));

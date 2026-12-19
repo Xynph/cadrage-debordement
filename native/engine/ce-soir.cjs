@@ -86,6 +86,14 @@ function prochain(model, dernierJoue) {
   return f || null;
 }
 
+// Le classement ne bouge qu'à la clôture de la journée : juste après le match, il n'a pas encore compté ce match.
+// Un voisin de classement n'est annoncé que si la ligne du club a déjà ses matchs joués.
+function classementAJour(model, matchs) {
+  const rows = Array.isArray(model.league) ? model.league : [];
+  const moi = rows.find(r => r && r.id === model.club.id);
+  return !!moi && Number(moi.played) >= matchs.length;
+}
+
 // Ce qui charge le prochain match, par ordre d'importance : une seule étiquette principale, une seconde si elle ajoute.
 function charges(model, matchs, i, suivant, serie) {
   const id = model.club.id, adv = suivant.home.id === id ? suivant.away : suivant.home, tags = [];
@@ -95,7 +103,7 @@ function charges(model, matchs, i, suivant, serie) {
   const dejaVus = matchs.filter(m => m.adversaireId === adv.id);
   if (dejaVus.some(m => m.issue === 'defaite')) tags.push('revanche');
   const monRang = Number(model.club.rank), rangAdv = Number(adv.rank);
-  if (Number.isFinite(monRang) && Number.isFinite(rangAdv) && monRang > 0 && rangAdv > 0 && Math.abs(monRang - rangAdv) === 1) tags.push(rangAdv < monRang ? 'devant' : 'derriere');
+  if (classementAJour(model, matchs) && Number.isFinite(monRang) && Number.isFinite(rangAdv) && monRang > 0 && rangAdv > 0 && Math.abs(monRang - rangAdv) === 1) tags.push(rangAdv < monRang ? 'devant' : 'derriere');
   if (serie.sorte === 'victoires' && serie.n >= 2) tags.push('serie_victoires');
   if (serie.sorte === 'defaites' && serie.n >= SERIE_DEFAITES) tags.push('serie_defaites');
   return { adv, tags };
