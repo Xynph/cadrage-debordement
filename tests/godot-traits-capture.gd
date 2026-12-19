@@ -78,6 +78,9 @@ func run() -> void:
 			print("TRAITS ", etat, " ", v, " bloc présent : ", scr != null, " image ", root.get_viewport().get_texture().get_image().get_size())
 			if not dossier.is_empty():
 				await create_timer(0.8).timeout
+				var g := app.get_node_or_null("GabiGuidage")
+				if g != null: g.visible = false
+				for c: Node in app.find_children("*", "CanvasLayer", true, false): (c as CanvasLayer).visible = false if str(c.name).contains("Guid") else (c as CanvasLayer).visible
 				await RenderingServer.frame_post_draw
 				root.get_viewport().get_texture().get_image().save_png(dossier.path_join("%s-%s-%d.png" % [prefixe, etat, v.x]))
 	app.bridge.stop()
