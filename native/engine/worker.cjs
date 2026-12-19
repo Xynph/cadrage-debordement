@@ -68,7 +68,7 @@ const calendarPlanning=require('./calendar-planning.cjs'),calendarMail=require('
 const rotationPremiereLigne=require('./rotation-premiere-ligne.cjs');
 const jsonCopy=require('./json-copy.cjs'),worldVm=require('./world-vm.cjs'),worldModel=require('./world-model.cjs'),publishedVenue=require('./world-venues.cjs'),worldRegistry=require('./world-registry.json');
 const clubHistory=require('./club-history.json');
-const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs'),friseSaison=require('./frise-saison.cjs');
+const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs'),friseSaison=require('./frise-saison.cjs'),parcoursJoueur=require('./parcours-joueur.cjs');
 const precedemment=require('./precedemment.cjs');
 const {createWorldEditions}=require('./world-editions.cjs');
 const {extendWorldRegistry,extendJapanRegistry,extendNationaleRegistry,extendChampRegistry}=require('./world-pacific-registry.cjs');
@@ -933,7 +933,7 @@ function createBridge(options={}){
     let noms=[];try{noms=JSON.parse(run('JSON.stringify((S.clubs||[]).map(c=>c?.name??null))'));}catch{noms=[];}
     const nomClub=i=>Number.isSafeInteger(i)?noms[i]??null:null;
     const nation=pid=>{try{return nationalFacts.origin(pid)??null;}catch{return null;}};
-    const sortie={legendes:legendesClub.build({releve,records,memoire,titres,nation,nomClub,feuille}),devenus:devenusClub.build({releve,nomClub})};
+    const sortie={legendes:legendesClub.build({releve,records,memoire,titres,nation,nomClub,feuille}),devenus:devenusClub.build({releve,nomClub}),parcours:parcoursJoueur.build({releve,memoire,titres})};
     // Visages : même calcul que les joueurs du modèle (portrait-looks.cjs) ; clés nom/poste (comme les records) pour que la
     // connaissance des joueurs ne greffe rien sur ces lignes d'histoire (Niveau déjà réduit à ce que sait le staff).
     const upgrade=/^world/.test(String(model.meta?.mode??''));
@@ -947,6 +947,8 @@ function createBridge(options={}){
    const valeur=JSON.parse(memoireJoueursMemo.valeur);
    if(valeur.legendes)model.legendesClub=packs.projectExtra(valeur.legendes);
    if(valeur.devenus)model.devenusClub=packs.projectExtra(valeur.devenus);
+   // Parcours des joueurs du club (fiche joueur, onglet Parcours) : seulement les joueurs qui ont des faits.
+   if(valeur.parcours)model.parcoursClub=valeur.parcours;
   };
   const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);if(model?.meta?.mode==='world')model.frise=friseSaison.build(model);if(model?.club&&model.meta?.mode==='world'){model.precedemment=precedemment.contenu(model,(()=>{try{return JSON.parse(run('JSON.stringify(S.live&&S.live.finished?{pair:S.live.pair,score:S.live.score,tries:S.live.tries}:null)'));}catch(e){return null;}})());}return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
@@ -1297,7 +1299,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,departSuivi:true,courrierRepos:true,pointCrise:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,parcoursJoueur:true,departSuivi:true,courrierRepos:true,pointCrise:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1532,6 +1534,8 @@ function createBridge(options={}){
      ctx.nativeAncienneRechercheFM=replay.rechercheFM!==true;
      // Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs).
      ctx.nativeAncienDebuts=replay.debutsJeune!==true;
+     // Avant parcoursJoueur : aucun fait de parcours (blessure, retour, prolongation, prêt) écrit (memoire-joueurs.cjs, 19/12/2026).
+     ctx.nativeAncienParcours=replay.parcoursJoueur!==true;
      // Avant `juillet` : les mouvements annoncés « le 1er juillet » n'avaient lieu qu'à la bascule de saison (calendrier-mutations.cjs, 15/12/2026).
      ctx.nativeAncienJuillet=replay.juillet!==true;
      // Avant `finsJuillet` : fins de contrat et prêts du centre ou des clubs gérés attendaient la bascule (calendrier-mutations.cjs, 16/12/2026).
@@ -2384,6 +2388,7 @@ function createBridge(options={}){
      delete ctx.nativeAncienAdieux;
      delete ctx.nativeAncienDepartSuivi;
      delete ctx.nativeAncienDebuts;
+     delete ctx.nativeAncienParcours;
      delete ctx.nativeAncienCourrierRepos;
      delete ctx.nativeAncienPointCrise;
      delete ctx.nativeAncienRapportsAvantSaison;
