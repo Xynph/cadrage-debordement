@@ -7,6 +7,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const SeasonLabel = preload("res://ui/season_label.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
 
@@ -99,8 +100,7 @@ static func ouvrir(owner_app: Control, groupe: String) -> bool:
 # ---------------------------------------------------------------------------------------------------------------
 static func saison_txt(n: Variant) -> String:
 	if n == null: return "—"
-	var a := int(n)
-	return "%d-%02d" % [a, (a + 1) % 100]
+	return SeasonLabel.label(n)
 
 static func couleur(groupe: String) -> Color: return GROUPES[groupe][2]
 
@@ -414,22 +414,22 @@ func _carte(zone: Rect2, x: Dictionary, recent: bool) -> void:
 	add_child(b)
 	D.place(b, zone)
 	_icone_succes(b, 16, 16, 64, x)
-	# Titre sur une ou deux lignes : jamais coupé.
+	# Titre sur une ou deux lignes dans une boîte de hauteur fixe : le retour à la ligne est celui du Label
+	# (mesure réelle), jamais une largeur estimée ; centré, il ne décale ni le texte ni la jauge.
 	var dispo := zone.size.x - 108.0
-	var long: bool = larg(str(x.titre), 21, 700) > dispo
-	var titre := txt(b, Rect2(96, 8 if long else 12, dispo, 52 if long else 32), str(x.titre), 21, Charte.IVOIRE, 700)
-	if long:
-		titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		titre.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	var bas := 62.0 if long else 50.0
+	var titre := txt(b, Rect2(96, 8, dispo, 52), str(x.titre), 21, Charte.IVOIRE, 700)
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Sans retour à la ligne le Label s'était élargi à son texte (taille minimale) ; la boîte est rendue en fin d'image.
+	titre.set_deferred("size", Vector2(dispo, 52) * C.density)
+	var bas := 66.0
 	_brancher(b, str(x.groupe))
 	if recent:
 		ico(b, Rect2(96, bas + 6, 22, 22), "check", Charte.VERT_CLAIR)
 		txt(b, Rect2(126, bas, zone.size.x - 140, 34), "Saison " + saison_txt(x.saison), 20, Charte.VERT_CLAIR, 700)
 	else:
 		# Texte et jauge à la même hauteur sur toutes les cartes, titre sur une ou deux lignes.
-		txt(b, Rect2(96, 58, dispo, 30), str(x.fait), 19, Charte.IVOIRE_2, 500)
-		_gauge(b, Rect2(96, 96, zone.size.x - 120, 9), x)
+		txt(b, Rect2(96, 66, dispo, 30), str(x.fait), 19, Charte.IVOIRE_2, 500)
+		_gauge(b, Rect2(96, 99, zone.size.x - 120, 9), x)
 
 func _haut_table() -> float: return 266.0
 

@@ -104,7 +104,10 @@ func tient(cle: String) -> void:
 		var l := n as Label
 		if not l.is_visible_in_tree() or l.text.strip_edges().is_empty(): continue
 		var zone := encre(l)
-		if zone.size.x > l.size.x + 1.0: coupes.append("%s %d/%d" % [l.text, zone.size.x, l.size.x])
+		if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			# Texte à retour à la ligne : jugé à ses lignes (deux au plus), jamais à sa largeur d'une seule ligne.
+			if l.get_line_count() > 2 or l.get_line_count() > l.get_visible_line_count(): coupes.append("%s %d lignes" % [l.text, l.get_line_count()])
+		elif zone.size.x > l.size.x + 1.0: coupes.append("%s %d/%d" % [l.text, zone.size.x, l.size.x])
 		if not dans_defile(l, racine) and not fenetre.encloses(zone): coupes.append("(hors fenêtre) " + l.text)
 		if l.get_theme_font_size("font_size") < 11: petits.append(l.text)
 	check(coupes.is_empty(), "%s : %d texte(s) coupé(s) : %s" % [cle, coupes.size(), " | ".join(coupes.slice(0, 8))])
