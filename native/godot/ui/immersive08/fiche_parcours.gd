@@ -10,6 +10,7 @@ const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Frise = preload("res://ui/immersive08/fiche_frise.gd")
 
 ## Index de l'onglet dans `immersive_player_tab` (après Développement, avant Repères).
 const ONGLET := 7
@@ -21,8 +22,9 @@ const LIBELLES := {1: "Convocation", 2: "Titularisation", 3: "Essai"}
 const MOMENTS := {1: "Première convocation", 2: "Première titularisation", 3: "Premier essai"}
 
 ## Bas de la page (marge comprise) : la fiche ne défile pas plus loin que les tuiles.
-static func hauteur(top: float) -> float:
-	return top + HAUT_RAIL + ECART + HAUT_TUILE + 50.0
+static func hauteur(top: float, app: Control = null, player: Dictionary = {}) -> float:
+	var frise := Frise.hauteur(app, player) if app != null else 0.0
+	return top + HAUT_RAIL + ECART + HAUT_TUILE + (ECART + frise if frise > 0.0 else 0.0) + 50.0
 
 static func releve(app: Control) -> Dictionary:
 	var v: Variant = app.model.get("clubLife", {}).get("memoireJoueurs", {})
@@ -82,9 +84,11 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 		_label(carte, 32, 66, str(tuiles[i][0]).to_upper(), 26, Charte.IVOIRE_2, 600, largeur - 64)
 		if i < 3: _label(carte, 32, 236, str(tuiles[i][2]), 150, Charte.IVOIRE, 600, largeur - 64).name = "Valeur"
 		else: _niveaux(carte, app, player, liste, arrivee(app, id))
+	# Carrière au club : la frise datée des saisons, sous les tuiles (rien si le joueur n'a aucun fait).
+	Frise.construire(page, app, player, y + HAUT_TUILE + ECART)
 	sans_infobulle(rail)
 	for enfant: Node in page.get_children():
-		if enfant.name.begins_with("PlayerParcours"): sans_infobulle(enfant)
+		if enfant.name.begins_with("PlayerParcours") or enfant.name == "PlayerFrise": sans_infobulle(enfant)
 
 ## Aucune infobulle au survol (règle de Léo) : les libellés et pastilles que les gabarits communs posent en portent une.
 static func sans_infobulle(racine: Node) -> void:

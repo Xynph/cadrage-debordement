@@ -4,10 +4,10 @@
 // mémoire du club : capitaines ; palmarès : titres). Fonction pure : aucune écriture, aucun hasard.
 //
 // Entrée : {releve: clubLife.memoireJoueurs, memoire: clubLife.memoireClub, titres: Map(saison → nombre de titres)}.
-// Sortie : {id: [[saison, semaine|-1, genre, a, b, c]]} du plus ancien au plus récent ; un joueur sans fait n'y figure pas
+// Sortie : {id: [[saison, semaine|-1, genre, a, b, c, d]]} du plus ancien au plus récent ; un joueur sans fait n'y figure pas
 // (fiche vide). Semaine -1 = fait de saison entière, rangé en fin de saison. Genres :
 //   arrivee {a: motif|null, b: Niveau|null}   debut {a: moment 1 convocation | 2 titularisation | 3 essai, b: Niveau|null}
-//   bilan {a: matchs, b: essais, c: minutes}  capitaine  titre {a: nombre}   blessure {a: semaines}   retour {a: semaines|null}
+//   bilan {a: matchs, b: essais, c: minutes, d: Niveau de fin de saison|null}  capitaine  titre {a: nombre}   blessure {a: semaines}   retour {a: semaines|null}
 //   prolongation {a: saison de fin}   pret {a: club d'accueil}   finpret   depart {a: motif, b: destination}
 // Le Niveau est la valeur brute déjà exposée par la mémoire des joueurs : l'écran la passe par la connaissance du staff
 // (lettre, ou rien pour un joueur jamais observé) ; la frise ne porte aucune seconde note.
@@ -19,10 +19,10 @@ const entier = x => Number.isSafeInteger(x);
 function build({ releve, memoire, titres } = {}) {
   const out = new Map();
   if (!obj(releve)) return {};
-  const poser = (id, saison, semaine, genre, a = null, b = null, c = null) => {
+  const poser = (id, saison, semaine, genre, a = null, b = null, c = null, d = null) => {
     if (!entier(saison) || id == null) return;
     const l = out.get(String(id)) ?? out.set(String(id), []).get(String(id));
-    l.push([saison, entier(semaine) ? semaine : -1, genre, a, b, c]);
+    l.push([saison, entier(semaine) ? semaine : -1, genre, a, b, c, d]);
   };
   for (const m of releve.mouvements ?? []) {
     // [saison, sens, id, semaine, montant, niveau, motif, destination]
@@ -46,7 +46,7 @@ function build({ releve, memoire, titres } = {}) {
       const id = String(j[0]), tot = totaux.get(id + ':' + saison);
       const matchs = tot ? tot[0] : null, essais = tot ? tot[1] : null, minutes = j[1] | 0;
       if (!(minutes > 0) && !(matchs > 0)) continue;
-      poser(id, saison, -1, 'bilan', matchs, essais, minutes);
+      poser(id, saison, -1, 'bilan', matchs, essais, minutes, j[2] ?? null);
       (joue.get(saison) ?? joue.set(saison, new Set()).get(saison)).add(id);
     }
   }
