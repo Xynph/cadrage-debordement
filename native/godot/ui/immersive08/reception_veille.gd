@@ -179,10 +179,10 @@ static func _a(app: Control, message: Dictionary, bloc: Control, f: Dictionary, 
 	bandeau.name = "VeilleBandeau"
 	_lien(bandeau, _rivalites.bind(app, f), "VeilleBandeauLien", "Rivalités")
 	var suivant: Dictionary = f.suivant
-	D.text(bandeau, 28, 42, ("DERNIER DUEL · " + f.date) if f.passe and not str(f.date).is_empty() else "DERNIER DUEL" if f.passe else "PREMIER DUEL", 24, Charte.IVOIRE_2, 700, 520).name = "VeilleSurtitre"
+	D.text(bandeau, 28, 42, ("DERNIER DUEL · " + f.date) if f.passe and not str(f.date).is_empty() else "DERNIER DUEL" if f.passe else "", 24, Charte.IVOIRE_2, 700, 520).name = "VeilleSurtitre"
 	if not suivant.is_empty():
 		var demain := "DEMAIN · " + str(suivant.lieu).to_upper()
-		R.pastille(bandeau, l - 28 - R.largeur(demain, 22) - 26, 42, demain, Charte.DORE, "", "VeilleDemain", 22)
+		R.pastille(bandeau, l - 28 - R.largeur(demain, 22) - 26, 42, demain, Charte.IVOIRE, "", "VeilleDemain", 22)
 	# Rangée du duel : place réservée en bas pour les cinq derniers et le bilan.
 	var bas_h := 64.0
 	var cote := clampf(hb - 60.0 - bas_h - 16.0, 56.0, 124.0)
@@ -231,7 +231,7 @@ static func _b(app: Control, message: Dictionary, bloc: Control, f: Dictionary, 
 	D.place(photo, Rect2(0, 0, w, h * .5))
 	D.text(t2, 24, 42, "TRIBUNES", 24, Charte.IVOIRE, 700, w - 48)
 	var suivant: Dictionary = f.suivant
-	if not suivant.is_empty(): R.pastille(t2, 24, h * .5 - 26, "DEMAIN · " + str(suivant.lieu).to_upper(), Charte.DORE, "", "VeilleDemain", 22)
+	if not suivant.is_empty(): R.pastille(t2, 24, h * .5 - 26, "DEMAIN · " + str(suivant.lieu).to_upper(), Charte.IVOIRE, "", "VeilleDemain", 22)
 	_phrase(t2, Rect2(24, h * .5 + 20, w - 48, h * .5 - 32), f.supporters, 30, Charte.IVOIRE, 700, "VeilleSupporters")
 	_lien(t2, _club.bind(app, f.own), "VeilleTuileTribunesLien", "Notre club")
 	# Dernier duel.
@@ -239,7 +239,7 @@ static func _b(app: Control, message: Dictionary, bloc: Control, f: Dictionary, 
 	t3.name = "VeilleTuileDuel"
 	t3.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	_lien(t3, _rivalites.bind(app, f), "VeilleTuileDuelLien", "Rivalités")
-	D.text(t3, 24, 42, ("DERNIER DUEL · " + f.date) if f.passe and not str(f.date).is_empty() else "DERNIER DUEL" if f.passe else "PREMIER DUEL", 24, Charte.IVOIRE_2, 700, w - 48).name = "VeilleSurtitre"
+	D.text(t3, 24, 42, ("DERNIER DUEL · " + f.date) if f.passe and not str(f.date).is_empty() else "DERNIER DUEL" if f.passe else "", 24, Charte.IVOIRE_2, 700, w - 48).name = "VeilleSurtitre"
 	var cote := clampf(h * .19, 76.0, 104.0)
 	var cy := 62.0
 	_ecusson(app, t3, f.nous, f.own, Rect2(24, cy, cote, cote), "VeilleEcussonNous")
@@ -379,18 +379,18 @@ static func echo(row: Control, pair: Dictionary, at: Dictionary, date: Button, l
 			for look: String in ["normal", "hover", "pressed", "focus"]:
 				var s := date.get_theme_stylebox(look).duplicate() as StyleBoxFlat
 				if s == null: continue
-				s.bg_color = Charte.VOILE_DORE if look == "normal" else Charte.VOILE_DORE.lightened(.08)
-				s.border_color = Charte.DORE
+				s.bg_color = Charte.PANNEAU_3 if look == "normal" else Charte.PANNEAU_3.lightened(.08)
+				s.border_color = Charte.IVOIRE_2
 				s.set_border_width_all(maxi(1, C.px(1.5)))
 				date.add_theme_stylebox_override(look, s)
-			for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: date.add_theme_color_override(key, Charte.DORE)
+			for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: date.add_theme_color_override(key, Charte.IVOIRE)
 			date.tooltip_text = ""
 		"B":
-			var voile := D.rect(row, Rect2(0, 0, largeur, hauteur), Charte.VOILE_DORE)
+			var voile := D.rect(row, Rect2(0, 0, largeur, hauteur), Color(Charte.IVOIRE, .06))
 			voile.name = "RivalryVeilleVoile"
 			voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.move_child(voile, 0)
-			var lisere := D.rect(row, Rect2(0, 0, 6, hauteur), Charte.DORE)
+			var lisere := D.rect(row, Rect2(0, 0, 6, hauteur), Charte.IVOIRE_2)
 			lisere.name = "RivalryVeilleLisere"
 			lisere.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		"C":
