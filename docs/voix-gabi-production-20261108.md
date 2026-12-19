@@ -20,14 +20,14 @@ L'architecture retenue est une **préproduction de WAV**, sans clientGoogle ni c
 
 Preuves locales : plan74textes, `production.json`, arrêt durable, QC et transcriptions dans le dossier externe ; rapport de réception `task-21-voice-production-report.md` du workspace de mission. Aucune écoute humaine complète, couverture74/74 ou voix finale livrée n'est revendiquée.
 
-## Mise à jour du 19 décembre 2026 — voix « R1 » (synthèse locale), non branchées
+## Mise à jour du 19 décembre 2026 — voix « R1 » actives
 
-**État réel du jeu** : depuis le 8 novembre, `manifest.json` du guide porte 74 clips ElevenLabs finaux (`eleven-final-*`), tous accordés au texte actuel de `dialogues.json` ; les clips Qwen ne sont plus actifs. Le paragraphe « 13 fichiers sur 74 » ci-dessus est historique.
+**Voix R1** : les 74 clips actifs du guide (`r1-<id>.wav`, PCM16 mono 24 kHz) sont des voix 100 % synthétiques, générées en local avec VoxCPM2 (licence Apache-2.0) à partir des textes exacts de `dialogues.json`, avec pour timbre de référence la voix ElevenLabs validée (abonnement Starter). Aucun enregistrement humain. Chaque clip a une retranscription locale fidèle à au moins 92,8 % ; **aucune écoute humaine n'a eu lieu**. Crédits : mention « voix synthétiques ».
 
-**Voix R1** : 102 WAV mono 24 kHz PCM16 générés en local avec VoxCPM2 (licence Apache-2.0), avec pour timbre de référence la voix ElevenLabs validée (abonnement Starter). Voix 100 % synthétique, aucun enregistrement humain. Rangés hors du dépôt dans `E:/Cadrage-Debordement/audio/Gabi-R1-voxcpm2/` (74 du plan + 28 répliques `extra-*`, avec `_rapport.json`). Chaque clip a une retranscription locale fidèle à au moins 90 % ; aucune écoute humaine.
+**Conditions** : VoxCPM2 est Apache-2.0, mais le timbre de référence vient d'une sortie ElevenLabs : la licence et les conditions ElevenLabs sur cet usage sont **à vérifier avant toute sortie commerciale**.
 
-**Pourquoi ils ne sont pas branchés** : le plan `plan-74.json` porte les anciens textes. Seuls 15 ids ont le texte exact du jeu actuel (club-01, effectif-01, composition-02, entrainement-01, entrainement-03, tactique-01, resultat-01, calendrier-01, classements-01, classements-03, finances-01, recrutement-01, recrutement-02, territoire-01, formation-03) ; les 59 autres diraient un autre texte que celui affiché. Remplacer seulement ces 15 mélangerait deux voix dans le guide. Le lecteur joue par texte exact et empreinte ; aucun événement du jeu (défaite, blessure, transfert…) ne lit de clip, donc les 28 `extra-*` n'ont pas d'emplacement.
+**Archives** : les 74 WAV `eleven-final-*` (ElevenLabs) et les 38 WAV Qwen restent dans le dépôt, non actifs (le manifeste ne les cite plus). Les sources R1, 28 répliques `extra-*` inventées comprises, sont rangées hors du dépôt dans `E:/Cadrage-Debordement/audio/Gabi-R1-voxcpm2/` ; les `extra-*` ne sont pas branchées (aucun événement du jeu ne lit de clip).
 
-**Suite possible** : régénérer les 74 clips R1 depuis les textes actuels de `dialogues.json`, les écouter, puis remplacer en bloc (manifeste, empreintes, `lip-sync.json`).
+**Lèvres** : `scripts/gabi-lip-sync-r1.py` régénère `lip-sync.json` d'après le son seul (ouverture, arrondi, étirement, fermeture dans les brèves pauses), sans alignement phonétique.
 
-**Crédits** : mention « voix synthétiques » à prévoir. Avant toute sortie commerciale, vérifier la licence et les conditions ElevenLabs sur l'usage d'une voix ElevenLabs comme timbre de référence ; VoxCPM2 (Apache-2.0) n'impose pas cette condition, mais le timbre en dérive.
+**Le son du guide de carrière reste coupé** : `main_demarrage.gd` appelle `coach.setup(m, false)` ; les clips sont vérifiés par la suite `godot-guide-voice`, mais ne sortent pas dans le jeu tant que ce paramètre reste à `false`.
