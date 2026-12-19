@@ -58,17 +58,46 @@ static func _carte(app: Control, bloc: Control, s: Dictionary, largeur: float) -
 	var etiquette: Variant = {"victoire": "PLUS LARGE VICTOIRE", "debut": str(s.get("moment", "")).to_upper(), "arrivee": "SIGNATURE", "depart": "DÉPART"}.get(genre, "")
 	D.text(cadre, largeur - 28, 52, etiquette, 22, Charte.VERT_CLAIR, 800, 560, HORIZONTAL_ALIGNMENT_RIGHT)
 	var milieu := largeur / 2.0
-	if genre == "victoire" or genre == "debut":
+	if genre == "victoire":
 		TK.ecusson(app, cadre, Rect2(milieu - 600, 160, 150, 150), club.get("id", 0), str(club.get("name", "")))
 		TK.ecusson(app, cadre, Rect2(milieu + 360, 160, 150, 150), int(s.get("adv", 0)), str(s.get("adversaire", "")))
-		D.text(cadre, milieu - 170, 320, "%d" % int(s.get("pour", 0)), 180, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_RIGHT)
-		D.text(cadre, milieu, 310, "–", 120, Charte.IVOIRE_3, 600, 60, HORIZONTAL_ALIGNMENT_CENTER)
-		D.text(cadre, milieu + 100, 320, "%d" % int(s.get("contre", 0)), 180, Charte.IVOIRE_2, 800, 300)
-		D.text(cadre, milieu + 435, 350, str(s.get("adversaire", "")).to_upper(), 28, Charte.VERT_CLAIR, 800, 460, HORIZONTAL_ALIGNMENT_CENTER)
+		_score(cadre, milieu, s)
+		_nom_ajuste(cadre, milieu + 435, 350, str(s.get("adversaire", "")).to_upper(), 28, 460.0, Charte.VERT_CLAIR)
+	elif genre == "debut":
+		TK.ecusson(app, cadre, Rect2(28, 120, 110, 110), club.get("id", 0), str(club.get("name", "")))
+		TK.ecusson(app, cadre, Rect2(largeur - 138, 120, 110, 110), int(s.get("adv", 0)), str(s.get("adversaire", "")))
+		_nom_ajuste(cadre, milieu, 215, str(s.get("joueur", "")).to_upper(), 84, largeur - 340.0, Charte.IVOIRE)
+		var minute := int(s.get("minute", -1))
+		if minute >= 0: D.text(cadre, milieu, 330, "%d′" % minute, 120, Charte.VERT_CLAIR, 800, 400, HORIZONTAL_ALIGNMENT_CENTER)
+		var lieu := "%d – %d" % [int(s.get("pour", 0)), int(s.get("contre", 0))]
+		if not str(s.get("adversaire", "")).is_empty(): lieu += "  ·  " + str(s.get("adversaire", "")).to_upper()
+		_nom_ajuste(cadre, milieu, 430, lieu, 34, largeur - 80.0, Charte.IVOIRE_2)
 	else:
-		D.text(cadre, milieu, 300, str(s.get("joueur", "")).to_upper(), 84, Charte.IVOIRE, 800, largeur - 80, HORIZONTAL_ALIGNMENT_CENTER)
+		TK.ecusson(app, cadre, Rect2(milieu - 75, 110, 150, 150), club.get("id", 0), str(club.get("name", "")))
+		_nom_ajuste(cadre, milieu, 340, str(s.get("joueur", "")).to_upper(), 84, largeur - 80.0, Charte.IVOIRE)
+		var motif := str(s.get("motif", ""))
+		if genre == "depart" and not motif.is_empty(): _nom_ajuste(cadre, milieu, 430, motif, 32, largeur - 80.0, Charte.IVOIRE_2)
 	_comparatif(app, bloc, 490.0, largeur)
 	_lien(app, cadre, s, "SouvenirOuvrir")
+
+static func _score(cadre: Control, milieu: float, s: Dictionary) -> void:
+	D.text(cadre, milieu - 170, 320, "%d" % int(s.get("pour", 0)), 180, Charte.IVOIRE, 800, 300, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(cadre, milieu, 310, "–", 120, Charte.IVOIRE_3, 600, 60, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(cadre, milieu + 100, 320, "%d" % int(s.get("contre", 0)), 180, Charte.IVOIRE_2, 800, 300)
+
+## Texte centré en x, jamais coupé : la taille diminue jusqu'à 40 % puis le texte passe sur deux lignes.
+static func _nom_ajuste(parent: Control, x: float, y: float, texte: String, taille: int, largeur: float, couleur: Color) -> void:
+	var t := taille
+	while t > int(taille * 0.4) and R.largeur(texte, t, 800) > largeur: t -= 2
+	if R.largeur(texte, t, 800) <= largeur:
+		D.text(parent, x, y, texte, t, couleur, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	var mots := texte.split(" ")
+	var moitie := int(ceil(mots.size() / 2.0))
+	var haut := " ".join(mots.slice(0, moitie))
+	var bas := " ".join(mots.slice(moitie))
+	D.text(parent, x, y - t * 0.55, haut, t, couleur, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+	D.text(parent, x, y + t * 0.55, bas, t, couleur, 800, largeur, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## « Il y a un an → aujourd'hui » : bilan de la saison passée et de la saison en cours (mémoire du club), ▲▼ avec le chiffre.
 static func _comparatif(app: Control, bloc: Control, y: float, largeur: float) -> void:

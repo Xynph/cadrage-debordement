@@ -948,7 +948,7 @@ const MAX_CARTES_DEPART = 60;
         const [id, moment, saison, semaine, minute, pour, contre, adv] = e, f = fiche(id);
         if (saison !== an || !proche(semaine) || !f || !MOMENTS_SOUVENIR[moment]) continue;
         const detail = [moment === 3 && minute !== null ? minute + 'e minute' : null, pour + '-' + contre, F.name(adv) ? 'face à ' + F.name(adv) : null].filter(Boolean).join(' · ');
-        out.push({ prio: [0, 1, 4, 6][moment], key: 'd:' + id + ':' + moment, player: id, vars: { genre: 'debut', lien: lien(id), joueur: f[1], moment: MOMENTS_SOUVENIR[moment], detail, moment_id: moment, minute: minute ?? -1, pour, contre, adv, niveau: e[8] ?? -1, saison: an, semaine } });
+        out.push({ prio: [0, 1, 4, 6][moment], key: 'd:' + id + ':' + moment, player: id, vars: { genre: 'debut', lien: lien(id), joueur: f[1], moment: MOMENTS_SOUVENIR[moment], detail, moment_id: moment, minute: minute ?? -1, pour, contre, adv, adversaire: F.name(adv) || '', niveau: e[8] ?? -1, saison: an, semaine } });
       }
       const minutes = new Map();
       for (const [saison, , liste] of releve?.saisons || []) if (saison === an) for (const [id, m] of liste) minutes.set(id, m);

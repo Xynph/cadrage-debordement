@@ -3,6 +3,7 @@ extends SceneTree
 ## courrier ; le bouton ouvre Club › Histoire (plus large victoire) ou la fiche du joueur (essai d'un jeune), sans phrase d'aide.
 ## À 1280×720 et 1920×1080. CD_SOUVENIR_CAPTURES=<dossier> (hors --headless) : captures.
 const Flow = preload("helpers/contextual_flow.gd")
+const Souvenir = preload("res://ui/immersive08/reception_souvenir.gd")
 const Mail = preload("res://ui/club_mail.gd")
 var app: Control
 var checks := 0
@@ -48,8 +49,8 @@ func run() -> void:
 	if not await Flow.settle_club_meetings(app, self, check): finish(); return
 	app.coach.close()
 	var courriers: Array = Mail.mails(app.model).filter(func(m: Dictionary) -> bool: return str(m.get("type", "")) == "souvenir")
-	check(courriers.size() == 2, "Deux courriers « Il y a un an » reçus")
-	if courriers.size() != 2: finish(); return
+	check(courriers.size() == 4, "Quatre courriers « Il y a un an » reçus")
+	if courriers.size() != 4: finish(); return
 	var fiche: Dictionary = courriers.filter(func(m: Dictionary) -> bool: return str(m.ecran) == "parcours")[0] if courriers.any(func(m: Dictionary) -> bool: return str(m.ecran) == "parcours") else {}
 	var histoire: Dictionary = courriers.filter(func(m: Dictionary) -> bool: return str(m.ecran) == "histoire")[0] if courriers.any(func(m: Dictionary) -> bool: return str(m.ecran) == "histoire") else {}
 	check(not fiche.is_empty() and not histoire.is_empty(), "Un lien vers la fiche, un lien vers l'Histoire")
@@ -76,8 +77,55 @@ func run() -> void:
 		var lien := found("InboxClubMailOpen") as Button
 		check(lien != null and lien.text.contains("Parcours"), cle + " : « Ouvrir · Parcours du joueur »")
 		await capture("souvenir-joueur-" + cle)
+	# Données au format réel du moteur : chaque genre montre son fait (nom du joueur, minute, motif), sans texte coupé.
+	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(t)
+		for genre: String in ["victoire", "debut", "arrivee", "depart"]:
+			var mails := courriers.filter(func(m: Dictionary) -> bool: return str(m.souvenir.get("genre", "")) == genre)
+			check(mails.size() == 1, "Un courrier de genre " + genre)
+			if mails.is_empty(): continue
+			var m: Dictionary = mails[0]
+			await ouvrir_courrier(str(m.id))
+			var bloc := found("InboxSouvenir")
+			check(bloc != null, genre + " : carte affichée")
+			if bloc == null: continue
+			var textes := textes_de(bloc)
+			if genre == "victoire":
+				check(tronques(bloc).is_empty(), "victoire : aucun texte coupé")
+				await capture("souvenir-victoire-%d" % t.x)
+				continue
+			check(textes.has(str(m.souvenir.joueur).to_lower()), genre + " : le nom du joueur est affiché (%s)" % str(m.souvenir.joueur))
+			if genre == "debut" and int(m.souvenir.minute) >= 0: check(textes.has("%d′" % int(m.souvenir.minute)), "debut : la minute est affichée")
+			if genre == "depart": check(textes.has(str(m.souvenir.motif).to_lower()), "depart : le motif est gardé")
+			check(tronques(bloc).is_empty(), genre + " : aucun texte coupé")
+			await capture("souvenir-%s-%d" % [genre, t.x])
+	# Nom d'adversaire très long : réduit ou sur deux lignes, jamais tronqué.
+	var long_mail := {"type": "souvenir", "joueur": "", "souvenir": {"genre": "victoire", "pour": 45, "contre": 7, "adv": 3, "adversaire": "Association Sportive Montferrandaise Clermont Auvergne Rugby", "semaine": 10, "saison": 1}}
+	var long_bloc := Souvenir.bloc_mail(app, long_mail, 900.0, "x")
+	check(long_bloc != null, "Bloc de victoire à nom très long construit")
+	if long_bloc != null:
+		app.add_child(long_bloc)
+		await settle(4)
+		check(tronques(long_bloc).is_empty(), "Nom d'adversaire très long : jamais tronqué")
+		long_bloc.queue_free()
 	check(Mail.prepare(app, "histoire", "", false) == "Club", "Ouverture directe : route Club")
 	finish()
+
+func textes_de(n: Node) -> Array:
+	var out: Array = []
+	if n is Label: out.append((n as Label).text.to_lower())
+	for c: Node in n.get_children(): out.append_array(textes_de(c))
+	return out
+
+## Étiquettes dont le texte ne tient pas dans leur largeur (donc coupées par « … »).
+func tronques(n: Node) -> Array:
+	var out: Array = []
+	if n is Label:
+		var l := n as Label
+		var police := l.get_theme_font("font")
+		if police.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 2.0: out.append(l.text)
+	for c: Node in n.get_children(): out.append_array(tronques(c))
+	return out
 
 func finish() -> void:
 	print("SOUVENIR AN : %d contrôles, %d échec(s)" % [checks, failures.size()])

@@ -21,14 +21,14 @@ function preparer(dossier) {
     const semaine0 = json('S.worldMode.week');
     run("S.season=2;S.clubMail=null;nativeSystems.domain('clubMail').observe();''");
     const jour = json('S.clubMail.last');
-    const [jeune] = json('S.clubs[S.club].players.slice(18,19).map(p=>String(p.id))');
+    const [jeune, arrive] = json('S.clubs[S.club].players.slice(18,20).map(p=>String(p.id))');
     const adv = json('S.club===0?1:0');
     run(`S.memoireClub={version:1,saisons:[{saison:1,club:S.club,bilan:[10,0,5],pour:300,contre:200,largeVictoire:{pour:45,contre:7,adversaire:${adv},semaine:10},affluence:null,capitaine:null,joueurs:[]}]};
-      S.memoireJoueurs={version:1,debut:null,courant:null,fiches:{},mouvements:[],saisons:[],frais:[],grand:[],
+      S.memoireJoueurs={version:1,debut:null,courant:null,fiches:{zz1:['Aurélien Faux','Pilier',33,null,null,null],[${JSON.stringify(arrive)}]:['Kévin Arrivé','Ailier',24,null,null,null]},mouvements:[[1,S.club,-1,'zz1',11,null,70,'finContrat',null],[1,S.club,1,${JSON.stringify(arrive)},12,null,70,'transfert',null]],saisons:[{saison:1,club:S.club,matchs:20,joueurs:[['zz1',1400,70]]}],frais:[],grand:[],
        debuts:[[${JSON.stringify(jeune)},3,1,9,63,24,10,${adv},60,S.club]],suivi:{[S.club]:1}};S.worldMode.week=11;''`);
     const plus = n => new Date(Date.parse(jour + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
-    run(`nativeSystems.domain('clubMail').recevoir(S,${JSON.stringify(plus(40))});nativeSystems.domain('clubMail').recevoir(S,${JSON.stringify(plus(70))});''`);
-    assert.equal(json('S.clubMail.mails.filter(m=>m.type==="souvenir").length'), 2, 'deux souvenirs écrits par le moteur');
+    run(`nativeSystems.domain('clubMail').recevoir(S,${JSON.stringify(plus(40))});nativeSystems.domain('clubMail').recevoir(S,${JSON.stringify(plus(70))});nativeSystems.domain('clubMail').recevoir(S,${JSON.stringify(plus(100))});nativeSystems.domain('clubMail').recevoir(S,${JSON.stringify(plus(130))});''`);
+    assert.equal(json('S.clubMail.mails.filter(m=>m.type==="souvenir").length'), 4, 'quatre souvenirs écrits par le moteur');
     // Les courriers sont écrits : la mémoire fabriquée et la saison truquée s'effacent (la sauvegarde reste valide).
     run("delete S.memoireClub;delete S.memoireJoueurs;S.season=1;S.worldMode.week="+semaine0+";''");
     jeu.regler(jeu.call('snapshot'));
@@ -36,7 +36,7 @@ function preparer(dossier) {
     jeu.fermer();
     jeu = ouvrir();
     const model = jeu.regler(jeu.call('snapshot'));
-    assert.equal(model.clubLife.clubMail.mails.filter(m => m.type === 'souvenir').length, 2, 'courriers rechargés');
+    assert.equal(model.clubLife.clubMail.mails.filter(m => m.type === 'souvenir').length, 4, 'courriers rechargés');
     jeu.call('save');
   } finally { jeu.fermer(); }
 }
