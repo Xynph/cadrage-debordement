@@ -687,6 +687,16 @@ static func _gabi(parent: Node, app: Control) -> void:
 		pas.toggled.connect(func(v: bool):
 			if v: PremiersPasGuide.remettre(guide)
 			else: PremiersPasGuide.masquer(guide))
+		# Voix de Gabi : active par défaut (Léo, 19/12/2026) ; un clic la coupe ou la rétablit, retenu dans les préférences.
+		if app.get("user_preferences") != null:
+			var rang_voix := C.h(10)
+			colonne.add_child(rang_voix)
+			var voix := _interrupteur("PreferencesGabiVoice", "Voix de Gabi")
+			rang_voix.add_child(voix)
+			voix.tooltip_text = ""  # Règle de Léo : ni son ni bulle au survol.
+			rang_voix.add_child(_legende("VOIX", 0))
+			voix.set_pressed_no_signal(bool(app.user_preferences.data.get("gabi_voice", true)))
+			voix.toggled.connect(func(v: bool): app.user_preferences.set_value("gabi_voice", v))
 		# « Je connais la maison » les a masqués : un bouton les ramène, Gabi les remontre au Bureau.
 		if str(PremiersPasGuide.etat(guide.data).fin) == "masque" and PremiersPasGuide.avant_premiere_journee(app.model):
 			var revoir := _action("Revoir les premiers pas", "PreferencesRevoirPremiersPas", func():
