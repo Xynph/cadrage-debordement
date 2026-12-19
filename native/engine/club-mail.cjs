@@ -18,6 +18,7 @@
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
+const { classeClub } = require('./courrier-classe.cjs');
 const { baseName, deChampionnat, nameOf } = require('./competition-identities.cjs');
 const { cadresPartants, CADRE } = require('./legendes-club.cjs');
 // Matchs d'avant carrière des légendes qui ont un joueur du jeu, par club : le courrier d'adieux compte les mêmes cadres que
@@ -51,7 +52,8 @@ const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.str
   + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';'
   + 'const nativeClubMailAvantCarriere=' + JSON.stringify(AVANT_CARRIERE) + ';'
   + 'const nativeClubMailCadre=' + JSON.stringify(CADRE) + ';'
-  + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');';
+  + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');'
+  + 'const nativeClubMailClasse=(' + classeClub.toString() + ');';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
@@ -1537,7 +1539,7 @@ const MAX_CARTES_DEPART = 60;
         vars: { ...playerVars(p), match: shortDate(h.date), retour: shortDate(h.retour), jours: daysBetweenIso(h.date, h.retour), motif: prot ? c.MOTIFS[prot.critere] : 'commotion confirmée', antecedents: '' } };
       const r = render(m), cat = D.categories?.[t.categorie] || {};
       out.push({ id: 'med-' + (hash(cle) % 100000), type: m.type, date: m.date, categorie: t.categorie, categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-        arret: false, nature: 'info', importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: p.id, club: null, affaireId: null, status: 'info', choice: null, resultat: null, reponses: [], delegue: false, reponse: null });
+        arret: false, nature: 'info', classe: 'savoir', importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: p.id, club: null, affaireId: null, status: 'info', choice: null, resultat: null, reponses: [], delegue: false, reponse: null });
     }
     return out;
   }
@@ -1553,7 +1555,7 @@ const MAX_CARTES_DEPART = 60;
         const chosen = reponsesDe(m).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps, ...(r.motGabi ? { motGabi: r.motGabi } : {}),
           ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
-          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
+          arret: nature(m.type) === 'action', nature: nature(m.type), classe: nativeClubMailClasse(TYPES, m.type, m.status), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
