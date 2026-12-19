@@ -804,6 +804,8 @@ const MAX_CARTES_DEPART = 60;
     bilan_championnat() { return []; },
     // Point de crise : écrit hors quotas par pointCrise (réception du jour), jamais par la boucle des déclencheurs.
     point_crise() { return []; },
+    // Récit d'une défaite : écrit par recitDefaite (réception du jour), jamais par la boucle des déclencheurs.
+    defaite_recit() { return []; },
     investissements(F) {
       const v = typeof investCourrier === 'function' ? investCourrier() : null;
       return v ? [{ key: 'investissements:' + F.s.season, vars: v }] : [];
@@ -1146,7 +1148,7 @@ const MAX_CARTES_DEPART = 60;
     const rang = {}, alterne = c => TYPES[c.type]?.declencheur === 'ds_contrats';
     for (const c of candidates) if (alterne(c)) c.rang = rang[c.type] = (rang[c.type] ?? -1) + 1;
     // Point de crise (marqueur pointCrise) : hors quotas, il prend la place du débrief de ce match.
-    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; }
+    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; if (!defaiteAncienne()) recitDefaite(s, st, F, d, !!k); }
     candidates.sort((a, b) => (TYPES[a.type]?.priorite ?? 99) - (TYPES[b.type]?.priorite ?? 99) || (a.rang ?? 0) - (b.rang ?? 0) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0));
     const week = monday(d), counts = {};
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
@@ -1557,6 +1559,7 @@ const MAX_CARTES_DEPART = 60;
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
+        if (m.type === 'defaite_recit') { mail.recit = { genre: m.vars.genre, role: m.vars.role, joueur: m.vars.joueur || '', adversaire: m.vars.adversaire, pour: m.vars.pour, contre: m.vars.contre, club: m.vars.adv }; mail.ecran = m.player !== null && ['jeune', 'staff'].includes(m.vars.role) ? 'parcours' : 'histoire'; }
         if (m.crise) mail.crise = { defaites: m.crise.defaites, gabi: m.crise.gabi, indicateurs: copy(m.crise.indicateurs), actions: actionsCrise(S, m.crise) };
         if (m.cartes) mail.cartes = cartesDuMail(S, m);
         const agent = agentDuMail(m);
@@ -1926,6 +1929,56 @@ const MAX_CARTES_DEPART = 60;
     ligne('vestiaire', 'Le vestiaire', 'Moral ' + Math.round(s.morale ?? 70) + ' · effet léger', 'Réunir', 'Vestiaire', tenue ? 'fait' : 'libre', r && !(s.live && !s.live.finished) ? '' : motif,
       r ? { name: 'conversation_groupe_ouvrir', payload: { context: g.context, invitation: r.invitation } } : null);
     return out;
+  }
+  // ------------------------------------------------------------------ une défaite laisse une histoire (19/12/2026)
+  // Après une défaite marquante (derby perdu, défaite de trois points ou moins, défaite lourde, joueur blessé dans le match, deuxième
+  // défaite de suite), UN fil d'histoire avance, une seule fois par défaite et au plus tous les `intervalle` jours : un mot de celui
+  // qui parle (capitaine, jeune resté en jeu jusqu'au bout, service médical) tiré des faits du match, et un souvenir ajouté à la
+  // mémoire du club (S.memoireClub.souvenirs). Rien sur une victoire ou un nul ; la 3e défaite de suite garde le point de crise
+  // (le souvenir seul est alors écrit). Hors quotas, sans réponse, sans tirage. Journal d'avant `defaiteRecit` : rien d'écrit.
+  const defaiteAncienne = () => globalThis.nativeAncienDefaiteRecit === true;
+  function genreDefaite(F, r, blesse) {
+    const ecart = r.them - r.us;
+    if (F.derby(r.opp)) return 'rival';
+    if (ecart <= (TYPES.defaite_recit.seuils?.suspense ?? 3)) return 'suspense';
+    if (ecart >= (TYPES.defaite_recit.seuils?.lourde ?? 20)) return 'lourde';
+    if (blesse) return 'blessure';
+    if (F.streak('D') >= 2) return 'serie';
+    return null;
+  }
+  function recitDefaite(s, st, F, d, crise) {
+    const t = TYPES.defaite_recit;
+    if (!t || s.live || F.streak('D') < 1) return false;
+    const r = F.season[F.season.length - 1];
+    if (!r?.date || r.date < shift(d, -3) || r.date >= d || !(r.us < r.them)) return false;
+    const cle = 'defaite_recit:' + (r.fixtureId || r.date);
+    if (st.sent[cle]) return false;
+    // Joueurs de ce match (fiches de nos joueurs) : qui a joué, qui est touché, qui est jeune.
+    const joues = lignesDuMatch(s, r).map(([id, row]) => ({ p: F.byId.get(id), minutes: Number(row[3]) || 0 })).filter(x => x.p && x.minutes > 0);
+    const blesse = joues.filter(x => x.p.injury > 0).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null;
+    const genre = genreDefaite(F, r, !!blesse);
+    if (!genre) return false;
+    if (t.intervalle && st.memo.lastType?.defaite_recit && d < shift(st.memo.lastType.defaite_recit, t.intervalle)) return false;
+    const adversaire = F.name(r.opp), score = r.us + '-' + r.them, cap = captain(F);
+    const jeune = genre === 'suspense' ? joues.filter(x => (Number(x.p.age) || 99) <= 22 && x.minutes >= 40).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null : null;
+    // Qui parle : le jeune resté jusqu'au bout, le service médical pour une blessure, sinon le capitaine (jamais un blessé qui parle d'un autre).
+    const role = jeune ? 'jeune' : genre === 'blessure' ? 'staff' : cap ? 'capitaine' : 'staff';
+    const auteur = role === 'jeune' ? jeune : role === 'capitaine' ? cap : null;
+    const formes = (t.formulations || []).map((x, i) => ({ x, i })).filter(({ x }) => x.genre === genre && (x.role || role) === role);
+    const choix = formes;
+    if (!choix.length) return false;
+    st.sent[cle] = d;
+    (st.memo.lastType ??= {}).defaite_recit = d;
+    const f = choix[hash(d + '|' + s.club + '|' + cle) % choix.length].i;
+    const concerne = genre === 'blessure' ? blesse : auteur;
+    const id = 'mail-' + (++st.seq);
+    if (!crise) st.mails.push({ id, type: 'defaite_recit', date: d, f, player: concerne?.id ?? null, status: 'info', choice: null,
+      vars: sanitize({ genre, role, auteur: auteur?.name || t.expediteurStaff || 'Le service médical', joueur: concerne?.name || '', adversaire, score, pour: r.us, contre: r.them, club: s.club, adv: r.opp }) });
+    const memoire = nativeSystems.domain('memoireClub');
+    if (memoire?.souvenir) memoire.souvenir(s, { saison: s.season, date: r.date, adversaire: r.opp, pour: r.us, contre: r.them, genre, joueur: concerne ? { id: String(concerne.id), nom: String(concerne.name || '').slice(0, 120) } : null, mail: crise ? '' : id });
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
   }
   // Série de défaites en cours (saison) et son point de crise, s'il a été écrit : les répliques de Gabi s'y rangent.
   function criseEnCours(s) {
