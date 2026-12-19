@@ -707,6 +707,30 @@ const MAX_CARTES_DEPART = 60;
       if (!F.next || F.next.date !== shift(F.d, 4) || !F.derby(F.opponent(F.next))) return [];
       return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)) } }];
     },
+    // La veille d'un derby (rival désigné : tension du registre ou rivalité d'origine, `isDerby`) : un seul courrier par
+    // match, jamais pour un adversaire ordinaire. Une phrase de Gabi, un mot des supporters, le dernier duel et le bilan.
+    // Textes tirés sans répéter ceux du courrier précédent. Journal d'avant `veilleDerby` : rien, comme avant.
+    veille_derby(F, t, st) {
+      if (globalThis.nativeAncienVeilleDerby === true || !F.next || F.next.date !== shift(F.d, 1)) return [];
+      const opp = F.opponent(F.next);
+      if (!F.derby(opp)) return [];
+      const dernier = st.memo.veilleDerby || {}, mots = k => (t.variantes?.[k] || []);
+      const choisir = k => { const l = mots(k); if (!l.length) return -1; let n = hash(F.d + '|' + F.next.id + '|' + k) % l.length; if (l.length > 1 && n === dernier[k]) n = (n + 1) % l.length; return n; };
+      const g = choisir('gabi'), su = choisir('supporters');
+      let rappel = '';
+      try {
+        const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 1);
+        const l = b.last?.[0];
+        const plur = (n, un, plus) => n + ' ' + (n > 1 ? plus : un);
+        if (!b.played || !l) rappel = 'Premier duel sous ta direction.';
+        else {
+          const issue = { V: 'victoire', D: 'défaite', N: 'nul' }[l.outcome] || 'rencontre';
+          rappel = 'Dernier duel' + (l.date ? ', le ' + shortDate(l.date) : '') + ' : ' + issue + ' ' + l.for + '-' + l.against + '.\n'
+            + 'Bilan : ' + [plur(b.won, 'victoire', 'victoires'), plur(b.drawn, 'nul', 'nuls'), plur(b.lost, 'défaite', 'défaites')].join(', ') + '.';
+        }
+      } catch (e) { rappel = ''; }
+      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { adversaire: F.name(opp), gabi: mots('gabi')[g] || '', supporters: mots('supporters')[su] || '', rappel } }];
+    },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];
       // Tribunes décrites d'après le public réel du match (affluence / capacité) ; sans chiffre, l'humeur des supporters.
@@ -1158,7 +1182,7 @@ const MAX_CARTES_DEPART = 60;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
-      if (!c.suite && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
+      if (!c.suite && !t.horsPlafond && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
       // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
       if (c.player && players.has(c.player)) continue;
       const n = (t.formulations || []).filter(x => !x.motif).length || 1;
@@ -1178,7 +1202,7 @@ const MAX_CARTES_DEPART = 60;
         c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, motsDe(c.type, c.repos.avis, c.repos.raison, c.repos.veille), d + '|' + key) };
       }
       if (c.seance) c.vars = { ...c.vars, avis: c.seance[0], mot: motDeGabi(st, ['seance', ...c.seance], d + '|' + key) };
-      st.memo.lastF[c.type] = f;
+      st.memo.lastF[c.type] = f; if (c.memoVeille) st.memo.veilleDerby = c.memoVeille;
       st.memo.lastType[c.type] = d;
       st.sent[key] = d;
       if (signatures.has(key)) annoncees.add(key);

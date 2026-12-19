@@ -40,6 +40,8 @@
 // ses 16 ans (academy-groups.cjs, 08/12/2026) ; sans ce champ, il peut signer comme avant.
 // "feuilleAmicale":true : le jour d'un amical, les internationaux encore en tournée quittent la feuille du manager dès le
 // passage du jour (avant-saison.cjs, 12/12/2026) ; sans ce champ, ils restent jusqu'au coup d'envoi, comme avant.
+// "veilleDerby":true : la veille d'un match contre un rival désigné (derby), un courrier de Gabi, des supporters et du dernier
+// duel (club-mail.cjs, 19/12/2026) ; sans ce champ, aucun courrier de ce type, comme avant.
 // "semaineDoublon":true : règles de la semaine de doublon (semaine-doublon.cjs : relais, arrêt, bilan de retour, blessure en
 // sélection, crédit JIFF des 33). Écrite quand le moteur est ouvert avec l'option `semaineDoublon` (le jeu, depuis son écran du
 // 08/12/2026, et les tests qui la demandent) ; sans elle, rien de ce lot.
