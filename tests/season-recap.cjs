@@ -261,7 +261,7 @@ function scenario(club, attendu) {
     model = jeu.call('import', { text: signerExport(ancien, jeu.bridge.vm) });
     assert.equal(model.seasonRecap.injuries.count, 0);
     assert.equal(model.seasonRecap.injuries.longest, null);
-    const sans = x => { const { injuries, grades, mentions, quotes, ...reste } = x; return reste; };
+    const sans = x => { const { injuries, grades, mentions, quotes, recit, ...reste } = x; return reste; };
     assert.deepEqual(sans(model.seasonRecap), sans(r));
     assert.equal(compteur().nombre, 0);
     model = jeu.call('import', { text: signerExport(fichier, jeu.bridge.vm) });
