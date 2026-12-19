@@ -126,7 +126,7 @@ static func _club_cellule(parent: Node, app: Control, x: float, centre_y: float,
 	bouton.pressed.connect(_ouvrir_club.bind(app, club))
 	parent.add_child(bouton)
 	D.place(bouton, Rect2(x - 6.0, centre_y - taille / 2.0 - 6.0, taille + largeur_nom + 24.0, taille + 12.0))
-	var blason := G.crest(club, int(taille))
+	var blason := G.crest(club, C.px(taille))
 	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(blason)
 	D.place(blason, Rect2(x, centre_y - taille / 2.0, taille, taille))
@@ -310,7 +310,7 @@ static func _cartes(panneau: Panel, app: Control, liste: Array[Dictionary]) -> v
 		bouton.pressed.connect(_ouvrir_club.bind(app, _club(app)))
 		carte.add_child(bouton)
 		D.place(bouton, Rect2(0, 0, largeur, 74))
-		var blason := G.crest(_club(app), 44)
+		var blason := G.crest(_club(app), C.px(44))
 		blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(blason)
 		D.place(blason, Rect2(24, 16, 44, 44))
