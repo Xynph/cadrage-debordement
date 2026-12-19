@@ -14,6 +14,7 @@ const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Expediteur = preload("res://ui/immersive08/expediteur_courrier.gd")
 const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
+const Replie = preload("res://ui/immersive08/reception_replie.gd")
 
 ## Réponses sur la ligne d'un courrier à faire : hauteur de base, corps du texte et écart.
 const ACTION_H := 36.0
@@ -107,7 +108,12 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 		D.text(card,26,52,"Aucun message dans cette vue.",24,C.MUTED,600,Canvas.LIST_WIDTH-52)
 	var section := ""
 	var sections := 0
-	for entry: Dictionary in entries:
+	for element: Dictionary in Replie.plan(app, state, entries):
+		if element.has("pile"):
+			Replie.ligne(rows, app, state, element)
+			section = ""
+			continue
+		var entry: Dictionary = element.entry
 		var linked: Array = entry.messages
 		if entry.section != section:
 			section = entry.section
