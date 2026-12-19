@@ -166,7 +166,7 @@ static func ligne_courte(rows: Control, app: Control, state: Dictionary, message
 	D.rect(ligne, Rect2(0, 0, 4, hauteur), teinte, 0).name = "InboxRowFamily"
 	if non_lu: D.rect(ligne, Rect2(14, 15, 12, 12), teinte, 6).name = "UnreadDot"
 	var expediteur: String = Canvas._sender(app, message)
-	D.text(ligne, 36, 27, expediteur, 15, teinte, 600, 172).name = "InboxRowSender"
+	D.text(ligne, 36, 27, expediteur, 19, teinte, 600, 176).name = "InboxRowSender"
 	var objet := str(message.get("subject", message.get("pack_subject", Canvas._subject(message.text))))
 	D.text(ligne, 214, 27, objet, 17, C.IVORY if non_lu else Color(C.IVORY, .62), 700 if non_lu else 500, largeur - 214 - 100)
 	var heure := str(message.get("hour", ""))
