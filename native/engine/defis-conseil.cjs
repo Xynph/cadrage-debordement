@@ -1,0 +1,195 @@
+'use strict';
+// Défis de période du conseil d'administration (19/12/2026) : un cap de 4 à 6 semaines, lié à la situation réelle du
+// club (série de défaites, derby, infirmerie pleine, trésorerie basse, jeunes à lancer, classement), coché tout seul.
+//
+// Mesure : uniquement des faits que le manager voit (résultats, classement, matchs joués par les jeunes, trésorerie,
+// nombre de blessés). Jamais de chiffre caché. Un défi actif (deux au plus : un défi de classement et un défi « jeunes »),
+// jamais pendant la préparation ni au-delà de la saison régulière, une semaine de pause au moins entre deux.
+// Clôture : à l'échéance, ou plus tôt quand c'est acquis (victoires, jeunes alignés, derby joué) ou devenu impossible.
+// Effet : confiance du conseil (S.nativeBoardCalendar.trust, mécanisme des objectifs, board-calendar.js) +2 si tenu,
+// −2 si manqué, bornée à 0-100 ; rien d'autre. Courrier du président à la proposition et à la clôture (club-mail.cjs).
+//
+// Déterminisme : aucun tirage du générateur de S ni d'horloge réelle ; le choix de la durée passe par un hachage local.
+// Actif seulement si S.defisConseil existe : posé à la création d'une carrière (marque `defisConseil` du journal,
+// worker.cjs) ; les carrières d'avant n'ont ni état, ni courrier, ni effet.
+//
+// Sauvegarde : S.defisConseil = {version:1, seq, semaine, actifs:[défi], clos:[défi clos], saisons:{[saison]:{proposes,
+//  tenus, manques}}} ; défi = {id, genre, titre, saison, debut, echeance, cible, matchs?, adversaire?, fixture?} ;
+//  clos ajoute {etat:'tenu'|'manque', fin, progres:{fait,sur,texte}, effet}.
+// Projection : clubLife.defisConseil = {actif:[…], clos:[8 derniers], saison:{proposes,tenus,manques}} | null.
+const files=Object.freeze([]),commands=Object.freeze([]);
+function factory(){
+ const VERSION=1,MAX_CLOS=8,MAX_SAISONS=6,PAUSE=1,DUREE_MIN=4,DUREE_MAX=6,EFFET=2,AGE_JEUNE=21;
+ const GENRES=['redressement','derby','infirmerie','tresorerie','jeunes','classement'];
+ const ETATS=['tenu','manque'];
+ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+ const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
+ const text=(x,max=160)=>typeof x==='string'&&x.length>0&&x.length<=max;
+ const check=(ok,msg)=>{if(!ok)throw Error('Défis du conseil : '+msg+'.');};
+ const etat=()=>typeof S==='undefined'?null:S;
+ const actif=s=>!!s&&obj(s.defisConseil)&&s.defisConseil.version===VERSION;
+ const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&!!s.worldMode;
+ // Hachage local (même calcul que pick, season-recap.cjs) : ne touche pas au générateur de la carrière.
+ const hash=key=>{let h=2166136261;for(const ch of String(key)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+ const pluriel=(n,mot)=>n+' '+mot+(Math.abs(n)>1?'s':'');
+ const ordinal=n=>n===1?'1er':n+'e';
+ const euros=n=>{const v=Math.round(n),t=String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');return (v<0?'−':'')+t+' €';};
+ const nomClub=(s,i)=>String(s.clubs?.[i]?.name||'');
+ const own=s=>s.clubs?.[s.club];
+ const blesses=s=>(own(s)?.players||[]).filter(p=>Number(p?.injury)>0).length;
+ const officiel=r=>r&&Array.isArray(r.pair)&&Array.isArray(r.score)&&!r.friendly&&r.competitionId!=='amical';
+ const nosResultats=s=>(Array.isArray(s.history)?s.history:[]).filter(r=>officiel(r)&&r.season===s.season&&r.pair.includes(s.club));
+ const issue=(s,r)=>{const i=r.pair.indexOf(s.club);return r.score[i]>r.score[1-i]?'V':r.score[i]<r.score[1-i]?'D':'N';};
+ const nosRencontres=s=>(s.worldMode.fixtures||[]).filter(f=>f&&(f.homeId===s.club||f.awayId===s.club));
+ const adversaire=(s,f)=>f.homeId===s.club?f.awayId:f.homeId;
+ const ligue=s=>{try{return CDWorldCareer.leagueId(s);}catch(e){return null;}};
+ const rang=s=>{try{const lid=ligue(s),rows=lid?CDWorldCareer.rows(s,lid):[];const i=(rows||[]).findIndex(r=>r.clubId===s.club);return i>=0?i+1:null;}catch(e){return null;}};
+ const tailleLigue=s=>{const lid=ligue(s);const m=lid?s.worldMode.leagues?.[lid]?.members:null;return Array.isArray(m)?m.length:0;};
+ // Semaine de la dernière journée de championnat du club : rien ne court au-delà.
+ const finReguliere=s=>{let fin=-1;for(const f of nosRencontres(s))if(f.phase==='league'&&Number.isInteger(f.week)&&f.week>fin)fin=f.week;return fin;};
+ const premiereJournee=s=>{let d=Infinity;for(const f of nosRencontres(s))if(f.phase==='league'&&Number.isInteger(f.week)&&f.week<d)d=f.week;return d;};
+ const estDerby=(s,i)=>{try{if(typeof isDerby==='function')return !!isDerby(s,s.clubs?.[s.club]?.id??s.club,s.clubs?.[i]?.id??i);}catch(e){}return false;};
+ // Matchs joués par un jeune (21 ans ou moins) du club pendant le défi : fiches de match (match-notes.cjs, detail).
+ function jeunesAlignes(s,d){
+  const det=s.matchNotes?.saison===d.saison?s.matchNotes.detail:null;if(!obj(det))return [];
+  const ids=new Set((own(s)?.players||[]).filter(p=>Number(p?.age)<=AGE_JEUNE).map(p=>String(p.id)));
+  return Object.keys(det).filter(id=>ids.has(id)&&det[id].some(r=>Array.isArray(r)&&r[0]>=d.debut&&r[0]<d.echeance&&Number(r[3])>0)).sort();
+ }
+ const jeunesDispo=s=>(own(s)?.players||[]).filter(p=>Number(p?.age)<=AGE_JEUNE&&!(Number(p?.injury)>0));
+ // Progrès lisible d'un défi en cours (lecture seule) ; `fini` : acquis ou devenu impossible avant l'échéance.
+ function progres(s,d){
+  const w=s.worldMode.week,echu=w>=d.echeance;
+  if(d.genre==='redressement'){
+   const res=nosResultats(s).filter(r=>r.week>=d.debut&&r.week<d.echeance),v=res.filter(r=>issue(s,r)==='V').length,reste=Math.max(0,d.matchs-res.length);
+   const statut=v>=d.cible?'tenu':echu||v+reste<d.cible?'manque':null;
+   return {fait:v,sur:d.cible,texte:pluriel(v,'victoire')+' sur '+d.cible+' · '+res.length+'/'+d.matchs+' matchs',statut};
+  }
+  if(d.genre==='derby'){
+   const r=nosResultats(s).find(x=>x.fixtureId===d.fixture),e=r?issue(s,r):null;
+   return {fait:e==='V'?1:0,sur:1,texte:e===null?'À jouer':e==='V'?'Gagné':e==='N'?'Match nul':'Perdu',statut:e==='V'?'tenu':e!==null||echu?'manque':null};
+  }
+  if(d.genre==='jeunes'){
+   const n=jeunesAlignes(s,d).length;
+   return {fait:n,sur:d.cible,texte:n+' jeune'+(n>1?'s':'')+' sur '+d.cible+' aligné'+(n>1?'s':''),statut:n>=d.cible?'tenu':echu?'manque':null};
+  }
+  if(d.genre==='classement'){
+   const r=rang(s);
+   return {fait:r??0,sur:d.cible,texte:(r?ordinal(r)+' aujourd’hui':'Classement à venir')+' · '+ordinal(d.cible)+' ou mieux',statut:echu?(r!==null&&r<=d.cible?'tenu':'manque'):null};
+  }
+  if(d.genre==='tresorerie'){
+   const c=Math.round(own(s)?.cash??0);
+   return {fait:c,sur:d.cible,texte:'Trésorerie '+euros(c)+' · seuil '+euros(d.cible),statut:echu?(c>=d.cible?'tenu':'manque'):null};
+  }
+  const b=blesses(s);
+  return {fait:b,sur:d.cible,texte:pluriel(b,'blessé')+' · '+d.cible+' au plus',statut:echu?(b<=d.cible?'tenu':'manque'):null};
+ }
+ const stats=(st,saison)=>st.saisons[saison]||(st.saisons[saison]={proposes:0,tenus:0,manques:0});
+ const courrier=(s,type,cle,vars)=>{try{const m=nativeSystems.domain('clubMail');return m&&typeof m.deposer==='function'?m.deposer(s,type,cle,vars):false;}catch(e){return false;}};
+ // Défi proposé selon la situation, du plus pressant au plus ordinaire ; null si rien ne tient dans la période.
+ function choisir(s,st,w,fin){
+  const cle=s.season+':'+s.club+':'+w;
+  const duree=(base)=>Math.min(base,fin+1-w);
+  const d0=DUREE_MIN+hash('duree:'+cle)%(DUREE_MAX-DUREE_MIN+1),dur=duree(d0);
+  if(dur<DUREE_MIN)return [];
+  const fx=nosRencontres(s).filter(f=>Number.isInteger(f.week)&&f.week>=w&&!s.history.some(r=>r.fixtureId===f.id)).sort((a,b)=>a.week-b.week||(a.id<b.id?-1:1));
+  const dans=n=>fx.filter(f=>f.week<w+n);
+  const res=nosResultats(s);let serie=0;for(let i=res.length-1;i>=0&&issue(s,res[i])==='D';i--)serie++;
+  const base={saison:s.season,debut:w};
+  const liste=[];
+  if(serie>=2&&dans(dur).length>=3){
+   const n=dans(dur).length,c=Math.max(2,Math.floor(n/2));
+   liste.push({...base,genre:'redressement',echeance:w+dur,matchs:n,cible:c,titre:c+' victoire'+(c>1?'s':'')+' sur les '+n+' prochains matchs'});
+  }else{
+   const derby=fx.find(f=>f.week<w+duree(DUREE_MAX)&&estDerby(s,adversaire(s,f)));
+   if(derby){
+    const n=Math.max(DUREE_MIN,derby.week+1-w),a=adversaire(s,derby);
+    if(n<=duree(DUREE_MAX))liste.push({...base,genre:'derby',echeance:w+n,cible:1,fixture:String(derby.id),adversaire:a,titre:'Battre '+nomClub(s,a)+' dans le derby'});
+   }
+   if(!liste.length){
+    const b=blesses(s),cash=own(s)?.cash??0,masse=(own(s)?.players||[]).reduce((n,p)=>n+(Number(p?.salary)||0),0);
+    if(b>=5)liste.push({...base,genre:'infirmerie',echeance:w+dur,cible:b-2,titre:'Ramener l’infirmerie à '+(b-2)+' blessés au plus'});
+    else if(cash>0&&masse>0&&cash<4*masse){const c=Math.floor(cash*0.9/10000)*10000;if(c>0)liste.push({...base,genre:'tresorerie',echeance:w+dur,cible:c,titre:'Garder la trésorerie au-dessus de '+euros(c)});}
+   }
+   if(!liste.length){
+    const r=rang(s),n=tailleLigue(s);
+    // Classement : seulement après trois journées jouées (avant, le tableau ne dit encore rien).
+    if(r&&n>=4&&res.filter(x=>x.phase==='league').length>=3){const c=r<=Math.ceil(n/3)?r:r-1;liste.push({...base,genre:'classement',echeance:w+dur,cible:c,titre:c===r?'Rester '+ordinal(c)+' ou mieux':'Gagner une place : '+ordinal(c)+' ou mieux'});}
+   }
+  }
+  // Second défi possible : lancer des jeunes, seulement à côté d'un défi de classement (ou seul s'il n'y a rien d'autre).
+  const jd=jeunesDispo(s);
+  if(jd.length>=2&&dans(dur).length>=2&&(!liste.length||liste[0].genre==='classement')){
+   const recents=jeunesAlignes(s,{saison:s.season,debut:w-4,echeance:w}).length;
+   if(recents===0)liste.push({...base,genre:'jeunes',echeance:w+dur,cible:2,titre:'Faire jouer 2 joueurs de '+AGE_JEUNE+' ans ou moins'});
+  }
+  return liste.slice(0,2);
+ }
+ function clore(s,st,d,p){
+  const tenu=p.statut==='tenu',effet=d.saison===s.season?(tenu?EFFET:-EFFET):0;
+  const b=s.nativeBoardCalendar;let applique=0;
+  if(effet&&obj(b)&&b.season===s.season&&Number.isFinite(b.trust)){const avant=b.trust;b.trust=Math.max(0,Math.min(100,b.trust+effet));applique=b.trust-avant;}
+  const c={...d,etat:tenu?'tenu':'manque',fin:s.worldMode.week,progres:{fait:p.fait,sur:p.sur,texte:p.texte},effet:applique};
+  st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
+  const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;
+  courrier(s,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+d.titre,
+   texte:'Coach, '+p.texte.charAt(0).toLowerCase()+p.texte.slice(1)+'.\n\n'+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
+  return c;
+ }
+ // Relevé après chaque commande (worker.cjs) : clôtures, puis à chaque nouvelle semaine une éventuelle proposition.
+ function observe(){
+  const s=etat();
+  if(!actif(s)||!monde(s)||s.live&&!s.live.finished||!Number.isInteger(s.worldMode.week))return 0;
+  const st=s.defisConseil,w=s.worldMode.week;let n=0;
+  for(const d of st.actifs.slice()){
+   const p=d.saison===s.season?progres(s,d):{fait:0,sur:d.cible,texte:'Saison terminée',statut:'manque'};
+   if(!p.statut)continue;
+   st.actifs=st.actifs.filter(x=>x!==d);clore(s,st,d,p);n++;
+  }
+  if(st.semaine===w&&st.saison===s.season)return n;
+  st.semaine=w;st.saison=s.season;n++;
+  if(st.actifs.length||s.phase==='ended')return n;
+  const dernier=st.clos.at(-1);
+  if(dernier&&dernier.saison===s.season&&w<=dernier.fin+PAUSE)return n;
+  const fin=finReguliere(s);
+  // Pas de défi pendant la préparation : la saison commence à la première journée de championnat jouée.
+  if(fin<0||w<=premiereJournee(s)||!nosResultats(s).some(r=>r.phase==='league'))return n;
+  for(const d of choisir(s,st,w,fin)){
+   d.id='defi-'+(++st.seq);st.actifs.push(d);stats(st,s.season).proposes++;
+   courrier(s,'defi_conseil',d.id,{sujet:'Un cap pour les semaines à venir',texte:'Coach, pour les '+(d.echeance-d.debut)+' semaines à venir, le conseil fixe un cap : '+d.titre.charAt(0).toLowerCase()+d.titre.slice(1)+'.',signature:'Le président'});
+  }
+  const cles=Object.keys(st.saisons).map(Number).sort((a,b)=>a-b);
+  for(const k of cles.slice(0,Math.max(0,cles.length-MAX_SAISONS)))delete st.saisons[k];
+  return n;
+ }
+ // Création d'une carrière marquée (worker.cjs, marque de journal `defisConseil`).
+ function activer(s){if(s&&!obj(s.defisConseil))s.defisConseil={version:VERSION,seq:0,semaine:null,saison:null,actifs:[],clos:[],saisons:{}};return true;}
+ const vue=(d,p,e)=>({id:d.id,genre:d.genre,titre:d.titre,debut:d.debut,echeance:d.echeance,progres:{fait:p.fait,sur:p.sur,texte:p.texte},etat:e});
+ function project(){
+  const s=etat();if(!actif(s))return null;
+  const st=s.defisConseil,t=st.saisons[s.season]||{proposes:0,tenus:0,manques:0};
+  let act=[];try{act=monde(s)?st.actifs.map(d=>vue(d,progres(s,d),'en_cours')):[];}catch(e){act=[];}
+  return {actif:act,clos:st.clos.slice().reverse().map(d=>vue(d,d.progres,d.etat)),saison:{proposes:t.proposes,tenus:t.tenus,manques:t.manques}};
+ }
+ // Nombre de défis tenus et proposés de la saison (récap de fin de saison) ; null sans la marque.
+ function bilanSaison(s,saison){const t=actif(s)?s.defisConseil.saisons[saison]:null;return t?{proposes:t.proposes,tenus:t.tenus,manques:t.manques}:null;}
+ function validDefi(d,clos){
+  check(obj(d)&&/^defi-\d{1,9}$/.test(d.id)&&GENRES.includes(d.genre)&&text(d.titre)&&int(d.saison,1,1e6)&&int(d.debut,0,200)&&int(d.echeance,d.debut+1,200)&&d.echeance-d.debut<=DUREE_MAX&&Number.isFinite(d.cible),'défi invalide');
+  check(d.matchs===undefined||int(d.matchs,1,20),'nombre de matchs invalide');
+  check(d.fixture===undefined||text(d.fixture,120),'rencontre invalide');
+  check(d.adversaire===undefined||int(d.adversaire,0,1e6),'adversaire invalide');
+  if(clos)check(ETATS.includes(d.etat)&&int(d.fin,0,200)&&obj(d.progres)&&Number.isFinite(d.progres.fait)&&Number.isFinite(d.progres.sur)&&text(d.progres.texte)&&int(d.effet,-EFFET,EFFET),'défi clos invalide');
+  else check(d.etat===undefined,'défi en cours invalide');
+ }
+ function validate(s){
+  if(!s||s.defisConseil===undefined)return true;
+  const st=s.defisConseil;
+  check(obj(st)&&st.version===VERSION&&int(st.seq,0,1e9)&&(st.semaine===null||int(st.semaine,0,200))&&(st.saison===null||int(st.saison,1,1e6))&&Array.isArray(st.actifs)&&st.actifs.length<=2&&Array.isArray(st.clos)&&st.clos.length<=MAX_CLOS&&obj(st.saisons)&&Object.keys(st.saisons).length<=MAX_SAISONS+1,'état invalide');
+  const ids=new Set();
+  for(const d of st.actifs){validDefi(d,false);check(!ids.has(d.id),'défi en double');ids.add(d.id);}
+  for(const d of st.clos){validDefi(d,true);check(!ids.has(d.id),'défi en double');ids.add(d.id);}
+  for(const [k,t] of Object.entries(st.saisons))check(int(Number(k),1,1e6)&&obj(t)&&int(t.proposes,0,100)&&int(t.tenus,0,100)&&int(t.manques,0,100)&&t.tenus+t.manques<=t.proposes,'bilan de saison invalide');
+  return true;
+ }
+ return {project,validate,execute(){throw Error('Aucune commande des défis du conseil.');},installHooks(){return true;},observe,activer,bilanSaison,progres:(s,d)=>progres(s,d)};
+}
+module.exports={files,commands,factory};

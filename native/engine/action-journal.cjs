@@ -84,6 +84,9 @@
 // recrutement (liste-suivi.cjs, club-mail.cjs) ; sans ce champ, il reste en ligne « Retraité » et rien n'est écrit.
 // "courrierRepos":true : courriers de repos (auteur et motif selon la situation, pas le même joueur en boucle) et avis
 // écrit de Gabi, aussi sur la séance de la semaine (club-mail.cjs) ; sans ce champ, les textes et le rythme d'avant.
+// "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
+// defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
+// sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
 // "rapportsAvantSaison":true : avant la saison, chaque lundi franchi compte pour une semaine de travail du recruteur
