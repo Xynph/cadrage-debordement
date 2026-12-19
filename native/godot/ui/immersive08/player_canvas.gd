@@ -123,10 +123,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var top := HAUT
 	# Traits singuliers (carnet du joueur) : Vue d'ensemble d'un joueur de l'effectif seulement ; la page s'allonge de ce que le bloc prend.
 	var traits: Dictionary = FicheTraits.donnees(app,str(player.get("id",""))) if source=="squad" and active==0 else {}
-	var forme_traits := FicheTraits.variante()
-	var extra := FicheTraits.extra(forme_traits) if not traits.is_empty() else 0.0
+	var extra := FicheTraits.EXTRA if not traits.is_empty() else 0.0
 	var bas := HAUTEUR+extra-50
-	var bas_droite := HAUTEUR-50.0
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
 	if C.dense() and active in [0,4]: page.custom_minimum_size.y = (1250+extra) * C.density
 	elif extra > 0.0: page.custom_minimum_size.y = (HAUTEUR+extra) * C.density
@@ -134,12 +132,9 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
-			var bande := FicheTraits.hauteur_bande(forme_traits) if not traits.is_empty() else 0.0
-			var carnet := FicheTraits.hauteur_carnet(forme_traits) if not traits.is_empty() else 0.0
-			var postes_h := FicheTraits.hauteur_postes(forme_traits) if carnet > 0.0 else bas-top-446-(bande+16 if bande > 0.0 else 0.0)
-			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,postes_h),"","","","PlayerPositionsCard"),app,player,source)
-			if bande > 0.0: FicheTraits.construire(page,Rect2(0,bas-bande,2248,bande),traits,func(cible: String): _ouvrir(app,cible,"squad"),forme_traits)
-			if carnet > 0.0: FicheTraits.construire(page,Rect2(0,top+446+postes_h+16,GAUCHE,carnet),traits,func(cible: String): _ouvrir(app,cible,"squad"),forme_traits)
+			var bande := FicheTraits.BANDE if not traits.is_empty() else 0.0
+			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,bas-top-446-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerPositionsCard"),app,player,source)
+			if bande > 0.0: FicheTraits.construire(page,Rect2(0,bas-bande,2248,bande),traits,func(cible: String): _ouvrir(app,cible,"squad"))
 			if source=="market":
 				_recrutement(D.panel(page,Rect2(DROITE_X,top,DROITE,500),"","","","PlayerRecruitmentCard"),app,player)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
@@ -147,7 +142,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
 				if source=="squad" and player.get("pretEntrant") is Dictionary: _emprunt(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
-				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,(bas if carnet <= 0.0 else bas_droite)-top-542-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerContractCard"),app,player)
+				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,bas-top-542-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
 				elif source=="pret": FichePret.carte(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerPretCard"),app,player)
 		2 when source=="pret": FichePret.performances(page,app,player,top)
