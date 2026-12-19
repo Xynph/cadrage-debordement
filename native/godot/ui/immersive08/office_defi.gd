@@ -28,7 +28,7 @@ static func mot_etat(etat: String) -> String:
 	return {"en-cours": "En cours", "tenu": "Tenu", "manque": "Manqué"}.get(etat, "En cours")
 
 static func teinte_etat(etat: String) -> Color:
-	return {"en-cours": Charte.IVOIRE_2, "tenu": Charte.GAIN, "manque": Charte.PERTE}.get(etat, Charte.IVOIRE_2)
+	return {"en-cours": Charte.IVOIRE, "tenu": Charte.GAIN, "manque": Charte.PERTE}.get(etat, Charte.IVOIRE)
 
 static func fond_etat(etat: String) -> Color:
 	return {"en-cours": Charte.PANNEAU_3, "tenu": Charte.VOILE_VERT, "manque": VOILE_D}.get(etat, Charte.PANNEAU_3)

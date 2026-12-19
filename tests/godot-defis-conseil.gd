@@ -104,6 +104,7 @@ func run() -> void:
 	for etat: String in ["en-cours", "tenu", "manque", "vide"]:
 		app.model = (lu as Dictionary).duplicate(true)
 		if etat != "vide": poser_defi(etat)
+		else: app.model.clubLife["defisConseil"] = {"actif": [], "clos": [], "saison": {"proposes": 0, "tenus": 0, "manques": 0}}
 		for variante: String in ["A", "B", "C"]:
 			Defi.variante = variante
 			if etat == "vide" and variante != "A": continue
