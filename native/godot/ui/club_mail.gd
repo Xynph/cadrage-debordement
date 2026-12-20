@@ -121,6 +121,10 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			if deferred: Adieux.call_deferred("ouvrir", app, scene)
 			else: Adieux.ouvrir(app, scene)
 			return ""
+		# Récit d'une défaite : Club › Histoire › Souvenirs.
+		"histoire":
+			load("res://ui/immersive08/histoire_souvenirs.gd").viser(app)
+			return "Club"
 		"joker":
 			# Courrier du médecin : onglet « Joker médical » du Recrutement, sur ce blessé.
 			load("res://ui/immersive08/joker_medical_page.gd").preparer(app, joueur)
