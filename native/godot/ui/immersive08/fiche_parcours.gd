@@ -1,15 +1,15 @@
 extends RefCounted
 ## Fiche joueur › onglet « Parcours » (maquette B du 14/12/2026, « Les débuts d'un jeune », choix de Léo) : le rail des
-## semaines de la saison avec les premières (convocation, titularisation, essai) et quatre grosses tuiles (matchs,
-## essais, minutes, Niveau). Les premières viennent du journal du moteur (`clubLife.memoireJoueurs.debuts`, un moment par
+## semaines de la saison avec les premières (convocation, titularisation, essai) et trois grosses tuiles (matchs,
+## essais, minutes). Les premières viennent du journal du moteur (`clubLife.memoireJoueurs.debuts`, un moment par
 ## joueur : native/engine/memoire-joueurs.cjs) ; une carrière d'avant n'en a pas : le rail montre alors la saison en
-## cours sans repère. Une seule note (le Niveau, en lettres), aucun chiffre caché, aucune phrase, aucune infobulle.
+## cours sans repère. Aucun Niveau (Léo, 20/12/2026), aucun chiffre caché, aucune phrase, aucune infobulle.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
-const Notation = preload("res://ui/notation_staff.gd")
+const Frise = preload("res://ui/immersive08/fiche_frise.gd")
 
 ## Index de l'onglet dans `immersive_player_tab` (après Développement, avant Repères).
 const ONGLET := 7
@@ -21,8 +21,9 @@ const LIBELLES := {1: "Convocation", 2: "Titularisation", 3: "Essai"}
 const MOMENTS := {1: "Première convocation", 2: "Première titularisation", 3: "Premier essai"}
 
 ## Bas de la page (marge comprise) : la fiche ne défile pas plus loin que les tuiles.
-static func hauteur(top: float) -> float:
-	return top + HAUT_RAIL + ECART + HAUT_TUILE + 50.0
+static func hauteur(top: float, app: Control = null, player: Dictionary = {}) -> float:
+	var frise := Frise.hauteur(app, player) if app != null else 0.0
+	return top + HAUT_RAIL + ECART + HAUT_TUILE + (ECART + frise if frise > 0.0 else 0.0) + 50.0
 
 static func releve(app: Control) -> Dictionary:
 	var v: Variant = app.model.get("clubLife", {}).get("memoireJoueurs", {})
@@ -73,18 +74,19 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 	var rail := D.panel(page, Rect2(0, top, LARGEUR, HAUT_RAIL), "Saison " + G.season_label(saison), "calendar", badge, "PlayerParcoursRail")
 	_rail(rail, liste, saison, courante, semaine_courante, semaines)
 	var y := top + HAUT_RAIL + ECART
-	var largeur := (LARGEUR - 3.0 * ECART) / 4.0
+	var largeur := (LARGEUR - 2.0 * ECART) / 3.0
 	var totaux := _totaux(app, id, saison, courante, not liste.is_empty())
 	var tuiles: Array = [["Matchs", "PlayerParcoursMatchs", str(totaux.matchs) if totaux.has("matchs") else "—"], ["Essais", "PlayerParcoursEssais", str(totaux.essais) if totaux.has("essais") else "—"],
-		["Minutes", "PlayerParcoursMinutes", G.n(totaux.minutes) if totaux.has("minutes") else "—"], ["Niveau", "PlayerParcoursNiveau", ""]]
+		["Minutes", "PlayerParcoursMinutes", G.n(totaux.minutes) if totaux.has("minutes") else "—"]]
 	for i in tuiles.size():
 		var carte := _carte(page, Rect2(i * (largeur + ECART), y, largeur, HAUT_TUILE), str(tuiles[i][1]))
 		_label(carte, 32, 66, str(tuiles[i][0]).to_upper(), 26, Charte.IVOIRE_2, 600, largeur - 64)
-		if i < 3: _label(carte, 32, 236, str(tuiles[i][2]), 150, Charte.IVOIRE, 600, largeur - 64).name = "Valeur"
-		else: _niveaux(carte, app, player, liste, arrivee(app, id))
+		_label(carte, 32, 236, str(tuiles[i][2]), 150, Charte.IVOIRE, 600, largeur - 64).name = "Valeur"
+	# Carrière au club : la frise datée des saisons, sous les tuiles (rien si le joueur n'a aucun fait).
+	Frise.construire(page, app, player, y + HAUT_TUILE + ECART)
 	sans_infobulle(rail)
 	for enfant: Node in page.get_children():
-		if enfant.name.begins_with("PlayerParcours"): sans_infobulle(enfant)
+		if enfant.name.begins_with("PlayerParcours") or enfant.name == "PlayerFrise": sans_infobulle(enfant)
 
 ## Aucune infobulle au survol (règle de Léo) : les libellés et pastilles que les gabarits communs posent en portent une.
 static func sans_infobulle(racine: Node) -> void:
@@ -145,24 +147,3 @@ static func _totaux(app: Control, id: String, saison: int, courante: int, suivi:
 				if j is Array and str(j[0]) == id: sortie.minutes = int(j[1])
 	return sortie
 
-## Tuile Niveau : du Niveau à l'arrivée au Niveau d'aujourd'hui en passant par celui de la dernière première, en lettres.
-static func _niveaux(carte: Panel, app: Control, player: Dictionary, liste: Array[Dictionary], venue: Dictionary) -> void:
-	var etapes: Array = []
-	if not venue.is_empty() and int(venue.niveau) >= 0: etapes.append(Notation.lettre_passee(app.model, player, venue.niveau, true))
-	if not liste.is_empty() and int(liste[liste.size() - 1].niveau) >= 0: etapes.append(Notation.lettre_passee(app.model, player, liste[liste.size() - 1].niveau, true))
-	etapes.append(Notation.lettre_niveau(app.model, player, true))
-	var retenues: Array = []
-	for l: Dictionary in etapes:
-		if int(l.get("bas", -1)) < 0: continue
-		if retenues.is_empty() or Notation.texte_note(retenues[retenues.size() - 1]) != Notation.texte_note(l): retenues.append(l)
-	if retenues.is_empty():
-		_label(carte, 32, 236, "—", 150, Charte.IVOIRE_3, 600, 200)
-		return
-	var taille := 120.0
-	var x := 32.0
-	for k in retenues.size():
-		if k > 0:
-			_label(carte, x, 190, "→", 64, Charte.IVOIRE_2, 500, 60, HORIZONTAL_ALIGNMENT_CENTER)
-			x += 60.0
-		Notation.pastille_note(carte, x, 184, retenues[k], taille, "ParcoursNiveau%d" % k)
-		x += Notation.largeur_note(retenues[k], taille)

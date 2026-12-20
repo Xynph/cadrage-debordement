@@ -11,7 +11,7 @@ const INK = Charte.IVOIRE
 const MUTED = Charte.IVOIRE_2
 const GREEN = Charte.VERT_CLAIR
 const BODY = preload("res://fonts/DMSans.ttf")
-const DISPLAY = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
+const DISPLAY = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
 
 static func box(color: Color, radius: int = 8, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

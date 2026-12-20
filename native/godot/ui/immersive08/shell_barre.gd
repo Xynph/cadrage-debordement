@@ -457,8 +457,11 @@ static func _continue_button(panel: Control, app: Control, rect: Rect2) -> void:
 
 ## Recopie l'état de Continuer (texte court posé par main.gd) dans ses libellés visibles.
 static func sync_continue(app: Control) -> void:
-	var button := app.get("primary_button") as Button
-	if not is_instance_valid(button) or button.name != "ImmersiveContinue": return
+	# Bouton déjà libéré (barre reconstruite entre deux routes) : le cast direct plantait.
+	var brut: Variant = app.get("primary_button")
+	if not is_instance_valid(brut): return
+	var button := brut as Button
+	if button == null or button.name != "ImmersiveContinue": return
 	var label := button.get_node_or_null("ContinueLabel") as Label
 	var hint := button.get_node_or_null("ContinueHint") as Label
 	var rule := button.get_node_or_null("ContinueRule") as ColorRect

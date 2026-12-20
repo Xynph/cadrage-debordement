@@ -28,8 +28,8 @@ const FOCUS := Charte.OR
 const RAIL := Charte.PANNEAU_3
 const RESERVE := Charte.IVOIRE_3
 
-const TITRE = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
-const TITRE_GRAS = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
+const TITRE = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
+const TITRE_GRAS = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
 const CORPS = preload("res://fonts/DMSans.ttf")
 
 ## Tailles de texte, en pixels de maquette.

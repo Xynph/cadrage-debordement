@@ -3,6 +3,7 @@ extends RefCounted
 ## tranches, affichage anticipé d'une décision, horloge du direct d'origine).
 ## Fonctions statiques ; `m` est la coque (main.gd), qui garde l’état et les noms appelés de l’extérieur.
 const Amicaux = preload("res://ui/amicaux.gd")
+const CeSoirPage = preload("res://ui/immersive08/ce_soir_page.gd")
 const G = preload("res://ui/game_skin.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -96,6 +97,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if not live_opening and (not response_ok or m.queued_action.is_empty() or not (received_command == "tick" or Etat.shows_wait_panel(str(m.queued_action.get("command", ""))))):
 		m.command_wait_overlay.dismiss()
 	SquadViews.U.remember(m)
+	# « Ce soir » : le direct se ferme avec la fin de match, ses notes sont gardées pour l'écran du soir.
+	if response_ok and received_command == "finish_round" and model_before.get("live") is Dictionary and model_before.live.get("direct") is Dictionary and model_before.live.direct.get("notes") is Dictionary:
+		m.set_meta("ce_soir_notes", model_before.live.direct.notes.duplicate(true))
 	m.model = value
 	# Autre carrière : la mémoire de « Continuer » ne la suit pas (réouverture à l'identique : conservée).
 	# Moteur reparti sans carrière (« Nouvelle carrière ») : rien n'est encore remplacé, la création peut être annulée.
@@ -206,6 +210,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# Amical validé (ni résultat officiel ni presse) : retour au Bureau.
 	if response_ok and received_command in ["finish_round", "match_talk_continue"] and m._live().is_empty() and model_before.get("live") is Dictionary and Amicaux.est(model_before.get("next")):
 		MainNavigation.arrive_at(m, "Bureau")
+	# « Ce soir » : après un match officiel fini, le moment du soir (Gabi, joueurs, prochain adversaire, arrêt doux) avant la Réception.
+	elif response_ok and received_command == "finish_round" and m._has_career() and m._live().is_empty() and model_before.get("live") is Dictionary and not CeSoirPage.donnees(m).is_empty():
+		MainNavigation.arrive_at(m, "Ce soir")
 	var mentorat_affecte: bool = response_ok and received_command == "staff_mentor_assign" and load("res://ui/immersive08/club_pages.gd").apres_affectation(m)
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:

@@ -104,7 +104,9 @@ func run() -> void:
 	# Direction A (05/12/2026, accord du directeur) : les courriers de sélection sont réunis dans la ligne « Sélections ».
 	# Un courrier à action absent de la liste doit y être ; la ligne affiche les réponses attendues ; dépliée, on les
 	# retrouve tous.
-	var caches: Array = after.todo_ids.filter(func(id: String): return not id in visible)
+	# Les courriers de sélection d'information (prioritaires pour le marquage en bloc) vivent sous « À savoir » ; la vue « À décider » ne montre que les décisions.
+	var decisions: Array = after.todo_ids.filter(func(id: String): return app.Immersive.Reception._messages(app).any(func(message: Dictionary): return str(message.id) == id and Reading.status(message, app.model).key != "info"))
+	var caches: Array = decisions.filter(func(id: String): return not id in visible)
 	if not caches.is_empty():
 		var groupe := app.root_content.find_child("InboxSelections", true, false) as Button
 		var membres: Array = app.Immersive.Reception._messages(app).filter(func(message: Dictionary): return message.has("international_event"))
@@ -117,7 +119,7 @@ func run() -> void:
 			groupe.pressed.emit()
 			await settle()
 			visible = row_ids()
-	for id: String in after.todo_ids: check(id in visible, "Courrier à action toujours visible : " + id.left(12))
+	for id: String in decisions: check(id in visible, "Courrier à action toujours visible : " + id.left(12))
 	check(app.bridge._next_id == sequence, "Aucune commande moteur")
 	await capture("apres")
 	# Le filtre « Informations » ne contient plus rien à marquer ; « À faire » ne marque jamais de décision.
