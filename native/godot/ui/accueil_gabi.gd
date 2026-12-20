@@ -452,6 +452,19 @@ func _style_pilule(b: Button, jouee: bool) -> void:
 	b.add_theme_stylebox_override("focus", Rg._contour(Rg._pastille(fond, 26), Charte.DORE))
 	for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(e, Charte.VERT_CLAIR if jouee else Charte.CREME)
 
+## Choix à deux options : même langage que Paramètres (aplat crème et texte sombre pour le choix actif, détourage sinon).
+func _style_choix(b: Button, actif: bool) -> void:
+	var fond := Charte.CREME if actif else Color(Charte.CREME, .0)
+	var bord := Charte.CREME if actif else Color(Charte.CREME, .4)
+	for e in ["normal", "pressed", "disabled"]: b.add_theme_stylebox_override(e, Rg._contour(Rg._pastille(fond, 26), bord))
+	b.add_theme_stylebox_override("hover", Rg._contour(Rg._pastille(Charte.CREME if actif else Charte.PANNEAU_3, 26), Charte.CREME))
+	b.add_theme_stylebox_override("focus", Rg._contour(Rg._pastille(fond, 26), Charte.DORE))
+	var encre := Charte.ENCRE if actif else Charte.IVOIRE_2
+	var h := b.get_child(0) if b.get_child_count() > 0 else null
+	if h != null:
+		for e in h.get_children():
+			if e is Label: (e as Label).add_theme_color_override("font_color", encre)
+
 func _valeur(texte: String) -> Label:
 	var l := C.label(texte, 40, Charte.CREME, true, 800)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -706,7 +719,7 @@ func _rafraichir() -> void:
 		if not _lignes.has(id): continue
 		var courant: String = str(etat(id).mode)
 		for v in _lignes[id].choix:
-			_style_pilule(_lignes[id].choix[v] as Button, v == courant)
+			_style_choix(_lignes[id].choix[v] as Button, v == courant)
 	var raisons: Array[String] = []
 	if not _prefs().last_error.is_empty(): raisons.append(_prefs().last_error)
 	var son := _son()
