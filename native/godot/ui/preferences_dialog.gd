@@ -42,9 +42,9 @@ static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 	reset.name = "PreferencesReset"
 	reset.custom_minimum_size.y = dialog.get_ok_button().custom_minimum_size.y
 	reset.pressed.connect(parts.reset)
-	var initial_salary_period := str(profile.data.salary_period)
+	var initial_salary_period := str(profile.data.salary_period) + str(profile.data.get("attributs_echelle","100"))
 	var close := func():
-		if initial_salary_period != str(profile.data.salary_period): app.call_deferred("_render",false)
+		if initial_salary_period != str(profile.data.salary_period) + str(profile.data.get("attributs_echelle","100")): app.call_deferred("_render",false)
 		dialog.queue_free()
 	dialog.confirmed.connect(close)
 	dialog.canceled.connect(close)
@@ -236,6 +236,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	screen.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
 	salary_period.tooltip_text = preload("res://ui/salary_display.gd").CONVENTION
+	var attribute_scale := _choice(display,"Échelle des qualités",["Sur 100","Sur 20"],"PreferencesAttributeScale")
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
 	stadium.get_parent().visible = Match3D.actif()
 	# « Continuer » s'arrête toujours sur un match, un rendez-vous ou une décision obligatoire ; en plus :
@@ -269,6 +270,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		camera.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if profile.data.reduced_motion else "Caméra appliquée à la scène du match."
 		quality.select(["economy","balanced","detail"].find(profile.data.quality))
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
+		attribute_scale.select(maxi(0,["100","20"].find(str(profile.data.get("attributs_echelle","100")))))
 		stadium.select(1 if profile.data.stadium == "evening" else 0)
 		continue_injuries.select(1 if profile.data.get("continue_injuries") == "effectif" else 0)
 		continue_rythme.select(maxi(0,["express","equilibre","complet"].find(str(profile.data.get("continue_rythme","equilibre")))))
@@ -305,6 +307,10 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	camera.item_selected.connect(func(index: int): profile.set_value("camera",["tv","tactical","action"][index]); refresh.call())
 	salary_period.item_selected.connect(func(index: int):
 		profile.set_value("salary_period",["weekly","monthly","annual"][index])
+		refresh.call()
+		if en_page: app.call_deferred("_render",false))
+	attribute_scale.item_selected.connect(func(index: int):
+		profile.set_value("attributs_echelle",["100","20"][index])
 		refresh.call()
 		if en_page: app.call_deferred("_render",false))
 	quality.item_selected.connect(func(index: int): profile.set_value("quality",["economy","balanced","detail"][index]); refresh.call())
