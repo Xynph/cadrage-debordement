@@ -3,13 +3,13 @@ extends RefCounted
 signal changed
 signal error_changed(message: String)
 const Atomic = preload("res://atomic_file.gd")
-const DEFAULTS := {"version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true}
+const DEFAULTS := {"version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true, "music_volume": 30, "music_on": true}
 ## Champs apparus après la première version : absents d'un ancien fichier = valeur par défaut, sans refus.
-const OPTIONAL := ["match_sounds"]
-const FLAGS := ["match_sounds"]
-## Champs d'une ancienne version (musique, abandonnée le 16/11/2026) : ignorés à la lecture, non réécrits.
-const LEGACY_IGNORED := ["music_volume", "music_on", "music_in_match"]
-## Canaux : Interface = effets, Stade = ambiance de foule.
+const OPTIONAL := ["match_sounds", "music_volume", "music_on"]
+const FLAGS := ["match_sounds", "music_on"]
+## Champ d'une ancienne version (musique en match, abandonné) : ignoré à la lecture, non réécrit. La musique revient le 20/12/2026 (music_volume, music_on).
+const LEGACY_IGNORED := ["music_in_match"]
+## Canaux : Interface = effets, Stade = ambiance de foule, Musique = menu et bureau (jamais en match).
 const MAX_BYTES := 4096
 var data: Dictionary = DEFAULTS.duplicate(true)
 var last_error := ""

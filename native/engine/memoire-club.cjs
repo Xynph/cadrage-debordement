@@ -17,6 +17,8 @@
 //  S.memoireClub = {version:1, saisons:[{saison, club, bilan:[v,n,d], pour, contre,
 //   largeVictoire:{pour, contre, adversaire, semaine}|null, affluence:{matchs, total, max}|null,
 //   capitaine:{id, nom}|null, joueurs:[[id, nom, matchs, essais, points|null], …]}]}
+//  S.memoireClub.souvenirs (facultatif, 19/12/2026) : [{saison, club, date, adversaire, pour, contre, genre, joueur:{id,nom}|null, mail}] — un
+//  souvenir par défaite marquante (club-mail.cjs, recitDefaite), les 40 derniers ; absent des anciennes sauvegardes.
 //  Une ligne par (saison, club), dans l'ordre des saisons. Extension prévue (records) : nouveaux champs facultatifs
 //  d'une ligne, déclarés comme `largeVictoire` (absents des anciennes lignes).
 // Projection : clubLife.memoireClub = {club, saison, saisons:[résumé des lignes du club du manager], courant:résumé
@@ -118,6 +120,24 @@ function factory(){
   saisons.sort((a,b)=>a.saison-b.saison||a.club-b.club);
   s.memoireClub.saisons=saisons.slice(-MAX_SAISONS);
  }
+ // Souvenir d'une défaite marquante (jamais deux pour le même match) ; sans effet sur les lignes de saison.
+ const GENRES=['rival','suspense','lourde','blessure','serie'],MAX_SOUVENIRS=40;
+ // Libellé de chaque fil dans la mémoire du club (écran : une ligne, jamais une phrase).
+ const LIBELLES={rival:'À rendre à {adversaire}',suspense:'Perdu d’un rien',lourde:'Une soirée à oublier',blessure:'Blessé dans le match',serie:'Deux défaites de suite'};
+ function souvenir(s,x){
+  if(!s||!Number.isSafeInteger(s.club)||!GENRES.includes(x?.genre))return false;
+  if(!obj(s.memoireClub)||s.memoireClub.version!==VERSION)s.memoireClub={version:VERSION,saisons:[]};
+  const liste=Array.isArray(s.memoireClub.souvenirs)?s.memoireClub.souvenirs:[];
+  if(liste.some(y=>y.club===s.club&&y.date===x.date&&y.adversaire===x.adversaire))return false;
+  liste.push({saison:x.saison,club:s.club,date:x.date,adversaire:x.adversaire,pour:x.pour,contre:x.contre,genre:x.genre,joueur:x.joueur??null,mail:typeof x.mail==='string'?x.mail:''});
+  s.memoireClub.souvenirs=liste.slice(-MAX_SOUVENIRS);
+  return true;
+ }
+ // Souvenirs du club du manager pour l'écran (nom de l'adversaire), du plus récent au plus ancien.
+ function souvenirs(s){
+  const liste=obj(s.memoireClub)&&Array.isArray(s.memoireClub.souvenirs)?s.memoireClub.souvenirs.filter(y=>y.club===s.club):[];
+  return liste.slice().reverse().map(y=>({saison:y.saison,date:y.date,genre:y.genre,libelle:LIBELLES[y.genre].replace('{adversaire}',String(s.clubs?.[y.adversaire]?.name||'')),adversaire:{id:y.adversaire,nom:String(s.clubs?.[y.adversaire]?.name||'')},pour:y.pour,contre:y.contre,joueur:y.joueur,mail:y.mail}));
+ }
  // Résumé d'une ligne pour l'écran.
  function marqueur(rows){
   const r=rows.find(x=>x[4]!==null&&x[4]>0);
@@ -143,12 +163,17 @@ function factory(){
   for(const r of Array.isArray(s.nativeBoardReports)?s.nativeBoardReports:[])if(r?.clubId===s.club){const v=verdict(r.objectives);if(v)objectifs[r.season]=v;}
   let courant=null;
   try{courant=resume(releve(s));}catch(e){courant=null;}
-  return {club:s.club,saison:s.season,saisons:lignes.map(resume),courant,objectifs};
+  const souv=souvenirs(s);
+  return {club:s.club,saison:s.season,saisons:lignes.map(resume),courant,objectifs,...(souv.length?{souvenirs:souv}:{})};
  }
  function validate(s){
   if(!s||s.memoireClub===undefined)return true;
   const m=s.memoireClub;
-  check(obj(m)&&m.version===VERSION&&cles(m,['version','saisons'])&&Array.isArray(m.saisons)&&m.saisons.length<=MAX_SAISONS,'état invalide');
+  check(obj(m)&&m.version===VERSION&&cles(m,['version','saisons','souvenirs'])&&Array.isArray(m.saisons)&&m.saisons.length<=MAX_SAISONS,'état invalide');
+  if(m.souvenirs!==undefined){
+   check(Array.isArray(m.souvenirs)&&m.souvenirs.length<=MAX_SOUVENIRS,'souvenirs invalides');
+   for(const y of m.souvenirs)check(obj(y)&&cles(y,['saison','club','date','adversaire','pour','contre','genre','joueur','mail'])&&int(y.saison,1,s.season)&&int(y.club,0,(s.clubs?.length??1)-1)&&/^\d{4}-\d{2}-\d{2}$/.test(y.date)&&int(y.adversaire,0,1e6)&&int(y.pour,0,1000)&&int(y.contre,0,1000)&&GENRES.includes(y.genre)&&(y.joueur===null||obj(y.joueur)&&cles(y.joueur,['id','nom'])&&texte(y.joueur.id)&&texte(y.joueur.nom,true))&&typeof y.mail==='string'&&y.mail.length<=40,'souvenir invalide');
+  }
   const vues=new Set();let avant=0;
   for(const l of m.saisons){
    check(obj(l)&&cles(l,['saison','club','bilan','pour','contre','largeVictoire','affluence','capitaine','joueurs'])&&int(l.saison,1,s.season-1)&&int(l.club,0,(s.clubs?.length??1)-1),'saison invalide');
@@ -177,6 +202,6 @@ function factory(){
   Object.assign(wrapped,original);wrapped.__memoireClub=true;advanceSeason=wrapped;
   return true;
  }
- return {project,validate,execute(){throw Error('Aucune commande de la mémoire du club.');},installHooks,releve,verdict};
+ return {project,validate,execute(){throw Error('Aucune commande de la mémoire du club.');},installHooks,releve,verdict,souvenir};
 }
 module.exports={files,commands,factory};
