@@ -31,12 +31,14 @@ const PALIERS := ["Amateur", "Semi-pro", "Professionnel", "Haut niveau", "Élite
 const SEUILS := [57.0, 69.0, 77.5, 84.5, 88.0]
 
 const PHRASES := {
-	"beaucoup": ["Peut aller beaucoup plus haut", "Très loin de son plafond", "Un gros potentiel à faire éclore", "Le staff le voit bien plus haut"],
-	"marge": ["Peut encore grandir", "A encore de la marge", "Progression attendue", "Encore du chemin à faire"],
-	"peu": ["Proche de son meilleur niveau", "Peu de marge", "Presque à son plafond"],
-	"declin": ["Commence à décliner", "Sur la pente descendante", "Ses meilleures années sont derrière lui"],
+	"beaucoup": ["Le staff lui voit beaucoup de marge", "Le staff le croit capable de monter bien plus haut", "Le staff mise gros sur sa progression"],
+	"marge": ["Le staff lui voit de la marge", "Le staff attend encore des progrès", "Le staff le croit en route vers mieux"],
+	"peu": ["Le staff lui voit peu de marge", "Le staff le pense proche de son niveau", "Le staff n'attend pas de grands progrès"],
+	"declin": ["Le staff le sent sur la pente descendante", "Le staff pense ses meilleures années derrière lui"],
 	"incertain": ["Le staff hésite", "Difficile à cerner", "À revoir avant de juger"],
 }
+## Mot court de la colonne « Marge » des tableaux (jamais une lettre) ; vide quand le staff ne sait pas.
+const MOTS_MARGE := {"beaucoup": "Grande marge", "marge": "De la marge", "peu": "Peu de marge", "declin": "En déclin"}
 const COULEUR_PHRASE := {"beaucoup": Color("14D24A"), "marge": Color("7fbf7a"), "peu": Color("d4aa1c"), "declin": Color("d9634f"), "incertain": Color("abb7b1")}
 
 static func _empreinte(texte: String) -> float:
@@ -152,6 +154,13 @@ static func potentiel(model: Dictionary, p: Dictionary, est: Dictionary) -> Dict
 	var liste: Array = PHRASES[cran]
 	var tirage := absf(_empreinte(str(jugement(model)) + "|" + str(p.get("id", "")) + "|phrase"))
 	return {"cran": cran, "texte": str(liste[mini(int(tirage * liste.size()), liste.size() - 1)]), "couleur": COULEUR_PHRASE[cran]}
+
+## Appréciation du staff sur la marge de progression (choix du 20/12/2026 : le potentiel n'est jamais montré comme une
+## certitude, donc ni lettre ni « plafond ») : {texte, mot, couleur}, vide si le staff ne connaît pas assez le joueur.
+static func appreciation(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
+	var ph := potentiel(model, p, estimation(model, p, notre))
+	if str(ph.cran) == "incertain": return {}
+	return {"texte": ph.texte, "mot": MOTS_MARGE[ph.cran], "couleur": ph.couleur}
 
 ## Tout ce que l'écran montre d'un joueur.
 static func resume(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:

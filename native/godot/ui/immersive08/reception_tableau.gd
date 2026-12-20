@@ -18,7 +18,7 @@ const LIGNE := 60.0
 const LIGNE_GRANDE := 96.0
 ## Colonnes : [clé, titre, largeur] ; la colonne du nom prend le reste.
 const COL_CONVOCATION := [["selection", "SÉLECTION", 310.0], ["pos", "POSTE", 200.0], ["age", "ÂGE", 80.0], ["niveau", "NIVEAU", 110.0], ["condition", "CONDITION", 230.0]]
-const COL_COMPARAISON := [["age", "ÂGE", 90.0], ["niveau", "NIVEAU", 120.0], ["potentiel", "POTENTIEL", 150.0], ["condition", "CONDITION", 220.0], ["contrat", "CONTRAT", 240.0]]
+const COL_COMPARAISON := [["age", "ÂGE", 90.0], ["niveau", "NIVEAU", 120.0], ["potentiel", "MARGE", 150.0], ["condition", "CONDITION", 220.0], ["contrat", "CONTRAT", 240.0]]
 const COL_ECHEANCES := [["pos", "POSTE", 220.0], ["age", "ÂGE", 80.0], ["niveau", "NIVEAU", 110.0], ["condition", "CONDITION", 200.0], ["contrat", "CONTRAT", 240.0]]
 
 static func _nombre(valeur: Variant) -> bool:
@@ -250,8 +250,10 @@ static func _cellule(app: Control, rangee: Control, cle: String, ligne: Dictiona
 				var pastille := Notation.pastille_note(rangee, x, h / 2.0, Notation.resume(app.model, player, _notre(app, id)).niveau_note, 32, prefixe.trim_suffix("_") + "Note")
 				pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		"potentiel":
-			var rang := -1 if player.is_empty() else int(Notation.resume(app.model, player, _notre(app, id)).potentiel)
-			D.text(rangee, x, base + 1, Notation.texte_lettre(rang), 21, C.Charte.VERT_CLAIR if rang >= 0 else C.FAINT, 800, large)
+			# Marge de progression en mots vagues du staff, jamais une lettre (20/12/2026) ; « — » si le staff ne sait pas.
+			var avis := {} if player.is_empty() else Notation.appreciation(app.model, player, _notre(app, id))
+			if avis.is_empty(): D.text(rangee, x, base, "—", 18, C.FAINT, 600, large)
+			else: D.text(rangee, x, base, str(avis.mot), 17, avis.couleur, 700, large)
 		"condition":
 			var blesse := float(player.get("injury", 0)) if _nombre(player.get("injury")) else 0.0
 			if blesse > 0.0: D.text(rangee, x, base, "Blessé", 18, C.Charte.PERTE, 700, large)
@@ -309,13 +311,14 @@ static func echeances(app: Control, message: Dictionary, largeur: float) -> Cont
 		CarteSurvol.lier_info(app, rangee, str(liste[index].get("id", "")), "squad", Callable(), false)
 	return zone
 
-## Les textes du moteur qui chiffrent la note ou le potentiel du joueur concerné sont lus avec les lettres du staff
-## (une seule note à l'écran, aucun chiffre caché).
+## Les textes du moteur qui chiffrent la note du joueur concerné sont lus avec la lettre du staff ; un potentiel chiffré
+## devient l'avis vague du staff, jamais une lettre (une seule note à l'écran, aucun chiffre caché).
 static func texte_en_lettres(app: Control, player: Dictionary, texte: String) -> String:
 	if player.is_empty(): return texte
 	var resume: Dictionary = Notation.resume(app.model, player, _notre(app, str(player.get("id", ""))))
 	var sortie := _remplacer(texte, "(\\b[Nn]ote (?:actuelle )?)\\d{2}\\b", Notation.texte_note(resume.niveau_note))
-	return _remplacer(sortie, "(\\b[Pp]otentiel (?:que j.estime à |estimé )?)\\d{2}\\b", Notation.texte_lettre(int(resume.potentiel)))
+	var avis := Notation.appreciation(app.model, player, _notre(app, str(player.get("id", ""))))
+	return RegEx.create_from_string("\\b[Pp]otentiel (?:que j.estime à |estimé )?\\d{2}\\b").sub(sortie, str(avis.get("texte", "")).to_lower() if not avis.is_empty() else "marge à confirmer", true)
 
 static func _remplacer(texte: String, motif: String, lettre: String) -> String:
 	return RegEx.create_from_string(motif).sub(texte, "${1}" + lettre, true)

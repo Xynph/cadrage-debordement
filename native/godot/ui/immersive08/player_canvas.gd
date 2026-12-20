@@ -413,14 +413,16 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		var fl_niveau: Dictionary = Tendances.donnees(app,player).get("niveau",{})
 		if not fl_niveau.is_empty(): Tendances.poser(app,hero,Rect2(1712,20,44,28),int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
 	Notation.poser_palier(hero,1640+lettre_l+14,88,note.palier,19,1950-(1640+lettre_l+14),"PlayerPalier")
-	D.text(hero,1966,40,"POTENTIEL",17,Charte.IVOIRE_2,700,200)
-	var lettre_p := Notation.pastille(hero,1966,88,int(note.potentiel),64,"PlayerGlobalPotential")
-	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
-	phrase.name = "PlayerPotentielPhrase"
-	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	phrase.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	phrase.size.y *= 2.1
-	phrase.position.y -= phrase.size.y * 0.25
+	# Marge de progression : appréciation du staff en une phrase, jamais une lettre ni un plafond (20/12/2026) ;
+	# rien du tout quand le staff ne connaît pas assez le joueur.
+	var appreciation := Notation.appreciation(_notation(app,source),player,Commune.notre_joueur(source))
+	if not appreciation.is_empty():
+		D.text(hero,1966,40,"MARGE",17,Charte.IVOIRE_2,700,200)
+		var phrase := D.text(hero,1966,78,str(appreciation.texte),20,appreciation.couleur,700,2240-1966,HORIZONTAL_ALIGNMENT_LEFT,false)
+		phrase.name = "PlayerPotentielPhrase"
+		phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		phrase.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		phrase.size.y *= 3.0
 	var dispo := Commune.disponibilite(app,player,source)
 	var etat := "Disponible" if dispo.etat == "apte" else str(dispo.texte)
 	D.text(hero,1640,150,etat,20,dispo.couleur,600,580,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerHeroAvailability"

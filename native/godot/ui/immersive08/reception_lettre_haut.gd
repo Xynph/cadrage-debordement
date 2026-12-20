@@ -245,10 +245,12 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	var note: Dictionary = resume.niveau_note
 	var pastille := Notation.pastille_note(bandeau, droite + 70 - Notation.largeur_note(note, 68) / 2.0, milieu + 12, note, 68, "InboxPlayerNote")
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.text(bandeau, droite + 245, milieu - 42, "POTENTIEL", 17, C.MUTED, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
-	var rang := int(resume.potentiel)
-	var potentiel := D.text(bandeau, droite + 245, milieu + 32, Notation.texte_lettre(rang), 56, C.Charte.VERT_CLAIR if rang >= 0 else C.FAINT, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
-	potentiel.name = "InboxPlayerPotential"
+	# Marge de progression : un mot vague du staff, jamais une lettre (20/12/2026) ; rien si le staff ne sait pas.
+	var avis := Notation.appreciation(app.model, player, Tableau._notre(app, str(player.get("id", ""))))
+	if not avis.is_empty():
+		D.text(bandeau, droite + 245, milieu - 42, "MARGE", 17, C.MUTED, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
+		var potentiel := D.text(bandeau, droite + 245, milieu + 6, str(avis.mot), 24, avis.couleur, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
+		potentiel.name = "InboxPlayerPotential"
 	return bandeau
 
 

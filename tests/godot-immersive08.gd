@@ -1736,7 +1736,9 @@ func run() -> void:
 				check(paires_ok, "Une seule note, même staff pas sûr (décision de Léo du 04/12/2026) : la lettre de l'estimation")
 				var palier := full.find_child("PlayerPalier",true,false) as Control
 				check(palier != null and str(palier.get_meta("palier","")) == str(note_attendue.palier.texte) and palier.size.y > palier.size.x * .1, "Palier écrit dans une pilule : " + (str(palier.get_meta("palier","")) if palier != null else "absent"))
-				check(full.find_child("PlayerGlobalPotential",true,false) != null and full.find_child("PlayerPotentielPhrase",true,false) != null, "Potentiel : lettre + phrase du staff")
+				check(full.find_child("PlayerGlobalPotential",true,false) == null, "Potentiel : jamais de lettre sur la fiche (20/12/2026)")
+				var marge_phrase := full.find_child("PlayerPotentielPhrase",true,false) as Label
+				check(marge_phrase == null or (not marge_phrase.text.to_lower().contains("plafond") and marge_phrase.text.begins_with("Le staff")), "Marge : phrase d'avis du staff, sans « plafond » : " + (marge_phrase.text if marge_phrase != null else "absente (staff pas sûr)"))
 				var hero_chiffres := (full.find_child("PlayerGlobalRating",true,false).get_parent() as Control).find_children("*","Label",true,false).filter(func(l: Label): return l.text == str(int(target.rating)) or l.text == "/ 100")
 				check(hero_chiffres.is_empty(), "Aucun chiffre du moteur à côté de la lettre (niveau ou « / 100 »)")
 				# Postes et rôles (décision de Léo du 24/11) : Niveau au rôle en LETTRE E- à S+ (niveau-calcule.cjs),
