@@ -48,5 +48,16 @@ static func vide(rows: Control) -> void:
 	boite.name = "InboxAucuneDecision"
 	boite.custom_minimum_size = Vector2(0, C.px(260))
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	boite.add_child(C.icon("check", C.px(120), C.Charte.VERT_CLAIR))
+	var colonne := VBoxContainer.new()
+	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+	colonne.add_theme_constant_override("separation", C.px(14))
+	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var coche := C.icon("check", C.px(120), C.Charte.VERT_CLAIR)
+	coche.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	colonne.add_child(coche)
+	var mot := C.label("Plus rien à décider", 26, C.IVORY, true, 700)
+	mot.name = "InboxAucuneDecisionMot"
+	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	colonne.add_child(mot)
+	boite.add_child(colonne)
 	rows.add_child(boite)

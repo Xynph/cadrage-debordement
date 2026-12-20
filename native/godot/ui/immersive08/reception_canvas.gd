@@ -18,6 +18,7 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const Debut = preload("res://ui/immersive08/reception_debut.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Liste = preload("res://ui/immersive08/reception_liste.gd")
+const Replie = preload("res://ui/immersive08/reception_replie.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
@@ -564,6 +565,8 @@ static func build(app: Control) -> Control:
 		visible.append_array(entry.messages)
 	if not visible.any(func(message: Dictionary): return message.id == state.selected):
 		var ordinary := visible.filter(func(message: Dictionary): return not message.has("press_invitation"))
+		# Vue « À décider » : la lettre ouverte est une décision, jamais une information repliée (plus de décision : lettre vide).
+		if Replie.actif(state): ordinary = ordinary.filter(func(message: Dictionary): return Reading.status(message, app.model).key != "info")
 		state.selected = "" if ordinary.is_empty() else ordinary[0].id
 	var current: Dictionary = {}
 	for message: Dictionary in visible:

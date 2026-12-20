@@ -136,11 +136,16 @@ func replis() -> void:
 	for etat: Array in [["normal", 3, 8], ["vide", 0, 8]]:
 		app.model.clubLife = copie.duplicate(true)
 		reduire(int(etat[1]), int(etat[2]))
+		# Réception ouverte à neuf : aucune lettre déjà choisie.
+		reception()._state(app).selected = ""
 		await rafraichir()
 		if etat[0] == "vide":
 			var lecture: Script = load("res://ui/immersive08/reception_reading.gd")
 			var restes := messages().filter(func(message: Dictionary): return lecture.status(message, app.model).key != "info").map(func(message: Dictionary): return str(message.get("category", "")) + ":" + str(message.keys()))
 			check(app.root_content.find_child("InboxAucuneDecision", true, false) != null, "Plus de décision : la coche verte " + str(restes))
+			var mot := app.root_content.find_child("InboxAucuneDecisionMot", true, false) as Label
+			check(mot != null and mot.text == "Plus rien à décider", "Plus de décision : un mot court sous la coche")
+			check(ouvert_id().is_empty(), "Plus de décision : la lettre à droite reste vide (aucun courrier sans rapport)")
 		await capture("B-%s" % etat[0])
 	app.model.clubLife = copie
 	await ligne_allegee()
