@@ -54,7 +54,8 @@ try {
   }, 'les bilans du joueur et la moyenne précédente restent disponibles chez les agents libres');
   assert.equal(recrue.matchs, 0, 'les compteurs de la saison en cours sont remis à zéro');
   assert.deepEqual(recrue.saisons.at(-1), {
-    saison: 5, club: ancienNom, matchs: 16, moyenne: 7.3, essais: 3, hommeDuMatch: 2, plaquages: 32, metres: 90,
+    // clubId : identifiant du club de la saison, lu par le tableau « Carrière au club » (parcours du joueur, 20/12/2026).
+    saison: 5, clubId: ancienClub, club: ancienNom, matchs: 16, moyenne: 7.3, essais: 3, hommeDuMatch: 2, plaquages: 32, metres: 90,
   });
   assert.equal(vm.run(`CDMatchNotes.moyenne(${joueur})`), 7.3, 'la recrue retrouve sa moyenne de référence');
   assert.equal(vm.run('CDMatchNotes.validate(S)'), true);

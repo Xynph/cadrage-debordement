@@ -697,7 +697,7 @@ function factory(){
      // Score du match (enregistré depuis le 21/11/2026 ; null : ancienne ligne).
      const sc=9+DETAIL_PROJETE.length;o.scorePour=r.length>sc+1?r[sc]:null;o.scoreContre=r.length>sc+1?r[sc+1]:null;return o;}),
     formeMatchs:formeJoueur(p.id)?.matchs||[],
-    saisons:passe.map(r=>({saison:r[0],club:s.clubs[r[1]]?.name||'',matchs:r[2],moyenne:r[3]/10,essais:r[4],hommeDuMatch:r[5],plaquages:r.length>6?r[6]:null,metres:r.length>7?r[7]:null})),
+    saisons:passe.map(r=>({saison:r[0],clubId:r[1],club:s.clubs[r[1]]?.name||'',matchs:r[2],moyenne:r[3]/10,essais:r[4],hommeDuMatch:r[5],plaquages:r.length>6?r[6]:null,metres:r.length>7?r[7]:null})),
     // Équipe-type de la saison en cours (sélections) et équipes de la saison (repères de carrière).
     selections:courant?Object.values(st.reg||{}).reduce((n,reg)=>n+(reg[p.id]?.[4]||0),0):0,
     distinctions:(st.saisons||[]).filter(f=>f.ids.includes(p.id)).map(f=>({type:'xv-saison',saison:f.saison,libelleSaison:saisonLabel(s,f.saison),championnat:nomLigueAffiche(s,f.ligue),moyenne:f.moy[f.ids.indexOf(p.id)]/10,matchs:f.matchs[f.ids.indexOf(p.id)]})).reverse(),

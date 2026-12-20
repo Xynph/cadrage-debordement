@@ -133,7 +133,7 @@ func run() -> void:
 		var rail := found("PlayerParcoursRail")
 		check(rail != null and dans_fenetre(rail), cle + " : rail de la saison")
 		for k in [1, 2, 3]: check(found("ParcoursPoint%d" % k) != null, cle + " : première %d sur le rail" % k)
-		check(found("PlayerParcoursMatchs") != null and found("PlayerParcoursNiveau") != null, cle + " : tuiles")
+		check(found("PlayerParcoursMatchs") != null and found("PlayerParcoursNiveau") == null, cle + " : tuiles (matchs, essais, minutes ; plus de Niveau)")
 		for nom_label: Label in app.root_content.find_children("*", "Label", true, false):
 			if nom_label.is_visible_in_tree() and not nom_label.text.is_empty() and rail != null and rail.is_ancestor_of(nom_label):
 				check(nom_label.tooltip_text.is_empty(), cle + " : rail sans infobulle (%s)" % nom_label.text)

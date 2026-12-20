@@ -101,7 +101,7 @@ func _verify_assets() -> void:
 			ids[id] = true
 	_check(ids.size() >= 43, "Toutes les photos approuvées et complémentaires sont emballées")
 	for pair in [[500, "Medium"], [600, "SemiBold"], [700, "Bold"], [800, "ExtraBold"]]:
-		_check(C.font(pair[0]).resource_path.ends_with("BarlowCondensed-" + pair[1] + ".ttf"), "Graisse emballée " + pair[1])
+		_check(C.font(pair[0]).resource_path.ends_with("BarlowCondensed-" + pair[1] + ".tres"), "Graisse emballée " + pair[1])
 	_check(C.BODY.resource_path.ends_with("DMSans.ttf"), "DM Sans emballée")
 	_check(C.icon_texture("tactic") != null, "Pictogrammes vectoriels embarqués")
 

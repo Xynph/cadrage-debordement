@@ -164,6 +164,9 @@ test('Recrues : joueur libre et achat entre clubs signés à l’accord trouvé'
   if (accord.logement) assert.equal(q.avantagesContrat.logement, accord.logement);
   assert.equal(lire(`Object.values(S.affairesTransferts.affaires).find(a=>a.playerId===${JSON.stringify(libre.id)}).statut`), 'conclu');
   // 2. Achat entre clubs : indemnité acceptée par le club, contrat avec l'agent ici.
+  // Club 102 : depuis l'écart de 5 points (20/12/2026), les joueurs de 300 k€ et plus refusent tous de venir (vedettes-petits-clubs.cjs) ;
+  // ce refus est hors du sujet de la négociation et neutralisé pour l'achat.
+  lire("(vedetteRefus=()=>'',true)");
   const [c] = lire(`(()=>{const mk=nativeSystems.domain('interclubMarket'),v=budgetTransfertsVue();
    return mk.project().candidates.filter(c=>!c.releaseReason&&c.reason!=='Il vise un club plus ambitieux'&&!c.clause&&c.fee<=v.disponible*0.8&&c.fee>=300000&&c.fee<=2e6).slice(0,1).map(c=>({id:c.id,sellerId:c.clubId,fee:c.fee}));})()`);
   assert.ok(c, 'un joueur achetable');

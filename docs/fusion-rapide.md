@@ -19,6 +19,10 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    push est rouge, donc « MAIN ROUGE » comme avant). Un `workflow_dispatch` vert sur le commit saute tout le créneau.
    Commit jamais testé en entier : tout tourne. Script : `ci/batterie-deja-couverte.sh`. Mesure : 22 créneaux en 7 jours
    (13-20/12), tous sur un commit déjà couvert par un push ; 17 avaient refait les 19 lots JS (~1 h 15 chacun).
+   **Push de main en mode rapide** (décision de Léo, 20/12/2026) : le run `push` d'une fusion ne passe plus que les suites
+   courtes et modifiées (~10-15 min au lieu de 70-87). Il ne couvre donc plus la batterie JS : le créneau horaire refait
+   toujours les 19 lots JS et les 10 jobs Godot (seul un `workflow_dispatch` en cours ou vert l'en dispense), et
+   « MAIN ROUGE » et le retour arrière partent toujours de lui (`main-rouge.yml`, inchangé).
 4. Rouge : `main-rouge.yml` relance une fois les seuls jobs en échec ; toujours rouge, il poste
    « MAIN ROUGE » sur #591 (cause : délai dépassé ou assertion, PR fusionnées depuis la dernière
    batterie horaire verte) et, si une seule PR est en cause et que main n'a pas bougé, ouvre sa

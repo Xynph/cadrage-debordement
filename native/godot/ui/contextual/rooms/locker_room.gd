@@ -87,7 +87,7 @@ func line3(a: Vector3, b: Vector3, radius: float, material: Material, parent: No
 
 func label3(text_: String, pos: Vector3, size_: int, color_: Color, parent: Node = self) -> Label3D:
 	var l := Label3D.new()
-	l.font = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
+	l.font = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
 	l.text = text_
 	l.font_size = size_
 	l.pixel_size = 0.0038
