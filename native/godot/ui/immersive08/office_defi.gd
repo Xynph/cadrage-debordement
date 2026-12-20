@@ -49,7 +49,7 @@ static func ligne_tenu_h() -> float:
 static func defi_h(model: Dictionary = {}) -> float:
 	var l := lignes(model)
 	var plein := 0.0 if l.is_empty() or l.tenu.is_empty() else ligne_tenu_h()
-	return atteinte(maxf(100.0, lh(36, 800) + lh(19, 800) + 26.0)) + plein
+	return atteinte(maxf(76.0, lh(28, 800) + lh(19, 800) + 18.0)) + plein
 
 static func _pilule_etat(card: Control, droite: float, cy: float, etat: String) -> float:
 	var mot := mot_etat(etat).to_upper()
@@ -89,13 +89,13 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 	droite = _lien_conseil(card, app, droite, cy, r.size.y)
 	var libelle := "DÉFI DU CONSEIL · %s" % str(avance.get("texte", "")).to_upper()
 	var titre := str(d.get("titre", ""))
-	var h1 := lh(31)
+	var h1 := lh(26)
 	var h2 := lh(19, 800)
 	var haut := cy - (h1 + h2) / 2.0 - 2.0
 	# Tuiles propres à chaque genre, déjà formatées par le moteur : objectif, actuel (vert quand l'objectif tient), puis matchs ou semaines restants.
 	var tuiles: Array = d.get("tuiles", []) if d.get("tuiles") is Array else []
-	var th := r.size.y - 24.0
-	var taille_v := 36
+	var th := r.size.y - 16.0
+	var taille_v := 28
 	for k in range(tuiles.size() - 1, -1, -1):
 		var tuile: Dictionary = tuiles[k]
 		var valeur := str(tuile.get("v", ""))
@@ -104,15 +104,15 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 		if k == 1: teinte = Charte.PERTE if etat == "manque" else (Charte.GAIN if bool(tuile.get("ok", false)) else Charte.IVOIRE)
 		var tw := maxf(lw(etiquette, 19, 800), lw(valeur, taille_v, 800)) + 36.0
 		var tx := droite - tw
-		var fond := D.rect(card, Rect2(tx, decal_y + 12.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
+		var fond := D.rect(card, Rect2(tx, decal_y + 8.0, tw, th), Charte.PANNEAU_3, maxi(3, C.px(12)))
 		fond.name = "OfficeDefiTuile%d" % k
-		_t(card, tx + tw / 2.0, decal_y + 12.0 + 6.0 + asc(taille_v, 800), valeur, taille_v, teinte, 800, tw, HORIZONTAL_ALIGNMENT_CENTER).name = "OfficeDefiValeur%d" % k
-		_t(card, tx + tw / 2.0, decal_y + 12.0 + th - lh(19, 800) + asc(19, 800) - 4.0, etiquette, 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, tx + tw / 2.0, decal_y + 8.0 + 4.0 + asc(taille_v, 800), valeur, taille_v, teinte, 800, tw, HORIZONTAL_ALIGNMENT_CENTER).name = "OfficeDefiValeur%d" % k
+		_t(card, tx + tw / 2.0, decal_y + 8.0 + th - lh(19, 800) + asc(19, 800) - 4.0, etiquette, 19, Charte.GRIS_VERT, 800, tw, HORIZONTAL_ALIGNMENT_CENTER)
 		droite = tx - 10.0
 	droite -= 10.0
 	var largeur_t := maxf(60.0, droite - x)
 	_t(card, x, haut + asc(19, 800), libelle, 19, Charte.CONFIANCE, 800, minf(lw(libelle, 19, 800), largeur_t) + 2.0).name = "OfficeDefiTitre"
-	_t(card, x, haut + h2 + 2.0 + asc(31), titre, 31, Charte.IVOIRE, 700, minf(lw(titre, 31), largeur_t) + 2.0).name = "OfficeDefiLibelle"
+	_t(card, x, haut + h2 + 2.0 + asc(26), titre, 26, Charte.IVOIRE, 700, minf(lw(titre, 26), largeur_t) + 2.0).name = "OfficeDefiLibelle"
 
 ## Défi tenu, coché tout seul : coche verte, nom, état. Ligne fine au-dessus du nouveau défi.
 static func _ligne_tenue(card: Control, w: float, h: float, d: Dictionary) -> void:

@@ -158,7 +158,7 @@ function factory(){
   const c={...d,etat:tenu?'tenu':'manque',fin:s.worldMode.week,progres:{fait:p.fait,sur:p.sur,texte:p.texte},effet:applique};
   st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
   const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;
-  courrier(st,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+d.titre,
+  courrier(st,'defi_conseil_bilan',d.id,{sujet:(tenu?'Cap tenu : ':'Cap manqué : ')+String(d.titre).replace(/\s*:\s*/g,', '),
    texte:'Coach, '+bilanTexte(s,d,p)+'. '+(tenu?'Le conseil en prend note. Merci.':'Le conseil en prend note. On repart.'),signature:'Le président'});
   return c;
  }
