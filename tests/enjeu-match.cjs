@@ -69,6 +69,14 @@ test('maintien : le club et son adversaire près de la zone de relégation', () 
   assert.equal(E.build(modele({ rangs: { 7: 12, 1: 5 } })), null, 'adversaire à l’abri : pas un match de maintien');
 });
 
+test('début de saison : pas de maintien ni de qualification avant la 4e journée', () => {
+  const m = modele({ rangs: { 7: 12, 1: 13 } });
+  m.leagues[0].rows.forEach(r => { r.played = 3; });
+  assert.equal(E.build(m), null);
+  m.leagues[0].rows.forEach(r => { r.played = 4; });
+  assert.deepEqual(cles(m), ['maintien']);
+});
+
 test('qualification : le club et son adversaire autour de la dernière place qualificative', () => {
   assert.deepEqual(cles(modele({ rangs: { 7: 7, 1: 5 } })), ['qualification']);
   assert.equal(E.build(modele({ rangs: { 7: 7, 1: 11 } })), null);

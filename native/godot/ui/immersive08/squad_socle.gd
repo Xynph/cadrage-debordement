@@ -43,7 +43,7 @@ const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["
 const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
 ## Onglet des prêts (prets_page.gd), après les précédents, pour les clubs qui peuvent prêter.
 const ONGLET_PRETS := 6
-const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info"]
+const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info","Évolution"]
 var app: Control
 var state: Dictionary
 var rows: VBoxContainer
@@ -249,6 +249,10 @@ static func sort_value(player: Dictionary, key: String) -> Variant:
 		for role: String in secondary_roles(player): order.append(roles.find(role))
 		return order if not order.is_empty() else null
 	if key == "Info": return player.get("gravite")
+	if key == "Évolution":
+		# Gains d'abord (plus de crans en tête), puis reculs ; sans cap : en dernier.
+		var cap_tri: Variant = player.get("cap")
+		return float(int(cap_tri.sens) * (10 + int(cap_tri.crans))) if cap_tri is Dictionary and int(cap_tri.get("sens", 0)) != 0 else null
 	if key == "Moral": return player.get("palierMoral")
 	if key in ["Taille","Poids","Sélections"]:
 		var faits: Variant = player.get("playerFacts")

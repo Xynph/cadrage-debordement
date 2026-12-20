@@ -1,12 +1,17 @@
 {
-  "source": "Poids de PLANIFICATION des lots « Suites i/N » seulement (ci/shard-tests.cjs) : médiane des wall_s CD_CPU_PROFILE (lignes PASS des suites finies, lots coupés compris) des 6 batteries de main du 04-05/12/2026, +15 %, gardée seulement quand elle dépasse le poids de ci/suite-weights.json. Ne change ni les limites des suites (2 × poids de ci/suite-weights.json, ci/run-shard-suites.sh) ni le mode rapide. Relevé du 05/12/2026 : lots 10 et 11 coupés à 50 min (suites sans poids comptées 1 s, suites ralenties). Relevé du 07/12/2026 : lot 4/17 de main (run 47707165061, coupé à 50 min) : native-academy-appearance-bank, native-press-followups06-worker, investissements-excedents, native-club-support, world-career et feuille-selection mesurées à 1,45 à 1,9 fois leur poids (écart ≥ 20 s), wall_s +15 % (une seule mesure, sur un runner lent) ; les autres suites du lot (1,0 à 1,4 fois) gardent leur poids. Relevé du 08/12/2026 : entrées désormais couvertes par ci/suite-weights.json retirées (aucune ajoutée).",
+  "source": "Poids de PLANIFICATION des lots « Suites i/N » seulement (ci/shard-tests.cjs) : médiane des wall_s CD_CPU_PROFILE (lignes PASS des suites finies, lots coupés compris) des 6 batteries de main du 04-05/12/2026, +15 %, gardée seulement quand elle dépasse le poids de ci/suite-weights.json. Ne change ni les limites des suites (2 × poids de ci/suite-weights.json, ci/run-shard-suites.sh) ni le mode rapide. Relevé du 05/12/2026 : lots 10 et 11 coupés à 50 min (suites sans poids comptées 1 s, suites ralenties). Relevé du 07/12/2026 : lot 4/17 de main (run 47707165061, coupé à 50 min) : native-academy-appearance-bank, native-press-followups06-worker, investissements-excedents, native-club-support, world-career et feuille-selection mesurées à 1,45 à 1,9 fois leur poids (écart ≥ 20 s), wall_s +15 % (une seule mesure, sur un runner lent) ; les autres suites du lot (1,0 à 1,4 fois) gardent leur poids. Relevé du 08/12/2026 : entrées désormais couvertes par ci/suite-weights.json retirées (aucune ajoutée). Relevé du 20/12/2026 (mesure B, analyse de la vitesse de la CI) : médiane des wall_s +15 % des 5 derniers pushes verts de main (50616799832, 50601094349, 50593078380, 50580990036, 50573169976), retenue pour 4 suites seulement (club-cree-saison, model-lecture-pure, match-choregraphe, match-essai-visible) : celles qui raccourcissent le plus les lots réels sans dépasser le pic rejoué de tests/ci-shard-replay.cjs (durées du 28/11) ; lot le plus long modélisé 66 → 56 min.",
   "runs": [
     47413008423,
     47430142936,
     47443713726,
     47468832811,
     47513291456,
-    47519866178
+    47519866178,
+    50616799832,
+    50601094349,
+    50593078380,
+    50580990036,
+    50573169976
   ],
   "weights": {
     "tests/a2r-audit-intersaison-monde.cjs": 47,
@@ -35,6 +40,7 @@
     "tests/ci-sharding.cjs": 34,
     "tests/clauses-montee-declenchees.cjs": 42,
     "tests/clauses-montee-plafond.cjs": 56,
+    "tests/club-cree-saison.cjs": 1280,
     "tests/club-directions-pack-selection.cjs": 33,
     "tests/club-mail-tour-lundi-plein.cjs": 72,
     "tests/club-palmares.cjs": 26,
@@ -94,10 +100,12 @@
     "tests/manager.cjs": 2,
     "tests/marche-depart-postes.cjs": 22,
     "tests/marche-ia-demande-hors-liste.cjs": 37,
+    "tests/match-choregraphe.cjs": 1144,
     "tests/match-conquete.cjs": 35,
     "tests/match-courses.cjs": 10,
     "tests/match-defense-regroupee.cjs": 31,
     "tests/match-en-but-equipe-fautive.cjs": 35,
+    "tests/match-essai-visible.cjs": 875,
     "tests/match-fautes-main-avantage.cjs": 175,
     "tests/match-highlights.cjs": 23,
     "tests/match-lois-completes.cjs": 92,
@@ -118,6 +126,7 @@
     "tests/meteo-match.cjs": 145,
     "tests/meteo-vent-periodes.cjs": 31,
     "tests/mode-monde-unique.cjs": 35,
+    "tests/model-lecture-pure.cjs": 1109,
     "tests/montants-courrier-et-montee.cjs": 31,
     "tests/native-academy-appearance-bank.cjs": 367,
     "tests/native-academy-potential.cjs": 60,

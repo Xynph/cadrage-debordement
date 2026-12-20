@@ -157,6 +157,12 @@ function factory(){
   const moyenne=ecarts.reduce((a,b)=>a+b,0)/36;
   return {n:cran(Math.round(moyenne)),q:Object.fromEntries(ecarts.flatMap((d,i)=>d>=SEUIL_HAUSSE||d<=-SEUIL_BAISSE?[[CLES[i],cran(d)]]:[]))};
  }
+ // Relevé hebdomadaire lu (caps-joueurs.cjs) : [{lundi, dix:[36 qualités en dixièmes]}] du plus ancien au plus récent, semaines
+ // sans relevé absentes ; [] sans relevé. Lecture seule.
+ function semaines(p){
+  const r=decoder(p?.rh,SEMAINE);if(!r)return [];
+  return r.points.flatMap((pt,k)=>pt?[{lundi:lundiSuivant(r.debut,k),dix:pt.dix.slice()}]:[]);
+ }
  function validate(s){
   const m=s?.releveQualites;
   if(m!==undefined&&!(m&&typeof m==='object'&&Object.keys(m).every(k=>k==='m'||k==='s')&&typeof m.m==='string'&&/^\d{4}-\d{2}$/.test(m.m)&&(m.s===undefined||typeof m.s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.s))))throw Error('Relevé des qualités invalide.');
@@ -168,7 +174,7 @@ function factory(){
   if(typeof nativeInSeasonDevelopment!=='undefined'&&typeof nativeInSeasonDevelopment.validate==='function')nativeInSeasonDevelopment.validate(s);
   return true;
  }
- const api=Object.freeze({CLES,lire,fleches});
+ const api=Object.freeze({CLES,lire,fleches,semaines});
  let installe=false;
  function installHooks(){
   globalThis.CDReleveQualites=api;
