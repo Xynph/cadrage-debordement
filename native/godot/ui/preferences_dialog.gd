@@ -214,6 +214,8 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
+	var music_volume := _volume(sound,"Musique","PreferencesMusicVolume")
+	var music_on := _flag(sound,"Musique","PreferencesMusicOn")
 	if SonPrefs.coupe():
 		titre_son.visible = false
 		(volume.get_parent() as Control).visible = false
@@ -283,7 +285,11 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		interface_volume.editable = sound_profile != null
 		stadium_volume.editable = sound_profile != null
 		match_sounds.disabled = sound_profile == null
+		music_volume.editable = sound_profile != null
+		music_on.disabled = sound_profile == null
 		if sound_profile != null:
+			music_volume.set_value_no_signal(sound_profile.get_value("music_volume"))
+			music_on.set_pressed_no_signal(sound_profile.get_flag("music_on"))
 			interface_volume.set_value_no_signal(sound_profile.get_value("interface_volume"))
 			stadium_volume.set_value_no_signal(sound_profile.get_value("stadium_volume"))
 			match_sounds.set_pressed_no_signal(sound_profile.get_flag("match_sounds"))
@@ -315,6 +321,12 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		refresh.call())
 	match_sounds.toggled.connect(func(value: bool):
 		if sound_profile != null: sound_profile.set_value("match_sounds",value)
+		refresh.call())
+	music_volume.value_changed.connect(func(value: float):
+		if sound_profile != null: sound_profile.set_value("music_volume",int(value))
+		refresh.call())
+	music_on.toggled.connect(func(value: bool):
+		if sound_profile != null: sound_profile.set_value("music_on",value)
 		refresh.call())
 	var display_row := G.h(8); display.add_child(display_row)
 	var fullscreen := G.button("Plein écran",app._set_display_mode.bind(Window.MODE_FULLSCREEN),true)

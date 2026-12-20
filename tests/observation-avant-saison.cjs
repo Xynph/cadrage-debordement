@@ -79,5 +79,5 @@ test('avant-saison : « jusqu’à la saison » fait passer mission et observati
 test('journal : la marque est écrite pour les commandes et les jours avancés, et lue au rejeu', () => {
   const worker = fs.readFileSync(path.join(__dirname, '..', 'native', 'engine', 'worker.cjs'), 'utf8');
   assert.equal(worker.match(/rapportsAvantSaison:true/g)?.length, 2);
-  assert.match(worker, /nativeAncienRapportsAvantSaison=replay\.rapportsAvantSaison!==true/);
+  assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienRapportsAvantSaison' && m.marque === 'rapportsAvantSaison'), 'marque au registre du rejeu');
 });
