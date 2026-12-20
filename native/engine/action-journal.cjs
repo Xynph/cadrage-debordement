@@ -103,6 +103,25 @@
 // 19/12/2026) ; sans ce champ, rien d'écrit.
 // "souvenirAnnee":true : courrier « Il y a un an » (un fait réel de la mémoire du club, daté de la saison précédente, une fois par mois
 // au plus, jamais deux fois le même ; club-mail.cjs) ; sans ce champ, aucun souvenir n'est écrit.
+// Marques suivantes : la phrase « sans ce champ » reprend l'explication de leur ligne de journal-marques.cjs.
+// "paieStaffMonde":true : en carrière Monde, la paie des contrats du staff entre au budget (staff-employment.cjs, #1519,
+// 04/12/2026) ; sans ce champ, ni paie du staff au budget Monde ni forfait couvert par une séance.
+// "staffForfait":true : renforts du staff réglés au forfait ; sans ce champ, un journal v2 a pu confirmer un renfort au
+// barème nominatif de l'époque.
+// "staffRecu":true : reçu de séance du staff ; sans ce champ, la clôture retirait de la paie ordinaire les renforts du
+// moment, et un club retrouvé sans cible ne soignait pas avec ses renforts au forfait.
+// "amicalDirect":true (jamais sur set_tactics) : amical joué en direct à son jour ; sans ce champ, l'amical se dispute dès
+// son jour, sans direct, et l'été des saisons suivantes est sauté.
+// "vedettes":true : un joueur peut refuser de venir pour la taille du club (club-budget.cjs, vedetteRefus) ; sans ce
+// champ, aucun refus.
+// "rechercheFM":true : recherche ciblée « comme FM » (recherche-ciblee.cjs) ; sans ce champ, l'ancienne recherche
+// ciblée (une à la fois, joueurs trouvés observés).
+// "dotationCloture":true : les prolongations du 1er juillet comptent ce que la clôture verse (calendrier-mutations.cjs) ;
+// sans ce champ, 2,5 M€ par club géré.
+// "staffSansRecu":true : séance jouée sans reçu ; sans ce champ, la clôture retirait de la paie ordinaire les renforts
+// réglés après elle, et la prévision comptait leur forfait de la semaine.
+// "previsionSemaineOuverte":true : la prévision de la semaine ouverte compte la paie de la séance (club-budget.cjs) ;
+// sans ce champ, elle comptait la paie ordinaire du moment.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.

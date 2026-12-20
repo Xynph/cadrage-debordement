@@ -2,14 +2,15 @@
 // Registre des marques de rejeu du journal d'actions (action-journal.cjs), étape 1 du découpage du moteur
 // (captures/decoupage-moteur/PLAN.md). Chaque ligne : une marque « X:true » écrite sur les actions neuves, et le drapeau
 // `nativeAncienY` que le rejeu d'une ligne SANS cette marque pose dans la VM pour garder l'ancien comportement.
-// Ajouter une nouveauté = une ligne ici (plus de bloc à tenir à jour dans worker.cjs).
+// Ajouter une nouveauté = une ligne ici (plus de bloc à tenir à jour dans worker.cjs), plus sa phrase « "X":true : … »
+// dans l'en-tête d'action-journal.cjs : tests/journal-marques.cjs refuse une marque sans phrase ou sans explication.
 //   ancien    : nom du drapeau posé sur le contexte (lu par les modules : globalThis.<ancien>)
 //   marque    : clé de la ligne de journal ; drapeau = (marque absente ou différente de true)
 //   sauf      : commande dont la ligne ne porte jamais la marque (drapeau faux pour elle)
 //   seulement : drapeau vrai seulement pour cette commande
 //   doc       : pourquoi (ce que faisait le moteur avant la marque)
 const MARQUES = Object.freeze([
-  {ancien:"nativeAnciennePaieStaffMonde",marque:"paieStaffMonde",doc:""},
+  {ancien:"nativeAnciennePaieStaffMonde",marque:"paieStaffMonde",doc:"Avant paieStaffMonde : en carrière Monde, la paie des contrats du staff n'entrait pas au budget et aucun forfait n'était couvert par une séance (club-budget.cjs, staff-employment.cjs, #1519, 04/12/2026)."},
   {ancien:"nativeAncienForfaitStaff",marque:"staffForfait",doc:"Un journal v2 a pu confirmer un renfort au barème nominatif de l’époque."},
   {ancien:"nativeAncienRecuStaff",marque:"staffRecu",doc:"Avant staffRecu : la clôture retirait de la paie ordinaire les renforts du moment, et un club retrouvé sans cible ne soignait pas avec ses renforts au forfait."},
   {ancien:"nativeAncienEffetsSimules",marque:"effetsSimules",doc:"Avant effetsSimules : matchs suivis de loin avec l'ancien calcul d'usure et de blessure (league-detail.cjs)."},
