@@ -137,6 +137,7 @@ func load_profile(directory: String) -> bool:
 		if candidate.is_empty(): return false
 	data = candidate
 	preload("res://ui/salary_display.gd").configure(str(data.salary_period))
+	preload("res://ui/notation_staff.gd").configurer(str(data.get("notation_affichage", "lettres")))
 	_available = true
 	last_error = ""
 	apply_audio()
@@ -166,6 +167,7 @@ func _save(candidate: Dictionary) -> bool:
 	var screen_changed: bool = data.display_screen != candidate.display_screen
 	data = candidate
 	preload("res://ui/salary_display.gd").configure(str(data.salary_period))
+	preload("res://ui/notation_staff.gd").configurer(str(data.get("notation_affichage", "lettres")))
 	last_error = ""
 	apply_audio()
 	if screen_changed: _apply_screen()
