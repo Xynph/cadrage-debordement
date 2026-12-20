@@ -37,6 +37,14 @@ try {
   assert.ok(vedettes.every(p => p.vedette === true), 'refus signalé sur la ligne');
   // Un joueur de notre niveau vient toujours.
   assert.ok(model.market.some(p => vrais.get(p.id) <= nous + 5 && p.reason !== MOTIF), 'des joueurs à notre portée restent');
+  // Écart de 5 points (audit d'équilibre du 20/12/2026, affaires-transferts.json) : des joueurs qui venaient avec l'écart
+  // d'avant (10 points, ligne de journal sans marque « vedettesEcart ») refusent désormais, et seulement eux en plus.
+  assert.equal(vm('nativeAffairesReglages.vedette.ecart'), 5, 'écart réglé dans les données');
+  const reponses = vm('(()=>{const neuf=S.market.map(p=>[p.id,vedetteRefus(p)]);globalThis.nativeAncienEcartVedettes=true;const avant=S.market.map(p=>vedetteRefus(p));delete globalThis.nativeAncienEcartVedettes;return neuf.map(([id,r],i)=>[id,r,avant[i]]);})()');
+  const nouveaux = reponses.filter(([, r, avant]) => r === MOTIF && avant === '');
+  assert.ok(nouveaux.length > 0, 'des joueurs qui venaient refusent avec l’écart de 5');
+  assert.ok(reponses.every(([, r, avant]) => avant === '' || r === MOTIF), 'un refus d’avant reste un refus');
+  for (const [id] of nouveaux) { const p = model.market.find(q => q.id === id); assert.equal(p.available, false, p.name); assert.equal(p.reason, MOTIF, p.name); }
 
   // 3. Jamais observé (« Précises ») : qualités visibles comme dans Football Manager (Léo, 09/12/2026), Niveau inconnu.
   const libre = model.market.find(p => p.knowledge?.stage === 'unobserved');

@@ -1656,7 +1656,9 @@ const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
 // nos 15 meilleurs) ne vient pas, quel que soit le salaire. Sa force : le plus haut de son niveau et du niveau de ses
 // qualités (certains joueurs libres déjà en carrière ont des qualités bien au-dessus de leur niveau). Un ambitieux accepte un
 // écart plus petit, un moins ambitieux ou un joueur de 33 ans et plus un écart plus grand. Ligne de journal sans marque
-// « vedettes » : moteur d'avant, personne ne refuse.
+// « vedettes » : moteur d'avant, personne ne refuse. Écart réglé à 5 points le 20/12/2026 (audit d'équilibre, choix de Léo :
+// des joueurs de 80 signaient en Pro D2 pour quelques milliers d'euros), donnée de affaires-transferts.json (vedette.ecart) ;
+// une ligne de journal sans marque « vedettesEcart » se rejoue avec l'écart d'avant (VEDETTE_ECART).
 const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
 function vedetteRefus(p){
  if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
@@ -1664,7 +1666,9 @@ function vedetteRefus(p){
  const moyenne=recrueMemoValeur('vedette:moyenne',()=>{const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);return notes.length<15?null:notes.reduce((n,v)=>n+v,0)/notes.length;});
  if(moyenne===null)return '';
  let ambition=50;try{ambition=nativePotentialEvolution.traits(p).ambition;}catch(e){ambition=50;}
- const seuil=moyenne+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
+ const reglage=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.vedette?.ecart:null;
+ const ecart=globalThis.nativeAncienEcartVedettes||!Number.isFinite(reglage)?VEDETTE_ECART:reglage;
+ const seuil=moyenne+ecart+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
  let force=p.rating;
  // Niveau des qualités : seulement quand il peut changer la réponse (des milliers de joueurs dans la liste entre clubs).
  if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=recrueNiveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}

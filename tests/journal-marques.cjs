@@ -26,6 +26,7 @@ const ANCIEN = [
   ["nativeAncienArchives", "replay.archivesDetaillees!==true"],
   ["nativeAncienCourrierMutation", "replay.courrierMutation!==true"],
   ["nativeAncienVedettes", "replay.vedettes!==true"],
+  ["nativeAncienEcartVedettes", "replay.vedettesEcart!==true"],
   ["nativeAncienMemoireJoueurs", "replay.memoireJoueurs!==true"],
   ["nativeAncienMentoratSuivi", "replay.mentoratSuivi!==true"],
   ["nativeAncienDispoHebdo", "replay.dispoHebdo!==true"],
