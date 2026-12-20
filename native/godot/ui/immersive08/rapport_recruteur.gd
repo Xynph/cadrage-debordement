@@ -8,6 +8,7 @@ extends RefCounted
 ## qualités clés, pour / contre, « Dans notre jeu » (07/12/2026, ui/style_lecture.gd) et notre effectif au poste.
 ## Coordonnées en unités du gabarit (2248 de large), jetons de la charte.
 const Notation = preload("res://ui/notation_staff.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -173,7 +174,7 @@ static func _qualites_publiees(p: Dictionary, numero: int) -> Array:
 	return qualites
 
 static func _texte_qualite(q: Array) -> String:
-	return G.n(q[1]) if q[1] == q[2] else "%s–%s" % [G.n(q[1]), G.n(q[2])]
+	return Echelle.texte(q[1]) if q[1] == q[2] else Echelle.texte_plage(float(q[1]), float(q[2])).replace("-", "–")
 
 static func _constat_qualite(q: Array) -> String:
 	var valeur := _texte_qualite(q).replace("–", "\u2060–\u2060")
@@ -483,7 +484,7 @@ static func _qualites(cadre: Control, r: Dictionary, x: float, y: float, l: floa
 		return ly + 50
 	for q: Array in r.qualites:
 		var plage: bool = q[1] != q[2]
-		var couleur := Charte.IVOIRE_2 if plage else Charte.couleur_attribut(q[1])
+		var couleur := Charte.IVOIRE_2 if plage else Echelle.couleur(q[1])
 		Kit.texte(cadre, x, ly + 26, str(NOMS_QUALITES.get(q[0], q[0])), Charte.IVOIRE, 220, 20)
 		var largeur := l - 340.0
 		var debut := largeur * clampf(float(q[1]) / 100.0, 0.0, 1.0) if plage else 0.0

@@ -157,10 +157,10 @@ static func page(app: Control, profile: RefCounted) -> Control:
 	racine.add_child(erreur)
 
 	var reinitialiser := func():
-		var salaires := str(profile.data.salary_period)
+		var salaires := str(profile.data.salary_period) + str(profile.data.get("attributs_echelle", "100"))
 		profile.reset_defaults()
 		rafraichir.call()
-		if salaires != str(profile.data.salary_period): app.call_deferred("_render", false)
+		if salaires != str(profile.data.salary_period) + str(profile.data.get("attributs_echelle", "100")): app.call_deferred("_render", false)
 	_entete(app, racine, reinitialiser)
 	rafraichir.call()
 	return racine
@@ -357,6 +357,19 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 		func(v: String):
 			regler.call("salary_period", v)
 			app.call_deferred("_render", false)).tooltip_text = SalaryDisplay.CONVENTION
+	# Échelle des qualités (Sur 100 / Sur 20, comme FM) : affichage seulement, après « Niveau et potentiel » quand il existe.
+	var qualites := C.h(10)
+	if en_3d:
+		droite.add_child(qualites)
+		qualites.add_child(_legende("QUALITÉS", 120))
+	else:
+		_groupe(zone, "QUALITÉS").add_child(qualites)
+		zone.add_child(_filet_vertical())
+	_segments(qualites, "PreferencesAttributeScale", ["Sur 100", "Sur 20"], ["100", "20"], majs,
+		func() -> String: return str(profile.data.get("attributs_echelle", "100")),
+		func(v: String):
+			regler.call("attributs_echelle", v)
+			app.call_deferred("_render", false))
 	var calme_rang := C.h(10)
 	if en_3d: droite.add_child(calme_rang)
 	else: _groupe(zone, "ACCESSIBILITÉ").add_child(calme_rang)
