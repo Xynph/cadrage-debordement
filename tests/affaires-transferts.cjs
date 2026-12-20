@@ -15,7 +15,9 @@ const outils = jeu => {
  const refus = (commande, payload) => { const r = jeu.brut(commande, payload); assert.equal(r.ok, false, commande + ' devait être refusée'); return String(r.error); };
  // Joueurs achetables chez un autre club (demande publique et fiche du vendeur), dans le budget de transferts.
  // Club à l'aise (enveloppe et caisse confortables) : le budget de transferts de départ est trop mince pour acheter.
- const riche = () => run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
+ // Depuis l'écart de 5 points (20/12/2026), les joueurs de 300 k€ et plus refusent tous le club 102 (vedettes-petits-clubs.cjs
+ // le vérifie) : ce refus est hors du sujet des affaires et neutralisé ici, comme pour les joueurs libres plus bas.
+ const riche = () => run("vedetteRefus=()=>'';S.budgetTransferts.enveloppe=8e6;club().cash=3e7");
  const candidats = n => (riche(), lire(`(()=>{const m=nativeSystems.domain('interclubMarket'),v=typeof budgetTransfertsVue==='function'?budgetTransfertsVue():{actif:false};
   return m.project().candidates.filter(c=>!c.releaseReason&&c.reason!=='Il vise un club plus ambitieux'&&!c.clause&&c.fee<=(v.actif?v.disponible:1e9)*0.8&&c.fee>=300000&&c.fee<=2e6).slice(0,${n}).map(c=>({id:c.id,sellerId:c.clubId,fee:c.fee}));})()`));
  return { lire, run, refus, candidats };
