@@ -15,7 +15,7 @@ const run = (id, sha=b, event='pull_request', workflow_id=10) => ({id, workflow_
 const pr = () => ({number:204, state:'open', draft:false, mergeable:true, mergeable_state:'clean',
   base:{ref:'main',sha:a,repo:{full_name:repo}}, head:{sha:b,repo:{full_name:repo}}});
 function snapshot() { return {pr:pr(), expected:b, main:a, workflow:{id:10,state:'active'}, behind:0,
-  runs:[run(2)], jobs:{2:jobs()}, mainRun:run(1,a,'push'), mainJobs:jobs()}; }
+  runs:[run(2)], jobs:{2:jobs()}, mainRun:run(1,a,'schedule'), mainJobs:jobs()}; }
 test('bilan lié au HEAD/main et commande propriétaire sans fusion', () => {
   const s=snapshot(), result=aggregate(s);
   assert.equal(result.ready,true); assert.equal(result.command,`/cd-check 204 ${b}`);
@@ -37,7 +37,9 @@ for (const [label, mutate] of [
   ['job ignoré',s=>s.jobs[2][1].conclusion='skipped'],['job dupliqué',s=>s.jobs[2].push(s.jobs[2][0])],
   ['main rouge',s=>s.mainRun.conclusion='failure'],['main autre SHA',s=>s.mainRun.head_sha=c],
   ['main incomplet',s=>s.mainJobs.pop()],['CI autre PR',s=>s.runs[0].pull_requests=[]],
-  ['CI autre événement',s=>s.runs[0].event='workflow_dispatch']
+  ['CI autre événement',s=>s.runs[0].event='workflow_dispatch'],
+  // Push de main en mode rapide (20/12/2026) : vert, il ne prouve pas la batterie complète.
+  ['main prouvé par un push rapide',s=>s.mainRun.event='push']
 ]) test(`refus ${label}`,()=>{const s=snapshot();mutate(s);const r=aggregate(s);assert.equal(r.ready,false);assert.equal(r.command,null);});
 test('dernière tentative rouge retenue et workflow auxiliaire bloquant',()=>{
   const s=snapshot();s.runs.push({...run(3),conclusion:'failure'});s.jobs[3]=jobs();assert.equal(aggregate(s).ready,false);
@@ -52,7 +54,7 @@ function fixture(options={}) {
     if(p==='actions/workflows/tests.yml')return s.workflow;
     if(p.startsWith('compare/'))return {behind_by:0,status:'ahead'};
     if(p.startsWith('actions/runs?')){runListReads++;return {workflow_runs:options.pages?Array(100).fill(run(2)):options.rerunDuring&&runListReads>1?[...s.runs,{...run(1),run_attempt:2,updated_at:'2026-11-01T00:01:00Z',conclusion:'failure'}]:s.runs};}
-    if(p.startsWith('actions/workflows/tests.yml/runs?'))return {workflow_runs:options.mainRerun?[s.mainRun,{...run(0,a,'push'),run_attempt:2,updated_at:'2026-11-01T00:01:00Z',conclusion:'failure'}]:[s.mainRun]};
+    if(p.startsWith('actions/workflows/tests.yml/runs?'))return {workflow_runs:options.mainRerun?[s.mainRun,{...run(0,a,'schedule'),run_attempt:2,updated_at:'2026-11-01T00:01:00Z',conclusion:'failure'}]:[s.mainRun]};
     if(p.startsWith('actions/runs/'))return {jobs:jobs()};
     throw Error('unexpected '+p);
   };

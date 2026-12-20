@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {validateEvent,fullCI,latestCI,latestPushCI,execute}=require('../ci/chat-release.cjs');
+const {validateEvent,fullCI,latestCI,execute}=require('../ci/chat-release.cjs');
 const repo='Xynph/cadrage-debordement',owner={id:350229047,login:'Xynph',type:'User'};
 const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40);
 const event=()=>({action:'created',repository:{full_name:repo,id:1439603196},issue:{number:73},sender:{...owner},comment:{id:123,user:{...owner},body:'/cd-merge 198 '+b}});
 const env={GITHUB_EVENT_NAME:'issue_comment',GITHUB_REPOSITORY:repo,GITHUB_ACTOR:'Xynph',GITHUB_TRIGGERING_ACTOR:'Xynph',GITHUB_SHA:a};
 const names=require('../ci/ci-jobs.cjs').OFFICIAL_JOBS;
 const jobs=()=>names.map(name=>({name,status:'completed',conclusion:'success'}));
-const run=(sha,id,event='push')=>({id,workflow_id:10,head_branch:'main',head_sha:sha,event,name:'Tests JavaScript',status:'completed',conclusion:'success'});
+const run=(sha,id,event='schedule')=>({id,workflow_id:10,head_branch:'main',head_sha:sha,event,name:'Tests JavaScript',status:'completed',conclusion:'success'});
 test('commande du propriétaire liée au dépôt, issue et SHA exacts',()=>{
  assert.deepEqual(validateEvent(event(),env),{pr:198,expected:b,mode:'merge',commentId:123});
  const e=event();e.comment.body='/cd-check 198 '+b;assert.equal(validateEvent(e,env).mode,'check');
@@ -33,6 +33,14 @@ test('sept jobs complets et même workflow/SHA requis, pas de skipped',()=>{
 test('une CI récente rouge ne peut être masquée par une ancienne verte',()=>{
  const bad={...run(a,2),conclusion:'failure'};assert.equal(latestCI([run(a,1),bad],a,10).id,2);
 });
+test('preuve de batterie complète : créneau horaire ou workflow_dispatch, jamais un push (mode rapide, 20/12/2026)',()=>{
+ assert.equal(fullCI(run(a,1,'schedule'),jobs(),a,10),true);
+ assert.equal(fullCI(run(a,1,'workflow_dispatch'),jobs(),a,10),true);
+ assert.equal(fullCI(run(a,1,'push'),jobs(),a,10),false);
+ // Un push vert plus récent ne remplace pas le dernier créneau du commit.
+ assert.equal(latestCI([run(a,1,'schedule'),run(a,2,'push'),run(a,3,'pull_request')],a,10).id,1);
+ assert.equal(latestCI([run(a,2,'push')],a,10),undefined);
+});
 function fixture(options={}){
  let head=a,dispatched=false;const calls=[],cmd={pr:198,expected:b,mode:'merge',commentId:123};
  const api=(path,method='GET',body)=>{
@@ -40,11 +48,13 @@ function fixture(options={}){
   if(path==='issues/comments/123')return {...event().comment,body:options.edited?'edited':event().comment.body,issue_url:'https://api.github.com/repos/'+repo+'/issues/73'};
   if(path==='git/ref/heads/main')return {object:{sha:options.mainChanged?c:head}};
   if(path==='actions/workflows/tests.yml')return {id:10,state:'active'};
-  if(path.startsWith('actions/workflows/tests.yml/runs?'))return {workflow_runs:options.pushPost&&head===b?[run(a,1),{...run(b,2,'push'),conclusion:options.redPush?'failure':'success'}]:dispatched?[run(a,1),run(options.wrongPostSha?a:b,2,'workflow_dispatch')]:[{...run(a,1),conclusion:options.redMain?'failure':'success'}]};
+  // pushPost : le run push (mode rapide) du SHA de fusion existe déjà, vert ; il ne doit jamais servir de preuve.
+  const pushVert=options.pushPost&&head===b?[run(b,7,'push')]:[];
+  if(path.startsWith('actions/workflows/tests.yml/runs?'))return {workflow_runs:dispatched?[run(a,1),...pushVert,run(options.wrongPostSha?a:b,2,'workflow_dispatch')]:[{...run(a,1),conclusion:options.redMain?'failure':'success'},...pushVert]};
   if(path==='actions/runs/1/jobs?per_page=100&page=1'||path==='actions/runs/2/jobs?per_page=100&page=1')return {jobs:options.badJobs?jobs().slice(1):jobs()};
   if(path==='pulls/198')return {head:{sha:options.stale?c:b}};
   if(path==='actions/workflows/tests.yml/dispatches'){dispatched=true;return options.directId?{workflow_run_id:2}:null;}
-  if(path==='actions/runs/2')return options.pushPost?{...run(b,2,'push'),conclusion:options.redPush?'failure':'success'}:run(options.wrongPostSha?a:b,2,'workflow_dispatch');
+  if(path==='actions/runs/2')return run(options.wrongPostSha?a:b,2,'workflow_dispatch');
   throw Error('Unexpected API '+path);
  };
  return {cmd,calls,deps:{api,snapshot:a,sleep:async()=>{},execGate:(pr,expected,merge)=>{calls.push({gate:true,pr,expected,merge});if(options.gateFailure)throw Error('gate refused');if(merge)head=b;return merge?'Fusion '+b+' : verifier une seule fois le run push main sur ce SHA.':'';},watch:()=>calls.push({watch:true})}};
@@ -64,21 +74,11 @@ test('reçu REST de dispatch utilisé sans recherche approximative du run',async
  const f=fixture({directId:true});const result=await execute(f.cmd,event(),f.deps);assert.equal(result.postRun,2);
  assert(f.calls.filter(x=>x.path?.startsWith('actions/workflows/tests.yml/runs?')).length>=2);
 });
-test('sélection push : SHA, workflow et event exacts et plus récent',()=>{
- assert.equal(latestPushCI([run(b,2,'workflow_dispatch'),run(a,3,'push'),run(b,4,'push'),run(b,5,'push')],b,10).id,5);
- assert.equal(latestPushCI([run(a,3,'push')],b,10),undefined);
- assert.equal(latestPushCI([{...run(b,8,'push'),workflow_id:11}],b,10),undefined);
-});
-test('réutilise la CI push post-fusion verte sans lancer de deuxième CI',async()=>{
+test('un run push post-fusion vert ne suffit pas : batterie complète lancée par dispatch sur le SHA de fusion',async()=>{
  const f=fixture({pushPost:true});const result=await execute(f.cmd,event(),f.deps);
  assert.equal(result.postRun,2);
- assert(!f.calls.some(x=>x.path==='actions/workflows/tests.yml/dispatches'));
+ assert(f.calls.some(x=>x.path==='actions/workflows/tests.yml/dispatches'&&x.body.ref==='main'));
  assert(f.calls.some(x=>x.watch));
-});
-test('une CI push post-fusion rouge bloque la livraison et interdit un dispatch masquant',async()=>{
- const f=fixture({pushPost:true,redPush:true});
- await assert.rejects(()=>execute(f.cmd,event(),f.deps),/CI post-fusion/);
- assert(!f.calls.some(x=>x.path==='actions/workflows/tests.yml/dispatches'));
 });
 test('CI sur autre SHA : échec même après mutation réussie',async()=>{
  const f=fixture({wrongPostSha:true});await assert.rejects(()=>execute(f.cmd,event(),f.deps));

@@ -19,13 +19,15 @@ function validateEvent(e,env){
  return {pr:Number(m[2]),expected:m[3],mode:m[1],commentId:e.comment.id,
    ...(repair?{repairMain:repair[4],failedRun:Number(repair[5])}:{})};
 }
+// Preuve de batterie complète sur main : créneau horaire ou workflow_dispatch, jamais un push. Depuis le 20/12/2026
+// (décision de Léo), le run push d'une fusion tourne en mode rapide (suites courtes et modifiées seulement) : vert, il
+// ne prouve pas la batterie complète.
+const PREUVE_COMPLETE=Object.freeze(['schedule','workflow_dispatch']);
 function fullCI(run,jobs,sha,workflowId){
  jobs=officialJobs(jobs);
- return !!run&&run.workflow_id===workflowId&&run.head_branch==='main'&&run.head_sha===sha&&['push','workflow_dispatch'].includes(run.event)&&run.name==='Tests JavaScript'&&run.status==='completed'&&run.conclusion==='success'&&jobs.length===JOBS.length&&JOBS.every(name=>jobs.filter(j=>j.name===name&&j.status==='completed'&&j.conclusion==='success').length===1);
+ return !!run&&run.workflow_id===workflowId&&run.head_branch==='main'&&run.head_sha===sha&&PREUVE_COMPLETE.includes(run.event)&&run.name==='Tests JavaScript'&&run.status==='completed'&&run.conclusion==='success'&&jobs.length===JOBS.length&&JOBS.every(name=>jobs.filter(j=>j.name===name&&j.status==='completed'&&j.conclusion==='success').length===1);
 }
-function latestCI(runs,sha,id){return runs.filter(r=>r.workflow_id===id&&r.head_sha===sha&&r.head_branch==='main'&&['push','workflow_dispatch'].includes(r.event)).sort((a,b)=>b.id-a.id)[0];}
-// Réutiliser exclusivement le run push du SHA de fusion, jamais une CI d'une ancienne tête.
-function latestPushCI(runs,sha,id){return runs.filter(r=>r.workflow_id===id&&r.head_sha===sha&&r.head_branch==='main'&&r.event==='push').sort((a,b)=>b.id-a.id)[0];}
+function latestCI(runs,sha,id){return runs.filter(r=>r.workflow_id===id&&r.head_sha===sha&&r.head_branch==='main'&&PREUVE_COMPLETE.includes(r.event)).sort((a,b)=>b.id-a.id)[0];}
 async function execute(cmd,event,d){
  const api=d.api,head=()=>api('git/ref/heads/main').object.sha;
  if(cmd.commentId===undefined){
@@ -47,7 +49,7 @@ async function execute(cmd,event,d){
    need(cmd.repairMain===base&&cmd.failedRun===before?.id,
      'SHA main ou run rouge non identique à la commande');
    need(before.workflow_id===workflow.id&&before.head_sha===base&&
-     before.head_branch==='main'&&['push','workflow_dispatch'].includes(before.event)&&
+     before.head_branch==='main'&&PREUVE_COMPLETE.includes(before.event)&&
      before.status==='completed'&&before.conclusion==='failure',
      'La CI main citée n’est pas la dernière exécution rouge exacte');
    const failed=officialJobs(listJobs(before.id));
@@ -81,16 +83,10 @@ async function execute(cmd,event,d){
  const match=output.match(/^Fusion ([0-9a-f]{40}) : verifier une seule fois le run push main sur ce SHA\.$/m);
  need(match,'Reçu de fusion officiel absent ; consulter le run, aucune livraison déclarée');
  const mergedSha=match[1];need(head()===mergedSha,'main ne correspond pas au reçu de fusion');
- // GitHub déclenche déjà tests.yml sur push main : préférer cette preuve.
- // Attente bornée : si le run push n'apparaît pas, conserver un dispatch explicite.
- // Une CI push rouge ou annulée ne déclenche JAMAIS de second essai masquant le résultat.
+ // Le run push de main est en mode rapide (20/12/2026) : il ne prouve pas la batterie complète. Toujours un dispatch
+ // explicite (batterie complète) sur le SHA de fusion, sans jamais relancer pour masquer un rouge.
  let post;
- for(let attempt=0;!post&&attempt<6;attempt++){
-  need(head()===mergedSha,'main a changé avant sélection de la CI post-fusion');
-  post=latestPushCI(listRuns(),mergedSha,workflow.id);
-  if(!post&&attempt<5)await d.sleep(6000);
- }
- if(!post){
+ {
   need(head()===mergedSha,'main a changé avant dispatch de secours');
   const known=new Set(listRuns().map(r=>r.id));
   const dispatched=api('actions/workflows/tests.yml/dispatches','POST',{ref:'main'});
@@ -135,4 +131,4 @@ async function main(){
  if(error)throw error;console.log(JSON.stringify(result));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={validateEvent,fullCI,latestCI,latestPushCI,execute,JOBS};
+module.exports={validateEvent,fullCI,latestCI,execute,JOBS,PREUVE_COMPLETE};
