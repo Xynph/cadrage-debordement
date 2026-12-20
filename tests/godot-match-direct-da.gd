@@ -647,6 +647,14 @@ func run() -> void:
 		await settle(20)
 		check(view.regie.etat == Regie.JEU, "1280 × 720 : le match en jeu (terrain 3D) pour la capture")
 		await capture("match-1280")
+		# Le même direct en 2560 × 1440 (capture seulement).
+		root.size = Vector2i(2560, 1440)
+		root.content_scale_size = root.size
+		await settle(30)
+		await capture("match-1440")
+		root.size = Vector2i(1280, 720)
+		root.content_scale_size = root.size
+		await settle(30)
 		view.ouvrir_fiche_club(0)
 		await wait_command()
 		await settle(10)
