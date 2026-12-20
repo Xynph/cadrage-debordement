@@ -42,6 +42,7 @@ func players() -> Array:
 	return _players
 
 func shutdown() -> void:
+	set_process(false)
 	for player in _players:
 		if is_instance_valid(player):
 			player.stop()
@@ -215,6 +216,9 @@ func _start(id: String) -> void:
 func _process(delta: float) -> void:
 	if _players.is_empty():
 		return
+	for player in _players:
+		if not is_instance_valid(player):
+			return
 	var wanted := enabled and allowed and not jingle and not user_paused
 	if wanted:
 		for player in _players:
