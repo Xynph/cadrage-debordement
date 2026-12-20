@@ -19,6 +19,7 @@ const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
 const FichePage = preload("res://ui/immersive08/fiche_page.gd")
 const StaffFiche = preload("res://ui/immersive08/staff_fiche.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
+const CeSoir = preload("res://ui/immersive08/ce_soir_page.gd")
 const Training = preload("res://ui/immersive08/training_canvas.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
 const Recruitment = preload("res://ui/immersive08/recruitment_canvas.gd")
@@ -417,6 +418,7 @@ static func _open_current_calendar(app: Control) -> void:
 static func _existing_page(app: Control, immersive_match: bool) -> void:
 	match app.route:
 		"Réception": app.body.add_child(Reception.build(app))
+		"Ce soir": app.body.add_child(CeSoir.build(app))
 		"Sélections":
 			var page := Selections.build(app)
 			app.body.add_child(page)
@@ -471,7 +473,7 @@ const FOND_OPACITE_BUREAU := 0.62
 const FONDS := {"Bureau":"fond-bureau", "Réception":"mail-finances", "Effectif":"fond-effectif",
 	"Vestiaire":"vestiaire-avant-match-neutre", "Composition":"fond-composition", "Préparation":"fond-tactique",
 	"Plan de jeu":"mail-meteo-alerte", "Recrutement":"fond-transferts", "Club":"tribune-vide", "Stratégie":"mail-sponsor",
-	"Travail du club":"fond-medical", "Finances":"fond-finances", "Calendrier":"fond-calendrier",
+	"Travail du club":"fond-medical", "Finances":"fond-finances", "Calendrier":"fond-calendrier", "Ce soir":"fond-bureau",
 	"Classements":"fond-classements", "Rivalités":"mail-rivalite", "Formation":"fond-jeunes", "Centre":"mail-jeunes",
 	"Suivi des jeunes":"chargement-08", "Sélections":"voyage-aeroport",
 	"Carrière":"titre-nouvelle-carriere", "Réglages":"fond-reglages", "Recherche":"fond-recherche"}

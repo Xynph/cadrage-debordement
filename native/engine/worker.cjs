@@ -71,6 +71,7 @@ const jsonCopy=require('./json-copy.cjs'),worldVm=require('./world-vm.cjs'),worl
 const clubHistory=require('./club-history.json');
 const clubPalmares=require('./club-palmares.cjs'),histoireClub=require('./histoire-club.cjs'),recordsClub=require('./records-club.cjs'),legendesClub=require('./legendes-club.cjs'),devenusClub=require('./devenus-club.cjs'),gabiRepliques=require('./gabi-repliques.cjs'),friseSaison=require('./frise-saison.cjs'),enjeuMatch=require('./enjeu-match.cjs'),parcoursJoueur=require('./parcours-joueur.cjs');
 const precedemment=require('./precedemment.cjs');
+const ceSoir=require('./ce-soir.cjs');
 const {createWorldEditions}=require('./world-editions.cjs');
 const {extendWorldRegistry,extendJapanRegistry,extendNationaleRegistry,extendChampRegistry}=require('./world-pacific-registry.cjs');
 const pacificSource=path.join(__dirname,'world-pacific-extension.json');
@@ -951,7 +952,7 @@ function createBridge(options={}){
    // Parcours des joueurs du club (fiche joueur, onglet Parcours) : seulement les joueurs qui ont des faits.
    if(valeur.parcours)model.parcoursClub=valeur.parcours;
   };
-  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);if(model?.meta?.mode==='world')model.frise=friseSaison.build(model);if(model?.meta?.mode==='world')model.enjeu=enjeuMatch.build(model);if(model?.club&&model.meta?.mode==='world'){model.precedemment=precedemment.contenu(model,(()=>{try{return JSON.parse(run('JSON.stringify(S.live&&S.live.finished?{pair:S.live.pair,score:S.live.score,tries:S.live.tries}:null)'));}catch(e){return null;}})());}return model;};
+  const attachPalmares=model=>{if(model?.club&&model.meta?.mode==='world'&&Number.isSafeInteger(model.club.id)){model.club.palmares=clubPalmares.build({history:clubCree.histoire(model.meta.clubCree,model.club.id,clubHistory[model.club.id]),archives:archivesAJour(model),clubId:model.club.id,clubName:model.club.name});model.histoireClub=attachHistoire(model);}if(model?.meta?.mode==='world'){attachRecords(model);attachMemoireJoueurs(model);}if(model?.club&&model.meta?.hasCareer)model.gabi=gabiRepliques.choisir(model);if(model?.meta?.mode==='world')model.frise=friseSaison.build(model);if(model?.meta?.mode==='world')model.enjeu=enjeuMatch.build(model);if(model?.club&&model.meta?.mode==='world'){model.precedemment=precedemment.contenu(model,(()=>{try{return JSON.parse(run('JSON.stringify(S.live&&S.live.finished?{pair:S.live.pair,score:S.live.score,tries:S.live.tries}:null)'));}catch(e){return null;}})());model.ceSoir=ceSoir.contenu(model);}return model;};
   // Réactivité (lot 19) : sections lourdes du modèle reprises d'une réponse à l'autre (projection-sections.cjs) et
   // versions des sections de la carrière à la place de leur texte pour la mémoire des domaines (state-versions.cjs).
   // CD_SECTIONS_PROJECTION=0 (ou projectionSections:false, ou sans mémoire des domaines) : projection complète d'avant.
