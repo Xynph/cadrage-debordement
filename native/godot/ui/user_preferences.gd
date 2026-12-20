@@ -4,8 +4,8 @@ signal changed
 const Atomic = preload("res://atomic_file.gd")
 const AUTOMATIC_SCREEN := -1
 const MAX_SCREEN_INDEX := 2147483647
-const DEFAULTS := {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":AUTOMATIC_SCREEN,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true}
-const OPTIONAL_KEYS := ["display_screen","stadium","salary_period","match_highlights","continue_messages","continue_injuries","autosave","gabi_voice"]
+const DEFAULTS := {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":AUTOMATIC_SCREEN,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true,"notation_affichage":"lettres"}
+const OPTIONAL_KEYS := ["display_screen","stadium","salary_period","match_highlights","continue_messages","continue_injuries","autosave","gabi_voice","notation_affichage"]
 ## Anciens réglages retirés : encore lus sans erreur dans un fichier existant, puis ignorés (et effacés à la
 ## prochaine écriture). « Flux de Continuer » retiré le 16/11/2026 (décision de Léo : pas de niveaux).
 const RETIRED_KEYS := ["continue_flow"]
@@ -13,6 +13,8 @@ const RETIRED_KEYS := ["continue_flow"]
 ## Chaque décision est de toute façon notée aussitôt dans le journal d'actions ; la fermeture et « Sauvegarder » écrivent toujours tout.
 const AUTOSAVE := ["jour","semaine","mois"]
 ## « Continuer » s'arrête aussi sur : nouveaux messages (importants, tous, aucun) et blessures (titulaires ou tout l'effectif).
+## Niveau et Potentiel : en lettres (défaut) ou en étoiles, même information derrière (choix du 20/12/2026).
+const NOTATION_AFFICHAGE := ["lettres","etoiles"]
 const CONTINUE_MESSAGES := ["importants","tous","aucun"]
 const CONTINUE_INJURIES := ["titulaires","effectif"]
 ## Rythme d'avancée de « Continuer » : Express (obligatoire et courriers à réponse seulement), Équilibré (par défaut, comportement historique), Complet.
@@ -21,6 +23,10 @@ const CONTINUE_RYTHMES := ["express","equilibre","complet"]
 ## existants restent identiques et qu'un ancien jeu ne refuse pas le fichier. Absente = « equilibre ».
 const RYTHME_KEY := "continue_rythme"
 const RYTHME_DEFAUT := "equilibre"
+## Échelle d'affichage des qualités (20/12/2026) : « 100 » (défaut) ou « 20 » (comme FM). Clé facultative, écrite seulement quand le manager règle
+## l'échelle ; affichage seulement, le moteur garde 0-100 (ui/echelle_attributs.gd).
+const ECHELLE_KEY := "attributs_echelle"
+const ECHELLES := ["100","20"]
 ## Ce que le match montre : des temps forts choisis (« dynamique » par défaut) au match complet.
 const MATCH_HIGHLIGHTS := ["aucun","resume","cles","etendus","dynamique","integral"]
 ## Anciennes clés ignorées à la lecture (jamais refusées, jamais réécrites) : l'introduction se joue toujours en entier.
@@ -45,7 +51,7 @@ func _validated(candidate: Variant) -> Dictionary:
 		return {}
 	for key in candidate:
 		if key in RETIRED_KEYS: continue
-		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY:
+		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY:
 			_fail("Préférences refusées : champ inconnu « %s ». Le fichier original est conservé." % key)
 			return {}
 	for key in DEFAULTS:
@@ -93,8 +99,18 @@ func _validated(candidate: Variant) -> Dictionary:
 	if not gabi_voice is bool:
 		_fail("Voix de Gabi refusée : choisis Activée ou Coupée.")
 		return {}
-	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave,"gabi_voice":gabi_voice}
+	var notation: Variant = candidate.get("notation_affichage",DEFAULTS.notation_affichage)
+	if not notation is String or notation not in NOTATION_AFFICHAGE:
+		_fail("Affichage du Niveau et du Potentiel refusé : choisis Lettres ou Étoiles.")
+		return {}
+	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave,"gabi_voice":gabi_voice,"notation_affichage":notation}
 	if candidate.has(RYTHME_KEY): sortie[RYTHME_KEY] = continue_rythme
+	if candidate.has(ECHELLE_KEY):
+		var echelle: Variant = candidate[ECHELLE_KEY]
+		if not echelle is String or echelle not in ECHELLES:
+			_fail("Échelle des qualités refusée : choisis Sur 100 ou Sur 20.")
+			return {}
+		sortie[ECHELLE_KEY] = echelle
 	if candidate.has(PANNEAUX_KEY):
 		var panneaux: Variant = candidate[PANNEAUX_KEY]
 		if not panneaux is Dictionary or panneaux.keys().any(func(k): return not PANNEAUX_DEFAULTS.has(k)) or panneaux.values().any(func(v): return not v is bool):
@@ -131,6 +147,8 @@ func load_profile(directory: String) -> bool:
 		if candidate.is_empty(): return false
 	data = candidate
 	preload("res://ui/salary_display.gd").configure(str(data.salary_period))
+	preload("res://ui/notation_staff.gd").configurer(str(data.get("notation_affichage", "lettres")))
+	preload("res://ui/echelle_attributs.gd").configure(str(data.get(ECHELLE_KEY, "100")))
 	_available = true
 	last_error = ""
 	apply_audio()
@@ -160,6 +178,8 @@ func _save(candidate: Dictionary) -> bool:
 	var screen_changed: bool = data.display_screen != candidate.display_screen
 	data = candidate
 	preload("res://ui/salary_display.gd").configure(str(data.salary_period))
+	preload("res://ui/notation_staff.gd").configurer(str(data.get("notation_affichage", "lettres")))
+	preload("res://ui/echelle_attributs.gd").configure(str(data.get(ECHELLE_KEY, "100")))
 	last_error = ""
 	apply_audio()
 	if screen_changed: _apply_screen()
@@ -169,7 +189,7 @@ func _save(candidate: Dictionary) -> bool:
 func set_value(key: String, value: Variant) -> bool:
 	if not _available:
 		return _fail(last_error if not last_error.is_empty() else "Préférences non chargées : aucun dossier de repli ne sera utilisé.")
-	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY): return _fail("Préférence inconnue : « %s »." % key)
+	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY): return _fail("Préférence inconnue : « %s »." % key)
 	var candidate := data.duplicate(true)
 	candidate[key] = value
 	var normalized := _validated(candidate)

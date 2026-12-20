@@ -31,9 +31,9 @@ const PALIERS := ["Amateur", "Semi-pro", "Professionnel", "Haut niveau", "Élite
 const SEUILS := [57.0, 69.0, 77.5, 84.5, 88.0]
 
 const PHRASES := {
-	"beaucoup": ["Peut aller beaucoup plus haut", "Très loin de son plafond", "Un gros potentiel à faire éclore", "Le staff le voit bien plus haut"],
+	"beaucoup": ["Peut aller beaucoup plus haut", "Un gros potentiel à faire éclore", "Le staff le voit bien plus haut"],
 	"marge": ["Peut encore grandir", "A encore de la marge", "Progression attendue", "Encore du chemin à faire"],
-	"peu": ["Proche de son meilleur niveau", "Peu de marge", "Presque à son plafond"],
+	"peu": ["Proche de son meilleur niveau", "Peu de marge"],
 	"declin": ["Commence à décliner", "Sur la pente descendante", "Ses meilleures années sont derrière lui"],
 	"incertain": ["Le staff hésite", "Difficile à cerner", "À revoir avant de juger"],
 }
@@ -110,6 +110,9 @@ static func reference_effectif(model: Dictionary) -> float:
 		r = 0.0
 		for v in top: r += v
 		r /= top.size()
+	# Repère relatif (validé 20/12) : 70 % notre effectif, 30 % la division (lecture seule du moteur, absent = effectif seul).
+	var div: Variant = model.get("meta", {}).get("niveauDivision") if model.get("meta") is Dictionary else null
+	if K.number(div) and not top.is_empty(): r = 0.7 * r + 0.3 * float(div)
 	_cache_effectif = squad
 	_cache_reference = r
 	return r
@@ -162,9 +165,25 @@ static func resume(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
 	# brute ne sert que si la lettre est inconnue.
 	var i_niveau := int(ln.bas) if int(ln.bas) >= 0 else indice(est.niveau, ref)
 	# Potentiel jamais sous le Niveau montré (même plancher que l'estimation).
-	var i_potentiel := indice(est.potentiel, ref)
-	if i_potentiel >= 0 and i_niveau >= 0: i_potentiel = maxi(i_potentiel, i_niveau)
-	return {"niveau": i_niveau, "niveau_note": ln, "potentiel": i_potentiel, "palier": palier(est), "phrase": potentiel(model, p, est)}
+	var pn := potentiel_note(model, p, est, ln, ref)
+	var i_potentiel := int(pn.bas)
+	return {"niveau": i_niveau, "niveau_note": ln, "potentiel": i_potentiel, "potentiel_note": pn, "palier": palier(est), "phrase": potentiel(model, p, est)}
+
+## Potentiel montré : UNE lettre (ou rangée d'étoiles) relative, comme le Niveau. Il rejoint le Niveau avec l'âge
+## (≥ 25 ans : potentiel = niveau), n'est jamais sous le Niveau, et prend la confiance du staff (pleine / pâle / « ? »).
+static func potentiel_note(model: Dictionary, p: Dictionary, est: Dictionary, ln: Dictionary, ref: float) -> Dictionary:
+	var inconnu := {"bas": -1, "haut": -1, "u": 0.0, "conf": "inconnue"}
+	if int(ln.get("bas", -1)) < 0 or est.niveau == null or est.potentiel == null: return inconnu
+	var w := clampf((float(p.get("age", 25)) - 21.0) / 4.0, 0.0, 1.0)
+	var v := lerpf(float(est.potentiel), float(est.niveau), w)
+	var demi := lerpf(float(est.largeur_p), float(est.largeur), w)
+	var l := paire(v, demi, ref)
+	if str(l.conf) == "inconnue": return inconnu
+	if int(l.bas) < int(ln.bas) or float(l.u) < float(ln.get("u", 0.0)):
+		l.bas = maxi(int(l.bas), int(ln.bas))
+		l.haut = l.bas
+		l.u = maxf(float(l.u), float(ln.get("u", 0.0)))
+	return l
 
 static func texte_lettre(i: int) -> String:
 	return LETTRES[i] if i >= 0 else "?"
@@ -362,7 +381,7 @@ static func lettre_note(model: Dictionary, p: Dictionary, note: float, notre: bo
 		if bn.is_empty(): return {"bas": -1, "haut": -1}
 		v = (float(bn.min) + float(bn.max)) / 2.0 + e * _empreinte(graine)
 		demi = maxf(q, (float(bn.max) - float(bn.min)) / 2.0)
-	return paire(v, demi, ref)
+	return paire(v, e + demi, ref)
 
 ## Une seule note, toujours (décision de Léo, 04/12/2026, remplace la pastille double du 25/11) : la lettre de
 ## l'estimation du staff, même quand il connaît mal le joueur (« c'est normal »), sans « ? » ni signe. Elle peut être
@@ -371,7 +390,28 @@ static func lettre_note(model: Dictionary, p: Dictionary, note: float, notre: bo
 ## avec bas == haut.
 static func paire(v: float, demi: float, ref: float) -> Dictionary:
 	var seule := indice(v, ref)
-	return {"bas": seule, "haut": seule}
+	return {"bas": seule, "haut": seule, "u": position(v, ref), "conf": confiance(demi), "marge": demi / (2.0 * PAS * float(LETTRES.size() - 1))}
+
+## Réglage « Niveau et potentiel » (Paramètres) : "lettres" (défaut) ou "etoiles". Posé par user_preferences.gd.
+static var affichage := "lettres"
+
+static func configurer(valeur: String) -> void:
+	affichage = valeur if valeur in ["lettres", "etoiles"] else "lettres"
+
+static func en_etoiles() -> bool:
+	return affichage == "etoiles"
+
+## Position continue sur l'échelle des 18 crans, de 0 (plancher) à 1 (plafond) : sert aux étoiles.
+static func position(valeur: float, ref: float) -> float:
+	return clampf((float(REFERENCE) + (valeur - ref) / PAS) / float(LETTRES.size() - 1), 0.0, 1.0)
+
+## Confiance du staff selon la demi-largeur de doute (points) : pleine ≤ 4,5, pâle jusqu'à 9, au-delà « inconnue ».
+static func confiance(demi: float) -> String:
+	return "pleine" if demi <= 4.5 else "pale" if demi <= 9.0 else "inconnue"
+
+## Étoiles pleines (demi-étoiles, 1 à 10) d'une position 0-1 : 0,5 à 5 étoiles.
+static func demi_etoiles(u: float) -> int:
+	return 1 + roundi(clampf(u, 0.0, 1.0) * 9.0)
 
 ## Niveau du joueur en lettre {bas, haut} (bas == haut) : même calcul que « son rôle » (Niveau calculé, même erreur du
 ## staff) ; une seule lettre même quand le staff connaît mal le joueur (qualités en fourchette, observé de loin).
@@ -380,7 +420,10 @@ static func lettre_niveau(model: Dictionary, p: Dictionary, notre: bool) -> Dict
 	var note := -1.0
 	if nc is Dictionary and K.number(nc.get("niveau")): note = float(nc.niveau)
 	elif K.exact(p, notre) and K.number(p.get("rating")): note = float(p.rating)
-	return lettre_note(model, p, note, notre, "niveau")
+	var l := lettre_note(model, p, note, notre, "niveau")
+	# Doute trop large : « ? » seul (état « inconnue »), jamais une lettre devinée.
+	if str(l.get("conf", "")) == "inconnue": return {"bas": -1, "haut": -1, "u": 0.0, "conf": "inconnue"}
+	return l
 
 # --- Modèle courant (posé par main.gd à chaque réponse du moteur) : textes et tris des vues qui n'ont pas le modèle ---
 static var modele: Dictionary = {}
@@ -505,10 +548,21 @@ static func texte_note(l: Dictionary) -> String:
 	var b := int(l.get("bas", -1))
 	var h := int(l.get("haut", -1))
 	if b < 0: return "?"
+	if en_etoiles() and l.has("u"):
+		if str(l.get("conf", "")) == "pale":
+			var br := bornes_etoiles(l)
+			return "de %s à %s étoiles" % [str(maxi(br.x, 1) / 2.0).replace(".", ","), str(br.y / 2.0).replace(".", ",")]
+		return texte_etoiles(int(demi_etoiles(float(l.u))))
 	return texte_lettre(b) if b == h else texte_lettre(b) + "/" + texte_lettre(h)
+
+## « 3,5 étoiles » : lecture d'une rangée d'étoiles (demi-étoiles 1 à 10).
+static func texte_etoiles(demi: int) -> String:
+	var n := demi / 2.0
+	return ("%s étoile" % str(n).replace(".", ",")) + ("s" if n > 1.0 else "")
 
 ## Largeur que prend `pastille_note` pour une `taille`.
 static func largeur_note(l: Dictionary, taille: float) -> float:
+	if en_etoiles() and l.has("u"): return largeur_etoiles(taille)
 	return taille * (1.9 if int(l.get("bas", -1)) >= 0 and int(l.get("bas", -1)) != int(l.get("haut", -1)) else 1.0)
 
 ## Pastille de la note : ronde, même dessin que le Niveau (la forme double « B/A » ne sert plus
@@ -516,10 +570,14 @@ static func largeur_note(l: Dictionary, taille: float) -> float:
 static func pastille_note(parent: Control, x: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
 	var b := int(l.get("bas", -1))
 	var h := int(l.get("haut", -1))
+	if en_etoiles() and l.has("u"):
+		return rangee_etoiles(parent, x, centre_y, l, taille, nom)
 	if b == h or b < 0:
 		pastille(parent, x, centre_y, b, taille, nom)
 		var rond := parent.get_child(parent.get_child_count() - 1) as Control
 		rond.set_meta("lettre", texte_note(l))
+		rond.set_meta("confiance", str(l.get("conf", "pleine")))
+		if str(l.get("conf", "")) == "pale": rond.modulate.a = 0.4   # doute du staff : même lettre, estompée
 		return rond
 	var w := largeur_note(l, taille)
 	var fond := D.rect(parent, Rect2(x, centre_y - taille / 2.0, w, taille), couleur(h), ceili(taille / 2.0))
@@ -565,3 +623,89 @@ static func sens(valeur: Variant) -> String:
 static func pastille_noeud(parent: Control, x: float, centre_y: float, i: int, taille: float, nom: String = "") -> Control:
 	pastille(parent, x, centre_y, i, taille, nom)
 	return parent.get_child(parent.get_child_count() - 1) as Control
+
+
+# --- Étoiles (réglage « Niveau et potentiel » = Étoiles) : 0,5 à 5 étoiles dorées, comme dans FM ------------------------
+# Pleine : étoiles dorées pleines jusqu'à la position estimée, contours vides au-delà. Pâle : dorées jusqu'au plancher
+# du doute, pâles jusqu'au plafond du doute. Inconnue : cinq contours vides (« ? » en lettre).
+## Taille à donner à une note quand la place est comptée : les cinq étoiles tiennent dans 0,85 de la pastille.
+static func taille_note(taille: float) -> float:
+	return taille * 0.85 if en_etoiles() else taille
+
+static func largeur_etoiles(taille: float) -> float:
+	return taille * 0.5 * 5.0 + taille * 0.05 * 4.0
+
+class RangeeEtoiles extends Control:
+	var demi_pleines := 0   # demi-étoiles dorées pleines
+	var demi_pales := 0     # demi-étoiles dorées pâles (jusqu'au plafond du doute)
+	var inconnue := false
+	var pale := false
+	const OR_ETOILE := Color("d7aa5a")
+	static func _polygone(c: Vector2, r: float) -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		for k in 10:
+			var ang := -PI / 2.0 + k * PI / 5.0
+			pts.append(c + Vector2(cos(ang), sin(ang)) * (r if k % 2 == 0 else r * 0.45))
+		return pts
+	func _draw() -> void:
+		var h := size.y
+		var pas := size.x / 5.0
+		if inconnue:
+			# Joueur mal connu du staff : « ? » doré sur des contours à peine visibles (jamais confondu avec un très faible).
+			var corps := int(h * 2.2)
+			draw_string(ThemeDB.fallback_font, Vector2(0.0, h * 0.5 + corps * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, corps, OR_ETOILE)
+		var r := minf(pas, h) * 0.5
+		for k in 5:
+			var c := Vector2(pas * (k + 0.5), h / 2.0)
+			var poly := _polygone(c, r)
+			draw_polyline(poly + PackedVector2Array([poly[0]]), Color(OR_ETOILE, 0.2 if inconnue else 0.3), 1.4, true)
+			for moitie in 2:
+				var idx := k * 2 + moitie + 1
+				var couleur := Color(0, 0, 0, 0)
+				if not inconnue:
+					if idx <= demi_pleines: couleur = OR_ETOILE
+					elif idx <= demi_pales: couleur = Color(OR_ETOILE, 0.5)
+				if couleur.a <= 0.0: continue
+				var x0 := c.x - r if moitie == 0 else c.x
+				var x1 := c.x if moitie == 0 else c.x + r
+				var part := PackedVector2Array()
+				for pt in Geometry2D.intersect_polygons(poly, PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, h), Vector2(x0, h)])):
+					part = pt
+					draw_colored_polygon(part, couleur)
+
+## Doute du staff en demi-étoiles {x: dorées pleines (plancher estimé), y: jusqu'où va le pâle (maximum estimé)} :
+## au moins une demi-étoile pâle de chaque côté de l'estimation, pour que la zone se voie.
+static func bornes_etoiles(l: Dictionary) -> Vector2i:
+	var u := float(l.get("u", 0.0))
+	var m := float(l.get("marge", 0.12))
+	var d := demi_etoiles(u)
+	var bas := mini(d - 1, demi_etoiles(maxf(0.0, u - m)) - 1)
+	var haut := maxi(d + 1, demi_etoiles(minf(1.0, u + m)))
+	return Vector2i(clampi(bas, 0, 10), clampi(haut, 1, 10))
+
+## Rangée de cinq étoiles pour la note `l` ({bas, u, conf, marge}) ; renvoie le nœud posé.
+static func rangee_etoiles(parent: Control, x: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
+	var r := RangeeEtoiles.new()
+	var w := largeur_etoiles(taille)
+	parent.add_child(r)
+	D.place(r, Rect2(x, centre_y - taille * 0.25, w, taille * 0.5))
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not nom.is_empty(): r.name = nom
+	var conf := str(l.get("conf", "pleine"))
+	var connu := int(l.get("bas", -1)) >= 0
+	r.inconnue = not connu
+	if connu:
+		var u := float(l.u)
+		var d := demi_etoiles(u)
+		if conf == "pale":
+			var br := bornes_etoiles(l)
+			r.demi_pleines = br.x
+			r.demi_pales = br.y
+			r.pale = true
+		else:
+			r.demi_pleines = d
+	r.set_meta("lettre", texte_note(l))
+	r.set_meta("confiance", conf)
+	r.set_meta("style_charte", true)
+	r.set_meta("immersive_style_applied", true)
+	return r
