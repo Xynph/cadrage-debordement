@@ -38,6 +38,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienDepartSuivi",marque:"departSuivi",doc:"Avant departSuivi : un joueur suivi qui quitte le circuit restait en ligne « Retraité », sans lettre (liste-suivi.cjs, 14/12/2026)."},
   {ancien:"nativeAncienCourrierRepos",marque:"courrierRepos",doc:"Avant courrierRepos : courriers de repos d'un seul auteur et aucun avis écrit de Gabi (club-mail.cjs, 16/12/2026)."},
   {ancien:"nativeAncienPointCrise",marque:"pointCrise",doc:"Avant pointCrise : ni point de crise de Gabi après trois défaites, ni débrief remplacé (club-mail.cjs, 16/12/2026)."},
+  {ancien:"nativeAncienEnveloppe",marque:"enveloppe2026",doc:"Avant enveloppe2026 : enveloppe de transferts à 1,5 % des recettes, facteur confiance de 0,75 à 1,25 (budget-transferts.json, « ancien » ; 20/12/2026)."},
   {ancien:"nativeAncienRapportsAvantSaison",marque:"rapportsAvantSaison",doc:"Avant rapportsAvantSaison : missions et observations du recrutement n'avançaient pas avant la saison (avant-saison.cjs)."},
   {ancien:"nativeAncienneRechercheFM",marque:"rechercheFM",doc:"Avant rechercheFM : l'ancienne recherche ciblée (une à la fois, joueurs trouvés observés ; recherche-ciblee.cjs)."},
   {ancien:"nativeAncienDebuts",marque:"debutsJeune",doc:"Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs)."},

@@ -101,7 +101,9 @@
 // 19/12/2026) ; sans ce champ, rien d'écrit.
 // "souvenirAnnee":true : courrier « Il y a un an » (un fait réel de la mémoire du club, daté de la saison précédente, une fois par mois
 // au plus, jamais deux fois le même ; club-mail.cjs) ; sans ce champ, aucun souvenir n'est écrit.
-// Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "enveloppe2026":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
+// 20/12/2026) ; sans ce champ, réglages d'avant (« ancien » du même fichier).
+// Journal léger : `vRegion`, `vedettes`, `enveloppe2026`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
