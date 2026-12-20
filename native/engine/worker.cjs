@@ -57,6 +57,7 @@ const tiragesProjection=require('./tirages-projection.cjs');
 const competitionEditor=require('./competition-editor.cjs');
 const leagueDetail=require('./league-detail.cjs');
 const defisDepart=require('./defis-depart.cjs');
+const journalMarques=require('./journal-marques.cjs');
 const identiteManager=require('./identite-manager.cjs');
 const clubCree=require('./club-cree.cjs');
 const {calendarContext}=require('./calendar-clock.cjs');
@@ -1464,91 +1465,10 @@ function createBridge(options={}){
     reprendreMarqueDoublon();
     if(!replay&&request?.command==='set_tactics'&&ctx.nativeSemaineDoublon===true){ctx.nativeSemaineDoublon=false;marqueDoublonSuspendue=true;}
     if(replay){
-     ctx.nativeAnciennePaieStaffMonde=replay.paieStaffMonde!==true;
+     journalMarques.decoder(ctx,replay);
      ctx.nativeLegacyStaffWage=replay.staffWage!==2;
-     // Un journal v2 a pu confirmer un renfort au barème nominatif de l’époque.
-     ctx.nativeAncienForfaitStaff=replay.staffForfait!==true;
-     // Avant staffRecu : la clôture retirait de la paie ordinaire les renforts du moment, et un club retrouvé sans
-     // cible ne soignait pas avec ses renforts au forfait.
-     ctx.nativeAncienRecuStaff=replay.staffRecu!==true;
-     // Avant effetsSimules : matchs suivis de loin avec l'ancien calcul d'usure et de blessure (league-detail.cjs).
-     ctx.nativeAncienEffetsSimules=replay.effetsSimules!==true;
-     // Avant effetsSelections : matchs de sélection sans fatigue ni blessure (international-native.cjs, lot F2).
-     ctx.nativeAncienEffetsSelections=replay.effetsSelections!==true;
-     // Avant offresSelections : postes de sélectionneur d'avant le 07/12/2026 (offres d'office, prise de poste libre directe).
-     ctx.nativeAncienOffresSelections=replay.offresSelections!==true;
-     // Avant amicauxJouables : amicaux au courrier seulement, sans match, fatigue, blessure ni récupération (reprise.cjs).
-     ctx.nativeAncienAmicaux=replay.amicauxJouables!==true;
-     // Avant repriseOuvre : « Nouvelle saison » s'ouvre à l'ouverture du calendrier (16 août) ; l'été du club repart de la reprise,
-     // sélections datées de l'ouverture (reprise.cjs, jourOuverture et ete ; international-native.cjs, ouvertureSaison).
-     ctx.nativeAncienRepriseOuvre=replay.repriseOuvre!==true&&replay.c!=='set_tactics';
-     // Avant amicalDirect : l'amical se dispute dès son jour, sans direct, et l'été des saisons suivantes est sauté.
-     // Une consigne tactique ne la porte pas (ligne courte) : elle ne fait avancer aucun jour.
-     ctx.nativeAncienAmicalDirect=replay.amicalDirect!==true&&replay.c!=='set_tactics';
-     // Avant equilibreTactique : match du manager sans équilibre des consignes (EQUILIBRE, dist/match-pilotage.js).
-     ctx.nativeAncienEquilibre=replay.equilibreTactique!==true;
-     // Ligne sans qualitesJoueurs (d'avant, ou portant seulement equilibreTactique) : match du manager créé en la rejouant
-     // sans l'effet des qualités des joueurs (QUALITES, dist/match-pilotage.js), comme à l'origine.
-     ctx.nativeAncienQualites=replay.qualitesJoueurs!==true;
-     // Avant memoireClub : aucune ligne de mémoire du club écrite au passage de saison (memoire-club.cjs, 07/12/2026).
-     ctx.nativeAncienMemoireClub=replay.memoireClub!==true;
-     // Avant prodigesSansContrat : un jeune de 15 ans pouvait être promu ou signer un contrat Espoir (academy-groups.cjs).
-     ctx.nativeAncienProdiges=replay.prodigesSansContrat!==true;
-     // Avant feuilleAmicale : le jour d'un amical, les internationaux en tournée restaient sur la feuille jusqu'au coup d'envoi (avant-saison.cjs).
-     ctx.nativeAncienFeuilleAmicale=replay.feuilleAmicale!==true;
-     // Avant veilleDerby : aucun courrier de la veille d'un derby (club-mail.cjs, 19/12/2026).
-     ctx.nativeAncienVeilleDerby=replay.veilleDerby!==true;
-     // Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs).
-     ctx.nativeAncienPresseRoles=replay.c==='press_conference'&&replay.presseRoles!==true;
      // Semaine de doublon (semaine-doublon.cjs) : seulement les lignes qui portent la marque.
      ctx.nativeSemaineDoublon=replay.semaineDoublon===true;
-     // Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs).
-     ctx.nativeAncienRiviere=replay.riviereCentre!==true;
-     // Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail).
-     ctx.nativeAncienArchives=replay.archivesDetaillees!==true;
-     // Avant courrierMutation : à la prise de poste, le courrier « à répondre » de l'ancien club restait ouvert (club-mail.cjs).
-     ctx.nativeAncienCourrierMutation=replay.courrierMutation!==true;
-     // Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus).
-     ctx.nativeAncienVedettes=replay.vedettes!==true;
-     // Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026).
-     ctx.nativeAncienMemoireJoueurs=replay.memoireJoueurs!==true;
-     // Avant mentoratSuivi : aucun relevé de duo ni duo terminé écrit (staff-mentoring.cjs, 08/12/2026).
-     ctx.nativeAncienMentoratSuivi=replay.mentoratSuivi!==true;
-     // Avant dispoHebdo : le relevé hebdomadaire du groupe ne comptait pas les joueurs disponibles (club-budget.cjs).
-     ctx.nativeAncienDispoHebdo=replay.dispoHebdo!==true;
-     // Avant repriseConseillee : un joueur resté en reprise sans décision du manager y restait (club-support.cjs).
-     ctx.nativeAncienneReprise=replay.repriseConseillee!==true;
-     // Avant bilanCourrier : pas de courrier récapitulatif à la fin du championnat (club-mail.cjs).
-     ctx.nativeAncienBilanCourrier=replay.bilanCourrier!==true;
-     // Avant adieuxCourrier : pas de courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs).
-     ctx.nativeAncienAdieux=replay.adieuxCourrier!==true;
-     // Avant departSuivi : un joueur suivi qui quitte le circuit restait en ligne « Retraité », sans lettre (liste-suivi.cjs, 14/12/2026).
-     ctx.nativeAncienDepartSuivi=replay.departSuivi!==true;
-     // Avant courrierRepos : courriers de repos d'un seul auteur et aucun avis écrit de Gabi (club-mail.cjs, 16/12/2026).
-     ctx.nativeAncienCourrierRepos=replay.courrierRepos!==true;
-     // Avant pointCrise : ni point de crise de Gabi après trois défaites, ni débrief remplacé (club-mail.cjs, 16/12/2026).
-     ctx.nativeAncienPointCrise=replay.pointCrise!==true;
-     // Avant defaiteRecit : une défaite marquante ne laisse ni mot du vestiaire ni souvenir dans la mémoire du club (club-mail.cjs, 19/12/2026).
-     ctx.nativeAncienDefaiteRecit=replay.defaiteRecit!==true;
-     // Avant rapportsAvantSaison : missions et observations du recrutement n'avançaient pas avant la saison (avant-saison.cjs).
-     ctx.nativeAncienRapportsAvantSaison=replay.rapportsAvantSaison!==true;
-     // Avant rechercheFM : l'ancienne recherche ciblée (une à la fois, joueurs trouvés observés ; recherche-ciblee.cjs).
-     ctx.nativeAncienneRechercheFM=replay.rechercheFM!==true;
-     // Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs).
-     ctx.nativeAncienDebuts=replay.debutsJeune!==true;
-     // Avant souvenirAnnee : aucun courrier « Il y a un an » (club-mail.cjs, 19/12/2026).
-     ctx.nativeAncienSouvenir=replay.souvenirAnnee!==true;
-     // Avant `juillet` : les mouvements annoncés « le 1er juillet » n'avaient lieu qu'à la bascule de saison (calendrier-mutations.cjs, 15/12/2026).
-     ctx.nativeAncienJuillet=replay.juillet!==true;
-     // Avant `finsJuillet` : fins de contrat et prêts du centre ou des clubs gérés attendaient la bascule (calendrier-mutations.cjs, 16/12/2026).
-     ctx.nativeAncienFinsJuillet=replay.finsJuillet!==true;
-     // Avant `dotationCloture` : les prolongations du 1er juillet comptaient 2,5 M€ par club géré, pas ce que la clôture verse.
-     ctx.nativeAncienneDotationJuillet=replay.dotationCloture!==true;
-     // Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts
-     // réglés après elle, et la prévision comptait leur forfait de la semaine.
-     ctx.nativeAncienSansRecuStaff=replay.staffSansRecu!==true;
-     // Avant previsionSemaineOuverte : la prévision de la semaine ouverte comptait la paie ordinaire du moment, pas celle de la séance.
-     ctx.nativeAncienPrevisionSemaineOuverte=replay.previsionSemaineOuverte!==true;
     }
     if(!request||typeof request!=='object'||Array.isArray(request))throw Error('Message JSON invalide.');
     if(!(Number.isSafeInteger(request.id)&&request.id>=0||typeof request.id==='string'&&request.id.length>0&&request.id.length<=100&&!/[\r\n]/.test(request.id)))throw Error('Identifiant de commande invalide.');
@@ -2373,47 +2293,9 @@ function createBridge(options={}){
    }finally{
     if(replay||ancienOrdreDimanche)delete ctx.nativeAncienOrdreDimanche;
     if(replay){
-     delete ctx.nativeAnciennePaieStaffMonde;
+     journalMarques.remettre(ctx);
      delete ctx.nativeLegacyStaffWage;
-     delete ctx.nativeAncienForfaitStaff;
-     delete ctx.nativeAncienRecuStaff;
-     delete ctx.nativeAncienEffetsSimules;
-     delete ctx.nativeAncienEffetsSelections;
-     delete ctx.nativeAncienOffresSelections;
-     delete ctx.nativeAncienAmicaux;
-     delete ctx.nativeAncienRepriseOuvre;
-     delete ctx.nativeAncienAmicalDirect;
-     delete ctx.nativeAncienEquilibre;
-     delete ctx.nativeAncienQualites;
-     delete ctx.nativeAncienMemoireClub;
-     delete ctx.nativeAncienProdiges;
-     delete ctx.nativeAncienFeuilleAmicale;
-     delete ctx.nativeAncienVeilleDerby;
-     delete ctx.nativeAncienPresseRoles;
      ctx.nativeSemaineDoublon=options.semaineDoublon===true;
-     delete ctx.nativeAncienRiviere;
-     delete ctx.nativeAncienArchives;
-     delete ctx.nativeAncienCourrierMutation;
-     delete ctx.nativeAncienVedettes;
-     delete ctx.nativeAncienMemoireJoueurs;
-     delete ctx.nativeAncienMentoratSuivi;
-     delete ctx.nativeAncienDispoHebdo;
-     delete ctx.nativeAncienneReprise;
-     delete ctx.nativeAncienBilanCourrier;
-     delete ctx.nativeAncienAdieux;
-     delete ctx.nativeAncienDepartSuivi;
-     delete ctx.nativeAncienDebuts;
-     delete ctx.nativeAncienSouvenir;
-     delete ctx.nativeAncienCourrierRepos;
-     delete ctx.nativeAncienPointCrise;
-     delete ctx.nativeAncienDefaiteRecit;
-     delete ctx.nativeAncienRapportsAvantSaison;
-     delete ctx.nativeAncienneRechercheFM;
-     delete ctx.nativeAncienJuillet;
-     delete ctx.nativeAncienFinsJuillet;
-     delete ctx.nativeAncienneDotationJuillet;
-     delete ctx.nativeAncienSansRecuStaff;
-     delete ctx.nativeAncienPrevisionSemaineOuverte;
     }
    }
   }

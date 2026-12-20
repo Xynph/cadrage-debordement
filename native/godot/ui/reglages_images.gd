@@ -157,10 +157,10 @@ static func page(app: Control, profile: RefCounted) -> Control:
 	racine.add_child(erreur)
 
 	var reinitialiser := func():
-		var salaires := str(profile.data.salary_period)
+		var salaires := str(profile.data.salary_period) + str(profile.data.get("attributs_echelle", "100"))
 		profile.reset_defaults()
 		rafraichir.call()
-		if salaires != str(profile.data.salary_period): app.call_deferred("_render", false)
+		if salaires != str(profile.data.salary_period) + str(profile.data.get("attributs_echelle", "100")): app.call_deferred("_render", false)
 	_entete(app, racine, reinitialiser)
 	rafraichir.call()
 	return racine
@@ -251,6 +251,9 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 	_curseur(zone, "PreferencesInterfaceVolume", "Interface", SVG_MAIN, majs,
 		func() -> int: return int(son.get_value("interface_volume")) if son != null else 0,
 		func(v: int): son.set_value("interface_volume", v); rafraichir.call(), son != null)
+	_curseur(zone, "PreferencesMusicVolume", "Musique", SVG_SON, majs,
+		func() -> int: return int(son.get_value("music_volume")) if son != null else 0,
+		func(v: int): son.set_value("music_volume", v); rafraichir.call(), son != null)
 	zone.add_child(_filet_vertical())
 	var match_sons := _interrupteur("PreferencesMatchSounds", "Sons de match (public, sifflets, ambiance du stade)")
 	match_sons.disabled = son == null
@@ -260,6 +263,13 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 	var rang := _groupe(zone, "SONS DE MATCH")
 	match_sons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rang.add_child(match_sons)
+	var musique := _interrupteur("PreferencesMusicOn", "Musique")
+	musique.disabled = son == null
+	if son != null: musique.toggled.connect(func(v: bool): son.set_value("music_on", v); rafraichir.call())
+	majs.append(func():
+		if son != null: musique.set_pressed_no_signal(son.get_flag("music_on")))
+	musique.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_groupe(zone, "MUSIQUE").add_child(musique)
 
 static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
 	var parts := _bande(parent, "Continuer", SVG_AVANCE, "CONTINUER", ORANGE, 240)
@@ -370,6 +380,19 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 		func(v: String):
 			regler.call("notation_affichage", v)
 			app.call_deferred("_render", false)).tooltip_text = "Niveau et Potentiel en une lettre ou en étoiles dorées."
+	# Échelle des qualités (Sur 100 / Sur 20, comme FM) : affichage seulement, après « Niveau et potentiel » quand il existe.
+	var qualites := C.h(10)
+	if en_3d:
+		droite.add_child(qualites)
+		qualites.add_child(_legende("QUALITÉS", 120))
+	else:
+		_groupe(zone, "QUALITÉS").add_child(qualites)
+		zone.add_child(_filet_vertical())
+	_segments(qualites, "PreferencesAttributeScale", ["Sur 100", "Sur 20"], ["100", "20"], majs,
+		func() -> String: return str(profile.data.get("attributs_echelle", "100")),
+		func(v: String):
+			regler.call("attributs_echelle", v)
+			app.call_deferred("_render", false))
 	var calme_rang := C.h(10)
 	if en_3d: droite.add_child(calme_rang)
 	else: _groupe(zone, "ACCESSIBILITÉ").add_child(calme_rang)

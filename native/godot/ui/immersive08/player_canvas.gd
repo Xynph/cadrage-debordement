@@ -4,6 +4,7 @@ extends RefCounted
 ## Sources : effectif (« squad »), piste du marché (« market »), Espoir du centre (« academy ») ; toute valeur vient du
 ## joueur projeté, une donnée absente est omise.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
@@ -666,7 +667,7 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,276,HORIZONTAL_ALIGNMENT_LEFT,true)
 			# Qualité encore en fourchette (option de carrière) : la fourchette, jamais la valeur exacte.
 			var plage: Variant = fourchettes.get(entree[0])
-			var texte_valeur := "%d-%d" % [int(plage.min), int(plage.max)] if plage is Dictionary else PlayerAttributes.caption(entree[2])
+			var texte_valeur := Echelle.texte_plage(float(plage.min), float(plage.max)) if plage is Dictionary else PlayerAttributes.caption_qualite(entree[2])
 			# Jauge entre le libellé et le chiffre, mesurés dans leur police (le plancher de 12 px agrandit le texte en petite fenêtre) ;
 			# trop étroite (libellé long), elle disparaît : le chiffre dit déjà tout.
 			var pixels_libelle := maxi(C.plancher,C.px(19))
@@ -676,7 +677,7 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 			var depart := maxf(214.0,fin_libelle+14.0)
 			var largeur_jauge := minf(90.0,debut_valeur-10.0-depart)
 			if largeur_jauge >= 24.0: D.bar(card,Rect2(x+depart,y-10,largeur_jauge,5),float(entree[2]),Charte.IVOIRE_2)
-			D.text(card,x+360,y,texte_valeur,20,Charte.couleur_attribut(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
+			D.text(card,x+360,y,texte_valeur,20,Echelle.couleur(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
 
 ## Contrat en résumé (Vue d'ensemble) : salaire, échéance, prolongation, action.
 static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> void:

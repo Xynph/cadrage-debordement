@@ -42,9 +42,9 @@ static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 	reset.name = "PreferencesReset"
 	reset.custom_minimum_size.y = dialog.get_ok_button().custom_minimum_size.y
 	reset.pressed.connect(parts.reset)
-	var initial_salary_period := str(profile.data.salary_period)
+	var initial_salary_period := str(profile.data.salary_period) + str(profile.data.get("attributs_echelle","100"))
 	var close := func():
-		if initial_salary_period != str(profile.data.salary_period): app.call_deferred("_render",false)
+		if initial_salary_period != str(profile.data.salary_period) + str(profile.data.get("attributs_echelle","100")): app.call_deferred("_render",false)
 		dialog.queue_free()
 	dialog.confirmed.connect(close)
 	dialog.canceled.connect(close)
@@ -208,6 +208,8 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
+	var music_volume := _volume(sound,"Musique","PreferencesMusicVolume")
+	var music_on := _flag(sound,"Musique","PreferencesMusicOn")
 	if SonPrefs.coupe():
 		titre_son.visible = false
 		(volume.get_parent() as Control).visible = false
@@ -228,6 +230,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	screen.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
 	salary_period.tooltip_text = preload("res://ui/salary_display.gd").CONVENTION
+	var attribute_scale := _choice(display,"Échelle des qualités",["Sur 100","Sur 20"],"PreferencesAttributeScale")
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
 	stadium.get_parent().visible = Match3D.actif()
 	# « Continuer » s'arrête toujours sur un match, un rendez-vous ou une décision obligatoire ; en plus :
@@ -261,6 +264,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		camera.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if profile.data.reduced_motion else "Caméra appliquée à la scène du match."
 		quality.select(["economy","balanced","detail"].find(profile.data.quality))
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
+		attribute_scale.select(maxi(0,["100","20"].find(str(profile.data.get("attributs_echelle","100")))))
 		stadium.select(1 if profile.data.stadium == "evening" else 0)
 		continue_injuries.select(1 if profile.data.get("continue_injuries") == "effectif" else 0)
 		continue_rythme.select(maxi(0,["express","equilibre","complet"].find(str(profile.data.get("continue_rythme","equilibre")))))
@@ -277,7 +281,11 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		interface_volume.editable = sound_profile != null
 		stadium_volume.editable = sound_profile != null
 		match_sounds.disabled = sound_profile == null
+		music_volume.editable = sound_profile != null
+		music_on.disabled = sound_profile == null
 		if sound_profile != null:
+			music_volume.set_value_no_signal(sound_profile.get_value("music_volume"))
+			music_on.set_pressed_no_signal(sound_profile.get_flag("music_on"))
 			interface_volume.set_value_no_signal(sound_profile.get_value("interface_volume"))
 			stadium_volume.set_value_no_signal(sound_profile.get_value("stadium_volume"))
 			match_sounds.set_pressed_no_signal(sound_profile.get_flag("match_sounds"))
@@ -295,6 +303,10 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		profile.set_value("salary_period",["weekly","monthly","annual"][index])
 		refresh.call()
 		if en_page: app.call_deferred("_render",false))
+	attribute_scale.item_selected.connect(func(index: int):
+		profile.set_value("attributs_echelle",["100","20"][index])
+		refresh.call()
+		if en_page: app.call_deferred("_render",false))
 	quality.item_selected.connect(func(index: int): profile.set_value("quality",["economy","balanced","detail"][index]); refresh.call())
 	screen.item_selected.connect(func(index: int): profile.set_value("display_screen",index-1); refresh.call())
 	stadium.item_selected.connect(func(index: int): profile.set_value("stadium",["day","evening"][index]); refresh.call())
@@ -309,6 +321,12 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		refresh.call())
 	match_sounds.toggled.connect(func(value: bool):
 		if sound_profile != null: sound_profile.set_value("match_sounds",value)
+		refresh.call())
+	music_volume.value_changed.connect(func(value: float):
+		if sound_profile != null: sound_profile.set_value("music_volume",int(value))
+		refresh.call())
+	music_on.toggled.connect(func(value: bool):
+		if sound_profile != null: sound_profile.set_value("music_on",value)
 		refresh.call())
 	var display_row := G.h(8); display.add_child(display_row)
 	var fullscreen := G.button("Plein écran",app._set_display_mode.bind(Window.MODE_FULLSCREEN),true)

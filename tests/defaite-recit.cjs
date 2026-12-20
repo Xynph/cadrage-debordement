@@ -189,6 +189,6 @@ test('Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marq
   assert.doesNotMatch(vm(jeu, 'JSON.stringify(S.clubMail)'), /defaite_recit/);
   const worker = require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/engine/worker.cjs'), 'utf8');
   assert.equal(worker.match(/defaiteRecit:true/g)?.length, 2, 'marque écrite pour les commandes et pour les jours avancés');
-  assert.match(worker, /nativeAncienDefaiteRecit=replay\.defaiteRecit!==true/);
-  assert.match(worker, /delete ctx\.nativeAncienDefaiteRecit/);
+  assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienDefaiteRecit' && m.marque === 'defaiteRecit'), 'marque au registre du rejeu');
+  assert.match(worker, /journalMarques\.remettre\(ctx\)/);
 }));
