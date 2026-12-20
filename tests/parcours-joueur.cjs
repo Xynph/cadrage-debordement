@@ -24,7 +24,7 @@ test('Frise : ordre, faits réels seulement, fiche vide', () => {
     assert.ok(p[0] < q[0] || p[0] === q[0] && w(p[1]) <= w(q[1]), 'ordre chronologique');
   }
   assert.deepEqual(f.j.filter(r => r[2] === 'debut').map(r => r[3]), [1, 2, 3], 'convocation, titularisation, essai dans l’ordre');
-  assert.deepEqual(f.j.find(r => r[2] === 'bilan'), [1, -1, 'bilan', 12, 3, 900, 55]);
+  assert.deepEqual(f.j.find(r => r[2] === 'bilan'), [1, -1, 'bilan', 12, 3, 900, null]);
   assert.deepEqual(f.a.filter(r => ['blessure', 'retour', 'prolongation'].includes(r[2])).map(r => r[2]), ['blessure', 'retour', 'prolongation']);
   // Titre seulement pour qui a joué la saison du titre ; capitaine de la saison.
   assert.ok(f.a.some(r => r[2] === 'titre' && r[0] === 1) && !f.a.some(r => r[2] === 'titre' && r[0] === 2));
@@ -32,8 +32,9 @@ test('Frise : ordre, faits réels seulement, fiche vide', () => {
   // Aucun fait inventé : un joueur sans minute ni match n'a pas de bilan ; un joueur inconnu n'a pas de parcours.
   assert.ok(!f.x, 'sans minute : rien');
   assert.equal(f.nouveau, undefined, 'fiche vide');
-  // Niveau jamais inventé : arrivée sans Niveau connu = null.
-  assert.equal(f.j.find(r => r[2] === 'arrivee')[4], null);
+  // Aucun Niveau dans la frise : ni à l'arrivée, ni aux débuts, ni au bilan.
+  assert.ok(Object.values(f).flat().every(r => r[4] == null || r[2] === 'bilan' || r[2] === 'blessure' || r[2] === 'depart'), 'pas de Niveau');
+  assert.ok(Object.values(f).flat().filter(r => r[2] === 'bilan').every(r => r[6] == null), 'bilan sans Niveau');
   assert.deepEqual(build({ releve: null }), {});
   assert.deepEqual(build({ releve: { mouvements: [], debuts: [], faits: [], saisons: [] } }), {});
 });

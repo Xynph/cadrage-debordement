@@ -6,11 +6,10 @@
 // Entrée : {releve: clubLife.memoireJoueurs, memoire: clubLife.memoireClub, titres: Map(saison → nombre de titres)}.
 // Sortie : {id: [[saison, semaine|-1, genre, a, b, c, d]]} du plus ancien au plus récent ; un joueur sans fait n'y figure pas
 // (fiche vide). Semaine -1 = fait de saison entière, rangé en fin de saison. Genres :
-//   arrivee {a: motif|null, b: Niveau|null}   debut {a: moment 1 convocation | 2 titularisation | 3 essai, b: Niveau|null}
-//   bilan {a: matchs, b: essais, c: minutes, d: Niveau de fin de saison|null}  capitaine  titre {a: nombre}   blessure {a: semaines}   retour {a: semaines|null}
+//   arrivee {a: motif|null}   debut {a: moment 1 convocation | 2 titularisation | 3 essai}
+//   bilan {a: matchs, b: essais, c: minutes}  capitaine  titre {a: nombre}   blessure {a: semaines}   retour {a: semaines|null}
 //   prolongation {a: saison de fin}   pret {a: club d'accueil}   finpret   depart {a: motif, b: destination}
-// Le Niveau est la valeur brute déjà exposée par la mémoire des joueurs : l'écran la passe par la connaissance du staff
-// (lettre, ou rien pour un joueur jamais observé) ; la frise ne porte aucune seconde note.
+// Aucun Niveau n'est repris ici (Léo, 20/12/2026 : un Niveau vu par le staff ne dit rien d'une carrière) : ni valeur brute, ni lettre.
 const RANG = Object.freeze({ arrivee: 0, debut: 1, prolongation: 2, pret: 3, blessure: 4, retour: 5, finpret: 6, depart: 8, bilan: 9, capitaine: 10, titre: 11 });
 const FAITS = Object.freeze([null, 'blessure', 'retour', 'prolongation', 'pret', 'finpret']);
 const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -27,10 +26,10 @@ function build({ releve, memoire, titres } = {}) {
   for (const m of releve.mouvements ?? []) {
     // [saison, sens, id, semaine, montant, niveau, motif, destination]
     if (!Array.isArray(m)) continue;
-    if (m[1] === 1) poser(m[2], m[0], m[3], 'arrivee', m[6] ?? null, m[5] ?? null);
+    if (m[1] === 1) poser(m[2], m[0], m[3], 'arrivee', m[6] ?? null);
     else if (m[1] === -1) poser(m[2], m[0], m[3], 'depart', m[6] ?? null, m[7] ?? null);
   }
-  for (const d of releve.debuts ?? []) if (Array.isArray(d)) poser(d[0], d[2], d[3], 'debut', d[1], d[8] ?? null);
+  for (const d of releve.debuts ?? []) if (Array.isArray(d)) poser(d[0], d[2], d[3], 'debut', d[1]);
   for (const f of releve.faits ?? []) if (Array.isArray(f) && FAITS[f[1]]) poser(f[0], f[2], f[3], FAITS[f[1]], f[4] ?? null);
   // Bilan de chaque saison où le joueur a vraiment joué (minutes ou matchs) : jamais une ligne à zéro inventée.
   const totaux = new Map(); // `${id}:${saison}` → [matchs, essais] (joueurs formés au club, instantané des notes de match)
@@ -46,7 +45,7 @@ function build({ releve, memoire, titres } = {}) {
       const id = String(j[0]), tot = totaux.get(id + ':' + saison);
       const matchs = tot ? tot[0] : null, essais = tot ? tot[1] : null, minutes = j[1] | 0;
       if (!(minutes > 0) && !(matchs > 0)) continue;
-      poser(id, saison, -1, 'bilan', matchs, essais, minutes, j[2] ?? null);
+      poser(id, saison, -1, 'bilan', matchs, essais, minutes);
       (joue.get(saison) ?? joue.set(saison, new Set()).get(saison)).add(id);
     }
   }
