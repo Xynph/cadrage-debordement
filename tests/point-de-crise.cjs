@@ -271,6 +271,6 @@ test('Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien 
   assert.equal(boite(jeu).pointCrise, null);
   const worker = require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/engine/worker.cjs'), 'utf8');
   assert.equal(worker.match(/pointCrise:true/g)?.length, 2, 'marque écrite pour les commandes et pour les jours avancés');
-  assert.match(worker, /nativeAncienPointCrise=replay\.pointCrise!==true/);
-  assert.match(worker, /delete ctx\.nativeAncienPointCrise/);
+  assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienPointCrise' && m.marque === 'pointCrise'), 'marque au registre du rejeu');
+  assert.match(worker, /journalMarques\.remettre\(ctx\)/);
 }));

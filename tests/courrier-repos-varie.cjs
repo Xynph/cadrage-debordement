@@ -179,5 +179,5 @@ test('Rejeu d’un ancien journal : les trois formulations d’avant, sans avis 
   }
   const worker = require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/engine/worker.cjs'), 'utf8');
   assert.equal(worker.match(/courrierRepos:true/g)?.length, 2, 'marque écrite pour les commandes et pour les jours avancés');
-  assert.match(worker, /nativeAncienCourrierRepos=replay\.courrierRepos!==true/);
+  assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienCourrierRepos' && m.marque === 'courrierRepos'), 'marque au registre du rejeu');
 }));
