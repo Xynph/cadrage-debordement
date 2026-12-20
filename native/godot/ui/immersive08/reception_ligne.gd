@@ -84,6 +84,10 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	var nom := D.text(row, depart, 30, Liste.call("_short_sender", expediteur, place), 18, teinte, 600, place)
 	nom.name = "InboxRowSender"
 	nom.tooltip_text = expediteur
-	var objet := D.text(row, 36, 58, sujet, 19, C.IVORY if non_lu else Color(C.IVORY, .62), 700 if non_lu else 500, largeur - 56)
+	# Objet déjà accordé par le moteur (courrier du club, pack) : posé tel quel, sans repasser par l'accord des libellés.
+	var objet_deja_accorde := message.has("club_mail") or message.has("pack_subject")
+	var objet := D.text(row, 36, 58, "" if objet_deja_accorde else sujet, 19, C.IVORY if non_lu else Color(C.IVORY, .62), 700 if non_lu else 500, largeur - 56)
+	if objet_deja_accorde:
+		objet.text = sujet
 	objet.name = "InboxRowSubject"
 	objet.tooltip_text = sujet

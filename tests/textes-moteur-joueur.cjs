@@ -220,9 +220,9 @@ test('La Réception affiche l’objet du moteur sans repasser le nom par l’acc
   assert.equal(sujet, 'Doublon face à Sporting (s) : 1 international manque');
   // Le moteur est testé ci-dessus. Ces contrôles suivent le branchement GDScript sans lancer Godot.
   const lire = fichier => fs.readFileSync(path.join(__dirname, '../native/godot/ui/immersive08', fichier), 'utf8');
-  const liste = lire('reception_liste.gd');
-  assert.match(liste, /var objet_deja_accorde := message\.has\("club_mail"\) or message\.has\("pack_subject"\)/);
-  assert.match(liste, /var title := D\.text\(row, 36, 72, "" if objet_deja_accorde else subject,[^\r\n]*\r?\n\tif objet_deja_accorde:\r?\n\t\ttitle\.text = subject\r?\n\t\ttitle\.tooltip_text = subject/);
+  const ligne = lire('reception_ligne.gd');
+  assert.match(ligne, /var objet_deja_accorde := message\.has\("club_mail"\) or message\.has\("pack_subject"\)/);
+  assert.match(ligne, /var objet := D\.text\(row, 36, 58, "" if objet_deja_accorde else sujet,[^\r\n]*\r?\n\tif objet_deja_accorde:\r?\n\t\tobjet\.text = sujet/);
   assert.match(lire('reception_lettre.gd'), /C\.wrap\("" if objet_moteur else subject\.to_upper\(\), 42[^\r\n]*\r?\n\t+if objet_moteur:\r?\n\t+title\.text = subject\r?\n\t+title\.uppercase = true/);
   assert.match(lire('reception_coupure_infirmerie.gd'), /var headline := C\.wrap\("", 54[^\r\n]*\r?\n\theadline\.text = str\(mail\.get\("sujet", message\.get\("subject", ""\)\)\)/);
 });
