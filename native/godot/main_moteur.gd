@@ -84,7 +84,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary:
 			# Imprévu : la fenêtre d'avance cède tout de suite la place à celle de l'imprévu (ui/imprevu_fenetre.gd).
 			var arret: Variant = value.meta.advanceUntilEvent.get("stop")
-			if arret is Dictionary and str(arret.get("kind", "")) == "imprevu": m.continue_progress.dismiss()
+			if arret is Dictionary and str(arret.get("kind", "")) in ["imprevu", "dilemme"]: m.continue_progress.dismiss()
 			else: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
 		else: m.continue_progress.dismiss()
 	if received_command == CareerProgression.CONTINUE_COMMAND and m._decision_due(value, response_ok): m.call_deferred("_open_reprise_decision")

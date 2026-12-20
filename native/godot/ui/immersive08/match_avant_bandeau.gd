@@ -2,6 +2,52 @@ extends "res://ui/immersive08/match_avant_outils.gd"
 ## Écran « Avant-match » (voir match_avant.gd) — Bandeau haut : Menu, statut de la feuille, date et bouton « COUP D'ENVOI »
 ## (« SIMULER » quand le match est confié au staff ; verrou d'ouverture).
 
+## « Enjeu du match » (choix de Léo du 19/12/2026, variante A) : une ou deux pastilles sous le titre de la rencontre.
+## `model.enjeu` (moteur, lecture seule) ; vide = aucun bloc, jamais un bloc vide.
+func _enjeu() -> Dictionary:
+	var enjeu = _model.get("enjeu")
+	if enjeu is Dictionary and enjeu.get("etiquettes") is Array and not enjeu.etiquettes.is_empty(): return enjeu
+	return {}
+
+## Symbole, texte et couleurs d'une étiquette : l'état se lit par le mot ET la forme, jamais la couleur seule.
+func _enjeu_style(e: Dictionary) -> Dictionary:
+	var texte_e := str(e.get("texte", ""))
+	var cle := str(e.get("cle", ""))
+	match cle:
+		"derby": return {"sym": "◆", "fond": Charte.VOILE_DORE, "encre": Charte.DORE, "texte": texte_e}
+		"revanche": return {"sym": "◇", "fond": Charte.VOILE_DORE, "encre": Charte.DORE, "texte": texte_e}
+		"phase": return {"sym": "★", "fond": Charte.VOILE_DORE, "encre": Charte.DORE, "texte": texte_e}
+		"qualification": return {"sym": "●", "fond": Charte.VOILE_DORE, "encre": Charte.DORE, "texte": texte_e}
+		"maintien": return {"sym": "▼", "fond": Color("2f2523"), "encre": Charte.PERTE, "texte": texte_e}
+		"tete": return {"sym": "▲", "fond": Charte.VOILE_VERT, "encre": Charte.VERT_CLAIR, "texte": texte_e}
+		"serie":
+			var bonne := texte_e.contains("victoire")
+			return {"sym": "▲" if bonne else "▼", "fond": Charte.VOILE_VERT if bonne else Color("2f2523"), "encre": Charte.VERT_CLAIR if bonne else Charte.PERTE, "texte": texte_e}
+		_: return {"sym": "✦", "fond": Charte.VOILE_VERT, "encre": Charte.REPOS, "texte": texte_e}
+
+## Pastille d'enjeu (style pastille de la charte, jamais un aplat doré plein).
+func _enjeu_pastille(e: Dictionary, taille: float) -> Control:
+	var st := _enjeu_style(e)
+	var p := PanelContainer.new()
+	p.name = "MatchEnjeuPastille"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", Charte.style_pilule(st.fond, Color.TRANSPARENT, M(14), M(5)))
+	var t := texte("%s  %s" % [st.sym, str(st.texte).to_upper()], taille, st.encre, false, 700)
+	t.add_theme_font_override("font", C.BODY)
+	p.add_child(t)
+	return p
+
+func _enjeu_pastilles(nom: String, taille: float) -> Control:
+	var enjeu := _enjeu()
+	if enjeu.is_empty(): return null
+	var rangee := HBoxContainer.new()
+	rangee.name = nom
+	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	rangee.add_theme_constant_override("separation", M(8))
+	for e in enjeu.etiquettes: rangee.add_child(_enjeu_pastille(e, taille))
+	return rangee
+
 func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -> Control:
 	var barre := MarginContainer.new()
 	barre.name = "MatchPrematchHeader"

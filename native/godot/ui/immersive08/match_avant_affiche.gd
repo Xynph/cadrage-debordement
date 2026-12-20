@@ -140,6 +140,8 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 		var competition := str(next.get("international", {}).get("competitionId", "")) if Amicaux.selection(next) else "amical"
 		pile.add_child(CompetitionTag.rangee(haut, competition, model, "MatchFixtureCompetition", M(26)))
 	else: pile.add_child(haut)
+	var enjeu := _enjeu_pastilles("MatchEnjeu", 15)
+	if enjeu != null: pile.add_child(enjeu)
 	var clubs := [next.get("home", {}), next.get("away", {})]
 	var couleurs: Array[Color] = []
 	for club: Dictionary in clubs: couleurs.append(RI.primary(G.identity(club)))

@@ -367,6 +367,19 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 		func(v: String):
 			regler.call("salary_period", v)
 			app.call_deferred("_render", false)).tooltip_text = SalaryDisplay.CONVENTION
+	# Niveau et Potentiel : lettres ou étoiles (clé notation_affichage).
+	var notation := C.h(10)
+	if en_3d:
+		droite.add_child(notation)
+		notation.add_child(_legende("NIVEAU ET POTENTIEL", 120))
+	else:
+		_groupe(zone, "NIVEAU ET POTENTIEL").add_child(notation)
+		zone.add_child(_filet_vertical())
+	_segments(notation, "PreferencesNotationAffichage", ["Lettres", "Étoiles"], ["lettres", "etoiles"], majs,
+		func() -> String: return str(profile.data.get("notation_affichage", "lettres")),
+		func(v: String):
+			regler.call("notation_affichage", v)
+			app.call_deferred("_render", false)).tooltip_text = "Niveau et Potentiel en une lettre ou en étoiles dorées."
 	# Échelle des qualités (Sur 100 / Sur 20, comme FM) : affichage seulement, après « Niveau et potentiel » quand il existe.
 	var qualites := C.h(10)
 	if en_3d:
