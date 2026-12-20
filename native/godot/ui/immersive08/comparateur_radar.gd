@@ -6,6 +6,7 @@ extends RefCounted
 ## Toile au centre de l'écran, entre les colonnes de comparateur_colonnes.gd (maquette A du 07/12/2026) ; clic sur un
 ## axe = petite fenêtre visuelle des attributs de l'axe en barres miroir. Valeur inconnue : « — », jamais « ? ».
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -74,7 +75,7 @@ static func plage_axe(joueur: Dictionary, indice: int) -> Dictionary:
 
 ## Texte d'une valeur : « 45-49 » si le staff n'est pas encore sûr (même format que la fiche), le chiffre sinon.
 static func texte_valeur(v: Variant, plage: Dictionary) -> String:
-	if not plage.is_empty(): return "%d-%d" % [int(plage.min), int(plage.max)]
+	if not plage.is_empty(): return Echelle.texte_plage(float(plage.min), float(plage.max))
 	return _texte(v)
 
 static func axes(joueur: Dictionary) -> Array:
@@ -98,7 +99,7 @@ static func lettre_poste(app: Control, joueur: Dictionary) -> Dictionary:
 	return Notation.lettre_poste(app.model, joueur, numero, bool(joueur.get("__own", false)))
 
 static func _texte(v: Variant) -> String:
-	return str(int(v)) if v != null else "—"
+	return Echelle.texte(v) if v != null else "—"
 
 ## 0 ou 1 si un joueur a strictement plus, -1 sinon.
 static func _meilleur(a: Variant, b: Variant) -> int:
@@ -248,9 +249,9 @@ static func _ligne_miroir(parent: Control, zone: Rect2, titre: String, a: Varian
 		D.rect(parent, Rect2(milieu + 110, yb, lb, hb), Color(COULEURS[1], 1.0 if gagnant != 0 else .55), 4)
 	var etiquette := D.text(parent, milieu, zone.position.y + 36, titre, 20 if not gras else 22, Charte.IVOIRE if gras else Charte.IVOIRE_2, 700 if gras else 500, 210, HORIZONTAL_ALIGNMENT_CENTER, not gras)
 	etiquette.name = nom
-	var va := D.text(parent, milieu - 110 - demi - 14, zone.position.y + 38, ("▲ " if gagnant == 0 else "") + texte_valeur(a, pa), 26, Charte.couleur_attribut(a) if a != null else Charte.IVOIRE_3, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	var va := D.text(parent, milieu - 110 - demi - 14, zone.position.y + 38, ("▲ " if gagnant == 0 else "") + texte_valeur(a, pa), 26, Echelle.couleur(a) if a != null else Charte.IVOIRE_3, 800, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	va.add_theme_font_override("font", C.EXTRA_BOLD)
 	va.name = nom + "_0"
-	var vb := D.text(parent, milieu + 110 + demi + 14, zone.position.y + 38, texte_valeur(b, pb) + (" ▲" if gagnant == 1 else ""), 26, Charte.couleur_attribut(b) if b != null else Charte.IVOIRE_3, 800, 120)
+	var vb := D.text(parent, milieu + 110 + demi + 14, zone.position.y + 38, texte_valeur(b, pb) + (" ▲" if gagnant == 1 else ""), 26, Echelle.couleur(b) if b != null else Charte.IVOIRE_3, 800, 120)
 	vb.add_theme_font_override("font", C.EXTRA_BOLD)
 	vb.name = nom + "_1"
