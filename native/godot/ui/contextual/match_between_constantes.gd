@@ -48,9 +48,9 @@ const DOUX := Charte.IVOIRE_2
 const FAIBLE := Charte.IVOIRE_3
 const OR := Charte.IVOIRE
 const ALERTE := Charte.D
-const TITRES = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
+const TITRES = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
 const TITRES_EXTRA = Charte.TITRE_EXTRA
-const CHIFFRES_GRAS = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+const CHIFFRES_GRAS = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 
 const HORLOGES_IDS := ["lente", "normale", "rapide", "eclair"]
 const HORLOGES_COURTS := ["Posée", "Normale", "Rapide", "Éclair"]

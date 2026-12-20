@@ -9,7 +9,7 @@ var rng := RandomNumberGenerator.new()
 var camera: Camera3D
 var club_name := ""
 var crest_texture: Texture2D
-var display_font = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
+var display_font = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
 
 func configure(identity: Dictionary, texture: Texture2D) -> void:
 	club_name = str(identity.get("name", ""))

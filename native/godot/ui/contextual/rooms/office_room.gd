@@ -91,7 +91,7 @@ func sphere(n: String, pos: Vector3, size: Vector3, mat: Material) -> MeshInstan
 
 func text3(s: String, p: Vector3, font_size: int, color: Color, rotation_x: float = 0) -> Label3D:
 	var l := Label3D.new()
-	l.font = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
+	l.font = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
 	l.text = s
 	l.font_size = font_size
 	l.pixel_size = 0.003

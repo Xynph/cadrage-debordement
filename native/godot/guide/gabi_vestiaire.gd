@@ -14,7 +14,7 @@ const Portrait = preload("res://guide/coach_portrait.gd")
 const Charte = preload("res://ui/charte.gd")
 const FOND = preload("res://art/immersive08/lockerroom.png")
 const CORPS = preload("res://fonts/DMSans.ttf")
-const TITRE = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
+const TITRE = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
 
 ## Repère de la maquette ; tout est placé à l'échelle de l'écran.
 const REPERE := Vector2(1920, 1080)

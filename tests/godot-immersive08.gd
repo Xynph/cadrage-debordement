@@ -1556,8 +1556,8 @@ func run() -> void:
 		quit(1)
 		return
 	var kit: GDScript = load("res://ui/immersive08/components.gd")
-	check(kit.font(700).resource_path.ends_with("BarlowCondensed-Bold.ttf"), "Graisse700 exacte des titres approuvés")
-	check(kit.font(500).resource_path.ends_with("BarlowCondensed-Medium.ttf"), "Graisse500 exacte des libellés approuvés")
+	check(kit.font(700).resource_path.ends_with("BarlowCondensed-Bold.tres"), "Graisse700 exacte des titres approuvés")
+	check(kit.font(500).resource_path.ends_with("BarlowCondensed-Medium.tres"), "Graisse500 exacte des libellés approuvés")
 	var card: Control = kit.card("TITRE RÉEL", Vector2(600, 400))
 	root.add_child(card)
 	await process_frame
