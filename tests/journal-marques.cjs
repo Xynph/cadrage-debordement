@@ -1,0 +1,72 @@
+'use strict';
+// Registre des marques de rejeu (journal-marques.cjs, étape 1 du découpage du moteur) : le rejeu doit poser EXACTEMENT
+// les mêmes drapeaux « nativeAncien… » que l'ancien bloc écrit à la main dans worker.cjs (expressions figées ci-dessous,
+// copiées de main au 20/12/2026), pour toute ligne de journal, et les retirer tous ensuite.
+const assert = require('node:assert');
+const { MARQUES, decoder, remettre } = require('../native/engine/journal-marques.cjs');
+
+const ANCIEN = [
+  ["nativeAnciennePaieStaffMonde", "replay.paieStaffMonde!==true"],
+  ["nativeAncienForfaitStaff", "replay.staffForfait!==true"],
+  ["nativeAncienRecuStaff", "replay.staffRecu!==true"],
+  ["nativeAncienEffetsSimules", "replay.effetsSimules!==true"],
+  ["nativeAncienEffetsSelections", "replay.effetsSelections!==true"],
+  ["nativeAncienOffresSelections", "replay.offresSelections!==true"],
+  ["nativeAncienAmicaux", "replay.amicauxJouables!==true"],
+  ["nativeAncienRepriseOuvre", "replay.repriseOuvre!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienAmicalDirect", "replay.amicalDirect!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienEquilibre", "replay.equilibreTactique!==true"],
+  ["nativeAncienQualites", "replay.qualitesJoueurs!==true"],
+  ["nativeAncienMemoireClub", "replay.memoireClub!==true"],
+  ["nativeAncienProdiges", "replay.prodigesSansContrat!==true"],
+  ["nativeAncienFeuilleAmicale", "replay.feuilleAmicale!==true"],
+  ["nativeAncienVeilleDerby", "replay.veilleDerby!==true"],
+  ["nativeAncienPresseRoles", "replay.c==='press_conference'&&replay.presseRoles!==true"],
+  ["nativeAncienRiviere", "replay.riviereCentre!==true"],
+  ["nativeAncienArchives", "replay.archivesDetaillees!==true"],
+  ["nativeAncienCourrierMutation", "replay.courrierMutation!==true"],
+  ["nativeAncienVedettes", "replay.vedettes!==true"],
+  ["nativeAncienMemoireJoueurs", "replay.memoireJoueurs!==true"],
+  ["nativeAncienMentoratSuivi", "replay.mentoratSuivi!==true"],
+  ["nativeAncienDispoHebdo", "replay.dispoHebdo!==true"],
+  ["nativeAncienneReprise", "replay.repriseConseillee!==true"],
+  ["nativeAncienBilanCourrier", "replay.bilanCourrier!==true"],
+  ["nativeAncienAdieux", "replay.adieuxCourrier!==true"],
+  ["nativeAncienDepartSuivi", "replay.departSuivi!==true"],
+  ["nativeAncienCourrierRepos", "replay.courrierRepos!==true"],
+  ["nativeAncienPointCrise", "replay.pointCrise!==true"],
+  ["nativeAncienRapportsAvantSaison", "replay.rapportsAvantSaison!==true"],
+  ["nativeAncienneRechercheFM", "replay.rechercheFM!==true"],
+  ["nativeAncienDebuts", "replay.debutsJeune!==true"],
+  ["nativeAncienSouvenir", "replay.souvenirAnnee!==true"],
+  ["nativeAncienJuillet", "replay.juillet!==true"],
+  ["nativeAncienFinsJuillet", "replay.finsJuillet!==true"],
+  ["nativeAncienneDotationJuillet", "replay.dotationCloture!==true"],
+  ["nativeAncienSansRecuStaff", "replay.staffSansRecu!==true"],
+  ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"]
+];
+assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
+assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');
+assert.strictEqual(new Set(MARQUES.map(m => m.marque + '/' + (m.sauf || m.seulement || ''))).size, MARQUES.length, 'marque en double');
+for (const m of MARQUES) assert.strictEqual(typeof m.doc, 'string', 'marque sans explication : ' + m.marque);
+
+const marques = [...new Set(MARQUES.map(m => m.marque))];
+const refs = ANCIEN.map(([nom, expr]) => [nom, new Function('replay', 'return ' + expr)]);
+const commandes = ['set_tactics', 'press_conference', 'advance_day', 'next_season', 'new_career'];
+let lignes = 0;
+for (const c of commandes) {
+  // Ligne sans aucune marque, avec toutes, et avec chaque marque seule ou retirée seule.
+  const cas = [{}, Object.fromEntries(marques.map(k => [k, true]))];
+  for (const k of marques) { cas.push({ [k]: true }); const t = Object.fromEntries(marques.map(x => [x, true])); delete t[k]; cas.push(t); cas.push({ [k]: false }); }
+  for (const marquesLigne of cas) {
+    const replay = { c, ...marquesLigne };
+    const ctx = { autre: 1 };
+    decoder(ctx, replay);
+    for (const [nom, f] of refs) assert.strictEqual(ctx[nom], f(replay), nom + ' / ' + c + ' / ' + JSON.stringify(marquesLigne));
+    assert.strictEqual(Object.keys(ctx).length, ANCIEN.length + 1, 'seulement les drapeaux du registre');
+    remettre(ctx);
+    assert.deepStrictEqual(ctx, { autre: 1 }, 'remise à zéro complète');
+    lignes++;
+  }
+}
+console.log('ok journal-marques : ' + ANCIEN.length + ' marques, ' + lignes + ' lignes comparées');

@@ -1,0 +1,66 @@
+'use strict';
+// Registre des marques de rejeu du journal d'actions (action-journal.cjs), étape 1 du découpage du moteur
+// (captures/decoupage-moteur/PLAN.md). Chaque ligne : une marque « X:true » écrite sur les actions neuves, et le drapeau
+// `nativeAncienY` que le rejeu d'une ligne SANS cette marque pose dans la VM pour garder l'ancien comportement.
+// Ajouter une nouveauté = une ligne ici (plus de bloc à tenir à jour dans worker.cjs).
+//   ancien    : nom du drapeau posé sur le contexte (lu par les modules : globalThis.<ancien>)
+//   marque    : clé de la ligne de journal ; drapeau = (marque absente ou différente de true)
+//   sauf      : commande dont la ligne ne porte jamais la marque (drapeau faux pour elle)
+//   seulement : drapeau vrai seulement pour cette commande
+//   doc       : pourquoi (ce que faisait le moteur avant la marque)
+const MARQUES = Object.freeze([
+  {ancien:"nativeAnciennePaieStaffMonde",marque:"paieStaffMonde",doc:""},
+  {ancien:"nativeAncienForfaitStaff",marque:"staffForfait",doc:"Un journal v2 a pu confirmer un renfort au barème nominatif de l’époque."},
+  {ancien:"nativeAncienRecuStaff",marque:"staffRecu",doc:"Avant staffRecu : la clôture retirait de la paie ordinaire les renforts du moment, et un club retrouvé sans cible ne soignait pas avec ses renforts au forfait."},
+  {ancien:"nativeAncienEffetsSimules",marque:"effetsSimules",doc:"Avant effetsSimules : matchs suivis de loin avec l'ancien calcul d'usure et de blessure (league-detail.cjs)."},
+  {ancien:"nativeAncienEffetsSelections",marque:"effetsSelections",doc:"Avant effetsSelections : matchs de sélection sans fatigue ni blessure (international-native.cjs, lot F2)."},
+  {ancien:"nativeAncienOffresSelections",marque:"offresSelections",doc:"Avant offresSelections : postes de sélectionneur d'avant le 07/12/2026 (offres d'office, prise de poste libre directe)."},
+  {ancien:"nativeAncienAmicaux",marque:"amicauxJouables",doc:"Avant amicauxJouables : amicaux au courrier seulement, sans match, fatigue, blessure ni récupération (reprise.cjs)."},
+  {ancien:"nativeAncienRepriseOuvre",marque:"repriseOuvre",sauf:"set_tactics",doc:"Avant repriseOuvre : « Nouvelle saison » s'ouvre à l'ouverture du calendrier (16 août) ; l'été du club repart de la reprise, sélections datées de l'ouverture (reprise.cjs, jourOuverture et ete ; international-native.cjs, ouvertureSaison)."},
+  {ancien:"nativeAncienAmicalDirect",marque:"amicalDirect",sauf:"set_tactics",doc:"Avant amicalDirect : l'amical se dispute dès son jour, sans direct, et l'été des saisons suivantes est sauté. Une consigne tactique ne la porte pas (ligne courte) : elle ne fait avancer aucun jour."},
+  {ancien:"nativeAncienEquilibre",marque:"equilibreTactique",doc:"Avant equilibreTactique : match du manager sans équilibre des consignes (EQUILIBRE, dist/match-pilotage.js)."},
+  {ancien:"nativeAncienQualites",marque:"qualitesJoueurs",doc:"Ligne sans qualitesJoueurs (d'avant, ou portant seulement equilibreTactique) : match du manager créé en la rejouant sans l'effet des qualités des joueurs (QUALITES, dist/match-pilotage.js), comme à l'origine."},
+  {ancien:"nativeAncienMemoireClub",marque:"memoireClub",doc:"Avant memoireClub : aucune ligne de mémoire du club écrite au passage de saison (memoire-club.cjs, 07/12/2026)."},
+  {ancien:"nativeAncienProdiges",marque:"prodigesSansContrat",doc:"Avant prodigesSansContrat : un jeune de 15 ans pouvait être promu ou signer un contrat Espoir (academy-groups.cjs)."},
+  {ancien:"nativeAncienFeuilleAmicale",marque:"feuilleAmicale",doc:"Avant feuilleAmicale : le jour d'un amical, les internationaux en tournée restaient sur la feuille jusqu'au coup d'envoi (avant-saison.cjs)."},
+  {ancien:"nativeAncienVeilleDerby",marque:"veilleDerby",doc:"Avant veilleDerby : aucun courrier de la veille d'un derby (club-mail.cjs, 19/12/2026)."},
+  {ancien:"nativeAncienPresseRoles",marque:"presseRoles",seulement:"press_conference",doc:"Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs)."},
+  {ancien:"nativeAncienRiviere",marque:"riviereCentre",doc:"Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs)."},
+  {ancien:"nativeAncienArchives",marque:"archivesDetaillees",doc:"Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail)."},
+  {ancien:"nativeAncienCourrierMutation",marque:"courrierMutation",doc:"Avant courrierMutation : à la prise de poste, le courrier « à répondre » de l'ancien club restait ouvert (club-mail.cjs)."},
+  {ancien:"nativeAncienVedettes",marque:"vedettes",doc:"Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus)."},
+  {ancien:"nativeAncienMemoireJoueurs",marque:"memoireJoueurs",doc:"Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026)."},
+  {ancien:"nativeAncienMentoratSuivi",marque:"mentoratSuivi",doc:"Avant mentoratSuivi : aucun relevé de duo ni duo terminé écrit (staff-mentoring.cjs, 08/12/2026)."},
+  {ancien:"nativeAncienDispoHebdo",marque:"dispoHebdo",doc:"Avant dispoHebdo : le relevé hebdomadaire du groupe ne comptait pas les joueurs disponibles (club-budget.cjs)."},
+  {ancien:"nativeAncienneReprise",marque:"repriseConseillee",doc:"Avant repriseConseillee : un joueur resté en reprise sans décision du manager y restait (club-support.cjs)."},
+  {ancien:"nativeAncienBilanCourrier",marque:"bilanCourrier",doc:"Avant bilanCourrier : pas de courrier récapitulatif à la fin du championnat (club-mail.cjs)."},
+  {ancien:"nativeAncienAdieux",marque:"adieuxCourrier",doc:"Avant adieuxCourrier : pas de courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs)."},
+  {ancien:"nativeAncienDepartSuivi",marque:"departSuivi",doc:"Avant departSuivi : un joueur suivi qui quitte le circuit restait en ligne « Retraité », sans lettre (liste-suivi.cjs, 14/12/2026)."},
+  {ancien:"nativeAncienCourrierRepos",marque:"courrierRepos",doc:"Avant courrierRepos : courriers de repos d'un seul auteur et aucun avis écrit de Gabi (club-mail.cjs, 16/12/2026)."},
+  {ancien:"nativeAncienPointCrise",marque:"pointCrise",doc:"Avant pointCrise : ni point de crise de Gabi après trois défaites, ni débrief remplacé (club-mail.cjs, 16/12/2026)."},
+  {ancien:"nativeAncienRapportsAvantSaison",marque:"rapportsAvantSaison",doc:"Avant rapportsAvantSaison : missions et observations du recrutement n'avançaient pas avant la saison (avant-saison.cjs)."},
+  {ancien:"nativeAncienneRechercheFM",marque:"rechercheFM",doc:"Avant rechercheFM : l'ancienne recherche ciblée (une à la fois, joueurs trouvés observés ; recherche-ciblee.cjs)."},
+  {ancien:"nativeAncienDebuts",marque:"debutsJeune",doc:"Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs)."},
+  {ancien:"nativeAncienSouvenir",marque:"souvenirAnnee",doc:"Avant souvenirAnnee : aucun courrier « Il y a un an » (club-mail.cjs, 19/12/2026)."},
+  {ancien:"nativeAncienJuillet",marque:"juillet",doc:"Avant `juillet` : les mouvements annoncés « le 1er juillet » n'avaient lieu qu'à la bascule de saison (calendrier-mutations.cjs, 15/12/2026)."},
+  {ancien:"nativeAncienFinsJuillet",marque:"finsJuillet",doc:"Avant `finsJuillet` : fins de contrat et prêts du centre ou des clubs gérés attendaient la bascule (calendrier-mutations.cjs, 16/12/2026)."},
+  {ancien:"nativeAncienneDotationJuillet",marque:"dotationCloture",doc:"Avant `dotationCloture` : les prolongations du 1er juillet comptaient 2,5 M€ par club géré, pas ce que la clôture verse."},
+  {ancien:"nativeAncienSansRecuStaff",marque:"staffSansRecu",doc:"Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts réglés après elle, et la prévision comptait leur forfait de la semaine."},
+  {ancien:"nativeAncienPrevisionSemaineOuverte",marque:"previsionSemaineOuverte",doc:"Avant previsionSemaineOuverte : la prévision de la semaine ouverte comptait la paie ordinaire du moment, pas celle de la séance."}
+].map(Object.freeze));
+
+// Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
+function decoder(ctx, replay) {
+  for (const m of MARQUES) {
+    if (m.seulement) ctx[m.ancien] = replay.c === m.seulement && replay[m.marque] !== true;
+    else if (m.sauf) ctx[m.ancien] = replay[m.marque] !== true && replay.c !== m.sauf;
+    else ctx[m.ancien] = replay[m.marque] !== true;
+  }
+}
+
+// Après la commande rejouée : retire les drapeaux (le contexte repart propre).
+function remettre(ctx) {
+  for (const m of MARQUES) delete ctx[m.ancien];
+}
+
+module.exports = { MARQUES, decoder, remettre };
