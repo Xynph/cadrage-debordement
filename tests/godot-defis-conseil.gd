@@ -119,9 +119,12 @@ func run() -> void:
 			var nom := "%s-%dx%d" % [etat.replace(":", "-"), taille.x, taille.y]
 			await bureau()
 			print("DEFI ", nom, " defi=", app.find_child("OfficeDefi", true, false) != null)
-			check((app.find_child("OfficeDefi", true, false) != null) == (etat != "vide"), "%s : carte du défi présente sauf sans défi" % nom)
+			# À 720 p le classement garde toute la ligue : le bandeau s'efface (le défi reste au Club › Conseil, vérifié plus bas).
+			var petite := taille.y < 1000
+			check(petite or (app.find_child("OfficeDefi", true, false) != null) == (etat != "vide"), "%s : carte du défi présente sauf sans défi" % nom)
+			if etat == "vide": check(app.find_child("OfficeDefi", true, false) == null, "%s : aucune carte sans défi" % nom)
 			verifier(nom, app.body_scroll)
-			if etat.begins_with("en-cours:"):
+			if etat.begins_with("en-cours:") and not petite:
 				for k in 3:
 					var val := app.find_child("OfficeDefiValeur%d" % k, true, false) as Label
 					check(val != null and not val.text.is_empty(), "%s : tuile %d renseignée" % [nom, k])

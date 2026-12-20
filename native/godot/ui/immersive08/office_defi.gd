@@ -46,9 +46,10 @@ static func visible(model: Dictionary) -> bool:
 static func ligne_tenu_h() -> float:
 	return atteinte(maxf(48.0, lh(22) + 14.0))
 
-static func defi_h(model: Dictionary = {}) -> float:
+static func defi_h(model: Dictionary = {}, compact: bool = false) -> float:
 	var l := lignes(model)
 	var plein := 0.0 if l.is_empty() or l.tenu.is_empty() else ligne_tenu_h()
+	if compact: return atteinte(maxf(46.0, lh(22, 800) + 14.0)) + plein
 	return atteinte(maxf(76.0, lh(28, 800) + lh(19, 800) + 18.0)) + plein
 
 static func _pilule_etat(card: Control, droite: float, cy: float, etat: String) -> float:
@@ -68,7 +69,7 @@ static func _lien_conseil(card: Control, app: Control, droite: float, cy: float,
 	return droite - pw - 20.0
 
 ## Variantes A (pastilles-étapes) et B (tuiles chiffres) : carte sous la frise, à la place des « Premiers pas ».
-static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> void:
+static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary, compact: bool = false) -> void:
 	var d: Dictionary = l.actif
 	var r := Rect2(r0.position, Vector2(r0.size.x, r0.size.y - (0.0 if l.tenu.is_empty() else ligne_tenu_h())))
 	var decal_y := 0.0 if l.tenu.is_empty() else ligne_tenu_h()
@@ -87,6 +88,9 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 	var droite := w - 24.0
 	droite = _pilule_etat(card, droite, cy, etat)
 	droite = _lien_conseil(card, app, droite, cy, r.size.y)
+	if compact:
+		_compact(card, d, x, droite, cy, etat)
+		return
 	var libelle := "DÉFI DU CONSEIL · %s" % str(avance.get("texte", "")).to_upper()
 	var titre := str(d.get("titre", ""))
 	var h1 := lh(26)
@@ -113,6 +117,19 @@ static func bandeau(page: Control, app: Control, r0: Rect2, l: Dictionary) -> vo
 	var largeur_t := maxf(60.0, droite - x)
 	_t(card, x, haut + asc(19, 800), libelle, 19, Charte.CONFIANCE, 800, minf(lw(libelle, 19, 800), largeur_t) + 2.0).name = "OfficeDefiTitre"
 	_t(card, x, haut + h2 + 2.0 + asc(26), titre, 26, Charte.IVOIRE, 700, minf(lw(titre, 26), largeur_t) + 2.0).name = "OfficeDefiLibelle"
+
+## Petites fenêtres : une seule ligne (titre, objectif et valeur actuelle) pour que le classement garde toute la ligue.
+static func _compact(card: Control, d: Dictionary, x: float, droite: float, cy: float, etat: String) -> void:
+	var tuiles: Array = d.get("tuiles", []) if d.get("tuiles") is Array else []
+	var resume := ""
+	for k in range(mini(2, tuiles.size())):
+		var tu: Dictionary = tuiles[k]
+		resume += ("   " if k > 0 else "") + "%s %s" % [str(tu.get("l", "")).capitalize(), str(tu.get("v", ""))]
+	var rw := lw(resume, 22, 800) + 4.0
+	_t(card, droite - rw, cy - lh(22, 800) / 2.0 + asc(22, 800), resume, 22, Charte.IVOIRE, 800, rw)
+	droite -= rw + 24.0
+	var libelle := "DÉFI DU CONSEIL · %s" % str(d.get("titre", ""))
+	_t(card, x, cy - lh(22, 800) / 2.0 + asc(22, 800), libelle, 22, Charte.IVOIRE, 800, minf(lw(libelle, 22, 800), maxf(60.0, droite - x)) + 2.0).name = "OfficeDefiLibelle"
 
 ## Défi tenu, coché tout seul : coche verte, nom, état. Ligne fine au-dessus du nouveau défi.
 static func _ligne_tenue(card: Control, w: float, h: float, d: Dictionary) -> void:
