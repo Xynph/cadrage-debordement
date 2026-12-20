@@ -67,13 +67,25 @@ test('Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de m
   assert.ok(sound.peak_dbfs<=-1,sound.file+' : pas de saturation');
   total+=data.length;
  }
- assert.ok(total<3500000,'ajout léger : '+total+' octets');
- assert.deepEqual(manifest.sounds.filter(s=>s.loop).map(s=>s.file).sort(),['match/ambiance-stade-forte.ogg','music/bureau-ambiance.ogg','music/menu-theme.ogg']);
+ 
+ assert.deepEqual(manifest.sounds.filter(s=>s.loop).map(s=>s.file).sort(),['match/ambiance-stade-forte.ogg']);
+ for(const t of manifest.tracks){
+  const data=fs.readFileSync(path.join(dir,t.file));
+  assert.equal(data.toString('ascii',0,4),'OggS',t.file+' : OGG');
+  assert.equal(crypto.createHash('sha256').update(data).digest('hex'),t.sha256,t.file+' : empreinte');
+  total+=data.length;
+ }
+ assert.ok(manifest.tracks.length>=15,'liste de lecture : '+manifest.tracks.length+' pistes');
+ assert.equal(new Set(manifest.tracks.map(t=>t.title)).size,manifest.tracks.length,'titres distincts');
+ const playlist=fs.readFileSync(path.join(__dirname,'../native/godot/audio/music_playlist.gd'),'utf8');
+ for(const t of manifest.tracks)assert.ok(playlist.includes('"file": "'+t.file+'"')&&playlist.includes('"title": "'+t.title+'"'),t.file+' : dans la liste de lecture');
  const source=fs.readFileSync(path.join(__dirname,'../native/godot/audio/soundscape.gd'),'utf8');
+ assert.ok(!/valider|courrier/.test(source.match(/const JINGLES[^\n]*/)[0]),'pas de sons d\'interface valider/courrier');
  for(const sound of manifest.sounds)assert.ok(source.includes('"'+sound.file+'"'),sound.file+' : branché');
+ assert.ok(total<30e6,'musique raisonnable : '+total+' octets');
  // Musique : bus dédié, coupée par music_on / volume 0, silence en match, jingles et sons d'interface optionnels.
  assert.match(source,/\["Interface", "Stade", "Musique"\]/);
- assert.match(source,/if route in \["Match", "Préparation"\]:\r?\n\t\treturn ""/);
+ assert.match(source,/return not route in \["Match", "Préparation"\]/);
  assert.match(source,/_load_optional/);
  const prefs=fs.readFileSync(path.join(__dirname,'../native/godot/audio/sound_preferences.gd'),'utf8');
  assert.match(prefs,/"music_volume": 30, "music_on": true/);

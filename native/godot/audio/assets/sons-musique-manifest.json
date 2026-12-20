@@ -17,7 +17,7 @@
    "gain_db": 4.2,
    "peak_dbfs": -7.1,
    "bytes": 17059,
-   "sha256": "f7ee2536377106464213f1009324073e0fcfbb84dcf3e69a51debf23b38e91c3"
+   "sha256": "709a089e0ac9ca655609fd06900d6bb7693c834b127cc67b6a11e7b3d09acab6"
   },
   {
    "file": "match/foule-occasion.ogg",
@@ -32,7 +32,7 @@
    "gain_db": -5.3,
    "peak_dbfs": -11.8,
    "bytes": 50399,
-   "sha256": "4f1c934531b42c58935ab9dd31bcf6b24d5b3326b19674cf5ae654e717c7c0be"
+   "sha256": "df5937e1275a92679280ffb3ce41cb070df3540815e2f4e0268a06dd66e71d7f"
   },
   {
    "file": "match/foule-huees.ogg",
@@ -47,7 +47,7 @@
    "gain_db": 3.4,
    "peak_dbfs": -15.6,
    "bytes": 50321,
-   "sha256": "9e859afd6dac797450c0b4d3428986d06f3ac2609d78889a80084fbe511e5c70"
+   "sha256": "9a058ff8c4629351b0e4d380406dab2ea9539d798cada9d5ba47b42ea399ca26"
   },
   {
    "file": "match/foule-clameur-penalite.ogg",
@@ -62,7 +62,7 @@
    "gain_db": 4.1,
    "peak_dbfs": -13.0,
    "bytes": 63501,
-   "sha256": "d93349d01ee59578ff8fb9cf0f3a8943d71bb8073bd1ea5605ef62bf186f7085"
+   "sha256": "4bd3ccce4e834c3630ece80a56794403977ecb56ee7ad1720a8ad59e5bde0ff1"
   },
   {
    "file": "match/ambiance-stade-forte.ogg",
@@ -77,37 +77,7 @@
    "gain_db": -12.1,
    "peak_dbfs": -13.8,
    "bytes": 266883,
-   "sha256": "3802c097d0ab62a7368e142dced560e3f482ca64a67cc876225eb4f9f6dbc76b"
-  },
-  {
-   "file": "music/menu-theme.ogg",
-   "source": "menu-theme-v1.mp3",
-   "source_sha256": "e8462c1649fdf0226218e56f2f8995d31c5e7b7ffa25b50c3ec65512ed95eeec",
-   "loop": true,
-   "channels": 2,
-   "sample_rate": 44100,
-   "duration_seconds": 89.5,
-   "measure": "actif",
-   "target_dbfs": -21.0,
-   "gain_db": -5.3,
-   "peak_dbfs": -6.3,
-   "bytes": 1293256,
-   "sha256": "dfc7086b6442e1d4b12fbc43d953d48910ec81852afb501b1dcbea0a2b668157"
-  },
-  {
-   "file": "music/bureau-ambiance.ogg",
-   "source": "bureau-ambiance-v1.mp3",
-   "source_sha256": "af35f699cdd3daf9de9e7d363fc6b6f5482f14b6f9ab919258871a0380dc1b28",
-   "loop": true,
-   "channels": 2,
-   "sample_rate": 44100,
-   "duration_seconds": 64.5,
-   "measure": "actif",
-   "target_dbfs": -23.0,
-   "gain_db": -7.1,
-   "peak_dbfs": -8.3,
-   "bytes": 736848,
-   "sha256": "ec8ac697704facbf656056c66ff0e066c0b6de7ccd66f5d1caf57a5fd02f1abd"
+   "sha256": "0593018c537565614d48de4f90e98875b5ebfb3ef3abe75c5aa49f9aac5e082e"
   },
   {
    "file": "music/jingle-fin-saison.ogg",
@@ -122,7 +92,237 @@
    "gain_db": -1.1,
    "peak_dbfs": -2.6,
    "bytes": 208875,
-   "sha256": "ca3c6063d1108ac11811405eaf371eeada962712a77c802978293a61862576d6"
+   "sha256": "fc5c9b5de6324bf8f06c3ea0a7041e6a45da5117023e2e659a21b6059b020df0"
+  },
+  {
+   "file": "music/jingle-titre.ogg",
+   "source": "jingle-titre-v1.mp3",
+   "source_sha256": "8a1b034cea48f85786c45e01d7599e8aa5d30d3ca3f2bb35c7c9291e88b0bc10",
+   "loop": false,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_seconds": 13.6,
+   "measure": "actif",
+   "target_dbfs": -19.0,
+   "gain_db": -2.0,
+   "peak_dbfs": -2.8,
+   "bytes": 209085,
+   "sha256": "186e2cc614a3db88247143d2c3cf631b474e3119b82f07f0e6f54a80af873c47"
+  },
+  {
+   "file": "music/jingle-saison-ratee.ogg",
+   "source": "jingle-saison-ratee-v1.mp3",
+   "source_sha256": "b42a22a345fbf176057a6a4e8dd0b43c715d182e0dbf5c855c4db994d60e99c5",
+   "loop": false,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_seconds": 12.51,
+   "measure": "actif",
+   "target_dbfs": -19.0,
+   "gain_db": 0.4,
+   "peak_dbfs": -2.0,
+   "bytes": 153647,
+   "sha256": "5e9d04aa573882a28246cf8a4d0ecc991b5eae3d91c0b2137d8aea8ed177e323"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bureau-ambiance",
+   "title": "Le Bureau",
+   "file": "music/pistes/bureau-ambiance.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 650117,
+   "source": "bureau-ambiance-v1.mp3",
+   "source_sha256": "af35f699cdd3daf9de9e7d363fc6b6f5482f14b6f9ab919258871a0380dc1b28",
+   "sha256": "323a158b74b4c4a97a1de453a5941bf19d7a886a299af57106d128aeafadda35",
+   "voice_score": 0.0
+  },
+  {
+   "id": "menu-theme",
+   "title": "Ouverture",
+   "file": "music/pistes/menu-theme.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 867977,
+   "source": "menu-theme-v1.mp3",
+   "source_sha256": "e8462c1649fdf0226218e56f2f8995d31c5e7b7ffa25b50c3ec65512ed95eeec",
+   "sha256": "179b0642a77b7236e3d7dd60e7bae611c63cc71ce4f1b42626dae186bb7f2247",
+   "voice_score": 0.03
+  },
+  {
+   "id": "accordeon-campagne",
+   "title": "Jour de marché",
+   "file": "music/pistes/accordeon-campagne.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 841753,
+   "source": "piste-accordeon-campagne-v1.mp3",
+   "source_sha256": "e2aed20f560676b30a37ffae5b433e3f99291e68c0ca5df4cc9c112b3cce3382",
+   "sha256": "b72f85f38ac6d250e4a2e43cb4696d3b1a1e015a0da148fb86eba12b6a0709a9",
+   "voice_score": 0.0
+  },
+  {
+   "id": "ambient",
+   "title": "Brume",
+   "file": "music/pistes/ambient.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 822788,
+   "source": "piste-ambient-v1.mp3",
+   "source_sha256": "da8fc151fd686363def6309847fe88f25002be112a80e31168162efe2d994deb",
+   "sha256": "577dfe56257f356f4fccc0affecabf8d29b2111a7e0724bf352b6b221f76f560",
+   "voice_score": 0.0
+  },
+  {
+   "id": "boom-bap",
+   "title": "Trottoirs",
+   "file": "music/pistes/boom-bap.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 866857,
+   "source": "piste-boom-bap-v1.mp3",
+   "source_sha256": "daf86c84f9338b75fc2a46b16c4f526d90111d7d3c951a28c77949f9a22c091b",
+   "sha256": "3af831a9a3c18b67fae76770281215d3e15bc4bce8f1d4c1c4fbdf8b2198b6b3",
+   "voice_score": 0.0
+  },
+  {
+   "id": "bossa-nova",
+   "title": "Terrasse",
+   "file": "music/pistes/bossa-nova.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 939537,
+   "source": "piste-bossa-nova-v1.mp3",
+   "source_sha256": "c1d612485bae2449a5600543b143da95569b151144238144dc3af61146b98977",
+   "sha256": "14f007e007da04d0ed10fe875455b0968d05d060d618f1e006e1bb0f18666627",
+   "voice_score": 0.0
+  },
+  {
+   "id": "electronique",
+   "title": "Néon",
+   "file": "music/pistes/electronique.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 942612,
+   "source": "piste-electronique-v1.mp3",
+   "source_sha256": "88a07ddeb076ddbc90376b6cb74ead830b0dc46f9d41bb3fcc8d0ff423e34c19",
+   "sha256": "e671da3610b4ee74f1e07392acdb1aff1c76820b41526bac08fac86a71446db3",
+   "voice_score": 0.16
+  },
+  {
+   "id": "folk",
+   "title": "Chemin de terre",
+   "file": "music/pistes/folk.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 940537,
+   "source": "piste-folk-v1.mp3",
+   "source_sha256": "3fad330de06f06fb079bd6e84e781cbda876028cf19cafada20d94a50e79279a",
+   "sha256": "3b6ed7de2f5260568b63c99892cff37dce3191fffca0ceb0b46e24ffe564c0c4",
+   "voice_score": 0.0
+  },
+  {
+   "id": "funk-soul",
+   "title": "Samedi soir",
+   "file": "music/pistes/funk-soul.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 1013125,
+   "source": "piste-funk-soul-v1.mp3",
+   "source_sha256": "7ceede5100fa57b46dade1b59cc8e52285be2b7a84d4631dd496c56bbe8f0e8e",
+   "sha256": "2ed80904601d7fb81b9f9c3e5b28b2cd3711673f05a2492e1569919f6cc2e705",
+   "voice_score": 0.0
+  },
+  {
+   "id": "guitare-classique",
+   "title": "Cordes nylon",
+   "file": "music/pistes/guitare-classique.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 829554,
+   "source": "piste-guitare-classique-v1.mp3",
+   "source_sha256": "2d8bad9a87aead32362dc7d13ff55e3b4c1e5f8be6d49511c9b5075fd8b05610",
+   "sha256": "918bdd6be648119a0f4b7031ad821a9e0c5b9f07c381f7594bb990851488b798",
+   "voice_score": 0.06
+  },
+  {
+   "id": "indie-pop-rock",
+   "title": "Troisième mi-temps",
+   "file": "music/pistes/indie-pop-rock.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 986510,
+   "source": "piste-indie-pop-rock-v1.mp3",
+   "source_sha256": "2f7482decb963dd40ebcffd324b70bbd11af242a1ec81ade8691d8107737cecf",
+   "sha256": "cbf18c5bce0079e796d88bf2e9bc5e8d44188ec7377a14cfd0e952883186e421",
+   "voice_score": 0.0
+  },
+  {
+   "id": "lofi-jazz",
+   "title": "Veille tardive",
+   "file": "music/pistes/lofi-jazz.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 863135,
+   "source": "piste-lofi-jazz-v1.mp3",
+   "source_sha256": "98df481a4b0095464f769216d8b880e530df27f2f8268685c190edecef3a1ce2",
+   "sha256": "3ed73aefcc0cc2bd18c364f7e37c640b9a11d99f66a4aa847d13f01ab1b31edf",
+   "voice_score": 0.0
+  },
+  {
+   "id": "orchestre",
+   "title": "Grand soir",
+   "file": "music/pistes/orchestre.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 895567,
+   "source": "piste-orchestre-v1.mp3",
+   "source_sha256": "8c6a02f4ca8462b5786d7908b01fe4f191dac06171857cd0db577ea5224c9b27",
+   "sha256": "123642956ed33c0fe220ce249be538524852564cc3c9eadceadfcf0ee3247009",
+   "voice_score": 0.38
+  },
+  {
+   "id": "piano-solo",
+   "title": "Seul au piano",
+   "file": "music/pistes/piano-solo.ogg",
+   "duration_seconds": 118.0,
+   "bytes": 633955,
+   "source": "piste-piano-solo-v1.mp3",
+   "source_sha256": "558b3797c636c4175a1dfca7f34feebede7513154273a02b6b066423a8fc7b71",
+   "sha256": "3ef3dd0120484c64719689f48b268e7e66770d9cf1db2727638d979bf703c3b4",
+   "voice_score": 0.0
+  },
+  {
+   "id": "piano-violoncelle",
+   "title": "Les Vestiaires",
+   "file": "music/pistes/piano-violoncelle.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 837854,
+   "source": "piste-piano-violoncelle-v1.mp3",
+   "source_sha256": "c6102c84cb3d4c8f157032856bfca76ac7e114608692fc5dc3ecc5b1bb285550",
+   "sha256": "ff96c0b3d79d4062151c80af88c3242c9d79b4382eb17ba9cce36bcbbb0e54ba",
+   "voice_score": 0.0
+  },
+  {
+   "id": "post-rock",
+   "title": "Crépuscule",
+   "file": "music/pistes/post-rock.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 845352,
+   "source": "piste-post-rock-v1.mp3",
+   "source_sha256": "70ce016ec66c8e6ced333fa1add84ab86b40cee9c54e58d54e3d242de184d178",
+   "sha256": "2476830890e95fe3565d62f1281d389fb54b098a441b03ab957d7929db0ed0cc",
+   "voice_score": 0.05
+  },
+  {
+   "id": "quatuor-cordes",
+   "title": "Quatuor du soir",
+   "file": "music/pistes/quatuor-cordes.ogg",
+   "duration_seconds": 118.8,
+   "bytes": 847759,
+   "source": "piste-quatuor-cordes-v1.mp3",
+   "source_sha256": "3e4646e2ed96c35923f5ef1059cabd92066f2b1d30c98358f9bfad5833e2f99e",
+   "sha256": "c9c6f66ee58eb2d641ac37cedf56dedf29c4368997b314e3b2436b864caca6e7",
+   "voice_score": 0.08
+  },
+  {
+   "id": "synthwave",
+   "title": "Autoroute de nuit",
+   "file": "music/pistes/synthwave.ogg",
+   "duration_seconds": 120.0,
+   "bytes": 889501,
+   "source": "piste-synthwave-v1.mp3",
+   "source_sha256": "e915990ce0f6362cc780e5e8dfbb069e421988566e643c61e7dc8a569d74f7f0",
+   "sha256": "8185a8a665506ead9e1cd4941e894632d359fdb7f274e94e5e1653dde73d00f5",
+   "voice_score": 0.09
   }
  ]
 }

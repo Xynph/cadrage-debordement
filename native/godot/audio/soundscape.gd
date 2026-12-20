@@ -27,13 +27,10 @@ const BED_VARIANTS: Array[String] = ["match/ambiance-stade-1.ogg", "match/ambian
 const BED_FADE_S := 1.5
 ## Ambiance « forte » (boucle sans couture) : elle remplace la nappe accélérée sous la clameur qui suit l'intensité de la foule.
 const BED_STRONG := "match/ambiance-stade-forte.ogg"
-## Musique (bus Musique, réglage music_volume / music_on) : menu et bureau en boucle, jamais en match.
-## Un fichier absent ne joue rien : les jingles et sons d'interface livrés plus tard se branchent seuls.
-const MUSIC := {"menu": "music/menu-theme.ogg", "bureau": "music/bureau-ambiance.ogg"}
+## Musique (bus Musique, réglage music_volume / music_on) : liste de lecture partagée par les menus et le Bureau (audio/music_deck.gd),
+## jamais en match. Les jingles ne jouent que si leur fichier existe.
 const JINGLES := {"fin-saison": "music/jingle-fin-saison.ogg", "titre": "music/jingle-titre.ogg", "saison-ratee": "music/jingle-saison-ratee.ogg"}
-const UI_OPTIONAL := {"ui-valider": "ui/valider.ogg", "ui-courrier": "ui/courrier.ogg"}
-const MUSIC_FADE_OUT_S := 0.8
-const MUSIC_FADE_IN_S := 1.6
+const MusicDeck = preload("res://audio/music_deck.gd")
 ## Bruits de match hors foule (bus Stade) : gain relatif, anti-rebond en temps de jeu (ms), écarts aléatoires
 ## de hauteur et de volume (± part) pour que deux plaquages ne sonnent jamais à l'identique.
 ## Les fichiers sont calés à -16 dBFS de crête (fenêtre de 50 ms) ; la nappe est à -39 dBFS (RMS actif).
@@ -275,6 +272,8 @@ func _preference_error(message: String) -> void:
 
 func load_profile(directory: String) -> bool:
 	_profile_ready = preferences.load_profile(directory)
+	if _deck != null:
+		_deck.set_directory(directory)
 	apply_preferences()
 	return _profile_ready
 
@@ -360,17 +359,8 @@ func play_interface() -> bool:
 func notify_error() -> bool:
 	return _play_ui("ui-error")
 
-## Sons d'interface livrés à part (validation d'une décision, courrier) : rien ne joue si le fichier manque.
-func play_validation() -> bool:
-	return _play_ui("ui-valider")
-
-func play_mail() -> bool:
-	return _play_ui("ui-courrier")
-
 func _play_ui(id: String) -> bool:
 	if not _registered or not _profile_ready or preferences.get_value("interface_volume") == 0:
-		return false
-	if not _streams.has(id) and not _music_streams.has(id):
 		return false
 	var now := Time.get_ticks_msec()
 	if id == "ui-error":
@@ -382,7 +372,7 @@ func _play_ui(id: String) -> bool:
 			return false
 		_last_ui_ms = now
 	_ui.stop()
-	_ui.stream = _streams[id] if _streams.has(id) else _music_streams[id]
+	_ui.stream = _streams[id]
 	_ui.play()
 	cue_played.emit(id)
 	return true
@@ -392,7 +382,7 @@ func set_voice_active(value: bool) -> void:
 	_voice_active = value
 
 func refresh_visibility(route: String, live_visible: bool) -> void:
-	_music_want = music_for_route(route)
+	_music_route_ok = music_route_ok(route)
 	_shown = route == "Match" and live_visible
 	_active = _shown and (_live_active or _presenting)
 
@@ -763,25 +753,29 @@ func _play_reaction(id: String, mood: String = "joie", live_only: bool = true) -
 	cue_played.emit(id)
 	return true
 
-## ---- Musique (menu, bureau) et jingles : bus Musique, jamais en match ----
-var _music: AudioStreamPlayer
+## ---- Musique : liste de lecture partagée (menus, Bureau) et jingles, bus Musique, jamais en match ----
+var _deck: Node
 var _jingle: AudioStreamPlayer
 var _music_streams: Dictionary = {}
-var _music_id := ""
-var _music_want := ""
-var _music_gain := 0.0
-var music_route_id := ""
+var _music_route_ok := true
 
 signal music_changed(id: String)
 
 func _setup_music() -> void:
-	_music = _player("Music", "Musique")
+	_deck = MusicDeck.new()
+	_deck.name = "MusicDeck"
+	add_child(_deck)
+	_deck.setup("Musique")
+	_deck.track_changed.connect(func(id: String, _title: String): music_changed.emit(id))
 	_jingle = _player("Jingle", "Musique")
-	for table: Dictionary in [MUSIC, JINGLES, UI_OPTIONAL]:
-		for id in table:
-			var stream := _load_optional(str(table[id]))
-			if stream != null:
-				_music_streams[id] = _looped(stream, MUSIC.has(id)) if MUSIC.has(id) else stream
+	for id in JINGLES:
+		var stream := _load_optional(str(JINGLES[id]))
+		if stream != null:
+			_music_streams[id] = stream
+
+## Lecteur de musique (pour l'interface) : piste, pause, suivant, précédent, pistes écartées.
+func music() -> Node:
+	return _deck
 
 ## Fichier livré ou non : absent, rien ne joue (aucune erreur).
 func _load_optional(file: String) -> AudioStream:
@@ -793,58 +787,35 @@ func _load_optional(file: String) -> AudioStream:
 func _music_allowed() -> bool:
 	return _registered and _profile_ready and preferences.get_value("music_volume") > 0 and preferences.get_flag("music_on")
 
-## Musique voulue selon l'écran : menu à l'accueil, bureau à la Réception et au Bureau, silence en match,
-## l'écran précédent continue ailleurs.
-func music_for_route(route: String) -> String:
-	if route in ["Accueil", "Création"]:
-		return "menu"
-	if route in ["Réception", "Bureau"]:
-		return "bureau"
-	if route in ["Match", "Préparation"]:
-		return ""
-	return _music_want
+## La musique accompagne tous les écrans sauf le match et son avant-match.
+func music_route_ok(route: String) -> bool:
+	return not route in ["Match", "Préparation"]
 
 func _stop_music() -> void:
-	if _music != null and is_instance_valid(_music):
-		_music.stop()
+	if _deck != null and is_instance_valid(_deck):
+		_deck.enabled = false
 	if _jingle != null and is_instance_valid(_jingle):
 		_jingle.stop()
-	_music_gain = 0.0
-	_music_id = ""
 
-## Jingle ponctuel (fin de saison, titre…) : coupe la musique en cours le temps du jingle, jamais en match.
+## Jingle ponctuel (fin de saison, titre…) : la liste de lecture se met en pause le temps du jingle, jamais en match.
 func play_jingle(id: String) -> bool:
 	if not _music_allowed() or _shown or not _music_streams.has(id) or not JINGLES.has(id):
 		return false
-	_music_gain = 0.0
-	_music.stop()
-	_music_id = ""
 	_jingle.stream = _music_streams[id]
 	_jingle.volume_db = linear_to_db(0.55 if _voice_active else 1.0)
 	_jingle.play()
 	music_changed.emit("jingle:" + id)
 	return true
 
-func _update_music(delta: float) -> void:
-	var want := _music_want if _music_allowed() and not _shown and not _jingle.playing else ""
-	if want != "" and not _music_streams.has(want):
-		want = ""
-	if want != _music_id:
-		_music_gain = move_toward(_music_gain, 0.0, delta / MUSIC_FADE_OUT_S)
-		if _music_gain <= 0.0:
-			_music.stop()
-			_music_id = want
-			if want != "":
-				_music.stream = _music_streams[want]
-				_music.play()
-				music_changed.emit(want)
-	else:
-		_music_gain = move_toward(_music_gain, 0.4 if _voice_active else 1.0, delta / MUSIC_FADE_IN_S) if want != "" else 0.0
-	_music.volume_db = linear_to_db(_music_gain) if _music_gain > 0.0 else -80.0
+func _update_music(_delta: float) -> void:
+	_deck.enabled = _music_allowed()
+	_deck.allowed = _music_route_ok and not _shown
+	_deck.voice = _voice_active
+	_deck.jingle = _jingle.playing
 
 ## Tous les lecteurs du gestionnaire (tests : suivre la libération des lectures en cours).
 func players() -> Array:
-	return [_ui, _bed, _reaction, _reaction_out, _whistle, _murmur, _clameur, _sifflet, _music, _jingle] + _impacts
+	return [_ui, _bed, _reaction, _reaction_out, _whistle, _murmur, _clameur, _sifflet, _jingle] + _deck.players() + _impacts
 
 func dispose() -> void:
 	if not _registered:
@@ -862,6 +833,8 @@ func dispose() -> void:
 			node.queue_free()
 	_streams.clear()
 	_music_streams.clear()
+	if _deck != null and is_instance_valid(_deck):
+		_deck.shutdown()
 	_bed_takes.clear()
 	if preferences.changed.is_connected(apply_preferences):
 		preferences.changed.disconnect(apply_preferences)

@@ -1,24 +1,49 @@
 # Sons de match et musique ElevenLabs — 20/12/2026
 
-Source : ElevenLabs (génération audio et musique), offre Starter, usage commercial autorisé, générés le 20/12/2026. Une prise retenue par Léo pour chacun. Aucun identifiant de compte ni clé dans ce dépôt. Les MP3 d'origine restent hors dépôt ; `scripts/prepare-sons-musique.py` les convertit (OGG Vorbis 44,1 kHz, silence de tête retiré, niveau fixé, boucles fondues à puissance constante au point le plus calme près de 90 s pour le menu, 60 s pour le bureau, 22 s pour la tribune) et écrit `native/godot/audio/assets/sons-musique-manifest.json` (SHA-256, niveaux, durées).
-Les invites ci-dessous sont celles de la liste remise au générateur.
+Source : ElevenLabs (génération de sons et de musique), offre Starter, usage commercial autorisé, générés le 20/12/2026, une prise retenue par fichier. Aucun identifiant de compte ni clé dans ce dépôt. Les MP3 d'origine restent hors dépôt ; `scripts/prepare-sons-musique.py` les convertit (OGG Vorbis 44,1 kHz, niveau fixé) et écrit `native/godot/audio/assets/sons-musique-manifest.json` (SHA-256, niveaux, durées) et `native/godot/audio/music_playlist.gd` (liste de lecture). Aucune de ces musiques ni de ces sons n'a été écoutée avant intégration.
 
-| Fichier (audio/assets/) | Moment | Durée | Canaux | Taille | Source | Invite |
-| --- | --- | --- | --- | --- | --- | --- |
-| `match/sifflet-coup-denvoi.ogg` | coup d'envoi (remplace le sifflet court à cet instant) | 1.42 s | 1 | 16 Ko | `sifflet-coup-denvoi-v1.mp3` | Referee whistle, one clear medium blast to start a match, outdoor stadium, short |
-| `match/foule-occasion.ogg` | occasion manquée du domicile (tir manqué) | 3.52 s | 2 | 49 Ko | `foule-occasion-v1.mp3` | Stadium crowd collective gasp rising then deflating sigh, tense near miss, outdoor, no words |
-| `match/foule-huees.ogg` | carton contre le domicile | 3.5 s | 2 | 49 Ko | `foule-huees-v1.mp3` | Stadium crowd mild booing and disapproving groan, outdoor, no words, no individual voices |
-| `match/foule-clameur-penalite.ogg` | but ou transformation réussie du domicile | 4.5 s | 2 | 62 Ko | `foule-clameur-penalite-v1.mp3` | Stadium crowd rising cheer and applause after a successful kick, outdoor, medium intensity, no words |
-| `match/ambiance-stade-forte.ogg` | sous la clameur qui suit l'intensité de la foule (boucle) | 19.25 s · boucle | 2 | 260 Ko | `ambiance-stade-forte-v1.mp3` | Large rugby stadium crowd, loud sustained roar and chanting murmur, tense and excited, wide stereo, constant texture with no distinct voices, no music, seamless loop |
-| `music/menu-theme.ogg` | Accueil et création (boucle, bus Musique) | 89.5 s · boucle | 2 | 1262 Ko | `menu-theme-v1.mp3` | Instrumental, cinematic sports theme, warm and determined, mid tempo around 90 BPM, strings, soft brass, light percussion, building gently, no vocals, seamless loop |
-| `music/bureau-ambiance.ogg` | Réception et Bureau (boucle, bus Musique) | 64.5 s · boucle | 2 | 719 Ko | `bureau-ambiance-v1.mp3` | Instrumental, calm focused office ambience, soft piano and warm pads, slow tempo around 70 BPM, subtle and unobtrusive, no vocals, no drums, seamless loop |
-| `music/jingle-fin-saison.ogg` | ouverture du récapitulatif de saison (une fois) | 13.77 s | 2 | 203 Ko | `jingle-fin-saison-v1.mp3` | Instrumental short fanfare jingle, triumphant yet reflective, brass and strings, ends on a resolved chord, no vocals |
+## Sons de match et jingles
+| Fichier (audio/assets/) | Moment | Durée | Taille | Source | Invite |
+| --- | --- | --- | --- | --- | --- |
+| `match/sifflet-coup-denvoi.ogg` | coup d'envoi | 1.42 s | 16 Ko | `sifflet-coup-denvoi-v1.mp3` | Referee whistle, one clear medium blast to start a match, outdoor stadium, short |
+| `match/foule-occasion.ogg` | occasion manquée du domicile | 3.52 s | 49 Ko | `foule-occasion-v1.mp3` | Stadium crowd collective gasp rising then deflating sigh, tense near miss, outdoor, no words |
+| `match/foule-huees.ogg` | carton contre le domicile | 3.5 s | 49 Ko | `foule-huees-v1.mp3` | Stadium crowd mild booing and disapproving groan, outdoor, no words, no individual voices |
+| `match/foule-clameur-penalite.ogg` | but ou transformation réussie du domicile | 4.5 s | 62 Ko | `foule-clameur-penalite-v1.mp3` | Stadium crowd rising cheer and applause after a successful kick, outdoor, medium intensity, no words |
+| `match/ambiance-stade-forte.ogg` | sous la clameur qui suit l'intensité de la foule (boucle) | 19.25 s | 260 Ko | `ambiance-stade-forte-v1.mp3` | Large rugby stadium crowd, loud sustained roar and chanting murmur, tense and excited, wide stereo, constant texture with no distinct voices, no music, seamless loop |
+| `music/jingle-fin-saison.ogg` | ouverture du récapitulatif de saison | 13.77 s | 203 Ko | `jingle-fin-saison-v1.mp3` | Instrumental short fanfare jingle, triumphant yet reflective, brass and strings, ends on a resolved chord, no vocals |
+| `music/jingle-titre.ogg` | titre gagné (branchement à venir) | 13.6 s | 204 Ko | `jingle-titre-v1.mp3` | Instrumental celebratory fanfare, bright brass and timpani, powerful and short, ends cleanly, no vocals |
+| `music/jingle-saison-ratee.ogg` | saison ratée (branchement à venir) | 12.51 s | 150 Ko | `jingle-saison-ratee-v1.mp3` | Instrumental short somber jingle, soft strings and low piano, hopeful undertone, ends gently, no vocals |
 
-Total ajouté : 2624 Ko.
+## Liste de lecture partagée (menus et Bureau) : 18 pistes
+Pistes coupées à 120 s (fondu de 3 s), stéréo, OGG qualité 0 pour le poids. Invites d'origine : famille de style seulement (piano et cordes, douce électronique, acoustique chaleureux, orchestral, jazz et groove), tenues par le directeur ; le détail est dans la conversation de génération, pas dans le dépôt. Indice de voix : mesure automatique (bande 300-3400 Hz avec enveloppe de 3 à 8 Hz), **heuristique, pas une écoute** : sert à choisir quoi écouter d'abord ; un indice bas ne prouve rien.
+
+| Titre | Fichier | Durée | Taille | Source | Indice de voix |
+| --- | --- | --- | --- | --- | --- |
+| Le Bureau | `music/pistes/bureau-ambiance.ogg` | 120 s | 634 Ko | `bureau-ambiance-v1.mp3` | 0.0 |
+| Ouverture | `music/pistes/menu-theme.ogg` | 120 s | 847 Ko | `menu-theme-v1.mp3` | 0.03 |
+| Jour de marché | `music/pistes/accordeon-campagne.ogg` | 120 s | 822 Ko | `piste-accordeon-campagne-v1.mp3` | 0.0 |
+| Brume | `music/pistes/ambient.ogg` | 120 s | 803 Ko | `piste-ambient-v1.mp3` | 0.0 |
+| Trottoirs | `music/pistes/boom-bap.ogg` | 120 s | 846 Ko | `piste-boom-bap-v1.mp3` | 0.0 |
+| Terrasse | `music/pistes/bossa-nova.ogg` | 120 s | 917 Ko | `piste-bossa-nova-v1.mp3` | 0.0 |
+| Néon | `music/pistes/electronique.ogg` | 120 s | 920 Ko | `piste-electronique-v1.mp3` | 0.16 |
+| Chemin de terre | `music/pistes/folk.ogg` | 120 s | 918 Ko | `piste-folk-v1.mp3` | 0.0 |
+| Samedi soir | `music/pistes/funk-soul.ogg` | 120 s | 989 Ko | `piste-funk-soul-v1.mp3` | 0.0 |
+| Cordes nylon | `music/pistes/guitare-classique.ogg` | 120 s | 810 Ko | `piste-guitare-classique-v1.mp3` | 0.06 |
+| Troisième mi-temps | `music/pistes/indie-pop-rock.ogg` | 120 s | 963 Ko | `piste-indie-pop-rock-v1.mp3` | 0.0 |
+| Veille tardive | `music/pistes/lofi-jazz.ogg` | 120 s | 842 Ko | `piste-lofi-jazz-v1.mp3` | 0.0 |
+| Grand soir | `music/pistes/orchestre.ogg` | 120 s | 874 Ko | `piste-orchestre-v1.mp3` | 0.38 |
+| Seul au piano | `music/pistes/piano-solo.ogg` | 118 s | 619 Ko | `piste-piano-solo-v1.mp3` | 0.0 |
+| Les Vestiaires | `music/pistes/piano-violoncelle.ogg` | 120 s | 818 Ko | `piste-piano-violoncelle-v1.mp3` | 0.0 |
+| Crépuscule | `music/pistes/post-rock.ogg` | 120 s | 825 Ko | `piste-post-rock-v1.mp3` | 0.05 |
+| Quatuor du soir | `music/pistes/quatuor-cordes.ogg` | 119 s | 827 Ko | `piste-quatuor-cordes-v1.mp3` | 0.08 |
+| Autoroute de nuit | `music/pistes/synthwave.ogg` | 120 s | 868 Ko | `piste-synthwave-v1.mp3` | 0.09 |
+
+Total musique et sons : 16.5 Mo.
 
 ## Branchement
-- Bus `Musique` (enfant de Master) géré par `audio/soundscape.gd`, comme `Interface` et `Stade`. Réglages `sound.json` : `music_volume` (0 à 100, défaut 30) et `music_on` (défaut oui), champs optionnels (un ancien fichier reste lisible). Curseur et case « Musique » dans Réglages (écran, fenêtre et réglages de match).
-- Menu à l'Accueil et à la création, bureau à la Réception et au Bureau, silence en Match et en Préparation, l'écran précédent continue ailleurs. Jamais de musique en match. Fondu de 0,8 s à la sortie, 1,6 s à l'entrée, atténuée pendant la voix de Gabi. Volume 0 ou case décochée : aucun lecteur ne joue.
-- Jingle de fin de saison à l'ouverture du récapitulatif.
-- Prévus sans fichier (rien ne joue s'ils manquent) : `music/jingle-titre.ogg`, `music/jingle-saison-ratee.ogg`, `ui/valider.ogg`, `ui/courrier.ogg`.
+- `audio/music_deck.gd` (lecteur, aucun visuel) : ordre aléatoire sans répéter la même piste deux fois de suite (une file mélangée par passage), fondu enchaîné de 1,5 s, pause, suivant, précédent. Même liste pour tous les écrans sauf Match et Préparation, jamais de musique en match. Voix de Gabi : musique coupée en fondu (sans reprise au début). Case ou volume Musique à 0 : fondu puis pause.
+- Pistes écartées : `deck.exclude(id)` / `include(id)`, gardées dans `musique-ecartees.json` du dossier du profil.
+- Bus `Musique` géré par `audio/soundscape.gd`. Réglages `sound.json` : `music_volume` (défaut 30) et `music_on` (défaut oui), champs optionnels. Curseur et case « Musique » dans l'écran Réglages, la fenêtre Paramètres et les réglages de match.
+- Jingle de fin de saison à l'ouverture du récapitulatif ; jingles de titre et de saison ratée présents, branchement à faire.
+- Le lecteur visible (titre, pause, suivant, volume) n'est pas dans cette PR : propositions d'emplacement à valider d'abord.
 - Le pilote audio muet et le masquage des réglages de son (08/12/2026) sont retirés du projet.

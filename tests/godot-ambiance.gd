@@ -234,23 +234,83 @@ func run() -> void:
 	check(not AudioServer.is_bus_mute(music_bus) or not audio._music_allowed(), "Bus Musique : volume 30 % par défaut")
 	check(audio.preferences.set_value("music_volume", 45) and audio.preferences.set_value("music_on", true), "Réglages de musique modifiables")
 	check(audio.preferences.set_value("stadium_volume", 25) and not FileAccess.get_file_as_string(directory.path_join("sound.json")).contains("music_in_match"), "Réécriture : champ abandonné non réécrit")
-	# Musique : menu et bureau en boucle, silence en match, coupée par la case ou le volume 0.
-	check(audio.music_for_route("Accueil") == "menu" and audio.music_for_route("Bureau") == "bureau" and audio.music_for_route("Réception") == "bureau", "Musique : menu à l'accueil, bureau au Bureau")
-	check(audio.music_for_route("Match") == "" and audio.music_for_route("Préparation") == "", "Musique : jamais en match")
-	check(audio._music_streams.has("menu") and audio._music_streams.has("bureau") and audio._music_streams["menu"].loop and audio._music_streams["bureau"].loop, "Musique : menu et bureau chargés en boucle")
+	# Musique : une seule liste de lecture pour les menus et le Bureau, jamais en match, coupée par la case ou le volume 0.
+	var deck = audio.music()
+	check(deck.tracks().size() >= 15, "Liste de lecture : %d pistes" % deck.tracks().size())
+	check(audio.music_route_ok("Accueil") and audio.music_route_ok("Bureau") and audio.music_route_ok("Effectif") and not audio.music_route_ok("Match") and not audio.music_route_ok("Préparation"), "Musique : tous les écrans sauf le match")
+	var titles := {}
+	for t: Dictionary in deck.tracks():
+		titles[t.title] = true
+	check(titles.size() == deck.tracks().size(), "Titres de pistes tous différents")
 	check(audio._music_streams.has("fin-saison") and not audio._music_streams["fin-saison"].loop, "Jingle de fin de saison chargé, sans boucle")
-	check(not audio._music_streams.has("titre") and not audio.play_jingle("titre") and not audio.play_validation() and not audio.play_mail(), "Fichiers non livrés : rien ne joue, aucune erreur")
+	check(audio._music_streams.has("titre") and audio._music_streams.has("saison-ratee"), "Jingles de titre et de saison ratée chargés")
+	check(not audio.play_jingle("inconnu"), "Jingle inconnu : rien ne joue")
+	# Ordre : aucun doublon consécutif sur trois passages de la liste, chaque piste une fois par passage.
+	deck.set_directory(directory)
+	var seen: Array[String] = []
+	deck.track_changed.connect(func(id: String, _title: String): seen.append(id))
+	deck.shuffle = true
+	for _i in deck.tracks().size() * 3:
+		deck.next()
+	var repeats := 0
+	for k in range(1, seen.size()):
+		if seen[k] == seen[k - 1]: repeats += 1
+	check(repeats == 0 and seen.size() == deck.tracks().size() * 3, "Aléatoire : jamais la même piste deux fois de suite (%d rejeux)" % repeats)
+	var first_pass := seen.slice(0, deck.tracks().size())
+	var distinct := {}
+	for id in first_pass: distinct[id] = true
+	check(distinct.size() == deck.tracks().size(), "Aléatoire : chaque piste une fois par passage")
+	# Lecture dans le Bureau, fondu, pause, précédent.
 	audio.refresh_visibility("Bureau", false)
-	audio._update_music(0.016)
-	for _i in 200: audio._update_music(0.016)
-	check(audio._music_id == "bureau" and audio._music.playing, "Musique du bureau lancée")
+	for _i in 200:
+		audio._update_music(0.016)
+		deck._process(0.016)
+	check(deck._current != "" and deck._players[deck._cur].playing and deck._master > 0.99, "Musique lancée au Bureau")
+	var avant: String = deck._current
+	deck.next()
+	check(deck._current != avant and deck._players[1 - deck._cur].playing, "Piste suivante : l'ancienne continue le temps du fondu")
+	for _i in 120:
+		deck._process(0.016)
+	check(not deck._players[1 - deck._cur].playing, "Fondu de 1,5 s terminé : ancienne piste arrêtée")
+	deck.previous()
+	check(deck._current == avant, "Piste précédente rejouée")
+	deck.toggle_pause()
+	for _i in 120:
+		audio._update_music(0.016)
+		deck._process(0.016)
+	check(deck._master <= 0.0 and deck._players[deck._cur].stream_paused, "Pause : fondu puis lecture suspendue")
+	deck.toggle_pause()
+	for _i in 200:
+		audio._update_music(0.016)
+		deck._process(0.016)
+	check(deck._master > 0.99 and not deck._players[deck._cur].stream_paused, "Reprise de la lecture au même endroit")
 	audio.refresh_visibility("Match", true)
-	for _i in 100: audio._update_music(0.016)
-	check(not audio._music.playing, "Musique coupée à l'ouverture du match")
+	for _i in 200:
+		audio._update_music(0.016)
+		deck._process(0.016)
+	check(deck._master <= 0.0 and deck._players[deck._cur].stream_paused, "Musique coupée à l'ouverture du match")
 	audio.refresh_visibility("Bureau", false)
+	audio.set_voice_active(true)
+	for _i in 200:
+		audio._update_music(0.016)
+		deck._process(0.016)
+	check(deck._master <= 0.0 and not deck._players[deck._cur].stream_paused, "Voix de Gabi : musique coupée en fondu, sans reprise au début")
+	audio.set_voice_active(false)
+	# Pistes écartées : gardées dans le profil, sautées ensuite.
+	var ecartee: String = deck._current
+	check(deck.exclude(ecartee) and deck._current != ecartee and ecartee in deck.excluded(), "Piste écartée : la suivante démarre")
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join("musique-ecartees.json")))
+	check(saved is Dictionary and ecartee in saved.ecartees, "Pistes écartées enregistrées dans le profil")
+	seen.clear()
+	for _i in deck.tracks().size() * 2:
+		deck.next()
+	check(not ecartee in seen, "Piste écartée : plus jamais jouée")
+	check(deck.include(ecartee) and not ecartee in deck.excluded(), "Piste remise dans la liste")
 	audio.preferences.set_value("music_on", false)
-	for _i in 200: audio._update_music(0.016)
-	check(not audio._music.playing and AudioServer.is_bus_mute(music_bus), "Case Musique décochée : rien ne joue, bus coupé")
+	for _i in 200:
+		audio._update_music(0.016)
+		deck._process(0.016)
+	check(not deck.enabled and deck._master <= 0.0 and AudioServer.is_bus_mute(music_bus), "Case Musique décochée : rien ne joue, bus coupé")
 	check(not audio.play_jingle("fin-saison"), "Case décochée : pas de jingle")
 	audio.preferences.set_value("music_on", true)
 	audio.preferences.set_value("music_volume", 30)

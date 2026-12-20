@@ -20,11 +20,25 @@ SONS = {
     'match/foule-huees.ogg': ('foule-huees-v1.mp3', 2, None, 'actif', -31.0, 0, 3.5),
     'match/foule-clameur-penalite.ogg': ('foule-clameur-penalite-v1.mp3', 2, None, 'actif', -30.0, 0, 4.5),
     'match/ambiance-stade-forte.ogg': ('ambiance-stade-forte-v1.mp3', 2, 22.0, 'actif', -33.0, 2.0, 0),
-    'music/menu-theme.ogg': ('menu-theme-v1.mp3', 2, 90.0, 'actif', -21.0, 3.0, 0),
-    'music/bureau-ambiance.ogg': ('bureau-ambiance-v1.mp3', 2, 60.0, 'actif', -23.0, 3.0, 0),
     'music/jingle-fin-saison.ogg': ('jingle-fin-saison-v1.mp3', 2, None, 'actif', -19.0, 0, 0),
+    'music/jingle-titre.ogg': ('jingle-titre-v1.mp3', 2, None, 'actif', -19.0, 0, 0),
+    'music/jingle-saison-ratee.ogg': ('jingle-saison-ratee-v1.mp3', 2, None, 'actif', -19.0, 0, 0),
 }
 PEAK_MAX = 10 ** (-1.0 / 20)
+# Liste de lecture partagée (menus et Bureau) : toute piste « piste-*.mp3 » du dossier de livraison, plus les deux
+# premières (menu-theme, bureau-ambiance). Titres courts en français, sans nom de personne ; une piste inconnue prend
+# son nom de fichier en majuscule initiale. Pistes coupées à TRACK_MAX_S (fondu de 3 s), OGG qualité TRACK_Q (poids).
+TITRES = {
+    'menu-theme': 'Ouverture', 'bureau-ambiance': 'Le Bureau', 'accordeon-campagne': 'Jour de marché',
+    'ambient': 'Brume', 'boom-bap': 'Trottoirs', 'bossa-nova': 'Terrasse', 'electronique': 'Néon',
+    'folk': 'Chemin de terre', 'funk-soul': 'Samedi soir', 'guitare-classique': 'Cordes nylon',
+    'indie-pop-rock': 'Troisième mi-temps', 'lofi-jazz': 'Veille tardive', 'orchestre': 'Grand soir',
+    'piano-solo': 'Seul au piano', 'piano-violoncelle': 'Les Vestiaires', 'post-rock': 'Crépuscule',
+    'quatuor-cordes': 'Quatuor du soir', 'synthwave': 'Autoroute de nuit',
+}
+TRACK_MAX_S = 120.0
+TRACK_Q = '0'
+TRACK_LEVEL = -21.0
 
 
 def decode(ffmpeg, path, ch):
@@ -90,6 +104,39 @@ def make_loop(x, target, fade):
     return out
 
 
+def voix_score(x):
+    """Indice de voix chantée ou parlée (0 à 1, heuristique, PAS une écoute) : part des trames de 32 ms dont l'énergie
+    est surtout dans 300-3400 Hz avec une enveloppe qui bat à 3-8 Hz (rythme des syllabes) sur au moins 3 s. Sert à
+    signaler les pistes à écouter d'abord ; un score bas ne prouve pas l'absence de voix."""
+    m = x.mean(axis=1)
+    n = 1024
+    frames = len(m) // n
+    if frames < 200:
+        return 0.0
+    w = np.hanning(n)
+    spec = np.abs(np.fft.rfft(m[:frames * n].reshape(frames, n) * w, axis=1)) ** 2
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    band = spec[:, (f >= 300) & (f <= 3400)].sum(axis=1)
+    total = spec.sum(axis=1) + 1e-12
+    ratio = band / total
+    env = np.sqrt(band + 1e-12)
+    win = int(3.0 * RATE / n)
+    hits = 0
+    count = 0
+    for i in range(0, frames - win, win // 2):
+        e = env[i:i + win]
+        e = e - e.mean()
+        if e.std() < 1e-9:
+            continue
+        sp = np.abs(np.fft.rfft(e * np.hanning(len(e)))) ** 2
+        fr = np.fft.rfftfreq(len(e), n / RATE)
+        mod = sp[(fr >= 3) & (fr <= 8)].sum() / (sp[(fr >= 0.3) & (fr <= 20)].sum() + 1e-12)
+        count += 1
+        if ratio[i:i + win].mean() > 0.55 and mod > 0.35:
+            hits += 1
+    return round(hits / max(1, count), 2)
+
+
 def main():
     src, ffmpeg = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
     if ffmpeg is None:
@@ -124,6 +171,47 @@ def main():
             'peak_dbfs': round(db(float(np.abs(x).max())), 1), 'bytes': len(data),
             'sha256': hashlib.sha256(data).hexdigest()})
         print(out_name, round(len(x) / RATE, 2), 's', len(data), 'o')
+    tracks = []
+    sources = {}
+    for name in sorted(os.listdir(src)):
+        base = name[:-4] if name.endswith('.mp3') else None
+        if base is None:
+            continue
+        if base.endswith('-v1'):
+            base = base[:-3]
+        if base in ('menu-theme', 'bureau-ambiance') or base.startswith('piste-'):
+            sources[base] = name
+    for base, name in sorted(sources.items()):
+        slug = base[6:] if base.startswith('piste-') else base
+        x = trim_head(decode(ffmpeg, os.path.join(src, name), 2))
+        if len(x) > TRACK_MAX_S * RATE:
+            x = x[:int(TRACK_MAX_S * RATE)]
+        x = fade_out(x, 3.0)
+        gain = TRACK_LEVEL - db(level(x, 'actif'))
+        x = x * 10 ** (gain / 20)
+        peak = np.abs(x).max()
+        if peak > PEAK_MAX:
+            x *= PEAK_MAX / peak
+        out_name = 'music/pistes/' + slug + '.ogg'
+        dest = os.path.join(BASE, out_name)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        subprocess.run([ffmpeg, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '2', '-i', '-',
+                        '-c:a', 'libvorbis', '-q:a', TRACK_Q, dest], input=x.astype('<f4').tobytes(), check=True)
+        data = open(dest, 'rb').read()
+        titre = TITRES.get(slug, slug.replace('-', ' ').capitalize())
+        score = voix_score(x)
+        tracks.append({'id': slug, 'title': titre, 'file': out_name, 'duration_seconds': round(len(x) / RATE, 1), 'bytes': len(data),
+                       'source': name, 'source_sha256': hashlib.sha256(open(os.path.join(src, name), 'rb').read()).hexdigest(),
+                       'sha256': hashlib.sha256(data).hexdigest(), 'voice_score': score})
+        print(out_name, titre, round(len(x) / RATE, 1), 's', len(data), 'o', 'voix', score)
+    manifest['tracks'] = tracks
+    gd = ['extends RefCounted', '## Liste de lecture partagée (menus et Bureau), générée par scripts/prepare-sons-musique.py : ne pas éditer.',
+          'const TRACKS: Array[Dictionary] = [']
+    for t in tracks:
+        gd.append('\t{"id": "%s", "title": "%s", "file": "%s", "seconds": %s},' % (t['id'], t['title'], t['file'], t['duration_seconds']))
+    gd.append(']')
+    with open(os.path.join(ROOT, 'native', 'godot', 'audio', 'music_playlist.gd'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(gd) + '\n')
     with open(os.path.join(BASE, 'sons-musique-manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
         f.write('\n')
