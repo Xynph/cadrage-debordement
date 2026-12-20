@@ -25,6 +25,7 @@ var _sifflet: AudioStreamPlayer
 var _musique: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 var _clics := 0
+var _bureau_en_pause := false  ## la musique du Bureau est suspendue le temps de l'essai, puis reprise
 
 func setup(soundscape: Node) -> void:
 	_soundscape = soundscape
@@ -62,6 +63,7 @@ func arreter() -> void:
 	var id := courant
 	courant = ""
 	titre_musique = ""
+	_reprendre_bureau()
 	set_process(false)
 	fini.emit(id)
 
@@ -98,6 +100,7 @@ func essai_musique() -> String:
 	var chemin := "res://audio/assets/" + str(piste.file)
 	var flux: AudioStream = AudioStreamOggVorbis.load_from_file(chemin) if FileAccess.file_exists(chemin) else load(chemin) as AudioStream
 	if flux == null: return ""
+	_suspendre_bureau()
 	_musique.stream = flux
 	_musique.volume_db = -40.0
 	_musique.play()
@@ -106,6 +109,21 @@ func essai_musique() -> String:
 	courant = "musique"
 	set_process(true)
 	return titre_musique
+
+func _deck() -> Node:
+	return _soundscape.music() if _soundscape != null and is_instance_valid(_soundscape) and _soundscape.has_method("music") else null
+
+func _suspendre_bureau() -> void:
+	var deck := _deck()
+	if deck != null and not deck.is_paused():
+		deck.toggle_pause()
+		_bureau_en_pause = true
+
+func _reprendre_bureau() -> void:
+	if not _bureau_en_pause: return
+	_bureau_en_pause = false
+	var deck := _deck()
+	if deck != null and deck.is_paused(): deck.toggle_pause()
 
 func _process(delta: float) -> void:
 	_t += delta
