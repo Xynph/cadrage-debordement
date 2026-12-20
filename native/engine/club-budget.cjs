@@ -1656,7 +1656,11 @@ const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
 // nos 15 meilleurs) ne vient pas, quel que soit le salaire. Sa force : le plus haut de son niveau et du niveau de ses
 // qualités (certains joueurs libres déjà en carrière ont des qualités bien au-dessus de leur niveau). Un ambitieux accepte un
 // écart plus petit, un moins ambitieux ou un joueur de 33 ans et plus un écart plus grand. Ligne de journal sans marque
-// « vedettes » : moteur d'avant, personne ne refuse.
+// « vedettes » : moteur d'avant, personne ne refuse. Écart réglé à 5 points le 20/12/2026 (audit d'équilibre, choix de Léo :
+// des joueurs notés 80 signaient au club 29 pour quelques milliers d'euros), donnée de affaires-transferts.json (vedette.ecart) ;
+// une ligne de journal sans marque « vedettesEcart » se rejoue avec l'écart d'avant (VEDETTE_ECART).
+// Entre l'écart réglé et l'écart d'avant, le joueur ne refuse que si un autre club, plus ambitieux, l'accueillerait : au-delà
+// de l'écart d'avant il refuse toujours, comme avant.
 const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
 function vedetteRefus(p){
  if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
@@ -1664,11 +1668,18 @@ function vedetteRefus(p){
  const moyenne=recrueMemoValeur('vedette:moyenne',()=>{const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);return notes.length<15?null:notes.reduce((n,v)=>n+v,0)/notes.length;});
  if(moyenne===null)return '';
  let ambition=50;try{ambition=nativePotentialEvolution.traits(p).ambition;}catch(e){ambition=50;}
- const seuil=moyenne+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
+ const reglage=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.vedette?.ecart:null;
+ const ecart=globalThis.nativeAncienEcartVedettes||!Number.isFinite(reglage)?VEDETTE_ECART:Math.min(reglage,VEDETTE_ECART);
+ const ajuste=(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0),seuil=moyenne+ecart+ajuste,seuilAncien=moyenne+VEDETTE_ECART+ajuste;
  let force=p.rating;
  // Niveau des qualités : seulement quand il peut changer la réponse (des milliers de joueurs dans la liste entre clubs).
  if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=recrueNiveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}
- return force>seuil?VEDETTE_MOTIF:'';
+ if(force<=seuil)return '';
+ if(force>seuilAncien)return VEDETTE_MOTIF;
+ // Entre l'écart réglé et l'écart d'avant : il refuse seulement s'il vise un club plus ambitieux, c'est-à-dire s'il existe un
+ // autre club dont les 15 meilleurs l'accueilleraient avec le même écart (le meilleur club du monde garde ses recrues).
+ const meilleure=recrueMemoValeur('vedette:meilleure',()=>{let m=-Infinity;for(const c of S?.clubs||[]){if(!c||c.id===S.club||!Array.isArray(c.players))continue;const notes=c.players.map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);if(notes.length===15)m=Math.max(m,notes.reduce((n,v)=>n+v,0)/15);}return m;});
+ return meilleure>moyenne&&force<=meilleure+ecart+ajuste?VEDETTE_MOTIF:'';
 }
 
 const recruePlancher=()=>{const v=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.recrue?.plancherActuel:null;return Number.isFinite(v)?v:1.05;};

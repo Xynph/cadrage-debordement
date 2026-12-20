@@ -122,7 +122,11 @@
 // réglés après elle, et la prévision comptait leur forfait de la semaine.
 // "previsionSemaineOuverte":true : la prévision de la semaine ouverte compte la paie de la séance (club-budget.cjs) ;
 // sans ce champ, elle comptait la paie ordinaire du moment.
-// Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "vedettesEcart":true : une vedette refuse un club dont elle dépasse les 15 meilleurs de l'écart réglé dans
+// affaires-transferts.json (vedette.ecart, 5 points depuis le 20/12/2026) ; sans ce champ, l'écart d'avant (10 points).
+// "resteNote":true : la note de fin de saison garde le reste de son arrondi d'une saison à l'autre (p.dev.resteNote,
+// in-season-development.cjs, 20/12/2026) ; sans ce champ, l'arrondi d'avant (un déclin de moins d'un demi-point s'efface).
+// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
