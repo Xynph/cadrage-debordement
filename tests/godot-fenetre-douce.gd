@@ -5,6 +5,11 @@ const Douce = preload("res://ui/fenetre_douce.gd")
 const Petite = preload("res://ui/petite_fenetre.gd")
 class Prefs extends RefCounted:
 	var data := {"reduced_motion": false}
+## Gestionnaire d'Échap de la coque (main.gd) : ferme la dernière petite fenêtre.
+class Echap extends Node:
+	func _unhandled_key_input(evenement: InputEvent) -> void:
+		if evenement.is_action_pressed("ui_cancel") and preload("res://ui/petite_fenetre.gd").fermer_derniere(get_tree()):
+			get_viewport().set_input_as_handled()
 class Hote extends Control:
 	var user_preferences := Prefs.new()
 var checks := 0
@@ -56,6 +61,17 @@ func run() -> void:
 	var g := fenetre(hote)
 	check(Petite.fermer_derniere(self), "Échap pendant l'entrée")
 	check(parti(g), "Interruption : Échap pendant l'entrée ferme net (aucune traînée)")
+	# Même cas avec la vraie touche : la garde de fondu passe avant le gestionnaire d'Échap, et ne doit pas lancer une sortie.
+	var echap := Echap.new()
+	root.add_child(echap)
+	var g2 := fenetre(hote)
+	var touche := InputEventKey.new()
+	touche.keycode = KEY_ESCAPE
+	touche.physical_keycode = KEY_ESCAPE
+	touche.pressed = true
+	root.push_input(touche)
+	check(parti(g2) and Douce.etat(g2) != &"sortie", "Touche Échap pendant l'entrée : fermeture nette, pas de sortie de 70 ms")
+	echap.queue_free()
 	# Interruption de la sortie : un clic la coupe net.
 	var h := fenetre(hote)
 	await attendre(0.25)

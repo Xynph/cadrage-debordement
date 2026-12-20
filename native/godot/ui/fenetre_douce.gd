@@ -3,7 +3,7 @@ extends RefCounted
 ## 70 ms à la sortie, voile compris. Un seul composant : `petite_fenetre.gd` (`enregistrer`, `fermer_derniere`),
 ## `dilemme_fenetre.gd` et `coach_notes_view.gd` l'appellent ; aucun écran n'anime sa fenêtre lui-même.
 ## - Le panneau devient opaque dès 50 % du temps (jamais de texte fantôme sur le tableau derrière), le voile suit le fondu complet.
-## - Interruptible : un clic ou une touche pendant le fondu le coupe net (état final) ; Échap pendant l'entrée ferme sans sortie.
+## - Interruptible : un clic ou une touche pendant le fondu le coupe net (état final) ; Échap pendant l'entrée ferme net (la garde le laisse au gestionnaire d'Échap).
 ## - 0 ms avec le réglage « mouvement réduit » (`reduced_motion`) ; aucun effet au survol, aucun flou, aucun glissement.
 ## - Sans affichage (`--headless`, tests) rien ne s'anime, sauf `forcer` (test de durée).
 
@@ -125,6 +125,10 @@ class Garde extends Node:
 	func _input(evenement: InputEvent) -> void:
 		var appui := (evenement is InputEventMouseButton and (evenement as InputEventMouseButton).pressed) \
 			or (evenement is InputEventKey and (evenement as InputEventKey).pressed and not (evenement as InputEventKey).echo)
+		# Échap pendant l'ENTRÉE : la garde passe avant le gestionnaire d'Échap ; l'entrée reste en cours pour que
+		# `sortir` ferme net (règle de Léo : Échap coupe net), sans lancer une sortie de 70 ms.
+		var echap := evenement is InputEventKey and (evenement as InputEventKey).keycode == KEY_ESCAPE
+		if appui and echap and is_instance_valid(cible) and cible.has_meta(ETAT) and StringName(cible.get_meta(ETAT)) == &"entree": return
 		if appui and is_instance_valid(cible):
 			var script: GDScript = load("res://ui/fenetre_douce.gd")
 			script.couper(cible)
