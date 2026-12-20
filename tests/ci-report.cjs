@@ -7,7 +7,7 @@ const {spawnSync}=require('node:child_process');
 // Fins de ligne ramenées à LF : une copie Windows (core.autocrlf) lit le workflow en CRLF.
 const yaml=fs.readFileSync(path.resolve(__dirname,'../.github/workflows/tests.yml'),'utf8').replace(/\r\n/g,'\n');
 assert.match(yaml,/name: Validation CI/);
-assert.match(yaml,/needs: \[classification, shards, godot\]/);
+assert.match(yaml,/needs: \[classification, shards, godot, controle-push\]/);
 assert.match(yaml,/Publier le verdict natif/);
 assert.match(yaml,/GITHUB_STEP_SUMMARY/);
 assert.match(yaml,/HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
@@ -81,7 +81,7 @@ assert.match(godot,/CD_GODOT_EXECUTABLE=\$exe/);
 assert.match(godot,/CD_GODOT_EXE=\$exe/);
 // Les jobs Godot sont dans le verdict officiel : obligatoires (success) quand ils devaient tourner, un job sauté ne bloque pas.
 const validation=yaml.split('\n  validation:\n')[1];
-assert.match(validation,/needs: \[classification, shards, godot\]/);
+assert.match(validation,/needs: \[classification, shards, godot, controle-push\]/);
 assert.match(validation,/GODOT: \$\{\{ needs\.godot\.result \}\}/);
 assert.match(validation,/GODOT_CHANGED: \$\{\{ needs\.classification\.outputs\.godot \}\}/);
 assert.match(validation,/\[\[ "\$GODOT" == "success" \]\] \|\| result='ÉCHEC'/);
@@ -95,7 +95,7 @@ let verdicts=0;
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-verdict-'));
 try {
  const summary=path.join(dir,'summary.md');
- for (const [event,coverage,shards,classification,expected,draft='false',godot='skipped',godotChanged='false'] of [
+ for (const [event,coverage,shards,classification,expected,draft='false',godot='skipped',godotChanged='false',jsParPush='false',controle='skipped'] of [
   ['pull_request','documentation','skipped','success',0],
   ['pull_request','web','success','success',0],
   ['pull_request','native-art','success','success',0],
@@ -144,12 +144,26 @@ try {
   ['workflow_dispatch','full','success','success',1,'false','skipped'],
   ['workflow_dispatch','full','success','success',1,'false','failure'],
   ['workflow_dispatch','full','success','success',1,'false','cancelled'],
-  ['pull_request','full','success','success',1,'true','success','true']
+  ['pull_request','full','success','success',1,'true','success','true'],
+  // Créneau horaire (20/12/2026) : lots JS sautés car le run push du même commit les couvre ; Godot complet obligatoire.
+  // Vérifié seulement si le contrôle du run push est vert ; push rouge, annulé côté job ou contrôle absent : jamais vert.
+  ['schedule','full','success','success',0,'false','success'],
+  ['schedule','full','skipped','success',0,'false','success','false','true','success'],
+  ['schedule','full','skipped','success',1,'false','success','false','true','failure'],
+  ['schedule','full','skipped','success',1,'false','success','false','true','cancelled'],
+  ['schedule','full','skipped','success',1,'false','success','false','true','skipped'],
+  ['schedule','full','skipped','success',1,'false','failure','false','true','success'],
+  ['schedule','full','skipped','success',1,'false','skipped','false','true','success'],
+  ['schedule','full','skipped','success',1,'false','success','false','false','success'],
+  ['schedule','full','skipped','failure',1,'false','success','false','true','success'],
+  ['schedule','web','skipped','success',1,'false','success','false','true','success'],
+  ['push','full','skipped','success',1,'false','skipped','false','true','success'],
+  ['pull_request','full','skipped','success',1,'false','skipped','false','true','success']
  ]) {
   verdicts++;
   fs.writeFileSync(summary,'');
   const result=spawnSync(process.env.CD_BASH_EXECUTABLE||'bash',['-c',script],{
-   encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,
+   encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,JS_PAR_PUSH:jsParPush,CONTROLE_PUSH:controle,
     CLASSIFICATION:classification,HEAD_SHA:'pr-head',GITHUB_SHA:'merge-commit',
     GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'123',GITHUB_STEP_SUMMARY:summary.replaceAll('\\','/')}
   });
@@ -199,4 +213,53 @@ assert.ok(garde.includes('bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites
 // SDK obligatoire : posé par le lanceur commun, jamais une suite sautée comptée verte.
 assert.match(fs.readFileSync(path.resolve(__dirname,'../ci/run-godot-suites.sh'),'utf8'),/^export CD_GODOT_REQUIRED=1$/m);
 for(const i of range(GODOT_GARDE_COUNT).split(', '))assert.equal(isInformativeJob({name:'Godot '+i+'/'+GODOT_GARDE_COUNT}),true);
+// Créneau horaire : décision « que reste-t-il à lancer ? » (ci/batterie-deja-couverte.sh) avec un faux gh qui rend les runs
+// du même commit, puis attente du verdict du run push (ci/attendre-run-push.sh). Avant : 2 batteries JS par fusion (push + créneau).
+{
+ const bin=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-gh-'));
+ try {
+  const slash=value=>value.replaceAll('\\','/');
+  fs.writeFileSync(path.join(bin,'gh'),'#!/usr/bin/env bash\nif [[ "$*" == *event=schedule* ]]; then [[ "${FAUX_ERREUR:-0}" == 0 ]] || exit 1; printf "%s" "${FAUX_SCHEDULE_VERT:-}"; exit "${FAUX_ERREUR:-0}"; fi\nif [[ "$*" == *head_sha=* ]]; then [[ "${FAUX_ERREUR:-0}" == 0 ]] || exit 1; printf "%b" "${FAUX_RUNS:-}"; exit "${FAUX_ERREUR:-0}"; fi\nf="$FAUX_ETATS_FICHIER"; l=$(head -n1 "$f"); tail -n +2 "$f" > "$f.n"; mv "$f.n" "$f"; printf "%s\\n" "$l"; exit 0\n',{mode:0o755});
+  const bash=process.env.CD_BASH_EXECUTABLE||'bash';
+  const decide=env=>{
+   const sortie=path.join(bin,'sortie.txt');fs.writeFileSync(sortie,'');
+   const r=spawnSync(bash,['ci/batterie-deja-couverte.sh'],{cwd:path.resolve(__dirname,'..'),encoding:'utf8',
+    env:{...process.env,PATH:slash(bin)+path.delimiter+process.env.PATH,GITHUB_REPOSITORY:'o/r',GITHUB_SHA:'abc',GITHUB_OUTPUT:slash(sortie),...env}});
+   assert.ifError(r.error);assert.equal(r.status,0,r.stderr);
+   return fs.readFileSync(sortie,'utf8').trim().split(/\r?\n/).filter(Boolean).sort().join(' ');
+  };
+  const ligne=(id,ev,etat,conclusion='')=>[id,ev,etat,conclusion].join('\t')+'\n';
+  // Commit jamais testé en entier : tout tourne (batterie JS + Godot).
+  assert.equal(decide({}),'');
+  // Push vert sur ce commit : lots JS sautés, Godot tourne, contrôle du push.
+  assert.equal(decide({FAUX_RUNS:ligne(11,'push','completed','success')}),'js_par_push=true push_run=11');
+  // Push en cours ou en file : pareil (le contrôle attend son verdict).
+  assert.equal(decide({FAUX_RUNS:ligne(12,'push','in_progress')}),'js_par_push=true push_run=12');
+  assert.equal(decide({FAUX_RUNS:ligne(13,'push','queued')}),'js_par_push=true push_run=13');
+  // Push rouge ou annulé : rien n'est couvert, tout tourne comme avant.
+  assert.equal(decide({FAUX_RUNS:ligne(14,'push','completed','failure')}),'');
+  assert.equal(decide({FAUX_RUNS:ligne(15,'push','completed','cancelled')}),'');
+  // Push rouge puis relance verte : couvert.
+  assert.equal(decide({FAUX_RUNS:ligne(16,'push','completed','failure')+ligne(17,'push','completed','success')}),'js_par_push=true push_run=17');
+  // Batterie complète déjà faite : créneau précédent ou workflow_dispatch vert (JS + Godot) : rien à lancer.
+  assert.equal(decide({FAUX_SCHEDULE_VERT:'abc'}),'deja_vert=true');
+  assert.equal(decide({FAUX_SCHEDULE_VERT:'autre'}),'');
+  assert.equal(decide({FAUX_RUNS:ligne(18,'workflow_dispatch','completed','success')}),'deja_vert=true');
+  assert.equal(decide({FAUX_RUNS:ligne(19,'workflow_dispatch','completed','failure')}),'');
+  // API en erreur : jamais sauter par défaut.
+  assert.equal(decide({FAUX_ERREUR:'1',FAUX_RUNS:ligne(11,'push','completed','success')}),'');
+  // Attente du verdict du push.
+  const attendre=etats=>{fs.writeFileSync(path.join(bin,'etats.txt'),etats.split(',').join('\n')+'\n');return spawnSync(bash,['ci/attendre-run-push.sh','11'],{cwd:path.resolve(__dirname,'..'),encoding:'utf8',
+   env:{...process.env,PATH:slash(bin)+path.delimiter+process.env.PATH,GITHUB_REPOSITORY:'o/r',ATTENTE_PAUSE:'0',ATTENTE_MAX:'5',FAUX_ETATS_FICHIER:slash(path.join(bin,'etats.txt'))}}).status;};
+  assert.equal(attendre('in_progress -,in_progress -,completed success'),0);
+  assert.equal(attendre('queued -,completed failure'),1);
+  assert.equal(attendre('completed timed_out'),1);
+  assert.equal(attendre('in_progress -,completed cancelled'),0);
+  assert.equal(attendre('in_progress -,in_progress -,in_progress -,in_progress -,in_progress -,in_progress -'),1);
+ } finally { fs.rmSync(bin,{recursive:true,force:true}); }
+}
+// Le créneau saute les 19 lots JS seulement avec le run push du même commit ; Godot complet et le contrôle du push restent.
+assert.match(yaml,/bash ci\/batterie-deja-couverte\.sh/);
+assert.match(yaml,/needs\.classification\.outputs\.js_par_push != 'true' \}\}\n    strategy:/);
+assert.match(yaml,/controle-push:[\s\S]*?bash ci\/attendre-run-push\.sh/);
 console.log('ci-report : contrat des jobs, '+verdicts+' verdicts natifs et workflow Garde Godot vérifiés');

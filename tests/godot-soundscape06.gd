@@ -43,7 +43,7 @@ func profile_cases() -> void:
 	check(not profile.load_profile("relatif"), "Profil relatif refusé sans repli")
 	var directory := proof.path_join("profil Émile été")
 	check(profile.load_profile(directory), "Dossier neuf Unicode chargé")
-	check(profile.data == {"version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true}, "Valeurs initiales exactes et indépendantes")
+	check(profile.data == {"version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true, "music_volume": 30, "music_on": true}, "Valeurs initiales exactes et indépendantes")
 	check(not FileAccess.file_exists(directory.path_join("sound.json")), "Lecture absente ne crée pas de réglages")
 	var changes := [0]
 	profile.changed.connect(func(): changes[0] += 1)
@@ -172,7 +172,9 @@ func sound_cases() -> void:
 	audio.observe_model(baseline, "Match", "snapshot", true)
 	check(cues.size() == count, "Première lecture de carrière/instantané sans réaction historique")
 	audio.observe_model(live, "Match", "tick", true)
-	check(cues.size() == count + 1 and cues.back() == audio._reaction_for(events[reaction_index]), "Nouveau fait moteur visible déclenche la bonne réaction")
+	# Le fait montré sonne désormais sa réaction en premier, avec le sifflet de la foule à l'arrêt (bruits de match).
+	check(cues.size() >= count + 1 and audio._reaction_for(events[reaction_index]) in cues.slice(count), "Nouveau fait moteur visible déclenche la bonne réaction")
+	count = cues.size() - 1
 	audio.observe_model(live, "Match", "tick", true)
 	audio.observe_model(live, "Match", "snapshot", true)
 	audio.observe_model(live, "Match", "resume", true)

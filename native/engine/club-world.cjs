@@ -87,7 +87,9 @@ module.exports={files:['interclub-world-v124-v130.js'],commands:[],factory:funct
   const rencontres=nativeSystems.domain('clubSheet').rencontresDuels(s);
   for(const p of pairs){
    const k=cle(p.a,p.b),suivant=prochains.get(k),liste=rencontres.get(k);
-   if(suivant)p.next=suivant;
+   if(suivant){p.next=suivant;
+    // Veille du derby (courrier « veille_derby » déjà reçu pour cette rencontre) : état discret, sans texte.
+    if(s.clubMail?.sent?.['veille_derby:'+suivant.fixtureId]!==undefined)p.veille=true;}
    if(liste)p.meetings=liste;
    const chaleur=typeof derbyTension==='function'?derbyTension(s,p.a,p.b):0;
    if(chaleur>p.tension)p.heat=chaleur;

@@ -194,12 +194,22 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		premiers_pas.toggled.connect(func(value: bool):
 			if value: PremiersPasGuide.remettre(guide_profile)
 			else: PremiersPasGuide.masquer(guide_profile))
+	var voix_gabi := G.h(12); comfort.add_child(voix_gabi)
+	var voix_label := G.label("Voix de Gabi",14); G.fill(voix_label); voix_gabi.add_child(voix_label)
+	var voix_bouton := CheckButton.new()
+	voix_bouton.name = "PreferencesGabiVoice"; voix_bouton.custom_minimum_size.y = 36
+	voix_bouton.accessibility_name = "Voix de Gabi"
+	voix_gabi.add_child(voix_bouton)
+	voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
+	voix_bouton.toggled.connect(func(value: bool): profile.set_value("gabi_voice",value))
 	autosave.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
 	var sound_profile: RefCounted = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	_titre_info(sound,"MIXAGE DE L’INTERFACE ET DU STADE","Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.")
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
+	var music_volume := _volume(sound,"Musique","PreferencesMusicVolume")
+	var music_on := _flag(sound,"Musique","PreferencesMusicOn")
 	if SonPrefs.coupe():
 		titre_son.visible = false
 		(volume.get_parent() as Control).visible = false
@@ -247,6 +257,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var refresh := func():
 		volume.set_value_no_signal(profile.data.volume)
 		motion.set_pressed_no_signal(profile.data.reduced_motion)
+		voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
 		camera.select(["tv","tactical","action"].find(profile.data.camera))
 		camera.disabled = profile.data.reduced_motion
 		camera.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if profile.data.reduced_motion else "Caméra appliquée à la scène du match."
@@ -268,7 +279,11 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		interface_volume.editable = sound_profile != null
 		stadium_volume.editable = sound_profile != null
 		match_sounds.disabled = sound_profile == null
+		music_volume.editable = sound_profile != null
+		music_on.disabled = sound_profile == null
 		if sound_profile != null:
+			music_volume.set_value_no_signal(sound_profile.get_value("music_volume"))
+			music_on.set_pressed_no_signal(sound_profile.get_flag("music_on"))
 			interface_volume.set_value_no_signal(sound_profile.get_value("interface_volume"))
 			stadium_volume.set_value_no_signal(sound_profile.get_value("stadium_volume"))
 			match_sounds.set_pressed_no_signal(sound_profile.get_flag("match_sounds"))
@@ -300,6 +315,12 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		refresh.call())
 	match_sounds.toggled.connect(func(value: bool):
 		if sound_profile != null: sound_profile.set_value("match_sounds",value)
+		refresh.call())
+	music_volume.value_changed.connect(func(value: float):
+		if sound_profile != null: sound_profile.set_value("music_volume",int(value))
+		refresh.call())
+	music_on.toggled.connect(func(value: bool):
+		if sound_profile != null: sound_profile.set_value("music_on",value)
 		refresh.call())
 	var display_row := G.h(8); display.add_child(display_row)
 	var fullscreen := G.button("Plein écran",app._set_display_mode.bind(Window.MODE_FULLSCREEN),true)

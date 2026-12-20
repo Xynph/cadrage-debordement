@@ -10,6 +10,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Barre = preload("res://ui/immersive08/shell_barre.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const LecteurMusique = preload("res://ui/lecteur_musique.gd")
 
 ## Section du rail qui contient la route (fil d'Ariane, entrée active).
 static func rail_section(route: String) -> Array:
@@ -67,7 +68,8 @@ static func _sidebar(parent: Node, app: Control) -> void:
 	# Lignes de 59 (44 px à 1920, pilule de 40 px) compressibles jusqu'à 55 ; au-delà, le groupe central défile, le pied
 	# reste fixe.
 	var height: float = app.get_window().size.y / C.density
-	var available := maxf(Shell.RAIL_ROW_MIN, height - rail_top - Shell.RAIL_DOCK - 8.0)
+	var lecteur := LecteurMusique.HAUTEUR_REF if LecteurMusique.disponible(app) else 0.0
+	var available := maxf(Shell.RAIL_ROW_MIN, height - rail_top - Shell.RAIL_DOCK - lecteur - 8.0)
 	var gap := Shell.RAIL_GAP if not secondary.is_empty() else 0.0
 	var weight := sections.size() + secondary.size() * Shell.RAIL_ROW_SMALL / Shell.RAIL_ROW
 	var row := clampf(floorf((available - gap) / weight), Shell.RAIL_ROW_MIN, Shell.RAIL_ROW)
@@ -96,6 +98,7 @@ static func _sidebar(parent: Node, app: Control) -> void:
 			_rail_entry(column, app, entry, y, small, -1)
 			y += small
 	_rail_dock(rail, app, national)
+	LecteurMusique.ajouter(rail, app, C.px(Shell.RAIL_DOCK))
 
 ## En-tête : écusson, nom du club (Barlow Condensed ExtraBold Italic, capitales), « division · rang », liseré club-trait
 ## incliné. Un clic ouvre la fiche du club (pour son propre club : l'écran Club, décision de Léo du 14/11/2026).

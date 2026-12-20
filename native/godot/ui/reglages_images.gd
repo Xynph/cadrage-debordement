@@ -251,6 +251,9 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 	_curseur(zone, "PreferencesInterfaceVolume", "Interface", SVG_MAIN, majs,
 		func() -> int: return int(son.get_value("interface_volume")) if son != null else 0,
 		func(v: int): son.set_value("interface_volume", v); rafraichir.call(), son != null)
+	_curseur(zone, "PreferencesMusicVolume", "Musique", SVG_SON, majs,
+		func() -> int: return int(son.get_value("music_volume")) if son != null else 0,
+		func(v: int): son.set_value("music_volume", v); rafraichir.call(), son != null)
 	zone.add_child(_filet_vertical())
 	var match_sons := _interrupteur("PreferencesMatchSounds", "Sons de match (public, sifflets, ambiance du stade)")
 	match_sons.disabled = son == null
@@ -260,6 +263,13 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 	var rang := _groupe(zone, "SONS DE MATCH")
 	match_sons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rang.add_child(match_sons)
+	var musique := _interrupteur("PreferencesMusicOn", "Musique")
+	musique.disabled = son == null
+	if son != null: musique.toggled.connect(func(v: bool): son.set_value("music_on", v); rafraichir.call())
+	majs.append(func():
+		if son != null: musique.set_pressed_no_signal(son.get_flag("music_on")))
+	musique.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_groupe(zone, "MUSIQUE").add_child(musique)
 
 static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
 	var parts := _bande(parent, "Continuer", SVG_AVANCE, "CONTINUER", ORANGE, 240)
@@ -687,6 +697,16 @@ static func _gabi(parent: Node, app: Control) -> void:
 		pas.toggled.connect(func(v: bool):
 			if v: PremiersPasGuide.remettre(guide)
 			else: PremiersPasGuide.masquer(guide))
+		# Voix de Gabi : active par défaut (Léo, 19/12/2026) ; un clic la coupe ou la rétablit, retenu dans les préférences.
+		if app.get("user_preferences") != null:
+			var rang_voix := C.h(10)
+			colonne.add_child(rang_voix)
+			var voix := _interrupteur("PreferencesGabiVoice", "Voix de Gabi")
+			rang_voix.add_child(voix)
+			voix.tooltip_text = ""  # Règle de Léo : ni son ni bulle au survol.
+			rang_voix.add_child(_legende("VOIX", 0))
+			voix.set_pressed_no_signal(bool(app.user_preferences.data.get("gabi_voice", true)))
+			voix.toggled.connect(func(v: bool): app.user_preferences.set_value("gabi_voice", v))
 		# « Je connais la maison » les a masqués : un bouton les ramène, Gabi les remontre au Bureau.
 		if str(PremiersPasGuide.etat(guide.data).fin) == "masque" and PremiersPasGuide.avant_premiere_journee(app.model):
 			var revoir := _action("Revoir les premiers pas", "PreferencesRevoirPremiersPas", func():

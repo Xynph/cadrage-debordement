@@ -24,3 +24,5 @@ production/session-logs/
 production/session-state/
 .claude/agent-memory/
 .claude/worktrees/
+# Local secrets written by `elevenlabs onboard`
+/.env.local

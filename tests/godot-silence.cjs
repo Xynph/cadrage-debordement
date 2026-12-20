@@ -20,9 +20,9 @@ function preparer(profil) {
   } finally { bridge.close(); }
 }
 
-test('Silence : aucune infobulle ni carte au survol, son coupé, réglages de son absents', { skip: !godot && 'SDK Godot requis' }, () => {
+test('Silence : aucune infobulle ni carte au survol, réglages de son revenus', { skip: !godot && 'SDK Godot requis' }, () => {
   const projet = fs.readFileSync(path.join(racine, 'native/godot/project.godot'), 'utf8');
-  assert.match(projet, /^driver\/driver="Dummy"\r?$/m, 'pilote audio muet dans le projet');
+  assert.doesNotMatch(projet, /^driver\/driver="Dummy"\r?$/m, 'pilote audio réel dans le projet (son rendu le 20/12/2026)');
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-silence-'));
   try {
     preparer(profil);

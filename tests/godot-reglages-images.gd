@@ -128,8 +128,8 @@ func executer() -> void:
 		verifier(int(p.data.display_screen) == index - 1 and liste.selected == index, "écran %d enregistré (%s)" % [index, p.data.display_screen])
 	var date := nomme("ReglagesSauvegardeDate") as Label
 	verifier(date != null and date.is_visible_in_tree() and not date.text.is_empty(), "date de la dernière sauvegarde")
-	# Son coupé (Léo, 08/12/2026) : la bande est masquée ; son code reste vérifié pour le retour du son.
-	verifier(not nomme("ReglagesBandeSon").is_visible_in_tree(), "son coupé : bande Son absente de l'écran")
+	# Son rendu (Léo, 20/12/2026) : la bande Son est à l'écran.
+	verifier(nomme("ReglagesBandeSon").is_visible_in_tree(), "bande Son présente à l'écran")
 	# Son : curseurs, rouge et « Muet » à zéro, sons de match.
 	var general := nomme("PreferencesVolume") as VSlider
 	general.value = 0; await poser()
@@ -141,12 +141,21 @@ func executer() -> void:
 		var curseur := nomme(paire[0]) as VSlider
 		curseur.value = 45; await poser()
 		verifier(int(son.get_value(paire[1])) == 45, paire[0] + " enregistré")
+	var musique_curseur := nomme("PreferencesMusicVolume") as VSlider
+	musique_curseur.value = 55; await poser()
+	verifier(int(son.get_value("music_volume")) == 55, "volume de la musique enregistré")
+	var musique_case := nomme("PreferencesMusicOn") as CheckButton
+	musique_case.button_pressed = false; await poser()
+	verifier(not son.get_flag("music_on"), "musique décochée enregistrée")
+	musique_case.button_pressed = true; await poser()
+	verifier(son.get_flag("music_on"), "musique recochée enregistrée")
 	var match_sons := nomme("PreferencesMatchSounds") as CheckButton
 	var avant: bool = son.get_flag("match_sounds")
 	match_sons.button_pressed = not avant; await poser()
 	verifier(son.get_flag("match_sounds") != avant, "sons de match basculés")
 	match_sons.button_pressed = avant; await poser()
 	verifier(nomme("PreferencesPremiersPas") is CheckButton and nomme("PreferencesCoachHelp") is Button, "Gabi : premiers pas et aide")
+	verifier(nomme("PreferencesGabiVoice") is CheckButton and (nomme("PreferencesGabiVoice") as CheckButton).tooltip_text == "", "Gabi : bascule Voix présente, sans bulle au survol")
 	# « Je connais la maison » masque les premiers pas : un bouton des Réglages les ramène et mène au Bureau.
 	var guide: RefCounted = app.coach.profile
 	PremiersPas.masquer(guide)
