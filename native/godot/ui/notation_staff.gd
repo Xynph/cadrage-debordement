@@ -548,7 +548,11 @@ static func texte_note(l: Dictionary) -> String:
 	var b := int(l.get("bas", -1))
 	var h := int(l.get("haut", -1))
 	if b < 0: return "?"
-	if en_etoiles() and l.has("u"): return texte_etoiles(int(demi_etoiles(float(l.u))))
+	if en_etoiles() and l.has("u"):
+		if str(l.get("conf", "")) == "pale":
+			var br := bornes_etoiles(l)
+			return "de %s à %s étoiles" % [str(maxi(br.x, 1) / 2.0).replace(".", ","), str(br.y / 2.0).replace(".", ",")]
+		return texte_etoiles(int(demi_etoiles(float(l.u))))
 	return texte_lettre(b) if b == h else texte_lettre(b) + "/" + texte_lettre(h)
 
 ## « 3,5 étoiles » : lecture d'une rangée d'étoiles (demi-étoiles 1 à 10).
@@ -635,6 +639,7 @@ class RangeeEtoiles extends Control:
 	var demi_pleines := 0   # demi-étoiles dorées pleines
 	var demi_pales := 0     # demi-étoiles dorées pâles (jusqu'au plafond du doute)
 	var inconnue := false
+	var pale := false
 	const OR_ETOILE := Color("d7aa5a")
 	static func _polygone(c: Vector2, r: float) -> PackedVector2Array:
 		var pts := PackedVector2Array()
@@ -645,11 +650,15 @@ class RangeeEtoiles extends Control:
 	func _draw() -> void:
 		var h := size.y
 		var pas := size.x / 5.0
+		if inconnue:
+			# Joueur mal connu du staff : « ? » doré sur des contours à peine visibles (jamais confondu avec un très faible).
+			var corps := int(h * 2.2)
+			draw_string(ThemeDB.fallback_font, Vector2(0.0, h * 0.5 + corps * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, corps, OR_ETOILE)
 		var r := minf(pas, h) * 0.5
 		for k in 5:
 			var c := Vector2(pas * (k + 0.5), h / 2.0)
 			var poly := _polygone(c, r)
-			draw_polyline(poly + PackedVector2Array([poly[0]]), Color(OR_ETOILE, 0.5 if inconnue else 0.3), 1.4, true)
+			draw_polyline(poly + PackedVector2Array([poly[0]]), Color(OR_ETOILE, 0.2 if inconnue else 0.3), 1.4, true)
 			for moitie in 2:
 				var idx := k * 2 + moitie + 1
 				var couleur := Color(0, 0, 0, 0)
@@ -663,6 +672,16 @@ class RangeeEtoiles extends Control:
 				for pt in Geometry2D.intersect_polygons(poly, PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, h), Vector2(x0, h)])):
 					part = pt
 					draw_colored_polygon(part, couleur)
+
+## Doute du staff en demi-étoiles {x: dorées pleines (plancher estimé), y: jusqu'où va le pâle (maximum estimé)} :
+## au moins une demi-étoile pâle de chaque côté de l'estimation, pour que la zone se voie.
+static func bornes_etoiles(l: Dictionary) -> Vector2i:
+	var u := float(l.get("u", 0.0))
+	var m := float(l.get("marge", 0.12))
+	var d := demi_etoiles(u)
+	var bas := mini(d - 1, demi_etoiles(maxf(0.0, u - m)) - 1)
+	var haut := maxi(d + 1, demi_etoiles(minf(1.0, u + m)))
+	return Vector2i(clampi(bas, 0, 10), clampi(haut, 1, 10))
 
 ## Rangée de cinq étoiles pour la note `l` ({bas, u, conf, marge}) ; renvoie le nœud posé.
 static func rangee_etoiles(parent: Control, x: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
@@ -679,9 +698,10 @@ static func rangee_etoiles(parent: Control, x: float, centre_y: float, l: Dictio
 		var u := float(l.u)
 		var d := demi_etoiles(u)
 		if conf == "pale":
-			var m := float(l.get("marge", 0.12))
-			r.demi_pleines = demi_etoiles(maxf(0.0, u - m)) - 1
-			r.demi_pales = demi_etoiles(minf(1.0, u + m))
+			var br := bornes_etoiles(l)
+			r.demi_pleines = br.x
+			r.demi_pales = br.y
+			r.pale = true
 		else:
 			r.demi_pleines = d
 	r.set_meta("lettre", texte_note(l))
