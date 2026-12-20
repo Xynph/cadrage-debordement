@@ -51,11 +51,24 @@ function preparer(profil) {
     assert.ok(f && !f.met, 'prochain adversaire inconnu : ' + JSON.stringify(f));
     const sans = veille(jeu, f, true);
     assert.equal(sans.length, 1, 'courrier de veille sans passé commun');
-    // Puis on joue jusqu'au retour contre un adversaire déjà rencontré (vrais résultats).
-    for (let k = 0; k < 30 && !(f = prochain(jeu))?.met; k++) m = M.jouer(jeu, m, 1);
-    assert.ok(f?.met, 'un retour contre un adversaire déjà joué : ' + JSON.stringify(f));
-    assert.equal(veille(jeu, f).length, 1, 'courrier de veille avec passé commun');
-    jeu.bridge.vm.run(`(()=>{const st=S.clubMail;for(const m of ${JSON.stringify(sans)}){m.date=CDWorldCareer.calendarToday(S);m.id='mail-'+(++st.seq);st.mails.push(m);}})()`);
+    if (process.env.CD_VEILLE_REEL === '1') {
+      // Banc complet : on joue jusqu'au retour contre un adversaire déjà rencontré (vrais résultats ; ≈ 8 min de simulation).
+      for (let k = 0; k < 30 && !(f = prochain(jeu))?.met; k++) m = M.jouer(jeu, m, 1);
+      assert.ok(f?.met, 'un retour contre un adversaire déjà joué : ' + JSON.stringify(f));
+      assert.equal(veille(jeu, f).length, 1, 'courrier de veille avec passé commun');
+    } else {
+      // CI (limite de 900 s) : le courrier réel de la veille est écrit ; son jumeau « avec passé commun » reprend les mêmes
+      // faits d'affichage (dernier duel, cinq derniers, bilan) que le moteur calcule, vérifiés par tests/veille-derby.cjs.
+      // Le rendu Godot et tous ses contrôles sont identiques à ceux du banc complet.
+      assert.equal(veille(jeu, f).length, 1, 'courrier de veille');
+      jeu.bridge.vm.run(`(()=>{const st=S.clubMail,src=st.mails.filter(m=>m.type==='veille_derby').pop(),m=JSON.parse(JSON.stringify(src));
+        Object.assign(m.vars,{dernierPour:42,dernierContre:24,dernierDate:'2026-12-26',cinq:'V',bilanV:1,bilanN:0,bilanD:0,
+        rappel:'Dernier duel, le 26/12 : victoire 42-24.\\nBilan : 1 victoire, 0 nul, 0 défaite.'});m.id='mail-'+(++st.seq);st.mails.push(m);})()`);
+      // Le registre des duels porte le même duel (une victoire du club) pour que la sauvegarde reste cohérente.
+      jeu.bridge.vm.run(`(()=>{const o=${f.opp},a=Math.min(S.club,o),b=Math.max(S.club,o),p=S.interclubWorld.pairs[a+':'+b],moi=S.club===a;
+        Object.assign(p,{games:1,winsA:moi?1:0,winsB:moi?0:1,draws:0,years:[S.season],lastSeason:S.season,lastWinner:S.club});})()`);
+    }
+    if (process.env.CD_VEILLE_REEL === '1') jeu.bridge.vm.run(`(()=>{const st=S.clubMail;for(const m of ${JSON.stringify(sans)}){m.date=CDWorldCareer.calendarToday(S);m.id='mail-'+(++st.seq);st.mails.push(m);}})()`);
     const recus = lire(jeu, `S.clubMail.mails.filter(m=>m.type==='veille_derby').map(m=>({id:m.id,date:m.date,club:m.club,vars:m.vars}))`);
     console.log('VEILLE courriers ' + JSON.stringify(recus));
     assert.equal(recus.length, 2, 'deux courriers de veille');
@@ -70,17 +83,21 @@ test('Veille du derby : courrier de Gabi et écho aux duels dans le vrai jeu (R�
   try {
     if (!garde || !fs.existsSync(path.join(profil, '.veille-prete'))) {
       fs.mkdirSync(profil, { recursive: true });
+      const t0 = Date.now();
       preparer(profil);
+      console.log('VEILLE duree preparation ' + Math.round((Date.now() - t0) / 1000) + ' s');
       fs.writeFileSync(path.join(profil, '.veille-prete'), 'ok');
     }
     const captures = process.env.CD_VEILLE_CAPTURES;
     if (captures) fs.mkdirSync(path.resolve(captures), { recursive: true });
     const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
+    const t1 = Date.now();
     const r = spawnSync(godot, [...affichage, '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-veille-derby-capture.gd')], {
       env: { ...process.env, CD_GODOT_SEED: '4242', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: profil,
         CD_VEILLE_CAPTURES: captures ? path.resolve(captures) : '' },
       encoding: 'utf8', windowsHide: true, timeout: 1500000,
     });
+    console.log('VEILLE duree Godot ' + Math.round((Date.now() - t1) / 1000) + ' s');
     const sortie = (r.stdout || '') + (r.stderr || '');
     console.log(sortie.split('\n').filter(l => /VEILLE|FAIL|ERROR/.test(l)).join('\n'));
     if (r.error) throw new Error(r.error.message + '\n' + sortie.slice(-4000));

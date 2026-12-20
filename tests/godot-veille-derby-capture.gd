@@ -164,7 +164,9 @@ func run() -> void:
 	print("VEILLE courrier " + JSON.stringify(avec.get("vars", {})))
 	var paire := Veille.duel(app, avec.club)
 	check(paire.get("veille", false) == true, "Projection : la paire porte veille:true (%s)" % str(paire.keys()))
+	print("VEILLE t demarrage %d ms" % Time.get_ticks_msec())
 	await normal(avec)
+	print("VEILLE t normal %d ms" % Time.get_ticks_msec())
 	# Vide (premier duel) et plein (cinq derniers duels, affichage seulement).
 	for cle: String in ["1080p", "1440p", "720p"]:
 		await taille(TAILLES[cle])
@@ -186,7 +188,9 @@ func run() -> void:
 		check(found("VeillePastille4") != null, "plein %s : cinq pastilles" % cle)
 		controle_courrier("plein " + cle, cle)
 		await capture("plein", "courrier-" + cle)
+	print("VEILLE t vide+plein %d ms" % Time.get_ticks_msec())
 	app.model = garde
 	await clics(avec)
+	print("VEILLE t clics %d ms" % Time.get_ticks_msec())
 	print("VEILLE %d controles, %d echec(s)" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)
