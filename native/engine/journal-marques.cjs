@@ -26,6 +26,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienVeilleDerby",marque:"veilleDerby",doc:"Avant veilleDerby : aucun courrier de la veille d'un derby (club-mail.cjs, 19/12/2026)."},
   {ancien:"nativeAncienPresseRoles",marque:"presseRoles",seulement:"press_conference",doc:"Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs)."},
   {ancien:"nativeAncienRiviere",marque:"riviereCentre",doc:"Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs)."},
+  {ancien:"nativeAncienResteNote",marque:"resteNote",doc:"Avant resteNote : la transition annuelle arrondissait la note chaque saison et un déclin de moins d'un demi-point par an s'effaçait (in-season-development.cjs, 20/12/2026)."},
   {ancien:"nativeAncienArchives",marque:"archivesDetaillees",doc:"Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail)."},
   {ancien:"nativeAncienCourrierMutation",marque:"courrierMutation",doc:"Avant courrierMutation : à la prise de poste, le courrier « à répondre » de l'ancien club restait ouvert (club-mail.cjs)."},
   {ancien:"nativeAncienVedettes",marque:"vedettes",doc:"Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus)."},

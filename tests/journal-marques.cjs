@@ -23,6 +23,7 @@ const ANCIEN = [
   ["nativeAncienVeilleDerby", "replay.veilleDerby!==true"],
   ["nativeAncienPresseRoles", "replay.c==='press_conference'&&replay.presseRoles!==true"],
   ["nativeAncienRiviere", "replay.riviereCentre!==true"],
+  ["nativeAncienResteNote", "replay.resteNote!==true"],
   ["nativeAncienArchives", "replay.archivesDetaillees!==true"],
   ["nativeAncienCourrierMutation", "replay.courrierMutation!==true"],
   ["nativeAncienVedettes", "replay.vedettes!==true"],
