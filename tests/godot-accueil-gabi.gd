@@ -97,6 +97,13 @@ func run() -> void:
 		# Un geste s'enregistre tout de suite
 		check(s.regler("effets", 60), "Curseur Effets enregistré")
 		check(app.soundscape.preferences.get_value("interface_volume") == 60, "Volume des effets à 60")
+		check(s.musique_presente(), "Ligne Musique présente (réglages de #1939)")
+		check(s.regler("musique", 45) and app.soundscape.preferences.get_value("music_volume") == 45, "Volume de la musique à 45")
+		check(s.basculer("musique", false) and not app.soundscape.preferences.get_flag("music_on"), "Musique coupée enregistrée")
+		check(s.basculer("musique", true) and app.soundscape.preferences.get_flag("music_on"), "Musique rétablie")
+		s.essai("musique")
+		check(s.essais.courant == "musique" and s.essais.titre_musique != "", "Essai musique : une piste de la liste joue")
+		s.essais.arreter()
 		check(s.basculer("voix", false), "Voix de Gabi coupée")
 		check(app.user_preferences.data.gabi_voice == false, "Voix coupée dans les réglages")
 		check(s.bulle_texte == s.textes.lignes.voix_off, "Gabi répond à la voix coupée")

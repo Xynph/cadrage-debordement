@@ -95,7 +95,8 @@ func essai_musique() -> String:
 	var pistes: Array = load("res://audio/music_playlist.gd").TRACKS
 	if pistes.is_empty(): return ""
 	var piste: Dictionary = pistes[_rng.randi_range(0, pistes.size() - 1)]
-	var flux := load("res://audio/assets/" + str(piste.file)) as AudioStream
+	var chemin := "res://audio/assets/" + str(piste.file)
+	var flux: AudioStream = AudioStreamOggVorbis.load_from_file(chemin) if FileAccess.file_exists(chemin) else load(chemin) as AudioStream
 	if flux == null: return ""
 	_musique.stream = flux
 	_musique.volume_db = -40.0
