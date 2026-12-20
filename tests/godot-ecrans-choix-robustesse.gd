@@ -120,7 +120,13 @@ func file_a_faire() -> void:
 			Reception._state(app).marks[message.id] = {"archived":true, "read":true}
 	app._render()
 	await settle()
-	if not await press("InboxActivity_todo"): return
+	# Plus de pastille « À faire » (onglet « À décider ») : la file « À faire » du code se pose par l'état de la Réception.
+	var vue: Dictionary = app.Immersive.Reception._state(app)
+	vue.folder = 0
+	vue.activity_filter = "todo"
+	vue.selected = ""
+	app._render()
+	await settle()
 	var rangees := lignes_du_courrier().filter(func(row: Node): return row.get_meta("message_id") == id)
 	check(rangees.size() == 1, "Le courrier est dans la file « À faire »")
 	if rangees.size() != 1: return

@@ -193,6 +193,15 @@ module.exports=function inSeasonDevelopment(){
  function releve(){verses=new WeakMap();}
  // Tout ce qui est en attente, d'un coup (tests).
  function liberer(p,contexte){const e=p?.dev?.etale;if(e&&(e.n||e.c)){solder(p,e,contexte);delete e.n;delete e.c;}}
+ // Note de fin de saison arrondie (audit d'équilibre du 20/12/2026) : le reste de l'arrondi (au plus un demi-point) est gardé
+ // dans p.dev.resteNote et ajouté à la saison suivante ; sans lui, un déclin de 0,2 à 0,5 point par an (27-34 ans) était
+ // effacé chaque année et aucun joueur ne baissait avant 35 ans. Ligne de journal sans marque « resteNote » : arrondi d'avant.
+ function noteArrondie(p,brute){
+  if(globalThis.nativeAncienResteNote)return clamp(Math.round(brute),20,99);
+  const d=p.dev,x=brute+(Number(d.resteNote)||0),note=clamp(Math.round(x),20,99),reste=Math.round((x-note)*10000)/10000;
+  if(reste&&Math.abs(reste)<=.5)d.resteNote=reste;else delete d.resteNote;
+  return note;
+ }
  // Transition annuelle d'un profil détaillé suivi cette saison : reste des gains et du déclin, puis note de niveau.
  function transition(p,completedSeason,e,contexte){
   const d=p.dev;
@@ -206,7 +215,7 @@ module.exports=function inSeasonDevelopment(){
   delete d.etale;
   const old=p.rating;
   d.lastYear=completedSeason;
-  p.rating=clamp(Math.round(old+r),20,99);const base=p.skillBase,nextBase=clamp(base+p.rating-old,15,99),residual=p.rating-old-(nextBase-base);p.skillBase=nextBase;
+  p.rating=noteArrondie(p,old+r);const base=p.skillBase,nextBase=clamp(base+p.rating-old,15,99),residual=p.rating-old-(nextBase-base);p.skillBase=nextBase;
   if(residual)p.skills=Object.fromEntries(Object.entries(p.skills).map(([key,value])=>[key,round(clamp(value-residual,15,99))]));
   // Le barème salarial lit la note de fin de saison, avant le solde de la transition.
   d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:old,minutes:d.minutes,appearances:d.appearances});d.history=d.history.slice(-12);
@@ -259,7 +268,7 @@ module.exports=function inSeasonDevelopment(){
     {playerId:p.id,age:p.age,season:completedSeason,lastSeason:null},{minutes:0,training:0,injuryWeeks:Math.min(52,p.injury||0),load:0});
    p.attributesV2=aged.player.attributesV2;const after=projected(p);
    const delta=Object.keys(oldSkills).reduce((sum,key)=>sum+after[key]-before[key],0)/Object.keys(oldSkills).length;
-   p.rating=clamp(Math.round(old+delta),20,99);const base=p.skillBase,nextBase=clamp(base+p.rating-old,15,99),residual=p.rating-old-(nextBase-base);p.skillBase=nextBase;
+   p.rating=noteArrondie(p,old+delta);const base=p.skillBase,nextBase=clamp(base+p.rating-old,15,99),residual=p.rating-old-(nextBase-base);p.skillBase=nextBase;
    p.skills=Object.fromEntries(Object.entries(oldSkills).map(([key,value])=>[key,round(clamp(value+after[key]-before[key]-residual,15,99))]));
    d.history.push({season:completedSeason,age:p.age,start:d.seasonStart,end:old,minutes:d.minutes,appearances:d.appearances});d.history=d.history.slice(-12);
    p.age=aged.state.age;d.potential=Math.max(p.rating,d.potential);d.decline=Math.max(0,Math.min(5,old-p.rating));d.seasonStart=p.rating;

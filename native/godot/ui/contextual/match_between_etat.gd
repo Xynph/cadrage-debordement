@@ -278,8 +278,8 @@ var _par_cle_fm := {}
 ## eux, comme le terrain du direct), numéro dedans, arc d'énergie autour, note au barème à côté, nom dessous.
 class Compo extends Control:
 	const Charte = preload("res://ui/charte.gd")
-	const POLICE = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
-	const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+	const POLICE = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
+	const CHIFFRES = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 	const PLACES := [Vector2(0.24, 0.06), Vector2(0.5, 0.06), Vector2(0.76, 0.06), Vector2(0.36, 0.2), Vector2(0.64, 0.2),
 		Vector2(0.12, 0.34), Vector2(0.88, 0.34), Vector2(0.5, 0.36), Vector2(0.3, 0.5), Vector2(0.7, 0.56),
 		Vector2(0.1, 0.8), Vector2(0.36, 0.68), Vector2(0.64, 0.74), Vector2(0.9, 0.8), Vector2(0.5, 0.92)]
@@ -384,8 +384,8 @@ class Compo extends Control:
 ## Barre miroir d'un chiffre : valeur et barre de chaque club de part et d'autre du libellé central.
 class BarreMiroir extends Control:
 	const Charte = preload("res://ui/charte.gd")
-	const POLICE = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
-	const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+	const POLICE = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
+	const CHIFFRES = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 	var valeurs: Array = [0.0, 0.0]
 	var textes: Array = ["", ""]
 	var libelle := ""
@@ -429,8 +429,8 @@ class BarreMiroir extends Control:
 ## tranche de 10 min (tirets et points) ; mi-temps et minute courante ; un clic ouvre les entrées dans les 22 m.
 class Cumul extends Control:
 	const Charte = preload("res://ui/charte.gd")
-	const POLICE = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
-	const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+	const POLICE = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
+	const CHIFFRES = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 	signal choisi
 	var reperes: Array = []
 	var scores: Dictionary = {}

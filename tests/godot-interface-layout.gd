@@ -86,7 +86,7 @@ func press_page() -> bool:
 
 func press_from_mail() -> bool:
 	app._navigate("Réception"); await settle(); app.coach.close()
-	for id in ["InboxActivity_todo","InboxPressInvitation","InboxOpenPressInvitation"]:
+	for id in ["InboxFolder0","InboxPressInvitation","InboxOpenPressInvitation"]:
 		var action := named(id) as Button
 		var available := action != null and action.is_visible_in_tree() and not action.disabled
 		check(available,"Accès public à la conférence : "+id)

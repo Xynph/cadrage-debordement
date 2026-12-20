@@ -18,6 +18,7 @@ const SERIE_MIN = 3;
 const AGE_JEUNE = 20;
 // Largeur de la zone de tension autour d'une frontière du classement (places).
 const BANDE = 2;
+const JOURNEES_MIN = 4; // classement trop ouvert avant la 4e journée : ni maintien ni qualification ni tête
 // Taille d'un groupe de match : un jeune dans ce rang est prêt à jouer.
 const GROUPE = 23;
 
@@ -92,7 +93,7 @@ function build(model) {
     const moi = rang(own), lui = rang(advId), { haut, bas } = frontieres(ligue);
     if (Number.isInteger(moi) && Number.isInteger(lui)) {
       const joue = (ligue.rows.find(r => r.id === own)?.played) || 0;
-      if (joue > 0) {
+      if (joue >= JOURNEES_MIN) {
         const proche = (r, borne) => borne !== null && Math.abs(r - borne) <= BANDE;
         if (bas !== null && ((moi >= bas - BANDE && lui >= bas - BANDE))) ajoute('maintien', 'Maintien en jeu');
         else if (haut !== null && proche(moi, haut) && proche(lui, haut)) ajoute('qualification', 'Qualification en jeu');

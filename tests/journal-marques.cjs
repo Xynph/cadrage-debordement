@@ -24,9 +24,11 @@ const ANCIEN = [
   ["nativeAncienVeilleDerby", "replay.veilleDerby!==true"],
   ["nativeAncienPresseRoles", "replay.c==='press_conference'&&replay.presseRoles!==true"],
   ["nativeAncienRiviere", "replay.riviereCentre!==true"],
+  ["nativeAncienResteNote", "replay.resteNote!==true"],
   ["nativeAncienArchives", "replay.archivesDetaillees!==true"],
   ["nativeAncienCourrierMutation", "replay.courrierMutation!==true"],
   ["nativeAncienVedettes", "replay.vedettes!==true"],
+  ["nativeAncienEcartVedettes", "replay.vedettesEcart!==true"],
   ["nativeAncienMemoireJoueurs", "replay.memoireJoueurs!==true"],
   ["nativeAncienMentoratSuivi", "replay.mentoratSuivi!==true"],
   ["nativeAncienDispoHebdo", "replay.dispoHebdo!==true"],
@@ -46,7 +48,8 @@ const ANCIEN = [
   ["nativeAncienneDotationJuillet", "replay.dotationCloture!==true"],
   ["nativeAncienSansRecuStaff", "replay.staffSansRecu!==true"],
   ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"],
-  ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"]
+  ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
+  ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

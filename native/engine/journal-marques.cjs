@@ -27,9 +27,11 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienVeilleDerby",marque:"veilleDerby",doc:"Avant veilleDerby : aucun courrier de la veille d'un derby (club-mail.cjs, 19/12/2026)."},
   {ancien:"nativeAncienPresseRoles",marque:"presseRoles",seulement:"press_conference",doc:"Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs)."},
   {ancien:"nativeAncienRiviere",marque:"riviereCentre",doc:"Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs)."},
+  {ancien:"nativeAncienResteNote",marque:"resteNote",doc:"Avant resteNote : la transition annuelle arrondissait la note chaque saison et un déclin de moins d'un demi-point par an s'effaçait (in-season-development.cjs, 20/12/2026)."},
   {ancien:"nativeAncienArchives",marque:"archivesDetaillees",doc:"Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail)."},
   {ancien:"nativeAncienCourrierMutation",marque:"courrierMutation",doc:"Avant courrierMutation : à la prise de poste, le courrier « à répondre » de l'ancien club restait ouvert (club-mail.cjs)."},
   {ancien:"nativeAncienVedettes",marque:"vedettes",doc:"Avant vedettes : aucun joueur ne refuse de venir pour la taille du club (club-budget.cjs, vedetteRefus)."},
+  {ancien:"nativeAncienEcartVedettes",marque:"vedettesEcart",doc:"Avant vedettesEcart : un joueur refusait seulement au-delà de 10 points au-dessus de nos 15 meilleurs (club-budget.cjs, VEDETTE_ECART ; 5 depuis le 20/12/2026, affaires-transferts.json)."},
   {ancien:"nativeAncienMemoireJoueurs",marque:"memoireJoueurs",doc:"Avant memoireJoueurs : ni identité, ni mouvement, ni effectif de saison des joueurs du club (memoire-joueurs.cjs, 07/12/2026)."},
   {ancien:"nativeAncienMentoratSuivi",marque:"mentoratSuivi",doc:"Avant mentoratSuivi : aucun relevé de duo ni duo terminé écrit (staff-mentoring.cjs, 08/12/2026)."},
   {ancien:"nativeAncienDispoHebdo",marque:"dispoHebdo",doc:"Avant dispoHebdo : le relevé hebdomadaire du groupe ne comptait pas les joueurs disponibles (club-budget.cjs)."},
@@ -49,6 +51,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienneDotationJuillet",marque:"dotationCloture",doc:"Avant `dotationCloture` : les prolongations du 1er juillet comptaient 2,5 M€ par club géré, pas ce que la clôture verse."},
   {ancien:"nativeAncienSansRecuStaff",marque:"staffSansRecu",doc:"Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts réglés après elle, et la prévision comptait leur forfait de la semaine."},
   {ancien:"nativeAncienPrevisionSemaineOuverte",marque:"previsionSemaineOuverte",doc:"Avant previsionSemaineOuverte : la prévision de la semaine ouverte comptait la paie ordinaire du moment, pas celle de la séance."},
+  {ancien:"nativeAncienParcours",marque:"parcoursJoueur",doc:"Avant parcoursJoueur : aucun fait de parcours (blessure, retour, prolongation, prêt) écrit dans la mémoire des joueurs (memoire-joueurs.cjs, 19/12/2026)."},
   {ancien:"nativeAncienDefaiteRecit",marque:"defaiteRecit",doc:"Avant defaiteRecit : une défaite marquante ne laisse ni mot du vestiaire ni souvenir dans la mémoire du club (club-mail.cjs, 19/12/2026)."}
 ].map(Object.freeze));
 

@@ -327,10 +327,12 @@ var _nette: Font
 func _police_nette() -> Font:
 	if _nette == null:
 		_nette = C.BOLD
-		if C.BOLD is FontFile:
-			var copie := (C.BOLD as FontFile).duplicate() as FontFile
+		if C.BOLD is FontVariation and (C.BOLD as FontVariation).base_font is FontFile:
+			var copie := ((C.BOLD as FontVariation).base_font as FontFile).duplicate() as FontFile
 			copie.hinting = TextServer.HINTING_NONE
-			_nette = copie
+			var variante := (C.BOLD as FontVariation).duplicate() as FontVariation
+			variante.base_font = copie
+			_nette = variante
 	return _nette
 
 func _suivre_premier_pas(action: Dictionary) -> void:
