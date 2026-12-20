@@ -120,6 +120,14 @@ func run() -> void:
 		if frise == null: continue
 		for s in range(1, 12): check(frise.find_child("FriseLigne%d" % s, true, false) != null, cle + " : ligne de la saison %d" % s)
 		check(found("FriseTotal") != null, cle + " : ligne Total")
+		# La note du Total est la moyenne des notes des lignes, pondérée par les matchs : jamais au-dessus de la meilleure ligne, la même à toute taille d'écran.
+		var notes_lignes: Array[float] = []
+		for s in range(1, 12):
+			var ligne := frise.find_child("FriseLigne%d" % s, true, false)
+			if ligne != null and ligne.has_meta("note") and float(ligne.get_meta("note")) >= 0.0: notes_lignes.append(float(ligne.get_meta("note")))
+		var note_total := float(frise.get_meta("note_total", -1.0))
+		check(note_total >= 0.0 and note_total <= notes_lignes.max() + 0.001 and note_total >= notes_lignes.min() - 0.001, cle + " : note du Total entre la plus basse et la plus haute ligne (%.2f)" % note_total)
+		check(absf(note_total - 6.7) < 0.06, cle + " : note du Total identique à toute taille (6,7) : %.2f" % note_total)
 		check(found("PlayerParcoursNiveau") == null and found("PlayerParcoursMatchs") != null and found("PlayerParcoursMinutes") != null, cle + " : trois tuiles, plus de tuile Niveau")
 		check(found("FriseFait") != null, cle + " : des infos en pastilles")
 		check(found("FriseNote") != null, cle + " : note moyenne de match en pastille")

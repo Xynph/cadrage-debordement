@@ -246,6 +246,11 @@ static func _filet(parent: Node, y: float, nom: String) -> void:
 	l.name = nom
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## Pastille de note un peu plus grande à 720p : les chiffres (6, 8) restent distincts.
+static func _rect_note(droite: float, centre_y: float) -> Rect2:
+	var k := 1.3 if C.density < 0.7 else 1.0
+	return Rect2(droite - 84.0 * k, centre_y - 22.0 * k, 84.0 * k, 44.0 * k)
+
 static func _densite_note() -> float:
 	return clampf(C.density, 0.55, 1.1)
 
@@ -253,7 +258,7 @@ static func _case(parent: Node, cle: String, centre_y: float, r: Dictionary, cor
 	var droite: float = DROITE[cle]
 	if cle == "note":
 		if float(r.note) >= 0.0:
-			NotesMatch.pastille(parent, Rect2(droite - 84.0, centre_y - 22.0, 84, 44), float(r.note), _densite_note()).name = "FriseNote"
+			NotesMatch.pastille(parent, _rect_note(droite, centre_y), float(r.note), _densite_note()).name = "FriseNote"
 		else: _label(parent, droite - 20.0, centre_y + float(corps) * 0.36, "—", corps, Charte.IVOIRE_3, 600, 110.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		return
 	var v := int(r[cle])
@@ -351,6 +356,7 @@ static func _tableau(panneau: Panel, app: Control, rangs: Array[Dictionary]) -> 
 		_filet(panneau, y + hl + 2.0, "FriseFilet%d" % saison)
 		var ligne := Button.new()
 		ligne.name = "FriseLigne%d" % saison
+		ligne.set_meta("note", float(r.note))
 		ligne.flat = true
 		ligne.focus_mode = Control.FOCUS_NONE
 		ligne.tooltip_text = ""
@@ -378,6 +384,7 @@ static func _tableau(panneau: Panel, app: Control, rangs: Array[Dictionary]) -> 
 	panneau.set_meta("positions", positions)
 	# Total.
 	var total := _total(rangs)
+	panneau.set_meta("note_total", float(total.note))
 	D.rect(panneau, Rect2(20, y + 8.0, LARGEUR - 40.0, HAUT_LIGNE + 8.0), Color(Charte.CREME, 0.05), 12).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cy_t := y + 12.0 + HAUT_LIGNE / 2.0
 	_label(panneau, X_ANNEE, cy_t + 11.0, "Total", 32, Charte.IVOIRE, 700, 190).name = "FriseTotal"
@@ -437,7 +444,7 @@ static func _bloc(bloc: Control, rangs: Array, saison: int) -> void:
 		for cle: String in colonnes:
 			var droite: float = DROITE[cle]
 			if cle == "note":
-				if float(l.note) >= 0.0: NotesMatch.pastille(bloc, Rect2(droite - 84.0, cy - 22.0, 84, 44), float(l.note), _densite_note()).name = "FriseNoteBloc%d" % i
+				if float(l.note) >= 0.0: NotesMatch.pastille(bloc, _rect_note(droite, cy), float(l.note), _densite_note()).name = "FriseNoteBloc%d" % i
 				else: _label(bloc, droite - 20.0, cy + 11.0, "—", 30, Charte.IVOIRE_3, 600, 110.0, HORIZONTAL_ALIGNMENT_RIGHT)
 			else:
 				var v := int(l[cle])
