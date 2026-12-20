@@ -183,7 +183,7 @@ func notation_reelle() -> bool:
 	return _prefs().data.has(CLE_NOTATION)
 
 func echelle_reelle() -> bool:
-	return _prefs().data.has(CLE_ATTRIBUTS)
+	return _prefs() != null  ## clé facultative du profil (#1944) : absente = « 100 », écrite au premier choix
 
 func notation() -> String:
 	return str(_prefs().data.get(CLE_NOTATION, "lettres")) if notation_reelle() else _notation_simulee
