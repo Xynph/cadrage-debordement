@@ -59,8 +59,16 @@ func run() -> void:
 	app._reset_reception()
 	app._navigate("Réception", false)
 	await settle()
+	# Sélections et couleurs : courriers d'information, sous l'onglet « À savoir ».
+	reception()._state(app).activity_filter = "info"
+	reception()._state(app).selected = ""
+	app._render()
+	await settle()
 	await groupe_selections()
 	await couleurs()
+	reception()._state(app).activity_filter = "all"
+	app._render()
+	await settle()
 	await repere_a_faire()
 	await capture()
 	await filtre_a_faire()
@@ -138,10 +146,9 @@ func filtre_a_faire() -> void:
 	var groupe := app.root_content.find_child("InboxSelections", true, false) as Button
 	var attendus: int = selections().filter(func(message: Dictionary): return Reading.status(message, app.model).key == "todo").size()
 	check(groupe != null and int(groupe.get_meta("todo_count", -1)) == attendus, "Ligne « Sélections » : réponses attendues (%d)" % attendus)
-	var bouton := app.root_content.find_child("InboxActivity_todo", true, false) as Button
-	check(bouton != null, "Filtre « À faire »")
-	if bouton == null: return
-	bouton.pressed.emit()
+	# Plus de pastille « À faire » (onglet « À décider ») : le filtre d'état reste posé par l'état de la Réception.
+	reception()._state(app).activity_filter = "todo"
+	app._render()
 	await settle()
 	check(app.root_content.find_child("InboxSelections", true, false) == null, "« À faire » : aucune ligne réunie")
 	var visibles := lignes().map(func(node: Button): return str(node.get_meta("message_id")))

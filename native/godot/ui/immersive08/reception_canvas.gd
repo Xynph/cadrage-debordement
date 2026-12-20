@@ -18,6 +18,7 @@ const ClubMail = preload("res://ui/club_mail.gd")
 const Debut = preload("res://ui/immersive08/reception_debut.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Liste = preload("res://ui/immersive08/reception_liste.gd")
+const Replie = preload("res://ui/immersive08/reception_replie.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
@@ -349,7 +350,7 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				continue
 		result.append({"section":section, "key":group.key, "messages":linked.duplicate(), "single":linked.size() == 1})
 	# Filtre « À faire » : chaque courrier sur sa propre ligne, rien de réuni.
-	if str(_state(app).get("activity_filter", "all")) == "all": result = _selections_reunies(result, oldest_first)
+	if str(_state(app).get("activity_filter", "all")) in ["all", "info"]: result = _selections_reunies(result, oldest_first)
 	for entry: Dictionary in result:
 		entry.collapsed = entry.single and entry.messages.size() > 1
 		if entry.collapsed:
@@ -412,6 +413,8 @@ static func open_message(app: Control, id: String) -> void:
 		if message.id != id: continue
 		if state.category != _service(message): state.category = "Tous"
 		if not _visible(message, state): state.folder = 3 if state.marks.get(id, {}).get("archived", false) else 0
+		# Une information s'ouvre sous l'onglet « À savoir » (la vue « À décider » ne la montre pas).
+		if state.folder == 0 and Reading.status(message, app.model).key == "info": state.activity_filter = "info"
 		state.expanded_threads[Reading.thread_key(message)] = true
 		break
 	state.selected = id
@@ -439,7 +442,7 @@ static func ouvrir_non_lu(app: Control, message: Dictionary) -> void:
 	var state := _state(app)
 	state.folder = 0
 	state.category = "Tous"
-	state.activity_filter = "all"
+	state.activity_filter = "info" if Reading.status(message, app.model).key == "info" else "all"
 	state.selected = message.id
 	state.press_opened = message.id if message.has("press_invitation") else ""
 	state.expanded_threads[Reading.thread_key(message)] = true
@@ -562,6 +565,8 @@ static func build(app: Control) -> Control:
 		visible.append_array(entry.messages)
 	if not visible.any(func(message: Dictionary): return message.id == state.selected):
 		var ordinary := visible.filter(func(message: Dictionary): return not message.has("press_invitation"))
+		# Vue « À décider » : la lettre ouverte est une décision, jamais une information repliée (plus de décision : lettre vide).
+		if Replie.actif(state): ordinary = ordinary.filter(func(message: Dictionary): return Reading.status(message, app.model).key != "info")
 		state.selected = "" if ordinary.is_empty() else ordinary[0].id
 	var current: Dictionary = {}
 	for message: Dictionary in visible:

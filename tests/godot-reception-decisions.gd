@@ -89,9 +89,9 @@ func run() -> void:
 	var before := FileAccess.get_sha256(file)
 	var sequence: int = app.bridge._next_id
 	await capture("01-reception-tous")
-	await activate("InboxActivity_todo")
+	await activate("InboxFolder0")
 	var state: Dictionary = app.Immersive.Reception._state(app)
-	check(state.activity_filter == "todo", "Filtre À faire activé au clavier")
+	check(state.activity_filter == "all" and int(state.folder) == 0, "Onglet « À décider » activé au clavier")
 	await activate("InboxPressInvitation")
 	var selected := str(state.selected)
 	check(not selected.is_empty(), "Invitation sélectionnée explicitement")
@@ -147,7 +147,7 @@ func run() -> void:
 	check(app.bridge._next_id == sequence, "Parcours de lecture sans commande moteur supplémentaire")
 	# Opening the mandatory appointment locks navigation until the real answers
 	# are published and its persisted continuation is acknowledged.
-	await activate("InboxActivity_todo")
+	await activate("InboxFolder0")
 	await activate("InboxPressInvitation")
 	var press_selected := str(state.selected)
 	await activate("InboxOpenPressInvitation")

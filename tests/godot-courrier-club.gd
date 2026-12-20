@@ -116,10 +116,10 @@ func reply_and_open() -> void:
 	for effect: Node in reply.find_children("InboxReplyEffect*", "Label", true, false): check((effect as Label).get_theme_font_size("font_size") >= maxi(12, roundi(20 * C.density)), "Effet de tuile lisible : " + (effect as Label).text)
 	var tile_icon := reply.find_child("InboxReplyIcon", true, false) as Control
 	check(tile_icon != null and tile_icon.size.y >= 70.0 * C.density, "Icône de tuile grande")
-	var todo_before := int(button("InboxActivity_todo").text.get_slice(" ", 2)) if button("InboxActivity_todo") != null else -1
+	var todo_before := int(button("InboxFolder0").text.get_slice(" ", 2)) if button("InboxFolder0") != null else -1
 	var awaited: bool = Reception.Reading.status(Reception._messages(app).filter(func(m: Dictionary) -> bool: return str(m.id) == str(mail.id))[0], app.model).key == "todo"
-	if awaited: check(row.find_child("InboxRowRequired", true, false) != null and row.find_child("InboxTodoTag", true, false) != null, "Avant la réponse : liseré rouge et étiquette (échéance) dans la liste")
-	if awaited: check(row.find_child("InboxRowReply_" + str(option.id), true, false) != null, "La ligne porte la réponse en bouton")
+	if awaited: check(row.find_child("InboxRowRequired", true, false) != null and row.find_child("InboxRowUrgence", true, false) != null, "Avant la réponse : liseré rouge et icône d'urgence dans la liste")
+	if awaited: check(row.find_children("InboxRowReply_*", "Button", true, false).is_empty(), "La ligne ne porte plus de bouton de réponse (demande de Léo, 19/12/2026) : la réponse est dans le panneau")
 	reply.pressed.emit()
 	await process_frame
 	check(str(app.model.get("clubLife", {}).get("clubMail", {}).get("reponses", {}).get(str(mail.id), "")) == str(option.id), "Un clic envoie la réponse, affichée dès le clic")
@@ -131,10 +131,11 @@ func reply_and_open() -> void:
 		await settle()
 	check(button("InboxClubMailReply_" + str(option.id)) == null, "Plus de réponse proposée une fois répondu")
 	# Répondu : la ligne redevient normale (ni rouge ni « RÉPONSE REQUISE »), marque sobre « ✓ RÉPONDU », compteur À faire à jour.
-	answered_row(mail, "✓ RÉPONDU")
+	await answered_row(mail)
 	var todo_after: Array = Reception._messages(app).filter(func(m: Dictionary) -> bool: return Reception.Reading.status(m, app.model).key == "todo").map(func(m: Dictionary) -> String: return str(m.id))
 	check(not todo_after.has(str(mail.id)), "Répondu : le courrier sort des « À faire »")
-	if awaited and button("InboxActivity_todo") != null: check(button("InboxActivity_todo").text == "À faire %d" % todo_after.size(), "Compteur « À faire » mis à jour après la réponse (avant %d, après %s)" % [todo_before, button("InboxActivity_todo").text])
+	var attente_apres: int = Reception._messages(app).filter(func(m: Dictionary) -> bool: return Reception.Reading.status(m, app.model).key == "waiting").size()
+	if awaited and button("InboxFolder0") != null: check(button("InboxFolder0").text == "À décider %d" % (todo_after.size() + attente_apres), "Compteur « À décider » mis à jour après la réponse (avant %d, après %s)" % [todo_before, button("InboxFolder0").text])
 	var done: Node = app.root_content.find_child("InboxReplyDone", true, false)
 	check(done != null and done.find_child("InboxReplyDoneWho", true, false) != null and (done.find_child("InboxReplyDoneWho", true, false) as Label).text == "TA RÉPONSE", "Bande de la réponse donnée : « TA RÉPONSE »")
 	var open := button("InboxClubMailOpen")
@@ -183,10 +184,13 @@ func delegate_to_gabi() -> void:
 	for option: Dictionary in mail.reponses:
 		if str(option.id) == expected: libelle = str(option.libelle)
 	check(label != null and label.text == libelle, "Réponse de Gabi écrite : " + libelle)
+	var ouvert_gabi: String = str(Reception._state(app).selected)
+	await filtre("InboxActivity_info")
 	var row: Node = app.root_content.find_child("InboxClubMail_" + str(mail.id).replace("-", "_"), true, false)
 	check(row != null and not str(row.get_meta("message_text", "")).contains("Gabi a répondu : " + libelle), "La lettre ne répète pas la réponse de Gabi déjà dite par la bande du bas")
+	await retour_decisions(ouvert_gabi)
 	check(button("InboxClubMailDelegate") == null, "Plus de délégation une fois répondu")
-	answered_row(mail, "✓ GABI A RÉPONDU")
+	await answered_row(mail)
 
 ## Flèches d'effet écrites sur un contrôle (textes et info-bulles de tout son contenu) : il ne doit y en avoir aucune.
 func arrows(control: Control) -> Array:
@@ -196,8 +200,8 @@ func arrows(control: Control) -> Array:
 		if item is Label or item is Button: texts.append(str(item.get("text")))
 	return texts.filter(func(text: String) -> bool: return text.contains("▲") or text.contains("▼"))
 
-## Maquette B : répondre sur la ligne, sans ouvrir le courrier. Un clic, une commande, le courrier ouvert ne change pas,
-## le courrier traité est lu et marqué « ✓ RÉPONDU ».
+## Ligne allégée (19/12/2026) : plus de réponse dans la liste ; un clic ouvre le courrier, la réponse se donne dans le panneau
+## (une commande, courrier lu, ligne sans rouge).
 func reply_from_list() -> void:
 	# Carrière neuve : les jours avancés plus haut s'arrêtent sur une rencontre à jouer.
 	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
@@ -233,30 +237,46 @@ func reply_from_list() -> void:
 	opened = str(state.selected)
 	check(opened != id, "Le courrier répondu n'est pas celui qui est ouvert")
 	var line := app.root_content.find_child("InboxClubMail_" + id.replace("-", "_"), true, false) as Button
-	var quick := line.find_child("InboxRowReply_" + str(option.id), true, false) as Button if line != null else null
-	check(quick != null and not quick.disabled and quick.text.begins_with(str(option.libelle)), "Bouton de réponse sur la ligne : " + str(option.libelle))
-	if quick == null or quick.disabled: return
-	check((line.find_child("InboxRowDelegate", true, false) != null) == (mail.get("adjoint") is String), "« Gabi » sur la ligne seulement s'il accepte la délégation")
+	check(line != null and line.find_children("InboxRowReply_*", "Button", true, false).is_empty() and line.find_child("InboxTodoTag", true, false) == null and line.find_child("InboxRowUrgence", true, false) != null, "La ligne n'a ni bouton ni étiquette, seulement l'icône d'urgence")
+	if line == null: return
+	line.pressed.emit()
+	await settle(8)
+	check(str(state.selected) == id, "Un clic sur la ligne ouvre le courrier dans le panneau")
+	var tile := app.root_content.find_child("InboxClubMailReply_" + str(option.id), true, false) as Button
+	check(tile != null and not tile.disabled, "La réponse attendue est dans le panneau : " + str(option.libelle))
+	check((app.root_content.find_child("InboxClubMailDelegate", true, false) != null) == (mail.get("adjoint") is String), "« Déléguer à Gabi » dans le panneau seulement s'il accepte la délégation")
+	if tile == null or tile.disabled: return
 	var sequence: int = app.bridge._next_id
-	quick.pressed.emit()
-	check(str(app.model.get("clubLife", {}).get("clubMail", {}).get("reponses", {}).get(id, "")) == str(option.id), "Un clic sur la ligne envoie la réponse, sans confirmation")
-	check(str(state.selected) == opened, "Le courrier ouvert ne change pas")
-	check(state.marks.get(id, {}).get("read", false), "Répondu depuis la liste : lu")
+	tile.pressed.emit()
 	await wait_engine()
+	check(str(app.model.get("clubLife", {}).get("clubMail", {}).get("reponses", {}).get(id, "")) == str(option.id), "Un clic sur la réponse du panneau l'envoie, sans confirmation")
+	check(state.marks.get(id, {}).get("read", false), "Répondu : lu")
 	check(app.bridge._next_id == sequence + 1 and app.route == "Réception", "Une seule commande, on reste en Réception")
 	var receipt: Variant = app.model.get("meta", {}).get("clubMailReply")
-	check(receipt is Dictionary and receipt.get("id") == id and receipt.get("choice") == option.id, "Réponse de la liste confirmée par le moteur")
-	answered_row(mail, "✓ RÉPONDU")
+	check(receipt is Dictionary and receipt.get("id") == id and receipt.get("choice") == option.id, "Réponse confirmée par le moteur")
+	await answered_row(mail)
 
-## Ligne d'un courrier répondu : sans liseré rouge ni « RÉPONSE REQUISE », avec la marque sobre attendue.
-func answered_row(mail: Dictionary, mark: String) -> void:
+## Ligne d'un courrier répondu : sans liseré rouge ni icône d'urgence ; « TA RÉPONSE » / « GABI A RÉPONDU » se lit dans le panneau.
+## Retour à « À décider », le courrier qui était ouvert le reste.
+func retour_decisions(ouvert: String) -> void:
+	await filtre("InboxFolder0")
+	if not ouvert.is_empty():
+		Reception._state(app).selected = ouvert
+		app._render()
+		await settle(6)
+
+func answered_row(mail: Dictionary) -> void:
+	# Un courrier répondu retombe en « à savoir » : sa ligne se lit sous cet onglet.
+	var ouvert: String = str(Reception._state(app).selected)
+	await filtre("InboxActivity_info")
 	var line: Node = app.root_content.find_child("InboxClubMail_" + str(mail.id).replace("-", "_"), true, false)
 	check(line != null, "Courrier répondu toujours dans la liste")
-	if line == null: return
-	check(line.find_child("InboxRowRequired", true, false) == null and line.find_child("InboxRowRequiredRule", true, false) == null and line.find_child("InboxTodoTag", true, false) == null, "Répondu : plus de rouge ni d'étiquette « RÉPONSE REQUISE »")
-	var tag: Node = line.find_child("InboxRowAnswered", true, false)
-	var texts: Array = [] if tag == null else tag.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-	check(texts.has(mark), "Marque sobre « %s » : %s" % [mark, str(texts)])
+	if line == null:
+		await retour_decisions(ouvert)
+		return
+	check(line.find_child("InboxRowRequired", true, false) == null and line.find_child("InboxRowRequiredRule", true, false) == null and line.find_child("InboxRowUrgence", true, false) == null, "Répondu : plus de rouge ni d'icône d'urgence")
+	await retour_decisions(ouvert)
+
 
 ## Non-régression (18/11) : « Lésion des ischio-jambiers » coupé dans le tableau de l'infirmerie et le panneau « Concerné ».
 ## Aux deux résolutions, aucun libellé de blessure n'est coupé : retour à la ligne actif, ni clip ni ellipse, taille minimale ≤ taille allouée.
@@ -389,7 +409,7 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 	check(app.root_content.find_children("InboxRelated_*", "", true, false).is_empty(), "Plus de cartes de courriers en bas à droite · " + tag)
 	# Filtres et services en pastilles au-dessus des deux colonnes : deux rangées au plus, entières, sans recouvrement.
 	var active: Array = Reception._messages(app).filter(func(item: Dictionary) -> bool: return not app.management_ui.reception.marks.get(item.id, {}).get("archived", false))
-	var wanted: Array = ["InboxFolder0", "InboxFolder1", "InboxActivity_todo", "InboxFolder2", "InboxFolder3"]
+	var wanted: Array = ["InboxFolder0", "InboxFolder1", "InboxFolder2", "InboxFolder3"]
 	for item: Dictionary in active:
 		var service := "InboxService_" + str(Reception._service(item))
 		if not wanted.has(service): wanted.append(service)
@@ -412,20 +432,15 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 			check(not chips[i].get_global_rect().grow(-1).intersects(chips[j].get_global_rect().grow(-1)), "Filtres sans recouvrement · %s / %s · %s · %s %s" % [chips[i].name, chips[j].name, tag, chips[i].get_global_rect(), chips[j].get_global_rect()])
 	check(node("InboxSort") == null and list.find_child("InboxMarkAllRead", true, false) == null, "Pas de tri ni de « Tout marquer comme lu » dans la liste (le lien est en haut à droite de l'écran) · " + tag)
 	check(node("InboxMarkAllRead") != null, "Lien « Tout marquer comme lu → » présent en haut à droite · " + tag)
-	# Réponses sur les lignes : dans leur ligne, libellé entier, sans recouvrement entre elles ni avec l'échéance.
-	var row_replies := 0
+	# Lignes allégées (19/12/2026) : ni bouton ni étiquette dans la ligne ; l'icône d'urgence est dedans.
+	var urgences := 0
 	for row: Button in rows():
-		var pieces: Array = row.find_children("InboxRow*", "Button", true, false)
-		row_replies += pieces.size()
-		var echeance := row.find_child("InboxTodoTag", true, false) as Control
-		for i in pieces.size():
-			var piece := pieces[i] as Button
-			check(row.get_global_rect().grow(1).encloses(piece.get_global_rect()), "Réponse dans sa ligne · " + piece.text + " · " + tag)
-			check(piece.size.x + .5 >= piece.get_theme_font("font").get_string_size(piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1, piece.get_theme_font_size("font_size")).x, "Libellé de réponse de ligne entier · " + piece.text + " · " + tag)
-			check(echeance == null or not echeance.get_global_rect().grow(-1).intersects(piece.get_global_rect().grow(-1)), "Réponse de ligne hors de l'échéance · " + piece.text + " · " + tag)
-			for j in range(i + 1, pieces.size()):
-				check(not piece.get_global_rect().grow(-1).intersects((pieces[j] as Control).get_global_rect().grow(-1)), "Réponses de ligne sans recouvrement · %s · %s · %s %s" % [piece.text, tag, piece.get_global_rect(), (pieces[j] as Control).get_global_rect()])
-	check(row_replies > 0, "Au moins un courrier porte ses réponses sur sa ligne · " + tag)
+		check(row.find_children("*", "Button", true, false).is_empty() or row.has_meta("thread_key"), "Aucun bouton dans une ligne de courrier · " + tag)
+		var urgence := row.find_child("InboxRowUrgence", true, false) as Control
+		if urgence != null:
+			urgences += 1
+			check(row.get_global_rect().grow(1).encloses(urgence.get_global_rect()), "Icône d'urgence dans sa ligne · " + tag)
+	check(urgences > 0, "Au moins un courrier porte son icône d'urgence · " + tag)
 	# Le mail ouvert : texte lisible, réponses visibles en bas du mail, aucun chevauchement.
 	var text := node("InboxMessageText")
 	check(reading_text().contains(str(mail.get("corps", "")).split("\n")[0].left(30)), "Le mail sélectionné est ouvert · " + tag)
@@ -482,17 +497,15 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 	var page_title := node("InboxPageTitle") as Label
 	check(page_title != null and page_title.is_visible_in_tree() and page_title.get_theme_font_size("font_size") >= maxi(12, roundi(40 * C.density)), "Titre « Réception. » affirmé · " + tag)
 	check(mail_void(detail) <= .30, "Mail sans vide > 30 %% sous son contenu · %s (%d %%)" % [tag, roundi(mail_void(detail) * 100)])
-	# Icône du service à la place d'un même visage : un portrait seulement pour une personne identifiée.
+	# Un visage seulement pour une personne identifiée ; les expéditeurs de service n'en ont pas (la couleur de la famille suffit).
 	var portraits := 0
-	var icons := 0
 	for row: Button in rows():
 		var message: Array = Reception._messages(app).filter(func(item: Dictionary) -> bool: return str(item.id) == str(row.get_meta("message_id")))
 		if message.is_empty(): continue
-		if row.find_child("InboxCategoryPill", true, false) != null: icons += 1
-		else:
+		if row.find_child("InboxRowFace", true, false) != null or row.find_child("InboxRowDoctor", true, false) != null:
 			portraits += 1
-			check(not Reception._sender_player(app, message[0]).is_empty(), "Portrait réservé à une personne identifiée · " + str(row.name) + " · " + tag)
-	check(icons > 0, "Les expéditeurs de service ont une icône · " + tag + " (" + str(icons) + " icônes, " + str(portraits) + " portraits)")
+			check(not Reception._sender_player(app, message[0]).is_empty() or row.find_child("InboxRowDoctor", true, false) != null, "Visage réservé à une personne identifiée · " + str(row.name) + " · " + tag)
+		check(row.find_child("InboxCategoryPill", true, false) == null, "Aucune pastille de famille dans la ligne · " + str(row.name) + " · " + tag)
 	# Ordre de la liste = ordre d'affichage (le raccourci Espace ouvre le premier non lu de cette liste).
 	await expand_threads()
 	var ids: Array = rows().map(func(row: Button) -> String: return str(row.get_meta("message_id")))
@@ -521,8 +534,20 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 
 ## Ordre d'affichage de la boîte (dossier « Tous ») : priorités épinglées, puis jours (plus récents d'abord), fils
 ## regroupés. C'est aussi l'ordre de `next_unread` (raccourci Espace, #765).
+## Ordre de la liste « À décider » (vue par défaut) : les informations vivent sous l'onglet « À savoir » (19/12/2026).
 func display_order() -> Array:
+	return Reception.display_order(app).filter(func(m: Dictionary) -> bool: return Reception.Reading.status(m, app.model).key != "info").map(func(m: Dictionary) -> String: return str(m.id))
+
+## Ordre complet (décisions et informations) d'après le moteur.
+func display_order_tout() -> Array:
 	return Reception.display_order(app).map(func(m: Dictionary) -> String: return str(m.id))
+
+## Appuie sur un onglet de la rangée de filtres (« À décider » = InboxFolder0, « À savoir » = InboxActivity_info).
+func filtre(nom: String) -> void:
+	var chip := button(nom)
+	check(chip != null, "Onglet présent : " + nom)
+	if chip != null: chip.pressed.emit()
+	await settle(8)
 
 ## Les invitations du club sont des messages de la liste (catégorie Club, à faire), sans bande ni bouton blanc au-dessus de la boîte.
 ## Fixture d'interface contrôlée : le produit lit la projection du moteur, ici on y ajoute une invitation en attente.
@@ -638,7 +663,9 @@ func direction_a(mail: Dictionary) -> void:
 		check(today_at < position.call("mail-990001") and position.call("mail-990001") < yesterday_at, "Mail du jour sous « AUJOURD'HUI »")
 		check(yesterday_at < position.call("mail-990002"), "Mail de la veille sous « HIER »")
 	var press_row := node("InboxClubMail_mail_990001")
-	check(press_row != null and press_row.find_child("InboxTodoTag", true, false) != null, "Étiquette « À FAIRE · échéance » sur un mail qui attend une réponse")
+	check(press_row != null and press_row.find_child("InboxRowUrgence", true, false) != null, "Icône d'urgence sur un mail qui attend une réponse")
+	# Informations : sous l'onglet « À savoir » (19/12/2026).
+	await filtre("InboxActivity_info")
 	# Courriers identiques consécutifs : une ligne « ×2 », ouverte sur le plus récent ; l'autre n'a pas de ligne.
 	var twin := node("InboxClubMail_mail_990004")
 	check(twin != null and twin.find_child("InboxRowCount", true, false) != null and int(twin.get_meta("message_count", 1)) == 2, "Deux courriers identiques réunis en une ligne ×2")
@@ -648,8 +675,9 @@ func direction_a(mail: Dictionary) -> void:
 	var weather_message: Array = Reception._messages(app).filter(func(item: Dictionary) -> bool: return str(item.id) == "mail-990005")
 	check(not weather_message.is_empty() and weather_message[0].category == "Météo" and Reception.Reading.status(weather_message[0], app.model).key == "info", "Bulletin météo : catégorie Météo, information seulement")
 	var weather_row := node("InboxClubMail_mail_990005")
-	var weather_tag: Label = null if weather_row == null or weather_row.find_child("InboxTodoTag", true, false) == null else weather_row.find_child("InboxTodoTag", true, false).get_child(0) as Label
-	check(weather_tag == null, "Ni « À FAIRE » ni « URGENT » sur la météo")
+	check(weather_row == null or weather_row.find_child("InboxRowUrgence", true, false) == null, "Pas d'icône d'urgence sur la météo")
+	await retour_decisions("mail-990001")
+	press_row = node("InboxClubMail_mail_990001")
 	check(press_row != null and press_row.find_child("InboxRowHour", true, false) != null, "Heure de réception affichée")
 	# Gabarit presse : coupure de journal ; l'en-tête ne répète pas le nom du journal.
 	var sender := node("InboxSenderName") as Label
@@ -681,16 +709,9 @@ func direction_a(mail: Dictionary) -> void:
 	var money: Array = [] if advised == null else advised.find_children("InboxReplyEffect*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	check(money == ["Coût 1 000 €"] and arrows(advised).is_empty(), "Le montant reste, sans flèche : " + str(money))
 	check(advised != null and advised.find_child("InboxReplyAdvice", true, false) != null and reply != null and reply.find_child("InboxReplyAdvice", true, false) == null, "Avis de Gabi sur la seule réponse qu'il donnerait")
-	check(press_row != null and node("InboxClubMail_mail_990001").find_child("InboxRowReply_dementir", true, false) != null and node("InboxClubMail_mail_990001").find_child("InboxRowDelegate", true, false) != null, "Réponses et « Gabi » sur la ligne du courrier de presse")
+	check(reply != null and node("InboxClubMailDelegate") != null, "Réponses et « Déléguer à Gabi » dans le panneau du courrier de presse")
 	var press_line := node("InboxClubMail_mail_990001")
-	if press_line != null:
-		var priced := press_line.find_child("InboxRowReply_laisser", true, false) as Button
-		var free := press_line.find_child("InboxRowReply_dementir", true, false) as Button
-		var by_gabi := press_line.find_child("InboxRowDelegate", true, false) as Button
-		check(priced != null and priced.text == "Laisser dire · 1 000 €" and priced.size.x + .5 >= priced.get_theme_font("font").get_string_size(priced.text, HORIZONTAL_ALIGNMENT_LEFT, -1, priced.get_theme_font_size("font_size")).x, "Montant écrit en entier sur le bouton de ligne")
-		check(by_gabi != null and by_gabi.text == "Gabi · 1 000 €", "« Gabi » annonce le montant de sa réponse")
-		check(free != null and not free.text.contains("€"), "Aucun montant sur une réponse gratuite")
-		for piece: Button in press_line.find_children("InboxRow*", "Button", true, false): check(piece.size.x >= piece.size.y * 1.8, "Bouton de ligne jamais presque rond : " + piece.text)
+	check(press_line != null and press_line.find_children("InboxRowReply_*", "Button", true, false).is_empty(), "Aucun bouton de réponse sur la ligne du courrier de presse")
 	check(node("InboxReplyBandTitle") != null and node("InboxSpaceHint") == null, "Bande « RÉPONSE REQUISE », sans rappel Espace (Espace = Continuer dans toute la coque)")
 	if not capture_dir.is_empty() and DisplayServer.get_name() != "headless":
 		check(root.get_texture().get_image().save_png(capture_dir.path_join("reception-presse-1920x1080.png")) == OK, "Capture presse")
