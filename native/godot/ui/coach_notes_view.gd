@@ -66,6 +66,8 @@ static func open(app: Control, target: String = "career") -> AcceptDialog:
 	app.add_child(popup)
 	Dialogs.show_centered(popup, popup._taille)
 	popup._editor.grab_focus.call_deferred()
+	# Ouverture en fondu (composant commun fenetre_douce.gd : voile, contenu et fond du cadre).
+	preload("res://ui/fenetre_douce.gd").entrer(popup, popup._applicateur)
 	return popup
 
 func _px(n: float) -> int:
@@ -89,8 +91,8 @@ func _setup(app: Control, target: String) -> void:
 	# Échap passe par _touche : un brouillon ne se perd pas en fermant.
 	dialog_close_on_escape = false
 	window_input.connect(_touche)
-	confirmed.connect(queue_free)
-	canceled.connect(queue_free)
+	confirmed.connect(_sortir)
+	canceled.connect(_sortir)
 
 	_voile = ColorRect.new()
 	_voile.name = "CoachNoteVeil"
@@ -122,7 +124,8 @@ func _mesurer() -> void:
 ## Les deux volets à l'échelle courante. La page et la recherche sont reprises telles quelles si elles existent :
 ## la saisie, le curseur et l'annulation survivent à un changement de taille.
 func _construire() -> void:
-	add_theme_stylebox_override("panel", _boite(FOND, 22, 0, Color(Charte.IVOIRE, .16)))
+	_style_cadre = _boite(FOND, 22, 0, Color(Charte.IVOIRE, .16))
+	add_theme_stylebox_override("panel", _style_cadre)
 	_filtres.clear()
 	_volets = HBoxContainer.new()
 	_volets.set_meta("immersive_style_applied", true)
@@ -634,7 +637,22 @@ func _fermer() -> void:
 	if not _pending.is_empty() or _brouillon():
 		_retenir()
 		return
-	queue_free()
+	_sortir()
+
+## Fermeture en fondu (70 ms) puis libération ; Échap ou un clic pendant le fondu le coupe net.
+func _sortir() -> void:
+	preload("res://ui/fenetre_douce.gd").sortir(self, queue_free)
+
+var _style_cadre: StyleBoxFlat
+
+## Fondu de la fenêtre système : voile, contenu et fond du cadre (le panneau devient opaque dès 50 %).
+func _applicateur(visible: float) -> void:
+	if is_instance_valid(_voile): _voile.modulate.a = visible
+	var panneau := minf(1.0, 2.0 * visible)
+	if is_instance_valid(_volets): _volets.modulate.a = panneau
+	if _style_cadre != null:
+		_style_cadre.bg_color.a = panneau
+		_style_cadre.border_color.a = .16 * panneau
 
 func _retenir() -> void:
 	_status.text = "Enregistre ou annule d’abord."
