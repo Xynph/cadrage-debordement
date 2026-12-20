@@ -16,20 +16,31 @@ const EXTRA := {"crowd-whistle": "crowd-whistle.wav"}
 ## remplacent les clameurs WAV d'ASSETS pour le direct. Les identifiants restent ceux de cue_played.
 ## Le but réussi et le tir adverse manqué (soulagement du public) sont applaudis ; la déception joue crowd-groan.
 const RECORDED := {
-	"stadium-try": "match/foule-essai.ogg", "stadium-goal": "match/applaudissements.ogg", "stadium-miss": "match/applaudissements.ogg",
+	"stadium-try": "match/foule-essai.ogg", "stadium-goal": "match/foule-clameur-penalite.ogg", "stadium-miss": "match/applaudissements.ogg",
 	"crowd-groan": "match/foule-decue.ogg", "crowd-applause": "match/applaudissements.ogg", "crowd-murmur": "match/foule-rumeur.ogg",
-	"referee-whistle": "match/sifflet-court.ogg", "referee-whistle-long": "match/sifflet-fin.ogg",
+	"crowd-near-miss": "match/foule-occasion.ogg", "crowd-boo": "match/foule-huees.ogg",
+	"referee-whistle-start": "match/sifflet-coup-denvoi.ogg", "referee-whistle": "match/sifflet-court.ogg", "referee-whistle-long": "match/sifflet-fin.ogg",
 	"impact-tackle": "match/plaquage.ogg", "impact-scrum": "match/melee.ogg", "kick-pock": "match/coup-de-pied.ogg"}
 ## Fond sonore du stade : deux prises de 9,5 s jouées l'une après l'autre en fondu enchaîné (BED_FADE_S),
 ## dans un ordre tiré à chaque reprise de l'ambiance, pour que la nappe ne se répète pas.
 const BED_VARIANTS: Array[String] = ["match/ambiance-stade-1.ogg", "match/ambiance-stade-2.ogg"]
 const BED_FADE_S := 1.5
+## Ambiance « forte » (boucle sans couture) : elle remplace la nappe accélérée sous la clameur qui suit l'intensité de la foule.
+const BED_STRONG := "match/ambiance-stade-forte.ogg"
+## Musique (bus Musique, réglage music_volume / music_on) : menu et bureau en boucle, jamais en match.
+## Un fichier absent ne joue rien : les jingles et sons d'interface livrés plus tard se branchent seuls.
+const MUSIC := {"menu": "music/menu-theme.ogg", "bureau": "music/bureau-ambiance.ogg"}
+const JINGLES := {"fin-saison": "music/jingle-fin-saison.ogg", "titre": "music/jingle-titre.ogg", "saison-ratee": "music/jingle-saison-ratee.ogg"}
+const UI_OPTIONAL := {"ui-valider": "ui/valider.ogg", "ui-courrier": "ui/courrier.ogg"}
+const MUSIC_FADE_OUT_S := 0.8
+const MUSIC_FADE_IN_S := 1.6
 ## Bruits de match hors foule (bus Stade) : gain relatif, anti-rebond en temps de jeu (ms), écarts aléatoires
 ## de hauteur et de volume (± part) pour que deux plaquages ne sonnent jamais à l'identique.
 ## Les fichiers sont calés à -16 dBFS de crête (fenêtre de 50 ms) ; la nappe est à -39 dBFS (RMS actif).
 ## Gains : sifflets -8 dB (crête -24 dBFS, nettement au-dessus de la foule), impacts -12 à -15 dB (discrets).
 const EFFECTS := {
 	"referee-whistle": {"gain": 0.4, "cooldown": 700, "pitch": 0.03, "volume": 0.08},
+	"referee-whistle-start": {"gain": 0.4, "cooldown": 700, "pitch": 0.0, "volume": 0.05},
 	"referee-whistle-long": {"gain": 0.4, "cooldown": 3000, "pitch": 0.0, "volume": 0.0},
 	"impact-tackle": {"gain": 0.18, "cooldown": 250, "pitch": 0.12, "volume": 0.2},
 	"impact-scrum": {"gain": 0.22, "cooldown": 1500, "pitch": 0.06, "volume": 0.12},
@@ -39,7 +50,7 @@ const EFFECTS := {
 ## (tir au but, transformation, renvoi, jeu au pied) ; « tackle » : fin d'une course plaquée ;
 ## « break »/« end » : mi-temps et fin du match.
 const EFFECTS_FOR := {
-	"kickoff": [["referee-whistle", 0], ["kick-pock", 450]],
+	"kickoff": [["referee-whistle-start", 0], ["kick-pock", 450]],
 	"kick": [["kick-pock", 0]], "drop22": [["kick-pock", 0]], "goalLine": [["kick-pock", 0]],
 	"penalty": [["referee-whistle", 0]], "hand-fault": [["referee-whistle", 0]],
 	"card": [["referee-whistle", 0]], "ingoal": [["referee-whistle", 0]], "try": [["referee-whistle", 200]],
@@ -111,7 +122,7 @@ var game_clock := Callable()
 ## Deux réactions plus proches que cela (temps de jeu) : la plus importante gagne.
 const REACTION_WINDOW_MS := 350
 ## Importance d'une réaction : essai > transformation > tentative manquée > sifflets de pénalité.
-const REACTION_PRIORITY := {"stadium-try": 4, "stadium-goal": 3, "stadium-miss": 2, "crowd-whistle": 1, "crowd-groan": 1, "crowd-applause": 1}
+const REACTION_PRIORITY := {"crowd-boo": 1, "crowd-near-miss": 2, "stadium-try": 4, "stadium-goal": 3, "stadium-miss": 2, "crowd-whistle": 1, "crowd-groan": 1, "crowd-applause": 1}
 ## Clameur (19/11/2026) : une seconde couche de l'ambiance, plus aiguë, dont le gain suit l'intensité
 ## de la foule (match_foule.gd) : rumeur au repos, enfle dans les 22 mètres, explose à l'essai, retombe.
 ## La couche d'ambiance d'origine (_bed) garde exactement son gain.
@@ -164,7 +175,7 @@ func setup(app: Control) -> bool:
 		bed_takes.append(take)
 	if _bus_users == 0:
 		_created_buses.clear()
-		for label in ["Interface", "Stade"]:
+		for label in ["Interface", "Stade", "Musique"]:
 			var index := AudioServer.get_bus_index(label)
 			if index < 0:
 				AudioServer.add_bus()
@@ -197,8 +208,9 @@ func setup(app: Control) -> bool:
 		playlist.set_list_stream(index, _bed_takes[index])
 	_bed.stream = playlist
 	_clameur = _player("StadiumClameur", "Stade")
-	_clameur.stream = _looped(_bed_takes[0], true)
-	_clameur.pitch_scale = CLAMEUR_PITCH
+	var strong := _load_stream(BED_STRONG)
+	_clameur.stream = _looped(strong, true) if strong != null else _looped(_bed_takes[0], true)
+	_clameur.pitch_scale = 1.0 if strong != null else CLAMEUR_PITCH
 	_clameur.volume_db = -80.0
 	_sifflet = _player("RefereeWhistle", "Stade")
 	if ResourceLoader.exists(SIFFLET_ARBITRE) or FileAccess.file_exists(SIFFLET_ARBITRE):
@@ -206,6 +218,7 @@ func setup(app: Control) -> bool:
 		if sifflet != null:
 			_streams["referee-whistle"] = sifflet
 	_brancher_foule(_foule_direct)
+	_setup_music()
 	preferences.changed.connect(apply_preferences)
 	preferences.error_changed.connect(_preference_error)
 	apply_preferences()
@@ -276,6 +289,13 @@ func apply_preferences() -> void:
 		var value := preferences.get_value(item[1]) if _profile_ready else 0
 		AudioServer.set_bus_volume_linear(index, float(value) / 100.0)
 		AudioServer.set_bus_mute(index, value == 0)
+	var music_bus := AudioServer.get_bus_index("Musique")
+	if music_bus >= 0:
+		var music_value := preferences.get_value("music_volume") if _profile_ready else 0
+		AudioServer.set_bus_volume_linear(music_bus, float(music_value) / 100.0)
+		AudioServer.set_bus_mute(music_bus, music_value == 0 or not _music_allowed())
+	if not _music_allowed():
+		_stop_music()
 	if not _profile_ready or preferences.get_value("interface_volume") == 0:
 		_ui.stop()
 	if not _profile_ready or preferences.get_value("stadium_volume") == 0 or not preferences.get_flag("match_sounds"):
@@ -340,8 +360,17 @@ func play_interface() -> bool:
 func notify_error() -> bool:
 	return _play_ui("ui-error")
 
+## Sons d'interface livrés à part (validation d'une décision, courrier) : rien ne joue si le fichier manque.
+func play_validation() -> bool:
+	return _play_ui("ui-valider")
+
+func play_mail() -> bool:
+	return _play_ui("ui-courrier")
+
 func _play_ui(id: String) -> bool:
 	if not _registered or not _profile_ready or preferences.get_value("interface_volume") == 0:
+		return false
+	if not _streams.has(id) and not _music_streams.has(id):
 		return false
 	var now := Time.get_ticks_msec()
 	if id == "ui-error":
@@ -353,7 +382,7 @@ func _play_ui(id: String) -> bool:
 			return false
 		_last_ui_ms = now
 	_ui.stop()
-	_ui.stream = _streams[id]
+	_ui.stream = _streams[id] if _streams.has(id) else _music_streams[id]
 	_ui.play()
 	cue_played.emit(id)
 	return true
@@ -363,6 +392,7 @@ func set_voice_active(value: bool) -> void:
 	_voice_active = value
 
 func refresh_visibility(route: String, live_visible: bool) -> void:
+	_music_want = music_for_route(route)
 	_shown = route == "Match" and live_visible
 	_active = _shown and (_live_active or _presenting)
 
@@ -461,6 +491,8 @@ func _crowd_cue(kind: String, team: int) -> Dictionary:
 			return {"id": "crowd-whistle", "mood": "sifflets"} if team == 1 else {}
 		"hand-fault":
 			return {"id": "crowd-groan", "mood": "deception"} if team == 0 else {}
+		"card":
+			return {"id": "crowd-boo", "mood": "sifflets"} if team == 0 else {}
 		"turnover":
 			return {"id": "crowd-applause", "mood": "joie"} if team == 0 else {}
 	return {}
@@ -525,6 +557,7 @@ func _process(delta: float) -> void:
 	_game_ms += int(delta * 1000.0)
 	if not _registered:
 		return
+	_update_music(delta)
 	var enabled := _active and _profile_ready and preferences.get_value("stadium_volume") > 0 and preferences.get_flag("match_sounds")
 	var desired := (0.35 if _voice_active else 1.0) if enabled else 0.0
 	_bed_gain = move_toward(_bed_gain, desired, delta / 0.22)
@@ -715,7 +748,11 @@ func _play_reaction(id: String, mood: String = "joie", live_only: bool = true) -
 		_reaction_out_gain = _reaction_gain
 	_reaction.stop()
 	# Déception : un « oooh » qui retombe, un peu plus grave et plus bas.
-	_reaction.stream = _streams["crowd-groan" if mood == "deception" else id]
+	var stream_id := "crowd-groan" if mood == "deception" else id
+	# Occasion manquée du domicile : le souffle de la foule, pas le « oooh » d'un essai ou d'un but adverse.
+	if id == "stadium-miss" and mood == "deception" and _streams.has("crowd-near-miss"):
+		stream_id = "crowd-near-miss"
+	_reaction.stream = _streams[stream_id]
 	# Enregistrement réel : abaissé de 4 % seulement (au-delà, le public sonne ralenti).
 	_reaction.pitch_scale = 0.96 if mood == "deception" else 1.0
 	_reaction_scale = 0.75 if mood == "deception" else 1.0
@@ -726,9 +763,88 @@ func _play_reaction(id: String, mood: String = "joie", live_only: bool = true) -
 	cue_played.emit(id)
 	return true
 
+## ---- Musique (menu, bureau) et jingles : bus Musique, jamais en match ----
+var _music: AudioStreamPlayer
+var _jingle: AudioStreamPlayer
+var _music_streams: Dictionary = {}
+var _music_id := ""
+var _music_want := ""
+var _music_gain := 0.0
+var music_route_id := ""
+
+signal music_changed(id: String)
+
+func _setup_music() -> void:
+	_music = _player("Music", "Musique")
+	_jingle = _player("Jingle", "Musique")
+	for table: Dictionary in [MUSIC, JINGLES, UI_OPTIONAL]:
+		for id in table:
+			var stream := _load_optional(str(table[id]))
+			if stream != null:
+				_music_streams[id] = _looped(stream, MUSIC.has(id)) if MUSIC.has(id) else stream
+
+## Fichier livré ou non : absent, rien ne joue (aucune erreur).
+func _load_optional(file: String) -> AudioStream:
+	var path := "res://audio/assets/" + file
+	if not (FileAccess.file_exists(path) or ResourceLoader.exists(path)):
+		return null
+	return _load_stream(file)
+
+func _music_allowed() -> bool:
+	return _registered and _profile_ready and preferences.get_value("music_volume") > 0 and preferences.get_flag("music_on")
+
+## Musique voulue selon l'écran : menu à l'accueil, bureau à la Réception et au Bureau, silence en match,
+## l'écran précédent continue ailleurs.
+func music_for_route(route: String) -> String:
+	if route in ["Accueil", "Création"]:
+		return "menu"
+	if route in ["Réception", "Bureau"]:
+		return "bureau"
+	if route in ["Match", "Préparation"]:
+		return ""
+	return _music_want
+
+func _stop_music() -> void:
+	if _music != null and is_instance_valid(_music):
+		_music.stop()
+	if _jingle != null and is_instance_valid(_jingle):
+		_jingle.stop()
+	_music_gain = 0.0
+	_music_id = ""
+
+## Jingle ponctuel (fin de saison, titre…) : coupe la musique en cours le temps du jingle, jamais en match.
+func play_jingle(id: String) -> bool:
+	if not _music_allowed() or _shown or not _music_streams.has(id) or not JINGLES.has(id):
+		return false
+	_music_gain = 0.0
+	_music.stop()
+	_music_id = ""
+	_jingle.stream = _music_streams[id]
+	_jingle.volume_db = linear_to_db(0.55 if _voice_active else 1.0)
+	_jingle.play()
+	music_changed.emit("jingle:" + id)
+	return true
+
+func _update_music(delta: float) -> void:
+	var want := _music_want if _music_allowed() and not _shown and not _jingle.playing else ""
+	if want != "" and not _music_streams.has(want):
+		want = ""
+	if want != _music_id:
+		_music_gain = move_toward(_music_gain, 0.0, delta / MUSIC_FADE_OUT_S)
+		if _music_gain <= 0.0:
+			_music.stop()
+			_music_id = want
+			if want != "":
+				_music.stream = _music_streams[want]
+				_music.play()
+				music_changed.emit(want)
+	else:
+		_music_gain = move_toward(_music_gain, 0.4 if _voice_active else 1.0, delta / MUSIC_FADE_IN_S) if want != "" else 0.0
+	_music.volume_db = linear_to_db(_music_gain) if _music_gain > 0.0 else -80.0
+
 ## Tous les lecteurs du gestionnaire (tests : suivre la libération des lectures en cours).
 func players() -> Array:
-	return [_ui, _bed, _reaction, _reaction_out, _whistle, _murmur, _clameur, _sifflet] + _impacts
+	return [_ui, _bed, _reaction, _reaction_out, _whistle, _murmur, _clameur, _sifflet, _music, _jingle] + _impacts
 
 func dispose() -> void:
 	if not _registered:
@@ -745,6 +861,7 @@ func dispose() -> void:
 			node.stream = null
 			node.queue_free()
 	_streams.clear()
+	_music_streams.clear()
 	_bed_takes.clear()
 	if preferences.changed.is_connected(apply_preferences):
 		preferences.changed.disconnect(apply_preferences)

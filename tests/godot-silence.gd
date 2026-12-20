@@ -72,9 +72,9 @@ func executer() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate(); root.add_child(app); await attendre_moteur()
 	if app.timer: app.timer.stop()
-	verifier(bool(ProjectSettings.get_setting("audio/rl27/son_coupe", false)), "son coupé dans le projet")
+	verifier(not bool(ProjectSettings.get_setting("audio/rl27/son_coupe", false)), "son rendu dans le projet")
 	var gabi: Script = load("res://guide/guide_speech.gd")
-	verifier(gabi.has_method("voix_systeme_permise") and not gabi.voix_systeme_permise(), "la voix du système (Gabi) reste muette au démarrage")
+	verifier(gabi.has_method("voix_systeme_permise") and gabi.voix_systeme_permise(), "la voix du système (Gabi) est permise (son rendu le 20/12/2026)")
 	var carte_du_i := false
 	for route: String in ["Bureau", "Effectif", "Sélections", "Recrutement", "Compétitions", "Club", "Réglages"]:
 		app._navigate(route); await poser(10); await attendre_moteur()
@@ -98,15 +98,11 @@ func executer() -> void:
 				break
 	verifier(carte_du_i, "un (i) de joueur a été survolé")
 	verifier(survols.values().reduce(func(a, b): return a + b, 0) >= 12, "assez de survols : " + str(survols))
-	# Réglages : plus rien de sonore à l'écran.
+	# Les réglages de son sont revenus (Léo, 20/12/2026) : volumes Stade, Interface et Musique, sons de match, musique.
 	var page := app.root_content.find_child("PreferencesPage", true, false) as Control
 	verifier(page != null, "écran Réglages ouvert")
-	for nom: String in ["PreferencesVolume", "PreferencesStadiumVolume", "PreferencesInterfaceVolume", "PreferencesMatchSounds", "PreferencesSoundInfo"]:
-		var c := app.root_content.find_child(nom, true, false) as Control
-		verifier(c == null or not c.is_visible_in_tree(), "Réglages : " + nom + " absent de l'écran")
-	if page != null:
-		for l: Node in page.find_children("*", "Label", true, false):
-			if (l as Label).is_visible_in_tree(): verifier(not (l as Label).text.to_upper() in ["SON", "SONS DE MATCH", "MUET"], "Réglages : plus de rubrique " + (l as Label).text)
+	for nom: String in ["PreferencesStadiumVolume", "PreferencesInterfaceVolume", "PreferencesMusicVolume", "PreferencesMatchSounds", "PreferencesMusicOn"]:
+		verifier(app.root_content.find_child(nom, true, false) != null, "Réglages : " + nom + " présent")
 	print("SILENCE ", JSON.stringify({"checks": controles, "failures": echecs, "survols": survols}))
 	app.queue_free()
 	await poser(5)

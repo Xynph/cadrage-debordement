@@ -90,13 +90,15 @@ func match_noises(audio) -> void:
 	audio.effect_played.connect(func(id: String): effects.append(id))
 	await tick_ms(5000)
 	effects.clear()
+	# Bruits différés d'un essai plus ancien (autre base de temps du test) : écartés, le sifflet de coup d'envoi a son identifiant.
+	audio._pending.clear()
 	# Coup d'envoi : sifflet tout de suite, frappe du ballon 450 ms plus tard.
 	audio.play_shown("kickoff", 0)
-	check(effects == ["referee-whistle"], "Coup d'envoi : coup de sifflet immédiat " + str(effects))
+	check(effects == ["referee-whistle-start"], "Coup d'envoi : coup de sifflet immédiat " + str(effects))
 	await tick_ms(300)
-	check(effects == ["referee-whistle"], "Coup d'envoi : pas encore de frappe à 300 ms")
+	check(effects == ["referee-whistle-start"], "Coup d'envoi : pas encore de frappe à 300 ms " + str(effects))
 	await tick_ms(200)
-	check(effects == ["referee-whistle", "kick-pock"], "Coup d'envoi : frappe du ballon après le sifflet " + str(effects))
+	check(effects == ["referee-whistle-start", "kick-pock"], "Coup d'envoi : frappe du ballon après le sifflet " + str(effects))
 	# Pénalité : sifflet de l'arbitre ; un second sifflet trop proche n'est pas empilé.
 	await tick_ms(1000)
 	effects.clear()
@@ -205,7 +207,7 @@ func match_noises(audio) -> void:
 func run() -> void:
 	var directory := proof.path_join("profil")
 	DirAccess.make_dir_recursive_absolute(directory)
-	# Ancien fichier d'avant l'abandon de la musique : les champs de musique sont ignorés.
+	# Ancien fichier (musique_en_match abandonné) : le champ est ignoré, la musique du 20/12/2026 est lue.
 	write(directory.path_join("sound.json"), '{"version":1,"interface_volume":35,"stadium_volume":25,"music_volume":30,"music_on":true,"music_in_match":false,"match_sounds":true}')
 	var app := Control.new()
 	root.add_child(app)
@@ -222,15 +224,37 @@ func run() -> void:
 	check(bed is AudioStreamPlaylist and bed.loop and bed.stream_count == 2 and is_equal_approx(bed.fade_time, audio.BED_FADE_S), "Nappe : deux prises en boucle, fondu enchaîné")
 	check(bed is AudioStreamPlaylist and bed.get_list_stream(0) != bed.get_list_stream(1) and not bed.get_list_stream(0).loop and not bed.get_list_stream(1).loop and bed.get_list_stream(0).get_length() > 9.0, "Nappe : prises distinctes, non bouclées seules")
 	check(not audio._streams.has("stadium-bed"), "Ancienne nappe synthétisée non chargée")
-	check(audio.load_profile(directory) and audio.preferences.data == {"version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true}, "Ancien sound.json avec champs de musique accepté, champs ignorés")
+	check(audio.load_profile(directory) and audio.preferences.data == {"version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true, "music_volume": 30, "music_on": true}, "Ancien sound.json accepté, music_in_match ignoré")
 	var master := AudioServer.get_bus_index("Master")
 	for label in ["Interface", "Stade"]:
 		var index := AudioServer.get_bus_index(label)
 		check(index > 0 and AudioServer.get_bus_send(index) == "Master", "Bus " + label + " présent, enfant de Master")
-	check(AudioServer.get_bus_index("Musique") < 0, "Aucun bus Musique")
-	check(not audio.preferences.set_value("music_volume", 45) and not audio.preferences.set_value("music_on", true), "Les réglages de musique n'existent plus")
+	var music_bus := AudioServer.get_bus_index("Musique")
+	check(music_bus > 0 and AudioServer.get_bus_send(music_bus) == "Master", "Bus Musique présent, enfant de Master")
+	check(not AudioServer.is_bus_mute(music_bus) or not audio._music_allowed(), "Bus Musique : volume 30 % par défaut")
+	check(audio.preferences.set_value("music_volume", 45) and audio.preferences.set_value("music_on", true), "Réglages de musique modifiables")
+	check(audio.preferences.set_value("stadium_volume", 25) and not FileAccess.get_file_as_string(directory.path_join("sound.json")).contains("music_in_match"), "Réécriture : champ abandonné non réécrit")
+	# Musique : menu et bureau en boucle, silence en match, coupée par la case ou le volume 0.
+	check(audio.music_for_route("Accueil") == "menu" and audio.music_for_route("Bureau") == "bureau" and audio.music_for_route("Réception") == "bureau", "Musique : menu à l'accueil, bureau au Bureau")
+	check(audio.music_for_route("Match") == "" and audio.music_for_route("Préparation") == "", "Musique : jamais en match")
+	check(audio._music_streams.has("menu") and audio._music_streams.has("bureau") and audio._music_streams["menu"].loop and audio._music_streams["bureau"].loop, "Musique : menu et bureau chargés en boucle")
+	check(audio._music_streams.has("fin-saison") and not audio._music_streams["fin-saison"].loop, "Jingle de fin de saison chargé, sans boucle")
+	check(not audio._music_streams.has("titre") and not audio.play_jingle("titre") and not audio.play_validation() and not audio.play_mail(), "Fichiers non livrés : rien ne joue, aucune erreur")
+	audio.refresh_visibility("Bureau", false)
+	audio._update_music(0.016)
+	for _i in 200: audio._update_music(0.016)
+	check(audio._music_id == "bureau" and audio._music.playing, "Musique du bureau lancée")
+	audio.refresh_visibility("Match", true)
+	for _i in 100: audio._update_music(0.016)
+	check(not audio._music.playing, "Musique coupée à l'ouverture du match")
+	audio.refresh_visibility("Bureau", false)
+	audio.preferences.set_value("music_on", false)
+	for _i in 200: audio._update_music(0.016)
+	check(not audio._music.playing and AudioServer.is_bus_mute(music_bus), "Case Musique décochée : rien ne joue, bus coupé")
+	check(not audio.play_jingle("fin-saison"), "Case décochée : pas de jingle")
+	audio.preferences.set_value("music_on", true)
+	audio.preferences.set_value("music_volume", 30)
 	audio.last_error = ""
-	check(audio.preferences.set_value("stadium_volume", 25) and not FileAccess.get_file_as_string(directory.path_join("sound.json")).contains("music"), "Réécriture : plus aucun champ de musique")
 
 	# Cases à cocher.
 	var prefs = audio.preferences

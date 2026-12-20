@@ -30,7 +30,8 @@ test('Bruits de match enregistrés : OGG présents, empreintes, boucles signalé
  assert.equal(manifest.recordings,true);assert.equal(manifest.third_party_assets,true);assert.match(manifest.origin,/ElevenLabs/);
  const source=fs.readFileSync(path.join(__dirname,'../native/godot/audio/soundscape.gd'),'utf8');
  const referenced=new Set([...source.matchAll(/"match\/([a-z0-9-]+\.ogg)"/g)].map(m=>m[1]));
- const files=manifest.sounds.map(s=>s.file);
+ const extra=JSON.parse(fs.readFileSync(path.join(dir,'sons-musique-manifest.json'),'utf8')).sounds.filter(s=>s.file.startsWith('match/')).map(s=>s.file.slice(6));
+ const files=manifest.sounds.map(s=>s.file).concat(extra);
  assert.deepEqual([...referenced].sort(),[...files].sort(),'chaque enregistrement est branché, aucun chemin orphelin');
  assert.deepEqual(fs.readdirSync(match).filter(f=>f.endsWith('.ogg')).sort(),[...files].sort(),'aucun OGG hors manifeste');
  let total=0;
@@ -54,6 +55,30 @@ test('Bruits de match enregistrés : OGG présents, empreintes, boucles signalé
  assert.doesNotMatch(provenance,/api[_-]?key|xi-api|sk_[a-z0-9]/i);
  const prompts=JSON.parse(provenance);
  for(const sound of manifest.sounds)assert.ok(prompts.sons.some(s=>s.file===sound.source&&s.text),sound.source+' : invite connue');
+});
+test('Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de musique en match, fichiers absents tolérés',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'sons-musique-manifest.json'),'utf8'));
+ assert.match(manifest.origin,/ElevenLabs/);
+ let total=0;
+ for(const sound of manifest.sounds){
+  const data=fs.readFileSync(path.join(dir,sound.file));
+  assert.equal(data.toString('ascii',0,4),'OggS',sound.file+' : OGG');
+  assert.equal(crypto.createHash('sha256').update(data).digest('hex'),sound.sha256,sound.file+' : empreinte');
+  assert.ok(sound.peak_dbfs<=-1,sound.file+' : pas de saturation');
+  total+=data.length;
+ }
+ assert.ok(total<3500000,'ajout léger : '+total+' octets');
+ assert.deepEqual(manifest.sounds.filter(s=>s.loop).map(s=>s.file).sort(),['match/ambiance-stade-forte.ogg','music/bureau-ambiance.ogg','music/menu-theme.ogg']);
+ const source=fs.readFileSync(path.join(__dirname,'../native/godot/audio/soundscape.gd'),'utf8');
+ for(const sound of manifest.sounds)assert.ok(source.includes('"'+sound.file+'"'),sound.file+' : branché');
+ // Musique : bus dédié, coupée par music_on / volume 0, silence en match, jingles et sons d'interface optionnels.
+ assert.match(source,/\["Interface", "Stade", "Musique"\]/);
+ assert.match(source,/if route in \["Match", "Préparation"\]:\r?\n\t\treturn ""/);
+ assert.match(source,/_load_optional/);
+ const prefs=fs.readFileSync(path.join(__dirname,'../native/godot/audio/sound_preferences.gd'),'utf8');
+ assert.match(prefs,/"music_volume": 30, "music_on": true/);
+ assert.match(prefs,/OPTIONAL := \["match_sounds", "music_volume", "music_on"\]/);
+ assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'../native/godot/project.godot'),'utf8'),/son_coupe|driver\/driver="Dummy"/);
 });
 test('Ambiance native : sons de match, ancien sound.json avec champs de musique ignorés, foule selon le camp',{skip:!godot&&'SDK Godot requis'},()=>{
  const base=process.env.CD_SOUNDS_PROOF||os.tmpdir();fs.mkdirSync(base,{recursive:true});

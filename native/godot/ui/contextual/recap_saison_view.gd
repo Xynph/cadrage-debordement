@@ -49,6 +49,8 @@ var _fiche: Control
 func _ready() -> void:
 	name = "ContextualRecapSaison"
 	app = director.app
+	# Jingle de fin de saison (bus Musique : rien ne joue musique coupée ou fichier absent).
+	if app != null and is_instance_valid(app.get("soundscape")) and app.soundscape.has_method("play_jingle"): app.soundscape.play_jingle("fin-saison")
 	get_viewport().size_changed.connect(_taille_changee)
 
 func _taille_changee() -> void:
