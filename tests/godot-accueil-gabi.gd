@@ -60,6 +60,12 @@ func run() -> void:
 	await until(func(): return app.get("sound_profile_loaded") == true, 60.0)
 	var prefs_avant: Variant = lire("interface.json")
 	var sons_avant: Variant = lire("sound.json")
+	var parole = app.coach.speech
+	check(parole.charger_supplement("res://guide/assets/voice/accueil-manifest.json") == 9, "Les 9 clips de Gabi de l'accueil sont chargés (empreintes vérifiées)")
+	var cfg: Dictionary = Accueil.charger_textes()
+	for cle in cfg.enregistrees:
+		check(parole.has_recording(str(cfg.lignes[cle])), "Clip exact pour la ligne " + str(cle))
+	check(not parole.has_recording(str(cfg.lignes.sans_son)) and not parole.has_recording(str(cfg.lignes.voix_off)), "Lignes sans voix : aucun clip (texte seul)")
 	if phase == "ci":
 		check(ecran() == null, "CI : aucun accueil sans variable de harnais")
 		check(not Accueil.enabled(OS.get_environment("CD_GODOT_DATA_DIR")), "CI : enabled() faux")
