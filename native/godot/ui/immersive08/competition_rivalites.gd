@@ -15,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const World = preload("res://ui/immersive08/world_archive.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const Rayures = preload("res://ui/survol_ligne.gd")
+const Veille = preload("res://ui/immersive08/reception_veille.gd")
 
 const WIDTH := 2248
 const LEFT := 1470
@@ -301,10 +302,13 @@ static func _row(page: Control, panel: Panel, pair: Dictionary, index: int, sele
 		D.bar(row, Rect2(at.tension, 31, at.tension_w, 11), float(tension(pair)), heat[2])
 		D.text(row, at.tension + at.tension_w + 10, 46, str(tension(pair)), 26, heat[2], 800, 48)
 	var date := next_date(pair)
+	var link: Button = null
 	if date.is_empty(): D.text(row, at.next, 46, "—", 25, C.MUTED, 700, 60)
 	else:
-		var link := _pill(row, Rect2(at.next - 8, 15, 98, 42), short_date(date), false, func(): open_next(page, pair), "RivalryRowNext%d" % index, 24, true)
+		link = _pill(row, Rect2(at.next - 8, 15, 98, 42), short_date(date), false, func(): open_next(page, pair), "RivalryRowNext%d" % index, 24, true)
 		link.tooltip_text = "Prochain duel · " + short_date(date)
+	# Veille du derby (courrier reçu, match demain) : écho discret (pastille « Demain »).
+	Veille.echo(row, pair, at, link, LEFT, ROW)
 
 ## La fiche d'une rencontre n'existe que pour nos affiches ; ailleurs la date choisit le duel.
 static func open_next(page: Control, pair: Dictionary) -> void:
