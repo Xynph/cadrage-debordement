@@ -672,7 +672,7 @@ func champ(compact: bool) -> void:
 	var reality_title: Label = null
 	for label: Label in app.find_children("*","Label",true,false):
 		if label.is_visible_in_tree() and label.text=="Personnalisation": reality_title=label
-	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : titre en police condensée de l'écran suivant")
+	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.tres"),"Packs : titre en police condensée de l'écran suivant")
 	var pack_numbers: Array = []
 	for label: Label in app.find_children("*","Label",true,false):
 		if label.is_visible_in_tree(): pack_numbers.append(label.text)
@@ -681,7 +681,7 @@ func champ(compact: bool) -> void:
 	check(registry_total==count or not (("%d" % registry_total) in pack_numbers),"Packs : le total du registre (%d, clubs invités compris) n'est pas affiché" % registry_total)
 	for pack_button_name in ["PackBack","PackImportZip","PackUseBase"]:
 		var pack_button := app.find_child(pack_button_name,true,false) as Button
-		check(pack_button!=null and pack_button.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : « %s » dans la police condensée des titres" % pack_button_name)
+		check(pack_button!=null and pack_button.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.tres"),"Packs : « %s » dans la police condensée des titres" % pack_button_name)
 	var pack_guide := app.coach as Control
 	var pack_slot := app.find_child("PacksGabiSlot",true,false) as Control
 	check(pack_slot!=null,"Packs : place réservée à Gabi dans le pied de page")
@@ -1589,8 +1589,8 @@ func run() -> void:
 		quit(1)
 		return
 	var kit: GDScript = load("res://ui/immersive08/components.gd")
-	check(kit.font(700).resource_path.ends_with("BarlowCondensed-Bold.ttf"), "Graisse700 exacte des titres approuvés")
-	check(kit.font(500).resource_path.ends_with("BarlowCondensed-Medium.ttf"), "Graisse500 exacte des libellés approuvés")
+	check(kit.font(700).resource_path.ends_with("BarlowCondensed-Bold.tres"), "Graisse700 exacte des titres approuvés")
+	check(kit.font(500).resource_path.ends_with("BarlowCondensed-Medium.tres"), "Graisse500 exacte des libellés approuvés")
 	var card: Control = kit.card("TITRE RÉEL", Vector2(600, 400))
 	root.add_child(card)
 	await process_frame

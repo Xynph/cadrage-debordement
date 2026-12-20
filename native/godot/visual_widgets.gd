@@ -6,7 +6,7 @@ var initials := "XV"
 var values: Array = []
 var grid_color := Color("40515a")
 var data_color := Color.TRANSPARENT
-const DISPLAY = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
+const DISPLAY = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
 
 func _draw() -> void:
 	if mode == "trend":

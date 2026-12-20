@@ -72,6 +72,11 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 	control.horizontal_alignment = align
 	var chosen: Font = C.BODY if body else C.font(weight)
 	var pixels := maxi(C.plancher,C.px(font_size))
+	if body and C.est_nombre(control.text):
+		chosen = C.font(maxi(weight, 500))
+		pixels = roundi(pixels * 1.05)  # Barlow Condensed : chiffres plus petits que ceux de DM Sans à corps égal
+		control.add_theme_font_override("font",chosen)
+		control.add_theme_font_size_override("font_size",pixels)
 	var left := x-width if align == HORIZONTAL_ALIGNMENT_RIGHT else x-width/2 if align == HORIZONTAL_ALIGNMENT_CENTER else x
 	parent.add_child(control)
 	control.position = Vector2(C.px(left),C.px(baseline)-chosen.get_ascent(pixels))

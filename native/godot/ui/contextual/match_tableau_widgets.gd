@@ -6,7 +6,7 @@ extends RefCounted
 ## ne compte pas les plaquages joueur par joueur).
 
 const T = preload("res://theme.gd")
-const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+const CHIFFRES = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 
 const Charte = preload("res://ui/charte.gd")
 
