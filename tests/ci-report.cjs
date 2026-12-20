@@ -18,8 +18,10 @@ assert.match(yaml,/COVERAGE: \$\{\{ needs\.classification\.outputs\.coverage \}\
 // Verdict toujours publié, sauf créneau horaire déjà vert sur ce commit (19/11/2026 : batterie complète horaire).
 assert.match(yaml,/if: \$\{\{ always\(\) && needs\.classification\.outputs\.deja_vert != 'true' \}\}/);
 assert.match(yaml,/schedule:full:success/);
-// Mode rapide des PR prêtes (suites courtes et modifiées), forcé en batterie complète par l'étiquette ou une PR du train.
-assert.match(yaml,/rapide: \$\{\{ steps\.draft\.outputs\.rapide == 'true' \}\}/);
+// Mode rapide des PR prêtes (suites courtes et modifiées), forcé en batterie complète par l'étiquette ou une PR du train ;
+// push de main en mode rapide aussi (20/12/2026), jamais workflow_dispatch ni le créneau horaire.
+assert.match(yaml,/rapide: \$\{\{ steps\.draft\.outputs\.rapide == 'true' \|\| github\.event_name == 'push' \}\}/);
+assert.doesNotMatch(yaml,/rapide: [^\n]*(?:schedule|workflow_dispatch)/);
 assert.match(yaml,/grep -qx 'batterie-complete'/);
 assert.match(yaml,/"\$HEAD_REF" == train\/\*/);
 // Débit : brouillons en CI légère, batterie complète au passage en prête, main jamais annulé en cours (le dernier commit fusionné reste le seul en attente).
@@ -231,16 +233,17 @@ for(const i of range(GODOT_GARDE_COUNT).split(', '))assert.equal(isInformativeJo
   const ligne=(id,ev,etat,conclusion='')=>[id,ev,etat,conclusion].join('\t')+'\n';
   // Commit jamais testé en entier : tout tourne (batterie JS + Godot).
   assert.equal(decide({}),'');
-  // Push vert sur ce commit : lots JS sautés, Godot tourne, contrôle du push.
-  assert.equal(decide({FAUX_RUNS:ligne(11,'push','completed','success')}),'js_par_push=true push_run=11');
-  // Push en cours ou en file : pareil (le contrôle attend son verdict).
-  assert.equal(decide({FAUX_RUNS:ligne(12,'push','in_progress')}),'js_par_push=true push_run=12');
-  assert.equal(decide({FAUX_RUNS:ligne(13,'push','queued')}),'js_par_push=true push_run=13');
-  // Push rouge ou annulé : rien n'est couvert, tout tourne comme avant.
+  // Push en mode rapide (décision de Léo, 20/12/2026) : vert, en cours, en file, rouge ou relancé, il ne couvre jamais
+  // la batterie JS : le créneau lance les 19 lots.
+  assert.equal(decide({FAUX_RUNS:ligne(11,'push','completed','success')}),'');
+  assert.equal(decide({FAUX_RUNS:ligne(12,'push','in_progress')}),'');
+  assert.equal(decide({FAUX_RUNS:ligne(13,'push','queued')}),'');
   assert.equal(decide({FAUX_RUNS:ligne(14,'push','completed','failure')}),'');
   assert.equal(decide({FAUX_RUNS:ligne(15,'push','completed','cancelled')}),'');
-  // Push rouge puis relance verte : couvert.
-  assert.equal(decide({FAUX_RUNS:ligne(16,'push','completed','failure')+ligne(17,'push','completed','success')}),'js_par_push=true push_run=17');
+  assert.equal(decide({FAUX_RUNS:ligne(16,'push','completed','failure')+ligne(17,'push','completed','success')}),'');
+  // workflow_dispatch (batterie complète) en cours ou en file : lots JS sautés, le contrôle attend son verdict.
+  assert.equal(decide({FAUX_RUNS:ligne(20,'workflow_dispatch','in_progress')}),'js_par_push=true push_run=20');
+  assert.equal(decide({FAUX_RUNS:ligne(21,'push','completed','success')+ligne(22,'workflow_dispatch','queued')}),'js_par_push=true push_run=22');
   // Batterie complète déjà faite : créneau précédent ou workflow_dispatch vert (JS + Godot) : rien à lancer.
   assert.equal(decide({FAUX_SCHEDULE_VERT:'abc'}),'deja_vert=true');
   assert.equal(decide({FAUX_SCHEDULE_VERT:'autre'}),'');
@@ -258,7 +261,7 @@ for(const i of range(GODOT_GARDE_COUNT).split(', '))assert.equal(isInformativeJo
   assert.equal(attendre('in_progress -,in_progress -,in_progress -,in_progress -,in_progress -,in_progress -'),1);
  } finally { fs.rmSync(bin,{recursive:true,force:true}); }
 }
-// Le créneau saute les 19 lots JS seulement avec le run push du même commit ; Godot complet et le contrôle du push restent.
+// Le créneau saute les 19 lots JS seulement avec un run workflow_dispatch du même commit ; Godot complet et le contrôle restent.
 assert.match(yaml,/bash ci\/batterie-deja-couverte\.sh/);
 assert.match(yaml,/needs\.classification\.outputs\.js_par_push != 'true' \}\}\n    strategy:/);
 assert.match(yaml,/controle-push:[\s\S]*?bash ci\/attendre-run-push\.sh/);
