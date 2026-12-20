@@ -391,6 +391,10 @@ func _affichage() -> void:
 			_regler("salary_period", ["weekly", "monthly", "annual"][i])
 			app.call_deferred("_render", false))
 	for bouton: Button in salaires: bouton.tooltip_text = Salaires.CONVENTION
+	_segments(_ligne("Niveau et potentiel", "perso", BLEU), "PreferencesNotationAffichage", ["Lettres", "Étoiles"],
+		1 if profile.data.get("notation_affichage", "lettres") == "etoiles" else 0, BLEU, func(i: int):
+			_regler("notation_affichage", ["lettres", "etoiles"][i])
+			app.call_deferred("_render", false))
 	_segments(_ligne("Qualités", "echelle", BLEU), "PreferencesAttributeScale", ["Sur 100", "Sur 20"],
 		["100", "20"].find(str(profile.data.get("attributs_echelle", "100"))), BLEU, func(i: int):
 			_regler("attributs_echelle", ["100", "20"][i])

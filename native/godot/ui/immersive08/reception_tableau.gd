@@ -250,8 +250,10 @@ static func _cellule(app: Control, rangee: Control, cle: String, ligne: Dictiona
 				var pastille := Notation.pastille_note(rangee, x, h / 2.0, Notation.resume(app.model, player, _notre(app, id)).niveau_note, 32, prefixe.trim_suffix("_") + "Note")
 				pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		"potentiel":
-			var rang := -1 if player.is_empty() else int(Notation.resume(app.model, player, _notre(app, id)).potentiel)
-			D.text(rangee, x, base + 1, Notation.texte_lettre(rang), 21, C.Charte.VERT_CLAIR if rang >= 0 else C.FAINT, 800, large)
+			if player.is_empty(): D.text(rangee, x, base, "—", 18, C.FAINT, 600, large)
+			else:
+				var pastille_p := Notation.pastille_note(rangee, x, h / 2.0, Notation.resume(app.model, player, _notre(app, id)).potentiel_note, 32, prefixe.trim_suffix("_") + "Potentiel")
+				pastille_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		"condition":
 			var blesse := float(player.get("injury", 0)) if _nombre(player.get("injury")) else 0.0
 			if blesse > 0.0: D.text(rangee, x, base, "Blessé", 18, C.Charte.PERTE, 700, large)
@@ -315,7 +317,7 @@ static func texte_en_lettres(app: Control, player: Dictionary, texte: String) ->
 	if player.is_empty(): return texte
 	var resume: Dictionary = Notation.resume(app.model, player, _notre(app, str(player.get("id", ""))))
 	var sortie := _remplacer(texte, "(\\b[Nn]ote (?:actuelle )?)\\d{2}\\b", Notation.texte_note(resume.niveau_note))
-	return _remplacer(sortie, "(\\b[Pp]otentiel (?:que j.estime à |estimé )?)\\d{2}\\b", Notation.texte_lettre(int(resume.potentiel)))
+	return _remplacer(sortie, "(\\b[Pp]otentiel (?:que j.estime à |estimé )?)\\d{2}\\b", Notation.texte_note(resume.potentiel_note))
 
 static func _remplacer(texte: String, motif: String, lettre: String) -> String:
 	return RegEx.create_from_string(motif).sub(texte, "${1}" + lettre, true)

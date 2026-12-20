@@ -41,6 +41,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienRapportsAvantSaison",marque:"rapportsAvantSaison",doc:"Avant rapportsAvantSaison : missions et observations du recrutement n'avançaient pas avant la saison (avant-saison.cjs)."},
   {ancien:"nativeAncienneRechercheFM",marque:"rechercheFM",doc:"Avant rechercheFM : l'ancienne recherche ciblée (une à la fois, joueurs trouvés observés ; recherche-ciblee.cjs)."},
   {ancien:"nativeAncienDebuts",marque:"debutsJeune",doc:"Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs)."},
+  {ancien:"nativeAncienCaps",marque:"capsJoueur",doc:"Avant capsJoueur : aucun courrier « à savoir » pour un cap de lettre franchi par un joueur du club (club-mail.cjs, caps-joueurs.cjs, 19/12/2026)."},
   {ancien:"nativeAncienSouvenir",marque:"souvenirAnnee",doc:"Avant souvenirAnnee : aucun courrier « Il y a un an » (club-mail.cjs, 19/12/2026)."},
   {ancien:"nativeAncienJuillet",marque:"juillet",doc:"Avant `juillet` : les mouvements annoncés « le 1er juillet » n'avaient lieu qu'à la bascule de saison (calendrier-mutations.cjs, 15/12/2026)."},
   {ancien:"nativeAncienFinsJuillet",marque:"finsJuillet",doc:"Avant `finsJuillet` : fins de contrat et prêts du centre ou des clubs gérés attendaient la bascule (calendrier-mutations.cjs, 16/12/2026)."},

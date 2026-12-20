@@ -243,12 +243,13 @@ static func bandeau_joueur(app: Control, message: Dictionary, player: Dictionary
 	var milieu := hauteur / 2.0
 	D.text(bandeau, droite + 70, milieu - 42, "NIVEAU", 17, C.MUTED, 800, 130, HORIZONTAL_ALIGNMENT_CENTER)
 	var note: Dictionary = resume.niveau_note
-	var pastille := Notation.pastille_note(bandeau, droite + 70 - Notation.largeur_note(note, 68) / 2.0, milieu + 12, note, 68, "InboxPlayerNote")
+	var t_note := Notation.taille_note(68.0)
+	var pastille := Notation.pastille_note(bandeau, droite + 70 - Notation.largeur_note(note, t_note) / 2.0, milieu + 12, note, t_note, "InboxPlayerNote")
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	D.text(bandeau, droite + 245, milieu - 42, "POTENTIEL", 17, C.MUTED, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
-	var rang := int(resume.potentiel)
-	var potentiel := D.text(bandeau, droite + 245, milieu + 32, Notation.texte_lettre(rang), 56, C.Charte.VERT_CLAIR if rang >= 0 else C.FAINT, 800, 180, HORIZONTAL_ALIGNMENT_CENTER)
-	potentiel.name = "InboxPlayerPotential"
+	var note_p: Dictionary = resume.potentiel_note
+	var potentiel := Notation.pastille_note(bandeau, droite + 245 - Notation.largeur_note(note_p, t_note) / 2.0, milieu + 12, note_p, t_note, "InboxPlayerPotential")
+	potentiel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return bandeau
 
 
