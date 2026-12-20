@@ -68,7 +68,28 @@ function contenu(model, enAttente = null) {
     afficher: !!dernier, titre: TEXTES.titre,
     dernier: dernier && { ...dernier, resultat: TEXTES.resultat[dernier.issue], texte: texteResultat(dernier), score: dernier.pour + ' – ' + dernier.contre, essaisTexte: texteEssais(dernier) },
     modeles: { courrier: TEXTES.attente.courrier },
+    bouge: ceQuiABouge(model),
   };
+}
+
+// « Ce qui a bougé » (progrès visibles, 19/12/2026) : ce que la semaine a changé chez NOS joueurs, lu sur le modèle rendu
+// (caps de lettre posés par caps-joueurs.cjs, blessures de moins de sept jours). Trois lignes au plus, les plus nettes
+// d'abord ; jamais un chiffre, jamais un adversaire, rien d'écrit. Vide = rien à dire.
+const JOURS_BLESSURE = 7;
+function ceQuiABouge(model) {
+  const squad = tableau(model.squad).filter(p => p && p.name);
+  const aujourdhui = model.meta && model.meta.calendarToday;
+  const lignes = [];
+  for (const p of squad) {
+    const c = p.cap;
+    if (c && (c.sens === 1 || c.sens === -1)) lignes.push({ genre: c.sens === 1 ? 'progres' : 'recul', joueur: p.name, id: p.id, poids: 100 * (c.sens === 1 ? 2 : 1) + nombre(c.crans) });
+    else if (nombre(p.injury) > 0 && typeof p.injuryDate === 'string' && typeof aujourdhui === 'string') {
+      const jours = (Date.parse(aujourdhui + 'T00:00:00Z') - Date.parse(p.injuryDate + 'T00:00:00Z')) / 86400000;
+      if (jours >= 0 && jours < JOURS_BLESSURE) lignes.push({ genre: 'blessure', joueur: p.name, id: p.id, poids: 150 });
+    }
+  }
+  lignes.sort((a, b) => b.poids - a.poids || (String(a.id) < String(b.id) ? -1 : 1));
+  return lignes.slice(0, 3).map(l => ({ genre: l.genre, id: l.id, texte: gabarit(TEXTES.bouge[l.genre], { joueur: l.joueur }) }));
 }
 
 function texteResultat(d) {
@@ -81,4 +102,4 @@ function texteEssais(d) {
   return gabarit(TEXTES.essais, { pour: d.essaisPour, mot: d.essaisPour > 1 ? TEXTES.essai.plusieurs : TEXTES.essai.un, contre: d.essaisContre });
 }
 
-module.exports = { contenu, dernierMatch, TEXTES };
+module.exports = { contenu, dernierMatch, ceQuiABouge, TEXTES };
