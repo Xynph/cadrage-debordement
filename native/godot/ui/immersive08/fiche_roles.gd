@@ -9,6 +9,7 @@ extends RefCounted
 ## Carte Postes : liste des rôles triée par note (style Effectif), qualités du rôle choisi, terrain des 15 postes
 ## coloré par familiarité ; un clic sur un rôle surligne ses qualités dans la grille des attributs (bandes).
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const PlayerAttributes = preload("res://ui/player_attributes.gd")
@@ -202,7 +203,7 @@ static func _bouton(parent: Control, zone: Rect2, id: String, choisi: bool, acti
 static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: Variant, couleur: Color, largeur: float, plage: Variant = null) -> void:
 	D.rect(parent, Rect2(x, y - 13, 12, 12), couleur, 6)
 	var en_plage: bool = plage is Dictionary and plage.has("min") and plage.has("max")
-	var texte := "%d-%d" % [int(plage.min), int(plage.max)] if en_plage else PlayerAttributes.caption(valeur)
+	var texte := Echelle.texte_plage(float(plage.min), float(plage.max)) if en_plage else PlayerAttributes.caption_qualite(valeur)
 	var taille := 17 if en_plage else 20
 	# Case du chiffre mesurée sur le texte réel (police plancher comprise, 1280 × 720) : une fourchette « 64-66 » n'est
 	# jamais coupée ; le libellé prend le reste (points de suspension s'il le faut).

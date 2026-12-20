@@ -30,6 +30,8 @@ const STOPS = Object.freeze({
   conversation: { mandatory: true, label: 'Un joueur demande à te parler' },
   // Imprévu (imprevus-carriere.cjs) : le temps s'arrête, la fenêtre Traitement attend un choix.
   imprevu: { mandatory: true, label: 'Imprévu' },
+  // Dilemme de gestion (dilemmes-carriere.cjs) : « Continuer » s'arrête une fois à l'ouverture ; le choix reste libre jusqu'à l'échéance.
+  dilemme: { mandatory: true, label: 'Dilemme' },
   // Semaine de doublon (semaine-doublon.cjs, marque `semaineDoublon`) : un titulaire part, ou un international rentre blessé.
   doublon: { mandatory: true, label: 'Semaine de doublon' },
   calendrier: { mandatory: true, label: 'Calendrier modifié' },
@@ -128,6 +130,7 @@ const SIGNAL_SOURCE = `(function(){
   notesBrief:typeof CDReprise!=='undefined'&&today&&(s.reprise?.notes||[]).some(id=>id.endsWith(':'+today))?CDReprise.notesBrief(s,new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),today):{},
   preseason:!!pre,
   imprevu:(()=>{try{return nativeSystems.domain('imprevus').arret(s);}catch(e){return null;}})(),
+  dilemme:(()=>{try{return nativeSystems.domain('dilemmes').arret(s);}catch(e){return null;}})(),
   doublon:(()=>{try{const a=nativeSystems.domain('semaineDoublon').arret(s);return a?{raison:a.raison,cle:a.raison+':'+(a.fixtureId??a.playerIds.join(','))}:null;}catch(e){return null;}})(),
   courrier:(()=>{try{return nativeSystems.domain('clubMail').stops(s);}catch(e){return [];}})(),
   // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités. Un courrier « sansArret » (club-mail.json : lettre de départ d'un joueur suivi) y arrive sans retenir « Continuer ».
@@ -267,6 +270,7 @@ function detect(before, after, settings, repriseDate = null) {
   const ignored = new Set(settings.ignorer || []);
   const checks = [
     ['imprevu', () => after.imprevu && after.imprevu.id !== before.imprevu?.id && after.imprevu.detail],
+    ['dilemme', () => after.dilemme && after.dilemme.id !== before.dilemme?.id && after.dilemme.detail],
     ['match', () => after.matchReady && (after.feuille?.complete === false
       ? 'Feuille ' + after.feuille.compte + '/' + after.feuille.requis
       : after.next ? 'Rencontre contre ' + after.next.opponent + ' aujourd’hui.' : 'Rencontre prévue aujourd’hui.')],

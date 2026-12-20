@@ -17,6 +17,8 @@ const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
 const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 const Frise = preload("res://ui/immersive08/office_frise.gd")
+const Carte = preload("res://ui/immersive08/carte_reprise.gd")
+const Reprise = preload("res://ui/immersive08/carte_reprise_bureau.gd")
 const Defi = preload("res://ui/immersive08/office_defi.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
@@ -114,6 +116,8 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	C.plancher = maxi(12, ceili(12.0 / Socle.echelle - .02))
 	var coach: Variant = app.get("coach")
 	var y := 0.0
+	var premiers_pas := false
+	var defi_affiche := false
 	# Frise de la saison (maquette B, 14/12/2026) : bandeau fixe tout en haut, présent même sans « Premiers pas » ; ceux-ci,
 	# tant qu'ils existent, se posent dessous (une seule constante à changer pour les en retirer).
 	if Frise.visible(app.model):
@@ -131,9 +135,11 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		if compact and hauteur - (y + defi_h + GAP * .5 + autres) < besoin: defi_h = 0.0
 		if defi_h > 0.0:
 			Defi.bandeau(page, app, Rect2(0, y, largeur, defi_h), Defi.lignes(app.model), compact)
+			defi_affiche = true
 			y += defi_h + GAP * .5
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
+		premiers_pas = true
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
 		# Même plancher que la carte (14 px réels au moins, coach_bureau.carte_premiers_pas) : libellé, puis le pas en cours.
 		var corps := C.BODY.get_height(maxi(maxi(C.plancher, 14), C.px(19))) / C.density
@@ -144,7 +150,14 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		y += carte_h + GAP * .5
 	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
 	var msg := messages_essentiels(app)
-	if Precedemment.visible(app):
+	# Bande « Reprise » : prend la place de « Précédemment » à la reprise. Priorité des bandeaux : Premiers pas > Défi du conseil > Reprise.
+	var reprise := {}
+	if not premiers_pas and not defi_affiche and Precedemment.visible(app): reprise = Carte.resume(app)
+	if not reprise.is_empty() and not Carte.vide(reprise):
+		var bande_h := Reprise.hauteur(reprise)
+		Reprise.bande(page, app, Rect2(0, y, largeur, bande_h), reprise)
+		y += bande_h + GAP * .5
+	elif Precedemment.visible(app):
 		var fige := Precedemment.figer(app, msg.a_faire.size())
 		if not fige.is_empty():
 			var prec_h := Precedemment.precedemment_h()

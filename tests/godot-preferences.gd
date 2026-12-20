@@ -93,7 +93,7 @@ func profile_cases() -> void:
 	check(not p.set_value("volume",10) and not p.last_error.is_empty(),"Écriture sans chargement refusée visiblement")
 	var folder := directory.path_join("valid")
 	check(p.load_profile(folder),"Dossier absolu neuf accepté")
-	check(p.data == {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":-1,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true},"Valeurs par défaut sans carrière")
+	check(p.data == {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":-1,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true,"notation_affichage":"lettres"},"Valeurs par défaut sans carrière")
 	# Ancien « Flux de Continuer » (retiré le 16/11/2026) : fichier existant lu sans erreur, valeur ignorée.
 	var retired := directory.path_join("retired"); DirAccess.make_dir_recursive_absolute(retired)
 	var old := FileAccess.open(retired.path_join("interface.json"), FileAccess.WRITE)
@@ -338,6 +338,7 @@ func dialog_cases() -> void:
 	check(not app.coach.speech.speaking, "Le guide de carrière ne lance aucune voix de lui-même (la voix ne part que sur demande)")
 	# Gabi parle par défaut ; le réglage de Paramètres la coupe, se retient et la rétablit (Léo, 19/12/2026).
 	check(p.data.get("gabi_voice", false) == true, "Voix de Gabi active par défaut")
+	check(p.data.get("notation_affichage","") == "lettres" and not p.set_value("notation_affichage", "hexagones") and p.set_value("notation_affichage", "etoiles") and p.data.notation_affichage == "etoiles", "Niveau et Potentiel : lettres par défaut, étoiles au choix, autre valeur refusée")
 	var voix_audio_permis: bool = not app.coach.speech.muted
 	check(p.set_value("gabi_voice", false) and app.coach.speech.muted, "Couper la voix de Gabi dans les préférences la rend muette")
 	var rechargees: RefCounted = load("res://ui/user_preferences.gd").new()

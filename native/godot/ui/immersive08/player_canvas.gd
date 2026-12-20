@@ -4,6 +4,7 @@ extends RefCounted
 ## Sources : effectif (« squad »), piste du marché (« market »), Espoir du centre (« academy ») ; toute valeur vient du
 ## joueur projeté, une donnée absente est omise.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
@@ -405,8 +406,9 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	if source=="selection": Notation.reference_effectif(app.model)
 	D.text(hero,1640,40,"NIVEAU",17,Charte.IVOIRE_2,700,200)
 	# Staff pas sûr (qualités en fourchette) : pastille double, la même que « son rôle ».
-	Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
-	var lettre_l := Notation.largeur_note(note.niveau_note,64)
+	var t_note := Notation.taille_note(64.0)
+	Notation.pastille_note(hero,1640,88,note.niveau_note,t_note,"PlayerGlobalRating")
+	var lettre_l := Notation.largeur_note(note.niveau_note,t_note)
 	# Tendance du Niveau sur 12 mois, à côté du titre, comme dans l'Effectif et la Formation.
 	if source=="squad" or source=="academy":
 		var Tendances: Script = load("res://ui/fleches_progression.gd")
@@ -414,7 +416,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		if not fl_niveau.is_empty(): Tendances.poser(app,hero,Rect2(1712,20,44,28),int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
 	Notation.poser_palier(hero,1640+lettre_l+14,88,note.palier,19,1950-(1640+lettre_l+14),"PlayerPalier")
 	D.text(hero,1966,40,"POTENTIEL",17,Charte.IVOIRE_2,700,200)
-	var lettre_p := Notation.pastille(hero,1966,88,int(note.potentiel),64,"PlayerGlobalPotential")
+	Notation.pastille_note(hero,1966,88,note.potentiel_note,t_note,"PlayerGlobalPotential")
+	var lettre_p := Notation.largeur_note(note.potentiel_note,t_note)
 	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
 	phrase.name = "PlayerPotentielPhrase"
 	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -664,7 +667,7 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,276,HORIZONTAL_ALIGNMENT_LEFT,true)
 			# Qualité encore en fourchette (option de carrière) : la fourchette, jamais la valeur exacte.
 			var plage: Variant = fourchettes.get(entree[0])
-			var texte_valeur := "%d-%d" % [int(plage.min), int(plage.max)] if plage is Dictionary else PlayerAttributes.caption(entree[2])
+			var texte_valeur := Echelle.texte_plage(float(plage.min), float(plage.max)) if plage is Dictionary else PlayerAttributes.caption_qualite(entree[2])
 			# Jauge entre le libellé et le chiffre, mesurés dans leur police (le plancher de 12 px agrandit le texte en petite fenêtre) ;
 			# trop étroite (libellé long), elle disparaît : le chiffre dit déjà tout.
 			var pixels_libelle := maxi(C.plancher,C.px(19))
@@ -674,7 +677,7 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 			var depart := maxf(214.0,fin_libelle+14.0)
 			var largeur_jauge := minf(90.0,debut_valeur-10.0-depart)
 			if largeur_jauge >= 24.0: D.bar(card,Rect2(x+depart,y-10,largeur_jauge,5),float(entree[2]),Charte.IVOIRE_2)
-			D.text(card,x+360,y,texte_valeur,20,Charte.couleur_attribut(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
+			D.text(card,x+360,y,texte_valeur,20,Echelle.couleur(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
 
 ## Contrat en résumé (Vue d'ensemble) : salaire, échéance, prolongation, action.
 static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> void:
