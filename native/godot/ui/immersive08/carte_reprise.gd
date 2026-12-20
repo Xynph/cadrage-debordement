@@ -2,7 +2,7 @@ extends RefCounted
 ## Données de la bande « Reprise » du Bureau : « où en étais-je ? » (chantier jeu-addictif 04, idée 1 + 10).
 ## `resume(app)` lit le modèle DÉJÀ chargé (aucune lecture de fichier, aucun appel au moteur, rien d'écrit : une carrière
 ## rouverte est identique) : dernier résultat, prochain match, classement, ce qui attend une décision (courrier à traiter,
-## offres à traiter, blessés) et, seulement si le modèle le porte (`meta.defiConseil`, chantier défis du conseil), le défi en cours.
+## offres à traiter, blessés) (le défi du conseil a son propre bandeau, prioritaire).
 ## Rien n'est affiché ici : la bande est dessinée par carte_reprise_bureau.gd.
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -13,7 +13,7 @@ static func resume(app: Control) -> Dictionary:
 	var model: Dictionary = app.model
 	var club: Variant = model.get("club")
 	if not club is Dictionary or club.is_empty(): return {}
-	var out := {"dernier": {}, "prochain": {}, "classement": {}, "attente": [], "defi": {}}
+	var out := {"dernier": {}, "prochain": {}, "classement": {}, "attente": []}
 	# Dernier résultat : celui que le moteur lit déjà pour « Précédemment » (calendrier joué).
 	var p: Variant = model.get("precedemment")
 	if p is Dictionary and p.get("dernier") is Dictionary:
@@ -42,10 +42,6 @@ static func resume(app: Control) -> Dictionary:
 	if offres > 0: out.attente.append({"cle": "offre", "n": offres, "un": "offre", "plusieurs": "offres"})
 	var blesses := _blesses(model)
 	if blesses > 0: out.attente.append({"cle": "blessure", "n": blesses, "un": "blessé", "plusieurs": "blessés"})
-	# Défi du conseil : champ optionnel, absent tant que le chantier défis n'est pas fusionné.
-	var defi: Variant = model.get("meta", {}).get("defiConseil") if model.get("meta") is Dictionary else null
-	if defi is Dictionary and not str(defi.get("titre", "")).is_empty():
-		out.defi = {"titre": str(defi.titre), "avancement": str(defi.get("avancement", ""))}
 	return out
 
 ## Les cinq derniers matchs du club, du plus ancien au plus récent : « victoire » | « nul » | « defaite ».

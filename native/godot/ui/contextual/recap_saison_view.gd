@@ -1,6 +1,6 @@
 extends Control
-## Récap de la saison passée (scène plein écran obligatoire, maquette retenue par Léo le 30/11/2026) : sept écrans
-## (verdict, résultats, XV de la saison, joueurs, relève et santé, finances, conseil) en « photo et bulletin côte à
+## Récap de la saison passée (scène plein écran obligatoire, maquette retenue par Léo le 30/11/2026) : sept écrans (huit avec le récit du moteur)
+## (soirée, récit, résultats, XV de la saison, joueurs, relève et santé, finances, conseil) en « photo et bulletin côte à
 ## côte ». Bandeau des étapes en haut, pied avec Précédent / pastilles / touches / Suivant (seul aplat doré). Touches
 ## ← → Espace. Tout se clique : petites fenêtres visuelles par-dessus la scène (Échap les ferme, director.gd) ; on ne
 ## sort que par « Nouvelle saison → », à maintenir (anneau or), qui lance la saison suivante puis l'écran de passage
@@ -10,11 +10,11 @@ extends Control
 const Charte = preload("res://ui/charte.gd")
 const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
 ## Un fichier par écran (socle commun : recap_saison_ecran.gd).
-const ECRANS := {"res":"res://ui/contextual/recap_saison_ecran_resultats.gd",
+const ECRANS := {"rec":"res://ui/contextual/recap_saison_ecran_recit.gd", "res":"res://ui/contextual/recap_saison_ecran_resultats.gd",
 	"xv":"res://ui/contextual/recap_saison_ecran_xv.gd", "jou":"res://ui/contextual/recap_saison_ecran_joueurs.gd",
 	"rel":"res://ui/contextual/recap_saison_ecran_releve.gd", "fin":"res://ui/contextual/recap_saison_ecran_finances.gd",
 	"con":"res://ui/contextual/recap_saison_ecran_conseil.gd"}
-const FONCTIONS := {"res":"resultats", "xv":"xv", "jou":"joueurs", "rel":"releve", "fin":"finances", "con":"conseil"}
+const FONCTIONS := {"rec":"recit", "res":"resultats", "xv":"xv", "jou":"joueurs", "rel":"releve", "fin":"finances", "con":"conseil"}
 const Fenetres = preload("res://ui/contextual/recap_saison_fenetres.gd")
 const Soiree = preload("res://ui/contextual/recap_saison_soiree.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
@@ -45,11 +45,21 @@ var o: Outils
 var _empreinte := ""
 var _fenetre: Control
 var _fiche: Control
+var _jingle_joue := false
 
 func _ready() -> void:
 	name = "ContextualRecapSaison"
 	app = director.app
 	get_viewport().size_changed.connect(_taille_changee)
+
+## Jingle d'ouverture du récap, une fois : titre (champion), saison ratée (relégué ou non qualifié), sinon fin de saison.
+## Bus Musique : rien ne joue musique coupée ou fichier absent.
+func _jingle_de_saison() -> void:
+	if _jingle_joue or recap.is_empty() or app == null or not is_instance_valid(app.get("soundscape")) or not app.soundscape.has_method("play_jingle"): return
+	_jingle_joue = true
+	var verdict: Variant = recap.get("verdict")
+	var code := str(verdict.get("code", "")) if verdict is Dictionary else ""
+	app.soundscape.play_jingle("titre" if code == "champion" else ("saison-ratee" if code in ["relegated", "eliminated"] else "fin-saison"))
 
 func _taille_changee() -> void:
 	_empreinte = ""
@@ -59,6 +69,7 @@ func update_frame(value: Dictionary, _data: Dictionary = {}) -> void:
 	model = value
 	var r: Variant = value.get("seasonRecap")
 	recap = Outils.entiers(r) if r is Dictionary else {}
+	_jingle_de_saison()
 	_rafraichir()
 
 func _rafraichir() -> void:
@@ -71,8 +82,10 @@ func _rafraichir() -> void:
 
 func _etapes() -> Array:
 	var notes: Dictionary = recap.get("grades", {}) if recap.get("grades") is Dictionary else {}
-	var liste := [{"cle":"soiree", "libelle":"Soirée", "note":str(notes.get("gen", ""))},
-		{"cle":"res", "libelle":"Résultats", "note":str(notes.get("res", ""))}]
+	var liste := [{"cle":"soiree", "libelle":"Soirée", "note":str(notes.get("gen", ""))}]
+	# Récit de la saison (moteur : recap.recit) : absent d'une ancienne sauvegarde ou d'une saison sans match, le récap garde alors ses sept étapes.
+	if (load(ECRANS["rec"]) as Script).call("present", recap): liste.append({"cle":"rec", "libelle":"Récit", "note":""})
+	liste.append({"cle":"res", "libelle":"Résultats", "note":str(notes.get("res", ""))})
 	if not club_xv_joueurs().is_empty() or not xv_joueurs().is_empty(): liste.append({"cle":"xv", "libelle":"XV de la saison", "note":"XV"})
 	for cle in ["jou", "rel", "fin", "con"]: liste.append({"cle":cle, "libelle":MATIERES[cle][1], "note":str(notes.get(cle, ""))})
 	return liste
@@ -175,6 +188,9 @@ func _bandeau() -> void:
 		if str(e.cle) == "xv":
 			o.rond(b, 31, 31, 50, Charte.CONFIANCE)
 			o.texte(b, "XV", Outils.ANTON, 22, Charte.ENCRE, 6, 31 - o.hauteur(Outils.ANTON, 22) * 0.5, 50, HORIZONTAL_ALIGNMENT_CENTER)
+		elif str(e.cle) == "rec":
+			o.rond(b, 31, 31, 50, Charte.ENCRE_2 if actif else Charte.PANNEAU_3)
+			o.icone(b, "calendrier", 17, 17, 28, Charte.CREME, 2.0)
 		elif not str(e.note).is_empty(): o.lettre(b, 31, 31, 50, str(e.note))
 		o.texte(b, str(e.libelle), Outils.BARLOW_GRAS, 23, Charte.ENCRE if actif else Charte.GRIS_VERT, 68, 31 - o.hauteur(Outils.BARLOW_GRAS, 23) * 0.5)
 		x -= 10.0

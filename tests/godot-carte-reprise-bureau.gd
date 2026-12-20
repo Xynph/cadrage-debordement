@@ -147,13 +147,6 @@ func normal() -> void:
 		if str(x.cle) == "courrier": courrier = int(x.n)
 	check(courrier == a_faire, "Courrier à traiter = celui du Bureau (%d / %d)" % [courrier, a_faire])
 	check(not "null" in Carte.attente_texte(r.attente).to_lower(), "Compteurs sans valeur absente")
-	check(r.defi.is_empty(), "Sans défi du conseil dans le modèle : pas de ligne défi")
-	var avec_defi: Dictionary = app.model.duplicate(true)
-	avec_defi.meta["defiConseil"] = {"titre": "Défi A", "avancement": "2 sur 3"}
-	var modele: Dictionary = app.model
-	app.model = avec_defi
-	check(Carte.resume(app).defi.get("titre") == "Défi A", "Défi du conseil : champ optionnel lu quand présent")
-	app.model = modele
 	await par_tailles("normal")
 	# État plein : trois blessés et une offre à traiter ajoutés au modèle affiché (aucune écriture dans la carrière).
 	var sauve: Dictionary = app.model

@@ -270,7 +270,7 @@ test('base des joueurs : une ligne par joueur, aucune note pour les non observé
 test('journal : marque écrite pour les commandes et les jours avancés, ancienne recherche sans elle', t => {
   const worker = fs.readFileSync(path.join(__dirname, '..', 'native', 'engine', 'worker.cjs'), 'utf8');
   assert.equal(worker.match(/rechercheFM:true/g)?.length, 2);
-  assert.match(worker, /nativeAncienneRechercheFM=replay\.rechercheFM!==true/);
+  assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienneRechercheFM' && m.marque === 'rechercheFM'), 'marque au registre du rejeu');
   const partie = preparer(t), jeu = partie.jeu;
   let { model } = partie;
   const scouts = rc(model).recruteurs.map(x => x.id);
