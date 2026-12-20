@@ -14,7 +14,7 @@ const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Mé
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
 const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Suivi", "Bureau"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
-const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
+const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "histoire":"Histoire du club", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
 ## fiche sur l'onglet Contrat pour lui proposer une prolongation.
 const PROLONGATION := "Proposer une prolongation"
@@ -90,7 +90,7 @@ static func caption(ecran: String, affaire: String = "") -> String:
 
 static func route_of(ecran: String) -> String:
 	if ecran == "doublon": return "Doublon"
-	if ecran == "adieux": return "Club"
+	if ecran == "adieux" or ecran == "histoire": return "Club"
 	if ecran in ["infirmerie", "contrats"]: return "Effectif"
 	# Consignes de match (réponse « Régler les consignes » du plan adverse de la veille).
 	if ecran == "Plan de jeu": return ecran
@@ -121,6 +121,10 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			if deferred: Adieux.call_deferred("ouvrir", app, scene)
 			else: Adieux.ouvrir(app, scene)
 			return ""
+		# Récit d'une défaite : Club › Histoire › Souvenirs.
+		"histoire":
+			load("res://ui/immersive08/histoire_souvenirs.gd").viser(app)
+			return "Club"
 		"joker":
 			# Courrier du médecin : onglet « Joker médical » du Recrutement, sur ce blessé.
 			load("res://ui/immersive08/joker_medical_page.gd").preparer(app, joueur)
@@ -148,11 +152,19 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			if deferred: Kit.call_deferred("ouvrir", app, "dernier_jour", args)
 			else: Kit.ouvrir(app, "dernier_jour", args)
 			return ""
+		# Courrier « Il y a un an » : Club › Histoire (la frise des saisons).
+		"histoire":
+			viser_histoire(app)
+			return "Club"
 		"ventes":
 			app.set_meta("open_player_sales", true)
 			return "Recrutement"
 		"fiche", "prolongation", "parcours":
 			if joueur.is_empty() or not is_instance_valid(app.navigation_controller): return "Recrutement"
+			# Joueur parti du club depuis le courrier : plus de fiche à ouvrir, l'Histoire garde son souvenir.
+			if ecran == "parcours" and joueur_introuvable(app, joueur):
+				viser_histoire(app)
+				return "Club"
 			var target := {"kind":"player", "id":joueur}
 			# Espoir appelé puis reparti au centre : sa fiche est celle du centre (onglet Parcours compris).
 			var FicheCommune: Script = load("res://ui/immersive08/fiche_commune.gd") # chargé ici : fiche_commune précharge déjà ce fichier
@@ -163,6 +175,17 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			else: app.navigation_controller.open_entity(target)
 			return ""
 	return route_of(ecran)
+
+## Prépare Club › Histoire (la route « Club » reste à ouvrir).
+static func viser_histoire(app: Control) -> void:
+	app.management_ui[load("res://ui/immersive08/club_socle.gd").KEY] = "history"
+	app.management_ui.club_tab = 1
+	app.management_ui.erase("club_page")
+
+## Vrai si le joueur n'est ni à l'effectif ni au centre de formation.
+static func joueur_introuvable(app: Control, joueur: String) -> bool:
+	var FicheCommune: Script = load("res://ui/immersive08/fiche_commune.gd")
+	return FicheCommune.trouver(app, joueur, "squad").is_empty() and FicheCommune.trouver(app, joueur, "academy").is_empty()
 
 ## Bouton « Ouvrir » d'un mail ou réponse qui ouvre l'écran (« ouvrir » dans les données).
 static func open_screen(app: Control, ecran: String, joueur: String, affaire: String = "") -> void:

@@ -17,6 +17,7 @@ const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
 const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
 const Frise = preload("res://ui/immersive08/office_frise.gd")
+const Defi = preload("res://ui/immersive08/office_defi.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
@@ -119,6 +120,18 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		var frise_h := Frise.frise_h()
 		Frise.frise(page, app, Rect2(0, y, largeur, frise_h))
 		y += frise_h + GAP * .5
+	# Défi du conseil (variante A) : une ligne sous la frise.
+	if Defi.visible(app.model):
+		# Le classement garde toute la ligue : le bandeau passe sur une ligne quand la fenêtre est petite, puis s'efface
+		# (le défi reste au Club › Conseil et dans le courrier du président).
+		var autres := acces_h() + GAP + (PREMIERS_PAS_H + GAP * .5 if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles() else 0.0)
+		var besoin := classement_h(lignes_ligue(app.model).size()) + GAP + tete_h() + entete_tableau() + pas_calendrier() + 6.0
+		var compact := hauteur - (y + Defi.defi_h(app.model) + GAP * .5 + autres) < besoin
+		var defi_h := Defi.defi_h(app.model, compact)
+		if compact and hauteur - (y + defi_h + GAP * .5 + autres) < besoin: defi_h = 0.0
+		if defi_h > 0.0:
+			Defi.bandeau(page, app, Rect2(0, y, largeur, defi_h), Defi.lignes(app.model), compact)
+			y += defi_h + GAP * .5
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
