@@ -160,6 +160,7 @@ static func box(color: Color = PANEL, border: Color = Color.TRANSPARENT, radius:
 	style.bg_color = color
 	style.border_color = border
 	style.set_border_width_all(1 if border.a > 0 else 0)
+	radius = Charte.concentrique(radius)   ## coins concentriques : carte dans un panneau
 	style.set_corner_radius_all(radius if radius >= Charte.RAYON_PILULE else maxi(3, px(radius)))
 	style.anti_aliasing = true
 	style.content_margin_left = px(padding)

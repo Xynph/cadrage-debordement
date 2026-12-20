@@ -103,6 +103,8 @@ const PELOUSE_BORD := Color("53625e")
 ## Formes : panneaux arrondis sans bordure, avec ombre portée ; boutons, onglets, champs et jauges en pilule ; pastilles à 6 px.
 const RAYON_PANNEAU := 18
 const RAYON_CARTE := 12     ## carte dans un panneau (tuile de chiffre, carte « à décider »)
+const RETRAIT_CARTE := 6    ## coins concentriques (choix de Léo, 20/12/2026) : une carte dessine ses coins à RAYON_CARTE − RETRAIT_CARTE (12 → 6)
+const FILET_PANNEAU := 0.55 ## liseré 1 px des panneaux : FILET à cette opacité
 const RAYON_PETIT := 6      ## pastilles d'état, cases, vignettes, ligne sélectionnée (choix de Léo du 20/11/2026)
 const RAYON_PILULE := 999   ## Godot ramène le rayon à la demi-hauteur : pilule à toute taille
 
@@ -191,7 +193,20 @@ static func style_panneau(couleur: Color = PANNEAU, rayon: int = RAYON_PANNEAU, 
 	style.set_corner_radius_all(rayon)
 	style.set_content_margin_all(marge)
 	style.anti_aliasing = true
+	# Liseré fin et translucide autour des vrais panneaux (pas des cartes) : le bord se détache sans trait dur.
+	if rayon >= RAYON_PANNEAU and rayon < RAYON_PILULE:
+		style.border_color = Color(FILET, FILET_PANNEAU)
+		style.set_border_width_all(1)
 	return ombrer(style, rayon)
+
+## Coins concentriques : rayon intérieur = rayon extérieur − retrait. Une carte (rayon 10 à 16, soit RAYON_CARTE) perd
+## RETRAIT_CARTE ; tout autre rayon (panneau, petit, pilule) reste tel quel.
+static func concentrique(rayon: int) -> int:
+	return rayon - RETRAIT_CARTE if rayon >= 10 and rayon <= 16 else rayon
+
+## Rayon d'un élément posé dans un panneau de rayon `externe`, à `retrait` du bord (jamais négatif).
+static func rayon_interieur(externe: float, retrait: float) -> float:
+	return maxf(2.0, externe - retrait)
 
 ## Pilule (bouton, onglet, pastille) : aplat `fond`, contour facultatif.
 static func style_pilule(fond: Color, contour: Color = Color.TRANSPARENT, marge_x: int = 14, marge_y: int = 5) -> StyleBoxFlat:
