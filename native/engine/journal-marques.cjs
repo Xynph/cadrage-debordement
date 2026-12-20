@@ -49,6 +49,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienneDotationJuillet",marque:"dotationCloture",doc:"Avant `dotationCloture` : les prolongations du 1er juillet comptaient 2,5 M€ par club géré, pas ce que la clôture verse."},
   {ancien:"nativeAncienSansRecuStaff",marque:"staffSansRecu",doc:"Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts réglés après elle, et la prévision comptait leur forfait de la semaine."},
   {ancien:"nativeAncienPrevisionSemaineOuverte",marque:"previsionSemaineOuverte",doc:"Avant previsionSemaineOuverte : la prévision de la semaine ouverte comptait la paie ordinaire du moment, pas celle de la séance."},
+  {ancien:"nativeAncienParcours",marque:"parcoursJoueur",doc:"Avant parcoursJoueur : aucun fait de parcours (blessure, retour, prolongation, prêt) écrit dans la mémoire des joueurs (memoire-joueurs.cjs, 19/12/2026)."},
   {ancien:"nativeAncienDefaiteRecit",marque:"defaiteRecit",doc:"Avant defaiteRecit : une défaite marquante ne laisse ni mot du vestiaire ni souvenir dans la mémoire du club (club-mail.cjs, 19/12/2026)."}
 ].map(Object.freeze));
 

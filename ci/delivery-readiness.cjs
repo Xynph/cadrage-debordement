@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const {decide} = require('./release-gate.cjs');
-const {fullCI} = require('./chat-release.cjs');
+const {fullCI, PREUVE_COMPLETE} = require('./chat-release.cjs');
 const REPO = 'Xynph/cadrage-debordement';
 const SHA = /^[0-9a-f]{40}$/;
 const {OFFICIAL_JOBS: JOBS, officialJobs} = require('./ci-jobs.cjs');
@@ -25,7 +25,7 @@ function order(a, b) {
 }
 function latestMain(runs, sha, id) {
   const candidates = runs.filter(r => r.workflow_id === id && r.head_sha === sha && r.head_branch === 'main' &&
-    ['push','workflow_dispatch'].includes(r.event));
+    PREUVE_COMPLETE.includes(r.event));
   candidates.forEach(activity);
   return candidates.sort(order)[0];
 }

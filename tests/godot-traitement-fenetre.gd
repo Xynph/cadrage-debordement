@@ -698,6 +698,7 @@ func reception_medicale(dossier: String) -> void:
 	etat.category = "Tous"
 	etat.folder = 0
 	etat.selected = "mail-990001"
+	etat.activity_filter = "info"
 	app._navigate("Réception")
 	await settle(6)
 	var ligne_un := ligne_reception("mail-990001")

@@ -57,6 +57,7 @@ function scenario(vm, cible) {
     const veille = new Date(Date.parse(e.d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
     recus[e.nom] = JSON.parse(vm.run(`(()=>{const X=${cible};${OUTILS}X.worldMode.week=${e.wk};${e.pose}
       X.clubMail.last='${veille}';const n=X.clubMail.mails.length;nativeSystems.domain('clubMail').recevoir(X,'${e.d}');
+      if('${cible}'==='S'){const v=nativeSystems.domain('clubMail').project().mails;globalThis.__classes=globalThis.__classes||{};for(const m of X.clubMail.mails.slice(n)){const p=v.find(x=>x.id===m.id);if(p)globalThis.__classes[m.id]=p.classe;}}
       return JSON.stringify(X.clubMail.mails.slice(n).map(m=>({id:m.id,type:m.type,date:m.date,f:m.f,vars:m.vars,status:m.status})));})()`));
   }
   return recus;
@@ -94,6 +95,12 @@ test('Carrière Monde : échos en routine, point mercato regroupé, temps forts 
     // Hors période : offres en courriers individuels, pas de point mercato.
     assert.equal(deType('hors-periode', 'offre_transfert').length, 2, 'offres individuelles hors période');
     assert.equal(deType('hors-periode', 'point_mercato').length, 0);
+    // Courrier réel produit par le moteur (statut « info », aucune réponse proposée) : une offre reçue est à décider.
+    const classes = JSON.parse(vm.run('JSON.stringify(globalThis.__classes||{})'));
+    for (const o of deType('hors-periode', 'offre_transfert')) {
+      assert.equal(o.status, 'info', 'offre : née au statut info');
+      assert.equal(classes[o.id], 'decision', 'offre reçue : à décider, pas à savoir (' + o.id + ')');
+    }
 
     // Ouverture : une fois, avec l'accord déjà conclu.
     const [ouv] = deType('ouverture', 'mercato_ouverture');

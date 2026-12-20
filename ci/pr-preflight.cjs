@@ -73,7 +73,7 @@ function run(cmd,e){
  }
  const mainWorkflow=gh('actions/workflows/tests.yml');
  const mainRuns=pages('actions/workflows/tests.yml/runs?branch=main', 'workflow_runs', 3);
- const mainRun=mainRuns.filter(r=>r.workflow_id===mainWorkflow.id&&r.head_branch==='main'&&r.head_sha===main&&['push','workflow_dispatch'].includes(r.event)).sort((a,b)=>b.id-a.id)[0];
+ const mainRun=mainRuns.filter(r=>r.workflow_id===mainWorkflow.id&&r.head_branch==='main'&&r.head_sha===main&&require('./chat-release.cjs').PREUVE_COMPLETE.includes(r.event)).sort((a,b)=>b.id-a.id)[0];
  const mainJobs=mainRun?pages('actions/runs/'+mainRun.id+'/jobs','jobs',10):[];
  const mainCI=require('./chat-release.cjs').fullCI(mainRun,mainJobs,main,mainWorkflow.id);
  // Décision existante réutilisée à titre consultatif ; DRAFT autorisé pour le diagnostic uniquement.
