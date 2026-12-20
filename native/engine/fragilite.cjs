@@ -11,6 +11,12 @@
 // dist/game.js, choix du blessé d'un incident de match dans incidents-match.cjs) et au tirage de rechute du courrier
 // (club-mail.cjs). Fonctions globales de la VM : valeurFragilite(p), facteurFragilite(p).
 const files=Object.freeze([]),commands=Object.freeze([]);
+// Durée d'une blessure de match (audit d'équilibre du 20/12/2026) : dist/rugby.js tire toujours 1 à 4 semaines (même flux
+// Math.random qu'avant) ; dureeBlessureMatch(p, l, semaines) en fait une blessure longue (blessures-match.json : 12 %, 5 à 16
+// semaines, même loi que les espoirs de youth-matches.cjs) sur une empreinte de la carrière, de la rencontre et du joueur,
+// sans aléa du moteur. Avant, aucune blessure de match ne dépassait 4 semaines (1,2 blessé à la fois par club, joker médical
+// jamais ouvert). Ligne de journal sans marque « blessuresLongues » : durée d'avant.
+const prelude='const nativeBlessuresReglages='+JSON.stringify(require('./blessures-match.json'))+';';
 function factory(){
  const RES_MIN=50,RES_MAX=76,PENTE=.005;
  const fini=x=>typeof x==='number'&&Number.isFinite(x);
@@ -45,6 +51,15 @@ function factory(){
   }
   return n;
  }
+ function dureeMatch(p,l,semaines){
+  if(globalThis.nativeAncienBlessuresLongues)return semaines;
+  const R=typeof nativeBlessuresReglages!=='undefined'?nativeBlessuresReglages?.longues:null;
+  if(!R||!(R.part>0)||!(R.semainesMax>=R.semainesMin))return semaines;
+  const sel=String(S?.careerVariation?.seed??S?.commonDatabase?.id??'cd');
+  const cle='blessure-longue|'+sel+'|'+(S?.season??0)+'|'+(S?.worldMode?.week??S?.round??0)+'|'+String(l?.fixtureId??'')+'|'+(Array.isArray(l?.pair)?l.pair.join('-'):'')+'|'+String(p?.id??'');
+  if(empreinte(cle)/4294967296>=R.part)return semaines;
+  return R.semainesMin+empreinte(cle+'|duree')%(R.semainesMax-R.semainesMin+1);
+ }
  function validate(s){
   for(const p of joueurs(s))if(p&&p.fragilite!==undefined&&!(Number.isInteger(p.fragilite)&&p.fragilite>=0&&p.fragilite<=100))throw Error('Fragilité de joueur invalide.');
   return true;
@@ -52,8 +67,9 @@ function factory(){
  function installHooks(){
   globalThis.valeurFragilite=valeur;
   globalThis.facteurFragilite=facteur;
+  globalThis.dureeBlessureMatch=dureeMatch;
   return true;
  }
- return {project(){return null;},validate,execute(){throw Error('Aucune commande de fragilité.');},installHooks,observe,valeur,facteur,RULES:Object.freeze({RES_MIN,RES_MAX,PENTE})};
+ return {project(){return null;},validate,execute(){throw Error('Aucune commande de fragilité.');},installHooks,observe,valeur,facteur,dureeMatch,RULES:Object.freeze({RES_MIN,RES_MAX,PENTE})};
 }
-module.exports={files,commands,factory};
+module.exports={files,commands,factory,prelude};
