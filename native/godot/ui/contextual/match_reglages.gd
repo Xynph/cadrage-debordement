@@ -363,6 +363,13 @@ func _sons() -> void:
 		_redessiner())
 	match_sons.tooltip_text = "Public, sifflets, ambiance du stade"
 	match_sons.accessibility_name = "Sons de match"
+	var musique := _volume(_ligne("Musique", "son", BLEU), "PreferencesMusicVolume", int(son.get_value("music_volume")) if son != null else 0, BLEU,
+		func(v: int): if son != null: son.set_value("music_volume", v))
+	var musique_on := _bascule(_ligne("Musique activée", "son", BLEU), "PreferencesMusicOn", son != null and son.get_flag("music_on"), BLEU, func(v: bool):
+		if son != null: son.set_value("music_on", v)
+		_redessiner())
+	musique.editable = son != null
+	musique_on.disabled = son == null
 	interface.editable = son != null
 	stade.editable = son != null
 	match_sons.disabled = son == null
