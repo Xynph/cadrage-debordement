@@ -162,7 +162,7 @@ func offre_a_decider() -> void:
 	if offre.is_empty():
 		check(false, "Un courrier de départ pour l'offre")
 		return
-	offre.id = "offre-test-grenoble"; offre.type = "offre_transfert"; offre.classe = "decision"; offre.status = "nouveau"
+	offre.id = "offre-test-grenoble"; offre.type = "offre_transfert"; offre.classe = "decision"; offre.status = "info"
 	offre.sujet = "Offre de Grenoble Alpes XV pour Donal GANNON"
 	offre.corps = "Coach, Grenoble Alpes XV propose 1,2 M€ pour Donal GANNON.\n\nL'offre tient 6 jours. Tu peux l'accepter, demander plus une fois, ou la refuser."
 	offre.expediteur = "Le directeur sportif"

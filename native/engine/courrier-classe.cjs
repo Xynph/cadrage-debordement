@@ -30,19 +30,23 @@ const AUTRES = Object.freeze({
 // moteur (club-mail.cjs, prelude), d'où l'absence de toute référence extérieure. `types` : club-mail.json « types ».
 // Décision = le type propose des réponses (hors météo) ou c'est une action qui ouvre un écran, et il attend encore
 // (statut « nouveau »). Répondu, classé ou purement informatif : à savoir.
-function classeClub(types, type, status) {
+function classeClub(types, type, status, enAttente) {
   const t = types[type];
-  if (!t || status !== 'nouveau' || t.categorie === 'meteo') return 'savoir';
+  if (!t || t.categorie === 'meteo') return 'savoir';
+  // Courriers sans réponse proposée (donc nés au statut « info ») mais qui demandent un geste à échéance : offre à accepter,
+  // relever ou refuser ; pré-contrat à contrer par une prolongation ; joker médical à signer. Classés par TYPE, avant le
+  // statut, tant que l'objet du courrier attend encore (`enAttente` : calculé par le moteur, vrai par défaut) ; le statut
+  // du courrier lui-même ne change pas.
+  if (['offre_transfert', 'precontrat_approche', 'joker_medical'].includes(type))
+    return status !== 'repondu' && status !== 'classe' && enAttente !== false ? 'decision' : 'savoir';
+  if (status !== 'nouveau') return 'savoir';
   if (Array.isArray(t.reponses) && t.reponses.length > 0) return 'decision';
-  // Courriers en nature « info » qui demandent pourtant un geste à échéance (offre à accepter, relever ou refuser ;
-  // pré-contrat à contrer par une prolongation) : à décider tant qu'ils attendent, quelle que soit la nature.
-  if (type === 'offre_transfert' || type === 'precontrat_approche') return 'decision';
   return t.nature === 'action' && t.ecran ? 'decision' : 'savoir';
 }
 
 // Classe d'un type avant tout statut (le courrier, à sa réception, est « nouveau »).
 const classeType = type => classeClub(DATA.types, type, 'nouveau');
-const classeCourrierClub = mail => (mail ? classeClub(DATA.types, mail.type, mail.status) : SAVOIR);
+const classeCourrierClub = (mail, enAttente) => (mail ? classeClub(DATA.types, mail.type, mail.status, enAttente) : SAVOIR);
 
 // Classe d'une sorte de courrier hors club ; `enAttente` : l'avis, l'invitation ou la rencontre attend encore.
 function classeAutre(sorte, enAttente = true) {

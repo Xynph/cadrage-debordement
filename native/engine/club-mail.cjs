@@ -1610,6 +1610,16 @@ const MAX_CARTES_DEPART = 60;
     }
     return out;
   }
+  // L'objet d'un courrier « à trancher » attend-il encore ? Offre : toujours en cours à la semaine du monde ; approche de
+  // pré-contrat : toujours ouverte ; joker médical : ouverture toujours là. Les autres types : vrai.
+  function objetEnAttente(m) {
+    try {
+      if (m.type === 'offre_transfert') return typeof m.affaire === 'string' && (S.economy?.offers || []).some(o => 'v:' + o.id === m.affaire && o.expires >= S.economy.week);
+      if (m.type === 'precontrat_approche') return typeof calCourriers === 'function' && calCourriers(S, 'approche').some(c => String(c.player) === String(m.player) && String(c.club) === String(m.club));
+      if (m.type === 'joker_medical') { const d = typeof nativeSystems !== 'undefined' ? nativeSystems.domain('jokerMedical') : null; return !d || (d.ouvertures(S) || []).some(o => String(o.playerId) === String(m.player)); }
+    } catch (e) { return true; }
+    return true;
+  }
   function project() {
     if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, pointCrise: null, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
     const st = S.clubMail, list = sansAdieuxAnnules(S, st.mails.slice(-(C.projection ?? 80))).reverse();
@@ -1623,7 +1633,7 @@ const MAX_CARTES_DEPART = 60;
         const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps, ...(r.motGabi ? { motGabi: r.motGabi } : {}),
           ...(m.type === 'souvenir' ? { souvenir: { ...m.vars } } : {}),
           ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
-          arret: nature(m.type) === 'action', nature: nature(m.type), classe: nativeClubMailClasse(TYPES, m.type, m.status), importance: rang(m.type), ecran: m.type === 'souvenir' && ['parcours', 'histoire'].includes(m.vars.lien) ? m.vars.lien : t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
+          arret: nature(m.type) === 'action', nature: nature(m.type), classe: nativeClubMailClasse(TYPES, m.type, m.status, objetEnAttente(m)), importance: rang(m.type), ecran: m.type === 'souvenir' && ['parcours', 'histoire'].includes(m.vars.lien) ? m.vars.lien : t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
