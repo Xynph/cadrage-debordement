@@ -1,0 +1,2323 @@
+{
+ "reussie_normal": {
+  "clubs": [
+   [
+    "Severn Crown XV",
+    "SCX",
+    "#2f4d7a"
+   ],
+   [
+    "Meadowbridge Rovers",
+    "MBR",
+    "#8a5a2b"
+   ],
+   [
+    "Alder Fen XV",
+    "AFN",
+    "#71322f"
+   ],
+   [
+    "Le Cap Table XV",
+    "HCX",
+    "#7a2f3a"
+   ],
+   [
+    "La Rochelle Océan XV",
+    "MDS",
+    "#3a4f8a"
+   ],
+   [
+    "Les Sables Marins XV",
+    "PMT",
+    "#6b3040"
+   ],
+   [
+    "Rosegate Knights",
+    "RGK",
+    "#4a5a7a"
+   ],
+   [
+    "Kingsey Forge",
+    "KGF",
+    "#3a6a4a"
+   ],
+   [
+    "Westmoor Trail XV",
+    "WTX",
+    "#2f6a5a"
+   ],
+   [
+    "Forge Valley Titans",
+    "FVT",
+    "#7a3a3a"
+   ],
+   [
+    "Greycliff Ravens",
+    "GCR",
+    "#3a5a4a"
+   ],
+   [
+    "Blackthorn Borough",
+    "BTB",
+    "#5a3a3a"
+   ],
+   [
+    "Trentwood Archers",
+    "TWA",
+    "#2f5a4a"
+   ],
+   [
+    "Northmere Blues",
+    "NMB",
+    "#2f4a7a"
+   ]
+  ],
+  "rounds": [
+   [
+    13,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    11,
+    "N",
+    11,
+    false,
+    [
+     15,
+     15
+    ]
+   ],
+   [
+    1,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    6,
+    "V",
+    9,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    9,
+    "V",
+    8,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "V",
+    5,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    0,
+    "V",
+    4,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "D",
+    6,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    5,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    7,
+    "V",
+    5,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    10,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "V",
+    3,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "V",
+    2,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    0,
+    "D",
+    2,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    2,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    9,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    6,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    11,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    8,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    13,
+    "V",
+    3,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    10,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    7,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    5,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    3,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "V",
+    3,
+    false,
+    [
+     24,
+     18
+    ]
+   ]
+  ],
+  "highlight": {
+   "club": 0,
+   "label": "Finale",
+   "reason": "Finale",
+   "score": [
+    24,
+    22
+   ],
+   "won": true
+  },
+  "verdict": {
+   "code": "champion",
+   "word": "CHAMPION",
+   "regularRank": 3
+  },
+  "recit": {
+   "titre": "2026-2027",
+   "club": "Alder Fen XV",
+   "parties": [
+    {
+     "cle": "debut",
+     "texte": "Le club cherche ses marques : pas une victoire sur les trois premières journées.",
+     "journee": 1,
+     "ref": {
+      "matchs": [
+       {
+        "journee": 1,
+        "adversaire": {
+         "id": 14,
+         "name": "Northmere Blues"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       },
+       {
+        "journee": 2,
+        "adversaire": {
+         "id": 12,
+         "name": "Blackthorn Borough"
+        },
+        "score": [
+         15,
+         15
+        ],
+        "resultat": "N",
+        "domicile": false
+       },
+       {
+        "journee": 3,
+        "adversaire": {
+         "id": 2,
+         "name": "Meadowbridge Rovers"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       }
+      ],
+      "victoires": 0,
+      "defaites": 2
+     }
+    },
+    {
+     "cle": "tournant",
+     "texte": "Journée 6 : la victoire face à Westmoor Trail XV fait grimper le club de la 8e à la 5e place.",
+     "journee": 6,
+     "ref": {
+      "journee": 6,
+      "adversaire": {
+       "id": 9,
+       "name": "Westmoor Trail XV"
+      },
+      "score": [
+       24,
+       18
+      ],
+      "resultat": "V",
+      "domicile": false,
+      "rangAvant": 8,
+      "rangApres": 5
+     }
+    },
+    {
+     "cle": "sommet",
+     "texte": "Finale remportée contre Severn Crown XV, 24-22 : le meilleur moment de l’année.",
+     "ref": {
+      "libelle": "Finale",
+      "adversaire": {
+       "id": 1,
+       "name": "Severn Crown XV"
+      },
+      "score": [
+       24,
+       22
+      ],
+      "gagne": true,
+      "raison": "Finale"
+     }
+    },
+    {
+     "cle": "revelation",
+     "texte": "Owen TREHARNE, 20 ans, s’impose : 18 matchs joués.",
+     "ref": {
+      "joueur": {
+       "id": "treharne",
+       "name": "Owen TREHARNE",
+       "pos": "2e ligne",
+       "age": 20
+      },
+      "matchs": 18,
+      "moyenne": 6.8
+     }
+    },
+    {
+     "cle": "verdict",
+     "texte": "Champions : 3e sur 14 en saison régulière, puis le titre. 17 victoires, 1 nul, 8 défaites.",
+     "ref": {
+      "code": "champion",
+      "mot": "CHAMPION",
+      "rang": 3,
+      "sur": 14,
+      "victoires": 17,
+      "nuls": 1,
+      "defaites": 8
+     }
+    }
+   ]
+  }
+ },
+ "reussie_plein": {
+  "clubs": [
+   [
+    "Severn Crown XV",
+    "SCX",
+    "#2f4d7a"
+   ],
+   [
+    "Meadowbridge Rovers",
+    "MBR",
+    "#8a5a2b"
+   ],
+   [
+    "Alder Fen XV",
+    "AFN",
+    "#71322f"
+   ],
+   [
+    "Le Cap Table XV",
+    "HCX",
+    "#7a2f3a"
+   ],
+   [
+    "La Rochelle Océan XV",
+    "MDS",
+    "#3a4f8a"
+   ],
+   [
+    "Les Sables Marins XV",
+    "PMT",
+    "#6b3040"
+   ],
+   [
+    "Rosegate Knights",
+    "RGK",
+    "#4a5a7a"
+   ],
+   [
+    "Kingsey Forge",
+    "KGF",
+    "#3a6a4a"
+   ],
+   [
+    "Westmoor Trail XV",
+    "WTX",
+    "#2f6a5a"
+   ],
+   [
+    "Forge Valley Titans",
+    "FVT",
+    "#7a3a3a"
+   ],
+   [
+    "Greycliff Ravens",
+    "GCR",
+    "#3a5a4a"
+   ],
+   [
+    "Blackthorn Borough",
+    "BTB",
+    "#5a3a3a"
+   ],
+   [
+    "Trentwood Archers",
+    "TWA",
+    "#2f5a4a"
+   ],
+   [
+    "Northmere Blues",
+    "NMB",
+    "#2f4a7a"
+   ]
+  ],
+  "rounds": [
+   [
+    13,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    11,
+    "N",
+    11,
+    false,
+    [
+     15,
+     15
+    ]
+   ],
+   [
+    1,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    6,
+    "V",
+    9,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    9,
+    "V",
+    8,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "V",
+    5,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    0,
+    "V",
+    4,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "D",
+    6,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    5,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    7,
+    "V",
+    5,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    10,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "V",
+    3,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "V",
+    2,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    0,
+    "D",
+    2,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    2,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    9,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    6,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    11,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    8,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    13,
+    "V",
+    3,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    10,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    7,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    5,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    3,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "V",
+    3,
+    false,
+    [
+     24,
+     18
+    ]
+   ]
+  ],
+  "highlight": {
+   "club": 0,
+   "label": "Finale",
+   "reason": "Finale",
+   "score": [
+    24,
+    22
+   ],
+   "won": true
+  },
+  "verdict": {
+   "code": "champion",
+   "word": "CHAMPION",
+   "regularRank": 3
+  },
+  "recit": {
+   "titre": "2026-2027",
+   "club": "Alder Fen XV",
+   "parties": [
+    {
+     "cle": "debut",
+     "texte": "Le club cherche ses marques : pas une victoire sur les trois premières journées.",
+     "journee": 1,
+     "ref": {
+      "matchs": [
+       {
+        "journee": 1,
+        "adversaire": {
+         "id": 14,
+         "name": "Northmere Blues"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       },
+       {
+        "journee": 2,
+        "adversaire": {
+         "id": 12,
+         "name": "Blackthorn Borough"
+        },
+        "score": [
+         15,
+         15
+        ],
+        "resultat": "N",
+        "domicile": false
+       },
+       {
+        "journee": 3,
+        "adversaire": {
+         "id": 2,
+         "name": "Meadowbridge Rovers"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       }
+      ],
+      "victoires": 0,
+      "defaites": 2
+     }
+    },
+    {
+     "cle": "tournant",
+     "texte": "Journée 6 : la victoire face à Westmoor Trail XV fait grimper le club de la 8e à la 5e place.",
+     "journee": 6,
+     "ref": {
+      "journee": 6,
+      "adversaire": {
+       "id": 9,
+       "name": "Westmoor Trail XV"
+      },
+      "score": [
+       24,
+       18
+      ],
+      "resultat": "V",
+      "domicile": false,
+      "rangAvant": 8,
+      "rangApres": 5
+     }
+    },
+    {
+     "cle": "sommet",
+     "texte": "Finale remportée contre Severn Crown XV, 24-22 : le meilleur moment de l’année.",
+     "ref": {
+      "libelle": "Finale",
+      "adversaire": {
+       "id": 1,
+       "name": "Severn Crown XV"
+      },
+      "score": [
+       24,
+       22
+      ],
+      "gagne": true,
+      "raison": "Finale"
+     }
+    },
+    {
+     "cle": "epreuve",
+     "texte": "Blessure de Brodie JOWETT : 6 semaines d’absence.",
+     "ref": {
+      "type": "blessure",
+      "joueur": {
+       "id": "jowett",
+       "name": "Brodie JOWETT",
+       "pos": "Pilier droit",
+       "age": 32
+      },
+      "semaines": 6
+     }
+    },
+    {
+     "cle": "revelation",
+     "texte": "Owen TREHARNE, 20 ans, s’impose : 18 matchs joués.",
+     "ref": {
+      "joueur": {
+       "id": "treharne",
+       "name": "Owen TREHARNE",
+       "pos": "2e ligne",
+       "age": 20
+      },
+      "matchs": 18,
+      "moyenne": 6.8
+     }
+    },
+    {
+     "cle": "verdict",
+     "texte": "Champions : 3e sur 14 en saison régulière, puis le titre. 17 victoires, 1 nul, 8 défaites.",
+     "ref": {
+      "code": "champion",
+      "mot": "CHAMPION",
+      "rang": 3,
+      "sur": 14,
+      "victoires": 17,
+      "nuls": 1,
+      "defaites": 8
+     }
+    }
+   ]
+  }
+ },
+ "quatre_longs": {
+  "clubs": [
+   [
+    "Clermont-Ferrand Volcans XV",
+    "SCX",
+    "#2f4d7a"
+   ],
+   [
+    "Johannesburg Highveld XV",
+    "MBR",
+    "#8a5a2b"
+   ],
+   [
+    "Alder Fen XV",
+    "AFN",
+    "#71322f"
+   ],
+   [
+    "Montpellier Garrigues XV",
+    "HCX",
+    "#7a2f3a"
+   ],
+   [
+    "Colomiers Aussonnelle XV",
+    "MDS",
+    "#3a4f8a"
+   ],
+   [
+    "Les Sables Marins XV",
+    "PMT",
+    "#6b3040"
+   ],
+   [
+    "Rosegate Knights",
+    "RGK",
+    "#4a5a7a"
+   ],
+   [
+    "Kingsey Forge",
+    "KGF",
+    "#3a6a4a"
+   ],
+   [
+    "Westmoor Trail XV",
+    "WTX",
+    "#2f6a5a"
+   ],
+   [
+    "Forge Valley Titans",
+    "FVT",
+    "#7a3a3a"
+   ],
+   [
+    "Greycliff Ravens",
+    "GCR",
+    "#3a5a4a"
+   ],
+   [
+    "Blackthorn Borough",
+    "BTB",
+    "#5a3a3a"
+   ],
+   [
+    "Trentwood Archers",
+    "TWA",
+    "#2f5a4a"
+   ],
+   [
+    "Northmere Blues",
+    "NMB",
+    "#2f4a7a"
+   ]
+  ],
+  "rounds": [
+   [
+    0,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "N",
+    10,
+    false,
+    [
+     15,
+     15
+    ]
+   ],
+   [
+    3,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "V",
+    8,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    9,
+    "D",
+    8,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    4,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    0,
+    "V",
+    4,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "D",
+    5,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "D",
+    6,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    10,
+    "V",
+    6,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "D",
+    7,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    3,
+    "V",
+    8,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "D",
+    8,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    9,
+    "D",
+    7,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    11,
+    "V",
+    7,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    0,
+    "D",
+    8,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "D",
+    8,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    3,
+    "V",
+    8,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "D",
+    9,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    5,
+    "V",
+    9,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    6,
+    "D",
+    9,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    7,
+    "D",
+    9,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    8,
+    "D",
+    9,
+    false,
+    [
+     16,
+     22
+    ]
+   ]
+  ],
+  "highlight": {
+   "club": 1,
+   "label": "Journée 18",
+   "reason": "Plus large victoire",
+   "score": [
+    48,
+    3
+   ],
+   "won": true
+  },
+  "verdict": {
+   "code": "eliminated",
+   "word": "ÉLIMINÉ",
+   "regularRank": 9
+  },
+  "recit": {
+   "titre": "2026-2027",
+   "club": "Alder Fen XV",
+   "parties": [
+    {
+     "cle": "debut",
+     "texte": "Le club cherche ses marques : pas une victoire sur les trois premières journées.",
+     "journee": 1,
+     "ref": {
+      "matchs": [
+       {
+        "journee": 1,
+        "adversaire": {
+         "id": 1,
+         "name": "Clermont-Ferrand Volcans XV"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       },
+       {
+        "journee": 2,
+        "adversaire": {
+         "id": 2,
+         "name": "Johannesburg Highveld XV"
+        },
+        "score": [
+         15,
+         15
+        ],
+        "resultat": "N",
+        "domicile": false
+       },
+       {
+        "journee": 3,
+        "adversaire": {
+         "id": 4,
+         "name": "Montpellier Garrigues XV"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       }
+      ],
+      "victoires": 0,
+      "defaites": 2
+     }
+    },
+    {
+     "cle": "tournant",
+     "texte": "Journée 6 : la victoire face à Johannesburg Highveld XV fait grimper le club de la 8e à la 4e place.",
+     "journee": 6,
+     "ref": {
+      "journee": 6,
+      "adversaire": {
+       "id": 2,
+       "name": "Johannesburg Highveld XV"
+      },
+      "score": [
+       24,
+       18
+      ],
+      "resultat": "V",
+      "domicile": false,
+      "rangAvant": 8,
+      "rangApres": 4
+     }
+    },
+    {
+     "cle": "sommet",
+     "texte": "La plus large victoire de la saison : 48-3 face à Johannesburg Highveld XV.",
+     "ref": {
+      "libelle": "Journée 18",
+      "adversaire": {
+       "id": 2,
+       "name": "Johannesburg Highveld XV"
+      },
+      "score": [
+       48,
+       3
+      ],
+      "gagne": true,
+      "raison": "Plus large victoire"
+     }
+    },
+    {
+     "cle": "epreuve",
+     "texte": "Blessure de Jean-Baptiste OKONJO : 8 semaines d’absence.",
+     "ref": {
+      "type": "blessure",
+      "joueur": {
+       "id": "okonjo",
+       "name": "Jean-Baptiste OKONJO",
+       "pos": "Deuxième ligne",
+       "age": 27
+      },
+      "semaines": 8
+     }
+    },
+    {
+     "cle": "revelation",
+     "texte": "Owen TREHARNE, 20 ans, s’impose : 18 matchs joués.",
+     "ref": {
+      "joueur": {
+       "id": "treharne",
+       "name": "Owen TREHARNE",
+       "pos": "2e ligne",
+       "age": 20
+      },
+      "matchs": 18,
+      "moyenne": 6.8
+     }
+    },
+    {
+     "cle": "verdict",
+     "texte": "Hors des phases finales cette saison. 9e sur 14 au classement. 8 victoires, 1 nul, 17 défaites.",
+     "ref": {
+      "code": "eliminated",
+      "mot": "ÉLIMINÉ",
+      "rang": 9,
+      "sur": 14,
+      "victoires": 8,
+      "nuls": 1,
+      "defaites": 17
+     }
+    }
+   ]
+  }
+ },
+ "serie": {
+  "clubs": [
+   [
+    "Clermont-Ferrand Volcans XV",
+    "SCX",
+    "#2f4d7a"
+   ],
+   [
+    "Johannesburg Highveld XV",
+    "MBR",
+    "#8a5a2b"
+   ],
+   [
+    "Alder Fen XV",
+    "AFN",
+    "#71322f"
+   ],
+   [
+    "Montpellier Garrigues XV",
+    "HCX",
+    "#7a2f3a"
+   ],
+   [
+    "Colomiers Aussonnelle XV",
+    "MDS",
+    "#3a4f8a"
+   ],
+   [
+    "Les Sables Marins XV",
+    "PMT",
+    "#6b3040"
+   ],
+   [
+    "Rosegate Knights",
+    "RGK",
+    "#4a5a7a"
+   ],
+   [
+    "Kingsey Forge",
+    "KGF",
+    "#3a6a4a"
+   ],
+   [
+    "Westmoor Trail XV",
+    "WTX",
+    "#2f6a5a"
+   ],
+   [
+    "Forge Valley Titans",
+    "FVT",
+    "#7a3a3a"
+   ],
+   [
+    "Greycliff Ravens",
+    "GCR",
+    "#3a5a4a"
+   ],
+   [
+    "Blackthorn Borough",
+    "BTB",
+    "#5a3a3a"
+   ],
+   [
+    "Trentwood Archers",
+    "TWA",
+    "#2f5a4a"
+   ],
+   [
+    "Northmere Blues",
+    "NMB",
+    "#2f4a7a"
+   ]
+  ],
+  "rounds": [
+   [
+    0,
+    "D",
+    8,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    8,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "D",
+    7,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    9,
+    "V",
+    8,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    1,
+    "D",
+    8,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "V",
+    7,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "V",
+    6,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "V",
+    4,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    10,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "D",
+    3,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    4,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "D",
+    4,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "D",
+    5,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    9,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    11,
+    "D",
+    5,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "V",
+    6,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    1,
+    "D",
+    6,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    3,
+    "D",
+    6,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "V",
+    7,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    5,
+    "D",
+    7,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    6,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    7,
+    "V",
+    7,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ]
+  ],
+  "highlight": null,
+  "verdict": {
+   "code": "maintained",
+   "word": "MAINTENU",
+   "regularRank": 7
+  },
+  "recit": {
+   "titre": "2026-2027",
+   "club": "Alder Fen XV",
+   "parties": [
+    {
+     "cle": "debut",
+     "texte": "Le club lance sa saison avec une victoire sur trois, premier match face à Clermont-Ferrand Volcans XV.",
+     "journee": 1,
+     "ref": {
+      "matchs": [
+       {
+        "journee": 1,
+        "adversaire": {
+         "id": 1,
+         "name": "Clermont-Ferrand Volcans XV"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       },
+       {
+        "journee": 2,
+        "adversaire": {
+         "id": 2,
+         "name": "Johannesburg Highveld XV"
+        },
+        "score": [
+         24,
+         18
+        ],
+        "resultat": "V",
+        "domicile": false
+       },
+       {
+        "journee": 3,
+        "adversaire": {
+         "id": 4,
+         "name": "Montpellier Garrigues XV"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       }
+      ],
+      "victoires": 1,
+      "defaites": 2
+     }
+    },
+    {
+     "cle": "tournant",
+     "texte": "De la journée 7 à la journée 11, 5 victoires de suite.",
+     "journee": 7,
+     "ref": {
+      "serie": 5,
+      "de": 7,
+      "a": 11
+     }
+    },
+    {
+     "cle": "sommet",
+     "texte": "Meilleure place de la saison : 3e, tenue de la journée 11 à la journée 13.",
+     "ref": {
+      "rang": 3,
+      "de": 11,
+      "a": 13
+     }
+    },
+    {
+     "cle": "verdict",
+     "texte": "Maintenus. 7e sur 14 au classement. 11 victoires, 0 nul, 15 défaites.",
+     "ref": {
+      "code": "maintained",
+      "mot": "MAINTENU",
+      "rang": 7,
+      "sur": 14,
+      "victoires": 11,
+      "nuls": 0,
+      "defaites": 15
+     }
+    }
+   ]
+  }
+ },
+ "depart": {
+  "clubs": [
+   [
+    "Clermont-Ferrand Volcans XV",
+    "SCX",
+    "#2f4d7a"
+   ],
+   [
+    "Johannesburg Highveld XV",
+    "MBR",
+    "#8a5a2b"
+   ],
+   [
+    "Alder Fen XV",
+    "AFN",
+    "#71322f"
+   ],
+   [
+    "Montpellier Garrigues XV",
+    "HCX",
+    "#7a2f3a"
+   ],
+   [
+    "Colomiers Aussonnelle XV",
+    "MDS",
+    "#3a4f8a"
+   ],
+   [
+    "Les Sables Marins XV",
+    "PMT",
+    "#6b3040"
+   ],
+   [
+    "Rosegate Knights",
+    "RGK",
+    "#4a5a7a"
+   ],
+   [
+    "Kingsey Forge",
+    "KGF",
+    "#3a6a4a"
+   ],
+   [
+    "Westmoor Trail XV",
+    "WTX",
+    "#2f6a5a"
+   ],
+   [
+    "Forge Valley Titans",
+    "FVT",
+    "#7a3a3a"
+   ],
+   [
+    "Greycliff Ravens",
+    "GCR",
+    "#3a5a4a"
+   ],
+   [
+    "Blackthorn Borough",
+    "BTB",
+    "#5a3a3a"
+   ],
+   [
+    "Trentwood Archers",
+    "TWA",
+    "#2f5a4a"
+   ],
+   [
+    "Northmere Blues",
+    "NMB",
+    "#2f4a7a"
+   ]
+  ],
+  "rounds": [
+   [
+    0,
+    "D",
+    8,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    8,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "D",
+    7,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    9,
+    "V",
+    8,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    1,
+    "D",
+    8,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "V",
+    7,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "V",
+    6,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    4,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "V",
+    4,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    10,
+    "V",
+    3,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    12,
+    "D",
+    3,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "D",
+    3,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    1,
+    "V",
+    4,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    3,
+    "D",
+    4,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "D",
+    5,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    9,
+    "V",
+    5,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    11,
+    "D",
+    5,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    0,
+    "V",
+    6,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    1,
+    "D",
+    6,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    3,
+    "D",
+    6,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    4,
+    "V",
+    7,
+    false,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    5,
+    "D",
+    7,
+    true,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    6,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ],
+   [
+    7,
+    "V",
+    7,
+    true,
+    [
+     24,
+     18
+    ]
+   ],
+   [
+    8,
+    "D",
+    7,
+    false,
+    [
+     16,
+     22
+    ]
+   ]
+  ],
+  "highlight": null,
+  "verdict": {
+   "code": "maintained",
+   "word": "MAINTENU",
+   "regularRank": 7
+  },
+  "recit": {
+   "titre": "2026-2027",
+   "club": "Alder Fen XV",
+   "parties": [
+    {
+     "cle": "debut",
+     "texte": "Le club lance sa saison avec une victoire sur trois, premier match face à Clermont-Ferrand Volcans XV.",
+     "journee": 1,
+     "ref": {
+      "matchs": [
+       {
+        "journee": 1,
+        "adversaire": {
+         "id": 1,
+         "name": "Clermont-Ferrand Volcans XV"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       },
+       {
+        "journee": 2,
+        "adversaire": {
+         "id": 2,
+         "name": "Johannesburg Highveld XV"
+        },
+        "score": [
+         24,
+         18
+        ],
+        "resultat": "V",
+        "domicile": false
+       },
+       {
+        "journee": 3,
+        "adversaire": {
+         "id": 4,
+         "name": "Montpellier Garrigues XV"
+        },
+        "score": [
+         16,
+         22
+        ],
+        "resultat": "D",
+        "domicile": true
+       }
+      ],
+      "victoires": 1,
+      "defaites": 2
+     }
+    },
+    {
+     "cle": "sommet",
+     "texte": "Meilleure place de la saison : 2e, tenue de la journée 13 à la journée 15.",
+     "ref": {
+      "rang": 2,
+      "de": 13,
+      "a": 15
+     }
+    },
+    {
+     "cle": "epreuve",
+     "texte": "Yvan Cazalis met un terme à sa carrière après 18 matchs cette saison.",
+     "ref": {
+      "type": "depart",
+      "joueur": {
+       "id": "cazalis",
+       "name": "Yvan Cazalis",
+       "pos": "Talonneur",
+       "age": 36
+      },
+      "raison": "retraite",
+      "vers": null,
+      "matchs": 18
+     }
+    },
+    {
+     "cle": "revelation",
+     "texte": "Owen TREHARNE, 20 ans, s’impose : 18 matchs joués.",
+     "ref": {
+      "joueur": {
+       "id": "treharne",
+       "name": "Owen TREHARNE",
+       "pos": "2e ligne",
+       "age": 20
+      },
+      "matchs": 18,
+      "moyenne": 6.8
+     }
+    },
+    {
+     "cle": "verdict",
+     "texte": "Maintenus. 7e sur 14 au classement. 17 victoires, 1 nul, 8 défaites.",
+     "ref": {
+      "code": "maintained",
+      "mot": "MAINTENU",
+      "rang": 7,
+      "sur": 14,
+      "victoires": 17,
+      "nuls": 1,
+      "defaites": 8
+     }
+    }
+   ]
+  }
+ }
+}
