@@ -447,6 +447,7 @@ func run() -> void:
 	root.add_child(director)
 	for variante: String in ["reussie", "ratee"]:
 		await parcours(app, director, variante)
+	await recit_scenario(app, director)
 	# Accords et entiers : « 1 match », « 2 matchs », légendes au singulier, flottants entiers redevenus entiers.
 	check(Outils.accord(1, "match") == "1 match" and Outils.accord(0, "match") == "0 match" and Outils.accord(14.0, "match") == "14 matchs", "accord : 1 match, 14 matchs")
 	check(Outils.milliers(3850) == "3 850" and Outils.milliers(-1200.0) == "−1 200" and Outils.milliers(null) == "—" and Outils.milliers("x") == "—", "milliers : nombre espacé, null sans erreur")
@@ -464,6 +465,115 @@ func run() -> void:
 	director.free()
 	print("RECAP_SAISON_CHECKS ", JSON.stringify({"checks":checks, "failures":failures}))
 	quit(0 if failures.is_empty() else 1)
+
+## Récits produits par le VRAI moteur (scripts/generer-recit-godot.cjs → tests/fixtures/godot-recit-cas.json) posés sur la
+## saison réussie : clubs, journées, finale et verdict viennent du fichier, `recit` est la sortie de recit-saison.cjs.
+func recit_cas(nom: String) -> Dictionary:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string((get_script() as Script).resource_path.get_base_dir().path_join("fixtures/godot-recit-cas.json")))
+	var cas: Dictionary = data[nom]
+	var r := reussie()
+	var clubs: Array = []
+	for i in (cas.clubs as Array).size(): clubs.append(club(i + 1, cas.clubs[i][0], cas.clubs[i][1], cas.clubs[i][2]))
+	var longs: bool = not nom.begins_with("reussie")
+	for i in 14:
+		r.standings[i].club = clubs[i]
+		if longs and r.standings[i].zone is Dictionary:
+			if r.standings[i].zone.kind == "semi": r.standings[i].zone = {"kind":"semi", "label":"Demi-finale directe"}
+			elif r.standings[i].zone.kind == "relegation": r.standings[i].zone = {"kind":"relegation", "label":"Barrage d’accession"}
+	r.club = clubs[2]
+	var rounds: Array = []
+	for i in (cas.rounds as Array).size():
+		var x: Array = cas.rounds[i]
+		rounds.append({"round":i + 1, "opponent":clubs[int(x[0])], "home":x[3], "score":x[4], "result":x[1], "rank":int(x[2])})
+	r.rounds = rounds
+	var h: Variant = cas.highlight
+	if h is Dictionary: r.highlight = {"label":h.label, "reason":h.reason, "opponent":clubs[int(h.club)], "score":h.score, "won":h.won}
+	else: r.highlight = null
+	r.verdict = cas.verdict
+	r["recit"] = cas.recit
+	return r
+
+## Récit réduit au verdict (aucun fait marquant) : état « vide », écrit à la main car le moteur donne toujours un début dès qu'il y a des matchs.
+func recit_vide() -> Dictionary:
+	var r := reussie()
+	r["recit"] = {"titre":"2026-2027", "club":r.club.name, "parties":[{"cle":"verdict", "texte":"Champion.",
+		"ref":{"code":"champion", "mot":"CHAMPION", "rang":3, "sur":14, "victoires":17, "nuls":1, "defaites":8}}]}
+	return r
+
+## Pastilles et tuiles du Récit : aucune ne recouvre une autre, toutes dans le panneau noir (rien « sous » les tuiles).
+func recit_recouvrements(vue: Control) -> Array:
+	var blocs: Array = []
+	for c: Control in vue.find_children("RecapRecit*", "Button", true, false):
+		if c.is_visible_in_tree() and (c.name.begins_with("RecapRecit_") or c.name.begins_with("RecapRecitChiffre_")): blocs.append(c)
+	var panneau: Control = vue.find_child("RecapRecitPanneau", true, false)
+	var fautes: Array = []
+	for i in blocs.size():
+		var a: Rect2 = (blocs[i] as Control).get_global_rect()
+		if panneau != null and not panneau.get_global_rect().grow(1.0).encloses(a): fautes.append("%s hors du panneau" % blocs[i].name)
+		for j in range(i + 1, blocs.size()):
+			if a.grow(-1.0).intersects((blocs[j] as Control).get_global_rect().grow(-1.0)): fautes.append("%s sur %s" % [blocs[i].name, blocs[j].name])
+	return fautes
+
+## Étape « Récit » (page 2) : huit étapes quand le moteur écrit un récit, sept sans (ancienne sauvegarde) ; trois états (vide,
+## normal, plein) aux trois tailles : aucun texte coupé, un seul aplat doré, chaque pastille ouvre sa petite fenêtre.
+func recit_scenario(app: FakeApp, director: Node) -> void:
+	app.model = modele(JSON.parse_string(JSON.stringify(reussie())))
+	app.confirms.clear()
+	app.commands.clear()
+	await taille(app, Vector2i(2560, 1440))
+	MainNavigation.primary_action(app)
+	await settle()
+	var vue: Control = director.view
+	check(director.recap_ouvert() and vue != null, "récit : le récap s'ouvre sans récit")
+	if vue == null: return
+	check(vue.etapes.size() == 7 and not vue.etapes.map(func(e: Dictionary) -> String: return e.cle).has("rec"), "récit : sans recap.recit, sept étapes et pas de Récit (%d)" % vue.etapes.size())
+	for etat: String in ["reussie_normal", "reussie_plein", "vide", "quatre_longs", "serie", "depart"]:
+		var r := recit_vide() if etat == "vide" else recit_cas(etat)
+		app.model = modele(JSON.parse_string(JSON.stringify(r)))
+		vue.update_frame(app.model)
+		await settle(3)
+		check(vue.etapes.size() == 8 and str(vue.etapes[1].cle) == "rec" and str(vue.etapes[1].libelle) == "Récit", "récit %s : huit étapes, Récit juste après la Soirée" % etat)
+		vue.aller(0)
+		await settle(3)
+		vue.suivant()
+		await settle(3)
+		check(vue.cle_page() == "rec" and vue.page == 1, "récit %s : Suivant depuis la Soirée mène au Récit" % etat)
+		for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			await taille(app, res)
+			vue.aller(1)
+			await settle(3)
+			var toile: Control = vue.find_child("RecapToile", true, false)
+			var fautes := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue) + entiers_decimaux(vue) + pastilles_inertes(vue)
+			check(fautes.is_empty(), "récit %s %s : aucun texte coupé, police ≥ 13 px, pastilles cliquables %s" % [etat, res, str(fautes.slice(0, 4))])
+			check(aplats_dores(vue) == 1, "récit %s %s : un seul aplat doré (%d)" % [etat, res, aplats_dores(vue)])
+			var sig := sigles_debordent(vue)
+			check(sig.is_empty(), "récit %s %s : sigles contenus dans les écussons %s" % [etat, res, str(sig.slice(0, 3))])
+			var rec := recit_recouvrements(vue)
+			check(rec.is_empty(), "récit %s %s : aucune pastille ni tuile n'en recouvre une autre, toutes dans le panneau %s" % [etat, res, str(rec.slice(0, 4))])
+			await capturer("recit-%s-%dx%d" % [etat, res.x, res.y])
+		await taille(app, Vector2i(1920, 1080))
+		vue.aller(1)
+		await settle(3)
+		var zones := vue.find_children("RecapRecit_*", "Button", true, false)
+		var attendu: int = (r.recit.parties as Array).size()
+		check(zones.size() == attendu, "récit %s : %d pastilles de fait (%d)" % [etat, attendu, zones.size()])
+		var chiffres := vue.find_children("RecapRecitChiffre_*", "Button", true, false)
+		check(chiffres.size() >= 2, "récit %s : tuiles de chiffres (%d)" % [etat, chiffres.size()])
+		for b: Button in zones + chiffres:
+			var nom := b.name
+			b.pressed.emit()
+			await settle(3)
+			check(vue.find_child("RecapFenetre_*", true, false) != null and vue.cle_page() == "rec", "récit %s : %s ouvre une petite fenêtre sans quitter le récap" % [etat, nom])
+			if etat == "reussie_plein" and nom in ["RecapRecit_epreuve", "RecapRecit_tournant"]: await capturer("recit-clic-%s-1920x1080" % nom.substr(10))
+			vue.fermer_fenetre()
+			await settle(2)
+		vue.aller(2)
+		await settle(3)
+		check(vue.cle_page() == "res", "récit %s : le Récit est suivi des Résultats" % etat)
+	await taille(app, Vector2i(2560, 1440))
+	director.recap_open = false
+	director.sync()
+	await settle()
 
 ## Saison sans données de supporters, de vestiaire ni de tribunes (champs présents mais nuls, comme le moteur les écrit
 ## quand l'humeur ou l'historique du vestiaire manque) et sans XV : aucune erreur, six écrans, jamais deux blocs l'un

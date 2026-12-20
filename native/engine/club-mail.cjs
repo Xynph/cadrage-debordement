@@ -451,6 +451,8 @@ const MAX_CARTES_DEPART = 60;
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
+  const MOMENTS_SOUVENIR = { 1: 'Première convocation', 2: 'Première titularisation', 3: 'Premier essai' };
+  const MOTIFS_DEPART = { retraite: 'Il avait raccroché les crampons.', vente: 'Il avait rejoint un autre club.', finContrat: 'Son contrat s’était achevé.' };
   const T = {
     bilan_kine(F) {
       if (F.dow !== 0) return [];
@@ -707,6 +709,32 @@ const MAX_CARTES_DEPART = 60;
       if (!F.next || F.next.date !== shift(F.d, 4) || !F.derby(F.opponent(F.next))) return [];
       return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)) } }];
     },
+    // La veille d'un derby (rival désigné : tension du registre ou rivalité d'origine, `isDerby`) : un seul courrier par
+    // match, jamais pour un adversaire ordinaire. Une phrase de Gabi, un mot des supporters, le dernier duel et le bilan.
+    // Textes tirés sans répéter ceux du courrier précédent. Journal d'avant `veilleDerby` : rien, comme avant.
+    veille_derby(F, t, st) {
+      if (globalThis.nativeAncienVeilleDerby === true || !F.next || F.next.date !== shift(F.d, 1)) return [];
+      const opp = F.opponent(F.next);
+      if (!F.derby(opp)) return [];
+      const dernier = st.memo.veilleDerby || {}, mots = k => (t.variantes?.[k] || []);
+      const choisir = k => { const l = mots(k); if (!l.length) return -1; let n = hash(F.d + '|' + F.next.id + '|' + k) % l.length; if (l.length > 1 && n === dernier[k]) n = (n + 1) % l.length; return n; };
+      const g = choisir('gabi'), su = choisir('supporters');
+      let rappel = '', duel = {};
+      try {
+        const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 5);
+        const l = b.last?.[0];
+        // Faits pour l'écran (écussons, dernier score, cinq derniers duels, bilan) : lus tels quels, rien d'inventé.
+        if (b.played && l) duel = { dernierPour: l.for, dernierContre: l.against, dernierDate: l.date || '', cinq: b.last.map(x => x.outcome).join(''), bilanV: b.won, bilanN: b.drawn, bilanD: b.lost };
+        const plur = (n, un, plus) => n + ' ' + (n > 1 ? plus : un);
+        if (!b.played || !l) rappel = 'Premier duel sous ta direction.';
+        else {
+          const issue = { V: 'victoire', D: 'défaite', N: 'nul' }[l.outcome] || 'rencontre';
+          rappel = 'Dernier duel' + (l.date ? ', le ' + shortDate(l.date) : '') + ' : ' + issue + ' ' + l.for + '-' + l.against + '.\n'
+            + 'Bilan : ' + [plur(b.won, 'victoire', 'victoires'), plur(b.drawn, 'nul', 'nuls'), plur(b.lost, 'défaite', 'défaites')].join(', ') + '.';
+        }
+      } catch (e) { rappel = ''; }
+      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi: mots('gabi')[g] || '', supporters: mots('supporters')[su] || '', rappel } }];
+    },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];
       // Tribunes décrites d'après le public réel du match (affluence / capacité) ; sans chiffre, l'humeur des supporters.
@@ -926,6 +954,41 @@ const MAX_CARTES_DEPART = 60;
       const md = F.d.slice(5);
       const p = F.players.filter(x => { const day = hash(String(x.id)) % 365; return new Date(Date.UTC(2001, 0, 1 + day)).toISOString().slice(5, 10) === md; }).sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
       return p ? [{ key: p.id + ':' + F.s.season, player: p.id, vars: playerVars(p) }] : [];
+    },
+    // « Il y a un an » : un fait réel de la mémoire du club (mémoire des saisons et des joueurs), daté de la saison précédente à
+    // quelques semaines près de la semaine actuelle. Un seul candidat, jamais deux fois le même (mémoire permanente
+    // st.memo.souvenirs) ; le rythme (une fois par mois au plus) vient de l'intervalle du type. Rien d'inventé : aucun fait
+    // en mémoire, aucun courrier. Journal d'avant la marque souvenirAnnee : rien.
+    souvenir(F, t, st) {
+      if (globalThis.nativeAncienSouvenir === true) return [];
+      const s = F.s, an = s.season - 1, w = semaineMonde(s), fenetre = t.fenetre ?? 2, vus = new Set(st.memo.souvenirs || []);
+      if (!(an >= 1)) return [];
+      const proche = semaine => Number.isSafeInteger(semaine) && Math.abs(semaine - w) <= fenetre;
+      const releve = nativeSystems.domain('memoireJoueurs')?.project();
+      const fiche = id => releve?.fiches?.find(f => f[0] === id) || null;
+      const present = id => F.byId.has(id) || (s.development?.academy || []).some(p => String(p.id) === id);
+      const lien = id => present(id) ? 'parcours' : 'histoire';
+      const out = [];
+      const ligne = (Array.isArray(s.memoireClub?.saisons) ? s.memoireClub.saisons : []).find(l => l.saison === an && l.club === s.club);
+      const g = ligne?.largeVictoire;
+      if (g && proche(g.semaine) && F.name(g.adversaire)) out.push({ prio: 5, key: 'v:' + an, vars: { genre: 'victoire', lien: 'histoire', adversaire: F.name(g.adversaire), score: g.pour + '-' + g.contre, adv: g.adversaire, pour: g.pour, contre: g.contre, saison: an, semaine: g.semaine } });
+      for (const e of releve?.debuts || []) {
+        const [id, moment, saison, semaine, minute, pour, contre, adv] = e, f = fiche(id);
+        if (saison !== an || !proche(semaine) || !f || !MOMENTS_SOUVENIR[moment]) continue;
+        const detail = [moment === 3 && minute !== null ? minute + 'e minute' : null, pour + '-' + contre, F.name(adv) ? 'face à ' + F.name(adv) : null].filter(Boolean).join(' · ');
+        out.push({ prio: [0, 1, 4, 6][moment], key: 'd:' + id + ':' + moment, player: id, vars: { genre: 'debut', lien: lien(id), joueur: f[1], moment: MOMENTS_SOUVENIR[moment], detail, moment_id: moment, minute: minute ?? -1, pour, contre, adv, adversaire: F.name(adv) || '', niveau: e[8] ?? -1, saison: an, semaine } });
+      }
+      const minutes = new Map();
+      for (const [saison, , liste] of releve?.saisons || []) if (saison === an) for (const [id, m] of liste) minutes.set(id, m);
+      for (const [saison, sens, id, semaine, , , motif] of releve?.mouvements || []) {
+        const f = fiche(id);
+        if (saison !== an || !proche(semaine) || !f) continue;
+        if (sens === 1 && motif === 'transfert' && F.byId.has(id)) out.push({ prio: 2, key: 'a:' + id, player: id, vars: { genre: 'arrivee', lien: 'parcours', joueur: f[1], saison: an, semaine } });
+        else if (sens === -1 && MOTIFS_DEPART[motif] && !F.byId.has(id) && (minutes.get(id) || 0) >= (t.minutesCadre ?? 600))
+          out.push({ prio: 3, key: 'p:' + id, player: id, vars: { genre: 'depart', lien: 'histoire', joueur: f[1], motif: MOTIFS_DEPART[motif], saison: an, semaine } });
+      }
+      const premier = out.filter(c => !vus.has(c.key) && !st.sent['souvenir:' + c.key]).sort((a, b) => b.prio - a.prio || (a.key < b.key ? -1 : 1))[0];
+      return premier ? [{ key: premier.key, ...(premier.player ? { player: premier.player } : {}), vars: premier.vars }] : [];
     },
     jalon(F, t, st) {
       const apps = st.memo.apps || {}, marks = [10, 20, 30];
@@ -1160,7 +1223,7 @@ const MAX_CARTES_DEPART = 60;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
-      if (!c.suite && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
+      if (!c.suite && !t.horsPlafond && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
       // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
       if (c.player && players.has(c.player)) continue;
       const n = (t.formulations || []).filter(x => !x.motif).length || 1;
@@ -1180,8 +1243,9 @@ const MAX_CARTES_DEPART = 60;
         c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, motsDe(c.type, c.repos.avis, c.repos.raison, c.repos.veille), d + '|' + key) };
       }
       if (c.seance) c.vars = { ...c.vars, avis: c.seance[0], mot: motDeGabi(st, ['seance', ...c.seance], d + '|' + key) };
-      st.memo.lastF[c.type] = f;
+      st.memo.lastF[c.type] = f; if (c.memoVeille) st.memo.veilleDerby = c.memoVeille;
       st.memo.lastType[c.type] = d;
+      if (c.type === 'souvenir') st.memo.souvenirs = [...(st.memo.souvenirs || []), c.key].slice(-200);
       st.sent[key] = d;
       if (signatures.has(key)) annoncees.add(key);
       counts[cat] = (counts[cat] || 0) + 1;
@@ -1248,7 +1312,8 @@ const MAX_CARTES_DEPART = 60;
   function render(m) {
     // Courrier d'une recherche « comme FM » (vars.fm) : ses propres textes, sans note (décision de Léo, 17/12/2026).
     const t = TYPES[m.type] || {}, recherche = m.vars?.fm === true && t.formulationsRecherche?.length ? t.formulationsRecherche : null;
-    const form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
+    let form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
+    if (m.type === 'souvenir') { const L = (t.formulations || []).filter(x => x.genre === m.vars?.genre); if (L.length) form = L[m.f % L.length]; }
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars, ligueId;
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
@@ -1554,14 +1619,17 @@ const MAX_CARTES_DEPART = 60;
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
         const chosen = reponsesDe(m).find(x => x.id === m.choice);
         const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps, ...(r.motGabi ? { motGabi: r.motGabi } : {}),
+          ...(m.type === 'souvenir' ? { souvenir: { ...m.vars } } : {}),
           ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
-          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
+          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: m.type === 'souvenir' && ['parcours', 'histoire'].includes(m.vars.lien) ? m.vars.lien : t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
         if (m.type === 'defaite_recit') { mail.recit = { genre: m.vars.genre, role: m.vars.role, joueur: m.vars.joueur || '', adversaire: m.vars.adversaire, pour: m.vars.pour, contre: m.vars.contre, club: m.vars.adv }; mail.ecran = m.player !== null && ['jeune', 'staff'].includes(m.vars.role) ? 'parcours' : 'histoire'; }
         if (m.crise) mail.crise = { defaites: m.crise.defaites, gabi: m.crise.gabi, indicateurs: copy(m.crise.indicateurs), actions: actionsCrise(S, m.crise) };
         if (m.cartes) mail.cartes = cartesDuMail(S, m);
+        // Veille du derby : faits du duel pour l'écran (écussons, dernier score, cinq derniers, bilan), tels que le moteur les a lus.
+        if (m.type === 'veille_derby' && obj(m.vars)) mail.vars = copy(m.vars);
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
@@ -2120,7 +2188,7 @@ const MAX_CARTES_DEPART = 60;
         && (m.crise.xv === null || (obj(m.crise.xv) && text(m.crise.xv.sort, 180) && text(m.crise.xv.entre, 180) && int(m.crise.xv.slot, 0, 14))) && JSON.stringify(m.crise).length <= 4000), 'point de crise invalide');
       check(m.cartes === undefined || (m.type === 'depart_suivi' && Array.isArray(m.cartes) && m.cartes.length >= 1 && m.cartes.length <= MAX_CARTES_DEPART && m.cartes.every(c => obj(c) && text(c.id, 180) && text(c.name, 120) && text(c.pos, 40) && int(c.age, 0, 80) && (c.niveau === null || Number.isFinite(c.niveau)) && obj(c.look) && Object.keys(c.look).length <= 8 && Object.values(c.look).every(v => typeof v === 'number' ? Number.isFinite(v) : text(v, 300)))), 'cartes du courrier invalides');
       for (const [k, v] of Object.entries(m.vars)) {
-        const multiline = m.type === 'ds_staff' && k === 'resume';
+        const multiline = (m.type === 'ds_staff' && k === 'resume') || (m.type === 'veille_derby' && k === 'rappel');
         check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
       }
       ids.add(m.id);

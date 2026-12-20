@@ -15,6 +15,8 @@ static func _history(app: Control, canvas: Control) -> void:
 			return
 		"souvenirs":
 			load("res://ui/immersive08/histoire_souvenirs.gd").construire(app, canvas)
+		"succes":
+			SuccesPage.construire(app, canvas)
 			return
 	var page := Control.new()
 	page.name = "ClubHistoryVisual"

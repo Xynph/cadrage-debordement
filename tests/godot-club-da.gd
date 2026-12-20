@@ -418,6 +418,7 @@ func conseil_lettre() -> void:
 	const Lettre = preload("res://ui/immersive08/conseil_lettre.gd")
 	check(Lettre.lettre(98) == "A+" and Lettre.lettre(62) == "C+" and Lettre.lettre(33) == "D+" and Lettre.lettre(5) == "E", "Barème des lettres")
 	check(Lettre.palier(70) == "Solide" and Lettre.palier(69) == "Fragile" and Lettre.palier(39) == "Menacé", "Lettre alignée sur les paliers")
+	check(Lettre.palier_saison(64, 3, 3) == "Satisfait" and Lettre.palier_saison(64, 2, 3) == "Fragile" and Lettre.palier_saison(64, 0, 0) == "Fragile" and Lettre.palier_saison(35, 3, 3) == "Menacé" and Lettre.palier_saison(75, 3, 3) == "Solide", "Soirée : « Fragile » devient « Satisfait » quand tous les objectifs sont tenus")
 	# Deux bilans du moteur (mêmes champs que finance.boardHistory) pour voir lignes, lettres et flèches.
 	var finance: Dictionary = app.model.clubLife.clubStrategy.finance
 	var avant: Array = finance.get("boardHistory", [])

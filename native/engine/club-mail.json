@@ -663,6 +663,44 @@
         { "id": "silence", "libelle": "Garder le silence", "effets": { "medias": -2, "pression": 1 }, "resultat": "Le silence alimente les critiques." }
       ]
     },
+    "veille_derby": {
+      "_doc": "Veille d'un derby (rival désigné, isDerby) : un seul courrier par match. Phrase de Gabi, mot des supporters, dernier duel et bilan (faits du registre, aucun chiffre caché). Ni réponse ni arrêt à lui seul.",
+      "categorie": "moments",
+      "declencheur": "veille_derby",
+      "horsPlafond": true,
+      "priorite": 24,
+      "nature": "routine",
+      "ecran": "Compétitions",
+      "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        { "sujet": "Demain, {adversaire}", "corps": "{gabi}\n\n{supporters}\n\n{rappel}" },
+        { "sujet": "La veille du derby", "corps": "{gabi}\n\n{rappel}\n\n{supporters}" },
+        { "sujet": "{adversaire}, c’est demain", "corps": "{supporters}\n\n{gabi}\n\n{rappel}" }
+      ],
+      "variantes": {
+        "gabi": [
+          "Demain, on ne joue pas un match de plus.",
+          "Les gars l’ont coché depuis des semaines. Qu’ils dorment bien.",
+          "Un derby se gagne d’abord dans la tête. Ils sont prêts.",
+          "Je les sens tendus, mais du bon côté.",
+          "Pas de discours ce soir, coach. Demain, ils parleront sur le terrain.",
+          "Le vestiaire n’a parlé que de ça toute la semaine.",
+          "On connaît la maison d’en face. Ils ne nous feront pas de cadeau.",
+          "Ce genre de match, on s’en souvient longtemps."
+        ],
+        "supporters": [
+          "Les tribunes sont déjà pleines dans les têtes.",
+          "Au kop, on prépare les banderoles depuis lundi.",
+          "Toute la ville vous attend demain.",
+          "Les supporters ont écrit : « Ne nous rendez pas ce derby. »",
+          "Le bar du coin est déjà aux couleurs du club.",
+          "Les abonnés ne dormiront pas beaucoup cette nuit.",
+          "Un mot du kop : on sera derrière vous, quoi qu’il arrive.",
+          "Les anciens du club passeront vous saluer avant le coup d’envoi."
+        ]
+      },
+      "reponses": []
+    },
     "une_derby": {
       "categorie": "presse", "declencheur": "une_derby", "priorite": 28, "nature": "info", "ecran": "Presse",
       "expediteur": "Le quotidien régional",
@@ -793,6 +831,20 @@
     "imprevu_facture": {
       "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Finances",
       "expediteur": "{signature}",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
+    "defi_conseil": {
+      "_doc": "Défi de période du conseil (defis-conseil.cjs) : déposé à la proposition, hors quotas du jour, sans réponse.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 16, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
+    "defi_conseil_bilan": {
+      "_doc": "Clôture d'un défi de période du conseil (defis-conseil.cjs) : tenu ou manqué, sans réponse.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 16, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
       "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
       "reponses": []
     },
@@ -1155,6 +1207,22 @@
       "formulations": [
         {"sujet":"Les adieux de {joueur}","corps":"Le stade salue {joueur}.\n{motif}"},
         {"sujet":"{joueur} fait ses adieux","corps":"Le club salue {joueur}.\n{motif}"}
+      ],
+      "reponses": []
+    },
+    "souvenir": {
+      "categorie": "moments", "declencheur": "souvenir", "priorite": 21, "nature": "info", "intervalle": 28, "fenetre": 2, "minutesCadre": 600, "ecran": "histoire",
+      "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {"genre":"victoire","sujet":"Il y a un an, {score}","corps":"{score} face à {adversaire}, à cette époque l’an dernier.\nNotre plus large victoire de la saison."},
+        {"genre":"victoire","sujet":"Tu te souviens de {adversaire} ?","corps":"{score}, il y a un an. Le plus gros écart de la saison."},
+        {"genre":"victoire","sujet":"Un an déjà","corps":"{score} contre {adversaire}.\nLe plus beau score de l’an dernier."},
+        {"genre":"debut","sujet":"Il y a un an : {joueur}","corps":"{moment} de {joueur}, à cette époque l’an dernier.\n{detail}","expediteur":"Le centre de formation"},
+        {"genre":"debut","sujet":"{joueur}, un an après","corps":"Tu te rappelles ? {moment} de {joueur}.\n{detail}","expediteur":"Le centre de formation"},
+        {"genre":"depart","sujet":"Il y a un an, {joueur} partait","corps":"{joueur} quittait le club à cette époque.\n{motif}","expediteur":"Le service communication"},
+        {"genre":"depart","sujet":"Un an sans {joueur}","corps":"{motif}\nÇa fait un an déjà.","expediteur":"Le service communication"},
+        {"genre":"arrivee","sujet":"Il y a un an, {joueur} signait","corps":"{joueur} arrivait au club à cette époque, l’an dernier.","expediteur":"Le directeur sportif"},
+        {"genre":"arrivee","sujet":"{joueur} : un an au club","corps":"Déjà un an que {joueur} nous a rejoints.","expediteur":"Le directeur sportif"}
       ],
       "reponses": []
     },

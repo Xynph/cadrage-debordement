@@ -1,5 +1,5 @@
 extends RefCounted
-## Club › Histoire : barre des sous-onglets (Saisons, Records, Légendes, Anciens et recrues) et
+## Club › Histoire : barre des sous-onglets (Saisons, Records, Légendes, Anciens et recrues, Succès) et
 ## page Records, option C validée par Léo (07/12/2026) : « Record | À ton arrivée | Aujourd'hui | Qui s'en approche ».
 ## Données : model.recordsClub (contrat docs/records-club-contrat.md). Rose = avec toi, gris = avant toi, « – » = inconnu.
 ## Un nom de joueur présent dans le jeu ouvre sa fiche (comme l'Effectif) ; sans défilement ni texte coupé.
@@ -13,7 +13,7 @@ const Competition = preload("res://ui/immersive08/competition_canvas.gd")
 
 const KEY := "club_history_sub"
 ## Sous-onglets existants, dans l'ordre de la barre : [clé, libellé]. Les suivants s'ajoutent ici.
-const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"], ["devenus", "Anciens et recrues"], ["souvenirs", "Souvenirs"]]
+const SOUS_ONGLETS := [["saisons", "Saisons"], ["records", "Records"], ["legendes", "Légendes"], ["devenus", "Anciens et recrues"], ["succes", "Succès"], ["souvenirs", "Souvenirs"]]
 const ROSE := Color("f07aa8")
 const GRIS := Color("8f9c97")
 const ORANGE := Color("f39a45")
