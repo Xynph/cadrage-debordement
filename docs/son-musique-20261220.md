@@ -64,3 +64,10 @@ Total musique et sons : 30.6 Mo.
 - Jingle de fin de saison à l'ouverture du récapitulatif ; jingles de titre et de saison ratée présents, branchement à faire.
 - Le lecteur visible (titre, pause, suivant, volume) n'est pas dans cette PR : propositions d'emplacement à valider d'abord.
 - Le pilote audio muet et le masquage des réglages de son (08/12/2026) sont retirés du projet.
+
+## Lecteur et jingles (variante « dock », choisie par Léo)
+
+- Lecteur dans le menu gauche, au-dessus de Carrière / Réglages / Sauvegarder (`ui/lecteur_musique.gd`, posé par `ui/immersive08/shell_rail.gd`) : titre, précédent, lecture/pause, suivant, volume ; absent des écrans plein cadre.
+- Réserves de la DA : zone cliquable du volume haute de 28 px, titre à 13 px minimum, le groupe central du menu défile au-dessus du lecteur (jamais dessous).
+- Jingles du récap de saison : `titre` (champion), `saison-ratee` (relégué ou non qualifié), `fin-saison` sinon.
+- Test : `tests/godot-lecteur-rail.cjs`.

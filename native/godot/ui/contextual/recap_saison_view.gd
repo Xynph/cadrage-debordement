@@ -45,13 +45,21 @@ var o: Outils
 var _empreinte := ""
 var _fenetre: Control
 var _fiche: Control
+var _jingle_joue := false
 
 func _ready() -> void:
 	name = "ContextualRecapSaison"
 	app = director.app
-	# Jingle de fin de saison (bus Musique : rien ne joue musique coupée ou fichier absent).
-	if app != null and is_instance_valid(app.get("soundscape")) and app.soundscape.has_method("play_jingle"): app.soundscape.play_jingle("fin-saison")
 	get_viewport().size_changed.connect(_taille_changee)
+
+## Jingle d'ouverture du récap, une fois : titre (champion), saison ratée (relégué ou non qualifié), sinon fin de saison.
+## Bus Musique : rien ne joue musique coupée ou fichier absent.
+func _jingle_de_saison() -> void:
+	if _jingle_joue or recap.is_empty() or app == null or not is_instance_valid(app.get("soundscape")) or not app.soundscape.has_method("play_jingle"): return
+	_jingle_joue = true
+	var verdict: Variant = recap.get("verdict")
+	var code := str(verdict.get("code", "")) if verdict is Dictionary else ""
+	app.soundscape.play_jingle("titre" if code == "champion" else ("saison-ratee" if code in ["relegated", "eliminated"] else "fin-saison"))
 
 func _taille_changee() -> void:
 	_empreinte = ""
@@ -61,6 +69,7 @@ func update_frame(value: Dictionary, _data: Dictionary = {}) -> void:
 	model = value
 	var r: Variant = value.get("seasonRecap")
 	recap = Outils.entiers(r) if r is Dictionary else {}
+	_jingle_de_saison()
 	_rafraichir()
 
 func _rafraichir() -> void:
