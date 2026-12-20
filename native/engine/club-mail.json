@@ -828,6 +828,12 @@
       "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
       "reponses": []
     },
+    "dilemme_suite": {
+      "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Club",
+      "expediteur": "{signature}",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
     "imprevu_facture": {
       "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Finances",
       "expediteur": "{signature}",
