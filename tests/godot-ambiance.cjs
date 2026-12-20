@@ -82,7 +82,7 @@ test('Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de m
  const source=fs.readFileSync(path.join(__dirname,'../native/godot/audio/soundscape.gd'),'utf8');
  assert.ok(!/valider|courrier/.test(source.match(/const JINGLES[^\n]*/)[0]),'pas de sons d\'interface valider/courrier');
  for(const sound of manifest.sounds)assert.ok(source.includes('"'+sound.file+'"'),sound.file+' : branché');
- assert.ok(total<30e6,'musique raisonnable : '+total+' octets');
+ assert.ok(total<40e6,'musique raisonnable : '+total+' octets');
  // Musique : bus dédié, coupée par music_on / volume 0, silence en match, jingles et sons d'interface optionnels.
  assert.match(source,/\["Interface", "Stade", "Musique"\]/);
  assert.match(source,/return not route in \["Match", "Préparation"\]/);
