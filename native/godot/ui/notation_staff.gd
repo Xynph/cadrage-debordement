@@ -558,7 +558,7 @@ static func texte_etoiles(demi: int) -> String:
 
 ## Largeur que prend `pastille_note` pour une `taille`.
 static func largeur_note(l: Dictionary, taille: float) -> float:
-	if en_etoiles() and int(l.get("bas", -1)) >= 0 and l.has("u"): return largeur_etoiles(taille)
+	if en_etoiles() and l.has("u"): return largeur_etoiles(taille)
 	return taille * (1.9 if int(l.get("bas", -1)) >= 0 and int(l.get("bas", -1)) != int(l.get("haut", -1)) else 1.0)
 
 ## Pastille de la note : ronde, même dessin que le Niveau (la forme double « B/A » ne sert plus
@@ -573,7 +573,7 @@ static func pastille_note(parent: Control, x: float, centre_y: float, l: Diction
 		var rond := parent.get_child(parent.get_child_count() - 1) as Control
 		rond.set_meta("lettre", texte_note(l))
 		rond.set_meta("confiance", str(l.get("conf", "pleine")))
-		if str(l.get("conf", "")) == "pale": rond.modulate.a = 0.5   # doute du staff : même lettre, estompée
+		if str(l.get("conf", "")) == "pale": rond.modulate.a = 0.4   # doute du staff : même lettre, estompée
 		return rond
 	var w := largeur_note(l, taille)
 	var fond := D.rect(parent, Rect2(x, centre_y - taille / 2.0, w, taille), couleur(h), ceili(taille / 2.0))
