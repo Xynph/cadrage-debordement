@@ -311,7 +311,7 @@ func terminer() -> void:
 		# Écriture avant tout : quitter pendant la phrase finale ne remontre pas l'accueil.
 		var racine: String = app._profile_path()
 		if not marquer_fait(racine) and is_instance_valid(_erreur):
-			_erreur.text = "L'accueil n'a pas pu être mémorisé : il reviendra au prochain lancement."
+			_erreur.text = "Réglages non mémorisés."
 			_erreur.visible = true
 	essais.arreter()
 	dire("fin")
@@ -447,7 +447,9 @@ func _pilule(texte: String) -> Button:
 func _style_pilule(b: Button, jouee: bool) -> void:
 	var fond := Charte.SELECTION if jouee else Color(Charte.CREME, .06)
 	var bord := Charte.VERT_CLAIR if jouee else Color(Charte.CREME, .4)
-	for s in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(s, Rg._contour(Rg._pastille(fond, 26), bord))
+	for s in ["normal", "pressed", "disabled"]: b.add_theme_stylebox_override(s, Rg._contour(Rg._pastille(fond, 26), bord))
+	b.add_theme_stylebox_override("hover", Rg._contour(Rg._pastille(Color(Charte.CREME, .14) if not jouee else fond, 26), Charte.CREME if not jouee else bord))
+	b.add_theme_stylebox_override("focus", Rg._contour(Rg._pastille(fond, 26), Charte.DORE))
 	for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(e, Charte.VERT_CLAIR if jouee else Charte.CREME)
 
 func _valeur(texte: String) -> Label:
@@ -535,7 +537,7 @@ func _construire() -> void:
 	liste.add_child(_ligne_choix("attributs", "Attributs", SVG_ATTRIBUTS, Charte.GRIS_VERT, [
 		{"valeur": "100", "libelle": "Sur 100", "exemple": func(): return _ex_nombre("75")},
 		{"valeur": "20", "libelle": "Sur 20", "exemple": func(): return _ex_nombre("15")}]))
-	_erreur = C.label("", 30, Rg.ROUGE, true, 700)
+	_erreur = C.label("", 30, Charte.ROUGE, true, 700)
 	_erreur.name = "AccueilGabiErreur"
 	_erreur.visible = false
 	_zone(_racine, _erreur, .42, .865, .97, .90)
@@ -696,7 +698,7 @@ func _rafraichir() -> void:
 			(l.curseur as HSlider).set_value_no_signal(float(e.valeur))
 			(l.curseur as HSlider).editable = not coupe and (bool(e.actif) or id == "general")
 			(l.valeur as Label).text = "%d %%" % int(e.valeur)
-			(l.valeur as Label).add_theme_color_override("font_color", Rg.ROUGE if int(e.valeur) == 0 else Charte.CREME)
+			(l.valeur as Label).add_theme_color_override("font_color", Charte.ROUGE if int(e.valeur) == 0 else Charte.CREME)
 		if l.has("essai"):
 			(l.essai as Button).disabled = coupe or not bool(e.actif)
 		_style_ligne(id, id == _id_actif())
