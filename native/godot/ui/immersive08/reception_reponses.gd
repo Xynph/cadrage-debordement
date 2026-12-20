@@ -33,7 +33,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		open.disabled = app.waiting or not blocking.is_empty()
 		if not blocking.is_empty(): open.tooltip_text = "Disponible après " + app.contextual_director.meeting_label(blocking) + "."
 	# Point de crise : ses actions sont dans sa fiche (reception_crise.gd), pas de bouton « Ouvrir ».
-	elif message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) == "point_crise":
+	elif message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) in ["point_crise", "defaite_recit"]:
 		pass
 	elif message.has("club_mail"):
 		var mail: Dictionary = message.club_mail

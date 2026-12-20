@@ -17,8 +17,11 @@ const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
 const Arbitre = preload("res://ui/immersive08/reception_arbitre.gd")
 const Bilan = preload("res://ui/immersive08/reception_bilan.gd")
+const Souvenir = preload("res://ui/immersive08/reception_souvenir.gd")
 const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
 const Crise = preload("res://ui/immersive08/reception_crise.gd")
+const Recit = preload("res://ui/immersive08/reception_recit.gd")
+const Veille = preload("res://ui/immersive08/reception_veille.gd")
 
 ## Hauteur de l'en-tête teinté (expéditeur, objet, outils) ; le contenu commence dessous.
 const ENTETE := 134.0
@@ -183,8 +186,10 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		fiche = Analyste.bloc_mail(app, message.club_mail, content_width - 12.0)
 		if fiche == null:
 			fiche = Arbitre.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")), Canvas._deadline(app, message, true), bool(Reading.status(message, app.model).get("urgent", false)))
+			if fiche == null: fiche = Souvenir.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Bilan.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Crise.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
+			if fiche == null: fiche = Recit.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			titre_propre = fiche != null
 	_entete(card, app, state, message, mark, titre_propre)
 	# Contenu puis, juste dessous, pièces liées, « TA RÉPONSE » et actions ; rappel Espace en bas du mail.
@@ -206,6 +211,8 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		attachments = Concerne._attachments(probe,app,state,message,0,focused,false,reading_width)
 	probe.free()
 	var room := maxf(80.0, hint_base - 34 - footer - (attachments + 12 if attachments > 0 else 0.0) - 18 - body_top)
+	# Veille du derby : remplace la lettre dans la place restante, l'en-tête garde l'objet.
+	if fiche == null and press.is_empty(): fiche = Veille.bloc_mail(app, message, content_width - 12.0, room)
 	var content: Control
 	if not press.is_empty():
 		content = Coupure._clipping(app, message, press, Canvas._w-2*Canvas.PAD-14)

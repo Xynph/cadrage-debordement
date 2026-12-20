@@ -13,6 +13,12 @@ static func _history(app: Control, canvas: Control) -> void:
 		"devenus":
 			HistoireDevenus.construire(app, canvas)
 			return
+		"souvenirs":
+			load("res://ui/immersive08/histoire_souvenirs.gd").construire(app, canvas)
+			return
+		"succes":
+			SuccesPage.construire(app, canvas)
+			return
 	var page := Control.new()
 	page.name = "ClubHistoryVisual"
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE

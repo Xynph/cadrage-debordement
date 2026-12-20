@@ -13,6 +13,12 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    `ci/relance-delai.sh`) ; une assertion rouge n'est jamais relancée.
 3. Chaque heure (`tests.yml`, schedule `41 * * * *`), la batterie complète (10 runners JS +
    7 Godot) vérifie `main` ; sautée si ce commit a déjà une batterie horaire verte.
+   Doublon évité (20/12/2026) : chaque fusion lance déjà un run `push` (19 lots JS) sur le même commit. Si ce run
+   est vert, en cours ou en file, le créneau saute ses 19 lots JS et ne refait que les jobs Godot complets (que le
+   push n'a pas : seulement la garde « Godot i/3 ») ; le job « Contrôle du run push » en attend le verdict (rouge si le
+   push est rouge, donc « MAIN ROUGE » comme avant). Un `workflow_dispatch` vert sur le commit saute tout le créneau.
+   Commit jamais testé en entier : tout tourne. Script : `ci/batterie-deja-couverte.sh`. Mesure : 22 créneaux en 7 jours
+   (13-20/12), tous sur un commit déjà couvert par un push ; 17 avaient refait les 19 lots JS (~1 h 15 chacun).
 4. Rouge : `main-rouge.yml` relance une fois les seuls jobs en échec ; toujours rouge, il poste
    « MAIN ROUGE » sur #591 (cause : délai dépassé ou assertion, PR fusionnées depuis la dernière
    batterie horaire verte) et, si une seule PR est en cause et que main n'a pas bougé, ouvre sa
