@@ -1246,6 +1246,33 @@
       ],
       "reponses": []
     },
+    "defaite_recit": {
+      "_doc": "Une défaite laisse une histoire (marqueur defaiteRecit, 19/12/2026) : après une défaite marquante (derby, défaite de trois points ou moins, défaite lourde, joueur blessé dans le match, 2e défaite de suite), UN mot de celui qui parle (capitaine, jeune resté en jeu, service médical) tiré des faits du match, et un souvenir dans la mémoire du club (S.memoireClub.souvenirs). Hors quotas, sans réponse, une fois par défaite, au plus tous les `intervalle` jours ; rien sur une victoire ou un nul. Ordre des fils : derby, suspense, lourde, blessure, série. Seuils : écart de buts.",
+      "categorie": "moments", "declencheur": "defaite_recit", "priorite": 17, "nature": "info", "ecran": "histoire", "intervalle": 6,
+      "expediteur": "{auteur}",
+      "seuils": { "suspense": 3, "lourde": 20 },
+      "formulations": [
+        {"genre":"rival","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"{adversaire} : on s’en souviendra","corps":"Coach, {score} contre {adversaire}, ça ne s’oublie pas. Personne ne dit rien ce soir, mais tout le vestiaire compte déjà les jours jusqu’au prochain face-à-face.\n\nJe leur ai dit de garder ça au chaud."},
+        {"genre":"rival","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Celle-là ne passe pas","corps":"Coach, perdre {score} face à {adversaire}, c’est la défaite qui reste. J’ai réuni les anciens après la douche : on la garde en tête, pas sur les épaules.\n\nOn leur doit une réponse."},
+        {"genre":"rival","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Le retour contre {adversaire}, on y pense déjà","corps":"Coach, le {score} contre {adversaire} a laissé des traces. Les jeunes regardaient les anciens, les anciens se regardaient entre eux.\n\nAu prochain face-à-face, personne ne lâchera rien."},
+        {"genre":"suspense","role":"jeune","expediteur":"{auteur}","sujet":"Je n’ai rien lâché","corps":"Coach, perdre {score} contre {adversaire}, ça fait mal. Mais je suis resté dans le match jusqu’au bout et je veux continuer à mériter ma place.\n\nMerci de m’avoir fait confiance."},
+        {"genre":"suspense","role":"jeune","expediteur":"{auteur}","sujet":"Si près contre {adversaire}","corps":"Coach, {score}… je repense à chaque ballon. Les anciens m’ont dit de garder la tête haute, je la garde.\n\nDonnez-moi encore du temps de jeu, je veux me rattraper."},
+        {"genre":"suspense","role":"jeune","expediteur":"{auteur}","sujet":"Au bout du suspense","corps":"Coach, on a perdu de si peu contre {adversaire}. J’ai tenu jusqu’à la sirène, et je veux que ça compte.\n\nJe serai prêt pour la suite."},
+        {"genre":"suspense","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Perdu d’un rien","corps":"Coach, {score} contre {adversaire}, on a joué ce match jusqu’à la dernière minute. Je l’ai dit aux gars : un détail, pas un manque de cœur.\n\nOn corrige et on repart."},
+        {"genre":"suspense","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"On y était presque","corps":"Coach, {score} face à {adversaire}, c’est le genre de défaite qui se joue à un souffle. Le vestiaire est silencieux, mais personne ne baisse la tête.\n\nOn s’en sert."},
+        {"genre":"suspense","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Un souffle, pas plus","corps":"Coach, contre {adversaire}, {score}, ça se jouait à presque rien. Je sais ce que ça te fait, ça nous le fait aussi.\n\nLundi, on regarde les images ensemble."},
+        {"genre":"lourde","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"On a pris une leçon","corps":"Coach, {score} contre {adversaire} : ça ne ressemble pas à ce qu’on vaut. Je l’ai dit aux gars dans le car : on assume, et lundi on repart propre.\n\nC’est d’abord à nous de répondre."},
+        {"genre":"lourde","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Je prends ma part","corps":"Coach, le {score} contre {adversaire}, c’est aussi pour moi. J’ai parlé au groupe : personne ne se cache et personne ne cherche d’excuse.\n\nOn se retrouve lundi, tous."},
+        {"genre":"lourde","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Pas d’excuses","corps":"Coach, {adversaire} nous a passé dessus, {score}. J’ai demandé aux anciens de rester avec les jeunes ce soir.\n\nOn répond sur le terrain, pas dans les journaux."},
+        {"genre":"blessure","role":"staff","expediteur":"Le service médical","sujet":"{joueur} touché contre {adversaire}","corps":"Coach, {joueur} s’est blessé pendant la rencontre contre {adversaire}. On le prend en charge dès ce soir.\n\nOn te dit ce qu’il en est après les examens."},
+        {"genre":"blessure","role":"staff","expediteur":"Le service médical","sujet":"{joueur} : la rencontre a coûté cher","corps":"Coach, en plus du {score}, {joueur} est sorti touché contre {adversaire}. Le staff médical s’en occupe.\n\nTu auras le diagnostic dans le courrier."},
+        {"genre":"blessure","role":"staff","expediteur":"Le service médical","sujet":"Après {adversaire}, {joueur} à l’infirmerie","corps":"Coach, {joueur} est à l’infirmerie après le match contre {adversaire}. On ne parle pas de délai avant les examens.\n\nOn te tient au courant."},
+        {"genre":"serie","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Deux de suite","corps":"Coach, deux défaites d’affilée, le vestiaire le sent. Dernier match : {score} contre {adversaire}. On se parle franchement ce soir, entre nous.\n\nLa troisième, on ne la laisse pas venir."},
+        {"genre":"serie","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"On se secoue","corps":"Coach, après le {score} contre {adversaire}, j’ai réuni le groupe. Deux défaites de suite, on connaît le risque.\n\nJe te dirai demain ce qui est sorti de la discussion."},
+        {"genre":"serie","role":"capitaine","expediteur":"{auteur}, capitaine","sujet":"Il faut que ça s’arrête","corps":"Coach, {score} contre {adversaire}, et c’est la deuxième de suite. Personne ne s’y habitue ici.\n\nLes cadres ont proposé de parler aux jeunes avant l’entraînement."}
+      ],
+      "reponses": []
+    },
     "point_crise": {
       "_doc": "Point de crise (marqueur pointCrise) : après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite), Gabi écrit à la place du débrief du match. Hors quotas, sans réponse ; photo des chiffres et des leviers dans m.crise, état des actions calculé à l'affichage. Seuils : `seuils` (club-mail.cjs, gravite).",
       "categorie": "staff", "declencheur": "point_crise", "priorite": 12, "nature": "info", "ecran": "Réception",
