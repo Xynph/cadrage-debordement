@@ -13,9 +13,12 @@ const FERMER := &"petite_fenetre_fermer"
 ## libérée. L'ordre d'inscription fait foi : la dernière ouverte est la première fermée.
 static func enregistrer(fenetre: Node, fermer: Callable = Callable()) -> void:
 	if fenetre == null: return
+	var premiere_fois := not fenetre.is_in_group(GROUPE)
 	fenetre.add_to_group(GROUPE)
 	fenetre.set_meta(FERMER, fermer)
 	fenetre.set_meta(&"petite_fenetre_ordre", Time.get_ticks_usec())
+	# Ouverture en fondu (140 ms, composant commun fenetre_douce.gd) ; une fenêtre réinscrite ne rejoue pas l'entrée.
+	if premiere_fois and fenetre is CanvasItem: preload("res://ui/fenetre_douce.gd").entrer(fenetre as CanvasItem)
 
 ## Une petite fenêtre est-elle ouverte (visible, pas en cours de libération) ?
 static func ouverte(arbre: SceneTree) -> Node:
@@ -68,6 +71,10 @@ static func fermer_derniere(arbre: SceneTree) -> bool:
 	if fenetre == null: return false
 	var fermer: Variant = fenetre.get_meta(FERMER, Callable())
 	fenetre.remove_from_group(GROUPE)
-	if fermer is Callable and (fermer as Callable).is_valid(): (fermer as Callable).call()
-	else: fenetre.queue_free()
+	var terminer := func():
+		if fermer is Callable and (fermer as Callable).is_valid(): (fermer as Callable).call()
+		elif is_instance_valid(fenetre): fenetre.queue_free()
+	# Fermeture en fondu (70 ms) ; pendant l'entrée, ou en mouvement réduit, la fenêtre se ferme net.
+	if fenetre is CanvasItem: preload("res://ui/fenetre_douce.gd").sortir(fenetre as CanvasItem, terminer)
+	else: terminer.call()
 	return true

@@ -9,7 +9,7 @@ extends RefCounted
 ## initiales, contour double ramené à épais) pour rester lisible jusqu'à 18 px.
 ## Seul l'écran d'un club qui porte la clé `blason` (club créé) passe par ici : les clubs existants ne changent pas.
 
-const POLICE := preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+const POLICE := preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 
 ## [clé, libellé, tracé] dans le repère 200 × 240 de la maquette.
 const FORMES := [

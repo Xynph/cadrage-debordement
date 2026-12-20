@@ -130,7 +130,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
 	if C.dense() and active in [0,4]: page.custom_minimum_size.y = (1250+extra) * C.density
 	elif extra > 0.0: page.custom_minimum_size.y = (HAUTEUR+extra) * C.density
-	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top) * C.density
+	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top, app, player) * C.density
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)

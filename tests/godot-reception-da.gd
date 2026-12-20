@@ -145,8 +145,9 @@ func paper_and_colors() -> void:
 			if gold_on(item as Control): golds.append(str(item.name))
 	check(golds.is_empty(), "Aucun aplat doré hors Continuer : " + str(golds))
 	var rows := node("InboxMessageRows").get_children().filter(func(n: Node) -> bool: return n.has_meta("message_id"))
-	var with_symbol := rows.filter(func(r: Node) -> bool: return r.find_child("InboxCategoryPill", true, false) != null)
-	check(not rows.is_empty() and with_symbol.size() == rows.size(), "Chaque sujet a sa pastille (symbole + mot) (%d/%d)" % [with_symbol.size(), rows.size()])
+	# Ligne allégée (19/12/2026) : la famille se lit à la barre de couleur (la pastille symbole + mot est dans le panneau de droite).
+	var with_symbol := rows.filter(func(r: Node) -> bool: return r.find_child("InboxRowFamily", true, false) != null or r.find_child("InboxRowRequiredRule", true, false) != null)
+	check(not rows.is_empty() and with_symbol.size() == rows.size(), "Chaque ligne porte la couleur de sa famille (%d/%d)" % [with_symbol.size(), rows.size()])
 	var services: Array = app.root_content.find_children("InboxService_*", "Button", true, false)
 	check(node("InboxSubject") == null and not services.is_empty(), "Un filtre par service, sans menu déroulant (%d)" % services.size())
 	var golden: Array[String] = []

@@ -68,8 +68,13 @@ const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_SHARD_COUNT;
 // tests.yml de #1451, que les outils de livraison relisent encore.
 const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
 
+// « Contrôle du run push » (#1938, créneau horaire) : sauté dans les runs de PR, de push, de workflow_dispatch et dans
+// les créneaux qui refont la batterie, mais listé quand même par GitHub ; « Validation CI » dépend de lui et porte son
+// verdict. Sans cette exception, aucun run ne passait plus la liste exacte des gates (constaté le 20/12/2026).
+const CONTROLE_PUSH_JOB = 'Contrôle du run push';
+
 function isInformativeJob(job) {
-  return typeof job?.name === 'string' && INFORMATIVE_JOB.test(job.name);
+  return typeof job?.name === 'string' && (INFORMATIVE_JOB.test(job.name) || job.name === CONTROLE_PUSH_JOB);
 }
 // Jobs du verdict officiel : tout sauf les jobs informatifs (un job inconnu reste compté,
 // donc refusé par les contrôles de liste exacte).
