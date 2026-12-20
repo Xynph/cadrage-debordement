@@ -84,7 +84,7 @@ jobs:
           echo "rapide=$rapide" >> "$GITHUB_OUTPUT"
           echo "Mode rapide : $rapide"
       - id: deja
-        name: Batterie déjà faite sur ce commit ? (push, workflow_dispatch ou créneau précédent)
+        name: Batterie déjà faite sur ce commit ? (workflow_dispatch ou créneau précédent)
         if: ${{ github.event_name == 'schedule' }}
         shell: bash
         env:

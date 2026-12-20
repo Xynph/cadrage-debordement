@@ -62,6 +62,10 @@ assert.equal(GODOT_JOB_SKIPPED,godot.split('\n').find(l=>l.startsWith('    name:
 const brut1451="Godot ${{ matrix.shard }}/${{ github.event_name == 'push' && 3 || 7 }}";
 for(const name of [GODOT_JOB_SKIPPED,brut1451,'Godot 1/3','Godot 7/7'])assert.equal(isInformativeJob({name}),true,name);
 assert.equal(isInformativeJob({name:'Godot 1/x'}),false);
+// « Contrôle du run push » : listé sauté dans chaque run depuis #1938, son verdict passe par « Validation CI » (needs).
+assert.ok(yaml.includes('    name: Contrôle du run push\n'),'nom du job de contrôle');
+assert.equal(isInformativeJob({name:'Contrôle du run push'}),true);
+assert.equal(isInformativeJob({name:'Validation CI'}),false);
 // Bloquants partout (créneau horaire compris depuis le 19/11/2026).
 assert.doesNotMatch(godot,/continue-on-error/);
 assert.match(godot,/CD_RAPIDE: /);

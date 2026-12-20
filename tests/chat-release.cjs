@@ -30,6 +30,14 @@ test('sept jobs complets et même workflow/SHA requis, pas de skipped',()=>{
  assert.equal(fullCI(run(a,1),jobs().slice(1),a,10),false);
  const j=jobs();j[1].name='Validation CI';assert.equal(fullCI(run(a,1),j,a,10),false);
 });
+test('créneau horaire complet : le job « Contrôle du run push » sauté (listé par GitHub depuis #1938) ne refuse pas la preuve',()=>{
+ // Run 50676353228 et créneaux depuis le 20/12/2026 : GitHub liste ce job sauté dans chaque run de tests.yml.
+ const j=[...jobs(),{name:'Contrôle du run push',status:'completed',conclusion:'skipped'}];
+ assert.equal(fullCI(run(a,1,'schedule'),j,a,10),true);
+ assert.equal(fullCI(run(a,1,'workflow_dispatch'),j,a,10),true);
+ // Il ne remplace aucun job officiel : sans « Validation CI », toujours refusé.
+ assert.equal(fullCI(run(a,1,'schedule'),j.filter(x=>x.name!=='Validation CI'),a,10),false);
+});
 test('une CI récente rouge ne peut être masquée par une ancienne verte',()=>{
  const bad={...run(a,2),conclusion:'failure'};assert.equal(latestCI([run(a,1),bad],a,10).id,2);
 });

@@ -30,7 +30,7 @@ Un seul ordre à la fois. Le groupe de concurrence est attaché au job autorisé
 
 ## CI avant et après fusion
 
-Seuls un créneau horaire (`schedule`) ou un `workflow_dispatch` vert du commit exact prouvent la batterie complète : le run push de main tourne en mode rapide (suites courtes et modifiées seulement, 20/12/2026) et ne compte jamais, même vert. Même règle dans `delivery-readiness.cjs`, `pr-preflight.cjs` et `chat-diagnose.cjs` (`PREUVE_COMPLETE` de `chat-release.cjs`).
+Seuls un créneau horaire (`schedule`) ou un `workflow_dispatch` vert du commit exact prouvent la batterie complète : le run push de main tourne en mode rapide (suites courtes et modifiées seulement, 20/12/2026) et ne compte jamais, même vert. Même règle dans `delivery-readiness.cjs`, `pr-preflight.cjs` et `chat-diagnose.cjs` (`PREUVE_COMPLETE` de `chat-release.cjs`). Le job « Contrôle du run push » (#1938), que GitHub liste sauté dans presque chaque run, est informatif comme les jobs Godot (`isInformativeJob`, `ci/ci-jobs.cjs`) : « Validation CI » dépend de lui et porte son verdict. Sans cela, aucun run ne passait la liste exacte des jobs (constaté le 20/12/2026).
 
 Avant chaque ordre, le dernier run principal du main exact doit être réussi et comporter les sept jobs complets : classification, Suites 1/5 à 5/5 et Validation CI. Une CI récente rouge/en cours ne peut être masquée par une ancienne verte. Sans cette précondition, aucun gate de fusion n’est exécuté : un échec post-fusion bloque donc les ordres suivants jusqu’à correction et validation du main.
 
