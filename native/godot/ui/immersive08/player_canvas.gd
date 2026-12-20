@@ -406,8 +406,9 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	if source=="selection": Notation.reference_effectif(app.model)
 	D.text(hero,1640,40,"NIVEAU",17,Charte.IVOIRE_2,700,200)
 	# Staff pas sûr (qualités en fourchette) : pastille double, la même que « son rôle ».
-	Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
-	var lettre_l := Notation.largeur_note(note.niveau_note,64)
+	var t_note := Notation.taille_note(64.0)
+	Notation.pastille_note(hero,1640,88,note.niveau_note,t_note,"PlayerGlobalRating")
+	var lettre_l := Notation.largeur_note(note.niveau_note,t_note)
 	# Tendance du Niveau sur 12 mois, à côté du titre, comme dans l'Effectif et la Formation.
 	if source=="squad" or source=="academy":
 		var Tendances: Script = load("res://ui/fleches_progression.gd")
@@ -415,7 +416,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		if not fl_niveau.is_empty(): Tendances.poser(app,hero,Rect2(1712,20,44,28),int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
 	Notation.poser_palier(hero,1640+lettre_l+14,88,note.palier,19,1950-(1640+lettre_l+14),"PlayerPalier")
 	D.text(hero,1966,40,"POTENTIEL",17,Charte.IVOIRE_2,700,200)
-	var lettre_p := Notation.pastille(hero,1966,88,int(note.potentiel),64,"PlayerGlobalPotential")
+	Notation.pastille_note(hero,1966,88,note.potentiel_note,t_note,"PlayerGlobalPotential")
+	var lettre_p := Notation.largeur_note(note.potentiel_note,t_note)
 	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
 	phrase.name = "PlayerPotentielPhrase"
 	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
