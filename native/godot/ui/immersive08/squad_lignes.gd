@@ -4,6 +4,7 @@ extends "res://ui/immersive08/squad_entete.gd"
 # ---------------------------------------------------------------- lignes
 
 const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
+const PastilleCap = preload("res://ui/immersive08/pastille_cap.gd")
 ## Largeur (unités) de l'étoile de suivi, à gauche du portrait ; comprise dans le retrait du nom (RETRAIT_NOM).
 const ETOILE_NOM := 36.0
 
@@ -165,8 +166,14 @@ func _row(player:Dictionary,index:int) -> void:
 				var milieu: float = x + l / 2.0 - _niveau_recul
 				var serre := minf(_niveau_rogne, 2.0)
 				Notation.pastille_note(row,milieu-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
+				# Cap récent (choix de Léo 19/12/2026) : pilule pleine « ▲ B+ » / « ▼ B+ » accolée à gauche de la lettre.
+				var w_cap := PastilleCap.largeur(player)
+				if w_cap > 0.0: PastilleCap.poser(row, player, milieu - w_n / 2.0 - 14.0 - w_cap - 6.0, h / 2.0, "RosterCap")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
 				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(milieu+w_n/2.0-12-serre, h/2.0-14, 36-(_niveau_rogne-serre), 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
+			"evolution":
+				# Colonne « Évolution » (Développement) : la même pilule pleine, calée à gauche de sa colonne.
+				PastilleCap.poser(row, player, x, h / 2.0, "RosterEvolution")
 			"pot":
 				var note_p := Notation.resume(app.model,player,true)
 				Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")

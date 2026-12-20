@@ -38,6 +38,7 @@ const ANCIEN = [
   ["nativeAncienRapportsAvantSaison", "replay.rapportsAvantSaison!==true"],
   ["nativeAncienneRechercheFM", "replay.rechercheFM!==true"],
   ["nativeAncienDebuts", "replay.debutsJeune!==true"],
+  ["nativeAncienCaps", "replay.capsJoueur!==true"],
   ["nativeAncienSouvenir", "replay.souvenirAnnee!==true"],
   ["nativeAncienJuillet", "replay.juillet!==true"],
   ["nativeAncienFinsJuillet", "replay.finsJuillet!==true"],

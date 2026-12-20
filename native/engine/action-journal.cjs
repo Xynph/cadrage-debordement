@@ -97,6 +97,8 @@
 // (avant-saison.cjs : missions et observations payées aboutissent, délai annoncé avec la file) ; sans ce champ, rien n'avance.
 // "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
 // `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
+// "capsJoueur":true : courrier « à savoir » quand un joueur de notre club franchit un cap de lettre (club-mail.cjs, caps-joueurs.cjs,
+// 19/12/2026) ; sans ce champ, rien d'écrit.
 // "souvenirAnnee":true : courrier « Il y a un an » (un fait réel de la mémoire du club, daté de la saison précédente, une fois par mois
 // au plus, jamais deux fois le même ; club-mail.cjs) ; sans ce champ, aucun souvenir n'est écrit.
 // Journal léger : `vRegion`, `vedettes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).

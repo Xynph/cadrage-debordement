@@ -16,6 +16,12 @@
     "un": "essai",
     "plusieurs": "essais"
   },
+  "bouge": {
+    "titre": "Ce qui a bougé",
+    "progres": "{joueur} passe un cap",
+    "recul": "{joueur} recule d'un cap",
+    "blessure": "{joueur} est blessé"
+  },
   "attente": {
     "courrier": {
       "un": "1 courrier à traiter",

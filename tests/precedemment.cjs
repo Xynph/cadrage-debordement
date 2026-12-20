@@ -124,3 +124,20 @@ test('vraie carrière Monde : dernier résultat après un match joué', { timeou
     assert.match(c.dernier.essaisTexte, /^\d+ essais? à \d+$/);
   } finally { jeu.fermer(); }
 });
+
+test('Ce qui a bougé : caps et blessures récentes de nos joueurs, trois lignes au plus, rien d’écrit ni de chiffre', () => {
+  const squad = [
+    { id: 'a', name: 'Leclerc', cap: { sens: 1, crans: 2 } },
+    { id: 'b', name: 'Mercier', injury: 3, injuryDate: '2026-08-31' },
+    { id: 'c', name: 'Dupuis', cap: { sens: -1, crans: 1 } },
+    { id: 'd', name: 'Roux', cap: { sens: 1, crans: 1 } },
+    { id: 'e', name: 'Ancien', injury: 9, injuryDate: '2026-06-01' },
+  ];
+  const c = P.contenu(modele({ squad }));
+  assert.equal(c.bouge.length, 3, 'trois lignes au plus');
+  assert.deepEqual(c.bouge.map(l => l.id), ['a', 'd', 'b'], 'les progrès les plus nets d’abord, puis la blessure récente ; le recul passe après');
+  assert.equal(c.bouge[0].texte, 'Leclerc passe un cap');
+  assert.ok(c.bouge.every(l => !/\d/.test(l.texte)), 'jamais un chiffre');
+  assert.deepEqual(P.contenu(modele()).bouge, [], 'rien à dire sans effectif');
+  assert.equal(c.bouge.some(l => l.id === 'e'), false, 'une vieille blessure n’est pas une nouvelle');
+});
