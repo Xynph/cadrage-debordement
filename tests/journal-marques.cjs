@@ -45,7 +45,8 @@ const ANCIEN = [
   ["nativeAncienneDotationJuillet", "replay.dotationCloture!==true"],
   ["nativeAncienSansRecuStaff", "replay.staffSansRecu!==true"],
   ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"],
-  ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"]
+  ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
+  ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');
