@@ -20,6 +20,7 @@ const Bilan = preload("res://ui/immersive08/reception_bilan.gd")
 const Souvenir = preload("res://ui/immersive08/reception_souvenir.gd")
 const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
 const Crise = preload("res://ui/immersive08/reception_crise.gd")
+const Recit = preload("res://ui/immersive08/reception_recit.gd")
 const Veille = preload("res://ui/immersive08/reception_veille.gd")
 
 ## Hauteur de l'en-tête teinté (expéditeur, objet, outils) ; le contenu commence dessous.
@@ -188,6 +189,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 			if fiche == null: fiche = Souvenir.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Bilan.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Crise.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
+			if fiche == null: fiche = Recit.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			titre_propre = fiche != null
 	_entete(card, app, state, message, mark, titre_propre)
 	# Contenu puis, juste dessous, pièces liées, « TA RÉPONSE » et actions ; rappel Espace en bas du mail.

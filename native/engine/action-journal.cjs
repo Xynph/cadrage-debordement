@@ -91,6 +91,8 @@
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
+// "defaiteRecit":true : après une défaite marquante (derby, au bout du suspense, lourde, blessure en match, 2e de suite), un mot
+// du vestiaire ou du staff et un souvenir dans la mémoire du club, une fois par défaite (club-mail.cjs) ; sans ce champ, rien.
 // "rapportsAvantSaison":true : avant la saison, chaque lundi franchi compte pour une semaine de travail du recruteur
 // (avant-saison.cjs : missions et observations payées aboutissent, délai annoncé avec la file) ; sans ce champ, rien n'avance.
 // "parcoursJoueur":true : faits du parcours d'un joueur (blessure, retour, prolongation, prêt : `faits` de S.memoireJoueurs,
