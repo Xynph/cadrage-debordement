@@ -1,7 +1,9 @@
 extends RefCounted
 const Knowledge = preload("res://ui/player_knowledge_text.gd")
 
-const SUBTITLE := "Notes de simulation sur 100"
+const Echelle = preload("res://ui/echelle_attributs.gd")
+## Sous-titre de la carte Attributs ; suit l'échelle choisie (Paramètres).
+static func subtitle() -> String: return "Notes de simulation " + Echelle.suffixe()
 const GENERATED_ID_PREFIX := "depth-"
 const GENERATED_TITLE := "Joueur généré pour compléter l’effectif"
 
@@ -54,8 +56,12 @@ static func plage(player: Dictionary, key: String) -> Dictionary:
 ## Texte d'une qualité d'un joueur : « 45-49 » tant que le staff n'est pas sûr (même format que la fiche), sinon le chiffre.
 static func caption_joueur(player: Dictionary, key: String, value: Variant) -> String:
 	var p := plage(player, key)
-	if not p.is_empty(): return "%d-%d" % [int(p.min), int(p.max)]
-	return caption(value)
+	if not p.is_empty(): return Echelle.texte_plage(float(p.min), float(p.max))
+	return caption_qualite(value)
+
+## Une qualité (jamais une note calculée) dans l'échelle choisie, « — » si inconnue.
+static func caption_qualite(value: Variant) -> String:
+	return Echelle.texte(value)
 
 static func caption(value: Variant) -> String:
 	# Le moteur garde les qualités au dixième (progression étalée, #1196) : l'écran n'affiche que l'entier.
