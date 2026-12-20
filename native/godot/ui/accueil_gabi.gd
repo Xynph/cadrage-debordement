@@ -19,6 +19,11 @@ const FLAG := "accueil-gabi.json"
 const SVG_NOTE := "M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"
 const SVG_VOIX := "M4 5h16v11H11l-5 4v-4H4z"
 const EFFETS_DEFAUT := 35
+const NotationStaff = preload("res://ui/notation_staff.gd")
+## Réglage « Niveau et potentiel » : "lettres" (défaut) ou "etoiles". La clé de profil appartient au chantier du potentiel
+## caché (#1940) : tant qu'elle n'existe pas dans les préférences, le choix est seulement gardé en mémoire (simulé).
+const CLE_NOTATION := "notation_affichage"
+const SVG_ETOILE := "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"
 
 var app: Control
 ## Rouvert depuis Paramètres : bouton « Terminé », aucun drapeau écrit, Échap referme.
@@ -36,6 +41,8 @@ var _portrait: Portrait
 var _erreur: Label
 var _commencer: Button
 var _effets_avant := EFFETS_DEFAUT
+var _notation_simulee := "lettres"
+var _exemples: Dictionary = {}
 var _ouverture_dite := false
 var _ferme := false
 var _etait_pret := false
@@ -164,7 +171,24 @@ func etat(id: String) -> Dictionary:
 		"effets":
 			var v: int = son.get_value("interface_volume") if son != null else 0
 			return {"actif": v > 0, "valeur": v}
+		"notation": return {"actif": true, "valeur": -1, "mode": notation()}
 	return {"actif": false, "valeur": -1}
+
+## Vrai réglage de profil quand le chantier du potentiel l'a ajouté aux préférences, sinon valeur simulée en mémoire.
+func notation_reelle() -> bool:
+	return _prefs().data.has(CLE_NOTATION)
+
+func notation() -> String:
+	return str(_prefs().data.get(CLE_NOTATION, "lettres")) if notation_reelle() else _notation_simulee
+
+func choisir_notation(mode: String) -> bool:
+	if mode not in ["lettres", "etoiles"]: return false
+	var ok := true
+	if notation_reelle(): ok = _prefs().set_value(CLE_NOTATION, mode)
+	else: _notation_simulee = mode
+	toucher("notation")
+	_rafraichir()
+	return ok
 
 func regler(id: String, valeur: int) -> bool:
 	var son := _son()
@@ -200,6 +224,7 @@ func toucher(id: String, actif: bool = true) -> void:
 	if id in ["musique", "match"] and not actif: cle = id + "_off"
 	elif id == "voix": cle = "voix" if actif else "voix_off"
 	elif id == "general": return
+	elif id == "notation": cle = "notation"
 	dire(cle)
 	if id == "voix" and actif: dire("voix_test", true)
 
@@ -482,6 +507,7 @@ func _construire() -> void:
 	liste.add_child(_ligne("match", "Sons du match", Rg.SVG_STADE, Rg.ORANGE, "Essayer"))
 	liste.add_child(_ligne("voix", "Voix de Gabi", SVG_VOIX, Rg.TURQUOISE, "Essayer"))
 	liste.add_child(_ligne("effets", "Effets", Rg.SVG_MAIN, Rg.BLEU, "Essayer"))
+	liste.add_child(_ligne_notation())
 	_erreur = C.label("", 30, Rg.ROUGE, true, 700)
 	_erreur.name = "AccueilGabiErreur"
 	_erreur.visible = false
@@ -566,6 +592,58 @@ func _ligne(id: String, nom: String, svg: String, teinte: Color, essai_texte: St
 	_lignes[id] = ligne
 	return cadre
 
+## « Niveau et potentiel » : deux choix (Lettres / Étoiles) et le même joueur montré des deux façons, le choix courant en relief.
+func _ligne_notation() -> Control:
+	var cadre := PanelContainer.new()
+	cadre.name = "AccueilGabiLigne_notation"
+	cadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var col := C.v(14)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	cadre.add_child(col)
+	var r := C.h(24)
+	col.add_child(r)
+	var ic := Rg._image(SVG_ETOILE, Charte.DORE, 52)
+	ic.custom_minimum_size = Vector2(C.px(64), C.px(64))
+	r.add_child(ic)
+	var nl := C.label("Niveau et potentiel", 44, Charte.CREME, true, 700)
+	nl.custom_minimum_size.x = C.px(400)
+	r.add_child(nl)
+	var l := {"cadre": cadre, "teinte": Charte.DORE}
+	var espace := Control.new()
+	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(espace)
+	for mode in ["lettres", "etoiles"]:
+		var b := _pilule("Lettres" if mode == "lettres" else "Étoiles")
+		b.name = "Notation_" + mode
+		b.custom_minimum_size.x = C.px(190)
+		b.pressed.connect(func(): choisir_notation(mode))
+		r.add_child(b)
+		l["choix_" + mode] = b
+	# Le même joueur des deux façons : l'exemple du mode choisi est en relief.
+	var ex := C.h(40)
+	ex.alignment = BoxContainer.ALIGNMENT_END
+	col.add_child(ex)
+	for mode in ["lettres", "etoiles"]:
+		var carte := PanelContainer.new()
+		carte.name = "Exemple_" + mode
+		var h := C.h(16)
+		carte.add_child(h)
+		h.add_child(C.label("Talonneur", 30, Charte.GRIS_VERT, false, 600))
+		if mode == "lettres":
+			var i := 11
+			var rond := PanelContainer.new()
+			rond.add_theme_stylebox_override("panel", C.box(NotationStaff.couleur(i), Color.TRANSPARENT, 999, 10))
+			rond.add_child(C.label(NotationStaff.texte_lettre(i), 34, NotationStaff.couleur_texte(i), true, 800))
+			h.add_child(rond)
+		else:
+			var etoiles := C.label("★★★★☆", 40, Charte.DORE, false, 700)
+			h.add_child(etoiles)
+		ex.add_child(carte)
+		_exemples[mode] = carte
+	l.exemples = ex
+	_lignes["notation"] = l
+	return cadre
+
 func _style_ligne(id: String, active: bool) -> void:
 	var l: Dictionary = _lignes[id]
 	var st := C.box(Color(Charte.PANNEAU_3, .95) if active else Color(Charte.NOIR_PANNEAU, .9), Color(Charte.CREME, .45) if active else Charte.FILET, Charte.RAYON_PANNEAU, 22)
@@ -591,6 +669,11 @@ func _rafraichir() -> void:
 		if l.has("essai"):
 			(l.essai as Button).disabled = coupe or not bool(e.actif)
 		_style_ligne(id, id == _id_actif())
+	if _lignes.has("notation"):
+		var mode := notation()
+		for m in ["lettres", "etoiles"]:
+			_style_pilule(_lignes["notation"]["choix_" + m] as Button, m == mode)
+			(_exemples[m] as PanelContainer).add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_3 if m == mode else Color(Charte.NOIR_PANNEAU, 0.0), Color(Charte.CREME, .45) if m == mode else Charte.FILET, Charte.RAYON_PANNEAU, 14))
 	var raisons: Array[String] = []
 	if not _prefs().last_error.is_empty(): raisons.append(_prefs().last_error)
 	var son := _son()
