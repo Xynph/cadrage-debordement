@@ -72,7 +72,8 @@ func run() -> void:
 	for nom: String in ["CeSoirBloc", "CeSoirScore", "CeSoirJoueurs", "CeSoirEnsuite", "CeSoirArreter"]:
 		check(p.find_child(nom, true, false) != null, "Élément présent : " + nom)
 	check(p.find_child("CeSoirJoueur1", true, false) != null or notes.is_empty(), "Joueurs du match notés (première ligne)")
-	check(app.primary_text().to_upper().begins_with("CONTINUER") or not app.primary_text().is_empty(), "Un seul bouton pour continuer : " + app.primary_text())
+	var libelle: String = str(app.primary_text()).to_upper()
+	check(libelle.begins_with("CONTINUER") or libelle == "MESSAGES", "Après « Ce soir », l'action suivante de la journée est proposée : " + app.primary_text())
 	var dossier := OS.get_environment("CD_CESOIR_CAPTURES")
 	for t: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(1280, 720)]:
 		root.size = t
@@ -97,6 +98,23 @@ func run() -> void:
 		arret.pressed.emit()
 		await settle(15)
 		check(app.route == "Accueil", "On s'arrête : retour à l'accueil (" + app.route + ")")
+	# Enchaîner : le bouton de la journée (CONTINUER ou MESSAGES) avance vraiment, sans rien bloquer.
+	var issue := str(ce.get("resultat", {}).get("issue", ""))
+	var meta0: Dictionary = app.model.get("meta", {})
+	var avant := [str(meta0.get("date", meta0.get("day", ""))), int(meta0.get("week", 0)), app.route]
+	var avance := false
+	for i in 6:
+		if app.primary_text().is_empty(): break
+		app.primary_action()
+		var attente := Time.get_ticks_msec() + 60000
+		while app.waiting and Time.get_ticks_msec() < attente: await process_frame
+		await settle(10)
+		var meta: Dictionary = app.model.get("meta", {})
+		if [str(meta.get("date", meta.get("day", ""))), int(meta.get("week", 0)), app.route] != avant:
+			avance = true
+			break
+	check(avance, "Le bouton de la journée fait avancer après « Ce soir » (issue : %s, route %s)" % [issue, app.route])
+	check(not app.waiting, "Rien ne reste bloqué après l'enchaînement")
 	finish()
 
 func finish() -> void:

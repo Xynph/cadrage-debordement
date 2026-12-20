@@ -91,7 +91,7 @@ static func _score(card: Panel, app: Control, w: float, y: float, h: float, ce: 
 	var etape := _etapes(f)
 	if not etape.is_empty():
 		var ew := minf(600.0, w - 24.0)
-		_t(card, cx, bas + 30.0 + asc(16, 600) + 2.0, etape + (" · domicile" if domicile else " · extérieur"), 16, Charte.IVOIRE_3, 600, ew, HORIZONTAL_ALIGNMENT_CENTER)
+		_t(card, cx, bas + 30.0 + asc(16, 600) + 2.0, etape + " · " + (str(ce.get("libelles", {}).get("domicile", "")) if domicile else str(ce.get("libelles", {}).get("exterieur", ""))), 16, Charte.IVOIRE_3, 600, ew, HORIZONTAL_ALIGNMENT_CENTER)
 	_ligne(card, Rect2(10, y, w - 20, h), func(): ouvrir_match(app, f), "CeSoirScoreAction", "Rencontre · " + score)
 
 ## Gabi : portrait rond, une ligne (sa voix), jamais un titre.
@@ -124,7 +124,7 @@ static func _ensuite(card: Panel, app: Control, w: float, h: float, ce: Dictiona
 		_ligne(card, Rect2(10, y, w - 20, ec), func(): ouvrir_club(app, adv), "CeSoirAdversaire", str(p.get("adversaire", "")))
 	var x := 20.0 + ec + 16.0
 	_t(card, x, y + 8.0 + asc(30, 800), str(p.get("adversaire", "")), 30, Charte.IVOIRE, 800, w - x - 20.0)
-	_t(card, x, y + 8.0 + lh(30, 800) + asc(18, 600) + 4.0, str(p.get("jour", "")) + (" · domicile" if bool(p.get("domicile", true)) else " · extérieur"), 18, Charte.IVOIRE_2, 600, w - x - 20.0)
+	_t(card, x, y + 8.0 + lh(30, 800) + asc(18, 600) + 4.0, str(p.get("jour", "")) + " · " + (str(ce.get("libelles", {}).get("domicile", "")) if bool(p.get("domicile", true)) else str(ce.get("libelles", {}).get("exterieur", ""))), 18, Charte.IVOIRE_2, 600, w - x - 20.0)
 	y += ec + 14.0
 	var cx := 20.0
 	for tag: Variant in p.get("charge", []):
@@ -155,13 +155,13 @@ static func _ensuite(card: Panel, app: Control, w: float, h: float, ce: Dictiona
 		b.pressed.connect(func(): app._navigate("Accueil"))
 
 ## Tableau des joueurs du match (portrait, nom, poste, note), lignes cliquables.
-static func _joueurs_soir(card: Panel, app: Control, w: float, h: float) -> void:
+static func _joueurs_soir(card: Panel, app: Control, w: float, h: float, ce: Dictionary) -> void:
 	var liste: Array = _notes_soir(app)
 	var pas := maxf(48.0, lh(18, 800) + 14.0)
 	var y := tete_h()
-	_t(card, 20, y + asc(14, 600) + 6.0, "JOUEUR", 14, Charte.IVOIRE_3, 600, 200)
-	_t(card, w * .55, y + asc(14, 600) + 6.0, "POSTE", 14, Charte.IVOIRE_3, 600, 200)
-	_t(card, w - 20, y + asc(14, 600) + 6.0, "NOTE", 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
+	_t(card, 20, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_joueur", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 200)
+	_t(card, w * .55, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_poste", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 200)
+	_t(card, w - 20, y + asc(14, 600) + 6.0, str(ce.get("libelles", {}).get("col_note", "")).to_upper(), 14, Charte.IVOIRE_3, 600, 120, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += 32.0
 	var n := mini(liste.size(), int((h - y - 6.0) / pas))
 	for i in n:
@@ -204,7 +204,7 @@ static func _composer_soir(page: Control, app: Control, place: Vector2) -> void:
 	page.custom_minimum_size = Vector2(largeur, hauteur) * C.density
 
 static func _bloc_ce_soir(page: Control, app: Control, r: Rect2, ce: Dictionary) -> Panel:
-	return _bloc(page, r, "Le match", "CeSoirBloc", "Calendrier", func(): app._navigate("Calendrier"), str(ce.get("sauvegarde", "")), Charte.V)
+	return _bloc(page, r, str(ce.get("libelles", {}).get("bloc_match", "")), "CeSoirBloc", "Calendrier", func(): app._navigate("Calendrier"), str(ce.get("sauvegarde", "")), Charte.V)
 
 static func _bloc_resultat(page: Control, app: Control, r: Rect2, ce: Dictionary) -> void:
 	var f := _dernier_match(app.model, ce)
@@ -227,8 +227,8 @@ static func _structure_c(page: Control, app: Control, largeur: float, hauteur: f
 	var haut := 330.0
 	_bloc_resultat(page, app, Rect2(0, 0, wg, haut), ce)
 	var th := hauteur - haut - GAP
-	_joueurs_soir(_bloc(page, Rect2(0, haut + GAP, wg, th), "Joueurs du soir", "CeSoirJoueurs", "Effectif", func(): app._navigate("Effectif")), app, wg, th)
+	_joueurs_soir(_bloc(page, Rect2(0, haut + GAP, wg, th), str(ce.get("libelles", {}).get("bloc_joueurs", "")), "CeSoirJoueurs", "Effectif", func(): app._navigate("Effectif")), app, wg, th, ce)
 	var he := _h_ensuite(app, ce)
-	_ensuite(_bloc(page, Rect2(wg + GAP, 0, wd, he), "Ensuite", "CeSoirEnsuite", "Calendrier", func(): app._navigate("Calendrier")), app, wd, he, ce)
+	_ensuite(_bloc(page, Rect2(wg + GAP, 0, wd, he), str(ce.get("libelles", {}).get("bloc_ensuite", "")), "CeSoirEnsuite", "Calendrier", func(): app._navigate("Calendrier")), app, wd, he, ce)
 	var ch := hauteur - he - GAP
-	_calendrier(_bloc(page, Rect2(wg + GAP, he + GAP, wd, ch), "Calendrier", "OfficeCalendar", "Saison", func(): app._navigate("Calendrier")), app, wd, ch)
+	_calendrier(_bloc(page, Rect2(wg + GAP, he + GAP, wd, ch), str(ce.get("libelles", {}).get("bloc_calendrier", "")), "OfficeCalendar", "Saison", func(): app._navigate("Calendrier")), app, wd, ch)

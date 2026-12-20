@@ -4,6 +4,15 @@
   "sauvegarde": "Sauvegardé",
   "continuer": "Continuer",
   "arreter": "On s'arrête là",
+  "bloc_match": "Le match",
+  "bloc_joueurs": "Joueurs du soir",
+  "bloc_ensuite": "Ensuite",
+  "bloc_calendrier": "Calendrier",
+  "col_joueur": "Joueur",
+  "col_poste": "Poste",
+  "col_note": "Note",
+  "domicile": "domicile",
+  "exterieur": "extérieur",
   "mots_nombre": ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"],
   "gabi": {
     "victoire": [

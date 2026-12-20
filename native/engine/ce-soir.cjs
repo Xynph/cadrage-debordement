@@ -133,7 +133,7 @@ function contenu(model) {
     resultat: { issue: m.issue, pour: m.pour, contre: m.contre, adversaire: m.adversaire, date: m.date, domicile: m.domicile, ecart: ecart >= ECART_LARGE ? 'large' : ecart <= ECART_SERRE && m.issue !== 'nul' ? 'serre' : 'normal' },
     serie: { sorte: serie.sorte, n: serie.n },
     gabi, prochain: prochainMatch,
-    sauvegarde: TEXTES.sauvegarde, libelles: { continuer: TEXTES.continuer, arreter: TEXTES.arreter },
+    sauvegarde: TEXTES.sauvegarde, libelles: { continuer: TEXTES.continuer, arreter: TEXTES.arreter, bloc_match: TEXTES.bloc_match, bloc_joueurs: TEXTES.bloc_joueurs, bloc_ensuite: TEXTES.bloc_ensuite, bloc_calendrier: TEXTES.bloc_calendrier, col_joueur: TEXTES.col_joueur, col_poste: TEXTES.col_poste, col_note: TEXTES.col_note, domicile: TEXTES.domicile, exterieur: TEXTES.exterieur },
   };
 }
 

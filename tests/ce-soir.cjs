@@ -24,7 +24,7 @@ test('victoire ordinaire : phrase de victoire, prochain adversaire neutre, sauve
   assert.equal(c.resultat.ecart, 'normal');
   assert.match(c.gabi.cle, /^victoire:\d$/);
   assert.equal(c.sauvegarde, 'Sauvegardé');
-  assert.deepEqual(Object.keys(c.libelles), ['continuer', 'arreter']);
+  assert.deepEqual(Object.keys(c.libelles), ['continuer', 'arreter', 'bloc_match', 'bloc_joueurs', 'bloc_ensuite', 'bloc_calendrier', 'col_joueur', 'col_poste', 'col_note', 'domicile', 'exterieur']);
   assert.equal(c.prochain.adversaire, 'Aurillac Cantal XV');
   assert.match(c.prochain.texte, /Aurillac Cantal XV/);
   assert.match(c.prochain.texte, /samedi 12 septembre/);
