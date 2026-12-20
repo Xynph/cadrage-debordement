@@ -834,6 +834,20 @@
       "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
       "reponses": []
     },
+    "defi_conseil": {
+      "_doc": "Défi de période du conseil (defis-conseil.cjs) : déposé à la proposition, hors quotas du jour, sans réponse.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 16, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
+    "defi_conseil_bilan": {
+      "_doc": "Clôture d'un défi de période du conseil (defis-conseil.cjs) : tenu ou manqué, sans réponse.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 16, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
     "affaire_signature_libre": {
       "categorie": "transferts", "declencheur": "affaire_signature_libre", "priorite": 18, "nature": "info", "ecran": "affaire",
       "expediteur": "Le directeur sportif",
