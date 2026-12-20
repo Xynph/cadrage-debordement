@@ -30,11 +30,13 @@ Un seul ordre à la fois. Le groupe de concurrence est attaché au job autorisé
 
 ## CI avant et après fusion
 
+Seuls un créneau horaire (`schedule`) ou un `workflow_dispatch` vert du commit exact prouvent la batterie complète : le run push de main tourne en mode rapide (suites courtes et modifiées seulement, 20/12/2026) et ne compte jamais, même vert. Même règle dans `delivery-readiness.cjs`, `pr-preflight.cjs` et `chat-diagnose.cjs` (`PREUVE_COMPLETE` de `chat-release.cjs`).
+
 Avant chaque ordre, le dernier run principal du main exact doit être réussi et comporter les sept jobs complets : classification, Suites 1/5 à 5/5 et Validation CI. Une CI récente rouge/en cours ne peut être masquée par une ancienne verte. Sans cette précondition, aucun gate de fusion n’est exécuté : un échec post-fusion bloque donc les ordres suivants jusqu’à correction et validation du main.
 
 Le CLI officiel vérifie toujours PR ouverte/non draft, base main, même dépôt, `mergeable_state=clean`, CI PR Tests JavaScript sur la tête exacte et Validation CI. Le SHA est transmis à GitHub au moment du squash ; aucune option de bypass ou auto-merge.
 
-Après mutation, le SHA provient du reçu du CLI, **pas d’une lecture opportuniste du main**. La branche doit correspondre à ce reçu. Dispatch explicite de tests.yml car un push créé par GITHUB_TOKEN ne déclenche pas le workflow push ordinaire. Le reçu REST `workflow_run_id` est utilisé lorsqu’il est disponible ; repli borné sur un nouveau run de ce workflow et de ce SHA seulement, sans ambiguïté et sans accepter un ancien run.
+Après mutation, le SHA provient du reçu du CLI, **pas d’une lecture opportuniste du main**. La branche doit correspondre à ce reçu. Dispatch explicite de tests.yml, toujours : un push créé par GITHUB_TOKEN ne déclenche pas le workflow push ordinaire, et un run push éventuel ne ferait que le mode rapide. Le reçu REST `workflow_run_id` est utilisé lorsqu’il est disponible ; repli borné sur un nouveau run de ce workflow et de ce SHA seulement, sans ambiguïté et sans accepter un ancien run.
 
 Le job attend `gh run watch --exit-status`, puis vérifie workflow, événement, branche, SHA, statut, conclusion et les sept jobs sans omission ni skipped. main doit encore correspondre au reçu. Succès publié uniquement après ces vérifications. En cas d’échec après mutation, la PR peut déjà être fusionnée : consulter le run et main avant toute reprise ; aucun rollback automatique ni promesse d’annulation.
 

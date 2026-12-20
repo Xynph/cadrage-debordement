@@ -17,7 +17,8 @@ static func status(message: Dictionary, model: Dictionary) -> Dictionary:
 	# Bulletin météo : information seulement (ni « À faire », ni urgence, ni échéance), même s'il propose une réponse.
 	if str(mail.get("categorie", "")) == "meteo":
 		return {"key":"info", "label":"Information", "urgent":false, "reason":"Bulletin météo : à consulter."}
-	if not mail.is_empty() and ClubMail.awaiting(model, mail):
+	# Classe du moteur (courrier-classe.cjs) : une action qui ouvre un écran (joker médical, doublon) est aussi une décision.
+	if not mail.is_empty() and (ClubMail.awaiting(model, mail) or str(mail.get("classe", "")) == "decision"):
 		return {"key":"todo", "label":"Réponse attendue", "urgent":bool(mail.get("arret", false)), "reason":"Choisis une réponse : elle a des conséquences."}
 	var scene: Dictionary = message.get("scene_invitation", {})
 	if scene.get("status") == "pending":

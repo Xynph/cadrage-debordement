@@ -95,6 +95,8 @@
 // du vestiaire ou du staff et un souvenir dans la mémoire du club, une fois par défaite (club-mail.cjs) ; sans ce champ, rien.
 // "rapportsAvantSaison":true : avant la saison, chaque lundi franchi compte pour une semaine de travail du recruteur
 // (avant-saison.cjs : missions et observations payées aboutissent, délai annoncé avec la file) ; sans ce champ, rien n'avance.
+// "parcoursJoueur":true : faits du parcours d'un joueur (blessure, retour, prolongation, prêt : `faits` de S.memoireJoueurs,
+// memoire-joueurs.cjs) ; sans ce champ, rien d'écrit (rejeu identique).
 // "debutsJeune":true : premiers moments d'un jeune formé au club (première convocation, titularisation, essai : journal
 // `debuts` de S.memoireJoueurs) et courrier « Les débuts d'un jeune » (club-mail.cjs) ; sans ce champ, rien d'écrit.
 // "capsJoueur":true : courrier « à savoir » quand un joueur de notre club franchit un cap de lettre (club-mail.cjs, caps-joueurs.cjs,
