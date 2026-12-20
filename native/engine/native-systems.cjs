@@ -239,6 +239,8 @@ domains.discipline=require('./suspensions.cjs');
 domains.arbitreFiche=require('./arbitre-fiche.cjs');
 // Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
 domains.santeLisible=require('./sante-lisible.cjs');
+// Traits singuliers (manies, goûts, rituels, liens) : récit seulement, lecture pure dérivée de l'identifiant (native/engine/traits-singuliers.cjs).
+domains.traitsSinguliers=require('./traits-singuliers.cjs');
 // Semaine de doublon : absents et relais, arrêt, bilan de retour, crédit JIFF des 33 ; inactif sans la marque de journal
 // `semaineDoublon` (native/engine/semaine-doublon.cjs).
 domains.semaineDoublon=require('./semaine-doublon.cjs');

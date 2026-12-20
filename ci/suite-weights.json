@@ -817,6 +817,8 @@
       "tests/textes-jeu-base.cjs": 7,
       "tests/textes-moteur-joueur.cjs": 22,
       "tests/traitement-courriers.cjs": 90,
+      "tests/traits-singuliers.cjs": 30,
+      "tests/traits-singuliers-carriere-jouee.cjs": 5,
       "tests/transfert-accord-echeance-reprise.cjs": 45,
       "tests/transfert-ancienne-offre-continuer.cjs": 58,
       "tests/transfert-journal-ancien.cjs": 43,
