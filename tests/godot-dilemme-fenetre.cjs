@@ -1,9 +1,8 @@
 'use strict';
-// Fenêtre de dilemme (trois variantes) : interface Godot réelle + worker réel, carrière Monde menée jusqu'à un dilemme
+// Fenêtre de dilemme (variante A) : interface Godot réelle + worker réel, carrière Monde menée jusqu'à un dilemme
 // ouvert (tests/helpers/dilemme-en-attente.cjs), reprise par le jeu.
-//   CD_DILEMME_CAPTURES=<dossier> : captures 1280, 1920 et 2560, variantes A B C, états normal / plein / vide (rendu fenêtré requis).
+//   CD_DILEMME_CAPTURES=<dossier> : captures 1280, 1920 et 2560, états normal / plein / noms longs (rendu fenêtré requis).
 //   CD_DILEMME_PROFIL=<dossier>   : carrière préparée gardée et réutilisée (mise au point).
-//   CD_DILEMME_VARIANTES=A,B      : limite les variantes.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -15,7 +14,7 @@ const godot = process.env.CD_GODOT_EXECUTABLE;
 const captures = process.env.CD_DILEMME_CAPTURES;
 const garde = process.env.CD_DILEMME_PROFIL;
 
-test('Fenêtre de dilemme : trois variantes, trois états, trois tailles, sans défilement ni texte coupé ; un clic décide', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 1800000 }, () => {
+test('Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide', { skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 1800000 }, () => {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-dilemme-ecran-'));
   const profil = path.join(racine, 'profil');
   try {

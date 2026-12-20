@@ -267,4 +267,7 @@ domains.listeEurope=require('./liste-europe.cjs');
 domains.memeSemaine=require('./meme-semaine.cjs');
 // Liste de suivi des joueurs (maquette A du 14/12/2026) : épinglage, catégorie, dernier mouvement (native/engine/liste-suivi.cjs).
 domains.listeSuivi=require('./liste-suivi.cjs');
+// Défis de période du conseil (4 à 6 semaines, cochés seuls) ; inactif sans S.defisConseil, posé à la création par la marque
+// de journal `defisConseil` (native/engine/defis-conseil.cjs).
+domains.defisConseil=require('./defis-conseil.cjs');
 module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};

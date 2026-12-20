@@ -10,9 +10,6 @@ const GameSkin = preload("res://ui/game_skin.gd")
 const Imp = preload("res://ui/imprevu_fenetre.gd")
 
 const NOM := "DilemmeFenetre"
-const BLEU := Color("5b9bd5")
-const TURQUOISE := Color("4fb3a9")
-const ORANGE := Color("e0a04a")
 
 var app: Control
 var _signature := ""
@@ -146,10 +143,10 @@ func _rendre() -> void:
 func _entete(o: Dictionary) -> Control:
 	var rangee := C.h(20)
 	rangee.add_child(_texte("DILEMME", 50))
-	rangee.add_child(_pastille(str(o.cause), ORANGE, NOM + "Cause"))
+	rangee.add_child(_pastille(str(o.cause), Charte.INTENSIF, NOM + "Cause"))
 	rangee.add_child(_vide())
 	var grace := str(o.get("etat", "")) == "grace"
-	var quand := _texte(("MARGE JUSQU’AU " if grace else "RÉPONSE AVANT ") + Imp.date_courte(str(o.finGrace if grace else o.echeance)), 40, TURQUOISE if grace else Charte.OR)
+	var quand := _texte(("MARGE JUSQU’AU " if grace else "RÉPONSE AVANT ") + Imp.date_courte(str(o.finGrace if grace else o.echeance)), 40, Charte.REPOS if grace else Charte.OR)
 	quand.name = NOM + "Echeance"
 	rangee.add_child(quand)
 	return rangee
@@ -219,8 +216,8 @@ func _bouton_option(o: Dictionary, opt: Dictionary, grace: bool) -> Button:
 func _pastilles_marge(o: Dictionary, opt: Dictionary, grace: bool) -> Control:
 	var rangee := C.h(10)
 	var m := _marge(opt, grace, o)
-	rangee.add_child(_pastille(m, TURQUOISE if m.begins_with("MARGE") or m == "CHOISI" else Charte.GRIS_VERT))
-	if bool(opt.get("parDefaut", false)): rangee.add_child(_pastille("Si tu attends", ORANGE))
+	rangee.add_child(_pastille(m, Charte.REPOS if m.begins_with("MARGE") or m == "CHOISI" else Charte.GRIS_VERT))
+	if bool(opt.get("parDefaut", false)): rangee.add_child(_pastille("Si tu attends", Charte.INTENSIF))
 	return rangee
 
 # ---- Variante A : trois cartes côte à côte ------------------------------------------------------------------------
