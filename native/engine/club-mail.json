@@ -1196,6 +1196,22 @@
       ],
       "reponses": []
     },
+    "souvenir": {
+      "categorie": "moments", "declencheur": "souvenir", "priorite": 21, "nature": "info", "intervalle": 28, "fenetre": 2, "minutesCadre": 600, "ecran": "histoire",
+      "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        {"genre":"victoire","sujet":"Il y a un an, {score}","corps":"{score} face à {adversaire}, à cette époque l’an dernier.\nNotre plus large victoire de la saison."},
+        {"genre":"victoire","sujet":"Tu te souviens de {adversaire} ?","corps":"{score}, il y a un an. Le plus gros écart de la saison."},
+        {"genre":"victoire","sujet":"Un an déjà","corps":"{score} contre {adversaire}.\nLe plus beau score de l’an dernier."},
+        {"genre":"debut","sujet":"Il y a un an : {joueur}","corps":"{moment} de {joueur}, à cette époque l’an dernier.\n{detail}","expediteur":"Le centre de formation"},
+        {"genre":"debut","sujet":"{joueur}, un an après","corps":"Tu te rappelles ? {moment} de {joueur}.\n{detail}","expediteur":"Le centre de formation"},
+        {"genre":"depart","sujet":"Il y a un an, {joueur} partait","corps":"{joueur} quittait le club à cette époque.\n{motif}","expediteur":"Le service communication"},
+        {"genre":"depart","sujet":"Un an sans {joueur}","corps":"{motif}\nÇa fait un an déjà.","expediteur":"Le service communication"},
+        {"genre":"arrivee","sujet":"Il y a un an, {joueur} signait","corps":"{joueur} arrivait au club à cette époque, l’an dernier.","expediteur":"Le directeur sportif"},
+        {"genre":"arrivee","sujet":"{joueur} : un an au club","corps":"Déjà un an que {joueur} nous a rejoints.","expediteur":"Le directeur sportif"}
+      ],
+      "reponses": []
+    },
     "depart_suivi": {
       "categorie": "recrutement", "declencheur": "suite", "priorite": 28, "nature": "routine", "sansArret": true, "ecran": "Suivi",
       "expediteur": "Le responsable du recrutement",
