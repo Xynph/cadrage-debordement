@@ -1,6 +1,7 @@
 extends "res://ui/immersive08/recruitment_cout.gd"
 ## Écran Recrutement : une ligne du tableau (cellules, étoile, action, survol) (découpe de recruitment_canvas.gd, sans changement).
 const Style = preload("res://ui/style_lecture.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const SIGNES_JEU := {"▲▲": Color("2ee676"), "▲": Color("9be0ad"), "=": Color("b9c4bf"), "▼": Color("ff6b66"), "—": Color("7f8c87")}
 
@@ -120,7 +121,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		if not attributs.is_empty():
 			for pair: Array in [["touche", "lineoutThrow"], ["melee", "scrumTechnique"], ["gratt", "jackal"], ["plaq", "tackling"]]:
 				var valeur: Variant = attributs.get(pair[1])
-				if valeur is int or valeur is float: _cellule(row, pair[0], G.n(valeur), Charte.couleur_attribut(valeur), true)
+				if valeur is int or valeur is float: _cellule(row, pair[0], Echelle.texte(valeur), Echelle.couleur(valeur), true)
 		var fin: Variant = item.get("contractEnd")
 		if fin is int or fin is float: _cellule(row, "fin", G.contract_year(fin), Charte.IVOIRE_2)
 		# Indemnité : montant entier dès 1080p, court (« 1,2 M€ ») à 720p pour tenir dans la colonne.

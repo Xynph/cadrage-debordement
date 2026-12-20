@@ -10,6 +10,7 @@ extends RefCounted
 ## un point par mois relevé, plus la valeur d'aujourd'hui. Aucun point inventé : un mois non relevé reste vide (ancienne
 ## sauvegarde : la courbe commence au chargement).
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -228,7 +229,7 @@ class Courbe extends Control:
 		while v <= haut + .01:
 			var y := _y(v, top, bottom)
 			draw_line(Vector2(left, y), Vector2(right, y), Color(Charte.FILET, .9), 1.0)
-			if not sans_chiffres: draw_string(font, Vector2(0, y + px * .35), str(roundi(v)), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_3)
+			if not sans_chiffres: draw_string(font, Vector2(0, y + px * .35), Echelle.texte(v), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_3)
 			v += pas
 		for k in etiquettes.size():
 			var x := lerpf(left, right, float(k) / 12.0)
@@ -258,7 +259,7 @@ class Courbe extends Control:
 			for autre: float in fin_y:
 				if absf(autre - ey) < px * 1.15: ey = autre + px * 1.15
 			fin_y.append(ey)
-			var libelle := str(s.get("court", "")) if sans_chiffres else "%s %s" % [str(s.get("court", "")), str(roundi(float(vals[-1])))]
+			var libelle := str(s.get("court", "")) if sans_chiffres else "%s %s" % [str(s.get("court", "")), Echelle.texte(float(vals[-1]))]
 			draw_string(font, Vector2(right + C.px(16), ey + px * .35), libelle, HORIZONTAL_ALIGNMENT_LEFT, C.px(134), px, couleur)
 
 	func _trait(points: PackedVector2Array, couleur: Color, epais: float) -> void:
@@ -684,13 +685,13 @@ static func _attributs_niveau(carte: Control, app: Control, player: Dictionary, 
 				carte.add_child(trace)
 				D.place(trace, Rect2(gx + 390, y + 9, 140, 22))
 				D.text(carte, gx + 566, y + 27, signe(q.ecart), 19, couleur_sens(q.ecart), 800, 56, HORIZONTAL_ALIGNMENT_CENTER).name = "ProgressionSens_" + cle
-				D.text(carte, gx + colonne, y + 28, G.n(roundi(float(q.valeur))), 23, Charte.couleur_attribut(q.valeur), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT).name = "ProgressionNote_" + cle
+				D.text(carte, gx + colonne, y + 28, Echelle.texte(q.valeur), 23, Echelle.couleur(q.valeur), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT).name = "ProgressionNote_" + cle
 			j += 1
 
 ## « 45-49 » (qualités en fourchette), couleur du milieu.
 static func _note_plage(parent: Control, droite: float, base: float, cle: String, plage: Dictionary) -> void:
-	var texte_plage := "%d-%d" % [int(plage.min), int(plage.max)]
-	var en_plage := D.text(parent, droite, base, texte_plage, 21, Charte.couleur_attribut((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
+	var texte_plage := Echelle.texte_plage(float(plage.min), float(plage.max))
+	var en_plage := D.text(parent, droite, base, texte_plage, 21, Echelle.couleur((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
 	en_plage.name = "ProgressionNote_" + cle
 	en_plage.set_meta("fourchette", true)
 
