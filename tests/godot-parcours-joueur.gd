@@ -120,6 +120,7 @@ func run() -> void:
 		if frise == null: continue
 		for s in range(1, 12): check(frise.find_child("FriseLigne%d" % s, true, false) != null, cle + " : ligne de la saison %d" % s)
 		check(found("FriseTotal") != null, cle + " : ligne Total")
+		check(found("PlayerParcoursNiveau") == null and found("PlayerParcoursMatchs") != null and found("PlayerParcoursMinutes") != null, cle + " : trois tuiles, plus de tuile Niveau")
 		check(found("FriseFait") != null, cle + " : des infos en pastilles")
 		check(found("FriseNote") != null, cle + " : note moyenne de match en pastille")
 		var textes: Array[String] = []
