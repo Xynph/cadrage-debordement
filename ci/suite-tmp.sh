@@ -41,4 +41,9 @@ cd_feuille_harnais() {
     tests/godot-regle-courrier.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
     *) export CD_HARNAIS_COURRIER_LU=1 ;;
   esac
+  # Accueil de Gabi (20/12/2026) : jamais sur une suite qui ne le teste pas (il ne doit pas masquer le menu).
+  case "$1" in
+    tests/godot-accueil-gabi.cjs) export CD_HARNAIS_ACCUEIL_GABI=1 ;;
+    *) export CD_HARNAIS_ACCUEIL_GABI=0 ;;
+  esac
 }

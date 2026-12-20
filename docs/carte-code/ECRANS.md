@@ -302,6 +302,7 @@ Numéros de ligne approximatifs (au 24/11/2026) : relancer carte-code.cjs avant 
 ## Hors coque
 | Écran | Fichier(s) | Entrée |
 |---|---|---|
+| Accueil de Gabi (1er lancement, variante C « Le vestiaire de Gabi » : Gabi en bulle guide musique, sons du match, voix, effets avec essais audibles ; drapeau `accueil-gabi.json` du profil ; monté sous l'intro dans `main_demarrage.gd`, absent en test/CI sauf `CD_HARNAIS_ACCUEIL_GABI=1` ; rejouable par « Revoir l'accueil de Gabi » dans Paramètres, `reglages_images.gd` `_gabi` et `preferences_dialog.gd`, via `main.gd` `_revoir_accueil`) | `ui/accueil_gabi.gd`, `audio/essais_accueil.gd` (essais), `guide/accueil_gabi.json` (bulles), `tests/godot-accueil-gabi.cjs` | `enabled`, `setup`, `terminer`, `essai`, `revoir` |
 | Accueil, création, packs | `ui/entry_screens.gd`, `ui/immersive08/entry_canvas.gd`, `creation_canvas.gd`, `ui/creation_lignes.gd` (liste des clubs, étape 2 Options de carrière), `ui/pack_views.gd` | `build`, `etape1`, `etape2` |
 | · Personnalisation (deux affiches : jeu de base, import ou fichier installé) | `ui/pack_views.gd` (`cadre` : barre haute ; `page` : aussi l’onglet des paramètres de l’Accueil), `pack_manager.gd` | `page`, `_affiche_base`, `_affiche_import`, `_affiche_fichiers` |
 | · Dossier du club choisi en Monde | `ui/immersive08/creation_dossier_club.gd` (rangs, palmarès, photo, localisation) | `rangs`, `palmares`, `ajouter_photo`, `ajuster` |
