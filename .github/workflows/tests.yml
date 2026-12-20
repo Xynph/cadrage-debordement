@@ -47,6 +47,10 @@ jobs:
       tests_modifies: ${{ steps.diff.outputs.tests_modifies }}
       # Créneau horaire : main déjà vérifié par une batterie horaire verte sur ce commit -> rien à relancer.
       deja_vert: ${{ steps.deja.outputs.deja_vert == 'true' }}
+      # Créneau horaire : un run push complet du même commit a déjà (ou va avoir) les 19 lots JS : on ne les refait pas
+      # (Godot complet tourne quand même) ; « Contrôle du run push » en attend le verdict.
+      js_par_push: ${{ steps.deja.outputs.js_par_push == 'true' }}
+      push_run: ${{ steps.deja.outputs.push_run }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -76,15 +80,12 @@ jobs:
           echo "rapide=$rapide" >> "$GITHUB_OUTPUT"
           echo "Mode rapide : $rapide"
       - id: deja
-        name: Batterie horaire déjà verte sur ce commit ?
+        name: Batterie déjà faite sur ce commit ? (push, workflow_dispatch ou créneau précédent)
         if: ${{ github.event_name == 'schedule' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          vert=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=schedule&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""' 2>/dev/null || echo "")
-          if [[ "$vert" == "$GITHUB_SHA" ]]; then echo "deja_vert=true" >> "$GITHUB_OUTPUT"; echo "main $GITHUB_SHA déjà vert : rien à relancer"; fi
+        run: bash ci/batterie-deja-couverte.sh
       - id: diff
         name: Classifier le changement et vérifier la syntaxe JS modifiée
         shell: bash
@@ -98,7 +99,7 @@ jobs:
   shards:
     name: Suites ${{ matrix.shard }}/19
     needs: classification
-    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' }}
+    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' && needs.classification.outputs.js_par_push != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -324,10 +325,26 @@ jobs:
           if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/10 : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           xvfb-run -a -s "-screen 0 1920x1080x24" \
             bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/10"
+  controle-push:
+    name: Contrôle du run push
+    # Créneau horaire dont les lots JS sont couverts par le run push du même commit : en attend le verdict. Rouge si le
+    # push est rouge (comme avant, quand le créneau refaisait les lots) ; annulé = remplacé par un run plus récent de main,
+    # qui teste ce commit avec les suivants (règle de la concurrence ci-dessus) : ni rouge ni vert, rien à rejouer.
+    needs: classification
+    if: ${{ needs.classification.outputs.js_par_push == 'true' && needs.classification.outputs.deja_vert != 'true' }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
+    timeout-minutes: 185
+    steps:
+      - name: Attendre le verdict du run push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSH_RUN: ${{ needs.classification.outputs.push_run }}
+        run: bash ci/attendre-run-push.sh "$PUSH_RUN"
   validation:
     name: Validation CI
     if: ${{ always() && needs.classification.outputs.deja_vert != 'true' }}
-    needs: [classification, shards, godot]
+    needs: [classification, shards, godot, controle-push]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 5
     steps:
@@ -338,6 +355,8 @@ jobs:
           COVERAGE: ${{ needs.classification.outputs.coverage }}
           SHARDS: ${{ needs.shards.result }}
           GODOT: ${{ needs.godot.result }}
+          JS_PAR_PUSH: ${{ needs.classification.outputs.js_par_push }}
+          CONTROLE_PUSH: ${{ needs.controle-push.result }}
           GODOT_CHANGED: ${{ needs.classification.outputs.godot }}
           DRAFT: ${{ needs.classification.outputs.draft }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -357,6 +376,12 @@ jobs:
               pull_request:full:success|push:full:success|workflow_dispatch:full:success|schedule:full:success)
                 result='SUCCÈS' ;;
             esac
+          fi
+          # Créneau horaire dont les lots JS sont couverts par le run push du même commit : lots sautés, mais le contrôle du
+          # run push doit être vert ; commit vérifié par la batterie push (JS) et le créneau (Godot).
+          if [[ "$result" == 'ÉCHEC' && "$CLASSIFICATION" == success && "$EVENT_NAME:$COVERAGE:$SHARDS" == schedule:full:skipped &&
+                "${JS_PAR_PUSH:-false}" == true && "$CONTROLE_PUSH" == success ]]; then
+            result='SUCCÈS'
           fi
           # Suites Godot : obligatoires (job réussi) sur workflow_dispatch et sur une PR qui touche des
           # fichiers Godot ; sinon le job est sauté et ne bloque pas. Échec ou annulation : jamais vert.
