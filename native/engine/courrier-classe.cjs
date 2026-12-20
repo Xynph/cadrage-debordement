@@ -34,6 +34,9 @@ function classeClub(types, type, status) {
   const t = types[type];
   if (!t || status !== 'nouveau' || t.categorie === 'meteo') return 'savoir';
   if (Array.isArray(t.reponses) && t.reponses.length > 0) return 'decision';
+  // Courriers en nature « info » qui demandent pourtant un geste à échéance (offre à accepter, relever ou refuser ;
+  // pré-contrat à contrer par une prolongation) : à décider tant qu'ils attendent, quelle que soit la nature.
+  if (type === 'offre_transfert' || type === 'precontrat_approche') return 'decision';
   return t.nature === 'action' && t.ecran ? 'decision' : 'savoir';
 }
 

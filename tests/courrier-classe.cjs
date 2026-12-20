@@ -20,12 +20,27 @@ test('Courrier du club : aucun type sans classe, classe cohérente avec les rép
     if (t.categorie === 'meteo') assert.equal(classe, K.SAVOIR, id + ' : la météo est toujours à savoir');
     else if (t.reponses.length > 0) assert.equal(classe, K.DECISION, id + ' : des réponses sont proposées');
     else if (t.nature === 'action' && t.ecran) assert.equal(classe, K.DECISION, id + ' : une action qui ouvre un écran');
+    else if (['offre_transfert', 'precontrat_approche'].includes(id)) assert.equal(classe, K.DECISION, id + ' : geste à échéance');
     else assert.equal(classe, K.SAVOIR, id + ' : rien n\'est attendu');
   }
   assert.equal(K.classeType('type_inconnu'), K.SAVOIR);
   // Repères nommés : décisions attendues et simples informations.
   for (const id of ['agent', 'prolongation', 'temps_de_jeu', 'joker_medical']) assert.equal(K.classeType(id), K.DECISION, id);
   for (const id of ['meteo', 'tests_reprise', 'vente_executee', 'bilan_championnat']) assert.equal(K.classeType(id), K.SAVOIR, id);
+});
+
+test('Courrier du club : un courrier à échéance ou à trancher n\'est jamais « à savoir »', () => {
+  for (const [id, t] of Object.entries(DATA.types)) {
+    if (t.categorie === 'meteo') continue;
+    const texte = JSON.stringify(t.formulations || []);
+    // Échéance ou délai donné au joueur dans le texte, ou invitation explicite à accepter / refuser.
+    const attend = /\{(echeance|delai|limite)\}/.test(texte) || /(accepter|refuser)/i.test(texte) && /tu peux/i.test(texte);
+    if (attend) assert.equal(K.classeCourrierClub({ type: id, status: 'nouveau' }), K.DECISION, id + ' : à trancher, caché dans « à savoir »');
+  }
+  // Repères nommés : toute offre reçue est à décider tant qu'elle attend, puis retombe à savoir.
+  assert.equal(K.classeCourrierClub({ type: 'offre_transfert', status: 'nouveau' }), K.DECISION);
+  assert.equal(K.classeCourrierClub({ type: 'offre_transfert', status: 'classe' }), K.SAVOIR);
+  assert.equal(K.classeCourrierClub({ type: 'precontrat_approche', status: 'nouveau' }), K.DECISION);
 });
 
 test('Courrier du club : une décision répondue ou classée retombe à savoir', () => {

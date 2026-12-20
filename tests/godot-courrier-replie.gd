@@ -148,7 +148,33 @@ func replis() -> void:
 			check(ouvert_id().is_empty(), "Plus de décision : la lettre à droite reste vide (aucun courrier sans rapport)")
 		await capture("B-%s" % etat[0])
 	app.model.clubLife = copie
+	await offre_a_decider()
+	app.model.clubLife = copie
 	await ligne_allegee()
+
+## Offre de transfert reçue : à trancher (accepter, demander plus, refuser), donc dans « À décider », jamais dans « À savoir ».
+func offre_a_decider() -> void:
+	var Reading: Script = load("res://ui/immersive08/reception_reading.gd")
+	reduire(2, 4)
+	var offre: Dictionary = {}
+	for mail: Dictionary in app.model.clubLife.clubMail.mails:
+		if str(mail.get("classe", "")) == "decision": offre = mail.duplicate(true); break
+	if offre.is_empty():
+		check(false, "Un courrier de départ pour l'offre")
+		return
+	offre.id = "offre-test-grenoble"; offre.type = "offre_transfert"; offre.classe = "decision"; offre.status = "nouveau"
+	offre.sujet = "Offre de Grenoble Alpes XV pour Donal GANNON"
+	offre.corps = "Coach, Grenoble Alpes XV propose 1,2 M€ pour Donal GANNON.\n\nL'offre tient 6 jours. Tu peux l'accepter, demander plus une fois, ou la refuser."
+	offre.expediteur = "Le directeur sportif"
+	offre.reponses = []
+	app.model.clubLife.clubMail.mails.append(offre)
+	reception()._state(app).selected = ""
+	reception()._state(app).activity_filter = "all"
+	await rafraichir()
+	var message: Dictionary = messages().filter(func(m: Dictionary): return str(m.get("id", "")).ends_with("offre-test-grenoble")).front() if not messages().filter(func(m: Dictionary): return str(m.get("id", "")).ends_with("offre-test-grenoble")).is_empty() else {}
+	check(not message.is_empty() and Reading.status(message, app.model).key != "info", "L'offre reçue est à décider, pas à savoir")
+	check(ids_visibles().any(func(id: String): return id.ends_with("offre-test-grenoble")), "L'offre reçue figure dans « À décider »")
+	await capture("offre-a-decider")
 
 ## Ligne allégée (deux lignes : visage et expéditeur, objet dessous) : mêmes courriers, rien d'autre dans la liste.
 func ligne_allegee() -> void:
