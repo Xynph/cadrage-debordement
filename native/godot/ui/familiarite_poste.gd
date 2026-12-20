@@ -70,6 +70,8 @@ static func couleur(n: int) -> Color:
 static func poser_note(parent: Control, x: float, base: float, lettre: Dictionary, taille: int, largeur: float, nom: String) -> Control:
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var d := float(taille) * 1.4
+	# Étoiles : la rangée tient dans la colonne (elle ne recouvre jamais « SON RÔLE »).
+	if Notation.en_etoiles(): d = minf(d, (largeur - 2.0) / Notation.largeur_etoiles(1.0))
 	var w: float = Notation.largeur_note(lettre, d)
 	var p: Control = Notation.pastille_note(parent, x + largeur - w, base - float(taille) * 0.36, lettre, d, nom)
 	p.mouse_filter = Control.MOUSE_FILTER_PASS

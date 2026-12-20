@@ -249,7 +249,7 @@ static func _profile_attributes(parent: VBoxContainer, player: Dictionary, detai
 		_profile_fact(parent, "ProfileDetailedFallbackRating", "Niveau général", G.rating_text(player,true))
 		parent.add_child(G.wrap("Les attributs détaillés sont indisponibles pour ce dossier.",12))
 		return
-	parent.add_child(G.label("36 ATTRIBUTS · " + PlayerAttributes.SUBTITLE.to_upper(), 12, G.MUTED))
+	parent.add_child(G.label("36 ATTRIBUTS · " + PlayerAttributes.subtitle().to_upper(), 12, G.MUTED))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -265,7 +265,7 @@ static func _profile_attributes(parent: VBoxContainer, player: Dictionary, detai
 			row.add_child(G.fill(G.wrap(pair[1], 12, G.MUTED)))
 			var caption := G.label(PlayerAttributes.caption_joueur(player, pair[0], details.get(pair[0])), 13, G.INK)
 			caption.name = "PlayerDetailedAttribute_" + pair[0]
-			caption.accessibility_name = "%s : %s sur 100" % [pair[1], caption.text]
+			caption.accessibility_name = "%s : %s %s" % [pair[1], caption.text, preload("res://ui/echelle_attributs.gd").suffixe()]
 			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			caption.custom_minimum_size.x = 37
 			row.add_child(caption)

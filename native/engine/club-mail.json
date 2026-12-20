@@ -828,6 +828,12 @@
       "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
       "reponses": []
     },
+    "dilemme_suite": {
+      "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Club",
+      "expediteur": "{signature}",
+      "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
+      "reponses": []
+    },
     "imprevu_facture": {
       "categorie": "moments", "declencheur": "suite", "priorite": 17, "nature": "info", "ecran": "Finances",
       "expediteur": "{signature}",
@@ -1201,7 +1207,7 @@
         {"id":"plan","libelle":"Garder notre plan","effets":{},"resultat":"Préparation inchangée."}
       ]
     },
-    "debut_jeune":{"categorie":"formation","declencheur":"debut_jeune","priorite":19,"nature":"info","ecran":"parcours","expediteur":"Le centre de formation","formulations":[{"sujet":"{moment} : {joueur}","corps":"{detail}"},{"sujet":"{moment} de {joueur}","corps":"{detail}"}],"reponses":[]},"adieux": {
+    "debut_jeune":{"categorie":"formation","declencheur":"debut_jeune","priorite":19,"nature":"info","ecran":"parcours","expediteur":"Le centre de formation","formulations":[{"sujet":"{moment} : {joueur}","corps":"{detail}"},{"sujet":"{moment} de {joueur}","corps":"{detail}"}],"reponses":[]},"cap_joueur":{"categorie":"formation","declencheur":"cap_joueur","priorite":19,"nature":"info","ecran":"parcours","expediteur":"Le staff","formulations":[{"sujet":"{joueur} passe un cap","corps":"Le staff le place désormais à {lettre}."},{"sujet":"{joueur} a franchi un cap","corps":"Niveau {lettre} aux yeux du staff."}],"reponses":[]},"adieux": {
       "categorie": "moments", "declencheur": "adieux", "priorite": 20, "nature": "info", "ecran": "adieux",
       "expediteur": "Le service communication",
       "formulations": [

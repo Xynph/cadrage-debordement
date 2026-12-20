@@ -23,15 +23,15 @@ func _colonnes(vue: int, etroit: bool, surveillance: bool) -> Array:
 				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 930.0, "w": 260.0, "a": gauche}, {"k": "fat", "t": "FAT.", "s": "Fatigue", "x": 1200.0, "w": 90.0, "a": droite}, {"k": "min", "t": "MIN.", "s": "Minutes", "x": 1310.0, "w": 110.0, "a": droite}, {"k": "moy", "t": "MOY.", "s": "Moyenne", "x": 1470.0, "w": 110.0, "a": centre}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1620.0, "w": 260.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1890.0, "w": 280.0, "a": gauche}]
 		3:
 			if etroit:
-				colonnes = [num, joueur, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 700.0, "w": 90.0, "a": droite}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 880.0, "w": 100.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1060.0, "w": 170.0, "a": centre}, {"k": "min", "t": "MIN.", "s": "Minutes", "x": 1300.0, "w": 130.0, "a": droite}]
+				colonnes = [num, joueur, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 700.0, "w": 90.0, "a": droite}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 910.0, "w": 150.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1110.0, "w": 150.0, "a": centre}, {"k": "min", "t": "MIN.", "s": "Minutes", "x": 1300.0, "w": 120.0, "a": droite}, {"k": "evolution", "t": "ÉVOLUTION", "s": "Évolution", "x": 1490.0, "w": 260.0, "a": gauche}]
 			else:
-				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 930.0, "w": 70.0, "a": droite}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1030.0, "w": 80.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1130.0, "w": 120.0, "a": centre}, {"k": "min", "t": "MIN.", "s": "Minutes", "x": 1260.0, "w": 110.0, "a": droite}, {"k": "moy", "t": "MOY.", "s": "Moyenne", "x": 1420.0, "w": 110.0, "a": centre}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1580.0, "w": 260.0, "a": gauche}]
+				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 930.0, "w": 70.0, "a": droite}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1130.0, "w": 150.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1300.0, "w": 110.0, "a": centre}, {"k": "min", "t": "MIN.", "s": "Minutes", "x": 1420.0, "w": 100.0, "a": droite}, {"k": "moy", "t": "MOY.", "s": "Moyenne", "x": 1540.0, "w": 100.0, "a": centre}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1670.0, "w": 240.0, "a": gauche}, {"k": "evolution", "t": "ÉVOLUTION", "s": "Évolution", "x": 1930.0, "w": 260.0, "a": gauche}]
 		_:
 			if etroit:
-				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 600.0, "w": 270.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 885.0, "w": 160.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1060.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1160.0, "w": 300.0, "a": gauche}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1500.0, "w": 320.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1840.0, "w": 390.0, "a": gauche}]
+				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 600.0, "w": 235.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 850.0, "w": 160.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1130.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1240.0, "w": 260.0, "a": gauche}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1530.0, "w": 310.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1860.0, "w": 370.0, "a": gauche}]
 			else:
 				# Forme récente dans la vue d'ensemble (choix de Léo du 21/11/2026).
-				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 930.0, "w": 70.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1015.0, "w": 90.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1120.0, "w": 250.0, "a": gauche}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1390.0, "w": 230.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 1630.0, "w": 55.0, "a": droite}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1700.0, "w": 200.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1915.0, "w": 255.0, "a": gauche}]
+				colonnes = [num, joueur, {"k": "poste", "t": "POSTE", "s": "Poste", "x": 560.0, "w": 200.0, "a": gauche}, {"k": "autres", "t": "AUTRES", "s": "Autres postes", "x": 775.0, "w": 140.0, "a": gauche}, {"k": "niveau", "t": "NIV.", "s": "Niveau", "x": 1022.0, "w": 70.0, "a": centre}, {"k": "pot", "t": "POT.", "s": "Potentiel", "x": 1105.0, "w": 80.0, "a": centre}, {"k": "cond", "t": "CONDITION", "s": "Condition", "x": 1195.0, "w": 225.0, "a": gauche}, {"k": "forme", "t": "FORME", "s": "Forme", "x": 1435.0, "w": 210.0, "a": gauche}, {"k": "age", "t": "ÂGE", "s": "Âge", "x": 1660.0, "w": 55.0, "a": droite}, {"k": "contrat", "t": "FIN DE CONTRAT", "s": "Échéance", "x": 1730.0, "w": 195.0, "a": gauche}, {"k": "statut", "t": "STATUT", "s": "Statut", "x": 1940.0, "w": 255.0, "a": gauche}]
 	if surveillance:
 		var sans: Array = colonnes.filter(func(c: Dictionary): return c.k not in ["age", "contrat", "forme", "min", "moy"])
 		var index := 0
@@ -80,6 +80,7 @@ const CATALOGUE := {
 	"poste": ["Poste", "POSTE", "POSTE", "Poste", 0, 220.0, 140.0],
 	"autres": ["Autres postes", "AUTRES POSTES", "AUTRES", "Autres postes", 0, 130.0, 76.0],
 	"niveau": ["Niveau", "NIV.", "NIV.", "Niveau", 1, 80.0, 70.0],
+	"evolution": ["Évolution", "ÉVOLUTION", "ÉVOL.", "Évolution", 0, 150.0, 110.0],
 	"pot": ["Potentiel", "POT.", "POT.", "Potentiel", 1, 90.0, 60.0],
 	"cond": ["Condition", "CONDITION", "COND.", "Condition", 0, 240.0, 150.0],
 	"fat": ["Fatigue", "FAT.", "FAT.", "Fatigue", 2, 80.0, 60.0],
@@ -328,7 +329,7 @@ func _players() -> Array:
 
 
 func _toggle_sort(key: String) -> void:
-	state.descending = not state.descending if state.sort == key else key in ["Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Note au poste","Salaire","Moral","Taille","Poids","Sélections"]
+	state.descending = not state.descending if state.sort == key else key in ["Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Note au poste","Salaire","Moral","Taille","Poids","Sélections","Évolution"]
 	state.sort = key
 	app.roster_sort = key
 	state.scroll = 0

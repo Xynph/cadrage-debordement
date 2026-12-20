@@ -1737,6 +1737,21 @@ func run() -> void:
 				var palier := full.find_child("PlayerPalier",true,false) as Control
 				check(palier != null and str(palier.get_meta("palier","")) == str(note_attendue.palier.texte) and palier.size.y > palier.size.x * .1, "Palier écrit dans une pilule : " + (str(palier.get_meta("palier","")) if palier != null else "absent"))
 				check(full.find_child("PlayerGlobalPotential",true,false) != null and full.find_child("PlayerPotentielPhrase",true,false) != null, "Potentiel : lettre + phrase du staff")
+				# Notation relative (20/12/2026) : trois états de confiance, potentiel = niveau à 25 ans et plus, jamais « plafond ».
+				var etats_ok: bool = str(Notation.paire(70.0, 4.0, 65.0).conf) == "pleine" and str(Notation.paire(70.0, 7.0, 65.0).conf) == "pale" and str(Notation.paire(70.0, 12.0, 65.0).conf) == "inconnue"
+				check(etats_ok, "Doute du staff : pleine jusqu'à 4,5 pts, pâle jusqu'à 9, au-delà « ? »")
+				var vieux := target.duplicate(true)
+				vieux["age"] = 28
+				var rv: Dictionary = Notation.resume(app.model, vieux, true)
+				check(int(rv.potentiel_note.bas) == int(rv.niveau_note.bas) or int(rv.potentiel_note.bas) < 0, "À 25 ans et plus, le potentiel montré rejoint le Niveau")
+				var plafond := false
+				for cran: String in Notation.PHRASES:
+					for phrase_p: String in Notation.PHRASES[cran]:
+						if phrase_p.to_lower().contains("plafond"): plafond = true
+				check(not plafond, "Aucune phrase de potentiel ne parle de plafond")
+				Notation.configurer("etoiles")
+				check(Notation.demi_etoiles(0.0) == 1 and Notation.demi_etoiles(1.0) == 10 and Notation.texte_note({"bas": 8, "haut": 8, "u": 0.5}).ends_with("étoiles"), "Étoiles : de 0,5 à 5, lues en toutes lettres")
+				Notation.configurer("lettres")
 				var hero_chiffres := (full.find_child("PlayerGlobalRating",true,false).get_parent() as Control).find_children("*","Label",true,false).filter(func(l: Label): return l.text == str(int(target.rating)) or l.text == "/ 100")
 				check(hero_chiffres.is_empty(), "Aucun chiffre du moteur à côté de la lettre (niveau ou « / 100 »)")
 				# Postes et rôles (décision de Léo du 24/11) : Niveau au rôle en LETTRE E- à S+ (niveau-calcule.cjs),

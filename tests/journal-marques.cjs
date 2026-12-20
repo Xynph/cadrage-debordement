@@ -38,13 +38,15 @@ const ANCIEN = [
   ["nativeAncienRapportsAvantSaison", "replay.rapportsAvantSaison!==true"],
   ["nativeAncienneRechercheFM", "replay.rechercheFM!==true"],
   ["nativeAncienDebuts", "replay.debutsJeune!==true"],
+  ["nativeAncienCaps", "replay.capsJoueur!==true"],
   ["nativeAncienSouvenir", "replay.souvenirAnnee!==true"],
   ["nativeAncienJuillet", "replay.juillet!==true"],
   ["nativeAncienFinsJuillet", "replay.finsJuillet!==true"],
   ["nativeAncienneDotationJuillet", "replay.dotationCloture!==true"],
   ["nativeAncienSansRecuStaff", "replay.staffSansRecu!==true"],
   ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"],
-  ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"]
+  ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
+  ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
 assert.strictEqual(new Set(MARQUES.map(m => m.ancien)).size, MARQUES.length, 'drapeau en double');

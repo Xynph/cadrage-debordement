@@ -31,6 +31,7 @@ function bootstrap(){
  ${domains.clubMail.prelude}
  ${domains.pretsPros.prelude}
  ${domains.imprevus.prelude}
+ ${domains.dilemmes.prelude}
  ${domains.affairesTransferts.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
@@ -187,6 +188,8 @@ domains.familiarite=require('./familiarite-poste.cjs');
 domains.staffServices=require('./staff-services.cjs');
 // Relevé mensuel des qualités (12 mois glissants, courbe de l'onglet Développement) : native/engine/releve-qualites.cjs.
 domains.releveQualites=require('./releve-qualites.cjs');
+// Caps des joueurs de notre club (palier de lettre franchi, relevé hebdomadaire) : native/engine/caps-joueurs.cjs.
+domains.capsJoueurs=require('./caps-joueurs.cjs');
 // Entraînement ciblé : chaque séance et l'entraînement au poste / au rôle font progresser leurs qualités (native/engine/entrainement-cible.cjs).
 domains.entrainementCible=require('./entrainement-cible.cjs');
 // Rôle promis au contrat (titulaire, rotation, espoir, appoint), enregistré à la signature (native/engine/role-contrat.cjs).
@@ -236,11 +239,15 @@ domains.discipline=require('./suspensions.cjs');
 domains.arbitreFiche=require('./arbitre-fiche.cjs');
 // Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
 domains.santeLisible=require('./sante-lisible.cjs');
+// Traits singuliers (manies, goûts, rituels, liens) : récit seulement, lecture pure dérivée de l'identifiant (native/engine/traits-singuliers.cjs).
+domains.traitsSinguliers=require('./traits-singuliers.cjs');
 // Semaine de doublon : absents et relais, arrêt, bilan de retour, crédit JIFF des 33 ; inactif sans la marque de journal
 // `semaineDoublon` (native/engine/semaine-doublon.cjs).
 domains.semaineDoublon=require('./semaine-doublon.cjs');
 // Imprévus rares (gel, car bloqué, polémique d'arbitrage) : native/engine/imprevus-carriere.cjs (règles : imprevus.cjs).
 domains.imprevus=require('./imprevus-carriere.cjs');
+// Dilemmes de gestion sans bonne réponse (19/12/2026) : native/engine/dilemmes-carriere.cjs (règles : dilemmes.cjs), marque de journal `dilemmes`.
+domains.dilemmes=require('./dilemmes-carriere.cjs');
 // Négociation des contrats du staff (maquette B, 07/12/2026) : offres libres, contre-offres, clauses (native/engine/staff-negociation.cjs).
 domains.staffNegociation=require('./staff-negociation.cjs');
 // Joker médical du club du manager (native/engine/joker-medical.cjs), nouvelles carrières seulement.
@@ -250,7 +257,7 @@ domains.negoDonnant=require('./nego-donnant.cjs');
 // Responsabilités confiées au staff (Club › Staff) : tâches nouvelles, éteintes par défaut (native/engine/responsabilites.cjs).
 domains.responsabilites=require('./responsabilites.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
-const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.staffNegociation.commands,...domains.responsabilites.commands]);
+const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.dilemmes.commands,...domains.staffNegociation.commands,...domains.responsabilites.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 // Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
 domains.pretsPros=require('./prets-pros.cjs');

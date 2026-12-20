@@ -4,6 +4,7 @@ extends RefCounted
 ## barème de la charte. Aucune donnée de carrière n'est écrite ici ; une donnée absente est omise, jamais inventée.
 ## Exemple : `FicheCommune.grille_attributs(carte, Vector2(24,64), Vector2(1372,340), joueur, true, "PlayerDetailedAttribute_")`.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -218,8 +219,8 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 		var moyenne: Variant = moyenne_famille(values, group[1])
 		if moyenne != null:
 			if mot_moy: D.text(parent, x + colonne - 38, origine.y + titre, "moy.", titre - 3, Charte.IVOIRE_2, 500, 56, HORIZONTAL_ALIGNMENT_RIGHT)
-			var texte_moy := ("~" if not fourchettes.is_empty() else "") + G.n(moyenne)
-			var chiffre := D.text(parent, x + colonne, origine.y + titre, texte_moy, titre + 2, Charte.couleur_attribut(moyenne), 700, 50 if not fourchettes.is_empty() else 34, HORIZONTAL_ALIGNMENT_RIGHT)
+			var texte_moy := ("~" if not fourchettes.is_empty() else "") + Echelle.texte(moyenne)
+			var chiffre := D.text(parent, x + colonne, origine.y + titre, texte_moy, titre + 2, Echelle.couleur(moyenne), 700, 50 if not fourchettes.is_empty() else 34, HORIZONTAL_ALIGNMENT_RIGHT)
 			chiffre.name = prefixe.trim_suffix("_") + "Moyenne" + str(i)
 		D.line(parent, Vector2(x, origine.y + titre + 10), Vector2(x + colonne, origine.y + titre + 10), Color(Charte.FILET, .9))
 		var entries: Array = group[1]
@@ -236,16 +237,16 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 			var value: Variant = values.get(pair[0])
 			var plage: Variant = fourchettes.get(pair[0])
 			if plage is Dictionary and plage.has("min") and plage.has("max"):
-				var texte_plage := "%d-%d" % [int(plage.min), int(plage.max)]
+				var texte_plage := Echelle.texte_plage(float(plage.min), float(plage.max))
 				var milieu := (float(plage.min) + float(plage.max)) / 2.0
-				var en_plage := D.text(parent, x + colonne, y, texte_plage, valeur - 4, Charte.couleur_attribut(milieu), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
+				var en_plage := D.text(parent, x + colonne, y, texte_plage, valeur - 4, Echelle.couleur(milieu), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
 				en_plage.name = prefixe + str(pair[0])
 				en_plage.set_meta("fourchette", true)
-				en_plage.tooltip_text = "%s · %s / 100" % [pair[1], texte_plage]
+				en_plage.tooltip_text = "%s · %s / %s" % [pair[1], texte_plage, Echelle.unite()]
 				continue
-			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption(value), valeur, Charte.couleur_attribut(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption_qualite(value), valeur, Echelle.couleur(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
 			number.name = prefixe + str(pair[0])
-			number.tooltip_text = "%s · %s / 100" % [pair[1], PlayerAttributes.caption(value)] if value != null else "%s · inconnu" % pair[1]
+			number.tooltip_text = "%s · %s / %s" % [pair[1], PlayerAttributes.caption_qualite(value), Echelle.unite()] if value != null else "%s · inconnu" % pair[1]
 			# Pastille de tendance sur 12 mois à droite du chiffre, petite carte au survol (choix du 07/12/2026).
 			if fleches.has(pair[0]):
 				var f: Dictionary = fleches[pair[0]]
@@ -263,14 +264,14 @@ static func legende(parent: Control, droite: float, ligne: float, taille: int = 
 	var x := 0.0
 	var largeurs: Array[float] = []
 	for palier: Array in Charte.BAREME_ATTRIBUTS:
-		largeurs.append(police.get_string_size(str(palier[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / C.density + 4)
+		largeurs.append(police.get_string_size(Echelle.legende_palier(largeurs.size()), HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / C.density + 4)
 	var total := 0.0
 	for largeur: float in largeurs: total += largeur + 16
 	for k in Charte.BAREME_ATTRIBUTS.size():
 		var palier: Array = Charte.BAREME_ATTRIBUTS[k]
-		var mot := D.text(groupe, x, taille, palier[2], taille, palier[1], 700, largeurs[k])
+		var mot := D.text(groupe, x, taille, Echelle.legende_palier(k), taille, palier[1], 700, largeurs[k])
 		mot.name = "Palier" + str(k)
 		x += largeurs[k] + 16
 	D.place(groupe, Rect2(droite - total, ligne - taille, total, taille + 8))
-	groupe.tooltip_text = "Barème des attributs, notes de 1 à 100"
+	groupe.tooltip_text = "Barème des attributs, notes de 1 à " + Echelle.unite()
 	return groupe

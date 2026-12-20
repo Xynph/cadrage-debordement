@@ -26,6 +26,11 @@ test('CI main respecte SHA et événement exacts',()=>{
  assert.equal(latestRun([base],sha,1,['push','workflow_dispatch']).id,25);
  assert.equal(latestRun([base],sha,1,['push']),undefined);
  assert.equal(latestRun([{...base,head_sha:'b'.repeat(40)}],sha,1,['workflow_dispatch']),undefined);
+ // Le diagnostic prend la même preuve que le gate : un push (mode rapide) ne compte pas.
+ const {PREUVE_COMPLETE}=require('../ci/chat-release.cjs');
+ assert.deepEqual([...PREUVE_COMPLETE],['schedule','workflow_dispatch']);
+ assert.equal(latestRun([{...base,event:'push',id:30},{...base,event:'schedule',id:26}],sha,1,PREUVE_COMPLETE).id,26);
+ assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname,'../ci/chat-diagnose.cjs'),'utf8').includes("latestRun(runs,main,workflow.id,require('./chat-release.cjs').PREUVE_COMPLETE)"));
 });
 test('ruleset non contournable vérifié, pas seulement son identifiant',()=>{
  const r={id:26326518,enforcement:'active',bypass_actors:[],conditions:{ref_name:{include:['~DEFAULT_BRANCH']}},rules:[
