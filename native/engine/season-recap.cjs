@@ -380,6 +380,8 @@ module.exports=function nativeSeasonRecapFactory(){
    // Défis de période du conseil de la saison (defis-conseil.cjs) : lecture seule, absent sans la marque (aucune note n'en dépend).
    ...(defisSaison?{defisConseil:defisSaison}:{})};
  }
+ // Récit de la saison (recit-saison.cjs, pur) : ajouté après le calcul, absent hors VM du jeu.
+ const ajouterRecit=r=>{if(r&&typeof nativeRecitSaison!=='undefined'){const t=nativeRecitSaison.build(r);if(t)r.recit=t;}return r;};
 
  return {
   GRADES,MENTION,WORDS,
@@ -398,7 +400,7 @@ module.exports=function nativeSeasonRecapFactory(){
    // Mémoire : même carrière (objet S), même saison, semaine et historique ; plus les rares données qui bougent encore à
    // l'arrêt (trésorerie, effectif, confiance, blessures).
    const key=[S.season,S.worldMode?.week,S.history.length,S.club,own?.cash,own?.players?.length,S.trust,S.blessuresSaison?.nombre,S.blessuresSaison?.semaines,cloture?.cash,cloture?.recettes,cloture?.charges,JSON.stringify(S.manager?.recapContrats??null),S.clubMail?.seq,S.manager?.delegation?.contracts,typeof calJoueMouvements==='function'?calJoueMouvements().length:0].join(':');
-   if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(compute(m,club,cloture));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
+   if(key!==cacheKey||!cacheState.has(S)){cacheText=JSON.stringify(ajouterRecit(compute(m,club,cloture)));cacheKey=key;cacheState=new WeakMap([[S,true]]);}
    return JSON.parse(cacheText);
   }
  };
