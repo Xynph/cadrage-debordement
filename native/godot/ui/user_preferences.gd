@@ -4,8 +4,8 @@ signal changed
 const Atomic = preload("res://atomic_file.gd")
 const AUTOMATIC_SCREEN := -1
 const MAX_SCREEN_INDEX := 2147483647
-const DEFAULTS := {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":AUTOMATIC_SCREEN,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true}
-const OPTIONAL_KEYS := ["display_screen","stadium","salary_period","match_highlights","continue_messages","continue_injuries","autosave","gabi_voice"]
+const DEFAULTS := {"version":1,"volume":75,"reduced_motion":false,"quality":"balanced","camera":"tv","display_screen":AUTOMATIC_SCREEN,"stadium":"day","salary_period":"weekly","match_highlights":"dynamique","continue_messages":"importants","continue_injuries":"titulaires","autosave":"semaine","gabi_voice":true,"notation_affichage":"lettres"}
+const OPTIONAL_KEYS := ["display_screen","stadium","salary_period","match_highlights","continue_messages","continue_injuries","autosave","gabi_voice","notation_affichage"]
 ## Anciens réglages retirés : encore lus sans erreur dans un fichier existant, puis ignorés (et effacés à la
 ## prochaine écriture). « Flux de Continuer » retiré le 16/11/2026 (décision de Léo : pas de niveaux).
 const RETIRED_KEYS := ["continue_flow"]
@@ -13,6 +13,8 @@ const RETIRED_KEYS := ["continue_flow"]
 ## Chaque décision est de toute façon notée aussitôt dans le journal d'actions ; la fermeture et « Sauvegarder » écrivent toujours tout.
 const AUTOSAVE := ["jour","semaine","mois"]
 ## « Continuer » s'arrête aussi sur : nouveaux messages (importants, tous, aucun) et blessures (titulaires ou tout l'effectif).
+## Niveau et Potentiel : en lettres (défaut) ou en étoiles, même information derrière (choix du 20/12/2026).
+const NOTATION_AFFICHAGE := ["lettres","etoiles"]
 const CONTINUE_MESSAGES := ["importants","tous","aucun"]
 const CONTINUE_INJURIES := ["titulaires","effectif"]
 ## Rythme d'avancée de « Continuer » : Express (obligatoire et courriers à réponse seulement), Équilibré (par défaut, comportement historique), Complet.
@@ -93,7 +95,11 @@ func _validated(candidate: Variant) -> Dictionary:
 	if not gabi_voice is bool:
 		_fail("Voix de Gabi refusée : choisis Activée ou Coupée.")
 		return {}
-	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave,"gabi_voice":gabi_voice}
+	var notation: Variant = candidate.get("notation_affichage",DEFAULTS.notation_affichage)
+	if not notation is String or notation not in NOTATION_AFFICHAGE:
+		_fail("Affichage du Niveau et du Potentiel refusé : choisis Lettres ou Étoiles.")
+		return {}
+	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave,"gabi_voice":gabi_voice,"notation_affichage":notation}
 	if candidate.has(RYTHME_KEY): sortie[RYTHME_KEY] = continue_rythme
 	if candidate.has(PANNEAUX_KEY):
 		var panneaux: Variant = candidate[PANNEAUX_KEY]
