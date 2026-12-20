@@ -136,17 +136,22 @@ jobs:
           set -euo pipefail
           node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 19 > "$RUNNER_TEMP/shard-suites.txt"
           if grep -q -F -x -f ci/mobilite-suites.txt "$RUNNER_TEMP/shard-suites.txt"; then echo "mobilite=true" >> "$GITHUB_OUTPUT"; fi
+          # Sauvegarde de fin de saison (15 à 26 min si le moteur a changé) : seulement si une suite du lot la lit
+          # (tests/helpers/sauvegarde-mobilite.cjs). En mode rapide, le lot peut ne garder que les selection-retour-club-*,
+          # qui lisent seulement le cache du retour en club : plus de génération pour rien. Batterie complète : inchangé.
+          mapfile -t planifiees < "$RUNNER_TEMP/shard-suites.txt"
+          if [[ ${#planifiees[@]} -gt 0 ]] && grep -q -l -F 'helpers/sauvegarde-mobilite' "${planifiees[@]}"; then echo "sauvegarde_mobilite=true" >> "$GITHUB_OUTPUT"; fi
           echo "CD_MOBILITE_DIR=$RUNNER_TEMP/mobilite" >> "$GITHUB_ENV"
           echo "CD_RETOUR_CLUB_DIR=$RUNNER_TEMP/retour-club" >> "$GITHUB_ENV"
       - name: Cache de la sauvegarde de fin de saison
         id: sauvegarde
-        if: ${{ steps.plan.outputs.mobilite == 'true' }}
+        if: ${{ steps.plan.outputs.sauvegarde_mobilite == 'true' }}
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/mobilite
           key: mobilite-fin-de-saison-${{ hashFiles('dist/**', 'native/engine/**', 'scripts/generer-sauvegarde-mobilite.cjs', 'tests/helpers/club-meetings.cjs') }}
       - name: Générer la sauvegarde de fin de saison (absente du cache)
-        if: ${{ steps.plan.outputs.mobilite == 'true' }}
+        if: ${{ steps.plan.outputs.sauvegarde_mobilite == 'true' }}
         shell: bash
         env:
           NODE_OPTIONS: --max-old-space-size=6144
@@ -154,7 +159,7 @@ jobs:
       # Enregistrée tout de suite : « actions/cache » ne sauvegarde qu'en fin de job réussi, un lot coupé ou rouge
       # perdait la sauvegarde et la regénérait à chaque run.
       - name: Enregistrer la sauvegarde de fin de saison
-        if: ${{ steps.plan.outputs.mobilite == 'true' && steps.sauvegarde.outputs.cache-hit != 'true' }}
+        if: ${{ steps.plan.outputs.sauvegarde_mobilite == 'true' && steps.sauvegarde.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/mobilite

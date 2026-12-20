@@ -21,6 +21,10 @@ const CONTINUE_RYTHMES := ["express","equilibre","complet"]
 ## existants restent identiques et qu'un ancien jeu ne refuse pas le fichier. Absente = « equilibre ».
 const RYTHME_KEY := "continue_rythme"
 const RYTHME_DEFAUT := "equilibre"
+## Échelle d'affichage des qualités (20/12/2026) : « 100 » (défaut) ou « 20 » (comme FM). Clé facultative, écrite seulement quand le manager règle
+## l'échelle ; affichage seulement, le moteur garde 0-100 (ui/echelle_attributs.gd).
+const ECHELLE_KEY := "attributs_echelle"
+const ECHELLES := ["100","20"]
 ## Ce que le match montre : des temps forts choisis (« dynamique » par défaut) au match complet.
 const MATCH_HIGHLIGHTS := ["aucun","resume","cles","etendus","dynamique","integral"]
 ## Anciennes clés ignorées à la lecture (jamais refusées, jamais réécrites) : l'introduction se joue toujours en entier.
@@ -45,7 +49,7 @@ func _validated(candidate: Variant) -> Dictionary:
 		return {}
 	for key in candidate:
 		if key in RETIRED_KEYS: continue
-		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY:
+		if not DEFAULTS.has(key) and key not in LEGACY_KEYS and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY:
 			_fail("Préférences refusées : champ inconnu « %s ». Le fichier original est conservé." % key)
 			return {}
 	for key in DEFAULTS:
@@ -95,6 +99,12 @@ func _validated(candidate: Variant) -> Dictionary:
 		return {}
 	var sortie := {"version":1,"volume":int(volume),"reduced_motion":candidate.reduced_motion,"quality":candidate.quality,"camera":candidate.camera,"display_screen":int(screen),"stadium":stadium,"salary_period":salary_period,"match_highlights":match_highlights,"continue_messages":continue_messages,"continue_injuries":continue_injuries,"autosave":autosave,"gabi_voice":gabi_voice}
 	if candidate.has(RYTHME_KEY): sortie[RYTHME_KEY] = continue_rythme
+	if candidate.has(ECHELLE_KEY):
+		var echelle: Variant = candidate[ECHELLE_KEY]
+		if not echelle is String or echelle not in ECHELLES:
+			_fail("Échelle des qualités refusée : choisis Sur 100 ou Sur 20.")
+			return {}
+		sortie[ECHELLE_KEY] = echelle
 	if candidate.has(PANNEAUX_KEY):
 		var panneaux: Variant = candidate[PANNEAUX_KEY]
 		if not panneaux is Dictionary or panneaux.keys().any(func(k): return not PANNEAUX_DEFAULTS.has(k)) or panneaux.values().any(func(v): return not v is bool):
@@ -131,6 +141,7 @@ func load_profile(directory: String) -> bool:
 		if candidate.is_empty(): return false
 	data = candidate
 	preload("res://ui/salary_display.gd").configure(str(data.salary_period))
+	preload("res://ui/echelle_attributs.gd").configure(str(data.get(ECHELLE_KEY, "100")))
 	_available = true
 	last_error = ""
 	apply_audio()
@@ -160,6 +171,7 @@ func _save(candidate: Dictionary) -> bool:
 	var screen_changed: bool = data.display_screen != candidate.display_screen
 	data = candidate
 	preload("res://ui/salary_display.gd").configure(str(data.salary_period))
+	preload("res://ui/echelle_attributs.gd").configure(str(data.get(ECHELLE_KEY, "100")))
 	last_error = ""
 	apply_audio()
 	if screen_changed: _apply_screen()
@@ -169,7 +181,7 @@ func _save(candidate: Dictionary) -> bool:
 func set_value(key: String, value: Variant) -> bool:
 	if not _available:
 		return _fail(last_error if not last_error.is_empty() else "Préférences non chargées : aucun dossier de repli ne sera utilisé.")
-	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY): return _fail("Préférence inconnue : « %s »." % key)
+	if key == "version" or (not DEFAULTS.has(key) and key != PANNEAUX_KEY and key != RYTHME_KEY and key != ECHELLE_KEY): return _fail("Préférence inconnue : « %s »." % key)
 	var candidate := data.duplicate(true)
 	candidate[key] = value
 	var normalized := _validated(candidate)

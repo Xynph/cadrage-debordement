@@ -3,6 +3,7 @@ extends RefCounted
 ## validée le 07/12/2026) : compteurs en haut, absents à gauche et jokers engagés dessous, blessé comparé aux
 ## candidats, frise de la saison. Bloc du courrier du médecin (maquette A). Rien sans clubLife.jokerMedical.available.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
@@ -313,7 +314,7 @@ static func _qualites(ligne: Control, p: Dictionary, notre: bool) -> void:
 	for q: Array in QUALITES:
 		var valeur: Variant = attributs.get(q[1])
 		var connu: bool = valeur is int or valeur is float
-		_texte(ligne, q[0] + 38.0, 46, Attributs.caption_joueur(p, q[1], valeur) if connu else "—", 22 if connu else 20, Charte.couleur_attribut(valeur) if connu else Charte.IVOIRE_3, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
+		_texte(ligne, q[0] + 38.0, 46, Attributs.caption_joueur(p, q[1], valeur) if connu else "—", 22 if connu else 20, Echelle.couleur(valeur) if connu else Charte.IVOIRE_3, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
 
 static func _identite(ligne: Control, app: Control, p: Dictionary, nom: String, age: Variant, notre: bool) -> void:
 	_visage(ligne, p, Rect2(16, 9, 56, 56))
