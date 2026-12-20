@@ -20,6 +20,7 @@ const Bilan = preload("res://ui/immersive08/reception_bilan.gd")
 const Souvenir = preload("res://ui/immersive08/reception_souvenir.gd")
 const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
 const Crise = preload("res://ui/immersive08/reception_crise.gd")
+const Veille = preload("res://ui/immersive08/reception_veille.gd")
 
 ## Hauteur de l'en-tête teinté (expéditeur, objet, outils) ; le contenu commence dessous.
 const ENTETE := 134.0
@@ -208,6 +209,8 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		attachments = Concerne._attachments(probe,app,state,message,0,focused,false,reading_width)
 	probe.free()
 	var room := maxf(80.0, hint_base - 34 - footer - (attachments + 12 if attachments > 0 else 0.0) - 18 - body_top)
+	# Veille du derby : remplace la lettre dans la place restante, l'en-tête garde l'objet.
+	if fiche == null and press.is_empty(): fiche = Veille.bloc_mail(app, message, content_width - 12.0, room)
 	var content: Control
 	if not press.is_empty():
 		content = Coupure._clipping(app, message, press, Canvas._w-2*Canvas.PAD-14)

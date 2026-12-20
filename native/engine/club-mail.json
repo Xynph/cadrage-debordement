@@ -663,6 +663,44 @@
         { "id": "silence", "libelle": "Garder le silence", "effets": { "medias": -2, "pression": 1 }, "resultat": "Le silence alimente les critiques." }
       ]
     },
+    "veille_derby": {
+      "_doc": "Veille d'un derby (rival désigné, isDerby) : un seul courrier par match. Phrase de Gabi, mot des supporters, dernier duel et bilan (faits du registre, aucun chiffre caché). Ni réponse ni arrêt à lui seul.",
+      "categorie": "moments",
+      "declencheur": "veille_derby",
+      "horsPlafond": true,
+      "priorite": 24,
+      "nature": "routine",
+      "ecran": "Compétitions",
+      "expediteur": "Gabi, ton adjoint",
+      "formulations": [
+        { "sujet": "Demain, {adversaire}", "corps": "{gabi}\n\n{supporters}\n\n{rappel}" },
+        { "sujet": "La veille du derby", "corps": "{gabi}\n\n{rappel}\n\n{supporters}" },
+        { "sujet": "{adversaire}, c’est demain", "corps": "{supporters}\n\n{gabi}\n\n{rappel}" }
+      ],
+      "variantes": {
+        "gabi": [
+          "Demain, on ne joue pas un match de plus.",
+          "Les gars l’ont coché depuis des semaines. Qu’ils dorment bien.",
+          "Un derby se gagne d’abord dans la tête. Ils sont prêts.",
+          "Je les sens tendus, mais du bon côté.",
+          "Pas de discours ce soir, coach. Demain, ils parleront sur le terrain.",
+          "Le vestiaire n’a parlé que de ça toute la semaine.",
+          "On connaît la maison d’en face. Ils ne nous feront pas de cadeau.",
+          "Ce genre de match, on s’en souvient longtemps."
+        ],
+        "supporters": [
+          "Les tribunes sont déjà pleines dans les têtes.",
+          "Au kop, on prépare les banderoles depuis lundi.",
+          "Toute la ville vous attend demain.",
+          "Les supporters ont écrit : « Ne nous rendez pas ce derby. »",
+          "Le bar du coin est déjà aux couleurs du club.",
+          "Les abonnés ne dormiront pas beaucoup cette nuit.",
+          "Un mot du kop : on sera derrière vous, quoi qu’il arrive.",
+          "Les anciens du club passeront vous saluer avant le coup d’envoi."
+        ]
+      },
+      "reponses": []
+    },
     "une_derby": {
       "categorie": "presse", "declencheur": "une_derby", "priorite": 28, "nature": "info", "ecran": "Presse",
       "expediteur": "Le quotidien régional",
