@@ -660,6 +660,7 @@ func _ligne_choix(id: String, nom: String, svg: String, teinte: Color, options: 
 		b.custom_minimum_size = Vector2(C.px(330), maxi(25, C.px(64)))
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(func(): choisir(id, str(option.valeur)))
+		b.accessibility_name = "%s, %s" % [nom, option.libelle]
 		var h := C.h(14)
 		h.alignment = BoxContainer.ALIGNMENT_CENTER
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
