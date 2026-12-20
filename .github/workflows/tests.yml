@@ -43,12 +43,16 @@ jobs:
       godot: ${{ steps.diff.outputs.godot }}
       # Mode rapide (PR prête sans étiquette `batterie-complete`, hors PR du train) : suites courtes et
       # suites modifiées seulement (ci/shard-tests.cjs, CD_RAPIDE). Batterie complète chaque heure sur main.
-      rapide: ${{ steps.draft.outputs.rapide == 'true' }}
+      # Push sur main aussi en mode rapide (décision de Léo, 20/12/2026) : la batterie complète JS + Godot reste celle du
+      # créneau horaire, qui ne se fie plus au run push (ci/batterie-deja-couverte.sh) ; MAIN ROUGE et retour arrière
+      # partent toujours du créneau (main-rouge.yml).
+      rapide: ${{ steps.draft.outputs.rapide == 'true' || github.event_name == 'push' }}
       tests_modifies: ${{ steps.diff.outputs.tests_modifies }}
       # Créneau horaire : main déjà vérifié par une batterie horaire verte sur ce commit -> rien à relancer.
       deja_vert: ${{ steps.deja.outputs.deja_vert == 'true' }}
-      # Créneau horaire : un run push complet du même commit a déjà (ou va avoir) les 19 lots JS : on ne les refait pas
-      # (Godot complet tourne quand même) ; « Contrôle du run push » en attend le verdict.
+      # Créneau horaire : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 19 lots
+      # JS : on ne les refait pas (Godot complet tourne quand même) ; « Contrôle du run push » en attend le verdict. Un run
+      # push (mode rapide depuis le 20/12/2026) ne couvre plus rien.
       js_par_push: ${{ steps.deja.outputs.js_par_push == 'true' }}
       push_run: ${{ steps.deja.outputs.push_run }}
     steps:
@@ -80,7 +84,7 @@ jobs:
           echo "rapide=$rapide" >> "$GITHUB_OUTPUT"
           echo "Mode rapide : $rapide"
       - id: deja
-        name: Batterie déjà faite sur ce commit ? (push, workflow_dispatch ou créneau précédent)
+        name: Batterie déjà faite sur ce commit ? (workflow_dispatch ou créneau précédent)
         if: ${{ github.event_name == 'schedule' }}
         shell: bash
         env:
