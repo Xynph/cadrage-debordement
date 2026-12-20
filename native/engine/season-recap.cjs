@@ -368,6 +368,7 @@ module.exports=function nativeSeasonRecapFactory(){
     prochaine:{label:(typeof libelleSaison==='function'?libelleSaison:String)(season+1),effectif:restent.length+rentres.length+arrivees.length,masse:Math.round(masse)}};
   })();
   const verdict={code,word:WORDS[code],regularRank};
+  let defisSaison=null;try{const dc=typeof nativeSystems!=='undefined'?nativeSystems.domain('defisConseil'):null;defisSaison=dc?dc.bilanSaison(S,season):null;}catch(e){defisSaison=null;}
   const facts={verdict,injuries:injuries.count,leagueSize,xvMine:xv?xv.mine:0,seasonPlayer,launched,targetMet:finances.targetMet,result:finances.result,mood:fans.mood,moraleStart:fans.moraleStart,moraleEnd:fans.moraleEnd,fill:finances.attendance.fill,met:boardOut.met,total:boardOut.total,rankMissed:objectives.some(o=>o.type==='rank'&&o.status==='missed'),trustStart,trustEnd:boardOut.trustEnd};
   const idx=grades(facts),letters={},mentions={};
   for(const k of Object.keys(idx)){letters[k]=GRADES[idx[k]];mentions[k]=MENTION[letters[k]];}
@@ -375,7 +376,9 @@ module.exports=function nativeSeasonRecapFactory(){
    league:{id:leagueId,name:mLeague?.name||leagueId,rounds:leagueRounds},verdict,highlight,record,rounds,rankBest,rankWorst,winStreak:streak,knockouts,standings,xv,clubXv,bilanCourrier:!!S.clubMail?.mails?.some(c=>c.type==='bilan_championnat'&&c.bilan?.saison===season),
    players:{seasonPlayer,list,totals:playerTotals},
    youth:{launched,progressions},injuries,availability,
-   finances,board:boardOut,fans,contracts,retraites,trophies,soiree,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId)};
+   finances,board:boardOut,fans,contracts,retraites,trophies,soiree,grades:letters,mentions,quotes:quotes(facts,idx,season+':'+clubId),
+   // Défis de période du conseil de la saison (defis-conseil.cjs) : lecture seule, absent sans la marque (aucune note n'en dépend).
+   ...(defisSaison?{defisConseil:defisSaison}:{})};
  }
  // Récit de la saison (recit-saison.cjs, pur) : ajouté après le calcul, absent hors VM du jeu.
  const ajouterRecit=r=>{if(r&&typeof nativeRecitSaison!=='undefined'){const t=nativeRecitSaison.build(r);if(t)r.recit=t;}return r;};
