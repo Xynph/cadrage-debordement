@@ -792,8 +792,8 @@ func reception() -> void:
 	# celui que la Réception construit elle-même, et il couvre au moins chaque message du moteur.
 	var expected_total: int = preload("res://ui/immersive08/reception_canvas.gd")._messages(app).size()
 	check(expected_total >= app.model.messages.size(), "La boîte contient au moins chaque message du moteur")
+	check(await represented_tabs() == expected_total, "Chaque message reçu du moteur est consultable (« À décider » et « À savoir », lignes « ×N » comprises)")
 	list = await expand_threads()
-	check(represented(list) == expected_total, "Chaque message reçu du moteur est consultable (lignes « ×N » comprises)")
 	# Direction A (18/11) : plus de bandeau photo ; l'en-tête du mail porte l'icône du service expéditeur.
 	check(app.find_child("InboxDetail", true, false) != null and app.find_child("Art_mail_staff", true, false) == null, "Mail ouvert en grand, sans bandeau photo")
 	await capture("05-reception-2560x1440")
@@ -851,8 +851,9 @@ func reception() -> void:
 	app.find_child("InboxFolder0", true, false).pressed.emit()
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
+	check(await represented_tabs() == expected_total, "Réouvrir restaure le message dans la boîte")
+	await show_info_tab()
 	list = await expand_threads()
-	check(represented(list) == expected_total, "Réouvrir restaure le message dans la boîte")
 	# Le changement de dossier ne garantit pas que l'alerte contrat reste le message sélectionné (la boîte
 	# réaffiche aussi les avis du calendrier) : on la rouvre par son texte avant d'activer « ouvrir ».
 	for row: Button in message_rows(list):
@@ -872,6 +873,24 @@ func choose_subject(prefix: String) -> void:
 	chip.pressed.emit()
 	await settle()
 
+## Onglet « À savoir » (les informations ne sont plus dans la vue « À décider », 19/12/2026).
+func show_info_tab() -> void:
+	var chip := app.find_child("InboxActivity_info", true, false) as Button
+	if chip != null:
+		chip.pressed.emit()
+		await settle()
+
+## Courriers représentés par les deux onglets « À décider » puis « À savoir » (retour sur « À décider »).
+func represented_tabs() -> int:
+	app.find_child("InboxFolder0", true, false).pressed.emit()
+	await settle()
+	var total := represented(await expand_threads())
+	await show_info_tab()
+	total += represented(await expand_threads())
+	app.find_child("InboxFolder0", true, false).pressed.emit()
+	await settle()
+	return total
+
 ## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
 func represented(list: Node) -> int:
 	var total := 0
@@ -882,6 +901,7 @@ func message_rows(list: Node) -> Array:
 	return list.get_children().filter(func(node: Node): return node.has_meta("message_id"))
 
 func select_actionable() -> String:
+	await show_info_tab()
 	var list: VBoxContainer = await expand_threads()
 	var count: int = message_rows(list).size()
 	for index in count:
@@ -1345,9 +1365,22 @@ func navigation_flow() -> void:
 	app._navigate("Réception")
 	await settle()
 	var training_task: Button
-	await expand_threads()
-	for task: Button in app.find_children("InboxRecommendation*","Button",true,false):
-		if task.text == "Organiser la charge de la semaine": training_task = task; break
+	# La recommandation est dans le panneau du courrier ouvert : on ouvre les lignes de « À décider » puis de « À savoir ».
+	for onglet in ["InboxFolder0", "InboxActivity_info"]:
+		if training_task != null: break
+		var chip := app.find_child(onglet, true, false) as Button
+		if chip == null: continue
+		chip.pressed.emit()
+		await settle()
+		var ouvertes: VBoxContainer = await expand_threads()
+		for index in message_rows(ouvertes).size():
+			var lignes: Array = message_rows(app.find_child("InboxMessageRows", true, false))
+			if index >= lignes.size(): break
+			lignes[index].pressed.emit()
+			await settle()
+			for task: Button in app.find_children("InboxRecommendation*","Button",true,false):
+				if task.text == "Organiser la charge de la semaine": training_task = task; break
+			if training_task != null: break
 	check(training_task!=null,"La Réception propose la charge collective encore à décider · boutons : "+str(app.find_children("InboxRecommendation*","Button",true,false).map(func(b: Button): return b.text)))
 	if training_task!=null:
 		await click(training_task)

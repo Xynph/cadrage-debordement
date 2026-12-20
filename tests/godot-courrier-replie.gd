@@ -143,54 +143,35 @@ func replis() -> void:
 			check(app.root_content.find_child("InboxAucuneDecision", true, false) != null, "Plus de décision : la coche verte " + str(restes))
 		await capture("B-%s" % etat[0])
 	app.model.clubLife = copie
-	await densites(ids_savoir)
+	await ligne_allegee()
 
-## Densités de ligne (A très épurée, B intermédiaire, C actuelle allégée ; vide = actuelle) : mêmes courriers, ligne plus légère.
-func densites(ids_savoir: Array) -> void:
-	for densite: String in ["", "A", "B", "C"]:
-		var nom := "actuelle" if densite.is_empty() else "densite-" + densite
-		OS.set_environment("CD_COURRIER_DENSITE", densite)
-		await rafraichir()
-		var boutons := lignes()
-		check(not boutons.is_empty(), nom + " : des lignes sont affichées")
-		if not densite.is_empty():
-			check(boutons.all(func(node: Button): return str(node.get_meta("densite", "")) == densite), nom + " : toutes les lignes ont la densité")
-			check(app.root_content.find_children("InboxRowReply_*", "Button", true, false).is_empty(), nom + " : plus de bouton de réponse dans la liste")
-			check(app.root_content.find_children("InboxTodoTag", "", true, false).is_empty(), nom + " : plus d'étiquette dans la liste")
-			for label: Label in app.root_content.find_children("*", "Label", true, false):
-				if label.name in ["InboxRowSender", "InboxRowSubject", "InboxRowHour"] and label.is_visible_in_tree():
-					check(label.get_theme_font_size("font_size") >= 12, nom + " : texte de ligne ≥ 12 px (" + label.text + ")")
-		var avec_decision := boutons.any(func(node: Button): return node.find_child("InboxRowUrgence", true, false) != null)
-		if not densite.is_empty(): check(avec_decision, nom + " : une décision porte son icône d'urgence")
-		await capture(nom + "-plein")
-		var liste := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
-		if liste != null:
-			liste.scroll_vertical = 100000
-			await capture(nom + "-defile")
-		var onglet := app.root_content.find_child("InboxActivity_info", true, false) as Button
-		if onglet != null:
-			onglet.pressed.emit()
-			await settle(10)
-			await capture(nom + "-a-savoir")
-		# Un clic sur une ligne l'ouvre dans le panneau de droite, avec la réponse et la famille.
-		await rafraichir()
-		var cible := lignes().filter(func(node: Button): return node.find_child("InboxRowUrgence", true, false) != null or densite.is_empty())
-		if not cible.is_empty():
-			var ligne := cible[0] as Button
-			var id := str(ligne.get_meta("message_id"))
-			ligne.pressed.emit()
-			await settle(10)
-			check(ouvert_id() == id, nom + " : un clic ouvre le courrier dans le panneau")
-			if not densite.is_empty(): check(app.root_content.find_child("InboxReplyBand", true, false) != null, nom + " : la réponse attendue est dans le panneau de lecture")
-		# États normal (3 décisions, 8 informations) et vide (aucune décision) de cette densité.
-		var copie: Dictionary = app.model.clubLife.duplicate(true)
-		for etat: Array in [["normal", 3, 8], ["vide", 0, 8]]:
-			app.model.clubLife = copie.duplicate(true)
-			reduire(int(etat[1]), int(etat[2]))
-			await rafraichir()
-			await capture("%s-%s" % [nom, etat[0]])
-		app.model.clubLife = copie
-	OS.set_environment("CD_COURRIER_DENSITE", "")
+## Ligne allégée (deux lignes : visage et expéditeur, objet dessous) : mêmes courriers, rien d'autre dans la liste.
+func ligne_allegee() -> void:
+	await rafraichir()
+	var boutons := lignes()
+	check(not boutons.is_empty(), "Des lignes sont affichées")
+	check(app.root_content.find_children("InboxRowReply_*", "Button", true, false).is_empty(), "Plus de bouton de réponse dans la liste")
+	check(app.root_content.find_children("InboxTodoTag", "", true, false).is_empty(), "Plus d'étiquette dans la liste")
+	check(app.root_content.find_children("InboxService_*", "Button", true, false).filter(func(node: Button): return boutons.any(func(ligne: Button): return ligne.is_ancestor_of(node))).is_empty(), "Plus de pastille de famille dans une ligne")
+	for label: Label in app.root_content.find_children("*", "Label", true, false):
+		if label.name in ["InboxRowSender", "InboxRowSubject", "InboxRowHour"] and label.is_visible_in_tree():
+			check(label.get_theme_font_size("font_size") >= 12, "Texte de ligne ≥ 12 px (" + label.text + ")")
+			check(label.size.x + 1.0 >= label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x or label.name == "InboxRowSubject", "Expéditeur ou heure jamais coupé (" + label.text + ")")
+	check(boutons.any(func(node: Button): return node.find_child("InboxRowUrgence", true, false) != null), "Une décision porte son icône d'urgence")
+	await capture("ligne-plein")
+	var liste := app.root_content.find_child("InboxMessageScroll", true, false) as ScrollContainer
+	if liste != null:
+		liste.scroll_vertical = 100000
+		await capture("ligne-defile")
+	# Un clic sur une ligne d'urgence l'ouvre dans le panneau de droite, avec la réponse attendue.
+	await rafraichir()
+	var cible := lignes().filter(func(node: Button): return node.find_child("InboxRowUrgence", true, false) != null)
+	if not cible.is_empty():
+		var id := str((cible[0] as Button).get_meta("message_id"))
+		(cible[0] as Button).pressed.emit()
+		await settle(10)
+		check(ouvert_id() == id, "Un clic ouvre le courrier dans le panneau")
+		check(app.root_content.find_child("InboxReplyBand", true, false) != null, "La réponse attendue est dans le panneau de lecture")
 
 func capture(nom: String) -> void:
 	var dossier := OS.get_environment("CD_COURRIER_CAPTURE")

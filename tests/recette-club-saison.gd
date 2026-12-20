@@ -378,12 +378,12 @@ func jouer_saison() -> void:
 			immobile = 0
 			dernier_date = date
 		if immobile >= 2 and (etiquette_c != null and etiquette_c.text.begins_with("ACTION")):
-			var d2 := app.find_child("InboxRowDelegate", true, false) as BaseButton
+			var d2 := app.find_child("InboxClubMailDelegate", true, false) as BaseButton
 			if d2 != null and d2.is_visible_in_tree(): d2.pressed.emit()
 			await settle(6)
 			await moteur_libre()
 		if immobile >= 4:
-			var delegue := app.find_child("InboxRowDelegate", true, false) as BaseButton
+			var delegue := app.find_child("InboxClubMailDelegate", true, false) as BaseButton
 			print("IMMOBILE ", immobile, " ", date, " ", app.route, " delegue=", delegue != null, " nom=", app.continue_name())
 			if immobile == 4: note("haute", "flux", "Continuer", "bloqué le %s sur %s (bouton « %s », arrêt « %s »)" % [date, app.route, etiquette_c.text if etiquette_c != null else "?", app.continue_name()])
 			var candidats: Array[BaseButton] = []
