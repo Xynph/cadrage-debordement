@@ -328,6 +328,8 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
           CD_RETOUR_CLUB_DIR: ${{ runner.temp }}/retour-club
+          # Deux suites Godot à la fois (ci/ci-jobs.cjs GODOT_PARALLEL, décision de Léo du 21/12/2026) ; '1' rend la série d'avant.
+          CD_GODOT_PARALLEL: '2'
         run: |
           set -euo pipefail
           node ci/shard-tests.cjs "$SHARD" godot 10 > "$RUNNER_TEMP/godot-suites.txt"

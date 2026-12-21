@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
+const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, GODOT_MEMORY_DEFAULT_MB, GODOT_EXCLUSIVES, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
 // Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
@@ -243,6 +243,10 @@ const MEMORY = Object.freeze({
   suites: Object.freeze({ ...(PROFILE.memory?.suites || {}) })
 });
 const memoryOf = f => MEMORY.suites[f] ?? MEMORY.defaultMb;
+// Jobs Godot à plusieurs places (ci/run-godot-suites.sh, CD_GODOT_PARALLEL) : réservation mesurée, sinon le pic d'une suite
+// Godot (GODOT_MEMORY_DEFAULT_MB) ; les suites de GODOT_EXCLUSIVES tournent seules (simulateShard : cap = 1).
+const godotMemoryOf = f => MEMORY.suites[f] ?? GODOT_MEMORY_DEFAULT_MB;
+const isGodotExclusive = f => GODOT_EXCLUSIVES.includes(f);
 // Suite « exclusive » : longue (poids ≥ EXCLUSIVE_WEIGHT s) ou pilotant une machine virtuelle
 // node:vm à délai interne (finish_round…). Elle garde un cœur physique : tant qu'une suite
 // exclusive tourne, le runner n'en exécute pas plus de EXCLUSIVE_CAP au total.
@@ -318,6 +322,6 @@ if (require.main === module) {
   }
 }
 module.exports = {
-  allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, gardeSuites, parseGarde, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
+  allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, gardeSuites, parseGarde, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart, godotMemoryOf, isGodotExclusive,
   WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, GODOT_DEFAULT_WEIGHT, MAX_SHARDS
 };

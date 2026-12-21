@@ -8,9 +8,20 @@
 #     xvfb-run -a -s "-screen 0 1920x1080x24" bash ci/run-godot-suites.sh liste.txt
 # Sortie : une ligne PASS/ECHEC par suite, CD_CPU_PROFILE (poids des shards), et un
 # tableau Markdown dans $GITHUB_STEP_SUMMARY (ou sur la sortie standard hors CI).
+# Places (CD_GODOT_PARALLEL, défaut 1 = la série d'avant ; 2 dans les jobs « Godot i/10 », ci/ci-jobs.cjs GODOT_PARALLEL) :
+#   - les suites démarrent dans l'ordre de la liste (poids décroissant) ; une suite qui ne peut pas démarrer laisse passer
+#     la suivante ;
+#   - les suites de GODOT_EXCLUSIVES (ci/ci-jobs.cjs) tournent seules ;
+#   - budget mémoire : somme des réservations (ci/shard-tests.cjs godotMemoryOf) ≤ budget_mb de ci/suite-weights.json ;
+#   - à deux places et plus, chaque suite reçoit son propre XDG_DATA_HOME (dossier user:// de Godot : profil par défaut,
+#     préférences, journaux) et LP_NUM_THREADS=2 (fils de rendu llvmpipe) ;
+#   - journal de chaque suite affiché d'un bloc (::group::/::endgroup::, verrou flock) à sa fin ; résumé dans l'ordre de la liste.
+#   Les délais par suite sont les mêmes quel que soit le nombre de places.
 set -uo pipefail
 list="${1:?Usage : ci/run-godot-suites.sh <liste> [titre]}"
 title="${2:-Suites Godot}"
+parallel="${CD_GODOT_PARALLEL:-1}"
+[[ "$parallel" =~ ^[1-4]$ ]] || { echo "CD_GODOT_PARALLEL invalide : $parallel (1 à 4)" >&2; exit 2; }
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 # Mode Monde uniquement : les suites à ancien mode de carrière (CD_MODES_HERITES) ne tournent jamais.
@@ -32,12 +43,20 @@ export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require=$root/ci/godot-env
 node "$root/ci/godot-env.cjs" --check || exit 1
 source "$root/ci/suite-tmp.sh"
 work="$(mktemp -d)"
-suite_tmp=""
-# Nettoyage en toutes circonstances (fin normale, échec, SIGINT/SIGTERM) ; CD_KEEP_TMP=1 conserve les dossiers.
-cleanup() { cd_suite_tmp_drop "$suite_tmp"; [[ "${CD_KEEP_TMP:-0}" == 1 ]] || rm -rf "$work"; }
+mkdir -p "$work/logs" "$work/running" "$work/rows" "$work/status"
+# Nettoyage en toutes circonstances (fin normale, échec, SIGINT/SIGTERM) : les dossiers temporaires des suites sont sous
+# $work ; CD_KEEP_TMP=1 conserve les dossiers.
+cleanup() { [[ "${CD_KEEP_TMP:-0}" == 1 ]] || rm -rf "$work"; }
 trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
+# Interruption : les suites en cours (pid de leur « timeout », qui relaie le signal à node) sont arrêtées, puis le
+# lanceur sort (le trap EXIT nettoie).
+interrupted() {
+  local f
+  for f in "$work"/running/*.pid; do [[ -e "$f" ]] && kill -TERM "$(cat "$f")" 2>/dev/null; done
+  exit "$1"
+}
+trap 'interrupted 130' INT
+trap 'interrupted 143' TERM
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 # Motifs des sauts « faute de moteur » écrits par les suites (node:test TAP ou console).
 engine_skip='SDK Godot (requis|absent)|Godot SDK required|SKIP [^ ]+ : SDK absent|SDK et worker knowledge requis|Set CD_GODOT_EXECUTABLE|NON EXÉCUTÉ \(CD_GODOT'
@@ -184,11 +203,10 @@ node -e '
   for (const [suite, estimation] of Object.entries(GODOT_WEIGHTS_SECONDS))
     console.log(suite + "\t" + Math.ceil(profil[suite] ?? 0) + "\t" + estimation);
 ' "$root/ci/suite-weights.json" "$root/ci/shard-tests.cjs" > "$work/poids-godot.tsv" 2>/dev/null || : > "$work/poids-godot.tsv"
-failures=0; informative_failures=0; executed=0; other_skips=0
-: > "$work/results.md"
-for test in "${suites[@]}"; do
-  executed=$((executed+1))
-  echo "::group::$test"
+# Une suite, du lancement à l'affichage. Lancée dans un sous-shell (variables propres à la suite) ; ses comptes vont dans
+# $work/status/<rang> et sa ligne de résumé dans $work/rows/<rang> (résumé dans l'ordre de la liste).
+run_one() {
+  local idx="$1" test="$2" start limit poids poids_repartition log suite_tmp t0 t1 code verdict skips etat timer=()
   start=$SECONDS
   limit="${CD_GODOT_SUITE_LIMIT:-${suite_limits[$test]:-900}}s"
   IFS=$'\t' read -r poids poids_repartition < <(awk -F'\t' -v f="$test" '$1==f{print $2 "\t" $3; exit}' "$work/poids-godot.tsv")
@@ -197,47 +215,136 @@ for test in "${suites[@]}"; do
   if [[ -z "${CD_GODOT_SUITE_LIMIT:-}" ]]; then
     (( ${poids:-0} * 2 > ${limit%s} )) && limit="$(( poids * 2 ))s"
   fi
-  log="$work/$(basename "$test").log"
+  log="$work/logs/$(basename "$test").log"
   suite_tmp="$(cd_suite_tmp_new "$work")"
   export TMPDIR="$suite_tmp"
+  if (( parallel > 1 )); then
+    # Deux suites à la fois : dossier user:// de Godot propre à chacune (profil par défaut, préférences, journaux), rendu
+    # llvmpipe borné à deux fils. Une suite qui pose son propre XDG_DATA_HOME garde le sien.
+    export XDG_DATA_HOME="$suite_tmp/xdg-data"
+    mkdir -p "$XDG_DATA_HOME"
+    export LP_NUM_THREADS="${LP_NUM_THREADS:-2}"
+  fi
   cd_feuille_harnais "$test"
   t0="$(date +%s%N)"
-  if [[ -x /usr/bin/time ]]; then
-    timeout --signal=TERM --kill-after=10s "$limit" /usr/bin/time -f "CD_CPU_PROFILE suite=$test user_s=%U system_s=%S wall_s=%e cpu_pct=%P max_rss_kb=%M" \
-      node "$test" > "$log" 2>&1
-    code=$?
-  else
-    timeout --signal=TERM --kill-after=10s "$limit" node "$test" > "$log" 2>&1
-    code=$?
+  [[ -x /usr/bin/time ]] && timer=(/usr/bin/time -f "CD_CPU_PROFILE suite=$test user_s=%U system_s=%S wall_s=%e cpu_pct=%P max_rss_kb=%M")
+  timeout --signal=TERM --kill-after=10s "$limit" "${timer[@]}" node "$test" > "$log" 2>&1 &
+  echo $! > "$work/running/$idx.pid"
+  wait $!
+  code=$?
+  rm -f "$work/running/$idx.pid"
+  if [[ ${#timer[@]} -eq 0 ]]; then
     t1="$(date +%s%N)"
     printf 'CD_CPU_PROFILE suite=%s wall_s=%d.%02d\n' "$test" $(( (t1-t0)/1000000000 )) $(( (t1-t0)/10000000%100 )) >> "$log"
   fi
-  cd_suite_tmp_drop "$suite_tmp"; suite_tmp=""
-  cat "$log"
+  cd_suite_tmp_drop "$suite_tmp"
   verdict=OK
   if [[ $code -ne 0 ]]; then
     verdict="ECHEC ($code)"
   elif grep -Eq "$engine_skip" "$log"; then
     verdict='ECHEC (saut faute de moteur)'
-    grep -E "$engine_skip" "$log" | head -3
   fi
   skips="$(grep -Ec '^ *ok [0-9]+ .*# SKIP' "$log" || true)"
-  [[ "$skips" -gt 0 && "$verdict" == OK ]] && other_skips=$((other_skips+skips))
-  if [[ "$verdict" == OK ]]; then
-    echo "PASS $test ($((SECONDS-start)) s)"
-  elif [[ " ${informative_suites[*]} " == *" $test "* ]]; then
-    informative_failures=$((informative_failures+1))
-    verdict="$verdict, informatif"
-    echo "::warning file=$test::Godot : $verdict, durée $((SECONDS-start)) s, limite $limit (suite informative, non bloquante)"
+  {
+    flock 9
+    echo "::group::$test"
+    cat "$log"
+    [[ "$verdict" == 'ECHEC (saut faute de moteur)' ]] && grep -E "$engine_skip" "$log" | head -3
+    if [[ "$verdict" == OK ]]; then
+      etat=ok
+      echo "PASS $test ($((SECONDS-start)) s)"
+    elif [[ " ${informative_suites[*]} " == *" $test "* ]]; then
+      etat=informatif
+      verdict="$verdict, informatif"
+      echo "::warning file=$test::Godot : $verdict, durée $((SECONDS-start)) s, limite $limit (suite informative, non bloquante)"
+    else
+      etat=echec
+      echo "::error file=$test::Godot : $verdict, durée $((SECONDS-start)) s, limite $limit"
+    fi
+    echo "::endgroup::"
+  } 9> "$work/print.lock"
+  [[ "$etat" == ok && "$skips" -gt 0 ]] || skips=0
+  echo "| $test | $verdict | $((SECONDS-start)) s | ${poids_repartition:-$poids_defaut} |" > "$work/rows/$idx"
+  echo "$etat $skips" > "$work/status/$idx"
+  rm -f "$log"
+}
+
+# Réservation mémoire (Mo) et exclusivité (1/0) par suite, dans l'ordre de la liste ; en série, rien à réserver.
+mems=(); excl=()
+mem_budget=0
+if (( parallel > 1 )); then
+  mapfile -t plan < <(node -e '
+    const { godotMemoryOf, isGodotExclusive } = require(process.argv[1] + "/ci/shard-tests.cjs");
+    for (const f of process.argv.slice(2)) console.log(godotMemoryOf(f) + " " + (isGodotExclusive(f) ? 1 : 0));
+  ' "$root" "${suites[@]}")
+  for line in "${plan[@]}"; do mems+=("${line% *}"); excl+=("${line#* }"); done
+  mem_budget="$(node -p 'require(process.argv[1]).memory?.budget_mb || 12288' "$root/ci/suite-weights.json")"
+  [[ "$mem_budget" =~ ^[1-9][0-9]*$ && "${#mems[@]}" -eq "${#suites[@]}" ]] ||
+    { echo "Budget mémoire ou réservations Godot invalides" >&2; exit 2; }
+else
+  for i in "${!suites[@]}"; do mems+=(0); excl+=(0); done
+fi
+
+# Ordonnanceur : au plus $parallel suites ; une exclusive tourne seule ; somme des réservations ≤ $mem_budget (une suite
+# plus grosse que le budget tourne seule). En série (1 place), les suites passent une à une dans l'ordre de la liste.
+declare -A pid_mem=() pid_excl=()
+declare -a pending=("${!suites[@]}")
+used=0
+while (( ${#pending[@]} > 0 || ${#pid_mem[@]} > 0 )); do
+  while (( ${#pending[@]} > 0 && ${#pid_mem[@]} < parallel )); do
+    pick=-1
+    running_excl=0
+    for p in "${!pid_excl[@]}"; do (( pid_excl[$p] )) && running_excl=1; done
+    for k in "${!pending[@]}"; do
+      i="${pending[$k]}"
+      if (( (excl[i] || running_excl) && ${#pid_mem[@]} > 0 )); then continue; fi
+      if (( used + mems[i] <= mem_budget || ${#pid_mem[@]} == 0 )); then pick=$k; break; fi
+    done
+    (( pick >= 0 )) || break
+    i="${pending[$pick]}"
+    unset 'pending[pick]'
+    pending=("${pending[@]}")
+    run_one "$i" "${suites[$i]}" &
+    pid_mem[$!]="${mems[$i]}"
+    pid_excl[$!]="${excl[$i]}"
+    used=$(( used + mems[i] ))
+  done
+  (( ${#pid_mem[@]} > 0 )) || break
+  done_pid=''
+  wait -n -p done_pid "${!pid_mem[@]}" || true
+  if [[ -n "$done_pid" && -n "${pid_mem[$done_pid]:-}" ]]; then
+    used=$(( used - pid_mem[$done_pid] ))
+    unset "pid_mem[$done_pid]" "pid_excl[$done_pid]"
   else
-    failures=$((failures+1))
-    echo "::error file=$test::Godot : $verdict, durée $((SECONDS-start)) s, limite $limit"
+    # Sécurité : retirer toute suite déjà terminée.
+    for p in "${!pid_mem[@]}"; do
+      kill -0 "$p" 2>/dev/null || { used=$(( used - pid_mem[$p] )); unset "pid_mem[$p]" "pid_excl[$p]"; }
+    done
   fi
-  echo "| $test | $verdict | $((SECONDS-start)) s | ${poids_repartition:-$poids_defaut} |" >> "$work/results.md"
-  echo "::endgroup::"
 done
+
+failures=0; informative_failures=0; executed="${#suites[@]}"; other_skips=0
+: > "$work/results.md"
+for i in "${!suites[@]}"; do
+  if [[ -s "$work/status/$i" && -s "$work/rows/$i" ]]; then
+    read -r etat skips < "$work/status/$i"
+    cat "$work/rows/$i" >> "$work/results.md"
+    case "$etat" in
+      ok) other_skips=$((other_skips+skips)) ;;
+      informatif) informative_failures=$((informative_failures+1)) ;;
+      *) failures=$((failures+1)) ;;
+    esac
+  else
+    # Suite sans verdict (lanceur interrompu ou en panne) : jamais comptée verte.
+    failures=$((failures+1))
+    echo "::error file=${suites[$i]}::Godot : aucun verdict (suite interrompue ou lanceur en panne)"
+    echo "| ${suites[$i]} | ECHEC (aucun verdict) | — | — |" >> "$work/results.md"
+  fi
+done
+places=""
+(( parallel > 1 )) && places=" ($parallel en parallèle, exclusives seules, mémoire réservée ≤ $mem_budget Mo)"
 {
-  echo "### $title : $executed suites, $failures échec(s), $informative_failures échec(s) informatif(s)"
+  echo "### $title : $executed suites, $failures échec(s), $informative_failures échec(s) informatif(s)$places"
   echo "| Suite | Résultat | Durée | Poids planifié (s) |"
   echo "| --- | --- | --- | --- |"
   cat "$work/results.md"

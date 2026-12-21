@@ -41,6 +41,24 @@ const SUITES_DOUBLES = Object.freeze(['tests/budget-rechargement-2026.cjs', 'tes
 // 09/12/2026 (soir) : étape à 90 min, job à 100 : sur le run 48343165638 quatre jobs sur dix durent 71 à 76 min (poids inégaux) et deux
 // ont été coupés à 75 min. Filet de sécurité seulement : les budgets par suite (ci/run-godot-suites.sh) restent la vraie protection.
 const GODOT_SHARD_COUNT = 10;
+// 21/12/2026 (décision de Léo) : deux suites Godot à la fois dans chaque job « Godot i/10 » (ci/run-godot-suites.sh, variable
+// CD_GODOT_PARALLEL posée par tests.yml ; 1 = la série d'avant, exactement). Une suite Godot utilise ~112 % de CPU (médiane) et
+// 2 à 3,3 Go au pire : deux tiennent sur les 2 cœurs physiques et 16 Go d'un runner. Pire lot simulé 69 -> 39 min
+// (tests/ci-godot-parallele.cjs). Aucune limite relevée : délais par suite, de l'étape et du job inchangés. La garde
+// (godot-garde.yml) reste en série.
+const GODOT_PARALLEL = 2;
+// Réservation mémoire d'une suite Godot sans mesure (Mo) : pic de 2 à 3,3 Go relevé sur les runners, arrondi au-dessus.
+const GODOT_MEMORY_DEFAULT_MB = 3500;
+// Suites Godot qui tournent SEULES même à deux places (jamais à côté d'une autre suite) :
+//  - godot-engine : deux workers jumeaux et des exports de ~20 Mo, pic mémoire mesuré 6,6 Go (ci/suite-weights.json),
+//    limite à 1,7 fois son poids seulement ;
+//  - mesure-vitesse-jeu : mesure de la vitesse de la machine (coûts de référence de la jauge) ; une voisine fausserait la mesure.
+// Ressources partagées entre deux suites (relevé du 21/12/2026) : TMPDIR propre à chaque suite (déjà) ; dossier user:// de Godot
+// (profil par défaut quand CD_GODOT_DATA_DIR est absent, préférences, journaux) rendu propre à chaque suite par XDG_DATA_HOME
+// dès deux places ; aucun port réseau ouvert par les suites ; aucune écriture dans native/godot ni ailleurs dans le dépôt (les
+// imports se font sur des copies) ; un seul serveur X (xvfb-run -a) partagé, sans capture d'écran de la racine (rendus lus dans
+// le viewport) ; HOME et XDG_CACHE_HOME (archive Godot, cache Mesa) inchangés.
+const GODOT_EXCLUSIVES = Object.freeze(['tests/godot-engine.cjs', 'tests/mesure-vitesse-jeu.cjs']);
 // Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
 // 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part
 // « Garde Godot » (godot-garde.yml, accord de Léo via le directeur, 02/12/2026 : ne pas attendre derrière le JS). Les push de
@@ -94,6 +112,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_PARALLEL, GODOT_MEMORY_DEFAULT_MB, GODOT_EXCLUSIVES, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };
