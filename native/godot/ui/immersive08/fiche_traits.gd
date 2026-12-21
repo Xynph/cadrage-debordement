@@ -32,6 +32,8 @@ static func donnees(app: Control, id: String) -> Dictionary:
 ## Bande sur toute la largeur, en bas ; `extra` : de combien la page s'allonge.
 const BANDE := 130.0
 const EXTRA := 60.0
+## Petite fenêtre : écart ajouté au-dessus de la bande pour qu'elle reste hors de l'écran tant qu'on ne défile pas.
+const ECART_PETIT_ECRAN := 150.0
 
 ## Pose le bloc dans `zone` ; `ouvrir.call(id_coequipier)` ouvre la fiche du lien.
 static func construire(parent: Control, zone: Rect2, ligne: Dictionary, ouvrir: Callable) -> Panel:

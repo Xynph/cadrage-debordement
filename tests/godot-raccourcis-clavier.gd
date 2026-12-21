@@ -323,7 +323,7 @@ func run() -> void:
 		# Chaque onglet est une zone défilante (la rangée d'onglets reste fixe) : le rappel est dans sa colonne.
 		check(onglets.get_tab_control(3).is_ancestor_of(rappel), "Paramètres : le rappel est dans le dernier onglet")
 		check(onglets.find_children("PreferencesShortcuts", "", true, false).size() == 1, "Paramètres : un seul onglet de raccourcis")
-		check(onglets.get_tab_control(1).find_child("PreferencesMatchSounds", true, false) != null and onglets.get_tab_control(1).find_child("PreferencesMusic*", true, false) == null, "Paramètres : onglet Son sans musique")
+		check(onglets.get_tab_control(1).find_child("PreferencesMatchSounds", true, false) != null and onglets.get_tab_control(1).find_child("PreferencesMusicVolume", true, false) != null and onglets.get_tab_control(1).find_child("PreferencesMusicOn", true, false) != null, "Paramètres : onglet Son avec le volume et la case de la musique (rétablie, #1939)")
 	app._clear_dialogs()
 	await settle(2)
 	check(app.get_signal_connection_list("child_entered_tree").filter(func(c: Dictionary): return c.callable.get_object() == gestionnaire).is_empty(), "Plus d'injection externe des paramètres")
