@@ -19,6 +19,9 @@ const { median, MARGIN } = require('./suite-weights.cjs');
 const FILE = path.join(__dirname, 'suite-weights-planification.json');
 const MIN_S = 2;
 const PROFILE_LINE = /CD_CPU_PROFILE suite=(tests\/[A-Za-z0-9._-]+\.cjs) .*\bwall_s=([0-9]+(?:\.[0-9]+)?)/;
+// Mesure prise à plusieurs suites par machine (ci/run-godot-suites.sh à deux places : « places=N », N > 1) : durée gonflée
+// par la voisine, écartée comme dans ci/suite-weights.cjs.
+const MULTI_PLACES = /\bplaces=(?:[2-9]|[1-9][0-9]+)\b/;
 const PASS_LINE = /\bPASS (tests\/[A-Za-z0-9._-]+\.cjs) \(/;
 
 // { js: { suite: { run: wall } }, godot: {...} }, runs: { js: [...], godot: [...] }
@@ -31,6 +34,7 @@ function parseDir(dir) {
     const walls = {}, passed = new Set();
     for (const line of fs.readFileSync(path.join(dir, name), 'utf8').split('\n')) {
       if (line.includes('/usr/bin/time')) continue; // ligne de commande, pas une mesure
+      if (MULTI_PLACES.test(line)) continue;
       const p = PROFILE_LINE.exec(line);
       if (p) walls[p[1]] = Number(p[2]);
       const ok = PASS_LINE.exec(line);

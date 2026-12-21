@@ -73,11 +73,14 @@ const godot = shard.godotTestFiles(files);
       ligne('tests/rouge.cjs', 900), '##[error]Échec', ligne('tests/b.cjs', 0.5), 'PASS tests/b.cjs (1 s)'].join('\n'));
     fs.writeFileSync(path.join(dir, 'js-2-11.log'), [ligne('tests/a.cjs', 120), 'PASS tests/a.cjs (120 s)'].join('\n'));
     fs.writeFileSync(path.join(dir, 'godot-1-12.log'), [ligne('tests/godot-x.cjs', 40), 'PASS tests/godot-x.cjs (40 s)',
-      ligne('tests/godot-garde.cjs', 40), 'PASS tests/godot-garde.cjs (40 s)'].join('\n'));
+      ligne('tests/godot-garde.cjs', 40), 'PASS tests/godot-garde.cjs (40 s)',
+      ligne('tests/godot-x.cjs', 900).replace(' user_s=', ' places=2 user_s='), 'PASS tests/godot-x.cjs (900 s)'].join('\n'));
+    fs.writeFileSync(path.join(dir, 'godot-2-13.log'), [ligne('tests/godot-y.cjs', 500).replace(' user_s=', ' places=2 user_s='), 'PASS tests/godot-y.cjs (500 s)'].join('\n'));
     fs.writeFileSync(path.join(dir, 'autre.log'), ligne('tests/a.cjs', 9999) + '\nPASS tests/a.cjs (9999 s)');
     const parsed = parseDir(dir);
     assert.deepEqual(parsed.samples.js, { 'tests/a.cjs': { 1: 100, 2: 120 }, 'tests/b.cjs': { 1: 0.5 } }, 'suite rouge ou fichier hors format mesurés');
     assert.deepEqual(parsed.runs, { js: ['1', '2'], godot: ['1'] });
+    assert.deepEqual(parsed.samples.godot, { 'tests/godot-garde.cjs': { 1: 40 }, 'tests/godot-x.cjs': { 1: 40 } }, 'mesure à deux places (places=2) relue');
     assert.equal(weightOf([100, 120]), 126); // 110 × 1,15 = 126,49…
     assert.equal(weightOf([0.5]), MIN_S);
     const data = { weights: { 'tests/a.cjs': 50, 'tests/disparue.cjs': 7 }, runs: [0], godot: { weights: {}, runs: [] } };
