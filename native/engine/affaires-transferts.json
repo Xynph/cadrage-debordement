@@ -4,6 +4,12 @@
   "gardeAffaires": 60,
   "gardeEchanges": 30,
   "recrue": { "plancherActuel": 1.05 },
+  "libre": {
+    "_doc": "Prime de signature d'un joueur libre (piste A, 21/12/2026) : au moins partValeur de sa valeur sous contrat (transferValue), part pleine à partir de notePleine, nulle jusqu'à noteDebut, progressive entre les deux ; arrondie au millier. Vaut aussi pour la prime d'un pré-contrat (valeur d'un contrat qui s'achève). Avant : deux semaines de salaire.",
+    "partValeur": 0.15,
+    "noteDebut": 65,
+    "notePleine": 75
+  },
   "vedette": { "ecart": 5 },
   "etapes": {
     "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },

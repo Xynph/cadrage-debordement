@@ -500,7 +500,7 @@ function contractWageThreshold(p,years,asking,rate){
  return Math.ceil(asking*(.86+(seedHash(p.id)%8)/100)*age*(1+rate)/100)*100;
 }
 function reservationWage(p,kind,years){return contractWageThreshold(p,years,askingWage(p,kind),satisfactionWageRate(p,kind))}
-function contractFee(p,kind){return kind==='renew'?Math.round(p.salary*2/1000)*1000:p.price}
+function contractFee(p,kind){return kind==='renew'?Math.round(p.salary*2/1000)*1000:kind==='recruit'&&typeof primeValeurPlancher==='function'&&Number.isFinite(p.price)?Math.max(p.price,primeValeurPlancher(p)):p.price}
 function ledgerEntry(title,amount){club().cash+=amount;S.ledger.unshift({title,amount});S.ledger=S.ledger.slice(0,100)}
 function transferEvent(text){S.economy.transfers.unshift({season:S.season,round:S.round,text});S.economy.transfers=S.economy.transfers.slice(0,80);news(text)}
 function openContract(id,kind='recruit'){if(economyLocked())return;let p=talkPlayer(id,kind);if(!p)return;let key=talkKey(id,kind),t=S.economy.talks[key];const min=kind==='renew'?Math.max(1,p.contractEnd-contractBase()+2):1;if(min>Math.min(3,careerContractYears(p))){toast('Pas de nouveau contrat possible avant la retraite prévue, ou contrat déjà suffisamment long.');return}
