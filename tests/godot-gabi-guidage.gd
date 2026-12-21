@@ -207,6 +207,8 @@ func run() -> void:
 	check(ouvrir != null, "Bouton « Gabi » des premiers pas au Bureau")
 	# « Gabl » à 1280 : le hinting effaçait le point du i selon la position du texte.
 	var police: Font = ouvrir.get_theme_font("font") if ouvrir != null else null
+	# Les chiffres tabulaires (#1958) habillent la police d'une FontVariation : le hinting se lit sur la police de base.
+	if police is FontVariation: police = (police as FontVariation).base_font
 	check(police is FontFile and (police as FontFile).hinting == TextServer.HINTING_NONE, "« Gabi » : police sans hinting (point du i gardé)")
 	if ouvrir != null:
 		ouvrir.pressed.emit(); await settle()

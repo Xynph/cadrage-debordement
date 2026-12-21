@@ -17,7 +17,9 @@ const racine = path.resolve(__dirname, '..');
 test('Fenêtre Équipe : pilier n°3 en carton jaune gardé à son poste avec la pastille Carton', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-equipe-carton-'));
   try {
-    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
+    // Graine fixe : le déroulé par défaut dépend de l'état de l'effectif (blessures longues, #1949) ; avec certains effectifs, la carte du
+    // pilier déclenche l'incident « première ligne » (un remplaçant prend son poste), ce qui n'est pas le cas visé ici.
+    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true, seed: 7 });
     let carton, sauvegarde;
     try {
       let m = M.jusquAuMatch(jeu, M.creer(jeu, 102));
