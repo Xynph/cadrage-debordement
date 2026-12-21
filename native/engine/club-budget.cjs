@@ -1797,6 +1797,22 @@ aiRosterFitWage=function(c,p,urgent=false){
  return ok;
 };
 const budgetValeur=p=>{if(budgetActif()&&p&&typeof p.id==='string'&&Number.isFinite(p.rating)){p.salary=nativeStartingSalaries.marche(p);p.price=Math.max(0,Math.round(p.salary*2/1000)*1000);}return p;};
+// Prime de signature d'un joueur libre (piste A, 21/12/2026, marque primeLibreValeur) : au moins une part de sa valeur sous
+// contrat (affaires-transferts.json, libre : 15 % dès la note 75, progressive depuis 65), au lieu de deux semaines de salaire
+// seulement (un titulaire noté 78 signait pour 6 000 à 13 000 € alors qu'il vaut environ 360 000 € sous contrat). Le club joué
+// seul la paie (kind « recruit » : joueurs libres) ; ligne de journal sans la marque : règle d'avant.
+// Même plancher pour la prime d'un pré-contrat (calendrier-mutations.cjs) : la valeur d'un contrat qui s'achève (transferValue × 0,65).
+function primeValeurPlancher(p){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre:null;
+ if(!r||globalThis.nativeAncienPrimeLibreValeur===true||!p?.dev||!Number.isFinite(p.rating))return 0;
+ const part=r.partValeur*Math.max(0,Math.min(1,(p.rating-r.noteDebut)/Math.max(1,r.notePleine-r.noteDebut)));
+ return part>0?Math.round(part*transferValue(p)/1000)*1000:0;
+}
+const contractFeePrimeLibreV1=contractFee;
+contractFee=function(p,kind){
+ const fee=contractFeePrimeLibreV1.apply(this,arguments);
+ return kind==='recruit'&&Number.isFinite(fee)?Math.max(fee,primeValeurPlancher(p)):fee;
+};
 aiRosterSmallClubPlayer=function(slot,index){return budgetValeur(aiRosterSmallClubPlayerV1(slot,index));};
 aiRosterPoolEntry=function(p,origin,clubId=null){if(budgetActif()&&origin!=='released')budgetValeur(p);return aiRosterPoolEntryV1(p,origin,clubId);};
 // Un joueur libéré d'un club à échelle réduite (Division fédérale française, Japon…) arrive sur le marché libre avec son salaire de club,
