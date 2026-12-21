@@ -160,14 +160,14 @@ try {
   // Autre job seul rouge, ou aucun échec : rien.
   assert.doesNotMatch(run('Validation CI\n', 2), /run rerun|issues\/591/);
   assert.doesNotMatch(run('', 2), /run rerun|issues\/591/);
-  // Le chemin horaire (schedule) ne change pas : première tentative rouge, relance unique des jobs en échec.
+  // Le chemin de nuit (schedule) ne change pas : première tentative rouge, relance unique des jobs en échec.
   calls = run('Suites 3/10\n', 1, 'schedule');
   assert.match(calls, /run rerun 42 --repo owner\/repo --failed/);
   assert.doesNotMatch(calls, /issues\/591|pulls/);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
-// Le workflow d'alerte suit « Tests JavaScript » (horaire) et « Garde Godot » (push), et transmet l'événement au script ;
+// Le workflow d'alerte suit « Tests JavaScript » (batterie de nuit) et « Garde Godot » (push), et transmet l'événement au script ;
 // le retour arrière reste réservé au schedule. Accord de Léo via le directeur, 02/12/2026.
 const lire = nom => fs.readFileSync(path.join(root, '.github', 'workflows', nom), 'utf8').replace(/\r\n/g, '\n');
 const alerte = lire('main-rouge.yml');
@@ -178,10 +178,10 @@ assert.equal(nomDe(tests), 'Tests JavaScript');
 assert.equal(nomDe(garde), 'Garde Godot');
 assert.ok(alerte.includes('  workflow_run:\n    workflows: ["' + nomDe(tests) + '", "' + nomDe(garde) + '"]\n    types: [completed]\n    branches: [main]\n'));
 assert.match(alerte, /EVENT: \$\{\{ github\.event\.workflow_run\.event \}\}/);
-// Condition exacte du job : seuls l'horaire rouge de la batterie et le push rouge de la garde passent (un push de
+// Condition exacte du job : seule la batterie de nuit rouge et le push rouge de la garde passent (un push de
 // « Tests JavaScript » ne déclenche plus rien).
 const run_ = champ => 'github.event.workflow_run.' + champ;
-// La batterie horaire ne déclenche que sur « failure ». La garde n'a pas de « Validation CI » : un job coupé au délai ou
+// La batterie de nuit ne déclenche que sur « failure ». La garde n'a pas de « Validation CI » : un job coupé au délai ou
 // un runner perdu laisse le run « cancelled », il doit donc déclencher aussi (un run en attente annulé a 0 job : le
 // script ne fait rien).
 assert.ok(alerte.includes('\n    if: ${{ (' + run_('name') + " == '" + nomDe(tests) + "' && " + run_('event') + " == 'schedule' && " + run_('conclusion') +

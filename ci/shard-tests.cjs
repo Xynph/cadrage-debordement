@@ -129,7 +129,7 @@ function shardCount(value) {
 }
 // Glouton LPT : suites triées par poids décroissant, chacune au shard le moins chargé
 // (égalité : le moins de suites, puis le plus petit indice). Moins de suites que de
-// shards : les derniers shards restent vides (couvertures ciblées web/native-art).
+// shards : les derniers shards restent vides (couvertures ciblées web/native-art/godot-ui).
 function planShards(files, weights = WEIGHTS_SECONDS, count = SHARD_COUNT, fallback = DEFAULT_WEIGHT, initial = []) {
   count = shardCount(count);
   if (!Array.isArray(files) || files.length === 0) throw Error('Liste des suites absente');
@@ -231,7 +231,9 @@ function suitesForShard(shard, coverage = 'full', count, files = allTestFiles())
   count = shardCount(count ?? (garde ? GODOT_GARDE_COUNT : godot ? GODOT_SHARD_COUNT : SHARD_COUNT));
   shard = shardCount(shard);
   if (shard > count) throw Error('Shard ' + shard + ' hors de 1..' + count);
-  let suites = garde ? gardeSuites('elargie', files) : godot ? godotTestFiles(files) : require('./test-coverage.cjs').suitesForCoverage(coverage, files);
+  // Couverture godot-ui : les suites modifiées (CD_RAPIDE_TESTS, posé dans tous les modes) font partie de la sélection.
+  const modifiees = String(process.env.CD_RAPIDE_TESTS || '').split(/\s+/).filter(Boolean);
+  let suites = garde ? gardeSuites('elargie', files) : godot ? godotTestFiles(files) : require('./test-coverage.cjs').suitesForCoverage(coverage, files, { modifiees });
   const rapide = garde ? null : rapideOptions();
   if (rapide) {
     // PR prête : la liste minimale de la garde s'ajoute aux suites courtes et modifiées (accord de Léo, 01/12/2026).
@@ -307,7 +309,7 @@ function simulateShard(files, duration, parallel, { memory = memoryOf, budget = 
   return { wall: now, peakMb: peak, slowestExclusive };
 }
 
-const USAGE = 'Usage : node ci/shard-tests.cjs <shard> [full|web|native-art|godot|godot-garde] [nombre-de-shards]\n' +
+const USAGE = 'Usage : node ci/shard-tests.cjs <shard> [full|web|native-art|godot-ui|godot|godot-garde] [nombre-de-shards]\n' +
   '  shard : 1..N ; N par défaut ' + SHARD_COUNT + ' (godot : ' + GODOT_SHARD_COUNT + ', godot-garde : ' + GODOT_GARDE_COUNT + '), au plus ' + MAX_SHARDS + '.';
 if (require.main === module) {
   const [, , shard, coverage = 'full', count] = process.argv;

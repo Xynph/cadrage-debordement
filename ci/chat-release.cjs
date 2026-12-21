@@ -19,7 +19,7 @@ function validateEvent(e,env){
  return {pr:Number(m[2]),expected:m[3],mode:m[1],commentId:e.comment.id,
    ...(repair?{repairMain:repair[4],failedRun:Number(repair[5])}:{})};
 }
-// Preuve de batterie complète sur main : créneau horaire ou workflow_dispatch, jamais un push. Depuis le 20/12/2026
+// Preuve de batterie complète sur main : créneau de nuit ou workflow_dispatch, jamais un push. Depuis le 20/12/2026
 // (décision de Léo), le run push d'une fusion tourne en mode rapide (suites courtes et modifiées seulement) : vert, il
 // ne prouve pas la batterie complète.
 const PREUVE_COMPLETE=Object.freeze(['schedule','workflow_dispatch']);

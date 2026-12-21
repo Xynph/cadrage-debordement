@@ -52,7 +52,7 @@ const GODOT_SHARD_COUNT = 10;
 const GODOT_GARDE_COUNT = 3;
 // Mode rapide (PR prête sans étiquette `batterie-complete`, 19/11/2026) : suites dont le poids ne dépasse pas
 // RAPIDE_MAX_S, plus les suites modifiées par la PR quel que soit leur poids. La batterie complète tourne
-// chaque heure sur main (schedule).
+// chaque nuit sur main (schedule ; chaque heure jusqu'au 21/12/2026, décision de Léo).
 const RAPIDE_MAX_S = 60;
 // Côté Godot (suites en série, démarrage du moteur compris) : 20 s ; une suite Godot sans mesure (30 s par défaut) en est exclue.
 const RAPIDE_GODOT_MAX_S = 20;
@@ -72,7 +72,7 @@ const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_SHARD_COUNT;
 // tests.yml de #1451, que les outils de livraison relisent encore.
 const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
 
-// « Contrôle du run push » (#1938, créneau horaire) : sauté dans les runs de PR, de push, de workflow_dispatch et dans
+// « Contrôle du run push » (#1938, créneau de nuit) : sauté dans les runs de PR, de push, de workflow_dispatch et dans
 // les créneaux qui refont la batterie, mais listé quand même par GitHub ; « Validation CI » dépend de lui et porte son
 // verdict. Sans cette exception, aucun run ne passait plus la liste exacte des gates (constaté le 20/12/2026).
 const CONTROLE_PUSH_JOB = 'Contrôle du run push';

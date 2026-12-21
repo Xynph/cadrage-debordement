@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Créneau horaire (schedule) de tests.yml : que reste-t-il à lancer sur ce commit de main ? (20/12/2026)
+# Créneau de nuit (schedule, une fois par nuit depuis le 21/12/2026, décision de Léo ; horaire avant) de tests.yml : que reste-t-il à lancer sur ce commit de main ? (20/12/2026)
 # Depuis le 20/12/2026 (décision de Léo), le run `push` de chaque fusion tourne en mode rapide (suites courtes et
 # modifiées) : il ne couvre plus la batterie JS, et le créneau la refait en entier. Seul un run workflow_dispatch
 # (batterie complète, jamais en mode rapide) du même commit peut encore l'en dispenser.
@@ -13,7 +13,7 @@ set -uo pipefail
 sortie="${GITHUB_OUTPUT:-/dev/stdout}"
 vert=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=schedule&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""' 2>/dev/null || echo "")
 if [[ -n "$vert" && "$vert" == "$GITHUB_SHA" ]]; then
-  echo "deja_vert=true" >> "$sortie"; echo "main $GITHUB_SHA déjà vert (créneau horaire) : rien à relancer"; exit 0
+  echo "deja_vert=true" >> "$sortie"; echo "main $GITHUB_SHA déjà vert (créneau de nuit) : rien à relancer"; exit 0
 fi
 # id, événement, état, conclusion : runs workflow_dispatch du même commit (ni le créneau, ni le push en mode rapide).
 lignes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=main&head_sha=$GITHUB_SHA&per_page=50" \

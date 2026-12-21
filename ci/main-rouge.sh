@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Batterie horaire rouge sur main (voir .github/workflows/main-rouge.yml).
+# Batterie complète (une fois par nuit depuis le 21/12/2026, chaque heure avant) rouge sur main (voir .github/workflows/main-rouge.yml).
 # Variables : GH_TOKEN, GITHUB_REPOSITORY, RUN_ID, ATTEMPT, SHA, EVENT (schedule par défaut, ou push), ESSAI (true = rien n'est écrit).
 set -uo pipefail
 REPO="${GITHUB_REPOSITORY:?}"
@@ -47,9 +47,9 @@ if (( ATTEMPT < 2 )); then
   exit 0
 fi
 
-# Main avancé depuis : la batterie horaire suivante tranchera (évite un retour arrière sur un état dépassé).
+# Main avancé depuis : la batterie de la nuit suivante (ou un workflow_dispatch) tranchera (évite un retour arrière sur un état dépassé).
 tete=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
-# Dernière batterie horaire verte sur main : point de départ des suspects.
+# Dernière batterie de nuit verte sur main : point de départ des suspects.
 vert=$(gh api "repos/$REPO/actions/workflows/tests.yml/runs?event=schedule&branch=main&status=success&per_page=1" \
   --jq '.workflow_runs[0].head_sha // ""')
 noms=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=50" --jq '[.jobs[] | select(.conclusion=="failure") | .name] | join(", ")')
@@ -64,8 +64,8 @@ if [[ -n "$vert" ]]; then
     | grep -oE '\(#[0-9]+\)$' | tr -d '()#' | sort -un)
 fi
 liste=$(printf '#%s, ' "${prs[@]}"); liste="${liste%, }"
-texte="MAIN ROUGE après relance ($cause) : batterie horaire $RUN_URL sur \`${SHA:0:8}\` (jobs : ${noms:-?}).
-PR fusionnées depuis la dernière batterie horaire verte (\`${vert:0:8}\`) : ${liste:-inconnues}.
+texte="MAIN ROUGE après relance ($cause) : batterie de nuit $RUN_URL sur \`${SHA:0:8}\` (jobs : ${noms:-?}).
+PR fusionnées depuis la dernière batterie de nuit verte (\`${vert:0:8}\`) : ${liste:-inconnues}.
 Règle : corriger main avant toute autre fusion."
 
 revert=""
@@ -78,8 +78,8 @@ if (( ${#prs[@]} == 1 )) && [[ "$tete" == "$SHA" ]]; then
     branche="revert/pr-$n-${SHA:0:8}"
     git checkout -q -B "$branche" "$SHA"
     if git revert --no-edit "$commit" >/dev/null 2>&1 && git push -q -f origin "$branche"; then
-      revert=$(gh api "repos/$REPO/pulls" -f title="Retour arrière de #$n (batterie horaire rouge)" -f head="$branche" -f base=main \
-        -f body="Batterie horaire rouge après relance ($cause) : $RUN_URL. Seule PR fusionnée depuis la dernière batterie horaire verte : #$n. Retour arrière automatique ; corriger #$n puis la reproposer." --jq .number) || revert=""
+      revert=$(gh api "repos/$REPO/pulls" -f title="Retour arrière de #$n (batterie de nuit rouge)" -f head="$branche" -f base=main \
+        -f body="Batterie de nuit rouge après relance ($cause) : $RUN_URL. Seule PR fusionnée depuis la dernière batterie de nuit verte : #$n. Retour arrière automatique ; corriger #$n puis la reproposer." --jq .number) || revert=""
       [[ -n "$revert" ]] && { gh pr merge "$revert" --repo "$REPO" --auto --squash || log "fusion automatique non activée sur #$revert"; }
     else
       log "retour arrière de $commit impossible (conflit ?)"
