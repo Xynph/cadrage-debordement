@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { allTestFiles, testFilesOnDisk, godotTestFiles, suitesForShard, planShards } = require('../ci/shard-tests.cjs');
 const { GODOT_SHARD_COUNT } = require('../ci/ci-jobs.cjs');
-const { classify, touchesGodot, readDiffs, suitesForCoverage } = require('../ci/test-coverage.cjs');
+const { classify, touchesGodot, readDiffs, suitesForCoverage, suitesLisantGodot, temoinGodotUi } = require('../ci/test-coverage.cjs');
 
 const modification = file => ({ file, status: 'M', oldMode: '100644', newMode: '100644' });
 const coverage = (files, event = 'pull_request') => classify(event, [files.map(modification)]);
@@ -19,10 +19,13 @@ test('seules les présentations statiques reconnues et la documentation sont all
   assert.equal(coverage(['native/godot/art/immersive08/stadium.png', 'native/godot/art/immersive08/manifest.json']), 'native-art');
   for (const file of [
     'dist/inconnu.css', 'dist/assets/inconnu.png', 'dist/game.js', 'dist/saves.js',
-    'dist/index.html', 'native/godot/ui/immersive08/match_canvas.gd', 'data/competition.json',
-    'native/godot/art/regen-bank-v2/catalogue.json', 'docs/regen-bank-v2/player-trait-plan.json', 'docs/script.cjs',
+    'dist/index.html', 'data/competition.json',
+    'docs/regen-bank-v2/player-trait-plan.json', 'docs/script.cjs',
     'tools/animation-pipeline/compare_skin.py', '.github/workflows/tests.yml', 'ci/test-coverage.cjs'
   ]) assert.equal(coverage([file]), 'full', file);
+  // Interface Godot seule : couverture godot-ui depuis la décision de Léo du 21/12/2026 (complète avant).
+  for (const file of ['native/godot/ui/immersive08/match_canvas.gd', 'native/godot/art/regen-bank-v2/catalogue.json'])
+    assert.equal(coverage([file]), 'godot-ui', file);
   assert.equal(coverage(['dist/style.css', 'docs/reception.md']), 'full');
   assert.equal(coverage(['dist/style.css', 'native/godot/art/immersive08/stadium.png']), 'full');
   assert.equal(coverage(['dist/style.css', 'dist/saves.js']), 'full');
@@ -37,6 +40,90 @@ test('un lot de management et sauvegardes comme la PR #424 reste complet', () =>
     'docs/deepen-market.md', 'dist/game.js', 'dist/saves.js', 'native/engine/worker.cjs',
     'native/godot/ui/immersive08/match_canvas.gd', 'dist/style.css'
   ]), 'full');
+});
+
+// Décision de Léo du 21/12/2026 : tests choisis selon les fichiers modifiés pour les PR qui ne touchent pas le moteur.
+test('table diff -> couverture : godot-ui seulement pour une PR d’interface Godot, sinon complet', () => {
+  const godotUi = [
+    [['native/godot/ui/ecran_bureau.gd'], 'godot-ui'],
+    [['tests/godot-bureau.gd'], 'godot-ui'],
+    [['tests/helpers/contextual_flow.gd'], 'godot-ui'],
+    [['native/godot/ui/ecran_bureau.tscn', 'tests/godot-bureau.cjs'], 'godot-ui'],
+    [['native/godot/ui/ecran_bureau.gd', 'docs/bureau.md', 'README.md'], 'godot-ui'],
+    [['tests/godot-bureau.cjs', 'docs/bureau.md'], 'godot-ui'],
+    [['native/godot/art/immersive08/stadium.png', 'native/godot/ui/ecran_bureau.gd'], 'godot-ui'],
+    // Inchangés : documentation seule, art natif seul.
+    [['docs/bureau.md'], 'documentation'],
+    [['native/godot/art/immersive08/stadium.png'], 'native-art'],
+    // Moteur, dist, aides JS, CI, workflows, scripts, suite JS non Godot, .md hors docs/ : complet (règle prudente).
+    [['native/godot/ui/ecran_bureau.gd', 'native/engine/worker.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'dist/game.js'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'tests/helpers/carriere-monde.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'tests/helpers/godot-import-log.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'ci/shard-tests.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', '.github/workflows/tests.yml'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'scripts/build-godot-prototype.py'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'tests/offline.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'tests/small-window-contracts.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', '.claude/skills/godot-ui-control/SKILL.md'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'docs/script.cjs'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'data/competition.json'], 'full'],
+    [['native/godot/ui/ecran_bureau.gd', 'dist/style.css'], 'full'],
+    [['tests/godot-bureau.cjs', 'tests/helpers/godot-x.cjs'], 'full']
+  ];
+  for (const [files, attendu] of godotUi) assert.equal(coverage(files), attendu, files.join(' + '));
+  // Jamais hors pull_request : push, schedule et workflow_dispatch gardent tout.
+  for (const event of ['push', 'schedule', 'workflow_dispatch'])
+    assert.equal(coverage(['native/godot/ui/ecran_bureau.gd'], event), 'full', event);
+  // Les deux diffs (base -> fusion, fourche -> tête) doivent être godot-ui ; un diff vide ou absent : complet.
+  assert.equal(classify('pull_request', [[modification('native/godot/a.gd')], [modification('native/godot/a.gd')]]), 'godot-ui');
+  assert.equal(classify('pull_request', [[modification('native/godot/a.gd')], [modification('native/engine/worker.cjs')]]), 'full');
+  assert.equal(classify('pull_request', [[modification('native/godot/a.gd')], []]), 'full');
+  // Renommage, retrait, mode exécutable ou lien : complet.
+  const gd = modification('native/godot/ui/ecran_bureau.gd');
+  for (const change of [{ ...gd, status: 'R100' }, { ...gd, status: 'D', newMode: '000000' }, { ...gd, newMode: '100755' },
+    { ...gd, oldMode: '100755' }, { ...gd, newMode: '120000' }])
+    assert.equal(classify('pull_request', [[change, modification('docs/bureau.md')]]), 'full', JSON.stringify(change));
+  assert.equal(classify('pull_request', [[{ ...gd, status: 'A', oldMode: '000000' }]]), 'godot-ui');
+});
+
+test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot témoin et suites modifiées', () => {
+  const all = allTestFiles();
+  const selected = suitesForCoverage('godot-ui', all);
+  assert.deepEqual(selected.filter(suite => !all.includes(suite)), [], 'hors des suites complètes');
+  assert.equal(new Set(selected).size, selected.length);
+  assert.ok(selected.length < all.length / 2, 'sélection trop large : ' + selected.length);
+  const temoin = temoinGodotUi();
+  assert.ok(temoin.length >= 10, 'lot témoin trop court');
+  for (const suite of [...temoin, 'tests/ci-test-coverage.cjs', 'tests/saves.cjs', 'tests/world-reprise.cjs'])
+    assert.ok(selected.includes(suite), suite);
+  // Lot témoin court (mode rapide) : chaque suite ≤ 60 s, ≈ 10 min au total.
+  const poids = JSON.parse(fs.readFileSync(path.join(__dirname, '../ci/suite-weights.json'), 'utf8')).js.weights;
+  const total = temoin.reduce((somme, suite) => somme + (poids[suite] ?? 1), 0);
+  for (const suite of temoin) assert.ok((poids[suite] ?? 1) <= 60, suite + ' sortirait du mode rapide');
+  assert.ok(total >= 420 && total <= 900, 'lot témoin de ' + total + ' s');
+  // Toute suite qui pilote le SDK est retenue (même critère que les jobs Godot).
+  assert.deepEqual(godotTestFiles(all).filter(suite => !selected.includes(suite)), []);
+  // Moteur pur : non retenu.
+  assert.ok(!selected.includes('tests/budget-rechargement-7.cjs'));
+  // Critère statique : la suite, ou une aide de tests/helpers/ qu’elle charge directement, lit native/godot ou un .gd.
+  const sources = {
+    'tests/a.cjs': "const f = 'native/godot/ui/x.gd';",
+    'tests/b.cjs': "require('./helpers/lit-godot');",
+    'tests/c.cjs': "require('./helpers/moteur.cjs');",
+    'tests/d.cjs': 'const x = 1;',
+    'tests/helpers/lit-godot.cjs': "module.exports = 'tests/godot-x.gd';",
+    'tests/helpers/moteur.cjs': 'module.exports = 1;'
+  };
+  const read = file => { if (!(file in sources)) throw Object.assign(Error('absent'), { code: 'ENOENT' }); return sources[file]; };
+  assert.deepEqual(suitesLisantGodot(['tests/a.cjs', 'tests/b.cjs', 'tests/c.cjs', 'tests/d.cjs'], read), ['tests/a.cjs', 'tests/b.cjs']);
+  // Suite modifiée par la PR : toujours retenue, même sans lien statique avec Godot.
+  assert.ok(suitesForCoverage('godot-ui', all, { modifiees: ['tests/budget-rechargement-7.cjs'] }).includes('tests/budget-rechargement-7.cjs'));
+  // Suite témoin absente : erreur, jamais une liste tronquée.
+  assert.throws(() => suitesForCoverage('godot-ui', all.filter(suite => suite !== 'tests/saves.cjs')), /absente/i);
+  // Les lots en couverture ciblée peuvent rester vides, mais toutes les suites sont réparties.
+  const plan = planShards(selected);
+  assert.deepEqual(plan.flat().sort(), selected.slice().sort());
 });
 
 test('ajouts réguliers admis, retraits, renommages et changements de mode exhaustifs', () => {

@@ -72,6 +72,8 @@ assert.match(godot,/CD_RAPIDE: /);
 // PR prête dont le diff touche des fichiers Godot, workflow_dispatch et créneau régulier ; à chaque fusion, c'est le
 // workflow « Garde Godot » qui tourne, pas ce job (accord de Léo via le directeur, 02/12/2026).
 assert.match(godot,/github\.event_name == 'workflow_dispatch' \|\| github\.event_name == 'schedule' \|\| \(github\.event_name == 'pull_request' && needs\.classification\.outputs\.draft != 'true' && needs\.classification\.outputs\.godot == 'true'\)/);
+// Une PR godot-ui garde ses jobs Godot obligatoires (décision de Léo, 21/12/2026).
+assert.match(godot,/needs\.classification\.outputs\.coverage == 'full' \|\| needs\.classification\.outputs\.coverage == 'native-art' \|\| needs\.classification\.outputs\.coverage == 'godot-ui'\)/);
 assert.match(yaml,/godot: \$\{\{ steps\.diff\.outputs\.godot \}\}/);
 assert.match(shardJob,/needs\.classification\.outputs\.deja_vert != 'true'/);
 assert.match(shardJob,/CD_RAPIDE_TESTS: \$\{\{ needs\.classification\.outputs\.tests_modifies \}\}/);
@@ -151,6 +153,18 @@ try {
   ['workflow_dispatch','full','success','success',1,'false','failure'],
   ['workflow_dispatch','full','success','success',1,'false','cancelled'],
   ['pull_request','full','success','success',1,'true','success','true'],
+  // Interface Godot seule (godot-ui, décision de Léo du 21/12/2026) : lots ciblés verts ET jobs Godot verts ; jamais sur un
+  // autre événement.
+  ['pull_request','godot-ui','success','success',0,'false','success','true'],
+  ['pull_request','godot-ui','success','success',1,'false','skipped','true'],
+  ['pull_request','godot-ui','success','success',1,'false','failure','true'],
+  ['pull_request','godot-ui','skipped','success',1,'false','success','true'],
+  ['pull_request','godot-ui','failure','success',1,'false','success','true'],
+  ['pull_request','godot-ui','cancelled','success',1,'false','success','true'],
+  ['pull_request','godot-ui','skipped','success',1,'true','skipped','true'],
+  ['push','godot-ui','success','success',1,'false','skipped','false'],
+  ['workflow_dispatch','godot-ui','success','success',1,'false','success'],
+  ['schedule','godot-ui','success','success',1,'false','success'],
   // Créneau horaire (20/12/2026) : lots JS sautés car le run push du même commit les couvre ; Godot complet obligatoire.
   // Vérifié seulement si le contrôle du run push est vert ; push rouge, annulé côté job ou contrôle absent : jamais vert.
   ['schedule','full','success','success',0,'false','success'],

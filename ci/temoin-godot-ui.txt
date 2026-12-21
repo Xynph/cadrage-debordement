@@ -1,0 +1,34 @@
+# Lot témoin des PR « godot-ui » (décision de Léo, 21/12/2026 ; ci/test-coverage.cjs, suitesForCoverage).
+# Une PR qui ne touche que l'interface Godot (native/godot, tests/godot-*.cjs, .gd de tests/, documentation) ne lance
+# que les suites JS qui lisent les fichiers Godot, plus ce lot fixe : il vérifie à chaque fois ce que l'interface ne doit
+# jamais casser sans que le moteur change, la sauvegarde, la reprise (Continuer) et le lancement du worker du moteur.
+# Suites courtes (poids ≤ 60 s dans ci/suite-weights.json) pour rester dans le mode rapide ; ≈ 10 min au total.
+# Une suite renommée ou retirée rend les lots rouges (« Suite ciblée absente »), jamais une liste tronquée.
+
+# Sauvegarde et chargement
+tests/saves.cjs
+tests/sauvegarde-monde-main.cjs
+tests/sauvegarde-idempotente.cjs
+tests/sauvegarde-compressee-monde.cjs
+tests/lnr-save-integrity-guards.cjs
+tests/lnr-save-resume-continuation.cjs
+tests/international-lions-save.cjs
+tests/offline.cjs
+
+# Reprise d'une carrière (Continuer)
+tests/world-reprise.cjs
+tests/a2r-reprise-sauvegarde-main.cjs
+tests/reprise-monde-quota-sauvegarde.cjs
+tests/reprise-date-bascule.cjs
+tests/reprise-decision-lectures.cjs
+tests/continuer-budget.cjs
+
+# Lancement du worker du moteur (native/engine/worker.cjs) et emplacements de carrière
+tests/native-systems.cjs
+tests/native-manager-planning-world.cjs
+tests/native-projection-cache.cjs
+tests/career-slots-messages.cjs
+tests/career-slots-liste-sans-club.cjs
+tests/mode-monde-unique.cjs
+tests/season-label.cjs
+tests/windows-package.cjs

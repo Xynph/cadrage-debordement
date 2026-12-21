@@ -33,6 +33,7 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 5
     outputs:
+      # full, documentation, web, native-art ou godot-ui (PR qui ne touche que l'interface Godot : ci/test-coverage.cjs).
       coverage: ${{ steps.diff.outputs.coverage }}
       # État brouillon RÉEL au moment de l'exécution, pas celui de l'événement : un push
       # suivi aussitôt du passage en prête donnait deux exécutions dont la « brouillon »,
@@ -199,7 +200,7 @@ jobs:
           set -euo pipefail
           mapfile -t suites < "$RUNNER_TEMP/shard-suites.txt"
           if [[ "${#suites[@]}" -eq 0 ]]; then
-            # Couverture ciblée (web, native-art) : moins de suites que de shards.
+            # Couverture ciblée (web, native-art, godot-ui) : moins de suites que de shards, lots vides permis.
             # En couverture complète (hors mode rapide), un shard vide est une erreur de planification.
             [[ "$COVERAGE" != full || "$RAPIDE" == true ]] || exit 1
             echo "### Shard $SHARD/19 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
@@ -216,6 +217,7 @@ jobs:
     # BLOQUANT (14/11) : « Validation CI » dépend de ce job (voir validation ci-dessous).
     #  - PR prête dont le diff touche des fichiers Godot (classification.outputs.godot, calculé par
     #    ci/test-coverage.cjs) : le job tourne et doit réussir ;
+    #  - PR « godot-ui » (interface Godot seule, décision de Léo du 21/12/2026) : jobs Godot obligatoires, sélection inchangée ;
     #  - autre PR (aucun fichier Godot) : job sauté, et un job sauté ne fait pas échouer l'agrégateur ;
     #  - workflow_dispatch : tourne et doit réussir ;
     #  - créneau horaire (schedule) sur main : batterie Godot complète, obligatoire (19/11/2026).
@@ -224,7 +226,7 @@ jobs:
     # Pas lancé ici sur les push de main : la garde Godot des fusions a son propre workflow (godot-garde.yml,
     # accord de Léo via le directeur, 02/12/2026), pour ne pas attendre derrière le JS dans le groupe de concurrence.
     # Les étapes d'installation ci-dessous sont recopiées dans godot-garde.yml : tests/ci-godot-garde.cjs exige l'identité.
-    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.deja_vert != 'true' && (needs.classification.outputs.coverage == 'full' || needs.classification.outputs.coverage == 'native-art') && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.godot == 'true')) }}
+    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.deja_vert != 'true' && (needs.classification.outputs.coverage == 'full' || needs.classification.outputs.coverage == 'native-art' || needs.classification.outputs.coverage == 'godot-ui') && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.godot == 'true')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -387,7 +389,7 @@ jobs:
             draft_wait='Brouillon : batterie complète non lancée, passer la PR en prête pour la lancer'
           elif [[ "$CLASSIFICATION" == "success" ]]; then
             case "$EVENT_NAME:$COVERAGE:$SHARDS" in
-              pull_request:documentation:skipped|pull_request:web:success|pull_request:native-art:success|\
+              pull_request:documentation:skipped|pull_request:web:success|pull_request:native-art:success|pull_request:godot-ui:success|\
               pull_request:full:success|push:full:success|workflow_dispatch:full:success|schedule:full:success)
                 result='SUCCÈS' ;;
             esac
@@ -402,7 +404,7 @@ jobs:
           # fichiers Godot ; sinon le job est sauté et ne bloque pas. Échec ou annulation : jamais vert.
           godot_required=false
           if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "schedule" ]] ||
-             [[ "$EVENT_NAME" == "pull_request" && "${GODOT_CHANGED:-false}" == "true" && "$COVERAGE" =~ ^(full|native-art)$ ]]; then
+             [[ "$EVENT_NAME" == "pull_request" && "${GODOT_CHANGED:-false}" == "true" && "$COVERAGE" =~ ^(full|native-art|godot-ui)$ ]]; then
             godot_required=true
           fi
           if [[ "$result" == "SUCCÈS" ]]; then
@@ -423,6 +425,7 @@ jobs:
             echo "- Suites : $SHARDS"
             echo "- Suites Godot : $GODOT (obligatoires : $godot_required)"
             echo "- Couverture : $COVERAGE"
+            if [[ "$COVERAGE" == godot-ui ]]; then echo "- Interface Godot seule : suites JS qui lisent les fichiers Godot, lot témoin (ci/temoin-godot-ui.txt) et suites modifiées ; jobs Godot obligatoires"; fi
             if [[ "${RAPIDE:-false}" == "true" ]]; then echo "- Mode rapide : suites courtes et modifiées seulement ; batterie complète chaque heure sur main (étiquette \`batterie-complete\` pour la forcer ici)"; fi
             if [[ -n "$draft_wait" ]]; then echo "- $draft_wait"; fi
             echo "- [Voir les contrôles et les erreurs]($url)"
