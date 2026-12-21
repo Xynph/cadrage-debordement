@@ -64,7 +64,7 @@ test('Ancien journal de main puis « Saison suivante » sur la branche : même �
     assert.equal(modele.meta.phase, 'ended');
     // La bascule du nouveau moteur sur la carrière d'un ancien journal (le 1er juillet n'a rien déplacé) règle tout comme main :
     // retours de prêt, salaires du directeur sportif, arrivées, ventes.
-    jeu.regler(jeu.call('next_season', { confirmed: true }));
+    J.basculeReglesDeLaBase(jeu, () => jeu.regler(jeu.call('next_season', { confirmed: true })));
     assert.deepEqual(J.empreinte(jeu), base.continu2, '3. bascule identique à celle de main (prêts, salaires, effectifs, argent)');
   } finally { jeu.bridge.close(); }
 });
