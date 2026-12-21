@@ -22,7 +22,8 @@ test('Monde : la reprise conserve le salaire, la durée et la prime déjà accep
       budgetTransfertsEtat(true).enveloppe = 8e6;
       if (!budgetActif() || wageForecastWeeks() !== 46) throw Error('Carrière Monde réaliste de 46 journées attendue.');
       for (const p of S.market) {
-        if (p.age > 28 || careerContractYears(p) < 3) continue;
+        // Une vedette qui refuse notre club (vedetteRefus) ne négocie pas : hors du sujet de ce test (reprise d'un accord).
+        if (p.age > 28 || careerContractYears(p) < 3 || vedetteRefus(p)) continue;
         const brut = askingWage(p,'recruit') * (.86 + (seedHash(p.id) % 8) / 100) * .96 * (1 + satisfactionWageRate(p,'recruit'));
         const seuil = (semaines, extra) => Math.min(reservationWage(p,'recruit',3), Math.ceil((brut - Math.min(extra / (semaines * 3), .15 * brut)) / 100) * 100);
         const max = Math.min(138000, Math.ceil(askingWage(p,'recruit') * 46 * 3 * .15 / 1000) * 1000);

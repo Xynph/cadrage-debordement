@@ -50,6 +50,8 @@ const ANCIEN = [
   ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"],
   ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
+  ["nativeAncienPrimeLibreValeur", "replay.primeLibreValeur!==true"],
+  ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
@@ -90,5 +92,25 @@ for (const c of commandes) {
   const HORS_TABLE = ['semaineDoublon', 'defisConseil'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
+}
+// Rejeux de juillet (bases figées du 16/12/2026) : chaque marque est d'avant la base (liste figée ci-dessous, relevée dans
+// l'historique de worker.cjs) ou déclarée après elle, avec sa date, dans tests/helpers/mouvements-juillet.cjs (MARQUES_APRES_BASE) ;
+// jamais les deux. Une marque nouvelle oubliée, ou une ancienne règle coupée par erreur à la bascule de ces rejeux, échoue ici.
+{
+  const AVANT_BASE = ['paieStaffMonde', 'staffForfait', 'staffRecu', 'effetsSimules', 'effetsSelections', 'offresSelections', 'amicauxJouables',
+    'repriseOuvre', 'amicalDirect', 'equilibreTactique', 'qualitesJoueurs', 'memoireClub', 'prodigesSansContrat', 'feuilleAmicale', 'riviereCentre',
+    'archivesDetaillees', 'courrierMutation', 'vedettes', 'memoireJoueurs', 'mentoratSuivi', 'dispoHebdo', 'repriseConseillee', 'bilanCourrier',
+    'adieuxCourrier', 'departSuivi', 'debutsJeune', 'juillet', 'staffSansRecu', 'previsionSemaineOuverte'];
+  const { MARQUES_APRES_BASE } = require('./helpers/mouvements-juillet.cjs');
+  const apres = MARQUES_APRES_BASE.map(m => m.marque);
+  for (const m of MARQUES_APRES_BASE) {
+    assert.ok(!AVANT_BASE.includes(m.marque), 'marque d’avant la base du 16/12 déclarée après elle (règle coupée à tort) : ' + m.marque);
+    assert.match(m.date, /^\d{4}-\d{2}-\d{2}$/, 'date de marque : ' + m.marque);
+    assert.ok(m.date >= '2026-12-16', 'marque datée avant la base du 16/12 : ' + m.marque + ' ' + m.date);
+  }
+  assert.equal(new Set(apres).size, apres.length, 'marque déclarée deux fois après la base');
+  for (const m of marques) assert.ok(AVANT_BASE.includes(m) !== apres.includes(m),
+    'marque ' + m + ' : à déclarer dans MARQUES_APRES_BASE (tests/helpers/mouvements-juillet.cjs), « coupee: true » si elle change la bascule');
+  for (const m of [...AVANT_BASE, ...apres]) assert.ok(marques.includes(m), 'marque inconnue du registre : ' + m);
 }
 console.log('ok journal-marques : ' + ANCIEN.length + ' marques, ' + lignes + ' lignes comparées');

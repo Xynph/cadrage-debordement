@@ -8,18 +8,21 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-  # Batterie complète horaire sur main (19/11/2026) : suites JS et Godot complètes, verdict bloquant.
-  # Les PR prêtes tournent en mode rapide ; c'est ce créneau qui vérifie tout. Sautée si le dernier
-  # commit de main a déjà une batterie horaire verte. Rouge : main-rouge.yml relance une fois les jobs
+  # Batterie complète sur main, chaque nuit (décision de Léo, 21/12/2026 ; chaque heure du 19/11 au 21/12/2026) : suites
+  # JS et Godot complètes, verdict bloquant. Les PR prêtes tournent en mode rapide ; c'est ce créneau qui vérifie tout.
+  # 23:41 UTC = 00:41 à Paris en hiver (01:41 en été). Sautée si le dernier commit de main a déjà une batterie verte. Rouge : main-rouge.yml relance une fois les jobs
   # en échec, puis alerte #591 et ouvre le retour arrière quand une seule PR est en cause.
   schedule:
-    - cron: '41 * * * *'
+    - cron: '41 23 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
   # Lecture de l'état brouillon réel de la PR (classification).
   pull-requests: read
+  # Push de main : lecture du run de PR fusionné (jobs, annotation « Arbre testé », journal ; ci/push-deja-teste.cjs).
+  actions: read
+  checks: read
 
 # PR : seul le dernier push compte. main : jamais annulé en cours de route (sinon aucune batterie
 # ne finit à chaque fusion) ; GitHub ne garde qu'un run en attente, donc seul le dernier commit
@@ -33,6 +36,7 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 5
     outputs:
+      # full, documentation, web, native-art ou godot-ui (PR qui ne touche que l'interface Godot : ci/test-coverage.cjs).
       coverage: ${{ steps.diff.outputs.coverage }}
       # État brouillon RÉEL au moment de l'exécution, pas celui de l'événement : un push
       # suivi aussitôt du passage en prête donnait deux exécutions dont la « brouillon »,
@@ -42,19 +46,23 @@ jobs:
       # devient alors obligatoire pour « Validation CI » ; sinon il est sauté (et ne bloque pas).
       godot: ${{ steps.diff.outputs.godot }}
       # Mode rapide (PR prête sans étiquette `batterie-complete`, hors PR du train) : suites courtes et
-      # suites modifiées seulement (ci/shard-tests.cjs, CD_RAPIDE). Batterie complète chaque heure sur main.
+      # suites modifiées seulement (ci/shard-tests.cjs, CD_RAPIDE). Batterie complète chaque nuit sur main.
       # Push sur main aussi en mode rapide (décision de Léo, 20/12/2026) : la batterie complète JS + Godot reste celle du
-      # créneau horaire, qui ne se fie plus au run push (ci/batterie-deja-couverte.sh) ; MAIN ROUGE et retour arrière
+      # créneau de nuit, qui ne se fie plus au run push (ci/batterie-deja-couverte.sh) ; MAIN ROUGE et retour arrière
       # partent toujours du créneau (main-rouge.yml).
       rapide: ${{ steps.draft.outputs.rapide == 'true' || github.event_name == 'push' }}
       tests_modifies: ${{ steps.diff.outputs.tests_modifies }}
-      # Créneau horaire : main déjà vérifié par une batterie horaire verte sur ce commit -> rien à relancer.
+      # Créneau de nuit : main déjà vérifié par une batterie de nuit verte sur ce commit -> rien à relancer.
       deja_vert: ${{ steps.deja.outputs.deja_vert == 'true' }}
-      # Créneau horaire : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 19 lots
+      # Créneau de nuit : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 23 lots
       # JS : on ne les refait pas (Godot complet tourne quand même) ; « Contrôle du run push » en attend le verdict. Un run
       # push (mode rapide depuis le 20/12/2026) ne couvre plus rien.
       js_par_push: ${{ steps.deja.outputs.js_par_push == 'true' }}
       push_run: ${{ steps.deja.outputs.push_run }}
+      # Push de main (décision de Léo, 21/12/2026) : l'arbre poussé est celui que le dernier run vert (couverture full) de la
+      # PR fusionnée vient de tester (même base, même tête, même arbre : ci/push-deja-teste.cjs) -> lots JS sautés.
+      push_deja_teste: ${{ steps.pousse.outputs.push_deja_teste == 'true' }}
+      run_pr: ${{ steps.pousse.outputs.run_pr }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -99,15 +107,36 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
         run: node ci/test-coverage.cjs
+      # Run de PR : base, tête et arbre de la fusion de test réellement extraite, avec la couverture. Le push de la fusion
+      # s'en sert pour prouver qu'il refait le même arbre (ci/push-deja-teste.cjs).
+      - name: Noter l'arbre testé
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          COVERAGE: ${{ steps.diff.outputs.coverage }}
+        run: |
+          set -euo pipefail
+          read -r -a parents <<< "$(git rev-list --parents -n 1 HEAD)"
+          if [[ ${#parents[@]} -eq 3 ]]; then
+            echo "::notice title=Arbre testé::base=${parents[1]} tete=${parents[2]} arbre=$(git rev-parse 'HEAD^{tree}') couverture=$COVERAGE"
+          fi
+      - id: pousse
+        name: Arbre déjà testé par la PR fusionnée ? (push de main)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: node ci/push-deja-teste.cjs
 
   shards:
-    name: Suites ${{ matrix.shard }}/19
+    name: Suites ${{ matrix.shard }}/23
     needs: classification
-    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' && needs.classification.outputs.js_par_push != 'true' }}
+    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' && needs.classification.outputs.push_deja_teste != 'true' && needs.classification.outputs.js_par_push != 'true' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     # Treize lots équilibrés (ci/shard-tests.cjs, poids ci/suite-weights.json), toutes
     # les suites conservées (mode rapide : suites courtes et modifiées seulement), trois au plus par runner (deux dès qu'une suite exclusive
@@ -138,7 +167,7 @@ jobs:
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 19 > "$RUNNER_TEMP/shard-suites.txt"
+          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 23 > "$RUNNER_TEMP/shard-suites.txt"
           if grep -q -F -x -f ci/mobilite-suites.txt "$RUNNER_TEMP/shard-suites.txt"; then echo "mobilite=true" >> "$GITHUB_OUTPUT"; fi
           # Sauvegarde de fin de saison (15 à 26 min si le moteur a changé) : seulement si une suite du lot la lit
           # (tests/helpers/sauvegarde-mobilite.cjs). En mode rapide, le lot peut ne garder que les selection-retour-club-*,
@@ -199,16 +228,16 @@ jobs:
           set -euo pipefail
           mapfile -t suites < "$RUNNER_TEMP/shard-suites.txt"
           if [[ "${#suites[@]}" -eq 0 ]]; then
-            # Couverture ciblée (web, native-art) : moins de suites que de shards.
+            # Couverture ciblée (web, native-art, godot-ui) : moins de suites que de shards, lots vides permis.
             # En couverture complète (hors mode rapide), un shard vide est une erreur de planification.
             [[ "$COVERAGE" != full || "$RAPIDE" == true ]] || exit 1
-            echo "### Shard $SHARD/19 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Shard $SHARD/23 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # Trois suites au plus (4 vCPU = 2 cœurs physiques) : deux dès qu'une suite
           # exclusive (longue ou machine virtuelle à délai interne) tourne ; budget mémoire
           # de 12 Go. Budgets par suite, journaux groupés et résumé : ci/run-shard-suites.sh.
-          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/19 ($COVERAGE)" 3
+          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/23 ($COVERAGE)" 3
   godot:
     name: Godot ${{ matrix.shard }}/10
     needs: classification
@@ -216,15 +245,16 @@ jobs:
     # BLOQUANT (14/11) : « Validation CI » dépend de ce job (voir validation ci-dessous).
     #  - PR prête dont le diff touche des fichiers Godot (classification.outputs.godot, calculé par
     #    ci/test-coverage.cjs) : le job tourne et doit réussir ;
+    #  - PR « godot-ui » (interface Godot seule, décision de Léo du 21/12/2026) : jobs Godot obligatoires, sélection inchangée ;
     #  - autre PR (aucun fichier Godot) : job sauté, et un job sauté ne fait pas échouer l'agrégateur ;
     #  - workflow_dispatch : tourne et doit réussir ;
-    #  - créneau horaire (schedule) sur main : batterie Godot complète, obligatoire (19/11/2026).
+    #  - créneau de nuit (schedule) sur main : batterie Godot complète, obligatoire (19/11/2026).
     # Mode rapide d'une PR : suites Godot courtes et modifiées seulement (CD_RAPIDE), plus la liste minimale de
     # ci/godot-garde.txt. Recette Godot ciblée d'une PR : étiquette `godot-sdk` (godot-sdk.yml, workflow à part, non requis).
     # Pas lancé ici sur les push de main : la garde Godot des fusions a son propre workflow (godot-garde.yml,
     # accord de Léo via le directeur, 02/12/2026), pour ne pas attendre derrière le JS dans le groupe de concurrence.
     # Les étapes d'installation ci-dessous sont recopiées dans godot-garde.yml : tests/ci-godot-garde.cjs exige l'identité.
-    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.deja_vert != 'true' && (needs.classification.outputs.coverage == 'full' || needs.classification.outputs.coverage == 'native-art') && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.godot == 'true')) }}
+    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.deja_vert != 'true' && (needs.classification.outputs.coverage == 'full' || needs.classification.outputs.coverage == 'native-art' || needs.classification.outputs.coverage == 'godot-ui') && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'pull_request' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.godot == 'true')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -338,7 +368,7 @@ jobs:
             bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/10"
   controle-push:
     name: Contrôle du run push
-    # Créneau horaire dont les lots JS sont couverts par le run push du même commit : en attend le verdict. Rouge si le
+    # Créneau de nuit dont les lots JS sont couverts par le run push du même commit : en attend le verdict. Rouge si le
     # push est rouge (comme avant, quand le créneau refaisait les lots) ; annulé = remplacé par un run plus récent de main,
     # qui teste ce commit avec les suivants (règle de la concurrence ci-dessus) : ni rouge ni vert, rien à rejouer.
     needs: classification
@@ -347,7 +377,7 @@ jobs:
     timeout-minutes: 185
     steps:
       # Le script ci/attendre-run-push.sh doit être présent : sans extraction, « No such file or directory »
-      # rendait chaque créneau horaire rouge (corrigé le 20/12/2026, suite de #1938).
+      # rendait chaque créneau de nuit rouge (corrigé le 20/12/2026, suite de #1938).
       - uses: actions/checkout@v5
         with:
           sparse-checkout: ci
@@ -379,6 +409,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           EVENT_NAME: ${{ github.event_name }}
           RAPIDE: ${{ needs.classification.outputs.rapide }}
+          PUSH_DEJA_TESTE: ${{ needs.classification.outputs.push_deja_teste }}
+          RUN_PR: ${{ needs.classification.outputs.run_pr }}
         run: |
           set -euo pipefail
           result='ÉCHEC'
@@ -389,22 +421,30 @@ jobs:
             draft_wait='Brouillon : batterie complète non lancée, passer la PR en prête pour la lancer'
           elif [[ "$CLASSIFICATION" == "success" ]]; then
             case "$EVENT_NAME:$COVERAGE:$SHARDS" in
-              pull_request:documentation:skipped|pull_request:web:success|pull_request:native-art:success|\
+              pull_request:documentation:skipped|pull_request:web:success|pull_request:native-art:success|pull_request:godot-ui:success|\
               pull_request:full:success|push:full:success|workflow_dispatch:full:success|schedule:full:success)
                 result='SUCCÈS' ;;
             esac
           fi
-          # Créneau horaire dont les lots JS sont couverts par le run push du même commit : lots sautés, mais le contrôle du
+          # Créneau de nuit dont les lots JS sont couverts par le run push du même commit : lots sautés, mais le contrôle du
           # run push doit être vert ; commit vérifié par la batterie push (JS) et le créneau (Godot).
           if [[ "$result" == 'ÉCHEC' && "$CLASSIFICATION" == success && "$EVENT_NAME:$COVERAGE:$SHARDS" == schedule:full:skipped &&
                 "${JS_PAR_PUSH:-false}" == true && "$CONTROLE_PUSH" == success ]]; then
             result='SUCCÈS'
           fi
+          # Push de main dont l'arbre vient d'être testé par le run vert de la PR fusionnée (ci/push-deja-teste.cjs) : lots JS
+          # sautés ; verdict repris de ce run. Jamais sans la preuve (push_deja_teste) ni avec un identifiant de run absent.
+          repris=''
+          if [[ "$result" == 'ÉCHEC' && "$CLASSIFICATION" == success && "$EVENT_NAME:$COVERAGE:$SHARDS" == push:full:skipped &&
+                "${PUSH_DEJA_TESTE:-false}" == true && "${RUN_PR:-}" =~ ^[0-9]+$ ]]; then
+            result='SUCCÈS'
+            repris="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_PR"
+          fi
           # Suites Godot : obligatoires (job réussi) sur workflow_dispatch et sur une PR qui touche des
           # fichiers Godot ; sinon le job est sauté et ne bloque pas. Échec ou annulation : jamais vert.
           godot_required=false
           if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "schedule" ]] ||
-             [[ "$EVENT_NAME" == "pull_request" && "${GODOT_CHANGED:-false}" == "true" && "$COVERAGE" =~ ^(full|native-art)$ ]]; then
+             [[ "$EVENT_NAME" == "pull_request" && "${GODOT_CHANGED:-false}" == "true" && "$COVERAGE" =~ ^(full|native-art|godot-ui)$ ]]; then
             godot_required=true
           fi
           if [[ "$result" == "SUCCÈS" ]]; then
@@ -425,8 +465,10 @@ jobs:
             echo "- Suites : $SHARDS"
             echo "- Suites Godot : $GODOT (obligatoires : $godot_required)"
             echo "- Couverture : $COVERAGE"
-            if [[ "${RAPIDE:-false}" == "true" ]]; then echo "- Mode rapide : suites courtes et modifiées seulement ; batterie complète chaque heure sur main (étiquette \`batterie-complete\` pour la forcer ici)"; fi
+            if [[ "$COVERAGE" == godot-ui ]]; then echo "- Interface Godot seule : suites JS qui lisent les fichiers Godot, lot témoin (ci/temoin-godot-ui.txt) et suites modifiées ; jobs Godot obligatoires"; fi
+            if [[ "${RAPIDE:-false}" == "true" ]]; then echo "- Mode rapide : suites courtes et modifiées seulement ; batterie complète chaque nuit sur main (étiquette \`batterie-complete\` pour la forcer ici)"; fi
             if [[ -n "$draft_wait" ]]; then echo "- $draft_wait"; fi
+            if [[ -n "$repris" ]]; then echo "- Arbre déjà testé par le run vert de la PR fusionnée : [$RUN_PR]($repris) ; lots JS sautés"; fi
             echo "- [Voir les contrôles et les erreurs]($url)"
             echo ""
             echo "Ce résumé est informatif : seule la conclusion du contrôle Validation CI autorise la décision de fusion."

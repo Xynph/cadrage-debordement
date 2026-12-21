@@ -55,6 +55,8 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienParcours",marque:"parcoursJoueur",doc:"Avant parcoursJoueur : aucun fait de parcours (blessure, retour, prolongation, prêt) écrit dans la mémoire des joueurs (memoire-joueurs.cjs, 19/12/2026)."},
   {ancien:"nativeAncienDefaiteRecit",marque:"defaiteRecit",doc:"Avant defaiteRecit : une défaite marquante ne laisse ni mot du vestiaire ni souvenir dans la mémoire du club (club-mail.cjs, 19/12/2026)."},
   {ancien:"nativeAncienPlafondRecit",marque:"plafondRecit",doc:"Avant plafondRecit : le récit de défaite ne comptait pas dans le plafond de mails du jour (jusqu'à 4 le même jour) (club-mail.cjs, 21/12/2026)."},
+  {ancien:"nativeAncienPrimeLibreValeur",marque:"primeLibreValeur",doc:"Avant primeLibreValeur : la prime de signature d'un joueur libre ou d'un pré-contrat valait deux semaines de salaire, quelle que soit sa valeur (club-budget.cjs, calendrier-mutations.cjs, affaires-transferts.json libre, 21/12/2026)."},
+  {ancien:"nativeAncienProlongeTitulaires",marque:"prolongeTitulaires",doc:"Avant prolongeTitulaires : un club géré laissait partir ses titulaires en fin de contrat faute de place sous sa limite de salaires ou au mérite (ai-roster-cycle.js, 21/12/2026)."},
   {ancien:"nativeAncienPlaintesSuivantes",marque:"plaintesSuivantes",doc:"Avant plaintesSuivantes : un joueur ayant déjà écrit sur son temps de jeu dans la fenêtre de 30 jours bloquait la plainte des autres (club-mail.cjs, 21/12/2026)."},
 ].map(Object.freeze));
 

@@ -1,0 +1,69 @@
+name: Poids des suites (relevé hebdomadaire)
+# Décision de Léo du 21/12/2026 : recalcul automatique des poids de PLANIFICATION des lots (ci/suite-weights-planification.json)
+# à partir des 8 dernières batteries complètes de main. Planification seule : ni les limites des suites ni le mode rapide
+# (ci/suite-weights.json) ne changent. Ouvre une PR (jamais de push sur main) ; la direction la vérifie et la fusionne.
+# Relevé complet (« relever ») d'abord ; s'il fait rougir tests/ci-shard-replay.cjs ou tests/ci-poids-complets.cjs, seulement
+# les suites sans poids (« completer ») ; si cela ne passe pas non plus, aucune PR et le job est rouge (aucun plafond relevé).
+# Une PR ouverte avec GITHUB_TOKEN ne déclenche pas « Tests JavaScript » : la passer en brouillon puis en prête (ou
+# pousser un commit) pour lancer la CI.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: poids-hebdo
+  cancel-in-progress: false
+
+jobs:
+  releve:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Journaux des 8 dernières batteries
+        shell: bash
+        run: bash ci/poids-journaux.sh "$RUNNER_TEMP/journaux" 8
+      - name: Relever les poids et vérifier la répartition
+        id: releve
+        shell: bash
+        run: |
+          set -uo pipefail
+          verifier() { node tests/ci-shard-replay.cjs && node tests/ci-poids-complets.cjs; }
+          for mode in relever completer; do
+            git checkout -- ci/suite-weights-planification.json
+            node ci/poids-planification.cjs "$RUNNER_TEMP/journaux" --mode "$mode" || exit 1
+            if verifier; then echo "mode=$mode" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "::warning::Mode $mode : répartition refusée par les tests, essai suivant."
+          done
+          echo "::error::Aucun relevé ne passe tests/ci-shard-replay.cjs : poids laissés tels quels, décision humaine requise."
+          exit 1
+      - name: Ouvrir la PR du relevé
+        shell: bash
+        env:
+          MODE: ${{ steps.releve.outputs.mode }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- ci/suite-weights-planification.json; then echo "Poids inchangés : aucune PR."; exit 0; fi
+          branche="poids/releve-$(date -u +%Y%m%d)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branche"
+          git add ci/suite-weights-planification.json
+          git commit -m "ci(poids): relevé hebdomadaire des poids de planification ($MODE)"
+          git push --force origin "$branche"
+          if gh pr view "$branche" --json state --jq .state 2> /dev/null | grep -q OPEN; then exit 0; fi
+          gh pr create --base main --head "$branche" --title "ci(poids): relevé hebdomadaire des poids de planification" \
+            --body "Relevé automatique (.github/workflows/poids-hebdo.yml, mode $MODE) des poids de planification des lots, sur les 8 dernières batteries complètes de main. Planification seule : limites des suites et mode rapide inchangés (ci/suite-weights.json). tests/ci-shard-replay.cjs et tests/ci-poids-complets.cjs passent avec ces poids. Ouverte avec GITHUB_TOKEN : passer en brouillon puis en prête pour lancer la CI."

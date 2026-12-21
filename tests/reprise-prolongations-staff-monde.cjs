@@ -69,12 +69,15 @@ function preparerFevrier(dataDir) {
       return { cadre: cadre.id, recrue: recrue.id, date: monde.calendarToday(S) };
     })()`);
     assert.equal(date, '2028-02-29');
+    // Piste A (21/12/2026) : la prime d'un pré-contrat suit la valeur d'un joueur noté 65 ou plus ; le journal de main (règle d'avant)
+    // l'a payée 2 000 000 - caisse de main. Le surcoût de la nouvelle règle est calculé par la règle du jeu, jamais écrit en dur.
+    const plancher = lire(jeu, `primeValeurPlancher(S.clubs[59].players.find(p => p.id === ${JSON.stringify(recrue)}))`);
     const precontrat = jeu.call('precontract_offer', { playerId: recrue, sellerId: 59, salary: 3000, years: 2, confirmed: true });
     assert.equal(precontrat.meta.preContract.salary, 3000);
     jeu.regler(precontrat);
     assert.equal(lire(jeu, 'S.manager.delegation.contracts !== false'), true);
     jeu.call('save');
-    return { cadre, recrue, date, caisse: lire(jeu, 'club().cash') };
+    return { cadre, recrue, date, caisse: lire(jeu, 'club().cash'), plancher };
   } finally { jeu.fermer(); }
 }
 
@@ -88,12 +91,14 @@ function etatMars(jeu, cadre) {
 }
 
 const cas = require('./fixtures/journal-prolongations-staff-main.json');
-let racine, profil, base;
+let racine, profil, base, supplement = 0;
 
 before(() => {
   racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rejeu-prolongations-'));
   const fevrier = path.join(racine, 'fevrier');
-  assert.deepEqual(preparerFevrier(fevrier), cas.fevrier);
+  const { plancher, ...preparee } = preparerFevrier(fevrier);
+  supplement = Math.max(0, plancher - (2000000 - cas.fevrier.caisse));
+  assert.deepEqual(preparee, { ...cas.fevrier, caisse: cas.fevrier.caisse - supplement });
   profil = fs.readFileSync(fichier(fevrier));
   base = sha256(profil);
 });
@@ -120,7 +125,7 @@ test('Monde : la prolongation de mars journalisée par main est reprise avec son
   const jeu = reprendre();
   try {
     verifierReprise(jeu, cas.actions);
-    assert.deepEqual(etatMars(jeu, cas.fevrier.cadre), cas.mars);
+    assert.deepEqual(etatMars(jeu, cas.fevrier.cadre), { ...cas.mars, caisse: cas.mars.caisse - supplement });
     // Depuis #1500, la reprise réécrit une ligne de main sans marque des dettes avec `vDettes: 0` (règles de main).
     assert.deepEqual(journal.read(base).actions, cas.actions.map(a => Object.hasOwn(a, 'vDettes') ? a : { ...a, vDettes: 0 }));
   } finally { jeu.fermer(); }
@@ -135,7 +140,7 @@ test('Monde : une nouvelle décision de mars conserve le calcul de juillet à la
     assert.equal(mars.decision, 'libere');
     assert.equal(mars.raison, 'plafond');
     assert.equal(mars.prime, 0);
-    assert.equal(mars.caisse, cas.fevrier.caisse);
+    assert.equal(mars.caisse, cas.fevrier.caisse - supplement);
     assert.equal(sha256(fs.readFileSync(fichier(dataDir))), base, 'coupure avant la sauvegarde complète');
     const { actions } = journal.read(base);
     assert.equal(actions.length, 1);

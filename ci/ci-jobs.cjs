@@ -18,7 +18,11 @@
 // 06/12/2026 : dix-sept lots (accord du directeur) : le run de main 47694710293 a duré 49 min au pire lot à quinze (coupure à 50 min) ; poids relevés, pire lot simulé 38 min à quinze, 34 min à dix-sept (45 min à 1,3 fois plus lent).
 // 07/12/2026 : limite du job « Suites i/17 » relevée de 50 à 90 min (tests.yml) : le lot 4 du run de main 47707165061 (simulé 38,8 min) a été coupé à 50 min sur un runner ~1,3 fois plus lent que les poids ; poids de planification de six suites grossies relevés (ci/suite-weights-planification.json), nombre de lots inchangé.
 // 13/12/2026 : dix-neuf lots (accord de Léo, 13/12) : après la nuit du 11 au 12 (suites ajoutées) le pic rejoué dépassait 45 min (2723 s) ; 27 suites lourdes sans poids (dont responsabilites ≈ 870 s) sont maintenant pesées sur les mesures des runs de main des 12 et 13/12 : pic rejoué 2531 s à dix-neuf (2821 s à dix-sept). Le contrôle obligatoire est « Validation CI » : aucun nom de lot n'est exigé par la protection de main.
-const SHARD_COUNT = 19;
+// 21/12/2026 : vingt-trois lots (décision de Léo du 21/12 : toutes les suites pesées ; direction : capacité ajoutée plutôt
+// que plafond relevé). 811 suites comptaient 1 s faute de poids (136 min de travail réel, dont 29 suites de plus de 60 s) :
+// pesées (ci/suite-weights-planification.json, ci/poids-planification.cjs), le pic rejoué de tests/ci-shard-replay.cjs
+// passait de 2685 à 2906 s à dix-neuf lots (2719 à 21, 2620 à 22) ; 2497 s à vingt-trois (limite 2700, inchangée). 23 lots JS + 10 Godot = 33 jobs.
+const SHARD_COUNT = 23;
 // Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
 const MOBILITE_PREPARATION_S = 992;
 const SHARD_PARALLEL = 3;
@@ -72,7 +76,7 @@ const GODOT_EXCLUSIVES = Object.freeze(['tests/godot-engine.cjs', 'tests/mesure-
 const GODOT_GARDE_COUNT = 3;
 // Mode rapide (PR prête sans étiquette `batterie-complete`, 19/11/2026) : suites dont le poids ne dépasse pas
 // RAPIDE_MAX_S, plus les suites modifiées par la PR quel que soit leur poids. La batterie complète tourne
-// chaque heure sur main (schedule).
+// chaque nuit sur main (schedule ; chaque heure jusqu'au 21/12/2026, décision de Léo).
 const RAPIDE_MAX_S = 60;
 // Côté Godot (suites en série, démarrage du moteur compris) : 20 s ; une suite Godot sans mesure (30 s par défaut) en est exclue.
 const RAPIDE_GODOT_MAX_S = 20;
@@ -92,7 +96,7 @@ const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_SHARD_COUNT;
 // tests.yml de #1451, que les outils de livraison relisent encore.
 const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
 
-// « Contrôle du run push » (#1938, créneau horaire) : sauté dans les runs de PR, de push, de workflow_dispatch et dans
+// « Contrôle du run push » (#1938, créneau de nuit) : sauté dans les runs de PR, de push, de workflow_dispatch et dans
 // les créneaux qui refont la batterie, mais listé quand même par GitHub ; « Validation CI » dépend de lui et porte son
 // verdict. Sans cette exception, aucun run ne passait plus la liste exacte des gates (constaté le 20/12/2026).
 const CONTROLE_PUSH_JOB = 'Contrôle du run push';

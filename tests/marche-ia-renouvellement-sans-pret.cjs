@@ -28,6 +28,32 @@ try {
   })())`));
   assert.deepEqual(resultat, { ecart: 11000, prets: 0, salaire: 9000, partant: true, masseAuPlafond: true, cout: 20000 });
   console.log('Renouvellement sans prêt après une libération : OK');
+
+  // Piste C (21/12/2026, marque prolongeTitulaires) : un club géré prolonge ses 15 meilleurs au poste en fin de contrat comme
+  // des joueurs indispensables, même sans place sous sa limite de salaires et même si l'âge fait échouer le mérite ; jamais
+  // au-dessus du plafond de la ligue. Ligne de journal sans la marque : règle d'avant, le titulaire part libre. Deux autres
+  // clubs de la même carrière, une bascule chacun.
+  const titulaire = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const membres = S.worldMode.leagues.elite.members.filter(id => id !== S.club);
+    const c = S.clubs[membres[${ancien ? 2 : 1}]];
+    for (const club of S.clubs) for (const p of club.players) p.contractEnd = S.season + 2;
+    const t = c.players.slice().sort((a, b) => roleNote(b) - roleNote(a) || a.id.localeCompare(b.id))[3];
+    Object.assign(t, { age: 34, contractEnd: S.season });
+    t.dev.retireAge = 40;
+    c.cash = 5000000;
+    const limite = aiRosterWageLimit(c), plafond = aiRosterLeagueCap(c), autre = c.players.find(p => p !== t);
+    autre.salary += limite - aiRosterPayroll(c) + 100;
+    const masse = aiRosterPayroll(c);
+    S.aiRoster.lastContracts = S.season - 1;
+    ${ancien ? 'globalThis.nativeAncienProlongeTitulaires = true;' : ''}
+    try { aiRosterContracts(); } finally { delete globalThis.nativeAncienProlongeTitulaires; }
+    const reste = c.players.find(p => p.id === t.id);
+    return { auDessusLimite: masse > limite, sousPlafond: masse < plafond && aiRosterPayroll(c) <= plafond, garde: !!reste,
+      fin: reste ? reste.contractEnd - S.season : null, libre: S.economy.freeAgents.some(p => p.id === t.id) };
+  })())`));
+  assert.deepEqual(titulaire(false), { auDessusLimite: true, sousPlafond: true, garde: true, fin: 1, libre: false }, 'titulaire prolongé malgré la limite et l’âge');
+  assert.deepEqual(titulaire(true), { auDessusLimite: true, sousPlafond: true, garde: false, fin: null, libre: true }, 'ligne sans la marque : règle d’avant');
+  console.log('Titulaire d’un club géré prolongé (règle du 21/12), libre avec l’ancienne règle : OK');
 } finally {
   jeu.fermer();
 }

@@ -220,12 +220,16 @@ function aiRosterContractsMarche(e){
   const expiry=c.players.filter(p=>contracts.has(p.id)).sort((a,b)=>
    aiRosterPriority(c,b)-aiRosterPriority(c,a)||a.id.localeCompare(b.id));
   if(!expiry.length)continue;
+  // Titulaires (les 15 meilleurs au poste, marque prolongeTitulaires) : prolongés en priorité, comme un joueur indispensable ;
+  // le club peut frôler sa limite de salaires, jamais le plafond de la ligue. Avant : un titulaire partait libre faute de place
+  // sous la limite (dépassement médian de 414 €/semaine) ou au mérite (âge), et signait presque gratuitement ailleurs.
+  const titulaires=globalThis.nativeAncienProlongeTitulaires===true?new Set():new Set(c.players.slice().sort((a,b)=>roleNote(b)-roleNote(a)||a.id.localeCompare(b.id)).slice(0,15).map(p=>p.id));
   const maxRelease=Math.min(5,Math.max(1,Math.floor(expiry.length*.45)));
   const releasedIds=new Set(),actions=[],tallies=[];
   for(const p of expiry){
    let salary=clamp(Math.round(p.salary*(p.age>=32?.97:p.age<=27?1.04:1.01)/100)*100,1000,100000);
    const fee=Math.round(p.salary*2/1000)*1000;
-   const essential=c.players.length<=aiRosterTarget(c)-9||
+   const essential=titulaires.has(p.id)||c.players.length<=aiRosterTarget(c)-9||
     [0,1,2].some(slot=>naturalSlot(p,slot)&&
       c.players.filter(q=>q.id!==p.id&&q.contractEnd>S.season&&naturalSlot(q,slot)).length<2);
    const merit=aiRosterPriority(c,p)>=c.base-4;

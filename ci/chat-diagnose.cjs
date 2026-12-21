@@ -73,7 +73,7 @@ function diagnose(cmd) {
   const workflow=api('actions/workflows/tests.yml');
   assert(workflow.state==='active','Workflow Tests JavaScript inactif');
   const runs=pages('actions/workflows/tests.yml/runs?branch=main&head_sha='+main,'workflow_runs');
-  // Même preuve que le gate : créneau horaire ou dispatch, jamais un push (mode rapide depuis le 20/12/2026).
+  // Même preuve que le gate : créneau de nuit ou dispatch, jamais un push (mode rapide depuis le 20/12/2026).
   const run=latestRun(runs,main,workflow.id,require('./chat-release.cjs').PREUVE_COMPLETE);
   const mainJobs=run?pages('actions/runs/'+run.id+'/jobs','jobs'):[];
   const mainCI=!!run&&run.status==='completed'&&run.conclusion==='success'&&completedSeven(mainJobs);
