@@ -188,5 +188,10 @@ test('lanceur à une et deux places : mêmes verdicts, échec propagé, journaux
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 }
 // Réserve R3 (21/12/2026) : suites qui réimportent via des liens vers native/godot, toujours seules.
+// Suite à chrono en ms (godot-portraits-prechauffage, rouge à deux places le 21/12/2026) : seule, seuil inchangé. Toute suite
+// Godot qui contrôle un chrono (« FAIL (chrono) ») doit être exclusive.
+for (const f of fs.readdirSync(path.join(__dirname)).filter(n => /^godot-.*\.gd$/.test(n)))
+  if (fs.readFileSync(path.join(__dirname, f), 'utf8').includes('FAIL (chrono)'))
+    assert.ok(GODOT_EXCLUSIVES.includes('tests/' + f.replace(/\.gd$/, '.cjs')), f + ' contrôle un chrono : sa suite doit être exclusive');
 for (const f of ['tests/godot-immersive-reception.cjs', 'tests/godot-ligne-retour-decision.cjs'])
   assert.ok(GODOT_EXCLUSIVES.includes(f), f + ' doit être exclusive');
