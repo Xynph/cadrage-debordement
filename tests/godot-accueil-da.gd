@@ -196,7 +196,8 @@ func pack_pages(taille_capture := Vector2i.ZERO, verifier_reponse := false) -> v
 			check(onglets != null and onglets.current_tab == 0, "Paramètres : premier onglet sélectionné")
 			var volume := node("PreferencesVolume") as SpinBox
 			var calme := node("PreferencesMotion") as CheckButton
-			check(volume != null and not volume.is_visible_in_tree(), "Paramètres : aucun réglage de son (son coupé)")
+			# Musique et son rétablis (#1939, 20/12/2026) : le volume global est de nouveau un réglage visible de Confort.
+			check(volume != null and volume.is_visible_in_tree(), "Paramètres : réglage du volume visible (son rétabli)")
 			check(calme != null and calme.is_visible_in_tree() and not calme.disabled, "Paramètres : mode calme accessible")
 			var libelles := app.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == "Mouvement réduit · mode calme")
 			check(libelles.size() == 1 and (libelles[0] as Label).get_theme_color("font_color").get_luminance() > 0.5, "Paramètres : libellés lisibles sur le fond sombre")
