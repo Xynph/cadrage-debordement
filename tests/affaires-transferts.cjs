@@ -253,8 +253,14 @@ test('Joueur libre : devis par joueur, affaire à la première proposition, sign
   assert.equal(lire('JSON.stringify(S)'), etatAvant, 'le devis par joueur n’écrit rien');
   assert.equal(lire('S.affairesTransferts===undefined'), true);
   assert.equal(devis.id, null); assert.equal(devis.libre, true); assert.equal(devis.playerId, p1);
-  assert.equal(devis.prime, lire(`${marche(p1)}.price`), 'prime à la signature = prix du marché');
+  // Piste A (21/12/2026) : la prime d'un libre est la règle du jeu (au moins une part de sa valeur), plus seulement son prix.
+  assert.equal(devis.prime, lire(`contractFee(${marche(p1)},'recruit')`), 'prime à la signature = règle du jeu (contractFee recruit)');
   assert.equal(devis.indemnite, devis.prime);
+  // Piste A (21/12/2026) : pour un libre noté 75 ou plus, prime = max(prix, 15 % de la valeur sous contrat) au millier ; sans plancher (marque primeLibreValeur), le prix seul.
+  assert.deepEqual(lire(`(()=>{const p=S.market.find(x=>x.dev&&x.rating>=75);if(!p)return null;
+   const attendu=Math.max(p.price,Math.round(0.15*transferValue(p)/1000)*1000),regle=contractFee(p,'recruit');
+   globalThis.nativeAncienPrimeLibreValeur=true;try{var ancienne=contractFee(p,'recruit');}finally{delete globalThis.nativeAncienPrimeLibreValeur;}
+   return {regle:regle===attendu,plancher:attendu>p.price,ancienne:ancienne===p.price};})()`), { regle: true, plancher: true, ancienne: true }, 'libre noté 75 ou plus : prime = max(prix, 15 % de la valeur)');
   assert.deepEqual(devis.refus, []); assert.deepEqual(devis.propositions, { n: 0, max: 3 });
   assert.equal(devis.paliers.length, 5);
   for (const p of devis.paliers) for (const y of devis.saisons) assert.ok(ACCUEIL.includes(p.accueil[y]), JSON.stringify(p));
