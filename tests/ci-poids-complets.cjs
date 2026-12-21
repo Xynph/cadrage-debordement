@@ -13,6 +13,11 @@ const { parseDir, regenerate, weightOf, MIN_S } = require('../ci/poids-planifica
 const profil = require('../ci/suite-weights.json');
 const root = path.join(__dirname, '..');
 
+// Motifs que tests.yml cherche par « grep -F » dans les suites d'un lot (ex. lectrices de la sauvegarde de fin de saison) :
+// lus dans le workflow, jamais écrits en clair ici (un test qui les cite serait pris pour une lectrice et ferait générer la
+// sauvegarde, ~20 min, dans son lot : constaté sur le run 50825372888).
+const WORKFLOW = fs.readFileSync(path.join(root, '.github/workflows/tests.yml'), 'utf8');
+const MOTIFS_LOTS = [...WORKFLOW.matchAll(/grep [^\n]*-F '([^']+)' "\$\{planifiees\[@\]\}"/g)].map(m => m[1]);
 const files = shard.allTestFiles();
 const godot = shard.godotTestFiles(files);
 
@@ -57,11 +62,19 @@ const godot = shard.godotTestFiles(files);
   const plan = Array.from({ length: SHARD_COUNT }, (_, i) => shard.suitesForShard(i + 1, 'full'));
   assert.deepEqual(plan.flat().sort(), files, 'chaque suite exactement une fois');
   const mobilite = fs.readFileSync(path.join(root, 'ci/mobilite-suites.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
-  const lectrices = mobilite.filter(f => fs.readFileSync(path.join(root, f), 'utf8').includes('helpers/sauvegarde-mobilite'));
+  const lectrices = mobilite.filter(f => MOTIFS_LOTS.some(m => fs.readFileSync(path.join(root, f), 'utf8').includes(m)));
   assert.ok(lectrices.length > 0);
   for (const f of lectrices) assert.ok(plan[SHARD_COUNT - 1].includes(f), f + ' hors du dernier lot (seul à générer la sauvegarde)');
   const retour = mobilite.filter(f => !lectrices.includes(f));
   assert.ok(new Set(retour.map(f => plan.findIndex(g => g.includes(f)))).size >= 2, 'selection-retour-club-* encore dans un seul lot');
+}
+
+// 4 bis. Aucun test de CI ne contient un motif que le workflow cherche dans les suites d'un lot.
+{
+  assert.ok(MOTIFS_LOTS.length >= 1, 'motif de la sauvegarde de fin de saison introuvable dans tests.yml');
+  const fautifs = files.filter(f => /^tests\/ci-[^/]+\.cjs$/.test(f))
+    .filter(f => MOTIFS_LOTS.some(m => fs.readFileSync(path.join(root, f), 'utf8').includes(m)));
+  assert.deepEqual(fautifs, [], 'test de CI pris pour une lectrice par le workflow (grep -F) : écrire le motif de façon non littérale');
 }
 
 // 5. Relevé : mesures des seules suites passées (ligne PASS), médiane +15 %, au moins 2 s ; modes completer et relever.
