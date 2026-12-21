@@ -227,7 +227,11 @@ run_one() {
   fi
   cd_feuille_harnais "$test"
   t0="$(date +%s%N)"
-  [[ -x /usr/bin/time ]] && timer=(/usr/bin/time -f "CD_CPU_PROFILE suite=$test user_s=%U system_s=%S wall_s=%e cpu_pct=%P max_rss_kb=%M")
+  # À plusieurs places, la mesure porte « places=N » : la durée est gonflée par la voisine, ci/suite-weights.cjs l'écarte
+  # (sinon le poids, donc la limite « 2 × poids », monterait sans décision). En série, ligne identique à avant.
+  local places_champ=""
+  (( parallel > 1 )) && places_champ=" places=$parallel"
+  [[ -x /usr/bin/time ]] && timer=(/usr/bin/time -f "CD_CPU_PROFILE suite=$test$places_champ user_s=%U system_s=%S wall_s=%e cpu_pct=%P max_rss_kb=%M")
   timeout --signal=TERM --kill-after=10s "$limit" "${timer[@]}" node "$test" > "$log" 2>&1 &
   echo $! > "$work/running/$idx.pid"
   wait $!
@@ -235,7 +239,7 @@ run_one() {
   rm -f "$work/running/$idx.pid"
   if [[ ${#timer[@]} -eq 0 ]]; then
     t1="$(date +%s%N)"
-    printf 'CD_CPU_PROFILE suite=%s wall_s=%d.%02d\n' "$test" $(( (t1-t0)/1000000000 )) $(( (t1-t0)/10000000%100 )) >> "$log"
+    printf 'CD_CPU_PROFILE suite=%s%s wall_s=%d.%02d\n' "$test" "$places_champ" $(( (t1-t0)/1000000000 )) $(( (t1-t0)/10000000%100 )) >> "$log"
   fi
   cd_suite_tmp_drop "$suite_tmp"
   verdict=OK

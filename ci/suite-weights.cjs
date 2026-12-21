@@ -22,6 +22,7 @@ const FILE = path.join(__dirname, 'suite-weights.json');
 const MARGIN = 0.15;
 const PROFILE = /CD_CPU_PROFILE suite=(tests\/[A-Za-z0-9._-]+\.cjs) .*\bwall_s=([0-9]+(?:\.[0-9]+)?)/;
 const RSS = /CD_CPU_PROFILE suite=(tests\/[A-Za-z0-9._-]+\.cjs) .*\bmax_rss_kb=([0-9]+)/;
+const MULTI_PLACES = /\bplaces=(?:[2-9]|[1-9][0-9]+)\b/;
 const MEMORY_MARGIN = 0.10;
 const MEMORY_DEFAULT_MB = 1024;
 const MEMORY_BUDGET_MB = 12288;
@@ -45,6 +46,9 @@ function parseLogs(dir, pattern = PROFILE) {
     for (const line of fs.readFileSync(path.join(dir, name), 'utf8').split('\n')) {
       // La ligne de commande /usr/bin/time contient aussi le motif : on l'ignore.
       if (line.includes('/usr/bin/time')) continue;
+      // Mesure prise à plusieurs suites Godot par machine (ci/run-godot-suites.sh, « places=N », N > 1) : durée gonflée par
+      // la voisine ; écartée, sans quoi le poids et la limite « 2 × poids » monteraient sans décision (21/12/2026).
+      if (MULTI_PLACES.test(line)) continue;
       const m = pattern.exec(line);
       if (m) ((samples[m[1]] ??= {})[match[1]] = Number(m[2]));
     }
@@ -106,4 +110,4 @@ if (require.main === module) {
   console.log(kind + ' : ' + Object.keys(samples).length + ' suites mesurées sur ' + runs.length + ' runs');
 }
 
-module.exports = { median, parseLogs, weightsFrom, memoryFrom, MARGIN, RSS, MEMORY_DEFAULT_MB, MEMORY_BUDGET_MB };
+module.exports = { MULTI_PLACES, median, parseLogs, weightsFrom, memoryFrom, MARGIN, RSS, MEMORY_DEFAULT_MB, MEMORY_BUDGET_MB };

@@ -55,10 +55,14 @@ const GODOT_MEMORY_DEFAULT_MB = 3500;
 //  - mesure-vitesse-jeu : mesure de la vitesse de la machine (coûts de référence de la jauge) ; une voisine fausserait la mesure.
 // Ressources partagées entre deux suites (relevé du 21/12/2026) : TMPDIR propre à chaque suite (déjà) ; dossier user:// de Godot
 // (profil par défaut quand CD_GODOT_DATA_DIR est absent, préférences, journaux) rendu propre à chaque suite par XDG_DATA_HOME
-// dès deux places ; aucun port réseau ouvert par les suites ; aucune écriture dans native/godot ni ailleurs dans le dépôt (les
+// dès deux places ; aucun port réseau ouvert par les suites ; aucune autre écriture repérée dans native/godot (les deux suites qui réimportent via des liens y sont exclusives ; les
 // imports se font sur des copies) ; un seul serveur X (xvfb-run -a) partagé, sans capture d'écran de la racine (rendus lus dans
 // le viewport) ; HOME et XDG_CACHE_HOME (archive Godot, cache Mesa) inchangés.
-const GODOT_EXCLUSIVES = Object.freeze(['tests/godot-engine.cjs', 'tests/mesure-vitesse-jeu.cjs']);
+//  - godot-immersive-reception et godot-ligne-retour-decision : relancent un import Godot dans une copie du projet dont les
+//    dossiers d'images sont des liens vers native/godot : l'import réécrit des fichiers .import partagés (relecture du
+//    21/12/2026) ; à côté d'une autre suite, rouge intermittent possible.
+const GODOT_EXCLUSIVES = Object.freeze(['tests/godot-engine.cjs', 'tests/mesure-vitesse-jeu.cjs',
+  'tests/godot-immersive-reception.cjs', 'tests/godot-ligne-retour-decision.cjs']);
 // Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
 // 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part
 // « Garde Godot » (godot-garde.yml, accord de Léo via le directeur, 02/12/2026 : ne pas attendre derrière le JS). Les push de

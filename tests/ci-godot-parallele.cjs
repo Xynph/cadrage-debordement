@@ -120,6 +120,9 @@ test('lanceur à une et deux places : mêmes verdicts, échec propagé, journaux
     const un = lancer(1), deux = lancer(2);
     assert.equal(un.status, 1, un.stdout + un.stderr);
     assert.deepEqual(normal(deux), normal(un), 'mêmes verdicts, lignes PASS et CD_CPU_PROFILE, même résumé');
+    // Réserve R2 (21/12/2026) : mesures à deux places marquées, mesures en série inchangées.
+    assert.ok(deux.stdout.match(/^CD_CPU_PROFILE .*$/gm).every(l => / places=2 /.test(l)), 'mesure à deux places non marquée');
+    assert.ok(un.stdout.match(/^CD_CPU_PROFILE .*$/gm).every(l => !/places=/.test(l)), 'mesure en série modifiée');
     assert.equal(normal(un).pass.length, 4);
     assert.ok(normal(un).entete, 'en-tête du résumé : ' + un.summary);
     assert.match(un.summary, /godot-rouge\.cjs \| ECHEC \(3\)/);
@@ -166,3 +169,24 @@ test('lanceur à une et deux places : mêmes verdicts, échec propagé, journaux
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Réserve R2 (21/12/2026) : les mesures prises à plusieurs places (durées gonflées par la voisine) n'entrent jamais dans les
+// poids de ci/suite-weights.json, donc jamais dans les limites « 2 × poids » ; le lanceur les marque « places=N ».
+{
+  const os = require('node:os');
+  const { parseLogs, MULTI_PLACES } = require('../ci/suite-weights.cjs');
+  const script = fs.readFileSync(path.join(__dirname, '..', 'ci/run-godot-suites.sh'), 'utf8');
+  assert.ok(script.includes('suite=$test$places_champ ') && script.includes('places_champ=" places=$parallel"'), 'marque places=N absente du lanceur');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-places-'));
+  try {
+    fs.writeFileSync(path.join(d, 'job-1-2.log'), [
+      'CD_CPU_PROFILE suite=tests/godot-a.cjs user_s=1 system_s=0 wall_s=100 cpu_pct=100% max_rss_kb=10',
+      'CD_CPU_PROFILE suite=tests/godot-b.cjs places=2 user_s=1 system_s=0 wall_s=900 cpu_pct=100% max_rss_kb=10',
+      'CD_CPU_PROFILE suite=tests/godot-c.cjs places=1 wall_s=50'].join('\n'));
+    assert.deepEqual(parseLogs(d).samples, { 'tests/godot-a.cjs': { 1: 100 }, 'tests/godot-c.cjs': { 1: 50 } }, 'mesure à deux places relue');
+    assert.ok(MULTI_PLACES.test('places=2') && MULTI_PLACES.test('places=12') && !MULTI_PLACES.test('places=1'));
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+}
+// Réserve R3 (21/12/2026) : suites qui réimportent via des liens vers native/godot, toujours seules.
+for (const f of ['tests/godot-immersive-reception.cjs', 'tests/godot-ligne-retour-decision.cjs'])
+  assert.ok(GODOT_EXCLUSIVES.includes(f), f + ' doit être exclusive');
