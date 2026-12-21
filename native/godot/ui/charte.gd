@@ -105,7 +105,7 @@ const RAYON_PANNEAU := 18
 const RAYON_CARTE := 12     ## carte dans un panneau (tuile de chiffre, carte « à décider »)
 const RETRAIT_CARTE := 6    ## coins concentriques (choix de Léo, 20/12/2026) : une carte dessine ses coins à RAYON_CARTE − RETRAIT_CARTE (12 → 6)
 const CARTE_CONCENTRIQUE := &"carte_concentrique"  ## méta d'un style de carte aux coins resserrés : reste une carte ombrée
-const FILET_PANNEAU := 0.55 ## liseré 1 px des panneaux : FILET à cette opacité
+const FILET_PANNEAU := 0.70 ## liseré 1 px des panneaux : FILET à cette opacité
 const RAYON_PETIT := 6      ## pastilles d'état, cases, vignettes, ligne sélectionnée (choix de Léo du 20/11/2026)
 const RAYON_PILULE := 999   ## Godot ramène le rayon à la demi-hauteur : pilule à toute taille
 
