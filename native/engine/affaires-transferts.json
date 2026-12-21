@@ -8,7 +8,13 @@
     "_doc": "Prime de signature d'un joueur libre (piste A, 21/12/2026) : au moins partValeur de sa valeur sous contrat (transferValue), part pleine à partir de notePleine, nulle jusqu'à noteDebut, progressive entre les deux ; arrondie au millier. Vaut aussi pour la prime d'un pré-contrat (valeur d'un contrat qui s'achève). Avant : deux semaines de salaire.",
     "partValeur": 0.15,
     "noteDebut": 65,
-    "notePleine": 75
+    "notePleine": 75,
+    "surcoutTitulaire": {
+      "_doc": "Salaire demandé par un joueur libre ou en fin de contrat (pré-contrat) qui serait titulaire chez nous (piste B, 21/12/2026) : il se sait parmi nos rangPlus meilleurs joueurs (roleNote, chacun à son poste) ; +debut au rang rangPlus, +plein au rang 1, progressif entre les deux, arrondi à la centaine. Pas pour nos joueurs ni pour un joueur sous contrat au-delà de la saison.",
+      "rangPlus": 15,
+      "debut": 0.15,
+      "plein": 0.25
+    }
   },
   "vedette": { "ecart": 5 },
   "etapes": {
