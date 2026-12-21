@@ -1,6 +1,9 @@
-# Mode rapide des PR et batterie horaire sur main (19/11/2026)
+# Mode rapide des PR et batterie complète de nuit sur main (19/11/2026, chaque nuit depuis le 21/12/2026)
 
 Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fusion).
+
+**Chaque nuit (décision de Léo, 21/12/2026)** : la batterie complète ne tourne plus chaque heure mais une fois par nuit
+(`tests.yml`, schedule `41 23 * * *` = 00:41 à Paris en hiver, 01:41 en été). Plus bas, « horaire » désigne ce créneau.
 
 1. PR en brouillon (CI légère), passation dans la description.
 2. Prête : passer la PR en prête et activer la fusion automatique en squash. La CI de la PR
@@ -11,7 +14,7 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    relances pour des rouges de lenteur sans lien avec la PR ; la batterie horaire de main suffit.
    Rouge seulement par délai dépassé : relance unique automatique (`relance-delai.yml`,
    `ci/relance-delai.sh`) ; une assertion rouge n'est jamais relancée.
-3. Chaque heure (`tests.yml`, schedule `41 * * * *`), la batterie complète (10 runners JS +
+3. Chaque nuit (`tests.yml`, schedule `41 23 * * *` ; chaque heure jusqu'au 21/12/2026), la batterie complète (10 runners JS +
    7 Godot) vérifie `main` ; sautée si ce commit a déjà une batterie horaire verte.
    Doublon évité (20/12/2026) : chaque fusion lance déjà un run `push` (19 lots JS) sur le même commit. Si ce run
    est vert, en cours ou en file, le créneau saute ses 19 lots JS et ne refait que les jobs Godot complets (que le
@@ -29,7 +32,7 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    PR de retour arrière avec fusion automatique. Plusieurs PR : pas de retour arrière
    automatique ; corriger main avant toute autre fusion.
 
-Risque accepté : un bug attrapé seulement par une suite longue peut rester jusqu'à une heure sur
-main. Poids des suites recalculés le 28/11 sur 8 batteries des 27-28/11 (`ci/suite-weights.cjs`, à refaire
+Risque accepté : un bug attrapé seulement par une suite longue peut rester jusqu'à une journée sur
+main (une heure avant le 21/12/2026). Poids des suites recalculés le 28/11 sur 8 batteries des 27-28/11 (`ci/suite-weights.cjs`, à refaire
 quand l'équilibre des shards se dégrade) : avant, des suites de 10 min sans poids (ex. l'audit de flux
 financier de l'intersaison) comptaient 1 s et entraient dans le mode rapide (PR à 15-25 min au lieu de 10).

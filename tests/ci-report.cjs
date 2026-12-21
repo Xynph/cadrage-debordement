@@ -18,6 +18,8 @@ assert.match(yaml,/COVERAGE: \$\{\{ needs\.classification\.outputs\.coverage \}\
 // Verdict toujours publié, sauf créneau horaire déjà vert sur ce commit (19/11/2026 : batterie complète horaire).
 assert.match(yaml,/if: \$\{\{ always\(\) && needs\.classification\.outputs\.deja_vert != 'true' \}\}/);
 assert.match(yaml,/schedule:full:success/);
+// Batterie complète une fois par nuit (décision de Léo, 21/12/2026 ; chaque heure avant) : un seul créneau.
+assert.match(yaml,/\n  schedule:\n    - cron: '41 23 \* \* \*'\n  workflow_dispatch:\n/);
 // Mode rapide des PR prêtes (suites courtes et modifiées), forcé en batterie complète par l'étiquette ou une PR du train ;
 // push de main en mode rapide aussi (20/12/2026), jamais workflow_dispatch ni le créneau horaire.
 assert.match(yaml,/rapide: \$\{\{ steps\.draft\.outputs\.rapide == 'true' \|\| github\.event_name == 'push' \}\}/);

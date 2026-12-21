@@ -48,7 +48,7 @@ const GODOT_SHARD_COUNT = 10;
 const GODOT_GARDE_COUNT = 3;
 // Mode rapide (PR prête sans étiquette `batterie-complete`, 19/11/2026) : suites dont le poids ne dépasse pas
 // RAPIDE_MAX_S, plus les suites modifiées par la PR quel que soit leur poids. La batterie complète tourne
-// chaque heure sur main (schedule).
+// chaque nuit sur main (schedule ; chaque heure jusqu'au 21/12/2026, décision de Léo).
 const RAPIDE_MAX_S = 60;
 // Côté Godot (suites en série, démarrage du moteur compris) : 20 s ; une suite Godot sans mesure (30 s par défaut) en est exclue.
 const RAPIDE_GODOT_MAX_S = 20;

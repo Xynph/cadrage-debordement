@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Créneau horaire (schedule) de tests.yml : que reste-t-il à lancer sur ce commit de main ? (20/12/2026)
+# Créneau de nuit (schedule, une fois par nuit depuis le 21/12/2026, décision de Léo ; horaire avant) de tests.yml : que reste-t-il à lancer sur ce commit de main ? (20/12/2026)
 # Depuis le 20/12/2026 (décision de Léo), le run `push` de chaque fusion tourne en mode rapide (suites courtes et
 # modifiées) : il ne couvre plus la batterie JS, et le créneau la refait en entier. Seul un run workflow_dispatch
 # (batterie complète, jamais en mode rapide) du même commit peut encore l'en dispenser.

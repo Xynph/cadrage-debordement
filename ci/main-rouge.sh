@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Batterie horaire rouge sur main (voir .github/workflows/main-rouge.yml).
+# Batterie complète (créneau de nuit depuis le 21/12/2026, horaire avant) rouge sur main (voir .github/workflows/main-rouge.yml).
 # Variables : GH_TOKEN, GITHUB_REPOSITORY, RUN_ID, ATTEMPT, SHA, EVENT (schedule par défaut, ou push), ESSAI (true = rien n'est écrit).
 set -uo pipefail
 REPO="${GITHUB_REPOSITORY:?}"
@@ -47,7 +47,7 @@ if (( ATTEMPT < 2 )); then
   exit 0
 fi
 
-# Main avancé depuis : la batterie horaire suivante tranchera (évite un retour arrière sur un état dépassé).
+# Main avancé depuis : la batterie de la nuit suivante (ou un workflow_dispatch) tranchera (évite un retour arrière sur un état dépassé).
 tete=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
 # Dernière batterie horaire verte sur main : point de départ des suspects.
 vert=$(gh api "repos/$REPO/actions/workflows/tests.yml/runs?event=schedule&branch=main&status=success&per_page=1" \
