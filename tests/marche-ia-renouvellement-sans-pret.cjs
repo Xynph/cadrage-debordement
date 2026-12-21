@@ -54,6 +54,26 @@ try {
   assert.deepEqual(titulaire(false), { auDessusLimite: true, sousPlafond: true, garde: true, fin: 1, libre: false }, 'titulaire prolongé malgré la limite et l’âge');
   assert.deepEqual(titulaire(true), { auDessusLimite: true, sousPlafond: true, garde: false, fin: null, libre: true }, 'ligne sans la marque : règle d’avant');
   console.log('Titulaire d’un club géré prolongé (règle du 21/12), libre avec l’ancienne règle : OK');
+
+  // Piste C2 (21/12/2026, marque clubsGeresLibres) : pendant une fenêtre de recrutement, un club géré évalue la vraie note d'un
+  // libre à ±2 près (au lieu de la déduire de son salaire : 58 sous 7 000 €) et sa limite de salaire s'élargit de 3 % pour un libre.
+  const reperage = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const c = S.clubs[S.worldMode.leagues.elite.members.filter(id => id !== S.club)[3]];
+    const p = S.economy.freeAgents.find(x => x.age >= 18 && x.age < 30);
+    const avant = { rating: p.rating, salary: p.salary };
+    Object.assign(p, { rating: 80, salary: 3000 });
+    ${ancien ? 'globalThis.nativeAncienClubsGeresLibres = true;' : ''}
+    try {
+      const e = aiRosterEvidenceLibre(c, p), limite = aiRosterWageLimit(c);
+      return { note: e.quality, fourchette: [e.noteMin, e.noteMax], fenetre: aiRosterWageLimitFenetre(c) - Math.round(limite * 1.03), hors: aiRosterWageLimitFenetre(c) === limite };
+    } finally { delete globalThis.nativeAncienClubsGeresLibres; Object.assign(p, avant); }
+  })())`));
+  const nouveau = reperage(false), ancien = reperage(true);
+  assert.ok(nouveau.note >= 78 && nouveau.note <= 82 && nouveau.fourchette[0] === nouveau.note - 2 && nouveau.fourchette[1] === nouveau.note + 2, 'note réelle à ±2 : ' + JSON.stringify(nouveau));
+  assert.equal(nouveau.fenetre, 0, 'limite de la fenêtre : +3 %');
+  assert.equal(nouveau.hors, false);
+  assert.deepEqual([ancien.note, ancien.hors], [58, true], 'ligne sans la marque : note déduite du salaire, limite seule');
+  console.log('Libre repéré par la cellule d’un club géré (règle du 21/12), salaire seul avec l’ancienne règle : OK');
 } finally {
   jeu.fermer();
 }

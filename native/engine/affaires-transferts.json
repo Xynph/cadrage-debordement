@@ -14,6 +14,11 @@
       "rangPlus": 15,
       "debut": 0.15,
       "plein": 0.25
+    },
+    "clubsGeres": {
+      "_doc": "Libres et clubs gérés (piste C2, choix de Léo du 21/12/2026) : pendant une fenêtre de recrutement, la cellule de recrutement d'un club géré évalue la vraie note d'un libre à ±ecartNote près (au lieu de la déduire de son salaire), et sa limite de salaire s'élargit de margeFenetre pour signer un libre (jamais hors fenêtre).",
+      "ecartNote": 2,
+      "margeFenetre": 0.03
     }
   },
   "vedette": { "ecart": 5 },

@@ -127,6 +127,19 @@ test('July 1 renewals in an ordinary week reconcile against their declared fees,
   f = july(); f.trace.writes.pop(); f.b.clubs[1].cash += 2500000;    // dotation provisoire jamais retirée
   assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
 });
+test('A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)', () => {
+  const semaine13 = () => {
+    const f = fixture();
+    f.b.clubs[1].cash -= 2000;
+    f.trace.writes.push({clubId: 1, delta: -2000, fn: 'aiRosterRecruitmentWeek'});
+    f.trace.events = [{clubId: 1, kind: 'recruit', fee: 2000, fn: 'aiRosterRecruitmentWeek'}];
+    return f;
+  };
+  let f = semaine13(), r = reconcile(f.a, f.b, f.trace);
+  assert.equal(r.ai.reconciled, 2); assert.equal(r.ai.recruits, -2000); assert.equal(r.ai.contracts, 0); assert.equal(r.ai.residual, 0);
+  f = semaine13(); f.trace.events = [];                              // prime non déclarée
+  assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
+});
 test('Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow', () => {
   let f = fixture(); f.b.clubs[1].cash += 999;                       // écriture non tracée
   assert.equal(reconcile(f.a, f.b, f.trace).rows[1].status, 'unknown');
