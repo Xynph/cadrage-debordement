@@ -45,6 +45,14 @@ const SUITES_DOUBLES = Object.freeze(['tests/budget-rechargement-2026.cjs', 'tes
 // 09/12/2026 (soir) : étape à 90 min, job à 100 : sur le run 48343165638 quatre jobs sur dix durent 71 à 76 min (poids inégaux) et deux
 // ont été coupés à 75 min. Filet de sécurité seulement : les budgets par suite (ci/run-godot-suites.sh) restent la vraie protection.
 const GODOT_SHARD_COUNT = 10;
+// 21/12/2026 (décision de Léo via le directeur, chantier « accélérer la CI ») : batterie complète (créneau de nuit et
+// workflow_dispatch) sur 16 lots Godot en série au lieu de 10 ; PR et mode rapide inchangés (10). Mêmes suites, même série,
+// mêmes délais : pire lot planifié 70,7 → 44,2 min. Au pic, 23 lots JS + 16 Godot = 39 jobs (classification avant, Validation
+// CI après) : au-delà d'environ 40 jobs du dépôt, des jobs attendent une machine (batterie plus longue, jamais en échec).
+const GODOT_SHARD_COUNT_COMPLET = 16;
+// Nombre de lots Godot selon l'événement, tel qu'écrit dans tests.yml (nom du job, matrice, commande).
+const GODOT_COMPLET_EXPR = "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')";
+const GODOT_LOTS_EXPR = '${{ ' + GODOT_COMPLET_EXPR + ' && ' + GODOT_SHARD_COUNT_COMPLET + ' || ' + GODOT_SHARD_COUNT + ' }}';
 // Garde Godot sur les pushes de main (accord de Léo via le directeur, 01/12/2026 ; renverse « jamais à chaque fusion ») :
 // 18 suites (ci/godot-garde.txt, ≈ 30 min de runner par run, mesuré le 02/12) sur trois jobs « Godot i/3 » du workflow à part
 // « Garde Godot » (godot-garde.yml, accord de Léo via le directeur, 02/12/2026 : ne pas attendre derrière le JS). Les push de
@@ -65,12 +73,12 @@ const OFFICIAL_JOBS = Object.freeze(['classification', ...SHARD_JOBS, 'Validatio
 const GODOT_JOBS = Object.freeze(Array.from({ length: GODOT_SHARD_COUNT },
   (_, i) => 'Godot ' + (i + 1) + '/' + GODOT_SHARD_COUNT));
 // Nom brut d'un job « godot » sauté de tests.yml.
-const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_SHARD_COUNT;
+const GODOT_JOB_SKIPPED = 'Godot ${{ matrix.shard }}/' + GODOT_LOTS_EXPR;
 // Jobs hors des listes exactes des gates : leur verdict est déjà porté par « Validation CI » (qui dépend d'eux),
 // et ils sont sautés sur une PR sans fichier Godot, donc absents de la liste officielle.
 // La seconde forme brute (total selon l'événement) reste reconnue : des PR ouvertes ont des runs joués avec le
 // tests.yml de #1451, que les outils de livraison relisent encore.
-const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
+const INFORMATIVE_JOB = /^Godot (?:[1-9][0-9]*|\$\{\{ matrix\.shard \}\})\/(?:[1-9][0-9]*|\$\{\{ github\.event_name == 'push' && [1-9][0-9]* \|\| [1-9][0-9]* \}\}|\$\{\{ \(github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\) && [1-9][0-9]* \|\| [1-9][0-9]* \}\})$/;
 
 // « Contrôle du run push » (#1938, créneau de nuit) : sauté dans les runs de PR, de push, de workflow_dispatch et dans
 // les créneaux qui refont la batterie, mais listé quand même par GitHub ; « Validation CI » dépend de lui et porte son
@@ -98,6 +106,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_SHARD_COUNT_COMPLET, GODOT_LOTS_EXPR, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };

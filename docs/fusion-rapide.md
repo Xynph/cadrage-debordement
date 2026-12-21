@@ -24,7 +24,7 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    (13-20/12), tous sur un commit déjà couvert par un push ; 17 avaient refait les 19 lots JS (~1 h 15 chacun).
    **Push de main en mode rapide** (décision de Léo, 20/12/2026) : le run `push` d'une fusion ne passe plus que les suites
    courtes et modifiées (~10-15 min au lieu de 70-87). Il ne couvre donc plus la batterie JS : le créneau de nuit refait
-   toujours les 19 lots JS et les 10 jobs Godot (seul un `workflow_dispatch` en cours ou vert l'en dispense), et
+   toujours les 23 lots JS et les 16 jobs Godot (seul un `workflow_dispatch` en cours ou vert l'en dispense), et
    « MAIN ROUGE » et le retour arrière partent toujours de lui (`main-rouge.yml`, inchangé).
    **Push déjà testé** (décision de Léo, 21/12/2026) : le run `push` saute ses lots JS quand le dernier run vert
    (couverture `full`) de la PR fusionnée a testé exactement le même arbre : base du run == parent du commit poussé, tête
