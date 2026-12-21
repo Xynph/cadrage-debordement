@@ -330,6 +330,7 @@ func lecteur_titre_le_plus_large() -> void:
 	var r := titre.get_global_rect()
 	var voulu := titre.get_theme_font("font").get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x
 	verifier(voulu <= r.size.x + 1.0, "Lecteur 1280 : titre « %s » entier (%.0f px voulus, %.0f dispo)" % [titre.text, voulu, r.size.x])
+	verifier(titre.get_theme_font_size("font_size") >= 12, "Lecteur 1280 : titre en 12 px au moins (%d)" % titre.get_theme_font_size("font_size"))
 	print("DEFAUTS_1280 Lecteur : « %s » %.0f / %.0f px, police %d" % [titre.text, voulu, r.size.x, titre.get_theme_font_size("font_size")])
 
 func staff_tout() -> void:
