@@ -338,6 +338,7 @@
       "tests/programme-entrainement.cjs": 133,
       "tests/prolongations-staff-credit-juillet.cjs": 26,
       "tests/prolongations-staff-engagements.cjs": 15,
+      "tests/prolonge-titulaires.cjs": 30,
       "tests/prolongations-staff-plafond-juillet.cjs": 53,
       "tests/prolongations-staff-profondeur-juillet.cjs": 52,
       "tests/prolongations-staff-retour-pret-juillet.cjs": 58,

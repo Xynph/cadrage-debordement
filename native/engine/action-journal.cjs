@@ -132,7 +132,9 @@
 // sans ce champ, il passait en plus des autres (jusqu'à 4 mails le même jour).
 // "plaintesSuivantes":true : le courrier « temps de jeu » va au plus lésé qui n'a pas déjà écrit dans la fenêtre de 30 jours
 // (club-mail.cjs, 21/12/2026) ; sans ce champ, un joueur déjà servi bloquait la plainte des autres.
-// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "prolongeTitulaires":true : à la bascule, un club géré prolonge ses 15 meilleurs au poste comme des joueurs indispensables
+// (limite de salaires frôlée, plafond de la ligue jamais franchi ; ai-roster-cycle.js, 21/12/2026) ; sans ce champ, règle d'avant.
+// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
