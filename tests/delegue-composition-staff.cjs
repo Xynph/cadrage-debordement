@@ -109,15 +109,17 @@ test('Délégation : case décochée, la feuille du joueur reste inchangée ; al
       model = jeu.call('begin_match', { delegated: true, composition: false });
       assert.equal(model.decisions.delegation.matchLineup, false, 'choix décoché mémorisé');
       const surLeTerrain = jeu.bridge.vm.run('(()=>{const l=S.live;return JSON.stringify(l.sheets[l.userSide].on)})()');
-      // Blessure à la séance lancée par ce coup d'envoi : le blessé ne peut pas jouer, la feuille est réparée
-      // (repairSheet) ; seul cas où elle bouge. Les autres titulaires restent dans les 23.
-      const blessesSeance = JSON.parse(avant).lineup.filter(id => !blessesAvant.has(id) && jeu.bridge.vm.run(`(player('${id}')?.injury||0)>0`));
+      // Blessure à la séance lancée par ce coup d'envoi (titulaire ou remplaçant) : le blessé ne peut pas jouer, la feuille
+      // est réparée (repairSheet) ; seul cas où elle bouge. Les autres joueurs de la feuille restent dans les 23.
+      const feuilleAvant = JSON.parse(avant), blessesSeance = [...feuilleAvant.lineup, ...feuilleAvant.bench].filter(id => !blessesAvant.has(id) && jeu.bridge.vm.run(`(player('${id}')?.injury||0)>0`));
       if (blessesSeance.length) {
         const on = JSON.parse(surLeTerrain), feuille = JSON.parse(jeu.bridge.vm.run(FEUILLE)), vingtTrois = new Set([...feuille.lineup, ...feuille.bench]);
         for (const id of blessesSeance) assert.ok(!on.includes(id), 'blessé à la séance du coup d’envoi : pas sur le terrain');
+        for (const id of blessesSeance) assert.ok(!vingtTrois.has(id), 'blessé à la séance du coup d’envoi : hors des 23');
+        for (const id of feuilleAvant.bench) if (!blessesSeance.includes(id)) assert.ok(vingtTrois.has(id), 'remplaçant apte gardé dans les 23 : ' + id);
         for (const id of JSON.parse(avant).lineup) if (!blessesSeance.includes(id)) assert.ok(vingtTrois.has(id), 'titulaire apte gardé dans les 23 : ' + id);
         assert.equal(surLeTerrain, JSON.stringify(feuille.lineup), 'XV sur le terrain = feuille réparée');
-        console.log(`journée ${w} : ${blessesSeance.length} titulaire(s) blessé(s) à la séance du coup d’envoi, feuille réparée`);
+        console.log(`journée ${w} : ${blessesSeance.length} joueur(s) de la feuille blessé(s) à la séance du coup d’envoi, feuille réparée`);
       } else {
         assert.equal(surLeTerrain, JSON.stringify(JSON.parse(avant).lineup), 'feuille inchangée au coup d’envoi');
         assert.equal(jeu.bridge.vm.run(FEUILLE), avant, 'feuille du joueur inchangée');

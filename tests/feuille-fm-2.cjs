@@ -12,8 +12,9 @@ test('Manuel : le blessé du jour sort de la feuille et la séance reste faite',
     const seance=trainWeek;
     trainWeek=function(){
       const deja=S.trained;
+      const avant=new Set(club().players.filter(p=>p.injury>0).map(p=>p.id));
       const result=seance();
-      if(!deja){player(S.lineup[0]).injury=3;repairSheet();}
+      if(!deja){globalThis.blessesSeanceTest=club().players.filter(p=>p.injury>0&&!avant.has(p.id)).map(p=>p.id);player(S.lineup[0]).injury=3;repairSheet();}
       return result;
     };
   }`);
@@ -23,6 +24,9 @@ test('Manuel : le blessé du jour sort de la feuille et la séance reste faite',
   assert.equal(r.model.meta.trained, true);
   assert.equal(r.model.meta.feuilleMessage, joueur + ' blessé à la séance. Complète la feuille.');
   attendu[0] = null;
+  // Un autre joueur de la feuille blessé par la séance elle-même sort aussi (même règle).
+  const blessesSeance = lire(jeu, 'globalThis.blessesSeanceTest||[]');
+  for (let i = 1; i < attendu.length; i++) if (blessesSeance.includes(attendu[i])) attendu[i] = null;
   assert.deepEqual(feuille(jeu), attendu);
   assert.deepEqual(jeunes(jeu), []);
 }));

@@ -49,6 +49,8 @@ const ANCIEN = [
   ["nativeAncienSansRecuStaff", "replay.staffSansRecu!==true"],
   ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"],
   ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
+  ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
+  ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');

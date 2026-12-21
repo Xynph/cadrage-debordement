@@ -515,7 +515,7 @@ const MAX_CARTES_DEPART = 60;
       const m = Math.round(F.s.morale ?? 70), band = m >= 75 ? 'haut' : m >= 55 ? 'moyen' : 'bas';
       return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band) } }];
     },
-    temps_de_jeu(F) {
+    temps_de_jeu(F, t, st) {
       if (!(F.s.round >= 3) || F.dow === 5) return [];
       const ratings = F.players.map(p => p.rating).sort((a, b) => a - b), median = ratings[Math.floor(ratings.length / 2)] || 0;
       const played = F.season.length;
@@ -525,8 +525,11 @@ const MAX_CARTES_DEPART = 60;
       const deficit = p => { const m = missed(p), dispo = played - m; return (m === 0 || dispo >= 3) && (Number(p.dev?.appearances) || 0) <= Math.floor(dispo / 3); };
       const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && deficit(p))
         .sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id)));
-      const p = list[0]; if (!p) return [];
-      return [{ key: p.id + ':' + F.s.season + ':' + Math.floor(dayNumber(F.d) / 30), player: p.id, vars: { ...playerVars(p), minutes: Number(p.dev?.minutes) || 0 } }];
+      // Le plus lésé qui n'a pas déjà écrit dans cette fenêtre de 30 jours (marque plaintesSuivantes) ; avant, un joueur
+      // déjà servi bloquait la plainte de tous les autres jusqu'à la fenêtre suivante.
+      const cle = p => p.id + ':' + F.s.season + ':' + Math.floor(dayNumber(F.d) / 30);
+      const p = globalThis.nativeAncienPlaintesSuivantes === true ? list[0] : list.find(x => !st?.sent?.['temps_de_jeu:' + cle(x)]); if (!p) return [];
+      return [{ key: cle(p), player: p.id, vars: { ...playerVars(p), minutes: Number(p.dev?.minutes) || 0 } }];
     },
     promesse_tenue(F) { return promiseOutcome(F, 'kept'); },
     promesse_rompue(F) { return promiseOutcome(F, 'broken'); },
@@ -1213,11 +1216,13 @@ const MAX_CARTES_DEPART = 60;
     const rang = {}, alterne = c => TYPES[c.type]?.declencheur === 'ds_contrats';
     for (const c of candidates) if (alterne(c)) c.rang = rang[c.type] = (rang[c.type] ?? -1) + 1;
     // Point de crise (marqueur pointCrise) : hors quotas, il prend la place du débrief de ce match.
-    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; if (!defaiteAncienne()) recitDefaite(s, st, F, d, !!k); }
+    let recit = false;
+    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; if (!defaiteAncienne()) recit = recitDefaite(s, st, F, d, !!k) && !k; }
     candidates.sort((a, b) => (TYPES[a.type]?.priorite ?? 99) - (TYPES[b.type]?.priorite ?? 99) || (a.rang ?? 0) - (b.rang ?? 0) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0));
     const week = monday(d), counts = {};
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
-    let received = 0;
+    // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
+    let received = recit && !plafondAncien() ? 1 : 0;
     const players = new Set();
     for (const c of candidates) {
       if (received >= (C.maxParJour ?? 3)) break;
@@ -2017,6 +2022,10 @@ const MAX_CARTES_DEPART = 60;
   // mémoire du club (S.memoireClub.souvenirs). Rien sur une victoire ou un nul ; la 3e défaite de suite garde le point de crise
   // (le souvenir seul est alors écrit). Hors quotas, sans réponse, sans tirage. Journal d'avant `defaiteRecit` : rien d'écrit.
   const defaiteAncienne = () => globalThis.nativeAncienDefaiteRecit === true;
+  // Plafond du jour (cadence.maxParJour) : le récit de défaite compte parmi les mails du jour, comme les lettres du conseil
+  // (defis-conseil.cjs) ; ligne de journal sans marque « plafondRecit » : il passait en plus des autres (jusqu'à 4 le même jour).
+  const plafondAncien = () => globalThis.nativeAncienPlafondRecit === true;
+  const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
   function genreDefaite(F, r, blesse) {
     const ecart = r.them - r.us;
     if (F.derby(r.opp)) return 'rival';
@@ -2041,6 +2050,8 @@ const MAX_CARTES_DEPART = 60;
     const genre = genreDefaite(F, r, !!blesse);
     if (!genre) return false;
     if (t.intervalle && st.memo.lastType?.defaite_recit && d < shift(st.memo.lastType.defaite_recit, t.intervalle)) return false;
+    // Boîte déjà pleine ce jour : le récit attend la réception du lendemain (fenêtre de trois jours après le match).
+    if (!crise && !plafondAncien() && mailsDuJour(st, d) >= (C.maxParJour ?? 3)) return false;
     const adversaire = F.name(r.opp), score = r.us + '-' + r.them, cap = captain(F);
     const jeune = genre === 'suspense' ? joues.filter(x => (Number(x.p.age) || 99) <= 22 && x.minutes >= 40).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null : null;
     // Qui parle : le jeune resté jusqu'au bout, le service médical pour une blessure, sinon le capitaine (jamais un blessé qui parle d'un autre).
