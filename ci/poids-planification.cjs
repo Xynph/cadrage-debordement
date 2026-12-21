@@ -9,7 +9,7 @@
 //   completer (défaut) : poids pour les seules suites qui n'en ont aucun (ici ni dans ci/suite-weights.json) ;
 //   relever : toutes les suites mesurées reprennent la médiane de ces journaux (recalcul hebdomadaire).
 // Le dossier contient les journaux bruts des jobs, nommés js-<run>-<job>.log (lots « Suites i/N ») et
-// godot-<run>-<job>.log (lots « Godot i/10 ») ; ci/poids-journaux.sh les télécharge.
+// godot-<run>-<job>.log (lots « Godot i/N », 10 ou 16) ; ci/poids-journaux.sh les télécharge.
 // Suites que ces journaux ne mesurent pas (rouges partout, nouvelles) : poids précédent gardé.
 // Suites de la garde Godot (ci/godot-garde.txt) : poids Godot inchangés (budget de 600 s des jobs de garde).
 const fs = require('node:fs');
