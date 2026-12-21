@@ -92,4 +92,18 @@ function controler(jeu, etiquette = '') {
   return { masse, annuelle: budget?.masseSalariale ?? null, ecart: budget ? budget.masseSalariale - masse * 52 : null };
 }
 
-module.exports = { lire, run, semaine, poser, empreinte, controler };
+// Règles plus récentes que les bases figées des rejeux de juillet (journal-juillet-main-*, journal-fins-main-*, écrites le 16/12/2026)
+// qui changent la bascule de saison. Ces tests comparent la bascule d'une carrière rejouée à celle que main a calculée ce jour-là : la
+// règle plus récente est coupée pendant la bascule (drapeau d'ancienne règle de journal-marques.cjs), le sujet du test (mouvements
+// du 1er juillet) reste celui de la version courante. Une règle nouvelle qui agit à la bascule s'ajoute ici, avec sa date.
+const REGLES_APRES_BASE = [
+  'nativeAncienProlongeTitulaires', // piste C, 21/12/2026 : les clubs gérés prolongent leurs titulaires
+];
+const marquesConnues = new Set(require('../../native/engine/journal-marques.cjs').MARQUES.map(m => m.ancien));
+for (const n of REGLES_APRES_BASE) if (!marquesConnues.has(n)) throw Error('Drapeau absent du registre des marques : ' + n);
+const basculeReglesDeLaBase = (jeu, action) => {
+  jeu.bridge.vm.run(REGLES_APRES_BASE.map(n => 'globalThis.' + n + ' = true;').join(''));
+  try { return action(); } finally { jeu.bridge.vm.run(REGLES_APRES_BASE.map(n => 'delete globalThis.' + n + ';').join('')); }
+};
+
+module.exports = { lire, run, semaine, poser, empreinte, controler, basculeReglesDeLaBase, REGLES_APRES_BASE };
