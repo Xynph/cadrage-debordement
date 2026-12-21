@@ -102,6 +102,8 @@ func clavier_et_retour() -> void:
 		for geste: String in ["Échap", "croix", "clic à côté", "Alt+←"]:
 			app._navigate(route)
 			await settle(10)
+			# Une requête du moteur encore en cours (machine lente) refuse l'ouverture : on attend la réponse, sans rien changer à ce qui est vérifié.
+			await wait_idle()
 			var cas := "Depuis %s, %s" % [route, geste]
 			var page_avant: int = app.root_content.get_instance_id()
 			check(app.navigation_controller.open_entity({"kind": "fixture", "id": match_id}), cas + " : la rencontre s'ouvre")
