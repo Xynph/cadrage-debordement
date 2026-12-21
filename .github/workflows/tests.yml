@@ -239,7 +239,7 @@ jobs:
           # de 12 Go. Budgets par suite, journaux groupés et résumé : ci/run-shard-suites.sh.
           bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/23 ($COVERAGE)" 3
   godot:
-    name: Godot ${{ matrix.shard }}/10
+    name: Godot ${{ matrix.shard }}/${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 16 || 10 }}
     needs: classification
     # Suites qui pilotent le SDK (source lisant CD_GODOT_EXE ou CD_GODOT_EXECUTABLE).
     # BLOQUANT (14/11) : « Validation CI » dépend de ce job (voir validation ci-dessous).
@@ -258,7 +258,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        # Batterie complète (nuit, workflow_dispatch) : 16 lots en série ; PR : 10 (ci/ci-jobs.cjs, 21/12/2026).
+        shard: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]' || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]') }}
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     timeout-minutes: 100
     env:
@@ -353,6 +354,7 @@ jobs:
         timeout-minutes: 90
         env:
           SHARD: ${{ matrix.shard }}
+          LOTS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 16 || 10 }}
           CD_RAPIDE: ${{ needs.classification.outputs.rapide == 'true' && '1' || '0' }}
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -360,10 +362,10 @@ jobs:
           CD_RETOUR_CLUB_DIR: ${{ runner.temp }}/retour-club
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" godot 10 > "$RUNNER_TEMP/godot-suites.txt"
-          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/10 : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node ci/shard-tests.cjs "$SHARD" godot "$LOTS" > "$RUNNER_TEMP/godot-suites.txt"
+          if [[ ! -s "$RUNNER_TEMP/godot-suites.txt" ]]; then echo "### Godot $SHARD/$LOTS : aucune suite (mode rapide)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           xvfb-run -a -s "-screen 0 1920x1080x24" \
-            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/10"
+            bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/$LOTS"
   controle-push:
     name: Contrôle du run push
     # Créneau de nuit dont les lots JS sont couverts par le run push du même commit : en attend le verdict. Rouge si le

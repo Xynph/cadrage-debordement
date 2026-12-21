@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Télécharge les journaux des lots « Suites i/N » et « Godot i/10 » des dernières batteries complètes de main
+# Télécharge les journaux des lots « Suites i/N » et « Godot i/N » des dernières batteries complètes de main
 # (workflow « Tests JavaScript », événements schedule et workflow_dispatch, runs terminés), pour ci/poids-planification.cjs.
 # Usage : bash ci/poids-journaux.sh <dossier> [nombre-de-batteries, défaut 8]
 # Fichiers écrits : js-<run>-<job>.log et godot-<run>-<job>.log, réduits aux lignes CD_CPU_PROFILE et PASS.

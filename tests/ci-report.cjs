@@ -37,7 +37,7 @@ assert.match(yaml,/cancel-in-progress: \$\{\{ github\.event_name == 'pull_reques
 const shardJob=yaml.split('\n  shards:\n')[1].split('\n  godot:\n')[0];
 assert.match(shardJob,/needs\.classification\.outputs\.draft != 'true'/);
 // Nombre de shards : une seule source (ci/ci-jobs.cjs) que la matrice doit refléter.
-const {SHARD_COUNT,SHARD_PARALLEL,GODOT_SHARD_COUNT,GODOT_GARDE_COUNT,OFFICIAL_JOBS,isInformativeJob,GODOT_JOB_SKIPPED}=require('../ci/ci-jobs.cjs');
+const {GODOT_SHARD_COUNT_COMPLET,GODOT_LOTS_EXPR,SHARD_COUNT,SHARD_PARALLEL,GODOT_SHARD_COUNT,GODOT_GARDE_COUNT,OFFICIAL_JOBS,isInformativeJob,GODOT_JOB_SKIPPED}=require('../ci/ci-jobs.cjs');
 const range=n=>Array.from({length:n},(_,i)=>i+1).join(', ');
 assert.equal(SHARD_COUNT,23);
 assert.equal(SHARD_PARALLEL,3);
@@ -53,10 +53,15 @@ const godot=yaml.split('\n  godot:\n')[1].split('\n  validation:\n')[0];
 // contrôlé plus bas). Ici, retour au contrat d'avant #1451 pour push : les jobs Godot de ce workflow, jamais sur push.
 assert.equal(GODOT_GARDE_COUNT,3);
 assert.equal(GODOT_SHARD_COUNT,10);
-assert.ok(godot.includes('    name: Godot ${{ matrix.shard }}/'+GODOT_SHARD_COUNT+'\n'));
-assert.ok(godot.includes('        shard: ['+range(GODOT_SHARD_COUNT)+']\n'));
-assert.ok(godot.includes('node ci/shard-tests.cjs "$SHARD" godot '+GODOT_SHARD_COUNT+' '));
-assert.ok(godot.includes('"Godot $SHARD/'+GODOT_SHARD_COUNT+'"'));
+// Batterie complète (nuit, workflow_dispatch) : 16 lots Godot ; PR : 10 (21/12/2026). Même expression partout.
+assert.equal(GODOT_SHARD_COUNT_COMPLET,16);
+assert.equal(GODOT_LOTS_EXPR,"${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 16 || 10 }}");
+assert.ok(godot.includes('    name: Godot ${{ matrix.shard }}/'+GODOT_LOTS_EXPR+'\n'));
+assert.ok(godot.includes("        shard: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["+range(GODOT_SHARD_COUNT_COMPLET)+"]' || '["+range(GODOT_SHARD_COUNT)+"]') }}\n"));
+assert.ok(godot.includes('          LOTS: '+GODOT_LOTS_EXPR+'\n'));
+assert.ok(godot.includes('node ci/shard-tests.cjs "$SHARD" godot "$LOTS" '));
+assert.ok(godot.includes('"Godot $SHARD/$LOTS"'));
+assert.doesNotMatch(godot,/Godot \$SHARD\/[0-9]|godot [0-9]+ >/,'aucun nombre de lots Godot écrit en dur dans le job');
 assert.doesNotMatch(godot,/godot-garde "|COVERAGE_GODOT|github\.event_name == 'push'/,'aucune garde sur push dans tests.yml');
 // Le nom brut d'un job sauté reste reconnu comme informatif, comme « Godot i/3 », « Godot i/7 » et la forme brute des
 // runs joués avec le tests.yml de #1451 (PR encore ouvertes).
