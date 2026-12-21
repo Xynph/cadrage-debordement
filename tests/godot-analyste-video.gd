@@ -89,6 +89,26 @@ func fenetre() -> Node:
 	var f := app.find_child(Analyste.FENETRE, true, false)
 	return f if f != null and not f.is_queued_for_deletion() else null
 
+func C_DENSITE() -> float:
+	return load("res://ui/immersive08/components.gd").density
+
+## Le panneau est plus haut que la zone de lecture quand le courrier réserve de la place à ses pièces liées (selon les
+## données du match) : les derniers verdicts se lisent alors en faisant défiler, comme le fait le joueur. Sans cela le clic
+## tombait sur le bouton du pied (courrier ouvert vers la Préparation) et non sur le verdict.
+func montrer(lien: Control) -> void:
+	var lecture := trouver("InboxReadingScroll") as ScrollContainer
+	if lecture == null: return
+	lecture.ensure_control_visible(lien)
+	await settle()
+
+## Mise en page du pied du courrier : défilement, pied, bouton d'ouverture, panneau, densité (diagnostic d'un chevauchement).
+func pied_du_courrier() -> String:
+	var bt := trouver("InboxClubMailOpen")
+	var ft := trouver("InboxFooter")
+	var sc := trouver("InboxReadingScroll")
+	var fo := trouver("AnalysteFond")
+	return "PIED densité %.3f défilement %s pied %s bouton %s fond %s" % [load("res://ui/immersive08/components.gd").density, rect(sc) if sc else "-", rect(ft) if ft else "-", rect(bt) if bt else "-", rect(fo) if fo else "-"]
+
 ## Contrôles qui captent la souris au point `pt`, du plus bas au plus haut dans l'arbre (les 8 derniers).
 func dessus_du_point(pt: Vector2) -> Array:
 	var sortie: Array = []
@@ -200,13 +220,21 @@ func run() -> void:
 		# Occasions : un ballon par essai.
 		var ballons := app.find_children("AnalysteEssaiLien*", "Button", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
 		check(ballons.size() == essais[0] + essais[1], "%s : un ballon par essai sur la courbe des occasions (%d)" % [nom, ballons.size()])
+		# Pire cas rendu déterministe : selon les données du match, le courrier réserve ~226 px à ses pièces liées et la zone de
+		# lecture est plus courte que le panneau (les derniers verdicts sont alors hors de la zone visible). On y est toujours.
+		if lecture != null:
+			var ft := trouver("InboxFooter")
+			lecture.size.y -= 226.0 * C_DENSITE()
+			if ft != null: ft.position.y -= 226.0 * C_DENSITE()
+			await settle()
 		# Verdicts → petite fenêtre.
 		for v: Array in [["attaque", "AnalysteOccasions"], ["occasions", "AnalysteOccasions"], ["domination", "AnalysteDomination"], ["conquete", "AnalysteConquete"], ["discipline", "AnalysteConquete"], ["defense", "AnalysteJoueurs"]]:
 			var lien := trouver("AnalysteVerdictLien_" + str(v[0]))
 			check(lien != null, "%s : verdict %s cliquable" % [nom, v[0]])
 			if lien == null: continue
+			await montrer(lien)
 			var pt: Vector2 = lien.get_global_transform_with_canvas() * (lien.size * .5)
-			var avant := dessus_du_point(pt)
+			var avant := dessus_du_point(pt) + [pied_du_courrier()]
 			await cliquer(lien)
 			check(fenetre() != null, "%s : verdict %s → petite fenêtre%s" % [nom, v[0], "" if fenetre() != null else " ; AVANT le clic au point : %s ; %s" % [avant, diagnostic_clic(lien, pt)]])
 			var panneau := trouver(Analyste.FENETRE + "Panneau")
