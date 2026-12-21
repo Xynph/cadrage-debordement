@@ -261,10 +261,12 @@ class Pastille extends Control:
 		var ecart := maxf(1.0, t * 0.1)
 		var gauche := centre.x - (nombre * t + (nombre - 1) * ecart) / 2.0
 		var haut := t * 0.82
+		# Alignement optique : la masse d'un triangle est vers sa base ; on le remonte (▲) ou le descend (▼) d'un douzième de sa hauteur.
+		var decalage := -haut / 12.0 if cran > 0 else haut / 12.0
 		for i in nombre:
 			var x := gauche + i * (t + ecart)
-			var base := centre.y + haut / 2.0 if cran > 0 else centre.y - haut / 2.0
-			var pointe := centre.y - haut / 2.0 if cran > 0 else centre.y + haut / 2.0
+			var base := centre.y + decalage + (haut / 2.0 if cran > 0 else -haut / 2.0)
+			var pointe := centre.y + decalage + (-haut / 2.0 if cran > 0 else haut / 2.0)
 			draw_colored_polygon(PackedVector2Array([Vector2(x, base), Vector2(x + t / 2.0, pointe), Vector2(x + t, base)]), encre)
 
 ## Chevrons empilés d'une qualité travaillée par une séance (effet annoncé, pas une progression constatée).
