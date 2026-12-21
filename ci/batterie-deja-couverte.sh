@@ -13,7 +13,7 @@ set -uo pipefail
 sortie="${GITHUB_OUTPUT:-/dev/stdout}"
 vert=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=schedule&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""' 2>/dev/null || echo "")
 if [[ -n "$vert" && "$vert" == "$GITHUB_SHA" ]]; then
-  echo "deja_vert=true" >> "$sortie"; echo "main $GITHUB_SHA déjà vert (créneau horaire) : rien à relancer"; exit 0
+  echo "deja_vert=true" >> "$sortie"; echo "main $GITHUB_SHA déjà vert (créneau de nuit) : rien à relancer"; exit 0
 fi
 # id, événement, état, conclusion : runs workflow_dispatch du même commit (ni le créneau, ni le push en mode rapide).
 lignes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?branch=main&head_sha=$GITHUB_SHA&per_page=50" \

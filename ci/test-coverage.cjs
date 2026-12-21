@@ -115,9 +115,27 @@ function readDiffs({ event, base, head, before }, git = runGit) {
   return null;
 }
 
-// Suites JS qui peuvent lire les fichiers Godot (critère statique prudent) : leur source, ou celle d'une aide de
-// tests/helpers/ qu'elle charge directement par require, mentionne native/godot ou un fichier .gd, ou pilote le SDK.
-const LIT_GODOT = /native\/godot|\.gd\b|\bprocess\.env\.CD_GODOT_EXE(?:CUTABLE)?\b/;
+// Suites JS qui peuvent lire les fichiers d'une PR godot-ui (critère statique prudent) : leur source, ou celle d'une aide
+// de tests/helpers/ qu'elle charge directement par require, satisfait l'un des motifs ci-dessous.
+const Q = '[\'"`]';
+const LIT_GODOT_MOTIFS = Object.freeze([
+  // native/godot écrit en clair, un fichier .gd, le pilotage du SDK.
+  /native\/godot/, /\.gd\b/, /\bprocess\.env\.CD_GODOT_EXE(?:CUTABLE)?\b/,
+  // Chemin construit : path.join(ROOT, 'native', 'godot', …), '../native', 'godot', 'native/' + 'godot'.
+  new RegExp(Q + '(?:\\.\\.\\/)*native\\/?' + Q + '\\s*,\\s*' + Q + 'godot'),
+  new RegExp('native\\/' + Q + '\\s*\\+\\s*' + Q + 'godot'),
+  // native/ entier (balayage : path.join(root, 'native'), files('native', …)), sauf native/engine seul.
+  new RegExp(Q + '(?:\\.\\.\\/)*native\\/?' + Q + '(?!\\s*,\\s*' + Q + 'engine' + Q + ')'),
+  // Racine du dépôt balayée : walk(root), readdirSync(ROOT, …), git ls-files, ou liste de dossier avec la racine
+  // path.resolve(__dirname, '..') dans la même suite.
+  /\b(?:readdirSync|readdir|opendirSync|walk|fouiller|parcourir)\(\s*(?:root|ROOT|REPO|REPO_ROOT|repoRoot|racine|RACINE)\s*[,)]/,
+  /\bls-files\b/,
+  /^(?=[\s\S]*\b(?:readdirSync|opendirSync)\b)[\s\S]*__dirname\s*,\s*['"`]\.\.\/?['"`]\s*\)/,
+  // Documentation : une PR godot-ui peut toucher docs/ et les .md de la racine ; leurs lecteurs tournent toujours
+  // (11 suites, 0,5 min, mesuré le 21/12/2026), plus simple et aussi sûr qu'une sélection selon le diff.
+  new RegExp(Q + '\\/?(?:\\.\\.\\/)*docs(?:\\/|' + Q + ')'), /\b(?:AGENTS|README|DEVELOPPEMENT|CLAUDE)\.md\b/
+]);
+const LIT_GODOT = { test: source => LIT_GODOT_MOTIFS.some(motif => motif.test(source)) };
 const readRepo = file => fs.readFileSync(path.join(REPO, file), 'utf8');
 function suitesLisantGodot(all, read = readRepo) {
   const aides = new Map();

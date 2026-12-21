@@ -48,13 +48,13 @@ jobs:
       # Mode rapide (PR prête sans étiquette `batterie-complete`, hors PR du train) : suites courtes et
       # suites modifiées seulement (ci/shard-tests.cjs, CD_RAPIDE). Batterie complète chaque nuit sur main.
       # Push sur main aussi en mode rapide (décision de Léo, 20/12/2026) : la batterie complète JS + Godot reste celle du
-      # créneau horaire, qui ne se fie plus au run push (ci/batterie-deja-couverte.sh) ; MAIN ROUGE et retour arrière
+      # créneau de nuit, qui ne se fie plus au run push (ci/batterie-deja-couverte.sh) ; MAIN ROUGE et retour arrière
       # partent toujours du créneau (main-rouge.yml).
       rapide: ${{ steps.draft.outputs.rapide == 'true' || github.event_name == 'push' }}
       tests_modifies: ${{ steps.diff.outputs.tests_modifies }}
-      # Créneau horaire : main déjà vérifié par une batterie horaire verte sur ce commit -> rien à relancer.
+      # Créneau de nuit : main déjà vérifié par une batterie de nuit verte sur ce commit -> rien à relancer.
       deja_vert: ${{ steps.deja.outputs.deja_vert == 'true' }}
-      # Créneau horaire : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 19 lots
+      # Créneau de nuit : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 19 lots
       # JS : on ne les refait pas (Godot complet tourne quand même) ; « Contrôle du run push » en attend le verdict. Un run
       # push (mode rapide depuis le 20/12/2026) ne couvre plus rien.
       js_par_push: ${{ steps.deja.outputs.js_par_push == 'true' }}
@@ -248,7 +248,7 @@ jobs:
     #  - PR « godot-ui » (interface Godot seule, décision de Léo du 21/12/2026) : jobs Godot obligatoires, sélection inchangée ;
     #  - autre PR (aucun fichier Godot) : job sauté, et un job sauté ne fait pas échouer l'agrégateur ;
     #  - workflow_dispatch : tourne et doit réussir ;
-    #  - créneau horaire (schedule) sur main : batterie Godot complète, obligatoire (19/11/2026).
+    #  - créneau de nuit (schedule) sur main : batterie Godot complète, obligatoire (19/11/2026).
     # Mode rapide d'une PR : suites Godot courtes et modifiées seulement (CD_RAPIDE), plus la liste minimale de
     # ci/godot-garde.txt. Recette Godot ciblée d'une PR : étiquette `godot-sdk` (godot-sdk.yml, workflow à part, non requis).
     # Pas lancé ici sur les push de main : la garde Godot des fusions a son propre workflow (godot-garde.yml,
@@ -366,7 +366,7 @@ jobs:
             bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites.txt" "Godot $SHARD/10"
   controle-push:
     name: Contrôle du run push
-    # Créneau horaire dont les lots JS sont couverts par le run push du même commit : en attend le verdict. Rouge si le
+    # Créneau de nuit dont les lots JS sont couverts par le run push du même commit : en attend le verdict. Rouge si le
     # push est rouge (comme avant, quand le créneau refaisait les lots) ; annulé = remplacé par un run plus récent de main,
     # qui teste ce commit avec les suivants (règle de la concurrence ci-dessus) : ni rouge ni vert, rien à rejouer.
     needs: classification
@@ -375,7 +375,7 @@ jobs:
     timeout-minutes: 185
     steps:
       # Le script ci/attendre-run-push.sh doit être présent : sans extraction, « No such file or directory »
-      # rendait chaque créneau horaire rouge (corrigé le 20/12/2026, suite de #1938).
+      # rendait chaque créneau de nuit rouge (corrigé le 20/12/2026, suite de #1938).
       - uses: actions/checkout@v5
         with:
           sparse-checkout: ci
@@ -424,7 +424,7 @@ jobs:
                 result='SUCCÈS' ;;
             esac
           fi
-          # Créneau horaire dont les lots JS sont couverts par le run push du même commit : lots sautés, mais le contrôle du
+          # Créneau de nuit dont les lots JS sont couverts par le run push du même commit : lots sautés, mais le contrôle du
           # run push doit être vert ; commit vérifié par la batterie push (JS) et le créneau (Godot).
           if [[ "$result" == 'ÉCHEC' && "$CLASSIFICATION" == success && "$EVENT_NAME:$COVERAGE:$SHARDS" == schedule:full:skipped &&
                 "${JS_PAR_PUSH:-false}" == true && "$CONTROLE_PUSH" == success ]]; then

@@ -15,13 +15,13 @@ assert.match(yaml,/EVENT_NAME: \$\{\{ github\.event_name \}\}/);
 assert.match(yaml,/CLASSIFICATION: \$\{\{ needs\.classification\.result \}\}/);
 assert.match(yaml,/SHARDS: \$\{\{ needs\.shards\.result \}\}/);
 assert.match(yaml,/COVERAGE: \$\{\{ needs\.classification\.outputs\.coverage \}\}/);
-// Verdict toujours publié, sauf créneau horaire déjà vert sur ce commit (19/11/2026 : batterie complète horaire).
+// Verdict toujours publié, sauf créneau de nuit déjà vert sur ce commit (19/11/2026 : batterie complète de nuit).
 assert.match(yaml,/if: \$\{\{ always\(\) && needs\.classification\.outputs\.deja_vert != 'true' \}\}/);
 assert.match(yaml,/schedule:full:success/);
 // Batterie complète une fois par nuit (décision de Léo, 21/12/2026 ; chaque heure avant) : un seul créneau.
 assert.match(yaml,/\n  schedule:\n    - cron: '41 23 \* \* \*'\n  workflow_dispatch:\n/);
 // Mode rapide des PR prêtes (suites courtes et modifiées), forcé en batterie complète par l'étiquette ou une PR du train ;
-// push de main en mode rapide aussi (20/12/2026), jamais workflow_dispatch ni le créneau horaire.
+// push de main en mode rapide aussi (20/12/2026), jamais workflow_dispatch ni le créneau de nuit.
 assert.match(yaml,/rapide: \$\{\{ steps\.draft\.outputs\.rapide == 'true' \|\| github\.event_name == 'push' \}\}/);
 assert.doesNotMatch(yaml,/rapide: [^\n]*(?:schedule|workflow_dispatch)/);
 assert.match(yaml,/grep -qx 'batterie-complete'/);
@@ -68,7 +68,7 @@ assert.equal(isInformativeJob({name:'Godot 1/x'}),false);
 assert.ok(yaml.includes('    name: Contrôle du run push\n'),'nom du job de contrôle');
 assert.equal(isInformativeJob({name:'Contrôle du run push'}),true);
 assert.equal(isInformativeJob({name:'Validation CI'}),false);
-// Bloquants partout (créneau horaire compris depuis le 19/11/2026).
+// Bloquants partout (créneau de nuit compris depuis le 19/11/2026).
 assert.doesNotMatch(godot,/continue-on-error/);
 assert.match(godot,/CD_RAPIDE: /);
 // PR prête dont le diff touche des fichiers Godot, workflow_dispatch et créneau régulier ; à chaque fusion, c'est le
@@ -167,7 +167,7 @@ try {
   ['push','godot-ui','success','success',1,'false','skipped','false'],
   ['workflow_dispatch','godot-ui','success','success',1,'false','success'],
   ['schedule','godot-ui','success','success',1,'false','success'],
-  // Créneau horaire (20/12/2026) : lots JS sautés car le run push du même commit les couvre ; Godot complet obligatoire.
+  // Créneau de nuit (20/12/2026) : lots JS sautés car le run push du même commit les couvre ; Godot complet obligatoire.
   // Vérifié seulement si le contrôle du run push est vert ; push rouge, annulé côté job ou contrôle absent : jamais vert.
   ['schedule','full','success','success',0,'false','success'],
   ['schedule','full','skipped','success',0,'false','success','false','true','success'],
@@ -252,7 +252,7 @@ assert.ok(garde.includes('bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites
 // SDK obligatoire : posé par le lanceur commun, jamais une suite sautée comptée verte.
 assert.match(fs.readFileSync(path.resolve(__dirname,'../ci/run-godot-suites.sh'),'utf8'),/^export CD_GODOT_REQUIRED=1$/m);
 for(const i of range(GODOT_GARDE_COUNT).split(', '))assert.equal(isInformativeJob({name:'Godot '+i+'/'+GODOT_GARDE_COUNT}),true);
-// Créneau horaire : décision « que reste-t-il à lancer ? » (ci/batterie-deja-couverte.sh) avec un faux gh qui rend les runs
+// Créneau de nuit : décision « que reste-t-il à lancer ? » (ci/batterie-deja-couverte.sh) avec un faux gh qui rend les runs
 // du même commit, puis attente du verdict du run push (ci/attendre-run-push.sh). Avant : 2 batteries JS par fusion (push + créneau).
 {
  const bin=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-gh-'));

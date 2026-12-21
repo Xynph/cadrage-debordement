@@ -5,6 +5,9 @@
 # Suites courtes (poids ≤ 60 s dans ci/suite-weights.json) pour rester dans le mode rapide ; ≈ 10 min au total.
 # Une suite renommée ou retirée rend les lots rouges (« Suite ciblée absente »), jamais une liste tronquée.
 
+# Règle des vrais noms : parcourt tout native/ (.gd, .tscn, .json) et la racine du dépôt
+tests/base-names-leak.cjs
+
 # Sauvegarde et chargement
 tests/saves.cjs
 tests/sauvegarde-monde-main.cjs

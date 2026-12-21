@@ -95,6 +95,7 @@ test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot t
   assert.ok(selected.length < all.length / 2, 'sélection trop large : ' + selected.length);
   const temoin = temoinGodotUi();
   assert.ok(temoin.length >= 10, 'lot témoin trop court');
+  assert.ok(temoin.includes('tests/base-names-leak.cjs'), 'règle des vrais noms dans le lot témoin');
   for (const suite of [...temoin, 'tests/ci-test-coverage.cjs', 'tests/saves.cjs', 'tests/world-reprise.cjs'])
     assert.ok(selected.includes(suite), suite);
   // Lot témoin court (mode rapide) : chaque suite ≤ 60 s, ≈ 10 min au total.
@@ -117,6 +118,24 @@ test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot t
   };
   const read = file => { if (!(file in sources)) throw Object.assign(Error('absent'), { code: 'ENOENT' }); return sources[file]; };
   assert.deepEqual(suitesLisantGodot(['tests/a.cjs', 'tests/b.cjs', 'tests/c.cjs', 'tests/d.cjs'], read), ['tests/a.cjs', 'tests/b.cjs']);
+  // Chemins construits, balayages de native/ ou de la racine, lecteurs de docs/ (vérificateur du 21/12/2026).
+  const construits = {
+    'tests/e.cjs': "const ART = path.join(__dirname, '..', 'native', 'godot', 'art');",
+    'tests/f.cjs': 'const ui = path.resolve(ROOT, "native", "godot", "ui");',
+    'tests/g.cjs': "walk(path.join(root, 'native'));",
+    'tests/h.cjs': "const s = [...files('native', /x/)];",
+    'tests/i.cjs': "(function walk(dir) {})(root); walk(root);",
+    'tests/j.cjs': "execFileSync('git', ['ls-files', '-z']);",
+    'tests/k.cjs': "const t = fs.readFileSync(path.join(root, 'docs', 'x.md'));",
+    'tests/l.cjs': "const t = read('AGENTS.md');",
+    'tests/m.cjs': "const d = path.join(__dirname, '..', 'native', 'engine'); fs.readdirSync(d);",
+    'tests/n.cjs': "nativeSystems.domain('x'); const docsLocal = 1;"
+  };
+  assert.deepEqual(suitesLisantGodot(Object.keys(construits), file => construits[file]),
+    ['tests/e.cjs', 'tests/f.cjs', 'tests/g.cjs', 'tests/h.cjs', 'tests/i.cjs', 'tests/j.cjs', 'tests/k.cjs', 'tests/l.cjs']);
+  for (const suite of ['tests/base-names-leak.cjs', 'tests/competitions-couleurs-logos.cjs', 'tests/identite-manager.cjs',
+    'tests/agent-skills-kit.cjs', 'tests/governance-exclusive.test.cjs', 'tests/jeu-base-sans-nom-reel.cjs'])
+    assert.ok(selected.includes(suite), suite);
   // Suite modifiée par la PR : toujours retenue, même sans lien statique avec Godot.
   assert.ok(suitesForCoverage('godot-ui', all, { modifiees: ['tests/budget-rechargement-7.cjs'] }).includes('tests/budget-rechargement-7.cjs'));
   // Suite témoin absente : erreur, jamais une liste tronquée.
@@ -124,6 +143,32 @@ test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot t
   // Les lots en couverture ciblée peuvent rester vides, mais toutes les suites sont réparties.
   const plan = planShards(selected);
   assert.deepEqual(plan.flat().sort(), selected.slice().sort());
+});
+
+// Garde-fou indépendant du critère de ci/test-coverage.cjs (motifs plus larges, écrits à part) : toute suite JS qui
+// semble lire native/godot (chaîne directe ou chemin construit) ou balayer native/ ou la racine doit être retenue en
+// godot-ui. Une nouvelle suite qui échappe au critère rend ce test rouge ; exception seulement après lecture.
+test('balayage : aucune suite qui lit native/godot ou balaie native/ n’échappe à godot-ui', () => {
+  const exceptionsVerifiees = new Map([
+    // Cite international-native.cjs (moteur) et ne liste que le dossier de données de la carrière de test.
+    ['tests/semaine-doublon.cjs', 'native/engine et dossier temporaire seulement']
+  ]);
+  const all = allTestFiles();
+  const retenues = new Set(suitesForCoverage('godot-ui', all));
+  const lister = /readdirSync|readdir\(|opendirSync|ls-files|globSync|fs\.glob\b/;
+  const manquees = [];
+  for (const suite of all) {
+    if (suite.startsWith('tests/ci-') || retenues.has(suite) || exceptionsVerifiees.has(suite)) continue;
+    const source = fs.readFileSync(path.join(__dirname, '..', suite), 'utf8');
+    const sansMoteur = source.replace(/native\/engine|native['"`]\s*,\s*['"`]engine/g, '');
+    const litGodot = /native[\s'"`/,+.]*godot/i.test(source) || /\.gd['"`\s)]/.test(source);
+    const balaieNative = lister.test(source) && /native(?![A-Za-z-])/.test(sansMoteur);
+    const balaieRacine = lister.test(source) &&
+      /__dirname\s*,\s*['"`]\.\.\/?['"`]\s*\)|resolve\(\s*__dirname\s*,\s*['"`]\.\.['"`]\s*\)/.test(source);
+    if (litGodot || balaieNative || balaieRacine) manquees.push(suite);
+  }
+  assert.deepEqual(manquees, [], 'suites qui lisent Godot sans être retenues en godot-ui');
+  for (const suite of exceptionsVerifiees.keys()) assert.ok(all.includes(suite), 'exception périmée : ' + suite);
 });
 
 test('ajouts réguliers admis, retraits, renommages et changements de mode exhaustifs', () => {
