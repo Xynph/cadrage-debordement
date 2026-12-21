@@ -114,6 +114,19 @@ const HAUTEUR_REF := 150.0
 static func disponible(app: Control) -> bool:
 	return is_instance_valid(app.get("soundscape")) and bool(app.get("soundscape_ready")) and app.soundscape.has_method("music")
 
+const CORPS_TITRE_MIN := 11
+
+## Le titre tient toujours en entier : la police descend (jamais sous CORPS_TITRE_MIN) jusqu'à ce que le titre le plus long de la
+## liste tienne dans la largeur disponible, puis remonte à son corps d'origine quand la place revient. Aucun point de suspension.
+static func ajuster_titre(titre: Label) -> void:
+	if titre.size.x < 4.0: return
+	var base: int = int(titre.get_meta("corps_base", titre.get_theme_font_size("font_size")))
+	titre.set_meta("corps_base", base)
+	var police: Font = titre.get_theme_font("font")
+	var corps := base
+	while corps > CORPS_TITRE_MIN and police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > titre.size.x - 1.0: corps -= 1
+	if corps != titre.get_theme_font_size("font_size"): titre.add_theme_font_size_override("font_size", corps)
+
 ## Le bloc vivant : suit la piste, la pause et le volume ; se détache des signaux en quittant l'arbre (le rail est reconstruit à chaque rendu).
 class Bloc extends PanelContainer:
 	var deck: Node
@@ -121,9 +134,11 @@ class Bloc extends PanelContainer:
 	var titre: Label
 	var lecture: Button
 	var curseur: HSlider
+	var ajuster: Callable   ## ajuster_titre du script (une classe interne ne voit pas les fonctions de son script)
 	func rafraichir() -> void:
 		var piste: Dictionary = deck.current()
 		titre.text = str(piste.title) if not str(piste.title).is_empty() else "—"
+		if ajuster.is_valid(): ajuster.call(titre)
 		var icone := lecture.get_node("Icone") as Icone
 		icone.forme = "lecture" if deck.is_paused() else "pause"
 		icone.queue_redraw()
@@ -161,6 +176,8 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var suivant := _bouton("LecteurSuivant", "suivant", cote, C.IVOIRE_2)
 	var curseur := _curseur(70 * s, int(4 * s))
 	panneau.titre = titre
+	panneau.ajuster = ajuster_titre
+	titre.resized.connect(ajuster_titre.bind(titre))
 	panneau.lecture = lecture
 	panneau.curseur = curseur
 	var deck: Node = panneau.deck
