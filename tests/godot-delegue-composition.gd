@@ -173,6 +173,9 @@ func bulle_et_carnet() -> void:
 	check(cles_fatigue() == 1, "Toujours une seule clé du jour (%d)" % cles_fatigue())
 	coach.fermer_bulle(); await settle()
 	# Carnet du Bureau : alerte et conseil avec « Suivre le conseil ».
+	# Le bloc Infirmerie liste d'abord les blessés (puis « +N autres ») : s'il y en a assez pour le remplir, les fatigués passent sous la coupure.
+	# Cette recette lit la fatigue, pas les blessures du hasard : on retire les blessures de l'affichage (modèle de la vue seulement).
+	for joueur: Dictionary in app.model.squad: joueur["injury"] = 0
 	app._navigate("Bureau"); await settle(40)
 	# Bureau C2 : la fatigue se lit dans le bloc Infirmerie (« nom · 63 % »), noms « sortant → entrant » dans la bulle de Gabi.
 	var alertes: Array = app.find_children("OfficeInfirmerie*", "Button", true, false).filter(func(b: Button): return b.accessibility_name.ends_with(" %") and float(b.accessibility_name.get_slice(" · ", 1).trim_suffix(" %")) < 70.0)
