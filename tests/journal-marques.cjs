@@ -75,4 +75,18 @@ for (const c of commandes) {
     lignes++;
   }
 }
+// Étape 3 du découpage : la doc du format (commentaire d'en-tête d'action-journal.cjs) suit la table. Chaque marque y a sa
+// phrase « "marque":true : … » et une explication non vide dans la table ; une marque documentée sans ligne de table n'est
+// permise que pour les marques écrites à part (conditionnelles, sans drapeau « ancien » décodé par la table).
+{
+  const doc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../native/engine/action-journal.cjs'), 'utf8');
+  const documentees = new Set([...doc.matchAll(/^\/\/ ["`]([A-Za-z]+)["`]:true\b/gm)].map(x => x[1]));
+  const sansDoc = MARQUES.filter(m => !documentees.has(m.marque)).map(m => m.marque);
+  assert.deepStrictEqual(sansDoc, [], 'marques sans phrase « "marque":true : … » dans action-journal.cjs');
+  const docVide = MARQUES.filter(m => !m.doc.trim()).map(m => m.marque);
+  assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil'];
+  const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
+  assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
+}
 console.log('ok journal-marques : ' + ANCIEN.length + ' marques, ' + lignes + ' lignes comparées');
