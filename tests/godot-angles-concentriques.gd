@@ -28,6 +28,8 @@ func run() -> void:
 	var carte := C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_CARTE, 0)
 	check(carte.corner_radius_top_left == maxi(3, C.px(Charte.RAYON_CARTE - Charte.RETRAIT_CARTE)), "C.box carte : coins concentriques (%d)" % carte.corner_radius_top_left)
 	check(carte.border_width_left == 0, "C.box carte : sans liseré")
+	check(carte.has_meta(Charte.CARTE_CONCENTRIQUE), "C.box carte : classée carte aux coins concentriques")
+	check(carte.shadow_size > 0, "C.box carte : garde l'ombre de la charte (coins resserrés, pas d'angle droit sans ombre)")
 	var pilule := C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
 	check(pilule.corner_radius_top_left == Charte.RAYON_PILULE, "C.box pilule : inchangée")
 	# Carte « à décider » du dilemme : coins concentriques, contour inchangé (pas de liseré ajouté).
