@@ -262,6 +262,8 @@ static func _visage(joueur: Dictionary, nom: String, anneau: Color, parti: bool,
 	if not joueur.is_empty():
 		var image: TextureRect = G.portrait_lazy(int(joueur.get("portraitIndex", 0)), int(diametre * 2.0), joueur)
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		image.set_meta("sans_bulle", true)   ## le chargement progressif (portrait_loader) remplit parfois après coup : sans bulle quand même
+		image.tooltip_text = ""
 		image.custom_minimum_size = Vector2.ZERO
 		fond.add_child(image)
 		image.position = Vector2(-diametre * 0.04, 0)
