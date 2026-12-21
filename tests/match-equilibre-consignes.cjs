@@ -7,7 +7,9 @@
 const assert = require('node:assert/strict');
 const { ouvrir, creer, jusquAuMatch } = require('./helpers/carriere-monde.cjs');
 
-const N = Number(process.env.CD_EQUILIBRE_MATCHS) || 48;
+// 200 matchs (≈ 2 min) : à 48, l'écart « six atouts » contre « neutre » (+4 points en moyenne sur 400 matchs) restait
+// à la merci du tirage (+6,0 puis -0,1 après les blessures longues, #1949, qui décalent le tirage du match).
+const N = Number(process.env.CD_EQUILIBRE_MATCHS) || 200;
 const jeu = ouvrir({ hebdomadaire: true, testVm: true });
 try {
   let m = jusquAuMatch(jeu, creer(jeu));
