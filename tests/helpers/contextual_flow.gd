@@ -26,6 +26,17 @@ static func settle_club_meetings(app: Control, tree: SceneTree, check: Callable,
 	if not await settle_reprise_decisions(app, tree, check): return false
 	return await Runner.settle_club_meetings(app, tree, check, stop_before_kind) if decided else true
 
+# Dilemme de gestion ouvert (#1935) : sa fenêtre couvre l'écran et refuse l'avance du temps ; la première option est choisie par
+# la commande de la fenêtre (dilemme_decider). Rien à faire quand aucun dilemme n'attend un choix.
+static func settle_dilemme(app: Control, tree: SceneTree, check: Callable) -> bool:
+	var Fenetre = load("res://ui/dilemme_fenetre.gd")
+	if not Fenetre.obligatoire(app.model): return true
+	var dilemme: Dictionary = Fenetre.attente(app.model)
+	var options: Array = dilemme.get("options", [])
+	check.call(not options.is_empty(), "Dilemme en attente avec ses options")
+	if options.is_empty(): return false
+	return await _progression_command(app, tree, check, "dilemme_decider", {"id": str(dilemme.id), "choix": str((options[0] as Dictionary).get("id", ""))})
+
 # Actions obligatoires (ui/action_obligatoire.gd) qui refusent l'avance (« Jour suivant », « Continuer ») : imprévu
 # (fenêtre Traitement) et conférence convoquée par courrier, réglés par les mêmes commandes publiques que leurs écrans.
 # Appelé seulement juste avant une avance du calendrier (sinon refusée) ; les rendez-vous du club restent à
@@ -61,6 +72,9 @@ static func settle_mandatory_actions(app: Control, tree: SceneTree, check: Calla
 				var payload := {"context": press.get("context"), "answers": answers}
 				if conference.get("invitationId") is String: payload.invitationId = conference.invitationId
 				if not await _progression_command(app, tree, check, "press_conference", payload): return false
+			# Dilemme de gestion (#1935, ouvert dans toute vraie carrière) : la première option, par la commande de la fenêtre.
+			"dilemme":
+				if not await settle_dilemme(app, tree, check): return false
 			# Semaine de doublon (doublon_page.gd) : « Suivre le staff » au retour des internationaux comme au départ.
 			"doublon":
 				var arret: Variant = load("res://ui/immersive08/doublon_page.gd").donnees(app.model).get("arret")

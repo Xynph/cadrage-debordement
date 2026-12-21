@@ -49,6 +49,7 @@ func tester() -> void:
 	var route_arrivee := ""
 	for essai in 40:
 		if not await Parcours.settle_club_meetings(app, self, verifier): return
+		if not await Parcours.settle_mandatory_actions(app, self, verifier): return
 		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
 			jour_de_match = true
 			break

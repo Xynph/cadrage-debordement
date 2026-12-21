@@ -84,6 +84,8 @@ func importer(variable: String) -> void:
 	check(not export.is_empty() and app._command("import", {"text": FileAccess.get_file_as_string(export)}), "Carrière importée · " + variable)
 	await wait_worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
+	# Un dilemme de gestion ouvert (#1935) couvre l'écran et avale les clics : choisi avant d'ouvrir la semaine de doublon.
+	await ContextualFlow.settle_dilemme(app, self, check)
 	app.coach.close()
 	await settle()
 

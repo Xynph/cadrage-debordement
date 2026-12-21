@@ -37,13 +37,33 @@ func wait_model(id: String) -> void:
 func page() -> Control:
 	return app.find_child("ImmersiveOffice", true, false) as Control
 
+## Depuis #1930 (20/12/2026), la bande « Reprise » prend la place de la ligne « Précédemment » dès que le moteur donne un dernier
+## résultat (priorité : Premiers pas > Défi du conseil > Reprise). Pour continuer à contrôler la ligne elle-même, le décor fige son
+## contenu (comme au premier dessin) puis retire le dernier résultat de la lecture de la bande ; la ligne, elle, garde le sien.
+var sans_bande := false
+
+var dernier_reel: Variant = null
+
+func masquer_bande() -> bool:
+	if not sans_bande or not Ligne.visible(app): return false
+	Ligne.figer(app, a_repondre())
+	dernier_reel = app.model.precedemment.get("dernier")
+	app.model.precedemment["dernier"] = null
+	return true
+
+## Le moteur ne renvoie pas toujours `precedemment` : le modèle retrouve son dernier résultat dès que le Bureau est dessiné.
+func rendre_dernier(masque: bool) -> void:
+	if masque and app.model.get("precedemment") is Dictionary: app.model.precedemment["dernier"] = dernier_reel
+
 func bureau() -> void:
 	app.management_ui.erase("fiche_joueur")
+	var masque := masquer_bande()
 	app._navigate("Bureau")
 	await settle()
 	if is_instance_valid(app.coach) and app.coach.has_method("close") and app.coach.expanded: app.coach.close()
 	if is_instance_valid(app.coach): app.coach.fermer_bulle()
 	await settle()
+	rendre_dernier(masque)
 
 func capture(nom: String) -> void:
 	var dossier := OS.get_environment("CD_PREC_CAPTURES")
@@ -167,7 +187,9 @@ func recharger() -> void:
 	if not attendu is Dictionary: return
 	check(app._has_career(), "Rechargement : la carrière existante est reprise")
 	check(app.has_meta(Ligne.META_ARMEE), "Rechargement : la ligne est armée au chargement")
+	sans_bande = true
 	await bureau()
+	check(page().find_child("OfficeReprise", true, false) == null, "La bande « Reprise » est masquée dans ce contrôle de la ligne")
 	var l := ligne()
 	check(l != null, "Reprise : la ligne est affichée")
 	if l == null: return
@@ -185,8 +207,8 @@ func recharger() -> void:
 		check(not "courrier" in tous, "Aucun courrier à traiter : aucun courrier dans la ligne")
 	await par_tailles("reprise")
 	# Un snapshot du moteur après la reprise ne change rien (contenu figé, rien ne disparaît).
-	var avant := textes()
 	await bureau()
+	var avant := textes()
 	check(app._command("snapshot", {}), "Snapshot après la reprise")
 	await wait_model("snapshot après la reprise")
 	await bureau()
@@ -230,8 +252,9 @@ func recharger() -> void:
 		"resultat-seul": {"n": 0},
 	}
 	var modeles: Dictionary = app.model.precedemment.modeles
+	var reel_fige: Dictionary = app.get_meta(Ligne.META_FIGE)
 	for nom: String in variantes:
-		var fige: Dictionary = {"dernier": app.model.precedemment.dernier if app.model.precedemment.dernier is Dictionary else {}, "n": 0, "signature": JSON.stringify(app.model.precedemment.dernier), "modeles": modeles, "titre": "Précédemment"}
+		var fige: Dictionary = {"dernier": reel_fige.dernier, "n": 0, "signature": reel_fige.signature, "modeles": modeles, "titre": "Précédemment"}
 		for k: String in variantes[nom]: fige[k] = variantes[nom][k]
 		Ligne.n_force = int(fige.n)
 		Ligne.armer(app, true, str(app.model.meta.calendarToday))
