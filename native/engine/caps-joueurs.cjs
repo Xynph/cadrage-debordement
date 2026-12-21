@@ -72,7 +72,22 @@ function factory() {
     }
     vals.sort((a, b) => b - a);
     const top = vals.slice(0, TOP);
-    return top.length ? top.reduce((a, b) => a + b, 0) / top.length : 65;
+    const moi = top.length ? top.reduce((a, b) => a + b, 0) / top.length : 65;
+    // Repère relatif (notation_staff.gd, reference_effectif) : 70 % notre effectif, 30 % la division (meta.niveauDivision, model.cjs).
+    const div = niveauDivision(s);
+    return top.length && div !== null ? 0.7 * moi + 0.3 * div : moi;
+  }
+  // Même calcul que meta.niveauDivision du modèle : moyenne, sur les clubs de notre division, de la moyenne de leurs 15 meilleures notes.
+  function niveauDivision(s) {
+    try {
+      if (!s?.worldMode?.leagues) return null;
+      const ligue = Object.values(s.worldMode.leagues).find(l => Array.isArray(l?.members) && l.members.includes(s.club));
+      const moyennes = (ligue?.members || []).map(id => {
+        const r = (s.clubs?.[id]?.players || []).map(p => p.rating).filter(Number.isFinite).sort((a, b) => b - a).slice(0, 15);
+        return r.length ? r.reduce((a, b) => a + b, 0) / r.length : null;
+      }).filter(v => v !== null);
+      return moyennes.length ? Math.round(moyennes.reduce((a, b) => a + b, 0) / moyennes.length * 10) / 10 : null;
+    } catch { return null; }
   }
   // Cap récent d'un joueur : {id, sens: 1|-1, crans, de, vers, depuis (lundi du relevé où la lettre a changé pour la dernière fois)}
   // ou null. La comparaison va de la plus ancienne semaine relevée (4 semaines au plus) à la plus récente.
