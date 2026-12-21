@@ -168,7 +168,7 @@ func ombres(ecran: String) -> void:
 				var calque := c.get_parent().get_node_or_null(NodePath(str(c.name) + "Ombre")) as Control if c.get_parent() != null else null
 				var portee := calque != null and Charte.porte_ombre(calque.get_theme_stylebox("panel"))
 				if not Charte.porte_ombre(s) and not (etat == "panel" and c.clip_contents and portee): sans.append("%s.%s (r %d)" % [c.name, etat, r])
-			elif s.shadow_size > 0 and (pilule or not s.draw_center or s.bg_color.a <= 0.0 or not Charte.porte_ombre(s) or (r < seuil and etat != "panel")):
+			elif s.shadow_size > 0 and (pilule or not s.draw_center or s.bg_color.a <= 0.0 or not Charte.porte_ombre(s) or (r < seuil and etat != "panel" and not s.has_meta(Charte.CARTE_CONCENTRIQUE))):
 				en_trop.append("%s.%s (r %d)" % [c.name, etat, r])
 			# Colonne, bandeau ou carte à angles droits posé sur le fond (Réception, Presse, fenêtre Équipe, Club) : Léo veut
 			# l'ombre sur toutes les tuiles ; un grand fond plein sans ombre (ni calque d'ombre frère) est un oubli.

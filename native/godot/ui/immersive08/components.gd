@@ -160,12 +160,16 @@ static func box(color: Color = PANEL, border: Color = Color.TRANSPARENT, radius:
 	style.bg_color = color
 	style.border_color = border
 	style.set_border_width_all(1 if border.a > 0 else 0)
-	style.set_corner_radius_all(radius if radius >= Charte.RAYON_PILULE else maxi(3, px(radius)))
+	# Coins concentriques : seuls les coins se resserrent ; l'ombre reste celle du rayon de la charte (carte = ombrée).
+	var coins := Charte.concentrique(radius)
+	style.set_corner_radius_all(coins if coins >= Charte.RAYON_PILULE else maxi(3, px(coins)))
 	style.anti_aliasing = true
 	style.content_margin_left = px(padding)
 	style.content_margin_right = px(padding)
 	style.content_margin_top = px(padding)
 	style.content_margin_bottom = px(padding)
+	# Carte aux coins concentriques : classée « carte » malgré son petit rayon (elle garde l'ombre des tuiles, voir `godot-coque-commune`).
+	if coins != radius: style.set_meta(Charte.CARTE_CONCENTRIQUE, true)
 	return Charte.ombrer(style, radius)
 
 static func font(weight: int = 600) -> Font:

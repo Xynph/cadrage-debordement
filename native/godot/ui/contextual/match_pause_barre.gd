@@ -30,7 +30,8 @@ static func cadre(e: float) -> StyleBox:
 static func _case(fond: Color, e: float, bord: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fond
-	s.set_corner_radius_all(Charte.RAYON_CARTE)
+	# Coins concentriques : rayon du cadre (RAYON_PANNEAU) moins sa marge (14 × échelle).
+	s.set_corner_radius_all(roundi(Charte.rayon_interieur(Charte.RAYON_PANNEAU, 14.0 * e)))
 	s.anti_aliasing = true
 	if bord.a > 0.0:
 		s.border_color = bord
