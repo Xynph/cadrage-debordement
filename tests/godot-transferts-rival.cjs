@@ -26,6 +26,9 @@ function preparer(profil) {
     const concurrence = o => run('Object.assign(nativeAffairesReglages.concurrence,' + JSON.stringify(o) + ')');
     // Période des mutations ouverte pendant la préparation seulement ; club à l'aise pour acheter (écrit dans la carrière).
     run(`calInterclub=()=>({ouverte:true,reouverture:null,raison:'',note:''});S.budgetTransferts.enveloppe=8e6;club().cash=3e7`);
+    // Au club 102, les joueurs à 300 000 € et plus refusent de venir depuis l'écart de refus de 5 points (#1947) : XV relevé de
+    // 6 points (comme godot-transferts-ecrans.cjs avant cet écart) pour qu'il reste des joueurs convoités qui acceptent.
+    run('for(const p of club().players){p.rating=Math.min(95,p.rating+6);if(p.dev.potential<p.rating)p.dev.potential=p.rating;}');
     const cibles = lire(`(()=>{const m=nativeSystems.domain('interclubMarket');return m.project().candidates.filter(c=>!c.releaseReason&&c.reason!=='Il vise un club plus ambitieux'&&!c.clause&&c.fee>=300000&&c.fee<=2e6)
       .map(c=>{const dv=m.devisVendeur(c.id,c.clubId),r=m.rivauxDetail(dv);return {id:c.id,sellerId:c.clubId,plancher:dv.plancher,n:r.length};}).filter(c=>c.n>0&&careerContractYears(S.clubs[c.sellerId].players.find(p=>p.id===c.id))>=1).slice(0,2);})()`);
     assert.equal(cibles.length, 2, 'deux joueurs convoités par des clubs gérés');

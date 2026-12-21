@@ -26,9 +26,9 @@ for (const taille of tailles) {
       try {
         let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
         // Au club 102, les joueurs visés ici refusent de venir (vedettes-petits-clubs.cjs). Godot relance son propre moteur : la
-        // règle ne s'y neutralise pas, notre effectif est donc relevé de 6 points pour que ces mêmes joueurs acceptent, puis le
+        // règle ne s'y neutralise pas, notre effectif est donc relevé de 10 points (6 avant l'écart de refus de 5 points, #1947) pour que ces mêmes joueurs acceptent, puis le
         // moteur est rouvert (le marché entre clubs est gardé en mémoire).
-        jeu.bridge.vm.run('for(const p of club().players){p.rating=Math.min(95,p.rating+6);if(p.dev.potential<p.rating)p.dev.potential=p.rating;}');
+        jeu.bridge.vm.run('for(const p of club().players){p.rating=Math.min(95,p.rating+10);if(p.dev.potential<p.rating)p.dev.potential=p.rating;}');
         jeu.call('save');
         jeu.fermer();
         jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });
