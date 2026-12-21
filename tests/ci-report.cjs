@@ -105,7 +105,7 @@ let verdicts=0;
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-verdict-'));
 try {
  const summary=path.join(dir,'summary.md');
- for (const [event,coverage,shards,classification,expected,draft='false',godot='skipped',godotChanged='false',jsParPush='false',controle='skipped'] of [
+ for (const [event,coverage,shards,classification,expected,draft='false',godot='skipped',godotChanged='false',jsParPush='false',controle='skipped',pushDejaTeste='false',runPr=''] of [
   ['pull_request','documentation','skipped','success',0],
   ['pull_request','web','success','success',0],
   ['pull_request','native-art','success','success',0],
@@ -180,12 +180,27 @@ try {
   ['schedule','full','skipped','failure',1,'false','success','false','true','success'],
   ['schedule','web','skipped','success',1,'false','success','false','true','success'],
   ['push','full','skipped','success',1,'false','skipped','false','true','success'],
+  // Push de main déjà testé par la PR fusionnée (décision de Léo, 21/12/2026) : lots sautés acceptés seulement avec la
+  // preuve (push_deja_teste) et l'identifiant du run de PR repris ; jamais sur un autre événement ou une autre couverture.
+  ['push','full','skipped','success',0,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','false','55'],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','','55'],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','true',''],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','true','x;rm'],
+  ['push','full','skipped','failure',1,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','failure','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','cancelled','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','skipped','success',1,'false','failure','false','false','skipped','true','55'],
+  ['push','documentation','skipped','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['pull_request','full','skipped','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['schedule','full','skipped','success',1,'false','success','false','false','skipped','true','55'],
+  ['workflow_dispatch','full','skipped','success',1,'false','success','false','false','skipped','true','55'],
   ['pull_request','full','skipped','success',1,'false','skipped','false','true','success']
  ]) {
   verdicts++;
   fs.writeFileSync(summary,'');
   const result=spawnSync(process.env.CD_BASH_EXECUTABLE||'bash',['-c',script],{
-   encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,JS_PAR_PUSH:jsParPush,CONTROLE_PUSH:controle,
+   encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,JS_PAR_PUSH:jsParPush,CONTROLE_PUSH:controle,PUSH_DEJA_TESTE:pushDejaTeste,RUN_PR:runPr,
     CLASSIFICATION:classification,HEAD_SHA:'pr-head',GITHUB_SHA:'merge-commit',
     GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'123',GITHUB_STEP_SUMMARY:summary.replaceAll('\\','/')}
   });
@@ -193,6 +208,8 @@ try {
   assert.equal(result.status,expected,result.stderr+' '+[event,coverage,shards,classification,godot,godotChanged]);
   assert.match(fs.readFileSync(summary,'utf8'),expected===0?/Verdict CI : SUCCÈS/:/Verdict CI : ÉCHEC/);
   if(draft==='true'&&coverage!=='documentation')assert.match(fs.readFileSync(summary,'utf8'),/Brouillon : batterie complète non lancée/);
+  // Le run de PR repris est affiché dans le résumé du push.
+  if(event==='push'&&expected===0&&pushDejaTeste==='true')assert.match(fs.readFileSync(summary,'utf8'),/Arbre déjà testé par le run vert de la PR fusionnée : \[55\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/55\)/);
  }
 } finally {
  fs.rmSync(dir,{recursive:true,force:true});

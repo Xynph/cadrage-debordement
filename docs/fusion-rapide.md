@@ -26,6 +26,11 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    courtes et modifiées (~10-15 min au lieu de 70-87). Il ne couvre donc plus la batterie JS : le créneau horaire refait
    toujours les 19 lots JS et les 10 jobs Godot (seul un `workflow_dispatch` en cours ou vert l'en dispense), et
    « MAIN ROUGE » et le retour arrière partent toujours de lui (`main-rouge.yml`, inchangé).
+   **Push déjà testé** (décision de Léo, 21/12/2026) : le run `push` saute ses lots JS quand le dernier run vert
+   (couverture `full`) de la PR fusionnée a testé exactement le même arbre : base du run == parent du commit poussé, tête
+   du run == tête finale de la PR, `git merge-tree` == arbre poussé (`ci/push-deja-teste.cjs`, annotation « Arbre testé »
+   posée par la classification des PR). « Validation CI » reprend ce run et l'affiche. Toute erreur ou tout écart : run
+   push normal. Rien ne change pour le créneau de nuit, `workflow_dispatch`, les PR ni `godot-garde.yml`.
 4. Rouge : `main-rouge.yml` relance une fois les seuls jobs en échec ; toujours rouge, il poste
    « MAIN ROUGE » sur #591 (cause : délai dépassé ou assertion, PR fusionnées depuis la dernière
    batterie horaire verte) et, si une seule PR est en cause et que main n'a pas bougé, ouvre sa

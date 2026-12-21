@@ -20,6 +20,9 @@ permissions:
   contents: read
   # Lecture de l'état brouillon réel de la PR (classification).
   pull-requests: read
+  # Push de main : lecture du run de PR fusionné (jobs, annotation « Arbre testé », journal ; ci/push-deja-teste.cjs).
+  actions: read
+  checks: read
 
 # PR : seul le dernier push compte. main : jamais annulé en cours de route (sinon aucune batterie
 # ne finit à chaque fusion) ; GitHub ne garde qu'un run en attente, donc seul le dernier commit
@@ -56,6 +59,10 @@ jobs:
       # push (mode rapide depuis le 20/12/2026) ne couvre plus rien.
       js_par_push: ${{ steps.deja.outputs.js_par_push == 'true' }}
       push_run: ${{ steps.deja.outputs.push_run }}
+      # Push de main (décision de Léo, 21/12/2026) : l'arbre poussé est celui que le dernier run vert (couverture full) de la
+      # PR fusionnée vient de tester (même base, même tête, même arbre : ci/push-deja-teste.cjs) -> lots JS sautés.
+      push_deja_teste: ${{ steps.pousse.outputs.push_deja_teste == 'true' }}
+      run_pr: ${{ steps.pousse.outputs.run_pr }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -100,11 +107,32 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
         run: node ci/test-coverage.cjs
+      # Run de PR : base, tête et arbre de la fusion de test réellement extraite, avec la couverture. Le push de la fusion
+      # s'en sert pour prouver qu'il refait le même arbre (ci/push-deja-teste.cjs).
+      - name: Noter l'arbre testé
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          COVERAGE: ${{ steps.diff.outputs.coverage }}
+        run: |
+          set -euo pipefail
+          read -r -a parents <<< "$(git rev-list --parents -n 1 HEAD)"
+          if [[ ${#parents[@]} -eq 3 ]]; then
+            echo "::notice title=Arbre testé::base=${parents[1]} tete=${parents[2]} arbre=$(git rev-parse 'HEAD^{tree}') couverture=$COVERAGE"
+          fi
+      - id: pousse
+        name: Arbre déjà testé par la PR fusionnée ? (push de main)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: node ci/push-deja-teste.cjs
 
   shards:
     name: Suites ${{ matrix.shard }}/19
     needs: classification
-    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' && needs.classification.outputs.js_par_push != 'true' }}
+    if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' && needs.classification.outputs.push_deja_teste != 'true' && needs.classification.outputs.js_par_push != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -379,6 +407,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           EVENT_NAME: ${{ github.event_name }}
           RAPIDE: ${{ needs.classification.outputs.rapide }}
+          PUSH_DEJA_TESTE: ${{ needs.classification.outputs.push_deja_teste }}
+          RUN_PR: ${{ needs.classification.outputs.run_pr }}
         run: |
           set -euo pipefail
           result='ÉCHEC'
@@ -399,6 +429,14 @@ jobs:
           if [[ "$result" == 'ÉCHEC' && "$CLASSIFICATION" == success && "$EVENT_NAME:$COVERAGE:$SHARDS" == schedule:full:skipped &&
                 "${JS_PAR_PUSH:-false}" == true && "$CONTROLE_PUSH" == success ]]; then
             result='SUCCÈS'
+          fi
+          # Push de main dont l'arbre vient d'être testé par le run vert de la PR fusionnée (ci/push-deja-teste.cjs) : lots JS
+          # sautés ; verdict repris de ce run. Jamais sans la preuve (push_deja_teste) ni avec un identifiant de run absent.
+          repris=''
+          if [[ "$result" == 'ÉCHEC' && "$CLASSIFICATION" == success && "$EVENT_NAME:$COVERAGE:$SHARDS" == push:full:skipped &&
+                "${PUSH_DEJA_TESTE:-false}" == true && "${RUN_PR:-}" =~ ^[0-9]+$ ]]; then
+            result='SUCCÈS'
+            repris="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_PR"
           fi
           # Suites Godot : obligatoires (job réussi) sur workflow_dispatch et sur une PR qui touche des
           # fichiers Godot ; sinon le job est sauté et ne bloque pas. Échec ou annulation : jamais vert.
@@ -428,6 +466,7 @@ jobs:
             if [[ "$COVERAGE" == godot-ui ]]; then echo "- Interface Godot seule : suites JS qui lisent les fichiers Godot, lot témoin (ci/temoin-godot-ui.txt) et suites modifiées ; jobs Godot obligatoires"; fi
             if [[ "${RAPIDE:-false}" == "true" ]]; then echo "- Mode rapide : suites courtes et modifiées seulement ; batterie complète chaque nuit sur main (étiquette \`batterie-complete\` pour la forcer ici)"; fi
             if [[ -n "$draft_wait" ]]; then echo "- $draft_wait"; fi
+            if [[ -n "$repris" ]]; then echo "- Arbre déjà testé par le run vert de la PR fusionnée : [$RUN_PR]($repris) ; lots JS sautés"; fi
             echo "- [Voir les contrôles et les erreurs]($url)"
             echo ""
             echo "Ce résumé est informatif : seule la conclusion du contrôle Validation CI autorise la décision de fusion."
