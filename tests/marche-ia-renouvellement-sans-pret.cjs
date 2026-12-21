@@ -74,6 +74,23 @@ try {
   assert.equal(nouveau.hors, false);
   assert.deepEqual([ancien.note, ancien.hors], [58, true], 'ligne sans la marque : note déduite du salaire, limite seule');
   console.log('Libre repéré par la cellule d’un club géré (règle du 21/12), salaire seul avec l’ancienne règle : OK');
+  // Effet de la marge de la fenêtre : le meilleur joueur d'un club géré, rendu libre, demande 2 % de plus que ce que la limite
+  // de salaire laisse ; la fenêtre de recrutement (aiRosterMarketProposals) le reprend avec la règle, jamais sans (ni à 99 %
+  // de la limite, où les deux le reprennent).
+  const signes = (part, ancien) => jeu.bridge.vm.run(`JSON.stringify(S.worldMode.leagues.elite.members.filter(id => id !== S.club).filter(id => {
+    const c = S.clubs[id], q = [...c.players].sort((a, b) => b.rating - a.rating)[0], i = c.players.indexOf(q);
+    const avant = { salary: q.salary, contractEnd: q.contractEnd };
+    c.players.splice(i, 1);
+    Object.assign(q, { salary: Math.round(aiRosterWageLimit(c) * ${part}) - aiRosterPayroll(c), contractEnd: null });
+    ${ancien ? 'globalThis.nativeAncienClubsGeresLibres = true;' : ''}
+    try { return aiRosterMarketProposals([{ c, urgent: true }], [q]).length > 0; }
+    finally { delete globalThis.nativeAncienClubsGeresLibres; Object.assign(q, avant); c.players.splice(i, 0, q); }
+  }))`);
+  const marge = JSON.parse(signes(1.02, false)), margeAncienne = JSON.parse(signes(1.02, true));
+  assert.ok(marge.length > 0, 'un libre à 102 % de la limite est repris pendant la fenêtre');
+  assert.deepEqual(margeAncienne, [], 'sans la règle, aucun club ne dépasse sa limite');
+  assert.deepEqual(JSON.parse(signes(0.99, true)), JSON.parse(signes(0.99, false)), 'sous la limite, la règle ne change rien');
+  console.log('Marge de 3 % de la fenêtre appliquée au choix des clubs gérés (' + marge.length + ' clubs) : OK');
 } finally {
   jeu.fermer();
 }

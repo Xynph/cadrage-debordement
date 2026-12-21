@@ -402,7 +402,7 @@ function aiRosterRecruitmentChoice(c,targets){
  }).reachable).map(t=>({id:t.p.id,pos:t.need.pos,fee:t.finance.fee,wage:t.p.salary,
   rating:clamp(Math.round(t.evidence.noteMin),0,100)}));
  const choice=CDClubAI.decideClub({cash:Math.max(0,c.cash-400000),
-  wageRoom:Math.max(0,aiRosterWageLimit(c)-aiRosterPayroll(c)),
+  wageRoom:Math.max(0,aiRosterWageLimitFenetre(c)-aiRosterPayroll(c)),
   needs:[...new Set(targets.map(t=>t.need.pos))],candidates:pool}).candidate;
  return choice?targets.find(t=>t.p.id===choice.id)||null:null;
 }
