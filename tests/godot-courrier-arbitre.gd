@@ -59,7 +59,7 @@ func chercher(connu: bool, matchs: int) -> Dictionary:
 func ouvrir(id: String) -> void:
 	app._clear_dialogs()
 	if is_instance_valid(app.coach): app.coach.close()
-	app._reset_reception("club-mail:" + id)
+	app._reset_reception(id)
 	app._navigate("Réception", false)
 	await settle(10)
 	app._render()
