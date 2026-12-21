@@ -14,6 +14,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienForfaitStaff",marque:"staffForfait",doc:"Un journal v2 a pu confirmer un renfort au barème nominatif de l’époque."},
   {ancien:"nativeAncienRecuStaff",marque:"staffRecu",doc:"Avant staffRecu : la clôture retirait de la paie ordinaire les renforts du moment, et un club retrouvé sans cible ne soignait pas avec ses renforts au forfait."},
   {ancien:"nativeAncienEffetsSimules",marque:"effetsSimules",doc:"Avant effetsSimules : matchs suivis de loin avec l'ancien calcul d'usure et de blessure (league-detail.cjs)."},
+  {ancien:"nativeAncienBlessuresLongues",marque:"blessuresLongues",doc:"Avant blessuresLongues : aucune blessure de match au-delà de 4 semaines (fragilite.cjs, effets-simules.cjs, blessures-match.json, 20/12/2026)."},
   {ancien:"nativeAncienEffetsSelections",marque:"effetsSelections",doc:"Avant effetsSelections : matchs de sélection sans fatigue ni blessure (international-native.cjs, lot F2)."},
   {ancien:"nativeAncienOffresSelections",marque:"offresSelections",doc:"Avant offresSelections : postes de sélectionneur d'avant le 07/12/2026 (offres d'office, prise de poste libre directe)."},
   {ancien:"nativeAncienAmicaux",marque:"amicauxJouables",doc:"Avant amicauxJouables : amicaux au courrier seulement, sans match, fatigue, blessure ni récupération (reprise.cjs)."},

@@ -39,7 +39,11 @@ cas('3. Pré-contrat : même chiffre que la liste « Entre clubs »', (jeu, lire
 });
 
 cas('4 et 5. Libres de la recherche ciblée : demande courante, 1 000 € au moins, ancienne sauvegarde sans prime', (jeu, lire) => {
-  const libre = lire(`(()=>{const L=${POOL}.filter(p=>p&&p.age<=33&&careerContractYears(p)>=1&&Number.isSafeInteger(p.price)&&askingWage(p,'recruit')>=3000);
+  // Un libre qui négocie avec Béziers : une vedette refuse un club dont elle dépasse de 5 points les 15 meilleurs (#1947) ;
+  // avec un XV plus fort de 5 points, la liste garde des libres qui demandent 3 000 € et plus.
+  jeu.bridge.vm.run('for (const p of club().players.slice().sort((a, b) => b.rating - a.rating).slice(0, 15)) { p.rating += 5; if (p.dev) p.dev.potential = Math.max(p.dev.potential, p.rating); }');
+  jeu.call('save');
+  const libre = lire(`(()=>{const L=${POOL}.filter(p=>p&&p.age<=33&&careerContractYears(p)>=1&&Number.isSafeInteger(p.price)&&askingWage(p,'recruit')>=3000&&vedetteRefus(p)==='');
     const p=L.sort((a,b)=>(a.id<b.id?-1:1))[0];return {id:p.id,pos:p.pos};})()`);
   const cible = `(()=>{const p=${POOL}.find(q=>q.id===${JSON.stringify(libre.id)}),n=POS.indexOf(p.pos)+1;
     const job={cible:{position:n,role:null,minNote:0,minPotential:0,minAge:16},maxAge:60,budget:1e12,maxWage:1e9};

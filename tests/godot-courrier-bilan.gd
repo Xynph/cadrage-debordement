@@ -57,7 +57,7 @@ func taille(v: Vector2i) -> void:
 func ouvrir() -> void:
 	app._clear_dialogs()
 	if is_instance_valid(app.coach): app.coach.close()
-	app._reset_reception("club-mail:mail-999")
+	app._reset_reception("mail-999")
 	app._navigate("Réception", false)
 	await settle(10)
 	app._render()

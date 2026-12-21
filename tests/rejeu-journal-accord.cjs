@@ -31,8 +31,8 @@ before(() => {
     profil = fs.readFileSync(path.join(dataDir, 'PrototypeGodot', 'donnees.json'));
     base = journal.sha256(profil);
     // Nouvelle ligne de journal : le joueur visé refuse le club 102 tel quel (vedettes-petits-clubs.cjs). Même profil avec
-    // un XV un peu plus fort (+2 : sa demande reste la même) pour qu'il vienne ; les journaux d'origine gardent leur profil.
-    jeu.bridge.vm.run('for (const p of club().players.slice().sort((a, b) => b.rating - a.rating).slice(0, 15)) { p.rating += 2; if (p.dev) p.dev.potential = Math.max(p.dev.potential, p.rating); }');
+    // un XV plus fort (+7 depuis l'écart de refus de 5 points, #1947 ; sa demande reste la même) pour qu'il vienne ; les journaux d'origine gardent leur profil.
+    jeu.bridge.vm.run('for (const p of club().players.slice().sort((a, b) => b.rating - a.rating).slice(0, 15)) { p.rating += 7; if (p.dev) p.dev.potential = Math.max(p.dev.potential, p.rating); }');
     jeu.call('save');
     const renforce = fs.readFileSync(path.join(dataDir, 'PrototypeGodot', 'donnees.json'));
     fort = { profil: renforce, base: journal.sha256(renforce) };

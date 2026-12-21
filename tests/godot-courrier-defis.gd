@@ -43,7 +43,7 @@ func taille(v: Vector2i) -> void:
 func ouvrir(cible: String) -> void:
 	app._clear_dialogs()
 	if is_instance_valid(app.coach): app.coach.close()
-	app._reset_reception("club-mail:" + cible)
+	app._reset_reception(cible)
 	app._navigate("Réception", false)
 	await settle(10)
 	app._render()

@@ -10,6 +10,7 @@ const ANCIEN = [
   ["nativeAncienForfaitStaff", "replay.staffForfait!==true"],
   ["nativeAncienRecuStaff", "replay.staffRecu!==true"],
   ["nativeAncienEffetsSimules", "replay.effetsSimules!==true"],
+  ["nativeAncienBlessuresLongues", "replay.blessuresLongues!==true"],
   ["nativeAncienEffetsSelections", "replay.effetsSelections!==true"],
   ["nativeAncienOffresSelections", "replay.offresSelections!==true"],
   ["nativeAncienAmicaux", "replay.amicauxJouables!==true"],
