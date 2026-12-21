@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "source": "Audit d'équilibre du 20/12/2026 (captures/equilibre-carriere/RAPPORT.md) : même loi que les blessures des espoirs (youth-matches.cjs) — 88 % de 1 à 4 semaines, 12 % de 5 à 16 semaines.",
+  "longues": { "part": 0.12, "semainesMin": 5, "semainesMax": 16 }
+}

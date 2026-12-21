@@ -33,6 +33,7 @@ function bootstrap(){
  ${domains.imprevus.prelude}
  ${domains.dilemmes.prelude}
  ${domains.affairesTransferts.prelude}
+ ${domains.fragilite.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
