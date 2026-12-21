@@ -29,6 +29,10 @@ for (const taille of tailles) {
         // règle ne s'y neutralise pas, notre effectif est donc relevé de 10 points (6 avant l'écart de refus de 5 points, #1947) pour que ces mêmes joueurs acceptent, puis le
         // moteur est rouvert (le marché entre clubs est gardé en mémoire).
         jeu.bridge.vm.run('for(const p of club().players){p.rating=Math.min(95,p.rating+10);if(p.dev.potential<p.rating)p.dev.potential=p.rating;}');
+        // Piste A (21/12/2026) : la prime d'un libre noté 75 ou plus vaut au moins 15 % de sa valeur (50 000 à 70 000 € ici, contre
+        // 5 000 à 10 000 € avant) ; l'enveloppe de départ (70 000 €) n'en payait plus qu'un. Le scénario signe un libre puis rompt
+        // avec l'agent d'un deuxième : enveloppe portée à 250 000 € (le joueur d'un autre club reste choisi entre 50 000 et 70 000 €).
+        jeu.bridge.vm.run('budgetTransfertsEtat(true).enveloppe=250000;');
         jeu.call('save');
         jeu.fermer();
         jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false, testVm: true });

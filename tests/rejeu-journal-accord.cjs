@@ -99,9 +99,14 @@ test('Monde : sans marque, le rejeu garde le calcul de main même si la prime es
 });
 
 test('Monde : une nouvelle offre conserve son régime après reprise', t => {
-  const offre = cas['0e3c3a408'].actions[0].p;
   const support = partie(t, fort);
-  const { affaire } = support.ouvrir().call('affaire_contrat', offre).meta;
+  const ouvert = support.ouvrir();
+  // Piste B (21/12/2026) : ce libre serait titulaire chez nous et demande plus (surcoutTitulaire) ; le salaire de l'offre de
+  // la base suit le même surcoût, pour rester au même écart de la demande (contre-offre de l'agent).
+  const base0 = cas['0e3c3a408'].actions[0].p;
+  const k = Number(ouvert.bridge.vm.run(`typeof surcoutTitulaire==='function'?surcoutTitulaire(S.market.find(p=>p.id===${JSON.stringify(base0.playerId)}),S):1`));
+  const offre = { ...base0, salaire: Math.round(base0.salaire * k / 100) * 100 };
+  const { affaire } = ouvert.call('affaire_contrat', offre).meta;
   assert.equal(affaire.etape, 3, 'les 52 semaines donnent une contre-offre pour ce salaire');
   assert.equal(affaire.echanges.at(-1).kind, 'contre');
   const actions = support.disque.read(fort.base).actions;
