@@ -6,7 +6,7 @@
 # Sorties (GITHUB_OUTPUT) :
 #   deja_vert=true  : batterie complète (JS + Godot) déjà verte sur ce commit (créneau précédent ou workflow_dispatch) : rien à lancer.
 #   js_par_push=true + push_run=<id> : un run workflow_dispatch du même commit est en cours ou en file :
-#                      les 19 lots JS sont sautés, le job « Contrôle du run push » en attend le verdict ; Godot tourne.
+#                      les 23 lots JS sont sautés, le job « Contrôle du run push » en attend le verdict ; Godot tourne.
 #   (rien)          : commit jamais testé en entier : tout tourne comme avant.
 # Variables : GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_OUTPUT ; gh authentifié. Toute erreur d'API = tout lancer (jamais sauter par défaut).
 set -uo pipefail
@@ -32,5 +32,5 @@ if [[ -n "$actif" ]]; then
   echo "js_par_push=true" >> "$sortie"; echo "push_run=$actif" >> "$sortie"
   echo "Run workflow_dispatch $actif du même commit en cours : lots JS sautés, Godot complet lancé."
 else
-  echo "Aucun run complet exploitable sur $GITHUB_SHA : batterie complète (19 lots JS + Godot)."
+  echo "Aucun run complet exploitable sur $GITHUB_SHA : batterie complète (23 lots JS + Godot)."
 fi

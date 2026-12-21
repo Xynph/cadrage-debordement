@@ -53,7 +53,11 @@ const GODOT_WEIGHTS_SECONDS = Object.freeze({
   ...JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights-planification.json'), 'utf8')).godot.weights,
 });
 // Une suite Godot inconnue démarre au moins un moteur : poids par défaut plus élevé.
+// DEFAULT_WEIGHT (1 s) ne sert plus qu'au mode rapide (une suite nouvelle y reste) ; la RÉPARTITION des lots compte une
+// suite JS sans poids pour PLANIF_DEFAUT_S (21/12/2026) : le plus lourd des poids admis en mode rapide, au lieu de 1 s qui
+// entassait les suites nouvelles dans un même lot (#1972 : lot 13 à 36,8 min de suites pour 7 min de médiane).
 const DEFAULT_WEIGHT = 1;
+const PLANIF_DEFAUT_S = RAPIDE_MAX_S;
 const GODOT_DEFAULT_WEIGHT = 30;
 const MAX_SHARDS = 64;
 const GODOT_SDK = /\bprocess\.env\.CD_GODOT_EXE(?:CUTABLE)?\b/;
@@ -168,7 +172,7 @@ function rapideSuites(suites, weights = PROFILE.js.weights, fallback = DEFAULT_W
   return suites.filter(f => modifiees.has(f) ||
     (Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback) <= max);
 }
-// Suites de mobilité (ci/mobilite-suites.txt) : toutes dans le DERNIER lot, qui seul génère la sauvegarde de fin de
+// Suites de mobilité (ci/mobilite-suites.txt) qui lisent la sauvegarde : dans le DERNIER lot, qui seul génère la sauvegarde de fin de
 // saison. La génération bloque les deux cœurs avant les suites : elle compte pour 2 × MOBILITE_PREPARATION_S.
 const mobiliteSuites = () => fs.readFileSync(path.join(__dirname, 'mobilite-suites.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
 // Groupes de carrières préparées présents parmi `suites` : { files, charge } (charge = 2 × préparation + poids).
@@ -177,20 +181,27 @@ function preparations(suites) {
   return Object.entries(SUITES)
     .map(([nom, liste]) => ({ nom, files: liste.filter(f => suites.includes(f)).sort(lexical) }))
     .filter(g => g.files.length)
-    .map(g => ({ ...g, charge: 2 * (PREPARATION_S[g.nom] ?? PREPARATION_DEFAUT_S) + planLoads([g.files])[0] }))
+    .map(g => ({ ...g, charge: 2 * (PREPARATION_S[g.nom] ?? PREPARATION_DEFAUT_S) + planLoads([g.files], WEIGHTS_SECONDS, PLANIF_DEFAUT_S)[0] }))
     .sort((a, b) => b.charge - a.charge || lexical(a.nom, b.nom));
 }
+// Seules les suites qui lisent la sauvegarde de fin de saison (tests/helpers/sauvegarde-mobilite.cjs) la font générer
+// (étape « Générer la sauvegarde de fin de saison » de tests.yml) : elles restent ensemble dans le dernier lot. Les autres
+// suites de ci/mobilite-suites.txt (selection-retour-club-*) ne lisent que le cache des fins de saison du retour en club,
+// restauré par tout lot qui en héberge une (clé = générateur seul) : depuis le 21/12/2026 elles sont réparties comme les
+// autres suites. Groupées, elles faisaient du dernier lot le plus long d'une PR en mode rapide (13,7 min contre 9 min).
+const SAUVEGARDE_MOBILITE = /helpers\/sauvegarde-mobilite/;
+const litSauvegarde = f => { try { return SAUVEGARDE_MOBILITE.test(fs.readFileSync(path.join(testsDir(), path.basename(f)), 'utf8')); } catch { return true; } };
 function planJs(suites, count) {
   count = shardCount(count);
-  const mob = mobiliteSuites().filter(f => suites.includes(f));
-  if (mob.length && mob.length === suites.length) return planShards(suites, WEIGHTS_SECONDS, count);
+  const mob = mobiliteSuites().filter(f => suites.includes(f) && litSauvegarde(f));
+  if (mob.length && mob.length === suites.length) return planShards(suites, WEIGHTS_SECONDS, count, PLANIF_DEFAUT_S);
   const groupes = preparations(suites.filter(f => !mob.includes(f)));
   const groupees = new Set(groupes.flatMap(g => g.files));
   const autres = suites.filter(f => !mob.includes(f) && !groupees.has(f));
   const initial = Array(count).fill(0);
   const fixes = Array.from({ length: count }, () => []);
   if (mob.length) {
-    initial[count - 1] = 2 * MOBILITE_PREPARATION_S + planLoads([mob])[0];
+    initial[count - 1] = 2 * MOBILITE_PREPARATION_S + planLoads([mob], WEIGHTS_SECONDS, PLANIF_DEFAUT_S)[0];
     fixes[count - 1].push(...mob);
   }
   // Chaque groupe entier au lot le moins chargé (égalité : le plus petit indice), avant les autres suites.
@@ -206,11 +217,11 @@ function planJs(suites, count) {
   for (const file of doubles) {
     let target = 0;
     for (let i = 1; i < count; i++) if (initial[i] < initial[target]) target = i;
-    initial[target] += PHYSICAL_CORES * planLoads([[file]])[0];
+    initial[target] += PHYSICAL_CORES * planLoads([[file]], WEIGHTS_SECONDS, PLANIF_DEFAUT_S)[0];
     fixes[target].push(file);
   }
   const reste = autres.filter(f => !doubles.includes(f));
-  const plan = reste.length ? planShards(reste, WEIGHTS_SECONDS, count, DEFAULT_WEIGHT, initial) : fixes.map(() => []);
+  const plan = reste.length ? planShards(reste, WEIGHTS_SECONDS, count, PLANIF_DEFAUT_S, initial) : fixes.map(() => []);
   return plan.map((g, i) => [...g, ...fixes[i]].sort(lexical));
 }
 // Suites d'un shard pour une couverture donnée. « godot » : suites SDK, poids godot.
@@ -227,7 +238,10 @@ function suitesForShard(shard, coverage = 'full', count, files = allTestFiles())
   if (rapide) {
     // PR prête : la liste minimale de la garde s'ajoute aux suites courtes et modifiées (accord de Léo, 01/12/2026).
     const modifiees = godot ? new Set([...rapide.modifiees, ...gardeSuites('minimale', files)]) : rapide.modifiees;
-    suites = rapideSuites(suites, godot ? PROFILE.godot.weights : PROFILE.js.weights, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, modifiees,
+    // Côté Godot, une suite sans poids de profil prend son poids de planification (21/12/2026 : 4 suites mesurées à 2-7 s,
+    // jusque-là comptées 30 s et sorties du mode rapide ; tests/ci-godot-garde.cjs exige qu'une suite courte y reste).
+    // Côté JS, le mode rapide ne lit que ci/suite-weights.json (tests/ci-poids-complets.cjs).
+    suites = rapideSuites(suites, godot ? { ...GODOT_WEIGHTS_SECONDS, ...PROFILE.godot.weights } : PROFILE.js.weights, godot ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT, modifiees,
       godot ? RAPIDE_GODOT_MAX_S : RAPIDE_MAX_S);
   }
   if (suites.length === 0) return [];
@@ -309,7 +323,7 @@ if (require.main === module) {
       // quand ci/run-shard-suites.sh lance plusieurs suites en parallèle).
       const godotLike = coverage === 'godot' || coverage === 'godot-garde';
       const weights = godotLike ? GODOT_WEIGHTS_SECONDS : WEIGHTS_SECONDS;
-      const fallback = godotLike ? GODOT_DEFAULT_WEIGHT : DEFAULT_WEIGHT;
+      const fallback = godotLike ? GODOT_DEFAULT_WEIGHT : PLANIF_DEFAUT_S;
       const weight = f => Object.prototype.hasOwnProperty.call(weights, f) ? weights[f] : fallback;
       for (const file of suitesForShard(shard, coverage, count).sort((a, b) => weight(b) - weight(a) || lexical(a, b)))
         console.log(file);
@@ -321,5 +335,5 @@ if (require.main === module) {
 }
 module.exports = {
   allTestFiles, testFilesOnDisk, legacyTestFiles, godotTestFiles, gardeSuites, parseGarde, planShards, rapideSuites, rapideOptions, planLoads, suitesForShard, shardCount, simulateShard, memoryOf, MEMORY, isExclusive, canStart,
-  WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, GODOT_DEFAULT_WEIGHT, MAX_SHARDS
+  WEIGHTS_SECONDS, GODOT_WEIGHTS_SECONDS, DEFAULT_WEIGHT, PLANIF_DEFAUT_S, GODOT_DEFAULT_WEIGHT, MAX_SHARDS, planJs
 };

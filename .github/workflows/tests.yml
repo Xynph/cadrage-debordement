@@ -54,7 +54,7 @@ jobs:
       tests_modifies: ${{ steps.diff.outputs.tests_modifies }}
       # Créneau de nuit : main déjà vérifié par une batterie de nuit verte sur ce commit -> rien à relancer.
       deja_vert: ${{ steps.deja.outputs.deja_vert == 'true' }}
-      # Créneau de nuit : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 19 lots
+      # Créneau de nuit : un run workflow_dispatch (batterie complète) du même commit en cours ou en file aura les 23 lots
       # JS : on ne les refait pas (Godot complet tourne quand même) ; « Contrôle du run push » en attend le verdict. Un run
       # push (mode rapide depuis le 20/12/2026) ne couvre plus rien.
       js_par_push: ${{ steps.deja.outputs.js_par_push == 'true' }}
@@ -130,13 +130,13 @@ jobs:
         run: node ci/push-deja-teste.cjs
 
   shards:
-    name: Suites ${{ matrix.shard }}/19
+    name: Suites ${{ matrix.shard }}/23
     needs: classification
     if: ${{ needs.classification.result == 'success' && needs.classification.outputs.coverage != 'documentation' && needs.classification.outputs.draft != 'true' && needs.classification.outputs.deja_vert != 'true' && needs.classification.outputs.push_deja_teste != 'true' && needs.classification.outputs.js_par_push != 'true' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
     # Treize lots équilibrés (ci/shard-tests.cjs, poids ci/suite-weights.json), toutes
     # les suites conservées (mode rapide : suites courtes et modifiées seulement), trois au plus par runner (deux dès qu'une suite exclusive
@@ -167,7 +167,7 @@ jobs:
           CD_RAPIDE_TESTS: ${{ needs.classification.outputs.tests_modifies }}
         run: |
           set -euo pipefail
-          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 19 > "$RUNNER_TEMP/shard-suites.txt"
+          node ci/shard-tests.cjs "$SHARD" "$COVERAGE" 23 > "$RUNNER_TEMP/shard-suites.txt"
           if grep -q -F -x -f ci/mobilite-suites.txt "$RUNNER_TEMP/shard-suites.txt"; then echo "mobilite=true" >> "$GITHUB_OUTPUT"; fi
           # Sauvegarde de fin de saison (15 à 26 min si le moteur a changé) : seulement si une suite du lot la lit
           # (tests/helpers/sauvegarde-mobilite.cjs). En mode rapide, le lot peut ne garder que les selection-retour-club-*,
@@ -231,13 +231,13 @@ jobs:
             # Couverture ciblée (web, native-art, godot-ui) : moins de suites que de shards, lots vides permis.
             # En couverture complète (hors mode rapide), un shard vide est une erreur de planification.
             [[ "$COVERAGE" != full || "$RAPIDE" == true ]] || exit 1
-            echo "### Shard $SHARD/19 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Shard $SHARD/23 ($COVERAGE) : aucune suite attribuée" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # Trois suites au plus (4 vCPU = 2 cœurs physiques) : deux dès qu'une suite
           # exclusive (longue ou machine virtuelle à délai interne) tourne ; budget mémoire
           # de 12 Go. Budgets par suite, journaux groupés et résumé : ci/run-shard-suites.sh.
-          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/19 ($COVERAGE)" 3
+          bash ci/run-shard-suites.sh "$RUNNER_TEMP/shard-suites.txt" "Shard $SHARD/23 ($COVERAGE)" 3
   godot:
     name: Godot ${{ matrix.shard }}/10
     needs: classification
