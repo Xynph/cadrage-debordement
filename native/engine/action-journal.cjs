@@ -128,7 +128,11 @@
 // in-season-development.cjs, 20/12/2026) ; sans ce champ, l'arrondi d'avant (un déclin de moins d'un demi-point s'efface).
 // "blessuresLongues":true : une blessure de match sur huit environ dure de 5 à 16 semaines (blessures-match.json, fragilite.cjs,
 // 20/12/2026) ; sans ce champ, de 1 à 4 semaines comme avant.
-// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "plafondRecit":true : le récit de défaite compte parmi les mails du jour (cadence.maxParJour, club-mail.cjs, 21/12/2026) ;
+// sans ce champ, il passait en plus des autres (jusqu'à 4 mails le même jour).
+// "plaintesSuivantes":true : le courrier « temps de jeu » va au plus lésé qui n'a pas déjà écrit dans la fenêtre de 30 jours
+// (club-mail.cjs, 21/12/2026) ; sans ce champ, un joueur déjà servi bloquait la plainte des autres.
+// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
