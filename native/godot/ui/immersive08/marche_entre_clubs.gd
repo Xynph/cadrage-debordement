@@ -843,10 +843,11 @@ static func salaire_cran(pre: Dictionary, facteur: float, rang: int = 0) -> int:
 	var plancher := (demande if rang == 0 else ceili(demande / 100.0) * 100 + rang * 100)
 	return mini(maximum, maxi(maxi(demande, plancher), arrondi))
 
-## Prime à la signature (même calcul que le moteur : arrondi supérieur(salaire × premiumWeeks, premiumStep)).
+## Prime à la signature (même calcul que le moteur : arrondi supérieur(salaire × premiumWeeks, premiumStep), jamais sous
+## premiumMin, le plancher lié à la valeur du joueur).
 static func prime(pre: Dictionary, salaire: int) -> int:
 	var pas := maxi(1, int(pre.get("premiumStep", 1000)))
-	return int(ceil(float(salaire) * float(pre.get("premiumWeeks", 2)) / pas)) * pas
+	return maxi(int(pre.get("premiumMin", 0)), int(ceil(float(salaire) * float(pre.get("premiumWeeks", 2)) / pas)) * pas)
 
 ## Commande du pré-contrat, inchangée depuis l'ancienne fenêtre : {playerId, sellerId, salary, years, confirmed}.
 static func proposer(app: Control, p: Dictionary, salaire: int, annees: int) -> bool:

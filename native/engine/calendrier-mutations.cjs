@@ -283,7 +283,10 @@ function calPreContratDevis(c,p,budget){
  // Dates de la fenêtre (lecture seule, frise « Calendrier des mutations ») : ouverture, fin de contrat, arrivée.
  const d=calPreDates(p),dates={opens:d.debut,opensLabel:calDateFr(d.debut),ends:d.fin,endsLabel:calDateFr(d.fin)};
  if(raison)return {available:false,reason:raison,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),...(signed?{signed}:{})};
- let salary=Math.max(1000,Math.min(100000,askingWage(p,'recruit'))),premium=nativeCalendrierMutations.prime(salary,calR());
+ // Prime à la signature : salaire × primeSemaines, jamais sous le plancher lié à la valeur du joueur (marque primeLibreValeur,
+ // club-budget.cjs primeValeurPlancher) ; l'écran reçoit ce plancher (premiumMin) pour ses crans de salaire.
+ const premiumMin=typeof primeValeurPlancher==='function'?primeValeurPlancher(p):0;
+ let salary=Math.max(1000,Math.min(100000,askingWage(p,'recruit'))),premium=Math.max(premiumMin,nativeCalendrierMutations.prime(salary,calR()));
  const maxYears=Math.max(1,Math.min(3,careerContractYears(p)-1));
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(salary):'',horsBudget=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(premium,budget||undefined):null;
  const blocage=a2r||horsBudget||(club().cash<premium?'Trésorerie insuffisante pour la prime.':'');
@@ -292,12 +295,12 @@ function calPreContratDevis(c,p,budget){
  // salariale, le budget ou la trésorerie alors que celui de main passe, le pré-contrat garde le salaire de main (proposable).
  // Ligne de journal sans marque vRecrue : askingWage seul.
  if(!blocage&&globalThis.nativeReglesRecrueJournal!==0&&typeof affairesDemandeRecrue==='function'){
-  const s1=Math.max(1000,Math.min(100000,affairesDemandeRecrue(p,c.id))),p1=nativeCalendrierMutations.prime(s1,calR());
+  const s1=Math.max(1000,Math.min(100000,affairesDemandeRecrue(p,c.id))),p1=Math.max(premiumMin,nativeCalendrierMutations.prime(s1,calR()));
   const refus=(typeof a2rRefusRecrue==='function'&&a2rRefusRecrue(s1))||(typeof budgetTransfertsRefus==='function'&&budgetTransfertsRefus(p1,budget||undefined))||club().cash<p1;
   if(!refus){salary=s1;premium=p1;}
  }
  // premiumWeeks / premiumStep : prime = arrondi supérieur(salaire × premiumWeeks, premiumStep), recalculée par l'écran.
- return {...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit',[salary]):{}),available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,minYears:1,maxYears,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
+ return {...(typeof salaireMaxVue==='function'?salaireMaxVue(p,'recruit',[salary]):{}),available:!blocage,reason:blocage||'',salary,premium,premiumWeeks:calR().preContrats.primeSemaines,premiumStep:calR().preContrats.arrondi,...(premiumMin>0?{premiumMin}:{}),minYears:1,maxYears,...dates,arrival:d.arrivee,arrivalLabel:calDateFr(d.arrivee),
   note:'Pré-contrat : il rejoindra ton club le '+calDateFr(d.arrivee)+', sans indemnité pour '+c.name+'. Seule la prime à la signature ('+nativeVenteJoueurs.euros(premium)+') est payée maintenant, sur le budget de transferts. Pré-contrats : encore '+Math.max(0,calR().preContrats.maxParSaison-calPreSignesSaison())+' sur '+calR().preContrats.maxParSaison+' cette saison.'};
 }
 // Commande precontract_offer {playerId, sellerId, salary, years, confirmed:true}.
@@ -313,7 +316,7 @@ function preContratProposer(q){
  const tropHaut=typeof salaireMaxRefus==='function'?salaireMaxRefus(p,'recruit',q.salary,[d.salary]):'';if(tropHaut)throw Error(tropHaut);
  if(q.years<d.minYears||q.years>d.maxYears)throw Error('Durée possible : '+d.minYears+' à '+d.maxYears+' saison'+(d.maxYears>1?'s':'')+'.');
  const a2r=typeof a2rRefusRecrue==='function'?a2rRefusRecrue(q.salary):'';if(a2r)throw Error(a2r);
- const premium=nativeCalendrierMutations.prime(q.salary,calR());
+ const premium=Math.max(typeof primeValeurPlancher==='function'?primeValeurPlancher(p):0,nativeCalendrierMutations.prime(q.salary,calR()));
  const hb=typeof budgetTransfertsRefus==='function'?budgetTransfertsRefus(premium):null;if(hb)throw Error(hb);
  if(club().cash<premium)throw Error('Trésorerie insuffisante pour la prime.');
  const st=calEtat(true);st.seq++;
