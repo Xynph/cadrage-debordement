@@ -74,6 +74,14 @@ func fenetre() -> Node:
 	var f := app.find_child(Analyste.FENETRE, true, false)
 	return f if f != null and not f.is_queued_for_deletion() else null
 
+## Ce qui se trouvait au point cliqué quand un verdict n'ouvre pas sa fenêtre (diagnostic des échecs rares de la CI).
+func diagnostic_clic(lien: Control, pt: Vector2) -> String:
+	var dessus: Array = []
+	for c: Control in app.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and c.get_global_rect().has_point(pt): dessus.append(str(c.name))
+	var lecture := trouver("InboxReadingScroll") as ScrollContainer
+	return "lien %s dans_arbre %s point %s écran %s lecture %s défilement %s attente %s route %s fenêtres %s au point %s" % [rect(lien), lien.is_inside_tree(), pt, ecran(), rect(lecture) if lecture != null else "-", lecture.scroll_vertical if lecture != null else -1, app.waiting, app.route, app.find_children("*Fenetre*", "Control", true, false).map(func(n: Node) -> String: return str(n.name)).slice(0, 6), dessus.slice(-6)]
+
 func menu_carriere() -> bool:
 	for w: Node in app.find_children("*PauseMenu", "", true, false):
 		if w is Window and (w as Window).visible: return true
@@ -174,8 +182,9 @@ func run() -> void:
 			var lien := trouver("AnalysteVerdictLien_" + str(v[0]))
 			check(lien != null, "%s : verdict %s cliquable" % [nom, v[0]])
 			if lien == null: continue
+			var pt: Vector2 = lien.get_global_transform_with_canvas() * (lien.size * .5)
 			await cliquer(lien)
-			check(fenetre() != null, "%s : verdict %s → petite fenêtre" % [nom, v[0]])
+			check(fenetre() != null, "%s : verdict %s → petite fenêtre%s" % [nom, v[0], "" if fenetre() != null else " ; " + diagnostic_clic(lien, pt)])
 			var panneau := trouver(Analyste.FENETRE + "Panneau")
 			check(panneau != null and ecran().encloses(rect(panneau)), "%s : fenêtre %s entière à l'écran" % [nom, v[0]])
 			if panneau != null: check(panneau.find_child(str(v[1]), true, false) != null, "%s : fenêtre %s montre %s" % [nom, v[0], v[1]])
