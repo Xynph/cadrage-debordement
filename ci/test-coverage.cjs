@@ -133,28 +133,44 @@ const LIT_GODOT_MOTIFS = Object.freeze([
   /^(?=[\s\S]*\b(?:readdirSync|opendirSync)\b)[\s\S]*__dirname\s*,\s*['"`]\.\.\/?['"`]\s*\)/,
   // Documentation : une PR godot-ui peut toucher docs/ et les .md de la racine ; leurs lecteurs tournent toujours
   // (11 suites, 0,5 min, mesuré le 21/12/2026), plus simple et aussi sûr qu'une sélection selon le diff.
-  new RegExp(Q + '\\/?(?:\\.\\.\\/)*docs(?:\\/|' + Q + ')'), /\b(?:AGENTS|README|DEVELOPPEMENT|CLAUDE)\.md\b/
+  new RegExp(Q + '\\/?(?:\\.\\.\\/)*docs(?:\\/|' + Q + ')'), /\b(?:AGENTS|README|DEVELOPPEMENT|CLAUDE)\.md\b/,
+  // Contenu des suites Godot (tests/godot-*.cjs) lu par les outils de CI : pilotage du SDK, garde, plan des lots. Une PR
+  // godot-ui qui change une suite Godot relance ces suites (vérificateur du 21/12/2026).
+  /\b(?:godotTestFiles|gardeSuites|suitesForShard|testFilesOnDisk|allTestFiles|modifiedSuites)\b|tests\/godot-|godot-garde\.txt|shard-tests(?:\.cjs)?['"`]/
 ]);
+// Fichier de tests/ qu'une PR godot-ui peut modifier : il rend liées les suites qui le chargent.
+const FICHIER_GODOT_UI = /^tests\/godot-[A-Za-z0-9._-]+\.cjs$/;
 const LIT_GODOT = { test: source => LIT_GODOT_MOTIFS.some(motif => motif.test(source)) };
 const readRepo = file => fs.readFileSync(path.join(REPO, file), 'utf8');
+// Les require relatifs restés dans tests/ (aides, autres suites comme ./godot-career-final-fixes.cjs) sont suivis de façon
+// transitive : une suite est liée si elle-même ou un fichier qu'elle charge, directement ou non, satisfait un motif ou est
+// une suite Godot (tests/godot-*.cjs).
 function suitesLisantGodot(all, read = readRepo) {
-  const aides = new Map();
-  const aideLitGodot = aide => {
-    if (!aides.has(aide)) {
-      let source = '';
-      try { source = read(aide); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-      aides.set(aide, LIT_GODOT.test(source));
-    }
-    return aides.get(aide);
+  const lie = new Map();
+  const sourceDe = file => {
+    try { return read(file); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
   };
-  return all.filter(suite => {
-    const source = read(suite);
-    if (LIT_GODOT.test(source)) return true;
-    for (const [, nom] of source.matchAll(/require\(\s*['"`]\.\/helpers\/([A-Za-z0-9._-]+)['"`]\s*\)/g)) {
-      if (aideLitGodot('tests/helpers/' + (nom.endsWith('.cjs') || nom.endsWith('.js') ? nom : nom + '.cjs'))) return true;
+  const estLie = (file, pile = new Set()) => {
+    if (lie.has(file)) return lie.get(file);
+    if (pile.has(file)) return false; // cycle : décidé par le premier fichier de la pile
+    pile.add(file);
+    const source = sourceDe(file);
+    let resultat = false;
+    if (source !== null) {
+      resultat = FICHIER_GODOT_UI.test(file) || LIT_GODOT.test(source);
+      for (const [, cible] of resultat ? [] : source.matchAll(/require\(\s*['"`](\.\.?\/[^'"`]+)['"`]\s*\)/g)) {
+        let dep = path.posix.normalize(path.posix.join(path.posix.dirname(file), cible));
+        if (!dep.startsWith('tests/')) continue;
+        if (!/\.(?:c?js|json)$/.test(dep)) dep += '.cjs';
+        if (estLie(dep, pile)) { resultat = true; break; }
+      }
     }
-    return false;
-  });
+    pile.delete(file);
+    // Résultat négatif obtenu pendant un cycle : non mémorisé (il pourrait dépendre d'un fichier encore en pile).
+    if (resultat || pile.size === 0) lie.set(file, resultat);
+    return resultat;
+  };
+  return all.filter(suite => estLie(suite));
 }
 // Lot témoin des PR godot-ui (ci/temoin-godot-ui.txt) : suites courtes, toujours les mêmes, sur la sauvegarde, la reprise
 // et le lancement du worker du moteur.

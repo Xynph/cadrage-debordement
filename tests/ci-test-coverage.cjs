@@ -133,6 +133,24 @@ test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot t
   };
   assert.deepEqual(suitesLisantGodot(Object.keys(construits), file => construits[file]),
     ['tests/e.cjs', 'tests/f.cjs', 'tests/g.cjs', 'tests/h.cjs', 'tests/i.cjs', 'tests/j.cjs', 'tests/k.cjs', 'tests/l.cjs']);
+  // require relatifs suivis de façon transitive dans tests/ ; outils qui lisent les suites Godot (vérificateur, 21/12/2026).
+  const relies = {
+    'tests/o.cjs': "require('./godot-ecran.cjs');",
+    'tests/godot-ecran.cjs': 'module.exports = 1;',
+    'tests/p.cjs': "require('./helpers/a');",
+    'tests/helpers/a.cjs': "require('./b.cjs');",
+    'tests/helpers/b.cjs': "module.exports = 'native/godot/ui/x.tscn';",
+    'tests/q.cjs': "require('./r.cjs');",
+    'tests/r.cjs': "require('./q.cjs');",
+    'tests/s.cjs': "const { godotTestFiles } = require('../ci/shard-tests.cjs');",
+    'tests/t.cjs': "require('../native/engine/worker.cjs');"
+  };
+  const lireRelies = file => { if (!(file in relies)) throw Object.assign(Error('absent'), { code: 'ENOENT' }); return relies[file]; };
+  assert.deepEqual(suitesLisantGodot(['tests/o.cjs', 'tests/p.cjs', 'tests/q.cjs', 'tests/s.cjs', 'tests/t.cjs'], lireRelies),
+    ['tests/o.cjs', 'tests/p.cjs', 'tests/s.cjs']);
+  for (const suite of ['tests/career-final-fixes.cjs', 'tests/career-final-fixes-clock.cjs', 'tests/career-final-fixes-clock-2.cjs',
+    'tests/ci-shard-replay.cjs', 'tests/ci-godot-garde.cjs', 'tests/ci-godot-sdk.cjs', 'tests/ci-sharding.cjs'])
+    assert.ok(selected.includes(suite), suite);
   for (const suite of ['tests/base-names-leak.cjs', 'tests/competitions-couleurs-logos.cjs', 'tests/identite-manager.cjs',
     'tests/agent-skills-kit.cjs', 'tests/governance-exclusive.test.cjs', 'tests/jeu-base-sans-nom-reel.cjs'])
     assert.ok(selected.includes(suite), suite);
@@ -151,21 +169,36 @@ test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot t
 test('balayage : aucune suite qui lit native/godot ou balaie native/ n’échappe à godot-ui', () => {
   const exceptionsVerifiees = new Map([
     // Cite international-native.cjs (moteur) et ne liste que le dossier de données de la carrière de test.
-    ['tests/semaine-doublon.cjs', 'native/engine et dossier temporaire seulement']
+    ['tests/semaine-doublon.cjs', 'native/engine et dossier temporaire seulement'],
+    // Lit les workflows et les scripts de ci/ (couverture complète s'ils changent), jamais les suites Godot ni native/godot :
+    // les noms godot-garde et shard-tests n'y sont que du texte attendu dans le YAML.
+    ['tests/ci-report.cjs', 'workflows et ci/ seulement']
   ]);
   const all = allTestFiles();
   const retenues = new Set(suitesForCoverage('godot-ui', all));
   const lister = /readdirSync|readdir\(|opendirSync|ls-files|globSync|fs\.glob\b/;
   const manquees = [];
   for (const suite of all) {
-    if (suite.startsWith('tests/ci-') || retenues.has(suite) || exceptionsVerifiees.has(suite)) continue;
+    if (retenues.has(suite) || exceptionsVerifiees.has(suite)) continue;
     const source = fs.readFileSync(path.join(__dirname, '..', suite), 'utf8');
     const sansMoteur = source.replace(/native\/engine|native['"`]\s*,\s*['"`]engine/g, '');
     const litGodot = /native[\s'"`/,+.]*godot/i.test(source) || /\.gd['"`\s)]/.test(source);
     const balaieNative = lister.test(source) && /native(?![A-Za-z-])/.test(sansMoteur);
     const balaieRacine = lister.test(source) &&
       /__dirname\s*,\s*['"`]\.\.\/?['"`]\s*\)|resolve\(\s*__dirname\s*,\s*['"`]\.\.['"`]\s*\)/.test(source);
-    if (litGodot || balaieNative || balaieRacine) manquees.push(suite);
+    // Outils de CI qui lisent les suites Godot (liste de tests/, sélection, plan des lots, garde, pilotage du SDK).
+    const litSuitesGodot = /tests\/godot-|['"`]godot-['"`]|ci\/shard-tests|godot-garde/.test(source) ||
+      (/readdirSync/.test(source) && /['"`](?:\.\.\/)?tests['"`\/]/.test(source));
+    // require relatif (dans tests/) vers une suite Godot ou vers un fichier qui cite native/godot ou un .gd.
+    const chargeGodot = [...source.matchAll(/require\(\s*['"`](\.\.?\/[^'"`]+)['"`]\s*\)/g)].some(([, cible]) => {
+      const fichier = path.join(path.dirname(path.join(__dirname, '..', suite)), cible.replace(/(?<!\.c?js)$/, '.cjs'));
+      // Seuls les fichiers de tests/ comptent : le moteur (native/engine, dist) ne cite native/godot qu'en commentaire
+      // (vérifié le 21/12/2026) et une PR qui le touche est en couverture complète.
+      if (!fichier.startsWith(__dirname + path.sep)) return false;
+      if (/[\\/]godot-[^\\/]*\.cjs$/.test(fichier)) return true;
+      try { return /native[\s'"`/,+.]*godot|\.gd['"`\s)]/i.test(fs.readFileSync(fichier, 'utf8')); } catch { return false; }
+    });
+    if (litGodot || balaieNative || balaieRacine || litSuitesGodot || chargeGodot) manquees.push(suite);
   }
   assert.deepEqual(manquees, [], 'suites qui lisent Godot sans être retenues en godot-ui');
   for (const suite of exceptionsVerifiees.keys()) assert.ok(all.includes(suite), 'exception périmée : ' + suite);
