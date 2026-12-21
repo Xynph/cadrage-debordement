@@ -136,7 +136,9 @@
 // (limite de salaires frôlée, plafond de la ligue jamais franchi ; ai-roster-cycle.js, 21/12/2026) ; sans ce champ, règle d'avant.
 // "primeLibreValeur":true : la prime de signature d'un joueur libre ou d'un pré-contrat vaut au moins une part de sa valeur
 // (affaires-transferts.json libre, club-budget.cjs, calendrier-mutations.cjs, 21/12/2026) ; sans ce champ, deux semaines de salaire.
-// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "surcoutTitulaire":true : un joueur libre ou en fin de contrat qui serait titulaire chez nous demande +15 à +25 % de salaire
+// (affaires-transferts.json libre.surcoutTitulaire, club-budget.cjs, 21/12/2026) ; sans ce champ, son salaire de marché.
+// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

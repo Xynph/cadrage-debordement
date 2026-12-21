@@ -1721,10 +1721,15 @@ globalThis.recrueNiveauJoueur=p=>{
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){
   const m=recrueMemo[recruePlancherActif?1:0],v=m.get(p);if(v)return v;
-  const r=salaryDemandBreakdownRecrue(p,kind,s);m.set(p,r);return r;
+  const r=demandeSurcout(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s);m.set(p,r);return r;
  }
- return salaryDemandBreakdownRecrue(p,kind,s);
+ return demandeSurcout(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s);
 };
+// Surcoût d'un futur titulaire (surcoutTitulaire, piste B) sur la demande finale, arrondi à la dizaine comme elle.
+function demandeSurcout(r,p,kind,s){
+ const k=kind==='renew'?1:surcoutTitulaire(p,s);
+ return k===1||!Number.isFinite(r?.asked)?r:{...r,asked:Math.max(r.asked+10,Math.round(r.asked*k/10)*10)};
+}
 // La liste « Entre clubs » interroge des milliers de joueurs à chaque rafraîchissement : dans une passe, les forces et
 // notre effectif sont lus une fois, et le salaire juste de chaque joueur calculé une fois (avec et sans plancher).
 function recrueJuste(p){
@@ -1803,6 +1808,20 @@ const budgetValeur=p=>{if(budgetActif()&&p&&typeof p.id==='string'&&Number.isFin
 // seul la paie (kind « recruit » : joueurs libres) ; ligne de journal sans la marque : règle d'avant. Appliqué au cœur de
 // contractFee (dist/economy.js), sous les suppléments de clauses (clauses-contrat.cjs) et d'indemnité de formation.
 // Même plancher pour la prime d'un pré-contrat (calendrier-mutations.cjs) : la valeur d'un contrat qui s'achève (transferValue × 0,65).
+// Salaire demandé par un joueur qui serait titulaire chez nous (piste B, 21/12/2026, marque surcoutTitulaire) : un libre ou un
+// joueur en fin de contrat (pré-contrat) classé parmi nos rangPlus meilleurs (roleNote) demande +15 % (rang 15) à +25 % (rang 1)
+// au-dessus de son salaire de marché (affaires-transferts.json, libre.surcoutTitulaire). Appliqué au cœur de la demande
+// (salaryDemandBreakdown ci-dessous : demande d'ouverture et minimum de l'agent), sous le rôle promis, les notes et le ton de
+// l'agent (enveloppes d'askingWage) ; jamais aux clubs gérés, qui ne passent pas par cette demande.
+function surcoutTitulaire(p,s){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.surcoutTitulaire:null;
+ if(!r||globalThis.nativeAncienSurcoutTitulaire===true||!p?.id||typeof roleNote!=='function')return 1;
+ const club=s?.clubs?.[s.club];
+ if(!club?.players||(p.contractEnd!=null&&p.contractEnd!==s.season)||club.players.some(q=>q.id===p.id))return 1;
+ const note=roleNote(p),rang=1+club.players.filter(q=>roleNote(q)>note).length;
+ if(rang>r.rangPlus)return 1;
+ return 1+r.debut+(r.plein-r.debut)*(r.rangPlus-rang)/Math.max(1,r.rangPlus-1);
+}
 function primeValeurPlancher(p){
  const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre:null;
  if(!r||globalThis.nativeAncienPrimeLibreValeur===true||!p?.dev||!Number.isFinite(p.rating))return 0;
