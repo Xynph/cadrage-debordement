@@ -114,7 +114,7 @@ const HAUTEUR_REF := 150.0
 static func disponible(app: Control) -> bool:
 	return is_instance_valid(app.get("soundscape")) and bool(app.get("soundscape_ready")) and app.soundscape.has_method("music")
 
-const CORPS_TITRE_MIN := 11
+const CORPS_TITRE_MIN := 12   ## les écrans exigent des textes d'au moins 12 px à 1280 (godot-calendrier-mutations)
 
 ## Le titre tient toujours en entier : la police descend (jamais sous CORPS_TITRE_MIN) jusqu'à ce que le titre le plus long de la
 ## liste tienne dans la largeur disponible, puis remonte à son corps d'origine quand la place revient. Aucun point de suspension.
@@ -162,14 +162,14 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = C.PANNEAU
 	fond.set_corner_radius_all(int(12 * s))
-	fond.content_margin_left = 12 * s
-	fond.content_margin_right = 12 * s
+	fond.content_margin_left = 10 * s
+	fond.content_margin_right = 10 * s
 	fond.content_margin_top = 8 * s
 	fond.content_margin_bottom = 6 * s
 	panneau.add_theme_stylebox_override("panel", C.ombrer(fond, 12.0))
 	var cote := 30.0 * s
 	var note := Icone.new("note", C.IVOIRE_2)
-	note.custom_minimum_size = Vector2(18 * s, 18 * s)
+	note.custom_minimum_size = Vector2(16 * s, 16 * s)
 	var titre := _titre(int(15 * s))
 	var precedent := _bouton("LecteurPrecedent", "precedent", cote, C.IVOIRE_2)
 	var lecture := _bouton("LecteurLecture", "pause", cote + 4 * s, C.ARDOISE, C.CREME)
@@ -195,7 +195,7 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	colonne.add_theme_constant_override("separation", int(3 * s))
 	panneau.add_child(colonne)
 	var haut := HBoxContainer.new()
-	haut.add_theme_constant_override("separation", int(8 * s))
+	haut.add_theme_constant_override("separation", int(6 * s))
 	haut.add_child(note)
 	haut.add_child(titre)
 	colonne.add_child(haut)
