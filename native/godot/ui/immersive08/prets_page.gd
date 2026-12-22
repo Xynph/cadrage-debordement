@@ -370,7 +370,7 @@ func _dessiner_clubs() -> void:
 	if not joueur.is_empty():
 		var propose := str(joueur.id) in (feuille.get("proposes", []) as Array)
 		var id_joueur := str(joueur.id)
-		_puce(panneau, x + 40.0, 22, "✓ SUR LA LISTE DES PRÊTS" if propose else "METTRE SUR LA LISTE", propose, "PretsLister", func(): _decider("pret_pro_lister", {"playerId": id_joueur, "oui": not propose}), false)
+		_puce(panneau, x + 40.0, 22, "✓ SUR LA LISTE DES PRÊTS" if propose else "METTRE SUR LA LISTE DES PRÊTS", propose, "PretsLister", func(): _decider("pret_pro_lister", {"playerId": id_joueur, "oui": not propose}), false)
 	var division := str(state.get("pret_division", ""))
 	var droite := largeur - 16.0
 	for entree: Array in [["nationale", "FÉDÉRALE"], ["accession", "ACCESSION"], ["elite", "ÉLITE"], ["", "TOUS"]]:

@@ -138,6 +138,14 @@ func run() -> void:
 	var humeur := found("TempsJeuHumeur")
 	check(humeur != null and humeur.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("VEUT PARTIR")), "Onglet Contrat : « Veut partir »")
 	await capture("depart")
+	check(app.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text.contains("Refusée · veut partir")), "Onglet Contrat : prolongation refusée, raison écrite")
+	# Liste de l'Effectif : la colonne Statut le dit.
+	app._clear_dialogs()
+	app._navigate("Effectif")
+	await settle(20)
+	var statuts := app.find_children("RosterStatut*", "Label", true, false)
+	check(statuts.any(func(l: Label) -> bool: return l.text == "Veut partir"), "Effectif : « Veut partir » dans la colonne Statut (%d lignes)" % statuts.size())
+	await capture("depart-liste")
 	# --- Prêts : liste et offres ---
 	await prets()
 	var nom := "PretsJoueur_" + str(cas.accepter).validate_node_name()

@@ -139,6 +139,10 @@ static func contrat(card: Panel, app: Control, player: Dictionary, largeur: floa
 	offre.disabled = not _prolongation_disponible(app, player)
 	if renewal.has("reason"): offre.tooltip_text = str(renewal.reason)
 
+static func _veut_partir(player: Dictionary) -> bool:
+	var tj: Variant = player.get("tempsJeu")
+	return tj is Dictionary and tj.has("depart")
+
 ## « 2 à 3 saisons » ; une seule durée possible : « 3 saisons » ; contrat encore trop long (minimum au-dessus du maximum) : « — ».
 static func _duree_possible(renewal: Dictionary) -> String:
 	if not renewal.has("maxYears"): return "—"
@@ -158,9 +162,9 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 	var lignes := [
 		["Temps de jeu promis", Role.libelle(role) + " · " + str(EXIGENCES.get(role, "—")), Role.couleur(role), "temps"],
 		["Prime de prolongation", G.euros(renewal.get("fee")) if renewal.has("fee") else "—", Pieces.TURQUOISE, "prolonger"],
-		["Salaire demandé", (G.salary(demande) + ("  ▲" if ecart > 0 else "  ▼" if ecart < 0 else "")) if demande != null else "—", Pieces.ROUGE if ecart > 0 else Pieces.VERT, "prolonger"],
-		["Durée possible", _duree_possible(renewal), Pieces.VIOLET, "prolonger"],
-		["Prolongation", "Ouverte" if bool(renewal.get("available", false)) else "Fermée", Pieces.VERT if bool(renewal.get("available", false)) else Pieces.ROUGE, "prolonger"],
+		["Salaire demandé", "—" if _veut_partir(player) else (G.salary(demande) + ("  ▲" if ecart > 0 else "  ▼" if ecart < 0 else "")) if demande != null else "—", Charte.GRIS_VERT if _veut_partir(player) else Pieces.ROUGE if ecart > 0 else Pieces.VERT, "prolonger"],
+		["Durée possible", "—" if _veut_partir(player) else _duree_possible(renewal), Pieces.VIOLET, "prolonger"],
+		["Prolongation", "Ouverte" if bool(renewal.get("available", false)) else ("Refusée · veut partir" if _veut_partir(player) else "Fermée"), Pieces.VERT if bool(renewal.get("available", false)) else Pieces.ROUGE, "prolonger"],
 		["Marché", vente if not vente.is_empty() else "Non proposé", Pieces.ORANGE if not vente.is_empty() else Charte.GRIS_VERT, ""],
 	]
 	# Clause signée au contrat (moteur : squad[].clauseContrat) : « Clause de départ » en France, sinon « Clause libératoire ».
@@ -212,7 +216,7 @@ static func temps(card: Panel, app: Control, player: Dictionary, largeur: float)
 	# Promesse non tenue (role-contrat.cjs) : demande de départ, ou avertissements déjà reçus.
 	if tj.has("depart"):
 		hc = Pieces.ROUGE
-		hum = ["▼", "Veut partir"]
+		hum = ["▼", "Départ accordé" if str(tj.depart) == "accepte" else "Veut partir"]
 	elif int(tj.get("avertissement", 0)) > 0: hum = [hum[0], "Averti %d / 2" % int(tj.avertissement)]
 	var bloc := D.rect(card, Rect2(largeur - 260, 72, 236, 108), Color(hc, .14), Charte.RAYON_CARTE)
 	bloc.name = "TempsJeuHumeur"
