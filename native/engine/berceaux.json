@@ -245,7 +245,7 @@
      "nom": "Tucumán",
      "poids": 28,
      "clubs": [
-      "Club Atlético Yerba Buena Sur",
+      "Club Atlético Los Lapachos Altos",
       "Quebrada del Cerro Rugby Club",
       "Club Atlético Cañaverales",
       "Valle Calchaquí Alto Rugby Club"
@@ -256,8 +256,8 @@
      "nom": "Córdoba",
      "poids": 25,
      "clubs": [
-      "Club Atlético Sierras Chicas",
-      "Valle de Punilla Rugby Club",
+      "Club Atlético Piedra Mora",
+      "Valle del Molle Rugby Club",
       "Club Deportivo Pampa Alta",
       "Arroyo Serrano Rugby Club"
      ]
@@ -269,7 +269,7 @@
      "clubs": [
       "Club Atlético Paraná Norte",
       "Barranca Alta Rugby Club",
-      "Club Náutico Arroyo Seco",
+      "Club Náutico Tres Sauces",
       "Los Aromos Rugby Club"
      ]
     },
@@ -278,10 +278,10 @@
      "nom": "Cuyo (Mendoza, San Juan, San Luis)",
      "poids": 15,
      "clubs": [
-      "Club Atlético Uspallata",
-      "Rugby Club Luján Oeste",
-      "Club Deportivo Cacheuta",
-      "Valle de Uco Rugby Club"
+      "Club Atlético Viento Zonda",
+      "Rugby Club Acequia Vieja",
+      "Club Deportivo Cerro Pelado",
+      "Parral Alto Rugby Club"
      ]
     },
     {
@@ -290,8 +290,8 @@
      "poids": 8,
      "clubs": [
       "Club Atlético Quebrada Alta",
-      "Rugby Club Yungas",
-      "Club Deportivo Cafayate",
+      "Rugby Club Cardón Grande",
+      "Club Deportivo Viña Colorada",
       "Quebrada Roja Rugby Club"
      ]
     },
@@ -300,9 +300,9 @@
      "nom": "Littoral et Chaco",
      "poids": 6,
      "clubs": [
-      "Club Atlético Ibera",
-      "Rugby Club Resistencia Sur",
-      "Club Náutico Corrientes Este",
+      "Club Atlético Yacaré Dorado",
+      "Rugby Club Quebracho Sur",
+      "Club Náutico Camalotes",
       "Esteros del Paraná Rugby Club"
      ]
     },
@@ -311,9 +311,9 @@
      "nom": "Pampa et Patagonie (Mar del Plata, Bahía Blanca)",
      "poids": 12,
      "clubs": [
-      "Club Atlético Mar Chiquita",
-      "Rugby Club Sierra de la Ventana",
-      "Club Deportivo Comodoro Austral",
+      "Club Atlético Médanos Bravos",
+      "Rugby Club Piedra Hueca",
+      "Club Deportivo Coirón Austral",
       "Lagos del Sur Rugby Club"
      ]
     }
@@ -327,9 +327,9 @@
      "nom": "Nouvelle-Galles du Sud",
      "poids": 80,
      "clubs": [
-      "Northern Beaches Districts",
+      "Banksia Heads Districts",
       "Hunter Valley Two Blues",
-      "Parramatta Ridge Districts",
+      "Ironbark Ridge Districts",
       "Riverina Old Collegians"
      ]
     },
@@ -350,8 +350,8 @@
      "poids": 12,
      "clubs": [
       "Molonglo Districts",
-      "Tuggeranong Two Blues",
-      "Belconnen Old Collegians",
+      "Brindle Creek Two Blues",
+      "Wattle Gully Old Collegians",
       "Queanbeyan Hills Districts"
      ]
     },
@@ -362,7 +362,7 @@
      "clubs": [
       "Yarra Bend Districts",
       "Gippsland Two Blues",
-      "Geelong Bay Old Collegians",
+      "Saltbush Bay Old Collegians",
       "Ballarat Ridge Districts"
      ]
     },
@@ -399,7 +399,7 @@
      "poids": 120,
      "clubs": [
       "Penhallow Cove RFC",
-      "Saint Merryn's",
+      "Saint Tregarn's",
       "Tamar Vale Wanderers",
       "Dartmoor Tors RFC"
      ]
@@ -421,7 +421,7 @@
      "poids": 100,
      "clubs": [
       "Chalkdown Wanderers",
-      "Saint Wilfrith's",
+      "Saint Aldhere's",
       "Solent Reach RFC",
       "Downland Old Boys"
      ]
@@ -432,7 +432,7 @@
      "poids": 150,
      "clubs": [
       "Weald Foresters RFC",
-      "Saint Osyth's",
+      "Saint Eadlin's",
       "Marshgate Wanderers",
       "Ashdown Hurst RFC"
      ]
@@ -444,7 +444,7 @@
      "clubs": [
       "Thamesreach Wanderers",
       "Old Wharfmen RFC",
-      "Saint Cuthman's",
+      "Saint Wulfgar's",
       "Lea Marsh RFC"
      ]
     },
@@ -475,7 +475,7 @@
      "nom": "Midlands de l'Ouest (Warwickshire-Staffordshire-Worcestershire)",
      "poids": 90,
      "clubs": [
-      "Tameside Foresters",
+      "Oakhanger Foresters",
       "Old Forge RFC",
       "Saint Ermengar's Vale",
       "Malvern Ridge Wanderers"
@@ -488,7 +488,7 @@
      "clubs": [
       "Chiltern Beacon RFC",
       "Cherwell Meadow Wanderers",
-      "Saint Birinus's",
+      "Saint Osmere's",
       "Kennet Reach RFC"
      ]
     },
@@ -499,7 +499,7 @@
      "clubs": [
       "Ribblemoor RFC",
       "Old Millgate Wanderers",
-      "Saint Oswin's",
+      "Saint Hathred's",
       "Mersey Carr RFC"
      ]
     },
@@ -510,7 +510,7 @@
      "clubs": [
       "Dalesgate Wanderers",
       "Calder Fold RFC",
-      "Saint Hilda's Moor",
+      "Saint Elswyn's Moor",
       "Wharfe Scar RFC"
      ]
     },
@@ -535,7 +535,7 @@
      "nom": "Viti Levu est (Suva, Rewa, Naitasiri, Tailevu)",
      "poids": 30,
      "clubs": [
-      "Koro Vatulele Rugby Club",
+      "Koro Siga Vou Rugby Club",
       "Nasovu Ni Waiwai Rugby Club",
       "Ratu Dakuwaqa College",
       "Navuniyasi Rugby Club"
@@ -546,10 +546,10 @@
      "nom": "Viti Levu ouest (Nadi, Lautoka, Ba)",
      "poids": 22,
      "clubs": [
-      "Koro Navatu Rugby Club",
+      "Koro Vatu Dina Rugby Club",
       "Yavusa Tabua Rugby Club",
       "Saint-Raiwaqa Mission College",
-      "Draunibota Rugby Club"
+      "Drau Ni Niu Rugby Club"
      ]
     },
     {
@@ -558,7 +558,7 @@
      "poids": 12,
      "clubs": [
       "Koro Vunisei Rugby Club",
-      "Waidina Rugby Club",
+      "Wai Batabata Rugby Club",
       "Sautabu Mission School",
       "Matanikoro Rugby Club"
      ]
@@ -568,10 +568,10 @@
      "nom": "Vanua Levu (Labasa, Savusavu)",
      "poids": 9,
      "clubs": [
-      "Koro Dreketi Rugby Club",
-      "Natokalau Rugby Club",
-      "Vunilagi Secondary",
-      "Wainikoro Rugby Club"
+      "Koro Vakacegu Rugby Club",
+      "Baravi Loaloa Rugby Club",
+      "Kalokalo Mission School",
+      "Wai Karakarawa Rugby Club"
      ]
     },
     {
@@ -579,10 +579,10 @@
      "nom": "Lomaiviti et Taveuni",
      "poids": 4,
      "clubs": [
-      "Koro Levuka Uta Rugby Club",
-      "Waiyevo Hill School",
-      "Naqaravutu Rugby Club",
-      "Vatuwiri Rugby Club"
+      "Koro Yalo Vinaka Rugby Club",
+      "Senikau Hill School",
+      "Niu Damudamu Rugby Club",
+      "Vatu Loaloa Rugby Club"
      ]
     },
     {
@@ -590,10 +590,10 @@
      "nom": "Kadavu",
      "poids": 5,
      "clubs": [
-      "Koro Vunisavisavi Rugby Club",
-      "Namalata Rugby Club",
-      "Kavala Bay School",
-      "Nabukelevu Ni Tikina Rugby Club"
+      "Koro Savu Lala Rugby Club",
+      "Vatu Damudamu Rugby Club",
+      "Vonu Dina School",
+      "Dela Batabata Rugby Club"
      ]
     },
     {
@@ -601,10 +601,10 @@
      "nom": "Lau",
      "poids": 3,
      "clubs": [
-      "Koro Vanuabalavu Rugby Club",
-      "Lomaloma Uta Rugby Club",
-      "Moala Tokatoka School",
-      "Susui Rugby Club"
+      "Koro Cagi Donu Rugby Club",
+      "Loma Ni Wai Rugby Club",
+      "Qio Damu School",
+      "Cakau Lailai Rugby Club"
      ]
     }
    ]
@@ -617,8 +617,8 @@
      "nom": "Tbilissi",
      "poids": 28,
      "clubs": [
-      "Mtkvari RC",
-      "Saburtalo Dzveli RC",
+      "Mtkvris Napiri RC",
+      "Dzveli Khidi RC",
       "Okros Kari RC",
       "Lisi Tba RC"
      ]
@@ -641,7 +641,7 @@
      "clubs": [
       "Mtkvari Kveda RC",
       "Kvemo Gora RC",
-      "Tkibuli Kartli RC",
+      "Tetri Klde RC",
       "Marneuli Veli RC"
      ]
     },
@@ -690,7 +690,7 @@
      "clubs": [
       "Liffeyside RFC",
       "Old Corrig RFC",
-      "Saint Colman's Rovers",
+      "Saint Fainche's Rovers",
       "Dodder Park RFC"
      ]
     },
@@ -700,8 +700,8 @@
      "poids": 45,
      "clubs": [
       "Barrowvale RFC",
-      "Slieve Bloom RFC",
-      "Boyne Meadow RFC",
+      "Turfgate RFC",
+      "Swanmeadow RFC",
       "Cluain Ard RFC"
      ]
     },
@@ -712,7 +712,7 @@
      "clubs": [
       "Lee Strand RFC",
       "Cluain Rua RFC",
-      "Shannon Reach RFC",
+      "Slatey Quay RFC",
       "Blackwater Vale RFC"
      ]
     },
@@ -721,7 +721,7 @@
      "nom": "Connacht",
      "poids": 35,
      "clubs": [
-      "Corrib Shore RFC",
+      "Loughgrey Shore RFC",
       "Mweelrea RFC",
       "Burren Edge RFC",
       "Clew Bay Rovers"
@@ -748,10 +748,10 @@
      "nom": "Vénétie",
      "poids": 90,
      "clubs": [
-      "Rugby Valsile",
-      "ASD Rugby Piavenza",
-      "Rugby Colli Bassi",
-      "ASD Rugby Polesana"
+      "Rugby Tre Gelsi",
+      "ASD Rugby Barena Alta",
+      "Rugby Colle del Tasso",
+      "ASD Rugby Canneto Lungo"
      ]
     },
     {
@@ -759,10 +759,10 @@
      "nom": "Lombardie",
      "poids": 50,
      "clubs": [
-      "Rugby Brianza Nord",
-      "ASD Rugby Adda Viva",
-      "Rugby Valcamonica Alta",
-      "ASD Rugby Oltrepò Piano"
+      "Rugby Cascina Rossa",
+      "ASD Rugby Roggia Viva",
+      "Rugby Malga Vecchia",
+      "ASD Rugby Pioppeto Basso"
      ]
     },
     {
@@ -770,10 +770,10 @@
      "nom": "Piémont et Ligurie",
      "poids": 45,
      "clubs": [
-      "Rugby Monferrato Antico",
-      "ASD Rugby Langhe Vive",
-      "Rugby Riviera Ponente",
-      "ASD Rugby Valle Belbo"
+      "Rugby Vigna del Lupo",
+      "ASD Rugby Nocciolo Vivo",
+      "Rugby Scoglio Lungo",
+      "ASD Rugby Rio delle Volpi"
      ]
     },
     {
@@ -781,10 +781,10 @@
      "nom": "Émilie-Romagne",
      "poids": 45,
      "clubs": [
-      "Rugby Via Emilia Est",
-      "ASD Rugby Appennino Verde",
-      "Rugby Bassa Padana",
-      "ASD Rugby Romagna Mia"
+      "Rugby Fornace Est",
+      "ASD Rugby Castagneto Verde",
+      "Rugby Nebbia Bassa",
+      "ASD Rugby Aia Grande"
      ]
     },
     {
@@ -792,10 +792,10 @@
      "nom": "Frioul-Vénétie julienne et Trentin",
      "poids": 25,
      "clubs": [
-      "Rugby Carso Alto",
-      "ASD Rugby Tagliamento Sud",
-      "Rugby Valsugana Nord",
-      "ASD Rugby Isonzo Libero"
+      "Rugby Pietra Carsica",
+      "ASD Rugby Ghiaione Sud",
+      "Rugby Maso del Corvo",
+      "ASD Rugby Acqua Turchese"
      ]
     },
     {
@@ -803,10 +803,10 @@
      "nom": "Toscane et Ombrie",
      "poids": 30,
      "clubs": [
-      "Rugby Chianti Colline",
-      "ASD Rugby Maremma Libera",
-      "Rugby Valnerina Alta",
-      "ASD Rugby Arno Vecchio"
+      "Rugby Cipresso Storto",
+      "ASD Rugby Butteri del Vento",
+      "Rugby Rocca del Falco",
+      "ASD Rugby Mulino Vecchio"
      ]
     },
     {
@@ -814,10 +814,10 @@
      "nom": "Latium, Abruzzes et Marches",
      "poids": 40,
      "clubs": [
-      "Rugby Castelli Sud",
-      "ASD Rugby Aniene Nord",
-      "Rugby Gran Sasso Alto",
-      "ASD Rugby Conero Mare"
+      "Rugby Sette Fontanili",
+      "ASD Rugby Travertino Nord",
+      "Rugby Lupo Bianco Alto",
+      "ASD Rugby Ginestra Mare"
      ]
     },
     {
@@ -825,10 +825,10 @@
      "nom": "Sud et Îles (Campanie, Pouilles, Calabre, Sicile, Sardaigne)",
      "poids": 30,
      "clubs": [
-      "Rugby Vesuvio Basso",
-      "ASD Rugby Salento Antico",
-      "Rugby Nuraghe Sardo",
-      "ASD Rugby Etna Verde"
+      "Rugby Lava Bassa",
+      "ASD Rugby Ulivo Antico",
+      "Rugby Torre di Sughero",
+      "ASD Rugby Ficodindia"
      ]
     }
    ]
@@ -841,10 +841,10 @@
      "nom": "Tokyo (Kantō)",
      "poids": 22,
      "clubs": [
-      "Lycée Asahigaoka",
-      "Musashino Minami Kōkō",
+      "Lycée Kumonohashi",
+      "Kōkō Yanagikaze",
       "Kōkō Shinryokuen",
-      "Club Sumidagawa Ōtemae"
+      "Club Tōrōbashi"
      ]
     },
     {
@@ -852,10 +852,10 @@
      "nom": "Kanagawa (Kantō)",
      "poids": 10,
      "clubs": [
-      "Lycée Shōnan Midorigaoka",
-      "Sagami Kita Kōkō",
-      "Kōkō Minatomirai Gakuin",
-      "Club Hodogaya Rangers"
+      "Lycée Namikazeoka",
+      "Kōkō Shiosaibara",
+      "Kōkō Uminekozaka",
+      "Club Isonami Rangers"
      ]
     },
     {
@@ -863,10 +863,10 @@
      "nom": "Kantō nord (Saitama, Tochigi, Gunma, Ibaraki)",
      "poids": 10,
      "clubs": [
-      "Lycée Nasuno Kōgen",
-      "Kōkō Kawagoe Seiryō",
-      "Tsukuba Hokuryō Kōkō",
-      "Club Kumagaya Nishi"
+      "Lycée Karakazehara",
+      "Kōkō Kuwanomori",
+      "Kōkō Kirinomine",
+      "Club Akagirihara"
      ]
     },
     {
@@ -874,10 +874,10 @@
      "nom": "Chiba (Kantō)",
      "poids": 5,
      "clubs": [
-      "Lycée Bōsō Hakuun",
-      "Kōkō Funabashi Tōyō",
-      "Narita Kaigan Kōkō",
-      "Club Kisarazu Heiwa"
+      "Lycée Nanohanazaki",
+      "Kōkō Kujirazaki",
+      "Kōkō Matsukazehama",
+      "Club Iwashigumo"
      ]
     },
     {
@@ -885,10 +885,10 @@
      "nom": "Chūbu (Shizuoka, Aichi, Nagano, Niigata)",
      "poids": 9,
      "clubs": [
-      "Lycée Fujimi Seishin",
-      "Kōkō Toyokawa Kita",
-      "Hamana Kōkō Minami",
-      "Club Tenryūgawa"
+      "Lycée Yukimizaka",
+      "Kōkō Chabatakeoka",
+      "Kōkō Unagihara",
+      "Club Ryūnosuna"
      ]
     },
     {
@@ -896,10 +896,10 @@
      "nom": "Kansai (Osaka, Kyoto, Hyōgo, Nara)",
      "poids": 22,
      "clubs": [
-      "Lycée Naniwa Higashi",
-      "Kōkō Ikomayama Gakuen",
-      "Rokkō Kaihin Kōkō",
-      "Club Yodogawa Seiwa"
+      "Lycée Tachibanazaka",
+      "Kōkō Takenokomine",
+      "Kōkō Shikanomori",
+      "Club Ayunose"
      ]
     },
     {
@@ -907,10 +907,10 @@
      "nom": "Chūgoku-Shikoku",
      "poids": 6,
      "clubs": [
-      "Lycée Setonaikai Kita",
-      "Kōkō Aki Seiyō",
-      "Iyo Nanbu Kōkō",
-      "Club Kibi Heigen"
+      "Lycée Uzushiobara",
+      "Kōkō Mikanzaka",
+      "Kōkō Oboronami",
+      "Club Momokazehara"
      ]
     },
     {
@@ -918,10 +918,10 @@
      "nom": "Kyūshū",
      "poids": 12,
      "clubs": [
-      "Lycée Hakata Shiratori",
-      "Kōkō Chikuzen Gakuin",
-      "Nagasaki Minato Kōkō",
-      "Club Hizen Kita"
+      "Lycée Hinokemuri",
+      "Kōkō Yunokemurizaka",
+      "Kōkō Tsubakinami",
+      "Club Akebinosaki"
      ]
     },
     {
@@ -929,10 +929,10 @@
      "nom": "Tōhoku",
      "poids": 4,
      "clubs": [
-      "Lycée Sendai Kitayama",
-      "Kōkō Mutsu Seishō",
-      "Akita Hokuō Kōkō",
-      "Club Ōu Kōgen"
+      "Lycée Yukihotaru",
+      "Kōkō Ringozaka",
+      "Kōkō Namahagemine",
+      "Club Kogarashihara"
      ]
     },
     {
@@ -940,10 +940,10 @@
      "nom": "Hokkaidō",
      "poids": 3,
      "clubs": [
-      "Lycée Sapporo Shirakaba",
-      "Kōkō Tokachi Heigen",
-      "Otaru Kaigan Kōkō",
-      "Club Ishikari Kita"
+      "Lycée Shirakabanomori",
+      "Kōkō Ryūhyōzaki",
+      "Kōkō Kitakitsunehara",
+      "Club Konayukidai"
      ]
     }
    ]
@@ -957,9 +957,9 @@
      "poids": 22,
      "clubs": [
       "Université Hangang Sud",
-      "Lycée Namsan Hakwon",
+      "Lycée Dalbit Eondeok",
       "Club universitaire Bukhansan",
-      "Lycée Suwon Dongbu"
+      "Lycée Sonamu Gogae"
      ]
     },
     {
@@ -968,9 +968,9 @@
      "poids": 5,
      "clubs": [
       "Université Yeongdong Nord",
-      "Lycée Incheon Haean",
+      "Lycée Padosori",
       "Club universitaire Seorak",
-      "Lycée Chuncheon Hosu"
+      "Lycée Angae Hosu"
      ]
     },
     {
@@ -979,9 +979,9 @@
      "poids": 8,
      "clubs": [
       "Université Nakdong Sud",
-      "Lycée Haeundae Seonbi",
+      "Lycée Dongbaek Maru",
       "Club universitaire Palgong",
-      "Lycée Ulsan Gongdan"
+      "Lycée Goraebawi"
      ]
     },
     {
@@ -990,9 +990,9 @@
      "poids": 5,
      "clubs": [
       "Université Geumgang Centre",
-      "Lycée Daejeon Hanbit",
+      "Lycée Byeolbit Naru",
       "Club universitaire Mudeung",
-      "Lycée Jeonju Pungnam"
+      "Lycée Baramgil Eondeok"
      ]
     }
    ]
@@ -1006,8 +1006,8 @@
      "poids": 20,
      "clubs": [
       "Windhoek-Hoogland Old Boys",
-      "Hoërskool Khomasdal-Oos",
-      "Klein-Windhoek RFC",
+      "Hoërskool Kwartsrant",
+      "Aalwynheuwel RFC",
       "Auasberg Rugby Club"
      ]
     },
@@ -1067,8 +1067,8 @@
      "clubs": [
       "Waimahana RFC",
       "Hokianga Harbour Old Boys",
-      "Kerikeri Ridge RFC",
-      "Whangarei Heads Old Boys"
+      "Kauri Spur RFC",
+      "Cormorant Heads Old Boys"
      ]
     },
     {
@@ -1076,9 +1076,9 @@
      "nom": "Waikato",
      "poids": 28,
      "clubs": [
-      "Hauraki Plains Old Boys",
-      "Te Awamutu Vale RFC",
-      "Matangi Old Boys",
+      "Peatland Plains Old Boys",
+      "Rimu Hollow RFC",
+      "Reedwater Old Boys",
       "Cambridge Flats RFC"
      ]
     },
@@ -1088,8 +1088,8 @@
      "poids": 22,
      "clubs": [
       "Tauranga Heads Old Boys",
-      "Kawerau Hills RFC",
-      "Te Puke Orchard RFC",
+      "Steamvent Hills RFC",
+      "Bellbird Orchard RFC",
       "Whakatane Bay Old Boys"
      ]
     },
@@ -1098,7 +1098,7 @@
      "nom": "Côte Est (Hawke's Bay, Gisborne)",
      "poids": 14,
      "clubs": [
-      "Waikaremoana RFC",
+      "Fernlake RFC",
       "Ahuriri Old Boys",
       "Tolaga Hills RFC",
       "Wairoa Flats Old Boys"
@@ -1111,8 +1111,8 @@
      "clubs": [
       "Patea Coast Old Boys",
       "Rangitikei Plains RFC",
-      "Ngaere Old Boys",
-      "Fielding Vale RFC"
+      "Cowbell Old Boys",
+      "Ploughman Vale RFC"
      ]
     },
     {
@@ -1121,7 +1121,7 @@
      "poids": 26,
      "clubs": [
       "Remutaka Heights Old Boys",
-      "Karori Hill RFC",
+      "Windy Saddle RFC",
       "Porirua Basin Old Boys",
       "Wairarapa Plains RFC"
      ]
@@ -1131,8 +1131,8 @@
      "nom": "Tasman (Nelson, Marlborough)",
      "poids": 8,
      "clubs": [
-      "Motueka Orchard RFC",
-      "Golden Bay Old Boys",
+      "Hopgarden RFC",
+      "Sandspit Old Boys",
       "Awatere Vale RFC",
       "Takaka Hills Old Boys"
      ]
@@ -1142,8 +1142,8 @@
      "nom": "Canterbury",
      "poids": 32,
      "clubs": [
-      "Waimakariri Old Boys",
-      "Ashburton Plains RFC",
+      "Shingle River Old Boys",
+      "Norwester Plains RFC",
       "Lyttelton Heads Old Boys",
       "Selwyn Flats RFC"
      ]
@@ -1153,10 +1153,10 @@
      "nom": "Otago et Southland",
      "poids": 22,
      "clubs": [
-      "Taieri Plains Old Boys",
-      "Gore Flats RFC",
+      "Flaxmoor Plains Old Boys",
+      "Oatfield Flats RFC",
       "Catlins Coast Old Boys",
-      "Waitaki Valley RFC"
+      "Limestone Valley RFC"
      ]
     }
    ]
@@ -1170,7 +1170,7 @@
      "poids": 38,
      "clubs": [
       "Grupo Desportivo Alfama Nova",
-      "Clube de Rugby Belém Poente",
+      "Clube de Rugby Sete Azulejos",
       "Grupo Desportivo Oeiras Mar",
       "Clube de Rugby Almada Sul"
      ]
@@ -1191,9 +1191,9 @@
      "nom": "Coimbra et Centre",
      "poids": 8,
      "clubs": [
-      "Grupo Desportivo Mondego",
+      "Grupo Desportivo Três Choupos",
       "Clube de Rugby Leiria Verde",
-      "Grupo Desportivo Beira Serra",
+      "Grupo Desportivo Giesta Alta",
       "Clube de Rugby Aveiro Ria"
      ]
     },
@@ -1205,7 +1205,7 @@
       "Grupo Desportivo Planície Sul",
       "Clube de Rugby Faro Sal",
       "Grupo Desportivo Évora Branca",
-      "Clube de Rugby Barlavento"
+      "Clube de Rugby Vento Salgado"
      ]
     },
     {
@@ -1215,7 +1215,7 @@
      "clubs": [
       "Grupo Desportivo Funchal Alto",
       "Clube de Rugby Ponta Basalto",
-      "Grupo Desportivo Atlântida",
+      "Grupo Desportivo Lava Preta",
       "Clube de Rugby Lajes Verde"
      ]
     }
@@ -1243,7 +1243,7 @@
       "CS Bega Veche",
       "Rugby Club Mureș Vest",
       "CS Lipova Nord",
-      "Rugby Club Semenic"
+      "Rugby Club Salcâmii Vestului"
      ]
     },
     {
@@ -1252,8 +1252,8 @@
      "poids": 14,
      "clubs": [
       "CS Someș Alb",
-      "Rugby Club Târnava",
-      "CS Apuseni",
+      "Rugby Club Fagii Înalți",
+      "CS Stejarul Cărunt",
       "Rugby Club Olt Superior"
      ]
     },
@@ -1262,7 +1262,7 @@
      "nom": "Dobroudja et littoral (Constanța)",
      "poids": 10,
      "clubs": [
-      "CS Tomis Vechi",
+      "CS Nisipul Auriu",
       "Rugby Club Mangalia Nord",
       "CS Dunărea Jos",
       "Rugby Club Histria Nouă"
@@ -1273,8 +1273,8 @@
      "nom": "Moldavie (Iași, Bacău)",
      "poids": 6,
      "clubs": [
-      "CS Bahlui",
-      "Rugby Club Siret",
+      "CS Dealul cu Tei",
+      "Rugby Club Malul Lutos",
       "CS Ceahlău Est",
       "Rugby Club Prut Nord"
      ]
@@ -1300,9 +1300,9 @@
      "nom": "Cap-Occidental",
      "poids": 120,
      "clubs": [
-      "Hoërskool Wynberg-Oos",
+      "Hoërskool Proteakloof",
       "Kasteelberg Boys' High",
-      "Stellenzicht Gimnasium",
+      "Wingerdrand Gimnasium",
       "Tafelvallei Old Boys"
      ]
     },
@@ -1311,7 +1311,7 @@
      "nom": "Gauteng (Johannesburg)",
      "poids": 80,
      "clubs": [
-      "Hoërskool Rand-Noord",
+      "Hoërskool Mynskag",
       "Kruger Park Boys' High",
       "Witwater Old Boys",
       "Hoërskool Goudkoppie"
@@ -1323,7 +1323,7 @@
      "poids": 70,
      "clubs": [
       "Hoërskool Jakarandaberg",
-      "Pretoria-Oos Boys' High",
+      "Persbloesem Boys' High",
       "Hoërskool Apiesrivier-Wes",
       "Magaliskruin Old Boys"
      ]
@@ -1334,7 +1334,7 @@
      "poids": 60,
      "clubs": [
       "Natal Midlands Boys' High",
-      "Umhlanga Heights College",
+      "Suikerriet College",
       "Hoërskool Zululand-Kus",
       "Drakensbergpoort Old Boys"
      ]
@@ -1344,9 +1344,9 @@
      "nom": "État-Libre",
      "poids": 45,
      "clubs": [
-      "Hoërskool Vrystaat-Sentraal",
+      "Hoërskool Sonneblomvlei",
       "Oranjerivier Gimnasium",
-      "Bethlehem-Wes Boys' High",
+      "Vaalgras Boys' High",
       "Hoërskool Welkomsvlakte"
      ]
     },
@@ -1356,7 +1356,7 @@
      "poids": 40,
      "clubs": [
       "Baaienhaven Boys' High",
-      "Hoërskool Uitenhage-Suid",
+      "Hoërskool Aalwynkoppie",
       "Karooveld College",
       "Swartkopsrivier Old Boys"
      ]
@@ -1367,7 +1367,7 @@
      "poids": 20,
      "clubs": [
       "Hoërskool Laeveld-Noord",
-      "Lydenburg-Oos Boys' High",
+      "Forelspruit Boys' High",
       "Hoërskool Kruiskop",
       "Witrivier Old Boys"
      ]
@@ -1378,7 +1378,7 @@
      "poids": 20,
      "clubs": [
       "Hoërskool Bosveld-Wes",
-      "Potchefstroom-Noord Boys' High",
+      "Mieliedraai Boys' High",
       "Hoërskool Waterbergpoort",
       "Mafikengvallei Old Boys"
      ]
@@ -1389,7 +1389,7 @@
      "poids": 12,
      "clubs": [
       "Hoërskool Diamantveld-Oos",
-      "Kalahari Boys' High",
+      "Rooiduin Boys' High",
       "Hoërskool Oranjeoewer",
       "Upington-Wes Old Boys"
      ]
@@ -1404,10 +1404,10 @@
      "nom": "Apia et nord d'Upolu",
      "poids": 20,
      "clubs": [
-      "Collège de Fagalii Fou",
-      "Falealupo Uta Rugby Club",
+      "Collège de Fetu Ao Fou",
+      "Galu Tetele Rugby Club",
       "Moata Sisifo College",
-      "Lotofaga Fou Rugby Club"
+      "Matagi Malosi Rugby Club"
      ]
     },
     {
@@ -1415,10 +1415,10 @@
      "nom": "Upolu ouest (Aʻana, Aiga-i-le-Tai)",
      "poids": 9,
      "clubs": [
-      "Collège de Salelesi",
-      "Satapuala Fou Rugby Club",
+      "Collège de Vai Manino",
+      "Niu Mumu Rugby Club",
       "Fale Mataniu Rugby Club",
-      "Lefaga Uta College"
+      "Lagi Mamā College"
      ]
     },
     {
@@ -1426,10 +1426,10 @@
      "nom": "Upolu est et sud (Atua, Falefa)",
      "poids": 8,
      "clubs": [
-      "Collège de Sapunaoa",
-      "Faleatiu Rugby Club",
-      "Lalomanu Tai Rugby Club",
-      "Aleipata Fou College"
+      "Collège de Tai Loloto",
+      "Peau Pāpaʻe Rugby Club",
+      "Mauga Uliuli Rugby Club",
+      "Toloa Lele College"
      ]
     },
     {
@@ -1437,9 +1437,9 @@
      "nom": "Savaiʻi",
      "poids": 9,
      "clubs": [
-      "Collège de Fagamalo Uta",
-      "Asau Tai Rugby Club",
-      "Palauli Fou Rugby Club",
+      "Collège de Maʻa Mū",
+      "Ulu Tele Rugby Club",
+      "Laumei Fou Rugby Club",
       "Sala Ifi College"
      ]
     }
@@ -1455,7 +1455,7 @@
      "clubs": [
       "Clydeholm Accies",
       "Kelvinbank Academicals",
-      "Garnock Vale RFC",
+      "Heathercleugh RFC",
       "Ayr Shore Thistle RFC"
      ]
     },
@@ -1486,7 +1486,7 @@
      "nom": "Nord-Est (Aberdeen-Tayside-Fife)",
      "poids": 35,
      "clubs": [
-      "Deeside Academicals",
+      "Rowanbrae Academicals",
       "Tay Carse Accies",
       "Fifeshire Links RFC",
       "Grampian Burn RFC"
@@ -1513,10 +1513,10 @@
      "nom": "Tongatapu (Nukuʻalofa et villages)",
      "poids": 38,
      "clubs": [
-      "Collège de Kolofoʻou Fou",
-      "Vaini Tokelau Rugby Club",
-      "Collège de Nukumotu",
-      "Houma Lahi Rugby Club"
+      "Collège de Laʻā Hopo",
+      "Peau Lahi Rugby Club",
+      "Collège de Fetuʻu Hopo",
+      "Niu Kula Rugby Club"
      ]
     },
     {
@@ -1524,10 +1524,10 @@
      "nom": "Vavaʻu",
      "poids": 8,
      "clubs": [
-      "Collège de Neiafu Uta",
-      "Tuanekivale Rugby Club",
-      "Ofu Tonga College Fou",
-      "Leimatuʻa Tai Rugby Club"
+      "Collège de Matangi Mālie",
+      "Toa Loloa Rugby Club",
+      "Vai Melie College",
+      "Hakau Loloa Rugby Club"
      ]
     },
     {
@@ -1535,10 +1535,10 @@
      "nom": "Haʻapai",
      "poids": 5,
      "clubs": [
-      "Collège de Pangai Fou",
-      "Hihifo Haʻano Rugby Club",
-      "Lifuka Tokelau School",
-      "Fotua Tai Rugby Club"
+      "Collège de ʻOneʻone Hina",
+      "Tofuaʻa Lahi Rugby Club",
+      "Maka Hina School",
+      "Langi Maʻa Rugby Club"
      ]
     },
     {
@@ -1546,10 +1546,10 @@
      "nom": "ʻEua et Niuas",
      "poids": 2,
      "clubs": [
-      "Collège de Kolomaile",
-      "Hihifo ʻEua Rugby Club",
-      "Niuatoputapu Fou School",
-      "Futu Uta Rugby Club"
+      "Collège de Moʻunga Mata",
+      "Lupe Puna Rugby Club",
+      "Fonu Kula School",
+      "Hala Niu Rugby Club"
      ]
     }
    ]
@@ -1562,10 +1562,10 @@
      "nom": "Cardiff et Glamorgan",
      "poids": 70,
      "clubs": [
-      "Cwm Taf Wanderers RFC",
+      "Cwm Ysgaw Wanderers RFC",
       "Pontcoed RFC",
       "Aber Rhymni RFC",
-      "Llanfair Ely RFC"
+      "Llwyn Eos RFC"
      ]
     },
     {
@@ -1584,10 +1584,10 @@
      "nom": "Swansea et Neath",
      "poids": 50,
      "clubs": [
-      "Cwm Tawe RFC",
+      "Cwm y Frân RFC",
       "Pontardderi Quins RFC",
-      "Aber Nedd RFC",
-      "Llangyfelach Ridge RFC"
+      "Aber Helyg RFC",
+      "Cefn Eithin Ridge RFC"
      ]
     },
     {
@@ -1595,8 +1595,8 @@
      "nom": "Galles de l'Ouest (Carmarthenshire-Pembrokeshire)",
      "poids": 45,
      "clubs": [
-      "Cwm Gwendraeth RFC",
-      "Pont Gwendraeth Rovers RFC",
+      "Cwm y Barcud RFC",
+      "Pont y Dyfrgi Rovers RFC",
       "Aber Cleddau RFC",
       "Glan Tywi Vale RFC"
      ]
@@ -1607,8 +1607,8 @@
      "poids": 55,
      "clubs": [
       "Cwm Rhondda Colliers RFC",
-      "Pontygwaith RFC",
-      "Aber Cynon RFC",
+      "Pont y Gigfran RFC",
+      "Aber Eos RFC",
       "Bryn Rhondda Heights RFC"
      ]
     },
@@ -1617,10 +1617,10 @@
      "nom": "Nord et Centre du Pays de Galles",
      "poids": 30,
      "clubs": [
-      "Cwm Conwy RFC",
+      "Cwm yr Eryr RFC",
       "Pont Teifi Uchaf RFC",
-      "Aber Dyfi RFC",
-      "Llanrhaeadr Moor RFC"
+      "Aber Gwylan RFC",
+      "Rhos y Grug RFC"
      ]
     }
    ]
@@ -1633,10 +1633,10 @@
      "nom": "Harare",
      "poids": 25,
      "clubs": [
-      "Borrowdale-Nord High School",
+      "Jacaranda Kopje High School",
       "Highveld Old Boys Harare",
       "Msasa Park RFC",
-      "Mazowe Valley College"
+      "Citrus Valley College"
      ]
     },
     {
@@ -1644,9 +1644,9 @@
      "nom": "Bulawayo",
      "poids": 12,
      "clubs": [
-      "Matopos Ridge High School",
+      "Granite Dome High School",
       "Bulawayo-Sud Old Boys",
-      "Hillcrest-Ouest RFC",
+      "Balancing Rock RFC",
       "Khami Valley Rugby Club"
      ]
     },
@@ -1666,7 +1666,7 @@
      "nom": "Midlands et Masvingo",
      "poids": 5,
      "clubs": [
-      "Kwekwe-Centre High School",
+      "Msasa Ridge High School",
       "Gweru Midlands RFC",
       "Masvingo Lake Old Boys",
       "Zimbabwe-Sud Rugby Club"
