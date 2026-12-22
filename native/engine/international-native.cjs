@@ -1212,7 +1212,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       ...(p.clubId != null ? { clubId: p.clubId } : {}) });
     return { nation: contexte.nation, from: vu.camp.from, through: vu.camp.through,
       convoques: convoques.map(p => ({ ...base(p), joue: joues.has(p.id), blesse: !!p.injury, suspendu: !!p.suspension, connuSelection: true, ...(lignes[p.id] ? { niveauLigne: lignes[p.id] } : {}) })),
-      candidats: candidats.map(p => ({ ...lignes[p.id], ...base(p) })) };
+      candidats: candidats.map(p => ({ ...lignes[p.id], ...base(p), estimeSelection: true })) };
   }
 
   return { groupe, directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };

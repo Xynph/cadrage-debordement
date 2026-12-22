@@ -45,7 +45,10 @@ test('(a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du j
     for (const p of groupe.candidats) {
       assert.ok(!pris.has(p.id), 'candidat libre : ' + p.id);
       assert.equal(p.rating ?? null, null, 'Niveau chiffré caché hors du groupe : ' + p.id);
-      for (const k of ['attributesV2', 'positionRatings', 'potential', 'niveauLigne', 'connuSelection', 'condition']) assert.equal(p[k], undefined, 'champ ' + k);
+      for (const k of ['attributesV2', 'positionRatings', 'potential', 'niveauLigne', 'connuSelection', 'estimeSelection', 'condition']) assert.equal(p[k], undefined, 'champ ' + k);
+      // Le sélectionneur connaît les joueurs de son pays : chaque appelable a une estimation du staff, jamais « ? ».
+      assert.ok(p.niveauCalcule || p.ratingRange && p.ratingRange.max - p.ratingRange.min >= 4, 'Niveau estimé de l’appelable : ' + p.id);
+      assert.notEqual(p.knowledge?.stage, 'unobserved', 'appelable connu du staff : ' + p.id);
     }
     const parFamille = {};
     for (const p of groupe.candidats) parFamille[p.fam] = (parFamille[p.fam] ?? 0) + 1;
