@@ -54,6 +54,7 @@ const ANCIEN = [
   ["nativeAncienSurcoutTitulaire", "replay.surcoutTitulaire!==true"],
   ["nativeAncienPrimeLibreValeur", "replay.primeLibreValeur!==true"],
   ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
+  ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];

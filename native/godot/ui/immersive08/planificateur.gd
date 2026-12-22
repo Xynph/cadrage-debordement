@@ -75,6 +75,18 @@ static func lettre_poste(model: Dictionary, p: Dictionary, numeros: Array, note:
 		if CarteSurvol.note_poste(p, n) > CarteSurvol.note_poste(p, meilleur): meilleur = n
 	return Notation.lettre_note(model, p, note, true, Notation.cle_poste(meilleur), niveau)
 
+## LA note montrée pour une entrée d'un ordre (Plan d'effectif, Meilleur XV) : la lettre du Niveau du joueur, la même que
+## dans la Base et sur la fiche. Sur une saison à venir, le Niveau suit l'évolution estimée de la note au poste.
+## L'ordre des joueurs, lui, reste celui de la note au poste (`lettre_poste`).
+static func note_item(model: Dictionary, item: Dictionary) -> Dictionary:
+	var note := float(item.get("note", -1.0))
+	var actuelle := float(item.get("actuelle", note))
+	return Notation.note_affichee(model, item.e.p, true, note - actuelle if note >= 0.0 and actuelle >= 0.0 else 0.0)
+
+## Joueur placé ailleurs que sur son poste naturel (le Niveau montré est celui de son poste principal).
+static func hors_poste(item: Dictionary) -> bool:
+	return int(item.get("niveau", Familiarite.NATUREL)) < Familiarite.NATUREL
+
 ## Familiarité au poste (la meilleure des numéros du groupe) ; -1 si inconnue.
 static func niveau_groupe(p: Dictionary, numeros: Array) -> int:
 	var meilleur := -1
