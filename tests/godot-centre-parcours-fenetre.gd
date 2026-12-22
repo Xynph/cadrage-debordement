@@ -81,8 +81,10 @@ func mesurer(cle: String) -> void:
 		for j in range(i + 1, boutons.size()):
 			var b := (boutons[j] as Button).get_global_rect()
 			verifier(not a.grow(-1).intersects(b.grow(-1)), "%s : %s recouvre %s" % [cle, boutons[i].name, boutons[j].name])
-	for id in ["CVTrajectoire_equilibre", "CVTrajectoire_professionnel", "CVMinutes_480", "CVMinutes_1440", "CVObjectif_regularite", "CVCharge_intensive", "CVSpecialisation_technique", "CVAccompagnement_physique", "CVEngagement_3", "CVPro_3", "CVAutres_u20", "CVEntretien_refuser", "CVAmbition_pret", NOM + "Fiche", NOM + "Fermer"]:
+	for id in [NOM + "Minutes", "CVObjectif_regularite", "CVCharge_intensive", "CVSpecialisation_technique", "CVAccompagnement_physique", "CVEngagement_3", "CVPro_3", "CVAutres_u20", "CVEntretien_refuser", "CVAmbition_pret", NOM + "Fiche", NOM + "Fermer"]:
 		verifier(noeud(id) != null, cle + " : commande " + id)
+	for motif in ["CVTrajectoire_*", "CVMinutes_*"]:
+		verifier(panneau.find_children(motif, "", true, false).is_empty(), cle + " : réglage sans effet retiré " + motif)
 
 func dimensionner(taille: Vector2i) -> void:
 	root.size = taille
@@ -146,10 +148,6 @@ func executer() -> void:
 		verifier(app.find_child(NOM, true, false) == null and app.route == "Centre", cle + " : retour au Parcours")
 	await dimensionner(Vector2i(1920, 1080))
 	await ouvrir()
-	await cliquer("CVTrajectoire_progression")
-	verifier(str(joueur().path) == "progression" and choisi("CVTrajectoire_progression"), "trajectoire gardée")
-	await cliquer("CVMinutes_960")
-	verifier(int(joueur().target) == 960 and choisi("CVMinutes_960"), "minutes visées gardées")
 	await cliquer("CVObjectif_progression")
 	verifier(choisi("CVObjectif_progression"), "objectif gardé")
 	await cliquer("CVCharge_intensive")

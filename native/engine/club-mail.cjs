@@ -943,6 +943,13 @@ const MAX_CARTES_DEPART = 60;
       if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: { ...playerVars(p), note: p.rating, potentiel: Number(p.dev?.potential) || 0 } }];
     },
+    // Jeune du centre convoité et sans protection (academy.cjs convoites, carrières à vrais choix) : prévenu au printemps, à temps
+    // pour le fidéliser. Une fois par jeune et par saison, le plus décidé d'abord ; seul un jeune annoncé peut partir.
+    jeune_convoite(F, t) {
+      if (typeof CDNativeAcademy === 'undefined' || typeof CDNativeAcademy.convoites !== 'function' || semaineMonde(F.s) < (t.seuils?.semaine ?? 28)) return [];
+      return CDNativeAcademy.convoites(F.s).filter(x => x.tir < x.chance + (t.seuils?.marge ?? 10)).slice(0, t.seuils?.candidats ?? 4)
+        .map(x => ({ key: x.p.id + ':' + F.s.season, player: x.p.id, club: x.clubs[0].club, vars: { ...playerVars(x.p), rival: F.s.clubs[x.clubs[0].club]?.name || '' } }));
+    },
     rapport_centre(F) {
       if (F.dow !== 4) return [];
       const academy = F.s.development?.academy || [];
@@ -1423,6 +1430,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.focus) out.push('Préparation : ' + (FOCUS_LABELS[e.focus] || e.focus));
     if (e.promesse) out.push('Promesse de temps de jeu (3 rencontres)');
     if (e.promouvoir) out.push('Premier contrat professionnel');
+    if (e.fideliser) { const f = mail && typeof CDNativeAcademy !== 'undefined' ? CDNativeAcademy.fidelisation(S, mail.player) : null; out.push(f?.prix ? 'Coût ' + euros(f.prix) + ' €' : 'Il reste au centre'); }
     if (Number.isFinite(e.caisse) && e.caisse) out.push((e.caisse > 0 ? 'Recette ' : 'Coût ') + euros(Math.abs(e.caisse)) + ' €');
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; out.push('Frais ' + euros(sx.frais || 1500) + ' € ; amende annulée ou portée à ' + euros(sx.alourdie || 7500) + ' €'); }
     if (e.doublon) out.push({ rotation: 'Cadres fatigués en récupération jusqu’au match', forte: 'Meilleure feuille possible', jeunes: 'Jeunes du centre : premier contrat professionnel' }[e.doublon] || e.doublon);
@@ -1487,6 +1495,7 @@ const MAX_CARTES_DEPART = 60;
     // Promouvoir un jeune (promoteYouth) est refusé tant que la journée reste ouverte : après le match, S.live demeure
     // jusqu'à la clôture de la semaine, même résultat confirmé (même garde que la promesse de temps de jeu).
     if ((e.promouvoir || e.doublon === 'jeunes') && s.live) return 'Promotion possible une fois la journée close.';
+    if (e.fideliser) { const raison = typeof CDNativeAcademy === 'undefined' ? 'Indisponible.' : CDNativeAcademy.fidelisation(s, m.player).refus; if (raison) return raison; }
     if (e.promouvoir) {
       const y = (s.development?.academy || []).find(x => x.id === m.player);
       if (!y) return 'Ce jeune n’est plus au centre.';
@@ -1580,7 +1589,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
     if (e.focus) return 'jeu';
     if (e.promesse) return 'promesse';
-    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
+    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || e.fideliser || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
     if (e.doublon || e.repos_liste) return 'competition';
     if (pos('caisse')) return 'argent';
     if (pos('medias') || pos('supporters')) return 'presse';
@@ -1722,6 +1731,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
+    if (e.fideliser) check(CDNativeAcademy.fidelisation(s, m.player).agir?.() === true, 'fidélisation refusée');
     if (e.contratDS) {
       check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
       if (e.contratDS === 'forcer' && !dsContratsHistorique()) {
@@ -2268,6 +2278,22 @@ const MAX_CARTES_DEPART = 60;
     return true;
   }
 
+  // Convoité déjà prévenu cette saison ? null quand cette carrière ne reçoit pas de courrier (cadence hebdomadaire).
+  function conviteAnnonce(s, id) {
+    if (!world(s) || !obj(s.clubMail) || !date(s.clubMail.last)) return null;
+    return !!s.clubMail.sent['jeune_convoite:' + id + ':' + s.season];
+  }
+  // Lettre du directeur du centre après le départ d'un jeune convoité (academy.cjs, bascule de saison).
+  function deposerJeuneParti(s, cle, vars, club) {
+    if (!TYPES.jeune_parti || !world(s)) return false;
+    const d = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s), st = ensure(s), key = 'jeune_parti:' + cle;
+    if (!date(d) || st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'jeune_parti', date: d, f: hash(key) % TYPES.jeune_parti.formulations.length, vars: sanitize(vars), player: null, club, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+
   // Lettre du responsable du recrutement quand des joueurs suivis quittent le circuit (liste-suivi.cjs) : une seule lettre,
   // une carte par joueur (portrait, poste, âge, Niveau du staff relevés avant leur départ). Vrai si la lettre est écrite
   // ou déjà écrite ; faux sans date de courrier (les joueurs restent suivis jusqu'au relevé suivant) ; null quand cette
@@ -2336,7 +2362,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, deposerDeparts, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, conviteAnnonce, deposerJeuneParti, deposerDeparts, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

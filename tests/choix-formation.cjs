@@ -118,6 +118,45 @@ assert.ok(apres.departs.rien.recu > 0, 'indemnité');
 assert.equal(apres.departs.fideliser.partis, 0, 'fidélisé : il reste');
 assert.equal(apres.departs.contrat.partis, 0, 'contrat Espoir : il reste');
 assert.ok(apres.educateur > 0, 'premier niveau d’éducateurs utile');
+// Courrier (carrière journalière) : le convoité est annoncé à temps, la réponse le fidélise, et seul un jeune annoncé part.
+for (const regle of [true, false]) {
+  const jeu = ouvrir({ testVm: true, rapide: true, choixFormation: regle });
+  try {
+    creer(jeu);
+    const run = x => jeu.bridge.vm.run(x), lire = x => JSON.parse(run('JSON.stringify(' + x + ')'));
+    jeu.call('academy_activate', { ...lire('({season:S.season,week:S.franceMode?.week??S.round,club:S.club})'), confirmed: true });
+    run("globalThis.CM=nativeSystems.domain('clubMail');for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);S.clubs[S.club].cash=1e7;");
+    const recevoir = (semaine, jour) => run(`(()=>{const w=S.worldMode.week;S.worldMode.week=${semaine};try{CM.recevoir(S,'${jour}');}finally{S.worldMode.week=w;}})()`);
+    const lettres = () => lire("(S.clubMail?.mails||[]).filter(m=>m.type==='jeune_convoite')");
+    recevoir(10, '2027-03-01'); recevoir(10, '2027-03-02');
+    assert.equal(lettres().length, 0, 'pas avant le printemps');
+    recevoir(29, '2027-03-09'); recevoir(29, '2027-03-10');
+    if (!regle) { assert.equal(lettres().length, 0, 'ancienne carrière : aucune lettre'); assert.deepEqual(lire('CDNativeAcademy.convoites(S)'), []); continue; }
+    assert.equal(lettres().length, 1, 'une lettre à la fois');
+    const [a] = lettres();
+    const vue = lire(`CM.project().mails.find(m=>m.id==='${a.id}')`), prix = lire(`CDNativeAcademy.fidelisation(S,'${a.player}').prix`), caisse = lire('S.clubs[S.club].cash');
+    assert.ok(!/[{}]|undefined/.test(vue.sujet + vue.corps), vue.corps);
+    assert.ok(vue.reponses[0].disponible && /Coût/.test(vue.reponses[0].effets), 'le prix est affiché');
+    run(`CM.execute('club_mail_reply',{id:'${a.id}',choice:'fideliser'})`);
+    assert.equal(lire('S.clubs[S.club].cash'), caisse - prix, 'prix payé');
+    assert.ok(!lire('CDNativeAcademy.convoites(S).map(x=>x.p.id)').includes(a.player), 'il ne peut plus partir');
+    recevoir(30, '2027-03-17');
+    const b = lettres()[1];
+    assert.ok(b && a.player !== b.player, 'un autre jeune, une semaine plus tard');
+    run(`CM.execute('club_mail_reply',{id:'${b.id}',choice:'laisser'})`);
+    // Tous décidés à partir : seul l'annoncé non fidélisé s'en va.
+    run("for(const q of S.v90to94.profiles)q.morale=0;S.phase='ended';");
+    const avant = lire('S.development.academy.map(p=>p.id)');
+    run('CDNativeAcademy.cloreSaison(S)');
+    const reste = new Set(lire('S.development.academy.map(p=>p.id)')), partis = avant.filter(id => !reste.has(id));
+    assert.ok(partis.every(id => id === b.player), 'aucun départ sans lettre : ' + partis);
+    assert.ok(reste.has(a.player));
+    assert.equal(run("CM.deposerJeuneParti(S,'x:1',{joueur:'Test',poste:'Pilier',age:18,rival:'Club',indemnite:'2 900'},3)"), true);
+    assert.match(lire("CM.project().mails.find(m=>m.type==='jeune_parti')").corps, /2 900 €/);
+    run('CM.validate(S)');
+  } finally { jeu.fermer(); }
+}
+
 // 6. Coupure juste après la création : la partie rouverte garde ses règles, sans l'option ; l'ancienne reste ancienne.
 for (const regle of [true, false]) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-choix-')), origine = path.join(base, 'a'), copie = path.join(base, 'b');

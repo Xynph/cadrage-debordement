@@ -576,7 +576,6 @@ static func fenetre(ctx: Dictionary, saison: int, pros: bool = false) -> void:
 		{"k": "niv", "t": "NIV.", "x": 860.0, "w": 80.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "pot", "t": "POT.", "x": 970.0, "w": 90.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "min", "t": "MINUTES", "x": 1090.0, "w": 140.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "traj", "t": "TRAJECTOIRE", "x": 1290.0, "w": 300.0, "tri": true, "desc": false},
 	]
 	var cellule := func(ligne: Control, col: Dictionary, p: Dictionary, h: float, base: float):
 		var x: float = col.ax
@@ -593,10 +592,6 @@ static func fenetre(ctx: Dictionary, saison: int, pros: bool = false) -> void:
 				if not fleche.is_empty(): Fleches.marquer(ctx.app, niv, int(fleche.cran), fleche.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
 			"pot": V.texte(ligne, x, base, "–" if parti else V.potentiel_txt(p), 21, Charte.IVOIRE_3 if parti else V.couleur_champ(p, "potential"), w, a, 700, false)
 			"min": V.texte(ligne, x, base, "–" if p.get("minutes", 0) == null else V.mille(p.get("minutes", 0)), 19, V.MINUTES, w, a, 700, false)
-			"traj":
-				if p.has("path") or p.has("strategy"):
-					var t := V.trajectoire(str(p.get("path", p.get("strategy", "equilibre"))))
-					R.pastille(ligne, x, base, str(t[1]), t[3], str(t[2]), "", 18)
 	var cle := func(p: Dictionary, k: String) -> Variant:
 		match k:
 			"nom": return str(p.name)
@@ -605,7 +600,6 @@ static func fenetre(ctx: Dictionary, saison: int, pros: bool = false) -> void:
 			"niv": return null if p.get("parti", false) else V.valeur(p, "rating")
 			"pot": return null if p.get("parti", false) else V.valeur(p, "potential")
 			"min": return null if p.get("minutes", 0) == null else int(p.get("minutes", 0))
-			"traj": return str(p.get("path", p.get("strategy", "")))
 		return null
 	var au_clic := func(p: Dictionary, _l: Control):
 		var pid := str(p.id)

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Fenêtre d'un Espoir ouverte depuis Centre de formation › Parcours (choix de Léo n° 53, maquette B « Trois blocs ») :
-## en-tête (visage, niveau, potentiel, condition), puis « Son plan » (trajectoire, minutes à crans, objectif, charge),
+## en-tête (visage, niveau, potentiel, condition), puis « Son plan » (minutes jouées, objectif, charge),
 ## « Son travail » (spécialisation, accompagnement, mentor), « Son avenir » (contrats posés sur trois saisons, stage
 ## U20, fidélisation) et « Lui parler » (entretien, ambition). Chaque clic passe par les commandes déjà enregistrées.
 ## Posée sur toute la coque (menu compris), en pixels de fenêtre : `g` est l'échelle de la maquette (1 à 1920 × 1080),
@@ -165,41 +165,29 @@ static func _plan(f: Dictionary, bloc: Control) -> void:
 	var p: Dictionary = f.p
 	var data: Dictionary = f.ctx.data
 	var a: bool = f.actif
-	_legende(f, bloc, 54, "TRAJECTOIRE")
-	_segments(f, bloc, 76, 58, "CVTrajectoire", PLAN, [["equilibre", "Équilibre", "chemin"], ["minutes", "Minutes", "chrono"], ["progression", "Potentiel", "etoile"], ["professionnel", "Passage pro", "contrat"]], str(p.path), a, _envoi(f, "academy_path", "strategy"))
-	_legende(f, bloc, 148, "MINUTES VISÉES")
+	_legende(f, bloc, 54, "MINUTES JOUÉES")
 	var minutes := float(p.get("minutes", 0))
 	var joues := V.mille(minutes)
 	var l_joues := _mesure(joues, Charte.TITRE_EXTRA, _corps(f, 16))
-	var compteur := _texte(f, bloc, Rect2(432 * g - l_joues, 147 * g, l_joues + 1, 20 * g), joues, Charte.TITRE_EXTRA, 16, Charte.CONDITION)
+	var compteur := _texte(f, bloc, Rect2(432 * g - l_joues, 53 * g, l_joues + 1, 20 * g), joues, Charte.TITRE_EXTRA, 16, Charte.CONDITION)
 	compteur.name = NOM + "Minutes"
-	_picto(bloc, Rect2(432 * g - l_joues - 22 * g, 148 * g, 17 * g, 17 * g), "ballon", Charte.CONDITION)
-	_surface(bloc, _r(f, 16, 182, 416, 10), Color(Charte.CREME, .1), Color.TRANSPARENT, 5 * g)
-	if minutes > 0: _surface(bloc, _r(f, 16, 182, maxf(10.0, 416.0 * clampf(minutes / 1440.0, 0, 1)), 10), TRAVAIL, Color.TRANSPARENT, 5 * g)
-	var cible := int(p.get("target", 0))
-	var envoi := _envoi(f, "academy_target", "minutes")
-	for cran: Array in [[480, "480", 154.7], [960, "960", 293.3], [1440, "1 440", 419.0]]:
-		var choisi := cible == int(cran[0])
-		var cx: float = cran[2]
-		var valeur: int = cran[0]
-		var b := _bouton(f, bloc, _r(f, cx - 36, 172, 72, 50), "CVMinutes_%d" % valeur, "%s minutes" % cran[1], choisi, a, func(): envoi.call(valeur), Color.TRANSPARENT, Color.TRANSPARENT, 10 * g, true)
-		if choisi: _surface(b, Rect2(b.size.x / 2.0 - 18 * g, -3 * g, 36 * g, 36 * g), Color(PLAN, .25), Color.TRANSPARENT, 18 * g)
-		_surface(b, Rect2(b.size.x / 2.0 - 13 * g, 2 * g, 26 * g, 26 * g), PLAN if choisi else Charte.NOIR_PANNEAU, PLAN if a else Color(PLAN, .4), 13 * g, 2)
-		_texte(f, b, Rect2(0, 31 * g, b.size.x, 18 * g), str(cran[1]), Charte.TITRE_EXTRA, 15, PLAN if choisi else Charte.GRIS_VERT, 1)
-	_legende(f, bloc, 238, "OBJECTIF")
-	_segments(f, bloc, 260, 40, "CVObjectif", PLAN, [["minutes", "Temps de jeu", ""], ["progression", "Progression", ""], ["regularite", "Régularité", ""]], V._entree(data.get("plans", []), f.id, "target"), a, _envoi(f, "academy_plan", "target"))
-	_legende(f, bloc, 320, "CHARGE")
+	_picto(bloc, Rect2(432 * g - l_joues - 22 * g, 54 * g, 17 * g, 17 * g), "ballon", Charte.CONDITION)
+	_surface(bloc, _r(f, 16, 88, 416, 10), Color(Charte.CREME, .1), Color.TRANSPARENT, 5 * g)
+	if minutes > 0: _surface(bloc, _r(f, 16, 88, maxf(10.0, 416.0 * clampf(minutes / 1440.0, 0, 1)), 10), TRAVAIL, Color.TRANSPARENT, 5 * g)
+	_legende(f, bloc, 130, "OBJECTIF")
+	_segments(f, bloc, 154, 48, "CVObjectif", PLAN, [["minutes", "Temps de jeu", ""], ["progression", "Progression", ""], ["regularite", "Régularité", ""]], V._entree(data.get("plans", []), f.id, "target"), a, _envoi(f, "academy_plan", "target"))
+	_legende(f, bloc, 236, "CHARGE")
 	var charge := _envoi(f, "academy_load", "load")
 	var crans := [["allegee", "Allégée"], ["equilibree", "Équilibrée"], ["intensive", "Intensive"]]
 	for i in 3:
 		var valeur: String = crans[i][0]
 		var choisi := str(p.get("load", "")) == valeur
-		var b := _bouton(f, bloc, _r(f, 16 + i * 140.7, 342, 134.6, 70), "CVCharge_" + valeur, str(crans[i][1]), choisi, a, func(): charge.call(valeur), Color(PLAN, .14) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 12 * g, true)
-		var hauteurs := [14.0, 24.0, 34.0]
+		var b := _bouton(f, bloc, _r(f, 16 + i * 140.7, 260, 134.6, 130), "CVCharge_" + valeur, str(crans[i][1]), choisi, a, func(): charge.call(valeur), Color(PLAN, .14) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 12 * g, true)
+		var hauteurs := [30.0, 52.0, 74.0]
 		for j in 3:
 			var h: float = hauteurs[j]
-			_surface(b, Rect2(b.size.x / 2.0 + (j * 15 - 21) * g, (42 - h) * g, 12 * g, h * g), PLAN if choisi and j <= i else Color(Charte.CREME, .26 if j <= i else .1), Color.TRANSPARENT, 3 * g)
-		_texte(f, b, Rect2(0, 47 * g, b.size.x, 18 * g), str(crans[i][1]).to_upper(), Charte.TITRE_GRAS, 14, PLAN if choisi else Charte.GRIS_VERT, 1)
+			_surface(b, Rect2(b.size.x / 2.0 + (j * 22 - 31) * g, (90 - h) * g, 18 * g, h * g), PLAN if choisi and j <= i else Color(Charte.CREME, .26 if j <= i else .1), Color.TRANSPARENT, 3 * g)
+		_texte(f, b, Rect2(0, 101 * g, b.size.x, 18 * g), str(crans[i][1]).to_upper(), Charte.TITRE_GRAS, 14, PLAN if choisi else Charte.GRIS_VERT, 1)
 
 # --- Son travail ----------------------------------------------------------------------------------------------------
 

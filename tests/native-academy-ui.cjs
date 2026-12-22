@@ -79,10 +79,7 @@ func run() -> void:
  check(named("CentreDetectionLancer")==null and named("CentreDetectionFaite")!=null,"Détection affichée « Faite », plus de bouton")
  await tab("Parcours")
  var joueurs:Array=app.model.clubLife.academyPathways.players
- await command_free(func(): await enter(named("CentreFiltreTrajectoire_minutes") as Control))
- var lignes:=(named("CentreParcoursListeLignes") as Node).get_children().filter(func(n:Node): return n is Button)
- check(lignes.size()==joueurs.filter(func(p:Dictionary): return str(p.path)=="minutes").size(),"Filtre de trajectoire local : %d lignes" % lignes.size())
- await command_free(func(): await enter(named("CentreFiltreTrajectoire_") as Control))
+ check(named("CentreFiltreTrajectoire_minutes")==null,"Plus de filtre de trajectoire")
  await enter(named("CentreParcoursListeTri_age") as Control)
  var ages:Array=(named("CentreParcoursListeLignes") as Node).get_children().filter(func(n:Node): return n is Button).map(func(b:Button): return int(b.get_meta("element").age))
  check(ages.size()==joueurs.size(),"Toutes les lignes après retrait du filtre")
