@@ -25,7 +25,13 @@ static func _parcours(ctx: Dictionary, parent: Node) -> void:
 	]
 	var cellule := func(cel: Control, col: Dictionary, p: Dictionary):
 		match str(col.k):
-			"nom": _cel_joueur(ctx, cel, p)
+			"nom":
+				_cel_joueur(ctx, cel, p)
+				# Vrais choix : œil = convoité (peut partir en fin de saison), cadenas = suivi mais protégé.
+				var signe: TextureRect = preload("res://ui/immersive08/centre_vrais_choix.gd").signe(data, str(p.id), 16.0)
+				if signe != null:
+					signe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					cel.add_child(signe)
 			"poste": _cel(cel, col, p.pos, Charte.IVOIRE)
 			"age": _cel(cel, col, G.n(p.age), Charte.IVOIRE_2)
 			"niv": _cel(cel, col, V.niveau_txt(p), V.couleur_champ(p, "rating"), Charte.TITRE_EXTRA, 17)

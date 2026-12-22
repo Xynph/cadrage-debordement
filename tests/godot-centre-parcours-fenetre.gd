@@ -86,6 +86,83 @@ func mesurer(cle: String) -> void:
 	for motif in ["CVTrajectoire_*", "CVMinutes_*"]:
 		verifier(panneau.find_children(motif, "", true, false).is_empty(), cle + " : réglage sans effet retiré " + motif)
 
+## Signes des vrais choix dans la fenêtre ouverte : [qualités, coût du stage, convoité / protégé, cadenas des contrats].
+func signes() -> Array:
+	var panneau := noeud(NOM + "Panneau")
+	return [panneau.find_children("Qualite_*", "Label", true, false).size(), noeud(NOM + "StageCout"), noeud(NOM + "Convoite"), panneau.find_children("Cadenas", "", true, false).size()]
+
+func signe_liste(id: String) -> String:
+	for ligne: Node in app.find_children("CentreVisuelJoueur*", "Button", true, false):
+		if str((ligne.get_meta("element", {}) as Dictionary).get("id", "")) != id: continue
+		var s := ligne.find_child("CentreConvoite", true, false)
+		return str(s.get_meta("etat")) if s != null else ""
+	return "?"
+
+## Carrière à vrais choix : ce que chaque choix change est à l'écran avant le clic, sans phrase ni bulle.
+func vrais_choix() -> void:
+	var regles: Dictionary = donnees().get("vraisChoix", {})
+	verifier(not regles.is_empty() and regles.convoites.size() >= 2, "vrais choix : le moteur annonce des jeunes convoités")
+	if regles.is_empty() or regles.convoites.is_empty(): return
+	var ids: Array = regles.convoites.map(func(c: Dictionary): return str(c.id))
+	var sains: Array = donnees().players.filter(func(p: Dictionary): return ids.has(str(p.id)) and int(p.get("injury", 0)) == 0)
+	cible = str(sains[0].id) if not sains.is_empty() else str(ids[0])
+	var Choix: Script = load("res://ui/immersive08/centre_vrais_choix.gd")
+	for taille in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		await dimensionner(taille)
+		await ouvrir()
+		var cle := "vrais choix %dx%d" % [taille.x, taille.y]
+		verifier(signe_liste(cible) == "convoite", cle + " : œil « convoité » sur la ligne du Parcours")
+		mesurer(cle)
+		for def: Array in [["CVSpecialisation", "specialisation", ["puissance", "vitesse", "endurance", "technique"]], ["CVAccompagnement", "accompagnement", ["technique", "mental", "physique"]]]:
+			for choix: String in def[2]:
+				var b := noeud("%s_%s" % [def[0], choix])
+				var attendues: Array = Choix.qualites(donnees(), str(def[1]), choix)
+				var affichees: Array = b.find_children("Qualite_*", "Label", true, false).map(func(l: Label): return l.text) if b != null else []
+				verifier(attendues.size() == (regles[def[1]][choix] as Array).size() and affichees == attendues, "%s : qualités visées par %s %s (%s)" % [cle, def[1], choix, affichees])
+				for l: Label in (b.find_children("Qualite_*", "Label", true, false) if b != null else []):
+					verifier(b.get_global_rect().grow(1).encloses(l.get_global_rect()), "%s : « %s » dans son bouton" % [cle, l.text])
+		var etat := signes()
+		var cout := etat[1] as Control
+		verifier(cout != null and (cout.find_child("Valeur_condition", true, false) as Label).text == "−%d" % int(regles.stage.condition) and int(regles.stage.condition) == 25, cle + " : coût du stage chiffré (condition)")
+		verifier(cout != null and cout.find_child("Valeur_fatigue", true, false) != null and cout.find_child("Valeur_expérience", true, false) != null, cle + " : fatigue et expérience du stage")
+		verifier(cout != null and noeud(NOM + "Bloc_Son avenir").get_global_rect().encloses(cout.get_global_rect()) and cout.get_global_rect().position.y >= noeud("CVAutres_u20").get_global_rect().end.y - 1.0, cle + " : coût sous le bouton du stage")
+		verifier(etat[2] != null and str((etat[2] as Control).get_meta("etat")) == "convoite", cle + " : signe « convoité » dans la fenêtre")
+		verifier((noeud(NOM + "ConvoiteClub") != null) == (not Choix.club(donnees(), cible).is_empty()), cle + " : club nommé seulement s'il est connu")
+		verifier(noeud("CVEngagement_1").find_child("Cadenas", true, false) == null and noeud("CVEngagement_2").find_child("Cadenas", true, false) != null and noeud("CVEngagement_3").find_child("Cadenas", true, false) != null, cle + " : cadenas sur les contrats de deux et trois ans seulement")
+		for n: Node in noeud(NOM + "Panneau").find_children("*", "Control", true, false):
+			if str(n.name).begins_with("Qualite_") or n == cout or n == etat[2]: verifier((n as Control).tooltip_text.is_empty(), cle + " : aucune bulle sur " + str(n.name))
+		await capture("vrais-choix-" + ("%dx%d" % [taille.x, taille.y]))
+		load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+		await poser(8)
+	# Un contrat d'un an finit avec la saison : toujours convoité. Fidélisé : protégé, dans la fenêtre et dans la liste.
+	await dimensionner(Vector2i(1920, 1080))
+	await ouvrir()
+	await cliquer("CVEngagement_1", true)
+	verifier(str((signes()[2] as Control).get_meta("etat")) == "convoite", "contrat d'un an : toujours convoité")
+	await cliquer("CVAutres_fideliser", true)
+	verifier(choisi("CVAutres_fideliser") and str((signes()[2] as Control).get_meta("etat")) == "protege", "fidélisé : signe « protégé »")
+	await capture("vrais-choix-protege-1920x1080")
+	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+	await poser(8)
+	verifier(signe_liste(cible) == "protege", "fidélisé : cadenas sur la ligne du Parcours")
+	# Un autre convoité, engagé deux ans : protégé lui aussi.
+	var autre := ""
+	for id: String in ids:
+		if id != cible and autre.is_empty() and not bool(V_joueur(id).get("sansContrat", false)): autre = id
+	if not autre.is_empty():
+		cible = autre
+		await ouvrir()
+		await cliquer("CVEngagement_2", true)
+		verifier(str((signes()[2] as Control).get_meta("etat")) == "protege", "contrat de deux ans : signe « protégé »")
+		load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+		await poser(8)
+		verifier(signe_liste(cible) == "protege", "contrat de deux ans : cadenas sur la ligne du Parcours")
+
+func V_joueur(id: String) -> Dictionary:
+	for p: Dictionary in donnees().players:
+		if str(p.id) == id: return p
+	return {}
+
 func dimensionner(taille: Vector2i) -> void:
 	root.size = taille
 	if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
@@ -129,6 +206,14 @@ func executer() -> void:
 	app._command("academy_activate", contexte)
 	await attendre_moteur()
 	verifier(donnees().get("active", false), "parcours activés par la vraie commande")
+	if OS.get_environment("CD_FORMATION_MARQUE") == "1":
+		await vrais_choix()
+		print("PARCOURS_FENETRE ", JSON.stringify({"controles": controles, "joueur": cible, "failures": echecs}))
+		app.closing = true
+		app.bridge.stop()
+		quit(0 if echecs.is_empty() else 1)
+		return
+	verifier(not donnees().has("vraisChoix"), "ancienne carrière : le moteur n'annonce aucun vrai choix")
 	# L'Espoir le plus complet : d'abord ceux qu'un club courtise et qui ont des mentors à leur poste.
 	var meilleur := -1
 	for p: Dictionary in donnees().players:
@@ -142,6 +227,10 @@ func executer() -> void:
 		await ouvrir()
 		var cle := "%dx%d" % [taille.x, taille.y]
 		mesurer(cle)
+		# Ancienne carrière : ni qualités visées, ni coût du stage, ni convoité, ni cadenas ; aucune ligne marquée.
+		var etat := signes()
+		verifier(etat[0] == 0 and etat[1] == null and etat[2] == null and etat[3] == 0, cle + " : aucun signe des vrais choix sans la marque " + str(etat))
+		verifier(app.find_children("CentreConvoite", "", true, false).is_empty(), cle + " : aucune ligne « convoité » sans la marque")
 		await capture("fenetre-" + cle)
 		verifier(load("res://ui/petite_fenetre.gd").fermer_derniere(self), cle + " : Échap ferme la fenêtre")
 		await poser(8)

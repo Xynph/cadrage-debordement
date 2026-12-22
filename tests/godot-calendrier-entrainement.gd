@@ -155,7 +155,10 @@ func repetition(marque: bool) -> void:
 		check(bande!=null,"Ligne d'effets · semaine %d" % rang)
 		if bande==null: return
 		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(2).encloses(bande.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,bande.size)),"Ligne d'effets dans l'écran · semaine %d" % rang)
-		for cle: String in ["fatigue","condition","blessure","avants","arrieres"]: check(found("TrainingWeekEffect_%d_%s" % [rang,cle])!=null,"Effet affiché · %s" % cle)
+		for cle: String in ["fatigue","condition","blessure","progression"]: check(found("TrainingWeekEffect_%d_%s" % [rang,cle])!=null,"Effet affiché · %s" % cle)
+		check(tendance(rang,"progression").size()==2,"Progression : une tendance par ligne")
+		var fond:=found("TrainingWeekEffectsBand_%d" % rang)
+		for groupe: Control in fond.get_children(): check(groupe.position.x+groupe.size.x<=fond.size.x+1.0,"Bandeau : %s tient dans la bande" % groupe.name)
 		for l: Label in bande.find_children("*","Label",true,false):
 			check(l.get_theme_font_size("font_size")>=12,"Ligne d'effets : texte d'au moins 12 px · "+l.text)
 			check(l.tooltip_text.is_empty(),"Ligne d'effets : aucune bulle au survol · "+l.text)
@@ -179,6 +182,12 @@ func repetition(marque: bool) -> void:
 		check(eteintes==[false,false,true,false],"Seule la 3e est éteinte : %s" % str(eteintes))
 		for signe: Variant in [signes[1],signes[2]]:
 			if signe!=null:
+				# Le signe porte l'icône de la famille, la même que la séance et que la vignette de la palette.
+				var famille:=signe.find_child("Famille",true,false) as TextureRect
+				var seance_force:=found("TrainingSession_"+cles[0]).find_children("*","TextureRect",true,false)
+				check(signe.get_meta("famille")=="strength" and famille!=null and seance_force.any(func(t: TextureRect): return t.texture==famille.texture),"Signe : icône de la famille, celle de la séance")
+				var vignette:=found("TrainingPalette_Puissance").find_children("*","TextureRect",true,false)
+				check(famille!=null and vignette.any(func(t: TextureRect): return t.texture==famille.texture),"Palette : même icône pour toute la famille")
 				for l: Label in signe.find_children("*","Label",true,false): check(l.get_theme_font_size("font_size")>=12,"Signe de répétition lisible · "+l.text)
 	else:
 		check(signes.all(func(x: Variant): return x==null) and not eteintes.has(true),"Sans la marque : ni « ½ » ni séance éteinte")

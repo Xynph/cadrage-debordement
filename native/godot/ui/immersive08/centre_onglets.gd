@@ -12,6 +12,7 @@ const R = preload("res://ui/immersive08/reperes.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
 const Passerelle = preload("res://ui/immersive08/centre_passerelle.gd")
+const Choix = preload("res://ui/immersive08/centre_vrais_choix.gd")
 
 const GAUCHE := V.COLONNE
 const X_LISTE := V.COLONNE + 24.0
@@ -304,7 +305,13 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 		var w: float = col.w
 		var a: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
 		match str(col.k):
-			"nom": V.cellule_joueur(ctx, ligne, x, h, base, p, w)
+			"nom":
+				# Vrais choix : œil = convoité (peut partir en fin de saison), cadenas = suivi mais protégé.
+				var signe := Choix.signe(data, str(p.id), C.px(maxf(22.0, ceilf(16.0 / C.density))))
+				V.cellule_joueur(ctx, ligne, x, h, base, p, w - (44.0 if signe != null else 0.0))
+				if signe != null:
+					ligne.add_child(signe)
+					signe.position = Vector2(C.px(x + w - 40.0), (C.px(h) - signe.size.y) / 2.0)
 			"poste": V.texte(ligne, x, base, str(p.pos), 19, Charte.IVOIRE, w, a, 500)
 			"age": V.texte(ligne, x, base, G.n(p.age), 19, Charte.IVOIRE_2, w, a, 500)
 			"niv":

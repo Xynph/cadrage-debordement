@@ -62,6 +62,27 @@ const mesures = regle => {
     const m = jeu.brut('snapshot').model;
     out.type = m.calendarPlanning.templates.map(x => x.effects);
     out.vraisChoix = m.calendarPlanning.vraisChoix ?? null;
+    // Centre : ce que la fenêtre d'un jeune montre avant le choix (jeunes prometteurs, donc suivis par d'autres clubs).
+    neuf(); run('for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);');
+    const parcours = () => jeu.brut('snapshot').model.clubLife.academyPathways;
+    const centre = () => parcours().vraisChoix ?? null;
+    out.centre = centre();
+    // Prix du contrat Espoir avant et après la fidélisation d'un jeune suivi (16 à 20 ans), prix de la fidélisation.
+    {
+      const vue = parcours(), o = vue.offers.find(x => { const p = vue.players.find(q => q.id === x.id); return p && p.age >= 16 && p.age <= 20 && !x.retained; });
+      const prix = () => parcours().players.find(q => q.id === o.id).contractFees;
+      const avantFidelite = prix();
+      run(`CDEspoirsDynamicsV90V94.retain(S,${JSON.stringify(o.id)},${o.clubs[0].clubId},()=>true);`);
+      out.prix = { fidelite: o.fee, avant: avantFidelite, apres: prix() };
+      neuf(); run('for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);');
+    }
+    if (out.centre) {
+      const [a, b] = out.centre.convoites.map(x => x.id);
+      run(`CDEspoirsDynamicsV90V94.retain(S,${JSON.stringify(a)},CDEspoirsDynamicsV90V94.offers(S).find(x=>x.id===${JSON.stringify(a)}).clubs[0].club,()=>true);CDEspoirsPathwaysV78V81.contract(S,${JSON.stringify(b)},1,()=>true);`);
+      const un = centre();
+      run(`CDEspoirsPathwaysV78V81.contract(S,${JSON.stringify(b)},2,()=>true);`);
+      out.gardes = { a, b, un, deux: centre(), peuvent: lire('CDNativeAcademy.convoites(S).map(x=>x.p.id)') };
+    }
     // Progression de la semaine : groupe entraîné une fois, mêmes joueurs, mêmes tirages.
     const gagne = (e, seances) => { neuf(); return lire(`(()=>{const L=S.clubs[S.club].players,T=()=>L.reduce((n,p)=>n+p.rating+(p.dev?.xp||0)+(p.dev?.specialization?.xp||0),0);for(const p of L){p.injury=0;ensurePhysicalLoad(p).fatigue=0;p.condition=90;}S.trained=false;S.training='normal';const a=T();
       nativeProgrammeDesactive=false;nativeProgrammeEffets={season:S.season,round:S.round,effects:${JSON.stringify({ fatigue: 0, condition: 0, cohesion: 0, blessure: 0, moral: 0, ...e })},seances:${JSON.stringify(seances)}};trainWeek();return T()-a;})()`); };
@@ -106,6 +127,28 @@ assert.equal(avant.vraisChoix, null, 'ancienne carrière : le modèle n’annonc
 assert.deepEqual(apres.vraisChoix.parts, REGLES.entrainement.repetition);
 assert.equal(apres.vraisChoix.moyenneStaff, REGLES.entrainement.progression.moyenneStaff);
 assert.ok(apres.vraisChoix.seances && apres.vraisChoix.comptes, 'carrière à vrais choix : parts des séances dans le modèle');
+// Prix de l'engagement Espoir : avec la marque, deux ans pour un jeune convoité sans protection = prix historique + sa
+// fidélisation (au pas de 10 € de la grille, sous le plafond) ; un an inchangé ; une fois fidélisé, retour au prix historique.
+assert.deepEqual(avant.prix.avant, avant.prix.apres, 'ancienne carrière : prix du contrat Espoir inchangés par la fidélisation');
+assert.deepEqual(apres.prix.apres, avant.prix.apres, 'jeune fidélisé : contrat Espoir au prix historique');
+assert.equal(apres.prix.avant[0], apres.prix.apres[0], 'contrat d’un an : prix inchangé');
+for (const an of [1, 2]) {
+  const attendu = Math.min(100000, apres.prix.apres[an] + Math.round(apres.prix.fidelite / 10) * 10);
+  assert.equal(apres.prix.avant[an], attendu, `contrat de ${an + 1} ans d’un convoité sans protection : prix historique + fidélisation`);
+}
+assert.equal(avant.centre, null, 'ancienne carrière : le centre n’annonce ni coût de stage, ni qualités visées, ni convoité');
+assert.deepEqual(apres.centre.stage, REGLES.stage, 'coût et gain du stage tels que le moteur les applique');
+assert.deepEqual(apres.centre.accompagnement, REGLES.accompagnement.familles);
+assert.deepEqual(apres.centre.specialisation, REGLES.specialisation.familles);
+assert.ok(apres.centre.convoites.length >= 2 && apres.centre.proteges.length === 0, 'jeunes convoités annoncés');
+assert.ok(apres.centre.convoites.every(x => x.clubId === undefined), 'club intéressé tu tant que le courrier ne l’a pas annoncé');
+{
+  const { a, b, un, deux, peuvent } = apres.gardes, ids = v => v.convoites.map(x => x.id);
+  assert.ok(un.proteges.includes(a) && !ids(un).includes(a), 'fidélisé : protégé');
+  assert.ok(ids(un).includes(b) && !un.proteges.includes(b), 'contrat Espoir d’un an : il finit avec la saison, pas de protection');
+  assert.ok(deux.proteges.includes(b) && !ids(deux).includes(b), 'contrat Espoir de deux ans : protégé');
+  assert.deepEqual(ids(deux).sort(), [...peuvent].sort(), 'convoités affichés = ceux que la bascule peut faire partir');
+}
 assert.deepEqual(apres.type.slice(0, 3), avant.type.slice(0, 3), 'standard, déplacement, matchs rapprochés : inchangées');
 assert.ok(apres.type[3].avants <= avant.type[3].avants, 'reprise (deux récupérations, deux vitesses) : les doublons rapportent moins');
 
@@ -154,6 +197,9 @@ for (const regle of [true, false]) {
     if (!regle) { assert.equal(lettres().length, 0, 'ancienne carrière : aucune lettre'); assert.deepEqual(lire('CDNativeAcademy.convoites(S)'), []); continue; }
     assert.equal(lettres().length, 1, 'une lettre à la fois');
     const [a] = lettres();
+    const nomme = jeu.brut('snapshot').model.clubLife.academyPathways.vraisChoix.convoites.find(x => x.id === a.player);
+    assert.ok(Number.isInteger(nomme?.clubId), 'après la lettre : le club intéressé est nommé à l’écran');
+    assert.ok(jeu.brut('snapshot').model.clubLife.academyPathways.vraisChoix.convoites.filter(x => x.clubId !== undefined).length === 1, 'les autres convoités restent sans nom de club');
     const vue = lire(`CM.project().mails.find(m=>m.id==='${a.id}')`), prix = lire(`CDNativeAcademy.fidelisation(S,'${a.player}').prix`), caisse = lire('S.clubs[S.club].cash');
     assert.ok(!/[{}]|undefined/.test(vue.sujet + vue.corps), vue.corps);
     assert.ok(vue.reponses[0].disponible && /Coût/.test(vue.reponses[0].effets), 'le prix est affiché');

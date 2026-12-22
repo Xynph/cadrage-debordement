@@ -249,7 +249,7 @@ func _semaine(s: Dictionary, indice: int, y: float) -> void:
 			t.add_theme_font_override("font", C.Charte.TITRE_FICHE)
 	for i in s.jours.size():
 		_jour(s, s.jours[i], i, X_JOURS + i * PAS_JOUR, y)
-	Effets.poser(self, app, str(s.weekStart), indice - depart, Rect2(12, y + Y_CASES + h_cases + 6, 2224, Effets.HAUTEUR), X_JOURS, PAS_JOUR, L_JOUR, TEINTE_LIGNE)
+	Effets.poser(self, app, str(s.weekStart), indice - depart, Rect2(12, y + Y_CASES + h_cases + 6, 2224, Effets.HAUTEUR), X_JOURS, TEINTE_LIGNE)
 
 func _jour(s: Dictionary, j: Dictionary, i: int, x: float, y: float) -> void:
 	var date := str(j.date)
@@ -370,7 +370,7 @@ func _seance(parent: Control, r: Rect2, seance: Dictionary, date: String, ligne:
 	var grand := r.size.y >= 150
 	var signe := 0.0
 	if not reduits.is_empty():
-		signe = Effets.signes(b, r.size.x - 54, 10.0 if grand else r.size.y / 2 - 16, reduits, TEINTE_LIGNE, "TrainingRepeat_" + cle)
+		signe = Effets.signes(b, r.size.x - 54, 10.0 if grand else r.size.y / 2 - 16, reduits, TEINTE_LIGNE, "TrainingRepeat_" + cle, str(seance.kind), Mois.icone_seance)
 	if grand:
 		_picto(b, str(seance.kind), Rect2(r.size.x / 2 - 24, r.size.y / 2 - 54, 48, 48), encre)
 		_mot(b, 8, r.size.y / 2 + 36, nom, 29, encre, r.size.x - 16)
@@ -466,11 +466,13 @@ func _vignette(parent: Control, r: Rect2, s: Dictionary) -> void:
 	b.accessibility_name = str(s.label)
 	var barre := D.rect(b, Rect2(0, 0, 8, r.size.y), couleur(str(s.kind)), 3)
 	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var x := 18.0
+	# Icône de la famille du moteur : la même que sur les séances posées et dans le signe d'une séance répétée.
+	_picto(b, str(s.kind), Rect2(14, r.size.y / 2 - 10, 20, 20), Charte.IVOIRE_2)
+	var x := 40.0
 	# Un atelier par camp : le carré aux deux couleurs.
 	if str(s.label) == "Ateliers par poste":
-		for l in 2: D.rect(b, Rect2(18, 13 + l * 11, 22, 11), TEINTE_LIGNE[LIGNES[l]], 2).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		x = 48.0
+		for l in 2: D.rect(b, Rect2(40, 13 + l * 11, 22, 11), TEINTE_LIGNE[LIGNES[l]], 2).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		x = 68.0
 	var nom := D.text(b, x, 32, str(s.label), 22 if str(s.label).length() <= 18 else 19, Charte.IVOIRE, 700, r.size.x - x - 6)
 	nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var charge := {"type": GLISSE, "id": "", "kind": s.kind, "label": s.label, "camp": s.camp, "cibles": s.cibles, "date": "", "jourDeMatch": s.get("jourDeMatch", false)}
@@ -583,22 +585,23 @@ func _liste(date: String, ligne: String, posee: Dictionary) -> void:
 	var jour := Mois.jour_semaine(date)
 	var titre := "%s %d" % [JOURS[jour], int(date.substr(8, 2))]
 	if not ligne.is_empty(): titre += " · " + str(NOMS_LIGNE[ligne]).replace("\n", "")
-	var fond := Fenetre.ouvrir(page, "TrainingSlotWindow", titre, "calendar", 960, maxf(hauteur, 180))
+	var fond := Fenetre.ouvrir(page, "TrainingSlotWindow", titre, "calendar", 1080, maxf(hauteur, 180))
 	var haut := 84.0
 	if not posee.is_empty():
-		_bouton(fond, Rect2(30, haut, 900, 60), "×  Retirer " + str(posee.label), "TrainingSlotRemove", Charte.PERTE, false, "", func():
+		_bouton(fond, Rect2(30, haut, 1020, 60), "×  Retirer " + str(posee.label), "TrainingSlotRemove", Charte.PERTE, false, "", func():
 			Fenetre.fermer(page, "TrainingSlotWindow")
 			app._command("calendar_session_remove", {"sessionId": posee.id}))
 		haut += 74
 	for i in choix.size():
 		var s: Dictionary = choix[i]
-		var b := _case(fond, Rect2(30 + (i % 3) * 303, haut + floori(i / 3.0) * 66, 294, 58), "TrainingChoice_" + str(s.label).validate_node_name().replace(" ", "_"), couleur(str(s.kind)))
+		var b := _case(fond, Rect2(30 + (i % 3) * 343, haut + floori(i / 3.0) * 66, 334, 58), "TrainingChoice_" + str(s.label).validate_node_name().replace(" ", "_"), couleur(str(s.kind)))
 		b.accessibility_name = str(s.label)
 		# Avant de choisir : la part que garderait cette séance si sa famille est déjà au programme de la semaine.
 		var reduits := Effets.prochaine(app, str(jours[date].semaine.weekStart), str(s.kind), [ligne] if not ligne.is_empty() and str(s.camp) != "collectif" else s.cibles)
 		var signe := 0.0
-		if not reduits.is_empty(): signe = Effets.signes(b, 288, 13, reduits, TEINTE_LIGNE, "TrainingChoiceRepeat_" + str(s.label).validate_node_name().replace(" ", "_"))
-		_mot(b, 6, 39, str(s.label).to_upper(), 24 if str(s.label).length() <= 18 and signe == 0.0 else 21, Charte.ENCRE, 282 - signe)
+		if not reduits.is_empty(): signe = Effets.signes(b, 328, 13, reduits, TEINTE_LIGNE, "TrainingChoiceRepeat_" + str(s.label).validate_node_name().replace(" ", "_"), str(s.kind), Mois.icone_seance)
+		_picto(b, str(s.kind), Rect2(10, 16, 26, 26), Charte.ENCRE)
+		_mot(b, 40, 39, str(s.label).to_upper(), 24 if str(s.label).length() <= 18 and signe == 0.0 else 21, Charte.ENCRE, 288 - signe)
 		b.pressed.connect(func():
 			Fenetre.fermer(page, "TrainingSlotWindow")
 			var demande := {"date": date, "kind": s.kind, "label": s.label}
