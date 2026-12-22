@@ -136,6 +136,9 @@ func liste_annoncee() -> bool:
 		if not Echange.annonce(app.model.international).is_empty(): break
 		var jour := str(app.model.meta.calendarToday)
 		var match_du_jour: Variant = app.model.international.get("currentManagedFixture")
+		# Sans club, rien d'autre que le match de la sélection ne retient le temps.
+		var retenu: Array = load("res://ui/action_obligatoire.gd").en_attente(app.model).filter(func(a: Dictionary): return str(a.type) != "selection")
+		verifier(retenu.is_empty(), "%s : aucune décision de club pour un sélectionneur seul : %s · %s" % [jour, str(retenu), str(app.model.get("clubLife", {}).get("dilemmes", {}))])
 		var suite: bool = await Parcours.command_wait(app, self, verifier, "national_play_match", {"fromDate": jour, "fixtureId": match_du_jour.id}) if match_du_jour is Dictionary else await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": jour})
 		if not suite: return false
 	var liste: Dictionary = Echange.annonce(app.model.international)
