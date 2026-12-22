@@ -3,11 +3,12 @@
 // jauge-conseil.json.
 //  - résultats du bilan (dist/career-integration.js, careerBoardWeekReview) : taux de victoires comparé à celui qu'on attend à la
 //    place visée par le président, puis, dès que le tableau parle, moyenne avec le classement réel face à cette place ;
-//  - objectif du président (+10 / −16, dist/board-calendar.js) et défis du conseil (+2 / −2, defis-conseil.cjs) : appliqués tout de
-//    suite à S.trust et gardés dans un acquis que chaque bilan ajoute à sa note, sinon le bilan suivant les effacerait ;
+//  - objectif du président (tenu : +10, dist/board-calendar.js ; raté : −8, ou −16 à partir de trois places de retard) et défis du
+//    conseil (+2 / −2, defis-conseil.cjs) : appliqués tout de suite à S.trust et gardés dans un acquis que chaque bilan ajoute à sa
+//    note, sinon le bilan suivant les effacerait ;
 //  - champion de son championnat : objectif de classement tenu, même sans la première place de la saison régulière.
 // Les jalons que le manager se fixe lui-même ne comptent pas (il lui suffirait de viser zéro).
-// nativeBoardCalendar.trust (0-100, repart de 60 chaque saison) reste dans la sauvegarde avec son format ; aucune règle ne la lit.
+// nativeBoardCalendar.trust (0-100, repart de 60 chaque saison, −16 quel que soit le retard) reste dans la sauvegarde avec son format ; aucune règle ne la lit.
 // Sauvegarde : S.jaugeConseil={version:1,club,saison,acquis}, écrit au premier défi ou objectif jugé. Absent : acquis nul.
 // Ligne de journal sans marque « jaugeConseil » : bilan d'avant, défis et objectif sans effet sur S.trust.
 const files=Object.freeze([]),commands=Object.freeze([]);
@@ -51,7 +52,15 @@ function factory(){
   S.trust=borne((S.trust??50)+points,0,100);
   return true;
  }
- const jalons=events=>evenement((events||[]).filter(duConseil).reduce((n,e)=>n+e.delta,0));
+ // Objectifs du conseil jugés par CDBoardCalendar.review, avec le rang qui a servi au verdict.
+ function jalons(revue,rang){
+  if(!actif())return false;
+  const r=R().objectifRate;
+  return evenement(revue.events.filter(duConseil).reduce((n,e)=>{
+   const o=revue.state.objectives.find(x=>x.id===e.id);
+   return n+(e.status!=='missed'||o.type!=='rank'?e.delta:rang-o.target>=r.placesNettement?r.pointsNettement:r.points);
+  },0));
+ }
  const champion=()=>actif()&&S.phase==='ended'&&typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(S)&&S.worldMode.leagues[CDWorldCareer.leagueId(S)]?.champion===S.club;
  function validate(s){
   const e=s?.jaugeConseil;if(e===undefined)return true;

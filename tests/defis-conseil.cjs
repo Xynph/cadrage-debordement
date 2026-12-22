@@ -302,19 +302,21 @@ test('Résultats jugés face à l’objectif : le petit club qui se maintient ga
   } finally { jeu.fermer(); }
 });
 
-test('Objectif du président : +10 ou −16 sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien', { timeout: 900000 }, () => {
-  for (const [id, cible, effet] of [['pres:1:29:rank', 99, 10], ['pres:1:29:rank', 0, -16], ['goal:1:29:rank', 99, 0]]) {
+test('Objectif du président : +10 tenu, −8 raté de deux places, −16 de trois, sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien', { timeout: 900000 }, () => {
+  // Retard : places entre le rang du verdict et la place visée.
+  for (const [id, retard, effet, attendus] of [['pres:1:29:rank', 0, 10, [10, 5, 2]], ['pres:1:29:rank', 2, -8, [-8, -4, -2]], ['pres:1:29:rank', 3, -16, [-15, -7, -3]], ['goal:1:29:rank', 0, 0]]) {
     const jeu = carriere(undefined, { hebdomadaire: true });
     try {
-      jeu.regler(jeu.call('snapshot'));
+      const rang = jeu.regler(jeu.call('snapshot')).clubLife.clubStrategy.board.metrics.rank, cible = rang - retard;
+      assert.ok(cible > 0, 'rang de départ : ' + rang);
       vm(jeu, `S.nativeBoardCalendar=CDBoardCalendar.objective(CDBoardCalendar.create('club-'+S.club,S.season),{id:'${id}',type:'rank',target:${cible},deadline:S.worldMode.week+1,weight:2})`);
       const avant = affichee(jeu);
       jeu.call('finish_round');
-      assert.equal(json(jeu, 'S.nativeBoardCalendar.objectives[0].status'), cible ? 'met' : 'missed');
-      assert.equal(affichee(jeu) - avant, effet, id + ' ' + cible);
+      assert.equal(json(jeu, 'S.nativeBoardCalendar.objectives[0].status'), retard ? 'missed' : 'met');
+      assert.equal(affichee(jeu) - avant, effet, id + ', retard ' + retard);
       if (!effet) { assert.equal(json(jeu, 'S.jaugeConseil??null'), null); continue; }
       const gardes = json(jeu, `(()=>{const d=nativeSystems.domain('jaugeConseil'),s=S.season,n=[d.acquis()];S.season++;n.push(d.acquis());S.season++;n.push(d.acquis());S.season=s;return n;})()`);
-      assert.deepEqual(gardes, effet > 0 ? [10, 5, 2] : [-15, -7, -3]);
+      assert.deepEqual(gardes, attendus);
       // Sauvegarde d’avant la règle, puis sauvegarde avec acquis : même confiance à l’ouverture.
       const relue = jeu.call('import', { text: jeu.call('export').meta.exportText });
       assert.equal(relue.meta.trust, avant + effet);
