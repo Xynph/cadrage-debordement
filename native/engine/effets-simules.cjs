@@ -36,6 +36,9 @@ function fabrique(){
   if(tirage(cle,'longue|'+p.id)>=R.part)return semaines;
   return R.semainesMin+Math.floor(tirage(cle,'duree-longue|'+p.id)*(R.semainesMax-R.semainesMin+1));
  }
+ // Durée réaliste (rugby pro réel, 22/12/2026 ; fragilite.cjs, dureeBlessureReelle, blessures-match.json « reelles ») :
+ // même loi que le moteur complet ; incident : jamais moins que sa gravité. Sans marque « blessuresReelles » : durée d'avant.
+ const dureeReelle=(cle,semaines)=>typeof dureeBlessureReelle==='function'?dureeBlessureReelle(cle,semaines):semaines;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  function mix(text){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0;}
  const tirage=(cle,quoi)=>mix('effets-simules|'+cle+'|'+quoi)/4294967296;
@@ -72,9 +75,9 @@ function fabrique(){
    p.condition=Math.round(clamp((Number(p.condition)||80)-CONDITION_MINUTE*k*m*(1+(70-endurance)*.009),PLANCHER,100));
    if(!(Number(p.injury)>0)){
     const risque=(p.condition<55?.07:.025)*m/80*k*fragiliteGlobale(p)*testPhysique(p,m,o.match);
-    if(tirage(cle,'blessure|'+p.id)<risque)p.injury=dureeLongue(cle,p,1+Math.floor(tirage(cle,'duree|'+p.id)*4));
+    if(tirage(cle,'blessure|'+p.id)<risque)p.injury=dureeReelle('simule|'+cle+'|'+p.id,dureeLongue(cle,p,1+Math.floor(tirage(cle,'duree|'+p.id)*4)));
    }
-   if(incidents.has(p.id))p.injury=Math.max(Number(p.injury)||0,incidents.get(p.id));
+   if(incidents.has(p.id))p.injury=Math.max(Number(p.injury)||0,incidents.get(p.id),dureeReelle('simule-incident|'+cle+'|'+p.id,0));
   }
   if(o.rencontre&&Number.isInteger(o.clubId))commotion()?.quickMatch(s,o.rencontre,o.clubId,new Map(joues.map(([p,m])=>[p.id,m])));
   const blesses=[];
