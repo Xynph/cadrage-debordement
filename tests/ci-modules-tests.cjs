@@ -37,7 +37,8 @@ test('la table ne cite que des suites des lots JS : ni Godot, ni ancien mode de 
 });
 
 test('un fichier de module touché ajoute ses suites longues, pas les courtes', () => {
-  const r = lancer(['native/engine/action-journal.cjs'], { table: { ...table, plafond: { secondes: 1e6 } } });
+  const sansPlafond = { ...table, plafond: { secondes: 1e6, parSuite: 1e6 } };
+  const r = lancer(['native/engine/action-journal.cjs'], { table: sansPlafond });
   assert.deepEqual(r.modules, ['journal']);
   assert.ok(r.ajoutees.includes('tests/reprise-journal-suspendus-dimanche.cjs'));
   assert.deepEqual(r.coupees, []);
@@ -45,14 +46,14 @@ test('un fichier de module touché ajoute ses suites longues, pas les courtes', 
     assert.ok(table.modules.journal.suites.includes(suite));
     assert.ok(poids(suite) > RAPIDE_MAX_S, suite);
   }
-  const courte = lancer(['native/engine/worker.cjs'], { table: { ...table, plafond: { secondes: 1e6 } }, weights: { ...weights, 'tests/reprise-journal-dettes-a2r.cjs': 5 } });
+  const courte = lancer(['native/engine/worker.cjs'], { table: sansPlafond, weights: { ...weights, 'tests/reprise-journal-dettes-a2r.cjs': 5 } });
   assert.ok(!courte.ajoutees.includes('tests/reprise-journal-dettes-a2r.cjs'));
 });
 
 test('un fichier du moteur hors table ou une suite déjà prévue n’ajoutent rien', () => {
-  assert.deepEqual(lancer(['native/engine/horloge.cjs', 'tests/ci-sharding.cjs', 'README.md']), { modules: [], ajoutees: [], coupees: [], poids: 0, plafond: table.plafond.secondes });
-  const deja = lancer(['native/engine/club-cree.cjs'], { dejaLa: ['tests/club-cree.cjs'] });
-  assert.ok(!deja.ajoutees.includes('tests/club-cree.cjs') && deja.ajoutees.includes('tests/club-cree-saison.cjs'));
+  assert.deepEqual(lancer(['native/engine/horloge.cjs', 'tests/ci-sharding.cjs', 'README.md']), { modules: [], ajoutees: [], coupees: [], poids: 0, plafond: table.plafond.secondes, parSuite: table.plafond.parSuite });
+  const deja = lancer(['native/engine/legendes-club.cjs'], { dejaLa: ['tests/legendes-club.cjs'] });
+  assert.ok(!deja.ajoutees.includes('tests/legendes-club.cjs') && deja.ajoutees.includes('tests/histoire-club.cjs'));
   assert.deepEqual(rapportModules(lancer(['native/engine/horloge.cjs']), weights), []);
 });
 
@@ -68,9 +69,14 @@ test('le plafond est tenu et ce qui est coupé est annoncé', () => {
   for (const suite of r.coupees) assert.ok(lignes.includes('- ' + suite), suite + ' coupée sans être annoncée');
   assert.match(lignes, /Coupées par le plafond/);
   // Plafond minuscule : tout est coupé, et c'est écrit.
-  const rien = lancer(['native/engine/worker.cjs'], { table: { ...table, plafond: { secondes: 1 } } });
+  const rien = lancer(['native/engine/worker.cjs'], { table: { ...table, plafond: { ...table.plafond, secondes: 1 } } });
   assert.deepEqual(rien.ajoutees, []);
   assert.ok(rien.coupees.length > 0 && rapportModules(rien, weights).join('\n').includes(rien.coupees[0]));
+  // Suite trop longue à elle seule : coupée et annoncée, même quand le plafond total a de la place.
+  assert.ok(Number.isInteger(table.plafond.parSuite) && table.plafond.parSuite < 600);
+  const longue = lancer(['native/engine/club-cree.cjs']);
+  assert.deepEqual([longue.ajoutees, longue.coupees], [['tests/club-cree.cjs'], ['tests/club-cree-saison.cjs']]);
+  assert.match(rapportModules(longue, weights).join('\n'), /- tests\/club-cree-saison\.cjs/);
 });
 
 test('les modules touchés se partagent le plafond à tour de rôle', () => {

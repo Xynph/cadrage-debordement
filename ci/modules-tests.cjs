@@ -11,12 +11,13 @@ const loadTable = (file = TABLE_FILE) => JSON.parse(fs.readFileSync(file, 'utf8'
 const loadWeights = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8')).js.weights;
 
 // files : fichiers changés (statut D déjà retiré). all : suites exécutables par les lots JS (pas de suite à ancien mode de
-// carrière), godot : suites qui pilotent le SDK (jamais ajoutées ici). dejaLà : suites déjà prévues (modifiées par la PR).
+// carrière), godot : suites qui pilotent le SDK (jamais ajoutées ici). dejaLa : suites déjà prévues (modifiées par la PR).
 // Les modules touchés se partagent le plafond à tour de rôle (première suite de chacun, puis la deuxième...) ; une suite
-// qui dépasserait le plafond est coupée, les suivantes plus légères peuvent encore entrer. Retour : { modules, ajoutees,
-// coupees, poids, plafond }.
+// qui dépasserait le plafond est coupée, les suivantes plus légères peuvent encore entrer. Une suite plus lourde que
+// plafond.parSuite est toujours coupée : à elle seule elle ferait le lot le plus long de la PR.
+// Retour : { modules, ajoutees, coupees, poids, plafond }.
 function suitesDesModules(files, { table = loadTable(), weights = loadWeights(), all, godot = [], dejaLa = [] } = {}) {
-  const plafond = table.plafond.secondes;
+  const plafond = table.plafond.secondes, parSuite = table.plafond.parSuite;
   const touched = new Set(files);
   const modules = Object.entries(table.modules).filter(([, m]) => m.fichiers.some(f => touched.has(f))).map(([nom]) => nom);
   const dispo = new Set(all), exclues = new Set([...godot, ...dejaLa]);
@@ -33,9 +34,9 @@ function suitesDesModules(files, { table = loadTable(), weights = loadWeights(),
   const ajoutees = [], coupees = [];
   let total = 0;
   for (const suite of file) {
-    if (total + poids(suite) <= plafond) { ajoutees.push(suite); total += poids(suite); } else coupees.push(suite);
+    if (poids(suite) <= parSuite && total + poids(suite) <= plafond) { ajoutees.push(suite); total += poids(suite); } else coupees.push(suite);
   }
-  return { modules, ajoutees: ajoutees.sort(), coupees: coupees.sort(), poids: total, plafond };
+  return { modules, ajoutees: ajoutees.sort(), coupees: coupees.sort(), poids: total, plafond, parSuite };
 }
 
 // Lignes du journal de la CI : jamais de coupe en silence.
@@ -46,7 +47,7 @@ function rapportModules(r, weights = loadWeights()) {
     r.ajoutees.length + ' (' + r.poids + ' s sur ' + r.plafond + ' s)'];
   for (const suite of r.ajoutees) lignes.push('  + ' + suite + ' (' + w(suite) + ' s)');
   if (r.coupees.length) {
-    lignes.push('Coupées par le plafond de ' + r.plafond + ' s (' + r.coupees.length + ' suites, ' +
+    lignes.push('Coupées par le plafond (' + r.plafond + ' s en tout, ' + r.parSuite + ' s par suite ; ' + r.coupees.length + ' suites, ' +
       r.coupees.reduce((s, x) => s + w(x), 0) + ' s) : tourneront dans la batterie de nuit de main');
     for (const suite of r.coupees) lignes.push('  - ' + suite + ' (' + w(suite) + ' s)');
   }

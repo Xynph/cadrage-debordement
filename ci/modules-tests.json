@@ -1,7 +1,8 @@
 {
   "plafond": {
     "secondes": 2400,
-    "raison": "Poids total (ci/suite-weights.json, section js) que les modules peuvent ajouter à une PR en mode rapide. Mesure du 22/12/2026 sur les 23 lots : 2400 s ajoutées (journal seul, ou tous les modules) font passer le lot le plus chargé de 1036 à 1140 s de poids de planification (+10 %), alors que 1500 s ne donnent que +6 % mais coupent des reprise-journal. 2400 s couvrent tous les reprise-journal et sauvegarde-journal sans dépasser +10 %. Au-delà, les suites de plus faible priorité sont coupées et annoncées dans le journal de la CI (étape Classification), jamais en silence : elles tournent dans la batterie de nuit de main."
+    "parSuite": 500,
+    "raison": "Poids total (ci/suite-weights.json, section js) que les modules peuvent ajouter à une PR en mode rapide. Mesure du 22/12/2026 sur les 23 lots : 2400 s ajoutées (journal seul, ou tous les modules) font passer le lot le plus chargé de 1036 à 1140 s de poids de planification (+10 %), alors que 1500 s ne donnent que +6 % mais coupent des reprise-journal. 2400 s couvrent tous les reprise-journal et sauvegarde-journal sans dépasser +10 %. Au-delà, les suites de plus faible priorité sont coupées et annoncées dans le journal de la CI (étape Classification), jamais en silence : elles tournent dans la batterie de nuit de main. parSuite : une suite ne se découpe pas entre les lots ; à 1000 s et plus elle ferait à elle seule le lot le plus long de la PR (le mode rapide en compte déjà une de 624 s)."
   },
   "modules": {
     "journal": {
