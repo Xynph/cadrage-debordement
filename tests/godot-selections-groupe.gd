@@ -91,6 +91,10 @@ func tester() -> void:
 		for i in 5: await process_frame
 		dans(noeud("SelectionsPetiteFenetreCadre"), ecran, "%s : fenêtre entière à l'écran" % str(taille))
 		verifier(lignes("GroupeConvoque_").size() == 30 and not lignes("GroupeAppelable_").is_empty(), "%s : convoqués et appelables" % str(taille))
+		# Le sélectionneur connaît les joueurs de son pays : chaque appelable porte la note estimée par le staff.
+		for ligne: Button in lignes("GroupeAppelable_"):
+			var pastille := ligne.find_child("GroupeNiveau", true, false)
+			verifier(pastille != null and str(pastille.get_meta("lettre", "?")) != "?", "%s : note estimée de l'appelable %s" % [str(taille), str(ligne.get_meta("joueur"))])
 		await capturer("groupe")
 		if taille.x != 1920: load("res://ui/petite_fenetre.gd").fermer_derniere(self)
 		for i in 20: await process_frame

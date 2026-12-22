@@ -1530,7 +1530,8 @@ function createBridge(options={}){
      continuePlan(model);
      model.nationalGroupe=packs.projectExtra(nationalGroupe);
      const projected=projectKnowledge(model);
-     const ligne=p=>Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k)||['joue','blesse','suspendu'].includes(k)));
+     // `ratingRange` : fourchette de Niveau d'un appelable (estimation du staff de la sélection, player-knowledge.cjs).
+     const ligne=p=>Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k)||['joue','blesse','suspendu','ratingRange'].includes(k)));
      projected.nationalGroupe={...projected.nationalGroupe,convoques:projected.nationalGroupe.convoques.map(ligne),candidats:projected.nationalGroupe.candidats.map(ligne)};
      return {id,ok:true,model:projected};
     }
