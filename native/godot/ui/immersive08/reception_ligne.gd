@@ -81,7 +81,8 @@ static func heure(row: Control, valeur: String, non_lu: bool, droite: float, y: 
 	# Le milieu des chiffres est sous le milieu de la ligne de texte : le point suit les chiffres.
 	var police: Font = C.font(500)
 	var milieu := y + haut / 2.0 + (police.get_ascent(corps) - police.get_descent(corps) - corps * .70) / 2.0 / C.density
-	if non_lu: D.rect(row, Rect2(droite - largeur - 18, milieu - 5, 10, 10), C.IVORY, 5).name = "UnreadDot"
+	# Colonne fixe, heure présente ou non (« Plus tôt » n'en a pas) : les points s'alignent du haut en bas de la liste.
+	if non_lu: D.rect(row, Rect2(droite - largeur_texte("00:00", corps, 500) - 18, milieu - 5, 10, 10), C.IVORY, 5).name = "UnreadDot"
 	return largeur + 24.0
 
 static func ligne(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:

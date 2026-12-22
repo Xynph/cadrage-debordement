@@ -27,11 +27,18 @@ static func barre(card: Panel, app: Control, state: Dictionary, actifs: Array) -
 		_poser(bouton, Rect2(x, y, largeur, hauteur))
 		x += largeur + ECART
 	# À droite : recherche, puis classeur des archives (seul chemin vers un courrier archivé, pour le relire ou le ressortir).
-	var droite := Canvas.LIST_WIDTH - MARGE - hauteur
-	var archives := _bouton(card, app, state, "", "InboxFolder3", 3, "all", state.folder == 3)
+	# Ouvert, le classeur porte son nom : la vue se nomme elle-même, sans titre ajouté.
+	var aux_archives: bool = state.folder == 3
+	var large := hauteur
+	if aux_archives: large = hauteur + C.BOLD.get_string_size("Archives", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density + 12.0
+	var droite := Canvas.LIST_WIDTH - MARGE - large
+	var archives := _bouton(card, app, state, "Archives" if aux_archives else "", "InboxFolder3", 3, "all", aux_archives)
 	archives.accessibility_name = "Archives %d" % Canvas.messages_archived(app)
-	_icone(archives, "folder", state.folder == 3, hauteur)
-	_poser(archives, Rect2(droite, y, hauteur, hauteur))
+	if aux_archives:
+		archives.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for look in ["normal", "hover", "pressed", "focus"]: archives.get_theme_stylebox(look).content_margin_left = C.px(hauteur)
+	_icone(archives, "folder", aux_archives, hauteur)
+	_poser(archives, Rect2(droite, y, large, hauteur))
 	var ouverte: bool = state.get("recherche_ouverte", false)
 	var loupe := C.button("", func():
 		state.recherche_ouverte = not ouverte

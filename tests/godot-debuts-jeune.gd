@@ -143,6 +143,15 @@ func run() -> void:
 			check(etiquette.tooltip_text.is_empty(), cle + " : aucune infobulle (%s)" % etiquette.text)
 			check(etiquette.get_theme_font_size("font_size") * etiquette.get_global_transform_with_canvas().get_scale().y >= 11.95, cle + " : texte ≥ 12 px réels (%s)" % etiquette.text)
 		await capture("debuts-courrier-" + cle)
+		if not sortie.is_empty():
+			# Captures seulement : le courrier du jour de la convocation, puis retour à celui de l'essai.
+			app._reset_reception(courrier_debut(1))
+			app._navigate("Réception")
+			await settle(20)
+			await capture("debuts-convocation-" + cle)
+			app._reset_reception(essai)
+			app._navigate("Réception")
+			await settle(20)
 		var ouvrir := found("InboxClubMailOpen") as Button
 		check(ouvrir != null and not ouvrir.disabled, cle + " : « Ouvrir · Parcours du joueur » au pied du courrier")
 		if ouvrir == null: continue
