@@ -762,6 +762,10 @@ static func _gabi(parent: Node, app: Control) -> void:
 	var aide := _action("Aide du coach", "PreferencesCoachHelp", func(): app.call_deferred("_open_coach"))
 	aide.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	colonne.add_child(aide)
+	if app.route != "Match":
+		var accueil := _action("Revoir l'accueil de Gabi", "PreferencesRevoirAccueil", func(): app.call_deferred("_revoir_accueil"))
+		accueil.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		colonne.add_child(accueil)
 
 # --- Pièces ---------------------------------------------------------------------------------------------------------
 

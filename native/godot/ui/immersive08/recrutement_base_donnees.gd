@@ -108,8 +108,15 @@ static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre:
 	var connaissance: Dictionary = p.get("knowledge", {}) if p.get("knowledge") is Dictionary else {}
 	var observe: bool = str(connaissance.get("stage", "")) in ["observed", "deep"]
 	var niveau := -1
-	if notre or observe: niveau = int(Notation.lettre_niveau(app.model, p, notre).bas)
-	var pot := int(Notation.resume(app.model, p, notre).potentiel) if notre or observe else -1
+	var pot := -1
+	var niveau_note := {"bas": -1, "haut": -1}
+	var pot_note := {"bas": -1, "haut": -1}
+	if notre or observe:
+		niveau_note = Notation.note_affichee(app.model, p, notre)
+		niveau = int(niveau_note.bas)
+		var resume := Notation.resume(app.model, p, notre)
+		pot_note = resume.potentiel_note
+		pot = int(resume.potentiel)
 	var scouting: Dictionary = p.get("scouting", {}) if p.get("scouting") is Dictionary else {}
 	var semaines := -1
 	if scouting.get("pending", false):
@@ -122,7 +129,7 @@ static func _entree(app: Control, p: Dictionary, id: String, notre: bool, libre:
 	var fin := G.contract_year(p.get("contractEnd")) if not libre else ""
 	var nom := str(p.get("name", ""))
 	return {"id": id, "p": p, "nom": nom, "cle": plier(nom + " " + club), "club": club, "pos": str(p.get("pos", "")),
-		"age": int(p.get("age", 0)) if _nombre(p.get("age")) else 0, "niveau": niveau, "pot": pot,
+		"age": int(p.get("age", 0)) if _nombre(p.get("age")) else 0, "niveau": niveau, "pot": pot, "niveau_note": niveau_note, "pot_note": pot_note,
 		"salaire": int(salaire) if _nombre(salaire) else -1, "prix": -1 if notre else 0 if libre else int(p.get("fee", 0)),
 		"fin": fin, "libre": libre, "notre": notre, "observe": observe, "semaines": semaines,
 		"championnat": str(clubs.get(club_id, {}).get("championnat", "")) if clubs.get(club_id) is Dictionary else "",

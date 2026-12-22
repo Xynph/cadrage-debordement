@@ -12,6 +12,11 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    `CD_RAPIDE`), plus la liste minimale de `ci/godot-garde.txt` (11 suites, accord de Léo 01/12/2026). ~10 min au lieu de 35-40. Étiquette `batterie-complete` : **à ne plus poser**
    (décision de Léo du 28/11/2026) : sur le correctif de main du 28/11, elle a coûté 50 min et quatre
    relances pour des rouges de lenteur sans lien avec la PR ; la batterie de nuit de main suffit.
+   **Modules du moteur** (22/12/2026, étape 6 du découpage) : une PR qui touche un fichier listé dans `ci/modules-tests.json`
+   (journal, courrier du club, sélections, transferts...) ajoute aussi les suites longues de ce module (JS seulement, pas de
+   Godot ni d'ancien mode), sous un plafond de poids total écrit dans le même fichier ; ce qui est coupé est annoncé dans le journal de
+   « Classification », jamais en silence. Nouveau module : une entrée `{ fichiers, suites }` (suites par priorité, courtes inutiles),
+   puis `node tests/ci-modules-tests.cjs`. Fichier hors table : rien ne change. Les suites ajoutées passent par `tests_modifies`.
    Rouge seulement par délai dépassé : relance unique automatique (`relance-delai.yml`,
    `ci/relance-delai.sh`) ; une assertion rouge n'est jamais relancée.
 3. Chaque nuit (`tests.yml`, schedule `41 23 * * *` ; chaque heure jusqu'au 21/12/2026), la batterie complète (10 runners JS +

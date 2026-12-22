@@ -43,6 +43,31 @@ var _envelope_cache: Dictionary = {}
 var _envelope_order: Array[String] = []
 var recording_status := "Voix enregistrée indisponible : repli sur la voix système."
 var _voice_folder := "res://guide/assets/voice"
+## Clips supplémentaires (accueil de Gabi) : même format que le manifeste, ajoutés aux prises déjà chargées. Même contrôle
+## d'intégrité (texte exact, empreintes) ; un clip douteux est ignoré, jamais remplacé par la voix du système.
+func charger_supplement(source: String) -> int:
+	if not _audio_allowed or not FileAccess.file_exists(source): return 0
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(source))
+	if not (parsed is Dictionary and parsed.get("clips") is Array): return 0
+	var lips: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIP_TRACKS_PATH)) if FileAccess.file_exists(LIP_TRACKS_PATH) else null
+	var lip_entries: Dictionary = lips.clips if lips is Dictionary and lips.get("version") == 2 and lips.get("clips") is Dictionary else {}
+	var ajoutes := 0
+	for clip in parsed.clips:
+		if not clip is Dictionary: continue
+		var text := str(clip.get("text", "")); var filename := str(clip.get("file", ""))
+		if text.is_empty() or str(clip.get("text_sha256", "")) != text.sha256_text(): continue
+		if filename != filename.get_file() or not filename.ends_with(".wav"): continue
+		var path := source.get_base_dir().path_join(filename)
+		if not FileAccess.file_exists(path) and not ResourceLoader.exists(path): continue
+		if FileAccess.file_exists(path) and clip.has("sha256") and str(clip.sha256).to_lower() != FileAccess.get_sha256(path).to_lower(): continue
+		clips[text] = path
+		var entry: Variant = lip_entries.get(filename)
+		if entry is Dictionary and clip.has("sha256") and entry.get("sha256") == clip.sha256:
+			var frames := str(entry.get("frames", ""))
+			if frames.length() % (2 * LIP_BYTES_PER_FRAME) == 0 and frames.is_valid_hex_number(): _lip_tracks[path] = frames.hex_decode()
+		ajoutes += 1
+	return ajoutes
+
 func load_manifest(source: String = BUNDLED_MANIFEST) -> void:
 	if not _audio_allowed: return
 	stop(); clips.clear(); _voice_folder = source.get_base_dir()
