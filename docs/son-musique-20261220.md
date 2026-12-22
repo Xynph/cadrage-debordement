@@ -36,15 +36,15 @@ Pistes coupées à 120 s (fondu de 3 s) ; les plus courtes à l'origine gardent 
 | Place du village | `music/pistes/guitare-mandoline.ogg` | 60 s | 470 Ko | `piste-guitare-mandoline.mp3` | 0.0 |
 | Source | `music/pistes/harpe.ogg` | 120 s | 830 Ko | `piste-harpe.mp3` | 0.27 |
 | Piste de nuit | `music/pistes/house.ogg` | 120 s | 943 Ko | `piste-house.mp3` | 0.0 |
-| Troisième mi-temps | `music/pistes/indie-pop-rock.ogg` | 120 s | 963 Ko | `piste-indie-pop-rock-v1.mp3` | 0.0 |
+| 3e mi-temps | `music/pistes/indie-pop-rock.ogg` | 120 s | 963 Ko | `piste-indie-pop-rock-v1.mp3` | 0.0 |
 | Dernier set | `music/pistes/jazz-trio.ogg` | 120 s | 901 Ko | `piste-jazz-trio.mp3` | 0.0 |
 | Veille tardive | `music/pistes/lofi-jazz.ogg` | 120 s | 842 Ko | `piste-lofi-jazz-v1.mp3` | 0.0 |
 | Aurore | `music/pistes/new-age.ogg` | 120 s | 671 Ko | `piste-new-age.mp3` | 0.41 |
-| Dernier quart d'heure | `music/pistes/orchestral-drame.ogg` | 120 s | 866 Ko | `piste-orchestral-drame.mp3` | 0.43 |
+| Dernier quart | `music/pistes/orchestral-drame.ogg` | 120 s | 866 Ko | `piste-orchestral-drame.mp3` | 0.43 |
 | Victoire | `music/pistes/orchestral-triomphe.ogg` | 120 s | 832 Ko | `piste-orchestral-triomphe.mp3` | 0.14 |
 | Grand soir | `music/pistes/orchestre.ogg` | 120 s | 874 Ko | `piste-orchestre-v1.mp3` | 0.38 |
 | Dernier verre | `music/pistes/piano-bar.ogg` | 120 s | 883 Ko | `piste-piano-bar.mp3` | 0.0 |
-| Avant le coup d'envoi | `music/pistes/piano-cordes-drame.ogg` | 120 s | 804 Ko | `piste-piano-cordes-drame.mp3` | 0.08 |
+| Coup d'envoi | `music/pistes/piano-cordes-drame.ogg` | 120 s | 804 Ko | `piste-piano-cordes-drame.mp3` | 0.08 |
 | Une note | `music/pistes/piano-minimal.ogg` | 120 s | 780 Ko | `piste-piano-minimal.mp3` | 0.38 |
 | Seul au piano | `music/pistes/piano-solo.ogg` | 118 s | 619 Ko | `piste-piano-solo-v1.mp3` | 0.0 |
 | Les Vestiaires | `music/pistes/piano-violoncelle.ogg` | 120 s | 818 Ko | `piste-piano-violoncelle-v1.mp3` | 0.0 |

@@ -174,9 +174,6 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var note := Icone.new("note", C.IVOIRE_2)
 	note.name = "LecteurNote"
 	note.custom_minimum_size = Vector2(16 * s, 16 * s)
-	# Compact (échelle au plancher, fenêtres sous 1920 × 1080) : la largeur est comptée pour le titre, qui reste entier à 12 px réels
-	# au moins ; la note ne revient qu'avec la place (le bas du bloc ne laisse que ~137 px au titre à 1280 × 720).
-	note.visible = echelle >= 0.99
 	var titre := _titre(int(15 * s))
 	var precedent := _bouton("LecteurPrecedent", "precedent", cote, C.IVOIRE_2)
 	var lecture := _bouton("LecteurLecture", "pause", cote + 4 * s, C.ARDOISE, C.CREME)
