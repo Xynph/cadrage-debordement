@@ -363,10 +363,10 @@ static func _suite_feuille(app: Control, page: Control, gauche: float, rappels: 
 	_premier_sous_80(app, page, x, choisir)
 
 ## Premier joueur de la feuille sous 80 % : nom → fiche, pastille → candidats du poste.
-static func _premier_sous_80(app: Control, page: Control, x: float, choisir: Callable) -> void:
+static func _premier_sous_80(app: Control, page: Control, x: float, choisir: Callable, limite: float = 2248.0) -> void:
 	var y := LIGNE_2 + (HAUT_PLAQUE - 34) / 2.0
 	var bas := sous_80(app)
-	if bas.is_empty() or x + 360 > 2248: return
+	if bas.is_empty() or x + 360 > limite: return
 	var premier: Array = bas[0]
 	var nom_joueur := Kit.casse(str(premier[1].get("name", "")), true)
 	Kit.nom(app, page, Rect2(x, y + 1, Kit.largeur(nom_joueur, 18) + 4, 32), nom_joueur, str(premier[1].get("id", "")), "TacticsWarningName", Charte.IVOIRE, 18)
