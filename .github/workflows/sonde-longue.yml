@@ -1,0 +1,122 @@
+name: Sonde longue Monde
+# Mesure d'une carrière Monde sur 10 à 15 saisons (ci/sonde-longue-monde.cjs) : niveau des joueurs, effectifs, argent des
+# clubs, poids de la sauvegarde et distance à ses plafonds, mémoire, durée. Une graine par machine, en parallèle.
+# Mesure seule, jamais bloquante, jamais sur une demande de fusion ni sur un push de main.
+# Lancement : à la main (workflow_dispatch, une fois ce fichier sur main), ou push d'une branche `sonde-longue/<nom>`
+# (le code mesuré est celui de la branche ; `-s<N>` à la fin du nom règle le nombre de saisons, ex. `sonde-longue/essai-s2`).
+# Résultats : artefacts `sonde-longue-g<graine>` (relevé complet) et `sonde-longue-rapport` (tableaux), aussi dans le résumé du run.
+run-name: "Sonde longue Monde ${{ github.ref_name }}"
+on:
+  workflow_dispatch:
+    inputs:
+      graines:
+        description: 'Graines, séparées par des virgules'
+        default: '7,4242'
+      saisons:
+        description: 'Nombre de saisons par graine'
+        default: '12'
+      jeu:
+        description: 'Ajouter une carrière dans les conditions du jeu (mémoire de 2 Go, sauvegarde à chaque commande) sur la première graine'
+        type: boolean
+        default: true
+  push:
+    branches: ['sonde-longue/**']
+permissions:
+  contents: read
+concurrency:
+  group: sonde-longue-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
+    timeout-minutes: 5
+    outputs:
+      carrieres: ${{ steps.plan.outputs.carrieres }}
+      saisons: ${{ steps.plan.outputs.saisons }}
+    steps:
+      - id: plan
+        shell: bash
+        env:
+          GRAINES: ${{ inputs.graines || '7,4242' }}
+          SAISONS: ${{ inputs.saisons || '' }}
+          BRANCHE: ${{ github.ref_name }}
+          JEU: ${{ github.event_name == 'push' || inputs.jeu }}
+        run: |
+          set -euo pipefail
+          [[ "$GRAINES" =~ ^[0-9]+(,[0-9]+){0,5}$ ]] || { echo "Graines invalides : $GRAINES (1 à 6 entiers)" >&2; exit 2; }
+          if [[ -z "$SAISONS" ]]; then SAISONS=12; [[ "$BRANCHE" =~ -s([0-9]+)$ ]] && SAISONS="${BASH_REMATCH[1]}"; fi
+          [[ "$SAISONS" =~ ^[0-9]+$ ]] && (( SAISONS >= 1 && SAISONS <= 20 )) || { echo "Saisons invalides : $SAISONS (1 à 20)" >&2; exit 2; }
+          carrieres="$(sed -E 's/([0-9]+)/{"graine":\1,"conditions":"rapide"}/g' <<< "$GRAINES")"
+          [[ "$JEU" == true ]] && carrieres="$carrieres,{\"graine\":${GRAINES%%,*},\"conditions\":\"jeu\"}"
+          echo "carrieres=[$carrieres]" >> "$GITHUB_OUTPUT"; echo "saisons=$SAISONS" >> "$GITHUB_OUTPUT"
+
+  graine:
+    needs: plan
+    name: 'Graine ${{ matrix.graine }} (${{ matrix.conditions }}), ${{ needs.plan.outputs.saisons }} saisons'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
+    # Limite d'un job GitHub : 360 min. La sonde s'arrête d'elle-même avant (budget) et rend les saisons déjà jouées.
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.carrieres) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - name: Carrière Monde, graine ${{ matrix.graine }}
+        shell: bash
+        env:
+          SAISONS: ${{ needs.plan.outputs.saisons }}
+          CONDITIONS: ${{ matrix.conditions }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          nproc; free -m | sed -n 2p
+          # Conditions du jeu : la mémoire que Godot donne au moteur (native/godot/engine_bridge.gd, NODE_MEMORY_ARGS).
+          memoire="--max-old-space-size=8000"; [[ "$CONDITIONS" == jeu ]] && memoire="--max-old-space-size=2048 --max-semi-space-size=32"
+          node $memoire ci/sonde-longue-monde.cjs --graine ${{ matrix.graine }} --saisons "$SAISONS" --conditions "$CONDITIONS" \
+            --budget-minutes 335 --sortie "$RUNNER_TEMP/out/g${{ matrix.graine }}-$CONDITIONS.json" | tee "$RUNNER_TEMP/out/g${{ matrix.graine }}-$CONDITIONS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: sonde-longue-g${{ matrix.graine }}-${{ matrix.conditions }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+
+  rapport:
+    needs: graine
+    if: ${{ always() }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LINUX || '"ubuntu-24.04"') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: sonde-longue-g*
+          merge-multiple: true
+          path: ${{ runner.temp }}/resultats
+      - name: Tableaux
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob; fichiers=("$RUNNER_TEMP"/resultats/g*.json)
+          (( ${#fichiers[@]} )) || { echo "Aucun relevé à résumer." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          node ci/sonde-longue-rapport.cjs "${fichiers[@]}" > "$RUNNER_TEMP/sonde-longue.md"
+          head -c 900000 "$RUNNER_TEMP/sonde-longue.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sonde-longue-rapport
+          path: ${{ runner.temp }}/sonde-longue.md
+          if-no-files-found: ignore
+          retention-days: 30
