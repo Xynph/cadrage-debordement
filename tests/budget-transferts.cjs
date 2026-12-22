@@ -98,14 +98,14 @@ test('Rallonge (R3 bis) et report (R5) : montant demandé, décision du préside
 });
 
 test('Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code', () => {
-  // Confiance 30 : l'enveloppe × 1,5 reste sous le plafond des recettes (taux de 3 % depuis le 20/12/2026).
-  const x = { recettes: 29.6e6, division: 'elite', type: 'entreprise', confiance: 30, cash: 3.7e6, reserve: 3.78e6 };
+  // Confiance 50 : l'enveloppe × 1,5 reste sous le plafond des recettes (taux de 3 % depuis le 20/12/2026).
+  const x = { recettes: 29.6e6, division: 'elite', type: 'entreprise', confiance: 50, cash: 3.7e6, reserve: 3.78e6 };
   const avant = T.enveloppe(x), taux = R.taux.elite, ambition = R.ambition.entreprise;
   try {
     R.taux.elite = taux * 1.5;
-    assert.ok(Math.abs(T.enveloppe(x) - avant * 1.5) <= R.arrondi, 'taux × 1,5');
+    assert.equal(T.enveloppe(x), Math.round(avant * 1.5 / 10000) * 10000);
     R.taux.elite = taux; R.ambition.entreprise = ambition * 0.5;
-    assert.ok(Math.abs(T.enveloppe(x) - avant * 0.5) <= R.arrondi, 'ambition × 0,5');
+    assert.equal(T.enveloppe(x), Math.round(avant * 0.5 / 10000) * 10000);
   } finally { R.taux.elite = taux; R.ambition.entreprise = ambition; }
   assert.equal(T.enveloppe(x), avant);
 });
