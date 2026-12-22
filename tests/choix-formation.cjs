@@ -74,6 +74,11 @@ const mesures = regle => {
       const avantFidelite = prix();
       run(`CDEspoirsDynamicsV90V94.retain(S,${JSON.stringify(o.id)},${o.clubs[0].clubId},()=>true);`);
       out.prix = { fidelite: o.fee, avant: avantFidelite, apres: prix() };
+      // Moyens du club changés ensuite : le prix affiché d'un jeune fidélisé reste celui qui a été payé.
+      run('S.clubs[S.club].cash=8e6;{const b=S.clubBudget?.clubs?.[S.club];if(b)b.depart=8e6;}');
+      out.prix.paye = lire(`S.v90to94.offers.find(x=>x.id===${JSON.stringify(o.id)}).fee`);
+      out.prix.affiche = parcours().offers.find(x => x.id === o.id).fee;
+      out.prix.recalcule = lire(`CDEspoirsDynamicsV90V94.retainFee(S,S.development.academy.find(p=>p.id===${JSON.stringify(o.id)}))`);
       neuf(); run('for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);');
     }
     if (out.centre) {
@@ -130,6 +135,8 @@ assert.ok(apres.vraisChoix.seances && apres.vraisChoix.comptes, 'carrière à vr
 // Prix de l'engagement Espoir : avec la marque, deux ans pour un jeune convoité sans protection = prix historique + sa
 // fidélisation (au pas de 10 € de la grille, sous le plafond) ; un an inchangé ; une fois fidélisé, retour au prix historique.
 assert.deepEqual(avant.prix.avant, avant.prix.apres, 'ancienne carrière : prix du contrat Espoir inchangés par la fidélisation');
+assert.equal(apres.prix.affiche, apres.prix.paye, 'jeune fidélisé : prix payé affiché');
+assert.notEqual(apres.prix.recalcule, apres.prix.paye, 'le contrôle du prix payé voit bien un changement de moyens');
 assert.deepEqual(apres.prix.apres, avant.prix.apres, 'jeune fidélisé : contrat Espoir au prix historique');
 assert.equal(apres.prix.avant[0], apres.prix.apres[0], 'contrat d’un an : prix inchangé');
 for (const an of [1, 2]) {
