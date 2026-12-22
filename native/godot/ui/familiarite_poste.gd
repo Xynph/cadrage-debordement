@@ -39,6 +39,11 @@ static func _numeros(joueur: Dictionary, cle: String) -> Array[int]:
 		if (v is int or v is float) and int(v) >= 1 and int(v) <= 15 and not int(v) in sortie: sortie.append(int(v))
 	return sortie
 
+## Maillot du poste principal (1-15) ; 0 si inconnu.
+static func principal(joueur: Dictionary) -> int:
+	var principaux := _numeros(joueur, "primaryPositions")
+	return principaux[0] if not principaux.is_empty() else 0
+
 ## Niveau de familiarité (0 Inadapté … 4 Naturel) au maillot `numero` ; -1 si le poste du joueur est inconnu.
 static func niveau(joueur: Dictionary, numero: int) -> int:
 	if numero < 1 or numero > 15: return -1
