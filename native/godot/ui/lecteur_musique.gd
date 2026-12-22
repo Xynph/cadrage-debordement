@@ -123,8 +123,11 @@ static func ajuster_titre(titre: Label) -> void:
 	var base: int = int(titre.get_meta("corps_base", titre.get_theme_font_size("font_size")))
 	titre.set_meta("corps_base", base)
 	var police: Font = titre.get_theme_font("font")
-	var corps := base
-	while corps > CORPS_TITRE_MIN and police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > titre.size.x - 1.0: corps -= 1
+	# Plancher en pixels RÉELS : la coque réduit parfois le gabarit de quelques pour cent (0,977 à 1280 × 720), son plancher
+	# (shell_outils._coque_floor) monte alors à 13 pour que le texte rendu reste à 12 px au moins.
+	var plancher := maxi(CORPS_TITRE_MIN, int(load("res://ui/immersive08/shell_outils.gd")._coque_floor))
+	var corps := maxi(base, plancher)
+	while corps > plancher and police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > titre.size.x - 1.0: corps -= 1
 	if corps != titre.get_theme_font_size("font_size"): titre.add_theme_font_size_override("font_size", corps)
 
 ## Le bloc vivant : suit la piste, la pause et le volume ; se détache des signaux en quittant l'arbre (le rail est reconstruit à chaque rendu).
@@ -169,7 +172,11 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	panneau.add_theme_stylebox_override("panel", C.ombrer(fond, 12.0))
 	var cote := 30.0 * s
 	var note := Icone.new("note", C.IVOIRE_2)
+	note.name = "LecteurNote"
 	note.custom_minimum_size = Vector2(16 * s, 16 * s)
+	# Compact (échelle au plancher, fenêtres sous 1920 × 1080) : la largeur est comptée pour le titre, qui reste entier à 12 px réels
+	# au moins ; la note ne revient qu'avec la place (le bas du bloc ne laisse que ~137 px au titre à 1280 × 720).
+	note.visible = echelle >= 0.99
 	var titre := _titre(int(15 * s))
 	var precedent := _bouton("LecteurPrecedent", "precedent", cote, C.IVOIRE_2)
 	var lecture := _bouton("LecteurLecture", "pause", cote + 4 * s, C.ARDOISE, C.CREME)

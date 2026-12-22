@@ -415,6 +415,26 @@ func gold_once() -> void:
 				if color.a > .5 and (color.is_equal_approx(Charte.OR) or color.is_equal_approx(Charte.OR_VIF)): found.append(str(node.name))
 	check(found == ["ContinuePlate"], "Un seul aplat or dans la coque : Continuer (%s)" % ", ".join(found))
 
+## La piste jouée au démarrage est tirée au hasard : le contrôle joue toujours le titre le PLUS LARGE de la liste (pire cas du
+## lecteur de musique), pour que le plancher de 12 px réels soit vérifié à chaque passage et pas selon le hasard.
+func jouer_titre_le_plus_large() -> void:
+	var lecteur := named("LecteurMusique") as Control
+	if lecteur == null: return
+	var titre := lecteur.find_child("LecteurTitre", true, false) as Label
+	var deck: Node = app.soundscape.music()
+	var police: Font = titre.get_theme_font("font")
+	var corps: int = int(titre.get_meta("corps_base", titre.get_theme_font_size("font_size")))
+	var pire := ""
+	var large := -1.0
+	for piste: Dictionary in deck.tracks():
+		var l := police.get_string_size(str(piste.title), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+		if l > large:
+			large = l
+			pire = str(piste.id)
+	deck._current = pire
+	deck.state_changed.emit()
+	await settle()
+
 ## Rectangle réel à l'écran (position globale, taille mise à l'échelle du gabarit).
 func reel(c: Control) -> Rect2:
 	return Rect2(c.get_global_position(), c.size * c.get_global_transform().get_scale())
@@ -423,6 +443,7 @@ func layout(size: Vector2i) -> void:
 	root.size = size
 	app._render(false)
 	await settle()
+	await jouer_titre_le_plus_large()
 	var label := "%dx%d" % [size.x, size.y]
 	var topbar := named("ImmersiveTopbar") as Control
 	var rail_node := named("ImmersiveSidebar") as Control
