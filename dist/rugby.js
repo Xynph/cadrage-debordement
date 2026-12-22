@@ -100,20 +100,22 @@ function bancRules(l){return l?.bancVersion===BANC_VERSION}
 // marque `attributionMatch`, ou avant le lot : ni version ni champ, attribution d'avant. Aucun tirage ajouté.
 const ATTRIBUTION_VERSION=1;
 function attributionRules(l){return l?.attributionVersion===ATTRIBUTION_VERSION}
-// Fautif d'une pénalité quand aucun carton ne le désigne : le porteur qui vient d'être pris (ballon non libéré,
-// scellement), sinon un joueur des postes concernés, pondéré par poste et indiscipline sur une empreinte du match.
-const FAUTES_POSTE=[1.6,1.2,1.6,1.3,1.3,1.5,1.5,1.2,.7,.5,.4,.7,.7,.4,.4];
+// Fautif d'une pénalité quand aucun carton ne le désigne : la règle que la note appliquait déjà (match-notes.cjs, notes
+// étalonnées dessus), sans tirage. Mêlée : la première ligne à tour de rôle ; maul : les avants du lancer ; ballon non
+// libéré ou scellement : le dernier porteur ; sinon le défenseur le mieux placé à la largeur du ballon.
+const COULOIR_FAUTE=[33,35,37,30,40,24,46,35,35,28,6,20,50,64,35];
 function penaltyOffender(l,foul,incident){
- const actifs=activePlayers(l,foul),sh=l.sheets[foul];
+ const actifs=new Set(activePlayers(l,foul).map(p=>p.id)),on=l.sheets[foul].on.slice(0,15).map(id=>actifs.has(id)?id:null),rang=l.events.length;
+ const parmi=postes=>{const ids=postes.map(n=>on[n]).filter(id=>id!=null);return ids.length?ids[rang%ids.length]:null};
+ if(incident==='scrum'){const id=parmi([0,1,2]);if(id)return id}
+ if(incident==='maul'){const id=parmi([1,3,4,5,6,7]);if(id)return id}
  if(incident==='not-release'||incident==='sealing'){
-  for(let i=l.events.length-1;i>=0&&l.events[i].min>=l.minute-1;i--){const s=l.events[i].scene;if(s?.kind==='carry'&&s.team===foul&&actifs.some(p=>p.id===s.actor))return s.actor}
+  for(let i=l.events.length-1;i>=0;i--){const s=l.events[i].scene;if(s?.kind==='carry'&&s.team===foul){if(actifs.has(s.actor))return s.actor;break}}
  }
- const postes=incident==='scrum'?[0,1,2]:incident==='maul'?[1,3,4,5,6,7]:null;
- const liste=sh.on.map((id,slot)=>({p:actifs.find(p=>p.id===id),slot})).filter(x=>x.p&&x.slot<15&&(!postes||postes.includes(x.slot)));
- const poids=liste.map(x=>FAUTES_POSTE[x.slot]*Math.max(.1,1.5-skill(x.p,'discipline')/110)),total=poids.reduce((a,b)=>a+b,0);
- let h=0x811c9dc5;for(const c of `${l.pair}|${l.minute}|${foul}|${l.stats[foul].penalties}|${l.events.length}`){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}
- let cible=h/4294967296*total;for(let i=0;i<liste.length;i++){cible-=poids[i];if(cible<=0)return liste[i].p.id}
- return actifs[0]?.id??null;
+ const y=l.events.at(-1)?.scene?.to?.y,cible=Number.isFinite(y)?y:35;
+ let choisi=null,meilleur=Infinity;
+ on.forEach((id,poste)=>{if(id==null)return;const avant=poste<8,ecart=Math.abs(COULOIR_FAUTE[poste]-cible)+(avant?0:18)+(poste===5||poste===6?-2:0)+(avant?((poste*7+rang)%6)*1.5:0);if(ecart<meilleur){meilleur=ecart;choisi=id}});
+ return choisi;
 }
 function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
