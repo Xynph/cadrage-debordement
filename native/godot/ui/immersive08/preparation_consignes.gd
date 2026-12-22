@@ -14,6 +14,7 @@ const MatchContext = preload("res://ui/preparation_match_context.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Link = preload("res://ui/entity_link.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Match = preload("res://ui/immersive08/consignes_brassard.gd")
 const Forces = preload("res://ui/immersive08/adversaire_forces.gd")
 
 ## Effets tirés de la description de chaque intention : [mot, sens (haut/bas/egal), couleur].
@@ -258,6 +259,10 @@ static func consignes(page) -> void:
 	var manque: float = maxf(0.0, 83.0 - page.supplement) if page._qui_mene_visible() else 0.0
 	var serre := minf(manque, 27.0)
 	var rogne := manque - serre
+	var consignes_match: bool = not Match.vue(page.app.model).is_empty()
+	if consignes_match and bool(page.state.get("match", false)):
+		Match.consignes(page, section, 966.0 - manque)
+		return
 	for i in 2:
 		var pair: Array = [["attack", "attacks", "Avec le ballon", "Attack", "ball"], ["defense", "defenses", "Sans le ballon", "Defense", "shield"]][i]
 		var card := D.panel(section, Rect2(i * 1132, 0, 1116, 853 - rogne), pair[2], pair[4], "", "Preparation" + str(pair[3]))
@@ -308,6 +313,7 @@ static func consignes(page) -> void:
 	var foot := D.panel(section, Rect2(0, 871 - rogne, 2248, 95 - serre), "", "", "", "PreparationPlaybookNote")
 	D.text(foot, 23, 58 - serre / 2.0, "Consignes par zone", 30, C.IVORY, 700, 600)
 	R.rond(foot, 23 + R.largeur("Consignes par zone", 30) + 18, 47 - serre / 2.0, "Les consignes locales et les phases arrêtées se règlent dans le carnet de jeu.", "i", "PreparationZonesInfo")
+	if consignes_match: page._bouton(foot, Rect2(1132, 20 - serre / 2.0, 340, 55), "Consignes de match", func(): page.montrer_consignes_match(true), "ivoire", "arrow", "PreparationConsignesMatch")
 	page._bouton(foot, Rect2(1702, 20 - serre / 2.0, 523, 55), "Consignes par zone et phases arrêtées", func(): page.app._navigate("Plan de jeu"), "lien", "arrow", "PreparationOpenZones")
 
 ## Liste à lignes (Léo, 29/11/2026 : « pas de tuiles », référence Effectif) : une ligne par intention — rond du côté

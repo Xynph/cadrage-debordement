@@ -14,6 +14,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const Brassard = preload("res://ui/immersive08/consignes_brassard.gd")
 const SousPages = preload("res://ui/immersive08/tactics_sous_pages.gd")
 const Roles = preload("res://ui/immersive08/tactics_roles.gd")
 const Impact = preload("res://ui/immersive08/tactics_impact.gd")
@@ -59,7 +60,7 @@ static func _actions(app: Control, page: Control, rappels: Dictionary) -> float:
 	valider.tooltip_text = "Valider la feuille et passer à la préparation · Ctrl+Entrée" if not valider.disabled else "Feuille à compléter"
 	droite -= valider.size.x / C.density + 16
 	if not Roles.view(app.model).is_empty():
-		var roles := bouton(page, droite, "Tireurs et lanceur", "target", func(): SousPages.ouvrir(app, "roles"), "LineupRoles")
+		var roles := bouton(page, droite, "Capitaine et tireurs" if not Brassard.vue(app.model).is_empty() else "Tireurs et lanceur", "target", func(): SousPages.ouvrir(app, "roles"), "LineupRoles")
 		roles.tooltip_text = "Buteur, buteur de secours, lanceur en touche, jeu au pied d’occupation"
 		droite -= roles.size.x / C.density + 12
 	var auto := bouton(page, droite, "Proposition du staff", "people", func(): app._command("auto_lineup"), "LineupAutomatic")

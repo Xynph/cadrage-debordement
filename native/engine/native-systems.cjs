@@ -275,4 +275,7 @@ domains.listeSuivi=require('./liste-suivi.cjs');
 // Défis de période du conseil (4 à 6 semaines, cochés seuls) ; inactif sans S.defisConseil, posé à la création par la marque
 // de journal `defisConseil` (native/engine/defis-conseil.cjs).
 domains.defisConseil=require('./defis-conseil.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};
+// Consignes de match gardées d'une rencontre à l'autre, capitaine et vice-capitaine ; inactif sans S.consignesCapitaine, posé à
+// la création par la marque de journal `consignesCapitaine` (native/engine/consignes-capitaine.cjs).
+domains.consignesCapitaine=require('./consignes-capitaine.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands,...domains.consignesCapitaine.commands]),bootstrap};

@@ -100,17 +100,19 @@ function empreinte(jeu, sans = false) {
   // passée, posée à chaque clôture de semaine) est la seule clé ajoutée ; exclue de l'empreinte, contrôlée plus bas.
   // `sans` : même état sans la marque ni les appearanceId (seules clés ajoutées par les visages), pour prouver qu'ils sont la seule différence.
   return hash(jeu.bridge.vm.run(`JSON.stringify(S, (key, value) =>
-    key === 'interclubWorld' || key === 'memoireJoueurs' || key === 'memeSemaine'${sans ? " || key === 'visagesClub' || key === 'appearanceId' || key === 'defisConseil'" : ''} ? undefined : value)`));
+    key === 'interclubWorld' || key === 'memoireJoueurs' || key === 'memeSemaine'${sans ? " || key === 'visagesClub' || key === 'appearanceId' || key === 'defisConseil' || key === 'consignesCapitaine'" : ''} ? undefined : value)`));
 }
 
 // Deux carrières de départ : créée comme avant les noms par nationalité (CD_NOMS_NATIONALITE=0, sans repère), puis
 // comme aujourd'hui (repère nomsNationaliteVersion). Le moteur lit la variable à la création du pont.
 function rejouer(sansRepere, visages = true) {
   // Défis du conseil (defis-conseil.cjs, 19/12/2026) : même règle que les visages ; une carrière d'avant n'a ni marque ni état.
-  const avant = process.env.CD_NOMS_NATIONALITE, avantVisages = process.env.CD_VISAGES_CLUB, avantDefis = process.env.CD_DEFIS_CONSEIL;
+  const avant = process.env.CD_NOMS_NATIONALITE, avantVisages = process.env.CD_VISAGES_CLUB, avantDefis = process.env.CD_DEFIS_CONSEIL, avantBrassard = process.env.CD_CONSIGNES_CAPITAINE;
   if (sansRepere) process.env.CD_NOMS_NATIONALITE = '0'; else delete process.env.CD_NOMS_NATIONALITE;
   if (visages) delete process.env.CD_VISAGES_CLUB; else process.env.CD_VISAGES_CLUB = '0';
   if (visages) delete process.env.CD_DEFIS_CONSEIL; else process.env.CD_DEFIS_CONSEIL = '0';
+  // Consignes gardées et brassard (consignes-capitaine.cjs, 22/12/2026) : même règle.
+  if (visages) delete process.env.CD_CONSIGNES_CAPITAINE; else process.env.CD_CONSIGNES_CAPITAINE = '0';
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rejeu-barrage-japon-'));
   try {
     const producteur = ouvrirProfil(racine);
@@ -136,6 +138,7 @@ function rejouer(sansRepere, visages = true) {
       assert.equal(reprise.bridge.vm.run('S.memeSemaine?.v'), 1, 'historique de la semaine posé');
       assert.equal(reprise.bridge.vm.run('S.visagesClub'), visages ? 1 : undefined, 'marque des visages sans doublon');
       assert.equal(reprise.bridge.vm.run('S.defisConseil?.version'), visages ? 1 : undefined, 'défis du conseil');
+      assert.equal(reprise.bridge.vm.run('S.consignesCapitaine?.version'), visages ? 1 : undefined, 'consignes gardées et brassard');
       return { plein: empreinte(reprise), sans: empreinte(reprise, true) };
     } finally { reprise.fermer(); }
   } finally {
@@ -143,6 +146,7 @@ function rejouer(sansRepere, visages = true) {
     if (avant === undefined) delete process.env.CD_NOMS_NATIONALITE; else process.env.CD_NOMS_NATIONALITE = avant;
     if (avantVisages === undefined) delete process.env.CD_VISAGES_CLUB; else process.env.CD_VISAGES_CLUB = avantVisages;
     if (avantDefis === undefined) delete process.env.CD_DEFIS_CONSEIL; else process.env.CD_DEFIS_CONSEIL = avantDefis;
+    if (avantBrassard === undefined) delete process.env.CD_CONSIGNES_CAPITAINE; else process.env.CD_CONSIGNES_CAPITAINE = avantBrassard;
   }
 }
 
@@ -172,7 +176,8 @@ const neufSansRepere = rejouer(true);
 assert.equal(neufSansRepere.sans, avantSansRepere.sans);
 // Défis du conseil (19/12/2026) : la carrière neuve porte aussi S.defisConseil (seule clé ajoutée : l'empreinte `sans`, qui l'exclut,
 // reste celle d'avant). Empreinte précédente : 902bf078….
-assert.equal(neufSansRepere.plein, '5cf7e8889aa0648480259c14d83ad4582513a155422d5c2640c042fb0d0b3f70');
+// Consignes gardées et brassard (22/12/2026) : seule clé ajoutée S.consignesCapitaine, même règle (`sans` inchangée). Empreinte précédente : 5cf7e888….
+assert.equal(neufSansRepere.plein, 'a93c1737717844a86e97fe8192d644e736de6b027f75661be4c1f616eeb9280e');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent (actualités, courrier, registre des
 // comptes, transferts, bureau des contrats), generation.nation et nameSalt du staff et le repère, plus les noms de la base
