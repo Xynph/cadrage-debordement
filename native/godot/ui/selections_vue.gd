@@ -365,8 +365,10 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 	var offres := 0
 	for job: Variant in postes:
 		if job is Dictionary and (str(job.get("status", "")) == "offre" or job.get("offerReceived", false) == true): offres += 1
+	# Liste annoncée avant le rassemblement : le chiffre est celui de la liste, pas « 0 · Groupe au complet ».
+	var annonces: int = Array(load("res://ui/selections_echange.gd").annonce(international).get("playerIds", [])).size()
 	var cartes := [
-		["JOUEURS CONVOQUÉS", G.n(appeles), Charte.REPOS, "" if appeles > 0 else "Groupe au complet", "people", "InternationalFigureCalled", "availability"],
+		["JOUEURS CONVOQUÉS", G.n(annonces if annonces > 0 else appeles), Charte.REPOS, "Ma liste" if annonces > 0 else "" if appeles > 0 else "Groupe au complet", "people", "InternationalFigureCalled", "availability"],
 		["PROCHAINE FENÊTRE", valeur_fenetre, Charte.INTENSIF, delai, "hourglass", "InternationalFigureReturn", "availability"],
 		["COMPÉTITIONS SUIVIES", G.n(international.get("editions", []).size()), Charte.MORAL, "", "trophy", "InternationalFigureEditions", "editions"],
 		["POSTES DE SÉLECTIONNEUR", G.n(postes.size()), Charte.CONFIANCE, "%d %s" % [offres, "offre reçue" if offres == 1 else "offres reçues"] if offres > 0 else "", "mail", "InternationalFigureJobs", "offers"],

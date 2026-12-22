@@ -146,6 +146,8 @@ func liste_annoncee() -> bool:
 	var liste: Dictionary = Echange.annonce(app.model.international)
 	verifier(Array(liste.get("playerIds", [])).size() == 30 and convoques().is_empty(), "Liste de 30 joueurs, rassemblement pas commencé")
 	if liste.is_empty(): return false
+	# La fenêtre de l'avance du temps est fermée avant de regarder l'écran.
+	if is_instance_valid(app.continue_progress): app.continue_progress.dismiss()
 	app.management_ui.international_section = "callups"
 	app._navigate("Sélections")
 	for i in 8: await process_frame
@@ -155,6 +157,8 @@ func liste_annoncee() -> bool:
 		for i in 8: await process_frame
 		var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size)
 		var bouton := noeud("NationalAnnounceGroup") as Button
+		var chiffre := noeud("InternationalFigureCalled")
+		verifier(chiffre != null and not chiffre.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == "30").is_empty(), "%s : la carte « Joueurs convoqués » porte la liste de 30" % str(taille))
 		dans(bouton, ecran, "%s : bouton de la liste à l'écran" % str(taille))
 		if bouton == null: return false
 		await capturer("annonce-accueil")
