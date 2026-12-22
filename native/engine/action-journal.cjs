@@ -149,6 +149,7 @@
 // ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
 // "annonceListe":true (seulement sur la ligne new_career) : le sélectionneur annonce sa liste dix jours avant le rassemblement
 // (S.national.annonce, international-career.cjs, 22/12/2026) ; sans ce champ, la liste sort le premier jour, comme avant.
+// Avec ce champ, un sélectionneur sans club ne reçoit plus ni dilemme ni imprévu du club de fond.
 // "directSelectionSeul":true (seulement sur la ligne new_career) : le sélectionneur sans club dirige ses matchs en direct
 // (S.national.directSeul, international-native.cjs, 22/12/2026) ; sans ce champ, ils sont simulés, comme avant.
 // Journal léger : `vRegion`, `vedettes`, `berceaux`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).

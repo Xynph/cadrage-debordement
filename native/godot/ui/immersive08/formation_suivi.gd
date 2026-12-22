@@ -429,6 +429,7 @@ func _ligne(p: Dictionary, rang: int, y: float) -> void:
 	var ligne := _calque(liste, Rect2(18, y, LARGEUR - 36, PAS_LIGNE))
 	ligne.name = "YouthRow_" + id.validate_node_name()
 	ligne.set_meta("player_id", id)
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 	var fond := _bouton(ligne, Rect2(0, 1, LARGEUR - 36, PAS_LIGNE - 2), "YouthRowArea", _basculer.bind(id), Color(Charte.OR, 0.08) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 6.0, Color(1, 1, 1, 0.05))
 	fond.focus_mode = Control.FOCUS_NONE
 	if choisi: D.rect(ligne, Rect2(0, 1, 5, PAS_LIGNE - 2), Charte.OR, 2)

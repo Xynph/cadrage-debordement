@@ -14,7 +14,10 @@ const prelude=()=>`const CDDilemmes=(()=>{const module={exports:{}};const requir
 function factory(){
  const check=(ok,msg)=>{if(!ok)throw Error('Dilemmes : '+msg+'.');};
  const etat=()=>typeof S==='undefined'?null:S;
- const actif=s=>CDDilemmes.actif(s);
+ // Sélectionneur sans club (22/12/2026, carrières qui annoncent leur liste : `S.national.annonce` présent) : rien du club de
+ // fond ne lui est soumis. Carrières d'avant : inchangées.
+ const sansClub=s=>s?.national?.role?.club===false&&s.national.annonce!==undefined;
+ const actif=s=>CDDilemmes.actif(s)&&!sansClub(s);
  const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&s.worldMode?.day!==undefined;
  const aujourdhui=s=>CDWorldCareer.calendarToday(s);
  const borne=(x,a,b)=>Math.max(a,Math.min(b,x));

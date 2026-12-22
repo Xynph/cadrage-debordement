@@ -107,6 +107,7 @@
         "tests/selection-direct-seul.cjs",
         "tests/selection-direct-seul-ete.cjs",
         "tests/selections-candidature.cjs",
+        "tests/selectionneur-seul-sans-dilemme.cjs",
         "tests/selections-annonce-rejeu.cjs",
         "tests/selections-annonce.cjs",
         "tests/selections-groupe.cjs",
