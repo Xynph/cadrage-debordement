@@ -446,6 +446,7 @@ static func _liste(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		var ligne := _zone_nue(panel, Rect2(12, y + 1, largeur - 24, pas - 2), "FinanceClubRow%d" % i, G.club_name(club))
 		ligne.set_meta("club_id", id)
 		ligne.tooltip_text = ""
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 		var fond := Panel.new()
 		fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -172,7 +172,7 @@ static func construire(_app: Control, page: Control, joueurs: Array, centre: Vec
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		bouton.accessibility_name = str(AXES[i][0])
-		Kit.styler_ligne(bouton, Color.TRANSPARENT)
+		Kit.styler_ligne(bouton, Color.TRANSPARENT, false, Charte.PANNEAU_3, false)
 		page.add_child(bouton)
 		var largeur := 210.0 if absf(d.x) <= .3 else largeur_axe
 		var x := ancre.x - largeur / 2.0

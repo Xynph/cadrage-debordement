@@ -106,7 +106,7 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 	ligne.set_meta("statut", str(a.get("statut", "")))
 	ligne.set_meta("etape", int(a.get("etape", 1)))
 	ligne.accessibility_name = "%s · %s" % [str(a.get("nom", "")), resume(a)]
-	Kit.styler_ligne(ligne, Color(Charte.IVOIRE, .03) if rang % 2 == 1 else Color.TRANSPARENT)
+	Kit.styler_ligne(ligne, Color.TRANSPARENT)
 	cadre.add_child(ligne)
 	D.place(ligne, Rect2(24, y, T.LARGEUR - 48, LIGNE - 4))
 	ligne.pressed.connect(func(): T.ouvrir_affaire(app, a, {"kind": "affaires"}))
