@@ -551,7 +551,8 @@ static func _ligne(app: Control, panneau: Control, rect: Rect2, i: int, ligne: D
 	var slot := int(ligne.get("slot", -1))
 	var banc := int(ligne.get("banc", -1))
 	var couleur := Fin.couleur(i)
-	var zone := _zone(panneau, rect, "FinisseursLigne%d_%02d" % [i, slot + 1], Charte.PANNEAU_2 if rang % 2 == 0 else Charte.PANNEAU_2.lerp(Charte.PANNEAU, .4), Charte.RAYON_PETIT, Charte.PANNEAU_3)
+	var zone := _zone(panneau, rect, "FinisseursLigne%d_%02d" % [i, slot + 1], Color.TRANSPARENT, Charte.RAYON_PETIT, Charte.PANNEAU_3)
+	load("res://ui/survol_ligne.gd").rayer_ligne(zone, rang)
 	var cible := {"type": "ligne", "slot": slot}
 	_brancher(app, zone, banc, cible)
 	var entre := Selection.occupant(app.model, 15 + banc)

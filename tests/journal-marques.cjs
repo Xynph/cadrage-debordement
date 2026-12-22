@@ -51,6 +51,8 @@ const ANCIEN = [
   ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
+  ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
+  ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
   ["nativeAncienJaugeConseil", "replay.jaugeConseil!==true"],
   ["nativeAncienSurcoutTitulaire", "replay.surcoutTitulaire!==true"],
   ["nativeAncienPrimeLibreValeur", "replay.primeLibreValeur!==true"],

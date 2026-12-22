@@ -419,8 +419,9 @@ static func _colonne_essais(fond: Control, ctx: Dictionary, c3: float, w3: float
 		var n := 0
 		for essai: Variant in ctx.essais:
 			if not essai is Dictionary or _n(essai.get("side")) != camp: continue
-			var ligne := D.rect(fond, Rect2(c3, ye, w3, _hl()), Charte.PANNEAU_2 if n % 2 == 0 else Color.TRANSPARENT, 6)
+			var ligne := D.rect(fond, Rect2(c3, ye, w3, _hl()), Color.TRANSPARENT, 6)
 			ligne.name = "CompteRenduEssai%d_%d" % [camp, n]
+			load("res://ui/survol_ligne.gd").rayer_ligne(ligne, n)
 			_survol(ligne)
 			D.text(ligne, 10, _hl() * .69, "%d'" % _n(essai.get("minute")), 19, _couleur_camp(ctx, camp), 800, 46)
 			var nom := str(essai.get("name")) if essai.get("name") != null else "—"

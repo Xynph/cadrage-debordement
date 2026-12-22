@@ -13,6 +13,8 @@ test('Le Bilan projette la note de reprise avec la préparation au pied du club'
     const fichier = path.join(__dirname, 'fixtures', 'monde-fin-saison-e1a6d6e49.json.gz');
     const importe = jeu.call('import', { text: gunzipSync(fs.readFileSync(fichier)).toString('utf8') });
     assert.equal(importe.meta.phase, 'ended');
+    // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le Bilan et la reprise, pas sur la courbe.
+    jeu.bridge.vm.run('globalThis.nativeAncienCourbeAge = true;');
     const vm = jeu.bridge.vm;
     assert.equal(vm.run('CDWorldEditions.forState(S).mode'), 'world-champ');
     const joueurId = 'world:champ:878faa2dc3aa9b206da8';

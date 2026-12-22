@@ -45,6 +45,8 @@ func scenario() -> void:
 	await capture("xv")
 	await click_id("MarketTabPlan")
 	await click_id("PlanPoste_8")
+	var titre_poste := node("PlanEffectifPoste") as Label
+	check(titre_poste != null and titre_poste.text == "TROISIÈME LIGNE CENTRE", "Titre de la liste : le nom du poste, pas le numéro (%s)" % (titre_poste.text if titre_poste != null else "<absent>"))
 	await capture("plan")
 	for n in range(1, 16):
 		var nom := node("PlanNomPoste_%d" % n)

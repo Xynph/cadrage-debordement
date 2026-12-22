@@ -347,6 +347,7 @@ static func _rangee(lignes: VBoxContainer, h: float) -> Control:
 	rangee.custom_minimum_size = Vector2(0, C.px(h))
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
 	lignes.add_child(rangee)
+	load("res://ui/survol_ligne.gd").rayer_ligne(rangee, -1)
 	return rangee
 
 static func _liste(app: Control, p: Panel, taille: Vector2, liste: Array) -> void:

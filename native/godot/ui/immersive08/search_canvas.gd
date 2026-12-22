@@ -268,6 +268,7 @@ static func _ligne(app: Control, panneau: Control, zone: Rect2, contexte: Dictio
 	bouton.pressed.connect(func(): app.navigation_controller.open_search_result(entry))
 	panneau.add_child(bouton)
 	D.place(bouton, zone)
+	load("res://ui/survol_ligne.gd").rayer_ligne(bouton, indice)
 	match str(famille[0]):
 		"Joueurs": _joueur(app, bouton, zone.size, contexte, entry)
 		"Clubs": _club(app, bouton, zone.size, contexte, entry)

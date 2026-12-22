@@ -5,6 +5,7 @@ extends RefCounted
 ## (+5 / +10 / +15 %, accueil estimé par le staff, un clic = la demande part), Refuser. Après l'action : « Il relève à X »,
 ## « Il se retire », « Vente conclue » avec les ▲/▼ réels. Mêmes données et mêmes commandes (`sale_answer`) que l'ancienne fenêtre
 ## « Offres reçues » (player_sales_view.gd). Maquette opt-1 écran 5.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -222,7 +223,7 @@ static func _budget(app: Control, fond: Control, y: float, offre: Dictionary, a:
 		T.texte(fond, 680, y + 41, "Disponible", Charte.IVOIRE_2, 19, 130)
 		if ancien != null: T.chiffre_barre(fond, 840, y + 48, T.argent(ancien), 28).name = "Transfert_vente_budget_avant"
 		T.chiffre(fond, 1070, y + 50, T.argent(nouveau), Charte.IVOIRE, 34, 240).name = "Transfert_vente_budget_apres"
-	if etat in ["recue", "relevee"]: T.pastille(fond, 1330, y + 16, "Caisse +" + T.argent(fee), Pieces.VERT, "money", "Transfert_vente_caisse")
+	if etat in ["recue", "relevee"]: T.pastille(fond, 1330, y + 16, LF.libelle("tresorerie") + " +" + T.argent(fee), Pieces.VERT, "money", "Transfert_vente_caisse")
 
 static func _effectif(app: Control, fond: Control, y: float, etat: String, joueur: Dictionary, player_id: String, avant: Dictionary) -> void:
 	var taille: int = (app.model.get("squad", []) as Array).size()
