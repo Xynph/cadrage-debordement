@@ -10,6 +10,7 @@ const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 const Frise = preload("res://ui/immersive08/fiche_frise.gd")
+const Berceau = preload("res://ui/immersive08/berceau.gd")
 
 ## Index de l'onglet dans `immersive_player_tab` (après Développement, avant Repères).
 const ONGLET := 7
@@ -23,7 +24,7 @@ const MOMENTS := {1: "Première convocation", 2: "Première titularisation", 3: 
 ## Bas de la page (marge comprise) : la fiche ne défile pas plus loin que les tuiles.
 static func hauteur(top: float, app: Control = null, player: Dictionary = {}) -> float:
 	var frise := Frise.hauteur(app, player) if app != null else 0.0
-	return top + HAUT_RAIL + ECART + HAUT_TUILE + (ECART + frise if frise > 0.0 else 0.0) + 50.0
+	return top + HAUT_RAIL + ECART + HAUT_TUILE + (ECART + frise if frise > 0.0 else 0.0) + Berceau.hauteur(player) + 50.0
 
 static func releve(app: Control) -> Dictionary:
 	var v: Variant = app.model.get("clubLife", {}).get("memoireJoueurs", {})
@@ -71,22 +72,34 @@ static func construire(page: Control, app: Control, player: Dictionary, top: flo
 	semaines = maxi(semaines, semaine_courante + 1) if saison == courante else semaines
 	var venue := arrivee(app, id)
 	var badge := "Arrivée · S%d" % (int(venue.semaine) + 1) if not venue.is_empty() and int(venue.saison) == saison else ""
+	# Origines d'un jeune né dans la carrière (ui/immersive08/berceau.gd) : tableau en tête (style 3).
+	if Berceau.style == "3" and Berceau.hauteur(player) > 0.0:
+		Berceau.bloc(page, app, player, Rect2(0, top, LARGEUR, Berceau.HAUT_TABLEAU))
+		top += Berceau.hauteur(player)
 	var rail := D.panel(page, Rect2(0, top, LARGEUR, HAUT_RAIL), "Saison " + G.season_label(saison), "calendar", badge, "PlayerParcoursRail")
 	_rail(rail, liste, saison, courante, semaine_courante, semaines)
 	var y := top + HAUT_RAIL + ECART
-	var largeur := (LARGEUR - 2.0 * ECART) / 3.0
+	# Carte Origines à gauche des tuiles (style 1).
+	var decalage := Berceau.largeur_tuiles(player)
+	if decalage > 0.0: Berceau.bloc(page, app, player, Rect2(0, y, Berceau.LARGEUR_CARTE, HAUT_TUILE))
+	var largeur := (LARGEUR - decalage - 2.0 * ECART) / 3.0
 	var totaux := _totaux(app, id, saison, courante, not liste.is_empty())
 	var tuiles: Array = [["Matchs", "PlayerParcoursMatchs", str(totaux.matchs) if totaux.has("matchs") else "—"], ["Essais", "PlayerParcoursEssais", str(totaux.essais) if totaux.has("essais") else "—"],
 		["Minutes", "PlayerParcoursMinutes", G.n(totaux.minutes) if totaux.has("minutes") else "—"]]
 	for i in tuiles.size():
-		var carte := _carte(page, Rect2(i * (largeur + ECART), y, largeur, HAUT_TUILE), str(tuiles[i][1]))
+		var carte := _carte(page, Rect2(decalage + i * (largeur + ECART), y, largeur, HAUT_TUILE), str(tuiles[i][1]))
 		_label(carte, 32, 66, str(tuiles[i][0]).to_upper(), 26, Charte.IVOIRE_2, 600, largeur - 64)
 		_label(carte, 32, 236, str(tuiles[i][2]), 150, Charte.IVOIRE, 600, largeur - 64).name = "Valeur"
 	# Carrière au club : la frise datée des saisons, sous les tuiles (rien si le joueur n'a aucun fait).
-	Frise.construire(page, app, player, y + HAUT_TUILE + ECART)
+	var bas := y + HAUT_TUILE + ECART
+	# Bande Origines entre les tuiles et la frise (style 2).
+	if Berceau.style == "2" and Berceau.hauteur(player) > 0.0:
+		Berceau.bloc(page, app, player, Rect2(0, bas, LARGEUR, Berceau.HAUT_BANDE))
+		bas += Berceau.hauteur(player)
+	Frise.construire(page, app, player, bas)
 	sans_infobulle(rail)
 	for enfant: Node in page.get_children():
-		if enfant.name.begins_with("PlayerParcours") or enfant.name == "PlayerFrise": sans_infobulle(enfant)
+		if enfant.name.begins_with("PlayerParcours") or enfant.name in ["PlayerFrise", "PlayerOrigines"]: sans_infobulle(enfant)
 
 ## Aucune infobulle au survol (règle de Léo) : les libellés et pastilles que les gabarits communs posent en portent une.
 static func sans_infobulle(racine: Node) -> void:
