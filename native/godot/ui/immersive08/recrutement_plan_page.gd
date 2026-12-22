@@ -12,6 +12,9 @@ const Notation = preload("res://ui/notation_staff.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
 const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
+# Noms des postes : ceux de l'Effectif (maillots de la fiche club, abrégés de la liste de l'effectif).
+const Maillots = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Effectif = preload("res://ui/squad_views_socle.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1290.0
@@ -20,6 +23,13 @@ const ORANGE := Color("ffb257")
 const VERT := Color("7fd08a")
 const AGE_ESPOIR_XV := 21
 const MARGE_ETOILES := 12.0         ## marge à droite d'une rangée d'étoiles dans une carte
+# Colonnes de la liste du poste (centres, unités de la ligne) : deux rangées d'étoiles tiennent côte à côte.
+const X_POSTE := 510.0
+const LARGE_POSTE := 140.0
+const X_NIV := 644.0
+const X_POT := 768.0
+const X_CONTRAT := 840.0
+const CORPS_POSTE := 26
 const DIAMETRE_HORS_POSTE := 36.0   ## rond « hors poste » : 18 px en 720p, numéro de 13 px
 ## Place de chaque maillot sur le terrain (fractions de la pelouse).
 const PLACES := {1: Vector2(.22, .08), 2: Vector2(.50, .08), 3: Vector2(.78, .08), 4: Vector2(.36, .24), 5: Vector2(.64, .24),
@@ -92,6 +102,17 @@ static func rond_hors_poste(parent: Control, centre: Vector2, item: Dictionary) 
 	pastille.name = "NoteHorsPoste"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_texte(pastille, d / 2.0, d * 0.76, str(Familiarite.principal(item.e.p)), 26, Charte.PANNEAU, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Nom du poste naturel au maillot `numero` : en entier s'il tient dans `place` (unités du gabarit), sinon l'abrégé de
+## l'Effectif. Jamais un numéro.
+static func poste_naturel(numero: int, place: float, corps: int) -> String:
+	if numero < 1 or numero > 15: return "—"
+	var plein := Effectif.position_label(str(Maillots.JERSEYS[numero - 1]))
+	if _largeur_texte(plein, corps) <= place: return plein
+	return Effectif.position_label(str(Maillots.JERSEYS[numero - 1]), true)
+
+static func _largeur_texte(valeur: String, corps: int) -> float:
+	return C.font(800).get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(corps))).x / C.density
 
 static func _saison_texte(saison: int) -> String:
 	return "%d-%02d" % [2025 + saison, (26 + saison) % 100]
@@ -210,13 +231,9 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 	titre.name = "PlanEffectifPoste"
 	titre.tooltip_text = ""
 	_texte(panneau, 30, 102, "n° " + " · ".join((Plan.POSTES[i].n as Array).map(func(n: int): return str(n))), 26, Charte.IVOIRE_2, 700, 200)
-	# En étoiles, les deux rangées sont plus larges que les ronds : colonnes écartées.
-	var x_niv := 560.0 if Notation.en_etoiles() else 610.0
-	var x_pot := 690.0 if Notation.en_etoiles() else 710.0
-	var x_poste := 440.0 if Notation.en_etoiles() else 526.0
-	for entete: Array in [["Poste", x_poste + 14.0], ["Niv.", x_niv + 14.0], ["Pot.", x_pot + 14.0]]:
-		_texte(panneau, entete[1], 136, entete[0], 24, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
-	_texte(panneau, 816, 136, "Contrat", 24, Charte.IVOIRE_2, 800, 150)
+	for entete: Array in [["Poste", X_POSTE], ["Niv.", X_NIV], ["Pot.", X_POT]]:
+		_texte(panneau, entete[1] + 14.0, 136, entete[0], 24, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
+	_texte(panneau, X_CONTRAT + 14.0, 136, "Contrat", 24, Charte.IVOIRE_2, 800, 120)
 	var defile := ScrollContainer.new()
 	defile.name = "PlanEffectifDefile"
 	defile.follow_focus = true
@@ -244,21 +261,21 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 		ligne.set_meta("joueur", id)
 		var encre := Charte.IVOIRE_3 if parti else Charte.IVOIRE
 		_visage(ligne, p, Rect2(16, 11, 76, 76))
-		var large_nom := x_poste - 36.0 - 112.0
+		var large_nom := X_POSTE - LARGE_POSTE / 2.0 - 6.0 - 112.0
 		_texte(ligne, 112, 42, str(p.get("name", "")), 30, encre, 800, large_nom).name = "PlanRangNom_%d" % k
 		var role := str(entrees[k][2]) if parti else "Titulaire" if rang < int(o.titulaires) else "Doublure" if rang < int(o.titulaires) * 2 else "Réserve"
 		var age: String = "%d ans · " % int(item.e.age) if int(item.e.age) > 0 else ""
 		_texte(ligne, 112, 80, age + ("Espoir" if bool(item.e.espoir) else role), 24, Plan.ROUGE_FRANC if parti else Charte.IVOIRE_2, 600, large_nom)
 		if float(item.note) >= 0.0:
-			# Liste filtrée par poste : presque tout le monde y est « hors poste » ; une colonne « Poste » (maillot naturel,
-			# clair quand il diffère) remplace les ronds du terrain (choix de la direction artistique, 22/12/2026).
-			_texte(ligne, x_poste, 60, str(Familiarite.principal(p)), 28, Charte.IVOIRE if Plan.hors_poste(item) else Charte.IVOIRE_3, 700, 60, HORIZONTAL_ALIGNMENT_CENTER).name = "PlanRangPoste_%d" % k
-			Notation.pastille_centree(ligne, x_niv, 49, Plan.note_item(app.model, item), 58, "PlanRangNote_%d" % k)
+			# Liste filtrée par poste : presque tout le monde y est « hors poste » ; une colonne « Poste » (nom du poste
+			# naturel, clair quand il diffère) remplace les ronds numérotés du terrain.
+			_texte(ligne, X_POSTE, 58, poste_naturel(Familiarite.principal(p), LARGE_POSTE, CORPS_POSTE), CORPS_POSTE, Charte.IVOIRE if Plan.hors_poste(item) else Charte.IVOIRE_3, 800, LARGE_POSTE, HORIZONTAL_ALIGNMENT_CENTER).name = "PlanRangPoste_%d" % k
+			Notation.pastille_centree(ligne, X_NIV, 49, Plan.note_item(app.model, item), 58, "PlanRangNote_%d" % k)
 		var resume := Notation.resume(app.model, p, true)
-		Notation.pastille_centree(ligne, x_pot, 49, resume.potentiel_note, 48, "PlanRangPot_%d" % k)
+		Notation.pastille_centree(ligne, X_POT, 49, resume.potentiel_note, 48, "PlanRangPot_%d" % k)
 		var fin: Variant = p.get("contractEnd")
 		var texte := "Centre" if bool(item.e.espoir) else "Juin %s" % G.contract_year(fin) if _nombre(fin) else "—"
-		_texte(ligne, 816 - 14, 59, texte, 28, ORANGE if not bool(item.e.espoir) and _nombre(fin) and int(fin) <= saison else encre, 800, 150)
+		_texte(ligne, X_CONTRAT, 59, texte, 28, ORANGE if not bool(item.e.espoir) and _nombre(fin) and int(fin) <= saison else encre, 800, 150)
 	lignes.custom_minimum_size = Vector2(0, C.px(maxf(1.0, entrees.size()) * 108.0))
 	if entrees.is_empty(): _texte(lignes, 20, 50, "Personne", 30, ORANGE, 800, 300)
 	var chercher := Button.new()

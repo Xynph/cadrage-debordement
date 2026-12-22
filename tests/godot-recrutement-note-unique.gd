@@ -3,6 +3,8 @@ extends "helpers/recrutement_fm.gd"
 ## sur la Base, le Plan d'effectif et le Meilleur XV, et la même lettre que son Niveau (fiche). Réglage Étoiles respecté.
 const Notation = preload("res://ui/notation_staff.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
+const Maillots = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Effectif = preload("res://ui/squad_views_socle.gd")
 
 func marque() -> String: return "RECRUTEMENT_NOTE_UNIQUE"
 
@@ -88,6 +90,7 @@ func petit_ecran() -> void:
 				var vue := "%s en %s à %d" % [onglet.trim_prefix("MarketTab"), reglage, taille.y]
 				await capture("%s-%s" % [onglet.trim_prefix("MarketTab").to_lower(), reglage])
 				ronds_libres(vue)
+				if onglet != "MarketTabBase": ronds_numerotes(vue)
 				if onglet == "MarketTabPlan":
 					var liste := node("PlanEffectifLignes")
 					check(liste != null and liste.find_children("NoteHorsPoste*", "", true, false).is_empty(), vue + " : aucun rond dans la liste du poste")
@@ -102,11 +105,22 @@ func colonne_poste(vue: String) -> void:
 		var k := str(ligne.name).get_slice("_", 1)
 		if node("PlanRangNote_" + k) != null:
 			var poste := node("PlanRangPoste_" + k) as Label
-			if poste == null or poste.text != str(Familiarite.principal(joueur_ou_espoir(str(ligne.get_meta("joueur"))))): fautes.append("poste " + k)
+			if poste == null or not nom_du_poste(poste.text, joueur_ou_espoir(str(ligne.get_meta("joueur")))): fautes.append("poste %s « %s »" % [k, poste.text if poste else ""])
+			elif not entier(poste) or poste.get_global_rect().intersects(encre(node("PlanRangNote_" + k))): fautes.append("poste rogné " + k)
 		var nom := node("PlanRangNom_" + k) as Label
 		if nom == null or nom.get_theme_font("font").get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > nom.size.x + 1.0:
 			fautes.append("nom coupé " + k)
 	check(not nodes("PlanRang_*").is_empty() and fautes.is_empty(), "%s : colonne Poste et noms entiers %s" % [vue, str(fautes.slice(0, 6))])
+
+## Le nom (entier ou abrégé de l'Effectif) du poste principal, jamais un numéro de maillot.
+func nom_du_poste(texte: String, p: Dictionary) -> bool:
+	var n := Familiarite.principal(p)
+	if n < 1 or texte.is_valid_int(): return false
+	var maillot := str(Maillots.JERSEYS[n - 1])
+	return texte in [Effectif.position_label(maillot), Effectif.position_label(maillot, true)]
+
+func entier(l: Label) -> bool:
+	return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x <= l.size.x + 1.0
 
 func joueur_ou_espoir(id: String) -> Dictionary:
 	var p := joueur(id)
@@ -146,6 +160,15 @@ func ronds_libres(vue: String) -> void:
 		for t: Label in rond.find_children("*", "Label", true, false):
 			check(t.get_theme_font_size("font_size") * t.get_global_transform().get_scale().y >= 12.0, vue + " : numéro du rond d'au moins 12 px")
 	check(touches.is_empty(), "%s : aucun rond sur une note %s" % [vue, str(touches.slice(0, 6))])
+
+## Sur le terrain (Plan d'effectif, Meilleur XV), le rond porte le maillot du poste naturel : un numéro (choix de Léo,
+## 22/12/2026) ; le nom du poste est réservé aux listes.
+func ronds_numerotes(vue: String) -> void:
+	var fautes: Array[String] = []
+	for rond: Control in nodes("*NoteHorsPoste*"):
+		var texte := (rond.find_children("*", "Label", true, false)[0] as Label).text
+		if not texte.is_valid_int() or int(texte) < 1 or int(texte) > 15: fautes.append(texte)
+	check(fautes.is_empty(), "%s : rond du terrain numéroté %s" % [vue, str(fautes.slice(0, 6))])
 
 func etoiles_lisibles(vue: String) -> void:
 	var petites: Array[String] = []
