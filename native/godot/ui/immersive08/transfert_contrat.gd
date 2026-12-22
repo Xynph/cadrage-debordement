@@ -11,6 +11,7 @@ extends RefCounted
 ## rupture, abandon, accord : états fermés dans la barre de réplique. Briques de dessin : discussion_contrat.gd.
 ## Joker médical (`joker` : le blessé remplacé, dans les arguments puis dans l'affaire) : salaire seul, fin de contrat imposée,
 ## ni rôle, ni prime, ni clause ; plafond et refus de l'autre club tenus par le moteur.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -378,7 +379,7 @@ static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue
 			Dc.lien_fenetre(cadre, bulle, Rect2(0, 0, l * .55, h), "Transfert_contrat_demande_salaire", "Salaire " + G.salary_period(true), [
 				[Salary.exact(salaire_demande) if salaire_demande > 0 else "—", "Demande", Pieces.ORANGE, "money"],
 				[Salary.exact(proposee.get("montant", 0)) if not proposee.is_empty() else "—", "Ta proposition", Pieces.BLEU, "people"],
-				[G.salary(masse_actuelle) if masse_actuelle != null else "—", "Masse salariale", Charte.IVOIRE, "rating"]], Pieces.BLEU)
+				[LF.somme(masse_actuelle) if masse_actuelle != null else "—", LF.libelle("salaires_joueurs"), Charte.IVOIRE, "rating"]], Pieces.BLEU)
 			Dc.lien_fenetre(cadre, bulle, Rect2(l * .55, 0, l * .45, h), "Transfert_contrat_demande_saisons", "Durée du contrat", [
 				["%d" % int(voulue.get("voulues", saisons)) if int(voulue.get("voulues", saisons)) > 0 else "—", "Saisons voulues", Pieces.VIOLET, "calendar"],
 				["%d à %d" % [int(saisons_possibles.front()), int(saisons_possibles.back())] if saisons_possibles.size() > 1 else "%d" % int(saisons_possibles.front()) if not saisons_possibles.is_empty() else "—", "Possibles", Pieces.VERT, "people"],
@@ -679,7 +680,7 @@ static func _budget(app: Control, cadre: Control, parent: Control, zone: Rect2, 
 	var bloc := D.rect(parent, zone, K.fond_2, Charte.RAYON_CARTE)
 	bloc.name = "Transfert_commun_budget"
 	var L := zone.size.x - 32.0
-	T.legende(bloc, 16, 28, "Budget de transferts", L)
+	T.legende(bloc, 16, 28, LF.libelle("budget_transferts"), L)
 	if budget.is_empty():
 		var caisse: Variant = app.model.get("finance", {}).get("cash")
 		T.chiffre(bloc, 16, 70, G.euros(caisse) if caisse is int or caisse is float else "—", K.texte, 30, L)
@@ -695,14 +696,14 @@ static func _budget(app: Control, cadre: Control, parent: Control, zone: Rect2, 
 		if total > 0 and reste > 0: D.rect(barre, Rect2(0, 0, maxf(8.0, L * clampf(float(reste) / float(total), 0.0, 1.0)), 8), Pieces.TURQUOISE, Charte.RAYON_PILULE)
 	var budget_t: Dictionary = d.get("budget", {}) if d.get("budget") is Dictionary else {}
 	var prime_t := int(c.prime) if libre and int(c.prime) >= 0 else int(d.get("prime", a.get("indemnite", 0)))
-	Dc.lien_fenetre(cadre, bloc, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_transferts", "Budget de transferts", [
+	Dc.lien_fenetre(cadre, bloc, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_transferts", LF.libelle("budget_transferts"), [
 		[T.argent(budget_t.get("enveloppe", 0)) if budget_t.has("enveloppe") else "—", "Alloués par le conseil", Charte.IVOIRE, "shield"],
 		[T.argent(budget_t.get("depense", 0)) if budget_t.has("depense") else "—", "Déjà engagé", Charte.IVOIRE_2, "lock"],
 		[T.argent(prime_t), "Cette prime" if libre else "Indemnité", Pieces.TURQUOISE, "money"],
 		[T.argent(int(budget_t.get("disponible", 0)) - prime_t) if budget_t.has("disponible") else "—", "Reste", Pieces.VERT if int(budget_t.get("disponible", 0)) >= prime_t else Pieces.ROUGE, "check"]], Pieces.TURQUOISE)
 	return zone.end.y
 
-## Masse salariale contre le plafond (montants exacts du budget du manager) : montant, barre (notre offre en jaune), marge.
+## Salaires joueurs contre le plafond (total exact de la saison, même règle que les Finances) : montant, barre (notre offre en jaune), marge.
 static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d: Dictionary, offre: int) -> void:
 	var fond := D.rect(parent, zone, K.fond_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_contrat_masse"
@@ -713,8 +714,8 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 	var budget: Variant = finance.get("budget")
 	var plafond_annuel: Variant = (budget as Dictionary).get("plafondSalarial") if budget is Dictionary else null
 	var L := zone.size.x - 32.0
-	T.legende(fond, 16, 28, "Masse salariale " + G.salary_period(true), L)
-	T.chiffre(fond, 16, 66, G.salary_amount(masse), Pieces.VIOLET, 30, L * .5).name = "Transfert_contrat_masse_montant"
+	T.legende(fond, 16, 28, LF.intitule("salaires_joueurs"), L)
+	T.chiffre(fond, 16, 66, LF.montant_somme(masse), Pieces.VIOLET, 30, L * .5).name = "Transfert_contrat_masse_montant"
 	var barre := D.rect(fond, Rect2(16, 78, L, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 	barre.name = "Transfert_contrat_masse_barre"
 	# Plafond de la saison en cours (jauges réglementaires) ; sans règle de plafond, ni repère ni pastille.
@@ -736,9 +737,9 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 	if offre > 0:
 		var ajout := "▲ " + Salary.exact_amount(offre)
 		T.texte(fond, zone.size.x - 16, 104, ajout, K.indemnite, 17, L * .5, HORIZONTAL_ALIGNMENT_RIGHT, 700).name = "Transfert_contrat_masse_ajout"
-	Dc.lien_fenetre(cadre, fond, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_masse", "Masse salariale " + G.salary_period(true), [
-		[G.salary_amount(masse), "Actuelle", Charte.IVOIRE, "rating"],
-		[G.salary_amount(masse + offre) if offre > 0 else "—", "Avec notre offre", Pieces.ORANGE, "money"],
+	Dc.lien_fenetre(cadre, fond, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_masse", LF.intitule("salaires_joueurs"), [
+		[LF.montant_somme(masse), "Actuels", Charte.IVOIRE, "rating"],
+		[LF.montant_somme(masse + offre) if offre > 0 else "—", LF.libelle("salaires_apres"), Pieces.ORANGE, "money"],
 		[G.salary_amount(plafond) if plafond > 0 else "—", "Plafond", Pieces.VERT if plafond < 0 or plafond >= masse else Pieces.ROUGE, "shield"]], Pieces.VERT)
 
 ## Refus du devis : une pastille rouge par raison (raison complète en bulle), sur deux rangées au plus ; hors budget avec

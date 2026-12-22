@@ -1,5 +1,6 @@
 extends "res://ui/immersive08/club_socle.gd"
 ## Écran Club, vue d'ensemble : cadres communs, fiche du club, le conseil et les objectifs de la saison.
+const LF = preload("res://ui/libelles_finance.gd")
 const Defi = preload("res://ui/immersive08/office_defi.gd")
 
 static func _cadre(parent: Control, zone: Rect2, id: String) -> Panel:
@@ -57,10 +58,10 @@ static func _puce_lien(parent: Control, x: float, milieu: float, texte: String, 
 	return large
 
 ## Ligne entière cliquable.
-static func _rangee(parent: Control, zone: Rect2, id: String, nom: String, action: Callable) -> Button:
+static func _rangee(parent: Control, zone: Rect2, id: String, nom: String, action: Callable, liste: bool = true) -> Button:
 	var rangee := Button.new()
 	rangee.name = id
-	Kit.styler_ligne(rangee, Color.TRANSPARENT)
+	Kit.styler_ligne(rangee, Color.TRANSPARENT, false, Charte.PANNEAU_3, liste)
 	rangee.accessibility_name = nom
 	rangee.pressed.connect(action)
 	parent.add_child(rangee)
@@ -107,8 +108,8 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 	var cash: Variant = finance.get("cash", app.model.get("club", {}).get("cash"))
 	var largeur := card.size.x / C.density
 	var lignes := [
-		["ClubCashLink", "cash", "money", "Trésorerie", U.amount(cash), Charte.D if cash != null and float(cash) < 0.0 else Pastilles.VERT],
-		["ClubWagesLink", "wages", "people", "Salaires et cotisations", G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
+		["ClubCashLink", "cash", "money", LF.libelle("tresorerie"), U.amount(cash), Charte.D if cash != null and float(cash) < 0.0 else Pastilles.VERT],
+		["ClubWagesLink", "wages", "people", LF.intitule_hebdo(LF.masse_id(P.payroll(app.model))), G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
 	for i in lignes.size():
 		var ligne: Array = lignes[i]
 		var haut := depart + i * 51.0
@@ -117,7 +118,7 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 		var hote: Control = card if lien == null else lien
 		_remplir_rangee(hote, haut if lien == null else 0.0, largeur - 36, str(ligne[2]), ligne[5], str(ligne[3]), str(ligne[4]), ligne[5], "→")
 		# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).
-		if lien != null and ligne[1] == "cash": preload("res://ui/mini_courbe_survol.gd").lier(app, lien, "cash", "Trésorerie")
+		if lien != null and ligne[1] == "cash": preload("res://ui/mini_courbe_survol.gd").lier(app, lien, "cash", LF.libelle("tresorerie"))
 
 ## Le conseil : note en lettre, courbe de la confiance, demande à la direction et domaines du bilan.
 static func _conseil(panneau: Panel, app: Control, strategie: Dictionary, finance: Dictionary) -> void:
@@ -153,7 +154,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	if P.standings_open(app.model.club) and rang != null:
 		var place := "%s%s" % [G.n(rang), "er" if int(rang) == 1 else "e"]
 		classement = "%s après %s" % [place, P.plural(jouees, "journée", "journées")] if jouees > 0 else place
-	var etat := _rangee(panneau, Rect2(18, 138, largeur - 36, 40), "ClubObjectiveRow0", classement, suivi)
+	var etat := _rangee(panneau, Rect2(18, 138, largeur - 36, 40), "ClubObjectiveRow0", classement, suivi, false)
 	var puce := Pastilles.pastille("En cours", Pastilles.BLEU, "", "", 16)
 	puce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var apres := Pastilles.poser(etat, puce, 6, 6)
@@ -194,7 +195,7 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 		var ligne: Dictionary = lignes[i]
 		var haut := 184.0 + i * 64.0
 		D.line(panneau, Vector2(24, haut - 2), Vector2(largeur - 24, haut - 2), Charte.FILET)
-		var rangee := _rangee(panneau, Rect2(18, haut, largeur - 36, 60), "ClubObjectiveRow%d" % (i + 1), str(ligne.texte), suivi)
+		var rangee := _rangee(panneau, Rect2(18, haut, largeur - 36, 60), "ClubObjectiveRow%d" % (i + 1), str(ligne.texte), suivi, lignes.size() >= 4)
 		var texte := Kit.texte(rangee, 6, 29, str(ligne.texte), Charte.IVOIRE, 410, 19)
 		texte.add_theme_font_override("font", Kit.texte_gras())
 		if ligne.has("promesse"):
@@ -238,7 +239,7 @@ static func _frise(panneau: Panel, app: Control, finance: Dictionary, objectifs:
 	var dernier_texte := -1000.0
 	for i in echeances.size():
 		var x := gauche + longueur * float(echeances[i]) / semaines
-		var repere := _rangee(frise, Rect2(x - 16, 4, 32, 40), "ClubSeasonMark%d" % i, "Jalon, semaine %d" % echeances[i], func(): _open_strategy(app, 1))
+		var repere := _rangee(frise, Rect2(x - 16, 4, 32, 40), "ClubSeasonMark%d" % i, "Jalon, semaine %d" % echeances[i], func(): _open_strategy(app, 1), false)
 		D.rect(repere, Rect2(9, 4, 14, 32), Charte.PANNEAU, 4, Pastilles.TURQUOISE)
 		if x - dernier_texte >= 104.0:
 			Kit.texte(frise, clampf(x, 52.0, largeur - 52.0), 66, "sem. %d" % echeances[i], Charte.IVOIRE_2, 100, 17, HORIZONTAL_ALIGNMENT_CENTER)

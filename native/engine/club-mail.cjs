@@ -2124,6 +2124,12 @@ const MAX_CARTES_DEPART = 60;
       matchs.set(id, !matchs.has(id) ? joues : matchs.get(id) === null ? null : matchs.get(id) + joues);
     return { releve, liste: nativeClubMailCadresPartants(releve, matchs, nativeClubMailCadre) };
   }
+  // Dépôts directs (adieux, débuts, caps) : jamais deux fois de suite la même formulation, comme dans la tournée du jour. Le dernier
+  // mail du type dans la boîte fait foi. Ligne de journal sans marque « formulationDepots » : formulation tirée sans regarder.
+  const formulationSuivante = (st, type, f) => {
+    const n = TYPES[type].formulations.length;
+    return n > 1 && globalThis.nativeAncienFormulationDepots !== true && st.mails.findLast(m => m.type === type)?.f === f ? (f + 1) % n : f;
+  };
   // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
   // existe alors). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
   function annoncerAdieux(s, commande) {
@@ -2138,7 +2144,7 @@ const MAX_CARTES_DEPART = 60;
       const fiche = releve.fiches.find(f => f[0] === id);
       if (!fiche) continue;
       st.sent[key] = d;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: hash(key) % TYPES.adieux.formulations.length,
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: formulationSuivante(st, 'adieux', hash(key) % TYPES.adieux.formulations.length),
         vars: sanitize({ joueur: fiche[1], saison: s.season, motif: motif === 'retraite' ? 'Il raccroche les crampons.' : 'Son contrat s’achève.' }),
         player: id, status: 'info', choice: null });
       ecrit = true;
@@ -2171,7 +2177,7 @@ const MAX_CARTES_DEPART = 60;
       // Marqué annoncé seulement si le courrier est écrit : sans identité connue, l'annonce attend (jamais perdue).
       if (!fiche) continue;
       for (const x of lignes) st.sent['debut:' + x[0] + ':' + x[1]] = d;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: 'debut_jeune', date: d, f: hash('debut:' + e[0] + ':' + e[1]) % TYPES.debut_jeune.formulations.length,
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'debut_jeune', date: d, f: formulationSuivante(st, 'debut_jeune', hash('debut:' + e[0] + ':' + e[1]) % TYPES.debut_jeune.formulations.length),
         vars: sanitize({ joueur: fiche[1], moment: MOMENTS_DEBUT[e[1]], genre: e[1], poste: fiche[2] ?? '', age: fiche[3] ?? '', club: s.club,
           detail: [e[1] === 3 && e[4] !== null ? e[4] + 'e minute' : null, e[5] + '-' + e[6], s.clubs?.[e[7]]?.name ? 'face à ' + s.clubs[e[7]].name : null].filter(Boolean).join(' · ') }),
         player: e[0], status: 'info', choice: null });
@@ -2201,7 +2207,7 @@ const MAX_CARTES_DEPART = 60;
     if (!choisi) return true;
     const { c, p } = choisi;
     st.sent['cap:dernier'] = d;
-    st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length,
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: formulationSuivante(st, 'cap_joueur', hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length),
       vars: sanitize({ joueur: p.name, lettre: c.vers, poste: p.fam ?? p.pos ?? '', age: p.age ?? '' }), player: c.id, status: 'info', choice: null });
     const max = C.boite ?? 160;
     while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }

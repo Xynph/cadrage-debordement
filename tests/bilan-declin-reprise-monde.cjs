@@ -8,6 +8,8 @@ test('Le Bilan projette les notes de reprise et l’historique conserve celles d
   const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true });
   try {
     creer(jeu, 103);
+    // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le Bilan et la reprise, pas sur la courbe.
+    jeu.bridge.vm.run('globalThis.nativeAncienCourbeAge = true;');
     const bilan = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
       const own = S.clubs[S.club];
       const donor = S.clubs.find(c => c.id !== S.club && c.players.some(p => p.id.startsWith('depth-')));

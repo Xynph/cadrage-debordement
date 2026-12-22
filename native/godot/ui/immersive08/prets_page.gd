@@ -407,8 +407,9 @@ func _rangee_club(panneau: Control, ligne: Dictionary, joueur: Dictionary, y: fl
 	rangee.club = id
 	rangee.name = "PretsClub_%d" % id
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
-	rangee.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_2 if i % 2 == 0 else Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
+	rangee.add_theme_stylebox_override("panel", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 14, 0))
 	panneau.add_child(rangee)
+	load("res://ui/survol_ligne.gd").rayer_ligne(rangee, i)
 	var h := HAUT_RANGEE_CLUB - 8.0
 	D.place(rangee, Rect2(12, y, largeur - 24, h))
 	var m := h / 2.0

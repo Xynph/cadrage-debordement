@@ -12,6 +12,9 @@ const Notation = preload("res://ui/notation_staff.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
 const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
+# Noms des postes : ceux de l'Effectif (maillots de la fiche club, abrégés de la liste de l'effectif).
+const Maillots = preload("res://ui/immersive08/club_sheet_canvas.gd")
+const Effectif = preload("res://ui/squad_views_socle.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1290.0
@@ -19,6 +22,15 @@ const PELOUSE := Color("1f4a34")
 const ORANGE := Color("ffb257")
 const VERT := Color("7fd08a")
 const AGE_ESPOIR_XV := 21
+const MARGE_ETOILES := 12.0         ## marge à droite d'une rangée d'étoiles dans une carte
+# Colonnes de la liste du poste (centres, unités de la ligne) : deux rangées d'étoiles tiennent côte à côte.
+const X_POSTE := 510.0
+const LARGE_POSTE := 140.0
+const X_NIV := 644.0
+const X_POT := 768.0
+const X_CONTRAT := 840.0
+const CORPS_POSTE := 26
+const DIAMETRE_HORS_POSTE := 36.0   ## rond « hors poste » : 18 px en 720p, numéro de 13 px
 ## Place de chaque maillot sur le terrain (fractions de la pelouse).
 const PLACES := {1: Vector2(.22, .08), 2: Vector2(.50, .08), 3: Vector2(.78, .08), 4: Vector2(.36, .24), 5: Vector2(.64, .24),
 	6: Vector2(.14, .33), 8: Vector2(.50, .40), 7: Vector2(.86, .33), 9: Vector2(.32, .52), 10: Vector2(.66, .57),
@@ -69,18 +81,38 @@ static func placer(ordres: Array) -> Dictionary:
 ## La note du joueur : la lettre de son Niveau (jamais une lettre « au poste »), posée dans un rond centré en (`cx`, `cy`) ;
 ## réglage Lettres ou Étoiles du profil. Un joueur placé hors de son poste naturel porte en plus un signal sans lettre.
 static func poser_note(app: Control, parent: Control, cx: float, cy: float, item: Dictionary, taille: float, nom: String = "", haut: bool = false) -> void:
-	Notation.pastille_centree(parent, cx, cy, Plan.note_item(app.model, item), taille, nom)
-	if Plan.hors_poste(item): signal_hors_poste(parent, cx, cy, taille, item, haut)
+	var montree := Plan.note_item(app.model, item)
+	Notation.pastille_centree(parent, cx, cy, montree, taille, nom)
+	if Plan.hors_poste(item): signal_hors_poste(parent, cx, cy, taille, item, Notation.demi_encre(montree, taille), haut)
 
-## Signal « pas à son poste naturel » : pastille ivoire au coin bas-droit de la note, avec le maillot de son poste naturel
-## (choix de la direction artistique, 22/12/2026, entre ce numéro, un anneau et le mot de familiarité ; Léo peut en changer).
-static func signal_hors_poste(parent: Control, cx: float, cy: float, taille: float, item: Dictionary, haut: bool = false) -> void:
-	var d := maxf(44.0, taille * 0.55)
-	var dy := -taille * 0.5 if haut else taille * 0.5
-	var pastille := D.rect(parent, Rect2(cx + taille * 0.5 - d * 0.7, cy + dy - d * 0.5, d, d), Charte.IVOIRE, ceili(d / 2.0), Charte.PANNEAU)
+## Signal « pas à son poste naturel » : petit rond ivoire avec le maillot de son poste naturel (choix de la direction
+## artistique, 22/12/2026), en haut ou en bas à droite de la note, toujours à côté de la lettre ou des étoiles (`encre` :
+## leur demi-taille), jamais dessus.
+static func signal_hors_poste(parent: Control, cx: float, cy: float, taille: float, item: Dictionary, encre: Vector2, haut: bool = false) -> void:
+	var d := DIAMETRE_HORS_POSTE
+	var x := minf(cx + maxf(taille * 0.5, encre.x), cx + encre.x + d * 0.5)
+	var libre := d * 0.5 + 2.0 / C.density   # écart voulu entre le centre du rond et l'encre
+	var dx := maxf(0.0, x - cx - encre.x)
+	var dy := maxf(taille * 0.42, encre.y + sqrt(maxf(0.0, libre * libre - dx * dx)))
+	rond_hors_poste(parent, Vector2(x, cy - dy if haut else cy + dy), item)
+
+static func rond_hors_poste(parent: Control, centre: Vector2, item: Dictionary) -> void:
+	var d := DIAMETRE_HORS_POSTE
+	var pastille := D.rect(parent, Rect2(centre - Vector2(d, d) / 2.0, Vector2(d, d)), Charte.IVOIRE, ceili(d / 2.0), Charte.PANNEAU)
 	pastille.name = "NoteHorsPoste"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_texte(pastille, d / 2.0, d * 0.75, str(Familiarite.principal(item.e.p)), int(d * 0.66), Charte.PANNEAU, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+	_texte(pastille, d / 2.0, d * 0.76, str(Familiarite.principal(item.e.p)), 26, Charte.PANNEAU, 800, d, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Nom du poste naturel au maillot `numero` : en entier s'il tient dans `place` (unités du gabarit), sinon l'abrégé de
+## l'Effectif. Jamais un numéro.
+static func poste_naturel(numero: int, place: float, corps: int) -> String:
+	if numero < 1 or numero > 15: return "—"
+	var plein := Effectif.position_label(str(Maillots.JERSEYS[numero - 1]))
+	if _largeur_texte(plein, corps) <= place: return plein
+	return Effectif.position_label(str(Maillots.JERSEYS[numero - 1]), true)
+
+static func _largeur_texte(valeur: String, corps: int) -> float:
+	return C.font(800).get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(corps))).x / C.density
 
 static func _saison_texte(saison: int) -> String:
 	return "%d-%02d" % [2025 + saison, (26 + saison) % 100]
@@ -195,13 +227,12 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "PlanEffectifListe"
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
-	var titre := Kit.titre_page(panneau, 30, 64, str(Plan.POSTES[i].nom).to_upper(), 44, 640)
+	var titre := Kit.titre_page(panneau, 30, 64, Effectif.position_label(str(Plan.POSTES[i].nom)).to_upper(), 44, 640)
 	titre.name = "PlanEffectifPoste"
 	titre.tooltip_text = ""
-	_texte(panneau, 30, 102, "n° " + " · ".join((Plan.POSTES[i].n as Array).map(func(n: int): return str(n))), 26, Charte.IVOIRE_2, 700, 200)
-	for entete: Array in [["Niv.", 624.0], ["Pot.", 724.0]]:
-		_texte(panneau, entete[1], 136, entete[0], 24, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
-	_texte(panneau, 816, 136, "Contrat", 24, Charte.IVOIRE_2, 800, 150)
+	for entete: Array in [["Poste", X_POSTE], ["Niv.", X_NIV], ["Pot.", X_POT]]:
+		_texte(panneau, entete[1] + 14.0, 136, entete[0], 24, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
+	_texte(panneau, X_CONTRAT + 14.0, 136, "Contrat", 24, Charte.IVOIRE_2, 800, 120)
 	var defile := ScrollContainer.new()
 	defile.name = "PlanEffectifDefile"
 	defile.follow_focus = true
@@ -228,19 +259,22 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 		var ligne := _zone(lignes, Rect2(0, y, largeur, 98), "PlanRang_%d" % k, str(p.get("name", "")), Plan.ouvrir_nom.bind(app, id, bool(item.e.espoir)), 14, false, Charte.PANNEAU_2)
 		ligne.set_meta("joueur", id)
 		var encre := Charte.IVOIRE_3 if parti else Charte.IVOIRE
-		_texte(ligne, 50, 62, "—" if parti else str(rang + 1), 34, encre, 800, 60, HORIZONTAL_ALIGNMENT_CENTER)
-		_visage(ligne, p, Rect2(96, 11, 76, 76))
-		_texte(ligne, 192, 42, str(p.get("name", "")), 30, encre, 800, 380)
+		_visage(ligne, p, Rect2(16, 11, 76, 76))
+		var large_nom := X_POSTE - LARGE_POSTE / 2.0 - 6.0 - 112.0
+		_texte(ligne, 112, 42, str(p.get("name", "")), 30, encre, 800, large_nom).name = "PlanRangNom_%d" % k
 		var role := str(entrees[k][2]) if parti else "Titulaire" if rang < int(o.titulaires) else "Doublure" if rang < int(o.titulaires) * 2 else "Réserve"
 		var age: String = "%d ans · " % int(item.e.age) if int(item.e.age) > 0 else ""
-		_texte(ligne, 192, 80, age + ("Espoir" if bool(item.e.espoir) else role), 24, Plan.ROUGE_FRANC if parti else Charte.IVOIRE_2, 600, 360)
+		_texte(ligne, 112, 80, age + ("Espoir" if bool(item.e.espoir) else role), 24, Plan.ROUGE_FRANC if parti else Charte.IVOIRE_2, 600, large_nom)
 		if float(item.note) >= 0.0:
-			poser_note(app, ligne, 624 - 14, 49, item, 58, "PlanRangNote_%d" % k)
+			# Liste filtrée par poste : presque tout le monde y est « hors poste » ; une colonne « Poste » (nom du poste
+			# naturel, clair quand il diffère) remplace les ronds numérotés du terrain.
+			_texte(ligne, X_POSTE, 58, poste_naturel(Familiarite.principal(p), LARGE_POSTE, CORPS_POSTE), CORPS_POSTE, Charte.IVOIRE if Plan.hors_poste(item) else Charte.IVOIRE_3, 800, LARGE_POSTE, HORIZONTAL_ALIGNMENT_CENTER).name = "PlanRangPoste_%d" % k
+			Notation.pastille_centree(ligne, X_NIV, 49, Plan.note_item(app.model, item), 58, "PlanRangNote_%d" % k)
 		var resume := Notation.resume(app.model, p, true)
-		Notation.pastille_centree(ligne, 724 - 14, 49, resume.potentiel_note, 48, "PlanRangPot_%d" % k)
+		Notation.pastille_centree(ligne, X_POT, 49, resume.potentiel_note, 48, "PlanRangPot_%d" % k)
 		var fin: Variant = p.get("contractEnd")
 		var texte := "Centre" if bool(item.e.espoir) else "Juin %s" % G.contract_year(fin) if _nombre(fin) else "—"
-		_texte(ligne, 816 - 14, 59, texte, 28, ORANGE if not bool(item.e.espoir) and _nombre(fin) and int(fin) <= saison else encre, 800, 150)
+		_texte(ligne, X_CONTRAT, 59, texte, 28, ORANGE if not bool(item.e.espoir) and _nombre(fin) and int(fin) <= saison else encre, 800, 150)
 	lignes.custom_minimum_size = Vector2(0, C.px(maxf(1.0, entrees.size()) * 108.0))
 	if entrees.is_empty(): _texte(lignes, 20, 50, "Personne", 30, ORANGE, 800, 300)
 	var chercher := Button.new()
@@ -313,11 +347,14 @@ static func construire_xv(page: Control, app: Control) -> void:
 			somme += int(montree.bas)
 			position += float(montree.get("u", 0.0))
 			nombre += 1
-	var actuel := D.rect(page, Rect2(40, zone.position.y + 28, 300, 76), Charte.PANNEAU, 38)
+	var etoiles := Notation.en_etoiles()
+	var large_actuel := 340.0 if etoiles else 300.0
+	var actuel := D.rect(page, Rect2(40, zone.position.y + 28, large_actuel, 76), Charte.PANNEAU, 38)
 	actuel.name = "MeilleurXVNote"
 	_texte(actuel, 34, 49, "XV ACTUEL", 28, Charte.IVOIRE, 800, 180)
 	var moyenne := roundi(somme / nombre) if nombre > 0 else -1
-	Notation.pastille_centree(actuel, 250, 38, {"bas": moyenne, "haut": moyenne, "u": position / maxf(1.0, nombre), "conf": "pleine", "marge": 0.05}, 56, "MeilleurXVLettre")
+	var x_actuel := large_actuel - MARGE_ETOILES - Notation.demi_encre({"u": 0.0}, 56).x if etoiles else 250.0
+	Notation.pastille_centree(actuel, x_actuel, 38, {"bas": moyenne, "haut": moyenne, "u": position / maxf(1.0, nombre), "conf": "pleine", "marge": 0.05}, 56, "MeilleurXVLettre")
 	var legende := D.rect(page, Rect2(LARGEUR - 420, bas - 92, 380, 68), Charte.PANNEAU, 34)
 	_texte(legende, 190, 45, "▲  Meilleur espoir", 28, VERT, 800, 360, HORIZONTAL_ALIGNMENT_CENTER)
 	for n: int in PLACES_XV:
@@ -331,23 +368,31 @@ static func construire_xv(page: Control, app: Control) -> void:
 		var carte := _zone(page, Rect2(bx, c.y - 62, 360, 108), "XVPoste_%d" % n, "%d, %s" % [n, p.get("name", "")], Plan.ouvrir_nom.bind(app, id, false), 18, false, Charte.PANNEAU)
 		carte.set_meta("joueur", id)
 		_visage(carte, p, Rect2(10, 10, 88, 88))
-		_texte(carte, 108, 44, Plan.nom_court(p), 30, Charte.IVOIRE, 800, 176)
+		_texte(carte, 108, 44, Plan.nom_court(p), 30, Charte.IVOIRE, 800, 218 if etoiles else 176)
 		_texte(carte, 108, 84, "%d ans" % int(p.get("age", 0)), 24, Charte.IVOIRE_2, 700, 100)
-		poser_note(app, carte, 318, 54, item, 62, "XVNote_%d" % n)
+		# En étoiles, la rangée passe sur la ligne de l'âge, avec une marge à droite ; le signal « hors poste » fait
+		# pendant au numéro, au coin haut droit de la carte, dans les deux réglages.
+		var montree := Plan.note_item(app.model, item)
+		var x_note := 360.0 - MARGE_ETOILES - Notation.demi_encre(montree, 62).x if etoiles else 318.0
+		Notation.pastille_centree(carte, x_note, 76.0 if etoiles else 54.0, montree, 62, "XVNote_%d" % n)
+		if Plan.hors_poste(item): rond_hors_poste(carte, Vector2(352, 6), item)
 		var rond := D.rect(page, Rect2(bx - 14, c.y - 76, 46, 46), Charte.IVOIRE, 23)
 		rond.name = "XVNumero_%d" % n
 		_texte(rond, 23, 32, str(n), 27, Charte.PANNEAU, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
-		var sous := Rect2(bx + 24, c.y + 50, 312, 48)
+		# En étoiles, la pilule de l'espoir prend toute la largeur de la carte.
+		var sous := Rect2(bx, c.y + 50, 360, 48) if etoiles else Rect2(bx + 24, c.y + 50, 312, 48)
 		if jeunes.has(n):
 			var j: Dictionary = jeunes[n]
 			var pj: Dictionary = j.e.p
 			var idj := str(pj.get("id", ""))
 			var pilule := _zone(page, sous, "XVEspoir_%d" % n, "Espoir %s" % pj.get("name", ""), Plan.ouvrir_nom.bind(app, idj, bool(j.e.espoir)), 24, false, Color("0b1517", .92))
 			pilule.set_meta("joueur", idj)
-			_texte(pilule, 16, 32, "▲ " + Plan.nom_court(pj), 24, VERT, 800, 160)
-			_texte(pilule, 176, 32, "%d ans" % int(pj.get("age", 0)), 24, Charte.IVOIRE_2, 700, 84)
-			Notation.pastille_centree(pilule, 284, 24, Plan.note_item(app.model, j), 40, "XVNoteEspoir_%d" % n)
+			_texte(pilule, 16, 32, "▲ " + Plan.nom_court(pj), 24, VERT, 800, 150 if etoiles else 160)
+			_texte(pilule, 168 if etoiles else 176, 32, "%d ans" % int(pj.get("age", 0)), 24, Charte.IVOIRE_2, 700, 64 if etoiles else 84)
+			var espoir := Plan.note_item(app.model, j)
+			var x_espoir := sous.size.x - MARGE_ETOILES - Notation.demi_encre(espoir, 40).x if etoiles else 284.0
+			Notation.pastille_centree(pilule, x_espoir, 24, espoir, 40, "XVNoteEspoir_%d" % n)
 		else:
 			var vide := D.rect(page, sous, Color("0b1517", .92), 24)
 			vide.name = "XVSansEspoir_%d" % n
-			_texte(vide, 156, 32, "Aucun espoir", 24, Charte.IVOIRE_3, 700, 280, HORIZONTAL_ALIGNMENT_CENTER)
+			_texte(vide, sous.size.x / 2.0, 32, "Aucun espoir", 24, Charte.IVOIRE_3, 700, 280, HORIZONTAL_ALIGNMENT_CENTER)
