@@ -209,6 +209,11 @@ static func temps(card: Panel, app: Control, player: Dictionary, largeur: float)
 	var h := str(tj.get("humeur", "neutre"))
 	var hc := couleur_humeur(h)
 	var hum: Array = HUMEURS.get(h, HUMEURS.neutre)
+	# Promesse non tenue (role-contrat.cjs) : demande de départ, ou avertissements déjà reçus.
+	if tj.has("depart"):
+		hc = Pieces.ROUGE
+		hum = ["▼", "Veut partir"]
+	elif int(tj.get("avertissement", 0)) > 0: hum = [hum[0], "Averti %d / 2" % int(tj.avertissement)]
 	var bloc := D.rect(card, Rect2(largeur - 260, 72, 236, 108), Color(hc, .14), Charte.RAYON_CARTE)
 	bloc.name = "TempsJeuHumeur"
 	_t(bloc, 0, 48, mesure(tj), 36, hc, 800, 236, HORIZONTAL_ALIGNMENT_CENTER).name = "TempsJeuMesure"

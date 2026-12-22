@@ -64,7 +64,7 @@ function factory(donnees){
   // Lot 5 : un cadre qui vient après une série de défaites veut être écouté et parler du groupe ; la flatterie sonne faux.
   cadre:Object.freeze({ecoute:1,collectif:1,eloge:-1})});
  // Courriers qui demandent à te voir (club-mail.json) -> sujet de la conversation ; REPONSE : réponse « Le recevoir » du courrier.
- const COURRIERS=Object.freeze({temps_de_jeu:'temps_jeu',relance_temps_de_jeu:'temps_jeu',promesse_rompue:'temps_jeu',cadre_rdv:'cadre'}),REPONSE='entretien';
+ const COURRIERS=Object.freeze({temps_de_jeu:'temps_jeu',relance_temps_de_jeu:'temps_jeu',promesse_rompue:'temps_jeu',role_avertissement:'temps_jeu',role_ultimatum:'temps_jeu',role_depart:'temps_jeu',cadre_rdv:'cadre'}),REPONSE='entretien';
  // Bonne fin (bilan en hausse, sans rupture) d'un courrier reçu : sa réponse existante en tête à tête (mêmes effets, même apply de
  // club-mail) au lieu de « Le recevoir » ; mauvaise fin : « Le recevoir », sans effet.
  const REPONSE_BONNE=Object.freeze({cadre_rdv:'recevoir',promesse_rompue:'expliquer'});

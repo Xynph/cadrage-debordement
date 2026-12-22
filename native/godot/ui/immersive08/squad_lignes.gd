@@ -45,6 +45,8 @@ func _statut(player: Dictionary) -> Dictionary:
 					var jour := str(sortie.returnDate)
 					retour = " · retour %s/%s" % [jour.substr(8, 2), jour.substr(5, 2)]
 			return {"t": "◇ En sélection" + retour, "c": C.IVORY}
+	var temps: Variant = player.get("tempsJeu")
+	if temps is Dictionary and temps.has("depart"): return {"t": "Veut partir", "c": C.ALERT}
 	return _statut_feuille(player)
 
 ## Place sur la feuille de match : Titulaire, Remplaçant ou Hors groupe.
