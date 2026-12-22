@@ -2,6 +2,7 @@ extends RefCounted
 ## Finances › Transferts « Mercato par poste » (choix 16 de Léo, 07/12) : un bandeau (budget, solde du mercato, fins de
 ## contrat, marché) puis une ligne par poste, façon Effectif ; « Chercher » ouvre le Recrutement filtré sur le poste.
 ## L'avis du staff vient des besoins du recrutement du moteur (decisions.recruitment.needs), jamais d'un calcul d'écran.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -47,8 +48,8 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 		var disponible := float(transfert.get("disponible", 0))
 		var total := float(transfert.get("enveloppe", 0)) + float(transfert.get("report", 0)) + float(transfert.get("rallonge", 0)) + float(transfert.get("reconstitue", 0))
 		var teinte := Charte.REPOS if disponible > 0.0 else Charte.PERTE
-		Brique._zone(bandeau, Rect2(8, 8, 584, zone.size.y - 16), vers_recrutement, "FinanceTransferLeft", "Budget de transferts disponible · ouvrir le Recrutement")
-		_etiquette(bandeau, 28, 38, "Budget de transferts", 360)
+		Brique._zone(bandeau, Rect2(8, 8, 584, zone.size.y - 16), vers_recrutement, "FinanceTransferLeft", LF.libelle("budget_transferts") + " disponible · ouvrir le Recrutement")
+		_etiquette(bandeau, 28, 38, LF.libelle("budget_transferts"), 360)
 		var rallonge := _rallonge(transfert)
 		var l := Pieces.largeur_pastille(rallonge[0], "money")
 		Pieces.pastille(bandeau, 580 - l, 16, rallonge[0], "money", "FinanceTransferExtension", "Rallonge du conseil : se demande au Recrutement, sur une offre hors budget", rallonge[1])
@@ -102,8 +103,8 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 	Brique._zone(bandeau, Rect2(x, 8, 240, zone.size.y - 16), func(): F._open_wages(app, false), "FinanceTransferPayrollLien", "Salaires des joueurs, hors cotisations · ouvrir les Salaires")
 	bandeau.add_child(masse)
 	D.place(masse, Rect2(x, 0, 240, zone.size.y))
-	_etiquette(masse, 12, 56, "Masse joueurs", 224)
-	_grand(masse, 12, 112, G.salary_amount(payroll.players_weekly), 42, Charte.CONFIANCE)
+	_etiquette(masse, 12, 56, LF.libelle("salaires_joueurs"), 224)
+	_grand(masse, 12, 112, LF.montant_paie_de(payroll, "paid"), 42, Charte.CONFIANCE)
 	Brique._texte(masse, 12, 144, G.salary_period(true), 20, Charte.IVOIRE_2, 200)
 	var bouton := Brique._bouton(bandeau, Rect2(zone.size.x - 232, (zone.size.y - 68) * .5, 214, 68), "RECRUTEMENT", vers_recrutement, "ivoire", "search", "FinanceRecruitment")
 	bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -171,7 +172,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	var mouvements := ledger.filter(func(entree: Dictionary): return Journal._category(str(entree.get("title", "")))[0] == "Contrat").size()
 	var texte := P.plural(mouvements, "mouvement enregistré", "mouvements enregistrés")
 	var droite := largeur - 20.0
-	Brique._bouton(panneau, Rect2(droite - 190, 12, 190, 40), "Salaires", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
+	Brique._bouton(panneau, Rect2(droite - 190, 12, 190, 40), "Contrats", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
 	droite -= 206.0 + Pieces.largeur_pastille(texte, "renew")
 	Pieces.pastille(panneau, droite, 15, texte, "renew", "FinanceTransferMoves", "Contrats et transferts passés en caisse", Charte.IVOIRE, Charte.PANNEAU_3, func(): F._ouvrir_onglet(app, "cash"))
 	var etroit := Brique._etroit()

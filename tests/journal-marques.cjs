@@ -51,12 +51,15 @@ const ANCIEN = [
   ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
+  ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
+  ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
   ["nativeAncienSurcoutTitulaire", "replay.surcoutTitulaire!==true"],
   ["nativeAncienPrimeLibreValeur", "replay.primeLibreValeur!==true"],
   ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
   ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienConsignesCapitaine", "replay.c==='new_career'&&replay.consignesCapitaine!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
@@ -93,7 +96,7 @@ for (const c of commandes) {
   assert.deepStrictEqual(sansDoc, [], 'marques sans phrase « "marque":true : … » dans action-journal.cjs');
   const docVide = MARQUES.filter(m => !m.doc.trim()).map(m => m.marque);
   assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
-  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'consignesCapitaine'];
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }

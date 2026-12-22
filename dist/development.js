@@ -122,7 +122,8 @@ function developmentFocusSelector(p){
 // Fictional career curves: ceilings apply to the underlying rating, not the displayed role note.
 function ensureDevelopment(p){if(p.dev)return p;const h=seedHash(p.id),young=p.age<=22,mid=p.age<=26;let margin=young?8+h%14:mid?4+h%9:p.age<=29?1+h%5:h%3;if(p.id.startsWith('academy-'))margin=10+h%9;p.dev={potential:clamp(p.rating+margin,p.rating,99),xp:0,seasonStart:p.rating,minutes:0,appearances:0,careerMinutes:0,history:[],retireAge:Math.max(p.age+1,(p.fam<=3?35:34)+h%5),lastYear:0,decline:0};return p}
 function potentialAtRole(p){ensureDevelopment(p);return roleNote({...p,rating:p.dev.potential})}
-function ageGrowth(p){return p.age<=22?1.4:p.age<=26?1:p.age<=29?.5:p.age<=31?.15:0}
+// Courbe d'âge (piste D, 22/12/2026) : facteurs en données (native/engine/progression-age.json, marque courbeAge).
+function ageGrowth(p){const t=typeof nativeProgressionAge!=='undefined'&&globalThis.nativeAncienCourbeAge!==true?nativeProgressionAge.croissance:null;if(t){for(const [m,f] of t)if(p.age<=m)return f;return 0}return p.age<=22?1.4:p.age<=26?1:p.age<=29?.5:p.age<=31?.15:0}
 function growPlayer(p,xp,allowFocus=true){
  ensureDevelopment(p);
  // V12: activity/training feeds the single annual V11 curve, not legacy rating XP.

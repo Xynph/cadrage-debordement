@@ -1,4 +1,5 @@
 extends "res://ui/immersive08/recruitment_filtres.gd"
+const LF = preload("res://ui/libelles_finance.gd")
 ## Écran Recrutement : bloc « Ce que coûte l'offre » de la piste choisie, observation payante (découpe de recruitment_canvas.gd, sans changement).
 
 # --- Coût de l'offre --------------------------------------------------------------------------------------------
@@ -51,7 +52,7 @@ func _cout() -> void:
 	if not budget.is_empty():
 		var total := Budget.season_total(budget)
 		var depense := int(budget.get("depense", 0))
-		Kit.etiquette(cost, 500, 34, "Budget de transferts · %s alloués" % G.euros(total), 520)
+		Kit.etiquette(cost, 500, 34, LF.libelle("budget_transferts") + " · %s alloués" % G.euros(total), 520)
 		var barre := Rect2(500, 52, 700, 20)
 		D.rect(cost, barre, Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		if total > 0:
