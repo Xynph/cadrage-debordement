@@ -55,10 +55,11 @@ function moteur(){
  // Essais réalistes (docs/essais-realistes-20261114.md) : attendus et amplitudes ré-étalonnés avec
  // scripts/etalonner-notes-postes.cjs (441 matchs après l'apport des stats de #709 ; 795 avant, mêmes conditions que docs/homme-du-match-postes-20261114.md).
  const POSTES_NOTE=[[0.48,1.09],[0.17,0.92],[0.26,1.01],[1.53,0.97],[1.83,1.1],[2.48,1.02],[2.57,0.99],[2.51,1.07],[0.47,1.14],[1.55,1.33],[1.44,0.86],[0.82,0.98],[0.86,0.85],[1.27,0.92],[0.34,1.02]];
- // Fautif nommé par le moteur (marque `attributionMatch`) : pénalités et cartons sont répartis comme au rugby et non plus
- // presque tous sur le talonneur. L'attendu de chaque maillot est ajusté d'autant, pour des moyennes de notes par poste
- // inchangées (étalonnage sur 1 000 matchs avec et sans la marque). Journal sans nom de fautif : aucun ajustement.
- const ATTENDU_ATTRIBUE=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+ // Fautif nommé par le moteur (marque `attributionMatch`, docs/fautes-par-poste-20261222.md) : pénalités et cartons vont au
+ // joueur que le poste et la cause désignent, et non plus presque tous au talonneur. L'attendu de chaque maillot est décalé
+ // d'autant, pour une note moyenne par poste inchangée (étalonnage sur 600 matchs : note avec le fautif nommé contre note
+ // d'avant sur les mêmes matchs). Journal sans fautif nommé (ancienne carrière) : aucun décalage.
+ const ATTENDU_ATTRIBUE=[-0.22,1.07,0.11,0.13,-0.19,0.18,-0.42,-0.34,-0.09,-0.09,-0.05,-0.19,-0.2,-0.07,-0.11];
  // Repli quand seul le poste naturel du joueur est connu (FAMILIES : 0 pilier, 1 talonneur,
  // 2 deuxième ligne, 3 troisième ligne, 4 demi de mêlée, 5 ouvreur, 6 ailier, 7 centre, 8 arrière).
  const MAILLOTS_FAMILLE=[[0,2],[1],[3,4],[5,6,7],[8],[9],[10,13],[11,12],[14]];
@@ -185,7 +186,6 @@ function moteur(){
    // (matchs internationaux, essais seuls) : aucune pondération (voir la doc).
    const mt=contexte.journalReduit?null:postes[id],f=contexte.journalReduit?null:familles[id];
    const p=Number.isInteger(mt)&&POSTES_NOTE[mt]?POSTES_NOTE[mt]:Number.isInteger(f)&&POSTE[f]?POSTE[f]:null;
-   if(contexte.etalonnage){n.coef=p?p[1]*part:0;n.num=mt;}
    n.impact=p?p[1]*(B.echelle*n.brut-(p[0]+(attribue&&p===POSTES_NOTE[mt]?ATTENDU_ATTRIBUE[mt]:0))*part)+(B.poste+collectif+niveau)*part:B.echelle*n.brut+(collectif+niveau)*part;
    n.poste=Number.isInteger(mt)&&POSTES_NOTE[mt]?mt:null;
    n.note=echelle(n.impact);
@@ -198,7 +198,7 @@ function moteur(){
   candidats.sort(([a,x],[b,y])=>y.note-x.note||y.impact-x.impact||((score[y.cote]-score[1-y.cote])-(score[x.cote]-score[1-x.cote]))||y.faits-x.faits||(a<b?-1:a>b?1:0));
   if(candidats.length)hommeDuMatch=candidats[0][0];
   if(camp!==null)for(const id of Object.keys(joueurs))if(joueurs[id].cote!==camp)delete joueurs[id];
-  for(const n of Object.values(joueurs)){delete n.brut;if(!contexte.etalonnage)delete n.impact;delete n.poste;}
+  for(const n of Object.values(joueurs)){delete n.brut;delete n.impact;delete n.poste;}
   return {joueurs,hommeDuMatch,score:score.slice()};
  }
  return {NOTE_DEPART,noter,plaqueur,echelle,B,POSTE,POSTES_NOTE,MAILLOTS_FAMILLE};
