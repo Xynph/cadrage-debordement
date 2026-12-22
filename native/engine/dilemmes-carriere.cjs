@@ -25,13 +25,15 @@ function factory(){
   if(k==='cadres')return [...L].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,8);
   return L;
  };
+ // Joueurs dont la satisfaction a bougé pendant la commande en cours (voir observe).
+ const touches=new Set();
  function champ(s,p,nom,v,zero){
   if(!p)return;
   if(nom==='condition'&&Number.isFinite(p.condition))p.condition=borne(p.condition+v,30,100);
   else if(nom==='injury'){p.injury=zero?0:Math.max(0,(Number(p.injury)||0)+v);}
   else if(nom==='satisfaction'){
    const st=typeof ensureSatisfaction==='function'?ensureSatisfaction(p):p.satisfaction;
-   if(st&&Number.isFinite(st.score))st.score=borne(st.score+v,0,100);
+   if(st&&Number.isFinite(st.score)){st.score=borne(st.score+v,0,100);touches.add(st);}
   }
  }
  // Effets d'une étape : jauges du club, joueurs concernés, caisse. Jamais de valeur lue par l'écran.
@@ -61,8 +63,14 @@ function factory(){
    }
   });
  }
- // Après chaque commande : suites à leur date, puis ouverture éventuelle du jour.
+ // Après chaque commande, décision comprise : satisfaction ramenée à la plage de la sauvegarde (20-95, dist/saves.js). À la
+ // fin seulement, pas à chaque effet : une valeur qui revient dans la plage garde son résultat, donc son rejeu.
  function observe(){
+  try{ouvrirEtSuivre();}
+  finally{for(const st of touches)st.score=borne(st.score,20,95);touches.clear();}
+ }
+ // Suites à leur date, puis ouverture éventuelle du jour.
+ function ouvrirEtSuivre(){
   const s=etat();
   if(!s||!actif(s)||!monde(s)||s.phase==='ended')return;
   // Avant-saison : son calendrier est à part (CDPreseason), celui du monde ne bouge pas : jamais de dilemme ni d'échéance tant qu'elle dure.
