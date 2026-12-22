@@ -133,14 +133,17 @@ COMMANDS.add('calendar_session');
 ['calendar_session_add','calendar_session_remove','calendar_session_move','calendar_follow_assistant','calendar_week_copy'].forEach(command=>COMMANDS.add(command));
 const CALENDAR_CAMPS={calendar_session_add:'addSession',calendar_session_remove:'removeSession',calendar_session_move:'moveSession',calendar_follow_assistant:'followAssistant',calendar_week_copy:'copyWeek'};
 // national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
+// national_set_groupe : remplacer un convoqué (22/12/2026).
 // national_apply : candidature à un poste de sélectionneur (international-native.cjs, 07/12/2026).
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_apply','national_play_match','national_set_sheet','national_set_feuille_mode'];
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_apply','national_play_match','national_set_sheet','national_set_feuille_mode','national_set_groupe'];
 // Décisions courantes de la feuille de sélection (comme set_lineup) : réponse d'abord, écriture différée.
-const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
+const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode','national_set_groupe']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 // XV d'une sélection (fiche nationale) : lecture seule.
 COMMANDS.add('national_xv');
+// Groupe de la sélection dirigée et joueurs appelables : lecture seule.
+COMMANDS.add('national_groupe');
 // Champs de la ligne du joueur utiles au seul calcul du Niveau : retirés après la frontière de connaissance.
 const NATIONAL_XV_KEYS=['id','name','pos','fam','age','rating','renfort','clubId','niveauCalcule','knowledge','portrait','portraitIndex','portraitPath','identity','appearanceId','appearanceBuild','appearanceBankVersion','playerFacts'];
 // Retour en club (14/12/2026) : le sélectionneur seul postule aux clubs par les candidatures de mobilité (manager-career.cjs) ;
@@ -1302,13 +1305,14 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,parcoursJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,berceaux:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,resteNote:true,vedettesEcart:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(command==='new_career'&&(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0'?{dilemmes:true}:{}),...(command==='new_career'&&process.env.CD_DEFIS_CONSEIL!=='0'?{defisConseil:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,parcoursJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,resteNote:true,vedettesEcart:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(command==='new_career'&&(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0'?{dilemmes:true}:{}),...(command==='new_career'&&process.env.CD_DEFIS_CONSEIL!=='0'?{defisConseil:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
     if(/^(extend_contract|recruit|precontract_offer|affaire_|interclub_)/.test(command))action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
     // Conférence de presse : joueur choisi selon le rôle de la question (press.cjs, 16/12/2026).
     if(command==='press_conference')action.presseRoles=true;
+    if(command==='national_set_groupe')action.groupeSelection=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1345,7 +1349,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','prets_sheet','prets_entrants_sheet','base_joueurs','effectif_juillet','club_sheet','succes_carriere','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
+  const READ_ONLY=new Set(['snapshot','prets_sheet','prets_entrants_sheet','base_joueurs','effectif_juillet','club_sheet','succes_carriere','match_sheet','national_edition','national_xv','national_groupe','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1516,6 +1520,18 @@ function createBridge(options={}){
      model.nationalXV=packs.projectExtra(nationalXV);
      const projected=projectKnowledge(model);
      projected.nationalXV={...projected.nationalXV,players:projected.nationalXV.players.map(p=>p&&Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k))))};
+     return {id,ok:true,model:projected};
+    }
+    if(command==='national_groupe'){
+     if(Object.keys(payload).length)throw Error('Paramètres de groupe invalides.');
+     const nationalGroupe=national.groupe();
+     const model=snapshotRaw();
+     continuePlan(model);
+     model.nationalGroupe=packs.projectExtra(nationalGroupe);
+     const projected=projectKnowledge(model);
+     // `ratingRange` : fourchette de Niveau d'un appelable (estimation du staff de la sélection, player-knowledge.cjs).
+     const ligne=p=>Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k)||['joue','blesse','suspendu','ratingRange'].includes(k)));
+     projected.nationalGroupe={...projected.nationalGroupe,convoques:projected.nationalGroupe.convoques.map(ligne),candidats:projected.nationalGroupe.candidats.map(ligne)};
      return {id,ok:true,model:projected};
     }
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
@@ -2190,6 +2206,8 @@ function createBridge(options={}){
      // rien sans tâche confiée.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').observe();");
      if(advancesCareer||command==='responsabilite')semaineConfiee(command==='responsabilite'&&payload?.key==='qui:seances');
+     // Rendez-vous médicaux des joueurs partis ou guéris pendant cette commande (club-meetings.cjs), une fois tous les départs du jour faits.
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('clubMeetings').expirer();");
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.
@@ -2491,7 +2509,7 @@ function createBridge(options={}){
      stop={kind:'blocage',label:continuer.STOPS.blocage.label,detail:r.error};break;
     }
     if(r.check)current.check=true;
-    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,berceaux:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,resteNote:true,vedettesEcart:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
+    if(r.deferred){current.deferred=true;(current.actions??=[]).push({c:'advance_day',p:{fromDate:today},k:clock,s:seedBefore,e:seed,w:programmeJour,contrats:versionContrats,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,amicalDirect:true,mentoratSuivi:true,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,resteNote:true,vedettesEcart:true,memoireJoueurs:true,...(ctx.nativeSemaineDoublon===true?{semaineDoublon:true}:{}),dispoHebdo:true,repriseConseillee:true,bilanCourrier:true,adieuxCourrier:true,...equilibreCree(),...qualitesCree(),prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true,...(ctx.nativeFinisseursVersion===0?{}:{finisseurs:1}),transferts:actionJournal.TRANSFERTS});}
     current.days++;n++;current.lastFrom=today;
     // Décision en attente regroupée : sérialisée et validée avec le premier jour ; les jours suivants de la même
     // semaine retrouvent le chemin léger de « Jour suivant » (sans revalidation complète à chaque jour).
@@ -2549,7 +2567,7 @@ function createBridge(options={}){
    pendingFailure=null;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
-   const reading=request?.command==='snapshot'||request?.command==='national_edition'||request?.command==='national_xv';
+   const reading=request?.command==='snapshot'||request?.command==='national_edition'||request?.command==='national_xv'||request?.command==='national_groupe';
    if(!reading)projectionCache.clear();
    allowProjectionCache=reading;
    try{

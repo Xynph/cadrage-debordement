@@ -125,7 +125,10 @@ func run() -> void:
 	var payroll := P.payroll(model)
 	var counts := P.contract_counts(model)
 	var finance: Dictionary = model.clubLife.clubStrategy.finance
-	check(is_equal_approx(float(payroll.charge_weekly), float(finance.weeklyWages)), "Charge salariale lue = weeklyWages du moteur")
+	# Semaine affichée = total de la saison ÷ 52 (décision de Léo, 22/12/2026) : weeklyWages est débité à chaque semaine de jeu.
+	var semaines := int(finance.weeksPerSeason)
+	check(absf(float(payroll.charge_weekly) * 52.0 - float(finance.weeklyWages) * semaines) <= 100.0 * (semaines + 52), "Charge salariale × 52 = weeklyWages du moteur × %d semaines" % semaines)
+	check(is_equal_approx(float(payroll.debit_weekly), float(finance.weeklyWages)), "Débit hebdomadaire lu = weeklyWages du moteur")
 	check(float(payroll.charge_weekly) > float(payroll.players_weekly), "Deux mesures salariales distinctes (cotisations)")
 	check(int(counts.end_of_season) == model.decisions.recruitment.expiring.size(), "Fin de saison : Recrutement et chiffres partagés d'accord")
 	check(int(counts.by_horizon) > int(counts.end_of_season), "L'horizon est plus large que la fin de saison")
@@ -183,7 +186,7 @@ func run() -> void:
 	await settle()
 	var ligne_salaires := app.find_child("ClubWagesLink", true, false) as Control
 	var charge := ligne_salaires.find_child("Valeur", true, false) as Label if ligne_salaires != null else null
-	check(charge != null and charge.text == G.euros(payroll.charge_weekly) and texts(ligne_salaires).contains("Salaires et cotisations"), "Club : « Salaires et cotisations » = " + G.euros(payroll.charge_weekly))
+	check(charge != null and charge.text == G.euros(payroll.charge_weekly) and texts(ligne_salaires).contains("Masse totale /sem."), "Club : « Masse totale /sem. » = " + G.euros(payroll.charge_weekly))
 	await capture("club")
 	# Finances
 	app.management_ui["immersive08_finance_tab"] = "summary"
@@ -196,7 +199,7 @@ func run() -> void:
 	dump.close()
 	check(money.to_lower().contains("salaires des joueurs") and money.contains(G.salary_amount(payroll.players_weekly)), "Finances : masse salariale des joueurs = " + G.salary_amount(payroll.players_weekly))
 	check(money.contains("hors cotisations"), "Finances : « hors cotisations » annoncé")
-	check(money.contains("Salaires et cotisations") and money.contains(G.euros(payroll.charge_weekly)), "Finances : la répartition donne la même charge que le Club")
+	check(money.contains("Masse totale") and money.contains(G.euros(payroll.charge_weekly)), "Finances : la répartition donne la même charge que le Club")
 	check(money.to_lower().count("masse salariale") == money.to_lower().count("masse salariale · joueurs"), "Finances : « Masse salariale » toujours qualifiée")
 	check(money.to_lower().contains("marge courante") and money.contains("hors guichet"), "Finances : la marge hebdomadaire est qualifiée")
 	var projection: Dictionary = finance.projection
