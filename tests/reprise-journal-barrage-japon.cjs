@@ -119,6 +119,8 @@ function rejouer(sansRepere, visages = true) {
     // Carrière de départ du moteur parent, comme ses lignes (sans marque « vedettes ») : les joueurs libres des petits
     // clubs gardent leurs qualités d'avant ; l'empreinte reste celle d'avant ce lot.
     producteur.bridge.vm.run('globalThis.nativeAncienVedettes=true');
+    // Même règle pour les berceaux et les enfants du pays (22/12/2026) : la carrière de départ n'a ni leurs repères ni leurs noms.
+    producteur.bridge.vm.run('globalThis.nativeAncienBerceaux=true;globalThis.nativeAncienEnfantsPays=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
 
     const base = fs.readFileSync(fichier);
