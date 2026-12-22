@@ -781,6 +781,13 @@ const MAX_CARTES_DEPART = 60;
     // Vente de joueurs (vente-joueurs.cjs) : une offre reçue = un courrier ; accord exécuté ou tombé = un courrier.
     // Pendant la période des mutations, les offres sont regroupées dans le « Point mercato » ; une offre déjà annoncée
     // là n'est pas redonnée seule après la période.
+    // Offre reçue pour un joueur mis sur la liste des prêts (prets-pros.cjs).
+    pret_offre(F) {
+      return (F.s.pretsPros?.offres || []).filter(o => o.statut === 'ouverte' && o.expire >= F.d).flatMap(o => {
+        const p = F.players.find(x => x.id === o.joueur);
+        return p ? [{ key: o.id, player: p.id, club: o.club, vars: { ...playerVars(p), accueil: F.name(o.club), temps: { titulaire: 'une place de titulaire', rotation: 'du temps de jeu en rotation', appoint: 'un rôle de doublure' }[o.temps] || '' } }] : [];
+      });
+    },
     offre_transfert(F, t, st) {
       if (typeof venteCourriers !== 'function' || mercato(F.d)?.ouverte) return [];
       return venteCourriers(F.s).filter(c => !dejaVu(st, F.s, 'o:' + c.key));

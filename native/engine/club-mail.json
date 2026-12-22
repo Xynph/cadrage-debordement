@@ -855,6 +855,15 @@
         {"id":"acte","libelle":"Prendre acte","effets":{"a2r":"acte"},"resultat":"Le club fera sans recrue cet été."}
       ]
     },
+    "pret_offre": {
+      "categorie": "transferts", "declencheur": "pret_offre", "priorite": 21, "nature": "info", "ecran": "prets",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"{accueil} veut {joueur} en prêt","corps":"Coach, {accueil} se manifeste pour {joueur}. Ils lui proposent {temps}.\n\nTout est dans Effectif, onglet Prêts."},
+        {"sujet":"Prêt : une offre pour {joueur}","corps":"Coach, j’ai eu {accueil} au téléphone. Ils prennent {joueur} en prêt et lui promettent {temps}.\n\nÀ toi de voir dans Effectif, onglet Prêts."}
+      ],
+      "reponses": []
+    },
     "offre_transfert": {
       "categorie": "transferts", "declencheur": "offre_transfert", "priorite": 20, "nature": "info", "ecran": "ventes",
       "expediteur": "Le directeur sportif",

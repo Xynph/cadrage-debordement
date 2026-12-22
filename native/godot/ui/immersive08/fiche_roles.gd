@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fiche joueur : rôles du poste → qualités clés (idée n° 1 de la revue FM27, option A choisie par Léo le 22/11/2026).
-## Le moteur ne connaît pas de rôles : cette table rugby (trois rôles par poste) n'est lue que par l'écran. Chaque rôle
+## Même table que le moteur (niveau-calcule.cjs, trois rôles par poste). « Lui donner ce rôle » : commande `set_player_role`,
+## joueurs de notre effectif, rôles de son poste principal ; le Niveau montré est alors celui de ce rôle. Chaque rôle
 ## a quatre qualités clés (vert) et quatre utiles (bleu), prises dans les 36 attributs (attributesV2).
 ## Note du rôle = NIVEAU AU RÔLE (niveau-calcule.cjs, projection `niveauCalcule.roles` : poids du poste + qualités clés
 ## et utiles du rôle), montré en LETTRE E- à S+ comme le Niveau (décision de Léo du 24/11/2026 : jamais de chiffre) ;
@@ -22,6 +23,7 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
 
 const CLE := Charte.CONDITION
 const UTILE := Charte.MORAL
@@ -229,6 +231,16 @@ const COL_LARGEUR := 266.0
 ## Formes courtes des noms de qualité trop longs pour leur colonne au plancher de 12 px.
 const COURTS := PlayerAttributes.COURTS
 
+## Rôle qu'on peut lui donner : joueur de notre effectif, rôle de son poste principal, autre que le sien, hors match.
+static func donnable(app: Control, player: Dictionary, id: String, son_role: String, notre: bool) -> bool:
+	if not notre or son_role.is_empty() or id == son_role or not app._live().is_empty() or bool(player.get("calledUp", false)): return false
+	var r := role(id)
+	var sien := role(son_role)
+	if r.is_empty() or sien.is_empty() or r[1] != sien[1]: return false
+	for p: Variant in app.model.get("squad", []):
+		if p is Dictionary and str(p.get("id", "")) == str(player.get("id", "")): return true
+	return false
+
 ## Haut de la carte (zone 0-1420 × 60-280) ; la courbe des notes reste dessous.
 ## `model` : modèle de notation des lettres (référence de l'effectif) ; vide = celui du club (app.model).
 static func carte(card: Control, app: Control, player: Dictionary, values: Dictionary, model: Dictionary = {}) -> void:
@@ -273,7 +285,13 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 	var r: Array = role(str(e.role))
 	var plages: Dictionary = player.get("attributesV2Range") if player.get("attributesV2Range") is Dictionary else {}
 	if not r.is_empty():
-		D.text(card, COL_X, 86, "%s · %s" % [str(r[2]).to_upper(), POSTE[r[1]].to_upper()], 16, Charte.IVOIRE_2, 700, 460).name = "PlayerRoleChoisi"
+		var donner := donnable(app, player, str(r[0]), son_role, notre)
+		D.text(card, COL_X, 86, "%s · %s" % [str(r[2]).to_upper(), POSTE[r[1]].to_upper()], 16, Charte.IVOIRE_2, 700, 330 if donner else 460).name = "PlayerRoleChoisi"
+		if donner:
+			var bouton := PastilleAction.creer(card, COL_X + COL_PAS + COL_LARGEUR, 62, "Lui donner ce rôle", "", "PlayerRoleDonner", Charte.IVOIRE, Callable(), false, true, true)
+			bouton.tooltip_text = ""
+			bouton.disabled = app.waiting
+			bouton.pressed.connect(func(): app._command("set_player_role", {"playerId": str(player.get("id", "")), "roleId": str(r[0])}))
 		for k in 2:
 			var ligne := 116.0
 			for cle: String in r[3 + k]:
