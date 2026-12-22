@@ -1,6 +1,6 @@
 'use strict';
 // Annonce de la liste du sélectionneur (22/12/2026), carrière Monde complète : la liste retouchée avant le rassemblement se
-// rejoue à l'identique depuis un journal coupé ; une ligne new_career sans la marque `annonceListe` rend la carrière d'avant.
+// rejoue à l'identique depuis un journal coupé ; une carrière créée sans la règle n'annonce rien, reprise comprise.
 if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
   const r = require('node:child_process').spawnSync(process.execPath, ['--max-old-space-size=3000', ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit' });
   process.exit(r.status ?? 1);
@@ -27,14 +27,11 @@ function jusqua(jeu, model, condition, ou) {
 }
 
 test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000 }, () => {
-  const partie = path.join(racine, 'partie'), coupe = path.join(racine, 'coupe'), copie = path.join(racine, 'copie');
+  const partie = path.join(racine, 'partie'), coupe = path.join(racine, 'coupe');
   const jeu = E.ouvrir(partie, { savePolicy: 'mois', deferredCommits: false, annonceListe: true });
   let attendu;
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG' }));
-    // Journal coupé avant le premier match (joué, il publie le profil et vide le journal) : porte encore la création.
-    model = jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
-    E.couper(partie, copie);
     model = jusqua(jeu, model, m => !!m.international.annonce, 'annonce');
     const { annonce } = model.international, jour = model.meta.calendarToday;
     const avance = (Date.parse(annonce.from) - Date.parse(jour)) / 86400000;
@@ -67,12 +64,22 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
     try { j.call('snapshot'); return lire(j, 'S.national'); } finally { j.bridge.close(); }
   };
   assert.deepEqual(rejouer(coupe), attendu, 'reprise identique');
+});
 
-  const lignes = E.lignes(copie), creation = lignes.find(l => l.c === 'new_career');
-  assert.ok(creation, 'création encore au journal');
-  assert.equal(creation.annonceListe, true, 'création marquée');
-  assert.ok(lignes.every(l => l === creation || l.annonceListe === undefined), 'marque sur la seule ligne new_career');
-  fs.writeFileSync(path.join(E.profil(copie), 'journal-actions.jsonl'), lignes.map(({ annonceListe, ...reste }) => JSON.stringify(reste) + '\n').join(''));
-  const ancienne = rejouer(copie);
-  assert.equal('annonce' in ancienne, false, 'carrière d’avant : aucune annonce');
+// La création est une sauvegarde complète (jamais une ligne du journal) : la règle suit le profil, pas une marque de ligne.
+test('carrière créée sans la règle : aucune annonce, reprise du journal comprise', { timeout: 1800000 }, () => {
+  const partie = path.join(racine, 'ancienne'), coupe = path.join(racine, 'ancienne-coupe');
+  const jeu = E.ouvrir(partie, { savePolicy: 'mois', deferredCommits: false, annonceListe: false });
+  let attendu;
+  try {
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG' }));
+    for (let n = 0; n < 2; n++) model = jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
+    attendu = lire(jeu, 'S.national');
+    assert.equal('annonce' in attendu, false, 'aucune annonce');
+    E.couper(partie, coupe);
+    assert.ok(E.lignes(coupe).some(l => l.c === 'advance_day'), 'jours au journal, à rejouer');
+  } finally { jeu.bridge.close(); }
+  // Rouverte par un jeu qui connaît la règle : la carrière d'avant reste intacte.
+  const reprise = E.ouvrir(coupe, { annonceListe: true });
+  try { reprise.call('snapshot'); assert.deepEqual(lire(reprise, 'S.national'), attendu); } finally { reprise.bridge.close(); }
 });
