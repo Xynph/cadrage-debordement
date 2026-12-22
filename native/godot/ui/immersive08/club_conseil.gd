@@ -22,6 +22,8 @@ static func _remplir_rangee(hote: Control, haut: float, largeur: float, icone: S
 	var place_lien := Kit.largeur("Stade →", 18) + 6.0
 	var fin := largeur - 8.0 - place_lien - 6.0
 	var large := C.font(700).get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(26))).x / C.density + 8.0
+	# Libellé trop long pour sa place (12 px réels en 1280 × 720) : la valeur avance jusqu'à la flèche, seule sur sa ligne.
+	if Kit.largeur(libelle, 19) > fin - large - 52.0: fin = largeur - 8.0 - Kit.largeur(lien, 18) - 14.0
 	Kit.texte(hote, 44, haut + 32, libelle, Charte.IVOIRE, fin - large - 52.0, 19)
 	var chiffre := D.text(hote, fin, haut + 34, valeur, 26, couleur, 700, large, HORIZONTAL_ALIGNMENT_RIGHT)
 	chiffre.name = "Valeur"

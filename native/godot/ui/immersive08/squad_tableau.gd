@@ -468,11 +468,27 @@ func _totaux(players: Array) -> void:
 		_bandeau_totaux.remove_child(enfant)
 		enfant.queue_free()
 	var x := 0.0
-	for d: Dictionary in _definitions_totaux(players):
-		var l := maxf(R.largeur(str(d.v), 34, 800) + R.largeur(str(d.cap).to_upper(), 17) + 52.0, 180.0)
+	var definitions := _definitions_totaux(players)
+	# Tuiles d'au moins 180 ; si la rangée dépasse (légendes relevées à 12 px réels en 1280 × 720), les marges se resserrent.
+	var justes: Array[float] = []
+	var larges: Array[float] = []
+	for d: Dictionary in definitions:
+		justes.append(R.largeur(str(d.v), 34, 800) + R.largeur(str(d.cap).to_upper(), 17) + 38.0)
+		larges.append(maxf(justes.back() + 14.0, 180.0))
+	var ecart := 12.0
+	var dispo := _bandeau_totaux.size.x / C.density
+	var total := ecart * (definitions.size() - 1)
+	var jeu := 0.0
+	for i in definitions.size():
+		total += larges[i]
+		jeu += larges[i] - justes[i]
+	var serre := clampf((total - dispo) / jeu, 0.0, 1.0) if jeu > 0.0 else 0.0
+	for i in definitions.size():
+		var d: Dictionary = definitions[i]
+		var l := larges[i] - (larges[i] - justes[i]) * serre
 		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, 60), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), 34)
 		var bouton := R.cliquable(tuile, d.act, "TotalTuileOuvrir_" + str(d.id), str(d.cap))
 		# Mini-courbe au survol (relevé hebdomadaire du moteur, mêmes bulles que le Bureau et l'Entraînement).
 		if str(d.id) == "Condition": Courbe.lier(app, bouton, "condition", "Condition du groupe")
 		elif str(d.id) == "Moral": Courbe.lier(app, bouton, "morale", "Moral du vestiaire")
-		x += l + 12.0
+		x += l + ecart

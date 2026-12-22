@@ -14,7 +14,7 @@ test('Plancher de 12 px réels sur les écrans principaux', { skip: !process.env
     '--script', path.resolve(__dirname, 'godot-plancher-12px.gd'),
   ], {
     env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_HARNAIS_COURRIER_LU: '1', CD_GODOT_DATA_DIR: profile },
-    encoding: 'utf8', windowsHide: true, timeout: 420000,
+    encoding: 'utf8', windowsHide: true, timeout: Number(process.env.CD_PLANCHER_DELAI || 900000),
   });
   const output = (result.stdout || '') + (result.stderr || '');
   fs.writeFileSync(path.join(profile, 'godot.log'), output);

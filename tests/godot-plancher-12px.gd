@@ -50,7 +50,10 @@ func run() -> void:
 	await Flow.settle_club_meetings(app, self, check)
 	close_gabi()
 	var total := 0
-	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+	var tailles: Array = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+	# Reprise rapide en local d'un défaut propre au plus petit écran.
+	if OS.get_environment("CD_PLANCHER_PETIT") == "1": tailles = tailles.slice(0, 1)
+	for taille: Vector2i in tailles:
 		root.size = taille
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await settle(8)
@@ -64,7 +67,7 @@ func run() -> void:
 	quit(0 if echecs.is_empty() else 1)
 
 const ECRANS := ["Bureau", "Réception", "Effectif", "Contrats", "Vestiaire", "Composition", "Recrutement Base", "Recrutement Plan",
-	"Recrutement XV", "Transferts", "Négociation", "Club", "Staff", "Finances", "Calendrier", "Classements", "Sélections", "Avant-match", "Préparation"]
+	"Recrutement XV", "Transferts", "Négociation", "Club", "Staff", "Finances", "Calendrier", "Classements", "Sélections", "Avant-match", "Préparation", "Fiche joueur"]
 
 func aller(ecran: String) -> bool:
 	close_gabi()
@@ -91,6 +94,11 @@ func aller(ecran: String) -> bool:
 				if joueur is Dictionary and bool(joueur.get("available", false)): cible = joueur; break
 			if cible.is_empty(): return false
 			app.SquadViews.contract(app, cible, true)
+		"Fiche joueur":
+			app._navigate("Effectif"); await settle(3)
+			var effectif: Array = app.model.get("squad", [])
+			if effectif.is_empty(): return false
+			app.navigation_controller.open_entity({"kind": "player", "id": str(effectif[0].id)})
 		"Avant-match": app._navigate("Match")
 		"Sélections":
 			if not app.model.get("international") is Dictionary: return false
@@ -131,7 +139,112 @@ func visiter(ecran: String, taille: Vector2i) -> int:
 	petits = unique(petits)
 	for ligne: String in petits: print("PLANCHER ", etiquette, " : ", ligne)
 	check(petits.is_empty(), "%s : aucun texte sous 12 px réels (%d) %s" % [etiquette, petits.size(), str(petits.slice(0, 6))])
+	if taille == Vector2i(1280, 720): rognes_et_chevauches(ecran, etiquette)
 	return petits.size()
+
+const DEJA_LA := ["se touchent « ▶ » et « Meneur »"]
+
+## Encre d'un texte d'une seule ligne (corps des lettres, sans les jambages), en pixels de la fenêtre ; {} sinon.
+func encre(c: Control) -> Dictionary:
+	var texte := ""
+	var alignement := HORIZONTAL_ALIGNMENT_LEFT
+	var coupe := false
+	var marge := 0.0
+	if c is Label:
+		var l := c as Label
+		if l.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in l.text: return {}
+		texte = l.text
+		alignement = l.horizontal_alignment
+		coupe = l.clip_text or l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
+	elif c is Button:
+		var b := c as Button
+		if b.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in b.text or b.icon != null: return {}
+		texte = b.text
+		alignement = b.alignment
+		coupe = b.clip_text or b.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
+		var boite := b.get_theme_stylebox("normal")
+		if boite != null: marge = boite.get_margin(SIDE_LEFT)
+	if texte.strip_edges().is_empty(): return {}
+	var police: Font = c.get_theme_font("font")
+	var corps: int = c.get_theme_font_size("font_size")
+	var voulu := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+	var large := minf(voulu, c.size.x) if coupe else voulu
+	var x := marge
+	if alignement == HORIZONTAL_ALIGNMENT_CENTER: x = (c.size.x - large) / 2.0
+	elif alignement == HORIZONTAL_ALIGNMENT_RIGHT: x = c.size.x - large - marge
+	var haut := police.get_height(corps)
+	var y := 0.0
+	if c is Button or (c as Label).vertical_alignment == VERTICAL_ALIGNMENT_CENTER: y = (c.size.y - haut) / 2.0
+	elif (c as Label).vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM: y = c.size.y - haut
+	var montant := police.get_ascent(corps)
+	var rect: Rect2 = c.get_global_transform_with_canvas() * Rect2(x, y + montant * .3, large, montant * .65)
+	return {"noeud": c, "texte": texte.strip_edges().left(34), "rect": rect, "points": voulu > c.size.x + 1.0 and coupe}
+
+## Transparence cumulée et boîtes qui coupent : le texte réellement peint.
+func peint(c: Control) -> bool:
+	var n: Node = c
+	var alpha := 1.0
+	while n is CanvasItem:
+		alpha *= (n as CanvasItem).modulate.a
+		n = n.get_parent()
+	return alpha > .05
+
+## À 1280 × 720 : aucun texte hors de sa boîte (fenêtre, ancêtre qui coupe, tuile du bandeau), aucun texte qui en touche
+## un autre, aucun texte sur une jauge voisine.
+func rognes_et_chevauches(ecran: String, etiquette: String) -> void:
+	var textes: Array[Dictionary] = []
+	for n: Node in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or c.size.x < 1.0 or not (c is Label or c is Button) or not peint(c): continue
+		var e := encre(c)
+		if not e.is_empty() and Rect2(Vector2.ZERO, Vector2(1280, 720)).intersects(e.rect): textes.append(e)
+	var fautes: Array[String] = []
+	var points: Array[String] = []
+	for e: Dictionary in textes:
+		var c: Control = e.noeud
+		var r: Rect2 = e.rect
+		if e.points: points.append("points de suspension « %s »" % e.texte)
+		var cadre := Rect2(0, 0, 1280, 720)
+		var a: Node = c.get_parent()
+		var hors := false
+		while a is Control:
+			var p := a as Control
+			var defile := p is ScrollContainer and (p as ScrollContainer).horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED
+			if defile: break
+			if p.clip_contents or p is ScrollContainer or p.name == "RosterTuilesTotaux":
+				var zone: Rect2 = p.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, p.size)
+				if r.get_center().y < zone.position.y or r.get_center().y > zone.end.y: hors = true
+				else: cadre = cadre.intersection(Rect2(zone.position.x, cadre.position.y, zone.size.x, cadre.size.y))
+			a = a.get_parent()
+		if not hors and (r.position.x < cadre.position.x - 1.0 or r.end.x > cadre.end.x + 1.0):
+			fautes.append("rogné « %s » (%.0f–%.0f hors de %.0f–%.0f)" % [e.texte, r.position.x, r.end.x, cadre.position.x, cadre.end.x])
+		for f: Node in c.get_parent().get_children():
+			var jauge := f as Panel
+			if jauge == null or jauge == c or not jauge.is_visible_in_tree(): continue
+			var zone: Rect2 = jauge.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, jauge.size)
+			# Un rail de jauge est court ; les lignes du terrain traversent tout le panneau.
+			if zone.size.y <= 8.0 and zone.size.x >= 30.0 and zone.size.x <= 300.0 and r.grow_individual(2, 0, 2, 0).intersects(zone):
+				fautes.append("sur une jauge « %s »" % e.texte)
+	for i in textes.size():
+		for j in range(i + 1, textes.size()):
+			var x: Dictionary = textes[i]
+			var y: Dictionary = textes[j]
+			var cx: Control = x.noeud
+			var cy: Control = y.noeud
+			if cx.get_parent() != cy.get_parent() or cx.is_ancestor_of(cy) or cy.is_ancestor_of(cx): continue
+			# Ombre ou doublure : le même texte au même endroit.
+			if x.texte == y.texte and (x.rect as Rect2).position.distance_to((y.rect as Rect2).position) < 4.0: continue
+			if (x.rect as Rect2).grow_individual(1.5, 0, 1.5, 0).intersects(y.rect):
+				fautes.append("se touchent « %s » et « %s »" % [x.texte, y.texte])
+	for ligne: String in unique(points): print("PLANCHER-POINTS ", etiquette, " : ", ligne)
+	fautes = unique(fautes)
+	# Déjà ainsi avant le plancher de 12 px : signalé, non bloquant.
+	for ancien: String in DEJA_LA:
+		if fautes.has(ancien):
+			print("PLANCHER-DEJA-LA ", etiquette, " : ", ancien)
+			fautes.erase(ancien)
+	for ligne: String in fautes: print("PLANCHER-ROGNE ", etiquette, " : ", ligne)
+	check(fautes.is_empty(), "%s : ni texte rogné ni textes qui se touchent (%d) %s" % [etiquette, fautes.size(), str(fautes.slice(0, 6))])
 
 func unique(liste: Array[String]) -> Array[String]:
 	var vu := {}

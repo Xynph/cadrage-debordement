@@ -227,12 +227,14 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 		for j in entries.size():
 			var pair: Array = entries[j]
 			var y := origine.y + titre + 10 + pas * (j + 1) - pas * .28
-			var nom := D.text(parent, x, y, pair[1], libelle, Charte.IVOIRE, 500, colonne - (80.0 if fourchettes.has(pair[0]) else 46.0 if fleches.is_empty() else 34.0 + retrait), HORIZONTAL_ALIGNMENT_LEFT, bool(tailles.get("corps", true)))
+			var place_nom := colonne - (80.0 if fourchettes.has(pair[0]) else 46.0 if fleches.is_empty() else 34.0 + retrait)
+			var nom := D.text(parent, x, y, pair[1], libelle, Charte.IVOIRE, 500, place_nom, HORIZONTAL_ALIGNMENT_LEFT, bool(tailles.get("corps", true)))
 			# Plancher de 12 px (1280 × 720) : « Chasse au coup de … » prend sa forme courte, nom complet dans la bulle.
 			if C.dense() and PlayerAttributes.COURTS.has(pair[0]):
 				var police: Font = nom.get_theme_font("font")
-				if police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > nom.size.x:
+				if police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > C.px(place_nom + 10.0):
 					nom.text = str(PlayerAttributes.COURTS[pair[0]])
+					nom.size.x = C.px(place_nom)
 					nom.mouse_filter = Control.MOUSE_FILTER_PASS
 			var value: Variant = values.get(pair[0])
 			var plage: Variant = fourchettes.get(pair[0])
