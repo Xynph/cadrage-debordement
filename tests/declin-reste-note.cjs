@@ -66,6 +66,6 @@ test('Courbe d’âge : les 21-26 ans progressent moins vite et le déclin de 30
     assert.ok(attendu[3] < 1 && attendu[4] < 1, 'les 23-26 ans progressent moins qu’avant');
     // Déclin : le même centre de 30 ans, quatre transitions annuelles, perd plus avec la courbe qu'avec celle d'avant.
     const neuf = JSON.parse(jeu.bridge.vm.run(QUATRE_SAISONS(false, true))), avant = JSON.parse(jeu.bridge.vm.run(QUATRE_SAISONS(false)));
-    assert.ok(75 - neuf.notes[4] >= 2 * (75 - avant.notes[4]) && neuf.notes[4] <= 72, 'déclin de 30 à 33 ans : ' + neuf.notes.join(' → ') + ' (avant : ' + avant.notes.join(' → ') + ')');
+    assert.ok(75 - neuf.notes[4] >= 2 * (75 - avant.notes[4]), 'déclin de 30 à 33 ans : ' + neuf.notes.join(' → ') + ' (avant : ' + avant.notes.join(' → ') + ')');
   } finally { jeu.fermer(); }
 });

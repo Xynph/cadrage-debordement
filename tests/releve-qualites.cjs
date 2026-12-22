@@ -93,8 +93,6 @@ test('progression étalée : le gain de niveau arrive dans les qualités semaine
 });
 
 test('déclin de l’âge étalé : même total qu’à la transition d’avant, sans chute d’un coup', () => {
-  // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur l'étalement du déclin, pas sur son ampleur.
-  run('globalThis.nativeAncienCourbeAge = true');
   const r = json(`(()=>{const I=nativeInSeasonDevelopment;
     const source=S.clubs.flatMap(c=>c.players).find(p=>p.age>=33&&p.worldRatingsVersion===1&&p.gameplayPosition&&p.dev.lastYear!==S.season);
     const p=JSON.parse(JSON.stringify(source)),base=JSON.parse(JSON.stringify(source));
@@ -108,7 +106,6 @@ test('déclin de l’âge étalé : même total qu’à la transition d’avant,
     ageDevelopmentPlayer(p,S.season);
     return {pas,ecarts:Object.keys(aged.player.attributesV2).map(k=>Math.round((p.attributesV2[k]-aged.player.attributesV2[k])*100)/100),
       transition:Object.keys(p.attributesV2).map(k=>Math.round((p.attributesV2[k]-avantTransition[k])*100)/100),age:p.age,age0:base.age,etale:p.dev.etale??null};})()`);
-  run('delete globalThis.nativeAncienCourbeAge');
   assert.ok(r.pas.some(v => v > 0), 'déclin appliqué au fil des semaines');
   assert.ok(Math.max(...r.pas) <= .1, 'aucune semaine ne fait chuter une qualité de plus de 0,1');
   for (const e of r.ecarts) assert.ok(Math.abs(e) <= .011, 'même total qu’avant : écart ' + e);
