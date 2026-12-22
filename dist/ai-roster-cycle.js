@@ -402,7 +402,7 @@ function aiRosterRecruitmentChoice(c,targets){
  }).reachable).map(t=>({id:t.p.id,pos:t.need.pos,fee:t.finance.fee,wage:t.p.salary,
   rating:clamp(Math.round(t.evidence.noteMin),0,100)}));
  const choice=CDClubAI.decideClub({cash:Math.max(0,c.cash-400000),
-  wageRoom:Math.max(0,aiRosterWageLimit(c)-aiRosterPayroll(c)),
+  wageRoom:Math.max(0,aiRosterWageLimitFenetre(c)-aiRosterPayroll(c)),
   needs:[...new Set(targets.map(t=>t.need.pos))],candidates:pool}).candidate;
  return choice?targets.find(t=>t.p.id===choice.id)||null:null;
 }
@@ -415,6 +415,32 @@ function aiRosterAuctionWinner(offers){
  return offers.slice().sort((a,b)=>b.priority-a.priority||
   b.cashBuffer-a.cashBuffer||a.clubId-b.clubId)[0];
 }
+// Libres et clubs gérés (piste C2, choix de Léo du 21/12/2026, marque clubsGeresLibres ; réglages affaires-transferts.json
+// libre.clubsGeres) : pendant une fenêtre de recrutement, la cellule de recrutement d'un club géré évalue la vraie note d'un libre à
+// ±ecartNote près (écart fixe par joueur et par club, sans tirage), au lieu de la déduire de son salaire ; et sa limite de salaire
+// s'élargit de margeFenetre pour signer un libre. Sans la marque : estimation par le salaire et limite seule.
+function aiRosterLibresReglages(){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.clubsGeres:null;
+ return r&&globalThis.nativeAncienClubsGeresLibres!==true?r:null;
+}
+function aiRosterEvidenceLibre(c,p){
+ const r=aiRosterLibresReglages();
+ if(!r||!Number.isFinite(p.rating))return recruitmentEvidence(p,false);
+ const e=r.ecartNote,n=clamp(p.rating+seedHash(p.id+':'+c.id)%(2*e+1)-e,0,100);
+ return {seen:false,stale:false,noteMin:clamp(n-e,0,100),noteMax:clamp(n+e,0,100),potentialMin:null,potentialMax:null,quality:n,label:'Évaluation de la cellule de recrutement'};
+}
+function aiRosterWageLimitFenetre(c){
+ const r=aiRosterLibresReglages(),l=aiRosterWageLimit(c);
+ return r?Math.round(l*(1+r.margeFenetre)):l;
+}
+// Garde (piste C2, décision de Léo du 21/12/2026) : pendant la fenêtre, les clubs gérés laissent les meilleurs libres
+// (note réglée, au plus « nombre ») qui accepteraient notre club, pour qu'il en reste toujours à notre portée.
+function aiRosterLibresGardes(pool){
+ const g=aiRosterLibresReglages()?.garde;
+ if(!g)return new Set();
+ return new Set(pool.filter(p=>p.rating>=g.note&&!(typeof vedetteRefus==='function'&&vedetteRefus(p)))
+  .sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,g.nombre).map(p=>p.id));
+}
 function aiRosterMarketProposals(clubs,pool){
  const proposals=[];
  for(const {c,urgent} of clubs){
@@ -423,7 +449,7 @@ function aiRosterMarketProposals(clubs,pool){
   const candidates=aiRosterPopulationActive()?aiRosterPopulationTargets(c,pool):recruitmentTargets(c,pool,false);
   const eligible=candidates
    .filter(t=>t.within&&(aiRosterPopulationActive()?t.need.score>=20:t.need.score>=45)&&t.p.salary<=Math.max(1000,c.base*250)&&
-    aiRosterPayroll(c)+t.p.salary<=aiRosterWageLimit(c)&&c.cash-t.finance.fee>=400000);
+    aiRosterPayroll(c)+t.p.salary<=aiRosterWageLimitFenetre(c)&&c.cash-t.finance.fee>=400000);
   const best=aiRosterRecruitmentChoice(c,eligible);
   if(!best)continue;
   proposals.push({c,clubId:c.id,best,playerId:best.p.id,
@@ -453,12 +479,15 @@ function aiRosterRecruitmentWeek(){
  // Plusieurs tours permettent au club perdant une concurrence de rechercher
  // un autre renfort, au lieu de réserver illégitimement le même joueur.
  const windowLimit=aiRosterPopulationActive()?S.clubs.length*2:6;
+ let gardes=null;
  for(let turn=0;turn<6&&count<windowLimit;turn++){
   // Joueurs sous contrat et vivier en ensembles d'identifiants (mêmes tests que les doubles boucles d'origine) ;
   // seule la signature ci-dessous ajoute un joueur à un effectif pendant le tour.
   const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
   const pool=[...new Map([...S.market,...e.freeAgents].map(p=>[p.id,p])).values()]
    .filter(p=>(!aiRosterPopulationActive()||p.age>=18)&&!owned.has(p.id)&&p.age<p.dev.retireAge-1);
+  if(!gardes)gardes=aiRosterLibresGardes(pool);
+  if(gardes.size)for(let i=pool.length-1;i>=0;i--)if(gardes.has(pool[i].id))pool.splice(i,1);
   const pooled=new Set(pool.map(p=>p.id));
   if(!pool.length)break;
   const offers=aiRosterMarketProposals(others,pool);
@@ -479,7 +508,7 @@ function aiRosterRecruitmentWeek(){
    if(aiRosterReport(c.id).recruited>=aiRosterSeasonRecruitLimit(c)||!aiRosterMayRecruit(c)||
     !pooled.has(p.id)||owned.has(p.id)||
     c.cash-best.finance.fee<400000||
-    aiRosterPayroll(c)+p.salary>aiRosterWageLimit(c))continue;
+    aiRosterPayroll(c)+p.salary>aiRosterWageLimitFenetre(c))continue;
    c.cash-=best.finance.fee;
    p.contractEnd=S.season+Math.min(2,Math.max(1,p.dev.retireAge-p.age-1));
    p.joinedSeason=S.season;p.joinedRound=S.round;c.players.push(p);owned.add(p.id);
@@ -697,7 +726,7 @@ function aiRosterPopulationTargets(c,pool){
  const needs=aiRosterMarketNeeds(c),out=[],own=new Set(c.players.map(q=>q.id));
  for(const p of pool){
   if(own.has(p.id)||p.age>=p.dev.retireAge-1)continue;
-  const evidence=recruitmentEvidence(p,false);
+  const evidence=aiRosterEvidenceLibre(c,p);
   // Use the same public estimate for both players. A centre graduate can
   // provide succession cover at an equivalent estimated level.
   const succession=p.age<=22&&p.population?.origin==='academy';

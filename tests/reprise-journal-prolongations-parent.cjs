@@ -9,6 +9,7 @@ const M = require('./helpers/carriere-monde.cjs');
 const { fixture, installer, options } = require('./helpers/profil-journal-prolongations.cjs');
 const { cloreSaison } = require('./helpers/clore-saison-monde.cjs');
 const J = require('../native/engine/action-journal.cjs');
+const { basculeReglesDeLaBase } = require('./helpers/mouvements-juillet.cjs');
 
 for (const cas of ['cadre', 'joker']) {
   test('Monde : le journal marqué du parent conserve le ' + (cas === 'cadre' ? 'cadre prolongé en mars' : 'choix de l’espoir'), () => {
@@ -88,7 +89,9 @@ for (const cas of ['cadre', 'joker']) {
         verifierReponse(run);
       }
       cloreSaison(run);
-      jeu.call('next_season', { confirmed: true });
+      // Journal figé du parent : la bascule garde les règles de sa base (piste C2 : un club géré ne signe plus l'ancien espoir
+      // de la base, et l'indemnité de formation de 175 000 € disparaîtrait).
+      basculeReglesDeLaBase(jeu, () => jeu.call('next_season', { confirmed: true }));
 
       function verifierRentree(lire) {
         assert.equal(lire('S.season'), 2);
