@@ -235,7 +235,6 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	screen.disabled = screen_count == 0
 	screen.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
-	salary_period.tooltip_text = preload("res://ui/salary_display.gd").CONVENTION
 	var attribute_scale := _choice(display,"Échelle des qualités",["Sur 100","Sur 20"],"PreferencesAttributeScale")
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
 	stadium.get_parent().visible = Match3D.actif()

@@ -10,6 +10,7 @@ extends RefCounted
 ## un clic sur un cran envoie `precontract_offer` (mêmes paramètres que l'ancienne fenêtre) ; l'état revient en pastille.
 ## L'affaire dédiée « précontrat » (sens prévu dans le moteur) viendra plus tard.
 ## Exemple : `Pages.ouvrir(app, "interclub", {"club_id": 7})` ou `{"nom": "Dupont"}` filtre la liste à l'entrée.
+const LF = preload("res://ui/libelles_finance.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -1068,7 +1069,7 @@ static func _entete_calendrier(app: Control, carte: Control, largeur: float, pre
 		var caisse: Variant = app.model.get("finance", {}).get("cash")
 		if caisse is int or caisse is float: droite.append(["Trésorerie " + G.euros(caisse), Pieces.TURQUOISE, "money", "PreContractBudget"])
 	else:
-		droite.append(["Budget %s / %s" % [G.euros(int(budget.get("disponible", 0))), G.euros(Budget.season_total(budget))], Pieces.TURQUOISE, "money", "PreContractBudget"])
+		droite.append([LF.libelle("budget_transferts") + " %s / %s" % [G.euros(int(budget.get("disponible", 0))), G.euros(Budget.season_total(budget))], Pieces.TURQUOISE, "money", "PreContractBudget"])
 		var ferme := Budget.extension_closed(budget)
 		var epuisee := int(budget.get("demandes", 0)) >= int(budget.get("rallongeMax", 2)) and int(budget.get("rallongeMax", 2)) > 0
 		var mot := "Rallonge fermée · " + ferme if not ferme.is_empty() else "Rallonge épuisée" if epuisee else "Rallonge possible"
