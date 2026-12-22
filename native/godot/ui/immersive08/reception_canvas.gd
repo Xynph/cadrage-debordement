@@ -1,8 +1,8 @@
 extends RefCounted
-## Réception, maquette B « Répondre depuis la liste » (choix de Léo du 08/12/2026 : « B mais plutôt 1/3 liste des mails,
-## 2/3 mail en cours ») : rangée de filtres et de services colorés sur toute la largeur, liste groupée par jour à gauche
-## (un courrier à faire porte ses réponses en boutons sur sa ligne), mail ouvert à droite (réponses en tuiles, avis de
-## Gabi, jamais d'effet annoncé), gabarits presse (coupure de journal) et médical (tableau de l'infirmerie).
+## Réception, sobre comme la boîte de Football Manager (Léo, 22/12/2026) : à gauche un tiers, trois vues (Tous, Non lus,
+## À traiter), la recherche et la liste groupée par jour ; à droite deux tiers, le mail ouvert sur toute la hauteur (réponses
+## en tuiles, avis de Gabi, jamais d'effet annoncé), gabarits presse (coupure de journal) et médical (infirmerie). Rien
+## sous les deux colonnes : les débuts d'un jeune se lisent dans leur courrier (reception_debut.gd).
 const Copy = preload("res://ui/management_copy.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const RoomIdentityCouleurs = preload("res://ui/contextual/rooms/room_identity.gd")
@@ -15,17 +15,16 @@ const U = preload("res://ui/management_state.gd")
 const GameSkin = preload("res://ui/game_skin.gd")
 const Reading = preload("res://ui/immersive08/reception_reading.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
-const Debut = preload("res://ui/immersive08/reception_debut.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Liste = preload("res://ui/immersive08/reception_liste.gd")
-const Replie = preload("res://ui/immersive08/reception_replie.gd")
+const Outils = preload("res://ui/immersive08/shell_outils.gd")
+const Filtres = preload("res://ui/immersive08/reception_filtres.gd")
 const Lettre = preload("res://ui/immersive08/reception_lettre.gd")
 const Coupure = preload("res://ui/immersive08/reception_coupure_infirmerie.gd")
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const RegleCourrier = preload("res://ui/regle_courrier.gd")
 const BarreTemps = preload("res://ui/barre_temps.gd")
 
-const CATEGORIES = ["Tous", "Staff", "Médical", "Conseil", "Transferts", "Compétitions"]
 const ICONS = {"Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"mail", "Météo":"cloud"}
 ## Les couleurs des catégories de courrier (jetons de la charte) vivent dans reception_messages.gd (`couleur`).
 const ROUTES = {"Staff":"Préparation", "Médical":"Effectif", "Conseil":"Club", "Transferts":"Recrutement", "Formation":"Formation", "Compétitions":"Calendrier", "Club":"Bureau", "Météo":"Composition"}
@@ -42,8 +41,6 @@ const DETAIL_WIDTH := 2248.0 - 744.0 - 18.0
 ## Marge intérieure du mail et largeur maximale de la colonne de lecture (≈ 700 px de la maquette).
 const PAD := 44.0
 const READING_MAX := 1100.0
-## Services expéditeurs (clés de `_service`), dans l'ordre des filtres : seuls ceux qui ont du courrier sont montrés.
-const SERVICES = ["Médical", "Staff", "Compétitions", "Transferts", "Presse", "Conseil", "Sélections", "Formation", "Calendrier", "Invitation", "Météo", "Club"]
 ## Icône du service expéditeur (palette existante) ; un portrait n'est montré que pour une personne identifiée.
 const SERVICE_ICONS = {"Presse":"globe", "Sélections":"flag", "Calendrier":"calendar", "Invitation":"people", "Staff":"train", "Médical":"heart", "Conseil":"shield", "Transferts":"search", "Formation":"school", "Compétitions":"trophy", "Club":"home", "Météo":"cloud"}
 ## Délai avant qu'une demande du club sans réponse soit classée (club-mail.json, cadence.delaiReponse).
@@ -67,14 +64,16 @@ static var _w := DETAIL_WIDTH
 
 static func _state(app: Control) -> Dictionary:
 	if not app.management_ui.has("reception"):
-		app.management_ui.reception = {"folder":0, "category":"Tous", "selected":"", "oldest_first":false, "marks":{}, "scroll":0}
+		app.management_ui.reception = {"folder":0, "category":"Tous", "selected":"", "oldest_first":false, "marks":{}, "scroll":0, "recherche":"", "recherche_ouverte":false}
 	var state: Dictionary = app.management_ui.reception
 	if not state.has("activity_filter"): state.activity_filter = "all"
 	if not state.has("expanded_threads"): state.expanded_threads = {}
 	# Courriers ouverts sous « Non lus » : lus, mais gardés à leur place jusqu’au changement de filtre ou d’écran.
 	if not state.get("garder_non_lus") is Dictionary or state.get("folder", 0) != 1: state.garder_non_lus = {}
-	# Rubriques renommées le 23/11/2026 (Direction → Conseil, Recrutement → Transferts) : un ancien filtre est repris.
-	state.category = {"Direction":"Conseil", "Recrutement":"Transferts"}.get(str(state.get("category", "Tous")), str(state.get("category", "Tous")))
+	# Plus de filtre par service ni d'onglet « À savoir » (Léo, 22/12/2026) : un ancien réglage revient à « Tous ».
+	state.category = "Tous"
+	if state.activity_filter not in ["all", "todo"]: state.activity_filter = "all"
+	if state.get("folder", 0) == 2: state.folder = 0
 	return state
 
 static func international_mail(model: Dictionary) -> Array[Dictionary]:
@@ -303,14 +302,19 @@ static func _short_date(day: String, today: String = "", weekday: bool = true) -
 static func _today(app: Control) -> String:
 	return str(app.model.get("meta", {}).get("calendarToday", ""))
 
-## En-tête de section de la liste : priorités épinglées, puis « AUJOURD'HUI », « HIER », date, ou plus ancien.
-static func _section(app: Control, message: Dictionary, pinned: bool) -> String:
+## En-tête de jour de la liste : « Mer 13 mars » (comme FM), ou « Plus tôt » pour un courrier sans date.
+static func _section(app: Control, message: Dictionary, _pinned: bool) -> String:
 	var day := _day(message)
-	if day.is_empty(): return "PLUS TÔT"
+	if day.is_empty(): return "Plus tôt"
+	var date := _short_date(day, _today(app)).replace(".", "")
+	return date.left(1).to_upper() + date.substr(1)
+
+## « Aujourd'hui » ou « Hier » à droite de la date ; "" pour les autres jours.
+static func _jour_relatif(app: Control, message: Dictionary) -> String:
+	var day := _day(message)
 	var today := _today(app)
-	if day == today: return "AUJOURD'HUI"
-	if today.length() >= 10 and day == _shift(today, -1): return "HIER"
-	return _short_date(day, today).to_upper()
+	if day.is_empty() or today.length() < 10: return ""
+	return "Aujourd'hui" if day == today else "Hier" if day == _shift(today, -1) else ""
 
 ## Ordre d'affichage de la boîte (et du raccourci Espace) : strictement du plus récent au plus ancien, jour puis heure, le
 ## dernier arrivé tout en haut (demande de Léo du 05/12/2026 : plus de bloc « à traiter » épinglé au-dessus ; les courriers
@@ -349,8 +353,8 @@ static func _entries(app: Control, items: Array, pinned: int, oldest_first: bool
 				last.messages.append(linked[0])
 				continue
 		result.append({"section":section, "key":group.key, "messages":linked.duplicate(), "single":linked.size() == 1})
-	# Filtre « À faire » : chaque courrier sur sa propre ligne, rien de réuni.
-	if str(_state(app).get("activity_filter", "all")) in ["all", "info"]: result = _selections_reunies(result, oldest_first)
+	# « À traiter » et recherche : chaque courrier sur sa propre ligne, rien de réuni.
+	if str(_state(app).get("activity_filter", "all")) == "all" and str(_state(app).get("recherche", "")).strip_edges().is_empty(): result = _selections_reunies(result, oldest_first)
 	for entry: Dictionary in result:
 		entry.collapsed = entry.single and entry.messages.size() > 1
 		if entry.collapsed:
@@ -411,10 +415,9 @@ static func open_message(app: Control, id: String) -> void:
 	var state := _state(app)
 	for message: Dictionary in _messages(app):
 		if message.id != id: continue
-		if state.category != _service(message): state.category = "Tous"
+		state.recherche = ""
 		if not _visible(message, state): state.folder = 3 if state.marks.get(id, {}).get("archived", false) else 0
-		# Une information s'ouvre sous l'onglet « À savoir » (la vue « À décider » ne la montre pas).
-		if state.folder == 0 and Reading.status(message, app.model).key == "info": state.activity_filter = "info"
+		if Reading.status(message, app.model).key == "info": state.activity_filter = "all"
 		state.expanded_threads[Reading.thread_key(message)] = true
 		break
 	state.selected = id
@@ -441,8 +444,8 @@ static func open_next_unread(app: Control, skip_id: String = "") -> bool:
 static func ouvrir_non_lu(app: Control, message: Dictionary) -> void:
 	var state := _state(app)
 	state.folder = 0
-	state.category = "Tous"
-	state.activity_filter = "info" if Reading.status(message, app.model).key == "info" else "all"
+	state.recherche = ""
+	state.activity_filter = "all"
 	state.selected = message.id
 	state.press_opened = message.id if message.has("press_invitation") else ""
 	state.expanded_threads[Reading.thread_key(message)] = true
@@ -512,21 +515,20 @@ static func heading(row: Control, app: Control) -> Label:
 	var messages := _messages(app)
 	var counts := Reading.counts(messages,app.model)
 	var x := C.Charte.TITRE_FICHE.get_string_size("RÉCEPTION.", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(50)).x / C.density + 26.0
-	var line := "%d non lus · %d à faire" % [unread(app),counts.todo]
-	D.text(row,x,56,line,19,C.MUTED,500,560).name = "InboxPageCounts"
-	if counts.urgent > 0:
-		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
-		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
-	# En haut à droite : volume de la semaine et « Tout lu » (agit sur les courriers d'information). Les archives ont leur
-	# filtre dans la rangée sous le titre (maquette B).
+	# Non lus et « à traiter » sont comptés sur leurs onglets : ici, le volume de la semaine et les urgences.
 	var today := _unix(_today(app))
 	var week := messages.filter(func(message: Dictionary) -> bool:
 		var day := _day(message)
 		return not day.is_empty() and today - _unix(day) <= 7 * 86400 and today - _unix(day) >= 0).size()
+	var line := "%d cette semaine" % week
+	D.text(row,x,56,line,19,C.MUTED,500,560).name = "InboxPageCounts"
+	if counts.urgent > 0:
+		var after := x + C.font(500).get_string_size(line + " · ", HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density + 8.0
+		D.text(row,after,56,"! %d urgent%s" % [counts.urgent, "" if counts.urgent == 1 else "s"],19,C.Charte.PERTE,700,260).name = "InboxPageUrgent"
+	# En haut à droite : « Tout lu » (agit sur les courriers d'information).
 	var pending := markable_read(app, messages).size()
 	var bandeau := C.h(10)
 	bandeau.name = "InboxPageVolume"
-	bandeau.add_child(Pastilles.tuile(str(week), "cette semaine", C.Charte.MORAL, C.Charte.PANNEAU_2, 26, "InboxPageWeekTile", true))
 	var all_read := C.button("Tout lu ✓" if pending > 0 else "Tout est lu", func():
 		mark_all_read(app, _messages(app))
 		_redraw(app, "InboxMarkAllRead"), false, app.accent)
@@ -541,6 +543,18 @@ static func heading(row: Control, app: Control) -> Label:
 static func build(app: Control) -> Control:
 	var Tirage: Script = load("res://ui/immersive08/tirage_ceremonie.gd")
 	if not Tirage.ouverte(app).is_empty(): return Tirage.build(app)
+	return _au_plancher(func() -> Control: return _construire(app))
+
+## Textes de la Réception à 12 px RÉELS au moins : le gabarit est un peu réduit par la coque en petite fenêtre
+## (shell.gd), le plancher de police est relevé d'autant le temps de la construction.
+static func _au_plancher(construire: Callable) -> Variant:
+	var avant := C.plancher
+	C.plancher = maxi(avant, Outils._coque_floor)
+	var resultat: Variant = construire.call()
+	C.plancher = avant
+	return resultat
+
+static func _construire(app: Control) -> Control:
 	var page := Control.new()
 	page.name = "ImmersiveInbox"
 	var state := _state(app)
@@ -552,39 +566,24 @@ static func build(app: Control) -> Control:
 	var active := messages.map(func(message: Dictionary): return message.id)
 	for id in marks.keys():
 		if id not in active: marks.erase(id)
-	var unfiltered := messages.filter(func(message: Dictionary): return _visible(message,state))
-	var selected: Array = unfiltered.filter(func(message: Dictionary): return message.id == state.selected)
-	if state.activity_filter != "all" and not selected.is_empty() and Reading.status(selected[0], app.model).key != state.activity_filter:
-		state.activity_filter = "all" # A newly selected priority stays visible after a model update.
-	var visible := unfiltered.filter(func(message: Dictionary): return state.activity_filter == "all" or Reading.status(message, app.model).key == state.activity_filter)
-	if state.oldest_first: visible.reverse()
-	var order := _display_order(app, visible, state)
-	var entries := _entries(app, order.items, int(order.pinned), state.oldest_first, str(state.selected))
-	visible = []
-	for entry: Dictionary in entries:
-		visible.append_array(entry.messages)
+	var selected: Array = messages.filter(func(message: Dictionary): return message.id == state.selected and _visible(message, state))
+	if state.activity_filter == "todo" and not selected.is_empty() and Reading.status(selected[0], app.model).key == "info":
+		state.activity_filter = "all" # Un courrier choisi reste visible après une mise à jour du modèle.
+	var vue := _vue(app, state, messages)
+	var visible: Array = vue.visible
 	if not visible.any(func(message: Dictionary): return message.id == state.selected):
 		var ordinary := visible.filter(func(message: Dictionary): return not message.has("press_invitation"))
-		# Vue « À décider » : la lettre ouverte est une décision, jamais une information repliée (plus de décision : lettre vide).
-		if Replie.actif(state): ordinary = ordinary.filter(func(message: Dictionary): return Reading.status(message, app.model).key != "info")
 		state.selected = "" if ordinary.is_empty() else ordinary[0].id
 	var current: Dictionary = {}
 	for message: Dictionary in visible:
 		if message.id == state.selected: current=message; break
-	var top: float = Liste._list_filters(page, app, state, messages.filter(func(item: Dictionary): return not state.marks.get(item.id, {}).get("archived", false))) + (8.0 if C.dense() else 12.0)
-	# Débuts d'un jeune (maquette B du 14/12/2026) : bandeau pleine largeur au pied, tant que son courrier n'est pas lu.
-	var debut := Debut.courrier(app, messages, state.marks)
-	var pied := Debut.HAUTEUR + GAP if not debut.is_empty() else 0.0
-	var list := _surface(page,Rect2(0,top,LIST_WIDTH,height-top-pied),"InboxMessages")
-	Liste._list(list,app,state,visible,entries,height-top-pied)
+	var list := _surface(page,Rect2(0,0,LIST_WIDTH,height),"InboxMessages")
+	var top := Filtres.barre(list, app, state, messages.filter(func(item: Dictionary): return not marks.get(item.id, {}).get("archived", false)))
+	Liste._list(list,app,state,visible,vue.entries,top,height-top)
 	# Deux colonnes seulement (1/3, 2/3) : les joueurs, clubs et rencontres cités sont des liens dans la lettre et sous
 	# elle (mini-fiche au survol d'un joueur).
 	_w = DETAIL_WIDTH
-	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,top,_w,height-top-pied),"InboxDetail"),app,state,current,height-top-pied)
-	if not debut.is_empty():
-		Debut.construire(page, app, debut, Rect2(0, height - Debut.HAUTEUR, PAGE.x, Debut.HAUTEUR), func():
-			_mark_members(state, debut, "read", true)
-			ClubMail.open_screen(app, "parcours", str(debut.club_mail.get("joueur", ""))))
+	Lettre._detail(_surface(page,Rect2(LIST_WIDTH+GAP,0,_w,height),"InboxDetail"),app,state,current,height)
 	if state.get("return_focus", false):
 		state.return_focus = false
 		_restore_reading.call_deferred(page, state)
@@ -592,6 +591,34 @@ static func build(app: Control) -> Control:
 	# Lu, favori, archivé : gardés pour le prochain lancement (fichier à part, jamais dans la sauvegarde).
 	Memoire.enregistrer(app, messages)
 	return page
+
+## Courriers de la vue ouverte (onglet et recherche), dans l'ordre de la liste, et leurs lignes.
+static func _vue(app: Control, state: Dictionary, messages: Array) -> Dictionary:
+	var retenus := messages.filter(func(message: Dictionary):
+		return _visible(message, state) and (state.activity_filter == "all" or Reading.status(message, app.model).key != "info") and Filtres.trouve(app, state, message))
+	if state.oldest_first: retenus.reverse()
+	var order := _display_order(app, retenus, state)
+	var entries := _entries(app, order.items, int(order.pinned), state.oldest_first, str(state.selected))
+	var visible: Array = []
+	for entry: Dictionary in entries: visible.append_array(entry.messages)
+	return {"visible":visible, "entries":entries}
+
+## Recherche en cours de frappe : seule la liste est refaite, le champ garde le focus et le mail ouvert ne bouge pas.
+static func _refaire_liste(app: Control) -> void:
+	var card := app.root_content.find_child("InboxMessages", true, false) as Panel
+	if card == null: return
+	var ancien := card.get_node_or_null("InboxMessageScroll") as ScrollContainer
+	if ancien == null: return
+	var haut := ancien.position.y / C.density
+	card.remove_child(ancien)
+	ancien.queue_free()
+	var vide := card.get_node_or_null("InboxAucunMessage")
+	if vide != null:
+		card.remove_child(vide)
+		vide.queue_free()
+	var state := _state(app)
+	var vue := _vue(app, state, _messages(app))
+	_au_plancher(func(): Liste._list(card, app, state, vue.visible, vue.entries, haut, card.size.y / C.density - haut))
 
 ## Fond d'une colonne (palette du jeu) : liste et mail sur le vert sombre, panneau « Concerné » un ton plus bas.
 static func _surface(parent: Control, area: Rect2, id: String, darker: bool = false) -> Panel:
@@ -660,13 +687,11 @@ static func _fit(app: Control, page: Control) -> void:
 	app._render()
 
 static func _visible(message: Dictionary, state: Dictionary) -> bool:
-	if state.category != "Tous" and state.category != _service(message): return false
 	var mark: Dictionary = state.marks.get(message.id, {})
 	var archived: bool = mark.get("archived", false)
 	if state.folder == 3: return archived
 	if archived: return false
 	if state.folder == 1: return not mark.get("read",false) or state.get("garder_non_lus", {}).has(message.id)
-	if state.folder == 2: return mark.get("favorite",false)
 	return true
 
 ## Nombre de messages rangés dans les archives.
@@ -776,7 +801,7 @@ static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 
 ## Nombre de lignes d'un texte à retour à la ligne (police et taille du jeu, largeur en unités de mise en page).
 static func wrapped_lines(text: String, font_size: int, width: float, font: Font = C.BODY) -> int:
-	var pixels := maxi(12, C.px(font_size))
+	var pixels := maxi(C.plancher, C.px(font_size))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var size := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(width)), pixels, -1, flags)
 	return maxi(1, roundi(size.y / maxf(1.0, font.get_height(pixels))))
@@ -809,7 +834,7 @@ static func _metric(parent: Control, rectangle: Rect2, icon: String, value: Stri
 static func _redraw(app: Control, focus: String) -> void:
 	var state := _state(app)
 	var scroll: ScrollContainer = app.root_content.find_child("InboxMessageScroll",true,false)
-	if is_instance_valid(scroll) and not focus.begins_with("InboxFolder") and not focus.begins_with("InboxActivity") and not focus.begins_with("InboxService"):
+	if is_instance_valid(scroll) and not focus.begins_with("InboxFolder") and not focus.begins_with("InboxActivity") and not focus.begins_with("InboxRecherche"):
 		state.scroll = scroll.scroll_vertical
 	app._render()
 	var action: Control = app.root_content.find_child(focus,true,false)

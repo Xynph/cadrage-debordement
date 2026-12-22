@@ -156,7 +156,7 @@ static func _liste_neuve(ancienne: Variant) -> Dictionary:
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
-	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false, "garder_non_lus":{}}, true)
+	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false, "garder_non_lus":{}, "recherche":"", "recherche_ouverte":false}, true)
 
 ## « Continuer » arrêté sur la conférence obligatoire (et le rendez-vous de presse bloquant en Réception) : passe par son
 ## courrier, sélectionné et lu en Réception, qui ouvre la salle de presse. Sans conférence ouverte : la Réception.

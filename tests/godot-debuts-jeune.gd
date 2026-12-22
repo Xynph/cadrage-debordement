@@ -1,7 +1,7 @@
 extends SceneTree
-## « Les débuts d'un jeune » : Godot réel + worker réel, partie préparée par tests/godot-debuts-jeune.cjs. Le Courrier montre
-## le bandeau doré du dernier moment (essai) tant que son courrier n'est pas lu ; un clic ouvre l'onglet Parcours de la
-## fiche du jeune (rail de la saison avec les premières, tuiles) et lit le courrier. À 1280×720 et 1920×1080.
+## « Les débuts d'un jeune » : Godot réel + worker réel, partie préparée par tests/godot-debuts-jeune.cjs. Plus de bandeau au pied
+## de la Réception (Léo, 22/12/2026) : tout ce qu'il disait (moment, minute, nom, poste, âge, score, centre ou « Formé au
+## club », Niveau) est dans le courrier du moment, dont le bouton ouvre l'onglet Parcours de la fiche. À 1280×720 et 1920×1080.
 ## CD_DEBUTS_CAPTURES=<dossier> (hors --headless) : captures.
 const Flow = preload("helpers/contextual_flow.gd")
 const Parcours = preload("res://ui/immersive08/fiche_parcours.gd")
@@ -39,6 +39,13 @@ func capture(nom: String) -> void:
 	await settle(12)
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(sortie.path_join(nom + ".png")) == OK, "Capture " + nom)
+## Courrier « débuts » du moment donné (1 convocation, 3 essai), sinon le plus récent.
+func courrier_debut(genre: int) -> String:
+	var id := ""
+	for m: Dictionary in app.model.clubLife.clubMail.mails:
+		if str(m.get("type", "")) != "debut_jeune": continue
+		if id.is_empty() or int(m.get("debut", {}).get("genre", 0)) == genre: id = str(m.id)
+	return id
 func dans_fenetre(c: Control) -> bool:
 	return Rect2(Vector2.ZERO, Vector2(root.size)).grow(2).encloses(c.get_global_rect())
 
@@ -56,7 +63,7 @@ func run() -> void:
 	check(debuts.size() >= 3, "Journal des débuts dans le modèle")
 	var joueur := str(debuts[0][0])
 	if OS.get_environment("CD_DEBUTS_AUTRE_CLUB") == "1":
-		# Le manager a changé de club avec ses courriers de débuts non lus : le jeune de l'ancien club n'a plus de bandeau,
+		# Le manager a changé de club avec ses courriers de débuts non lus : le jeune de l'ancien club n'a plus de fiche dans son courrier,
 		# ni de mention « Formé au club » ; son courrier reste dans la liste.
 		# Modèle d'un autre club (la bascule réelle passe par la fin de saison) : autre nom, le jeune n'est plus ni dans
 		# l'effectif ni au centre ; le courrier non lu reste dans la boîte.
@@ -73,7 +80,7 @@ func run() -> void:
 			app._reset_reception("")
 			app._navigate("Réception")
 			await settle(20)
-			check(found("InboxDebutBandeau") == null, "%d : aucun bandeau d'un jeune de l'ancien club" % t.x)
+			check(found("InboxDebutBandeau") == null, "%d : aucun bandeau sous la Réception" % t.x)
 			check(found("DebutDetails") == null and found("DebutNom") == null, "%d : aucune mention « Formé au club »" % t.x)
 			check(found("InboxMessages") != null, "%d : le Courrier s'ouvre" % t.x)
 			# Courrier de l'ancien jeune ouvert : « Ouvrir · Parcours du joueur » n'est plus proposé (il ne ferait rien).
@@ -82,6 +89,7 @@ func run() -> void:
 			app._reset_reception(str(mails_debuts[0].id))
 			app._navigate("Réception")
 			await settle(20)
+			check(found("InboxDebutFiche") == null and found("InboxMessageText") != null, "%d : jeune de l'ancien club, le texte du courrier reste, sans fiche ni « Formé au club »" % t.x)
 			check(found("InboxClubMailOpen") == null, "%d : pas de lien « Parcours du joueur » pour un jeune parti" % t.x)
 		# Le nouveau club recrute ce jeune avant lecture du courrier : il n'y a pas été formé, le bandeau ne revient pas.
 		app.model.squad.append(vrai_joueur)
@@ -89,10 +97,10 @@ func run() -> void:
 		for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 			await taille(t)
 			Reception._state(app).marks.clear()
-			app._reset_reception("")
+			app._reset_reception(courrier_debut(1))
 			app._navigate("Réception")
 			await settle(20)
-			check(found("InboxDebutBandeau") == null, "%d : jeune recruté, pas de bandeau « Formé au club »" % t.x)
+			check(found("InboxDebutFiche") == null, "%d : jeune recruté, pas de fiche « Formé au club »" % t.x)
 		finish(); return
 	check(Parcours.moments(app, joueur).size() == 3, "Trois premiers moments connus")
 	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
@@ -101,30 +109,42 @@ func run() -> void:
 		app._reset_reception("")
 		app._navigate("Réception")
 		await settle(20)
-		var bandeau := found("InboxDebutBandeau")
-		check(bandeau != null and bandeau.is_visible_in_tree(), cle + " : bandeau au pied du Courrier")
+		check(found("InboxDebutBandeau") == null, cle + " : plus de bandeau sous la Réception")
+		var liste := found("InboxMessages")
+		var lettre := found("InboxDetail")
+		check(liste != null and lettre != null and liste.get_global_rect().end.y > root.size.y * .85 and absf(lettre.get_global_rect().end.y - liste.get_global_rect().end.y) < 2.0, cle + " : la liste et le mail prennent toute la hauteur")
+		var essai := courrier_debut(3)
+		check(found("InboxClubMail_" + essai.replace("-", "_")) != null and found("InboxClubMail_" + essai.replace("-", "_")).find_child("UnreadDot", true, false) != null, cle + " : le courrier du moment est dans la liste, non lu")
+		app._reset_reception(essai)
+		app._navigate("Réception")
+		await settle(20)
+		var bandeau := found("InboxDebutFiche")
+		check(bandeau != null and bandeau.is_visible_in_tree(), cle + " : fiche du moment dans son courrier")
 		if bandeau == null: continue
-		check(dans_fenetre(bandeau), cle + " : bandeau dans la fenêtre")
+		check(dans_fenetre(bandeau) and found("InboxReadingScroll").get_global_rect().grow(1).encloses(bandeau.get_global_rect()), cle + " : fiche entière sans défiler")
 		var mot := found("DebutMoment") as Label
 		check(mot != null and mot.text == "ESSAI", cle + " : le dernier moment est l'essai")
-		check(found("DebutNom") != null and str((found("DebutNom") as Label).text).length() > 2, cle + " : nom du jeune")
+		check(found("DebutQuand") != null and (found("DebutQuand") as Label).text == "63e minute", cle + " : la minute de l'essai")
+		check(found("DebutDetails") != null and (found("DebutDetails") as Label).text in ["Formé au club", "Académie"], cle + " : d'où il vient")
+		check(found("InboxPlayerRole") != null and "ans" in (found("InboxPlayerRole") as Label).text, cle + " : poste et âge")
 		check(found("DebutPour") != null and (found("DebutPour") as Label).text == "17" and (found("DebutContre") as Label).text == "10", cle + " : score 17-10")
 		var fiche_joueur: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
-		check(not fiche_joueur.is_empty() and (found("DebutNom") as Label).text == str(fiche_joueur.get("name", "?")), cle + " : le nom du jeune (pas un titre de moment)")
-		for ennemi: String in ["DebutClubNous", "DebutClubEux", "DebutPour", "DebutContre"]:
-			var autre := found(ennemi) as Label
-			check(autre != null and not autre.get_global_rect().intersects((found("DebutNom") as Label).get_global_rect()), cle + " : « %s » ne chevauche pas le nom" % ennemi)
+		check(not fiche_joueur.is_empty() and (found("InboxConcernedName") as Button).text == str(fiche_joueur.get("name", "?")), cle + " : le nom du jeune (pas un titre de moment)")
+		for cote: Array in [["DebutClubNous", "DebutPour"], ["DebutClubEux", "DebutContre"]]:
+			var club := found(cote[0]) as Label
+			var points := found(cote[1]) as Label
+			check(club != null and points != null and not club.get_global_rect().intersects(points.get_global_rect()) and not club.get_global_rect().intersects((found("DebutQuand") as Label).get_global_rect()), cle + " : « %s » ne chevauche ni le score ni le moment" % cote[0])
 		var dernier: Control = null
 		for k in 3:
 			var p := found("DebutNiveau%d" % k)
 			if p != null: dernier = p
-		check(dernier != null and str(dernier.get_meta("lettre", "")) == Notation.texte_note(Notation.lettre_niveau(app.model, fiche_joueur, true)), cle + " : Niveau du bandeau = Niveau de la fiche")
+		check(dernier != null and str(dernier.get_meta("lettre", "")) == Notation.texte_note(Notation.lettre_niveau(app.model, fiche_joueur, true)), cle + " : Niveau du courrier = Niveau de la fiche")
 		for etiquette: Label in bandeau.find_children("*", "Label", true, false):
 			check(etiquette.tooltip_text.is_empty(), cle + " : aucune infobulle (%s)" % etiquette.text)
-			check(etiquette.get_theme_font_size("font_size") >= 11, cle + " : texte ≥ 11 px (%s)" % etiquette.text)
+			check(etiquette.get_theme_font_size("font_size") * etiquette.get_global_transform_with_canvas().get_scale().y >= 11.95, cle + " : texte ≥ 12 px réels (%s)" % etiquette.text)
 		await capture("debuts-courrier-" + cle)
-		var ouvrir := found("InboxDebutOuvrir") as Button
-		check(ouvrir != null, cle + " : le bandeau est un bouton")
+		var ouvrir := found("InboxClubMailOpen") as Button
+		check(ouvrir != null and not ouvrir.disabled, cle + " : « Ouvrir · Parcours du joueur » au pied du courrier")
 		if ouvrir == null: continue
 		ouvrir.pressed.emit()
 		await settle(30)
@@ -138,10 +158,8 @@ func run() -> void:
 			if nom_label.is_visible_in_tree() and not nom_label.text.is_empty() and rail != null and rail.is_ancestor_of(nom_label):
 				check(nom_label.tooltip_text.is_empty(), cle + " : rail sans infobulle (%s)" % nom_label.text)
 		await capture("debuts-parcours-" + cle)
-		# Lu : le bandeau a disparu en revenant au Courrier.
 		app._navigate("Réception")
 		await settle(20)
-		check(found("DebutMoment") == null or (found("DebutMoment") as Label).text != "ESSAI", cle + " : courrier de l'essai lu, le bandeau passe au moment suivant non lu")
 		# Rendre le courrier non lu pour la taille suivante.
 		Reception._state(app).marks.clear()
 	# Aucun nom coupé : tous les noms de clubs du jeu et de joueurs connus, plus des noms longs, tiennent sur deux lignes au plus.
@@ -155,7 +173,7 @@ func run() -> void:
 	var pires := 0
 	for nom: String in noms:
 		if nom.is_empty(): continue
-		for cas: Array in [[68, 30, 540.0, 96.0], [36, 26, 330.0, -1.0]]:
+		for cas: Array in [[28, 22, 440.0, -1.0]]:
 			var etiquette := Debut.tenir(bac, 0.0, 200.0, nom, int(cas[0]), int(cas[1]), Color.WHITE, 600, float(cas[2]), float(cas[3]))
 			var lignes := etiquette.get_line_count()
 			if lignes > 2 or etiquette.get_visible_line_count() < lignes or etiquette.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and etiquette.get_theme_font("font").get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, etiquette.get_theme_font_size("font_size")).x > etiquette.size.x:
@@ -163,29 +181,7 @@ func run() -> void:
 				printerr("NOM COUPÉ : ", nom)
 	check(pires == 0, "Aucun nom coupé sur %d noms (clubs et joueurs)" % noms.size())
 	bac.queue_free()
-	# Nom long sur deux lignes : jamais par-dessus le surtitre ni la ligne de détails (1280 et 1920).
-	var vrai: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
-	var nom_vrai := str(vrai.get("name", ""))
-	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
-		await taille(t)
-		for longueur: int in [14, 27, 32, 40, 58]:
-			vrai.name = "Jean-Baptiste Saint-Exupéry de la Rochefoucauld-Montbel de Vaucouleurs".substr(0, longueur)
-			var scene := Control.new()
-			root.add_child(scene)
-			var msg := {"id": "mail-essai", "club_mail": {"joueur": joueur, "debut": {"genre": 1, "poste": "Troisième ligne", "age": 18}}}
-			var b3 := Debut.construire(scene, app, msg, Rect2(0, 0, 2248, Debut.HAUTEUR), func(): pass)
-			await settle(3)
-			var n3 := b3.find_child("DebutNom", true, false) as Label
-			var s3 := b3.find_child("DebutSurtitre", true, false) as Label
-			var d3 := b3.find_child("DebutDetails", true, false) as Label
-			var lignes3 := n3.get_line_count()
-			check(lignes3 <= 2 and n3.get_visible_line_count() == lignes3, "%d : nom de %d caractères entier (%d ligne(s))" % [t.x, longueur, lignes3])
-			check(not n3.get_global_rect().intersects(s3.get_global_rect()), "%d : nom de %d caractères hors du surtitre" % [t.x, longueur])
-			check(not n3.get_global_rect().intersects(d3.get_global_rect()), "%d : nom de %d caractères hors des détails" % [t.x, longueur])
-			scene.queue_free()
-			await settle(1)
-	vrai.name = nom_vrai
-	# Espoir appelé puis reparti au centre : plus dans l'effectif, mais le bandeau garde son nom et son Niveau, et le clic
+	# Espoir appelé puis reparti au centre : plus dans l'effectif, mais son courrier garde son nom et son Niveau, et le clic
 	# ouvre sa fiche du centre sur l'onglet Parcours.
 	var p_espoir: Dictionary = Commune.trouver(app, joueur).get("joueur", {})
 	app.model.squad = app.model.squad.filter(func(x: Variant) -> bool: return str(x.get("id", "")) != joueur)
@@ -195,14 +191,15 @@ func run() -> void:
 	centre.append(p_espoir)
 	app.model.decisions.development.academy = centre
 	Reception._state(app).marks.clear()
+	app._reset_reception(courrier_debut(3))
 	app._navigate("Réception")
 	await settle(20)
-	var b2 := found("InboxDebutBandeau")
-	check(b2 != null, "Espoir reparti : le bandeau reste")
+	var b2 := found("InboxDebutFiche")
+	check(b2 != null, "Espoir reparti : la fiche du moment reste")
 	if b2 != null:
-		check((found("DebutNom") as Label).text == str(p_espoir.get("name", "?")), "Espoir reparti : son nom")
+		check((found("InboxConcernedName") as Control).get("text") == str(p_espoir.get("name", "?")), "Espoir reparti : son nom")
 		check(found("DebutNiveau0") != null, "Espoir reparti : son Niveau en lettres")
-		(found("InboxDebutOuvrir") as Button).pressed.emit()
+		(found("InboxClubMailOpen") as Button).pressed.emit()
 		await settle(30)
 		check(int(app.management_ui.get("immersive_player_tab", -1)) == Parcours.ONGLET, "Espoir reparti : la fiche du centre s'ouvre sur Parcours")
 		check(found("FullPlayerTab7") != null and found("PlayerParcoursRail") != null, "Espoir reparti : onglet et rail Parcours")

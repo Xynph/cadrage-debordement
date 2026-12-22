@@ -110,7 +110,10 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	var poste: Control = null if joueur.is_empty() else Tableau.comparaison(app, message, joueur, width)
 	var decision := poste != null and bool(poste.get_meta("decision", false))
 	if decision: blocs.append(poste)
-	if selection.is_empty() or not bool(selection.complet):
+	# Débuts d'un jeune : le moment, le score et le Niveau disent tout le texte.
+	var debut: Control = load("res://ui/immersive08/reception_debut.gd").bloc_mail(app, message, width)
+	if debut != null: blocs.append(debut)
+	elif selection.is_empty() or not bool(selection.complet):
 		blocs.append(_texte(app, message, joueur, width))
 		if not selection.is_empty(): blocs.append(_table_selection(app, message, selection, width))
 	# Lettre de départ du suivi : une carte par joueur parti (ils n'existent plus dans le jeu, la carte vient de la lettre).
@@ -137,7 +140,7 @@ static func _table_selection(app: Control, message: Dictionary, selection: Dicti
 static func _texte(app: Control, message: Dictionary, joueur: Dictionary, width: float) -> RichTextLabel:
 	var lu := Messages.texte_sans_avis(message) if Messages.attend(app, message) else str(message.get("text", ""))
 	var plain := Tableau.texte_en_lettres(app, joueur, lu)
-	var pixels := maxi(12, C.px(24))
+	var pixels := maxi(C.plancher, C.px(24))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var measured := C.BODY.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(width)), pixels, -1, flags)
 	var line_height := C.BODY.get_height(pixels)
