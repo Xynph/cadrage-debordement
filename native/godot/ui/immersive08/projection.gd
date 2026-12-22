@@ -74,6 +74,7 @@ static func plural(count: int, one: String, many: String) -> String:
 ## Masses salariales (engine : figures.payroll), toutes sur la même semaine : le total de la saison ÷ 52 (décision de Léo,
 ## 22/12/2026 : « tout en base 52 semaines », pour que semaine × 52 = an et mois × 12 = an partout).
 ##   players_weekly : somme des salaires des contrats ; paid_weekly : la même, à la centaine (« Salaires joueurs ») ;
+##   *_annual : totaux exacts de la saison (contrats × 52, cotisations au taux), base du mois et de l'an à l'écran ;
 ##   contributions_weekly : cotisations sur ces salaires (« Cotisations ») ; charge_weekly = paid + contributions (« Masse
 ##   totale »). debit_weekly : ce que le moteur débite à chaque semaine de la saison (paie versée sur `weeks` semaines),
 ##   pour les totaux restant à payer, jamais affiché comme un montant « /sem. ».
@@ -86,10 +87,13 @@ static func payroll(model: Dictionary) -> Dictionary:
 		var taux := float(source.get("tauxCotisations", 0.0))
 		var paid := roundf(total / 100.0) * 100.0
 		var cotisations := roundf(paid * taux / 100.0) * 100.0
+		var annuel := total * 52.0
 		return {"players_weekly": total, "paid_weekly": paid, "contributions_weekly": cotisations, "charge_weekly": paid + cotisations,
+			"paid_annual": annuel, "contributions_annual": annuel * taux, "charge_annual": annuel * (1.0 + taux),
 			"debit_weekly": float(source.get("chargeHebdo", total)), "weeks": int(source.get("semainesDePaie", 0)), "contributions": taux}
 	for player: Dictionary in model.get("squad", []): total += float(player.get("salary", 0))
-	return {"players_weekly": total, "paid_weekly": total, "contributions_weekly": 0.0, "charge_weekly": total, "debit_weekly": total, "weeks": 0, "contributions": 0.0}
+	return {"players_weekly": total, "paid_weekly": total, "contributions_weekly": 0.0, "charge_weekly": total, "debit_weekly": total,
+		"paid_annual": total * 52.0, "contributions_annual": 0.0, "charge_annual": total * 52.0, "weeks": 0, "contributions": 0.0}
 
 ## Flux d'une semaine sur la même base que la paie : le moteur compte ses flux par semaine de jeu (`weeks` semaines
 ## par saison) ; à l'écran, une semaine = le total de la saison ÷ 52 (décision de Léo, 22/12/2026). Rend une copie de

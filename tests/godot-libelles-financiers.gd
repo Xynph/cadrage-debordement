@@ -172,9 +172,10 @@ func paie_modele(club: String) -> void:
 	check(absf(float(vue.weeklyCosts) * 52.0 - float(finance.weeklyCosts) * semaines) <= 150.0 * (semaines + 52), "%s : Charges /sem. × 52 = charges de la saison" % club)
 	check(float(vue.weeklyCosts) >= float(vue.weeklyWages), "%s : Charges /sem. ≥ Masse totale" % club)
 
-## Réglages (semaine, mois, an) : le même chiffre sur la même base. Semaine × 52 = an (1 €) ; mois = an ÷ 12 à la centaine
-## (mois × 12 = an à l'arrondi de la centaine près) ; Masse totale − Salaires joueurs = Cotisations dans chaque période
-## (au mois, chacun des trois montants est arrondi à la centaine).
+## Réglages (semaine, mois, an), décision de Léo du 22/12/2026 (« je suis ta recommandation ») : l'an affiché = la somme
+## exacte de la saison à 1 € près (contrats × 52, cotisations au taux du budget) ; le mois = an ÷ 12 à l'euro (mois × 12 =
+## an à quelques euros) ; la semaine = an ÷ 52 à la centaine ; Masse totale − Salaires joueurs = Cotisations dans chaque
+## période (à 1 €, 2 € au mois : trois montants arrondis à l'euro).
 func periodes(club: String) -> void:
 	var lus := {}
 	for periode: String in SalaryDisplay.PERIODS:
@@ -200,6 +201,7 @@ func periodes(club: String) -> void:
 				break
 	SalaryDisplay.configure("weekly")
 	var paie := P.payroll(app.model)
+	var annuel := {"Salaires joueurs": float(paie.paid_annual), "Masse totale": float(paie.charge_annual)}
 	for cle: String in ["bureau › Salaires joueurs", "finances-budget › Salaires joueurs", "strategie › Masse totale"]:
 		var v: Dictionary = lus.get(cle, {})
 		check(v.size() == 3, "%s › %s : lu par semaine, par mois et par an (%d)" % [club, cle, v.size()])
@@ -207,18 +209,18 @@ func periodes(club: String) -> void:
 		var sem: Array = v.weekly
 		var mois: Array = v.monthly
 		var an: Array = v.annual
-		var tol := float(sem[1]) * 52.0 + float(an[1]) + 1.0
-		check(absf(float(sem[0]) * 52.0 - float(an[0])) <= tol, "%s › %s : semaine × 52 = an (%.0f × 52 ≠ %.0f)" % [club, cle, float(sem[0]), float(an[0])])
-		check(absf(float(mois[0]) - roundf(float(an[0]) / 12.0 / 100.0) * 100.0) <= float(mois[1]) + float(an[1]) / 12.0 + 1.0,
-			"%s › %s : mois = an ÷ 12 (%.0f ≠ %.0f ÷ 12)" % [club, cle, float(mois[0]), float(an[0])])
-		check(absf(float(mois[0]) * 12.0 - float(an[0])) <= 600.0 + float(mois[1]) * 12.0 + float(an[1]),
-			"%s › %s : mois × 12 = an, à la centaine près (%.0f × 12 ≠ %.0f)" % [club, cle, float(mois[0]), float(an[0])])
+		var exact: float = annuel[cle.get_slice(" › ", 1)]
+		check(absf(float(an[0]) - exact) <= 1.0 + float(an[1]), "%s › %s : an = somme exacte de la saison (%.0f ≠ %.0f)" % [club, cle, float(an[0]), exact])
+		check(absf(float(mois[0]) - exact / 12.0) <= 1.0 + float(mois[1]), "%s › %s : mois = an ÷ 12 à l'euro (%.0f ≠ %.0f ÷ 12)" % [club, cle, float(mois[0]), exact])
+		check(absf(float(mois[0]) * 12.0 - float(an[0])) <= 12.0 + float(mois[1]) * 12.0 + float(an[1]),
+			"%s › %s : mois × 12 = an à quelques euros (%.0f × 12 ≠ %.0f)" % [club, cle, float(mois[0]), float(an[0])])
+		check(absf(float(sem[0]) - roundf(exact / 52.0 / 100.0) * 100.0) <= 100.0 + float(sem[1]), "%s › %s : semaine = an ÷ 52 (%.0f ≠ %.0f ÷ 52)" % [club, cle, float(sem[0]), exact])
 	var masse: Dictionary = lus.get("strategie › Masse totale", {})
 	var salaires: Dictionary = lus.get("finances-budget › Salaires joueurs", {})
 	for periode: String in SalaryDisplay.PERIODS:
 		if not (masse.has(periode) and salaires.has(periode)): continue
-		var cotisations := float(paie.contributions_weekly) * SalaryDisplay.factor(periode)
-		check(absf(float(masse[periode][0]) - float(salaires[periode][0]) - roundf(cotisations / 100.0) * 100.0) <= (100.0 if periode == "monthly" else 1.0) + float(masse[periode][1]) + float(salaires[periode][1]),
+		var cotisations := float(paie.contributions_weekly) if periode == "weekly" else float(paie.contributions_annual) / (12.0 if periode == "monthly" else 1.0)
+		check(absf(float(masse[periode][0]) - float(salaires[periode][0]) - cotisations) <= (2.0 if periode == "monthly" else 1.0) + float(masse[periode][1]) + float(salaires[periode][1]),
 			"%s : Masse totale − Salaires joueurs = Cotisations (%s : %.0f − %.0f ≠ %.0f)" % [club, periode, float(masse[periode][0]), float(salaires[periode][0]), cotisations])
 
 ## Salle du conseil (« Les moyens ») : la vraie vue du rendez-vous, montée sur le modèle de la carrière.

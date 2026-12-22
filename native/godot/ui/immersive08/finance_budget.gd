@@ -36,7 +36,7 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 	var restantes := int(finance.get("remainingWeeks", 0))
 	var semaines := "%d sem. restantes / %d" % [restantes, int(finance.get("weeksPerSeason", 0))]
 	var payroll := P.payroll(app.model)
-	var montant := G.salary_amount(payroll.paid_weekly) + " " + G.salary_period(true)
+	var montant := LF.montant_paie_de(payroll, "paid") + " " + G.salary_period(true)
 	var l_masse := Pieces.largeur_pastille(LF.libelle("salaires_joueurs") + " " + montant, "people") + 6.0
 	var x := largeur - 22.0 - l_masse
 	_pastille_masse(app, panneau, x, 16.0, l_masse, montant)

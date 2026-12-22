@@ -67,9 +67,15 @@ func textes(zone: Node) -> Array[String]:
 func montant(hebdomadaire: Variant) -> String:
 	return G.euros(roundi(float(hebdomadaire) * float(FACTEURS[periode]) / 100.0) * 100)
 
+## Paie (décision de Léo du 22/12/2026) : semaine à la centaine ; mois et an sans arrondi à la centaine, depuis le total exact
+## de la saison (contrats × 52) : mois = an ÷ 12 à l'euro, an = la somme exacte.
+func montant_paie(payroll: Dictionary) -> String:
+	if periode == 0: return G.euros(payroll.paid_weekly)
+	return G.euros(roundi(float(payroll.paid_annual) / (12.0 if periode == 1 else 1.0)))
+
 func valeur_et_unite(zone: Node, hebdomadaire: Variant, ecran: String) -> void:
 	var affiches := textes(zone)
-	var attendu := montant(hebdomadaire)
+	var attendu := montant_paie(hebdomadaire) if hebdomadaire is Dictionary else montant(hebdomadaire)
 	var bloc := " · ".join(affiches).to_lower()
 	verifier(affiches.any(func(t: String): return t == attendu or t.begins_with(attendu + " ")), "%s : montant %s dans %s" % [ecran, attendu, bloc])
 	verifier(bloc.replace("/ ", "/").contains(UNITES[periode]) or bloc.contains(UNITES_LONGUES[periode]), "%s : unité %s dans %s" % [ecran, UNITES[periode], bloc])
@@ -125,11 +131,13 @@ func finances() -> void:
 			verifier(debit_semaine(masse.contributions_weekly) in affiches and "Cotisations /sem." in affiches, "Synthèse : montant et unité de la sous-ligne cotisations")
 			verifier(absf(float(finance.get("weeklyWages", 0)) - float(masse.paid_weekly) - float(masse.contributions_weekly)) <= 1.0, "Synthèse : Masse totale = Salaires joueurs + Cotisations")
 		else:
-			valeur_et_unite(nom("FinancePlayersPayroll"), masse.paid_weekly, "Budget · masse des joueurs")
+			valeur_et_unite(nom("FinancePlayersPayroll"), masse, "Budget · masse des joueurs")
 			var budget: Variant = finance.get("budget")
 			verifier(budget is Dictionary, "Budget de saison présent dans la carrière de contrôle")
 			if budget is Dictionary:
-				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)) / 52.0, "Budget de saison · masse des joueurs")
+				# Même chiffre que le total de la saison publié par le moteur, sans arrondi à la centaine au mois ni à l'an.
+				var saison := float(budget.get("masseSalariale", 0))
+				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), {"paid_weekly": roundi(saison / 5200.0) * 100, "paid_annual": saison}, "Budget de saison · masse des joueurs")
 				var carte := nom("FinanceCommitments") as Control
 				for repere: String in ["FinanceSeasonBudgetIncome", "FinanceSeasonBudgetCosts"]:
 					var pastille := nom(repere) as Control
@@ -139,7 +147,7 @@ func finances() -> void:
 			var debit := "−" + G.euros(finance.get("weeklyWages", 0))
 			verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
 	await ouvrir_finances("transfers")
-	valeur_et_unite(nom("FinanceTransferPayroll"), masse.paid_weekly, "Finances · Transferts")
+	valeur_et_unite(nom("FinanceTransferPayroll"), masse, "Finances · Transferts")
 	await ouvrir_finances("wages")
 	var titre := nom("FinanceSort_salary") as Button
 	var titre_salaire := titre.text.to_lower() if titre != null else ""

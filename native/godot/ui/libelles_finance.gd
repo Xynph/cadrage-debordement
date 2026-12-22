@@ -48,15 +48,26 @@ static func intitule_hebdo(id: String) -> String:
 static func intitule_saison(id: String) -> String:
 	return libelle(id) + " /saison"
 
-## Paie (décisions de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart », puis « tout en base 52 semaines ») : Salaires
-## joueurs, Cotisations et Masse totale (projection.gd payroll()) sont sur la même semaine, le total de la saison ÷ 52 ;
-## le mois est l'an ÷ 12 (SalaryDisplay). Semaine × 52 = an et mois × 12 = an ; Masse totale = Salaires joueurs + Cotisations.
+## Paie (décisions de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart », « tout en base 52 semaines », puis « je suis ta
+## recommandation » : pas d'arrondi à la centaine au mois ni à l'an) : Salaires joueurs, Cotisations et Masse totale
+## (projection.gd payroll()) partent du total exact de la saison. An = ce total, à l'euro ; mois = an ÷ 12, à l'euro ;
+## semaine = an ÷ 52, arrondie à la centaine pour la lecture (elle ne sert jamais de base au mois ni à l'an).
 ## `cle` : "paid" Salaires joueurs, "contributions" Cotisations, "charge" Masse totale ; montant dans la période des Réglages.
 static func paie_periode(paie: Dictionary, cle: String) -> float:
-	return float(paie.get(cle + "_weekly", 0.0)) * SalaryDisplay.factor()
+	if SalaryDisplay.period == "weekly": return float(paie.get(cle + "_weekly", 0.0))
+	var annuel := float(paie.get(cle + "_annual", float(paie.get(cle + "_weekly", 0.0)) * 52.0))
+	return roundf(annuel / 12.0) if SalaryDisplay.period == "monthly" else roundf(annuel)
 
 static func montant_paie_de(paie: Dictionary, cle: String) -> String:
-	return SalaryDisplay.amount(float(paie.get(cle + "_weekly", 0.0)))
+	return SalaryDisplay._euros(paie_periode(paie, cle))
+
+## Somme de salaires hebdomadaires de contrats (base 52) dans la période des Réglages, même règle que la paie.
+static func montant_somme(hebdo: Variant) -> String:
+	if not (hebdo is int or hebdo is float) or not is_finite(float(hebdo)): return "—"
+	match SalaryDisplay.period:
+		"monthly": return SalaryDisplay._euros(roundf(float(hebdo) * 52.0 / 12.0))
+		"annual": return SalaryDisplay._euros(roundf(float(hebdo) * 52.0))
+	return SalaryDisplay._euros(roundf(float(hebdo) / 100.0) * 100.0)
 
 ## Repère annuel de la ligue (plafond, limite, marge) sur la même semaine : l'an ÷ 52, dans la période des Réglages.
 static func paie_annuelle(annuel: Variant, _semaines: int = 0) -> String:

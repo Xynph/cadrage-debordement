@@ -7,6 +7,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
+const LF = preload("res://ui/libelles_finance.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -300,7 +301,7 @@ static func _plafond(app: Control, canvas: Control, zone: Rect2, finance: Dictio
 	var masse := float(budget.get("masseSalariale", limite - marge))
 	return _jauge(canvas, zone, "FinanceWagesCap", "Plafond salarial" if plafond else "Limite 52 % recettes",
 		"marge " + G.salary_gap(F._annual_to_weekly(marge)), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
-		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), G.salary(F._annual_to_weekly(masse))],
+		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), LF.montant_somme(F._annual_to_weekly(masse)) + " " + G.salary_period(true)],
 		masse / maxf(1.0, limite), 0.0, "Salaires des joueurs et plafond de la ligue" if plafond else "Salaires des joueurs et limite de la ligue",
 		func(): F._ouvrir_onglet(app, "budget"))
 

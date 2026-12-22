@@ -169,7 +169,7 @@ static func lignes_budget(model: Dictionary) -> Array:
 	if enveloppe is Dictionary and bool(enveloppe.get("actif", true)) and _num(enveloppe.get("disponible")):
 		sortie.append([LF.libelle("budget_transferts"), court(float(enveloppe.disponible)), Charte.IVOIRE])
 	var paie := P.payroll(model)
-	if float(paie.paid_weekly) > 0.0: sortie.append([LF.intitule("salaires_joueurs"), court(float(paie.paid_weekly) * SalaryDisplay.factor()), ORANGE])
+	if float(paie.paid_weekly) > 0.0: sortie.append([LF.intitule("salaires_joueurs"), court(LF.paie_periode(paie, "paid")), ORANGE])
 	return sortie
 
 static func pas_budget() -> float:
