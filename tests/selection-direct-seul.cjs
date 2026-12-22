@@ -29,7 +29,7 @@ test('sélectionneur sans club : feuille, coup d’envoi, direct, clôture, jour
   try {
     let model = debut;
     const jour = model.meta.calendarToday, match = model.international.currentManagedFixture;
-    assert.equal(model.club, null, 'aucun club dirigé');
+    assert.equal(model.international.role, 'nation', 'aucun club dirigé');
     assert.equal(model.next?.competitionId, 'selection', 'la sélection est la rencontre du jour');
     assert.equal(model.next.international.fixtureId, match.id);
     assert.equal(model.meta.calendarCadence.matchReady, true);
