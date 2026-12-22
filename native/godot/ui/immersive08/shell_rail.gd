@@ -10,6 +10,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Barre = preload("res://ui/immersive08/shell_barre.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Menu = preload("res://ui/menu_selection.gd")
 const LecteurMusique = preload("res://ui/lecteur_musique.gd")
 
 ## Section du rail qui contient la route (fil d'Ariane, entrée active).
@@ -45,7 +46,7 @@ static func fit_context(context: String, rank: String, room: float) -> Array:
 		if D.title_lines(C.BODY, candidate, Outils._fpx(size), room * C.density) <= 2: return [candidate, size, 2]
 	return [context, size, 2]
 static func _rail_entries(app: Control) -> Array:
-	return Shell.RAIL_NATION if Selections.nation_only(app.model) else Shell.RAIL_SECTIONS
+	return Menu.entrees(app) if Menu.actif(app) else Shell.RAIL_SECTIONS
 
 static func _sidebar(parent: Node, app: Control) -> void:
 	var rail := Control.new()
@@ -113,7 +114,7 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 	D.place(header, Rect2(0, 0, Shell.RAIL_WIDTH, Shell.RAIL_HEADER))
 	var club: Dictionary = app.model.get("club", {}) if app.model.get("club") is Dictionary else {}
 	header.pressed.connect(func():
-		if national: app._navigate("Sélections")
+		if national: Menu.ouvrir(app, "fiche")
 		elif not club.has("id") or not app.navigation_controller.open_entity({"kind":"club", "id":str(int(club.get("id", -1)))}): app._navigate("Club"))
 	var nation := Selections.managed_team(app.model)
 	var identity := str(nation.get("name", "Sélection")) if national else G.club_name(club)
@@ -196,7 +197,9 @@ static func _rail_pill_rect(y: float, height: float) -> Rect2:
 static func _rail_entry(column: Control, app: Control, entry: Array, y: float, height: float, index: int) -> Button:
 	var caption: String = entry[0]
 	var destination: String = entry[1]
-	var selected: bool = app.route in entry[2]
+	# Sélectionneur sans club : [libellé, écran, icône] ; au club : [libellé, destination, routes].
+	var nation: bool = entry[2] is String
+	var selected: bool = Menu.courant(app) == destination if nation else app.route in entry[2]
 	var button := Outils._shell_button("Nav_" + caption, false, Charte.RAYON_PILULE)
 	button.text = caption
 	_rail_pill(button, selected)
@@ -207,9 +210,10 @@ static func _rail_entry(column: Control, app: Control, entry: Array, y: float, h
 	D.place(button, rect)
 	Outils._button_margins(button, Shell.RAIL_LABEL, 70 if destination == "Réception" else 12)
 	button.pressed.connect(func():
-		if app.has_method("_navigate_menu"): app._navigate_menu(destination)
+		if nation: Menu.ouvrir(app, destination)
+		elif app.has_method("_navigate_menu"): app._navigate_menu(destination)
 		else: app._navigate(destination))
-	var icon_id := str(Shell.RAIL_ICONS.get(caption, ""))
+	var icon_id := str(entry[2]) if nation else str(Shell.RAIL_ICONS.get(caption, ""))
 	if not icon_id.is_empty():
 		var icon := TextureRect.new()
 		icon.name = "RailIcon"
@@ -248,7 +252,6 @@ static func _rail_dock(rail: Control, app: Control, national: bool) -> void:
 	var actions := [["Carrière", "carriere", "Carrière"], ["Réglages", "reglages", "Réglages"], ["Sauvegarder", "sauver", ""]]
 	var y := 11.0
 	for i in actions.size():
-		if i == 0 and national: continue
 		var item: Array = actions[i]
 		var route: String = item[2]
 		var selected: bool = not route.is_empty() and app.route == route
