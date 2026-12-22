@@ -97,18 +97,18 @@ func run() -> void:
 	check(onglet_rang.begins_with("Rang financier"), "Finances : l'onglet du rang financier s'appelle « Rang financier » : " + onglet_rang)
 	check(not tout(app).contains("Classement 6") and not onglet_rang.begins_with("Classement"), "Finances : aucun « Classement » qui contredise le championnat")
 
-	# 2. Salaires : « Salaires » = masse des joueurs, « Salaires et cotisations » = charge ; jamais le même libellé pour deux chiffres.
+	# 2. Salaires : « Salaires joueurs » = masse des joueurs, « Masse totale » = charge ; jamais le même libellé pour deux chiffres.
 	var masse := G.salary_amount(payroll.players_weekly)
 	var charge := G.euros(payroll.charge_weekly)
 	check(access("FinanceTab_wages").contains(masse), "Finances : Salaires = " + masse + " (" + access("FinanceTab_wages") + ")")
 	var finances := tout(app)
-	check(finances.contains("Salaires et cotisations") and finances.contains(charge.replace("€", "").strip_edges()), "Finances : « Salaires et cotisations » = " + charge)
+	check(finances.contains("Masse totale") and finances.contains(charge.replace("€", "").strip_edges()), "Finances : « Masse totale » = " + charge)
 	await ouvrir("Effectif")
 	check(tout(app).contains(masse), "Effectif : masse salariale des joueurs = " + masse)
 	await ouvrir("Club")
 	var ligne_salaires := app.find_child("ClubWagesLink", true, false) as Control
 	var texte_salaires := tout(ligne_salaires)
-	check(texte_salaires.contains("Salaires et cotisations") and texte_salaires.contains(charge), "Club : « Salaires et cotisations » = " + charge + " (" + texte_salaires.replace("\n", " | ") + ")")
+	check(texte_salaires.contains("Masse totale /sem.") and texte_salaires.contains(charge), "Club : « Masse totale /sem. » = " + charge + " (" + texte_salaires.replace("\n", " | ") + ")")
 	check(not tout(app).contains("Salaires / semaine"), "Club : plus de « Salaires / semaine » (deux chiffres, un libellé)")
 	# 4a. Joueurs disponibles : même compte que l'Effectif (blessés, suspendus et sélectionnés retirés).
 	var dispo_club := app.find_child("ClubAvailable", true, false) as Control
@@ -164,7 +164,7 @@ func run() -> void:
 	var badge := salle.find_child("BoardRoomWeek", true, false) as Label
 	check(badge != null and badge.text.begins_with("S%d / " % semaine), "Direction (salle) : « S%d / … » comme la semaine %d des autres écrans (%s)" % [semaine, semaine, badge.text if badge != null else "absent"])
 	var tuile_salaires := salle.find_child("BoardFinance_weeklyWages", true, false) as Control
-	check(tuile_salaires != null and tout(tuile_salaires).replace("\n", " ").to_upper().contains("SALAIRES ET COTISATIONS"), "Direction (salle) : tuile « Salaires et cotisations »")
+	check(tuile_salaires != null and tout(tuile_salaires).replace("\n", " ").to_upper().contains("MASSE TOTALE /SEM."), "Direction (salle) : tuile « Masse totale /sem. »")
 	var anneau_conseil := salle.find_child("BoardRoomTrust", true, false) as Control
 	check(anneau_conseil != null and str(anneau_conseil.tooltip_text).begins_with("Conseil :"), "Direction (salle) : l'anneau de la direction s'appelle « Conseil » (%s)" % (str(anneau_conseil.tooltip_text) if anneau_conseil != null else "absent"))
 	await capture("direction-salle")

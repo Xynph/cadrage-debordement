@@ -4,6 +4,7 @@ extends RefCounted
 ## (aucune fenêtre, aucun Confirmer). Après la signature (statut conclu) l'écran devient « Accord conclu » : bandeau vert,
 ## ▲/▼ réels du budget, de la masse salariale et de l'effectif ; sorties « Voir la fiche » et « Retour au recrutement ».
 ## Maquette opt-1 écran 4.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -61,7 +62,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var zones := T.squelette(app, cadre, titre, libelle, 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
-	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", "Budget de transferts"], ["rating", "Masse salariale"], ["flag", "Clubs écartés"], ["people", "Effectif"]]
+	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_apres")], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
 	# Joker médical : un salaire jusqu'à une date, rien d'autre à payer.
 	if a.get("joker") is Dictionary:
@@ -161,7 +162,7 @@ static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictiona
 	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_accord_recap"
 	fond.set_meta("joker", true)
-	var rangees := [["mail", "Contrat"], ["lock", "Fin de contrat"], ["arrow", "Arrivée"], ["rating", "Masse salariale"], ["people", "Effectif"]]
+	var rangees := [["mail", "Contrat"], ["lock", "Fin de contrat"], ["arrow", "Arrivée"], ["rating", LF.libelle("salaires_apres")], ["people", "Effectif"]]
 	var pas := (zone.size.y - 12.0) / rangees.size()
 	var haut := func(i: int) -> float: return 6.0 + i * pas + (pas - LIGNE) / 2.0
 	for i in rangees.size():
@@ -179,7 +180,7 @@ static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictiona
 	elif conclu or statut == "a_traiter":
 		pastille_arrivee(fond, 380, haut.call(2) + 18, "immediate", "Transfert_accord_arrivee")
 		if bool(joker.get("horsPlafond", false)): T.pastille(fond, 700, haut.call(3) + 18, "Hors plafond", Pieces.VERT, "shield", "Transfert_accord_hors_plafond")
-		T.chiffre(fond, 380, haut.call(3) + 52, G.salary(float(accord.get("masseApres", 0))), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
+		T.chiffre(fond, 380, haut.call(3) + 52, LF.somme(float(accord.get("masseApres", 0))), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
 		_effectif(app, fond, haut.call(4), accord, a.get("joueur", {}), player_id)
 	if conclu:
 		T.pied(app, cadre, "accord", func(): Pages.retour(app))
@@ -240,7 +241,7 @@ static func _budget(app: Control, fond: Control, y: float, accord: Dictionary) -
 static func _masse(app: Control, fond: Control, y: float, accord: Dictionary) -> void:
 	var apres := float(accord.get("masseApres", 0))
 	var ajout := float(accord.get("salaire", 0))
-	T.chiffre(fond, 380, y + 52, G.salary(apres), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
+	T.chiffre(fond, 380, y + 52, LF.somme(apres), Charte.IVOIRE, 38, 300).name = "Transfert_accord_masse_apres"
 	T.chiffre(fond, 700, y + 50, "▲ " + Salary.exact(ajout), Pieces.ORANGE, 30, 240).name = "Transfert_accord_masse_delta"
 	var finance: Dictionary = app.model.get("finance", {}) if app.model.get("finance") is Dictionary else {}
 	var budget: Variant = finance.get("budget")

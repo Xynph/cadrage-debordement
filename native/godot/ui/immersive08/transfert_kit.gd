@@ -7,6 +7,7 @@ extends RefCounted
 ## Règles de Léo : aucune phrase d'aide (pastilles, chiffres, icônes), couleur de sens par donnée jamais seule, un clic
 ## choisit et envoie (aucun bouton Confirmer), aucun effet exact avant d'agir (seuls le budget, ce que dit le club ou
 ## l'agent et les montants des paliers sont chiffrés). Noms de nœuds stables `Transfert_<étape>_<id>`.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -696,7 +697,7 @@ static func bandeau_budget(app: Control, cadre: Control, zone: Rect2, rallonge: 
 	var icone := C.icon("money", 24, Charte.IVOIRE_2)
 	fond.add_child(icone)
 	D.place(icone, Rect2(20, 17, 24, 24))
-	legende(fond, 56, 37, "Budget de transferts", 300)
+	legende(fond, 56, 37, LF.libelle("budget_transferts"), 300)
 	if budget.is_empty():
 		var caisse: Variant = app.model.get("finance", {}).get("cash")
 		legende(fond, 420, 37, "Trésorerie")
