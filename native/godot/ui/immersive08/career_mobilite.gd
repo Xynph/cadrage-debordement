@@ -758,8 +758,9 @@ static func _ligne(ctx: Dictionary, c: Dictionary, w: float, h: float, rang: int
 	var ligne := Panel.new()
 	ligne.name = "MobiliteLigne_%d" % c.id
 	ligne.custom_minimum_size = Vector2(0, C.px(h))
-	var fond := V.plat(Charte.VOILE_DORE if on else (Color(Charte.IVOIRE, .025) if rang % 2 == 1 else Color.TRANSPARENT), Color.TRANSPARENT, 0, 6)
+	var fond := V.plat(Charte.VOILE_DORE if on else Color.TRANSPARENT, Color.TRANSPARENT, 0, 6)
 	ligne.add_theme_stylebox_override("panel", fond)
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var choix := V.zone_cliquable(ligne, Rect2(0, 0, w, h), func(): choisir(ctx, c.id), "MobiliteChoisir_%d" % c.id, str(c.nom), 6)
 	choix.custom_minimum_size = Vector2.ZERO

@@ -161,17 +161,20 @@ static func styler_liste(liste: OptionButton, largeur: float) -> void:
 	liste.fit_to_longest_item = false
 	liste.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
-## Ligne de tableau cliquable : aucun fond au repos (pas de bandes), survol PANNEAU_2 arrondi à 6, focus doré, filet
-## de 1 px en pied de ligne.
-static func styler_rangee(ligne: Button) -> void:
-	var repos := StyleBoxEmpty.new()
-	var survol := Charte.style_panneau(Charte.PANNEAU_2, RAYON_LIGNE, 0)
-	for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, repos)
-	for etat in ["hover", "hover_pressed"]: ligne.add_theme_stylebox_override(etat, survol)
-	ligne.add_theme_stylebox_override("pressed", Charte.style_panneau(Charte.SELECTION, RAYON_LIGNE, 0))
-	ligne.add_theme_stylebox_override("focus", anneau_focus(RAYON_LIGNE))
+## Ligne de tableau cliquable : rayure d'une ligne sur deux et survol communs (ui/survol_ligne.gd), filet de 1 px en pied de ligne.
+## `liste` faux (tuile) : ni rayure ni bande, seulement le survol en aplat.
+static func styler_rangee(ligne: Button, liste: bool = true) -> void:
+	# Rayure et survol communs à toutes les listes (ui/survol_ligne.gd) : une ligne sur deux plus claire.
+	if liste: load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, Color.TRANSPARENT, float(RAYON_LIGNE))
+	else:
+		var repos := StyleBoxEmpty.new()
+		var survol := Charte.style_panneau(Charte.PANNEAU_2, RAYON_LIGNE, 0)
+		for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, repos)
+		for etat in ["hover", "hover_pressed"]: ligne.add_theme_stylebox_override(etat, survol)
+		ligne.add_theme_stylebox_override("pressed", Charte.style_panneau(Charte.SELECTION, RAYON_LIGNE, 0))
+		ligne.add_theme_stylebox_override("focus", anneau_focus(RAYON_LIGNE))
+		ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	ligne.focus_mode = Control.FOCUS_ALL
-	ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var pied := ColorRect.new()
 	pied.name = "Filet"
 	pied.color = Charte.FILET

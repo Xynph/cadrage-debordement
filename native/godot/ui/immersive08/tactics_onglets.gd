@@ -346,9 +346,10 @@ static func _zone(app: Control, i: int) -> Array:
 ## Ligne d'une zone : n°, nom, pastilles Attaque (bleu) / Défense (violet), état (drapeau = consigne locale, flèches =
 ## plan principal) ; la zone où se joue le match est cerclée de vert. Clic → Plan de jeu.
 static func _ligne_zone(app: Control, parent: Control, rect: Rect2, z: Array, pair: bool) -> void:
-	var fond := Color(Charte.VERT_CLAIR, .12) if z[5] else (Color(Charte.IVOIRE, .035) if pair else Color.TRANSPARENT)
+	var fond := Color(Charte.VERT_CLAIR, .12) if z[5] else Color.TRANSPARENT
 	var plaque := D.rect(parent, rect, fond, 10, Charte.VERT_CLAIR if z[5] else Color.TRANSPARENT)
 	plaque.name = "TacticsZone_%s" % z[6]
+	load("res://ui/survol_ligne.gd").rayer_ligne(plaque, 1 if pair else 0)
 	# Deux lignes, rien ne se chevauche même à 1280 : n° à gauche ; en haut le nom et l'état (aligné à droite, place
 	# réservée) ; en bas les pastilles Attaque / Défense.
 	var h := rect.size.y

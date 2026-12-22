@@ -253,8 +253,9 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 		var en_place: bool = s.kind == str(actuelle.get("kind", "")) and s.label == str(actuelle.get("label", ""))
 		var propose: bool = pour_la_touche and s.label == "Atelier touche"
 		var r := Rect2(12, 54 + i * 70, 736, 62)
-		var ligne := D.rect(liste, r, Color(couleur_f, .26) if en_place else (Color(Charte.IVOIRE, .03) if i % 2 == 1 else Color.TRANSPARENT), Charte.RAYON_PETIT, couleur_f if propose else Color.TRANSPARENT)
+		var ligne := D.rect(liste, r, Color(couleur_f, .26) if en_place else Color.TRANSPARENT, Charte.RAYON_PETIT, couleur_f if propose else Color.TRANSPARENT)
 		ligne.name = "TrainingSessionRow%d" % i
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 		D.rect(ligne, Rect2(0, 0, 6, 62), couleur_f if en_place else Color(couleur_f, .45), 3).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icone: TextureRect = Mois.icone_seance(s.kind, 36)
 		icone.modulate = couleur_f
