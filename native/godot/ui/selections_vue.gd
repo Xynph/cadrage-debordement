@@ -88,6 +88,13 @@ static func _pastille(texte: String, couleur: Color, icone: String, taille: int 
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return p
 
+## Même pastille, au-dessus de 12 px à l'écran même en 720p (la fenêtre y réduit encore un peu la page : 12 s'affichait à 11,7).
+static func _pastille_lisible(texte: String, couleur: Color, icone: String, taille: int) -> Control:
+	var p := _pastille(texte, couleur, icone, taille)
+	for l: Label in p.find_children("*", "Label", true, false):
+		if l.get_theme_font_size("font_size") < 13: l.add_theme_font_size_override("font_size", 13)
+	return p
+
 static func _drapeau(app: Control, nation_id: Variant, largeur: int) -> Control:
 	var iv := _iv()
 	var d: Control = iv.nation_badge(iv.team_by_id(app.model, str(nation_id)), largeur)
@@ -393,7 +400,7 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 		C.fill(legende)
 		legende.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		haut.add_child(legende)
-		if not str(c[3]).is_empty(): haut.add_child(_pastille(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 19))
+		if not str(c[3]).is_empty(): haut.add_child(_pastille_lisible(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 16))
 		var chiffre := _anton(c[1], 46, Charte.IVOIRE)
 		chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		col.add_child(chiffre)
@@ -445,7 +452,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	mots.add_child(pastilles)
 	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.
 	var par_nation: Array = (donnees.convoques as Array).filter(func(g: Dictionary): return str(g.etat) != "revenu")
-	if annoncee: pastilles.add_child(_pastille("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 19))
+	if annoncee: pastilles.add_child(_pastille_lisible("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 18))
 	elif par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
 	for g: Dictionary in par_nation:
 		var puce := C.h(C.px(6))

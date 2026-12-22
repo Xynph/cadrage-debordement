@@ -139,6 +139,8 @@ func liste_annoncee() -> bool:
 	var Echange: Script = load("res://ui/selections_echange.gd")
 	# Matchs du rassemblement en cours confiés au staff, puis avance jusqu'à la liste suivante.
 	if not await Parcours.command_wait(app, self, verifier, "national_set_feuille_mode", {"mode": "vides"}): return false
+	# Trois mois à passer : rien à dessiner pendant l'avance (le rendu logiciel des captures dépassait le délai).
+	RenderingServer.render_loop_enabled = false
 	for essai in 60:
 		if not Echange.annonce(app.model.international).is_empty(): break
 		var jour := str(app.model.meta.calendarToday)
@@ -148,6 +150,7 @@ func liste_annoncee() -> bool:
 		verifier(retenu.is_empty(), "%s : aucune décision de club pour un sélectionneur seul : %s · %s" % [jour, str(retenu), str(app.model.get("clubLife", {}).get("dilemmes", {}))])
 		var suite: bool = await Parcours.command_wait(app, self, verifier, "national_play_match", {"fromDate": jour, "fixtureId": match_du_jour.id}) if match_du_jour is Dictionary else await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": jour})
 		if not suite: return false
+	RenderingServer.render_loop_enabled = true
 	var liste: Dictionary = Echange.annonce(app.model.international)
 	verifier(Array(liste.get("playerIds", [])).size() == 30 and convoques().is_empty(), "Liste de 30 joueurs, rassemblement pas commencé")
 	if liste.is_empty(): return false
