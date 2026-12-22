@@ -11,8 +11,11 @@ const godot = process.env.CD_GODOT_EXE || process.env.CD_GODOT_EXECUTABLE;
 
 test('Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot', { skip: !godot && 'SDK Godot requis' }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-selections-groupe-'));
+  // Captures (CD_GROUPE_SELECTION_OUTPUT=<dossier>) : rendu réel au lieu du mode sans affichage.
+  const sortie = process.env.CD_GROUPE_SELECTION_OUTPUT;
+  const affichage = sortie ? [...(process.platform === 'win32' ? [] : ['--display-driver', 'x11']), '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
   try {
-    const resultat = spawnSync(godot, ['--headless', '--max-fps', '120', '--audio-driver', 'Dummy',
+    const resultat = spawnSync(godot, [...affichage, '--max-fps', '120', '--audio-driver', 'Dummy',
       '--path', path.resolve(__dirname, '../native/godot'),
       '--script', path.join(__dirname, 'godot-selections-groupe.gd'),
     ], {
