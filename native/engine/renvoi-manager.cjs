@@ -83,7 +83,8 @@ function factory(){
  function ecrire(s,type,sujet,vars,options={}){
   try{return boite().deposer(s,type,[s.season,semaine(s),sujet].join(':'),vars,{varie:true,...options});}catch(e){return false;}
  }
- const vise=s=>(s.nativeBoardCalendar?.season===s.season?s.nativeBoardCalendar.objectives:[]).find(x=>x.type==='rank');
+ // Place demandée par le conseil ; un objectif que le manager se fixe lui-même ne compte pas (même tri que jauge-conseil.cjs).
+ const vise=s=>(s.nativeBoardCalendar?.season===s.season?s.nativeBoardCalendar.objectives:[]).find(x=>x.type==='rank'&&/^(pres|defi):/.test(String(x.id??'')));
  // Place demandée tenue ; sans match joué, le classement ne dit encore rien.
  const tenu=s=>{const o=vise(s),t=table(s,s.club),r=t.findIndex(x=>x.clubId===s.club);return !!o&&r>=0&&t[r].played>0&&r+1<=o.target;};
  const faits=s=>{
@@ -108,6 +109,8 @@ function factory(){
   st.etape=etape;st.ultimatum=null;
   for(const m of etat().clubMail?.mails||[])if(m.type==='renvoi_ultimatum'&&m.status==='nouveau')m.status='classe';
  }
+ // Ultimatum tombé sans que la confiance soit revenue (objectif rattrapé, réglage) : il ne compte pas pour celui de la saison.
+ function suspendre(st,etape){if(st.etape==='ultimatum')st.ultimatumSaison=false;calmer(st,etape);}
  // Ce qui attendait une réponse au club quitté n'attend plus personne : courriers classés, décisions et entretiens fermés.
  function fermer(s){
   boite().quitter(s);
@@ -151,7 +154,7 @@ function factory(){
   if(st.etape==='serein'){if(t<Q.avertissement)avertir(s,st);return;}
   if(!depuis)return;
   // Objectif tenu : le conseil peut s'inquiéter, jamais aller plus loin (un ultimatum parti plus tôt tombe).
-  if(tenu(s)){if(st.etape==='ultimatum'){calmer(st,'averti');if(typeof news==='function')news('Le conseil lève son ultimatum : l’objectif est tenu.');}return;}
+  if(tenu(s)){if(st.etape==='ultimatum'){suspendre(st,'averti');if(typeof news==='function')news('Le conseil lève son ultimatum : l’objectif est tenu.');}return;}
   if(t<Q.renvoi)return renvoyer(s,st,'confiance');
   if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance)renvoyer(s,st,'ultimatum');return;}
   if(t<Q.ultimatum&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
@@ -160,7 +163,7 @@ function factory(){
  function observe(){
   const s=etat();
   // Sélectionneur seul : le compteur de semaines ne part qu'au retour dans un club.
-  if(regle(s)&&s.national?.role?.club===false){s.renvoi=nouveau(s,s.renvoi);return 0;}
+  if(regle(s)&&s.national?.role?.club===false){if(s.renvoi.etape==='ultimatum')calmer(s.renvoi);s.renvoi=nouveau(s,s.renvoi);return 0;}
   if(!regle(s)||!monde(s)||s.live||s.phase!=='league'||s.worldMode.day)return 0;
   const st=s.renvoi;
   if(st.depart||st.fin||st.semaine===cle(s))return 0;
@@ -242,7 +245,7 @@ function factory(){
   const s=etat();
   check(command==='renvoi_detente'&&present(s),'réglage indisponible dans cette carrière');
   check(obj(p)&&Object.keys(p).length===1&&typeof p.oui==='boolean','réglage invalide');
-  const st=s.renvoi;st.detente=p.oui;if(p.oui)calmer(st);
+  const st=s.renvoi;st.detente=p.oui;if(p.oui)suspendre(st);
   return {renvoiDetente:p.oui};
  }
  function project(){
