@@ -128,6 +128,8 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     && Number.isSafeInteger(o.entree) && o.entree >= o.premiersPas && (!Number.isSafeInteger(saisonMax) || o.entree <= saisonMax + 1);
 
   return { VERSION, actif, origineDe, reseau, projeter, valide, tirage, duClub, clubsDe, nomBassin,
-    paysActif, bassinVise, territoireDe, nomsTerritoire, bassinsDuPays: code => (pays[code]?.bassins ?? []).map(b => ({ id: code + ':' + b.id, nom: b.nom, poids: b.poids })),
-    bassins: () => [...parId.keys()], pays: () => Object.keys(pays) };
+    paysActif, bassinVise, territoireDe, nomsTerritoire, bassinsDuPays: code => (pays[code]?.bassins ?? []).map(b => ({ id: code + ':' + b.id, nom: b.nom, poids: b.poids, lointain: b.lointain === true })),
+    bassins: () => [...parId.keys()], pays: () => Object.keys(pays),
+    // Parts des jeunes du pays selon le choix des recruteurs : [bassin visé, bassin du club, reste du pays] (lecture pour l'écran).
+    parts: () => ({ pays: [0, cru, 100 - cru], autre: [VISE, CRU_AILLEURS, 100 - VISE - CRU_AILLEURS], club: [CRU_VISE, 0, 100 - CRU_VISE] }) };
 };

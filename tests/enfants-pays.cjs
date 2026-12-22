@@ -89,7 +89,7 @@ try {
     const vue = lire(neuve, "return nativeSystems.domain('enfantsPays').project()"), chezNous = vue.bassin, autre = vue.bassins.filter(b => b.id !== chezNous).at(-1).id;
     const executer = bassin => lire(neuve, `return nativeSystems.execute('bassin_recrutement',{bassin:${JSON.stringify(bassin)}})`);
     const ici = jeunesDe(neuve, club, 600), libre = jeunesDe(neuve, club, 600, 'S.season+1');
-    assert.ok(vue.vise === null && vue.bassins.every(b => b.vivier >= 1 && b.vivier <= 5));
+    assert.ok(vue.vise === null && vue.bassins.every(b => ['club', 'pays', 'lointain'].includes(b.palier) && b.cout >= 1000));
     executer(autre);
     const la = jeunesDe(neuve, club, 600, 'S.season+1');
     assert.ok(part(la, autre) >= .37 && part(la, autre) > part(libre, autre) + .2, club + ' : bassin visé ' + part(la, autre) + ' / ' + part(libre, autre));
@@ -111,10 +111,36 @@ try {
   neuve.regler(neuve.call('snapshot'));
   refuse(neuve, 'NZL:auckland', /bassin inconnu/); refuse(neuve, 'FRA:nulle-part', /bassin inconnu/); refuse(avant, 'FRA:landes', /indisponible/);
   const annonce = lire(neuve, "return nativeSystems.domain('enfantsPays').project()"), caisse = lire(neuve, 'return S.clubs[0].cash');
+  const prixDe = id => annonce.bassins.find(b => b.id === id).cout;
   neuve.call('bassin_recrutement', { bassin: 'FRA:pacifique' });
-  assert.deepEqual(lire(neuve, 'return S.enfantsPays'), { version: 1, choix: [{ club: 0, saison: 2, bassin: 'FRA:pacifique', cout: annonce.cout }] });
-  assert.ok(Number.isInteger(annonce.cout) && annonce.cout >= 1000 && annonce.cout <= 60000 && annonce.coutVise === 0, 'coût modeste, annoncé avant le choix ' + annonce.cout);
-  assert.equal(lire(neuve, 'return S.clubs[0].cash'), caisse, 'rien n’est payé au moment du choix');
+  assert.deepEqual(lire(neuve, 'return S.enfantsPays'), { version: 1, choix: [{ club: 0, saison: 2, bassin: 'FRA:pacifique', cout: prixDe('FRA:pacifique') }] });
+  assert.ok(annonce.bassins.every(b => Number.isInteger(b.cout) && b.cout >= 1000 && b.cout <= 60000) && annonce.coutVise === 0, 'coût modeste, annoncé avant le choix');
+  // Prix en trois paliers d'éloignement : notre bassin, un autre bassin du pays, un bassin lointain. Rien d'autre n'est annoncé
+  // (ni vivier ni qualité : l'origine d'un jeune ne joue jamais sur sa valeur).
+  assert.deepEqual(annonce.bassins.map(b => Object.keys(b).join()), annonce.bassins.map(() => 'id,nom,palier,cout'));
+  assert.deepEqual(annonce.bassins.filter(b => b.palier === 'club').map(b => b.id), [annonce.bassin]);
+  assert.deepEqual(annonce.bassins.filter(b => b.palier === 'lointain').map(b => b.id), ['FRA:outremer', 'FRA:pacifique']);
+  assert.ok(prixDe(annonce.bassin) < prixDe('FRA:landes') && prixDe('FRA:landes') < prixDe('FRA:pacifique'), 'notre bassin < autre bassin < bassin lointain');
+  assert.ok(prixDe(annonce.bassin) <= 0.6 * prixDe('FRA:landes'), 'notre bassin : environ la moitié');
+  assert.ok(prixDe('FRA:pacifique') <= 0.01 * caisse, 'le plus cher sous 1 % de la trésorerie de départ');
+  // Aucun bassin n'est le meilleur pour tous les clubs : le moins cher et le plus riche en enfants du pays est celui du club,
+  // et il change d'un club à l'autre ; chaque bassin est plus cher que le sien pour au moins un club du pays.
+  {
+    const clubs = lire(neuve, `const garde=S.club,out=[];try{for(let i=0;i<S.clubs.length;i++){S.club=i;const p=nativeSystems.domain('enfantsPays').project();
+      if(p&&p.bassin)out.push({club:S.clubs[i].name,cash:S.clubs[i].cash,bassin:p.bassin,prix:p.bassins.map(b=>[b.id,b.palier,b.cout])});}}finally{S.club=garde;}return out;`);
+    assert.ok(clubs.length >= 40, 'clubs mesurés ' + clubs.length);
+    for (const c of clubs) {
+      const min = Math.min(...c.prix.map(x => x[2]));
+      assert.equal(c.prix.find(x => x[0] === c.bassin)[2], min, 'notre bassin : le moins cher ' + c.club);
+    }
+    const france = clubs.filter(c => c.bassin.startsWith('FRA:'));
+    assert.ok(new Set(france.map(c => c.bassin)).size >= 5, 'bassins des clubs français');
+    for (const b of annonce.bassins) assert.ok(france.some(c => c.bassin !== b.id && c.prix.find(x => x[0] === b.id)[2] > c.prix.find(x => x[0] === c.bassin)[2]), 'jamais le meilleur partout : ' + b.id);
+    assert.deepEqual([annonce.parts.club[0] > annonce.parts.pays[1], annonce.parts.autre[1] < annonce.parts.pays[1]], [true, true], 'enfants du pays : plus en visant son bassin, moins en visant ailleurs');
+    if (process.env.CD_BASSINS_TABLE) { const tri = [...france].sort((a, b) => b.cash - a.cash), pick = [tri[0], tri[tri.length >> 1], tri.at(-1)];
+      for (const c of pick) console.log('TABLE', c.club, Math.round(c.cash), c.bassin, JSON.stringify(Object.fromEntries(['club', 'pays', 'lointain'].map(k => [k, c.prix.find(x => x[1] === k)?.[2] ?? null])))); }
+  }
+  assert.equal(lire(neuve, 'return S.clubs[0].cash'), caisse, 'rien n’est payé au moment du choix'); assert.deepEqual(annonce.parts, { pays: [0, 55, 45], autre: [45, 25, 30], club: [75, 0, 25] }, 'parts des jeunes lues par l’écran');
 
   // 3 bis. Coût de saison, au vrai passage de génération.
   const generations = (jeu, choix, caisseClub, n = 1, club = 0) => lire(jeu, `const garde=JSON.stringify(S);try{
@@ -128,7 +154,8 @@ try {
   assert.ok(paye.prix >= 1000 && paye.valide === true);
   for (const g of paye.out) { assert.equal(g.paye, paye.prix, 'prix annoncé, payé chaque saison'); assert.equal(g.vise, 'FRA:landes'); assert.ok(g.part >= 1, 'jeunes du bassin visé'); }
   assert.deepEqual(paye.out[0].ligne, { title: 'Recruteurs des jeunes : Landes-Adour', amount: -paye.prix }, 'écriture de trésorerie');
-  assert.equal(generations(neuve, 'FRA:toulousain', 5e6).out[0].paye, paye.prix, 'viser son propre bassin coûte aussi');
+  const chezNous = generations(neuve, 'FRA:toulousain', 5e6).out[0].paye;
+  assert.ok(chezNous >= 1000 && chezNous < paye.prix, 'viser son propre bassin coûte aussi, moins cher');
   assert.equal(generations(neuve, null, 5e6).out[0].paye, 0, 'tout le pays : gratuit');
   const court = generations(neuve, 'FRA:landes', 500);
   assert.deepEqual([court.out[0].paye, court.out[0].vise, court.news, court.valide], [0, null, true, true], 'caisse trop courte : tout le pays, dit au manager');

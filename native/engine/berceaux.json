@@ -1,6 +1,6 @@
 {
  "version": 1,
- "doc": "Berceaux des jeunes (lot 1 des origines, 22/12/2026) : bassins de formation par pays, avec un poids (ordre de grandeur du nombre de clubs ou de jeunes formés, jamais affiché) et des clubs amateurs inventés. pays : nation (code du jeu) -> bassins ; clubs : identifiant de club du registre -> « NATION:bassin » ; zones : poule de troisième division -> bassin ; reseau : clubs formateurs du réseau Monde ; repli : clubs d'une nation sans table (son bassin porte le nom du pays). Données externes remplaçables : rubrique facultative « berceaux » d'un fichier d'identités (berceaux-identites.cjs).",
+ "doc": "Berceaux des jeunes (lot 1 des origines, 22/12/2026) : bassins de formation par pays, avec un poids (ordre de grandeur du nombre de clubs ou de jeunes formés, jamais affiché), « lointain » pour un bassin éloigné du reste du pays (prix des recruteurs, enfants-pays.cjs) et des clubs amateurs inventés. pays : nation (code du jeu) -> bassins ; clubs : identifiant de club du registre -> « NATION:bassin » ; zones : poule de troisième division -> bassin ; reseau : clubs formateurs du réseau Monde ; repli : clubs d'une nation sans table (son bassin porte le nom du pays). Données externes remplaçables : rubrique facultative « berceaux » d'un fichier d'identités (berceaux-identites.cjs).",
  "cru": 55,
  "pays": {
   "FRA": {
@@ -206,6 +206,7 @@
      "id": "outremer",
      "nom": "Outre-mer",
      "poids": 60,
+     "lointain": true,
      "clubs": [
       "Union des Alizés",
       "Sporting des Mornes",
@@ -217,6 +218,7 @@
      "id": "pacifique",
      "nom": "Pacifique",
      "poids": 30,
+     "lointain": true,
      "clubs": [
       "Union du Lagon",
       "Sporting des Récifs",
@@ -310,6 +312,7 @@
      "id": "pampa-patagonie",
      "nom": "Pampa et Patagonie (Mar del Plata, Bahía Blanca)",
      "poids": 12,
+     "lointain": true,
      "clubs": [
       "Club Atlético Médanos Bravos",
       "Rugby Club Piedra Hueca",
@@ -370,6 +373,7 @@
      "id": "australie-occidentale",
      "nom": "Australie-Occidentale",
      "poids": 10,
+     "lointain": true,
      "clubs": [
       "Swan Coast Districts",
       "Fremantle Heads Two Blues",
@@ -600,6 +604,7 @@
      "id": "lau",
      "nom": "Lau",
      "poids": 3,
+     "lointain": true,
      "clubs": [
       "Koro Cagi Donu Rugby Club",
       "Loma Ni Wai Rugby Club",
@@ -939,6 +944,7 @@
      "id": "hokkaido",
      "nom": "Hokkaidō",
      "poids": 3,
+     "lointain": true,
      "clubs": [
       "Lycée Shirakabanomori",
       "Kōkō Ryūhyōzaki",
@@ -1212,6 +1218,7 @@
      "id": "iles",
      "nom": "Madère et Açores",
      "poids": 2,
+     "lointain": true,
      "clubs": [
       "Grupo Desportivo Funchal Alto",
       "Clube de Rugby Ponta Basalto",
@@ -1545,6 +1552,7 @@
      "id": "eua-niuas",
      "nom": "ʻEua et Niuas",
      "poids": 2,
+     "lointain": true,
      "clubs": [
       "Collège de Moʻunga Mata",
       "Lupe Puna Rugby Club",
@@ -1828,7 +1836,7 @@
    {"id": "martinique", "nom": "Martinique", "poids": 16, "clubs": ["Union des Alizés", "Sporting des Mornes"], "teintes": [["L", 8], ["T", 17], ["B", 40], ["D", 35]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Alcindor|Boclé|Charlery|Chonville|Duranty|Joachim|Joseph-Rose|Lagier|Marie-Luce|Marie-Rose|Marie-Sainte|Monlouis|Rosamond|Saint-Cyr|Sainte-Rose|Zobda"]]},
    {"id": "guyane", "nom": "Guyane", "poids": 9, "clubs": ["Union des Alizés"], "teintes": [["L", 10], ["T", 20], ["B", 35], ["D", 35]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Alcide|Cippe|Clet|Contout|Darnal|Égalgi|Elfort|Horth|Létard|Lony|Magloire|Palmot|Ringuet|Tarcy|Torvic|Zulémaro"]]},
    {"id": "reunion", "nom": "La Réunion", "poids": 27, "clubs": ["Entente des Cannes", "Avenir des Ravines"], "teintes": [["L", 30], ["T", 30], ["B", 25], ["D", 15]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Aubras|Bègue|Cadet|Chane-Kane|Dijoux|Esparon|Ethève|Folio|Fontaine|Gonthier|Grondin|Hibon|Hoarau|Lebon|Maillot|Mussard|Nativel|Payet|Ramin|Sautron|Técher|Turpin|Valliamé|Vitry"]]},
-   {"id": "mayotte", "nom": "Mayotte", "poids": 8, "clubs": ["Union des Alizés"], "teintes": [["T", 10], ["B", 45], ["D", 45]], "noms": [[100, "Anfane|Anli|Ayoub|Bilal|Daoud|Fahad|Farid|Ibrahim|Idriss|Ismaël|Kamal|Nadjim|Naïm|Rachid|Salim|Yanis|Yassir|Zaïd", "Abdallah|Ahamada|Attoumani|Bacar|Boina|Combo|Dahalani|Daoudou|Halidi|Hamada|Houmadi|Madi|Ousseni|Saindou|Soufou|Toybou"]]}
+   {"id": "mayotte", "nom": "Mayotte", "poids": 8, "clubs": ["Union des Alizés"], "teintes": [["T", 10], ["B", 45], ["D", 45]], "noms": [[100, "Anfane|Anli|Ayoub|Bilal|Daoud|Fahad|Farid|Ibrahim|Idriss|Ismaël|Djamal|Kamal|Moussa|Nadjim|Naïm|Rachid|Salim|Yanis|Yassir|Zaïd", "Abdallah|Ahamada|Assani|Attoumani|Bacar|Boina|Combo|Dahalani|Daoudou|Halidi|Hamada|Houmadi|Madi|Ousseni|Saindou|Soilihi|Soufou|Toybou"]]}
   ],
   "FRA:pacifique": [
    {"id": "nouvelle-caledonie", "nom": "Nouvelle-Calédonie", "poids": 14, "clubs": ["Union du Lagon", "Sporting des Récifs", "Entente des Pirogues"], "teintes": [["L", 25], ["T", 20], ["B", 30], ["D", 25]], "noms": [[70, "Abel|Alexis|Élie|Émile|Isaac|Jacob|Jacques|Jérémie|Joël|Jonas|Josué|Luc|Mathias|Moïse|Noé|Paul|Simon|Timothée|Yann|Yvon|Kévin|Jordan|Dylan|William|Jimmy|Steeve", "Goromido|Hnacipan|Hnaije|Hnaweongo|Honakoko|Ihage|Kaloï|Katrawa|Nékiriaï|Poithily|Saïko|Tidjine|Trimari|Wadrawane|Wahnapo|Waïa|Wamejo|Waneissi|Xowie"], [30, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Creugnet|Girold|Guépy|Létocart|Moglia|Naturel|Newland|Tuband"]]},
