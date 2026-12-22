@@ -6,8 +6,8 @@
 // nombre de blessés). Jamais de chiffre caché. UN SEUL défi actif à la fois (jamais deux : un objectif caché ne doit pas toucher la confiance),
 // jamais pendant la préparation ni au-delà de la saison régulière, une semaine de pause au moins entre deux.
 // Clôture : à l'échéance, ou plus tôt quand c'est acquis (victoires, jeunes alignés, derby joué) ou devenu impossible.
-// Effet : confiance du conseil (S.nativeBoardCalendar.trust, mécanisme des objectifs, board-calendar.js) +2 si tenu,
-// −2 si manqué, bornée à 0-100 ; rien d'autre. Courrier du président à la proposition et à la clôture (club-mail.cjs).
+// Effet : confiance du conseil +2 si tenu, −2 si manqué, bornée à 0-100 : S.trust, celle du jeu (jauge-conseil.cjs, 22/12/2026) ;
+// S.nativeBoardCalendar.trust suit comme avant, sans lecteur ; rien d'autre. Courrier du président à la proposition et à la clôture (club-mail.cjs).
 //
 // Déterminisme : aucun tirage du générateur de S ni d'horloge réelle ; le choix de la durée passe par un hachage local.
 // Actif seulement si S.defisConseil existe : posé à la création d'une carrière (marque `defisConseil` du journal,
@@ -155,6 +155,7 @@ function factory(){
   const tenu=p.statut==='tenu',effet=d.saison===s.season?(tenu?EFFET:-EFFET):0;
   const b=s.nativeBoardCalendar;let applique=0;
   if(effet&&obj(b)&&b.season===s.season&&Number.isFinite(b.trust)){const avant=b.trust;b.trust=Math.max(0,Math.min(100,b.trust+effet));applique=b.trust-avant;}
+  nativeSystems.domain('jaugeConseil').evenement(effet);
   const c={...d,etat:tenu?'tenu':'manque',fin:s.worldMode.week,progres:{fait:p.fait,sur:p.sur,texte:p.texte},effet:applique};
   st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
   const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;

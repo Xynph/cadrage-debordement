@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "source": "Lot B de l'équilibre de carrière (22/12/2026) : une seule confiance du conseil, jugée au regard de l'objectif du président.",
+  "resultats": {
+    "_doc": "attendus : taux de victoires attendu (nul = demi-victoire) selon la place visée, jusqu'à cette part du classement (0 = premier, 1 = dernier). Au taux attendu la note vaut 50 ; parVictoire : points de note pour un taux de 100 % d'écart. À partir de journeesClassement matchs joués, la note est la moyenne avec celle du classement : placeTenue à la place demandée, parPlace par place d'avance ou de retard.",
+    "attendus": [
+      { "jusqua": 0.15, "taux": 0.7 },
+      { "jusqua": 0.35, "taux": 0.6 },
+      { "jusqua": 0.65, "taux": 0.5 },
+      { "jusqua": 0.85, "taux": 0.4 },
+      { "jusqua": 1, "taux": 0.3 }
+    ],
+    "parVictoire": 120,
+    "journeesClassement": 6,
+    "placeTenue": 65,
+    "parPlace": 10
+  },
+  "acquis": {
+    "_doc": "Points gagnés ou perdus par l'objectif du président (+10 / -16) et les défis du conseil (+2 / -2) : ajoutés tout de suite à la confiance, puis à la note visée par chaque bilan. report : part gardée d'une saison à la suivante ; plafond : total retenu, en plus ou en moins.",
+    "report": 0.5,
+    "plafond": 15
+  }
+}

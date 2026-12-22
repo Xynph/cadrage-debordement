@@ -140,7 +140,9 @@
 // (affaires-transferts.json libre.surcoutTitulaire, club-budget.cjs, 21/12/2026) ; sans ce champ, son salaire de marché.
 // "clubsGeresLibres":true : pendant une fenêtre de recrutement, un club géré évalue la vraie note d'un libre à ±2 près et sa limite
 // de salaire s'élargit de 3 % pour un libre (ai-roster-cycle.js, affaires-transferts.json libre.clubsGeres, 21/12/2026) ; sans ce champ, règle d'avant.
-// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// "jaugeConseil":true : une seule confiance du conseil (jauge-conseil.json, jauge-conseil.cjs, 22/12/2026) : bilan jugé au regard de
+// l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
+// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
