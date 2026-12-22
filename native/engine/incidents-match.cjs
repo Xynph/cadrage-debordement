@@ -103,7 +103,9 @@ function factory(){
   for(const x of l.incidents){
    if(x.kind==='saignement'){resolveBlood(l,x,true);continue;}
    const p=matchPlayer(l,x.side,x.id);if(!p)continue;
-   const before=Number(p.injury)||0;p.injury=Math.max(before,x.semaines);n++;
+   // Durée réaliste (fragilite.cjs, dureeBlessureReelle ; marque « blessuresReelles ») : jamais moins que la gravité notée.
+   const reelle=typeof dureeBlessureReelle==='function'?dureeBlessureReelle('incident|'+(matchKey(l)||'')+'|'+x.minute+'|'+x.id,0):0;
+   const before=Number(p.injury)||0;p.injury=Math.max(before,x.semaines,reelle);n++;
    if(p.injury>before&&l.pair[x.side]===S.club&&typeof news==='function')news(`${p.name} s’est blessé pendant la rencontre : ${p.injury} semaine${p.injury>1?"s":""} d’indisponibilité.`);
   }
   return n;
