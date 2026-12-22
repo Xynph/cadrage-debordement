@@ -120,9 +120,10 @@ const MARQUES_APRES_BASE = [
   { marque: 'prolongeTitulaires', date: '2026-12-21', coupee: true }, // piste C : les clubs gérés prolongent leurs titulaires
   { marque: 'primeLibreValeur', date: '2026-12-21' }, // piste A : prime d'un libre ou d'un pré-contrat qui suit la valeur
   { marque: 'surcoutTitulaire', date: '2026-12-21' }, // piste B : un futur titulaire libre ou en fin de contrat demande plus
-  { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true }, // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
+  { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
   { marque: 'jaugeConseil', date: '2026-12-22' }, // une seule confiance du conseil : objectif et défis sur celle du jeu
-  { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel
+  { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
+  { marque: 'berceaux', date: '2026-12-22' }, // berceaux des jeunes : seulement les carrières créées après (S.berceauxVersion)
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {

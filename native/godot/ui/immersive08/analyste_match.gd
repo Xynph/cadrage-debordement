@@ -31,15 +31,23 @@ const ONGLETS := [["occasions", "Occasions", "target"], ["domination", "Dominati
 ## Le panneau d'analyse du message `mail` (courrier du club), ou null : autre type, pas de match, ou message d'un match
 ## plus ancien que le dernier rapport.
 static func bloc_mail(app: Control, mail: Dictionary, largeur: float) -> Control:
-	if str(mail.get("type", "")) != TYPE: return null
+	var report := _rapport_du_mail(app, mail)
+	return null if report.is_empty() else bloc(app, report, largeur)
+
+## Rapport montré par ce courrier ({} : pas de panneau, le courrier reste une lettre).
+static func _rapport_du_mail(app: Control, mail: Dictionary) -> Dictionary:
+	if str(mail.get("type", "")) != TYPE: return {}
 	var report: Dictionary = load("res://ui/immersive08/avant_match_bilan.gd").rapport(app.model)
-	if report.is_empty(): return null
-	if mail.get("club") == null or _n(mail.get("club")) != _n(report.teams[1 - int(report.side)].get("id")): return null
+	if report.is_empty(): return {}
+	if mail.get("club") == null or _n(mail.get("club")) != _n(report.teams[1 - int(report.side)].get("id")): return {}
 	var dernier := -1
 	for autre: Dictionary in ClubMail.mails(app.model):
 		if str(autre.get("type", "")) == TYPE: dernier = maxi(dernier, str(autre.get("id", "")).trim_prefix("mail-").to_int())
-	if str(mail.get("id", "")).trim_prefix("mail-").to_int() != dernier: return null
-	return bloc(app, report, largeur)
+	return report if str(mail.get("id", "")).trim_prefix("mail-").to_int() == dernier else {}
+
+## Ce courrier montre-t-il le panneau d'analyse ?
+static func a_un_panneau(app: Control, mail: Dictionary) -> bool:
+	return not _rapport_du_mail(app, mail).is_empty()
 
 static func bloc(app: Control, report: Dictionary, largeur: float) -> Control:
 	var CR = load("res://ui/immersive08/compte_rendu_carte.gd")
