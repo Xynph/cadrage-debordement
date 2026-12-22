@@ -3,6 +3,7 @@
 // (choix-formation.cjs) : une façon de s'entraîner tenue toute la saison, et les décisions du centre de formation.
 //   node scripts/sonde-saison-choix-formation.cjs <graine> <plan> [regle=1] [club=102] [sortie.json]
 //   plan : staff (programme proposé, intact) | alternance (travail et récupération alternés) | fraicheur | travail
+//          | periodise (gros travail les seules semaines sans match, programme du staff sinon)
 //   regle : 1 = carrière à vrais choix, 0 = anciennes règles
 // Centre (identique d'un plan à l'autre) : trois jeunes accompagnés à tour de rôle (technique, mental, physique), quatre
 // spécialisés, stage U20 pour un titulaire et un remplaçant sur deux à la semaine 14, convoités fidélisés un sur deux.
@@ -22,6 +23,7 @@ const CYCLES = {
   staff: null,
   alternance: ['team', 'recovery', 'skills', 'recovery', 'strength', 'recovery', 'speed', 'recovery'],
   fraicheur: ['recovery', 'video', 'tactics', 'recovery', 'skills', 'video', 'recovery', 'tactics'],
+  periodise: ['strength', 'team', 'skills', 'speed', 'kicking'],
   travail: ['strength', 'team', 'skills', 'speed', 'kicking', 'team', 'strength', 'skills'],
 };
 if (!(plan in CYCLES)) throw Error('plan inconnu : ' + plan);
@@ -62,7 +64,15 @@ const debut = lire(`sondeNiveau(${JSON.stringify(effectif)})`), caisseDebut = li
 // Programme : chaque lundi, les séances à venir des deux semaines sont remplacées selon le cycle du plan (rang dans sa semaine).
 function programmer() {
   const cycle = CYCLES[plan]; if (!cycle) return;
-  const today = model.meta.calendarToday, fin = jour(P.weekStart(today), 13), rangs = {};
+  const today = model.meta.calendarToday, libre = plan === 'periodise', fin = jour(P.weekStart(today), libre ? 6 : 13), rangs = {};
+  if (libre) {
+    if (!matchs.length || (model.calendarPlanning.fixtures || model.calendar || []).some(x => x.date >= today && x.date <= fin)) return;
+    semainesDures++;
+    if (!model.meta.trained && !model.calendarPlanning.sessions.some(x => x.date >= today && x.date <= fin)) {
+      cycle.forEach((kind, i) => { const rep = refus('calendar_session_add', jeu.brut('calendar_session_add', { date: jour(today, i), kind, label: LIBELLE[kind] })); if (rep.ok) model = rep.model; });
+      return;
+    }
+  }
   for (const s of [...model.calendarPlanning.sessions].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1)) {
     const lundi = P.weekStart(s.date), rang = rangs[lundi] = (rangs[lundi] ?? -1) + 1;
     if (s.completed || s.date < today || s.date > fin || (model.meta.trained === true && lundi === P.weekStart(today))) continue;
@@ -73,7 +83,7 @@ function programmer() {
   }
 }
 
-let stage = null, mentors = 0, blesses = new Set(), blessures = 0, matchs = [], convoites = [], lundi = null, semaine = run('S.worldMode.week'), effetsSemaine = [];
+let semainesDures = 0, stage = null, mentors = 0, blesses = new Set(), blessures = 0, matchs = [], convoites = [], lundi = null, semaine = run('S.worldMode.week'), effetsSemaine = [];
 function centreSemaine() {
   const w = run('S.worldMode.week');
   // Accompagnement : un jeune par semaine, à tour de rôle.
@@ -130,6 +140,7 @@ function avancer(limite) {
 const moy = (l, k) => l.length ? Math.round(l.reduce((n, x) => n + x[k], 0) / l.length * 10) / 10 : null;
 try {
   avancer(Number(process.env.SONDE_JOURS || 450));
+  if (process.env.SONDE_ETAT) fs.writeFileSync(process.env.SONDE_ETAT, JSON.stringify(jeu.bridge.vm.etat()));
   if (run("S.phase!=='ended'")) throw Error('saison non terminée en 450 jours');
   const fin = lire(`sondeNiveau(${JSON.stringify(effectif)})`), club = lire('(({won,drawn,lost,points,pf,pa,cash,morale})=>({won,drawn,lost,points,pf,pa,cash,morale}))(S.clubs[S.club])');
   const restes = Object.keys(fin), gain = (k, f = () => true) => { const l = restes.filter(id => f(debut[id][2])); return l.length ? Math.round(l.reduce((n, id) => n + fin[id][k] - debut[id][k], 0) / l.length * 1000) / 1000 : null; };
@@ -153,7 +164,7 @@ try {
   const centreAvant = lire('S.development.academy.map(p=>p.id)'), caisse = lire('S.clubs[S.club].cash');
   // Intersaison : les journées se jouent jusqu'à la réouverture avant « Saison suivante » (international-native.cjs, checkSeason).
   const attente = () => lire("(()=>{const d=S.national?.career?.date??null,o=(typeof CDReprise!=='undefined'?CDReprise.jourOuverture(S):null)??CDWorldCareer.nextOpening(S);return d!==null&&o!==null&&d<o?d:null;})()");
-  for (let j = 0, d; j < 90 && (d = attente()); j++) { model = jeu.regler(model); courrier(); model = jeu.call('advance_day', { fromDate: model.meta.calendarToday || d }); }
+  for (let j = 0, d; j < 90 && (d = attente()); j++) { model = jeu.regler(model); courrier(); model = jeu.call('advance_day', { fromDate: d }); }
   model = jeu.regler(model);
   if (model.meta.canAdvanceSeason !== true) throw Error('bascule refusée : ' + JSON.stringify(model.meta.continuePlan || null).slice(0, 300));
   model = jeu.regler(jeu.call('next_season', { confirmed: true }));
@@ -179,7 +190,7 @@ try {
   run('validateCareer(S)');
   out.bascule.controleCarriere = 'ok';
 } catch (e) { out.bloque = { date: model?.meta?.calendarToday, semaine: run('S.worldMode?.week'), erreur: String(e.message || e).slice(0, 600) }; }
-out.partiel = { mentors, convoites, stage: stage && stage.semaine, blessures, effets: effetsSemaine.slice(-6) };
+out.partiel = { semainesDures, mentors, convoites, stage: stage && stage.semaine, blessures, effets: effetsSemaine.slice(-6) };
 out.duree = Math.round((Date.now() - t0) / 1000);
 out.matchs = matchs.map(m => Math.round(m.fatigue) + '/' + Math.round(m.condition)).join(' ');
 try { jeu.fermer(); } catch (e) { /* déjà fermé */ }
