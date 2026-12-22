@@ -1216,16 +1216,20 @@ const MAX_CARTES_DEPART = 60;
     const rang = {}, alterne = c => TYPES[c.type]?.declencheur === 'ds_contrats';
     for (const c of candidates) if (alterne(c)) c.rang = rang[c.type] = (rang[c.type] ?? -1) + 1;
     // Point de crise (marqueur pointCrise) : hors quotas, il prend la place du débrief de ce match.
-    let recit = false;
-    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; if (!defaiteAncienne()) recit = recitDefaite(s, st, F, d, !!k) && !k; }
+    let recit = false, crise = null;
+    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); crise = k; if (k) st.sent['bilan_match:' + k] = d; if (!defaiteAncienne()) recit = recitDefaite(s, st, F, d, !!k) && !k; }
     candidates.sort((a, b) => (TYPES[a.type]?.priorite ?? 99) - (TYPES[b.type]?.priorite ?? 99) || (a.rang ?? 0) - (b.rang ?? 0) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0));
     const week = monday(d), counts = {};
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
     // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
     let received = recit && !plafondAncien() ? 1 : 0;
-    const players = new Set();
+    // Le point de crise passe toujours mais prend une des places du jour (marque criseQuota) ; les mails qu'il prive de
+    // place cèdent dans l'ordre des priorités, et ceux qu'on ne retrouverait pas demain (cadence.criseReportes, suites) y sont reportés.
+    const criseCompte = !!crise && !criseQuotaAncien();
+    if (criseCompte) received++;
+    const players = new Set(), restants = [];
     for (const c of candidates) {
-      if (received >= (C.maxParJour ?? 3)) break;
+      if (received >= (C.maxParJour ?? 3)) { restants.push(c); continue; }
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
@@ -1264,6 +1268,7 @@ const MAX_CARTES_DEPART = 60;
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
       if (Array.isArray(c.vus) && c.vus.length) voir(st, s, c.vus);
     }
+    if (criseCompte) reporterApresCrise(st, restants, d);
     remember(s, st, F);
     st.memo.season = s.season;
     armerBilan(s, st);
@@ -2025,6 +2030,20 @@ const MAX_CARTES_DEPART = 60;
   // Plafond du jour (cadence.maxParJour) : le récit de défaite compte parmi les mails du jour, comme les lettres du conseil
   // (defis-conseil.cjs) ; ligne de journal sans marque « plafondRecit » : il passait en plus des autres (jusqu'à 4 le même jour).
   const plafondAncien = () => globalThis.nativeAncienPlafondRecit === true;
+  // Point de crise compté dans le plafond du jour (22/12/2026) ; ligne de journal sans marque « criseQuota » : hors quotas,
+  // il passait en plus de trois autres mails (jusqu'à 4 le même jour).
+  const criseQuotaAncien = () => globalThis.nativeAncienCriseQuota === true;
+  function reporterApresCrise(st, restants, d) {
+    const reportes = new Set(C.criseReportes || []), vus = new Set();
+    for (const c of restants) {
+      if (c.suite?.type === 'verdict_appel' || !(c.suite || reportes.has(c.type))) continue;
+      const key = String(c.suite ? c.suite.key : c.key), id = c.type + ':' + key;
+      if (vus.has(id) || st.sent[id] || st.suites.some(su => su.type === c.type && su.key === key)) continue;
+      if (st.suites.filter(su => su.type !== 'verdict_appel').length >= MAX_SUITES_ORDINAIRES) break;
+      vus.add(id);
+      st.suites.push({ type: c.type, key, date: shift(d, 1), player: c.player ? String(c.player) : null, vars: sanitize(c.suite ? c.suite.vars : (c.vars || {})) });
+    }
+  }
   const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
   function genreDefaite(F, r, blesse) {
     const ecart = r.them - r.us;

@@ -121,6 +121,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'primeLibreValeur', date: '2026-12-21' }, // piste A : prime d'un libre ou d'un pré-contrat qui suit la valeur
   { marque: 'surcoutTitulaire', date: '2026-12-21' }, // piste B : un futur titulaire libre ou en fin de contrat demande plus
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true }, // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
+  { marque: 'criseQuota', date: '2026-12-22' }, // le point de crise prend une place du plafond de mails du jour
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {

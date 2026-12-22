@@ -274,3 +274,29 @@ test('Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien 
   assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienPointCrise' && m.marque === 'pointCrise'), 'marque au registre du rejeu');
   assert.match(worker, /journalMarques\.remettre\(ctx\)/);
 }));
+
+// Plafond du jour (marque criseQuota, 22/12/2026) : le point de crise passe toujours mais prend une des places du jour ;
+// les mails qu'il prive de place cèdent dans l'ordre des priorités, une blessure privée de place arrive le lendemain.
+const jourDeCrise = (ancien) => partie((jeu, c) => {
+  if (ancien) vm(jeu, 'globalThis.nativeAncienCriseQuota=true');
+  const j0 = c.aujourdhui;
+  for (const [k, a] of [[-22, 0], [-15, 1], [-1, 2]]) jouer(jeu, c, { date: plus(j0, k), adv: c.adv[a], us: 3, them: 40, pen: [14, 6] });
+  // Trois blessés du dernier match (hors XV) : trois courriers d'infirmerie possibles le même jour.
+  const blesses = json(jeu, `(()=>{const xv=new Set(${JSON.stringify(c.xv)});return S.clubs[S.club].players.filter(p=>!xv.has(p.id)&&!(p.injury>0)).slice(0,3).map(p=>{
+    p.injury=3;p.injuryType='hamstring';p.injuryDate='${plus(j0, -1)}';return String(p.id);});})()`);
+  recevoir(jeu, j0);
+  const brut = () => json(jeu, 'S.clubMail.mails');
+  const jour = brut().filter(m => m.date === j0);
+  recevoir(jeu, plus(j0, 1));
+  const lendemain = brut().filter(m => m.date === plus(j0, 1));
+  return { blesses, jour: jour.map(m => m.type), blessuresJour: jour.filter(m => m.type === 'blessure').map(m => String(m.player)),
+    blessuresLendemain: lendemain.filter(m => m.type === 'blessure').map(m => String(m.player)) };
+});
+test('Jour d’un point de crise : il prend une des places du plafond, la blessure privée de place arrive le lendemain', { timeout: 900000 }, () => {
+  const neuf = jourDeCrise(false), avant = jourDeCrise(true);
+  assert.ok(avant.jour.includes('point_crise') && avant.jour.length > DATA.cadence.maxParJour, 'règle d’avant : point de crise en plus des autres : ' + avant.jour.join(', '));
+  assert.ok(neuf.jour.includes('point_crise'), 'le point de crise passe toujours');
+  assert.ok(neuf.jour.length <= DATA.cadence.maxParJour, 'plafond du jour tenu : ' + neuf.jour.join(', '));
+  assert.ok(neuf.blessuresJour.length < neuf.blesses.length, 'une blessure cède sa place : ' + neuf.jour.join(', '));
+  assert.deepEqual([...neuf.blessuresJour, ...neuf.blessuresLendemain].sort(), [...neuf.blesses].sort(), 'aucune blessure perdue : reportée au lendemain ' + JSON.stringify(neuf));
+});
