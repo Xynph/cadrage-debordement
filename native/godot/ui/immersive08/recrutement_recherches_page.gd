@@ -6,6 +6,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/game_skin.gd")
 const B = preload("res://ui/immersive08/recrutement_briques.gd")
 const Donnees = preload("res://ui/immersive08/recrutement_base_donnees.gd")
@@ -247,7 +248,7 @@ static func _liste(page: Control, app: Control, choisie: Dictionary, bas: float)
 	corps.custom_minimum_size = Vector2(0, C.px(toutes.size() * 232.0))
 	var y := 156 + zone_liste + (4.0 if not toutes.is_empty() else 0.0)
 	var nouvelle := B.pilule(page, Rect2(0, y + 8, GAUCHE, 84), "+  Nouvelle recherche", "RechercheNouvelle", func(): ouvrir_fenetre(app), toutes.is_empty(), 32, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
-	nouvelle.disabled = pleine(app)
+	Ferme.si(nouvelle, pleine(app), "complet")
 
 static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -> void:
 	var state: Dictionary = app.management_ui.market
@@ -270,7 +271,8 @@ static func _resultats(page: Control, app: Control, r: Dictionary, bas: float) -
 	B.pilule(panneau, Rect2(zone.size.x - 952, 40, 260, 60), "Modifier", "RechercheModifier", func(): ouvrir_fenetre(app, _depuis_recherche(app, r)), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
 	var relancer := B.pilule(panneau, Rect2(zone.size.x - 678, 40, 360, 60), "Relancer · " + cout, "RechercheRelancer", func():
 		_envoyer(app, brouillon_neuf(app, _depuis_recherche(app, r))), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
-	relancer.disabled = pleine(app) or app.waiting
+	Ferme.si(relancer, pleine(app), "complet")
+	Ferme.occupe(relancer, app.waiting)
 	B.pilule(panneau, Rect2(zone.size.x - 304, 40, 268, 60), "✕  Supprimer", "RechercheSupprimer", func():
 		state.recherche_id = ""
 		app._command("recherche_supprimer", {"id": id}), false, 27, Color.TRANSPARENT, Charte.IVOIRE_2, Charte.FILET)
@@ -351,7 +353,11 @@ static func _carte(corps: Control, app: Control, r: Dictionary, q: Dictionary, e
 	var observer := B.pilule(carte, Rect2(192, 212, 380, 60), observer_texte, "RechercheObserver_%d" % i, func():
 		app.management_ui.market.focus = "RechercheObserver_%d" % i
 		Observation.request(app, p), q.get("suivi") == null and not scouting.get("pending", false), 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
-	observer.disabled = scouting.is_empty() or not Observation.reason(app, p).is_empty() or str(q.get("suivi", "")) == "deep"
+	# « Observation en cours » et « Bien connu » se lisent déjà sur le bouton ; sinon cadenas et mot du refus.
+	var refus := str(Observation.reason(app, p))
+	var dit: bool = bool(scouting.get("pending", false)) or str(q.get("suivi", "")) == "deep"
+	Ferme.si(observer, not dit and not app.waiting and (scouting.is_empty() or not refus.is_empty()), "match" if not app._live().is_empty() else "saison_finie" if refus.contains("aison terminée") else "complet" if refus.contains("Quatre missions") else "tresorerie" if refus.contains("résorerie") else "indisponible", refus)
+	Ferme.occupe(observer, scouting.is_empty() or not refus.is_empty() or str(q.get("suivi", "")) == "deep")
 	var voies: Array = q.get("voies", [])
 	var approche := "Approcher" if voies.is_empty() or "transfert" in voies or "libre" in voies else "Demander le prêt" if "pret" in voies else "Joker médical"
 	B.pilule(carte, Rect2(588, 212, 290, 60), approche, "RechercheApprocher_%d" % i, func(): _approcher(app, pid, approche), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
@@ -359,7 +365,8 @@ static func _carte(corps: Control, app: Control, r: Dictionary, q: Dictionary, e
 	var suivre := B.pilule(carte, Rect2(894, 212, 210, 60), "★  Suivi" if suivi else "☆  Suivre", "RechercheSuivre_%d" % i, func():
 		app.management_ui.market.focus = "RechercheSuivre_%d" % i
 		Etoile.basculer(app, pid, "cibles"), false, 27, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
-	suivre.disabled = Etoile.bloquee(app, pid)
+	if app.waiting: suivre.disabled = true
+	else: Ferme.si(suivre, Etoile.bloquee(app, pid), Etoile.motif(app))
 	var ecarte := bool(q.get("ecarte", false))
 	var ecarter := B.pilule(carte, Rect2(large - 244, 212, 220, 60), "Reprendre" if ecarte else "✕  Écarter", "RechercheEcarter_%d" % i, func():
 		app.management_ui.market.focus = "RechercheModifier"
@@ -472,7 +479,7 @@ static func _fenetre(page: Control, app: Control, e: Dictionary, bas: float) -> 
 		var infos: Dictionary = {}
 		for d: Variant in donnees(app).get("types", []):
 			if d is Dictionary and str(d.get("id", "")) == id: infos = d
-		if not bool(infos.get("ouvert", id in ["transfert", "libre"])): fermes["NouvelleType_" + id] = true
+		if not bool(infos.get("ouvert", id in ["transfert", "libre"])): fermes["NouvelleType_" + id] = str(infos.get("raison", ""))
 		types.append([t[1], "NouvelleType_" + id, id in e.types, func():
 			var liste: Array = (app.management_ui.market.recherche_brouillon.types as Array).duplicate()
 			if id in liste: liste.erase(id)
@@ -481,7 +488,13 @@ static func _fenetre(page: Control, app: Control, e: Dictionary, bas: float) -> 
 	B.rangee(fond, x, 674, large_droite, types, 25, 52)
 	for nom: String in fermes:
 		var bouton := fond.find_child(nom, true, false) as Button
-		if bouton != null: bouton.disabled = true
+		if bouton == null: continue
+		# Type fermé par le moteur : la pastille garde son dessin, le mot est posé une fois à droite de la rangée.
+		var raison := str(fermes[nom])
+		var cle := "niveau" if raison.contains("réservés") else "aucun_blesse" if raison.contains("Aucun blessé") else "indisponible" if raison.is_empty() or raison.contains("indisponible") else "mercato"
+		Ferme.si(bouton, true, cle, raison, Ferme.ECRAN)
+		if fond.find_child("NouvelleTypeFerme_" + cle.validate_node_name(), false, false) == null:
+			Ferme.etiquette(fond, Rect2(x + 520 + 190 * fond.find_children("NouvelleTypeFerme_*", "", false, false).size(), 674, 180, 52), cle, "NouvelleTypeFerme_" + cle.validate_node_name(), raison)
 
 	B.intertitre(fond, x, 766, "Origine")
 	var origines: Array = []

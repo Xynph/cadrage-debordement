@@ -2,6 +2,7 @@ extends AcceptDialog
 ## Copies de sécurité : les huit places à gauche, la copie choisie comparée à la carrière en cours à droite.
 ## Only a matching engine receipt confirms a restoration or deletion.
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Legacy = preload("res://ui/immersive08/legacy_style.gd")
@@ -598,7 +599,8 @@ func _render_comparison(columns: HBoxContainer) -> void:
 		restore.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		restore.custom_minimum_size.x = ceilf(minf(wanted, room - beside))
 		restore.tooltip_text = caption
-		restore.disabled = not bool(entry.get("available", false)) or _busy() or _recovery() or not _can_restore()
+		Ferme.si(restore, not bool(entry.get("available", false)) or _recovery() or not _can_restore(), "indisponible" if not bool(entry.get("available", false)) else "recuperation" if _recovery() else "complet")
+		Ferme.occupe(restore, _busy())
 		var remove := _button(actions, remove_caption, "trash", Charte.ROUGE, Color.TRANSPARENT, Color(Charte.ROUGE, .55), 52, 18, func(): _confirm_remove(entry))
 		remove.name = "ProfileSafetyDelete_" + id
 		remove.disabled = _busy()

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 static func data(app: Control) -> Dictionary:
 	return app.model.get("selection", {}).get("coverage", {})
@@ -15,8 +16,9 @@ static func caption(quote: Dictionary) -> String:
 	return "Renforts · +%s" % G.salary(quote.totalWeeklySalary)
 
 static func configure(button: Button, quote: Dictionary, feuille: String = "") -> void:
-	button.disabled = int(quote.places) < quote.slots.size()
-	button.tooltip_text = "Le groupe professionnel compte trop peu de places libres." if button.disabled else "Voir les salaires avant de signer." if feuille == "manuel" else "Voir les places et les salaires avant de signer."
+	# Le libellé du lien dit déjà la capacité (caption) : il garde son dessin.
+	Ferme.si(button, int(quote.places) < quote.slots.size(), "complet", "Le groupe professionnel compte trop peu de places libres.", Ferme.ECRAN)
+	button.tooltip_text = "" if button.disabled else "Voir les salaires avant de signer." if feuille == "manuel" else "Voir les places et les salaires avant de signer."
 
 ## Texte de la décision (places, salaires, réserve après entraînement), commun à la fenêtre de l'ancienne feuille et à la
 ## sous-page « Renforts d'urgence » de la Composition. `feuille` = réglage de la feuille de match : en « Je fais

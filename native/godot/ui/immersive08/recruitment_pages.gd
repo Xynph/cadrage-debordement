@@ -13,6 +13,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const HOTE := "RecrutementHote"
 ## Écrans de transfert « un écran par offre » (transfert_kit.gd) : liste des affaires, A1 à A4 de l'achat, V1 de la vente.
@@ -219,7 +220,9 @@ static func build(app: Control, page: Control, kind: String) -> void:
 		# « un clic applique ») : « Signer si accord » envoie l'offre directement, sans confirmation en place.
 		var libelle := str(ok.text)
 		var valider := Kit.bouton_ivoire(cadre, Rect2(pied.position.x, pied.position.y, 560, 46), libelle, func(): _signer(ok), "RecrutementPageValider")
-		valider.disabled = ok.disabled
+		# Copie du bouton de la vue adoptée : fermé là-bas avec un motif (ui/ferme.gd), le même mot est repris ici.
+		Ferme.si(valider, ok.disabled and ok.has_meta("ferme_cle"), str(ok.get_meta("ferme_cle", "ferme")))
+		Ferme.occupe(valider, ok.disabled)
 		valider.set_meta("source", ok)
 		var suivi := Timer.new()
 		suivi.wait_time = .25
@@ -232,7 +235,12 @@ static func build(app: Control, page: Control, kind: String) -> void:
 			var source := ok_faible.get_ref() as Button
 			var bouton := valider_faible.get_ref() as Button
 			if source != null and bouton != null:
-				bouton.disabled = source.disabled
+				var cle := str(source.get_meta("ferme_cle", "")) if source.disabled else ""
+				if not cle.is_empty():
+					if Ferme.raison(bouton) != Ferme.mot(cle): Ferme.si(bouton, true, cle)
+					return
+				Ferme.si(bouton, false, "")
+				Ferme.occupe(bouton, source.disabled)
 				bouton.text = str(source.text).to_upper())
 		valider.add_child(suivi)
 		var lien := Kit.lien(cadre, Rect2(pied.position.x + 600, pied.position.y + 4, 0, 38), str(annuler.text).capitalize(), func():

@@ -17,6 +17,7 @@ const Identite = preload("res://ui/player_identity.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Centres = preload("res://ui/immersive08/centre_centres.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const L_PANNEAU := 716.0
 const L_REPLIE := 84.0
@@ -401,6 +402,8 @@ static func _panneau(st: Dictionary, zone: Rect2) -> void:
 		var libelle := "Observer" if _etroit() else "Observer la région"
 		var rang := (st.regions as Array).find(region)
 		var l := V.pilule(p, 16, y, libelle, couleur, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, st.discover, "Observer la région · " + region), "FilieresDetecter%d" % rang, "", possible, C.reach(40.0))
+		# Région déjà observée ou trois observations faites : le mot à la place de la pilule (verrou : dit en tête d'écran).
+		if not possible and not st.verrou: Ferme.si(p.find_child("FilieresDetecter%d" % rang, false, false) as BaseButton, true, "deja_fait" if (data.get("regionDone", []) as Array).has(region) else "quota")
 		var prix := V.euros(st.discover)
 		D.text(p, 16 + l + 10, base, prix, 19, Charte.INTENSIF if possible else Charte.IVOIRE_3, 800, R.largeur(prix, 19, 800) + 6)
 		V.crans(p, 16 + l + 10 + R.largeur(prix, 19, 800) + 12.0, base - 11, faites, SESSIONS_REGION, couleur, 16, 8)
@@ -530,6 +533,7 @@ static func _ligne(st: Dictionary, parent: VBoxContainer, w: float, p: Dictionar
 		for d: Array in defs:
 			if d[0] == suite[0] and d[4]: courant = str(d[0])
 		var taille := V.pilules(ligne, 14, h + 2, defs, courant, func(v: Variant): load("res://ui/immersive08/centre_onglets.gd")._action_prospect(ctx, id, str(v), watch, trial, recruit), "FilieresAction", C.reach(38.0), 17, w - 20)
+		load("res://ui/immersive08/centre_onglets.gd")._fermer_prospect(ctx, ligne, p)
 		total = h + taille.y + 14.0
 		D.place(fond, Rect2(0, 0, w, total))
 		D.rect(ligne, Rect2(0, 0, 5, total), Charte.INTENSIF)
@@ -541,6 +545,9 @@ static func _clubs(st: Dictionary, parent: Control, y: float, h_titre: float, h_
 	var ctx: Dictionary = st.ctx
 	var partenaires: Array = st.data.get("partners", [])
 	D.text(parent, 18, y + h_titre - 8, "CLUBS FORMATEURS · %d" % clubs.size(), 18, Charte.IVOIRE_3, 700, w - 36)
+	# Huit partenaires : plus de partenariat possible, dit une fois à côté du titre (verrou : dit en tête d'écran).
+	var complet: bool = not st.verrou and partenaires.size() >= PARTENAIRES_MAX and clubs.any(func(c: Dictionary): return not partenaires.has(str(c.id)))
+	if complet: Ferme.etiquette(parent, Rect2(18 + R.largeur("CLUBS FORMATEURS · %d" % clubs.size(), 18, 700) + 16, y, 0, h_titre), "complet", "FilieresPartenairesComplets")
 	for i in clubs.size():
 		var f: Dictionary = clubs[i]
 		var id := str(f.id)
@@ -551,6 +558,8 @@ static func _clubs(st: Dictionary, parent: Control, y: float, h_titre: float, h_
 		var b := V.zone_cliquable(parent, Rect2(8, y + h_titre + i * h_club, w - 16, h_club), func():
 			load("res://ui/immersive08/centre_onglets.gd")._partenariat(ctx, id, nom, ferme, prix), "FilieresFormateur_" + id.validate_node_name(), nom, 6)
 		b.custom_minimum_size = Vector2.ZERO   # hauteur déjà portée à la cible minimale
+		b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+		Ferme.si(b, ferme and not ok, "complet" if complet else Ferme.periode(ctx.app), "", Ferme.ECRAN)
 		if str(ctx.state.get("filiere_club", "")) == id: b.add_theme_stylebox_override("normal", V.plat(Charte.PANNEAU_2, Color.TRANSPARENT, 0, 6))
 		var lb := minf(_cote_blason(32, 21), h_club - 6.0)
 		_blason(b, Rect2(8, (h_club - lb * 1.1) / 2.0, lb, lb * 1.1), id, nom)

@@ -15,6 +15,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Agenda = preload("res://ui/immersive08/calendar_agenda.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
@@ -295,7 +296,10 @@ static func _fenetre(page: Control, data: Dictionary, date: String, rang: int, a
 	if not apercu:
 		xp += Pieces.pastille(fiche, xp, 112, "Jour : " + str(it[0]), "train", "TrainingSessionDayIntensity", "", it[1]) + 12
 	if not apercu and bool(actuelle.get("swapped", false)): xp += Pieces.pastille(fiche, xp, 112, "Changée", "renew", "TrainingSessionChanged", "", Charte.DORE) + 12
-	if not ouvert_au_choix: Pieces.pastille(fiche, xp, 112, "Faite" if not apercu and bool(actuelle.get("completed", false)) else "Verrouillée", "lock", "TrainingSessionLocked", "", Charte.IVOIRE_3)
+	# Atelier non modifiable : cadenas et motif en un mot (match en cours, jour passé, séance de la semaine déjà faite).
+	if not ouvert_au_choix:
+		var jour_passe: bool = not bool(actuelle.get("completed", false)) and not str(data.today).is_empty() and str(actuelle.get("date", "")) < str(data.today)
+		Ferme.etiquette(fiche, Rect2(xp, 112, 0, 34), "match" if not page.app._live().is_empty() else "trop_tard" if jour_passe else "seance_faite" if not str(data.today).is_empty() else "ferme", "TrainingSessionLocked")
 	if pour_la_touche and bool(page.app._live().get("finished", false)) and is_instance_valid(page.app.contextual_director):
 		var valider := C.button("Valider le résultat pour pouvoir choisir l’atelier", func():
 			page.app.contextual_director.valider_avant_atelier(page.state.get("seance_cible", {})), false, Charte.IVOIRE)

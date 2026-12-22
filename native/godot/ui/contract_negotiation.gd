@@ -9,6 +9,7 @@ const Budget = preload("res://ui/transfer_budget.gd")
 const Nego = preload("res://ui/negociation_agent.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const ProjectionJoueurs = preload("res://ui/immersive08/projection.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 static func money(value: Variant) -> String:
 	return G.euros(value) if value is int or value is float else "Non communiqué"
@@ -226,7 +227,10 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 			ask.pressed.connect(func(): if not autre_carriere.call(): _ask_extension(app,dialog,body,ask,player,transfer,extension))
 			ask.name = "ContractTransferBudgetExtension"
 			ask.add_theme_font_size_override("font_size",C.px(18))
-			ask.disabled = app.waiting or not app._live().is_empty() or Budget.extension_closed(transfer) != ""
+			# Conseil fermé : le bouton le dit déjà avec sa date (« Conseil fermé jusqu’au … »), il garde son texte.
+			var en_match: bool = not app._live().is_empty()
+			Ferme.si(ask, en_match or Budget.extension_closed(transfer) != "", "match" if en_match else "ferme", "", Ferme.MOT if en_match else Ferme.ECRAN)
+			Ferme.occupe(ask, app.waiting)
 			body.add_child(ask)
 	if recruiting and not transfer.is_empty():
 		var share := C.wrap("%s : %s %s" % [Budget.LABEL, Budget.remaining(transfer), Budget.allocated(transfer)],16,C.MUTED)
@@ -260,7 +264,7 @@ static func open(app: Control, player: Dictionary, recruiting: bool, answer: Str
 		reuse.disabled = indisponible or negotiation.get("status") != "counter"
 		# La raison du refus est dite par l'agent dans le fil (negociation_agent.fil) : l'ancien libellé reste masqué.
 		if reason != null: reason.visible = false
-		if is_instance_valid(rallonge) and autre_carriere.call(): rallonge.disabled = true
+		if is_instance_valid(rallonge): Ferme.occupe(rallonge, autre_carriere.call())
 	ctx["maj_signature"] = maj_signature
 	maj_signature.call(true)
 	Nego.construire(body, ctx)

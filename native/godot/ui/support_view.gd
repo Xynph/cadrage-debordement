@@ -2,6 +2,7 @@ extends RefCounted
 ## Travail du club : « Ta semaine en 5 gestes » (ui/immersive08/travail_semaine.gd), puis les deux pages de détail,
 ## Médical (cellule, commotions, antécédents) et Agents (devis de prolongation, accords, mandats), ouvertes par ses liens.
 const Copy = preload("res://ui/management_copy.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Cc = preload("res://ui/immersive08/components.gd")
@@ -175,7 +176,7 @@ static func _agents(tabs: TabContainer, app: Control, data: Dictionary, vers_sem
 				amounts.add_child(G.metric(G.euros(q.fee), "prime à la signature"))
 				quote.add_child(G.wrap("Engagement théorique %s sur %d semaines × %d saison(s)" % [G.euros(q.totalCommitment), q.paidWeeks, q.years], 15))
 				quote.add_child(G.wrap(str(q.likely) + " · " + str(int(q.attempts)) + "/3 tentative(s)", 13))
-				_action(quote, "ENVOYER LA PROPOSITION", "AgentPropose_" + str(int(q.years)) + "_" + str(q.policy), q.affordable and q.attempts < 3 and app._live().is_empty(), func(): app._command("agent_negotiate", {"context":data.context,"id":q.id,"years":q.years,"policy":q.policy}))
+				Ferme.si(_action(quote, "ENVOYER LA PROPOSITION", "AgentPropose_" + str(int(q.years)) + "_" + str(q.policy), q.affordable and q.attempts < 3 and app._live().is_empty(), func(): app._command("agent_negotiate", {"context":data.context,"id":q.id,"years":q.years,"policy":q.policy})), not (q.affordable and q.attempts < 3 and app._live().is_empty()), "match" if not app._live().is_empty() else "quota" if q.attempts >= 3 else "budget")
 		player.item_selected.connect(redraw)
 		redraw.call(0)
 	else: list.add_child(G.wrap("Aucune prolongation possible actuellement.", 16))
@@ -184,7 +185,7 @@ static func _agents(tabs: TabContainer, app: Control, data: Dictionary, vers_sem
 	for talk: Dictionary in data.agents.talks:
 		list.add_child(G.wrap(_name(app, talk.id) + " — " + str(talk.message), 16))
 		if talk.status in ["ready", "counter"]:
-			_action(list, "EXAMINER LA SIGNATURE", "AgentConfirm_" + str(talk.id), app._live().is_empty(), func(): _confirm(app, data, talk))
+			Ferme.si(_action(list, "EXAMINER LA SIGNATURE", "AgentConfirm_" + str(talk.id), app._live().is_empty(), func(): _confirm(app, data, talk)), not app._live().is_empty(), "match")
 	list.add_child(G.separator())
 	list.add_child(G.section("Les derniers mandats", "Historique persistant limité à 24 entrées."))
 	for h: Dictionary in data.agents.history:

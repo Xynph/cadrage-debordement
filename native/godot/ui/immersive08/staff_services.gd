@@ -17,6 +17,7 @@ const StaffTable = preload("res://ui/staff_career_view.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const FE = preload("res://ui/fleches_effet.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const W := 2248.0
 ## Gabarit de la page (corps du Club : dessiné depuis y = 214).
@@ -604,6 +605,7 @@ static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictio
 		bloc.add_child(C.label(str(c[0]), 46, c[2], true, 800))
 		bloc.add_child(C.label(str(c[1]), 15, Charte.IVOIRE_3, true, 600))
 	var bloquee: bool = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
+	if bloquee: Ferme.entete(p, Rect2(22, 182, 280, 40), Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "StaffDelegationFerme")
 	var x := 318.0
 	for i in items.size():
 		var e: Dictionary = items[i]
@@ -639,7 +641,7 @@ static func _segments(app: Control, parent: Control, e: Dictionary, par: Diction
 		b.text = str(choix[1])
 		b.toggle_mode = true
 		b.button_pressed = choisi
-		b.disabled = bloquee
+		Ferme.si(b, bloquee, Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "", Ferme.ECRAN)
 		b.add_theme_font_override("font", C.DISPLAY)
 		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		D.tab_state(b, Vector2(120, 42), choisi, "")

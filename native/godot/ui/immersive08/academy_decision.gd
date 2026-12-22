@@ -143,7 +143,10 @@ func _strip() -> void:
 			# Sous 1920 × 1080 (plancher des polices), forme courte pour tenir dans le bandeau ; le détail reste en infobulle.
 			if C.density < .7: libelle = "%d an%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i])]
 			var offre := Kit.lien(strip, Rect2(offre_x, offre_y, 0, 34), libelle + " →", func(): _confirmer_promotion(p, annees, salaires[annees - 1]), "AcademyOfferYears" + str(annees), 18)
-			offre.disabled = pathway.get("locked", false) or not pathway.get("promotionAvailable", false) or app.waiting
+			# Constante locale (chaîne d'héritage). Même raison pour toutes les offres : écrite sur la première seulement.
+			const FermeLocal = preload("res://ui/ferme.gd")
+			FermeLocal.si(offre, pathway.get("locked", false) or not pathway.get("promotionAvailable", false), FermeLocal.periode(app) if pathway.get("locked", false) else "indisponible", "", FermeLocal.MOT if i == 0 else FermeLocal.ECRAN)
+			FermeLocal.occupe(offre, app.waiting)
 			offre.tooltip_text = "Premier contrat professionnel de %d saison%s" % [annees, "s" if annees > 1 else ""]
 			offre_x += offre.size.x / C.density + 26
 			offres_posees += 1

@@ -25,6 +25,7 @@ const SupportViews = preload("res://ui/support_view.gd")
 const ManagerCareerViews = preload("res://ui/manager_career_view.gd")
 const PlaybookViews = preload("res://ui/playbook_view.gd")
 const ContinuerArrivee = preload("res://ui/continuer_arrivee.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Rendu complet de l'écran ; note son état (ScreenRefresh.stamp) quand un nouvel arbre a été construit.
 static func render(m: Control, remember_ui: bool) -> void:
@@ -389,11 +390,11 @@ static func update_live_bar(m: Control) -> void:
 		# Avance ordinaire : « CONTINUER » seul ; arrêt obligatoire : le nom de l'écran (décisions de Léo via le directeur,
 		# 30/11/2026). La pastille d'état de `Immersive.sync_continue` ne reste que sans nom d'écran.
 		primary_button.text = action
-		primary_button.disabled = false
+		Ferme.si(primary_button, false, "indisponible")
 		if live.is_empty() and Immersive.Selections.current_fixture(m.model).is_empty() and not m.model.meta.get("canAdvanceSeason", false):
 			# Coque commune : Continuer bloqué reste actif (pastille d'état, clic = écran qui bloque).
 			var daily: Dictionary = m._daily_progression()
-			primary_button.disabled = bool(daily.get("disabled", false)) and primary_button.name != "ImmersiveContinue"
+			Ferme.si(primary_button, bool(daily.get("disabled", false)) and primary_button.name != "ImmersiveContinue", "indisponible", str(daily.get("tooltip", "")))
 		primary_button.tooltip_text = m.primary_tooltip()
 		if primary_button.name == "ImmersiveContinue": Immersive.sync_continue(m)
 		else: fit_button_text(primary_button)

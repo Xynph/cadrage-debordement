@@ -5,6 +5,7 @@ extends RefCounted
 ## Un tri par salaire, poste ou nom met toute la liste à plat (la fin de contrat devient alors une colonne).
 ## Lecture seule : « Prolonger » ouvre la négociation existante.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const LF = preload("res://ui/libelles_finance.gd")
@@ -241,17 +242,14 @@ static func _poser(bouton: Control, cadre: Rect2) -> void:
 	bouton.set_deferred("position", cadre.position * C.density)
 	bouton.set_deferred("size", cadre.size * C.density)
 
-## Contrat qui finit cette saison : « Prolonger » ouvre la négociation ; fermée, un cadenas (la raison au survol).
+## Contrat qui finit cette saison : « Prolonger » ouvre la négociation ; fermée, un cadenas et le motif en un mot.
 static func _prolongation(app: Control, lignes: Control, zone: Rect2, joueur: Dictionary, etroit: bool) -> void:
 	var id := str(joueur.get("id", ""))
 	var devis: Dictionary = joueur.get("renewal", {}) if joueur.get("renewal") is Dictionary else {}
 	if not bool(devis.get("available", false)) or not app._live().is_empty():
-		var cadenas := C.icon("lock", 22, Charte.IVOIRE_2)
-		cadenas.name = "FinanceWageClosed_" + id.validate_node_name()
-		cadenas.tooltip_text = str(devis.get("reason", "Prolongation fermée"))
-		cadenas.mouse_filter = Control.MOUSE_FILTER_STOP
-		lignes.add_child(cadenas)
-		D.place(cadenas, Rect2(zone.position.x + zone.size.x * .5 - 11, zone.get_center().y - 11, 22, 22))
+		var motif := str(devis.get("reason", ""))
+		var cle := "match" if not app._live().is_empty() else "part_libre" if motif.contains("pré-contrat") else "nego_close" if motif.contains("close") else "en_pret" if joueur.get("pretEntrant") != null else "ferme"
+		Ferme.etiquette(lignes, zone, cle, "FinanceWageClosed_" + id.validate_node_name(), motif)
 		return
 	var bouton := Brique._bouton(lignes, zone, "Prolonger", func():
 		app.selected_player = id

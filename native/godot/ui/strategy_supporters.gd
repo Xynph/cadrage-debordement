@@ -6,6 +6,7 @@ extends RefCounted
 ## autour du terrain est un simple dessin (aucun nom ni chiffre de tribune). Les décisions passent par les rappels de
 ## strategy_view.gd, appliquées au clic.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Tuile = preload("res://ui/tuile_choix.gd")
@@ -437,6 +438,8 @@ static func _action(app: Control, data: Dictionary, locked: bool, famille: Array
 	else:
 		var commande: String = famille[2]
 		pilule = Tuile.pilule("Choisir", commande + "_" + id, not locked, "", func(): rappels.appliquer.call(commande, {"key": id, "confirmed": true}, true))
+		Ferme.si(pilule, locked and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(pilule, locked)
 		bas.add_child(pilule)
 	carte.pressed.connect(func():
 		if pilule != null:

@@ -5,6 +5,7 @@ extends RefCounted
 ## coque). Nom ou ligne = fiche du membre ; Prolonger / Recruter = sous-page « Contrat du staff » ; Libérer / Retraite =
 ## confirmation EN PLACE dans la page (main.gd → confirmation_en_place.gd), jamais une fenêtre.
 const LF = preload("res://ui/libelles_finance.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const U = preload("res://ui/management_state.gd")
 const Dialogs = preload("res://ui/decision_views.gd")
@@ -414,7 +415,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 		var adopt := lien("Rémunérer →", func():
 			var data_finance: Dictionary = app.model.clubLife.staffEmployment
 			app.confirm("Rémunérer " + str(person.name), "%s, engagement restant %s €. Les autres dépenses du club continuent. Confirmer l’adoption volontaire ?" % [G.salary(employment.get("displaySalary", employment.salary)),G.n(employment.adoptionCommitment)], func(): app._command("staff_employment_adopt", {"confirmed":true,"context":data_finance.context.duplicate(true),"staffId":str(person.id),"salary":int(employment.salary)})), "StaffEmploymentAdopt", 17)
-		adopt.disabled = app.model.clubLife.staffEmployment.get("locked", true)
+		Ferme.si(adopt, app.model.clubLife.staffEmployment.get("locked", true), Ferme.periode(app))
 		actions.add_child(adopt)
 	if person.get("canHire", false):
 		var hire := lien("Recruter →", func(): _contract(app, person, data, false), "StaffHire", 17)
@@ -456,7 +457,8 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		years.add_item("%d saison%s" % [n, "s" if n > 1 else ""]); years.set_item_metadata(years.item_count - 1, n)
 	for index in years.item_count:
 		if int(years.get_item_metadata(index)) == int(draft.get("years",-1)): years.select(index)
-	years.disabled = pending or not eligible
+	Ferme.si(years, not eligible, "indisponible", "", Ferme.ECRAN)
+	Ferme.occupe(years, pending)
 	list.add_child(years)
 	if not pending and draft.get("status","") == "refused":
 		var retry := G.wrap("Le contrat n’a pas été appliqué. Ta durée est conservée ; vérifie le devis puis réessaie.",14,G.ALERT)
@@ -503,7 +505,8 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		else: draft.status = "refused", true)
 	sign.name = "StaffContractConfirm"
 	if not pending and draft.get("status","") == "refused": sign.text = "RÉESSAYER LE CONTRAT"
-	sign.disabled = pending or not eligible or years.item_count == 0
+	Ferme.si(sign, not eligible or years.item_count == 0, "indisponible")
+	Ferme.occupe(sign, pending)
 	list.add_child(sign)
 
 ## Libérer / Retraite : lien rouge marqué ✕ (le mot et le signe disent l'action, pas la couleur seule) ; confirmation
@@ -546,7 +549,7 @@ static func _employment(app: Control, parent: Container) -> void:
 	if not data.get("available", false): return
 	if not data.get("enabled", false):
 		var activate := lien("Activer les contrats rémunérés →",func(): app.confirm("Rémunération nominative du staff", "Activation gratuite, sans adoption des contrats en poste. Les futurs recrutements de ce club seront rémunérés selon le barème visible avant signature.",func():app._command("staff_employment_enable",{"confirmed":true,"context":data.context.duplicate(true)})), "StaffEmploymentEnable", 18)
-		activate.disabled = not data.get("canEnable", false)
+		Ferme.si(activate, not data.get("canEnable", false), Ferme.periode(app))
 		parent.add_child(activate)
 	else:
 		var budget := lien(LF.libelle("budget_staff") + " · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)

@@ -5,6 +5,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const StaffServices = preload("res://ui/immersive08/staff_services.gd")
 const StaffTable = preload("res://ui/staff_career_view.gd")
@@ -305,20 +306,23 @@ static func _postes_en_plus(app: Control, v: VBoxContainer, moteur: Dictionary, 
 	var paie: Dictionary = moteur.get("salaire", {})
 	var prix := _etendre(_mot(rangee, "%s / poste" % G.salary(int(paie.get("affiche", paie).get("parPoste", 0))), 16, Charte.IVOIRE_3, 600))
 	prix.name = "OrgaPrixPoste"
+	# Match en cours : « − » et « + » restent dessinés, le mot est posé une fois devant eux.
+	var bloque: bool = StaffServices.projection(app).get("locked", false) == true
+	if bloque: Ferme.etiquette(rangee, Rect2(), Ferme.periode(app), "OrgaCibleFerme").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var geste := func(nom: String, signe: String, valeur: int, permis: bool) -> void:
 		var b := Button.new()
 		b.name = nom
 		b.text = signe
 		C.style_bouton_contour(b, 22)
 		b.custom_minimum_size = Vector2(46, 40) * C.density
-		b.disabled = not permis
+		Ferme.si(b, bloque, Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(b, not permis)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.accessibility_name = "%s · postes en plus : %d" % [Donnees.service(sid)[1], valeur]
 		b.pressed.connect(func():
 			if reglage.is_valid(): reglage.call()
 			StaffServices._viser(app, sid, valeur))
 		rangee.add_child(b)
-	var bloque: bool = StaffServices.projection(app).get("locked", false) == true
 	geste.call("OrgaCibleMoins", "−", cible - 1, not bloque and cible > int(moteur.get("plancher", 0)))
 	var compte := _mot(rangee, "%d/%d" % [tenus, cible], 22, Charte.IVOIRE_3 if cible == 0 else (Charte.GAIN if tenus >= cible else Charte.INTENSIF), 800)
 	compte.name = "OrgaCibleCompte"

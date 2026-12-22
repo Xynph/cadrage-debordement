@@ -13,6 +13,7 @@ const G = preload("res://ui/game_skin.gd")
 const Pages = preload("res://ui/immersive08/accueil_pages.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const MARQUE = preload("res://branding/rugby-legacy-27-logo.png")
 const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -234,9 +235,12 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		creer.disabled = verrou or app.catalogue.is_empty()
 		if creer.disabled: raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var carrieres := _lien(liens, "Mes carrières", func(): Pages.ouvrir(app, "carrieres"), "EntryCareerSlots")
-	carrieres.disabled = verrou
+	var a_recuperer: bool = meta.get("recoveryRequired", false)
+	Ferme.si(carrieres, a_recuperer, "a_recuperer")
+	Ferme.occupe(carrieres, verrou)
 	var importer := _lien(liens, "Importer une carrière", func(): app.open_file(true), "EntryImportCareer")
-	importer.disabled = verrou
+	Ferme.si(importer, a_recuperer, "a_recuperer")
+	Ferme.occupe(importer, verrou)
 	var rangee := C.h(16)
 	liens.add_child(rangee)
 	var parametres := _lien(rangee, "Paramètres", func(): Pages.ouvrir(app, "parametres"), "EntrySettings")

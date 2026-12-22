@@ -9,6 +9,7 @@ const Charte = preload("res://ui/charte.gd")
 const Nom = preload("res://ui/person_name.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 ## Couleurs de la condition et de la charge : exactement celles de l'Entraînement (même donnée, même couleur).
 const Visuels = preload("res://ui/contextual/training_visuels.gd")
@@ -110,6 +111,16 @@ func _editable() -> bool:
 	var live: Variant = model.get("live")
 	return not bool(meeting_data.get("completed", false)) and not _player().is_empty() and not (live is Dictionary and not live.is_empty()) and not bool(meta.get("trained", true)) and str(meta.get("phase", "ended")) != "ended"
 
+## Clé (ui/ferme.gd) de la raison qui ferme le suivi ou la charge du dossier ouvert.
+func _motif_ferme() -> String:
+	var meta: Dictionary = model.get("meta", {})
+	var live: Variant = model.get("live")
+	if bool(meeting_data.get("completed", false)): return "deja_fait"
+	if live is Dictionary and not live.is_empty(): return "match"
+	if str(meta.get("phase", "ended")) == "ended": return "saison_finie"
+	if bool(meta.get("trained", true)): return "seance_faite"
+	return "indisponible"
+
 func _protocol_allowed() -> bool:
 	return _editable() and bool(_medical().get("available", false)) and int(_player().get("injury", 0)) > 0 and int(_followup().get("injury", 0)) > 0 and not _support().get("context", {}).is_empty()
 
@@ -180,6 +191,7 @@ func _draw() -> void:
 	close.custom_minimum_size = Vector2(px(220), px(44))
 	close.add_theme_font_override("font", Charte.TITRE_GRAS)
 	close.add_theme_font_size_override("font_size", px(16))
+	Ferme.si(close, close.disabled, "choix_requis")
 	bas.add_child(close)
 	if not _fiche_id.is_empty(): open_full_sheet(_fiche_id)
 	director._refresh_controls()
@@ -501,6 +513,9 @@ func _dossier(parent: Control) -> void:
 	var plans := {"repos": ["●", "RÉCUP.", Charte.REPOS], "intense": ["▲", "INTENSE", Charte.INTENSIF], "normal": ["●", "NORMALE", Charte.NORMAL], "collective": ["●", "AUTO", Charte.GRIS_VERT]}
 	if plans.has(plan): etats.add_child(_pastille(plans[plan][0], "CHARGE · " + plans[plan][1], plans[plan][2], px(12)))
 	list.add_child(_text("SUIVI" if injury > 0 else "PROCHAINE SÉANCE", px(15), S.GOLD, Charte.TITRE_GRAS))
+	# Choix fermés : la raison est écrite une fois sous le titre, les cartes gardent leur dessin (grisées).
+	var choix_ferme := not (_protocol_allowed() if injury > 0 else _editable())
+	if choix_ferme and not bool(meeting_data.get("completed", false)): Ferme.etiquette(list, Rect2(), _motif_ferme(), "MedicalFerme")
 	if injury > 0:
 		var retenu := str(_followup().get("protocol", ""))
 		for protocol: Dictionary in _medical().get("protocols", []):
@@ -630,7 +645,7 @@ func _option(nom_noeud: String, libelle: String, enjeux: Array, retenu: bool, ac
 	var b := Button.new()
 	b.name = nom_noeud
 	b.set_meta("contextual_enabled", actif)
-	b.disabled = not actif
+	Ferme.si(b, not actif, _motif_ferme(), "", Ferme.ECRAN)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(action)
 	var fond := Charte.SELECTION if retenu else Charte.PANNEAU_2

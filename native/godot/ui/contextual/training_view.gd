@@ -11,6 +11,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Plans = preload("res://ui/immersive08/training_group_plans.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
+const Ferme = preload("res://ui/ferme.gd")
 ## Zone : [clé, titre, icône, couleur] ; les trois premières suivent les listes de l'onglet Groupes.
 const ZONES := [["repos", "RÉCUPÉRATION", "renew", Charte.REPOS], ["normal", "COLLECTIF", "train", Charte.NORMAL],
 	["intense", "INTENSIF", "bolt", Charte.INTENSIF], ["infirmerie", "INFIRMERIE", "warning", Charte.PERTE]]
@@ -310,6 +311,8 @@ func _reglages(r: Rect2, bandeau: bool) -> void:
 	priorite.add_child(S.label("Priorité de la semaine", 15, S.GOLD))
 	priorite.add_child(TV.tuiles_priorites(collective.get("options", []), collective.get("selected"), func(id: String): director.command("set_collective_focus", {"focus":id}), collective.get("available", false)))
 	var seance := TV.bouton_seance(_perform_training, disponible)
+	# Panneau fermé : la raison est écrite une fois, sur « Effectuer la séance » ; les tuiles restent seulement grisées.
+	Ferme.si(seance, not disponible, Ferme.periode(app) if locked else "indisponible")
 	if bandeau: charge.add_child(seance)
 	else: boite.add_child(seance)
 

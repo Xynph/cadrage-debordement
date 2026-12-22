@@ -123,7 +123,8 @@ func _montrer(contenu: Dictionary) -> void:
 	elif not action.is_empty():
 		_bulle_suivre = _button(_bulle_actions, str(action.get("libelle", "Suivre le conseil")), "GabiSuivreConseil", suivre_conseil)
 		_primary(_bulle_suivre, true)
-		_bulle_suivre.disabled = app.waiting or not app._live().is_empty()
+		Ferme.si(_bulle_suivre, not app._live().is_empty(), "match")
+		Ferme.occupe(_bulle_suivre, app.waiting)
 		_bulle_suivre.tooltip_text = str(action.get("detail", "Applique la proposition de Gabi (tu peux toujours la défaire)"))
 		_button(_bulle_actions, "Je garde mon idée", "GabiIgnorer", func(): _ecarter(); fermer_bulle())
 	if not plus.is_empty():

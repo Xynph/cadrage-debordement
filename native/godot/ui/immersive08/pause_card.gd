@@ -6,6 +6,7 @@ extends Control
 ## Dimensions écrites en pixels de la maquette à 1920 ; elles ne descendent jamais dessous (1280 : même carte).
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Barre = preload("res://ui/immersive08/shell_barre.gd")
@@ -90,7 +91,8 @@ func _can_save() -> bool:
 
 func refresh() -> void:
 	if not is_instance_valid(_save): return
-	_save.disabled = not _can_save()
+	Ferme.si(_save, _app._has_career() and _app.match_in_progress(), "match")
+	Ferme.occupe(_save, not _can_save())
 	var state: Array = Barre.save_caption(_app)
 	_save_line.text = str(state[0]).trim_suffix(" · Réessayer")
 	_save_line.tooltip_text = str(state[3])

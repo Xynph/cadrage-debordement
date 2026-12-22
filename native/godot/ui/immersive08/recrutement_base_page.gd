@@ -11,6 +11,7 @@ const Donnees = preload("res://ui/immersive08/recrutement_base_donnees.gd")
 const Curseur = preload("res://ui/immersive08/recrutement_curseur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Etoile = preload("res://ui/immersive08/etoile_suivi.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
@@ -136,6 +137,8 @@ func _dessiner_barre() -> void:
 	B.pilule(_barre, Rect2(1540, 102, 300, 52), ("●  " if f.observes else "○  ") + "Observés seulement", "BaseObserves", func():
 		_f().observes = not _f().observes
 		_appliquer("BaseObserves"), f.observes, 25, Color.TRANSPARENT, Charte.IVOIRE_2)
+	# Étoiles fermées (liste de suivi pleine, match en cours) : dit une fois ici, cadenas seul sur les lignes.
+	if not Etoile.motif(app).is_empty(): Ferme.entete(_barre, Rect2(x + 14, 102, 230, 52), Etoile.motif(app), "BaseSuiviFerme")
 	var n := trouves.size()
 	B.texte(_barre, 2244, 140, "%s joueur%s" % [_milliers(n), "s" if n > 1 else ""], 34, Charte.IVOIRE, 800, 398, HORIZONTAL_ALIGNMENT_RIGHT).name = "BaseCompte"
 

@@ -14,6 +14,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const G = preload("res://ui/game_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const LARGEUR := 2248.0
 const BAS := 1146.0
@@ -157,8 +158,7 @@ static func _offre(app: Control, cadre: Control, i: int, y: float, o: Dictionary
 			T.envoyer(app, "sale_answer", {"offerId": str(o.get("offerId", "")), "action": "accept", "confirmed": true}))
 		var accord: Variant = o.get("accept")
 		if accord is Dictionary and not bool(accord.get("available", true)):
-			accepter.disabled = true
-			accepter.tooltip_text = str(accord.get("reason", ""))
+			Ferme.si(accepter, true, load("res://ui/immersive08/transfert_vente.gd").motif_accepter(str(accord.get("reason", ""))), T.sans_mutations(str(accord.get("reason", ""))))
 		_bouton(ligne, Rect2(LARGEUR - 24 - 200, 18, 200, 50), "Refuser", Pieces.ROUGE, false, "DernierJour_offre_%d_refuser" % i, func():
 			T.envoyer(app, "sale_answer", {"offerId": str(o.get("offerId", "")), "action": "decline"}))
 	else:

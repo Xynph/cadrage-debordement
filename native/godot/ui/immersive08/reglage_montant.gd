@@ -8,6 +8,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Salary = preload("res://ui/salary_display.gd")
@@ -235,7 +236,8 @@ static func placer_champ(boutons: Array, champ: SpinBox, zone: Rect2, visible: b
 	for i in boutons.size():
 		var bouton := boutons[i] as Button
 		bouton.visible = visible
-		bouton.disabled = not champ.editable
+		# Champ figé : toute la négociation est fermée, l’écran appelant dit pourquoi une fois (clé posée sur le champ).
+		Ferme.si(bouton, not champ.editable, str(champ.get_meta("ferme_cle", "ferme")), "", Ferme.ECRAN)
 		bouton.add_theme_font_size_override("font_size", C.font_px(36))
 		D.place(bouton, Rect2(zone.position.x + (0.0 if i == 0 else zone.size.x - b), zone.position.y, b, zone.size.y))
 	D.place(champ, Rect2(zone.position.x + b + 6, zone.position.y, zone.size.x - 2.0 * b - 12, zone.size.y))

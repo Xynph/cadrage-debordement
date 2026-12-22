@@ -19,6 +19,7 @@ const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Accord = preload("res://ui/accord_manager.gd")
 const Objectif = preload("res://ui/immersive08/office_priorites_groupe.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const KEY := "immersive08_career_tab"
 const PLAN_KEY := "immersive08_career_plan_index"
 const LARGEUR := 2248.0
@@ -514,7 +515,8 @@ static func _candidatures(app: Control, parent: Control, data: Dictionary, zone:
 		C.style_bouton_contour(bouton, 22)
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bouton.accessibility_name = "Activer les candidatures"
-		bouton.disabled = app.waiting or not data.get("available", false)
+		Ferme.si(bouton, not data.get("available", false), Ferme.periode(app))
+		Ferme.occupe(bouton, app.waiting)
 
 # --- Recrutement ------------------------------------------------------------------------------------------------------
 

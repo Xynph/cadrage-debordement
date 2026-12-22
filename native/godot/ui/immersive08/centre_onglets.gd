@@ -12,6 +12,7 @@ const R = preload("res://ui/immersive08/reperes.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
 const Passerelle = preload("res://ui/immersive08/centre_passerelle.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const GAUCHE := V.COLONNE
 const X_LISTE := V.COLONNE + 24.0
@@ -390,6 +391,23 @@ static func _fenetre_prospect(ctx: Dictionary, p: Dictionary) -> void:
 	if str(p.union) != str(data.get("homeUnion", "FR")): defs.append(["clearance", "Autorisation", V.COHESION, "", a and int(p.age) >= 18 and p.trial and not p.get("clearanceRecorded", false)])
 	defs.append(["recruit", "Proposer le projet", V.DEPENSE, V.euros(recruit), a and int(p.scouted) >= 2 and p.trial and int(p.age) >= 16])
 	V.pilules(fond, 30, 210, defs, null, func(v: Variant): _action_prospect(ctx, id, str(v), watch, trial, recruit), "FilieresAction", 44.0, 19, L - 60)
+	_fermer_prospect(ctx, fond, p)
+
+## Raison d'une étape fermée d'un jeune repéré (« » : ouverte), hors verrou du Centre.
+static func _motif_prospect(p: Dictionary, action: String) -> String:
+	match action:
+		"watch": return "complet" if int(p.scouted) >= 3 else ""
+		"trial": return "deja_fait" if p.trial else ("ordre" if int(p.scouted) < 1 else "")
+		"clearance": return "deja_fait" if p.get("clearanceRecorded", false) else ("ordre" if not p.trial else ("trop_jeune" if int(p.age) < 18 else ""))
+	return "trop_jeune" if int(p.age) < 16 else ("ordre" if int(p.scouted) < 2 or not p.trial else "")
+
+## Étapes fermées d'un jeune repéré : le mot de la raison à la place de la pilule (Centre verrouillé : dit en tête d'écran).
+static func _fermer_prospect(ctx: Dictionary, parent: Control, p: Dictionary) -> void:
+	if ctx.data.get("locked", false): return
+	for action: String in ["watch", "trial", "clearance", "recruit"]:
+		var b := parent.find_child("FilieresAction_" + action, false, false) as BaseButton
+		var motif := _motif_prospect(p, action)
+		if b != null and not motif.is_empty(): Ferme.si(b, true, motif)
 
 static func _action_prospect(ctx: Dictionary, id: String, action: String, watch: int, trial: int, recruit: int) -> void:
 	Fenetre.fermer(ctx.page, "FilieresProspectFenetre")

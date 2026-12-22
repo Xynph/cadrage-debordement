@@ -2,10 +2,21 @@ extends "res://ui/immersive08/recruitment_entete.gd"
 ## Écran Recrutement : recherche, menus de filtre, liens d'action, pastilles de poste (découpe de recruitment_canvas.gd, sans changement).
 ## Recherches gardées (recherches_gardees.gd) : « Garder » à côté des actions, puis leur rangée sous les postes.
 const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
 ## Recherches gardées par rangée (au-delà, une deuxième rangée) et pas entre rangées.
 var _garder: Button
 var _gardee_active := -2
+
+## Pourquoi les étoiles de suivi sont fermées sur tout l’écran (clé de ui/ferme.gd), « » si elles sont ouvertes.
+func _motif_etoiles() -> String:
+	var cle: String = Ferme.periode(app)
+	if _releve():
+		var r := Releve.donnees(app)
+		if bool(r.get("locked", true)): return cle
+		return "liste_pleine" if (r.get("shortlist", []) as Array).size() >= int(r.get("shortlistLimit", 30)) else ""
+	if cle != "ferme": return cle
+	return "" if app.model.get("clubLife", {}).get("managerCareer", {}).get("context") is Dictionary else "indisponible"
 
 func _filters(positions: Array) -> void:
 	var recherche := LineEdit.new()
@@ -109,6 +120,10 @@ func _filters(positions: Array) -> void:
 		# clic), le nombre et l'icône ; le détail en infobulle.
 		if actifs > 0:
 			Pieces.pastille(self, x + reset.size.x / C.density + 6.0, Y_FILTRES + 2, str(actifs), "settings", "MarketFiltresActifs", P.plural(actifs, "filtre actif", "filtres actifs"), Charte.IVOIRE_2, Color.TRANSPARENT)
+		# Étoiles de suivi fermées (match en cours, saison finie, liste pleine) : dit une fois ici, après les filtres.
+		var ferme := _motif_etoiles()
+		var x_ferme := x + reset.size.x / C.density + (90.0 if actifs > 0 else 14.0)
+		if not ferme.is_empty() and x_ferme + 190.0 <= float(WIDTH) - Bandeau.MARGE: Ferme.entete(self, Rect2(x_ferme, Y_FILTRES + 2, 0, 34), ferme, "MarketSuiviFerme")
 	# Pastilles d'action, de droite à gauche sur la rangée des postes : « Comparer », « Recherche ciblée », puis celles de
 	# la ligne des onglets qui n'y tenaient pas.
 	var y_actions := Y_FILTRES + (2.0 if tab == 3 else 49.0)

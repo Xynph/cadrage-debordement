@@ -226,6 +226,10 @@ func _row(player: Dictionary) -> void:
 	# Emprunté : rien à prolonger.
 	quote.visible = not player.get("pretEntrant") is Dictionary
 	_compact(quote, 1.0)
-	quote.disabled = not app._live().is_empty() or (not bool(player.get("renewal", {}).get("available", false)) and discussion.is_empty())
-	quote.tooltip_text = renewal_reason(player, not app._live().is_empty())
+	# Constante locale : la chaîne d'héritage de l'écran ne doit pas porter deux fois le même nom.
+	const FermeLocal = preload("res://ui/ferme.gd")
+	var en_match: bool = not app._live().is_empty()
+	var motif := renewal_reason(player, en_match)
+	FermeLocal.si(quote, en_match or (not bool(player.get("renewal", {}).get("available", false)) and discussion.is_empty()),
+		"match" if en_match else "nego_close" if motif.begins_with("Échanges clos") else "signe" if motif.contains("pré-contrat") or motif.begins_with("Pré-contrat") else "en_pret" if motif.begins_with("Prêt") else "ferme", motif)
 	actions.add_child(quote)

@@ -8,6 +8,7 @@ extends RefCounted
 ## directeur commercial est un mot. Les décisions partent au clic par `actions.appliquer` (strategy_view.gd).
 ## Exemple : `Finances.construire(app, page, data, locked, {"appliquer": ..., "club": ..., "onglet": ...})`.
 const LF = preload("res://ui/libelles_finance.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -264,6 +265,10 @@ static func _partenaires(app: Control, parent: Container, data: Dictionary, lock
 		# Le partenaire signé n'a plus de bouton : sa pastille le dit.
 		var pilule: Button = null
 		if not choisi: pilule = Tuile.pilule("Signer", "club_sponsor_sign_" + str(offre.id), not (locked or not offre.available), raison, func(): (actions.appliquer as Callable).call("club_sponsor_sign", {"key": offre.id}, true))
+		if pilule != null:
+			if not offre.available: Ferme.si(pilule, true, "deja_fait" if signe else "trop_tard" if not ouverte else "indisponible", raison)
+			else: Ferme.si(pilule, locked and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
+			Ferme.occupe(pilule, locked)
 		var decision: Control = Tuile.pastille("Signé", Charte.GAIN, "check") if choisi else pilule
 		var nom := C.h(12)
 		var picto := Visuel.picto("poignee", 38, famille[0])

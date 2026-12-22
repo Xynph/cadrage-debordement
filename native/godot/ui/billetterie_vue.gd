@@ -10,6 +10,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const Tuile = preload("res://ui/tuile_choix.gd")
 const LienZone = preload("res://ui/lien_zone.gd")
 const Visuel = preload("res://ui/strategy_visuals.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const ABONNES := Color("a88bd6")   ## violet : abonnés
 ## Une couleur franche par donnée, la même partout sur l'écran Stratégie (fenêtre « Le public » comprise) : billet bleu,
@@ -161,12 +162,14 @@ static func construire(parent: Container, f: Dictionary, locked: bool, envoyer: 
 		# − / + au moins aussi larges que hauts (≥ 24 px affichés à 1280 × 720).
 		var moins := Tuile.pilule("−", "BilletMoins_" + kind, not locked and valeur > pas, "", func(): choisir.call(maxi(1, valeur - pas)))
 		moins.custom_minimum_size.x = maxf(moins.custom_minimum_size.y, float(C.px(C.reach(52))))
+		if locked: Ferme.si(moins, true, "ferme", "", Ferme.ECRAN)
 		rangee.add_child(moins)
 		var piste := Piste.new(int(r.get("min", 1)), int(r.get("max", 100)), pas, valeur, conseil, choisir, not locked, couleur)
 		piste.name = "BilletPiste_" + kind
 		rangee.add_child(piste)
 		var plus := Tuile.pilule("+", "BilletPlus_" + kind, not locked, "", func(): choisir.call(valeur + pas))
 		plus.custom_minimum_size.x = moins.custom_minimum_size.x
+		if locked: Ferme.si(plus, true, "ferme", "", Ferme.ECRAN)
 		rangee.add_child(plus)
 		var jugement := avis(valeur, conseil)
 		var mot := _texte(str(jugement[0]).to_upper(), 20, jugement[1], true)
@@ -198,7 +201,7 @@ static func _bascule(delegue: bool, locked: bool, action: Callable) -> Button:
 	b.name = "BilletterieConfier"
 	b.toggle_mode = true
 	b.button_pressed = delegue
-	b.disabled = locked
+	Ferme.si(b, locked, "ferme", "", Ferme.ECRAN)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = Vector2(C.px(330), maxf(28.0, float(C.px(56))))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER

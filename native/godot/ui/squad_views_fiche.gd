@@ -78,7 +78,7 @@ static func _profile(app:Control,parent:VBoxContainer,p:Dictionary) -> void:
 		elif app.management_ui.compare.size()<2:app.management_ui.compare.append(str(p.id))
 		app._render())
 	compare.name="CompareSelected"
-	compare.disabled=not compared and app.management_ui.compare.size()>=2
+	load("res://ui/ferme.gd").si(compare, not compared and app.management_ui.compare.size()>=2, "complet")
 	G.fill(compare)
 	actions.add_child(compare)
 	var renewal:Dictionary=p.get("renewal",{})

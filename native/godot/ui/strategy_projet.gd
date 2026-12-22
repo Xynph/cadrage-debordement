@@ -4,6 +4,7 @@ extends RefCounted
 ## la règle des semaines, cap en quatre boutons, « Structurer le club » en liste avec la barre des coûts face à la
 ## trésorerie. Aucune donnée propre : tout vient de `clubLife.clubStrategy`. Page sans défilement.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Tuile = preload("res://ui/tuile_choix.gd")
@@ -441,7 +442,8 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 			app.management_ui.strategy_jalon_type = cle
 			refaire.call(), cle == type)
 		bouton.name = "BoardObjectiveType_" + cle
-		bouton.disabled = locked or season_over
+		Ferme.si(bouton, (locked and not app.waiting) or season_over, "saison_finie" if season_over else Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(bouton, locked)
 		haut.add_child(bouton)
 	var vide := Control.new()
 	C.fill(vide)
@@ -460,9 +462,9 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 		var retenue: bool = not pose.is_empty() and int(pose.target) == valeur
 		var bouton := _pilule(mot, j[1], j[2], func(): appliquer.call("club_board_objective", {"type":type, "target":valeur, "deadline":echeance}), retenue)
 		bouton.name = "BoardObjectiveTarget_%d" % i
-		bouton.disabled = locked or season_over or not pose.is_empty()
+		Ferme.si(bouton, (locked and not app.waiting) or season_over or not pose.is_empty(), "saison_finie" if season_over else "deja_fait" if not pose.is_empty() else Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(bouton, locked)
 		if not pose.is_empty() and not retenue: bouton.modulate.a = .4
-		if season_over: bouton.tooltip_text = "Saison terminée"
 		haut.add_child(bouton)
 	var bas := C.h(10)
 	bloc.add_child(bas)
@@ -475,7 +477,8 @@ static func _jalon(app: Control, bloc: VBoxContainer, data: Dictionary, locked: 
 			app.management_ui.strategy_jalon_semaine = valeur
 			refaire.call(), valeur == echeance and pose.is_empty(), 19, 38.0)
 		bouton.name = "BoardObjectiveWeek_%d" % valeur
-		bouton.disabled = locked or season_over or not pose.is_empty()
+		Ferme.si(bouton, (locked and not app.waiting) or season_over or not pose.is_empty(), "saison_finie" if season_over else "deja_fait" if not pose.is_empty() else Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(bouton, locked)
 		if not pose.is_empty(): bouton.modulate.a = .4
 		regle.poser(valeur, bouton)
 
@@ -525,7 +528,8 @@ static func _cap(app: Control, parent: Container, b: Dictionary, locked: bool, a
 		var button := _pilule("", cap[1], cap[2], func(): appliquer.call("club_board_priority", {"key":key}), choisie, 25, 100.0)
 		_centrer(button, str(cap[0]).to_upper(), cap[1], Charte.PANNEAU if choisie else cap[2])
 		button.name = "BoardPriority_" + key
-		button.disabled = locked
+		Ferme.si(button, locked and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(button, locked)
 		C.fill(button)
 		row.add_child(button)
 	var air := Control.new()

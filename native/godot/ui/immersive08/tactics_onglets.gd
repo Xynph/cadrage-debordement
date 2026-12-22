@@ -17,6 +17,7 @@ const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Consignes = preload("res://ui/immersive08/preparation_consignes.gd")
 const Combinaisons = preload("res://ui/immersive08/tactics_combinaisons_vues.gd")
@@ -155,7 +156,8 @@ static func _carte(page: Control, zone: Rect2, id: String, choisi: bool, couleur
 	b.add_theme_stylebox_override("hover", survol if actif and not choisi else normal)
 	b.add_theme_stylebox_override("hover_pressed", survol)
 	b.add_theme_stylebox_override("focus", focus)
-	b.disabled = not actif or choisi
+	Ferme.si(b, not actif and not choisi, "ferme", "", Ferme.ECRAN)
+	Ferme.occupe(b, choisi)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not b.disabled else Control.CURSOR_ARROW
 	b.pressed.connect(action)
 	page.add_child(b)
@@ -220,6 +222,7 @@ static func _consignes(app: Control, page: Control) -> void:
 	_zones_liste(app, page)
 	var gauche := Vertical.DROITE
 	var largeur := 2248.0 - gauche
+	if not _intentions_editables(app) and not bool(app.get("waiting")): Ferme.entete(page, Rect2(gauche + 420, HAUT - 2, 220, 38), Ferme.periode(app), "TacticsIntentionsFerme")
 	var bas := _liste_intentions(app, page, gauche, HAUT - 4, largeur, cotes[0], t)
 	_liste_intentions(app, page, gauche, bas + 26, largeur, cotes[1], t)
 
@@ -253,7 +256,8 @@ static func _ligne(parent: Control, rect: Rect2, id: String, choisi: bool, coule
 	b.add_theme_stylebox_override("hover", survol if actif and not choisi else normal)
 	b.add_theme_stylebox_override("hover_pressed", survol)
 	b.add_theme_stylebox_override("focus", focus)
-	b.disabled = not actif or choisi
+	Ferme.si(b, not actif and not choisi, "ferme", "", Ferme.ECRAN)
+	Ferme.occupe(b, choisi)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not b.disabled else Control.CURSOR_ARROW
 	b.pressed.connect(action)
 	parent.add_child(b)
@@ -488,7 +492,8 @@ static func _fenetre_bleus(app: Control, page: Control) -> void:
 			Fenetre.fermer(page, "TacticsBleusFenetre")
 			app._command("set_lineup", {"changes": lot}), "LineupBleusRestAll", true)
 		D.place(faire, Rect2(900 - 28 - faire.size.x / C.density, hauteur - 74, faire.size.x / C.density, 48))
-		faire.disabled = not Selection.editable(app)
+		Ferme.si(faire, not Selection.editable(app) and not app.waiting, Ferme.periode(app))
+		Ferme.occupe(faire, app.waiting)
 
 ## Petite fenêtre des qualifications de la division fédérale : tuiles de chiffres, puis les joueurs de la feuille par carte A/B/C/?.
 static func _fenetre_nationale(app: Control, page: Control) -> void:

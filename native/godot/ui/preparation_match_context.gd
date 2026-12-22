@@ -1,6 +1,7 @@
 extends Node
 ## État des commandes propre aux deux vues de Préparation.
 const G = preload("res://ui/game_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const SeasonPreparation = preload("res://ui/immersive08/season_preparation.gd")
 const PRE_MATCH_HINT = "Le choix principal s’applique en l’absence d’une consigne par zone."
 
@@ -161,4 +162,5 @@ func _sync_actions(force: bool = false) -> void:
 	engine_was_busy = busy
 	if pause_button != null: pause_button.disabled = false
 	for button in tactics:
-		button.disabled = not tactics_available or busy
+		Ferme.si(button, not tactics_available, "match" if current_phase == Phase.RUNNING else "apres_match" if current_phase == Phase.FINISHED else "saison_finie" if current_phase == Phase.SEASON_ENDED else "indisponible", _status_text(current_phase, tactics_available), Ferme.ECRAN)
+		Ferme.occupe(button, busy)

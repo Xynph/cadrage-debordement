@@ -10,6 +10,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
@@ -797,5 +798,10 @@ static func _pied(app: Control, page: Control, fond: Control, e: Dictionary) -> 
 	var gauche := maxf(x + 14.0, 1730.0)
 	var b := _pilule_action(fond, Rect2(gauche, 1032, 2040.0 - gauche, 78), "Envoyer · 5 000 €", "search", Charte.REPOS, _envoyer.bind(app, e, fond), "RechercheLancer")
 	b.tooltip_text = "5 000 € · le recruteur part chercher ce profil"
-	b.disabled = int(e.poste) < 0 or not bool(_donnees(app).get("disponible", false)) or app.has_meta(ENVOI_EN_COURS) or _mission_en_cours(app, e)
+	# Service fermé (match en cours, saison finie, file de quatre missions, caisse sous 5 000 €) : cadenas et mot.
+	var ferme: String = Ferme.periode(app)
+	if ferme == "ferme": ferme = "complet" if int(_donnees(app).get("attente", 0)) >= 4 else "tresorerie"
+	var en_cours: bool = app.has_meta(ENVOI_EN_COURS) or _mission_en_cours(app, e)
+	Ferme.si(b, not bool(_donnees(app).get("disponible", false)) and not en_cours and not deja_envoyee(app, e), ferme)
+	Ferme.occupe(b, int(e.poste) < 0 or en_cours)
 	if deja_envoyee(app, e): _desarmer(b)

@@ -1,5 +1,6 @@
 extends RefCounted
 const SonPrefs := preload("res://audio/sound_preferences.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -140,6 +141,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	motion_label.tooltip_text = calme
 	motion.tooltip_text = calme
 	var camera := _choice(comfort,"Caméra préférée",["TV","Vue de dessus","Action"],"PreferencesCamera")
+	var camera_ferme := Ferme.etiquette(camera.get_parent(), Rect2(), "mode_calme", "PreferencesCameraClosed")
 	var quality := _choice(comfort,"Qualité de la scène",["Économie","Équilibrée","Détaillée"],"PreferencesQuality")
 	# Réglages du match 3D (match_3d.gd) : leur ligne entière disparaît avec lui.
 	for reglage: Control in [camera,quality]: reglage.get_parent().visible = Match3D.actif()
@@ -174,7 +176,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		var opponent := _choice(comfort,"Entraîneurs adverses",options.map(func(option: Dictionary): return str(option.get("label", ""))),"PreferencesOpponentLevel")
 		var ids: Array = options.map(func(option: Dictionary): return option.get("id"))
 		opponent.select(ids.find(difficulty.get("selected")))
-		opponent.disabled = not difficulty.get("available", false)
+		if Ferme.si(opponent, not difficulty.get("available", false), Ferme.periode(app), "", Ferme.ECRAN): Ferme.etiquette(opponent.get_parent(), Rect2(), Ferme.periode(app), "PreferencesOpponentLevelClosed")
 		opponent.item_selected.connect(func(index: int):
 			if not app._command("set_opponent_level", {"level":ids[index]}): opponent.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
@@ -265,8 +267,8 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		motion.set_pressed_no_signal(profile.data.reduced_motion)
 		voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
 		camera.select(["tv","tactical","action"].find(profile.data.camera))
-		camera.disabled = profile.data.reduced_motion
-		camera.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if profile.data.reduced_motion else "Caméra appliquée à la scène du match."
+		camera_ferme.visible = Ferme.si(camera, profile.data.reduced_motion, "mode_calme", "Le mode calme utilise une caméra tactique fixe.", Ferme.ECRAN)
+		if not profile.data.reduced_motion: camera.tooltip_text = "Caméra appliquée à la scène du match."
 		quality.select(["economy","balanced","detail"].find(profile.data.quality))
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
 		attribute_scale.select(maxi(0,["100","20"].find(str(profile.data.get("attributs_echelle","100")))))

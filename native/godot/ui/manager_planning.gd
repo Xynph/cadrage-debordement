@@ -2,6 +2,7 @@ extends Control
 ## An intentions workbench. Only manager_plan_* commands leave this page. Sous-page pleine page de la Préparation (jamais une fenêtre).
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const POSITIONS = ["Pilier gauche", "Talonneur", "Pilier droit", "Deuxième ligne", "Deuxième ligne", "Troisième ligne", "Troisième ligne", "Numéro 8", "Demi de mêlée", "Demi d’ouverture", "Ailier", "Centre", "Centre", "Ailier", "Arrière", "Talonneur remplaçant", "Pilier remplaçant", "Pilier remplaçant", "Remplaçant", "Remplaçant", "Remplaçant", "Remplaçant", "Remplaçant"]
 const METRICS = ["lineouts", "scrums", "penalties"]
 const METRIC_LABELS = {"lineouts":"touches conservées (%)", "scrums":"mêlées conservées (%)", "penalties":"pénalités concédées par match"}
@@ -133,7 +134,7 @@ func _refresh() -> void:
 	data = app.model.get("managerPlanning", {})
 	_text(str(data.get("notice", "Aucune préparation disponible.")), C.GOLD)
 	if not data.get("available", false): return
-	if not data.get("editable", false): _text("Consultation seule pendant le match ou à la clôture de saison.", C.GOLD)
+	if not data.get("editable", false): Ferme.entete(content, Rect2(), Ferme.periode(app), "PlannerClosed", "Consultation seule pendant le match ou à la clôture de saison.").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	match tabs.current_tab:
 		0: _fixtures()
 		1: _scenario()
@@ -165,13 +166,13 @@ func _fixtures() -> void:
 		var save := _button("Enregistrer l’intention à ce poste", func():
 			var id: Variant = null if choice.selected == 0 else eligible[choice.selected - 1].id
 			_send("manager_plan_lineup", {"fixtureId":fixture.id,"slot":slot_index,"playerId":id}), "PlannerSaveLineup")
-		save.disabled = not data.get("editable", false)
+		Ferme.si(save, not data.get("editable", false), Ferme.periode(app), "", Ferme.ECRAN)
 		for index in fixture.slots.size():
 			var rows: Array = data.players.filter(func(p: Dictionary): return p.id == fixture.slots[index])
 			_text("%d · %s : %s" % [index + 1, POSITIONS[index], "À préparer" if fixture.slots[index] == null else "Joueur absent" if rows.is_empty() else rows[0].name])
-		_button("Effacer cette composition provisoire", func(): _send("manager_plan_lineup", {"fixtureId":fixture.id,"slot":null,"playerId":null}), "PlannerClearLineup").disabled = not data.get("editable", false)
+		Ferme.si(_button("Effacer cette composition provisoire", func(): _send("manager_plan_lineup", {"fixtureId":fixture.id,"slot":null,"playerId":null}), "PlannerClearLineup"), not data.get("editable", false), Ferme.periode(app), "", Ferme.ECRAN)
 	for stale: Dictionary in data.get("staleLineups", []):
-		_button("Retirer l’ancienne intention « %s »" % stale.fixtureId, func(): _send("manager_plan_lineup", {"fixtureId":stale.fixtureId,"slot":null,"playerId":null}), "PlannerRemoveStale").disabled = not data.get("editable", false)
+		Ferme.si(_button("Retirer l’ancienne intention « %s »" % stale.fixtureId, func(): _send("manager_plan_lineup", {"fixtureId":stale.fixtureId,"slot":null,"playerId":null}), "PlannerRemoveStale"), not data.get("editable", false), Ferme.periode(app), "", Ferme.ECRAN)
 
 func _sources() -> Array:
 	if kind_index == 0:
@@ -208,9 +209,9 @@ func _scenario() -> void:
 			_text("%s · %s · %s · contrat %s%s" % [player.name, player.pos, G.salary(player.get("salary")) if player.get("salary") != null else "salaire inconnu", "échéance inconnue" if player.get("contractEnd") == null else "fin " + G.season_label(player.contractEnd), " · retour de prêt" if player.get("loanReturn", false) else ""])
 	for operation: Dictionary in scenario.operations:
 		_text("%s · %s · %s · %d saison(s)%s" % [{"renew":"Prolongation","recruit":"Recrutement","promote":"Promotion"}.get(operation.kind, operation.kind), operation.player.name if operation.player is Dictionary else operation.playerId, G.salary(operation.salary), operation.years, " · source absente, exclue des totaux" if not operation.available else ""])
-		_button("Retirer cette hypothèse", func():
+		Ferme.si(_button("Retirer cette hypothèse", func():
 			var ops: Array = data.settings.get("scenario", []).filter(func(o: Dictionary): return o.playerId != operation.playerId)
-			_send("manager_plan_scenario", {"operations":ops}), "PlannerRemoveScenario").disabled = not data.get("editable", false)
+			_send("manager_plan_scenario", {"operations":ops}), "PlannerRemoveScenario"), not data.get("editable", false), Ferme.periode(app), "", Ferme.ECRAN)
 	_select("PlannerOperationKind", ["Prolonger", "Recruter", "Promouvoir"], kind_index, func(index: int):
 		kind_index = index
 		candidate_id = ""
@@ -248,7 +249,7 @@ func _scenario() -> void:
 		if _send("manager_plan_scenario", {"operations":ops}):
 			app.set_meta(META_HYPOTHESE_ENVOYEE, operation)
 	var add := _button("Ajouter ou remplacer cette hypothèse", soumettre, "PlannerScenarioAdd")
-	add.disabled = not data.get("editable", false)
+	Ferme.si(add, not data.get("editable", false), Ferme.periode(app), "", Ferme.ECRAN)
 
 func _update_candidates() -> void:
 	candidate_rows = _sources().filter(func(p: Dictionary): return search_text.is_empty() or (str(p.get("name", "")) + " " + str(p.get("pos", ""))).to_lower().contains(search_text.to_lower())).slice(0, 60)
@@ -313,5 +314,5 @@ func _goal() -> void:
 		var target := find_child("PlannerGoalTarget", true, false) as SpinBox
 		if target != null: target.value = 8 if index == 2 else 80)
 	var target := _number("PlannerGoalTarget", "Cible du nouveau suivi", 80, 100)
-	_button("Démarrer un nouveau suivi" if goal == null else "Remplacer le suivi à partir d’aujourd’hui", func():
-		_send("manager_plan_goal", {"metric":METRICS[choice.selected],"target":target.value}), "PlannerSaveGoal").disabled = not data.get("editable", false)
+	Ferme.si(_button("Démarrer un nouveau suivi" if goal == null else "Remplacer le suivi à partir d’aujourd’hui", func():
+		_send("manager_plan_goal", {"metric":METRICS[choice.selected],"target":target.value}), "PlannerSaveGoal"), not data.get("editable", false), Ferme.periode(app), "", Ferme.ECRAN)
