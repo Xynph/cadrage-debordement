@@ -30,6 +30,21 @@ let fraiche = -99, max = -99;
 })(0, 12, {});
 assert.ok(fraiche <= 0 && max >= 6, 'semaine très fraîche : pas de surcroît de progression (' + fraiche + ' contre ' + max + ')');
 
+// Ce que l'écran montre avant le choix : la part gardée par chaque séance suit le calcul des effets (rang par famille dans
+// la semaine, camp par camp dans une semaine posée) ; Force et Puissance sont la même famille, Force et Vitesse non.
+{
+  const s = (id, date, kind, label, camp) => ({ id, date, kind, label, ...(camp ? { camp } : {}) });
+  const libre = [s('a', '2026-09-21', 'strength', 'Force'), s('b', '2026-09-22', 'strength', 'Puissance'), s('c', '2026-09-23', 'strength', 'Force'), s('d', '2026-09-24', 'speed', 'Vitesse'), s('e', '2026-09-28', 'strength', 'Force')];
+  assert.deepEqual(planning.partsSeances(libre, [], planning.REPETITION), { b: { avants: 0.5, arrieres: 0.5 }, c: { avants: 0, arrieres: 0 } }, '2e à moitié, 3e éteinte, autre famille et autre semaine entières');
+  const posee = [s('a', '2026-09-21', 'team', 'Mêlée', 'avants'), s('b', '2026-09-22', 'team', 'Plaquage', 'collectif'), s('c', '2026-09-23', 'team', 'Conquête', 'avants')];
+  assert.deepEqual(planning.partsSeances(posee, ['2026-09-21'], planning.REPETITION), { b: { avants: 0.5, arrieres: 1 }, c: { avants: 0 } }, 'semaine posée : rang compté camp par camp');
+  assert.deepEqual(planning.comptesSeances(posee), { '2026-09-21': { avants: { team: 3 }, arrieres: { team: 1 } } });
+  // Même décompte que les effets : la somme des parts d'une famille est celle que weekEffects applique.
+  const parts = planning.partsSeances(libre.slice(0, 3), [], planning.REPETITION), somme = ['a', 'b', 'c'].reduce((n, id) => n + (parts[id]?.avants ?? 1), 0);
+  const brut = c => planning.weekEffects(libre.slice(0, c), '2026-09-23', false, planning.REPETITION).effects.avants;
+  assert.equal(brut(3) - brut(1), (somme - 1) * planning.EFFETS.strength.avants, 'parts montrées = parts appliquées');
+}
+
 const lancer = regle => {
   const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, choixFormation: regle });
   creer(jeu);
@@ -46,6 +61,7 @@ const mesures = regle => {
     // La même semaine posée, projetée par le jeu.
     const m = jeu.brut('snapshot').model;
     out.type = m.calendarPlanning.templates.map(x => x.effects);
+    out.vraisChoix = m.calendarPlanning.vraisChoix ?? null;
     // Progression de la semaine : groupe entraîné une fois, mêmes joueurs, mêmes tirages.
     const gagne = (e, seances) => { neuf(); return lire(`(()=>{const L=S.clubs[S.club].players,T=()=>L.reduce((n,p)=>n+p.rating+(p.dev?.xp||0)+(p.dev?.specialization?.xp||0),0);for(const p of L){p.injury=0;ensurePhysicalLoad(p).fatigue=0;p.condition=90;}S.trained=false;S.training='normal';const a=T();
       nativeProgrammeDesactive=false;nativeProgrammeEffets={season:S.season,round:S.round,effects:${JSON.stringify({ fatigue: 0, condition: 0, cohesion: 0, blessure: 0, moral: 0, ...e })},seances:${JSON.stringify(seances)}};trainWeek();return T()-a;})()`); };
@@ -86,6 +102,10 @@ assert.deepEqual(avant.departs.rien, { partis: 0, ailleurs: 0, recu: 0 });
 assert.equal(avant.educateur, 0);
 assert.ok(Object.values(avant.programme).every(x => x.offert === 1));
 assert.deepEqual(avant.mentor.technique.d, avant.mentor.physique.d, 'ancienne carrière : le choix ne change pas les qualités');
+assert.equal(avant.vraisChoix, null, 'ancienne carrière : le modèle n’annonce ni « ½ » ni séance éteinte');
+assert.deepEqual(apres.vraisChoix.parts, REGLES.entrainement.repetition);
+assert.equal(apres.vraisChoix.moyenneStaff, REGLES.entrainement.progression.moyenneStaff);
+assert.ok(apres.vraisChoix.seances && apres.vraisChoix.comptes, 'carrière à vrais choix : parts des séances dans le modèle');
 assert.deepEqual(apres.type.slice(0, 3), avant.type.slice(0, 3), 'standard, déplacement, matchs rapprochés : inchangées');
 assert.ok(apres.type[3].avants <= avant.type[3].avants, 'reprise (deux récupérations, deux vitesses) : les doublons rapportent moins');
 

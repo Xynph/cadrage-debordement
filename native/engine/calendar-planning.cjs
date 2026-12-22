@@ -237,6 +237,7 @@ const REFERENCE = Object.freeze({fatigue:2,condition:2,avants:9,arrieres:9,cohes
 // n'apporte que la moitié de ses bienfaits et les suivantes plus rien ; ses coûts restent entiers. Une semaine ne peut plus
 // être à la fois fraîche et au maximum de progression. `repetition` absent : ancienne somme.
 const REPETITION = Object.freeze(require('./choix-formation.json').entrainement.repetition);
+const PROGRESSION = Object.freeze(require('./choix-formation.json').entrainement.progression);
 const COUTE = new Set(['fatigue','blessure']);
 function apport(kind,axe,count,repetition) {
  const effet = EFFETS[kind]?.[axe] ?? 0;
@@ -294,6 +295,38 @@ function weeksEffects(sessions, posees = [], repetition = null) {
  return Object.fromEntries([...starts].sort().map(start=>[start,weekEffects(sessions,start,posees.includes(start),repetition).effects]));
 }
 
+// Part du bienfait gardée par chaque séance (identifiant de la carte → {avants, arrieres}), comptée comme weekEffects :
+// rang dans la semaine (lundi → dimanche) parmi les séances de sa famille, camp par camp dans une semaine posée. Seules
+// les séances réduites y figurent. Lecture pour l'écran (signe « ½ », séance éteinte) : aucun effet sur la simulation.
+function partsSeances(sessions, posees, repetition) {
+ const valides = (sessions ?? []).filter(session=>isRecord(session) && isDate(session.date) && owns(EFFETS,session.kind));
+ const parCamp = new Set([...posees,...valides.filter(session=>session.camp).map(session=>weekStart(session.date))]);
+ const rangs = {}, out = {};
+ for (const session of valides.map((session,i)=>[session,i]).sort((a,b)=>a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : a[1]-b[1]).map(([session])=>session)) {
+  const lundi = weekStart(session.date), lignes = lignesDe(session), parts = {};
+  for (const camp of parCamp.has(lundi) ? lignes : ['groupe']) {
+   const cle = lundi+'|'+camp+'|'+session.kind, n = rangs[cle] ?? 0;
+   rangs[cle] = n+1;
+   const part = repetition[Math.min(n,repetition.length-1)];
+   for (const ligne of camp === 'groupe' ? lignes : [camp]) parts[ligne] = part;
+  }
+  if (Object.values(parts).some(part=>part < 1)) out[session.sourceId ?? session.id] = parts;
+ }
+ return out;
+}
+
+// Séances déjà au programme par semaine, camp et famille (lundi → {avants:{famille:n}, arrieres:{…}}) : une séance ajoutée
+// pose la semaine par camp, l'écran y lit la part que garderait la suivante avant de la choisir.
+function comptesSeances(sessions) {
+ const out = {};
+ for (const session of sessions ?? []) {
+  if (!isRecord(session) || !isDate(session.date) || !owns(EFFETS,session.kind)) continue;
+  const semaine = out[weekStart(session.date)] ??= {avants:{},arrieres:{}};
+  for (const camp of lignesDe(session)) semaine[camp][session.kind] = (semaine[camp][session.kind] ?? 0)+1;
+ }
+ return out;
+}
+
 function matchsDe(dates, lundi) {
  return [...dates].filter(date=>weekStart(date) === lundi).sort().join(',');
 }
@@ -331,6 +364,10 @@ function project(model, state, date, {anchors = [],vraisChoix = false} = {}) {
   // Effets de chaque semaine du programme (lundi → effets) et de chaque semaine type (séances J-x… J+1) : lisibles
   // dans Entraînement › Mois avant de choisir.
   weeks:weeksEffects(sessions,semainesPosees(model,state,anchors),repetition),
+  // Carrière à vrais choix seulement : ce que l'écran doit montrer avant le choix (part gardée par une séance répétée,
+  // semaine moyenne du staff autour de laquelle la progression est comptée, programme-semaine.cjs).
+  ...(repetition ? {vraisChoix:{parts:[...repetition],moyenneStaff:PROGRESSION.moyenneStaff,
+   seances:partsSeances(sessions,semainesPosees(model,state,anchors),repetition),comptes:comptesSeances(sessions)}} : {}),
   sessionEffects:EFFETS,
   sessionCatalogue:CATALOGUE.map(item=>({...item,qualites:qualitesSeance(item)})),
   templates:Object.entries(programmes).map(([id,{label,slots}])=>({id,label,
@@ -720,5 +757,5 @@ function vueCamps(model,state,date,{anchors = [],trained = false} = {}) {
   semaines};
 }
 
-module.exports = {project,applyTemplate,swapSession,reschedule,keepSchedule,validateState,weekEffects,EFFETS,REPETITION,CATALOGUE,
+module.exports = {project,applyTemplate,swapSession,reschedule,keepSchedule,validateState,weekEffects,EFFETS,REPETITION,CATALOGUE,partsSeances,comptesSeances,
  addSession,removeSession,moveSession,followAssistant,copyWeek,chooseAssistant,vueCamps,CAMPS_SEANCES,NOUVELLES,weekStart};
