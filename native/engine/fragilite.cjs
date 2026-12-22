@@ -60,6 +60,19 @@ function factory(){
   if(empreinte(cle)/4294967296>=R.part)return semaines;
   return R.semainesMin+empreinte(cle+'|duree')%(R.semainesMax-R.semainesMin+1);
  }
+ // Durée réaliste (rugby pro réel, 22/12/2026 ; blessures-match.json « reelles ») : remplace la durée d'une blessure de
+ // match par la loi des paliers, tirée sur une empreinte de la carrière, de la semaine et de `cle` (match, joueur), sans
+ // aléa du moteur. Ligne de journal sans marque « blessuresReelles » : `semaines` rendu tel quel.
+ function dureeReelle(cle,semaines){
+  if(globalThis.nativeAncienBlessuresReelles)return semaines;
+  const R=typeof nativeBlessuresReglages!=='undefined'?nativeBlessuresReglages?.reelles:null;
+  if(!Array.isArray(R)||!R.length)return semaines;
+  const sel=String(S?.careerVariation?.seed??S?.commonDatabase?.id??'cd');
+  const k='blessure-reelle|'+sel+'|'+(S?.season??0)+'|'+(S?.worldMode?.week??S?.round??0)+'|'+String(cle);
+  let u=empreinte(k)/4294967296,palier=R[R.length-1];
+  for(const x of R){if(u<x.part){palier=x;break;}u-=x.part;}
+  return palier.semainesMin+empreinte(k+'|duree')%(palier.semainesMax-palier.semainesMin+1);
+ }
  function validate(s){
   for(const p of joueurs(s))if(p&&p.fragilite!==undefined&&!(Number.isInteger(p.fragilite)&&p.fragilite>=0&&p.fragilite<=100))throw Error('Fragilité de joueur invalide.');
   return true;
@@ -68,8 +81,9 @@ function factory(){
   globalThis.valeurFragilite=valeur;
   globalThis.facteurFragilite=facteur;
   globalThis.dureeBlessureMatch=dureeMatch;
+  globalThis.dureeBlessureReelle=dureeReelle;
   return true;
  }
- return {project(){return null;},validate,execute(){throw Error('Aucune commande de fragilité.');},installHooks,observe,valeur,facteur,dureeMatch,RULES:Object.freeze({RES_MIN,RES_MAX,PENTE})};
+ return {project(){return null;},validate,execute(){throw Error('Aucune commande de fragilité.');},installHooks,observe,valeur,facteur,dureeMatch,dureeReelle,RULES:Object.freeze({RES_MIN,RES_MAX,PENTE})};
 }
 module.exports={files,commands,factory,prelude};
