@@ -2,6 +2,7 @@ extends RefCounted
 ## Finances › Budget « De la recette au résultat » (choix 12 de Léo, 07/12) : une cascade de la saison (les recettes
 ## montent, les charges descendent, le résultat prévu tombe au bout), puis trois décisions. Les montants viennent de la
 ## prévision du moteur (finance.budget.cascade, club-budget.cjs) ; sans budget de saison, la même cascade à la semaine.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -35,8 +36,8 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 	var restantes := int(finance.get("remainingWeeks", 0))
 	var semaines := "%d sem. restantes / %d" % [restantes, int(finance.get("weeksPerSeason", 0))]
 	var payroll := P.payroll(app.model)
-	var montant := G.salary_amount(payroll.players_weekly) + " " + G.salary_period(true)
-	var l_masse := Pieces.largeur_pastille("Joueurs " + montant, "people") + 6.0
+	var montant := LF.montant_paie_de(payroll, "paid") + " " + G.salary_period(true)
+	var l_masse := Pieces.largeur_pastille(LF.libelle("salaires_joueurs") + " " + montant, "people") + 6.0
 	var x := largeur - 22.0 - l_masse
 	_pastille_masse(app, panneau, x, 16.0, l_masse, montant)
 	x -= Pieces.largeur_pastille(semaines, "clock") + 10.0
@@ -58,13 +59,13 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 		if budget.get("limiteRecettes") != null:
 			reperes.append(["Limite 52 %% · marge %s" % G.salary_gap(F._annual_to_weekly(budget.get("margeRecettes"))), "shield", "FinanceSeasonBudgetRevenueLimit",
 				"Limite salariale à 52 %% des recettes : %s" % G.salary(F._annual_to_weekly(budget.limiteRecettes)), Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
-		reperes.append(["Charges %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE, func(): F._vers(app, "cash")])
+		reperes.append([LF.intitule_saison("charges") + " %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE, func(): F._vers(app, "cash")])
 		var soutien := float(budget.get("apportPrevu", 0))
 		if soutien > 0.0:
 			reperes.append(["Soutien prévu +%s" % U.amount(soutien), "money", "FinanceSeasonBudgetSupport", "Apport attendu du propriétaire en fin de saison", Charte.CONFIANCE, func(): F._vers(app, "cash")])
 	if finance.has("weeklyIncome") and finance.has("weeklyCosts"):
 		var marge := float(finance.weeklyIncome) - float(finance.weeklyCosts)
-		reperes.append([("▲ +" if marge > 0.0 else "▼ " if marge < 0.0 else "") + U.amount(marge) + " / sem.", "", "FinanceMarginWeek", "Recettes régulières moins charges de la semaine, hors guichet", Pieces.ROUGE if marge < 0.0 else Pieces.VERT, func(): F._vers(app, "budget")])
+		reperes.append([("▲ +" if marge > 0.0 else "▼ " if marge < 0.0 else "") + U.amount(marge) + " " + LF.unite("marge"), "", "FinanceMarginWeek", "Recettes régulières moins charges de la semaine, hors guichet", Pieces.ROUGE if marge < 0.0 else Pieces.VERT, func(): F._vers(app, "budget")])
 	var gauche := 24.0
 	for repere: Array in reperes:
 		if gauche + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 22.0: break
@@ -80,7 +81,7 @@ static func _pastille_masse(app: Control, panneau: Panel, x: float, y: float, la
 	pilule.add_child(contenu)
 	D.place(contenu, Rect2(0, 0, largeur, 34))
 	_icone(contenu, Rect2(11, 8, 18, 18), "people", Pieces.BLEU)
-	var mot := D.text(contenu, 37, 24, "Joueurs", 18, Pieces.BLEU, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var mot := D.text(contenu, 37, 24, LF.libelle("salaires_joueurs"), 18, Pieces.BLEU, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
 	D.text(contenu, 37 + mot.size.x / C.density + 7.0, 24, montant, 18, Pieces.BLEU, 700, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
 	Pieces.rendre_cliquable(pilule, Vector2(largeur, 34), func(): F._open_wages(app, false), "FinanceSeasonBudgetPayrollLien", "Salaires des joueurs, hors cotisations", "Salaires des joueurs, hors cotisations", Charte.RAYON_PILULE)
 
@@ -108,8 +109,8 @@ static func _levier(app: Control, cle: String) -> Array:
 	var action := Callable()
 	var entree: Array
 	match cle:
-		"amende": entree = ["Masse salariale", "people"]
-		"salaires": entree = ["Salaires", "people"]
+		"amende": entree = [LF.libelle("masse_totale"), "people"]
+		"salaires": entree = [LF.libelle("masse_totale"), "people"]
 		"formation": entree = ["Formation", "school"]
 		"installations": entree = ["Installations", "settings"]
 		_: entree = ["Levier", "warning"]
@@ -136,9 +137,9 @@ static func _colonnes(app: Control, finance: Dictionary) -> Array:
 		colonnes.append(_col("FinanceCascadeLigue", "Ligue · partenaires", "money", Charte.GAIN, "plus", detail.ligue, vers_tresorerie, "Versement de la ligue, partenaires, subventions et aides de la saison"))
 		colonnes.append(_col("FinanceCascadePublic", "Guichet · abonnés", "home", Charte.REPOS, "plus", detail.public, vers_tresorerie, "Abonnements, billetterie et buvettes de la saison"))
 		colonnes.append(_col("FinanceSeasonBudgetBonus", "Prime classement", "trophy", Charte.ATTRIBUT_55, "plus", detail.prime, func(): app._navigate("Classements"), "Prime de classement attendue au rang actuel"))
-		colonnes.append(_col("FinanceSeasonBudgetIncome", "Recettes", "arrow", Charte.GAIN, "total", detail.recettes, vers_tresorerie, "Recettes prévues sur la saison"))
+		colonnes.append(_col("FinanceSeasonBudgetIncome", LF.intitule_saison("recettes"), "arrow", Charte.GAIN, "total", detail.recettes, vers_tresorerie, "Recettes prévues sur la saison"))
 		colonnes.append(_col("FinanceAllocationRow2", "Staff et fonctionnement", "settings", Charte.PERTE, "moins", detail.fonctionnement, staff, "Staff, cotisations, fonctionnement et travaux courants de la saison", 2))
-		colonnes.append(_col("FinanceAllocationRow0", "Salaires et cotisations", "people", Charte.INTENSIF, "moins", detail.salaires, salaires, "Salaires des joueurs et cotisations de la saison", 0))
+		colonnes.append(_col("FinanceAllocationRow0", LF.intitule_saison("masse_totale"), "people", Charte.INTENSIF, "moins", detail.salaires, salaires, "Salaires des joueurs et cotisations de la saison", 0))
 		colonnes.append(_col("FinanceAllocationRow1", "Formation", "school", Charte.MORAL, "moins", detail.formation, formation, "Centre de formation sur la saison", 1))
 		var hors := float(detail.horsBudget)
 		if absf(hors) >= 1.0:
@@ -147,7 +148,7 @@ static func _colonnes(app: Control, finance: Dictionary) -> Array:
 			colonnes.append(_col("FinanceSeasonBudgetFine", "Amende ligue", "warning", Charte.PERTE, "moins", detail.amende, salaires, "Amende de la ligue encourue"))
 		if float(detail.apport) > 0.0:
 			colonnes.append(_col("FinanceCascadeApport", "Apport actionnaire", "shield", Charte.CONFIANCE, "moins", detail.apport, vers_tresorerie, "Apport de l’actionnaire déjà versé, retiré du résultat"))
-		colonnes.append(_col("FinanceSeasonBudgetResult", "Résultat prévu", "check", Pieces.VERT if float(detail.resultat) >= 0.0 else Pieces.ROUGE, "resultat", detail.resultat, vers_tresorerie, "Recettes moins charges prévues de la saison"))
+		colonnes.append(_col("FinanceSeasonBudgetResult", LF.intitule("budget"), "check", Pieces.VERT if float(detail.resultat) >= 0.0 else Pieces.ROUGE, "resultat", detail.resultat, vers_tresorerie, "Recettes moins charges prévues de la saison"))
 		return colonnes
 	# Carrière sans budget de saison : la semaine type, avec les mêmes postes que la répartition des charges.
 	var postes := F._weekly(finance)
@@ -161,7 +162,7 @@ static func _colonnes(app: Control, finance: Dictionary) -> Array:
 		charges += valeur
 		colonnes.append(_col("FinanceAllocationRow%d" % i, str(postes[i][0]), str(postes[i][1]), teintes[i], "moins", valeur, actions[i], "Charge de la semaine", i))
 	var marge := recettes - charges
-	colonnes.append(_col("FinanceCascadeResultat", "Marge par semaine", "check", Pieces.VERT if marge >= 0.0 else Pieces.ROUGE, "resultat", marge, vers_tresorerie, "Recettes moins charges de la semaine"))
+	colonnes.append(_col("FinanceCascadeResultat", LF.intitule("marge"), "check", Pieces.VERT if marge >= 0.0 else Pieces.ROUGE, "resultat", marge, vers_tresorerie, "Recettes moins charges de la semaine"))
 	return colonnes
 
 static func _col(id: String, nom: String, icone: String, couleur: Color, genre: String, valeur: Variant, action: Callable, bulle: String, poste: int = -1) -> Dictionary:

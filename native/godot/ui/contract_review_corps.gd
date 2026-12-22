@@ -1,4 +1,5 @@
 extends "res://ui/contract_review_aides.gd"
+const LF = preload("res://ui/libelles_finance.gd")
 ## Échéances des contrats : construction de l'écran, rafraîchissement, bandeau haut (découpe sans changement).
 ## Chaîne d'héritage : socle ← aides ← corps ← ce fichier public (contract_review.gd).
 
@@ -411,14 +412,14 @@ func _haut(top: HBoxContainer, known_wage: float, wage_note: String = "") -> voi
 	var tm := VBoxContainer.new()
 	tm.add_theme_constant_override("separation", 0)
 	ligne_m.add_child(tm)
-	var vm := _label(G.salary_amount(known_wage), 34, BLEU)
+	var vm := _label(LF.montant_somme(known_wage), 34, BLEU)
 	vm.name = "ContractReviewWage"
 	vm.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tm.add_child(vm)
-	var lm := _label("masse " + G.salary_period(true) + wage_note, 16, C.MUTED)
+	var lm := _label(LF.intitule("salaires_joueurs") + wage_note, 16, C.MUTED)
 	lm.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tm.add_child(lm)
-	var masse := _link_button("ContractReviewStatWages", ligne_m, Charte.PANNEAU.lerp(BLEU, 0.10), "Masse salariale : Finances", func(): _open_wages(), Charte.RAYON_CARTE, 14)
+	var masse := _link_button("ContractReviewStatWages", ligne_m, Charte.PANNEAU.lerp(BLEU, 0.10), LF.libelle("salaires_joueurs") + " : Finances", func(): _open_wages(), Charte.RAYON_CARTE, 14)
 	masse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	masse.size_flags_stretch_ratio = 1.2
 	top.add_child(masse)

@@ -8,8 +8,10 @@ const { test } = require('node:test');
 const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
 
 // Quatre transitions annuelles d'un centre de 30 ans (profil détaillé, saison suivie, aucun gain en attente).
-const QUATRE_SAISONS = ancien => `JSON.stringify((() => {
+// Courbe d'âge de l'époque (sans la piste D du 22/12/2026, marque courbeAge coupée) : ce test porte sur l'arrondi seul.
+const QUATRE_SAISONS = (ancien, courbe = false) => `JSON.stringify((() => {
   ${ancien ? 'globalThis.nativeAncienResteNote = true;' : ''}
+  ${courbe ? '' : 'globalThis.nativeAncienCourbeAge = true;'}
   try {
     const p = JSON.parse(JSON.stringify(S.clubs.flatMap(c => c.players).find(q => q.attributesV2 && q.gameplayPosition === 'Centre')));
     Object.assign(p, { age: 30, rating: 75, skillBase: 75 });
@@ -25,7 +27,7 @@ const QUATRE_SAISONS = ancien => `JSON.stringify((() => {
       notes.push(p.rating); restes.push(p.dev.resteNote ?? 0);
     }
     return { notes, restes, age: p.age };
-  } finally { delete globalThis.nativeAncienResteNote; }
+  } finally { delete globalThis.nativeAncienResteNote; delete globalThis.nativeAncienCourbeAge; }
 })())`;
 
 test('Le déclin de 30 à 33 ans se cumule au lieu d’être effacé par l’arrondi', () => {
@@ -43,5 +45,27 @@ test('Le déclin de 30 à 33 ans se cumule au lieu d’être effacé par l’arr
     for (const r of neuf.restes) assert.ok(Math.abs(r) <= 0.5, 'reste borné à un demi-point : ' + r);
     // Déterministe : deux passes donnent la même suite.
     assert.deepEqual(JSON.parse(jeu.bridge.vm.run(QUATRE_SAISONS(false))), neuf);
+  } finally { jeu.fermer(); }
+});
+
+// Courbe d'âge (piste D, 22/12/2026, marque courbeAge) : progression par âge et déclin de l'âge réglés en données
+// (native/engine/progression-age.json). Les 21-26 ans progressent moins vite, les 30 ans et plus déclinent plus.
+test('Courbe d’âge : les 21-26 ans progressent moins vite et le déclin de 30 à 33 ans se voit', () => {
+  const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true });
+  try {
+    creer(jeu);
+    const reglage = require('../native/engine/progression-age.json');
+    const facteurs = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+      ${ancien ? 'globalThis.nativeAncienCourbeAge = true;' : ''}
+      try { return [18, 21, 22, 23, 26, 27, 29, 30, 31, 32].map(age => ageGrowth({ age })); }
+      finally { delete globalThis.nativeAncienCourbeAge; }
+    })())`));
+    const attendu = [18, 21, 22, 23, 26, 27, 29, 30, 31, 32].map(age => (reglage.croissance.find(([m]) => age <= m) || [0, 0])[1]);
+    assert.deepEqual(facteurs(false), attendu, 'facteurs d’âge lus dans progression-age.json');
+    assert.deepEqual(facteurs(true), [1.4, 1.4, 1.4, 1, 1, .5, .5, .15, .15, 0], 'ligne sans la marque : facteurs d’avant');
+    assert.ok(attendu[3] < 1 && attendu[4] < 1, 'les 23-26 ans progressent moins qu’avant');
+    // Déclin : le même centre de 30 ans, quatre transitions annuelles, perd plus avec la courbe qu'avec celle d'avant.
+    const neuf = JSON.parse(jeu.bridge.vm.run(QUATRE_SAISONS(false, true))), avant = JSON.parse(jeu.bridge.vm.run(QUATRE_SAISONS(false)));
+    assert.ok(75 - neuf.notes[4] >= 2 * (75 - avant.notes[4]), 'déclin de 30 à 33 ans : ' + neuf.notes.join(' → ') + ' (avant : ' + avant.notes.join(' → ') + ')');
   } finally { jeu.fermer(); }
 });

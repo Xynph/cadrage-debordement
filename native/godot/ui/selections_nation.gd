@@ -593,6 +593,7 @@ static func _ligne(app: Control, d: Dictionary, r: Dictionary, hauteur: int) -> 
 	filet.border_width_top = 1
 	cadre.add_theme_stylebox_override("panel", filet)
 	cadre.custom_minimum_size.y = hauteur
+	load("res://ui/survol_ligne.gd").rayer_ligne(cadre, -1)
 	var rangee := C.h(10)
 	cadre.add_child(rangee)
 	var date := _txt(SelVue._jj_mm(str(r.date)), 23, Charte.IVOIRE)

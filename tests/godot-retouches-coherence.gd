@@ -192,7 +192,8 @@ func gabi() -> void:
 # ---- 5 : finances -----------------------------------------------------------------------------------------------
 
 func finances() -> void:
-	var finance: Dictionary = app.model.clubLife.clubStrategy.finance
+	# Flux affichés : une semaine = total de la saison ÷ 52 (décision de Léo, 22/12/2026), comme à l'écran.
+	var finance: Dictionary = preload("res://ui/immersive08/projection.gd").finance_affichee(app.model, app.model.clubLife.clubStrategy.finance)
 	check(float(finance.get("academyInvestment", -1)) == 0.0, "Départ : aucune formation payée en plus (l'ancienne ligne était à 0 %)")
 	var centre := float(finance.get("budget", {}).get("centreFormationHebdo", 0.0))
 	check(centre > 0.0, "Le moteur publie le coût réel du centre de formation : %s par semaine" % str(centre))

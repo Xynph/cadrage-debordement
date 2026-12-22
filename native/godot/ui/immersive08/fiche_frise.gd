@@ -13,6 +13,7 @@ const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 const Competition = preload("res://ui/immersive08/competition_socle.gd")
+const Berceau = preload("res://ui/immersive08/berceau.gd")
 
 const LARGEUR := 2248.0
 const HAUT_TITRE := 76.0
@@ -21,7 +22,7 @@ const HAUT_LIGNE := 68.0
 const HAUT_PUCE := 44.0
 const HAUT_BLOC_TITRE := 64.0
 const ICONES := {"arrivee": "arrow", "debut": "ball", "capitaine": "star", "titre": "trophy", "blessure": "cross", "retour": "check",
-	"prolongation": "renew", "pret": "plane", "finpret": "home", "depart": "exit"}
+	"prolongation": "renew", "pret": "plane", "finpret": "home", "depart": "exit", "premiers": "home", "centre": "arrow"}
 # Colonnes (bord droit, unités de maquette) ; une colonne sans donnée n'est pas dessinée.
 const X_SEL := 40.0
 const X_ANNEE := 100.0
@@ -68,6 +69,9 @@ static func lignes(app: Control, player: Dictionary) -> Array[Dictionary]:
 			_: continue
 		if ligne.texte.is_empty(): continue
 		sortie.append(ligne)
+	# Avant le club (jeune né dans la carrière) : premiers pas au club amateur, entrée au centre (ui/immersive08/berceau.gd).
+	var facts: Variant = player.get("playerFacts", {})
+	if facts is Dictionary: sortie.append_array(Berceau.faits_frise(facts))
 	return sortie
 
 static func _nombre(v: Variant) -> int:
@@ -92,7 +96,10 @@ static func rangees(app: Control, player: Dictionary) -> Array[Dictionary]:
 			r.matchs = int(l.matchs)
 			r.essais = int(l.essais)
 			r.minutes = int(l.minutes)
-		else: r.infos.append(l)
+		else:
+			r.infos.append(l)
+			if l.has("amateur") and r.club.is_empty(): r.club = {"amateur": str(l.amateur)}
+			elif l.has("centreClub") and int(l.centreClub) >= 0 and r.club.is_empty(): r.club = Competition._target_club(app, str(int(l.centreClub)))
 	var passees: Variant = mn.get("saisons", [])
 	for s: Variant in passees if passees is Array else []:
 		if not (s is Dictionary) or int(s.get("matchs", 0)) <= 0: continue
@@ -171,6 +178,13 @@ static func _ouvrir_club(app: Control, club: Dictionary) -> void:
 
 ## Écusson + nom du club, cliquable vers sa fiche.
 static func _club_cellule(parent: Node, app: Control, club: Dictionary, x: float, centre_y: float, taille: float, corps: int, largeur_nom: float) -> void:
+	# Club amateur inventé (premiers pas) : écusson rond à initiales, sans lien (aucune fiche de club).
+	if club.has("amateur"):
+		Berceau.ecusson(parent, x, centre_y, taille, str(club.amateur))
+		var amateur := _label(parent, x + taille + 16.0, centre_y + float(corps) * 0.35, str(club.amateur), corps, Charte.IVOIRE, 600, largeur_nom)
+		amateur.name = "FriseAmateurNom"
+		amateur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
 	var bouton := Button.new()
 	bouton.name = "FriseClub"
 	bouton.flat = true
@@ -376,7 +390,7 @@ static func _tableau(panneau: Panel, app: Control, rangs: Array[Dictionary]) -> 
 		point.name = "FrisePoint"
 		point.visible = saison == int(panneau.get_meta("choix"))
 		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_label(panneau, X_ANNEE, cy + 11.0, G.season_label(saison), 32, Charte.IVOIRE, 700 if r.courant else 600, 190).name = "FriseSaison%d" % saison
+		_label(panneau, X_ANNEE, cy + 11.0, Berceau.saison(saison), 32, Charte.IVOIRE, 700 if r.courant else 600, 190).name = "FriseSaison%d" % saison
 		_club_cellule(panneau, app, r.club, X_EQUIPE, cy, 44.0, 28, 480.0)
 		_puces(panneau, X_INFOS, cy - (float(_lignes_infos(r.infos)) - 1.0) * (HAUT_PUCE + 8.0) / 2.0, L_INFOS, r.infos)
 		for cle: String in colonnes: _case(panneau, cle, cy, r)
