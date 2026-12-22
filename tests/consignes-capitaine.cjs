@@ -138,3 +138,55 @@ test('Carrière d’avant (sans la marque) : aucun état, commandes refusées, c
     assert.equal(vm(jeu, 'S.consignesCapitaine'), undefined);
   } finally { jeu.fermer(); }
 });
+
+test('Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés', { timeout: 900000 }, () => {
+  let { jeu, model } = carriere();
+  try {
+    const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
+    const lead = id => vm(jeu, `CDBrassard.leadership(player(${JSON.stringify(id)}))`);
+    const memoire = () => json(jeu, 'S.consignesCapitaine.clubs[S.club]');
+    const duManager = { rythme: 'rapide', rucks: 'agressive' }, attendues = { ...neutres(jeu), ...duManager };
+    const coupDEnvoi = cap => {
+      assert.equal(vm(jeu, 'S.live.minute'), 0);
+      assert.deepEqual(enPlace(jeu), attendues, 'coup d’envoi : consignes du manager');
+      assert.deepEqual(json(jeu, 'S.live.pilotage.depuis'), { rythme: 0, rucks: 0 }, 'posées à la minute 0');
+      assert.equal(json(jeu, 'S.live.pilotage.brassard').capitaine, cap);
+      assert.equal(vm(jeu, 'CDBrassard.porteur(S.live)'), cap, 'le capitaine désigné porte le brassard');
+      const f = vm(jeu, 'CDBrassard.facteur(S.live,S.live.userSide)');
+      assert.ok(f < 1 && f >= .92, 'un meneur : nos pénalités baissent, de 8 % au plus (' + f + ')');
+      assert.equal(vm(jeu, 'CDBrassard.facteur(S.live,1-S.live.userSide)'), 1, 'rien pour l’adversaire');
+    };
+    model = M.jusquAuMatch(jeu, model);
+    if (!model.selection.valid) model = jeu.call('auto_lineup');
+    const cap = vue(jeu).candidats.filter(c => c.xv).sort((a, b) => lead(b.id) - lead(a.id) || (a.id < b.id ? -1 : 1))[0].id;
+    jeu.call('consignes_match', { axe: 'rythme', valeur: 'rapide' });
+    jeu.call('consignes_match', { axe: 'rucks', valeur: 'agressive' });
+    jeu.call('brassard', { role: 'capitaine', playerId: cap });
+    const avant = memoire();
+    assert.deepEqual(avant, { consignes: duManager, capitaine: cap, vice: null, suppleants: [] });
+    // Deux matchs confiés du coup d'envoi au coup de sifflet : par « confier » après le coup d'envoi, puis par le coup
+    // d'envoi délégué (begin_match { delegated }, feuille du manager gardée).
+    let duStaff = 0, surNosAxes = 0;
+    for (const depart of [{}, { delegated: true, composition: false }]) {
+      model = jeu.regler(model);
+      if (!model.selection.valid) model = jeu.call('auto_lineup');
+      skipMatchTalk(jeu.call('begin_match', depart), jeu.call);
+      coupDEnvoi(cap);
+      skipMatchTalk(jeu.call('delegate'), jeu.call);
+      assert.equal(vm(jeu, 'S.live.finished'), true);
+      duStaff += vm(jeu, "S.live.pilotage.journal.filter(j=>j.auteur==='staff').length");
+      surNosAxes += Object.keys(duManager).filter(axe => enPlace(jeu)[axe] !== duManager[axe]).length;
+      assert.deepEqual(memoire(), avant, 'les consignes du staff ne remplacent pas celles du manager');
+      model = M.jusquAuMatch(jeu, jeu.regler(jeu.call('finish_round')));
+    }
+    assert.ok(duStaff > 0, 'le staff a réglé des consignes pendant les matchs confiés');
+    assert.ok(surNosAxes > 0, 'dont une consigne choisie par le manager');
+    // Troisième match, confié par le geste habituel des suites (M.jouerLeMatch, delegue par défaut) : mémoire intacte,
+    // et le suivant repart encore des consignes du manager.
+    model = M.jouerLeMatch(jeu, model);
+    assert.deepEqual(memoire(), avant);
+    model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model), { delegue: false });
+    coupDEnvoi(cap);
+    vm(jeu, 'validateCareer(S)');
+  } finally { jeu.fermer(); }
+});

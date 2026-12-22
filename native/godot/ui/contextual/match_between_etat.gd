@@ -366,14 +366,19 @@ class Compo extends Control:
 			if boite.end.x > fond.end.x - 2.0: boite.position.x = c.x - r - 5.0 - boite.size.x
 			draw_style_box(_rect(Charte.couleur_note(note), 4), boite)
 			draw_string(CHIFFRES, Vector2(boite.position.x + 5.0, boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
-			# Brassard : « C » (crème) ou « V » (sombre) du côté opposé à la note.
+			# Brassard : « C » (crème) ou « V » (sombre) en écusson au coin haut du rond, du côté opposé à la note,
+			# au-dessus de la ligne des notes : il ne couvre ni le numéro ni la note du voisin.
 			var lettre := str(d.get("brassard", ""))
 			if not lettre.is_empty():
+				var cote_b := corps_n * 1.15
 				var l_b := CHIFFRES.get_string_size(lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
-				var boite_b := Rect2(Vector2(c.x - r - 5.0 - l_b - 10.0, c.y - corps_n * 0.55), Vector2(l_b + 10.0, corps_n * 1.1))
-				if boite.position.x < c.x: boite_b.position.x = c.x + r + 5.0
+				var sens_b := 1.0 if boite.position.x < c.x else -1.0
+				# Sur la diagonale, juste hors du rond : le numéro reste entier, même sur un petit rond (1280 × 720).
+				var ecart_b := (r + 3.0) * 0.71 + cote_b * 0.5
+				var boite_b := Rect2(c + Vector2(sens_b * ecart_b - cote_b * 0.5, -ecart_b - cote_b * 0.5), Vector2(cote_b, cote_b))
+				draw_style_box(_rect(Color(0.04, 0.07, 0.06, 0.9), 5), boite_b.grow(1.5))
 				draw_style_box(_rect(Charte.IVOIRE if lettre == "C" else Charte.PANNEAU_3, 4), boite_b)
-				draw_string(CHIFFRES, Vector2(boite_b.position.x + 5.0, boite_b.position.y + corps_n * 0.9), lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.ENCRE if lettre == "C" else Charte.IVOIRE)
+				draw_string(CHIFFRES, Vector2(boite_b.position.x + (cote_b - l_b) * 0.5, boite_b.position.y + cote_b * 0.5 + corps_n * 0.36), lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.ENCRE if lettre == "C" else Charte.IVOIRE)
 			var nom := _court(str(d.get("nom", "")))
 			var taille := nom_corps
 			# Largeur permise : écart entre deux joueurs d'une même rangée (première ligne : 0,26 × 0,8 de la largeur).

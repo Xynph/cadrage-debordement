@@ -70,15 +70,20 @@ func capitaines(taille: String) -> void:
 	var table := noeud("CapitainesTable")
 	var ordre := noeud("CapitainesOrdre")
 	if not check(table != null and ordre != null, taille + " : tableau de l'effectif et ordre du brassard"): return
+	# Remise à zéro (second passage) et tri au Leadership, celui de la liste « Changer ».
+	app._command("brassard", {"role": "suppleants", "playerIds": []})
+	await attendre()
+	check(noeud("CapitainesTri_ordre") != null and (noeud("CapitainesEntete_ordre") as Label).text.contains("▾"), taille + " : ouverture dans l'ordre du brassard")
+	(noeud("CapitainesTri_leadership") as Button).pressed.emit()
+	await attendre()
+	for k in 6: await process_frame
+	table = noeud("CapitainesTable")
 	var lignes := table.find_children("CapitainesLigne_*", "", true, false)
 	check(lignes.size() == (app.model.squad as Array).size() and lignes.size() == (vue().candidats as Array).size(), taille + " : tout l'effectif en lignes · %d" % lignes.size())
 	# Même ordre que la liste « Changer » : Leadership du staff, puis nom.
 	tries = lignes.map(func(l: Node) -> String: return str(l.get_meta("player_id")))
 	var xv: Array = tries.filter(func(id: String) -> bool: return (vue().candidats as Array).any(func(c: Dictionary) -> bool: return str(c.id) == id and bool(c.xv)))
 	if not check(xv.size() == 15, taille + " : quinze titulaires repérés · %d" % xv.size()): return
-	# Remise à zéro (second passage).
-	app._command("brassard", {"role": "suppleants", "playerIds": []})
-	await attendre()
 	await choisir_liste("capitaine", str(xv[0]), taille)
 	await choisir_liste("vice", str(xv[1]), taille)
 	# Discipline : jauge du porteur du jour, signe par ligne, chiffre seulement si le Leadership est connu.
@@ -129,9 +134,13 @@ func capitaines(taille: String) -> void:
 	var decroissant := true
 	for i in range(1, ages.size()): decroissant = decroissant and ages[i - 1] >= ages[i]
 	check(decroissant, taille + " : tri par âge")
-	(noeud("CapitainesTri_leadership") as Button).pressed.emit()
+	# Ordre du brassard : C, V, 1, 2 en tête du tableau, dans cet ordre.
+	(noeud("CapitainesTri_ordre") as Button).pressed.emit()
 	await attendre()
 	for k in 6: await process_frame
+	var tete: Array = noeud("CapitainesTable").find_children("CapitainesLigne_*", "", true, false).slice(0, 4).map(func(l: Node) -> String: return str(l.get_meta("player_id")))
+	check(tete == [str(xv[0]), str(xv[1]), str(xv[3]), str(xv[2])], taille + " : tri par ordre du brassard · " + str(tete))
+	await glisser_deposer(taille, xv)
 	# Lisible, à l'écran, sans chevauchement ; ni bulle ni doré en double.
 	table = noeud("CapitainesTable")
 	ordre = noeud("CapitainesOrdre")
@@ -148,6 +157,15 @@ func capitaines(taille: String) -> void:
 		var e := entetes[i] as Label
 		var large := e.get_theme_font("font").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, e.get_theme_font_size("font_size")).x
 		check(large <= e.size.x + 1.0, "%s : en-tête entier · %s (%d > %d)" % [taille, e.text, large, e.size.x])
+	# Boutons des suppléants : au moins 24 px réels, sans se toucher ; emplacements libres jusqu'à huit.
+	var petits: Array = [noeud("CapitainesMonter_0"), noeud("CapitainesDescendre_0"), noeud("CapitainesRetirer_0"), noeud("CapitainesMonter_1"), noeud("CapitainesDescendre_1"), noeud("CapitainesRetirer_1")]
+	for i in petits.size():
+		var b := petits[i] as Control
+		check(b.size.x >= 24.0 and b.size.y >= 24.0, "%s : bouton de suppléant d'au moins 24 px · %s %s" % [taille, b.name, b.size])
+		for j in range(i + 1, petits.size()): check(not b.get_global_rect().intersects((petits[j] as Control).get_global_rect()), "%s : boutons séparés · %s / %s" % [taille, b.name, petits[j].name])
+	check(ordre.find_children("CapitainesSuppleant_*", "", true, false).size() + ordre.find_children("CapitainesPlace_*", "", true, false).size() == int(vue().maxSuppleants), taille + " : huit emplacements de suppléants, libres compris")
+	var case_libre := table.find_children("CapitainesCase_*", "CheckBox", true, false)[0] as CheckBox
+	check(case_libre.get_theme_icon("checked").get_width() >= 16 and case_libre.get_theme_icon("checked") != case_libre.get_theme_icon("unchecked"), taille + " : case cochée nette")
 	for nom: String in ["CapitainesAjouter", "Capitaines_capitaine", "Capitaines_vice", "CapitainesRetirer_0"]:
 		check((noeud(nom) as Control).tooltip_text.is_empty(), taille + " : pas de bulle · " + nom)
 	if not OS.get_environment("CD_CAPITAINES_CAPTURES").is_empty():
@@ -164,6 +182,93 @@ func capitaines(taille: String) -> void:
 			await attendre()
 		app._command("brassard", {"role": "suppleants", "playerIds": [str(xv[3]), str(xv[2])]})
 		await attendre()
+
+var souris := Vector2.ZERO
+
+func bouge(position: Vector2, appuye: bool) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = position
+	e.global_position = position
+	e.relative = position - souris
+	souris = position
+	if appuye: e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(e, true)
+
+func bouton_souris(position: Vector2, appuye: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = appuye
+	e.position = position
+	e.global_position = position
+	if appuye: e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(e, true)
+
+## Vrai cliqué-déposé à la souris : on maintient le clic sur `de`, on relâche sur `vers`. Rend si le dépôt était permis.
+func glisser(de: String, vers: String, part := Vector2(.5, .5)) -> bool:
+	var a := noeud(de)
+	var b := noeud(vers)
+	if not check(a != null and b != null, "Glisser %s vers %s : présents" % [de, vers]): return false
+	var parent := a.get_parent()
+	while parent != null:
+		if parent is ScrollContainer: (parent as ScrollContainer).ensure_control_visible(a)
+		parent = parent.get_parent()
+	for i in 4: await process_frame
+	var depart := a.get_global_rect().position + a.get_global_rect().size * part
+	var arrivee := b.get_global_rect().get_center()
+	bouge(depart, false)
+	bouton_souris(depart, true)
+	await process_frame
+	bouge(depart + Vector2(30, 6), true)
+	await process_frame
+	bouge(arrivee, true)
+	await process_frame
+	bouge(arrivee + Vector2(2, 1), true)
+	await process_frame
+	check(root.gui_get_drag_data() is Dictionary, "Le glisser démarre depuis " + de)
+	var permis: bool = root.gui_is_dragging() and b.get_cursor_shape(b.get_local_mouse_position()) != Control.CURSOR_FORBIDDEN and Page.depot_permis(vue(), _cible(vers), root.gui_get_drag_data())
+	bouton_souris(arrivee, false)
+	for i in 3: await process_frame
+	await attendre()
+	for i in 6: await process_frame
+	return permis
+
+const Page = preload("res://ui/immersive08/capitaines_page.gd")
+
+func _cible(nom: String) -> String:
+	if nom.begins_with("CapitainesCarte_"): return nom.trim_prefix("CapitainesCarte_")
+	if nom.begins_with("CapitainesSuppleant_") or nom.begins_with("CapitainesPlace_"): return "suppleant:" + nom.get_slice("_", 1)
+	return "effectif"
+
+## Cliqué-déposé : ordre des suppléants, tableau vers le panneau, panneau vers le tableau, carte du capitaine, dépôt refusé.
+func glisser_deposer(taille: String, xv: Array) -> void:
+	var ligne := func(i: int) -> String: return "CapitainesLigne_" + str(xv[i]).validate_node_name()
+	# État de départ : C xv0, V xv1, suppléants [xv3, xv2].
+	await glisser("CapitainesSuppleant_1", "CapitainesSuppleant_0", Vector2(.55, .5))
+	check(vue().suppleants == [str(xv[2]), str(xv[3])], taille + " : glisser le 2e suppléant sur le 1er · " + str(vue().suppleants))
+	await glisser(ligne.call(4), "CapitainesPlace_5", Vector2(.3, .5))
+	check(vue().suppleants == [str(xv[2]), str(xv[3]), str(xv[4])], taille + " : un joueur du tableau déposé sur un emplacement libre · " + str(vue().suppleants))
+	await glisser(ligne.call(5), "CapitainesSuppleant_0", Vector2(.3, .5))
+	check(vue().suppleants == [str(xv[5]), str(xv[2]), str(xv[3]), str(xv[4])], taille + " : déposé sur le 1er suppléant, les autres se décalent · " + str(vue().suppleants))
+	await glisser("CapitainesSuppleant_0", "CapitainesSuppleant_2", Vector2(.55, .5))
+	check(vue().suppleants == [str(xv[2]), str(xv[3]), str(xv[5]), str(xv[4])], taille + " : descendre de deux rangs en glissant · " + str(vue().suppleants))
+	# Suppléant déposé sur la carte du vice : il devient vice ; l'ancien vice reprend sa case.
+	await glisser("CapitainesSuppleant_2", "CapitainesCarte_vice", Vector2(.55, .5))
+	check(str(vue().vice) == str(xv[5]) and vue().suppleants == [str(xv[2]), str(xv[3]), str(xv[4])], taille + " : suppléant déposé sur la carte du vice")
+	# Carte du capitaine vers le vice : refusé pour personne, les deux échangent.
+	await glisser("CapitainesCarte_capitaine", "CapitainesCarte_vice", Vector2(.08, .5))
+	check(str(vue().vice) == str(xv[0]) and str(vue().capitaine) == str(xv[5]), taille + " : capitaine déposé sur le vice, échange")
+	await glisser(ligne.call(0), "CapitainesCarte_capitaine", Vector2(.3, .5))
+	await glisser(ligne.call(1), "CapitainesCarte_vice", Vector2(.3, .5))
+	check(str(vue().capitaine) == str(xv[0]) and str(vue().vice) == str(xv[1]), taille + " : lignes du tableau déposées sur les cartes")
+	# Dépôt interdit : le capitaine sur une ligne de suppléant, rien ne change.
+	var permis: bool = await glisser("CapitainesCarte_capitaine", "CapitainesSuppleant_0", Vector2(.08, .5))
+	check(not permis and str(vue().capitaine) == str(xv[0]) and vue().suppleants == [str(xv[2]), str(xv[3]), str(xv[4])], taille + " : capitaine sur un suppléant, dépôt refusé")
+	# Retour au tableau : le joueur quitte l'ordre du brassard.
+	await glisser("CapitainesSuppleant_2", ligne.call(9), Vector2(.55, .5))
+	check(vue().suppleants == [str(xv[2]), str(xv[3])], taille + " : suppléant déposé sur le tableau, retiré · " + str(vue().suppleants))
+	app._command("brassard", {"role": "suppleants", "playerIds": [str(xv[3]), str(xv[2])]})
+	await attendre()
+	for k in 6: await process_frame
 
 ## Composition : simple rappel du brassard sur les maillots ; plus aucune liste (le choix se fait à l'Effectif).
 func composition(taille: String) -> void:

@@ -26,6 +26,11 @@ const H_PIED := 68.0
 const RANGS := {"relais": "RELAIS", "cadre": "CADRE", "jeune": "JEUNE"}
 const TRAITS := {"Competiteur": "Compétiteur"}
 ## Colonnes du tableau : [clé, titre, largeur, tri possible].
+## Tri d'ouverture : l'ordre du brassard (C, V, 1, 2…), puis le reste au Leadership.
+const TRI_DEFAUT := "ordre"
+## Suppléant : hauteur d'une ligne et côté des boutons monter / descendre / retirer (au moins 24 px réels à 1280 × 720).
+const H_SUPPLEANT := 64.0
+const COTE_BOUTON := 52.0
 const COLONNES := [["poste", "POSTE", 200.0, false], ["age", "ÂGE", 66.0, true], ["matchs", "MATCHS", 88.0, true], ["trait", "CARACTÈRE", 164.0, false],
 	["rang", "VESTIAIRE", 130.0, false], ["leadership", "LEADERSHIP", 144.0, true], ["teamwork", "JEU COLLECTIF", 164.0, true], ["discipline", "PÉNALITÉS", 130.0, true]]
 
@@ -95,7 +100,7 @@ static func _ajouter(app: Control) -> void:
 
 static func _trier(app: Control, cle: String) -> void:
 	var etat := _etat(app)
-	if str(etat.get("cap_tri", "leadership")) == cle: etat.cap_desc = not bool(etat.get("cap_desc", true))
+	if str(etat.get("cap_tri", TRI_DEFAUT)) == cle: etat.cap_desc = not bool(etat.get("cap_desc", true))
 	else:
 		etat.cap_tri = cle
 		etat.cap_desc = true
@@ -104,8 +109,9 @@ static func _trier(app: Control, cle: String) -> void:
 
 static func _ordonnes(app: Control, v: Dictionary) -> Array:
 	var etat := _etat(app)
-	var cle := str(etat.get("cap_tri", "leadership"))
+	var cle := str(etat.get("cap_tri", TRI_DEFAUT))
 	var sens := 1.0 if bool(etat.get("cap_desc", true)) else -1.0
+	var suppleants: Array = v.get("suppleants", [])
 	var lignes: Array = []
 	for p: Variant in app.model.get("squad", []):
 		if not p is Dictionary: continue
@@ -117,6 +123,13 @@ static func _ordonnes(app: Control, v: Dictionary) -> Array:
 			"matchs": valeur = float(c.get("matchs", 0))
 			"teamwork": valeur = float(qualite(p, "teamwork").valeur)
 			"discipline": valeur = -float(c.get("penalites", 0))
+			"ordre":
+				# Ordre du brassard : capitaine, vice, suppléants dans leur ordre, puis le reste de l'effectif au Leadership.
+				var role := marque(v, str(p.get("id", "")))
+				valeur = float(qualite(p, "leadership").valeur)
+				if role == "C": valeur = 2000.0
+				elif role == "V": valeur = 1999.0
+				elif not role.is_empty(): valeur = 1990.0 - float(suppleants.find(str(p.get("id", ""))))
 			_: valeur = float(qualite(p, "leadership").valeur)
 		lignes.append([valeur * sens, str(p.get("name", "")), p, c])
 	lignes.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
@@ -187,8 +200,13 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	var x_colonnes := w - total - 12.0
 	var x_nom := 112.0
 	var etat := _etat(app)
-	var tri := str(etat.get("cap_tri", "leadership"))
+	var tri := str(etat.get("cap_tri", TRI_DEFAUT))
 	D.text(fond, x_nom, 30, "JOUEUR", 21, Charte.IVOIRE_3, 700, 200)
+	var par_ordre := tri == "ordre"
+	D.text(fond, 14, 30, "N°" + ((" ▾" if bool(etat.get("cap_desc", true)) else " ▴") if par_ordre else ""), 21, Charte.IVOIRE if par_ordre else Charte.IVOIRE_3, 700, 90).name = "CapitainesEntete_ordre"
+	var tri_ordre := Plan._bouton(fond, Rect2(0, 0, 100, H_ENTETE), _trier.bind(app, "ordre"), "CapitainesTri_ordre", "", 6)
+	tri_ordre.tooltip_text = ""
+	tri_ordre.accessibility_name = "Trier : ordre du brassard"
 	var x := x_colonnes
 	var places := {}
 	for c: Array in COLONNES:
@@ -205,6 +223,7 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	var defile := ScrollContainer.new()
 	defile.name = "CapitainesScroll"
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_glisser(app, v, defile, "", "effectif", modifiable)
 	fond.add_child(defile)
 	D.place(defile, Rect2(0, H_ENTETE, w, zone.size.y - H_ENTETE - H_PIED))
 	var lignes := VBoxContainer.new()
@@ -246,6 +265,7 @@ static func _ligne(lignes: VBoxContainer, app: Control, v: Dictionary, p: Dictio
 	ligne.custom_minimum_size = Vector2(w, H_LIGNE) * C.density
 	lignes.add_child(ligne)
 	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
+	_glisser(app, v, ligne, id, "effectif", modifiable)
 	var milieu := H_LIGNE / 2.0
 	var base := milieu + 8.0
 	var role := marque(v, id)
@@ -256,6 +276,7 @@ static func _ligne(lignes: VBoxContainer, app: Control, v: Dictionary, p: Dictio
 		case_.disabled = not modifiable
 		case_.accessibility_name = "Cocher " + str(p.get("name", ""))
 		Kit.styler_case(case_)
+		_case_nette(case_)
 		case_.toggled.connect(func(coche: bool): _cocher(app, id, coche))
 		ligne.add_child(case_)
 		D.place(case_, C.reach_rect(Rect2(14, milieu - 15, 34, 30)))
@@ -333,17 +354,21 @@ static func _ordre(parent: Control, app: Control, v: Dictionary, zone: Rect2) ->
 	y += 40.0
 	var suppleants: Array = v.get("suppleants", [])
 	var modifiable := bool(v.get("modifiable", false))
-	var pas := minf(62.0, (zone.size.y - y - 16.0) / maxf(1.0, float(maxi(suppleants.size(), 1))))
-	if suppleants.is_empty():
-		D.text(fond, 28, y + 34, "—", 24, Charte.IVOIRE_3, 600, 60)
-	for i in suppleants.size():
-		_suppleant(fond, app, v, i, Rect2(16, y + i * pas, w - 32, pas - 6.0), modifiable)
+	# Les huit emplacements sont toujours là : les libres attendent un joueur déposé ou coché.
+	var places := maxi(int(v.get("maxSuppleants", 8)), suppleants.size())
+	var pas := minf(H_SUPPLEANT, (zone.size.y - y - 16.0) / float(maxi(places, 1)))
+	for i in places:
+		var rangee := Rect2(16, y + i * pas, w - 32, pas - 6.0)
+		if i < suppleants.size(): _suppleant(fond, app, v, i, rangee, modifiable)
+		else: _place_libre(fond, app, v, i, rangee, modifiable)
 
 ## Capitaine ou vice : pastille, visage, nom, Leadership, liste « Changer ». Rend le bas de la carte.
 static func _titulaire(fond: Control, app: Control, v: Dictionary, role: String, titre: String, zone: Rect2) -> float:
 	var carte := D.rect(fond, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	carte.name = "CapitainesCarte_" + role
 	var id := _id(v.get(role))
+	carte.mouse_filter = Control.MOUSE_FILTER_PASS
+	_glisser(app, v, carte, id, role, bool(v.get("modifiable", false)))
 	var p := _joueur(app, id)
 	var h := zone.size.y
 	_puce_role(carte, Rect2(16, h / 2.0 - 22, 44, 44), "C" if role == "capitaine" else "V", "CapitainesRole_" + role)
@@ -479,6 +504,8 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := zone.size.y
 	var cote := minf(44.0, h - 6.0)
+	ligne.mouse_default_cursor_shape = Control.CURSOR_DRAG if modifiable else Control.CURSOR_ARROW
+	_glisser(app, v, ligne, id, "suppleant:%d" % i, modifiable)
 	_puce_role(ligne, Rect2(12, h / 2.0 - 15, 36, 30), str(i + 1), "CapitainesRang_%d" % i)
 	var echanger := func(a: int, b: int, focus: String):
 		var liste := suppleants.duplicate()
@@ -486,7 +513,7 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 		liste[a] = liste[b]
 		liste[b] = t
 		_suppleants(app, liste, focus)
-	var b := minf(40.0, h - 6.0)
+	var b := minf(COTE_BOUTON, h - 6.0)
 	_petit(ligne, Rect2(58, (h - b) / 2.0, b, b), "▲", echanger.bind(i, i - 1, "CapitainesMonter_%d" % maxi(i - 1, 0)), "CapitainesMonter_%d" % i, "Monter", modifiable and i > 0)
 	_petit(ligne, Rect2(58 + b + 6, (h - b) / 2.0, b, b), "▼", echanger.bind(i, i + 1, "CapitainesDescendre_%d" % mini(i + 1, suppleants.size() - 1)), "CapitainesDescendre_%d" % i, "Descendre", modifiable and i < suppleants.size() - 1)
 	var x := 58 + 2 * b + 20.0
@@ -496,7 +523,7 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 	D.place(visage, Rect2(x, (h - cote) / 2.0, cote, cote))
 	x += cote + 12.0
 	var q := qualite(p, "leadership")
-	var l_valeur := 96.0
+	var l_valeur := 84.0
 	var fin := zone.size.x - b - 14.0
 	var nom := Kit.nom(app, ligne, Rect2(x, h / 2.0 - 16, fin - l_valeur - 12.0 - x, 32), PersonName.initial_and_surname(str(p.get("name", "—"))), id, "CapitainesSuppleantNom_%d" % i, Charte.IVOIRE, 22)
 	nom.tooltip_text = ""
@@ -509,3 +536,115 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 ## Largeur d'un texte courant en unités du gabarit, plancher de 12 px réels compris (1280 × 720).
 static func _mesure(texte: String, taille: int) -> float:
 	return Charte.texte_moyen().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+
+## Emplacement libre de suppléant : numéro pâle et cadre en creux ; reçoit un joueur déposé.
+static func _place_libre(fond: Control, app: Control, v: Dictionary, i: int, zone: Rect2, modifiable: bool) -> void:
+	var ligne := D.rect(fond, zone, Color(Charte.PANNEAU_2, .35), Charte.RAYON_PETIT, Color(Charte.CREME, .14))
+	ligne.name = "CapitainesPlace_%d" % i
+	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
+	_glisser(app, v, ligne, "", "suppleant:%d" % i, modifiable)
+	var h := zone.size.y
+	var puce := D.rect(ligne, Rect2(12, h / 2.0 - 15, 36, 30), Color.TRANSPARENT, Charte.RAYON_PETIT, Color(Charte.CREME, .18))
+	D.text(puce, 18, 23, str(i + 1), 22, Charte.IVOIRE_3, 800, 36, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Case à cocher nette : cadre ivoire vide, ou carré ivoire plein avec une coche sombre.
+static func _case_nette(case_: CheckBox) -> void:
+	var cote := maxi(16, C.px(30))
+	var vide := _image_case(cote, false, 1.0)
+	var pleine := _image_case(cote, true, 1.0)
+	case_.add_theme_icon_override("unchecked", vide)
+	case_.add_theme_icon_override("checked", pleine)
+	case_.add_theme_icon_override("unchecked_disabled", _image_case(cote, false, .4))
+	case_.add_theme_icon_override("checked_disabled", _image_case(cote, true, .4))
+
+static var _cases := {}
+static func _image_case(cote: int, coche: bool, alpha: float) -> ImageTexture:
+	var cle := "%d|%s|%s" % [cote, coche, alpha]
+	if _cases.has(cle): return _cases[cle]
+	var image := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var epais := maxi(2, roundi(cote / 9.0))
+	var ivoire := Color(Charte.IVOIRE, alpha)
+	var bord := Color(Charte.IVOIRE_2, alpha)
+	for x in cote:
+		for y in cote:
+			var au_bord := x < epais or y < epais or x >= cote - epais or y >= cote - epais
+			if coche: image.set_pixel(x, y, ivoire)
+			elif au_bord: image.set_pixel(x, y, bord)
+	if coche:
+		# Coche : deux segments épais, en encre sur l'ivoire.
+		var points := [Vector2(.22, .52), Vector2(.42, .72), Vector2(.78, .28)]
+		for k in 2:
+			var a: Vector2 = points[k] * float(cote)
+			var b: Vector2 = points[k + 1] * float(cote)
+			var pas := int(a.distance_to(b) * 2.0) + 1
+			for t in pas + 1:
+				var p := a.lerp(b, float(t) / float(pas))
+				for dx in range(-epais, epais + 1):
+					for dy in range(-epais, epais + 1):
+						if dx * dx + dy * dy > epais * epais: continue
+						var px := int(p.x) + dx
+						var py := int(p.y) + dy
+						if px >= 0 and py >= 0 and px < cote and py < cote: image.set_pixel(px, py, Color(Charte.ENCRE, alpha))
+	var texture := ImageTexture.create_from_image(image)
+	_cases[cle] = texture
+	return texture
+
+# ---------------------------------------------------------------- cliqué-déposé
+
+## Un joueur se prend sur sa ligne du tableau, sur la carte du capitaine ou du vice, sur une ligne de suppléant, et se
+## dépose sur une carte (il prend le rôle), sur un suppléant ou un emplacement libre (il s'y range, les autres se
+## décalent), ou sur le tableau (il quitte l'ordre du brassard). `cible` : "capitaine", "vice", "suppleant:<rang>", "effectif".
+static func _glisser(app: Control, v: Dictionary, controle: Control, id: String, cible: String, modifiable: bool) -> void:
+	var prendre := Callable()
+	if modifiable and not id.is_empty():
+		prendre = func(_ou: Vector2) -> Variant:
+			var p := _joueur(app, id)
+			var apercu := Label.new()
+			apercu.text = "  %s  " % PersonName.initial_and_surname(str(p.get("name", "")))
+			apercu.add_theme_font_override("font", C.font(700))
+			apercu.add_theme_font_size_override("font_size", C.font_px(22))
+			apercu.add_theme_color_override("font_color", Charte.ENCRE)
+			# Ivoire, jamais doré : « Continuer » garde le seul aplat doré de l'écran.
+			apercu.add_theme_stylebox_override("normal", C.box(Charte.IVOIRE, Color.TRANSPARENT, 99, 8))
+			controle.set_drag_preview(apercu)
+			return {"brassard": id}
+	var accepte := func(_ou: Vector2, data: Variant) -> bool: return modifiable and depot_permis(v, cible, data)
+	var poser := func(_ou: Vector2, data: Variant) -> void:
+		if modifiable and depot_permis(v, cible, data): deposer(app, cible, str(data.brassard))
+	controle.set_drag_forwarding(prendre, accepte, poser)
+
+static func depot_permis(v: Dictionary, cible: String, data: Variant) -> bool:
+	if not (data is Dictionary and data.has("brassard")): return false
+	var id := str(data.brassard)
+	var role := marque(v, id)
+	match cible:
+		"capitaine": return role != "C"
+		"vice": return role != "V"
+		"effectif": return not role.is_empty()
+	if role == "C" or role == "V": return false
+	var suppleants: Array = v.get("suppleants", [])
+	var rang := int(cible.get_slice(":", 1))
+	if role.is_empty(): return suppleants.size() < int(v.get("maxSuppleants", 8))
+	# Déjà suppléant : pas sur lui-même, ni sur un emplacement libre s'il est déjà le dernier.
+	return mini(rang, suppleants.size() - 1) != suppleants.find(id)
+
+static func deposer(app: Control, cible: String, id: String) -> void:
+	var v := Brassard.vue(app.model)
+	if v.is_empty() or not bool(v.get("modifiable", false)) or not depot_permis(v, cible, {"brassard": id}): return
+	var role := marque(v, id)
+	if cible == "capitaine" or cible == "vice":
+		_nommer(app, cible, id)
+		return
+	var liste: Array = (v.get("suppleants", []) as Array).duplicate()
+	if cible == "effectif":
+		if role == "C": _nommer(app, "capitaine", "")
+		elif role == "V": _nommer(app, "vice", "")
+		else:
+			liste.erase(id)
+			_suppleants(app, liste, "CapitainesAjouter")
+		return
+	var rang := mini(int(cible.get_slice(":", 1)), liste.size() - (0 if role.is_empty() else 1))
+	liste.erase(id)
+	liste.insert(clampi(rang, 0, liste.size()), id)
+	_suppleants(app, liste, "CapitainesMonter_%d" % clampi(rang, 0, liste.size() - 1))
