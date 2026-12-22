@@ -42,14 +42,15 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 		"selection":
 			var Immersive = load("res://ui/immersive08/shell.gd")
 			# Double poste (11/12/2026) : le match de la sélection se prépare et se joue comme celui du club (Continuer).
-			# Sélectionneur seul qui dirige son match (22/12/2026) : de même.
-			if not Immersive.Selections.nation_only(model) or load("res://ui/amicaux.gd").selection(model.get("next")): return []
+			if not Immersive.Selections.nation_only(model): return []
 			var match_du_jour: Dictionary = Immersive.Selections.current_fixture(model)
 			if match_du_jour.is_empty(): return []
 			# Feuille incomplète en « Je fais moi-même » (04/12/2026) : on mène à la Feuille de match de la sélection.
 			var Sheet = load("res://ui/national_sheet.gd")
 			if Sheet.incomplete(model.get("international", {})):
 				return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "feuille_selection"}]
+			# Sélectionneur seul qui dirige son match (22/12/2026) : feuille prête, « Continuer » mène au match comme au club.
+			if load("res://ui/amicaux.gd").selection(model.get("next")): return []
 			return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "reception"}]
 		# Conférence de presse obligatoire (30/11/2026) : le moteur signale son courrier d'invitation (`mandatoryMail`) tant que
 		# la salle de presse n'a pas publié les réponses ; jamais en carrière de sélectionneur seul (pas de club à interroger).

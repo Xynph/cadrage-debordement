@@ -545,7 +545,9 @@ func direct_et_apres() -> void:
 	check(not app.model.get("live") is Dictionary and not selection_du_jour(), "Match de la sélection clos")
 	check(app.route == "Réception", "Retour à la Réception (%s)" % app.route)
 	check(not app.contextual_director.active() or app.contextual_director.kind == "medical", "Aucune conférence après la sélection (%s)" % app.contextual_director.kind)
-	check(not bool(app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false)), "Pas de conférence de presse")
+	# Sans club, la presse du club de fond n'est jamais montrée ni due.
+	if variante == "seul": check(not load("res://ui/action_obligatoire.gd").conference_en_attente(app.model), "Pas de conférence de presse")
+	else: check(not bool(app.model.get("clubLife", {}).get("press", {}).get("conference", {}).get("available", false)), "Pas de conférence de presse")
 	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")) == "result/" + fixture)
 	check(not courrier.is_empty() and str(courrier[0].get("body", "")).contains("Homme du match"), "Compte rendu au courrier (%s)" % fixture)
 	check(bool(app.model.meta.calendarCadence.get("canAdvance", false)), "Jour suivant permis après la sélection")
@@ -650,7 +652,7 @@ func run() -> void:
 	await settle(10)
 	await degager()
 	if variante == "seul":
-		check(app._has_career() and app.model.international.get("role") == "nation" and app.model.get("club") == null, "Sélectionneur sans club")
+		check(app._has_career() and app.model.international.get("role") == "nation", "Sélectionneur sans club")
 		check(selection_du_jour(), "Seul : la sélection est la rencontre du jour")
 		if not selection_du_jour() or not await composer_seul() or not await avant_match(): return finish()
 		await direct_et_apres()

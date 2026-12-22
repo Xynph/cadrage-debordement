@@ -13,7 +13,8 @@ const { lire } = require('./helpers/feuille-selection-commun.cjs');
 test('tournée d’été dirigée en direct, saison des clubs close', { timeout: 2400000 }, () => {
   const jeu = M.ouvrir({ testVm: true, simulation: true, directSelectionSeul: true });
   try {
-    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG', feuille: 'staff' }));
+    let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG' }));
+    model = jeu.call('national_set_feuille_mode', { mode: 'vides' });
     const close = () => lire(jeu, 'S.phase') === 'ended';
     for (let n = 0; n < 400 && !(close() && model.international.currentManagedFixture); n++) {
       const match = model.international.currentManagedFixture, fromDate = model.meta.calendarToday;
