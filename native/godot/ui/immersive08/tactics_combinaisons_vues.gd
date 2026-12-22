@@ -147,7 +147,7 @@ static func build(app: Control, page: Control) -> void:
 static func _ligne_combo(app: Control, parent: Control, rect: Rect2, i: int, combo: Dictionary, actif: bool, couleur: Color) -> void:
 	var b := Button.new()
 	b.name = "CombiLigneB%d" % i
-	Kit.styler_ligne(b, Color.TRANSPARENT if i % 2 == 0 else Color(Charte.PANNEAU_2, .6), actif, Color(couleur, .18))
+	Kit.styler_ligne(b, Color.TRANSPARENT, actif, Color(couleur, .18))
 	parent.add_child(b)
 	D.place(b, rect)
 	var index := i

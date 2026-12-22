@@ -31,15 +31,23 @@ const ONGLETS := [["occasions", "Occasions", "target"], ["domination", "Dominati
 ## Le panneau d'analyse du message `mail` (courrier du club), ou null : autre type, pas de match, ou message d'un match
 ## plus ancien que le dernier rapport.
 static func bloc_mail(app: Control, mail: Dictionary, largeur: float) -> Control:
-	if str(mail.get("type", "")) != TYPE: return null
+	var report := _rapport_du_mail(app, mail)
+	return null if report.is_empty() else bloc(app, report, largeur)
+
+## Rapport montré par ce courrier ({} : pas de panneau, le courrier reste une lettre).
+static func _rapport_du_mail(app: Control, mail: Dictionary) -> Dictionary:
+	if str(mail.get("type", "")) != TYPE: return {}
 	var report: Dictionary = load("res://ui/immersive08/avant_match_bilan.gd").rapport(app.model)
-	if report.is_empty(): return null
-	if mail.get("club") == null or _n(mail.get("club")) != _n(report.teams[1 - int(report.side)].get("id")): return null
+	if report.is_empty(): return {}
+	if mail.get("club") == null or _n(mail.get("club")) != _n(report.teams[1 - int(report.side)].get("id")): return {}
 	var dernier := -1
 	for autre: Dictionary in ClubMail.mails(app.model):
 		if str(autre.get("type", "")) == TYPE: dernier = maxi(dernier, str(autre.get("id", "")).trim_prefix("mail-").to_int())
-	if str(mail.get("id", "")).trim_prefix("mail-").to_int() != dernier: return null
-	return bloc(app, report, largeur)
+	return report if str(mail.get("id", "")).trim_prefix("mail-").to_int() == dernier else {}
+
+## Ce courrier montre-t-il le panneau d'analyse ?
+static func a_un_panneau(app: Control, mail: Dictionary) -> bool:
+	return not _rapport_du_mail(app, mail).is_empty()
 
 static func bloc(app: Control, report: Dictionary, largeur: float) -> Control:
 	var CR = load("res://ui/immersive08/compte_rendu_carte.gd")
@@ -406,8 +414,9 @@ static func _joueurs(parent: Control, ctx: Dictionary, zone: Rect2) -> void:
 	for j: Dictionary in joueurs:
 		var y := 46.0 + rang * hl
 		if y + hl > zone.size.y - 4: break
-		var ligne := D.rect(cadre, Rect2(8, y, zone.size.x - 16, hl - 2), Charte.PANNEAU_3 if rang % 2 == 0 else Color.TRANSPARENT, 6)
+		var ligne := D.rect(cadre, Rect2(8, y, zone.size.x - 16, hl - 2), Color.TRANSPARENT, 6)
 		ligne.name = "AnalysteJoueur%d" % rang
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 		_survol(ligne)
 		D.text(ligne, 10, hl * .68, str(j.poste).split(" ")[0], 15, Charte.IVOIRE_2, 800, 76)
 		Link.name_link(ctx.app, ligne, Rect2(90, 0, 160, hl - 2), "player", j.id, str(j.nom), 17, Charte.IVOIRE, "AnalysteJoueurNom%d" % rang)
