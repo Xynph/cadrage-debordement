@@ -7,6 +7,7 @@ extends RefCounted
 ## Différence voulue avec la maquette : aucune flèche d'effet sur les réponses ; à la place l'avis de l'adjoint en deux ou
 ## trois mots (`avis`, lecture seule des données du joueur, jamais l'effet exact).
 ## Affichage seul : tout vient de la projection du moteur et passe par les commandes existantes.
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -398,6 +399,7 @@ static func _ligne(app: Control, liste: Control, data: Dictionary, p: Dictionary
 	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
 	liste.add_child(ligne)
 	D.place(ligne, Rect2(0, y, GAUCHE - 18, LIGNE))
+	SurvolLigne.rayer_ligne(ligne, i)
 	if vedette: D.rect(ligne, Rect2(10, 2, GAUCHE - 34, LIGNE - 4), Color(Charte.OR, .09), 12)
 	D.line(ligne, Vector2(14, LIGNE - 1), Vector2(GAUCHE - 22, LIGNE - 1), Color(C.LINE, .55))
 	# Toute la ligne (hors boutons) ouvre la fiche ; le (i) à droite du nom montre la carte.

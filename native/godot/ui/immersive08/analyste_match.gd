@@ -414,8 +414,9 @@ static func _joueurs(parent: Control, ctx: Dictionary, zone: Rect2) -> void:
 	for j: Dictionary in joueurs:
 		var y := 46.0 + rang * hl
 		if y + hl > zone.size.y - 4: break
-		var ligne := D.rect(cadre, Rect2(8, y, zone.size.x - 16, hl - 2), Charte.PANNEAU_3 if rang % 2 == 0 else Color.TRANSPARENT, 6)
+		var ligne := D.rect(cadre, Rect2(8, y, zone.size.x - 16, hl - 2), Color.TRANSPARENT, 6)
 		ligne.name = "AnalysteJoueur%d" % rang
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 		_survol(ligne)
 		D.text(ligne, 10, hl * .68, str(j.poste).split(" ")[0], 15, Charte.IVOIRE_2, 800, 76)
 		Link.name_link(ctx.app, ligne, Rect2(90, 0, 160, hl - 2), "player", j.id, str(j.nom), 17, Charte.IVOIRE, "AnalysteJoueurNom%d" % rang)

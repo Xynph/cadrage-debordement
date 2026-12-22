@@ -151,7 +151,7 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 	table.add_child(ligne)
 	D.place(ligne, zone)
 	var h := zone.size.y
-	if i % 2 == 1: D.rect(ligne, Rect2(0, 0, colonnes.large[0], h), Color(Charte.ENCRE, .22)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 	D.line(ligne, Vector2(0, h - 1), Vector2(LARGEUR, h - 1), Color(Charte.FILET, .5))
 	D.text(ligne, 22, h / 2.0 + 8, str(rangee.nom).to_upper(), 22, Charte.IVOIRE, 800, 184)
 	var n: Array = rangee.n

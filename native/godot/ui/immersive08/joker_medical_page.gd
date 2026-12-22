@@ -388,7 +388,7 @@ static func _table(page: Control, app: Control, v: Dictionary, blesse: Dictionar
 		var actif: bool = str(choisi.get("playerId", "")) == cid
 		if actif: _fond(ligne, Rect2(1, 1, L_TABLE - 2, H_LIGNE - 2), Charte.PANNEAU_3, 8, Charte.IVOIRE)
 		else:
-			if i % 2 == 1: _fond(ligne, Rect2(0, 0, L_TABLE, H_LIGNE), Color(Charte.CREME, .03), 0)
+			load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 			D.line(ligne, Vector2(0, H_LIGNE - 1), Vector2(L_TABLE, H_LIGNE - 1), Color(Charte.FILET, .6))
 		_zone(ligne, Rect2(0, 0, L_TABLE, H_LIGNE), _choisir.bind(app, "joker_candidat", cid, "JokerChoisir_" + _cle(cid)), "JokerChoisir_" + _cle(cid), str(c.name), 8)
 		var cellules := Control.new()

@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { legacySuites } = require('./legacy-modes.cjs');
-const { SHARD_COUNT, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
+const { SHARD_COUNT, LOTS_ALLEGES, GODOT_SHARD_COUNT, GODOT_GARDE_COUNT, PHYSICAL_CORES, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, MOBILITE_PREPARATION_S, SUITES_DOUBLES } = require('./ci-jobs.cjs');
 
 const PROFILE = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights.json'), 'utf8'));
 // Mesures locales du 03/12/2026, utilisées pour équilibrer les lots. Le profil
@@ -245,7 +245,10 @@ function suitesForShard(shard, coverage = 'full', count, files = allTestFiles())
       godot ? RAPIDE_GODOT_MAX_S : RAPIDE_MAX_S);
   }
   if (suites.length === 0) return [];
-  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planJs(suites, count);
+  // Couverture allégée en mode rapide : LOTS_ALLEGES lots remplis, les suivants vides (tests.yml saute leurs étapes).
+  const remplis = !godot && rapide && coverage !== 'full' ? Math.min(count, LOTS_ALLEGES) : count;
+  if (shard > remplis) return [];
+  const plan = godot ? planShards(suites, GODOT_WEIGHTS_SECONDS, count, GODOT_DEFAULT_WEIGHT) : planJs(suites, remplis);
   // Couverture complète : chaque shard doit recevoir au moins une suite (sauf en mode rapide, sous-ensemble).
   // Garde : aucun job vide (jamais un job vert sans suite).
   if ((coverage === 'full' && !rapide || garde) && plan.some(g => g.length === 0)) throw Error('Il faut au moins une suite par shard');

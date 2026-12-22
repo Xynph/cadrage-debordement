@@ -458,7 +458,7 @@ static func _raisons(cadre: Control, x: float, y: float, l: float, titre: String
 		var ligne := Button.new()
 		ligne.name = "%s_%d" % [id, i]
 		ligne.accessibility_name = "%s %s" % [raison[1], raison[2]]
-		Kit.styler_ligne(ligne, Charte.PANNEAU_2 if i % 2 == 0 else Charte.PANNEAU)
+		Kit.styler_ligne(ligne, Color.TRANSPARENT)
 		cadre.add_child(ligne)
 		D.place(ligne, Rect2(x, ly, l, pas - 6))
 		if (raison[3] as Callable).is_valid(): ligne.pressed.connect(raison[3])
@@ -524,7 +524,7 @@ static func _liste(app: Control, cadre: Control, r: Dictionary, zone: Rect2, col
 		var est_piste := bool(ligne.get("piste", false))
 		var bouton := Button.new()
 		bouton.name = "RapportRecruteurLigne_%d" % i if not est_piste else "RapportRecruteurLignePiste"
-		Kit.styler_ligne(bouton, Charte.PANNEAU_2 if i % 2 == 0 else Charte.PANNEAU, est_piste, Charte.SELECTION)
+		Kit.styler_ligne(bouton, Color.TRANSPARENT, est_piste, Charte.SELECTION)
 		cadre.add_child(bouton)
 		D.place(bouton, Rect2(x0, y, zone.size.x, hauteur_ligne - 4))
 		var id := str(joueur.get("id", ""))
