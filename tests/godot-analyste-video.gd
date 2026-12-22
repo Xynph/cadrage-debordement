@@ -146,6 +146,34 @@ func ouvrir_message(id: String) -> Control:
 	await settle(12)
 	return trouver("AnalysteMatch")
 
+## Zone de lecture du message d'analyse, sans défiler : aux grandes tailles (la place existe), chaque verdict est entier
+## dans la zone visible ; à toute taille, la zone ne chevauche pas le pied du courrier.
+func controle_zone_lecture(id: String, t: Vector2i) -> void:
+	var nom := "%dx%d" % [t.x, t.y]
+	var bloc := await ouvrir_message(id)
+	var lecture := trouver("InboxReadingScroll") as ScrollContainer
+	check(bloc != null and lecture != null, "%s zone de lecture : message ouvert" % nom)
+	if bloc == null or lecture == null: return
+	lecture.scroll_vertical = 0
+	await settle()
+	var zone := rect(lecture)
+	var pied := trouver("InboxFooter")
+	var fond := trouver("AnalysteFond")
+	var detail := "zone %s pied %s fond %s" % [zone, rect(pied) if pied else "-", rect(fond) if fond else "-"]
+	# La place existe à toutes ces tailles : le bouton du pied monte sur la rangée du bas si besoin.
+	if true:
+		check(zone.grow(1).encloses(rect(bloc)), "%s zone de lecture jamais plus courte que le panneau %s : %s" % [nom, rect(bloc), detail])
+		for v: String in ["attaque", "occasions", "domination", "conquete", "discipline", "defense"]:
+			var lien := trouver("AnalysteVerdictLien_" + v)
+			check(lien != null and zone.grow(1).encloses(rect(lien)), "%s verdict %s visible sans défiler : %s lien %s" % [nom, v, detail, rect(lien) if lien else "-"])
+	# Indice de défilement : seulement si le panneau dépasse encore la zone, sans aucun texte.
+	var indice := app.find_child("InboxLectureSuite", true, false) as Node2D
+	var depasse := rect(bloc).end.y > zone.end.y + 1.0
+	check((indice != null and indice.visible) == depasse, "%s indice de défilement %s quand le panneau dépasse la zone (%s) : %s" % [nom, "visible" if depasse else "absent", depasse, detail])
+	if indice != null: check(indice.get_children().is_empty(), "%s indice de défilement sans texte" % nom)
+	if pied != null: check(zone.end.y <= pied.get_global_rect().position.y + 1.0, "%s zone de lecture au-dessus du pied : %s" % [nom, detail])
+	await capture("zone-lecture-%s" % nom)
+
 func run() -> void:
 	await taille(Vector2i(1920, 1080))
 	app = load("res://main.tscn").instantiate()
@@ -174,6 +202,10 @@ func run() -> void:
 	var id := mail_analyse()
 	check(not id.is_empty(), "Message « Analyse vidéo » en Réception")
 	if id.is_empty(): return finish()
+	# Zone de lecture : jamais plus courte que le panneau quand l'écran a la place (aucun verdict hors zone sans défiler).
+	for t: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		await taille(t)
+		await controle_zone_lecture(id, t)
 	var nous := int(report.side)
 	var entrees := int(analyse.zone22.entrees[nous])
 	var entrees_eux := int(analyse.zone22.entrees[1 - nous])

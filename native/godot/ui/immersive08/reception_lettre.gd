@@ -211,6 +211,14 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		attachments = Concerne._attachments(probe,app,state,message,0,focused,false,reading_width)
 	probe.free()
 	var room := maxf(80.0, hint_base - 34 - footer - (attachments + 12 if attachments > 0 else 0.0) - 18 - body_top)
+	# Analyse vidéo : la zone de lecture n'est jamais plus courte que le panneau quand l'écran a la place. S'il ne tient pas,
+	# le bouton d'ouverture passe sur la rangée du bas, à gauche de « Non lu suivant » (libre), et la rangée « Concerné »
+	# (club adverse, déjà dans le titre) cède sa place : la zone reprend toute la hauteur du pied.
+	var sur_rangee_bas := false
+	if fiche != null and _analyse_mail(message) and bande <= 0.0 and attachments <= 0.0 and fiche.custom_minimum_size.y / C.density + 12.0 + 26.0 > room:
+		sur_rangee_bas = true
+		concerned = {}
+		room = maxf(room, hint_base + 8.0 - 18.0 - body_top)
 	# Veille du derby : remplace la lettre dans la place restante, l'en-tête garde l'objet.
 	if fiche == null and press.is_empty(): fiche = Veille.bloc_mail(app, message, content_width - 12.0, room)
 	var content: Control
@@ -267,7 +275,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	else: _pied(card, app, message, height)
 	D.place(bottom, Rect2(0, top, Canvas._w, y))
 	# Plus de rappel « Espace : message non lu suivant » : dans la coque commune, Espace = Continuer partout.
-	_settle_reading.call_deferred(scroll, bottom, (hint_base - 34) * C.density)
+	_settle_reading.call_deferred(scroll, bottom, (hint_base + 8.0 + Canvas._h(46) if sur_rangee_bas else hint_base - 34) * C.density)
 
 ## Analyse vidéo du dernier match : son panneau remplace la lettre (pas de bandeau du joueur).
 static func _analyse_mail(message: Dictionary) -> bool:
@@ -448,9 +456,34 @@ static func _settle_reading(scroll: ScrollContainer, footer: Control, limit: flo
 		extra.queue_free()
 		spare = limit - (footer.position.y + footer.size.y)
 	var grow := minf(missing, spare)
-	if grow <= 0.5: return
-	scroll.size.y += grow
-	footer.position.y += grow
+	if grow > 0.5:
+		scroll.size.y += grow
+		footer.position.y += grow
+	if _analyse_mail_ouvert(scroll): _indice_suite(scroll)
+
+## Le message d'analyse est ouvert dans cette zone de lecture ?
+static func _analyse_mail_ouvert(scroll: ScrollContainer) -> bool:
+	return scroll.find_child("AnalysteMatch", true, false) != null
+
+## Indice de défilement discret (jamais de texte, ni animation, ni son) : un petit chevron en bas de la zone, tant que
+## le contenu continue sous la zone visible et que la zone n'a pas pu s'agrandir assez.
+static func _indice_suite(scroll: ScrollContainer) -> void:
+	var content := scroll.get_child(0) as Control
+	var card := scroll.get_parent() as Control
+	if content == null or card == null: return
+	var indice := Polygon2D.new()
+	indice.name = "InboxLectureSuite"
+	indice.color = C.MUTED
+	var t := C.px(7.0)
+	indice.polygon = PackedVector2Array([Vector2(-2.0 * t, -t), Vector2(2.0 * t, -t), Vector2(0.0, t)])
+	card.add_child(indice)
+	var maj := func() -> void:
+		if not is_instance_valid(scroll) or not is_instance_valid(indice) or not is_instance_valid(content): return
+		var reste := content.get_combined_minimum_size().y - float(scroll.scroll_vertical) - scroll.size.y
+		indice.visible = reste > C.px(6.0)
+		indice.position = Vector2(scroll.position.x + scroll.size.x - C.px(34.0), scroll.position.y + scroll.size.y - C.px(18.0))
+	scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: maj.call())
+	maj.call()
 
 ## Hauteur (px) d'un contenu à largeur donnée, mesurée tout de suite (conteneurs triés hors de l'arbre) :
 ## les réponses se placent juste sous le contenu, sans attendre une image.
