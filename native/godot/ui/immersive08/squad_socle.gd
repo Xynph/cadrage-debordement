@@ -43,6 +43,8 @@ const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["
 const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
 ## Onglet des prêts (prets_page.gd), après les précédents, pour les clubs qui peuvent prêter.
 const ONGLET_PRETS := 6
+## Onglet « Capitaines » (capitaines_page.gd), en dernier, pour les carrières qui ont le brassard (marque consignesCapitaine).
+const ONGLET_CAPITAINES := 7
 const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info","Évolution"]
 var app: Control
 var state: Dictionary

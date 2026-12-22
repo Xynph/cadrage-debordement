@@ -366,6 +366,14 @@ class Compo extends Control:
 			if boite.end.x > fond.end.x - 2.0: boite.position.x = c.x - r - 5.0 - boite.size.x
 			draw_style_box(_rect(Charte.couleur_note(note), 4), boite)
 			draw_string(CHIFFRES, Vector2(boite.position.x + 5.0, boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
+			# Brassard : « C » (crème) ou « V » (sombre) du côté opposé à la note.
+			var lettre := str(d.get("brassard", ""))
+			if not lettre.is_empty():
+				var l_b := CHIFFRES.get_string_size(lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n).x
+				var boite_b := Rect2(Vector2(c.x - r - 5.0 - l_b - 10.0, c.y - corps_n * 0.55), Vector2(l_b + 10.0, corps_n * 1.1))
+				if boite.position.x < c.x: boite_b.position.x = c.x + r + 5.0
+				draw_style_box(_rect(Charte.IVOIRE if lettre == "C" else Charte.PANNEAU_3, 4), boite_b)
+				draw_string(CHIFFRES, Vector2(boite_b.position.x + 5.0, boite_b.position.y + corps_n * 0.9), lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.ENCRE if lettre == "C" else Charte.IVOIRE)
 			var nom := _court(str(d.get("nom", "")))
 			var taille := nom_corps
 			# Largeur permise : écart entre deux joueurs d'une même rangée (première ligne : 0,26 × 0,8 de la largeur).

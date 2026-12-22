@@ -305,6 +305,7 @@ static func _page_caption(app: Control) -> String:
 		var onglet := int(app.management_ui.roster.get("immersive_tab", 0))
 		# Chargé ici et non en tête : la page Effectif dépend elle-même de la coque.
 		var vues: Array = load("res://ui/immersive08/squad_socle.gd").VUES
+		if onglet == 7: return "Capitaines"
 		if onglet > 0: return str(vues[onglet]) if onglet < vues.size() else "Prêts"
 	return {"Effectif":"Vue d'ensemble","Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 

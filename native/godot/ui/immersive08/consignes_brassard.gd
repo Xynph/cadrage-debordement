@@ -4,20 +4,16 @@ extends RefCounted
 ##  - `consignes(page, section, hauteur)` : Préparation › Consignes › « Consignes de match », les 11 consignes collectives en
 ##    quatre familles, trois crans par ligne (même pièce que pendant le match) ; elles valent pour tous les matchs.
 ##    Commande `consignes_match {axe, valeur}` ou `{neutre: true}`.
-##  - `lignes_brassard(app)` : capitaine et vice, deux listes en tête de « Capitaine et tireurs » (Composition).
-##    Commande `brassard {role, playerId}`.
-##  - `marque(app, id)` : « C » (celui qui porte le brassard), « V » (vice) ou "" sur le maillot de la Composition.
+##  - `marque(app, id)` : « C » (celui qui porte le brassard ce jour-là), « V » (vice) ou "" sur le maillot de la Composition :
+##    simple rappel, le brassard se décide pour la saison dans Effectif › Capitaines (capitaines_page.gd).
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
-const PersonName = preload("res://ui/person_name.gd")
-const Attributs = preload("res://ui/echelle_attributs.gd")
 const Pilotage = preload("res://ui/contextual/match_consignes.gd")
 const Fenetre = preload("res://ui/contextual/match_consignes_fenetre.gd")
 
 ## Familles : [identifiant, icône, colonne, hauteur en lignes au-dessus].
 const FAMILLES := [["attaque", "ball", 0], ["defense", "shield", 0], ["conquete", "people", 1], ["adversaire", "target", 1]]
-const ROLES := [["capitaine", "Capitaine"], ["vice", "Vice-capitaine"]]
 
 static func vue(model: Dictionary) -> Dictionary:
 	var vie: Variant = model.get("clubLife")
@@ -76,49 +72,3 @@ static func marque(app: Control, id: String) -> String:
 	if v.is_empty() or id.is_empty(): return ""
 	if str(v.get("porteur") if v.get("porteur") != null else "") == id: return "C"
 	return "V" if str(v.get("vice") if v.get("vice") != null else "") == id else ""
-
-## Choix d'une liste : [identifiants, libellés, index retenu]. Le XV d'abord, puis le reste de l'effectif, au Leadership.
-static func choix(v: Dictionary, role: String) -> Array:
-	var ids: Array = [""]
-	var libelles: Array = ["—"]
-	var retenu := 0
-	var actuel := str(v.get(role) if v.get(role) != null else "")
-	for dans_xv: bool in [true, false]:
-		for p: Variant in v.get("candidats", []):
-			if not p is Dictionary or bool(p.get("xv", false)) != dans_xv: continue
-			var morceaux := PackedStringArray([PersonName.initial_and_surname(str(p.get("name", ""))), str(p.get("pos", ""))])
-			if p.get("leadership") != null: morceaux.append("Leadership " + Attributs.texte(p.leadership))
-			var matchs := int(p.get("matchs", 0))
-			morceaux.append("%d match%s" % [matchs, "s" if matchs > 1 else ""])
-			if not dans_xv: morceaux.append("hors du XV")
-			ids.append(str(p.get("id", "")))
-			libelles.append(" · ".join(morceaux))
-			if str(p.get("id", "")) == actuel: retenu = ids.size() - 1
-	return [ids, libelles, retenu]
-
-static func lignes_brassard(app: Control) -> VBoxContainer:
-	var v := vue(app.model)
-	if v.is_empty(): return null
-	var boite := C.v(10)
-	boite.name = "BrassardLignes"
-	for role: Array in ROLES:
-		var ligne := C.h(12)
-		boite.add_child(ligne)
-		var titre := C.wrap(role[1], 20, C.IVORY, false, 700)
-		titre.custom_minimum_size.x = 250
-		ligne.add_child(titre)
-		var liste := OptionButton.new()
-		liste.name = "Brassard_" + str(role[0])
-		liste.accessibility_name = role[1]
-		var c := choix(v, role[0])
-		for libelle: String in c[1]: liste.add_item(libelle)
-		liste.select(int(c[2]))
-		liste.disabled = not bool(v.get("modifiable", false))
-		liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var ids: Array = c[0]
-		var id: String = role[0]
-		liste.item_selected.connect(func(index: int):
-			var joueur := str(ids[index])
-			app._command("brassard", {"role": id, "playerId": null if joueur.is_empty() else joueur}))
-		ligne.add_child(liste)
-	return boite

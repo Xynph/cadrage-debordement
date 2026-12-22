@@ -55,19 +55,35 @@ function finir(jeu) {
   return jeu.call('finish_round');
 }
 
-test('Brassard : capitaine, vice, puis le plus capé ; Leadership sur nos pénalités', { timeout: 900000 }, () => {
+test('Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités', { timeout: 900000 }, () => {
   let { jeu, model } = carriere();
   try {
     model = M.jusquAuMatch(jeu, model);
     if (!model.selection.valid) model = jeu.call('auto_lineup');
     assert.equal(vue(jeu).porteur, null, 'sans désignation : personne');
-    const xv = vue(jeu).candidats.filter(c => c.xv), cap = xv[0].id, vice = xv[1].id;
-    assert.ok(xv[0].leadership > xv.at(-1).leadership, 'candidats classés au Leadership');
+    const lead = id => vm(jeu, `CDBrassard.leadership(player(${JSON.stringify(id)}))`);
+    const xv = vue(jeu).candidats.filter(c => c.xv).sort((a, b) => lead(b.id) - lead(a.id) || (a.id < b.id ? -1 : 1)), cap = xv[0].id, vice = xv[1].id;
+    assert.equal(xv.length, 15, 'les quinze titulaires');
+    assert.ok(vue(jeu).candidats.every(c => !('leadership' in c)), 'aucune qualité exacte dans la projection (fourchettes du staff)');
+    assert.ok(xv[0].penalites < 0 && xv[0].penalites >= -8 && xv.at(-1).penalites > 0 && xv.at(-1).penalites <= 4, 'discipline : −8 % à +4 % selon le Leadership');
+    assert.ok(vue(jeu).candidats.every(c => ['relais', 'cadre', 'jeune', 'groupe'].includes(c.hierarchie) && typeof c.trait === 'string'), 'hiérarchie et caractère du Vestiaire');
     jeu.call('brassard', { role: 'capitaine', playerId: vice });
     jeu.call('brassard', { role: 'vice', playerId: cap });
     // Le vice promu capitaine : échange.
     jeu.call('brassard', { role: 'capitaine', playerId: cap });
     assert.deepEqual([vue(jeu).capitaine, vue(jeu).vice, vue(jeu).porteur], [cap, vice, cap]);
+    assert.deepEqual(vue(jeu).discipline, { penalites: xv[0].penalites, min: -8, max: 4 }, 'discipline du porteur du jour');
+    // Suppléants : liste ordonnée, sans doublon, ni le capitaine ni le vice ; un suppléant promu quitte la liste.
+    const s1 = xv[2].id, s2 = xv[3].id, s3 = xv[4].id;
+    jeu.call('brassard', { role: 'suppleants', playerIds: [s1, s2, s3] });
+    assert.deepEqual(vue(jeu).suppleants, [s1, s2, s3]);
+    assert.equal(jeu.brut('brassard', { role: 'suppleants', playerIds: [s1, s1] }).ok, false, 'doublon refusé');
+    assert.equal(jeu.brut('brassard', { role: 'suppleants', playerIds: [cap] }).ok, false, 'le capitaine n’est pas suppléant');
+    assert.equal(jeu.brut('brassard', { role: 'suppleants', playerIds: ['personne'] }).ok, false);
+    jeu.call('brassard', { role: 'vice', playerId: s3 });
+    assert.deepEqual([vue(jeu).vice, vue(jeu).suppleants], [s3, [s1, s2]], 'suppléant promu vice');
+    jeu.call('brassard', { role: 'vice', playerId: vice });
+    jeu.call('brassard', { role: 'suppleants', playerIds: [s2, s1] });
     assert.equal(jeu.brut('brassard', { role: 'capitaine', playerId: 'personne' }).ok, false);
     // Il parle au nom du groupe (courriers, réunion, presse), le vice s'il est blessé.
     assert.equal(vm(jeu, 'CDRelationsV70.leader(S).id'), cap);
@@ -79,11 +95,14 @@ test('Brassard : capitaine, vice, puis le plus capé ; Leadership sur nos pénal
       const l=S.live,u=l.userSide,sh=l.sheets[u],on=sh.on.slice(),minute=l.minute,out={};
       const mesure=()=>({porteur:CDBrassard.porteur(l),nous:pilotageFoul(l,u,'jeu'),eux:pilotageFoul(l,1-u,'jeu')});
       out.capitaine=mesure();
-      const b=l.pilotage.brassard;l.pilotage.brassard={capitaine:null,vice:null};l.minute+=.001;out.personne=mesure();
+      out.direct=pilotageProjection(l).brassard;
+      const b=l.pilotage.brassard;l.pilotage.brassard={capitaine:null,vice:null,suppleants:[]};l.minute+=.001;out.personne=mesure();
       const faible=activePlayers(l,u).slice().sort((a,b)=>CDBrassard.leadership(a)-CDBrassard.leadership(b))[0].id;
-      l.pilotage.brassard={capitaine:faible,vice:null};l.minute+=.001;out.faible=mesure();
+      l.pilotage.brassard={capitaine:faible,vice:null,suppleants:[]};l.minute+=.001;out.faible=mesure();
       l.pilotage.brassard=b;sh.on[on.indexOf(b.capitaine)]=null;out.sansCap=mesure();
-      sh.on[on.indexOf(b.vice)]=null;
+      sh.on[on.indexOf(b.vice)]=null;out.sansVice1=mesure();
+      sh.on[on.indexOf(b.suppleants[0])]=null;out.sansSuppleant1=mesure();
+      sh.on[on.indexOf(b.suppleants[1])]=null;
       const reste=activePlayers(l,u),matchs=p=>(p.dev?.history||[]).reduce((a,h)=>a+(h.appearances||0),0)+(p.dev?.appearances||0);
       reste[4].dev.appearances=(reste[4].dev.appearances||0)+900;out.attendu=reste[4].id;out.sansVice=mesure();reste[4].dev.appearances-=900;
       sh.on=on;l.minute=minute;return out;})()`);
@@ -93,10 +112,14 @@ test('Brassard : capitaine, vice, puis le plus capé ; Leadership sur nos pénal
     assert.ok(r.capitaine.nous >= r.personne.nous * .919, 'effet modeste, 8 % au plus');
     assert.ok(r.faible.nous > r.personne.nous && r.faible.nous <= r.personne.nous * 1.041, 'un capitaine sans voix : un peu plus, 4 % au plus');
     assert.equal(r.capitaine.eux, r.personne.eux, 'rien pour l’adversaire');
+    assert.deepEqual(r.direct, { porteur: cap, vice }, 'direct : C et V');
     assert.equal(r.sansCap.porteur, vice);
-    assert.equal(r.sansVice.porteur, r.attendu, 'ni capitaine ni vice : le plus capé');
+    assert.equal(r.sansVice1.porteur, s2, 'capitaine et vice sortis : premier suppléant');
+    assert.equal(r.sansSuppleant1.porteur, s1, 'puis le suivant');
+    assert.equal(r.sansVice.porteur, r.attendu, 'plus aucun désigné sur le terrain : le plus capé');
     vm(jeu, 'validateCareer(S)');
-    assert.throws(() => vm(jeu, "nativeSystems.domain('consignesCapitaine').validate({consignesCapitaine:{version:1,clubs:{29:{consignes:{rythme:'normal'},capitaine:null,vice:null}}}})"));
+    assert.throws(() => vm(jeu, "nativeSystems.domain('consignesCapitaine').validate({consignesCapitaine:{version:1,clubs:{29:{consignes:{rythme:'normal'},capitaine:null,vice:null,suppleants:[]}}}})"));
+    assert.throws(() => vm(jeu, "nativeSystems.domain('consignesCapitaine').validate({consignesCapitaine:{version:1,clubs:{29:{consignes:{},capitaine:'a',vice:null,suppleants:['a']}}}})"));
   } finally { jeu.fermer(); }
 });
 

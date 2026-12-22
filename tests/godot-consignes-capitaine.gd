@@ -1,6 +1,7 @@
 extends SceneTree
-## Brassard (listes « Capitaine » et « Vice », marque C / V sur les maillots) et « Consignes de match » de la Préparation
-## (11 consignes, « Revenir au neutre »), avec le vrai moteur ; bouton « Revenir au neutre » de la fenêtre du match.
+## Effectif › Capitaines (capitaine, vice, suppléants, discipline), rappel C / V sur les maillots de la Composition et sur le
+## terrain 2D du direct, « Consignes de match » de la Préparation (11 consignes, « Revenir au neutre »), avec le vrai moteur ;
+## bouton « Revenir au neutre » de la fenêtre du match. CD_CAPITAINES_CAPTURES=<dossier> : captures (affichage réel).
 ## 1920×1080 et 1280×720 : textes d'au moins 12 px, rien hors de l'écran ni l'un sur l'autre.
 const Flow = preload("helpers/contextual_flow.gd")
 const Brassard = preload("res://ui/immersive08/consignes_brassard.gd")
@@ -29,35 +30,149 @@ func lisible(racine: Node, ou: String) -> void:
 		if not (n is Label or n is Button) or not (n as Control).is_visible_in_tree() or str(n.get("text")).is_empty(): continue
 		check((n as Control).get_theme_font_size("font_size") >= 12, "%s : texte sous 12 px · %s" % [ou, n.get("text")])
 
-func brassard(taille: String) -> void:
+func capture(nom: String) -> void:
+	var sortie := OS.get_environment("CD_CAPITAINES_CAPTURES")
+	if sortie.is_empty(): return
+	DirAccess.make_dir_recursive_absolute(sortie)
+	for i in 6: await process_frame
+	await RenderingServer.frame_post_draw
+	var image := root.get_viewport().get_texture().get_image()
+	if image != null: image.save_png("%s/%s.png" % [sortie, nom])
+
+func capitaines_ouvrir() -> void:
+	app._navigate("Effectif")
+	await attendre()
+	var onglet := noeud("RosterTab7") as Button
+	if not check(onglet != null and onglet.text == "Capitaines", "Onglet Capitaines dans l'Effectif"): return
+	onglet.pressed.emit()
+	await attendre()
+	for i in 6: await process_frame
+
+func choisir_liste(role: String, id: String, taille: String) -> void:
+	var liste := noeud("Capitaines_" + role) as OptionButton
+	if not check(liste != null and not liste.disabled, taille + " : liste « Changer » · " + role): return
+	check(liste.item_count == vue().candidats.size() + 1, taille + " : tout l'effectif et « — » dans la liste")
+	var index := -1
+	for i in liste.item_count:
+		if i > 0 and str(tries[i - 1]) == id: index = i
+	if not check(index > 0, "Joueur dans la liste"): return
+	liste.select(index)
+	liste.item_selected.emit(index)
+	await attendre()
+	for i in 6: await process_frame
+	check(app.bridge.last_response_ok and str(vue()[role]) == id, taille + " : " + role + " enregistré")
+
+var tries: Array = []
+
+## Effectif › Capitaines : capitaine, vice, suppléants (cocher, ajouter, monter, retirer), discipline, lisibilité.
+func capitaines(taille: String) -> void:
+	await capitaines_ouvrir()
+	var table := noeud("CapitainesTable")
+	var ordre := noeud("CapitainesOrdre")
+	if not check(table != null and ordre != null, taille + " : tableau de l'effectif et ordre du brassard"): return
+	var lignes := table.find_children("CapitainesLigne_*", "", true, false)
+	check(lignes.size() == (app.model.squad as Array).size() and lignes.size() == (vue().candidats as Array).size(), taille + " : tout l'effectif en lignes · %d" % lignes.size())
+	# Même ordre que la liste « Changer » : Leadership du staff, puis nom.
+	tries = lignes.map(func(l: Node) -> String: return str(l.get_meta("player_id")))
+	var xv: Array = tries.filter(func(id: String) -> bool: return (vue().candidats as Array).any(func(c: Dictionary) -> bool: return str(c.id) == id and bool(c.xv)))
+	if not check(xv.size() == 15, taille + " : quinze titulaires repérés · %d" % xv.size()): return
+	# Remise à zéro (second passage).
+	app._command("brassard", {"role": "suppleants", "playerIds": []})
+	await attendre()
+	await choisir_liste("capitaine", str(xv[0]), taille)
+	await choisir_liste("vice", str(xv[1]), taille)
+	# Discipline : jauge du porteur du jour, signe par ligne, chiffre seulement si le Leadership est connu.
+	var valeur := noeud("CapitainesDisciplineValeur") as Label
+	var curseur := noeud("CapitainesDisciplineCurseur")
+	if check(valeur != null and curseur != null, taille + " : jauge de discipline"):
+		var penalites := int(vue().discipline.penalites)
+		check(int(curseur.get_meta("penalites")) == penalites and penalites <= 0, taille + " : le meilleur Leadership du XV ne coûte pas de pénalités · %d" % penalites)
+		check(valeur.text.contains("−") or penalites == 0, taille + " : moins de pénalités · " + valeur.text)
+		check(bool(valeur.get_meta("sur")) == valeur.text.contains("%") or penalites == 0, taille + " : chiffre seulement si le staff connaît le Leadership")
+	var avant := float(noeud("CapitainesDisciplineCurseur").position.x)
+	await choisir_liste("capitaine", str(xv[14]), taille)
+	check(float(noeud("CapitainesDisciplineCurseur").position.x) < avant, taille + " : la jauge descend avec un capitaine au Leadership plus faible")
+	await choisir_liste("capitaine", str(xv[0]), taille)
+	await choisir_liste("vice", str(xv[1]), taille)
+	check(noeud("CapitainesCeMatch") != null and (noeud("CapitainesCarte_capitaine") as Control).is_ancestor_of(noeud("CapitainesCeMatch")), taille + " : « CE MATCH » sur le capitaine titulaire")
+	# Suppléants : deux cases cochées, « Ajouter aux suppléants », descendre, retirer.
+	for i in [2, 3, 4]:
+		var case_ := noeud("CapitainesCase_" + str(xv[i]).validate_node_name()) as CheckBox
+		if not check(case_ != null and not case_.disabled, taille + " : case à cocher"): return
+		case_.button_pressed = true
+		await attendre()
+		for k in 6: await process_frame
+	var ajouter := noeud("CapitainesAjouter") as Button
+	if not check(ajouter != null and not ajouter.disabled and ajouter.text.contains("3"), taille + " : « Ajouter aux suppléants · 3 »"): return
+	ajouter.pressed.emit()
+	await attendre()
+	for k in 6: await process_frame
+	check(vue().suppleants == [str(xv[2]), str(xv[3]), str(xv[4])], taille + " : trois suppléants dans l'ordre coché · " + str(vue().suppleants))
+	(noeud("CapitainesDescendre_0") as Button).pressed.emit()
+	await attendre()
+	for k in 6: await process_frame
+	check(vue().suppleants == [str(xv[3]), str(xv[2]), str(xv[4])], taille + " : descendre échange les deux premiers")
+	check((noeud("CapitainesMonter_0") as Button).disabled and (noeud("CapitainesDescendre_2") as Button).disabled, taille + " : bouts de liste éteints")
+	(noeud("CapitainesRetirer_2") as Button).pressed.emit()
+	await attendre()
+	for k in 6: await process_frame
+	check(vue().suppleants == [str(xv[3]), str(xv[2])], taille + " : retirer")
+	check(noeud("CapitainesCase_" + str(xv[0]).validate_node_name()) == null and noeud("CapitainesMarque_" + str(xv[0]).validate_node_name()) != null, taille + " : « C » à la place de la case du capitaine")
+	# Tri par en-tête.
+	(noeud("CapitainesTri_age") as Button).pressed.emit()
+	await attendre()
+	for k in 6: await process_frame
+	var ages: Array = noeud("CapitainesTable").find_children("CapitainesLigne_*", "", true, false).map(func(l: Node) -> int:
+		for p: Dictionary in app.model.squad:
+			if str(p.id) == str(l.get_meta("player_id")): return int(p.age)
+		return 0)
+	var decroissant := true
+	for i in range(1, ages.size()): decroissant = decroissant and ages[i - 1] >= ages[i]
+	check(decroissant, taille + " : tri par âge")
+	(noeud("CapitainesTri_leadership") as Button).pressed.emit()
+	await attendre()
+	for k in 6: await process_frame
+	# Lisible, à l'écran, sans chevauchement ; ni bulle ni doré en double.
+	table = noeud("CapitainesTable")
+	ordre = noeud("CapitainesOrdre")
+	lisible(table, taille + " tableau")
+	lisible(ordre, taille + " ordre")
+	var ecran := Rect2(Vector2.ZERO, Vector2(root.size))
+	check(not table.get_global_rect().intersects(ordre.get_global_rect()), taille + " : tableau et ordre côte à côte")
+	check(ecran.grow(1).encloses(ordre.get_global_rect()) and ecran.grow(1).encloses(table.get_global_rect()), "%s : tout tient à l'écran · %s / %s" % [taille, table.get_global_rect(), ordre.get_global_rect()])
+	for n: Node in ordre.find_children("*", "Control", true, false):
+		var c := n as Control
+		if (c is Button or c is OptionButton or c is Label) and c.is_visible_in_tree(): check(ordre.get_global_rect().grow(2).encloses(c.get_global_rect()), "%s : %s dans le panneau · %s" % [taille, c.name, c.get_global_rect()])
+	var entetes := table.find_children("CapitainesEntete_*", "Label", true, false)
+	for i in entetes.size():
+		var e := entetes[i] as Label
+		var large := e.get_theme_font("font").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, e.get_theme_font_size("font_size")).x
+		check(large <= e.size.x + 1.0, "%s : en-tête entier · %s (%d > %d)" % [taille, e.text, large, e.size.x])
+	for nom: String in ["CapitainesAjouter", "Capitaines_capitaine", "Capitaines_vice", "CapitainesRetirer_0"]:
+		check((noeud(nom) as Control).tooltip_text.is_empty(), taille + " : pas de bulle · " + nom)
+	if not OS.get_environment("CD_CAPITAINES_CAPTURES").is_empty():
+		# Image de choix : quatre suppléants et deux joueurs cochés.
+		app._command("brassard", {"role": "suppleants", "playerIds": [str(xv[3]), str(xv[2]), str(xv[5]), str(xv[4])]})
+		await attendre()
+		for i in [6, 8]:
+			(noeud("CapitainesCase_" + str(xv[i]).validate_node_name()) as CheckBox).button_pressed = true
+			await attendre()
+			for k in 6: await process_frame
+		await capture("capitaines-%s" % taille)
+		for i in [6, 8]:
+			(noeud("CapitainesCase_" + str(xv[i]).validate_node_name()) as CheckBox).button_pressed = false
+			await attendre()
+		app._command("brassard", {"role": "suppleants", "playerIds": [str(xv[3]), str(xv[2])]})
+		await attendre()
+
+## Composition : simple rappel du brassard sur les maillots ; plus aucune liste (le choix se fait à l'Effectif).
+func composition(taille: String) -> void:
 	app._navigate("Composition")
 	await attendre()
 	var ouvrir := noeud("LineupRoles") as Button
-	if not check(ouvrir != null and ouvrir.text.contains("Capitaine"), taille + " : « Capitaine et tireurs » dans l'en-tête"): return
-	ouvrir.pressed.emit()
-	await attendre()
+	check(ouvrir != null and ouvrir.text == "Tireurs et lanceur", taille + " : « Tireurs et lanceur » inchangé dans l'en-tête")
+	check(noeud("Brassard_capitaine") == null and noeud("BrassardLignes") == null, taille + " : aucune liste de brassard dans la Composition")
 	var v := vue()
-	var xv: Array = v.candidats.filter(func(c: Dictionary) -> bool: return bool(c.xv))
-	for i in 2:
-		var role: String = ["capitaine", "vice"][i]
-		var liste := noeud("Brassard_" + role) as OptionButton
-		if not check(liste != null and not liste.disabled, taille + " : liste " + role): return
-		var ids: Array = Brassard.choix(vue(), role)[0]
-		check(liste.item_count == ids.size() and liste.item_count == v.candidats.size() + 1, "Tout l'effectif et « — »")
-		var index := ids.find(str(xv[i].id))
-		liste.select(index)
-		liste.item_selected.emit(index)
-		await attendre()
-		check(app.bridge.last_response_ok and str(vue()[role]) == str(xv[i].id), taille + " : " + role + " enregistré")
-	var page := noeud("CompositionSubpage_roles")
-	if check(page != null, "Sous-page toujours ouverte"):
-		lisible(page, taille + " brassard")
-		var roles := noeud("TacticsRoles")
-		var lignes := noeud("BrassardLignes")
-		check(not lignes.get_global_rect().intersects(roles.get_global_rect()), "Brassard au-dessus des tireurs")
-		check(page.get_global_rect().grow(2).encloses(roles.get_global_rect()), "%s : les listes tiennent dans le panneau · %s / %s" % [taille, page.get_global_rect(), roles.get_global_rect()])
-	load("res://ui/immersive08/tactics_sous_pages.gd").fermer(app)
-	await attendre()
 	var marques := {}
 	for m: Node in app.root_content.find_children("TacticsBrassard*", "", true, false):
 		var carte := m.get_parent() as Control
@@ -70,7 +185,26 @@ func brassard(taille: String) -> void:
 		for autre: String in ["TacticsPositionRating", "TacticsCardPlate", "TacticsName", "TacticsCondition", "TacticsMood"]:
 			var a := carte.find_child(autre + "%02d" % (slot + 1), true, false) as Control
 			if a != null: check(not a.get_global_rect().grow(-1).intersects((m as Control).get_global_rect()), "%s : brassard sur %s · %s / %s" % [taille, autre, m.get_global_rect(), a.get_global_rect()])
-	check(marques == {"C": str(xv[0].id), "V": str(xv[1].id)}, taille + " : C et V sur les bons maillots · " + str(marques))
+	check(marques == {"C": str(v.porteur), "V": str(v.vice)} and str(v.porteur) == str(v.capitaine), taille + " : C et V sur les bons maillots · " + str(marques))
+	await capture("composition-%s" % taille)
+
+## Terrain 2D du direct : « C » sur le porteur, « V » sur le vice, rien chez l'adversaire ni sans brassard.
+func terrain_direct() -> void:
+	var terrain: Control = load("res://ui/contextual/match_terrain_2d.gd").new()
+	root.add_child(terrain)
+	terrain.set_process(false)
+	terrain.visible = false
+	terrain.camp = 0
+	terrain.cibles = {"0:7": {"id": "a"}, "0:8": {"id": "b"}, "1:7": {"id": "a"}, "0:9": {"id": ""}}
+	terrain.regler_brassard({"lineup": [{"id": "x"}, {"id": "z"}], "pilotage": {"brassard": {"porteur": "a", "vice": "b"}}})
+	check(terrain.lettre_brassard("0:7") == "C" and terrain.lettre_brassard("0:8") == "V", "Direct : C et V sur nos joueurs")
+	check(terrain.lettre_brassard("1:7") == "" and terrain.lettre_brassard("0:9") == "", "Direct : rien chez l'adversaire ni sur les autres")
+	terrain.regler_brassard({"lineup": [{"id": "x"}, {"id": "z"}], "pilotage": {"brassard": {"porteur": "z", "vice": null}}})
+	terrain.cibles = {"0:1": {}}
+	check(terrain.lettre_brassard("0:1") == "C", "Direct : scène sans identifiants, repli sur le poste de la feuille")
+	terrain.regler_brassard({"lineup": [], "pilotage": {}})
+	check(terrain.lettre_brassard("0:1") == "", "Direct : carrière sans brassard, rien")
+	terrain.queue_free()
 
 func consignes(taille: String) -> void:
 	app._navigate("Préparation")
@@ -153,14 +287,20 @@ func run() -> void:
 				await attendre()
 				app._render()
 				await attendre()
-				await brassard(str(t.x))
+				await capitaines(str(t.x))
+				await composition(str(t.x))
 				await consignes(str(t.x))
 			await fenetre_match()
+			await terrain_direct()
 			# Carrière d'avant (projection absente) : écrans d'avant.
 			app.model.clubLife.erase("consignesCapitaine")
 			app._navigate("Composition")
 			await process_frame
 			check((noeud("LineupRoles") as Button).text == "Tireurs et lanceur" and app.root_content.find_children("TacticsBrassard*", "", true, false).is_empty(), "Sans la marque : en-tête et maillots d'avant")
+			app.management_ui.roster.immersive_tab = 7
+			app._navigate("Effectif")
+			await attendre()
+			check(noeud("RosterTab7") == null and noeud("CapitainesTable") == null and int(app.management_ui.roster.get("immersive_tab", 0)) == 0, "Sans la marque : pas d'onglet Capitaines")
 	app.bridge.stop()
 	print("CONSIGNES_CAPITAINE ", JSON.stringify({"failures": failures}))
 	quit(0 if failures.is_empty() else 1)

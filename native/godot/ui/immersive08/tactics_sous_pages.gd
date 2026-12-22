@@ -8,7 +8,6 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
-const Brassard = preload("res://ui/immersive08/consignes_brassard.gd")
 const Roles = preload("res://ui/immersive08/tactics_roles.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const Cover = preload("res://ui/lineup_cover.gd")
@@ -17,7 +16,7 @@ const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Candidats = preload("res://ui/immersive08/tactics_candidats.gd")
 const HAUTEUR_COURTE := 480.0
 const PAGES := ["roles", "espoir", "renforts", "rotation"]
-const TITRES := {"roles":"Capitaine, tireurs et lanceur", "espoir":"Appeler un espoir", "renforts":"Renforts d’urgence", "rotation":"Rotation première ligne"}
+const TITRES := {"roles":"Tireurs et lanceur", "espoir":"Appeler un espoir", "renforts":"Renforts d’urgence", "rotation":"Rotation première ligne"}
 
 ## Sous-page demandée et encore pertinente (sinon "").
 static func actuelle(app: Control) -> String:
@@ -93,11 +92,6 @@ static func _paragraphe(corps: Control, texte: String, couleur: Color = Charte.I
 ## Tireurs et lanceur : une liste déroulante par rôle (choix du staff par défaut) ; chaque choix part au moteur.
 static func _roles(app: Control, bloc: Control) -> void:
 	var corps := _corps(bloc)
-	# Capitaine et vice en tête (consignes_brassard.gd) ; absents des carrières d'avant.
-	var brassard := Brassard.lignes_brassard(app)
-	if brassard != null:
-		corps.add_child(brassard)
-		_charte(brassard)
 	var contenu := Roles.body(app.model, func(data: Dictionary): app._command("set_tactics", data))
 	contenu.name = "TacticsRoles"
 	corps.add_child(contenu)
