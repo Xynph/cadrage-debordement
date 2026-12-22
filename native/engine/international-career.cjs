@@ -279,13 +279,28 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   const future = windows(editions).filter(camp => camp.nation === nation && camp.from > date);
   if (annonce && annonce.nation === nation) {
    const camp = future.find(row => campKey(row) === campKey(annonce));
-   if (camp) return { ...camp, playerIds: annonce.playerIds };
+   if (camp) {
+    // Joueur sorti du jeu depuis l'annonce (retraite, départ du monde suivi) : remplacé tout de suite par le premier choix
+    // du staff, la liste garde sa taille. Blessés et suspendus restent : ils sont remplacés au premier jour (confirmList).
+    const squad = [...players, ...pool(nation, players)], connus = new Set(squad.map(player => player.id));
+    if (annonce.playerIds.every(id => connus.has(id))) return { ...camp, playerIds: annonce.playerIds };
+    const rest = callable(state, camp, date, squad, representedNations(state), annonce.playerIds);
+    return { ...camp, playerIds: annonce.playerIds.map(id => {
+     if (connus.has(id)) return id;
+     const next = rest.shift();
+     check(next, 'Groupe international incomplet.');
+     return next.id;
+    }) };
+   }
   }
   const camp = future[0];
   if (!camp || shift(camp.from, -ANNONCE_JOURS) > date || state.callups.some(row => row.nation === nation && isActive(row, date))) return null;
   const represented = representedNations(state);
+  // Liste donnée dix jours avant : choisie sur le niveau et la forme en club, pas sur la condition du jour de l'annonce
+  // (elle aura changé au premier jour ; un joueur fatigué ce jour-là n'est pas écarté).
+  const frais = player => Number.isFinite(player.condition) ? { ...player, condition: 100 } : player;
   return { ...camp, playerIds: callups.selectCallups({
-   players: [...players, ...pool(nation, players)], nation, date, size: campSize(camp.competitionId),
+   players: [...players, ...pool(nation, players)].map(frais), nation, date, size: campSize(camp.competitionId),
    unavailableIds: state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds),
    isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),
   }) };

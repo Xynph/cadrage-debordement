@@ -87,6 +87,33 @@ test('un blessé de la liste est remplacé au premier jour, à son poste, et le 
   assert.equal(courrier.forfaits, undefined);
 });
 
+test('un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes', () => {
+  const jeu = ouvrir();
+  jeu.jusqua('2027-01-24');
+  const avant = jeu.lire().annonce.playerIds, parti = jeu.players.find(p => avant.includes(p.id));
+  jeu.players.splice(jeu.players.indexOf(parti), 1);
+  jeu.jusqua('2027-01-25');
+  const apres = jeu.lire().annonce.playerIds;
+  assert.equal(apres.length, 30);
+  assert.equal(new Set(apres).size, 30);
+  assert.ok(!apres.includes(parti.id));
+  assert.deepEqual(apres.filter(id => avant.includes(id)), avant.filter(id => id !== parti.id), 'les autres gardent leur place');
+  assert.equal(jeu.inter.groupe().convoques.length, 30, 'trente lignes à l’écran');
+  jeu.jusqua(DEBUT);
+  assert.deepEqual(jeu.camp().playerIds, apres);
+});
+
+test('la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est', () => {
+  const lister = fatigue => {
+    const jeu = ouvrir({ effectif: 40 });
+    if (fatigue) jeu.players[5].condition = 30;
+    jeu.jusqua(ANNONCE);
+    return jeu.lire().annonce.playerIds;
+  };
+  assert.ok(lister(true).includes('club:5'), 'le cadre fatigué reste dans la liste');
+  assert.deepEqual([...lister(true)].sort(), [...lister(false)].sort(), 'même liste, fatigue du jour ou non');
+});
+
 test('une carrière sans l’annonce garde le comportement d’avant', () => {
   const jeu = ouvrir({ annonceListe: false });
   jeu.jusqua('2027-01-30');
