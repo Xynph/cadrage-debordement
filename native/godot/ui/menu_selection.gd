@@ -3,10 +3,10 @@ extends RefCounted
 ## sélection ; Carrière reste en bas, comme au club. Ces entrées remplacent les onglets de l'écran Sélections.
 const Sheet = preload("res://ui/national_sheet.gd")
 
-## [libellé, écran, icône] : l'écran est une route, une section de Sélections, « fiche »
-## (la sélection dirigée : XV, rencontres, classement) ou « team » (selections_equipe.gd).
+## [libellé, écran, icône] : l'écran est une route, une section de Sélections, ou « fiche »
+## (la sélection dirigée : XV, rencontres, classement).
 const ENTREES := [["Bureau", "fiche", "home"], ["Réception", "Réception", "mail"], ["Convocations", "callups", "people"], ["Feuille de match", "sheet", "tactic"],
-	["Mon équipe", "team", "flag"], ["Calendrier", "Calendrier", "calendar"], ["Compétitions", "editions", "trophy"],
+	["Calendrier", "Calendrier", "calendar"], ["Compétitions", "editions", "trophy"],
 	["Sélections libres", "offers", "globe"]]
 const ROUTES := ["Réception", "Calendrier"]
 
@@ -28,7 +28,7 @@ static func courant(app: Control) -> String:
 	var lue := str(app.management_ui.get("international", {}).get("navigation_id", ""))
 	if not lue.is_empty(): return "fiche" if lue == str(_iv().international_de(app.model).get("nation", "")) else ""
 	var section := str(app.management_ui.get("international_section", ""))
-	if section in ["editions", "offers", "team"] or (section == "sheet" and feuille(app)): return section
+	if section in ["editions", "offers"] or (section == "sheet" and feuille(app)): return section
 	return "callups"
 
 ## Entrée affichée : [libellé, écran, icône], ou vide.

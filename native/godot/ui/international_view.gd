@@ -251,7 +251,6 @@ static func build(app: Control) -> Control:
 		app.management_ui.international = lecture
 	var target := team_by_id(app.model, str(app.management_ui.get("international", {}).get("navigation_id", "")))
 	if not target.is_empty(): return _nation_details(app, target)
-	if nation_only(app.model) and str(app.management_ui.get("international_section", "")) == "team": return load("res://ui/selections_equipe.gd").page(app)
 	var page := G.v(10)
 	page.name = "InternationalSelections"
 	G.fill(page, true)

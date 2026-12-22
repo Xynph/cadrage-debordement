@@ -457,11 +457,11 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 			var p: Dictionary = joueurs[i]
 			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
 	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige) ; sans club, la feuille de
-	# match, ou « Mon équipe » hors rassemblement.
+	# match, ou le Bureau hors rassemblement.
 	var ouvrir := func(): Availability.open(app)
 	if _iv().nation_only(app.model):
 		var menu: Script = load("res://ui/menu_selection.gd")
-		ouvrir = func(): aller.call("sheet" if menu.feuille(app) else "team")
+		ouvrir = func(): aller.call("sheet" if menu.feuille(app) else "fiche")
 	var bouton := _plat(cadre, ouvrir, "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
 	# Le détail des convoqués vit dans la liste de droite (« Mes convoqués », groupée par sélection, format B).
