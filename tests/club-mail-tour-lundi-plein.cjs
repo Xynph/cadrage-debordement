@@ -25,8 +25,10 @@ test('Carrière Monde : lundi plein, le tour du championnat arrive quand même d
     }
     assert.ok(joue && jour(m.meta.calendarToday) === 0, 'dimanche après le premier match : ' + m.meta.calendarToday);
     const lundi = plus(m.meta.calendarToday, 1), mercredi = plus(lundi, 2);
-    // Trois suites prioritaires dues lundi : elles occupent les trois places du jour.
-    vm.run(`(()=>{const st=S.clubMail;for(let i=0;i<3;i++)st.suites.push({date:${JSON.stringify(lundi)},type:'gene',key:'test-lundi-plein-'+i,vars:{}});})()`);
+    // Trois suites prioritaires dues lundi : elles occupent les trois places du jour. Le récit d'une défaite marquante prend
+    // lui aussi une de ces places (plafond du jour) : on tient pour acquis qu'un récit vient d'être reçu dimanche (un au plus
+    // tous les six jours), pour que le lundi soit plein des seules suites quel que soit le résultat du match.
+    vm.run(`(()=>{const st=S.clubMail;(st.memo.lastType??={}).defaite_recit=${JSON.stringify(m.meta.calendarToday)};for(let i=0;i<3;i++)st.suites.push({date:${JSON.stringify(lundi)},type:'gene',key:'test-lundi-plein-'+i,vars:{}});})()`);
     for (let i = 0; i < 6 && m.meta.calendarToday <= mercredi; i++) {
       m = jeu.regler(m);
       if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
