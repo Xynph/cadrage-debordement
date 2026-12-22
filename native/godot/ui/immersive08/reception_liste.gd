@@ -120,7 +120,7 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 		for equipe: Dictionary in equipes:
 			var code := str(equipe.get("flagCode", ""))
 			if str(equipe.get("id", "")) == nation and not code.is_empty() and not code in codes: codes.append(code)
-	var x := Ligne.MARGE_X
+	var x := Ligne.GAUCHE
 	for index in mini(codes.size(), 4):
 		var texture := Identity.flag_texture(codes[index])
 		if texture == null: continue
@@ -157,7 +157,7 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 	var y2 := Ligne.MARGE_Y + haut1 + 4.0
 	var pris := Ligne.heure(row, str(membres[0].get("hour", "")), non_lus > 0, droite, y2, haut2)
 	if non_lus > 0: Ligne.texte(row, Rect2(droite - pris - 44, y2, 40, haut2), str(non_lus), C.font_px(Ligne.T_EXPEDITEUR), C.IVORY, 700, "InboxSelectionsUnread", HORIZONTAL_ALIGNMENT_RIGHT)
-	Ligne.texte(row, Rect2(Ligne.MARGE_X, y2, droite - pris - 60 - Ligne.MARGE_X, haut2), "Sélections · %d" % membres.size(), corps, C.IVORY if non_lus > 0 else C.Charte.IVOIRE_3, 700 if non_lus > 0 else 500, "InboxRowSubject")
+	Ligne.texte(row, Rect2(Ligne.GAUCHE, y2, droite - pris - 60 - Ligne.GAUCHE, haut2), "Sélections · %d" % membres.size(), corps, C.IVORY if non_lus > 0 else C.Charte.IVOIRE_3, 700 if non_lus > 0 else 500, "InboxRowSubject")
 
 ## Une ligne de la liste (reception_ligne.gd).
 static func _row(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:
