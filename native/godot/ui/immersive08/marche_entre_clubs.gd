@@ -239,7 +239,7 @@ static func _entete_page(app: Control, titre: Label, e: Dictionary) -> void:
 	var page := titre.get_parent() as Control
 	if page == null: return
 	var g := groupe(str(e.famille))
-	var x := Charte.TITRE_FICHE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 26.0
+	var x := Charte.TITRE_FICHE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 26.0
 	T.texte(page, x, 96, sous_titre(app), Charte.IVOIRE_2, 22, 420).name = "InterclubSousTitre"
 	var droite := LARGEUR
 	var ouvertes := T.affaires(app).filter(func(a: Variant) -> bool: return a is Dictionary and str(a.get("statut", "")) in ["a_traiter", "en_attente", "reserve"]).size()
@@ -606,7 +606,7 @@ static func _titre_section(app: Control, racine: Control, contenu: Control, y: f
 	var mot := Kit.titre(titre, 36, 34, str(SECTIONS[cle][0]), 24, 900)
 	mot.add_theme_color_override("font_color", couleur)
 	mot.name = "InterclubSectionMot"
-	var x := 36.0 + Charte.TITRE_GRAS.get_string_size(mot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(24))).x / C.density + 14.0
+	var x := 36.0 + Charte.TITRE_GRAS.get_string_size(mot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(24))).x / C.density + 14.0
 	T.chiffre(titre, x, 34, str(n), Charte.IVOIRE_2, 22, 120).name = "InterclubSectionNombre"
 	# Pré-contrat : la colonne d'argent est la prime à la signature (sans indemnité), pas l'indemnité des autres sections.
 	if cle == "libres": T.legende(titre, 962, 33, "Prime à la signature", 240, HORIZONTAL_ALIGNMENT_RIGHT).name = "InterclubSectionPrime"
@@ -632,7 +632,7 @@ static func _bande(app: Control, racine: Control, contenu: Control, y: float, cl
 		var nom := str(p.get("name", ""))
 		var somme := G.euros(int(_valeur_tri(p, "fee")))
 		var l_nom := Kit.largeur(nom, 19) + 12.0
-		var l_somme := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(22))).x / C.density + 8.0
+		var l_somme := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(22))).x / C.density + 8.0
 		# Place du (i) que `T.nom` pose après le nom : sans elle, il recouvrait le début du prix (10/12/2026).
 		var l_info := (maxf(14.0, C.px(18)) + 4.0) / C.density + 6.0
 		var largeur := 40.0 + l_nom + l_info + (l_somme if cle == "hors" else 0.0) + 20.0
@@ -812,7 +812,7 @@ static func _pied(app: Control, racine: Control, s: Dictionary) -> void:
 	T.pastille(pied, LIGNE_L - l_rallonge, 18, mot, couleur, forme, "InterclubRallonge", action)
 	_cible(pied, "InterclubRallonge")
 	var somme := G.euros(dispo)
-	var l_somme := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density
+	var l_somme := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density
 	T.chiffre(pied, LIGNE_L - l_rallonge - 24 - l_somme, 46, somme, Pieces.VERT if dispo > 0 else Pieces.ROUGE, 28, l_somme + 8).name = "InterclubIndemniteMax"
 	T.legende(pied, 0, 42, "Indemnité maximale", 280)
 	var l_barre := LIGNE_L - l_rallonge - 24 - l_somme - 24 - 290
@@ -997,7 +997,7 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 	else:
 		Pieces.pastille(fond, x, haut, "Pré-contrat fermé", "lock", "PreContractFerme", T.sans_mutations(str(pre.get("reason", ""))), Pieces.ORANGE, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
 	var nom_joueur := str(p.get("name", "—"))
-	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(78))).x / C.density + 16.0, zone.size.x - x0 - 80)
+	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(78))).x / C.density + 16.0, zone.size.x - x0 - 80)
 	T.nom(app, fond, Rect2(x0, haut + 44, largeur_nom, 96), nom_joueur, id, "PreContractNom", 78, Charte.IVOIRE, Charte.TITRE_FICHE)
 	# Poste, âge, Niveau et Potentiel (lettres du staff, jamais un chiffre du moteur).
 	var ligne := haut + 182.0
@@ -1052,7 +1052,7 @@ static func _entete_calendrier(app: Control, carte: Control, largeur: float, pre
 	D.place(icone, Rect2(28, 24, 28, 28))
 	var titre := T.chiffre(carte, 68, 49, "CALENDRIER DES TRANSFERTS", Charte.IVOIRE, 30, 0)
 	titre.name = "PreContractCalendrierTitre"
-	var x := 68.0 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density + 36.0
+	var x := 68.0 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density + 36.0
 	if ouvert or pre.has("arrivalLabel"):
 		x += T.pastille(carte, x, 22, "Sans indemnité", Pieces.VERT, "shield", "PreContractSansIndemnite") + 10
 		if not est_signe: x += T.pastille(carte, x, 22, "Prime à la signature", Pieces.ORANGE, "money", "PreContractPrimeMot") + 10

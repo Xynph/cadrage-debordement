@@ -43,7 +43,7 @@ func _table(group: String) -> void:
 		tri.alignment = HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_CENTER if col.align == 1 else HORIZONTAL_ALIGNMENT_LEFT
 		tri.clip_text = true
 		tri.add_theme_font_override("font", Charte.TITRE_GRAS)
-		tri.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+		tri.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: tri.add_theme_color_override(etat, Charte.IVOIRE if actif else Charte.IVOIRE_2)
 		tri.add_theme_color_override("font_hover_color", Charte.IVOIRE)
 		tri.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0))

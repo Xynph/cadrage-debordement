@@ -336,7 +336,7 @@ static func caler_rond(fond: Control, lettres: Array, parts: Array) -> float:
 static func poser_palier(parent: Control, x: float, centre_y: float, pal: Dictionary, taille: int, largeur_max: float, nom: String = "") -> float:
 	var texte := str(pal.texte)
 	var police: Font = C.font(700)
-	var lt := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille + 3))).x / C.density + 32
+	var lt := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille + 3))).x / C.density + 32
 	lt = minf(lt, largeur_max)
 	var h := taille * 1.9
 	var fond := D.rect(parent, Rect2(x, centre_y - h / 2.0, lt, h), Charte.PANNEAU_2, int(h / 2.0), Color(Charte.CREME, .35))

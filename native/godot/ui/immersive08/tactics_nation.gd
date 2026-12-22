@@ -193,7 +193,7 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var inter := international(app)
 	var titre := Kit.titre_page(page, 0, 40, "Feuille de match", 38, 700)
 	titre.name = "CompositionTitle"
-	var largeur := Charte.TITRE_FICHE.get_string_size("FEUILLE DE MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density
+	var largeur := Charte.TITRE_FICHE.get_string_size("FEUILLE DE MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density
 	titre.size.x = (largeur + 4) * C.density
 	var droite := 2248.0
 	var vue: Script = load("res://ui/international_view.gd")
@@ -225,7 +225,7 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
 	for section: Array in SECTIONS:
 		var texte := str(section[1])
-		var large := C.DISPLAY.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var large := C.DISPLAY.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		var cle := str(section[0])
 		Canvas.pilule(page, Rect2(x, 132, large, 44), texte, "NationalSection_" + cle, cle == "sheet", func():
 			app.management_ui.international_section = cle
@@ -262,7 +262,7 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		bouton.disabled = app.waiting
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		bouton.add_theme_stylebox_override("normal", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
 		bouton.add_theme_stylebox_override("pressed", C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
 		bouton.add_theme_stylebox_override("hover", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))

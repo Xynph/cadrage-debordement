@@ -340,7 +340,7 @@ static func _puce(parent: Control, x: float, y: float, cle: String, id: String) 
 	return largeur
 
 static func largeur_puce(cle: String) -> float:
-	return C.font(700).get_string_size(libelle_qualite(cle), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 58
+	return C.font(700).get_string_size(libelle_qualite(cle), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 58
 
 ## Lignes « Avants » / « Arrières » (une seule « Qualités » si identiques), puces à la suite, retour à la ligne quand
 ## la place manque ; « Aucune qualité travaillée » si rien n'est travaillé (récupération).

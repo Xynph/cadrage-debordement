@@ -469,7 +469,7 @@ static func chiffre(parent: Node, x: float, base: float, valeur: String, couleur
 ## Chiffre barré (ancienne valeur) : le montant en gris et un trait à sa mesure. Renvoie la largeur posée.
 static func chiffre_barre(parent: Control, x: float, base: float, valeur: String, taille: int = 28) -> Label:
 	var etiquette := chiffre(parent, x, base, valeur, Charte.IVOIRE_3, taille, 260)
-	var largeur := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	var largeur := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 	etiquette.set_meta("largeur", largeur)
 	D.line(parent, Vector2(x, base - taille * .34), Vector2(x + largeur, base - taille * .34), Charte.IVOIRE_3, 2)
 	return etiquette
@@ -789,7 +789,7 @@ static func bandeau_joueur(app: Control, cadre: Control, zone: Rect2, id: String
 	fond.name = "Transfert_commun_joueur"
 	visage(app, fond, Rect2(16, 16, 92, 92), id, base)
 	var nom_joueur := Kit.casse(str(base.get("nom", base.get("name", "—"))))
-	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(32))).x / C.density + 12.0, 380.0)
+	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(32))).x / C.density + 12.0, 380.0)
 	nom(app, fond, Rect2(124, 12, largeur_nom, 50), nom_joueur, id, "Transfert_commun_nom", 32, Charte.IVOIRE, Charte.TITRE_FICHE)
 	texte(fond, 126, 92, str(base.get("poste", base.get("pos", "—"))).to_upper(), Charte.IVOIRE_2, 18, 360, HORIZONTAL_ALIGNMENT_LEFT, 600)
 	var droite := zone.size.x
@@ -872,7 +872,7 @@ static func fil(app: Control, cadre: Control, zone: Rect2, a: Dictionary, nom_cl
 		somme.name = "Transfert_commun_fil_montant_%d" % i
 		var delta := str(e.get("delta", ""))
 		if delta == "up" or delta == "down":
-			var fleche := D.text(fond, 64 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(montant(e), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(32))).x / C.density + 14, y + 60, "▲" if delta == "up" else "▼", 22, Charte.GAIN if delta == "up" else Charte.PERTE, 800, 40)
+			var fleche := D.text(fond, 64 + Charte.TITRE_EXTRA_ITALIQUE.get_string_size(montant(e), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(32))).x / C.density + 14, y + 60, "▲" if delta == "up" else "▼", 22, Charte.GAIN if delta == "up" else Charte.PERTE, 800, 40)
 			fleche.name = "Transfert_commun_fil_delta_%d" % i
 		var mot := ""
 		var teinte: Color = Charte.IVOIRE_2

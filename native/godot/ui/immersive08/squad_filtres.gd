@@ -80,7 +80,8 @@ func _filtres() -> void:
 	recherche.clear_button_enabled = true
 	recherche.accessibility_name = "Rechercher un joueur par nom ou poste"
 	recherche.add_theme_font_override("font", C.BODY)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
+	recherche.add_theme_constant_override("minimum_character_width", 1)  # la place est comptée par la rangée, jamais agrandie par le corps du texte
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_2)
 	var champ := _plat(Charte.PANNEAU_2, Charte.FILET, 1, Charte.RAYON_PILULE)
@@ -156,7 +157,7 @@ func _filtres() -> void:
 	poste.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	poste.tooltip_text = "Filtrer par poste"
 	poste.add_theme_font_override("font", C.BODY)
-	poste.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	poste.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 	for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		poste.add_theme_color_override(nom, Charte.IVOIRE)
 	poste.add_theme_stylebox_override("normal", _champ(Charte.PANNEAU_2, Charte.FILET))

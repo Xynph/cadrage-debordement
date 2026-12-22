@@ -617,7 +617,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		etiquette.add_theme_constant_override("icon_max_width", C.px(16))
 		etiquette.add_theme_font_override("font", C.BOLD)
 		# Le nom entier d'abord : la police rétrécit (jusqu'à 12, soit 11 px affichés en 720p) plutôt que de couper « Championnat des Hémisphères ».
-		var corps_nom := maxi(12, C.px(20))
+		var corps_nom := maxi(C.plancher, C.px(20))
 		var place_nom := float(gauche) - float(C.px(16)) - float(C.px(14))
 		while corps_nom > 12 and C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: corps_nom -= 1
 		etiquette.add_theme_font_size_override("font_size", corps_nom)

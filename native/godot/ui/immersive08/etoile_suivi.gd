@@ -60,7 +60,7 @@ static func poser(app, parent: Control, id: String, nom: String, categorie: Stri
 	etoile.flat = true
 	etoile.text = "★" if oui else "☆"
 	etoile.add_theme_font_override("font", Charte.TITRE_GRAS)
-	etoile.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	etoile.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
 		etoile.add_theme_color_override(etat, Charte.IVOIRE if oui else Charte.IVOIRE_3)
 	etoile.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0))

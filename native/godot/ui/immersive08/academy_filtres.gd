@@ -11,7 +11,7 @@ func _filters(group: String) -> void:
 	recherche.clear_button_enabled = true
 	recherche.accessibility_name = "Chercher un jeune par nom ou poste"
 	recherche.add_theme_font_override("font", Charte.TEXTE)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
 	recherche.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 10))
@@ -44,7 +44,7 @@ func _filters(group: String) -> void:
 		bouton.toggle_mode = true
 		bouton.set_pressed_no_signal(choisie)
 		bouton.add_theme_font_override("font", Charte.TEXTE)
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, Charte.IVOIRE if choisie else Charte.IVOIRE_2)
 		var fond := C.box(Charte.PANNEAU_3 if choisie else Charte.PANNEAU, Charte.IVOIRE if choisie else Charte.IVOIRE_3, Charte.RAYON_PILULE, 8)
 		fond.set_border_width_all(1)
@@ -88,7 +88,7 @@ func _filters(group: String) -> void:
 		bouton_g.toggle_mode = true
 		bouton_g.set_pressed_no_signal(choisi)
 		bouton_g.add_theme_font_override("font", Charte.TEXTE)
-		bouton_g.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+		bouton_g.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton_g.add_theme_color_override(etat, Charte.IVOIRE if choisi else Charte.IVOIRE_2)
 		var fond_g := C.box(Charte.PANNEAU_3 if choisi else Charte.PANNEAU, Charte.IVOIRE if choisi else Charte.IVOIRE_3, Charte.RAYON_PILULE, 8)
 		fond_g.set_border_width_all(1)

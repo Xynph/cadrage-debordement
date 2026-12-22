@@ -42,6 +42,11 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 	var marge := 4.0 if C.dense() else 8.0
 	var x := 8.0
 	var y := marge
+	# Une seule rangée lisible : au besoin les pastilles des services perdent leur icône (la couleur et le mot restent), puis
+	# leurs marges se resserrent. Seule une boîte de réception tout à fait pleine à une très petite fenêtre passe à la ligne.
+	var niveau := _niveau_compact(filters)
+	var marge_texte: float = [34.0, 30.0, 26.0][niveau]
+	var ecart: float = [8.0, 6.0, 4.0][niveau]
 	for filter: Array in filters:
 		var chosen: bool = filter[7]
 		var folder: int = filter[2]
@@ -68,9 +73,9 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 		action.tooltip_text = filter[8]
 		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			action.add_theme_color_override(key, C.Charte.PANNEAU if chosen else tone)
-		var largeur := C.BOLD.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density + 34.0
+		var largeur: float = C.BOLD.get_string_size(action.text, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density + marge_texte
 		var icone: String = filter[6]
-		if not icone.is_empty():
+		if not icone.is_empty() and niveau == 0:
 			action.icon = C.icon_texture(icone, C.Charte.PANNEAU if chosen else tone)
 			action.expand_icon = true
 			action.add_theme_constant_override("icon_max_width", C.px(20))
@@ -80,11 +85,25 @@ static func _list_filters(page: Control, app: Control, state: Dictionary, active
 			y += hauteur + 8.0
 		page.add_child(action)
 		_poser_bouton(action, Rect2(x, y, largeur, hauteur))
-		x += largeur + 8.0
+		x += largeur + ecart
 	var total := y + hauteur + marge
 	# Bandeau des filtres (demande de Léo du 21/11/2026) : la rangée dans un panneau teinté détouré.
 	Bandeau.poser(page, Rect2(0, 0, Canvas.PAGE.x, total))
 	return total
+
+## Largeur (unités de la page) de la rangée de pastilles au niveau de compacité donné.
+static func largeur_rangee(filters: Array, niveau: int) -> float:
+	var total := 0.0
+	for filter: Array in filters:
+		total += C.BOLD.get_string_size(str(filter[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density + [34.0, 30.0, 26.0][niveau] + [8.0, 6.0, 4.0][niveau]
+		if niveau == 0 and not str(filter[6]).is_empty(): total += 30.0
+	return total
+
+## Premier niveau de compacité (0 icônes et marges larges, 1 sans icône, 2 marges serrées) qui tient sur une seule rangée.
+static func _niveau_compact(filters: Array) -> int:
+	for niveau in 3:
+		if largeur_rangee(filters, niveau) <= Canvas.PAGE.x - 16.0: return niveau
+	return 2
 
 static func _list(card: Panel, app: Control, state: Dictionary, messages: Array, entries: Array, height: float) -> void:
 	var scroll := ScrollContainer.new()
@@ -132,7 +151,7 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 			var toggle := C.button(("▾ " if opened else "▸ ") + "%s · %d courriers" % [title,linked.size()], func():
 				state.expanded_threads[key] = not opened
 				Canvas._redraw(app, group_id), false, app.accent)
-			toggle.add_theme_font_size_override("font_size", maxi(12, C.px(17)))
+			toggle.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(17)))
 			toggle.custom_minimum_size.y = C.px(38)
 			toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			toggle.clip_text = true
@@ -176,7 +195,7 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 	# Le chevron est le texte du bouton (comme les autres fils dépliables) : ▸ replié, ▾ déplié.
 	row.text = "▾" if ouverte else "▸"
 	row.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	row.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	row.custom_minimum_size = Vector2(width, height) * C.density
 	row.accessibility_name = "Sélections · %d courriers" % membres.size()
 	rows.add_child(row)
@@ -201,7 +220,7 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 		var urgent: bool = a_faire.any(func(item: Dictionary): return Reading.status(item, app.model).urgent)
 		var legende := ("! À FAIRE %d" if urgent else "À FAIRE %d") % a_faire.size() + ("" if echeance.is_empty() else " · " + echeance.to_upper())
 		var ton: Color = Messages.ROUGE_BANDE if urgent else C.GOLD
-		var largeur := minf(width - 330, C.font(700).get_string_size(legende, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(15))).x / C.density + 22)
+		var largeur := minf(width - 330, C.font(700).get_string_size(legende, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(15))).x / C.density + 22)
 		var repere := D.rect(row, Rect2(232, 8, largeur, 24), C.Charte.VOILE_DORE if ton == C.GOLD else Color(ton, .16), 6)
 		repere.name = "InboxSelectionsTodo"
 		D.text(repere, 10, 18, legende, 15, ton, 700, largeur - 14)

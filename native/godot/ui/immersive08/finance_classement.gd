@@ -464,7 +464,7 @@ static func _liste(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		var nom_x := x_nom - 12.0
 		var nom_max := x_sante - 12.0 - nom_x - 8.0
 		var nom := G.club_name(club)
-		var large_nom := minf(nom_max, C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(21))).x / C.density + 12.0)
+		var large_nom := minf(nom_max, C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(21))).x / C.density + 12.0)
 		var lien := _nom(app, ligne, Rect2(nom_x - 4, milieu - 16, large_nom, 32), id, nom, "FinanceClubName%d" % i, liaison)
 		if mien and nom_max - large_nom >= 68.0:
 			var pastille := _pastille(ligne, Rect2(nom_x + large_nom, milieu - 14, 62, 28), "NOUS", Charte.DORE, 16)

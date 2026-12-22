@@ -145,7 +145,7 @@ static func _onglets(app: Control, page: Control) -> void:
 	var x := 0.0
 	for onglet: Array in onglets:
 		var index: int = onglet[0]
-		var largeur := C.DISPLAY.get_string_size(str(onglet[1]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var largeur := C.DISPLAY.get_string_size(str(onglet[1]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		_onglet(app, page, Rect2(x, 132, largeur, 44), str(onglet[1]), index)
 		x += largeur + 6
 	var fin_alertes := Onglets.alertes(app, page, x + 24, 137)
@@ -174,7 +174,7 @@ static func pilule(page: Control, zone: Rect2, texte: String, nom: String, chois
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", C.DISPLAY)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		bouton.add_theme_color_override(etat, Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	# Onglet de la charte §7.1 : pilule ; actif = aplat crème, texte `PANNEAU` ; survol `PANNEAU_2`.

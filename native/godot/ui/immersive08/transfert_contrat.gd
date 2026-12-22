@@ -688,7 +688,7 @@ static func _budget(app: Control, cadre: Control, parent: Control, zone: Rect2, 
 		var reste := int(budget.get("disponible", 0))
 		var dispo := T.chiffre(bloc, 16, 66, G.euros(reste), Pieces.TURQUOISE if reste > 0 else Pieces.ROUGE, 30, L)
 		dispo.name = "Transfert_commun_budget_disponible"
-		var l := minf(L, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(dispo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density)
+		var l := minf(L, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(dispo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density)
 		T.texte(bloc, 16 + l + 8, 64, "/ " + G.euros(total), K.texte_3, 16, L - l - 8, HORIZONTAL_ALIGNMENT_LEFT, 600).name = "Transfert_commun_budget_enveloppe"
 		var barre := D.rect(bloc, Rect2(16, 76, L, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		barre.name = "Transfert_commun_budget_barre"

@@ -358,7 +358,7 @@ static func _entetes(app: Control, etat: Dictionary, colonnes: Array) -> PanelCo
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
 		for etat_c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat_c, Charte.IVOIRE if actif else Charte.IVOIRE_3)
 		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		b.accessibility_name = "Trier par " + str(col.t).to_lower()
@@ -1208,7 +1208,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	toile.draw.connect(func():
 		var zone := toile.size.x - gauche
 		var police: Font = C.BOLD
-		var taille := maxi(12, C.px(19))
+		var taille := maxi(C.plancher, C.px(19))
 		var y_axe := haut_axe - C.px(8)
 		toile.draw_line(Vector2(gauche, y_axe), Vector2(toile.size.x, y_axe), Charte.IVOIRE_3, maxf(1, C.px(2)))
 		for i in lignes.size() - 1:

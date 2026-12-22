@@ -189,7 +189,7 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 	bouton.set_meta("centre", true)
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
-	var corps_texte := maxi(12, C.px(19))
+	var corps_texte := maxi(C.plancher, C.px(19))
 	bouton.add_theme_font_size_override("font_size", corps_texte)
 	# Loupe et mot centrés ensemble : l'icône colle à la marge gauche, les marges prennent donc tout le vide.
 	var icone_px := C.px(20)

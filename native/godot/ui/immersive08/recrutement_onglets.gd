@@ -81,7 +81,7 @@ static func _onglet(page: Control, x: float, y: float, id: String, libelle: Stri
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
 	bouton.icon = null
 	for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:

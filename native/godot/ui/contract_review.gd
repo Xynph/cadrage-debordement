@@ -66,7 +66,10 @@ static func _nom_tenant(label: Label, complet: String) -> void:
 	var police: Font = label.get_theme_font("font")
 	var morceaux := complet.strip_edges().split(" ", false)
 	var court := (morceaux[0].left(1) + ". " + " ".join(morceaux.slice(1))) if morceaux.size() > 1 else complet
-	var choix := [[complet, 16], [court, 16], [court, 14], [court, 12]]
+	# Dernier cran : 12 px RÉELS (13 dès que le gabarit de la coque est réduit, 0,977 à 1280 × 720), jamais moins.
+	var echelle := absf(label.get_global_transform_with_canvas().get_scale().y)
+	var plancher := maxi(12, ceili(12.0 / (echelle if echelle > 0.1 else 1.0) - .001))
+	var choix := [[complet, 16], [court, 16], [court, maxi(14, plancher)], [court, plancher]]
 	var retenu: Array = choix[3]
 	for forme: Array in choix:
 		if police.get_string_size(forme[0], HORIZONTAL_ALIGNMENT_LEFT, -1, forme[1]).x <= largeur - 3.0:

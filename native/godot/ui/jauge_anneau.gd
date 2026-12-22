@@ -45,11 +45,11 @@ func _draw() -> void:
 	var texte := _chiffre(valeur)
 	var largeur := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 	draw_string(police, centre + Vector2(-largeur * .5, corps * .34), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Charte.IVOIRE)
-	var petit := maxi(12, C.px(17))
+	var petit := maxi(C.plancher, C.px(17))
 	var sur := "/ " + _chiffre(maximum)
 	var l_sur := C.DISPLAY.get_string_size(sur, HORIZONTAL_ALIGNMENT_LEFT, -1, petit).x
 	draw_string(C.DISPLAY, centre + Vector2(-l_sur * .5, corps * .34 + petit + 1.0), sur, HORIZONTAL_ALIGNMENT_LEFT, -1, petit, Charte.IVOIRE_3)
-	var corps_legende := maxi(12, C.px(20))
+	var corps_legende := maxi(C.plancher, C.px(20))
 	var mot := legende.to_upper()
 	var base := Vector2(0, d + 8.0 + corps_legende)
 	if icone.is_empty():

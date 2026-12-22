@@ -72,7 +72,7 @@ static func rendre_cliquable(cadre: Control, taille: Vector2, action: Callable, 
 ## Largeur (unités) d'une pastille portant ce mot.
 ## `taille` : corps du mot en unités (18 par défaut ; plus grand pour garder 13 px réels en 1280).
 static func largeur_pastille(texte: String, icone: String = "", taille: int = 18) -> float:
-	return C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density + 32.0 + (26.0 if not icone.is_empty() else 0.0)
+	return C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 32.0 + (26.0 if not icone.is_empty() else 0.0)
 
 ## Pastille d'état : pilule, icône (forme) puis un mot. Renvoie sa largeur.
 static func pastille(parent: Node, x: float, y: float, texte: String, icone: String = "", id: String = "", bulle: String = "", couleur: Color = Charte.IVOIRE, fond: Color = Charte.PANNEAU_3, action: Callable = Callable(), taille: int = 18) -> float:
@@ -118,4 +118,4 @@ static func info(parent: Node, x: float, y: float, bulle: String, id: String = "
 
 ## Largeur (unités) d'un texte en police titre (pour poser un « i » juste après un titre de panneau).
 static func largeur_titre(texte: String, taille: int) -> float:
-	return Charte.TITRE_GRAS_ITALIQUE.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return Charte.TITRE_GRAS_ITALIQUE.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density

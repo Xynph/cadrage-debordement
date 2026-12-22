@@ -115,7 +115,7 @@ static func _italique(label: Label, gras := true) -> Label:
 ## Largeur d'un texte en unités du gabarit, mesurée avec la police et la taille réellement affichées.
 static func _largeur(texte: String, taille: float, corps := true, graisse := 600) -> float:
 	var police: Font = C.BODY if corps else C.font(graisse)
-	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Parallélogramme incliné de 10° (marqueur de sélection et d'état actif).
 static func _marqueur(parent: Control, zone: Rect2, couleur: Color = Charte.IVOIRE) -> Polygon2D:
@@ -139,7 +139,7 @@ func _lien(parent: Control, zone: Rect2, texte: String, action: Callable, id: St
 	bouton.clip_text = true
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", C.BODY)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		bouton.add_theme_color_override(nom, couleur)
 	var marge := C.px(10)

@@ -49,7 +49,7 @@ static func ouvrir(page: Control, nom: String, titre: String, icone: String, lar
 	croix.text = "✕"
 	croix.flat = true
 	croix.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	croix.add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+	croix.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 	croix.add_theme_color_override("font_color", Charte.IVOIRE_2)
 	croix.accessibility_name = "Fermer"
 	croix.pressed.connect(refermer)

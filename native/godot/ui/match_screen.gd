@@ -316,7 +316,7 @@ func update_frame(value:Dictionary) -> void:
 		var kickoff_today := CareerProgression.kickoff_allowed(value.meta)
 		var feuille_incomplete := kickoff_today and FeuilleMatch.incomplete(value.meta)
 		play.disabled=next.is_empty() or press_due or not kickoff_today or feuille_incomplete
-		play.tooltip_text = FeuilleMatch.infobulle(value.meta) if feuille_incomplete else "Courrier" if press_due else "Le coup d’envoi s’ouvre le jour de la rencontre." if not kickoff_today else ""
+		play.tooltip_text = FeuilleMatch.infobulle(value.meta) if feuille_incomplete else "Courrier" if press_due else ""
 		var season_done:bool=value.meta.get("canAdvanceSeason",false) or (value.meta.get("mode") not in ["france30","common"] and value.meta.get("phase")=="ended")
 		finish.disabled=not next.is_empty() or season_done
 		if next.is_empty():

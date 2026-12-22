@@ -98,7 +98,7 @@ static func barre_niveau_potentiel(niveau: Dictionary, potentiel: Dictionary, ni
 	var barre := BarreFourchette.new()
 	barre.name = "YouthLevelRange"
 	barre.epaisseur = maxi(6, C.px(12))
-	barre.police = maxi(12, C.px(15))
+	barre.police = maxi(C.plancher, C.px(15))
 	barre.custom_minimum_size = Vector2(0, barre.epaisseur + barre.police + 10)
 	var n_val: Variant = niveau.get("min")
 	barre.niveau = float(n_val) if n_val != null else -1.0

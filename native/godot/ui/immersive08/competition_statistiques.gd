@@ -287,7 +287,7 @@ static func _pilule(parent: Node, zone: Rect2, texte: String, allumee: bool, tei
 		b.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, Charte.NOIR_PANNEAU if allumee else teinte)
 	b.add_theme_font_override("font", C.BOLD)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	b.clip_text = true
 	parent.add_child(b)
 	D.place(b, zone)
@@ -448,7 +448,7 @@ static func _menu_colonne(page, bouton: Button, index: int, etat: Dictionary) ->
 	menu.add_theme_font_override("font", C.BOLD)
 	menu.add_theme_font_size_override("font_size", maxi(13, C.px(22)))
 	menu.add_theme_font_override("font_separator", C.BOLD)
-	menu.add_theme_font_size_override("font_separator_size", maxi(12, C.px(16)))
+	menu.add_theme_font_size_override("font_separator_size", maxi(C.plancher, C.px(16)))
 	menu.add_theme_color_override("font_color", Charte.IVOIRE)
 	menu.add_theme_color_override("font_hover_color", Charte.OR)
 	menu.add_theme_color_override("font_separator_color", Charte.IVOIRE_3)

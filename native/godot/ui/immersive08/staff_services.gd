@@ -194,7 +194,7 @@ static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 	if responsabilites is Dictionary and responsabilites.get("available", false) == true: vues.push_front(["responsabilites", "Responsabilités"])
 	for item: Array in vues:
 		var choisi: bool = str(item[0]) == vue_active
-		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		x -= largeur + 8
 		var b := Button.new()
 		b.name = "StaffVue_" + str(item[0])
@@ -202,7 +202,7 @@ static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 		b.toggle_mode = true
 		b.button_pressed = choisi
 		b.add_theme_font_override("font", C.DISPLAY)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 		D.tab_state(b, Vector2(largeur, 42), choisi, "")
 		b.icon = null
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

@@ -309,9 +309,9 @@ class Courbe extends Control:
 		for g: float in [5.0, 6.0, 7.0, 8.0]:
 			var y := marge.y + h * (1.0 - (g - 4.5) / 4.0)
 			draw_line(Vector2(marge.x, y), Vector2(marge.x + l, y), Charte.FILET, 1.0)
-			draw_string(C.BOLD, Vector2(0, y + C.px(6)), str(int(g)), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(16)), Charte.IVOIRE_3)
+			draw_string(C.BOLD, Vector2(0, y + C.px(6)), str(int(g)), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16)), Charte.IVOIRE_3)
 		if notes.is_empty():
-			draw_string(C.BOLD, Vector2(marge.x, size.y * .5), "—", HORIZONTAL_ALIGNMENT_CENTER, l, maxi(12, C.px(30)), Charte.IVOIRE_3)
+			draw_string(C.BOLD, Vector2(marge.x, size.y * .5), "—", HORIZONTAL_ALIGNMENT_CENTER, l, maxi(C.plancher, C.px(30)), Charte.IVOIRE_3)
 			return
 		var points := PackedVector2Array()
 		var depart := 5 - notes.size()
@@ -323,7 +323,7 @@ class Courbe extends Control:
 			var teinte: Color = Tableau.Teintes.note(float(notes[i]))
 			draw_circle(points[i], maxf(4.0, C.px(9)), teinte)
 			var t := ("%.1f" % float(notes[i])).replace(".", ",")
-			var corps := maxi(12, C.px(20))
+			var corps := maxi(C.plancher, C.px(20))
 			var lt := C.BOLD.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 			draw_string(C.BOLD, points[i] + Vector2(-lt * .5, -C.px(16)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, teinte)
 

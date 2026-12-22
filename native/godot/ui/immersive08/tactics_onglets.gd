@@ -56,7 +56,7 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 	var nom: String = NOMS[onglet]
 	var titre := Kit.titre_page(page, 0, 40, nom, 38, 700)
 	titre.name = "TacticsTabTitle"
-	var x := Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 24
+	var x := Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 24
 	titre.size.x = (x - 20) * C.density
 	var y := Entete.LIGNE_1 + 4
 	match onglet:
@@ -129,7 +129,7 @@ static func _titre_bloc(page: Control, x: float, y: float, texte: String, couleu
 	var t := Kit.titre(page, x + 16, y + 30, texte, 28, largeur)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.name = "TacticsBloc_" + texte.validate_node_name()
-	return x + 16 + Charte.TITRE_FICHE.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density + 18
+	return x + 16 + Charte.TITRE_FICHE.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density + 18
 
 ## Fond d'une carte : panneau presque opaque, comme les plaques posées sur la pelouse.
 static func _fond() -> Color:

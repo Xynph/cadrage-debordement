@@ -52,7 +52,7 @@ func mot_tendance() -> String:
 	return "forte hausse" if hausse else "forte baisse"
 
 func _draw() -> void:
-	var corps := maxi(12, C.px(20))
+	var corps := maxi(C.plancher, C.px(20))
 	var base := float(corps)
 	draw_string(C.BOLD, Vector2(0, base), legende.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, size.x * .45, corps, Charte.IVOIRE_2)
 	var gros := maxi(13, C.px(23))

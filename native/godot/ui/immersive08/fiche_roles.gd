@@ -266,7 +266,7 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		# Niveau au rôle en lettre (même échelle que le Niveau, jamais de chiffre) puis familiarité au poste du rôle.
 		var lettre := Notation.lettre_role(m, player, str(r[0]), int(item.numero), notre)
 		Familiarite.poser_note(card, 500, y + 22, lettre, 21, 44, "PlayerRoleNote_" + str(r[0])).tooltip_text = "%s · %s" % [r[2], Notation.texte_note(lettre)]
-		var fin := 556.0 + Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
+		var fin := 548.0 + Familiarite.poser(card, 548, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
 		# Ligne surlignée jusqu'au bout du mot de familiarité (« Naturel » au plancher de 12 px), avant la colonne des qualités.
 		if fin + 10.0 > 656.0: D.place(b, Rect2(16, y, minf(fin + 10.0, COL_X - 6.0) - 16.0, 28))
 		y += 29
@@ -350,7 +350,7 @@ static func apprendre(card: Control, app: Control, player: Dictionary, fin: floa
 	arret.tooltip_text = "Arrêter d'apprendre ce poste"
 	arret.accessibility_name = "Arrêter d'apprendre le poste " + Liste.nom_poste(cible)
 	arret.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	arret.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	arret.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 	arret.add_theme_color_override("font_color", Charte.IVOIRE_2)
 	arret.pressed.connect(func(): app._command("set_position_learning", {"playerId": str(player.get("id", "")), "numero": null}))
 	card.add_child(arret)
@@ -546,7 +546,7 @@ static func _encadre_en_cours(fond: Control, page: Control, app: Control, player
 	arret.text = "✕ Arrêter"
 	arret.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	arret.add_theme_font_override("font", C.font(700))
-	arret.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	arret.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: arret.add_theme_color_override(s, Charte.PERTE if s != "font_hover_color" else Charte.CREME)
 	for s in ["normal", "pressed", "focus"]: arret.add_theme_stylebox_override(s, _boite(Color.TRANSPARENT, Charte.PERTE, 2, Charte.RAYON_PILULE))
 	arret.add_theme_stylebox_override("hover", _boite(Color(Charte.PERTE, .55), Charte.PERTE, 2, Charte.RAYON_PILULE))
@@ -572,7 +572,7 @@ static func _encadre_en_cours(fond: Control, page: Control, app: Control, player
 		puce.tooltip_text = "%s · %s" % [r[2], POSTE[r[1]]]
 		puce.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		puce.add_theme_font_override("font", C.font(700))
-		puce.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+		puce.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 		for s in ["normal", "pressed", "focus"]: puce.add_theme_stylebox_override(s, _boite(Color.TRANSPARENT, Color(Charte.CREME, .3), 2, Charte.RAYON_PILULE))
 		puce.add_theme_stylebox_override("hover", _boite(Color(Charte.CREME, .18), Charte.CREME, 2, Charte.RAYON_PILULE))
 		puce.pressed.connect(func():

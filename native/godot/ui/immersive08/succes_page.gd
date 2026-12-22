@@ -292,7 +292,7 @@ func _onglets() -> void:
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		var h := C.reach(44.0)
 		D.tab_state(b, Vector2(largeur, h), choisi, "")
 		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 18)

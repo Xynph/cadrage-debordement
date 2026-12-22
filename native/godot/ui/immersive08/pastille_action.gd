@@ -16,7 +16,7 @@ static func largeur(texte: String, icone: bool) -> float:
 
 ## Largeur affichée (px) de l'icône en mode compact : 18 unités, jamais sous 12 px ; croix seule : au plus la moitié de la largeur de la pastille.
 static func _icone_px(texte: String, larg: float, h: float) -> int:
-	var px := maxi(12, C.px(18))
+	var px := maxi(C.plancher, C.px(18))
 	if texte.is_empty(): px = mini(px, int(minf(larg * C.density - 6.0, h * C.density - 6.0)))
 	return maxi(10, px)
 

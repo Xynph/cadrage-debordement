@@ -136,7 +136,7 @@ static func _tuile(ctx: Dictionary, zone: Rect2, t: Array) -> void:
 	var v := chiffre(tuile, 16, 72, t[2], 48, t[4], 220)
 	v.name = "CentreTuileValeur"
 	if not str(t[3]).is_empty():
-		var l := C.font(800).get_string_size(str(t[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(48))).x / C.density
+		var l := C.font(800).get_string_size(str(t[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(48))).x / C.density
 		D.text(tuile, 16 + l + 12, 68, t[3], 18, Charte.IVOIRE_2, 500, zone.size.x - l - 40, HORIZONTAL_ALIGNMENT_LEFT, true).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tuile.pressed.connect(t[6])
 
@@ -161,7 +161,7 @@ static func _onglets(ctx: Dictionary) -> void:
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BODY)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 		b.accessibility_name = "Onglet " + nom + (" · actif" if actif else "")
 		D.tab_state(b, Vector2(lo, 44), actif, "")
 		b.icon = null
@@ -220,7 +220,7 @@ static func icone(parent: Node, zone: Rect2, id: String, couleur: Color) -> Text
 ## Largeur (unités) d'un texte : police du corps (DM Sans) ou Barlow Condensed de graisse `graisse`.
 static func largeur(t: String, taille: int, corps: bool = true, graisse: int = 600) -> float:
 	var police: Font = C.BODY if corps else C.font(graisse)
-	return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Nombre avec espace des milliers (« 32 911 »).
 static func mille(n: Variant) -> String:

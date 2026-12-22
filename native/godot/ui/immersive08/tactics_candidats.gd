@@ -49,7 +49,7 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	recherche.placeholder_text = "Nom…"
 	recherche.text = str(etat.recherche)
 	recherche.add_theme_font_override("font", Charte.TEXTE)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_2)
 	var champ := C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 8)

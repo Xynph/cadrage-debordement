@@ -776,7 +776,7 @@ static func infirmary_rows(model: Dictionary) -> Array[Dictionary]:
 
 ## Nombre de lignes d'un texte à retour à la ligne (police et taille du jeu, largeur en unités de mise en page).
 static func wrapped_lines(text: String, font_size: int, width: float, font: Font = C.BODY) -> int:
-	var pixels := maxi(12, C.px(font_size))
+	var pixels := maxi(C.plancher, C.px(font_size))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var size := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, C.px(width)), pixels, -1, flags)
 	return maxi(1, roundi(size.y / maxf(1.0, font.get_height(pixels))))

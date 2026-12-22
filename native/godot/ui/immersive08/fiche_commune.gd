@@ -260,7 +260,7 @@ static func legende(parent: Control, droite: float, ligne: float, taille: int = 
 	groupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(groupe)
 	var police: Font = C.font(700)
-	var pixels := maxi(12, C.px(taille))
+	var pixels := maxi(C.plancher, C.px(taille))
 	var x := 0.0
 	var largeurs: Array[float] = []
 	for palier: Array in Charte.BAREME_ATTRIBUTS:

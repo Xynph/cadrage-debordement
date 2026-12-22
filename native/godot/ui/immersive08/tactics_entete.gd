@@ -35,7 +35,7 @@ const HAUT_PLAQUE := 50.0
 static func build(app: Control, page: Control, rappels: Dictionary) -> void:
 	var titre := Kit.titre_page(page, 0, 40, "Composition", 38, 500)
 	titre.name = "CompositionTitle"
-	var largeur_titre := Charte.TITRE_FICHE.get_string_size("COMPOSITION", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density
+	var largeur_titre := Charte.TITRE_FICHE.get_string_size("COMPOSITION", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density
 	titre.size.x = (largeur_titre + 4) * C.density
 	var x := largeur_titre + 24
 	if P.is_derby(app.model):
@@ -179,7 +179,7 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 		menu.icon = C.icon_texture("heart", Pieces.ORANGE)
 		menu.add_theme_constant_override("icon_max_width", C.px(18))
 		menu.add_theme_font_override("font", C.BODY)
-		menu.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+		menu.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: menu.add_theme_color_override(couleur, Pieces.ORANGE)
 		var fond := C.box(Charte.PANNEAU_3.lerp(Pieces.ORANGE, .16), Color.TRANSPARENT, Charte.RAYON_PILULE, 13)
 		fond.content_margin_top = 0
@@ -194,7 +194,7 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 			menu.get_popup().add_item("%s (n° %d) · %d %% de condition" % [Kit.casse(str(bas[i][1].get("name", ""))), int(bas[i][0]) + 1, int(bas[i][2])], i)
 		menu.get_popup().id_pressed.connect(func(i: int): choisir.call(int(bas[i][0])))
 		page.add_child(menu)
-		var large := C.BODY.get_string_size(menu.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 26 + 34
+		var large := C.BODY.get_string_size(menu.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 26 + 34
 		D.place(menu, Rect2(x, y, large, 34))
 
 static func _plus_clair(style: StyleBoxFlat) -> StyleBoxFlat:
@@ -283,7 +283,7 @@ static func _plaque(app: Control, page: Control, x: float, club: Dictionary, cou
 	var encre := Charte.IVOIRE if anneau or Charte.contraste(Charte.IVOIRE, couleur) >= 3.0 else Charte.ENCRE
 	var nom := str(perso.get("nom", G.club_name(club))).to_upper()
 	var taille := 24
-	var largeur_nom := Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	var largeur_nom := Charte.TITRE_FICHE.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 	var cote := 40.0
 	var largeur := 10 + cote + 12 + largeur_nom + 22
 	page.add_child(b)
@@ -319,7 +319,7 @@ static func _tuile_date(app: Control, page: Control, x: float, match_: Dictionar
 	var heure := morceaux[1] if morceaux.size() > 1 else ""
 	if date.is_empty(): return 0.0
 	var l_date := Kit.largeur(date, 18)
-	var l_heure := Charte.TITRE_FICHE.get_string_size(heure, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(26))).x / C.density if not heure.is_empty() else 0.0
+	var l_heure := Charte.TITRE_FICHE.get_string_size(heure, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(26))).x / C.density if not heure.is_empty() else 0.0
 	var largeur := 14 + 22 + 10 + l_date + (14 + l_heure if not heure.is_empty() else 0.0) + 16
 	var carte := D.rect(page, Rect2(x, LIGNE_2, largeur, HAUT_PLAQUE), Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	carte.name = "TacticsFixtureDate"
@@ -395,7 +395,7 @@ static func plan(app: Control, page: Control, plan_: String, defense: String, fi
 	mode_feuille.clip_text = true
 	page.add_child(mode_feuille)
 	# Libellé choisi en entier si la place le permet (texte + marges + flèche) ; sinon coupé, libellé complet en infobulle.
-	var besoin := Charte.TEXTE.get_string_size(mode_feuille.get_item_text(mode_feuille.selected), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 64
+	var besoin := Charte.TEXTE.get_string_size(mode_feuille.get_item_text(mode_feuille.selected), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 64
 	var largeur := minf(maxf(400, besoin), x - fin_alertes - 24)
 	D.place(mode_feuille, Rect2(x - largeur - 12, 132, largeur, 44))
 	# « Comme la semaine dernière » : à gauche du réglage de la feuille ; absent au premier tour (aucune semaine passée).

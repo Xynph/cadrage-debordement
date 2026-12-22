@@ -233,7 +233,7 @@ static func _rangee(fond: Control, p: Dictionary, axes: Array, axe: Dictionary, 
 ## le bord droit. Renvoie la largeur.
 static func _puce(parent: Control, x: float, y: float, texte: String, couleur: Color, nom: String, a_droite := false, plein := false) -> float:
 	var taille := 15
-	var w := C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density + 22.0
+	var w := C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 22.0
 	var gauche := x - w if a_droite else x
 	var pilule := D.rect(parent, Rect2(gauche, y, w, 24), couleur if plein else Color(couleur, .18), Charte.RAYON_PILULE)
 	pilule.name = nom

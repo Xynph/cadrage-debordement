@@ -13,7 +13,7 @@ const Charte = preload("res://ui/charte.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PAGE_SIZE := 20
 ## Colonnes du tableau (unités du gabarit) : libellé, largeur, aligné à droite.
-const COLONNES := [["Rôle", 350.0, false], ["Nom", 260.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 170.0, true], ["€ / sem.", 130.0, true]]
+const COLONNES := [["Rôle", 365.0, false], ["Nom", 240.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 190.0, true], ["€ / sem.", 115.0, true]]
 ## Ligne de tableau : 35 unités ≈ 26 px à 1920 (densité FM, choix de Léo du 20/11/2026).
 const LIGNE := 35.0
 const RAYON_LIGNE := Charte.RAYON_PETIT

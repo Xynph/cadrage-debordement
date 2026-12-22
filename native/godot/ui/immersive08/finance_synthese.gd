@@ -334,7 +334,7 @@ static func _etiquette(parent: Node, x: float, base: float, valeur: String, larg
 ## Largeur (unités) d'un texte : corps (DM Sans), Barlow Condensed de graisse `graisse`, ou Anton (`anton`).
 static func _largeur(t: String, taille: int, corps: bool = true, graisse: int = 600, anton: bool = false) -> float:
 	var police: Font = Charte.TITRE_FICHE if anton else (C.BODY if corps else C.font(graisse))
-	return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 static func _plat(fond: Color, rayon: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
