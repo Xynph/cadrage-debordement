@@ -52,15 +52,40 @@ const touchesGodot = (file, root = REPO) => TEST_GDSCRIPT.test(file) ||
 // Couverture « godot-ui » (décision de Léo, 21/12/2026) : PR qui ne touche que l'interface Godot. Fichiers admis :
 // jeu natif (native/godot/**), suites Godot (tests/godot-*.cjs), scripts GDScript de tests/ (aides comprises), et la
 // documentation au sens de pathCoverage (docs/*.md|txt|images, AGENTS.md, README.md, DEVELOPPEMENT.md). Tout autre
-// fichier (moteur, dist, tests/helpers/*.cjs, ci/, .github/, scripts/, une suite JS non Godot, un .md hors docs/ que des
+// fichier (moteur, dist, tests/helpers/*.cjs, ci/, .github/, scripts/, une suite JS citée ailleurs, un .md hors docs/ que des
 // suites relisent, comme .claude/skills/) garde la couverture complète : règle prudente de l'analyse du 21/12/2026.
 const isGodotUiFile = file => /^native\/godot\//.test(file) || /^tests\/godot-[A-Za-z0-9._-]+\.cjs$/.test(file) ||
   TEST_GDSCRIPT.test(file);
 
-function classify(event, diffs) {
+// Suites JS isolées (22/12/2026, même décision de Léo : tests choisis selon les fichiers, PR sans moteur) : une suite de tests/
+// que RIEN d'autre ne cite (autre suite, aide, script, outil) ne change que son propre résultat. Une PR qui ne modifie que de
+// telles suites, avec ou sans interface Godot, prend la couverture godot-ui : ses suites tournent toujours, quel que soit leur
+// poids, avec toutes les suites tests/ci-*.cjs (elles lisent la liste des suites). Une suite citée ailleurs (harnais comme
+// tests/monde-harness.cjs, suite reprise par une autre) garde la couverture complète, comme les aides de tests/helpers/.
+// Hors recherche : mesures de tests/fixtures/ci, suites tests/ci-*.cjs (toujours lancées), documentation, et ci/ (budgets et
+// listes, lus par les suites tests/ci-*.cjs).
+function suiteIsolee(file, root = REPO) {
+  if (!isTestSuite(file)) return false;
+  const nom = path.posix.basename(file, '.cjs').replace(/[.]/g, '\\.');
+  const cherche = (motif, ...chemins) => {
+    try {
+      return execFileSync('git', ['grep', '-lE', '-e', motif, '--', ...chemins, ':(exclude)' + file], { cwd: root, encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 }) !== '';
+    } catch (error) {
+      if (error.status === 1) return false; // aucune ligne trouvée
+      return true; // recherche impossible : règle prudente, couverture complète
+    }
+  };
+  const Q = '[\'"`]';
+  return !cherche('(^|[\'"`( ]|\\./|tests/)' + nom + '\\.cjs|(\\./|tests/)' + nom + Q,
+    'tests', ':(exclude)tests/fixtures/ci', ':(exclude)tests/ci-*.cjs', ':(exclude)*.md') &&
+    !cherche('tests' + Q + '?[/, ]+' + Q + '?' + nom + '(\\.cjs|' + Q + ')', 'scripts', 'tools', 'native/engine', 'offline', 'dist/*.js', ':(exclude)*.md');
+}
+
+function classify(event, diffs, { isolee = suiteIsolee } = {}) {
   if (event !== 'pull_request' || !diffs?.length || diffs.some(diff => !diff.length)) return 'full';
   const modes = new Set();
-  let godotUi = true, godotFile = false;
+  let godotUi = true, godotFile = false, suiteJs = false;
   for (const { file, status, oldMode, newMode } of diffs.flat()) {
     if (newMode !== '100644' ||
         !((status === 'A' && oldMode === '000000') || (status === 'M' && oldMode === newMode))) return 'full';
@@ -68,11 +93,14 @@ function classify(event, diffs) {
     const mode = pathCoverage(file);
     modes.add(mode);
     if (isGodotUiFile(file)) godotFile = true;
-    else if (mode !== 'documentation') godotUi = false;
+    else if (mode !== 'documentation' && godotUi) {
+      if (isolee(file)) suiteJs = true;
+      else godotUi = false;
+    }
   }
   // Une seule couverture allégée (documentation, web, native-art) : inchangé.
   if (modes.size === 1 && !modes.has('full')) return [...modes][0];
-  return godotUi && godotFile ? 'godot-ui' : 'full';
+  return godotUi && (godotFile || suiteJs) ? 'godot-ui' : 'full';
 }
 
 function runGit(...args) {
@@ -184,7 +212,9 @@ function suitesForCoverage(coverage, all, { read = readRepo, modifiees = [] } = 
     const temoin = temoinGodotUi();
     if (temoin.length === 0) throw Error('ci/temoin-godot-ui.txt : lot témoin vide');
     // Les suites modifiées par la PR (tests/godot-*.cjs, lanceurs des .gd modifiés) tournent toujours.
-    const suites = [...suitesLisantGodot(all, read), 'tests/ci-test-coverage.cjs', ...temoin,
+    // Suite JS modifiée (non Godot) : toutes les suites de l'outillage de CI, qui lisent la liste et le contenu des suites.
+    const outillage = modifiees.some(suite => !FICHIER_GODOT_UI.test(suite)) ? all.filter(suite => /^tests\/ci-[^/]+\.cjs$/.test(suite)) : [];
+    const suites = [...suitesLisantGodot(all, read), 'tests/ci-test-coverage.cjs', ...temoin, ...outillage,
       ...modifiees.filter(suite => all.includes(suite))];
     for (const suite of suites) {
       if (!all.includes(suite)) throw Error('Suite ciblée absente : ' + suite);
@@ -239,7 +269,7 @@ if (require.main === module) {
     console.log('Syntaxe : ' + JSON.stringify(file));
     execFileSync(process.execPath, ['--check', '--', file], { stdio: 'inherit' });
   }
-  const coverage = classify(EVENT_NAME, diffs);
+  const coverage = classify(EVENT_NAME, diffs, { isolee: file => suiteIsolee(file, process.cwd()) });
   // Contenu lu dans le dépôt classé (dossier courant), pas dans celui du script.
   const godot = files.some(file => touchesGodot(file, process.cwd()));
   // Suites modifiées ou ajoutées par le changement : toujours exécutées en mode rapide, quel que soit leur poids.
@@ -256,4 +286,4 @@ if (require.main === module) {
   console.log('Couverture : ' + coverage + ' · fichiers Godot touchés : ' + godot);
 }
 
-module.exports = { classify, touchesGodot, readDiffs, diffBetween, suitesForCoverage, modifiedSuites, suitesLisantGodot, temoinGodotUi, isGodotUiFile };
+module.exports = { classify, touchesGodot, readDiffs, diffBetween, suitesForCoverage, modifiedSuites, suitesLisantGodot, temoinGodotUi, isGodotUiFile, suiteIsolee };

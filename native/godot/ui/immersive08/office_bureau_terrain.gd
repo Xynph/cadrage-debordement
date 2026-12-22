@@ -218,19 +218,13 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 		D.rect(card, Rect2(nx - sw / 2.0, ny + lh(19, 800) + 1.0, sw, lh(15)), ETIQUETTE, 4)
 		_t(card, nx, ny + lh(19, 800) + 1.0 + asc(15), sous, 15, ROUGE if etat == "blesse" else couleur_condition(p), 700, sw - 10.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if p.is_empty(): return
-	# Survol : anneau autour du rond et étiquette de destination au-dessus ; clic : fiche du joueur.
+	# Survol : anneau autour du rond, sans texte (aucune bulle au survol) ; clic : fiche du joueur.
 	var anneau := D.rect(card, Rect2(cx - d / 2.0 - 5.0, top - 5.0, d + 10.0, d + 10.0), Color.TRANSPARENT, 999, ACCENT)
 	anneau.name = "OfficeXvSurvol" + numero
 	var style := anneau.get_theme_stylebox("panel") as StyleBoxFlat
 	if style != null: style.set_border_width_all(maxi(2, C.px(4)))
 	anneau.visible = false
 	var texte_dest := "Fiche de " + nom.capitalize()
-	var tw := lw(texte_dest, 16, 800) + 18.0
-	var tag := D.rect(card, Rect2(cx - tw / 2.0, top - lh(16) - 14.0, tw, lh(16) + 6.0), Color("e8eef2"), 6)
-	tag.name = "OfficeXvDestination" + numero
-	_t(tag, 9.0, 3.0 + asc(16), texte_dest, 16, Color("10161b"), 800, tw - 18.0)
-	tag.visible = false
-	tag.z_index = 2
 	var zone_w := maxf(d, nom_w) + 8.0
 	var bouton := Link.styled_button(card, _cible_24(Rect2(cx - zone_w / 2.0, top - 4.0, zone_w, d + 8.0 + lh(19, 800) + lh(15))), "", 18, Charte.IVOIRE, "OfficeXvJoueur" + numero)
 	for etat_style in ["normal", "hover", "pressed", "focus"]: bouton.add_theme_stylebox_override(etat_style, StyleBoxEmpty.new())
@@ -240,14 +234,12 @@ static func _titulaire(card: Panel, app: Control, haut_centre: Vector2, d: float
 	bouton.pressed.connect(func(): ouvrir_joueur(app, id))
 	var montrer := func(oui: bool):
 		if is_instance_valid(anneau): anneau.visible = oui
-		if is_instance_valid(tag): tag.visible = oui
 	bouton.mouse_entered.connect(montrer.bind(true))
 	bouton.mouse_exited.connect(montrer.bind(false))
 	bouton.focus_entered.connect(montrer.bind(true))
 	bouton.focus_exited.connect(montrer.bind(false))
 	# Le dessin du survol passe au-dessus des voisins.
 	card.move_child(anneau, card.get_child_count() - 1)
-	card.move_child(tag, card.get_child_count() - 1)
 
 ## Un remplaçant : « 16 NOM … note » sur une ligne qui s'allume ; clic : sa fiche.
 static func _remplacant(card: Panel, app: Control, r: Rect2, place: Dictionary) -> void:

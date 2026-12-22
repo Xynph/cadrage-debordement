@@ -1,7 +1,6 @@
 extends RefCounted
 ## Display convention only. Every engine wage and monetary ledger stays unchanged.
 const PERIODS := ["weekly","monthly","annual"]
-const CONVENTION := "Montants affichés arrondis à la centaine d’euros. Mois = salaire hebdomadaire × 52 ÷ 12 ; année = salaire hebdomadaire × 52. Les semaines comptables et les débits de la carrière restent inchangés."
 static var period := "weekly"
 
 static func configure(value: String) -> bool:
@@ -78,7 +77,7 @@ static func bind_input(input: SpinBox, weekly: float, minimum: float, maximum: f
 	input.max_value = snappedf(maximum*rate,100.0)
 	_apply_input_weekly(input,weekly,false)
 	input.suffix = "€ "+period_label(true)
-	input.tooltip_text = CONVENTION + " La saisie est arrondie à l’euro hebdomadaire le plus proche avant confirmation."
+	input.tooltip_text = ""
 
 static func input_weekly(input: SpinBox) -> int:
 	var unit := str(input.get_meta("salary_period",period))
