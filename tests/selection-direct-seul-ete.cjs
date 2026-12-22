@@ -9,19 +9,31 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
 const { lire } = require('./helpers/feuille-selection-commun.cjs');
+const { terminerCalendrier } = require('./helpers/calendrier-monde-synthetique.cjs');
 
-test('tournée d’été dirigée en direct, saison des clubs close', { timeout: 2400000 }, () => {
+test('tournée d’été dirigée en direct, saison des clubs close', { timeout: 600000 }, () => {
   const jeu = M.ouvrir({ testVm: true, simulation: true, directSelectionSeul: true });
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG' }));
     model = jeu.call('national_set_feuille_mode', { mode: 'vides' });
-    const close = () => lire(jeu, 'S.phase') === 'ended';
-    for (let n = 0; n < 400 && !(close() && model.international.currentManagedFixture); n++) {
-      const match = model.international.currentManagedFixture, fromDate = model.meta.calendarToday;
-      model = jeu.regler(match ? jeu.call('national_play_match', { fromDate, fixtureId: match.id }) : jeu.call('advance_until_event', { fromDate }));
+    const aJouer = () => model.international.editions.flatMap(e => e.fixtures)
+      .filter(f => !f.result && [f.homeId, f.awayId].includes('ENG')).sort((a, b) => a.date.localeCompare(b.date))[0];
+    // Matchs de juillet d'avant l'ouverture confiés au staff : l'avant-saison ne doit plus rien attendre de la sélection.
+    const ouverture = model.meta.calendarToday.slice(0, 4) + '-08-01';
+    for (let n = 0; n < 40 && aJouer().date < ouverture; n++) {
+      const du = model.international.currentManagedFixture, fromDate = model.meta.calendarToday;
+      model = jeu.regler(du && du.date === fromDate ? jeu.call('national_play_match', { fromDate, fixtureId: du.id }) : jeu.call('advance_until_event', { fromDate }));
     }
-    const match = model.international.currentManagedFixture, jour = model.meta.calendarToday;
-    assert.ok(close() && match, 'match d’été atteint (' + jour + ')');
+    const match = aJouer();
+    assert.ok(match && match.date >= ouverture, 'prochain match de la sélection après l’ouverture (' + match?.date + ')');
+    // Saison des clubs close d'un coup (helper des récaps), puis sélection datée du jour de son match : dans une carrière
+    // jouée, le match d'été tombe avant ou après la clôture selon le calendrier (sonde du 22/12/2026 : le 03/07, clôture le 05/07).
+    terminerCalendrier(jeu.bridge.vm);
+    jeu.bridge.vm.run(`S.national.career.date=${JSON.stringify(match.date)}`);
+    model = jeu.call('snapshot');
+    const jour = model.meta.calendarToday;
+    assert.equal(lire(jeu, 'S.phase'), 'ended', 'saison des clubs close');
+    assert.equal(model.international.currentManagedFixture?.id, match.id, 'match d’été du jour (' + jour + ')');
     assert.equal(model.next?.international?.fixtureId, match.id, 'rencontre du jour');
     assert.equal(model.meta.calendarCadence.matchReady, true);
     model = jeu.call('begin_match');
