@@ -476,7 +476,7 @@ static func encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere
 	for i: int in (premiere.postes as Array).size():
 		var poste: Dictionary = premiere.postes[i]
 		var haut: float = y + 46 + i * LIGNE
-		if i % 2 == 1: D.rect(cadre, Rect2(0, haut, zone.size.x, LIGNE), Charte.PANNEAU_2, 0)
+		if i % 2 == 1: D.rect(cadre, Rect2(0, haut, zone.size.x, LIGNE), load("res://ui/survol_ligne.gd").RAYURE, Charte.RAYON_PETIT)
 		if int(poste.titulaire) == slot or int(poste.remplacant) == slot:
 			Kit.marqueur(cadre, Rect2(1, haut + 5, 4, LIGNE - 10))
 		Kit.texte(cadre, xs[0], haut + 23, _poste_court(str(poste.libelle)), Charte.IVOIRE_2, xs[1] - xs[0] - 10, 16)

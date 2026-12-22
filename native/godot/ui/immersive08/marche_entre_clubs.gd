@@ -663,7 +663,7 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	ligne.name = "InterclubLigne_" + cle
 	ligne.set_meta("player_id", id)
 	ligne.accessibility_name = "%s · %s · %s" % [str(p.get("name", "")), str(p.get("club", "")), str(p.get("pos", ""))]
-	Kit.styler_ligne(ligne, Color(Charte.IVOIRE, .03) if rang % 2 == 1 else Color.TRANSPARENT)
+	Kit.styler_ligne(ligne, Color.TRANSPARENT)
 	contenu.add_child(ligne)
 	D.place(ligne, Rect2(0, y, LIGNE_L, LIGNE - 4))
 	ligne.pressed.connect(func(): T.ouvrir_fiche(app, id))
