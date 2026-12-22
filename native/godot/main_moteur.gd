@@ -32,7 +32,7 @@ const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["prets_sheet", "prets_entrants_sheet", "base_joueurs", "effectif_juillet", "club_sheet", "succes_carriere", "match_sheet", "national_edition", "national_xv", "competition_stats", "measure_checkpoint"]
+const READ_ONLY_COMMANDS := ["prets_sheet", "prets_entrants_sheet", "base_joueurs", "effectif_juillet", "club_sheet", "succes_carriere", "match_sheet", "national_edition", "national_xv", "national_groupe", "competition_stats", "measure_checkpoint"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
