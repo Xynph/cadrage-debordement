@@ -221,7 +221,7 @@ static func _tableau(app: Control, panneau: Control, d: Dictionary) -> void:
 			var cle := id
 			var rangee := _ligne(panneau, Rect2(x0, y, tl, LIGNE), "ConseilJeuLigne_%d" % k, str(indic.nom), func(): fenetre_indicateur(app, d, cle))
 			rangee.set_meta("indicateur", id)
-			Kit.styler_ligne(rangee, Charte.PANNEAU_2 if k % 2 == 0 else Color.TRANSPARENT)
+			Kit.styler_ligne(rangee, Color.TRANSPARENT)
 			var base := 24.0
 			Lettre.fleche(rangee, Rect2(COLONNES[0][1], 8, 18, 18), str(indic.avis))
 			Kit.texte(rangee, COLONNES[1][1], base, str(indic.nom), Charte.IVOIRE, COLONNES[1][2], 19)
