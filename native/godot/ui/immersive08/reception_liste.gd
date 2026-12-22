@@ -72,12 +72,12 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 	_blocking_notice(rows, app)
 	scroll.set_deferred("scroll_vertical",int(state.scroll))
 
-## En-tête de jour (« Mer 13 mars ») : bande un ton plus claire sur toute la largeur ; « Aujourd'hui » ou « Hier » à droite.
+## En-tête de jour (« Mer 13 mars ») : bande des en-têtes de tableau, distincte des lignes rayées ; « Aujourd'hui » ou « Hier » à droite.
 static func _day_heading(rows: Control, caption: String, index: int, relatif: String = "") -> void:
 	var corps := C.font_px(18)
 	var largeur := Canvas.LIST_WIDTH - 16
 	var hauteur := Ligne.hauteur_texte(corps) + 12.0
-	var bande := D.rect(rows, Rect2(0, 0, largeur, hauteur), C.Charte.PANNEAU_2)
+	var bande := D.rect(rows, Rect2(0, 0, largeur, hauteur), C.Charte.BANDEAU_ENTETE)
 	bande.name = "InboxDay_%d" % index
 	bande.custom_minimum_size = Vector2(largeur, hauteur) * C.density
 	C.Charte.sans_ombre(bande.get_theme_stylebox("panel") as StyleBoxFlat)
