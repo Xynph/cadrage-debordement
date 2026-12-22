@@ -117,6 +117,7 @@ const VUES := [
 	"fiche-club|r:Classements;c:103",
 ]
 const Plus = preload("helpers/plancher-vues-plus.gd")
+const SEULEMENT_720: Array[String] = ["plus-organigramme-cercle"]
 const TAILLES := {"720": Vector2i(1280, 720), "1080": Vector2i(1920, 1080), "1440": Vector2i(2560, 1440)}
 var TAILLE := Vector2i(1280, 720)
 var hauteur := "720"
@@ -157,6 +158,8 @@ func run() -> void:
 		var morceaux: PackedStringArray = str(toutes[i]).split("|")
 		if not seules.is_empty():
 			if not morceaux[0] in seules.split(","): continue
+		# Fenêtre qui n'existe qu'à 1280 × 720 (aux grandes tailles, son contenu est dans la page).
+		if hauteur != "720" and morceaux[0] in SEULEMENT_720: continue
 		var bilan: Array = await vue(morceaux[0], morceaux[1].split(";"))
 		faites += 1
 		petits_total += int(bilan[0])
@@ -327,6 +330,11 @@ func cadre_visible(c: Control) -> bool:
 func defauts() -> Array:
 	relever_fonds()
 	var ecran := Rect2(Vector2.ZERO, Vector2(TAILLE))
+	# Voile ou fond plein écran posé sur la page (menu pause, carrières, copies) : ce qui est dessous n'est plus dans la mise en page.
+	for n: Node in app.find_children("*", "ColorRect", true, false):
+		var voile := n as ColorRect
+		if voile.is_visible_in_tree() and peint(voile) and voile.color.a >= .5 and zone_de(voile).get_area() >= ecran.get_area() * .5: fonds.append(voile)
+	var scene_gabi := app.find_child("GabiScene", true, false)
 	var fautes: Array = []
 	var textes: Array[Dictionary] = []
 	var boites: Array[Control] = []
@@ -336,6 +344,8 @@ func defauts() -> Array:
 	for n: Node in app.find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree() or c.size.x < 1.0 or not peint(c): continue
+		# Scène d'accueil de Gabi : posée par-dessus la page, selon le moment ; hors mise en page.
+		if scene_gabi != null and scene_gabi.is_ancestor_of(c): continue
 		var zone := zone_de(c)
 		if not ecran.intersects(zone): continue
 		if c is Label or c is Button:

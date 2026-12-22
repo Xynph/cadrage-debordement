@@ -13,7 +13,7 @@ test('Plancher de 12 px réels et mise en page, tous les onglets, 1440p', { skip
     ...(process.env.CD_PLANCHER_CAPTURES ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '2560x1440'] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
     '--script', path.resolve(__dirname, 'godot-plancher-tous-ecrans.gd'),
   ], {
-    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_HARNAIS_NEGO_CLASSIQUE: '0', CD_HARNAIS_ACCUEIL_GABI: '0', CD_GODOT_DATA_DIR: profile, CD_PLANCHER_TAILLE: '1440' },
+    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '12345', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_HARNAIS_NEGO_CLASSIQUE: '0', CD_HARNAIS_ACCUEIL_GABI: '0', CD_GODOT_DATA_DIR: profile, CD_PLANCHER_TAILLE: '1440' },
     encoding: 'utf8', windowsHide: true, timeout: Number(process.env.CD_PLANCHER_DELAI || 900000),
   });
   const output = (result.stdout || '') + (result.stderr || '');
