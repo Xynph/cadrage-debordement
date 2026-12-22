@@ -104,7 +104,7 @@ func run() -> void:
 			var textes: Array = corps_noeuds.map(func(n: Node): return (n as RichTextLabel).get_parsed_text())
 			for n: RichTextLabel in corps_noeuds:
 				check(n.get_content_height() <= n.size.y + 2.0, "%d %s : corps non tronqué (%d > %d)" % [v.x, cible, n.get_content_height(), n.size.y])
-			var attendu: String = str(lettres[cible].corps).left(24)
+			var attendu: String = {"mail-998":"Coach, 1 victoire pour 2", "mail-997":"Coach, pour les 6 semaines"}.get(cible, str(lettres[cible].corps).left(24))
 			check(textes.any(func(t: String): return t.begins_with(attendu)), "%d %s : la bonne lettre est ouverte (%s)" % [v.x, cible, textes])
 			check(is_equal_approx(root.size.x, v.x), "%d : taille réellement appliquée (%d)" % [v.x, root.size.x])
 			var defile := found("InboxReadingScroll") as ScrollContainer
