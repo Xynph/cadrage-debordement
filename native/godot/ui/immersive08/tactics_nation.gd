@@ -244,10 +244,13 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 	page.add_child(bloc)
 	D.place(bloc, zone)
 	var vide: bool = int(Sheet.feuille(inter).get("compte", 0)) == 0
-	var vider := Kit.lien(bloc, Rect2(zone.size.x - Kit.largeur("Vider la feuille", 18) - 40.0, 4, Kit.largeur("Vider la feuille", 18) + 40.0, 36), "Vider la feuille", func():
+	var vider := Kit.lien(bloc, Rect2(zone.size.x, 4, 0, 36), "Vider la feuille", func():
 		var nul: Array = []
 		nul.resize(23)
 		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset", 18, true)
+	# Largeur réelle du libellé (corps minimal de 12 px en 720p) : jamais coupé.
+	var lv := (vider.get_theme_font("font").get_string_size(vider.text, HORIZONTAL_ALIGNMENT_LEFT, -1, vider.get_theme_font_size("font_size")).x + vider.get_theme_stylebox("normal").get_minimum_size().x) / C.density + 8.0
+	D.place(vider, Rect2(zone.size.x - lv, 4, lv, 36))
 	vider.disabled = vide or app.waiting
 	var mode := str(Sheet.feuille(inter).get("mode", "manuel"))
 	var x := zone.size.x - vider.size.x / C.density - 16.0
