@@ -36,7 +36,7 @@
 //    étape n'est franchie que si le courrier de la précédente est arrivé.
 //  - Demande de départ : plus de prolongation (preContratRefusProlongation, nego-donnant.cjs) ; retirée après deux matchs
 //    « content » de suite ou une promesse d'entretien tenue.
-//  - État : p.rolePromis = {club, fin, n, ok, palier 0-3, ep:'saison:semaine', sursis?, depart?:'demande'|'accepte'|'refuse',
+//  - État : p.rolePromis = {club, fin, n, ok, palier 0-3, ep:'saison:semaine', ecrit?: dernier palier dont le courrier est arrivé, sursis?, depart?:'demande'|'accepte'|'refuse',
 //    retire?:'saison:semaine'}, rattaché au contrat en cours.
 // Fonctions globales de la VM : roleContratJoueur(p), roleContratPoser(p, role, deduit), roleContratDeduire(p),
 // roleContratRefus(p, role), roleContratAvec(p, role, fn), roleContratRoles(p, kind), roleContratTempsJeu(p).
@@ -214,11 +214,17 @@ function factory(){
  // Suivi de la promesse du contrat en cours (null : rien à suivre).
  const dossier=(p,s=typeof S==='undefined'?null:S)=>{const r=p?.rolePromis;return actif(s)&&r&&r.club===s.club&&r.fin===p.contractEnd?r:null;};
  const cleCourrier=(p,r)=>p.id+':'+r.ep;
- const apaiser=(p,s,r)=>{const parti=!!r.depart;delete r.depart;delete r.sursis;r.n=0;r.ok=0;r.palier=0;if(parti)r.retire=s.season+':'+semaineDe(s);};
+ const apaiser=(p,s,r)=>{const parti=!!r.depart;delete r.depart;delete r.sursis;delete r.ecrit;r.n=0;r.ok=0;r.palier=0;if(parti)r.retire=s.season+':'+semaineDe(s);};
  const humeurPromesse=(p,d,s)=>{const st=typeof ensureSatisfaction==='function'?ensureSatisfaction(p):p.satisfaction;if(st&&Number.isFinite(st.score))st.score=Math.max(20,Math.min(95,st.score+d));return st?.score??65;};
  function juger(p,s,absent){
   if(!promesseFaite(p,s)){if(p.rolePromis!==undefined)delete p.rolePromis;return;}
   let r=dossier(p,s);
+  // Courrier arrivé : noté dans le suivi (la mémoire des envois de la Réception s'efface après 150 jours, il ne se réécrit pas).
+  if(r){
+   const envois=s.clubMail?.sent||{};
+   if(r.retire&&envois['role_retire:'+p.id+':'+r.retire])delete r.retire;
+   if(r.palier>0&&!(r.ecrit>=r.palier)&&envois[COURRIERS_PALIER[r.palier]+':'+cleCourrier(p,r)])r.ecrit=r.palier;
+  }
   // Promesse d'entretien (dist/economy.js) : elle gèle le compte ; son issue l'efface ou le relance.
   if(p.satisfaction?.promise){if(r)r.sursis=true;return;}
   if(r?.sursis){
@@ -241,7 +247,7 @@ function factory(){
   r.n=Math.min(99,r.n+1);
   const score=humeurPromesse(p,-SANCTION.PERTE,s);
   if(r.palier>=3||r.n<SANCTION.PALIERS[r.palier])return;
-  if(r.palier>0&&!s.clubMail?.sent?.[COURRIERS_PALIER[r.palier]+':'+cleCourrier(p,r)])return;
+  if(r.palier>0&&!(r.ecrit>=r.palier))return;
   if(r.palier===2&&score>SANCTION.DEPART_SOUS)return;
   r.palier++;if(r.palier===3)r.depart='demande';
  }
@@ -251,7 +257,7 @@ function factory(){
   return (clubDe(s)?.players||[]).flatMap(p=>{
    const r=dossier(p,s);if(!r)return [];
    if(palier==='retire')return r.retire?[{key:p.id+':'+r.retire,p,role:p.roleContrat.role}]:[];
-   return r.palier===palier&&!r.sursis?[{key:cleCourrier(p,r),p,role:p.roleContrat.role}]:[];
+   return r.palier===palier&&!r.sursis&&!(r.ecrit>=palier)?[{key:cleCourrier(p,r),p,role:p.roleContrat.role}]:[];
   });
  }
  const cranDessous=p=>p.roleContrat?.role==='titulaire'?'rotation':p.roleContrat?.role==='rotation'?(Number.isFinite(p.age)&&p.age<=AGE_ESPOIR?'espoir':'appoint'):'';
@@ -295,7 +301,7 @@ function factory(){
   return {role,deduit:r.deduit,saison:r.saison,seuil:seuil.moyenne??null,part:seuil.part??null,juges,joues,moyenne,pastilles,humeur,...(dossier(p,s)?.depart?{depart:p.rolePromis.depart}:{}),...(dossier(p,s)?.palier>0&&!p.rolePromis.depart?{avertissement:p.rolePromis.palier}:{})};
  }
  const EP=/^\d{1,4}:\d{1,3}$/;
- const promesseValide=r=>!!r&&typeof r==='object'&&Object.keys(r).every(k=>['club','fin','n','ok','palier','ep','sursis','depart','retire'].includes(k))&&entier(r.club)&&entier(r.fin)&&entier(r.n)&&r.n>=0&&r.n<=99&&entier(r.ok)&&r.ok>=0&&r.ok<=SANCTION.RETOUR&&entier(r.palier)&&r.palier>=0&&r.palier<=3&&EP.test(r.ep)&&(r.sursis===undefined||r.sursis===true)&&(r.depart===undefined||r.palier===3&&['demande','accepte','refuse'].includes(r.depart))&&(r.retire===undefined||EP.test(r.retire));
+ const promesseValide=r=>!!r&&typeof r==='object'&&Object.keys(r).every(k=>['club','fin','n','ok','palier','ep','ecrit','sursis','depart','retire'].includes(k))&&entier(r.club)&&entier(r.fin)&&entier(r.n)&&r.n>=0&&r.n<=99&&entier(r.ok)&&r.ok>=0&&r.ok<=SANCTION.RETOUR&&entier(r.palier)&&r.palier>=0&&r.palier<=3&&EP.test(r.ep)&&(r.ecrit===undefined||entier(r.ecrit)&&r.ecrit>=1&&r.ecrit<=r.palier)&&(r.sursis===undefined||r.sursis===true)&&(r.depart===undefined||r.palier===3&&['demande','accepte','refuse'].includes(r.depart))&&(r.retire===undefined||EP.test(r.retire));
  function validate(s){
   if(s?.rolesPromis!==undefined&&!(s.rolesPromis?.version===1&&Object.keys(s.rolesPromis).length===1))throw Error('Marque des rôles promis invalide.');
   for(const c of Array.isArray(s?.clubs)?s.clubs:Object.values(s?.clubs||{}))for(const p of c?.players||[]){
