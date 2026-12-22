@@ -60,6 +60,7 @@ func dans(zone: Control, contenant: Rect2, quoi: String) -> void:
 
 func tester() -> void:
 	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "nationalRole": "nation", "nation": "ENG"}): return
+	if not await liste_annoncee(): return
 	for essai in 20:
 		if not convoques().is_empty() and app.model.international.get("choicesBySlot") is Dictionary: break
 		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return
@@ -120,6 +121,59 @@ func tester() -> void:
 	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
 	for i in 20: await process_frame
 	verifier(noeud("SelectionsPetiteFenetre") == null, "Échap ferme la fenêtre")
+
+## Avant le rassemblement : la liste annoncée s'ouvre depuis l'accueil des Sélections et depuis son courrier.
+func liste_annoncee() -> bool:
+	var Echange: Script = load("res://ui/selections_echange.gd")
+	for essai in 20:
+		if not Echange.annonce(app.model.international).is_empty(): break
+		verifier(convoques().is_empty(), "Liste annoncée avant le rassemblement")
+		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return false
+	var liste: Dictionary = Echange.annonce(app.model.international)
+	verifier(Array(liste.get("playerIds", [])).size() == 30 and convoques().is_empty(), "Liste de 30 joueurs, rassemblement pas commencé")
+	if liste.is_empty(): return false
+	app.management_ui.international_section = "callups"
+	app._navigate("Sélections")
+	for i in 8: await process_frame
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		app._render()
+		for i in 8: await process_frame
+		var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size)
+		var bouton := noeud("NationalAnnounceGroup") as Button
+		dans(bouton, ecran, "%s : bouton de la liste à l'écran" % str(taille))
+		if bouton == null: return false
+		await capturer("annonce-accueil")
+		bouton.pressed.emit()
+		if not await attendre_moteur(): return false
+		for i in 5: await process_frame
+		dans(noeud("SelectionsPetiteFenetreCadre"), ecran, "%s : liste entière à l'écran" % str(taille))
+		verifier(lignes("GroupeConvoque_").size() == 30 and not lignes("GroupeAppelable_").is_empty(), "%s : liste et appelables" % str(taille))
+		await capturer("annonce-liste")
+		if taille.x != 1920: load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+		for i in 20: await process_frame
+	(lignes("GroupeConvoque_")[0] as Button).pressed.emit()
+	for i in 3: await process_frame
+	var sortant := str(lignes("GroupeConvoque_")[0].get_meta("joueur"))
+	var entrant := str(lignes("GroupeAppelable_")[0].get_meta("joueur"))
+	(lignes("GroupeAppelable_")[0] as Button).pressed.emit()
+	if not await attendre_moteur(): return false
+	var choisis: Array = Echange.annonce(app.model.international).get("playerIds", [])
+	verifier(choisis.size() == 30 and entrant in choisis and not sortant in choisis, "Liste retouchée, enregistrée par le moteur")
+	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+	for i in 20: await process_frame
+	# Le courrier de la liste ouvre la même fenêtre.
+	var Reponses: Script = load("res://ui/immersive08/reception_reponses.gd")
+	var courriers: Array = Array(app.model.international.mail).filter(func(m: Dictionary): return str(m.id).begins_with("annonce/"))
+	verifier(courriers.size() == 1 and Reponses._est_annonce(app, courriers[0]), "Un seul courrier, reconnu")
+	if courriers.is_empty(): return false
+	Reponses._open_international(app, courriers[0])
+	if not await attendre_moteur(): return false
+	for i in 5: await process_frame
+	verifier(lignes("GroupeConvoque_").any(func(b: Button): return str(b.get_meta("joueur")) == entrant), "Courrier : la liste s'ouvre, à jour")
+	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+	for i in 20: await process_frame
+	return true
 
 func souris(ou: Vector2, appui: bool) -> void:
 	var m := InputEventMouseMotion.new()
