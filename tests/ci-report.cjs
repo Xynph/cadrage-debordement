@@ -15,11 +15,13 @@ assert.match(yaml,/EVENT_NAME: \$\{\{ github\.event_name \}\}/);
 assert.match(yaml,/CLASSIFICATION: \$\{\{ needs\.classification\.result \}\}/);
 assert.match(yaml,/SHARDS: \$\{\{ needs\.shards\.result \}\}/);
 assert.match(yaml,/COVERAGE: \$\{\{ needs\.classification\.outputs\.coverage \}\}/);
-// Verdict toujours publié, sauf créneau horaire déjà vert sur ce commit (19/11/2026 : batterie complète horaire).
+// Verdict toujours publié, sauf créneau de nuit déjà vert sur ce commit (19/11/2026 : batterie complète de nuit).
 assert.match(yaml,/if: \$\{\{ always\(\) && needs\.classification\.outputs\.deja_vert != 'true' \}\}/);
 assert.match(yaml,/schedule:full:success/);
+// Batterie complète une fois par nuit (décision de Léo, 21/12/2026 ; chaque heure avant) : un seul créneau.
+assert.match(yaml,/\n  schedule:\n    - cron: '41 23 \* \* \*'\n  workflow_dispatch:\n/);
 // Mode rapide des PR prêtes (suites courtes et modifiées), forcé en batterie complète par l'étiquette ou une PR du train ;
-// push de main en mode rapide aussi (20/12/2026), jamais workflow_dispatch ni le créneau horaire.
+// push de main en mode rapide aussi (20/12/2026), jamais workflow_dispatch ni le créneau de nuit.
 assert.match(yaml,/rapide: \$\{\{ steps\.draft\.outputs\.rapide == 'true' \|\| github\.event_name == 'push' \}\}/);
 assert.doesNotMatch(yaml,/rapide: [^\n]*(?:schedule|workflow_dispatch)/);
 assert.match(yaml,/grep -qx 'batterie-complete'/);
@@ -35,9 +37,9 @@ assert.match(yaml,/cancel-in-progress: \$\{\{ github\.event_name == 'pull_reques
 const shardJob=yaml.split('\n  shards:\n')[1].split('\n  godot:\n')[0];
 assert.match(shardJob,/needs\.classification\.outputs\.draft != 'true'/);
 // Nombre de shards : une seule source (ci/ci-jobs.cjs) que la matrice doit refléter.
-const {SHARD_COUNT,SHARD_PARALLEL,GODOT_SHARD_COUNT,GODOT_GARDE_COUNT,OFFICIAL_JOBS,isInformativeJob,GODOT_JOB_SKIPPED}=require('../ci/ci-jobs.cjs');
+const {GODOT_SHARD_COUNT_COMPLET,GODOT_LOTS_EXPR,SHARD_COUNT,SHARD_PARALLEL,GODOT_SHARD_COUNT,GODOT_GARDE_COUNT,OFFICIAL_JOBS,isInformativeJob,GODOT_JOB_SKIPPED}=require('../ci/ci-jobs.cjs');
 const range=n=>Array.from({length:n},(_,i)=>i+1).join(', ');
-assert.equal(SHARD_COUNT,19);
+assert.equal(SHARD_COUNT,23);
 assert.equal(SHARD_PARALLEL,3);
 assert.equal(OFFICIAL_JOBS.length,SHARD_COUNT+2);
 assert.ok(yaml.includes('    name: Suites ${{ matrix.shard }}/'+SHARD_COUNT+'\n'));
@@ -51,10 +53,15 @@ const godot=yaml.split('\n  godot:\n')[1].split('\n  validation:\n')[0];
 // contrôlé plus bas). Ici, retour au contrat d'avant #1451 pour push : les jobs Godot de ce workflow, jamais sur push.
 assert.equal(GODOT_GARDE_COUNT,3);
 assert.equal(GODOT_SHARD_COUNT,10);
-assert.ok(godot.includes('    name: Godot ${{ matrix.shard }}/'+GODOT_SHARD_COUNT+'\n'));
-assert.ok(godot.includes('        shard: ['+range(GODOT_SHARD_COUNT)+']\n'));
-assert.ok(godot.includes('node ci/shard-tests.cjs "$SHARD" godot '+GODOT_SHARD_COUNT+' '));
-assert.ok(godot.includes('"Godot $SHARD/'+GODOT_SHARD_COUNT+'"'));
+// Batterie complète (nuit, workflow_dispatch) : 16 lots Godot ; PR : 10 (21/12/2026). Même expression partout.
+assert.equal(GODOT_SHARD_COUNT_COMPLET,16);
+assert.equal(GODOT_LOTS_EXPR,"${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 16 || 10 }}");
+assert.ok(godot.includes('    name: Godot ${{ matrix.shard }}/'+GODOT_LOTS_EXPR+'\n'));
+assert.ok(godot.includes("        shard: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["+range(GODOT_SHARD_COUNT_COMPLET)+"]' || '["+range(GODOT_SHARD_COUNT)+"]') }}\n"));
+assert.ok(godot.includes('          LOTS: '+GODOT_LOTS_EXPR+'\n'));
+assert.ok(godot.includes('node ci/shard-tests.cjs "$SHARD" godot "$LOTS" '));
+assert.ok(godot.includes('"Godot $SHARD/$LOTS"'));
+assert.doesNotMatch(godot,/Godot \$SHARD\/[0-9]|godot [0-9]+ >/,'aucun nombre de lots Godot écrit en dur dans le job');
 assert.doesNotMatch(godot,/godot-garde "|COVERAGE_GODOT|github\.event_name == 'push'/,'aucune garde sur push dans tests.yml');
 // Le nom brut d'un job sauté reste reconnu comme informatif, comme « Godot i/3 », « Godot i/7 » et la forme brute des
 // runs joués avec le tests.yml de #1451 (PR encore ouvertes).
@@ -66,12 +73,14 @@ assert.equal(isInformativeJob({name:'Godot 1/x'}),false);
 assert.ok(yaml.includes('    name: Contrôle du run push\n'),'nom du job de contrôle');
 assert.equal(isInformativeJob({name:'Contrôle du run push'}),true);
 assert.equal(isInformativeJob({name:'Validation CI'}),false);
-// Bloquants partout (créneau horaire compris depuis le 19/11/2026).
+// Bloquants partout (créneau de nuit compris depuis le 19/11/2026).
 assert.doesNotMatch(godot,/continue-on-error/);
 assert.match(godot,/CD_RAPIDE: /);
 // PR prête dont le diff touche des fichiers Godot, workflow_dispatch et créneau régulier ; à chaque fusion, c'est le
 // workflow « Garde Godot » qui tourne, pas ce job (accord de Léo via le directeur, 02/12/2026).
 assert.match(godot,/github\.event_name == 'workflow_dispatch' \|\| github\.event_name == 'schedule' \|\| \(github\.event_name == 'pull_request' && needs\.classification\.outputs\.draft != 'true' && needs\.classification\.outputs\.godot == 'true'\)/);
+// Une PR godot-ui garde ses jobs Godot obligatoires (décision de Léo, 21/12/2026).
+assert.match(godot,/needs\.classification\.outputs\.coverage == 'full' \|\| needs\.classification\.outputs\.coverage == 'native-art' \|\| needs\.classification\.outputs\.coverage == 'godot-ui'\)/);
 assert.match(yaml,/godot: \$\{\{ steps\.diff\.outputs\.godot \}\}/);
 assert.match(shardJob,/needs\.classification\.outputs\.deja_vert != 'true'/);
 assert.match(shardJob,/CD_RAPIDE_TESTS: \$\{\{ needs\.classification\.outputs\.tests_modifies \}\}/);
@@ -101,7 +110,7 @@ let verdicts=0;
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-verdict-'));
 try {
  const summary=path.join(dir,'summary.md');
- for (const [event,coverage,shards,classification,expected,draft='false',godot='skipped',godotChanged='false',jsParPush='false',controle='skipped'] of [
+ for (const [event,coverage,shards,classification,expected,draft='false',godot='skipped',godotChanged='false',jsParPush='false',controle='skipped',pushDejaTeste='false',runPr=''] of [
   ['pull_request','documentation','skipped','success',0],
   ['pull_request','web','success','success',0],
   ['pull_request','native-art','success','success',0],
@@ -151,7 +160,19 @@ try {
   ['workflow_dispatch','full','success','success',1,'false','failure'],
   ['workflow_dispatch','full','success','success',1,'false','cancelled'],
   ['pull_request','full','success','success',1,'true','success','true'],
-  // Créneau horaire (20/12/2026) : lots JS sautés car le run push du même commit les couvre ; Godot complet obligatoire.
+  // Interface Godot seule (godot-ui, décision de Léo du 21/12/2026) : lots ciblés verts ET jobs Godot verts ; jamais sur un
+  // autre événement.
+  ['pull_request','godot-ui','success','success',0,'false','success','true'],
+  ['pull_request','godot-ui','success','success',1,'false','skipped','true'],
+  ['pull_request','godot-ui','success','success',1,'false','failure','true'],
+  ['pull_request','godot-ui','skipped','success',1,'false','success','true'],
+  ['pull_request','godot-ui','failure','success',1,'false','success','true'],
+  ['pull_request','godot-ui','cancelled','success',1,'false','success','true'],
+  ['pull_request','godot-ui','skipped','success',1,'true','skipped','true'],
+  ['push','godot-ui','success','success',1,'false','skipped','false'],
+  ['workflow_dispatch','godot-ui','success','success',1,'false','success'],
+  ['schedule','godot-ui','success','success',1,'false','success'],
+  // Créneau de nuit (20/12/2026) : lots JS sautés car le run push du même commit les couvre ; Godot complet obligatoire.
   // Vérifié seulement si le contrôle du run push est vert ; push rouge, annulé côté job ou contrôle absent : jamais vert.
   ['schedule','full','success','success',0,'false','success'],
   ['schedule','full','skipped','success',0,'false','success','false','true','success'],
@@ -164,12 +185,27 @@ try {
   ['schedule','full','skipped','failure',1,'false','success','false','true','success'],
   ['schedule','web','skipped','success',1,'false','success','false','true','success'],
   ['push','full','skipped','success',1,'false','skipped','false','true','success'],
+  // Push de main déjà testé par la PR fusionnée (décision de Léo, 21/12/2026) : lots sautés acceptés seulement avec la
+  // preuve (push_deja_teste) et l'identifiant du run de PR repris ; jamais sur un autre événement ou une autre couverture.
+  ['push','full','skipped','success',0,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','false','55'],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','','55'],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','true',''],
+  ['push','full','skipped','success',1,'false','skipped','false','false','skipped','true','x;rm'],
+  ['push','full','skipped','failure',1,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','failure','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','cancelled','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['push','full','skipped','success',1,'false','failure','false','false','skipped','true','55'],
+  ['push','documentation','skipped','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['pull_request','full','skipped','success',1,'false','skipped','false','false','skipped','true','55'],
+  ['schedule','full','skipped','success',1,'false','success','false','false','skipped','true','55'],
+  ['workflow_dispatch','full','skipped','success',1,'false','success','false','false','skipped','true','55'],
   ['pull_request','full','skipped','success',1,'false','skipped','false','true','success']
  ]) {
   verdicts++;
   fs.writeFileSync(summary,'');
   const result=spawnSync(process.env.CD_BASH_EXECUTABLE||'bash',['-c',script],{
-   encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,JS_PAR_PUSH:jsParPush,CONTROLE_PUSH:controle,
+   encoding:'utf8',env:{...process.env,DRAFT:draft,EVENT_NAME:event,COVERAGE:coverage,SHARDS:shards,GODOT:godot,GODOT_CHANGED:godotChanged,JS_PAR_PUSH:jsParPush,CONTROLE_PUSH:controle,PUSH_DEJA_TESTE:pushDejaTeste,RUN_PR:runPr,
     CLASSIFICATION:classification,HEAD_SHA:'pr-head',GITHUB_SHA:'merge-commit',
     GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'123',GITHUB_STEP_SUMMARY:summary.replaceAll('\\','/')}
   });
@@ -177,6 +213,8 @@ try {
   assert.equal(result.status,expected,result.stderr+' '+[event,coverage,shards,classification,godot,godotChanged]);
   assert.match(fs.readFileSync(summary,'utf8'),expected===0?/Verdict CI : SUCCÈS/:/Verdict CI : ÉCHEC/);
   if(draft==='true'&&coverage!=='documentation')assert.match(fs.readFileSync(summary,'utf8'),/Brouillon : batterie complète non lancée/);
+  // Le run de PR repris est affiché dans le résumé du push.
+  if(event==='push'&&expected===0&&pushDejaTeste==='true')assert.match(fs.readFileSync(summary,'utf8'),/Arbre déjà testé par le run vert de la PR fusionnée : \[55\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/55\)/);
  }
 } finally {
  fs.rmSync(dir,{recursive:true,force:true});
@@ -219,7 +257,7 @@ assert.ok(garde.includes('bash ci/run-godot-suites.sh "$RUNNER_TEMP/godot-suites
 // SDK obligatoire : posé par le lanceur commun, jamais une suite sautée comptée verte.
 assert.match(fs.readFileSync(path.resolve(__dirname,'../ci/run-godot-suites.sh'),'utf8'),/^export CD_GODOT_REQUIRED=1$/m);
 for(const i of range(GODOT_GARDE_COUNT).split(', '))assert.equal(isInformativeJob({name:'Godot '+i+'/'+GODOT_GARDE_COUNT}),true);
-// Créneau horaire : décision « que reste-t-il à lancer ? » (ci/batterie-deja-couverte.sh) avec un faux gh qui rend les runs
+// Créneau de nuit : décision « que reste-t-il à lancer ? » (ci/batterie-deja-couverte.sh) avec un faux gh qui rend les runs
 // du même commit, puis attente du verdict du run push (ci/attendre-run-push.sh). Avant : 2 batteries JS par fusion (push + créneau).
 {
  const bin=fs.mkdtempSync(path.join(os.tmpdir(),'cd-ci-gh-'));

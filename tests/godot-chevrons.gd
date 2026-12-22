@@ -258,6 +258,10 @@ func run() -> void:
 		var tag := str(taille.x)
 		# Fiche, vue d'ensemble.
 		app.management_ui.immersive_player_tab = 0
+		# Les traits singuliers (#1933) allongent volontairement la Vue d'ensemble d'une bande en bas de page (la page défile) ;
+		# ce contrôle porte sur les pastilles de la fiche, pas sur cette bande : ce joueur n'en a pas ici.
+		var traits_joueurs: Variant = app.model.get("clubLife", {}).get("traitsSinguliers", {}).get("joueurs")
+		if traits_joueurs is Dictionary: (traits_joueurs as Dictionary).erase(str(id))
 		check(app.navigation_controller.open_entity({"kind": "player", "id": id}), tag + " : fiche ouverte")
 		app.management_ui.immersive_player_tab = 0
 		app._render()

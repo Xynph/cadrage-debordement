@@ -2,17 +2,19 @@
 // Registre des marques de rejeu du journal d'actions (action-journal.cjs), étape 1 du découpage du moteur
 // (captures/decoupage-moteur/PLAN.md). Chaque ligne : une marque « X:true » écrite sur les actions neuves, et le drapeau
 // `nativeAncienY` que le rejeu d'une ligne SANS cette marque pose dans la VM pour garder l'ancien comportement.
-// Ajouter une nouveauté = une ligne ici (plus de bloc à tenir à jour dans worker.cjs).
+// Ajouter une nouveauté = une ligne ici (plus de bloc à tenir à jour dans worker.cjs), plus sa phrase « "X":true : … »
+// dans l'en-tête d'action-journal.cjs : tests/journal-marques.cjs refuse une marque sans phrase ou sans explication.
 //   ancien    : nom du drapeau posé sur le contexte (lu par les modules : globalThis.<ancien>)
 //   marque    : clé de la ligne de journal ; drapeau = (marque absente ou différente de true)
 //   sauf      : commande dont la ligne ne porte jamais la marque (drapeau faux pour elle)
 //   seulement : drapeau vrai seulement pour cette commande
 //   doc       : pourquoi (ce que faisait le moteur avant la marque)
 const MARQUES = Object.freeze([
-  {ancien:"nativeAnciennePaieStaffMonde",marque:"paieStaffMonde",doc:""},
+  {ancien:"nativeAnciennePaieStaffMonde",marque:"paieStaffMonde",doc:"Avant paieStaffMonde : en carrière Monde, la paie des contrats du staff n'entrait pas au budget et aucun forfait n'était couvert par une séance (club-budget.cjs, staff-employment.cjs, #1519, 04/12/2026)."},
   {ancien:"nativeAncienForfaitStaff",marque:"staffForfait",doc:"Un journal v2 a pu confirmer un renfort au barème nominatif de l’époque."},
   {ancien:"nativeAncienRecuStaff",marque:"staffRecu",doc:"Avant staffRecu : la clôture retirait de la paie ordinaire les renforts du moment, et un club retrouvé sans cible ne soignait pas avec ses renforts au forfait."},
   {ancien:"nativeAncienEffetsSimules",marque:"effetsSimules",doc:"Avant effetsSimules : matchs suivis de loin avec l'ancien calcul d'usure et de blessure (league-detail.cjs)."},
+  {ancien:"nativeAncienBlessuresLongues",marque:"blessuresLongues",doc:"Avant blessuresLongues : aucune blessure de match au-delà de 4 semaines (fragilite.cjs, effets-simules.cjs, blessures-match.json, 20/12/2026)."},
   {ancien:"nativeAncienEffetsSelections",marque:"effetsSelections",doc:"Avant effetsSelections : matchs de sélection sans fatigue ni blessure (international-native.cjs, lot F2)."},
   {ancien:"nativeAncienOffresSelections",marque:"offresSelections",doc:"Avant offresSelections : postes de sélectionneur d'avant le 07/12/2026 (offres d'office, prise de poste libre directe)."},
   {ancien:"nativeAncienAmicaux",marque:"amicauxJouables",doc:"Avant amicauxJouables : amicaux au courrier seulement, sans match, fatigue, blessure ni récupération (reprise.cjs)."},
@@ -40,7 +42,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienDepartSuivi",marque:"departSuivi",doc:"Avant departSuivi : un joueur suivi qui quitte le circuit restait en ligne « Retraité », sans lettre (liste-suivi.cjs, 14/12/2026)."},
   {ancien:"nativeAncienCourrierRepos",marque:"courrierRepos",doc:"Avant courrierRepos : courriers de repos d'un seul auteur et aucun avis écrit de Gabi (club-mail.cjs, 16/12/2026)."},
   {ancien:"nativeAncienPointCrise",marque:"pointCrise",doc:"Avant pointCrise : ni point de crise de Gabi après trois défaites, ni débrief remplacé (club-mail.cjs, 16/12/2026)."},
-  {ancien:"nativeAncienEnveloppe",marque:"enveloppe2026",doc:"Avant enveloppe2026 : enveloppe de transferts à 1,5 % des recettes, facteur confiance de 0,75 à 1,25 (budget-transferts.json, « ancien » ; 20/12/2026)."},
+  {ancien:"nativeAncienEnveloppe",marque:"enveloppeBudget",doc:"Avant enveloppeBudget : enveloppe de transferts à 1,5 % des recettes, facteur confiance de 0,75 à 1,25 (budget-transferts.json, « ancien » ; 20/12/2026)."},
   {ancien:"nativeAncienRapportsAvantSaison",marque:"rapportsAvantSaison",doc:"Avant rapportsAvantSaison : missions et observations du recrutement n'avançaient pas avant la saison (avant-saison.cjs)."},
   {ancien:"nativeAncienneRechercheFM",marque:"rechercheFM",doc:"Avant rechercheFM : l'ancienne recherche ciblée (une à la fois, joueurs trouvés observés ; recherche-ciblee.cjs)."},
   {ancien:"nativeAncienDebuts",marque:"debutsJeune",doc:"Avant debutsJeune : aucun premier moment d'un jeune écrit ni courrier « Les débuts d'un jeune » (memoire-joueurs.cjs, club-mail.cjs)."},
@@ -52,7 +54,13 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienSansRecuStaff",marque:"staffSansRecu",doc:"Avant staffSansRecu : une séance jouée sans reçu laissait la clôture retirer de la paie ordinaire les renforts réglés après elle, et la prévision comptait leur forfait de la semaine."},
   {ancien:"nativeAncienPrevisionSemaineOuverte",marque:"previsionSemaineOuverte",doc:"Avant previsionSemaineOuverte : la prévision de la semaine ouverte comptait la paie ordinaire du moment, pas celle de la séance."},
   {ancien:"nativeAncienParcours",marque:"parcoursJoueur",doc:"Avant parcoursJoueur : aucun fait de parcours (blessure, retour, prolongation, prêt) écrit dans la mémoire des joueurs (memoire-joueurs.cjs, 19/12/2026)."},
-  {ancien:"nativeAncienDefaiteRecit",marque:"defaiteRecit",doc:"Avant defaiteRecit : une défaite marquante ne laisse ni mot du vestiaire ni souvenir dans la mémoire du club (club-mail.cjs, 19/12/2026)."}
+  {ancien:"nativeAncienDefaiteRecit",marque:"defaiteRecit",doc:"Avant defaiteRecit : une défaite marquante ne laisse ni mot du vestiaire ni souvenir dans la mémoire du club (club-mail.cjs, 19/12/2026)."},
+  {ancien:"nativeAncienPlafondRecit",marque:"plafondRecit",doc:"Avant plafondRecit : le récit de défaite ne comptait pas dans le plafond de mails du jour (jusqu'à 4 le même jour) (club-mail.cjs, 21/12/2026)."},
+  {ancien:"nativeAncienClubsGeresLibres",marque:"clubsGeresLibres",doc:"pendant une fenêtre de recrutement, un club géré estimait la note d'un libre par son seul salaire (recruitmentEvidence sans rapport) et signait sous sa limite de salaire seule (dist/ai-roster-cycle.js, affaires-transferts.json libre.clubsGeres, 21/12/2026)."},
+  {ancien:"nativeAncienSurcoutTitulaire",marque:"surcoutTitulaire",doc:"le salaire demandé par un joueur libre ou en fin de contrat valait son salaire de marché, même s'il serait titulaire chez nous (dist/economy.js salaryDemandBreakdown, club-budget.cjs surcoutTitulaire, affaires-transferts.json libre.surcoutTitulaire, 21/12/2026)."},
+  {ancien:"nativeAncienPrimeLibreValeur",marque:"primeLibreValeur",doc:"Avant primeLibreValeur : la prime de signature d'un joueur libre ou d'un pré-contrat valait deux semaines de salaire, quelle que soit sa valeur (club-budget.cjs, calendrier-mutations.cjs, affaires-transferts.json libre, 21/12/2026)."},
+  {ancien:"nativeAncienProlongeTitulaires",marque:"prolongeTitulaires",doc:"Avant prolongeTitulaires : un club géré laissait partir ses titulaires en fin de contrat faute de place sous sa limite de salaires ou au mérite (ai-roster-cycle.js, 21/12/2026)."},
+  {ancien:"nativeAncienPlaintesSuivantes",marque:"plaintesSuivantes",doc:"Avant plaintesSuivantes : un joueur ayant déjà écrit sur son temps de jeu dans la fenêtre de 30 jours bloquait la plainte des autres (club-mail.cjs, 21/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

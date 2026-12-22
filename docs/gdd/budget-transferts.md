@@ -202,7 +202,7 @@ Valeurs proposées (`native/engine/budget-transferts.json`) :
 **Audit d'équilibre du 20/12/2026** (`captures/equilibre-carriere/RAPPORT.md`, choix de Léo) : sur trois saisons passives,
 l'enveloppe du club 29 (160 à 210 k€) n'était jamais dépensée et la caisse montait de 2,3 à 3,5-3,8 M€ ; la confiance du
 conseil ne pesait presque pas (facteur 0,75 à 1,25). `taux` 0,015 → **0,03** partout et `confiance.min` 0,75 → **0,5**.
-Les lignes de journal sans la marque `enveloppe2026` se rejouent avec l'ancien réglage (`ancien` dans le même fichier).
+Les lignes de journal sans la marque `enveloppeBudget` se rejouent avec l'ancien réglage (`ancien` dans le même fichier).
 
 Exemple (Castres Tarn Rugby, Top 14, carrière Monde neuve) : recettes 29,6 M€, entreprise actionnaire,
 confiance 72, caisse 3,7 M€, réserve 3,78 M€ → 29,6 M × 0,03 × 1,0 × 1,04 × 0,98 ≈ 904 000, soit **900 000 €** (480 000 € avant le 20/12/2026) ;

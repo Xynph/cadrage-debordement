@@ -31,8 +31,8 @@ before(() => {
     profil = fs.readFileSync(path.join(dataDir, 'PrototypeGodot', 'donnees.json'));
     base = journal.sha256(profil);
     // Nouvelle ligne de journal : le joueur visé refuse le club 102 tel quel (vedettes-petits-clubs.cjs). Même profil avec
-    // un XV un peu plus fort (+2 : sa demande reste la même) pour qu'il vienne ; les journaux d'origine gardent leur profil.
-    jeu.bridge.vm.run('for (const p of club().players.slice().sort((a, b) => b.rating - a.rating).slice(0, 15)) { p.rating += 2; if (p.dev) p.dev.potential = Math.max(p.dev.potential, p.rating); }');
+    // un XV plus fort (+7 depuis l'écart de refus de 5 points, #1947 ; sa demande reste la même) pour qu'il vienne ; les journaux d'origine gardent leur profil.
+    jeu.bridge.vm.run('for (const p of club().players.slice().sort((a, b) => b.rating - a.rating).slice(0, 15)) { p.rating += 7; if (p.dev) p.dev.potential = Math.max(p.dev.potential, p.rating); }');
     jeu.call('save');
     const renforce = fs.readFileSync(path.join(dataDir, 'PrototypeGodot', 'donnees.json'));
     fort = { profil: renforce, base: journal.sha256(renforce) };
@@ -99,9 +99,14 @@ test('Monde : sans marque, le rejeu garde le calcul de main même si la prime es
 });
 
 test('Monde : une nouvelle offre conserve son régime après reprise', t => {
-  const offre = cas['0e3c3a408'].actions[0].p;
   const support = partie(t, fort);
-  const { affaire } = support.ouvrir().call('affaire_contrat', offre).meta;
+  const ouvert = support.ouvrir();
+  // Piste B (21/12/2026) : ce libre serait titulaire chez nous et demande plus (surcoutTitulaire) ; le salaire de l'offre de
+  // la base suit le même surcoût, pour rester au même écart de la demande (contre-offre de l'agent).
+  const base0 = cas['0e3c3a408'].actions[0].p;
+  const k = Number(ouvert.bridge.vm.run(`typeof surcoutTitulaire==='function'?surcoutTitulaire(S.market.find(p=>p.id===${JSON.stringify(base0.playerId)}),S):1`));
+  const offre = { ...base0, salaire: Math.round(base0.salaire * k / 100) * 100 };
+  const { affaire } = ouvert.call('affaire_contrat', offre).meta;
   assert.equal(affaire.etape, 3, 'les 52 semaines donnent une contre-offre pour ce salaire');
   assert.equal(affaire.echanges.at(-1).kind, 'contre');
   const actions = support.disque.read(fort.base).actions;

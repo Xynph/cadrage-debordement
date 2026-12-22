@@ -103,13 +103,46 @@
 // 19/12/2026) ; sans ce champ, rien d'écrit.
 // "souvenirAnnee":true : courrier « Il y a un an » (un fait réel de la mémoire du club, daté de la saison précédente, une fois par mois
 // au plus, jamais deux fois le même ; club-mail.cjs) ; sans ce champ, aucun souvenir n'est écrit.
+// Marques suivantes : la phrase « sans ce champ » reprend l'explication de leur ligne de journal-marques.cjs.
+// "paieStaffMonde":true : en carrière Monde, la paie des contrats du staff entre au budget (staff-employment.cjs, #1519,
+// 04/12/2026) ; sans ce champ, ni paie du staff au budget Monde ni forfait couvert par une séance.
+// "staffForfait":true : renforts du staff réglés au forfait ; sans ce champ, un journal v2 a pu confirmer un renfort au
+// barème nominatif de l'époque.
+// "staffRecu":true : reçu de séance du staff ; sans ce champ, la clôture retirait de la paie ordinaire les renforts du
+// moment, et un club retrouvé sans cible ne soignait pas avec ses renforts au forfait.
+// "amicalDirect":true (jamais sur set_tactics) : amical joué en direct à son jour ; sans ce champ, l'amical se dispute dès
+// son jour, sans direct, et l'été des saisons suivantes est sauté.
+// "vedettes":true : un joueur peut refuser de venir pour la taille du club (club-budget.cjs, vedetteRefus) ; sans ce
+// champ, aucun refus.
+// "rechercheFM":true : recherche ciblée « comme FM » (recherche-ciblee.cjs) ; sans ce champ, l'ancienne recherche
+// ciblée (une à la fois, joueurs trouvés observés).
+// "dotationCloture":true : les prolongations du 1er juillet comptent ce que la clôture verse (calendrier-mutations.cjs) ;
+// sans ce champ, 2,5 M€ par club géré.
+// "staffSansRecu":true : séance jouée sans reçu ; sans ce champ, la clôture retirait de la paie ordinaire les renforts
+// réglés après elle, et la prévision comptait leur forfait de la semaine.
+// "previsionSemaineOuverte":true : la prévision de la semaine ouverte compte la paie de la séance (club-budget.cjs) ;
+// sans ce champ, elle comptait la paie ordinaire du moment.
 // "vedettesEcart":true : une vedette refuse un club dont elle dépasse les 15 meilleurs de l'écart réglé dans
 // affaires-transferts.json (vedette.ecart, 5 points depuis le 20/12/2026) ; sans ce champ, l'écart d'avant (10 points).
 // "resteNote":true : la note de fin de saison garde le reste de son arrondi d'une saison à l'autre (p.dev.resteNote,
 // in-season-development.cjs, 20/12/2026) ; sans ce champ, l'arrondi d'avant (un déclin de moins d'un demi-point s'efface).
-// "enveloppe2026":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
+// "blessuresLongues":true : une blessure de match sur huit environ dure de 5 à 16 semaines (blessures-match.json, fragilite.cjs,
+// 20/12/2026) ; sans ce champ, de 1 à 4 semaines comme avant.
+// "plafondRecit":true : le récit de défaite compte parmi les mails du jour (cadence.maxParJour, club-mail.cjs, 21/12/2026) ;
+// sans ce champ, il passait en plus des autres (jusqu'à 4 mails le même jour).
+// "plaintesSuivantes":true : le courrier « temps de jeu » va au plus lésé qui n'a pas déjà écrit dans la fenêtre de 30 jours
+// (club-mail.cjs, 21/12/2026) ; sans ce champ, un joueur déjà servi bloquait la plainte des autres.
+// "prolongeTitulaires":true : à la bascule, un club géré prolonge ses 15 meilleurs au poste comme des joueurs indispensables
+// (limite de salaires frôlée, plafond de la ligue jamais franchi ; ai-roster-cycle.js, 21/12/2026) ; sans ce champ, règle d'avant.
+// "primeLibreValeur":true : la prime de signature d'un joueur libre ou d'un pré-contrat vaut au moins une part de sa valeur
+// (affaires-transferts.json libre, club-budget.cjs, calendrier-mutations.cjs, 21/12/2026) ; sans ce champ, deux semaines de salaire.
+// "surcoutTitulaire":true : un joueur libre ou en fin de contrat qui serait titulaire chez nous demande +15 à +25 % de salaire
+// (affaires-transferts.json libre.surcoutTitulaire, club-budget.cjs, 21/12/2026) ; sans ce champ, son salaire de marché.
+// "clubsGeresLibres":true : pendant une fenêtre de recrutement, un club géré évalue la vraie note d'un libre à ±2 près et sa limite
+// de salaire s'élargit de 3 % pour un libre (ai-roster-cycle.js, affaires-transferts.json libre.clubsGeres, 21/12/2026) ; sans ce champ, règle d'avant.
+// "enveloppeBudget":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
 // 20/12/2026) ; sans ce champ, réglages d'avant (« ancien » du même fichier).
-// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `enveloppe2026`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `vedettes`, `vedettesEcart`, `resteNote`, `enveloppeBudget`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

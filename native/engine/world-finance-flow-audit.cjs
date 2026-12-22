@@ -70,6 +70,9 @@ const flowName = x => FLOW_ALIASES[x.fn] ? {...x, fn:FLOW_ALIASES[x.fn]} : x;
 function weeklyFlow(fn) {
   if (FLOWS[fn]) return FLOWS[fn];
   if (fn === 'calContratsIAJuillet') return 'july-provision';
+  // Fenêtre de recrutement en saison (semaine 13) : les signatures de libres par les clubs gérés (piste C2, 21/12/2026)
+  // paient leur prime, déclarée par les événements d'effectif de la même fonction, comme à la bascule.
+  if (fn === 'aiRosterRecruitmentWeek') return 'recruit-week';
   return flowName({fn}).fn === 'aiRosterContracts' ? 'july-contracts' : null;
 }
 function reconcile(before, after, trace) {
@@ -110,8 +113,11 @@ function reconcile(before, after, trace) {
     const fees = sum((trace.events || []).map(flowName)
       .filter(e => e.clubId === c.id && e.fn === 'aiRosterContracts' && ['renew', 'recruit'].includes(e.kind)).map(e => e.fee));
     const contracts = {expected:0 - fees, observed:byFlow['july-contracts'] || 0, provision:byFlow['july-provision'] || 0};
+    const recruitFees = sum((trace.events || []).filter(e => e.clubId === c.id && e.fn === 'aiRosterRecruitmentWeek' && e.kind === 'recruit').map(e => e.fee));
+    const recruits = {expected:0 - recruitFees, observed:byFlow['recruit-week'] || 0};
+    recruits.matched = recruits.expected === recruits.observed;
     contracts.matched = contracts.expected === contracts.observed && contracts.provision === 0;
-    const residual = delta - (billing ? billing.expected : 0) - transfers.expected - contracts.expected;
+    const residual = delta - (billing ? billing.expected : 0) - transfers.expected - contracts.expected - recruits.expected;
     // Dette : seul le remboursement du prêt de l'actionnaire la fait bouger en semaine (pretRembourser, appelé
     // par la facturation). Elle baisse exactement de l'écriture « Remboursement du prêt » rejouée, et l'encours
     // enregistré du prêt (pretsActionnaires) baisse d'autant.
@@ -123,9 +129,9 @@ function reconcile(before, after, trace) {
       outstandingBefore:restant(before), outstandingAfter:restant(after)};
     loan.matched = loan.expected === loan.observed && loan.outstandingAfter === loan.outstandingBefore + repaid;
     const unknownDebts = debts.filter(w => w.fn !== 'pretRembourser').map(w => ({fn:w.fn, delta:w.delta}));
-    const reconciled = conserved && !!billing && billing.matched && transfers.matched && contracts.matched && !unknownWrites.length && humanFlow === 0 && residual === 0
+    const reconciled = conserved && !!billing && billing.matched && transfers.matched && contracts.matched && recruits.matched && !unknownWrites.length && humanFlow === 0 && residual === 0
       && debtConserved && loan.matched && !unknownDebts.length && lent;
-    return {clubId:c.id, kind:'ai', delta, traced, conserved, billing, transfers, contracts, unknownWrites, residual, debtDelta, debtConserved, loan, unknownDebts,
+    return {clubId:c.id, kind:'ai', delta, traced, conserved, billing, transfers, contracts, recruits, unknownWrites, residual, debtDelta, debtConserved, loan, unknownDebts,
       payrollBefore:wages(c), payrollAfter:wages(next), pretes,
       status:reconciled ? 'reconciled' : 'unknown',
       ...(reconciled ? {} : {note:'Untraced write, unknown engine flow or residual: no invented attribution.'})};
@@ -138,7 +144,7 @@ function reconcile(before, after, trace) {
       billingMatched:ai.filter(r => r.billing?.matched).length,
       transferClubs:ai.filter(r => r.transfers.accords.length).length,
       transferNet:sum(ai.map(r => r.transfers.observed)),
-      contracts:sum(ai.map(r => r.contracts.observed)), loanedWages:sum(ai.map(r => r.pretes)),
+      contracts:sum(ai.map(r => r.contracts.observed)), recruits:sum(ai.map(r => r.recruits.observed)), loanedWages:sum(ai.map(r => r.pretes)),
       loanRepayments:sum(ai.map(r => r.loan.observed)), loanClubs:ai.filter(r => r.loan.observed).length,
       delta:sum(ai.map(r => r.delta)), residual:sum(ai.map(r => r.residual))}};
 }

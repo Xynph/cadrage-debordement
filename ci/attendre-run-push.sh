@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Attend le verdict d'un run « Tests JavaScript » (push) de main pour le créneau horaire qui n'a pas refait les lots JS.
+# Attend le verdict d'un run « Tests JavaScript » (push) de main pour le créneau de nuit qui n'a pas refait les lots JS.
 # Vert : 0. Annulé (remplacé par un run plus récent qui teste ce commit avec les suivants) : 0 avec avis. Autre fin : 1.
 set -uo pipefail
 run="$1"

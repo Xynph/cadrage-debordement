@@ -12,5 +12,5 @@
   "arrondi": 10000,
   "rallonge": { "confianceMin": 55, "partEnveloppe": 0.5, "maxParSaison": 2, "coutAccordee": 3, "coutRefusee": 1, "arrondi": 1000, "moisSilence": 3 },
   "partReport": 0.25,
-  "ancien": { "source": "Avant l'audit d'équilibre du 20/12/2026 : rejeu des lignes de journal sans marque enveloppe2026", "taux": { "elite": 0.015, "accession": 0.015, "defaut": 0.015 }, "confianceMin": 0.75 }
+  "ancien": { "source": "Avant l'audit d'équilibre du 20/12/2026 : rejeu des lignes de journal sans marque enveloppeBudget", "taux": { "elite": 0.015, "accession": 0.015, "defaut": 0.015 }, "confianceMin": 0.75 }
 }

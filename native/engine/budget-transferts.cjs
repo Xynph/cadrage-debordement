@@ -38,7 +38,7 @@ function enveloppe({ recettes, division, type, confiance, cash, reserve }, R = R
 }
 
 // Réglages de l'enveloppe selon la ligne de journal (audit d'équilibre du 20/12/2026 : taux 1,5 % → 3 %, plancher du
-// facteur confiance 0,75 → 0,5). Ligne sans marque « enveloppe2026 » (nativeAncienEnveloppe) : réglages d'avant (R.ancien).
+// facteur confiance 0,75 → 0,5). Ligne sans marque « enveloppeBudget » (nativeAncienEnveloppe) : réglages d'avant (R.ancien).
 function reglagesEnveloppe(R = REGLAGES, ancien = false) {
   if (!ancien || !R.ancien) return R;
   return { ...R, taux: R.ancien.taux, confiance: { ...R.confiance, min: R.ancien.confianceMin } };

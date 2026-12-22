@@ -189,7 +189,7 @@ func attendre_proposition(id: String, n_avant: int, secondes := 60) -> Dictionar
 		await wait_engine()
 	return a
 
-## Un joueur d'un autre club, achetable dans le budget de départ (70 000 €) : le moins cher disponible sans clause.
+## Un joueur d'un autre club, de 50 000 à 70 000 € (budget de départ du décor : 250 000 €) : le plus cher disponible sans clause.
 func choisir_candidat() -> void:
 	var meilleur := {}
 	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):

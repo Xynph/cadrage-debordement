@@ -240,12 +240,20 @@ func _disposer() -> void:
 		var s := _rect(sections)
 		var d := _rect(dock)
 		zone = Rect2(s.position.x, s.end.y + 10.0 * k, s.size.x, d.position.y - s.end.y - 20.0 * k)
+		# Le lecteur de musique (#1939) occupe le bas du creux, juste au-dessus du pied : Gabi s'arrête au-dessus de lui.
+		var lecteur := _trouver("LecteurMusique")
+		if lecteur != null and lecteur.is_visible_in_tree():
+			var l := _rect(lecteur)
+			if l.position.y < zone.end.y: zone.size.y = maxf(0.0, l.position.y - 10.0 * k - zone.position.y)
 	disque = Rect2()
 	bulle = Rect2()
 	if zone.size.y >= 90.0 * k and zone.size.x >= 60.0:
 		var diametre := clampf(minf(zone.size.x * .52, zone.size.y * .5), 48.0, 150.0 * k + 30.0)
-		disque = Rect2(zone.position.x + 22.0 * k, zone.end.y - diametre, diametre, diametre)
 		var h := maxf(40.0, 76.0 * k)
+		# Creux court (petit écran, lecteur de musique au-dessus du pied) : le visage rétrécit pour que la bulle reste dans le creux
+		# au lieu de recouvrir les entrées du menu.
+		diametre = minf(diametre, maxf(32.0, zone.size.y - h - maxf(16.0, 30.0 * k)))
+		disque = Rect2(zone.position.x + 22.0 * k, zone.end.y - diametre, diametre, diametre)
 		bulle = Rect2(zone.position.x + 16.0 * k, disque.position.y - h - maxf(16.0, 30.0 * k), minf(_largeur_bulle(k, h), zone.size.x - 24.0 * k), h)
 	_cadre.visible = disque.size.x > 8.0
 	_cadre.position = disque.position

@@ -84,6 +84,8 @@ func importer(variable: String) -> void:
 	check(not export.is_empty() and app._command("import", {"text": FileAccess.get_file_as_string(export)}), "Carrière importée · " + variable)
 	await wait_worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
+	# Un dilemme de gestion ouvert (#1935) couvre l'écran et avale les clics : choisi avant d'ouvrir la semaine de doublon.
+	await ContextualFlow.settle_dilemme(app, self, check)
 	app.coach.close()
 	await settle()
 
@@ -186,6 +188,12 @@ func retour() -> void:
 		await click_id(str(bouton.name))
 		await wait_worker()
 		check(app.bridge.last_response_ok, "« Garder dans le groupe » accepté")
+	# Un dilemme de gestion (#1935) a pu s'ouvrir depuis l'import : il couvre l'écran et avale le clic.
+	await ContextualFlow.settle_dilemme(app, self, check)
+	# Choisi, la fenêtre reste ouverte pendant la marge de revirement : le joueur la ferme (Échap) avant de revenir à la page.
+	var dilemme_ouvert: Control = load("res://ui/dilemme_fenetre.gd").ouvert(app)
+	if dilemme_ouvert != null: dilemme_ouvert.fermer()
+	await settle(10)
 	if found("DoublonSuivreStaff") != null:
 		await click_id("DoublonSuivreStaff")
 		await wait_worker()

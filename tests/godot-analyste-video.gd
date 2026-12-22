@@ -24,9 +24,24 @@ func check(ok: bool, message: String) -> void:
 	checks += 1
 	if not ok: failures.append(message); printerr("FAIL: ", message)
 
+var trace: Array[String] = []
+var _derniere_commande := ""
+var _attendait := false
+
+## Journal des réponses du moteur vues pendant l'attente (commande, attente) : sert au diagnostic d'un verdict sans fenêtre.
+func surveiller() -> void:
+	if app == null: return
+	if str(app.last_command) != _derniere_commande or bool(app.waiting) != _attendait:
+		_derniere_commande = str(app.last_command)
+		_attendait = bool(app.waiting)
+		trace.append("%dms:%s:%s" % [Time.get_ticks_msec() % 1000000, _derniere_commande, _attendait])
+		if trace.size() > 12: trace.pop_front()
+
 func settle(frames := 8) -> void:
 	if DisplayServer.get_name() != "headless": await create_timer(.3).timeout
-	for frame in frames: await process_frame
+	for frame in frames:
+		await process_frame
+		surveiller()
 
 func taille(t: Vector2i) -> void:
 	root.size = t
@@ -73,6 +88,42 @@ func ecran() -> Rect2:
 func fenetre() -> Node:
 	var f := app.find_child(Analyste.FENETRE, true, false)
 	return f if f != null and not f.is_queued_for_deletion() else null
+
+func C_DENSITE() -> float:
+	return load("res://ui/immersive08/components.gd").density
+
+## Le panneau est plus haut que la zone de lecture quand le courrier réserve de la place à ses pièces liées (selon les
+## données du match) : les derniers verdicts se lisent alors en faisant défiler, comme le fait le joueur. Sans cela le clic
+## tombait sur le bouton du pied (courrier ouvert vers la Préparation) et non sur le verdict.
+func montrer(lien: Control) -> void:
+	var lecture := trouver("InboxReadingScroll") as ScrollContainer
+	if lecture == null: return
+	lecture.ensure_control_visible(lien)
+	await settle()
+
+## Mise en page du pied du courrier : défilement, pied, bouton d'ouverture, panneau, densité (diagnostic d'un chevauchement).
+func pied_du_courrier() -> String:
+	var bt := trouver("InboxClubMailOpen")
+	var ft := trouver("InboxFooter")
+	var sc := trouver("InboxReadingScroll")
+	var fo := trouver("AnalysteFond")
+	return "PIED densité %.3f défilement %s pied %s bouton %s fond %s" % [load("res://ui/immersive08/components.gd").density, rect(sc) if sc else "-", rect(ft) if ft else "-", rect(bt) if bt else "-", rect(fo) if fo else "-"]
+
+## Contrôles qui captent la souris au point `pt`, du plus bas au plus haut dans l'arbre (les 8 derniers).
+func dessus_du_point(pt: Vector2) -> Array:
+	var sortie: Array = []
+	for c: Control in app.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and c.get_global_rect().has_point(pt): sortie.append("%s@%s" % [c.name, c.get_global_rect()])
+	return sortie.slice(-8)
+
+## Ce qui se trouvait au point cliqué quand un verdict n'ouvre pas sa fenêtre (diagnostic des échecs rares de la CI).
+func diagnostic_clic(lien: Variant, pt: Vector2) -> String:
+	var vivant := is_instance_valid(lien)
+	var dessus: Array = []
+	for c: Control in app.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and c.get_global_rect().has_point(pt): dessus.append(str(c.name))
+	var lecture := trouver("InboxReadingScroll") as ScrollContainer
+	return "lien_vivant %s lien %s dans_arbre %s point %s écran %s lecture %s défilement %s attente %s route %s journal %s fenêtres %s au point %s" % [vivant, rect(lien) if vivant else "-", lien.is_inside_tree() if vivant else false, pt, ecran(), rect(lecture) if lecture != null else "-", lecture.scroll_vertical if lecture != null else -1, app.waiting, app.route, trace, app.find_children("*Fenetre*", "Control", true, false).map(func(n: Node) -> String: return str(n.name)).slice(0, 6), dessus.slice(-6)]
 
 func menu_carriere() -> bool:
 	for w: Node in app.find_children("*PauseMenu", "", true, false):
@@ -169,13 +220,23 @@ func run() -> void:
 		# Occasions : un ballon par essai.
 		var ballons := app.find_children("AnalysteEssaiLien*", "Button", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
 		check(ballons.size() == essais[0] + essais[1], "%s : un ballon par essai sur la courbe des occasions (%d)" % [nom, ballons.size()])
+		# Pire cas rendu déterministe : selon les données du match, le courrier réserve ~226 px à ses pièces liées et la zone de
+		# lecture est plus courte que le panneau (les derniers verdicts sont alors hors de la zone visible). On y est toujours.
+		if lecture != null:
+			var ft := trouver("InboxFooter")
+			lecture.size.y -= 226.0 * C_DENSITE()
+			if ft != null: ft.position.y -= 226.0 * C_DENSITE()
+			await settle()
 		# Verdicts → petite fenêtre.
 		for v: Array in [["attaque", "AnalysteOccasions"], ["occasions", "AnalysteOccasions"], ["domination", "AnalysteDomination"], ["conquete", "AnalysteConquete"], ["discipline", "AnalysteConquete"], ["defense", "AnalysteJoueurs"]]:
 			var lien := trouver("AnalysteVerdictLien_" + str(v[0]))
 			check(lien != null, "%s : verdict %s cliquable" % [nom, v[0]])
 			if lien == null: continue
+			await montrer(lien)
+			var pt: Vector2 = lien.get_global_transform_with_canvas() * (lien.size * .5)
+			var avant := dessus_du_point(pt) + [pied_du_courrier()]
 			await cliquer(lien)
-			check(fenetre() != null, "%s : verdict %s → petite fenêtre" % [nom, v[0]])
+			check(fenetre() != null, "%s : verdict %s → petite fenêtre%s" % [nom, v[0], "" if fenetre() != null else " ; AVANT le clic au point : %s ; %s" % [avant, diagnostic_clic(lien, pt)]])
 			var panneau := trouver(Analyste.FENETRE + "Panneau")
 			check(panneau != null and ecran().encloses(rect(panneau)), "%s : fenêtre %s entière à l'écran" % [nom, v[0]])
 			if panneau != null: check(panneau.find_child(str(v[1]), true, false) != null, "%s : fenêtre %s montre %s" % [nom, v[0], v[1]])

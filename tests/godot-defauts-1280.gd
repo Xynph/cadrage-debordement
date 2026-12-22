@@ -307,11 +307,38 @@ func coupes_staff(racine: Node) -> Array[String]:
 			parent = parent.get_parent()
 	return sortie_liste
 
+## La piste jouée est tirée au hasard : le contrôle joue donc toujours le titre le PLUS LARGE de la liste (pire cas), pour que
+## le titre du lecteur de musique soit vérifié entier à chaque passage et pas une fois sur trente.
+func lecteur_titre_le_plus_large() -> void:
+	var lecteur := app.find_child("LecteurMusique", true, false) as Control
+	if lecteur == null or not visible(lecteur): return
+	var titre := lecteur.find_child("LecteurTitre", true, false) as Label
+	var deck: Node = app.soundscape.music()
+	var police: Font = titre.get_theme_font("font")
+	var corps: int = titre.get_theme_font_size("font_size")
+	var pire := ""
+	var large := -1.0
+	for piste: Dictionary in deck.tracks():
+		var l := police.get_string_size(str(piste.title), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+		if l > large:
+			large = l
+			pire = str(piste.id)
+	deck._current = pire
+	deck.state_changed.emit()
+	await poser(4)
+	verifier(titre.text == deck.title_of(pire), "Lecteur 1280 : le titre le plus large est joué (« %s »)" % titre.text)
+	var r := titre.get_global_rect()
+	var voulu := titre.get_theme_font("font").get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre.get_theme_font_size("font_size")).x
+	verifier(voulu <= r.size.x + 1.0, "Lecteur 1280 : titre « %s » entier (%.0f px voulus, %.0f dispo)" % [titre.text, voulu, r.size.x])
+	verifier(titre.get_theme_font_size("font_size") >= 12, "Lecteur 1280 : titre en 12 px au moins (%d)" % titre.get_theme_font_size("font_size"))
+	print("DEFAUTS_1280 Lecteur : « %s » %.0f / %.0f px, police %d" % [titre.text, voulu, r.size.x, titre.get_theme_font_size("font_size")])
+
 func staff_tout() -> void:
 	app.management_ui["staff_services_vue"] = "tous"
 	app.StaffViews.reading(app).navigation_id = ""
 	app._navigate("Staff")
 	await poser(24)
+	await lecteur_titre_le_plus_large()
 	var page: Node = app.root_content
 	var lignes := page.find_children("StaffRenew", "", true, false).size()
 	verifier(lignes >= 3, "Staff 1280 : tableau « Tout le staff » affiché (%d lignes)" % lignes)

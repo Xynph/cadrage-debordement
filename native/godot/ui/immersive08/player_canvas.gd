@@ -127,8 +127,11 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var traits: Dictionary = FicheTraits.donnees(app,str(player.get("id",""))) if source=="squad" and active==0 else {}
 	var extra := FicheTraits.EXTRA if not traits.is_empty() else 0.0
 	var bas := HAUTEUR+extra-50
+	# Petite fenêtre (1280 × 720) : la bande des traits est repoussée sous le bord visible, sinon son haut dépasse au bas de la page
+	# derrière le pied « Espace Continuer » ; on la voit en défilant.
+	var ecart_traits := FicheTraits.ECART_PETIT_ECRAN if C.dense() and not traits.is_empty() else 0.0
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
-	if C.dense() and active in [0,4]: page.custom_minimum_size.y = (1250+extra) * C.density
+	if C.dense() and active in [0,4]: page.custom_minimum_size.y = (1250+extra+ecart_traits) * C.density
 	elif extra > 0.0: page.custom_minimum_size.y = (HAUTEUR+extra) * C.density
 	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top, app, player) * C.density
 	match active:
@@ -136,7 +139,7 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
 			var bande := FicheTraits.BANDE if not traits.is_empty() else 0.0
 			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,bas-top-446-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerPositionsCard"),app,player,source)
-			if bande > 0.0: FicheTraits.construire(page,Rect2(0,bas-bande,2248,bande),traits,func(cible: String): _ouvrir(app,cible,"squad"))
+			if bande > 0.0: FicheTraits.construire(page,Rect2(0,bas-bande+ecart_traits,2248,bande),traits,func(cible: String): _ouvrir(app,cible,"squad"))
 			if source=="market":
 				_recrutement(D.panel(page,Rect2(DROITE_X,top,DROITE,500),"","","","PlayerRecruitmentCard"),app,player)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))

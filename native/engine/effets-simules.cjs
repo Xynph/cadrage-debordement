@@ -10,7 +10,7 @@
 //  - condition : −CONDITION_MINUTE × minutes × (1 + (70 − endurance) × 0,009), bornée à 12 (comme advanceRugby) ;
 //  - charge physique (physicalLoadVersion 1) : + minutes × 18 / 80, comme recordPhysicalMatchLoad ;
 //  - blessure après match : (condition < 55 ? 7 % : 2,5 %) × minutes / 80 × fragilité (prévention du club comprise)
-//    × test physique de reprise, durée 1 à 4 semaines ;
+//    × test physique de reprise, durée 1 à 4 semaines, ou 5 à 16 pour une sur huit environ (blessures-match.json) ;
 //  - incidents en cours de match : en moyenne INCIDENTS.parEquipe blessure par équipe et par match (0,5 par match pour
 //    les deux équipes au moteur complet), blessé tiré au poids de ses minutes, de sa fragilité propre et du test
 //    physique, prévention du club comme au moteur complet, gravité de la table d'incidents-match.cjs ;
@@ -28,6 +28,14 @@ function fabrique(){
  const CONDITION_MINUTE=.42,CHARGE_MATCH=18,PLANCHER=12;
  const INCIDENTS=Object.freeze({parEquipe:.25,semaines:Object.freeze([[1,.30],[2,.25],[3,.20],[4,.12],[6,.08],[8,.05]])});
  const RULES=Object.freeze({version:1,CONDITION_MINUTE,CHARGE_MATCH,PLANCHER,INCIDENTS});
+ // Blessure longue (audit d'équilibre du 20/12/2026, même loi que le moteur complet : fragilite.cjs, blessures-match.json) :
+ // une blessure sur huit environ dure 5 à 16 semaines. Ligne de journal sans marque « blessuresLongues » : 1 à 4 semaines.
+ function dureeLongue(cle,p,semaines){
+  const R=typeof nativeBlessuresReglages!=='undefined'?nativeBlessuresReglages?.longues:null;
+  if(globalThis.nativeAncienBlessuresLongues||!R||!(R.part>0)||!(R.semainesMax>=R.semainesMin))return semaines;
+  if(tirage(cle,'longue|'+p.id)>=R.part)return semaines;
+  return R.semainesMin+Math.floor(tirage(cle,'duree-longue|'+p.id)*(R.semainesMax-R.semainesMin+1));
+ }
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  function mix(text){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0;}
  const tirage=(cle,quoi)=>mix('effets-simules|'+cle+'|'+quoi)/4294967296;
@@ -64,7 +72,7 @@ function fabrique(){
    p.condition=Math.round(clamp((Number(p.condition)||80)-CONDITION_MINUTE*k*m*(1+(70-endurance)*.009),PLANCHER,100));
    if(!(Number(p.injury)>0)){
     const risque=(p.condition<55?.07:.025)*m/80*k*fragiliteGlobale(p)*testPhysique(p,m,o.match);
-    if(tirage(cle,'blessure|'+p.id)<risque)p.injury=1+Math.floor(tirage(cle,'duree|'+p.id)*4);
+    if(tirage(cle,'blessure|'+p.id)<risque)p.injury=dureeLongue(cle,p,1+Math.floor(tirage(cle,'duree|'+p.id)*4));
    }
    if(incidents.has(p.id))p.injury=Math.max(Number(p.injury)||0,incidents.get(p.id));
   }

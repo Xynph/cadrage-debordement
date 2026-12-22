@@ -294,6 +294,8 @@ test('Carrière Monde en France : clause de départ (fin de saison, pas d’espo
     assert.equal(signe.depart, true, 'nouveau contrat français marqué');
     assert.equal(signe.montant, montant);
     assert.equal(lire('(validateCareer(S),true)'), true);
+    // Piste A (21/12/2026) : la prime d'un libre noté 65 ou plus suit sa valeur et la première signature a entamé l'enveloppe de transferts : budget et caisse relevés pour la seconde.
+    jeu.bridge.vm.run('S.clubs[S.club].cash=Math.max(S.clubs[S.club].cash,9e6);(()=>{const e=budgetTransfertsEtat(true);e.enveloppe=Math.max(e.enveloppe,5e6);})()');
     // Sans clé de clause : signé sans clause.
     const s0 = seuil(autre.id, Math.min(2, autre.maxYears), {}), r = jeu.brut('recruit', { playerId: autre.id, salary: s0, years: Math.min(2, autre.maxYears), confirmed: true });
     assert.equal(r.ok, true, r.error);

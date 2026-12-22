@@ -124,7 +124,19 @@ static func request(owner_app: Control, id: int) -> void:
 	if owner_app.get_meta("club_sheet_requested", "") == key or owner_app.waiting: return
 	owner_app.set_meta("club_sheet_requested", key)
 	# Jamais pendant la construction de la page : la réponse la reconstruit.
-	owner_app.call_deferred("_command", "club_sheet", {"club":id})
+	(func() -> void: _envoyer(owner_app, id, key)).call_deferred()
+
+## Envoi différé d'une demande de fiche (22/12/2026). Deux demandes dans la même image (deux clubs, ou une mini-fiche
+## ouverte pendant qu'une autre commande part) : la seconde arrivait pendant l'attente et le moteur la refusait
+## (« Une décision est déjà en cours », fenêtre « Ta décision n'a pas été appliquée » qui bloquait ensuite fiches et
+## commandes). Seule la dernière demande part ; si le jeu attend déjà une réponse, elle est oubliée et le prochain
+## affichage la refait.
+static func _envoyer(owner_app: Control, id: int, key: String) -> void:
+	if not is_instance_valid(owner_app) or owner_app.get_meta("club_sheet_requested", "") != key: return
+	if owner_app.waiting:
+		owner_app.remove_meta("club_sheet_requested")
+		return
+	owner_app._command("club_sheet", {"club":id})
 
 func _build() -> void:
 	name = "FicheClub"

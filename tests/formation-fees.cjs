@@ -46,7 +46,8 @@ test('Le club joué voit l’indemnité dans la prime et l’ordinateur la paie 
     const p = S.clubs[3].players[2], q = S.clubs[3].players[3];
     p.dev.potential = 70; q.dev.potential = 70; p.price = 40000;
     CDFormationFees.graduate(S, p, 3); CDFormationFees.graduate(S, q, 3);
-    const base = p.price, fee = contractFee(p, 'recruit'), renew = contractFee(p, 'renew');
+    // Prime de base d'un libre (piste A, 21/12/2026) : au moins le plancher lié à sa valeur ; l'indemnité s'y ajoute.
+    const base = Math.max(p.price, typeof primeValeurPlancher === 'function' ? primeValeurPlancher(p) : 0), fee = contractFee(p, 'recruit'), renew = contractFee(p, 'renew');
     const seller = S.clubs[3].cash, buyer = S.clubs[7].cash;
     aiRosterEvent(7, 'recruit', q, 0);
     return JSON.stringify({ extra: fee - base, renewUnchanged: renew === Math.round(p.salary * 2 / 1000) * 1000,
