@@ -4,6 +4,7 @@ extends "res://ui/immersive08/squad_lignes.gd"
 # ---------------------------------------------------------------- tableau
 
 ## Début des colonnes qui suivent JOUEUR et INFO.
+const LF = preload("res://ui/libelles_finance.gd")
 const SUITE := 640.0
 
 ## Colonnes de la vue : {k : genre de cellule, t : titre, s : clé de tri, x, w : position et largeur (unités), a : alignement}.
@@ -450,7 +451,7 @@ func _build_remaining(players: Array,from: int,generation: int) -> void:
 ## de l'écran la donne déjà.
 func _definitions_totaux(players: Array) -> Array:
 	var t := Listes.calculer(players)
-	var masse := G.salary_amount(t.masse) + " " + G.salary_period(true)
+	var masse := LF.montant_somme(t.masse) + " " + G.salary_period(true)
 	return [
 		{"id": "Joueurs", "v": str(t.n), "cap": "joueurs", "c": Charte.IVOIRE, "act": func(): _tous_les_joueurs()},
 		{"id": "Lignes", "v": "%d · %d" % [t.avants, t.arrieres], "cap": "av. · arr.", "c": Charte.IVOIRE, "act": func(): _toggle_sort("Poste")},
@@ -459,8 +460,11 @@ func _definitions_totaux(players: Array) -> Array:
 		{"id": "Condition", "v": "—" if t.condition == null else "%d %%" % roundi(float(t.condition)), "cap": "condition moy.", "c": Charte.CONDITION, "act": func(): _toggle_sort("Condition")},
 		{"id": "Moral", "v": str(roundi(float(app.model.get("meta", {}).get("morale", 0)))) if app.model.get("meta", {}).get("morale") != null else "—", "cap": "moral", "c": Charte.MORAL, "act": func(): app._navigate("Vestiaire")},
 		{"id": "Age", "v": Listes.decimal(t.age), "cap": "âge moyen", "c": Charte.IVOIRE, "act": func(): _toggle_sort("Âge")},
-		{"id": "Masse", "v": masse, "cap": "masse salariale", "c": R.BLEU, "act": func(): app._navigate("Finances")},
+		{"id": "Masse", "v": masse, "cap": LF.libelle("salaires_joueurs").to_lower(), "c": R.BLEU, "act": func(): app._navigate("Finances")},
 	]
+
+func _largeur_total(d: Dictionary, reglage: Array) -> float:
+	return maxf(R.largeur(str(d.v), int(reglage[0]), 800) + R.largeur(str(d.cap).to_upper(), 17) + float(reglage[1]), float(reglage[2]))
 
 func _totaux(players: Array) -> void:
 	if _bandeau_totaux == null: return
@@ -469,26 +473,19 @@ func _totaux(players: Array) -> void:
 		enfant.queue_free()
 	var x := 0.0
 	var definitions := _definitions_totaux(players)
-	# Tuiles d'au moins 180 ; si la rangée dépasse (légendes relevées à 12 px réels en 1280 × 720), les marges se resserrent.
-	var justes: Array[float] = []
-	var larges: Array[float] = []
+	# [corps du chiffre, marge, largeur minimale, écart] : le premier réglage qui tient dans la rangée (1280 × 720, montants à l'an).
+	var place := _lt - 2.0 * Bandeau.MARGE
+	var reglage: Array = []
+	for essai: Array in [[34, 52.0, 180.0, 12.0], [34, 44.0, 120.0, 10.0], [30, 40.0, 0.0, 8.0], [26, 38.0, 0.0, 6.0]]:
+		reglage = essai
+		var total := -float(essai[3])
+		for d: Dictionary in definitions: total += _largeur_total(d, essai) + float(essai[3])
+		if total <= place: break
 	for d: Dictionary in definitions:
-		justes.append(R.largeur(str(d.v), 34, 800) + R.largeur(str(d.cap).to_upper(), 17) + 38.0)
-		larges.append(maxf(justes.back() + 14.0, 180.0))
-	var ecart := 12.0
-	var dispo := _bandeau_totaux.size.x / C.density
-	var total := ecart * (definitions.size() - 1)
-	var jeu := 0.0
-	for i in definitions.size():
-		total += larges[i]
-		jeu += larges[i] - justes[i]
-	var serre := clampf((total - dispo) / jeu, 0.0, 1.0) if jeu > 0.0 else 0.0
-	for i in definitions.size():
-		var d: Dictionary = definitions[i]
-		var l := larges[i] - (larges[i] - justes[i]) * serre
-		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, 60), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), 34)
+		var l := _largeur_total(d, reglage)
+		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, 60), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), int(reglage[0]))
 		var bouton := R.cliquable(tuile, d.act, "TotalTuileOuvrir_" + str(d.id), str(d.cap))
 		# Mini-courbe au survol (relevé hebdomadaire du moteur, mêmes bulles que le Bureau et l'Entraînement).
 		if str(d.id) == "Condition": Courbe.lier(app, bouton, "condition", "Condition du groupe")
 		elif str(d.id) == "Moral": Courbe.lier(app, bouton, "morale", "Moral du vestiaire")
-		x += l + ecart
+		x += l + float(reglage[3])

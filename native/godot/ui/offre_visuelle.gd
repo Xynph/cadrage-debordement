@@ -2,6 +2,7 @@ extends RefCounted
 ## Offre au joueur : valeurs de l'offre (demande, proposition, durée, prime, budgets) et petites fenêtres visuelles des
 ## chiffres, communes à la négociation avec l'agent (negociation_agent.gd, idée 18) et à l'offre guidée (offre_guidee.gd).
 ## Affichage seul : les champs de saisie (OfferSalary, OfferYears) restent ceux de contract_negotiation.gd.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -199,4 +200,4 @@ static func _fenetre_budget(toile: Control, val: Dictionary) -> void:
 	if val.cash is int or val.cash is float: tuiles.append([G.euros(val.cash), "Trésorerie", Charte.IVOIRE, "money"])
 	if val.get("prolongation", false) and (val.cash is int or val.cash is float):
 		tuiles.append([G.euros(int(val.cash) - fee), "Après la prime", Pieces.VERT if int(val.cash) >= fee else Pieces.ROUGE, "check" if int(val.cash) >= fee else "warning"])
-	_fenetre(toile, "OffreFenetreBudget", "Prime de prolongation" if val.get("prolongation", false) else "Budget de transferts", tuiles, COULEUR_PRIME)
+	_fenetre(toile, "OffreFenetreBudget", "Prime de prolongation" if val.get("prolongation", false) else LF.libelle("budget_transferts"), tuiles, COULEUR_PRIME)

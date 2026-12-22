@@ -1,6 +1,7 @@
 extends RefCounted
 ## Finances : pièces du verdict (panneau de la Synthèse, lecture de la prévision, dernières dépenses, vigilances).
 ## La colonne répétée sur les autres onglets a disparu avec les onglets chiffrés (finance_onglets.gd).
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -91,5 +92,5 @@ static func _vigilances(app: Control, finance: Dictionary) -> Array:
 		var part := roundi(100.0 * float(budget.masseSalariale) / float(budget.plafondSalarial))
 		if part >= 80:
 			var marge := G.salary_gap(F._annual_to_weekly(budget.get("margePlafond")))
-			lignes.append({"id": "FinanceWatchCap", "titre": "Masse salariale · joueurs", "detail": "%d %% du plafond de la ligue · marge restante : %s" % [part, marge], "court": "%d %% du plafond" % part, "lien": "Budget" if F._onglet_courant(app) == "wages" else "Salaires", "action": func(): F._ouvrir_onglet(app, "budget") if F._onglet_courant(app) == "wages" else F._open_wages(app, false)})
+			lignes.append({"id": "FinanceWatchCap", "titre": LF.libelle("masse_plafond"), "detail": "%d %% du plafond de la ligue · marge restante : %s" % [part, marge], "court": "%d %% du plafond" % part, "lien": "Budget" if F._onglet_courant(app) == "wages" else "Salaires", "action": func(): F._ouvrir_onglet(app, "budget") if F._onglet_courant(app) == "wages" else F._open_wages(app, false)})
 	return lignes

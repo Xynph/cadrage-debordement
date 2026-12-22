@@ -274,3 +274,17 @@ test('Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien 
   assert.ok(require('../native/engine/journal-marques.cjs').MARQUES.some(m => m.ancien === 'nativeAncienPointCrise' && m.marque === 'pointCrise'), 'marque au registre du rejeu');
   assert.match(worker, /journalMarques\.remettre\(ctx\)/);
 }));
+
+// Décision de Léo (22/12/2026) : « c'est parfaitement normal qu'on puisse avoir plus de 3 courriers par jour ». Le plafond ne
+// vaut que pour la tournée ordinaire ; le point de crise, dépôt direct, s'y ajoute sans lui prendre de place.
+test('Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus', { timeout: 600000 }, () => partie((jeu, c) => {
+  const j0 = c.aujourdhui;
+  for (const [k, a] of [[-22, 0], [-15, 1], [-1, 2]]) jouer(jeu, c, { date: plus(j0, k), adv: c.adv[a], us: 3, them: 40, pen: [14, 6] });
+  // Trois blessés du dernier match, hors XV : plus de courriers possibles que de places dans la tournée.
+  vm(jeu, `(()=>{const xv=new Set(${JSON.stringify(c.xv)});S.clubs[S.club].players.filter(p=>!xv.has(p.id)&&!(p.injury>0)).slice(0,3)
+    .forEach(p=>{p.injury=3;p.injuryType='hamstring';p.injuryDate='${plus(j0, -1)}';});})()`);
+  recevoir(jeu, j0);
+  const jour = json(jeu, 'S.clubMail.mails').filter(m => m.date === j0).map(m => m.type);
+  assert.equal(jour.filter(t => t === 'point_crise').length, 1, 'point de crise reçu : ' + jour.join(', '));
+  assert.equal(jour.filter(t => t !== 'point_crise').length, DATA.cadence.maxParJour, 'tournée ordinaire au plafond : ' + jour.join(', '));
+}));

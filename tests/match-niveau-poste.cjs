@@ -14,6 +14,8 @@ const MATCHS = 400;
 // plus de matchs pour que l'écart apparié sorte du bruit (mesure sur 1 500 matchs : −0,08 avec K3, −0,13 sans).
 const MATCHS_VARIANTE = { ailier: 1000 };
 const t = worldYouth({ seed: 827381, club: USER });
+// Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le moteur de match, l'effectif mesuré reste celui d'avant.
+t.run('globalThis.nativeAncienCourbeAge = true');
 t.toMatch();
 const pair = JSON.parse(t.run('JSON.stringify(nextMatch())'));
 t.ctx.__clubs = {};

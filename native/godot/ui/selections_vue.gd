@@ -758,7 +758,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 		var ligne := C.h(12)
 		ligne.name = "InternationalUpcoming_%d" % index
 		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
-		bloc.add_child(ligne)
+		bloc.add_child(load("res://ui/survol_ligne.gd").boite_rayee(ligne, index))
 		var heure := _heure(f)
 		var quand := _jj_mm(str(f.get("date", ""))) + (" · " + heure if not heure.is_empty() else "")
 		var date := C.label(quand, 20, Charte.IVOIRE_2, true, 700)

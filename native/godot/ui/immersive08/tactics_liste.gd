@@ -782,7 +782,7 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 	parent.add_child(bouton)
 	# Survol commun à toutes les listes du jeu ; la place choisie garde son voile doré, comme son maillot.
 	bouton.focus_mode = Control.FOCUS_ALL
-	SurvolLigne.appliquer(bouton, choisi, Charte.VOILE_DORE if choisi else Charte.PANNEAU, app.accent).sans_rayure = true
+	SurvolLigne.appliquer(bouton, choisi, Charte.VOILE_DORE if choisi else Charte.PANNEAU, app.accent)
 	D.place(bouton, zone)
 	Selection.wire(bouton, app, id, slot, slot, str(person.get("name", "Poste vacant")))
 	Vertical.glisser(app, bouton, person, slot >= 0)

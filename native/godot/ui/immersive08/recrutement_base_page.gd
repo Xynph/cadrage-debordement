@@ -208,7 +208,8 @@ func _ligne(e: Dictionary, i: int, h: float) -> void:
 	conteneur.mouse_filter = Control.MOUSE_FILTER_PASS
 	_lignes.add_child(conteneur)
 	D.place(conteneur, Rect2(0, i * h, LARGEUR - 24, h))
-	var l := B.zone_ligne(conteneur, Rect2(0, 1, LARGEUR - 24, h - 2), "BaseJoueur_" + cle, str(e.nom), _ouvrir.bind(id, bool(e.notre)), Charte.PANNEAU_2 if i % 2 == 1 else Color.TRANSPARENT)
+	var l := B.zone_ligne(conteneur, Rect2(0, 1, LARGEUR - 24, h - 2), "BaseJoueur_" + cle, str(e.nom), _ouvrir.bind(id, bool(e.notre)), Color.TRANSPARENT)
+	load("res://ui/survol_ligne.gd").rayer_ligne(l, i)
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	l.set_meta("joueur", id)
 	if not e.notre: Etoile.poser(app, conteneur, id, str(e.nom), "cibles", Rect2(8, (h - C.reach(40.0)) / 2.0, C.reach(56.0), C.reach(40.0)))
