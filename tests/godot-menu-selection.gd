@@ -77,18 +77,22 @@ func tester() -> void:
 	app._navigate("Sélections")
 	if not await calme(): return
 	verifier((noeud("Nav_Feuille de match") != null) == Menu.feuille(app), "Feuille de match : au menu seulement si elle existe")
+	if not Menu.feuille(app):
+		if not await entree("Mon équipe"): return
+		verifier(app.find_children("SelectionEquipeJoueur_*", "", true, false).size() == 15, "Hors rassemblement, Mon équipe montre le XV")
+		await capturer("hors-rassemblement-mon-equipe")
 	for essai in 20:
 		if Menu.feuille(app): break
 		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return
 	verifier(Menu.feuille(app), "Rassemblement atteint")
-	var noms := ["Réception", "Convocations", "Feuille de match", "Mon équipe", "Calendrier", "Compétitions", "Sélections libres"]
-	var reperes := {"Convocations": "InternationalVueEnsemble", "Feuille de match": "NationalSheetPanel", "Mon équipe": "InternationalNationDetails",
+	var noms := ["Bureau", "Réception", "Convocations", "Feuille de match", "Mon équipe", "Calendrier", "Compétitions", "Sélections libres"]
+	var reperes := {"Convocations": "InternationalVueEnsemble", "Feuille de match": "NationalSheetPanel", "Bureau": "InternationalNationDetails", "Mon équipe": "SelectionEquipe",
 		"Compétitions": "InternationalEditionYear", "Sélections libres": "InternationalTabs"}
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = taille
 		app._render()
 		if not await calme(): return
-		verifier(app.find_children("Nav_*", "Button", true, false).map(func(b: Button): return str(b.name).trim_prefix("Nav_")) == noms, "%s : sept entrées dans l'ordre" % taille)
+		verifier(app.find_children("Nav_*", "Button", true, false).map(func(b: Button): return str(b.name).trim_prefix("Nav_")) == noms, "%s : huit entrées dans l'ordre" % taille)
 		var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size)
 		var carriere := noeud("ImmersiveSidebarAction0") as Button
 		dans(carriere, ecran, "%s : Carrière en bas" % taille)
@@ -101,9 +105,14 @@ func tester() -> void:
 				verifier(repere != null and repere.is_visible_in_tree(), "%s ouvre son écran" % nom)
 			verifier(noeud("InternationalTabPastilles") == null and noeud("NationalSection_sheet") == null, "%s : pas d'onglets en double" % nom)
 			if nom != "Réception" and taille.x == 1920: verifier(fil().back() == nom, "Fil d'Ariane %s" % [fil()])
-			if nom in ["Convocations", "Mon équipe", "Calendrier", "Compétitions", "Sélections libres"] and app.heading != null and is_instance_valid(app.heading):
+			if nom in ["Bureau", "Convocations", "Mon équipe", "Calendrier", "Compétitions", "Sélections libres"] and app.heading != null and is_instance_valid(app.heading):
 				verifier(app.heading.text == nom.to_upper(), "Titre de la page « %s »" % app.heading.text)
-			if nom == "Mon équipe": verifier(noeud("InternationalNationDirectory") == null and noeud("NationChiffreConvoques") == null, "Mon équipe : ni retour ni joueurs du club")
+			if nom == "Bureau": verifier(noeud("InternationalNationDirectory") == null and noeud("NationChiffreConvoques") == null, "Bureau : ni retour ni joueurs du club")
+			if nom == "Mon équipe":
+				var joueurs := app.find_children("SelectionEquipeJoueur_*", "", true, false)
+				verifier(joueurs.size() == 30, "Mon équipe : tout le groupe (%d)" % joueurs.size())
+				for joueur: Control in joueurs: dans(joueur, (joueur.get_parent().get_parent() as Control).get_global_rect(), "%s : %s dans sa ligne" % [taille, joueur.name])
+				dans(noeud("SelectionEquipeLigne_4"), ecran, "%s : cinq lignes à l'écran" % taille)
 			await capturer("%d-%s" % [noms.find(nom) + 1, nom.to_lower().replace(" ", "-").replace("é", "e").replace("è", "e")])
 	# Les cartes de Convocations mènent aux entrées, et Précédent en revient.
 	for cas: Array in [["InternationalFigureEditionsLien", "Compétitions"], ["InternationalFigureJobsLien", "Sélections libres"], ["InternationalFigureReturnLien", "Calendrier"], ["InternationalCallupsSome", "Feuille de match"]]:

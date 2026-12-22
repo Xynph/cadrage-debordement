@@ -273,7 +273,7 @@ static func _bandeau(app: Control, d: Dictionary, team: Dictionary) -> Control:
 	C.fill(identite)
 	identite.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_child(identite)
-	# « Mon équipe » du sélectionneur sans club est une entrée du menu : rien au-dessus.
+	# « Bureau » du sélectionneur sans club est une entrée du menu : rien au-dessus.
 	if not (_iv().nation_only(app.model) and str(d.id) == str(app.model.international.get("nation", ""))):
 		var retour := _retour(app)
 		retour.add_theme_font_size_override("font_size", maxi(13, C.px(23)))
@@ -440,9 +440,11 @@ static func _maillot(app: Control, joueur: Variant, numero: int, couleur: Color,
 		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		disque.add_child(visage)
 		visage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pastille_numero := D.rect(carte, Rect2(cx - visage_px / 2.0 - 14, -2, 32, 32), Charte.PANNEAU, Charte.RAYON_PILULE)
-	pastille_numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.text(pastille_numero, 16, 24, str(numero), 20, Charte.IVOIRE, 800, 32, HORIZONTAL_ALIGNMENT_CENTER, true)
+	# Numéro 0 : remplaçant (« Mon équipe »), pas de pastille.
+	if numero > 0:
+		var pastille_numero := D.rect(carte, Rect2(cx - visage_px / 2.0 - 14, -2, 32, 32), Charte.PANNEAU, Charte.RAYON_PILULE)
+		pastille_numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		D.text(pastille_numero, 16, 24, str(numero), 20, Charte.IVOIRE, 800, 32, HORIZONTAL_ALIGNMENT_CENTER, true)
 	if not p.is_empty():
 		var connaissance: Variant = p.get("knowledge")
 		var notre: bool = connaissance is Dictionary and connaissance.get("owned", false) == true

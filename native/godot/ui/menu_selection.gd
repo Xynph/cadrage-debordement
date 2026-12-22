@@ -1,11 +1,12 @@
 extends RefCounted
-## Menu de gauche du sélectionneur sans club (choix de Léo du 22/12/2026, menu 1) : à plat, une entrée par écran de la
+## Menu de gauche du sélectionneur sans club (choix de Léo du 22/12/2026, menu 1 avec « Bureau » en premier) : à plat, une entrée par écran de la
 ## sélection ; Carrière reste en bas, comme au club. Ces entrées remplacent les onglets de l'écran Sélections.
 const Sheet = preload("res://ui/national_sheet.gd")
 
-## [libellé, écran, icône] : l'écran est une route, une section de Sélections, ou « fiche » (la sélection dirigée).
-const ENTREES := [["Réception", "Réception", "mail"], ["Convocations", "callups", "people"], ["Feuille de match", "sheet", "tactic"],
-	["Mon équipe", "fiche", "flag"], ["Calendrier", "Calendrier", "calendar"], ["Compétitions", "editions", "trophy"],
+## [libellé, écran, icône] : l'écran est une route, une section de Sélections, « fiche »
+## (la sélection dirigée : XV, rencontres, classement) ou « team » (selections_equipe.gd).
+const ENTREES := [["Bureau", "fiche", "home"], ["Réception", "Réception", "mail"], ["Convocations", "callups", "people"], ["Feuille de match", "sheet", "tactic"],
+	["Mon équipe", "team", "flag"], ["Calendrier", "Calendrier", "calendar"], ["Compétitions", "editions", "trophy"],
 	["Sélections libres", "offers", "globe"]]
 const ROUTES := ["Réception", "Calendrier"]
 
@@ -27,7 +28,7 @@ static func courant(app: Control) -> String:
 	var lue := str(app.management_ui.get("international", {}).get("navigation_id", ""))
 	if not lue.is_empty(): return "fiche" if lue == str(_iv().international_de(app.model).get("nation", "")) else ""
 	var section := str(app.management_ui.get("international_section", ""))
-	if section in ["editions", "offers"] or (section == "sheet" and feuille(app)): return section
+	if section in ["editions", "offers", "team"] or (section == "sheet" and feuille(app)): return section
 	return "callups"
 
 ## Entrée affichée : [libellé, écran, icône], ou vide.

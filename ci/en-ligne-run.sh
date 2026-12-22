@@ -224,7 +224,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut menu-selection; then
     mkdir -p "$cap/menu-selection"
-    phase "captures menu du sélectionneur sans club (sept écrans ; 720p, 1080p)" captures-menu-selection.log \
+    phase "captures menu du sélectionneur sans club (huit écrans ; 720p, 1080p)" captures-menu-selection.log \
       env CD_MENU_SELECTION_OUTPUT="$cap/menu-selection" node --test tests/godot-menu-selection.cjs
   fi
   if veut derby; then
