@@ -224,7 +224,8 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
 	var x := 0.0
 	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
-	for section: Array in SECTIONS:
+	# Sélectionneur sans club : ces écrans sont dans le menu de gauche.
+	for section: Array in ([] if load("res://ui/international_view.gd").nation_only(app.model) else SECTIONS):
 		var texte := str(section[1])
 		var large := C.DISPLAY.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		var cle := str(section[0])

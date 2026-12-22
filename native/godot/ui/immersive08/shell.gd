@@ -377,7 +377,7 @@ const RAIL_SECTIONS := [
 	["Compétitions", "Classements", ["Classements", "Calendrier", "Rivalités", "Fiche club"]],
 	["Formation", "Formation", ["Formation", "Centre", "Suivi des jeunes"]],
 ]
-const RAIL_NATION := [["Réception", "Réception", ["Réception"]], ["Sélections", "Sélections", ["Sélections"]], ["Calendrier", "Calendrier", ["Calendrier"]], ["Carrière", "Carrière", ["Carrière"]]]
+## Sélectionneur sans club : ui/menu_selection.gd.
 ## Écrans propres à la coque (aucune fenêtre) : résultats de recherche et réglages.
 const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe", "Doublon"]
 const RAIL_WIDTH := 309.0

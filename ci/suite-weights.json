@@ -1205,6 +1205,7 @@
       "tests/godot-salaires-affichage.cjs": 47,
       "tests/godot-salary-preference-live.cjs": 62,
       "tests/godot-sante-lisible.cjs": 64,
+      "tests/godot-menu-selection.cjs": 90,
       "tests/godot-selections-groupe.cjs": 70,
       "tests/godot-selections-rencontres.cjs": 26,
       "tests/godot-selections-robustesse.cjs": 39,
