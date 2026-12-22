@@ -166,6 +166,9 @@ func liste_annoncee() -> bool:
 		verifier(chiffre != null and not chiffre.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == "30").is_empty(), "%s : la carte « Joueurs convoqués » porte la liste de 30" % str(taille))
 		dans(bouton, ecran, "%s : bouton de la liste à l'écran" % str(taille))
 		if bouton == null: return false
+		# « Ma liste » et « Rassemblement … » : au-dessus du plancher de 12 px, même en 720p.
+		var petits: Array = app.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and (l.text == "Ma liste" or l.text.begins_with("Rassemblement ")))
+		verifier(petits.size() == 2 and petits.all(func(l: Label): return l.get_theme_font_size("font_size") >= 13), "%s : « Ma liste » et « Rassemblement » lisibles (%s)" % [str(taille), str(petits.map(func(l: Label): return [l.text, l.get_theme_font_size("font_size")]))])
 		await capturer("annonce-accueil")
 		bouton.pressed.emit()
 		if not await attendre_moteur(): return false

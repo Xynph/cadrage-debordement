@@ -393,7 +393,7 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 		C.fill(legende)
 		legende.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		haut.add_child(legende)
-		if not str(c[3]).is_empty(): haut.add_child(_pastille(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 16))
+		if not str(c[3]).is_empty(): haut.add_child(_pastille(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 19))
 		var chiffre := _anton(c[1], 46, Charte.IVOIRE)
 		chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		col.add_child(chiffre)
@@ -445,7 +445,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	mots.add_child(pastilles)
 	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.
 	var par_nation: Array = (donnees.convoques as Array).filter(func(g: Dictionary): return str(g.etat) != "revenu")
-	if annoncee: pastilles.add_child(_pastille("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 18))
+	if annoncee: pastilles.add_child(_pastille("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 19))
 	elif par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
 	for g: Dictionary in par_nation:
 		var puce := C.h(C.px(6))
