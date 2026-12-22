@@ -153,7 +153,8 @@ function factory(){
   if(recorded(s,entry.context))return 'published';
   return entry.id===invitationId(context(s))?'pending':'expired';
  }
- const pendingInvitation=s=>s?.pressInvitations?.entries.find(i=>invitationStatus(s,i)==='pending');
+ // Renvoyé par le conseil (renvoi-manager.cjs) : plus de conférence au club quitté.
+ const pendingInvitation=s=>s?.renvoi?.depart||s?.renvoi?.fin?undefined:s?.pressInvitations?.entries.find(i=>invitationStatus(s,i)==='pending');
  const heldThisSeason=s=>(s.pressConference?.history||[]).some(h=>h.season===s.season&&h.club===s.club);
  const playedThisSeason=s=>(Array.isArray(s.history)?s.history:[]).some(m=>(m.season??s.season)===s.season&&Array.isArray(m.pair)&&m.pair.includes(s.club));
  // Recrue marquante arrivée cette semaine dans l'effectif (signature ou prêt, pas une promotion du centre de formation) :

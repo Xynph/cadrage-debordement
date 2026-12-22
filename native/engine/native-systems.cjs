@@ -35,6 +35,7 @@ function bootstrap(){
  ${domains.affairesTransferts.prelude}
  ${domains.fragilite.prelude}
  ${domains.jaugeConseil.prelude}
+ ${domains.renvoiManager.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -278,4 +279,6 @@ domains.listeSuivi=require('./liste-suivi.cjs');
 domains.defisConseil=require('./defis-conseil.cjs');
 // Une seule confiance du conseil (S.trust) : résultats face à l'objectif, défis et objectif gardés d'un bilan à l'autre (native/engine/jauge-conseil.cjs).
 domains.jaugeConseil=require('./jauge-conseil.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};
+// Avertissement, ultimatum et renvoi du manager, puis un autre club tout de suite ; inactif sans S.renvoi, posé à la création (native/engine/renvoi-manager.cjs).
+domains.renvoiManager=require('./renvoi-manager.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};

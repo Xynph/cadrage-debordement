@@ -61,6 +61,10 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		if ecran == "adieux":
 			var scene: Dictionary = load("res://ui/immersive08/histoire_adieux.gd").scene_de(app.model, joueur)
 			caption = "Voir les Légendes" if scene.is_empty() else "Les adieux"
+		# Poste proposé après un renvoi (renvoi-manager.cjs) : la fiche du club qui écrit.
+		if str(mail.get("type", "")) == "renvoi_poste" and mail.get("club") != null:
+			caption = "Voir le club"
+			ouverture = func(): app.navigation_controller.open_entity({"kind":"club", "id":str(int(mail.club))})
 		# Courrier de doublon : l’écran des absents et des relais.
 		if ecran == "doublon":
 			caption = "Préparer le doublon"

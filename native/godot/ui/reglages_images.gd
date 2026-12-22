@@ -614,6 +614,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		tuile.pressed.connect(func(): regler.call("autosave", choix[0]))
 		majs.append(func(): _choisir_tuile(tuile, str(profile.data.get("autosave", "semaine")) == choix[0], choix[2]))
 	_adversaires(sauvegarde, app)
+	_conseil(sauvegarde, app)
 	zone.add_child(_filet_vertical())
 	_gabi(zone, app)
 	zone.add_child(_filet_vertical())
@@ -641,6 +642,24 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		rang.add_child(touche)
 		rang.add_child(C.label(str(ligne[1]), 21, Charte.IVOIRE_2))
 		grille.add_child(rang)
+
+## Conseil exigeant ou détente (native/engine/renvoi-manager.cjs) : en détente, le manager n'est jamais renvoyé. Réglage de la carrière,
+## absent d'une carrière créée avant la règle, grisé une fois le renvoi prononcé.
+static func _conseil(parent: Node, app: Control) -> void:
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if app._has_career() else null
+	if not renvoi is Dictionary: return
+	var ligne := C.h(10)
+	parent.add_child(ligne)
+	ligne.add_child(_legende("CONSEIL", 0))
+	var choix := {"detente": bool(renvoi.get("detente", false))}
+	var majs: Array[Callable] = []
+	var rang := _segments(ligne, "PreferencesConseil", ["Exigeant", "Détente"], ["exigeant", "detente"], majs, func(): return "detente" if choix.detente else "exigeant", func(valeur: String):
+		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
+		choix.detente = valeur == "detente"
+		for maj: Callable in majs: maj.call())
+	rang.tooltip_text = "Détente : le conseil ne te renvoie jamais."
+	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) in ["renvoye", "fin"]
+	for maj: Callable in majs: maj.call()
 
 ## Niveau des entraîneurs adverses : réglage de la carrière (envoyé au moteur, pas au profil), grisé en fin de partie.
 static func _adversaires(parent: Node, app: Control) -> void:

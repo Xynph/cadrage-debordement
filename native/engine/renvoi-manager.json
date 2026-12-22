@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "Lot C de l'équilibre de carrière (décisions de Léo du 21/12/2026) : avertissement, ultimatum, renvoi, puis un autre club tout de suite.",
+  "seuils": {
+    "_doc": "Confiance du conseil (0-100) : avertissement et ultimatum en dessous de leur seuil ; retour : confiance à retrouver pour lever l'ultimatum ou oublier l'avertissement ; renvoi : renvoyé en dessous, sans attendre l'échéance.",
+    "avertissement": 40,
+    "ultimatum": 30,
+    "retour": 40,
+    "renvoi": 15
+  },
+  "delais": {
+    "_doc": "En semaines. ultimatum : temps laissé pour remonter ; sursis : semaines de plus demandées en réponse ; protection : premières semaines dans un poste, sans aucune étape ; rappel : écart entre deux lettres d'avertissement.",
+    "ultimatum": 6,
+    "sursis": 3,
+    "protection": 10,
+    "rappel": 8
+  },
+  "matchsRestantsMin": 3,
+  "enveloppeSursis": 0.7,
+  "postes": {
+    "_doc": "offres : clubs qui écrivent le jour du renvoi ; ecart : points de réputation sous le club quitté ; portee : points au-dessus de la réputation du manager, comme aux candidatures ; plancher : réputation toujours accessible ; dernierRenvoi : à ce renvoi de la carrière, plus aucun club n'accepte ; fourchette : réputation préférée, sous le maximum. Préférence (points) : pays : même pays ; retard : par place de retard sur l'objectif du club (retardMax places au plus) ; defaites : par défaite de suite ; reputation : par point de réputation.",
+    "offres": 2,
+    "ecart": 1,
+    "portee": 15,
+    "plancher": 64,
+    "dernierRenvoi": 3,
+    "preference": { "pays": 12, "retard": 2, "retardMax": 5, "defaites": 1, "reputation": 1 }
+  }
+}

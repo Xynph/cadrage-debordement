@@ -13,7 +13,7 @@ function factory(){
   check(shape(m,'version originClub enabledSeason currentFrom pending applications history archives'),'champs de mobilité inconnus');
   for(const a of m.applications)check(shape(a,'id season fromClub clubId status reason reputation risk affinity coachChanges'),'champs de candidature inconnus');
   if(m.pending!==null)check(shape(m.pending,'offerId fromClub toClub season coachChanges'),'champs de prise de poste inconnus');
-  for(const h of m.history)check(shape(h,'fromClub toClub departureSeason arrivalSeason offerId'),'champs de parcours inconnus');
+  for(const h of m.history)check(shape(h,'fromClub toClub departureSeason arrivalSeason offerId renvoi'),'champs de parcours inconnus');
   for(const a of m.archives)check(shape(a,'clubId season ledger boardHistory academyInvestment'),'champs des archives inconnus');
   return true;
  }

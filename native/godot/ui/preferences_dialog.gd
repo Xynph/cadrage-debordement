@@ -177,6 +177,15 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		opponent.disabled = not difficulty.get("available", false)
 		opponent.item_selected.connect(func(index: int):
 			if not app._command("set_opponent_level", {"level":ids[index]}): opponent.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
+	# Conseil exigeant ou détente (native/engine/renvoi-manager.cjs) : même réglage que l'écran Réglages (ui/reglages_images.gd, _conseil).
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if not depuis_accueil and app._has_career() else null
+	if renvoi is Dictionary:
+		var conseil := _choice(comfort,"Conseil",["Exigeant","Détente"],"PreferencesConseil")
+		conseil.tooltip_text = "Détente : le conseil ne te renvoie jamais."
+		conseil.select(1 if bool(renvoi.get("detente", false)) else 0)
+		conseil.disabled = str(renvoi.get("etape", "")) in ["renvoye", "fin"]
+		conseil.item_selected.connect(func(index: int):
+			if not app._command("renvoi_detente", {"oui":index == 1}): conseil.select(1 - index))
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
 	var autosave := _choice(comfort,"Sauvegarde automatique",["Chaque jour","Chaque semaine","Chaque mois"],"PreferencesAutosave")
 	# Guide des premiers pas de Gabi : pastille pour le masquer ou le remettre (profil du guide, hors carrière).

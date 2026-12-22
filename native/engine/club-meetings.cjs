@@ -13,7 +13,8 @@ module.exports={
   const check=(ok,message)=>{if(!ok)throw Error('Rendez-vous du club : '+message+'.');};
   const same=(a,b)=>!!a&&!!b&&a.season===b.season&&a.week===b.week&&a.club===b.club;
   const context=(s=S)=>({season:s.season,week:s.franceMode?.version===1?s.franceMode.week:s.round,club:s.club});
-  const hasClub=(s=S)=>s?.national?.role?.club!==false;
+  // Renvoyé par le conseil (renvoi-manager.cjs) : plus de rendez-vous au club quitté.
+  const hasClub=(s=S)=>s?.national?.role?.club!==false&&!s?.renvoi?.depart&&!s?.renvoi?.fin;
   const roster=(s=S)=>s.clubs[s.club].players;
   const reasons={press:'Une conférence de presse est disponible pour cette semaine.',injury:'Une blessure enregistrée appelle un point médical.',reprise:'Une reprise est enregistrée pour ce joueur.',intro:'Prendre connaissance des priorités et du bilan actuels du club.',periodic:'Faire le bilan des quatre dernières semaines simulées.',objective:'Un objectif enregistré a changé de statut de bilan.',finance:'La projection financière du club présente un montant négatif.'};
   const rank={press:0,medical:1,board:2};

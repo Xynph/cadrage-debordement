@@ -4,10 +4,11 @@
 const MOBILITY_REASONS={offer:'La direction accepte ta candidature pour la saison suivante.',stable:'La direction souhaite conserver son technicien.',finances:'La situation financiere ne permet pas ce changement.',reputation:'Ton parcours ne correspond pas encore aux attentes de ce club.',declined:'Tu as refuse cette offre.',cancelled:'Tu as annule cette prise de poste.',expired:'La fenetre de cette intersaison est terminee.',completed:'Prise de poste effectuee.'};
 function managerMobilityActive(){return S?.managerMobilityVersion===1&&S?.managerMobility?.version===1}
 function managerMobilityWindow(){return managerMobilityActive()&&S.phase==='ended'&&!S.live}
+function managerMobilityVierge(){return {version:1,originClub:S.club,enabledSeason:S.season,currentFrom:S.season,pending:null,applications:[],history:[],archives:[]}}
 function managerMobilityEnable(){
  if(!S||managerMobilityActive()||S.live||!worldActive()||!careerIntegrated()||!aiRosterActive())return false;
  const before=JSON.parse(JSON.stringify(S));
- try{S.managerMobilityVersion=1;S.managerMobility={version:1,originClub:S.club,enabledSeason:S.season,currentFrom:S.season,pending:null,applications:[],history:[],archives:[]};validateCareer(S)}catch(error){S=before;throw error}
+ try{S.managerMobilityVersion=1;S.managerMobility=managerMobilityVierge();validateCareer(S)}catch(error){S=before;throw error}
  save();render();return true;
 }
 // Identifiants des clubs d'une division dans l'ordre du classement. En carriere Monde, CDWorldCareer.ranked recopie chaque club en entier
@@ -79,7 +80,9 @@ function managerMobilityOnSeasonStart(){
  const m=S.managerMobility,p=m.pending;
  for(const a of m.applications)if(a.status==='offered'&&a.season<S.season){a.status='expired';a.reason='expired'}
  if(!p){m.applications=m.applications.filter(a=>a.season>=S.season-2);return false}
- if(p.season+1!==S.season||p.fromClub!==S.club||p.toClub===S.club&&!managerMobilitySansPasse()||S.phase!=='league'||S.round!==0||S.live)throw Error('Transition de poste incoherente.');
+ // Renvoi par le conseil (moteur natif, renvoi-manager.cjs) : prise de poste en cours de saison, a l'ouverture d'une semaine.
+ const renvoi=p.renvoi===true;
+ if((renvoi?p.season!==S.season||S.trained:p.season+1!==S.season||S.round!==0)||p.fromClub!==S.club||p.toClub===S.club&&(renvoi||!managerMobilitySansPasse())||S.phase!=='league'||S.live)throw Error('Transition de poste incoherente.');
  if(p.toClub===S.club){const a=m.applications.find(x=>x.id===p.offerId);a.status='completed';a.reason='completed';m.pending=null;m.applications=m.applications.filter(x=>x.season>=S.season-2&&(x.clubId!==x.fromClub||x.status==='completed'));news('Tu prends en charge '+club().name+'.');return true}
  const target=S.aiRoster.academies.find(a=>a.clubId===p.toClub);if(!target)throw Error('Centre de formation du nouveau club introuvable.');
  // APRES les comptes, contrats et promotions natifs. Aucun mouvement d'argent ou de professionnel.
@@ -102,10 +105,10 @@ function managerMobilityOnSeasonStart(){
  // V48 reste proprietaire des compteurs de techniciens. Ne pas recompter son remplacement annuel.
  worldClub(oldId).coachConfidence=55;worldClub(oldId).coachChanges++;
  const info=worldClub(S.club);info.coachChanges=Math.max(info.coachChanges,p.coachChanges+1);info.coachConfidence=60;info.consecutiveLosses=0;
- m.history.push({fromClub:oldId,toClub:S.club,departureSeason:p.season,arrivalSeason:S.season,offerId:p.offerId});m.history=m.history.slice(-30);m.currentFrom=S.season;
+ m.history.push({fromClub:oldId,toClub:S.club,departureSeason:p.season,arrivalSeason:S.season,offerId:p.offerId,...(renvoi?{renvoi:true}:{})});m.history=m.history.slice(-30);m.currentFrom=S.season;
  const accepted=m.applications.find(a=>a.id===p.offerId);accepted.status='completed';accepted.reason='completed';m.pending=null;m.applications=m.applications.filter(a=>a.season>=S.season-2&&(a.clubId!==a.fromClub||a.status==='completed'));
  feuilleDepart();club().players.forEach(ensureSatisfaction);careerRecord('manager','Prise de poste a '+club().abbr,S.club,'mobilite');
- news('Tu rejoins '+club().name+'. Les comptes, effectifs et espoirs de chaque club sont conserves.');return true;
+ news('Tu rejoins '+club().name+'.'+(renvoi?'':' Les comptes, effectifs et espoirs de chaque club sont conserves.'));return true;
 }
 function validateManagerMobility(s){
  if(s.managerMobilityVersion===undefined&&s.managerMobility===undefined)return;
@@ -122,7 +125,7 @@ function validateManagerMobility(s){
  if(m.pending===null)saveCheck(accepted.length===0);
  else{const p=m.pending;saveCheck(saveObject(p)&&s.phase==='ended'&&!s.live&&p.season===s.season&&p.fromClub===s.club&&saveInt(p.toClub,0,maxClub)&&(p.toClub!==s.club||s.national?.role?.club===false)&&saveInt(p.coachChanges,0,10000)&&accepted.length===1&&accepted[0].id===p.offerId&&accepted[0].clubId===p.toClub)}
  let last=null;
- for(const h of m.history){saveCheck(saveObject(h)&&saveInt(h.fromClub,0,maxClub)&&saveInt(h.toClub,0,maxClub)&&h.toClub!==h.fromClub&&saveInt(h.departureSeason,m.enabledSeason,s.season-1)&&h.arrivalSeason===h.departureSeason+1&&h.offerId==='job-'+h.departureSeason+'-'+h.toClub&&(!last||h.departureSeason>=last.arrivalSeason&&h.fromClub===last.toClub));last=h}
+ for(const h of m.history){saveCheck(saveObject(h)&&saveInt(h.fromClub,0,maxClub)&&saveInt(h.toClub,0,maxClub)&&h.toClub!==h.fromClub&&(h.renvoi===undefined||h.renvoi===true)&&saveInt(h.departureSeason,m.enabledSeason,s.season-(h.renvoi?0:1))&&h.arrivalSeason===h.departureSeason+(h.renvoi?0:1)&&h.offerId==='job-'+h.departureSeason+'-'+h.toClub&&(!last||h.departureSeason>=last.arrivalSeason&&h.fromClub===last.toClub));last=h}
  if(last)saveCheck(last.toClub===s.club&&last.arrivalSeason===m.currentFrom);else saveCheck(s.club===m.originClub&&m.currentFrom===m.enabledSeason);
  for(const a of m.archives){
   saveCheck(saveObject(a)&&saveInt(a.clubId,0,maxClub)&&!keys.has(a.clubId)&&saveInt(a.season,m.enabledSeason,s.season)&&CAREER_ACADEMY_LEVELS.includes(a.academyInvestment)&&saveArray(a.ledger,100)&&saveArray(a.boardHistory,24));keys.add(a.clubId);

@@ -6,7 +6,9 @@
 // de l'ancien club, comme à l'échéance), le courrier reste consultable, les suites prévues pour l'ancien club tombent.
 // Journal d'avant la marque `courrierMutation` (worker.cjs) : la boîte passe telle quelle, comme avant.
 const {test,after}=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {context}=require('./monde-harness.cjs');
+const M=require('./helpers/carriere-monde.cjs');
 const h=context(827381,{club:102});
 after(()=>h.close());
 const r=h.run;
@@ -54,4 +56,144 @@ test('journal d’avant le correctif : la boîte passe telle quelle',()=>{
  prendrePoste(true);
  assert.equal(r('S.clubMail.mails.filter(m=>m.status==="nouveau"&&globalThis.essaiIds.includes(m.id)).length'),3);
  assert.equal(r('S.clubMail.suites.length'),1);
+});
+
+// Renvoi par le conseil (renvoi-manager.cjs, marque `renvoiManager`, 22/12/2026) : avertissement, ultimatum, renvoi, autre club tout de
+// suite. La confiance et le bilan de direction sont posés dans S, puis le conseil se réunit comme après une semaine close.
+const D="nativeSystems.domain('renvoiManager')",REGLES=require('../native/engine/renvoi-manager.json');
+const conseil=(options={})=>{
+ const c=context(4242,{club:29,career:{detailedLeagues:[]},bridge:{dailyCalendar:true,mandatoryPress:false,renvoiManager:true,...options}});
+ // Première réception du courrier : mémoire seule. Quatorze semaines closes : protection passée, bilans de la saison faits.
+ c.run("S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
+ return c;
+};
+const lire=(c,code)=>JSON.parse(c.run('JSON.stringify(('+code+')??null)'));
+const lettres=c=>lire(c,"S.clubMail.mails.filter(m=>m.type.startsWith('renvoi_'))");
+// Réunion du lundi à cette confiance ; `bilan` : un bilan de direction rendu depuis la dernière lettre (écrite avant lui).
+const reunion=(c,trust,{bilan=true}={})=>c.run(`(()=>{S.trust=${trust};S.renvoi.semaine=null;
+ ${bilan?`if(S.renvoi.lettre!==null)S.renvoi.lettre=S.worldMode.week-1;
+ S.careerManagement.boardHistory.unshift({season:S.season,round:S.worldMode.week-1,previous:50,after:${trust},results:20,finances:50,youth:50,score:30});`:''}
+ ${D}.observe();return S.renvoi.etape;})()`);
+let c14=null,base14=null;
+const saison=()=>{if(!c14){c14=conseil();for(let i=0;i<14;i++){c14.week(1,{validate:false});c14.run("S.renvoi.semaine=null");}c14.run("S.renvoi={...S.renvoi,etape:'serein',lettre:null,ultimatum:null,ultimatumSaison:false,depart:null,fin:null}");base14=c14.checkpoint();}c14.restore(base14);return c14;};
+after(()=>c14?.close());
+
+test('conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan',{timeout:900000},()=>{
+ const c=saison(),Q=REGLES.seuils;
+ assert.equal(reunion(c,Q.avertissement),'serein','à 40, rien');
+ assert.equal(reunion(c,Q.avertissement-1),'averti');
+ assert.equal(reunion(c,Q.ultimatum-1,{bilan:false}),'averti','sans nouveau bilan, le conseil attend');
+ assert.equal(reunion(c,Q.ultimatum),'averti','à 30, pas d’ultimatum');
+ assert.equal(reunion(c,Q.ultimatum-1),'ultimatum');
+ assert.deepEqual(lettres(c).map(m=>[m.type,m.status]),[['renvoi_avertissement','info'],['renvoi_ultimatum','nouveau']]);
+ const u=lire(c,'S.renvoi.ultimatum'),w=c.run('S.worldMode.week');
+ assert.equal(u.echeance-w,REGLES.delais.ultimatum);
+ assert.equal(reunion(c,Q.ultimatum-1),'ultimatum','avant l’échéance, au-dessus de 15 : le délai court');
+ assert.equal(c.run('S.renvoi.depart'),null);
+ // Ultimatum réussi, puis rechute : un seul ultimatum par saison.
+ assert.equal(reunion(c,Q.retour),'serein');
+ reunion(c,Q.avertissement-1);
+ assert.equal(reunion(c,Q.ultimatum-1),'averti','un seul ultimatum par saison');
+ assert.equal(lettres(c).length,2,'pas de lettre en double');
+ assert.doesNotThrow(()=>c.run('validateCareer(S)'));
+});
+
+test('conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi, et à d’autres postes',{timeout:900000},()=>{
+ for(const cas of ['echeance','sous15']){
+  const c=saison(),Q=REGLES.seuils;
+  reunion(c,Q.ultimatum-1);reunion(c,Q.ultimatum-1);
+  if(cas==='echeance'){c.run('S.renvoi.ultimatum.echeance=S.worldMode.week');reunion(c,Q.retour-1);}else reunion(c,Q.renvoi-1);
+  const d=lire(c,'S.renvoi.depart');
+  assert.equal(d?.motif,cas==='echeance'?'ultimatum':'confiance');
+  assert.ok(d.postes.length>0&&d.postes.length<=REGLES.postes.offres);
+  for(const id of d.postes)assert.ok(c.run(`worldClub(${id}).reputation`)<c.run('worldClub(S.club).reputation')&&c.run(`S.worldMode.fixtures.filter(f=>f.phase==='league'&&f.week>=S.worldMode.week&&[f.homeId,f.awayId].includes(${id})).length`)>=REGLES.matchsRestantsMin,'club plus modeste, avec des matchs à jouer');
+  assert.deepEqual(lettres(c).slice(-1-d.postes.length).map(m=>m.type),['renvoi_conseil',...d.postes.map(()=>'renvoi_poste')]);
+  assert.ok(1+d.postes.length<=require('../native/engine/club-mail.json').cadence.maxParJour,'plafond du jour');
+  assert.throws(()=>c.command('advance_day',{fromDate:c.run('CDWorldCareer.calendarToday(S)')}),/choisis ton prochain club/);
+  assert.throws(()=>c.command('set_collective_focus',{focus:'aucune'}),/choisis ton prochain club/);
+ }
+});
+
+test('conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente',{timeout:900000},()=>{
+ const c=saison(),essai=code=>{c.restore(base14);c.run(code);for(let i=0;i<4;i++)reunion(c,5);return lire(c,'({etape:S.renvoi.etape,depart:S.renvoi.depart})');};
+ const calme={etape:'serein',depart:null};
+ assert.notDeepEqual(essai(''),calme,'sans protection, le renvoi tombe');
+ assert.deepEqual(essai('S.renvoi.depuis.semaine=S.worldMode.week-'+(REGLES.delais.protection-1)),calme,'premières semaines');
+ assert.deepEqual(essai("S.worldMode.fixtures=S.worldMode.fixtures.filter(f=>f.week<S.worldMode.week||f.phase!=='league')"),calme,'plus de match de championnat');
+ assert.deepEqual(essai('S.careerManagement.boardHistory=[];S.renvoi.detente=true'),calme,'détente');
+ c.restore(base14);reunion(c,29);reunion(c,29);
+ c.command('renvoi_detente',{oui:true});
+ assert.deepEqual(lire(c,'({etape:S.renvoi.etape,detente:S.renvoi.detente})'),{etape:'serein',detente:true},'l’ultimatum en cours tombe');
+ // Carrière créée avant la règle : aucun état, jamais de renvoi.
+ c.restore(base14);c.run('delete S.renvoi');c.run(`S.trust=2;${D}.observe()`);
+ assert.equal(c.run('S.renvoi'),undefined);
+ assert.throws(()=>c.command('renvoi_detente',{oui:true}),/indisponible/);
+});
+
+test('conseil : poste pris le lundi, carrière valide, objectif à la portée du club, ancien club intact',{timeout:900000},()=>{
+ const c=saison();
+ c.run("S.careerManagement.sponsor={key:'prudent',season:S.season};S.cashHistory=[{date:'2026-10-01',saison:1,cash:1}]");
+ reunion(c,29);reunion(c,29);reunion(c,5);
+ const ancien=c.run('S.club'),caisse=c.run('S.clubs[S.club].cash'),effectif=c.run('S.clubs[S.club].players.length'),semaine=c.run('S.worldMode.week'),poste=lettres(c).find(m=>m.type==='renvoi_poste');
+ assert.equal(c.run(`nativeSystems.domain('clubMail').adjoint(S,'${poste.id}')`),null,'Gabi ne choisit pas à sa place');
+ c.command('club_mail_reply',{id:poste.id,choice:'prendre_poste'});
+ assert.equal(c.run('S.club'),poste.club);
+ assert.equal(c.run('S.worldMode.week'),semaine,'même semaine : la prochaine journée est la sienne');
+ assert.equal(c.run('S.trust'),60);
+ assert.equal(c.run(`S.clubs[${ancien}].cash`),caisse);assert.equal(c.run(`S.clubs[${ancien}].players.length`),effectif);
+ assert.equal(c.run('S.careerManagement.sponsor'),null);assert.equal(c.run('S.cashHistory'),undefined);
+ const but=lire(c,"S.nativeBoardCalendar.objectives.find(o=>o.type==='rank')"),table=lire(c,'CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)).map(r=>r.clubId)'),place=table.indexOf(poste.club)+1;
+ assert.ok(but.target>=Math.min(place,table.length-1),'jamais mieux demandé que la place trouvée');
+ assert.deepEqual(lire(c,'S.managerMobility.history.at(-1)'),{fromClub:ancien,toClub:poste.club,departureSeason:1,arrivalSeason:1,offerId:'job-1-'+poste.club,renvoi:true});
+ assert.deepEqual(lettres(c).filter(m=>m.status==='nouveau'),[],'les autres offres sont classées');
+ assert.equal(lire(c,'S.renvoi').renvois.length,1);
+ assert.doesNotThrow(()=>c.run('validateCareer(S)'));
+ // Protégé dans son nouveau poste ; la semaine suivante se joue avec lui.
+ c.run('delete S.clubMeetings;S.trust=5');c.week(1);
+ assert.equal(c.run('S.renvoi.etape'),'serein');
+});
+
+test('conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde',{timeout:900000},()=>{
+ const c=saison();
+ c.run(`S.renvoi.renvois=Array.from({length:${REGLES.postes.dernierRenvoi-1}},(_,i)=>({saison:1,semaine:1,club:40+i,vers:50+i,motif:'confiance'}))`);
+ reunion(c,29);reunion(c,29);reunion(c,5);
+ assert.deepEqual(lire(c,'({depart:S.renvoi.depart,fin:!!S.renvoi.fin})'),{depart:null,fin:true});
+ assert.equal(lettres(c).at(-1).type,'renvoi_fin');
+ assert.throws(()=>c.command('advance_day',{fromDate:c.run('CDWorldCareer.calendarToday(S)')}),/carrière de manager est terminée/);
+ assert.equal(c.command('snapshot').clubLife.renvoiManager.etape,'fin');
+ assert.doesNotThrow(()=>c.command('save'));
+});
+
+test('conseil : sauvegarde rouverte au même point, journal rejoué à l’identique',{timeout:1200000},()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-renvoi-')),copie=fs.mkdtempSync(path.join(os.tmpdir(),'rl27-renvoi-rejeu-'));
+ const ouvrir=d=>M.ouvrir({dataDir:d,deferredCommits:true,testVm:true,mandatoryPress:false,journal:true,savePolicy:'mois',renvoiManager:true});
+ // calendarMail suit le calendrier du club à la projection qui suit une commande : absente d'un rejeu, refaite à la commande suivante.
+ const etat=j=>j.bridge.vm.run('JSON.stringify({...S,calendarMail:null})');
+ c14?.close();c14=null; // une carrière de moins en mémoire
+ const jeu=ouvrir(dir);let rejeu=null;
+ // Arrêt brutal : copie du profil et de son journal, rouverte par un autre moteur.
+ const rouvrir=()=>{fs.rmSync(copie,{recursive:true,force:true});fs.cpSync(dir,copie,{recursive:true});fs.rmSync(path.join(copie,'PrototypeGodot','profil.lock'),{force:true});return ouvrir(copie);};
+ try{
+  const vm=code=>jeu.bridge.vm.run(code);
+  let m=jeu.regler(jeu.call('new_career',{mode:'world-champ',club:29,start:'veille',detailedLeagues:[]}));
+  // Bilan rendu, conseil réuni (début de semaine et protection écartés le temps de la réunion).
+  const reunir=trust=>vm(`(()=>{const j=S.worldMode.day,p=nativeRenvoiReglages.delais.protection;S.worldMode.day=0;nativeRenvoiReglages.delais.protection=0;S.trust=${trust};S.renvoi.semaine=null;
+   if(S.renvoi.lettre!==null)S.renvoi.lettre=0;S.careerManagement.boardHistory.unshift({season:1,round:S.worldMode.week-1,previous:50,after:${trust},results:20,finances:50,youth:50,score:30});
+   ${D}.observe();S.worldMode.day=j;nativeRenvoiReglages.delais.protection=p;return S.renvoi.etape;})()`);
+  assert.equal(reunir(29),'averti');assert.equal(reunir(29),'ultimatum');
+  jeu.call('save');
+  jeu.call('club_mail_reply',{id:JSON.parse(vm("JSON.stringify(S.clubMail.mails.find(x=>x.type==='renvoi_ultimatum').id)")),choice:'temps'});
+  jeu.call('renvoi_detente',{oui:true});jeu.call('renvoi_detente',{oui:false});
+  rejeu=rouvrir();assert.equal(etat(rejeu),etat(jeu),'ultimatum, réponse et réglage rejoués à l’identique');rejeu.bridge.close();rejeu=null;
+  vm("S.renvoi.ultimatumSaison=false");assert.equal(reunir(29),'averti');reunir(5);
+  assert.ok(vm('!!S.renvoi.depart'));
+  jeu.call('save');
+  const depart=vm('JSON.stringify(S.renvoi)');
+  rejeu=rouvrir();assert.equal(rejeu.bridge.vm.run('JSON.stringify(S.renvoi)'),depart,'renvoi rouvert avant le choix');rejeu.bridge.close();rejeu=null;
+  m=jeu.regler(jeu.call('club_mail_reply',{id:JSON.parse(vm("JSON.stringify(S.clubMail.mails.find(x=>x.type==='renvoi_poste'&&x.status==='nouveau').id)")),choice:'prendre_poste'}));
+  jeu.regler(jeu.call('advance_day',{fromDate:m.meta.calendarToday}));
+  const lignes=fs.readFileSync(path.join(dir,'PrototypeGodot','journal-actions.jsonl'),'utf8').split('\n').filter(Boolean).slice(1).map(l=>JSON.parse(l));
+  assert.ok(lignes.some(l=>l.c==='club_mail_reply')&&lignes.every(l=>l.renvoiManager===true),'marque renvoiManager sur chaque ligne');
+  rejeu=rouvrir();assert.equal(etat(rejeu),etat(jeu),'prise de poste rejouée à l’identique');
+ }finally{jeu.fermer();rejeu?.fermer();for(const d of [dir,copie])fs.rmSync(d,{recursive:true,force:true});}
 });

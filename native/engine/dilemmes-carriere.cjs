@@ -64,7 +64,7 @@ function factory(){
  // Après chaque commande : suites à leur date, puis ouverture éventuelle du jour.
  function observe(){
   const s=etat();
-  if(!s||!actif(s)||!monde(s)||s.phase==='ended')return;
+  if(!s||!actif(s)||!monde(s)||s.phase==='ended'||s.renvoi?.depart||s.renvoi?.fin)return;
   // Avant-saison : son calendrier est à part (CDPreseason), celui du monde ne bouge pas : jamais de dilemme ni d'échéance tant qu'elle dure.
   if(typeof CDPreseason!=='undefined'&&CDPreseason.pending(s))return;
   const today=aujourdhui(s);

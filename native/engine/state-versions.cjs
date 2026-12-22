@@ -81,9 +81,12 @@ const UNTOUCHED = Object.freeze({
   club_mail_reply: except('clubs'),
 });
 
+const POSTE = 'prendre_poste';
 function untouched(command, payload) {
   // Causerie d'après-match : elle clôt la rencontre (PRESS_PROGRESSION côté worker) ; tout est relu.
   if (command === 'match_talk_continue') return payload && payload.phase === 'post' ? [] : NONE;
+  // Poste pris après un renvoi (renvoi-manager.cjs) : le manager change de club, tout est relu.
+  if (command === 'club_mail_reply' && payload?.choice === POSTE) return [];
   return UNTOUCHED[command] || [];
 }
 
@@ -93,7 +96,7 @@ function untouched(command, payload) {
 // resérialisés ; le club du manager l'est, joueur par joueur et champ par champ (voir SOURCE, parties de la section des
 // clubs). Vérifié en mode vérification (les autres clubs sont relus et comparés).
 const OWN_CLUB = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'training_plan', 'extend_contract', 'staff_meeting', 'observe_player', 'club_mail_reply', 'calendar_follow_assistant']));
-const ownClubOnly = command => OWN_CLUB.has(command);
+const ownClubOnly = (command, payload) => OWN_CLUB.has(command) && !(command === 'club_mail_reply' && payload?.choice === POSTE);
 
 // Commandes sans effet sur la note et les qualités des joueurs, même si elles touchent la section des clubs (consigne de
 // charge, axe de progression : appliqués à la prochaine séance).
