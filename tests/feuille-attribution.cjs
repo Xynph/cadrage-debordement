@@ -1,7 +1,8 @@
 'use strict';
 // Attribution unique du match (audit du 22/12/2026, trouvaille 7) : le moteur nomme dans son journal le tireur de la
 // transformation et le fautif (en-avant, pénalité, ballon perdu) ; la feuille et la note lisent ce même nom. Sans la
-// marque « attributionMatch » (ancienne ligne de journal) : aucun champ ni version, et le même match au fait près.
+// marque « attributionMatch » (ancienne ligne de journal) : aucun champ ni version, attribution d'avant. Le carton va au
+// fautif nommé : avec la marque, le match est le même jusqu'au premier carton (tests/fautes-par-poste.cjs pour la répartition).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { worldYouth } = require('./helpers/youth-world-harness.cjs');
@@ -9,11 +10,13 @@ const MS = require('../native/engine/match-stats.cjs');
 const { moteur } = require('../native/engine/match-notes.cjs');
 
 // Matchs du calendrier Monde joués par le vrai moteur, buteur désigné : un centre à domicile, l'arrière en face.
+// Chaque match part du même état et du même tirage, avec ou sans la marque.
 function simuler(nombre, ancien = false) {
   const t = worldYouth({ seed: 827381, club: 0 });
   if (ancien) t.run('globalThis.nativeAncienAttribution=true');
-  const matchs = [];
+  const matchs = [], depart = t.checkpoint();
   for (let i = 0; i < nombre; i++) {
+    t.restore(depart); t.setSeed((4242 + i * 7919) >>> 0);
     matchs.push(JSON.parse(t.run(`(()=>{const liste=CDWorldCareer.fixtures(S),f=liste[${i}%liste.length];const pair=[f.homeId,f.awayId];for(const id of pair)CDFranceCareer.ensureAISheet(S.clubs[id]);
      S.club=pair[0];const l=createRugbyMatch(pair,null,false);l.playerRolesVersion=1;l.playerRoles=[{buteur:l.sheets[0].on[12]},{buteur:l.sheets[1].on[14]}];
      const buteurs=[l.playerRoles[0].buteur,l.playerRoles[1].buteur];
@@ -77,14 +80,17 @@ test('Pénalités concédées : un seul fautif pour la feuille et la note, le jo
   assert.ok(total > 60 && cartons > 0, `pénalités ${total}, cartons ${cartons}`);
 });
 
-test('Sans la marque « attributionMatch » : même match au fait près, sans les champs nouveaux', () => {
+test('Sans la marque « attributionMatch » : aucun champ nouveau, même match jusqu’au premier carton', () => {
   const anciens = simuler(NOMBRE, true);
   const nu = events => JSON.parse(JSON.stringify(events, (k, v) => k === 'kicker' || k === 'offender' ? undefined : v));
   anciens.forEach((a, i) => {
     assert.equal(a.version, null);
     assert.equal(MATCHS[i].version, 1);
     assert.equal(JSON.stringify(a.events).match(/"(kicker|offender)"/), null);
-    assert.deepEqual(a.events, nu(MATCHS[i].events), a.cle + ' : déroulé identique');
-    assert.deepEqual([a.score, a.stats], [MATCHS[i].score, MATCHS[i].stats]);
+    // Le joueur averti n'est plus tiré au hasard : après un carton, la suite du match n'est plus la même.
+    const carton = a.events.findIndex(e => e.type === 'card'), fin = carton < 0 ? a.events.length : carton;
+    assert.equal(MATCHS[i].events.findIndex(e => e.type === 'card'), carton, a.cle + ' : premier carton au même fait');
+    assert.deepEqual(a.events.slice(0, fin), nu(MATCHS[i].events.slice(0, fin)), a.cle + ' : déroulé identique jusqu’au premier carton');
+    if (carton < 0) assert.deepEqual([a.events.length, a.score, a.stats], [MATCHS[i].events.length, MATCHS[i].score, MATCHS[i].stats]);
   });
 });
