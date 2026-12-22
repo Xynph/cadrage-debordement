@@ -299,14 +299,18 @@ static func bouton_ivoire(parent: Control, zone: Rect2, valeur: String, action: 
 
 ## Rangée cliquable d'un tableau ou carte de poste : fond plat (zébrure, survol, choisi), focus = contour ivoire 2 px
 ## distinct de la sélection (fond + marqueur).
-static func styler_ligne(bouton: Button, fond: Color, choisi: bool = false, couleur_choisie: Color = Charte.PANNEAU_3) -> void:
+static func styler_ligne(bouton: Button, fond: Color, choisi: bool = false, couleur_choisie: Color = Charte.PANNEAU_3, liste: bool = true) -> void:
 	var normal := C.box(couleur_choisie if choisi else fond, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 0)
 	focus.set_border_width_all(2)
 	# Rayure d'une ligne sur deux et survol : le composant commun (ui/survol_ligne.gd) ; les appelants passent un fond
 	# transparent (ou la ligne choisie), jamais leur propre alternance.
 	for etat in ["normal", "pressed", "disabled", "hover", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, normal)
-	load("res://ui/survol_ligne.gd").poser(bouton, choisi)
+	# `liste` faux (tuile, repère, étiquette, en-tête) : ni rayure ni bande, seulement le survol en aplat.
+	if liste: load("res://ui/survol_ligne.gd").poser(bouton, choisi)
+	else:
+		var survol := C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
+		for etat in ["hover", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, survol)
 	bouton.add_theme_stylebox_override("focus", focus)
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

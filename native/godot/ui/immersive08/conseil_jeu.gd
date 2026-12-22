@@ -200,7 +200,7 @@ static func _tableau(app: Control, panneau: Control, d: Dictionary) -> void:
 	var k := 0
 	for famille: Dictionary in d.familles:
 		var f := famille
-		var tete := _ligne(panneau, Rect2(x0, y, tl, TETE), "ConseilJeuFamille_" + str(famille.id), str(famille.nom), func(): fenetre_famille(app, d, f))
+		var tete := _ligne(panneau, Rect2(x0, y, tl, TETE), "ConseilJeuFamille_" + str(famille.id), str(famille.nom), func(): fenetre_famille(app, d, f), false)
 		var picto := Visuel.picto(str(famille.picto), 24, Lettre.couleur(famille.note))
 		picto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tete.add_child(picto)
@@ -262,10 +262,10 @@ static func _points_matchs(parent: Control, zone: Rect2, d: Dictionary, id: Stri
 	parent.add_child(points)
 	D.place(points, zone)
 
-static func _ligne(parent: Control, zone: Rect2, id: String, nom: String, action: Callable) -> Button:
+static func _ligne(parent: Control, zone: Rect2, id: String, nom: String, action: Callable, liste: bool = true) -> Button:
 	var rangee := Button.new()
 	rangee.name = id
-	Kit.styler_ligne(rangee, Color.TRANSPARENT)
+	Kit.styler_ligne(rangee, Color.TRANSPARENT, false, Charte.PANNEAU_3, liste)
 	rangee.accessibility_name = nom
 	rangee.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	rangee.pressed.connect(action)

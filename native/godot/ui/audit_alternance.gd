@@ -15,6 +15,8 @@ const HAUTEUR_MIN := 18.0
 const HAUTEUR_MAX := 150.0
 const LARGEUR_MIN := 200.0
 const ECART_MAX := 40.0
+## Distance au-dessus où chercher la ligne précédente d'une rayure (des en-têtes de groupe peuvent les séparer).
+const PORTEE := 400.0
 
 ## Renvoie une entrée par liste de MIN_LIGNES lignes ou plus : {chemin, parent, lignes, rayees, en_regle, rect}.
 static func auditer(racine: Node) -> Array:
@@ -43,6 +45,27 @@ static func auditer(racine: Node) -> Array:
 			var grille := _lignes_de_grille(c)
 			if grille.size() >= MIN_LIGNES: listes.append(_bilan(c, grille, composants, rayures, tableaux))
 	return listes
+
+## Rayures hors liste : une ligne peinte en rayure (rang impair) sans aucune autre ligne à rayure dans la même colonne
+## juste au-dessus d'elle (tuiles côte à côte, repères d'une frise, étiquettes d'axe). Renvoie les chemins des nœuds fautifs.
+static func hors_liste(racine: Node) -> Array:
+	var controles: Array = []
+	_collecter(racine, controles)
+	var sortie: Array = []
+	var fonds: Array = controles.filter(func(n: Control) -> bool: return n.get_script() == SurvolLigne and n.ligne != null)
+	for c: Control in fonds:
+		if c.sans_rayure or c.rang() % 2 != 1: continue
+		var ligne: Control = c.ligne
+		var r := ligne.get_global_rect()
+		var dessus := false
+		for autre: Control in fonds:
+			if autre == c: continue
+			var s: Rect2 = autre.ligne.get_global_rect()
+			if absf(s.position.x - r.position.x) <= 4.0 and absf(s.size.x - r.size.x) <= 4.0 and s.position.y < r.position.y - 2.0 and r.position.y - s.end.y <= PORTEE:
+				dessus = true
+				break
+		if not dessus: sortie.append(str(ligne.get_path()))
+	return sortie
 
 ## Textes lisibles de l'audit : une ligne par liste hors règle.
 static func rapport(listes: Array) -> Array:
@@ -138,9 +161,11 @@ static func _bilan(parent: Node, lignes: Array, composants: Dictionary, rayures:
 		var rect := _rect(ligne)
 		englobant = rect if i == 0 else englobant.merge(rect)
 		var centre := rect.get_center()
-		var rayee := false
+		# Ligne de grille (onglet Groupes) : le composant est posé sur chaque cellule, plus étroite que la rangée.
+		var rayee: bool = ligne is Dictionary and ligne.cellules.any(func(c: Control) -> bool: return composants.has(c))
 		# Le composant peut être posé sur la ligne elle-même ou sur son bouton intérieur (ligne enveloppée).
 		for zone in composants.values():
+			if rayee: break
 			if rect.grow(2.0).has_point((zone as Rect2).get_center()) and (zone as Rect2).size.y >= rect.size.y * .4 and (zone as Rect2).size.x >= rect.size.x * .6:
 				rayee = true
 				break

@@ -299,10 +299,10 @@ static func _qualites(card: Panel, app: Control, infos: Dictionary) -> void:
 	_fait(card, 740, 340, GAUCHE - 24 - 740, "Postes pourvus", "%d / %d" % [int(service.get("occupes", 0)), int(service.get("vises", 0))], Charte.IVOIRE, "StaffServiceSeats")
 
 ## Ligne cliquable d'une carte.
-static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable, bulle: String) -> Button:
+static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable, bulle: String, liste: bool = true) -> Button:
 	var ligne := Button.new()
 	ligne.name = id
-	_carriere().styler_rangee(ligne)
+	_carriere().styler_rangee(ligne, liste)
 	ligne.accessibility_name = bulle
 	ligne.pressed.connect(action)
 	card.add_child(ligne)
@@ -311,7 +311,7 @@ static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable
 
 static func _tuile(card: Panel, x: float, largeur: float, valeur: String, libelle: String, couleur: Color, id: String, action: Callable) -> void:
 	D.rect(card, Rect2(x, 72, largeur, 112), Charte.PANNEAU_3, Charte.RAYON_CARTE)
-	var zone := _ligne_clic(card, Rect2(x, 72, largeur, 112), id, action, "%s · %s" % [libelle, valeur])
+	var zone := _ligne_clic(card, Rect2(x, 72, largeur, 112), id, action, "%s · %s" % [libelle, valeur], false)
 	zone.get_node("Filet").hide()
 	Fiche._anton(D.text(zone, 16, 62, valeur, 44, couleur, 800, largeur - 32)).name = id + "Value"
 	D.text(zone, 16, 94, libelle.to_upper(), 16, Charte.IVOIRE_2, 700, largeur - 24)
