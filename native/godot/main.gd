@@ -366,6 +366,9 @@ func _keep_filled_display() -> void:
 func _layout_coach() -> void:
 	MainDemarrage.layout_coach(self)
 
+func _revoir_accueil() -> void:
+	load("res://ui/accueil_gabi.gd").revoir(self)
+
 func _open_coach() -> void:
 	if is_instance_valid(coach): coach.open_help()
 
