@@ -182,12 +182,12 @@ static func _plan(f: Dictionary, bloc: Control) -> void:
 	for i in 3:
 		var valeur: String = crans[i][0]
 		var choisi := str(p.get("load", "")) == valeur
-		var b := _bouton(f, bloc, _r(f, 16 + i * 140.7, 260, 134.6, 130), "CVCharge_" + valeur, str(crans[i][1]), choisi, a, func(): charge.call(valeur), Color(PLAN, .14) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 12 * g, true)
-		var hauteurs := [30.0, 52.0, 74.0]
+		var b := _bouton(f, bloc, _r(f, 16 + i * 140.7, 260, 134.6, 172), "CVCharge_" + valeur, str(crans[i][1]), choisi, a, func(): charge.call(valeur), Color(PLAN, .14) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 12 * g, true)
+		var hauteurs := [40.0, 70.0, 100.0]
 		for j in 3:
 			var h: float = hauteurs[j]
-			_surface(b, Rect2(b.size.x / 2.0 + (j * 22 - 31) * g, (90 - h) * g, 18 * g, h * g), PLAN if choisi and j <= i else Color(Charte.CREME, .26 if j <= i else .1), Color.TRANSPARENT, 3 * g)
-		_texte(f, b, Rect2(0, 101 * g, b.size.x, 18 * g), str(crans[i][1]).to_upper(), Charte.TITRE_GRAS, 14, PLAN if choisi else Charte.GRIS_VERT, 1)
+			_surface(b, Rect2(b.size.x / 2.0 + (j * 22 - 31) * g, (124 - h) * g, 18 * g, h * g), PLAN if choisi and j <= i else Color(Charte.CREME, .26 if j <= i else .1), Color.TRANSPARENT, 3 * g)
+		_texte(f, b, Rect2(0, 140 * g, b.size.x, 18 * g), str(crans[i][1]).to_upper(), Charte.TITRE_GRAS, 14, PLAN if choisi else Charte.GRIS_VERT, 1)
 
 # --- Son travail ----------------------------------------------------------------------------------------------------
 
