@@ -407,9 +407,9 @@ func avant_match() -> bool:
 	# Ici le club n'a joué qu'un amical : on pose un compte rendu de match du club pour que la pastille « V · score » soit
 	# possible, comme le 19/09.
 	var decisions: Dictionary = app.model.get("decisions", {}) if app.model.get("decisions") is Dictionary else {}
-	decisions["report"] = {"score": [28, 25], "side": 0, "teams": [{"id": app.model.club.get("id"), "name": str(app.model.club.get("name", "Club"))}, {"id": 99999, "name": "Adversaire du club"}]}
+	if app.model.get("club") is Dictionary: decisions["report"] = {"score": [28, 25], "side": 0, "teams": [{"id": app.model.club.get("id"), "name": str(app.model.club.get("name", "Club"))}, {"id": 99999, "name": "Adversaire du club"}]}
 	app.model["decisions"] = decisions
-	bilan_du_club_pose = true
+	bilan_du_club_pose = app.model.get("club") is Dictionary
 	await cliquer("NationalPlayMatch")
 	await wait_idle()
 	await settle(30)
@@ -420,7 +420,7 @@ func avant_match() -> bool:
 	if ecran == null: return false
 	check(noeud("MatchPosterStanding0") == null and noeud("MatchPosterStanding1") == null, "Avant-match : ni classement ni rang")
 	# Le bilan du match du club joué le même jour (« V · écusson · score ») n'a rien à faire sur l'avant-match de la sélection.
-	check(bilan_du_club_pose and Bilan.rapport(app.model).size() > 0, "Avant-match : le bilan d'un match du club existe dans le modèle (précondition)")
+	if variante != "seul": check(bilan_du_club_pose and Bilan.rapport(app.model).size() > 0, "Avant-match : le bilan d'un match du club existe dans le modèle (précondition)")
 	check(noeud("MatchLastMatchChip") == null and noeud("MatchLastMatchOpen") == null, "Avant-match : pas de pastille du dernier match du club")
 	sans_classement(ecran, "Avant-match")
 	drapeaux(ecran, "Avant-match")
@@ -614,6 +614,25 @@ func au_staff() -> void:
 	await settle(4)
 	await capture("selection-staff-courrier")
 
+## Sélectionneur sans club (22/12/2026) : « Continuer » mène à sa feuille, le staff propose, « Jouer » ouvre l'avant-match.
+func composer_seul() -> bool:
+	app._navigate("Réception")
+	await settle(10)
+	await degager()
+	check(app.primary_text() == "COMPOSITION  →", "Seul, feuille vide : « Continuer » nomme la composition (%s)" % app.primary_text())
+	await cliquer_noeud(app.primary_button, "Bouton principal (seul)")
+	await settle(10)
+	await degager()
+	check(app.route == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet", "Seul : « Continuer » ouvre la feuille (%s)" % app.route)
+	rebours_barre("Feuille du sélectionneur seul")
+	await cliquer("NationalSheetStaff")
+	await wait_idle()
+	check(int(app.model.international.get("feuille", {}).get("compte", 0)) == 23, "Seul : proposition du staff enregistrée")
+	check(app.primary_text() == "AVANT-MATCH  →", "Seul, feuille faite : « Continuer » nomme l'avant-match (%s)" % app.primary_text())
+	var jouer := noeud("NationalPlayMatch") as Button
+	check(jouer != null and not jouer.disabled, "Seul : « Jouer » actif")
+	return jouer != null and not jouer.disabled
+
 func run() -> void:
 	variante = OS.get_environment("CD_SELECTION_DIRECT_VARIANTE")
 	if variante.is_empty(): variante = "moi"
@@ -630,6 +649,12 @@ func run() -> void:
 	app.timer.stop()
 	await settle(10)
 	await degager()
+	if variante == "seul":
+		check(app._has_career() and app.model.international.get("role") == "nation" and app.model.get("club") == null, "Sélectionneur sans club")
+		check(selection_du_jour(), "Seul : la sélection est la rencontre du jour")
+		if not selection_du_jour() or not await composer_seul() or not await avant_match(): return finish()
+		await direct_et_apres()
+		return finish()
 	check(app._has_career() and str(app.model.meta.calendarToday) == "2026-09-12", "Carrière au jour double (%s)" % str(app.model.get("meta", {}).get("calendarToday", "")))
 	check(app.model.international.get("role") == "dual", "Double poste")
 	check(str(app.model.get("next", {}).get("competitionId", "")) == "amical", "Le club d'abord : l'amical est la rencontre du jour")
