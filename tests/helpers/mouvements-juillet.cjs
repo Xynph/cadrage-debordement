@@ -121,6 +121,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'primeLibreValeur', date: '2026-12-21' }, // piste A : prime d'un libre ou d'un pré-contrat qui suit la valeur
   { marque: 'surcoutTitulaire', date: '2026-12-21' }, // piste B : un futur titulaire libre ou en fin de contrat demande plus
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
+  { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
   { marque: 'courbeAge', date: '2026-12-22', coupee: true }, // piste D : progression par âge et déclin de l'âge en données
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
   { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
