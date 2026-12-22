@@ -204,8 +204,12 @@ func tester() -> void:
 	if jouer == null or jouer.disabled: return
 	jouer.pressed.emit()
 	await process_frame
-	verifier(app.last_command == "national_play_match", "Jouer lance le match de la sélection")
+	# Sélectionneur sans club (22/12/2026) : « Jouer » ouvre l'avant-match, le match se joue en direct.
+	verifier(app.route == "Match" and app.model.get("next") is Dictionary and app.model.next.get("international") is Dictionary, "Jouer ouvre l'avant-match de la sélection")
+	for commande: String in ["begin_match", "delegate", "finish_round"]:
+		if not await Parcours.command_wait(app, self, verifier, commande, {}): return
 	if not await attendre_moteur(): return
+	verifier(not app.model.get("live") is Dictionary, "Direct terminé")
 	var apres: Variant = app.model.international.get("currentManagedFixture")
 	verifier(not apres is Dictionary or apres.get("result") != null, "Match de la sélection joué")
 
