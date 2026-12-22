@@ -53,6 +53,8 @@ static func nation_only(model: Dictionary) -> bool:
 	return model.get("international", {}).get("role") == "nation"
 
 static func navigation_allowed(model: Dictionary, route: String) -> bool:
+	# Match dirigé en direct par le sélectionneur sans club (22/12/2026) : l'écran du match, ce jour-là seulement.
+	if route == "Match" and Amicaux.selection(model.get("next")): return true
 	return not nation_only(model) or route in ["Accueil", "Création", "Packs", "Réception", "Sélections", "Calendrier", "Carrière", "Recherche", "Réglages"]
 
 static func managed_team(model: Dictionary) -> Dictionary:
@@ -159,7 +161,7 @@ static func _editable_fixture(model: Dictionary) -> Dictionary:
 
 ## « Jouer » de la sélection (11/12/2026). Double poste : le match se joue avec les écrans du club (avant-match, direct,
 ## après-match) dès qu'il est la rencontre du jour ; avant, le club joue d'abord (bouton grisé, `jouer_permis`).
-## Sélectionneur seul : simulation, comme avant.
+## Sélectionneur seul : de même (22/12/2026) ; carrières d'avant, simulation.
 static func ouvrir_avant_match(app: Control) -> void:
 	if Amicaux.selection(app.model.get("next")):
 		app._navigate("Match")

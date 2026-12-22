@@ -248,7 +248,7 @@ func _stade_en_photo(container: SubViewportContainer, viewport: SubViewport) -> 
 	var photo:TextureRect=preload("res://ui/immersive08/components.gd").photo(id)
 	photo.name="MatchStadiumPhoto"
 	photo.tooltip_text=""
-	var identite:Dictionary=G.identity(app.model.get("club",{}))
+	var identite:Dictionary=G.identity(G.equipe_dirigee(app.model))
 	var tenue:=preload("res://ui/contextual/rooms/room_identity.gd")
 	preload("res://ui/banque_images.gd").recolorer(photo,id,tenue.primary(identite),tenue.secondary(identite))
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
