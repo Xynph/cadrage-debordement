@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "doc": "Berceaux des jeunes (lot 1, 22/12/2026, captures/origines-joueurs/PROPOSITION.md) : 18 bassins de France, l'outre-mer et le Pacifique. Poids = ordre de grandeur du nombre de clubs par bassin (carte publique des clubs affiliés, saison 2022-23, additionnée et arrondie ; aucun chiffre n'est affiché). Clubs amateurs inventés, nommés d'après le paysage, jamais d'après une commune. clubs : identifiant de club du registre -> bassin ; zones : poule de la Nationale -> bassin ; reseau : clubs formateurs français du réseau Monde.",
+  "cru": 55,
+  "bassins": [
+    {"id": "toulousain", "nom": "Toulousain-Gascogne", "poids": 145, "clubs": ["Entente des Coteaux de Brique", "Sporting des Trois Ponts", "Union des Palombières", "Avenir des Terreforts"]},
+    {"id": "bearn", "nom": "Béarn-Pays basque", "poids": 105, "clubs": ["Entente des Coteaux du Gave", "Union des Trois Vallées", "Avenir des Cols", "Sporting des Fermes Blanches"]},
+    {"id": "gironde", "nom": "Gironde-Médoc", "poids": 65, "clubs": ["Entente des Palus", "Sporting des Pins Francs", "Union des Chais", "Avenir de l'Estuaire"]},
+    {"id": "landes", "nom": "Landes-Adour", "poids": 40, "clubs": ["Entente des Pignadas", "Union des Barthes", "Sporting des Airials"]},
+    {"id": "agenais", "nom": "Agenais-Périgord", "poids": 70, "clubs": ["Entente des Pruneraies", "Union des Bories", "Sporting des Coteaux Ronds", "Avenir des Causses Blancs"]},
+    {"id": "albigeois", "nom": "Albigeois-Quercy", "poids": 75, "clubs": ["Entente des Causses", "Sporting des Pigeonniers", "Avenir des Gorges", "Union des Ponts Rouges"]},
+    {"id": "catalogne", "nom": "Catalogne-Aude", "poids": 110, "clubs": ["Union des Vignes Hautes", "Sporting de la Tramontane", "Entente des Étangs Salés", "Avenir des Garrigues Rouges"]},
+    {"id": "languedoc", "nom": "Languedoc-Cévennes", "poids": 75, "clubs": ["Union des Garrigues", "Sporting des Mas", "Entente des Hautes Terrasses", "Avenir des Châtaigniers"]},
+    {"id": "limousin", "nom": "Limousin-Auvergne", "poids": 125, "clubs": ["Entente des Puys", "Union des Burons", "Sporting des Grands Lacs", "Avenir des Monts Verts"]},
+    {"id": "alpes", "nom": "Alpes-Dauphiné", "poids": 115, "clubs": ["Union des Alpages", "Sporting des Noyeraies", "Avenir des Glaciers", "Entente des Trois Cols"]},
+    {"id": "lyonnais", "nom": "Lyonnais-Bresse", "poids": 100, "clubs": ["Union des Étangs", "Sporting des Deux Fleuves", "Avenir des Traboules", "Entente des Bocages Bressans"]},
+    {"id": "provence", "nom": "Provence-Côte d'Azur", "poids": 125, "clubs": ["Union des Calanques", "Sporting des Restanques", "Entente des Oliviers", "Avenir du Mistral"]},
+    {"id": "idf", "nom": "Île-de-France", "poids": 160, "clubs": ["Union des Trois Gares", "Sporting des Berges", "Entente des Faubourgs", "Avenir des Coteaux de Seine"]},
+    {"id": "ouest", "nom": "Grand Ouest", "poids": 150, "clubs": ["Union des Marais Salants", "Sporting des Phares", "Entente des Bocages", "Avenir des Goélettes"]},
+    {"id": "charentes", "nom": "Charentes-Poitou", "poids": 60, "clubs": ["Union des Marais", "Sporting des Pertuis", "Entente des Chais Blancs", "Avenir des Écluses"]},
+    {"id": "nord", "nom": "Nord-Normandie", "poids": 110, "clubs": ["Union des Falaises", "Sporting des Corons", "Entente des Pommeraies", "Avenir des Polders"]},
+    {"id": "est", "nom": "Est-Centre", "poids": 150, "clubs": ["Union des Forges", "Sporting des Houblons", "Entente des Vignes de Craie", "Avenir des Canaux"]},
+    {"id": "corse", "nom": "Corse", "poids": 15, "clubs": ["Union du Maquis", "Sporting des Tours Génoises", "Entente des Châtaigneraies"]},
+    {"id": "outremer", "nom": "Outre-mer", "poids": 60, "clubs": ["Union des Alizés", "Sporting des Mornes", "Entente des Cannes", "Avenir des Ravines"]},
+    {"id": "pacifique", "nom": "Pacifique", "poids": 30, "clubs": ["Union du Lagon", "Sporting des Récifs", "Entente des Pirogues", "Avenir des Passes"]}
+  ],
+  "clubs": {
+    "0": "toulousain", "1": "gironde", "2": "charentes", "3": "provence", "4": "bearn", "5": "bearn", "6": "limousin", "7": "lyonnais",
+    "8": "languedoc", "9": "albigeois", "10": "idf", "11": "idf", "12": "catalogne", "13": "ouest", "14": "languedoc", "15": "bearn",
+    "16": "limousin", "17": "toulousain", "18": "alpes", "19": "provence", "20": "lyonnais", "21": "provence", "22": "catalogne", "23": "agenais",
+    "24": "charentes", "25": "limousin", "26": "landes", "27": "toulousain", "28": "est", "29": "alpes",
+    "88": "agenais", "89": "alpes", "90": "alpes", "91": "nord", "92": "est", "93": "ouest", "94": "nord", "95": "idf", "96": "idf",
+    "97": "albigeois", "98": "landes", "99": "alpes", "100": "lyonnais", "101": "catalogne"
+  },
+  "zones": {"nat-sud-ouest": "toulousain", "nat-alpes": "alpes", "nat-nord": "idf", "nat-atlantique": "ouest"},
+  "reseau": {
+    "Garonne Ovalie": {"bassin": "toulousain", "article": "à "},
+    "Val de Loire": {"bassin": "est", "article": "à "},
+    "Massif Central": {"bassin": "limousin", "article": "à "}
+  }
+}
