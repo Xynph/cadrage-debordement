@@ -893,7 +893,7 @@
       "expediteur": "{president}",
       "formulations": [
         {"sujet":"{club} te propose son banc","corps":"Coach, je préside {club}. {championnat} : on est {classement}, et il reste {matchs} de championnat à jouer. Notre banc est libre depuis hier.\n\n{ancien}, c’est du passé. Ici, on a besoin de quelqu’un tout de suite. Le poste est à toi."},
-        {"sujet":"Une place pour toi : {club}","corps":"Coach, la nouvelle a vite circulé. Je cherche quelqu’un pour reprendre {club} dès cette semaine : {classement}, {matchs} pour sauver la saison ({championnat}).\n\nPas les plus gros moyens du championnat, mais un groupe qui ne demande qu’à travailler. Tu viens ?"},
+        {"sujet":"Une place pour toi : {club}","corps":"Coach, la nouvelle a vite circulé. Je cherche quelqu’un pour reprendre {club} dès cette semaine. {championnat} : on est {classement}, avec encore {matchs} pour sauver la saison.\n\nPas les plus gros moyens du championnat, mais un groupe qui ne demande qu’à travailler. Tu viens ?"},
         {"sujet":"{club} : on t’attend","corps":"Coach, je vais droit au but. {club} n’a plus d’entraîneur, on est {classement} ({championnat}) et la prochaine journée arrive vite.\n\nJ’ai suivi ton travail. Il reste {matchs} de championnat : ils sont pour toi si tu le veux."}
       ],
       "reponses": [
