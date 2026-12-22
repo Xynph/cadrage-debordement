@@ -45,10 +45,10 @@ const tousBassins = Object.entries(table.pays).flatMap(([code, p]) => p.bassins.
 
 const etat = (jeu, code) => JSON.parse(jeu.bridge.vm.run('JSON.stringify((()=>{' + code + '})())'));
 const jeunes = jeu => etat(jeu, `const l=[...S.development.academy,...S.aiRoster.academies.flatMap(a=>a.players)];
-  return l.map(p=>({id:p.id,name:p.name,rating:p.rating,age:p.age,potential:p.dev?.potential,origine:p.origine??null,nation:nativeFacts.origin(p.id)}));`);
+  return l.map(p=>({id:p.id,name:p.name,rating:p.rating,age:p.age,potential:p.dev?.potential,origine:nativeBerceaux.origineDe(S,p),stocke:p.origine!==undefined,nation:nativeFacts.origin(p.id)}));`);
 // 300 jeunes d'un centre : bassin tiré pour chacun (aucune écriture dans la carrière).
 const centre = (jeu, club) => etat(jeu, `const out=[];for(let i=0;i<300;i++){const p=academyPlayer(${club},i%15,S.season,5000+i,false,S.clubs[${club}]);
-  out.push(p.origine?p.origine.bassin:'SANS');}return out;`);
+  const o=nativeBerceaux.origineDe(S,p);out.push(o?o.bassin:'SANS');}return out;`);
 
 function carriere(ancienne) {
   const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
@@ -84,6 +84,8 @@ try {
     assert.ok(j.origine.premiersPas < j.origine.entree, 'premiers pas avant le centre');
   }
   assert.ok(vrais.some(j => j.id.startsWith('youth-0-') && j.origine), 'jeune du centre du manager avec un berceau');
+  // Sauvegarde inchangée : l'origine d'un jeune du centre se recalcule, rien n'est écrit sur le joueur.
+  assert.deepEqual(vrais.filter(j => j.stocke).map(j => j.id), [], 'origine écrite dans la sauvegarde');
 
   // 2. Anciennes carrières à l'abri : mêmes jeunes à l'octet près, sans origine.
   assert.equal(etat(ancienne, 'return S.berceauxVersion??null'), null, 'aucun repère dans une ancienne carrière');
@@ -99,8 +101,8 @@ try {
   assert.deepEqual(empreinte(neuve), empreinte(ancienne), 'effectifs identiques');
 
   // 5. Fiche : la projection porte le berceau du jeune, rien pour un joueur de la base.
-  const fiche = etat(neuve, `const j=S.development.academy.find(p=>p.origine),b=S.clubs[0].players.find(p=>!/^(youth|academy)-/.test(p.id));
-    return {j:nativeFacts.project(j.id,undefined,j),b:nativeFacts.project(b.id,undefined,b),o:j.origine};`);
+  const fiche = etat(neuve, `const j=S.development.academy.find(p=>nativeBerceaux.origineDe(S,p)),b=S.clubs[0].players.find(p=>!/^(youth|academy)-/.test(p.id));
+    return {j:nativeFacts.project(j.id,undefined,j),b:nativeFacts.project(b.id,undefined,b),o:nativeBerceaux.origineDe(S,j)};`);
   const bassin = tousBassins.find(b => b.cle === fiche.o.bassin);
   assert.equal(fiche.j.berceau, bassin.nom, 'berceau sur la fiche');
   assert.equal(fiche.j.clubFormateur, fiche.o.club, 'club formateur sur la fiche');

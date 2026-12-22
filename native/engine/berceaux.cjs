@@ -10,7 +10,9 @@
 // `nativeAncienBerceaux` coupe tout (journal-marques.cjs). Tirage : empreinte de l'identifiant du joueur, jamais le
 // générateur aléatoire du moteur (les autres tirages ne bougent pas).
 // origine = {bassin (« NATION:id »), club, premiersPas (saison de ses premiers pas, peut précéder la carrière),
-// centre (club), entree (saison)}.
+// centre (club), entree (saison)}. Rien n'est enregistré pour un jeune du centre (sauvegarde inchangée) : son origine se
+// recalcule de son identifiant `youth-<club>-<saison>-<rang>` (club du centre, saison d'entrée ; âge d'entrée 17 + empreinte % 3,
+// comme academyPlayer). Seule une recrue du réseau des clubs formateurs garde `p.origine` (son club amateur est connu).
 module.exports = function berceaux(table = {}, nation = null, nomNation = null) {
   const VERSION = 1;
   const hache = texte => { let h = 0x811c9dc5; for (const c of String(texte)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; return h >>> 0; };
@@ -46,11 +48,19 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     return { bassin, club, premiersPas: saison - Math.max(1, (Number(age) || 17) - debut) };
   }
 
-  // Jeune neuf (academyPlayer, dist/development.js) : pose p.origine si la règle s'applique.
-  function poser(s, p, home, saison) {
-    if (!actif(s) || !p || p.origine !== undefined || !home || !Number.isInteger(home.id) || typeof nation !== 'function') return;
-    const t = tirage(p.id, nation(p.id), duClub(home.id), saison, p.age);
-    if (t) p.origine = { ...t, centre: home.id, entree: saison };
+  // Empreinte des identifiants de academyPlayer (seedHash, dist/rugby.js).
+  const empreinte = texte => { let h = 2166136261; for (const c of String(texte)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // Origine d'un joueur dans la carrière `s` : celle enregistrée (réseau), sinon recalculée pour un jeune né dans la carrière.
+  function origineDe(s, p) {
+    if (!p || typeof p !== 'object') return null;
+    if (p.origine && typeof p.origine === 'object') return p.origine;
+    if (!actif(s) || typeof nation !== 'function') return null;
+    const m = /^youth-(\d+)-(\d+)-\d+$/.exec(String(p.id));
+    const home = m ? s.clubs?.[Number(m[1])] : null;
+    if (!home || !Number.isInteger(home.id)) return null;
+    const saison = Number(m[2]);
+    const t = tirage(p.id, nation(p.id), duClub(home.id), saison, 17 + empreinte(p.id) % 3);
+    return t ? { ...t, centre: home.id, entree: saison } : null;
   }
 
   // Recrue du réseau des clubs formateurs (dist/espoirs-strategy-v95-v100.js) : son club amateur est connu.
@@ -65,8 +75,8 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
   const nomBassin = cle => parId.get(cle)?.nom ?? (/^[A-Z]{3}:repli$/.test(cle) && typeof nomNation === 'function' ? nomNation(cle.slice(0, 3)) ?? null : null);
 
   // Projection pour la fiche (player-facts.cjs) : {} sans origine.
-  function projeter(p) {
-    const o = p?.origine;
+  function projeter(p, s = null) {
+    const o = origineDe(s, p);
     const nom = o && typeof o === 'object' ? nomBassin(o.bassin) : null;
     if (typeof nom !== 'string' || !nom || typeof o.club !== 'string') return {};
     return { berceau: nom, clubFormateur: o.club, clubFormateurArticle: article(o.club),
@@ -81,6 +91,6 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     && Number.isSafeInteger(o.premiersPas) && o.premiersPas > -40 && Number.isSafeInteger(o.centre) && o.centre >= 0
     && Number.isSafeInteger(o.entree) && o.entree >= o.premiersPas && (!Number.isSafeInteger(saisonMax) || o.entree <= saisonMax + 1);
 
-  return { VERSION, actif, poser, reseau, projeter, valide, tirage, duClub, clubsDe, nomBassin,
+  return { VERSION, actif, origineDe, reseau, projeter, valide, tirage, duClub, clubsDe, nomBassin,
     bassins: () => [...parId.keys()], pays: () => Object.keys(pays) };
 };

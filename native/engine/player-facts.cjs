@@ -190,7 +190,7 @@ module.exports = function playerFacts(catalogue = {}, origins = {}, clubs = {}, 
       seniorCaps: (observedCaps ? record.seniorCaps : 0) + (appearance?.career ?? 0),
       capsSource: observedCaps ? 'documented' : 'game-default',
       // Berceau et premier club amateur d'un jeune né dans la carrière (berceaux.cjs) ; rien pour les autres.
-      ...(player?.origine && typeof nativeBerceaux !== 'undefined' ? nativeBerceaux.projeter(player) : {}),
+      ...(player && typeof nativeBerceaux !== 'undefined' ? nativeBerceaux.projeter(player, typeof S !== 'undefined' ? S : null) : {}),
     };
   }
 
