@@ -153,6 +153,8 @@ function factory(){
   if(tourMemo&&tourMemo.s===s&&tourMemo.key===key)return tourMemo.map;
   const map=touristsNow(s,year(season));tourMemo={s,key,map};return map;
  }
+ // Groupe de sélection retouché (international-native.cjs, national_set_groupe) : même nombre de convoqués, joueurs changés.
+ function oublierTournee(){tourMemo=null;}
  function touristsNow(s,summer){
   const byNation=new Map();
   for(const c of s.clubs)for(const p of c.players){
@@ -1271,7 +1273,7 @@ function factory(){
    return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,validate,creation,preview,handover,retainNextDefault,jourOuverture:s=>{const d=jourOuverture(s);return d===null?null:iso(d);},journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore});
+ const api=Object.freeze({create,sync,pending,today,project,absentees,oublierTournee,validate,creation,preview,handover,retainNextDefault,jourOuverture:s=>{const d=jourOuverture(s);return d===null?null:iso(d);},journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }
