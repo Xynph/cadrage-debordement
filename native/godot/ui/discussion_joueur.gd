@@ -81,9 +81,10 @@ static func bouton(app: Control, p: Dictionary) -> Control:
 	var id := str(p.get("id", ""))
 	var carte := V.carte(ligne, func(): load("res://ui/conversation_panneau.gd").discuter(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU, ferme.is_empty())
 	if not ferme.is_empty():
-		# Fermée : le mot et la flèche s'éteignent, la raison reste en pleine couleur.
+		# Fermée : le mot s'éteint, la flèche disparaît, la raison reste en pleine couleur.
 		carte.modulate = Color.WHITE
-		for eteint: Control in [lisere, icone, mot, fleche]: eteint.modulate = Color(1, 1, 1, .45)
+		fleche.visible = false
+		for eteint: Control in [lisere, icone, mot]: eteint.modulate = Color(1, 1, 1, .45)
 	return carte
 
 ## « Averti n / 2 », « Veut partir » ou « Départ accordé » quand le joueur a écrit pour son rôle promis et qu'aucun courrier
