@@ -244,7 +244,7 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 	page.add_child(bloc)
 	D.place(bloc, zone)
 	var vide: bool = int(Sheet.feuille(inter).get("compte", 0)) == 0
-	var vider := Kit.lien(bloc, Rect2(zone.size.x, 4, 0, 36), "Vider la feuille", func():
+	var vider := Kit.lien(bloc, Rect2(zone.size.x - Kit.largeur("Vider la feuille", 18) - 40.0, 4, Kit.largeur("Vider la feuille", 18) + 40.0, 36), "Vider la feuille", func():
 		var nul: Array = []
 		nul.resize(23)
 		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset", 18, true)
@@ -282,6 +282,9 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		var groupe := Entete.bouton(bloc, x - 8.0, "Groupe · %d" % Array(camp.get("playerIds", [])).size(), "people", func(): Echange.ouvrir(app), "NationalSheetGroup")
 		var lg := groupe.size.x / C.density
 		D.place(groupe, Rect2(x - 8.0 - lg, 2, lg, 40))
+		# Aligné sur les réglages voisins, un peu plus hauts que lui.
+		var voisin := bloc.find_child("NationalSheetMode_" + str(MODES[0][0]), false, false) as Control
+		if voisin != null: groupe.position.y = roundf(voisin.position.y + (voisin.size.y - groupe.size.y) / 2.0)
 		groupe.disabled = not Selection.editable(relais)
 
 ## Bandeau du match, comme au club : plaques aux couleurs des nations (drapeau, clic → fiche de la sélection),
