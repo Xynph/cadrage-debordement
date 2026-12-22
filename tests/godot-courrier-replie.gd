@@ -196,13 +196,23 @@ func ligne_allegee() -> void:
 		await capture("ligne-defile")
 	# Un clic sur une ligne d'urgence l'ouvre dans le panneau de droite, avec la réponse attendue.
 	await rafraichir()
+	# Le courrier à décider tiré par la carrière n'attend pas toujours une réponse : une décision qui ouvre un écran (joker
+	# médical, doublon…) n'a pas de bande de réponse. On vise donc une ligne d'urgence dont le courrier attend une réponse.
+	var Messages: Script = load("res://ui/immersive08/reception_messages.gd")
 	var cible := lignes().filter(func(node: Button): return node.find_child("InboxRowUrgence", true, false) != null)
+	var attendent := cible.filter(func(node: Button):
+		var trouves := messages().filter(func(m: Dictionary): return str(m.get("id", "")) == str(node.get_meta("message_id")))
+		return not trouves.is_empty() and Messages.attend(app, trouves[0]))
 	if not cible.is_empty():
-		var id := str((cible[0] as Button).get_meta("message_id"))
-		(cible[0] as Button).pressed.emit()
+		var choisie: Button = attendent[0] if not attendent.is_empty() else cible[0]
+		var id := str(choisie.get_meta("message_id"))
+		choisie.pressed.emit()
 		await settle(10)
 		check(ouvert_id() == id, "Un clic ouvre le courrier dans le panneau")
-		check(app.root_content.find_child("InboxReplyBand", true, false) != null, "La réponse attendue est dans le panneau de lecture")
+		if not attendent.is_empty():
+			var delai := Time.get_ticks_msec() + 5000
+			while app.root_content.find_child("InboxReplyBand", true, false) == null and Time.get_ticks_msec() < delai: await process_frame
+			check(app.root_content.find_child("InboxReplyBand", true, false) != null, "La réponse attendue est dans le panneau de lecture")
 
 func capture(nom: String) -> void:
 	var dossier := OS.get_environment("CD_COURRIER_CAPTURE")
