@@ -94,7 +94,28 @@ const BANC_VERSION=1;
 var bancForce=null;
 function bancRegime(){return bancForce!==null?bancForce:typeof nativeBancVersion==='undefined'?BANC_VERSION:nativeBancVersion}
 function bancRules(l){return l?.bancVersion===BANC_VERSION}
-function initializeMatchRules(l){if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
+// Attribution unique (audit du 22/12/2026, trouvaille 7) : le moteur nomme le tireur de la transformation (`kicker`) et le
+// fautif d'un en-avant, d'une pénalité ou d'un ballon perdu (`offender`) dans le fait du journal ; le récit, la feuille
+// (match-stats.cjs) et la note (match-notes.cjs) lisent ce champ. Rencontre créée en rejouant une ligne de journal sans
+// marque `attributionMatch`, ou avant le lot : ni version ni champ, attribution d'avant. Aucun tirage ajouté.
+const ATTRIBUTION_VERSION=1;
+function attributionRules(l){return l?.attributionVersion===ATTRIBUTION_VERSION}
+// Fautif d'une pénalité quand aucun carton ne le désigne : le porteur qui vient d'être pris (ballon non libéré,
+// scellement), sinon un joueur des postes concernés, pondéré par poste et indiscipline sur une empreinte du match.
+const FAUTES_POSTE=[1.6,1.2,1.6,1.3,1.3,1.5,1.5,1.2,.7,.5,.4,.7,.7,.4,.4];
+function penaltyOffender(l,foul,incident){
+ const actifs=activePlayers(l,foul),sh=l.sheets[foul];
+ if(incident==='not-release'||incident==='sealing'){
+  for(let i=l.events.length-1;i>=0&&l.events[i].min>=l.minute-1;i--){const s=l.events[i].scene;if(s?.kind==='carry'&&s.team===foul&&actifs.some(p=>p.id===s.actor))return s.actor}
+ }
+ const postes=incident==='scrum'?[0,1,2]:incident==='maul'?[1,3,4,5,6,7]:null;
+ const liste=sh.on.map((id,slot)=>({p:actifs.find(p=>p.id===id),slot})).filter(x=>x.p&&x.slot<15&&(!postes||postes.includes(x.slot)));
+ const poids=liste.map(x=>FAUTES_POSTE[x.slot]*Math.max(.1,1.5-skill(x.p,'discipline')/110)),total=poids.reduce((a,b)=>a+b,0);
+ let h=0x811c9dc5;for(const c of `${l.pair}|${l.minute}|${foul}|${l.stats[foul].penalties}|${l.events.length}`){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}
+ let cible=h/4294967296*total;for(let i=0;i<liste.length;i++){cible-=poids[i];if(cible<=0)return liste[i].p.id}
+ return actifs[0]?.id??null;
+}
+function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
 // Protocole commotion (native/engine/club-support.cjs, carrière Monde) : choc à la tête pendant le match (HIA1 avec
 // remplacement temporaire, ou sortie définitive sur signes évidents), puis diagnostic après la rencontre.
@@ -360,7 +381,7 @@ function goalChance(l,side,conversion=false,tryY=35){
  return chance;
 }
 /* `prelude(scorer)` (découpage des longues courses, docs/match-courses-20261112.md) : écrit les temps de jeu menant à l'essai avec le score d'avant, sans tirage, et rend l'abscisse d'où part l'essai. Les tirages (transformation puis marqueur) restent dans le même ordre. */
-function scoreTry(l,side,origin,startAt=l.territory,prelude=null){if(!beforeTryUnderAdvantage(l,side))return;const stat=l.stats[side];const tryY=origin==='maul'?10:origin==='open'&&effectiveAttack(l,side)==='large'?(l.minute%2?14:56):35;const ok=Math.random()<goalChance(l,side,true,tryY);noteGoalKick(l,side,ok);const scorer=essaisRules(l)?finisseurEssai(l,side,origin):(()=>{const candidates=activePlayers(l,side).filter(p=>origin==='maul'||origin==='scrum'?p.fam<=3:p.fam>=3);return candidates.length?candidates[rand(0,candidates.length-1)]:null})();if(prelude)startAt=prelude(scorer);l.tries[side]++;(l.essaisDetail||(l.essaisDetail=[])).push([Math.max(0,Math.round(l.minute)||0),side,origin==='maul'?'b':origin==='scrum'?'m':'j',(x=>Math.round(side===0?100-clamp(x,0,100):clamp(x,0,100)))(Array.isArray(l.essaisPoss)&&l.essaisPoss[0]===side?l.essaisPoss[1]:startAt)]);l.score[side]+=5;stat.conversionAttempts++;if(ok){l.score[side]+=2;stat.conversions++}addEvent(l,`${S.clubs[l.pair[side]].abbr} · Essai${scorer?' de '+scorer.name:''}${origin==='maul'?' sur ballon porté':origin==='scrum'?' sur mêlée':''}, ${ok?'transformé':'transformation manquée'}. ${l.score.join(' – ')}.`, 'try',{kind:'try',team:side,actor:scorer?.id||null,origin,conversion:ok,from:{x:startAt,y:35},to:{x:attackingGoal(side),y:tryY},possession:side});if(restartRules(l)){chronoArret(l,'essai');if(!flowScored(l,side)&&(flowRules(l)||l.minute<80))relancer(l,'kickoff',1-side,'score',side)}else{l.territory=50;l.possession=1-side}}
+function scoreTry(l,side,origin,startAt=l.territory,prelude=null){if(!beforeTryUnderAdvantage(l,side))return;const stat=l.stats[side];const tryY=origin==='maul'?10:origin==='open'&&effectiveAttack(l,side)==='large'?(l.minute%2?14:56):35;const tireur=attributionRules(l)?goalKicker(l,side)?.id:null;const ok=Math.random()<goalChance(l,side,true,tryY);noteGoalKick(l,side,ok);const scorer=essaisRules(l)?finisseurEssai(l,side,origin):(()=>{const candidates=activePlayers(l,side).filter(p=>origin==='maul'||origin==='scrum'?p.fam<=3:p.fam>=3);return candidates.length?candidates[rand(0,candidates.length-1)]:null})();if(prelude)startAt=prelude(scorer);l.tries[side]++;(l.essaisDetail||(l.essaisDetail=[])).push([Math.max(0,Math.round(l.minute)||0),side,origin==='maul'?'b':origin==='scrum'?'m':'j',(x=>Math.round(side===0?100-clamp(x,0,100):clamp(x,0,100)))(Array.isArray(l.essaisPoss)&&l.essaisPoss[0]===side?l.essaisPoss[1]:startAt)]);l.score[side]+=5;stat.conversionAttempts++;if(ok){l.score[side]+=2;stat.conversions++}addEvent(l,`${S.clubs[l.pair[side]].abbr} · Essai${scorer?' de '+scorer.name:''}${origin==='maul'?' sur ballon porté':origin==='scrum'?' sur mêlée':''}, ${ok?'transformé':'transformation manquée'}. ${l.score.join(' – ')}.`, 'try',{kind:'try',team:side,actor:scorer?.id||null,origin,conversion:ok,...(tireur?{kicker:tireur}:{}),from:{x:startAt,y:35},to:{x:attackingGoal(side),y:tryY},possession:side});if(restartRules(l)){chronoArret(l,'essai');if(!flowScored(l,side)&&(flowRules(l)||l.minute<80))relancer(l,'kickoff',1-side,'score',side)}else{l.territory=50;l.possession=1-side}}
 // Incidents are simulation categories, not automatic legal card tariffs.
 const DISCIPLINE_INCIDENTS=[
  {id:'offside',label:'hors-jeu',weight:30,serious:false},
@@ -419,14 +440,10 @@ function awardPenalty(l,side,options={}){
   essaiPen=!fautifSousAvantage&&typeof essaiPenaliteProbable==='function'&&essaiPenaliteProbable(l,side,incident);if(essaiPen&&!decision.sanction)decision.sanction='yellow';
   // Arbitrage fin (dist/arbitrage.js) : cause détaillée de l'incident tiré, sans tirage de plus.
   const fin=typeof arbitrageFaute==='function'?arbitrageFaute(l,foul,side,incident,decision.repeated,options):null;
-  addEvent(l,sousAvantage?`${S.clubs[l.pair[foul]].abbr} sanctionné pour ${incident.label}${decision.repeated?' (fautes répétées)':''}, pénalité écartée pendant son avantage : retour à la faute initiale de ${S.clubs[l.pair[side]].abbr}, ${sanctionInitiale} pour ${S.clubs[l.pair[foul]].abbr}.`:fin?fin.texte:`${S.clubs[l.pair[foul]].abbr} sanctionné pour ${incident.label}${decision.repeated?' (fautes répétées)':''}. Pénalité pour ${S.clubs[l.pair[side]].abbr}.`,'penalty',{team:side,cause:incident.id,...(fin?{detail:fin.id}:{})});
-  if(decision.sanction){
-   const eligible=activePlayers(l,foul);
-   if(eligible.length){
-    const offender=eligible[rand(0,eligible.length-1)];
-    if(giveMatchCard(l,foul,offender.id,decision.sanction))history.recent=0;
-   }
-  }
+  const eligible=decision.sanction?activePlayers(l,foul):[],carton=eligible.length?eligible[rand(0,eligible.length-1)]:null;
+  const fautif=attributionRules(l)?carton?.id||penaltyOffender(l,foul,incident.id):null;
+  addEvent(l,sousAvantage?`${S.clubs[l.pair[foul]].abbr} sanctionné pour ${incident.label}${decision.repeated?' (fautes répétées)':''}, pénalité écartée pendant son avantage : retour à la faute initiale de ${S.clubs[l.pair[side]].abbr}, ${sanctionInitiale} pour ${S.clubs[l.pair[foul]].abbr}.`:fin?fin.texte:`${S.clubs[l.pair[foul]].abbr} sanctionné pour ${incident.label}${decision.repeated?' (fautes répétées)':''}. Pénalité pour ${S.clubs[l.pair[side]].abbr}.`,'penalty',{team:side,cause:incident.id,...(fin?{detail:fin.id}:{}),...(fautif?{offender:fautif}:{})});
+  if(carton&&giveMatchCard(l,foul,carton.id,decision.sanction))history.recent=0;
  }else{
   addEvent(l,`${S.clubs[l.pair[foul]].abbr} sanctionné. Pénalité pour ${S.clubs[l.pair[side]].abbr}.`,'penalty',{team:side});
   const discipline=unit(l,foul,'discipline');

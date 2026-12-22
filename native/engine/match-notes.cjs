@@ -124,7 +124,7 @@ function moteur(){
    }
    if(kind==='turnover'){ajoute(s.actor,B.recuperation,'recuperations');const n=joueurs[String(s.actor)];if(n&&(equipe===null||n.cote===equipe))n.plaquages++;
     // Ballon perdu : le dernier porteur de l'équipe qui le perd.
-    if(equipe!==null&&porteur[1-equipe])ajoute(porteur[1-equipe],B.ballonPerdu,'pertes');continue;}
+    if(equipe!==null&&(s.offender??porteur[1-equipe]))ajoute(s.offender??porteur[1-equipe],B.ballonPerdu,'pertes');continue;}
    if(kind==='reception'){ajoute(s.actor,B.reception);continue;}
    if(kind==='kick'){ajoute(s.actor,B.pied+(gain>=30?B.piedLong:0));if(equipe!==null&&s.actor!=null)buteurPied[equipe]=String(s.actor);continue;}
    if(kind==='touch'&&s.cause==='50-22'&&equipe!==null){ajoute(s.actor??buteurPied[equipe],B.cinquante22);continue;}
@@ -150,7 +150,9 @@ function moteur(){
     // touche ou ballon porté = avant du lancer (talonneur, deuxième et troisième ligne). Jeu courant :
     // plaqueur déduit de la place défensive, comme avant.
     const parmi=(postes)=>{const ids=postes.map(p=>def?.[p]).filter(id=>id!=null);return ids.length?String(ids[i%ids.length]):null;};
-    const fautif=Array.isArray(def)&&cause==='scrum'?parmi([0,1,2])
+    // Fautif nommé par le moteur (`offender`), sinon déduit (anciens journaux).
+    const fautif=s.offender!=null?String(s.offender)
+     :Array.isArray(def)&&cause==='scrum'?parmi([0,1,2])
      :(cause==='not-release'||cause==='sealing')?(porteur[1-equipe]??plaqueur(def,3,s.to?.y,i))
      :Array.isArray(def)&&cause==='maul'?parmi([1,3,4,5,6,7])
      :plaqueur(def,3,s.to?.y,i);
@@ -158,7 +160,7 @@ function moteur(){
     for(const id of surLeTerrain(s,1-equipe))if(joueurs[id])joueurs[id].brut-=(s.on?.[1-equipe]?.indexOf(id)??9)<8?.02:.008;
     continue;
    }
-   if(kind==='hand-fault'&&equipe!==null){if(porteur[equipe])ajoute(porteur[equipe],B.enAvant,'pertes');for(const id of surLeTerrain(s,equipe))if(joueurs[id])joueurs[id].brut-=.01;continue;}
+   if(kind==='hand-fault'&&equipe!==null){if(s.offender??porteur[equipe])ajoute(s.offender??porteur[equipe],B.enAvant,'pertes');for(const id of surLeTerrain(s,equipe))if(joueurs[id])joueurs[id].brut-=.01;continue;}
   }
   // Feuille de statistiques réaliste (match-stats.cjs, 14 novembre 2026) : une seule source pour les
   // chiffres du joueur (ceux de l'écran de match) et son apport à la note (voir feuilleDansNotes).
