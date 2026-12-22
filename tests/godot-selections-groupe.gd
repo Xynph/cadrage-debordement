@@ -82,7 +82,7 @@ func tester() -> void:
 		verifier(absf(bouton.get_global_rect().get_center().y - voisin.get_center().y) <= 1.0, "%s : Groupe aligné sur ses voisins" % str(taille))
 		var vider := noeud("NationalSheetReset") as Button
 		var texte := vider.get_theme_font("font").get_string_size(vider.text, HORIZONTAL_ALIGNMENT_LEFT, -1, vider.get_theme_font_size("font_size")).x
-		verifier(texte + vider.get_theme_stylebox("normal").get_minimum_size().x <= vider.size.x, "%s : « Vider la feuille » en entier" % str(taille))
+		verifier(texte + vider.get_theme_stylebox("disabled" if vider.disabled else "normal").get_minimum_size().x <= vider.size.x, "%s : « Vider la feuille » en entier" % str(taille))
 		await capturer("feuille")
 		bouton.pressed.emit()
 		if not await attendre_moteur(): return
