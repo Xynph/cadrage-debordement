@@ -1,6 +1,7 @@
 extends RefCounted
 ## Réception : une ligne de la liste, comme dans la boîte de réception de Football Manager (Léo, 22/12/2026). En haut,
-## l'expéditeur en petit et l'étiquette du service à droite ; dessous, l'objet en grand et l'heure.
+## l'expéditeur en petit et le service à droite, sans cadre ; dessous, l'objet en grand, l'échéance et l'heure.
+## Expéditeur et objet partent toujours de la même verticale ; urgence, point et heure tiennent chacun leur colonne.
 ##  - non lu : objet en gras clair, point clair devant l'heure ;
 ##  - lu : tout est grisé ;
 ##  - sélectionné : fond plus clair et liseré crème à gauche (le liseré n'est à personne d'autre).
@@ -57,17 +58,17 @@ static func habiller(row: Button, app: Control, choisie: bool, largeur: float, h
 	D.rect(row, Rect2(0, hauteur - 1, largeur, 1), C.Charte.FILET).name = "RowRule"
 	if choisie: D.rect(row, Rect2(0, 0, 5, hauteur - 1), C.IVORY).name = "InboxRowSelected"
 
-## Étiquette du service, contour fin de sa couleur, calée à droite ; rend sa largeur.
+## Service en couleur, sans cadre ni fond, calé à droite ; rend sa largeur.
 static func etiquette(row: Control, service: String, droite: float, y: float, haut: float, attenuee: bool) -> float:
 	var couleur := Messages.couleur(service)
 	var corps := C.font_px(T_ETIQUETTE)
-	var largeur := largeur_texte(service, corps, 600) + 16.0
-	var cadre := D.rect(row, Rect2(droite - largeur, y, largeur, haut), Color(couleur, .04 if attenuee else .10), C.Charte.RAYON_PETIT, Color(couleur, .30 if attenuee else .60))
+	var largeur := largeur_texte(service, corps, 600)
+	var cadre := D.rect(row, Rect2(droite - largeur, y, largeur, haut), Color(C.PANEL, 0))
 	C.Charte.sans_ombre(cadre.get_theme_stylebox("panel") as StyleBoxFlat)
 	cadre.name = "InboxRowTag"
 	cadre.set_meta("service", service)
 	cadre.set_meta("couleur", couleur)
-	texte(cadre, Rect2(0, 0, largeur, haut), service, corps, couleur.lerp(C.Charte.PANNEAU, .30) if attenuee else couleur.lightened(.15), 600, "InboxRowTagLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	texte(cadre, Rect2(0, 0, largeur, haut), service, corps, couleur.lerp(C.Charte.PANNEAU, .30) if attenuee else couleur.lightened(.15), 600, "InboxRowTagLabel", HORIZONTAL_ALIGNMENT_RIGHT)
 	return largeur
 
 ## Heure à droite, point « non lu » juste devant ; rend la place prise.
@@ -75,7 +76,10 @@ static func heure(row: Control, valeur: String, non_lu: bool, droite: float, y: 
 	var corps := C.font_px(T_EXPEDITEUR)
 	var largeur := largeur_texte(valeur, corps, 500) if not valeur.is_empty() else 0.0
 	if largeur > 0.0: texte(row, Rect2(droite - largeur, y, largeur, haut), valeur, corps, C.IVORY if non_lu else C.Charte.IVOIRE_3, 500, "InboxRowHour", HORIZONTAL_ALIGNMENT_RIGHT)
-	if non_lu: D.rect(row, Rect2(droite - largeur - 18, y + haut / 2.0 - 5, 10, 10), C.IVORY, 5).name = "UnreadDot"
+	# Le milieu des chiffres est sous le milieu de la ligne de texte : le point suit les chiffres.
+	var police: Font = C.font(500)
+	var milieu := y + haut / 2.0 + (police.get_ascent(corps) - police.get_descent(corps) - corps * .70) / 2.0 / C.density
+	if non_lu: D.rect(row, Rect2(droite - largeur - 18, milieu - 5, 10, 10), C.IVORY, 5).name = "UnreadDot"
 	return largeur + 24.0
 
 static func ligne(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:
@@ -98,7 +102,8 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	var corps := corps_objet()
 	var haut2 := hauteur_texte(corps)
 	var valeur_heure := str(message.get("hour", ""))
-	var place_objet := droite - MARGE_X - largeur_texte("00:00", C.font_px(T_EXPEDITEUR), 500) - 34.0
+	var bord_heure := droite - largeur_texte("00:00", C.font_px(T_EXPEDITEUR), 500) - 24.0
+	var place_objet := bord_heure - MARGE_X - (36.0 if decision else 10.0)
 	var graisse := 700 if non_lu else 500
 	var police: Font = C.font(graisse)
 	var deux := police.get_string_size(sujet, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > C.px(place_objet) - 2
@@ -120,32 +125,23 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	row.accessibility_name = "%s%s · %s · %s" % ["Non lu · " if non_lu else "", "Réponse requise" if requise else reading.label, message.get("subject", message.category), message.text]
 	rows.add_child(row)
 	habiller(row, app, selected, largeur, hauteur)
-	# Première rangée : visage et expéditeur ; à droite l'étiquette, puis urgence, favori et nombre de courriers réunis.
+	# Première rangée : visage et expéditeur ; à droite l'étiquette, puis favori et nombre de courriers réunis.
 	var attenuee := not non_lu and not selected
 	var x := droite - etiquette(row, Canvas._service(message), droite, MARGE_Y, haut1, attenuee) - 12.0
-	if decision:
-		var icone := C.icon("warning" if reading.urgent else "clock", 20, Messages.ROUGE_BANDE if reading.urgent else C.GOLD)
-		icone.name = "InboxRowUrgence"
-		row.add_child(icone)
-		D.place(icone, Rect2(x - 20, MARGE_Y + (haut1 - 20) / 2.0, 20, 20))
-		x -= 30
 	if mark.get("favorite", false):
 		Canvas._icon(row, "star", Rect2(x - 18, MARGE_Y + (haut1 - 18) / 2.0, 18, 18), C.GOLD)
 		x -= 28
 	if count > 1:
 		texte(row, Rect2(x - 40, MARGE_Y, 40, haut1), "×%d" % count, C.font_px(T_ETIQUETTE), C.MUTED, 700, "InboxRowCount", HORIZONTAL_ALIGNMENT_RIGHT)
 		x -= 48
-	# Visage devant l'expéditeur (règle commune avec la fenêtre TRAITEMENT et le Bureau).
-	var depart := MARGE_X
-	var rond := Rect2(depart, MARGE_Y + (haut1 - VISAGE) / 2.0, VISAGE, VISAGE)
-	if Liste.call("_sender_badge", row, app, message, rond): depart += VISAGE + 9.0
-	else:
+	# Expéditeur, puis son visage quand il est connu (règle commune avec la fenêtre TRAITEMENT et le Bureau).
+	var place := x - MARGE_X - VISAGE - 14.0
+	var nom_court: String = Liste.call("_short_sender", expediteur, place)
+	texte(row, Rect2(MARGE_X, MARGE_Y, place, haut1), nom_court, C.font_px(T_EXPEDITEUR), C.Charte.IVOIRE_3 if attenuee else C.MUTED, 500, "InboxRowSender")
+	var rond := Rect2(MARGE_X + minf(place, largeur_texte(nom_court, C.font_px(T_EXPEDITEUR), 500)) + 8.0, MARGE_Y + (haut1 - VISAGE) / 2.0, VISAGE, VISAGE)
+	if not Liste.call("_sender_badge", row, app, message, rond):
 		var agent := Canvas._mail_agent(app, message)
-		if not agent.is_empty():
-			AgentJoueur.poser_portrait(row, rond, agent, "InboxRowAgentFace").mouse_filter = Control.MOUSE_FILTER_IGNORE
-			depart += VISAGE + 9.0
-	var place := x - depart - 6.0
-	texte(row, Rect2(depart, MARGE_Y, place, haut1), Liste.call("_short_sender", expediteur, place), C.font_px(T_EXPEDITEUR), C.Charte.IVOIRE_3 if attenuee else C.MUTED, 500, "InboxRowSender")
+		if not agent.is_empty(): AgentJoueur.poser_portrait(row, rond, agent, "InboxRowAgentFace").mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Deuxième rangée : objet et heure. Objet déjà accordé par le moteur (courrier du club, pack) : posé tel quel.
 	var y2 := MARGE_Y + haut1 + 4.0
 	var objet_deja_accorde := message.has("club_mail") or message.has("pack_subject")
@@ -155,3 +151,8 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 		objet.max_lines_visible = 2
 		objet.add_theme_constant_override("line_spacing", 0)
 	heure(row, valeur_heure, non_lu, droite, y2, haut2)
+	if decision:
+		var icone := C.icon("warning" if reading.urgent else "clock", 20, Messages.ROUGE_BANDE if reading.urgent else C.GOLD)
+		icone.name = "InboxRowUrgence"
+		row.add_child(icone)
+		D.place(icone, Rect2(bord_heure - 22, y2 + (haut2 - 20) / 2.0, 20, 20))
