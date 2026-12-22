@@ -32,13 +32,13 @@ TITRES = {
     'menu-theme': 'Ouverture', 'bureau-ambiance': 'Le Bureau', 'accordeon-campagne': 'Jour de marché',
     'ambient': 'Brume', 'boom-bap': 'Trottoirs', 'bossa-nova': 'Terrasse', 'electronique': 'Néon',
     'folk': 'Chemin de terre', 'funk-soul': 'Samedi soir', 'guitare-classique': 'Cordes nylon',
-    'indie-pop-rock': 'Troisième mi-temps', 'lofi-jazz': 'Veille tardive', 'orchestre': 'Grand soir',
+    'indie-pop-rock': '3e mi-temps', 'lofi-jazz': 'Veille tardive', 'orchestre': 'Grand soir',
     'piano-solo': 'Seul au piano', 'piano-violoncelle': 'Les Vestiaires', 'post-rock': 'Crépuscule',
     'quatuor-cordes': 'Quatuor du soir', 'synthwave': 'Autoroute de nuit',
     'jazz-trio': 'Dernier set', 'celtique': 'Landes', 'reggae': 'Cap au sud', 'new-age': 'Aurore',
     'cordes-romantiques': "Lettre d'hiver", 'house': 'Piste de nuit', 'blues': 'Bleu profond', 'big-band': 'Grande salle',
     'harpe': 'Source', 'trip-hop': 'Pluie fine', 'piano-minimal': 'Une note', 'western': 'Plaine ouverte',
-    'orchestral-drame': "Dernier quart d'heure", 'orchestral-triomphe': 'Victoire', 'piano-cordes-drame': "Avant le coup d'envoi",
+    'orchestral-drame': "Dernier quart", 'orchestral-triomphe': 'Victoire', 'piano-cordes-drame': "Coup d'envoi",
     'guitare-mandoline': 'Place du village', 'piano-bar': 'Dernier verre',
 }
 TRACK_MAX_S = 120.0
