@@ -92,16 +92,17 @@ try {
   assert.deepEqual(JSON.parse(signes(0.99, true)), JSON.parse(signes(0.99, false)), 'sous la limite, la règle ne change rien');
   console.log('Marge de 3 % de la fenêtre appliquée au choix des clubs gérés (' + marge.length + ' clubs) : OK');
   // Garde de la fenêtre (22/12/2026) : les deux meilleurs libres notés 75 ou plus qui accepteraient notre club sont laissés.
-  // Décor : notre XV est relevé le temps du calcul (à 4242, ces libres refuseraient notre club : vedettes-petits-clubs.cjs).
+  // Décor : notre effectif est mis à 78 le temps du calcul (à 4242, ces libres refuseraient notre club : vedettes-petits-clubs.cjs) ;
+  // le meilleur libre (99) refuse toujours un XV à 78 et n'est pas gardé : les deux suivants (80 et 79) le sont.
   const gardes = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
     const pool = S.economy.freeAgents.filter(p => p.age >= 18 && p.age < 30).slice(0, 6), avant = pool.map(p => p.rating);
     const nous = club().players.map(q => q.rating);
-    club().players.forEach(q => { q.rating = Math.min(99, q.rating + 25); });
-    pool.forEach((p, i) => { p.rating = [74, 90, 76, 88, 75, 60][i]; });
+    club().players.forEach(q => { q.rating = 78; });
+    pool.forEach((p, i) => { p.rating = [74, 99, 80, 79, 75, 60][i]; });
     ${ancien ? 'globalThis.nativeAncienClubsGeresLibres = true;' : ''}
     try {
       const attendu = pool.filter(p => p.rating >= 75 && !vedetteRefus(p)).sort((a, b) => b.rating - a.rating).slice(0, 2).map(p => p.id);
-      return { gardes: [...aiRosterLibresGardes(pool)], attendu };
+      return { gardes: [...aiRosterLibresGardes(pool)], attendu, refus: !!vedetteRefus(pool[1]), suivants: [pool[2].id, pool[3].id] };
     } finally {
       delete globalThis.nativeAncienClubsGeresLibres;
       pool.forEach((p, i) => { p.rating = avant[i]; });
@@ -109,7 +110,8 @@ try {
     }
   })())`));
   const garde = gardes(false);
-  assert.equal(garde.attendu.length, 2, 'deux libres de 75 ou plus acceptent notre club');
+  assert.equal(garde.refus, true, 'le meilleur libre (99) refuse notre club');
+  assert.deepEqual(garde.attendu, garde.suivants, 'les deux suivants (80 et 79) acceptent notre club');
   assert.deepEqual(garde.gardes, garde.attendu, 'les deux meilleurs sont laissés pour nous');
   assert.deepEqual(gardes(true).gardes, [], 'sans la marque, aucun libre n’est laissé');
   console.log('Garde des deux meilleurs libres pendant la fenêtre : OK');
