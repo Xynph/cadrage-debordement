@@ -248,9 +248,8 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		var nul: Array = []
 		nul.resize(23)
 		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset", 18, true)
-	# Largeur réelle du libellé (corps minimal de 12 px en 720p) : jamais coupé.
-	var lv := (vider.get_theme_font("font").get_string_size(vider.text, HORIZONTAL_ALIGNMENT_LEFT, -1, vider.get_theme_font_size("font_size")).x + vider.get_theme_stylebox("normal").get_minimum_size().x) / C.density + 8.0
-	D.place(vider, Rect2(zone.size.x - lv, 4, lv, 36))
+	# Inactif (feuille vide) : mêmes marges qu'actif, sinon celles du thème coupent le libellé.
+	vider.add_theme_stylebox_override("disabled", vider.get_theme_stylebox("normal"))
 	vider.disabled = vide or app.waiting
 	var mode := str(Sheet.feuille(inter).get("mode", "manuel"))
 	var x := zone.size.x - vider.size.x / C.density - 16.0
