@@ -679,6 +679,7 @@ static func _motif_precontrat(pre: Dictionary) -> String:
 	if r.contains("résorerie"): return "tresorerie"
 	if r.contains("plafond"): return "plafond"
 	if r.contains("ffectif") or r.contains("place"): return "complet"
+	if r.contains("pré-contrat") or r.contains("signé"): return "part_libre"
 	return "ferme"
 
 static func offre_possible(app: Control, p: Dictionary) -> bool:
@@ -1026,7 +1027,8 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 	elif ouvert:
 		Pieces.pastille(fond, x, haut, "Pré-contrat ouvert", "calendar", "PreContractOuvert", "", Charte.CONFIANCE, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
 	else:
-		Ferme.etiquette(fond, Rect2(x, haut, 0, 34), _motif_precontrat(pre), "PreContractFerme", T.sans_mutations(str(pre.get("reason", ""))))
+		# Pastille (et non mot gris) : le bandeau du joueur est coloré, le gris s’y lirait mal.
+		Ferme.entete(fond, Rect2(x, haut, 0, 34), _motif_precontrat(pre), "PreContractFerme", T.sans_mutations(str(pre.get("reason", ""))))
 	var nom_joueur := str(p.get("name", "—"))
 	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(78))).x / C.density + 16.0, zone.size.x - x0 - 80)
 	T.nom(app, fond, Rect2(x0, haut + 44, largeur_nom, 96), nom_joueur, id, "PreContractNom", 78, Charte.IVOIRE, Charte.TITRE_FICHE)
