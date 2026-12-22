@@ -21,6 +21,11 @@ const TYPES := ["rendez_vous", "selection", "conference", "conversation", "impre
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
+	# Renvoyé par le conseil (native/engine/renvoi-manager.cjs) : plus rien n'attend au club quitté, seulement les postes proposés.
+	var renvoi: Variant = model.get("clubLife", {}).get("renvoiManager")
+	if renvoi is Dictionary and str(renvoi.get("etape", "")) in ["renvoye", "fin"]:
+		var Courrier = load("res://ui/club_mail.gd")
+		return Courrier.mails(model).filter(func(m: Variant): return m is Dictionary and str(m.get("type", "")) == "renvoi_poste" and Courrier.awaiting(model, m)).map(func(m: Dictionary): return {"type": "courrier", "id": str(m.id), "ouvrir": "reception"})
 	var out: Array = []
 	for type: String in TYPES: out.append_array(_trouver(type, model))
 	return out

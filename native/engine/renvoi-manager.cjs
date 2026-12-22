@@ -100,10 +100,16 @@ function factory(){
   ecrire(s,'renvoi_ultimatum',s.club,{...faits(s),echeance:st.ultimatum.date?jourMois(st.ultimatum.date):'dans '+pluriel(n,'semaine'),semaines:pluriel(n,'semaine')},{attente:true});
  }
  function calmer(st,etape='serein'){st.etape=etape;st.ultimatum=null;}
+ // Ce qui attendait une réponse au club quitté n'attend plus personne : courriers classés, décisions et entretiens fermés.
+ function fermer(s){
+  boite().quitter(s);
+  for(const k of ['imprevus','dilemmes'])if(Array.isArray(s[k]?.dossiers))s[k].dossiers=s[k].dossiers.filter(d=>d.etat==='clos');
+  if(obj(s.sceneInvitations)){for(const e of s.sceneInvitations.invitations)if(e.status==='pending')e.status=e.decision?'completed':'expired';s.sceneInvitations.activeId=null;}
+  for(const m of s.calendarMail?.messages||[])if(m.status==='pending')m.status='expired';
+ }
  function renvoyer(s,st,motif){
   const ids=postes(s),ici={saison:s.season,semaine:semaine(s),motif};
-  // Les décisions encore ouvertes au club quitté n'attendent plus personne.
-  for(const k of ['imprevus','dilemmes'])if(Array.isArray(s[k]?.dossiers))s[k].dossiers=s[k].dossiers.filter(d=>d.etat==='clos');
+  fermer(s);
   if(typeof news==='function')news('Le conseil de '+nom(s,s.club)+' met fin à ton contrat.');
   if(!ids.length)return finir(s,st,motif);
   st.depart={...ici,postes:ids};

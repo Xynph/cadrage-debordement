@@ -111,6 +111,9 @@ test('conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi,
   assert.ok(d.postes.length>0&&d.postes.length<=REGLES.postes.offres);
   for(const id of d.postes)assert.ok(c.run(`worldClub(${id}).reputation`)<c.run('worldClub(S.club).reputation')&&c.run(`S.worldMode.fixtures.filter(f=>f.phase==='league'&&f.week>=S.worldMode.week&&[f.homeId,f.awayId].includes(${id})).length`)>=REGLES.matchsRestantsMin,'club plus modeste, avec des matchs à jouer');
   assert.deepEqual(lettres(c).slice(-1-d.postes.length).map(m=>m.type),['renvoi_conseil',...d.postes.map(()=>'renvoi_poste')]);
+  // Plus rien n'attend au club quitté : seuls les postes proposés sont à trancher.
+  assert.deepEqual([...new Set(lire(c,"S.clubMail.mails.filter(m=>m.status==='nouveau').map(m=>m.type)"))],['renvoi_poste']);
+  assert.equal(c.run("(S.sceneInvitations?.invitations||[]).filter(e=>e.status==='pending').length"),0,'entretiens fermés');
   assert.throws(()=>c.command('advance_day',{fromDate:c.run('CDWorldCareer.calendarToday(S)')}),/choisis ton prochain club/);
   assert.throws(()=>c.command('set_collective_focus',{focus:'aucune'}),/choisis ton prochain club/);
  }
@@ -148,6 +151,7 @@ test('conseil : poste pris le lundi, carrière valide, objectif à la portée du
  assert.ok(but.target>=Math.min(place,table.length-1),'jamais mieux demandé que la place trouvée');
  assert.deepEqual(lire(c,'S.managerMobility.history.at(-1)'),{fromClub:ancien,toClub:poste.club,departureSeason:1,arrivalSeason:1,offerId:'job-1-'+poste.club,renvoi:true});
  assert.deepEqual(lettres(c).filter(m=>m.status==='nouveau'),[],'les autres offres sont classées');
+ assert.deepEqual(lire(c,'S.clubMail.memo.arrivals'),{},'l’effectif trouvé à l’arrivée n’est pas pris pour des recrues');
  assert.equal(lire(c,'S.renvoi').renvois.length,1);
  assert.doesNotThrow(()=>c.run('validateCareer(S)'));
  // Protégé dans son nouveau poste ; la semaine suivante se joue avec lui.

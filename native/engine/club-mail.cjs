@@ -1165,10 +1165,9 @@ const MAX_CARTES_DEPART = 60;
   // l'amende d'une convocation de discipline restée sans suite revient à l'ancien club. Les suites prévues pour l'ancien
   // club tombent (sauf le verdict d'un appel déjà formé, déjà porté à l'ancien club). Le courrier reste consultable.
   // Journal d'avant la marque `courrierMutation` (worker.cjs, nativeAncienCourrierMutation) : boîte inchangée.
-  function quitterClub(s, ancien) {
+  function quitterClub(s, ancien, renvoi = s?.managerMobility?.history?.at(-1)?.renvoi === true) {
     const st = s?.clubMail;
     // La marque `courrierMutation` n'est écrite qu'au passage de saison : un renvoi (renvoi-manager.cjs) classe toujours.
-    const renvoi = s?.managerMobility?.history?.at(-1)?.renvoi === true;
     if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true && !renvoi) return 0;
     const sx = TYPES.discipline?.seuils || {};
     let n = 0;
@@ -1179,7 +1178,8 @@ const MAX_CARTES_DEPART = 60;
       n++;
     }
     if (Array.isArray(st.suites)) st.suites = st.suites.filter(su => su.type === 'verdict_appel');
-    if (renvoi && s.clubs?.[ancien]) jugerAppels(s, ancien, null);
+    // Effectif du nouveau club : point de départ de la mémoire, pas des recrues.
+    if (renvoi) { if (s.clubs?.[ancien]) jugerAppels(s, ancien, null); st.memo.squad = []; st.memo.arrivals = {}; }
     return n;
   }
 
@@ -2212,7 +2212,8 @@ const MAX_CARTES_DEPART = 60;
   }
 
   function observe(commande) {
-    if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
+    // Renvoyé par le conseil (renvoi-manager.cjs) : plus de courrier du club quitté.
+    if (typeof S === 'undefined' || !S || !world(S) || pending(S) || S.renvoi?.depart || S.renvoi?.fin) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
     const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), caps = annoncerCaps(S, commande), recit = annoncerRecit(S, commande);
     if (S.phase === 'ended') return bilan || adieux || debuts || caps || recit;
@@ -2355,7 +2356,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, deposerDeparts, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, quitter: s => quitterClub(s, s.club, true), deposerDeparts, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };
