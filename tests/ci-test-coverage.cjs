@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { allTestFiles, testFilesOnDisk, godotTestFiles, suitesForShard, planShards } = require('../ci/shard-tests.cjs');
 const { GODOT_SHARD_COUNT } = require('../ci/ci-jobs.cjs');
-const { classify, touchesGodot, readDiffs, suitesForCoverage, suitesLisantGodot, temoinGodotUi } = require('../ci/test-coverage.cjs');
+const { classify, touchesGodot, readDiffs, suitesForCoverage, suitesLisantGodot, temoinGodotUi, suiteIsolee } = require('../ci/test-coverage.cjs');
 
 const modification = file => ({ file, status: 'M', oldMode: '100644', newMode: '100644' });
 const coverage = (files, event = 'pull_request') => classify(event, [files.map(modification)]);
@@ -63,8 +63,11 @@ test('table diff -> couverture : godot-ui seulement pour une PR d’interface Go
     [['native/godot/ui/ecran_bureau.gd', 'ci/shard-tests.cjs'], 'full'],
     [['native/godot/ui/ecran_bureau.gd', '.github/workflows/tests.yml'], 'full'],
     [['native/godot/ui/ecran_bureau.gd', 'scripts/build-godot-prototype.py'], 'full'],
-    [['native/godot/ui/ecran_bureau.gd', 'tests/offline.cjs'], 'full'],
-    [['native/godot/ui/ecran_bureau.gd', 'tests/small-window-contracts.cjs'], 'full'],
+    // Suite JS citée par une autre (harnais, suite reprise ailleurs) : complet. Suite isolée : voir le test suivant.
+    [['native/godot/ui/ecran_bureau.gd', 'tests/monde-harness.cjs'], 'full'],
+    [['tests/monde-harness.cjs'], 'full'],
+    [['tests/harness.cjs'], 'full'],
+    [['tests/helpers/carriere-monde.cjs'], 'full'],
     [['native/godot/ui/ecran_bureau.gd', '.claude/skills/godot-ui-control/SKILL.md'], 'full'],
     [['native/godot/ui/ecran_bureau.gd', 'docs/script.cjs'], 'full'],
     [['native/godot/ui/ecran_bureau.gd', 'data/competition.json'], 'full'],
@@ -85,6 +88,43 @@ test('table diff -> couverture : godot-ui seulement pour une PR d’interface Go
     { ...gd, oldMode: '100755' }, { ...gd, newMode: '120000' }])
     assert.equal(classify('pull_request', [[change, modification('docs/bureau.md')]]), 'full', JSON.stringify(change));
   assert.equal(classify('pull_request', [[{ ...gd, status: 'A', oldMode: '000000' }]]), 'godot-ui');
+});
+
+// 22/12/2026 : une PR qui ne change que des suites que rien d'autre ne cite ne relance pas tout le mode rapide.
+test('suites JS isolées : couverture godot-ui, suites modifiées et outillage de CI toujours lancés', t => {
+  const isolee = file => file === 'tests/seule.cjs';
+  const c = (files, event = 'pull_request') => classify(event, [files.map(modification)], { isolee });
+  assert.equal(c(['tests/seule.cjs']), 'godot-ui');
+  assert.equal(c(['tests/seule.cjs', 'native/godot/ui/x.gd', 'docs/x.md']), 'godot-ui');
+  assert.equal(c(['tests/citee.cjs']), 'full');
+  for (const autre of ['native/engine/worker.cjs', 'dist/game.js', 'ci/shard-tests.cjs', 'tests/helpers/x.cjs', 'scripts/x.cjs', 'dist/style.css'])
+    for (const files of [['tests/seule.cjs', autre], [autre, 'tests/seule.cjs']]) assert.equal(c(files), 'full', files.join(' + '));
+  for (const event of ['push', 'schedule', 'workflow_dispatch']) assert.equal(c(['tests/seule.cjs'], event), 'full', event);
+  // Une suite modifiée, même lourde, tourne ; tout l'outillage de CI aussi.
+  const all = allTestFiles();
+  const lourde = 'tests/budget-rechargement-7.cjs';
+  const selected = suitesForCoverage('godot-ui', all, { modifiees: [lourde] });
+  assert.deepEqual([lourde, ...all.filter(f => f.startsWith('tests/ci-'))].filter(f => !selected.includes(f)), []);
+  assert.deepEqual(suitesForCoverage('godot-ui', all).filter(f => !selected.includes(f)), []);
+
+  // Recherche réelle, dans un petit dépôt : require, chemin en clair, chemin construit, script ; rien d'autre.
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-ci-isolee-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const write = (file, content) => {
+    fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    fs.writeFileSync(path.join(cwd, file), content);
+  };
+  for (const nom of ['seule', 'requise', 'requise-2', 'nommee', 'construite', 'script', 'mesuree']) write('tests/' + nom + '.cjs', "// tests/" + nom + ".cjs\n");
+  write('tests/autre.cjs', "require('./requise'); spawn(node, ['tests/nommee.cjs']); path.join(__dirname, 'construite.cjs'); require('../native/engine/seule.cjs');\n");
+  write('tests/helpers/aide.cjs', "require('../requise-2.cjs');\n");
+  write('scripts/outil.cjs', "require(path.join(racine, 'tests', 'script.cjs'));\n");
+  write('tests/fixtures/ci/poids.json', '{"tests/mesuree.cjs": 12}\n');
+  execFileSync('git', ['init', '-q'], { cwd });
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'add', '--all'], { cwd, stdio: 'ignore' });
+  for (const [nom, attendu] of [['seule', true], ['mesuree', true], ['requise', false], ['requise-2', false], ['nommee', false], ['construite', false], ['script', false]])
+    assert.equal(suiteIsolee('tests/' + nom + '.cjs', cwd), attendu, nom);
+  assert.equal(suiteIsolee('tests/helpers/aide.cjs', cwd), false);
+  assert.equal(suiteIsolee('tests/seule.cjs', os.tmpdir()), false, 'hors dépôt Git : règle prudente');
 });
 
 test('godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot témoin et suites modifiées', () => {
@@ -347,7 +387,8 @@ test('une PR qui ne change qu’une suite pilotant le SDK, quel que soit son nom
   execFileSync(process.execPath, [path.join(__dirname, '../ci/test-coverage.cjs')], {
     cwd, env: { ...process.env, EVENT_NAME: 'pull_request', PR_BASE: base, PR_HEAD: head, GITHUB_OUTPUT: output }
   });
-  assert.equal(fs.readFileSync(output, 'utf8'), 'coverage=full\ngodot=true\ntests_modifies=' + suite + '\n');
+  // Dans ce petit dépôt, rien ne cite la suite : godot-ui (22/12/2026), jobs Godot toujours obligatoires.
+  assert.equal(fs.readFileSync(output, 'utf8'), 'coverage=godot-ui\ngodot=true\ntests_modifies=' + suite + '\n');
 });
 
 test('garde : chaque suite qui pilote le SDK, seule dans un diff, déclenche les jobs Godot qui l’exécutent', t => {

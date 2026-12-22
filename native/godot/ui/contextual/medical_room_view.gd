@@ -331,7 +331,8 @@ func _ligne(player: Dictionary, rang: int) -> Button:
 	ligne.disabled = not libre
 	ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if libre else Control.CURSOR_ARROW
 	ligne.pressed.connect(_choisir.bind(id))
-	var fond := Charte.SELECTION if actif else (Charte.PANNEAU if rang % 2 == 0 else Charte.PANNEAU_2)
+	var fond := Charte.SELECTION if actif else Color.TRANSPARENT
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 	for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond))
 	for etat in ["hover", "pressed"]: ligne.add_theme_stylebox_override(etat, _fond_ligne(fond.lerp(Charte.CREME, .10)))
 	ligne.add_theme_stylebox_override("focus", _fond_ligne(Color.TRANSPARENT, Charte.CREME))

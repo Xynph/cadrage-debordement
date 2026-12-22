@@ -198,6 +198,8 @@ function scenario(club, attendu) {
   const compteur = () => JSON.parse(run('JSON.stringify(S.blessuresSaison??null)'));
   try {
     let model = M.creer(jeu, club);
+    // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le récap ; la saison ratée du club 13 reste celle d'avant.
+    run('globalThis.nativeAncienCourbeAge = true');
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');

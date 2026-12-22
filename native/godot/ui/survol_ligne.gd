@@ -38,6 +38,8 @@ var appuye := false
 var sans_rayure := false
 ## Rang imposé par l'écran (-1 : rang parmi les frères portant ce composant).
 var rang_fixe := -1
+## Vrai pour une ligne qui n'a que la rayure (`rayer_ligne`) : jamais de bande de survol.
+var sans_survol := false
 ## Couleur du club ; transparente = celle du club de la partie (lue sur la scène courante au premier dessin).
 var accent := Color.TRANSPARENT
 var rayon := float(Charte.RAYON_PETIT)
@@ -139,6 +141,47 @@ static func poser(ligne: Control, est_choisie: bool = false, couleur_club: Color
 	fond_ligne.queue_redraw()
 	return fond_ligne
 
+## Ligne qui n'a besoin que de la rayure (ligne dessinée à la main, sans clic ni survol propre) : même crème, même rayon,
+## rang imposé par l'écran (`rang` : 0, 1, 2… dans l'ordre affiché ; les rangs impairs sont rayés). La ligne doit être un
+## Control posé à la main ou un PanelContainer, pas un HBox/VBox (un conteneur rangerait le fond comme une cellule).
+## Rappelable : le fond existant est remis à jour. Aucun nouveau réglage : c'est `RAYURE`, `RAYON_PETIT`.
+static func rayer_ligne(ligne: Control, rang: int, r: float = Charte.RAYON_PETIT) -> Variant:
+	var fond_ligne = ligne.get_node_or_null(NOM)
+	if fond_ligne == null:
+		fond_ligne = load("res://ui/survol_ligne.gd").new()
+		fond_ligne.name = NOM
+		fond_ligne.ligne = ligne
+		fond_ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fond_ligne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ligne.add_child(fond_ligne)
+		ligne.move_child(fond_ligne, 0)
+		fond_ligne.add_to_group(GROUPE)
+		fond_ligne.sans_survol = true
+	fond_ligne.rang_fixe = rang
+	fond_ligne.rayon = r
+	fond_ligne.queue_redraw()
+	return fond_ligne
+
+## Ligne en HBox/VBox (un conteneur rangerait le fond comme une cellule) : l'enveloppe dans un PanelContainer sans marge qui
+## porte la rayure. Renvoie l'enveloppe, à ajouter à la place de la ligne ; elle prend le nom, la taille minimale et les
+## drapeaux de taille de la ligne, qui devient son enfant (nom + « Contenu »).
+static func boite_rayee(ligne: Container, rang: int, r: float = Charte.RAYON_PETIT) -> Control:
+	var cadre := PanelContainer.new()
+	cadre.name = ligne.name
+	cadre.set_meta("immersive_style_applied", true)
+	cadre.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	cadre.mouse_filter = Control.MOUSE_FILTER_PASS
+	cadre.custom_minimum_size = ligne.custom_minimum_size
+	cadre.size_flags_horizontal = ligne.size_flags_horizontal
+	cadre.size_flags_vertical = ligne.size_flags_vertical
+	ligne.custom_minimum_size = Vector2.ZERO
+	ligne.name = str(ligne.name) + "Contenu"
+	ligne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cadre.add_child(ligne)
+	rayer_ligne(cadre, rang, r)
+	return cadre
+
 func _entree_souris(evenement: InputEvent) -> void:
 	var clic := evenement as InputEventMouseButton
 	if clic == null or clic.button_index != MOUSE_BUTTON_LEFT: return
@@ -168,7 +211,7 @@ func _process(_delta: float) -> void:
 		_marquer(false)
 
 func _marquer(valeur: bool) -> void:
-	if survole == valeur: return
+	if sans_survol or survole == valeur: return
 	survole = valeur
 	queue_redraw()
 

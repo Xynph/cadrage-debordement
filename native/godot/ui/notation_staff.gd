@@ -607,11 +607,28 @@ static func pastille_note(parent: Control, x: float, centre_y: float, l: Diction
 	milieu.size.y += delta
 	return fond
 
+## Diamètre minimal d'une étoile en pixels réels (lisible dès 1280×720).
+const ETOILE_MIN_PX := 10.75
+
+## Taille d'une rangée centrée à la place d'un rond de `taille` : 1,5 fois sa largeur, sans jamais descendre sous des
+## étoiles d'ETOILE_MIN_PX.
+static func taille_etoiles_centrees(taille: float) -> float:
+	return maxf(taille * 1.5 / largeur_etoiles(1.0), ETOILE_MIN_PX * 2.0 / C.density)
+
+## Demi-largeur et demi-hauteur (unités du gabarit) de ce que `pastille_centree` dessine vraiment : la rangée d'étoiles,
+## ou l'encre de la lettre. Sert à poser un signal à côté sans jamais la toucher.
+static func demi_encre(l: Dictionary, taille: float) -> Vector2:
+	if en_etoiles() and l.has("u"):
+		var t := taille_etoiles_centrees(taille)
+		return Vector2(largeur_etoiles(t), t * 0.5) / 2.0
+	var corps := maxi(C.plancher, C.px(int(taille * 0.6)))
+	return boite_encre(Charte.TITRE_FICHE, texte_lettre(int(l.get("bas", -1))), corps).size / 2.0 / C.density
+
 ## Note posée dans un rond de `taille` centré en (`cx`, `centre_y`) : le rond en lettres, une rangée d'étoiles de 1,5 fois
 ## sa largeur en étoiles (les cinq étoiles tiennent là où tenait la lettre). Renvoie le nœud posé.
 static func pastille_centree(parent: Control, cx: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
 	if en_etoiles() and l.has("u"):
-		var t := taille * 1.5 / largeur_etoiles(1.0)
+		var t := taille_etoiles_centrees(taille)
 		return rangee_etoiles(parent, cx - largeur_etoiles(t) / 2.0, centre_y, l, t, nom)
 	return pastille_note(parent, cx - taille / 2.0, centre_y, l, taille, nom)
 
