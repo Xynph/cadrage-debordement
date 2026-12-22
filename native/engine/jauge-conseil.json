@@ -15,8 +15,14 @@
     "placeTenue": 65,
     "parPlace": 10
   },
+  "objectifRate": {
+    "_doc": "Objectif de classement du président raté : points selon le nombre de places de retard (nettement à partir de placesNettement). Tenu : +10 (board-calendar.js).",
+    "points": -8,
+    "pointsNettement": -16,
+    "placesNettement": 3
+  },
   "acquis": {
-    "_doc": "Points gagnés ou perdus par l'objectif du président (+10 / -16) et les défis du conseil (+2 / -2) : ajoutés tout de suite à la confiance, puis à la note visée par chaque bilan. report : part gardée d'une saison à la suivante ; plafond : total retenu, en plus ou en moins.",
+    "_doc": "Points gagnés ou perdus par l'objectif du président (+10 tenu, objectifRate sinon) et les défis du conseil (+2 / -2) : ajoutés tout de suite à la confiance, puis à la note visée par chaque bilan. report : part gardée d'une saison à la suivante ; plafond : total retenu, en plus ou en moins.",
     "report": 0.5,
     "plafond": 15
   }
