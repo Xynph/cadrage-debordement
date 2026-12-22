@@ -2190,6 +2190,8 @@ function createBridge(options={}){
      // rien sans tâche confiée.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').observe();");
      if(advancesCareer||command==='responsabilite')semaineConfiee(command==='responsabilite'&&payload?.key==='qui:seances');
+     // Rendez-vous médicaux des joueurs partis ou guéris pendant cette commande (club-meetings.cjs), une fois tous les départs du jour faits.
+     if(!stateVersions.untouched(command,payload).includes('clubs'))run("nativeSystems.domain('clubMeetings').expirer();");
       // Reprendre le réglage d'avant le repos après les soins, les rechutes et le calendrier médical.
       if(!stateVersions.untouched(command,payload).includes('clubs'))run('if(S&&typeof CDTrainingPlansV67==="object")for(const p of S.clubs?.[S.club]?.players||[])CDTrainingPlansV67.restoreAfterInjury(p);');
      // Maillots reposés (position-aptitudes.cjs) : oubliés une fois leur match joué.
