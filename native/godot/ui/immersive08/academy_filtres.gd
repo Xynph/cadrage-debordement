@@ -14,8 +14,11 @@ func _filters(group: String) -> void:
 	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
-	recherche.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 10))
-	var focus := C.box(Charte.PANNEAU_3, Charte.IVOIRE, Charte.RAYON_PILULE, 10)
+	# Texte au plancher (1280 × 720) : sans marge haute ni basse, recherche, puces et menus gardent la hauteur du gabarit
+	# (38) et restent dans le bandeau au lieu de descendre sur l'en-tête du tableau.
+	var bas := C.plancher > C.px(18)
+	recherche.add_theme_stylebox_override("normal", _a_plat(C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 10), bas))
+	var focus := _a_plat(C.box(Charte.PANNEAU_3, Charte.IVOIRE, Charte.RAYON_PILULE, 10), bas)
 	focus.set_border_width_all(2)
 	recherche.add_theme_stylebox_override("focus", focus)
 	add_child(recherche)
@@ -37,8 +40,11 @@ func _filters(group: String) -> void:
 	for puce: Array in puces: mots += Kit.largeur("%s  %d" % [puce[1], puce[2]], 18)
 	for effectif_puce: String in ["Jeunes pros  99", "Tous  99", "U18  99", "U21  99"]: mots += Kit.largeur(effectif_puce, 18)
 	var serre := x + mots + 8.0 * (34 + 8) + 16.0 > float(WIDTH) - Bandeau.MARGE - 360.0 - 292.0
-	var marge_puce := 20.0 if serre else 34.0
-	var ecart := 5.0 if serre else 8.0
+	# Serré : l'écart reste de 8 (3 px réels au moins), la marge des puces prend la place libre en gardant 40 entre les deux groupes.
+	var l_tri := 322.0 if serre else 360.0
+	var l_poste := 236.0 if serre else 280.0
+	var ecart := 8.0
+	var marge_puce := clampf(floorf((float(WIDTH) - Bandeau.MARGE - l_tri - 8.0 - l_poste - 16.0 - x - mots - 7.0 * ecart - 40.0) / 8.0), 16.0, 34.0) if serre else 34.0
 	for puce: Array in puces:
 		var choisie := str(state.get("status", "")) == str(puce[0])
 		var libelle := "%s  %d" % [puce[1], puce[2]]
@@ -53,10 +59,10 @@ func _filters(group: String) -> void:
 		bouton.add_theme_font_override("font", Charte.TEXTE)
 		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, Charte.IVOIRE if choisie else Charte.IVOIRE_2)
-		var fond := C.box(Charte.PANNEAU_3 if choisie else Charte.PANNEAU, Charte.IVOIRE if choisie else Charte.IVOIRE_3, Charte.RAYON_PILULE, 8)
+		var fond := _a_plat(C.box(Charte.PANNEAU_3 if choisie else Charte.PANNEAU, Charte.IVOIRE if choisie else Charte.IVOIRE_3, Charte.RAYON_PILULE, 8), bas)
 		fond.set_border_width_all(1)
 		bouton.add_theme_stylebox_override("normal", fond)
-		bouton.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_3, Charte.IVOIRE_2, Charte.RAYON_PILULE, 8))
+		bouton.add_theme_stylebox_override("hover", _a_plat(C.box(Charte.PANNEAU_3, Charte.IVOIRE_2, Charte.RAYON_PILULE, 8), bas))
 		bouton.add_theme_stylebox_override("pressed", fond)
 		var focus_puce := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 0)
 		focus_puce.set_border_width_all(2)
@@ -72,8 +78,6 @@ func _filters(group: String) -> void:
 		var poste := str(p.get("pos", ""))
 		if not poste.is_empty(): positions[poste] = poste
 	var droite := float(WIDTH) - Bandeau.MARGE
-	var l_tri := 322.0 if serre else 360.0
-	var l_poste := 236.0 if serre else 280.0
 	droite -= l_tri
 	_picker(Rect2(droite, 204, l_tri, 38), "AcademyImmersiveSort", "Tri", TRIS, str(state.get("table_sort", "decide")), func(value): _sort_choice(str(value)))
 	droite -= l_poste + (8.0 if serre else 12.0)
@@ -99,10 +103,10 @@ func _filters(group: String) -> void:
 		bouton_g.add_theme_font_override("font", Charte.TEXTE)
 		bouton_g.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton_g.add_theme_color_override(etat, Charte.IVOIRE if choisi else Charte.IVOIRE_2)
-		var fond_g := C.box(Charte.PANNEAU_3 if choisi else Charte.PANNEAU, Charte.IVOIRE if choisi else Charte.IVOIRE_3, Charte.RAYON_PILULE, 8)
+		var fond_g := _a_plat(C.box(Charte.PANNEAU_3 if choisi else Charte.PANNEAU, Charte.IVOIRE if choisi else Charte.IVOIRE_3, Charte.RAYON_PILULE, 8), bas)
 		fond_g.set_border_width_all(1)
 		bouton_g.add_theme_stylebox_override("normal", fond_g)
-		bouton_g.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_3, Charte.IVOIRE_2, Charte.RAYON_PILULE, 8))
+		bouton_g.add_theme_stylebox_override("hover", _a_plat(C.box(Charte.PANNEAU_3, Charte.IVOIRE_2, Charte.RAYON_PILULE, 8), bas))
 		bouton_g.add_theme_stylebox_override("pressed", fond_g)
 		var focus_g := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 0)
 		focus_g.set_border_width_all(2)
@@ -127,6 +131,15 @@ func _picker(zone: Rect2, id: String, caption: String, choices: Dictionary, chos
 	add_child(control)
 	D.place(control, zone)
 	Kit.styler_liste(control)
+	if C.plancher > C.px(18):
+		for etat: String in ["normal", "pressed", "disabled", "hover", "focus"]: _a_plat(control.get_theme_stylebox(etat) as StyleBoxFlat, true)
+
+## Fond de commande sans marge haute ni basse quand le texte est au plancher (voir _filters).
+func _a_plat(fond: StyleBoxFlat, bas: bool) -> StyleBoxFlat:
+	if bas and fond != null:
+		fond.content_margin_top = 0
+		fond.content_margin_bottom = 0
+	return fond
 
 func _set_filter(key: String, value: Variant) -> void:
 	state[key] = value

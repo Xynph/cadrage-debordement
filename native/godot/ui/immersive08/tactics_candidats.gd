@@ -315,6 +315,7 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	var place_nom := maxf(40.0, float(colonnes.name[1]) - 40.0 - (maxf(14.0, C.px(18)) + 8.0) / C.density)
 	var lien_nom := Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, minf(place_nom, Kit.largeur(nom_joueur, 18) + 6), 27), nom_joueur, id, "TacticsCandidateName_" + id.validate_node_name(), encre)
 	lien_nom.accessibility_name = nom_complet + " · fiche joueur"
+	_centrer(lien_nom)
 	Sante.poser(app, bouton, Rect2(colonnes.info[0], 0, colonnes.info[1], LIGNE), person)
 	var postes := Kit.texte(bouton, colonnes.positions[0], 23, texte_postes(Selection.positions(person), float(colonnes.positions[1]) - 4.0), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
 	postes.name = "TacticsCandidatePositions"
@@ -345,6 +346,7 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 		var lien := Kit.lien(bouton, Rect2(colonnes.action[0] + colonnes.action[1], 0, 0, LIGNE), action, quoi, "LineupRemove" if actuel else "TacticsCandidateAction_" + id.validate_node_name(), 18, true)
 		lien.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		lien.focus_mode = Control.FOCUS_NONE
+		_centrer(lien)
 		lien.mouse_filter = Control.MOUSE_FILTER_PASS
 	bouton.accessibility_name = "%s · %s · %s · %s" % [str(person.get("name", "")), Selection.positions(person), Poste.accessible(note, familiarite), str(s.texte)]
 	var sante := Sante.texte(app, person)
@@ -499,3 +501,9 @@ static func encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere
 		var marque := Kit.texte(cadre, xs[3], haut + 23, "%d %s" % [int(poste.formes), "✓" if ok else "!"], Charte.IVOIRE if ok else Charte.D, 90, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		marque.add_theme_font_override("font", Kit.texte_gras())
 		marque.name = "TacticsFrontRowCount%d" % int(poste.poste)
+
+## Petite fenêtre : un lien plus haut que la ligne (corps au plancher) se centre sur elle au lieu de dépasser par le bas.
+static func _centrer(lien: Button) -> void:
+	var h := lien.get_combined_minimum_size().y
+	var ligne := LIGNE * C.density
+	if h > ligne: lien.position.y = (ligne - h) / 2.0

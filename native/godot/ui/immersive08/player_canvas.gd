@@ -343,7 +343,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	var hero := cadre_bandeau(page,portrait,"FullPlayerHero")
 	var shirt_number: Variant = player.get("shirtNumber")
 	var number := G.n(shirt_number) if shirt_number != null else "—"
-	var shirt := _anton(D.text(hero,212,196,number,120,Color(Charte.IVOIRE,.16),800,120))
+	# Numéro à deux chiffres : corps réduit pour que le filigrane s'arrête avant la ligne de verdict.
+	var shirt := _anton(D.text(hero,212,196,number,100 if number.length() >= 2 else 120,Color(Charte.IVOIRE,.16),800,120))
 	shirt.name="FullPlayerNumber"
 	shirt.mouse_filter = Control.MOUSE_FILTER_PASS
 	shirt.tooltip_text = "Numéro sur la feuille de match" if shirt_number != null else "Aucun numéro sur la feuille de match"
@@ -434,6 +435,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	var lettre_p := Notation.largeur_note(note.potentiel_note,t_note)
 	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
 	phrase.name = "PlayerPotentielPhrase"
+	# Sur deux lignes dans sa colonne : la largeur prévue, même quand `D.text` élargit un texte à peine trop long.
+	phrase.size.x = C.px(2240-(1966+lettre_p+14))
 	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	phrase.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	phrase.size.y *= 2.1

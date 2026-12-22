@@ -124,7 +124,8 @@ func _filtres() -> void:
 			etat.poste = cible
 			etat.choisi = ""
 			app._render(false), actif, false, true)
-		x += Pastille.largeur(texte, actif) + 10
+		# Au plancher (1280 × 720), la coche de la pastille choisie l'élargit : la suivante part de sa vraie largeur.
+		x += (maxf(Pastille.largeur(texte, actif), p.size.x / C.density) if C.plancher > C.px(18) else Pastille.largeur(texte, actif)) + 10
 		p.name = "SuiviPoste_%d" % i
 
 func _filtrer() -> void:

@@ -29,7 +29,7 @@ static func ecusson(club: Dictionary, largeur: int) -> Control:
 		var initiales := enfant as Label
 		initiales.text = initiales.text.substr(0, 2)
 		initiales.add_theme_font_override("font", Charte.TITRE_GRAS)
-		initiales.add_theme_font_size_override("font_size", maxi(12, roundi(largeur * .34)))
+		initiales.add_theme_font_size_override("font_size", maxi(C.plancher, roundi(largeur * .34)))
 		initiales.add_theme_color_override("font_color", Color.WHITE)
 		initiales.add_theme_color_override("font_outline_color", Color(0, 0, 0, .75))
 		initiales.add_theme_constant_override("outline_size", maxi(2, roundi(largeur * .09)))

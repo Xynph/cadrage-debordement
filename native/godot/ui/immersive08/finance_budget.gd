@@ -247,7 +247,8 @@ static func _cascade(app: Control, panneau: Panel, finance: Dictionary, colonnes
 		nom.max_lines_visible = 2
 		nom.add_theme_constant_override("line_spacing", 0)
 		parent.add_child(nom)
-		D.place(nom, Rect2(cx - pas * .5 + 8, BAS_COURBE + 46, pas - 16, 56))
+		# Case presque aussi large que la colonne : « STAFF ET FONCTIONNEMENT » tient sur une ligne au plancher de 12 px (1280 × 720).
+		D.place(nom, Rect2(cx - pas * .5 + 2, BAS_COURBE + 46, pas - 4, 56))
 		if poste >= 0:
 			var hebdo: Variant = postes[poste][2]
 			var ligne := BAS_COURBE + 124.0

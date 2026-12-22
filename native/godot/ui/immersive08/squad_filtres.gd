@@ -113,10 +113,12 @@ func _filtres() -> void:
 	var serre := libre < _largeur("Rechercher un joueur…", 19) + 110.0 + _largeur("Poste : Tous", 19) + 80.0
 	_retrait_puce = 12 if serre else 17
 	var ecart_nombre := 6.0 if serre else 12.0
-	var ecart_puces := 5.0 if serre else 8.0
+	# Puces serrées : 7 unités (3 px réels au moins en 1280 × 720), reprises sur l'écart après la recherche.
+	var ecart_puces := 7.0 if serre else 8.0
+	var ecart_recherche := 14.0 if serre else 24.0
 	var marge_champ := 12 if serre else 18
 	if serre:
-		libre = hors_puces - l_mots - definitions.size() * (2.0 * _retrait_puce + ecart_nombre) - (definitions.size() - 1) * ecart_puces
+		libre = hors_puces + 24.0 - ecart_recherche - l_mots - definitions.size() * (2.0 * _retrait_puce + ecart_nombre) - (definitions.size() - 1) * ecart_puces
 		recherche.placeholder_text = "Rechercher"
 		for etat: StyleBoxFlat in [champ, champ_actif]:
 			etat.content_margin_left = C.px(40)
@@ -136,7 +138,7 @@ func _filtres() -> void:
 		var touche := D.text(recherche, l_rech - 26.0, 28, "/", 19, C.MUTED, 700, 28, HORIZONTAL_ALIGNMENT_RIGHT)
 		touche.name = "RosterSearchKey"
 	recherche.text_changed.connect(func(valeur: String): state.search = valeur; state.scroll = 0; _refresh(false))
-	var x := _x0 + Bandeau.MARGE + l_rech + 24.0
+	var x := _x0 + Bandeau.MARGE + l_rech + ecart_recherche
 	for definition: Array in definitions:
 		var id: String = definition[0]
 		var texte: String = definition[1]

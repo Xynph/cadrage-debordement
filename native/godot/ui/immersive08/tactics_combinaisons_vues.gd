@@ -213,7 +213,8 @@ static func _ligne_choix(app: Control, parent: Control, rect: Rect2, cle: String
 		var v := float(effets[k][1])
 		var signe := "=" if is_zero_approx(v) else ("▲" if v > 0 else "▼")
 		D.text(b, fx - 22, 30, signe, 18, Charte.IVOIRE_3 if f == 0 else (Charte.GAIN if f > 0 else Charte.PERTE), 700, 22, HORIZONTAL_ALIGNMENT_CENTER).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fx -= 24
+		# Petite fenêtre : les triangles au corps plancher font 12 px, il leur faut un pas plus large pour ne pas se toucher.
+		fx -= 30 if C.dense() else 24
 
 static func _barre_effet(parent: Control, rect: Rect2, ef: Array, id: String) -> void:
 	var v := float(ef[1])
@@ -244,8 +245,20 @@ static func _ligne_qui(app: Control, parent: Control, rect: Rect2, l: Dictionary
 	portrait.position = Vector2(60, 6) * C.density
 	portrait.size = Vector2(40, 40) * C.density
 	var nom := Kit.casse(str(p.get("name", "—")), true)
-	Kit.nom(app, b, Rect2(108, 10, minf(170, Kit.largeur(nom, 18) + 6), 30), nom, str(p.get("id", "")), "CombiQuiNom_" + str(l.id), Charte.IVOIRE, 18)
-	D.text(b, 290, 33, K.role(e.phase, e.scenario, choix, l), 17, couleur, 700, 190).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var v: Variant = K.valeur(p, l.attr)
 	var en_plage := v != null and not PlayerAttributes.plage(p, str(l.attr)).is_empty()
+	var role := K.role(e.phase, e.scenario, choix, l)
+	var max_nom := 170.0
+	var x_role := 290.0
+	var l_role := 190.0
+	if C.dense():
+		# Petite fenêtre (corps au plancher) : le rôle se cale à droite du nom le plus long et de son (i), avant la note ;
+		# faute de place, le nom de famille seul plutôt qu'un nom coupé.
+		var info := (4.0 + maxf(14.0, C.px(18))) / C.density
+		l_role = C.font(700).get_string_size(role, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(17))).x / C.density + 4.0
+		x_role = minf(336.0, rect.size.x - (76 if en_plage else 56) - 8.0 - l_role)
+		max_nom = x_role - 6.0 - info - 108.0
+		if Kit.largeur(nom, 18) + 6 > max_nom and nom.find(". ") > 0: nom = nom.substr(nom.find(". ") + 2)
+	Kit.nom(app, b, Rect2(108, 10, minf(max_nom, Kit.largeur(nom, 18) + 6), 30), nom, str(p.get("id", "")), "CombiQuiNom_" + str(l.id), Charte.IVOIRE, 18)
+	D.text(b, x_role, 33, role, 17, couleur, 700, l_role).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Kit.puce(b, Rect2(rect.size.x - (76 if en_plage else 56), 12, 64 if en_plage else 44, 28), "—" if v == null else PlayerAttributes.caption_joueur(p, str(l.attr), v), Echelle.couleur(v) if v != null else Charte.PANNEAU_3, Charte.ENCRE).tooltip_text = str(l.attr_nom)

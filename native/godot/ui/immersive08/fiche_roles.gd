@@ -244,6 +244,9 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 	var notre := K.owned(player)
 	var liste := roles_joueur(player, values, m).slice(0, LIGNES_MAX)
 	var y := 92.0
+	# Plancher de 12 px (1280 × 720) : la flèche du rôle choisi, plus large, garde de l'air avant le nom.
+	var etroit := C.density < .6
+	var x_nom := 57.0 if etroit else 50.0
 	for item: Dictionary in liste:
 		var r: Array = item.role
 		var choisi: bool = r[0] == e.role
@@ -251,8 +254,8 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		b.tooltip_text = "%s · %s" % [r[2], POSTE[r[1]]]
 		if choisi:
 			D.rect(card, Rect2(16, y, 8, 28), CLE, 3).name = "PlayerRoleSelection"
-			D.text(card, 30, y + 21, "▶", 16, Charte.CREME, 800, 20).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nom := D.text(card, 50, y + 21, r[2], 20, Charte.CREME if choisi else Charte.IVOIRE_2, 800 if choisi else 500, 175)
+			D.text(card, 27 if etroit else 30, y + 21, "▶", 16, Charte.CREME, 800, 20).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var nom := D.text(card, x_nom, y + 21, r[2], 20, Charte.CREME if choisi else Charte.IVOIRE_2, 800 if choisi else 500, 225 - x_nom)
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(card, 230, y + 21, "%s · %s" % [item.numero, POSTE[r[1]]], 18, Charte.CREME if choisi else Charte.IVOIRE_2, 500, 160).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if r[0] == son_role:

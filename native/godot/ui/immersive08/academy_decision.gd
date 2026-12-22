@@ -268,7 +268,8 @@ func _pastilles_raison(p: Dictionary) -> HFlowContainer:
 func _duo_lettres(p: Dictionary, potentiel_d_abord: bool) -> HBoxContainer:
 	var duo := HBoxContainer.new()
 	duo.name = "AcademyDuoLettres"
-	duo.add_theme_constant_override("separation", C.px(6))
+	# 4 px au moins : « niv. » au plancher ne colle pas à la pastille qui le précède (1280 × 720).
+	duo.add_theme_constant_override("separation", maxi(4, C.px(6)))
 	duo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var paires := [["pot.", "potential"], ["niv.", "rating"]] if potentiel_d_abord else [["niv.", "rating"], ["pot.", "potential"]]
 	for paire: Array in paires:

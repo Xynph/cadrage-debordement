@@ -21,5 +21,6 @@ test('Plancher de 12 px réels et mise en page, tous les onglets, 1080p', { skip
   console.log(output.trim().split('\n').filter(l => /PLANCHER|FAIL|ERROR/.test(l)).join('\n'));
   if (result.error) throw result.error;
   assert.equal(result.status, 0, output.slice(-6000));
-  assert.doesNotMatch(output, /SCRIPT ERROR|Parse Error|ERROR:/);
+  // Les fenêtres ouvertes par le parcours laissent des ressources à la sortie : seules ces lignes-là sont tolérées.
+  assert.doesNotMatch(output.split('\n').filter(l => !/(leaked|still in use) at exit/.test(l)).join('\n'), /SCRIPT ERROR|Parse Error|ERROR:/);
 });

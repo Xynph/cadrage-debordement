@@ -33,7 +33,9 @@ func _table(group: String) -> void:
 	for col: Dictionary in columns:
 		var key: String = col.tri
 		if key.is_empty():
-			D.text(header, col.x, 23, str(col.titre), 16, Charte.IVOIRE_2, 700, col.w)
+			var titre := D.text(header, col.x, 23, str(col.titre), 16, Charte.IVOIRE_2, 700, col.w)
+			# Au plancher (1280 × 720) : centré dans l'en-tête, à la hauteur des titres triables.
+			if C.plancher > C.px(18): titre.position.y = roundf((C.px(HEADER_H) - titre.size.y) / 2.0)
 			continue
 		var tri := Button.new()
 		tri.name = "AcademySort_" + key
@@ -56,6 +58,12 @@ func _table(group: String) -> void:
 		tri.pressed.connect(_sort_by.bind(key))
 		header.add_child(tri)
 		D.place(tri, Rect2(col.x - 8, 0, col.w + 16, HEADER_H))
+		# Au plancher (1280 × 720), la flèche de tri rend la ligne plus haute que l'en-tête : le titre reste centré dessus
+		# au lieu de pendre sous le bandeau.
+		if C.plancher > C.px(18):
+			var caler := func(): if tri.size.y > C.px(HEADER_H): tri.position.y = -floorf((tri.size.y - C.px(HEADER_H)) / 2.0)
+			tri.resized.connect(caler)
+			caler.call()
 	var scroll := ScrollContainer.new()
 	scroll.name = "AcademyPlayerScroll"
 	scroll.mouse_force_pass_scroll_events = false
@@ -188,18 +196,25 @@ func _statut(row: Control, p: Dictionary, x: float) -> void:
 	var courant := x
 	var principal := _status(p)
 	if _a_decider(p):
-		Kit.puce(row, Rect2(courant, 5 + DY, 20, 20), "!", Charte.IVOIRE, Charte.ENCRE)
+		_centrer_puce(Kit.puce(row, Rect2(courant, 5 + DY, 20, 20), "!", Charte.IVOIRE, Charte.ENCRE))
 		D.text(row, courant + 28, 21 + DY, "À décider", 20, Charte.IVOIRE, 700, 140)
 		courant += 170
 	var blessure := float(p.get("injury", 0))
 	if blessure > 0:
-		Kit.puce(row, Rect2(courant, 5 + DY, 20, 20), "✕", Charte.VOILE_DORE, Charte.D)
+		_centrer_puce(Kit.puce(row, Rect2(courant, 5 + DY, 20, 20), "✕", Charte.VOILE_DORE, Charte.D))
 		D.text(row, courant + 28, 21 + DY, "Blessé · %d sem." % ceili(blessure), 20, Charte.D, 700, 200)
 		return
 	if _a_decider(p): return
 	var symbole := "✓" if principal[1] == Charte.V else "!" if principal[1] == Charte.N else "•"
-	Kit.puce(row, Rect2(courant, 5 + DY, 20, 20), symbole, principal[1] if principal[1] != Charte.IVOIRE else Charte.IVOIRE_2, Charte.ENCRE)
+	_centrer_puce(Kit.puce(row, Rect2(courant, 5 + DY, 20, 20), symbole, principal[1] if principal[1] != Charte.IVOIRE else Charte.IVOIRE_2, Charte.ENCRE))
 	D.text(row, courant + 28, 21 + DY, str(principal[0]), 20, Charte.IVOIRE_2 if principal[1] == Charte.IVOIRE or principal[1] == Charte.V else principal[1], 600, 280)
+
+## Au plancher (1280 × 720), le signe de la puce de statut est plus haut que la puce : il est recentré dedans au lieu de
+## sortir par le haut (l'œil du signe est à 43 % de la hauteur de ligne).
+func _centrer_puce(puce: Panel) -> void:
+	if C.plancher <= C.px(18): return
+	for signe: Node in puce.get_children():
+		if signe is Label: (signe as Label).position.y = roundf(puce.size.y / 2.0 - (signe as Label).size.y * .43)
 
 func _courbe(parent: Control, p: Dictionary, col: Dictionary) -> void:
 	var history: Array = p.get("development", {}).get("history", [])

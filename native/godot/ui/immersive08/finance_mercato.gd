@@ -83,7 +83,12 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 	Brique._zone(bandeau, Rect2(x + 8, 8, large - 16, zone.size.y - 16), func(): F._open_wages(app, true), "FinanceTransferEnding", "Contrats qui finissent cette saison · ouvrir les Salaires")
 	_etiquette(bandeau, x + 20, 38, "Fins de contrat", large - 40)
 	var chiffre := _grand(bandeau, x + 20, 106, str(finissants), 58, Pieces.ORANGE if finissants > 0 else Charte.IVOIRE)
-	Brique._texte(bandeau, x + 34 + chiffre.size.x / C.density, 104, "cette saison · %d la suivante" % suivants, 20, Charte.IVOIRE_2, large - 60)
+	# La suite se dit plus court quand elle toucherait le filet de droite (12 px réels en 1280 × 720).
+	var suite_x := 34.0 + chiffre.size.x / C.density
+	var suite := "cette saison · %d la suivante" % suivants
+	for court: String in ["cette saison · %d ensuite" % suivants, "saison · %d ensuite" % suivants]:
+		if C.BODY.get_string_size(suite, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > large - 8.0 - suite_x: suite = court
+	Brique._texte(bandeau, x + suite_x, 104, suite, 20, Charte.IVOIRE_2, large - 60)
 	var effectif: Array = app.model.get("squad", [])
 	var pas := minf(14.0, (large - 40.0) / maxf(1.0, effectif.size()))
 	for i in effectif.size():

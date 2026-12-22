@@ -85,11 +85,16 @@ func _text(value: String, color := Color("e7e4dd")) -> Label:
 	content.add_child(label)
 	return label
 
+## Corps des boutons et des menus : jamais sous 12 px réels (la coque réduit le gabarit de quelques pour cent).
+func _corps_bouton() -> int:
+	return maxi(13, maxi(C.plancher, int(load("res://ui/immersive08/shell_outils.gd")._coque_floor)))
+
 func _button(caption: String, callback: Callable, id: String) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.name = id
 	button.custom_minimum_size.y = 34
+	button.add_theme_font_size_override("font_size", _corps_bouton())
 	button.pressed.connect(callback)
 	content.add_child(button)
 	return button
@@ -99,6 +104,8 @@ func _select(id: String, labels: Array, selected: int, callback: Callable) -> Op
 	choice.name = id
 	choice.clip_text = true
 	choice.custom_minimum_size.y = 34
+	choice.add_theme_font_size_override("font_size", _corps_bouton())
+	choice.get_popup().add_theme_font_size_override("font_size", _corps_bouton())
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for label in labels: choice.add_item(str(label))
 	if choice.item_count: choice.select(clampi(selected, 0, choice.item_count - 1))

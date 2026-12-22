@@ -490,7 +490,8 @@ static func _classement(page, parent: Control, saison: Dictionary, precedente: D
 	var lignes: Array = saison.detail.get("tables", {}).get(ligue, []) if saison.detail.get("tables") is Dictionary else []
 	var vivantes: Array = saison.get("lignes", {}).get(ligue, [])
 	var chiffres = courante or lignes.size() == table.size() and not table.is_empty()
-	var y = 74.0
+	# Au plancher de 12 px (1280 × 720), l'en-tête descend d'un rien : « CLUB » ne mord plus sous le menu des championnats.
+	var y = 77.0 if C.plancher > C.px(18) else 74.0
 	D.text(panneau, 40, y, "#", 18, Charte.IVOIRE_3, 700, 40)
 	D.text(panneau, 140, y, "CLUB", 18, Charte.IVOIRE_3, 700, 200)
 	D.text(panneau, 780, y, "ÉVOL.", 18, Charte.IVOIRE_3, 700, 110, HORIZONTAL_ALIGNMENT_RIGHT)

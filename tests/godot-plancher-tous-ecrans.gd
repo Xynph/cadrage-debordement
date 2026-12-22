@@ -326,6 +326,16 @@ func cadre_visible(c: Control) -> bool:
 	if plat == null: return false
 	return plat.bg_color.a > .08 or (plat.border_color.a > .2 and plat.border_width_bottom + plat.border_width_top > 0)
 
+## Texte de la page en partie glissé sous une fenêtre posée dessus (fond opaque d'au moins 200 × 150 px) : hors mise en page.
+func sous_fenetre(c: Control, rects: Array) -> bool:
+	for f: Control in fonds:
+		if f == c or f.is_ancestor_of(c) or c.is_ancestor_of(f) or not f.is_greater_than(c): continue
+		var z := zone_de(f)
+		if z.size.x < 200.0 or z.size.y < 150.0: continue
+		for r: Rect2 in rects:
+			if z.intersects(r): return true
+	return false
+
 ## Tous les défauts de la vue : [signature, phrase lisible].
 func defauts() -> Array:
 	relever_fonds()
@@ -352,7 +362,7 @@ func defauts() -> Array:
 			var e := encre(c)
 			if not e.is_empty(): e["rects"] = [e.rect]
 			elif c is Label: e = encre_lignes(c as Label)
-			if not e.is_empty() and a_l_ecran(c, (e.rects[0] as Rect2).get_center()) and e.rects.any(func(r: Rect2): return ecran.intersects(r)): textes.append(e)
+			if not e.is_empty() and a_l_ecran(c, (e.rects[0] as Rect2).get_center()) and not sous_fenetre(c, e.rects) and e.rects.any(func(r: Rect2): return ecran.intersects(r)): textes.append(e)
 		if not a_l_ecran(c, zone.get_center()): continue
 		if (c is Panel or c is ColorRect) and zone.size.y <= 2.6 and zone.size.x >= 40.0: filets.append(c)
 		elif zone.size.x <= 2.6 and zone.size.y >= 16.0 and ((c is ColorRect and (c as ColorRect).color.a > .05) or (c is Panel and cadre_visible(c))): filets_debout.append(c)

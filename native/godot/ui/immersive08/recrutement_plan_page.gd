@@ -218,7 +218,8 @@ static func construire_plan(page: Control, app: Control) -> void:
 		else:
 			D.rect(page, Rect2(c.x - 42, c.y - 64, 84, 84), Color(0, 0, 0, .25), 42, Color(Charte.IVOIRE, .35))
 			_texte(page, c.x, c.y + 54, "Personne", 24, ORANGE, 800, 200, HORIZONTAL_ALIGNMENT_CENTER)
-		var rond := D.rect(page, Rect2(c.x - 66, c.y - 72, 44, 44), Charte.PANNEAU, 22)
+		# Numéro du maillot : contre le bord gauche de la note, sans la recouvrir (une note à deux signes, « B+ », le touchait).
+		var rond := D.rect(page, Rect2(c.x - 89, c.y - 62, 44, 44), Charte.PANNEAU, 22)
 		_texte(rond, 22, 31, str(n), 26, Charte.IVOIRE, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
 	_liste_poste(page, app, ordres[choisi], choisi, saison, decalage)
 

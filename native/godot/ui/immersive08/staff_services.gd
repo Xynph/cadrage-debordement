@@ -455,18 +455,19 @@ static func _membre(app: Control, parent: Control, zone: Rect2, ligne: Dictionar
 	var poste := str(ligne.poste)
 	if not poste.is_empty():
 		var couleur := Charte.DORE if poste == "En plus" else (Charte.IVOIRE_2 if poste == "Surnombre" else Pastilles.BLEU)
-		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur)
+		# L'étiquette finit avant la lettre du niveau : « SURNOMBRE » au plancher de 12 px (1280 × 720) recule au lieu de la toucher.
+		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur, zone.size.x - 16.0 - minf(h - 8.0, 38.0))
 	if not p.is_empty():
 		var t := minf(h - 8.0, 38.0)
 		_lettre(bouton, zone.size.x - 8.0 - t, h / 2.0, p, t)
 
 ## Petite étiquette d'affectation, dans sa colonne.
-static func _etiquette(parent: Control, x: float, h: float, texte: String, couleur: Color) -> void:
+static func _etiquette(parent: Control, x: float, h: float, texte: String, couleur: Color, fin: float = INF) -> void:
 	var haut := minf(h - 6.0, 28.0)
 	var mot := texte.to_upper()
 	var police := C.font(700)
 	var large := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 22.0
-	var fond := D.rect(parent, Rect2(x, (h - haut) / 2.0, large, haut), Color(couleur, .15), Charte.RAYON_PILULE)
+	var fond := D.rect(parent, Rect2(minf(x, fin - large), (h - haut) / 2.0, large, haut), Color(couleur, .15), Charte.RAYON_PILULE)
 	var l := C.label(mot, 18, couleur, true, 700)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

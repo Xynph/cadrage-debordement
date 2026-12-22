@@ -595,7 +595,10 @@ static func _bandeau_club(page, zone: Rect2, st: Dictionary) -> void:
 		var v := D.text(p, cx + 16, 58, str(chiffres[i][1]), 38, chiffres[i][2], 800, w - 20)
 		v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		v.name = "StatsLigue_" + str(chiffres[i][3])
-		D.text(p, cx + 16, 80, str(chiffres[i][0]), 15, C.MUTED, 700, w - 20)
+		var intitule := D.text(p, cx + 16, 80, str(chiffres[i][0]), 15, C.MUTED, 700, w - 20)
+		# Intitulé plus large que sa case (12 px réels en 1280 × 720) : le mot seul, il ne touche plus le filet voisin.
+		if " · " in intitule.text and intitule.get_theme_font("font").get_string_size(intitule.text, HORIZONTAL_ALIGNMENT_LEFT, -1, intitule.get_theme_font_size("font_size")).x > (w - 28) * C.density:
+			intitule.text = intitule.text.get_slice(" · ", 1)
 
 ## Chiffres de la ligue : matchs, points, essais, points par match (calculés du classement, rien d'inventé).
 static func _chiffres_ligue(page, st: Dictionary) -> Array:
