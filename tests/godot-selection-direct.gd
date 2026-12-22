@@ -621,7 +621,7 @@ func composer_seul() -> bool:
 	app._navigate("Réception")
 	await settle(10)
 	await degager()
-	check(app.primary_text() == "COMPOSITION  →", "Seul, feuille vide : « Continuer » nomme la composition (%s)" % app.primary_text())
+	check(app.primary_text() == "ACTION À FAIRE", "Seul, feuille vide : action à faire, comme avant le direct (%s)" % app.primary_text())
 	await cliquer_noeud(app.primary_button, "Bouton principal (seul)")
 	await settle(10)
 	await degager()
