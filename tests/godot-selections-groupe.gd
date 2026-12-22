@@ -60,7 +60,6 @@ func dans(zone: Control, contenant: Rect2, quoi: String) -> void:
 
 func tester() -> void:
 	if not await Parcours.command_wait(app, self, verifier, "new_career", {"mode": "world-champ", "nationalRole": "nation", "nation": "ENG"}): return
-	if not await liste_annoncee(): return
 	for essai in 20:
 		if not convoques().is_empty() and app.model.international.get("choicesBySlot") is Dictionary: break
 		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return
@@ -126,14 +125,19 @@ func tester() -> void:
 	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
 	for i in 20: await process_frame
 	verifier(noeud("SelectionsPetiteFenetre") == null, "Échap ferme la fenêtre")
+	await liste_annoncee()
 
 ## Avant le rassemblement : la liste annoncée s'ouvre depuis l'accueil des Sélections et depuis son courrier.
 func liste_annoncee() -> bool:
 	var Echange: Script = load("res://ui/selections_echange.gd")
-	for essai in 20:
+	# Matchs du rassemblement en cours confiés au staff, puis avance jusqu'à la liste suivante.
+	if not await Parcours.command_wait(app, self, verifier, "national_set_feuille_mode", {"mode": "vides"}): return false
+	for essai in 60:
 		if not Echange.annonce(app.model.international).is_empty(): break
-		verifier(convoques().is_empty(), "Liste annoncée avant le rassemblement")
-		if not await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": str(app.model.meta.calendarToday)}): return false
+		var jour := str(app.model.meta.calendarToday)
+		var match_du_jour: Variant = app.model.international.get("currentManagedFixture")
+		var suite: bool = await Parcours.command_wait(app, self, verifier, "national_play_match", {"fromDate": jour, "fixtureId": match_du_jour.id}) if match_du_jour is Dictionary else await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": jour})
+		if not suite: return false
 	var liste: Dictionary = Echange.annonce(app.model.international)
 	verifier(Array(liste.get("playerIds", [])).size() == 30 and convoques().is_empty(), "Liste de 30 joueurs, rassemblement pas commencé")
 	if liste.is_empty(): return false

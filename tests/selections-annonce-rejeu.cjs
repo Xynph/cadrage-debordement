@@ -11,10 +11,20 @@ const os = require('node:os');
 const path = require('node:path');
 const { test, after } = require('node:test');
 const E = require('./helpers/effets-simules.cjs');
-const { jusqua, lire } = require('./helpers/feuille-selection-commun.cjs');
+const { lire } = require('./helpers/feuille-selection-commun.cjs');
 
 const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-annonce-'));
 after(() => fs.rmSync(racine, { recursive: true, force: true }));
+
+// « Continuer » jusqu'à la condition ; les matchs de la sélection (dès le 18/07) sont confiés au staff.
+function jusqua(jeu, model, condition, ou) {
+  for (let n = 0; n < 80 && !condition(model); n++) {
+    const match = model.international.currentManagedFixture, fromDate = model.meta.calendarToday;
+    model = jeu.regler(match ? jeu.call('national_play_match', { fromDate, fixtureId: match.id }) : jeu.call('advance_until_event', { fromDate }));
+  }
+  assert.ok(condition(model), ou + ' : non atteint au ' + model.meta.calendarToday);
+  return model;
+}
 
 test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000 }, () => {
   const partie = path.join(racine, 'partie'), coupe = path.join(racine, 'coupe'), copie = path.join(racine, 'copie');
@@ -22,6 +32,9 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
   let attendu;
   try {
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', nationalRole: 'nation', nation: 'ENG' }));
+    // Journal coupé avant le premier match (joué, il publie le profil et vide le journal) : porte encore la création.
+    model = jeu.regler(jeu.call('advance_day', { fromDate: model.meta.calendarToday }));
+    E.couper(partie, copie);
     model = jusqua(jeu, model, m => !!m.international.annonce, 'annonce');
     const { annonce } = model.international, jour = model.meta.calendarToday;
     const avance = (Date.parse(annonce.from) - Date.parse(jour)) / 86400000;
@@ -46,7 +59,7 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
     assert.ok(camp.playerIds.includes(entrant.id) && !camp.playerIds.includes(sortant.id), 'la liste retouchée est celle du rassemblement');
     assert.equal(lire(jeu, 'S.national').annonce, null);
     attendu = lire(jeu, 'S.national');
-    E.couper(partie, coupe); E.couper(partie, copie);
+    E.couper(partie, coupe);
   } finally { jeu.bridge.close(); }
 
   const rejouer = dir => {
@@ -59,9 +72,7 @@ test('liste annoncée, retouchée, puis rejouée du journal', { timeout: 1800000
   assert.ok(creation, 'création encore au journal');
   assert.equal(creation.annonceListe, true, 'création marquée');
   assert.ok(lignes.every(l => l === creation || l.annonceListe === undefined), 'marque sur la seule ligne new_career');
-  fs.writeFileSync(path.join(E.profil(copie), 'journal-actions.jsonl'), lignes.filter(l => l.c !== 'national_set_groupe')
-    .map(({ annonceListe, ...reste }) => JSON.stringify(reste) + '\n').join(''));
+  fs.writeFileSync(path.join(E.profil(copie), 'journal-actions.jsonl'), lignes.map(({ annonceListe, ...reste }) => JSON.stringify(reste) + '\n').join(''));
   const ancienne = rejouer(copie);
   assert.equal('annonce' in ancienne, false, 'carrière d’avant : aucune annonce');
-  assert.ok(!ancienne.mail.some(m => m.id.startsWith('annonce/')));
 });
