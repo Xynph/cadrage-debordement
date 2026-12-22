@@ -275,6 +275,14 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		x -= l
 		D.place(bouton, Rect2(x, 2, l, 40))
 		x -= 8
+	# Groupe du sélectionneur (22/12/2026) : remplacer un convoqué, pendant le rassemblement.
+	var Echange: Script = load("res://ui/selections_echange.gd")
+	var camp: Dictionary = Echange.rassemblement(inter)
+	if not camp.is_empty():
+		var groupe := Entete.bouton(bloc, x - 8.0, "Groupe · %d" % Array(camp.get("playerIds", [])).size(), "people", func(): Echange.ouvrir(app), "NationalSheetGroup")
+		var lg := groupe.size.x / C.density
+		D.place(groupe, Rect2(x - 8.0 - lg, 2, lg, 40))
+		groupe.disabled = not Selection.editable(relais)
 
 ## Bandeau du match, comme au club : plaques aux couleurs des nations (drapeau, clic → fiche de la sélection),
 ## compétition, date et heure, stade, domicile / extérieur / neutre. Une donnée absente n'est pas affichée.

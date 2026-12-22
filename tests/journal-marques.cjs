@@ -56,6 +56,7 @@ const ANCIEN = [
   ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
   ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
+  ["nativeAncienGroupeSelection", "replay.c==='national_set_groupe'&&replay.groupeSelection!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
@@ -65,7 +66,7 @@ for (const m of MARQUES) assert.strictEqual(typeof m.doc, 'string', 'marque sans
 
 const marques = [...new Set(MARQUES.map(m => m.marque))];
 const refs = ANCIEN.map(([nom, expr]) => [nom, new Function('replay', 'return ' + expr)]);
-const commandes = ['set_tactics', 'press_conference', 'advance_day', 'next_season', 'new_career'];
+const commandes = ['national_set_groupe', 'set_tactics', 'press_conference', 'advance_day', 'next_season', 'new_career'];
 let lignes = 0;
 for (const c of commandes) {
   // Ligne sans aucune marque, avec toutes, et avec chaque marque seule ou retirée seule.

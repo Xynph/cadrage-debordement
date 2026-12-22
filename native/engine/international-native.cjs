@@ -114,6 +114,16 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     });
   }
   const storedSheet = (profile, choices) => validEntries(profile.sheet ? [...profile.sheet.lineup, ...profile.sheet.reserves] : [], choices);
+  // Rassemblement en cours de la sélection dirigée, déjà arrivé pour le manager (avant-saison : jour du jeu). Un joueur dont
+  // le club joue ce jour-là ne peut pas être appelé (deux matchs le même jour).
+  function contexteGroupe(profile) {
+    const { nation } = role(profile);
+    const jour = jourVu(profile);
+    if (!nation || !profile.career.callups.some(camp => camp.nation === nation && camp.from <= jour && jour <= camp.through)) return null;
+    const enMatch = new Set(JSON.parse(run(`JSON.stringify(S.phase==='ended'?[]:(S.worldMode?.fixtures??[]).filter(f=>f.date===${JSON.stringify(jour)}).flatMap(f=>[f.homeId,f.awayId]))`)));
+    const players = roster();
+    return { nation, players, excludedIds: players.filter(p => enMatch.has(p.clubId)).map(p => p.id) };
+  }
   // Rencontre à préparer (celle du jour, sinon la suivante) et choix par place du rassemblement actif.
   function sheetContext(profile) {
     const managed = role(profile);
@@ -510,6 +520,22 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       if (new Set(chosen).size !== chosen.length) throw Error('Un joueur figure deux fois sur la feuille.');
       if (validEntries(ids, context.choices).filter(Boolean).length !== chosen.length) throw Error('Joueur indisponible à cette place.');
       write({...profile,sheet:{fixtureId:context.fixture.id,lineup:[...lineup],reserves:[...reserves]}});
+      return;
+    }
+    if (command === 'national_set_groupe') {
+      // Groupe du sélectionneur (22/12/2026) : un convoqué contre un joueur appelable. Marque de journal `groupeSelection`.
+      if (ctx.nativeAncienGroupeSelection === true) throw Error('Groupe de sélection indisponible.');
+      const { sortant, entrant } = payload;
+      if (Object.keys(payload).some(key => !['sortant','entrant'].includes(key)) || !sortant || !entrant || !sheetId(sortant) || !sheetId(entrant)) {
+        throw Error('Changement de groupe invalide.');
+      }
+      if (!before.nation) throw Error('Aucune sélection dirigée.');
+      const contexte = contexteGroupe(profile);
+      if (!contexte) throw Error('Aucun rassemblement en cours.');
+      write({...profile,career:career.swapCallup(profile.career,{...contexte,outId:sortant,inId:entrant})});
+      // Un joueur de mon club appelé ou libéré : absents de l'été relus, et il quitte la feuille du club s'il part.
+      run("if(typeof CDReprise!=='undefined')CDReprise.oublierTournee()");
+      if (before.club) run("if(typeof viderIndisponiblesFeuille==='function')viderIndisponiblesFeuille()");
       return;
     }
     if (command === 'national_play_match') {
@@ -1164,6 +1190,31 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return out;
   }
 
-  return { directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
+  // Groupe de la sélection dirigée (22/12/2026, commande national_groupe, LECTURE SEULE) : convoqués (`joue` : déjà aligné
+  // pendant ce rassemblement, il reste) et joueurs appelables, les premiers choix du staff à chaque famille de postes. Niveau
+  // d'un joueur hors du groupe derrière la frontière de connaissance, comme le XV probable.
+  const APPELABLES_PAR_FAMILLE = 8;
+  function groupe() {
+    const profile = read();
+    const contexte = profile && contexteGroupe(profile);
+    const vu = contexte && career.group(profile.career, contexte);
+    if (!vu) throw Error('Aucun rassemblement en cours.');
+    const parFamille = new Map();
+    const candidats = vu.candidates.filter(p => {
+      const n = (parFamille.get(p.fam) ?? 0) + 1;
+      parFamille.set(p.fam, n);
+      return n <= APPELABLES_PAR_FAMILLE;
+    });
+    const convoques = vu.camp.playerIds.map(id => vu.byId.get(id)).filter(Boolean);
+    const lignes = JSON.parse(lignesNiveauTexte([...convoques, ...candidats].filter(p => p.clubId != null).map(p => [p.id, p.clubId])));
+    const joues = new Set(vu.played);
+    const base = p => ({ id: p.id, name: p.name, pos: p.pos, fam: p.fam, age: p.age, rating: p.rating, renfort: !!p.nationalReserve,
+      ...(p.clubId != null ? { clubId: p.clubId } : {}) });
+    return { nation: contexte.nation, from: vu.camp.from, through: vu.camp.through,
+      convoques: convoques.map(p => ({ ...base(p), joue: joues.has(p.id), blesse: !!p.injury, suspendu: !!p.suspension, connuSelection: true, ...(lignes[p.id] ? { niveauLigne: lignes[p.id] } : {}) })),
+      candidats: candidats.map(p => ({ ...lignes[p.id], ...base(p) })) };
+  }
+
+  return { groupe, directDuJour, directFeuilles, directProjection, directClore, initialize, validate, advance, avantSaison, advanceTo, advanceToward, checkSeason, ouvrirCandidatures, reprendreClub, command, project, lignesNiveauTexte, isNationalOnly, read, calendarOverride, archivedEdition, probableXV, attenteReouverture };
 };
 module.exports.regleAttenteReouverture = regleAttenteReouverture;
