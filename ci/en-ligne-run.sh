@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|plancher-pot|strategie-finances|precedemment) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|groupe-selection|plancher-pot|strategie-finances|precedemment) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -221,6 +221,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/retour-club"
     phase "captures retour en club du sélectionneur seul (Carrière, postes de club, offre ; 1080p, 720p)" captures-retour-club.log \
       env CD_RETOUR_CLUB_OUTPUT="$cap/retour-club" node --test --test-concurrency=1 tests/godot-retour-club-1.cjs tests/godot-retour-club-2.cjs
+  fi
+  if veut groupe-selection; then
+    mkdir -p "$cap/groupe-selection"
+    phase "captures groupe du sélectionneur (feuille de match, fenêtre Groupe ; 720p, 1440p, 1080p)" captures-groupe-selection.log \
+      env CD_GROUPE_SELECTION_OUTPUT="$cap/groupe-selection" node --test tests/godot-selections-groupe.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"

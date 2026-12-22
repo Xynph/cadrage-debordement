@@ -7,6 +7,13 @@ const Parcours = preload("helpers/contextual_flow.gd")
 var app: Control
 var controles := 0
 var echecs := 0
+var sortie := OS.get_environment("CD_GROUPE_SELECTION_OUTPUT")
+
+func capturer(nom: String) -> void:
+	if sortie.is_empty(): return
+	for i in 10: await process_frame
+	await RenderingServer.frame_post_draw
+	verifier(root.get_texture().get_image().save_png(sortie.path_join("%s-%dx%d.png" % [nom, root.size.x, root.size.y])) == OK, "Capture " + nom)
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -71,11 +78,13 @@ func tester() -> void:
 		if bouton == null: return
 		for voisin: String in ["NationalSection_sheet", "NationalSheetMode_manuel"]:
 			verifier(noeud(voisin) != null and not bouton.get_global_rect().grow(-1).intersects(noeud(voisin).get_global_rect()), "%s : Groupe ne couvre pas %s" % [str(taille), voisin])
+		await capturer("feuille")
 		bouton.pressed.emit()
 		if not await attendre_moteur(): return
 		for i in 5: await process_frame
 		dans(noeud("SelectionsPetiteFenetreCadre"), ecran, "%s : fenêtre entière à l'écran" % str(taille))
 		verifier(lignes("GroupeConvoque_").size() == 30 and not lignes("GroupeAppelable_").is_empty(), "%s : convoqués et appelables" % str(taille))
+		await capturer("groupe")
 		if taille.x != 1920: load("res://ui/petite_fenetre.gd").fermer_derniere(self)
 		for i in 20: await process_frame
 
@@ -84,6 +93,7 @@ func tester() -> void:
 	(lignes("GroupeConvoque_")[0] as Button).pressed.emit()
 	for i in 3: await process_frame
 	verifier(convoques() == avant, "Un seul choix : rien n'est changé")
+	await capturer("groupe-choisi")
 	var sortant := str(lignes("GroupeConvoque_")[0].get_meta("joueur"))
 	var entrant := str(lignes("GroupeAppelable_")[0].get_meta("joueur"))
 	(lignes("GroupeAppelable_")[0] as Button).pressed.emit()
