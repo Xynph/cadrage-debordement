@@ -218,7 +218,10 @@ static func _defiler(canvas: Control, colonne: Control, indice: int, zone: Rect2
 		for i in moitie:
 			ordre.append(membres[i])
 			if i + moitie < membres.size(): ordre.append(membres[i + moitie])
-	for p: Dictionary in ordre: grille.add_child(_ligne(canvas, p, indice, w, h))
+	for k in ordre.size():
+		var ligne_joueur := _ligne(canvas, ordre[k], indice, w, h)
+		grille.add_child(ligne_joueur)
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne_joueur, k / grille.columns)
 	var defilements: Dictionary = canvas.state.get_or_add("groupes_defile", {})
 	var barre := defile.get_v_scroll_bar()
 	var retour := int(defilements.get(cle, 0))

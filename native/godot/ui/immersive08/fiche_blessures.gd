@@ -288,8 +288,9 @@ static func liste(page: Control, app: Control, player: Dictionary) -> void:
 		var actif := bool(e.get("enCours", false))
 		var semaines := int(Tests._n(e.get("semaines"), 1.0))
 		var g := gravite(semaines)
-		var ligne := D.rect(fond, Rect2(x, y, lw, ligne_h - 6), Charte.PANNEAU_3 if i % 2 == 1 else Charte.PANNEAU_2, 8)
+		var ligne := D.rect(fond, Rect2(x, y, lw, ligne_h - 6), Color.TRANSPARENT, 8)
 		ligne.name = "FicheBlessuresListeLigne%d" % i
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 		D.rect(ligne, Rect2(0, 8, 4, ligne_h - 22), GRAVITES[g][1], 2)
 		# Haut : date, gravité · durée, état à droite.
 		D.text(ligne, 16, 30, _date(str(e.get("date", ""))), 18, Charte.IVOIRE_2, 700, R.largeur("00/00/0000", 18) + 6.0)

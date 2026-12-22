@@ -208,7 +208,7 @@ static func clients(app: Control, parent: Control, zone: Rect2, a: Dictionary, f
 		ligne.name = prefixe + "Client_%d" % n
 		ligne.accessibility_name = str(c[1])
 		var vise := str(c[0]) == focus
-		Kit.styler_ligne(ligne, Charte.PANNEAU_3 if n % 2 == 0 else Charte.PANNEAU, vise, Charte.PANNEAU_3.lerp(Pastilles.ORANGE, .28))
+		Kit.styler_ligne(ligne, Color.TRANSPARENT, vise, Charte.PANNEAU_3.lerp(Pastilles.ORANGE, .28))
 		parent.add_child(ligne)
 		D.place(ligne, Rect2(zone.position.x, y, zone.size.x, LIGNE_H - 4))
 		if vise:

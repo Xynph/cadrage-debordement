@@ -1941,6 +1941,10 @@ func capturer(entree: Dictionary, o: Dictionary, taille: Vector2i) -> void:
 		if rang >= 0:
 			(pastilles[rang] as BaseButton).pressed.emit()
 			await stabiliser()
+	# CD_FILM_AUDIT_LIGNES=1 : listes de 4 lignes ou plus sans l'alternance commune (ui/audit_alternance.gd).
+	if OS.get_environment("CD_FILM_AUDIT_LIGNES") == "1":
+		var audit = load("res://ui/audit_alternance.gd")
+		for ligne in audit.rapport(audit.auditer(root)): print("AUDIT_LIGNE ", entree.id, " ", taille, "|", ligne)
 	if OS.get_environment("CD_FILM_AUDIT_TUILES") == "1":
 		for ligne in load("res://ui/retour_tuile.gd").auditer(self): print("AUDIT_TUILE ", entree.id, "|", ligne)
 	var prise: Dictionary = await image_stable()
