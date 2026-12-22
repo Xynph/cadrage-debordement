@@ -309,8 +309,10 @@ func _blocked() -> bool:
 	return _has_dialog(app)
 
 static func intro_on_screen(application: Node) -> bool:
-	var intro := application.get_node_or_null("IntroSequence")
-	return intro != null and not intro.is_queued_for_deletion()
+	for nom in ["IntroSequence", "AccueilGabi"]:
+		var intro := application.get_node_or_null(nom)
+		if intro != null and not intro.is_queued_for_deletion(): return true
+	return false
 
 func _has_dialog(node: Node) -> bool:
 	for child in node.get_children():
