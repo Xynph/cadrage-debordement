@@ -415,15 +415,23 @@ static func demi_etoiles(u: float) -> int:
 
 ## Niveau du joueur en lettre {bas, haut} (bas == haut) : même calcul que « son rôle » (Niveau calculé, même erreur du
 ## staff) ; une seule lettre même quand le staff connaît mal le joueur (qualités en fourchette, observé de loin).
-static func lettre_niveau(model: Dictionary, p: Dictionary, notre: bool) -> Dictionary:
+## `evolution` : points de Niveau gagnés ou perdus d'ici une saison à venir (Plan d'effectif sur 2 ou 3 saisons) ; 0 = aujourd'hui.
+static func lettre_niveau(model: Dictionary, p: Dictionary, notre: bool, evolution: float = 0.0) -> Dictionary:
 	var nc: Variant = p.get("niveauCalcule")
 	var note := -1.0
 	if nc is Dictionary and K.number(nc.get("niveau")): note = float(nc.niveau)
 	elif K.exact(p, notre) and K.number(p.get("rating")): note = float(p.rating)
+	if note >= 0.0: note = clampf(note + evolution, 1.0, 99.0)
 	var l := lettre_note(model, p, note, notre, "niveau")
 	# Doute trop large : « ? » seul (état « inconnue »), jamais une lettre devinée.
 	if str(l.get("conf", "")) == "inconnue": return {"bas": -1, "haut": -1, "u": 0.0, "conf": "inconnue"}
 	return l
+
+## LA note d'un joueur, partout où le Recrutement la montre (Base des joueurs, Plan d'effectif, Meilleur XV, fiche) :
+## la lettre de son Niveau, jamais une lettre « au poste » (règle de Léo : une seule note par joueur, jamais deux).
+## Se montre avec `pastille_note` (réglage Lettres ou Étoiles du profil, lettre pâle quand le staff doute).
+static func note_affichee(model: Dictionary, p: Dictionary, notre: bool, evolution: float = 0.0) -> Dictionary:
+	return lettre_niveau(model, p, notre, evolution)
 
 # --- Modèle courant (posé par main.gd à chaque réponse du moteur) : textes et tris des vues qui n'ont pas le modèle ---
 static var modele: Dictionary = {}
@@ -598,6 +606,14 @@ static func pastille_note(parent: Control, x: float, centre_y: float, l: Diction
 	gauche.size.y += delta
 	milieu.size.y += delta
 	return fond
+
+## Note posée dans un rond de `taille` centré en (`cx`, `centre_y`) : le rond en lettres, une rangée d'étoiles de 1,5 fois
+## sa largeur en étoiles (les cinq étoiles tiennent là où tenait la lettre). Renvoie le nœud posé.
+static func pastille_centree(parent: Control, cx: float, centre_y: float, l: Dictionary, taille: float, nom: String = "") -> Control:
+	if en_etoiles() and l.has("u"):
+		var t := taille * 1.5 / largeur_etoiles(1.0)
+		return rangee_etoiles(parent, cx - largeur_etoiles(t) / 2.0, centre_y, l, t, nom)
+	return pastille_note(parent, cx - taille / 2.0, centre_y, l, taille, nom)
 
 ## Pastille dans un conteneur (HBox, VBox) : « porte » à la taille de la pastille (ronde), pastille dedans.
 static func porte_pastille(l: Dictionary, taille: float, nom: String = "") -> Control:
