@@ -8,6 +8,8 @@ test('Le demi de mêlée conserve sa note de fin de saison et reprend au niveau 
   const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true });
   try {
     creer(jeu);
+    // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le Bilan et la reprise, pas sur la courbe.
+    jeu.bridge.vm.run('globalThis.nativeAncienCourbeAge = true;');
     const id = jeu.bridge.vm.run(`(() => {
       const demi = S.clubs.flatMap(c => c.players).find(p => p.worldRatingsVersion === 1 && p.gameplayPosition === 'Demi de mêlée');
       Object.assign(demi, { age: 36, rating: 80, skillBase: 80 });
