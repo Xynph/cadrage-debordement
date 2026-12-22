@@ -34,6 +34,8 @@ function bootstrap(){
  ${domains.dilemmes.prelude}
  ${domains.affairesTransferts.prelude}
  ${domains.fragilite.prelude}
+ const nativeProgressionAge=${JSON.stringify(require('./progression-age.json'))};
+ ${domains.jaugeConseil.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -275,4 +277,6 @@ domains.listeSuivi=require('./liste-suivi.cjs');
 // Défis de période du conseil (4 à 6 semaines, cochés seuls) ; inactif sans S.defisConseil, posé à la création par la marque
 // de journal `defisConseil` (native/engine/defis-conseil.cjs).
 domains.defisConseil=require('./defis-conseil.cjs');
+// Une seule confiance du conseil (S.trust) : résultats face à l'objectif, défis et objectif gardés d'un bilan à l'autre (native/engine/jauge-conseil.cjs).
+domains.jaugeConseil=require('./jauge-conseil.cjs');
 module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};

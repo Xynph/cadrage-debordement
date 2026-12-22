@@ -349,7 +349,7 @@ static func _lignes(app: Control, page: Control, parent: Control, zone: Rect2, j
 		ligne.custom_minimum_size = Vector2(zone.size.x * C.density, C.px(h))
 		ligne.mouse_filter = Control.MOUSE_FILTER_PASS
 		colonne.add_child(ligne)
-		if i % 2 == 1: D.rect(ligne, Rect2(0, 0, zone.size.x, h), Color(Charte.IVOIRE, .025), Charte.RAYON_PETIT)
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 		var lien := Fatigue.profile_link(app, ligne, C.reach_rect(Rect2(8, 2, 330, h - 4)), p, "IntensiteFiche_" + _cle(p))
 		_portrait(lien, p, Rect2(6, (h - 36) / 2.0, 32, 36))
 		D.text(lien, 50, h / 2.0 + 7, str(p.get("name", "")), 20, Charte.IVOIRE, 700, 270)

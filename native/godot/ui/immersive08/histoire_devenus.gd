@@ -157,8 +157,9 @@ static func _liste(app: Control, carte: Control, saisons: Array) -> void:
 		y += hauteurs[i]
 
 static func _saison(app: Control, fond: Control, i: int, y: float, h: float, s: Dictionary) -> void:
-	var rangee := D.rect(fond, Rect2(12, y, LARGEUR - 28, h), Color(Charte.IVOIRE, .025) if i % 2 == 0 else Color.TRANSPARENT, 0)
+	var rangee := D.rect(fond, Rect2(12, y, LARGEUR - 28, h), Color.TRANSPARENT, 0)
 	rangee.name = "ClubFormerSeason_%d" % i
+	load("res://ui/survol_ligne.gd").rayer_ligne(rangee, i)
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
 	rangee.set_meta("saison", str(s.saison))
 	D.line(fond, Vector2(24, y), Vector2(LARGEUR - 24, y), Charte.FILET)
