@@ -91,6 +91,9 @@ func _initialize() -> void:
 		_verifie(str(Ferme.MOTS[cle]).length() <= Ferme.LONGUEUR_MAX, "« %s » dépasse %d caractères" % [Ferme.MOTS[cle], Ferme.LONGUEUR_MAX])
 	_verifie(Ferme.mot("Dès juin") == "Dès juin", "mot libre")
 	_verifie(Ferme.periode(null) == "ferme", "période sans partie")
+	var hote := Control.new()
+	_verifie(Ferme.periode(hote) == "ferme", "période sur un hôte réduit (sans direct ni modèle)")
+	hote.free()
 	_verifie(Ferme.corps() >= 12 and Ferme.corps(true) >= Ferme.corps(), "paliers de taille")
 
 	print("BOUTONS FERMÉS : %d contrôles ; %d échec(s)" % [_cas, _echecs])

@@ -121,8 +121,10 @@ static func raison(noeud: Node) -> String:
 ## Clé de la période quand le moteur ne dit que « verrouillé » : match en cours, saison finie, sinon « Fermé ».
 static func periode(app: Variant) -> String:
 	if app == null: return "ferme"
-	if not app._live().is_empty(): return "match"
-	var meta: Dictionary = app.model.get("meta", {}) if app.model.get("meta") is Dictionary else {}
+	# Hôte réduit (fenêtre isolée, banc d’essai) : sans direct ni modèle, la période reste « Fermé ».
+	if app.has_method("_live") and not app._live().is_empty(): return "match"
+	var modele: Variant = app.get("model")
+	var meta: Dictionary = modele.get("meta", {}) if modele is Dictionary and modele.get("meta") is Dictionary else {}
 	if str(meta.get("phase", "")) == "ended" or bool(meta.get("canAdvanceSeason", false)): return "saison_finie"
 	return "ferme"
 
