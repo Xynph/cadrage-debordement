@@ -375,7 +375,7 @@ function factory(){
  const CLES_QUALITES=['attributesV2','primaryPosition','primaryPositions','secondaryPositions','positionRatings','qualifiedFrontRowPositions','positionFamiliarity','positionFamiliarityLevels'];
  function ligneNiveau(p,qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{}){
   const qualites={};for(const k of CLES_QUALITES)if(qa[k]!==undefined)qualites[k]=qa[k];
-  return {id:String(p.id),name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,potential:p.potential,...(p.roleId?{roleId:p.roleId}:{}),...qualites};
+  return {id:String(p.id),name:p.name,pos:p.pos,fam:p.fam,age:p.age,rating:p.rating,potential:p.potential,...qualites};
  }
  // Lignes de plusieurs joueurs ([[id, clubId]…]) : Niveau calculé des convoqués de la sélection dirigée, le même que sur la
  // fiche de leur club (international-native.cjs, projection de connaissance). Lecture seule ; id → ligne.

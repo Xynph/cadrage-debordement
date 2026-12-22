@@ -1,9 +1,8 @@
 extends SceneTree
-## Boutons des commandes du moteur : rôle du joueur, liste et offres de prêt, jeune rendu au centre, joueur qui veut partir.
+## Boutons des commandes du moteur : liste et offres de prêt, jeune rendu au centre, joueur qui veut partir.
 ## CD_BOUTONS_CAPTURES=<dossier> (+ CD_BOUTONS_TAILLE=LxH) : boutons-<ecran>-<L>.png.
 const ContextualFlow = preload("helpers/contextual_flow.gd")
 const Prets = preload("res://ui/immersive08/prets_page.gd")
-const FicheRoles = preload("res://ui/immersive08/fiche_roles.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -129,36 +128,6 @@ func run() -> void:
 	await settle(20)
 	check(joueur(str(cas.jeune)).is_empty(), "Le jeune est rendu au centre")
 	check(found("ImmersivePlayerFull") == null and found("RosterTab6") != null, "Retour à la liste de l'effectif")
-	# --- Rôle du joueur ---
-	var cible := {}
-	for p: Dictionary in app.model.squad:
-		var nc: Variant = p.get("niveauCalcule")
-		if nc is Dictionary and str(p.id) != str(cas.part) and not bool(p.get("calledUp", false)):
-			cible = p
-			break
-	check(not cible.is_empty(), "Un joueur au Niveau connu")
-	await ouvrir_fiche(str(cible.id))
-	if found("PlayerRoleChoisi") == null:
-		await click_id("FullPlayerTab0")
-		await settle(15)
-	var sien := str(cible.niveauCalcule.role)
-	check(found("PlayerRole_" + sien) != null, "Son rôle est listé")
-	check(found("PlayerRoleDonner") == null, "Son rôle actuel : rien à donner")
-	var famille := str(FicheRoles.role(sien)[1])
-	var autre := ""
-	for r: Array in FicheRoles.roles_famille(famille):
-		if r[0] != sien and found("PlayerRole_" + str(r[0])) != null: autre = str(r[0])
-	await click_id("PlayerRole_" + autre)
-	await settle(12)
-	lisible("PlayerRoleDonner", ["PlayerLearnPosition", "PlayerRolePitch", "PlayerRoleChoisi"])
-	await capture("role")
-	await click_id("PlayerRoleDonner")
-	await wait_worker()
-	await settle(15)
-	var apres := joueur(str(cible.id))
-	check(str(apres.get("roleId", "")) == autre and str(apres.niveauCalcule.role) == autre, "Rôle enregistré et Niveau montré à ce rôle")
-	check(is_equal_approx(float(apres.niveauCalcule.niveau), float(apres.niveauCalcule.roles[autre])), "Une seule note : celle du rôle")
-	check(found("PlayerRoleDonner") == null, "Le bouton disparaît une fois le rôle donné")
 	# --- Demande de départ ---
 	var part := joueur(str(cas.part))
 	check(str(part.get("tempsJeu", {}).get("depart", "")) == "demande", "Demande de départ projetée")

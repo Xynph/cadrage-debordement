@@ -1,6 +1,5 @@
 'use strict';
 // Commandes du moteur restées longtemps sans bouton (22/12/2026), dans le vrai jeu, carrière Monde (club d'Élite 7) :
-//  - fiche joueur : « Lui donner ce rôle » (set_player_role) ;
 //  - Effectif › Prêts : liste des prêts, accepter et refuser une offre (pret_pro_lister / accepter / refuser) ;
 //  - fiche d'un jeune appelé : « Le rendre au centre » (espoir_rendre) ;
 //  - joueur qui demande à partir : statut de l'Effectif et de l'onglet Contrat.

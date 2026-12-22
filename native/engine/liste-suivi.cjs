@@ -56,7 +56,6 @@ function factory(){
  const identifiants=s=>{const vivants=new Set([...ancien(s),...marche(s)]);return [...new Set([...(s.listeSuivi?.entries||[]).filter(e=>e.ep||vivants.has(e.id)).map(e=>e.id),...vivants])];};
  function niveau(p){
   if(typeof CDNiveauCalcule==='undefined'||!CDNiveauCalcule||S.qualitesJoueurs?.mode==='fourchette')return null;
-  if(p.roleId&&typeof niveauMatch==='function')return Math.round(niveauMatch(p)*10)/10;
   try{const q=typeof recrueNiveauJoueur==='function'?recrueNiveauJoueur(p):CDNiveauCalcule.niveauJoueur(p);return q&&Number.isFinite(q.niveau)?Math.round(q.niveau*10)/10:null;}catch(e){return null;}
  }
  // Ce que la carte du courrier montre d'un joueur : poste, âge, Niveau du staff (null masqué en mode « fourchette »), visage

@@ -273,8 +273,7 @@ function factory(){
    for(const k of ['nativeAttributesV1','fleches','releve'])delete value[k];
   }
   if(!voit(person.knowledge)||!nc.qualites(value))return;
-  // Rôle choisi par le manager (set_player_role) : la note montrée est celle que lit le match.
-  const principal=value.roleId&&nc.niveauJoueur(value,{roleId:value.roleId})||nc.niveauJoueur(value);if(!principal)return;
+  const principal=nc.niveauJoueur(value);if(!principal)return;
   const familles=new Set([principal.famille]);
   for(const cle of ['primaryPositions','secondaryPositions'])if(Array.isArray(value[cle]))for(const n of value[cle])if(MAILLOT_FAMILLE[n-1])familles.add(MAILLOT_FAMILLE[n-1]);
   const roles={};for(const f of familles)for(const r of nc.niveauJoueur(value,{famille:f})?.roles||[])roles[r.id]=r.niveau;
