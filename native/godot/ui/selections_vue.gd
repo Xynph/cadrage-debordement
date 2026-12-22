@@ -408,7 +408,11 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	var cadre := PanelContainer.new()
 	cadre.name = "InternationalGroupe"
 	cadre.set_meta("immersive_style_applied", true)
-	var vert := appeles == 0
+	# Liste annoncée avant le rassemblement (22/12/2026) : le pavé la porte et ouvre la fenêtre « Groupe ».
+	var Echange: Script = load("res://ui/selections_echange.gd")
+	var liste: Dictionary = Echange.annonce(international)
+	var annoncee := not liste.is_empty()
+	var vert := appeles == 0 and not annoncee
 	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU.lerp(Charte.CONDITION if vert else Charte.REPOS, .2), Color.TRANSPARENT, Charte.RAYON_PANNEAU, 12))
 	var rangee := C.h(18)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -428,14 +432,15 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	C.fill(mots)
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rangee.add_child(mots)
-	mots.add_child(_anton("GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
+	mots.add_child(_anton("MA LISTE · %d" % Array(liste.get("playerIds", [])).size() if annoncee else "GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
 	var pastilles := HFlowContainer.new()
 	pastilles.add_theme_constant_override("h_separation", C.px(10))
 	pastilles.add_theme_constant_override("v_separation", C.px(6))
 	mots.add_child(pastilles)
 	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.
 	var par_nation: Array = (donnees.convoques as Array).filter(func(g: Dictionary): return str(g.etat) != "revenu")
-	if par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
+	if annoncee: pastilles.add_child(_pastille("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 18))
+	elif par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
 	for g: Dictionary in par_nation:
 		var puce := C.h(C.px(6))
 		puce.name = "InternationalGroupeNation_" + str(g.nation).validate_node_name()
@@ -445,7 +450,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 		pastilles.add_child(puce)
 	var today: String = donnees.today
 	var proche: Dictionary = Availability.prochaine_fenetre(donnees.dispo, today)
-	if not proche.is_empty(): pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
+	if not proche.is_empty() and not annoncee: pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
 	if not vert:
 		var visages := C.h(6)
 		mots.add_child(_optionnel(visages, 6.0))
@@ -453,7 +458,20 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 			var p: Dictionary = joueurs[i]
 			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
 	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige).
-	var bouton := _plat(cadre, func(): Availability.open(app), "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
+	var bouton: Button
+	if annoncee:
+		# Même geste que la carte « Groupe » de la feuille de match : rond ivoire aux deux flèches.
+		var rond_geste := PanelContainer.new()
+		rond_geste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var disque := C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 10)
+		disque.shadow_size = 0
+		rond_geste.add_theme_stylebox_override("panel", disque)
+		rond_geste.custom_minimum_size = Vector2(C.px(60), C.px(60))
+		rond_geste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rond_geste.add_child(C.icon("echange", 36, Charte.PANNEAU))
+		rangee.add_child(rond_geste)
+		bouton = _plat(cadre, func(): Echange.ouvrir(app), "NationalAnnounceGroup", "Ma liste, %d joueurs" % Array(liste.get("playerIds", [])).size())
+	else: bouton = _plat(cadre, func(): Availability.open(app), "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
 	# Le détail des convoqués vit dans la liste de droite (« Mes convoqués », groupée par sélection, format B).
 	return cadre
