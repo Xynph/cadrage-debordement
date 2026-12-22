@@ -192,5 +192,6 @@ assert.equal(avantAvecRepere.plein, AVANT_AVEC_REPERE);
 const neufAvecRepere = rejouer(false);
 assert.equal(neufAvecRepere.sans, avantAvecRepere.sans);
 // Défis du conseil (19/12/2026) : seule clé ajoutée S.defisConseil, comme ci-dessus. Empreinte précédente : f8a15657….
-assert.equal(neufAvecRepere.plein, '702e7360378e112a7828f980cebb68be72424d2348a856e9858585ab80abfe4f');
+// Consignes gardées et brassard (22/12/2026) : seule clé ajoutée S.consignesCapitaine, comme ci-dessus. Empreinte précédente : 702e7360….
+assert.equal(neufAvecRepere.plein, '82f7864184992db6b694346e344ba66723c1e457bf8dd178dcc3f6ae5f13e90e');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');
