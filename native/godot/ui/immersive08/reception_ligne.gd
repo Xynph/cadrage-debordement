@@ -68,14 +68,12 @@ static func habiller(row: Button, app: Control, choisie: bool, largeur: float, h
 ## Service en gris, sans cadre, fond ni couleur de famille, calé à droite ; rend sa largeur (0 s'il n'est pas écrit).
 static func etiquette(row: Control, service: String, droite: float, y: float, haut: float, attenuee: bool) -> float:
 	if not SERVICE_SUR_LA_LIGNE: return -12.0
-	var couleur := Messages.couleur(service)
 	var corps := C.font_px(T_ETIQUETTE)
 	var largeur := largeur_texte(service, corps, 600)
 	var cadre := D.rect(row, Rect2(droite - largeur, y, largeur, haut), Color(C.PANEL, 0))
 	C.Charte.sans_ombre(cadre.get_theme_stylebox("panel") as StyleBoxFlat)
 	cadre.name = "InboxRowTag"
 	cadre.set_meta("service", service)
-	cadre.set_meta("couleur", couleur)
 	texte(cadre, Rect2(0, 0, largeur, haut), service, corps, C.Charte.IVOIRE_3 if attenuee else C.MUTED, 600, "InboxRowTagLabel", HORIZONTAL_ALIGNMENT_RIGHT)
 	return largeur
 

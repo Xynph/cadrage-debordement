@@ -158,10 +158,13 @@ func filtre_a_faire() -> void:
 	if tous != null: tous.pressed.emit()
 	await settle()
 
-## 2) Étiquette du courrier : mot et couleur de sa famille.
+## 2) Service du courrier sur sa ligne (Léo, 22/12/2026, « beaucoup moins de catégories », variante B) : le mot du service,
+## en gris de la charte (ivoire 2 ou 3), jamais dans la couleur de sa famille ; non lu : point clair à gauche de l'objet.
 func couleurs() -> void:
+	var charte = load("res://ui/charte.gd")
 	var vues := 0
 	var justes := 0
+	var familles_colorees := 0
 	for row: Button in lignes():
 		var id := str(row.get_meta("message_id"))
 		var message := {}
@@ -170,14 +173,19 @@ func couleurs() -> void:
 		if message.is_empty(): continue
 		vues += 1
 		var teinte: Color = Messages.couleur(reception()._service(message))
-		var etiquette := row.find_child("InboxRowTag", true, false) as Panel
+		if not teinte.is_equal_approx(charte.IVOIRE_2) and not teinte.is_equal_approx(charte.IVOIRE_3): familles_colorees += 1
 		var mot := row.find_child("InboxRowTagLabel", true, false) as Label
-		var couleur_ok: bool = etiquette != null and (etiquette.get_meta("couleur") as Color).is_equal_approx(teinte)
+		var affichee: Color = mot.get_theme_color("font_color") if mot != null else Color.BLACK
+		var gris_ok: bool = mot != null and (affichee.is_equal_approx(charte.IVOIRE_2) or affichee.is_equal_approx(charte.IVOIRE_3))
 		var mot_ok: bool = mot != null and mot.text == reception()._service(message)
-		if couleur_ok and mot_ok: justes += 1
-		elif justes == vues - 1: printerr("étiquette : ", id, " ", mot.text if mot != null else "absente", " attendu ", reception()._service(message))
+		var point := row.find_child("UnreadDot", true, false) as Control
+		var objet := row.find_child("InboxRowSubject", true, false) as Control
+		var point_ok: bool = point == null or (objet != null and point.get_global_rect().end.x <= objet.get_global_rect().position.x)
+		if gris_ok and mot_ok and point_ok: justes += 1
+		elif justes == vues - 1: printerr("service : ", id, " ", mot.text if mot != null else "absent", " attendu ", reception()._service(message), " couleur ", affichee, " point à gauche ", point_ok)
 	check(vues >= 4, "Plusieurs lignes contrôlées (%d)" % vues)
-	check(justes == vues, "Étiquette : mot et couleur de la famille (%d/%d)" % [justes, vues])
+	check(familles_colorees > 0, "Le contrôle porte sur des services dont la famille a une couleur (%d)" % familles_colorees)
+	check(justes == vues, "Service : le mot, en gris, sans couleur de famille ; point non lu à gauche de l'objet (%d/%d)" % [justes, vues])
 
 ## Capture facultative (CD_RECEPTION_CAPTURE = dossier, avec CD_RECEPTION_GRAPHICS=1) : liste repliée puis dépliée.
 func capture() -> void:
