@@ -48,6 +48,7 @@
       ],
       "suites": [
         "tests/club-mail-tour-lundi-plein.cjs",
+        "tests/courrier-sans-limite.cjs",
         "tests/courrier-changement-club.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",

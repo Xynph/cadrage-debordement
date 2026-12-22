@@ -1223,9 +1223,9 @@ const MAX_CARTES_DEPART = 60;
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
     // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
     let received = recit && !plafondAncien() ? 1 : 0;
-    const players = new Set();
+    const players = new Set(), plafond = plafondJour(s);
     for (const c of candidates) {
-      if (received >= (C.maxParJour ?? 3)) break;
+      if (received >= plafond) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
@@ -2025,6 +2025,12 @@ const MAX_CARTES_DEPART = 60;
   // Plafond du jour (cadence.maxParJour) : le récit de défaite compte parmi les mails du jour, comme les lettres du conseil
   // (defis-conseil.cjs) ; ligne de journal sans marque « plafondRecit » : il passait en plus des autres (jusqu'à 4 le même jour).
   const plafondAncien = () => globalThis.nativeAncienPlafondRecit === true;
+  // Décision de Léo (22/12/2026) : « on peut retirer la limite ». Une carrière créée depuis porte S.courrierSansLimite (posé à la
+  // création seulement, worker.cjs ; marque « courrierSansLimite » sur la ligne new_career du journal) : plus aucun plafond de mails
+  // par jour, ni pour la tournée, ni pour le récit de défaite, ni pour les lettres du conseil (defis-conseil.cjs). Les plafonds par
+  // semaine et par catégorie, les intervalles et « un joueur n'écrit qu'une fois par jour » restent. Carrière sans ce marqueur
+  // (commencée avant) : cadence.maxParJour, comme avant.
+  const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
   const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
   function genreDefaite(F, r, blesse) {
     const ecart = r.them - r.us;
@@ -2051,7 +2057,7 @@ const MAX_CARTES_DEPART = 60;
     if (!genre) return false;
     if (t.intervalle && st.memo.lastType?.defaite_recit && d < shift(st.memo.lastType.defaite_recit, t.intervalle)) return false;
     // Boîte déjà pleine ce jour : le récit attend la réception du lendemain (fenêtre de trois jours après le match).
-    if (!crise && !plafondAncien() && mailsDuJour(st, d) >= (C.maxParJour ?? 3)) return false;
+    if (!crise && !plafondAncien() && mailsDuJour(st, d) >= plafondJour(s)) return false;
     const adversaire = F.name(r.opp), score = r.us + '-' + r.them, cap = captain(F);
     const jeune = genre === 'suspense' ? joues.filter(x => (Number(x.p.age) || 99) <= 22 && x.minutes >= 40).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null : null;
     // Qui parle : le jeune resté jusqu'au bout, le service médical pour une blessure, sinon le capitaine (jamais un blessé qui parle d'un autre).
@@ -2225,6 +2231,7 @@ const MAX_CARTES_DEPART = 60;
   }
 
   function validate(s) {
+    check(!s || s.courrierSansLimite === undefined || (obj(s.courrierSansLimite) && s.courrierSansLimite.version === 1 && Object.keys(s.courrierSansLimite).length === 1), 'marqueur du courrier sans limite invalide');
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
     check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && obj(st.memo), 'boîte invalide');
@@ -2342,7 +2349,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, deposerDeparts, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, deposerDeparts, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

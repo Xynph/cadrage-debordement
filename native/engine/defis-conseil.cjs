@@ -85,14 +85,15 @@ function factory(){
  }
  const stats=(st,saison)=>st.saisons[saison]||(st.saisons[saison]={proposes:0,tenus:0,manques:0});
  // Courrier du président : mis en attente, puis déposé après la réception du jour (worker.cjs : relevé après le courrier) tant
- // que la boîte n'a pas son plafond du jour (cadence.maxParJour, comme les autres lettres) ; sinon le lendemain.
+ // que la boîte n'a pas son plafond du jour (cadence.maxParJour, comme les autres lettres) ; sinon le lendemain. Carrière qui porte
+ // S.courrierSansLimite (22/12/2026) : aucun plafond, la lettre part le jour même.
  // Sans boîte du club tenue jour par jour (cadence hebdomadaire) : aucune lettre, l'attente est vidée.
  const courrier=(st,type,cle,vars)=>{st.attente=(st.attente||[]).concat([{type,cle,vars}]).slice(-MAX_ATTENTE);};
  function poster(s,st){
   if(!Array.isArray(st.attente)||!st.attente.length)return 0;
   const boite=s.clubMail;let d=null;try{d=CDWorldCareer.calendarToday(s);}catch(e){d=null;}
   if(!obj(boite)||!boite.last||typeof d!=='string'){delete st.attente;return 1;}
-  const max=typeof nativeClubMailData!=='undefined'?nativeClubMailData.cadence?.maxParJour??3:3;
+  const max=obj(s.courrierSansLimite)?Infinity:typeof nativeClubMailData!=='undefined'?nativeClubMailData.cadence?.maxParJour??3:3;
   let n=boite.mails.filter(m=>m.date===d).length,k=0;
   while(st.attente.length&&n<max){const c=st.attente.shift();let ok=false;try{ok=nativeSystems.domain('clubMail').deposer(s,c.type,c.cle,c.vars);}catch(e){ok=false;}if(ok)n++;k++;}
   if(!st.attente.length)delete st.attente;
