@@ -114,6 +114,24 @@ test('Débuts d’un jeune : journal des premiers moments, courrier, journal d�
     assert.deepEqual(json('S.memoireJoueurs.suivi'), { [ancienClub]: 1, [nouveauClub]: 0 }, 'suivi par club');
     run(`S.club=${ancienClub};''`);
 
+    // Plusieurs débuts le même jour : jamais deux courriers à la suite avec la même formulation (22/12/2026, marque
+    // formulationDepots). Ligne de journal d'avant : formulation tirée sans regarder la précédente.
+    const avantDebuts = run('JSON.stringify({debuts:S.memoireJoueurs.debuts,clubMail:S.clubMail})');
+    const formulations = ancien => {
+      run(`(()=>{const x=${avantDebuts};S.memoireJoueurs.debuts=${JSON.stringify(ids.slice(0, 6))}.map(id=>[id,1,S.season,15,null,20,10,1,60,S.club]);S.clubMail=x.clubMail;})();${ancien ? 'globalThis.nativeAncienFormulationDepots=true;' : ''}''`);
+      const n = nombre();
+      observer();
+      run('delete globalThis.nativeAncienFormulationDepots;\'\'');
+      const l = json('S.clubMail.mails.filter(m=>m.type==="debut_jeune").map(m=>m.f)');
+      assert.equal(l.length - n, 6, 'un courrier par début');
+      return l.slice(n);
+    };
+    const repetitions = l => l.filter((x, i) => i && x === l[i - 1]).length;
+    const avantRegle = formulations(true), apresRegle = formulations(false);
+    assert.ok(repetitions(avantRegle) > 0, 'ligne d’avant : textes répétés à la suite ' + avantRegle.join(','));
+    assert.equal(repetitions(apresRegle), 0, 'jamais le même texte deux fois de suite : ' + apresRegle.join(','));
+    run(`(()=>{const x=${avantDebuts};S.memoireJoueurs.debuts=x.debuts;S.clubMail=x.clubMail;})();''`);
+
     // Carrière d'avant : aucun journal, projection vide, rien ne casse.
     run('delete S.memoireJoueurs.debuts;\'\'');
     assert.deepEqual(debuts(), []);
