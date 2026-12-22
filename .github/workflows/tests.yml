@@ -147,11 +147,18 @@ jobs:
     # mais runner ~1,3 fois plus lent que les poids et suites grossies (jusqu'à 1,9 fois leur poids) = ~52 min. Un lot lent ne doit
     # plus faire un faux rouge ; la limite propre de chaque suite (ci/run-shard-suites.sh) reste la vraie protection contre un blocage.
     timeout-minutes: 90
+    env:
+      # Couverture allégée en mode rapide : seuls les 8 premiers lots reçoivent des suites (LOTS_ALLEGES, ci/ci-jobs.cjs ;
+      # tests/ci-lots-alleges.cjs exige que les suivants soient vides). Les autres sautent toutes leurs étapes : ils libèrent
+      # leur machine tout de suite et gardent leur nom.
+      LOT_UTILE: ${{ needs.classification.outputs.coverage == 'full' || needs.classification.outputs.rapide != 'true' || matrix.shard <= 8 }}
     steps:
       - uses: actions/checkout@v5
+        if: ${{ env.LOT_UTILE == 'true' }}
         with:
           persist-credentials: false
       - uses: actions/setup-node@v5
+        if: ${{ env.LOT_UTILE == 'true' }}
         with:
           node-version: '22'
       # Mobilité du manager : la fenêtre de fin de saison Monde ne s'ouvre qu'après ~850 s de saison jouée. La
@@ -159,6 +166,7 @@ jobs:
       # shards qui hébergent tests/native-manager-career-reverse-*.cjs (liste ci/mobilite-suites.txt).
       - name: Planifier le shard
         id: plan
+        if: ${{ env.LOT_UTILE == 'true' }}
         shell: bash
         env:
           SHARD: ${{ matrix.shard }}
@@ -219,6 +227,7 @@ jobs:
           path: ${{ runner.temp }}/retour-club
           key: ${{ steps.retour-club.outputs.cache-primary-key }}
       - name: Tests du jeu et bilan des erreurs
+        if: ${{ env.LOT_UTILE == 'true' }}
         shell: bash
         env:
           SHARD: ${{ matrix.shard }}
