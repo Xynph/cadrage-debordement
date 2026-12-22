@@ -132,6 +132,16 @@ test('Carrière marquée : un vrai match compte, trois courriers, prolongation f
       assert.equal(recu(types[i])?.player, id, types[i]);
     }
     m = jeu.regler(jeu.call('snapshot'));
+    // « Discuter » : trois tours, aucun point de satisfaction regagné par des mots.
+    const avantMots = lire(`${P}.satisfaction.score`);
+    let tours = 0;
+    for (; tours < 3; tours++) {
+      const rel = m.clubLife.relationships, ph = rel.players.find(x => x.id === id)?.discussion?.phrases?.[0];
+      if (!ph) break;
+      m = jeu.regler(jeu.call('relationship_conversation', { context: rel.context, playerId: id, choice: ph.choice, phrase: ph.id }));
+    }
+    assert.ok(tours > 0, 'une discussion tenue');
+    assert.ok(lire(`${P}.satisfaction.score`) <= avantMots, 'les mots ne remontent pas un joueur qui a écrit');
     const joueur = m.squad.find(p => p.id === id), mail = m.clubLife.clubMail.mails.find(x => x.type === 'role_depart');
     assert.equal(joueur.tempsJeu.depart, 'demande');
     assert.equal(joueur.renewal.available, false); assert.match(joueur.renewal.reason, /veut partir/);

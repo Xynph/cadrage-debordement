@@ -34,6 +34,8 @@
 //    inchangé ; « content » : compte à zéro ; absent (blessé, suspendu, en sélection) ou promesse d'entretien en cours : rien.
 //  - 2 matchs : 1er courrier ; 5 : dernier avertissement ; 8 et satisfaction ≤ 55 : demande de départ (club-mail.cjs). Une
 //    étape n'est franchie que si le courrier de la précédente est arrivé.
+//  - Dès le 1er courrier et tant que le suivi est ouvert : « Discuter » et l'entretien ne remontent plus sa satisfaction (réaction
+//    neutre au mieux, sauf la phrase qui promet du temps de jeu).
 //  - Demande de départ : plus de prolongation (preContratRefusProlongation, nego-donnant.cjs) ; retirée après deux matchs
 //    « content » de suite ou une promesse d'entretien tenue.
 //  - État : p.rolePromis = {club, fin, n, ok, palier 0-3, ep:'saison:semaine', ecrit?: dernier palier dont le courrier est arrivé, sursis?, depart?:'demande'|'accepte'|'refuse',
@@ -284,6 +286,9 @@ function factory(){
   else throw Error('Réponse inconnue.');
   return true;
  }
+ // Il a écrit pour son rôle promis : les mots ne le rassurent plus (discussion-joueur.cjs, conversations.cjs) ; seuls le temps de
+ // jeu, une promesse tenue ou la réponse à son courrier changent quelque chose.
+ const aEcrit=id=>{const s=typeof S==='undefined'?null:S,p=actif(s)?clubDe(s)?.players?.find(x=>x.id===id):null;return !!(p&&dossier(p,s)?.palier>0);};
  const refusDepart=id=>{const s=typeof S==='undefined'?null:S,p=actif(s)?clubDe(s)?.players?.find(x=>x.id===id):null;return p&&dossier(p,s)?.depart?'Il veut partir : il ne prolongera pas.':'';};
  // Vue de l'écran (squad[].tempsJeu) : rôle, seuil, matchs, mesure et humeur.
  function tempsJeu(p,s=typeof S==='undefined'?null:S){
@@ -324,6 +329,7 @@ function factory(){
   globalThis.rolePromisRefus=(p,action)=>refusReponse(p,action);
   globalThis.rolePromisRepondre=(p,action)=>repondre(p,action);
   globalThis.rolePromisDepart=id=>refusDepart(id);
+  globalThis.rolePromisEcrit=id=>aEcrit(id);
   if(installe)return true;installe=true;
   if(typeof askingWage==='function'){
    const ask=askingWage;

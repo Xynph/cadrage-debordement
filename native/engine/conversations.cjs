@@ -181,6 +181,8 @@ function factory(donnees){
   if(rompues(p,s)>0&&(nature==='promesse'||nature==='soutien'))r-=2;
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
   r+=[-1,0,0,1][hache(cle+':imprevu')%4];
+  // Rôle promis non tenu, il a écrit (role-contrat.cjs) : neutre au mieux, sauf si on lui promet du temps de jeu.
+  if(nature!=='promesse'&&typeof rolePromisEcrit==='function'&&rolePromisEcrit(p?.id))r=Math.min(0,r);
   return borne(r,-BORNE,BORNE);
  }
  const degreDe=r=>r>=3?'tres_bien':r>=1?'bien':r===0?'neutre':r>=-2?'mal':'tres_mal';
