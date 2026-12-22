@@ -240,7 +240,58 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return { id, kind, title, body, date, action: 'international', nation };
  }
 
- function openCamps(state, editions, date, players, managedNation, clubPlayerIds, mail, notifyActive = false) {
+ // Annonce de la liste (22/12/2026) : jours entre l'annonce du sélectionneur et le premier jour du rassemblement.
+ const ANNONCE_JOURS = 10;
+
+ // Joueurs que `nation` peut appeler pour `camp` au jour `date`, dans l'ordre du staff (mêmes règles que openCamps).
+ function callable(state, camp, date, squad, represented, excludedIds = []) {
+  return callups.availableCallups({
+   players: squad, nation: camp.nation, date,
+   unavailableIds: [...excludedIds, ...state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds)],
+   isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),
+  });
+ }
+
+ // Premier jour du rassemblement : la liste annoncée, chaque forfait (blessé, suspendu, parti, pris ailleurs) remplacé par le
+ // premier choix du staff à la même famille de postes, sinon le premier choix tout court.
+ function confirmList(state, camp, date, squad, represented, annonce) {
+  const available = callable(state, camp, date, squad, represented);
+  const free = new Set(available.map(player => player.id)), byId = new Map(squad.map(player => [player.id, player]));
+  const taken = new Set(annonce.playerIds.filter(id => free.has(id)));
+  const forfaits = [];
+  const playerIds = annonce.playerIds.map(id => {
+   if (free.has(id)) return id;
+   const rest = available.filter(player => !taken.has(player.id));
+   const next = rest.find(player => player.fam === byId.get(id)?.fam) ?? rest[0];
+   check(next, 'Groupe international incomplet.');
+   taken.add(next.id);
+   forfaits.push([byId.get(id)?.name ?? null, next.name]);
+   return next.id;
+  });
+  return { playerIds, forfaits };
+ }
+
+ // Liste en cours d'annonce : celle déjà tenue tant que son rassemblement n'a pas commencé, sinon la proposition du staff
+ // pour le prochain rassemblement de `nation` s'il commence dans ANNONCE_JOURS jours au plus. null sinon (rassemblement en
+ // cours compris : la suivante attend sa fin).
+ function announceList(state, editions, date, players, nation, annonce) {
+  if (!nation) return null;
+  const future = windows(editions).filter(camp => camp.nation === nation && camp.from > date);
+  if (annonce && annonce.nation === nation) {
+   const camp = future.find(row => campKey(row) === campKey(annonce));
+   if (camp) return { ...camp, playerIds: annonce.playerIds };
+  }
+  const camp = future[0];
+  if (!camp || shift(camp.from, -ANNONCE_JOURS) > date || state.callups.some(row => row.nation === nation && isActive(row, date))) return null;
+  const represented = representedNations(state);
+  return { ...camp, playerIds: callups.selectCallups({
+   players: [...players, ...pool(nation, players)], nation, date, size: campSize(camp.competitionId),
+   unavailableIds: state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds),
+   isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),
+  }) };
+ }
+
+ function openCamps(state, editions, date, players, managedNation, clubPlayerIds, mail, notifyActive = false, annonce = null) {
   const active = windows(editions).filter(camp => isActive(camp, date));
   const priority = camp => camp.nation === lions ? -1 : Number(camp.nation !== managedNation);
   active.sort((a, b) => compare(a.from, b.from) || priority(a) - priority(b) || compare(campKey(a), campKey(b)));
@@ -249,7 +300,9 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    if (state.callups.some(row => campKey(row) === campKey(camp))) continue;
    represented ??= representedNations(state);
    const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
-   const playerIds = callups.selectCallups({
+   const confirmed = annonce && camp.nation === managedNation && campKey(annonce) === campKey(camp)
+    ? confirmList(state, camp, date, [...players, ...pool(camp.nation, players)], represented, annonce) : null;
+   const playerIds = confirmed ? confirmed.playerIds : callups.selectCallups({
     players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date,
     size: campSize(camp.competitionId), unavailableIds,
     isEligible: (player, nation) => knownEligibility(player.id, nation, player) && mayRepresent(represented, player.id, nation),
@@ -258,10 +311,10 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    if (date !== camp.from && !notifyActive) continue;
    const key = campKey(camp);
    const nation = nations.get(camp.nation);
-   if (camp.nation === managedNation) mail.push(message(
+   if (camp.nation === managedNation) mail.push({ ...message(
     'camp/' + key, 'international_callup', 'Ton rassemblement international',
     'La sélection de ' + nation + ' est prête pour la fenêtre.', date, camp.nation
-   ));
+   ), ...(confirmed?.forfaits.length ? { forfaits: confirmed.forfaits } : {}) });
    const released = playerIds.filter(id => clubPlayerIds.has(id)).length;
    if (released) mail.push(message(
     'club-release/' + key, 'international_release', 'Convocations de ton club',
@@ -490,7 +543,8 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return true;
  }
 
- function advance(state, { from, to, players = [], managedNation = null, clubPlayerIds = [], notifyActive = false }) {
+ // `annonce` : liste déjà annoncée (ou null) ; absente (undefined) = carrière sans annonce, rien n'est calculé ni rendu.
+ function advance(state, { from, to, players = [], managedNation = null, clubPlayerIds = [], notifyActive = false, annonce }) {
   check(validDate(from) && validDate(to) && from === state.date && from <= to &&
    (managedNation === null || nations.has(managedNation)), 'Avance internationale invalide.');
   const next = copy(upgrade(state));
@@ -512,7 +566,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
     currentYear = year;
    }
    const indices = editionsByYear.get(year) ?? [];
-   openCamps(next, indices.map(index => editions[index]), date, players, managedNation, club, mail, notifyActive && date === from);
+   openCamps(next, indices.map(index => editions[index]), date, players, managedNation, club, mail, notifyActive && date === from, annonce ?? null);
    if (date === to) break;
    for (const i of indices) {
     const edition = editions[i];
@@ -534,7 +588,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   next.date = to;
   archiveHistory(next, to);
   mail.sort((a, b) => compare(a.date, b.date));
-  return { state: next, mail };
+  return { state: next, mail, ...(annonce === undefined ? {} : { annonce: announceList(next, editions, to, players, managedNation, annonce) }) };
  }
 
  function play(state, { date, fixtureId, managedNation, players = [], lineup = [], reserves = [], imposed = null }) {
@@ -590,35 +644,34 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
 
  // Groupe du sélectionneur (22/12/2026) : rassemblement en cours de `nation`, convoqués déjà alignés pendant ce
  // rassemblement (ils restent) et joueurs que le staff pourrait appeler à la place d'un autre, dans son ordre de choix.
- // Mêmes règles que la convocation automatique (openCamps). Lecture seule ; null hors rassemblement.
- function group(state, { nation, players = [], excludedIds = [] }) {
-  const camp = state.callups.find(row => row.nation === nation && isActive(row, state.date));
+ // Mêmes règles que la convocation automatique (openCamps). Lecture seule ; null hors rassemblement, sauf liste annoncée
+ // (`annonce`), retouchée de la même façon avant le premier jour.
+ function group(state, { nation, players = [], excludedIds = [], annonce = null }) {
+  const camp = state.callups.find(row => row.nation === nation && isActive(row, state.date)) ?? annonce;
   if (!camp) return null;
   const played = new Set(state.appearances.filter(row => row.nation === nation && isActive(camp, row.date)).flatMap(row => row.playedIds));
-  const represented = representedNations(state), squad = [...players, ...pool(nation, players)];
-  const candidates = callups.availableCallups({
-   players: squad, nation, date: state.date,
-   unavailableIds: [...excludedIds, ...state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds)],
-   isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),
-  });
+  const squad = [...players, ...pool(nation, players)];
+  const candidates = callable(state, camp, state.date, squad, representedNations(state), [...excludedIds, ...camp.playerIds]);
   return { camp, played: camp.playerIds.filter(id => played.has(id)), candidates, byId: new Map(squad.map(player => [player.id, player])) };
  }
 
- // Un convoqué sort, un joueur appelable prend sa place : le groupe garde sa taille.
- function swapCallup(state, { nation, players = [], excludedIds = [], outId, inId }) {
-  const current = group(state, { nation, players, excludedIds });
+ // Un convoqué sort, un joueur appelable prend sa place : le groupe garde sa taille. Rend {state, annonce} : l'un ou
+ // l'autre change (rassemblement en cours, ou liste annoncée).
+ function swapCallup(state, { nation, players = [], excludedIds = [], annonce = null, outId, inId }) {
+  const current = group(state, { nation, players, excludedIds, annonce });
   check(current, 'Aucun rassemblement en cours.');
   check(current.camp.playerIds.includes(outId), 'Ce joueur n’est pas dans le groupe.');
   check(!current.played.includes(outId), 'Ce joueur a déjà joué pendant ce rassemblement.');
   check(current.candidates.some(player => player.id === inId), 'Ce joueur ne peut pas être appelé.');
   const camp = { ...current.camp, playerIds: current.camp.playerIds.map(id => id === outId ? inId : id) };
-  return { ...state, callups: state.callups.map(row => row === current.camp ? camp : row) };
+  if (current.camp === annonce) return { state, annonce: camp };
+  return { state: { ...state, callups: state.callups.map(row => row === current.camp ? camp : row) }, annonce };
  }
 
  // Pressentis (30/11/2026) : pour la prochaine fenêtre (premières périodes qui commencent dans les 14 jours
  // suivant la plus proche), rang de chaque joueur du club dans la liste que le moteur choisirait aujourd'hui
  // (même tri que les convocations réelles : feuille de match puis forme, mêmes règles d'éligibilité).
- function prospects(state, editions, date, players, clubPlayerIds) {
+ function prospects(state, editions, date, players, clubPlayerIds, annonce = null) {
   const club = new Set(clubPlayerIds);
   const future = windows(editions).filter(camp => camp.from > date && !state.callups.some(row => campKey(row) === campKey(camp)));
   if (!club.size || !future.length) return [];
@@ -627,7 +680,8 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   const rows = [];
   for (const camp of future.filter(row => row.from <= limitDate)) {
    const unavailableIds = state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds);
-   const ids = callups.selectCallups({
+   // Sélection dirigée, liste annoncée : c'est elle, plus une estimation.
+   const ids = annonce && campKey(annonce) === campKey(camp) ? annonce.playerIds : callups.selectCallups({
     players: [...players, ...pool(camp.nation, players)], nation: camp.nation, date, size: 33, unavailableIds,
     isEligible: (player, nation) => knownEligibility(player.id, nation, player) && mayRepresent(represented, player.id, nation),
    });
@@ -709,7 +763,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
  // `today` (avant-saison : jour du jeu antérieur à la date de la carrière) : rien de daté de ce jour ou plus tard
  // n'est montré comme joué ou arrivé. Lecture seule : seule la copie est filtrée (résultats copiés avant d'en retirer),
  // aucun tirage en plus.
- function project(state, { date = state.date, today = null, players = [], managedNation = null, clubPlayerIds = [] } = {}) {
+ function project(state, { date = state.date, today = null, players = [], managedNation = null, clubPlayerIds = [], annonce = null } = {}) {
   const upgraded = upgrade(state);
   const early = !!today && today < date;
   const shown = early ? today : date;
@@ -756,7 +810,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return {
    date, competitions: competitionViews, archivedEditions, fixtures: fixtureList, callups: arrived,
    releaseWindows: windows(editions), rankingPoints: rankingPoints(snapshot, [...new Set([...startPoints.keys(), ...nations.keys()])].filter(id => id !== lions)),
-   prospects: prospects(snapshot, editions, date, players, clubPlayerIds),
+   prospects: prospects(snapshot, editions, date, players, clubPlayerIds, annonce),
    pendingLists: pendingLists(snapshot, editions, shown, clubPlayerIds, players),
    appearances: snapshot.appearances, currentFixture, nextFixture, squad: squad.map(player => ({
     id: player.id, name: player.name, pos: player.pos, fam: player.fam, age: player.age,
@@ -768,7 +822,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
 
  // Feuille probable d'une nation (fiche d'une sélection). LECTURE SEULE : mêmes choix que les convocations (openCamps)
  // et que la feuille de match (nationalSheet), sur des copies de surface ; rien n'est écrit, aucun tirage.
- function probableSheet(state, { nation, date = state.date, players = [], preferredLineup = [], preferredReserves = [] }) {
+ function probableSheet(state, { nation, date = state.date, players = [], preferredLineup = [], preferredReserves = [], annonce = null }) {
   check(validDate(date) && nations.has(nation), 'Sélection inconnue.');
   const current = upgrade(state);
   const editions = restore(current, calendar(current, yearOf(date), Math.min(lastYear, yearOf(date) + 1)));
@@ -783,7 +837,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
    const period = windows(editions).find(row => row.nation === nation && row.competitionId === fixture.competitionId &&
     isActive(row, fixture.date)) ?? { competitionId: fixture.competitionId, nation, from: fixture.date, through: fixture.date };
    const represented = representedNations(current);
-   const playerIds = callups.selectCallups({
+   const playerIds = annonce && campKey(annonce) === campKey(period) ? annonce.playerIds : callups.selectCallups({
     players: [...players, ...pool(nation)], nation, date, size: campSize(period.competitionId),
     unavailableIds: current.callups.filter(row => overlap(row, period)).flatMap(row => row.playerIds),
     isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),

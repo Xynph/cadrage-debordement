@@ -235,7 +235,18 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture
-		parent.add_child(G.wrap("Prochain match · %s · %s" % [P.fixture_date(next), _fixture_name(next, names)]))
+		var rangee := G.h(12)
+		parent.add_child(rangee)
+		var texte := G.wrap("Prochain match · %s · %s" % [P.fixture_date(next), _fixture_name(next, names)])
+		G.fill(texte)
+		rangee.add_child(texte)
+		# Liste annoncée avant le rassemblement (22/12/2026) : le groupe se retouche d'ici.
+		var Echange: Script = load("res://ui/selections_echange.gd")
+		var annonce: Dictionary = Echange.annonce(international)
+		if not annonce.is_empty():
+			var groupe: Button = Visuel._pilule("Groupe · %d" % Array(annonce.playerIds).size(), load("res://ui/charte.gd").IVOIRE, func(): Echange.ouvrir(app), "NationalAnnounceGroup", "people", 20)
+			groupe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			rangee.add_child(groupe)
 
 static func build(app: Control) -> Control:
 	# Arrivée depuis un courrier (nation demandée) : on affiche toujours les onglets, jamais une fiche nation restée ouverte ;
