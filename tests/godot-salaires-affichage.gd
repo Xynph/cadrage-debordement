@@ -125,7 +125,7 @@ func finances() -> void:
 			verifier(debit_semaine(masse.contributions_weekly) in affiches and "Cotisations /sem." in affiches, "Synthèse : montant et unité de la sous-ligne cotisations")
 			verifier(absf(float(finance.get("weeklyWages", 0)) - float(masse.paid_weekly) - float(masse.contributions_weekly)) <= 1.0, "Synthèse : Masse totale = Salaires joueurs + Cotisations")
 		else:
-			valeur_et_unite(nom("FinancePlayersPayroll"), masse.players_weekly, "Budget · masse des joueurs")
+			valeur_et_unite(nom("FinancePlayersPayroll"), masse.paid_weekly, "Budget · masse des joueurs")
 			var budget: Variant = finance.get("budget")
 			verifier(budget is Dictionary, "Budget de saison présent dans la carrière de contrôle")
 			if budget is Dictionary:
@@ -139,7 +139,7 @@ func finances() -> void:
 			var debit := "−" + G.euros(finance.get("weeklyWages", 0))
 			verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
 	await ouvrir_finances("transfers")
-	valeur_et_unite(nom("FinanceTransferPayroll"), masse.players_weekly, "Finances · Transferts")
+	valeur_et_unite(nom("FinanceTransferPayroll"), masse.paid_weekly, "Finances · Transferts")
 	await ouvrir_finances("wages")
 	var titre := nom("FinanceSort_salary") as Button
 	var titre_salaire := titre.text.to_lower() if titre != null else ""

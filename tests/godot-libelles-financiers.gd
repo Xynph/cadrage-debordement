@@ -187,8 +187,9 @@ func periodes(club: String) -> void:
 				var cle := ecran_nom + " › Salaires joueurs"
 				if not lus.has(cle): lus[cle] = {}
 				lus[cle][periode] = lu.salaires_joueurs[0]
+		app.management_ui["immersive08_strategy_tab"] = 0
 		await ouvrir_route("Stratégie").call()
-		await settle()
+		for attente in 3: await settle()
 		var tuile: Node = app.body.find_child("DirectionLien_Salaires", true, false)
 		if tuile != null:
 			for t: Array in textes_places(tuile):

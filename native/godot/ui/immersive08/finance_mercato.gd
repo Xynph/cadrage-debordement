@@ -104,7 +104,7 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 	bandeau.add_child(masse)
 	D.place(masse, Rect2(x, 0, 240, zone.size.y))
 	_etiquette(masse, 12, 56, LF.libelle("salaires_joueurs"), 224)
-	_grand(masse, 12, 112, G.salary_amount(payroll.players_weekly), 42, Charte.CONFIANCE)
+	_grand(masse, 12, 112, G.salary_amount(payroll.paid_weekly), 42, Charte.CONFIANCE)
 	Brique._texte(masse, 12, 144, G.salary_period(true), 20, Charte.IVOIRE_2, 200)
 	var bouton := Brique._bouton(bandeau, Rect2(zone.size.x - 232, (zone.size.y - 68) * .5, 214, 68), "RECRUTEMENT", vers_recrutement, "ivoire", "search", "FinanceRecruitment")
 	bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -451,7 +451,7 @@ func _build_remaining(players: Array,from: int,generation: int) -> void:
 ## de l'écran la donne déjà.
 func _definitions_totaux(players: Array) -> Array:
 	var t := Listes.calculer(players)
-	var masse := G.salary_amount(t.masse) + " " + G.salary_period(true)
+	var masse := G.salary_amount(roundf(float(t.masse) / 100.0) * 100.0) + " " + G.salary_period(true)
 	return [
 		{"id": "Joueurs", "v": str(t.n), "cap": "joueurs", "c": Charte.IVOIRE, "act": func(): _tous_les_joueurs()},
 		{"id": "Lignes", "v": "%d · %d" % [t.avants, t.arrieres], "cap": "av. · arr.", "c": Charte.IVOIRE, "act": func(): _toggle_sort("Poste")},
