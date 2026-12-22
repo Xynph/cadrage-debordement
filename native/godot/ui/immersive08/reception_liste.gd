@@ -106,6 +106,11 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 	row.accessibility_name = "Sélections · %d courriers" % membres.size()
 	rows.add_child(row)
 	Ligne.habiller(row, app, false, width, height)
+	# Le chevron est le texte du bouton (comme les autres fils dépliables), dans la marge : ▸ replié, ▾ déplié.
+	row.text = "▾" if ouverte else "▸"
+	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_theme_font_size_override("font_size", C.font_px(Ligne.T_EXPEDITEUR))
+	for etat in ["normal", "hover", "pressed", "hover_pressed"]: row.get_theme_stylebox(etat).content_margin_left = C.px(6)
 	var non_lus := membres.filter(func(item: Dictionary): return Canvas._any_unread(state.marks, item)).size()
 	# Première rangée : drapeaux des nations, du courrier le plus récent au plus ancien, chacun une fois.
 	var codes: Array[String] = []
@@ -148,11 +153,11 @@ static func _selections_row(rows: Control, app: Control, state: Dictionary, entr
 		row.add_child(repere)
 		D.place(repere, Rect2(x, Ligne.MARGE_Y, fin - x, haut1))
 		Ligne.texte(repere, Rect2(0, 0, fin - x, haut1), legende, C.font_px(Ligne.T_ETIQUETTE), Messages.ROUGE_BANDE if urgent else C.GOLD, 700, "InboxSelectionsTodoMot", HORIZONTAL_ALIGNMENT_RIGHT)
-	# Deuxième rangée : ▸ replié, ▾ déplié ; nombre de non lus, point et heure du plus récent.
+	# Deuxième rangée : nombre de non lus, point et heure du plus récent.
 	var y2 := Ligne.MARGE_Y + haut1 + 4.0
 	var pris := Ligne.heure(row, str(membres[0].get("hour", "")), non_lus > 0, droite, y2, haut2)
 	if non_lus > 0: Ligne.texte(row, Rect2(droite - pris - 44, y2, 40, haut2), str(non_lus), C.font_px(Ligne.T_EXPEDITEUR), C.IVORY, 700, "InboxSelectionsUnread", HORIZONTAL_ALIGNMENT_RIGHT)
-	Ligne.texte(row, Rect2(Ligne.MARGE_X, y2, droite - pris - 60 - Ligne.MARGE_X, haut2), "%s  Sélections · %d" % ["▾" if ouverte else "▸", membres.size()], corps, C.IVORY if non_lus > 0 else C.Charte.IVOIRE_3, 700 if non_lus > 0 else 500, "InboxRowSubject")
+	Ligne.texte(row, Rect2(Ligne.MARGE_X, y2, droite - pris - 60 - Ligne.MARGE_X, haut2), "Sélections · %d" % membres.size(), corps, C.IVORY if non_lus > 0 else C.Charte.IVOIRE_3, 700 if non_lus > 0 else 500, "InboxRowSubject")
 
 ## Une ligne de la liste (reception_ligne.gd).
 static func _row(rows: Control, app: Control, state: Dictionary, message: Dictionary) -> void:
