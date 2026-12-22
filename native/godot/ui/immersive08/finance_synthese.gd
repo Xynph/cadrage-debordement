@@ -112,7 +112,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 	for i in rows.size():
 		var item: Array = rows[i]
 		var ratio := float(item[2]) * 100.0 / total if total > 0 and item[2] != null else 0.0
-		var reste := "Reste de la saison : %s sur %d sem." % [U.amount(float(item[2]) * remaining) if item[2] != null else "—", remaining]
+		var reste := "Reste de la saison : %s sur %d sem." % [U.amount(float(item[2]) / float(finance.get("_facteur", 1.0)) * remaining) if item[2] != null else "—", remaining]
 		_ligne(p, Rect2(12, y, w - 24, 52), rang, destinations[i], "FinanceAllocationRow" + str(i), "Ouvrir · %s. %s" % [noms[i], reste])
 		rang += 1
 		_icone(p, Rect2(22, y + 14, 24, 24), str(item[1]), couleurs[i])
@@ -121,7 +121,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_t(p, w - 112, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		_t(p, w - 34, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 54.0
-		# Masse totale = Salaires joueurs + Cotisations, sur la même semaine de paie : ses deux composantes en sous-lignes.
+		# Masse totale = Salaires joueurs + Cotisations : ses deux composantes en sous-lignes.
 		var payroll := P.payroll(app.model)
 		if i == 0 and app.model.has("figures") and LF.masse_id(payroll) == "masse_totale":
 			for part: Array in [[LF.intitule_hebdo("salaires_joueurs"), payroll.paid_weekly, "FinancePlayersPayroll", LF.GRANDEURS["salaires_joueurs"]["def"]],

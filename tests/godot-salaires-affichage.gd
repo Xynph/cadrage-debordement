@@ -10,7 +10,6 @@ const Negotiation = preload("res://ui/contract_negotiation.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
 const ProjectionSalaires = preload("res://ui/immersive08/projection.gd")
 const Selections = preload("res://ui/selections_visuel.gd")
-const LF = preload("res://ui/libelles_finance.gd")
 const PERIODES := ["weekly", "monthly", "annual"]
 const UNITES := ["/sem.", "/mois", "/an"]
 const UNITES_LONGUES := ["par semaine", "par mois", "par an"]
@@ -68,18 +67,9 @@ func textes(zone: Node) -> Array[String]:
 func montant(hebdomadaire: Variant) -> String:
 	return G.euros(roundi(float(hebdomadaire) * float(FACTEURS[periode]) / 100.0) * 100)
 
-## Montant d'une semaine de paie (Salaires joueurs, Masse totale : décision de Léo du 22/12/2026, une seule semaine, celle
-## de la paie) dans la période choisie : au mois et à l'an, la saison compte ses semaines de paie.
-## `annuel` : total de la saison (salaires des contrats × 52) ; par semaine, divisé par les semaines de paie.
-func montant_paie(annuel: Variant) -> String:
-	var semaines := int(ProjectionSalaires.payroll(app.model).weeks)
-	if periode == 0: return LF.montant_paie(float(annuel) / float(semaines), semaines)
-	return G.euros(roundi(float(annuel) / (12.0 if periode == 1 else 1.0) / 100.0) * 100)
-
-func valeur_et_unite(zone: Node, hebdomadaire: Variant, ecran: String, paie: bool = false) -> void:
-	# paie : `hebdomadaire` est alors le total annuel de la paie (voir montant_paie).
+func valeur_et_unite(zone: Node, hebdomadaire: Variant, ecran: String) -> void:
 	var affiches := textes(zone)
-	var attendu := montant_paie(hebdomadaire) if paie else montant(hebdomadaire)
+	var attendu := montant(hebdomadaire)
 	var bloc := " · ".join(affiches).to_lower()
 	verifier(affiches.any(func(t: String): return t == attendu or t.begins_with(attendu + " ")), "%s : montant %s dans %s" % [ecran, attendu, bloc])
 	verifier(bloc.replace("/ ", "/").contains(UNITES[periode]) or bloc.contains(UNITES_LONGUES[periode]), "%s : unité %s dans %s" % [ecran, UNITES[periode], bloc])
@@ -105,7 +95,8 @@ func choisir_periode() -> bool:
 	verifier(str(app.user_preferences.data.salary_period) == PERIODES[periode], "Réglage enregistré")
 	return true
 
-## Débit d’une semaine de jeu (salaires versés et cotisations) : jamais converti, quel que soit le réglage.
+## Flux d’une semaine (masse, cotisations) : jamais converti, quel que soit le réglage. La semaine est le total de la saison
+## ÷ 52 (décision de Léo, 22/12/2026), comme les salaires : finance_affichee() rend les flux sur cette base.
 func debit_semaine(valeur: Variant) -> String:
 	return "−" + G.euros(valeur)
 
@@ -117,7 +108,7 @@ func ouvrir_finances(onglet: String) -> void:
 	verifier(nom("ImmersiveFinance") != null, "Finances ouvertes · " + onglet)
 
 func finances() -> void:
-	var finance: Dictionary = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {})
+	var finance: Dictionary = ProjectionSalaires.finance_affichee(app.model, app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {}))
 	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
 	# La synthèse a déjà été ouverte avant le changement dans Préférences.
 	verifier(app.route == "Finances" and app.management_ui[Finance.KEY] == "summary", "La synthèse reste ouverte au changement du réglage")
@@ -129,16 +120,16 @@ func finances() -> void:
 		var affiches := textes(allocation)
 		verifier(attendu in affiches, "%s : répartition des salaires %s" % [onglet, attendu])
 		if onglet == "summary":
-			# Masse totale = Salaires joueurs + Cotisations : trois débits de la même semaine de paie, jamais convertis.
-			verifier(debit_semaine(masse.paid_weekly) in affiches and "Salaires joueurs /sem." in affiches, "Synthèse : sous-ligne Salaires joueurs (semaine de paie)")
-			verifier(debit_semaine(masse.contributions_weekly) in affiches and "Cotisations /sem." in affiches, "Synthèse : sous-ligne Cotisations (semaine de paie)")
-			verifier(absf(float(masse.charge_weekly) - float(masse.paid_weekly) - float(masse.contributions_weekly)) <= 1.0, "Synthèse : Masse totale = Salaires joueurs + Cotisations")
+			# Masse totale = Salaires joueurs + Cotisations : sous-lignes de la même semaine que la répartition (/sem.).
+			verifier(debit_semaine(masse.paid_weekly) in affiches and "Salaires joueurs /sem." in affiches, "Synthèse : montant et unité de la sous-ligne joueurs")
+			verifier(debit_semaine(masse.contributions_weekly) in affiches and "Cotisations /sem." in affiches, "Synthèse : montant et unité de la sous-ligne cotisations")
+			verifier(absf(float(finance.get("weeklyWages", 0)) - float(masse.paid_weekly) - float(masse.contributions_weekly)) <= 1.0, "Synthèse : Masse totale = Salaires joueurs + Cotisations")
 		else:
-			valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(masse.players_weekly) * 52.0, "Budget · Salaires joueurs", true)
+			valeur_et_unite(nom("FinancePlayersPayroll"), masse.players_weekly, "Budget · masse des joueurs")
 			var budget: Variant = finance.get("budget")
 			verifier(budget is Dictionary, "Budget de saison présent dans la carrière de contrôle")
 			if budget is Dictionary:
-				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)), "Budget de saison · masse des joueurs", true)
+				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)) / 52.0, "Budget de saison · masse des joueurs")
 				var carte := nom("FinanceCommitments") as Control
 				for repere: String in ["FinanceSeasonBudgetIncome", "FinanceSeasonBudgetCosts"]:
 					var pastille := nom(repere) as Control
@@ -148,7 +139,7 @@ func finances() -> void:
 			var debit := "−" + G.euros(finance.get("weeklyWages", 0))
 			verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
 	await ouvrir_finances("transfers")
-	valeur_et_unite(nom("FinanceTransferPayroll"), float(masse.players_weekly) * 52.0, "Finances · Transferts", true)
+	valeur_et_unite(nom("FinanceTransferPayroll"), masse.players_weekly, "Finances · Transferts")
 	await ouvrir_finances("wages")
 	var titre := nom("FinanceSort_salary") as Button
 	var titre_salaire := titre.text.to_lower() if titre != null else ""
@@ -167,7 +158,7 @@ func conseil() -> void:
 	salle.size = Vector2(root.size)
 	salle.update_frame(app.model)
 	await stabiliser()
-	var finance: Dictionary = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {})
+	var finance: Dictionary = ProjectionSalaires.finance_affichee(app.model, app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance", {}))
 	var salaires := salle.find_child("BoardFinance_weeklyWages", true, false) as Button
 	var tuile := " · ".join(textes(salaires)).replace("\n", " ")
 	# La tuile du Conseil écrit le montant en forme courte et son libellé en capitales.

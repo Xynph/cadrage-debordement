@@ -19,6 +19,7 @@ const Journal = preload("res://ui/immersive08/finance_journal.gd")
 const Listes = preload("res://ui/immersive08/finance_listes.gd")
 const OngletBudget = preload("res://ui/immersive08/finance_budget.gd")
 const Mercato = preload("res://ui/immersive08/finance_mercato.gd")
+const Proj = preload("res://ui/immersive08/projection.gd")
 
 const KEY = "immersive08_finance_tab"
 const PAGE_KEY_PREFIX = "immersive08_finance_page_"
@@ -54,6 +55,8 @@ class Clavier extends Control:
 ## Verdict de la semaine (seuils de design/ux/17-finances.md §13) : palier 0 = saine (marge ≥ 0), 1 = sous tension
 ## (marge < 0, trésorerie prévue en fin de saison ≥ 0), 2 = en danger (trésorerie ou prévision < 0) ; -1 = inconnu.
 static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> Dictionary:
+	# Flux de la semaine affichée (total de la saison ÷ 52) ; l'autonomie se compte en semaines de jeu, avec le flux du moteur.
+	finance = Proj.finance_affichee(app.model, finance)
 	var cash: Variant = accounts.get("cash", app.model.get("club", {}).get("cash"))
 	# La prévision de la saison (elle compte le partenaire signé) ; à défaut, celle des engagements connus.
 	var saison: Variant = finance.get("previsionSaison")
@@ -77,7 +80,7 @@ static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> 
 		if float(cash) <= 0.0: autonomie = 0
 		elif margin >= 0.0: autonomie = restantes
 		else:
-			autonomie = floori(float(cash) / -float(margin))
+			autonomie = floori(float(cash) / -(float(margin) / float(finance.get("_facteur", 1.0))))
 			if restantes != null: autonomie = mini(autonomie, int(restantes))
 	return {"palier": palier, "mot": PALIERS[palier][0] if palier >= 0 else "Indisponible", "phrase": phrase, "margin": margin, "cash": cash, "forecast": forecast, "autonomie": autonomie}
 
@@ -167,7 +170,7 @@ static func build(app: Control, canvas: Control) -> void:
 	canvas.name = "ImmersiveFinance"
 	var tab := str(app.management_ui.get(KEY,"summary"))
 	var accounts: Dictionary = app.model.get("finance", {})
-	var finance: Dictionary = U.strategy(app.model).get("finance", {})
+	var finance: Dictionary = Proj.finance_affichee(app.model, U.strategy(app.model).get("finance", {}))
 	var ledger: Array = accounts.get("ledger", app.model.get("ledger", []))
 	var verdict_data := verdict(app, accounts, finance)
 	_entete(app, canvas, tab, accounts, finance, verdict_data)

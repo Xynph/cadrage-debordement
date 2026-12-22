@@ -925,7 +925,7 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
 	if d.get("plafond_jauges") != null: plafond = float(d.plafond_jauges)
 	var repere := plafond / 52.0 if plafond > 0 else -1.0
-	_titre(masse, 22, 40, LF.intitule("salaires_contrats"), Charte.IVOIRE_2, _ft(15), w - 220)
+	_titre(masse, 22, 40, LF.intitule("salaires_joueurs"), Charte.IVOIRE_2, _ft(15), w - 220)
 	_gros(masse, w - 22, 44, G.salary_amount(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
 	_barre(masse, Rect2(22, 62, w - 44, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
@@ -933,7 +933,7 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	if not bool(d.get("signe", false)) and not bool(d.get("retrait", false)):
 		_tag(masse, 22, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + Salary.exact_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
 	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond " + G.salary_amount(repere), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
-	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", LF.libelle("salaires_contrats"), "", Charte.RAYON_PANNEAU)
+	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", LF.libelle("salaires_joueurs"), "", Charte.RAYON_PANNEAU)
 	var tresor := D.rect(parent, Rect2(zone.position.x, zone.position.y + hm + 16, w, hm), K.fond_2, Charte.RAYON_PANNEAU, K.trait)
 	tresor.name = "NegoTransferts"
 	var fee := 0 if bool(d.get("prime_payee", false)) else maxi(0, int(d.fee))
@@ -967,7 +967,7 @@ static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
 		if d.get("plafond_jauges") != null: marge = float(d.plafond_jauges) - float(d.masse) * 52.0
 		var apres := float(marge) - float(d.ajout) * 52.0
 		tuiles.append([G.euros(apres), "Marge plafond / an", Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
-	Offre._fenetre(toile, "NegoFenetreMasse", LF.libelle("salaires_contrats"), tuiles, Pieces.BLEU)
+	Offre._fenetre(toile, "NegoFenetreMasse", LF.libelle("salaires_joueurs"), tuiles, Pieces.BLEU)
 
 
 # --- Petite fenêtre « Disponibilité » (fiche joueur, Marché des transferts) ------------------------------------------------

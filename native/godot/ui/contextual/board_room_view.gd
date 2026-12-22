@@ -222,7 +222,7 @@ func _input(event: InputEvent) -> void:
 # --- Petites fenêtres ----------------------------------------------------------------------------------------------
 
 func _board() -> Dictionary: return _strategie().get("board", {})
-func _finance() -> Dictionary: return _strategie().get("finance", {})
+func _finance() -> Dictionary: return preload("res://ui/immersive08/projection.gd").finance_affichee(model, _strategie().get("finance", {}))
 
 func _fenetre_confiance() -> void:
 	V.fenetre(ui, "Confiance de la direction", "rating", Charte.CONFIANCE, V.contenu_confiance(model.get("meta", {}).get("trust"), _board(), PRIORITIES))

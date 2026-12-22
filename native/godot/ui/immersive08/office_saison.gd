@@ -57,7 +57,7 @@ static func _jauges(model: Dictionary) -> Array:
 		sortie.append({"id": "OfficeSeasonTrust", "libelle": "CONSEIL", "valeur": G.n(roundi(confiance)), "suffixe": "/ 100", "part": confiance / 100.0, "repere": -1.0,
 			"couleur": Charte.CONFIANCE, "aide": "Confiance du conseil", "route": "Club"})
 	var strategie: Variant = model.get("clubLife", {}).get("clubStrategy", {})
-	var finance: Dictionary = strategie.get("finance", {}) if strategie is Dictionary and strategie.get("finance") is Dictionary else {}
+	var finance: Dictionary = preload("res://ui/immersive08/projection.gd").finance_affichee(model, strategie.get("finance", {}) if strategie is Dictionary and strategie.get("finance") is Dictionary else {})
 	var caisse: Variant = model.get("club", {}).get("cash", finance.get("cash"))
 	if caisse is float or caisse is int:
 		sortie.append({"id": "OfficeSeasonCash", "libelle": "TRÉSORERIE", "valeur": _court(float(caisse)), "suffixe": "", "part": -1.0, "repere": -1.0,

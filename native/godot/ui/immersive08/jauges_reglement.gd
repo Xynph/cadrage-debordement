@@ -357,7 +357,7 @@ static func _ouvrir(app: Control, source: Button, genre: String, apercu: Diction
 	bec.polygon = PackedVector2Array([Vector2(centre - 12, bas + 13) * C.density, Vector2(centre, bas + 1) * C.density, Vector2(centre + 12, bas + 13) * C.density])
 	calque.add_child(bec)
 
-	var titre := "APRÈS SIGNATURE" if not apercu.is_empty() else ("AVEC CE XV" if composition else (LF.libelle("salaires_contrats").to_upper() if genre == "masse" else str(quota.label)))
+	var titre := "APRÈS SIGNATURE" if not apercu.is_empty() else ("AVEC CE XV" if composition else (LF.libelle("salaires_joueurs").to_upper() if genre == "masse" else str(quota.label)))
 	var image := C.icon("money" if genre == "masse" and apercu.is_empty() else "shield", 24, Charte.IVOIRE)
 	fond.add_child(image)
 	D.place(image, Rect2(18, 18, 24, 24))

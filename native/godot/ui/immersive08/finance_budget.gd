@@ -36,8 +36,7 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 	var restantes := int(finance.get("remainingWeeks", 0))
 	var semaines := "%d sem. restantes / %d" % [restantes, int(finance.get("weeksPerSeason", 0))]
 	var payroll := P.payroll(app.model)
-	var montant := LF.montant_paie_de(payroll, "paid") + " " + G.salary_period(true)
-	var paies := int(payroll.weeks)
+	var montant := G.salary_amount(payroll.players_weekly) + " " + G.salary_period(true)
 	var l_masse := Pieces.largeur_pastille(LF.libelle("salaires_joueurs") + " " + montant, "people") + 6.0
 	var x := largeur - 22.0 - l_masse
 	_pastille_masse(app, panneau, x, 16.0, l_masse, montant)
@@ -55,11 +54,11 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 		reperes.append([libelle + (" · comble %s" % U.amount(enveloppe) if enveloppe > 0.0 else " · 0 € comblé"), "shield", "FinanceSeasonBudgetOwner",
 			"%s : comble jusqu’à %s de pertes cette saison" % [libelle, U.amount(enveloppe)], Charte.CONFIANCE, func(): F._vers(app, "cash")])
 		if budget.get("plafondSalarial") != null:
-			reperes.append(["Plafond %s · marge %s" % [LF.paie_annuelle(budget.plafondSalarial, paies), LF.paie_annuelle(budget.get("margePlafond"), paies)], "shield", "FinanceSeasonBudgetCap",
+			reperes.append(["Plafond %s · marge %s" % [G.salary(F._annual_to_weekly(budget.plafondSalarial)), G.salary_gap(F._annual_to_weekly(budget.get("margePlafond")))], "shield", "FinanceSeasonBudgetCap",
 				"Plafond salarial de la ligue", Pieces.VERT if float(budget.get("margePlafond", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
 		if budget.get("limiteRecettes") != null:
-			reperes.append(["Limite 52 %% · marge %s" % LF.paie_annuelle(budget.get("margeRecettes"), paies), "shield", "FinanceSeasonBudgetRevenueLimit",
-				"Limite salariale à 52 %% des recettes : %s" % LF.paie_annuelle(budget.limiteRecettes, paies), Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
+			reperes.append(["Limite 52 %% · marge %s" % G.salary_gap(F._annual_to_weekly(budget.get("margeRecettes"))), "shield", "FinanceSeasonBudgetRevenueLimit",
+				"Limite salariale à 52 %% des recettes : %s" % G.salary(F._annual_to_weekly(budget.limiteRecettes)), Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
 		reperes.append([LF.intitule_saison("charges") + " %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE, func(): F._vers(app, "cash")])
 		var soutien := float(budget.get("apportPrevu", 0))
 		if soutien > 0.0:

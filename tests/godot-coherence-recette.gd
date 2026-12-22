@@ -97,16 +97,14 @@ func run() -> void:
 	check(onglet_rang.begins_with("Rang financier"), "Finances : l'onglet du rang financier s'appelle « Rang financier » : " + onglet_rang)
 	check(not tout(app).contains("Classement 6") and not onglet_rang.begins_with("Classement"), "Finances : aucun « Classement » qui contredise le championnat")
 
-	# 2. Salaires : « Salaires joueurs » = salaires versés par semaine de paie, « Masse totale » = ces salaires + cotisations (même
-	# semaine, décision de Léo du 22/12/2026) ; « Salaires des contrats » (Effectif) = somme des contrats. Un libellé, un chiffre.
-	var masse := preload("res://ui/libelles_finance.gd").montant_paie(payroll.paid_weekly, int(payroll.weeks))
-	var contrats := G.salary_amount(payroll.players_weekly)
+	# 2. Salaires : « Salaires joueurs » = masse des joueurs, « Masse totale » = charge ; jamais le même libellé pour deux chiffres.
+	var masse := G.salary_amount(payroll.players_weekly)
 	var charge := G.euros(payroll.charge_weekly)
 	check(access("FinanceTab_wages").contains(masse), "Finances : Salaires = " + masse + " (" + access("FinanceTab_wages") + ")")
 	var finances := tout(app)
 	check(finances.contains("Masse totale") and finances.contains(charge.replace("€", "").strip_edges()), "Finances : « Masse totale » = " + charge)
 	await ouvrir("Effectif")
-	check(tout(app).contains(contrats), "Effectif : salaires des contrats = " + contrats)
+	check(tout(app).contains(masse), "Effectif : masse salariale des joueurs = " + masse)
 	await ouvrir("Club")
 	var ligne_salaires := app.find_child("ClubWagesLink", true, false) as Control
 	var texte_salaires := tout(ligne_salaires)

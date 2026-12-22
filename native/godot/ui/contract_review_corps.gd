@@ -416,10 +416,10 @@ func _haut(top: HBoxContainer, known_wage: float, wage_note: String = "") -> voi
 	vm.name = "ContractReviewWage"
 	vm.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tm.add_child(vm)
-	var lm := _label(LF.intitule("salaires_contrats") + wage_note, 16, C.MUTED)
+	var lm := _label(LF.intitule("salaires_joueurs") + wage_note, 16, C.MUTED)
 	lm.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tm.add_child(lm)
-	var masse := _link_button("ContractReviewStatWages", ligne_m, Charte.PANNEAU.lerp(BLEU, 0.10), LF.libelle("salaires_contrats") + " : Finances", func(): _open_wages(), Charte.RAYON_CARTE, 14)
+	var masse := _link_button("ContractReviewStatWages", ligne_m, Charte.PANNEAU.lerp(BLEU, 0.10), LF.libelle("salaires_joueurs") + " : Finances", func(): _open_wages(), Charte.RAYON_CARTE, 14)
 	masse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	masse.size_flags_stretch_ratio = 1.2
 	top.add_child(masse)

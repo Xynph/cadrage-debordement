@@ -10,9 +10,10 @@ const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const SalaryDisplay = preload("res://ui/salary_display.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const BoardView = preload("res://ui/contextual/board_room_view.gd")
-## Paie (décision de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart ») : Salaires joueurs, Cotisations et Masse totale
-## sont lus sur chaque écran avec leur montant ; une seule semaine (la semaine de paie) et Masse totale = Salaires joueurs +
-## Cotisations à 1 € près. Écrans qui doivent les montrer :
+## Paie (décisions de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart », puis « tout en base 52 semaines ») : Salaires
+## joueurs, Cotisations et Masse totale sont lus sur chaque écran avec leur montant ; une seule semaine (total de la saison
+## ÷ 52), Masse totale = Salaires joueurs + Cotisations à 1 € près, semaine × 52 = an et mois × 12 = an dans les Réglages.
+## Écrans qui doivent les montrer :
 const PAIE := ["salaires_joueurs", "cotisations", "masse_totale"]
 const PAIE_ATTENDUE := {"bureau": ["salaires_joueurs"], "club-overview": ["masse_totale"], "club-direction": ["masse_totale"],
 	"finances-summary": ["salaires_joueurs", "cotisations", "masse_totale"], "finances-budget": ["salaires_joueurs"], "conseil": ["masse_totale"]}
@@ -135,7 +136,7 @@ func paie_ecran(nom: String, places: Array) -> void:
 		check(lu.has(id), "%s : %s affiché avec son montant" % [nom, LF.libelle(id)])
 	for id: String in lu:
 		for m: Array in lu[id]:
-			check(absf(float(m[0]) - float(ref[id])) <= float(m[1]) + 1.0, "%s : %s %.0f € = %.0f € (semaine de paie)" % [nom, LF.libelle(id), float(m[0]), float(ref[id])])
+			check(absf(float(m[0]) - float(ref[id])) <= float(m[1]) + 1.0, "%s : %s %.0f € = %.0f € (saison ÷ 52)" % [nom, LF.libelle(id), float(m[0]), float(ref[id])])
 	if lu.has("masse_totale") and lu.has("salaires_joueurs"):
 		var masse: Array = lu.masse_totale[0]
 		var salaires: Array = lu.salaires_joueurs[0]
@@ -145,20 +146,79 @@ func paie_ecran(nom: String, places: Array) -> void:
 			check(absf(float(masse[0]) - float(salaires[0]) - float(cotisations[0])) <= 1.0 + float(masse[1]) + float(salaires[1]) + float(cotisations[1]),
 				"%s : Masse totale − Salaires joueurs = Cotisations affichées (%.0f − %.0f ≠ %.0f)" % [nom, float(masse[0]), float(salaires[0]), float(cotisations[0])])
 
-## Les trois chiffres du moteur : une seule base (la semaine de paie), différence = cotisations, cotisations au taux du budget.
+## Les trois chiffres : une seule base, la semaine = le total de la saison ÷ 52 (ce que le moteur débite vraiment sur la
+## saison, réparti sur 52 semaines) ; différence = cotisations, au taux du budget ; flux de la semaine sur la même base.
 func paie_modele(club: String) -> void:
 	var paie := P.payroll(app.model)
 	var semaines := int(paie.weeks)
-	check(semaines > 0 and float(paie.contributions) > 0.0, "%s : budget de saison actif (semaines de paie, cotisations)" % club)
+	var taux := float(paie.contributions)
+	check(semaines > 0 and taux > 0.0, "%s : budget de saison actif (cotisations)" % club)
 	check(float(paie.charge_weekly) >= float(paie.paid_weekly), "%s : Masse totale ≥ Salaires joueurs" % club)
 	check(absf(float(paie.charge_weekly) - float(paie.paid_weekly) - float(paie.contributions_weekly)) <= 1.0, "%s : Masse totale − Salaires joueurs = Cotisations" % club)
-	# Même semaine que la paie réelle : sur la saison, les semaines de paie versent les salaires des contrats (52 semaines).
-	check(absf(float(paie.paid_weekly) * semaines - float(paie.players_weekly) * 52.0) <= 50.0 * semaines, "%s : Salaires joueurs × %d paies = salaires des contrats × 52" % [club, semaines])
-	check(absf(float(paie.contributions_weekly) - float(paie.paid_weekly) * float(paie.contributions)) <= 50.0, "%s : Cotisations au taux du budget" % club)
+	var annuel := float(paie.players_weekly) * 52.0
+	check(absf(float(paie.paid_weekly) * 52.0 - annuel) <= 50.0 * 52.0, "%s : Salaires joueurs × 52 = salaires des contrats sur la saison (%.0f)" % [club, annuel])
+	check(absf(float(paie.contributions_weekly) * 52.0 - annuel * taux) <= 100.0 * 52.0, "%s : Cotisations × 52 = cotisations de la saison au taux du budget" % club)
 	var finance: Variant = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance")
-	if finance is Dictionary and finance.has("budget"):
-		check(absf(float(finance.get("weeklyWages", -1)) - float(paie.charge_weekly)) <= 1.0, "%s : Masse totale de la stratégie = celle des Finances" % club)
-		check(int(finance.get("weeksPerSeason", 0)) == semaines, "%s : semaines de la saison = semaines de paie" % club)
+	check(finance is Dictionary and finance.has("budget"), "%s : finances de la stratégie avec budget de saison" % club)
+	if not (finance is Dictionary and finance.has("budget")): return
+	check(int(finance.get("weeksPerSeason", 0)) == semaines, "%s : semaines de la saison = semaines de paie du moteur" % club)
+	# Ce que le moteur débite sur toute la saison (weeklyWages à chaque semaine de jeu) = Masse totale × 52.
+	check(absf(float(finance.weeklyWages) * semaines - float(paie.charge_weekly) * 52.0) <= 100.0 * (semaines + 52),
+		"%s : Masse totale × 52 = masse débitée sur la saison (%.0f × 52 ≠ %.0f × %d)" % [club, float(paie.charge_weekly), float(finance.weeklyWages), semaines])
+	# Recettes, charges et masse de la semaine affichée : même base (saison ÷ 52), charges = masse + autres charges.
+	var vue := P.finance_affichee(app.model, finance)
+	check(absf(float(vue.weeklyWages) - float(paie.charge_weekly)) <= 1.0, "%s : Masse totale des flux = Masse totale de la paie" % club)
+	check(absf(float(vue.weeklyIncome) * 52.0 - float(finance.weeklyIncome) * semaines) <= 50.0 * 52.0, "%s : Recettes /sem. × 52 = recettes de la saison" % club)
+	check(absf(float(vue.weeklyCosts) * 52.0 - float(finance.weeklyCosts) * semaines) <= 150.0 * (semaines + 52), "%s : Charges /sem. × 52 = charges de la saison" % club)
+	check(float(vue.weeklyCosts) >= float(vue.weeklyWages), "%s : Charges /sem. ≥ Masse totale" % club)
+
+## Réglages (semaine, mois, an) : le même chiffre sur la même base. Semaine × 52 = an (1 €) ; mois = an ÷ 12 à la centaine
+## (mois × 12 = an à l'arrondi de la centaine près) ; Masse totale − Salaires joueurs = Cotisations dans chaque période
+## (au mois, chacun des trois montants est arrondi à la centaine).
+func periodes(club: String) -> void:
+	var lus := {}
+	for periode: String in SalaryDisplay.PERIODS:
+		SalaryDisplay.configure(periode)
+		for ecran_nom: String in ["bureau", "finances-budget"]:
+			await (ouvrir_route("Bureau") if ecran_nom == "bureau" else ouvrir_finances("budget")).call()
+			await settle()
+			var lu := paie_lue(textes_places(app.body))
+			if lu.has("salaires_joueurs"):
+				var cle := ecran_nom + " › Salaires joueurs"
+				if not lus.has(cle): lus[cle] = {}
+				lus[cle][periode] = lu.salaires_joueurs[0]
+		await ouvrir_route("Stratégie").call()
+		await settle()
+		var tuile: Node = app.body.find_child("DirectionLien_Salaires", true, false)
+		if tuile != null:
+			for t: Array in textes_places(tuile):
+				var m := montant(str(t[2]))
+				if m.is_empty(): continue
+				if not lus.has("strategie › Masse totale"): lus["strategie › Masse totale"] = {}
+				lus["strategie › Masse totale"][periode] = m
+				break
+	SalaryDisplay.configure("weekly")
+	var paie := P.payroll(app.model)
+	for cle: String in ["bureau › Salaires joueurs", "finances-budget › Salaires joueurs", "strategie › Masse totale"]:
+		var v: Dictionary = lus.get(cle, {})
+		check(v.size() == 3, "%s › %s : lu par semaine, par mois et par an (%d)" % [club, cle, v.size()])
+		if v.size() < 3: continue
+		var sem: Array = v.weekly
+		var mois: Array = v.monthly
+		var an: Array = v.annual
+		var tol := float(sem[1]) * 52.0 + float(an[1]) + 1.0
+		check(absf(float(sem[0]) * 52.0 - float(an[0])) <= tol, "%s › %s : semaine × 52 = an (%.0f × 52 ≠ %.0f)" % [club, cle, float(sem[0]), float(an[0])])
+		check(absf(float(mois[0]) - roundf(float(an[0]) / 12.0 / 100.0) * 100.0) <= float(mois[1]) + float(an[1]) / 12.0 + 1.0,
+			"%s › %s : mois = an ÷ 12 (%.0f ≠ %.0f ÷ 12)" % [club, cle, float(mois[0]), float(an[0])])
+		check(absf(float(mois[0]) * 12.0 - float(an[0])) <= 600.0 + float(mois[1]) * 12.0 + float(an[1]),
+			"%s › %s : mois × 12 = an, à la centaine près (%.0f × 12 ≠ %.0f)" % [club, cle, float(mois[0]), float(an[0])])
+	var masse: Dictionary = lus.get("strategie › Masse totale", {})
+	var salaires: Dictionary = lus.get("finances-budget › Salaires joueurs", {})
+	for periode: String in SalaryDisplay.PERIODS:
+		if not (masse.has(periode) and salaires.has(periode)): continue
+		var cotisations := float(paie.contributions_weekly) * SalaryDisplay.factor(periode)
+		check(absf(float(masse[periode][0]) - float(salaires[periode][0]) - roundf(cotisations / 100.0) * 100.0) <= (100.0 if periode == "monthly" else 1.0) + float(masse[periode][1]) + float(salaires[periode][1]),
+			"%s : Masse totale − Salaires joueurs = Cotisations (%s : %.0f − %.0f ≠ %.0f)" % [club, periode, float(masse[periode][0]), float(salaires[periode][0]), cotisations])
 
 ## Salle du conseil (« Les moyens ») : la vraie vue du rendez-vous, montée sur le modèle de la carrière.
 class DirecteurConseil extends Node:
@@ -275,6 +335,7 @@ func run() -> void:
 	await ecran("travail-du-club", ouvrir_route("Travail du club"))
 	await ecran("strategie", ouvrir_route("Stratégie"))
 	paie_modele(str(app.model.get("club", {}).get("name", "club 1")))
+	await periodes(str(app.model.get("club", {}).get("name", "club 1")))
 	await salle_du_conseil()
 	# Autres clubs : la paie sur le Bureau, le Club, les Finances et la salle du conseil.
 	for rang in range(1, int(OS.get_environment("CD_LIBELLES_CARRIERES"))):
@@ -282,6 +343,7 @@ func run() -> void:
 		await ContextualFlow.settle_club_meetings(app, self, check)
 		var club := str(app.model.get("club", {}).get("name", "club %d" % (rang + 1)))
 		paie_modele(club)
+		await periodes(club)
 		await ecran("bureau", ouvrir_route("Bureau"))
 		for onglet: String in ["overview", "direction"]:
 			await ecran("club-" + onglet, ouvrir_route("Club", "immersive08_club_tab", onglet))

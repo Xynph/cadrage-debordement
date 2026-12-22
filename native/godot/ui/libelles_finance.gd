@@ -14,10 +14,9 @@ const GRANDEURS := {
 	"budget": {"libelle": "Budget", "unite": "/saison", "def": "résultat prévu de la saison (recettes moins charges)"},
 	"marge": {"libelle": "Marge courante", "unite": "/sem.", "def": "recettes régulières moins charges d'une semaine"},
 	"budget_transferts": {"libelle": "Budget de transferts", "unite": "", "def": "enveloppe d'achats encore disponible"},
-	"salaires_joueurs": {"libelle": "Salaires joueurs", "unite": "periode", "def": "salaires des joueurs versés par semaine de paie, hors cotisations"},
-	"cotisations": {"libelle": "Cotisations", "unite": "periode", "def": "cotisations versées avec les salaires des joueurs, par semaine de paie"},
-	"masse_totale": {"libelle": "Masse totale", "unite": "periode", "def": "salaires joueurs plus cotisations, par semaine de paie"},
-	"salaires_contrats": {"libelle": "Salaires des contrats", "unite": "periode", "def": "somme des salaires inscrits aux contrats (base 52 semaines), hors cotisations"},
+	"salaires_joueurs": {"libelle": "Salaires joueurs", "unite": "periode", "def": "salaires des joueurs, hors cotisations"},
+	"cotisations": {"libelle": "Cotisations", "unite": "periode", "def": "cotisations sur les salaires des joueurs"},
+	"masse_totale": {"libelle": "Masse totale", "unite": "periode", "def": "salaires des joueurs plus cotisations"},
 	"budget_staff": {"libelle": "Budget du staff", "unite": "periode", "def": "salaires du staff"},
 	"guichet": {"libelle": "Guichet · soutien", "unite": "/saison", "def": "billetterie et soutien attendus sur la saison"},
 	"masse_plafond": {"libelle": "Masse salariale · joueurs", "unite": "/saison", "def": "salaires des joueurs de la saison, comparés au plafond de la ligue"},
@@ -49,41 +48,20 @@ static func intitule_hebdo(id: String) -> String:
 static func intitule_saison(id: String) -> String:
 	return libelle(id) + " /saison"
 
-## Paie de la saison (décision de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart ») : Salaires joueurs, Cotisations et
-## Masse totale sont tous trois rapportés à la même semaine, la semaine de paie (le moteur verse le salaire annuel des
-## contrats sur les `semaines` de jeu de la saison : figures.payroll). Masse totale = Salaires joueurs + Cotisations.
-## Montant d'une semaine de paie dans la période des Réglages : au mois et à l'an, la saison compte `semaines` paies.
-static func par_periode_paie(hebdo: float, semaines: int) -> float:
-	if semaines <= 0: return hebdo * SalaryDisplay.factor()
-	match SalaryDisplay.period:
-		"monthly": return hebdo * float(semaines) / 12.0
-		"annual": return hebdo * float(semaines)
-	return hebdo
-
-## « 221 300 € » : montant d'une semaine de paie, arrondi à la centaine, dans la période des Réglages.
-static func montant_paie(hebdo: Variant, semaines: int) -> String:
-	if not (hebdo is int or hebdo is float) or not is_finite(float(hebdo)): return "—"
-	return SalaryDisplay._euros(roundf(par_periode_paie(float(hebdo), semaines) / 100.0) * 100.0)
-
-## Masse de la paie (projection.gd payroll() ; `cle` : "paid" Salaires joueurs, "contributions" Cotisations, "charge" Masse
-## totale) dans la période des Réglages. Au mois et à l'an, le total exact de la saison (salaires des contrats sur 52
-## semaines, plus les cotisations au taux du budget), sans l'arrondi à la centaine de la semaine de paie.
+## Paie (décisions de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart », puis « tout en base 52 semaines ») : Salaires
+## joueurs, Cotisations et Masse totale (projection.gd payroll()) sont sur la même semaine, le total de la saison ÷ 52 ;
+## le mois est l'an ÷ 12 (SalaryDisplay). Semaine × 52 = an et mois × 12 = an ; Masse totale = Salaires joueurs + Cotisations.
+## `cle` : "paid" Salaires joueurs, "contributions" Cotisations, "charge" Masse totale ; montant dans la période des Réglages.
 static func paie_periode(paie: Dictionary, cle: String) -> float:
-	var hebdo := float(paie.get(cle + "_weekly", 0.0))
-	var taux := float(paie.get("contributions", 0.0))
-	if SalaryDisplay.period == "weekly" or taux <= 0.0: return par_periode_paie(hebdo, int(paie.get("weeks", 0)))
-	var joueurs := float(paie.get("players_weekly", 0.0)) * 52.0
-	var annuel: float = {"paid": joueurs, "contributions": joueurs * taux, "charge": joueurs * (1.0 + taux)}.get(cle, hebdo * float(paie.get("weeks", 0)))
-	return annuel / 12.0 if SalaryDisplay.period == "monthly" else annuel
+	return float(paie.get(cle + "_weekly", 0.0)) * SalaryDisplay.factor()
 
 static func montant_paie_de(paie: Dictionary, cle: String) -> String:
-	return SalaryDisplay._euros(roundf(paie_periode(paie, cle) / 100.0) * 100.0)
+	return SalaryDisplay.amount(float(paie.get(cle + "_weekly", 0.0)))
 
-## Repère annuel de la ligue (plafond, limite, marge) rapporté à la même semaine de paie : « 233 000 € /sem. ».
-static func paie_annuelle(annuel: Variant, semaines: int) -> String:
+## Repère annuel de la ligue (plafond, limite, marge) sur la même semaine : l'an ÷ 52, dans la période des Réglages.
+static func paie_annuelle(annuel: Variant, _semaines: int = 0) -> String:
 	if not (annuel is int or annuel is float) or not is_finite(float(annuel)): return "—"
-	if semaines <= 0: return SalaryDisplay.format(float(annuel) / 52.0)
-	return montant_paie(float(annuel) / float(semaines), semaines) + " " + SalaryDisplay.period_label(true)
+	return SalaryDisplay.format(float(annuel) / 52.0)
 
 ## Masses de la paie (figures.payroll lu par projection.gd payroll()) : [id du libellé, montant hebdomadaire].
 ## Sans cotisations (carrière sans budget de saison), la masse n'est que les salaires : elle porte alors leur libellé.
