@@ -158,7 +158,8 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 		objet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		objet.max_lines_visible = 2
 		objet.add_theme_constant_override("line_spacing", 0)
-	heure(row, valeur_heure, non_lu, droite, y2, haut2)
+	# Heure claire aussi sur le courrier sélectionné : le gris des lignes lues se perd sur son fond clair.
+	heure(row, valeur_heure, non_lu or selected, droite, y2, haut2)
 	if non_lu: point(row, y2, haut2)
 	# Un courrier rangé aux archives n'attend plus rien : ni horloge ni alerte.
 	if decision and not mark.get("archived", false):
