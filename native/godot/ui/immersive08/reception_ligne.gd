@@ -49,6 +49,8 @@ static func texte(parent: Control, zone: Rect2, valeur: String, corps: int, coul
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	D.place(label, zone)
+	# Un libellé ne descend jamais sous 23 px de haut : en petite fenêtre, il est recentré sur sa rangée.
+	label.position.y -= maxf(0.0, label.size.y - zone.size.y * C.density) / 2.0
 	return label
 
 ## Fond commun des lignes : sélection visible, survol du jeu, filet de séparation.
