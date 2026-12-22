@@ -122,6 +122,8 @@ var TAILLE := Vector2i(1280, 720)
 var hauteur := "720"
 var deja_la: Dictionary = {}
 var releve: Dictionary = {}
+## Relevé de référence absent (prise du relevé sur main) : le journal porte le relevé entier sur une ligne, sans le détail.
+var sans_releve := false
 var chiffres := RegEx.create_from_string("[0-9a-f]{8,}|[0-9]+")
 
 func run() -> void:
@@ -129,8 +131,10 @@ func run() -> void:
 	var dossier: String = (get_script() as Script).resource_path.get_base_dir()
 	if TAILLES.has(OS.get_environment("CD_PLANCHER_TAILLE")): hauteur = OS.get_environment("CD_PLANCHER_TAILLE")
 	TAILLE = TAILLES[hauteur]
-	var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(dossier.path_join("helpers/plancher-deja-la-%s.json" % hauteur)))
+	var reference: String = dossier.path_join("helpers/plancher-deja-la-%s.json" % hauteur)
+	var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(reference)) if FileAccess.file_exists(reference) else null
 	if lu is Dictionary: deja_la = lu
+	else: sans_releve = true
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
@@ -163,6 +167,7 @@ func run() -> void:
 		f.store_string(JSON.stringify(releve, "\t", true) + "\n")
 		f.close()
 		print("PLANCHER-TOUS : relevé écrit dans ", fichier)
+	if sans_releve: print("PLANCHER-TOUS-RELEVE ", hauteur, " ", JSON.stringify(releve))
 	print("PLANCHER-TOUS : ", faites, " vues à %d × %d, " % [TAILLE.x, TAILLE.y], petits_total, " textes sous 12 px réels, ", nouveaux_total, " défauts de mise en page nouveaux")
 	print("PLANCHER-TOUS : ", controles, " contrôles ; ", echecs.size(), " échec(s)")
 	if app != null: app.bridge.stop()
@@ -239,7 +244,8 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 		if reel < PLANCHER: petits.append("%s « %s » %.1f px" % [nom_lisible(c), texte.strip_edges().left(34), reel])
 	petits = unique(petits)
 	check(presents > 5, "[%s] : la vue affiche du texte (%d)" % [nom, presents])
-	for ligne: String in petits.slice(0, 8): print("PLANCHER-TOUS-PETIT [", nom, "] : ", ligne)
+	if not sans_releve:
+		for ligne: String in petits.slice(0, 8): print("PLANCHER-TOUS-PETIT [", nom, "] : ", ligne)
 	check(petits.is_empty(), "[%s] : aucun texte sous 12 px réels (%d) %s" % [nom, petits.size(), str(petits.slice(0, 4))])
 	# Mise en page : tout défaut absent du relevé de main fait échouer.
 	var connus: Array = deja_la.get(nom, [])
@@ -253,8 +259,9 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 	var cles: Array = vus.keys()
 	cles.sort()
 	releve[nom] = cles
-	for ligne: String in nouveaux: print("PLANCHER-TOUS-DEFAUT [", nom, "] : ", ligne)
-	check(nouveaux.is_empty(), "[%s] : aucun défaut de mise en page nouveau (%d) %s" % [nom, nouveaux.size(), str(nouveaux.slice(0, 5))])
+	if not sans_releve:
+		for ligne: String in nouveaux: print("PLANCHER-TOUS-DEFAUT [", nom, "] : ", ligne)
+	check(nouveaux.is_empty(), "[%s] : aucun défaut de mise en page nouveau (%d) %s" % [nom, nouveaux.size(), str(nouveaux.slice(0, 1 if sans_releve else 5))])
 	if not OS.get_environment("CD_PLANCHER_DUMP").is_empty(): _dump(nom)
 	if not sortie.is_empty() and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
