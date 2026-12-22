@@ -141,6 +141,8 @@ func run() -> void:
 	await settle(15)
 	var humeur := found("TempsJeuHumeur")
 	check(humeur != null and humeur.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("VEUT PARTIR")), "Onglet Contrat : « Veut partir »")
+	if humeur != null:
+		for l: Label in humeur.find_children("*", "Label", true, false): check(l.get_theme_font_size("font_size") >= 12, "Cartouche du temps de jeu : 12 px au moins (%d)" % l.get_theme_font_size("font_size"))
 	await capture("depart")
 	check(app.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text.contains("Refusée · veut partir")), "Onglet Contrat : prolongation refusée, raison écrite")
 	# Liste de l'Effectif : la colonne Statut le dit.
@@ -159,6 +161,8 @@ func run() -> void:
 	var fermee := found("DiscussionFermee")
 	check(discuter != null and fermee != null and fermee.is_visible_in_tree() and fermee.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Veut partir"), "Vestiaire : « Discuter » fermé, « Veut partir » écrit")
 	check(discuter is BaseButton and (discuter as BaseButton).disabled or discuter != null and discuter.find_children("*", "BaseButton", true, false).all(func(b: BaseButton) -> bool: return b.disabled), "Vestiaire : « Discuter » ne se clique plus")
+	if fermee != null:
+		for l: Label in fermee.find_children("*", "Label", true, false): check(l.get_theme_font_size("font_size") >= 12, "Vestiaire : raison de 12 px au moins (%d)" % l.get_theme_font_size("font_size"))
 	await capture("discuter-ferme")
 	# --- Prêts : liste et offres ---
 	await prets()

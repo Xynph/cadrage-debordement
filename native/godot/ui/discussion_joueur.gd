@@ -65,7 +65,7 @@ static func bouton(app: Control, p: Dictionary) -> Control:
 	# Rôle promis non tenu, il a écrit (role-contrat.cjs) : les mots ne changent plus rien, la carte est fermée et le dit.
 	# Son courrier attend encore : la carte reste ouverte, la discussion le reçoit.
 	var ferme := ecrit(app, str(p.get("id", "")))
-	var etat := Pastilles.pastille(str(att[0]), att[1], str(att[2]), "Attitude", 16) if ferme.is_empty() else Pastilles.pastille(ferme, Pastilles.ROUGE, "warning", "", 16, "DiscussionFermee")
+	var etat := Pastilles.pastille(str(att[0]), att[1], str(att[2]), "Attitude", 16) if ferme.is_empty() else Pastilles.pastille(ferme, Color("ff5d57"), "warning", "", 22, "DiscussionFermee")
 	etat.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(etat)
 	# Discussion de la semaine : « Vu » une fois conclue, « 1/3 » ou « 2/3 » en cours (reprise au même tour).
@@ -79,7 +79,12 @@ static func bouton(app: Control, p: Dictionary) -> Control:
 	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(fleche)
 	var id := str(p.get("id", ""))
-	return V.carte(ligne, func(): load("res://ui/conversation_panneau.gd").discuter(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU, ferme.is_empty())
+	var carte := V.carte(ligne, func(): load("res://ui/conversation_panneau.gd").discuter(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU, ferme.is_empty())
+	if not ferme.is_empty():
+		# Fermée : le mot et la flèche s'éteignent, la raison reste en pleine couleur.
+		carte.modulate = Color.WHITE
+		for eteint: Control in [lisere, icone, mot, fleche]: eteint.modulate = Color(1, 1, 1, .45)
+	return carte
 
 ## « Averti n / 2 », « Veut partir » ou « Départ accordé » quand le joueur a écrit pour son rôle promis et qu'aucun courrier
 ## de lui n'attend ; vide sinon.
