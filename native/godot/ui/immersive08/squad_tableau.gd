@@ -463,17 +463,29 @@ func _definitions_totaux(players: Array) -> Array:
 		{"id": "Masse", "v": masse, "cap": LF.libelle("salaires_joueurs").to_lower(), "c": R.BLEU, "act": func(): app._navigate("Finances")},
 	]
 
+func _largeur_total(d: Dictionary, reglage: Array) -> float:
+	return maxf(R.largeur(str(d.v), int(reglage[0]), 800) + R.largeur(str(d.cap).to_upper(), 17) + float(reglage[1]), float(reglage[2]))
+
 func _totaux(players: Array) -> void:
 	if _bandeau_totaux == null: return
 	for enfant in _bandeau_totaux.get_children():
 		_bandeau_totaux.remove_child(enfant)
 		enfant.queue_free()
 	var x := 0.0
-	for d: Dictionary in _definitions_totaux(players):
-		var l := maxf(R.largeur(str(d.v), 34, 800) + R.largeur(str(d.cap).to_upper(), 17) + 52.0, 180.0)
-		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, 60), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), 34)
+	var definitions := _definitions_totaux(players)
+	# [corps du chiffre, marge, largeur minimale, écart] : le premier réglage qui tient dans la rangée (1280 × 720, montants à l'an).
+	var place := _lt - 2.0 * Bandeau.MARGE
+	var reglage: Array = []
+	for essai: Array in [[34, 52.0, 180.0, 12.0], [34, 44.0, 120.0, 10.0], [30, 40.0, 0.0, 8.0], [26, 38.0, 0.0, 6.0]]:
+		reglage = essai
+		var total := -float(essai[3])
+		for d: Dictionary in definitions: total += _largeur_total(d, essai) + float(essai[3])
+		if total <= place: break
+	for d: Dictionary in definitions:
+		var l := _largeur_total(d, reglage)
+		var tuile := R.tuile(_bandeau_totaux, Rect2(x, 0, l, 60), str(d.v), str(d.cap), d.c, "TotalTuile_" + str(d.id), int(reglage[0]))
 		var bouton := R.cliquable(tuile, d.act, "TotalTuileOuvrir_" + str(d.id), str(d.cap))
 		# Mini-courbe au survol (relevé hebdomadaire du moteur, mêmes bulles que le Bureau et l'Entraînement).
 		if str(d.id) == "Condition": Courbe.lier(app, bouton, "condition", "Condition du groupe")
 		elif str(d.id) == "Moral": Courbe.lier(app, bouton, "morale", "Moral du vestiaire")
-		x += l + 12.0
+		x += l + float(reglage[3])

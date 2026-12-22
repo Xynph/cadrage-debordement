@@ -17,7 +17,6 @@ const Match3D = preload("res://match_3d.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Pays = preload("res://ui/creation_options/leagues.gd")
 const PlayerIdentity = preload("res://ui/player_identity.gd")
-const SalaryDisplay = preload("res://ui/salary_display.gd")
 const ShellBarre = preload("res://ui/immersive08/shell_barre.gd")
 
 const BLEU := Color("64aefc")
@@ -366,7 +365,7 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 		func() -> String: return str(profile.data.salary_period),
 		func(v: String):
 			regler.call("salary_period", v)
-			app.call_deferred("_render", false)).tooltip_text = SalaryDisplay.CONVENTION
+			app.call_deferred("_render", false))
 	# Niveau et Potentiel : lettres ou étoiles (clé notation_affichage).
 	var notation := C.h(10)
 	if en_3d:

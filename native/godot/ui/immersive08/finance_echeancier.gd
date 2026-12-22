@@ -181,7 +181,7 @@ static func _titre_groupe(lignes: Control, y: float, largeur: float, groupe: Dic
 	D.rect(bande, Rect2(14, 13, 12, 12), teinte, Charte.RAYON_PILULE)
 	var annee := Brique._titre(bande, 36, 27, "SANS DATE" if fin == null else "FIN %s" % G.contract_year(fin), 23, teinte, 160)
 	annee.name = "FinanceWageGroupTitle"
-	var detail := "%s · %s %s" % [P.plural(groupe.joueurs.size(), "contrat", "contrats"), G.salary_amount(groupe.total), G.salary_period(true)]
+	var detail := "%s · %s %s" % [P.plural(groupe.joueurs.size(), "contrat", "contrats"), LF.montant_somme(groupe.total), G.salary_period(true)]
 	var texte := D.text(bande, 190, 26, detail.to_upper(), 18, Charte.IVOIRE_2, 700, largeur - 210)
 	texte.name = "FinanceWageGroupTotal"
 
@@ -301,7 +301,7 @@ static func _plafond(app: Control, canvas: Control, zone: Rect2, finance: Dictio
 	var masse := float(budget.get("masseSalariale", limite - marge))
 	return _jauge(canvas, zone, "FinanceWagesCap", "Plafond salarial" if plafond else "Limite 52 % recettes",
 		"marge " + G.salary_gap(F._annual_to_weekly(marge)), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
-		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), LF.montant_somme(F._annual_to_weekly(masse)) + " " + G.salary_period(true)],
+		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), LF.somme(F._annual_to_weekly(masse))],
 		masse / maxf(1.0, limite), 0.0, "Salaires des joueurs et plafond de la ligue" if plafond else "Salaires des joueurs et limite de la ligue",
 		func(): F._ouvrir_onglet(app, "budget"))
 
@@ -350,7 +350,7 @@ static func _liberee(app: Control, canvas: Control, origine: Vector2, largeur: f
 			var part := maxf(2.0, place * float(joueur.get("salary", 0)) / total)
 			_segment(app, panneau, Rect2(x, y + 12, part, 26), joueur)
 			x += part + jour
-		var somme := D.text(panneau, largeur - 20, y + 33, G.salary_amount(groupe.total), 25, Charte.IVOIRE, 800, 136, HORIZONTAL_ALIGNMENT_RIGHT)
+		var somme := D.text(panneau, largeur - 20, y + 33, LF.montant_somme(groupe.total), 25, Charte.IVOIRE, 800, 136, HORIZONTAL_ALIGNMENT_RIGHT)
 		somme.name = "FinanceFreedTotal%d" % i
 	var bas := 62.0 + maxi(1, annees.size()) * 48.0 + 12.0
 	var colonne := (largeur - 40.0) / 3.0

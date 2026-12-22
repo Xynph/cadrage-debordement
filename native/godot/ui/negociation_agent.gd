@@ -925,8 +925,10 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
 	if d.get("plafond_jauges") != null: plafond = float(d.plafond_jauges)
 	var repere := plafond / 52.0 if plafond > 0 else -1.0
-	_titre(masse, 22, 40, LF.intitule("salaires_joueurs"), Charte.IVOIRE_2, _ft(15), w - 220)
-	_gros(masse, w - 22, 44, G.salary_amount(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
+	# Contrat signé (déjà compté) ou discussion rompue : le total du club ; sinon le total une fois ce contrat signé.
+	var clos := bool(d.get("signe", false)) or bool(d.get("retrait", false))
+	_titre(masse, 22, 40, LF.intitule("salaires_joueurs") if clos else LF.intitule("salaires_apres"), Charte.IVOIRE_2, _ft(15), w - 220)
+	_gros(masse, w - 22, 44, LF.montant_somme(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
 	_barre(masse, Rect2(22, 62, w - 44, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
 	# Signé ou rompu : rien à ajouter (le modèle compte déjà le contrat signé).
@@ -960,7 +962,7 @@ static func _barre(parent: Node, zone: Rect2, parts: Array, total: float, repere
 		D.rect(parent, Rect2(rx - 2, zone.position.y - 8, 4, zone.size.y + 16), Pieces.ROUGE, 2).name = "NegoBarreRepere"
 
 static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
-	var tuiles: Array = [[G.salary(d.masse), "Actuelle", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + Salary.exact(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [G.salary(d.apres), "Après", Pieces.BLEU, "money"]]
+	var tuiles: Array = [[LF.somme(d.masse), "Actuels", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + Salary.exact(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [LF.somme(d.apres), LF.libelle("salaires_apres"), Pieces.BLEU, "money"]]
 	var marge: Variant = d.saison.get("margePlafond")
 	if marge is int or marge is float:
 		# Plafond et masse des jauges réglementaires quand elles existent, pour dire la même chose que la barre.

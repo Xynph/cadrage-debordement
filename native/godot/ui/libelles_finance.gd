@@ -15,6 +15,7 @@ const GRANDEURS := {
 	"marge": {"libelle": "Marge courante", "unite": "/sem.", "def": "recettes régulières moins charges d'une semaine"},
 	"budget_transferts": {"libelle": "Budget de transferts", "unite": "", "def": "enveloppe d'achats encore disponible"},
 	"salaires_joueurs": {"libelle": "Salaires joueurs", "unite": "periode", "def": "salaires des joueurs, hors cotisations"},
+	"salaires_apres": {"libelle": "Salaires après signature", "unite": "periode", "def": "salaires des joueurs une fois ce contrat signé, hors cotisations"},
 	"cotisations": {"libelle": "Cotisations", "unite": "periode", "def": "cotisations sur les salaires des joueurs"},
 	"masse_totale": {"libelle": "Masse totale", "unite": "periode", "def": "salaires des joueurs plus cotisations"},
 	"budget_staff": {"libelle": "Budget du staff", "unite": "periode", "def": "salaires du staff"},
@@ -68,6 +69,10 @@ static func montant_somme(hebdo: Variant) -> String:
 		"monthly": return SalaryDisplay._euros(roundf(float(hebdo) * 52.0 / 12.0))
 		"annual": return SalaryDisplay._euros(roundf(float(hebdo) * 52.0))
 	return SalaryDisplay._euros(roundf(float(hebdo) / 100.0) * 100.0)
+
+## « 10 183 680 € /an » : la même somme avec son unité.
+static func somme(hebdo: Variant) -> String:
+	return montant_somme(hebdo) + " " + SalaryDisplay.period_label(true)
 
 ## Repère annuel de la ligue (plafond, limite, marge) sur la même semaine : l'an ÷ 52, dans la période des Réglages.
 static func paie_annuelle(annuel: Variant, _semaines: int = 0) -> String:

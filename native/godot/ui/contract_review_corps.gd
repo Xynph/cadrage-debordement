@@ -412,7 +412,7 @@ func _haut(top: HBoxContainer, known_wage: float, wage_note: String = "") -> voi
 	var tm := VBoxContainer.new()
 	tm.add_theme_constant_override("separation", 0)
 	ligne_m.add_child(tm)
-	var vm := _label(G.salary_amount(known_wage), 34, BLEU)
+	var vm := _label(LF.montant_somme(known_wage), 34, BLEU)
 	vm.name = "ContractReviewWage"
 	vm.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tm.add_child(vm)

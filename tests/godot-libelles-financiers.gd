@@ -10,6 +10,9 @@ const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const SalaryDisplay = preload("res://ui/salary_display.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const BoardView = preload("res://ui/contextual/board_room_view.gd")
+const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
+const Accord = preload("res://ui/immersive08/transfert_accord.gd")
+const Negotiation = preload("res://ui/contract_negotiation.gd")
 ## Paie (décisions de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart », puis « tout en base 52 semaines ») : Salaires
 ## joueurs, Cotisations et Masse totale sont lus sur chaque écran avec leur montant ; une seule semaine (total de la saison
 ## ÷ 52), Masse totale = Salaires joueurs + Cotisations à 1 € près, semaine × 52 = an et mois × 12 = an dans les Réglages.
@@ -223,6 +226,125 @@ func periodes(club: String) -> void:
 		check(absf(float(masse[periode][0]) - float(salaires[periode][0]) - cotisations) <= (2.0 if periode == "monthly" else 1.0) + float(masse[periode][1]) + float(salaires[periode][1]),
 			"%s : Masse totale − Salaires joueurs = Cotisations (%s : %.0f − %.0f ≠ %.0f)" % [club, periode, float(masse[periode][0]), float(salaires[periode][0]), cotisations])
 
+## Total attendu à l'écran pour une somme de salaires hebdomadaires de contrats : calcul indépendant des écrans.
+func total_attendu(hebdo: float) -> float:
+	match SalaryDisplay.period:
+		"monthly": return roundf(hebdo * 52.0 / 12.0)
+		"annual": return roundf(hebdo * 52.0)
+	return roundf(hebdo / 100.0) * 100.0
+
+func lire_total(lieu: String, noeud: Node, hebdo: float) -> void:
+	var lu: Array = []
+	if noeud is Label or noeud is Button: lu = montant(str(noeud.text))
+	check(not lu.is_empty(), "%s (%s) : montant lu" % [lieu, SalaryDisplay.period])
+	if not lu.is_empty():
+		check(absf(float(lu[0]) - total_attendu(hebdo)) <= 1.0, "%s (%s) : %.0f € = total exact %.0f €" % [lieu, SalaryDisplay.period, float(lu[0]), total_attendu(hebdo)])
+
+func titre_lu(lieu: String, racine: Node, id: String) -> void:
+	var trouve := false
+	if racine != null:
+		for l: Node in racine.find_children("*", "Label", true, false):
+			var texte := l as Label
+			if texte.text.to_lower() != LF.intitule(id).to_lower(): continue
+			trouve = true
+			var police := texte.get_theme_font("font")
+			var large := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x
+			check(large <= texte.size.x + 1.0, "%s (%s) : « %s » entier (%.0f px dans %.0f)" % [lieu, SalaryDisplay.period, texte.text, large, texte.size.x])
+	check(trouve, "%s (%s) : libellé « %s »" % [lieu, SalaryDisplay.period, LF.intitule(id)])
+
+func prolongeable() -> Dictionary:
+	for p: Dictionary in app.model.get("squad", []):
+		if p.get("renewal", {}).get("available", false): return p
+	return {}
+
+func piste() -> Dictionary:
+	for p: Dictionary in app.model.get("market", []):
+		if bool(p.get("available", false)) and float(p.get("salary", 0)) > 0.0: return p
+	return {}
+
+## Contrats, tuile de l'Effectif, offre à un joueur, accord et prolongation : même total que les Finances dans les trois
+## périodes ; le total APRÈS signature porte son propre libellé (« Salaires après signature »).
+func contrats_et_offre(club: String) -> void:
+	var joueurs := float(P.payroll(app.model).players_weekly)
+	var recrue := piste()
+	var sortant := prolongeable()
+	check(not recrue.is_empty(), "%s : une piste du marché pour l'écran d'offre" % club)
+	for periode: String in SalaryDisplay.PERIODS:
+		SalaryDisplay.configure(periode)
+		await effectif_ensemble()
+		lire_total(club + " › Effectif", valeur_tuile(), joueurs)
+		var onglet := app.find_child("RosterTab2", true, false) as Button
+		check(onglet != null, "%s : onglet Contrats" % club)
+		if onglet != null:
+			onglet.pressed.emit()
+			await settle()
+			lire_total(club + " › Contrats", app.find_child("ContractReviewWage", true, false), joueurs)
+			titre_lu(club + " › Contrats", app.find_child("ContractReviewStatWages", true, false), "salaires_joueurs")
+		if not recrue.is_empty():
+			app._clear_dialogs()
+			# L’écran d’offre qui montre la masse (transfert_contrat.gd) ; la négociation donnant-donnant n’en montre pas.
+			Pages.ouvrir(app, "contrat_agent", {"player_id": str(recrue.id), "libre": true})
+			for essai in 20:
+				await worker()
+				if app.find_child("Transfert_contrat_masse_montant", true, false) != null: break
+			lire_total(club + " › Offre", app.find_child("Transfert_contrat_masse_montant", true, false), joueurs)
+			titre_lu(club + " › Offre", app.find_child("Transfert_contrat_masse", true, false), "salaires_joueurs")
+			for t: Array in textes_places(app.body): check(not str(t[2]).to_lower().begins_with("masse salariale"), "%s › Offre : ancien titre absent (« %s »)" % [club, str(t[2])])
+		var fond := Control.new()
+		root.add_child(fond)
+		Accord._masse(app, fond, 0.0, {"masseApres": joueurs + 1230.0, "salaire": 1230})
+		await settle()
+		lire_total(club + " › Accord", fond.find_child("Transfert_accord_masse_apres", true, false), joueurs + 1230.0)
+		fond.queue_free()
+		if not sortant.is_empty():
+			await ouvrir_route("Effectif").call()
+			Negotiation.open(app, sortant, false)
+			await settle()
+			var fenetre := app.get_node_or_null("ContractOffer")
+			var champ: SpinBox = fenetre.find_child("OfferSalary", true, false) as SpinBox if fenetre != null else null
+			check(champ != null, "%s › Prolongation ouverte (%s)" % [club, periode])
+			if champ != null:
+				var apres := joueurs + float(SalaryDisplay.input_weekly(champ)) - float(sortant.get("salary", 0))
+				lire_total(club + " › Prolongation", fenetre.find_child("NegoMasseApres", true, false), apres)
+				titre_lu(club + " › Prolongation", fenetre.find_child("NegoMasse", true, false), "salaires_apres")
+			app._clear_dialogs()
+			await settle()
+	# 1280 × 720, montants à l'an : la rangée des tuiles de l'Effectif reste entière dans l'écran, à 12 px au moins.
+	SalaryDisplay.configure("annual")
+	var origine := root.size
+	root.size = Vector2i(1280, 720)
+	DisplayServer.window_set_size(root.size)
+	await settle()
+	await effectif_ensemble()
+	var rangee := app.find_child("RosterTuilesTotaux", true, false) as Control
+	check(rangee != null, "%s › Effectif 1280 × 720 : rangée des tuiles" % club)
+	if rangee != null:
+		for tuile: Node in rangee.get_children():
+			var c := tuile as Control
+			if c == null: continue
+			var bord := c.get_global_rect().end.x
+			check(bord <= minf(rangee.get_global_rect().end.x, 1280.0) + 1.0, "%s › Effectif 1280 × 720 : %s dans l'écran (%.0f px)" % [club, c.name, bord])
+			for l: Node in c.find_children("*", "Label", true, false):
+				check((l as Label).get_theme_font_size("font_size") >= 12, "%s › Effectif 1280 × 720 : « %s » à 12 px au moins" % [club, (l as Label).text])
+	SalaryDisplay.configure("weekly")
+	root.size = origine
+	DisplayServer.window_set_size(origine)
+	await settle()
+	app._navigate("Bureau")
+	await settle()
+
+## Effectif, onglet « Vue d’ensemble » (l’onglet choisi est gardé d’une visite à l’autre).
+func effectif_ensemble() -> void:
+	await ouvrir_route("Effectif").call()
+	await settle()
+	var onglet := app.find_child("RosterTab0", true, false) as Button
+	if onglet != null: onglet.pressed.emit()
+	await settle()
+
+func valeur_tuile() -> Node:
+	var tuile := app.find_child("TotalTuile_Masse", true, false)
+	return tuile.find_child("TuileValeur", true, false) if tuile != null else null
+
 ## Salle du conseil (« Les moyens ») : la vraie vue du rendez-vous, montée sur le modèle de la carrière.
 class DirecteurConseil extends Node:
 	var app: Control
@@ -310,6 +432,16 @@ func usage() -> void:
 		for litteral: String in ["\"Caisse\"", "\"Salaires et cotisations\"", "\"TRANSFERTS RESTANTS\"", "\"Salaires · semaine\"", "\"Budget de transferts\"", "\"MARGE COURANTE\""]:
 			check(not texte.contains(litteral), "%s : plus de libellé écrit en dur %s" % [chemin.get_file(), litteral])
 
+	# Réglages : plus de bulle d'arrondi ni de règle de calcul ; l'accord ne nomme jamais « Salaires joueurs » le total après signature.
+	for interdit: String in ["hebdomadaire × 52", "arrondis à la centaine", "base 52", "semaine de paie"]:
+		var fautifs: Array[String] = []
+		for chemin: String in sources:
+			if not str(sources[chemin]).contains(interdit): continue
+			for ligne: String in str(sources[chemin]).split("\n"):
+				if not ligne.strip_edges().begins_with("#") and ligne.get_slice(" # ", 0).contains(interdit): fautifs.append(chemin.get_file())
+		check(fautifs.is_empty(), "Texte « %s » absent des écrans %s" % [interdit, str(fautifs)])
+	check(not str(sources.get("res://ui/immersive08/transfert_accord.gd", "LF.libelle(\"salaires_joueurs\")")).contains("LF.libelle(\"salaires_joueurs\")"), "Accord : le total après signature a son propre libellé")
+
 func _lister(dossier: String, sortie: Array[String]) -> void:
 	for f: String in DirAccess.get_files_at(dossier):
 		if f.ends_with(".gd"): sortie.append(dossier.path_join(f))
@@ -339,6 +471,7 @@ func run() -> void:
 	await ecran("strategie", ouvrir_route("Stratégie"))
 	paie_modele(str(app.model.get("club", {}).get("name", "club 1")))
 	await periodes(str(app.model.get("club", {}).get("name", "club 1")))
+	await contrats_et_offre(str(app.model.get("club", {}).get("name", "club 1")))
 	await salle_du_conseil()
 	# Autres clubs : la paie sur le Bureau, le Club, les Finances et la salle du conseil.
 	for rang in range(1, int(OS.get_environment("CD_LIBELLES_CARRIERES"))):
@@ -347,6 +480,7 @@ func run() -> void:
 		var club := str(app.model.get("club", {}).get("name", "club %d" % (rang + 1)))
 		paie_modele(club)
 		await periodes(club)
+		await contrats_et_offre(club)
 		await ecran("bureau", ouvrir_route("Bureau"))
 		for onglet: String in ["overview", "direction"]:
 			await ecran("club-" + onglet, ouvrir_route("Club", "immersive08_club_tab", onglet))

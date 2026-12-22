@@ -369,7 +369,7 @@ func _score(value: Variant) -> String:
 func _metric_line(metric: String, before: Variant, after: Variant) -> String:
 	var label: String = {"cash":LF.libelle("tresorerie"),"wage":LF.libelle("salaires_joueurs")+" "+preload("res://ui/salary_display.gd").period_label(),"morale":"Moral collectif"}[metric]
 	if metric == "morale": return "%s : %s → %s / 100%s" % [label,_score(before),_score(after)," (stable)" if before == after else ""]
-	return "%s : %s → %s%s" % [label,preload("res://ui/salary_display.gd").amount(before) if metric == "wage" else _amount(before),preload("res://ui/salary_display.gd").amount(after) if metric == "wage" else _amount(after)," (stable)" if before == after else ""]
+	return "%s : %s → %s%s" % [label,LF.montant_somme(before) if metric == "wage" else _amount(before),LF.montant_somme(after) if metric == "wage" else _amount(after)," (stable)" if before == after else ""]
 
 func control() -> Button:
 	var button := Button.new()
