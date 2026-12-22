@@ -60,6 +60,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienSurcoutTitulaire",marque:"surcoutTitulaire",doc:"le salaire demandé par un joueur libre ou en fin de contrat valait son salaire de marché, même s'il serait titulaire chez nous (dist/economy.js salaryDemandBreakdown, club-budget.cjs surcoutTitulaire, affaires-transferts.json libre.surcoutTitulaire, 21/12/2026)."},
   {ancien:"nativeAncienPrimeLibreValeur",marque:"primeLibreValeur",doc:"Avant primeLibreValeur : la prime de signature d'un joueur libre ou d'un pré-contrat valait deux semaines de salaire, quelle que soit sa valeur (club-budget.cjs, calendrier-mutations.cjs, affaires-transferts.json libre, 21/12/2026)."},
   {ancien:"nativeAncienProlongeTitulaires",marque:"prolongeTitulaires",doc:"Avant prolongeTitulaires : un club géré laissait partir ses titulaires en fin de contrat faute de place sous sa limite de salaires ou au mérite (ai-roster-cycle.js, 21/12/2026)."},
+  {ancien:"nativeAncienBlessuresReelles",marque:"blessuresReelles",doc:"Avant blessuresReelles : durée d’une blessure de match de 1 à 4 semaines, une sur huit de 5 à 16 (blessuresLongues), incidents de 1 à 8 semaines ; 1,45 blessé à la fois par club (fragilite.cjs, effets-simules.cjs, incidents-match.cjs, dist/rugby.js, blessures-match.json reelles, 22/12/2026)."},
   {ancien:"nativeAncienPlaintesSuivantes",marque:"plaintesSuivantes",doc:"Avant plaintesSuivantes : un joueur ayant déjà écrit sur son temps de jeu dans la fenêtre de 30 jours bloquait la plainte des autres (club-mail.cjs, 21/12/2026)."},
 ].map(Object.freeze));
 
