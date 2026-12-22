@@ -29,7 +29,7 @@ for (const r of R) {
   out.push('### Durée, mémoire, sauvegarde', '', `Plafonds : ${k(L.maxSaveNodes)} nœuds, ${Math.round(L.saveBytes / 1048576)} Mio de texte (export), tableaux de ${L.tableau} éléments, connaissance ${k(L.connaissance)}, évolution ${k(L.evolution)}, ${L.maxMatches} rencontres. « Pire » = le plus haut des contrôles de la saison (en cours de saison, à sa fin, puis après « Saison suivante »).`, '');
   const ligneCtl = (nom, s, ctls, extra) => {
     const pire = cle => Math.max(...ctls.map(c => c.parts[cle]));
-    const gros = ctls.map(c => c.tableaux.find(t => t[1] !== 'potentialEvolution.records[]') || c.tableaux[0]).sort((a, b) => b[0] - a[0])[0];
+    const gros = ctls.map(c => c.tableaux.find(t => !/^(potentialEvolution|playerKnowledge)\.records\[\]$/.test(t[1])) || c.tableaux[0]).sort((a, b) => b[0] - a[0])[0];
     const fin = ctls.find(c => c.moment === 'fin de saison') || ctls[ctls.length - 1];
     return [nom, ...extra, fin.mo, fin.profilMo, fin.gzipMo, k(Math.max(...ctls.map(c => c.noeuds))), pc(pire('noeuds')), pc(pire('octets')), pc(pire('exportCompresse')), pc(pire('connaissance')), pc(pire('evolution')), gros[0] + ' (' + gros[1] + ')', pc(pire('tableau')), pc(pire('rencontres')), pc(pire('libres')), pc(pire('marche')), pc(pire('effectif')), pc(pire('centre')), pc(pire('profil')), Math.max(...ctls.map(c => c.validationMs)), ctls.every(c => c.valide) ? 'oui' : 'NON : ' + ctls.find(c => !c.valide).erreur.slice(0, 120)];
   };
@@ -44,7 +44,7 @@ for (const r of R) {
   const divs = Object.keys(r.creation.releve.divisions);
   const parDiv = (titre, f, source = 'apres') => {
     out.push('### ' + titre, '');
-    table(['Championnat', 'S1', ...S.map(s => 'S' + (source === 'apres' ? s.n + 1 : s.n))], divs.map(d => [nomDiv(d), ...(source === 'apres' ? [f(r.creation.releve.divisions[d])] : ['–']), ...S.map(s => s[source].divisions[d] ? f(s[source].divisions[d]) : '–')]));
+    table(['Championnat', ...(source === 'apres' ? ['S1'] : []), ...S.map(s => 'S' + (source === 'apres' ? s.n + 1 : s.n))], divs.map(d => [nomDiv(d), ...(source === 'apres' ? [f(r.creation.releve.divisions[d])] : []), ...S.map(s => s[source].divisions[d] ? f(s[source].divisions[d]) : '–')]));
   };
   parDiv('Note moyenne des joueurs par championnat (début de saison)', d => d.notes.moy);
   parDiv('Joueurs à 85 et plus par championnat (début de saison)', d => d.tranches[6] + d.tranches[7]);

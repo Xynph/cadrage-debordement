@@ -35,11 +35,12 @@ const SORTIE = opt('--sortie', null), BUDGET_MIN = Number(opt('--budget-minutes'
 const GARDE = args.includes('--garde'), GARDE_PLAFOND = Number(opt('--garde-plafond', 0.9)), GARDE_MEMOIRE_MO = Number(opt('--garde-memoire-mo', 0));
 const CONDITIONS = opt('--conditions', 'rapide');
 if (!['rapide', 'jeu'].includes(CONDITIONS)) { console.error('--conditions rapide|jeu'); process.exit(2); }
-// Tableaux que le moteur tient lui-même à 2000 éléments (anneau) : pleins dès la saison 1, sans risque.
-const ANNEAUX = ['potentialEvolution.records[]'];
+// Tableaux que le moteur découpe lui-même en blocs de 2000 (player-knowledge.cjs, BLOCK) : un bloc plein est normal.
+const ANNEAUX = ['potentialEvolution.records[]', 'playerKnowledge.records[]'];
 // « octets » : texte brut contre le plafond de l'export (24 Mio) ; dépassé dès la saison 1, l'export se compresse alors
 // (« exportCompresse » est la vraie distance). Ce n'est pas la sauvegarde du jeu (« profil », 64 Mio) : pas une alerte.
-const SANS_ALERTE = ['octets'];
+// « centre » : le moteur remplit les centres jusqu'à 75 puis s'arrête de lui-même, la saturation est normale.
+const SANS_ALERTE = ['octets', 'centre'];
 const RECRUES_MAX = 8, REFUS_MAX = 6;
 // Plafonds durs de la validation (dist/saves.js, safeTree) qui ne sont pas portés par l'édition.
 // libres et marché : min(1900, clubs × 20) ; profil : fichier donnees.json écrit par le jeu (native/engine/profile-safety.cjs).
