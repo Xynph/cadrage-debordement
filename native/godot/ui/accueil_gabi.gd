@@ -299,7 +299,7 @@ func essais_arreter(id: String) -> void:
 func joue(id: String) -> bool:
 	if id == "voix":
 		var parole = _parole()
-		return parole != null and bool(parole.speaking)
+		return parole != null and bool(parole.speaking) and focus_id.begins_with("voix")
 	return essais.courant == id
 
 # --- Fin ----------------------------------------------------------------------------------------------------------
