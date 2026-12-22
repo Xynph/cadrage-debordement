@@ -136,6 +136,26 @@ try {
   assert.deepEqual([parti.out[0].paye, parti.out[0].vise], [0, null], 'club quitté : ni coût ni bassin visé');
   assert.equal(generations(avant, 'aucun', 5e6).out[0].paye, 0, 'aucun coût dans une carrière d’avant');
 
+  // 3 ter. Prévision de la saison : la somme du bassin visé est comptée avant l'arrivée de la génération, une seule fois.
+  {
+    const fin = jeu => jeu.call('snapshot').clubLife.clubStrategy.finance;
+    neuve.call('bassin_recrutement', { bassin: null });
+    const libre = fin(neuve);
+    assert.equal(libre.recruteursJeunes, undefined, 'tout le pays : rien d’engagé');
+    neuve.call('bassin_recrutement', { bassin: 'FRA:landes' });
+    const vise = fin(neuve), prix = neuve.call('snapshot').clubLife.enfantsPays.coutVise;
+    assert.ok(prix >= 1000);
+    assert.equal(vise.recruteursJeunes, prix, 'somme engagée annoncée');
+    assert.equal(vise.finPrevue, libre.finPrevue - prix, 'fin de saison prévue : le coût du bassin en moins');
+    assert.equal(vise.baseForecast, libre.baseForecast, 'prévision du budget inchangée');
+    if (vise.previsionSaison) assert.equal(vise.previsionSaison.semaines.at(-1).cash, vise.finPrevue);
+    assert.equal(lire(neuve, "const d=nativeSystems.domain('enfantsPays'),c=S.clubs[S.club];S.enfantsPays.choix.push({club:c.id,saison:S.season,bassin:'FRA:landes',cout:" + prix + "});try{return d.engagement(S)}finally{S.enfantsPays.choix.pop()}"), 0, 'saison déjà payée : rien compté deux fois');
+    neuve.call('bassin_recrutement', { bassin: null });
+    assert.equal(fin(neuve).finPrevue, libre.finPrevue, 'retour à tout le pays : prévision d’avant');
+    assert.equal(fin(avant).recruteursJeunes, undefined);
+    neuve.call('bassin_recrutement', { bassin: 'FRA:pacifique' });
+  }
+
   // 4. Défi du conseil : sur la première semaine où il sort, deux enfants du pays dans l'effectif.
   const defi = jeu => lire(jeu, `const garde=JSON.stringify(S),derbyAvant=isDerby;try{
     const fx=S.worldMode.fixtures.filter(f=>(f.homeId===S.club||f.awayId===S.club)&&f.phase==='league').sort((a,b)=>a.week-b.week);

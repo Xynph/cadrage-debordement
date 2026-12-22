@@ -59,6 +59,15 @@ function factory() {
     return paye;
   }
 
+  // Prévision de la saison (club-strategy.cjs, previsionSaison) : la première saison d'un bassin visé, la somme due à l'arrivée de
+  // la prochaine génération est comptée d'avance ; les saisons suivantes, celle payée à l'ouverture est déjà dans la caisse.
+  function engagement(s) {
+    if (!actif(s) || s.national?.role?.club === false) return 0;
+    const c = own(s);
+    if (!c || nativeBerceaux.bassinVise(s, c.id, s.season) !== null) return 0;
+    return nativeBerceaux.bassinVise(s, c.id, s.season + 1) ? choixDe(s, c.id, s.season + 1).cout : 0;
+  }
+
   const bassinsDe = c => { const b = nativeBerceaux.duClub(c?.id); return b ? nativeBerceaux.bassinsDuPays(b.slice(0, 3)) : []; };
   function execute(command, p) {
     check(command === 'bassin_recrutement', 'commande inconnue');
@@ -111,6 +120,6 @@ function factory() {
     youthLookId.enfantsPays = true;
     return true;
   }
-  return { project, execute, validate, installHooks, coupDEnvoi, nouvelleGeneration, effectif, surLaFeuille };
+  return { project, execute, validate, installHooks, coupDEnvoi, nouvelleGeneration, engagement, effectif, surLaFeuille };
 }
 module.exports = { files, commands, factory };
