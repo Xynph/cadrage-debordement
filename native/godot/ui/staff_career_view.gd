@@ -4,6 +4,7 @@ extends RefCounted
 ## les lignes, liens gris-vert + flèche, boutons en pilule (aucun aplat doré : Continuer reste l'action principale de la
 ## coque). Nom ou ligne = fiche du membre ; Prolonger / Recruter = sous-page « Contrat du staff » ; Libérer / Retraite =
 ## confirmation EN PLACE dans la page (main.gd → confirmation_en_place.gd), jamais une fenêtre.
+const LF = preload("res://ui/libelles_finance.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const U = preload("res://ui/management_state.gd")
 const Dialogs = preload("res://ui/decision_views.gd")
@@ -545,7 +546,7 @@ static func _employment(app: Control, parent: Container) -> void:
 		activate.disabled = not data.get("canEnable", false)
 		parent.add_child(activate)
 	else:
-		var budget := lien("Budget du staff · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
+		var budget := lien(LF.libelle("budget_staff") + " · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
 		parent.add_child(budget)
 
 static func _contract_ack(model: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> bool:

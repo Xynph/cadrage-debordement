@@ -1,5 +1,6 @@
 extends "res://ui/immersive08/club_socle.gd"
 ## Écran Club, vue d'ensemble : cadres communs, fiche du club, le conseil et les objectifs de la saison.
+const LF = preload("res://ui/libelles_finance.gd")
 const Defi = preload("res://ui/immersive08/office_defi.gd")
 
 static func _cadre(parent: Control, zone: Rect2, id: String) -> Panel:
@@ -107,8 +108,8 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 	var cash: Variant = finance.get("cash", app.model.get("club", {}).get("cash"))
 	var largeur := card.size.x / C.density
 	var lignes := [
-		["ClubCashLink", "cash", "money", "Trésorerie", U.amount(cash), Charte.D if cash != null and float(cash) < 0.0 else Pastilles.VERT],
-		["ClubWagesLink", "wages", "people", "Salaires et cotisations", G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
+		["ClubCashLink", "cash", "money", LF.libelle("tresorerie"), U.amount(cash), Charte.D if cash != null and float(cash) < 0.0 else Pastilles.VERT],
+		["ClubWagesLink", "wages", "people", LF.intitule_hebdo("masse_totale"), G.euros(P.payroll(app.model).charge_weekly), Pastilles.ORANGE]]
 	for i in lignes.size():
 		var ligne: Array = lignes[i]
 		var haut := depart + i * 51.0
@@ -117,7 +118,7 @@ static func _footer(card: Panel, app: Control, finance: Dictionary, _board: Dict
 		var hote: Control = card if lien == null else lien
 		_remplir_rangee(hote, haut if lien == null else 0.0, largeur - 36, str(ligne[2]), ligne[5], str(ligne[3]), str(ligne[4]), ligne[5], "→")
 		# Mini-courbe de la trésorerie au survol (choix de Léo, 21/11/2026).
-		if lien != null and ligne[1] == "cash": preload("res://ui/mini_courbe_survol.gd").lier(app, lien, "cash", "Trésorerie")
+		if lien != null and ligne[1] == "cash": preload("res://ui/mini_courbe_survol.gd").lier(app, lien, "cash", LF.libelle("tresorerie"))
 
 ## Le conseil : note en lettre, courbe de la confiance, demande à la direction et domaines du bilan.
 static func _conseil(panneau: Panel, app: Control, strategie: Dictionary, finance: Dictionary) -> void:

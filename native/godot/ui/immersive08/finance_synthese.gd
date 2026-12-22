@@ -3,6 +3,7 @@ extends RefCounted
 ## colorées (sans sous-tuile), trois colonnes de listes à lignes (verdict + vigilances, échéances + transferts, où va
 ## l'argent), puis la courbe « Solde sur 12 mois ». Mêmes destinations de clic que l'ancienne Synthèse.
 ## Coordonnées en unités du gabarit (toile 2248 × 1230).
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -48,25 +49,21 @@ static func _colonnes(app: Control, canvas: Control, accounts: Dictionary, finan
 	_verdict(app, canvas, Rect2(0, y, c1, 256), v)
 	_vigilances(app, canvas, Rect2(0, y + 272, c1, bas - y - 272), finance)
 	_echeances(app, canvas, Rect2(x2, y, c2, 256), finance)
-	_transferts(app, canvas, Rect2(x2, y + 272, c2, bas - y - 272), accounts, ledger, 56.0)
+	_transferts(app, canvas, Rect2(x2, y + 272, c2, bas - y - 272), accounts, ledger, 84.0)
 	_ou_va_l_argent(app, canvas, Rect2(x3, y, LARGEUR - x3, bas - y), finance)
 
-## Bandeau de cinq tuiles-chiffres colorées, sans tuile imbriquée : trésorerie, fin de saison, guichet et soutien,
-## marge courante, transferts restants.
+## Bandeau de tuiles-chiffres colorées, sans tuile imbriquée : fin de saison, guichet et soutien, marge courante (trésorerie
+## et budget de transferts sont dans la barre d'onglets : jamais deux fois à l'écran).
 static func _bandeau_tuiles(app: Control, canvas: Control, zone: Rect2, finance: Dictionary, v: Dictionary) -> void:
-	var transfer := Budget.data(app.model)
 	var marge: Variant = v.margin
 	var detail: Variant = finance.get("projection")
 	var defs := [
-		["FinanceMetric0", "TRÉSORERIE", U.amount(v.cash), "", TRESORERIE if v.cash == null or float(v.cash) >= 0.0 else PERTE, "money", _lien_carte(app, F._onglet_cible("cash"), "Ouvrir · Trésorerie")],
-		["FinanceProjectionEnd", "FIN DE SAISON PRÉVUE", U.amount(v.forecast), "", PERTE if v.forecast != null and float(v.forecast) < 0.0 else GAIN, "calendar", func(): F._vers(app, "budget"), Colonne._projection_reading(finance)],
+		["FinanceProjectionEnd", LF.libelle("fin_de_saison").to_upper(), U.amount(v.forecast), "", PERTE if v.forecast != null and float(v.forecast) < 0.0 else GAIN, "calendar", func(): F._vers(app, "budget"), Colonne._projection_reading(finance)],
 	]
 	if detail is Dictionary and finance.has("budget") and absf(float(detail.otherInflows)) >= 1.0:
 		var autres := float(detail.otherInflows)
-		defs.append(["FinanceProjectionBox", "GUICHET · SOUTIEN", ("▲ +" if autres > 0.0 else "▼ ") + U.amount(autres), "saison", GAIN if autres > 0.0 else PERTE, "home", func(): F._vers(app, "budget")])
-	defs.append(["FinanceMetric2", "MARGE COURANTE", ("—" if marge == null else ("▲ +" if float(marge) > 0.0 else "▼ " if float(marge) < 0.0 else "") + U.amount(marge)), "/ sem.", PERTE if marge != null and float(marge) < 0.0 else GAIN, "renew", _lien_carte(app, F._onglet_cible("budget"), "Ouvrir · Budget")])
-	if not transfer.is_empty():
-		defs.append(["FinanceTransfersLeft", "TRANSFERTS RESTANTS", G.euros(transfer.get("disponible", 0)), "", TRANSFERTS if int(transfer.get("disponible", 0)) > 0 else PERTE, "people", _lien_carte(app, {"kind": "menu", "route": "Recrutement"}, "Ouvrir · Recrutement")])
+		defs.append(["FinanceProjectionBox", LF.libelle("guichet").to_upper(), ("▲ +" if autres > 0.0 else "▼ ") + U.amount(autres), LF.unite("guichet").trim_prefix("/"), GAIN if autres > 0.0 else PERTE, "home", func(): F._vers(app, "budget")])
+	defs.append(["FinanceMetric2", LF.libelle("marge").to_upper(), ("—" if marge == null else ("▲ +" if float(marge) > 0.0 else "▼ " if float(marge) < 0.0 else "") + U.amount(marge)), LF.unite("marge"), PERTE if marge != null and float(marge) < 0.0 else GAIN, "renew", _lien_carte(app, F._onglet_cible("budget"), "Ouvrir · Budget")])
 	var ecart := 16.0
 	var l := (zone.size.x - ecart * (defs.size() - 1)) / defs.size()
 	for i in defs.size():
@@ -84,7 +81,7 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 		_t(p, 22, TITRE_H + 50, "0 paiement restant", 20, Charte.IVOIRE_2, w - 44)
 		return
 	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Date", 22, 100, HORIZONTAL_ALIGNMENT_LEFT], ["Échéance", 130, 300, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 34, 200, HORIZONTAL_ALIGNMENT_RIGHT]])
-	var rows := [["Salaires et cotisations" if finance.has("budget") else "Salaires de l’effectif", finance.get("weeklyWages"), func(): F._open_wages(app, false), "Salaires", "people", SALAIRES, -1.0],
+	var rows := [[LF.libelle("masse_totale"), finance.get("weeklyWages"), func(): F._open_wages(app, false), "Salaires", "people", SALAIRES, -1.0],
 		["Centre de formation" if finance.get("budget") is Dictionary else "Formation à la séance", F.formation_weekly(finance), func(): F._vers_formation_ou_budget(app), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "school", FORMATION, -1.0],
 		["Recettes régulières hors guichet" if finance.has("budget") else "Recettes prévues au modèle", finance.get("weeklyIncome"), func(): F._ouvrir_onglet(app, "cash"), "Trésorerie", "money", GAIN, 1.0]]
 	var h := minf(56.0, (zone.size.y - TITRE_H - 34 - 18) / rows.size())
@@ -107,7 +104,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 	var total := float(finance.get("weeklyCosts", 0))
 	var remaining := int(finance.get("remainingWeeks", 0))
 	var destinations := [func(): F._open_wages(app, false), func(): F._vers_formation_ou_budget(app), func(): F._strategy(app)]
-	var noms := ["Salaires", "Formation" if F._onglet_courant(app) == "budget" else "Budget", "Infrastructures"]
+	var noms := [LF.libelle("masse_totale"), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "Infrastructures"]
 	var couleurs := [SALAIRES, FORMATION, FONCTIONNEMENT]
 	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", 344, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var y := TITRE_H + 40.0
@@ -130,7 +127,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 			_ligne(p, Rect2(12, y, w - 24, 44), rang, func(): F._open_wages(app, false), "FinancePlayersPayroll", "Salaires des joueurs, hors cotisations")
 			rang += 1
 			D.rect(p, Rect2(34, y + 8, 2, 28), Charte.FILET)
-			_t(p, 56, y + 29, ("dont joueurs " if G.salary_period(true) == "/sem." else "joueurs ") + G.salary_period(true), 18, Charte.IVOIRE_2, 240)
+			_t(p, 56, y + 29, LF.intitule("salaires_joueurs"), 18, Charte.IVOIRE_2, 290)
 			_t(p, w - 112, y + 29, G.salary_amount(payroll.players_weekly), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 			y += 46.0
 	y += 10.0
@@ -144,7 +141,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_ligne(p, Rect2(12, y, w - 24, 48), rang, func(): F._vers(app, "budget"), "FinanceMarginIncome" if gain else "FinanceMarginCosts", "Ouvrir · Budget")
 		rang += 1
 		_t(p, 22, y + 32, "▲" if gain else "▼", 20, GAIN if gain else PERTE, 30, HORIZONTAL_ALIGNMENT_LEFT, 700, true)
-		_t(p, 56, y + 32, "Recettes /sem." if gain else "Charges /sem.", 20, Charte.IVOIRE, 240)
+		_t(p, 56, y + 32, LF.intitule_hebdo("recettes") if gain else LF.intitule_hebdo("charges"), 20, Charte.IVOIRE, 240)
 		_t(p, w - 112, y + 33, ("+" if gain else "−") + U.amount(absf(float(valeur))) if valeur != null else "—", 22, GAIN if gain else PERTE, 210, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 50.0
 	var bas := zone.size.y - 58.0
@@ -168,7 +165,7 @@ static func _transferts(app: Control, canvas: Control, zone: Rect2, accounts: Di
 	var cash: Variant = accounts.get("cash", app.model.club.get("cash"))
 	var cible := {"kind": "menu", "route": "Recrutement"}
 	var w := zone.size.x
-	var p := _panneau(canvas, zone, "Transferts" if not transfer.is_empty() else "Marché", "people", "FinanceMetric1", "", Charte.IVOIRE)
+	var p := _panneau(canvas, zone, LF.libelle("budget_transferts") if not transfer.is_empty() else "Marché", "people", "FinanceMetric1", "", Charte.IVOIRE)
 	var lignes: Array = []
 	if transfer.is_empty():
 		lignes = [["Profils au marché", str(marche.size()), Charte.IVOIRE, -1.0, "FinanceMarketCount"], ["Accessibles", str(accessibles.size()), TRANSFERTS, -1.0, "FinanceMarketAvailable"]]
@@ -176,7 +173,7 @@ static func _transferts(app: Control, canvas: Control, zone: Rect2, accounts: Di
 		var total := Budget.season_total(transfer)
 		var engage := maxi(0, int(transfer.get("depense", 0)) - int(transfer.get("reconstitue", 0)))
 		var part := 100.0 * float(engage) / float(total) if total > 0 else 0.0
-		lignes = [["Alloué", G.euros(total), Charte.IVOIRE, -1.0, "FinanceTransferBudgetAllocated"], ["Engagé", G.euros(engage), FONCTIONNEMENT if engage > 0 else Charte.IVOIRE_2, part, "FinanceTransferBudgetEngaged"], ["Restant", Budget.remaining(transfer), TRANSFERTS if int(transfer.get("disponible", 0)) > 0 else PERTE, -1.0, "FinanceTransferBudgetAmount"]]
+		lignes = [["Alloué", G.euros(total), Charte.IVOIRE, -1.0, "FinanceTransferBudgetAllocated"], ["Engagé", G.euros(engage), FONCTIONNEMENT if engage > 0 else Charte.IVOIRE_2, part, "FinanceTransferBudgetEngaged"]]
 		# État de l'engagement : pastille à droite du titre (« 0 € engagé » → Transferts, ou limite de la caisse).
 		var depenses := Colonne._dernieres_depenses(ledger)
 		var limite := int(transfer.get("disponible", 0)) < int(transfer.get("reste", transfer.get("disponible", 0)))

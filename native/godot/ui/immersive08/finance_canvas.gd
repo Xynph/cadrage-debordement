@@ -4,6 +4,7 @@ extends RefCounted
 ## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd) ;
 ## Transferts « mercato par poste » (finance_mercato.gd).
 ## Tout montant, ligne ou nom ouvre l'écran qui l'explique ; une semaine du solde ouvre une petite fenêtre visuelle ; aucun or (réservé à Continuer).
+const LF = preload("res://ui/libelles_finance.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -23,7 +24,7 @@ const KEY = "immersive08_finance_tab"
 const PAGE_KEY_PREFIX = "immersive08_finance_page_"
 const LEDGER_SELECTION_KEY := "immersive08_finance_ledger_selection"
 const WAGES_SCOPE_KEY = "immersive08_finance_wages_due"
-const TABS = [["summary","Synthèse"],["cash","Trésorerie"],["wages","Salaires"],["transfers","Transferts"],["budget","Budget"],["clubs","Rang financier"]]
+const TABS = [["summary","Synthèse"],["cash",LF.GRANDEURS["tresorerie"]["libelle"]],["wages",LF.GRANDEURS["salaires_joueurs"]["libelle"]],["transfers",LF.GRANDEURS["budget_transferts"]["libelle"]],["budget",LF.GRANDEURS["budget"]["libelle"]],["clubs","Rang financier"]]
 ## Mouvements par page du journal (onglet Trésorerie) ; les autres journaux gardent huit lignes.
 const LEDGER_PAGE := 12
 ## Zone de contenu sous les onglets chiffrés.
@@ -249,8 +250,8 @@ static func _weekly(finance: Dictionary) -> Array:
 	if wages != null and academy != null and finance.has("weeklyCosts"):
 		maintenance = maxf(0.0,float(finance.weeklyCosts)-float(wages)-float(academy))
 	# Carrières au budget de saison : les cotisations suivent les salaires, le reste est le fonctionnement du club.
-	if finance.has("budget"): return [["Salaires et cotisations","people",wages],["Formation","school",academy],["Staff et fonctionnement","settings",maintenance]]
-	return [["Salaires","people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
+	if finance.has("budget"): return [[LF.libelle("masse_totale"),"people",wages],["Formation","school",academy],["Staff et fonctionnement","settings",maintenance]]
+	return [[LF.libelle("masse_totale"),"people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
 
 ## Les repères salariaux du budget sont exprimés sur une base de 52 semaines.
 static func _annual_to_weekly(value: Variant) -> Variant:

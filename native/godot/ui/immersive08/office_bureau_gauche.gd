@@ -2,6 +2,8 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## Bureau C2, colonne de gauche : MESSAGES essentiels (à répondre d'abord ; le total mène à la Réception),
 ## ACTUALITÉS (la revue de presse du jeu), BUDGET (caisse, enveloppe de transferts, salaires de la semaine).
 
+const LF = preload("res://ui/libelles_finance.gd")
+const SalaryDisplay = preload("res://ui/salary_display.gd")
 const Revue = preload("res://ui/immersive08/revue_de_presse_donnees.gd")
 const Actus = preload("res://ui/immersive08/dans_le_monde_actus.gd")
 
@@ -162,12 +164,12 @@ static func lignes_budget(model: Dictionary) -> Array:
 	var sortie: Array = []
 	var finance: Dictionary = model.get("finance", {}) if model.get("finance") is Dictionary else {}
 	var caisse: Variant = finance.get("cash", model.get("club", {}).get("cash"))
-	if _num(caisse): sortie.append(["Caisse", court(float(caisse)), VERT if float(caisse) >= 0.0 else ROUGE])
+	if _num(caisse): sortie.append([LF.libelle("tresorerie"), court(float(caisse)), VERT if float(caisse) >= 0.0 else ROUGE])
 	var enveloppe: Variant = finance.get("transferBudget")
 	if enveloppe is Dictionary and bool(enveloppe.get("actif", true)) and _num(enveloppe.get("disponible")):
-		sortie.append(["Transferts", court(float(enveloppe.disponible)), Charte.IVOIRE])
+		sortie.append([LF.libelle("budget_transferts"), court(float(enveloppe.disponible)), Charte.IVOIRE])
 	var paie := P.payroll(model)
-	if float(paie.players_weekly) > 0.0: sortie.append(["Salaires · semaine", court(float(paie.players_weekly)), ORANGE])
+	if float(paie.players_weekly) > 0.0: sortie.append([LF.intitule("salaires_joueurs"), court(float(paie.players_weekly) * SalaryDisplay.factor()), ORANGE])
 	return sortie
 
 static func pas_budget() -> float:

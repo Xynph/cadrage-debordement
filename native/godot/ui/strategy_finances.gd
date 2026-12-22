@@ -7,6 +7,7 @@ extends RefCounted
 ## sans aucun point calculé par l'écran. Un partenaire pas encore signé n'a ni courbe ni flèche : l'avis du
 ## directeur commercial est un mot. Les décisions partent au clic par `actions.appliquer` (strategy_view.gd).
 ## Exemple : `Finances.construire(app, page, data, locked, {"appliquer": ..., "club": ..., "onglet": ...})`.
+const LF = preload("res://ui/libelles_finance.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -215,8 +216,8 @@ static func _bandeau(app: Control, page: Container, f: Dictionary) -> void:
 	var mini_courbe: Control = null
 	if passe.size() >= 2:
 		mini_courbe = Etincelle.new(passe, Charte.GAIN if cash >= 0 else Charte.PERTE)
-	_chiffre(bandeau, "DirectionLien_Tresorerie", "Finances", func(): app._navigate("Finances"), "money", Charte.GAIN if cash >= 0 else Charte.PERTE, G.euros(cash), "Trésorerie", mini_courbe)
-	_chiffre(bandeau, "DirectionLien_Salaires", "Finances", _finances(app, "wages"), "people", Charte.INTENSIF, G.salary_amount(f.weeklyWages), "Salaires " + G.salary_period(true), C.label("Masse →", 19, Charte.IVOIRE, true, 700))
+	_chiffre(bandeau, "DirectionLien_Tresorerie", "Finances", func(): app._navigate("Finances"), "money", Charte.GAIN if cash >= 0 else Charte.PERTE, G.euros(cash), LF.libelle("tresorerie"), mini_courbe)
+	_chiffre(bandeau, "DirectionLien_Salaires", "Finances", _finances(app, "wages"), "people", Charte.INTENSIF, G.salary_amount(f.weeklyWages), LF.intitule("masse_totale"), C.label("Masse →", 19, Charte.IVOIRE, true, 700))
 	_chiffre(bandeau, "DirectionLien_Projection", "Finances", _finances(app, "budget"), "rating", Charte.MORAL, G.euros(engagements(f)), "Engagements à venir")
 	_chiffre(bandeau, "DirectionLien_Semaines", "Calendrier", func(): app._navigate("Calendrier"), "calendar", Charte.REPOS, "%d / %d" % [int(f.remainingWeeks), int(f.weeksPerSeason)], "Semaines restantes")
 	# Même verdict que l'écran Finances (finance_canvas.verdict) : un seul jugement pour tout le jeu.

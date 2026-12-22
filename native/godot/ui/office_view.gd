@@ -1,5 +1,6 @@
 extends RefCounted
 # Présentation du Bureau uniquement : aucune commande de carrière à l'affichage.
+const LF = preload("res://ui/libelles_finance.gd")
 const Copy = preload("res://ui/management_copy.gd")
 const G = preload("res://ui/game_skin.gd")
 const Carnet = preload("res://ui/carnet_skin.gd")
@@ -241,7 +242,7 @@ static func _summary(parent: Node, app: Control) -> void:
 		if float(player.get("injury", 0)) > 0: injured += 1
 	var rank := G.n(app.model.club.get("rank", "—"))
 	var place := "—" if rank == "—" else rank + ("er" if rank == "1" else "e")
-	for pair in [["%s / %s pts" % [place, G.n(app.model.club.get("points", 0))], "Classement"], ["%d %%" % (total / maxf(1, squad.size())), "Condition du groupe"], [str(injured), "Blessés"], [G.n(app.model.meta.get("trust", "—")) + " %", "Confiance"], [G.euros(app.model.get("finance", {}).get("cash", app.model.club.get("cash", 0))), "Trésorerie"]]:
+	for pair in [["%s / %s pts" % [place, G.n(app.model.club.get("points", 0))], "Classement"], ["%d %%" % (total / maxf(1, squad.size())), "Condition du groupe"], [str(injured), "Blessés"], [G.n(app.model.meta.get("trust", "—")) + " %", "Confiance"], [G.euros(app.model.get("finance", {}).get("cash", app.model.club.get("cash", 0))), LF.libelle("tresorerie")]]:
 		var tile := PanelContainer.new()
 		tile.name = "OfficeSummaryTile%d" % row.get_child_count()
 		G.fill(tile)
@@ -491,7 +492,7 @@ static func _means(parent: Node, app: Control) -> void:
 	# The narrow sport column cannot fit three monetary values side by side.
 	var row := G.v(8)
 	box.add_child(row)
-	for pair in [[G.n(app.model.meta.get("trust", "—")) + " %", "Confiance"], [G.euros(app.model.get("finance", {}).get("cash", app.model.club.get("cash", 0))), "Trésorerie"], [G.salary_amount(app.model.get("finance", {}).get("wage", 0)), "Salaires "+G.salary_period(true)]]:
+	for pair in [[G.n(app.model.meta.get("trust", "—")) + " %", "Confiance"], [G.euros(app.model.get("finance", {}).get("cash", app.model.club.get("cash", 0))), "Trésorerie"], [G.salary_amount(app.model.get("finance", {}).get("wage", 0)), LF.intitule("salaires_joueurs")]]:
 		var metric := G.v(2)
 		G.fill(metric)
 		row.add_child(metric)

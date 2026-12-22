@@ -1,4 +1,5 @@
 extends RefCounted
+const LF = preload("res://ui/libelles_finance.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Semantics = preload("res://ui/data_semantics.gd")
@@ -527,7 +528,7 @@ static func finance(app: Control) -> Control:
 	notes.add_child(G.separator())
 	var wage := 0.0
 	for p in app.model.get("squad", []): wage += float(p.get("salary",0))
-	notes.add_child(G.metric(G.salary_amount(info.get("wage",wage)),"Salaires "+G.salary_period()))
+	notes.add_child(G.metric(G.salary_amount(info.get("wage",wage)),LF.libelle("salaires_joueurs")+" "+G.salary_period()))
 	var recorded_income := 0.0
 	var recorded_expense := 0.0
 	for entry: Dictionary in ledger:

@@ -119,7 +119,7 @@ func finances() -> void:
 		var affiches := textes(allocation)
 		verifier(attendu in affiches, "%s : répartition des salaires %s" % [onglet, attendu])
 		if onglet == "summary":
-			var titre_joueurs: String = "dont joueurs /sem." if periode == 0 else "joueurs " + str(UNITES[periode])
+			var titre_joueurs: String = "Salaires joueurs /sem." if periode == 0 else "Salaires joueurs " + str(UNITES[periode])
 			verifier(montant(masse.players_weekly) in affiches and titre_joueurs in affiches, "Synthèse : montant et unité de la sous-ligne joueurs")
 		else:
 			valeur_et_unite(nom("FinancePlayersPayroll"), masse.players_weekly, "Budget · masse des joueurs")
@@ -160,7 +160,7 @@ func conseil() -> void:
 	var tuile := " · ".join(textes(salaires)).replace("\n", " ")
 	# La tuile du Conseil écrit le montant en forme courte et son libellé en capitales.
 	var versement: String = load("res://ui/contextual/board_room_visuels.gd").euros(finance.get("weeklyWages", 0))
-	verifier(versement in textes(salaires) and tuile.to_upper().contains("SALAIRES ET COTISATIONS"), "Conseil · salaires versés par semaine : " + tuile)
+	verifier(versement in textes(salaires) and tuile.to_upper().contains("MASSE TOTALE /SEM."), "Conseil · salaires versés par semaine : " + tuile)
 	if salaires != null:
 		salaires.pressed.emit()
 		await stabiliser()
@@ -190,7 +190,7 @@ func club() -> void:
 	var valeur := lien.find_child("Valeur", true, false) as Label
 	var masse: Dictionary = ProjectionSalaires.payroll(app.model)
 	var ligne := valeur.text if valeur != null else ""
-	verifier(ligne == G.euros(masse.charge_weekly) and textes(lien).has("Salaires et cotisations"), "Club : charge versée par semaine · " + ligne)
+	verifier(ligne == G.euros(masse.charge_weekly) and textes(lien).has("Masse totale /sem."), "Club : charge versée par semaine · " + ligne)
 
 func recrutement() -> void:
 	app.management_ui.market.immersive_tab = 1
