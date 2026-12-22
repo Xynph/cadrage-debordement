@@ -371,6 +371,10 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 		["COMPÉTITIONS SUIVIES", G.n(international.get("editions", []).size()), Charte.MORAL, "", "trophy", "InternationalFigureEditions", "editions"],
 		["POSTES DE SÉLECTIONNEUR", G.n(postes.size()), Charte.CONFIANCE, "%d %s" % [offres, "offre reçue" if offres == 1 else "offres reçues"] if offres > 0 else "", "mail", "InternationalFigureJobs", "offers"],
 	]
+	# Sans club : les convoqués sont déjà listés à côté, et les fenêtres se lisent au Calendrier.
+	if _iv().nation_only(app.model):
+		cartes[0][6] = ""
+		cartes[1][6] = "Calendrier"
 	for c: Array in cartes:
 		var couleur: Color = c[2]
 		var carte := PanelContainer.new()
@@ -391,7 +395,7 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 		var chiffre := _anton(c[1], 46, Charte.IVOIRE)
 		chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		col.add_child(chiffre)
-		_plat(carte, aller.bind(c[6]), c[5] + "Lien", "%s · %s" % [c[0], c[1]])
+		if not str(c[6]).is_empty(): _plat(carte, aller.bind(c[6]), c[5] + "Lien", "%s · %s" % [c[0], c[1]])
 		rangee.add_child(carte)
 	return rangee
 
@@ -452,8 +456,13 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 		for i in mini(8, joueurs.size()):
 			var p: Dictionary = joueurs[i]
 			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
-	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige).
-	var bouton := _plat(cadre, func(): Availability.open(app), "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
+	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige) ; sans club, la feuille de
+	# match, ou « Mon équipe » hors rassemblement.
+	var ouvrir := func(): Availability.open(app)
+	if _iv().nation_only(app.model):
+		var menu: Script = load("res://ui/menu_selection.gd")
+		ouvrir = func(): aller.call("sheet" if menu.feuille(app) else "fiche")
+	var bouton := _plat(cadre, ouvrir, "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
 	# Le détail des convoqués vit dans la liste de droite (« Mes convoqués », groupée par sélection, format B).
 	return cadre
