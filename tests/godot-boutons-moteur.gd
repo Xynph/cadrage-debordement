@@ -51,6 +51,10 @@ func appliquer_taille() -> void:
 			await settle(8)
 		return
 	if Vector2i(root.get_texture().get_size()) == taille: return
+	# En jeu la fenêtre se maximise au redimensionnement : la capture fixe sa taille.
+	var maximiser := Callable(app, "_keep_filled_display")
+	for signal_fenetre: Signal in [root.size_changed, root.focus_entered]:
+		if signal_fenetre.is_connected(maximiser): signal_fenetre.disconnect(maximiser)
 	root.mode = Window.MODE_WINDOWED
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	root.borderless = true
@@ -146,6 +150,16 @@ func run() -> void:
 	var statuts := app.find_children("RosterStatut*", "Label", true, false)
 	check(statuts.any(func(l: Label) -> bool: return l.text == "Veut partir"), "Effectif : « Veut partir » dans la colonne Statut (%d lignes)" % statuts.size())
 	await capture("depart-liste")
+	# Vestiaire : la carte « Discuter » est fermée et dit pourquoi (les mots ne changent plus rien).
+	app.management_ui["immersive08_locker_tab"] = "people"
+	app.management_ui["relationships"] = {"playerId": str(cas.part)}
+	app._navigate("Vestiaire")
+	await settle(25)
+	var discuter := found("DiscussionOuvrir")
+	var fermee := found("DiscussionFermee")
+	check(discuter != null and fermee != null and fermee.is_visible_in_tree() and fermee.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Veut partir"), "Vestiaire : « Discuter » fermé, « Veut partir » écrit")
+	check(discuter is BaseButton and (discuter as BaseButton).disabled or discuter != null and discuter.find_children("*", "BaseButton", true, false).all(func(b: BaseButton) -> bool: return b.disabled), "Vestiaire : « Discuter » ne se clique plus")
+	await capture("discuter-ferme")
 	# --- Prêts : liste et offres ---
 	await prets()
 	var nom := "PretsJoueur_" + str(cas.accepter).validate_node_name()

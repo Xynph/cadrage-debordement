@@ -39,6 +39,20 @@ test('Deux avertissements puis la demande de départ', () => {
   assert.equal(R.validate(s), true);
 });
 
+test('Six joueurs négligés ensemble : six demandes de départ, un courrier par joueur', () => {
+  const s = etat(), modele = s.clubs[0].players[0];
+  s.clubs[0].players = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ ...structuredClone(modele), id }));
+  const minutes = Object.fromEntries(s.clubs[0].players.map(p => [p.id, 0]));
+  for (let n = 0; n < 11; n++) {
+    s.round++; R.apresMatch({ pair: [0, 1], sheets: [{ minutes }, {}] }, s);
+    for (const [i, type] of [[1, 'role_avertissement'], [2, 'role_ultimatum']]) for (const c of R.courriersPromesse(i, s)) s.clubMail.sent[type + ':' + c.key] = '2026-09-01';
+  }
+  assert.deepEqual(s.clubs[0].players.map(p => p.rolePromis?.depart), Array(6).fill('demande'));
+  const courriers = R.courriersPromesse(3, s);
+  assert.equal(courriers.length, 6);
+  assert.equal(new Set(courriers.map(c => c.key)).size, 6, 'une clé par courrier');
+  assert.deepEqual(courriers.map(c => c.p.id).sort(), ['a', 'b', 'c', 'd', 'e', 'f']);
+});
 test('Aucune étape sans que le courrier précédent soit arrivé ; un joueur heureux ne part pas', () => {
   const a = banc();
   for (let i = 0; i < 14; i++) a.match(0, false);
