@@ -75,7 +75,10 @@ const reunion=(c,trust,{bilan=true}={})=>c.run(`(()=>{S.trust=${trust};S.renvoi.
  S.careerManagement.boardHistory.unshift({season:S.season,round:S.worldMode.week-1,previous:50,after:${trust},results:20,finances:50,youth:50,score:30});`:''}
  ${D}.observe();return S.renvoi.etape;})()`);
 let c14=null,base14=null;
-const saison=()=>{if(!c14){c14=conseil();for(let i=0;i<14;i++){c14.week(1,{validate:false});c14.run("S.renvoi.semaine=null");}c14.run("S.renvoi={...S.renvoi,etape:'serein',lettre:null,ultimatum:null,ultimatumSaison:false,depart:null,fin:null}");base14=c14.checkpoint();}c14.restore(base14);return c14;};
+const saison=()=>{if(!c14){c14=conseil();for(let i=0;i<14;i++){c14.week(1,{validate:false});c14.run("S.renvoi.semaine=null");}c14.run("S.renvoi={...S.renvoi,etape:'serein',lettre:null,ultimatum:null,ultimatumSaison:false,depart:null,fin:null}");
+ // Le conseil ne va plus loin que l’avertissement que si l’objectif est raté : place demandée juste devant celle du club.
+ const rang=c14.run('CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)).findIndex(r=>r.clubId===S.club)')+1;assert.ok(rang>1,'club derrière un autre');
+ c14.run(`S.nativeBoardCalendar.objectives.find(o=>o.type==='rank').target=${rang-1}`);base14=c14.checkpoint();}c14.restore(base14);return c14;};
 after(()=>c14?.close());
 
 test('conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan',{timeout:900000},()=>{
@@ -192,6 +195,13 @@ test('conseil : objectif tenu, un avertissement possible mais ni ultimatum ni re
  viser(16);c.run('S.renvoi.ultimatum.echeance=S.worldMode.week');reunion(c,Q.renvoi-1);
  assert.deepEqual(etat(),averti,'objectif rattrapé');
  assert.deepEqual(lettres(c).filter(m=>m.status==='nouveau'),[],'sa lettre n’attend plus');
+ // Rechute : l’ultimatum tombé ne compte pas pour celui de la saison, ni par l’objectif rattrapé ni par le réglage.
+ viser(1);assert.equal(reunion(c,Q.ultimatum-1),'ultimatum','rechute après l’objectif rattrapé');
+ c.command('renvoi_detente',{oui:true});c.command('renvoi_detente',{oui:false});
+ reunion(c,Q.ultimatum-1);assert.equal(reunion(c,Q.ultimatum-1),'ultimatum','rechute après la détente');
+ // Un objectif que le manager se fixe lui-même ne protège de rien.
+ c.restore(base14);c.run("S.nativeBoardCalendar.objectives.unshift({...S.nativeBoardCalendar.objectives.find(o=>o.type==='rank'),id:'rank:1:perso',target:16})");
+ reunion(c,Q.ultimatum-1);assert.equal(reunion(c,Q.ultimatum-1),'ultimatum','objectif personnel');
  assert.doesNotThrow(()=>c.run('validateCareer(S)'));
 });
 
