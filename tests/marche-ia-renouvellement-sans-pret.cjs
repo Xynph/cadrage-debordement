@@ -54,6 +54,65 @@ try {
   assert.deepEqual(titulaire(false), { auDessusLimite: true, sousPlafond: true, garde: true, fin: 1, libre: false }, 'titulaire prolongé malgré la limite et l’âge');
   assert.deepEqual(titulaire(true), { auDessusLimite: true, sousPlafond: true, garde: false, fin: null, libre: true }, 'ligne sans la marque : règle d’avant');
   console.log('Titulaire d’un club géré prolongé (règle du 21/12), libre avec l’ancienne règle : OK');
+
+  // Piste C2 (21/12/2026, marque clubsGeresLibres) : pendant une fenêtre de recrutement, un club géré évalue la vraie note d'un
+  // libre à ±2 près (au lieu de la déduire de son salaire : 58 sous 7 000 €) et sa limite de salaire s'élargit de 3 % pour un libre.
+  const reperage = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const c = S.clubs[S.worldMode.leagues.elite.members.filter(id => id !== S.club)[3]];
+    const p = S.economy.freeAgents.find(x => x.age >= 18 && x.age < 30);
+    const avant = { rating: p.rating, salary: p.salary };
+    Object.assign(p, { rating: 80, salary: 3000 });
+    ${ancien ? 'globalThis.nativeAncienClubsGeresLibres = true;' : ''}
+    try {
+      const e = aiRosterEvidenceLibre(c, p), limite = aiRosterWageLimit(c);
+      return { note: e.quality, fourchette: [e.noteMin, e.noteMax], fenetre: aiRosterWageLimitFenetre(c) - Math.round(limite * 1.03), hors: aiRosterWageLimitFenetre(c) === limite };
+    } finally { delete globalThis.nativeAncienClubsGeresLibres; Object.assign(p, avant); }
+  })())`));
+  const nouveau = reperage(false), ancien = reperage(true);
+  assert.ok(nouveau.note >= 78 && nouveau.note <= 82 && nouveau.fourchette[0] === nouveau.note - 2 && nouveau.fourchette[1] === nouveau.note + 2, 'note réelle à ±2 : ' + JSON.stringify(nouveau));
+  assert.equal(nouveau.fenetre, 0, 'limite de la fenêtre : +3 %');
+  assert.equal(nouveau.hors, false);
+  assert.deepEqual([ancien.note, ancien.hors], [58, true], 'ligne sans la marque : note déduite du salaire, limite seule');
+  console.log('Libre repéré par la cellule d’un club géré (règle du 21/12), salaire seul avec l’ancienne règle : OK');
+  // Effet de la marge de la fenêtre : le meilleur joueur d'un club géré, rendu libre, demande 2 % de plus que ce que la limite
+  // de salaire laisse ; la fenêtre de recrutement (aiRosterMarketProposals) le reprend avec la règle, jamais sans (ni à 99 %
+  // de la limite, où les deux le reprennent).
+  const signes = (part, ancien) => jeu.bridge.vm.run(`JSON.stringify(S.worldMode.leagues.elite.members.filter(id => id !== S.club).filter(id => {
+    const c = S.clubs[id], q = [...c.players].sort((a, b) => b.rating - a.rating)[0], i = c.players.indexOf(q);
+    const avant = { salary: q.salary, contractEnd: q.contractEnd };
+    c.players.splice(i, 1);
+    Object.assign(q, { salary: Math.round(aiRosterWageLimit(c) * ${part}) - aiRosterPayroll(c), contractEnd: null });
+    ${ancien ? 'globalThis.nativeAncienClubsGeresLibres = true;' : ''}
+    try { return aiRosterMarketProposals([{ c, urgent: true }], [q]).length > 0; }
+    finally { delete globalThis.nativeAncienClubsGeresLibres; Object.assign(q, avant); c.players.splice(i, 0, q); }
+  }))`);
+  const marge = JSON.parse(signes(1.02, false)), margeAncienne = JSON.parse(signes(1.02, true));
+  assert.ok(marge.length > 0, 'un libre à 102 % de la limite est repris pendant la fenêtre');
+  assert.deepEqual(margeAncienne, [], 'sans la règle, aucun club ne dépasse sa limite');
+  assert.deepEqual(JSON.parse(signes(0.99, true)), JSON.parse(signes(0.99, false)), 'sous la limite, la règle ne change rien');
+  console.log('Marge de 3 % de la fenêtre appliquée au choix des clubs gérés (' + marge.length + ' clubs) : OK');
+  // Garde de la fenêtre (22/12/2026) : les deux meilleurs libres notés 75 ou plus qui accepteraient notre club sont laissés.
+  // Décor : notre XV est relevé le temps du calcul (à 4242, ces libres refuseraient notre club : vedettes-petits-clubs.cjs).
+  const gardes = ancien => JSON.parse(jeu.bridge.vm.run(`JSON.stringify((() => {
+    const pool = S.economy.freeAgents.filter(p => p.age >= 18 && p.age < 30).slice(0, 6), avant = pool.map(p => p.rating);
+    const nous = club().players.map(q => q.rating);
+    club().players.forEach(q => { q.rating = Math.min(99, q.rating + 25); });
+    pool.forEach((p, i) => { p.rating = [74, 90, 76, 88, 75, 60][i]; });
+    ${ancien ? 'globalThis.nativeAncienClubsGeresLibres = true;' : ''}
+    try {
+      const attendu = pool.filter(p => p.rating >= 75 && !vedetteRefus(p)).sort((a, b) => b.rating - a.rating).slice(0, 2).map(p => p.id);
+      return { gardes: [...aiRosterLibresGardes(pool)], attendu };
+    } finally {
+      delete globalThis.nativeAncienClubsGeresLibres;
+      pool.forEach((p, i) => { p.rating = avant[i]; });
+      club().players.forEach((q, i) => { q.rating = nous[i]; });
+    }
+  })())`));
+  const garde = gardes(false);
+  assert.equal(garde.attendu.length, 2, 'deux libres de 75 ou plus acceptent notre club');
+  assert.deepEqual(garde.gardes, garde.attendu, 'les deux meilleurs sont laissés pour nous');
+  assert.deepEqual(gardes(true).gardes, [], 'sans la marque, aucun libre n’est laissé');
+  console.log('Garde des deux meilleurs libres pendant la fenêtre : OK');
 } finally {
   jeu.fermer();
 }

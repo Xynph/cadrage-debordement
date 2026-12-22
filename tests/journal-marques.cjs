@@ -50,6 +50,7 @@ const ANCIEN = [
   ["nativeAncienPrevisionSemaineOuverte", "replay.previsionSemaineOuverte!==true"],
   ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
+  ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
   ["nativeAncienSurcoutTitulaire", "replay.surcoutTitulaire!==true"],
   ["nativeAncienPrimeLibreValeur", "replay.primeLibreValeur!==true"],
   ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
