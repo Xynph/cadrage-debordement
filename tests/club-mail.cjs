@@ -59,7 +59,8 @@ const CHOIX = { temps_de_jeu: 'plus_tard', relance_temps_de_jeu: 'promettre', ag
 const DELEGUES = ['tests_physiques', 'article', 'serie', 'rumeur', 'jalon', 'anniversaire', 'arbitre', 'meteo', 'une_derby', 'tour_championnats', 'recrue', 'bilan_match'];
 const FIN = '2026-10-21';
 // Décision de Léo (22/12/2026) : « c'est parfaitement normal qu'on puisse avoir plus de 3 courriers par jour ». Le plafond
-// (cadence.maxParJour) vaut pour la tournée ordinaire ; ces dépôts directs s'y ajoutent.
+// (cadence.maxParJour) vaut pour la tournée ordinaire ; ces dépôts directs s'y ajoutent. Même jour, pour la moyenne de 2,5 mails
+// par jour : « Oui, tournée ordinaire seulement ».
 const DEPOTS_DIRECTS = new Set(['point_crise', 'adieux', 'debut_jeune', 'cap_joueur', 'bilan_championnat', 'imprevu_verdict', 'imprevu_facture', 'dilemme_suite', 'depart_suivi']);
 const sha = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 const ouvrir = dir => M.ouvrir({ dataDir: dir, deferredCommits: true, testVm: true, mandatoryPress: false, journal: true, savePolicy: 'semaine' });
@@ -135,14 +136,15 @@ test('Carrière Monde : courrier varié, réponses enregistrées, monde inchang�
     console.log('Types :', types.join(', '));
     console.log('Réponses :', reponses.join(', '));
     assert.ok(types.length >= 25, 'au moins 25 types de mails : ' + types.length);
-    // Pas de spam : plafond de la tournée ordinaire respecté chaque jour, et en moyenne moins de trois mails par jour, tout compris.
+    // Pas de spam : plafond de la tournée ordinaire respecté chaque jour, et en moyenne moins de trois mails par jour.
     for (const type of DEPOTS_DIRECTS) assert.ok(DATA.types[type], 'type de dépôt direct connu : ' + type);
     const tournee = {};
     for (const x of mails) if (!DEPOTS_DIRECTS.has(x.type)) (tournee[x.date] ??= []).push(x.type);
     for (const [d, l] of Object.entries(tournee)) assert.ok(l.length <= DATA.cadence.maxParJour, d + ' : ' + l.length + ' mails de la tournée ordinaire (' + l.join(', ') + ')');
     const jours = Math.round((Date.parse(m.meta.calendarToday) - Date.parse(mails[0].date)) / 86400000) + 1;
     assert.ok(receptions >= 5, receptions + ' réceptions contrôlées');
-    assert.ok(mails.length <= 2.5 * jours, mails.length + ' mails en ' + jours + ' jours');
+    const ordinaires = Object.values(tournee).flat().length;
+    assert.ok(ordinaires <= 2.5 * jours, ordinaires + ' mails de la tournée ordinaire en ' + jours + ' jours (' + mails.length + ' en tout)');
     // Formulations : jamais deux fois de suite la même pour un type ; textes presque tous distincts.
     const dernier = {};
     for (const x of mails) {
