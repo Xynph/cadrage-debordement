@@ -5,6 +5,7 @@ const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const G = preload("res://ui/game_skin.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 const ClubUI = preload("res://ui/immersive08/club_ui.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const Fatigue = preload("res://ui/immersive08/fatigue_overview.gd")
@@ -51,6 +52,7 @@ var staff: Array
 var training: Dictionary
 var support: Dictionary
 var locked := false
+var ete := ""
 var trained := false
 var active_tab := 0
 var week_panel: Panel
@@ -87,7 +89,9 @@ func _build() -> void:
 	watched.sort_custom(func(a: Dictionary, b: Dictionary): return _risk(a) > _risk(b))
 	staff = _staff_members()
 	trained = meta.get("trained", false)
-	locked = not app._live().is_empty() or meta.get("phase") == "ended"
+	# Été vécu jour après jour : aucune séance avant l'ouverture du calendrier (ui/seance_ete.gd).
+	ete = SeanceEte.mot(app.model)
+	locked = not app._live().is_empty() or meta.get("phase") == "ended" or not ete.is_empty()
 	if not app.management_ui.get("immersive_training") is Dictionary:
 		app.management_ui.immersive_training = {}
 	state = app.management_ui.immersive_training
@@ -155,7 +159,7 @@ func _open_metric(index: int) -> void:
 func _captions(fixture: Dictionary) -> Array:
 	var focus: Dictionary = training.get("collective", {})
 	var focus_label := _label(focus, "Sans préparation spécifique")
-	var state_caption := "Séance effectuée" if trained else "Séance indisponible" if locked else ""
+	var state_caption := "Séance effectuée" if trained else _indisponible() if locked else ""
 	var plans: Array = support.get("training", {}).get("plans", [])
 	return [
 		state_caption, focus_label, P.plural(plans.size(), "plan", "plans") if not plans.is_empty() else "", "%d joueurs" % squad.size(),
@@ -434,7 +438,7 @@ func _selection(index: int) -> void:
 	D.text(holder, 14, 154, "Préparation du groupe", 20, C.MUTED, 500, 445)
 	var unavailable := index == 0 and (trained or locked)
 	var action_label: String = slot[4]
-	if unavailable: action_label = "Séance effectuée" if trained else "Séance indisponible"
+	if unavailable: action_label = "Séance effectuée" if trained else _indisponible()
 	var action := _action(holder, Rect2(17, 181, 453, 52), action_label, func(): _open_slot(index), false, "" if unavailable else "arrow", "TrainingEditSelected")
 	action.disabled = unavailable
 
@@ -580,6 +584,7 @@ func _groups() -> void:
 func _plans_reason() -> String:
 	if trained: return "Séance déjà effectuée cette semaine."
 	if not app._live().is_empty(): return "Match en cours."
+	if not ete.is_empty(): return ete
 	return "Les plans ne sont disponibles qu'en période de championnat."
 
 func _individuals() -> void:
@@ -628,6 +633,10 @@ func _open_slot(index: int) -> void:
 		11: app._navigate("Match")
 		12, 13: _open_tab(3)
 
+## Mot de la séance indisponible : l'été, le jour où les séances reprennent.
+func _indisponible() -> String:
+	return ete if not ete.is_empty() else "Séance indisponible"
+
 func _validate() -> void:
 	if locked or trained: return
 	var mode := str(state.get("mode", ""))
@@ -643,7 +652,7 @@ func _mode_dialog(validate: bool) -> void:
 	var dialog: AcceptDialog = window[0]
 	body.add_child(C.wrap("Une séance collective peut être effectuée chaque semaine. Ajuste d’abord la préparation spécifique et les charges individuelles.", 22, C.IVORY, true))
 	if trained or locked:
-		body.add_child(C.wrap("Séance effectuée cette semaine." if trained else "Séance indisponible pendant le match ou après la saison.", 22, C.MUTED, true))
+		body.add_child(C.wrap("Séance effectuée cette semaine." if trained else ete if not ete.is_empty() else "Séance indisponible pendant le match ou après la saison.", 22, C.MUTED, true))
 	else:
 		var selected: String = state.get("mode", state.get("stored_mode"))
 		for id: String in MODES:

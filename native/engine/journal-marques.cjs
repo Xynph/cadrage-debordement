@@ -27,6 +27,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienFeuilleAmicale",marque:"feuilleAmicale",doc:"Avant feuilleAmicale : le jour d'un amical, les internationaux en tournée restaient sur la feuille jusqu'au coup d'envoi (avant-saison.cjs)."},
   {ancien:"nativeAncienVeilleDerby",marque:"veilleDerby",doc:"Avant veilleDerby : aucun courrier de la veille d'un derby (club-mail.cjs, 19/12/2026)."},
   {ancien:"nativeAncienPresseRoles",marque:"presseRoles",seulement:"press_conference",doc:"Avant presseRoles : le joueur affiché sous une question de conférence ne tenait pas forcément son rôle (press.cjs)."},
+  {ancien:"nativeAncienSeanceEte",marque:"seanceEte",seulement:"train",doc:"Avant seanceEte : pendant l'été vécu jour après jour, « Effectuer la séance » ouvrait le calendrier au 17 août et l'été entier disparaissait (avant-saison.cjs seancesSuspendues, worker.cjs, 22/12/2026)."},
   {ancien:"nativeAncienRiviere",marque:"riviereCentre",doc:"Avant riviereCentre : ni total du centre ni départs notés pour la rivière des générations (academy.cjs)."},
   {ancien:"nativeAncienResteNote",marque:"resteNote",doc:"Avant resteNote : la transition annuelle arrondissait la note chaque saison et un déclin de moins d'un demi-point par an s'effaçait (in-season-development.cjs, 20/12/2026)."},
   {ancien:"nativeAncienArchives",marque:"archivesDetaillees",doc:"Avant archivesDetaillees : saison close archivée sans lignes finales ni phases finales (world-career.cjs, archiveDetail)."},

@@ -1309,6 +1309,7 @@ function createBridge(options={}){
     if(/^(extend_contract|recruit|precontract_offer|affaire_|interclub_)/.test(command))action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
     // Conférence de presse : joueur choisi selon le rôle de la question (press.cjs, 16/12/2026).
     if(command==='press_conference')action.presseRoles=true;
+    if(command==='train')action.seanceEte=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1747,6 +1748,8 @@ function createBridge(options={}){
      // À partir d'ici la commande peut modifier la carrière ; avant, un refus la laisse intacte (voir le catch).
      mutating=true;
      // Coup d'envoi et validation d'un amical : l'avant-saison continue.
+     // Été vécu jour après jour : aucune séance avant l'ouverture, la commande ne fait plus sauter l'été (avant-saison.cjs, seancesSuspendues).
+     if(command==='train'&&run('CDPreseason.seancesSuspendues(S)'))throw Error('Les séances reprennent à l’ouverture de la saison.');
      if(!selectionCoup&&!selectionClore&&PRESEASON_OPENERS.has(command)&&run('!!CDPreseason.pending(S)')&&!((command==='begin_match'||command==='finish_round')&&run('!!CDReprise.rencontre(S)')))run('CDPreseason.open(S)');
      if(!selectionCoup&&!selectionDirect&&BLOCKED_AFTER_RESULT.has(command)&&run('nativeDailyStatus()?.resultConfirmed===true'))throw Error('Résultat confirmé. Continue jusqu’à la clôture de la semaine.');
      if(command==='interclub_negotiate'||command==='affaire_devis'||command==='affaire_devis_contrat'||command==='academy_groups_preview'){

@@ -49,6 +49,8 @@ function factory(){
    if(jm-1>=0)jours[jm-1].kind='veille';
    seance=jm>=3?jm-3:jm+2<=6?jm+2:null;
   }else seance=2;
+  // Été vécu jour après jour : aucune séance ne se joue avant l'ouverture (avant-saison.cjs, seancesSuspendues), aucune n'est montrée.
+  if(typeof CDPreseason!=='undefined'&&CDPreseason.seancesSuspendues(s))seance=null;
   if(seance!==null){
    jours[seance].kind='seance';
    Object.assign(jours[seance],{charge,focus:typeof s.collectiveFocus==='string'?s.collectiveFocus:'aucune',done:s.trained===true});
