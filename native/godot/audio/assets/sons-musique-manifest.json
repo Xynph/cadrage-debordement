@@ -315,7 +315,7 @@
   },
   {
    "id": "indie-pop-rock",
-   "title": "Troisième mi-temps",
+   "title": "3e mi-temps",
    "file": "music/pistes/indie-pop-rock.ogg",
    "duration_seconds": 120.0,
    "bytes": 986510,
@@ -359,7 +359,7 @@
   },
   {
    "id": "orchestral-drame",
-   "title": "Dernier quart d'heure",
+   "title": "Dernier quart",
    "file": "music/pistes/orchestral-drame.ogg",
    "duration_seconds": 120.0,
    "bytes": 887342,
@@ -403,7 +403,7 @@
   },
   {
    "id": "piano-cordes-drame",
-   "title": "Avant le coup d'envoi",
+   "title": "Coup d'envoi",
    "file": "music/pistes/piano-cordes-drame.ogg",
    "duration_seconds": 120.0,
    "bytes": 823308,
