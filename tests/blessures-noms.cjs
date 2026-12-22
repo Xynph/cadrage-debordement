@@ -123,3 +123,21 @@ test('Écrans : chaque type a sa zone du corps (fenêtre de blessure, planche de
     assert.ok(corps.has(mp[k] || k), k + ' : point de la planche');
   }
 });
+
+test('Réglage de consignes (ligne set_tactics, jamais marquée) : table d’avant en direct comme au rejeu, journal léger', () => {
+  const tirer = () => typer(echantillon(400)).clubs[0].players.map(p => p.injuryType);
+  globalThis.nativeAncienNomsBlessures = true;
+  let ancien;
+  try { ancien = tirer(); } finally { delete globalThis.nativeAncienNomsBlessures; }
+  globalThis.nativeCommand = 'set_tactics';
+  try { assert.deepEqual(tirer(), ancien, 'en direct, sans drapeau : table d’avant'); } finally { delete globalThis.nativeCommand; }
+  globalThis.nativeCommand = 'advance_day';
+  try { assert.notDeepEqual(tirer(), ancien, 'autre commande : table élargie'); } finally { delete globalThis.nativeCommand; }
+  // La marque n'est écrite que hors set_tactics (worker.cjs) et n'a pas d'exception dans le registre.
+  const worker = fs.readFileSync(path.join(__dirname, '../native/engine/worker.cjs'), 'utf8');
+  const leger = worker.match(/\.\.\.\(command==='set_tactics'\?\{\}:\{amicalDirect:true[^}]*\}\)/);
+  assert.ok(leger && /nomsBlessures:true/.test(leger[0]), 'marque dans le bloc hors set_tactics');
+  assert.equal(worker.split('nomsBlessures:true').length - 1, 2, 'ligne ordinaire et ligne d’avance différée');
+  const m = require('../native/engine/journal-marques.cjs').MARQUES.find(x => x.marque === 'nomsBlessures');
+  assert.ok(m && !m.sauf && !m.seulement);
+});
