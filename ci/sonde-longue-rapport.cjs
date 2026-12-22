@@ -29,11 +29,11 @@ for (const r of R) {
   out.push('### Durée, mémoire, sauvegarde', '', `Plafonds : ${k(L.maxSaveNodes)} nœuds, ${Math.round(L.saveBytes / 1048576)} Mio de texte (export), tableaux de ${L.tableau} éléments, connaissance ${k(L.connaissance)}, évolution ${k(L.evolution)}, ${L.maxMatches} rencontres. « Pire » = le plus haut des contrôles de la saison (en cours de saison, à sa fin, puis après « Saison suivante »).`, '');
   const ligneCtl = (nom, s, ctls, extra) => {
     const pire = cle => Math.max(...ctls.map(c => c.parts[cle]));
-    const gros = ctls.map(c => c.tableaux[0]).sort((a, b) => b[0] - a[0])[0];
+    const gros = ctls.map(c => c.tableaux.find(t => t[1] !== 'potentialEvolution.records[]') || c.tableaux[0]).sort((a, b) => b[0] - a[0])[0];
     const fin = ctls.find(c => c.moment === 'fin de saison') || ctls[ctls.length - 1];
-    return [nom, ...extra, fin.mo, fin.gzipMo, k(Math.max(...ctls.map(c => c.noeuds))), pc(pire('noeuds')), pc(pire('octets')), pc(pire('connaissance')), pc(pire('evolution')), gros[0] + ' (' + gros[1] + ')', pc(pire('tableau')), pc(pire('rencontres')), pc(pire('libres')), pc(pire('marche')), pc(pire('effectif')), pc(pire('centre')), pc(pire('profil')), Math.max(...ctls.map(c => c.validationMs)), ctls.every(c => c.valide) ? 'oui' : 'NON : ' + ctls.find(c => !c.valide).erreur.slice(0, 120)];
+    return [nom, ...extra, fin.mo, fin.profilMo, fin.gzipMo, k(Math.max(...ctls.map(c => c.noeuds))), pc(pire('noeuds')), pc(pire('octets')), pc(pire('exportCompresse')), pc(pire('connaissance')), pc(pire('evolution')), gros[0] + ' (' + gros[1] + ')', pc(pire('tableau')), pc(pire('rencontres')), pc(pire('libres')), pc(pire('marche')), pc(pire('effectif')), pc(pire('centre')), pc(pire('profil')), Math.max(...ctls.map(c => c.validationMs)), ctls.every(c => c.valide) ? 'oui' : 'NON : ' + ctls.find(c => !c.valide).erreur.slice(0, 120)];
   };
-  table(['Saison', 'Saison (min)', 'Passage (min)', 'Pic RSS (Mo)', 'Pic tas (Mo)', 'Texte fin (Mo)', 'gzip (Mo)', 'Nœuds max', '% nœuds', '% octets', '% connaissance', '% évolution', 'Plus grand tableau', '% tableau', '% rencontres', '% libres', '% marché', '% effectif', '% centre', '% profil (64 Mio)', 'Validation (ms)', 'Valide'],
+  table(['Saison', 'Saison (min)', 'Passage (min)', 'Pic RSS (Mo)', 'Pic tas (Mo)', 'Texte fin (Mo)', 'Profil fin (Mo)', 'gzip (Mo)', 'Nœuds max', '% nœuds', '% texte brut / export', '% export compressé', '% connaissance', '% évolution', 'Plus grand tableau (hors anneau)', '% tableau', '% rencontres', '% libres', '% marché', '% effectif', '% centre', '% profil (64 Mio)', 'Validation (ms)', 'Valide'],
     [ligneCtl('création', null, [r.creation.controle], [r.creation.minutes, '–', r.creation.rssMo, '–']), ...S.map(s => ligneCtl(s.n, s, [...s.controles, s.controleFin, s.controleApres], [s.minutesSaison, s.minutesPassage, s.picRssMo, s.picTasMo]))]);
 
   out.push('### Le monde au début de chaque saison (après « Saison suivante »)', '');

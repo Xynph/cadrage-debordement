@@ -35,6 +35,11 @@ const SORTIE = opt('--sortie', null), BUDGET_MIN = Number(opt('--budget-minutes'
 const GARDE = args.includes('--garde'), GARDE_PLAFOND = Number(opt('--garde-plafond', 0.9)), GARDE_MEMOIRE_MO = Number(opt('--garde-memoire-mo', 0));
 const CONDITIONS = opt('--conditions', 'rapide');
 if (!['rapide', 'jeu'].includes(CONDITIONS)) { console.error('--conditions rapide|jeu'); process.exit(2); }
+// Tableaux que le moteur tient lui-même à 2000 éléments (anneau) : pleins dès la saison 1, sans risque.
+const ANNEAUX = ['potentialEvolution.records[]'];
+// « octets » : texte brut contre le plafond de l'export (24 Mio) ; dépassé dès la saison 1, l'export se compresse alors
+// (« exportCompresse » est la vraie distance). Ce n'est pas la sauvegarde du jeu (« profil », 64 Mio) : pas une alerte.
+const SANS_ALERTE = ['octets'];
 const RECRUES_MAX = 8, REFUS_MAX = 6;
 // Plafonds durs de la validation (dist/saves.js, safeTree) qui ne sont pas portés par l'édition.
 // libres et marché : min(1900, clubs × 20) ; profil : fichier donnees.json écrit par le jeu (native/engine/profile-safety.cjs).
@@ -108,7 +113,7 @@ globalThis.__sl={
  // objets et chaînes, profondeur. Ne valide rien : c'est la jauge, la validation est nativeValidateSaved(true).
  jauge(){
   const K=S.playerKnowledge,E=S.potentialEvolution;let n=0,k=0,e=0,prof=0,chaine=0,chaineOu='';
-  const tabs=[],objs=[],note=(l,len,ou)=>{if(l.length<3||len>l[l.length-1][0]){l.push([len,ou]);l.sort((a,b)=>b[0]-a[0]);if(l.length>3)l.pop();}};
+  const tabs=new Map(),objs=new Map(),note=(l,len,ou)=>{if(!(l.get(ou)>=len))l.set(ou,len);},haut=l=>[...l].map(([ou,len])=>[len,ou]).sort((a,b)=>b[0]-a[0]).slice(0,5);
   const visite=(v,p,ou,z)=>{
    if(z===1)k++;else if(z===2)e++;else n++;if(p>prof)prof=p;
    if(typeof v==='string'){if(v.length>chaine){chaine=v.length;chaineOu=ou;}}
@@ -116,7 +121,7 @@ globalThis.__sl={
    else if(v&&typeof v==='object'){const ks=Object.keys(v);note(objs,ks.length,ou);for(const c of ks){const x=v[c];visite(x,p+1,p<3?(ou?ou+'.':'')+(p===1&&/^\\d+$/.test(c)?'*':c):ou,z||(x===K&&K!==undefined?1:x===E&&E!==undefined?2:0));}}
   };
   visite(S,0,'',0);
-  return JSON.stringify({noeuds:n,connaissance:k,evolution:e,profondeur:prof,chaine:[chaine,chaineOu],tableaux:tabs,objets:objs,
+  return JSON.stringify({noeuds:n,connaissance:k,evolution:e,profondeur:prof,chaine:[chaine,chaineOu],tableaux:haut(tabs),objets:haut(objs),
    rencontres:Math.max((S.worldMode?.fixtures||[]).length,(S.history||[]).length),libres:(S.economy?.freeAgents||[]).length,marche:(S.market||[]).length,
    effectifMax:Math.max(...S.clubs.map(c=>c.players.length)),centreMax:Math.max((S.development?.academy||[]).length,...(S.aiRoster?.academies||[]).map(a=>a.players.length)),
    planning:(S.calendarPlanning?.history||[]).length,plafondLibres:Math.min(1900,S.clubs.length*20)});
@@ -149,14 +154,16 @@ function controle(saison, moment) {
   const texte = run('JSON.stringify(S)'), octets = Buffer.byteLength(texte, 'utf8');
   // Le profil du jeu range l'état comme une chaîne JSON dans donnees.json : même texte, échappé une fois de plus.
   const profilOctets = Buffer.byteLength(JSON.stringify(texte), 'utf8');
+  const gzip = zlib.gzipSync(texte, { level: 6 }).length;
   const c = {
     saison, moment, semaine: run('S.round'), phase: run('S.phase'), valide: validation.ok, validationMs: validation.ms, erreur: validation.erreur || null,
-    octets, mo: mo(octets), profilMo: mo(profilOctets), gzipMo: mo(zlib.gzipSync(texte, { level: 1 }).length), ...jauge,
+    octets, mo: mo(octets), profilMo: mo(profilOctets), gzipMo: mo(gzip), ...jauge,
   };
   const L = rapport.plafonds;
   c.parts = {
     octets: octets / L.saveBytes, noeuds: jauge.noeuds / L.maxSaveNodes, connaissance: jauge.connaissance / PLAFONDS.connaissance,
-    evolution: jauge.evolution / PLAFONDS.evolution, tableau: jauge.tableaux[0][0] / PLAFONDS.tableau, chaine: jauge.chaine[0] / PLAFONDS.chaine,
+    evolution: jauge.evolution / PLAFONDS.evolution, tableau: (jauge.tableaux.find(t => !ANNEAUX.includes(t[1])) || [0])[0] / PLAFONDS.tableau,
+    exportCompresse: gzip * 4 / 3 / L.saveBytes, chaine: jauge.chaine[0] / PLAFONDS.chaine,
     profondeur: jauge.profondeur / PLAFONDS.profondeur, rencontres: jauge.rencontres / L.maxMatches,
     libres: jauge.libres / jauge.plafondLibres, marche: jauge.marche / jauge.plafondLibres, effectif: jauge.effectifMax / PLAFONDS.effectif,
     centre: jauge.centreMax / PLAFONDS.centre, planning: jauge.planning / PLAFONDS.planning, profil: profilOctets / PLAFONDS.profilOctets,
@@ -261,7 +268,7 @@ for (const c of tousControles) for (const [cle, part] of Object.entries(c.parts)
 rapport.pires = pire;
 if (rapport.etat === 'bloquee') rapport.alertes.push('Carrière bloquée : ' + rapport.arret.raison);
 if (rapport.refusSauvegarde.length) rapport.alertes.push('Sauvegarde refusée ' + rapport.refusSauvegarde.length + ' fois, la première en saison ' + rapport.refusSauvegarde[0].saison + ' : ' + rapport.refusSauvegarde[0].erreur);
-for (const [cle, p] of Object.entries(pire)) if (p.part >= GARDE_PLAFOND) rapport.alertes.push(`Plafond « ${cle} » à ${Math.round(p.part * 100)} % (saison ${p.saison}, ${p.moment})`);
+for (const [cle, p] of Object.entries(pire)) if (p.part >= GARDE_PLAFOND && !SANS_ALERTE.includes(cle)) rapport.alertes.push(`Plafond « ${cle} » à ${Math.round(p.part * 100)} % (saison ${p.saison}, ${p.moment})`);
 if (GARDE_MEMOIRE_MO > 0 && rapport.picRssProcessusMo > GARDE_MEMOIRE_MO) rapport.alertes.push(`Mémoire : pic de ${rapport.picRssProcessusMo} Mo, au-delà de ${GARDE_MEMOIRE_MO} Mo`);
 ecrire();
 try { jeu?.fermer(); } catch { /* déjà fermé */ }
