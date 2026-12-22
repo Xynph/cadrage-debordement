@@ -51,6 +51,8 @@ const ANCIEN = [
   ["nativeAncienDefaiteRecit", "replay.defaiteRecit!==true"],
   ["nativeAncienPlafondRecit", "replay.plafondRecit!==true"],
   ["nativeAncienClubsGeresLibres", "replay.clubsGeresLibres!==true"],
+  ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
+  ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
   ["nativeAncienJaugeConseil", "replay.jaugeConseil!==true"],
   ["nativeAncienSurcoutTitulaire", "replay.surcoutTitulaire!==true"],
   ["nativeAncienPrimeLibreValeur", "replay.primeLibreValeur!==true"],
@@ -58,6 +60,7 @@ const ANCIEN = [
   ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
   ["nativeAncienRenvoi", "replay.renvoiManager!==true"],
+  ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');

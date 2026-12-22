@@ -23,6 +23,11 @@
 // pesées (ci/suite-weights-planification.json, ci/poids-planification.cjs), le pic rejoué de tests/ci-shard-replay.cjs
 // passait de 2685 à 2906 s à dix-neuf lots (2719 à 21, 2620 à 22) ; 2497 s à vingt-trois (limite 2700, inchangée). 23 lots JS + 10 Godot = 33 jobs.
 const SHARD_COUNT = 23;
+// 22/12/2026 : une PR en couverture allégée (godot-ui, web, native-art) et en mode rapide ne remplit que les huit premiers
+// lots ; les autres gardent leur nom (listes exactes des gates) mais sautent toutes leurs étapes et rendent la machine en
+// quelques secondes. Mesure (runs 51043624556, 51054523444, 51063228891) : 23 lots de 1,3 à 1,7 min pour 40 à 45 min de suites,
+// dont 7 à 9 min d'installation, et 3,5 à 5 min d'attente médiane d'une machine. Même valeur dans tests.yml (LOT_UTILE).
+const LOTS_ALLEGES = 8;
 // Sauvegarde de fin de saison (étape hors suites, dans le dernier lot) : médiane de 18 mesures 863 s, +15 %.
 const MOBILITE_PREPARATION_S = 992;
 const SHARD_PARALLEL = 3;
@@ -106,6 +111,6 @@ function shardSeries(jobs) {
 }
 
 module.exports = {
-  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_SHARD_COUNT_COMPLET, GODOT_LOTS_EXPR, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
+  SUITES_DOUBLES, MOBILITE_PREPARATION_S, SHARD_COUNT, LOTS_ALLEGES, SHARD_PARALLEL, PHYSICAL_CORES, RAPIDE_MAX_S, RAPIDE_GODOT_MAX_S, EXCLUSIVE_CAP, EXCLUSIVE_WEIGHT, GODOT_SHARD_COUNT, GODOT_SHARD_COUNT_COMPLET, GODOT_LOTS_EXPR, GODOT_GARDE_COUNT, SHARD_JOBS, SHARD_JOB_SKIPPED, OFFICIAL_JOBS,
   GODOT_JOBS, GODOT_JOB_SKIPPED, isInformativeJob, officialJobs, shardSeries, shardJob
 };

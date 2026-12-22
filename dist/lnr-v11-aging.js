@@ -43,7 +43,9 @@ function step(p,state,{minutes=0,training=0,injuryWeeks=0,load=0}={}){
   const growth=growthRate*maturity*exposure*headroom*growthIndividual;
   const start=group==='quick'?peak+4:group==='strength'?peak+4:group==='endurance'?31:group==='mental'?peak+7:peak+5;
   const rate=group==='quick'?1.05:group==='strength'?.5:group==='endurance'?.7:group==='mental'?.08:.15;
-  const decline=age>=start?rate*Math.min(2.5,1+(age-start)/8)*declineIndividual:0;
+  // Courbe d'âge (piste D, 22/12/2026) : déclin multiplié par progression-age.json (declin.facteur, marque courbeAge).
+  const facteurDeclin=typeof nativeProgressionAge!=='undefined'&&globalThis.nativeAncienCourbeAge!==true?nativeProgressionAge.declin.facteur:1;
+  const decline=age>=start?rate*Math.min(2.5,1+(age-start)/8)*declineIndividual*facteurDeclin:0;
   const to=C.round(clamp(from+growth-decline,20,97));
   copy.attributesV2[key]=to;
   if(to!==from)changes.push({attribute:key,from,to,kind:'age-and-exposure-gameplay-estimate',group});

@@ -128,6 +128,10 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		var id := str(action.name)
 		if id.begins_with("InboxOpen") or id in ["InboxClubMailOpen", "InboxRecalibratePreparation"]:
 			C.style_bouton_contour(action, 19)
+			# 12 px réels à l'écran : le gabarit est ajusté au pied de page (échelle ≈ 0,977 à 1280 × 720).
+			var gabarit: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
+			var echelle: float = gabarit.scale.y if gabarit != null and gabarit.scale.y > 0.0 else 1.0
+			action.add_theme_font_size_override("font_size", maxi(action.get_theme_font_size("font_size"), ceili(12.0 / echelle - .02)))
 		# « Le recevoir » (lot 5) reste l'action principale (aplat doré) : c'est elle qui ouvre l'entretien.
 		elif id == "InboxKeepPreparation":
 			C.style_bouton_lien(action, 19)

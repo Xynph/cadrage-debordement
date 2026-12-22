@@ -192,6 +192,17 @@ module.exports={
    }
    st.observed={context:c,players,objectives,warning};promote(st);
   }
+  // Départs et guérisons survenus après observe() dans la même commande (1er juillet, fin de prêt, joker médical, clause : worker.cjs) :
+  // le point médical d'un joueur qui n'est plus au club, ou qui n'a plus rien à décider, expire comme dans observe(). Sinon la
+  // carrière était refusée (« joueur absent ou suivi médical indisponible ») et la journée ne pouvait plus passer. Sans marque de
+  // journal : validate() refusait déjà cet état, aucune ligne acceptée ne le contient.
+  function expirer(){
+   const st=S?.clubMeetings;if(!st||!hasClub())return;
+   const du=e=>e?.kind!=='medical'||roster().some(p=>p.id===e.playerId&&(e.completed||p.injury>0||stage(p)==='reprise'));
+   if(du(st.current)&&st.queue.every(du))return;
+   if(!du(st.current))st.current=null;
+   st.queue=st.queue.filter(du);promote(st);
+  }
   function guard(command,payload={}){
    const st=S?.clubMeetings,e=st?.current||st?.queue?.[0];
    if(!hasClub()||!e||passive(command)||command==='new_career')return true;
@@ -248,6 +259,6 @@ module.exports={
    return true;
   }
   function clearTransient(){advanceFrom=null;}
-  return {project,validate,execute,observe,guard,installHooks,clearTransient};
+  return {project,validate,execute,observe,expirer,guard,installHooks,clearTransient};
  }
 };

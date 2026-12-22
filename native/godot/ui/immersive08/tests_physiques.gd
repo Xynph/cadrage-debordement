@@ -157,7 +157,7 @@ static func _ligne(cadre: Control, app: Control, c: Dictionary, rect: Rect2, i: 
 	ligne.set_meta("player_id", str(j.get("id", "")))
 	cadre.add_child(ligne)
 	D.place(ligne, rect)
-	if i % 2 == 0: D.rect(ligne, Rect2(0, 0, rect.size.x, rect.size.y), Charte.PANNEAU_2, 6).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 	var id := str(j.get("id", ""))
 	Panneaux._bouton(ligne, Rect2(0, 0, rect.size.x, rect.size.y), func(): ouvrir_fiche(app, id), "TestsPhysiquesOuvrir%d" % i, str(j.get("name", "")))
 	var res: Array = RESULTATS[bool(c.ok)]

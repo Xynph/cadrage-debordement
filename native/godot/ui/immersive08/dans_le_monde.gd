@@ -281,8 +281,9 @@ static func _liste(page, y: float, bas: float, ligues: Array, liste: Array) -> v
 	for a: Dictionary in liste:
 		if yy + 72 > bas: break
 		var col := _couleur_ligue(ligues, str(a.ligue))
-		var ligne := D.rect(page, Rect2(x, yy, lw, 72), Charte.PANNEAU if i % 2 == 0 else Charte.PANNEAU_2, 10)
+		var ligne := D.rect(page, Rect2(x, yy, lw, 72), Color.TRANSPARENT, 10)
 		ligne.name = "MondeActu%d" % i
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 		_survol(ligne)
 		_image(ligne, str(a.image), Rect2(8, 8, 96, 56), 8)
 		D.rect(ligne, Rect2(112, 10, 5, 52), col, 2)
