@@ -14,14 +14,14 @@
 //
 // Sauvegarde, posée à la création seulement (worker.cjs, marque de journal `renvoiManager`) ; une carrière d'avant n'a rien :
 //  S.renvoi = {version:1, club, depuis:{saison, semaine}, saison, etape:'serein'|'averti'|'ultimatum', semaine:clé|null,
-//   lettre:semaine|null (dernière lettre de la saison), ultimatum:null|{semaine, echeance, date, reponse:null|'engager'|'temps'},
+//   lettre:semaine|null (dernière lettre de la saison), ultimatum:null|{semaine, echeance, date},
 //   ultimatumSaison:bool, detente:bool, depart:null|{saison, semaine, motif, postes:[id]}, fin:null|{saison, semaine, motif},
 //   renvois:[{saison, semaine, club, vers, motif}]}.
 // Projection : clubLife.renvoiManager = {etape, echeance, detente, postes, renvois} | null.
 const files=Object.freeze([]),commands=Object.freeze(['renvoi_detente']);
 const prelude='const nativeRenvoiReglages='+JSON.stringify(require('./renvoi-manager.json'))+';';
 function factory(){
- const VERSION=1,MAX_RENVOIS=20,ETAPES=['serein','averti','ultimatum'],MOTIFS=['ultimatum','confiance'],REPONSES=['engager','temps'];
+ const VERSION=1,MAX_RENVOIS=20,ETAPES=['serein','averti','ultimatum'],MOTIFS=['ultimatum','confiance'];
  // Renvoyé (poste à choisir) ou carrière terminée : seules ces commandes passent.
  const LIBRES=Object.freeze(['save','import','new_career','club_mail_reply','press_policy','league_benchmark','interclub_negotiate','affaire_devis','affaire_devis_contrat','academy_groups_preview']);
  const R=()=>nativeRenvoiReglages;
@@ -84,7 +84,8 @@ function factory(){
  }
  const faits=s=>{
   const o=(s.nativeBoardCalendar?.season===s.season?s.nativeBoardCalendar.objectives:[]).find(x=>x.type==='rank');
-  return {club:nom(s,s.club),classement:situation(s,s.club),objectif:o?(o.target===1?'la première place':'la '+o.target+'e place'):'un meilleur classement'};
+  const classement=situation(s,s.club),objectif=o?(o.target===1?'la première place':'la '+o.target+'e place'):'un meilleur classement',L=R().constats[o&&rang(s,s.club)<=o.target?'tenu':'retard'];
+  return {club:nom(s,s.club),classement,objectif,constat:L[hash(cle(s)+':'+s.club)%L.length].replace('{classement}',classement).replace('{objectif}',objectif)};
  };
  function avertir(s,st){
   const w=semaine(s),recente=st.lettre!==null&&w-st.lettre<R().delais.rappel;
@@ -95,7 +96,7 @@ function factory(){
  function ultimer(s,st){
   const w=semaine(s),n=R().delais.ultimatum,d=aujourdhui(s);
   st.etape='ultimatum';st.lettre=w;st.ultimatumSaison=true;
-  st.ultimatum={semaine:w,echeance:w+n,date:d?plus(d,7*n):null,reponse:null};
+  st.ultimatum={semaine:w,echeance:w+n,date:d?plus(d,7*n):null};
   ecrire(s,'renvoi_ultimatum',s.club,{...faits(s),echeance:st.ultimatum.date?jourMois(st.ultimatum.date):'dans '+pluriel(n,'semaine'),semaines:pluriel(n,'semaine')},{attente:true});
  }
  function calmer(st,etape='serein'){st.etape=etape;st.ultimatum=null;}
@@ -106,7 +107,7 @@ function factory(){
   if(typeof news==='function')news('Le conseil de '+nom(s,s.club)+' met fin à ton contrat.');
   if(!ids.length)return finir(s,st,motif);
   st.depart={...ici,postes:ids};
-  ecrire(s,'renvoi_conseil',s.club,{...faits(s),duree:duree(s,st),clubs:pluriel(ids.length,'club')});
+  ecrire(s,'renvoi_conseil',s.club,{...faits(s),duree:duree(s,st)});
   for(const id of ids){
    const pr=s.clubDirections?.clubs?.[id]?.president?.name;
    ecrire(s,'renvoi_poste',id,{club:nom(s,id),president:pr||'Le président de '+nom(s,id),classement:situation(s,id),championnat:ligue(s,id),matchs:pluriel(restants(s,id,semaine(s)),'match'),ancien:nom(s,s.club)},{attente:true,club:id});
@@ -140,6 +141,8 @@ function factory(){
  // Après chaque commande (worker.cjs), avant le courrier du jour.
  function observe(){
   const s=etat();
+  // Sélectionneur seul : le compteur de semaines ne part qu'au retour dans un club.
+  if(regle(s)&&s.national?.role?.club===false){s.renvoi=nouveau(s,s.renvoi);return 0;}
   if(!regle(s)||!monde(s)||s.live||s.phase!=='league'||s.worldMode.day)return 0;
   const st=s.renvoi;
   if(st.depart||st.fin||st.semaine===cle(s))return 0;
@@ -151,13 +154,13 @@ function factory(){
  }
 
  // ------------------------------------------------------------------ réponses aux lettres
- // Raison qui empêche une réponse ('' : possible).
+ // `quoi` : « temps » (sursis demandé sur l'ultimatum) ou « poste ». Raison qui empêche la réponse ('' : possible).
  function refus(s,m,quoi){
   const st=s?.renvoi;
   if(!present(s))return 'Le conseil a déjà tranché.';
   if(quoi==='poste')return st.depart?.postes.includes(m.club)?'':'Ce poste n’est plus proposé.';
-  if(st.etape!=='ultimatum'||st.ultimatum.reponse!==null||st.depart||st.fin)return 'Le conseil a déjà tranché.';
-  if(quoi==='temps'&&restants(s,s.club,st.ultimatum.echeance+R().delais.sursis)<R().matchsRestantsMin)return 'La saison sera finie avant.';
+  if(st.etape!=='ultimatum'||st.depart||st.fin)return 'Le conseil a déjà tranché.';
+  if(restants(s,s.club,st.ultimatum.echeance+R().delais.sursis)<R().matchsRestantsMin)return 'La saison sera finie avant.';
   return '';
  }
  // Effet annoncé sous une réponse.
@@ -168,8 +171,7 @@ function factory(){
  function repondre(s,m,quoi){
   const non=refus(s,m,quoi);if(non)throw Error(non.replace(/\.$/,''));
   if(quoi==='poste'){prendre(s,m.club);return '';}
-  const u=s.renvoi.ultimatum;u.reponse=quoi;
-  if(quoi!=='temps')return '';
+  const u=s.renvoi.ultimatum;
   u.echeance+=R().delais.sursis;if(u.date)u.date=plus(u.date,7*R().delais.sursis);
   const e=typeof budgetTransfertsEtat==='function'?budgetTransfertsEtat(true):null;
   if(e)e.enveloppe=Math.round(e.enveloppe*R().enveloppeSursis);
@@ -232,7 +234,7 @@ function factory(){
   const st=s?.renvoi;if(st===undefined)return true;
   const club=x=>int(x,0,s.clubs.length-1),date=x=>obj(x)&&int(x.saison,1,s.season)&&int(x.semaine,0,200),forme=(x,cles)=>obj(x)&&Object.keys(x).length===cles.length&&cles.every(k=>Object.hasOwn(x,k));
   check(forme(st,['version','club','depuis','saison','etape','semaine','lettre','ultimatum','ultimatumSaison','detente','depart','fin','renvois'])&&st.version===VERSION&&club(st.club)&&forme(st.depuis,['saison','semaine'])&&date(st.depuis)&&int(st.saison,1,s.season)&&ETAPES.includes(st.etape)&&(st.semaine===null||typeof st.semaine==='string'&&/^\d{1,3}:\d{1,3}$/.test(st.semaine))&&(st.lettre===null||int(st.lettre,0,200))&&typeof st.ultimatumSaison==='boolean'&&typeof st.detente==='boolean','état invalide');
-  check((st.ultimatum===null)===(st.etape!=='ultimatum')&&(st.ultimatum===null||forme(st.ultimatum,['semaine','echeance','date','reponse'])&&int(st.ultimatum.semaine,0,200)&&int(st.ultimatum.echeance,st.ultimatum.semaine,300)&&(st.ultimatum.date===null||/^\d{4}-\d{2}-\d{2}$/.test(st.ultimatum.date))&&(st.ultimatum.reponse===null||REPONSES.includes(st.ultimatum.reponse))),'ultimatum invalide');
+  check((st.ultimatum===null)===(st.etape!=='ultimatum')&&(st.ultimatum===null||forme(st.ultimatum,['semaine','echeance','date'])&&int(st.ultimatum.semaine,0,200)&&int(st.ultimatum.echeance,st.ultimatum.semaine,300)&&(st.ultimatum.date===null||/^\d{4}-\d{2}-\d{2}$/.test(st.ultimatum.date))),'ultimatum invalide');
   check(st.depart===null||forme(st.depart,['saison','semaine','motif','postes'])&&date(st.depart)&&MOTIFS.includes(st.depart.motif)&&st.club===s.club&&Array.isArray(st.depart.postes)&&st.depart.postes.length>0&&st.depart.postes.length<=10&&new Set(st.depart.postes).size===st.depart.postes.length&&st.depart.postes.every(id=>club(id)&&id!==s.club),'départ invalide');
   check(st.fin===null||forme(st.fin,['saison','semaine','motif'])&&date(st.fin)&&MOTIFS.includes(st.fin.motif)&&st.depart===null,'fin de carrière invalide');
   check(Array.isArray(st.renvois)&&st.renvois.length<=MAX_RENVOIS&&st.renvois.every(r=>forme(r,['saison','semaine','club','vers','motif'])&&date(r)&&club(r.club)&&club(r.vers)&&r.club!==r.vers&&MOTIFS.includes(r.motif)),'renvois passés invalides');

@@ -84,7 +84,7 @@ func run() -> void:
 	}
 	# Lettres du conseil au manager (renvoi-manager.cjs) : avertissement, ultimatum, renvoi, poste d'un autre club, fin de carrière.
 	var conseil: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/club-mail.json"))).types
-	var valeurs := {"club":"Valence Romans Drôme XV", "ancien":"Clermont-Ferrand Volcans XV", "president":"Antonin Girard", "classement":"13e sur 16", "objectif":"la 12e place", "echeance":"11 janvier", "semaines":"6 semaines", "duree":"24 semaines", "championnat":"Division fédérale française", "matchs":"14 matchs", "saisons":"3 saisons", "clubs":"3 clubs", "titres":"aucun titre"}
+	var valeurs := {"club":"Valence Romans Drôme XV", "ancien":"Clermont-Ferrand Volcans XV", "president":"Antonin Girard", "classement":"13e sur 16", "objectif":"la 12e place", "constat":"On est 13e sur 16, et on attendait la 12e place.", "echeance":"11 janvier", "semaines":"6 semaines", "duree":"24 semaines", "championnat":"Division fédérale française", "matchs":"14 matchs", "saisons":"3 saisons", "clubs":"3 clubs", "titres":"aucun titre"}
 	for type: String in ["renvoi_avertissement", "renvoi_ultimatum", "renvoi_conseil", "renvoi_poste", "renvoi_fin"]:
 		var longue: Dictionary = conseil[type].formulations.reduce(func(a, b): return b if a == null or str(b.corps).length() > str(a.corps).length() else a, null)
 		var l := lettre("mail-99" + str(lettres.size()), str(longue.sujet).format(valeurs), str(longue.corps).format(valeurs))

@@ -16,10 +16,21 @@
     "rappel": 8
   },
   "matchsRestantsMin": 3,
+  "constats": {
+    "_doc": "Phrase {constat} des lettres : retard, le club est derrière la place demandée ; tenu, il est à sa place ou mieux et la confiance baisse pour une autre raison.",
+    "retard": [
+      "On est {classement}, et on attendait {objectif}.",
+      "L’objectif, c’est {objectif}, et on est {classement}."
+    ],
+    "tenu": [
+      "On est {classement}, et pourtant la confiance n’y est pas.",
+      "Le classement ne suffit pas à rassurer tout le monde."
+    ]
+  },
   "enveloppeSursis": 0.7,
   "postes": {
     "_doc": "offres : clubs qui écrivent le jour du renvoi ; ecart : points de réputation sous le club quitté ; portee : points au-dessus de la réputation du manager, comme aux candidatures ; plancher : réputation toujours accessible ; dernierRenvoi : à ce renvoi de la carrière, plus aucun club n'accepte ; fourchette : réputation préférée, sous le maximum. Préférence (points) : pays : même pays ; retard : par place de retard sur l'objectif du club (retardMax places au plus) ; defaites : par défaite de suite ; reputation : par point de réputation.",
-    "offres": 2,
+    "offres": 3,
     "ecart": 1,
     "portee": 15,
     "plancher": 64,

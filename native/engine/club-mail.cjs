@@ -1231,9 +1231,8 @@ const MAX_CARTES_DEPART = 60;
     candidates.sort((a, b) => (TYPES[a.type]?.priorite ?? 99) - (TYPES[b.type]?.priorite ?? 99) || (a.rang ?? 0) - (b.rang ?? 0) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0));
     const week = monday(d), counts = {};
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
-    // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit), comme les lettres du
-    // conseil déposées juste avant elle (renvoi-manager.cjs).
-    let received = (recit && !plafondAncien() ? 1 : 0) + st.mails.filter(m => m.date === d && String(m.type).startsWith('renvoi_')).length;
+    // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
+    let received = recit && !plafondAncien() ? 1 : 0;
     const players = new Set();
     for (const c of candidates) {
       if (received >= (C.maxParJour ?? 3)) break;
@@ -1462,7 +1461,7 @@ const MAX_CARTES_DEPART = 60;
     if (!s || (s.live && !(s.live.finished && s.worldMode?.resultConfirmed)) || s.phase === 'ended') return 'Indisponible pendant un match ou après la saison.';
     // « Le recevoir » (conversation en tête à tête, conversations.cjs) : réponse posée par la conversation elle-même, une fois finie.
     if (r.conversation) { const conv = typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('conversations'); if (!conv?.courrierTenu?.(s, m.id)) return 'Reçois-le d’abord en tête à tête.'; }
-    // Ultimatum du conseil et poste proposé après un renvoi (renvoi-manager.cjs).
+    // Sursis demandé au conseil, poste proposé après un renvoi (renvoi-manager.cjs).
     if (r.renvoi) { const raison = renvoiManager()?.refus(s, m, r.renvoi) ?? 'Indisponible.'; if (raison) return raison; }
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null;
     const playerEffects = ['satisfaction', 'fatigue', 'condition', 'plan', 'promesse', 'rechute', 'retour', 'specialiste'].some(k => e[k] !== undefined);
@@ -1572,7 +1571,7 @@ const MAX_CARTES_DEPART = 60;
   }
   // Réponse que Gabi donnerait aujourd'hui (objet de club-mail.json) ou null ; `dispo(r)` : vrai si possible.
   function adjoint(s, m, dispo = r => !unavailable(s, m, r)) {
-    // Carrière du manager (sansDelegation) : ni Gabi ni le staff ne répondent à sa place.
+    // Choix d'un nouveau club (sansDelegation) : ni Gabi ni le staff ne répondent à la place du manager.
     if (!s || !m || m.status !== 'nouveau' || TYPES[m.type]?.sansDelegation) return null;
     // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit, même si la réponse propose d'ouvrir un
     // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).

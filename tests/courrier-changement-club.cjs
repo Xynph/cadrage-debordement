@@ -86,6 +86,9 @@ test('conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bi
  assert.equal(reunion(c,Q.ultimatum),'averti','à 30, pas d’ultimatum');
  assert.equal(reunion(c,Q.ultimatum-1),'ultimatum');
  assert.deepEqual(lettres(c).map(m=>[m.type,m.status]),[['renvoi_avertissement','info'],['renvoi_ultimatum','nouveau']]);
+ // Le constat suit la vraie place : jamais « on attendait la 12e place » quand le club est devant.
+ const but=lire(c,"S.nativeBoardCalendar.objectives.find(o=>o.type==='rank').target"),derriere=lire(c,'CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)).findIndex(r=>r.clubId===S.club)')+1>but;
+ for(const m of lettres(c))assert.match(m.vars.constat,derriere?/on attendait|L’objectif/:/pourtant|ne suffit pas/);
  const u=lire(c,'S.renvoi.ultimatum'),w=c.run('S.worldMode.week');
  assert.equal(u.echeance-w,REGLES.delais.ultimatum);
  assert.equal(reunion(c,Q.ultimatum-1),'ultimatum','avant l’échéance, au-dessus de 15 : le délai court');
@@ -108,7 +111,6 @@ test('conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi,
   assert.ok(d.postes.length>0&&d.postes.length<=REGLES.postes.offres);
   for(const id of d.postes)assert.ok(c.run(`worldClub(${id}).reputation`)<c.run('worldClub(S.club).reputation')&&c.run(`S.worldMode.fixtures.filter(f=>f.phase==='league'&&f.week>=S.worldMode.week&&[f.homeId,f.awayId].includes(${id})).length`)>=REGLES.matchsRestantsMin,'club plus modeste, avec des matchs à jouer');
   assert.deepEqual(lettres(c).slice(-1-d.postes.length).map(m=>m.type),['renvoi_conseil',...d.postes.map(()=>'renvoi_poste')]);
-  assert.ok(1+d.postes.length<=require('../native/engine/club-mail.json').cadence.maxParJour,'plafond du jour');
   assert.throws(()=>c.command('advance_day',{fromDate:c.run('CDWorldCareer.calendarToday(S)')}),/choisis ton prochain club/);
   assert.throws(()=>c.command('set_collective_focus',{focus:'aucune'}),/choisis ton prochain club/);
  }

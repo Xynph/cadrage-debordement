@@ -2187,7 +2187,7 @@ function createBridge(options={}){
      if(advancesCareer)run("nativeSystems.domain('rechercheCiblee').observer();");
      // Recrutement confié au staff (responsabilites.cjs) : avant le courrier, une offre refusée n'en crée aucun.
      if(advancesCareer)run("nativeSystems.domain('responsabilites').recrutement();");
-     // Conseil du lundi (renvoi-manager.cjs) : avant le courrier, qui compte ses lettres dans le plafond du jour ; rien sans S.renvoi.
+     // Conseil du lundi (renvoi-manager.cjs) : avant le courrier du jour ; rien sans S.renvoi.
      run("nativeSystems.domain('renvoiManager').observe();");
      run("nativeSystems.domain('clubMail').observe(nativeCommand);");
      // Défis de période du conseil (defis-conseil.cjs) : clôtures et proposition de la semaine, après le courrier du jour (la
