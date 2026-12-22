@@ -23,6 +23,7 @@ const makeNational=require('./international-native.cjs');
 const continuer=require('./continuer.cjs');const effectifJuillet=require('./effectif-juillet.cjs');
 const horloge=require('./horloge.cjs');
 const actionJournal=require('./action-journal.cjs');
+const filetAntiBlocage=require('./filet-anti-blocage.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
 const REGLES_DETTES_JOURNAL=2;
 // Règles du marché IA au journal (`vMarche`) : 0 (ligne sans marque, moteur de main) avant l'indemnité plafonnée
@@ -1252,8 +1253,53 @@ function createBridge(options={}){
   // Sauvegarde complète en mode journal : texte de la carrière à jour, validation des décisions qui ne l'ont pas encore
   // été (leurs sections modifiées), puis écriture atomique ; le journal repart de zéro.
   function fullSave(){
-   if(peek('!!S')){run('nativeSaveCurrent()');mark('texte_complet');if(unvalidated){run('nativeValidateSaved(false)');unvalidated=false;mark('validation_decisions');}}
-   persist();
+   if(peek('!!S')){run('nativeSaveCurrent()');mark('texte_complet');if(unvalidated){validerCarriere(false,'sauvegarde');unvalidated=false;mark('validation_decisions');}}
+   persist();filetBase=null;
+  }
+  // Filet anti-blocage (filet-anti-blocage.cjs, CD_FILET=0 le retire). `filetBase` : dernier état validé (carrière, graine,
+  // horloge, magasin, position du journal) tant que des actions notées au journal n'ont pas encore passé le contrôle de la
+  // sauvegarde ; null quand la carrière en mémoire est validée. Le contrôle suit la réponse (flushWork, au repos) ; refusé,
+  // il ramène la carrière à cet état et retire ces actions du journal, au lieu de laisser chaque sauvegarde suivante refusée.
+  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false;
+  const filetNoter=(prior,at=null)=>{
+   if(!filetActif||filetBase||typeof prior.text!=='string')return;
+   try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);}catch{}
+   if(!journal.exists())return;
+   filetBase={seed:prior.seed,clock:prior.clock,store:prior.store,text:prior.text,fromSave:prior.fromSave===true,journalAt:at??{offset:journal.size(),count:journal.count()}};unvalidated=true;
+  };
+  // Contrôle de cohérence de la carrière en mémoire. Refusé : l'erreur dit quel joueur ou club et quelle grandeur (dernière
+  // valeur lue par le contrôle), et le détail est gardé dans un fichier du profil (diagnostic-blocage-*.json).
+  function validerCarriere(full,origine,diagnostiquer=true){
+   try{run('nativeValidateSaved('+full+')');}
+   catch(error){
+    if(error&&typeof error==='object'&&!error.validation){
+     error.validation=true;
+     if(filetDiagnostic&&diagnostiquer)try{
+      const message=String(error.message);
+      if(!filetPose){run(filetAntiBlocage.SOURCE);filetPose=true;}
+      const lieu=filetAntiBlocage.localiser(peek,message),phrase=filetAntiBlocage.phrase(lieu.lieu);
+      const rapport={version:1,quand:new Date().toISOString(),origine,carriere:dateKey(),message,pile:String(error.stack||'').split('\n').slice(0,8),...lieu,phrase};
+      const fichier=filetAntiBlocage.ecrire(dataDir,rapport);
+      error.filet={rapport,fichier};error.message=message+' '+phrase+(fichier?' Détail : '+fichier+'.':'');
+     }catch{}
+    }
+    throw error;
+   }
+   filetBase=null;
+  }
+  // Après un contrôle refusé : retour au dernier état validé, actions non validées retirées du journal (leur liste va au
+  // fichier de diagnostic). Renvoie leur nombre ; 0 : rien à reprendre ici (l'appelant annule sa propre commande).
+  function filetRetour(error){
+   if(!filetActif||!filetBase||error?.validation!==true)return 0;
+   const base=filetBase;filetBase=null;let retirees=[];
+   try{if(journal.exists())retirees=fs.readFileSync(journal.file).subarray(base.journalAt.offset).toString('utf8').split('\n').filter(Boolean).map(l=>{try{const a=JSON.parse(l);return typeof a.c==='string'?{c:a.c,p:a.p}:null;}catch{return null;}}).filter(Boolean);}catch{}
+   try{restorePrior({...base,state:()=>({state:JSON.parse(base.text),playback:null,saveError:true})});}catch(restore){error.message+=' Restauration impossible : '+restore.message;filetBase=base;return 0;}
+   try{journal.truncate(base.journalAt.offset,base.journalAt.count);}catch(e){error.message+=' Journal non raccourci : '+e.message;}
+   unvalidated=false;undoPending=false;dropWarm();
+   const n=Math.max(1,retirees.length);error.filetActions=retirees;
+   if(n>1)error.message+=' Retour au dernier état enregistrable : '+n+' actions annulées.';
+   if(error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsAnnulees:retirees}},error.filet.fichier);
+   return n;
   }
   // Ligne du journal pour la commande qui vient de réussir (graine avant/après, horloge utilisée).
   // Séances de la semaine (nativeProgrammeEffets) : posées dans la VM au début de chaque commande d'après la carrière
@@ -1378,7 +1424,24 @@ function createBridge(options={}){
    if(persistBusy&&done){persistBusy=false;const failed=pendingFailure&&pendingFailure!==before;try{emitEvent(failed?{event:'persist',state:'failed',message:pendingFailure.message}:{event:'persist',state:'done'});}catch{}}
    return done;
   }
+  const filetDu=()=>filetActif&&filetBase!==null&&repriseTerminee&&!closed&&!profileError&&!advanceSession&&!preMatch&&!resumeCheckpoint&&!pendingFailure&&!matchOpenNow();
+  // Filet anti-blocage : contrôle des actions notées depuis le dernier état validé, une fois le reste fait.
+  function filetVerifier(){
+   try{if(peek('!!S')){run('nativeSaveCurrent()');validerCarriere(false,'repos');}unvalidated=false;filetBase=null;cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}
+   catch(error){
+    if(error&&typeof error==='object')error.validation=true;
+    const n=filetRetour(error);
+    const quoi=n>1?'Tes dernières actions n’ont pas pu être enregistrées ; elles sont annulées':'Ta dernière '+(error.filetActions?.[0]?.c==='advance_day'?'journée':'décision')+' n’a pas pu être enregistrée ; elle est annulée';
+    const failure=Error(quoi+' et cette nouvelle action n’a pas été appliquée. '+error.message);failure.storageFailure=true;
+    filetBase=null;pendingFailure=failure;
+   }
+  }
   function flushWork(){
+   if(pendingCommit||undoPending||warmPending)return flushTravail()&&!filetDu();
+   if(filetDu())filetVerifier();
+   return true;
+  }
+  function flushTravail(){
    // Journal et projection par sections : copie d'annulation de la dernière décision (texte de la carrière), faite
    // après la réponse plutôt qu'avant.
    if(!pendingCommit&&undoPending){undoPending=false;if(peek('!!S')){run('nativeSaveCurrent()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}return !warmPending;}
@@ -1388,7 +1451,7 @@ function createBridge(options={}){
    if(pending.day)return dayStep(pending);
    try{
     if(pending.stage===0){run(memoDomains?'nativeSaveCurrent();':'save();');pending.stage=1;return false;}
-    if(pending.stage===1){run('nativeValidateSaved('+pending.full+')');pending.stage=2;return false;}
+    if(pending.stage===1){validerCarriere(pending.full,pending.command);pending.stage=2;return false;}
     pendingCommit=null;
     if(pending.tick&&committedFiles&&seed===pending.prior.seed&&sameStore(store,pending.prior.store)&&profileFilesVersion()===committedFiles)clock=pending.prior.clock;
     else persist();
@@ -1408,7 +1471,7 @@ function createBridge(options={}){
    // Validation stricte d'une journée : les relevés différés de la mémoire de projection ne sont pas faits après elle.
    dropWarm();
    try{
-    if(pending.stage===1){if(pending.validate&&run('!!S')){run('nativeSaveCurrent()');run('nativeValidateSaved(false)');unvalidated=false;}pending.stage=2;return false;}
+    if(pending.stage===1){if(pending.validate&&run('!!S')){run('nativeSaveCurrent()');validerCarriere(false,pending.command);unvalidated=false;}pending.stage=2;return false;}
     pendingCommit=null;
     if(pending.save)fullSave();
     cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
@@ -1416,8 +1479,12 @@ function createBridge(options={}){
    }catch(error){
     pendingCommit=null;
     const failure=Error('Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message);failure.command=pending.command;failure.storageFailure=true;
+    // Filet : des actions d'avant cette journée n'avaient pas encore passé le contrôle ; retour au dernier état validé.
+    if(filetRetour(error))failure.message='Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message;
+    else{
     try{restorePrior({...pending.prior,state:()=>({...pending.prior.state(),saveError:true})});}catch(restore){failure.message+=' Restauration impossible : '+restore.message;}
     if(journal){try{journal.truncate(pending.journalAt.offset,pending.journalAt.count);}catch(e){failure.message+=' Journal non raccourci : '+e.message;}}
+    }
     pendingFailure=failure;
     return true;
    }
@@ -1425,7 +1492,7 @@ function createBridge(options={}){
   function flushCommit(){while(!flushStep());}
   // Fermeture : en mode journal, sauvegarde complète si des actions attendent (en cas d'échec, le journal les garde).
   let repriseTerminee=false;
-  flushBeforeClose=()=>{if(!repriseTerminee)return;if(advanceSession){const session=advanceSession;advanceSession=null;try{finishAdvance(null,session,null);}catch{}}flushCommit();if(journal&&journal.count()>0&&!profileError)fullSave();};
+  flushBeforeClose=()=>{if(!repriseTerminee)return;if(advanceSession){const session=advanceSession;advanceSession=null;try{finishAdvance(null,session,null);}catch{}}flushCommit();if(journal&&journal.count()>0&&!profileError){try{fullSave();}catch(error){if(!filetRetour(error))throw error;if(journal.count()>0)fullSave();}}};
   // Instrumentation des allers-retours (CD_ENGINE_TIMING=1) : durées par phase, sans effet sur la simulation.
   const timing=options.timing===true||process.env.CD_ENGINE_TIMING==='1';let phases=null,phaseAt=0;
   const mark=label=>{if(!phases)return;const now=performance.now();phases[label]=Math.round(((phases[label]||0)+now-phaseAt)*10)/10;phaseAt=now;};
@@ -2223,7 +2290,7 @@ function createBridge(options={}){
      }
      mark('commande');
      // Décision regroupée (voir COALESCING) : sa validation stricte n'est pas sautée, même un jour de semaine.
-     if(advancesWithinWeek){if(!sessionDay){run('save()');if(coalescing)run('nativeValidateSaved('+coalescing.full+')');if(memoDomains&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
+     if(advancesWithinWeek){if(!sessionDay){run('save()');if(coalescing)validerCarriere(coalescing.full,command);if(memoDomains&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
      // Validation complète (sans reprise des sections) à la création, à l'import et à chaque fin de semaine ou
      // de saison ; entre deux, les sections dont le texte sauvegardé n'a pas changé ne sont pas reparcourues.
      // Joueurs de complément créés ici, après les observateurs : fragilité et familiarité posées tout de suite (sinon la
@@ -2234,7 +2301,7 @@ function createBridge(options={}){
       // Jour différé : validation stricte après la réponse ; le texte assemblé ici sert à la projection et à la copie
       // d'annulation de la commande suivante (jour de « Continuer » : texte assemblé une fois, à l'arrêt).
       else if(dayAfter){dayCheck=true;if(!sessionDay){run('save();');mark('serialisation');if(memoDomains)run('nativeSectionsFresh=true');}}
-      else{run('save();');mark('serialisation');run('nativeValidateSaved('+(FULL_VALIDATION.has(command)||coalescing?.full===true)+')');unvalidated=false;
+      else{run('save();');mark('serialisation');validerCarriere(FULL_VALIDATION.has(command)||coalescing?.full===true,command);unvalidated=false;
        // Validation partielle : elle ne modifie pas la carrière, le texte qui vient d'être assemblé sert à la projection.
        if(memoDomains&&!FULL_VALIDATION.has(command)&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
      mark('validation_sauvegarde');
@@ -2259,7 +2326,7 @@ function createBridge(options={}){
       let planned=null;
       if(dayAfter){
        // Jour différé : noté avant la réponse ; validation et sauvegarde complète due après (flushStep).
-       const at={offset:journal.size(),count:journal.count()};journalAppend(command,request.payload??{},priorSeed,priorProgramme);undoPending=false;
+       filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});const at={offset:journal.size(),count:journal.count()};journalAppend(command,request.payload??{},priorSeed,priorProgramme);undoPending=false;
        const due=fullSaveDue();if(due)planned=dateKey();
        if(dayCheck)unvalidated=true;
        if(dayCheck||due)pendingCommit={command,day:true,stage:1,validate:dayCheck,save:due,journalAt:at,prior:{seed:priorSeed,clock:priorClock,store:priorStore,state:priorState,text:priorStateText,fromSave:priorFromSave}};
@@ -2267,7 +2334,7 @@ function createBridge(options={}){
       // Pendant un match (preMatch), rien n'est noté ; « Sauvegarder » écrit le profil d'avant le coup d'envoi. Le match
       // validé n'étant pas au journal, sa validation est suivie d'une sauvegarde complète.
       else if(closesMatch||(preMatch?SYNC_COMMANDS.has(command)||!!restoring:!defer&&(SYNC_COMMANDS.has(command)||restoring||resumeCheckpoint)||fullSaveDue())){fullSave();undoPending=false;}
-      else journalAppend(command,request.payload??{},priorSeed,priorProgramme);
+      else{if(defer&&!preMatch)filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});journalAppend(command,request.payload??{},priorSeed,priorProgramme);}
       cleanSave=undoPending?null:typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
       model.meta.autosave=autosaveMeta(planned);
      }else if(defer){
@@ -2293,6 +2360,8 @@ function createBridge(options={}){
      preMatch=preMatchBefore;matchResumeNotice=noticeBefore;
      if(selectionCoup)peek("CDSelectionDirect.fermer()");
      if(replay)throw error;
+     // Filet : contrôle refusé alors que des actions d'avant n'avaient pas encore été contrôlées ; retour au dernier état validé.
+     if(error?.validation===true&&filetBase&&!sessionDay&&filetRetour(error)){error.filetRetour=true;if(sectionsOn)versionsSynced=false;throw error;}
      // Refus avant toute modification (gardes, paramètres) : la carrière en mémoire est intacte ; pas de relecture
      // de son texte d'avant (~22 Mo). En vérification, l'égalité est contrôlée.
      if(!mutating&&error.storageFailure!==true&&!restoring&&command!=='new_career'&&command!=='import'){
@@ -2315,7 +2384,7 @@ function createBridge(options={}){
     // Commande refusée sans effet (carrière rétablie telle qu'avant la commande, ou jamais modifiée) alors que
     // l'interface détient déjà le modèle de cet état : réponse légère (message + « rien n'a changé ») au lieu d'une
     // projection complète. Échec d'écriture, packs ou profil : modèle complet comme avant.
-    if(lightErrors&&!closed&&!error.storageFailure&&!LIGHT_ERROR_EXCLUDED.has(request?.command)&&modelEpoch===epochBefore){stateEpoch=epochBefore;return lightError(id,error.message);}
+    if(lightErrors&&!closed&&!error.storageFailure&&!error.filetRetour&&!LIGHT_ERROR_EXCLUDED.has(request?.command)&&modelEpoch===epochBefore){stateEpoch=epochBefore;return lightError(id,error.message);}
     return {id,ok:false,model:closed?null:snapshot(),error:error.message};
    }finally{
     if(replay||ancienOrdreDimanche)delete ctx.nativeAncienOrdreDimanche;
@@ -2424,9 +2493,11 @@ function createBridge(options={}){
    }catch(error){
     // Écriture impossible : la carrière revient au jour de départ, comme un « Jour suivant » refusé.
     if(pendingCommit?.day)pendingCommit=null;
+    if(!filetRetour(error)){
     try{restorePrior({...session.start,state:()=>({state:JSON.parse(session.start.text),playback:null,saveError:true})});}catch{}
     // Les jours notés pendant cette avance sont retirés du journal : il décrit de nouveau la carrière en mémoire.
     if(journal&&session.journalAt){try{journal.truncate(session.journalAt.offset,session.journalAt.count);}catch(e){error.message+=' Journal non raccourci : '+e.message;}}
+    }
     projectionCache.clear();
     return {id,ok:false,model:closed?null:snapshot(),error:error.message};
    }
@@ -2485,7 +2556,7 @@ function createBridge(options={}){
    if(!current.start){
     const fromSave=cleanSave!==null&&store['bdt-v1']===cleanSave;
     current.start={seed,clock,store:copyStore(store),text:fromSave?cleanSave:run('JSON.stringify(S)'),fromSave};
-    if(journal)current.journalAt={offset:journal.size(),count:journal.count()};
+    if(journal){current.journalAt={offset:journal.size(),count:journal.count()};filetNoter(current.start,current.journalAt);}
    }
    // Décision de préparation attendue aujourd'hui (reprise.cjs) : refus comme un rendez-vous obligatoire,
    // sans rien écrire ; « Jour suivant », lui, la confie au staff.
@@ -2578,7 +2649,7 @@ function createBridge(options={}){
    }finally{if(coalescing&&pendingCommit===coalescing)coalescing.stage=0;coalescing=null;lastFlushMs=0;allowProjectionCache=false;if(!reading)projectionCache.clear();}
   }
   // Écriture de la décision en attente (boucle stdio : dès que la réponse est partie). Renvoie la durée en ms.
-  const flush=()=>{if(!pendingCommit&&!undoPending&&!warmPending)return 0;const started=performance.now();flushCommit();return performance.now()-started;};
+  const flush=()=>{if(!pendingCommit&&!undoPending&&!warmPending&&!filetDu())return 0;const started=performance.now();flushCommit();return performance.now()-started;};
   const pending=()=>pendingCommit?pendingCommit.command:null;
   // Une étape de l'écriture en attente (boucle stdio) : vrai quand il ne reste rien à écrire.
   const flushNext=()=>flushStep();
@@ -2663,7 +2734,7 @@ function createBridge(options={}){
    const versionRecrue=a=>Object.hasOwn(a,'vRecrue')?a.vRecrue:0;
    const versionDate=a=>Object.hasOwn(a,'vDate')?a.vDate:0;
    const versionRegion=a=>Object.hasOwn(a,'vRegion')?a.vRegion:0;
-   const apply=count=>{
+   const apply=(count,controle=null)=>{
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
      const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a),recrue=versionRecrue(a),dateV=versionDate(a),regionV=versionRegion(a);
@@ -2705,6 +2776,7 @@ function createBridge(options={}){
      }catch(error){reason=a.c+' : '+error.message;return i;}
      finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeReglesSalaireMaxJournal;delete ctx.nativeBancVersion;delete ctx.nativeFinisseursVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===false?undefined:REGLES_PRETS_JOURNAL;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
+     if(controle){try{controle(true);}catch(error){reason=a.c+' : '+error.message;return i;}}
     }
     return count;
    };
@@ -2765,6 +2837,19 @@ function createBridge(options={}){
     applied=meilleur.applied;reason=meilleur.reason;pris.splice(0,n,...meilleur.pris);
     restaurerBase();
     if(apply(applied)!==applied){restaurerBase();applied=0;}
+   }
+   // Filet anti-blocage : carrière reprise que le contrôle de la sauvegarde refuse (action fautive notée par une version
+   // d'avant le filet : chaque sauvegarde était refusée, chaque relance la rejouait). Reprise jusqu'à la dernière action
+   // après laquelle la carrière passe le contrôle ; la suite est conservée à part, comme une action qui diverge.
+   if(filetActif&&applied>0){
+    const controle=diagnostiquer=>{peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');run('save()');validerCarriere(true,'reprise du journal',diagnostiquer);};
+    try{controle(false);}
+    catch{
+     restaurerBase();const bon=apply(applied,controle),raison=reason;
+     restaurerBase();
+     if(apply(bon)!==bon){restaurerBase();applied=0;}else applied=bon;
+     reason=raison;
+    }
    }
    // Ancien journal (avant la reprise avant le match) qui s'arrête en plein match : reprise jusqu'à la veille de son coup
    // d'envoi ; les lignes du match interrompu sont conservées à part, jamais effacées.
