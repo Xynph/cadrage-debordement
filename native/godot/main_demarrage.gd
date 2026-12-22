@@ -10,6 +10,7 @@ const ImmersiveDialogs = preload("res://ui/immersive08/dialogs.gd")
 const ImmersiveStyle = preload("res://ui/immersive08/legacy_style.gd")
 const Rythme = preload("res://match_rythme.gd")
 const IntroSequence = preload("res://intro/intro_sequence.gd")
+const AccueilGabi = preload("res://ui/accueil_gabi.gd")
 
 static func ready(m: Control) -> void:
 	m._trace_startup("main.ready")
@@ -130,6 +131,12 @@ static func ready(m: Control) -> void:
 	m._trace_startup("bridge.start.begin")
 	bridge.start(m._profile_path())
 	m._trace_startup("bridge.start.end")
+	# Accueil de Gabi (premier lancement) : sous l'intro (couche 80 < 90), jamais en QA ni en test (AccueilGabi.enabled).
+	if qa_script.is_empty() and AccueilGabi.enabled(m._profile_path()):
+		var accueil: CanvasLayer = AccueilGabi.new()
+		m.add_child(accueil)
+		accueil.setup(m)
+		accueil.finished.connect(func(): m.call_deferred("_refresh_coach"))
 	# Ouverture du jeu (intro/) : cartes d'introduction pendant le démarrage du moteur, jamais en QA ni en test.
 	if qa_script.is_empty() and IntroSequence.enabled():
 		var intro: CanvasLayer = IntroSequence.new()

@@ -1,0 +1,150 @@
+{
+ "version": 2,
+ "voice": "gabi-r1",
+ "clips": [
+  {
+   "id": "accueil-ouverture",
+   "pageId": "accueil-gabi",
+   "text": "Avant d'entrer, on règle la maison. Ça ne sera pas long.",
+   "text_sha256": "8eadb1f12f96a904273ae9d77569f15bc10d8c09070819cd699eb3c83e040421",
+   "file": "r1-accueil-ouverture.wav",
+   "sha256": "296e8b29d42959a8122c532b43e0fbbcb974ca7aaaa4ffb2f580a758c1c547b8",
+   "durationSeconds": 2.88,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-musique",
+   "pageId": "accueil-gabi",
+   "text": "Un peu de musique aide à réfléchir. Écoute celle-ci.",
+   "text_sha256": "2d7936f70182a2715233558b3b3e7114e67d6e8552a31a816363cce8614aec0b",
+   "file": "r1-accueil-musique.wav",
+   "sha256": "cc607c0d9c344b7d490eb3df42aba04b5b5427a98b321b00ef51e566ee174063",
+   "durationSeconds": 2.56,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-musique_off",
+   "pageId": "accueil-gabi",
+   "text": "Le silence aussi, ça se travaille.",
+   "text_sha256": "9440a5840ad89d7b4f2d1e354d66807cd654a79119a82684a296f4f51b2420ff",
+   "file": "r1-accueil-musique_off.wav",
+   "sha256": "cd82877d0c0ee82538c092b0019eaccfcc958a49d2d17f33580fd2253a832fb9",
+   "durationSeconds": 2.56,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-match",
+   "pageId": "accueil-gabi",
+   "text": "Un stade, ça s'entend avant de se voir. Écoute-moi cette foule.",
+   "text_sha256": "0b2092eefac2d6232c050469dcd18fdfb226dde012a663bedf5d3600ba80da2d",
+   "file": "r1-accueil-match.wav",
+   "sha256": "7cd2acd2490380ec105498bc8e122783eef5d77679daf692f96556bd9b5d77ed",
+   "durationSeconds": 3.52,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-match_off",
+   "pageId": "accueil-gabi",
+   "text": "Comme tu veux. Les gars joueront en silence.",
+   "text_sha256": "ff15bcec5493ca29575ac25f7b4593105ce673803d241b3a0e12152320a05e22",
+   "file": "r1-accueil-match_off.wav",
+   "sha256": "e53d76d63cfd86b183ab21662fdc7e4f5bcad64789341a800f0f37935ad1c9be",
+   "durationSeconds": 3.52,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-voix",
+   "pageId": "accueil-gabi",
+   "text": "Moi, je parle volontiers. Tu m'entends bien ?",
+   "text_sha256": "72f9042fb6d289e386b43185201f91856aec365be0db14cc7d92511a115f0ec1",
+   "file": "r1-accueil-voix.wav",
+   "sha256": "5b4f16aa585944c8a350afc09bec534ec36629eb503ba80cef68d485b3a2e63b",
+   "durationSeconds": 3.04,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-voix_test",
+   "pageId": "accueil-gabi",
+   "text": "Voilà ma voix. Elle te convient ?",
+   "text_sha256": "c03b713629df9b427dca6ea338352245890a26b938e20ffff9f35b1e4ce135f8",
+   "file": "r1-accueil-voix_test.wav",
+   "sha256": "8d7648afb5fecc7d25624ce8af7f3401141fb21d2af30490bc812f3e0d426f5e",
+   "durationSeconds": 1.6,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-effets",
+   "pageId": "accueil-gabi",
+   "text": "Les petits bruits des boutons. Un clic, et on sait que c'est pris.",
+   "text_sha256": "9aae05aedf4795225330ff0a099c0e1b798957536cc21f285bb294d674acef87",
+   "file": "r1-accueil-effets.wav",
+   "sha256": "0856635b32ac7c1b9d9bd7fb8c78c871a4410970632d744b315b0c81bbb25bf3",
+   "durationSeconds": 4.64,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  },
+  {
+   "id": "accueil-fin",
+   "pageId": "accueil-gabi",
+   "text": "Voilà, la maison est réglée. Entre, c'est ouvert.",
+   "text_sha256": "3c9cfa8603ff3f17b6f1f2dd9a91ce088fbf002f1a982c9fbf8e55c91a3e5662",
+   "file": "r1-accueil-fin.wav",
+   "sha256": "c7a8af7f15e5d0b136754e46ed67017bfaa9ab8a447a7c6f0ebd958dbb504025",
+   "durationSeconds": 3.04,
+   "sampleRate": 24000,
+   "channels": 1,
+   "format": "PCM16",
+   "generationUTC": "2026-12-20",
+   "quality": {
+    "asrScore": null
+   }
+  }
+ ]
+}

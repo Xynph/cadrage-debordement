@@ -44,7 +44,12 @@ def track(path: Path) -> str:
 
 def main() -> None:
     manifest = json.loads((VOICE / "manifest.json").read_text(encoding="utf-8"))
-    clips = {c["file"]: {"sha256": c["sha256"], "frames": track(VOICE / c["file"])} for c in manifest["clips"]}
+    clips_liste = list(manifest["clips"])
+    # Clips de l'accueil de Gabi (manifeste supplémentaire, scripts/gabi-accueil-manifeste.py).
+    supplement = VOICE / "accueil-manifest.json"
+    if supplement.exists():
+        clips_liste += json.loads(supplement.read_text(encoding="utf-8"))["clips"]
+    clips = {c["file"]: {"sha256": c["sha256"], "frames": track(VOICE / c["file"])} for c in clips_liste}
     (VOICE / "lip-sync.json").write_text(json.dumps({"version": 2, "step_ms": 20, "clips": clips}), encoding="utf-8")
     print(len(clips), "pistes")
 

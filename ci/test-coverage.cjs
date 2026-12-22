@@ -244,7 +244,15 @@ if (require.main === module) {
   const godot = files.some(file => touchesGodot(file, process.cwd()));
   // Suites modifiées ou ajoutées par le changement : toujours exécutées en mode rapide, quel que soit leur poids.
   const modifiees = modifiedSuites(diffs, process.cwd());
-  fs.appendFileSync(GITHUB_OUTPUT, 'coverage=' + coverage + '\ngodot=' + godot + '\ntests_modifies=' + modifiees.join(' ') + '\n');
+  // Étape 6 du découpage : suites longues du module touché (ci/modules-tests.json), sous plafond de poids. Elles voyagent
+  // par la même sortie (CD_RAPIDE_TESTS) : le mode rapide les garde comme une suite modifiée. Journal de la CI : ajoutées et coupées.
+  const modules = require('./modules-tests.cjs');
+  const { allTestFiles, godotTestFiles } = require('./shard-tests.cjs');
+  const touches = event => event === 'pull_request' && diffs ? diffs.flat().filter(c => c.status !== 'D').map(c => c.file) : [];
+  const parModules = modules.suitesDesModules(touches(EVENT_NAME), { all: allTestFiles(), godot: godotTestFiles(), dejaLa: modifiees });
+  for (const ligne of modules.rapportModules(parModules)) console.log(ligne);
+  const rapides = modules.avecModules(modifiees, parModules);
+  fs.appendFileSync(GITHUB_OUTPUT, 'coverage=' + coverage + '\ngodot=' + godot + '\ntests_modifies=' + rapides.join(' ') + '\n');
   console.log('Couverture : ' + coverage + ' · fichiers Godot touchés : ' + godot);
 }
 
