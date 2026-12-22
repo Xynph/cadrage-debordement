@@ -588,6 +588,33 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   return { ...state, callups: lists, appearances };
  }
 
+ // Groupe du sélectionneur (22/12/2026) : rassemblement en cours de `nation`, convoqués déjà alignés pendant ce
+ // rassemblement (ils restent) et joueurs que le staff pourrait appeler à la place d'un autre, dans son ordre de choix.
+ // Mêmes règles que la convocation automatique (openCamps). Lecture seule ; null hors rassemblement.
+ function group(state, { nation, players = [], excludedIds = [] }) {
+  const camp = state.callups.find(row => row.nation === nation && isActive(row, state.date));
+  if (!camp) return null;
+  const played = new Set(state.appearances.filter(row => row.nation === nation && isActive(camp, row.date)).flatMap(row => row.playedIds));
+  const represented = representedNations(state), squad = [...players, ...pool(nation, players)];
+  const candidates = callups.availableCallups({
+   players: squad, nation, date: state.date,
+   unavailableIds: [...excludedIds, ...state.callups.filter(row => overlap(row, camp)).flatMap(row => row.playerIds)],
+   isEligible: (player, id) => knownEligibility(player.id, id, player) && mayRepresent(represented, player.id, id),
+  });
+  return { camp, played: camp.playerIds.filter(id => played.has(id)), candidates, byId: new Map(squad.map(player => [player.id, player])) };
+ }
+
+ // Un convoqué sort, un joueur appelable prend sa place : le groupe garde sa taille.
+ function swapCallup(state, { nation, players = [], excludedIds = [], outId, inId }) {
+  const current = group(state, { nation, players, excludedIds });
+  check(current, 'Aucun rassemblement en cours.');
+  check(current.camp.playerIds.includes(outId), 'Ce joueur n’est pas dans le groupe.');
+  check(!current.played.includes(outId), 'Ce joueur a déjà joué pendant ce rassemblement.');
+  check(current.candidates.some(player => player.id === inId), 'Ce joueur ne peut pas être appelé.');
+  const camp = { ...current.camp, playerIds: current.camp.playerIds.map(id => id === outId ? inId : id) };
+  return { ...state, callups: state.callups.map(row => row === current.camp ? camp : row) };
+ }
+
  // Pressentis (30/11/2026) : pour la prochaine fenêtre (premières périodes qui commencent dans les 14 jours
  // suivant la plus proche), rang de chaque joueur du club dans la liste que le moteur choisirait aujourd'hui
  // (même tri que les convocations réelles : feuille de match puis forme, mêmes règles d'éligibilité).
@@ -796,7 +823,7 @@ function createInternationalCareer(competitions, callups, playerFacts = {}, nomm
   }) };
  }
 
- return Object.freeze({ initial, upgrade, repairCallups, validate, advance, play, sheets, project, probableSheet, currentFixture, archivedEdition,
+ return Object.freeze({ initial, upgrade, repairCallups, group, swapCallup, validate, advance, play, sheets, project, probableSheet, currentFixture, archivedEdition,
   rankingPoints: (state, ids) => rankingPoints(state, ids) });
 }
 

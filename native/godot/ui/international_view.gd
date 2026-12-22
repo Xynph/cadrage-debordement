@@ -263,7 +263,12 @@ static func build(app: Control) -> Control:
 	G.fill(tabs, true)
 	var sections := ["callups", "editions", "offers", "availability"]
 	var titres := ["Convocations", "Compétitions", "Offres", "Disponibilités"]
-	var aller := func(section: String): tabs.current_tab = maxi(0, sections.find(section))
+	# Sélectionneur sans club : pas d'onglets, chaque écran est une entrée du menu de gauche (menu_selection.gd).
+	var menu: Script = load("res://ui/menu_selection.gd")
+	var seul := nation_only(app.model)
+	var aller := func(section: String):
+		if seul: menu.ouvrir(app, section)
+		else: tabs.current_tab = maxi(0, sections.find(section))
 	tabs.add_child(SelVue.apercu(app, international, names, MISE_EN_PAGE, aller))
 	tabs.add_child(_editions(app, international, names))
 	tabs.add_child(Visuel.offres(app, international, role, offre_demandee))
@@ -296,9 +301,10 @@ static func build(app: Control) -> Control:
 			Visuel.filtrer_nation(app, "")
 			_refaire_disponibilites(app, tabs))
 	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
-	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
-	Visuel.marquer(pastilles)
-	page.add_child(pastilles)
+	if not seul:
+		var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
+		Visuel.marquer(pastilles)
+		page.add_child(pastilles)
 	_add_play_button(app, page, international, names)
 	page.add_child(tabs)
 	return page
@@ -463,7 +469,8 @@ static func _editions(app: Control, international: Dictionary, names: Dictionary
 	var host := _host_data(current)
 	var modes := ["Classement", "Rencontres"]
 	if not host.is_empty(): modes.append("Accueil")
-	var mode := int(state.get("mode", 0))
+	# Sans club, Compétitions est une entrée du menu : elle s'ouvre sur les rencontres.
+	var mode := int(state.get("mode", 1 if nation_only(app.model) else 0))
 	if mode < 0 or mode >= modes.size(): mode = 0
 	_picker(controls, "InternationalEditionMode", "Vue", modes, mode, func(selected: int):
 		state.mode = selected

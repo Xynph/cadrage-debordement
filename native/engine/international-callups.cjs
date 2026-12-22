@@ -91,14 +91,19 @@ function factory() {
   return { lineup: slots.slice(0, 15), reserves: slots.slice(15), complete: slots.every(Boolean) };
  }
 
+ // Joueurs qu'une sélection peut appeler ce jour-là, du premier au dernier choix du staff.
+ function availableCallups({ players, nation, date, isEligible, unavailableIds = [] }) {
+  const blocked = new Set(unavailableIds);
+  return players.filter(p => !blocked.has(p.id) && fit(p) && (
+   p.nationalReserve ? p.nation === nation : isEligible(p, nation, date)
+  )).sort(byForm);
+ }
+
  function selectCallups({ players, nation, date, size = 30, isEligible, unavailableIds = [] }) {
   if (!validNation(nation) || !validDate(date) || !Number.isInteger(size) || size < 23 || size > 33) {
    throw Error('Convocation internationale invalide.');
   }
-  const blocked = new Set(unavailableIds);
-  const available = players.filter(p => !blocked.has(p.id) && fit(p) && (
-   p.nationalReserve ? p.nation === nation : isEligible(p, nation, date)
-  )).sort(byForm);
+  const available = availableCallups({ players, nation, date, isEligible, unavailableIds });
   const ids = available.map(p => p.id);
   if (!unique(ids) || !ids.every(validId)) throw Error('Identités de sélection invalides.');
   const sheet = selectInternationalSheet({ players: available, calledIds: ids });
@@ -242,7 +247,7 @@ function factory() {
  }
 
  return Object.freeze({
-  selectCallups, selectInternationalSheet, selectInternationalChoices, nationalReservePool, releasePeriods, clubReleaseOn,
+  selectCallups, availableCallups, selectInternationalSheet, selectInternationalChoices, nationalReservePool, releasePeriods, clubReleaseOn,
   recordInternationalAppearances, validateInternationalAppearances, internationalCaps, capBucket, internationalStatus,
  });
 }
