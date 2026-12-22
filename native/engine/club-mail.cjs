@@ -117,10 +117,16 @@ const MAX_CARTES_DEPART = 60;
   const fold = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   // Type de blessure (données « blessures ») : parmi ceux dont la durée couvre l'indisponibilité, au poids de la ligne,
   // par empreinte stable du joueur et du jour (aucun tirage dans le flux de hasard du moteur).
+  const tables = {};
+  function tableBlessures(ancien) {
+    return tables[ancien] ??= Object.fromEntries(Object.entries(BL.types || {}).filter(([, t]) => !ancien || t.noms !== true)
+      .map(([k, t]) => [k, ancien || !t.nouveau ? t : { ...t, ...t.nouveau }]));
+  }
   function injuryKind(p, s, d) {
     // Protocole commotion en cours : la blessure est la commotion. Lignes de journal sans la marque amicauxJouables : comme alors.
     if (globalThis.nativeAncienAmicaux !== true && p.commotion?.protocole && BL.types?.commotion) return 'commotion';
-    const weeks = Number(p.injury) || 0, types = BL.types || {};
+    // Marque « nomsBlessures » : table élargie (types « noms », durée et poids « nouveau ») ; ligne de journal sans elle : table d'avant.
+    const weeks = Number(p.injury) || 0, types = tableBlessures(globalThis.nativeAncienNomsBlessures === true);
     const line = (BL.avants || []).some(w => fold(p.pos).includes(w)) ? 'avants' : 'arrieres';
     let pool = Object.entries(types).filter(([, t]) => weeks >= t.semaines[0] && weeks <= t.semaines[1] && (t.poids?.[line] ?? 1) > 0);
     if (!pool.length) pool = Object.entries(types).filter(([, t]) => (t.poids?.[line] ?? 1) > 0).sort((a, b) => Math.abs(a[1].semaines[1] - weeks) - Math.abs(b[1].semaines[1] - weeks)).slice(0, 1);

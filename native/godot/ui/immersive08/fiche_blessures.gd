@@ -50,7 +50,7 @@ static func _zone(type: String, droite: bool) -> String:
 	var mot := str(zone.get("mot", ""))
 	if mot.is_empty(): return "—"
 	if not bool(zone.get("cote", false)): return mot
-	var masculin := mot in ["Genou", "Mollet", "Ischios"]
+	var masculin := mot in ["Genou", "Mollet", "Ischios", "Pectoral", "Avant-bras", "Tendon d'Achille", "Pied"]
 	return mot + (" droit" if masculin else " droite") if droite else mot + " gauche"
 
 static func _jours(depuis_iso: String, jusqu_iso: String) -> int:
