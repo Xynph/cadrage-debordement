@@ -1,6 +1,6 @@
 'use strict';
 // Blessures de match à la durée du rugby pro réel (22/12/2026, captures/equilibre-carriere/BLESSURES-REEL.md) : avant,
-// 1 à 4 semaines (une sur huit de 5 à 16), soit 1,45 blessé à la fois par club contre 4 à 10 dans les clubs pros. Désormais
+// 1 à 4 semaines (une sur huit de 5 à 16), soit 1,45 blessé à la fois par club contre 3 à 10 dans les clubs pros (3,2 après). Désormais
 // la durée suit les paliers de blessures-match.json (« reelles ») : environ 8 semaines en moyenne, une sur cinq de 13 à 30
 // semaines (droit au joker médical). Tirage par empreinte : le flux Math.random du match ne change pas. Ligne de journal
 // sans marque « blessuresReelles » : durée d'avant.
