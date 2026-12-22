@@ -2382,7 +2382,7 @@ function createBridge(options={}){
   // sur Continuer montre le suivant sans avancer ; en mémoire seulement (rien n'est écrit dans la carrière), oubliés
   // dès que la date change ou qu'une autre carrière est ouverte.
   let infoQueue=null;
-  const advanceSignal=()=>JSON.parse(run('JSON.stringify('+continuer.SIGNAL_SOURCE+')'));
+  const advanceSignal=()=>continuer.pourLeManager(JSON.parse(run('JSON.stringify('+continuer.SIGNAL_SOURCE+')')));
   // Prochain arrêt prévisible de « Continuer » (info-bulle du bouton) : rencontre du club, reprise de
   // l'entraînement ou rendez-vous en file. Lecture seule, seulement en calendrier journalier.
   const repriseDate=()=>run("(()=>{try{return CDReprise.project()?.club?.date??null}catch(e){return null}})()");

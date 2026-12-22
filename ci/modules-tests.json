@@ -107,6 +107,7 @@
         "tests/selections-candidature.cjs",
         "tests/selections-groupe.cjs",
         "tests/selectionneur-seul-jamais-fige.cjs",
+        "tests/selectionneur-seul-arrets.cjs",
         "tests/selections-reputation.cjs",
         "tests/selections-effets-simules.cjs",
         "tests/reprise-selectionneur-seul.cjs",
