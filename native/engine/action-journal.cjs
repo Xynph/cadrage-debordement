@@ -142,10 +142,12 @@
 // de salaire s'élargit de 3 % pour un libre (ai-roster-cycle.js, affaires-transferts.json libre.clubsGeres, 21/12/2026) ; sans ce champ, règle d'avant.
 // "berceaux":true : tout jeune né dans la carrière, quelle que soit sa nationalité, reçoit un berceau (bassin de son pays) et un premier
 // club amateur inventé, tirés par empreinte de son identifiant (berceaux.cjs, 22/12/2026) ; sans ce champ, aucun berceau.
+// "enfantsPays":true : un jeune d'outre-mer ou du Pacifique porte un nom de son territoire, les enfants du pays alignés dans un
+// derby relèvent un peu le moral et un club peut viser un bassin de son pays (enfants-pays.cjs, 22/12/2026) ; sans ce champ, rien.
 // "blessuresReelles":true : la durée d’une blessure de match suit la loi réaliste des paliers (blessures-match.json reelles,
 // fragilite.cjs dureeBlessureReelle, 22/12/2026 : environ 8 semaines en moyenne, une sur cinq de 13 à 30 semaines) ; sans ce champ,
 // durée d’avant.
-// Journal léger : `vRegion`, `vedettes`, `berceaux`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

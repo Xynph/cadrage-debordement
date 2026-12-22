@@ -1,0 +1,93 @@
+'use strict';
+// Enfants du pays (lot 2 des origines, 22/12/2026) : ce que change le berceau d'un joueur (berceaux.cjs).
+// « Enfant du pays » : joueur né dans la carrière dont le bassin est celui du club où il joue, dans tous les pays.
+//  - Derby : au coup d'envoi d'un derby du manager, chaque enfant du pays sur la feuille (23) relève d'un point le moral de
+//    son équipe, trois au plus, pour les deux clubs. C'est le moral ordinaire du club, celui que l'écran montre : aucun autre chiffre.
+//  - Recrutement : le club du manager vise un bassin de son pays (commande `bassin_recrutement`, null = tout le pays). Le choix
+//    vaut à partir de la prochaine génération : les jeunes déjà là gardent leur berceau. Parts : berceaux.cjs (tirage).
+//  - Territoires d'outre-mer et du Pacifique : nom (noms-nationalite.cjs) et teinte du portrait (youthLookId) du territoire.
+//  - Aussi lus par les défis du conseil (genre `pays`) et le courrier de la veille d'un derby.
+// Aucun tirage du générateur de la carrière. Carrières créées après ce lot seulement (S.enfantsPays), marque `enfantsPays`.
+// Sauvegarde : S.enfantsPays = {version:1, choix:[{club, saison (première génération concernée), bassin|null}]} ; rien par joueur.
+// Les choix passés restent : le berceau d'un jeune se recalcule selon sa saison d'entrée.
+// Projection : clubLife.enfantsPays = {bassin (celui du club), vise, change (choix en attente de la prochaine génération),
+//  bassins:[{id, nom, vivier 1 à 5}], effectif:[id], centre:[id]} | null.
+const files = Object.freeze([]), commands = Object.freeze(['bassin_recrutement']);
+function factory() {
+  const MAX_MORAL = 3, PLAFOND = 98, MAX_CHOIX = 400;
+  const check = (ok, msg) => { if (!ok) throw Error('Enfants du pays : ' + msg + '.'); };
+  const int = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
+  const actif = s => typeof nativeBerceaux !== 'undefined' && nativeBerceaux.paysActif(s);
+  const duPays = (s, c, p) => { const b = nativeBerceaux.duClub(c?.id); return !!b && nativeBerceaux.origineDe(s, p)?.bassin === b; };
+  const parmi = (s, c, joueurs) => (actif(s) && c ? joueurs.filter(p => duPays(s, c, p)) : []);
+  const own = s => s?.clubs?.[s.club];
+  const effectif = s => parmi(s, own(s), own(s)?.players || []);
+  const surLaFeuille = s => { const ids = new Set([...(s?.lineup || []), ...(s?.reserves || [])].filter(Boolean)); return effectif(s).filter(p => ids.has(p.id)); };
+
+  // Coup d'envoi du match du manager (world-career.cjs, rugbyBegin) ; renvoie les points donnés à chaque côté.
+  function coupDEnvoi(s, l) {
+    if (!actif(s) || l?.derbyVersion !== 1) return [0, 0];
+    return l.pair.map((ci, cote) => {
+      const c = s.clubs[ci], f = l.sheets[cote], ids = new Set([...f.initial, ...f.bench].filter(Boolean));
+      const plus = Math.min(MAX_MORAL, parmi(s, c, c.players.filter(p => ids.has(p.id))).length);
+      if (!plus) return 0;
+      const avant = clubMorale(ci), apres = Math.max(avant, Math.min(PLAFOND, avant + plus));
+      if (ci === s.club) s.morale = apres; else c.morale = apres;
+      return apres - avant;
+    });
+  }
+
+  const bassinsDe = c => { const b = nativeBerceaux.duClub(c?.id); return b ? nativeBerceaux.bassinsDuPays(b.slice(0, 3)) : []; };
+  function execute(command, p) {
+    check(command === 'bassin_recrutement', 'commande inconnue');
+    check(actif(S), 'recrutement par bassin indisponible dans cette carrière');
+    check(p && typeof p === 'object' && Object.keys(p).length === 1 && Object.hasOwn(p, 'bassin'), 'choix invalide');
+    check(S.national?.role?.club !== false, 'aucun club');
+    const c = own(S), saison = S.season + 1;
+    check(p.bassin === null || bassinsDe(c).some(b => b.id === p.bassin), 'bassin inconnu dans ce pays');
+    S.enfantsPays.choix = S.enfantsPays.choix.filter(x => !(x.club === c.id && x.saison === saison));
+    if (nativeBerceaux.bassinVise(S, c.id, saison) !== p.bassin) S.enfantsPays.choix.push({ club: c.id, saison, bassin: p.bassin });
+    return { changed: true };
+  }
+
+  function project() {
+    if (typeof S === 'undefined' || !S || !actif(S)) return null;
+    const c = own(S), liste = bassinsDe(c), max = Math.max(1, ...liste.map(b => b.poids));
+    const vise = nativeBerceaux.bassinVise(S, c?.id, S.season + 1);
+    return { bassin: nativeBerceaux.duClub(c?.id), vise, change: vise !== nativeBerceaux.bassinVise(S, c?.id, S.season),
+      bassins: liste.map(b => ({ id: b.id, nom: b.nom, vivier: Math.max(1, Math.ceil(5 * b.poids / max)) })),
+      effectif: effectif(S).map(p => p.id), centre: parmi(S, c, S.development?.academy || []).map(p => p.id) };
+  }
+
+  function validate(s) {
+    const e = s?.enfantsPays;
+    if (e === undefined) return true;
+    check(e && typeof e === 'object' && Object.keys(e).length === 2 && e.version === 1 && s.berceauxVersion === 1 && Array.isArray(e.choix) && e.choix.length <= MAX_CHOIX, 'état invalide');
+    const vus = new Set(), connus = new Set(nativeBerceaux.bassins());
+    for (const c of e.choix) {
+      check(c && typeof c === 'object' && Object.keys(c).length === 3 && int(c.club, 0, 1e6) && int(c.saison, 2, s.season + 1), 'choix invalide');
+      check(c.bassin === null || connus.has(c.bassin) && c.bassin.slice(0, 3) === nativeBerceaux.duClub(c.club)?.slice(0, 3), 'bassin invalide');
+      const k = c.club + ':' + c.saison; check(!vus.has(k), 'choix en double'); vus.add(k);
+    }
+    return true;
+  }
+
+  // Portrait d'un jeune d'un territoire : teinte tirée dans la répartition du territoire (données), jamais une seule teinte.
+  function installHooks() {
+    if (typeof youthLookId !== 'function' || youthLookId.enfantsPays) return true;
+    const base = youthLookId;
+    youthLookId = function (id, nation) {
+      const t = typeof S !== 'undefined' && S && typeof nativeBerceaux !== 'undefined' ? nativeBerceaux.territoireDe(S, { id }) : null;
+      if (!t) return base(id, nation);
+      let roll = youthHash(id + ':look') % 100, want = t.teintes.at(-1)[0];
+      for (const [teinte, part] of t.teintes) { if (roll < part) { want = teinte; break; } roll -= part; }
+      // Toujours un suffixe « :lookN » : portrait-looks.cjs garde alors cette teinte.
+      for (let k = 1; k < 400; k++) { const cle = id + ':look' + k; if (PORTRAIT_TONES[youthHash(cle) % 160] === want) return cle; }
+      return base(id, nation);
+    };
+    youthLookId.enfantsPays = true;
+    return true;
+  }
+  return { project, execute, validate, installHooks, coupDEnvoi, effectif, surLaFeuille };
+}
+module.exports = { files, commands, factory };

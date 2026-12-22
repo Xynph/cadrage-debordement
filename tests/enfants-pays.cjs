@@ -1,0 +1,176 @@
+'use strict';
+// Enfants du pays (lot 2 des origines, 22/12/2026, native/engine/enfants-pays.cjs), carrière Monde :
+// 1. Territoires : un jeune d'outre-mer ou du Pacifique porte un nom et un portrait de son territoire ; sans la règle, non.
+//    Les autres jeunes ne changent pas. 2. Derby : chaque enfant du pays sur la feuille relève le moral d'un point, trois au
+//    plus, pour les deux clubs ; rien hors derby. 3. Bassin visé : la génération suivante en vient davantage, dans tous les
+//    pays ; les jeunes déjà là ne changent pas. 4. Défi du conseil « enfants du pays ». 5. Courrier de la veille du derby.
+// 6. Sauvegarde : rien par joueur ; carrière d'avant : ni repère, ni effet.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const M = require('./helpers/carriere-monde.cjs');
+const table = require(path.join(__dirname, '../native/engine/berceaux.json'));
+
+const ouvrir = ancienne => {
+  const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
+  if (ancienne) jeu.bridge.vm.run('globalThis.nativeAncienEnfantsPays = true;');
+  jeu.call('new_career', { mode: 'world-champ', club: 0 });
+  if (ancienne) jeu.bridge.vm.run('delete globalThis.nativeAncienEnfantsPays;');
+  return jeu;
+};
+const lire = (jeu, code) => JSON.parse(jeu.bridge.vm.run('JSON.stringify((()=>{' + code + '})())'));
+const jeunesDe = (jeu, club, n, saison = 'S.season') => lire(jeu, `const out=[];for(let i=0;i<${n};i++){const p=academyPlayer(${club},i%15,${saison},5000+i,false,S.clubs[${club}]);
+  const o=nativeBerceaux.origineDe(S,p),t=nativeBerceaux.territoireDe(S,p);
+  out.push({id:p.id,name:p.name,look:p.appearanceId??p.id,teinte:PORTRAIT_TONES[youthHash(p.appearanceId??p.id)%160],bassin:o?.bassin??null,club:o?.club??null,territoire:t?.id??null,rating:p.rating,potential:p.dev.potential});}return out;`);
+
+// Données : territoires cohérents avec les bassins et leurs clubs amateurs.
+{
+  const vus = new Set();
+  for (const [cle, liste] of Object.entries(table.territoires)) {
+    const bassin = table.pays[cle.slice(0, 3)].bassins.find(b => cle === cle.slice(0, 4) + b.id);
+    assert.ok(bassin, 'bassin inconnu ' + cle);
+    for (const c of bassin.clubs) assert.ok(liste.some(t => t.clubs.includes(c)), 'club sans territoire : ' + c);
+    for (const t of liste) {
+      assert.ok(!vus.has(t.id), 'territoire en double ' + t.id); vus.add(t.id);
+      assert.ok(t.clubs.length && t.clubs.every(c => bassin.clubs.includes(c)), 'club hors du bassin : ' + t.id);
+      assert.equal(t.teintes.reduce((n, x) => n + x[1], 0), 100, 'teintes ' + t.id);
+      assert.ok(t.teintes.length >= 3, 'jamais une seule teinte ' + t.id);
+      assert.equal(t.noms.reduce((n, g) => n + g[0], 0), 100, 'groupes de noms ' + t.id);
+      for (const [, prenoms, noms] of t.noms) for (const l of [prenoms.split('|'), noms.split('|')]) {
+        assert.equal(new Set(l).size, l.length, 'nom en double ' + t.id);
+        assert.ok(l.every(x => /^[\p{Lu}][\p{L}’'-]+$/u.test(x)), 'forme d’un nom ' + t.id);
+      }
+      assert.ok(t.noms.reduce((n, g) => n + g[1].split('|').length * g[2].split('|').length, 0) >= 300, 'liste trop courte ' + t.id);
+    }
+  }
+}
+
+const neuve = ouvrir(false), avant = ouvrir(true);
+try {
+  // 1. Territoires.
+  const N = 2500, A = jeunesDe(neuve, 0, N), B = jeunesDe(avant, 0, N);
+  const territoires = Object.values(table.territoires).flat(), parId = new Map(territoires.map(t => [t.id, t]));
+  const deLaListe = (nom, t) => t.noms.some(([, p, n]) => n.split('|').some(f => nom.endsWith(' ' + f) && nom.slice(0, -f.length - 1).split('-').every(x => p.split('|').includes(x))));
+  const loin = A.filter(j => ['FRA:outremer', 'FRA:pacifique'].includes(j.bassin));
+  assert.ok(loin.length >= 40, 'jeunes d’outre-mer et du Pacifique ' + loin.length);
+  for (const j of loin) {
+    const t = parId.get(j.territoire);
+    assert.ok(t && t.clubs.includes(j.club), 'territoire du jeune ' + JSON.stringify(j));
+    assert.ok(deLaListe(j.name, t), 'nom hors du territoire : ' + j.name + ' ' + t.id);
+    assert.ok(t.teintes.some(x => x[0] === j.teinte), 'teinte hors du territoire ' + t.id);
+  }
+  assert.equal(new Set(loin.map(j => j.territoire)).size, territoires.length, 'tous les territoires représentés');
+  assert.ok(new Set(loin.map(j => j.teinte)).size >= 3, 'des visages variés');
+  assert.deepEqual(B.filter(j => j.territoire), [], 'territoire dans une carrière d’avant');
+  const memes = B.filter((j, i) => loin.includes(A[i]) && deLaListe(j.name, parId.get(A[i].territoire))).length;
+  assert.ok(memes < loin.length / 4, 'sans la règle, les noms ne sont pas ceux du territoire');
+  assert.deepEqual(A.filter(j => !j.territoire), B.filter((j, i) => !A[i].territoire), 'les autres jeunes ne changent pas');
+  const notes = l => l.map(j => [j.id, j.rating, j.potential, j.bassin, j.club]);
+  assert.deepEqual(notes(A), notes(B), 'mêmes niveaux, mêmes berceaux');
+  assert.equal(lire(neuve, `return nativeBerceaux.projeter({id:${JSON.stringify(loin[0].id)}},S).territoire`), parId.get(loin[0].territoire).nom, 'territoire projeté');
+
+  // 2. Derby : vrais jeunes placés dans les deux effectifs, feuille réelle.
+  const derby = (jeu, n, m, estDerby = true) => lire(jeu, `const garde=JSON.stringify(S);try{
+    const adv=9,mettre=(ci,k)=>{const c=S.clubs[ci],b=nativeBerceaux.duClub(c.id),out=[];for(let i=0;out.length<k&&i<900;i++){const p=academyPlayer(ci,i%15,S.season,7000+i,false,c);if(nativeBerceaux.origineDe({...S,berceauxVersion:1},p)?.bassin===b)out.push(p);}
+      c.players.push(...out);return out.map(p=>p.id);};
+    S.morale=70;S.clubs[adv].morale=70;const a=mettre(0,${n}),b=mettre(adv,${m}),reste=(ci,l)=>S.clubs[ci].players.filter(p=>!l.includes(p.id)).slice(0,23-l.length).map(p=>p.id);
+    const feuille=(ci,l)=>{const t=[...l,...reste(ci,l)];return {initial:t.slice(0,15),bench:t.slice(15)};};
+    const l={pair:[adv,0],sheets:[feuille(adv,b),feuille(0,a)]${estDerby ? ',derbyVersion:1' : ''}};
+    const points=nativeSystems.domain('enfantsPays').coupDEnvoi(S,l);return {points,nous:S.morale,eux:S.clubs[adv].morale};}finally{S=JSON.parse(garde);}`);
+  assert.deepEqual(derby(neuve, 2, 1), { points: [1, 2], nous: 72, eux: 71 }, 'un point par enfant du pays');
+  assert.deepEqual(derby(neuve, 6, 0), { points: [0, 3], nous: 73, eux: 70 }, 'trois points au plus');
+  assert.deepEqual(derby(neuve, 6, 6, false), { points: [0, 0], nous: 70, eux: 70 }, 'rien hors derby');
+  assert.deepEqual(derby(avant, 6, 6), { points: [0, 0], nous: 70, eux: 70 }, 'rien dans une carrière d’avant');
+
+  // 3. Bassin visé.
+  const part = (l, b) => { const pays = l.filter(j => j.bassin?.startsWith(b.slice(0, 4))); return pays.filter(j => j.bassin === b).length / pays.length; };
+  const refuse = (jeu, bassin, motif) => assert.match(lire(jeu, `try{nativeSystems.execute('bassin_recrutement',{bassin:${JSON.stringify(bassin)}});return 'accepté'}catch(e){return e.message}`), motif, 'choix refusé ' + bassin);
+  const mesurer = club => {
+    lire(neuve, `S.club=${club};return 1`);
+    const vue = lire(neuve, "return nativeSystems.domain('enfantsPays').project()"), chezNous = vue.bassin, autre = vue.bassins.filter(b => b.id !== chezNous).at(-1).id;
+    const executer = bassin => lire(neuve, `return nativeSystems.execute('bassin_recrutement',{bassin:${JSON.stringify(bassin)}})`);
+    const ici = jeunesDe(neuve, club, 600), libre = jeunesDe(neuve, club, 600, 'S.season+1');
+    assert.ok(vue.vise === null && vue.bassins.every(b => b.vivier >= 1 && b.vivier <= 5));
+    executer(autre);
+    const la = jeunesDe(neuve, club, 600, 'S.season+1');
+    assert.ok(part(la, autre) >= .37 && part(la, autre) > part(libre, autre) + .2, club + ' : bassin visé ' + part(la, autre) + ' / ' + part(libre, autre));
+    assert.ok(part(la, chezNous) < part(libre, chezNous) - .15, club + ' : moins de jeunes d’ici');
+    assert.deepEqual(jeunesDe(neuve, club, 600), ici, 'jeunes déjà là inchangés');
+    assert.deepEqual(la.filter(j => j.bassin?.slice(0, 4) !== chezNous.slice(0, 4)).map(j => [j.id, j.bassin]), libre.filter(j => j.bassin?.slice(0, 4) !== chezNous.slice(0, 4)).map(j => [j.id, j.bassin]), 'jeunes des autres pays inchangés');
+    executer(chezNous);
+    assert.ok(part(jeunesDe(neuve, club, 600, 'S.season+1'), chezNous) >= .68, club + ' : viser chez soi');
+    assert.equal(lire(neuve, 'return S.enfantsPays.choix.length'), 1, 'un seul choix par génération');
+    assert.equal(lire(neuve, "return nativeSystems.domain('enfantsPays').project().change"), true);
+    executer(null);
+    assert.deepEqual(lire(neuve, 'return S.enfantsPays.choix'), [], 'retour à tout le pays : rien à garder');
+    assert.deepEqual(jeunesDe(neuve, club, 600, 'S.season+1'), libre);
+  };
+  const etrangers = ['ENG', 'NZL', 'RSA'].map(code => Number(Object.keys(table.clubs).find(id => table.clubs[id].startsWith(code + ':'))));
+  for (const club of [0, ...etrangers]) mesurer(club);
+  lire(neuve, 'S.club=0;return 1');
+  // Par la vraie commande, sauvegarde comprise.
+  neuve.regler(neuve.call('snapshot'));
+  refuse(neuve, 'NZL:auckland', /bassin inconnu/); refuse(neuve, 'FRA:nulle-part', /bassin inconnu/); refuse(avant, 'FRA:landes', /indisponible/);
+  neuve.call('bassin_recrutement', { bassin: 'FRA:pacifique' });
+  assert.deepEqual(lire(neuve, 'return S.enfantsPays'), { version: 1, choix: [{ club: 0, saison: 2, bassin: 'FRA:pacifique' }] });
+
+  // 4. Défi du conseil : sur la première semaine où il sort, deux enfants du pays dans l'effectif.
+  const defi = jeu => lire(jeu, `const garde=JSON.stringify(S),derbyAvant=isDerby;try{
+    const fx=S.worldMode.fixtures.filter(f=>(f.homeId===S.club||f.awayId===S.club)&&f.phase==='league').sort((a,b)=>a.week-b.week);
+    const c=S.clubs[S.club],b=nativeBerceaux.duClub(c.id);let n=0;for(let i=0;n<2&&i<900;i++){const p=academyPlayer(0,i%15,S.season,7000+i,false,c);if(nativeBerceaux.origineDe(S,p)?.bassin===b){c.players.push(p);n++;}}
+    for(const f of fx.slice(0,3))S.history.push({pair:[f.homeId,f.awayId],score:f.homeId===S.club?[30,10]:[10,30],tries:[1,1],fixtureId:f.id,competitionId:f.competitionId,season:S.season,week:f.week,date:f.date,phase:'league'});
+    isDerby=()=>true;const D=nativeSystems.domain('defisConseil'),base=JSON.stringify(S),genres=[];let vu=null;
+    for(let w=fx[2].week+1;w<fx[2].week+10;w++){S=JSON.parse(base);S.worldMode.week=w;D.observe();const d=S.defisConseil.actifs[0];genres.push(d?.genre??null);
+     if(d?.genre==='pays'&&!vu){const texte=S.defisConseil.attente?.[0]?.vars.texte??S.clubMail?.mails.find(m=>m.type==='defi_conseil')?.vars.texte??null;
+      const f=S.worldMode.fixtures.find(x=>String(x.id)===d.fixture),e=nativeSystems.domain('enfantsPays').effectif(S);
+      const fin=k=>{const etat=JSON.stringify(S);S.history.push({pair:[f.homeId,f.awayId],score:[10,20],tries:[1,1],fixtureId:f.id,competitionId:f.competitionId,season:S.season,week:f.week,date:f.date,phase:'league'});
+       S.matchNotes={...(S.matchNotes||{}),saison:S.season,detail:Object.fromEntries(e.slice(0,k).map(p=>[p.id,[[f.week,0,6,40]]]))};S.worldMode.week=f.week+1;D.observe();const r=S.defisConseil.clos.at(-1);S=JSON.parse(etat);return [r?.etat,r?.progres.texte];};
+      vu={cible:d.cible,titre:d.titre,valide:D.validate(S),tuiles:D.project().actif[0].tuiles,deux:fin(2),un:fin(1)};}}
+    return {genres,vu};}finally{S=JSON.parse(garde);isDerby=derbyAvant;}`);
+  const d = defi(neuve);
+  assert.ok(d.genres.includes('pays') && d.genres.includes('derby'), 'défis variés ' + d.genres);
+  assert.equal(d.vu.cible, 2); assert.equal(d.vu.valide, true);
+  assert.match(d.vu.titre, /^Faire jouer 2 enfants du pays contre /);
+  assert.equal(d.vu.tuiles[0].v, '2 du pays');
+  assert.deepEqual(d.vu.deux, ['tenu', '2 enfants du pays sur 2']);
+  assert.deepEqual(d.vu.un, ['manque', '1 enfant du pays sur 2']);
+  assert.ok(!defi(avant).genres.includes('pays'), 'aucun défi du pays dans une carrière d’avant');
+
+  // 6. Sauvegarde.
+  assert.equal(lire(neuve, 'try{validateCareer(S);return true}catch(e){return String(e.message||e)}'), true, 'carrière valide');
+  assert.equal(lire(neuve, "const e=S.enfantsPays.choix;e.push({club:0,saison:9,bassin:null});try{validateCareer(S);return 'accepté'}catch(x){return 'refusé'}finally{e.pop()}"), 'refusé');
+  const champs = jeu => lire(jeu, "return [...new Set([...S.development.academy,...S.aiRoster.academies.flatMap(a=>a.players)].flatMap(p=>Object.keys(p)))].sort()");
+  assert.deepEqual(champs(neuve), champs(avant), 'aucun champ de plus par joueur');
+  assert.equal(lire(avant, 'return S.enfantsPays??null'), null, 'aucun repère dans une carrière d’avant');
+  assert.equal(lire(avant, "return nativeSystems.domain('enfantsPays').project()"), null);
+
+  // 2 bis. Vrai coup d'envoi : même match, avec et sans enfants du pays reconnus sur la feuille.
+  const vrai = n => {
+    const jeu = ouvrir(false);
+    try {
+      let model = M.jusquAuMatch(jeu, jeu.regler(jeu.call('snapshot')));
+      if (!model.selection.valid) model = jeu.call('auto_lineup');
+      jeu.bridge.vm.run(`isDerby=()=>true;derbyTension=()=>80;(()=>{const vrai=nativeBerceaux.origineDe,ids=S.lineup.slice(0,${n});nativeBerceaux.origineDe=(s,p)=>ids.includes(p?.id)?{bassin:nativeBerceaux.duClub(S.clubs[S.club].id)}:vrai(s,p);})()`);
+      jeu.call('begin_match');
+      return lire(jeu, 'return {direct:!!S.live,derby:S.live?.derbyVersion??null,moral:S.morale}');
+    } finally { jeu.fermer(); }
+  };
+  const sans = vrai(0), avec = vrai(2);
+  assert.ok(sans.direct && sans.derby === 1, 'derby lancé');
+  assert.equal(avec.moral, Math.min(98, sans.moral + 2), 'moral au coup d’envoi');
+} finally { neuve.fermer(); avant.fermer(); }
+
+// 5. Courrier de la veille : Gabi parle de l'enfant du pays de la feuille.
+{
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false });
+  try {
+    M.creer(jeu, 0);
+    const lettre = lire(jeu, `const jour=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),D=nativeSystems.domain('clubMail');isDerby=()=>true;
+      const auj=CDWorldCareer.calendarToday(S),f=S.worldMode.fixtures.filter(f=>(f.homeId===S.club||f.awayId===S.club)&&f.date>jour(auj,3)).sort((a,b)=>a.date<b.date?-1:1)[0];
+      if(!S.lineup.filter(Boolean).length)autoLineup();const p=player(S.lineup.find(Boolean)),vrai=nativeBerceaux.origineDe;
+      nativeBerceaux.origineDe=(s,x)=>x?.id===p.id?{bassin:nativeBerceaux.duClub(S.clubs[S.club].id)}:vrai(s,x);
+      for(let d=auj;d<=jour(f.date,-1);d=jour(d,1))D.recevoir(S,d);
+      return {nom:p.name,gabi:S.clubMail.mails.filter(m=>m.type==='veille_derby').at(-1)?.vars.gabi??null};`);
+    assert.ok(lettre.gabi?.includes(lettre.nom) && !lettre.gabi.includes('{'), 'Gabi nomme l’enfant du pays : ' + JSON.stringify(lettre));
+  } finally { jeu.fermer(); }
+}
+console.log('ok enfants-pays');

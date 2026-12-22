@@ -62,6 +62,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienBlessuresReelles",marque:"blessuresReelles",doc:"Avant blessuresReelles : durée d’une blessure de match de 1 à 4 semaines, une sur huit de 5 à 16 (blessuresLongues), incidents de 1 à 8 semaines ; 1,45 blessé à la fois par club (fragilite.cjs, effets-simules.cjs, incidents-match.cjs, dist/rugby.js, blessures-match.json reelles, 22/12/2026)."},
   {ancien:"nativeAncienPlaintesSuivantes",marque:"plaintesSuivantes",doc:"Avant plaintesSuivantes : un joueur ayant déjà écrit sur son temps de jeu dans la fenêtre de 30 jours bloquait la plainte des autres (club-mail.cjs, 21/12/2026)."},
   {ancien:"nativeAncienBerceaux",marque:"berceaux",sauf:"set_tactics",doc:"Avant berceaux : aucun berceau ni premier club amateur tiré pour les jeunes nés dans la carrière (berceaux.cjs, 22/12/2026)."},
+  {ancien:"nativeAncienEnfantsPays",marque:"enfantsPays",sauf:"set_tactics",doc:"Avant enfantsPays : ni nom de territoire pour un jeune d'outre-mer ou du Pacifique, ni moral des enfants du pays au derby, ni bassin visé par les recruteurs (enfants-pays.cjs, 22/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

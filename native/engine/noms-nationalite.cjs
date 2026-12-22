@@ -129,7 +129,9 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   // mode 'brut' : premier tirage, sans les noms réservés (nom recalculable du staff) ; 'bureau' : sans les dirigeants.
   // Nation sans liste : null (l'appelant garde son ancien générateur).
   function nom(nation, cle, pris = null, mode = null) {
-    const liste = groupes(nation);
+    return nomDansListe(groupes(nation), cle, pris, mode);
+  }
+  function nomDansListe(liste, cle, pris = null, mode = null) {
     if (!liste) return null;
     for (let k = 0; k < 240; k++) {
       const h = hache(cle + '|nom|' + k), g = groupe(liste, h), p = g[1][hache(cle + '|prenom|' + k) % g[1].length], n = g[2][hache(cle + '|famille|' + k) % g[2].length];
@@ -165,7 +167,12 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   // Noms qu'aucune personne inventée ne doit porter (staff : ajoutés à ses noms pris).
   const reserves_ = () => [...RESERVES, ...bureauxDeDepart()];
   // Joueur généré : nation donnée (pack) ou nation que le jeu lui affiche.
-  const joueur = (id, pris = null, nation = null) => { const n = nation ?? (typeof origine === 'function' ? origine(id) : null); return n ? nom(n, id, pris) : null; };
+  // Jeune d'un territoire d'outre-mer ou du Pacifique (berceaux.cjs, lot 2) : prénom et nom de son territoire.
+  const joueur = (id, pris = null, nation = null) => {
+    const t = nation === null && typeof nativeBerceaux !== 'undefined' && typeof S !== 'undefined' ? nativeBerceaux.territoireDe(S, { id }) : null;
+    return (t ? nomDansListe(nativeBerceaux.nomsTerritoire(t), id, pris) : null) ?? joueurDuPays(id, pris, nation);
+  };
+  const joueurDuPays = (id, pris, nation) => { const n = nation ?? (typeof origine === 'function' ? origine(id) : null); return n ? nom(n, id, pris) : null; };
 
   // Joueurs de la base (décision du directeur, 07/12/2026) : seul le NOM change, et seulement quand il détonne vraiment
   // avec la nationalité affichée. Culture d'un nom : familles de listes qui contiennent à la fois le prénom et le nom.
