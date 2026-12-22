@@ -180,6 +180,21 @@ test('conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus
  assert.deepEqual(lire(c,'S.rechercheFM.recherches'),[],'recherches');
 });
 
+test('conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi',{timeout:900000},()=>{
+ const c=saison(),Q=REGLES.seuils,viser=cible=>c.run(`S.nativeBoardCalendar.objectives.find(o=>o.type==='rank').target=${cible}`);
+ const etat=()=>lire(c,'({etape:S.renvoi.etape,depart:S.renvoi.depart,fin:S.renvoi.fin})'),averti={etape:'averti',depart:null,fin:null};
+ viser(16);
+ for(const t of [Q.ultimatum-1,Q.ultimatum-1,Q.renvoi-1])reunion(c,t);
+ assert.deepEqual(etat(),averti,'objectif tenu depuis le début');
+ assert.deepEqual(lettres(c).map(m=>m.type),['renvoi_avertissement']);
+ // Ultimatum parti en retard, puis l’objectif est rattrapé : il tombe, même à l’échéance.
+ c.restore(base14);reunion(c,Q.ultimatum-1);assert.equal(reunion(c,Q.ultimatum-1),'ultimatum');
+ viser(16);c.run('S.renvoi.ultimatum.echeance=S.worldMode.week');reunion(c,Q.renvoi-1);
+ assert.deepEqual(etat(),averti,'objectif rattrapé');
+ assert.deepEqual(lettres(c).filter(m=>m.status==='nouveau'),[],'sa lettre n’attend plus');
+ assert.doesNotThrow(()=>c.run('validateCareer(S)'));
+});
+
 test('conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde',{timeout:900000},()=>{
  const c=saison();
  c.run(`S.renvoi.renvois=Array.from({length:${REGLES.postes.dernierRenvoi-1}},(_,i)=>({saison:1,semaine:1,club:40+i,vers:50+i,motif:'confiance'}))`);

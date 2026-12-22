@@ -4,6 +4,7 @@
 //
 //  - Le conseil se réunit une fois par semaine, à l'ouverture de la semaine (lundi, aucun match ouvert). Il ne lit que S.trust,
 //    la confiance affichée (jauge-conseil.cjs). Entre deux étapes, il faut au moins un nouveau bilan de direction.
+//  - Objectif de classement tenu : avertissement possible, mais ni ultimatum ni renvoi (22/12/2026).
 //  - Rien pendant les premières semaines dans un poste, avant le premier bilan de la saison, ni quand il reste trop peu de matchs
 //    de championnat à jouer (donc rien après la dernière journée).
 //  - Renvoyé, le manager reste à son club dans la sauvegarde tant qu'il n'a pas pris un des postes proposés : garde() refuse toute
@@ -82,8 +83,11 @@ function factory(){
  function ecrire(s,type,sujet,vars,options={}){
   try{return boite().deposer(s,type,[s.season,semaine(s),sujet].join(':'),vars,{varie:true,...options});}catch(e){return false;}
  }
+ const vise=s=>(s.nativeBoardCalendar?.season===s.season?s.nativeBoardCalendar.objectives:[]).find(x=>x.type==='rank');
+ // Place demandée tenue ; sans match joué, le classement ne dit encore rien.
+ const tenu=s=>{const o=vise(s),t=table(s,s.club),r=t.findIndex(x=>x.clubId===s.club);return !!o&&r>=0&&t[r].played>0&&r+1<=o.target;};
  const faits=s=>{
-  const o=(s.nativeBoardCalendar?.season===s.season?s.nativeBoardCalendar.objectives:[]).find(x=>x.type==='rank');
+  const o=vise(s);
   const classement=situation(s,s.club),objectif=o?(o.target===1?'la première place':'la '+o.target+'e place'):'un meilleur classement',L=R().constats[o&&rang(s,s.club)<=o.target?'tenu':'retard'];
   return {club:nom(s,s.club),classement,objectif,constat:L[hash(cle(s)+':'+s.club)%L.length].replace('{classement}',classement).replace('{objectif}',objectif)};
  };
@@ -146,6 +150,8 @@ function factory(){
   if(st.etape==='averti'&&t>=Q.retour){calmer(st);return;}
   if(st.etape==='serein'){if(t<Q.avertissement)avertir(s,st);return;}
   if(!depuis)return;
+  // Objectif tenu : le conseil peut s'inquiéter, jamais aller plus loin (un ultimatum parti plus tôt tombe).
+  if(tenu(s)){if(st.etape==='ultimatum'){calmer(st,'averti');if(typeof news==='function')news('Le conseil lève son ultimatum : l’objectif est tenu.');}return;}
   if(t<Q.renvoi)return renvoyer(s,st,'confiance');
   if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance)renvoyer(s,st,'ultimatum');return;}
   if(t<Q.ultimatum&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
