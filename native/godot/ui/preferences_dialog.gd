@@ -202,6 +202,12 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	voix_gabi.add_child(voix_bouton)
 	voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
 	voix_bouton.toggled.connect(func(value: bool): profile.set_value("gabi_voice",value))
+	if app.route != "Match":
+		var revoir_accueil := Button.new()
+		revoir_accueil.name = "PreferencesRevoirAccueil"; revoir_accueil.text = "Revoir l'accueil de Gabi"
+		revoir_accueil.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		revoir_accueil.pressed.connect(func(): app.call_deferred("_revoir_accueil"))
+		comfort.add_child(revoir_accueil)
 	autosave.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
 	var sound_profile: RefCounted = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	_titre_info(sound,"MIXAGE DE L’INTERFACE ET DU STADE","Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.")
