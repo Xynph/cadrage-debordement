@@ -433,6 +433,14 @@ function aiRosterWageLimitFenetre(c){
  const r=aiRosterLibresReglages(),l=aiRosterWageLimit(c);
  return r?Math.round(l*(1+r.margeFenetre)):l;
 }
+// Garde (piste C2, décision de Léo du 21/12/2026) : pendant la fenêtre, les clubs gérés laissent les meilleurs libres
+// (note réglée, au plus « nombre ») qui accepteraient notre club, pour qu'il en reste toujours à notre portée.
+function aiRosterLibresGardes(pool){
+ const g=aiRosterLibresReglages()?.garde;
+ if(!g)return new Set();
+ return new Set(pool.filter(p=>p.rating>=g.note&&!(typeof vedetteRefus==='function'&&vedetteRefus(p)))
+  .sort((a,b)=>b.rating-a.rating||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,g.nombre).map(p=>p.id));
+}
 function aiRosterMarketProposals(clubs,pool){
  const proposals=[];
  for(const {c,urgent} of clubs){
@@ -471,12 +479,15 @@ function aiRosterRecruitmentWeek(){
  // Plusieurs tours permettent au club perdant une concurrence de rechercher
  // un autre renfort, au lieu de réserver illégitimement le même joueur.
  const windowLimit=aiRosterPopulationActive()?S.clubs.length*2:6;
+ let gardes=null;
  for(let turn=0;turn<6&&count<windowLimit;turn++){
   // Joueurs sous contrat et vivier en ensembles d'identifiants (mêmes tests que les doubles boucles d'origine) ;
   // seule la signature ci-dessous ajoute un joueur à un effectif pendant le tour.
   const owned=new Set();for(const x of S.clubs)for(const y of x.players)owned.add(y.id);
   const pool=[...new Map([...S.market,...e.freeAgents].map(p=>[p.id,p])).values()]
    .filter(p=>(!aiRosterPopulationActive()||p.age>=18)&&!owned.has(p.id)&&p.age<p.dev.retireAge-1);
+  if(!gardes)gardes=aiRosterLibresGardes(pool);
+  if(gardes.size)for(let i=pool.length-1;i>=0;i--)if(gardes.has(pool[i].id))pool.splice(i,1);
   const pooled=new Set(pool.map(p=>p.id));
   if(!pool.length)break;
   const offers=aiRosterMarketProposals(others,pool);
