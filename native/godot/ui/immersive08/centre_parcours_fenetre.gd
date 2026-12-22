@@ -411,8 +411,9 @@ static func _autres_choix(f: Dictionary, bloc: Control, offre: Dictionary, fait:
 		for liste: Array in [ctx.app.model.get("league", []), ctx.app.model.get("meta", {}).get("catalogue", [])]:
 			for c: Variant in liste:
 				if fiche.is_empty() and c is Dictionary and c.has("id") and int(c.id) == int(rival.clubId): fiche = c
-		var blason: Control = G.crest(fiche if not fiche.is_empty() else {"id": rival.clubId, "name": nom}, int(26 * g))
+		var blason: Control = G.crest(fiche if not fiche.is_empty() else {"id": rival.clubId, "name": nom, "abbr": "", "color": "#556070", "color2": "#f2ecdc"}, int(26 * g))
 		blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		blason.tooltip_text = ""
 		bloc.add_child(blason)
 		blason.position = Vector2(24 * g, (y + 1) * g)
 		blason.size = Vector2(26, 26) * g
