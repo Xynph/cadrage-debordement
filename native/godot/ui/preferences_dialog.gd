@@ -181,7 +181,6 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if not depuis_accueil and app._has_career() else null
 	if renvoi is Dictionary:
 		var conseil := _choice(comfort,"Conseil",["Exigeant","Détente"],"PreferencesConseil")
-		conseil.tooltip_text = "Détente : le conseil ne te renvoie jamais."
 		conseil.select(1 if bool(renvoi.get("detente", false)) else 0)
 		conseil.disabled = str(renvoi.get("etape", "")) in ["renvoye", "fin"]
 		conseil.item_selected.connect(func(index: int):

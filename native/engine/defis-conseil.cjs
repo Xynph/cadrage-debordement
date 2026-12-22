@@ -166,7 +166,7 @@ function factory(){
  // Relevé après chaque commande (worker.cjs) : clôtures, puis à chaque nouvelle semaine une éventuelle proposition.
  function observe(){
   const s=etat();
-  if(!actif(s)||!monde(s)||s.live&&!s.live.finished||!Number.isInteger(s.worldMode.week))return 0;
+  if(!actif(s)||!monde(s)||s.renvoi?.depart||s.renvoi?.fin||s.live&&!s.live.finished||!Number.isInteger(s.worldMode.week))return 0;
   return releve(s)+poster(s,s.defisConseil);
  }
  function releve(s){

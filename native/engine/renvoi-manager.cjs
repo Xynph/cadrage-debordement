@@ -99,7 +99,11 @@ function factory(){
   st.ultimatum={semaine:w,echeance:w+n,date:d?plus(d,7*n):null};
   ecrire(s,'renvoi_ultimatum',s.club,{...faits(s),echeance:st.ultimatum.date?jourMois(st.ultimatum.date):'dans '+pluriel(n,'semaine'),semaines:pluriel(n,'semaine')},{attente:true});
  }
- function calmer(st,etape='serein'){st.etape=etape;st.ultimatum=null;}
+ // Ultimatum levé ou coupé : sa lettre n'attend plus de réponse.
+ function calmer(st,etape='serein'){
+  st.etape=etape;st.ultimatum=null;
+  for(const m of etat().clubMail?.mails||[])if(m.type==='renvoi_ultimatum'&&m.status==='nouveau')m.status='classe';
+ }
  // Ce qui attendait une réponse au club quitté n'attend plus personne : courriers classés, décisions et entretiens fermés.
  function fermer(s){
   boite().quitter(s);
@@ -109,6 +113,8 @@ function factory(){
  }
  function renvoyer(s,st,motif){
   const ids=postes(s),ici={saison:s.season,semaine:semaine(s),motif};
+  // Double poste sans aucun club à proposer : la carrière ne s'arrête jamais là-dessus, le conseil attend.
+  if(!ids.length&&s.national?.role?.nation)return;
   fermer(s);
   if(typeof news==='function')news('Le conseil de '+nom(s,s.club)+' met fin à ton contrat.');
   if(!ids.length)return finir(s,st,motif);
@@ -188,7 +194,9 @@ function factory(){
  // Ce que l'intersaison laisse périmer toute seule (daté de la saison, sans numéro de club).
  function solder(s){
   nativeSystems.domain('espoirsMatch')?.returnOwn?.(s);
-  s.careerManagement.sponsor=null;s.careerManagement.lastBoardRound=-1;
+  Object.assign(s.careerManagement,{sponsor:null,lastBoardRound:-1,promotions:0,academySpent:0,academyWeeks:0,lastAcademyWeek:null});
+  // Les recherches en cours étaient payées par le club quitté (les joueurs déjà vus restent connus).
+  if(obj(s.rechercheFM)){const f=s.rechercheFM;f.vus=[...f.vus,...f.recherches.filter(j=>j.status!=='done').flatMap(j=>j.fm.resultats.map(r=>r.playerId))].slice(-400);f.recherches=f.recherches.filter(j=>j.status==='done');}
   if(obj(s.billetterie))Object.assign(s.billetterie,{base:null,abonnement:null,affiche:null});
   delete s.cashHistory;delete s.groupHistory;delete s.blessuresSaison;delete s.memeSemaine;delete s.academyReport;delete s.worldMode.meteo;
   if(obj(s.defisConseil)){s.defisConseil.actifs=[];delete s.defisConseil.attente;}

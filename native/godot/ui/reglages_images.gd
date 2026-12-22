@@ -657,7 +657,6 @@ static func _conseil(parent: Node, app: Control) -> void:
 		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
 		choix.detente = valeur == "detente"
 		for maj: Callable in majs: maj.call())
-	rang.tooltip_text = "Détente : le conseil ne te renvoie jamais."
 	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) in ["renvoye", "fin"]
 	for maj: Callable in majs: maj.call()
 

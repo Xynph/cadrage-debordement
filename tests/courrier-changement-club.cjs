@@ -159,6 +159,27 @@ test('conseil : poste pris le lundi, carrière valide, objectif à la portée du
  assert.equal(c.run('S.renvoi.etape'),'serein');
 });
 
+test('conseil : ce qui ne suit pas le manager, et ce que le conseil ne fait plus',{timeout:900000},()=>{
+ const c=saison();
+ // Détente avec l’ultimatum sans réponse : sa lettre n’attend plus rien.
+ reunion(c,29);reunion(c,29);c.command('renvoi_detente',{oui:true});
+ assert.deepEqual(lettres(c).filter(m=>m.status==='nouveau'),[],'ultimatum coupé : lettre classée');
+ // Double poste sans aucun club à proposer : pas de renvoi, la carrière continue.
+ c.restore(base14);reunion(c,29);reunion(c,29);
+ c.run("S.national={...S.national,role:{...S.national?.role,club:true,nation:'FRA'}};S.worldMode.fixtures=S.worldMode.fixtures.filter(f=>f.phase!=='league'||[f.homeId,f.awayId].includes(S.club))");
+ reunion(c,5);
+ assert.deepEqual(lire(c,'({depart:S.renvoi.depart,fin:S.renvoi.fin})'),{depart:null,fin:null},'double poste');
+ // Renvoyé : le conseil quitté ne propose plus de cap.
+ c.restore(base14);reunion(c,29);reunion(c,29);reunion(c,5);
+ c.run("nativeSystems.domain('defisConseil').activer(S)");
+ assert.equal(c.run("nativeSystems.domain('defisConseil').observe()"),0,'aucun cap après le renvoi');
+ // Nouveau poste : ni les promotions de jeunes ni les recherches en cours de l’ancien club.
+ c.run("Object.assign(S.careerManagement,{promotions:3,academySpent:1000,academyWeeks:2,lastAcademyWeek:4});S.rechercheFM={version:1,compteur:1,recherches:[{id:'r1',status:'active',fm:{resultats:[]}}],vus:[]}");
+ c.run(`${D}.prendre(S.renvoi.depart.postes[0])`);
+ assert.deepEqual(lire(c,'[S.careerManagement.promotions,S.careerManagement.academySpent,S.careerManagement.academyWeeks,S.careerManagement.lastAcademyWeek]'),[0,0,0,null],'centre de formation');
+ assert.deepEqual(lire(c,'S.rechercheFM.recherches'),[],'recherches');
+});
+
 test('conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde',{timeout:900000},()=>{
  const c=saison();
  c.run(`S.renvoi.renvois=Array.from({length:${REGLES.postes.dernierRenvoi-1}},(_,i)=>({saison:1,semaine:1,club:40+i,vers:50+i,motif:'confiance'}))`);
