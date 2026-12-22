@@ -16,7 +16,6 @@ const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 ## Touches du direct (live_view.gd `_input`), pas celles de la carrière : [touche, action].
 const TOUCHES := [["Espace", "Pause / Reprendre"], ["T", "Équipe"], ["Échap", "Menu du match / Fermer"], ["← →", "Choisir (en pause)"], ["↑ ↓", "Vitesse (en pause)"]]
-const Salaires = preload("res://ui/salary_display.gd")
 
 const BLEU := Color("56a8f5")
 const VIOLET := Color("b294f0")
@@ -386,11 +385,10 @@ func _affichage() -> void:
 	modes[0].tooltip_text = "Mode par défaut à chaque lancement du jeu. Le mode de fenêtre s’applique à cette session."
 	modes[1].name = "PreferencesWindowed"
 	modes[1].tooltip_text = "Occupe tout l’espace disponible sur l’écran choisi, avec la barre des tâches accessible."
-	var salaires := _segments(_ligne("Salaires", "salaire", BLEU), "PreferencesSalaryPeriod", ["Semaine", "Mois", "Année"],
+	_segments(_ligne("Salaires", "salaire", BLEU), "PreferencesSalaryPeriod", ["Semaine", "Mois", "Année"],
 		["weekly", "monthly", "annual"].find(profile.data.salary_period), BLEU, func(i: int):
 			_regler("salary_period", ["weekly", "monthly", "annual"][i])
 			app.call_deferred("_render", false))
-	for bouton: Button in salaires: bouton.tooltip_text = Salaires.CONVENTION
 	_segments(_ligne("Niveau et potentiel", "perso", BLEU), "PreferencesNotationAffichage", ["Lettres", "Étoiles"],
 		1 if profile.data.get("notation_affichage", "lettres") == "etoiles" else 0, BLEU, func(i: int):
 			_regler("notation_affichage", ["lettres", "etoiles"][i])

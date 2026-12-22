@@ -8,6 +8,7 @@ extends Control
 ## (club_board_priority, club_board_objective, club_board_project, puis club_meeting_ack ou club_meeting_continue) ; les
 ## répliques, réactions et humeurs (board_discussion.gd) ne sont que de l'affichage. Toile à la mesure de la maquette
 ## (1920 × 1080) mise à l'échelle de l'écran : rien ne défile à 1280 × 720, 1920 × 1080 ni 2560 × 1440.
+const LF = preload("res://ui/libelles_finance.gd")
 const Charte = preload("res://ui/charte.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const V = preload("res://ui/contextual/board_room_visuels.gd")
@@ -221,7 +222,7 @@ func _input(event: InputEvent) -> void:
 # --- Petites fenêtres ----------------------------------------------------------------------------------------------
 
 func _board() -> Dictionary: return _strategie().get("board", {})
-func _finance() -> Dictionary: return _strategie().get("finance", {})
+func _finance() -> Dictionary: return preload("res://ui/immersive08/projection.gd").finance_affichee(model, _strategie().get("finance", {}))
 
 func _fenetre_confiance() -> void:
 	V.fenetre(ui, "Confiance de la direction", "rating", Charte.CONFIANCE, V.contenu_confiance(model.get("meta", {}).get("trust"), _board(), PRIORITIES))
@@ -501,11 +502,11 @@ func _moyens(y0: float, h: float) -> void:
 	_panneau(30, y0, 330, h, "BoardRoomMoyens")
 	_titre_panneau(50, y0 + 18, "Les moyens", "money")
 	var f := _finance()
-	var lignes := [["cash", "money", Charte.GAIN, "Trésorerie", D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
-		["weeklyWages", "people", Charte.INTENSIF, "Salaires et cotisations", D.keur(f.get("weeklyWages")), Charte.INTENSIF],
-		["weeklyIncome", "arrow", Charte.REPOS, "Revenus / sem.", "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
-		["weeklyCosts", "warning", Charte.PERTE, "Coûts / sem.", "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
-		["baseForecast", "flag", Charte.MORAL, "Fin de saison", D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
+	var lignes := [["cash", "money", Charte.GAIN, LF.libelle("tresorerie"), D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
+		["weeklyWages", "people", Charte.INTENSIF, LF.intitule_hebdo("masse_totale" if f.has("budget") else "salaires_joueurs"), D.keur(f.get("weeklyWages")), Charte.INTENSIF],
+		["weeklyIncome", "arrow", Charte.REPOS, LF.intitule_hebdo("recettes"), "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
+		["weeklyCosts", "warning", Charte.PERTE, LF.intitule_hebdo("charges"), "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
+		["baseForecast", "flag", Charte.MORAL, LF.libelle("fin_de_saison"), D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
 	var pas := (h - 60.0) / 5.0
 	var y := y0 + 56.0
 	for l: Array in lignes:
@@ -515,9 +516,11 @@ func _moyens(y0: float, h: float) -> void:
 		_case(z, str(l[1]), l[2], 10, (pas - 4 - 46) * 0.5, 46)
 		var tl := _t(16, 19)
 		var etiquette := o.texte(z, str(l[3]).to_upper(), BARLOW_GRAS, tl, Charte.IVOIRE_2, 68, 0)
-		# Libellé long (« Salaires et cotisations ») : deux lignes plutôt qu'une police réduite ou coupée.
+		# Libellé long (« Fin de saison prévue ») : deux lignes plutôt qu'une police réduite ou coupée.
 		if o.largeur(str(l[3]).to_upper(), BARLOW_GRAS, tl) > 112.0:
-			etiquette.text = etiquette.text.replace(" ET ", " ET\n")
+			var mots: PackedStringArray = etiquette.text.split(" ")
+			var coupe := mots.size() / 2 if mots.size() > 2 else 1
+			etiquette.text = " ".join(mots.slice(0, coupe)) + "\n" + " ".join(mots.slice(coupe))
 			etiquette.size = Vector2(o.pf(112), etiquette.size.y * 2.0)
 			etiquette.position.y = (o.pf(pas - 4) - etiquette.size.y) * 0.5
 		else:

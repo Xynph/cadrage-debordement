@@ -1,4 +1,5 @@
 extends RefCounted
+const LF = preload("res://ui/libelles_finance.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const Semantics = preload("res://ui/data_semantics.gd")
@@ -527,7 +528,7 @@ static func finance(app: Control) -> Control:
 	notes.add_child(G.separator())
 	var wage := 0.0
 	for p in app.model.get("squad", []): wage += float(p.get("salary",0))
-	notes.add_child(G.metric(G.salary_amount(info.get("wage",wage)),"Salaires "+G.salary_period()))
+	notes.add_child(G.metric(LF.montant_somme(info.get("wage",wage)),LF.libelle("salaires_joueurs")+" "+G.salary_period()))
 	var recorded_income := 0.0
 	var recorded_expense := 0.0
 	for entry: Dictionary in ledger:
@@ -541,7 +542,7 @@ static func finance(app: Control) -> Control:
 		G.gauge(notes, "Part des sorties dans les flux visibles (%)", 100 * recorded_expense / maxf(1, recorded_income + recorded_expense), 100, G.ALERT)
 		notes.add_child(G.wrap("Journal partiel : ces flux ne constituent pas un bilan de saison.", 12))
 	notes.add_child(G.separator())
-	var financial_calendar:=RegEx.create_from_string(" Monde fermé sans [^.]+\\.").sub(str(info.get("notice","")).replace("Montants fictifs. ",""), "", true)
+	var financial_calendar:=RegEx.create_from_string(" Monde fermé sans [^.]+\\.").sub(RegEx.create_from_string("Salaires dus sur [^.]+\\. ?").sub(str(info.get("notice","")).replace("Montants fictifs. ",""), "", true), "", true)
 	if not financial_calendar.is_empty():notes.add_child(G.wrap(financial_calendar,14))
 	side.add_child(G.button("VOIR LES CONTRATS  →",func():app._navigate("Effectif")))
 	return page
