@@ -4,7 +4,8 @@ extends RefCounted
 ##  - non lu : objet en gras clair, point clair devant l'heure ;
 ##  - lu : tout est grisé ;
 ##  - sélectionné : fond plus clair et liseré crème à gauche (le liseré n'est à personne d'autre).
-## Un filet sépare les lignes : pas de rayure une ligne sur deux, qui se confondrait avec la ligne sélectionnée.
+## Un filet sépare les lignes. La rayure une ligne sur deux reste celle de toutes les listes (crème 6,5 %) : le fond du
+## courrier sélectionné est trois fois plus clair, et le liseré le désigne sans ambiguïté.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Canvas = preload("res://ui/immersive08/reception_canvas.gd")
@@ -17,6 +18,8 @@ const VISAGE := 26.0
 const T_EXPEDITEUR := 18
 const T_OBJET := 25
 const T_ETIQUETTE := 16
+## Fond du courrier sélectionné : panneau éclairci de 20 % de crème (survol 17 %, rayure 6,5 %).
+static var SELECTION := C.Charte.PANNEAU.lerp(C.Charte.CREME, .20)
 
 ## Corps de l'objet (px) : toujours plus grand que l'expéditeur, même quand la petite fenêtre relève les petits textes.
 static func corps_objet() -> int:
@@ -49,8 +52,8 @@ static func texte(parent: Control, zone: Rect2, valeur: String, corps: int, coul
 
 ## Fond commun des lignes : sélection visible, survol du jeu, filet de séparation.
 static func habiller(row: Button, app: Control, choisie: bool, largeur: float, hauteur: float) -> void:
-	var fond = load("res://ui/survol_ligne.gd").appliquer(row, choisie, C.Charte.PANNEAU_3 if choisie else Color(C.PANEL, 0), app.accent, 0.0)
-	fond.sans_rayure = true
+	var fond = load("res://ui/survol_ligne.gd").appliquer(row, choisie, SELECTION if choisie else Color(C.PANEL, 0), app.accent, 0.0)
+	fond.sans_rayure = choisie
 	D.rect(row, Rect2(0, hauteur - 1, largeur, 1), C.Charte.FILET).name = "RowRule"
 	if choisie: D.rect(row, Rect2(0, 0, 5, hauteur - 1), C.IVORY).name = "InboxRowSelected"
 
