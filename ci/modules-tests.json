@@ -106,6 +106,7 @@
         "tests/selectionneur-seul-ete-nomination.cjs",
         "tests/selection-direct.cjs",
         "tests/selections-candidature.cjs",
+        "tests/selections-groupe.cjs",
         "tests/selections-reputation.cjs",
         "tests/selections-effets-simules.cjs",
         "tests/reprise-selectionneur-seul.cjs",

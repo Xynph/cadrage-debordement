@@ -148,6 +148,8 @@
 // "blessuresReelles":true : la durée d’une blessure de match suit la loi réaliste des paliers (blessures-match.json reelles,
 // fragilite.cjs dureeBlessureReelle, 22/12/2026 : environ 8 semaines en moyenne, une sur cinq de 13 à 30 semaines) ; sans ce champ,
 // durée d’avant.
+// "groupeSelection":true : le sélectionneur remplace un convoqué de son groupe (seules les lignes `national_set_groupe` portent
+// ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
 // "courbeAge":true : progression par âge et déclin de l'âge réglés en données (progression-age.json, development.js ageGrowth,
 // lnr-v11-aging.js, 22/12/2026) ; sans ce champ, courbe d'avant.
 // "formulationDepots":true : deux courriers d’adieux, de débuts d’un jeune ou de cap à la suite n’ont jamais la même formulation

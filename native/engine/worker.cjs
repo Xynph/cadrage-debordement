@@ -133,14 +133,17 @@ COMMANDS.add('calendar_session');
 ['calendar_session_add','calendar_session_remove','calendar_session_move','calendar_follow_assistant','calendar_week_copy'].forEach(command=>COMMANDS.add(command));
 const CALENDAR_CAMPS={calendar_session_add:'addSession',calendar_session_remove:'removeSession',calendar_session_move:'moveSession',calendar_follow_assistant:'followAssistant',calendar_week_copy:'copyWeek'};
 // national_set_sheet, national_set_feuille_mode : feuille de match de la sélection et son réglage propre (international-native.cjs, 04/12/2026).
+// national_set_groupe : remplacer un convoqué (22/12/2026).
 // national_apply : candidature à un poste de sélectionneur (international-native.cjs, 07/12/2026).
-const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_apply','national_play_match','national_set_sheet','national_set_feuille_mode'];
+const NATIONAL_COMMANDS=['national_take_job','national_leave_job','national_apply','national_play_match','national_set_sheet','national_set_feuille_mode','national_set_groupe'];
 // Décisions courantes de la feuille de sélection (comme set_lineup) : réponse d'abord, écriture différée.
-const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode']);
+const NATIONAL_SHEET_COMMANDS=new Set(['national_set_sheet','national_set_feuille_mode','national_set_groupe']);
 NATIONAL_COMMANDS.forEach(command=>COMMANDS.add(command));
 COMMANDS.add('national_edition');
 // XV d'une sélection (fiche nationale) : lecture seule.
 COMMANDS.add('national_xv');
+// Groupe de la sélection dirigée et joueurs appelables : lecture seule.
+COMMANDS.add('national_groupe');
 // Champs de la ligne du joueur utiles au seul calcul du Niveau : retirés après la frontière de connaissance.
 const NATIONAL_XV_KEYS=['id','name','pos','fam','age','rating','renfort','clubId','niveauCalcule','knowledge','portrait','portraitIndex','portraitPath','identity','appearanceId','appearanceBuild','appearanceBankVersion','playerFacts'];
 // Retour en club (14/12/2026) : le sélectionneur seul postule aux clubs par les candidatures de mobilité (manager-career.cjs) ;
@@ -1309,6 +1312,7 @@ function createBridge(options={}){
     if(/^(extend_contract|recruit|precontract_offer|affaire_|interclub_)/.test(command))action.vSalaireMax=REGLES_SALAIRE_MAX_JOURNAL;
     // Conférence de presse : joueur choisi selon le rôle de la question (press.cjs, 16/12/2026).
     if(command==='press_conference')action.presseRoles=true;
+    if(command==='national_set_groupe')action.groupeSelection=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1345,7 +1349,7 @@ function createBridge(options={}){
   // décision est alors écrite d'abord, comme avant.
   const COALESCING=new Set([...PRESS_PROGRESSION,'save','advance_until_event']);
   // Lectures pures (aucune écriture de la carrière) : elles gardent le texte des sections de la projection précédente.
-  const READ_ONLY=new Set(['snapshot','prets_sheet','prets_entrants_sheet','base_joueurs','effectif_juillet','club_sheet','succes_carriere','match_sheet','national_edition','national_xv','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
+  const READ_ONLY=new Set(['snapshot','prets_sheet','prets_entrants_sheet','base_joueurs','effectif_juillet','club_sheet','succes_carriere','match_sheet','national_edition','national_xv','national_groupe','epcr_preview','competition_editor_preview','club_preview','start_challenges','competition_stats','measure_checkpoint']);
   let pendingCommit=null,pendingFailure=null,coalescing=null,undoPending=false,warmPending=false;
   // Relevés différés de la mémoire de projection (state-versions.cjs, memoTextLater) : faits après la réponse, en
   // dernière étape de l'écriture différée ; abandonnés si une commande arrive avant.
@@ -1516,6 +1520,18 @@ function createBridge(options={}){
      model.nationalXV=packs.projectExtra(nationalXV);
      const projected=projectKnowledge(model);
      projected.nationalXV={...projected.nationalXV,players:projected.nationalXV.players.map(p=>p&&Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k))))};
+     return {id,ok:true,model:projected};
+    }
+    if(command==='national_groupe'){
+     if(Object.keys(payload).length)throw Error('Paramètres de groupe invalides.');
+     const nationalGroupe=national.groupe();
+     const model=snapshotRaw();
+     continuePlan(model);
+     model.nationalGroupe=packs.projectExtra(nationalGroupe);
+     const projected=projectKnowledge(model);
+     // `ratingRange` : fourchette de Niveau d'un appelable (estimation du staff de la sélection, player-knowledge.cjs).
+     const ligne=p=>Object.fromEntries(Object.entries(p).filter(([k])=>NATIONAL_XV_KEYS.includes(k)||['joue','blesse','suspendu','ratingRange'].includes(k)));
+     projected.nationalGroupe={...projected.nationalGroupe,convoques:projected.nationalGroupe.convoques.map(ligne),candidats:projected.nationalGroupe.candidats.map(ligne)};
      return {id,ok:true,model:projected};
     }
     if(command==='competition_editor_preview'){const model=snapshotRaw();model.competitionEditor=competitionEditor.project(payload);return {id,ok:true,model:projectKnowledge(model)};}
@@ -2555,7 +2571,7 @@ function createBridge(options={}){
    pendingFailure=null;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
-   const reading=request?.command==='snapshot'||request?.command==='national_edition'||request?.command==='national_xv';
+   const reading=request?.command==='snapshot'||request?.command==='national_edition'||request?.command==='national_xv'||request?.command==='national_groupe';
    if(!reading)projectionCache.clear();
    allowProjectionCache=reading;
    try{

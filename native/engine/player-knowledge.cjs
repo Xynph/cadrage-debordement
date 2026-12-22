@@ -316,6 +316,15 @@ function factory(){
      ownPerson={...connu,rating:number(value.rating)?value.rating:ownPerson.rating,knowledge:{...ownPerson.knowledge,exact:true,selection:true}};
     }
    }
+   // Joueur appelable de la sélection dirigée (marque estimeSelection, international-native.cjs groupe, 22/12/2026) : le
+   // sélectionneur connaît les joueurs de son pays. Celui que le staff n'a pas observé reçoit, sur cette copie seulement,
+   // une fourchette de Niveau de 5 points (comme un suivi en profondeur) : une lettre estimée, jamais le chiffre exact.
+   if(value.estimeSelection===true){
+    delete value.estimeSelection;
+    if(ownPerson&&(pid&&hasPlayerData||looksLikePlayer)&&!ownPerson.knowledge.owned&&!ownPerson.ratingRange&&number(value.rating)&&value.rating>=0&&value.rating<=100)
+     ownPerson={...ownPerson,sansNiveau:true,ratingRange:interval(value.rating,5,(pid??unknownId)+':selection:rating'),
+      knowledge:{...ownPerson.knowledge,stage:ownPerson.knowledge.stage==='unobserved'?'observed':ownPerson.knowledge.stage}};
+   }
    if(pid&&hasPlayerData||looksLikePlayer){
     Object.assign(value,plainCopy(ownPerson));delete value.sansNiveau;
     // Qualités en fourchette (option de carrière) : nos joueurs encore peu suivis par le staff, joueurs des autres
