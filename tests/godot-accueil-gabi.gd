@@ -119,6 +119,8 @@ func run() -> void:
 		check(s.echelle_reelle(), "Échelle des attributs : réglage réel (#1944)")
 		check(s.choisir_echelle("20") and s.echelle() == "20" and s.bulle_texte == s.textes.lignes.attributs, "Attributs sur 20 pris, Gabi répond")
 		check(app.user_preferences.data.get("attributs_echelle", "") == "20" and preload("res://ui/echelle_attributs.gd").sur_20(), "Échelle enregistrée et appliquée tout de suite")
+		await process_frame
+		await capture("accueil-etoiles-sur20")
 		check(not s.choisir_echelle("50"), "Échelle inconnue refusée")
 		check(s.find_child("Choix_attributs_100", true, false) != null and s.find_child("Choix_attributs_20", true, false) != null, "Boutons Sur 100 et Sur 20 avec leur exemple")
 		check(not s.choisir_notation("autre"), "Choix inconnu refusé")
