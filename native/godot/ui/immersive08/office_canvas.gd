@@ -191,7 +191,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		_actualites(_bloc(page, Rect2(x, yy, w0, actus_h), "Actualités", "OfficeActualites", "Presse", func(): ouvrir_revue(app)), app, w0, actus_h, actus)
 		yy += actus_h + GAP
 	if budget_h > 0.0:
-		_budget(_bloc(page, Rect2(x, yy, w0, budget_h), "Budget", "OfficeBudget", "Finances", func(): app._navigate("Finances")), app, w0, budget_h, budget)
+		_budget(_bloc(page, Rect2(x, yy, w0, budget_h), "Argent", "OfficeBudget", "Finances", func(): app._navigate("Finances")), app, w0, budget_h, budget)
 	x += w0 + GAP
 	# 2. Mon XV.
 	var w1: float = cols[1]

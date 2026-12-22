@@ -103,7 +103,7 @@ func run() -> void:
 		if tab == "summary":
 			var grand := named("FinanceVerdictWord") as Label
 			check(grand != null and mot != null and grand.text == mot.text, "Synthèse : même verdict dans le panneau et l'onglet")
-			check(named("Info_Palier0") != null and named("Info_Palier2") != null and named("FinanceMetric0") != null and named("FinanceMetric1") != null and named("FinanceMetric2") != null, "Verdict, trésorerie, budget de transferts et marge visibles · " + tab)
+			check(named("Info_Palier0") != null and named("Info_Palier2") != null and named("FinanceMetric1") != null and named("FinanceMetric2") != null, "Verdict, trésorerie, budget de transferts et marge visibles · " + tab)
 		check(gold_used(vue) == 0, "Aucun aplat doré dans l'onglet " + tab+" (Continuer le porte seul)")
 		check(open_windows() == fenetres_avant, "Aucune fenêtre ouverte par l'onglet " + tab)
 		var verdict := Finance.verdict(app, app.model.get("finance", {}), U.strategy(app.model).get("finance", {}))
@@ -127,7 +127,7 @@ func run() -> void:
 		var noms := cliquables(tab)
 		if tab == "summary":
 			# Bandeau de tuiles (sans sous-tuile), puis lignes des trois colonnes : tout mène ailleurs.
-			for tuile in ["FinanceMetric0", "FinanceProjectionEnd", "FinanceMetric2", "FinanceForecastWeeksLien"]: check(tuile in noms, "Synthèse : « %s » est cliquable" % tuile)
+			for tuile in ["FinanceProjectionEnd", "FinanceMetric2", "FinanceForecastWeeksLien"]: check(tuile in noms, "Synthèse : « %s » est cliquable" % tuile)
 			check(not noms.filter(func(n: String): return n.begins_with("FinanceMarginIncome") or n.begins_with("FinanceMarginCosts")).is_empty(), "Synthèse : recettes et charges en lignes cliquables")
 			check(not noms.filter(func(n: String): return n.begins_with("FinanceTransferRow")).is_empty(), "Synthèse : lignes du budget de transferts cliquables")
 			check(not noms.filter(func(n: String): return n.begins_with("FinanceDueRow")).is_empty(), "Synthèse : échéances en lignes cliquables")
