@@ -76,11 +76,13 @@ func tester() -> void:
 		var bouton := noeud("NationalSheetGroup") as Button
 		dans(bouton, ecran, "%s : bouton Groupe à l'écran" % str(taille))
 		if bouton == null: return
-		for voisin: String in ["NationalSection_sheet", "NationalSheetMode_manuel"]:
+		for voisin: String in ["NationalSection_sheet", "NationalSheetMode_manuel", "NationalSheetMode_vides", "NationalSheetReset", "NationalSheetStaff", "TacticsFeuille"]:
 			verifier(noeud(voisin) != null and not bouton.get_global_rect().grow(-1).intersects(noeud(voisin).get_global_rect()), "%s : Groupe ne couvre pas %s" % [str(taille), voisin])
+		verifier(noeud("NationalGroupCard").find_children("*", "TextureRect", true, false).size() == 6, "%s : cinq visages et le geste d'échange" % str(taille))
 		var voisin := noeud("NationalSheetMode_manuel").get_global_rect()
-		verifier(absf(bouton.get_global_rect().get_center().y - voisin.get_center().y) <= 1.0, "%s : Groupe aligné sur ses voisins" % str(taille))
+		verifier(not noeud("NationalSection_sheet").get_global_rect().grow(-1).intersects(voisin), "%s : onglets et réglages séparés" % str(taille))
 		var vider := noeud("NationalSheetReset") as Button
+		verifier(absf(vider.get_global_rect().get_center().y - voisin.get_center().y) <= 1.0, "%s : réglages alignés" % str(taille))
 		var texte := vider.get_theme_font("font").get_string_size(vider.text, HORIZONTAL_ALIGNMENT_LEFT, -1, vider.get_theme_font_size("font_size")).x
 		verifier(texte + vider.get_theme_stylebox("disabled" if vider.disabled else "normal").get_minimum_size().x <= vider.size.x, "%s : « Vider la feuille » en entier" % str(taille))
 		await capturer("feuille")
