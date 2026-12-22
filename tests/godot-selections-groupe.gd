@@ -79,6 +79,8 @@ func tester() -> void:
 		if bouton == null: return
 		for voisin: String in ["NationalSection_sheet", "NationalSheetMode_manuel"]:
 			verifier(noeud(voisin) != null and not bouton.get_global_rect().grow(-1).intersects(noeud(voisin).get_global_rect()), "%s : Groupe ne couvre pas %s" % [str(taille), voisin])
+		var voisin := noeud("NationalSheetMode_manuel").get_global_rect()
+		verifier(absf(bouton.get_global_rect().get_center().y - voisin.get_center().y) <= 1.0, "%s : Groupe aligné sur ses voisins" % str(taille))
 		await capturer("feuille")
 		bouton.pressed.emit()
 		if not await attendre_moteur(): return
