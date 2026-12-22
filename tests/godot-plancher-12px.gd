@@ -139,10 +139,24 @@ func visiter(ecran: String, taille: Vector2i) -> int:
 	petits = unique(petits)
 	for ligne: String in petits: print("PLANCHER ", etiquette, " : ", ligne)
 	check(petits.is_empty(), "%s : aucun texte sous 12 px réels (%d) %s" % [etiquette, petits.size(), str(petits.slice(0, 6))])
-	if taille == Vector2i(1280, 720): rognes_et_chevauches(ecran, etiquette)
+	if taille == Vector2i(1280, 720):
+		rognes_et_chevauches(ecran, etiquette)
+		if ecran == "Fiche joueur": sans_bulle(etiquette)
 	return petits.size()
 
 const DEJA_LA := ["se touchent « ▶ » et « Meneur »"]
+
+## Libellés raccourcis de la fiche : aucune bulle au survol.
+func sans_bulle(etiquette: String) -> void:
+	var raccourcis := 0
+	var bulles: Array[String] = []
+	for n: Node in app.find_children("*", "Label", true, false):
+		var l := n as Label
+		if not l.is_visible_in_tree() or not l.has_meta("libelle_raccourci"): continue
+		raccourcis += 1
+		if not l.tooltip_text.is_empty(): bulles.append(l.text)
+	check(raccourcis > 0, etiquette + " : au moins un libellé raccourci")
+	check(bulles.is_empty(), "%s : aucune bulle sur les libellés raccourcis %s" % [etiquette, str(bulles)])
 
 ## Encre d'un texte d'une seule ligne (corps des lettres, sans les jambages), en pixels de la fenêtre ; {} sinon.
 func encre(c: Control) -> Dictionary:
