@@ -76,7 +76,7 @@ static func _jauges(model: Dictionary) -> Array:
 			part = clampf(ratio, 0.0, 1.0)
 			couleur = Charte.GAIN if ratio <= .7 else Charte.INTENSIF if ratio <= 1.0 else Charte.PERTE
 			aide += " · revenus : " + G.euros(revenus)
-		sortie.append({"id": "OfficeSeasonPayroll", "libelle": "SALAIRES ET COTISATIONS", "valeur": _court(float(salaires)), "suffixe": "", "part": part, "repere": -1.0,
+		sortie.append({"id": "OfficeSeasonPayroll", "libelle": preload("res://ui/libelles_finance.gd").intitule_hebdo("masse_totale" if finance.has("budget") else "salaires_joueurs").to_upper(), "valeur": _court(float(salaires)), "suffixe": "", "part": part, "repere": -1.0,
 			"couleur": couleur, "aide": aide, "route": "Finances"})
 	return sortie
 

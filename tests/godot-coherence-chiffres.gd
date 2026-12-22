@@ -194,7 +194,8 @@ func run() -> void:
 	var dump := FileAccess.open(output.path_join("finances.txt"), FileAccess.WRITE)
 	dump.store_string(money)
 	dump.close()
-	check(money.to_lower().contains("salaires des joueurs") and money.contains(G.salary_amount(payroll.players_weekly)), "Finances : masse salariale des joueurs = " + G.salary_amount(payroll.players_weekly))
+	# Salaires joueurs : même semaine (de paie) que la Masse totale, décision de Léo du 22/12/2026.
+	check(money.to_lower().contains("salaires des joueurs") and money.contains(G.salary_amount(payroll.paid_weekly)), "Finances : Salaires joueurs par semaine de paie = " + G.salary_amount(payroll.paid_weekly))
 	check(money.contains("hors cotisations"), "Finances : « hors cotisations » annoncé")
 	check(money.contains("Masse totale") and money.contains(G.euros(payroll.charge_weekly)), "Finances : la répartition donne la même charge que le Club")
 	check(money.to_lower().count("masse salariale") == money.to_lower().count("masse salariale · joueurs"), "Finances : « Masse salariale » toujours qualifiée")

@@ -379,7 +379,7 @@ static func _replique_agent(cadre: Control, d: Dictionary, a: Dictionary, voulue
 			Dc.lien_fenetre(cadre, bulle, Rect2(0, 0, l * .55, h), "Transfert_contrat_demande_salaire", "Salaire " + G.salary_period(true), [
 				[Salary.exact(salaire_demande) if salaire_demande > 0 else "—", "Demande", Pieces.ORANGE, "money"],
 				[Salary.exact(proposee.get("montant", 0)) if not proposee.is_empty() else "—", "Ta proposition", Pieces.BLEU, "people"],
-				[G.salary(masse_actuelle) if masse_actuelle != null else "—", LF.libelle("salaires_joueurs"), Charte.IVOIRE, "rating"]], Pieces.BLEU)
+				[G.salary(masse_actuelle) if masse_actuelle != null else "—", LF.libelle("salaires_contrats"), Charte.IVOIRE, "rating"]], Pieces.BLEU)
 			Dc.lien_fenetre(cadre, bulle, Rect2(l * .55, 0, l * .45, h), "Transfert_contrat_demande_saisons", "Durée du contrat", [
 				["%d" % int(voulue.get("voulues", saisons)) if int(voulue.get("voulues", saisons)) > 0 else "—", "Saisons voulues", Pieces.VIOLET, "calendar"],
 				["%d à %d" % [int(saisons_possibles.front()), int(saisons_possibles.back())] if saisons_possibles.size() > 1 else "%d" % int(saisons_possibles.front()) if not saisons_possibles.is_empty() else "—", "Possibles", Pieces.VERT, "people"],

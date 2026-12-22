@@ -503,7 +503,7 @@ func _moyens(y0: float, h: float) -> void:
 	_titre_panneau(50, y0 + 18, "Les moyens", "money")
 	var f := _finance()
 	var lignes := [["cash", "money", Charte.GAIN, LF.libelle("tresorerie"), D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
-		["weeklyWages", "people", Charte.INTENSIF, LF.intitule_hebdo("masse_totale"), D.keur(f.get("weeklyWages")), Charte.INTENSIF],
+		["weeklyWages", "people", Charte.INTENSIF, LF.intitule_hebdo("masse_totale" if f.has("budget") else "salaires_joueurs"), D.keur(f.get("weeklyWages")), Charte.INTENSIF],
 		["weeklyIncome", "arrow", Charte.REPOS, LF.intitule_hebdo("recettes"), "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
 		["weeklyCosts", "warning", Charte.PERTE, LF.intitule_hebdo("charges"), "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
 		["baseForecast", "flag", Charte.MORAL, LF.libelle("fin_de_saison"), D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]

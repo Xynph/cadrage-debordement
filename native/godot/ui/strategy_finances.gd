@@ -217,7 +217,7 @@ static func _bandeau(app: Control, page: Container, f: Dictionary) -> void:
 	if passe.size() >= 2:
 		mini_courbe = Etincelle.new(passe, Charte.GAIN if cash >= 0 else Charte.PERTE)
 	_chiffre(bandeau, "DirectionLien_Tresorerie", "Finances", func(): app._navigate("Finances"), "money", Charte.GAIN if cash >= 0 else Charte.PERTE, G.euros(cash), LF.libelle("tresorerie"), mini_courbe)
-	_chiffre(bandeau, "DirectionLien_Salaires", "Finances", _finances(app, "wages"), "people", Charte.INTENSIF, G.salary_amount(f.weeklyWages), LF.intitule("masse_totale"), C.label("Masse →", 19, Charte.IVOIRE, true, 700))
+	_chiffre(bandeau, "DirectionLien_Salaires", "Finances", _finances(app, "wages"), "people", Charte.INTENSIF, LF.montant_paie_de(preload("res://ui/immersive08/projection.gd").payroll(app.model), "charge"), LF.intitule("masse_totale" if f.has("budget") else "salaires_joueurs"), C.label("Masse →", 19, Charte.IVOIRE, true, 700))
 	_chiffre(bandeau, "DirectionLien_Projection", "Finances", _finances(app, "budget"), "rating", Charte.MORAL, G.euros(engagements(f)), "Engagements à venir")
 	_chiffre(bandeau, "DirectionLien_Semaines", "Calendrier", func(): app._navigate("Calendrier"), "calendar", Charte.REPOS, "%d / %d" % [int(f.remainingWeeks), int(f.weeksPerSeason)], "Semaines restantes")
 	# Même verdict que l'écran Finances (finance_canvas.verdict) : un seul jugement pour tout le jeu.

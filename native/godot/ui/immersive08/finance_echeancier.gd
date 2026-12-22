@@ -7,6 +7,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
+const LF = preload("res://ui/libelles_finance.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -298,9 +299,10 @@ static func _plafond(app: Control, canvas: Control, zone: Rect2, finance: Dictio
 	var limite := float(budget.get("plafondSalarial" if plafond else "limiteRecettes"))
 	var marge := float(budget.get("margePlafond" if plafond else "margeRecettes", 0))
 	var masse := float(budget.get("masseSalariale", limite - marge))
+	var paies := int(P.payroll(app.model).weeks)
 	return _jauge(canvas, zone, "FinanceWagesCap", "Plafond salarial" if plafond else "Limite 52 % recettes",
-		"marge " + G.salary_gap(F._annual_to_weekly(marge)), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
-		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), G.salary(F._annual_to_weekly(masse))],
+		"marge " + LF.paie_annuelle(marge, paies), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
+		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", LF.paie_annuelle(limite, paies), LF.paie_annuelle(masse, paies)],
 		masse / maxf(1.0, limite), 0.0, "Salaires des joueurs et plafond de la ligue" if plafond else "Salaires des joueurs et limite de la ligue",
 		func(): F._ouvrir_onglet(app, "budget"))
 

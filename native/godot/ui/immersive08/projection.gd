@@ -71,18 +71,22 @@ static func is_derby(model: Dictionary) -> bool:
 static func plural(count: int, one: String, many: String) -> String:
 	return "%d %s" % [count, one if absi(count) <= 1 else many]
 
-## Masses salariales : trois mesures distinctes, lues au même endroit (engine : figures.payroll).
-##   players_weekly : salaires des contrats (base 52 semaines) ; charge_weekly : versé sur la saison, cotisations comprises.
+## Masses salariales : mesures distinctes, lues au même endroit (engine : figures.payroll).
+##   players_weekly : salaires des contrats (base 52 semaines : « Salaires des contrats ») ;
+##   paid_weekly : ces salaires versés par semaine de paie (« Salaires joueurs ») ; contributions_weekly : cotisations de la
+##   même semaine (« Cotisations ») ; charge_weekly = paid_weekly + contributions_weekly (« Masse totale »). Une seule base.
 static func payroll(model: Dictionary) -> Dictionary:
 	var figures: Variant = model.get("figures")
 	var source: Variant = figures.get("payroll") if figures is Dictionary else null
 	if source is Dictionary and source.has("joueursHebdo"):
-		return {"players_weekly": float(source.joueursHebdo), "paid_weekly": float(source.get("verseHebdo", source.joueursHebdo)),
-			"charge_weekly": float(source.get("chargeHebdo", source.joueursHebdo)), "weeks": int(source.get("semainesDePaie", 0)),
+		var paid := float(source.get("verseHebdo", source.joueursHebdo))
+		var cotisations := float(source.get("cotisationsHebdo", float(source.get("chargeHebdo", paid)) - paid))
+		return {"players_weekly": float(source.joueursHebdo), "paid_weekly": paid, "contributions_weekly": cotisations,
+			"charge_weekly": paid + cotisations, "weeks": int(source.get("semainesDePaie", 0)),
 			"contributions": float(source.get("tauxCotisations", 0.0))}
 	var total := 0.0
 	for player: Dictionary in model.get("squad", []): total += float(player.get("salary", 0))
-	return {"players_weekly": total, "paid_weekly": total, "charge_weekly": total, "weeks": 0, "contributions": 0.0}
+	return {"players_weekly": total, "paid_weekly": total, "contributions_weekly": 0.0, "charge_weekly": total, "weeks": 0, "contributions": 0.0}
 
 ## Joueurs aptes : sous contrat et sans blessure, suspension ni départ en sélection (une seule définition : Effectif « Aptes »,
 ## Direction « Joueurs disponibles »).

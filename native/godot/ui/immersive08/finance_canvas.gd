@@ -251,7 +251,8 @@ static func _weekly(finance: Dictionary) -> Array:
 		maintenance = maxf(0.0,float(finance.weeklyCosts)-float(wages)-float(academy))
 	# Carrières au budget de saison : les cotisations suivent les salaires, le reste est le fonctionnement du club.
 	if finance.has("budget"): return [[LF.libelle("masse_totale"),"people",wages],["Formation","school",academy],["Staff et fonctionnement","settings",maintenance]]
-	return [[LF.libelle("masse_totale"),"people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
+	# Sans budget de saison, aucune cotisation : la masse versée n'est que les salaires des joueurs.
+	return [[LF.libelle("salaires_joueurs"),"people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
 
 ## Les repères salariaux du budget sont exprimés sur une base de 52 semaines.
 static func _annual_to_weekly(value: Variant) -> Variant:

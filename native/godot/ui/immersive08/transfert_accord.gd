@@ -62,7 +62,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var zones := T.squelette(app, cadre, titre, libelle, 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
-	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_joueurs")], ["flag", "Clubs écartés"], ["people", "Effectif"]]
+	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_contrats")], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
 	# Joker médical : un salaire jusqu'à une date, rien d'autre à payer.
 	if a.get("joker") is Dictionary:
@@ -162,7 +162,7 @@ static func _joker(app: Control, cadre: Control, a: Dictionary, accord: Dictiona
 	var fond := D.rect(cadre, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
 	fond.name = "Transfert_accord_recap"
 	fond.set_meta("joker", true)
-	var rangees := [["mail", "Contrat"], ["lock", "Fin de contrat"], ["arrow", "Arrivée"], ["rating", LF.libelle("salaires_joueurs")], ["people", "Effectif"]]
+	var rangees := [["mail", "Contrat"], ["lock", "Fin de contrat"], ["arrow", "Arrivée"], ["rating", LF.libelle("salaires_contrats")], ["people", "Effectif"]]
 	var pas := (zone.size.y - 12.0) / rangees.size()
 	var haut := func(i: int) -> float: return 6.0 + i * pas + (pas - LIGNE) / 2.0
 	for i in rangees.size():

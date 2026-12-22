@@ -10,6 +10,7 @@ const Negotiation = preload("res://ui/contract_negotiation.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
 const ProjectionSalaires = preload("res://ui/immersive08/projection.gd")
 const Selections = preload("res://ui/selections_visuel.gd")
+const LF = preload("res://ui/libelles_finance.gd")
 const PERIODES := ["weekly", "monthly", "annual"]
 const UNITES := ["/sem.", "/mois", "/an"]
 const UNITES_LONGUES := ["par semaine", "par mois", "par an"]
@@ -67,9 +68,18 @@ func textes(zone: Node) -> Array[String]:
 func montant(hebdomadaire: Variant) -> String:
 	return G.euros(roundi(float(hebdomadaire) * float(FACTEURS[periode]) / 100.0) * 100)
 
-func valeur_et_unite(zone: Node, hebdomadaire: Variant, ecran: String) -> void:
+## Montant d'une semaine de paie (Salaires joueurs, Masse totale : décision de Léo du 22/12/2026, une seule semaine, celle
+## de la paie) dans la période choisie : au mois et à l'an, la saison compte ses semaines de paie.
+## `annuel` : total de la saison (salaires des contrats × 52) ; par semaine, divisé par les semaines de paie.
+func montant_paie(annuel: Variant) -> String:
+	var semaines := int(ProjectionSalaires.payroll(app.model).weeks)
+	if periode == 0: return LF.montant_paie(float(annuel) / float(semaines), semaines)
+	return G.euros(roundi(float(annuel) / (12.0 if periode == 1 else 1.0) / 100.0) * 100)
+
+func valeur_et_unite(zone: Node, hebdomadaire: Variant, ecran: String, paie: bool = false) -> void:
+	# paie : `hebdomadaire` est alors le total annuel de la paie (voir montant_paie).
 	var affiches := textes(zone)
-	var attendu := montant(hebdomadaire)
+	var attendu := montant_paie(hebdomadaire) if paie else montant(hebdomadaire)
 	var bloc := " · ".join(affiches).to_lower()
 	verifier(affiches.any(func(t: String): return t == attendu or t.begins_with(attendu + " ")), "%s : montant %s dans %s" % [ecran, attendu, bloc])
 	verifier(bloc.replace("/ ", "/").contains(UNITES[periode]) or bloc.contains(UNITES_LONGUES[periode]), "%s : unité %s dans %s" % [ecran, UNITES[periode], bloc])
@@ -119,14 +129,16 @@ func finances() -> void:
 		var affiches := textes(allocation)
 		verifier(attendu in affiches, "%s : répartition des salaires %s" % [onglet, attendu])
 		if onglet == "summary":
-			var titre_joueurs: String = "Salaires joueurs /sem." if periode == 0 else "Salaires joueurs " + str(UNITES[periode])
-			verifier(montant(masse.players_weekly) in affiches and titre_joueurs in affiches, "Synthèse : montant et unité de la sous-ligne joueurs")
+			# Masse totale = Salaires joueurs + Cotisations : trois débits de la même semaine de paie, jamais convertis.
+			verifier(debit_semaine(masse.paid_weekly) in affiches and "Salaires joueurs /sem." in affiches, "Synthèse : sous-ligne Salaires joueurs (semaine de paie)")
+			verifier(debit_semaine(masse.contributions_weekly) in affiches and "Cotisations /sem." in affiches, "Synthèse : sous-ligne Cotisations (semaine de paie)")
+			verifier(absf(float(masse.charge_weekly) - float(masse.paid_weekly) - float(masse.contributions_weekly)) <= 1.0, "Synthèse : Masse totale = Salaires joueurs + Cotisations")
 		else:
-			valeur_et_unite(nom("FinancePlayersPayroll"), masse.players_weekly, "Budget · masse des joueurs")
+			valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(masse.players_weekly) * 52.0, "Budget · Salaires joueurs", true)
 			var budget: Variant = finance.get("budget")
 			verifier(budget is Dictionary, "Budget de saison présent dans la carrière de contrôle")
 			if budget is Dictionary:
-				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)) / 52.0, "Budget de saison · masse des joueurs")
+				valeur_et_unite(nom("FinanceSeasonBudgetPayroll"), float(budget.get("masseSalariale", 0)), "Budget de saison · masse des joueurs", true)
 				var carte := nom("FinanceCommitments") as Control
 				for repere: String in ["FinanceSeasonBudgetIncome", "FinanceSeasonBudgetCosts"]:
 					var pastille := nom(repere) as Control
@@ -136,7 +148,7 @@ func finances() -> void:
 			var debit := "−" + G.euros(finance.get("weeklyWages", 0))
 			verifier(debit in textes(nom("FinanceDue")), "%s : l’échéance datée reste un débit de %s" % [onglet, debit])
 	await ouvrir_finances("transfers")
-	valeur_et_unite(nom("FinanceTransferPayroll"), masse.players_weekly, "Finances · Transferts")
+	valeur_et_unite(nom("FinanceTransferPayroll"), float(masse.players_weekly) * 52.0, "Finances · Transferts", true)
 	await ouvrir_finances("wages")
 	var titre := nom("FinanceSort_salary") as Button
 	var titre_salaire := titre.text.to_lower() if titre != null else ""

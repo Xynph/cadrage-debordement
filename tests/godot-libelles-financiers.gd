@@ -8,6 +8,14 @@ const ContextualFlow = preload("helpers/contextual_flow.gd")
 const LF = preload("res://ui/libelles_finance.gd")
 const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const SalaryDisplay = preload("res://ui/salary_display.gd")
+const P = preload("res://ui/immersive08/projection.gd")
+const BoardView = preload("res://ui/contextual/board_room_view.gd")
+## Paie (décision de Léo, 22/12/2026 : « il ne doit pas y avoir d'écart ») : Salaires joueurs, Cotisations et Masse totale
+## sont lus sur chaque écran avec leur montant ; une seule semaine (la semaine de paie) et Masse totale = Salaires joueurs +
+## Cotisations à 1 € près. Écrans qui doivent les montrer :
+const PAIE := ["salaires_joueurs", "cotisations", "masse_totale"]
+const PAIE_ATTENDUE := {"bureau": ["salaires_joueurs"], "club-overview": ["masse_totale"], "club-direction": ["masse_totale"],
+	"finances-summary": ["salaires_joueurs", "cotisations", "masse_totale"], "finances-budget": ["salaires_joueurs"], "conseil": ["masse_totale"]}
 ## Libellés nus interdits comme intitulé de grandeur sur les écrans audités (ils désignaient deux chiffres).
 const INTERDITS := ["caisse", "salaires", "salaires et cotisations", "transferts restants", "salaires · semaine", "revenus / sem.", "coûts / sem."]
 ## Flux hebdomadaires montrés deux fois à dessein dans la Synthèse (échéances de la semaine, puis répartition) : même grandeur.
@@ -44,8 +52,14 @@ func _dans_barre_onglets(noeud: Node) -> bool:
 	return false
 
 func textes_visibles(hors_barre: bool = false) -> Array[String]:
+	var sortie: Array[String] = []
+	for t: Array in textes_places(app.body, hors_barre): sortie.append(str(t[2]))
+	return sortie
+
+## [ligne, x, texte] des textes visibles sous `racine`, dans l'ordre de lecture (ligne de 12 px, puis gauche à droite).
+func textes_places(racine: Node, hors_barre: bool = false) -> Array:
 	var trouves: Array = []
-	for noeud: Node in app.body.find_children("*", "Control", true, false):
+	for noeud: Node in racine.find_children("*", "Control", true, false):
 		var c := noeud as Control
 		if not c.is_visible_in_tree(): continue
 		if hors_barre and _dans_barre_onglets(c): continue
@@ -56,11 +70,9 @@ func textes_visibles(hors_barre: bool = false) -> Array[String]:
 		t = t.strip_edges()
 		if t.is_empty(): continue
 		var r := c.get_global_rect()
-		trouves.append([snappedf(r.position.y, 12.0), r.position.x, t.replace("\n", " ")])
+		trouves.append([snappedf(r.position.y, 12.0), r.position.x, t.replace("\n", " "), r.get_center().y])
 	trouves.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
-	var sortie: Array[String] = []
-	for t: Array in trouves: sortie.append(str(t[2]))
-	return sortie
+	return trouves
 
 func ecran(nom: String, ouvrir: Callable) -> void:
 	await ouvrir.call()
@@ -71,6 +83,7 @@ func ecran(nom: String, ouvrir: Callable) -> void:
 		f.store_string("\n".join(PackedStringArray(textes)))
 		f.close()
 	check(not textes.is_empty(), "%s : textes lus" % nom)
+	paie_ecran(nom, textes_places(app.body))
 	# Barre d'onglets chiffrés (Finances) : index de navigation, un libellé par onglet ; le corps ne le répète pas.
 	var formes: Array[String] = []
 	for t: String in textes_visibles(true): formes.append(LF.forme(t))
@@ -80,6 +93,102 @@ func ecran(nom: String, ouvrir: Callable) -> void:
 		check(n <= int(MAX_PAR_ECRAN.get(id, 1)), "%s : le libellé « %s » (%s) n'apparaît qu'une fois (%d)" % [nom, LF.libelle(id), id, n])
 	for interdit: String in INTERDITS:
 		check(not formes.has(LF.forme(interdit)), "%s : libellé ambigu « %s » absent" % [nom, interdit])
+
+## Montant lu dans un texte (« −310 000 € », « 221 k€ », « 1,25 M€ ») : [euros, demi-pas d'arrondi de l'affichage], [] sinon.
+func montant(texte: String) -> Array:
+	var re := RegEx.new()
+	re.compile("([0-9][0-9 \u00a0\u202f]*(?:,[0-9]+)?)\\s*(k€|M€|€)")
+	var m := re.search(texte)
+	if m == null: return []
+	var brut := m.get_string(1).replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
+	var decimales := brut.get_slice(",", 1).length() if brut.contains(",") else 0
+	var echelle := 1000.0 if m.get_string(2) == "k€" else 1000000.0 if m.get_string(2) == "M€" else 1.0
+	return [float(brut.replace(",", ".")) * echelle, 0.5 * echelle / pow(10.0, decimales) if echelle > 1.0 else 0.0]
+
+## Montant affiché à droite d'un libellé de la paie, sur la même ligne (centres à moins de 20 px).
+func paie_lue(places: Array) -> Dictionary:
+	var lu := {}
+	for etiquette: Array in places:
+		for id: String in PAIE:
+			if LF.forme(str(etiquette[2])) != LF.forme(LF.libelle(id)): continue
+			var meilleur: Array = []
+			var ecart := INF
+			for autre: Array in places:
+				if autre == etiquette or float(autre[1]) <= float(etiquette[1]) or absf(float(autre[3]) - float(etiquette[3])) > 20.0: continue
+				var m := montant(str(autre[2]))
+				if not m.is_empty() and float(autre[1]) - float(etiquette[1]) < ecart:
+					ecart = float(autre[1]) - float(etiquette[1])
+					meilleur = m
+			if not meilleur.is_empty():
+				if not lu.has(id): lu[id] = []
+				(lu[id] as Array).append(meilleur)
+	return lu
+
+## Masse totale = Salaires joueurs + Cotisations, même semaine de paie, mêmes montants sur tous les écrans.
+func paie_ecran(nom: String, places: Array) -> void:
+	var paie := P.payroll(app.model)
+	var ref := {"salaires_joueurs": float(paie.paid_weekly), "cotisations": float(paie.contributions_weekly), "masse_totale": float(paie.charge_weekly)}
+	var lu := paie_lue(places)
+	var ecran_nom := nom
+	nom = str(app.model.get("club", {}).get("name", "")) + " › " + nom
+	for id: String in PAIE_ATTENDUE.get(ecran_nom, []):
+		check(lu.has(id), "%s : %s affiché avec son montant" % [nom, LF.libelle(id)])
+	for id: String in lu:
+		for m: Array in lu[id]:
+			check(absf(float(m[0]) - float(ref[id])) <= float(m[1]) + 1.0, "%s : %s %.0f € = %.0f € (semaine de paie)" % [nom, LF.libelle(id), float(m[0]), float(ref[id])])
+	if lu.has("masse_totale") and lu.has("salaires_joueurs"):
+		var masse: Array = lu.masse_totale[0]
+		var salaires: Array = lu.salaires_joueurs[0]
+		check(float(masse[0]) + float(masse[1]) >= float(salaires[0]) - float(salaires[1]), "%s : Masse totale ≥ Salaires joueurs" % nom)
+		if lu.has("cotisations"):
+			var cotisations: Array = lu.cotisations[0]
+			check(absf(float(masse[0]) - float(salaires[0]) - float(cotisations[0])) <= 1.0 + float(masse[1]) + float(salaires[1]) + float(cotisations[1]),
+				"%s : Masse totale − Salaires joueurs = Cotisations affichées (%.0f − %.0f ≠ %.0f)" % [nom, float(masse[0]), float(salaires[0]), float(cotisations[0])])
+
+## Les trois chiffres du moteur : une seule base (la semaine de paie), différence = cotisations, cotisations au taux du budget.
+func paie_modele(club: String) -> void:
+	var paie := P.payroll(app.model)
+	var semaines := int(paie.weeks)
+	check(semaines > 0 and float(paie.contributions) > 0.0, "%s : budget de saison actif (semaines de paie, cotisations)" % club)
+	check(float(paie.charge_weekly) >= float(paie.paid_weekly), "%s : Masse totale ≥ Salaires joueurs" % club)
+	check(absf(float(paie.charge_weekly) - float(paie.paid_weekly) - float(paie.contributions_weekly)) <= 1.0, "%s : Masse totale − Salaires joueurs = Cotisations" % club)
+	# Même semaine que la paie réelle : sur la saison, les semaines de paie versent les salaires des contrats (52 semaines).
+	check(absf(float(paie.paid_weekly) * semaines - float(paie.players_weekly) * 52.0) <= 50.0 * semaines, "%s : Salaires joueurs × %d paies = salaires des contrats × 52" % [club, semaines])
+	check(absf(float(paie.contributions_weekly) - float(paie.paid_weekly) * float(paie.contributions)) <= 50.0, "%s : Cotisations au taux du budget" % club)
+	var finance: Variant = app.model.get("clubLife", {}).get("clubStrategy", {}).get("finance")
+	if finance is Dictionary and finance.has("budget"):
+		check(absf(float(finance.get("weeklyWages", -1)) - float(paie.charge_weekly)) <= 1.0, "%s : Masse totale de la stratégie = celle des Finances" % club)
+		check(int(finance.get("weeksPerSeason", 0)) == semaines, "%s : semaines de la saison = semaines de paie" % club)
+
+## Salle du conseil (« Les moyens ») : la vraie vue du rendez-vous, montée sur le modèle de la carrière.
+class DirecteurConseil extends Node:
+	var app: Control
+	func command(_nom: String, _payload: Dictionary = {}) -> void: pass
+	func close_room() -> void: pass
+	func _refresh_controls() -> void: pass
+
+func salle_du_conseil() -> void:
+	app._clear_dialogs()
+	var directeur := DirecteurConseil.new()
+	directeur.app = app
+	root.add_child(directeur)
+	var vue := BoardView.new()
+	vue.director = directeur
+	vue.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(vue)
+	vue.update_frame(app.model, {"meetingId": "board:libelles", "completed": true})
+	await settle()
+	var places := textes_places(vue)
+	if not proof.is_empty():
+		var lignes: PackedStringArray = []
+		for t: Array in places: lignes.append(str(t[2]))
+		var f := FileAccess.open(proof.path_join("textes-conseil.txt"), FileAccess.WRITE)
+		f.store_string("\n".join(lignes))
+		f.close()
+	paie_ecran("conseil", places)
+	vue.queue_free()
+	directeur.queue_free()
+	await settle()
 
 func ouvrir_finances(tab: String, echeances: bool = false) -> Callable:
 	return func() -> void:
@@ -165,6 +274,20 @@ func run() -> void:
 	await ecran("effectif", ouvrir_route("Effectif"))
 	await ecran("travail-du-club", ouvrir_route("Travail du club"))
 	await ecran("strategie", ouvrir_route("Stratégie"))
+	paie_modele(str(app.model.get("club", {}).get("name", "club 1")))
+	await salle_du_conseil()
+	# Autres clubs : la paie sur le Bureau, le Club, les Finances et la salle du conseil.
+	for rang in range(1, int(OS.get_environment("CD_LIBELLES_CARRIERES"))):
+		await command("import", {"text":FileAccess.get_file_as_string(proof.path_join("career-%d.json" % rang))})
+		await ContextualFlow.settle_club_meetings(app, self, check)
+		var club := str(app.model.get("club", {}).get("name", "club %d" % (rang + 1)))
+		paie_modele(club)
+		await ecran("bureau", ouvrir_route("Bureau"))
+		for onglet: String in ["overview", "direction"]:
+			await ecran("club-" + onglet, ouvrir_route("Club", "immersive08_club_tab", onglet))
+		for tab: String in ["summary", "wages", "transfers", "budget"]:
+			await ecran("finances-" + tab, ouvrir_finances(tab))
+		await salle_du_conseil()
 	var rapport := {"checks": checks, "failures": failures}
 	if not proof.is_empty():
 		var f := FileAccess.open(proof.path_join("rapport.json"), FileAccess.WRITE)

@@ -81,7 +81,7 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 		_t(p, 22, TITRE_H + 50, "0 paiement restant", 20, Charte.IVOIRE_2, w - 44)
 		return
 	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Date", 22, 100, HORIZONTAL_ALIGNMENT_LEFT], ["Échéance", 130, 300, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 34, 200, HORIZONTAL_ALIGNMENT_RIGHT]])
-	var rows := [[LF.libelle("masse_totale"), finance.get("weeklyWages"), func(): F._open_wages(app, false), "Salaires", "people", SALAIRES, -1.0],
+	var rows := [[LF.libelle(LF.masse_id(P.payroll(app.model))), finance.get("weeklyWages"), func(): F._open_wages(app, false), "Salaires", "people", SALAIRES, -1.0],
 		["Centre de formation" if finance.get("budget") is Dictionary else "Formation à la séance", F.formation_weekly(finance), func(): F._vers_formation_ou_budget(app), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "school", FORMATION, -1.0],
 		["Recettes régulières hors guichet" if finance.has("budget") else "Recettes prévues au modèle", finance.get("weeklyIncome"), func(): F._ouvrir_onglet(app, "cash"), "Trésorerie", "money", GAIN, 1.0]]
 	var h := minf(56.0, (zone.size.y - TITRE_H - 34 - 18) / rows.size())
@@ -104,7 +104,7 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 	var total := float(finance.get("weeklyCosts", 0))
 	var remaining := int(finance.get("remainingWeeks", 0))
 	var destinations := [func(): F._open_wages(app, false), func(): F._vers_formation_ou_budget(app), func(): F._strategy(app)]
-	var noms := [LF.libelle("masse_totale"), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "Infrastructures"]
+	var noms := [LF.libelle(LF.masse_id(P.payroll(app.model))), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "Infrastructures"]
 	var couleurs := [SALAIRES, FORMATION, FONCTIONNEMENT]
 	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", 344, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var y := TITRE_H + 40.0
@@ -121,15 +121,17 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_t(p, w - 112, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		_t(p, w - 34, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 54.0
-		# Salaires des joueurs hors cotisations : sous-ligne de « Salaires et cotisations ».
-		if i == 0 and app.model.has("figures"):
-			var payroll := P.payroll(app.model)
-			_ligne(p, Rect2(12, y, w - 24, 44), rang, func(): F._open_wages(app, false), "FinancePlayersPayroll", "Salaires des joueurs, hors cotisations")
-			rang += 1
-			D.rect(p, Rect2(34, y + 8, 2, 28), Charte.FILET)
-			_t(p, 56, y + 29, LF.intitule("salaires_joueurs"), 18, Charte.IVOIRE_2, 290)
-			_t(p, w - 112, y + 29, G.salary_amount(payroll.players_weekly), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
-			y += 46.0
+		# Masse totale = Salaires joueurs + Cotisations, sur la même semaine de paie : ses deux composantes en sous-lignes.
+		var payroll := P.payroll(app.model)
+		if i == 0 and app.model.has("figures") and LF.masse_id(payroll) == "masse_totale":
+			for part: Array in [[LF.intitule_hebdo("salaires_joueurs"), payroll.paid_weekly, "FinancePlayersPayroll", LF.GRANDEURS["salaires_joueurs"]["def"]],
+				[LF.intitule_hebdo("cotisations"), payroll.contributions_weekly, "FinanceContributions", LF.GRANDEURS["cotisations"]["def"]]]:
+				_ligne(p, Rect2(12, y, w - 24, 40), rang, func(): F._open_wages(app, false), str(part[2]), str(part[3]))
+				rang += 1
+				D.rect(p, Rect2(34, y + 6, 2, 28), Charte.FILET)
+				_t(p, 56, y + 27, str(part[0]), 18, Charte.IVOIRE_2, 290)
+				_t(p, w - 112, y + 27, _signe(part[1], -1.0), 20, SALAIRES, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
+				y += 42.0
 	y += 10.0
 	D.line(p, Vector2(22, y), Vector2(w - 22, y), Color(Charte.FILET, .9))
 	y += 10.0

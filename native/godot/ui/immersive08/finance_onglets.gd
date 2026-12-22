@@ -21,6 +21,7 @@ const ECART := 16.0
 ## Chiffre porté par chaque onglet : clé -> [valeur, couleur].
 static func chiffres(app: Control, accounts: Dictionary, finance: Dictionary, v: Dictionary) -> Dictionary:
 	var palier: int = v.palier
+	var paie := P.payroll(app.model)
 	var tresorerie: Variant = v.cash
 	var transfert := Budget.data(app.model)
 	var transferts: Array
@@ -37,7 +38,7 @@ static func chiffres(app: Control, accounts: Dictionary, finance: Dictionary, v:
 	return {
 		"summary": [str(v.mot).to_upper(), [Pieces.VERT, Pieces.ORANGE, Pieces.ROUGE][palier] if palier >= 0 else Charte.IVOIRE],
 		"cash": [U.amount(tresorerie), Charte.PERTE if tresorerie != null and float(tresorerie) < 0.0 else Charte.MORAL],
-		"wages": [G.salary_amount(P.payroll(app.model).players_weekly) + " " + LF.unite("salaires_joueurs"), Charte.CONFIANCE],
+		"wages": [LF.montant_paie_de(paie, "paid") + " " + LF.unite("salaires_joueurs"), Charte.CONFIANCE],
 		"transfers": transferts,
 		"budget": budget,
 		"clubs": [rang_financier(accounts.get("clubs", [])), Charte.ATTRIBUT_55],

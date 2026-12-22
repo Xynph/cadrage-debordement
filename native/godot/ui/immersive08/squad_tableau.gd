@@ -460,7 +460,7 @@ func _definitions_totaux(players: Array) -> Array:
 		{"id": "Condition", "v": "—" if t.condition == null else "%d %%" % roundi(float(t.condition)), "cap": "condition moy.", "c": Charte.CONDITION, "act": func(): _toggle_sort("Condition")},
 		{"id": "Moral", "v": str(roundi(float(app.model.get("meta", {}).get("morale", 0)))) if app.model.get("meta", {}).get("morale") != null else "—", "cap": "moral", "c": Charte.MORAL, "act": func(): app._navigate("Vestiaire")},
 		{"id": "Age", "v": Listes.decimal(t.age), "cap": "âge moyen", "c": Charte.IVOIRE, "act": func(): _toggle_sort("Âge")},
-		{"id": "Masse", "v": masse, "cap": LF.libelle("salaires_joueurs").to_lower(), "c": R.BLEU, "act": func(): app._navigate("Finances")},
+		{"id": "Masse", "v": masse, "cap": LF.libelle("salaires_contrats").to_lower(), "c": R.BLEU, "act": func(): app._navigate("Finances")},
 	]
 
 func _totaux(players: Array) -> void:
