@@ -21,6 +21,56 @@ return exercer(h);
 }finally{jeu.fermer();}
 }
 
+// Moins d'actes de marque (3, 5 ou 7 points, pour l'un ou l'autre camp) qui ramènent l'écart à zéro.
+function actesPourEgaliser(ecart){
+ const vus=new Set([ecart]);
+ for(let file=[[ecart,[]]];file.length;){
+  const [reste,actes]=file.shift();
+  if(reste===0)return actes;
+  for(const points of [7,5,3])for(const side of [reste<0?0:1,reste<0?1:0]){
+   const suite=reste+(side===0?points:-points);
+   if(Math.abs(suite)>Math.abs(ecart)+7||vus.has(suite))continue;
+   vus.add(suite);file.push([suite,[...actes,{side,points}]]);
+  }
+ }
+ throw Error('écart impossible à combler : '+ecart);
+}
+// Amène la rencontre en cours à une vraie fin de temps réglementaire à égalité, sans dépendre des tirages du monde :
+// le temps réglementaire est joué normalement jusqu'à sa dernière minute, puis l'écart est comblé par les actes de
+// marque du moteur (pénalité, essai transformé ou non : score, statistiques et journal restent cohérents), enfin
+// l'arbitre siffle la fin de la période. La prolongation est alors ouverte par le moteur lui-même, et jouée sans
+// intervention. Rend vrai si la première prolongation est ouverte.
+function egaliteAuTempsReglementaire(h){
+ h.run('while(!S.live.finished&&!S.live.knockout&&!(S.live.flow.period===2&&S.live.minute>=S.live.flow.fullEnd-1)){if(S.live.paused)continueMatch();advanceRugby(S.live)}');
+ assert.equal(h.run('!S.live.finished&&!S.live.knockout'),true,'dernière minute du temps réglementaire atteinte');
+ // Un avantage en cours tombe ici comme il tomberait au coup de sifflet (endFlowPeriod).
+ h.run('S.live.flow.advantage=null');
+ const avant=h.run('S.live.score.join("-")'),actes=actesPourEgaliser(h.run('S.live.score[0]-S.live.score[1]'));
+ console.log('Égalité du temps réglementaire : '+JSON.stringify({minute:h.run('S.live.minute'),score:avant,actes}));
+ for(const {side,points} of actes){
+  const marque=h.run(`(()=>{
+   const l=S.live,avant=l.score[${side}],hasard=Math.random,poteaux=wantsPosts,consigne=l.penaltyPolicies[${side}];
+   // Tirages figés le temps de l'acte : 0 réussit le tir au but, 0,999 le manque. La graine de la carrière ne bouge pas.
+   Math.random=()=>${points===5?0.999:0};
+   try{
+    if(${points}===3){
+     ballPossession(l,${side},${side===0?78:22});
+     l.penaltyPolicies[${side}]='points';wantsPosts=()=>true;
+     executePenaltyChoice(l,${side});
+    }else{
+     ballPossession(l,${side},${side===0?90:10});
+     scoreTry(l,${side},'open');
+    }
+   }finally{Math.random=hasard;wantsPosts=poteaux;l.penaltyPolicies[${side}]=consigne;}
+   return l.score[${side}]-avant;
+  })()`);
+  assert.equal(marque,points,'acte de marque du moteur appliqué');
+  assert.equal(h.run('!S.live.finished&&!S.live.knockout'),true,'le temps réglementaire court encore après l’acte de marque');
+ }
+ assert.equal(h.run('S.live.score[0]===S.live.score[1]'),true,'égalité avant le coup de sifflet');
+ return h.run('S.live.minute=S.live.flow.fullEnd;endFlowPeriod(S.live);S.live.knockout?.period===1');
+}
+
 // partie : 'direct' s'arrête avant la saison ; 'prolongation' ne cherche pas la mi-temps. Les suites moteur se partagent
 // ainsi les témoins (limite de 180 s par suite).
 function preparer({bancSeul=false,partie='tout'}={}){
@@ -79,7 +129,7 @@ if(partie==='direct'){
  console.log(`Préparation des témoins Monde du direct, sans la saison : ${((performance.now()-depart)/1000).toFixed(3)} s`);
  return {...banc,halftime,resumed,tactical};
 }
-// Match à élimination produit par la vraie saison Monde et rejoué sans modifier le score.
+// Match à élimination produit par la vraie saison Monde ; l'égalité vient de points marqués par les actes du moteur.
 reprendre(debut,debutGraine);
 h.run('S.live=null');
 let extraStart,extraPause,extraSecond,finished;
@@ -88,15 +138,11 @@ while(h.run('S.phase!=="ended"')&&!extraStart){
  if(duJour.some(f=>f.competitionId==='elite'&&f.phase!=='league'&&[f.homeId,f.awayId].includes(club))){
   h.run('autoLineup();beginMatch()');
   assert.ok(h.run('!!S.live?.worldContext'),'coup d’envoi de phase finale Monde');
-  const arret=h.run('JSON.stringify(S)'), seed=h.seed();
-  for(let tentative=0;tentative<40;tentative++){
-   reprendre(arret,seed+tentative);
-   if(h.run('for(let i=0;i<120&&!S.live.finished&&!S.live.knockout;i++){if(S.live.paused)continueMatch();advanceRugby(S.live)};S.live.knockout?.period===1')){
-    extraStart=capture();h.run('pauseMatch()');extraPause=capture();
-    h.run('continueMatch();while(!S.live.finished&&S.live.knockout.period===1)advanceRugby(S.live)');extraSecond=capture();
-    h.run('while(!S.live.finished){if(S.live.paused)continueMatch();advanceRugby(S.live)}');finished=capture(true,false);
-    break;
-   }
+  if(egaliteAuTempsReglementaire(h)){
+   extraStart=capture();h.run('pauseMatch()');extraPause=capture();
+   h.run('continueMatch();while(!S.live.finished&&S.live.knockout.period===1)advanceRugby(S.live)');extraSecond=capture();
+   h.run('while(!S.live.finished){if(S.live.paused)continueMatch();advanceRugby(S.live)}');finished=capture(true,false);
+   console.log('Issue de la prolongation : '+h.run('JSON.stringify({score:S.live.score,vainqueur:S.live.winner,decision:S.live.decision?.method,minute:S.live.minute})'));
   }
   assert.ok(extraStart,'une égalité réelle déclenche une prolongation en phase finale Monde');
  }
