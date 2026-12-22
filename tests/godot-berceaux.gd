@@ -1,9 +1,10 @@
 extends SceneTree
 ## Berceaux des jeunes (lot 1 des origines, 22/12/2026), vrai Godot + vrai moteur, carrière Monde (Toulouse, club 0) : la fiche
-## d'un Espoir né dans la carrière montre son bassin et son club formateur dans le bandeau, et la frise « Carrière au club »
-## commence par ses premiers pas au club amateur puis son entrée au centre. Même joueur, même berceau sur la fiche et la frise.
-## Un joueur de la base n'affiche rien. Texte ≥ 12 px réels, rien hors du bandeau, aucune infobulle, à 1080p, 1440p et 720p.
-## CD_BERCEAUX_CAPTURES=<dossier> : captures des trois présentations (A, B, C) ; sinon seule la présentation par défaut.
+## d'un Espoir né dans la carrière montre son bassin et son premier club dans un bloc « Origines » de l'onglet Parcours (jamais
+## dans le bandeau), et la frise « Carrière au club » commence par ses premiers pas au club amateur puis son entrée au centre.
+## Même joueur, même premier club dans le bloc et la frise. Un joueur de la base n'affiche rien. Texte ≥ 12 px réels et entier,
+## aucun chevauchement, aucune infobulle, à 1080p, 1440p et 720p.
+## CD_BERCEAUX_CAPTURES=<dossier> : captures des trois présentations (1, 2, 3) ; sinon seule la présentation par défaut.
 const Flow = preload("helpers/contextual_flow.gd")
 const Parcours = preload("res://ui/immersive08/fiche_parcours.gd")
 const Berceau = preload("res://ui/immersive08/berceau.gd")
@@ -37,9 +38,8 @@ func capture(nom: String, bas: bool = false) -> void:
 	if guidage != null: guidage.free()
 	await settle(12)
 	if bas: await defiler("PlayerFrise")
-	print("BERCEAUX defilement ", nom, " ", _defilement("PlayerFrise"))
+	else: await montrer("PlayerOrigines")
 	await RenderingServer.frame_post_draw
-	print("BERCEAUX defilement apres ", nom, " ", _defilement("PlayerFrise"))
 	check(root.get_texture().get_image().save_png(sortie.path_join(nom + ".png")) == OK, "Capture " + nom)
 func defiler(id: String) -> void:
 	root.gui_release_focus()
@@ -48,13 +48,15 @@ func defiler(id: String) -> void:
 		if sc is ScrollContainer: (sc as ScrollContainer).scroll_vertical = 100000
 		sc = sc.get_parent()
 	await settle(2)
-func _defilement(id: String) -> String:
-	var sc: Node = found(id)
-	var chaine := ""
-	while sc != null:
-		if sc is ScrollContainer: chaine += "%s:%d/%d " % [sc.name, (sc as ScrollContainer).scroll_vertical, int((sc as ScrollContainer).get_v_scroll_bar().max_value)]
-		sc = sc.get_parent()
-	return chaine
+## Fait défiler la page pour que le bloc soit entier à l'écran (bas du bloc au bas de la fenêtre au plus).
+func montrer(id: String) -> void:
+	root.gui_release_focus()
+	var n := found(id)
+	if n == null: return
+	var sc: Node = n.get_parent()
+	while sc != null and not sc is ScrollContainer: sc = sc.get_parent()
+	if sc != null: (sc as ScrollContainer).ensure_control_visible(n)
+	await settle(4)
 func ouvrir(kind: String, id: String) -> void:
 	app.management_ui.immersive_player_tab = Parcours.ONGLET
 	app._navigate("Effectif")
@@ -70,44 +72,43 @@ func controles(cle: String, style: String, facts: Dictionary) -> void:
 	var hero := found("FullPlayerHero")
 	check(hero != null, cle + " : bandeau de la fiche")
 	if hero == null: return
-	var attendu_club := Berceau.forme(facts)
-	var vu_berceau := ""
-	var vu_club := ""
-	match style:
-		"B":
-			var haut := hero.find_child("FullPlayerKicker", true, false) as Label
-			vu_berceau = str(facts.berceau) if haut != null and haut.text.contains(str(facts.berceau).to_upper()) else ""
-			vu_club = attendu_club if haut != null and haut.text.contains(attendu_club.to_upper()) else ""
-		_:
-			vu_berceau = texte(hero.find_child("PlayerBerceauFact", true, false))
-			vu_club = texte(hero.find_child("PlayerClubFormateurFact", true, false))
-	check(vu_berceau == str(facts.berceau), cle + " : bassin dans le bandeau (%s)" % vu_berceau)
-	check(vu_club == attendu_club, cle + " : club formateur dans le bandeau (%s)" % vu_club)
-	# Rien hors du bandeau ni sur la colonne du Niveau (x 1600 de la maquette), texte ≥ 12 px réels, aucune infobulle.
-	var limite := hero.get_global_rect().position.x + C.px(1600)
-	for nom: String in ["PlayerBerceauFact", "PlayerClubFormateurFact", "PlayerBerceauLigne", "FullPlayerKicker", "PlayerIdentityFacts"]:
-		var n := hero.find_child(nom, true, false) as Control
-		if n == null: continue
-		var r := n.get_global_rect()
-		if n is Label:
-			var l := n as Label
-			var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px_reels(l)).x
-			check(r.position.x + largeur <= limite + 1.0, cle + " : %s tient avant la colonne du Niveau (%.0f > %.0f)" % [nom, r.position.x + largeur, limite])
-			check(px_reels(l) >= 12, cle + " : %s ≥ 12 px réels (%d)" % [nom, px_reels(l)])
-			if nom.begins_with("PlayerBerceau") or nom.begins_with("PlayerClubFormateur"): check(l.tooltip_text.is_empty(), cle + " : %s sans infobulle" % nom)
-		check(hero.get_global_rect().encloses(r), cle + " : %s dans le bandeau" % nom)
+	# Décision de Léo (22/12/2026) : rien dans la ligne d'identité ni le surtitre, un bloc « Origines » à part.
+	check(hero.find_child("PlayerBerceauFact", true, false) == null and hero.find_child("PlayerClubFormateurFact", true, false) == null, cle + " : rien dans le bandeau")
+	for l: Label in hero.find_children("*", "Label", true, false):
+		check(not l.text.contains(str(facts.berceau)) and not l.text.to_upper().contains(str(facts.berceau).to_upper()), cle + " : bandeau sans le bassin (%s)" % l.name)
+	var bloc := found("PlayerOrigines")
+	check(bloc != null and str(bloc.get_meta("style", "")) == style, cle + " : bloc Origines au style " + style)
+	if bloc == null: return
+	var vu_berceau := texte(bloc.find_child("PlayerBerceauFact", true, false))
+	var vu_club := texte(bloc.find_child("PlayerClubFormateurFact", true, false))
+	check(vu_berceau == str(facts.berceau), cle + " : bassin dans le bloc (%s)" % vu_berceau)
+	check(vu_club == str(facts.clubFormateur), cle + " : premier club dans le bloc (%s)" % vu_club)
+	check(bloc.find_child("PlayerCentreFact", true, false) != null and bloc.find_child("PlayerCentreArriveeFact", true, false) != null, cle + " : centre de formation et arrivée au centre")
+	# Texte ≥ 12 px réels, entier dans sa place et dans le bloc, aucune infobulle.
+	var cadre := bloc.get_global_rect()
+	for l: Label in bloc.find_children("*", "Label", true, false):
+		var r := l.get_global_rect()
+		var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px_reels(l)).x
+		check(px_reels(l) >= 12, cle + " : %s ≥ 12 px réels (%d)" % [l.text, px_reels(l)])
+		check(largeur <= r.size.x + 1.0, cle + " : « %s » entier (%.0f > %.0f)" % [l.text, largeur, r.size.x])
+		check(cadre.grow(1.0).encloses(r), cle + " : « %s » dans le bloc" % l.text)
+		check(l.tooltip_text.is_empty(), cle + " : « %s » sans infobulle" % l.text)
+	# Le bloc ne chevauche ni le rail, ni les tuiles, ni la frise.
+	for voisin: String in ["PlayerParcoursRail", "PlayerParcoursMatchs", "PlayerParcoursEssais", "PlayerParcoursMinutes", "PlayerFrise"]:
+		var v := found(voisin)
+		check(v != null and not v.get_global_rect().grow(-1.0).intersects(cadre), cle + " : bloc hors de " + voisin)
 	# Frise : premiers pas au club amateur (même nom que le bandeau), puis entrée au centre.
 	var frise := found("PlayerFrise")
 	check(frise != null, cle + " : frise « Carrière au club »")
 	if frise == null: return
 	var amateur := frise.find_child("FriseAmateurNom", true, false) as Label
-	check(amateur != null and amateur.text == str(facts.clubFormateur) and attendu_club.ends_with(amateur.text), cle + " : même club formateur sur la fiche et la frise (%s)" % texte(amateur))
+	check(amateur != null and amateur.text == str(facts.clubFormateur) and amateur.text == vu_club, cle + " : même premier club dans le bloc et la frise (%s)" % texte(amateur))
 	check(frise.find_child("FriseAmateurEcusson", true, false) != null, cle + " : écusson du club amateur")
 	var faits: Array[String] = []
 	for l: Label in frise.find_children("*", "Label", true, false):
 		faits.append(l.text)
 		if l.is_visible_in_tree(): check(px_reels(l) >= 12, cle + " : frise ≥ 12 px réels (%s : %d)" % [l.text, px_reels(l)])
-	var premiers := "Premiers pas · " + str(facts.berceau) if style == "C" else "Premiers pas"
+	var premiers := "Premiers pas"
 	check(premiers in faits, cle + " : fait « %s »" % premiers)
 	check("Centre de formation" in faits, cle + " : fait « Centre de formation »")
 	check(Berceau.saison(int(facts.premiersPas)) in faits, cle + " : année des premiers pas (%s)" % Berceau.saison(int(facts.premiersPas)))
@@ -134,8 +135,8 @@ func run() -> void:
 		if not str(p.id).begins_with("youth-") and base.is_empty(): base = str(p.id)
 	if jeune.is_empty(): finish(); return
 	var facts: Dictionary = jeune.playerFacts
-	print("BERCEAUX jeune=", jeune.id, " ", facts.berceau, " · ", Berceau.forme(facts), " premiers=", facts.premiersPas)
-	var styles: Array = ["A", "B", "C"] if not sortie.is_empty() else [Berceau.style]
+	print("BERCEAUX jeune=", jeune.id, " ", facts.berceau, " · ", facts.clubFormateur, " premiers=", facts.premiersPas)
+	var styles: Array = ["1", "2", "3"] if not sortie.is_empty() else [Berceau.style]
 	var defaut := Berceau.style
 	for style: String in styles:
 		Berceau.style = style
@@ -145,15 +146,35 @@ func run() -> void:
 			await ouvrir("academy", str(jeune.id))
 			await controles(cle, style, facts)
 			await capture("%s-%s-fiche" % [style, combo[1]])
-			await capture("%s-%s-frise" % [style, combo[1]], true)
+			if style == defaut: await capture("%s-%s-frise" % [style, combo[1]], true)
 	Berceau.style = defaut
 	# Joueur de la base : aucun berceau.
 	await taille(Vector2i(1920, 1080))
 	await ouvrir("player", base)
 	var hero := found("FullPlayerHero")
-	check(hero != null and hero.find_child("PlayerBerceauFact", true, false) == null and hero.find_child("PlayerBerceauLigne", true, false) == null, "Joueur de la base : rien dans le bandeau")
+	check(hero != null and found("PlayerOrigines") == null, "Joueur de la base : aucun bloc Origines")
 	var frise := found("PlayerFrise")
 	check(frise == null or frise.find_child("FriseAmateurNom", true, false) == null, "Joueur de la base : aucun premier club dans la frise")
+	# Berceaux de tous les pays (captures seulement) : un Espoir néo-zélandais, fidjien et japonais, chacun dans son club.
+	if not sortie.is_empty():
+		for pays: Array in [[58, "NZL", "Nouvelle-Zélande"], [62, "FIJ", "Fidji"], [68, "JPN", "Japon"]]:
+			app._command("new_career", {"mode": "world-champ", "club": int(pays[0])})
+			await attendre()
+			if not await Flow.settle_club_meetings(app, self, check): break
+			app.coach.close()
+			var trouve := {}
+			for p: Dictionary in app.model.get("decisions", {}).get("development", {}).get("academy", []):
+				var f: Variant = p.get("playerFacts", {})
+				if trouve.is_empty() and f is Dictionary and Berceau.a_berceau(f) and str(f.get("nationality", "")) == str(pays[2]): trouve = p
+			check(not trouve.is_empty(), "Espoir %s avec un berceau de son pays" % pays[1])
+			if trouve.is_empty(): continue
+			print("BERCEAUX ", pays[1], " ", trouve.id, " ", trouve.playerFacts.berceau, " · ", trouve.playerFacts.clubFormateur)
+			for combo: Array in [[Vector2i(1920, 1080), "1080"], [Vector2i(1280, 720), "720"]]:
+				await taille(combo[0])
+				await ouvrir("academy", str(trouve.id))
+				var bloc := found("PlayerOrigines")
+				check(bloc != null and texte(bloc.find_child("PlayerBerceauFact", true, false)) == str(trouve.playerFacts.berceau), "%s %s : bloc Origines" % [pays[1], combo[1]])
+				await capture("pays-%s-%s-fiche" % [pays[1], combo[1]])
 	finish()
 
 func finish() -> void:

@@ -2,85 +2,105 @@ extends RefCounted
 ## Berceau et premier club amateur d'un jeune né dans la carrière (native/engine/berceaux.cjs, 22/12/2026) : bandeau de la
 ## fiche joueur et début de la frise « Carrière au club ». Données : `playerFacts.berceau`, `clubFormateur`,
 ## `clubFormateurArticle`, `premiersPas`, `centreEntree`, `centreClub` ; un joueur sans berceau n'affiche rien.
-## Trois présentations proposées à Léo (captures/origines-joueurs/lot1-options) :
-##   A : dans la ligne d'identité (bassin après le pays, club formateur en fin de ligne) ;
-##   B : dans le surtitre du bandeau, en capitales ;
-##   C : une ligne à elle sous l'identité, icône maison.
-## Revue DA du 22/12/2026 : A retenue par défaut (même corps que l'identité, la plus lisible à 720p), avec l'icône maison de C
-## devant le club formateur, en crème secondaire et sans gras ; B et C écrivaient sous 12 px réels à 720p.
+## Emplacement (décision de Léo, 22/12/2026 : « à un endroit spécifique comme le fait FM ») : un bloc « Origines » à
+## libellés et valeurs alignés dans l'onglet Parcours, jamais dans la ligne d'identité. Trois présentations
+## (captures/origines-joueurs/lot1-bloc), choisies par `style` :
+##   "1" : carte Origines à gauche des tuiles Matchs / Essais / Minutes (par défaut : revue DA du 22/12/2026, la plus
+##         cohérente avec les tuiles ; valeurs alignées à gauche près des libellés) ;
+##   "2" : bande Origines pleine largeur entre les tuiles et la frise, quatre colonnes libellé sur valeur ;
+##   "3" : tableau Origines en tête de l'onglet, au-dessus du rail de la saison.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 
-static var style := "A"
+static var style := "1"
+
+const Competition = preload("res://ui/immersive08/competition_socle.gd")
+const LARGEUR := 2248.0
+const ECART := 24.0
+const LARGEUR_CARTE := 860.0
+const HAUT_BANDE := 170.0
+const HAUT_TABLEAU := 176.0
 
 static func a_berceau(facts: Dictionary) -> bool:
 	return facts.get("berceau") is String and facts.get("clubFormateur") is String and not str(facts.berceau).is_empty()
 
-## « Formé à l'Entente des Coteaux du Gave ».
-static func forme(facts: Dictionary) -> String:
-	return "Formé " + str(facts.get("clubFormateurArticle", "à ")) + str(facts.clubFormateur)
+static func _facts(player: Dictionary) -> Dictionary:
+	var f: Variant = player.get("playerFacts", {})
+	return f if f is Dictionary and a_berceau(f) else {}
 
-static func _largeur(texte: String, taille: int, poids: int = 600) -> float:
-	return C.font(poids).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
+## Lignes du bloc : [libellé, valeur, nom du nœud].
+static func lignes(app: Control, player: Dictionary) -> Array:
+	var f := _facts(player)
+	if f.is_empty(): return []
+	var sortie: Array = [["Bassin", str(f.berceau), "PlayerBerceauFact"], ["Premier club", str(f.clubFormateur), "PlayerClubFormateurFact"]]
+	var centre := Competition._target_club(app, str(int(f.get("centreClub", -1)))) if (f.get("centreClub") is int or f.get("centreClub") is float) else {}
+	if not str(centre.get("name", "")).is_empty(): sortie.append(["Centre de formation", str(centre.name), "PlayerCentreFact"])
+	if f.get("centreEntree") is int or f.get("centreEntree") is float:
+		var entree := int(f.centreEntree)
+		var texte := saison(entree)
+		var age: Variant = player.get("age")
+		if age is int or age is float:
+			var courante := int(app.model.get("meta", {}).get("season", entree))
+			texte += " · %d ans" % (int(age) - maxi(0, courante - entree))
+		sortie.append(["Arrivée au centre", texte, "PlayerCentreArriveeFact"])
+	return sortie
 
-## Bandeau de la fiche joueur : pose le berceau selon le style ; rend l'abscisse (unités de maquette) où la ligne des
-## « Autres postes » doit commencer (300 sans changement).
-static func bandeau(hero: Control, identite: HBoxContainer, facts: Dictionary, taille: int = 22) -> float:
-	if not a_berceau(facts): return 300.0
+## Hauteur ajoutée à l'onglet Parcours par le bloc (0 : le bloc prend une place existante, ou pas de berceau).
+static func hauteur(player: Dictionary) -> float:
+	if _facts(player).is_empty(): return 0.0
 	match style:
-		"A":
-			var origine := identite.get_node_or_null("PlayerOriginFact")
-			var berceau := C.label(str(facts.berceau), taille, Charte.IVOIRE)
-			berceau.name = "PlayerBerceauFact"
-			var point := C.label("·", taille, Charte.IVOIRE_2)
-			identite.add_child(point)
-			identite.add_child(berceau)
-			if origine != null:
-				identite.move_child(point, origine.get_index() + 1)
-				identite.move_child(berceau, origine.get_index() + 2)
-			identite.add_child(C.label("·", taille, Charte.IVOIRE_2))
-			var maison := C.icon("home", taille - 4, Charte.IVOIRE_2)
-			maison.name = "PlayerBerceauIcone"
-			maison.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			identite.add_child(maison)
-			var club := C.label(forme(facts), taille, Charte.IVOIRE_2, true, 500)
-			club.name = "PlayerClubFormateurFact"
-			identite.add_child(club)
-			return 300.0
-		"B":
-			var haut := hero.get_node_or_null("FullPlayerKicker") as Label
-			if haut != null:
-				haut.text += " · " + str(facts.berceau).to_upper() + " · " + forme(facts).to_upper()
-				haut.set_meta("berceau", true)
-			return 300.0
+		"2": return HAUT_BANDE + ECART
+		"3": return HAUT_TABLEAU + ECART
+	return 0.0
+
+## Largeur que la carte (style 1) prend sur la rangée des tuiles, écart compris.
+static func largeur_tuiles(player: Dictionary) -> float:
+	return LARGEUR_CARTE + ECART if style == "1" and not _facts(player).is_empty() else 0.0
+
+static func _libelle(parent: Node, x: float, y: float, texte: String, taille: int, couleur: Color, poids: int, largeur: float, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := D.text(parent, x, y, texte, taille, couleur, poids, largeur, align)
+	l.tooltip_text = ""
+	return l
+
+## Pose le bloc dans la zone : style 1 carte (Rect2 de la carte), 2 bande, 3 tableau.
+static func bloc(page: Control, app: Control, player: Dictionary, zone: Rect2) -> Panel:
+	var rangs := lignes(app, player)
+	if rangs.is_empty(): return null
+	var carte := D.panel(page, zone, "Origines", "home", "", "PlayerOrigines")
+	carte.set_meta("style", style)
+	var l := zone.size.x
+	match style:
+		"1":
+			for i in rangs.size():
+				var y := 112.0 + i * 50.0
+				_libelle(carte, 28, y, str(rangs[i][0]), 22, Charte.IVOIRE_2, 500, 262)
+				_libelle(carte, 300, y, str(rangs[i][1]), 22, Charte.IVOIRE, 600, l - 328).name = str(rangs[i][2])
+				if i < rangs.size() - 1: D.line(carte, Vector2(28, y + 18), Vector2(l - 28, y + 18), Color(Charte.FILET, 0.9))
+		"2":
+			var colonne := (l - 56.0) / float(rangs.size())
+			for i in rangs.size():
+				var x := 28.0 + i * colonne
+				_libelle(carte, x, 104, str(rangs[i][0]).to_upper(), 18, Charte.IVOIRE_3, 700, colonne - 24)
+				_libelle(carte, x, 146, str(rangs[i][1]), 26, Charte.IVOIRE, 600, colonne - 24).name = str(rangs[i][2])
+				if i > 0: D.line(carte, Vector2(x - 20, 80), Vector2(x - 20, 152), Color(Charte.FILET, 0.9))
 		_:
-			var ligne := C.h(8)
-			ligne.name = "PlayerBerceauLigne"
-			ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var maison := C.icon("home", 20, Charte.IVOIRE_2)
-			maison.name = "PlayerBerceauIcone"
-			maison.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			ligne.add_child(maison)
-			var berceau := C.label(str(facts.berceau), 19, Charte.IVOIRE)
-			berceau.name = "PlayerBerceauFact"
-			ligne.add_child(berceau)
-			ligne.add_child(C.label("·", 19, Charte.IVOIRE_2))
-			var club := C.label(forme(facts), 19, Charte.IVOIRE_2)
-			club.name = "PlayerClubFormateurFact"
-			ligne.add_child(club)
-			hero.add_child(ligne)
-			D.place(ligne, Rect2(300, 142 if C.dense() else 146, 1220, 28))
-			var fin := 300.0 + 20.0 + 8.0 + _largeur(str(facts.berceau), 19) + 8.0 + _largeur("·", 19) + 8.0 + _largeur(forme(facts), 19)
-			return fin + 14.0
+			var moitie := (l - 56.0 - 48.0) / 2.0
+			for i in rangs.size():
+				var x := 28.0 + (i % 2) * (moitie + 48.0)
+				var y := 108.0 + (i / 2) * 46.0
+				_libelle(carte, x, y, str(rangs[i][0]), 22, Charte.IVOIRE_2, 500, 320)
+				_libelle(carte, x + moitie, y, str(rangs[i][1]), 22, Charte.IVOIRE, 600, moitie - 340, HORIZONTAL_ALIGNMENT_RIGHT).name = str(rangs[i][2])
+				if i < 2 and rangs.size() > 2: D.line(carte, Vector2(x, y + 18), Vector2(x + moitie, y + 18), Color(Charte.FILET, 0.9))
+	return carte
 
 ## Frise : faits d'avant le club (premiers pas au club amateur, entrée au centre) au format de fiche_frise.lignes().
 static func faits_frise(facts: Dictionary) -> Array[Dictionary]:
 	var sortie: Array[Dictionary] = []
 	if not a_berceau(facts): return sortie
 	if facts.get("premiersPas") is float or facts.get("premiersPas") is int:
-		var texte := "Premiers pas · " + str(facts.berceau) if style == "C" else "Premiers pas"
+		var texte := "Premiers pas"
 		sortie.append({"saison": int(facts.premiersPas), "semaine": -1, "genre": "premiers", "texte": texte, "ton": "norm",
 			"amateur": str(facts.clubFormateur)})
 	if facts.get("centreEntree") is float or facts.get("centreEntree") is int:

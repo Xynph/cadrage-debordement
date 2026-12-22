@@ -9,7 +9,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-test('Berceaux : bassin et club formateur sur la fiche et la frise', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 900000 }, () => {
+test('Berceaux : bassin et club formateur sur la fiche et la frise', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: process.env.CD_BERCEAUX_CAPTURES ? 2100000 : 900000 }, () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-berceaux-'));
   const captures = process.env.CD_BERCEAUX_CAPTURES;
   try {
@@ -19,7 +19,7 @@ test('Berceaux : bassin et club formateur sur la fiche et la frise', { skip: !pr
       '--script', path.resolve(__dirname, 'godot-berceaux.gd'),
     ], {
       env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profile, CD_BERCEAUX_CAPTURES: captures ? path.resolve(captures) : '' },
-      encoding: 'utf8', windowsHide: true, timeout: 800000,
+      encoding: 'utf8', windowsHide: true, timeout: process.env.CD_BERCEAUX_CAPTURES ? 2000000 : 800000,
     });
     const output = (result.stdout || '') + (result.stderr || '');
     console.log(output.trim().split('\n').filter(l => /BERCEAUX|FAIL/.test(l)).join('\n'));

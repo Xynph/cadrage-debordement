@@ -1,41 +1,1824 @@
 {
-  "version": 1,
-  "doc": "Berceaux des jeunes (lot 1, 22/12/2026, captures/origines-joueurs/PROPOSITION.md) : 18 bassins de France, l'outre-mer et le Pacifique. Poids = ordre de grandeur du nombre de clubs par bassin (carte publique des clubs affiliés, saison 2022-23, additionnée et arrondie ; aucun chiffre n'est affiché). Clubs amateurs inventés, nommés d'après le paysage, jamais d'après une commune. clubs : identifiant de club du registre -> bassin ; zones : poule de la Nationale -> bassin ; reseau : clubs formateurs français du réseau Monde.",
-  "cru": 55,
-  "bassins": [
-    {"id": "toulousain", "nom": "Toulousain-Gascogne", "poids": 145, "clubs": ["Entente des Coteaux de Brique", "Sporting des Trois Ponts", "Union des Palombières", "Avenir des Terreforts"]},
-    {"id": "bearn", "nom": "Béarn-Pays basque", "poids": 105, "clubs": ["Entente des Coteaux du Gave", "Union des Trois Vallées", "Avenir des Cols", "Sporting des Fermes Blanches"]},
-    {"id": "gironde", "nom": "Gironde-Médoc", "poids": 65, "clubs": ["Entente des Palus", "Sporting des Pins Francs", "Union des Chais", "Avenir de l'Estuaire"]},
-    {"id": "landes", "nom": "Landes-Adour", "poids": 40, "clubs": ["Entente des Pignadas", "Union des Barthes", "Sporting des Airials"]},
-    {"id": "agenais", "nom": "Agenais-Périgord", "poids": 70, "clubs": ["Entente des Pruneraies", "Union des Bories", "Sporting des Coteaux Ronds", "Avenir des Causses Blancs"]},
-    {"id": "albigeois", "nom": "Albigeois-Quercy", "poids": 75, "clubs": ["Entente des Causses", "Sporting des Pigeonniers", "Avenir des Gorges", "Union des Ponts Rouges"]},
-    {"id": "catalogne", "nom": "Catalogne-Aude", "poids": 110, "clubs": ["Union des Vignes Hautes", "Sporting de la Tramontane", "Entente des Étangs Salés", "Avenir des Garrigues Rouges"]},
-    {"id": "languedoc", "nom": "Languedoc-Cévennes", "poids": 75, "clubs": ["Union des Garrigues", "Sporting des Mas", "Entente des Hautes Terrasses", "Avenir des Châtaigniers"]},
-    {"id": "limousin", "nom": "Limousin-Auvergne", "poids": 125, "clubs": ["Entente des Puys", "Union des Burons", "Sporting des Grands Lacs", "Avenir des Monts Verts"]},
-    {"id": "alpes", "nom": "Alpes-Dauphiné", "poids": 115, "clubs": ["Union des Alpages", "Sporting des Noyeraies", "Avenir des Glaciers", "Entente des Trois Cols"]},
-    {"id": "lyonnais", "nom": "Lyonnais-Bresse", "poids": 100, "clubs": ["Union des Étangs", "Sporting des Deux Fleuves", "Avenir des Traboules", "Entente des Bocages Bressans"]},
-    {"id": "provence", "nom": "Provence-Côte d'Azur", "poids": 125, "clubs": ["Union des Calanques", "Sporting des Restanques", "Entente des Oliviers", "Avenir du Mistral"]},
-    {"id": "idf", "nom": "Île-de-France", "poids": 160, "clubs": ["Union des Trois Gares", "Sporting des Berges", "Entente des Faubourgs", "Avenir des Coteaux de Seine"]},
-    {"id": "ouest", "nom": "Grand Ouest", "poids": 150, "clubs": ["Union des Marais Salants", "Sporting des Phares", "Entente des Bocages", "Avenir des Goélettes"]},
-    {"id": "charentes", "nom": "Charentes-Poitou", "poids": 60, "clubs": ["Union des Marais", "Sporting des Pertuis", "Entente des Chais Blancs", "Avenir des Écluses"]},
-    {"id": "nord", "nom": "Nord-Normandie", "poids": 110, "clubs": ["Union des Falaises", "Sporting des Corons", "Entente des Pommeraies", "Avenir des Polders"]},
-    {"id": "est", "nom": "Est-Centre", "poids": 150, "clubs": ["Union des Forges", "Sporting des Houblons", "Entente des Vignes de Craie", "Avenir des Canaux"]},
-    {"id": "corse", "nom": "Corse", "poids": 15, "clubs": ["Union du Maquis", "Sporting des Tours Génoises", "Entente des Châtaigneraies"]},
-    {"id": "outremer", "nom": "Outre-mer", "poids": 60, "clubs": ["Union des Alizés", "Sporting des Mornes", "Entente des Cannes", "Avenir des Ravines"]},
-    {"id": "pacifique", "nom": "Pacifique", "poids": 30, "clubs": ["Union du Lagon", "Sporting des Récifs", "Entente des Pirogues", "Avenir des Passes"]}
-  ],
-  "clubs": {
-    "0": "toulousain", "1": "gironde", "2": "charentes", "3": "provence", "4": "bearn", "5": "bearn", "6": "limousin", "7": "lyonnais",
-    "8": "languedoc", "9": "albigeois", "10": "idf", "11": "idf", "12": "catalogne", "13": "ouest", "14": "languedoc", "15": "bearn",
-    "16": "limousin", "17": "toulousain", "18": "alpes", "19": "provence", "20": "lyonnais", "21": "provence", "22": "catalogne", "23": "agenais",
-    "24": "charentes", "25": "limousin", "26": "landes", "27": "toulousain", "28": "est", "29": "alpes",
-    "88": "agenais", "89": "alpes", "90": "alpes", "91": "nord", "92": "est", "93": "ouest", "94": "nord", "95": "idf", "96": "idf",
-    "97": "albigeois", "98": "landes", "99": "alpes", "100": "lyonnais", "101": "catalogne"
+ "version": 1,
+ "doc": "Berceaux des jeunes (lot 1 des origines, 22/12/2026) : bassins de formation par pays, avec un poids (ordre de grandeur du nombre de clubs ou de jeunes formés, jamais affiché) et des clubs amateurs inventés. pays : nation (code du jeu) -> bassins ; clubs : identifiant de club du registre -> « NATION:bassin » ; zones : poule de troisième division -> bassin ; reseau : clubs formateurs du réseau Monde ; repli : clubs d'une nation sans table (son bassin porte le nom du pays). Données externes remplaçables : rubrique facultative « berceaux » d'un fichier d'identités (berceaux-identites.cjs).",
+ "cru": 55,
+ "pays": {
+  "FRA": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "toulousain",
+     "nom": "Toulousain-Gascogne",
+     "poids": 145,
+     "clubs": [
+      "Entente des Coteaux de Brique",
+      "Sporting des Trois Ponts",
+      "Union des Palombières",
+      "Avenir des Terreforts"
+     ]
+    },
+    {
+     "id": "bearn",
+     "nom": "Béarn-Pays basque",
+     "poids": 105,
+     "clubs": [
+      "Entente des Coteaux du Gave",
+      "Union des Trois Vallées",
+      "Avenir des Cols",
+      "Sporting des Fermes Blanches"
+     ]
+    },
+    {
+     "id": "gironde",
+     "nom": "Gironde-Médoc",
+     "poids": 65,
+     "clubs": [
+      "Entente des Palus",
+      "Sporting des Pins Francs",
+      "Union des Chais",
+      "Avenir de l'Estuaire"
+     ]
+    },
+    {
+     "id": "landes",
+     "nom": "Landes-Adour",
+     "poids": 40,
+     "clubs": [
+      "Entente des Pignadas",
+      "Union des Barthes",
+      "Sporting des Airials"
+     ]
+    },
+    {
+     "id": "agenais",
+     "nom": "Agenais-Périgord",
+     "poids": 70,
+     "clubs": [
+      "Entente des Pruneraies",
+      "Union des Bories",
+      "Sporting des Coteaux Ronds",
+      "Avenir des Causses Blancs"
+     ]
+    },
+    {
+     "id": "albigeois",
+     "nom": "Albigeois-Quercy",
+     "poids": 75,
+     "clubs": [
+      "Entente des Causses",
+      "Sporting des Pigeonniers",
+      "Avenir des Gorges",
+      "Union des Ponts Rouges"
+     ]
+    },
+    {
+     "id": "catalogne",
+     "nom": "Catalogne-Aude",
+     "poids": 110,
+     "clubs": [
+      "Union des Vignes Hautes",
+      "Sporting de la Tramontane",
+      "Entente des Étangs Salés",
+      "Avenir des Garrigues Rouges"
+     ]
+    },
+    {
+     "id": "languedoc",
+     "nom": "Languedoc-Cévennes",
+     "poids": 75,
+     "clubs": [
+      "Union des Garrigues",
+      "Sporting des Mas",
+      "Entente des Hautes Terrasses",
+      "Avenir des Châtaigniers"
+     ]
+    },
+    {
+     "id": "limousin",
+     "nom": "Limousin-Auvergne",
+     "poids": 125,
+     "clubs": [
+      "Entente des Puys",
+      "Union des Burons",
+      "Sporting des Grands Lacs",
+      "Avenir des Monts Verts"
+     ]
+    },
+    {
+     "id": "alpes",
+     "nom": "Alpes-Dauphiné",
+     "poids": 115,
+     "clubs": [
+      "Union des Alpages",
+      "Sporting des Noyeraies",
+      "Avenir des Glaciers",
+      "Entente des Trois Cols"
+     ]
+    },
+    {
+     "id": "lyonnais",
+     "nom": "Lyonnais-Bresse",
+     "poids": 100,
+     "clubs": [
+      "Union des Étangs",
+      "Sporting des Deux Fleuves",
+      "Avenir des Traboules",
+      "Entente des Bocages Bressans"
+     ]
+    },
+    {
+     "id": "provence",
+     "nom": "Provence-Côte d'Azur",
+     "poids": 125,
+     "clubs": [
+      "Union des Calanques",
+      "Sporting des Restanques",
+      "Entente des Oliviers",
+      "Avenir du Mistral"
+     ]
+    },
+    {
+     "id": "idf",
+     "nom": "Île-de-France",
+     "poids": 160,
+     "clubs": [
+      "Union des Trois Gares",
+      "Sporting des Berges",
+      "Entente des Faubourgs",
+      "Avenir des Coteaux de Seine"
+     ]
+    },
+    {
+     "id": "ouest",
+     "nom": "Grand Ouest",
+     "poids": 150,
+     "clubs": [
+      "Union des Marais Salants",
+      "Sporting des Phares",
+      "Entente des Bocages",
+      "Avenir des Goélettes"
+     ]
+    },
+    {
+     "id": "charentes",
+     "nom": "Charentes-Poitou",
+     "poids": 60,
+     "clubs": [
+      "Union des Marais",
+      "Sporting des Pertuis",
+      "Entente des Chais Blancs",
+      "Avenir des Écluses"
+     ]
+    },
+    {
+     "id": "nord",
+     "nom": "Nord-Normandie",
+     "poids": 110,
+     "clubs": [
+      "Union des Falaises",
+      "Sporting des Corons",
+      "Entente des Pommeraies",
+      "Avenir des Polders"
+     ]
+    },
+    {
+     "id": "est",
+     "nom": "Est-Centre",
+     "poids": 150,
+     "clubs": [
+      "Union des Forges",
+      "Sporting des Houblons",
+      "Entente des Vignes de Craie",
+      "Avenir des Canaux"
+     ]
+    },
+    {
+     "id": "corse",
+     "nom": "Corse",
+     "poids": 15,
+     "clubs": [
+      "Union du Maquis",
+      "Sporting des Tours Génoises",
+      "Entente des Châtaigneraies"
+     ]
+    },
+    {
+     "id": "outremer",
+     "nom": "Outre-mer",
+     "poids": 60,
+     "clubs": [
+      "Union des Alizés",
+      "Sporting des Mornes",
+      "Entente des Cannes",
+      "Avenir des Ravines"
+     ]
+    },
+    {
+     "id": "pacifique",
+     "nom": "Pacifique",
+     "poids": 30,
+     "clubs": [
+      "Union du Lagon",
+      "Sporting des Récifs",
+      "Entente des Pirogues",
+      "Avenir des Passes"
+     ]
+    }
+   ]
   },
-  "zones": {"nat-sud-ouest": "toulousain", "nat-alpes": "alpes", "nat-nord": "idf", "nat-atlantique": "ouest"},
-  "reseau": {
-    "Garonne Ovalie": {"bassin": "toulousain", "article": "à "},
-    "Val de Loire": {"bassin": "est", "article": "à "},
-    "Massif Central": {"bassin": "limousin", "article": "à "}
+  "ARG": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "buenos-aires",
+     "nom": "Buenos Aires",
+     "poids": 150,
+     "clubs": [
+      "Club Atlético Barrancas del Plata",
+      "Delta Norte Rugby Club",
+      "Club Náutico Tres Bocas",
+      "Los Talas del Oeste Rugby Club"
+     ]
+    },
+    {
+     "id": "tucuman",
+     "nom": "Tucumán",
+     "poids": 28,
+     "clubs": [
+      "Club Atlético Yerba Buena Sur",
+      "Quebrada del Cerro Rugby Club",
+      "Club Atlético Cañaverales",
+      "Valle Calchaquí Alto Rugby Club"
+     ]
+    },
+    {
+     "id": "cordoba",
+     "nom": "Córdoba",
+     "poids": 25,
+     "clubs": [
+      "Club Atlético Sierras Chicas",
+      "Valle de Punilla Rugby Club",
+      "Club Deportivo Pampa Alta",
+      "Arroyo Serrano Rugby Club"
+     ]
+    },
+    {
+     "id": "rosario-santa-fe",
+     "nom": "Rosario et Santa Fe",
+     "poids": 20,
+     "clubs": [
+      "Club Atlético Paraná Norte",
+      "Barranca Alta Rugby Club",
+      "Club Náutico Arroyo Seco",
+      "Los Aromos Rugby Club"
+     ]
+    },
+    {
+     "id": "cuyo",
+     "nom": "Cuyo (Mendoza, San Juan, San Luis)",
+     "poids": 15,
+     "clubs": [
+      "Club Atlético Uspallata",
+      "Rugby Club Luján Oeste",
+      "Club Deportivo Cacheuta",
+      "Valle de Uco Rugby Club"
+     ]
+    },
+    {
+     "id": "nord-ouest",
+     "nom": "Nord-Ouest (Salta, Jujuy)",
+     "poids": 8,
+     "clubs": [
+      "Club Atlético Quebrada Alta",
+      "Rugby Club Yungas",
+      "Club Deportivo Cafayate",
+      "Quebrada Roja Rugby Club"
+     ]
+    },
+    {
+     "id": "littoral",
+     "nom": "Littoral et Chaco",
+     "poids": 6,
+     "clubs": [
+      "Club Atlético Ibera",
+      "Rugby Club Resistencia Sur",
+      "Club Náutico Corrientes Este",
+      "Esteros del Paraná Rugby Club"
+     ]
+    },
+    {
+     "id": "pampa-patagonie",
+     "nom": "Pampa et Patagonie (Mar del Plata, Bahía Blanca)",
+     "poids": 12,
+     "clubs": [
+      "Club Atlético Mar Chiquita",
+      "Rugby Club Sierra de la Ventana",
+      "Club Deportivo Comodoro Austral",
+      "Lagos del Sur Rugby Club"
+     ]
+    }
+   ]
+  },
+  "AUS": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "nouvelle-galles-du-sud",
+     "nom": "Nouvelle-Galles du Sud",
+     "poids": 80,
+     "clubs": [
+      "Northern Beaches Districts",
+      "Hunter Valley Two Blues",
+      "Parramatta Ridge Districts",
+      "Riverina Old Collegians"
+     ]
+    },
+    {
+     "id": "queensland",
+     "nom": "Queensland",
+     "poids": 50,
+     "clubs": [
+      "Moreton Bay Districts",
+      "Darling Downs Two Blues",
+      "Sunshine Coast Old Collegians",
+      "Burnett Ridge Districts"
+     ]
+    },
+    {
+     "id": "canberra-act",
+     "nom": "Canberra et Territoire de la capitale",
+     "poids": 12,
+     "clubs": [
+      "Molonglo Districts",
+      "Tuggeranong Two Blues",
+      "Belconnen Old Collegians",
+      "Queanbeyan Hills Districts"
+     ]
+    },
+    {
+     "id": "victoria",
+     "nom": "Victoria",
+     "poids": 12,
+     "clubs": [
+      "Yarra Bend Districts",
+      "Gippsland Two Blues",
+      "Geelong Bay Old Collegians",
+      "Ballarat Ridge Districts"
+     ]
+    },
+    {
+     "id": "australie-occidentale",
+     "nom": "Australie-Occidentale",
+     "poids": 10,
+     "clubs": [
+      "Swan Coast Districts",
+      "Fremantle Heads Two Blues",
+      "Kimberley Old Collegians",
+      "Bunbury Inlet Districts"
+     ]
+    },
+    {
+     "id": "tasmanie-sud-australie",
+     "nom": "Tasmanie et Australie-Méridionale",
+     "poids": 6,
+     "clubs": [
+      "Derwent Valley Districts",
+      "Barossa Two Blues",
+      "Launceston Hills Old Collegians",
+      "Murray Flats Districts"
+     ]
+    }
+   ]
+  },
+  "ENG": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "cornouailles-devon",
+     "nom": "Cornouailles-Devon",
+     "poids": 120,
+     "clubs": [
+      "Penhallow Cove RFC",
+      "Saint Merryn's",
+      "Tamar Vale Wanderers",
+      "Dartmoor Tors RFC"
+     ]
+    },
+    {
+     "id": "somerset-gloucestershire",
+     "nom": "Somerset-Avon-Gloucestershire",
+     "poids": 140,
+     "clubs": [
+      "Mendip Old Mill RFC",
+      "Mendip Edge Wanderers",
+      "Saint Aldric's",
+      "Cotswold Scarp RFC"
+     ]
+    },
+    {
+     "id": "sud-centre",
+     "nom": "Hampshire-Dorset-Wiltshire",
+     "poids": 100,
+     "clubs": [
+      "Chalkdown Wanderers",
+      "Saint Wilfrith's",
+      "Solent Reach RFC",
+      "Downland Old Boys"
+     ]
+    },
+    {
+     "id": "sud-est",
+     "nom": "Kent-Sussex-Surrey",
+     "poids": 150,
+     "clubs": [
+      "Weald Foresters RFC",
+      "Saint Osyth's",
+      "Marshgate Wanderers",
+      "Ashdown Hurst RFC"
+     ]
+    },
+    {
+     "id": "londres",
+     "nom": "Londres-Middlesex-Essex",
+     "poids": 150,
+     "clubs": [
+      "Thamesreach Wanderers",
+      "Old Wharfmen RFC",
+      "Saint Cuthman's",
+      "Lea Marsh RFC"
+     ]
+    },
+    {
+     "id": "anglie-est",
+     "nom": "Est-Angleterre (Norfolk-Suffolk-Cambridgeshire)",
+     "poids": 70,
+     "clubs": [
+      "Broadland Otters RFC",
+      "Fenbridge Wanderers",
+      "Saint Edmer's",
+      "Wash Marsh RFC"
+     ]
+    },
+    {
+     "id": "midlands-est",
+     "nom": "Midlands de l'Est (Leicestershire-Northamptonshire-Lincolnshire)",
+     "poids": 110,
+     "clubs": [
+      "Soarbank Old Boys",
+      "Wolds Edge RFC",
+      "Saint Ceadda's",
+      "Nenebridge Wanderers"
+     ]
+    },
+    {
+     "id": "midlands-ouest",
+     "nom": "Midlands de l'Ouest (Warwickshire-Staffordshire-Worcestershire)",
+     "poids": 90,
+     "clubs": [
+      "Tameside Foresters",
+      "Old Forge RFC",
+      "Saint Ermengar's Vale",
+      "Malvern Ridge Wanderers"
+     ]
+    },
+    {
+     "id": "thames-valley",
+     "nom": "Vallée de la Tamise (Oxfordshire-Berkshire-Buckinghamshire)",
+     "poids": 80,
+     "clubs": [
+      "Chiltern Beacon RFC",
+      "Cherwell Meadow Wanderers",
+      "Saint Birinus's",
+      "Kennet Reach RFC"
+     ]
+    },
+    {
+     "id": "lancashire-cheshire",
+     "nom": "Lancashire-Cheshire-Cumbrie",
+     "poids": 110,
+     "clubs": [
+      "Ribblemoor RFC",
+      "Old Millgate Wanderers",
+      "Saint Oswin's",
+      "Mersey Carr RFC"
+     ]
+    },
+    {
+     "id": "yorkshire",
+     "nom": "Yorkshire",
+     "poids": 120,
+     "clubs": [
+      "Dalesgate Wanderers",
+      "Calder Fold RFC",
+      "Saint Hilda's Moor",
+      "Wharfe Scar RFC"
+     ]
+    },
+    {
+     "id": "nord-est",
+     "nom": "Nord-Est (Northumbrie-Durham)",
+     "poids": 70,
+     "clubs": [
+      "Cheviot Hush RFC",
+      "Old Collier's Wanderers",
+      "Saint Cuthgar's",
+      "Wansbeck Edge RFC"
+     ]
+    }
+   ]
+  },
+  "FIJ": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "viti-levu-est",
+     "nom": "Viti Levu est (Suva, Rewa, Naitasiri, Tailevu)",
+     "poids": 30,
+     "clubs": [
+      "Koro Vatulele Rugby Club",
+      "Nasovu Ni Waiwai Rugby Club",
+      "Ratu Dakuwaqa College",
+      "Navuniyasi Rugby Club"
+     ]
+    },
+    {
+     "id": "viti-levu-ouest",
+     "nom": "Viti Levu ouest (Nadi, Lautoka, Ba)",
+     "poids": 22,
+     "clubs": [
+      "Koro Navatu Rugby Club",
+      "Yavusa Tabua Rugby Club",
+      "Saint-Raiwaqa Mission College",
+      "Draunibota Rugby Club"
+     ]
+    },
+    {
+     "id": "viti-levu-sud",
+     "nom": "Viti Levu sud (Côte du Corail, Serua, Namosi)",
+     "poids": 12,
+     "clubs": [
+      "Koro Vunisei Rugby Club",
+      "Waidina Rugby Club",
+      "Sautabu Mission School",
+      "Matanikoro Rugby Club"
+     ]
+    },
+    {
+     "id": "vanua-levu",
+     "nom": "Vanua Levu (Labasa, Savusavu)",
+     "poids": 9,
+     "clubs": [
+      "Koro Dreketi Rugby Club",
+      "Natokalau Rugby Club",
+      "Vunilagi Secondary",
+      "Wainikoro Rugby Club"
+     ]
+    },
+    {
+     "id": "lomaiviti-taveuni",
+     "nom": "Lomaiviti et Taveuni",
+     "poids": 4,
+     "clubs": [
+      "Koro Levuka Uta Rugby Club",
+      "Waiyevo Hill School",
+      "Naqaravutu Rugby Club",
+      "Vatuwiri Rugby Club"
+     ]
+    },
+    {
+     "id": "kadavu",
+     "nom": "Kadavu",
+     "poids": 5,
+     "clubs": [
+      "Koro Vunisavisavi Rugby Club",
+      "Namalata Rugby Club",
+      "Kavala Bay School",
+      "Nabukelevu Ni Tikina Rugby Club"
+     ]
+    },
+    {
+     "id": "lau",
+     "nom": "Lau",
+     "poids": 3,
+     "clubs": [
+      "Koro Vanuabalavu Rugby Club",
+      "Lomaloma Uta Rugby Club",
+      "Moala Tokatoka School",
+      "Susui Rugby Club"
+     ]
+    }
+   ]
+  },
+  "GEO": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "tbilissi",
+     "nom": "Tbilissi",
+     "poids": 28,
+     "clubs": [
+      "Mtkvari RC",
+      "Saburtalo Dzveli RC",
+      "Okros Kari RC",
+      "Lisi Tba RC"
+     ]
+    },
+    {
+     "id": "imereti",
+     "nom": "Imereti (Koutaïssi)",
+     "poids": 24,
+     "clubs": [
+      "Rioni Zemo RC",
+      "Tskaltubo Mta RC",
+      "Bagdati Dzveli RC",
+      "Sachkhere Veli RC"
+     ]
+    },
+    {
+     "id": "kartlie",
+     "nom": "Karthlie (Gori, Roustavi, Mtskheta)",
+     "poids": 8,
+     "clubs": [
+      "Mtkvari Kveda RC",
+      "Kvemo Gora RC",
+      "Tkibuli Kartli RC",
+      "Marneuli Veli RC"
+     ]
+    },
+    {
+     "id": "kakhetie",
+     "nom": "Kakhétie",
+     "poids": 6,
+     "clubs": [
+      "Alazani Kveda RC",
+      "Gremi Mta RC",
+      "Sagarejo Veli RC",
+      "Kvareli Dzveli RC"
+     ]
+    },
+    {
+     "id": "adjarie-gourie",
+     "nom": "Adjarie et Gourie",
+     "poids": 7,
+     "clubs": [
+      "Chorokhi Zemo RC",
+      "Kobuleti Zghva RC",
+      "Lanchkhuti Veli RC",
+      "Khelvachauri Mta RC"
+     ]
+    },
+    {
+     "id": "samegrelo-svaneti",
+     "nom": "Mingrélie et Svanétie",
+     "poids": 4,
+     "clubs": [
+      "Enguri Kveda RC",
+      "Senaki Dzveli RC",
+      "Mestia Mta RC",
+      "Poti Zghva RC"
+     ]
+    }
+   ]
+  },
+  "IRE": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "dublin-leinster-est",
+     "nom": "Dublin et Leinster oriental",
+     "poids": 90,
+     "clubs": [
+      "Liffeyside RFC",
+      "Old Corrig RFC",
+      "Saint Colman's Rovers",
+      "Dodder Park RFC"
+     ]
+    },
+    {
+     "id": "leinster-interieur",
+     "nom": "Leinster intérieur et Midlands",
+     "poids": 45,
+     "clubs": [
+      "Barrowvale RFC",
+      "Slieve Bloom RFC",
+      "Boyne Meadow RFC",
+      "Cluain Ard RFC"
+     ]
+    },
+    {
+     "id": "munster",
+     "nom": "Munster",
+     "poids": 85,
+     "clubs": [
+      "Lee Strand RFC",
+      "Cluain Rua RFC",
+      "Shannon Reach RFC",
+      "Blackwater Vale RFC"
+     ]
+    },
+    {
+     "id": "connacht",
+     "nom": "Connacht",
+     "poids": 35,
+     "clubs": [
+      "Corrib Shore RFC",
+      "Mweelrea RFC",
+      "Burren Edge RFC",
+      "Clew Bay Rovers"
+     ]
+    },
+    {
+     "id": "ulster",
+     "nom": "Ulster (dont Nord-Ouest)",
+     "poids": 80,
+     "clubs": [
+      "Lagan Meadow RFC",
+      "Old Strangford RFC",
+      "Sperrin Hill RFC",
+      "Foyle Bridge RFC"
+     ]
+    }
+   ]
+  },
+  "ITA": {
+   "confiance": "faible",
+   "bassins": [
+    {
+     "id": "venetie",
+     "nom": "Vénétie",
+     "poids": 90,
+     "clubs": [
+      "Rugby Valsile",
+      "ASD Rugby Piavenza",
+      "Rugby Colli Bassi",
+      "ASD Rugby Polesana"
+     ]
+    },
+    {
+     "id": "lombardie",
+     "nom": "Lombardie",
+     "poids": 50,
+     "clubs": [
+      "Rugby Brianza Nord",
+      "ASD Rugby Adda Viva",
+      "Rugby Valcamonica Alta",
+      "ASD Rugby Oltrepò Piano"
+     ]
+    },
+    {
+     "id": "piemont-ligurie",
+     "nom": "Piémont et Ligurie",
+     "poids": 45,
+     "clubs": [
+      "Rugby Monferrato Antico",
+      "ASD Rugby Langhe Vive",
+      "Rugby Riviera Ponente",
+      "ASD Rugby Valle Belbo"
+     ]
+    },
+    {
+     "id": "emilie-romagne",
+     "nom": "Émilie-Romagne",
+     "poids": 45,
+     "clubs": [
+      "Rugby Via Emilia Est",
+      "ASD Rugby Appennino Verde",
+      "Rugby Bassa Padana",
+      "ASD Rugby Romagna Mia"
+     ]
+    },
+    {
+     "id": "frioul-trentin",
+     "nom": "Frioul-Vénétie julienne et Trentin",
+     "poids": 25,
+     "clubs": [
+      "Rugby Carso Alto",
+      "ASD Rugby Tagliamento Sud",
+      "Rugby Valsugana Nord",
+      "ASD Rugby Isonzo Libero"
+     ]
+    },
+    {
+     "id": "toscane-ombrie",
+     "nom": "Toscane et Ombrie",
+     "poids": 30,
+     "clubs": [
+      "Rugby Chianti Colline",
+      "ASD Rugby Maremma Libera",
+      "Rugby Valnerina Alta",
+      "ASD Rugby Arno Vecchio"
+     ]
+    },
+    {
+     "id": "lazio-centre",
+     "nom": "Latium, Abruzzes et Marches",
+     "poids": 40,
+     "clubs": [
+      "Rugby Castelli Sud",
+      "ASD Rugby Aniene Nord",
+      "Rugby Gran Sasso Alto",
+      "ASD Rugby Conero Mare"
+     ]
+    },
+    {
+     "id": "sud-iles",
+     "nom": "Sud et Îles (Campanie, Pouilles, Calabre, Sicile, Sardaigne)",
+     "poids": 30,
+     "clubs": [
+      "Rugby Vesuvio Basso",
+      "ASD Rugby Salento Antico",
+      "Rugby Nuraghe Sardo",
+      "ASD Rugby Etna Verde"
+     ]
+    }
+   ]
+  },
+  "JPN": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "tokyo",
+     "nom": "Tokyo (Kantō)",
+     "poids": 22,
+     "clubs": [
+      "Lycée Asahigaoka",
+      "Musashino Minami Kōkō",
+      "Kōkō Shinryokuen",
+      "Club Sumidagawa Ōtemae"
+     ]
+    },
+    {
+     "id": "kanagawa",
+     "nom": "Kanagawa (Kantō)",
+     "poids": 10,
+     "clubs": [
+      "Lycée Shōnan Midorigaoka",
+      "Sagami Kita Kōkō",
+      "Kōkō Minatomirai Gakuin",
+      "Club Hodogaya Rangers"
+     ]
+    },
+    {
+     "id": "kanto-nord",
+     "nom": "Kantō nord (Saitama, Tochigi, Gunma, Ibaraki)",
+     "poids": 10,
+     "clubs": [
+      "Lycée Nasuno Kōgen",
+      "Kōkō Kawagoe Seiryō",
+      "Tsukuba Hokuryō Kōkō",
+      "Club Kumagaya Nishi"
+     ]
+    },
+    {
+     "id": "chiba",
+     "nom": "Chiba (Kantō)",
+     "poids": 5,
+     "clubs": [
+      "Lycée Bōsō Hakuun",
+      "Kōkō Funabashi Tōyō",
+      "Narita Kaigan Kōkō",
+      "Club Kisarazu Heiwa"
+     ]
+    },
+    {
+     "id": "chubu",
+     "nom": "Chūbu (Shizuoka, Aichi, Nagano, Niigata)",
+     "poids": 9,
+     "clubs": [
+      "Lycée Fujimi Seishin",
+      "Kōkō Toyokawa Kita",
+      "Hamana Kōkō Minami",
+      "Club Tenryūgawa"
+     ]
+    },
+    {
+     "id": "kansai",
+     "nom": "Kansai (Osaka, Kyoto, Hyōgo, Nara)",
+     "poids": 22,
+     "clubs": [
+      "Lycée Naniwa Higashi",
+      "Kōkō Ikomayama Gakuen",
+      "Rokkō Kaihin Kōkō",
+      "Club Yodogawa Seiwa"
+     ]
+    },
+    {
+     "id": "chugoku-shikoku",
+     "nom": "Chūgoku-Shikoku",
+     "poids": 6,
+     "clubs": [
+      "Lycée Setonaikai Kita",
+      "Kōkō Aki Seiyō",
+      "Iyo Nanbu Kōkō",
+      "Club Kibi Heigen"
+     ]
+    },
+    {
+     "id": "kyushu",
+     "nom": "Kyūshū",
+     "poids": 12,
+     "clubs": [
+      "Lycée Hakata Shiratori",
+      "Kōkō Chikuzen Gakuin",
+      "Nagasaki Minato Kōkō",
+      "Club Hizen Kita"
+     ]
+    },
+    {
+     "id": "tohoku",
+     "nom": "Tōhoku",
+     "poids": 4,
+     "clubs": [
+      "Lycée Sendai Kitayama",
+      "Kōkō Mutsu Seishō",
+      "Akita Hokuō Kōkō",
+      "Club Ōu Kōgen"
+     ]
+    },
+    {
+     "id": "hokkaido",
+     "nom": "Hokkaidō",
+     "poids": 3,
+     "clubs": [
+      "Lycée Sapporo Shirakaba",
+      "Kōkō Tokachi Heigen",
+      "Otaru Kaigan Kōkō",
+      "Club Ishikari Kita"
+     ]
+    }
+   ]
+  },
+  "KOR": {
+   "confiance": "faible",
+   "bassins": [
+    {
+     "id": "seoul-gyeonggi",
+     "nom": "Séoul et Gyeonggi",
+     "poids": 22,
+     "clubs": [
+      "Université Hangang Sud",
+      "Lycée Namsan Hakwon",
+      "Club universitaire Bukhansan",
+      "Lycée Suwon Dongbu"
+     ]
+    },
+    {
+     "id": "incheon-gangwon",
+     "nom": "Incheon et Gangwon",
+     "poids": 5,
+     "clubs": [
+      "Université Yeongdong Nord",
+      "Lycée Incheon Haean",
+      "Club universitaire Seorak",
+      "Lycée Chuncheon Hosu"
+     ]
+    },
+    {
+     "id": "gyeongsang",
+     "nom": "Gyeongsang (Busan, Daegu, Ulsan)",
+     "poids": 8,
+     "clubs": [
+      "Université Nakdong Sud",
+      "Lycée Haeundae Seonbi",
+      "Club universitaire Palgong",
+      "Lycée Ulsan Gongdan"
+     ]
+    },
+    {
+     "id": "chungcheong-honam",
+     "nom": "Chungcheong, Honam et Jeju",
+     "poids": 5,
+     "clubs": [
+      "Université Geumgang Centre",
+      "Lycée Daejeon Hanbit",
+      "Club universitaire Mudeung",
+      "Lycée Jeonju Pungnam"
+     ]
+    }
+   ]
+  },
+  "NAM": {
+   "confiance": "faible",
+   "bassins": [
+    {
+     "id": "windhoek",
+     "nom": "Windhoek",
+     "poids": 20,
+     "clubs": [
+      "Windhoek-Hoogland Old Boys",
+      "Hoërskool Khomasdal-Oos",
+      "Klein-Windhoek RFC",
+      "Auasberg Rugby Club"
+     ]
+    },
+    {
+     "id": "cote-atlantique",
+     "nom": "Côte atlantique (Walvis Bay, Swakopmund)",
+     "poids": 8,
+     "clubs": [
+      "Duinekus Rugby Club",
+      "Hoërskool Namibkus",
+      "Walvisbaai-Noord RFC",
+      "Swakopdelta Old Boys"
+     ]
+    },
+    {
+     "id": "centre-nord",
+     "nom": "Centre-Nord (Otjiwarongo, Grootfontein)",
+     "poids": 5,
+     "clubs": [
+      "Hoërskool Waterbergvlakte",
+      "Etoshapoort RFC",
+      "Otavi-Wes Rugby Club",
+      "Kaokoveld Old Boys"
+     ]
+    },
+    {
+     "id": "sud",
+     "nom": "Sud (Keetmanshoop, Lüderitz)",
+     "poids": 3,
+     "clubs": [
+      "Hoërskool Karasberg-Suid",
+      "Namakwa Rugby Club",
+      "Oranjemund-Oos RFC",
+      "Kokerboom Old Boys"
+     ]
+    }
+   ]
+  },
+  "NZL": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "auckland",
+     "nom": "Auckland",
+     "poids": 45,
+     "clubs": [
+      "Rangitoto Shore Old Boys",
+      "Tamaki Heights RFC",
+      "Manukau Harbour Old Boys",
+      "Hobsonvale College Old Boys"
+     ]
+    },
+    {
+     "id": "northland",
+     "nom": "Northland",
+     "poids": 12,
+     "clubs": [
+      "Waimahana RFC",
+      "Hokianga Harbour Old Boys",
+      "Kerikeri Ridge RFC",
+      "Whangarei Heads Old Boys"
+     ]
+    },
+    {
+     "id": "waikato",
+     "nom": "Waikato",
+     "poids": 28,
+     "clubs": [
+      "Hauraki Plains Old Boys",
+      "Te Awamutu Vale RFC",
+      "Matangi Old Boys",
+      "Cambridge Flats RFC"
+     ]
+    },
+    {
+     "id": "baie-abondance",
+     "nom": "Baie de l'Abondance",
+     "poids": 22,
+     "clubs": [
+      "Tauranga Heads Old Boys",
+      "Kawerau Hills RFC",
+      "Te Puke Orchard RFC",
+      "Whakatane Bay Old Boys"
+     ]
+    },
+    {
+     "id": "cote-est",
+     "nom": "Côte Est (Hawke's Bay, Gisborne)",
+     "poids": 14,
+     "clubs": [
+      "Waikaremoana RFC",
+      "Ahuriri Old Boys",
+      "Tolaga Hills RFC",
+      "Wairoa Flats Old Boys"
+     ]
+    },
+    {
+     "id": "taranaki-manawatu",
+     "nom": "Taranaki et Manawatu",
+     "poids": 20,
+     "clubs": [
+      "Patea Coast Old Boys",
+      "Rangitikei Plains RFC",
+      "Ngaere Old Boys",
+      "Fielding Vale RFC"
+     ]
+    },
+    {
+     "id": "wellington",
+     "nom": "Wellington",
+     "poids": 26,
+     "clubs": [
+      "Remutaka Heights Old Boys",
+      "Karori Hill RFC",
+      "Porirua Basin Old Boys",
+      "Wairarapa Plains RFC"
+     ]
+    },
+    {
+     "id": "tasman",
+     "nom": "Tasman (Nelson, Marlborough)",
+     "poids": 8,
+     "clubs": [
+      "Motueka Orchard RFC",
+      "Golden Bay Old Boys",
+      "Awatere Vale RFC",
+      "Takaka Hills Old Boys"
+     ]
+    },
+    {
+     "id": "canterbury",
+     "nom": "Canterbury",
+     "poids": 32,
+     "clubs": [
+      "Waimakariri Old Boys",
+      "Ashburton Plains RFC",
+      "Lyttelton Heads Old Boys",
+      "Selwyn Flats RFC"
+     ]
+    },
+    {
+     "id": "otago-southland",
+     "nom": "Otago et Southland",
+     "poids": 22,
+     "clubs": [
+      "Taieri Plains Old Boys",
+      "Gore Flats RFC",
+      "Catlins Coast Old Boys",
+      "Waitaki Valley RFC"
+     ]
+    }
+   ]
+  },
+  "POR": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "lisbonne",
+     "nom": "Lisbonne et vallée du Tage",
+     "poids": 38,
+     "clubs": [
+      "Grupo Desportivo Alfama Nova",
+      "Clube de Rugby Belém Poente",
+      "Grupo Desportivo Oeiras Mar",
+      "Clube de Rugby Almada Sul"
+     ]
+    },
+    {
+     "id": "porto-nord",
+     "nom": "Porto et Nord (Minho, Douro)",
+     "poids": 12,
+     "clubs": [
+      "Grupo Desportivo Foz Velha",
+      "Clube de Rugby Gaia Norte",
+      "Grupo Desportivo Braga Alta",
+      "Clube de Rugby Douro Fundo"
+     ]
+    },
+    {
+     "id": "coimbra-centre",
+     "nom": "Coimbra et Centre",
+     "poids": 8,
+     "clubs": [
+      "Grupo Desportivo Mondego",
+      "Clube de Rugby Leiria Verde",
+      "Grupo Desportivo Beira Serra",
+      "Clube de Rugby Aveiro Ria"
+     ]
+    },
+    {
+     "id": "alentejo-algarve",
+     "nom": "Alentejo et Algarve",
+     "poids": 4,
+     "clubs": [
+      "Grupo Desportivo Planície Sul",
+      "Clube de Rugby Faro Sal",
+      "Grupo Desportivo Évora Branca",
+      "Clube de Rugby Barlavento"
+     ]
+    },
+    {
+     "id": "iles",
+     "nom": "Madère et Açores",
+     "poids": 2,
+     "clubs": [
+      "Grupo Desportivo Funchal Alto",
+      "Clube de Rugby Ponta Basalto",
+      "Grupo Desportivo Atlântida",
+      "Clube de Rugby Lajes Verde"
+     ]
+    }
+   ]
+  },
+  "ROU": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "bucarest",
+     "nom": "Bucarest et Ilfov",
+     "poids": 26,
+     "clubs": [
+      "CS Colentina Nord",
+      "Rugby Club Cotroceni Sud",
+      "CS Pantelimon Vechi",
+      "Rugby Club Lacul Tei"
+     ]
+    },
+    {
+     "id": "banat-ouest",
+     "nom": "Banat et ouest (Timișoara, Arad)",
+     "poids": 12,
+     "clubs": [
+      "CS Bega Veche",
+      "Rugby Club Mureș Vest",
+      "CS Lipova Nord",
+      "Rugby Club Semenic"
+     ]
+    },
+    {
+     "id": "transylvanie",
+     "nom": "Transylvanie (Cluj, Sibiu, Brașov, Baia Mare)",
+     "poids": 14,
+     "clubs": [
+      "CS Someș Alb",
+      "Rugby Club Târnava",
+      "CS Apuseni",
+      "Rugby Club Olt Superior"
+     ]
+    },
+    {
+     "id": "dobroudja",
+     "nom": "Dobroudja et littoral (Constanța)",
+     "poids": 10,
+     "clubs": [
+      "CS Tomis Vechi",
+      "Rugby Club Mangalia Nord",
+      "CS Dunărea Jos",
+      "Rugby Club Histria Nouă"
+     ]
+    },
+    {
+     "id": "moldavie",
+     "nom": "Moldavie (Iași, Bacău)",
+     "poids": 6,
+     "clubs": [
+      "CS Bahlui",
+      "Rugby Club Siret",
+      "CS Ceahlău Est",
+      "Rugby Club Prut Nord"
+     ]
+    },
+    {
+     "id": "valachie-sud",
+     "nom": "Valachie et Olténie (Pitești, Craiova, Ploiești)",
+     "poids": 6,
+     "clubs": [
+      "CS Argeș Mic",
+      "Rugby Club Jiu Sud",
+      "CS Teleorman Vechi",
+      "Rugby Club Prahova Alb"
+     ]
+    }
+   ]
+  },
+  "RSA": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "cap-occidental",
+     "nom": "Cap-Occidental",
+     "poids": 120,
+     "clubs": [
+      "Hoërskool Wynberg-Oos",
+      "Kasteelberg Boys' High",
+      "Stellenzicht Gimnasium",
+      "Tafelvallei Old Boys"
+     ]
+    },
+    {
+     "id": "gauteng",
+     "nom": "Gauteng (Johannesburg)",
+     "poids": 80,
+     "clubs": [
+      "Hoërskool Rand-Noord",
+      "Kruger Park Boys' High",
+      "Witwater Old Boys",
+      "Hoërskool Goudkoppie"
+     ]
+    },
+    {
+     "id": "pretoria",
+     "nom": "Pretoria (Hoëveld-Nord)",
+     "poids": 70,
+     "clubs": [
+      "Hoërskool Jakarandaberg",
+      "Pretoria-Oos Boys' High",
+      "Hoërskool Apiesrivier-Wes",
+      "Magaliskruin Old Boys"
+     ]
+    },
+    {
+     "id": "kwazulu-natal",
+     "nom": "KwaZulu-Natal",
+     "poids": 60,
+     "clubs": [
+      "Natal Midlands Boys' High",
+      "Umhlanga Heights College",
+      "Hoërskool Zululand-Kus",
+      "Drakensbergpoort Old Boys"
+     ]
+    },
+    {
+     "id": "etat-libre",
+     "nom": "État-Libre",
+     "poids": 45,
+     "clubs": [
+      "Hoërskool Vrystaat-Sentraal",
+      "Oranjerivier Gimnasium",
+      "Bethlehem-Wes Boys' High",
+      "Hoërskool Welkomsvlakte"
+     ]
+    },
+    {
+     "id": "cap-oriental",
+     "nom": "Cap-Oriental",
+     "poids": 40,
+     "clubs": [
+      "Baaienhaven Boys' High",
+      "Hoërskool Uitenhage-Suid",
+      "Karooveld College",
+      "Swartkopsrivier Old Boys"
+     ]
+    },
+    {
+     "id": "mpumalanga",
+     "nom": "Mpumalanga (Lowveld)",
+     "poids": 20,
+     "clubs": [
+      "Hoërskool Laeveld-Noord",
+      "Lydenburg-Oos Boys' High",
+      "Hoërskool Kruiskop",
+      "Witrivier Old Boys"
+     ]
+    },
+    {
+     "id": "nord-ouest-limpopo",
+     "nom": "Nord-Ouest et Limpopo",
+     "poids": 20,
+     "clubs": [
+      "Hoërskool Bosveld-Wes",
+      "Potchefstroom-Noord Boys' High",
+      "Hoërskool Waterbergpoort",
+      "Mafikengvallei Old Boys"
+     ]
+    },
+    {
+     "id": "cap-nord",
+     "nom": "Cap-Nord",
+     "poids": 12,
+     "clubs": [
+      "Hoërskool Diamantveld-Oos",
+      "Kalahari Boys' High",
+      "Hoërskool Oranjeoewer",
+      "Upington-Wes Old Boys"
+     ]
+    }
+   ]
+  },
+  "SAM": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "apia",
+     "nom": "Apia et nord d'Upolu",
+     "poids": 20,
+     "clubs": [
+      "Collège de Fagalii Fou",
+      "Falealupo Uta Rugby Club",
+      "Moata Sisifo College",
+      "Lotofaga Fou Rugby Club"
+     ]
+    },
+    {
+     "id": "upolu-ouest",
+     "nom": "Upolu ouest (Aʻana, Aiga-i-le-Tai)",
+     "poids": 9,
+     "clubs": [
+      "Collège de Salelesi",
+      "Satapuala Fou Rugby Club",
+      "Fale Mataniu Rugby Club",
+      "Lefaga Uta College"
+     ]
+    },
+    {
+     "id": "upolu-est-sud",
+     "nom": "Upolu est et sud (Atua, Falefa)",
+     "poids": 8,
+     "clubs": [
+      "Collège de Sapunaoa",
+      "Faleatiu Rugby Club",
+      "Lalomanu Tai Rugby Club",
+      "Aleipata Fou College"
+     ]
+    },
+    {
+     "id": "savaii",
+     "nom": "Savaiʻi",
+     "poids": 9,
+     "clubs": [
+      "Collège de Fagamalo Uta",
+      "Asau Tai Rugby Club",
+      "Palauli Fou Rugby Club",
+      "Sala Ifi College"
+     ]
+    }
+   ]
+  },
+  "SCO": {
+   "confiance": "faible",
+   "bassins": [
+    {
+     "id": "glasgow-ouest",
+     "nom": "Glasgow et Ouest (Clyde-Ayrshire)",
+     "poids": 65,
+     "clubs": [
+      "Clydeholm Accies",
+      "Kelvinbank Academicals",
+      "Garnock Vale RFC",
+      "Ayr Shore Thistle RFC"
+     ]
+    },
+    {
+     "id": "edimbourg-lothians",
+     "nom": "Édimbourg et Lothians",
+     "poids": 55,
+     "clubs": [
+      "Pentland Academicals",
+      "Almondgate RFC",
+      "Leithwater Accies",
+      "Saltire Hill RFC"
+     ]
+    },
+    {
+     "id": "borders",
+     "nom": "Borders",
+     "poids": 40,
+     "clubs": [
+      "Tweedmoor RFC",
+      "Ettrick Vale Accies",
+      "Cheviot Foot RFC",
+      "Teviot Haugh RFC"
+     ]
+    },
+    {
+     "id": "nord-est",
+     "nom": "Nord-Est (Aberdeen-Tayside-Fife)",
+     "poids": 35,
+     "clubs": [
+      "Deeside Academicals",
+      "Tay Carse Accies",
+      "Fifeshire Links RFC",
+      "Grampian Burn RFC"
+     ]
+    },
+    {
+     "id": "highlands-iles",
+     "nom": "Highlands et Îles",
+     "poids": 12,
+     "clubs": [
+      "Glenmorag RFC",
+      "Lochbeag Accies",
+      "Skerrymore RFC",
+      "Kintail Strath RFC"
+     ]
+    }
+   ]
+  },
+  "TGA": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "tongatapu",
+     "nom": "Tongatapu (Nukuʻalofa et villages)",
+     "poids": 38,
+     "clubs": [
+      "Collège de Kolofoʻou Fou",
+      "Vaini Tokelau Rugby Club",
+      "Collège de Nukumotu",
+      "Houma Lahi Rugby Club"
+     ]
+    },
+    {
+     "id": "vavau",
+     "nom": "Vavaʻu",
+     "poids": 8,
+     "clubs": [
+      "Collège de Neiafu Uta",
+      "Tuanekivale Rugby Club",
+      "Ofu Tonga College Fou",
+      "Leimatuʻa Tai Rugby Club"
+     ]
+    },
+    {
+     "id": "haapai",
+     "nom": "Haʻapai",
+     "poids": 5,
+     "clubs": [
+      "Collège de Pangai Fou",
+      "Hihifo Haʻano Rugby Club",
+      "Lifuka Tokelau School",
+      "Fotua Tai Rugby Club"
+     ]
+    },
+    {
+     "id": "eua-niuas",
+     "nom": "ʻEua et Niuas",
+     "poids": 2,
+     "clubs": [
+      "Collège de Kolomaile",
+      "Hihifo ʻEua Rugby Club",
+      "Niuatoputapu Fou School",
+      "Futu Uta Rugby Club"
+     ]
+    }
+   ]
+  },
+  "WAL": {
+   "confiance": "moyenne",
+   "bassins": [
+    {
+     "id": "cardiff-glamorgan",
+     "nom": "Cardiff et Glamorgan",
+     "poids": 70,
+     "clubs": [
+      "Cwm Taf Wanderers RFC",
+      "Pontcoed RFC",
+      "Aber Rhymni RFC",
+      "Llanfair Ely RFC"
+     ]
+    },
+    {
+     "id": "gwent-newport",
+     "nom": "Newport et Gwent",
+     "poids": 55,
+     "clubs": [
+      "Pontyfelin RFC",
+      "Cwm Ebwy Harriers RFC",
+      "Aber Wysg RFC",
+      "Glan Sirhywi RFC"
+     ]
+    },
+    {
+     "id": "swansea-neath",
+     "nom": "Swansea et Neath",
+     "poids": 50,
+     "clubs": [
+      "Cwm Tawe RFC",
+      "Pontardderi Quins RFC",
+      "Aber Nedd RFC",
+      "Llangyfelach Ridge RFC"
+     ]
+    },
+    {
+     "id": "galles-ouest",
+     "nom": "Galles de l'Ouest (Carmarthenshire-Pembrokeshire)",
+     "poids": 45,
+     "clubs": [
+      "Cwm Gwendraeth RFC",
+      "Pont Gwendraeth Rovers RFC",
+      "Aber Cleddau RFC",
+      "Glan Tywi Vale RFC"
+     ]
+    },
+    {
+     "id": "vallees-centrales",
+     "nom": "Vallées centrales (Rhondda-Cynon-Merthyr)",
+     "poids": 55,
+     "clubs": [
+      "Cwm Rhondda Colliers RFC",
+      "Pontygwaith RFC",
+      "Aber Cynon RFC",
+      "Bryn Rhondda Heights RFC"
+     ]
+    },
+    {
+     "id": "nord-centre",
+     "nom": "Nord et Centre du Pays de Galles",
+     "poids": 30,
+     "clubs": [
+      "Cwm Conwy RFC",
+      "Pont Teifi Uchaf RFC",
+      "Aber Dyfi RFC",
+      "Llanrhaeadr Moor RFC"
+     ]
+    }
+   ]
+  },
+  "ZIM": {
+   "confiance": "faible",
+   "bassins": [
+    {
+     "id": "harare",
+     "nom": "Harare",
+     "poids": 25,
+     "clubs": [
+      "Borrowdale-Nord High School",
+      "Highveld Old Boys Harare",
+      "Msasa Park RFC",
+      "Mazowe Valley College"
+     ]
+    },
+    {
+     "id": "bulawayo",
+     "nom": "Bulawayo",
+     "poids": 12,
+     "clubs": [
+      "Matopos Ridge High School",
+      "Bulawayo-Sud Old Boys",
+      "Hillcrest-Ouest RFC",
+      "Khami Valley Rugby Club"
+     ]
+    },
+    {
+     "id": "manicaland",
+     "nom": "Manicaland (Mutare)",
+     "poids": 6,
+     "clubs": [
+      "Vumba Heights High School",
+      "Mutare-Est Old Boys",
+      "Odzi Valley RFC",
+      "Chimanimani Rugby Club"
+     ]
+    },
+    {
+     "id": "midlands-masvingo",
+     "nom": "Midlands et Masvingo",
+     "poids": 5,
+     "clubs": [
+      "Kwekwe-Centre High School",
+      "Gweru Midlands RFC",
+      "Masvingo Lake Old Boys",
+      "Zimbabwe-Sud Rugby Club"
+     ]
+    }
+   ]
   }
+ },
+ "clubs": {
+  "0": "FRA:toulousain",
+  "1": "FRA:gironde",
+  "2": "FRA:charentes",
+  "3": "FRA:provence",
+  "4": "FRA:bearn",
+  "5": "FRA:bearn",
+  "6": "FRA:limousin",
+  "7": "FRA:lyonnais",
+  "8": "FRA:languedoc",
+  "9": "FRA:albigeois",
+  "10": "FRA:idf",
+  "11": "FRA:idf",
+  "12": "FRA:catalogne",
+  "13": "FRA:ouest",
+  "14": "FRA:languedoc",
+  "15": "FRA:bearn",
+  "16": "FRA:limousin",
+  "17": "FRA:toulousain",
+  "18": "FRA:alpes",
+  "19": "FRA:provence",
+  "20": "FRA:lyonnais",
+  "21": "FRA:provence",
+  "22": "FRA:catalogne",
+  "23": "FRA:agenais",
+  "24": "FRA:charentes",
+  "25": "FRA:limousin",
+  "26": "FRA:landes",
+  "27": "FRA:toulousain",
+  "28": "FRA:est",
+  "29": "FRA:alpes",
+  "30": "ENG:somerset-gloucestershire",
+  "31": "ENG:somerset-gloucestershire",
+  "32": "ENG:cornouailles-devon",
+  "33": "ENG:somerset-gloucestershire",
+  "34": "ENG:londres",
+  "35": "ENG:midlands-est",
+  "36": "ENG:nord-est",
+  "37": "ENG:midlands-est",
+  "38": "ENG:lancashire-cheshire",
+  "39": "ENG:londres",
+  "40": "IRE:dublin-leinster-est",
+  "41": "IRE:munster",
+  "42": "IRE:ulster",
+  "43": "IRE:connacht",
+  "44": "SCO:glasgow-ouest",
+  "45": "SCO:edimbourg-lothians",
+  "46": "WAL:cardiff-glamorgan",
+  "47": "WAL:gwent-newport",
+  "48": "WAL:swansea-neath",
+  "49": "WAL:galles-ouest",
+  "50": "ITA:venetie",
+  "51": "ITA:emilie-romagne",
+  "52": "RSA:cap-occidental",
+  "53": "RSA:pretoria",
+  "54": "RSA:kwazulu-natal",
+  "55": "RSA:gauteng",
+  "56": "RSA:etat-libre",
+  "57": "GEO:tbilissi",
+  "58": "NZL:auckland",
+  "59": "AUS:canberra-act",
+  "60": "NZL:waikato",
+  "61": "NZL:wellington",
+  "62": "FIJ:viti-levu-sud",
+  "63": "NZL:canterbury",
+  "64": "NZL:otago-southland",
+  "65": "AUS:queensland",
+  "66": "AUS:nouvelle-galles-du-sud",
+  "67": "AUS:australie-occidentale",
+  "68": "JPN:tokyo",
+  "69": "JPN:kanto-nord",
+  "70": "JPN:kansai",
+  "71": "JPN:chiba",
+  "72": "JPN:kanagawa",
+  "73": "JPN:kanto-nord",
+  "74": "JPN:chubu",
+  "75": "JPN:tokyo",
+  "76": "JPN:tokyo",
+  "77": "JPN:chubu",
+  "78": "JPN:chiba",
+  "79": "JPN:kanagawa",
+  "80": "JPN:chiba",
+  "81": "JPN:kansai",
+  "82": "JPN:tokyo",
+  "83": "JPN:kyushu",
+  "84": "JPN:kansai",
+  "85": "JPN:kanto-nord",
+  "86": "JPN:chubu",
+  "87": "JPN:chugoku-shikoku",
+  "88": "FRA:agenais",
+  "89": "FRA:alpes",
+  "90": "FRA:alpes",
+  "91": "FRA:nord",
+  "92": "FRA:est",
+  "93": "FRA:ouest",
+  "94": "FRA:nord",
+  "95": "FRA:idf",
+  "96": "FRA:idf",
+  "97": "FRA:albigeois",
+  "98": "FRA:landes",
+  "99": "FRA:alpes",
+  "100": "FRA:lyonnais",
+  "101": "FRA:catalogne",
+  "102": "ENG:anglie-est",
+  "103": "ENG:nord-est",
+  "104": "ENG:londres",
+  "105": "ENG:yorkshire",
+  "106": "ENG:thames-valley",
+  "107": "ENG:cornouailles-devon",
+  "108": "ENG:midlands-ouest",
+  "109": "ENG:sud-est",
+  "110": "ENG:lancashire-cheshire",
+  "111": "ENG:thames-valley",
+  "112": "ENG:midlands-est",
+  "113": "ENG:sud-centre",
+  "114": "ENG:yorkshire",
+  "115": "ENG:somerset-gloucestershire"
+ },
+ "zones": {
+  "nat-sud-ouest": "FRA:toulousain",
+  "nat-alpes": "FRA:alpes",
+  "nat-nord": "FRA:idf",
+  "nat-atlantique": "FRA:ouest"
+ },
+ "reseau": {
+  "Garonne Ovalie": {
+   "bassin": "FRA:toulousain",
+   "article": "à "
+  },
+  "Val de Loire": {
+   "bassin": "FRA:est",
+   "article": "à "
+  },
+  "Massif Central": {
+   "bassin": "FRA:limousin",
+   "article": "à "
+  }
+ },
+ "repli": {
+  "clubs": [
+   "Union des Collines",
+   "Sporting de la Vallée",
+   "Entente du Fleuve",
+   "Avenir des Plaines"
+  ]
+ }
 }

@@ -24,7 +24,6 @@ const Charte = preload("res://ui/charte.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Identity = preload("res://ui/player_identity.gd")
-const Berceau = preload("res://ui/immersive08/berceau.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Observation = preload("res://ui/player_observation.gd")
 const Sort = preload("res://ui/recruitment_sort.gd")
@@ -396,14 +395,12 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		identite.add_child(lien)
 	hero.add_child(identite)
 	D.place(identite,Rect2(300,106,1220,34))
-	# Berceau et club formateur d'un jeune né dans la carrière (ui/immersive08/berceau.gd) ; rien pour les autres.
-	var x_autres := Berceau.bandeau(hero,identite,facts)
 	var autres := Roster.secondary_tooltip(player,app.model)
 	if autres != "—":
 		var noms: Array[String] = []
 		for ligne: String in autres.split("\n"): noms.append(ligne.get_slice(" · ",1))
 		if not C.dense():
-			D.text(hero,x_autres,166,("· " if x_autres > 300.0 else "")+"Autres postes : "+", ".join(noms),19,Charte.IVOIRE_2,500,1520.0-x_autres,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerOtherRoles"
+			D.text(hero,300,166,"Autres postes : "+", ".join(noms),19,Charte.IVOIRE_2,500,1220,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerOtherRoles"
 		else:
 			# Petite fenêtre (plancher de 12 px) : pas de place entre l'identité et le verdict ; les autres postes suivent
 			# le poste principal sur la ligne du haut, jusqu'au filet du Niveau (04/12/2026).

@@ -140,7 +140,7 @@
 // (affaires-transferts.json libre.surcoutTitulaire, club-budget.cjs, 21/12/2026) ; sans ce champ, son salaire de marché.
 // "clubsGeresLibres":true : pendant une fenêtre de recrutement, un club géré évalue la vraie note d'un libre à ±2 près et sa limite
 // de salaire s'élargit de 3 % pour un libre (ai-roster-cycle.js, affaires-transferts.json libre.clubsGeres, 21/12/2026) ; sans ce champ, règle d'avant.
-// "berceaux":true : un jeune français né dans la carrière (centre d'un club français) reçoit un berceau (bassin) et un premier
+// "berceaux":true : tout jeune né dans la carrière, quelle que soit sa nationalité, reçoit un berceau (bassin de son pays) et un premier
 // club amateur inventé, tirés par empreinte de son identifiant (berceaux.cjs, 22/12/2026) ; sans ce champ, aucun berceau.
 // Journal léger : `vRegion`, `vedettes`, `berceaux`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
