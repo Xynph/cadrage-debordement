@@ -224,6 +224,7 @@
    newPlayer.trainingOrigin={clubId:p.clubId,clubName:p.clubName,union:p.union,region:p.region,
      joinedSeason:s.season,history:[{season:s.season,club:p.clubId,phase:'amateur'},
        {season:s.season,club:s.club,phase:'academy'}]};
+   delete newPlayer.origine;if(typeof nativeBerceaux!=='undefined')nativeBerceaux.reseau(s,newPlayer,p.clubName,s.club,s.season);
    academy.push(newPlayer);s.clubs[s.club].cash-=price(s,8000);
    p.status='recruited';st.recruits.push({id:p.id,name:p.name,season:s.season,origin:p.clubId});
    n.history.push({id:p.id,season:s.season,action:'recruited',club:p.clubId});
