@@ -465,7 +465,7 @@ jobs:
             echo "- Suites : $SHARDS"
             echo "- Suites Godot : $GODOT (obligatoires : $godot_required)"
             echo "- Couverture : $COVERAGE"
-            if [[ "$COVERAGE" == godot-ui ]]; then echo "- Interface Godot seule : suites JS qui lisent les fichiers Godot, lot témoin (ci/temoin-godot-ui.txt) et suites modifiées ; jobs Godot obligatoires"; fi
+            if [[ "$COVERAGE" == godot-ui ]]; then echo "- Interface Godot ou suites isolées seules : suites JS qui lisent les fichiers Godot, lot témoin (ci/temoin-godot-ui.txt) et suites modifiées ; jobs Godot obligatoires si un fichier Godot change"; fi
             if [[ "${RAPIDE:-false}" == "true" ]]; then echo "- Mode rapide : suites courtes et modifiées seulement ; batterie complète chaque nuit sur main (étiquette \`batterie-complete\` pour la forcer ici)"; fi
             if [[ -n "$draft_wait" ]]; then echo "- $draft_wait"; fi
             if [[ -n "$repris" ]]; then echo "- Arbre déjà testé par le run vert de la PR fusionnée : [$RUN_PR]($repris) ; lots JS sautés"; fi
