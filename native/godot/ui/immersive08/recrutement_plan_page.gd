@@ -227,10 +227,9 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "PlanEffectifListe"
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
-	var titre := Kit.titre_page(panneau, 30, 64, str(Plan.POSTES[i].nom).to_upper(), 44, 640)
+	var titre := Kit.titre_page(panneau, 30, 64, Effectif.position_label(str(Plan.POSTES[i].nom)).to_upper(), 44, 640)
 	titre.name = "PlanEffectifPoste"
 	titre.tooltip_text = ""
-	_texte(panneau, 30, 102, "n° " + " · ".join((Plan.POSTES[i].n as Array).map(func(n: int): return str(n))), 26, Charte.IVOIRE_2, 700, 200)
 	for entete: Array in [["Poste", X_POSTE], ["Niv.", X_NIV], ["Pot.", X_POT]]:
 		_texte(panneau, entete[1] + 14.0, 136, entete[0], 24, Charte.IVOIRE_2, 800, 80, HORIZONTAL_ALIGNMENT_CENTER)
 	_texte(panneau, X_CONTRAT + 14.0, 136, "Contrat", 24, Charte.IVOIRE_2, 800, 120)
