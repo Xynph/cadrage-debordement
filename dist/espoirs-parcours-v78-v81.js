@@ -40,7 +40,19 @@
   const cash=s=>s?.clubs?.[s.club]?.cash;
   // Carrière Monde : prix indexés sur les moyens du club (CDNativeAcademy.fee) ; ailleurs, prix historiques.
   const fee=(s,v)=>root.CDNativeAcademy?.fee?root.CDNativeAcademy.fee(s,v):v;
-  const stipend=(s,p,years)=>{const v=600+years*250+Math.max(0,Math.round(p.dev?.potential||p.rating)-60)*25;return fee(s,v);};
+  // Carrières à vrais choix (native/engine/choix-formation.cjs) : engager au-delà de la saison un jeune convoité et sans protection
+  // coûte aussi sa fidélisation ; sinon l'engagement de deux ans serait toujours la protection la moins chère.
+  // Jeunes suivis par un club (mêmes que CDEspoirsDynamicsV90V94.offers), gardés tant que le centre ne change pas.
+  let suivisMemo={cle:'',ids:new Set()};
+  const suivis=(s,D)=>{const cle=s.season+':'+s.club+':'+(s.development?.academy||[]).map(q=>q.id+'/'+q.age+'/'+(q.dev?.potential||q.rating)).join(',');
+    if(suivisMemo.cle!==cle)suivisMemo={cle,ids:new Set(D.offers(s).map(x=>x.id))};return suivisMemo.ids;};
+  const prime=(s,p,years)=>{
+    const R=root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES.depart:null,D=root.CDEspoirsDynamicsV90V94;
+    if(!R||!D||!s.v90to94||!s.v78to81||years<2||p.age<R.ageMin||p.age>R.ageMax||!suivis(s,D).has(p.id))return 0;
+    if((s.v78to81?.contracts||[]).some(x=>x.id===p.id&&x.expires>s.season)||(s.v90to94?.offers||[]).some(x=>x.id===p.id&&x.season===s.season))return 0;
+    return Math.round(D.retainFee(s,p)/10);
+  };
+  const stipend=(s,p,years)=>{const v=600+years*250+Math.max(0,Math.round(p.dev?.potential||p.rating)-60)*25;return Math.min(10000,fee(s,v)+prime(s,p,years));};
   const upgradeFee=(s,key,level)=>fee(s,level*(key==='facilities'?85000:55000));
   function transact(s,fn,save){
     const before=copy(s);

@@ -7,6 +7,8 @@
 // Centre (identique d'un plan à l'autre) : trois jeunes accompagnés à tour de rôle (technique, mental, physique), quatre
 // spécialisés, stage U20 pour un titulaire et un remplaçant sur deux à la semaine 14, convoités fidélisés un sur deux.
 // Après la bascule : 21 jours de la saison suivante (courrier du départ, rien ne se bloque).
+// Fichiers temporaires hors du disque C: (ALERTE-DISQUE-C.md, 22/12/2026) quand le dossier E: existe.
+if (require('node:fs').existsSync('E:/Cadrage-Debordement/temp/tmp')) { require('node:fs').mkdirSync('E:/Cadrage-Debordement/temp/tmp/formation-entrainement', { recursive: true }); process.env.TMP = process.env.TEMP = process.env.TMPDIR = 'E:\\Cadrage-Debordement\\temp\\tmp\\formation-entrainement'; }
 const fs = require('node:fs');
 const vm = require('node:vm'), runInContext = vm.runInContext;
 vm.runInContext = (code, ctx, options) => runInContext(code, ctx, { ...options, timeout: Math.max(options?.timeout ?? 0, 180000) });
@@ -35,11 +37,11 @@ const refus = (quoi, rep) => { if (!rep.ok) out.refus[quoi] = (out.refus[quoi] |
 const jour = (date, n) => new Date(Date.parse(date) + n * 864e5).toISOString().slice(0, 10);
 
 run(`globalThis.sondeNiveau=ids=>{const L=new Map(S.clubs[S.club].players.map(p=>[p.id,p]));const o={};for(const id of ids){const p=L.get(id);if(!p)continue;
-  const a=p.attributesV2||nativeAttributeStore.project(p).attributesV2,v=Object.values(a);o[id]=[p.rating+(p.dev?.xp||0),v.reduce((x,y)=>x+y,0)/v.length,p.age];}return o;};
+  const a=p.attributesV2||nativeAttributeStore.project(p).attributesV2,v=Object.values(a);o[id]=[p.rating+(p.dev?.xp||0)+(p.dev?.etale?.n||0),v.reduce((x,y)=>x+y,0)/v.length,p.age];}return o;};
  globalThis.sondeXV=()=>{const L=S.clubs[S.club].players,ids=new Set((S.lineup||[]).filter(x=>typeof x==='string')),xv=ids.size>=15?L.filter(p=>ids.has(p.id)):[...L].filter(p=>!p.injury).sort((a,b)=>b.rating-a.rating).slice(0,15);
   return {fatigue:xv.reduce((n,p)=>n+(p.physicalLoad?.fatigue||0),0)/xv.length,condition:xv.reduce((n,p)=>n+p.condition,0)/xv.length,note:xv.reduce((n,p)=>n+p.rating,0)/xv.length};};
  globalThis.sondeJeune=id=>{const p=S.development.academy.find(q=>q.id===id)||S.clubs[S.club].players.find(q=>q.id===id);if(!p)return null;
-  return {niveau:p.rating+(p.dev?.xp||0)+(p.dev?.specialization?.xp||0),minutes:CDNativeAcademy.minutes(S,id),a:{...(p.attributesV2||nativeAttributeStore.project(p).attributesV2)},fatigue:p.youthLoad?.[4]??p.physicalLoad?.fatigue??0,condition:p.condition};};
+  return {niveau:p.rating+(p.dev?.xp||0)+(p.dev?.etale?.n||0)+(p.dev?.specialization?.xp||0),minutes:CDNativeAcademy.minutes(S,id),a:{...(p.attributesV2||nativeAttributeStore.project(p).attributesV2)},fatigue:p.youthLoad?.[4]??p.physicalLoad?.fatigue??0,condition:p.condition};};
  globalThis.sondeRang=()=>{const l=S.worldMode?.leagues||{};for(const L of Object.values(l)){const m=L.members||L.clubs||[];if(m.includes(S.club)){const t=m.map(i=>S.clubs[i]).filter(Boolean).sort((a,b)=>b.points-a.points||(b.pf-b.pa)-(a.pf-a.pa));return {rang:t.findIndex(x=>x.id===S.club)+1,sur:t.length};}}return null;};`);
 
 let model = H.creer(jeu, CLUB);
@@ -149,9 +151,15 @@ try {
   out.centre.convoites = { lettres: convoites, sansProtection: lire('CDNativeAcademy.convoites(S).map(x=>({id:x.p.id,tir:x.tir,chance:x.chance}))') };
   // Bascule, puis trois semaines de la saison suivante.
   const centreAvant = lire('S.development.academy.map(p=>p.id)'), caisse = lire('S.clubs[S.club].cash');
+  // Intersaison : les journées se jouent jusqu'à la réouverture avant « Saison suivante » (international-native.cjs, checkSeason).
+  const attente = () => lire("(()=>{const d=S.national?.career?.date??null,o=(typeof CDReprise!=='undefined'?CDReprise.jourOuverture(S):null)??CDWorldCareer.nextOpening(S);return d!==null&&o!==null&&d<o?d:null;})()");
+  for (let j = 0, d; j < 90 && (d = attente()); j++) { model = jeu.regler(model); courrier(); model = jeu.call('advance_day', { fromDate: model.meta.calendarToday || d }); }
   model = jeu.regler(model);
   if (model.meta.canAdvanceSeason !== true) throw Error('bascule refusée : ' + JSON.stringify(model.meta.continuePlan || null).slice(0, 300));
   model = jeu.regler(jeu.call('next_season', { confirmed: true }));
+  const apresBascule = lire(`sondeNiveau(${JSON.stringify(effectif)})`), ids2 = Object.keys(apresBascule);
+  out.saison.niveauGagneApresBascule = ids2.length ? Math.round(ids2.reduce((n, id) => n + apresBascule[id][0] - debut[id][0], 0) / ids2.length * 1000) / 1000 : null;
+  out.saison.qualitesGagneesApresBascule = ids2.length ? Math.round(ids2.reduce((n, id) => n + apresBascule[id][1] - debut[id][1], 0) / ids2.length * 1000) / 1000 : null;
   const centreApres = new Set(lire('S.development.academy.map(p=>p.id)')), pros = new Set(lire('S.clubs[S.club].players.map(p=>p.id)'));
   const ailleurs = id => lire(`(()=>{const a=(S.aiRoster?.academies||[]).find(a=>(a.players||[]).some(p=>p.id===${JSON.stringify(id)}));return a?a.clubId:null;})()`);
   out.bascule = { saison: run('S.season'), centre: { avant: centreAvant.length, apres: centreApres.size },
