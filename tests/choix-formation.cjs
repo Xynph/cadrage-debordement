@@ -1,0 +1,135 @@
+'use strict';
+// Entraînement et centre de formation à vrais choix (audit du 22/12/2026, points 6 et 8 ; native/engine/choix-formation.cjs).
+// Chaque effet est comparé à la même situation sans la règle : le test échoue si la règle est retirée.
+//  1. semaine d'entraînement : fraîcheur et progression ne se cumulent plus ; semaine type du staff inchangée ;
+//  2. carrière ancienne (sans S.choixFormation) : mêmes règles qu'avant ;
+//  3. accompagnement et spécialisation : même quantité, qualités différentes, aucun point offert ;
+//  4. stage U20 : plus de points offerts, il coûte de la fraîcheur ;
+//  5. jeune convoité : il peut partir, sauf fidélisé ou sous contrat Espoir ;
+//  6. la marque suit la carrière dans le journal.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const planning = require('../native/engine/calendar-planning.cjs');
+const { REGLES } = require('../native/engine/choix-formation.cjs');
+const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+
+// 1. Calcul pur.
+const jours = ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-27'];
+const semaine = c => Object.entries(c).flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => ({ date: jours[i % 6], kind, label: kind })));
+const effets = (c, regle) => planning.weekEffects(semaine(c), '2026-09-23', false, regle ? planning.REPETITION : null).effects;
+const STANDARD = { strength: 1, team: 1, video: 1, kicking: 1, skills: 1, tactics: 1, speed: 1, recovery: 1 };
+assert.deepEqual(effets(STANDARD, true), effets(STANDARD, false), 'semaine type du staff : inchangée');
+const alternee = { team: 6, speed: 1, recovery: 6 };
+assert.ok(effets(alternee, false).fatigue <= -8 && effets(alternee, false).avants >= 12, 'sans la règle : fraîcheur et progression au plafond ensemble');
+assert.ok(effets(alternee, true).fatigue > 0 && effets(alternee, true).avants < 12, 'avec la règle : jamais les deux');
+const FAMILLES = ['strength', 'team', 'skills', 'kicking', 'tactics', 'video'];
+let fraiche = -99, max = -99;
+(function aller(i, reste, c) {
+  if (i === FAMILLES.length) { const e = effets({ ...c, speed: 1, recovery: reste }, true); if (e.fatigue <= -6) fraiche = Math.max(fraiche, e.avants, e.arrieres); max = Math.max(max, e.avants, e.arrieres); return; }
+  for (let k = 0; k <= Math.min(3, reste); k++) aller(i + 1, reste - k, { ...c, [FAMILLES[i]]: k });
+})(0, 12, {});
+assert.ok(fraiche <= 0 && max >= 6, 'semaine très fraîche : pas de surcroît de progression (' + fraiche + ' contre ' + max + ')');
+
+const lancer = regle => {
+  const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true, choixFormation: regle });
+  creer(jeu);
+  const run = x => jeu.bridge.vm.run(x), lire = x => JSON.parse(run('JSON.stringify(' + x + ')'));
+  const ctx = () => lire('({season:S.season,week:S.franceMode?.week??S.round,club:S.club})');
+  jeu.call('academy_activate', { ...ctx(), confirmed: true });
+  return { jeu, run, lire, ctx, etat: run('JSON.stringify(S)') };
+};
+const mesures = regle => {
+  const t = lancer(regle), { jeu, run, lire, ctx, etat } = t, out = {};
+  const neuf = () => { run('S=JSON.parse(' + JSON.stringify(etat) + ')'); jeu.bridge.vm.setSeed(7); };
+  try {
+    assert.equal(lire('S.choixFormation??null'), regle ? 1 : null);
+    // La même semaine posée, projetée par le jeu.
+    const m = jeu.brut('snapshot').model;
+    out.type = m.calendarPlanning.templates.map(x => x.effects);
+    // Progression de la semaine : groupe entraîné une fois, mêmes joueurs, mêmes tirages.
+    const gagne = (e, seances) => { neuf(); return lire(`(()=>{const L=S.clubs[S.club].players,T=()=>L.reduce((n,p)=>n+p.rating+(p.dev?.xp||0)+(p.dev?.specialization?.xp||0),0);for(const p of L){p.injury=0;ensurePhysicalLoad(p).fatigue=0;p.condition=90;}S.trained=false;S.training='normal';const a=T();
+      nativeProgrammeDesactive=false;nativeProgrammeEffets={season:S.season,round:S.round,effects:${JSON.stringify({ fatigue: 0, condition: 0, cohesion: 0, blessure: 0, moral: 0, ...e })},seances:${JSON.stringify(seances)}};trainWeek();return T()-a;})()`); };
+    const une = [{ kind: 'team', label: 'Mêlée' }];
+    out.semaine = { vide: gagne({ avants: 0, arrieres: 0 }, []), staff: gagne({ avants: -2, arrieres: -2 }, une), legere: gagne({ avants: -8, arrieres: -8 }, une), travail: gagne({ avants: 8, arrieres: 8 }, une) };
+    // 3. Points gagnés par famille, même jeune, mêmes quatre niveaux.
+    const essai = (focus, programme) => { neuf(); return lire(`(()=>{const p=S.development.academy.filter(p=>!p.injury&&p.age<=18&&p.dev.potential-p.rating>=12).sort((a,b)=>a.id<b.id?-1:1)[0];
+      nativeAttributeStore.complete(S);const q=()=>nativeAttributeStore.project(p).attributesV2,a={...q()},n=p.rating;
+      ${programme ? `CDEspoirsDynamicsV90V94.specialize(S,p.id,'${programme}',()=>true);` : `S.v72Youth.mentors.unshift({id:p.id,focus:'${focus}',season:S.season,week:S.round,done:false});const x=p.dev.xp;CDYouthV72.training({...S,trained:true},growPlayer,()=>true);`}
+      for(let k=0;k<4;k++)growPlayer(p,1,false);const niveau=p.rating-n;nativeInSeasonDevelopment.liberer(p);const b=q(),d={};let total=0;for(const k in b){d[k]=b[k]-a[k];total+=d[k];}
+      S.phase='ended';const r=p.rating;CDEspoirsDynamicsV90V94.seasonEnd(S);return {d,total,niveau,offert:p.rating-r};})()`); };
+    out.mentor = Object.fromEntries(['technique', 'mental', 'physique'].map(f => [f, essai(f)]));
+    out.programme = Object.fromEntries(['puissance', 'vitesse', 'endurance', 'technique'].map(f => [f, essai(null, f)]));
+    // 4. Stage.
+    neuf();
+    const id = lire('S.development.academy.filter(p=>p.age<=20&&!p.injury&&p.dev.potential-p.rating>=4).map(p=>p.id)')[0], fiche = () => lire(`(p=>({n:p.rating,xp:p.dev.xp,c:p.condition,f:p.youthLoad?.[4]??0}))(S.development.academy.find(p=>p.id===${JSON.stringify(id)}))`);
+    const a = fiche(); jeu.call('academy_u20', { ...ctx(), playerId: id }); const b = fiche();
+    out.stage = { niveau: b.n - a.n, condition: b.c - a.c, fatigue: b.f - a.f, progres: b.n + b.xp - a.n - a.xp };
+    run('validateCareer(S)');
+    // 5. Départs à la clôture.
+    const cloture = garde => { neuf(); return lire(`(()=>{const D=CDEspoirsDynamicsV90V94;S.clubs[S.club].cash=1e8;S.development.academy.forEach((p,i)=>{p.dev.potential=i<11?Math.max(p.dev.potential,76):Math.max(p.rating,Math.min(p.dev.potential,71));});
+      for(const x of D.offers(S)){if('${garde}'==='fideliser'&&!D.retain(S,x.id,x.clubs[0].club,()=>true))throw Error('fidéliser');if('${garde}'==='contrat')CDEspoirsPathwaysV78V81.contract(S,x.id,3,()=>true);}
+      const avant=S.development.academy.map(p=>p.id),cash=S.clubs[S.club].cash;S.phase='ended';CDNativeAcademy.cloreSaison(S);const ici=new Set(S.development.academy.map(p=>p.id)),partis=avant.filter(id=>!ici.has(id));
+      return {partis:partis.length,ailleurs:partis.filter(id=>S.aiRoster.academies.filter(a=>a.players.some(p=>p.id===id)).length===1).length,recu:S.clubs[S.club].cash-cash};})()`); };
+    out.departs = { rien: cloture('rien'), fideliser: cloture('fideliser'), contrat: cloture('contrat') };
+    // Éducateurs : premier niveau.
+    neuf();
+    out.educateur = lire(`(()=>{const T=()=>S.development.academy.reduce((n,p)=>n+p.rating+(p.dev.xp||0),0),a=T();S.v78to81.coaches=1;CDEspoirsPathwaysV78V81.year(S,S.season-1);return T()-a;})()`);
+  } finally { jeu.fermer(); }
+  return out;
+};
+const avant = mesures(false), apres = mesures(true);
+
+// 2. Carrière sans la marque : règles d'avant.
+assert.equal(avant.stage.niveau, 2, 'ancienne carrière : stage à deux points');
+assert.equal(avant.stage.condition, 0);
+assert.deepEqual(avant.departs.rien, { partis: 0, ailleurs: 0, recu: 0 });
+assert.equal(avant.educateur, 0);
+assert.ok(Object.values(avant.programme).every(x => x.offert === 1));
+assert.deepEqual(avant.mentor.technique.d, avant.mentor.physique.d, 'ancienne carrière : le choix ne change pas les qualités');
+assert.deepEqual(apres.type.slice(0, 3), avant.type.slice(0, 3), 'standard, déplacement, matchs rapprochés : inchangées');
+assert.ok(apres.type[3].avants <= avant.type[3].avants, 'reprise (deux récupérations, deux vitesses) : les doublons rapportent moins');
+
+const proche = (a, b, marge) => assert.ok(Math.abs(a / b - 1) < marge, a + ' / ' + b);
+proche(apres.semaine.vide, avant.semaine.vide, 0.001);
+proche(apres.semaine.staff, avant.semaine.staff, 0.001);
+assert.ok(apres.semaine.legere < .75 * apres.semaine.staff && avant.semaine.legere > .9 * avant.semaine.staff, 'semaine légère : nettement moins de progression');
+assert.ok(apres.semaine.travail > 1.3 * apres.semaine.staff && avant.semaine.travail < 1.2 * avant.semaine.staff, 'semaine de travail : nettement plus');
+
+// 3.
+const somme = (d, liste) => liste.reduce((n, k) => n + d[k], 0);
+for (const [cle, familles] of [['mentor', REGLES.accompagnement.familles], ['programme', REGLES.specialisation.familles]]) {
+  const choix = Object.keys(familles);
+  assert.equal(new Set(choix.map(c => apres[cle][c].total)).size, 1, cle + ' : même quantité de progression pour chaque choix');
+  for (const c of choix) {
+    const autres = choix.filter(x => x !== c).map(x => somme(apres[cle][x].d, familles[c]));
+    assert.ok(somme(apres[cle][c].d, familles[c]) > Math.max(...autres), `${cle} ${c} : ses qualités montent plus que sous les autres choix`);
+    assert.equal(apres[cle][c].niveau, apres[cle][choix[0]].niveau);
+  }
+}
+assert.ok(Object.values(apres.programme).every(x => x.offert === 0), 'spécialisation : aucun point offert');
+// 4.
+assert.equal(REGLES.stage.xp < 1, true);
+assert.ok(apres.stage.niveau <= 1 && apres.stage.progres > 0 && apres.stage.progres < 1, 'stage : de l’expérience, pas deux points');
+assert.ok(apres.stage.condition <= -20 && apres.stage.fatigue > 50, 'stage : fraîcheur payée');
+// 5.
+assert.ok(apres.departs.rien.partis >= 1 && apres.departs.rien.partis <= REGLES.depart.parSaison, 'convoité laissé : départ');
+assert.equal(apres.departs.rien.ailleurs, apres.departs.rien.partis, 'il est dans un seul autre centre');
+assert.ok(apres.departs.rien.recu > 0, 'indemnité');
+assert.equal(apres.departs.fideliser.partis, 0, 'fidélisé : il reste');
+assert.equal(apres.departs.contrat.partis, 0, 'contrat Espoir : il reste');
+assert.ok(apres.educateur > 0, 'premier niveau d’éducateurs utile');
+// 6. Coupure juste après la création : la partie rouverte garde ses règles, sans l'option ; l'ancienne reste ancienne.
+for (const regle of [true, false]) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-choix-')), origine = path.join(base, 'a'), copie = path.join(base, 'b');
+  fs.mkdirSync(origine);
+  const options = { testVm: true, journal: true, deferredCommits: true, savePolicy: 'mois' };
+  const jeu = ouvrir({ ...options, dataDir: origine, choixFormation: regle });
+  try {
+    creer(jeu);
+    fs.cpSync(origine, copie, { recursive: true });
+    fs.rmSync(path.join(copie, 'PrototypeGodot', 'profil.lock'), { force: true });
+    const repris = ouvrir({ ...options, dataDir: copie, choixFormation: !regle });
+    try { assert.equal(repris.bridge.vm.run('S.choixFormation??null'), regle ? 1 : null, 'règles gardées à la reprise'); } finally { repris.fermer(); }
+  } finally { jeu.fermer(); fs.rmSync(base, { recursive: true, force: true }); }
+}
+console.log('Vrais choix : semaine, accompagnement, spécialisation, stage, convoités, éducateurs ; anciennes carrières inchangées.');

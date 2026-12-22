@@ -233,6 +233,19 @@ const BORNES = Object.freeze({fatigue:8,condition:5,avants:12,arrieres:12,cohesi
 // condition, -2 % pour les avants). Risque et moral (23/11/2026) : même méthode (scripts/sonde-seance-effets.cjs).
 const REFERENCE = Object.freeze({fatigue:2,condition:2,avants:9,arrieres:9,cohesion:4,blessure:4,moral:1});
 
+// Vrais choix (choix-formation.json, carrières nouvelles, 22/12/2026) : dans la semaine, la 2e séance d'une même famille
+// n'apporte que la moitié de ses bienfaits et les suivantes plus rien ; ses coûts restent entiers. Une semaine ne peut plus
+// être à la fois fraîche et au maximum de progression. `repetition` absent : ancienne somme.
+const REPETITION = Object.freeze(require('./choix-formation.json').entrainement.repetition);
+const COUTE = new Set(['fatigue','blessure']);
+function apport(kind,axe,count,repetition) {
+ const effet = EFFETS[kind]?.[axe] ?? 0;
+ if (!repetition || !effet || COUTE.has(axe) === effet > 0) return effet*count;
+ let part = 0;
+ for (let n=0; n < count; n++) part += repetition[Math.min(n,repetition.length-1)];
+ return effet*part;
+}
+
 function weekStart(date) {
  const weekday = new Date(Date.parse(date)).getUTCDay();
  return dayOffset(date,-((weekday+6)%7));
@@ -242,7 +255,7 @@ function weekStart(date) {
 // standard (zéro pour une semaine sans séance). null sans date du jour.
 // Semaine posée (`camps`, ou séances marquées d'un camp) : fatigue, condition, risque et progression sont comptés camp par
 // camp ; organisation et moral, valeurs du groupe entier, sont la moyenne des deux camps.
-function weekEffects(sessions, today, camps = false) {
+function weekEffects(sessions, today, camps = false, repetition = null) {
  if (!isDate(today)) return null;
  const lundi = weekStart(today), dimanche = dayOffset(lundi,6);
  const counts = Object.fromEntries(Object.keys(EFFETS).map(kind=>[kind,0])), seances = [];
@@ -250,35 +263,35 @@ function weekEffects(sessions, today, camps = false) {
   if (!isRecord(session) || !isDate(session.date) || session.date < lundi || session.date > dimanche) continue;
   if (owns(counts,session.kind)) { counts[session.kind]++; seances.push({kind:session.kind,label:session.label,...(session.forwards ? {forwards:session.forwards,backs:session.backs} : {}),...(session.camp ? {camp:session.camp} : {})}); }
  }
- if (camps || seances.some(seance=>seance.camp)) return {weekStart:lundi,counts,effects:effetsCamps(seances),seances,camps:true};
+ if (camps || seances.some(seance=>seance.camp)) return {weekStart:lundi,counts,effects:effetsCamps(seances,repetition),seances,camps:true};
  // Séances de la semaine (famille, nom, ateliers) : groupes de qualités travaillés par la VM (entrainement-cible.cjs).
- return {weekStart:lundi,counts,effects:effectsOf(counts),seances};
+ return {weekStart:lundi,counts,effects:effectsOf(counts,undefined,repetition),seances};
 }
 
 // Effets bornés d'une semaine comptée par famille, en écart à la semaine standard. Semaine sans aucune séance au
 // programme (avant-saison, trêve sans plan) : zéro, la semaine simulée reste celle d'avant.
-function effectsOf(counts, planned = Object.values(counts).some(Boolean)) {
+function effectsOf(counts, planned = Object.values(counts).some(Boolean), repetition = null) {
  const effects = {};
  for (const axe of AXES) {
   if (!planned) { effects[axe] = 0; continue; }
-  const total = Object.entries(counts).reduce((n,[kind,count])=>n+(EFFETS[kind]?.[axe] ?? 0)*count,0);
-  effects[axe] = Math.max(-BORNES[axe],Math.min(BORNES[axe],total-REFERENCE[axe]));
+  const total = Object.entries(counts).reduce((n,[kind,count])=>n+apport(kind,axe,count,repetition),0);
+  effects[axe] = Math.max(-BORNES[axe],Math.min(BORNES[axe],repetition ? Math.round(total-REFERENCE[axe]) || 0 : total-REFERENCE[axe]));
  }
  return effects;
 }
 
-function effetsCamps(seances) {
+function effetsCamps(seances, repetition) {
  const [avants,arrieres] = LIGNES.map(camp=>effectsOf(Object.fromEntries(Object.keys(EFFETS).map(kind=>
-  [kind,seances.filter(seance=>seance.kind === kind && lignesDe(seance).includes(camp)).length])),true));
+  [kind,seances.filter(seance=>seance.kind === kind && lignesDe(seance).includes(camp)).length])),true,repetition));
  const moyenne = axe => Math.round((avants[axe]+arrieres[axe])/2) || 0;
  const part = effets => ({fatigue:effets.fatigue,condition:effets.condition,blessure:effets.blessure});
  return {...Object.fromEntries(AXES.map(axe=>[axe,moyenne(axe)])),avants:avants.avants,arrieres:arrieres.arrieres,
   camps:{avants:part(avants),arrieres:part(arrieres)}};
 }
 
-function weeksEffects(sessions, posees = []) {
+function weeksEffects(sessions, posees = [], repetition = null) {
  const starts = new Set([...(sessions ?? []).filter(session=>isRecord(session) && isDate(session.date)).map(session=>weekStart(session.date)),...posees]);
- return Object.fromEntries([...starts].sort().map(start=>[start,weekEffects(sessions,start,posees.includes(start)).effects]));
+ return Object.fromEntries([...starts].sort().map(start=>[start,weekEffects(sessions,start,posees.includes(start),repetition).effects]));
 }
 
 function matchsDe(dates, lundi) {
@@ -296,7 +309,8 @@ function semainesPosees(model, state, anchors) {
  return Object.entries(saved?.weeks ?? {}).filter(([lundi,entry])=>entry.matches === matchsDe(dates,lundi)).map(([lundi])=>lundi);
 }
 
-function project(model, state, date, {anchors = []} = {}) {
+function project(model, state, date, {anchors = [],vraisChoix = false} = {}) {
+ const repetition = vraisChoix ? REPETITION : null;
  const today = dateOf(model,date);
  const stored = activeState(model,state);
  const appliedTemplates = Object.fromEntries(fixturesOf(model)
@@ -311,17 +325,17 @@ function project(model, state, date, {anchors = []} = {}) {
   // Qualités travaillées par chaque séance du programme (identifiant → {avants, arrieres}), à part : les séances
   // projetées restent au format du planning enregistré.
   sessionQualities:Object.fromEntries(sessions.map(session=>[session.id,qualitesCamp(session)])),
-  week:weekEffects(sessions,today,today !== null && semainesPosees(model,state,anchors).includes(weekStart(today))),
+  week:weekEffects(sessions,today,today !== null && semainesPosees(model,state,anchors).includes(weekStart(today)),repetition),
   appliedTemplates,
   programmeByFixture,
   // Effets de chaque semaine du programme (lundi → effets) et de chaque semaine type (séances J-x… J+1) : lisibles
   // dans Entraînement › Mois avant de choisir.
-  weeks:weeksEffects(sessions,semainesPosees(model,state,anchors)),
+  weeks:weeksEffects(sessions,semainesPosees(model,state,anchors),repetition),
   sessionEffects:EFFETS,
   sessionCatalogue:CATALOGUE.map(item=>({...item,qualites:qualitesSeance(item)})),
   templates:Object.entries(programmes).map(([id,{label,slots}])=>({id,label,
    slots:slots.map(([offset,kind,name])=>({offset,kind,label:name})),
-   effects:effectsOf(Object.fromEntries(Object.keys(EFFETS).map(kind=>[kind,slots.filter(slot=>slot[1]===kind).length])))}))
+   effects:effectsOf(Object.fromEntries(Object.keys(EFFETS).map(kind=>[kind,slots.filter(slot=>slot[1]===kind).length])),undefined,repetition)}))
  };
 }
 
@@ -706,5 +720,5 @@ function vueCamps(model,state,date,{anchors = [],trained = false} = {}) {
   semaines};
 }
 
-module.exports = {project,applyTemplate,swapSession,reschedule,keepSchedule,validateState,weekEffects,EFFETS,CATALOGUE,
+module.exports = {project,applyTemplate,swapSession,reschedule,keepSchedule,validateState,weekEffects,EFFETS,REPETITION,CATALOGUE,
  addSession,removeSession,moveSession,followAssistant,copyWeek,chooseAssistant,vueCamps,CAMPS_SEANCES,NOUVELLES,weekStart};

@@ -53,11 +53,15 @@ const interested=[];for(let i=0;i<(s.clubs||[]).length;i++){
 if(i===s.club)continue;const interest=hash(s.season+':'+p.id+':'+i)%100;
 if(interest<13)interested.push({club:i,name:clean(s.clubs[i].name),interest:100-interest})}
 return {id:p.id,name:p.name,clubs:interested.sort((a,b)=>b.interest-a.interest).slice(0,3)};}).filter(x=>x.clubs.length)}
+// Carrières à vrais choix (native/engine/choix-formation.cjs) : prix à l'échelle du club ; ailleurs, prix d'avant.
+const regles=s=>root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES:null;
+function retainFee(s,p){const r=regles(s)?.fideliser;if(!r)return Math.round(1000+Math.max(0,pot(p)-65)*100);
+return root.CDNativeAcademy.fee(s,Math.round(r.base+Math.max(0,pot(p)-r.seuil)*r.parPoint))}
 function retain(s,id,club,save){
 const st=ensure(s),p=academy(s).find(x=>x.id===id),entry=offers(s).find(x=>x.id===id);
 if(!st||s.live||s.phase==='ended'||!p||!entry?.clubs.some(x=>x.club===club)||
 st.offers.some(x=>x.id===id&&x.season===s.season))return false;
-const fee=Math.round(1000+Math.max(0,pot(p)-65)*100);
+const fee=retainFee(s,p);
 if(!Number.isFinite(s.clubs[s.club].cash)||s.clubs[s.club].cash<fee)return false;
 return atomic(s,()=>{const q=profile(st,p);if(!q)return false;s.clubs[s.club].cash-=fee;
 q.morale=Math.min(100,q.morale+12);st.offers.push({id,club,season:s.season,decision:'retenu',fee});
@@ -92,7 +96,8 @@ const completed=[];
 for(const q of st.profiles){const p=players(s).find(x=>x.id===q.id);if(!p)continue;
 const growth=p.rating-q.startRating;
 if(growth>=3)log(st,s,p.id,'revelation','Progression remarquable');
-if(q.program&&p.dev&&p.rating<pot(p)){
+// Vrais choix : la spécialisation oriente la progression de la saison, sans point de niveau offert.
+if(q.program&&!regles(s)&&p.dev&&p.rating<pot(p)){
 const gain=Math.min(1,pot(p)-p.rating),fatigue=Math.min(8,2*q.load);
 p.rating=Math.min(99,p.rating+gain);
 p.condition=Math.max(35,Math.min(100,Number(p.condition)||85)-fatigue);
@@ -151,7 +156,7 @@ g.v91Retain=(id,club)=>{const ok=retain(state(),id,club,save);if(ok)g.render();r
 g.v92Specialize=(id,kind)=>{const ok=specialize(state(),id,kind,save);if(ok)g.render();return ok};
 g.v93Interview=(id,answer)=>{const ok=interview(state(),id,answer,save);if(ok)g.render();return ok};
 return true}
-const api={valid,ensure,revelations,offers,retain,specialize,interview,tally,seasonEnd,panel,install};
+const api={valid,ensure,revelations,offers,retainFee,retain,specialize,interview,tally,seasonEnd,panel,install};
 root.CDEspoirsDynamicsV90V94=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root.CDNativeHeadless&&typeof document!=='undefined')install(root);

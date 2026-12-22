@@ -92,7 +92,7 @@ for (const c of commandes) {
   assert.deepStrictEqual(sansDoc, [], 'marques sans phrase « "marque":true : … » dans action-journal.cjs');
   const docVide = MARQUES.filter(m => !m.doc.trim()).map(m => m.marque);
   assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
-  const HORS_TABLE = ['semaineDoublon', 'defisConseil'];
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'choixFormation'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }

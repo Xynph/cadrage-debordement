@@ -89,6 +89,8 @@
 // "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
 // defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
+// "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
+// choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
 // "defaiteRecit":true : après une défaite marquante (derby, au bout du suspense, lourde, blessure en match, 2e de suite), un mot

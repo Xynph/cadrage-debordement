@@ -34,6 +34,7 @@ function bootstrap(){
  ${domains.dilemmes.prelude}
  ${domains.affairesTransferts.prelude}
  ${domains.fragilite.prelude}
+ ${require('./choix-formation.cjs').prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}

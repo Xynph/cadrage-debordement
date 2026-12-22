@@ -77,11 +77,22 @@
     return transact(s,()=>{
       const q=s.development.academy.find(x=>x.id===id);
       // Camp U20 fictif, sans modification des rencontres officielles.
-      const gain=Math.min(2,Math.max(0,q.dev.potential-q.rating));
-      q.rating=Math.min(q.dev.potential,99,q.rating+gain);
-      if(q.dev){q.dev.seasonStart=Math.min(q.dev.seasonStart,q.rating);q.dev.xp=0}
+      // Carrières à vrais choix (native/engine/choix-formation.cjs) : de l'expérience contre de la fraîcheur, donc du temps
+      // de jeu au club les semaines suivantes ; ailleurs, jusqu'à deux points de niveau tout de suite.
+      const regle=root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES.stage:null;
+      let gain;
+      if(regle){
+        const avant=q.rating;root.growPlayer(q,regle.xp,true);gain=Math.max(0,q.rating-avant);
+        q.condition=Math.max(35,(Number(q.condition)||75)-regle.condition);
+        const charge=Array.isArray(q.youthLoad)&&q.youthLoad.length===10?q.youthLoad:(q.youthLoad=[s.season,0,0,0,0,0,0,0,0,0]);
+        charge[4]=Math.min(100,charge[4]+regle.fatigue);
+      }else{
+        gain=Math.min(2,Math.max(0,q.dev.potential-q.rating));
+        q.rating=Math.min(q.dev.potential,99,q.rating+gain);
+        if(q.dev){q.dev.seasonStart=Math.min(q.dev.seasonStart,q.rating);q.dev.xp=0}
+      }
       st.u20.push({id,name:q.name,age:q.age,season:s.season,gain});
-      s.news.unshift('Stage international U20 fictif : '+q.name+' progresse de '+gain+' point(s).');
+      s.news.unshift(regle?'Stage international U20 : '+q.name+' rejoint le groupe.':'Stage international U20 fictif : '+q.name+' progresse de '+gain+' point(s).');
       s.news=s.news.slice(0,100);return true;
     },save);
   }
@@ -134,6 +145,8 @@
         if(p.dev&&p.rating<p.dev.potential){
           const gain=Math.min(p.dev.potential-p.rating,Math.floor(count/3));
           p.rating+=gain;
+          // Vrais choix : un niveau d'éducateurs ou d'installations compte dès le premier (tiers de point).
+          if(count%3&&p.rating<p.dev.potential&&root.CDChoixFormation?.actif(s))root.growPlayer(p,count%3/3,false);
         }
       }
     }
