@@ -507,7 +507,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	C.fill(titre)
 	tete.add_child(titre)
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
-	var gauche := C.px(330)
+	var gauche := C.px(344)  # « Coupe des Nations émergentes » entier à 12 px réels
 	# « +N » : lignes masquées faute de place ; un clic ouvre la petite fenêtre avec toutes les lignes (même principe que
 	# DispoFrisePlus). Le texte et la visibilité sont mis à jour par la colonne ajustée.
 	var plus_lignes: Button = load("res://ui/selections_visuel.gd")._pilule("+1", Charte.DORE, func(): _fenetre_lignes_frise(app, bandes), "InternationalFrisePlus", "calendar", 16)

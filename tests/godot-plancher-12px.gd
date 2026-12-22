@@ -10,6 +10,7 @@ var app: Control
 var echecs: Array[String] = []
 var controles := 0
 var sortie := OS.get_environment("CD_PLANCHER_CAPTURES")
+var fonds: Array[Control] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -144,7 +145,84 @@ func visiter(ecran: String, taille: Vector2i) -> int:
 		if ecran == "Fiche joueur": sans_bulle(etiquette)
 	return petits.size()
 
+# Fins de ligne tolérées : pastille du numéro posée exprès au coin du rond de note ; bulle de Gabi posée par-dessus le Bureau.
 const DEJA_LA := ["se touchent « ▶ » et « Meneur »"]
+const DEJA_LA_FINS := ["pastille NoteHorsPoste", "et « ALLONS-Y »", "et « PLUS TARD »"]
+
+## Champ de saisie, menu ou bouton à icône : le texte (ou l'indication) tient entre ses marges, icônes déduites.
+func champs_coupes(fautes: Array[String]) -> void:
+	for n: Node in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or not peint(c) or not (c is LineEdit or c is Button): continue
+		var texte := ""
+		var dispo := c.size.x
+		var style := c.get_theme_stylebox("normal")
+		if style != null: dispo -= style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
+		if c is LineEdit:
+			var champ := c as LineEdit
+			texte = champ.text if not champ.text.is_empty() else champ.placeholder_text
+			if champ.clear_button_enabled and not champ.text.is_empty(): dispo -= champ.get_theme_icon("clear").get_width()
+		else:
+			var b := c as Button
+			if b.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in b.text or (b.icon == null and not b is OptionButton and not b.clip_text): continue
+			texte = b.text
+			var separation := b.get_theme_constant("h_separation")
+			if b is OptionButton: dispo -= b.get_theme_icon("arrow").get_width() + separation
+			if b.icon != null:
+				var large := b.icon.get_width()
+				var maximum := b.get_theme_constant("icon_max_width")
+				if maximum > 0: large = mini(large, maximum)
+				dispo -= large + separation
+		if texte.strip_edges().is_empty(): continue
+		var voulu := c.get_theme_font("font").get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+		if voulu > dispo + 1.0: fautes.append("champ ou menu coupé « %s » (%.0f pour %.0f)" % [texte.left(34), voulu, dispo])
+
+## Pastilles (petit fond portant un mot) et petites icônes : rien d'étranger ne passe dessus.
+func pastilles_recouvertes(textes: Array[Dictionary], fautes: Array[String]) -> void:
+	var pastilles: Array[Control] = []
+	var icones: Array[Control] = []
+	for n: Node in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree() or not peint(c): continue
+		var zone: Rect2 = c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
+		if not a_l_ecran(c, zone.get_center()): continue
+		if c is Panel and zone.size.y >= 10.0 and zone.size.y <= 24.0 and zone.size.x <= 260.0 and c.get_children().any(func(f: Node): return f is Label and not (f as Label).text.is_empty()): pastilles.append(c)
+		elif c is TextureRect and zone.size.x <= 24.0 and zone.size.y <= 24.0 and zone.size.x >= 6.0: icones.append(c)
+	for pastille: Control in pastilles:
+		var zone: Rect2 = pastille.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, pastille.size)
+		for e: Dictionary in textes:
+			var c: Control = e.noeud
+			if c != pastille and not pastille.is_ancestor_of(c) and not c.is_ancestor_of(pastille) and zone.grow(-.5).intersects(e.rect):
+				fautes.append("« %s » sur la pastille %s" % [e.texte, nom_lisible(pastille)])
+		for icone: Control in icones:
+			if not pastille.is_ancestor_of(icone) and zone.grow(-.5).intersects(icone.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, icone.size)):
+				fautes.append("icône %s sur la pastille %s" % [nom_lisible(icone), nom_lisible(pastille)])
+	for icone: Control in icones:
+		var zone: Rect2 = icone.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, icone.size)
+		for e: Dictionary in textes:
+			var c: Control = e.noeud
+			if not c.is_ancestor_of(icone) and not icone.is_ancestor_of(c) and zone.grow(-1.5).intersects(e.rect):
+				fautes.append("icône %s sur « %s »" % [nom_lisible(icone), e.texte])
+
+## Le point n'est ni sorti d'une liste défilée ou d'un cadre qui coupe, ni caché sous un fond opaque peint après.
+func a_l_ecran(c: Control, point: Vector2) -> bool:
+	var a: Node = c.get_parent()
+	while a is Control:
+		var p := a as Control
+		if (p.clip_contents or p is ScrollContainer) and not (p.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, p.size)).has_point(Vector2((p.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, p.size)).get_center().x, point.y)): return false
+		a = a.get_parent()
+	for f: Control in fonds:
+		if f != c and not f.is_ancestor_of(c) and not c.is_ancestor_of(f) and f.is_greater_than(c) and (f.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, f.size)).has_point(point): return false
+	return true
+
+## Fonds opaques visibles (fenêtres, bandeaux fixes, bulles).
+func relever_fonds() -> void:
+	fonds.clear()
+	for n: Node in app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not (c is Panel or c is PanelContainer) or not c.is_visible_in_tree() or not peint(c): continue
+		var style := c.get_theme_stylebox("panel") as StyleBoxFlat
+		if style != null and style.bg_color.a > .9 and c.size.y > 40.0: fonds.append(c)
 
 ## Libellés raccourcis de la fiche : aucune bulle au survol.
 func sans_bulle(etiquette: String) -> void:
@@ -172,7 +250,7 @@ func encre(c: Control) -> Dictionary:
 		coupe = l.clip_text or l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
 	elif c is Button:
 		var b := c as Button
-		if b.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in b.text or b.icon != null: return {}
+		if b.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in b.text or b.icon != null or b is OptionButton: return {}
 		texte = b.text
 		alignement = b.alignment
 		coupe = b.clip_text or b.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
@@ -206,12 +284,13 @@ func peint(c: Control) -> bool:
 ## À 1280 × 720 : aucun texte hors de sa boîte (fenêtre, ancêtre qui coupe, tuile du bandeau), aucun texte qui en touche
 ## un autre, aucun texte sur une jauge voisine.
 func rognes_et_chevauches(ecran: String, etiquette: String) -> void:
+	relever_fonds()
 	var textes: Array[Dictionary] = []
 	for n: Node in app.find_children("*", "Control", true, false):
 		var c := n as Control
 		if not c.is_visible_in_tree() or c.size.x < 1.0 or not (c is Label or c is Button) or not peint(c): continue
 		var e := encre(c)
-		if not e.is_empty() and Rect2(Vector2.ZERO, Vector2(1280, 720)).intersects(e.rect): textes.append(e)
+		if not e.is_empty() and a_l_ecran(c, (e.rect as Rect2).get_center()) and Rect2(Vector2.ZERO, Vector2(1280, 720)).intersects(e.rect): textes.append(e)
 	var fautes: Array[String] = []
 	var points: Array[String] = []
 	for e: Dictionary in textes:
@@ -245,12 +324,15 @@ func rognes_et_chevauches(ecran: String, etiquette: String) -> void:
 			var y: Dictionary = textes[j]
 			var cx: Control = x.noeud
 			var cy: Control = y.noeud
-			if cx.get_parent() != cy.get_parent() or cx.is_ancestor_of(cy) or cy.is_ancestor_of(cx): continue
+			if cx.is_ancestor_of(cy) or cy.is_ancestor_of(cx): continue
 			# Ombre ou doublure : le même texte au même endroit.
 			if x.texte == y.texte and (x.rect as Rect2).position.distance_to((y.rect as Rect2).position) < 4.0: continue
 			if (x.rect as Rect2).grow_individual(1.5, 0, 1.5, 0).intersects(y.rect):
 				fautes.append("se touchent « %s » et « %s »" % [x.texte, y.texte])
-	for ligne: String in unique(points): print("PLANCHER-POINTS ", etiquette, " : ", ligne)
+	champs_coupes(fautes)
+	pastilles_recouvertes(textes, fautes)
+	for ligne: String in unique(points): fautes.append(ligne)
+	fautes = fautes.filter(func(f: String): return not DEJA_LA_FINS.any(func(d: String): return f.ends_with(d)))
 	fautes = unique(fautes)
 	# Déjà ainsi avant le plancher de 12 px : signalé, non bloquant.
 	for ancien: String in DEJA_LA:

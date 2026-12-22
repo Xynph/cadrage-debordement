@@ -247,7 +247,7 @@ static func _mandats(app: Control, canvas: Control, data: Dictionary, zone: Rect
 	var courant := _ligne(app, lignes, Rect2(0, 0, lw, 102), 0, _vers(app, "details", "CareerTab_details"), "CareerMobility", "Dossiers de mobilité")
 	D.rect(courant, Rect2(0, 0, 6, 102), app.accent).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ligne_mandat(courant, app.model.club, G.club_name(app.model.club), P.league_name(app.model))
-	R.pastille(courant, 440, 58, G.season_label(depuis) + " →", SEMAINES, "calendar", "CareerMandatSaison")
+	R.pastille(courant, 454, 58, G.season_label(depuis) + " →", SEMAINES, "calendar", "CareerMandatSaison")
 	var rangee: Dictionary = {}
 	for ligue: Dictionary in app.model.get("leagues", []):
 		if ligue.get("id") != app.model.get("meta", {}).get("leagueId"): continue

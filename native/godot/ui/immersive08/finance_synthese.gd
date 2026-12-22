@@ -221,16 +221,24 @@ static func _vigilances(app: Control, canvas: Control, zone: Rect2, finance: Dic
 		_t(p, 58, y + h / 2.0 + 7, titre, 19, Charte.IVOIRE, lt + 4)
 		var x := 58 + lt + 16
 		var py := y + (h - 34) / 2.0
+		var fleche := w - 46.0
 		if ligne.has("tuiles"):
+			var total := 0.0
+			for t: Array in ligne.tuiles: total += Pieces.largeur_pastille("%s %s" % [t[0], t[1]]) + 8.0
+			# Trop juste (12 px réels en 1280 × 720) : pastilles et intervalles resserrés, flèche au bord.
+			var serre := x + total - 8.0 > fleche - 6.0
+			if serre:
+				x -= 8.0
+				fleche = w - 38.0
 			for k in ligne.tuiles.size():
 				var t: Array = ligne.tuiles[k]
-				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app)) + 8
+				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app), 18, 22.0 if serre else 32.0) + (5 if serre else 8)
 		else:
 			# Colonne étroite : le mot court ; le détail complet reste dans l'infobulle de la ligne.
 			var detail := str(ligne.detail)
 			if ligne.has("court") and x + Pieces.largeur_pastille(detail) > w - 56: detail = str(ligne.court)
 			Pieces.pastille(p, x, py, detail, "", str(ligne.id) + "Detail", "", Charte.INTENSIF, Charte.PANNEAU_3)
-		_icone(p, Rect2(w - 46, y + (h - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE_2)
+		_icone(p, Rect2(fleche, y + (h - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE_2)
 
 ## Tuile-chiffre cliquable du bandeau : léger fond de la couleur du chiffre, liseré gauche, intitulé en capitales,
 ## pictogramme teinté, chiffre coloré, suffixe.

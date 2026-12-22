@@ -28,6 +28,8 @@ static func creer(parent: Node, x: float, y: float, texte: String, icone: String
 	var h := hauteur()
 	var avec_icone := actif or not icone.is_empty()
 	var larg := largeur(texte, avec_icone)
+	# L'icône compacte garde 12 px réels : la pastille s'élargit d'autant, le mot reste entier.
+	if compact and avec_icone and not texte.is_empty(): larg += maxf(0.0, float(_icone_px(texte, larg, h)) / C.density - 18.0)
 	var encre: Color = Charte.PANNEAU if actif else couleur
 	var neutre: bool = couleur == Charte.IVOIRE or couleur == Charte.IVOIRE_2
 	var fond: Color = Charte.IVOIRE if actif else (Charte.PANNEAU_3 if neutre else Charte.PANNEAU_3.lerp(couleur, .16))
