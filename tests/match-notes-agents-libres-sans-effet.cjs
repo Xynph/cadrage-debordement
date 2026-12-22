@@ -91,7 +91,7 @@ try {
     const effetApresNouveauBilan = CDMatchNotes.effets.salaire(id);
 
     return { autre: autre.id, jokerSansArchive, joker, basculeSansArchive, saisonSansArchive, apresBascule, apresSaisonSansJouer,
-      interet, valeur, moyenneConsultable, forme, fiche, club: origine.name, effetApresSignature, effetApresNouveauBilan };
+      interet, valeur, moyenneConsultable, forme, fiche, club: origine.name, clubId: origine.id, effetApresSignature, effetApresNouveauBilan };
   })())`));
 
   assert.equal(scenario.jokerSansArchive, scenario.autre, 'le candidat légèrement meilleur est engagé sans archive');
@@ -105,7 +105,7 @@ try {
   assert.equal(scenario.moyenneConsultable, 7.3);
   assert.deepEqual(scenario.forme, [7.3], 'la forme reste consultable au Recrutement');
   assert.deepEqual(scenario.fiche, {
-    saison: 1, club: scenario.club, matchs: 16, moyenne: 7.3, essais: 3, hommeDuMatch: 2, plaquages: 32, metres: 90,
+    saison: 1, clubId: scenario.clubId, club: scenario.club, matchs: 16, moyenne: 7.3, essais: 3, hommeDuMatch: 2, plaquages: 32, metres: 90,
   }, 'la fiche de la piste peut lire le bilan conservé');
   assert.equal(scenario.effetApresSignature, 1, 'l’ancienne archive reste consultable après la signature sans modifier le salaire');
   assert.equal(scenario.effetApresNouveauBilan, 1.024, 'un nouveau bilan joué sous contrat redevient la référence habituelle');

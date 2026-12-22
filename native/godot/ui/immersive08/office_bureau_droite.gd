@@ -156,13 +156,14 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 	var next := P.next_fixture(app.model)
 	var y := tete_h()
 	var cols := _colonnes(w, [["DATE", 66.0, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", 46.0, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", 96.0, HORIZONTAL_ALIGNMENT_CENTER]])
-	# Noms entiers : si le plus long ne tient pas, les autres colonnes se resserrent à leur contenu (jamais un nom coupé).
+	# Noms entiers : si le plus long ne tient pas, les autres colonnes se resserrent à leur contenu (jamais un nom coupé). Les chiffres
+	# tabulaires (#1958) sont plus larges : marges réduites pour que « Bordeaux Estuaire Rugby » tienne encore à 1280 × 720.
 	var plus_long := 0.0
 	for f: Dictionary in liste: plus_long = maxf(plus_long, lw(G.club_name(Office.fixture_opponent(app.model, f)), 17, 700))
 	if cols[1].w < plus_long:
-		var w_date := maxf(lw("DATE", 13, 600), lw("00/00", 16, 700)) + 4.0
-		var w_lieu := maxf(lw("LIEU", 13, 600), lw("N", 16, 700)) + 4.0
-		var w_res := maxf(lw("RÉSULTAT", 13, 600), lw("00:00", 17, 800)) + 4.0
+		var w_date := maxf(lw("DATE", 13, 600), lw("00/00", 16, 700)) + 2.0
+		var w_lieu := maxf(lw("LIEU", 13, 600), lw("N", 16, 700)) + 1.0
+		var w_res := maxf(lw("RÉSULTAT", 13, 600), lw("00:00", 17, 800)) + 1.0
 		cols = _colonnes(w, [["DATE", w_date, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", w_lieu, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", w_res, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()

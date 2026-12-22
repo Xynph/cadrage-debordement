@@ -92,4 +92,45 @@ function controler(jeu, etiquette = '') {
   return { masse, annuelle: budget?.masseSalariale ?? null, ecart: budget ? budget.masseSalariale - masse * 52 : null };
 }
 
-module.exports = { lire, run, semaine, poser, empreinte, controler };
+// Marques plus récentes que les bases figées des rejeux de juillet (journal-juillet-main-*, journal-fins-main-*, écrites au matin
+// du 16/12/2026, avant finsJuillet) : ces tests comparent la bascule d'une carrière rejouée à celle que main a calculée ce jour-là.
+// Chaque marque arrivée depuis est déclarée ici avec la date de son arrivée dans le moteur ; « coupee » : elle change la bascule,
+// donc son drapeau d'ancienne règle (journal-marques.cjs) est posé pendant la bascule de ces tests. Le sujet du test (mouvements du
+// 1er juillet, finsJuillet) reste celui de la version courante. tests/journal-marques.cjs vérifie que toute marque du registre est
+// soit d'avant la base (liste figée), soit ici, jamais les deux : une marque nouvelle oubliée, ou une ancienne règle coupée par
+// erreur, y échoue. Une marque nouvelle qui fait échouer ces rejeux à la bascule passe à « coupee: true ».
+const MARQUES_APRES_BASE = [
+  { marque: 'finsJuillet', date: '2026-12-16', sujet: true },
+  { marque: 'dotationCloture', date: '2026-12-16' },
+  { marque: 'courrierRepos', date: '2026-12-16' },
+  { marque: 'rapportsAvantSaison', date: '2026-12-16' },
+  { marque: 'presseRoles', date: '2026-12-16' },
+  { marque: 'pointCrise', date: '2026-12-17' },
+  { marque: 'rechercheFM', date: '2026-12-18' },
+  { marque: 'souvenirAnnee', date: '2026-12-20' },
+  { marque: 'veilleDerby', date: '2026-12-20' },
+  { marque: 'capsJoueur', date: '2026-12-20' },
+  { marque: 'defaiteRecit', date: '2026-12-20' },
+  { marque: 'parcoursJoueur', date: '2026-12-20' },
+  { marque: 'vedettesEcart', date: '2026-12-20' },
+  { marque: 'resteNote', date: '2026-12-20' },
+  { marque: 'blessuresLongues', date: '2026-12-21' },
+  { marque: 'plafondRecit', date: '2026-12-21' },
+  { marque: 'plaintesSuivantes', date: '2026-12-21' },
+  { marque: 'prolongeTitulaires', date: '2026-12-21', coupee: true }, // piste C : les clubs gérés prolongent leurs titulaires
+  { marque: 'primeLibreValeur', date: '2026-12-21' }, // piste A : prime d'un libre ou d'un pré-contrat qui suit la valeur
+  { marque: 'surcoutTitulaire', date: '2026-12-21' }, // piste B : un futur titulaire libre ou en fin de contrat demande plus
+  { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true }, // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
+];
+const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
+const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {
+  const r = registre.find(x => x.marque === m.marque);
+  if (!r) throw Error('Marque absente du registre : ' + m.marque);
+  return r.ancien;
+});
+const basculeReglesDeLaBase = (jeu, action) => {
+  jeu.bridge.vm.run(REGLES_APRES_BASE.map(n => 'globalThis.' + n + ' = true;').join(''));
+  try { return action(); } finally { jeu.bridge.vm.run(REGLES_APRES_BASE.map(n => 'delete globalThis.' + n + ';').join('')); }
+};
+
+module.exports = { lire, run, semaine, poser, empreinte, controler, basculeReglesDeLaBase, REGLES_APRES_BASE, MARQUES_APRES_BASE };

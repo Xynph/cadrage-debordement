@@ -77,6 +77,10 @@ try {
   assert.ok(slot >= 0, 'un changement autorisé');
   const { outId: sortant, inIds } = m.live.substitutions[slot], entrant = inIds[0];
   assert.equal(m.live.lineup[slot].dispo, 'dispo', 'le titulaire sain est disponible');
+  // Changement du manager seul : les vagues de finisseurs prévues par le staff (finisseurs.cjs) sont annulées, et celles
+  // déjà en file d'attente retirées, pour ce contrôle ; sinon une vague due dans la même minute retire aussi un changement
+  // (vu avec les blessures longues, #1949, qui changent le banc : remplaçant blessé à la séance du jour de match).
+  J(`const l=S.live,f=l.finisseurs;if(f)for(const plan of ['base','mene','devant'])(f.plans[plan]||[]).forEach((w,i)=>{if(!f.annulees.includes(plan+':'+i))f.annulees.push(plan+':'+i);});if(l.pilotage?.file)l.pilotage.file=l.pilotage.file.filter(e=>e.auteur!=='staff');return 1`);
   m = jeu.call('substitute', { slot, outId: sortant, inId: entrant });
   for (let i = 0; i < 60 && m.live.lineup[slot].id !== entrant && !m.live.finished; i++) m = jeu.call('tick');
   assert.equal(m.live.lineup[slot].id, entrant, 'l’entrant est sur le terrain');

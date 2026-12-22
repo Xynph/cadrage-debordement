@@ -15,7 +15,9 @@ test('Monde : le salaire du joker entre dans la masse et le contrat au plafond i
       const equipe = club();
       const division = budgetLigue(equipe.id);
       for (const p of equipe.players) p.salary = budgetPlancherHebdo();
-      (S.startingSalaries.calage ??= {})[division] = 10;
+      // Calage 8 (10 avant la piste B, 21/12/2026) : le joker libre noté 99 serait notre meilleur joueur et demande +25 %
+      // (surcoutTitulaire) ; la demande reste au-dessus du plafond individuel et sous la marge de la masse, comme avant.
+      (S.startingSalaries.calage ??= {})[division] = 8;
 
       const candidats = [...new Map([...S.economy.freeAgents, ...S.market].map(p => [p.id, p])).values()]
         .filter(p => p.pos === POS[0]);

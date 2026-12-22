@@ -218,7 +218,7 @@ static func _position_footer(row: Control) -> void:
 	# Panneau de conversation ouvert (scène obligatoire) : ces touches ne font plus rien, le pied de page reste caché.
 	# Ligne déjà sortie de l'arbre (coque en cours de reconstruction après une réponse du moteur) : pas d'arbre à fouiller.
 	shortcuts.visible=(compact or side_by_side) and row.is_inside_tree() and row.get_tree().root.find_child("ConversationEcran",true,false)==null
-	var shortcut_font := C.MEDIUM if compact else C.BODY
+	var shortcut_font: Font = C.MEDIUM if compact else C.BODY
 	var shortcut_px := pixels if compact else maxi(12,C.px(17))
 	var shortcut_height := shortcut_font.get_height(shortcut_px)
 	shortcuts.add_theme_font_override("font",shortcut_font)

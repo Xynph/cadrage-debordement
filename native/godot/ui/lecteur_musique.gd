@@ -114,6 +114,22 @@ const HAUTEUR_REF := 150.0
 static func disponible(app: Control) -> bool:
 	return is_instance_valid(app.get("soundscape")) and bool(app.get("soundscape_ready")) and app.soundscape.has_method("music")
 
+const CORPS_TITRE_MIN := 12   ## les écrans exigent des textes d'au moins 12 px à 1280 (godot-calendrier-mutations)
+
+## Le titre tient toujours en entier : la police descend (jamais sous CORPS_TITRE_MIN) jusqu'à ce que le titre le plus long de la
+## liste tienne dans la largeur disponible, puis remonte à son corps d'origine quand la place revient. Aucun point de suspension.
+static func ajuster_titre(titre: Label) -> void:
+	if titre.size.x < 4.0: return
+	var base: int = int(titre.get_meta("corps_base", titre.get_theme_font_size("font_size")))
+	titre.set_meta("corps_base", base)
+	var police: Font = titre.get_theme_font("font")
+	# Plancher en pixels RÉELS : la coque réduit parfois le gabarit de quelques pour cent (0,977 à 1280 × 720), son plancher
+	# (shell_outils._coque_floor) monte alors à 13 pour que le texte rendu reste à 12 px au moins.
+	var plancher := maxi(CORPS_TITRE_MIN, int(load("res://ui/immersive08/shell_outils.gd")._coque_floor))
+	var corps := maxi(base, plancher)
+	while corps > plancher and police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > titre.size.x - 1.0: corps -= 1
+	if corps != titre.get_theme_font_size("font_size"): titre.add_theme_font_size_override("font_size", corps)
+
 ## Le bloc vivant : suit la piste, la pause et le volume ; se détache des signaux en quittant l'arbre (le rail est reconstruit à chaque rendu).
 class Bloc extends PanelContainer:
 	var deck: Node
@@ -121,9 +137,11 @@ class Bloc extends PanelContainer:
 	var titre: Label
 	var lecture: Button
 	var curseur: HSlider
+	var ajuster: Callable   ## ajuster_titre du script (une classe interne ne voit pas les fonctions de son script)
 	func rafraichir() -> void:
 		var piste: Dictionary = deck.current()
 		titre.text = str(piste.title) if not str(piste.title).is_empty() else "—"
+		if ajuster.is_valid(): ajuster.call(titre)
 		var icone := lecture.get_node("Icone") as Icone
 		icone.forme = "lecture" if deck.is_paused() else "pause"
 		icone.queue_redraw()
@@ -147,20 +165,26 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = C.PANNEAU
 	fond.set_corner_radius_all(int(12 * s))
-	fond.content_margin_left = 12 * s
-	fond.content_margin_right = 12 * s
+	fond.content_margin_left = 10 * s
+	fond.content_margin_right = 10 * s
 	fond.content_margin_top = 8 * s
 	fond.content_margin_bottom = 6 * s
 	panneau.add_theme_stylebox_override("panel", C.ombrer(fond, 12.0))
 	var cote := 30.0 * s
 	var note := Icone.new("note", C.IVOIRE_2)
-	note.custom_minimum_size = Vector2(18 * s, 18 * s)
+	note.name = "LecteurNote"
+	note.custom_minimum_size = Vector2(16 * s, 16 * s)
+	# Compact (échelle au plancher, fenêtres sous 1920 × 1080) : la largeur est comptée pour le titre, qui reste entier à 12 px réels
+	# au moins ; la note ne revient qu'avec la place (le bas du bloc ne laisse que ~137 px au titre à 1280 × 720).
+	note.visible = echelle >= 0.99
 	var titre := _titre(int(15 * s))
 	var precedent := _bouton("LecteurPrecedent", "precedent", cote, C.IVOIRE_2)
 	var lecture := _bouton("LecteurLecture", "pause", cote + 4 * s, C.ARDOISE, C.CREME)
 	var suivant := _bouton("LecteurSuivant", "suivant", cote, C.IVOIRE_2)
 	var curseur := _curseur(70 * s, int(4 * s))
 	panneau.titre = titre
+	panneau.ajuster = ajuster_titre
+	titre.resized.connect(ajuster_titre.bind(titre))
 	panneau.lecture = lecture
 	panneau.curseur = curseur
 	var deck: Node = panneau.deck
@@ -178,7 +202,7 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	colonne.add_theme_constant_override("separation", int(3 * s))
 	panneau.add_child(colonne)
 	var haut := HBoxContainer.new()
-	haut.add_theme_constant_override("separation", int(8 * s))
+	haut.add_theme_constant_override("separation", int(6 * s))
 	haut.add_child(note)
 	haut.add_child(titre)
 	colonne.add_child(haut)

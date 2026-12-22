@@ -30,7 +30,7 @@ static func obligatoire(model: Dictionary) -> bool:
 
 static func ouvert(app_: Node) -> Control:
 	var noeud := app_.get_node_or_null(NOM) as Control
-	return noeud if noeud != null and not noeud.is_queued_for_deletion() else null
+	return noeud if noeud != null and not noeud.is_queued_for_deletion() and not noeud.has_meta(&"dilemme_en_sortie") else null
 
 ## Ouvre la fenêtre du dilemme en cours (rien à montrer : aucune fenêtre).
 static func ouvrir(app_: Control) -> bool:
@@ -52,6 +52,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_rendre()
+	preload("res://ui/fenetre_douce.gd").entrer(self)  # fondu d'entrée (140 ms, mouvement réduit : aucun)
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(app): return
@@ -66,8 +67,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if vp != null: vp.set_input_as_handled()
 
 func fermer() -> void:
-	if is_instance_valid(app): app.remove_child(self)
-	queue_free()
+	# Fondu de sortie (70 ms) puis libération ; Échap ou un clic pendant le fondu le coupe net.
+	set_meta(&"dilemme_en_sortie", true)
+	preload("res://ui/fenetre_douce.gd").sortir(self, func():
+		if is_instance_valid(app) and get_parent() == app: app.remove_child(self)
+		queue_free())
 
 # ---- Dessin -------------------------------------------------------------------------------------------------------
 

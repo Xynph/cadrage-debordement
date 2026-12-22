@@ -33,6 +33,7 @@ function bootstrap(){
  ${domains.imprevus.prelude}
  ${domains.dilemmes.prelude}
  ${domains.affairesTransferts.prelude}
+ ${domains.fragilite.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -188,6 +189,8 @@ domains.familiarite=require('./familiarite-poste.cjs');
 domains.staffServices=require('./staff-services.cjs');
 // Relevé mensuel des qualités (12 mois glissants, courbe de l'onglet Développement) : native/engine/releve-qualites.cjs.
 domains.releveQualites=require('./releve-qualites.cjs');
+// Caps des joueurs de notre club (palier de lettre franchi, relevé hebdomadaire) : native/engine/caps-joueurs.cjs.
+domains.capsJoueurs=require('./caps-joueurs.cjs');
 // Entraînement ciblé : chaque séance et l'entraînement au poste / au rôle font progresser leurs qualités (native/engine/entrainement-cible.cjs).
 domains.entrainementCible=require('./entrainement-cible.cjs');
 // Rôle promis au contrat (titulaire, rotation, espoir, appoint), enregistré à la signature (native/engine/role-contrat.cjs).
@@ -237,6 +240,8 @@ domains.discipline=require('./suspensions.cjs');
 domains.arbitreFiche=require('./arbitre-fiche.cjs');
 // Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
 domains.santeLisible=require('./sante-lisible.cjs');
+// Traits singuliers (manies, goûts, rituels, liens) : récit seulement, lecture pure dérivée de l'identifiant (native/engine/traits-singuliers.cjs).
+domains.traitsSinguliers=require('./traits-singuliers.cjs');
 // Semaine de doublon : absents et relais, arrêt, bilan de retour, crédit JIFF des 33 ; inactif sans la marque de journal
 // `semaineDoublon` (native/engine/semaine-doublon.cjs).
 domains.semaineDoublon=require('./semaine-doublon.cjs');

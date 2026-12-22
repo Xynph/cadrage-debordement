@@ -1656,7 +1656,11 @@ const recrueRegleMain=()=>globalThis.nativeReglesRecrueJournal===0;
 // nos 15 meilleurs) ne vient pas, quel que soit le salaire. Sa force : le plus haut de son niveau et du niveau de ses
 // qualités (certains joueurs libres déjà en carrière ont des qualités bien au-dessus de leur niveau). Un ambitieux accepte un
 // écart plus petit, un moins ambitieux ou un joueur de 33 ans et plus un écart plus grand. Ligne de journal sans marque
-// « vedettes » : moteur d'avant, personne ne refuse.
+// « vedettes » : moteur d'avant, personne ne refuse. Écart réglé à 5 points le 20/12/2026 (audit d'équilibre, choix de Léo :
+// des joueurs notés 80 signaient au club 29 pour quelques milliers d'euros), donnée de affaires-transferts.json (vedette.ecart) ;
+// une ligne de journal sans marque « vedettesEcart » se rejoue avec l'écart d'avant (VEDETTE_ECART).
+// Entre l'écart réglé et l'écart d'avant, le joueur ne refuse que si un autre club, plus ambitieux, l'accueillerait : au-delà
+// de l'écart d'avant il refuse toujours, comme avant.
 const VEDETTE_ECART=10,VEDETTE_MOTIF='Il vise un club plus ambitieux.',VEDETTE_MARGE_QUALITES=22;
 function vedetteRefus(p){
  if(globalThis.nativeAncienVedettes||!Number.isFinite(p?.rating))return '';
@@ -1664,11 +1668,18 @@ function vedetteRefus(p){
  const moyenne=recrueMemoValeur('vedette:moyenne',()=>{const notes=(S?.clubs?.[S.club]?.players||[]).map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);return notes.length<15?null:notes.reduce((n,v)=>n+v,0)/notes.length;});
  if(moyenne===null)return '';
  let ambition=50;try{ambition=nativePotentialEvolution.traits(p).ambition;}catch(e){ambition=50;}
- const seuil=moyenne+VEDETTE_ECART+(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0);
+ const reglage=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.vedette?.ecart:null;
+ const ecart=globalThis.nativeAncienEcartVedettes||!Number.isFinite(reglage)?VEDETTE_ECART:Math.min(reglage,VEDETTE_ECART);
+ const ajuste=(ambition>=70?-2:ambition<=35?3:0)+(p.age>=33?6:0),seuil=moyenne+ecart+ajuste,seuilAncien=moyenne+VEDETTE_ECART+ajuste;
  let force=p.rating;
  // Niveau des qualités : seulement quand il peut changer la réponse (des milliers de joueurs dans la liste entre clubs).
  if(force<=seuil&&force+VEDETTE_MARGE_QUALITES>seuil&&typeof CDNiveauCalcule!=='undefined'){try{const n=recrueNiveauJoueur(p)?.niveau;if(Number.isFinite(n))force=Math.max(force,n);}catch(e){force=p.rating;}}
- return force>seuil?VEDETTE_MOTIF:'';
+ if(force<=seuil)return '';
+ if(force>seuilAncien)return VEDETTE_MOTIF;
+ // Entre l'écart réglé et l'écart d'avant : il refuse seulement s'il vise un club plus ambitieux, c'est-à-dire s'il existe un
+ // autre club dont les 15 meilleurs l'accueilleraient avec le même écart (le meilleur club du monde garde ses recrues).
+ const meilleure=recrueMemoValeur('vedette:meilleure',()=>{let m=-Infinity;for(const c of S?.clubs||[]){if(!c||c.id===S.club||!Array.isArray(c.players))continue;const notes=c.players.map(q=>q.rating).filter(Number.isFinite).sort((a,b)=>b-a).slice(0,15);if(notes.length===15)m=Math.max(m,notes.reduce((n,v)=>n+v,0)/15);}return m;});
+ return meilleure>moyenne&&force<=meilleure+ecart+ajuste?VEDETTE_MOTIF:'';
 }
 
 const recruePlancher=()=>{const v=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.recrue?.plancherActuel:null;return Number.isFinite(v)?v:1.05;};
@@ -1710,10 +1721,15 @@ globalThis.recrueNiveauJoueur=p=>{
 salaryDemandBreakdown=function(p,kind='renew',s=S){
  if(recrueMemo&&kind==='recruit'&&s===S&&p&&typeof p==='object'){
   const m=recrueMemo[recruePlancherActif?1:0],v=m.get(p);if(v)return v;
-  const r=salaryDemandBreakdownRecrue(p,kind,s);m.set(p,r);return r;
+  const r=demandeSurcout(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s);m.set(p,r);return r;
  }
- return salaryDemandBreakdownRecrue(p,kind,s);
+ return demandeSurcout(salaryDemandBreakdownRecrue(p,kind,s),p,kind,s);
 };
+// Surcoût d'un futur titulaire (surcoutTitulaire, piste B) sur la demande finale, arrondi à la dizaine comme elle.
+function demandeSurcout(r,p,kind,s){
+ const k=kind==='renew'?1:surcoutTitulaire(p,s);
+ return k===1||!Number.isFinite(r?.asked)?r:{...r,asked:Math.max(r.asked+10,Math.round(r.asked*k/10)*10)};
+}
 // La liste « Entre clubs » interroge des milliers de joueurs à chaque rafraîchissement : dans une passe, les forces et
 // notre effectif sont lus une fois, et le salaire juste de chaque joueur calculé une fois (avec et sans plancher).
 function recrueJuste(p){
@@ -1786,6 +1802,32 @@ aiRosterFitWage=function(c,p,urgent=false){
  return ok;
 };
 const budgetValeur=p=>{if(budgetActif()&&p&&typeof p.id==='string'&&Number.isFinite(p.rating)){p.salary=nativeStartingSalaries.marche(p);p.price=Math.max(0,Math.round(p.salary*2/1000)*1000);}return p;};
+// Prime de signature d'un joueur libre (piste A, 21/12/2026, marque primeLibreValeur) : au moins une part de sa valeur sous
+// contrat (affaires-transferts.json, libre : 15 % dès la note 75, progressive depuis 65), au lieu de deux semaines de salaire
+// seulement (un titulaire noté 78 signait pour 6 000 à 13 000 € alors qu'il vaut environ 360 000 € sous contrat). Le club joué
+// seul la paie (kind « recruit » : joueurs libres) ; ligne de journal sans la marque : règle d'avant. Appliqué au cœur de
+// contractFee (dist/economy.js), sous les suppléments de clauses (clauses-contrat.cjs) et d'indemnité de formation.
+// Même plancher pour la prime d'un pré-contrat (calendrier-mutations.cjs) : la valeur d'un contrat qui s'achève (transferValue × 0,65).
+// Salaire demandé par un joueur qui serait titulaire chez nous (piste B, 21/12/2026, marque surcoutTitulaire) : un libre ou un
+// joueur en fin de contrat (pré-contrat) classé parmi nos rangPlus meilleurs (roleNote) demande +15 % (rang 15) à +25 % (rang 1)
+// au-dessus de son salaire de marché (affaires-transferts.json, libre.surcoutTitulaire). Appliqué au cœur de la demande
+// (salaryDemandBreakdown ci-dessous : demande d'ouverture et minimum de l'agent), sous le rôle promis, les notes et le ton de
+// l'agent (enveloppes d'askingWage) ; jamais aux clubs gérés, qui ne passent pas par cette demande.
+function surcoutTitulaire(p,s){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.surcoutTitulaire:null;
+ if(!r||globalThis.nativeAncienSurcoutTitulaire===true||!p?.id||typeof roleNote!=='function')return 1;
+ const club=s?.clubs?.[s.club];
+ if(!club?.players||(p.contractEnd!=null&&p.contractEnd!==s.season)||club.players.some(q=>q.id===p.id))return 1;
+ const note=roleNote(p),rang=1+club.players.filter(q=>roleNote(q)>note).length;
+ if(rang>r.rangPlus)return 1;
+ return 1+r.debut+(r.plein-r.debut)*(r.rangPlus-rang)/Math.max(1,r.rangPlus-1);
+}
+function primeValeurPlancher(p){
+ const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre:null;
+ if(!r||globalThis.nativeAncienPrimeLibreValeur===true||!p?.dev||!Number.isFinite(p.rating))return 0;
+ const part=r.partValeur*Math.max(0,Math.min(1,(p.rating-r.noteDebut)/Math.max(1,r.notePleine-r.noteDebut)));
+ return part>0?Math.round(part*transferValue(p)/1000)*1000:0;
+}
 aiRosterSmallClubPlayer=function(slot,index){return budgetValeur(aiRosterSmallClubPlayerV1(slot,index));};
 aiRosterPoolEntry=function(p,origin,clubId=null){if(budgetActif()&&origin!=='released')budgetValeur(p);return aiRosterPoolEntryV1(p,origin,clubId);};
 // Un joueur libéré d'un club à échelle réduite (Division fédérale française, Japon…) arrive sur le marché libre avec son salaire de club,

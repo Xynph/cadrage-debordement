@@ -106,12 +106,27 @@ func etendue(fenetre: Control, cle: String) -> void:
 		var taille := float(l.get_theme_font_size("font_size")) * echelle
 		check(taille >= 11.0, "%s : « %s » lisible (%.1f px)" % [cle, l.text, taille])
 	var corps := vivant(fenetre.card, "EffectifJuilletCorps")
+	# Les portraits arrivent par tranches (portrait_loader) : sur une machine lente certains arrivent après le contrôle. On les
+	# fait tous arriver avant de compter les bulles, pour que le contrôle ne dépende plus de la vitesse du poste.
+	preload("res://ui/portrait_loader.gd").flush()
 	if corps != null:
 		for c: Control in corps.find_children("*", "Control", true, false):
 			check(c.tooltip_text.is_empty(), "%s : aucune bulle (%s)" % [cle, c.name])
 	check(corps != null and cadre.encloses(corps.get_global_rect()), "%s : corps entier dans la fenêtre" % cle)
 	var pied := vivant(fenetre.card, "ContinueProgressFooter")
 	if corps != null and pied != null: check(corps.get_global_rect().end.y <= pied.get_global_rect().position.y + 1.0, "%s : le corps ne passe pas sous le pied (%.0f > %.0f)" % [cle, corps.get_global_rect().end.y, pied.get_global_rect().position.y])
+
+## Un portrait qui arrive après coup (chargement progressif, poste lent) ne ramène pas de bulle : joueur jamais vu, donc pas en cache.
+func controler_portrait_tardif() -> void:
+	var visage: Control = load("res://ui/effectif_juillet_corps.gd")._visage({"id": "zz-portrait-tardif", "name": "Zed Tardif", "portraitIndex": 3}, "Zed Tardif", Color.TRANSPARENT, false)
+	root.add_child(visage)
+	await settle(2)
+	preload("res://ui/portrait_loader.gd").flush()
+	var bulles := 0
+	for c: Control in visage.find_children("*", "Control", true, false):
+		if not c.tooltip_text.is_empty(): bulles += 1
+	check(bulles == 0, "Portrait arrivé après coup : aucune bulle (%d)" % bulles)
+	visage.queue_free()
 
 ## Beaucoup de départs : ce que le joueur lit (visages de mouvement dans les bandes, mouvements nommés dans « Aussi », « +n autres »)
 ## s'additionne exactement aux mouvements réels (départs + arrivants), chacun compté une seule fois.
@@ -284,6 +299,7 @@ func run() -> void:
 	await settle(8)
 	check(not fenetre.visible and fenetre.alerte_vue_palier == -1, "Fenêtre fermée pendant l'avance : rien à confirmer (%d)" % fenetre.alerte_vue_palier)
 	check(not load("res://main_moteur.gd").continue_payload(app, jour).stops.has("alerteVue"), "Fenêtre fermée : aucune confirmation envoyée, l'alerte reste due")
+	await controler_portrait_tardif()
 	controler_nombres()
 	controler_polyvalents()
 	controler_directeur()

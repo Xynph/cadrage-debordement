@@ -167,7 +167,9 @@ func staff_tab() -> void:
 		for etat in ["panel"]:
 			if not (control as Control).has_theme_stylebox_override(etat): continue
 			var boite := (control as Control).get_theme_stylebox(etat) as StyleBoxFlat
-			if boite != null and boite.border_width_left > 0 and boite.border_width_top > 0 and boite.border_width_right > 0 and boite.border_width_bottom > 0 and boite.border_color.a > .05:
+			# Liseré des panneaux (choix de Léo, 20/12/2026) : le fin filet translucide de la charte n'est pas une bordure.
+			var filet_charte := boite != null and boite.border_width_left == 1 and boite.border_color.is_equal_approx(Color(Charte.FILET, Charte.FILET_PANNEAU))
+			if boite != null and not filet_charte and boite.border_width_left > 0 and boite.border_width_top > 0 and boite.border_width_right > 0 and boite.border_width_bottom > 0 and boite.border_color.a > .05:
 				cadres += 1
 				printerr("CADRE sur ", control.get_path())
 	check(numeros == 0, "Staff : plus de numéros de chapitre (%d)" % numeros)

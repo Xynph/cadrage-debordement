@@ -160,7 +160,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	elif Precedemment.visible(app):
 		var fige := Precedemment.figer(app, msg.a_faire.size())
 		if not fige.is_empty():
-			var prec_h := Precedemment.precedemment_h()
+			var prec_h := Precedemment.precedemment_h(fige)
 			Precedemment.precedemment(page, app, Rect2(0, y, largeur, prec_h), fige)
 			y += prec_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))

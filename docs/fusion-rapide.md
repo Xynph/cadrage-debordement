@@ -1,6 +1,9 @@
-# Mode rapide des PR et batterie horaire sur main (19/11/2026)
+# Mode rapide des PR et batterie complète de nuit sur main (19/11/2026, chaque nuit depuis le 21/12/2026)
 
 Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fusion).
+
+**Chaque nuit (décision de Léo, 21/12/2026)** : la batterie complète ne tourne plus chaque heure mais une fois par nuit
+(`tests.yml`, schedule `41 23 * * *` = 00:41 à Paris en hiver, 01:41 en été).
 
 1. PR en brouillon (CI légère), passation dans la description.
 2. Prête : passer la PR en prête et activer la fusion automatique en squash. La CI de la PR
@@ -8,24 +11,33 @@ Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fus
    diff touche Godot) et toutes les suites modifiées par la PR (`ci/shard-tests.cjs`,
    `CD_RAPIDE`), plus la liste minimale de `ci/godot-garde.txt` (11 suites, accord de Léo 01/12/2026). ~10 min au lieu de 35-40. Étiquette `batterie-complete` : **à ne plus poser**
    (décision de Léo du 28/11/2026) : sur le correctif de main du 28/11, elle a coûté 50 min et quatre
-   relances pour des rouges de lenteur sans lien avec la PR ; la batterie horaire de main suffit.
+   relances pour des rouges de lenteur sans lien avec la PR ; la batterie de nuit de main suffit.
    Rouge seulement par délai dépassé : relance unique automatique (`relance-delai.yml`,
    `ci/relance-delai.sh`) ; une assertion rouge n'est jamais relancée.
-3. Chaque heure (`tests.yml`, schedule `41 * * * *`), la batterie complète (10 runners JS +
-   7 Godot) vérifie `main` ; sautée si ce commit a déjà une batterie horaire verte.
+3. Chaque nuit (`tests.yml`, schedule `41 23 * * *` ; chaque heure jusqu'au 21/12/2026), la batterie complète (10 runners JS +
+   7 Godot) vérifie `main` ; sautée si ce commit a déjà une batterie de nuit verte.
    Doublon évité (20/12/2026) : chaque fusion lance déjà un run `push` (19 lots JS) sur le même commit. Si ce run
    est vert, en cours ou en file, le créneau saute ses 19 lots JS et ne refait que les jobs Godot complets (que le
    push n'a pas : seulement la garde « Godot i/3 ») ; le job « Contrôle du run push » en attend le verdict (rouge si le
    push est rouge, donc « MAIN ROUGE » comme avant). Un `workflow_dispatch` vert sur le commit saute tout le créneau.
    Commit jamais testé en entier : tout tourne. Script : `ci/batterie-deja-couverte.sh`. Mesure : 22 créneaux en 7 jours
    (13-20/12), tous sur un commit déjà couvert par un push ; 17 avaient refait les 19 lots JS (~1 h 15 chacun).
+   **Push de main en mode rapide** (décision de Léo, 20/12/2026) : le run `push` d'une fusion ne passe plus que les suites
+   courtes et modifiées (~10-15 min au lieu de 70-87). Il ne couvre donc plus la batterie JS : le créneau de nuit refait
+   toujours les 23 lots JS et les 16 jobs Godot (seul un `workflow_dispatch` en cours ou vert l'en dispense), et
+   « MAIN ROUGE » et le retour arrière partent toujours de lui (`main-rouge.yml`, inchangé).
+   **Push déjà testé** (décision de Léo, 21/12/2026) : le run `push` saute ses lots JS quand le dernier run vert
+   (couverture `full`) de la PR fusionnée a testé exactement le même arbre : base du run == parent du commit poussé, tête
+   du run == tête finale de la PR, `git merge-tree` == arbre poussé (`ci/push-deja-teste.cjs`, annotation « Arbre testé »
+   posée par la classification des PR). « Validation CI » reprend ce run et l'affiche. Toute erreur ou tout écart : run
+   push normal. Rien ne change pour le créneau de nuit, `workflow_dispatch`, les PR ni `godot-garde.yml`.
 4. Rouge : `main-rouge.yml` relance une fois les seuls jobs en échec ; toujours rouge, il poste
    « MAIN ROUGE » sur #591 (cause : délai dépassé ou assertion, PR fusionnées depuis la dernière
-   batterie horaire verte) et, si une seule PR est en cause et que main n'a pas bougé, ouvre sa
+   batterie de nuit verte) et, si une seule PR est en cause et que main n'a pas bougé, ouvre sa
    PR de retour arrière avec fusion automatique. Plusieurs PR : pas de retour arrière
    automatique ; corriger main avant toute autre fusion.
 
-Risque accepté : un bug attrapé seulement par une suite longue peut rester jusqu'à une heure sur
-main. Poids des suites recalculés le 28/11 sur 8 batteries des 27-28/11 (`ci/suite-weights.cjs`, à refaire
+Risque accepté : un bug attrapé seulement par une suite longue peut rester jusqu'à une journée sur
+main (une heure avant le 21/12/2026). Poids des suites recalculés le 28/11 sur 8 batteries des 27-28/11 (`ci/suite-weights.cjs`, à refaire
 quand l'équilibre des shards se dégrade) : avant, des suites de 10 min sans poids (ex. l'audit de flux
 financier de l'intersaison) comptaient 1 s et entraient dans le mode rapide (PR à 15-25 min au lieu de 10).

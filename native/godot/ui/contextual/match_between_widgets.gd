@@ -7,7 +7,7 @@ extends "res://ui/contextual/match_between_constantes.gd"
 ## leur minute (« E · 12′ 7-0 »), la mi-temps et la minute en cours sont marquées.
 class Domination extends Control:
 	const Charte = preload("res://ui/charte.gd")
-	const POLICE = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
+	const POLICE = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
 	## Un repère cliqué (essai, pénalité, carton) : l'indice du fait dans le journal du match.
 	signal repere_choisi(i: int)
 	var minutes: Array = []
@@ -449,7 +449,7 @@ class Pastille extends Control:
 ## du côté qui pousse (immobiles si les animations sont réduites).
 class Momentum extends Control:
 	const Charte = preload("res://ui/charte.gd")
-	const POLICE = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+	const POLICE = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 	var part := 0.5
 	var cible := 0.5
 	var teintes: Array = [Charte.V, Charte.D]

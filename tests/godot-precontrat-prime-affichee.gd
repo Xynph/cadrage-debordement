@@ -55,5 +55,12 @@ func run() -> void:
 	check(Marche.texte_indemnite(ligne_ferme) == "—", "liste : pré-contrat fermé « — » (lu : %s)" % Marche.texte_indemnite(ligne_ferme))
 	check(Marche.texte_indemnite({"fee": 10000}) == valeur, "liste : un achat garde l'indemnité (lu : %s)" % Marche.texte_indemnite({"fee": 10000}))
 	check(Marche.texte_indemnite({"fee": 10000, "clause": 25000, "clauseRequise": true}) == G.euros(25000), "liste : un achat à clause garde la clause")
+	# Crans de salaire de la fiche (piste A, 21/12/2026) : la prime ne descend jamais sous premiumMin, le plancher lié à la valeur
+	# du joueur envoyé par le devis ; sans plancher, salaire × premiumWeeks arrondi au premiumStep comme avant.
+	var devis := {"premiumWeeks": 2, "premiumStep": 1000}
+	check(Marche.prime(devis, 1200) == 3000, "crans : sans plancher, 1 200 × 2 arrondi à 3 000 (lu : %d)" % Marche.prime(devis, 1200))
+	devis["premiumMin"] = 26000
+	check(Marche.prime(devis, 1200) == 26000, "crans : plancher de valeur 26 000 (lu : %d)" % Marche.prime(devis, 1200))
+	check(Marche.prime(devis, 20000) == 40000, "crans : au-dessus du plancher, 20 000 × 2 (lu : %d)" % Marche.prime(devis, 20000))
 	print("precontrat-prime-affichee.gd : %d échec(s)" % failures.size())
 	quit(1 if failures.size() > 0 else 0)

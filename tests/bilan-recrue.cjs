@@ -24,7 +24,9 @@ function signerLibre(jeu, model) {
 }
 
 function signerInterclub(jeu) {
- jeu.bridge.vm.run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
+ // Depuis l'écart de 5 points (20/12/2026), les joueurs de 300 k€ et plus refusent un petit club (vedettes-petits-clubs.cjs) :
+ // refus hors du sujet du bilan, neutralisé.
+ jeu.bridge.vm.run("vedetteRefus=()=>'';S.budgetTransferts.enveloppe=8e6;club().cash=3e7");
  const c = lire(jeu, `nativeSystems.domain('interclubMarket').project().candidates
   .find(x=>!x.releaseReason&&x.reason!=='Il vise un club plus ambitieux'&&!x.clause&&x.fee>=300000&&x.fee<=2000000)`);
  assert.ok(c, 'candidat entre clubs');

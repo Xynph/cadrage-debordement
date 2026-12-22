@@ -57,7 +57,7 @@ test('Carrière en cours : « Saison suivante » après rejeu donne le même ét
   const jeu = ouvrir();
   try {
     assert.equal(jeu.regler(jeu.call('snapshot')).meta.phase, 'ended');
-    jeu.regler(jeu.call('next_season', { confirmed: true }));
+    J.basculeReglesDeLaBase(jeu, () => jeu.regler(jeu.call('next_season', { confirmed: true })));
     assert.deepEqual(J.empreinte(jeu), base.continu2, 'bascule identique à celle de main');
   } finally { jeu.bridge.close(); }
 });

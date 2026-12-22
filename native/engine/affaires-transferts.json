@@ -4,6 +4,29 @@
   "gardeAffaires": 60,
   "gardeEchanges": 30,
   "recrue": { "plancherActuel": 1.05 },
+  "libre": {
+    "_doc": "Prime de signature d'un joueur libre (piste A, 21/12/2026) : au moins partValeur de sa valeur sous contrat (transferValue), part pleine à partir de notePleine, nulle jusqu'à noteDebut, progressive entre les deux ; arrondie au millier. Vaut aussi pour la prime d'un pré-contrat (valeur d'un contrat qui s'achève). Avant : deux semaines de salaire.",
+    "partValeur": 0.15,
+    "noteDebut": 65,
+    "notePleine": 75,
+    "surcoutTitulaire": {
+      "_doc": "Salaire demandé par un joueur libre ou en fin de contrat (pré-contrat) qui serait titulaire chez nous (piste B, 21/12/2026) : il se sait parmi nos rangPlus meilleurs joueurs (roleNote, chacun à son poste) ; +debut au rang rangPlus, +plein au rang 1, progressif entre les deux, arrondi à la centaine. Pas pour nos joueurs ni pour un joueur sous contrat au-delà de la saison.",
+      "rangPlus": 15,
+      "debut": 0.15,
+      "plein": 0.25
+    },
+    "clubsGeres": {
+      "_doc": "Libres et clubs gérés (piste C2, choix de Léo du 21/12/2026) : pendant une fenêtre de recrutement, la cellule de recrutement d'un club géré évalue la vraie note d'un libre à ±ecartNote près (au lieu de la déduire de son salaire), et sa limite de salaire s'élargit de margeFenetre pour signer un libre (jamais hors fenêtre).",
+      "ecartNote": 2,
+      "margeFenetre": 0.03,
+      "garde": {
+        "_doc": "Pendant la fenêtre, les clubs gérés laissent les « nombre » meilleurs libres notés « note » ou plus qui accepteraient notre club (refus de vedette), pour qu\u2019il en reste toujours à notre portée (mesure du 22/12/2026 : saison 3 à 0 ou 1 sans garde).",
+        "note": 75,
+        "nombre": 2
+      }
+    }
+  },
+  "vedette": { "ecart": 5 },
   "etapes": {
     "achat": { "1": "Offre au club", "2": "Réponse du club", "3": "Contrat du joueur", "4": "Accord de principe" },
     "libre": { "3": "Contrat du joueur", "4": "Accord de principe" },
