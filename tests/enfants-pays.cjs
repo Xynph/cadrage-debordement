@@ -110,8 +110,31 @@ try {
   // Par la vraie commande, sauvegarde comprise.
   neuve.regler(neuve.call('snapshot'));
   refuse(neuve, 'NZL:auckland', /bassin inconnu/); refuse(neuve, 'FRA:nulle-part', /bassin inconnu/); refuse(avant, 'FRA:landes', /indisponible/);
+  const annonce = lire(neuve, "return nativeSystems.domain('enfantsPays').project()"), caisse = lire(neuve, 'return S.clubs[0].cash');
   neuve.call('bassin_recrutement', { bassin: 'FRA:pacifique' });
-  assert.deepEqual(lire(neuve, 'return S.enfantsPays'), { version: 1, choix: [{ club: 0, saison: 2, bassin: 'FRA:pacifique' }] });
+  assert.deepEqual(lire(neuve, 'return S.enfantsPays'), { version: 1, choix: [{ club: 0, saison: 2, bassin: 'FRA:pacifique', cout: annonce.cout }] });
+  assert.ok(Number.isInteger(annonce.cout) && annonce.cout >= 1000 && annonce.cout <= 60000 && annonce.coutVise === 0, 'coût modeste, annoncé avant le choix ' + annonce.cout);
+  assert.equal(lire(neuve, 'return S.clubs[0].cash'), caisse, 'rien n’est payé au moment du choix');
+
+  // 3 bis. Coût de saison, au vrai passage de génération.
+  const generations = (jeu, choix, caisseClub, n = 1, club = 0) => lire(jeu, `const garde=JSON.stringify(S);try{
+    if(${JSON.stringify(choix)}!=='aucun')nativeSystems.execute('bassin_recrutement',{bassin:${JSON.stringify(choix)}});
+    const prix=nativeSystems.domain('enfantsPays').project()?.coutVise??null,out=[];S.club=${club};S.clubs[${club}].cash=${caisseClub};
+    for(let i=0;i<${n};i++){S.season++;S.clubs[S.club].base+=5;const avant=S.clubs[S.club].cash,l=S.ledger.length;CDNativeAcademyGroups.afterSeason(S,S.club);
+     out.push({paye:avant-S.clubs[S.club].cash,ligne:S.ledger.length>l||S.ledger[0]?.title?.startsWith('Recruteurs des jeunes')?S.ledger[0]:null,vise:nativeBerceaux.paysActif(S)?nativeBerceaux.bassinVise(S,0,S.season):null,
+      part:S.academyIntake.players.filter(p=>nativeBerceaux.origineDe(S,p)?.bassin===${JSON.stringify(choix)}).length});}
+    const valide=nativeSystems.domain('enfantsPays').validate(S);return {prix,out,valide,news:S.news.some(x=>/tout le pays/.test(JSON.stringify(x)))};}finally{S=JSON.parse(garde);}`);
+  const paye = generations(neuve, 'FRA:landes', 5e6, 2);
+  assert.ok(paye.prix >= 1000 && paye.valide === true);
+  for (const g of paye.out) { assert.equal(g.paye, paye.prix, 'prix annoncé, payé chaque saison'); assert.equal(g.vise, 'FRA:landes'); assert.ok(g.part >= 1, 'jeunes du bassin visé'); }
+  assert.deepEqual(paye.out[0].ligne, { title: 'Recruteurs des jeunes : Landes-Adour', amount: -paye.prix }, 'écriture de trésorerie');
+  assert.equal(generations(neuve, 'FRA:toulousain', 5e6).out[0].paye, paye.prix, 'viser son propre bassin coûte aussi');
+  assert.equal(generations(neuve, null, 5e6).out[0].paye, 0, 'tout le pays : gratuit');
+  const court = generations(neuve, 'FRA:landes', 500);
+  assert.deepEqual([court.out[0].paye, court.out[0].vise, court.news, court.valide], [0, null, true, true], 'caisse trop courte : tout le pays, dit au manager');
+  const parti = generations(neuve, 'FRA:landes', 5e6, 1, 5);
+  assert.deepEqual([parti.out[0].paye, parti.out[0].vise], [0, null], 'club quitté : ni coût ni bassin visé');
+  assert.equal(generations(avant, 'aucun', 5e6).out[0].paye, 0, 'aucun coût dans une carrière d’avant');
 
   // 4. Défi du conseil : sur la première semaine où il sort, deux enfants du pays dans l'effectif.
   const defi = jeu => lire(jeu, `const garde=JSON.stringify(S),derbyAvant=isDerby;try{
@@ -137,7 +160,7 @@ try {
 
   // 6. Sauvegarde.
   assert.equal(lire(neuve, 'try{validateCareer(S);return true}catch(e){return String(e.message||e)}'), true, 'carrière valide');
-  assert.equal(lire(neuve, "const e=S.enfantsPays.choix;e.push({club:0,saison:9,bassin:null});try{validateCareer(S);return 'accepté'}catch(x){return 'refusé'}finally{e.pop()}"), 'refusé');
+  assert.equal(lire(neuve, "const e=S.enfantsPays.choix;e.push({club:0,saison:9,bassin:null,cout:0});try{validateCareer(S);return 'accepté'}catch(x){return 'refusé'}finally{e.pop()}"), 'refusé');
   const champs = jeu => lire(jeu, "return [...new Set([...S.development.academy,...S.aiRoster.academies.flatMap(a=>a.players)].flatMap(p=>Object.keys(p)))].sort()");
   assert.deepEqual(champs(neuve), champs(avant), 'aucun champ de plus par joueur');
   assert.equal(lire(avant, 'return S.enfantsPays??null'), null, 'aucun repère dans une carrière d’avant');

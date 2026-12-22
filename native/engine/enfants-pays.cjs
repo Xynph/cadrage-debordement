@@ -5,16 +5,19 @@
 //    son équipe, trois au plus, pour les deux clubs. C'est le moral ordinaire du club, celui que l'écran montre : aucun autre chiffre.
 //  - Recrutement : le club du manager vise un bassin de son pays (commande `bassin_recrutement`, null = tout le pays). Le choix
 //    vaut à partir de la prochaine génération : les jeunes déjà là gardent leur berceau. Parts : berceaux.cjs (tirage).
+//    Viser un bassin, le sien compris, coûte chaque saison une somme annoncée avant le choix (`cout`, barème du centre de
+//    formation selon les moyens du club) et gardée tant que le choix dure ; payée à l'arrivée de la génération (écriture de
+//    trésorerie). Tout le pays : gratuit. Caisse trop courte, ou club quitté : le recrutement revient à tout le pays.
 //  - Territoires d'outre-mer et du Pacifique : nom (noms-nationalite.cjs) et teinte du portrait (youthLookId) du territoire.
 //  - Aussi lus par les défis du conseil (genre `pays`) et le courrier de la veille d'un derby.
 // Aucun tirage du générateur de la carrière. Carrières créées après ce lot seulement (S.enfantsPays), marque `enfantsPays`.
-// Sauvegarde : S.enfantsPays = {version:1, choix:[{club, saison (première génération concernée), bassin|null}]} ; rien par joueur.
+// Sauvegarde : S.enfantsPays = {version:1, choix:[{club, saison (première génération concernée), bassin|null, cout}]} ; rien par joueur.
 // Les choix passés restent : le berceau d'un jeune se recalcule selon sa saison d'entrée.
-// Projection : clubLife.enfantsPays = {bassin (celui du club), vise, change (choix en attente de la prochaine génération),
+// Projection : clubLife.enfantsPays = {bassin (celui du club), vise, cout (d'un nouveau choix), coutVise (du choix gardé), change (choix en attente de la prochaine génération),
 //  bassins:[{id, nom, vivier 1 à 5}], effectif:[id], centre:[id]} | null.
 const files = Object.freeze([]), commands = Object.freeze(['bassin_recrutement']);
 function factory() {
-  const MAX_MORAL = 3, PLAFOND = 98, MAX_CHOIX = 400;
+  const MAX_MORAL = 3, PLAFOND = 98, MAX_CHOIX = 400, COUT = 30000;
   const check = (ok, msg) => { if (!ok) throw Error('Enfants du pays : ' + msg + '.'); };
   const int = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   const actif = s => typeof nativeBerceaux !== 'undefined' && nativeBerceaux.paysActif(s);
@@ -37,6 +40,25 @@ function factory() {
     });
   }
 
+  // Prix d'une saison de recherche dans un bassin, aux moyens du club (même barème que les dépenses du centre).
+  const cout = s => Math.max(1000, Math.round(CDNativeAcademy.fee(s, COUT) / 1000) * 1000);
+  const choixDe = (s, clubId, saison) => s.enfantsPays.choix.filter(x => x.club === clubId && x.saison <= saison).sort((a, b) => b.saison - a.saison)[0] ?? null;
+  const poser = (s, choix) => { s.enfantsPays.choix = s.enfantsPays.choix.filter(x => !(x.club === choix.club && x.saison === choix.saison)); s.enfantsPays.choix.push(choix); };
+  // Arrivée d'une génération (academy-groups.cjs, avant le tirage des jeunes) : la saison du bassin visé est payée.
+  function nouvelleGeneration(s) {
+    if (!actif(s)) return 0;
+    let paye = 0;
+    for (const id of new Set(s.enfantsPays.choix.map(x => x.club))) {
+      const choix = choixDe(s, id, s.season);
+      if (!choix?.bassin) continue;
+      const notre = id === own(s)?.id && s.national?.role?.club !== false, nom = nativeBerceaux.nomBassin(choix.bassin);
+      if (notre && own(s).cash >= choix.cout) { ledgerEntry('Recruteurs des jeunes : ' + nom, -choix.cout); paye = choix.cout; continue; }
+      poser(s, { club: id, saison: s.season, bassin: null, cout: 0 });
+      if (notre) news('Trésorerie trop courte : les recruteurs des jeunes ne visent plus ' + nom + ' et cherchent dans tout le pays.');
+    }
+    return paye;
+  }
+
   const bassinsDe = c => { const b = nativeBerceaux.duClub(c?.id); return b ? nativeBerceaux.bassinsDuPays(b.slice(0, 3)) : []; };
   function execute(command, p) {
     check(command === 'bassin_recrutement', 'commande inconnue');
@@ -46,7 +68,7 @@ function factory() {
     const c = own(S), saison = S.season + 1;
     check(p.bassin === null || bassinsDe(c).some(b => b.id === p.bassin), 'bassin inconnu dans ce pays');
     S.enfantsPays.choix = S.enfantsPays.choix.filter(x => !(x.club === c.id && x.saison === saison));
-    if (nativeBerceaux.bassinVise(S, c.id, saison) !== p.bassin) S.enfantsPays.choix.push({ club: c.id, saison, bassin: p.bassin });
+    if (nativeBerceaux.bassinVise(S, c.id, saison) !== p.bassin) poser(S, { club: c.id, saison, bassin: p.bassin, cout: p.bassin === null ? 0 : cout(S) });
     return { changed: true };
   }
 
@@ -54,7 +76,7 @@ function factory() {
     if (typeof S === 'undefined' || !S || !actif(S)) return null;
     const c = own(S), liste = bassinsDe(c), max = Math.max(1, ...liste.map(b => b.poids));
     const vise = nativeBerceaux.bassinVise(S, c?.id, S.season + 1);
-    return { bassin: nativeBerceaux.duClub(c?.id), vise, change: vise !== nativeBerceaux.bassinVise(S, c?.id, S.season),
+    return { bassin: nativeBerceaux.duClub(c?.id), vise, cout: cout(S), coutVise: vise ? choixDe(S, c.id, S.season + 1).cout : 0, change: vise !== nativeBerceaux.bassinVise(S, c?.id, S.season),
       bassins: liste.map(b => ({ id: b.id, nom: b.nom, vivier: Math.max(1, Math.ceil(5 * b.poids / max)) })),
       effectif: effectif(S).map(p => p.id), centre: parmi(S, c, S.development?.academy || []).map(p => p.id) };
   }
@@ -65,7 +87,8 @@ function factory() {
     check(e && typeof e === 'object' && Object.keys(e).length === 2 && e.version === 1 && s.berceauxVersion === 1 && Array.isArray(e.choix) && e.choix.length <= MAX_CHOIX, 'état invalide');
     const vus = new Set(), connus = new Set(nativeBerceaux.bassins());
     for (const c of e.choix) {
-      check(c && typeof c === 'object' && Object.keys(c).length === 3 && int(c.club, 0, 1e6) && int(c.saison, 2, s.season + 1), 'choix invalide');
+      check(c && typeof c === 'object' && Object.keys(c).length === 4 && int(c.club, 0, 1e6) && int(c.saison, 2, s.season + 1), 'choix invalide');
+      check(c.bassin === null ? c.cout === 0 : int(c.cout, 1000, 1e6), 'coût invalide');
       check(c.bassin === null || connus.has(c.bassin) && c.bassin.slice(0, 3) === nativeBerceaux.duClub(c.club)?.slice(0, 3), 'bassin invalide');
       const k = c.club + ':' + c.saison; check(!vus.has(k), 'choix en double'); vus.add(k);
     }
@@ -88,6 +111,6 @@ function factory() {
     youthLookId.enfantsPays = true;
     return true;
   }
-  return { project, execute, validate, installHooks, coupDEnvoi, effectif, surLaFeuille };
+  return { project, execute, validate, installHooks, coupDEnvoi, nouvelleGeneration, effectif, surLaFeuille };
 }
 module.exports = { files, commands, factory };
