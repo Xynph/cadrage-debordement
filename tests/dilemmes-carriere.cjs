@@ -84,3 +84,30 @@ test('Carrière marquée : le temps s’arrête une fois à l’ouverture, et le
     assert.equal(vm(`S.dilemmes.dossiers.find(d=>d.id===${JSON.stringify(id)}).choisi.parDefaut`), true);
   } finally { jeu.fermer(); }
 });
+
+// La sauvegarde n'accepte qu'une satisfaction de 20 à 95 (dist/saves.js) : un dilemme ne doit jamais l'en faire sortir.
+for (const [titre, modele, choix, depart, attendu] of [
+  ['au-dessus de 95', 'alerte_medicale', 'jouer', 93, 95],
+  ['sous 20', 'jeune_temps_de_jeu', 'patienter', 22, 20],
+  // +12 puis -3 (cadres) sur le même joueur : dans la plage à l'arrivée, résultat inchangé (rejeu des anciens journaux).
+  ['passage au-dessus de 95 puis retour', 'prodige_convoite', 'prime', 84, 93]
+]) {
+  test('Satisfaction et sauvegarde, ' + titre + ' : la décision est acceptée', () => {
+    // Sans le mode simulation : chaque commande valide la carrière, comme dans le jeu.
+    const jeu = M.ouvrir({ testVm: true, dilemmes: true, mandatoryPress: false });
+    try {
+      M.creer(jeu);
+      const vm = code => jeu.bridge.vm.run(code);
+      // Sans marge de revirement : les effets tombent dans la commande de décision.
+      vm(`for(const x of CDDilemmes.REGLES.modeles)for(const o of x.options)o.grace=0`);
+      const id = vm(`(()=>{const L=[...S.clubs[S.club].players].sort((a,b)=>b.rating-a.rating),j=L[0],t=L[20];
+        for(const [p,n] of [[j,${depart}],[t,65]])ensureSatisfaction(p).score=n;
+        const a=p=>({id:p.id,name:p.name,age:p.age});
+        return CDDilemmes.ouvrir(S,'${modele}',{acteurs:{joueur:a(j),autre:a(t)},faits:{}},CDWorldCareer.calendarToday(S)).id;})()`);
+      const joueur = vm('S.dilemmes.dossiers[0].acteurs.joueur.id');
+      const r = jeu.brut('dilemme_decider', { id, choix });
+      assert.equal(r.ok, true, JSON.stringify(r.error || r).slice(0, 300));
+      assert.equal(vm(`S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(joueur)}).satisfaction.score`), attendu);
+    } finally { jeu.fermer(); }
+  });
+}

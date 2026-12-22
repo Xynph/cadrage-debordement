@@ -123,6 +123,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'clubsGeresLibres', date: '2026-12-21', coupee: true },
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
   { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
+  { marque: 'berceaux', date: '2026-12-22' }, // berceaux des jeunes : seulement les carrières créées après (S.berceauxVersion)
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {

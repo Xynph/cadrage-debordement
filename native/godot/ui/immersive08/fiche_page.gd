@@ -84,5 +84,6 @@ static func build(app: Control, canvas: Control) -> void:
 	if trouve.is_empty(): return
 	var page := PlayerCanvas.build(app, trouve.joueur, trouve.source)
 	canvas.add_child(page)
-	canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, PlayerCanvas.HAUTEUR * C.density)
+	# Page plus haute que la fiche ordinaire (onglet Parcours et sa frise) : le défilement va jusqu'à son bas.
+	canvas.custom_minimum_size.y = maxf(canvas.custom_minimum_size.y, maxf(PlayerCanvas.HAUTEUR * C.density, page.custom_minimum_size.y))
 	D.place(page, Rect2(0, 0, 2248, PlayerCanvas.HAUTEUR))
