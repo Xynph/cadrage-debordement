@@ -14,6 +14,7 @@ const COMMAND_WAIT_MESSAGES := {
 	"export": "Préparation de l’export…",
 	"save": "Sauvegarde de la carrière…",
 	"recover_profile": "Préservation et récupération du profil…",
+	"restore_previous": "Reprise de la sauvegarde précédente…",
 	"restore_checkpoint": "Reprise de la copie de sécurité…",
 	"remove_checkpoint": "Suppression de la copie de sécurité…",
 	"pack_inspect": "Analyse du fichier…",
