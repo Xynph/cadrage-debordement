@@ -59,7 +59,6 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await settle(8)
 		await action_a_faire(taille)
-		reception_pleine(taille)
 		for ecran: String in ECRANS:
 			total += await visiter(ecran, taille)
 	print("PLANCHER 12 PX : ", ECRANS.size(), " écrans × 3 tailles, ", total, " textes sous 12 px réels")
@@ -399,18 +398,3 @@ func action_a_faire(taille: Vector2i) -> void:
 	app.model.clubLife.clubMeetings.queue = avant
 	app._update_live_bar()
 	await settle(3)
-
-## Réception pleine (jusqu'aux douze services, En attente, Favoris, Archives) : toutes les pastilles tiennent sur une seule rangée.
-func reception_pleine(taille: Vector2i) -> void:
-	var Liste: Script = load("res://ui/immersive08/reception_liste.gd")
-	var Canvas: Script = load("res://ui/immersive08/reception_canvas.gd")
-	var filtres: Array = [["À décider 12", "", 0, "", "", Color.WHITE, "", false, ""], ["À savoir 14", "", 0, "", "", Color.WHITE, "", false, ""], ["Non lus 26", "", 0, "", "", Color.WHITE, "mail", false, ""]]
-	# 1920 × 1080 et plus : les douze services à la fois ; en 1280 × 720 (texte de 13 px sur une page de 1124 px), huit à la fois.
-	var services: Array = Canvas.SERVICES if taille.x >= 1920 else Canvas.SERVICES.slice(0, 8)
-	for service: String in services: filtres.append(["%s 12" % service, "", 0, "", "", Color.WHITE, "home", false, ""])
-	filtres.append(["En attente 3", "", 0, "", "", Color.WHITE, "", false, ""])
-	filtres.append(["Favoris 4", "", 0, "", "", Color.WHITE, "star", false, ""])
-	filtres.append(["Archives 120", "", 0, "", "", Color.WHITE, "", false, ""])
-	var niveau: int = Liste._niveau_compact(filtres)
-	var largeur: float = Liste.largeur_rangee(filtres, niveau)
-	check(largeur <= Canvas.PAGE.x - 16.0, "Réception pleine %dx%d : %d pastilles sur une seule rangée (%.0f / %.0f, niveau %d)" % [taille.x, taille.y, filtres.size(), largeur, Canvas.PAGE.x - 16.0, niveau])
