@@ -340,9 +340,10 @@ func _autosave_alert() -> bool:
 	return info is Dictionary and info.get("notice") is Dictionary and bool(info.notice.get("alert",false))
 
 ## Voyant « Stockage à vérifier » : seulement un vrai problème d'écriture (sauvegarde, sauvegarde automatique,
-## préférences), jamais une décision refusée par les règles du jeu (recette native du 16/11/2026).
+## préférences), jamais une décision refusée par les règles du jeu (recette native du 16/11/2026), ni une reprise raccourcie
+## par le filet anti-blocage (notice.stockage false : la sauvegarde marche, worker.cjs).
 func _storage_has_error() -> bool:
-	return model.get("meta",{}).get("saveError",false) or _autosave_alert() or (user_preferences != null and not user_preferences.last_error.is_empty())
+	return model.get("meta",{}).get("saveError",false) or (_autosave_alert() and bool(model.meta.autosave.notice.get("stockage",true))) or (user_preferences != null and not user_preferences.last_error.is_empty())
 
 func _status_has_error() -> bool:
 	return not last_error.is_empty() or model.get("meta",{}).get("saveError",false) or _autosave_alert() or (user_preferences != null and not user_preferences.last_error.is_empty()) or (is_instance_valid(soundscape) and not soundscape.last_error.is_empty())

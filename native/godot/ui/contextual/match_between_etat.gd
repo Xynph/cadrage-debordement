@@ -291,6 +291,9 @@ class Compo extends Control:
 	var densite := 0.5
 	var _centres: Array = []
 	var _rayon := 10.0
+	## Ce que les écussons « C » / « V » ne doivent pas couvrir (noms, notes, numéros) et leur place, relus par le test.
+	var zones: Array[Rect2] = []
+	var ecussons: Array[Rect2] = []
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -327,6 +330,9 @@ class Compo extends Control:
 
 	func _draw() -> void:
 		_centres.clear()
+		zones.clear()
+		ecussons.clear()
+		var brassards: Array = []
 		if size.x < 40.0 or size.y < 60.0: return
 		# Pelouse du direct, lignes des 22 m, 10 m, médiane et en-but.
 		var fond := Rect2(Vector2(2, 2), size - Vector2(4, 4))
@@ -355,7 +361,9 @@ class Compo extends Control:
 			var num := str(int(d.get("num", n + 1))) if not d.is_empty() else str(n + 1)
 			var corps := roundi(r * 1.1)
 			var encre: Color = (Charte.ENCRE if teinte.get_luminance() > 0.55 else Charte.IVOIRE) if plein else Charte.IVOIRE
-			draw_string(CHIFFRES, c + Vector2(-CHIFFRES.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x * 0.5, corps * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, encre)
+			var l_num := CHIFFRES.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+			draw_string(CHIFFRES, c + Vector2(-l_num * 0.5, corps * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, encre)
+			zones.append(Rect2(c - Vector2(l_num, corps * 0.7) * 0.5, Vector2(l_num, corps * 0.7)))
 			if d.is_empty(): continue
 			# Note en pastille au barème, à droite du rond (à gauche contre le bord droit) ; nom dessous.
 			var note := float(d.get("note", 6.5))
@@ -366,6 +374,9 @@ class Compo extends Control:
 			if boite.end.x > fond.end.x - 2.0: boite.position.x = c.x - r - 5.0 - boite.size.x
 			draw_style_box(_rect(Charte.couleur_note(note), 4), boite)
 			draw_string(CHIFFRES, Vector2(boite.position.x + 5.0, boite.position.y + corps_n * 0.9), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Charte.encre_note(note))
+			zones.append(boite)
+			var lettre := str(d.get("brassard", ""))
+			if not lettre.is_empty(): brassards.append({"lettre": lettre, "n": _centres.size() - 1, "cote": -1.0 if boite.position.x > c.x else 1.0, "note": boite})
 			var nom := _court(str(d.get("nom", "")))
 			var taille := nom_corps
 			# Largeur permise : écart entre deux joueurs d'une même rangée (première ligne : 0,26 × 0,8 de la largeur).
@@ -380,6 +391,46 @@ class Compo extends Control:
 			var y := c.y + r + 4.0 + taille * 0.95
 			draw_string(POLICE, Vector2(x + 1, y + 1), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(0, 0, 0, 0.7))
 			draw_string(POLICE, Vector2(x, y), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Charte.IVOIRE)
+			zones.append(Rect2(x, y - taille * 0.78, ln + 1.0, taille * 0.82))
+		# Les écussons après tous les joueurs : « C » (crème) ou « V » (sombre), là où ils ne couvrent aucun nom, note ni numéro.
+		for b: Dictionary in brassards:
+			var lettre: String = b.lettre
+			var corps_b := maxi(12, roundi(r * 0.9))
+			var l_b := CHIFFRES.get_string_size(lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_b).x
+			var boite_b := _place_ecusson(int(b.n), float(b.cote), Vector2(maxf(l_b + 3.0, corps_b * 0.8), corps_b * 0.8), b.note, r, fond)
+			ecussons.append(boite_b)
+			draw_style_box(_rect(Color(0.04, 0.07, 0.06, 0.9), 5), boite_b.grow(1.0))
+			draw_style_box(_rect(Charte.IVOIRE if lettre == "C" else Charte.PANNEAU_3, 4), boite_b)
+			draw_string(CHIFFRES, Vector2(boite_b.position.x + (boite_b.size.x - l_b) * 0.5, boite_b.position.y + boite_b.size.y * 0.5 + corps_b * 0.36), lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_b, Charte.ENCRE if lettre == "C" else Charte.IVOIRE)
+
+	## Place d'un écusson : d'abord le coin haut du rond (côté opposé à la note), sinon le tour du rond de plus en plus
+	## loin ; la première place libre, sinon accolé à la note du joueur (petit terrain), à défaut la moins couvrante.
+	## Autour du rond, il reste plus près de son joueur que des autres.
+	func _place_ecusson(n: int, cote: float, taille_b: Vector2, note: Rect2, r: float, fond: Rect2) -> Rect2:
+		var c: Vector2 = _centres[n]
+		var depart := -PI / 2.0 + cote * PI / 4.0
+		var meilleur := Rect2(c - taille_b * 0.5, taille_b)
+		var cout_min := INF
+		for eloignement: float in [3.0, 2.0, 1.0, 0.0, -1.0, -2.0, -3.0, -4.0, -5.0, 4.0, 5.0, 6.0, -6.0, 7.0, -7.0, 8.0, -8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0]:
+			for k in 72:
+				var angle: float = depart + cote * ((k + 1) / 2) * (TAU / 72.0) * (1.0 if k % 2 == 1 else -1.0)
+				var sens := Vector2.from_angle(angle)
+				var p: Vector2 = c + sens * (r + eloignement) + sens.sign() * taille_b * 0.5 * Vector2(absf(sens.x), absf(sens.y))
+				var essai := Rect2(p - taille_b * 0.5, taille_b)
+				if not fond.encloses(essai.grow(1.0)): continue
+				var cout := 0.0
+				for z: Rect2 in zones: cout += essai.grow(1.0).intersection(z).get_area()
+				for z: Rect2 in ecussons: cout += essai.grow(1.0).intersection(z).get_area()
+				for i in _centres.size():
+					if i != n and (_centres[i] as Vector2).distance_to(p) < c.distance_to(p): cout += 40.0
+				if cout < cout_min:
+					meilleur = essai
+					cout_min = cout
+				if cout_min <= 0.0: return meilleur
+		for x: float in [note.end.x + 1.0, note.position.x - taille_b.x - 1.0]:
+			var essai := Rect2(Vector2(x, note.get_center().y - taille_b.y * 0.5), taille_b)
+			if fond.encloses(essai) and (zones + ecussons).all(func(z: Rect2) -> bool: return not essai.intersects(z)): return essai
+		return meilleur
 
 ## Barre miroir d'un chiffre : valeur et barre de chaque club de part et d'autre du libellé central.
 class BarreMiroir extends Control:

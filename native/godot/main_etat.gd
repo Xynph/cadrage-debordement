@@ -204,6 +204,7 @@ static func autosave_status(m: Control) -> String:
 	if not info is Dictionary: return "Sauvegarde automatique · Profil de carrière indépendant"
 	var notice: Variant = info.get("notice")
 	if notice is Dictionary and not str(notice.get("text","")).is_empty():
+		if not bool(notice.get("stockage",true)): return "REPRISE DE CARRIÈRE · " + str(notice.text)
 		return ("JOURNAL DE SAUVEGARDE · " if bool(notice.get("alert",false)) else "Sauvegarde automatique · ") + str(notice.text)
 	var text := "Sauvegarde automatique · " + str({"jour":"chaque jour","semaine":"chaque semaine","mois":"chaque mois"}.get(str(info.get("policy","")),"profil indépendant"))
 	var last := str(info.get("lastSave",""))

@@ -87,6 +87,9 @@ function factory(){
  // relations-duos-v70.js) parmi les joueurs alignés cette saison, à défaut de l'effectif, quel que soit son état du
  // jour. Lecture seule, aucun hasard.
  function capitaine(s,alignes){
+  // Capitaine désigné par le manager (consignes-capitaine.cjs) : c'est lui, même blessé le dernier jour.
+  const choisi=typeof CDBrassard!=='undefined'?CDBrassard.capitaine(s):null;
+  if(choisi?.name)return {id:String(choisi.id),nom:String(choisi.name).slice(0,MAX_TEXTE)};
   const effectif=s.clubs?.[s.club]?.players||[],mental=p=>p?.skills?.mental??p?.rating??50;
   const joue=new Set(alignes.map(j=>j[0])),parId=new Map(effectif.map(p=>[String(p.id),p]));
   const debut=(2025+s.season)+'-07-01',nommes=new Map();

@@ -23,6 +23,7 @@ const makeNational=require('./international-native.cjs');
 const continuer=require('./continuer.cjs');const effectifJuillet=require('./effectif-juillet.cjs');
 const horloge=require('./horloge.cjs');
 const actionJournal=require('./action-journal.cjs');
+const filetAntiBlocage=require('./filet-anti-blocage.cjs');
 // Règles des dettes au journal : 0 avant la correction du principal, 1 avec sa première correction.
 const REGLES_DETTES_JOURNAL=2;
 // Règles du marché IA au journal (`vMarche`) : 0 (ligne sans marque, moteur de main) avant l'indemnité plafonnée
@@ -1243,7 +1244,7 @@ function createBridge(options={}){
    if(stashed){try{fs.unlinkSync(rollback);}catch{}}
    committedFiles=profileFilesVersion();resumeCheckpoint=null;noterPublie();
    // Profil publié : nouveau journal vide lié à lui. Un échec ici ne perd rien (marque de publication déjà écrite).
-   if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;}
+   if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;if(filetAvis)garderAvis(filetAvis.text);}
   };
   // Date de la carrière (calendrier journalier), saison et journée : repère de la fréquence de sauvegarde.
   function dateKey(){try{return JSON.parse(run("(()=>{if(!S)return 'null';let d=null;try{const pre=typeof CDPreseason!=='undefined'?CDPreseason.pending(S):null;if(pre)d=pre.today;else if(S.worldMode?.day!==undefined)d=CDWorldCareer.calendarToday(S)}catch(e){}return JSON.stringify({date:d,season:S.season??null,round:S.round??null})})()"));}catch{return null;}}
@@ -1252,8 +1253,101 @@ function createBridge(options={}){
   // Sauvegarde complète en mode journal : texte de la carrière à jour, validation des décisions qui ne l'ont pas encore
   // été (leurs sections modifiées), puis écriture atomique ; le journal repart de zéro.
   function fullSave(){
-   if(peek('!!S')){run('nativeSaveCurrent()');mark('texte_complet');if(unvalidated){run('nativeValidateSaved(false)');unvalidated=false;mark('validation_decisions');}}
-   persist();
+   if(peek('!!S')){run('nativeSaveCurrent()');mark('texte_complet');if(unvalidated){validerCarriere(false,'sauvegarde');unvalidated=false;mark('validation_decisions');}}
+   persist();filetBase=null;
+  }
+  // Filet anti-blocage (filet-anti-blocage.cjs, CD_FILET=0 le retire). `filetBase` : dernier état validé (carrière, graine,
+  // horloge, magasin, position du journal) tant que des actions notées au journal n'ont pas encore passé le contrôle de la
+  // sauvegarde ; null quand la carrière en mémoire est validée. Le contrôle suit la réponse (flushWork, au repos). Règle : ne
+  // jamais perdre une action valide. Rien n'est annulé sans un refus confirmé (filetControler), un état de départ qui passe,
+  // lui, le même contrôle, et un rejeu qui garde la plus longue suite d'actions enregistrable. Au moindre doute, tout reste.
+  // `filetReporte` : contrôle remis après la prochaine commande. `filetSain` : faux quand la carrière était déjà refusée
+  // avant toute action notée (rien à annuler : le refus ne vient pas d'elles).
+  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true,filetAvis=null;
+  // Annulation pas encore dite au joueur : gardée sur disque jusqu'à la réponse qui la dit (handle), sinon montrée à la relance.
+  const garderAvis=text=>{filetAvis={text,profil:loadedSha};filetAntiBlocage.garderAvis(dataDir,filetAvis);};
+  const filetNoter=(prior,at=null)=>{
+   if(!filetActif||!filetSain||filetBase||typeof prior.text!=='string')return;
+   try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);}catch{}
+   if(!journal.exists())return;
+   // Le magasin reprend le texte de la carrière lui-même : une seule copie (~25 Mo) gardée en mémoire.
+   filetBase={seed:prior.seed,clock:prior.clock,store:{...prior.store,'bdt-v1':prior.text},text:prior.text,fromSave:prior.fromSave===true,journalAt:at??journal.position()};unvalidated=true;
+  };
+  // Contrôle de la carrière en mémoire : null (accepté) ou {error, sur}. `sur` : vrai refus, confirmé par un second contrôle
+  // complet qui dit la même chose ; jamais une erreur passagère (mémoire, délai, fichier).
+  const filetPassagere=e=>!e||typeof e!=='object'||e.code!==undefined||e.name==='RangeError'||e.name==='InternalError';
+  function filetControler(full){
+   try{run('nativeValidateSaved('+full+')');return null;}
+   catch(error){
+    if(!filetDiagnostic)return {error,sur:true};
+    let second=null;try{run('nativeValidateSaved(true)');}catch(e){second=e??Error('contrôle interrompu');}
+    if(!second)return null;
+    return {error,sur:!filetPassagere(error)&&!filetPassagere(second)&&String(error.message)===String(second.message)};
+   }
+  }
+  // Contrôle de cohérence de la carrière en mémoire. Refusé : l'erreur dit quel joueur ou club et quelle grandeur (dernière
+  // valeur lue par le contrôle), et le détail est gardé dans un fichier du profil (diagnostic-blocage-*.json).
+  function validerCarriere(full,origine){
+   const refus=filetControler(full);
+   if(!refus){filetBase=null;filetSain=true;return;}
+   const error=refus.error&&typeof refus.error==='object'?refus.error:Error(String(refus.error));
+   if(!refus.sur)error.doute=true;
+   else if(!error.validation){
+    error.validation=true;
+    if(filetDiagnostic)try{
+     const message=String(error.message);
+     if(!filetPose){run(filetAntiBlocage.SOURCE);filetPose=true;}
+     const lieu=filetAntiBlocage.localiser(peek,message),phrase=filetAntiBlocage.phrase(lieu.lieu);
+     const rapport={version:1,quand:new Date().toISOString(),origine,carriere:dateKey(),message,pile:String(error.stack||'').split('\n').slice(0,8),...lieu,phrase};
+     const fichier=filetAntiBlocage.ecrire(dataDir,rapport);
+     error.filet={rapport,fichier};error.message=message+' '+phrase+(fichier?' Détail : '+fichier+'.':'');
+    }catch{}
+   }
+   throw error;
+  }
+  // Carrière en mémoire relue en entier puis contrôlée : 'bon', 'refus' (confirmé) ou 'doute'.
+  function filetEtat(){
+   peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');run('save()');
+   const r=filetControler(false);return !r?'bon':r.sur?'refus':'doute';
+  }
+  // Après un refus confirmé : retour au dernier état enregistrable. Les actions notées depuis `filetBase` sont rejouées une à
+  // une (graine notée vérifiée, comme au chargement) et contrôlées ; la plus longue suite qui passe est gardée, le reste est
+  // retiré du journal (sa liste va au fichier de diagnostic). Renvoie {annulees, doute}, ou null : rien à reprendre ici
+  // (l'état de départ est refusé lui aussi, ou aucune action notée), la carrière en mémoire est alors laissée telle quelle.
+  function filetRetour(error){
+   if(!filetActif||!filetBase||error?.validation!==true)return null;
+   const base=filetBase,poser=p=>restorePrior({...p,state:()=>({state:JSON.parse(p.text),playback:null,saveError:false})});
+   const lignes=[];let fin=null,bon=null,doute=false;
+   try{
+    fin={seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),fromSave:false};
+    lignes.push(...journal.depuis(base.journalAt.offset));
+    if(lignes.length!==journal.count()-base.journalAt.count)throw Error('Journal différent des actions notées.');
+    poser(base);let etat=filetEtat();
+    if(etat==='bon'){
+     bon={...base,k:0};
+     for(let i=0;i<lignes.length;i++){
+      const a=lignes[i].a;poserProgramme(a);seed=a.s>>>0;peek('nativeSectionsFresh=false');projectionCache.clear();
+      try{handleCommand({id:'filet-'+(i+1),command:a.c,payload:a.p},false,a);}catch{break;}
+      if(seed!==a.e)break;
+      etat=filetEtat();if(etat==='doute')break;
+      if(etat==='bon')bon={seed,clock,store:copyStore(store),text:store['bdt-v1'],fromSave:false,k:i+1};
+     }
+    }
+    doute=etat==='doute';
+   }catch{doute=true;}
+   undoPending=false;dropWarm();if(sectionsOn)versionsSynced=false;
+   if(doute||!bon){
+    if(fin)poser(fin);
+    unvalidated=true;if(doute)filetReporte=true;else{filetBase=null;filetSain=false;}
+    return doute?{annulees:0,doute:true}:null;
+   }
+   poser(bon);filetBase=null;pendingCommit=null;unvalidated=false;cleanSave=null;
+   const retirees=lignes.slice(bon.k).map(l=>({c:l.a.c,p:l.a.p}));error.filetActions=retirees;
+   if(retirees.length)try{journal.truncate(bon.k?lignes[bon.k-1].fin:base.journalAt.offset,base.journalAt.count+bon.k);}catch{/* retrait refait avant le prochain ajout (action-journal.cjs) */}
+   if(retirees.length>1)error.message+=' Retour au dernier état enregistrable : '+retirees.length+' actions annulées.';
+   if(retirees.length&&error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees}},error.filet.fichier);
+   if(retirees.length)garderAvis(filetAntiBlocage.resume(retirees,error.filet?.rapport?.lieu??null));
+   return {annulees:retirees.length,doute:false};
   }
   // Ligne du journal pour la commande qui vient de réussir (graine avant/après, horloge utilisée).
   // Séances de la semaine (nativeProgrammeEffets) : posées dans la VM au début de chaque commande d'après la carrière
@@ -1305,7 +1399,7 @@ function createBridge(options={}){
     if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);
     // Journal léger : un réglage de consignes ne touche ni le recrutement ni le centre ; la mémoire et les archives
     // ne s'écrivent qu'au passage de saison.
-    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,parcoursJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,enfantsPays:true,jaugeConseil:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,attributionMatch:true,resteNote:true,vedettesEcart:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(command==='new_career'&&(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0'?{dilemmes:true}:{}),...(command==='new_career'&&(options.rolesPromis??options.partieJoueur===true)?{rolesPromis:true}:{}),...(command==='new_career'&&(options.choixFormation??options.partieJoueur===true)?{choixFormation:true}:{}),...(command==='new_career'&&process.env.CD_DEFIS_CONSEIL!=='0'?{defisConseil:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
+    const action={c:command,p:payload,k:clock,s:priorSeed,e:seed,w:programme,contrats:versionContrats,vDettes:REGLES_DETTES_JOURNAL,direction:versionDirection,vMarche:REGLES_MARCHE_JOURNAL,vRecrue:REGLES_RECRUE_JOURNAL,vDate:REGLES_DATE_JOURNAL,paieStaffMonde:true,staffWage:2,staffForfait:true,staffRecu:true,banc:versionBanc,staffSansRecu:true,previsionSemaineOuverte:true,objectifMontant:true,...repereDimanche,effetsSimules:true,effetsSelections:true,offresSelections:true,amicauxJouables:true,...(ctx.nativeSemaineDoublon===true&&command!=='set_tactics'?{semaineDoublon:true}:{}),...(command==='set_tactics'?{}:{amicalDirect:true,repriseOuvre:true,juillet:true,finsJuillet:true,dotationCloture:true,debutsJeune:true,capsJoueur:true,parcoursJoueur:true,souvenirAnnee:true,departSuivi:true,courrierRepos:true,pointCrise:true,defaiteRecit:true,rapportsAvantSaison:true,rechercheFM:true,dispoHebdo:true,bilanCourrier:true,adieuxCourrier:true,repriseConseillee:true,vRegion:REGLES_REGION_JOURNAL,vedettes:true,courbeAge:true,formulationDepots:true,berceaux:true,enfantsPays:true,jaugeConseil:true,clubsGeresLibres:true,surcoutTitulaire:true,primeLibreValeur:true,prolongeTitulaires:true,plaintesSuivantes:true,plafondRecit:true,blessuresLongues:true,blessuresReelles:true,attributionMatch:true,resteNote:true,vedettesEcart:true,riviereCentre:true,mentoratSuivi:true,prodigesSansContrat:true,feuilleAmicale:true,veilleDerby:true}),...(command==='next_season'?{memoireClub:true,archivesDetaillees:true,courrierMutation:true}:{}),...(stateVersions.untouched(command,payload).includes('clubs')?{}:{memoireJoueurs:true}),...equilibreCree(),...qualitesCree(),...(ctx.nativeFinisseursVersion===0||command==='set_tactics'?{}:{finisseurs:1}),renvoiScoreVersion:ctx.versionRenvoiScoreCreation,...(command==='epcr_validate'?{listeEurope:1}:{}),...(command==='new_career'&&process.env.CD_VISAGES_CLUB!=='0'?{visagesClub:true}:{}),...(command==='new_career'&&(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0'?{dilemmes:true}:{}),...(command==='new_career'&&(options.rolesPromis??options.partieJoueur===true)?{rolesPromis:true}:{}),...(command==='new_career'&&(options.choixFormation??options.partieJoueur===true)?{choixFormation:true}:{}),...(command==='new_career'&&process.env.CD_DEFIS_CONSEIL!=='0'?{defisConseil:true}:{}),...(command==='new_career'&&(options.courrierSansLimite??options.partieJoueur===true)?{courrierSansLimite:true}:{}),...(command==='new_career'&&process.env.CD_CONSIGNES_CAPITAINE!=='0'&&ctx.nativeAncienConsignesCapitaine!==true?{consignesCapitaine:true}:{}),...(debrief(command,payload)?{bilan:true}:{}),...(decisionTransfert(command)||avanceCarriere(command,payload)?{transferts:actionJournal.TRANSFERTS}:{})};
     if(command==='reprise_choose')Object.assign(action,peek('CDReprise.journalChoice(S)'));
     if(REPRISE_DEFAUT.has(command))action.reprise=1;
     if(command.startsWith('pret_pro_')&&ctx.nativeReglesPretsJournal===REGLES_PRETS_JOURNAL)action.vPrets=REGLES_PRETS_JOURNAL;
@@ -1379,7 +1473,27 @@ function createBridge(options={}){
    if(persistBusy&&done){persistBusy=false;const failed=pendingFailure&&pendingFailure!==before;try{emitEvent(failed?{event:'persist',state:'failed',message:pendingFailure.message}:{event:'persist',state:'done'});}catch{}}
    return done;
   }
+  const filetDu=()=>filetActif&&filetBase!==null&&!filetReporte&&repriseTerminee&&!closed&&!profileError&&!advanceSession&&!preMatch&&!resumeCheckpoint&&!pendingFailure&&!matchOpenNow();
+  // Filet anti-blocage : contrôle des actions notées depuis le dernier état validé, une fois le reste fait.
+  // Une erreur passagère, ou un refus qui ne vient pas de ces actions, n'annule rien.
+  function filetVerifier(){
+   try{
+    // Copie d'annulation faite juste avant (flushTravail) : le texte de la carrière est à jour, pas de seconde sérialisation.
+    if(peek('!!S')){if(typeof cleanSave!=='string'||cleanSave!==store['bdt-v1']||!peek('nativeSaveSections?.state===S'))run('nativeSaveCurrent()');validerCarriere(false,'repos');}
+    unvalidated=false;filetBase=null;cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
+   }catch(error){
+    if(error?.validation!==true){filetReporte=true;return;}
+    const n=filetRetour(error)?.annulees;if(!n)return;
+    const failure=Error(filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message);failure.storageFailure=true;
+    pendingFailure=failure;
+   }
+  }
   function flushWork(){
+   if(pendingCommit||undoPending||warmPending)return flushTravail()&&!filetDu();
+   if(filetDu())filetVerifier();
+   return true;
+  }
+  function flushTravail(){
    // Journal et projection par sections : copie d'annulation de la dernière décision (texte de la carrière), faite
    // après la réponse plutôt qu'avant.
    if(!pendingCommit&&undoPending){undoPending=false;if(peek('!!S')){run('nativeSaveCurrent()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;}return !warmPending;}
@@ -1389,7 +1503,7 @@ function createBridge(options={}){
    if(pending.day)return dayStep(pending);
    try{
     if(pending.stage===0){run(memoDomains?'nativeSaveCurrent();':'save();');pending.stage=1;return false;}
-    if(pending.stage===1){run('nativeValidateSaved('+pending.full+')');pending.stage=2;return false;}
+    if(pending.stage===1){validerCarriere(pending.full,pending.command);pending.stage=2;return false;}
     pendingCommit=null;
     if(pending.tick&&committedFiles&&seed===pending.prior.seed&&sameStore(store,pending.prior.store)&&profileFilesVersion()===committedFiles)clock=pending.prior.clock;
     else persist();
@@ -1409,16 +1523,24 @@ function createBridge(options={}){
    // Validation stricte d'une journée : les relevés différés de la mémoire de projection ne sont pas faits après elle.
    dropWarm();
    try{
-    if(pending.stage===1){if(pending.validate&&run('!!S')){run('nativeSaveCurrent()');run('nativeValidateSaved(false)');unvalidated=false;}pending.stage=2;return false;}
+    if(pending.stage===1){if(pending.validate&&run('!!S')){run('nativeSaveCurrent()');validerCarriere(false,pending.command);unvalidated=false;}pending.stage=2;return false;}
     pendingCommit=null;
     if(pending.save)fullSave();
     cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
     return true;
    }catch(error){
     pendingCommit=null;
+    // Contrôle interrompu par une erreur passagère : la journée reste, il est refait après la prochaine commande.
+    if(error?.doute===true&&filetBase){filetReporte=true;unvalidated=true;return true;}
+    const retour=filetRetour(error);
+    if(retour&&!retour.annulees)return true;
     const failure=Error('Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message);failure.command=pending.command;failure.storageFailure=true;
+    // Filet : actions notées depuis le dernier état validé déjà reprises jusqu'à la dernière enregistrable.
+    if(retour)failure.message=filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message;
+    else{
     try{restorePrior({...pending.prior,state:()=>({...pending.prior.state(),saveError:true})});}catch(restore){failure.message+=' Restauration impossible : '+restore.message;}
     if(journal){try{journal.truncate(pending.journalAt.offset,pending.journalAt.count);}catch(e){failure.message+=' Journal non raccourci : '+e.message;}}
+    }
     pendingFailure=failure;
     return true;
    }
@@ -1426,7 +1548,7 @@ function createBridge(options={}){
   function flushCommit(){while(!flushStep());}
   // Fermeture : en mode journal, sauvegarde complète si des actions attendent (en cas d'échec, le journal les garde).
   let repriseTerminee=false;
-  flushBeforeClose=()=>{if(!repriseTerminee)return;if(advanceSession){const session=advanceSession;advanceSession=null;try{finishAdvance(null,session,null);}catch{}}flushCommit();if(journal&&journal.count()>0&&!profileError)fullSave();};
+  flushBeforeClose=()=>{if(!repriseTerminee)return;if(advanceSession){const session=advanceSession;advanceSession=null;try{finishAdvance(null,session,null);}catch{}}flushCommit();if(journal&&journal.count()>0&&!profileError){try{fullSave();}catch(error){const retour=filetRetour(error);if(!retour||retour.doute)throw error;if(journal.count()>0)fullSave();}}};
   // Instrumentation des allers-retours (CD_ENGINE_TIMING=1) : durées par phase, sans effet sur la simulation.
   const timing=options.timing===true||process.env.CD_ENGINE_TIMING==='1';let phases=null,phaseAt=0;
   const mark=label=>{if(!phases)return;const now=performance.now();phases[label]=Math.round(((phases[label]||0)+now-phaseAt)*10)/10;phaseAt=now;};
@@ -2080,6 +2202,9 @@ function createBridge(options={}){
       visagesClubs.assurer(run('S'),portraitLooks);
       // Défis de période du conseil (defis-conseil.cjs) : carrières créées depuis le 19/12/2026 ; le journal porte la marque `defisConseil`.
       if(replay?replay.defisConseil===true:process.env.CD_DEFIS_CONSEIL!=='0')run('nativeSystems.domain("defisConseil").activer(S)');
+      // Consignes de match gardées et brassard (consignes-capitaine.cjs) : carrières créées depuis le 22/12/2026 ; marque `consignesCapitaine`.
+      // `nativeAncienConsignesCapitaine` (journal-marques.cjs) : création d'avant, rien de posé.
+      if(ctx.nativeAncienConsignesCapitaine!==true&&(replay?replay.consignesCapitaine===true:process.env.CD_CONSIGNES_CAPITAINE!=='0'))run('nativeSystems.domain("consignesCapitaine").activer(S)');
 
       // Suspensions après carton (suspensions.cjs) : carrières créées dans la partie du joueur depuis le 07/12/2026 ;
       // les carrières déjà commencées restent sans. Carrières de test : `suspensionsCartons: true`.
@@ -2089,6 +2214,10 @@ function createBridge(options={}){
       // Dilemmes de gestion (dilemmes-carriere.cjs) : carrières créées depuis le 19/12/2026 ; le journal porte la marque `dilemmes`,
       // un ancien journal (sans marque) se rejoue sans dilemme. Tests : `dilemmes: true`.
       if(replay?replay.dilemmes===true:(options.dilemmes??options.partieJoueur===true)&&process.env.CD_DILEMMES!=='0')run('S.dilemmesVersion=1');
+      // Courrier sans limite par jour (club-mail.cjs plafondJour ; décision de Léo du 22/12/2026 : « on peut retirer la limite ») :
+      // carrières créées depuis dans la partie du joueur ; le journal porte la marque `courrierSansLimite`, un ancien journal (sans
+      // marque) se rejoue avec la limite. Carrières déjà commencées et carrières de test : limite de 3 gardée, sauf `courrierSansLimite: true`.
+      if(replay?replay.courrierSansLimite===true:(options.courrierSansLimite??options.partieJoueur===true))run('if(CDWorldCareer.active(S))S.courrierSansLimite={version:1};');
       // Rôle promis au contrat sanctionné (role-contrat.cjs) : carrières nouvelles ; marque de journal `rolesPromis`. Tests : `rolesPromis: true`.
       if(replay?replay.rolesPromis===true:options.rolesPromis??options.partieJoueur===true)run('if(CDWorldCareer.active(S))S.rolesPromis={version:1};');
       // Entraînement et centre de formation à vrais choix (choix-formation.cjs, 22/12/2026) : même règle, marque `choixFormation`.
@@ -2231,7 +2360,7 @@ function createBridge(options={}){
      }
      mark('commande');
      // Décision regroupée (voir COALESCING) : sa validation stricte n'est pas sautée, même un jour de semaine.
-     if(advancesWithinWeek){if(!sessionDay){run('save()');if(coalescing)run('nativeValidateSaved('+coalescing.full+')');if(memoDomains&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
+     if(advancesWithinWeek){if(!sessionDay){run('save()');if(coalescing)validerCarriere(coalescing.full,command);if(memoDomains&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
      // Validation complète (sans reprise des sections) à la création, à l'import et à chaque fin de semaine ou
      // de saison ; entre deux, les sections dont le texte sauvegardé n'a pas changé ne sont pas reparcourues.
      // Joueurs de complément créés ici, après les observateurs : fragilité et familiarité posées tout de suite (sinon la
@@ -2242,7 +2371,7 @@ function createBridge(options={}){
       // Jour différé : validation stricte après la réponse ; le texte assemblé ici sert à la projection et à la copie
       // d'annulation de la commande suivante (jour de « Continuer » : texte assemblé une fois, à l'arrêt).
       else if(dayAfter){dayCheck=true;if(!sessionDay){run('save();');mark('serialisation');if(memoDomains)run('nativeSectionsFresh=true');}}
-      else{run('save();');mark('serialisation');run('nativeValidateSaved('+(FULL_VALIDATION.has(command)||coalescing?.full===true)+')');unvalidated=false;
+      else{run('save();');mark('serialisation');validerCarriere(FULL_VALIDATION.has(command)||coalescing?.full===true,command);unvalidated=false;
        // Validation partielle : elle ne modifie pas la carrière, le texte qui vient d'être assemblé sert à la projection.
        if(memoDomains&&!FULL_VALIDATION.has(command)&&coalescing?.full!==true)run('nativeSectionsFresh=true');}}
      mark('validation_sauvegarde');
@@ -2267,7 +2396,7 @@ function createBridge(options={}){
       let planned=null;
       if(dayAfter){
        // Jour différé : noté avant la réponse ; validation et sauvegarde complète due après (flushStep).
-       const at={offset:journal.size(),count:journal.count()};journalAppend(command,request.payload??{},priorSeed,priorProgramme);undoPending=false;
+       filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});const at=journal.position();journalAppend(command,request.payload??{},priorSeed,priorProgramme);undoPending=false;
        const due=fullSaveDue();if(due)planned=dateKey();
        if(dayCheck)unvalidated=true;
        if(dayCheck||due)pendingCommit={command,day:true,stage:1,validate:dayCheck,save:due,journalAt:at,prior:{seed:priorSeed,clock:priorClock,store:priorStore,state:priorState,text:priorStateText,fromSave:priorFromSave}};
@@ -2275,7 +2404,7 @@ function createBridge(options={}){
       // Pendant un match (preMatch), rien n'est noté ; « Sauvegarder » écrit le profil d'avant le coup d'envoi. Le match
       // validé n'étant pas au journal, sa validation est suivie d'une sauvegarde complète.
       else if(closesMatch||(preMatch?SYNC_COMMANDS.has(command)||!!restoring:!defer&&(SYNC_COMMANDS.has(command)||restoring||resumeCheckpoint)||fullSaveDue())){fullSave();undoPending=false;}
-      else journalAppend(command,request.payload??{},priorSeed,priorProgramme);
+      else{if(defer&&!preMatch){filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});if(filetBase)filetBase.decision=true;}journalAppend(command,request.payload??{},priorSeed,priorProgramme);}
       cleanSave=undoPending?null:typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
       model.meta.autosave=autosaveMeta(planned);
      }else if(defer){
@@ -2320,10 +2449,13 @@ function createBridge(options={}){
    }catch(error){
     if(replay)throw error;projectionCache.clear();
     if(error.sessionRestore)return {id,ok:false,model:null,sessionRestore:true,error:error.message};
+    // Filet : contrôle refusé (la commande vient d'être annulée) alors que des actions d'avant n'avaient pas encore été
+    // contrôlées : reprise jusqu'à la dernière enregistrable.
+    if(error?.validation===true&&filetBase&&!light&&filetRetour(error)?.annulees)error.filetRetour=true;
     // Commande refusée sans effet (carrière rétablie telle qu'avant la commande, ou jamais modifiée) alors que
     // l'interface détient déjà le modèle de cet état : réponse légère (message + « rien n'a changé ») au lieu d'une
     // projection complète. Échec d'écriture, packs ou profil : modèle complet comme avant.
-    if(lightErrors&&!closed&&!error.storageFailure&&!LIGHT_ERROR_EXCLUDED.has(request?.command)&&modelEpoch===epochBefore){stateEpoch=epochBefore;return lightError(id,error.message);}
+    if(lightErrors&&!closed&&!error.storageFailure&&!error.filetRetour&&!LIGHT_ERROR_EXCLUDED.has(request?.command)&&modelEpoch===epochBefore){stateEpoch=epochBefore;return lightError(id,error.message);}
     return {id,ok:false,model:closed?null:snapshot(),error:error.message};
    }finally{
     if(replay||ancienOrdreDimanche)delete ctx.nativeAncienOrdreDimanche;
@@ -2390,7 +2522,7 @@ function createBridge(options={}){
   // sur Continuer montre le suivant sans avancer ; en mémoire seulement (rien n'est écrit dans la carrière), oubliés
   // dès que la date change ou qu'une autre carrière est ouverte.
   let infoQueue=null;
-  const advanceSignal=()=>JSON.parse(run('JSON.stringify('+continuer.SIGNAL_SOURCE+')'));
+  const advanceSignal=()=>continuer.pourLeManager(JSON.parse(run('JSON.stringify('+continuer.SIGNAL_SOURCE+')')));
   // Prochain arrêt prévisible de « Continuer » (info-bulle du bouton) : rencontre du club, reprise de
   // l'entraînement ou rendez-vous en file. Lecture seule, seulement en calendrier journalier.
   const repriseDate=()=>run("(()=>{try{return CDReprise.project()?.club?.date??null}catch(e){return null}})()");
@@ -2432,9 +2564,12 @@ function createBridge(options={}){
    }catch(error){
     // Écriture impossible : la carrière revient au jour de départ, comme un « Jour suivant » refusé.
     if(pendingCommit?.day)pendingCommit=null;
+    if(error?.doute===true&&filetBase)filetReporte=true;
+    else if(!filetRetour(error)){
     try{restorePrior({...session.start,state:()=>({state:JSON.parse(session.start.text),playback:null,saveError:true})});}catch{}
     // Les jours notés pendant cette avance sont retirés du journal : il décrit de nouveau la carrière en mémoire.
     if(journal&&session.journalAt){try{journal.truncate(session.journalAt.offset,session.journalAt.count);}catch(e){error.message+=' Journal non raccourci : '+e.message;}}
+    }
     projectionCache.clear();
     return {id,ok:false,model:closed?null:snapshot(),error:error.message};
    }
@@ -2493,7 +2628,7 @@ function createBridge(options={}){
    if(!current.start){
     const fromSave=cleanSave!==null&&store['bdt-v1']===cleanSave;
     current.start={seed,clock,store:copyStore(store),text:fromSave?cleanSave:run('JSON.stringify(S)'),fromSave};
-    if(journal)current.journalAt={offset:journal.size(),count:journal.count()};
+    if(journal){try{current.journalAt=journal.position();}catch(error){return {id,ok:false,model:snapshot(),error:'Journal de sauvegarde inaccessible : '+error.message};}filetNoter(current.start,current.journalAt);}
    }
    // Décision de préparation attendue aujourd'hui (reprise.cjs) : refus comme un rendez-vous obligatoire,
    // sans rien écrire ; « Jour suivant », lui, la confie au staff.
@@ -2545,6 +2680,7 @@ function createBridge(options={}){
   function handle(request){
    if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
    const response=handleFrontiere(request);
+   if(filetAvis&&response?.ok===false){filetAvis=null;filetAntiBlocage.retirerAvis(dataDir);}
    if(remplacement===null&&!leanModel&&!closed){
     const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
     if(textes)remplacement=staff.presentateur(textes)??false;
@@ -2561,6 +2697,9 @@ function createBridge(options={}){
     const done=finishAdvance(null,session,null);
     if(!done.ok){const id=Number.isSafeInteger(request?.id)||typeof request?.id==='string'?request.id:null;return {id,ok:false,model:done.model,error:done.error};}
    }
+   // Filet : une décision pas encore contrôlée l'est avant de faire avancer le temps (« Continuer » : toute action, une journée
+   // comprise). Refusée, elle est annulée seule et rien n'est joué ; sinon l'avance entière serait annulée avec elle.
+   if((request?.command==='advance_until_event'||filetBase?.decision&&(PRESS_PROGRESSION.has(request?.command)||request?.command==='preseason_advance'))&&filetDu())flushCommit();
    // Décision en attente : regroupée dans une commande écrite avant sa réponse, écrite d'abord sinon. Une commande
    // regroupée refusée laisse la décision en mémoire et en attente (sérialisation reprise du début).
    // Un jour différé n'est pas regroupé : sa validation et sa sauvegarde se terminent d'abord.
@@ -2572,7 +2711,7 @@ function createBridge(options={}){
     const id=Number.isSafeInteger(request?.id)&&request.id>=0||typeof request?.id==='string'&&request.id.length>0&&request.id.length<=100&&!/[\r\n]/.test(request.id)?request.id:null;
     return {id,ok:false,model:closed?null:snapshot(),error:failure.message};
    }
-   pendingFailure=null;
+   pendingFailure=null;filetReporte=false;
    // Toute commande autre qu'une lecture peut modifier la carrière : le texte des sections n'est plus réputé à jour.
    if(!READ_ONLY.has(request?.command))peek('nativeSectionsFresh=false');
    const reading=request?.command==='snapshot'||request?.command==='national_edition'||request?.command==='national_xv'||request?.command==='national_groupe';
@@ -2586,10 +2725,12 @@ function createBridge(options={}){
    }finally{if(coalescing&&pendingCommit===coalescing)coalescing.stage=0;coalescing=null;lastFlushMs=0;allowProjectionCache=false;if(!reading)projectionCache.clear();}
   }
   // Écriture de la décision en attente (boucle stdio : dès que la réponse est partie). Renvoie la durée en ms.
-  const flush=()=>{if(!pendingCommit&&!undoPending&&!warmPending)return 0;const started=performance.now();flushCommit();return performance.now()-started;};
+  const flush=()=>{if(!pendingCommit&&!undoPending&&!warmPending&&!filetDu())return 0;const started=performance.now();flushCommit();return performance.now()-started;};
   const pending=()=>pendingCommit?pendingCommit.command:null;
   // Une étape de l'écriture en attente (boucle stdio) : vrai quand il ne reste rien à écrire.
   const flushNext=()=>flushStep();
+  // Il ne reste que le contrôle du filet anti-blocage : la boucle stdio attend un moment de calme avant de le faire.
+  const filetSeul=()=>!pendingCommit&&!undoPending&&!warmPending&&filetDu();
   // Les tests réécrivent la ligne de retour ci-dessous : écriture différée exposée sur handle (handle.flush, handle.pending).
   // Carrière en mémoire identique au profil publié (mode journal, rien en attente ni à rejouer, journal vide, même graine,
   // horloge et magasin, fichier inchangé) : career-slots.cjs ferme alors le moteur sans sauvegarde complète (≈ 1,2 s sur
@@ -2601,7 +2742,7 @@ function createBridge(options={}){
    return journal.count()===0&&typeof store['bdt-v1']==='string'&&memeQuePublie();
   };
   const afficher=ligne=>remplacement?remplacement(ligne):ligne;
-  Object.assign(handle,{flush,pending,flushStep:flushNext,publieIntact,afficher});
+  Object.assign(handle,{flush,pending,flushStep:flushNext,filetSeul,publieIntact,afficher});
   // Reprise du journal au chargement : actions notées depuis la dernière sauvegarde complète, rejouées sur le profil
   // chargé avec leur horloge et leur graine ; la graine obtenue après chaque action doit être celle notée. Un journal
   // qui ne peut pas être repris n'est jamais effacé : il est conservé sous un autre nom et le joueur en est informé.
@@ -2671,7 +2812,7 @@ function createBridge(options={}){
    const versionRecrue=a=>Object.hasOwn(a,'vRecrue')?a.vRecrue:0;
    const versionDate=a=>Object.hasOwn(a,'vDate')?a.vDate:0;
    const versionRegion=a=>Object.hasOwn(a,'vRegion')?a.vRegion:0;
-   const apply=count=>{
+   const apply=(count,apres=null)=>{
     let precedente=null,adapter=true;
     for(let i=0;i<count;i++){
      const a=actions[i],version=versionAction(a),regime=regimeDe(a),marche=versionMarche(a),recrue=versionRecrue(a),dateV=versionDate(a),regionV=versionRegion(a);
@@ -2713,6 +2854,7 @@ function createBridge(options={}){
      }catch(error){reason=a.c+' : '+error.message;return i;}
      finally{delete ctx.nativeContractRulesVersion;delete ctx.nativeDirectionRulesVersion;delete ctx.nativeJournalReplay;delete ctx.nativeReglesMarcheJournal;delete ctx.nativeReglesRecrueJournal;delete ctx.nativeReglesDateJournal;delete ctx.nativeReglesRegionJournal;delete ctx.nativeReglesSalaireMaxJournal;delete ctx.nativeBancVersion;delete ctx.nativeFinisseursVersion;delete ctx.nativeRepriseHistorique;delete ctx.nativeObjectifMontantHistorique;ctx.nativeReglesPretsJournal=options.pretsPros===false?undefined:REGLES_PRETS_JOURNAL;}
      if(seed!==a.e){reason=a.c+' : résultat différent de celui noté';return i;}
+     if(apres)apres(i+1);
     }
     return count;
    };
@@ -2785,14 +2927,52 @@ function createBridge(options={}){
      else{restaurerBase();if(apply(applied)!==applied){restaurerBase();applied=0;}}
     }
    }
-   // Rejeu avec les rôles d'avant : alignement des rôles maintenant, comme au chargement d'un profil d'alors.
-   if(ctx.nativeRolesAvantAlignement===true){delete ctx.nativeRolesAvantAlignement;delete ctx.nativeAnnulationRoles;run('CDStaffCareer.alignRoles(S)');}
-   delete ctx.nativeAnnulationRoles;
-   const reprisePartielle=applied<actions.length;
+   // Corrections de fin de reprise. Rejeu avec les rôles d'avant : alignement des rôles maintenant, comme au chargement d'un
+   // profil d'alors.
+   const rolesAvant=ctx.nativeRolesAvantAlignement===true,annulation=ctx.nativeAnnulationRoles;
+   let reprisePartielle=applied<actions.length,migre=false,contratsAdaptes=false;
    if(matchCut!==null){applied=matchCut;matchResumeNotice=PRE_MATCH_NOTICE;}
-   ctx.nativeReglesDettesJournal=REGLES_DETTES_JOURNAL;
-   const migre=(!applied||versionAction(actions[applied-1])!==REGLES_DETTES_JOURNAL)&&reprendreFinances();
-   const contratsAdaptes=run('nativeCorrigerContrats()');
+   const terminer=nombre=>{
+    delete ctx.nativeRolesAvantAlignement;
+    if(rolesAvant){delete ctx.nativeAnnulationRoles;run('CDStaffCareer.alignRoles(S)');}
+    delete ctx.nativeAnnulationRoles;
+    ctx.nativeReglesDettesJournal=REGLES_DETTES_JOURNAL;
+    migre=(!nombre||versionAction(actions[nombre-1])!==REGLES_DETTES_JOURNAL)&&reprendreFinances();
+    contratsAdaptes=run('nativeCorrigerContrats()');
+   };
+   const reposerRoles=()=>{if(rolesAvant){ctx.nativeAnnulationRoles=annulation;ctx.nativeRolesAvantAlignement=true;}};
+   terminer(applied);
+   // Filet anti-blocage : carrière reprise et corrigée que le contrôle de la sauvegarde refuse pourtant (action fautive notée
+   // par une version d'avant le filet : chaque sauvegarde était refusée, chaque relance la rejouait). Reprise jusqu'à la
+   // DERNIÈRE action après laquelle la carrière, corrigée de même, passe le contrôle (une faute réparée depuis ne coûte
+   // rien) ; la suite est conservée à part. Doute, ou profil de départ refusé lui aussi : tout est gardé, comme avant.
+   let filetCause=null;
+   if(filetActif&&applied>0){
+    let refus=null;
+    try{peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');run('save()');validerCarriere(true,'reprise du journal');}catch(error){if(error?.validation===true)refus=error;}
+    if(refus){
+     const total=applied,bons=new Set();let vues=0,doute=false,bon=-1;
+     const revenir=k=>{reposerRoles();restaurerBase();if(apply(k)!==k)return false;terminer(k);return true;};
+     // Passage unique : après chaque action, corrections et contrôle sur une copie de la carrière.
+     const essai=k=>{
+      const g=seed,h=clock,m=copyStore(store);vues=k;
+      run('globalThis.nativeFiletVraie=S;S=JSON.parse(JSON.stringify(S));');
+      try{terminer(k);const etat=filetEtat();if(etat==='bon')bons.add(k);else if(etat==='doute')doute=true;}catch{doute=true;}
+      finally{run('S=nativeFiletVraie;delete globalThis.nativeFiletVraie;nativeSaveSections=null;nativeSectionsFresh=false;');seed=g;clock=h;store=m;reposerRoles();}
+     };
+     try{
+      reposerRoles();restaurerBase();apply(total,essai);
+      // Suite retenue vérifiée pour de bon, sans copie ; actions que le passage n'a pas pu voir : essayées une à une.
+      for(let k=total-1;k>=0&&!doute;k--){
+       if(k>0&&k<=vues&&!bons.has(k))continue;
+       if(!revenir(k))continue;
+       const etat=filetEtat();if(etat==='doute')doute=true;else if(etat==='bon'){bon=k;break;}
+      }
+     }catch{doute=true;}
+     if(doute||bon<0){bon=-1;if(!revenir(total))throw Error('Reprise du journal impossible.');filetSain=doute;}
+     else{applied=bon;reprisePartielle=true;if(matchCut!==null){matchCut=null;matchResumeNotice=null;}filetCause=refus;}
+    }
+   }
    const kept=reprisePartielle?journal.preserve('non-rejoue'):matchCut!==null?journal.preserve('avant-match'):null;
    journal.reset(loadedSha,actions.slice(0,applied).map((a,i)=>{
     // vMarche et vRecrue restent absentes sur une ligne de main : absente vaut 0 au rejeu suivant.
@@ -2806,11 +2986,17 @@ function createBridge(options={}){
    // Actions rejouées sans projection : versions des sections de la carrière toutes relues à la projection suivante.
    projectionCache.clear();peek('nativeSectionsFresh=false');if(sectionsOn)run('nativeStateVersions.reset()');if(applied||resumeCheckpoint||contratsAdaptes||migre||demarqueBanc||demarque)run('save()');cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
    const ms=Math.round(performance.now()-started);
-   journalNotice=kept&&matchCut===null?{alert:true,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' sur '+actions.length+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée ('+reason+' ; journal conservé : '+kept+').'}
+   // Avis du filet : court (une ligne en pied d'écran), sans nom technique ; `stockage:false` : la sauvegarde, elle, marche.
+   if(filetCause){
+    const annulees=actions.length-applied;
+    journalNotice={alert:true,stockage:false,replayed:applied,total:actions.length,ms,journal:kept,diagnostic:filetCause.filet?.fichier??null,text:annulees+' action'+(annulees>1?'s annulées':' annulée')+' sur '+actions.length+' : '+filetAntiBlocage.phrase(filetCause.filet?.rapport?.lieu??null)};
+   }else journalNotice=kept&&matchCut===null?{alert:true,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' sur '+actions.length+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde ; la suite n’a pas pu être rejouée ('+reason+' ; journal conservé : '+kept+').'}
     :{alert:false,replayed:applied,total:actions.length,ms,text:applied+' action'+(applied>1?'s':'')+' reprise'+(applied>1?'s':'')+' depuis le journal de sauvegarde après un arrêt imprévu.'};
    return true;
   }
   if(!resumeJournal()){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
+  // Annulation faite en quittant (ou juste avant) : dite maintenant.
+  if(filetActif&&!profileError){const avis=filetAntiBlocage.lireAvis(dataDir,loadedSha);if(avis){filetAntiBlocage.retirerAvis(dataDir);if(!journalNotice?.alert)journalNotice={alert:true,stockage:false,text:avis.text};}}
   // Le jalon influe sur l'humeur des tribunes. Rejouer d'abord les actions avec l'objectif qu'elles avaient.
   if(loadedProfile&&!profileError&&run("nativeSystems.domain('clubStrategy').resumePresidentObjective()")){
    resumeCheckpoint??=captureResumeCheckpoint();
@@ -2880,6 +3066,7 @@ if(require.main===module){
  }
  catch(e){process.stdout.write(JSON.stringify({id:null,ok:false,model:null,error:e.message})+'\n');process.exitCode=1;return;}
  const input=readline.createInterface({input:process.stdin,crlfDelay:Infinity}),delta=require('./model-delta.cjs').createEncoder();
+ let commandes=0;
  input.on('line',line=>{
   // L'interface Godot annonce la révision du modèle qu'elle détient : réponse différentielle.
   let result,base=null;try{const bytes=Buffer.byteLength(line);if(bytes>CHAMP_REQUEST_LIMIT_BYTES)throw Error('Message trop volumineux.');const request=JSON.parse(line);if(bytes>REQUEST_LIMIT_BYTES){if(request.command!=='import'||typeof request.payload?.text!=='string'||Buffer.byteLength(request.payload.text,'utf8')>CHAMP_IMPORT_LIMIT_BYTES)throw Error('Message trop volumineux.');const document=JSON.parse(request.payload.text),edition=worldEditions.forState(document?.state);/* Export compressé (v4) : son édition n'est connue qu'après décompression ; parseSaveDocument compare alors le fichier au plafond de l'édition. */const compressed=document?.exportVersion===4&&typeof document.data==='string';if(!compressed&&(!edition||bytes>edition.limits.requestBytes||Buffer.byteLength(request.payload.text,'utf8')>edition.limits.saveBytes))throw Error('Message trop volumineux.');}if(Number.isSafeInteger(request?.base))base=request.base;
@@ -2892,8 +3079,12 @@ if(require.main===module){
   }catch(e){result={id:null,ok:false,model:null,error:e.message};}
   // La réponse part d'abord ; la décision courante en attente est écrite ensuite, pendant que l'interface affiche.
   // Par étapes (voir flushStep) : une commande arrivée entre deux étapes est lue sans attendre la fin de l'écriture.
-  const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)setImmediate(step);};
-  process.stdout.write(bridge.handle.afficher(base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>setImmediate(step));if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
+  // Contrôle du filet (≈ 0,3 s) : après 0,7 s sans commande, une rafale de décisions n'attend donc pas et n'est contrôlée
+  // qu'une fois (coupure avant lui : le chargement contrôle les actions reprises).
+  const tour=++commandes;
+  const step=()=>{let done=true;try{done=bridge.handle.flushStep();}catch{}if(!done)suite();};
+  const suite=()=>{if(bridge.handle.filetSeul?.())setTimeout(()=>{if(tour===commandes)step();},700).unref();else setImmediate(step);};
+  process.stdout.write(bridge.handle.afficher(base===null?JSON.stringify(require('./model-delta.cjs').materialize(result)):delta.encode(result,base))+'\n',()=>suite());if(result.ok&&line&&JSON.parse(line).command==='shutdown'){input.close();process.stdin.destroy();}
  });
  input.on('close',()=>bridge.close());process.on('exit',()=>bridge.close());
 }

@@ -18,6 +18,8 @@
  function pairKey(a,b){return [a,b].sort().join('|')}
  function records(s){return Array.isArray(s?.v70Relations?.pairs)?s.v70Relations.pairs:[]}
  function leader(s){
+  // Capitaine désigné par le manager (native/engine/consignes-capitaine.cjs), sinon le vice : il parle au nom du groupe.
+  const brassard=typeof CDBrassard!=='undefined'?CDBrassard.designe(s):null;if(brassard)return brassard;
   const available=roster(s).filter(p=>!p.injury&&p.condition>=60&&(p.satisfaction?.score??65)>=55);
   return available.sort((a,b)=>(b.skills?.mental??b.rating??50)-(a.skills?.mental??a.rating??50)||String(a.id).localeCompare(String(b.id)))[0]||null;
  }

@@ -121,6 +121,8 @@ function rejouer(sansRepere, visages = true) {
     producteur.bridge.vm.run('globalThis.nativeAncienVedettes=true');
     // Même règle pour les berceaux (22/12/2026) : la carrière de départ n'a pas leur repère (S.berceauxVersion).
     producteur.bridge.vm.run('globalThis.nativeAncienBerceaux=true');
+    // Même règle pour les consignes gardées et le brassard (22/12/2026) : la carrière de départ n'a pas S.consignesCapitaine.
+    producteur.bridge.vm.run('globalThis.nativeAncienConsignesCapitaine=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
 
     const base = fs.readFileSync(fichier);

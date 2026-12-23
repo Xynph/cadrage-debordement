@@ -958,6 +958,7 @@ func repeindre() -> void:
 	_dernier = [model, live, direct, appliquer]
 	var equipes: Array = _equipes
 	terrain.direct = direct
+	terrain.regler_brassard(live)
 	terrain.queue_redraw()
 	_etat(live, direct, equipes)
 	_pilotage = Pilotage.pilotage(live)
