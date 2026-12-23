@@ -523,13 +523,18 @@ const MAX_CARTES_DEPART = 60;
       const missed = p => { const c = commotionApi(); return c ? c.missedMatches(F.s, p, F.season) : 0; };
       // Sans absence médicale : règle d'origine ; avec, on juge sur au moins trois matchs où il était disponible.
       const deficit = p => { const m = missed(p), dispo = played - m; return (m === 0 || dispo >= 3) && (Number(p.dev?.appearances) || 0) <= Math.floor(dispo / 3); };
-      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && deficit(p))
+      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && deficit(p))
         .sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id)));
       // Le plus lésé qui n'a pas déjà écrit dans cette fenêtre de 30 jours (marque plaintesSuivantes) ; avant, un joueur
       // déjà servi bloquait la plainte de tous les autres jusqu'à la fenêtre suivante.
       const cle = p => p.id + ':' + F.s.season + ':' + Math.floor(dayNumber(F.d) / 30);
       const p = globalThis.nativeAncienPlaintesSuivantes === true ? list[0] : list.find(x => !st?.sent?.['temps_de_jeu:' + cle(x)]); if (!p) return [];
       return [{ key: cle(p), player: p.id, vars: { ...playerVars(p), minutes: Number(p.dev?.minutes) || 0 } }];
+    },
+    // Rôle promis au contrat non tenu (role-contrat.cjs, marque de carrière rolesPromis) : `palier` du type.
+    role_promis(F, t) {
+      if (typeof rolePromisCourriers !== 'function') return [];
+      return rolePromisCourriers(t.palier).map(x => ({ key: x.key, player: x.p.id, vars: { ...playerVars(x.p), role: { titulaire: 'une place de titulaire', rotation: 'une place dans la rotation' }[x.role] || 'du temps de jeu' } }));
     },
     promesse_tenue(F) { return promiseOutcome(F, 'kept'); },
     promesse_rompue(F) { return promiseOutcome(F, 'broken'); },
@@ -776,6 +781,13 @@ const MAX_CARTES_DEPART = 60;
     // Vente de joueurs (vente-joueurs.cjs) : une offre reçue = un courrier ; accord exécuté ou tombé = un courrier.
     // Pendant la période des mutations, les offres sont regroupées dans le « Point mercato » ; une offre déjà annoncée
     // là n'est pas redonnée seule après la période.
+    // Offre reçue pour un joueur mis sur la liste des prêts (prets-pros.cjs).
+    pret_offre(F) {
+      return (F.s.pretsPros?.offres || []).filter(o => o.statut === 'ouverte' && o.expire >= F.d).flatMap(o => {
+        const p = F.players.find(x => x.id === o.joueur);
+        return p ? [{ key: o.id, player: p.id, club: o.club, vars: { ...playerVars(p), accueil: F.name(o.club), temps: { titulaire: 'une place de titulaire', rotation: 'du temps de jeu en rotation', appoint: 'un rôle de doublure' }[o.temps] || '' } }] : [];
+      });
+    },
     offre_transfert(F, t, st) {
       if (typeof venteCourriers !== 'function' || mercato(F.d)?.ouverte) return [];
       return venteCourriers(F.s).filter(c => !dejaVu(st, F.s, 'o:' + c.key));
@@ -1429,6 +1441,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.entrainement) out.push('Séance : ' + (MODE_LABELS[e.entrainement] || e.entrainement));
     if (e.focus) out.push('Préparation : ' + (FOCUS_LABELS[e.focus] || e.focus));
     if (e.promesse) out.push('Promesse de temps de jeu (3 rencontres)');
+    if (e.role) out.push({ revoir: 'Un rôle de moins', patienter: 'Deux matchs de répit', laisser: 'Sur la liste des transferts', refuser: 'Il reste, sans prolonger' }[e.role] || e.role);
     if (e.promouvoir) out.push('Premier contrat professionnel');
     if (e.fideliser) { const f = mail && typeof CDNativeAcademy !== 'undefined' ? CDNativeAcademy.fidelisation(S, mail.player) : null; out.push(f?.prix ? 'Coût ' + euros(f.prix) + ' €' : 'Il reste au centre'); }
     if (Number.isFinite(e.caisse) && e.caisse) out.push((e.caisse > 0 ? 'Recette ' : 'Coût ') + euros(Math.abs(e.caisse)) + ' €');
@@ -1482,6 +1495,7 @@ const MAX_CARTES_DEPART = 60;
       if (s.live) return 'Promesse possible une fois la journée close.';
       if (typeof satisfactionActive !== 'function' || !satisfactionActive() || s.phase !== 'league' || s.round > 23 || Object.keys(s.economy?.talks || {}).length || p.injury || p.satisfaction?.promise) return 'Promesse impossible : phase régulière, joueur apte et sans promesse en cours.';
     }
+    if (e.role) { const raison = !p ? 'Ce joueur ne fait plus partie de l’effectif.' : s.live ? 'Possible une fois la journée close.' : typeof rolePromisRefus === 'function' ? rolePromisRefus(p, e.role) : 'Indisponible.'; if (raison) return raison; }
     if (e.contratDS || e.consigneDS) {
       if (typeof dsContratsRefus !== 'function') return 'Le directeur sportif ne gère pas les contrats.';
       const raison = dsContratsRefus(e.contratDS || e.consigneDS, m.player);
@@ -1558,6 +1572,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; n -= cout((sx.frais || 1500) + (sx.alourdie || 7500) / 2); }
     if (e.suite && !e.appel) n += 1;
     if (e.promesse) n += x.satisfaction < 45 ? 2 : -2;
+    if (e.role) n -= 6;
     if (e.promouvoir) n -= 1;
     if (e.pret === 'vendre') n -= 6;
     if (e.contratDS) n -= 3;
@@ -1589,6 +1604,8 @@ const MAX_CARTES_DEPART = 60;
     if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
     if (e.focus) return 'jeu';
     if (e.promesse) return 'promesse';
+    if (e.role === 'revoir' || e.role === 'laisser') return 'direction';
+    if (e.role === 'patienter') return 'attente';
     if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || e.fideliser || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
     if (e.doublon || e.repos_liste) return 'competition';
     if (pos('caisse')) return 'argent';
@@ -1730,6 +1747,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.entrainement) s.training = e.entrainement;
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
+    if (e.role) check(rolePromisRepondre(p, e.role) === true, 'réponse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
     if (e.fideliser) check(CDNativeAcademy.fidelisation(s, m.player).agir?.() === true, 'fidélisation refusée');
     if (e.contratDS) {

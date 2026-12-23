@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const planning = require('../native/engine/calendar-planning.cjs');
 const { REGLES } = require('../native/engine/choix-formation.cjs');
-const { ouvrir, creer } = require('./helpers/carriere-monde.cjs');
+const { ouvrir, creer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
 
 // 1. Calcul pur.
 const jours = ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-27'];
@@ -227,6 +227,32 @@ for (const regle of [true, false]) {
     assert.equal(run("CM.deposerJeuneParti(S,'x:1',{joueur:'Test',poste:'Pilier',age:18,rival:'Club',indemnite:'2 900'},3)"), true);
     assert.match(lire("CM.project().mails.find(m=>m.type==='jeune_parti')").corps, /2 900 €/);
     run('CM.validate(S)');
+  } finally { jeu.fermer(); }
+}
+
+// Match confirmé, journée pas encore close : la lettre dit pourquoi « Le fidéliser » attend, prix toujours affiché, puis la
+// réponse passe une fois la journée close.
+{
+  const jeu = ouvrir({ testVm: true, choixFormation: true });
+  try {
+    let model = creer(jeu);
+    const run = x => jeu.bridge.vm.run(x), lire = x => JSON.parse(run('JSON.stringify(' + x + ')'));
+    jeu.call('academy_activate', { ...lire('({season:S.season,week:S.franceMode?.week??S.round,club:S.club})'), confirmed: true });
+    model = jouerLeMatch(jeu, jusquAuMatch(jeu, model));
+    assert.equal(run('!!S.live&&S.worldMode.resultConfirmed===true'), true, 'match confirmé, journée ouverte');
+    run("globalThis.CM=nativeSystems.domain('clubMail');for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);S.clubs[S.club].cash=1e7;");
+    const jour = n => new Date(Date.parse(model.meta.calendarToday) + n * 864e5).toISOString().slice(0, 10);
+    run(`(()=>{const w=S.worldMode.week;S.worldMode.week=29;try{CM.recevoir(S,'${jour(1)}');CM.recevoir(S,'${jour(2)}');}finally{S.worldMode.week=w;}})()`);
+    const lettre = () => lire("CM.project().mails.find(m=>m.type==='jeune_convoite')"), a = lettre(), caisse = lire('S.clubs[S.club].cash');
+    assert.equal(a.reponses[0].disponible, false, 'journée ouverte : « Le fidéliser » attend');
+    assert.equal(a.reponses[0].raison, 'Possible une fois la journée close.');
+    assert.match(a.reponses[0].effets, /Coût/, 'le prix reste affiché');
+    assert.equal(jeu.brut('club_mail_reply', { id: a.id, choice: 'fideliser' }).ok, false);
+    assert.equal(lire('S.clubs[S.club].cash'), caisse, 'rien de payé');
+    run('globalThis.enDirect=S.live;S.live=null;');
+    assert.equal(lettre().reponses[0].disponible, true, 'journée close : la réponse est ouverte');
+    run("S.phase='ended'");
+    assert.equal(lettre().reponses[0].raison, 'La saison est terminée.');
   } finally { jeu.fermer(); }
 }
 

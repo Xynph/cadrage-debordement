@@ -17,7 +17,7 @@
 //    reste hors de ce module) ; Nationale : jusqu'au 31 mars.
 //
 // En jeu depuis l'onglet Effectif › Prêts (maquette B, 08/12/2026) : un joueur déposé sur un club (`pret_pro_conclure`,
-// conditions annoncées sur la ligne du club, sans offre à attendre) ; la liste et les offres restent disponibles au moteur.
+// conditions annoncées sur la ligne du club, sans offre à attendre), ou un joueur mis sur la liste des prêts, dont les offres arrivent chaque semaine (22/12/2026).
 // Les commandes pret_pro_* portent le marqueur de journal `vPrets` (REGLES.marqueur) : une ligne sans marque les refuse.
 // L'état S.pretsPros (version 1) n'existe qu'après un premier prêt : sans lui, aucun relevé, aucun hasard, aucun
 // courrier, carrière identique au bit près.
@@ -418,7 +418,14 @@ function factory(){
     matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,raison,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
   });
   const q=quotas(s,st,s.club,s.club),div=division(s,s.club);
-  return {ouvert:true,jour,quota:{pris:q.sortants,max:REGLES.quotaPrets[div]},limites:{nationale:limite(s,'nationale'),autres:limite(s,'elite')},joueurs,clubs,reponses,prets};
+  // Liste des prêts : joueurs proposés et offres ouvertes, avec la réponse du joueur et les clauses que l'accueil accepte.
+  const proposes=st.liste.map(x=>x.id),offres=st.offres.filter(o=>o.statut==='ouverte'&&o.expire>=jour).flatMap(o=>{
+   const p=moi.players.find(x=>x.id===o.joueur);if(!p)return [];
+   const clause=o.interet>=REGLES.seuilClauseRappel;
+   const blocage=!eligible(s,st,p)?'indisponible':jour>limite(s,division(s,o.club))?'date':places(s,s.clubs[o.club])<=0?'complet':!quotas(s,st,s.club,o.club).ok?'quota':reponseJoueur(s,p,o)?'refus':null;
+   return [{id:o.id,joueur:o.joueur,club:o.club,temps:o.temps,expire:o.expire,partPreteur:100-o.partAccueil,rappel:clause&&allersRetours(s,{de:s.club,vers:o.club}),rappelDoublons:clause,blocage}];
+  });
+  return {ouvert:true,jour,...(proposes.length?{proposes}:{}),...(offres.length?{offres}:{}),quota:{pris:q.sortants,max:REGLES.quotaPrets[div]},limites:{nationale:limite(s,'nationale'),autres:limite(s,'elite')},joueurs,clubs,reponses,prets};
  }
  function validate(s){
   if(!s||s.pretsPros===undefined)return true;

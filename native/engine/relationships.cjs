@@ -143,6 +143,11 @@ module.exports={
       st.score=clamp(Math.round(e.amount+dit.total),20,95);
       Object.assign(e,{minimum:st.score,chemin:[dit.phrase.id],reactions:[dit.reaction],effet:dit.total,situation:dit.situation,rang:dit.rang});
      }
+     // Entretien sans phrase (invitation) : le joueur qui a écrit pour son rôle promis n'y gagne rien (role-contrat.cjs).
+     if(ok&&!dit&&person&&typeof rolePromisEcrit==='function'&&rolePromisEcrit(person.id)){
+      const e=S.economy.relationLog?.[0];
+      if(e&&e.kind==='coach'&&e.playerId===person.id&&Number.isFinite(e.amount)){person.satisfaction.score=Math.min(person.satisfaction.score,e.amount);e.minimum=person.satisfaction.score;}
+     }
      if(ok){const impact=CDVestiaireV64.meetingImpact(p.choice,first);S.morale=clamp(S.morale+impact.morale,25,98);S.trust=clamp(S.trust+impact.trust,0,100);}
     }
    }else if(command==='relationship_promise'){

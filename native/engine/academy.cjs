@@ -115,6 +115,9 @@ function factory(){
   if(garde(s,id))return {refus:'Il est déjà engagé avec nous.'};
   if(!x)return {refus:'Plus aucun club ne le suit.'};
   const prix=CDEspoirsDynamicsV90V94.retainFee(s,p);
+  // Mêmes gardes que retain() : après le match, S.live demeure jusqu'à la clôture de la journée.
+  if(s.live)return {prix,refus:'Possible une fois la journée close.'};
+  if(s.phase==='ended')return {prix,refus:'La saison est terminée.'};
   if(s.v90to94.offers.length>=12)return {refus:'Le centre a déjà fidélisé douze jeunes cette saison.'};
   return {prix,refus:s.clubs[s.club].cash<prix?'Trésorerie insuffisante.':'',agir:()=>CDEspoirsDynamicsV90V94.retain(s,id,x.clubs[0].club,()=>true)};
  }
