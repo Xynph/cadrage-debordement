@@ -59,6 +59,7 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 		await settle(8)
 		await action_a_faire(taille)
+		reception_pleine(taille)
 		for ecran: String in ECRANS:
 			total += await visiter(ecran, taille)
 	print("PLANCHER 12 PX : ", ECRANS.size(), " écrans × 3 tailles, ", total, " textes sous 12 px réels")
@@ -398,3 +399,17 @@ func action_a_faire(taille: Vector2i) -> void:
 	app.model.clubLife.clubMeetings.queue = avant
 	app._update_live_bar()
 	await settle(3)
+
+## Réception pleine (compteurs à trois chiffres, classeur des archives ouvert) : la barre des vues, la recherche et le
+## classeur tiennent sur une seule rangée de la liste. Remplace le contrôle de la rangée des services, supprimée (#2031).
+func reception_pleine(taille: Vector2i) -> void:
+	var Filtres: Script = load("res://ui/immersive08/reception_filtres.gd")
+	var Canvas: Script = load("res://ui/immersive08/reception_canvas.gd")
+	var C: Script = load("res://ui/immersive08/components.gd")
+	var mot := func(texte: String) -> float: return C.BOLD.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(19)).x / C.density
+	var hauteur: float = C.reach(42)
+	var largeur: float = 0.0
+	for legende: String in ["Tous", "Non lus 999", "À traiter 999"]: largeur += mot.call(legende) + 30.0 + Filtres.ECART
+	largeur += hauteur + Filtres.ECART + hauteur + mot.call("Archives") + 12.0
+	var place: float = Canvas.LIST_WIDTH - 2.0 * Filtres.MARGE
+	check(largeur <= place, "Réception pleine %dx%d : barre des vues sur une seule rangée (%.0f / %.0f)" % [taille.x, taille.y, largeur, place])
