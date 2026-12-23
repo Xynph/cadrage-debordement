@@ -220,7 +220,7 @@ static func _travail(f: Dictionary, bloc: Control) -> void:
 	var specialites := [["puissance", "Puissance", "haltere"], ["vitesse", "Vitesse", "eclair"], ["endurance", "Endurance", "coeur"], ["technique", "Technique", "ballon"]]
 	var prix := V.cout(ctx, "mentor", 8000)
 	var libre: bool = a and not bool(data.get("weekMentored", false))
-	if a and not libre: _raison(bloc, 432 * g, 148 * g, 18 * g, "une_par_semaine", NOM + "AccompagnementFerme")
+	if a and not libre: _raison(bloc, 432 * g, (148 if f.choix.is_empty() else 226) * g, 18 * g, "une_par_semaine", NOM + "AccompagnementFerme")
 	var lignes := [["technique", "Technique", "ballon"], ["mental", "Mental", "cerveau"], ["physique", "Physique", "haltere"]]
 	if not f.choix.is_empty():
 		# Vrais choix : sous chaque choix, les qualités vers lesquelles il pousse la progression (liste du moteur).
