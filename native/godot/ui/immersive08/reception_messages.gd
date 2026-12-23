@@ -160,13 +160,13 @@ static func _contenu(libelle: String, details: Array, largeur: float) -> Array:
 ## Hauteur d'une ligne (unités de mise en page) : celle de la police réelle, qui ne descend jamais sous 12 px (petite
 ## fenêtre : le texte grossit par rapport au gabarit).
 static func _ligne_titre() -> float:
-	return C.font(700).get_height(maxi(12, C.px(TAILLE_TITRE))) / C.density + 3.0
+	return C.font(700).get_height(maxi(C.plancher, C.px(TAILLE_TITRE))) / C.density + 3.0
 
 static func _ligne_effet() -> float:
-	return C.BODY.get_height(maxi(12, C.px(TAILLE_EFFET))) / C.density + 2.0
+	return C.BODY.get_height(maxi(C.plancher, C.px(TAILLE_EFFET))) / C.density + 2.0
 
 static func _ligne_avis() -> float:
-	return C.font(700).get_height(maxi(12, C.px(TAILLE_AVIS))) / C.density + 4.0
+	return C.font(700).get_height(maxi(C.plancher, C.px(TAILLE_AVIS))) / C.density + 4.0
 
 static func _hauteur_contenu(lignes: Array, avis: bool) -> float:
 	var total := _ligne_titre() * int(lignes[0])

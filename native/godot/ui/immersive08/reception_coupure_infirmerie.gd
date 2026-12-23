@@ -216,7 +216,7 @@ static func _heading_cell(text: String, key: String, width: float, action: Calla
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.custom_minimum_size = Vector2(C.px(width), C.px(C.reach(36)))
 	button.add_theme_font_override("font", Charte.TITRE_GRAS)
-	button.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+	button.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
 	for look in ["normal", "hover", "pressed", "focus"]:
 		button.add_theme_stylebox_override(look, C.box(Charte.PANNEAU_3 if look == "hover" else Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0))
 	button.tooltip_text = "Trier : " + text.to_lower()

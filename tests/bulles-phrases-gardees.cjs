@@ -53,7 +53,7 @@ const TOLERES = {
   'immersive08/squad_tableau.gd': 4,
   'immersive08/match_avant_adversaire.gd': 2,
   'immersive08/reception_canvas.gd': 0,
-  'immersive08/reception_liste.gd': 6,
+  'immersive08/reception_liste.gd': 0,
   'immersive08/travail_semaine.gd': 6,
   'immersive08/formation_suivi.gd': 8,
 };

@@ -252,9 +252,9 @@ func non_lus() -> void:
 		await settle()
 		check(not other in row_ids(), "Après un changement d'écran, il n'est plus dans « Non lus »")
 	# « Tous » : la ligne lue ne porte plus la marque non lue.
-	await press("InboxActivity_info")
+	await press("InboxFolder0")
 	var tous := row(info_id)
-	check(tous != null and not str(tous.accessibility_name).begins_with("Non lu"), "Sous « À savoir » : marqué lu")
+	check(tous != null and not str(tous.accessibility_name).begins_with("Non lu"), "Sous « Tous » : marqué lu")
 
 func finish() -> void:
 	print("LUSORDRE ", JSON.stringify({"checks": checks, "failures": failures}))
