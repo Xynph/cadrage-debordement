@@ -658,7 +658,7 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		var place_nom := float(gauche) - float(C.px(16)) - float(C.px(14))
 		while corps_nom > C.plancher and C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: corps_nom -= 1
 		# Au plancher de 12 px, un nom encore trop long perd « Coupe des » : la colonne garde sa largeur.
-		if C.BOLD.get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: etiquette.text = etiquette.text.trim_prefix("Coupe des ")
+		if C.BOLD.get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom - C.px(18): etiquette.text = _court(etiquette.text)
 		etiquette.add_theme_font_size_override("font_size", corps_nom)
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: etiquette.add_theme_color_override(etat, b.couleur)
 		etiquette.custom_minimum_size = Vector2(gauche, hauteur)
@@ -732,34 +732,42 @@ static func _fenetre_lignes_frise(app: Control, bandes: Array) -> void:
 
 # ---------------------------------------------------------------- pressentis (si le moteur les fournit)
 
+## Nom de compétition abrégé quand la place manque (12 px réels en 1280 × 720).
+static func _court(nom: String) -> String:
+	return nom.trim_prefix("Coupe des ").replace(" des ", " ")
+
 static func _pressentis(app: Control, donnees: Dictionary) -> Control:
 	var international: Dictionary = app.model.get("international", {})
 	var liste: Variant = international.get("pressentis")
 	if not liste is Array or liste.is_empty(): return null
 	var squad: Array = app.model.get("squad", []) if app.model.get("squad") is Array else []
 	var today: String = donnees.today
-	var panneau := _optionnel(_panneau("InternationalPressentis"), 5.0)
-	var col := C.v(C.px(6))
+	# Petite fenêtre : carte compacte (un joueur par ligne basse) pour qu'elle tienne sous le calendrier.
+	var dense := C.dense()
+	var panneau := _optionnel(_panneau("InternationalPressentis", 8 if dense else 18), 5.0)
+	var col := C.v(C.px(2 if C.dense() else 6))
 	panneau.add_child(col)
 	var ref_mois: String = str(liste[0].get("from", today)) if liste[0] is Dictionary else today
 	var mois: String = MOIS_LONGS[clampi(ref_mois.substr(5, 2).to_int() - 1, 0, 11)] if ref_mois.length() >= 7 else ""
-	col.add_child(_titre("PRESSENTIS POUR " + mois if not mois.is_empty() else "PRESSENTIS"))
+	var titre := _titre("PRESSENTIS POUR " + mois if not mois.is_empty() else "PRESSENTIS")
+	if dense: titre.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
+	col.add_child(titre)
 	var chances := {"probable": ["▲ Probable", Charte.CONDITION, ""], "possible": ["Possible", PastillesClub.ORANGE, "hourglass"], "peu_probable": ["Peu probable", Charte.IVOIRE_2, "clock"]}
 	var numero := 0
 	for p: Variant in liste:
 		if not p is Dictionary: continue
 		var rang := C.h(12)
-		rang.custom_minimum_size.y = maxi(25, C.px(C.reach(44)))
+		rang.custom_minimum_size.y = C.px(30) if dense else maxi(25, C.px(C.reach(44)))
 		if numero >= 1: _optionnel(rang, 9.0 + numero * .01)
 		numero += 1
 		col.add_child(rang)
-		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 40))
+		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 28 if dense else 40))
 		var identite := C.v(0)
 		C.fill(identite)
 		identite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		rang.add_child(identite)
-		identite.add_child(C.label(str(p.get("name", "—")), 22, Charte.IVOIRE, true, 700))
-		identite.add_child(C.label(str(p.get("pos", "")), 16, Charte.IVOIRE_2, false))
+		identite.add_child(C.label(str(p.get("name", "—")) + ("  ·  " + str(p.get("pos", "")) if dense else ""), 22, Charte.IVOIRE, true, 700))
+		if not dense: identite.add_child(C.label(str(p.get("pos", "")), 16, Charte.IVOIRE_2, false))
 		rang.add_child(_drapeau(app, p.get("nation", ""), 30))
 		var chance: Variant = chances.get(str(p.get("chance", "")))
 		if chance != null: rang.add_child(_pastille(chance[0], chance[1], chance[2], 17))
@@ -787,7 +795,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 	for index in mini(nombre, avenir.size()):
 		var entree: Dictionary = avenir[index]
 		var f: Dictionary = entree.fixture
-		var bloc := C.v(C.px(4))
+		var bloc := C.v(C.px(2 if C.dense() else 4))
 		bloc.name = "InternationalUpcomingBloc_%d" % index
 		# Les rencontres au-delà des deux premières sont masquées proprement quand la place manque (jamais coupées).
 		if index >= 3: _optionnel(bloc, 7.0 + index * .01)
@@ -796,7 +804,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 		parent.add_child(bloc)
 		var ligne := C.h(12)
 		ligne.name = "InternationalUpcoming_%d" % index
-		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
+		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(32 if C.dense() else 40)))
 		bloc.add_child(load("res://ui/survol_ligne.gd").boite_rayee(ligne, index))
 		var heure := _heure(f)
 		var quand := _jj_mm(str(f.get("date", ""))) + (" · " + heure if not heure.is_empty() else "")
@@ -822,7 +830,8 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 				duel.add_child(C.label("À déterminer", 22, Charte.IVOIRE_2, true, 700))
 		var edition: Dictionary = entree.edition
 		var couleur: Color = iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
-		ligne.add_child(_pastille(_sans_annee(str(edition.get("name", edition.get("id", "")))), couleur, "trophy", 16))
+		var competition := _sans_annee(str(edition.get("name", edition.get("id", ""))))
+		ligne.add_child(_pastille(_court(competition) if C.dense() else competition, couleur, "trophy", 16))
 		bloc.add_child(C.rule())
 	return cadre
 
