@@ -228,6 +228,8 @@ function due(policy, last, now) {
 function createJournal(dataDir) {
   const file = path.join(dataDir, FILE);
   let entries = 0;
+  // Position à laquelle le fichier doit être ramené (lignes annulées ou écrites à moitié, fichier verrouillé) avant tout ajout.
+  let aRetirer = null;
   const exists = () => fs.existsSync(file);
   const size = () => { try { return fs.statSync(file).size; } catch { return 0; } };
   function writeWhole(lines) {
@@ -238,28 +240,67 @@ function createJournal(dataDir) {
     fs.closeSync(fd);
     try { fs.renameSync(temp, file); } catch (error) { try { fs.unlinkSync(temp); } catch {} throw error; }
   }
+  // Un ajout qui échoue ne laisse rien derrière lui : la décision est refusée, sa ligne (entière ou coupée) aussi.
   function appendLine(value) {
+    if (aRetirer !== null) retirer();
     const fd = fs.openSync(file, 'a');
-    try { fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    let avant = null, erreur = null;
+    try { avant = fs.fstatSync(fd).size; fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } catch (error) { erreur = error; }
+    try { fs.closeSync(fd); } catch (error) { erreur ??= error; }
+    if (!erreur) return;
+    if (avant !== null) { aRetirer = avant; try { retirer(); } catch { /* refait avant le prochain ajout */ } }
+    throw erreur;
   }
   // Nouveau journal vide, lié au profil publié `base` (remplacement atomique).
-  function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; }
+  function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; aRetirer = null; }
   function append(entry) {
     if (!exists()) throw Error('Journal d’actions introuvable : la dernière sauvegarde complète ne l’a pas créé.');
     appendLine(entry); entries++;
   }
   function markPublication(sha) { if (exists()) appendLine({ publication: sha }); }
+  // Fin du journal (octets, actions), lignes à retirer non comprises : départ d'une annulation éventuelle.
+  function position() { return { offset: aRetirer ?? (exists() ? fs.statSync(file).size : 0), count: entries }; }
   // Annule les lignes ajoutées depuis `offset` (avance refusée après coup : la carrière revient à son départ).
   function truncate(offset, count) {
-    if (!exists() || size() <= offset) return;
-    fs.truncateSync(file, offset); fsyncFile(file); entries = count;
+    if (!exists()) return;
+    aRetirer = Math.min(offset, aRetirer ?? offset); entries = count;
+    retirer();
+  }
+  // Fichier verrouillé un instant (antivirus, copie en cours) : cinq essais en 0,15 s. Ensuite le retrait reste dû : il est
+  // refait avant tout ajout, refusé tant qu'il échoue. Une ligne annulée n'est donc jamais suivie d'une action valide, et rien
+  // n'est écrit pour l'annuler : si le jeu s'arrête avant, le chargement la relit en dernier et la contrôle.
+  function retirer() {
+    let erreur = null;
+    for (const pause of [0, 10, 20, 40, 80]) {
+      if (pause) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pause);
+      try {
+        if (fs.statSync(file).size > aRetirer) fs.truncateSync(file, aRetirer);
+        aRetirer = null;
+        // Raccourci fait : une synchronisation refusée ne le défait pas (la suivante la refera).
+        try { fsyncFile(file); } catch { /* facultatif */ }
+        return;
+      } catch (error) { erreur = error; }
+    }
+    throw erreur;
+  }
+  // Actions notées depuis `offset`, avec leur fin dans le fichier ; jamais une ligne à retirer.
+  function depuis(offset) {
+    const octets = fs.readFileSync(file), limite = Math.min(octets.length, aRetirer ?? octets.length), lignes = [];
+    for (let i = offset; i < limite;) {
+      const f = octets.indexOf(10, i);
+      if (f < 0 || f >= limite) break;
+      const a = JSON.parse(octets.toString('utf8', i, f));
+      i = f + 1;
+      if (typeof a?.c === 'string') lignes.push({ a, fin: i });
+    }
+    return lignes;
   }
   // Conserve le journal tel quel sous un autre nom (jamais supprimé) ; renvoie le nom donné.
   function preserve(reason) {
     if (!exists()) return null;
     const target = path.join(dataDir, 'journal-' + reason + '-' + randomUUID() + '.jsonl');
     fs.renameSync(file, target);
-    entries = 0;
+    entries = 0; aRetirer = null;
     return path.basename(target);
   }
   // Lecture au chargement : actions à rejouer sur le profil d'empreinte `current`.
@@ -295,7 +336,7 @@ function createJournal(dataDir) {
     entries = actions.length;
     return { status: actions.length ? 'rejouer' : 'vide', actions, torn, published };
   }
-  return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
+  return { file, reset, append, markPublication, position, truncate, depuis, preserve, read, size, exists, count: () => entries };
 }
 
 module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };
