@@ -459,7 +459,6 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	var deux_lignes: bool = dispo.etat == "blesse" and dispo_hero.get_theme_font("font").get_string_size(etat,HORIZONTAL_ALIGNMENT_LEFT,-1,dispo_hero.get_theme_font_size("font_size")).x > dispo_hero.size.x
 	if deux_lignes:
 		dispo_hero.text = etat.replace(" · ","\n")
-		dispo_hero.tooltip_text = etat
 		dispo_hero.size.y *= 2.0
 	if facts.get("listeElite", false):
 		var liste := D.text(hero,1640,204 if deux_lignes else 182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
