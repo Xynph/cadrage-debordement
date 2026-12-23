@@ -8,6 +8,7 @@ const Rooms = preload("res://qa_runner.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_blessure.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Sante = preload("res://ui/pastilles_sante.gd")
+const Fiche = preload("res://ui/immersive08/fiche_blessures.gd")
 var app: Control
 var checks := 0
 var failures: Array[String] = []
@@ -102,6 +103,74 @@ func run() -> void:
 		PetiteFenetre.fermer_derniere(self)
 		await settle()
 	root.size = Vector2i(1920, 1080)
+	# Accord du côté touché : toutes les zones à côté, des deux côtés, fenêtre et fiche.
+	var accords := {
+		"Épaule": ["Épaule droite", "Épaule gauche"], "Côtes": ["Côtes droites", "Côtes gauches"],
+		"Cuisse": ["Cuisse droite", "Cuisse gauche"], "Ischios": ["Ischios droits", "Ischios gauches"],
+		"Genou": ["Genou droit", "Genou gauche"], "Mollet": ["Mollet droit", "Mollet gauche"],
+		"Cheville": ["Cheville droite", "Cheville gauche"], "Clavicule": ["Clavicule droite", "Clavicule gauche"],
+		"Pectoral": ["Pectoral droit", "Pectoral gauche"], "Avant-bras": ["Avant-bras droit", "Avant-bras gauche"],
+		"Main": ["Main droite", "Main gauche"], "Aine": ["Aine droite", "Aine gauche"],
+		"Jambe": ["Jambe droite", "Jambe gauche"], "Tendon d'Achille": ["Tendon d'Achille droit", "Tendon d'Achille gauche"],
+		"Pied": ["Pied droit", "Pied gauche"],
+	}
+	for type: String in Fenetre.ZONES:
+		var zone: Dictionary = Fenetre.ZONES[type]
+		if not bool(zone.cote): continue
+		var mot := str(zone.mot)
+		if not accords.has(mot):
+			check(false, "Zone sans accord attendu : " + mot)
+			continue
+		check(Fiche._zone(type, true) == accords[mot][0] and Fiche._zone(type, false) == accords[mot][1], "Accord sur la fiche : " + type)
+		var vus := {}
+		for i in 40:
+			var d := Fenetre.donnees(app.model, {"id": "cote%d" % i, "injury": 8, "injuryType": type})
+			check(d.zone == accords[mot][0 if d.droite else 1], "Accord dans la fenêtre : " + str(d.zone))
+			vus[d.droite] = true
+		check(vus.size() == 2, "Les deux côtés rencontrés : " + type)
+	# Aucun nom de blessure n'est coupé sur la fiche (en-tête et carte Disponibilité), tous les noms du moteur.
+	var noms: Dictionary = app.model.clubLife.clubMail.blessures
+	check(noms.size() > 30, "Noms de blessures du moteur : %d" % noms.size())
+	var plus_long := ""
+	for type: String in noms:
+		if plus_long.is_empty() or str(noms[type]).length() > str(noms[plus_long]).length(): plus_long = type
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		root.size = taille
+		app._navigate("Bureau")
+		await settle(6)
+		blesser(id)
+		app._navigate("Effectif")
+		await settle(12)
+		app.management_ui["immersive_player_tab"] = 0
+		app.navigation_controller.open_entity({"kind": "player", "id": id})
+		await settle(16)
+		var types: Array = noms.keys()
+		types.append(plus_long)  # en dernier : c'est lui qu'on photographie
+		for type: String in types:
+			for p: Dictionary in app.model.squad:
+				if str(p.id) == id: p.injuryType = type; p.injury = 40
+			app._render()
+			await settle(4)
+			var lien := app.find_child("PlayerLoad", true, false) as Control
+			for nom: String in ["PlayerHeroAvailability", "PlayerAvailability"]:
+				var l := app.find_child(nom, true, false) as Label
+				check(l != null, "Fiche : " + nom)
+				if l == null: continue
+				check(l.text.replace("\n", " · ").begins_with(str(noms[type]) + " · "), "Nom affiché : " + type + " « " + l.text + " »")
+				var police := l.get_theme_font("font")
+				var lignes: PackedStringArray = l.text.split("\n")
+				for n in lignes.size():
+					var largeur := police.get_string_size(lignes[n], HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+					check(largeur <= l.size.x + 1.5, "Texte coupé %d : %s « %s »" % [taille.x, nom, lignes[n]])
+					# La seconde ligne de la carte ne passe pas sur le lien de charge.
+					if n > 0 and nom == "PlayerAvailability" and lien != null:
+						check(l.get_global_rect().end.x - largeur >= lien.get_global_rect().end.x, "Retour sur le lien de charge %d : %s" % [taille.x, type])
+		var dossier := OS.get_environment("CD_CAPTURE_DIR")
+		if not dossier.is_empty() and DisplayServer.get_name() != "headless":
+			await settle(20)
+			root.get_texture().get_image().save_png(dossier.path_join("fiche-plus-long-%d.png" % taille.x))
+	root.size = Vector2i(1920, 1080)
+	app.selected_player = ""
 	# Chaque jauge mène à son écran.
 	for j: String in attendues:
 		await ouvrir_effectif(id)

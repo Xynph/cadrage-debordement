@@ -2,7 +2,7 @@
   "version": 1,
   "_doc": "Courrier du club (club-mail.cjs), façon Football Manager : chaque jour de calendrier, des interlocuteurs du club écrivent au manager (tutoiement) selon l'état de la carrière. Recevoir un mail ne change rien au monde : seule la réponse du manager a un effet (commande club_mail_reply, notée au journal d'actions ; choix « deleguer » : l'adjoint Gabi répond à sa place avec une des réponses du mail, choisie selon le contexte, jamais une réponse qui ouvre un écran). Contenu en données : types, expéditeurs, formulations (une par réception, jamais deux fois de suite la même pour un type), réponses et effets, seuils et cadence. Effets possibles d'une réponse : moral (moral du groupe), confiance (direction), supporters, medias, pression (relations presse), satisfaction, fatigue, condition, plan (charge individuelle), entrainement (séance collective), focus (préparation collective), promesse (temps de jeu promis), promouvoir (jeune du centre), caisse (euros), suite (mail de suivi), appel (commission de discipline), specialiste (avis du spécialiste indépendant sur une commotion : retour au 7e jour possible, sans garantie). Une réponse « ouvrir » mène à l'écran du type, ou à son propre « ecran » s'il est donné. Placeholders entre accolades : variables calculées par le moteur à la réception.",
   "cadence": {
-    "_doc": "maxParJour : mails reçus au plus le même jour (suites comprises), seulement pour une carrière commencée avant le 22/12/2026 (sans S.courrierSansLimite ; décision de Léo du 22/12/2026 : plus aucune limite par jour pour les carrières créées depuis) ; nature de chaque type (décision de Léo, 18/11/2026) : « action » (une réponse est attendue : arrêt de « Continuer » à lui seul), « info » (rangé dans l'arrêt d'info du jour, un seul par jour), « routine » (n'arrête jamais à lui seul : rangé dans l'arrêt veille, lendemain ou info du jour s'il y en a un) ; semaine : plafond par catégorie et par semaine (lundi-dimanche) ; dans une carrière sans limite par jour, il ne vaut pas pour un courrier à décision (réponses, nature « action », ou « aRegler » : offre à régler sur son écran), qui se perdrait ; boite : mails conservés ; delaiReponse : jours avant qu'une demande sans réponse soit classée ; memoire : jours pendant lesquels un même sujet n'est pas réécrit.",
+    "_doc": "maxParJour : mails reçus au plus le même jour (suites comprises), seulement pour une carrière commencée avant le 22/12/2026 (sans S.courrierSansLimite ; décision de Léo du 22/12/2026 : plus aucune limite par jour pour les carrières créées depuis) ; nature de chaque type (décision de Léo, 18/11/2026) : « action » (une réponse est attendue : arrêt de « Continuer » à lui seul), « info » (rangé dans l'arrêt d'info du jour, un seul par jour), « routine » (n'arrête jamais à lui seul : rangé dans l'arrêt veille, lendemain ou info du jour s'il y en a un) ; semaine : plafond par catégorie et par semaine (lundi-dimanche) ; aucun dans une carrière sans limite de version 2 (23/12/2026) ; en version 1, il ne vaut pas pour un courrier à décision (réponses, nature « action », ou « aRegler » : offre à régler sur son écran), qui se perdrait ; boite : mails conservés ; delaiReponse : jours avant qu'une demande sans réponse soit classée ; memoire : jours pendant lesquels un même sujet n'est pas réécrit.",
     "maxParJour": 3,
     "semaine": { "infirmerie": 3, "vestiaire": 3, "staff": 4, "recrutement": 2, "presse": 2, "direction": 2, "competition": 4, "formation": 2, "moments": 2, "contrats": 10, "meteo": 2, "commotion": 6, "transferts": 6, "analyse": 2, "tests": 2 },
     "boite": 160,
@@ -64,7 +64,7 @@
     "il communique beaucoup avec les capitaines, la discipline paie avec lui"
   ],
   "blessures": {
-    "_doc": "Type de blessure tiré quand un joueur se blesse (match, entraînement, simulation) : parmi les types dont la durée (semaines) couvre l'indisponibilité, au poids selon la ligne (avants, arrières), par empreinte stable (ni hasard du moteur, ni dépendance à l'ordre). Commotion : protocole de retour progressif de la fédération mondiale (pas de reprise avant la fin du protocole, au moins 12 jours hors cas particuliers). « conseil » : recommandation du médecin dans le bulletin. Sauvegarde : p.injuryType (clé), p.injuryCause (match | entrainement), p.injuryDate ; type absent : « Blessure ».",
+    "_doc": "Type de blessure tiré quand un joueur se blesse (match, entraînement, simulation) : parmi les types dont la durée (semaines) couvre l'indisponibilité, au poids selon la ligne (avants, arrières), par empreinte stable (ni hasard du moteur, ni dépendance à l'ordre). Commotion : protocole de retour progressif de la fédération mondiale (pas de reprise avant la fin du protocole, au moins 12 jours hors cas particuliers). « conseil » : recommandation du médecin dans le bulletin. Sauvegarde : p.injuryType (clé), p.injuryCause (match | entrainement), p.injuryDate ; type absent : « Blessure ». Marque de journal « nomsBlessures » (22/12/2026) : les types « noms »: true n'existent qu'avec elle, et « nouveau » remplace alors durée et poids d'un type d'avant (ligaments croisés : 24 semaines au moins) ; sans elle, table d'avant, où tout ce qui dépassait 6 semaines portait un seul nom. Après un réglage de consignes (ligne set_tactics, jamais marquée) : table d'avant. Avec la marque, chaque durée de 1 à 30 semaines a au moins trois noms possibles par ligne. Clé nouvelle : lui donner sa zone du corps (native/godot/ui/immersive08/fenetre_blessure.gd et planche_corps.gd).",
     "rechute": { "_doc": "Risque de rechute (%) à la guérison d'un blessé suivi par le médecin : base, modifiée par l'effet « rechute » (points) des réponses au bulletin ; tirage par empreinte stable du joueur et du jour ; rechute = nouvelle indisponibilité de « semaines ». Effet « retour » : semaines d'indisponibilité en plus ou en moins (au moins une). Sauvegarde : p.injuryRelapse.", "base": 12, "semaines": 2 },
     "avants": ["pilier", "talonneur", "deuxieme ligne", "troisieme ligne", "numero 8", "flanker", "3e ligne", "2e ligne"],
     "types": {
@@ -77,7 +77,32 @@
       "cotes": {"libelle": "Côtes fêlées", "semaines": [2, 4], "poids": {"avants": 2, "arrieres": 1}, "conseil": "Repos des contacts, protection à la reprise ; la douleur guide le retour."},
       "genou": {"libelle": "Entorse du genou", "semaines": [2, 6], "poids": {"avants": 2, "arrieres": 2}, "conseil": "Ligament à protéger : reprise progressive, appuis et changements de direction en dernier."},
       "cou": {"libelle": "Douleur cervicale", "semaines": [1, 2], "poids": {"avants": 2, "arrieres": 0}, "conseil": "Examens rassurants ; pas de mêlée ni de ruck tant que la mobilité n'est pas complète."},
-      "croises": {"libelle": "Rupture des ligaments croisés", "semaines": [16, 40], "poids": {"avants": 1, "arrieres": 1}, "conseil": "Opération et longue rééducation : la saison est compromise, on prendra le temps qu'il faut."}
+      "croises": {"libelle": "Rupture des ligaments croisés", "semaines": [16, 40], "poids": {"avants": 1, "arrieres": 1}, "nouveau": {"semaines": [24, 40], "poids": {"avants": 3, "arrieres": 3}}, "conseil": "Opération et longue rééducation : la saison est compromise, on prendra le temps qu'il faut."},
+      "adducteurs": {"libelle": "Lésion des adducteurs", "semaines": [2, 5], "poids": {"avants": 1, "arrieres": 3}, "noms": true, "conseil": "Pas de sprint ni de jeu au pied tant que l'aine tire : on reprend par la course en ligne."},
+      "quadriceps": {"libelle": "Déchirure du quadriceps", "semaines": [3, 6], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Cicatrisation d'abord, puis renforcement : les accélérations et les frappes viennent en dernier."},
+      "main": {"libelle": "Fracture de la main", "semaines": [4, 8], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Immobilisation puis attelle : il peut courir, mais ni ballon ni contact avant la consolidation."},
+      "mollet_grave": {"libelle": "Déchirure du mollet", "semaines": [4, 8], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Déchirure franche : béquilles quelques jours, puis reprise très graduée. Une rechute doublerait l'absence."},
+      "acromio": {"libelle": "Entorse acromio-claviculaire", "semaines": [4, 8], "poids": {"avants": 3, "arrieres": 2}, "noms": true, "conseil": "L'articulation doit se stabiliser : ni plaquage ni mêlée avant d'avoir retrouvé toute la force du bras."},
+      "cheville_grave": {"libelle": "Entorse grave de la cheville", "semaines": [5, 10], "poids": {"avants": 2, "arrieres": 3}, "noms": true, "conseil": "Ligaments touchés : botte de marche, puis long travail d'appuis avant le retour au contact."},
+      "menisque": {"libelle": "Lésion du ménisque", "semaines": [5, 14], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Le genou a été nettoyé sous arthroscopie : reprise de course par paliers, on guette le moindre gonflement."},
+      "cotes_fracture": {"libelle": "Fracture de côtes", "semaines": [5, 8], "poids": {"avants": 2, "arrieres": 1}, "noms": true, "conseil": "L'os doit consolider : aucun contact avant la radio de contrôle, protection à la reprise."},
+      "machoire": {"libelle": "Fracture de la mâchoire", "semaines": [6, 8], "poids": {"avants": 2, "arrieres": 1}, "noms": true, "conseil": "Opéré et plaqué : alimentation adaptée, entretien physique sans contact jusqu'au feu vert du chirurgien."},
+      "genou_grave": {"libelle": "Entorse grave du genou", "semaines": [6, 12], "poids": {"avants": 3, "arrieres": 2}, "noms": true, "conseil": "Ligament latéral touché : attelle articulée, puis renforcement. Les changements de direction en tout dernier."},
+      "ischios_grave": {"libelle": "Lésion profonde des ischio-jambiers", "semaines": [6, 12], "poids": {"avants": 1, "arrieres": 3}, "noms": true, "conseil": "Lésion profonde : pas de sprint avant plusieurs semaines. On ne brûle aucune étape, la rechute serait plus longue encore."},
+      "pubalgie": {"libelle": "Pubalgie", "semaines": [6, 14], "poids": {"avants": 1, "arrieres": 2}, "noms": true, "conseil": "Repos des frappes et des appuis, gainage quotidien : la reprise se fera à la douleur, sans forcer."},
+      "clavicule": {"libelle": "Fracture de la clavicule", "semaines": [8, 12], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Clavicule plaquée : il court vite après l'opération, mais pas un plaquage avant la consolidation complète."},
+      "pied": {"libelle": "Fracture du pied", "semaines": [8, 14], "poids": {"avants": 1, "arrieres": 2}, "noms": true, "conseil": "Métatarsien cassé : botte et décharge, puis reprise d'appui progressive. L'os dicte le calendrier."},
+      "avant_bras": {"libelle": "Fracture de l'avant-bras", "semaines": [10, 14], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Opéré, l'os est fixé : entretien des jambes dès que possible, ballon et contact après la radio de contrôle."},
+      "perone": {"libelle": "Fracture du péroné", "semaines": [10, 16], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Fracture nette : plusieurs semaines sans appui, puis réathlétisation complète avant de retrouver le groupe."},
+      "dos": {"libelle": "Hernie discale", "semaines": [10, 20], "poids": {"avants": 3, "arrieres": 1}, "noms": true, "conseil": "Le dos ne se brusque pas : soins, gainage, et opération si la douleur persiste. Ni mêlée ni charge lourde d'ici là."},
+      "cheville_fracture": {"libelle": "Fracture de la cheville", "semaines": [12, 20], "poids": {"avants": 2, "arrieres": 2}, "noms": true, "conseil": "Opérée et vissée : longue décharge, puis toute la chaîne à reconstruire, des appuis au sprint."},
+      "cervicales": {"libelle": "Hernie cervicale", "semaines": [12, 24], "poids": {"avants": 2, "arrieres": 0}, "noms": true, "conseil": "Les cervicales, on ne joue pas avec : avis du spécialiste à chaque étape, aucun retour en mêlée sans son accord."},
+      "epaule_luxation": {"libelle": "Luxation de l'épaule", "semaines": [12, 20], "poids": {"avants": 3, "arrieres": 2}, "noms": true, "conseil": "Épaule stabilisée par chirurgie : plusieurs mois avant de replaquer, sinon elle ressortira."},
+      "pectoral": {"libelle": "Rupture du grand pectoral", "semaines": [14, 24], "poids": {"avants": 2, "arrieres": 1}, "noms": true, "conseil": "Tendon réinséré : écharpe, puis renforcement très progressif. Pas de plaquage avant d'avoir retrouvé toute sa force."},
+      "ischios_rupture": {"libelle": "Désinsertion des ischio-jambiers", "semaines": [16, 24], "poids": {"avants": 1, "arrieres": 2}, "noms": true, "conseil": "Le tendon a été refixé : longue rééducation, la course ne revient qu'au troisième mois."},
+      "tibia": {"libelle": "Fracture du tibia", "semaines": [18, 28], "poids": {"avants": 1, "arrieres": 1}, "noms": true, "conseil": "Tibia enclouté : l'appui revient vite, le terrain beaucoup plus tard. On vise un retour sans appréhension."},
+      "achille": {"libelle": "Rupture du tendon d'Achille", "semaines": [24, 36], "poids": {"avants": 1, "arrieres": 1}, "noms": true, "conseil": "Opération et longue rééducation : la saison est très compromise, et l'explosivité sera la dernière à revenir."},
+      "rotulien": {"libelle": "Rupture du tendon rotulien", "semaines": [24, 36], "poids": {"avants": 1, "arrieres": 1}, "noms": true, "conseil": "Tendon suturé : des mois de travail avant de courir, davantage avant de pousser. On prendra le temps qu'il faut."}
     }
   },
   "avisGabi": {
@@ -1192,6 +1217,66 @@
         { "id": "integrer", "libelle": "L’intégrer au groupe pro", "effets": { "promouvoir": true }, "resultat": "Il signe son premier contrat professionnel." },
         { "id": "progresser", "libelle": "Le laisser progresser", "effets": {}, "resultat": "Il reste au centre une saison de plus." }
       ]
+    },
+    "jeune_convoite": {
+      "categorie": "formation",
+      "declencheur": "jeune_convoite",
+      "priorite": 24,
+      "nature": "action",
+      "ecran": "Formation",
+      "expediteur": "Le directeur du centre de formation",
+      "intervalle": 7,
+      "horsPlafond": true,
+      "seuils": {
+        "semaine": 28,
+        "marge": 10,
+        "candidats": 4
+      },
+      "formulations": [
+        {
+          "sujet": "{rival} tourne autour de {joueur}",
+          "corps": "Coach, {rival} suit {joueur} de près. {poste}, {age} ans : ils ont vu ses derniers matchs et ils ont appelé sa famille.\n\nRien ne le retient chez nous au-delà de cet été. Si tu veux le garder, c’est maintenant qu’il faut lui montrer."
+        },
+        {
+          "sujet": "{joueur} pourrait nous quitter cet été",
+          "corps": "Il faut qu’on parle de {joueur}, coach. {rival} lui propose une place dans son centre, et il y réfléchit.\n\nÀ {age} ans, il veut sentir qu’on compte sur lui. On fait un geste, ou on le laisse choisir ?"
+        }
+      ],
+      "reponses": [
+        {
+          "id": "fideliser",
+          "libelle": "Le fidéliser",
+          "effets": {
+            "fideliser": true
+          },
+          "resultat": "Il reste au centre."
+        },
+        {
+          "id": "laisser",
+          "libelle": "Le laisser choisir",
+          "effets": {},
+          "resultat": "Il décidera cet été."
+        }
+      ]
+    },
+    "jeune_parti": {
+      "categorie": "formation",
+      "declencheur": "suite",
+      "priorite": 23,
+      "nature": "info",
+      "ecran": "Formation",
+      "expediteur": "Le directeur du centre de formation",
+      "formulations": [
+        {
+          "sujet": "{joueur} rejoint {rival}",
+          "corps": "Coach, c’est fait : {joueur} s’en va à {rival}. {poste}, {age} ans, il emporte une belle marge de progression.\n\nLeur centre nous verse {indemnite} € d’indemnité de formation."
+        },
+        {
+          "sujet": "{joueur} a choisi {rival}",
+          "corps": "{joueur} a vidé son casier ce matin. Il part à {rival}, comme on le craignait.\n\nL’indemnité de formation est de {indemnite} €. Les éducateurs le regrettent déjà."
+        }
+      ],
+      "reponses": []
     },
     "rapport_centre": {
       "categorie": "formation", "declencheur": "rapport_centre", "priorite": 60, "nature": "routine", "ecran": "Formation",

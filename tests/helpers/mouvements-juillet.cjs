@@ -114,6 +114,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'parcoursJoueur', date: '2026-12-20' },
   { marque: 'vedettesEcart', date: '2026-12-20' },
   { marque: 'resteNote', date: '2026-12-20' },
+  { marque: 'enveloppeBudget', date: '2026-12-20' }, // budget de transferts à 3 % des recettes, confiance 0,5 à 1,25
   { marque: 'blessuresLongues', date: '2026-12-21' },
   { marque: 'plafondRecit', date: '2026-12-21' },
   { marque: 'plaintesSuivantes', date: '2026-12-21' },
@@ -127,7 +128,9 @@ const MARQUES_APRES_BASE = [
   { marque: 'jaugeConseil', date: '2026-12-22' }, // une seule confiance du conseil : objectif et défis sur celle du jeu
   { marque: 'renvoiManager', date: '2026-12-22' }, // le conseil peut renvoyer le manager : carrières créées avec la règle seulement
   { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
+  { marque: 'nomsBlessures', date: '2026-12-22' }, // noms de blessure variés sur toute l'échelle des durées
   { marque: 'enfantsPays', date: '2026-12-22' }, // enfants du pays : seulement les carrières créées après (S.enfantsPays)
+  { marque: 'seanceEte', date: '2026-12-22' }, // été vécu : « Effectuer la séance » ne fait plus sauter l'été (ligne train seule)
   { marque: 'berceaux', date: '2026-12-22' }, // berceaux des jeunes : seulement les carrières créées après (S.berceauxVersion)
   { marque: 'consignesCapitaine', date: '2026-12-22' }, // consignes gardées et brassard : seulement les carrières créées après (S.consignesCapitaine)
   { marque: 'attributionMatch', date: '2026-12-22' }, // tireur et fautif nommés dans le journal du match

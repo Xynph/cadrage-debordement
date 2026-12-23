@@ -200,6 +200,8 @@ function scenario(club, attendu) {
     let model = M.creer(jeu, club);
     // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le récap ; la saison ratée du club 13 reste celle d'avant.
     run('globalThis.nativeAncienCourbeAge = true');
+    // De même, carton tiré au hasard comme avant #2017 (23/12/2026) : le carton au fautif change toute la saison du club 40.
+    run('globalThis.nativeAncienAttribution = true');
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');

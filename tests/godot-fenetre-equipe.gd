@@ -158,6 +158,7 @@ func controler_mise_en_page(contexte: String) -> void:
 	verifier(page != null and ecran.grow(1).encloses(page.get_global_rect()), contexte + " : page de la maquette dans l'écran")
 	controler_charte(contexte)
 
+const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const ETATS_STYLE := ["panel", "normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]
@@ -504,6 +505,18 @@ func consignes_enrichies(contexte: String) -> void:
 	for nom in ["TeamConsignes", "TeamReferee", "TeamOpponent"]:
 		var n: Control = fenetre.find_child(nom, true, false)
 		verifier(n != null and n.is_visible_in_tree(), contexte + " : bloc " + nom)
+	# La carte nomme l'équipe d'en face, à domicile comme à l'extérieur, même quand le club n'est aucune des deux (sélection).
+	for camp in 2:
+		var selection := modele_enrichi()
+		selection.live.direct["camp"] = camp
+		if selection.get("club") is Dictionary: selection.club["id"] = -1
+		fenetre.update_frame(selection)
+		await poser(8)
+		var face := "CE QUE FAIT " + G.club_name(selection.live.teams[1 - camp]).to_upper()
+		var titres: Array = fenetre.find_child("TeamOpponent", true, false).find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+		verifier(titres.has(face), contexte + " : camp %d, la carte de l'adversaire dit « %s » (%s)" % [camp, face, titres])
+	fenetre.update_frame(modele_enrichi())
+	await poser(8)
 	# Quatre groupes dans l'ordre de Léo (Attaque, Défense | Conquête, Adversaire) quand le moteur les donne.
 	var axes: Array = live().get("pilotage", {}).get("axes", [])
 	var attendu := 0

@@ -9,38 +9,38 @@ static func _parcours(ctx: Dictionary, parent: Node) -> void:
 	var app: Control = ctx.app
 	var tous: Array = data.get("players", [])
 	var etape := str(ctx.state.get("etape", ""))
-	var filtre := str(ctx.state.get("filtre_traj", ""))
 	var etapes: Array = []
 	for e: Array in V.ETAPES:
 		var liste: Array = tous.filter(func(p: Dictionary): return V.etape(p) == str(e[0]))
 		etapes.append([e[0], e[1], e[2], liste.size()])
 	_chemin(ctx, parent, etapes, etape, "etape", "CentreChemin", ["Équipe 1re", G.n(data.get("places", 0)), V.REPUTATION, "%s promus" % G.n(data.get("promotions", []).size()), func(): app._navigate("Effectif")])
-	var joueurs: Array = tous.filter(func(p: Dictionary): return (etape.is_empty() or V.etape(p) == etape) and (filtre.is_empty() or str(p.path) == filtre))
+	var joueurs: Array = tous.filter(func(p: Dictionary): return etape.is_empty() or V.etape(p) == etape)
 	var colonnes := [
 		{"k": "nom", "t": "JOUEUR", "tri": true, "desc": false},
 		{"k": "poste", "t": "POSTE", "w": 128, "tri": true, "desc": false},
 		{"k": "age", "t": "ÂGE", "w": 34, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "niv", "t": "NIV.", "w": 40, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "pot", "t": "POT.", "w": 48, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "traj", "t": "TRAJECTOIRE", "w": 112, "tri": true, "desc": false},
 		{"k": "min", "t": "MINUTES", "w": 124, "tri": true},
 	]
 	var cellule := func(cel: Control, col: Dictionary, p: Dictionary):
 		match str(col.k):
-			"nom": _cel_joueur(ctx, cel, p)
+			"nom":
+				_cel_joueur(ctx, cel, p)
+				# Vrais choix : œil = convoité (peut partir en fin de saison), cadenas = suivi mais protégé.
+				var signe: TextureRect = preload("res://ui/immersive08/centre_vrais_choix.gd").signe(data, str(p.id), 16.0)
+				if signe != null:
+					signe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					cel.add_child(signe)
 			"poste": _cel(cel, col, p.pos, Charte.IVOIRE)
 			"age": _cel(cel, col, G.n(p.age), Charte.IVOIRE_2)
 			"niv": _cel(cel, col, V.niveau_txt(p), V.couleur_champ(p, "rating"), Charte.TITRE_EXTRA, 17)
 			"pot": _cel(cel, col, V.potentiel_txt(p), V.couleur_champ(p, "potential"), Charte.TITRE_EXTRA, 17)
-			"traj":
-				var t := V.trajectoire(str(p.path))
-				_pastille(cel, str(t[1]), t[3], str(t[2]))
 			"min":
-				var cible := float(p.get("target", 0))
 				var m := float(p.get("minutes", 0))
-				_barre(cel, m / (cible if cible > 0 else 480.0), V.MINUTES, 6.0)
-				var l := _txt(cel, ("%s / %s" % [V.mille(m), V.mille(cible)]) if cible > 0 else V.mille(m), PETIT, V.MINUTES, C.BOLD, HORIZONTAL_ALIGNMENT_RIGHT)
-				l.custom_minimum_size.x = 64 if cible > 0 else 30
+				_barre(cel, m / 1440.0, V.MINUTES, 6.0)
+				var l := _txt(cel, V.mille(m), PETIT, V.MINUTES, C.BOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+				l.custom_minimum_size.x = 30
 	var cle := func(p: Dictionary, k: String) -> Variant:
 		match k:
 			"nom": return str(p.name)
@@ -48,7 +48,6 @@ static func _parcours(ctx: Dictionary, parent: Node) -> void:
 			"age": return int(p.age)
 			"niv": return V.valeur(p, "rating")
 			"pot": return V.valeur(p, "potential")
-			"traj": return str(V.trajectoire(str(p.path))[1])
 			"min": return float(p.get("minutes", 0))
 		return null
 	var groupes: Array = []
@@ -56,17 +55,7 @@ static func _parcours(ctx: Dictionary, parent: Node) -> void:
 		for e: Array in V.ETAPES:
 			var eid := str(e[0])
 			groupes.append([str(e[1]), e[2], func(p: Dictionary): return V.etape(p) == eid])
-	var filtres := func(flux: Control):
-		var defs: Array = [["", "Tous", Charte.IVOIRE, G.n(tous.filter(func(p: Dictionary): return etape.is_empty() or V.etape(p) == etape).size())]]
-		for t: Array in V.TRAJECTOIRES:
-			var tid := str(t[0])
-			defs.append([tid, t[1], t[3], G.n(tous.filter(func(p: Dictionary): return str(p.path) == tid and (etape.is_empty() or V.etape(p) == etape)).size())])
-		for d: Array in defs:
-			var valeur := str(d[0])
-			_pilule(flux, str(d[1]), d[2], filtre == valeur, func():
-				ctx.state.filtre_traj = valeur
-				(ctx.reconstruire as Callable).call(), "CentreFiltreTrajectoire_" + valeur, str(d[3]))
-	_liste(ctx, parent, colonnes, joueurs, cellule, cle, func(p: Dictionary, _l: Control): (_fenetre(ctx, func(): V.fenetre_parcours(ctx, str(p.id)))).call(), func(_p: Dictionary, rang: int): return "CentreVisuelJoueur%d" % rang, "CentreParcoursListe", filtres, groupes, ["pot", true])
+	_liste(ctx, parent, colonnes, joueurs, cellule, cle, func(p: Dictionary, _l: Control): (_fenetre(ctx, func(): V.fenetre_parcours(ctx, str(p.id)))).call(), func(_p: Dictionary, rang: int): return "CentreVisuelJoueur%d" % rang, "CentreParcoursListe", Callable(), groupes, ["pot", true])
 
 # --- Centres : les centres des autres clubs ----------------------------------------------------------------------------
 
