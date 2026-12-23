@@ -28,6 +28,18 @@
 //    prolongation, jamais sous le salaire actuel. Le minimum accepté (reservationWage) suit, puisqu'il part de la demande.
 //  - Acceptation : un joueur ambitieux (ambition cachée ≥ 70, nativePotentialEvolution.traits) refuse Appoint ; Espoir
 //    seulement à 21 ans et moins.
+// Promesse sanctionnée (22/12/2026, captures/audit-fable-20261222/LOT-ROLES.md) : carrières créées avec la marque
+// S.rolesPromis seulement (worker.cjs, journal `rolesPromis`). Rôle promis explicitement (jamais un rôle déduit) :
+//  - après chaque match où il est « mécontent » : satisfaction −2 et un match de plus au compte ; « attentif » : compte
+//    inchangé ; « content » : compte à zéro ; absent (blessé, suspendu, en sélection) ou promesse d'entretien en cours : rien.
+//  - 2 matchs : 1er courrier ; 5 : dernier avertissement ; 8 et satisfaction ≤ 55 : demande de départ (club-mail.cjs). Une
+//    étape n'est franchie que si le courrier de la précédente est arrivé.
+//  - Dès le 1er courrier et tant que le suivi est ouvert : « Discuter » et l'entretien ne remontent plus sa satisfaction (réaction
+//    neutre au mieux, sauf la phrase qui promet du temps de jeu).
+//  - Demande de départ : plus de prolongation (preContratRefusProlongation, nego-donnant.cjs) ; retirée après deux matchs
+//    « content » de suite ou une promesse d'entretien tenue.
+//  - État : p.rolePromis = {club, fin, n, ok, palier 0-3, ep:'saison:semaine', ecrit?: dernier palier dont le courrier est arrivé, sursis?, depart?:'demande'|'accepte'|'refuse',
+//    retire?:'saison:semaine'}, rattaché au contrat en cours.
 // Fonctions globales de la VM : roleContratJoueur(p), roleContratPoser(p, role, deduit), roleContratDeduire(p),
 // roleContratRefus(p, role), roleContratAvec(p, role, fn), roleContratRoles(p, kind), roleContratTempsJeu(p).
 const files=Object.freeze([]),commands=Object.freeze([]);
@@ -37,9 +49,11 @@ function factory(){
  // Temps de jeu promis (idée 16).
  const MATCHS=10,JUGE_DES=3,ATTENTIF=.6;
  const SEUILS=Object.freeze({titulaire:Object.freeze({moyenne:50}),rotation:Object.freeze({moyenne:20}),espoir:Object.freeze({part:.25}),appoint:Object.freeze({})});
+ const SANCTION=Object.freeze({PERTE:2,PALIERS:Object.freeze([2,5,8]),DEPART_SOUS:55,RETOUR:2,PATIENCE:2});
+ const COURRIERS_PALIER=Object.freeze(['','role_avertissement','role_ultimatum','role_depart']);
  const NIVEAU=Object.freeze({titulaire:3,rotation:2,espoir:1,appoint:0});
  const HAUSSE_CRAN=.05,BAISSE_CRAN=.04,AMBITION_REFUS=70;
- const RULES=Object.freeze({MATCHS,JUGE_DES,ATTENTIF,SEUILS,NIVEAU,HAUSSE_CRAN,BAISSE_CRAN,AMBITION_REFUS,AGE_ESPOIR});
+ const RULES=Object.freeze({MATCHS,JUGE_DES,ATTENTIF,SEUILS,NIVEAU,HAUSSE_CRAN,BAISSE_CRAN,AMBITION_REFUS,AGE_ESPOIR,SANCTION});
  // Places de chaque famille de poste dans le XV (piliers 2, talonneur 1, deuxièmes lignes 2, troisièmes lignes 3…).
  const FAMILLES_XV=Object.freeze([0,1,0,2,2,3,3,3,4,5,6,7,7,6,8]);
  const entier=x=>Number.isSafeInteger(x);
@@ -188,12 +202,94 @@ function factory(){
    if(!sousContrat(p))continue;
    const t=suivi(p,s,semaine+':'+adv);
    const minutes=Math.max(0,Math.min(240,Math.round((feuille.minutes?.[p.id]||0)-(l.devBaseline?.[side]?.[p.id]||0))));
-   const indispo=minutes===0&&(Number(p.injury)>0||Number(p.suspension)>0)?1:0;
+   const indispo=minutes===0&&(Number(p.injury)>0||Number(p.suspension)>0||actif(s)&&enSelection(s,p,l))?1:0;
    t.m.push([s.season,semaine,adv,minutes,indispo]);if(t.m.length>MATCHS)t.m.splice(0,t.m.length-MATCHS);
+   if(actif(s))juger(p,s,indispo===1);
    n++;
   }
   return n;
  }
+ // --- Promesse sanctionnée --------------------------------------------------------------------------------------------
+ const actif=s=>s?.rolesPromis?.version===1;
+ const enSelection=(s,p,l)=>{try{const d=l?.worldContext?.date??CDWorldCareer.calendarToday(s);return !!CDWorldCareer.clubReleaseOn(s,p.id,d);}catch(e){return false;}};
+ const promesseFaite=(p,s)=>aJour(p,s)&&p.roleContrat.deduit!==true;
+ // Suivi de la promesse du contrat en cours (null : rien à suivre).
+ const dossier=(p,s=typeof S==='undefined'?null:S)=>{const r=p?.rolePromis;return actif(s)&&r&&r.club===s.club&&r.fin===p.contractEnd?r:null;};
+ const cleCourrier=(p,r)=>p.id+':'+r.ep;
+ const apaiser=(p,s,r)=>{const parti=!!r.depart;delete r.depart;delete r.sursis;delete r.ecrit;r.n=0;r.ok=0;r.palier=0;if(parti)r.retire=s.season+':'+semaineDe(s);};
+ const humeurPromesse=(p,d,s)=>{const st=typeof ensureSatisfaction==='function'?ensureSatisfaction(p):p.satisfaction;if(st&&Number.isFinite(st.score))st.score=Math.max(20,Math.min(95,st.score+d));return st?.score??65;};
+ function juger(p,s,absent){
+  if(!promesseFaite(p,s)){if(p.rolePromis!==undefined)delete p.rolePromis;return;}
+  let r=dossier(p,s);
+  // Courrier arrivé : noté dans le suivi (la mémoire des envois de la Réception s'efface après 150 jours, il ne se réécrit pas).
+  if(r){
+   const envois=s.clubMail?.sent||{};
+   if(r.retire&&envois['role_retire:'+p.id+':'+r.retire])delete r.retire;
+   if(r.palier>0&&!(r.ecrit>=r.palier)&&envois[COURRIERS_PALIER[r.palier]+':'+cleCourrier(p,r)])r.ecrit=r.palier;
+  }
+  // Promesse d'entretien (dist/economy.js) : elle gèle le compte ; son issue l'efface ou le relance.
+  if(p.satisfaction?.promise){if(r)r.sursis=true;return;}
+  if(r?.sursis){
+   delete r.sursis;
+   const h=(p.satisfaction?.history||[]).filter(x=>x?.status==='kept'||x?.status==='broken').pop();
+   if(h?.status==='kept'&&h.season===s.season){apaiser(p,s,r);return;}
+  }
+  if(absent)return;
+  const h=tempsJeu(p,s)?.humeur;
+  if(h==='content'){
+   if(!r)return;
+   if(r.depart){if(++r.ok>=SANCTION.RETOUR)apaiser(p,s,r);}else delete p.rolePromis;
+   return;
+  }
+  if(r)r.ok=0;
+  if(h!=='mecontent')return;
+  if(!r)r=p.rolePromis={club:s.club,fin:p.contractEnd,n:0,ok:0,palier:0,ep:s.season+':'+semaineDe(s)};
+  // Nouvel épisode après une demande retirée : courriers neufs.
+  if(r.n===0&&r.palier===0){r.ep=s.season+':'+semaineDe(s);delete r.retire;}
+  r.n=Math.min(99,r.n+1);
+  const score=humeurPromesse(p,-SANCTION.PERTE,s);
+  if(r.palier>=3||r.n<SANCTION.PALIERS[r.palier])return;
+  if(r.palier>0&&!(r.ecrit>=r.palier))return;
+  if(r.palier===2&&score>SANCTION.DEPART_SOUS)return;
+  r.palier++;if(r.palier===3)r.depart='demande';
+ }
+ // Courriers à écrire (club-mail.cjs) : `palier` 1 à 3, ou 'retire' (demande retirée).
+ function courriersPromesse(palier,s=typeof S==='undefined'?null:S){
+  if(!actif(s))return [];
+  return (clubDe(s)?.players||[]).flatMap(p=>{
+   const r=dossier(p,s);if(!r)return [];
+   if(palier==='retire')return r.retire?[{key:p.id+':'+r.retire,p,role:p.roleContrat.role}]:[];
+   return r.palier===palier&&!r.sursis&&!(r.ecrit>=palier)?[{key:cleCourrier(p,r),p,role:p.roleContrat.role}]:[];
+  });
+ }
+ const cranDessous=p=>p.roleContrat?.role==='titulaire'?'rotation':p.roleContrat?.role==='rotation'?(Number.isFinite(p.age)&&p.age<=AGE_ESPOIR?'espoir':'appoint'):'';
+ // Réponse impossible : raison, sinon ''.
+ function refusReponse(p,action,s=typeof S==='undefined'?null:S){
+  const r=dossier(p,s);if(!r||!promesseFaite(p,s))return 'Son contrat a changé.';
+  if(action==='revoir'){
+   if(!cranDessous(p))return 'Son rôle ne peut pas baisser.';
+   return ambition(p)>=AMBITION_REFUS?'Joueur ambitieux : il refuse un rôle plus bas.':'';
+  }
+  if(action==='laisser'||action==='refuser'){
+   if(!r.depart)return 'Il ne demande plus à partir.';
+   if(action==='laisser'&&!s.economy?.listings?.[p.id])return typeof venteRaisonListe==='function'?venteRaisonListe(p):'Vente indisponible.';
+  }
+  return '';
+ }
+ function repondre(p,action,s=typeof S==='undefined'?null:S){
+  const refuse=refusReponse(p,action,s);if(refuse)throw Error(refuse);
+  const r=dossier(p,s);
+  if(action==='revoir'){poser(p,cranDessous(p),false,s);delete p.rolePromis;}
+  else if(action==='patienter')r.n=Math.max(0,r.n-SANCTION.PATIENCE);
+  else if(action==='laisser'){if(!s.economy.listings[p.id])venteListe({playerId:p.id,listed:true});r.depart='accepte';}
+  else if(action==='refuser')r.depart='refuse';
+  else throw Error('Réponse inconnue.');
+  return true;
+ }
+ // Il a écrit pour son rôle promis : les mots ne le rassurent plus (discussion-joueur.cjs, conversations.cjs) ; seuls le temps de
+ // jeu, une promesse tenue ou la réponse à son courrier changent quelque chose.
+ const aEcrit=id=>{const s=typeof S==='undefined'?null:S,p=actif(s)?clubDe(s)?.players?.find(x=>x.id===id):null;return !!(p&&dossier(p,s)?.palier>0);};
+ const refusDepart=id=>{const s=typeof S==='undefined'?null:S,p=actif(s)?clubDe(s)?.players?.find(x=>x.id===id):null;return p&&dossier(p,s)?.depart?'Il veut partir : il ne prolongera pas.':'';};
  // Vue de l'écran (squad[].tempsJeu) : rôle, seuil, matchs, mesure et humeur.
  function tempsJeu(p,s=typeof S==='undefined'?null:S){
   const r=vue(p,s);if(!r)return null;
@@ -207,12 +303,16 @@ function factory(){
   const moyenne=juges?Math.round(total/juges):0,part=juges?joues/juges:0;
   const taux=seuil.moyenne?moyenne/seuil.moyenne:seuil.part?part/seuil.part:null;
   const humeur=taux===null||juges<JUGE_DES?'neutre':taux>=1?'content':taux>=ATTENTIF?'attentif':'mecontent';
-  return {role,deduit:r.deduit,saison:r.saison,seuil:seuil.moyenne??null,part:seuil.part??null,juges,joues,moyenne,pastilles,humeur};
+  return {role,deduit:r.deduit,saison:r.saison,seuil:seuil.moyenne??null,part:seuil.part??null,juges,joues,moyenne,pastilles,humeur,...(dossier(p,s)?.depart?{depart:p.rolePromis.depart}:{}),...(dossier(p,s)?.palier>0&&!p.rolePromis.depart?{avertissement:p.rolePromis.palier}:{})};
  }
+ const EP=/^\d{1,4}:\d{1,3}$/;
+ const promesseValide=r=>!!r&&typeof r==='object'&&Object.keys(r).every(k=>['club','fin','n','ok','palier','ep','ecrit','sursis','depart','retire'].includes(k))&&entier(r.club)&&entier(r.fin)&&entier(r.n)&&r.n>=0&&r.n<=99&&entier(r.ok)&&r.ok>=0&&r.ok<=SANCTION.RETOUR&&entier(r.palier)&&r.palier>=0&&r.palier<=3&&EP.test(r.ep)&&(r.ecrit===undefined||entier(r.ecrit)&&r.ecrit>=1&&r.ecrit<=r.palier)&&(r.sursis===undefined||r.sursis===true)&&(r.depart===undefined||r.palier===3&&['demande','accepte','refuse'].includes(r.depart))&&(r.retire===undefined||EP.test(r.retire));
  function validate(s){
+  if(s?.rolesPromis!==undefined&&!(s.rolesPromis?.version===1&&Object.keys(s.rolesPromis).length===1))throw Error('Marque des rôles promis invalide.');
   for(const c of Array.isArray(s?.clubs)?s.clubs:Object.values(s?.clubs||{}))for(const p of c?.players||[]){
    if(p&&p.roleContrat!==undefined&&!valide(p.roleContrat))throw Error('Rôle promis au contrat invalide.');
    if(p&&p.tempsJeu!==undefined&&!suiviValide(p.tempsJeu))throw Error('Temps de jeu au contrat invalide.');
+   if(p&&p.rolePromis!==undefined&&!promesseValide(p.rolePromis))throw Error('Suivi du rôle promis invalide.');
   }
   return true;
  }
@@ -225,6 +325,11 @@ function factory(){
   globalThis.roleContratAvec=(p,role,fn)=>avec(p,role,fn);
   globalThis.roleContratRoles=(p,kind)=>roles(p,kind);
   globalThis.roleContratTempsJeu=p=>tempsJeu(p);
+  globalThis.rolePromisCourriers=palier=>courriersPromesse(palier);
+  globalThis.rolePromisRefus=(p,action)=>refusReponse(p,action);
+  globalThis.rolePromisRepondre=(p,action)=>repondre(p,action);
+  globalThis.rolePromisDepart=id=>refusDepart(id);
+  globalThis.rolePromisEcrit=id=>aEcrit(id);
   if(installe)return true;installe=true;
   if(typeof askingWage==='function'){
    const ask=askingWage;
@@ -238,6 +343,6 @@ function factory(){
   return true;
  }
  return {project(){return null;},validate,execute(){throw Error('Aucune commande de rôle de contrat.');},installHooks,observe,deduire,poser,vue,aJour,ROLES,AGE_ESPOIR,
-  RULES,attendu,facteur,refus,avec,demande,roles,apresMatch,tempsJeu,suivi,reprise};
+  RULES,attendu,facteur,refus,avec,demande,roles,apresMatch,tempsJeu,suivi,reprise,dossier,courriersPromesse,refusReponse,repondre,refusDepart};
 }
 module.exports={files,commands,factory};
