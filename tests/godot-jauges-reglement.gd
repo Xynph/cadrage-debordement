@@ -190,7 +190,7 @@ func avec_regles() -> void:
 		verifier(reel(champ).size.x <= replie + 1.0, cas + " : champ replié")
 		# Fenêtre des trois saisons.
 		var panneau := await ouvrir_jauge("ImmersiveGaugeWage")
-		verifier(texte(panneau, "GaugeWindowTitre") == "MASSE SALARIALE", cas + " : titre masse")
+		verifier(texte(panneau, "GaugeWindowTitre") == "MASSE SALARIALE · JOUEURS", cas + " : titre masse")
 		for i in 3:
 			var ligne := panneau.find_child("GaugeSeason%d" % i, true, false) if panneau != null else null
 			var saison: Dictionary = vue.seasons[i]

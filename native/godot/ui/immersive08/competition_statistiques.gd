@@ -862,7 +862,7 @@ static func _etiquettes_nuage(page, p: Node, cadre: Rect2, points: Array, pos: C
 			if not cadre.encloses(r): continue
 			var libre := true
 			for autre: Rect2 in pris:
-				if autre.intersects(r) and not autre.has_point(centre):
+				if autre.intersects(r) and autre != Rect2(centre - Vector2(taille, taille) / 2.0, Vector2(taille, taille)).grow(2):
 					libre = false
 					break
 			if not libre: continue
