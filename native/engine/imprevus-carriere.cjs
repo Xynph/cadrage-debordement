@@ -212,7 +212,7 @@ function factory(){
  // Après chaque commande : suites à leur date, puis ouverture éventuelle.
  function observe(){
   const s=etat();
-  if(!s||!actif(s)||!monde(s)||s.phase==='ended'||s.renvoi?.depart||s.renvoi?.fin)return;
+  if(!s||!actif(s)||!monde(s)||s.phase==='ended')return;
   const today=aujourdhui(s);
   releverFait(s);
   appliquer(s,CDImprevus.avancer(s,today));

@@ -922,7 +922,7 @@
       "reponses": []
     },
     "renvoi_avertissement": {
-      "_doc": "Lettres du conseil (renvoi-manager.cjs, déposées le lundi) : avertissement, ultimatum, renvoi, poste proposé par un autre club, fin de carrière. sansDelegation : personne n'y répond à la place du manager. renvoi (d'une réponse) : effet appliqué par renvoi-manager.cjs.",
+      "_doc": "Lettres du conseil (renvoi-manager.cjs, déposées le lundi) : avertissement, ultimatum, renvoi, puis lettre d’un club à un manager sans club. sansDelegation : personne n'y répond à la place du manager. renvoi (d'une réponse) : effet appliqué par renvoi-manager.cjs.",
       "categorie": "direction", "declencheur": "suite", "priorite": 3, "nature": "info", "ecran": "Club",
       "expediteur": "Le président",
       "formulations": [
@@ -949,8 +949,8 @@
       "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Club",
       "expediteur": "Le président",
       "formulations": [
-        {"sujet":"Le conseil met fin à ton contrat","corps":"Coach, c’est une lettre que je n’aime pas écrire. Après {duree} au club, le conseil met fin à ton contrat. {constat} La confiance n’est plus là.\n\nMerci pour le travail. Ton nom circule déjà : tu as du courrier."},
-        {"sujet":"On s’arrête là","corps":"Coach, le conseil a voté ce matin : ton contrat s’arrête aujourd’hui. {constat} Je n’avais plus d’argument.\n\nMerci pour {duree} de travail. D’autres clubs suivaient la situation : regarde ta Réception."},
+        {"sujet":"Le conseil met fin à ton contrat","corps":"Coach, c’est une lettre que je n’aime pas écrire. Après {duree} au club, le conseil met fin à ton contrat. {constat} La confiance n’est plus là.\n\nMerci pour le travail. Ton nom circule déjà."},
+        {"sujet":"On s’arrête là","corps":"Coach, le conseil a voté ce matin : ton contrat s’arrête aujourd’hui. {constat} Je n’avais plus d’argument.\n\nMerci pour {duree} de travail. D’autres clubs suivaient la situation : ils t’écriront."},
         {"sujet":"Fin de contrat","corps":"Coach, je te l’annonce moi-même : c’est terminé. {duree} ensemble, du bon et du moins bon, mais le conseil ne croit plus au redressement.\n\n{constat} Un autre prendra la suite dès demain. Toi, tu ne resteras pas longtemps sur la touche."}
       ],
       "reponses": []
@@ -959,22 +959,14 @@
       "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
       "expediteur": "{president}",
       "formulations": [
-        {"sujet":"{club} te propose son banc","corps":"Coach, je préside {club}. {championnat} : on est {classement}, et il reste {matchs} de championnat à jouer. Notre banc est libre depuis hier.\n\n{ancien}, c’est du passé. Ici, on a besoin de quelqu’un tout de suite. Le poste est à toi."},
-        {"sujet":"Une place pour toi : {club}","corps":"Coach, la nouvelle a vite circulé. Je cherche quelqu’un pour reprendre {club} dès cette semaine. {championnat} : on est {classement}, avec encore {matchs} pour sauver la saison.\n\nPas les plus gros moyens du championnat, mais un groupe qui ne demande qu’à travailler. Tu viens ?"},
+        {"sujet":"{club} te propose son banc","corps":"Coach, je préside {club}. {championnat} : on est {classement}, et il reste {matchs} de championnat à jouer. Notre banc est libre.\n\nIci, on a besoin de quelqu’un tout de suite. Le poste est à toi."},
+        {"sujet":"Une place pour toi : {club}","corps":"Coach, je sais que tu es libre. Je cherche quelqu’un pour reprendre {club} dès cette semaine. {championnat} : on est {classement}, avec encore {matchs} pour sauver la saison.\n\nPas les plus gros moyens du championnat, mais un groupe qui ne demande qu’à travailler. Tu viens ?"},
         {"sujet":"{club} : on t’attend","corps":"Coach, je vais droit au but. {club} n’a plus d’entraîneur, on est {classement} ({championnat}) et la prochaine journée arrive vite.\n\nJ’ai suivi ton travail. Il reste {matchs} de championnat : ils sont pour toi si tu le veux."}
       ],
       "reponses": [
-        {"id":"prendre_poste","libelle":"Prendre le poste","effets":{},"renvoi":"poste","resultat":"Le poste est à toi. Le groupe t’attend."}
+        {"id":"prendre_poste","libelle":"Prendre le poste","effets":{},"renvoi":"poste","resultat":"Le poste est à toi. Le groupe t’attend lundi."},
+        {"id":"decliner","libelle":"Décliner","effets":{},"renvoi":"decline","resultat":"Tu restes libre."}
       ]
-    },
-    "renvoi_fin": {
-      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Carrière",
-      "expediteur": "Le président",
-      "formulations": [
-        {"sujet":"Le conseil met fin à ton contrat","corps":"Coach, le conseil met fin à ton contrat. {constat} La confiance n’est plus là.\n\nAucun autre club n’a appelé. Ta carrière sur le banc s’arrête ici : {saisons}, {clubs}, {titres}.\n\nMerci pour le travail."},
-        {"sujet":"Fin de parcours","corps":"Coach, c’est terminé : le conseil a voté ton départ ce matin. J’ai passé quelques appels pour toi, sans succès.\n\n{saisons}, {clubs}, {titres} : voilà ce que tu laisses derrière toi. Le rugby ne l’oubliera pas."}
-      ],
-      "reponses": []
     },
     "affaire_signature_libre": {
       "categorie": "transferts", "declencheur": "affaire_signature_libre", "priorite": 18, "nature": "info", "ecran": "affaire",

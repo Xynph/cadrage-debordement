@@ -1,6 +1,7 @@
 'use strict';
-// Renvoi du manager par le conseil (lot C de l'équilibre de carrière, 22/12/2026) : avertissement, ultimatum, renvoi, puis un
-// autre club tout de suite. Conception : captures/equilibre-carriere/RENVOI-CONCEPTION.md. Réglages : renvoi-manager.json.
+// Renvoi du manager par le conseil (lot C de l'équilibre de carrière, 22/12/2026) : avertissement, ultimatum, renvoi, puis le
+// manager est sans club, comme dans FM (décision de Léo, 23/12/2026). Conception : captures/equilibre-carriere/RENVOI-CONCEPTION.md.
+// Réglages : renvoi-manager.json.
 //
 //  - Le conseil se réunit une fois par semaine, à l'ouverture de la semaine (lundi, aucun match ouvert). Il ne lit que S.trust,
 //    la confiance affichée (jauge-conseil.cjs). Entre deux étapes, il faut au moins un nouveau bilan de direction.
@@ -8,24 +9,25 @@
 //  - Objectif de classement tenu : avertissement possible, mais ni ultimatum ni renvoi (22/12/2026).
 //  - Rien pendant les premières semaines dans un poste, avant le premier bilan de la saison, ni quand il reste trop peu de matchs
 //    de championnat à jouer (donc rien après la dernière journée).
-//  - Renvoyé, le manager reste à son club dans la sauvegarde tant qu'il n'a pas pris un des postes proposés : garde() refuse toute
-//    autre décision. Le changement de club est celui de l'intersaison (managerMobilityOnSeasonStart, dist/manager-mobility.js) ;
-//    solder() remet à zéro ce qui est daté de la saison et ne porte pas de numéro de club.
-//  - Aucun club n'accepte : S.renvoi.fin, la carrière ne peut plus avancer.
+//  - Renvoyé, le manager est sans club : S.national.role.club passe à false, l'état du sélectionneur seul (sans sélection :
+//    mandat « libre », international-manager.cjs). Le temps avance, le club quitté joue sans lui (S.club reste le club de fond).
+//  - Sans club, renvoyé ou non : candidatures ouvertes toute la saison (managerMobilityWindow, dist/manager-mobility.js), et
+//    chaque lundi un club à sa portée peut lui écrire (offre valable tant que la lettre attend sa réponse). Poste accepté : pris le lundi qui
+//    suit (managerMobilityOnSeasonStart) ; solder() remet à zéro ce qui est daté de la saison et ne porte pas de numéro de club.
+//  - Aucune prise de poste forcée, aucune fin de carrière.
 // Aucun tirage dans le flux de hasard de la carrière (empreintes seulement).
 //
 // Sauvegarde, posée à la création seulement (worker.cjs, marque de journal `renvoiManager`) ; une carrière d'avant n'a rien :
 //  S.renvoi = {version:1, club, depuis:{saison, semaine}, saison, etape:'serein'|'averti'|'ultimatum', semaine:clé|null,
 //   lettre:semaine|null (dernière lettre de la saison), ultimatum:null|{semaine, echeance, date},
-//   ultimatumSaison:bool, detente:bool, depart:null|{saison, semaine, motif, postes:[id]}, fin:null|{saison, semaine, motif},
-//   renvois:[{saison, semaine, club, vers, motif}]}.
-// Projection : clubLife.renvoiManager = {etape, echeance, detente, postes, renvois} | null.
+//   ultimatumSaison:bool, detente:bool, offres:[{club, semaine}] (clubs qui ont écrit cette saison),
+//   renvois:[{saison, semaine, club, motif}]}.
+// Projection : clubLife.renvoiManager = {etape (« sans_club » sans club), echeance, detente, postes (lettres ouvertes), renvois,
+//  attendu (club du poste accepté), lundi (pris lundi)} | null.
 const files=Object.freeze([]),commands=Object.freeze(['renvoi_detente']);
 const prelude='const nativeRenvoiReglages='+JSON.stringify(require('./renvoi-manager.json'))+';';
 function factory(){
- const VERSION=1,MAX_RENVOIS=20,ETAPES=['serein','averti','ultimatum'],MOTIFS=['ultimatum','confiance'];
- // Renvoyé (poste à choisir) ou carrière terminée : seules ces commandes passent.
- const LIBRES=Object.freeze(['save','import','new_career','club_mail_reply','press_policy','league_benchmark','interclub_negotiate','affaire_devis','affaire_devis_contrat','academy_groups_preview']);
+ const VERSION=1,MAX_RENVOIS=20,MAX_OFFRES=60,ETAPES=['serein','averti','ultimatum'],MOTIFS=['ultimatum','confiance'];
  const R=()=>nativeRenvoiReglages;
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -33,7 +35,7 @@ function factory(){
  const etat=()=>typeof S==='undefined'?null:S;
  const present=s=>!!s&&obj(s.renvoi)&&s.renvoi.version===VERSION;
  const regle=s=>present(s)&&globalThis.nativeAncienRenvoi!==true;
- const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&!!s.worldMode&&s.national?.role?.club!==false;
+ const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&!!s.worldMode;
  const semaine=s=>s.worldMode.week;
  const cle=s=>s.season+':'+semaine(s);
  const hash=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
@@ -44,7 +46,8 @@ function factory(){
  const nom=(s,id)=>String(s.clubs[id]?.name||'');
  const ordinal=n=>n===1?'1er':n+'e';
  const pluriel=(n,mot)=>n+' '+mot+(n>1?'s':'');
- const nouveau=(s,garde={})=>({version:VERSION,club:s.club,depuis:{saison:s.season,semaine:s.worldMode?.week??0},saison:s.season,etape:'serein',semaine:null,lettre:null,ultimatum:null,ultimatumSaison:false,detente:garde.detente===true,depart:null,fin:null,renvois:garde.renvois||[]});
+ const sansClub=s=>s.national?.role?.club===false;
+ const nouveau=(s,garde={})=>({version:VERSION,club:s.club,depuis:{saison:s.season,semaine:s.worldMode?.week??0},saison:s.season,etape:'serein',semaine:null,lettre:null,ultimatum:null,ultimatumSaison:false,detente:garde.detente===true,offres:[],renvois:garde.renvois||[]});
  // Création d'une carrière marquée (worker.cjs).
  function activer(s){if(s&&typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&!obj(s.renvoi))s.renvoi=nouveau(s);return true;}
 
@@ -60,25 +63,25 @@ function factory(){
  const table=(s,id)=>{const lid=CDWorldCareer.leagueId(s,id);return lid==='guest'?[]:CDWorldCareer.rows(s,lid);};
  const rang=(s,id)=>table(s,id).findIndex(r=>r.clubId===id)+1;
  const situation=(s,id)=>{const n=table(s,id).length,r=rang(s,id);return r>0?ordinal(r)+' sur '+n:'encore sans classement';};
- const dirige=(s,saison)=>{let club=s.club;for(const h of (s.managerMobility?.history||[]).slice().reverse())if(h.arrivalSeason>saison)club=h.fromClub;return club;};
 
  // ------------------------------------------------------------------ clubs qui proposent leur poste
- // Bancs à portée d'un manager renvoyé, du préféré au moins tentant. Aucune écriture, aucun tirage.
- function postes(s){
-  const P=R().postes,st=s.renvoi,double=!!s.national?.role?.nation;
-  if(!double&&st.renvois.length+1>=P.dernierRenvoi)return [];
-  const quittes=new Set([s.club,...st.renvois.map(r=>r.club)]),registre=new Map(CDWorldCareer.edition(s).registry.clubs.map(c=>[c.id,c.country??null]));
-  const max=Math.max(P.plancher,Math.min(worldClub(s.club).reputation-P.ecart,managerMobilityProfile()+P.portee)),pays=registre.get(s.club),F=P.preference;
+ // Bancs à portée d'un manager sans club, du préféré au moins tentant ; un club n'écrit qu'une fois par saison. Aucune écriture, aucun tirage.
+ // Réputation de club la plus haute à la portée d'un manager sans club (lettres des clubs et candidatures, dist/manager-mobility.js).
+ const portee=s=>{const P=R().postes;return Math.max(P.plancher,Math.min(worldClub(s.club).reputation-P.ecart,managerMobilityProfile()+P.portee));};
+ function candidats(s){
+  const P=R().postes,st=s.renvoi;
+  const exclus=new Set([s.club,...st.renvois.filter(r=>r.saison===s.season).map(r=>r.club),...st.offres.map(o=>o.club)]),registre=new Map(CDWorldCareer.edition(s).registry.clubs.map(c=>[c.id,c.country??null]));
+  const max=portee(s),pays=registre.get(s.club),F=P.preference;
   const lignes=[];
   for(const c of s.clubs){
    const lid=CDWorldCareer.leagueId(s,c.id),info=worldClub(c.id);
-   if(quittes.has(c.id)||lid==='guest'||info.reputation>max||restants(s,c.id,semaine(s))<R().matchsRestantsMin)continue;
+   if(exclus.has(c.id)||lid==='guest'||info.reputation>max||restants(s,c.id,semaine(s))<R().matchsRestantsMin)continue;
    const avis=managerMobilityOutlook(c.id);
    if(!avis||avis.reason==='finances'||avis.reason==='stable')continue;
    const but=s.clubDirections?.clubs?.[c.id]?.objective,place=rang(s,c.id),retard=Number.isInteger(but)&&place>0?Math.max(0,Math.min(F.retardMax,place-but)):0;
    lignes.push({id:c.id,note:info.reputation*F.reputation+(registre.get(c.id)===pays?F.pays:0)+retard*F.retard+info.consecutiveLosses*F.defaites,depart:hash([s.season,semaine(s),s.club,c.id].join(':'))});
   }
-  return lignes.sort((a,b)=>b.note-a.note||a.depart-b.depart).slice(0,P.offres).map(l=>l.id);
+  return lignes.sort((a,b)=>b.note-a.note||a.depart-b.depart).map(l=>l.id);
  }
 
  // ------------------------------------------------------------------ lettres (club-mail.cjs)
@@ -121,32 +124,29 @@ function factory(){
   if(obj(s.sceneInvitations)){for(const e of s.sceneInvitations.invitations)if(e.status==='pending')e.status=e.decision?'completed':'expired';s.sceneInvitations.activeId=null;}
   for(const m of s.calendarMail?.messages||[])if(m.status==='pending')m.status='expired';
  }
+ // Changement de mandat (S.national.role, international-manager.cjs) : sans club, la réputation du jour est gardée.
+ function mandat(s,club){
+  const n=s.national,r=n.role;if(r.club===club)return;
+  if(club)delete n.reputationGardee;else n.reputationGardee=managerMobilityProfile();
+  n.role={version:1,club,nation:r.nation,since:n.career.date,history:[...r.history,{club:r.club,nation:r.nation,since:r.since}].slice(-40)};
+ }
+ // Renvoyé, le manager est sans club : le temps avance, il postule ou attend qu'un club lui écrive.
  function renvoyer(s,st,motif){
-  const ids=postes(s),ici={saison:s.season,semaine:semaine(s),motif};
-  // Double poste sans aucun club à proposer : la carrière ne s'arrête jamais là-dessus, le conseil attend.
-  if(!ids.length&&s.national?.role?.nation)return;
+  // Sans carrière internationale ou sans mobilité possible, l'état « sans club » n'existe pas : le conseil attend.
+  if(!obj(s.national?.role)||!obj(s.national.career)||!(managerMobilityActive()||worldActive()&&careerIntegrated()&&aiRosterActive()))return;
   fermer(s);
   if(typeof news==='function')news('Le conseil de '+nom(s,s.club)+' met fin à ton contrat.');
-  if(!ids.length)return finir(s,st,motif);
-  st.depart={...ici,postes:ids};
   ecrire(s,'renvoi_conseil',s.club,{...faits(s),duree:duree(s,st)});
-  for(const id of ids){
-   const pr=s.clubDirections?.clubs?.[id]?.president?.name;
-   ecrire(s,'renvoi_poste',id,{club:nom(s,id),president:pr||'Le président de '+nom(s,id),classement:situation(s,id),championnat:ligue(s,id),matchs:pluriel(restants(s,id,semaine(s)),'match'),ancien:nom(s,s.club)},{attente:true,club:id});
-  }
+  if(!managerMobilityActive()){s.managerMobilityVersion=1;s.managerMobility=managerMobilityVierge();}
+  mandat(s,false);
+  calmer(st);
+  st.offres=[];
+  st.renvois=[...st.renvois,{saison:s.season,semaine:semaine(s),club:s.club,motif}].slice(-MAX_RENVOIS);
  }
  const ligue=(s,id)=>{const lid=CDWorldCareer.leagueId(s,id);return CDWorldCareer.edition(s).registry.leagues.find(l=>l.id===lid)?.name||'';};
  const duree=(s,st)=>{const n=enPoste(s,st);return n<CDWorldCareer.sizing(s).maxRound?pluriel(n,'semaine'):pluriel(Math.round(n/CDWorldCareer.sizing(s).maxRound),'saison');};
- function titres(s){
-  const w=s.worldMode;let n=0;
-  for(const y of [...(w.annualResults||[]),...(w.yearbook||[])]){const c=dirige(s,y.season);n+=Object.values(y.champions||{}).filter(id=>id===c).length;}
-  return n;
- }
- function finir(s,st,motif){
-  const clubs=new Set([st.club,...st.renvois.map(r=>r.club),...(s.managerMobility?.history||[]).flatMap(h=>[h.fromClub,h.toClub])]).size,n=titres(s);
-  st.fin={saison:s.season,semaine:semaine(s),motif};
-  ecrire(s,'renvoi_fin',s.club,{...faits(s),saisons:pluriel(s.season,'saison'),clubs:pluriel(clubs,'club'),titres:n?pluriel(n,'titre'):'aucun titre'});
- }
+ // Une offre tient tant que sa lettre attend une réponse (délai de réponse du courrier, club-mail.cjs).
+ const ouverte=(s,o)=>(s.clubMail?.mails||[]).some(m=>m.type==='renvoi_poste'&&m.club===o.club&&m.status==='nouveau');
 
  // ------------------------------------------------------------------ réunion du lundi
  function reunion(s,st){
@@ -162,28 +162,48 @@ function factory(){
   if(st.etape==='ultimatum'){if(w>=st.ultimatum.echeance)renvoyer(s,st,'ultimatum');return;}
   if(t<Q.ultimatum&&!st.ultimatumSaison&&restants(s,s.club,w+R().delais.ultimatum)>=R().matchsRestantsMin)ultimer(s,st);
  }
+ // Sans club : chaque lundi, un club peut écrire.
+ function marche(s,st){
+  const P=R().postes,w=semaine(s);
+  if(s.managerMobility?.pending||st.offres.filter(o=>ouverte(s,o)).length>=P.offres||hash([s.season,w,s.club,'offre'].join(':'))%100>=P.chance)return;
+  const id=candidats(s)[0];if(id===undefined)return;
+  const pr=s.clubDirections?.clubs?.[id]?.president?.name;
+  st.offres.push({club:id,semaine:w});
+  ecrire(s,'renvoi_poste',id,{club:nom(s,id),president:pr||'Le président de '+nom(s,id),classement:situation(s,id),championnat:ligue(s,id),matchs:pluriel(restants(s,id,w),'match')},{attente:true,club:id});
+ }
  // Après chaque commande (worker.cjs), avant le courrier du jour.
  function observe(){
   const s=etat();
-  // Sélectionneur seul : le compteur de semaines ne part qu'au retour dans un club.
-  if(regle(s)&&s.national?.role?.club===false){if(s.renvoi.etape==='ultimatum')calmer(s.renvoi);s.renvoi=nouveau(s,s.renvoi);return 0;}
-  if(!regle(s)||!monde(s)||s.live||s.phase!=='league'||s.worldMode.day)return 0;
-  const st=s.renvoi;
-  if(st.depart||st.fin||st.semaine===cle(s))return 0;
+  if(!regle(s)||!monde(s)||s.live)return 0;
+  const st=s.renvoi,p=s.managerMobility?.pending;
+  // Poste accepté en cours de saison et saison finie avant le lundi : prise de poste à l'intersaison, comme toute candidature.
+  if(p?.renvoi&&s.phase!=='league')delete p.renvoi;
+  if(s.phase!=='league'||s.worldMode.day)return 0;
+  if(p?.renvoi&&!s.trained){installer(s);return 1;}
+  if(st.semaine===cle(s))return 0;
+  if(sansClub(s)){
+   // Le compteur de semaines ne part qu'au retour dans un club.
+   if(st.etape!=='serein')calmer(st);
+   if(st.saison!==s.season)st.offres=[];
+   Object.assign(st,{club:s.club,depuis:{saison:s.season,semaine:semaine(s)},saison:s.season,semaine:cle(s),lettre:null,ultimatumSaison:false});
+   marche(s,st);
+   return 1;
+  }
   if(st.club!==s.club){const n=nouveau(s,st);n.semaine=cle(s);s.renvoi=n;return 1;}
-  if(st.saison!==s.season){st.saison=s.season;st.lettre=null;st.ultimatumSaison=false;calmer(st);}
+  if(st.saison!==s.season){st.saison=s.season;st.lettre=null;st.ultimatumSaison=false;st.offres=[];calmer(st);}
   st.semaine=cle(s);
   if(!st.detente)reunion(s,st);
   return 1;
  }
 
+
  // ------------------------------------------------------------------ réponses aux lettres
- // `quoi` : « temps » (sursis demandé sur l'ultimatum) ou « poste ». Raison qui empêche la réponse ('' : possible).
+ // `quoi` : « temps » (sursis demandé sur l'ultimatum), « poste » ou « decline » (lettre d'un club). Raison qui empêche la réponse ('' : possible).
  function refus(s,m,quoi){
   const st=s?.renvoi;
   if(!present(s))return 'Le conseil a déjà tranché.';
-  if(quoi==='poste')return st.depart?.postes.includes(m.club)?'':'Ce poste n’est plus proposé.';
-  if(st.etape!=='ultimatum'||st.depart||st.fin)return 'Le conseil a déjà tranché.';
+  if(quoi==='poste'||quoi==='decline'){const o=st.offres.find(x=>x.club===m.club);return sansClub(s)&&o&&ouverte(s,o)&&!s.managerMobility?.pending?'':'Ce poste n’est plus proposé.';}
+  if(st.etape!=='ultimatum'||sansClub(s))return 'Le conseil a déjà tranché.';
   if(restants(s,s.club,st.ultimatum.echeance+R().delais.sursis)<R().matchsRestantsMin)return 'La saison sera finie avant.';
   return '';
  }
@@ -194,11 +214,12 @@ function factory(){
    const e=typeof budgetTransfertsEtat==='function'?budgetTransfertsEtat(false):null,semaines='+'+pluriel(R().delais.sursis,'semaine');
    return e?semaines+', budget de transferts −'+(e.enveloppe-Math.round(e.enveloppe*R().enveloppeSursis)).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g,' ')+' €':semaines;
   }
-  return quoi==='poste'?'Prise de poste immédiate':'';
+  return quoi==='poste'?'Prise de poste lundi':'';
  }
  function repondre(s,m,quoi){
   const non=refus(s,m,quoi);if(non)throw Error(non.replace(/\.$/,''));
-  if(quoi==='poste'){prendre(s,m.club);return '';}
+  if(quoi==='poste'){engager(s,m.club);return '';}
+  if(quoi==='decline')return '';
   const u=s.renvoi.ultimatum;
   u.echeance+=R().delais.sursis;if(u.date)u.date=plus(u.date,7*R().delais.sursis);
   const e=typeof budgetTransfertsEtat==='function'?budgetTransfertsEtat(true):null;
@@ -221,30 +242,30 @@ function factory(){
   for(const a of Object.values(s.affairesTransferts?.affaires||{}))if(['a_traiter','en_attente','reserve'].includes(a.statut))a.statut='abandonne';
   if(obj(s.youthMatches?.own))s.youthMatches.own={C:[],E:[]};
  }
- function prendre(s,id){
-  const st=s.renvoi,ancien=s.club,depart=st.depart;
-  check(worldActive()&&careerIntegrated()&&aiRosterActive(),'prise de poste indisponible');
+ // Poste accepté en cours de saison (lettre d'un club ou candidature, manager-career.cjs) : pris à l'ouverture de la semaine.
+ function engager(s,id){
   if(!managerMobilityActive()){s.managerMobilityVersion=1;s.managerMobility=managerMobilityVierge();}
   const m=s.managerMobility,avis=managerMobilityOutlook(id),offre='job-'+s.season+'-'+id;
   check(!!avis&&m.pending===null,'prise de poste indisponible');
-  solder(s);
   m.applications=m.applications.filter(a=>a.id!==offre);
-  m.applications.push({id:offre,season:s.season,fromClub:ancien,clubId:id,status:'accepted',reason:'offer',reputation:avis.reputation,risk:avis.risk,affinity:avis.affinity,coachChanges:avis.coachChanges});
-  m.pending={offerId:offre,fromClub:ancien,toClub:id,season:s.season,coachChanges:avis.coachChanges,renvoi:true};
+  for(const a of m.applications)if(a.status==='offered'){a.status='declined';a.reason='declined';}
+  m.applications.push({id:offre,season:s.season,fromClub:s.club,clubId:id,status:'accepted',reason:'offer',reputation:avis.reputation,risk:avis.risk,affinity:avis.affinity,coachChanges:avis.coachChanges});
+  m.pending={offerId:offre,fromClub:s.club,toClub:id,season:s.season,coachChanges:avis.coachChanges,...(s.phase==='league'?{renvoi:true}:{})};
+ }
+ function installer(s){
+  const m=s.managerMobility,id=m.pending.toClub,st=s.renvoi;
+  if(id!==s.club){fermer(s);solder(s);}
   managerMobilityOnSeasonStart();
-  check(s.club===id,'prise de poste incomplète');
+  check(s.club===id&&m.pending===null,'prise de poste incomplète');
+  mandat(s,true);
   nativeSystems.domain('clubStrategy').presidentObjective(rang(s,id));
   if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
-  s.renvoi={...nouveau(s,st),semaine:cle(s),renvois:[...st.renvois,{saison:depart.saison,semaine:depart.semaine,club:ancien,vers:id,motif:depart.motif}].slice(-MAX_RENVOIS)};
+  s.renvoi={...nouveau(s,st),semaine:cle(s)};
  }
- function garde(command,payload){
-  const s=etat();
-  if(!present(s)||!s.renvoi.depart&&!s.renvoi.fin||!commandeBloquee(s,command,payload))return true;
-  throw Error(s.renvoi.fin?'Ta carrière de manager est terminée.':'Le conseil a mis fin à ton contrat : choisis ton prochain club dans la Réception.');
- }
- function commandeBloquee(s,command,payload){
-  if(!LIBRES.includes(command))return true;
-  return command==='club_mail_reply'&&s.clubMail?.mails?.find(m=>m.id===payload?.id)?.type!=='renvoi_poste';
+ // Sans club (worker.cjs) : en plus de ce qu'un sélectionneur seul peut décider, répondre aux lettres du conseil et des clubs.
+ function permise(command,payload){
+  const s=etat();if(!regle(s))return false;
+  return command==='renvoi_detente'||command==='club_mail_reply'&&String(s.clubMail?.mails?.find(m=>m.id===payload?.id)?.type).startsWith('renvoi_');
  }
 
  // ------------------------------------------------------------------ réglage, projection, validation
@@ -257,19 +278,18 @@ function factory(){
  }
  function project(){
   const s=etat();if(!present(s)||!monde(s))return null;
-  const st=s.renvoi;
-  return {etape:st.fin?'fin':st.depart?'renvoye':st.etape,echeance:st.ultimatum?.date??null,detente:st.detente,postes:st.depart?st.depart.postes.slice():[],renvois:st.renvois.length};
+  const st=s.renvoi,libre=sansClub(s),p=libre?s.managerMobility?.pending:null;
+  return {etape:libre?'sans_club':st.etape,echeance:st.ultimatum?.date??null,detente:st.detente,postes:libre?st.offres.filter(o=>ouverte(s,o)).map(o=>o.club):[],renvois:st.renvois.length,...(p?{attendu:p.toClub,lundi:p.renvoi===true}:{})};
  }
  function validate(s){
   const st=s?.renvoi;if(st===undefined)return true;
   const club=x=>int(x,0,s.clubs.length-1),date=x=>obj(x)&&int(x.saison,1,s.season)&&int(x.semaine,0,200),forme=(x,cles)=>obj(x)&&Object.keys(x).length===cles.length&&cles.every(k=>Object.hasOwn(x,k));
-  check(forme(st,['version','club','depuis','saison','etape','semaine','lettre','ultimatum','ultimatumSaison','detente','depart','fin','renvois'])&&st.version===VERSION&&club(st.club)&&forme(st.depuis,['saison','semaine'])&&date(st.depuis)&&int(st.saison,1,s.season)&&ETAPES.includes(st.etape)&&(st.semaine===null||typeof st.semaine==='string'&&/^\d{1,3}:\d{1,3}$/.test(st.semaine))&&(st.lettre===null||int(st.lettre,0,200))&&typeof st.ultimatumSaison==='boolean'&&typeof st.detente==='boolean','état invalide');
+  check(forme(st,['version','club','depuis','saison','etape','semaine','lettre','ultimatum','ultimatumSaison','detente','offres','renvois'])&&st.version===VERSION&&club(st.club)&&forme(st.depuis,['saison','semaine'])&&date(st.depuis)&&int(st.saison,1,s.season)&&ETAPES.includes(st.etape)&&(st.semaine===null||typeof st.semaine==='string'&&/^\d{1,3}:\d{1,3}$/.test(st.semaine))&&(st.lettre===null||int(st.lettre,0,200))&&typeof st.ultimatumSaison==='boolean'&&typeof st.detente==='boolean','état invalide');
   check((st.ultimatum===null)===(st.etape!=='ultimatum')&&(st.ultimatum===null||forme(st.ultimatum,['semaine','echeance','date'])&&int(st.ultimatum.semaine,0,200)&&int(st.ultimatum.echeance,st.ultimatum.semaine,300)&&(st.ultimatum.date===null||/^\d{4}-\d{2}-\d{2}$/.test(st.ultimatum.date))),'ultimatum invalide');
-  check(st.depart===null||forme(st.depart,['saison','semaine','motif','postes'])&&date(st.depart)&&MOTIFS.includes(st.depart.motif)&&st.club===s.club&&Array.isArray(st.depart.postes)&&st.depart.postes.length>0&&st.depart.postes.length<=10&&new Set(st.depart.postes).size===st.depart.postes.length&&st.depart.postes.every(id=>club(id)&&id!==s.club),'départ invalide');
-  check(st.fin===null||forme(st.fin,['saison','semaine','motif'])&&date(st.fin)&&MOTIFS.includes(st.fin.motif)&&st.depart===null,'fin de carrière invalide');
-  check(Array.isArray(st.renvois)&&st.renvois.length<=MAX_RENVOIS&&st.renvois.every(r=>forme(r,['saison','semaine','club','vers','motif'])&&date(r)&&club(r.club)&&club(r.vers)&&r.club!==r.vers&&MOTIFS.includes(r.motif)),'renvois passés invalides');
+  check(Array.isArray(st.offres)&&st.offres.length<=MAX_OFFRES&&new Set(st.offres.map(o=>o?.club)).size===st.offres.length&&st.offres.every(o=>forme(o,['club','semaine'])&&club(o.club)&&int(o.semaine,0,200)),'offres invalides');
+  check(Array.isArray(st.renvois)&&st.renvois.length<=MAX_RENVOIS&&st.renvois.every(r=>forme(r,['saison','semaine','club','motif'])&&date(r)&&club(r.club)&&MOTIFS.includes(r.motif)),'renvois passés invalides');
   return true;
  }
- return {project,validate,execute,installHooks(){return true;},activer,observe,garde,refus,repondre,annonce,postes,prendre:id=>{const s=etat();check(present(s)&&s.renvoi.depart?.postes.includes(id),'ce poste n’est pas proposé');prendre(s,id);return true;}};
+ return {project,validate,execute,installHooks(){return true;},activer,observe,permise,refus,repondre,annonce,candidats,libre:s=>regle(s)&&monde(s)&&sansClub(s),aPortee:(s,id)=>regle(s)&&monde(s)&&sansClub(s)&&worldClub(id).reputation<=portee(s),renvoyer:motif=>{const s=etat();check(regle(s)&&monde(s)&&!sansClub(s)&&MOTIFS.includes(motif),'renvoi impossible');renvoyer(s,s.renvoi,motif);return sansClub(s);}};
 }
 module.exports={files,commands,factory,prelude};

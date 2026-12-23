@@ -623,6 +623,8 @@ function createBridge(options={}){
   // pour une sélection dans l'intersaison du club (date ≥ jour du club : seul cas admis au chargement, initialize).
   // Une date restée avant le jour du club (état recomposé) garde le récap, comme main.
   ctx.nativeSaisonEnAttente=()=>national.attenteReouverture()&&peek("(S?.national?.career?.date??'')>=CDWorldCareer.calendarToday(S)");
+  // Sans club (renvoi-manager.cjs) : réponses aux lettres du conseil et des clubs.
+  const sansClubPermise=(command,payload)=>{ctx.nativeSansClub=[command,payload];try{return run("nativeSystems.domain('renvoiManager').permise(...nativeSansClub)")===true;}finally{delete ctx.nativeSansClub;}};
   const updatePressPolicy=()=>{ctx.nativeMandatoryPress=options.mandatoryPress===true&&!national.isNationalOnly();};
   try{if(options.dailyCalendar)run('nativeEnableDailyCalendar()');national.initialize(seed);updatePressPolicy();}
   catch(e){profileError='Profil illisible : '+e.message;run('S=null;');}
@@ -1808,7 +1810,7 @@ function createBridge(options={}){
     }
     const advancesCareer=avanceCarriere(command,payload);
     updatePressPolicy();
-    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!(command===NATIONAL_ONLY_PRESEASON&&run("typeof CDPreseason!=='undefined'&&CDPreseason.follows(S)")))throw Error('Cette décision est réservée au manager d’un club.');
+    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!(command===NATIONAL_ONLY_PRESEASON&&run("typeof CDPreseason!=='undefined'&&CDPreseason.follows(S)"))&&!sansClubPermise(command,payload))throw Error('Cette décision est réservée au manager d’un club.');
     if(ctx.nativeMandatoryPress&&advancesCareer)run('nativeSystems.domain("press").guardProgress()');
     mark('garde');
     // Copie d'annulation : le magasin ne contient que des chaînes (immuables), une copie superficielle
@@ -1874,8 +1876,6 @@ function createBridge(options={}){
      if(command!=='new_career'&&command!=='import'&&!peek('!!S'))throw Error('Crée ou importe une carrière.');
      ctx.nativeCommand=command;
      if(managerPlanning.commands.includes(command))managerPlanning.validateRequest(snapshot(),command,payload);
-     // Manager renvoyé (renvoi-manager.cjs) : son refus passe avant les rendez-vous du club quitté.
-     if(!READ_ONLY.has(command))run("nativeSystems.domain('renvoiManager').garde(nativeCommand,nativePayload);");
      run("nativeSystems.domain('matchTalks').guard(nativeCommand,nativePayload);nativeSystems.domain('sceneInvitations').guard(nativeCommand,nativePayload);nativeSystems.domain('clubMeetings').guard(nativeCommand,nativePayload);");
      if(command==='next_season')national.checkSeason();
      // Direct de la sélection dirigée (double poste, selection-direct.cjs) : coup d'envoi, commandes du direct et clôture

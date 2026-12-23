@@ -2251,8 +2251,7 @@ const MAX_CARTES_DEPART = 60;
   }
 
   function observe(commande) {
-    // Renvoyé par le conseil (renvoi-manager.cjs) : plus de courrier du club quitté.
-    if (typeof S === 'undefined' || !S || !world(S) || pending(S) || S.renvoi?.depart || S.renvoi?.fin) return false;
+    if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
     const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), caps = annoncerCaps(S, commande), recit = annoncerRecit(S, commande);
     if (S.phase === 'ended') return bilan || adieux || debuts || caps || recit;

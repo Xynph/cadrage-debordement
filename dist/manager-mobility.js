@@ -3,7 +3,11 @@
 // S.club reste le seul titulaire du poste joueur. Aucun second salaire.
 const MOBILITY_REASONS={offer:'La direction accepte ta candidature pour la saison suivante.',stable:'La direction souhaite conserver son technicien.',finances:'La situation financiere ne permet pas ce changement.',reputation:'Ton parcours ne correspond pas encore aux attentes de ce club.',declined:'Tu as refuse cette offre.',cancelled:'Tu as annule cette prise de poste.',expired:'La fenetre de cette intersaison est terminee.',completed:'Prise de poste effectuee.'};
 function managerMobilityActive(){return S?.managerMobilityVersion===1&&S?.managerMobility?.version===1}
-function managerMobilityWindow(){return managerMobilityActive()&&S.phase==='ended'&&!S.live}
+// Sans club (renvoi-manager.cjs, carrieres marquees `renvoiManager`) : candidatures ouvertes aussi pendant la saison.
+function managerMobilitySaison(){return S.phase==='league'&&typeof nativeSystems!=='undefined'&&nativeSystems.domain('renvoiManager').libre(S)}
+// Sans club : un club a sa portee (reglage `postes`, renvoi-manager.json) ne refuse pas pour la reputation.
+function managerMobilityPortee(id){return typeof nativeSystems!=='undefined'&&nativeSystems.domain('renvoiManager').aPortee(S,id)}
+function managerMobilityWindow(){return managerMobilityActive()&&!S.live&&(S.phase==='ended'||managerMobilitySaison())}
 function managerMobilityVierge(){return {version:1,originClub:S.club,enabledSeason:S.season,currentFrom:S.season,pending:null,applications:[],history:[],archives:[]}}
 function managerMobilityEnable(){
  if(!S||managerMobilityActive()||S.live||!worldActive()||!careerIntegrated()||!aiRosterActive())return false;
@@ -37,7 +41,7 @@ function managerMobilityOutlook(id){
  const rank=managerMobilityRankIds(id).indexOf(id)+1,reputation=managerMobilityProfile(),budget=Math.max(0,c.cash-w.debt);
  // Affinite V48 reutilisee, sans inventer de remuneration ni paiement.
  const proposal=CDCoachMarket.jobOffers([{id:'club-'+id,vacant:true,budget,reputation:w.reputation}],{salary:0,reputation})[0];
- const reason=c.cash<0||w.debt>Math.max(c.cash,0)?'finances':risk.risk<35&&rank<8?'stable':reputation+15<w.reputation?'reputation':'offer';
+ const reason=c.cash<0||w.debt>Math.max(c.cash,0)?'finances':risk.risk<35&&rank<8?'stable':reputation+15<w.reputation&&!managerMobilityPortee(id)?'reputation':'offer';
  return {clubId:id,reason,accepted:reason==='offer',reputation,risk:risk.risk,affinity:proposal.affinity,coachChanges:w.coachChanges};
 }
 function managerMobilityApply(id){
@@ -56,7 +60,7 @@ function managerMobilityAccept(id){
  const m=S.managerMobility,a=m.applications.find(x=>x.id===id&&x.season===S.season&&x.status==='offered');
  if(!a||m.pending)return false;
  const decision=managerMobilityDecision(a.clubId);if(!decision?.accepted)return false;
- a.status='accepted';m.pending={offerId:a.id,fromClub:S.club,toClub:a.clubId,season:S.season,coachChanges:decision.coachChanges};
+ a.status='accepted';m.pending={offerId:a.id,fromClub:S.club,toClub:a.clubId,season:S.season,coachChanges:decision.coachChanges,...(S.phase==='league'?{renvoi:true}:{})};
  for(const other of m.applications)if(other!==a&&other.status==='offered'){other.status='declined';other.reason='declined'}
  modal=null;save();render();return true;
 }
@@ -82,7 +86,7 @@ function managerMobilityOnSeasonStart(){
  if(!p){m.applications=m.applications.filter(a=>a.season>=S.season-2);return false}
  // Renvoi par le conseil (moteur natif, renvoi-manager.cjs) : prise de poste en cours de saison, a l'ouverture d'une semaine.
  const renvoi=p.renvoi===true;
- if((renvoi?p.season!==S.season||S.trained:p.season+1!==S.season||S.round!==0)||p.fromClub!==S.club||p.toClub===S.club&&(renvoi||!managerMobilitySansPasse())||S.phase!=='league'||S.live)throw Error('Transition de poste incoherente.');
+ if((renvoi?p.season!==S.season||S.trained:p.season+1!==S.season||S.round!==0)||p.fromClub!==S.club||p.toClub===S.club&&!managerMobilitySansPasse()||S.phase!=='league'||S.live)throw Error('Transition de poste incoherente.');
  if(p.toClub===S.club){const a=m.applications.find(x=>x.id===p.offerId);a.status='completed';a.reason='completed';m.pending=null;m.applications=m.applications.filter(x=>x.season>=S.season-2&&(x.clubId!==x.fromClub||x.status==='completed'));news('Tu prends en charge '+club().name+'.');return true}
  const target=S.aiRoster.academies.find(a=>a.clubId===p.toClub);if(!target)throw Error('Centre de formation du nouveau club introuvable.');
  // APRES les comptes, contrats et promotions natifs. Aucun mouvement d'argent ou de professionnel.
@@ -123,7 +127,7 @@ function validateManagerMobility(s){
  }
  const accepted=m.applications.filter(a=>a.status==='accepted');
  if(m.pending===null)saveCheck(accepted.length===0);
- else{const p=m.pending;saveCheck(saveObject(p)&&s.phase==='ended'&&!s.live&&p.season===s.season&&p.fromClub===s.club&&saveInt(p.toClub,0,maxClub)&&(p.toClub!==s.club||s.national?.role?.club===false)&&saveInt(p.coachChanges,0,10000)&&accepted.length===1&&accepted[0].id===p.offerId&&accepted[0].clubId===p.toClub)}
+ else{const p=m.pending;saveCheck(saveObject(p)&&(p.renvoi===undefined?s.phase==='ended':p.renvoi===true&&s.phase==='league')&&!s.live&&p.season===s.season&&p.fromClub===s.club&&saveInt(p.toClub,0,maxClub)&&(p.toClub!==s.club||s.national?.role?.club===false)&&saveInt(p.coachChanges,0,10000)&&accepted.length===1&&accepted[0].id===p.offerId&&accepted[0].clubId===p.toClub)}
  let last=null;
  for(const h of m.history){saveCheck(saveObject(h)&&saveInt(h.fromClub,0,maxClub)&&saveInt(h.toClub,0,maxClub)&&h.toClub!==h.fromClub&&(h.renvoi===undefined||h.renvoi===true)&&saveInt(h.departureSeason,m.enabledSeason,s.season-(h.renvoi?0:1))&&h.arrivalSeason===h.departureSeason+(h.renvoi?0:1)&&h.offerId==='job-'+h.departureSeason+'-'+h.toClub&&(!last||h.departureSeason>=last.arrivalSeason&&h.fromClub===last.toClub));last=h}
  if(last)saveCheck(last.toClub===s.club&&last.arrivalSeason===m.currentFrom);else saveCheck(s.club===m.originClub&&m.currentFrom===m.enabledSeason);

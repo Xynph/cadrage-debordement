@@ -664,15 +664,15 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const profile = read();
     if (!profile || ancienOffres()) return;
     const before = role(profile);
-    if (before.club || !before.nation) return;
+    if (before.club) return;
     const arrive = run("(()=>{const h=S.managerMobility?.history?.at(-1);if(h&&h.arrivalSeason===S.season&&h.toClub===S.club)return S.club;const a=S.managerMobility?.applications?.find(x=>x.status==='completed'&&x.season===S.season-1&&x.clubId===S.club&&x.fromClub===S.club);return a?S.club:null})()");
     if (!Number.isInteger(arrive)) return;
     const date = profile.career.date;
-    const next = manager.applyManagerRole(profile.role, { mode: 'dual', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },
+    const next = manager.applyManagerRole(profile.role, { mode: before.nation ? 'dual' : 'club', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },
       { supportedNations: teamIds, date, nationalOffer: null, clubOffer: { status: 'completed', clubId: arrive }, activeClubId: arrive, matchInProgress: false });
     const nom = run('S.clubs[S.club].name');
     const mail = { id: `national-job/${date}/${profile.role.history.length}/retour-club`, kind: 'international_job', date, title: 'Retour en club',
-      body: 'Tu diriges '+nom+' et tu gardes la sélection de '+teamNames[before.nation]+'.', action: 'international', nation: before.nation };
+      body: 'Tu diriges '+nom+(before.nation ? ' et tu gardes la sélection de '+teamNames[before.nation] : '')+'.', action: 'international', ...(before.nation ? { nation: before.nation } : {}) };
     const updated = { ...profile, role: next, mail: append(profile, [mail]) };
     delete updated.reputationGardee;
     write(updated);

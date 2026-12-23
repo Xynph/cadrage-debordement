@@ -85,8 +85,7 @@ module.exports={
   }
   function observe(command){
    // The worker invokes this only after accepted mutations. Explicitly reject read paths.
-   // Renvoyé par le conseil (renvoi-manager.cjs) : plus d'entretien au club quitté.
-   if(!S||S.renvoi?.depart||S.renvoi?.fin||['snapshot','export','save','load','import','shutdown','list_profiles','profile_list'].includes(command)||typeof command!=='string')return;
+   if(!S||['snapshot','export','save','load','import','shutdown','list_profiles','profile_list'].includes(command)||typeof command!=='string')return;
    let st=S.sceneInvitations;
    if(st){
     for(const e of st.invitations)if(e.status==='pending'&&(expired(e)||command==='begin_match')){e.status=e.decision?'completed':'expired';if(st.activeId===e.id)st.activeId=null;}

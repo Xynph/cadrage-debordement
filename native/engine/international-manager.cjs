@@ -1,7 +1,8 @@
 'use strict';
 
 function factory() {
- const modes = ['club', 'nation', 'dual'];
+ // « libre » (23/12/2026) : ni club ni sélection (manager renvoyé, renvoi-manager.cjs ; sélectionneur seul qui quitte sa sélection).
+ const modes = ['club', 'nation', 'dual', 'libre'];
  const historyLimit = 40;
  const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -13,14 +14,14 @@ function factory() {
  function managerRole(role) {
   const club = role?.club ?? true;
   const nation = role?.nation ?? null;
-  return { mode: nation ? (club ? 'dual' : 'nation') : 'club', club, nation };
+  return { mode: nation ? (club ? 'dual' : 'nation') : club ? 'club' : 'libre', club, nation };
  }
 
  function selectionFor(mode, nation, supportedNations) {
   if (!modes.includes(mode)) throw Error('Rôle de manager invalide.');
-  if (mode === 'club') {
+  if (mode === 'club' || mode === 'libre') {
    if (nation !== undefined && nation !== null) throw Error('Le mandat en club ne comporte pas de sélection.');
-   return { club: true, nation: null };
+   return { club: mode === 'club', nation: null };
   }
   if (!validNation(nation) || !new Set(supportedNations).has(nation)) throw Error('Sélection nationale indisponible.');
   return { club: mode === 'dual', nation };
@@ -40,7 +41,7 @@ function factory() {
   if (role === undefined) return true;
   const supported = new Set(supportedNations);
   const validTenure = entry => typeof entry.club === 'boolean' && validDate(entry.since) &&
-   (entry.nation === null ? entry.club : validNation(entry.nation) && supported.has(entry.nation));
+   (entry.nation === null || validNation(entry.nation) && supported.has(entry.nation));
   if (!record(role, 5) || role.version !== 1 || !validTenure(role) ||
    (date !== undefined && (!validDate(date) || role.since > date)) ||
    !Array.isArray(role.history) || role.history.length > historyLimit) return false;
