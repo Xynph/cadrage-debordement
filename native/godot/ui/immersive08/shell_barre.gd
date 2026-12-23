@@ -16,6 +16,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Rail = preload("res://ui/immersive08/shell_rail.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Menu = preload("res://ui/menu_selection.gd")
 const Temps = preload("res://ui/barre_temps.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 
@@ -263,12 +264,16 @@ static func _crumbs(app: Control) -> Array:
 	var identity := str(Selections.managed_team(app.model).get("name", "Sélection")) if national else G.club_name(club)
 	var result := []
 	result.append([identity, func():
-		if national: app._navigate("Sélections")
+		if national: Menu.ouvrir(app, "fiche")
 		elif not club.has("id") or not app.navigation_controller.open_entity({"kind":"club", "id":str(int(club.get("id", -1)))}): app._navigate("Club")])
 	var section := Rail.rail_section(app.route)
 	var section_root: String = section[1]
-	result.append([str(section[0]), func(): app._navigate(section_root)])
+	var entree: Array = Menu.entree(app) if national else []
+	if entree.is_empty(): result.append([str(section[0]), func(): app._navigate(section_root)])
+	else: result.append([str(entree[0]), func(): Menu.ouvrir(app, entree[1])])
 	var page := _page_caption(app)
+	# Sélection : la page porte le nom de son entrée, déjà dit.
+	if not entree.is_empty() and page == str(app.route): return result
 	if not page.is_empty() and page != str(section[0]):
 		var route: String = app.route
 		result.append([page, func(): app._navigate(route, true, true)])

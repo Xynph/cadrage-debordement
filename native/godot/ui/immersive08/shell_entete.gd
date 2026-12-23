@@ -11,6 +11,7 @@ const G = preload("res://ui/game_skin.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Menu = preload("res://ui/menu_selection.gd")
 
 ## Chiffre clé de l'en-tête Effectif : gros chiffre et légende sur le fond sombre des blocs (comme
 ## « 65 aujourd’hui » de la fiche joueur), à la place des pastilles en petit texte vert sur vert.
@@ -51,7 +52,9 @@ static func _heading(parent: Node, app: Control) -> void:
 		app.minibar.visible=false
 		parent.add_child(app.minibar)
 		return
-	app.heading = D.text(row,-1,56 if app.route=="Bureau" else 76,"LE BUREAU" if app.route=="Bureau" else app.route.to_upper(),53,C.IVORY,800 if app.route=="Bureau" else 700,1190)
+	# Sélectionneur sans club : la page porte le nom de son entrée de menu.
+	var entree: Array = Menu.entree(app) if Menu.actif(app) else []
+	app.heading = D.text(row,-1,56 if app.route=="Bureau" else 76,"LE BUREAU" if app.route=="Bureau" else str(app.route if entree.is_empty() else entree[0]).to_upper(),53,C.IVORY,800 if app.route=="Bureau" else 700,1190)
 	app.heading.add_theme_font_override("font", Charte.TITRE_FICHE)
 	if app.route=="Bureau": _entete_bureau(row,app)
 	if Shell.COMPACT_ART.has(app.route):
