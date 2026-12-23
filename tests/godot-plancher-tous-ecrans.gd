@@ -188,7 +188,7 @@ func run() -> void:
 		f.close()
 		print("PLANCHER-TOUS : relevé écrit dans ", fichier)
 	if sans_releve: print("PLANCHER-TOUS-RELEVE ", hauteur, " ", JSON.stringify(releve))
-	if sans_mesures: print("PLANCHER-TOUS-MESURES ", hauteur, " ", JSON.stringify(mesures_vues))
+	print("PLANCHER-TOUS-MESURES ", hauteur, " ", JSON.stringify(mesures_vues))
 	print("PLANCHER-TOUS : ", faites, " vues à %d × %d, " % [TAILLE.x, TAILLE.y], petits_total, " textes sous 12 px réels, ", nouveaux_total, " défauts de mise en page nouveaux")
 	print("PLANCHER-TOUS : ", controles, " contrôles ; ", echecs.size(), " échec(s)")
 	if app != null: app.bridge.stop()
@@ -275,10 +275,12 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 	if longs: connus.append_array(deja_la.get(nom, []))
 	var etalon: Dictionary = mesures.get(nom, {})
 	var vus := {}
+	var coupes := {}
 	var nouveaux: Array[String] = []
 	for d: Array in defauts():
 		var signature: String = d[0]
 		if longs and signature.begins_with("points de suspension"): continue
+		if signature.begins_with("points de suspension"): coupes[signature] = int(coupes.get(signature, 0)) + 1
 		var mesure := roundi(float(d[2])) if d.size() > 2 else 0
 		if mesure > 0:
 			if not mesures_vues.has(nom): mesures_vues[nom] = {}
@@ -289,6 +291,12 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 		if vus.has(signature): continue
 		vus[signature] = true
 		if not connus.has(signature): nouveaux.append("%s ⟦%s⟧" % [d[1], signature])
+	# Liste déjà relevée : le nombre de textes coupés ne monte pas.
+	for signature: String in coupes:
+		if not mesures_vues.has(nom): mesures_vues[nom] = {}
+		mesures_vues[nom]["nombre " + signature] = coupes[signature]
+		if not sans_mesures and connus.has(signature) and coupes[signature] > int(etalon.get("nombre " + signature, 0)):
+			nouveaux.append("%d textes coupés au lieu de %d ⟦%s⟧" % [coupes[signature], int(etalon.get("nombre " + signature, 0)), signature])
 	var cles: Array = vus.keys().filter(func(k: String) -> bool: return not k.begins_with("aggravé "))
 	cles.sort()
 	releve[nom] = cles
@@ -489,6 +497,11 @@ func defauts() -> Array:
 			if touche: fautes.append([signe("se touchent", cx, cy), "se touchent « %s » et « %s »" % [x.texte, y.texte], recouvre])
 			elif colle: fautes.append([signe("lignes collées", cx, cy), "lignes collées « %s » et « %s »" % [x.texte, y.texte]])
 	_champs(fautes)
+	# Un bloc entier de la page masqué faute de place (« Pressentis » aux Sélections).
+	for n: Node in app.find_children("InternationalPressentis", "Control", true, false):
+		var bloc := n as Control
+		if not bloc.visible and bloc.get_parent() is Control and (bloc.get_parent() as Control).is_visible_in_tree():
+			fautes.append(["bloc masqué | " + str(bloc.name), "bloc masqué %s" % bloc.name])
 	# Le (i) d'une ligne de l'Effectif commence après la boîte du nom : un nom élargi passerait dessous.
 	for n: Node in app.find_children("RosterNom", "Label", true, false):
 		var nom_ligne := n as Label
