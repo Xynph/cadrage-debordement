@@ -12,6 +12,7 @@ const Charte = preload("res://ui/charte.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Fleches = preload("res://ui/fleches_progression.gd")
+const Bassin = preload("res://ui/immersive08/bassin_recrutement.gd")
 
 const L_RIVIERE := 1672.0
 const X_PANNEAU := 1690.0
@@ -155,6 +156,7 @@ static func poser(ctx: Dictionary, zone: Rect2) -> void:
 	var choix := _choix(ctx, liste)
 	_riviere(ctx, Rect2(0, zone.position.y, L_RIVIERE, zone.size.y), liste, choix)
 	_panneau(ctx, Rect2(X_PANNEAU, zone.position.y, V.LARGEUR - X_PANNEAU, zone.size.y), liste, choix)
+	Bassin.rouvrir(ctx)
 
 ## Échelle (unités par jeune) pour que les nœuds d'une colonne tiennent dans `place`, avec une hauteur minimale.
 static func _echelle(valeurs: Array, place: float, mini_h: float, ecart: float, maxi_k: float) -> float:
@@ -428,7 +430,10 @@ static func _panneau(ctx: Dictionary, zone: Rect2, liste: Array, choix: int) -> 
 	var bouton_h := C.reach(52.0)
 	var bouton_y := puces_y - bouton_h - 10.0
 	var partis_h := (0.0 if g.courante else 54.0) if g.partis == null else (54.0 if (g.partis as Array).is_empty() else 108.0)
-	var partis_y := bouton_y - partis_h - 8.0
+	# Recruteurs des jeunes (bassin_recrutement.gd) : ligne du bassin visé au-dessus de la liste ; rien dans une carrière d'avant.
+	var tuile_h := Bassin.hauteur_tuile() if Bassin.actif(ctx.app) else 0.0
+	if tuile_h > 0.0: Bassin.tuile(ctx, p, Rect2(14, bouton_y - tuile_h, L - 28, tuile_h - 10.0))
+	var partis_y := bouton_y - tuile_h - partis_h - 8.0
 	var rep_y := partis_y - 58.0
 	_joueurs(ctx, p, Rect2(0, y + 2, L, rep_y - y - 4), g)
 	D.rect(p, Rect2(0, rep_y, L, 2), Charte.FILET)

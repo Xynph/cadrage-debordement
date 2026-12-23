@@ -12,6 +12,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const planning = require('../native/engine/calendar-planning.cjs');
 const { REGLES } = require('../native/engine/choix-formation.cjs');
 const { ouvrir, creer, jusquAuMatch, jouerLeMatch } = require('./helpers/carriere-monde.cjs');
+const { terminerCalendrier } = require('./helpers/calendrier-monde-synthetique.cjs');
 
 // 1. Calcul pur.
 const jours = ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-27'];
@@ -230,8 +231,15 @@ for (const regle of [true, false]) {
   } finally { jeu.fermer(); }
 }
 
-// Match confirmé, journée pas encore close : la lettre dit pourquoi « Le fidéliser » attend, prix toujours affiché, puis la
-// réponse passe une fois la journée close.
+// Lettre d'un jeune convoité reçue à la date du jour (elle n'arrive d'ordinaire qu'au printemps).
+function annoncerConvoite(run, jour) {
+  const plus = n => new Date(Date.parse(jour) + n * 864e5).toISOString().slice(0, 10);
+  run("globalThis.CM=nativeSystems.domain('clubMail');for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);S.clubs[S.club].cash=1e7;");
+  run(`(()=>{const w=S.worldMode.week;S.worldMode.week=29;try{CM.recevoir(S,'${plus(1)}');CM.recevoir(S,'${plus(2)}');}finally{S.worldMode.week=w;}S.clubMail.last='${jour}';for(const m of S.clubMail.mails)if(m.date>'${jour}')m.date='${jour}';})()`);
+}
+
+// Match confirmé, journée pas encore close : la lettre du convoité attend une réponse ce jour-là, « Le fidéliser » est donc
+// possible tout de suite et « Continuer » passe ensuite au lendemain. Pendant le match, elle reste fermée.
 {
   const jeu = ouvrir({ testVm: true, choixFormation: true });
   try {
@@ -240,23 +248,44 @@ for (const regle of [true, false]) {
     jeu.call('academy_activate', { ...lire('({season:S.season,week:S.franceMode?.week??S.round,club:S.club})'), confirmed: true });
     model = jouerLeMatch(jeu, jusquAuMatch(jeu, model));
     assert.equal(run('!!S.live&&S.worldMode.resultConfirmed===true'), true, 'match confirmé, journée ouverte');
-    run("globalThis.CM=nativeSystems.domain('clubMail');for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);S.clubs[S.club].cash=1e7;");
-    const jour = n => new Date(Date.parse(model.meta.calendarToday) + n * 864e5).toISOString().slice(0, 10);
-    run(`(()=>{const w=S.worldMode.week;S.worldMode.week=29;try{CM.recevoir(S,'${jour(1)}');CM.recevoir(S,'${jour(2)}');}finally{S.worldMode.week=w;}})()`);
+    annoncerConvoite(run, model.meta.calendarToday);
     const lettre = () => lire("CM.project().mails.find(m=>m.type==='jeune_convoite')"), a = lettre();
-    assert.equal(a.reponses[0].disponible, false, 'journée ouverte : « Le fidéliser » attend');
-    assert.equal(a.reponses[0].raison, 'Possible une fois la journée close.');
-    assert.match(a.reponses[0].effets, /Coût/, 'le prix reste affiché');
-    const phase = run('S.phase');
-    run('globalThis.enDirect=S.live;S.live=null;');
-    assert.equal(lettre().reponses[0].disponible, true, 'journée close : la réponse est ouverte');
-    run("S.phase='ended'");
-    assert.equal(lettre().reponses[0].disponible, false, 'saison terminée : réponse fermée');
-    // Un clic refusé dit la même raison (en dernier : le refus rend l'état d'avant, sans les réglages posés ici).
-    run("S.phase="+JSON.stringify(phase)+";S.live=enDirect;");
-    const refuse = jeu.brut('club_mail_reply', { id: a.id, choice: 'fideliser' });
-    assert.equal(refuse.ok, false);
-    assert.match(refuse.error, /Possible une fois la journée close/);
+    assert.equal(a.reponses[0].disponible, true, 'résultat confirmé : la réponse est ouverte');
+    assert.match(a.reponses[0].effets, /Coût/, 'le prix est affiché');
+    run('delete S.worldMode.resultConfirmed;');
+    assert.equal(lettre().reponses[0].disponible, false, 'résultat pas encore confirmé : réponse fermée');
+    assert.equal(lire(`CDEspoirsDynamicsV90V94.retain(S,'${a.joueur}',CDEspoirsDynamicsV90V94.offers(S).find(x=>x.id==='${a.joueur}').clubs[0].club,()=>true)`), false);
+    run('S.worldMode.resultConfirmed=true;');
+    const caisse = lire('S.clubs[S.club].cash'), prix = lire(`CDNativeAcademy.fidelisation(S,'${a.joueur}').prix`);
+    model = jeu.call('club_mail_reply', { id: a.id, choice: 'fideliser' });
+    assert.equal(lire('S.clubs[S.club].cash'), caisse - prix, 'prix payé une fois');
+    assert.ok(!lire('CDNativeAcademy.convoites(S).map(x=>x.p.id)').includes(a.joueur), 'il ne peut plus partir');
+    const jour = model.meta.calendarToday;
+    model = jeu.call('advance_day', { fromDate: jour });
+    assert.ok(model.meta.calendarToday > jour, '« Continuer » passe au lendemain');
+    run('validateCareer(S)');
+  } finally { jeu.fermer(); }
+}
+
+// Vraie bascule de saison : la lettre du départ porte le jour où la nouvelle saison s'ouvre, jamais une date en avance.
+{
+  const jeu = ouvrir({ testVm: true, choixFormation: true, mandatoryPress: false, internationalCareer: false });
+  try {
+    let model = creer(jeu);
+    const run = x => jeu.bridge.vm.run(x), lire = x => JSON.parse(run('JSON.stringify(' + x + ')'));
+    jeu.call('academy_activate', { ...lire('({season:S.season,week:S.franceMode?.week??S.round,club:S.club})'), confirmed: true });
+    annoncerConvoite(run, model.meta.calendarToday);
+    const id = lire("S.clubMail.mails.find(m=>m.type==='jeune_convoite').player");
+    run("if(!S.reprise){CDPreseason.open(S);CDReprise.create(S,'club');}for(const q of S.v90to94.profiles)q.morale=0;");
+    terminerCalendrier(jeu.bridge.vm);
+    model = jeu.regler(jeu.call('snapshot'));
+    assert.equal(model.meta.canAdvanceSeason, true, 'saison terminée');
+    model = jeu.call('next_season', { confirmed: true });
+    const partis = lire("S.clubMail.mails.filter(m=>m.type==='jeune_parti').map(m=>m.date)");
+    assert.equal(partis.length, 1, 'une lettre pour le jeune annoncé');
+    assert.ok(!lire('S.development.academy.map(p=>p.id)').includes(id));
+    assert.equal(partis[0], model.meta.calendarToday, 'lettre datée du jour affiché');
+    run('validateCareer(S)');
   } finally { jeu.fermer(); }
 }
 
