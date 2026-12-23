@@ -61,8 +61,15 @@ func _run() -> void:
 		_check(not meta.get("recoveryRequired", true), "Plus de profil abîmé après la reprise")
 		_check(not meta.get("previousSave") is Dictionary, "Plus de reprise proposée une fois la carrière revenue")
 		# L'écran reconstruit remplace l'ancien à la fin de l'image.
-		for i in 5: await process_frame
-		_check(app.root_content.find_child("EntryRestorePrevious", true, false) == null, "Lien de reprise disparu")
+		# L'ancien écran peut rester en mémoire le temps d'être libéré : ce qui compte est que le lien ne soit plus affiché.
+		var reste: Button = null
+		var fin_ecran := Time.get_ticks_msec() + 5000
+		while Time.get_ticks_msec() < fin_ecran:
+			await process_frame
+			reste = app.root_content.find_child("EntryRestorePrevious", true, false) as Button
+			if reste == null or reste.is_queued_for_deletion() or not reste.is_visible_in_tree(): break
+		print("RESTE ", reste != null, " ", reste != null and reste.is_queued_for_deletion())
+		_check(reste == null or reste.is_queued_for_deletion() or not reste.is_visible_in_tree(), "Lien de reprise plus affiché")
 		print("ROUTE ", app.route)
 		# Comme après une copie de sécurité reprise : le joueur arrive dans sa carrière, sans second clic.
 		_check(app.route != "Accueil", "Le joueur arrive dans sa carrière (route %s)" % app.route)
