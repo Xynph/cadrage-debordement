@@ -1331,6 +1331,12 @@
    "motif": "evident"
   }
  ],
+ "ui/selections_echange.gd": [
+  {
+   "code": "bouton.disabled = p.get(\"joue\", false) == true",
+   "motif": "deja_lisible"
+  }
+ ],
  "ui/selections_groupes.gd": [
   {
    "code": "else: titre.disabled = true",

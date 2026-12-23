@@ -280,7 +280,7 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 	if source == "squad" and bool(player.get("calledUp",false)) and app._live().is_empty():
 		var mot_centre := "Le rendre au centre"
 		var pastille_centre := PastilleAction.creer(page,2248.0-(reserve if reserve > 0.0 else 24.0),5,mot_centre,"","FicheRendreCentre",Charte.IVOIRE,Callable(),false,true,true)
-		pastille_centre.disabled = app.waiting
+		Ferme.occupe(pastille_centre, app.waiting)
 		pastille_centre.pressed.connect(func():
 			if app.waiting: return
 			# Il quitte l'effectif : retour à la liste.
