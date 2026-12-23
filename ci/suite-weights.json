@@ -878,6 +878,7 @@
       "tests/joker-medical-saison.cjs": 83,
       "tests/imprevus-carriere.cjs": 377,
       "tests/selectionneur-seul-jamais-fige.cjs": 130,
+      "tests/selectionneur-seul-arrets.cjs": 250,
       "tests/amicaux-direct.cjs": 183,
       "tests/phases.cjs": 291,
       "tests/devenus-club.cjs": 300,

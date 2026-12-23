@@ -101,7 +101,7 @@ const SIGNAL_SOURCE = `(function(){
  const name=id=>s.clubs?.[id]?.name||'';
  const prevu=typeof CDReprise!=='undefined'&&today&&s.worldMode?.day!==undefined?CDReprise.amicauxVus(s).find(m=>!m.score&&m.date>=today):null;
  const friendly=prevu?{date:prevu.date,opponent:name(prevu.adv)}:null;
- return {today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
+ return {...(s.national?.role?.club===false?{sansClub:true}:{}),today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
   ...(d?.feuille?{feuille:d.feuille}:{}),
   meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
   pressIds:(s.pressInvitations?.entries||[]).filter(e=>e.status==='pending').map(e=>e.id),
@@ -305,7 +305,7 @@ function detect(before, after, settings, repriseDate = null) {
       return days >= 0 && (days <= 7 || settings.rythme === 'complet') && (after.names[tired[0]] || 'Un titulaire') + ' est sous 70 % de condition avant le match du ' + shortDate(after.next.date) + '.';
     }],
     ['a_noter', () => noteDigest(before, after)],
-    ['reprise', () => repriseDate && after.today === repriseDate && before.today !== repriseDate && 'Le groupe reprend l’entraînement aujourd’hui.'],
+    ['reprise', () => !after.sansClub && repriseDate && after.today === repriseDate && before.today !== repriseDate && 'Le groupe reprend l’entraînement aujourd’hui.'],
     ['ouverture', () => before.preseason && !after.preseason && 'Le calendrier de la saison est ouvert.'],
     ['message', () => {
       if (settings.messages === 'aucun' || !(after.serial > before.serial)) return false;
@@ -475,6 +475,16 @@ function arrivee(before, after) {
   }
   return null;
 }
+// Sélectionneur sans club (23/12/2026) : seuls sa sélection et le calendrier de la saison l'arrêtent. Les affaires du club
+// de fond (entretien, jeunes, marché, match déplacé, offres, arrivées et départs, infirmerie, courrier) se règlent seules :
+// retirées du signal. Lecture seule : l'avance reste la même suite de « Jour suivant », rien à marquer au journal.
+// Restent : jour de match, courrier de la sélection, ouverture et fin de saison, et tout ce que le moteur exige encore.
+const CLUB_MUET = Object.freeze({ sceneActive: null, sceneIds: [], pressIds: [], serial: 0, inbox: [], fixtures: '', next: null, amical: null,
+  starters: [], injured: [], names: {}, tired: [], squad: '', window: null, offers: [], notes: [], notesNext: [], notesBrief: {},
+  doublon: null, courrier: [], boite: [], actualites: [], court: null, juillet: null, veille: null, lendemain: null, miSaison: null,
+  halfDate: null, round: null, phases: {}, longInjured: [], missions: [] });
+const pourLeManager = signal => signal?.sansClub ? { ...signal, ...CLUB_MUET } : signal;
+
 // Arrêts du jour : l'arrêt principal (detect), puis l'arrêt d'info du jour (un seul), puis un arrêt par courrier qui
 // attend une réponse (agent, joueur qui veut parler, contrat, décision…). Rend {stop, queue} : `queue` = arrêts
 // suivants du même jour, montrés à chaque nouvel appui sur Continuer sans avancer (worker.cjs).
@@ -524,7 +534,7 @@ function plan(after, repriseDate = null, ignorer = []) {
   if (after.decisionNext && after.decisionNext.date > after.today) candidates.push({ kind: 'decision', date: after.decisionNext.date, detail: after.decisionNext.detail });
   const note = ign.includes('a_noter') ? null : nextDigest(after.notes, after.notesNext, after.today);
   if (note) candidates.push({ kind: 'a_noter', date: note.date, detail: note.detail });
-  if (repriseDate && repriseDate > after.today && !ign.includes('reprise')) candidates.push({ kind: 'reprise', date: repriseDate });
+  if (!after.sansClub && repriseDate && repriseDate > after.today && !ign.includes('reprise')) candidates.push({ kind: 'reprise', date: repriseDate });
   if (after.meeting && !after.meeting.completed) {
     const label = ({ press: 'Conférence de presse', medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club';
     candidates.push({ kind: 'rendez_vous', date: new Date(Date.parse(after.today) + 86400000).toISOString().slice(0, 10), detail: label });
@@ -533,4 +543,4 @@ function plan(after, repriseDate = null, ignorer = []) {
   return candidates[0] || null;
 }
 
-module.exports = { RYTHMES, RYTHME_DEFAUT, arrivee, plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
+module.exports = { RYTHMES, RYTHME_DEFAUT, arrivee, plan, pourLeManager, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
