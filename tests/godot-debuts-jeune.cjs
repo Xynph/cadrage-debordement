@@ -8,7 +8,7 @@ const { test } = require('node:test');
 
 // « Les débuts d'un jeune » (maquette B, 14/12/2026) : le vrai moteur prépare une carrière Monde (club 32) où un jeune formé
 // au club est convoqué, puis titulaire et marque à la 63e minute (même appel que la fin d'un match officiel), le courrier
-// est écrit par le moteur ; le vrai Godot rouvre la partie : bandeau doré au pied du Courrier, un clic ouvre l'onglet
+// est écrit par le moteur ; le vrai Godot rouvre la partie : fiche du moment dans son courrier (plus de bandeau), « Ouvrir » ouvre l'onglet
 // Parcours de sa fiche. CD_DEBUTS_CAPTURES=<dossier> : captures à 1280×720 et 1920×1080.
 function preparer(dossier) {
   const M = require('./helpers/carriere-monde.cjs');
@@ -64,7 +64,7 @@ function lancer(profile, autreClub) {
 }
 
 for (const autreClub of [false, true]) {
-  test(autreClub ? 'Débuts d’un jeune : au nouveau club, aucun bandeau pour un jeune de l’ancien club' : 'Débuts d’un jeune : bandeau du Courrier, onglet Parcours, à 1280 et 1920', {
+  test(autreClub ? 'Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club' : 'Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920', {
     skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent',
     timeout: 900000,
   }, () => {

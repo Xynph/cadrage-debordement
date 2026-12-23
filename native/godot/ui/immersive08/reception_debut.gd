@@ -1,8 +1,8 @@
 extends RefCounted
-## Réception › bandeau « débuts d'un jeune » (maquette B du 14/12/2026, choix de Léo) : quand un jeune du club vit un
-## premier moment (convocation, titularisation, essai), un bandeau pleine largeur, liseré et mot doré, s'installe au pied
-## du Courrier tant que son courrier n'est pas lu : le moment et sa minute, le nom, le score du match, le Niveau.
-## Un clic ouvre le Parcours de sa fiche. Aucune phrase, aucune infobulle.
+## Réception › courrier « débuts d'un jeune » (premier moment d'un jeune formé au club : convocation, titularisation, essai).
+## Le bandeau du pied de la Réception n'existe plus (Léo, 22/12/2026) : ce qu'il disait est dans ce courrier, sous la carte
+## du joueur (nom, poste, âge, Niveau) : le moment et sa minute, le score du match, le centre ou « Formé au club », et le
+## Niveau de l'arrivée à aujourd'hui. « Ouvrir · Parcours du joueur » reste au pied du courrier. Aucune phrase ni infobulle.
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -12,10 +12,10 @@ const Parcours = preload("res://ui/immersive08/fiche_parcours.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 
 const TYPE := "debut_jeune"
-const HAUTEUR := 214.0
+const HAUTEUR := 150.0
 const MOTS := {1: "Convocation", 2: "Titulaire", 3: "Essai"}
 
-## Le jeune est-il du club actuel (effectif ou centre) ? Un courrier non lu d'un ancien club n'a plus de bandeau.
+## Le jeune est-il du club actuel (effectif ou centre) ? Un courrier non lu d'un ancien club n'a plus cette fiche.
 static func du_club(app: Control, mail: Dictionary) -> bool:
 	# Courrier estampillé du club du manager au moment de l'annonce : un autre club (jeune recruté depuis) = pas formé ici.
 	var annonce: Variant = mail.get("debut", {}).get("club")
@@ -23,15 +23,6 @@ static func du_club(app: Control, mail: Dictionary) -> bool:
 	if annonce != null and actuel != null and int(annonce) != int(actuel): return false
 	var id := str(mail.get("joueur", ""))
 	return not Commune.trouver(app, id, "squad").is_empty() or not Commune.trouver(app, id, "academy").is_empty()
-
-## Courrier « débuts » le plus récent encore non lu, d'un jeune du club actuel ({} s'il n'y en a pas).
-static func courrier(app: Control, messages: Array, marks: Dictionary) -> Dictionary:
-	var trouve := {}
-	for message: Dictionary in messages:
-		var mail: Dictionary = message.get("club_mail", {})
-		if str(mail.get("type", "")) != TYPE or marks.get(message.id, {}).get("read", false) or not du_club(app, mail): continue
-		if trouve.is_empty() or str(message.id).trim_prefix("mail-").to_int() > str(trouve.id).trim_prefix("mail-").to_int(): trouve = message
-	return trouve
 
 ## Moment du courrier dans le journal du moteur : celui du genre annoncé (1, 2 ou 3) pour ce joueur.
 static func _moment(app: Control, mail: Dictionary) -> Dictionary:
@@ -67,51 +58,38 @@ static func tenir(parent: Node, x: float, base: float, texte: String, taille: in
 		l.size = Vector2(C.px(largeur), haut)
 	return l
 
-## Bandeau posé dans `zone` (unités de la page) ; `ouvrir` est appelé au clic ou à Entrée.
-static func construire(page: Control, app: Control, message: Dictionary, zone: Rect2, ouvrir: Callable) -> Panel:
-	var mail: Dictionary = message.get("club_mail", {})
+## Fiche du moment, à la place du texte du courrier ; null si le journal ne le connaît plus ou si le jeune est parti (le
+## texte du courrier reste alors). Hauteur connue (meta « hauteur_px »).
+static func bloc_mail(app: Control, message: Dictionary, largeur: float) -> Control:
+	var mail: Dictionary = message.club_mail if message.get("club_mail") is Dictionary else {}
+	if str(mail.get("type", "")) != TYPE or not du_club(app, mail): return null
+	var m := _moment(app, mail)
+	if m.is_empty(): return null
 	var id := str(mail.get("joueur", ""))
 	var genre := int(mail.get("debut", {}).get("genre", 0))
-	var m := _moment(app, mail)
-	var bandeau := D.panel(page, zone, "", "", "", "InboxDebutBandeau")
-	bandeau.add_theme_stylebox_override("panel", Charte.style_panneau(C.PANEL, maxi(3, C.px(24)), 0))
-	bandeau.set_meta("joueur", id)
-	var largeur := zone.size.x
-	# Liseré doré à gauche (le seul doré plein du bandeau), mot du moment et sa minute.
-	D.rect(bandeau, Rect2(0, 0, 16, zone.size.y), Charte.OR)
-	_t(bandeau, 64, 128, str(MOTS.get(genre, "")).to_upper(), 120, Charte.OR, 700, 620).name = "DebutMoment"
-	var quand := ""
-	if not m.is_empty():
-		quand = "%de minute" % int(m.minute) if int(m.minute) >= 0 and genre == 3 else "S%d" % (int(m.semaine) + 1)
-	_t(bandeau, 68, 178, quand, 32, Charte.IVOIRE_2, 600, 620).name = "DebutQuand"
-	# Nom du jeune et ce qu'on sait de lui.
-	# Commune.trouver rend {joueur, source} : effectif, puis centre (un Espoir appelé puis reparti reste lisible).
+	var bloc := Control.new()
+	bloc.name = "InboxDebutFiche"
+	bloc.set_meta("joueur", id)
+	bloc.custom_minimum_size = Vector2(0, C.px(HAUTEUR))
+	bloc.set_meta("hauteur_px", float(C.px(HAUTEUR)))
+	var fond := D.rect(bloc, Rect2(0, 0, largeur, HAUTEUR), Charte.PANNEAU_2, 12)
+	Charte.sans_ombre(fond.get_theme_stylebox("panel") as StyleBoxFlat)
 	var trouve := Commune.trouver(app, id)
 	var joueur: Dictionary = trouve.get("joueur", {}) if trouve.get("joueur") is Dictionary else {}
-	var x := 700.0
-	_t(bandeau, x, 50, str(Parcours.MOMENTS.get(genre, "")).to_upper(), 26, Charte.OR, 600, 540).name = "DebutSurtitre"
-	tenir(bandeau, x, 126, str(joueur.get("name", str(mail.get("sujet", "")).split(" : ")[-1])), 68, 30, Charte.IVOIRE, 600, 540, 96.0).name = "DebutNom"
-	var details: Array[String] = []
-	var poste := str(mail.get("debut", {}).get("poste", ""))
-	if poste != "": details.append(poste)
-	var age := str(int(float(mail.get("debut", {}).get("age", 0)))) if str(mail.get("debut", {}).get("age", "")) != "" else ""
-	if age != "": details.append("%s ans" % age)
+	# Le moment, sa minute (essai) ou sa semaine, et d'où vient le jeune.
+	_t(bloc, 28, 54, str(MOTS.get(genre, "")).to_upper(), 38, Charte.IVOIRE, 700, 330).name = "DebutMoment"
+	_t(bloc, 28, 90, "%de minute" % int(m.minute) if int(m.minute) >= 0 and genre == 3 else "S%d" % (int(m.semaine) + 1), 24, Charte.IVOIRE_2, 600, 330).name = "DebutQuand"
 	# « Académie » tant qu'il est au centre (appelé pour un match compris) ; promu sous contrat pro : « Formé au club ».
 	var au_centre := str(trouve.get("source", "")) == "academy" or bool(joueur.get("espoirLoan", false)) or bool(joueur.get("academy", false))
-	details.append("Académie" if au_centre else "Formé au club")
-	tenir(bandeau, x, 188, " · ".join(details), 28, 24, Charte.IVOIRE_2, 500, 540).name = "DebutDetails"
+	_t(bloc, 28, 124, "Académie" if au_centre else "Formé au club", 22, Charte.IVOIRE_2, 500, 330).name = "DebutDetails"
 	# Score du match, de notre point de vue.
-	if not m.is_empty():
-		var sx := 1280.0
-		var nous := str(app.model.get("club", {}).get("name", ""))
-		var eux := Kit.club_name(app, m.adversaire, "")
-		tenir(bandeau, sx, 84, nous, 36, 26, Charte.VERT_CLAIR, 600, 330).name = "DebutClubNous"
-		_t(bandeau, sx + 520.0, 90, str(m.pour), 68, Charte.IVOIRE, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutPour"
-		tenir(bandeau, sx, 162, eux, 36, 26, Charte.IVOIRE_2, 600, 330).name = "DebutClubEux"
-		_t(bandeau, sx + 520.0, 168, str(m.contre), 68, Charte.IVOIRE_2, 600, 130, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutContre"
+	var sx := 390.0
+	var eux := Kit.club_name(app, m.adversaire, "")
+	tenir(bloc, sx, 62, str(app.model.get("club", {}).get("name", "")), 28, 22, Charte.VERT_CLAIR, 600, 440).name = "DebutClubNous"
+	_t(bloc, sx + 530.0, 64, str(m.pour), 42, Charte.IVOIRE, 600, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutPour"
+	tenir(bloc, sx, 114, eux, 28, 22, Charte.IVOIRE_2, 600, 440).name = "DebutClubEux"
+	_t(bloc, sx + 530.0, 116, str(m.contre), 42, Charte.IVOIRE_2, 600, 80, HORIZONTAL_ALIGNMENT_RIGHT).name = "DebutContre"
 	# Niveau, en lettres : de l'arrivée à aujourd'hui (la même note que sur la fiche).
-	var nx := largeur - 330.0
-	_t(bandeau, nx + 150.0, 56, "NIVEAU", 26, Charte.IVOIRE_2, 600, 300, HORIZONTAL_ALIGNMENT_CENTER)
 	var etapes: Array = []
 	var venue := Parcours.arrivee(app, id)
 	if not joueur.is_empty():
@@ -121,31 +99,18 @@ static func construire(page: Control, app: Control, message: Dictionary, zone: R
 	for l: Dictionary in etapes:
 		if int(l.get("bas", -1)) < 0: continue
 		if retenues.is_empty() or Notation.texte_note(retenues[retenues.size() - 1]) != Notation.texte_note(l): retenues.append(l)
-	var taille := 80.0
+	var taille := 56.0
 	var total := 0.0
-	for k in retenues.size(): total += Notation.largeur_note(retenues[k], taille) + (60.0 if k > 0 else 0.0)
-	var cx := nx + 150.0 - total / 2.0
+	for k in retenues.size(): total += Notation.largeur_note(retenues[k], taille) + (50.0 if k > 0 else 0.0)
+	var centre := largeur - 200.0
+	if not retenues.is_empty(): _t(bloc, centre, 44, "DEPUIS L'ARRIVÉE" if retenues.size() > 1 else "NIVEAU", 18, Charte.IVOIRE_2, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
+	var cx := centre - total / 2.0
 	for k in retenues.size():
 		if k > 0:
-			_t(bandeau, cx, 150, "→", 48, Charte.IVOIRE_2, 500, 60, HORIZONTAL_ALIGNMENT_CENTER)
-			cx += 60.0
-		Notation.pastille_note(bandeau, cx, 128, retenues[k], taille, "DebutNiveau%d" % k)
+			_t(bloc, cx + 25, 108, "→", 32, Charte.IVOIRE_2, 500, 50, HORIZONTAL_ALIGNMENT_CENTER)
+			cx += 50.0
+		Notation.pastille_note(bloc, cx, 94, retenues[k], taille, "DebutNiveau%d" % k)
 		cx += Notation.largeur_note(retenues[k], taille)
-	# Toute la surface est un bouton (clic, Entrée, manette) ; focus doré.
-	var bouton := Button.new()
-	bouton.name = "InboxDebutOuvrir"
-	bouton.flat = true
-	bouton.focus_mode = Control.FOCUS_ALL
-	bouton.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	# Retour visuel au survol et à la pression : voile crème de la charte (survol 6 %), sans bulle ni son.
-	var survol := C.box(Color(Charte.IVOIRE, 0.06), Color.TRANSPARENT, maxi(3, C.px(24)), 0)
-	bouton.add_theme_stylebox_override("hover", survol)
-	bouton.add_theme_stylebox_override("pressed", C.box(Color(Charte.IVOIRE, 0.1), Color.TRANSPARENT, maxi(3, C.px(24)), 0))
-	var focus := C.box(Color.TRANSPARENT, Charte.OR, maxi(3, C.px(24)), 0)
-	focus.set_border_width_all(2)
-	bouton.add_theme_stylebox_override("focus", focus)
-	bandeau.add_child(bouton)
-	D.place(bouton, Rect2(0, 0, zone.size.x, zone.size.y))
-	bouton.pressed.connect(ouvrir)
-	Parcours.sans_infobulle(bandeau)
-	return bandeau
+	Parcours.sans_infobulle(bloc)
+	for noeud: Node in bloc.find_children("*", "Control", true, false): (noeud as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bloc
