@@ -341,10 +341,13 @@ func _puce_ronde(texte: String, couleur: Color) -> PanelContainer:
 
 func _carte_adversaire(parent: Control, p: Dictionary, vue: Dictionary) -> void:
 	var equipes: Array = _live().get("teams", [])
+	# L'équipe d'en face d'après notre côté dans le match : en sélection, l'id du club n'est celui d'aucune des deux.
+	var camp := int(_direct().get("camp", -1))
 	var club_id := str(_model.get("club", {}).get("id", "")) if _model.get("club") is Dictionary else ""
 	var adverse := {}
-	for equipe: Variant in equipes:
-		if equipe is Dictionary and str(equipe.get("id", "")) != club_id: adverse = equipe
+	for n in equipes.size():
+		var equipe: Variant = equipes[n]
+		if equipe is Dictionary and (n != camp if camp in [0, 1] else str(equipe.get("id", "")) != club_id): adverse = equipe
 	var nom := S.G.club_name(adverse).to_upper() if not adverse.is_empty() else "L'ADVERSAIRE"
 	var cadre := _carte("TeamOpponent")
 	parent.add_child(cadre)
