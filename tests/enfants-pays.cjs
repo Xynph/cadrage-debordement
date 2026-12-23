@@ -192,6 +192,8 @@ try {
     const avec = new Set(tirer(jouet, 300)), sansListe = new Set(tirer({ ...jouet, id: 'essai-libre', exclus: [] }, 300));
     assert.ok(avec.has('Aaa Ddd') && avec.has('Bbb Ccc') && !avec.has('Aaa Ccc') && !avec.has('Bbb Ddd'), 'combinaisons exclues jamais tirées : ' + [...avec]);
     assert.ok(sansListe.has('Aaa Ccc') && sansListe.has('Bbb Ddd'), 'sans la liste, elles sortent');
+    // Personnes réelles relevées à la vérification : exclues de leur territoire (la boucle suivante vérifie qu'elles ne sortent pas).
+    for (const [id, nom] of [['mayotte', 'Salim Boina'], ['wallis-et-futuna', 'Visesio Tuulaki']]) assert.ok(Object.values(table.territoires).flat().find(t => t.id === id).exclus?.includes(nom), 'à exclure : ' + nom);
     for (const t of Object.values(table.territoires).flat()) {
       const exclus = t.exclus ?? [];
       assert.equal(new Set(exclus).size, exclus.length, 'exclusion en double ' + t.id);
