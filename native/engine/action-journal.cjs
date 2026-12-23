@@ -145,10 +145,14 @@
 // "blessuresReelles":true : la durée d’une blessure de match suit la loi réaliste des paliers (blessures-match.json reelles,
 // fragilite.cjs dureeBlessureReelle, 22/12/2026 : environ 8 semaines en moyenne, une sur cinq de 13 à 30 semaines) ; sans ce champ,
 // durée d’avant.
+// "groupeSelection":true : le sélectionneur remplace un convoqué de son groupe (seules les lignes `national_set_groupe` portent
+// ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
 // "courbeAge":true : progression par âge et déclin de l'âge réglés en données (progression-age.json, development.js ageGrowth,
 // lnr-v11-aging.js, 22/12/2026) ; sans ce champ, courbe d'avant.
 // "formulationDepots":true : deux courriers d’adieux, de débuts d’un jeune ou de cap à la suite n’ont jamais la même formulation
 // (club-mail.cjs formulationSuivante, 22/12/2026) ; sans ce champ, formulation tirée sans regarder la précédente.
+// Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
+// sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // Journal léger : `vRegion`, `vedettes`, `berceaux`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.

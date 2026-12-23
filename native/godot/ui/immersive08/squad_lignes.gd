@@ -45,7 +45,17 @@ func _statut(player: Dictionary) -> Dictionary:
 					var jour := str(sortie.returnDate)
 					retour = " · retour %s/%s" % [jour.substr(8, 2), jour.substr(5, 2)]
 			return {"t": "◇ En sélection" + retour, "c": C.IVORY}
-	return _statut_feuille(player)
+	var depart := _statut_depart(player)
+	return depart if not depart.is_empty() else _statut_feuille(player)
+
+## Rôle promis non tenu (role-contrat.cjs) : avertissement reçu, demande de départ, ou départ accordé. Vide sinon.
+func _statut_depart(player: Dictionary) -> Dictionary:
+	var temps: Variant = player.get("tempsJeu")
+	if not temps is Dictionary: return {}
+	if not temps.has("depart"):
+		var averti := int(temps.get("avertissement", 0))
+		return {"t": "Averti %d / 2" % averti, "c": Color("ff8a5d")} if averti > 0 else {}
+	return {"t": "Départ accordé" if str(temps.depart) == "accepte" else "Veut partir", "c": C.ALERT}
 
 ## Place sur la feuille de match : Titulaire, Remplaçant ou Hors groupe.
 func _statut_feuille(player: Dictionary) -> Dictionary:
@@ -216,7 +226,8 @@ func _row(player:Dictionary,index:int) -> void:
 				D.text(row,x,base,reason,19,C.IVORY,600,l,HORIZONTAL_ALIGNMENT_LEFT,true).name="RosterWatchReason"
 			"statut":
 				# Place sur la feuille seulement ; blessé, suspendu et sélection sont des badges derrière le nom (22/11).
-				var feuille := _statut_feuille(player)
+				var feuille := _statut_depart(player)
+				if feuille.is_empty(): feuille = _statut_feuille(player)
 				var texte := D.text(row,x,base,str(feuille.t),19,feuille.c,600 if feuille.c != C.MUTED else 500,l,HORIZONTAL_ALIGNMENT_LEFT,true)
 				texte.name = "RosterStatut"
 	var comparer_ligne := Button.new()

@@ -276,6 +276,19 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
 	# Joueur rappelé de son prêt : « Le renvoyer là-bas » quand le prêt le permet.
 	if source == "squad": reserve = FichePret.renvoi(page,app,str(player.get("id","")),reserve)
+	# Jeune du centre appelé pour le match : le rendre au centre avant le coup d'envoi.
+	if source == "squad" and bool(player.get("calledUp",false)) and app._live().is_empty():
+		var mot_centre := "Le rendre au centre"
+		var pastille_centre := PastilleAction.creer(page,2248.0-(reserve if reserve > 0.0 else 24.0),5,mot_centre,"","FicheRendreCentre",Charte.IVOIRE,Callable(),false,true,true)
+		pastille_centre.disabled = app.waiting
+		pastille_centre.pressed.connect(func():
+			if app.waiting: return
+			# Il quitte l'effectif : retour à la liste.
+			app.management_ui.erase("fiche_joueur")
+			app.selected_player = ""
+			app.set_meta("immersive08_full_player",false)
+			app._command("espoir_rendre",{"playerId":id}))
+		reserve += PastilleAction.largeur(mot_centre,false) + 28.0 + (0.0 if reserve > 0.0 else 24.0)
 	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
 	if not id.is_empty() and source != "pret":
 		var suivi := EtoileSuivi.suivi(app,id)
