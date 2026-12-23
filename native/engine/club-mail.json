@@ -971,7 +971,7 @@
       ]
     },
     "renvoi_conseil": {
-      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Club",
+      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Carrière",
       "expediteur": "Le président",
       "formulations": [
         {"sujet":"Le conseil met fin à ton contrat","corps":"Coach, c’est une lettre que je n’aime pas écrire. Après {duree} au club, le conseil met fin à ton contrat. {constat} La confiance n’est plus là.\n\nMerci pour le travail. Ton nom circule déjà."},
