@@ -1146,6 +1146,66 @@
         { "id": "progresser", "libelle": "Le laisser progresser", "effets": {}, "resultat": "Il reste au centre une saison de plus." }
       ]
     },
+    "jeune_convoite": {
+      "categorie": "formation",
+      "declencheur": "jeune_convoite",
+      "priorite": 24,
+      "nature": "action",
+      "ecran": "Formation",
+      "expediteur": "Le directeur du centre de formation",
+      "intervalle": 7,
+      "horsPlafond": true,
+      "seuils": {
+        "semaine": 28,
+        "marge": 10,
+        "candidats": 4
+      },
+      "formulations": [
+        {
+          "sujet": "{rival} tourne autour de {joueur}",
+          "corps": "Coach, {rival} suit {joueur} de près. {poste}, {age} ans : ils ont vu ses derniers matchs et ils ont appelé sa famille.\n\nRien ne le retient chez nous au-delà de cet été. Si tu veux le garder, c’est maintenant qu’il faut lui montrer."
+        },
+        {
+          "sujet": "{joueur} pourrait nous quitter cet été",
+          "corps": "Il faut qu’on parle de {joueur}, coach. {rival} lui propose une place dans son centre, et il y réfléchit.\n\nÀ {age} ans, il veut sentir qu’on compte sur lui. On fait un geste, ou on le laisse choisir ?"
+        }
+      ],
+      "reponses": [
+        {
+          "id": "fideliser",
+          "libelle": "Le fidéliser",
+          "effets": {
+            "fideliser": true
+          },
+          "resultat": "Il reste au centre."
+        },
+        {
+          "id": "laisser",
+          "libelle": "Le laisser choisir",
+          "effets": {},
+          "resultat": "Il décidera cet été."
+        }
+      ]
+    },
+    "jeune_parti": {
+      "categorie": "formation",
+      "declencheur": "suite",
+      "priorite": 23,
+      "nature": "info",
+      "ecran": "Formation",
+      "expediteur": "Le directeur du centre de formation",
+      "formulations": [
+        {
+          "sujet": "{joueur} rejoint {rival}",
+          "corps": "Coach, c’est fait : {joueur} s’en va à {rival}. {poste}, {age} ans, il emporte une belle marge de progression.\n\nLeur centre nous verse {indemnite} € d’indemnité de formation."
+        },
+        {
+          "sujet": "{joueur} a choisi {rival}",
+          "corps": "{joueur} a vidé son casier ce matin. Il part à {rival}, comme on le craignait.\n\nL’indemnité de formation est de {indemnite} €. Les éducateurs le regrettent déjà."
+        }
+      ],
+      "reponses": []
+    },
     "rapport_centre": {
       "categorie": "formation", "declencheur": "rapport_centre", "priorite": 60, "nature": "routine", "ecran": "Formation",
       "expediteur": "Le directeur du centre de formation",
