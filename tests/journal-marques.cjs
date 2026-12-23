@@ -58,6 +58,7 @@ const ANCIEN = [
   ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
   ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
+  ["nativeAncienEnfantsPays", "replay.enfantsPays!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienGroupeSelection", "replay.c==='national_set_groupe'&&replay.groupeSelection!==true"],
   ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienConsignesCapitaine", "replay.c==='new_career'&&replay.consignesCapitaine!==true"],
@@ -98,7 +99,9 @@ for (const c of commandes) {
   assert.deepStrictEqual(sansDoc, [], 'marques sans phrase « "marque":true : … » dans action-journal.cjs');
   const docVide = MARQUES.filter(m => !m.doc.trim()).map(m => m.marque);
   assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
-  const HORS_TABLE = ['semaineDoublon', 'defisConseil'];
+  // annonceListe : marque de création, écrite sur la seule ligne new_career et lue une fois (worker.cjs → initialize) pour poser
+  // `S.national.annonce` ; ensuite c'est la carrière qui porte la règle, aucun drapeau « ancien » par ligne à décoder.
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'annonceListe'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }

@@ -16,7 +16,8 @@ function factory(){
  const check=(ok,msg)=>{if(!ok)throw Error('Imprévus : '+msg+'.');};
  const etat=()=>typeof S==='undefined'?null:S;
  const R=()=>CDImprevus.REGLES;
- const actif=s=>CDImprevus.actif(s);
+ // Carrières qui annoncent leur liste (`S.national.annonce` présent, 22/12/2026) : sans club, ces dossiers ne s'ouvrent même plus.
+ const actif=s=>CDImprevus.actif(s)&&!(sansClub(s)&&s.national.annonce!==undefined);
  const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&s.worldMode?.day!==undefined;
  const aujourdhui=s=>CDWorldCareer.calendarToday(s);
  const jours=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);

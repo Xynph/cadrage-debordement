@@ -215,6 +215,8 @@ module.exports = function academyGroups() {
     return out.size;
   }
   function seasonalIntake(s) {
+    // Bassin visé par les recruteurs (enfants-pays.cjs) : saison payée avant l'arrivée des jeunes.
+    if (typeof nativeSystems !== 'undefined') nativeSystems.domain('enfantsPays')?.nouvelleGeneration(s);
     const ids = occupiedIds(s);
     for (const center of s.aiRoster.academies) {
       const club = s.clubs[center.clubId];
