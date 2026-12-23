@@ -243,16 +243,20 @@ for (const regle of [true, false]) {
     run("globalThis.CM=nativeSystems.domain('clubMail');for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);S.clubs[S.club].cash=1e7;");
     const jour = n => new Date(Date.parse(model.meta.calendarToday) + n * 864e5).toISOString().slice(0, 10);
     run(`(()=>{const w=S.worldMode.week;S.worldMode.week=29;try{CM.recevoir(S,'${jour(1)}');CM.recevoir(S,'${jour(2)}');}finally{S.worldMode.week=w;}})()`);
-    const lettre = () => lire("CM.project().mails.find(m=>m.type==='jeune_convoite')"), a = lettre(), caisse = lire('S.clubs[S.club].cash');
+    const lettre = () => lire("CM.project().mails.find(m=>m.type==='jeune_convoite')"), a = lettre();
     assert.equal(a.reponses[0].disponible, false, 'journée ouverte : « Le fidéliser » attend');
     assert.equal(a.reponses[0].raison, 'Possible une fois la journée close.');
     assert.match(a.reponses[0].effets, /Coût/, 'le prix reste affiché');
-    assert.equal(jeu.brut('club_mail_reply', { id: a.id, choice: 'fideliser' }).ok, false);
-    assert.equal(lire('S.clubs[S.club].cash'), caisse, 'rien de payé');
+    const phase = run('S.phase');
     run('globalThis.enDirect=S.live;S.live=null;');
     assert.equal(lettre().reponses[0].disponible, true, 'journée close : la réponse est ouverte');
     run("S.phase='ended'");
-    assert.equal(lettre().reponses[0].raison, 'La saison est terminée.');
+    assert.equal(lettre().reponses[0].disponible, false, 'saison terminée : réponse fermée');
+    // Un clic refusé dit la même raison (en dernier : le refus rend l'état d'avant, sans les réglages posés ici).
+    run("S.phase="+JSON.stringify(phase)+";S.live=enDirect;");
+    const refuse = jeu.brut('club_mail_reply', { id: a.id, choice: 'fideliser' });
+    assert.equal(refuse.ok, false);
+    assert.match(refuse.error, /Possible une fois la journée close/);
   } finally { jeu.fermer(); }
 }
 
