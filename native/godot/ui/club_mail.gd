@@ -69,6 +69,10 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result
 
+## Lettre adressée au manager lui-même, pas à son club : elle le suit quand il n'a plus de club.
+static func au_manager(mail: Variant) -> bool:
+	return mail is Dictionary and str(mail.get("type", "")).begins_with("renvoi_")
+
 ## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace l'ancienne
 ## réponse en tête à tête quand l'entretien est possible (une bonne fin la donne, avec ses effets) ; sinon elle reste.
 const TETE_A_TETE := {"cadre_rdv": "recevoir", "promesse_rompue": "expliquer"}

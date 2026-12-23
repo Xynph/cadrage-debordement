@@ -87,7 +87,7 @@ const POSTE = 'prendre_poste';
 function untouched(command, payload) {
   // Causerie d'après-match : elle clôt la rencontre (PRESS_PROGRESSION côté worker) ; tout est relu.
   if (command === 'match_talk_continue') return payload && payload.phase === 'post' ? [] : NONE;
-  // Poste pris après un renvoi (renvoi-manager.cjs) : le manager change de club, tout est relu.
+  // Poste accepté par un manager sans club (renvoi-manager.cjs) : pris tout de suite un lundi, il change de club ; tout est relu.
   if (command === 'club_mail_reply' && payload?.choice === POSTE) return [];
   return UNTOUCHED[command] || [];
 }

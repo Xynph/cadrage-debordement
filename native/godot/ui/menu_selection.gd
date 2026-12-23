@@ -19,6 +19,8 @@ static func feuille(app: Control) -> bool:
 	return not _iv()._editable_fixture(app.model).is_empty() and not Sheet.slots(_iv().international_de(app.model)).is_empty()
 
 static func entrees(app: Control) -> Array:
+	# Ni club ni sélection (renvoyé par son conseil) : pas de Bureau, de convocations ni de feuille.
+	if _iv().libre(app.model): return ENTREES.filter(func(e: Array): return not e[1] in ["fiche", "callups", "sheet"])
 	var avec_feuille := feuille(app)
 	return ENTREES.filter(func(e: Array): return e[1] != "sheet" or avec_feuille)
 
@@ -29,7 +31,7 @@ static func courant(app: Control) -> String:
 	if not lue.is_empty(): return "fiche" if lue == str(_iv().international_de(app.model).get("nation", "")) else ""
 	var section := str(app.management_ui.get("international_section", ""))
 	if section in ["editions", "offers"] or (section == "sheet" and feuille(app)): return section
-	return "callups"
+	return "offers" if _iv().libre(app.model) else "callups"
 
 ## Entrée affichée : [libellé, écran, icône], ou vide.
 static func entree(app: Control) -> Array:
@@ -39,7 +41,7 @@ static func entree(app: Control) -> Array:
 	return []
 
 static func ouvrir(app: Control, ecran: String) -> void:
-	if ecran in ROUTES: app._navigate_menu(ecran)
+	if ecran in ROUTES or (ecran == "fiche" and _iv().libre(app.model)): app._navigate_menu(ecran if ecran in ROUTES else "Réception")
 	elif ecran == "fiche": app.navigation_controller.open_entity({"kind": "nation", "id": str(_iv().international_de(app.model).get("nation", ""))})
 	# « edition » vide : le menu rouvre la vue générale de Compétitions.
 	else: app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": ecran, "edition": {}})

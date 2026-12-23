@@ -49,8 +49,16 @@ static func french_date(iso: Variant) -> String:
 static func _period(from: Variant, through: Variant) -> String:
 	return "du %s au %s" % [french_date(from), french_date(through)]
 
+## Sans club : sélectionneur seul, ou manager sans club ni sélection (« libre » : renvoyé par son conseil, renvoi-manager.cjs).
 static func nation_only(model: Dictionary) -> bool:
-	return model.get("international", {}).get("role") == "nation"
+	return model.get("international", {}).get("role") in ["nation", "libre"]
+
+static func libre(model: Dictionary) -> bool:
+	return model.get("international", {}).get("role") == "libre"
+
+## Nom affiché à la place du club pour un manager sans club.
+static func nom_poste(model: Dictionary) -> String:
+	return "Sans club" if libre(model) else str(managed_team(model).get("name", "Sélection"))
 
 static func navigation_allowed(model: Dictionary, route: String) -> bool:
 	return not nation_only(model) or route in ["Accueil", "Création", "Packs", "Réception", "Sélections", "Calendrier", "Carrière", "Recherche", "Réglages"]
@@ -251,6 +259,8 @@ static func build(app: Control) -> Control:
 		app.management_ui.international = lecture
 	var target := team_by_id(app.model, str(app.management_ui.get("international", {}).get("navigation_id", "")))
 	if not target.is_empty(): return _nation_details(app, target)
+	# Ni club ni sélection : pas de convocations, l'écran ouvre sur les sélections libres.
+	if libre(app.model) and not str(app.management_ui.get("international_section", "")) in ["editions", "offers"]: app.management_ui.international_section = "offers"
 	var page := G.v(10)
 	page.name = "InternationalSelections"
 	G.fill(page, true)

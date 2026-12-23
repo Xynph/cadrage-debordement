@@ -61,15 +61,17 @@ static func exige_decision(model: Dictionary, mail: Dictionary) -> bool:
 
 ## Identifiants des courriers à trancher (courrier du club, changements de date), le plus ancien d'abord.
 static func decisions(model: Dictionary) -> Array:
-	if not active() or load("res://ui/immersive08/shell.gd").Selections.nation_only(model): return []
+	if not active(): return []
+	# Sans club : seules les lettres adressées au manager (poste proposé par un club) se tranchent.
+	var seul: bool = load("res://ui/immersive08/shell.gd").Selections.nation_only(model)
 	var result: Array = []
 	var avis: Variant = model.get("calendarMail")
-	if avis is Array:
+	if avis is Array and not seul:
 		for notice: Variant in avis:
 			if notice is Dictionary and str(notice.get("status", "")) == "pending": result.append(str(notice.get("id", "")))
 	var club: Array = []
 	for mail: Variant in load("res://ui/club_mail.gd").mails(model):
-		if mail is Dictionary and exige_decision(model, mail): club.append(mail)
+		if mail is Dictionary and exige_decision(model, mail) and (not seul or load("res://ui/club_mail.gd").au_manager(mail)): club.append(mail)
 	club.sort_custom(func(a: Dictionary, b: Dictionary): return [str(a.get("date", "")), str(a.get("id", "")).length(), str(a.get("id", ""))] < [str(b.get("date", "")), str(b.get("id", "")).length(), str(b.get("id", ""))])
 	for mail: Dictionary in club: result.append(str(mail.get("id", "")))
 	return result

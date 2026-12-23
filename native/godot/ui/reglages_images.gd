@@ -643,7 +643,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		grille.add_child(rang)
 
 ## Conseil exigeant ou détente (native/engine/renvoi-manager.cjs) : en détente, le manager n'est jamais renvoyé. Réglage de la carrière,
-## absent d'une carrière créée avant la règle, grisé une fois le renvoi prononcé.
+## absent d'une carrière créée avant la règle, grisé tant que le manager est sans club.
 static func _conseil(parent: Node, app: Control) -> void:
 	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if app._has_career() else null
 	if not renvoi is Dictionary: return
@@ -656,7 +656,7 @@ static func _conseil(parent: Node, app: Control) -> void:
 		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
 		choix.detente = valeur == "detente"
 		for maj: Callable in majs: maj.call())
-	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) in ["renvoye", "fin"]
+	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) == "sans_club"
 	for maj: Callable in majs: maj.call()
 
 ## Niveau des entraîneurs adverses : réglage de la carrière (envoyé au moteur, pas au profil), grisé en fin de partie.
