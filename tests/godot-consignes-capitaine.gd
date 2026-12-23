@@ -157,6 +157,10 @@ func capitaines(taille: String) -> void:
 		var e := entetes[i] as Label
 		var large := e.get_theme_font("font").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, e.get_theme_font_size("font_size")).x
 		check(large <= e.size.x + 1.0, "%s : en-tête entier · %s (%d > %d)" % [taille, e.text, large, e.size.x])
+	# Aucune ligne tranchée au bas de la liste : sa hauteur est un nombre entier de lignes.
+	var defile := noeud("CapitainesScroll") as ScrollContainer
+	var une := (table.find_children("CapitainesLigne_*", "", true, false)[0] as Control).size.y
+	check(absf(defile.size.y / une - roundf(defile.size.y / une)) * une < 1.0, "%s : nombre entier de lignes · %s / %s" % [taille, defile.size.y, une])
 	# Boutons des suppléants : au moins 24 px réels, sans se toucher ; emplacements libres jusqu'à huit.
 	var petits: Array = [noeud("CapitainesMonter_0"), noeud("CapitainesDescendre_0"), noeud("CapitainesRetirer_0"), noeud("CapitainesMonter_1"), noeud("CapitainesDescendre_1"), noeud("CapitainesRetirer_1")]
 	for i in petits.size():

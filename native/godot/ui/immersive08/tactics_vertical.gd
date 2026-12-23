@@ -254,9 +254,12 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		var brassard := "" if Selection.nation(app) else Brassard.marque(app, id)
 		if not brassard.is_empty():
 			var capitaine := brassard == "C"
-			var bl := maxf(26.0, 16.0 / C.density)
-			var bh := maxf(22.0, 15.0 / C.density)
-			Kit.puce(bouton, Rect2(w / 2.0 + 7.0 - bl, cote + 2.0 - bh, bl, bh), brassard, Charte.IVOIRE if capitaine else Charte.PANNEAU_3, Charte.ENCRE if capitaine else Charte.IVOIRE, "TacticsBrassard%02d" % (slot + 1)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			# Au moins 16 px réels ; le « V » sombre garde un filet ivoire pour se détacher d'un portrait sombre.
+			var bl := maxf(30.0, 18.0 / C.density)
+			var bh := maxf(26.0, 16.0 / C.density)
+			var puce_b := Kit.puce(bouton, Rect2(w / 2.0 + 4.0 - bl, cote + 2.0 - bh, bl, bh), brassard, Charte.IVOIRE if capitaine else Charte.PANNEAU_3, Charte.ENCRE if capitaine else Charte.IVOIRE, "TacticsBrassard%02d" % (slot + 1))
+			puce_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if not capitaine: puce_b.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_3, Charte.IVOIRE, Charte.RAYON_PETIT, 0))
 			accessible += " · capitaine" if capitaine else " · vice-capitaine"
 		if not sante.is_empty(): accessible += " · " + Sante.mot(sante[0]).to_lower()
 		if not texte_forme.is_empty(): accessible += " · condition " + texte_forme

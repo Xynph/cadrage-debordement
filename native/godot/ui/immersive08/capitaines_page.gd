@@ -31,7 +31,7 @@ const TRI_DEFAUT := "ordre"
 ## Suppléant : hauteur d'une ligne et côté des boutons monter / descendre / retirer (au moins 24 px réels à 1280 × 720).
 const H_SUPPLEANT := 64.0
 const COTE_BOUTON := 52.0
-const COLONNES := [["poste", "POSTE", 200.0, false], ["age", "ÂGE", 66.0, true], ["matchs", "MATCHS", 88.0, true], ["trait", "CARACTÈRE", 164.0, false],
+const COLONNES := [["poste", "POSTE", 236.0, false], ["age", "ÂGE", 60.0, true], ["matchs", "MATCHS", 88.0, true], ["trait", "CARACTÈRE", 164.0, false],
 	["rang", "VESTIAIRE", 130.0, false], ["leadership", "LEADERSHIP", 144.0, true], ["teamwork", "JEU COLLECTIF", 164.0, true], ["discipline", "PÉNALITÉS", 130.0, true]]
 
 
@@ -202,6 +202,7 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	var etat := _etat(app)
 	var tri := str(etat.get("cap_tri", TRI_DEFAUT))
 	D.text(fond, x_nom, 30, "JOUEUR", 21, Charte.IVOIRE_3, 700, 200)
+	D.text(fond, x_colonnes - 44.0, 30, "XV", 21, Charte.IVOIRE_3, 700, 40).name = "CapitainesEntete_xv"
 	var par_ordre := tri == "ordre"
 	D.text(fond, 14, 30, "N°" + ((" ▾" if bool(etat.get("cap_desc", true)) else " ▴") if par_ordre else ""), 21, Charte.IVOIRE if par_ordre else Charte.IVOIRE_3, 700, 90).name = "CapitainesEntete_ordre"
 	var tri_ordre := Plan._bouton(fond, Rect2(0, 0, 100, H_ENTETE), _trier.bind(app, "ordre"), "CapitainesTri_ordre", "", 6)
@@ -225,7 +226,10 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_glisser(app, v, defile, "", "effectif", modifiable)
 	fond.add_child(defile)
+	# Nombre entier de lignes : jamais une ligne tranchée au bas du tableau.
 	D.place(defile, Rect2(0, H_ENTETE, w, zone.size.y - H_ENTETE - H_PIED))
+	# En pixels entiers, comme les lignes : la liste s'arrête au bas d'une ligne.
+	defile.size.y = floorf(defile.size.y / _h_ligne_px()) * _h_ligne_px()
 	var lignes := VBoxContainer.new()
 	lignes.add_theme_constant_override("separation", 0)
 	lignes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -242,7 +246,6 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	D.line(fond, Vector2(0, y_pied), Vector2(w, y_pied), Color(Charte.FILET, .9))
 	var places_libres := int(v.get("maxSuppleants", 8)) - (v.get("suppleants", []) as Array).size()
 	var a_ajouter := coches.filter(func(id: Variant) -> bool: return marque(v, str(id)).is_empty() and not _joueur(app, str(id)).is_empty()).size()
-	D.text(fond, 24, y_pied + 43, "%d / %d suppléants" % [(v.get("suppleants", []) as Array).size(), int(v.get("maxSuppleants", 8))], 21, Charte.IVOIRE_2, 600, 320, HORIZONTAL_ALIGNMENT_LEFT, true).name = "CapitainesCompte"
 	var ajouter := Button.new()
 	ajouter.name = "CapitainesAjouter"
 	ajouter.text = "Ajouter aux suppléants" + (" · %d" % a_ajouter if a_ajouter > 0 else "")
@@ -256,13 +259,17 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	var l_bouton := 360.0
 	D.place(ajouter, Rect2(w - l_bouton - 20.0, y_pied + (H_PIED - 48.0) / 2.0, l_bouton, 48))
 
+## Hauteur d'une ligne du tableau en pixels entiers (le conteneur arrondirait, une ligne finirait tranchée).
+static func _h_ligne_px() -> float:
+	return roundf(H_LIGNE * C.density)
+
 static func _ligne(lignes: VBoxContainer, app: Control, v: Dictionary, p: Dictionary, c: Dictionary, rang: int, w: float, x_nom: float, x_colonnes: float, places: Dictionary, coches: Array, modifiable: bool) -> void:
 	var id := str(p.get("id", ""))
 	var ligne := Control.new()
 	ligne.name = "CapitainesLigne_" + id.validate_node_name()
 	ligne.set_meta("player_id", id)
 	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
-	ligne.custom_minimum_size = Vector2(w, H_LIGNE) * C.density
+	ligne.custom_minimum_size = Vector2(w * C.density, _h_ligne_px())
 	lignes.add_child(ligne)
 	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 	_glisser(app, v, ligne, id, "effectif", modifiable)
@@ -347,12 +354,14 @@ static func _ordre(parent: Control, app: Control, v: Dictionary, zone: Rect2) ->
 	var w := zone.size.x
 	D.text(fond, 28, 50, "CAPITAINES", 32, Charte.IVOIRE, 800, 400).add_theme_font_override("font", Charte.TITRE_FICHE)
 	var y := 76.0
-	y = _titulaire(fond, app, v, "capitaine", "Capitaine", Rect2(16, y, w - 32, 112))
-	y = _jauge(fond, app, v, Rect2(16, y + 6, w - 32, 84)) + 14.0
-	y = _titulaire(fond, app, v, "vice", "Vice-capitaine", Rect2(16, y, w - 32, 112)) + 22.0
-	D.text(fond, 28, y + 24, "SUPPLÉANTS", 22, Charte.IVOIRE_3, 700, 300)
-	y += 40.0
+	y = _titulaire(fond, app, v, "capitaine", "Capitaine", Rect2(16, y, w - 32, 112)) + 10.0
+	y = _titulaire(fond, app, v, "vice", "Vice-capitaine", Rect2(16, y, w - 32, 112))
+	y = _jauge(fond, app, v, Rect2(16, y + 6, w - 32, 78)) + 12.0
 	var suppleants: Array = v.get("suppleants", [])
+	D.text(fond, 28, y + 24, "SUPPLÉANTS", 22, Charte.IVOIRE_3, 700, 200)
+	D.text(fond, 28 + _mesure("SUPPLÉANTS", 22) + 30.0, y + 24, "%d / %d" % [suppleants.size(), int(v.get("maxSuppleants", 8))], 22, Charte.IVOIRE_2, 700, 120).name = "CapitainesCompte"
+	if not suppleants.is_empty(): D.text(fond, w - 16 - COTE_BOUTON - 24.0, y + 24, "LEADERSHIP", 21, Charte.IVOIRE_3, 700, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+	y += 40.0
 	var modifiable := bool(v.get("modifiable", false))
 	# Les huit emplacements sont toujours là : les libres attendent un joueur déposé ou coché.
 	var places := maxi(int(v.get("maxSuppleants", 8)), suppleants.size())
@@ -380,7 +389,7 @@ static func _titulaire(fond: Control, app: Control, v: Dictionary, role: String,
 		carte.add_child(visage)
 		D.place(visage, Rect2(x, 12, cote, cote))
 		x += cote + 14.0
-	var l_liste := 236.0
+	var l_liste := 200.0
 	var dy := (h - 112.0) / 2.0
 	D.text(carte, x, dy + 36, titre.to_upper(), 21, Charte.IVOIRE_3, 700, zone.size.x - x - l_liste - 28.0)
 	if p.is_empty():
@@ -392,7 +401,7 @@ static func _titulaire(fond: Control, app: Control, v: Dictionary, role: String,
 		var l_titre := _mesure("Leadership", 21) + 12.0
 		D.text(carte, x, dy + 102, "Leadership", 21, Charte.IVOIRE_2, 500, l_titre, HORIZONTAL_ALIGNMENT_LEFT, true)
 		D.text(carte, x + l_titre, dy + 102, str(q.texte), 23, Echelle.couleur(q.valeur) if float(q.valeur) >= 0.0 else Charte.IVOIRE_3, 700, 110).name = "CapitainesLeadership_" + role
-		if _id(v.get("porteur")) == id: _ce_match(carte, x + l_titre + _mesure(str(q.texte), 23) + 18.0, dy + 80.0)
+		if _id(v.get("porteur")) == id: _ce_match(carte, x + _mesure(titre.to_upper(), 21) + 18.0, dy + 13.0)
 	_liste_changer(carte, app, v, role, titre, id, Rect2(zone.size.x - l_liste - 16.0, h / 2.0 - 24, l_liste, 48))
 	return zone.position.y + h
 
@@ -461,8 +470,9 @@ static func _jauge(fond: Control, app: Control, v: Dictionary, zone: Rect2) -> f
 	if penalites != 0:
 		var plein := D.rect(bloc, Rect2(minf(x_neutre, x_curseur), rail.position.y, absf(x_curseur - x_neutre), rail.size.y), couleur, Charte.RAYON_PILULE)
 		plein.name = "CapitainesDisciplinePlein"
-	D.rect(bloc, Rect2(x_neutre - 1.5, rail.position.y - 6, 3, rail.size.y + 12), Charte.IVOIRE_2)
-	var curseur := D.rect(bloc, Rect2(x_curseur - 9, rail.position.y - 3, 18, 18), Charte.IVOIRE if sur else Charte.IVOIRE_3, Charte.RAYON_PILULE)
+	D.rect(bloc, Rect2(x_neutre - 1.5, rail.position.y - 3, 3, rail.size.y + 6), Charte.IVOIRE_2)
+	# Simple repère droit, pas un bouton : la jauge se lit, elle ne se règle pas.
+	var curseur := D.rect(bloc, Rect2(x_curseur - 2, rail.position.y - 6, 4, rail.size.y + 12), Charte.IVOIRE if sur else Charte.IVOIRE_3)
 	curseur.name = "CapitainesDisciplineCurseur"
 	curseur.set_meta("penalites", penalites)
 	var signe := "−" if penalites < 0 else "+" if penalites > 0 else "="
@@ -515,8 +525,8 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 		_suppleants(app, liste, focus)
 	var b := minf(COTE_BOUTON, h - 6.0)
 	_petit(ligne, Rect2(58, (h - b) / 2.0, b, b), "▲", echanger.bind(i, i - 1, "CapitainesMonter_%d" % maxi(i - 1, 0)), "CapitainesMonter_%d" % i, "Monter", modifiable and i > 0)
-	_petit(ligne, Rect2(58 + b + 6, (h - b) / 2.0, b, b), "▼", echanger.bind(i, i + 1, "CapitainesDescendre_%d" % mini(i + 1, suppleants.size() - 1)), "CapitainesDescendre_%d" % i, "Descendre", modifiable and i < suppleants.size() - 1)
-	var x := 58 + 2 * b + 20.0
+	_petit(ligne, Rect2(58 + b + 12, (h - b) / 2.0, b, b), "▼", echanger.bind(i, i + 1, "CapitainesDescendre_%d" % mini(i + 1, suppleants.size() - 1)), "CapitainesDescendre_%d" % i, "Descendre", modifiable and i < suppleants.size() - 1)
+	var x := 58 + 2 * b + 26.0
 	var visage: Control = load("res://ui/carnet_skin.gd").portrait(0, int(cote * C.density), p)
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(visage)
