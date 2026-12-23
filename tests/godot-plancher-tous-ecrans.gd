@@ -10,6 +10,10 @@ extends "godot-plancher-12px.gd"
 ## relevé depuis main : CD_PLANCHER_RELEVE=<fichier> avec ce script lancé sur le projet de main. On n'y ajoute jamais un
 ## défaut créé par une branche : on corrige la mise en page.
 ## CD_PLANCHER_VUES=nom,nom : reprise locale de quelques vues.
+## Un défaut déjà relevé ne peut pas empirer : helpers/plancher-mesures-<taille>.json garde, en pixels, ce qui manque à un texte
+## coupé ou rogné et le recouvrement de deux textes qui se touchent ; au-delà de 4 px de plus, la suite échoue.
+## Vues « noms-longs- » : noms composés, un blessé et des joueurs en vente. Les « … » y sont attendus ; rien ne doit se
+## toucher, et aucun nom ne passe sous son (i).
 const VUES := [
 	"bureau|r:Bureau",
 	"reception|r:Réception",
@@ -115,7 +119,12 @@ const VUES := [
 	"fiche-joueur-b-0|r:Effectif;j:25;b:FullPlayerTab0",
 	"fiche-joueur-c-0|r:Effectif;j:12;b:FullPlayerTab0",
 	"fiche-club|r:Classements;c:103",
+	"noms-longs-effectif-ensemble|longs;r:Effectif;b:RosterTab0",
+	"noms-longs-effectif-condition|longs;r:Effectif;b:RosterTab1",
+	"noms-longs-effectif-developpement|longs;r:Effectif;b:RosterTab3",
 ]
+const NOMS_LONGS: Array[String] = ["Jean-Baptiste Etcheverry-Larralde", "Maximilien de Saint-Exupéry-Delacroix", "Alasdair MCCULLOCH", "Christophe-Emmanuel Vandenbroucke"]
+const AGGRAVATION := 4.0
 const Plus = preload("helpers/plancher-vues-plus.gd")
 const SEULEMENT_720: Array[String] = ["plus-organigramme-cercle"]
 const TAILLES := {"720": Vector2i(1280, 720), "1080": Vector2i(1920, 1080), "1440": Vector2i(2560, 1440)}
@@ -125,6 +134,10 @@ var deja_la: Dictionary = {}
 var releve: Dictionary = {}
 ## Relevé de référence absent (prise du relevé sur main) : le journal porte le relevé entier sur une ligne, sans le détail.
 var sans_releve := false
+var mesures: Dictionary = {}
+var mesures_vues: Dictionary = {}
+var sans_mesures := false
+var effectif_reel: Array = []
 var chiffres := RegEx.create_from_string("[0-9a-f]{8,}|[0-9]+")
 
 func run() -> void:
@@ -136,6 +149,10 @@ func run() -> void:
 	var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(reference)) if FileAccess.file_exists(reference) else null
 	if lu is Dictionary: deja_la = lu
 	else: sans_releve = true
+	var etalon: String = dossier.path_join("helpers/plancher-mesures-%s.json" % hauteur)
+	var mesure_lue: Variant = JSON.parse_string(FileAccess.get_file_as_string(etalon)) if FileAccess.file_exists(etalon) else null
+	if mesure_lue is Dictionary: mesures = mesure_lue
+	else: sans_mesures = true
 	app = load("res://main.tscn").instantiate()
 	root.add_child(app)
 	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
@@ -171,6 +188,7 @@ func run() -> void:
 		f.close()
 		print("PLANCHER-TOUS : relevé écrit dans ", fichier)
 	if sans_releve: print("PLANCHER-TOUS-RELEVE ", hauteur, " ", JSON.stringify(releve))
+	if sans_mesures: print("PLANCHER-TOUS-MESURES ", hauteur, " ", JSON.stringify(mesures_vues))
 	print("PLANCHER-TOUS : ", faites, " vues à %d × %d, " % [TAILLE.x, TAILLE.y], petits_total, " textes sous 12 px réels, ", nouveaux_total, " défauts de mise en page nouveaux")
 	print("PLANCHER-TOUS : ", controles, " contrôles ; ", echecs.size(), " échec(s)")
 	if app != null: app.bridge.stop()
@@ -213,6 +231,7 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 					if j is Dictionary and bool(j.get("available", false)): cible = j; break
 				if cible.is_empty(): atteinte = false
 				else: app.SquadViews.contract(app, cible, true)
+			"longs": noms_longs()
 			"transferts": load("res://ui/immersive08/transfert_kit.gd").ouvrir_liste(app, "tous")
 			_:
 				if not Plus.etape(app, self, genre, valeur): atteinte = false
@@ -251,15 +270,26 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 		for ligne: String in petits.slice(0, 8): print("PLANCHER-TOUS-PETIT [", nom, "] : ", ligne)
 	check(petits.is_empty(), "[%s] : aucun texte sous 12 px réels (%d) %s" % [nom, petits.size(), str(petits.slice(0, 4))])
 	# Mise en page : tout défaut absent du relevé de main fait échouer.
-	var connus: Array = deja_la.get(nom, [])
+	var longs := nom.begins_with("noms-longs-")
+	var connus: Array = deja_la.get(nom.trim_prefix("noms-longs-"), []).duplicate()
+	if longs: connus.append_array(deja_la.get(nom, []))
+	var etalon: Dictionary = mesures.get(nom, {})
 	var vus := {}
 	var nouveaux: Array[String] = []
 	for d: Array in defauts():
 		var signature: String = d[0]
+		if longs and signature.begins_with("points de suspension"): continue
+		var mesure := roundi(float(d[2])) if d.size() > 2 else 0
+		if mesure > 0:
+			if not mesures_vues.has(nom): mesures_vues[nom] = {}
+			mesures_vues[nom][signature] = maxi(mesure, int(mesures_vues[nom].get(signature, 0)))
+			if not sans_mesures and connus.has(signature) and mesure > float(etalon.get(signature, 0)) + AGGRAVATION and not vus.has("aggravé " + signature):
+				vus["aggravé " + signature] = true
+				nouveaux.append("aggravé (%d px, relevé %d) : %s ⟦%s⟧" % [mesure, int(etalon.get(signature, 0)), d[1], signature])
 		if vus.has(signature): continue
 		vus[signature] = true
 		if not connus.has(signature): nouveaux.append("%s ⟦%s⟧" % [d[1], signature])
-	var cles: Array = vus.keys()
+	var cles: Array = vus.keys().filter(func(k: String) -> bool: return not k.begins_with("aggravé "))
 	cles.sort()
 	releve[nom] = cles
 	if not sans_releve:
@@ -272,7 +302,27 @@ func vue(nom: String, pas: PackedStringArray) -> Array:
 	if nom.begins_with("plus-"):
 		Plus.fermer(app, self)
 		await settle(3)
+	if longs:
+		app.model["squad"] = effectif_reel
+		app._render(false)
+		await settle(3)
 	return [petits.size(), nouveaux.size()]
+
+## Effectif de la vue « noms longs » : copie de l'effectif, rendue ensuite à l'identique.
+func noms_longs() -> void:
+	effectif_reel = app.model.get("squad", [])
+	var copie := effectif_reel.duplicate(true)
+	for i in copie.size():
+		var joueur: Dictionary = copie[i]
+		joueur["name"] = NOMS_LONGS[i % NOMS_LONGS.size()]
+		if i % 5 == 0: joueur["injury"] = 3
+		if i % 3 == 0: joueur["sale"] = {"listed": true}
+	app.model["squad"] = copie
+
+func manque(c: Control) -> float:
+	var police := c.get_theme_font("font")
+	var voulu := police.get_string_size(str(c.get("text")), HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+	return maxf(1.0, voulu - c.size.x) * absf(c.get_global_transform_with_canvas().get_scale().x)
 
 ## Nom stable d'un nœud : sans numéro ni identifiant ; un nœud nommé par Godot prend sa classe, son rang et son parent nommé.
 func nom_stable(c: Control) -> String:
@@ -371,7 +421,7 @@ func defauts() -> Array:
 			if (c is Button and not str(c.get("text")).strip_edges().is_empty()) or c.get_children().any(func(f: Node): return f is Label and not (f as Label).text.strip_edges().is_empty()): boites.append(c)
 	for e: Dictionary in textes:
 		var c: Control = e.noeud
-		if e.points: fautes.append([signe("points de suspension", c), "points de suspension « %s »" % e.texte])
+		if e.points: fautes.append([signe("points de suspension", c), "points de suspension « %s »" % e.texte, manque(c)])
 		for r: Rect2 in e.rects:
 			var cadre := ecran
 			var a: Node = c.get_parent()
@@ -391,7 +441,7 @@ func defauts() -> Array:
 				a = a.get_parent()
 			if hors: continue
 			if r.position.x < cadre.position.x - 1.0 or r.end.x > cadre.end.x + 1.0:
-				fautes.append([signe("rogné", c), "rogné « %s » (%.0f–%.0f hors de %.0f–%.0f)" % [e.texte, r.position.x, r.end.x, cadre.position.x, cadre.end.x]])
+				fautes.append([signe("rogné", c), "rogné « %s » (%.0f–%.0f hors de %.0f–%.0f)" % [e.texte, r.position.x, r.end.x, cadre.position.x, cadre.end.x], maxf(cadre.position.x - r.position.x, r.end.x - cadre.end.x)])
 			if haut_coupe: fautes.append([signe("rogné en hauteur", c), "rogné en hauteur « %s »" % e.texte])
 			for f: Node in c.get_parent().get_children():
 				var jauge := f as Panel
@@ -426,16 +476,28 @@ func defauts() -> Array:
 			if cx.is_ancestor_of(cy) or cy.is_ancestor_of(cx): continue
 			var touche := false
 			var colle := false
+			var recouvre := 0.0
 			for rx: Rect2 in x.rects:
 				var large := rx.grow_individual(1.5, 0, 1.5, 0)
 				for ry: Rect2 in y.rects:
 					if x.texte == y.texte and rx.position.distance_to(ry.position) < 4.0: continue
-					if large.intersects(ry): touche = true
+					if large.intersects(ry):
+						touche = true
+						recouvre = maxf(recouvre, large.intersection(ry).size.x)
 					# L'une sous l'autre sans air : moins de 1,5 px entre les deux encres, sur 4 px de large au moins.
 					elif minf(rx.end.x, ry.end.x) - maxf(rx.position.x, ry.position.x) >= 4.0 and maxf(rx.position.y, ry.position.y) - minf(rx.end.y, ry.end.y) < 1.5: colle = true
-			if touche: fautes.append([signe("se touchent", cx, cy), "se touchent « %s » et « %s »" % [x.texte, y.texte]])
+			if touche: fautes.append([signe("se touchent", cx, cy), "se touchent « %s » et « %s »" % [x.texte, y.texte], recouvre])
 			elif colle: fautes.append([signe("lignes collées", cx, cy), "lignes collées « %s » et « %s »" % [x.texte, y.texte]])
 	_champs(fautes)
+	# Le (i) d'une ligne de l'Effectif commence après la boîte du nom : un nom élargi passerait dessous.
+	for n: Node in app.find_children("RosterNom", "Label", true, false):
+		var nom_ligne := n as Label
+		if not nom_ligne.is_visible_in_tree() or not a_l_ecran(nom_ligne, zone_de(nom_ligne).get_center()): continue
+		for frere: Node in nom_ligne.get_parent().get_children():
+			if not frere.has_meta("carte_info"): continue
+			var depasse := zone_de(nom_ligne).end.x - zone_de(frere as Control).position.x
+			if depasse > .5 and encre(nom_ligne).rect.end.x > zone_de(frere as Control).position.x + .5:
+				fautes.append([signe("nom sous le (i)", nom_ligne), "nom sous le (i) « %s »" % nom_ligne.text, depasse])
 	# Un bouton à texte posé dans un cadre peint (en-tête de tableau, bandeau) ne dépasse pas de ce cadre en hauteur.
 	for e: Dictionary in textes:
 		var b := e.noeud as Button
@@ -508,7 +570,7 @@ func _champs(fautes: Array) -> void:
 				dispo -= large + separation
 		if texte.strip_edges().is_empty(): continue
 		var voulu := c.get_theme_font("font").get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
-		if voulu > dispo + 1.0: fautes.append([signe("champ ou menu coupé", c), "champ ou menu coupé « %s » (%.0f pour %.0f)" % [texte.left(34), voulu, dispo]])
+		if voulu > dispo + 1.0: fautes.append([signe("champ ou menu coupé", c), "champ ou menu coupé « %s » (%.0f pour %.0f)" % [texte.left(34), voulu, dispo], voulu - dispo])
 
 ## Aide de mise au point (CD_PLANCHER_DUMP=<dossier>) : tous les nœuds visibles de la vue, avec leur zone et leur encre.
 func _dump(nom: String) -> void:

@@ -299,6 +299,8 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 	var largeur_max := minf(190.0 if en_vente else 340.0, maxf(80.0, fin - xn - 40.0))
 	var nom := D.text(row, xn, base, player.name, 20, C.IVORY, 600, largeur_max, HORIZONTAL_ALIGNMENT_LEFT, true)
 	nom.name = "RosterNom"
+	# L'icône (i) se cale sur cette largeur : la boîte n'est jamais élargie, un nom trop long garde ses points de suspension.
+	nom.size.x = C.px(largeur_max)
 	var largeur_nom := minf(largeur_max, _largeur(str(player.name), 20))
 	var soulignement := ColorRect.new()
 	soulignement.name = "RosterNomSouligne"

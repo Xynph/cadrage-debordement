@@ -138,12 +138,13 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 	var ecart := 14.0
 	var titre_note := Kit.largeur("AU POSTE ▼", 16) + 4.0
 	var titre_postes := Kit.largeur("POSTES ▼", 16) + 4.0
+	var titre_condition := Kit.largeur("CONDITION ▼", 16) - 4.0
 	var statut_l := maxf(Kit.largeur("Titulaire n° 15", 18), statut_seul - action) + 8.0
 	var l := {}
-	for essai in 6:
+	for essai in 7:
 		var marque := maxf(Poste.largeur_marque(1, courte), Poste.largeur_marque(2, courte))
 		l = {"name":nom, "info":maxf(Sante.largeur_colonne(), Kit.largeur("INFO", 16) + 6.0), "positions":maxf(titre_postes, (serres if essai >= 3 else postes) + 8.0),
-			"note":maxf(titre_note, 32.0 + Poste.ecart_marque() + marque + 4.0), "condition":barre + valeur, "status":statut_l}
+			"note":maxf(titre_note, 32.0 + Poste.ecart_marque() + marque + 4.0), "condition":maxf(titre_condition, barre + valeur), "status":statut_l}
 		var total := 8.0 + action
 		for cle: String in l: total += float(l[cle]) + ecart
 		if total <= largeur: break
@@ -151,7 +152,9 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 			0: courte = true
 			1: ecart = 8.0
 			2: barre = 30.0
-			4: barre = 0.0
+			4: barre = 18.0
+			# Les noms les plus longs cèdent quelques points (points de suspension) plutôt que de retirer la barre.
+			5: nom = maxf(Kit.largeur("M. Exemple-Nom", 18) + 40.0, nom - (total - largeur))
 	var libre := largeur - 8.0 - action
 	for cle: String in l: libre -= float(l[cle]) + ecart
 	if libre < 0.0: l.positions = maxf(titre_postes, float(l.positions) + libre)

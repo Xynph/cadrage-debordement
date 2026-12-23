@@ -327,11 +327,11 @@ static func _montant(valeur: int) -> String:
 	if valeur == 0: return "≈ 0 k€"
 	return "≈ %s%d k€" % ["+" if valeur > 0 else "−", absi(roundi(valeur / 1000.0))]
 
-## `place` : largeur libre entre ses voisins ; trop juste (12 px réels en 1280 × 720), le montant perd son « ≈ ».
+## `place` : largeur libre entre ses voisins ; trop juste (12 px réels en 1280 × 720), le « ≈ » se colle au montant.
 func _recette(parent: Control, centre: float, centre_y: float, valeur: int, taille: int, id: String, place: float = INF) -> void:
 	var couleur: Color = PRET if valeur > 0 else ALERTE if valeur < 0 else Charte.IVOIRE_2
 	var montant := _montant(valeur)
-	if _largeur(montant, taille, true) > place: montant = montant.trim_prefix("≈ ")
+	if _largeur(montant, taille, true) > place: montant = montant.replace("≈ ", "≈")
 	D.text(parent, centre, centre_y + taille * .36, montant, taille, couleur, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = id
 
 ## Trois barres (une, deux ou trois allumées) et le mot, calés à droite.

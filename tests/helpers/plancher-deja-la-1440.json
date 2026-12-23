@@ -25,9 +25,7 @@
 	],
 	"compo-consignes": [],
 	"compo-entrainement": [],
-	"compo-finisseurs": [
-		"points de suspension | FinisseursLigne#_#/Label[1]"
-	],
+	"compo-finisseurs": [],
 	"compo-phases": [],
 	"compo-vue-doublures": [
 		"sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]"
@@ -129,12 +127,10 @@
 	"plus-carnet": [],
 	"plus-carrieres": [],
 	"plus-comparateur": [
-		"champ ou menu coupé | ComparateurJoueur#",
-		"icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#"
+		"champ ou menu coupé | ComparateurJoueur#"
 	],
 	"plus-comparateur-axe": [
-		"champ ou menu coupé | ComparateurJoueur#",
-		"icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#"
+		"champ ou menu coupé | ComparateurJoueur#"
 	],
 	"plus-compo-roles": [],
 	"plus-compo-rotation": [],
@@ -157,8 +153,7 @@
 		"champ ou menu coupé | RosterSearch",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
-		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]",
-		"texte sur une pastille | EquilibreCompte# | TuileValeur"
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
 	],
 	"plus-entrainement": [],
 	"plus-entrainement-groupes": [],
@@ -182,7 +177,6 @@
 	"plus-recherche": [],
 	"plus-recherche-ciblee": [],
 	"plus-recherche-nouvelle": [
-		"se touchent | RechercheFenetre/Label[1] | RecruitmentTitle",
 		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
 	],
 	"plus-recherche-resultats": [],
@@ -204,13 +198,10 @@
 	"preparation-entrainement": [],
 	"reception": [],
 	"recrutement-base": [],
-	"recrutement-base-filtres": [
-		"sur un filet | BaseFiltrePoste_# | BaseListe/Panel[10]"
-	],
+	"recrutement-base-filtres": [],
 	"recrutement-base-fins": [],
 	"recrutement-base-marcheclubs": [],
 	"recrutement-base-mission": [
-		"se touchent | RechercheFenetre/Label[1] | RecruitmentTitle",
 		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
 	],
 	"recrutement-base-offres": [],

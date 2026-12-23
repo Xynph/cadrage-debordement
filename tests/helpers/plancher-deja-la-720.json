@@ -24,17 +24,11 @@
 	"carriere-plan": [],
 	"carriere-summary": [],
 	"centre": [],
-	"classements": [
-		"collés | StandingsSort_drawn | StandingsSort_lost",
-		"collés | StandingsSort_drawn | StandingsSort_won",
-		"collés | StandingsSort_played | StandingsSort_won"
-	],
+	"classements": [],
 	"club-direction": [
 		"collés | StrategyTab_# | StrategyTab_#"
 	],
-	"club-history": [
-		"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank"
-	],
+	"club-history": [],
 	"club-infrastructure": [],
 	"club-jeu": [],
 	"club-organigramme": [],
@@ -68,7 +62,6 @@
 		"collés | FinisseursQuand#_bout | FinisseursQuand#_mene",
 		"collés | FinisseursQuand#_devant | FinisseursQuand#_mene",
 		"collés | FinisseursQuand#_devant | FinisseursQuand#_toujours",
-		"points de suspension | FinisseursLigne#_#/Label[1]",
 		"points de suspension | FinisseursTerrain#/Panel/Label[2]",
 		"texte collé à une pastille | FinisseursLigne#_#/Label[1] | FinisseursLigne#_#/Panel[2]"
 	],
@@ -231,6 +224,24 @@
 		"collés | NegoDonnantBaisse | NegoDonnantPlus",
 		"collés | NegoDonnantPlus | NegoDonnantPlus#"
 	],
+	"noms-longs-effectif-condition": [
+		"collés | RosterEnVenteFond | SanteDevant",
+		"se touchent | Code | RosterEnVente",
+		"texte sur une pastille | Code | RosterEnVenteFond",
+		"texte sur une pastille | RosterEnVente | SanteDevant"
+	],
+	"noms-longs-effectif-developpement": [
+		"collés | RosterEnVenteFond | SanteDevant",
+		"se touchent | Code | RosterEnVente",
+		"texte sur une pastille | Code | RosterEnVenteFond",
+		"texte sur une pastille | RosterEnVente | SanteDevant"
+	],
+	"noms-longs-effectif-ensemble": [
+		"collés | RosterEnVenteFond | SanteDevant",
+		"se touchent | Code | RosterEnVente",
+		"texte sur une pastille | Code | RosterEnVenteFond",
+		"texte sur une pastille | RosterEnVente | SanteDevant"
+	],
 	"plan-de-jeu-0": [],
 	"plan-de-jeu-1": [],
 	"plan-de-jeu-2": [],
@@ -261,7 +272,6 @@
 	"plus-courrier-3": [],
 	"plus-dernier-jour": [],
 	"plus-discussion-joueur": [
-		"icône sur un texte | DiscussionFenetrePanneau/TextureRect[0] | LockerHero/Label[3]",
 		"icône sur une pastille | DiscussionFenetrePanneau/TextureRect[12] | LockerMetric#",
 		"texte sur une pastille | DiscussionFenetrePanneau/Label[13] | LockerMetric#"
 	],
@@ -283,9 +293,7 @@
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]",
 		"texte sur une pastille | EquilibreNom# | TotalTuile_Niveau"
 	],
-	"plus-entrainement": [
-		"lignes collées | TrainingAssistantName | TrainingAssistantState"
-	],
+	"plus-entrainement": [],
 	"plus-entrainement-groupes": [
 		"collés | TrainingLeft_world_champ_# | TrainingRight_world_champ_#",
 		"sur un filet | TrainingLeft_world_champ_# | TrainingList_normal/ColorRect[6]",
@@ -336,14 +344,11 @@
 		"collés | RechercheCritere_pot_l_# | RechercheCritere_pot_l_#"
 	],
 	"plus-recherche-nouvelle": [
-		"se touchent | RechercheFenetre/Label[1] | RecruitmentTitle",
 		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
 	],
 	"plus-recherche-resultats": [],
 	"plus-revue-article": [
 		"contre un filet vertical | ImmersiveShortcuts | RevuePapier/ColorRect[44]",
-		"icône sur un texte | RevueArticlePanneau/TextureRect[18] | UneLegende",
-		"se touchent | ClubNom | UneLegende",
 		"sur un filet | ArticleSignature | RevueArticlePanneau/ColorRect[8]"
 	],
 	"plus-revue-journaliste": [
@@ -372,9 +377,7 @@
 	],
 	"preparation-consignes": [],
 	"preparation-dossier": [],
-	"preparation-entrainement": [
-		"lignes collées | TrainingAssistantName | TrainingAssistantState"
-	],
+	"preparation-entrainement": [],
 	"reception": [],
 	"recrutement-base": [],
 	"recrutement-base-filtres": [
@@ -401,7 +404,6 @@
 		"dépasse de son cadre | InterclubTri_salary"
 	],
 	"recrutement-base-mission": [
-		"se touchent | RechercheFenetre/Label[1] | RecruitmentTitle",
 		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
 	],
 	"recrutement-base-offres": [],

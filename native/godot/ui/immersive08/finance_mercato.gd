@@ -238,6 +238,13 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 		D.text(panneau, col.marche + 196, cy + 10, str(par_ligne[i]), 28, Charte.MORAL if par_ligne[i] > 0 else Charte.IVOIRE_2, 800, 70)
 		Brique._bouton(panneau, Rect2(col.chercher, cy - 24, largeur - col.chercher - 22.0, 48), "CHERCHER", chercher, "ivoire", "search", "FinancePosteChercher%d" % i).alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+static func _nom_court(joueur: Dictionary) -> String:
+	var nom := str(joueur.get("name", "—"))
+	return nom.substr(nom.find(" ") + 1) if nom.contains(" ") else nom
+
+static func _largeur_nom(joueur: Dictionary) -> float:
+	return C.BODY.get_string_size(_nom_court(joueur), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density
+
 ## Contrats du poste qui finissent cette saison : visage et nom, clic = contrat ; « +N » mène aux Salaires.
 static func _fins(app: Control, panneau: Control, groupe: Array, saison: int, x: float, cy: float, place: float, rang: int) -> void:
 	var finissants := groupe.filter(func(joueur: Dictionary): return not joueur.get("pretEntrant") is Dictionary and joueur.get("contractEnd") != null and int(joueur.contractEnd) <= saison)
@@ -245,17 +252,23 @@ static func _fins(app: Control, panneau: Control, groupe: Array, saison: int, x:
 		D.text(panneau, x, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
 		return
 	var gauche := x
+	# Au plancher de 12 px (1280 × 720), les noms élargis se serrent (portraits et écarts) avant qu'un seul ne passe en « +N ».
+	var visage := 40.0
+	var besoin := 0.0
+	for joueur: Dictionary in finissants: besoin += 46.0 + _largeur_nom(joueur) + 14.0 + 8.0
+	var serre := C.dense() and besoin - 8.0 > place
+	if serre: visage = 32.0
 	for i in finissants.size():
 		var joueur: Dictionary = finissants[i]
 		var nom := str(joueur.get("name", "—"))
-		var court := nom.substr(nom.find(" ") + 1) if nom.contains(" ") else nom
-		var l := 46.0 + C.BODY.get_string_size(court, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density + 14.0
+		var court := _nom_court(joueur)
+		var l := visage + 6.0 + _largeur_nom(joueur) + (2.0 if serre else 14.0)
 		var reste := finissants.size() - i
 		if gauche + l > x + place - (74.0 if reste > 1 else 0.0):
 			Pieces.pastille(panneau, gauche, cy - 17, "+%d" % reste, "", "FinancePosteFins%d" % rang, "", Pieces.ORANGE, Charte.PANNEAU_3, func(): F._open_wages(app, true))
 			return
 		var id := str(joueur.get("id", ""))
 		Brique._zone(panneau, Rect2(gauche - 4, cy - 24, l, 48), func(): app.navigation_controller.open_entity({"kind": "player", "id": id, "section": "contract"}), "FinancePosteJoueur_" + id.validate_node_name(), "Consulter le contrat · " + nom)
-		Visuel.portrait(panneau, Rect2(gauche, cy - 20, 40, 40), joueur, Pieces.ORANGE, true)
-		D.text(panneau, gauche + 48, cy + 7, court, 19, Charte.IVOIRE, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
-		gauche += l + 8.0
+		Visuel.portrait(panneau, Rect2(gauche, cy - visage / 2.0, visage, visage), joueur, Pieces.ORANGE, true)
+		D.text(panneau, gauche + visage + (4.0 if serre else 8.0), cy + 7, court, 19, Charte.IVOIRE, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
+		gauche += l + (4.0 if serre else 8.0)

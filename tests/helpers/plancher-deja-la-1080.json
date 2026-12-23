@@ -38,10 +38,7 @@
 	],
 	"compo-consignes": [],
 	"compo-entrainement": [],
-	"compo-finisseurs": [
-		"points de suspension | FinisseursLigne#_#/Label[1]",
-		"texte collé à une pastille | FinisseursLigne#_#/Label[1] | FinisseursLigne#_#/Panel[2]"
-	],
+	"compo-finisseurs": [],
 	"compo-phases": [],
 	"compo-vue-doublures": [
 		"sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]"
@@ -116,28 +113,15 @@
 	"finances-summary": [],
 	"finances-transfers": [],
 	"finances-wages": [],
-	"formation": [
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
-	],
-	"formation-onglet-0": [
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
-	],
-	"formation-onglet-1": [
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
-	],
+	"formation": [],
+	"formation-onglet-0": [],
+	"formation-onglet-1": [],
 	"formation-onglet-2": [
-		"icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#",
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+		"icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#"
 	],
-	"formation-onglet-3": [
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
-	],
-	"formation-pros": [
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
-	],
-	"formation-tous": [
-		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
-	],
+	"formation-onglet-3": [],
+	"formation-pros": [],
+	"formation-tous": [],
 	"negociation": [],
 	"plan-de-jeu-0": [],
 	"plan-de-jeu-1": [],
@@ -168,28 +152,22 @@
 	"plus-courrier-2": [],
 	"plus-courrier-3": [],
 	"plus-dernier-jour": [],
-	"plus-discussion-joueur": [
-		"icône sur un texte | DiscussionFenetrePanneau/TextureRect[0] | LockerHero/Label[3]"
-	],
+	"plus-discussion-joueur": [],
 	"plus-effectif-colonnes": [
 		"champ ou menu coupé | RosterSearch",
 		"collés | ColonnesFenetreFermer | TotalTuile_Age",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]",
-		"texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age",
-		"texte sur une pastille | ColonnesFenetreFermer | TuileValeur"
+		"texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age"
 	],
 	"plus-effectif-equilibre": [
 		"champ ou menu coupé | RosterSearch",
 		"collés | EquilibreCompte# | TotalTuile_Masse",
-		"icône sur un texte | EquilibreFiche/TextureRect[31] | TuileValeur",
 		"icône sur une pastille | EquilibreFiche/TextureRect[31] | TotalTuile_Masse",
-		"sur un filet | EquilibreFiche/ColorRect[106] | RosterNom",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
-		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]",
-		"texte sur une pastille | EquilibreCompte# | TuileValeur"
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
 	],
 	"plus-entrainement": [],
 	"plus-entrainement-groupes": [
@@ -221,7 +199,6 @@
 	],
 	"plus-recherche-ciblee": [],
 	"plus-recherche-nouvelle": [
-		"se touchent | RechercheFenetre/Label[1] | RecruitmentTitle",
 		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
 	],
 	"plus-recherche-resultats": [
@@ -253,7 +230,6 @@
 	"recrutement-base-fins": [],
 	"recrutement-base-marcheclubs": [],
 	"recrutement-base-mission": [
-		"se touchent | RechercheFenetre/Label[1] | RecruitmentTitle",
 		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
 	],
 	"recrutement-base-offres": [],
