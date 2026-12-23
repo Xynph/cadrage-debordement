@@ -78,6 +78,8 @@
 // séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
 // "presseRoles":true (press_conference) : le joueur affiché sous une question a le rôle dont elle parle et, après le
 // match, l'a joué (press.cjs) ; sans ce champ, l'ancien choix, donc les mêmes morals au rejeu.
+// "seanceEte":true (train) : pendant l'été vécu jour après jour (S.reprise, avant-saison.cjs seancesSuspendues), la séance est
+// refusée jusqu'à l'ouverture du calendrier (22/12/2026) ; sans ce champ, elle ouvre le calendrier au 17 août, comme avant.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,

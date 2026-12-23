@@ -23,6 +23,7 @@ const ANCIEN = [
   ["nativeAncienFeuilleAmicale", "replay.feuilleAmicale!==true"],
   ["nativeAncienVeilleDerby", "replay.veilleDerby!==true"],
   ["nativeAncienPresseRoles", "replay.c==='press_conference'&&replay.presseRoles!==true"],
+  ["nativeAncienSeanceEte", "replay.c==='train'&&replay.seanceEte!==true"],
   ["nativeAncienRiviere", "replay.riviereCentre!==true"],
   ["nativeAncienResteNote", "replay.resteNote!==true"],
   ["nativeAncienArchives", "replay.archivesDetaillees!==true"],
@@ -75,7 +76,7 @@ for (const m of MARQUES) assert.strictEqual(typeof m.doc, 'string', 'marque sans
 
 const marques = [...new Set(MARQUES.map(m => m.marque))];
 const refs = ANCIEN.map(([nom, expr]) => [nom, new Function('replay', 'return ' + expr)]);
-const commandes = ['national_set_groupe', 'set_tactics', 'press_conference', 'advance_day', 'next_season', 'new_career'];
+const commandes = ['national_set_groupe', 'set_tactics', 'press_conference', 'train', 'advance_day', 'next_season', 'new_career'];
 let lignes = 0;
 for (const c of commandes) {
   // Ligne sans aucune marque, avec toutes, et avec chaque marque seule ou retirée seule.
