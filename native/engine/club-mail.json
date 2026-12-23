@@ -434,6 +434,57 @@
         { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
       ]
     },
+    "role_avertissement": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": 1, "priorite": 17, "nature": "action", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Le rôle qu’on s’était dit", "corps": "Coach, quand j’ai signé, tu m’as promis {role}. Sur les derniers matchs, rien de tout ça.\n\nJe ne fais pas d’histoires. Je veux juste savoir si ça tient toujours." },
+        { "sujet": "On avait un accord", "corps": "J’ai signé parce que tu m’avais promis {role}. Pour l’instant, je regarde surtout les autres jouer.\n\nDis-moi où j’en suis." }
+      ],
+      "reponses": [
+        { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres." },
+        { "id": "revoir", "libelle": "Revoir son rôle à la baisse", "effets": { "role": "revoir", "satisfaction": -8 }, "resultat": "Il accepte un rôle plus bas, sans le sourire." },
+        { "id": "patienter", "libelle": "Lui demander de patienter", "effets": { "role": "patienter", "satisfaction": -3 }, "resultat": "Il attend encore un peu." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
+      ]
+    },
+    "role_ultimatum": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": 2, "priorite": 13, "nature": "action", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Je ne vais pas attendre longtemps", "corps": "Je t’ai déjà écrit et rien n’a bougé. Tu m’avais promis {role}, c’est écrit au contrat.\n\nSi ça continue, je demanderai à partir. Je préfère te le dire en face." },
+        { "sujet": "Dernière fois que je t’en parle", "corps": "Mon agent me demande ce qu’on fait, et je n’ai rien à lui répondre. On m’avait promis {role}.\n\nEncore quelques matchs comme ça et je m’en vais." }
+      ],
+      "reponses": [
+        { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres." },
+        { "id": "revoir", "libelle": "Revoir son rôle à la baisse", "effets": { "role": "revoir", "satisfaction": -8 }, "resultat": "Il accepte un rôle plus bas, sans le sourire." },
+        { "id": "patienter", "libelle": "Lui demander de patienter", "effets": { "role": "patienter", "satisfaction": -3 }, "resultat": "Il attend encore un peu." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
+      ]
+    },
+    "role_depart": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": 3, "priorite": 11, "nature": "action", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Je veux partir", "corps": "Coach, j’ai attendu. Tu m’avais promis {role} et ce n’est jamais venu.\n\nJe demande à quitter le club. Je resterai professionnel jusqu’au bout, mais je ne prolongerai pas." },
+        { "sujet": "Laisse-moi partir", "corps": "Ma décision est prise : je veux jouer, et ce ne sera pas ici. On m’avait promis {role}.\n\nJe te demande de me laisser trouver un autre club." }
+      ],
+      "reponses": [
+        { "id": "laisser", "libelle": "Le laisser partir", "effets": { "role": "laisser", "satisfaction": 3 }, "resultat": "Il est sur la liste des transferts." },
+        { "id": "refuser", "libelle": "Refuser son départ", "effets": { "role": "refuser", "satisfaction": -8, "moral": -1 }, "resultat": "Il reste, et le vestiaire le sait fâché." },
+        { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
+      ]
+    },
+    "role_retire": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": "retire", "priorite": 34, "nature": "info", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Je reste", "corps": "Je joue, et ça change tout. Oublie ma demande de départ : je suis bien ici." },
+        { "sujet": "On repart", "corps": "Tu m’as redonné ma place. Je retire ma demande, je veux continuer avec le groupe." }
+      ],
+      "reponses": []
+    },
     "promesse_tenue": {
       "categorie": "vestiaire", "declencheur": "promesse_tenue", "priorite": 35, "nature": "routine", "ecran": "Vestiaire",
       "expediteur": "{joueur}",
@@ -688,6 +739,13 @@
           "On connaît la maison d’en face. Ils ne nous feront pas de cadeau.",
           "Ce genre de match, on s’en souvient longtemps."
         ],
+        "pays": [
+          "{joueur} est d’ici. Celui-là, il l’attend depuis tout petit.",
+          "{joueur} connaît la moitié des tribunes. Demain, il jouera pour elles.",
+          "La famille de {joueur} sera au stade. Ça compte, un derby chez soi.",
+          "{joueur} allait voir ce derby gamin. Demain, c’est lui qu’on regardera.",
+          "J’ai croisé {joueur} ce matin. Un gars du pays, ça ne dort pas la veille d’un derby."
+        ],
         "supporters": [
           "Les tribunes sont déjà pleines dans les têtes.",
           "Au kop, on prépare les banderoles depuis lundi.",
@@ -803,6 +861,15 @@
         {"id":"appel","libelle":"Faire appel de la décision","effets":{"a2r":"appel"},"resultat":"Le club fait appel."},
         {"id":"acte","libelle":"Prendre acte","effets":{"a2r":"acte"},"resultat":"Le club fera sans recrue cet été."}
       ]
+    },
+    "pret_offre": {
+      "categorie": "transferts", "declencheur": "pret_offre", "priorite": 21, "nature": "info", "ecran": "prets",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"{accueil} veut {joueur} en prêt","corps":"Coach, {accueil} se manifeste pour {joueur}. Ils lui proposent {temps}."},
+        {"sujet":"Prêt : une offre pour {joueur}","corps":"Coach, j’ai eu {accueil} au téléphone. Ils prennent {joueur} en prêt et lui promettent {temps}."}
+      ],
+      "reponses": []
     },
     "offre_transfert": {
       "categorie": "transferts", "declencheur": "offre_transfert", "priorite": 20, "nature": "info", "ecran": "ventes",

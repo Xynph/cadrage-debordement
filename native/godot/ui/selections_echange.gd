@@ -15,6 +15,11 @@ static func rassemblement(international: Dictionary) -> Dictionary:
 		if camp is Dictionary and str(camp.get("nation", "")) == str(international.get("nation", "")): return camp
 	return {}
 
+## Liste annoncée du prochain rassemblement (avant son premier jour) ; vide sinon.
+static func annonce(international: Dictionary) -> Dictionary:
+	var liste: Variant = international.get("annonce")
+	return liste if liste is Dictionary else {}
+
 static func ouvrir(app: Control) -> void:
 	if app.waiting: return
 	var inter: Dictionary = app.model.get("international", {})
@@ -70,6 +75,8 @@ static func _remplir(app: Control, calque: Control) -> void:
 		corps.remove_child(enfant)
 		enfant.queue_free()
 	var notation: Dictionary = load("res://ui/immersive08/tactics_nation.gd").notation(app)
+	# Avant le rassemblement, aucun convoqué n'est encore dans la sélection : les lettres se lisent parmi la liste.
+	if Array(notation.get("squad", [])).is_empty(): notation.squad = Array(groupe.get("convoques", []))
 	var convoques: Array = Array(groupe.get("convoques", [])).duplicate()
 	convoques.sort_custom(func(a: Dictionary, b: Dictionary): return [int(a.get("fam", 0)), str(a.get("name", ""))] < [int(b.get("fam", 0)), str(b.get("name", ""))])
 	# Un convoqué choisi : les joueurs de sa ligne d'abord, dans l'ordre du staff.
