@@ -52,6 +52,8 @@ const centre = (jeu, club) => etat(jeu, `const out=[];for(let i=0;i<300;i++){con
 
 function carriere(ancienne) {
   const jeu = ouvrir({ testVm: true, hebdomadaire: true, rapide: true });
+  // Règle du lot 1 seule : les noms des territoires et le bassin visé (lot 2) ont leur test, enfants-pays.cjs.
+  jeu.bridge.vm.run('globalThis.nativeAncienEnfantsPays = true;');
   if (ancienne) jeu.bridge.vm.run('globalThis.nativeAncienBerceaux = true;');
   jeu.call('new_career', { mode: 'world-champ', club: 0 });
   if (ancienne) jeu.bridge.vm.run('delete globalThis.nativeAncienBerceaux;');
