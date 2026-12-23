@@ -153,6 +153,8 @@
 // (club-mail.cjs formulationSuivante, 22/12/2026) ; sans ce champ, formulation tirée sans regarder la précédente.
 // "jaugeConseil":true : une seule confiance du conseil (jauge-conseil.json, jauge-conseil.cjs, 22/12/2026) : bilan jugé au regard de
 // l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
+// Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
+// sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // Journal léger : `vRegion`, `vedettes`, `berceaux`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
