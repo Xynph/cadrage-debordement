@@ -118,29 +118,29 @@ func courrier_favori_regroupe() -> void:
 	var id_ancien := ancien.sha256_text() + "-1"
 	var id_recent := recent.sha256_text() + "-1"
 	var id_milieu := milieu.sha256_text() + "-1"
-	marques[id_ancien] = {"favorite":true}
-	marques[id_recent] = {"favorite":true}
+	# Plus de vue « Favoris » (Léo, 22/12/2026) : le même regroupement se vérifie sous « Non lus », la lettre du milieu étant lue.
+	marques[id_milieu] = {"read":true}
 	app.model = modele.duplicate()
 	app.model.messages = [recent, milieu, ancien]
 	app.model.erase("messageParts")
-	app.management_ui.reception = {"folder":2, "category":"Tous", "selected":"", "oldest_first":false, "marks":marques, "scroll":0}
+	app.management_ui.reception = {"folder":1, "category":"Tous", "selected":"", "oldest_first":false, "marks":marques, "scroll":0}
 	var etat := Reception._state(app)
 	app._navigate("Réception", false)
 	await settle()
 	var liste := control("InboxMessageRows")
 	var lignes := [] if liste == null else liste.get_children().filter(func(ligne: Node) -> bool: return ligne.has_meta("message_id"))
-	check(etat.folder == 2 and etat.selected == id_recent and lignes.size() == 1, "Favoris réunit les deux lettres sur une ligne, avec la plus récente par défaut")
+	check(etat.folder == 1 and etat.selected == id_recent and lignes.size() == 1, "« Non lus » réunit les deux lettres sur une ligne, avec la plus récente par défaut")
 	app._navigate("Bureau")
 	await settle()
 	var ids := Reception.display_order(app).map(func(message: Dictionary) -> String: return str(message.id))
-	check(ids == [id_recent, id_milieu, id_ancien], "Au Bureau, le courrier non favori sépare les deux lettres")
+	check(ids == [id_recent, id_milieu, id_ancien], "Au Bureau, le courrier lu sépare les deux lettres")
 	var rang := (BureauSocle.messages_essentiels(app).liste as Array).map(func(message: Dictionary) -> String: return str(message.id)).find(id_ancien)
 	var ouvrir := control("OfficeJournalMessage%d" % (rang + 1)) as Button if rang >= 0 else null
-	check(ouvrir != null, "La lettre favorite la plus ancienne est cliquable depuis le Bureau")
+	check(ouvrir != null, "La lettre non lue la plus ancienne est cliquable depuis le Bureau")
 	if ouvrir != null:
 		ouvrir.pressed.emit()
 		await settle()
-		check(app.route == "Réception" and etat.folder == 2 and etat.selected == id_ancien, "Le clic ouvre l’identifiant exact dans Favoris")
+		check(app.route == "Réception" and etat.folder == 1 and etat.selected == id_ancien, "Le clic ouvre l’identifiant exact dans « Non lus »")
 		app._render()
 		await settle()
 		var texte := control("InboxMessageText") as RichTextLabel
