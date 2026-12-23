@@ -244,6 +244,24 @@ test('Courrier : jamais plus de lettres par jour que le plafond de la boîte, la
   } finally { jeu.fermer(); }
 });
 
+// Décision de Léo (22/12/2026) : « on peut retirer la limite ». Carrière créée depuis (S.courrierSansLimite) : la lettre n'attend plus.
+test('Carrière sans limite de courriers : boîte du jour déjà pleine, la lettre du président part le jour même', { timeout: 600000 }, () => {
+  const jeu = carriere(undefined, { courrierSansLimite: true });
+  try {
+    assert.deepEqual(json(jeu, 'S.courrierSansLimite'), { version: 1 });
+    const max = json(jeu, 'nativeClubMailData.cadence.maxParJour');
+    vm(jeu, "S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
+    vm(jeu, `(()=>{const d=CDWorldCareer.calendarToday(S),st=S.clubMail;let n=st.mails.filter(m=>m.date===d).length;
+      while(n<${max}){st.mails.push({id:'mail-'+(++st.seq),type:'meteo',date:d,f:0,vars:{},player:null,status:'info',choice:null});n++;}})()`);
+    redressement(jeu);
+    const jour = vm(jeu, 'CDWorldCareer.calendarToday(S)');
+    assert.equal(json(jeu, `S.clubMail.mails.filter(m=>m.date==='${jour}').length`), max + 1, 'la lettre s’ajoute aux mails du jour');
+    assert.equal(etat(jeu).attente, undefined, 'rien en attente');
+    assert.equal(json(jeu, "S.clubMail.mails.filter(m=>m.type==='defi_conseil').length"), 1);
+    assert.equal(vm(jeu, "nativeSystems.domain('defisConseil').validate(S)"), true);
+  } finally { jeu.fermer(); }
+});
+
 // Une seule confiance du conseil (jauge-conseil.cjs, marque `jaugeConseil`, 22/12/2026) : S.trust, celle que le jeu affiche.
 const affichee = jeu => vm(jeu, 'S.trust');
 // Bilans du conseil enchaînés sur le même bulletin (matchs joués, gagnés), avec la règle courante ou celle d'avant.
