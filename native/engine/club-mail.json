@@ -2,7 +2,7 @@
   "version": 1,
   "_doc": "Courrier du club (club-mail.cjs), façon Football Manager : chaque jour de calendrier, des interlocuteurs du club écrivent au manager (tutoiement) selon l'état de la carrière. Recevoir un mail ne change rien au monde : seule la réponse du manager a un effet (commande club_mail_reply, notée au journal d'actions ; choix « deleguer » : l'adjoint Gabi répond à sa place avec une des réponses du mail, choisie selon le contexte, jamais une réponse qui ouvre un écran). Contenu en données : types, expéditeurs, formulations (une par réception, jamais deux fois de suite la même pour un type), réponses et effets, seuils et cadence. Effets possibles d'une réponse : moral (moral du groupe), confiance (direction), supporters, medias, pression (relations presse), satisfaction, fatigue, condition, plan (charge individuelle), entrainement (séance collective), focus (préparation collective), promesse (temps de jeu promis), promouvoir (jeune du centre), caisse (euros), suite (mail de suivi), appel (commission de discipline), specialiste (avis du spécialiste indépendant sur une commotion : retour au 7e jour possible, sans garantie). Une réponse « ouvrir » mène à l'écran du type, ou à son propre « ecran » s'il est donné. Placeholders entre accolades : variables calculées par le moteur à la réception.",
   "cadence": {
-    "_doc": "maxParJour : mails reçus au plus le même jour (suites comprises), seulement pour une carrière commencée avant le 22/12/2026 (sans S.courrierSansLimite ; décision de Léo du 22/12/2026 : plus aucune limite par jour pour les carrières créées depuis) ; nature de chaque type (décision de Léo, 18/11/2026) : « action » (une réponse est attendue : arrêt de « Continuer » à lui seul), « info » (rangé dans l'arrêt d'info du jour, un seul par jour), « routine » (n'arrête jamais à lui seul : rangé dans l'arrêt veille, lendemain ou info du jour s'il y en a un) ; semaine : plafond par catégorie et par semaine (lundi-dimanche) ; boite : mails conservés ; delaiReponse : jours avant qu'une demande sans réponse soit classée ; memoire : jours pendant lesquels un même sujet n'est pas réécrit.",
+    "_doc": "maxParJour : mails reçus au plus le même jour (suites comprises), seulement pour une carrière commencée avant le 22/12/2026 (sans S.courrierSansLimite ; décision de Léo du 22/12/2026 : plus aucune limite par jour pour les carrières créées depuis) ; nature de chaque type (décision de Léo, 18/11/2026) : « action » (une réponse est attendue : arrêt de « Continuer » à lui seul), « info » (rangé dans l'arrêt d'info du jour, un seul par jour), « routine » (n'arrête jamais à lui seul : rangé dans l'arrêt veille, lendemain ou info du jour s'il y en a un) ; semaine : plafond par catégorie et par semaine (lundi-dimanche) ; dans une carrière sans limite par jour, il ne vaut pas pour un courrier à décision (réponses, nature « action », ou « aRegler » : offre à régler sur son écran), qui se perdrait ; boite : mails conservés ; delaiReponse : jours avant qu'une demande sans réponse soit classée ; memoire : jours pendant lesquels un même sujet n'est pas réécrit.",
     "maxParJour": 3,
     "semaine": { "infirmerie": 3, "vestiaire": 3, "staff": 4, "recrutement": 2, "presse": 2, "direction": 2, "competition": 4, "formation": 2, "moments": 2, "contrats": 10, "meteo": 2, "commotion": 6, "transferts": 6, "analyse": 2, "tests": 2 },
     "boite": 160,
@@ -434,6 +434,57 @@
         { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
       ]
     },
+    "role_avertissement": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": 1, "priorite": 17, "nature": "action", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Le rôle qu’on s’était dit", "corps": "Coach, quand j’ai signé, tu m’as promis {role}. Sur les derniers matchs, rien de tout ça.\n\nJe ne fais pas d’histoires. Je veux juste savoir si ça tient toujours." },
+        { "sujet": "On avait un accord", "corps": "J’ai signé parce que tu m’avais promis {role}. Pour l’instant, je regarde surtout les autres jouer.\n\nDis-moi où j’en suis." }
+      ],
+      "reponses": [
+        { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres." },
+        { "id": "revoir", "libelle": "Revoir son rôle à la baisse", "effets": { "role": "revoir", "satisfaction": -8 }, "resultat": "Il accepte un rôle plus bas, sans le sourire." },
+        { "id": "patienter", "libelle": "Lui demander de patienter", "effets": { "role": "patienter", "satisfaction": -3 }, "resultat": "Il attend encore un peu." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
+      ]
+    },
+    "role_ultimatum": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": 2, "priorite": 13, "nature": "action", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Je ne vais pas attendre longtemps", "corps": "Je t’ai déjà écrit et rien n’a bougé. Tu m’avais promis {role}, c’est écrit au contrat.\n\nSi ça continue, je demanderai à partir. Je préfère te le dire en face." },
+        { "sujet": "Dernière fois que je t’en parle", "corps": "Mon agent me demande ce qu’on fait, et je n’ai rien à lui répondre. On m’avait promis {role}.\n\nEncore quelques matchs comme ça et je m’en vais." }
+      ],
+      "reponses": [
+        { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres." },
+        { "id": "revoir", "libelle": "Revoir son rôle à la baisse", "effets": { "role": "revoir", "satisfaction": -8 }, "resultat": "Il accepte un rôle plus bas, sans le sourire." },
+        { "id": "patienter", "libelle": "Lui demander de patienter", "effets": { "role": "patienter", "satisfaction": -3 }, "resultat": "Il attend encore un peu." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
+      ]
+    },
+    "role_depart": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": 3, "priorite": 11, "nature": "action", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Je veux partir", "corps": "Coach, j’ai attendu. Tu m’avais promis {role} et ce n’est jamais venu.\n\nJe demande à quitter le club. Je resterai professionnel jusqu’au bout, mais je ne prolongerai pas." },
+        { "sujet": "Laisse-moi partir", "corps": "Ma décision est prise : je veux jouer, et ce ne sera pas ici. On m’avait promis {role}.\n\nJe te demande de me laisser trouver un autre club." }
+      ],
+      "reponses": [
+        { "id": "laisser", "libelle": "Le laisser partir", "effets": { "role": "laisser", "satisfaction": 3 }, "resultat": "Il est sur la liste des transferts." },
+        { "id": "refuser", "libelle": "Refuser son départ", "effets": { "role": "refuser", "satisfaction": -8, "moral": -1 }, "resultat": "Il reste, et le vestiaire le sait fâché." },
+        { "id": "promettre", "libelle": "Lui promettre du temps de jeu", "effets": { "promesse": "regulier" }, "resultat": "Promesse suivie sur trois rencontres." },
+        { "id": "entretien", "libelle": "Le recevoir", "ouvrir": true, "conversation": true, "effets": {}, "resultat": "Tu l’as reçu en tête à tête." }
+      ]
+    },
+    "role_retire": {
+      "categorie": "vestiaire", "declencheur": "role_promis", "palier": "retire", "priorite": 34, "nature": "info", "ecran": "Vestiaire", "horsPlafond": true,
+      "expediteur": "{joueur}",
+      "formulations": [
+        { "sujet": "Je reste", "corps": "Je joue, et ça change tout. Oublie ma demande de départ : je suis bien ici." },
+        { "sujet": "On repart", "corps": "Tu m’as redonné ma place. Je retire ma demande, je veux continuer avec le groupe." }
+      ],
+      "reponses": []
+    },
     "promesse_tenue": {
       "categorie": "vestiaire", "declencheur": "promesse_tenue", "priorite": 35, "nature": "routine", "ecran": "Vestiaire",
       "expediteur": "{joueur}",
@@ -804,8 +855,17 @@
         {"id":"acte","libelle":"Prendre acte","effets":{"a2r":"acte"},"resultat":"Le club fera sans recrue cet été."}
       ]
     },
+    "pret_offre": {
+      "categorie": "transferts", "declencheur": "pret_offre", "aRegler": true, "priorite": 21, "nature": "info", "ecran": "prets",
+      "expediteur": "Le directeur sportif",
+      "formulations": [
+        {"sujet":"{accueil} veut {joueur} en prêt","corps":"Coach, {accueil} se manifeste pour {joueur}. Ils lui proposent {temps}."},
+        {"sujet":"Prêt : une offre pour {joueur}","corps":"Coach, j’ai eu {accueil} au téléphone. Ils prennent {joueur} en prêt et lui promettent {temps}."}
+      ],
+      "reponses": []
+    },
     "offre_transfert": {
-      "categorie": "transferts", "declencheur": "offre_transfert", "priorite": 20, "nature": "info", "ecran": "ventes",
+      "categorie": "transferts", "declencheur": "offre_transfert", "aRegler": true, "priorite": 20, "nature": "info", "ecran": "ventes",
       "expediteur": "Le directeur sportif",
       "formulations": [
         {"sujet":"Offre de {acheteur} pour {joueur}","corps":"Coach, {acheteur} propose {montant} pour {joueur}. Sa valeur sur le marché tourne autour de {valeur}. {origine}\n\nL’offre tient {delai}. Tu peux l’accepter, demander plus une fois, ou la refuser : tout se règle dans Recrutement, onglet Offres reçues."},
@@ -891,7 +951,7 @@
       "reponses": []
     },
     "precontrat_approche": {
-      "categorie": "transferts", "declencheur": "precontrat_approche", "priorite": 15, "nature": "info", "ecran": "prolongation",
+      "categorie": "transferts", "declencheur": "precontrat_approche", "aRegler": true, "priorite": 15, "nature": "info", "ecran": "prolongation",
       "expediteur": "Le directeur sportif",
       "formulations": [
         {"sujet":"{joueur} a été approché par {acheteur}","corps":"Coach, {acheteur} a approché {joueur}. Son contrat s’achève en fin de saison : ils lui proposent un pré-contrat pour la saison prochaine, sans rien nous verser.\n\nSi tu veux le garder, propose-lui une prolongation avant le {echeance}. Sinon, il signera là-bas et partira libre le {depart}. D’ici là, il reste à cent pour cent avec nous."},
@@ -918,7 +978,7 @@
       "reponses": []
     },
     "point_mercato": {
-      "categorie": "transferts", "declencheur": "point_mercato", "priorite": 19, "nature": "info", "ecran": "ventes", "liste": true,
+      "categorie": "transferts", "declencheur": "point_mercato", "aRegler": true, "priorite": 19, "nature": "info", "ecran": "ventes", "liste": true,
       "expediteur": "Le directeur sportif",
       "formulations": [
         {"sujet":"Point mercato : semaine du {semaine}","corps":"Coach, le point de la semaine sur le mercato.\n\n{offres}\n• {offres_a}\n• {offres_b}\n• {offres_c}\n• {offres_d}\n{offres_plus}\n\n{accords}\n• {accords_a}\n• {accords_b}\n• {accords_c}\n{accords_plus}\n\n{monde}\n• {monde_a}\n• {monde_b}\n• {monde_c}\n\nLa période des mutations court jusqu’au {fin} ; tout ce qui est conclu prend effet le {arrivee}. Les offres se règlent dans Recrutement, onglet Offres reçues."},

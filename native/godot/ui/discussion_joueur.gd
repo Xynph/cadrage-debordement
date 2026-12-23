@@ -62,7 +62,10 @@ static func bouton(app: Control, p: Dictionary) -> Control:
 	mot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(mot)
-	var etat := Pastilles.pastille(str(att[0]), att[1], str(att[2]), "Attitude", 16)
+	# Rôle promis non tenu, il a écrit (role-contrat.cjs) : les mots ne changent plus rien, la carte est fermée et le dit.
+	# Son courrier attend encore : la carte reste ouverte, la discussion le reçoit.
+	var ferme := ecrit(app, str(p.get("id", "")))
+	var etat := Pastilles.pastille(str(att[0]), att[1], str(att[2]), "Attitude", 16) if ferme.is_empty() else Pastilles.pastille(ferme, Color("ff5d57"), "warning", "", 22, "DiscussionFermee")
 	etat.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(etat)
 	# Discussion de la semaine : « Vu » une fois conclue, « 1/3 » ou « 2/3 » en cours (reprise au même tour).
@@ -76,7 +79,26 @@ static func bouton(app: Control, p: Dictionary) -> Control:
 	fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(fleche)
 	var id := str(p.get("id", ""))
-	return V.carte(ligne, func(): load("res://ui/conversation_panneau.gd").discuter(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU)
+	var carte := V.carte(ligne, func(): load("res://ui/conversation_panneau.gd").discuter(app, id), "DiscussionOuvrir", "Discuter", Pastilles.BLEU, ferme.is_empty())
+	if not ferme.is_empty():
+		# Fermée : le mot s'éteint, la flèche disparaît, la raison reste en pleine couleur.
+		carte.modulate = Color.WHITE
+		fleche.visible = false
+		for eteint: Control in [lisere, icone, mot]: eteint.modulate = Color(1, 1, 1, .45)
+	return carte
+
+## « Averti n / 2 », « Veut partir » ou « Départ accordé » quand le joueur a écrit pour son rôle promis et qu'aucun courrier
+## de lui n'attend ; vide sinon.
+static func ecrit(app: Control, id: String) -> String:
+	var tj: Variant = null
+	for s: Dictionary in app.model.get("squad", []):
+		if str(s.get("id")) == id: tj = s.get("tempsJeu")
+	if not tj is Dictionary: return ""
+	var mot := ""
+	if tj.has("depart"): mot = "Départ accordé" if str(tj.depart) == "accepte" else "Veut partir"
+	elif int(tj.get("avertissement", 0)) > 0: mot = "Averti %d / 2" % int(tj.avertissement)
+	if mot.is_empty() or not (load("res://ui/conversation_panneau.gd").courrier_du_joueur(app.model, id) as Dictionary).is_empty(): return ""
+	return mot
 
 ## Rouvre la fenêtre après un nouveau rendu du Vestiaire (réponse du moteur).
 static func reprendre(app: Control, canvas: Control) -> void:

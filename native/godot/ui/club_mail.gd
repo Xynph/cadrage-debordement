@@ -14,7 +14,7 @@ const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Mé
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
 const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Suivi", "Bureau"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
-const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "histoire":"Histoire du club", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
+const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "prets":"Prêts", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "histoire":"Histoire du club", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
 ## fiche sur l'onglet Contrat pour lui proposer une prolongation.
 const PROLONGATION := "Proposer une prolongation"
@@ -91,7 +91,7 @@ static func caption(ecran: String, affaire: String = "") -> String:
 static func route_of(ecran: String) -> String:
 	if ecran == "doublon": return "Doublon"
 	if ecran == "adieux" or ecran == "histoire": return "Club"
-	if ecran in ["infirmerie", "contrats"]: return "Effectif"
+	if ecran in ["infirmerie", "contrats", "prets"]: return "Effectif"
 	# Consignes de match (réponse « Régler les consignes » du plan adverse de la veille).
 	if ecran == "Plan de jeu": return ecran
 	# Tests de reprise du médecin : sous-page de l'avant-match.
@@ -140,6 +140,14 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			app.management_ui.profile_scroll = 0
 			app.roster_filter = roster.family
 			app.roster_sort = roster.sort
+			app.selected_player = ""
+			return "Effectif"
+		# Offre pour un joueur de la liste des prêts : Effectif › Prêts, sur ce joueur.
+		"prets":
+			app.management_ui.roster = U.defaults()
+			app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
+			app.management_ui.roster.pret_joueur = joueur
+			app.management_ui.profile_scroll = 0
 			app.selected_player = ""
 			return "Effectif"
 		"tests":

@@ -2,7 +2,7 @@
 // Carrière sans limite de courriers par jour : aucun courrier à décision ne se perd (décision du 23/12/2026).
 // Sans limite par jour, les courriers du lundi remplissaient le plafond de la semaine (cadence.semaine) avant la veille du match :
 // le plan adverse n'arrivait que 3 fois sur 9, une convocation de discipline jamais. Dans ces carrières, un courrier à décision
-// (réponses à donner, ou nature « action ») n'est donc plus soumis à ce plafond (club-mail.cjs receive, aDecision).
+// (réponses à donner, nature « action », ou offre à régler sur son écran) n'est donc plus soumis à ce plafond (club-mail.cjs receive, aDecision).
 // Une seule carrière Monde par graine, jouée jour par jour ; chaque jour, deux boîtes à part reçoivent le courrier du même monde,
 // l'une avec la limite, l'autre sans. Recevoir un courrier ne change rien au monde : seule la règle distingue les deux boîtes.
 const assert = require('node:assert/strict');
@@ -13,7 +13,7 @@ const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 
 // Graine 4242 : jusqu'au lendemain de la convocation de discipline (sixième carton jaune, 08/11). Les autres : trois matchs.
 const GRAINES = [[4242, '2026-11-09'], [7, '2026-10-11'], [99, '2026-10-11']];
-const aDecision = type => (TYPES[type].reponses || []).length > 0 || TYPES[type].nature === 'action';
+const aDecision = type => (TYPES[type].reponses || []).length > 0 || TYPES[type].nature === 'action' || TYPES[type].aRegler === true;
 // Types à délai de repos (cadence.intervalle, ou repos des joueurs ménagés) : sans limite, la lettre part plus tôt, sous une autre clé.
 const aRepos = type => TYPES[type].intervalle > 0 || type === 'gene' || type === 'surcharge';
 // Postés par la réception mais hors de la tournée du jour.
