@@ -736,6 +736,10 @@ const MAX_CARTES_DEPART = 60;
       const dernier = st.memo.veilleDerby || {}, mots = k => (t.variantes?.[k] || []);
       const choisir = k => { const l = mots(k); if (!l.length) return -1; let n = hash(F.d + '|' + F.next.id + '|' + k) % l.length; if (l.length > 1 && n === dernier[k]) n = (n + 1) % l.length; return n; };
       const g = choisir('gabi'), su = choisir('supporters');
+      // Un enfant du pays dans la feuille du moment (enfants-pays.cjs) : Gabi parle de lui.
+      let gabi = mots('gabi')[g] || '';
+      const local = nativeSystems.domain('enfantsPays')?.surLaFeuille(F.s) || [], pays = mots('pays');
+      if (local.length && pays.length) gabi = pays[hash(F.next.id + '|pays') % pays.length].replaceAll('{joueur}', local[hash(F.next.id + '|joueur') % local.length].name);
       let rappel = '', duel = {};
       try {
         const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 5);
@@ -750,7 +754,7 @@ const MAX_CARTES_DEPART = 60;
             + 'Bilan : ' + [plur(b.won, 'victoire', 'victoires'), plur(b.drawn, 'nul', 'nuls'), plur(b.lost, 'défaite', 'défaites')].join(', ') + '.';
         }
       } catch (e) { rappel = ''; }
-      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi: mots('gabi')[g] || '', supporters: mots('supporters')[su] || '', rappel } }];
+      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi, supporters: mots('supporters')[su] || '', rappel } }];
     },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];

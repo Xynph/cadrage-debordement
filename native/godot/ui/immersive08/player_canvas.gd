@@ -679,7 +679,6 @@ static func _disponibilite(card: Panel, app: Control, player: Dictionary, source
 		# Encore trop long (petite fenêtre) : le retour passe à la ligne, à droite du lien de charge.
 		if valeur.get_theme_font("font").get_string_size(etat,HORIZONTAL_ALIGNMENT_LEFT,-1,valeur.get_theme_font_size("font_size")).x > valeur.size.x:
 			valeur.text = etat.replace(" · ","\n")
-			valeur.tooltip_text = etat
 			valeur.size.y *= 2.0
 	if source == "squad":
 		_lien(card,Rect2(18,246,420,38),"Régler la charge individuelle →",func():Tactics._individual(app,player),"PlayerLoad",20)

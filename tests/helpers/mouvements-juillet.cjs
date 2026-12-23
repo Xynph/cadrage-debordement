@@ -126,6 +126,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
   { marque: 'blessuresReelles', date: '2026-12-22' }, // blessures de match à la durée du rugby pro réel // piste C2 : les clubs gérés repèrent les bons libres pendant la fenêtre
   { marque: 'nomsBlessures', date: '2026-12-22' }, // noms de blessure variés sur toute l'échelle des durées
+  { marque: 'enfantsPays', date: '2026-12-22' }, // enfants du pays : seulement les carrières créées après (S.enfantsPays)
   { marque: 'berceaux', date: '2026-12-22' }, // berceaux des jeunes : seulement les carrières créées après (S.berceauxVersion)
   { marque: 'attributionMatch', date: '2026-12-22' }, // tireur et fautif nommés dans le journal du match
 ];

@@ -764,6 +764,13 @@
           "On connaît la maison d’en face. Ils ne nous feront pas de cadeau.",
           "Ce genre de match, on s’en souvient longtemps."
         ],
+        "pays": [
+          "{joueur} est d’ici. Celui-là, il l’attend depuis tout petit.",
+          "{joueur} connaît la moitié des tribunes. Demain, il jouera pour elles.",
+          "La famille de {joueur} sera au stade. Ça compte, un derby chez soi.",
+          "{joueur} allait voir ce derby gamin. Demain, c’est lui qu’on regardera.",
+          "J’ai croisé {joueur} ce matin. Un gars du pays, ça ne dort pas la veille d’un derby."
+        ],
         "supporters": [
           "Les tribunes sont déjà pleines dans les têtes.",
           "Au kop, on prépare les banderoles depuis lundi.",
