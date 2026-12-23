@@ -792,7 +792,7 @@ func reception() -> void:
 	# celui que la Réception construit elle-même, et il couvre au moins chaque message du moteur.
 	var expected_total: int = preload("res://ui/immersive08/reception_canvas.gd")._messages(app).size()
 	check(expected_total >= app.model.messages.size(), "La boîte contient au moins chaque message du moteur")
-	check(await represented_tabs() == expected_total, "Chaque message reçu du moteur est consultable (« À décider » et « À savoir », lignes « ×N » comprises)")
+	check(await represented_tabs() == expected_total, "Chaque message reçu du moteur est consultable (« Tous », lignes « ×N » comprises)")
 	list = await expand_threads()
 	# Direction A (18/11) : plus de bandeau photo ; l'en-tête du mail porte l'icône du service expéditeur.
 	check(app.find_child("InboxDetail", true, false) != null and app.find_child("Art_mail_staff", true, false) == null, "Mail ouvert en grand, sans bandeau photo")
@@ -829,17 +829,26 @@ func reception() -> void:
 	original = await select_actionable()
 	check(lettre_texte() == original,"La sélection affiche le texte complet reçu")
 	app.find_child("InboxToggleFavorite", true, false).pressed.emit()
-	await choose_subject("Favoris")
+	await settle()
+	# Plus de dossier Favoris (Léo, 22/12/2026) : l'étoile reste sur la ligne et la recherche « favori » le retrouve seul.
+	app.find_child("InboxRechercheBouton", true, false).pressed.emit()
+	await settle()
+	var champ: LineEdit = app.find_child("InboxRecherche", true, false)
+	check(champ != null, "Champ de recherche ouvert")
+	champ.text = "favori"
+	champ.text_changed.emit("favori")
+	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
-	check(message_rows(list).size() == 1, "Favoris limité au message épinglé")
-	# Le dossier Favoris n'a pas de sélection : on rouvre le message avant d'agir dessus.
+	check(message_rows(list).size() == 1, "Recherche « favori » limitée au message épinglé")
 	if app.find_child("InboxToggleArchive", true, false) == null and not message_rows(list).is_empty():
 		message_rows(list)[0].pressed.emit()
 		await settle()
 	var archive_button: Button = app.find_child("InboxToggleArchive", true, false)
 	check(archive_button != null, "L’archivage du message sélectionné est proposé dans les favoris")
 	if archive_button != null: archive_button.pressed.emit()
-	await choose_subject("Archives")
+	app.find_child("InboxRechercheBouton", true, false).pressed.emit()
+	await settle()
+	await choose_archives()
 	list = app.find_child("InboxMessageRows", true, false)
 	check(message_rows(list).size() == 1 and message_rows(list)[0].get_meta("message_text") == original, "Le dossier Archives retrouve le message traité")
 	if app.find_child("InboxToggleArchive", true, false) == null and not message_rows(list).is_empty():
@@ -865,31 +874,22 @@ func reception() -> void:
 	await settle()
 	check(app.route == "Effectif", "L'alerte contrat ouvre l'effectif réel")
 
-## Favoris, archives : leur pastille au-dessus de la liste.
-func choose_subject(prefix: String) -> void:
-	var chip := app.find_child({"Favoris":"InboxFolder2", "Archives":"InboxFolder3"}.get(prefix, ""), true, false) as Button
-	check(chip != null and chip.text.begins_with(prefix), "Filtre disponible : " + prefix)
+## Archives : le classeur à droite de la recherche.
+func choose_archives() -> void:
+	var chip := app.find_child("InboxFolder3", true, false) as Button
+	check(chip != null and chip.accessibility_name.begins_with("Archives"), "Archives disponibles")
 	if chip == null: return
 	chip.pressed.emit()
 	await settle()
 
-## Onglet « À savoir » (les informations ne sont plus dans la vue « À décider », 19/12/2026).
+## Vue « Tous » : décisions et informations ensemble (22/12/2026).
 func show_info_tab() -> void:
-	var chip := app.find_child("InboxActivity_info", true, false) as Button
-	if chip != null:
-		chip.pressed.emit()
-		await settle()
+	app.find_child("InboxFolder0", true, false).pressed.emit()
+	await settle()
 
-## Courriers représentés par les deux onglets « À décider » puis « À savoir » (retour sur « À décider »).
 func represented_tabs() -> int:
-	app.find_child("InboxFolder0", true, false).pressed.emit()
-	await settle()
-	var total := represented(await expand_threads())
 	await show_info_tab()
-	total += represented(await expand_threads())
-	app.find_child("InboxFolder0", true, false).pressed.emit()
-	await settle()
-	return total
+	return represented(await expand_threads())
 
 ## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
 func represented(list: Node) -> int:
@@ -1365,8 +1365,8 @@ func navigation_flow() -> void:
 	app._navigate("Réception")
 	await settle()
 	var training_task: Button
-	# La recommandation est dans le panneau du courrier ouvert : on ouvre les lignes de « À décider » puis de « À savoir ».
-	for onglet in ["InboxFolder0", "InboxActivity_info"]:
+	# La recommandation est dans le panneau du courrier ouvert : on ouvre les lignes de « Tous ».
+	for onglet in ["InboxFolder0"]:
 		if training_task != null: break
 		var chip := app.find_child(onglet, true, false) as Button
 		if chip == null: continue

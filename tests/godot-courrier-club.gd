@@ -116,9 +116,9 @@ func reply_and_open() -> void:
 	for effect: Node in reply.find_children("InboxReplyEffect*", "Label", true, false): check((effect as Label).get_theme_font_size("font_size") >= maxi(12, roundi(20 * C.density)), "Effet de tuile lisible : " + (effect as Label).text)
 	var tile_icon := reply.find_child("InboxReplyIcon", true, false) as Control
 	check(tile_icon != null and tile_icon.size.y >= 70.0 * C.density, "Icône de tuile grande")
-	var todo_before := int(button("InboxFolder0").text.get_slice(" ", 2)) if button("InboxFolder0") != null else -1
+	var todo_before := int(button("InboxActivity_todo").text.get_slice(" ", 2)) if button("InboxActivity_todo") != null else -1
 	var awaited: bool = Reception.Reading.status(Reception._messages(app).filter(func(m: Dictionary) -> bool: return str(m.id) == str(mail.id))[0], app.model).key == "todo"
-	if awaited: check(row.find_child("InboxRowRequired", true, false) != null and row.find_child("InboxRowUrgence", true, false) != null, "Avant la réponse : liseré rouge et icône d'urgence dans la liste")
+	if awaited: check(row.find_child("InboxRowUrgence", true, false) != null and row.find_child("InboxRowRequired", true, false) == null, "Avant la réponse : icône d'urgence dans la liste (le liseré est réservé au courrier sélectionné, Léo 22/12/2026)")
 	if awaited: check(row.find_children("InboxRowReply_*", "Button", true, false).is_empty(), "La ligne ne porte plus de bouton de réponse (demande de Léo, 19/12/2026) : la réponse est dans le panneau")
 	reply.pressed.emit()
 	await process_frame
@@ -135,7 +135,7 @@ func reply_and_open() -> void:
 	var todo_after: Array = Reception._messages(app).filter(func(m: Dictionary) -> bool: return Reception.Reading.status(m, app.model).key == "todo").map(func(m: Dictionary) -> String: return str(m.id))
 	check(not todo_after.has(str(mail.id)), "Répondu : le courrier sort des « À faire »")
 	var attente_apres: int = Reception._messages(app).filter(func(m: Dictionary) -> bool: return Reception.Reading.status(m, app.model).key == "waiting").size()
-	if awaited and button("InboxFolder0") != null: check(button("InboxFolder0").text == "À décider %d" % (todo_after.size() + attente_apres), "Compteur « À décider » mis à jour après la réponse (avant %d, après %s)" % [todo_before, button("InboxFolder0").text])
+	if awaited: check(button("InboxActivity_todo") != null and button("InboxActivity_todo").text == "À traiter %d" % (todo_after.size() + attente_apres), "Compteur « À traiter » mis à jour après la réponse (avant %d)" % todo_before)
 	var done: Node = app.root_content.find_child("InboxReplyDone", true, false)
 	check(done != null and done.find_child("InboxReplyDoneWho", true, false) != null and (done.find_child("InboxReplyDoneWho", true, false) as Label).text == "TA RÉPONSE", "Bande de la réponse donnée : « TA RÉPONSE »")
 	var open := button("InboxClubMailOpen")
@@ -185,7 +185,7 @@ func delegate_to_gabi() -> void:
 		if str(option.id) == expected: libelle = str(option.libelle)
 	check(label != null and label.text == libelle, "Réponse de Gabi écrite : " + libelle)
 	var ouvert_gabi: String = str(Reception._state(app).selected)
-	await filtre("InboxActivity_info")
+	await filtre("InboxFolder0")
 	var row: Node = app.root_content.find_child("InboxClubMail_" + str(mail.id).replace("-", "_"), true, false)
 	check(row != null and not str(row.get_meta("message_text", "")).contains("Gabi a répondu : " + libelle), "La lettre ne répète pas la réponse de Gabi déjà dite par la bande du bas")
 	await retour_decisions(ouvert_gabi)
@@ -257,7 +257,7 @@ func reply_from_list() -> void:
 	await answered_row(mail)
 
 ## Ligne d'un courrier répondu : sans liseré rouge ni icône d'urgence ; « TA RÉPONSE » / « GABI A RÉPONDU » se lit dans le panneau.
-## Retour à « À décider », le courrier qui était ouvert le reste.
+## Retour à « Tous », le courrier qui était ouvert le reste.
 func retour_decisions(ouvert: String) -> void:
 	await filtre("InboxFolder0")
 	if not ouvert.is_empty():
@@ -266,9 +266,9 @@ func retour_decisions(ouvert: String) -> void:
 		await settle(6)
 
 func answered_row(mail: Dictionary) -> void:
-	# Un courrier répondu retombe en « à savoir » : sa ligne se lit sous cet onglet.
+	# Un courrier répondu reste dans « Tous ».
 	var ouvert: String = str(Reception._state(app).selected)
-	await filtre("InboxActivity_info")
+	await filtre("InboxFolder0")
 	var line: Node = app.root_content.find_child("InboxClubMail_" + str(mail.id).replace("-", "_"), true, false)
 	check(line != null, "Courrier répondu toujours dans la liste")
 	if line == null:
@@ -407,29 +407,24 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 	for gone in ["InboxContext", "InboxCategoryChart", "InboxFolders", "InboxActivityFilters", "ContextualInvitations", "InboxCategory0", "InboxActivity_all", "InboxSubject"]:
 		check(node(gone) == null, "Plus de bloc séparé « " + gone + " » · " + tag)
 	check(app.root_content.find_children("InboxRelated_*", "", true, false).is_empty(), "Plus de cartes de courriers en bas à droite · " + tag)
-	# Filtres et services en pastilles au-dessus des deux colonnes : deux rangées au plus, entières, sans recouvrement.
-	var active: Array = Reception._messages(app).filter(func(item: Dictionary) -> bool: return not app.management_ui.reception.marks.get(item.id, {}).get("archived", false))
-	var wanted: Array = ["InboxFolder0", "InboxFolder1", "InboxFolder2", "InboxFolder3"]
-	for item: Dictionary in active:
-		var service := "InboxService_" + str(Reception._service(item))
-		if not wanted.has(service): wanted.append(service)
-	var counts: Dictionary = Reception.Reading.counts(active, app.model)
-	for key in ["waiting", "info"]:
-		if int(counts[key]) > 0: wanted.append("InboxActivity_" + key)
-		else: check(node("InboxActivity_" + key) == null, "État vide sans filtre · " + key + " · " + tag)
+	# Trois vues seulement, la recherche et les archives (Léo, 22/12/2026 : « beaucoup moins de catégories »), sur une rangée en
+	# tête de la liste. Plus d'onglet par service, « À savoir », « En attente » ni « Favoris ».
+	for gone in ["InboxFolder2", "InboxActivity_info", "InboxActivity_waiting", "BandeauFiltres", "InboxDebutBandeau"]:
+		check(node(gone) == null, "Plus de « " + gone + " » · " + tag)
+	check(app.root_content.find_children("InboxService_*", "", true, false).is_empty(), "Plus d'onglet par service · " + tag)
 	var chips: Array[Button] = []
 	var lines := {}
-	for name: String in wanted:
+	for name: String in ["InboxFolder0", "InboxFolder1", "InboxActivity_todo", "InboxRechercheBouton", "InboxFolder3"]:
 		var chip := node(name) as Button
-		check(chip != null and screen.encloses(chip.get_global_rect()) and chip.get_global_rect().end.y <= l.position.y + 1.0, "Filtre au-dessus des colonnes · " + name + " · " + tag)
+		check(chip != null and l.grow(1).encloses(chip.get_global_rect()), "Vue en tête de la liste · " + name + " · " + tag)
 		if chip == null: continue
 		chips.append(chip)
 		lines[roundi(chip.get_global_rect().position.y)] = true
-		check(chip.size.x + .5 >= chip.get_theme_font("font").get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, chip.get_theme_font_size("font_size")).x, "Filtre entier · " + chip.text + " · " + tag)
-	check(lines.size() <= 2, "Filtres sur deux rangées au plus · " + tag + " (" + str(lines.size()) + ")")
+		check(chip.size.x + .5 >= chip.get_theme_font("font").get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, chip.get_theme_font_size("font_size")).x, "Vue entière · " + chip.text + " · " + tag)
+	check(lines.size() == 1, "Vues sur une seule rangée · " + tag + " (" + str(lines.size()) + ")")
 	for i in chips.size():
 		for j in range(i + 1, chips.size()):
-			check(not chips[i].get_global_rect().grow(-1).intersects(chips[j].get_global_rect().grow(-1)), "Filtres sans recouvrement · %s / %s · %s · %s %s" % [chips[i].name, chips[j].name, tag, chips[i].get_global_rect(), chips[j].get_global_rect()])
+			check(not chips[i].get_global_rect().grow(-1).intersects(chips[j].get_global_rect().grow(-1)), "Vues sans recouvrement · %s / %s · %s" % [chips[i].name, chips[j].name, tag])
 	check(node("InboxSort") == null and list.find_child("InboxMarkAllRead", true, false) == null, "Pas de tri ni de « Tout marquer comme lu » dans la liste (le lien est en haut à droite de l'écran) · " + tag)
 	check(node("InboxMarkAllRead") != null, "Lien « Tout marquer comme lu → » présent en haut à droite · " + tag)
 	# Lignes allégées (19/12/2026) : ni bouton ni étiquette dans la ligne ; l'icône d'urgence est dedans.
@@ -505,7 +500,9 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 		if row.find_child("InboxRowFace", true, false) != null or row.find_child("InboxRowDoctor", true, false) != null:
 			portraits += 1
 			check(not Reception._sender_player(app, message[0]).is_empty() or row.find_child("InboxRowDoctor", true, false) != null, "Visage réservé à une personne identifiée · " + str(row.name) + " · " + tag)
-		check(row.find_child("InboxCategoryPill", true, false) == null, "Aucune pastille de famille dans la ligne · " + str(row.name) + " · " + tag)
+		# La catégorie n'a plus d'onglet : chaque ligne la porte en étiquette, entière.
+		var mot := row.find_child("InboxRowTagLabel", true, false) as Label
+		check(mot != null and mot.text == Reception._service(message[0]) and mot.size.x + 1.0 >= mot.get_theme_font("font").get_string_size(mot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, mot.get_theme_font_size("font_size")).x, "Étiquette du service sur la ligne · " + str(row.name) + " · " + tag)
 	# Ordre de la liste = ordre d'affichage (le raccourci Espace ouvre le premier non lu de cette liste).
 	await expand_threads()
 	var ids: Array = rows().map(func(row: Button) -> String: return str(row.get_meta("message_id")))
@@ -534,15 +531,15 @@ func reception_layout(mail: Dictionary, size: Vector2i) -> void:
 
 ## Ordre d'affichage de la boîte (dossier « Tous ») : priorités épinglées, puis jours (plus récents d'abord), fils
 ## regroupés. C'est aussi l'ordre de `next_unread` (raccourci Espace, #765).
-## Ordre de la liste « À décider » (vue par défaut) : les informations vivent sous l'onglet « À savoir » (19/12/2026).
+## Ordre de la liste « Tous » (vue par défaut) : décisions et informations (22/12/2026).
 func display_order() -> Array:
-	return Reception.display_order(app).filter(func(m: Dictionary) -> bool: return Reception.Reading.status(m, app.model).key != "info").map(func(m: Dictionary) -> String: return str(m.id))
+	return display_order_tout()
 
 ## Ordre complet (décisions et informations) d'après le moteur.
 func display_order_tout() -> Array:
 	return Reception.display_order(app).map(func(m: Dictionary) -> String: return str(m.id))
 
-## Appuie sur un onglet de la rangée de filtres (« À décider » = InboxFolder0, « À savoir » = InboxActivity_info).
+## Appuie sur un onglet de la rangée de filtres (« Tous » = InboxFolder0, « À traiter » = InboxActivity_todo).
 func filtre(nom: String) -> void:
 	var chip := button(nom)
 	check(chip != null, "Onglet présent : " + nom)
@@ -648,24 +645,27 @@ func direction_a(mail: Dictionary) -> void:
 	app._reset_reception("mail-990001")
 	app._navigate("Réception", false)
 	await settle(8)
-	# Groupement par jour : en-têtes « AUJOURD'HUI » puis « HIER », chaque mail sous son jour.
+	# Groupement par jour : en-têtes datés (« Mer 13 mars »), « Aujourd'hui » puis « Hier » à droite, chaque mail sous son jour.
 	var list := node("InboxMessageRows")
 	var headings: Array = [] if list == null else list.get_children().filter(func(n: Node) -> bool: return str(n.name).begins_with("InboxDay_"))
-	var titles: Array = headings.map(func(n: Node) -> String: return (n.find_child("InboxDayLabel", true, false) as Label).text)
-	check(titles.has("AUJOURD'HUI") and titles.has("HIER"), "Mails groupés par jour : " + str(titles))
-	if list != null and titles.has("AUJOURD'HUI") and titles.has("HIER"):
+	var titles: Array = headings.map(func(n: Node) -> String: return (n.find_child("InboxDayRelatif", true, false) as Label).text if n.find_child("InboxDayRelatif", true, false) != null else "")
+	var dates: Array = headings.map(func(n: Node) -> String: return (n.find_child("InboxDayLabel", true, false) as Label).text)
+	var date_seule := RegEx.create_from_string("^(Lun|Mar|Mer|Jeu|Ven|Sam|Dim) [0-9]{1,2} [a-zéû]+( [0-9]{4})?$|^Plus tôt$")
+	check(not dates.is_empty() and dates.all(func(d: String) -> bool: return date_seule.search(d) != null), "En-têtes de jour datés : " + str(dates))
+	check(titles.has("Aujourd'hui") and titles.has("Hier"), "Mails groupés par jour : " + str(titles))
+	if list != null and titles.has("Aujourd'hui") and titles.has("Hier"):
 		var position := func(id: String) -> int:
 			for child in list.get_children():
 				if child.has_meta("message_id") and str(child.get_meta("message_id")) == id: return child.get_index()
 			return -1
-		var today_at: int = headings[titles.find("AUJOURD'HUI")].get_index()
-		var yesterday_at: int = headings[titles.find("HIER")].get_index()
+		var today_at: int = headings[titles.find("Aujourd'hui")].get_index()
+		var yesterday_at: int = headings[titles.find("Hier")].get_index()
 		check(today_at < position.call("mail-990001") and position.call("mail-990001") < yesterday_at, "Mail du jour sous « AUJOURD'HUI »")
 		check(yesterday_at < position.call("mail-990002"), "Mail de la veille sous « HIER »")
 	var press_row := node("InboxClubMail_mail_990001")
 	check(press_row != null and press_row.find_child("InboxRowUrgence", true, false) != null, "Icône d'urgence sur un mail qui attend une réponse")
-	# Informations : sous l'onglet « À savoir » (19/12/2026).
-	await filtre("InboxActivity_info")
+	# Informations : dans « Tous », avec le reste (22/12/2026).
+	await filtre("InboxFolder0")
 	# Courriers identiques consécutifs : une ligne « ×2 », ouverte sur le plus récent ; l'autre n'a pas de ligne.
 	var twin := node("InboxClubMail_mail_990004")
 	check(twin != null and twin.find_child("InboxRowCount", true, false) != null and int(twin.get_meta("message_count", 1)) == 2, "Deux courriers identiques réunis en une ligne ×2")
