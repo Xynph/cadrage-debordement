@@ -7,11 +7,19 @@ extends SceneTree
 ## moteur, « Notre bassin » sur la ligne du bassin du club. Vrais clics : viser un bassin (moteur, ligne « Recruteurs » et
 ## trésorerie de fin de saison à jour), viser son propre bassin, revenir à tout le pays (gratuit) ; Échap ferme.
 ## Carrière d'avant (`enfantsPays` nul) : ni ligne ni fenêtre.
-## CD_BASSINS_CAPTURES=<dossier> : B-<taille>-depart, B-<taille>-choisi, B-1080-notre-bassin, B-1080-generations.
+## Prix annoncé : la trésorerie « après » affichée au survol d'un choix est celle que le moteur prévoit après le clic
+## (un bassin, notre bassin, retour à tout le pays) ; saison déjà payée (`compte` faux) : aucun débit annoncé.
+## Club étranger (Leicester, club 35 : son pays porte le nom de bassin le plus long de tous les pays), à 1920 × 1080 et
+## 1280 × 720 : après le choix du nom le plus long (puis du plus long hors du bassin du club, puis d'un nom démesuré),
+## aucun texte de la ligne « Recruteurs » ne chevauche l'icône, le libellé ou la flèche ni ne sort de la ligne ; dans la
+## fenêtre, aucun texte ne chevauche son voisin ni ne sort de la fenêtre ; un nom trop long finit par « … ».
+## CD_BASSINS_CAPTURES=<dossier> : B-<taille>-depart, B-<taille>-choisi, B-1080-notre-bassin, B-1080-generations,
+## B-etranger-<taille>-choisi, B-etranger-<taille>-generations-choisi.
 const Flow = preload("helpers/contextual_flow.gd")
 const Bassin = preload("res://ui/immersive08/bassin_recrutement.gd")
 const Charte = preload("res://ui/charte.gd")
 const CIBLE := "FRA:landes"
+const CLUB_ETRANGER := 35
 const PANNEAU := "BassinFenetrePanneau"
 var app: Control
 var checks := 0
@@ -100,11 +108,162 @@ func texte(id: String) -> String:
 func sans_espace(t: String) -> String: return t.replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
 
 ## Choisit `id` ("" : tout le pays) par un vrai clic dans la fenêtre ouverte, puis attend le moteur et l'écran.
+## Avant le clic, l'aperçu au survol annonce la trésorerie de fin de saison : après le clic, le moteur prévoit la même.
 func choisir(cle: String, id: String) -> void:
 	degager()
+	var ligne := found("BassinChoix_" + Bassin.cle(id))
+	var annonce := ""
+	var prevue: Array = []
+	if ligne != null:
+		ligne.mouse_entered.emit(); await settle(2)
+		check(texte("BassinApercuNom") == Bassin.nom(pays(), id), cle + " : aperçu au survol du choix (%s)" % texte("BassinApercuNom"))
+		annonce = texte("BassinFin")
+		prevue = Bassin.fin(app, pays(), id)
 	await cliquer("BassinChoix_" + Bassin.cle(id))
 	await attendre(); await settle(24)
 	check(visee() == id, cle + " : bassin visé par le moteur après le clic (%s)" % str(pays().vise))
+	check(not annonce.is_empty() and annonce == Bassin.argent(float(finance().finPrevue)), cle + " : trésorerie annoncée au survol = prévision du moteur après le clic (%s, moteur %s)" % [annonce, Bassin.argent(float(finance().finPrevue))])
+	check(prevue.size() == 2 and is_equal_approx(float(prevue[1]), float(finance().finPrevue)), cle + " : montant annoncé = finPrevue du moteur (%s, moteur %s)" % [str(prevue), str(finance().finPrevue)])
+
+## Saison qui a déjà payé son bassin (`compte` faux, choix en cours : tout le pays) : le prochain prix tombera sur la saison
+## suivante, l'aperçu au survol d'un bassin n'annonce aucun débit sur cette fin de saison.
+func prix_non_compte(cle: String, id: String) -> void:
+	var d: Dictionary = pays()
+	check(d.get("compte") is bool and bool(d.get("compte")), cle + " : le moteur dit que le prix d'un choix pèse sur cette saison (%s)" % str(d.get("compte")))
+	var ligne := found("BassinChoix_" + Bassin.cle(id))
+	check(ligne != null, cle + " : ligne " + id)
+	if ligne == null: return
+	d.compte = false
+	ligne.mouse_entered.emit(); await settle(2)
+	check(texte("BassinApercuNom") == Bassin.nom(d, id) and texte("BassinFin") == Bassin.argent(float(finance().finPrevue)) and found("BassinFinAvant") == null, cle + " : saison déjà payée, aucun débit annoncé au survol (%s)" % texte("BassinFin"))
+	ligne.mouse_exited.emit(); await settle(2)
+	d.compte = true
+	ligne.mouse_entered.emit(); await settle(2)
+	check(found("BassinFinAvant") != null and texte("BassinFin") == Bassin.argent(float(finance().finPrevue) - float(Bassin.prix(d, id))), cle + " : saison à payer, débit annoncé au survol (%s)" % texte("BassinFin"))
+	ligne.mouse_exited.emit(); await settle(2)
+
+## Deux rectangles se recouvrent vraiment (plus qu'un liseré d'un pixel ou qu'un interligne).
+func recouvre(a: Rect2, b: Rect2) -> bool:
+	var i := a.intersection(b)
+	return i.size.x > 1.0 and i.size.y > minf(a.size.y, b.size.y) * .25
+
+func mots_de(c: Control) -> Array:
+	return c.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and not l.text.strip_edges().is_empty())
+
+## Texte ≥ 12 px réels, dans `cadre`, entier ou coupé par des points de suspension (jamais rogné sec).
+func lisible(cle: String, l: Label, cadre: Rect2) -> void:
+	var corps := l.get_theme_font_size("font_size")
+	check(float(corps) * l.get_global_transform().get_scale().y >= 12.0, cle + " : « %s » ≥ 12 px réels" % l.text)
+	var largeur := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+	check(largeur <= l.size.x + 1.5 or (l.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and not l.clip_text), cle + " : « %s » entier ou fini par « … » (%.0f > %.0f)" % [l.text, largeur, l.size.x])
+	check(cadre.grow(1).encloses(reel(l)), cle + " : « %s » dans son cadre %s (%s)" % [l.text, str(cadre), str(reel(l))])
+
+## Ligne « Recruteurs » : icône, libellé, choix, flèche, sans chevauchement, tout dans la ligne.
+func geometrie_tuile(cle: String, nom: String) -> void:
+	var b := found("BassinOuvrir") as Button
+	check(b != null and b.is_visible_in_tree(), cle + " : ligne « Recruteurs »")
+	if b == null: return
+	var cadre := reel(b)
+	var mots := mots_de(b)
+	var icones: Array = b.find_children("*", "TextureRect", true, false)
+	check(mots.size() == 2 and mots.any(func(l: Label): return l.text == "Recruteurs") and texte("BassinTuileChoix") == nom, cle + " : libellé « Recruteurs » et choix %s (%s)" % [nom, str(mots.map(func(l: Label): return l.text))])
+	check(icones.size() == 2 and icones.all(func(i: Control): return cadre.encloses(reel(i))), cle + " : loupe et flèche dans la ligne (%d)" % icones.size())
+	for l: Label in mots:
+		lisible(cle, l, cadre)
+		for i: Control in icones: check(not recouvre(reel(l), reel(i)), cle + " : « %s » ne recouvre pas une icône (%s, %s)" % [l.text, str(reel(l)), str(reel(i))])
+		for v: Label in mots: check(v == l or not recouvre(reel(l), reel(v)), cle + " : « %s » ne recouvre pas « %s »" % [l.text, v.text])
+
+## Fenêtre ouverte : chaque texte dans la fenêtre, aucun ne recouvre un voisin ; `coupes` : textes attendus finis par « … ».
+func geometrie_fenetre(cle: String, coupes: int = -1) -> void:
+	var r := found(PANNEAU)
+	check(r != null and r.is_visible_in_tree(), cle + " : fenêtre ouverte")
+	if r == null: return
+	var cadre := reel(r)
+	check(ecran().encloses(cadre), cle + " : fenêtre entière dans l'écran " + str(cadre))
+	var mots := mots_de(r)
+	var finis := 0
+	for l: Label in mots:
+		lisible(cle, l, cadre)
+		if l.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS: finis += 1
+		var dessus: Array = mots.filter(func(v: Label): return v != l and recouvre(reel(l), reel(v))).map(func(v: Label): return v.text)
+		check(dessus.is_empty(), cle + " : « %s » ne recouvre aucun voisin %s" % [l.text, str(dessus)])
+	for b: Button in r.find_children("BassinChoix_*", "Button", true, false):
+		check(cadre.encloses(reel(b)), cle + " : ligne %s dans la fenêtre" % b.name)
+		for l: Label in mots_de(b): check(reel(b).grow(1).encloses(reel(l)), cle + " : « %s » dans sa ligne" % l.text)
+	if coupes >= 0: check(finis >= coupes, cle + " : %d texte(s) fini(s) par « … » (au moins %d)" % [finis, coupes])
+
+## Club étranger au nom de bassin le plus long de tous les pays : la ligne « Recruteurs » et la fenêtre tiennent.
+func etranger() -> void:
+	etat().erase("bassin_fenetre")
+	app._command("new_career", {"mode": "world-champ", "club": CLUB_ETRANGER})
+	await attendre()
+	if not await Flow.settle_club_meetings(app, self, check): return
+	app.coach.close()
+	app._navigate("Centre"); await settle(12)
+	var contexte: Dictionary = app.model.clubLife.academyPathways.get("context", {}).duplicate()
+	contexte.confirmed = true
+	app._command("academy_activate", contexte)
+	await attendre()
+	check(pays() is Dictionary and pays().vise == null, "étranger : carrière neuve, tout le pays")
+	if not pays() is Dictionary: return
+	var d: Dictionary = pays()
+	var code := str(d.bassin).get_slice(":", 0)
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/berceaux.json")))
+	var record := 0
+	var pays_record := ""
+	if table is Dictionary:
+		for k: String in table.pays:
+			for b: Dictionary in table.pays[k].bassins:
+				if str(b.nom).length() > record: record = str(b.nom).length(); pays_record = k
+	var long := ""
+	var long_autre := ""
+	for b: Dictionary in d.bassins:
+		if not str(b.id).begins_with(code + ":"): continue
+		if long.is_empty() or str(b.nom).length() > str(bassin(long).nom).length(): long = str(b.id)
+		if str(b.id) != str(d.bassin) and (long_autre.is_empty() or str(b.nom).length() > str(bassin(long_autre).nom).length()): long_autre = str(b.id)
+	check(pays_record == code and str(bassin(long).nom).length() == record, "étranger : le pays du club %d (%s) porte le nom de bassin le plus long (%d, record %d en %s)" % [CLUB_ETRANGER, code, str(bassin(long).get("nom", "")).length(), record, pays_record])
+	print("BASSINS étranger : ", code, " long=", bassin(long).nom, " autre=", bassin(long_autre).nom)
+	var cibles: Array = [long] if long == long_autre else [long, long_autre]
+	for combo: Array in [[Vector2i(1920, 1080), "1080"], [Vector2i(1280, 720), "720"]]:
+		var cle := "étranger " + str(combo[1])
+		await taille(combo[0])
+		if pays().vise != null:
+			app._command("bassin_recrutement", {"bassin": null})
+			await attendre()
+		etat().erase("bassin_fenetre")
+		degager()
+		await onglet("Générations")
+		await geometrie_tuile(cle + " départ", "Tout le pays")
+		for id: String in cibles:
+			var nom := str(bassin(id).nom)
+			degager()
+			await cliquer("BassinOuvrir")
+			await settle(20)
+			await geometrie_fenetre(cle + " avant " + id)
+			await choisir(cle + " " + id, id)
+			await geometrie_fenetre(cle + " choisi " + id)
+			if id == long: await capture("B-etranger-%s-choisi" % combo[1])
+			await echap()
+			check(found(PANNEAU) == null, cle + " : fenêtre fermée")
+			await geometrie_tuile(cle + " choisi " + id, nom)
+			if id == long: await capture("B-etranger-%s-generations-choisi" % combo[1])
+		# Nom démesuré (trois fois le plus long) : la fenêtre plafonne à la largeur de l'écran, le nom finit par « … »
+		# dans l'en-tête, la légende de la barre et sa ligne ; la ligne « Recruteurs » le coupe aussi.
+		var vise := bassin(visee())
+		var vrai := str(vise.nom)
+		vise.nom = vrai + " " + vrai + " " + vrai
+		await onglet("Générations")
+		await geometrie_tuile(cle + " nom démesuré", str(vise.nom))
+		var choix := found("BassinTuileChoix") as Label
+		check(choix != null and choix.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, cle + " : nom démesuré fini par « … » sur la ligne « Recruteurs »")
+		degager()
+		await cliquer("BassinOuvrir")
+		await settle(20)
+		await geometrie_fenetre(cle + " nom démesuré", 3)
+		await echap()
+		vise.nom = vrai
+		await onglet("Générations")
+		await geometrie_tuile(cle + " nom rendu", vrai)
 
 ## La ligne « Recruteurs » de l'onglet Générations.
 func ligne_recruteurs(cle: String, nom: String) -> void:
@@ -251,6 +410,7 @@ func run() -> void:
 		await settle(20)
 		await controles(cle + " départ", "")
 		await capture("B-%s-depart" % cle)
+		await prix_non_compte(cle, "FRA:bearn")
 		# Survol d'un autre bassin : l'aperçu se repeint (aucune bulle), puis revient au choix en cours.
 		var autre := found("BassinChoix_bearn") as Button
 		check(autre != null, cle + " : bassin Béarn")
@@ -291,6 +451,7 @@ func run() -> void:
 		for nom: String in ["Générations", "Filières"]:
 			await onglet(nom)
 			check(found("CentreOnglet_" + nom) != null and app.find_children("Bassin*", "", true, false).is_empty(), "%s %s : aucune trace sans enfantsPays" % [combo[1], nom])
+	await etranger()
 	finish()
 
 func finish() -> void:

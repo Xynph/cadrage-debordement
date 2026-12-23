@@ -82,15 +82,17 @@ static func enfants(d: Dictionary, id: String) -> int:
 		if str(e[0]) == "Notre bassin": return int(e[1])
 	return 0
 
-## Trésorerie de fin de saison prévue [sans recruteurs, avec le choix `id`] ; vide si la prévision manque. La saison d'un bassin déjà
-## payé à l'ouverture n'est pas recomptée (même règle que le moteur : `finance.recruteursJeunes` absent).
+## Trésorerie de fin de saison prévue [sans recruteurs, avec le choix `id`] ; vide si la prévision manque. `finPrevue` porte
+## déjà la somme engagée du choix en cours (`finance.recruteursJeunes`, absente si rien n'est engagé). Le prix du choix `id`
+## n'est retiré que si le moteur le dit (`compte`) : saison qui a déjà payé son bassin, le prochain prix tombe sur la
+## saison suivante et rien n'est annoncé ici. Le montant « après » est donc le `finPrevue` que le moteur rendra après le clic.
 static func fin(app: Control, d: Dictionary, id: String) -> Array:
 	var s: Variant = app.model.get("clubLife", {}).get("clubStrategy", {})
 	var f: Variant = s.get("finance", {}) if s is Dictionary else {}
 	if not f is Dictionary or not (f.get("finPrevue") is float or f.get("finPrevue") is int): return []
 	var engage := float(f.get("recruteursJeunes", 0.0)) if (f.get("recruteursJeunes") is float or f.get("recruteursJeunes") is int) else 0.0
 	var libre := float(f.finPrevue) + engage
-	var compte := engage > 0.0 or vise(d).is_empty()
+	var compte: bool = d.get("compte") if d.get("compte") is bool else (engage > 0.0 or vise(d).is_empty())
 	return [libre, libre - (float(prix(d, id)) if compte else 0.0)]
 
 static func argent(v: float) -> String:
@@ -123,15 +125,22 @@ static func regler(toile: Control) -> void:
 	var e := toile.get_global_transform().get_scale().y if toile.is_inside_tree() else 1.0
 	_plancher = maxi(12, ceili(12.0 / maxf(e, .5) - .001))
 
-## Texte court sur une ligne, jamais coupé, sans infobulle.
-static func mot(parent: Node, x: float, base: float, t: String, taille: int, couleur: Color, graisse: int = 700, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, id: String = "") -> Label:
+## Largeur (unités) que prendra `t` dans `place` (0 : sans limite).
+static func tenu(t: String, taille: int, graisse: int, place: float) -> float:
+	return large(t, taille, graisse) if place <= 0.0 else minf(large(t, taille, graisse), maxf(place, 0.0))
+
+## Texte court sur une ligne, sans infobulle ; jamais coupé, sauf un nom de bassin plus long que sa `place` (unités), qui
+## finit par des points de suspension à corps égal (jamais rétréci, jamais sur son voisin).
+static func mot(parent: Node, x: float, base: float, t: String, taille: int, couleur: Color, graisse: int = 700, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, id: String = "", place: float = 0.0) -> Label:
 	var garde := C.plancher
 	C.plancher = maxi(garde, _plancher)
-	var l := D.text(parent, x, base, t, taille, couleur, graisse, large(t, taille, graisse), align)
+	var entier := large(t, taille, graisse)
+	var l_mot := tenu(t, taille, graisse, place)
+	var l := D.text(parent, x, base, t, taille, couleur, graisse, l_mot, align)
 	C.plancher = garde
 	l.tooltip_text = ""
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	if l_mot >= entier: l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	if not id.is_empty(): l.name = id
 	return l
 
@@ -169,7 +178,8 @@ static func mesures(d: Dictionary) -> Dictionary:
 	var rangs := ceili(((d.bassins as Array).size() + 1) / 2.0)
 	var ha := 10.0 + fh(T_ETIQUETTE) + fh(30) + 8.0 + 14.0 + 10.0 + fh(T_ETIQUETTE) + 10.0 + 6.0 + fh(22) + 8.0
 	var h_liste := fh(T_ETIQUETTE) + 4.0 + rangs * (h_ligne() + 4.0) + 10.0
-	return {"w": w, "wc": (w - 28.0 - 12.0) / 2.0, "lp": lp, "x_enfants": w - MARGE - l_prix - 48.0, "ha": ha, "h_liste": h_liste, "haut": H_TITRE + ha + 8.0 + h_liste + 14.0}
+	var x_enfants := w - MARGE - l_prix - 48.0
+	return {"w": w, "wc": (w - 28.0 - 12.0) / 2.0, "lp": lp, "x_enfants": x_enfants, "l_tete": x_enfants - l_enfants - 40.0 - MARGE, "ha": ha, "h_liste": h_liste, "haut": H_TITRE + ha + 8.0 + h_liste + 14.0}
 
 ## Ligne d'un bassin (ou « Tout le pays », id "") : nom, « Notre bassin » sur celui du club (vert du segment de la barre),
 ## prix par saison ; un clic choisit. Le choix en cours : ligne sélectionnée de la charte (fond SELECTION, repère crème,
@@ -192,12 +202,9 @@ static func ligne(st: Dictionary, parent: Control, zone: Rect2, id: String) -> B
 	var t := nom(d, id)
 	var notre := id == str(d.bassin)
 	var l_notre := 12.0 + large("Notre bassin", T_ETIQUETTE) if notre else 0.0
-	var libelle := mot(b, 14, base, t, T_NOM, Charte.IVOIRE, graisse)
 	var place := w - 14.0 - float(st.lp) - 20.0 - l_notre - 14.0
-	var l_nom := minf(large(t, T_NOM, graisse), place)
-	if l_nom < large(t, T_NOM, graisse):   # nom plus long que la colonne (autres pays) : coupé proprement
-		libelle.size.x = C.px(l_nom)
-		libelle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var l_nom := tenu(t, T_NOM, graisse, maxf(place, 1.0))   # nom plus long que la colonne (autres pays) : coupé proprement
+	mot(b, 14, base, t, T_NOM, Charte.IVOIRE, graisse, HORIZONTAL_ALIGNMENT_LEFT, "", maxf(place, 1.0))
 	if notre: mot(b, 14.0 + l_nom + 12.0, base, "Notre bassin", T_ETIQUETTE, C_CLUB, 700, HORIZONTAL_ALIGNMENT_LEFT, "BassinNotre")
 	mot(b, w - 14, base, prix_txt(d, id), T_PRIX, Charte.IVOIRE_2 if prix(d, id) == 0 else Charte.INTENSIF, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinPrix")
 	_survol(st, b, id)
@@ -255,7 +262,7 @@ static func _peindre(st: Dictionary, h: Control, id: String) -> void:
 	mot(h, droite, base, "PAR SAISON", T_ETIQUETTE, Charte.IVOIRE_3, 700, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += fh(T_ETIQUETTE)
 	base = y + fh(30) * .76
-	mot(h, x, base, nom(d, id), 30, Charte.IVOIRE, 800, HORIZONTAL_ALIGNMENT_LEFT, "BassinApercuNom")
+	mot(h, x, base, nom(d, id), 30, Charte.IVOIRE, 800, HORIZONTAL_ALIGNMENT_LEFT, "BassinApercuNom", maxf(float(st.l_tete), 1.0))
 	mot(h, xe, base, "%d %%" % enfants(d, id), 30, C_CLUB, 800, HORIZONTAL_ALIGNMENT_RIGHT, "BassinEnfants")
 	mot(h, droite, base, prix_txt(d, id), 26, Charte.IVOIRE_2 if prix(d, id) == 0 else Charte.INTENSIF, 800, HORIZONTAL_ALIGNMENT_RIGHT, "BassinApercuPrix")
 	y += fh(30) + 8.0
@@ -269,13 +276,17 @@ static func _peindre(st: Dictionary, h: Control, id: String) -> void:
 	y += 14.0 + 10.0
 	cx = x
 	base = y + fh(T_ETIQUETTE) * .76
+	# Légende : le nom du bassin visé (seul libellé de longueur libre) prend la place que lui laissent les autres.
+	var reste := w - 2.0 * MARGE + 22.0
+	for e: Array in seg: reste -= 20.0 + (large(str(e[0]), T_ETIQUETTE, 600) if e[2] != C_VISE else 0.0) + 4.0 + large("%d %%" % int(e[1]), T_ETIQUETTE, 800) + 22.0
 	for i in seg.size():
 		var e: Array = seg[i]
 		var pct := "%d %%" % int(e[1])
+		var l_nom := tenu(str(e[0]), T_ETIQUETTE, 600, maxf(reste, 1.0) if e[2] == C_VISE else 0.0)
 		D.rect(h, Rect2(cx, y + fh(T_ETIQUETTE) / 2.0 - 6.0, 12, 12), e[2], Charte.RAYON_PILULE)
-		mot(h, cx + 20.0, base, str(e[0]), T_ETIQUETTE, Charte.IVOIRE_2, 600)
-		mot(h, cx + 20.0 + large(str(e[0]), T_ETIQUETTE, 600) + 4.0, base, pct, T_ETIQUETTE, e[2], 800, HORIZONTAL_ALIGNMENT_LEFT, "BassinPart%d" % i)
-		cx += 20.0 + large(str(e[0]), T_ETIQUETTE, 600) + 4.0 + large(pct, T_ETIQUETTE, 800) + 22.0
+		mot(h, cx + 20.0, base, str(e[0]), T_ETIQUETTE, Charte.IVOIRE_2, 600, HORIZONTAL_ALIGNMENT_LEFT, "", l_nom)
+		mot(h, cx + 20.0 + l_nom + 4.0, base, pct, T_ETIQUETTE, e[2], 800, HORIZONTAL_ALIGNMENT_LEFT, "BassinPart%d" % i)
+		cx += 20.0 + l_nom + 4.0 + large(pct, T_ETIQUETTE, 800) + 22.0
 	y += fh(T_ETIQUETTE) + 10.0
 	D.line(h, Vector2(x, y), Vector2(droite, y), Charte.FILET)
 	y += 6.0
@@ -303,8 +314,9 @@ static func tuile(ctx: Dictionary, p: Control, zone: Rect2) -> void:
 	var base := h / 2.0 + corps(21) * .36
 	var choix := nom(d, vise(d))
 	var bord := w - 58.0
-	if 60.0 + large("Recruteurs", 21, 600) + 12.0 + large(choix, 21) <= bord: mot(b, 60, base, "Recruteurs", 21, Charte.IVOIRE_2, 600)
-	mot(b, bord, base, choix, 21, Charte.IVOIRE, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinTuileChoix")
+	# Le libellé reste ; un nom de bassin plus long que la place entre lui et la flèche (autres pays) finit par « … ».
+	mot(b, 60, base, "Recruteurs", 21, Charte.IVOIRE_2, 600)
+	mot(b, bord, base, choix, 21, Charte.IVOIRE, 700, HORIZONTAL_ALIGNMENT_RIGHT, "BassinTuileChoix", maxf(bord - 60.0 - large("Recruteurs", 21, 600) - 12.0, 1.0))
 	V.icone(b, Rect2(w - 44, h / 2.0 - 12, 24, 24), "arrow", Charte.IVOIRE_2)
 
 ## Petite fenêtre « Bassin visé » (cadre commun fenetre_visuelle.gd : Échap, ✕ et clic à côté la ferment), centrée sur le
