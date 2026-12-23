@@ -149,9 +149,11 @@ static func _messages(app: Control) -> Array[Dictionary]:
 			"id":notice.id, "subject":"Changement de date", "text":text, "category":"Compétitions",
 			"route":"Calendrier", "position":source.size()+index+1, "calendar_notice":notice
 		})
-	# Courrier du club (club-mail.cjs) : les plus récents en tête.
+	# Courrier du club (club-mail.cjs) : les plus récents en tête. Sans club : seulement les lettres adressées au manager
+	# (son ancien conseil, les clubs qui lui proposent un poste : renvoi-manager.cjs).
+	for item: Dictionary in ClubMail.messages(app.model):
+		if not national or ClubMail.au_manager(item.club_mail): messages.push_front(item)
 	if not national:
-		for item: Dictionary in ClubMail.messages(app.model): messages.push_front(item)
 		# Invitations du club (entretiens, moments au club) : des messages à faire, comme le courrier du club.
 		var scenes: Array = app.model.get("clubLife", {}).get("sceneInvitations", {}).get("invitations", [])
 		for index in range(scenes.size() - 1, -1, -1):

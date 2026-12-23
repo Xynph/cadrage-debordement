@@ -612,6 +612,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		tuiles.add_child(tuile)
 		tuile.pressed.connect(func(): regler.call("autosave", choix[0]))
 		majs.append(func(): _choisir_tuile(tuile, str(profile.data.get("autosave", "semaine")) == choix[0], choix[2]))
+	_conseil(sauvegarde, app)
 	zone.add_child(_filet_vertical())
 	_gabi(zone, app)
 	zone.add_child(_filet_vertical())
@@ -639,6 +640,23 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		rang.add_child(touche)
 		rang.add_child(C.label(str(ligne[1]), 21, Charte.IVOIRE_2))
 		grille.add_child(rang)
+
+## Conseil exigeant ou détente (native/engine/renvoi-manager.cjs) : en détente, le manager n'est jamais renvoyé. Réglage de la carrière,
+## absent d'une carrière créée avant la règle, grisé tant que le manager est sans club.
+static func _conseil(parent: Node, app: Control) -> void:
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if app._has_career() else null
+	if not renvoi is Dictionary: return
+	var ligne := C.h(10)
+	parent.add_child(ligne)
+	ligne.add_child(_legende("CONSEIL", 0))
+	var choix := {"detente": bool(renvoi.get("detente", false))}
+	var majs: Array[Callable] = []
+	var rang := _segments(ligne, "PreferencesConseil", ["Exigeant", "Détente"], ["exigeant", "detente"], majs, func(): return "detente" if choix.detente else "exigeant", func(valeur: String):
+		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
+		choix.detente = valeur == "detente"
+		for maj: Callable in majs: maj.call())
+	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) == "sans_club"
+	for maj: Callable in majs: maj.call()
 
 ## Pastille « ✓ date » de la dernière sauvegarde complète ; elle suit une sauvegarde faite depuis la page.
 static func _derniere_sauvegarde(parent: Node, app: Control) -> void:

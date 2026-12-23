@@ -346,6 +346,7 @@ const MAX_CARTES_DEPART = 60;
     const t = TYPES[m.type] || {}, propres = t.formulations?.[m.f]?.reponses;
     return propres ? (t.reponses || []).map(r => ({ ...r, ...(propres[r.id] || {}) })) : t.reponses || [];
   };
+  const renvoiManager = () => typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('renvoiManager');
   const captain = F => {
     let lead = null; try { lead = typeof CDRelationsV70 !== 'undefined' ? CDRelationsV70.leader(F.s) : null; } catch { lead = null; }
     if (!lead) lead = [...F.players].filter(p => !p.injury).sort((a, b) => (b.attributesV2?.leadership ?? 0) - (a.attributesV2?.leadership ?? 0) || String(a.id).localeCompare(String(b.id)))[0] || null;
@@ -1167,13 +1168,19 @@ const MAX_CARTES_DEPART = 60;
     if (!st) return;
     const sx = TYPES.discipline?.seuils || {};
     const mutation = s.managerMobility?.history?.at(-1);
-    const clubId = mutation?.arrivalSeason === s.season && mutation.departureSeason === st.memo.season ? mutation.fromClub : s.club;
+    // Changement de club en cours de saison (renvoi-manager.cjs) : quitterClub a déjà tout réglé pour l'ancien club.
+    const clubId = !mutation?.renvoi && mutation?.arrivalSeason === s.season && mutation.departureSeason === st.memo.season ? mutation.fromClub : s.club;
     for (const m of st.mails) {
       if (m.type === 'discipline' && expire(m, d)) debitDiscipline(s, clubId, sx.amende || 5000);
     }
+    jugerAppels(s, clubId, d);
+  }
+  // Appels arrivés à leur date (d : null, tous) : verdict écrit, amende alourdie à la charge du club fautif.
+  function jugerAppels(s, clubId, d) {
+    const st = s.clubMail, sx = TYPES.discipline?.seuils || {};
     for (const su of st.suites) {
       // Une suite déjà rédigée attend seulement sa remise, y compris dans les sauvegardes antérieures.
-      if (su.type !== 'verdict_appel' || su.date > d || su.vars.verdict) continue;
+      if (su.type !== 'verdict_appel' || d !== null && su.date > d || su.vars.verdict) continue;
       const favorable = hash(su.key + ':' + clubId + ':appel') % 2 === 0;
       const montant = sx.alourdie || 7500;
       if (!favorable) debitDiscipline(s, clubId, montant);
@@ -1188,9 +1195,10 @@ const MAX_CARTES_DEPART = 60;
   // l'amende d'une convocation de discipline restée sans suite revient à l'ancien club. Les suites prévues pour l'ancien
   // club tombent (sauf le verdict d'un appel déjà formé, déjà porté à l'ancien club). Le courrier reste consultable.
   // Journal d'avant la marque `courrierMutation` (worker.cjs, nativeAncienCourrierMutation) : boîte inchangée.
-  function quitterClub(s, ancien) {
+  function quitterClub(s, ancien, renvoi = s?.managerMobility?.history?.at(-1)?.renvoi === true) {
     const st = s?.clubMail;
-    if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true) return 0;
+    // La marque `courrierMutation` n'est écrite qu'au passage de saison : un renvoi (renvoi-manager.cjs) classe toujours.
+    if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true && !renvoi) return 0;
     const sx = TYPES.discipline?.seuils || {};
     let n = 0;
     for (const m of st.mails) {
@@ -1200,6 +1208,8 @@ const MAX_CARTES_DEPART = 60;
       n++;
     }
     if (Array.isArray(st.suites)) st.suites = st.suites.filter(su => su.type === 'verdict_appel');
+    // Effectif du nouveau club : point de départ de la mémoire, pas des recrues.
+    if (renvoi) { if (s.clubs?.[ancien]) jugerAppels(s, ancien, null); st.memo.squad = []; st.memo.arrivals = {}; }
     return n;
   }
 
@@ -1489,6 +1499,8 @@ const MAX_CARTES_DEPART = 60;
     if (!s || (s.live && !(s.live.finished && s.worldMode?.resultConfirmed)) || s.phase === 'ended') return 'Indisponible pendant un match ou après la saison.';
     // « Le recevoir » (conversation en tête à tête, conversations.cjs) : réponse posée par la conversation elle-même, une fois finie.
     if (r.conversation) { const conv = typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('conversations'); if (!conv?.courrierTenu?.(s, m.id)) return 'Reçois-le d’abord en tête à tête.'; }
+    // Sursis demandé au conseil, poste proposé après un renvoi (renvoi-manager.cjs).
+    if (r.renvoi) { const raison = renvoiManager()?.refus(s, m, r.renvoi) ?? 'Indisponible.'; if (raison) return raison; }
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null;
     const playerEffects = ['satisfaction', 'fatigue', 'condition', 'plan', 'promesse', 'rechute', 'retour', 'specialiste'].some(k => e[k] !== undefined);
     if (playerEffects && !p) return 'Ce joueur ne fait plus partie de l’effectif.';
@@ -1600,7 +1612,8 @@ const MAX_CARTES_DEPART = 60;
   }
   // Réponse que Gabi donnerait aujourd'hui (objet de club-mail.json) ou null ; `dispo(r)` : vrai si possible.
   function adjoint(s, m, dispo = r => !unavailable(s, m, r)) {
-    if (!s || !m || m.status !== 'nouveau') return null;
+    // Choix d'un nouveau club (sansDelegation) : ni Gabi ni le staff ne répondent à la place du manager.
+    if (!s || !m || m.status !== 'nouveau' || TYPES[m.type]?.sansDelegation) return null;
     // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit, même si la réponse propose d'ouvrir un
     // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).
     const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r) && (m.type !== 'gene' || r.id !== 'preserver' || retrait(s, m.player)));
@@ -1617,6 +1630,7 @@ const MAX_CARTES_DEPART = 60;
   function genre(r) {
     const e = r.effets || {}, pos = k => Number.isFinite(e[k]) && e[k] > 0;
     if (r.ouvrir) return 'ecran';
+    if (r.renvoi) return 'direction';
     if (e.specialiste || e.plan === 'repos' || e.plan === 'normal' || e.entrainement === 'repos' || (Number.isFinite(e.fatigue) && e.fatigue < 0) || (Number.isFinite(e.rechute) && e.rechute < 0)) return 'soin';
     if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
     if (e.focus) return 'jeu';
@@ -1701,7 +1715,7 @@ const MAX_CARTES_DEPART = 60;
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
         // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.
-        mail.reponses = reponsesDe(m).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
+        mail.reponses = reponsesDe(m).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m) || (x.renvoi ? renvoiManager()?.annonce(x.renvoi) ?? '' : ''), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
         // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
         mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
         return mail;
@@ -1761,6 +1775,7 @@ const MAX_CARTES_DEPART = 60;
     const med = medicalEffects(e, p);
     if (med.rechute) p.injuryRelapse = med.rechute.after;
     if (med.retour) p.injury = med.retour.weeks;
+    if (r.renvoi) { const verdict = renvoiManager().repondre(s, m, r.renvoi); if (verdict) m.verdict = verdict; }
     if (e.entrainement) s.training = e.entrainement;
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
@@ -2316,13 +2331,17 @@ const MAX_CARTES_DEPART = 60;
     return true;
   }
 
-  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois.
-  function deposer(s, type, cle, vars) {
+  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois. Lettres du conseil
+  // (renvoi-manager.cjs) : `varie`, une formulation différente de la précédente ; `attente`, réponse attendue ; `club`, club cité.
+  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null } = {}) {
     if (!TYPES[type] || !world(s)) return false;
     const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
     if (!date(d) || st.sent[key]) return false;
     st.sent[key] = d;
-    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f: 0, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    const n = TYPES[type].formulations.length;
+    let f = varie ? hash(d + '|' + s.club + '|' + key) % n : 0;
+    if (varie) { if (n > 1 && st.memo.lastF[type] === f) f = (f + 1) % n; st.memo.lastF[type] = f; }
+    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f, vars: sanitize(vars), player: null, ...(club === null ? {} : { club }), status: attente ? 'nouveau' : 'info', choice: null });
     while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
   }
@@ -2411,7 +2430,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, conviteAnnonce, deposerJeuneParti, deposerDeparts, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, quitter: s => quitterClub(s, s.club, true), conviteAnnonce, deposerJeuneParti, deposerDeparts, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };
