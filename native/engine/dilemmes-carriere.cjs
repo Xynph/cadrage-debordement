@@ -14,7 +14,8 @@ const prelude=()=>`const CDDilemmes=(()=>{const module={exports:{}};const requir
 function factory(){
  const check=(ok,msg)=>{if(!ok)throw Error('Dilemmes : '+msg+'.');};
  const etat=()=>typeof S==='undefined'?null:S;
- const actif=s=>CDDilemmes.actif(s);
+ // Carrières qui annoncent leur liste (`S.national.annonce` présent, 22/12/2026) : sans club, ces dossiers ne s'ouvrent même plus.
+ const actif=s=>CDDilemmes.actif(s)&&!(sansClub(s)&&s.national.annonce!==undefined);
  // Sélectionneur sans club (22/12/2026) : rien du club de fond ne lui est soumis ni ne retient « Continuer » (ses réponses
  // sont refusées : la carrière se figeait). Les dossiers vivent sans lui, réglés par défaut à l'échéance : rejeu identique.
  const sansClub=s=>s?.national?.role?.club===false;
