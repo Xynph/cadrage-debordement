@@ -183,6 +183,12 @@ func executer() -> void:
 	await attendre_moteur()
 	verifier(not bool(nomme("ReglagesLigue_prem").get_meta("detail")), "championnat revenu en consultation")
 	verifier(nomme("PreferencesLeagueDetail") is Button and nomme("PreferencesLeagueSpeed") != null and nomme("ReglagesCadran") != null, "jauge et choix détaillé")
+	# Conseil exigeant ou détente (renvoi du manager) : réglage de la carrière, un clic.
+	verifier(choisi("PreferencesConseil_exigeant") and not choisi("PreferencesConseil_detente"), "conseil exigeant par défaut")
+	for mode: String in ["detente", "exigeant"]:
+		await appuyer("PreferencesConseil_" + mode)
+		await attendre_moteur()
+		verifier(choisi("PreferencesConseil_" + mode) and bool(app.model.clubLife.renvoiManager.detente) == (mode == "detente"), "conseil : " + mode)
 	# Réinitialiser.
 	await appuyer("PreferencesQuality_detail")
 	await appuyer("PreferencesReset")

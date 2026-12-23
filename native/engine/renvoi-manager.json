@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "source": "Lot C de l'équilibre de carrière (décisions de Léo du 21/12/2026) : avertissement, ultimatum, renvoi ; puis sans club comme dans FM (décision du 23/12/2026) : il postule ou un club lui écrit.",
+  "seuils": {
+    "_doc": "Confiance du conseil (0-100) : avertissement et ultimatum en dessous de leur seuil ; retour : confiance à retrouver pour lever l'ultimatum ou oublier l'avertissement ; renvoi : renvoyé en dessous, sans attendre l'échéance.",
+    "avertissement": 40,
+    "ultimatum": 30,
+    "retour": 40,
+    "renvoi": 15
+  },
+  "delais": {
+    "_doc": "En semaines. ultimatum : temps laissé pour remonter ; sursis : semaines de plus demandées en réponse ; protection : premières semaines dans un poste, sans aucune étape ; rappel : écart entre deux lettres d'avertissement.",
+    "ultimatum": 6,
+    "sursis": 3,
+    "protection": 10,
+    "rappel": 8
+  },
+  "matchsRestantsMin": 3,
+  "constats": {
+    "_doc": "Phrase {constat} des lettres : retard, le club est derrière la place demandée ; tenu, il est à sa place ou mieux et la confiance baisse pour une autre raison.",
+    "retard": [
+      "On est {classement}, et on attendait {objectif}.",
+      "L’objectif, c’est {objectif}, et on est {classement}."
+    ],
+    "tenu": [
+      "On est {classement}, et pourtant la confiance n’y est pas.",
+      "Le classement ne suffit pas à rassurer tout le monde."
+    ]
+  },
+  "enveloppeSursis": 0.7,
+  "postes": {
+    "_doc": "Lettres des clubs à un manager sans club. offres : lettres ouvertes en même temps ; chance : sur 100, qu’un club écrive un lundi ; ecart : points de réputation sous le club quitté ; portee : points au-dessus de la réputation du manager, comme aux candidatures ; plancher : réputation toujours accessible ; fourchette : réputation préférée, sous le maximum. Préférence (points) : pays : même pays ; retard : par place de retard sur l'objectif du club (retardMax places au plus) ; defaites : par défaite de suite ; reputation : par point de réputation.",
+    "offres": 3,
+    "chance": 60,
+    "ecart": 1,
+    "portee": 15,
+    "plancher": 64,
+    "preference": { "pays": 12, "retard": 2, "retardMax": 5, "defaites": 1, "reputation": 1 }
+  }
+}

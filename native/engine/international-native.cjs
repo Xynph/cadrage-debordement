@@ -430,7 +430,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         profile.candidatures.every(item => item && typeof item === 'object' && Object.keys(item).every(key => candidatureKeys.includes(key)) &&
           teamIds.includes(item.nation) && isoDate(item.envoi) && isoDate(item.reponse) && item.envoi < item.reponse && item.chance in ACCORD &&
           (item.resultat === undefined || ['acceptee','refusee'].includes(item.resultat))))) || profile.mail.length > limit ||
-      !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date }) ||
+      !manager.validateManagerRole(profile.role, { supportedNations: teamIds, date: profile.career.date, libre: mandatLibre() }) ||
       profile.mail.some(mail => !mail || typeof mail.id !== 'string' || !mail.id.length || mail.id.length > 240 ||
         Object.keys(mail).some(key => !mailKeys.includes(key)) ||
         ['kind','title','body','date'].some(key => typeof mail[key] !== 'string' || !mail[key].length || mail[key].length > 1000) ||
@@ -625,7 +625,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     // Le dernier choix du joueur gagne : une prise de poste en club déjà acceptée est annulée s'il se consacre ensuite à la seule sélection.
     if (mode === 'nation' && before.club) run("if(typeof managerMobilityActive==='function'&&managerMobilityActive()&&S.managerMobility.pending)managerMobilityCancel()");
     const next = manager.applyManagerRole(base.role,{mode,nation,date:at,fromMode:before.mode,fromNation:before.nation},
-      {supportedNations:teamIds,date:at,nationalOffer:offer,matchInProgress:false});
+      {supportedNations:teamIds,date:at,nationalOffer:offer,matchInProgress:false,libre:mandatLibre()});
     let detail = 'Tu poursuis ton travail en club.';
     if (nation && mode === 'dual') detail = 'Tu gardes ton club et prends en charge la sélection de '+teamNames[nation]+'.';
     if (nation && mode === 'nation') detail = before.club
@@ -661,21 +661,23 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     if (!isNationalOnly()) return;
     run("if(typeof managerMobilityActive==='function'&&!managerMobilityActive()&&!S.live)try{managerMobilityEnable()}catch(e){}");
   }
+  // Mandat sans club ni sélection : seulement dans une carrière où le conseil peut renvoyer (renvoi-manager.cjs).
+  function mandatLibre() { return run("typeof S!=='undefined'&&!!S&&!!S.renvoi&&globalThis.nativeAncienRenvoi!==true") === true; }
   // Prise de poste effectuée au passage de saison (managerMobilityOnSeasonStart) : le mandat redevient « double »,
   // la sélection est gardée (règle applyManagerRole : une prise de poste effective en club est exigée).
   function reprendreClub() {
     const profile = read();
     if (!profile || ancienOffres()) return;
     const before = role(profile);
-    if (before.club || !before.nation) return;
+    if (before.club) return;
     const arrive = run("(()=>{const h=S.managerMobility?.history?.at(-1);if(h&&h.arrivalSeason===S.season&&h.toClub===S.club)return S.club;const a=S.managerMobility?.applications?.find(x=>x.status==='completed'&&x.season===S.season-1&&x.clubId===S.club&&x.fromClub===S.club);return a?S.club:null})()");
     if (!Number.isInteger(arrive)) return;
     const date = profile.career.date;
-    const next = manager.applyManagerRole(profile.role, { mode: 'dual', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },
-      { supportedNations: teamIds, date, nationalOffer: null, clubOffer: { status: 'completed', clubId: arrive }, activeClubId: arrive, matchInProgress: false });
+    const next = manager.applyManagerRole(profile.role, { mode: before.nation ? 'dual' : 'club', nation: before.nation, date, fromMode: before.mode, fromNation: before.nation },
+      { supportedNations: teamIds, date, nationalOffer: null, clubOffer: { status: 'completed', clubId: arrive }, activeClubId: arrive, matchInProgress: false, libre: mandatLibre() });
     const nom = run('S.clubs[S.club].name');
     const mail = { id: `national-job/${date}/${profile.role.history.length}/retour-club`, kind: 'international_job', date, title: 'Retour en club',
-      body: 'Tu diriges '+nom+' et tu gardes la sélection de '+teamNames[before.nation]+'.', action: 'international', nation: before.nation };
+      body: 'Tu diriges '+nom+(before.nation ? ' et tu gardes la sélection de '+teamNames[before.nation] : '')+'.', action: 'international', ...(before.nation ? { nation: before.nation } : {}) };
     const updated = { ...profile, role: next, mail: append(profile, [mail]) };
     delete updated.reputationGardee;
     write(updated);

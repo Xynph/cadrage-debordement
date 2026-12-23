@@ -520,7 +520,8 @@ static func _boutons_offre(app: Control, parent: Control, job: Dictionary, role:
 	var nation := str(job.nation)
 	var nom := str(job.get("name", nation))
 	var offer_id := str(job.get("offerId", ""))
-	if role != "nation":
+	# Sans club (sélectionneur seul, manager libre) : pas de double poste à proposer.
+	if not role in ["nation", "libre"]:
 		var dual := _pilule("Club + sélection", DUAL, _prendre.bind(app, nation, nom, "dual", offer_id), "NationalJobDual_" + nation, "shield", taille)
 		parent.add_child(dual)
 	var seule := _pilule("Sélection seule", SEULE, _prendre.bind(app, nation, nom, "nation", offer_id), "NationalJobOnly_" + nation, "flag", taille)

@@ -12,8 +12,8 @@ function factory(){
   validateManagerMobility(s);const m=s.managerMobility;
   check(shape(m,'version originClub enabledSeason currentFrom pending applications history archives'),'champs de mobilité inconnus');
   for(const a of m.applications)check(shape(a,'id season fromClub clubId status reason reputation risk affinity coachChanges'),'champs de candidature inconnus');
-  if(m.pending!==null)check(shape(m.pending,'offerId fromClub toClub season coachChanges'),'champs de prise de poste inconnus');
-  for(const h of m.history)check(shape(h,'fromClub toClub departureSeason arrivalSeason offerId'),'champs de parcours inconnus');
+  if(m.pending!==null)check(shape(m.pending,'offerId fromClub toClub season coachChanges renvoi'),'champs de prise de poste inconnus');
+  for(const h of m.history)check(shape(h,'fromClub toClub departureSeason arrivalSeason offerId renvoi'),'champs de parcours inconnus');
   for(const a of m.archives)check(shape(a,'clubId season ledger boardHistory academyInvestment'),'champs des archives inconnus');
   return true;
  }
@@ -36,6 +36,8 @@ function factory(){
    check(S.phase!=='ended'&&typeof p.playerId==='string','suivi indisponible');const before=S.manager.watch.includes(p.playerId);check(before||managerPool().some(x=>x.id===p.playerId),'candidat indisponible');watchPlayer(p.playerId);accepted=S.manager.watch.includes(p.playerId)!==before;
   }else{
    check(managerMobilityWindow(),'les candidatures ouvrent à la fin de toutes les compétitions');
+   // Sans club en cours de saison (renvoi-manager.cjs) : la prise de poste est pour lundi, pas pour la saison suivante.
+   if(S.phase==='league'&&command==='manager_career_accept')p={...p,confirmed:true};
    if(command==='manager_career_apply'){check(Number.isInteger(p.clubId),'club invalide');accepted=managerMobilityApply(p.clubId);}
    else if(command==='manager_career_accept'){check(p.confirmed===true,'confirme la prise de poste pour la saison suivante');check(typeof p.offerId==='string','offre invalide');accepted=managerMobilityAccept(p.offerId);}
    else if(command==='manager_career_decline'){check(typeof p.offerId==='string','offre invalide');accepted=managerMobilityDecline(p.offerId);}

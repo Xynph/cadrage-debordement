@@ -13,7 +13,7 @@ const godot = process.env.CD_GODOT_EXECUTABLE;
 const racine = path.resolve(__dirname, '..');
 
 function preparer(profil) {
-  const bridge = createBridge({ dataDir: profil, seed: 4242, now: 1794315600000 });
+  const bridge = createBridge({ dataDir: profil, seed: 4242, now: 1794315600000, renvoiManager: true });
   let id = 0;
   const call = (command, payload = {}) => { const r = bridge.handle({ id: ++id, command, payload }); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
   try {

@@ -1058,8 +1058,9 @@ func _ajouter_courriers(liste: Array) -> void:
 	var neufs: Array[String] = []
 	for c: Variant in liste:
 		if not c is Dictionary or str(c.get("id", "")).is_empty(): continue
-		# Sélectionneur seul : aucun courrier de club (la Réception n'en montre pas), seulement celui de la sélection.
-		if _seul() and not c.get("selection", false): continue
+		# Sans club : aucun courrier de club (la Réception n'en montre pas), seulement celui de la sélection et les lettres
+		# adressées au manager (poste proposé par un club).
+		if _seul() and not c.get("selection", false) and not load("res://ui/club_mail.gd").au_manager(c): continue
 		var id := str(c.id)
 		if not _courriers.has(id): neufs.append(id)
 		_courriers[id] = c
@@ -1070,7 +1071,8 @@ func _ajouter_courriers(liste: Array) -> void:
 ## d'arrêt postérieurs à l'heure atteinte ne sont pas encore arrivés.
 func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	var mails: Variant = model.get("clubLife", {}).get("clubMail", {}).get("mails") if model.get("clubLife") is Dictionary and model.clubLife.get("clubMail") is Dictionary else null
-	if not mails is Array or Selections.nation_only(model): mails = []
+	if not mails is Array: mails = []
+	elif Selections.nation_only(model): mails = (mails as Array).filter(func(m: Variant): return load("res://ui/club_mail.gd").au_manager(m))
 	var horloge: Dictionary = model.get("meta", {}).get("horloge", {}) if model.get("meta") is Dictionary and model.meta.get("horloge") is Dictionary else {}
 	var heures: Dictionary = horloge.get("courriers", {}) if horloge.get("courriers") is Dictionary else {}
 	var maintenant := str(horloge.get("heure", ""))

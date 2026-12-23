@@ -160,7 +160,8 @@ function factory(){
  // de son effectif dans son championnat (les mieux dotés visent un cran au-dessus, les autres le maintien : jamais
  // au-delà de la dernière place sûre). Un jalon de
  // classement déjà fixé (défi, manager) n'est pas remplacé. Échéance : fin de la saison régulière.
- function presidentObjective(){
+ // `place` : place du club à l'arrivée d'un manager en cours de saison (renvoi-manager.cjs) ; jamais mieux demandé que cette place.
+ function presidentObjective(place=0){
   const s=typeof S==='undefined'?null:S;if(!s||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s)||s.phase==='ended'||s.live)return false;
   const lid=CDWorldCareer.leagueId(s),members=s.worldMode?.leagues?.[lid]?.members;if(!Array.isArray(members)||members.length<4||!members.includes(s.club))return false;
   let b=s.nativeBoardCalendar;if(!b||b.season!==s.season)b=CDBoardCalendar.create('club-'+s.club,s.season);
@@ -171,7 +172,7 @@ function factory(){
   const ancien=typeof nativeDirectionRulesVersion!=='undefined'&&nativeDirectionRulesVersion<2;
   // Division notée seulement après un changement : sinon resumePresidentObjective n'a rien à corriger (absence = division de départ).
   const autre=!ancien&&changedDivision(s,lid);
-  const target=rankTarget(s,lid,members,autre?null:catalogueRank(s));
+  const attendue=rankTarget(s,lid,members,autre?null:catalogueRank(s)),target=place>0?Math.min(members.length-1,Math.max(attendue,place)):attendue;
   s.nativeBoardCalendar=CDBoardCalendar.objective(b,{id:'pres:'+s.season+':'+s.club+':rank',type:'rank',target,deadline:fin,weight:2});
   if(autre)s.nativeBoardCalendar.objectives.at(-1).division=lid;
   return true;
