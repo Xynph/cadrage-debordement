@@ -132,19 +132,20 @@ test('Carrière commencée avant : jamais plus de trois par jour, même rouverte
       if (!r) return;
       const [avec, libre] = [r.avec, r.sans].map(l => l.map(x => x.type).filter(type => !DEPOTS_DIRECTS.has(type)));
       assert.equal(r.memeGraine, true, r.jour + ' : graine inchangée');
-      assert.equal(r.memeMonde, true, r.jour + ' : seule la boîte diffère');
+      assert.deepEqual(r.ecartsMonde, [], r.jour + ' : seule la boîte diffère');
       assert.ok(avec.length <= MAX, r.jour + ' : ' + avec.length + ' mails avec la limite');
       if (libre.length > MAX) charge = { jour: r.jour, avec, libre };
     };
     m = jusquAuSoirDuMatch(jeu, m, suivre);
+    const archive = plus(m.meta.calendarToday, 2);
     for (let i = 0; i < 14 && !charge; i++) m = jouer(jeu, m, plus(m.meta.calendarToday, 1), suivre);
     assert.ok(charge, 'un jour à plus de ' + MAX + ' mails sans la limite');
     console.log('Le ' + charge.jour + ' : ' + charge.avec.length + ' mails avec la limite (' + charge.avec.join(', ') + '), ' + charge.libre.length + ' sans (' + charge.libre.join(', ') + ')');
     assert.equal(charge.avec.length, MAX, 'sans marqueur : la tournée du ' + charge.jour + ' s’arrête au plafond');
     const restants = [...charge.libre];
     for (const type of charge.avec) { const i = restants.indexOf(type); assert.ok(i >= 0, type + ' reçu aussi sans la limite'); restants.splice(i, 1); }
-    // La vraie carrière : jamais plus de trois par jour, et la limite a bien joué.
-    m = jouer(jeu, m, plus(charge.jour, 1));
+    // La vraie carrière, au moins jusqu'à ce que le résultat du match soit archivé : jamais plus de trois par jour, et la limite a joué.
+    m = jouer(jeu, m, [plus(charge.jour, 1), archive].sort().at(-1));
     const jours = tournee(jeu);
     for (const [d, l] of Object.entries(jours)) assert.ok(l.length <= MAX, d + ' : ' + l.length + ' mails de la tournée (' + l.join(', ') + ')');
     const [jour, types] = plusGrosJour(jours);

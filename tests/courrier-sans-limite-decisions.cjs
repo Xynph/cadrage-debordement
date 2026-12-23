@@ -12,8 +12,8 @@ const M = require('./helpers/carriere-monde.cjs');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 const { recevoirDeuxBoites } = require('./helpers/courrier-deux-boites.cjs');
 
-// Trois semaines de championnat par graine. La convocation de discipline, plus tardive, est vérifiée dans tests/courrier-sans-limite.cjs.
-const GRAINES = [4242, 7, 99], FIN = '2026-10-11';
+// Deux semaines de championnat par graine : chacune perd des courriers à décision sans cette règle. La convocation de discipline, plus tardive, est vérifiée dans tests/courrier-sans-limite.cjs.
+const GRAINES = [4242, 99, 77], FIN = '2026-10-03';
 const aDecision = type => (TYPES[type].reponses || []).length > 0 || TYPES[type].nature === 'action' || TYPES[type].aRegler === true;
 // Types à délai de repos (cadence.intervalle, ou repos des joueurs ménagés) : sans limite, la lettre part plus tôt, sous une autre clé.
 const aRepos = type => TYPES[type].intervalle > 0 || type === 'gene' || type === 'surcharge';

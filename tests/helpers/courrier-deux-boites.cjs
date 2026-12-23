@@ -3,7 +3,7 @@
 // `sans` (S.courrierSansLimite). Recevoir un courrier ne change rien au monde : seule la règle distingue les deux boîtes. La carrière
 // reprend ensuite sa propre boîte, sa mémoire du club et son marqueur. À appeler chaque jour, le jour venu : rend null si le jour
 // est déjà passé dans les boîtes, sinon { jour, rencontre, avec: [{ type, cles }], sans: [...] } (rencontre : identifiant du match du manager ce jour-là, ou null).
-// `monde: true` ajoute memeMonde (le reste de la carrière est le même après les deux réceptions) et memeGraine : plus lent.
+// `monde: true` ajoute ecartsMonde (clés de la carrière, hors boîte et marqueur, qui diffèrent après les deux réceptions) et memeGraine : plus lent.
 function recevoirDeuxBoites(jeu, jour, { monde = false } = {}) {
   const graine = monde ? jeu.bridge.vm.seed() : null;
   const r = JSON.parse(jeu.bridge.vm.run(`(()=>{
@@ -16,9 +16,9 @@ function recevoirDeuxBoites(jeu, jour, { monde = false } = {}) {
       const dernier=S.clubMail?.seq??0;nativeSystems.domain('clubMail').recevoir(S,d);boites[nom]=S.clubMail;
       const cles=Object.keys(S.clubMail.sent).filter(k=>S.clubMail.sent[k]===d);
       out[nom]=S.clubMail.mails.filter(m=>Number(m.id.slice(5))>dernier).map(m=>({type:m.type,cles:cles.filter(k=>k.startsWith(m.type+':'))}));
-      if(${monde})mondes.push(JSON.stringify({...S,clubMail:null,courrierSansLimite:null}));
+      if(${monde})mondes.push(Object.fromEntries(Object.keys(S).filter(k=>k!=='clubMail'&&k!=='courrierSansLimite').map(k=>[k,JSON.stringify(S[k])])));
     }}finally{poser('clubMail',boite);poser('memoireClub',memoire);poser('courrierSansLimite',marque);}
-    if(${monde})out.memeMonde=mondes[0]===mondes[1];
+    if(${monde})out.ecartsMonde=Object.keys({...mondes[0],...mondes[1]}).filter(k=>mondes[0][k]!==mondes[1][k]);
     return JSON.stringify(out);})()`));
   if (r && monde) r.memeGraine = jeu.bridge.vm.seed() === graine;
   return r;
