@@ -76,7 +76,7 @@ const TAB_GAP := 11
 const TAB_FONT := 22
 
 static func tab_font_size() -> int:
-	return maxi(12,C.px(TAB_FONT))
+	return maxi(C.plancher,C.px(TAB_FONT))
 
 static func _tab(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := C.box(fill,border,Charte.RAYON_PILULE,TAB_PADDING)
@@ -116,10 +116,10 @@ static func _style(node: Node, accent: Color) -> void:
 		# 1920 (`C.px(19)`).
 		if font==Paper.T.DISPLAY:
 			node.add_theme_font_override("font",C.font(700 if height>=17 else 600))
-			node.add_theme_font_size_override("font_size",maxi(12,C.px(float(height)*1.36)))
+			node.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(float(height)*1.36)))
 		else:
 			node.add_theme_font_override("font",Charte.TEXTE)
-			node.add_theme_font_size_override("font_size",maxi(12,C.px(maxf(BODY_MIN,float(height)*1.36))))
+			node.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(maxf(BODY_MIN,float(height)*1.36))))
 		node.end_bulk_theme_override()
 	elif node is Button and not node is CheckButton and not node is CheckBox:
 		_button(node,accent)
@@ -204,7 +204,7 @@ static func _button_overrides(button: Button, accent: Color) -> void:
 	var selected: bool = button.get_meta("carnet_selected",false)
 	var primary: bool = original is StyleBoxFlat and (original.bg_color==Paper.INK or original.bg_color==Charte.OR or button.get_theme_color("font_color")==C.BG)
 	button.add_theme_font_override("font",C.BOLD if primary else C.DISPLAY)
-	button.add_theme_font_size_override("font_size",maxi(12,C.px(20)))
+	button.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(20)))
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y,C.px(36))
 	var paint := _button_surfaces.bind(accent,primary)
 	button.set_meta("carnet_selection_skin",paint)

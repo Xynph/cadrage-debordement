@@ -179,6 +179,22 @@ test('3e défaite de suite : le point de crise garde la main, le souvenir seul e
   assert.equal(souvenirs(jeu).length, 1);
 }));
 
+// Plafond du jour (marque plafondRecit, 21/12/2026) et décision de Léo du 22/12/2026 (« on peut retirer la limite ») : la
+// réception est rejouée sur des copies de la carrière, avec et sans le marqueur S.courrierSansLimite des carrières nouvelles.
+test('Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même', { timeout: 600000 }, () => partie((jeu, c) => {
+  const j0 = c.aujourdhui, demain = plus(j0, 1);
+  jouer(jeu, c, { date: plus(j0, -1), adv: c.adv[2], us: 6, them: 41 });
+  vm(jeu, `(()=>{const st=S.clubMail;for(let n=st.mails.filter(m=>m.date==='${j0}').length;n<${DATA.cadence.maxParJour};n++)
+    st.mails.push({id:'mail-'+(++st.seq),type:'meteo',date:'${j0}',f:0,vars:{},player:null,status:'info',choice:null});})()`);
+  const essai = (marque, jours) => json(jeu, `(()=>{const x=JSON.parse(JSON.stringify(S));${marque ? 'x.courrierSansLimite={version:1};' : ''}
+    for(const d of ${JSON.stringify(jours)})nativeSystems.domain('clubMail').recevoir(x,d);
+    return x.clubMail.mails.filter(m=>m.type==='defaite_recit').map(m=>m.date);})()`);
+  assert.deepEqual(essai(false, [j0]), [], 'boîte pleine : pas de récit ce jour-là');
+  assert.deepEqual(essai(false, [j0, demain]), [demain], 'il arrive le lendemain');
+  assert.deepEqual(essai(true, [j0]), [j0], 'carrière sans limite : le jour même');
+  assert.deepEqual(essai(true, [j0, demain]), [j0], 'une seule fois');
+}));
+
 test('Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal', { timeout: 600000 }, () => partie((jeu, c) => {
   vm(jeu, 'globalThis.nativeAncienDefaiteRecit=true');
   const j0 = c.aujourdhui;

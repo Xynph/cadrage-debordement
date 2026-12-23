@@ -41,6 +41,14 @@ static func neutre(axe: Dictionary) -> String:
 		"penalites": return "auto"
 	return str((options[1] as Dictionary).get("id", "")) if options.size() > 1 and options[1] is Dictionary else ""
 
+## Une des consignes en direct (hors plan de jeu) est-elle, ou va-t-elle être, hors du neutre ?
+static func hors_neutre(p: Dictionary) -> bool:
+	for a: Variant in Pilotage.axes(p):
+		if not a is Dictionary or bool(a.get("pause", false)): continue
+		var attente := en_attente(p, str(a.get("id", "")))
+		if (attente if not attente.is_empty() else Pilotage.cran(p, a)) != neutre(a): return true
+	return false
+
 static func libelle_cran(axe: Dictionary, valeur: String) -> String:
 	for o: Variant in axe.get("options", []) if axe.get("options") is Array else []:
 		if o is Dictionary and str(o.get("id", "")) == valeur: return str(o.get("label", valeur))
@@ -96,7 +104,7 @@ static func signature(p: Dictionary, minute: int) -> String:
 
 ## Construit le contenu dans `fond` (panneau de la petite fenêtre, unités du gabarit). `choisir(axe)` change l'axe
 ## montré ; `envoyer(axe, valeur)` demande un cran (file du prochain arrêt).
-static func construire(fond: Control, p: Dictionary, axe_vu: String, choisir: Callable, envoyer: Callable, minute: int) -> void:
+static func construire(fond: Control, p: Dictionary, axe_vu: String, choisir: Callable, envoyer: Callable, minute: int, neutre_: Callable = Callable()) -> void:
 	var axes := axes_directs(p)
 	if axes.is_empty():
 		D.text(fond, 40, 100, "—", 34, PAL.encre3)
@@ -111,6 +119,14 @@ static func construire(fond: Control, p: Dictionary, axe_vu: String, choisir: Ca
 	if fiab != null and FIABILITE.has(str(fiab)):
 		var f: Array = FIABILITE[str(fiab)]
 		_puce(fond, x, 30, str(f[0]), f[1], "MatchFenetreConsignesFiabilite", true)
+	# Tout ramener au neutre, seulement si une consigne en direct s'en écarte (ou attend) : au bout de la ligne Cran / Pour / Contre.
+	if neutre_.is_valid() and hors_neutre(p):
+		var texte := "↺ Neutre"
+		var w := C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(15))).x / C.density + 24.0
+		var pilule := D.rect(fond, Rect2(728.0 - w, 62, w, 38), Color(PAL.encre, .12), Charte.RAYON_PILULE)
+		pilule.name = "MatchFenetreConsignesNeutre"
+		D.text(pilule, w / 2.0, 25, texte, 15, PAL.encre, 700, w, HORIZONTAL_ALIGNMENT_CENTER, true)
+		Pieces.rendre_cliquable(pilule, Vector2(w, 38), neutre_, "MatchFenetreConsignesNeutreZone", "Revenir au neutre", "", Charte.RAYON_PILULE)
 	_haut(fond, p, axe, envoyer)
 	_rangee(fond, p, axes, axe, choisir)
 
@@ -233,7 +249,7 @@ static func _rangee(fond: Control, p: Dictionary, axes: Array, axe: Dictionary, 
 ## le bord droit. Renvoie la largeur.
 static func _puce(parent: Control, x: float, y: float, texte: String, couleur: Color, nom: String, a_droite := false, plein := false) -> float:
 	var taille := 15
-	var w := C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density + 22.0
+	var w := C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density + 22.0
 	var gauche := x - w if a_droite else x
 	var pilule := D.rect(parent, Rect2(gauche, y, w, 24), couleur if plein else Color(couleur, .18), Charte.RAYON_PILULE)
 	pilule.name = nom

@@ -140,7 +140,7 @@ static func _autres(app: Control, parent: Control, zone: Rect2, joueurs: Array) 
 	menu.text = "tous ▾"
 	menu.flat = true
 	menu.add_theme_font_override("font", Charte.texte_moyen())
-	menu.add_theme_font_size_override("font_size", maxi(12, C.px(17)))
+	menu.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(17)))
 	for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: menu.add_theme_color_override(couleur, Charte.IVOIRE)
 	var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PETIT, 2)
 	focus.set_border_width_all(2)
@@ -159,7 +159,7 @@ static func _styler_menu(liste: PopupMenu) -> void:
 	liste.add_theme_stylebox_override("panel", Charte.sans_ombre(C.box(Charte.PANNEAU_3, Charte.FILET, Charte.RAYON_CARTE, 6)))
 	liste.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PETIT, 4))
 	liste.add_theme_font_override("font", Charte.TEXTE)
-	liste.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	liste.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	liste.add_theme_color_override("font_color", Charte.IVOIRE)
 	liste.add_theme_color_override("font_hover_color", Charte.IVOIRE)
 

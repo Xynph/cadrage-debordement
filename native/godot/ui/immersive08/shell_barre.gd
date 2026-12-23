@@ -310,6 +310,7 @@ static func _page_caption(app: Control) -> String:
 		var onglet := int(app.management_ui.roster.get("immersive_tab", 0))
 		# Chargé ici et non en tête : la page Effectif dépend elle-même de la coque.
 		var vues: Array = load("res://ui/immersive08/squad_socle.gd").VUES
+		if onglet == 7: return "Capitaines"
 		if onglet > 0: return str(vues[onglet]) if onglet < vues.size() else "Prêts"
 	return {"Effectif":"Vue d'ensemble","Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 
@@ -515,7 +516,8 @@ static func sync_continue(app: Control) -> void:
 	D.place(label, Rect2(24 + gauche, 0, maxf(40.0, label_room), height_ref))
 	_masquer_doublons(app, button, rouge)
 	_habiller_pied(app, rouge)
-	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + minf(Outils._rw(C.BOLD, label.text, label_size), maxf(40.0, label_room)) + 10.0, height_ref, app)
+	# La pastille suit la fin RÉELLE du libellé, même quand celui-ci, au plancher de 12 px, dépasse la place prévue (1280 × 720).
+	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + Outils._rw(C.BOLD, label.text, label_size) + 10.0, height_ref, app)
 	Temps.habiller_bouton(button, label, etat, height_ref, app, Outils, label_size)
 	Temps.rafraichir(app)
 

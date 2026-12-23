@@ -106,7 +106,9 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 	var destinations := [func(): F._open_wages(app, false), func(): F._vers_formation_ou_budget(app), func(): F._strategy(app)]
 	var noms := [LF.libelle(LF.masse_id(P.payroll(app.model))), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "Infrastructures"]
 	var couleurs := [SALAIRES, FORMATION, FONCTIONNEMENT]
-	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", 344, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
+	# Colonne « Part » à sa place de toujours ; décalée seulement quand le plancher de 12 px grossit les libellés (1280 × 720).
+	var part_x := 372.0 if C.plancher > C.px(20) else 344.0
+	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Poste", 22, 240, HORIZONTAL_ALIGNMENT_LEFT], ["Part", part_x, 200, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 112, 160, HORIZONTAL_ALIGNMENT_RIGHT], ["%", w - 34, 70, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var y := TITRE_H + 40.0
 	var rang := 0
 	for i in rows.size():
@@ -116,8 +118,8 @@ static func _ou_va_l_argent(app: Control, canvas: Control, zone: Rect2, finance:
 		_ligne(p, Rect2(12, y, w - 24, 52), rang, destinations[i], "FinanceAllocationRow" + str(i), "Ouvrir · %s. %s" % [noms[i], reste])
 		rang += 1
 		_icone(p, Rect2(22, y + 14, 24, 24), str(item[1]), couleurs[i])
-		_t(p, 56, y + 33, str(item[0]), 20, Charte.IVOIRE, 282)
-		_barre(p, Rect2(344, y + 22, w - 344 - 300, 9), ratio, couleurs[i])
+		_t(p, 56, y + 33, str(item[0]), 20, Charte.IVOIRE, part_x - 62)
+		_barre(p, Rect2(part_x, y + 22, w - part_x - 300, 9), ratio, couleurs[i])
 		_t(p, w - 112, y + 34, _signe(item[2], -1.0), 22, PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		_t(p, w - 34, y + 34, "%d %%" % roundi(ratio) if total > 0 else "—", 22, couleurs[i], 70, HORIZONTAL_ALIGNMENT_RIGHT, 800, false)
 		y += 54.0
@@ -220,16 +222,24 @@ static func _vigilances(app: Control, canvas: Control, zone: Rect2, finance: Dic
 		_t(p, 58, y + h / 2.0 + 7, titre, 19, Charte.IVOIRE, lt + 4)
 		var x := 58 + lt + 16
 		var py := y + (h - 34) / 2.0
+		var fleche := w - 46.0
 		if ligne.has("tuiles"):
+			var total := 0.0
+			for t: Array in ligne.tuiles: total += Pieces.largeur_pastille("%s %s" % [t[0], t[1]]) + 8.0
+			# Trop juste (12 px réels en 1280 × 720) : pastilles et intervalles resserrés, flèche au bord.
+			var serre := x + total - 8.0 > fleche - 6.0
+			if serre:
+				x -= 8.0
+				fleche = w - 38.0
 			for k in ligne.tuiles.size():
 				var t: Array = ligne.tuiles[k]
-				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app)) + 8
+				x += Pieces.pastille(p, x, py, "%s %s" % [t[0], t[1]], "", str(t[2]), "", t[3], Charte.PANNEAU_3, func(): F._vers_contrats(app), 18, 22.0 if serre else 32.0) + (7 if serre else 8)
 		else:
 			# Colonne étroite : le mot court ; le détail complet reste dans l'infobulle de la ligne.
 			var detail := str(ligne.detail)
 			if ligne.has("court") and x + Pieces.largeur_pastille(detail) > w - 56: detail = str(ligne.court)
 			Pieces.pastille(p, x, py, detail, "", str(ligne.id) + "Detail", "", Charte.INTENSIF, Charte.PANNEAU_3)
-		_icone(p, Rect2(w - 46, y + (h - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE_2)
+		_icone(p, Rect2(fleche, y + (h - 22) / 2.0, 22, 22), "arrow", Charte.IVOIRE_2)
 
 ## Tuile-chiffre cliquable du bandeau : léger fond de la couleur du chiffre, liseré gauche, intitulé en capitales,
 ## pictogramme teinté, chiffre coloré, suffixe.
@@ -333,7 +343,7 @@ static func _etiquette(parent: Node, x: float, base: float, valeur: String, larg
 ## Largeur (unités) d'un texte : corps (DM Sans), Barlow Condensed de graisse `graisse`, ou Anton (`anton`).
 static func _largeur(t: String, taille: int, corps: bool = true, graisse: int = 600, anton: bool = false) -> float:
 	var police: Font = Charte.TITRE_FICHE if anton else (C.BODY if corps else C.font(graisse))
-	return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 static func _plat(fond: Color, rayon: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

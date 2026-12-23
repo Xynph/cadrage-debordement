@@ -71,6 +71,34 @@ const GAZON := Color("2f6b3a")
 const GAZON_TONTE := Color("357541")
 ## Zone de jeu et repères du moteur (essais, pénalités, cartons), pour le fond.
 var direct: Dictionary = {}
+## Brassard du direct (consignes-capitaine.cjs) : lettre « C » ou « V » par identifiant de joueur, et par pastille
+## (« côté:poste ») quand la scène ne porte pas les identifiants. Vide dans les carrières sans brassard.
+var brassard_ids: Dictionary = {}
+var brassard_cles: Dictionary = {}
+## Étiquettes dessinées au dernier tracé : « côté:poste » → [lettre, centre du joueur, rectangle de l'étiquette] (tests).
+var brassards_dessin: Dictionary = {}
+
+## `live.pilotage.brassard` et la feuille en jeu (`live.lineup`, dans l'ordre des postes) → lettres à dessiner.
+func regler_brassard(live: Dictionary) -> void:
+	brassard_ids = {}
+	brassard_cles = {}
+	var pilotage: Variant = live.get("pilotage")
+	var b: Variant = pilotage.get("brassard") if pilotage is Dictionary else null
+	if not b is Dictionary: return
+	for paire: Array in [["porteur", "C"], ["vice", "V"]]:
+		if b.get(paire[0]) != null and not str(b.get(paire[0])).is_empty(): brassard_ids[str(b.get(paire[0]))] = paire[1]
+	var feuille: Variant = live.get("lineup")
+	if feuille is Array and camp in [0, 1]:
+		for poste in (feuille as Array).size():
+			var j: Variant = feuille[poste]
+			if j is Dictionary and brassard_ids.has(str(j.get("id", ""))): brassard_cles[_cle(camp, poste)] = brassard_ids[str(j.get("id", ""))]
+
+## Lettre du brassard d'une pastille de notre équipe, "" sinon.
+func lettre_brassard(cle: String) -> String:
+	if brassard_ids.is_empty() or not _plein(int(cle.get_slice(":", 0))): return ""
+	var id := str((cibles.get(cle, {}) as Dictionary).get("id", ""))
+	if not id.is_empty(): return str(brassard_ids.get(id, ""))
+	return str(brassard_cles.get(cle, ""))
 
 ## Places affichées (mètres), cibles du moteur, départs de la transition en cours.
 var places: Dictionary = {}
@@ -644,11 +672,15 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 	var motifs: Array = [null, null]
 	for cote in 2:
 		if not tenues[cote].is_empty() and tenues[cote].motif != "uni": motifs[cote] = Maillot.texture_pastille(tenues[cote], maxi(8, roundi(r * 2.0)))
+	brassards_dessin = {}
 	for cle: String in ordre:
 		var cote := int(cle.get_slice(":", 0))
 		var poste := int(cle.get_slice(":", 1))
 		var centre: Vector2 = centres[cle]
 		var trait_club := trait_maillot(cote)
+		# Brassard : dessiné après tous les joueurs (jamais caché par un voisin), même sur une pastille sans numéro.
+		var lettre := lettre_brassard(cle)
+		if not lettre.is_empty(): brassards_dessin[cle] = [lettre, centre]
 		# Sur la pelouse : fin contour sombre, chaque rond se détache du vert.
 		if pelouse: draw_circle(centre, r + maxf(1.0, r * 0.14), Color(0.04, 0.07, 0.06, 0.75))
 		# Nous : pastille pleine aux couleurs du club, liseré clair ; eux : anneau à leur couleur sur fond sombre.
@@ -673,6 +705,34 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 		# Sur un motif, le numéro garde un liseré à la couleur du corps.
 		if motifs[cote] != null and _plein(cote): draw_string_outline(police, centre + Vector2(-largeur * 0.5, taille_numero * 0.36), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero, maxi(3, roundi(r * 0.4)), couleurs[cote])
 		draw_string(police, centre + Vector2(-largeur * 0.5, taille_numero * 0.36), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero, encre)
+	# Brassard : petite étiquette « C » (crème) ou « V » (sombre) au-dessus du joueur, lettre d'au moins 12 px ; sur une
+	# pastille trop petite pour un numéro (tuile TERRAIN du direct), un trait la relie au joueur.
+	# Le « C » d'abord : le « V » s'écarte s'il tomberait dessus ; une étiquette sans place au-dessus passe dessous.
+	var cles_b: Array = brassards_dessin.keys()
+	cles_b.sort_custom(func(a: String, b: String) -> bool: return str(brassards_dessin[a][0]) < str(brassards_dessin[b][0]))
+	var posees: Array[Rect2] = []
+	for cle: String in cles_b:
+		var lettre := str(brassards_dessin[cle][0])
+		var centre: Vector2 = brassards_dessin[cle][1]
+		var corps_b := roundi(clampf(r * 0.9, 12.0, 26.0))
+		var cote_b := corps_b + 4.0
+		var petit := r < RAYON_NUMERO
+		var coin_b := centre + Vector2(r * 0.55, -r * 0.55 - cote_b)
+		if petit: coin_b = centre + Vector2(-cote_b * 0.5, -r - 5.0 - cote_b)
+		var dessous := coin_b.y < 2.0
+		for autre: Rect2 in posees:
+			if autre.grow(2.0).intersects(Rect2(coin_b, Vector2(cote_b, cote_b))): dessous = not dessous
+		if dessous: coin_b.y = centre.y + r + (5.0 if petit else r * 0.1)
+		coin_b.x = clampf(coin_b.x, 2.0, maxf(2.0, size.x - cote_b - 2.0))
+		coin_b.y = clampf(coin_b.y, 2.0, maxf(2.0, size.y - cote_b - 2.0))
+		posees.append(Rect2(coin_b, Vector2(cote_b, cote_b)))
+		if petit: draw_line(centre + Vector2(0, r if dessous else -r), centre + Vector2(0, r + 5.0 if dessous else -r - 5.0), Charte.IVOIRE, 1.5, true)
+		var fond_b: Color = Charte.IVOIRE if lettre == "C" else Charte.PANNEAU_3
+		draw_rect(Rect2(coin_b - Vector2(1, 1), Vector2(cote_b + 2.0, cote_b + 2.0)), Color(0.04, 0.07, 0.06, 0.9))
+		draw_rect(Rect2(coin_b, Vector2(cote_b, cote_b)), fond_b)
+		var largeur_b := police.get_string_size(lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_b).x
+		draw_string(police, coin_b + Vector2((cote_b - largeur_b) * 0.5, cote_b * 0.5 + corps_b * 0.36), lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_b, Charte.ENCRE if lettre == "C" else Charte.IVOIRE)
+		brassards_dessin[cle].append(Rect2(coin_b, Vector2(cote_b, cote_b)))
 	# Ballon : ovale ivoire cerclé de noir, ombre qui s'écarte quand il est en l'air.
 	var sol := point(ballon.x, ballon.y)
 	var leve := Vector2(0, -hauteur * e * 0.55)

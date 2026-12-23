@@ -194,7 +194,7 @@ static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 	if responsabilites is Dictionary and responsabilites.get("available", false) == true: vues.push_front(["responsabilites", "Responsabilités"])
 	for item: Array in vues:
 		var choisi: bool = str(item[0]) == vue_active
-		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		x -= largeur + 8
 		var b := Button.new()
 		b.name = "StaffVue_" + str(item[0])
@@ -202,7 +202,7 @@ static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 		b.toggle_mode = true
 		b.button_pressed = choisi
 		b.add_theme_font_override("font", C.DISPLAY)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 		D.tab_state(b, Vector2(largeur, 42), choisi, "")
 		b.icon = null
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -455,18 +455,19 @@ static func _membre(app: Control, parent: Control, zone: Rect2, ligne: Dictionar
 	var poste := str(ligne.poste)
 	if not poste.is_empty():
 		var couleur := Charte.DORE if poste == "En plus" else (Charte.IVOIRE_2 if poste == "Surnombre" else Pastilles.BLEU)
-		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur)
+		# L'étiquette finit avant la lettre du niveau : « SURNOMBRE » au plancher de 12 px (1280 × 720) recule au lieu de la toucher.
+		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur, zone.size.x - 16.0 - minf(h - 8.0, 38.0))
 	if not p.is_empty():
 		var t := minf(h - 8.0, 38.0)
 		_lettre(bouton, zone.size.x - 8.0 - t, h / 2.0, p, t)
 
 ## Petite étiquette d'affectation, dans sa colonne.
-static func _etiquette(parent: Control, x: float, h: float, texte: String, couleur: Color) -> void:
+static func _etiquette(parent: Control, x: float, h: float, texte: String, couleur: Color, fin: float = INF) -> void:
 	var haut := minf(h - 6.0, 28.0)
 	var mot := texte.to_upper()
 	var police := C.font(700)
 	var large := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 22.0
-	var fond := D.rect(parent, Rect2(x, (h - haut) / 2.0, large, haut), Color(couleur, .15), Charte.RAYON_PILULE)
+	var fond := D.rect(parent, Rect2(minf(x, fin - large), (h - haut) / 2.0, large, haut), Color(couleur, .15), Charte.RAYON_PILULE)
 	var l := C.label(mot, 18, couleur, true, 700)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

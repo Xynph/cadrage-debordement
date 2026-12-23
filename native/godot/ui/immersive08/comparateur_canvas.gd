@@ -126,7 +126,7 @@ static func _tete(app: Control, page: Control, i: int, x: float, joueur: Diction
 		emplacement.text = "Choisir un joueur →"
 		emplacement.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		emplacement.add_theme_font_override("font", C.BODY)
-		emplacement.add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+		emplacement.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 		for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			emplacement.add_theme_color_override(nom, Charte.IVOIRE_2)
 		for etat: String in ["normal", "hover", "pressed", "focus"]:
@@ -230,8 +230,8 @@ static func _selecteur(app: Control, i: int, joueur: Dictionary, reserve: Array,
 	choix.clip_text = true
 	choix.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	choix.add_theme_font_override("font", C.BODY)
-	choix.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
-	choix.get_popup().add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	choix.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
+	choix.get_popup().add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 	# Le texte du joueur choisi est déjà sur la carte : la pastille ne dit que « Changer ».
 	for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
 		choix.add_theme_color_override(nom, Color.TRANSPARENT)

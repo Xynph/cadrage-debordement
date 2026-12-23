@@ -134,6 +134,6 @@ static func _charte(racine: Node) -> void:
 		if noeud is OptionButton: Kit.styler_liste(noeud)
 		elif noeud is CheckBox:
 			Kit.styler_case(noeud)
-			(noeud as CheckBox).add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+			(noeud as CheckBox).add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 		elif noeud is Label:
 			(noeud as Label).add_theme_font_override("font", Charte.TEXTE)

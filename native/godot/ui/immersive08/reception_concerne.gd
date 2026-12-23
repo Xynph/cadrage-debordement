@@ -125,11 +125,13 @@ static func _attachments(card: Panel, app: Control, state: Dictionary, message: 
 		var tasks := Canvas._tasks(app).slice(0,3)
 		if not tasks.is_empty():
 			if draw: D.text(card,x,y+18,"PRIORITÉS DE LA SEMAINE",17,C.GOLD,700,400)
-			var cell := (width - 32) / 3.0
+			# 1280 × 720 : intervalle resserré, le libellé le plus long tient en entier au plancher de 12 px.
+			var ecart := 6.0 if C.dense() else 16.0
+			var cell := (width - 2.0 * ecart) / 3.0
 			for index in tasks.size():
 				if not draw: break
 				var task: Array = tasks[index]
-				var action := D.button(card,Rect2(x+index*(cell+16),y+30,cell,Canvas._h(40)),task[0],func():
+				var action := D.button(card,Rect2(x+index*(cell+ecart),y+30,cell,Canvas._h(40)),task[0],func():
 					if task[1]=="Entraînement": app.Immersive.open_training(app)
 					else: app._navigate(task[1]),false,"arrow",true,app.accent,"InboxRecommendation"+str(index))
 				action.tooltip_text = task[0]

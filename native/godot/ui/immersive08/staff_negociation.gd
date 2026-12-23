@@ -532,7 +532,8 @@ static func _autres(app: Control, page: Control, zone: Rect2, person: Dictionary
 		_niveau(p, x, y + (pas - 36) / 2.0, c.get("level"), 36)
 		T.texte(p, x + 54, y + pas / 2.0 + 7, "≈ " + Salary.amount(roundi(float(membres[str(c.id)].bareme) / 50.0) * 50), Charte.IVOIRE_2, 19, 130)
 		var autre := str(c.id)
-		Kit.lien(p, Rect2(zone.size.x - 22 - 140, y + 4, 140, pas - 8), "Négocier →", func(): _pages().ouvrir(app, "contrat", {"staff_id": autre, "renew": false}), "StaffNegoOther_" + autre.validate_node_name(), 20, true)
+		var large_nego := maxf(140.0, Kit.largeur("Négocier →", 20) + 14.0)
+		Kit.lien(p, Rect2(zone.size.x - 22 - large_nego, y + 4, large_nego, pas - 8), "Négocier →", func(): _pages().ouvrir(app, "contrat", {"staff_id": autre, "renew": false}), "StaffNegoOther_" + autre.validate_node_name(), 20, true)
 	if not dense:
 		Kit.lien(p, Rect2(zone.size.x - 22 - 260, zone.size.y - 48, 260, 40), "Tous les candidats →", func():
 			var lecture: Dictionary = app.StaffViews.reading(app)

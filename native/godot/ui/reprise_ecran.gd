@@ -327,9 +327,12 @@ static func _montant(valeur: int) -> String:
 	if valeur == 0: return "≈ 0 k€"
 	return "≈ %s%d k€" % ["+" if valeur > 0 else "−", absi(roundi(valeur / 1000.0))]
 
-func _recette(parent: Control, centre: float, centre_y: float, valeur: int, taille: int, id: String) -> void:
+## `place` : largeur libre entre ses voisins ; trop juste (12 px réels en 1280 × 720), le « ≈ » se colle au montant.
+func _recette(parent: Control, centre: float, centre_y: float, valeur: int, taille: int, id: String, place: float = INF) -> void:
 	var couleur: Color = PRET if valeur > 0 else ALERTE if valeur < 0 else Charte.IVOIRE_2
-	D.text(parent, centre, centre_y + taille * .36, _montant(valeur), taille, couleur, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = id
+	var montant := _montant(valeur)
+	if _largeur(montant, taille, true) > place: montant = montant.replace("≈ ", "≈")
+	D.text(parent, centre, centre_y + taille * .36, montant, taille, couleur, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = id
 
 ## Trois barres (une, deux ou trois allumées) et le mot, calés à droite.
 func _fatigue(parent: Control, droite: float, centre_y: float, niveau: int, taille: int, id: String) -> void:
@@ -409,7 +412,7 @@ func _ligne(carte: Control, zone: Rect2, m: Dictionary, p: Dictionary, i: int, k
 	var base := y + 36
 	var large_niveau := _niveau(carte, x, base, place * .48, int(p.get("level", 0)), "AmicalNiveau_%d_%d" % [i, k], 18 if etroit else 19)
 	var gauche_fatigue := zone.size.x - 18.0 - 130.0
-	_recette(carte, (x + large_niveau + gauche_fatigue) / 2.0, base, int(p.get("receipts", 0)), 21 if etroit else 23, "AmicalRecette_%d_%d" % [i, k])
+	_recette(carte, (x + large_niveau + gauche_fatigue) / 2.0, base, int(p.get("receipts", 0)), 21 if etroit else 23, "AmicalRecette_%d_%d" % [i, k], gauche_fatigue - x - large_niveau - 14.0)
 	_fatigue(carte, zone.size.x - 16.0, base, int(p.get("fatigue", 0)), 17 if etroit else 19, "AmicalFatigue_%d_%d" % [i, k])
 
 ## (i) près du nom : mini-fiche du club après 0,5 s de survol (ou à la touche I), jamais au survol du nom.

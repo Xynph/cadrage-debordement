@@ -78,7 +78,7 @@ class NoteCurve extends Control:
 	func _draw() -> void:
 		if notes.is_empty(): return
 		var font := C.font(600)
-		var pixels := maxi(12, C.px(18))
+		var pixels := maxi(C.plancher, C.px(18))
 		var bas := clampf(floorf(minf(notes.min(), moyenne) - .5), 1.0, 9.0)
 		var haut := clampf(ceilf(maxf(notes.max(), moyenne) + .5), bas + 1.0, 10.0)
 		var left := float(C.px(64))
@@ -196,14 +196,14 @@ static func _titre(card: Panel, titre: String, badge: String = "") -> void:
 ## Touche de clavier dessinée (« Échap », « Maj ← → ») ; renvoie sa largeur en unités.
 static func _touche(parent: Control, x: float, ligne: float, texte: String) -> float:
 	var police := C.font(700)
-	var largeur := police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(17))).x/C.density+20
+	var largeur := police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(17))).x/C.density+20
 	D.rect(parent,Rect2(x,ligne-22,largeur,30),Charte.PANNEAU_3,3)
 	D.text(parent,x+10,ligne-1,texte,17,Charte.IVOIRE_2,700,largeur-12)
 	return largeur
 
 ## Largeur (unités) d'un texte de lien en DM Sans 500.
 static func _largeur(texte: String, taille: int) -> float:
-	return Charte.texte_moyen().get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(taille))).x/C.density + 12
+	return Charte.texte_moyen().get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(taille))).x/C.density + 12
 
 ## Lien texte (« ← Retour… », « Comparer → ») : bouton plat en DM Sans, focus visible ; largeur 0 = celle du texte.
 static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable, id: String, taille: int = 21) -> Button:
@@ -356,7 +356,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	var hero := cadre_bandeau(page,portrait,"FullPlayerHero")
 	var shirt_number: Variant = player.get("shirtNumber")
 	var number := G.n(shirt_number) if shirt_number != null else "—"
-	var shirt := _anton(D.text(hero,212,196,number,120,Color(Charte.IVOIRE,.16),800,120))
+	# Numéro à deux chiffres : corps réduit pour que le filigrane s'arrête avant la ligne de verdict.
+	var shirt := _anton(D.text(hero,212,196,number,100 if number.length() >= 2 else 120,Color(Charte.IVOIRE,.16),800,120))
 	shirt.name="FullPlayerNumber"
 	shirt.mouse_filter = Control.MOUSE_FILTER_PASS
 	shirt.tooltip_text = "Numéro sur la feuille de match" if shirt_number != null else "Aucun numéro sur la feuille de match"
@@ -393,7 +394,7 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		lien.focus_mode = Control.FOCUS_ALL
 		lien.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		lien.add_theme_font_override("font",C.font(700))
-		lien.add_theme_font_size_override("font_size",maxi(12,C.px(22)))
+		lien.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(22)))
 		for etat in ["font_color","font_focus_color"]: lien.add_theme_color_override(etat,Pastilles.BLEU)
 		lien.add_theme_color_override("font_hover_color",Charte.IVOIRE)
 		var plat := C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0)
@@ -447,6 +448,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	var lettre_p := Notation.largeur_note(note.potentiel_note,t_note)
 	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
 	phrase.name = "PlayerPotentielPhrase"
+	# Sur deux lignes dans sa colonne : la largeur prévue, même quand `D.text` élargit un texte à peine trop long.
+	phrase.size.x = C.px(2240-(1966+lettre_p+14))
 	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	phrase.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	phrase.size.y *= 2.1
@@ -494,15 +497,15 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 
 ## Ligne de verdict du bandeau (trait du club, texte, lien facultatif) ; `ids` : [ligne, lien, point].
 static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_texte: String, action: Callable, ids: Array) -> void:
-	D.rect(hero,Rect2(300,178,6,30),trait_club,0)
-	var ligne := D.text(hero,322,202,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
+	D.rect(hero,Rect2(300,175,6,30),trait_club,0)
+	var ligne := D.text(hero,322,199,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
 	ligne.name = ids[0]
 	if not lien_texte.is_empty():
 		var police := C.BODY
 		var corps_verdict := maxi(C.plancher,C.px(22))
 		var fin_texte := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density if not texte.is_empty() else 0.0)
 		var x := fin_texte + (18.0 if not texte.is_empty() else 0.0)
-		var lien := _lien(hero,Rect2(x,172,0,36),lien_texte,action,ids[1],21)
+		var lien := _lien(hero,Rect2(x,170,0,40),lien_texte,action,ids[1],21)
 		lien.tooltip_text = "Ouvrir le contrat et la prolongation"
 		# Même ligne de base que le verdict (texte du bouton centré entre les marges de son style) : à 1280 × 720, le lien
 		# ne descend plus sous la ligne et le bas de « jusqu'en » n'est plus coupé par le bord de l'en-tête.
@@ -518,7 +521,7 @@ static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_te
 		if not texte.is_empty():
 			var largeur_point := police.get_string_size("·",HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density
 			var debut_lien := x + (style_lien.get_margin(SIDE_LEFT) if style_lien != null else 0.0)/C.density
-			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,202,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
+			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,199,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
 			point.name = ids[2]
 			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -538,7 +541,7 @@ static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: 
 	tab.set_pressed_no_signal(choisi)
 	tab.focus_mode = Control.FOCUS_ALL
 	tab.add_theme_font_override("font",Charte.texte_moyen() if choisi else C.BODY)
-	tab.add_theme_font_size_override("font_size",maxi(12,C.px(21)))
+	tab.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(21)))
 	for etat in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
 		tab.add_theme_color_override(etat,Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	# Charte finale : onglet en pilule, actif = aplat crème (texte panneau).
@@ -565,7 +568,7 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 		bouton.flat = true
 		bouton.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		bouton.add_theme_font_override("font",C.BODY)
-		bouton.add_theme_font_size_override("font_size",maxi(12,C.px(18)))
+		bouton.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(18)))
 		bouton.add_theme_color_override("font_color",Charte.IVOIRE)
 		bouton.add_theme_color_override("font_disabled_color",Charte.IVOIRE_3)
 		if not bouton.visible:
@@ -868,7 +871,7 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	# Deux lignes (le libellé entier ne tient pas sur 184 px) : « MOYENNE SAISON » puis « N matchs ».
 	# Petite fenêtre (1280×720) : la police ne descend pas sous 12 px, le libellé entier déborderait : forme courte.
 	var libelle := "MOYENNE SAISON"
-	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
+	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
 	var legende := D.text(card,416,182,libelle,20,C.MUTED,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 	legende.name = "FullPlayerNoteMatches"
 	if matchs>0:

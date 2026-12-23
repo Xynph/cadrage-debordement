@@ -53,7 +53,7 @@ static func ouvrir(app: Control, page: Control) -> void:
 	croix.text = "✕"
 	croix.flat = true
 	croix.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	croix.add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+	croix.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 	croix.add_theme_color_override("font_color", Charte.IVOIRE_2)
 	croix.accessibility_name = "Fermer"
 	croix.pressed.connect(refermer)
@@ -118,7 +118,7 @@ static func _decoller(tuile: Control) -> void:
 	if tuile == null or C.density >= .7: return
 	var valeur := tuile.get_node_or_null(NodePath(str(tuile.name) + "Valeur")) as Control
 	if valeur == null: return
-	valeur.position.y -= float(maxi(12, C.px(14)) - C.px(14)) + 2.0
+	valeur.position.y -= float(maxi(C.plancher, C.px(14)) - C.px(14)) + 2.0
 
 static func _rang(donnees: Dictionary, categorie: String) -> Dictionary:
 	for competition: Dictionary in donnees.get("competitions", []):

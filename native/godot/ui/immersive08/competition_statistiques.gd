@@ -287,7 +287,7 @@ static func _pilule(parent: Node, zone: Rect2, texte: String, allumee: bool, tei
 		b.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, Charte.NOIR_PANNEAU if allumee else teinte)
 	b.add_theme_font_override("font", C.BOLD)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	b.clip_text = true
 	parent.add_child(b)
 	D.place(b, zone)
@@ -448,7 +448,7 @@ static func _menu_colonne(page, bouton: Button, index: int, etat: Dictionary) ->
 	menu.add_theme_font_override("font", C.BOLD)
 	menu.add_theme_font_size_override("font_size", maxi(13, C.px(22)))
 	menu.add_theme_font_override("font_separator", C.BOLD)
-	menu.add_theme_font_size_override("font_separator_size", maxi(12, C.px(16)))
+	menu.add_theme_font_size_override("font_separator_size", maxi(C.plancher, C.px(16)))
 	menu.add_theme_color_override("font_color", Charte.IVOIRE)
 	menu.add_theme_color_override("font_hover_color", Charte.OR)
 	menu.add_theme_color_override("font_separator_color", Charte.IVOIRE_3)
@@ -595,7 +595,10 @@ static func _bandeau_club(page, zone: Rect2, st: Dictionary) -> void:
 		var v := D.text(p, cx + 16, 58, str(chiffres[i][1]), 38, chiffres[i][2], 800, w - 20)
 		v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		v.name = "StatsLigue_" + str(chiffres[i][3])
-		D.text(p, cx + 16, 80, str(chiffres[i][0]), 15, C.MUTED, 700, w - 20)
+		var intitule := D.text(p, cx + 16, 80, str(chiffres[i][0]), 15, C.MUTED, 700, w - 20)
+		# Intitulé plus large que sa case (12 px réels en 1280 × 720) : le mot seul, il ne touche plus le filet voisin.
+		if " · " in intitule.text and intitule.get_theme_font("font").get_string_size(intitule.text, HORIZONTAL_ALIGNMENT_LEFT, -1, intitule.get_theme_font_size("font_size")).x > (w - 28) * C.density:
+			intitule.text = intitule.text.get_slice(" · ", 1)
 
 ## Chiffres de la ligue : matchs, points, essais, points par match (calculés du classement, rien d'inventé).
 static func _chiffres_ligue(page, st: Dictionary) -> Array:
@@ -862,7 +865,7 @@ static func _etiquettes_nuage(page, p: Node, cadre: Rect2, points: Array, pos: C
 			if not cadre.encloses(r): continue
 			var libre := true
 			for autre: Rect2 in pris:
-				if autre.intersects(r) and not autre.has_point(centre):
+				if autre.intersects(r) and autre != Rect2(centre - Vector2(taille, taille) / 2.0, Vector2(taille, taille)).grow(2):
 					libre = false
 					break
 			if not libre: continue

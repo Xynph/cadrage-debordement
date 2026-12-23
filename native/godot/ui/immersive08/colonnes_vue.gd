@@ -140,7 +140,7 @@ class Entete extends Button:
 		var apercu := Label.new()
 		apercu.text = "  %s  " % titre
 		apercu.add_theme_color_override("font_color", Charte.ENCRE)
-		apercu.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+		apercu.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		apercu.add_theme_stylebox_override("normal", C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PETIT, 6))
 		set_drag_preview(apercu)
 		return {"colonne": cle, "ecran": ecran}
@@ -179,7 +179,7 @@ static func bouton(parent: Control, zone: Rect2, nom: String, action: Callable) 
 	b.clip_text = true
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", C.BODY)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(etat, Charte.IVOIRE)
 	var normal := C.box(Color.TRANSPARENT, Charte.FILET, Charte.RAYON_PILULE, 0)
@@ -217,7 +217,7 @@ static func ouvrir(page: Control, entrees: Array, occupe: float, basculer: Calla
 		tuile.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tuile.mouse_default_cursor_shape = Control.CURSOR_ARROW if tuile.disabled else Control.CURSOR_POINTING_HAND
 		tuile.add_theme_font_override("font", C.BODY)
-		tuile.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+		tuile.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		var plein := C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PETIT, 8)
 		var vide := C.box(Color.TRANSPARENT, Charte.FILET, Charte.RAYON_PETIT, 8)
 		var fixe := C.box(Color(Charte.IVOIRE, .55), Color.TRANSPARENT, Charte.RAYON_PETIT, 8)

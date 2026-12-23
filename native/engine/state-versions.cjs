@@ -35,6 +35,8 @@ const UNTOUCHED = Object.freeze({
   epcr_validate: NONE,
   set_delegation: NONE, press_policy: NONE, club_follow: NONE, set_lineup: NONE, auto_lineup: NONE,
   set_intensite_auto: NONE,
+  // Brassard et consignes de match gardées (consignes-capitaine.cjs) : S.consignesCapitaine et le direct (sections légères).
+  brassard: NONE, consignes_match: NONE,
   club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE, match_incident_choice: NONE,
   manager_recruitment_watch: NONE, regen_shortlist: NONE,
   // Liste de suivi (liste-suivi.cjs) : S.listeSuivi, S.manager.watch et S.interclubSuivis (sections légères) seulement.

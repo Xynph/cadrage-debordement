@@ -83,7 +83,7 @@ static func _tuile(page: Control, zone: Rect2, t: Array, i: int) -> Button:
 	valeur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	valeur.name = "TrainingMetricValue"
 	if not str(t[3]).is_empty():
-		var l: float = Charte.TITRE_EXTRA.get_string_size(str(t[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+		var l: float = Charte.TITRE_EXTRA.get_string_size(str(t[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 		var suffixe := D.text(tuile, gauche + l + 10, base - 4, t[3], 18, Charte.IVOIRE_2, 500, zone.size.x - gauche - l - 22, HORIZONTAL_ALIGNMENT_LEFT, true)
 		suffixe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tuile.pressed.connect(func(): page._open_metric(i))

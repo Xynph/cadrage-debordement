@@ -96,7 +96,7 @@ func _onglets() -> void:
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		var h := C.reach(44.0)
 		D.tab_state(b, Vector2(largeur, h), choisi, "")
 		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 18)
@@ -124,7 +124,8 @@ func _filtres() -> void:
 			etat.poste = cible
 			etat.choisi = ""
 			app._render(false), actif, false, true)
-		x += Pastille.largeur(texte, actif) + 10
+		# Au plancher (1280 × 720), la coche de la pastille choisie l'élargit : la suivante part de sa vraie largeur.
+		x += (maxf(Pastille.largeur(texte, actif), p.size.x / C.density) if C.plancher > C.px(18) else Pastille.largeur(texte, actif)) + 10
 		p.name = "SuiviPoste_%d" % i
 
 func _filtrer() -> void:

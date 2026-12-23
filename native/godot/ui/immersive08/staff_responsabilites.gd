@@ -145,7 +145,7 @@ static func taches(app: Control) -> Array:
 	if soutien.get("context") is Dictionary: liste.append(soin.call("medical", "semaine", "Soins et retours de blessure", _premier(par, ["doctor", "physio"])))
 	if disponibles.get("doublon", false) == true:
 		liste.append(nouvelle.call("doublon", "semaine", "Semaine de doublon", adjoint, {"note": "Relais des internationaux et retours"}))
-	liste.append(nouvelle.call("courrier", "semaine", "Courrier courant", _gabi(), {"note": "Ni la presse ni les décisions obligatoires"}))
+	liste.append(nouvelle.call("courrier", "semaine", "Courrier courant", _gabi(), {"note": "Ni la presse ni les décisions obligatoires", "note_courte": "Ni presse ni décisions obligatoires"}))
 
 	# Été et centre.
 	if disponibles.get("ete", false) == true:
@@ -386,7 +386,11 @@ static func _ligne(app: Control, rangee: Control, t: Dictionary, largeur: float)
 	var d := -14.0  # la liste commence 14 unités après le bord du panneau
 	var note := str(t.note)
 	_mot(rangee, Rect2(X_TACHE + d, 10 if not note.is_empty() else 18, X_QUI - X_TACHE - 16, 32), str(t.titre), 24, Charte.IVOIRE, 700, false)
-	if not note.is_empty(): _mot(rangee, Rect2(X_TACHE + d, 42, X_QUI - X_TACHE - 16, 24), note, 17, Charte.IVOIRE_3, 500, false)
+	if not note.is_empty():
+		var sous := _mot(rangee, Rect2(X_TACHE + d, 42, X_QUI - X_TACHE - 16, 24), note, 17, Charte.IVOIRE_3, 500, false)
+		# Note trop longue pour sa colonne (12 px réels en 1280 × 720) : sa forme courte plutôt que « … ».
+		if t.has("note_courte") and sous.get_theme_font("font").get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, sous.get_theme_font_size("font_size")).x > (X_QUI - X_TACHE - 16) * C.density - 1.0:
+			sous.text = str(t.note_courte)
 	# « Moi / Staff » : boutons accolés, un clic applique.
 	var cadre := PanelContainer.new()
 	cadre.name = "RespChoix_" + cle

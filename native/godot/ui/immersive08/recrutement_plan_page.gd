@@ -185,7 +185,7 @@ static func construire_plan(page: Control, app: Control) -> void:
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", Charte.TITRE_GRAS)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(26)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(26)))
 		D.tab_state(b, Vector2(largeur, h), actif, "")
 		b.icon = null
 		if not actif:
@@ -218,7 +218,8 @@ static func construire_plan(page: Control, app: Control) -> void:
 		else:
 			D.rect(page, Rect2(c.x - 42, c.y - 64, 84, 84), Color(0, 0, 0, .25), 42, Color(Charte.IVOIRE, .35))
 			_texte(page, c.x, c.y + 54, "Personne", 24, ORANGE, 800, 200, HORIZONTAL_ALIGNMENT_CENTER)
-		var rond := D.rect(page, Rect2(c.x - 66, c.y - 72, 44, 44), Charte.PANNEAU, 22)
+		# Numéro du maillot : contre le bord gauche de la note, sans la recouvrir (une note à deux signes, « B+ », le touchait).
+		var rond := D.rect(page, Rect2(c.x - 89, c.y - 62, 44, 44), Charte.PANNEAU, 22)
 		_texte(rond, 22, 31, str(n), 26, Charte.IVOIRE, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
 	_liste_poste(page, app, ordres[choisi], choisi, saison, decalage)
 
@@ -291,7 +292,7 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 	chercher.add_theme_stylebox_override("focus", focus)
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: chercher.add_theme_color_override(etat, Charte.PANNEAU)
 	chercher.add_theme_font_override("font", Charte.TITRE_GRAS)
-	chercher.add_theme_font_size_override("font_size", maxi(12, C.px(32)))
+	chercher.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(32)))
 	chercher.pressed.connect(func():
 		var maillot := int(app.management_ui.market.get("plan_numero", 12))
 		ouvrir_recherche(app, maillot, "Depuis le plan d’effectif · %s" % Plan.POSTES[i].nom))

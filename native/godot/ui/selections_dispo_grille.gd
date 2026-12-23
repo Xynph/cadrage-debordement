@@ -145,7 +145,9 @@ static func doublure(app: Control, j: Dictionary, tous: Array) -> Dictionary:
 ## Largeurs des colonnes fixes (mesures de la maquette, à l'échelle) ; sous 1600 px : colonnes étroites, doublure en visage.
 static func _largeurs(app: Control) -> Dictionary:
 	var etroit := app.get_viewport_rect().size.x < 1600
-	return {"etroit": etroit, "joueur": C.px(480) if etroit else C.px(410), "conv": C.px(204), "doublure": C.px(112) if etroit else C.px(290)}
+	# 12 px réels en 1920 × 1080 : les colonnes fixes cèdent de la place aux matchs, pour garder le nom des clubs entier.
+	var juste: bool = not etroit and C.plancher > C.px(16)
+	return {"etroit": etroit, "joueur": C.px(480) if etroit else C.px(370 if juste else 410), "conv": C.px(204), "doublure": C.px(112) if etroit else C.px(230 if juste else 290)}
 
 ## Cellule de largeur fixe : son contenu ne pousse jamais la colonne.
 static func _cellule(largeur: int, marge: int = 0) -> Array:

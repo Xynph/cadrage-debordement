@@ -76,7 +76,7 @@ func _ligne_personne(parent: Control, p: Dictionary, zone: Rect2, avec_potentiel
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, Charte.IVOIRE)
 		bouton.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0))
 		bouton.add_theme_stylebox_override("hover", C.box(Color(Charte.IVOIRE, .08), Color.TRANSPARENT, 8, 0))

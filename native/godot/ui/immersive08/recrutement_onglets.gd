@@ -38,7 +38,8 @@ static func construire_compact(page: Control, app: Control, y: float, x: float) 
 	for entree: Array in [["MarketTabBase", "Base des joueurs", BASE], ["MarketTabPlan", "Plan d’effectif", PLAN], ["MarketTabXV", "Meilleur XV", XV], ["MarketTabRecherches", "Recherches", RECHERCHES]]:
 		var onglet: int = entree[2]
 		var id: String = entree[0]
-		x = _onglet(page, x, y, id, str(entree[1]), false, func(): aller(app, onglet, id), 22) + 4.0
+		# 720p : le texte est au plancher (plus gros que le corps 22), les onglets se resserrent pour ne pas toucher la tuile du budget.
+		x = _onglet(page, x, y, id, str(entree[1]), false, func(): aller(app, onglet, id), 22, 22.0 if C.plancher > C.px(22) else 40.0) + 4.0
 
 ## Titre « Recrutement » (seulement avec `titre`) et rangée des onglets, centrée sur `y`.
 static func construire(page: Control, app: Control, actif: int, y: float = 32.0, titre: bool = true) -> void:
@@ -72,8 +73,8 @@ static func construire(page: Control, app: Control, actif: int, y: float = 32.0,
 	for entree: Array in entrees:
 		x = _onglet(page, x, y, str(entree[0]), str(entree[1]), int(entree[2]) == actif, entree[3]) + 4.0
 
-static func _onglet(page: Control, x: float, y: float, id: String, libelle: String, choisi: bool, action: Callable, taille: int = TAILLE) -> float:
-	var largeur := Kit.largeur(libelle, taille) + 40.0
+static func _onglet(page: Control, x: float, y: float, id: String, libelle: String, choisi: bool, action: Callable, taille: int = TAILLE, marge: float = 40.0) -> float:
+	var largeur := Kit.largeur(libelle, taille) + marge
 	var h := C.reach(54.0)
 	var bouton := Button.new()
 	bouton.name = id
@@ -81,7 +82,7 @@ static func _onglet(page: Control, x: float, y: float, id: String, libelle: Stri
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
 	bouton.icon = null
 	for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:

@@ -35,8 +35,14 @@ func _build() -> void:
 		state.sort = "Note au poste"; app.roster_sort = "Note au poste"
 	var prets := preload("res://ui/immersive08/prets_page.gd")
 	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS and not prets.ouverts(app): state.immersive_tab = 0
+	var capitaines := preload("res://ui/immersive08/capitaines_page.gd")
+	if int(state.get("immersive_tab", 0)) == ONGLET_CAPITAINES and not capitaines.ouverts(app): state.immersive_tab = 0
 	_entete_page()
 	_onglets()
+	if int(state.get("immersive_tab", 0)) == ONGLET_CAPITAINES:
+		# Capitaines (22/12/2026, comme FM) : capitaine, vice et suppléants pour la saison (capitaines_page.gd).
+		capitaines.construire(self, app, HAUT_PAGE - 4)
+		return
 	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS:
 		# Prêts (maquette B du 08/12/2026) : glisser un joueur sur un club d'accueil (prets_page.gd).
 		prets.construire(self, app, HAUT_PAGE - 4)

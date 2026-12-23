@@ -66,7 +66,7 @@ func _pool_widget(panel: Control, pools: Array, selected: int, x: float, y: floa
 	var choice := OptionButton.new()
 	choice.name = "StandingsPoolChoice"
 	choice.add_theme_font_override("font", C.BOLD)
-	choice.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	choice.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	for pool: Dictionary in pools: choice.add_item(str(pool.get("label", "Poule")))
 	choice.select(selected)
 	choice.item_selected.connect(func(index: int):
@@ -167,7 +167,7 @@ func _division_menu(parent: Control, x: float, y: float, w: float) -> void:
 	main.name = "StandingsDivisionMenu"
 	main.text = _league_short(league) + ("   ·   ma compétition" if str(league.id) == own_league else "")
 	# Menu étroit (archives en 1280 × 720) : la mention « ma compétition » tombe plutôt que le nom d'être coupé (elle reste dans la liste).
-	var taille_menu := maxi(12, C.px(22))
+	var taille_menu := maxi(C.plancher, C.px(22))
 	var place := w * C.density - float(C.px(14) + C.px(40))
 	if C.BOLD.get_string_size(main.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_menu).x > place: main.text = _league_short(league)
 	main.focus_mode = Control.FOCUS_ALL
@@ -188,7 +188,7 @@ func _division_menu(parent: Control, x: float, y: float, w: float) -> void:
 		main.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: main.add_theme_color_override(key, Charte.IVOIRE)
 	main.add_theme_font_override("font", C.BOLD)
-	main.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	main.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 	parent.add_child(main)
 	D.place(main, Rect2(x, y, w, 42))
 	var arrow := Polygon2D.new()
@@ -258,7 +258,7 @@ func _item_menu(division: Dictionary, own_league: String) -> Button:
 		item.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: item.add_theme_color_override(key, Charte.IVOIRE)
 	item.add_theme_font_override("font", C.BOLD if selected else Charte.texte_moyen())
-	item.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	item.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	var detail := "%d clubs" % division.get("rows", []).size()
 	if str(division.id) == own_league:
 		var mine := _own_row()
@@ -412,7 +412,7 @@ func _zone_legend(parent: Node, zones: Array, x: float, top: float, body: Contro
 		var word := Zones.span_text(zone) + " " + Zones.short_label(zone)
 		var full := str(zone.get("symbol", "")) + " " + Zones.span_text(zone) + " " + str(zone.get("label", ""))
 		spoken.append(full)
-		var text_width: float = C.font(600).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(19))).x / C.density
+		var text_width: float = C.font(600).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density
 		var width := 16.0 + side + 8.0 + text_width + 16.0
 		var pill := Button.new()
 		pill.name = "StandingsZonePill_%d" % i
