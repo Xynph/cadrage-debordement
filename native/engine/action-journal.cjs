@@ -13,6 +13,7 @@
 //   renvoiScoreVersion sur une action : version du renvoi des rencontres mises au calendrier et des matchs créés pendant
 //   celle-ci (absent avant le lot : ancien renvoi, même pour une rencontre marquée).
 //   {"publication":"<sha256>"}                                                            sauvegarde complète en cours
+//   {"publication":"retrait","retirees":<n>}   les n actions qui précèdent sont annulées (fichier impossible à raccourcir)
 // Chaque action porte "contrats" : la version des règles de contrat du moteur qui l'a écrite (economy.js,
 // CONTRACT_RULES_VERSION). 3 : règles de main et salaires (prix accepté, calcul de juillet du directeur sportif) ;
 // 2 : règles de main seules (#1497). Sans ce champ (-3 au rejeu), calcul du jeu de base. La valeur explicite -4
@@ -214,6 +215,8 @@ function due(policy, last, now) {
 function createJournal(dataDir) {
   const file = path.join(dataDir, FILE);
   let entries = 0;
+  // Lignes annulées encore dans le fichier (ni raccourci ni marque possibles, fichier verrouillé) : à retirer avant tout ajout.
+  let aRetirer = null;
   const exists = () => fs.existsSync(file);
   const size = () => { try { return fs.statSync(file).size; } catch { return 0; } };
   function writeWhole(lines) {
@@ -229,23 +232,37 @@ function createJournal(dataDir) {
     try { fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   }
   // Nouveau journal vide, lié au profil publié `base` (remplacement atomique).
-  function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; }
+  function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; aRetirer = null; }
   function append(entry) {
     if (!exists()) throw Error('Journal d’actions introuvable : la dernière sauvegarde complète ne l’a pas créé.');
+    if (aRetirer) retirer(aRetirer);
     appendLine(entry); entries++;
   }
-  function markPublication(sha) { if (exists()) appendLine({ publication: sha }); }
+  function markPublication(sha) { if (aRetirer) retirer(aRetirer); if (exists()) appendLine({ publication: sha }); }
   // Annule les lignes ajoutées depuis `offset` (avance refusée après coup : la carrière revient à son départ).
   function truncate(offset, count) {
     if (!exists() || size() <= offset) return;
-    fs.truncateSync(file, offset); fsyncFile(file); entries = count;
+    const retirees = entries - count + (aRetirer?.retirees ?? 0); entries = count;
+    retirer({ offset, retirees });
+  }
+  // Fichier verrouillé un instant (antivirus, copie en cours) : trois essais, puis une ligne qui annule les précédentes à la
+  // relecture. Si rien n'est possible, le retrait est refait avant le prochain ajout, refusé tant qu'il échoue : une action
+  // annulée n'est jamais suivie d'une action valide que le chargement perdrait avec elle.
+  function retirer(demande) {
+    aRetirer = demande;
+    let erreur = null;
+    for (let essai = 0; essai < 3; essai++) {
+      try { if (size() > demande.offset) fs.truncateSync(file, demande.offset); fsyncFile(file); aRetirer = null; return; } catch (error) { erreur = error; }
+    }
+    if (demande.retirees > 0) try { appendLine({ publication: 'retrait', retirees: demande.retirees }); aRetirer = null; return; } catch { /* refait au prochain ajout */ }
+    throw erreur;
   }
   // Conserve le journal tel quel sous un autre nom (jamais supprimé) ; renvoie le nom donné.
   function preserve(reason) {
     if (!exists()) return null;
     const target = path.join(dataDir, 'journal-' + reason + '-' + randomUUID() + '.jsonl');
     fs.renameSync(file, target);
-    entries = 0;
+    entries = 0; aRetirer = null;
     return path.basename(target);
   }
   // Lecture au chargement : actions à rejouer sur le profil d'empreinte `current`.
@@ -273,7 +290,10 @@ function createJournal(dataDir) {
     }
     const actions = [];
     for (const line of lines.slice(start + 1)) {
-      if (line && typeof line.publication === 'string') continue;
+      if (line && typeof line.publication === 'string') {
+        if (Number.isInteger(line.retirees) && line.retirees > 0) actions.splice(Math.max(0, actions.length - line.retirees));
+        continue;
+      }
       if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       if (line.transferts !== undefined && line.transferts !== TRANSFERTS) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
