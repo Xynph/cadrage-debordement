@@ -176,7 +176,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if not arrivee.is_empty():
 			if bool(arrivee.get("oublier", true)): MainNavigation.arrive_at(m, str(arrivee.route))
 			else: m.route = str(arrivee.route)
-		elif m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
+		elif m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint", "restore_previous"] or not reception_id.is_empty()):
 			m._reset_reception(reception_id)
 			if m.has_meta("press_mail_origin"): m.remove_meta("press_mail_origin")
 			m.route = "Réception"
