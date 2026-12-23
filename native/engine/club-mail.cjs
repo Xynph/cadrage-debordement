@@ -1173,6 +1173,8 @@ const MAX_CARTES_DEPART = 60;
     return n;
   }
 
+  // Courrier à décision : il propose des réponses au manager (plan adverse, discipline…) ou lui demande d'agir (joker médical).
+  const aDecision = t => (t.reponses || []).length > 0 || t.nature === 'action';
   function receive(s, d) {
     typeInjuries(s, d);
     const st = ensure(s), F = facts(s, d);
@@ -1223,14 +1225,16 @@ const MAX_CARTES_DEPART = 60;
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
     // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
     let received = recit && !plafondAncien() ? 1 : 0;
-    const players = new Set(), plafond = plafondJour(s);
+    const players = new Set(), plafond = plafondJour(s), libre = plafond === Infinity;
     for (const c of candidates) {
       if (received >= plafond) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
-      if (!c.suite && !t.horsPlafond && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
+      // Carrière sans limite par jour : les courriers du lundi remplissent le plafond de la semaine avant la veille du match. Un
+      // courrier à décision n'y est donc pas soumis, sinon il se perdrait (plan adverse reçu 3 fois sur 9, convocation de discipline).
+      if (!c.suite && !t.horsPlafond && !(libre && aDecision(t)) && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
       // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
       if (c.player && players.has(c.player)) continue;
       const n = (t.formulations || []).filter(x => !x.motif).length || 1;
@@ -2028,8 +2032,8 @@ const MAX_CARTES_DEPART = 60;
   // Décision de Léo (22/12/2026) : « on peut retirer la limite ». Une carrière créée depuis porte S.courrierSansLimite (posé à la
   // création seulement, worker.cjs ; marque « courrierSansLimite » sur la ligne new_career du journal) : plus aucun plafond de mails
   // par jour, ni pour la tournée, ni pour le récit de défaite, ni pour les lettres du conseil (defis-conseil.cjs). Les plafonds par
-  // semaine et par catégorie, les intervalles et « un joueur n'écrit qu'une fois par jour » restent. Carrière sans ce marqueur
-  // (commencée avant) : cadence.maxParJour, comme avant.
+  // semaine et par catégorie n'y valent plus que pour les courriers sans décision (receive, aDecision) ; les intervalles et « un joueur
+  // n'écrit qu'une fois par jour » restent. Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
   const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
   const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
   function genreDefaite(F, r, blesse) {
