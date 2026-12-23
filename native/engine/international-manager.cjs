@@ -1,7 +1,8 @@
 'use strict';
 
 function factory() {
- // « libre » (23/12/2026) : ni club ni sélection (manager renvoyé, renvoi-manager.cjs ; sélectionneur seul qui quitte sa sélection).
+ // « libre » (23/12/2026) : ni club ni sélection (manager renvoyé, renvoi-manager.cjs). Mandat valide seulement dans une
+ // carrière où le conseil peut renvoyer (contexte `libre`) ; ailleurs il reste refusé, comme avant.
  const modes = ['club', 'nation', 'dual', 'libre'];
  const historyLimit = 40;
  const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -37,11 +38,11 @@ function factory() {
   return [...new Set(supportedNations)].filter(candidate => validNation(candidate) && candidate !== nation).sort();
  }
 
- function validateManagerRole(role, { supportedNations, date } = {}) {
+ function validateManagerRole(role, { supportedNations, date, libre = false } = {}) {
   if (role === undefined) return true;
   const supported = new Set(supportedNations);
   const validTenure = entry => typeof entry.club === 'boolean' && validDate(entry.since) &&
-   (entry.nation === null || validNation(entry.nation) && supported.has(entry.nation));
+   (entry.nation === null ? entry.club || libre : validNation(entry.nation) && supported.has(entry.nation));
   if (!record(role, 5) || role.version !== 1 || !validTenure(role) ||
    (date !== undefined && (!validDate(date) || role.since > date)) ||
    !Array.isArray(role.history) || role.history.length > historyLimit) return false;
@@ -55,9 +56,9 @@ function factory() {
  }
 
  function applyManagerRole(role, request, context) {
-  const { supportedNations, date, nationalOffer, clubOffer, activeClubId, matchInProgress } = context;
+  const { supportedNations, date, nationalOffer, clubOffer, activeClubId, matchInProgress, libre } = context;
   if (matchInProgress) throw Error('Changement de mandat indisponible pendant un match.');
-  if (!validDate(date) || date !== request.date || !validateManagerRole(role, { supportedNations, date })) {
+  if (!validDate(date) || date !== request.date || !validateManagerRole(role, { supportedNations, date, libre })) {
    throw Error('Le contexte de carrière a changé.');
   }
   const before = managerRole(role);
