@@ -13,6 +13,7 @@ const { test } = require('node:test');
 const DATA = require('../native/engine/club-mail.json');
 const M = require('./helpers/carriere-monde.cjs');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
+const { recevoirDeuxBoites } = require('./helpers/courrier-deux-boites.cjs');
 
 const MAX = DATA.cadence.maxParJour;
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -42,23 +43,26 @@ function creer(jeu) {
 }
 // Jour par jour jusqu'au soir du premier match du manager, joué : le lendemain (débrief, blessés, tour des championnats,
 // rivaux…) compte plus de candidats que de places dans la tournée.
-function jusquAuSoirDuMatch(jeu, m) {
+function jusquAuSoirDuMatch(jeu, m, chaqueJour = () => {}) {
   for (let i = 0; i < 80; i++) {
     m = jeu.regler(m);
+    chaqueJour(m);
     if (m.meta.calendarCadence?.matchReady && m.next) return M.jouerLeMatch(jeu, m);
     m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday }));
   }
   return assert.fail('aucun match du manager en 80 jours');
 }
 // Jour par jour jusqu'à `fin`, match du manager compris.
-function jouer(jeu, m, fin) {
+function jouer(jeu, m, fin, chaqueJour = () => {}) {
   for (let i = 0; i < 80 && m.meta.calendarToday < fin; i++) {
     m = jeu.regler(m);
+    chaqueJour(m);
     if (m.meta.calendarCadence?.matchReady && m.next) { m = M.jouerLeMatch(jeu, m); continue; }
     if (m.live) { m = jeu.regler(skipMatchTalk(jeu.call('finish_round'), jeu.call)); continue; }
     m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday }));
   }
   assert.ok(m.meta.calendarToday >= fin, 'carrière arrêtée le ' + m.meta.calendarToday);
+  chaqueJour(m);
   return m;
 }
 // Arrêt imprévu : copie du profil avec son journal, puis réouverture (le journal est rejoué).
@@ -118,36 +122,44 @@ test('Carrière commencée avant : jamais plus de trois par jour, même rouverte
     const creation = ligneCreation(dir);
     if (creation) assert.equal(creation.courrierSansLimite, undefined, 'aucune marque sur la ligne de création');
     assert.equal(vm(jeu, "nativeSystems.domain('clubMail').plafondJour(S)"), MAX);
-    m = jusquAuSoirDuMatch(jeu, m);
-    // La réception de demain rejouée sur deux copies de la carrière : sans marqueur, la tournée s'arrête au plafond ; avec le
-    // marqueur, les mêmes mails d'abord, puis tous les autres candidats du jour. Le reste de la carrière est le même dans les
-    // deux cas (recevoir un mail ne change rien au monde), la graine ne bouge pas. Essai refait chaque soir jusqu'à la veille
-    // d'un jour chargé (le lundi du débrief).
-    const graine = () => jeu.bridge.vm.seed();
-    const essai = demain => JSON.parse(vm(jeu, `(()=>{const directs=new Set(${JSON.stringify([...DEPOTS_DIRECTS])}),sans=o=>JSON.stringify({...o,clubMail:null,courrierSansLimite:null});
-      const essai=marque=>{const x=JSON.parse(JSON.stringify(S));if(marque)x.courrierSansLimite={version:1};nativeSystems.domain('clubMail').recevoir(x,'${demain}');
-        return {monde:sans(x),types:x.clubMail.mails.filter(m=>m.date==='${demain}'&&!directs.has(m.type)).map(m=>m.type)};};
-      const avec=essai(false),libre=essai(true);return JSON.stringify({memeMonde:avec.monde===libre.monde,avec:avec.types,libre:libre.types});})()`));
-    let demain = null, r = null;
-    for (let i = 0; i < 4 && !(r && r.libre.length > MAX); i++) {
-      if (i) m = jouer(jeu, m, demain);
-      demain = plus(m.meta.calendarToday, 1);
-      const avant = graine();
-      r = essai(demain);
-      assert.equal(graine(), avant, 'réception : graine inchangée');
-    }
-    console.log('Le ' + demain + ' : ' + r.avec.length + ' mails avec la limite (' + r.avec.join(', ') + '), ' + r.libre.length + ' sans (' + r.libre.join(', ') + ')');
-    assert.equal(r.avec.length, MAX, 'sans marqueur : la tournée du ' + demain + ' s’arrête au plafond');
-    assert.ok(r.libre.length > MAX, 'avec le marqueur : plus de ' + MAX + ' mails le ' + demain + ' (' + r.libre.length + ')');
-    assert.deepEqual(r.libre.slice(0, MAX), r.avec, 'mêmes premiers mails, les suivants en plus');
-    assert.equal(r.memeMonde, true, 'seule la boîte diffère');
-    // La vraie carrière continue : jamais plus de trois par jour, et la limite a bien joué.
-    m = jouer(jeu, m, plus(demain, 1));
+    // Chaque jour, le même courrier est aussi reçu par deux boîtes à part, sans et avec le marqueur, dans le même monde : la limite
+    // s'arrête à trois, le marqueur la lève, et rien d'autre que la boîte ne change. Suivi jusqu'au premier jour chargé (d'ordinaire
+    // le lundi du débrief), au plus deux semaines après le premier match.
+    let charge = null;
+    const suivre = m => {
+      if (charge) return;
+      const r = recevoirDeuxBoites(jeu, m.meta.calendarToday, { monde: true });
+      if (!r) return;
+      const [avec, libre] = [r.avec, r.sans].map(l => l.map(x => x.type).filter(type => !DEPOTS_DIRECTS.has(type)));
+      assert.equal(r.memeGraine, true, r.jour + ' : graine inchangée');
+      assert.equal(r.memeMonde, true, r.jour + ' : seule la boîte diffère');
+      assert.ok(avec.length <= MAX, r.jour + ' : ' + avec.length + ' mails avec la limite');
+      if (libre.length > MAX) charge = { jour: r.jour, avec, libre };
+    };
+    m = jusquAuSoirDuMatch(jeu, m, suivre);
+    for (let i = 0; i < 14 && !charge; i++) m = jouer(jeu, m, plus(m.meta.calendarToday, 1), suivre);
+    assert.ok(charge, 'un jour à plus de ' + MAX + ' mails sans la limite');
+    console.log('Le ' + charge.jour + ' : ' + charge.avec.length + ' mails avec la limite (' + charge.avec.join(', ') + '), ' + charge.libre.length + ' sans (' + charge.libre.join(', ') + ')');
+    assert.equal(charge.avec.length, MAX, 'sans marqueur : la tournée du ' + charge.jour + ' s’arrête au plafond');
+    const restants = [...charge.libre];
+    for (const type of charge.avec) { const i = restants.indexOf(type); assert.ok(i >= 0, type + ' reçu aussi sans la limite'); restants.splice(i, 1); }
+    // La vraie carrière : jamais plus de trois par jour, et la limite a bien joué.
+    m = jouer(jeu, m, plus(charge.jour, 1));
     const jours = tournee(jeu);
     for (const [d, l] of Object.entries(jours)) assert.ok(l.length <= MAX, d + ' : ' + l.length + ' mails de la tournée (' + l.join(', ') + ')');
     const [jour, types] = plusGrosJour(jours);
     console.log('Avec limite : ' + types.length + ' mails de la tournée le ' + jour + ' (' + types.join(', ') + ')');
     assert.equal(types.length, MAX, 'un jour au plafond');
+    // Convocation de discipline (décision du 23/12/2026) : son déclencheur ne se présente qu'un jour. Sixième carton jaune posé sur une
+    // copie de la carrière, plafond de la semaine de sa catégorie déjà rempli par des courriers sans décision : avec la limite elle
+    // se perd, sans la limite elle arrive.
+    const demain = plus(m.meta.calendarToday, 1);
+    const convocation = (marque, plein) => vm(jeu, `(()=>{const x=JSON.parse(JSON.stringify(S)),b=x.clubMail,r=[...x.history].reverse().find(r=>r.pair?.includes(x.club)&&r.stats);
+      r.stats[r.pair.indexOf(x.club)].yellows=${DATA.types.discipline.seuils.cartons}*((b.memo.cartons||0)+1);b.mails=b.mails.filter(m=>m.type!=='discipline'&&m.date<'${plus(demain, -7)}');
+      if(${marque})x.courrierSansLimite={version:1};
+      if(${plein})for(let i=0;i<${DATA.cadence.semaine.competition};i++)b.mails.push({id:'mail-'+(++b.seq),type:'rivaux',date:'${demain}',f:0,vars:{},player:null,status:'lu',choice:null});
+      nativeSystems.domain('clubMail').recevoir(x,'${demain}');return b.mails.filter(m=>m.type==='discipline'&&m.date==='${demain}').length;})()`);
+    assert.deepEqual({ place: convocation(false, false), plein: convocation(false, true), sansLimite: convocation(true, true) }, { place: 1, plein: 0, sansLimite: 1 }, 'convocation de discipline du ' + demain);
     // Le jeu à jour rouvre cette carrière (option de création active) : rien ne change, toujours pas de marqueur, et le
     // jour suivant reste sous la limite.
     const reference = etat(jeu);
