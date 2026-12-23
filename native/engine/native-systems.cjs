@@ -35,6 +35,7 @@ function bootstrap(){
  ${domains.affairesTransferts.prelude}
  ${domains.fragilite.prelude}
  const nativeProgressionAge=${JSON.stringify(require('./progression-age.json'))};
+ ${domains.jaugeConseil.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -276,6 +277,8 @@ domains.listeSuivi=require('./liste-suivi.cjs');
 // Défis de période du conseil (4 à 6 semaines, cochés seuls) ; inactif sans S.defisConseil, posé à la création par la marque
 // de journal `defisConseil` (native/engine/defis-conseil.cjs).
 domains.defisConseil=require('./defis-conseil.cjs');
+// Une seule confiance du conseil (S.trust) : résultats face à l'objectif, défis et objectif gardés d'un bilan à l'autre (native/engine/jauge-conseil.cjs).
+domains.jaugeConseil=require('./jauge-conseil.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
 // inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
 domains.enfantsPays=require('./enfants-pays.cjs');
