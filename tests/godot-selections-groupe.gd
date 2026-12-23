@@ -76,11 +76,12 @@ func tester() -> void:
 		var bouton := noeud("NationalSheetGroup") as Button
 		dans(bouton, ecran, "%s : bouton Groupe à l'écran" % str(taille))
 		if bouton == null: return
-		for voisin: String in ["NationalSection_sheet", "NationalSheetMode_manuel", "NationalSheetMode_vides", "NationalSheetReset", "NationalSheetStaff", "TacticsFeuille"]:
+		# Sélectionneur sans club : le menu de gauche remplace les onglets de section (menu_selection.gd).
+		verifier(noeud("NationalSection_sheet") == null, "%s : plus d'onglets de section au-dessus de la feuille" % str(taille))
+		for voisin: String in ["NationalSheetMode_manuel", "NationalSheetMode_vides", "NationalSheetReset", "NationalSheetStaff", "TacticsFeuille"]:
 			verifier(noeud(voisin) != null and not bouton.get_global_rect().grow(-1).intersects(noeud(voisin).get_global_rect()), "%s : Groupe ne couvre pas %s" % [str(taille), voisin])
 		verifier(noeud("NationalGroupCard").find_children("*", "TextureRect", true, false).size() == 6, "%s : cinq visages et le geste d'échange" % str(taille))
 		var voisin := noeud("NationalSheetMode_manuel").get_global_rect()
-		verifier(not noeud("NationalSection_sheet").get_global_rect().grow(-1).intersects(voisin), "%s : onglets et réglages séparés" % str(taille))
 		var vider := noeud("NationalSheetReset") as Button
 		verifier(absf(vider.get_global_rect().get_center().y - voisin.get_center().y) <= 1.0, "%s : réglages alignés" % str(taille))
 		var texte := vider.get_theme_font("font").get_string_size(vider.text, HORIZONTAL_ALIGNMENT_LEFT, -1, vider.get_theme_font_size("font_size")).x
@@ -131,6 +132,77 @@ func tester() -> void:
 	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
 	for i in 20: await process_frame
 	verifier(noeud("SelectionsPetiteFenetre") == null, "Échap ferme la fenêtre")
+	await liste_annoncee()
+
+## Avant le rassemblement : la liste annoncée s'ouvre depuis l'accueil des Sélections et depuis son courrier.
+func liste_annoncee() -> bool:
+	var Echange: Script = load("res://ui/selections_echange.gd")
+	# Matchs du rassemblement en cours confiés au staff, puis avance jusqu'à la liste suivante.
+	if not await Parcours.command_wait(app, self, verifier, "national_set_feuille_mode", {"mode": "vides"}): return false
+	# Trois mois à passer : rien à dessiner pendant l'avance (le rendu logiciel des captures dépassait le délai).
+	RenderingServer.render_loop_enabled = false
+	for essai in 60:
+		if not Echange.annonce(app.model.international).is_empty(): break
+		var jour := str(app.model.meta.calendarToday)
+		var match_du_jour: Variant = app.model.international.get("currentManagedFixture")
+		# Sans club, rien d'autre que le match de la sélection ne retient le temps.
+		var retenu: Array = load("res://ui/action_obligatoire.gd").en_attente(app.model).filter(func(a: Dictionary): return str(a.type) != "selection")
+		verifier(retenu.is_empty(), "%s : aucune décision de club pour un sélectionneur seul : %s · %s" % [jour, str(retenu), str(app.model.get("clubLife", {}).get("dilemmes", {}))])
+		var suite: bool = await Parcours.command_wait(app, self, verifier, "national_play_match", {"fromDate": jour, "fixtureId": match_du_jour.id}) if match_du_jour is Dictionary else await Parcours.command_wait(app, self, verifier, "advance_until_event", {"fromDate": jour})
+		if not suite: return false
+	RenderingServer.render_loop_enabled = true
+	var liste: Dictionary = Echange.annonce(app.model.international)
+	verifier(Array(liste.get("playerIds", [])).size() == 30 and convoques().is_empty(), "Liste de 30 joueurs, rassemblement pas commencé")
+	if liste.is_empty(): return false
+	# La fenêtre de l'avance du temps est fermée avant de regarder l'écran.
+	if is_instance_valid(app.continue_progress): app.continue_progress.dismiss()
+	app.management_ui.international_section = "callups"
+	app._navigate("Sélections")
+	for i in 8: await process_frame
+	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
+		root.size = taille
+		app._render()
+		for i in 8: await process_frame
+		var ecran := Rect2(Vector2.ZERO, app.get_viewport_rect().size)
+		var bouton := noeud("NationalAnnounceGroup") as Button
+		var chiffre := noeud("InternationalFigureCalled")
+		verifier(chiffre != null and not chiffre.find_children("*", "Label", true, false).filter(func(l: Label): return l.text == "30").is_empty(), "%s : la carte « Joueurs convoqués » porte la liste de 30" % str(taille))
+		dans(bouton, ecran, "%s : bouton de la liste à l'écran" % str(taille))
+		if bouton == null: return false
+		# « Ma liste » et « Rassemblement … » : au-dessus du plancher de 12 px, même en 720p.
+		var petits: Array = app.find_children("*", "Label", true, false).filter(func(l: Label): return l.is_visible_in_tree() and (l.text == "Ma liste" or l.text.begins_with("Rassemblement ")))
+		verifier(petits.size() == 2 and petits.all(func(l: Label): return l.get_theme_font_size("font_size") >= 13), "%s : « Ma liste » et « Rassemblement » lisibles (%s)" % [str(taille), str(petits.map(func(l: Label): return [l.text, l.get_theme_font_size("font_size")]))])
+		await capturer("annonce-accueil")
+		bouton.pressed.emit()
+		if not await attendre_moteur(): return false
+		for i in 5: await process_frame
+		dans(noeud("SelectionsPetiteFenetreCadre"), ecran, "%s : liste entière à l'écran" % str(taille))
+		verifier(lignes("GroupeConvoque_").size() == 30 and not lignes("GroupeAppelable_").is_empty(), "%s : liste et appelables" % str(taille))
+		await capturer("annonce-liste")
+		if taille.x != 1920: load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+		for i in 20: await process_frame
+	(lignes("GroupeConvoque_")[0] as Button).pressed.emit()
+	for i in 3: await process_frame
+	var sortant := str(lignes("GroupeConvoque_")[0].get_meta("joueur"))
+	var entrant := str(lignes("GroupeAppelable_")[0].get_meta("joueur"))
+	(lignes("GroupeAppelable_")[0] as Button).pressed.emit()
+	if not await attendre_moteur(): return false
+	var choisis: Array = Echange.annonce(app.model.international).get("playerIds", [])
+	verifier(choisis.size() == 30 and entrant in choisis and not sortant in choisis, "Liste retouchée, enregistrée par le moteur")
+	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+	for i in 20: await process_frame
+	# Le courrier de la liste ouvre la même fenêtre.
+	var Reponses: Script = load("res://ui/immersive08/reception_reponses.gd")
+	var courriers: Array = Array(app.model.international.mail).filter(func(m: Dictionary): return str(m.id).begins_with("annonce/"))
+	verifier(courriers.size() == 1 and Reponses._est_annonce(app, courriers[0]), "Un seul courrier, reconnu")
+	if courriers.is_empty(): return false
+	Reponses._open_international(app, courriers[0])
+	if not await attendre_moteur(): return false
+	for i in 5: await process_frame
+	verifier(lignes("GroupeConvoque_").any(func(b: Button): return str(b.get_meta("joueur")) == entrant), "Courrier : la liste s'ouvre, à jour")
+	load("res://ui/petite_fenetre.gd").fermer_derniere(self)
+	for i in 20: await process_frame
+	return true
 
 func souris(ou: Vector2, appui: bool) -> void:
 	var m := InputEventMouseMotion.new()

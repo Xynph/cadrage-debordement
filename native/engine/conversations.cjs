@@ -64,7 +64,7 @@ function factory(donnees){
   // Lot 5 : un cadre qui vient après une série de défaites veut être écouté et parler du groupe ; la flatterie sonne faux.
   cadre:Object.freeze({ecoute:1,collectif:1,eloge:-1})});
  // Courriers qui demandent à te voir (club-mail.json) -> sujet de la conversation ; REPONSE : réponse « Le recevoir » du courrier.
- const COURRIERS=Object.freeze({temps_de_jeu:'temps_jeu',relance_temps_de_jeu:'temps_jeu',promesse_rompue:'temps_jeu',cadre_rdv:'cadre'}),REPONSE='entretien';
+ const COURRIERS=Object.freeze({temps_de_jeu:'temps_jeu',relance_temps_de_jeu:'temps_jeu',promesse_rompue:'temps_jeu',role_avertissement:'temps_jeu',role_ultimatum:'temps_jeu',role_depart:'temps_jeu',cadre_rdv:'cadre'}),REPONSE='entretien';
  // Bonne fin (bilan en hausse, sans rupture) d'un courrier reçu : sa réponse existante en tête à tête (mêmes effets, même apply de
  // club-mail) au lieu de « Le recevoir » ; mauvaise fin : « Le recevoir », sans effet.
  const REPONSE_BONNE=Object.freeze({cadre_rdv:'recevoir',promesse_rompue:'expliquer'});
@@ -181,6 +181,8 @@ function factory(donnees){
   if(rompues(p,s)>0&&(nature==='promesse'||nature==='soutien'))r-=2;
   if(nature!=='conclure'&&c.tours.some(t=>phrase(t.p)?.nature===nature))r--;
   r+=[-1,0,0,1][hache(cle+':imprevu')%4];
+  // Rôle promis non tenu, il a écrit (role-contrat.cjs) : neutre au mieux, sauf si on lui promet du temps de jeu.
+  if(nature!=='promesse'&&typeof rolePromisEcrit==='function'&&rolePromisEcrit(p?.id))r=Math.min(0,r);
   return borne(r,-BORNE,BORNE);
  }
  const degreDe=r=>r>=3?'tres_bien':r>=1?'bien':r===0?'neutre':r>=-2?'mal':'tres_mal';

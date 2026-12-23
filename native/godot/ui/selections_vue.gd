@@ -88,6 +88,13 @@ static func _pastille(texte: String, couleur: Color, icone: String, taille: int 
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return p
 
+## Même pastille, au-dessus de 12 px à l'écran même en 720p (la fenêtre y réduit encore un peu la page : 12 s'affichait à 11,7).
+static func _pastille_lisible(texte: String, couleur: Color, icone: String, taille: int) -> Control:
+	var p := _pastille(texte, couleur, icone, taille)
+	for l: Label in p.find_children("*", "Label", true, false):
+		if l.get_theme_font_size("font_size") < 13: l.add_theme_font_size_override("font_size", 13)
+	return p
+
 static func _drapeau(app: Control, nation_id: Variant, largeur: int) -> Control:
 	var iv := _iv()
 	var d: Control = iv.nation_badge(iv.team_by_id(app.model, str(nation_id)), largeur)
@@ -365,12 +372,18 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 	var offres := 0
 	for job: Variant in postes:
 		if job is Dictionary and (str(job.get("status", "")) == "offre" or job.get("offerReceived", false) == true): offres += 1
+	# Liste annoncée avant le rassemblement : le chiffre est celui de la liste, pas « 0 · Groupe au complet ».
+	var annonces: int = Array(load("res://ui/selections_echange.gd").annonce(international).get("playerIds", [])).size()
 	var cartes := [
-		["JOUEURS CONVOQUÉS", G.n(appeles), Charte.REPOS, "" if appeles > 0 else "Groupe au complet", "people", "InternationalFigureCalled", "availability"],
+		["JOUEURS CONVOQUÉS", G.n(annonces if annonces > 0 else appeles), Charte.REPOS, "Ma liste" if annonces > 0 else "" if appeles > 0 else "Groupe au complet", "people", "InternationalFigureCalled", "availability"],
 		["PROCHAINE FENÊTRE", valeur_fenetre, Charte.INTENSIF, delai, "hourglass", "InternationalFigureReturn", "availability"],
 		["COMPÉTITIONS SUIVIES", G.n(international.get("editions", []).size()), Charte.MORAL, "", "trophy", "InternationalFigureEditions", "editions"],
 		["POSTES DE SÉLECTIONNEUR", G.n(postes.size()), Charte.CONFIANCE, "%d %s" % [offres, "offre reçue" if offres == 1 else "offres reçues"] if offres > 0 else "", "mail", "InternationalFigureJobs", "offers"],
 	]
+	# Sans club : les convoqués sont déjà listés à côté, et les fenêtres se lisent au Calendrier.
+	if _iv().nation_only(app.model):
+		cartes[0][6] = ""
+		cartes[1][6] = "Calendrier"
 	for c: Array in cartes:
 		var couleur: Color = c[2]
 		var carte := PanelContainer.new()
@@ -387,11 +400,11 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 		C.fill(legende)
 		legende.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		haut.add_child(legende)
-		if not str(c[3]).is_empty(): haut.add_child(_pastille(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 16))
+		if not str(c[3]).is_empty(): haut.add_child(_pastille_lisible(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 16))
 		var chiffre := _anton(c[1], 46, Charte.IVOIRE)
 		chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		col.add_child(chiffre)
-		_plat(carte, aller.bind(c[6]), c[5] + "Lien", "%s · %s" % [c[0], c[1]])
+		if not str(c[6]).is_empty(): _plat(carte, aller.bind(c[6]), c[5] + "Lien", "%s · %s" % [c[0], c[1]])
 		rangee.add_child(carte)
 	return rangee
 
@@ -408,7 +421,11 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	var cadre := PanelContainer.new()
 	cadre.name = "InternationalGroupe"
 	cadre.set_meta("immersive_style_applied", true)
-	var vert := appeles == 0
+	# Liste annoncée avant le rassemblement (22/12/2026) : le pavé la porte et ouvre la fenêtre « Groupe ».
+	var Echange: Script = load("res://ui/selections_echange.gd")
+	var liste: Dictionary = Echange.annonce(international)
+	var annoncee := not liste.is_empty()
+	var vert := appeles == 0 and not annoncee
 	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU.lerp(Charte.CONDITION if vert else Charte.REPOS, .2), Color.TRANSPARENT, Charte.RAYON_PANNEAU, 12))
 	var rangee := C.h(18)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -428,14 +445,15 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	C.fill(mots)
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rangee.add_child(mots)
-	mots.add_child(_anton("GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
+	mots.add_child(_anton("MA LISTE · %d" % Array(liste.get("playerIds", [])).size() if annoncee else "GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
 	var pastilles := HFlowContainer.new()
 	pastilles.add_theme_constant_override("h_separation", C.px(10))
 	pastilles.add_theme_constant_override("v_separation", C.px(6))
 	mots.add_child(pastilles)
 	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.
 	var par_nation: Array = (donnees.convoques as Array).filter(func(g: Dictionary): return str(g.etat) != "revenu")
-	if par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
+	if annoncee: pastilles.add_child(_pastille_lisible("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 18))
+	elif par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
 	for g: Dictionary in par_nation:
 		var puce := C.h(C.px(6))
 		puce.name = "InternationalGroupeNation_" + str(g.nation).validate_node_name()
@@ -445,7 +463,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 		pastilles.add_child(puce)
 	var today: String = donnees.today
 	var proche: Dictionary = Availability.prochaine_fenetre(donnees.dispo, today)
-	if not proche.is_empty(): pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
+	if not proche.is_empty() and not annoncee: pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
 	if not vert:
 		var visages := C.h(6)
 		mots.add_child(_optionnel(visages, 6.0))
@@ -453,7 +471,26 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 			var p: Dictionary = joueurs[i]
 			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
 	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige).
-	var bouton := _plat(cadre, func(): Availability.open(app), "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
+	var bouton: Button
+	if annoncee:
+		# Même geste que la carte « Groupe » de la feuille de match : rond ivoire aux deux flèches.
+		var rond_geste := PanelContainer.new()
+		rond_geste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var disque := C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 10)
+		disque.shadow_size = 0
+		rond_geste.add_theme_stylebox_override("panel", disque)
+		rond_geste.custom_minimum_size = Vector2(C.px(60), C.px(60))
+		rond_geste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rond_geste.add_child(C.icon("echange", 36, Charte.PANNEAU))
+		rangee.add_child(rond_geste)
+		bouton = _plat(cadre, func(): Echange.ouvrir(app), "NationalAnnounceGroup", "Ma liste, %d joueurs" % Array(liste.get("playerIds", [])).size())
+	else:
+		# Sans club : la feuille de match, ou le Bureau hors rassemblement (menu_selection.gd).
+		var ouvrir := func(): Availability.open(app)
+		if _iv().nation_only(app.model):
+			var menu: Script = load("res://ui/menu_selection.gd")
+			ouvrir = func(): aller.call("sheet" if menu.feuille(app) else "fiche")
+		bouton = _plat(cadre, ouvrir, "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
 	# Le détail des convoqués vit dans la liste de droite (« Mes convoqués », groupée par sélection, format B).
 	return cadre

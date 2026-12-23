@@ -108,6 +108,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		elif destination in ["international", "national_job"]:
 			var caption := "Voir les offres de sélection" if destination == "national_job" else "Ouvrir les sélections"
 			if _has_match_sheet(app, event): caption = "Préparer la feuille de match"
+			elif _est_annonce(app, event): caption = "Voir la liste"
 			elif _is_club_return(app, event): caption = "Voir le retour" if _retour_doublon(app) else "Voir l’effectif"
 			D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, _open_international.bind(app,event)),true,"arrow",false,app.accent,"InboxOpenInternational")
 	else:
@@ -193,6 +194,12 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 	else:
 		app.management_ui.international_nation = str(event.get("nation", ""))
 	app._navigate("Sélections")
+	if _est_annonce(app, event): load("res://ui/selections_echange.gd").ouvrir(app)
+
+## Courrier de la liste annoncée encore ouverte (avant le premier jour du rassemblement).
+static func _est_annonce(app: Control, event: Dictionary) -> bool:
+	var liste: Dictionary = load("res://ui/selections_echange.gd").annonce(app.model.get("international", {}))
+	return not liste.is_empty() and str(event.get("id", "")) == "annonce/%s/%s/%s" % [liste.competitionId, liste.nation, liste["from"]]
 
 static func _retour_doublon(app: Control) -> bool:
 	return not (Doublon.donnees(app.model).get("retours", []) as Array).is_empty()
