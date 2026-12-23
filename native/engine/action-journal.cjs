@@ -89,6 +89,8 @@
 // "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
 // defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
+// "consignesCapitaine":true (seulement sur la ligne new_career) : la carrière garde les consignes de match d'une rencontre à l'autre et
+// connaît un capitaine et un vice (S.consignesCapitaine, consignes-capitaine.cjs, 22/12/2026) ; sans ce champ, rien, comme avant.
 // "courrierSansLimite":true (seulement sur la ligne new_career) : la carrière porte S.courrierSansLimite, plus aucun plafond de
 // mails par jour (club-mail.cjs plafondJour, defis-conseil.cjs ; décision de Léo du 22/12/2026) ; sans ce champ, la carrière
 // rejouée garde cadence.maxParJour (3), comme avant.

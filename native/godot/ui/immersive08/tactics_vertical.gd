@@ -12,6 +12,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const Brassard = preload("res://ui/immersive08/consignes_brassard.gd")
 const SousPages = preload("res://ui/immersive08/tactics_sous_pages.gd")
 const Poste = preload("res://ui/immersive08/tactics_poste.gd")
 const Notation = preload("res://ui/notation_staff.gd")
@@ -249,6 +250,17 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		Sante.une(app, bouton, maxf(2.0, px - Sante.taille().x + 8.0), 28.0 if avis.has(slot) else 6.0, person)
 		var sante := Sante.etats(app, person)
 		accessible += "%s · %s" % [str(person.get("name", "")), Poste.accessible(note, familiarite)]
+		# Brassard : « C » au bas du portrait, à droite (le numéro est à gauche), « V » pour le vice (consignes_brassard.gd).
+		var brassard := "" if Selection.nation(app) else Brassard.marque(app, id)
+		if not brassard.is_empty():
+			var capitaine := brassard == "C"
+			# Au moins 16 px réels ; le « V » sombre garde un filet ivoire pour se détacher d'un portrait sombre.
+			var bl := maxf(30.0, 18.0 / C.density)
+			var bh := maxf(26.0, 16.0 / C.density)
+			var puce_b := Kit.puce(bouton, Rect2(w / 2.0 + 4.0 - bl, cote + 2.0 - bh, bl, bh), brassard, Charte.IVOIRE if capitaine else Charte.PANNEAU_3, Charte.ENCRE if capitaine else Charte.IVOIRE, "TacticsBrassard%02d" % (slot + 1))
+			puce_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if not capitaine: puce_b.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_3, Charte.IVOIRE, Charte.RAYON_PETIT, 0))
+			accessible += " · capitaine" if capitaine else " · vice-capitaine"
 		if not sante.is_empty(): accessible += " · " + Sante.mot(sante[0]).to_lower()
 		if not texte_forme.is_empty(): accessible += " · condition " + texte_forme
 		if palier != null: accessible += " · moral : " + mot_moral(int(palier)).to_lower()

@@ -62,6 +62,7 @@ const ANCIEN = [
   ["nativeAncienEnfantsPays", "replay.enfantsPays!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienGroupeSelection", "replay.c==='national_set_groupe'&&replay.groupeSelection!==true"],
   ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienConsignesCapitaine", "replay.c==='new_career'&&replay.consignesCapitaine!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"],
   ["nativeAncienAttribution", "replay.attributionMatch!==true"]
 ];

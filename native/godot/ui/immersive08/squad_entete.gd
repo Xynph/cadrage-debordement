@@ -192,7 +192,10 @@ func _onglets() -> void:
 		focus_onglet.set_expand_margin_all(2)
 		onglet.add_theme_stylebox_override("focus", focus_onglet)
 		x += largeur + 8.0
-	if preload("res://ui/immersive08/prets_page.gd").ouverts(app): _onglet_prets(x, y, courant)
+	if preload("res://ui/immersive08/prets_page.gd").ouverts(app):
+		_onglet_prets(x, y, courant)
+		x += _largeur("Prêts", 19) + 44.0 + (36.0 if preload("res://ui/immersive08/prets_page.gd").en_cours(app.model) > 0 else 0.0) + 8.0
+	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app): _onglet_capitaines(x, y, courant)
 	# Prêts : la droite de la rangée porte les repères de la règle.
 	if courant == ONGLET_PRETS: return
 	# À droite : changer d'onglet, comparer, Vestiaire.
@@ -238,14 +241,31 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 		badge.name = "PretsBadge"
 		D.text(badge, 14, 21, str(nombre), 17, Charte.ENCRE, 800, 28, HORIZONTAL_ALIGNMENT_CENTER)
 
+## Onglet « Capitaines » (carrières qui ont le brassard).
+func _onglet_capitaines(x: float, y: float, courant: int) -> void:
+	var actif := courant == ONGLET_CAPITAINES
+	var largeur := _largeur("Capitaines", 19) + 44.0
+	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Capitaines", func():
+		state.immersive_tab = ONGLET_CAPITAINES
+		state.erase("plan_fenetre")
+		app._render(), "RosterTab%d" % ONGLET_CAPITAINES, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
+	onglet.accessibility_name = "Onglet Capitaines" + (" · actif" if actif else "")
+	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
+	onglet.icon = null
+	var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
+	focus_onglet.set_expand_margin_all(2)
+	onglet.add_theme_stylebox_override("focus", focus_onglet)
+
 func _planificateur() -> bool:
 	return int(state.get("immersive_tab", 0)) == 4
 
 func _onglet_suivant() -> void:
-	var total := VUES.size() + (1 if preload("res://ui/immersive08/prets_page.gd").ouverts(app) else 0)
-	var i := (int(state.get("immersive_tab", 0)) + 1) % total
+	var onglets: Array = range(VUES.size())
+	if preload("res://ui/immersive08/prets_page.gd").ouverts(app): onglets.append(ONGLET_PRETS)
+	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app): onglets.append(ONGLET_CAPITAINES)
+	var i: int = onglets[(onglets.find(int(state.get("immersive_tab", 0))) + 1) % onglets.size()]
 	state.immersive_tab = i
-	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste","Poste"][i]
+	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste","Poste","Poste"][i]
 	state.descending = i in [1,3]
 	app.roster_sort = state.sort
 	app._render()
