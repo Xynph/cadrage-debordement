@@ -248,7 +248,7 @@ test('Courrier : jamais plus de lettres par jour que le plafond de la boîte, la
 test('Carrière sans limite de courriers : boîte du jour déjà pleine, la lettre du président part le jour même', { timeout: 600000 }, () => {
   const jeu = carriere(undefined, { courrierSansLimite: true });
   try {
-    assert.deepEqual(json(jeu, 'S.courrierSansLimite'), { version: 1 });
+    assert.deepEqual(json(jeu, 'S.courrierSansLimite'), { version: 2 });
     const max = json(jeu, 'nativeClubMailData.cadence.maxParJour');
     vm(jeu, "S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
     vm(jeu, `(()=>{const d=CDWorldCareer.calendarToday(S),st=S.clubMail;let n=st.mails.filter(m=>m.date===d).length;

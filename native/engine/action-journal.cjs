@@ -92,6 +92,9 @@
 // "courrierSansLimite":true (seulement sur la ligne new_career) : la carrière porte S.courrierSansLimite, plus aucun plafond de
 // mails par jour (club-mail.cjs plafondJour, defis-conseil.cjs ; décision de Léo du 22/12/2026) ; sans ce champ, la carrière
 // rejouée garde cadence.maxParJour (3), comme avant.
+// "courrierSansPlafond":true (seulement sur la ligne new_career, avec la précédente) : S.courrierSansLimite en version 2, ni
+// plafond de mails par semaine et par catégorie, ni « un joueur n'écrit qu'une fois par jour » (club-mail.cjs receive, 23/12/2026) ;
+// sans ce champ, version 1 : les deux règles restent (le plafond, pour les seuls courriers sans décision).
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
 // "defaiteRecit":true : après une défaite marquante (derby, au bout du suspense, lourde, blessure en match, 2e de suite), un mot

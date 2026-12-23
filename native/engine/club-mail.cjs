@@ -1242,18 +1242,19 @@ const MAX_CARTES_DEPART = 60;
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
     // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
     let received = recit && !plafondAncien() ? 1 : 0;
-    const players = new Set(), plafond = plafondJour(s), libre = plafond === Infinity;
+    const players = new Set(), plafond = plafondJour(s), libre = plafond === Infinity, sansPlafond = s.courrierSansLimite?.version >= 2;
     for (const c of candidates) {
       if (received >= plafond) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
-      // Carrière sans limite par jour : les courriers du lundi remplissent le plafond de la semaine avant la veille du match. Un
-      // courrier à décision n'y est donc pas soumis, sinon il se perdrait (plan adverse reçu 3 fois sur 9, convocation de discipline).
-      if (!c.suite && !t.horsPlafond && !(libre && aDecision(t)) && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
-      // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
-      if (c.player && players.has(c.player)) continue;
+      // Plafond de la semaine : plus aucun depuis la version 2 du marqueur (23/12/2026), sinon une lettre dont le jour est passé se
+      // perd. Version 1 : les courriers du lundi le remplissaient avant la veille du match, il n'y vaut plus pour un courrier à décision.
+      if (!c.suite && !sansPlafond && !t.horsPlafond && !(libre && aDecision(t)) && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
+      // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour. Version 2 : seulement pour deux lettres de repos, qui diraient la
+      // même chose ; sinon un anniversaire ou un jalon tombé le jour d'une autre lettre se perdait.
+      if (c.player && players.has(c.player) && (!sansPlafond || c.repos && st.memo.repos?.joueurs?.[c.player] === d)) continue;
       const n = (t.formulations || []).filter(x => !x.motif).length || 1;
       let f = hash(d + '|' + s.club + '|' + key) % n;
       if (n > 1 && st.memo.lastF[c.type] === f) f = (f + 1) % n;
@@ -2054,9 +2055,10 @@ const MAX_CARTES_DEPART = 60;
   const plafondAncien = () => globalThis.nativeAncienPlafondRecit === true;
   // Décision de Léo (22/12/2026) : « on peut retirer la limite ». Une carrière créée depuis porte S.courrierSansLimite (posé à la
   // création seulement, worker.cjs ; marque « courrierSansLimite » sur la ligne new_career du journal) : plus aucun plafond de mails
-  // par jour, ni pour la tournée, ni pour le récit de défaite, ni pour les lettres du conseil (defis-conseil.cjs). Les plafonds par
-  // semaine et par catégorie n'y valent plus que pour les courriers sans décision (receive, aDecision) ; les intervalles et « un joueur
-  // n'écrit qu'une fois par jour » restent. Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
+  // par jour, ni pour la tournée, ni pour le récit de défaite, ni pour les lettres du conseil (defis-conseil.cjs). Version 2 (marque
+  // « courrierSansPlafond », 23/12/2026 : « aucune lettre évincée ») : ni plafond par semaine, ni « un joueur n'écrit qu'une fois par jour »
+  // (receive) ; seuls restent les délais de repos des types. Version 1 (carrières créées entre les deux) : ces deux règles restent, le
+  // plafond par semaine pour les seuls courriers sans décision (aDecision). Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
   const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
   const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
   function genreDefaite(F, r, blesse) {
@@ -2258,7 +2260,7 @@ const MAX_CARTES_DEPART = 60;
   }
 
   function validate(s) {
-    check(!s || s.courrierSansLimite === undefined || (obj(s.courrierSansLimite) && s.courrierSansLimite.version === 1 && Object.keys(s.courrierSansLimite).length === 1), 'marqueur du courrier sans limite invalide');
+    check(!s || s.courrierSansLimite === undefined || (obj(s.courrierSansLimite) && [1, 2].includes(s.courrierSansLimite.version) && Object.keys(s.courrierSansLimite).length === 1), 'marqueur du courrier sans limite invalide');
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
     check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && obj(st.memo), 'boîte invalide');

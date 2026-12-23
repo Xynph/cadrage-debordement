@@ -85,15 +85,15 @@ test('Carrière nouvelle : marqueur posé à la création, plus de trois courrie
   const jeu = ouvrir(dir, { courrierSansLimite: true });
   try {
     let m = creer(jeu);
-    assert.deepEqual(marqueur(jeu), { version: 1 }, 'marqueur posé à la création');
+    assert.deepEqual(marqueur(jeu), { version: 2 }, 'marqueur posé à la création');
     const creation = ligneCreation(dir);
-    if (creation) assert.equal(creation.courrierSansLimite, true, 'marque sur la ligne de création du journal');
+    if (creation) assert.deepEqual([creation.courrierSansLimite, creation.courrierSansPlafond], [true, true], 'marques sur la ligne de création du journal');
     assert.equal(vm(jeu, "nativeSystems.domain('clubMail').plafondJour(S)"), Infinity);
     // Le valideur de la carrière connaît le marqueur, et refuse autre chose que lui.
     vm(jeu, 'validateCareer(S)');
     const refus = code => vm(jeu, `(()=>{try{nativeSystems.domain('clubMail').validate({courrierSansLimite:${code}});return 'ok';}catch(e){return e.message;}})()`);
-    assert.equal(refus('{version:1}'), 'ok');
-    for (const code of ['true', '{version:2}', '{version:1,max:9}']) assert.match(refus(code), /sans limite invalide/, code);
+    for (const code of ['{version:1}', '{version:2}']) assert.equal(refus(code), 'ok', code);
+    for (const code of ['true', '{version:3}', '{version:2,max:9}']) assert.match(refus(code), /sans limite invalide/, code);
     m = jusquAuSoirDuMatch(jeu, m);
     m = jouer(jeu, m, plus(m.meta.calendarToday, 2));
     const [jour, types] = plusGrosJour(tournee(jeu));
@@ -104,7 +104,7 @@ test('Carrière nouvelle : marqueur posé à la création, plus de trois courrie
     // Le jeu rouvert SANS l'option (elle ne sert qu'à la création) : même carrière, marqueur toujours là.
     const reference = etat(jeu);
     rouvrir(dir, {}, rejeu => {
-      assert.deepEqual(marqueur(rejeu), { version: 1 }, 'marqueur gardé au rejeu');
+      assert.deepEqual(marqueur(rejeu), { version: 2 }, 'marqueur gardé au rejeu');
       assert.deepEqual(etat(rejeu), reference, 'carrière rejouée identique');
     });
   } finally {
@@ -120,7 +120,7 @@ test('Carrière commencée avant : jamais plus de trois par jour, même rouverte
     let m = creer(jeu);
     assert.equal(marqueur(jeu), null, 'aucun marqueur');
     const creation = ligneCreation(dir);
-    if (creation) assert.equal(creation.courrierSansLimite, undefined, 'aucune marque sur la ligne de création');
+    if (creation) assert.deepEqual([creation.courrierSansLimite, creation.courrierSansPlafond], [undefined, undefined], 'aucune marque sur la ligne de création');
     assert.equal(vm(jeu, "nativeSystems.domain('clubMail').plafondJour(S)"), MAX);
     // Chaque jour, le même courrier est aussi reçu par deux boîtes à part, sans et avec le marqueur, dans le même monde : la limite
     // s'arrête à trois, le marqueur la lève, et rien d'autre que la boîte ne change. Suivi jusqu'au premier jour chargé (d'ordinaire
@@ -161,6 +161,13 @@ test('Carrière commencée avant : jamais plus de trois par jour, même rouverte
       if(${plein})for(let i=0;i<${DATA.cadence.semaine.competition};i++)b.mails.push({id:'mail-'+(++b.seq),type:'rivaux',date:'${demain}',f:0,vars:{},player:null,status:'lu',choice:null});
       nativeSystems.domain('clubMail').recevoir(x,'${demain}');return b.mails.filter(m=>m.type==='discipline'&&m.date==='${demain}').length;})()`);
     assert.deepEqual({ place: convocation(false, false), plein: convocation(false, true), sansLimite: convocation(true, true) }, { place: 1, plein: 0, sansLimite: 1 }, 'convocation de discipline du ' + demain);
+    // Deux lettres du même joueur le même jour (retour de blessure et dixième match, posés sur une copie) : la seconde se perdait, sauf
+    // dans une carrière nouvelle (version 2, 23/12/2026).
+    const memeJoueur = version => JSON.parse(vm(jeu, `(()=>{const x=JSON.parse(JSON.stringify(S)),b=x.clubMail,p=x.clubs[x.club].players.find(p=>!(p.injury>0)&&p.dev);
+      b.mails=b.mails.filter(m=>m.date<'${plus(demain, -7)}');b.memo.injured=[p.id];b.memo.apps={[p.id]:9};p.dev.appearances=10;x.courrierSansLimite={version:${version}};
+      nativeSystems.domain('clubMail').recevoir(x,'${demain}');return JSON.stringify(b.mails.filter(m=>m.player===p.id&&m.date==='${demain}').map(m=>m.type));})()`));
+    assert.deepEqual(memeJoueur(1).filter(type => type === 'jalon'), [], 'version 1 : jalon perdu derrière une autre lettre du joueur');
+    assert.deepEqual(memeJoueur(2).filter(type => ['retour_blesse', 'jalon'].includes(type)), ['retour_blesse', 'jalon'], 'version 2 : les deux lettres le ' + demain);
     // Le jeu à jour rouvre cette carrière (option de création active) : rien ne change, toujours pas de marqueur, et le
     // jour suivant reste sous la limite.
     const reference = etat(jeu);
