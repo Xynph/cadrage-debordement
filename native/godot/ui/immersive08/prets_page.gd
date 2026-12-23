@@ -4,6 +4,8 @@ extends Control
 ## prêtés se suivent dans la dernière colonne (un clic : leur fiche complète, d'où on les rappelle).
 ## Données : commande moteur en lecture seule `prets_sheet` (native/engine/prets-pros.cjs, `feuille`), redemandée quand
 ## la carrière change. Décisions : `pret_pro_conclure`, `pret_pro_rappeler`, `pret_pro_renvoyer`.
+## Liste des prêts (22/12/2026) : « LISTE DES PRÊTS » propose le joueur choisi (`pret_pro_lister`) ; le club qui fait une
+## offre passe en tête, avec « ACCEPTER » et « REFUSER » sur sa ligne (`pret_pro_accepter`, `pret_pro_refuser`).
 
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -32,7 +34,7 @@ const X_NOTRES := 1500.0
 
 const DIVISIONS := {"elite": ["ÉLITE", Color("ecca35")], "accession": ["ACCESSION", Color("4da3ff")], "nationale": ["FÉDÉRALE", Color("a47cff")]}
 const AVIS := {"titulaire": ["TITULAIRE PROBABLE", Color("3fcf7e"), 0], "rotation": ["EN ROTATION", Color("ecca35"), 1], "appoint": ["DOUBLURE", Color("ff5d57"), 2]}
-const BLOCAGES := {"date": "DATE PASSÉE", "complet": "COMPLET", "quota": "QUOTA ATTEINT", "place": "PAS DE PLACE", "interet": "PAS INTÉRESSÉ", "refus": "IL REFUSE"}
+const BLOCAGES := {"date": "DATE PASSÉE", "complet": "COMPLET", "quota": "QUOTA ATTEINT", "place": "PAS DE PLACE", "interet": "PAS INTÉRESSÉ", "refus": "IL REFUSE", "indisponible": "INDISPONIBLE"}
 const MOTIFS := {"blesse": "BLESSÉ", "contrat": "SANS CONTRAT", "feuille": "DANS LES 23", "prete": "DÉJÀ PRÊTÉ"}
 
 var app: Control
@@ -191,12 +193,24 @@ func _joueurs_listes() -> Array:
 	var modele: Dictionary = app.model
 	var rangs := {}
 	for p: Dictionary in liste: rangs[str(p.id)] = Notation.rang_tri(p, "rating", true, modele)
+	var offres := {}
+	for p: Dictionary in liste: offres[str(p.id)] = not _offres(str(p.id)).is_empty()
 	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a.ok) != bool(b.ok): return bool(a.ok)
+		if offres[str(a.id)] != offres[str(b.id)]: return offres[str(a.id)]
 		if rangs[str(a.id)] != rangs[str(b.id)]: return rangs[str(a.id)] > rangs[str(b.id)]
 		if int(a.get("age", 0)) != int(b.get("age", 0)): return int(a.get("age", 0)) < int(b.get("age", 0))
 		return str(a.get("name", "")) < str(b.get("name", "")))
 	return liste
+
+## Offres ouvertes reçues pour un joueur de la liste des prêts.
+func _offres(joueur: String) -> Array:
+	return (feuille.get("offres", []) as Array).filter(func(o: Dictionary) -> bool: return str(o.get("joueur", "")) == joueur)
+
+func _offre(joueur: String, club: int) -> Dictionary:
+	for o: Dictionary in _offres(joueur):
+		if int(o.get("club", -1)) == club: return o
+	return {}
 
 func _choisi() -> Dictionary:
 	var pretables: Array = (feuille.get("joueurs", []) as Array).filter(func(p: Dictionary) -> bool: return bool(p.get("ok", false)))
@@ -261,6 +275,8 @@ func _rangee_joueur(panneau: Control, p: Dictionary, y: float, choisi: bool) -> 
 	D.text(carte, 118, 68, age, 20, Charte.IVOIRE_2, 600, 70).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not ok:
 		R.pastille(carte, 118 + R.largeur(age, 20, 600) + 10, 68, str(MOTIFS.get(str(p.get("motif", "")), "—")), Color("ff8a5d"), "", "PretsMotif", 17)
+	elif not _offres(str(p.id)).is_empty():
+		R.pastille(carte, 118 + R.largeur(age, 20, 600) + 10, 68, "OFFRE", Color("3fcf7e"), "", "PretsOffre", 17)
 	else:
 		var salaire := D.text(carte, 118 + R.largeur(age, 20, 600) + 12, 68, _euros(p.get("salary")), 20, Color("4da3ff"), 700, 110)
 		salaire.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -312,12 +328,14 @@ func _clubs_listes(joueur: Dictionary, par_page: int) -> Array:
 	var tous := bool(state.get("pret_tous_clubs", false))
 	var libres: Array = []
 	var hotes: Array = []
+	var offrants: Array = []
 	for c: Dictionary in feuille.get("clubs", []):
 		if not division.is_empty() and str(c.division) != division: continue
 		var reponse: Dictionary = reponses.get(str(int(c.id)), {})
 		var ligne := {"club": c, "reponse": reponse, "rang": _rang_club(int(c.id))}
 		# Un club qui a des nôtres reste en première page quel que soit le joueur choisi (suivi, rappel).
-		if not _prets_de(int(c.id)).is_empty(): hotes.append(ligne)
+		if not _offre(str(joueur.get("id", "")), int(c.id)).is_empty(): offrants.append(ligne)
+		elif not _prets_de(int(c.id)).is_empty(): hotes.append(ligne)
 		elif tous or (not reponse.is_empty() and str(reponse.get("blocage")) in ["<null>", "refus"]): libres.append(ligne)
 	var ordre := func(a: Dictionary, b: Dictionary) -> bool:
 		var ba: bool = a.reponse.get("blocage") != null
@@ -330,8 +348,8 @@ func _clubs_listes(joueur: Dictionary, par_page: int) -> Array:
 		return int(a.club.id) < int(b.club.id)
 	libres.sort_custom(ordre)
 	hotes.sort_custom(ordre)
-	var premiere := maxi(0, par_page - hotes.size())
-	return libres.slice(0, premiere) + hotes + libres.slice(premiere)
+	var premiere := maxi(0, par_page - hotes.size() - offrants.size())
+	return offrants + libres.slice(0, premiere) + hotes + libres.slice(premiere)
 
 func _dessiner_clubs() -> void:
 	if not is_instance_valid(_droite): return
@@ -348,7 +366,11 @@ func _dessiner_clubs() -> void:
 	x += R.largeur("CLUBS D’ACCUEIL", 32, 800) + 18.0
 	var tous := bool(state.get("pret_tous_clubs", false))
 	x = _puce(panneau, x, 22, "N° " + numero if not numero.is_empty() else "INTÉRESSÉS", not tous, "PretsClubsInteresses", func(): _regler("pret_tous_clubs", false, "pret_page_d"), false) + 8.0
-	_puce(panneau, x, 22, "TOUS LES CLUBS", tous, "PretsClubsTous", func(): _regler("pret_tous_clubs", true, "pret_page_d"), false)
+	x = _puce(panneau, x, 22, "TOUS LES CLUBS", tous, "PretsClubsTous", func(): _regler("pret_tous_clubs", true, "pret_page_d"), false)
+	if not joueur.is_empty():
+		var propose := str(joueur.id) in (feuille.get("proposes", []) as Array)
+		var id_joueur := str(joueur.id)
+		_puce(panneau, x + 40.0, 22, "✓ SUR LA LISTE DES PRÊTS" if propose else "METTRE SUR LA LISTE DES PRÊTS", propose, "PretsLister", func(): _decider("pret_pro_lister", {"playerId": id_joueur, "oui": not propose}), false)
 	var division := str(state.get("pret_division", ""))
 	var droite := largeur - 16.0
 	for entree: Array in [["nationale", "FÉDÉRALE"], ["accession", "ACCESSION"], ["elite", "ÉLITE"], ["", "TOUS"]]:
@@ -376,6 +398,9 @@ func _rangee_club(panneau: Control, ligne: Dictionary, joueur: Dictionary, y: fl
 	var rang: Dictionary = ligne.rang
 	var reponse: Dictionary = ligne.reponse
 	var id := int(c.id)
+	# Offre reçue pour ce joueur : ses conditions remplacent la réponse du jour.
+	var offre := _offre(str(joueur.get("id", "")), id)
+	if not offre.is_empty(): reponse = offre
 	var ouvert: bool = not reponse.is_empty() and reponse.get("blocage") == null
 	var rangee := Rangee.new()
 	rangee.page = self
@@ -433,13 +458,23 @@ func _rangee_club(panneau: Control, ligne: Dictionary, joueur: Dictionary, y: fl
 	var notres := _prets_de(id)
 	var x := X_NOTRES - 12.0
 	var place_libre := rangee.size.x / C.density - x
-	if notres.size() == 1: _prete(rangee, notres[0], Rect2(x, m - 33, minf(place_libre - 8.0, 360.0), 66))
+	if not offre.is_empty():
+		_boutons_offre(rangee, offre, x, m - 19.0 if notres.is_empty() else 4.0)
+		for k in notres.size(): _prete_visage(rangee, notres[k], Rect2(x + k * 48.0, m - 10.0, 44, 66))
+	elif notres.size() == 1: _prete(rangee, notres[0], Rect2(x, m - 33, minf(place_libre - 8.0, 360.0), 66))
 	else:
 		# Plusieurs des nôtres : un visage cliquable chacun, tous à l'écran (nom dans la fenêtre de suivi).
 		var pas := minf(74.0, (place_libre - 8.0) / maxf(1.0, notres.size()))
 		for k in notres.size(): _prete_visage(rangee, notres[k], Rect2(x + k * pas, m - 33, pas - 4.0, 66))
-	if notres.is_empty(): D.text(rangee, X_NOTRES - 12, m + 8, "—", 22, C.MUTED, 600, 40).name = "PretsPersonne"
+	if notres.is_empty() and offre.is_empty(): D.text(rangee, X_NOTRES - 12, m + 8, "—", 22, C.MUTED, 600, 40).name = "PretsPersonne"
 	rangee.poser_voile()
+
+## Réponse à une offre : « ACCEPTER » aux conditions écrites sur la ligne, « REFUSER » toujours possible.
+func _boutons_offre(rangee: Control, offre: Dictionary, x: float, y: float) -> void:
+	var id := str(offre.get("id", ""))
+	if offre.get("blocage") == null:
+		x = _puce(rangee, x, y, "ACCEPTER", true, "PretsAccepter", func(): _decider("pret_pro_accepter", {"offreId": id, "partPreteur": int(offre.get("partPreteur", 0)), "rappel": bool(offre.get("rappel", false)), "rappelDoublons": bool(offre.get("rappelDoublons", false))}), false) + 8.0
+	_puce(rangee, x, y, "REFUSER", false, "PretsRefuser", func(): _decider("pret_pro_refuser", {"offreId": id}), false)
 
 ## Un des nôtres chez eux : visage, nom, dernières notes ; un clic ouvre son suivi.
 func _prete(rangee: Control, l: Dictionary, zone: Rect2) -> void:

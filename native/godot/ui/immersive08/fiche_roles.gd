@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fiche joueur : rôles du poste → qualités clés (idée n° 1 de la revue FM27, option A choisie par Léo le 22/11/2026).
-## Le moteur ne connaît pas de rôles : cette table rugby (trois rôles par poste) n'est lue que par l'écran. Chaque rôle
+## Même table que le moteur (niveau-calcule.cjs, trois rôles par poste) ; l'écran consulte seulement : `set_player_role` reste
+## sans bouton, un autre rôle que le meilleur ne pouvant que baisser le Niveau (22/12/2026). Chaque rôle
 ## a quatre qualités clés (vert) et quatre utiles (bleu), prises dans les 36 attributs (attributesV2).
 ## Note du rôle = NIVEAU AU RÔLE (niveau-calcule.cjs, projection `niveauCalcule.roles` : poids du poste + qualités clés
 ## et utiles du rôle), montré en LETTRE E- à S+ comme le Niveau (décision de Léo du 24/11/2026 : jamais de chiffre) ;
