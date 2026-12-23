@@ -15,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const CartePoints = preload("res://ui/carte_points.gd")
 const Identite = preload("res://ui/player_identity.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const L_CARTE := 1300.0
 const X_REG := 1318.0
@@ -436,6 +437,8 @@ static func _ligne(st: Dictionary, parent: Control, zone: Rect2, c: Dictionary, 
 		else: V.envoyer(ctx, "academy_center_scout", {"centerId": str(c.id)}, observe, "Observer " + str(c.name))
 	var b := V.zone_cliquable(parent, zone, action, "CentreLigne_" + str(c.id).validate_node_name(), str(c.name), 8)
 	b.custom_minimum_size = Vector2.ZERO  # hauteur déjà portée à la cible minimale (_ligne_h) : pas d'arrondi qui décale la liste
+	b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+	Ferme.si(b, st.verrou, Ferme.periode(ctx.app), "", Ferme.ECRAN)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := zone.size.y
 	var base := h / 2.0 + 7.0

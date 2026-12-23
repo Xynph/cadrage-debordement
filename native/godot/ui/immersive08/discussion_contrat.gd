@@ -19,6 +19,7 @@ const G = preload("res://ui/game_skin.gd")
 const Salary = preload("res://ui/salary_display.gd")
 const Agent = preload("res://ui/agent_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Couleurs du fond sombre (panneau « Ton offre » de agent-offre A, image B) : à ajuster ici seulement.
 const COULEURS := {
@@ -414,6 +415,6 @@ static func envoyer(parent: Control, zone: Rect2, possible: bool, action: Callab
 	D.place(ico, Rect2(x, zone.size.y / 2.0 - 11, 22, 22))
 	D.text(fond, x + 34, zone.size.y / 2.0 + 10, "Envoyer l’offre", 26, COULEURS.encre, 800, l)
 	var bouton := Pieces.rendre_cliquable(fond, zone.size, action, "Transfert_contrat_envoyer", "Envoyer l’offre · " + resume, "", Charte.RAYON_PILULE)
-	bouton.disabled = not possible
+	Ferme.si(bouton, not possible, "ferme", "", Ferme.ECRAN)
 	if not possible: bouton.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	return bouton

@@ -118,7 +118,8 @@ static func _market_rows(app:Control,list:VBoxContainer,count:Label) -> void:
 		var track:=G.button("RETIRER DU SUIVI" if followed else "SUIVRE CETTE PISTE",func():
 			var saved:Dictionary=app.model.get("clubLife",{}).get("managerCareer",{})
 			app._command("manager_recruitment_watch",{"context":saved.context.duplicate(true),"playerId":str(p.id)}))
-		track.disabled=app.waiting or not app._live().is_empty() or app.model.meta.get("phase","")=="ended"
+		load("res://ui/ferme.gd").si(track, not app._live().is_empty() or app.model.meta.get("phase","")=="ended", "match" if not app._live().is_empty() else "saison_finie")
+		load("res://ui/ferme.gd").occupe(track, app.waiting)
 		track.name="Follow"+str(p.id).replace(":","_")
 		track.set_meta("follow_id",str(p.id))
 		var b:=G.button("PROPOSER UN CONTRAT",func():contract(app,p,true))

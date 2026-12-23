@@ -9,6 +9,7 @@ const Balloon = preload("res://guide/coach_bubble.gd")
 const Moments = preload("res://guide/gabi_moments.gd")
 const Palette = preload("res://ui/charte.gd")
 const Echelle = preload("res://ui/echelle_ecran.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const INK := Palette.CREME
 const GOLD := Palette.GRIS_VERT
@@ -307,6 +308,10 @@ func _blocked() -> bool:
 	var live: Dictionary = app._live()
 	if not live.is_empty() and not live.get("paused", false) and not live.get("finished", false): return true
 	return _has_dialog(app)
+
+func _match_lance() -> bool:
+	var live: Dictionary = app._live()
+	return not live.is_empty() and not live.get("paused", false) and not live.get("finished", false)
 
 static func intro_on_screen(application: Node) -> bool:
 	for nom in ["IntroSequence", "AccueilGabi"]:
@@ -614,7 +619,9 @@ func refresh() -> void:
 	_safe = not _blocked()
 	for id in ["GuideTour", "GuideHelp"]:
 		var button: Button = find_child(id, true, false)
-		button.disabled = not _safe
+		# Match en direct non en pause : seule fermeture durable (l'écran du match la dit) ; le reste est passager.
+		Ferme.si(button, not _safe and is_instance_valid(app) and not app.closing and _match_lance(), "match", "", Ferme.ECRAN)
+		Ferme.occupe(button, not _safe)
 	if not _safe:
 		if expanded: close()
 		return

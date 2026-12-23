@@ -17,6 +17,7 @@ const G = preload("res://ui/game_skin.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
 const Accord = preload("res://ui/immersive08/transfert_accord.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const LIGNE := 66.0
 ## Arrondi des relances (vente-joueurs.json « relances.arrondi ») : le montant demandé est arrondi au millier supérieur.
@@ -279,6 +280,15 @@ static func _mutations(app: Control, fond: Control, y: float, offre: Dictionary,
 	var immediat := arrivee == "immediate"
 	T.pastille(fond, x, y + 16, "Départ immédiat" if immediat else "Accord effectif au " + arrivee, Pieces.TURQUOISE if immediat else Pieces.ORANGE, "arrow", "Transfert_vente_depart")
 
+## Mot court du refus d'accepter une offre reçue, d'après la phrase du moteur (vente-joueurs.cjs, venteRaisonAccepter).
+static func motif_accepter(raison: String) -> String:
+	if raison.contains("Match en cours"): return "match"
+	if raison.contains("déjà conclu") or raison.contains("Vente conclue") or raison.contains("pré-contrat"): return "signe"
+	if raison.contains("prêt"): return "en_pret"
+	if raison.contains("plafond"): return "plafond"
+	if raison.contains("lus disponible"): return "caduque"
+	return "indisponible"
+
 ## Accepter, « Demander plus » (trois paliers à un clic), Refuser. Chaque action part dès le clic.
 static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionary, id: String) -> void:
 	var fond := D.rect(cadre, zone, Charte.BANDEAU_ENTETE, Charte.RAYON_CARTE)
@@ -292,9 +302,9 @@ static func _actions(app: Control, cadre: Control, zone: Rect2, offre: Dictionar
 	var accepter := T.action(cadre, Rect2(zone.position.x + 24, haut, 360, 64), "✓ Accepter · " + T.argent(fee), "Transfert_vente_accepter", func():
 		garder_avant(app, id)
 		T.envoyer(app, "sale_answer", {"offerId": offre_id, "action": "accept", "confirmed": true}), true)
-	accepter.disabled = not accepter_ok
+	var raison := str((offre.get("accept", {}) as Dictionary).get("reason", "")) if offre.get("accept") is Dictionary else ""
+	Ferme.si(accepter, not accepter_ok, motif_accepter(raison), T.sans_mutations(raison))
 	if not accepter_ok:
-		var raison := str((offre.get("accept", {}) as Dictionary).get("reason", "")) if offre.get("accept") is Dictionary else ""
 		T.pastille(fond, 24, zone.size.y - 38, "Acceptation bloquée", Pieces.ROUGE, "lock", "Transfert_vente_bloque", Callable(), T.sans_mutations(raison))
 	# Demander plus : trois paliers.
 	var contre: Dictionary = offre.get("counter", {}) if offre.get("counter") is Dictionary else {}

@@ -31,6 +31,7 @@ const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const K := Dc.COULEURS
 const LARGEUR := 1900.0
 ## Récapitulatif (droite) et barre « Ta réplique » (bas de la discussion), en unités du gabarit.
@@ -698,6 +699,9 @@ static func _carte_role(barre: Control, ctx: Dictionary, d: Dictionary, zone: Re
 		var lien := carte_r.get_node_or_null("NegoRoleCarte_%sLien" % role)
 		if lien != null: lien.name = "NegoRole_" + role
 		if role == str(d.attendu): _icone(carte_r, Rect2(lr - 26, 6, 20, 20), "flag-solid", Pieces.ORANGE).name = "NegoRoleAttendu"
+		if not refus.is_empty() and not bool(d.retrait):
+			var ferme_r := Ferme.etiquette(carte, Rect2(zr.position.x, 142, lr, 30), "trop_age" if role == "espoir" else "refus_joueur", "NegoRoleFerme_" + role, refus)
+			ferme_r.position.x += maxf(0.0, (lr * C.density - ferme_r.get_combined_minimum_size().x) / 2.0)
 		if refus.is_empty() and info.has("salary"):
 			T.texte(carte, zr.position.x + lr / 2.0, 160, Salary.exact_amount(_demande_role(ctx, role, int(info.salary))), K.demande, _ft(19), lr, HORIZONTAL_ALIGNMENT_CENTER, 700).name = "NegoRoleDemande_" + role
 		T.texte(carte, zr.position.x + lr / 2.0, 188, str(ROLE_MINUTES.get(role, "—")), K.texte_3, _ft(15), lr, HORIZONTAL_ALIGNMENT_CENTER, 600).name = "NegoRoleTemps_" + role
@@ -991,6 +995,14 @@ static func phrase_disponibilite(joueur: Dictionary) -> Array:
 		"Remplaçant": return ["Il attend plus de temps de jeu.", Pieces.ORANGE]
 	return ["Il est heureux ici.", Pieces.VERT]
 
+## Mot court de la raison du moteur (venteRaisonListe) qui bloque la liste des transferts.
+static func _cle_blocage(raison: String) -> String:
+	if raison.begins_with("Match en cours"): return "match"
+	if raison.begins_with("Vente conclue"): return "signe"
+	if raison.contains("pré-contrat"): return "part_libre"
+	if raison.contains("prêt"): return "en_pret"
+	return "indisponible"
+
 ## Parcours du centre (prêts) : données du moteur, "" si le prêt est possible, sinon le motif court.
 static func pret(app: Control, joueur: Dictionary) -> Dictionary:
 	var data: Dictionary = app.model.get("clubLife", {}).get("academyPathways", {}) if app.model.get("clubLife") is Dictionary else {}
@@ -1065,7 +1077,8 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 		_gros(ligne, 76, 48, str(l[1]).to_upper(), couleur if l[3] != Charte.IVOIRE else Charte.IVOIRE, 28, 420)
 		if cle == "liste": Pieces.pastille(ligne, 470, 20, "Valeur " + G.euros(sale.get("value", 0)), "money", "NegoDispoValeur", "", Offre.COULEUR_PRIME)
 		if cle == "pret" and motif.is_empty(): Pieces.pastille(ligne, 470, 20, "%d clubs" % clubs.size(), "bus", "NegoDispoClubs", "", Offre.COULEUR_PRIME)
-		if not motif.is_empty(): Pieces.pastille(ligne, 844 - 24 - Pieces.largeur_pastille(motif, "warning"), 20, motif, "warning", "NegoDispoBloque_" + cle, bloque if cle == "liste" else "", Pieces.ROUGE)
+		if cle == "liste" and not motif.is_empty(): Ferme.etiquette(ligne, Rect2(844 - 24 - 190, 0, 190, 74), _cle_blocage(bloque), "NegoDispoBloque_liste", bloque)
+		elif not motif.is_empty(): Pieces.pastille(ligne, 844 - 24 - Pieces.largeur_pastille(motif, "warning"), 20, motif, "warning", "NegoDispoBloque_" + cle, bloque if cle == "liste" else "", Pieces.ROUGE)
 		elif actif: _icone(ligne, Rect2(844 - 56, 20, 34, 34), "check", Pieces.VERT).name = "NegoDispoActif"
 		if motif.is_empty() and not actif:
 			var action := Callable()

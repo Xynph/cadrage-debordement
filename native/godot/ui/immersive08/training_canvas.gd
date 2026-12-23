@@ -21,6 +21,7 @@ const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 const Mois = preload("res://ui/immersive08/training_mois.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Calendrier = preload("res://ui/immersive08/training_calendrier.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const TABS = ["Semaine", "Groupes", "Individuel", "Staff", "Fatigue", "Mois"]
 const MODES = {"repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
 const INDIVIDUAL = {"collective":"Auto", "repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
@@ -595,12 +596,12 @@ func _staff_tab() -> void:
 		var enabled: bool = delegated.get(key, false)
 		if key == "lineup" and FeuilleMatch.mode(app) != "historique":
 			var feuille := FeuilleMatch.liste(app, enabled)
-			feuille.disabled = locked or not decisions.has("delegation")
+			Ferme.si(feuille, locked or not decisions.has("delegation"), Ferme.entrainement(app) if locked else "indisponible")
 			tile.add_child(feuille)
 			D.place(feuille, Rect2(24, 208 + i * 83, 512, 68))
 			continue
 		var action := _action(tile, Rect2(24, 208 + i * 83, 1688, 68), ("Reprendre · " if enabled else "Déléguer · ") + ["charge collective", "sélection des 23"][i], func(): app._command("set_delegation", {"key":key, "enabled":not enabled}), enabled, "people", "Delegate" + key.capitalize())
-		action.disabled = locked or not decisions.has("delegation")
+		Ferme.si(action, locked or not decisions.has("delegation"), Ferme.entrainement(app) if locked else "indisponible", "", Ferme.MOT if i == 0 else Ferme.ECRAN)
 	_action(tile, Rect2(24, 382, 822, 58), "Réunions, préparation du match et suivi médical", func(): app._navigate("Travail du club"), false, "arrow", "TrainingOpenSupport")
 	_action(tile, Rect2(864, 382, 848, 58), "Ouvrir l’annuaire du staff", func(): app._navigate("Staff"), false, "arrow", "TrainingOpenStaff")
 	D.photo(self, photo_centre(app.model), Rect2(4, 805, 1740, 381))
@@ -673,6 +674,13 @@ func _choices_dialog() -> void:
 	var body: VBoxContainer = window[1]
 	var dialog: AcceptDialog = window[0]
 	var boutons := {}
+	# Options fermées : la raison est dite une fois, en tête de la fenêtre.
+	var motif := func() -> String:
+		var cle: String = Ferme.entrainement(coque)
+		if cle != "ferme": return cle
+		return "seance_faite" if bool(coque.model.get("meta", {}).get("trained", false)) else "hors_saison"
+	if not data.get("available", false) and not data.get("options", []).is_empty():
+		Ferme.entete(body, Rect2(), str(motif.call()), "TrainingChoicesFerme").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	for entry: Dictionary in data.get("options", []):
 		var id: Variant = entry.id
 		var button := C.button(str(entry.label), func():
@@ -682,7 +690,7 @@ func _choices_dialog() -> void:
 				dialog.hide()
 				dialog.queue_free(), data.get("selected") == id, app.accent)
 		button.name = "CollectiveFocus_" + str(id)
-		button.disabled = not data.get("available", false)
+		Ferme.si(button, not data.get("available", false), str(motif.call()), "", Ferme.ECRAN)
 		boutons[id] = button
 		body.add_child(button)
 		var description := str(entry.get("description", ""))
@@ -694,7 +702,7 @@ func _choices_dialog() -> void:
 			var choix: Dictionary = lire_choix.call(model)
 			for id: Variant in boutons:
 				var bouton: Button = boutons[id]
-				bouton.disabled = not disponible.call(choix, id)
+				Ferme.si(bouton, not disponible.call(choix, id), str(motif.call()), "", Ferme.ECRAN)
 		pont.model_changed.connect(actualiser)
 		dialog.tree_exiting.connect(func():
 			if is_instance_valid(pont) and pont.model_changed.is_connected(actualiser): pont.model_changed.disconnect(actualiser), CONNECT_ONE_SHOT)
@@ -709,7 +717,8 @@ func _player_dialog(p: Dictionary) -> void:
 	body.add_child(C.wrap("%s · Condition %s %% · Charge %s / 100" % [p.pos, G.n(p.condition), G.n(p.get("physicalLoad", 0))], 25, C.IVORY, true))
 	var choice := _choice(body, "Charge individuelle", INDIVIDUAL, p.get("loadPlan", "collective"))
 	choice.name = "TrainingLoad_" + str(p.id).replace(":", "_")
-	choice.disabled = locked or trained
+	Ferme.si(choice, locked or trained, "seance_faite" if trained else Ferme.entrainement(app))
+	if choice.disabled: Ferme.etiquette(body, Rect2(), "seance_faite" if trained else Ferme.entrainement(app), "TrainingLoadFerme")
 	choice.item_selected.connect(func(index: int):
 		dialog.hide()
 		dialog.queue_free()

@@ -15,6 +15,7 @@ const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
 const Tendances = preload("res://ui/fleches_progression.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Une couleur par carte d'entraînement (maquette) : poste, rôle, spécialisation.
 const CARTES := {"poste": Color("f5913a"), "role": Color("a57bff"), "spe": Color("33cfc8")}
@@ -101,9 +102,14 @@ static func _entrainement(carte: Control, app: Control, player: Dictionary, deve
 		var record := Academy.professional_progress(app, str(player.get("id", "")))
 		var liste := Academy._option("ProgressionFocus", "Spécialisation", choix, development.get("focus"), func(value):
 			app._command("set_development_focus", {"playerId": record.get("id", player.get("id")), "focus": value}))
-		liste.disabled = not development.get("available", false)
+		# Fermée (séance faite, match en cours, saison finie, profil à évolution annuelle) : la liste garde son dessin, le mot
+		# est posé à sa droite, dans la même zone.
+		var motif := str(development.get("reason", ""))
+		var cle: String = "seance_faite" if motif.contains("Séance") or (motif.is_empty() and app.model.get("meta", {}).get("trained", false)) else "indisponible" if motif.contains("annuelle") else Ferme.periode(app)
+		var ferme := Ferme.si(liste, not development.get("available", false), cle, motif, Ferme.ECRAN)
 		spe.add_child(liste)
-		D.place(liste, Rect2(12, y, largeur - 24, 44))
+		D.place(liste, Rect2(12, y, largeur - 24 - (170.0 if ferme else 0.0), 44))
+		if ferme: Ferme.etiquette(spe, Rect2(largeur - 12 - 160, y, 160, 44), cle, "DeveloppementFocusFerme", motif)
 		# En petite fenêtre la liste prend sa hauteur minimale, plus haute que les 44 du gabarit.
 		y += 66.0 if C.dense() else 52.0
 	for d: Variant in designes:

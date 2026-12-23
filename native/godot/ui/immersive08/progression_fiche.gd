@@ -14,6 +14,7 @@ const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 const PlayerAttributes = preload("res://ui/player_attributes.gd")
@@ -334,9 +335,14 @@ static func _specialisation(card: Control, app: Control, player: Dictionary, zon
 	if choix.is_empty(): return
 	var control := Academy._option("ProgressionFocus", "Spécialisation", choix, development.get("focus"), func(value):
 		app._command("set_development_focus", {"playerId": record.get("id", player.get("id")), "focus": value}))
-	control.disabled = not development.get("available", false)
+	# Fermée (séance faite, match en cours, saison finie, profil à évolution annuelle) : la liste garde son dessin, le mot
+	# est posé à sa droite, dans la même zone.
+	var motif := str(development.get("reason", ""))
+	var cle: String = "seance_faite" if motif.contains("Séance") else "indisponible" if motif.contains("annuelle") else Ferme.periode(app)
+	var ferme: bool = Ferme.si(control, not development.get("available", false), cle, motif, Ferme.ECRAN)
 	card.add_child(control)
-	D.place(control, zone)
+	D.place(control, zone.grow_side(SIDE_RIGHT, -170.0) if ferme else zone)
+	if ferme: Ferme.etiquette(card, Rect2(zone.end.x - 160, zone.position.y, 160, zone.size.y), cle, "ProgressionFocusFerme", motif)
 
 ## Entraînement individuel du moteur (entrainement-cible.cjs) : {poste: {nom, qualites}, role: {nom, cles, utiles},
 ## designations: [{nom, qualites}]} ; {} sans données.

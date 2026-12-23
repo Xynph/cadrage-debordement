@@ -4,6 +4,7 @@ extends RefCounted
 const S = preload("res://ui/contextual/skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 # --- Données lues (aucun calcul de jeu) -----------------------------------------------------------
 
@@ -333,7 +334,7 @@ static func tuile_plan(plan: Dictionary, action: Callable, actif: bool) -> Contr
 	var b := cliquable(fond, action, "TrainingRoomPlan_" + cle, str(plan.get("detail", "")))
 	var bouton := b.get_meta("bouton") as Button
 	bouton.set_meta("contextual_enabled", actif)
-	bouton.disabled = not actif
+	Ferme.si(bouton, not actif, "ferme", "", Ferme.ECRAN)
 	return b
 
 # --- Colonne de droite : charge, priorités, actions (revue de Léo du 21/11/2026 : même style que les tuiles de plans) ---
@@ -363,7 +364,7 @@ static func choix_charge(mode_actuel: String, au_choix: Callable, actif: bool) -
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bouton := b.get_meta("bouton") as Button
 		bouton.set_meta("contextual_enabled", actif)
-		bouton.disabled = not actif
+		Ferme.si(bouton, not actif, "ferme", "", Ferme.ECRAN)
 		rangee.add_child(b)
 	return rangee
 
@@ -403,7 +404,7 @@ static func tuiles_priorites(options: Array, choisie: Variant, au_choix: Callabl
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bouton := b.get_meta("bouton") as Button
 		bouton.set_meta("contextual_enabled", actif)
-		bouton.disabled = not actif
+		Ferme.si(bouton, not actif, "ferme", "", Ferme.ECRAN)
 		grille.add_child(b)
 	return grille
 
@@ -448,6 +449,6 @@ static func bouton_seance(action: Callable, actif: bool) -> Button:
 		b.add_theme_stylebox_override(etat, st)
 	b.add_theme_stylebox_override("disabled", Charte.style_panneau(Charte.PANNEAU_3, Charte.RAYON_CARTE, 10))
 	b.set_meta("contextual_enabled", actif)
-	b.disabled = not actif
+	Ferme.si(b, not actif, "ferme", "", Ferme.ECRAN)
 	b.pressed.connect(action)
 	return b

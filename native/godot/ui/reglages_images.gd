@@ -6,6 +6,7 @@ extends RefCounted
 ## Toutes les mesures sont des unités du gabarit 2560 × 1440 (C.px).
 ## Exemple : `app.body.add_child(Reglages.page(app, app.user_preferences))`.
 const SonPrefs := preload("res://audio/sound_preferences.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
@@ -418,6 +419,9 @@ static func _images_3d(zone: HBoxContainer, profile: RefCounted, majs: Array[Cal
 			func() -> bool: return str(profile.data.camera) == choix[0],
 			func(): regler.call("camera", choix[0]),
 			func() -> String: return "Choix différé : le mode calme utilise une caméra tactique fixe." if bool(profile.data.reduced_motion) else "")
+	var camera_ferme := Ferme.etiquette(cameras, Rect2(), "mode_calme", "PreferencesCameraClosed")
+	camera_ferme.visible = bool(profile.data.reduced_motion)
+	majs.append(func(): camera_ferme.visible = bool(profile.data.reduced_motion))
 	zone.add_child(_filet_vertical())
 	var qualites := _groupe(zone, "QUALITÉ DE LA SCÈNE")
 	var rang_q := C.h(12)
@@ -655,7 +659,9 @@ static func _conseil(parent: Node, app: Control) -> void:
 		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
 		choix.detente = valeur == "detente"
 		for maj: Callable in majs: maj.call())
-	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) == "sans_club"
+	var sans_club := str(renvoi.get("etape", "")) == "sans_club"
+	for bouton: Button in rang.find_children("*", "Button", true, false): Ferme.si(bouton, sans_club, "sans_club", "", Ferme.ECRAN)
+	if sans_club: Ferme.etiquette(ligne, Rect2(), "sans_club", "PreferencesConseilClosed")
 	for maj: Callable in majs: maj.call()
 
 ## Pastille « ✓ date » de la dernière sauvegarde complète ; elle suit une sauvegarde faite depuis la page.
@@ -1014,8 +1020,7 @@ static func _vignette(parent: Node, nom: String, sorte: String, libelle: String,
 		texte.add_theme_color_override("font_color", VIOLET if oui else Charte.IVOIRE_2)
 		if differe.is_valid():
 			var raison: String = differe.call()
-			bouton.disabled = not raison.is_empty()
-			bouton.tooltip_text = raison
+			Ferme.si(bouton, not raison.is_empty(), "mode_calme", raison, Ferme.ECRAN)
 			bouton.modulate.a = .45 if bouton.disabled else 1.0)
 
 static func _tuile(libelle: String, icone: String) -> Button:

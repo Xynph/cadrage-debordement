@@ -2,6 +2,7 @@ extends Node
 const S = preload("res://ui/contextual/skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Locker = preload("res://ui/contextual/locker_view.gd")
 const Live = preload("res://ui/contextual/live_view.gd")
 const Conversation = preload("res://ui/contextual/conversation_view.gd")
@@ -476,7 +477,7 @@ func _add_training_entry(parent: Node) -> void:
 	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.custom_minimum_size.x = Components.px(300)
 	button.name = "ContextualObserveTraining"
-	button.disabled = not _live().is_empty() or app.model.get("meta", {}).get("phase") == "ended"
+	Ferme.si(button, not _live().is_empty() or app.model.get("meta", {}).get("phase") == "ended", "match" if not _live().is_empty() else "saison_finie")
 	# Page riche (gabarit fixe, Travail du club) : le bouton se pose dans le coin haut droit du gabarit, sur la
 	# photo d'en-tête, au lieu de pousser toute la page vers le bas (le panneau de droite se mettait à défiler).
 	var canvas := _fixed_canvas(parent)

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Réception, cartes d'action du courrier : réponses du club, ouvertures d'écrans liés (dont la salle de presse, depuis sa convocation) et choix de calendrier.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/management_state.gd")
 const ClubMail = preload("res://ui/club_mail.gd")
@@ -23,15 +24,16 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 			if invitation.status == "pending" or receipt:
 				var caption := "Consulter le compte rendu" if receipt else "Ouvrir la conférence"
 				var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, app._open_press_invitation.bind(invitation.id)),true,"arrow",false,app.accent,"InboxOpenPressInvitation")
-				action.disabled = app.waiting or (not receipt and (not conference.get("available", false) or conference.get("invitationId") != invitation.id))
-				if action.disabled: action.tooltip_text = str(conference.get("reason", ""))
+				var motif := str(conference.get("reason", ""))
+				Ferme.si(action, not receipt and (not conference.get("available", false) or conference.get("invitationId") != invitation.id), "match" if not app._live().is_empty() else "deja_fait" if motif.contains("déjà") else "indisponible", motif)
+				Ferme.occupe(action, app.waiting)
 	elif message.has("scene_invitation"):
 		var scene: Dictionary = message.scene_invitation
 		var open := D.button(card,_action_rect(0,top),Canvas.scene_invitation_caption(scene),func():
 			if is_instance_valid(app.contextual_director): app.contextual_director.open_invitation(str(scene.id)),true,"arrow",false,app.accent,"InboxOpenSceneInvitation")
 		var blocking := Canvas._blocking(app)
-		open.disabled = app.waiting or not blocking.is_empty()
-		if not blocking.is_empty(): open.tooltip_text = "Disponible après " + app.contextual_director.meeting_label(blocking) + "."
+		Ferme.si(open, not blocking.is_empty(), "ordre", "Disponible après " + app.contextual_director.meeting_label(blocking) + "." if not blocking.is_empty() else "")
+		Ferme.occupe(open, app.waiting)
 	# Point de crise : ses actions sont dans sa fiche (reception_crise.gd), pas de bouton « Ouvrir ».
 	elif message.get("club_mail") is Dictionary and str(message.club_mail.get("type", "")) in ["point_crise", "defaite_recit"]:
 		pass

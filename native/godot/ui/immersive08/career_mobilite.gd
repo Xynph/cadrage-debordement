@@ -29,6 +29,7 @@ const Identite = preload("res://ui/player_identity.gd")
 const Manager = preload("res://ui/manager_career_view.gd")
 const Selections = preload("res://ui/international_view.gd")
 const CartePoints = preload("res://ui/carte_points.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const KEY := "immersive08_career_tab"
 const ETAT := "immersive08_career_mobilite"
@@ -655,17 +656,22 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 	D.rect(bascule, Rect2(34 if actif else 4, 4, 26, 26), Charte.NOIR_PANNEAU if actif else Charte.IVOIRE_2, Charte.RAYON_PILULE)
 	if not actif:
 		var b := R.cliquable(bascule, func(): app._command("manager_career_activate", {"context": context}), "ManagerCareerActivate", "Activer les candidatures")
-		b.disabled = not data.get("available", false)
+		Ferme.si(b, not data.get("available", false), Ferme.periode(app), "", Ferme.ECRAN)
 		b.custom_minimum_size = Vector2(C.px(C.reach(34)), C.px(C.reach(34)))
 	V.texte(p, 98, cy + 9, "Candidatures", 24, Charte.IVOIRE, 190, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
 	var x := 98.0 + R.largeur("Candidatures", 24, 800) + 16.0
 	var etat := R.pastille(p, x, cy + 7, "Ouvertes" if ouvert else "Fermées", Charte.GAIN if ouvert else Color("d9634f"), "check" if ouvert else "lock", "ManagerCareerOuvertes" if ouvert else "ManagerCareerFermees", 18)
 	x += etat.size.x / C.density + 12.0
+	if not actif and not data.get("available", false):
+		# L'interrupteur ne répond pas : la raison est écrite une fois, à côté de l'état.
+		var motif := Ferme.etiquette(p, Rect2(x, cy - 17, 0, 34), Ferme.periode(app), "MobiliteBasculeFermee")
+		x += motif.size.x / C.density + 12.0
 	var droite := zone.size.x - 18.0
 	var pending: Variant = data.get("pending")
 	if pending is Dictionary:
 		var annuler := V.pilule(p, 0, cy - 20, "Annuler", Color("d9634f"), false, func(): app._command("manager_career_cancel", {"context": context}), "ManagerCareerCancel", "", data.get("window", false))
 		var bouton := p.find_child("ManagerCareerCancel", false, false) as Control
+		Ferme.si(bouton as BaseButton, not data.get("window", false), "trop_tard")
 		droite -= annuler
 		D.place(bouton, Rect2(droite, cy - 20, annuler, 40))
 		# Prise de poste en attente : « Prochaine saison » puis le club ; place comptée depuis « Ouvertes », sans chevauchement.
@@ -817,7 +823,12 @@ static func _action(ctx: Dictionary, ligne: Control, zone: Rect2, c: Dictionary)
 		_bouton(ligne, zone, "Postuler", "mail", false, func(): app._command("manager_career_apply", {"context": context, "clubId": c.id}), "ManagerCareerApply_%d" % c.id)
 		return
 	# Candidatures fermées : le même verrou pour tous, l'intérêt d'un club ne se lit qu'en postulant.
-	_pastille_action(ligne, zone, "Postuler", "lock", Charte.IVOIRE_3, "MobiliteFerme_%d" % c.id)
+	Ferme.etiquette(ligne, zone, "signe" if pending is Dictionary else "a_activer" if not data.get("active", false) else "trop_tot", "MobiliteFerme_%d" % c.id)
+
+## Suivi du carnet fermé : plus de place pro dans l'effectif, sinon la période (match en cours, saison finie).
+static func _motif_suivi(app: Control, data: Dictionary) -> String:
+	var periode := Ferme.periode(app)
+	return periode if periode != "ferme" or int(data.get("places", 0)) > 0 else "complet"
 
 static func _pastille_action(parent: Control, zone: Rect2, texte: String, icone: String, couleur: Color, id: String) -> void:
 	var fond := D.rect(parent, zone, Color(couleur, .12), Charte.RAYON_PILULE)
@@ -936,14 +947,16 @@ static func _profil(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 	var droite := zone.end.x
 	var suivi: bool = pr.get("watched", false)
 	var lib := "Suivi" if suivi else "Suivre"
-	var bw := R.largeur(lib, 20, 700) + 64.0
+	var ferme: bool = not data.get("recruitmentAvailable", false)
+	var bw := R.largeur(Ferme.mot(_motif_suivi(app, data)), 18, 700) + 44.0 if ferme else R.largeur(lib, 20, 700) + 64.0
 	droite -= bw
-	var bouton := D.rect(parent, Rect2(droite, cy - 21, bw, 42), Color(Charte.REPOS, .2) if suivi else Color.TRANSPARENT, Charte.RAYON_PILULE, Color.TRANSPARENT if suivi else Charte.FILET)
+	var bouton := D.rect(parent, Rect2(droite, cy - 21, bw, 42), Color(Charte.REPOS, .2) if suivi and not ferme else Color.TRANSPARENT, Charte.RAYON_PILULE, Color.TRANSPARENT if suivi or ferme else Charte.FILET)
 	bouton.name = "ManagerRecruitmentWatchFond"
-	V.icone(bouton, Rect2(18, 11, 20, 20), "check" if suivi else "search", Charte.REPOS if suivi else Charte.IVOIRE)
-	V.texte(bouton, 44, 28, lib, 20, Charte.REPOS if suivi else Charte.IVOIRE, bw - 44, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+	if not ferme:
+		V.icone(bouton, Rect2(18, 11, 20, 20), "check" if suivi else "search", Charte.REPOS if suivi else Charte.IVOIRE)
+		V.texte(bouton, 44, 28, lib, 20, Charte.REPOS if suivi else Charte.IVOIRE, bw - 44, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	var bs := R.cliquable(bouton, func(): app._command("manager_recruitment_watch", {"context": ctx.context, "playerId": pr.playerId}), "ManagerRecruitmentWatch", lib)
-	bs.disabled = not data.get("recruitmentAvailable", false)
+	Ferme.si(bs, ferme, _motif_suivi(app, data))
 	# Note et potentiel du dernier rapport daté, s'il existe (le moteur range les rapports du plus récent au plus ancien).
 	var rapport := {}
 	for r: Dictionary in data.get("reports", []):
@@ -1049,7 +1062,7 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 			app._command("manager_recruitment_watch", {"context": ctx.context, "playerId": p.playerId}), false, "", false, Color("176e49"), "ManagerRecruitmentWatchDevis")
 		C.style_bouton_contour(b, 21)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.disabled = not data.get("recruitmentAvailable", false)
+		Ferme.si(b, not data.get("recruitmentAvailable", false), _motif_suivi(app, data))
 		var y := 190.0
 		for t: Dictionary in p.get("terms", []):
 			var x := 0.0

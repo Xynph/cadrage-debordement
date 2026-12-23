@@ -1,5 +1,6 @@
 extends RefCounted
 const SonPrefs := preload("res://audio/sound_preferences.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -140,6 +141,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	motion_label.tooltip_text = calme
 	motion.tooltip_text = calme
 	var camera := _choice(comfort,"Caméra préférée",["TV","Vue de dessus","Action"],"PreferencesCamera")
+	var camera_ferme := Ferme.etiquette(camera.get_parent(), Rect2(), "mode_calme", "PreferencesCameraClosed")
 	var quality := _choice(comfort,"Qualité de la scène",["Économie","Équilibrée","Détaillée"],"PreferencesQuality")
 	# Réglages du match 3D (match_3d.gd) : leur ligne entière disparaît avec lui.
 	for reglage: Control in [camera,quality]: reglage.get_parent().visible = Match3D.actif()
@@ -170,7 +172,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	if renvoi is Dictionary:
 		var conseil := _choice(comfort,"Conseil",["Exigeant","Détente"],"PreferencesConseil")
 		conseil.select(1 if bool(renvoi.get("detente", false)) else 0)
-		conseil.disabled = str(renvoi.get("etape", "")) == "sans_club"
+		if Ferme.si(conseil, str(renvoi.get("etape", "")) == "sans_club", "sans_club", "", Ferme.ECRAN): Ferme.etiquette(conseil.get_parent(), Rect2(), "sans_club", "PreferencesConseilClosed")
 		conseil.item_selected.connect(func(index: int):
 			if not app._command("renvoi_detente", {"oui":index == 1}): conseil.select(1 - index))
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
@@ -261,8 +263,8 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		motion.set_pressed_no_signal(profile.data.reduced_motion)
 		voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
 		camera.select(["tv","tactical","action"].find(profile.data.camera))
-		camera.disabled = profile.data.reduced_motion
-		camera.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if profile.data.reduced_motion else "Caméra appliquée à la scène du match."
+		camera_ferme.visible = Ferme.si(camera, profile.data.reduced_motion, "mode_calme", "Le mode calme utilise une caméra tactique fixe.", Ferme.ECRAN)
+		if not profile.data.reduced_motion: camera.tooltip_text = "Caméra appliquée à la scène du match."
 		quality.select(["economy","balanced","detail"].find(profile.data.quality))
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
 		attribute_scale.select(maxi(0,["100","20"].find(str(profile.data.get("attributs_echelle","100")))))

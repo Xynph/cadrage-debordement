@@ -16,6 +16,7 @@ const FenetreRencontre = preload("res://ui/fenetre_rencontre.gd")
 const ClubViews = preload("res://ui/club_views.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const MOIS_LONGS := ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"]
@@ -906,7 +907,10 @@ static func nation(app: Control) -> Control:
 		# Rencontre du jour sans feuille à préparer : on la joue d'ici, comme sur l'ancienne page.
 		var jouer := Visuel._pilule(iv.jouer_texte(app), Charte.GAIN, func(): iv.ouvrir_avant_match(app), "NationalPlayMatch", "ball", 19)
 		jouer.custom_minimum_size.y = maxi(25, C.px(C.reach(36)))
-		jouer.disabled = not iv.jouer_permis(app)
+		# Le motif est déjà écrit sur le bouton (« Jouer · Feuille », « Jouer · Club ») : il garde son dessin.
+		var motif_jouer: String = iv.jouer_motif(app)
+		Ferme.si(jouer, not motif_jouer.is_empty(), "feuille" if motif_jouer == "Feuille" else motif_jouer, "", Ferme.ECRAN)
+		Ferme.occupe(jouer, not iv.jouer_permis(app))
 		ajouts.append(jouer)
 	var page: Control = _page_a(app, lignes, ajouts)
 	Visuel.marquer(page)

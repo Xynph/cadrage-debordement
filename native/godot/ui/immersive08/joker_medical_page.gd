@@ -3,6 +3,7 @@ extends RefCounted
 ## validée le 07/12/2026) : compteurs en haut, absents à gauche et jokers engagés dessous, blessé comparé aux
 ## candidats, frise de la saison. Bloc du courrier du médecin (maquette A). Rien sans clubLife.jokerMedical.available.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -20,7 +21,8 @@ const ORANGE := Color("eaa448")
 const BLEU := Color("5fa8ea")
 const VIOLET := Color("ad8ee6")
 ## Pastille courte d'un candidat verrouillé (verrou du moteur).
-const VERROUS := {"plafond": "PLAFOND", "non_forme": "NON-JIFF", "refus_club": "REFUS CLUB", "gestion": "A2R"}
+## Motif du verrou (moteur) → mot commun des commandes fermées (ui/ferme.gd). Non formé : le quota de non-JIFF est atteint.
+const VERROUS := {"plafond": "plafond", "non_forme": "quota", "refus_club": "refus_club", "gestion": "reglement"}
 const MOIS := ["JANV.", "FÉVR.", "MARS", "AVR.", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
 const H_LIGNE := 74.0
 const L_TABLE := 1672.0
@@ -411,10 +413,7 @@ static func _table(page: Control, app: Control, v: Dictionary, blesse: Dictionar
 			_pilule(cellules, 1522 - _largeur_pilule(texte) / 2.0, 21, texte, VERT)
 		if verrou != null:
 			cellules.modulate.a = .42
-			var court := str(VERROUS.get(str(verrou), "FERMÉ"))
-			var largeur := _largeur_pilule(court, 15)
-			_pilule(ligne, 1572 - largeur / 2.0, 22, court, ROUGE, "JokerVerrou_" + _cle(cid), 15)
-			(ligne.find_child("JokerChoisir_" + _cle(cid), false, false) as Button).tooltip_text = str(c.get("raison", ""))
+			Ferme.etiquette(ligne, Rect2(1500, 0, 160, H_LIGNE), str(VERROUS.get(str(verrou), "ferme")), "JokerVerrou_" + _cle(cid), str(c.get("raison", "")))
 			continue
 		var cote := C.reach(46.0)
 		var negocier := _bouton(ligne, Rect2(L_TABLE - cote - 12, (H_LIGNE - cote) / 2.0, cote, cote), "→", joker_negocier.bind(app, c, blesse), "JokerNegocier_" + _cle(cid), actif, 26)

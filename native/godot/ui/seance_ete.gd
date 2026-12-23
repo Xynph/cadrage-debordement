@@ -19,3 +19,8 @@ static func mot(model: Dictionary) -> String:
 	if parts.size() != 3 or not parts[1].is_valid_int() or not parts[2].is_valid_int(): return ""
 	var jour := int(parts[2])
 	return "Séances dès le %s %s" % ["1er" if jour == 1 else str(jour), MOIS[clampi(int(parts[1]) - 1, 0, 11)]]
+
+## Mot d’une commande fermée l’été (ui/ferme.gd, 12 caractères au plus) : « Dès le 17/08 », ou "" hors de l’été vécu.
+static func court(model: Dictionary) -> String:
+	var parts := reprise(model).split("-")
+	return "" if parts.size() != 3 else "Dès le %s/%s" % [parts[2], parts[1]]

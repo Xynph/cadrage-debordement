@@ -18,6 +18,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/pastilles_club.gd")
 const TV = preload("res://ui/contextual/training_visuels.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const PRIORITIES = {"performance":"Résultats","stabilite":"Stabilité","finances":"Finances","effectif":"Effectif"}
 const TYPES = {"wins":"Victoires","points":"Points","rank":"Place au classement","cash":"Trésorerie"}
 const PHOTO := "res://art/immersive08/analysis-room.png"
@@ -610,7 +611,6 @@ func _reponses(n: Dictionary, x: float, w: float, bas: float) -> void:
 		if _envoi.get("id", "") == r.get("id") and _envoi.get("texte", "") == r.get("texte"): fond.add_theme_stylebox_override("panel", _style_choisi())
 		var z := _bouton(o.zone(toile, rx, ry, wc, hr, choisir.bind(i), "BoardReply_" + str(r.id), 18, Color(Charte.DORE, 0.16)), actif)
 		z.tooltip_text = ""
-		if not bool(r.get("actif", true)): z.modulate.a = 0.45
 		var couleur: Color = r.get("couleur", Charte.GAIN)
 		if col == 4:
 			_case(z, str(r.icone), couleur, (wc - 60) * 0.5, 22, 60)
@@ -624,6 +624,8 @@ func _reponses(n: Dictionary, x: float, w: float, bas: float) -> void:
 			var wcout := o.largeur(cout, BARLOW, 26) + 22.0 if not cout.is_empty() else 0.0
 			o.texte(z, str(r.texte), BARLOW_GRAS, 30, Charte.CREME, 82, (hr - o.hauteur(BARLOW_GRAS, 30)) * 0.5, wc - 100 - wcout)
 			if not cout.is_empty(): o.texte(z, cout, BARLOW, 26, Charte.DORE, wc - wcout, (hr - o.hauteur(BARLOW, 26)) * 0.5, wcout - 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Réponse que le moteur ferme : cadenas et mot à la place de la carte (l'attente d'un envoi reste un simple grisé).
+		if not bool(r.get("actif", true)): Ferme.si(z, true, "indisponible")
 
 func _style_choisi() -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()

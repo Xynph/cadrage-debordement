@@ -1,5 +1,6 @@
 extends RefCounted
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 static func population(app: Control, parent: Container) -> void:
 	var data: Dictionary = app.model.get("meta", {}).get("population", {})
@@ -79,7 +80,8 @@ static func training(app: Control, parent: Container, show_advice: bool) -> void
 	var choice := OptionButton.new()
 	choice.name = "CollectiveFocus"
 	choice.custom_minimum_size.y = 38
-	choice.disabled = not collective.get("available", false)
+	Ferme.si(choice, not collective.get("available", false), Ferme.periode(app), "", Ferme.ECRAN)
+	if choice.disabled: Ferme.etiquette(parent, Rect2(), Ferme.periode(app), "CollectiveFocusFerme")
 	for option: Dictionary in collective.get("options", []):
 		choice.add_item(option.label)
 		choice.set_item_metadata(choice.item_count - 1, option.id)
@@ -197,9 +199,9 @@ static func match_notes(app: Control, parent: Container, model: Dictionary) -> v
 		var adopt := G.button("APPLIQUER CES CONSIGNES", func(): app._command("set_tactics", {"attack":advice.attack, "defense":advice.defence}))
 		adopt.name = "ApplyLiveAdvice"
 		var changed: bool = advice.get("attackChanged", false) or advice.get("defenceChanged", false)
-		adopt.disabled = not advice.get("canAct", false) or not advice.get("defenceAvailable", false) or not changed
+		var hors_pause: bool = not advice.get("canAct", false)
+		Ferme.si(adopt, hors_pause or not advice.get("defenceAvailable", false) or not changed, "hors_pause" if hors_pause else "indisponible" if not advice.get("defenceAvailable", false) else "deja_fait", "Mise en pause requise" if hors_pause else "")
 		parent.add_child(adopt)
-		parent.add_child(G.wrap("Conseil indicatif. Mise en pause requise ; les consignes locales gardent leur priorité.", 11))
 	var report: Variant = data.get("report")
 	if (live.is_empty() or live.get("finished", false)) and report is Dictionary:
 		parent.add_child(G.section("Dernière rencontre · tes choix, les faits" if live.is_empty() else "Tes choix, les faits"))

@@ -6,6 +6,29 @@ const LF = preload("res://ui/libelles_finance.gd")
 
 ## « Ce que coûte l'offre » (maquette 3) : indemnité, salaire demandé, durée, effet sur le budget de transferts et la
 ## masse salariale de la piste choisie ; l'action principale de l'écran (ivoire plein) est ici et nulle part ailleurs.
+## Approche fermée : mot court (clé de ui/ferme.gd) d’après la phrase du moteur.
+func _cle_approche(player: Dictionary) -> String:
+	var r := str(player.get("reason", ""))
+	if not app._live().is_empty(): return "match"
+	if r.contains("udget"): return "budget"
+	if r.contains("résorerie"): return "tresorerie"
+	if r.contains("plafond"): return "plafond"
+	if r.contains("masse salariale"): return "masse"
+	if r.contains("JIFF"): return "non_jiff"
+	if r.contains("ffectif complet"): return "complet"
+	if r.contains("prêt"): return "en_pret"
+	if r.contains("aison terminée"): return "saison_finie"
+	return "indisponible"
+
+## Observation refusée : mot court (clé de ui/ferme.gd) d’après la phrase du moteur (player-knowledge.cjs).
+func _cle_observation(r: String) -> String:
+	if not app._live().is_empty(): return "match"
+	if r.contains("en cours"): return "en_cours"
+	if r.contains("aison terminée"): return "saison_finie"
+	if r.contains("Quatre missions"): return "complet"
+	if r.contains("résorerie"): return "tresorerie"
+	return "indisponible"
+
 func _cout() -> void:
 	_clear(cost)
 	D.rect(cost, Rect2(0, 0, WIDTH, 172), Charte.PANNEAU, Charte.RAYON_PANNEAU)
@@ -114,7 +137,8 @@ func _cout() -> void:
 	var observable := player.get("scouting") is Dictionary and not Observation.reason(app, player) == "Joueur de ton club"
 	var principal := Kit.bouton_ivoire(cost, C.reach_rect(Rect2(1790, 14, 410, 44)), "Consulter la discussion" if consultation else "Approcher le joueur", func(): _approcher(player), "OfferRecruitment")
 	principal.set_meta("player_id", player_id)
-	principal.disabled = app.waiting or (not player.get("available", false) and not consultation) or not app._live().is_empty()
+	Ferme.si(principal, (not player.get("available", false) and not consultation) or not app._live().is_empty(), _cle_approche(player), str(player.get("reason", "")))
+	Ferme.occupe(principal, app.waiting)
 	principal.tooltip_text = str(player.get("reason", "")) if not player.is_empty() else ""
 	# Approche bloquée : la pilule est grisée, la raison est derrière le « i » (pas de phrase à l'écran).
 	if principal.disabled and not str(player.get("reason", "")).is_empty():
@@ -134,26 +158,30 @@ func _cout() -> void:
 		elif not frais_valeur.is_empty():
 			texte_obs += " · " + frais_valeur
 		var bulle_obs := refus if not refus.is_empty() else "%s · %s" % [G.euros(suivi_obs.get("cost", 0)), Observation.delay(suivi_obs)]
-		pastilles.append([texte_obs, icone_obs, "ObserveRecruitment", Charte.REPOS, func(): _observer(player), not refus.is_empty(), bulle_obs])
+		pastilles.append([texte_obs, icone_obs, "ObserveRecruitment", Charte.REPOS, func(): _observer(player), not refus.is_empty(), bulle_obs, "" if app.waiting else _cle_observation(refus)])
 	pastilles.append(["Recruteur", "rating", "OpenRecruiterReport", Charte.IVOIRE_2, func(): Pages.ouvrir(app, "recruteur", {"player_id": player_id}), false, "Rapport du recruteur"])
 	pastilles.append(["Agent", "people", "OpenAgentTalk", Charte.IVOIRE_2, func(): Pages.ouvrir(app, "recruteur", {"player_id": player_id, "agent": true}), false, "Parler à l’agent"])
 	pastilles.append(["Fiche", "flag", "OpenRecruitmentPlayer", Charte.IVOIRE_2, func(): app.navigation_controller.open_entity({"kind":"market", "id":player_id}), false, "Fiche complète"])
 	var context_suivi: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
 	var peut_suivre: bool = not app.waiting and app._live().is_empty() and app.model.meta.get("phase", "") != "ended" and context_suivi is Dictionary
 	var suivi: bool = player_id in app.management_ui.shortlist
-	pastilles.append(["Suivie" if suivi else "Suivre", "star", "Follow" + player_id.replace(":", "_"), Charte.IVOIRE if suivi else Charte.IVOIRE_2, func(): app._command("manager_recruitment_watch", {"context": context_suivi.duplicate(true), "playerId": player_id}), not peut_suivre, "Retirer du suivi" if suivi else "Suivre cette piste"])
+	pastilles.append(["Suivie" if suivi else "Suivre", "star", "Follow" + player_id.replace(":", "_"), Charte.IVOIRE if suivi else Charte.IVOIRE_2, func(): app._command("manager_recruitment_watch", {"context": context_suivi.duplicate(true), "playerId": player_id}), not peut_suivre, "Retirer du suivi" if suivi else "Suivre cette piste", "" if app.waiting else Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible"])
 	if tab == 3 or not report.is_empty(): pastilles.append(["Rapport", "mail", "OpenScoutReport", Charte.IVOIRE_2, func(): _report_page(report), false, "Rapport d’observation complet"])
 	var h_pastille := _h_pastille()
 	var px2 := 1790.0
 	var py := 68.0 + (h_pastille - 34.0) / 2.0
 	for p: Array in pastilles:
 		var largeur := _largeur_pastille(str(p[0]), true)
+		# Pastille fermée : cadenas et mot court à sa place (observation en cours : son texte le dit déjà).
+		var ferme: String = str(p[7]) if p.size() > 7 and p[5] else ""
+		if not ferme.is_empty() and ferme != "en_cours": largeur = maxf(largeur, _largeur_pastille(Ferme.mot(ferme), true))
 		if px2 + largeur > 2240 and px2 > 1790:
 			px2 = 1790.0
 			py += h_pastille + 6.0
 		var bouton := _pastille(cost, px2, py, str(p[0]), str(p[1]), str(p[2]), p[3], p[4])
-		bouton.disabled = p[5]
 		bouton.tooltip_text = str(p[6])
+		Ferme.si(bouton, not ferme.is_empty(), ferme, str(p[6]), Ferme.ECRAN if ferme == "en_cours" else Ferme.MOT)
+		Ferme.occupe(bouton, p[5])
 		bouton.accessibility_name = "%s · %s" % [str(p[6]), str(p[0])]
 		if str(p[2]).begins_with("Follow"): bouton.set_meta("follow_id", player_id)
 		px2 += largeur + 8.0

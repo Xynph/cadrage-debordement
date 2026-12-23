@@ -18,6 +18,7 @@ const Sheet = preload("res://ui/national_sheet.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Acces = preload("res://ui/selections_groupe_acces.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
 
 const SECTIONS := [["callups", "Convocations"], ["editions", "Compétitions"], ["offers", "Offres"], ["availability", "Disponibilités"], ["sheet", "Feuille de match"]]
@@ -202,12 +203,15 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var jouer: Button = null
 	if jour is Dictionary:
 		jouer = Entete.bouton(page, droite, vue.jouer_texte(app), "ball", func(): vue.ouvrir_avant_match(app), "NationalPlayMatch", true)
-		jouer.disabled = not vue.jouer_permis(app)
+		# Le motif (« Feuille », « Club ») est déjà écrit sur le bouton (jouer_texte) : il garde son dessin.
+		Ferme.si(jouer, not vue.jouer_permis(app) and not app.waiting, "feuille" if str(vue.jouer_motif(app)) == "Feuille" else "club", "", Ferme.ECRAN)
+		Ferme.occupe(jouer, app.waiting)
 		droite -= jouer.size.x / C.density + 16
 	var suggestion: Variant = inter.get("sheet")
 	var staff := Entete.bouton(page, droite, "Proposition du staff", "people", func():
 		app._command("national_set_sheet", {"lineup": suggestion.lineup, "reserves": suggestion.reserves}), "NationalSheetStaff")
-	staff.disabled = not suggestion is Dictionary or not Selection.editable(relais)
+	Ferme.si(staff, (not suggestion is Dictionary or not Selection.editable(relais)) and not relais.waiting, Ferme.periode(relais) if suggestion is Dictionary else "indisponible")
+	Ferme.occupe(staff, relais.waiting)
 	staff.tooltip_text = "Composition recommandée par le staff"
 	droite -= staff.size.x / C.density + 16
 	var complet := not Sheet.incomplete(inter)

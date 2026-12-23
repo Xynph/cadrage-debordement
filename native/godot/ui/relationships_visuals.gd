@@ -3,6 +3,7 @@ extends RefCounted
 ## choisie par Léo). Règles : aucune phrase d'explication (le texte du moteur reste en infobulle), effets en pastilles ▲ / ▼
 ## colorées, couleur jamais seule (flèche, icône ou mot), toute carte et tout portrait cliquables.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
@@ -71,7 +72,8 @@ static func carte(contenu: Control, action: Callable, id: String, bulle: String,
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.tooltip_text = bulle
 	bouton.accessibility_name = bulle
-	bouton.disabled = not actif or not action.is_valid()
+	Ferme.si(bouton, not actif, "indisponible", "", Ferme.ECRAN)
+	Ferme.occupe(bouton, not action.is_valid())
 	var vide := StyleBoxFlat.new()
 	vide.bg_color = Color.TRANSPARENT
 	vide.set_expand_margin_all(C.px(12))

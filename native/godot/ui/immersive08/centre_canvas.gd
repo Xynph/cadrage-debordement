@@ -10,6 +10,7 @@ const G = preload("res://ui/game_skin.gd")
 const Academy = preload("res://ui/academy_pathways_view.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
 const Visuel = preload("res://ui/immersive08/centre_visuel.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const GREEN = Color("64e896")
 const GOLD = Color("f8cd73")
 const ACCENT = Color("09673e")
@@ -119,13 +120,13 @@ func _preview(surface: Panel) -> void:
 		go.add_theme_font_override("font", C.BOLD)
 		go.add_theme_font_size_override("font_size", C.font_px(26))
 	else:
-		if data.get("locked", false): Reperes.pastille(bandeau, 22 + compte.size.x / C.density + 12, 48, "Indisponible", Reperes.ROUGE, "lock", "CentreVerrou")
 		# Action claire mais sans aplat doré (réservé à « Continuer ») : bouton à contour.
 		var action := Academy._action(bandeau, app, data, "ACTIVER LES PARCOURS", "academy_activate", {}, 0)
 		action.set_meta("carnet_selected", true)
 		C.style_bouton_contour(action, 26)
 		action.add_theme_font_override("font", C.BOLD)
 		action.add_theme_font_size_override("font_size", C.font_px(26))
+		Ferme.si(action, data.get("locked", false), Ferme.periode(app))
 		D.place(action, Rect2(1060, 10, 390, 56))
 	_espoirs(surface, y_action + 76 + 18, joueurs)
 

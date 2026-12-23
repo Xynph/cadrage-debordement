@@ -17,6 +17,7 @@ const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const SousPages = preload("res://ui/immersive08/tactics_sous_pages.gd")
 const Roles = preload("res://ui/immersive08/tactics_roles.gd")
 const Impact = preload("res://ui/immersive08/tactics_impact.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Cover = preload("res://ui/lineup_cover.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const CarteClub = preload("res://ui/carte_club_survol.gd")
@@ -63,7 +64,8 @@ static func _actions(app: Control, page: Control, rappels: Dictionary) -> float:
 		roles.tooltip_text = "Buteur, buteur de secours, lanceur en touche, jeu au pied d’occupation"
 		droite -= roles.size.x / C.density + 12
 	var auto := bouton(page, droite, "Proposition du staff", "people", func(): app._command("auto_lineup"), "LineupAutomatic")
-	auto.disabled = not Selection.editable(app)
+	Ferme.si(auto, not Selection.editable(app) and not app.waiting, Ferme.periode(app))
+	Ferme.occupe(auto, app.waiting)
 	auto.tooltip_text = "Composition recommandée par le staff"
 	return droite - auto.size.x / C.density
 
@@ -390,7 +392,8 @@ static func plan(app: Control, page: Control, plan_: String, defense: String, fi
 	if lien != null: lien.name = "TacticsPlanModify"
 	if fin_alertes < 0: return
 	var mode_feuille := FeuilleMatch.liste(app, Dialogue.composition_confiee(app.model))
-	mode_feuille.disabled = not Selection.editable(app)
+	Ferme.si(mode_feuille, not Selection.editable(app) and not app.waiting, Ferme.periode(app))
+	Ferme.occupe(mode_feuille, app.waiting)
 	mode_feuille.fit_to_longest_item = false
 	mode_feuille.clip_text = true
 	page.add_child(mode_feuille)
@@ -401,6 +404,7 @@ static func plan(app: Control, page: Control, plan_: String, defense: String, fi
 	# « Comme la semaine dernière » : à gauche du réglage de la feuille ; absent au premier tour (aucune semaine passée).
 	if MemeSemaine.visible(app):
 		var semaine := bouton(page, x - largeur - 24, MemeSemaine.LIBELLE, MemeSemaine.ICONE, func(): MemeSemaine.agir(app), MemeSemaine.ID)
-		semaine.disabled = not MemeSemaine.possible(app) or not Selection.editable(app)
+		Ferme.si(semaine, (not MemeSemaine.possible(app) or not Selection.editable(app)) and not app.waiting, Ferme.periode(app) if Ferme.periode(app) != "ferme" else "hors_saison")
+		Ferme.occupe(semaine, app.waiting)
 		var l_semaine := semaine.size.x / C.density
 		D.place(semaine, Rect2(x - largeur - 24 - l_semaine, 132, l_semaine, 44))

@@ -21,6 +21,7 @@ const Feuille = preload("res://ui/feuille_match.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
 const GabiPortrait = preload("res://guide/coach_portrait.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Part de la largeur prise par l'affiche : 900 px sur 1920 ; 40 % en petite fenêtre (1280 × 720).
 const PART_AFFICHE := 900.0 / 1920.0
@@ -318,8 +319,7 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 		Confirmation.ouvrir(app, payload))
 	var meta: Dictionary = model.get("meta", {})
 	if Feuille.incomplete(meta):
-		gabi.disabled = true
-		gabi.tooltip_text = Feuille.infobulle(meta)
+		Ferme.si(gabi, true, "feuille", Feuille.infobulle(meta), Ferme.ECRAN)
 	# « Moi » : le même geste que le bouton « Coup d'envoi » de l'avant-match (feuille incomplète : sa propre page).
 	moi.pressed.connect(func():
 		if app.waiting: return
@@ -327,8 +327,13 @@ static func _choix(ecran, app: Control, model: Dictionary, next: Dictionary, pla
 		ecran._on_kickoff()
 		if str(app.management_ui.get("avant_page", "")) == "delegation": app.management_ui["avant_page"] = "")
 	if play != null and play.disabled:
-		moi.disabled = true
-		moi.tooltip_text = play.tooltip_text
+		Ferme.si(moi, true, str(play.get_meta("ferme_cle", "feuille" if Feuille.incomplete(meta) else "ferme")), play.tooltip_text, Ferme.ECRAN)
+	# Les cartes gardent leur dessin : la raison est écrite une fois au pied de la page.
+	var motifs: Array = []
+	for carte: Button in [gabi, moi]:
+		if carte.disabled and not Ferme.raison(carte) in motifs:
+			Ferme.etiquette(pied, Rect2(), str(carte.get_meta("ferme_cle")), "MatchDelegationFerme" + ("" if motifs.is_empty() else "2"), carte.accessibility_description.trim_prefix("Fermé : "))
+			motifs.append(Ferme.raison(carte))
 
 	var montrer := func(qui: Button):
 		for carte: Button in [moi, gabi]: _allumer(ecran, carte, carte == qui)

@@ -3,6 +3,7 @@ extends RefCounted
 ## fiche d'un membre (clic sur son nom ou sa ligne ; page pleine comme la fiche joueur). Liens gris-vert + flèche, boutons en
 ## pilule, aucun aplat doré. Les tableaux, liens et boutons viennent de staff_career_view.gd (Career.texte, .lien…).
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const U = preload("res://ui/management_state.gd")
 const ImmersiveUI = preload("res://ui/immersive08/club_ui.gd")
 const Career = preload("res://ui/staff_career_view.gd")
@@ -78,7 +79,7 @@ static func _delegations(app: Control, page: Container) -> void:
 	for entry in [["lineup", "L’adjoint prépare les 23", "Prépare les 23 après la séance, selon les postes et les joueurs disponibles."], ["training", "Le préparateur dose la charge", "Choisit récupération sous 75 % de condition moyenne du XV ; charge normale sinon."]]:
 		if entry[0] == "lineup" and FeuilleMatch.mode(app) != "historique":
 			var feuille := FeuilleMatch.liste(app, bool(delegation.get("lineup", false)))
-			feuille.disabled = indisponible
+			Ferme.si(feuille, indisponible, "match" if not app._live().is_empty() else "saison_finie" if app.model.meta.get("phase") == "ended" else "indisponible", "", Ferme.ECRAN)
 			bloc.add_child(feuille)
 			continue
 		var toggle := CheckBox.new()
@@ -86,16 +87,17 @@ static func _delegations(app: Control, page: Container) -> void:
 		toggle.text = entry[1]
 		toggle.accessibility_name = "%s · %s" % [entry[1], entry[2]]
 		toggle.button_pressed = delegation.get(entry[0], false)
-		toggle.disabled = indisponible
+		Ferme.si(toggle, indisponible, "match" if not app._live().is_empty() else "saison_finie" if app.model.meta.get("phase") == "ended" else "indisponible", "", Ferme.ECRAN)
 		toggle.toggled.connect(func(value: bool): app._command("set_delegation", {"key":entry[0], "enabled":value}))
 		Kit.styler_case(toggle)
 		bloc.add_child(toggle)
+	if indisponible and decisions.has("delegation") == false and app._live().is_empty() and app.model.meta.get("phase") != "ended": Ferme.etiquette(bloc, Rect2(), "indisponible", "StaffDutiesClosed")
 	var espace := Control.new()
 	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(espace)
 	var selection := Career.lien("Demander une sélection →", func(): app._command("auto_lineup"), "StaffAutoLineup", 18)
-	selection.disabled = not app._live().is_empty() or app.model.meta.get("phase") == "ended"
+	Ferme.si(selection, not app._live().is_empty() or app.model.meta.get("phase") == "ended", "match" if not app._live().is_empty() else "saison_finie")
 	bloc.add_child(selection)
 	bloc.add_child(Career.lien("Recrutement →", func(): app._navigate("Recrutement"), "StaffRecruitment", 18))
 

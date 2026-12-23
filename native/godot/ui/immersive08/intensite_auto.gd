@@ -9,6 +9,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Fatigue = preload("res://ui/immersive08/fatigue_overview.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const SeanceEte = preload("res://ui/seance_ete.gd")
@@ -49,6 +50,11 @@ static func regles(app: Control) -> Array:
 
 static func regle_modifiable(app: Control) -> bool:
 	return bool(_moteur(app).get("available", false))
+
+## Pourquoi l’onglet est fermé (clé de ui/ferme.gd) : match en cours, saison finie, sinon séance déjà faite.
+static func _motif_bloque(app: Control) -> String:
+	var cle: String = Ferme.entrainement(app)
+	return "seance_faite" if cle == "ferme" else cle
 
 static func niveau_forme(app: Control, p: Dictionary) -> int:
 	var c := float(p.get("condition", 0))
@@ -213,6 +219,9 @@ static func fenetre_joueur(app: Control, page: Control, p: Dictionary, bloque: b
 	D.text(fond, 660, 160, "KINÉ", 15, Charte.IVOIRE_3, 700, 170)
 	var choix := ["collective"] + MODES
 	var actuel := str(p.get("loadPlan", "collective"))
+	# Blessé ou onglet fermé : les quatre choix gardent leur dessin, le mot est écrit une fois dans le titre.
+	var ferme: String = "blesse" if float(p.get("injury", 0)) > 0 else _motif_bloque(app) if bloque else ""
+	if not ferme.is_empty(): Ferme.etiquette(fond, Rect2(720, 32, 190, 36), ferme, "IntensiteJoueurFerme")
 	for i in choix.size():
 		var mode: String = choix[i]
 		var r := Rect2(28 + i * 233, 200, 222, 180)
@@ -233,7 +242,8 @@ static func fenetre_joueur(app: Control, page: Control, p: Dictionary, bloque: b
 		var choix_zone := _zone(fond, r, "IntensiteJoueurChoix_" + mode, NOMS_MODE[mode], func():
 			Fenetre.fermer(page, "IntensiteJoueurFenetre")
 			_choisir_joueur(app, p, mode))
-		choix_zone.disabled = bloque or pris or float(p.get("injury", 0)) > 0
+		Ferme.si(choix_zone, not ferme.is_empty(), ferme, "", Ferme.ECRAN)
+		Ferme.occupe(choix_zone, pris)
 
 # ---------------------------------------------------------------------------------------------- onglet
 ## `bloque` : séance déjà faite, match en cours ou saison finie (les choix par joueur attendent la semaine suivante).
@@ -249,6 +259,9 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 	_pilule(haut, Rect2(1372, 18, 200, 34), base, true, 17, ete)
 	var seance := _zone(haut, Rect2(1270, 14, 310, 42), "IntensiteSeance", "Séance de la semaine · " + NOMS_MODE[base], func(): if page.has_method("_open_tab"): page._open_tab(0))
 	seance.disabled = not page.has_method("_open_tab")
+	# Séance déjà faite, match en cours ou saison finie : dit une fois ici, les commandes de l’onglet restent dessinées.
+	var ferme: String = _motif_bloque(app) if bloque or not regle_modifiable(app) else ""
+	if not ferme.is_empty(): Ferme.entete(haut, Rect2(1040, 14, 0, 42), ferme, "IntensiteFerme")
 	var compte := [0, 0, 0, 0, 0]
 	for p: Dictionary in squad: compte[niveau_forme(app, p)] += 1
 	for i in 5:
@@ -265,7 +278,7 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 		var niveau := i
 		var suivant := mode_suivant(str(regle[i]))
 		var zone := _zone(carte, Rect2(0, 0, 330, 122), "IntensiteRegle_" + str(i), "Forme %s · %s → %s" % [FORMES[i], NOMS_MODE[str(regle[i])], NOMS_MODE[suivant]], func(): _choisir_regle(app, niveau, suivant))
-		zone.disabled = not regle_modifiable(app)
+		Ferme.si(zone, not regle_modifiable(app), ferme, "", Ferme.ECRAN)
 	# Liste de l'effectif.
 	var filtre := int(state.get("intensite_risque", -1))
 	var liste := D.panel(page, Rect2(4, 472, 1740, 738), "", "", "", "IntensiteListe")
@@ -290,12 +303,13 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 		_pilule(ligne, Rect2(1244, m - 15, 140, 30), avis, false, 16, ete)
 		var mode := intensite(app, p)
 		var avis_zone := _zone(ligne, Rect2(1244, m - 15, 140, 30), "IntensiteKine_" + _cle(p), "Avis du kiné · " + NOMS_MODE[avis], func(): _suivre_kine(app, p))
-		avis_zone.disabled = bloque or avis == mode or float(p.get("injury", 0)) > 0
+		Ferme.si(avis_zone, bloque or float(p.get("injury", 0)) > 0, ferme if bloque else "blesse", "", Ferme.ECRAN)
+		Ferme.occupe(avis_zone, avis == mode)
 		_pilule(ligne, Rect2(1420, m - 16, 200, 32), mode, true, 17, ete)
 		var marque := "↻ AUTO" if auto(p) else "✋ CHOIX" if float(p.get("injury", 0)) <= 0 else "BLESSÉ"
 		D.text(ligne, 1630, m + 6, marque, 14, Charte.IVOIRE_2 if auto(p) else Charte.DORE, 800, 90)
 		var choix_joueur := _zone(ligne, Rect2(1414, 2, 306, h - 4), "IntensiteJoueur_" + _cle(p), str(p.get("name", "")) + " · intensité", func(): fenetre_joueur(app, page, p, bloque))
-		choix_joueur.disabled = ete)
+		Ferme.si(choix_joueur, ete, ferme, "", Ferme.ECRAN))
 	# Colonne des risques : cinq niveaux, un clic filtre la liste.
 	var droite := D.panel(page, Rect2(1760, 252, 488, 958), "Risque de blessure", "warning", "", "IntensiteRisques")
 	var par_niveau := [0, 0, 0, 0, 0]
@@ -333,7 +347,8 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 	D.text(droite, kine_tous.position.x + 70, kine_tous.position.y + 78, "ÉCARTS", 15, Charte.IVOIRE_3, 700, 200)
 	D.text(droite, kine_tous.position.x + 22, kine_tous.position.y + 106, "→ TOUT APPLIQUER", 15, Charte.IVOIRE_3 if ete else Charte.REPOS, 800, 300)
 	var kine_zone := _zone(droite, kine_tous, "IntensiteKineTous", "Avis du kiné pour tous · %d" % ecarts, func(): app._command("appliquer_avis_kine"))
-	kine_zone.disabled = bloque or ecarts == 0
+	Ferme.si(kine_zone, bloque, ferme, "", Ferme.ECRAN)
+	Ferme.occupe(kine_zone, ecarts == 0)
 
 # ---------------------------------------------------------------------------------------------- lignes communes
 static func _lignes(app: Control, page: Control, parent: Control, zone: Rect2, joueurs: Array, dessiner: Callable) -> void:

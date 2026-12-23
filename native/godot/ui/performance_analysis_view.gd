@@ -1,6 +1,7 @@
 extends RefCounted
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 # Les calculs appartiennent à la projection native ; cette vue ne reconstitue pas de statistiques.
 const Copy = preload("res://ui/management_copy.gd")
 const G = preload("res://ui/carnet_skin.gd")
@@ -160,7 +161,7 @@ static func _individual(app: Control, panel: Container) -> void:
 		var enable := G.button("ACTIVER LE SUIVI INDIVIDUEL", func():
 			app.confirm("Suivre les performances individuelles", "Seuls les prochains matchs seront suivis, dans cette carrière.", func(): app._command("player_match_history_enable", {"context":data.context.duplicate(true),"confirmed":true})))
 		enable.name = "PlayerMatchHistoryEnable"
-		enable.disabled = not data.get("canEnable", false)
+		Ferme.si(enable, not data.get("canEnable", false), Ferme.periode(app), str(data.get("notice", "")))
 		panel.add_child(enable)
 		return
 	panel.add_child(Pastilles.pastille("%d / 40 matchs" % int(data.get("recordedMatches",0)), Charte.IVOIRE_2, "check", "%s suivis sur 40 au maximum. Le suivi continue d’une saison à l’autre." % _matches(int(data.get("recordedMatches",0))), 18, "PerformanceRecorded"))

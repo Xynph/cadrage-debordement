@@ -11,7 +11,8 @@ func _delegation_staff(delegation: Dictionary) -> void:
 	box.tooltip_text = "Le directeur sportif tranche en mars les fins de contrat que tu n'as pas réglées, dans la masse salariale que le club s'autorise et sous le plafond de la ligue."
 	box.custom_minimum_size.y = 36
 	box.add_theme_font_size_override("font_size", maxi(16, C.px(20)))
-	box.disabled = not app._live().is_empty()
+	const FermeLocal = preload("res://ui/ferme.gd")
+	FermeLocal.si(box, not app._live().is_empty(), "match", "", FermeLocal.ECRAN)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	add_child(row)
