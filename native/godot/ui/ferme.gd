@@ -181,7 +181,7 @@ static func _habiller(b: Button, texte: String, icone_seule: bool) -> void:
 		if enfant is CanvasItem and (enfant as CanvasItem).visible:
 			(enfant as CanvasItem).visible = false
 			avant.caches.append(enfant)
-	for genre: String in ["stylebox:disabled", "color:font_disabled_color", "color:icon_disabled_color", "font:font", "font_size:font_size", "constant:icon_max_width", "constant:h_separation"]:
+	for genre: String in ["stylebox:normal", "stylebox:disabled", "color:font_disabled_color", "color:icon_disabled_color", "font:font", "font_size:font_size", "constant:icon_max_width", "constant:h_separation"]:
 		var nom := genre.get_slice(":", 1)
 		match genre.get_slice(":", 0):
 			"stylebox": if b.has_theme_stylebox_override(nom): avant.overrides[genre] = b.get_theme_stylebox(nom)
@@ -197,6 +197,8 @@ static func _habiller(b: Button, texte: String, icone_seule: bool) -> void:
 	var vide := StyleBoxEmpty.new()
 	vide.content_margin_left = 0 if icone_seule else C.px(4)
 	b.add_theme_stylebox_override("disabled", vide)
+	# Même marge au repos : la place du mot se mesure sur le style « normal » (tests/godot-plancher-12px.gd).
+	b.add_theme_stylebox_override("normal", vide)
 	b.add_theme_color_override("font_disabled_color", encre)
 	b.add_theme_color_override("icon_disabled_color", Color.WHITE)
 	b.add_theme_font_override("font", C.font(700))
@@ -218,7 +220,7 @@ static func _rouvrir(b: BaseButton) -> void:
 	var avant: Dictionary = b.get_meta("ferme_avant")
 	b.remove_meta("ferme_avant")
 	var bouton := b as Button
-	for genre: String in ["stylebox:disabled", "color:font_disabled_color", "color:icon_disabled_color", "font:font", "font_size:font_size", "constant:icon_max_width", "constant:h_separation"]:
+	for genre: String in ["stylebox:normal", "stylebox:disabled", "color:font_disabled_color", "color:icon_disabled_color", "font:font", "font_size:font_size", "constant:icon_max_width", "constant:h_separation"]:
 		var nom := genre.get_slice(":", 1)
 		var valeur: Variant = avant.overrides.get(genre)
 		match genre.get_slice(":", 0):
