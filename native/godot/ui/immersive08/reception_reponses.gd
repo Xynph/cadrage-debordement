@@ -79,7 +79,8 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxTirageOpen" if not ceremonie.is_empty() else "InboxClubMailOpen")
 		action.disabled = indisponible
 		# Sans club : pas de lien vers un écran de club (fiche du club qui écrit, ancien club) ; la lettre reste lisible.
-		if app.Immersive.Selections.nation_only(app.model) and (str(mail.get("type", "")) == "renvoi_poste" or not app.Immersive.Selections.navigation_allowed(app.model, str(message.get("route", "")))):
+		var Roles: Script = load("res://ui/international_view.gd")
+		if Roles.nation_only(app.model) and (str(mail.get("type", "")) == "renvoi_poste" or not Roles.navigation_allowed(app.model, str(message.get("route", "")))):
 			action.visible = false
 			action.queue_free()
 		# Débuts d'un jeune parti du club : son Parcours n'est plus ouvrable, le lien disparaît (le courrier reste lisible).
