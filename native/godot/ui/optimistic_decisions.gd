@@ -25,8 +25,6 @@ static func edits(command: String, payload: Dictionary, model: Dictionary) -> Ar
 			return result
 		"set_collective_focus":
 			return _leaf(model, ["decisions", "training", "collective", "selected"], payload.get("focus"))
-		"set_opponent_level":
-			return _leaf(model, ["decisions", "difficulty", "selected"], payload.get("level"))
 		"set_delegation":
 			var key := str(payload.get("key", ""))
 			if key.is_empty() or not payload.get("enabled") is bool or not _node(model, ["decisions", "delegation"]) is Dictionary: return []

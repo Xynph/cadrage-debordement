@@ -133,7 +133,6 @@ func run() -> void:
 		check(await click(app.body.find_child("PreparationSubBack", true, false) as Button), "Retour au dossier adverse")
 		check(await click(app.body.find_child("PreparationTabEntrainement", true, false) as Button), "Ouvrir l’entraînement")
 		check(await training_option("CollectiveFocus", 1, app.model.decisions.training.collective), "Préparation spécifique disponible")
-		check(await training_option("OpponentLevel", 9, app.model.decisions.difficulty), "Choix du comportement adverse")
 		app._navigate("Recrutement"); await settle()
 		var needs: Button = app.body.find_child("OpenScoutMission", true, false)
 		check(needs != null, "Besoins et missions accessibles (« Lancer une mission »)")

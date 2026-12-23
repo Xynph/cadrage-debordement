@@ -88,20 +88,6 @@ static func training(app: Control, parent: Container, show_advice: bool) -> void
 			parent.add_child(G.wrap(option.description + " · " + _mots_preparation(str(option.id)), 12))
 	choice.item_selected.connect(func(index: int): app._command("set_collective_focus", {"focus":choice.get_item_metadata(index)}))
 	parent.add_child(choice)
-	var difficulty: Dictionary = data.get("difficulty", {})
-	parent.add_child(G.label("COMPORTEMENT DES ENTRAÎNEURS ADVERSES", 13, G.MUTED))
-	var level := OptionButton.new()
-	level.name = "OpponentLevel"
-	level.custom_minimum_size.y = 38
-	level.disabled = not difficulty.get("available", false)
-	for option: Dictionary in difficulty.get("options", []):
-		level.add_item(option.label)
-		level.set_item_metadata(level.item_count - 1, option.id)
-		if option.id == difficulty.get("selected"):
-			level.select(level.item_count - 1)
-			parent.add_child(G.wrap(option.description, 12))
-	level.item_selected.connect(func(index: int): app._command("set_opponent_level", {"level":level.get_item_metadata(index)}))
-	parent.add_child(level)
 
 static func recruitment_summary(app: Control, parent: Container) -> void:
 	var data: Dictionary = app.model.get("decisions", {}).get("recruitment", {})
