@@ -975,6 +975,9 @@ function createBridge(options={}){
   // première commande hors du direct. Les sections lourdes de la carrière touchées pendant le direct sont relues à
   // la projection complète suivante.
   const LIVE_COMMANDS=new Set(['tick','pause','set_tactics','set_penalty_policy','set_consignes','appliquer_staff','set_role_direct','cri','substitute','file_arret','finisseurs_direct','match_talk_decide','match_talk_continue','match_incident_choice']);
+  // Sélectionneur sans club : coup d'envoi le jour de son match, puis commandes de ce direct (bulle, selection-direct.cjs).
+  const directSeul=command=>command==='begin_match'?!!national.directDuJour():
+   (command==='delegate'||command==='finish_round'||LIVE_COMMANDS.has(command))&&run("typeof CDSelectionDirect!=='undefined'&&CDSelectionDirect.actif()");
   let projectionState=null,versionsSynced=false;
   // Versions des sections de la carrière pour cette projection (state-versions.cjs), avant toute lecture mémorisée.
   const refreshVersions=operation=>{
@@ -1408,6 +1411,7 @@ function createBridge(options={}){
     if(command==='press_conference')action.presseRoles=true;
     if(command==='national_set_groupe')action.groupeSelection=true;
     if(command==='new_career'&&(options.annonceListe??options.partieJoueur===true))action.annonceListe=true;
+    if(command==='new_career'&&(options.directSelectionSeul??options.partieJoueur===true))action.directSelectionSeul=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -1807,7 +1811,7 @@ function createBridge(options={}){
     }
     const advancesCareer=avanceCarriere(command,payload);
     updatePressPolicy();
-    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!(command===NATIONAL_ONLY_PRESEASON&&run("typeof CDPreseason!=='undefined'&&CDPreseason.follows(S)")))throw Error('Cette décision est réservée au manager d’un club.');
+    if(national.isNationalOnly()&&!NATIONAL_ONLY_COMMANDS.has(command)&&!directSeul(command)&&!(command===NATIONAL_ONLY_PRESEASON&&run("typeof CDPreseason!=='undefined'&&CDPreseason.follows(S)")))throw Error('Cette décision est réservée au manager d’un club.');
     if(ctx.nativeMandatoryPress&&advancesCareer)run('nativeSystems.domain("press").guardProgress()');
     mark('garde');
     // Copie d'annulation : le magasin ne contient que des chaînes (immuables), une copie superficielle
@@ -2271,7 +2275,9 @@ function createBridge(options={}){
      if(advancesCareer||command==='national_take_job')national.ouvrirCandidatures();
      if(command==='new_career'||command==='import')national.initialize(seed,command==='new_career'?payload:null,
       // Annonce de la liste du sélectionneur (22/12/2026) : carrières créées dans la partie du joueur ; tests : `annonceListe: true`.
-      {annonceListe:command==='new_career'&&(replay?replay.annonceListe===true:(options.annonceListe??options.partieJoueur===true))});
+      {annonceListe:command==='new_career'&&(replay?replay.annonceListe===true:(options.annonceListe??options.partieJoueur===true)),
+      // Match dirigé en direct par le sélectionneur sans club (22/12/2026) : même règle ; tests : `directSelectionSeul: true`.
+       directSelectionSeul:command==='new_career'&&(replay?replay.directSelectionSeul===true:(options.directSelectionSeul??options.partieJoueur===true))});
      // Reprise choisie : le plan de la saison se fige dès que l'avant-saison s'achève (jour suivant, avance).
      run('if(S)CDReprise.sync(S)');
      updatePressPolicy();

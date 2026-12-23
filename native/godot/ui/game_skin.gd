@@ -181,6 +181,14 @@ static func euros(amount: Variant) -> String:
 static func identity(club: Dictionary) -> Dictionary:
 	return club.get("presentation", club) if club.get("presentation") is Dictionary else club
 
+## Équipe du manager : son club ; sans club, le jour du match de sa sélection, la nation dirigée ; {} sinon.
+static func equipe_dirigee(model: Dictionary) -> Dictionary:
+	if model.get("club") is Dictionary: return model.club
+	var next: Variant = model.get("next")
+	if not next is Dictionary: return {}
+	var cote: Variant = next.get("away" if load("res://ui/amicaux.gd").cote_nous(model, next) == 1 else "home")
+	return cote if cote is Dictionary else {}
+
 static func club_name(club: Dictionary) -> String:
 	return str(identity(club).get("name", club.get("name", "—")))
 

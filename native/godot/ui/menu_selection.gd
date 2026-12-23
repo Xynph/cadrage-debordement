@@ -24,6 +24,8 @@ static func entrees(app: Control) -> Array:
 
 ## Écran affiché, au sens des entrées ; vide pour la fiche d'une autre sélection et les écrans hors menu.
 static func courant(app: Control) -> String:
+	# Avant-match, direct et après-match : suite de la feuille.
+	if app.route == "Match": return "sheet"
 	if app.route != "Sélections": return str(app.route)
 	var lue := str(app.management_ui.get("international", {}).get("navigation_id", ""))
 	if not lue.is_empty(): return "fiche" if lue == str(_iv().international_de(app.model).get("nation", "")) else ""

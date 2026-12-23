@@ -37,7 +37,7 @@ static func decor(ecran, fond: Control, model: Dictionary, next: Dictionary) -> 
 	var id: String = ecran.photo_meteo(next)
 	var photo := C.photo(id, Vector2.ZERO, true, .3)
 	photo.name = "MatchDelegationPhoto"
-	var identite: Dictionary = G.identity(model.get("club", {}))
+	var identite: Dictionary = G.identity(G.equipe_dirigee(model))
 	BanqueImages.recolorer(photo, id, RI.primary(identite), RI.secondary(identite))
 	photo.tooltip_text = ""
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
