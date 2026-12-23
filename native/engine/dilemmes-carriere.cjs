@@ -14,10 +14,11 @@ const prelude=()=>`const CDDilemmes=(()=>{const module={exports:{}};const requir
 function factory(){
  const check=(ok,msg)=>{if(!ok)throw Error('Dilemmes : '+msg+'.');};
  const etat=()=>typeof S==='undefined'?null:S;
- // Sélectionneur sans club (22/12/2026, carrières qui annoncent leur liste : `S.national.annonce` présent) : rien du club de
- // fond ne lui est soumis. Carrières d'avant : inchangées.
- const sansClub=s=>s?.national?.role?.club===false&&s.national.annonce!==undefined;
- const actif=s=>CDDilemmes.actif(s)&&!sansClub(s);
+ // Carrières qui annoncent leur liste (`S.national.annonce` présent, 22/12/2026) : sans club, ces dossiers ne s'ouvrent même plus.
+ const actif=s=>CDDilemmes.actif(s)&&!(sansClub(s)&&s.national.annonce!==undefined);
+ // Sélectionneur sans club (22/12/2026) : rien du club de fond ne lui est soumis ni ne retient « Continuer » (ses réponses
+ // sont refusées : la carrière se figeait). Les dossiers vivent sans lui, réglés par défaut à l'échéance : rejeu identique.
+ const sansClub=s=>s?.national?.role?.club===false;
  const monde=s=>typeof CDWorldCareer!=='undefined'&&CDWorldCareer.active(s)&&s.worldMode?.day!==undefined;
  const aujourdhui=s=>CDWorldCareer.calendarToday(s);
  const borne=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -95,13 +96,13 @@ function factory(){
  }
  // Arrêt de « Continuer » : une seule fois, à l'ouverture.
  function arret(s){
-  if(!actif(s)||!monde(s))return null;
+  if(!actif(s)||!monde(s)||sansClub(s))return null;
   const d=CDDilemmes.ouvert(s);
   if(!d||d.etat!=='ouvert')return null;
   return {id:d.id,detail:CDDilemmes.REGLES.modeles.find(m=>m.id===d.modele).titre};
  }
  function project(){
-  const s=etat();if(!s||!actif(s)||!monde(s))return null;
+  const s=etat();if(!s||!actif(s)||!monde(s)||sansClub(s))return null;
   return CDDilemmes.vue(s);
  }
  function validate(state){CDDilemmes.valider(state);return true;}

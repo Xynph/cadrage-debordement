@@ -111,6 +111,7 @@
         "tests/selections-annonce-rejeu.cjs",
         "tests/selections-annonce.cjs",
         "tests/selections-groupe.cjs",
+        "tests/selectionneur-seul-jamais-fige.cjs",
         "tests/selections-reputation.cjs",
         "tests/selections-effets-simules.cjs",
         "tests/reprise-selectionneur-seul.cjs",
