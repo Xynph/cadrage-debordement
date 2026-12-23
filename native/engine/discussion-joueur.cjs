@@ -197,7 +197,9 @@ function factory(){
   if(!semaine&&p?.satisfaction?.coachMeeting?.season===s?.season&&p?.satisfaction?.coachMeeting?.week===s?.economy?.week)return null;
   const sit=semaine?semaine.situation:situation(p,s),r=semaine?semaine.rang:rang,chemin=semaine?semaine.chemin:[];
   if(chemin.length>=TOURS||!options(sit,r,chemin).includes(phraseId))return null;
-  const n=NOEUDS[phraseId],reaction=effet(n.nature,traitDe(p),sit,r),reactions=[...(semaine?.reactions||[]),reaction];
+  // Rôle promis non tenu, il a écrit (role-contrat.cjs) : neutre au mieux.
+  const sourd=typeof rolePromisEcrit==='function'&&rolePromisEcrit(p?.id);
+  const n=NOEUDS[phraseId],brut=effet(n.nature,traitDe(p),sit,r),reaction=sourd?Math.min(0,brut):brut,reactions=[...(semaine?.reactions||[]),reaction];
   return {phrase:{id:phraseId,...n},situation:sit,rang:r,tour:chemin.length,reaction,reactions,total:total(reactions),entree:semaine,fin:reactions.length>=TOURS};
  }
  function moralGroupe(rang,e){
