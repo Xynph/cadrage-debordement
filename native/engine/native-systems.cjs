@@ -282,4 +282,7 @@ domains.defisConseil=require('./defis-conseil.cjs');
 domains.jaugeConseil=require('./jauge-conseil.cjs');
 // Avertissement, ultimatum et renvoi du manager, puis un autre club tout de suite ; inactif sans S.renvoi, posé à la création (native/engine/renvoi-manager.cjs).
 domains.renvoiManager=require('./renvoi-manager.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands]),bootstrap};
+// Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
+// inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
+domains.enfantsPays=require('./enfants-pays.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands,...domains.enfantsPays.commands]),bootstrap};

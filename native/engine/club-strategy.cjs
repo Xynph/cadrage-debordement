@@ -52,12 +52,14 @@ function factory(){
  // n'est enregistré. La fin reprend la prévision du budget, corrigée de ce que la caisse a bougé depuis son calcul, du
  // partenaire signé, de la formation payée et de l'entretien. Les réceptions portent leur recette, la dernière semaine la
  // prime de classement et le soutien du propriétaire ; le reste est réparti également. Entrées et sorties : toute la saison.
- function previsionSaison(f,partner,academy,upkeep){
+ // Recruteurs des jeunes (enfants-pays.cjs) : somme engagée pour le bassin visé, due à l'arrivée de la prochaine génération.
+ const recruteursJeunes=()=>{try{return nativeSystems.domain('enfantsPays').engagement(S)||0;}catch(e){return 0;}};
+ function previsionSaison(f,partner,academy,upkeep,recruteurs=0){
   const b=f.budget,reste=f.remainingWeeks;
   if(!b||!world(S)||!(reste>0)||!Number.isFinite(b.depart)||!Number.isFinite(f.baseForecast))return null;
-  const cash=f.cash,fin=Math.round(f.baseForecast+(Number.isFinite(b.tresorerie)?cash-b.tresorerie:0)+(partner-academy-upkeep)*reste);
+  const cash=f.cash,fin=Math.round(f.baseForecast+(Number.isFinite(b.tresorerie)?cash-b.tresorerie:0)+(partner-academy-upkeep)*reste)-recruteurs;
   const hors=cash-b.depart-(b.recettesCompte-b.chargesCompte)+b.rembourseCompte;
-  const maintenant=S.worldMode.week,dernier=(b.primeClassementPrevue||0)+(b.apportPrevu||0),gains=Array(reste).fill(0),rendezVous=[];
+  const maintenant=S.worldMode.week,dernier=(b.primeClassementPrevue||0)+(b.apportPrevu||0)-recruteurs,gains=Array(reste).fill(0),rendezVous=[];
   S.worldMode.fixtures.filter(x=>x.homeId===S.club&&!x.neutral&&x.week>=maintenant).forEach(x=>{
    const i=Math.min(reste,x.week-maintenant+1),derby=typeof isDerby==='function'&&!!isDerby(S,S.club,x.awayId);
    const gain=Math.round(b.gainReception*(derby?1.3:1));gains[i-1]+=gain;
@@ -76,9 +78,11 @@ function factory(){
   f.projection={cash:f.cash,weeklyMargin:f.weeklyIncome-f.weeklyCosts,remainingWeeks:f.remainingWeeks,
    marginTotal:(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,
    otherInflows:f.baseForecast-f.cash-(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,forecast:f.baseForecast};
-  f.previsionSaison=previsionSaison(f,partner,academy,upkeep);
+  const recruteurs=recruteursJeunes();
+  f.previsionSaison=previsionSaison(f,partner,academy,upkeep,recruteurs);
+  if(recruteurs){f.recruteursJeunes=recruteurs;if(f.previsionSaison)f.previsionSaison.recruteursJeunes=recruteurs;}
   // Les écrans affichent une seule fin de saison ; baseForecast reste tel quel (les rendez-vous du club le lisent).
-  f.finPrevue=f.previsionSaison?f.previsionSaison.fin:f.baseForecast;
+  f.finPrevue=f.previsionSaison?f.previsionSaison.fin:f.baseForecast-recruteurs;
   f.projection.forecast=f.finPrevue;f.projection.otherInflows=f.finPrevue-f.cash-f.projection.marginTotal;
   if(typeof nativeClubBudget==='undefined'||typeof nativeClubBudget.leviers!=='function')return f;
   const reste=f.remainingWeeks,q=f.facility,devis=q&&!q.used&&q.affordable!==false?q.cost:null,b=f.budget;

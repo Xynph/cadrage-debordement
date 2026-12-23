@@ -35,7 +35,7 @@ try {
   const noms = require(path.join(__dirname, '../native/engine/noms-nationalite.cjs'))();
   assert.equal(etat.version, noms.VERSION, 'repère de la carrière');
   // Prénom (éventuellement composé) et nom d'un même groupe de la liste de la nation.
-  const deLaNation = (nom, nation) => (noms.groupes(nation) ?? []).some(([, prenoms, familles]) => {
+  const deLaListe = (nom, liste) => (liste ?? []).some(([, prenoms, familles]) => {
     const mots = nom.split(' ');
     for (let i = 1; i < mots.length; i++) {
       const prenom = mots.slice(0, i).join(' '), famille = mots.slice(i).join(' ');
@@ -43,7 +43,11 @@ try {
     }
     return false;
   });
-  const hors = etat.joueurs.filter(([, , nom, nation]) => noms.groupes(nation) && !deLaNation(nom, nation));
+  const deLaNation = (nom, nation) => deLaListe(nom, noms.groupes(nation));
+  // Un jeune d'outre-mer ou du Pacifique porte un nom de son territoire (berceaux.json, 22/12/2026), jamais de la liste commune.
+  const territoires = JSON.parse(jeu.bridge.vm.run(`JSON.stringify(Object.fromEntries(${JSON.stringify(etat.joueurs.map(j => j[1]))}.flatMap(id=>{const t=nativeBerceaux.territoireDe(S,{id});return t?[[id,nativeBerceaux.nomsTerritoire(t)]]:[];})))`));
+  assert.ok(Object.keys(territoires).length > 0, 'jeunes d’outre-mer et du Pacifique');
+  const hors = etat.joueurs.filter(([, id, nom, nation]) => noms.groupes(nation) && !deLaListe(nom, territoires[id] ?? noms.groupes(nation)));
   assert.deepEqual(hors.slice(0, 5), [], 'joueurs inventés hors de la liste de leur nation');
   assert.ok(etat.joueurs.length > 500, 'échantillon de joueurs inventés');
   const nations = new Set(etat.joueurs.map(j => j[3]));

@@ -693,6 +693,8 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   if(S.nomsNationaliteVersion===1)nativeNomsNationalite.renommerBase(S.clubs.flatMap(c=>c.players));
   // Berceaux des jeunes (22/12/2026, berceaux.cjs) : carrières créées à partir d'ici seulement.
   if(typeof nativeBerceaux!=='undefined'&&globalThis.nativeAncienBerceaux!==true)S.berceauxVersion=nativeBerceaux.VERSION;
+  // Enfants du pays (lot 2, enfants-pays.cjs) : même règle.
+  if(S.berceauxVersion===1&&globalThis.nativeAncienEnfantsPays!==true)S.enfantsPays={version:1,choix:[]};
   if(startingTerms)for(const club of S.clubs){
    if(!['prem','urc','champ'].includes(REG.clubs[club.id].leagueId))continue;
    for(const player of club.players){
@@ -1132,7 +1134,9 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
     }
    }
    if(active(S)&&!S.live&&amical(S))return kickoffFriendly(reducedBench);
-   return oldBegin(reducedBench,afterTraining);
+   const direct=S?.live,depart=oldBegin(reducedBench,afterTraining);
+   if(active(S)&&S.live&&S.live!==direct&&typeof nativeSystems!=='undefined')nativeSystems.domain('enfantsPays').coupDEnvoi(S,S.live);
+   return depart;
   };
   label=function(){return active(S)?worldLabel(S):oldLabel();};
   finishRound=function(afterTraining){return active(S)?finishWeek(afterTraining):oldFinish.apply(this,arguments);};weekChain=true;advanceSeason=function(){return active(S)?advance():oldAdvance();};
