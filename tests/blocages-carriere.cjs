@@ -15,19 +15,25 @@ test('Club géré au plafond salarial : la promotion d\'urgence qui libère un p
   try {
     let modele = creer(jeu, 102);
     const lire = src => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + src + ')'));
-    // Un club géré qui joue cette semaine contre un autre club géré : tous ses talonneurs sont blessés (poste que
-    // personne ne dépanne) et sa masse salariale est posée exactement au plafond de son championnat.
-    const pose = lire(`(()=>{
+    // Un club géré sous plafond salarial qui joue cette semaine contre un autre club géré (les premières semaines n'ont
+    // que des championnats sans plafond) : effectif ramené sous sa cible par des libérations ordinaires, tous ses
+    // talonneurs blessés (poste que personne ne dépanne), masse salariale posée exactement au plafond.
+    const poser = () => lire(`(()=>{
       const f=CDWorldCareer.fixtures(S).find(f=>f.homeId!==S.club&&f.awayId!==S.club&&Number.isFinite(aiRosterLeagueCap(S.clubs[f.homeId])));
       if(!f)return null;
-      const c=S.clubs[f.homeId],centre=aiRosterAcademy(c);
+      const c=S.clubs[f.homeId],centre=aiRosterAcademy(c),cible=Math.max(40,aiRosterTarget(c));
+      const surplus=c.players.filter(p=>!naturalSlot(p,1)).sort((a,b)=>a.rating-b.rating||a.id.localeCompare(b.id));
+      while(c.players.length>cible-2){const p=surplus.shift();c.players=c.players.filter(q=>q!==p);aiRosterReleaseForRoom(c,p);}
       for(const p of c.players)if(naturalSlot(p,1))p.injury=12;
       const jeune=centre.players.filter(p=>p.age>=18&&naturalSlot(p,1)).length;
       const riche=c.players.filter(p=>!naturalSlot(p,1)).sort((a,b)=>b.salary-a.salary)[0];
       riche.salary+=aiRosterLeagueCap(c)-aiRosterPayroll(c);
+      S.aiRoster.events=S.aiRoster.events.filter(e=>e.clubId!==c.id);
       return {club:c.id,jeune,effectif:c.players.length,ids:c.players.map(p=>p.id),masse:aiRosterPayroll(c),plafond:aiRosterLeagueCap(c),
-        cible:Math.max(40,aiRosterTarget(c)),places:professionalPlaces(c),trou:buildSheet(c).lineup[1]===null};
+        cible,places:professionalPlaces(c),trou:buildSheet(c).lineup[1]===null};
     })()`);
+    let pose = poser();
+    for (let semaine = 0; !pose && semaine < 8; semaine++) { modele = jouer(jeu, modele, 1); pose = poser(); }
     assert.ok(pose, 'un club géré sous plafond salarial joue cette semaine');
     assert.ok(pose.jeune > 0, 'un talonneur de 18 ans ou plus au centre');
     assert.equal(pose.trou, true, 'feuille sans talonneur');
