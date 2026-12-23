@@ -660,7 +660,9 @@ static func _conseil(parent: Node, app: Control) -> void:
 		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
 		choix.detente = valeur == "detente"
 		for maj: Callable in majs: maj.call())
-	for bouton: Button in rang.find_children("*", "Button", true, false): bouton.disabled = str(renvoi.get("etape", "")) == "sans_club"
+	var sans_club := str(renvoi.get("etape", "")) == "sans_club"
+	for bouton: Button in rang.find_children("*", "Button", true, false): Ferme.si(bouton, sans_club, "sans_club", "", Ferme.ECRAN)
+	if sans_club: Ferme.etiquette(ligne, Rect2(), "sans_club", "PreferencesConseilClosed")
 	for maj: Callable in majs: maj.call()
 
 ## Niveau des entraîneurs adverses : réglage de la carrière (envoyé au moteur, pas au profil), grisé en fin de partie.

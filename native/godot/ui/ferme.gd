@@ -66,6 +66,7 @@ const MOTS := {
 	# Déjà fait
 	"deja_fait": "Déjà fait",
 	"neutre": "Déjà neutre",
+	"sans_club": "Sans club",
 	"seance_faite": "Séance faite",
 	"nego_close": "Négo close",
 	"en_cours": "En cours",

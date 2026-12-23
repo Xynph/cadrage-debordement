@@ -162,10 +162,9 @@ func _entete() -> void:
 
 ## Pourquoi une commande de la semaine est fermée : match en cours, saison finie, séance déjà faite, sinon hors championnat.
 func _motif_ferme() -> String:
-	if not app._live().is_empty(): return "match"
-	var meta: Dictionary = app.model.get("meta", {})
-	if str(meta.get("phase", "")) == "ended": return "saison_finie"
-	return "seance_faite" if bool(meta.get("trained", false)) else "hors_saison"
+	var cle: String = Ferme.entrainement(app)
+	if cle != "ferme": return cle
+	return "seance_faite" if bool(app.model.get("meta", {}).get("trained", false)) else "hors_saison"
 
 ## Libellé long coupé en deux lignes à l'espace le plus proche du milieu : jamais tronqué.
 static func _deux_lignes(texte: String) -> String:
@@ -226,7 +225,9 @@ func _recopier(r: Rect2) -> void:
 		if not s.is_empty(): app._command("calendar_week_copy", {"weekStart": s.weekStart}))
 	# Une seule ligne : « Recopier la semaine » à la taille des petits boutons tient dans la place et reste lisible (≥ 11 px).
 	b.add_theme_font_size_override("font_size", C.font_px(21))
-	Ferme.si(b, verrou or not bool(semaine.get("recopiable", false)), _motif_ferme() if verrou or semaine.is_empty() else "semaine_vide", "", Ferme.ECRAN if verrou else Ferme.MOT)
+	# Match et saison finie : « Voir l’entraînement » le dit déjà. Été et séance faite : la raison s’écrit ici, pour toute la barre.
+	var dit_ailleurs: bool = not app._live().is_empty() or app.model.get("meta", {}).get("phase") == "ended"
+	Ferme.si(b, verrou or not bool(semaine.get("recopiable", false)), _motif_ferme() if verrou or semaine.is_empty() else "semaine_vide", "", Ferme.ECRAN if dit_ailleurs else Ferme.MOT)
 	b.accessibility_name = "Recopier la semaine d’avant"
 
 func _priorites(collectif: Dictionary) -> void:

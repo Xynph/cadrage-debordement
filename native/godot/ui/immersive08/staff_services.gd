@@ -597,16 +597,19 @@ static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictio
 	var titre := _mot(tete, "RESPONSABILITÉS", 28, Charte.IVOIRE, 800)
 	titre.add_theme_font_override("font", Charte.TITRE_GRAS)
 	titre.name = "CardTitle"
-	var compteurs := _boite(p, Rect2(22, 74, 280, 100), 26)
+	var bloquee: bool = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
+	# Fermé : chaque compteur tient sur une ligne, la raison prend la place du bas sans sortir du panneau.
+	var compteurs := _boite(p, Rect2(22, 68, 280, 56 if bloquee else 106), 26)
 	for c: Array in [[str(items.size() - deleguees), "SOUS TON CONTRÔLE" if not _serre() else "À TOI", Pastilles.BLEU, "StaffSousControle"], [str(deleguees), "DÉLÉGUÉES", Pastilles.VIOLET, "StaffDeleguees"]]:
-		var bloc := C.v(0)
+		var bloc: BoxContainer = C.h(8) if bloquee else C.v(0)
 		bloc.name = str(c[3])
 		bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		compteurs.add_child(bloc)
-		bloc.add_child(C.label(str(c[0]), 46, c[2], true, 800))
-		bloc.add_child(C.label(str(c[1]), 15, Charte.IVOIRE_3, true, 600))
-	var bloquee: bool = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
-	if bloquee: Ferme.entete(p, Rect2(22, 182, 280, 40), Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "StaffDelegationFerme")
+		bloc.add_child(C.label(str(c[0]), 30 if bloquee else 46, c[2], true, 800))
+		var libelle := C.label("À TOI" if bloquee and str(c[3]) == "StaffSousControle" else str(c[1]), 15, Charte.IVOIRE_3, true, 600)
+		libelle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bloc.add_child(libelle)
+	if bloquee: Ferme.entete(p, Rect2(22, 132, 280, 46), Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "StaffDelegationFerme")
 	var x := 318.0
 	for i in items.size():
 		var e: Dictionary = items[i]
