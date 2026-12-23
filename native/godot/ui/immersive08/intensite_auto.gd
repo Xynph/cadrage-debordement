@@ -11,6 +11,7 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Fatigue = preload("res://ui/immersive08/fatigue_overview.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 
 const FORMES := ["Très basse", "Basse", "Correcte", "Bonne", "Très bonne"]
 const SEUILS_FORME := [60.0, 70.0, 80.0, 90.0]
@@ -126,8 +127,9 @@ static func _zone(parent: Node, rectangle: Rect2, id: String, bulle: String, act
 	return zone
 
 ## Pilule d'intensité : voile de la couleur, icône + mot ; pleine si `plein`.
-static func _pilule(parent: Node, rectangle: Rect2, mode: String, plein: bool, taille: int = 18) -> void:
-	var couleur := couleur_mode(mode)
+static func _pilule(parent: Node, rectangle: Rect2, mode: String, plein: bool, taille: int = 18, eteint: bool = false) -> void:
+	var couleur := Charte.IVOIRE_3 if eteint else couleur_mode(mode)
+	if eteint: plein = false
 	D.rect(parent, rectangle, couleur if plein else Color(couleur, .16), Charte.RAYON_PETIT)
 	var encre := Charte.ENCRE if plein else couleur
 	if ICONES_MODE.has(mode):
@@ -237,12 +239,14 @@ static func fenetre_joueur(app: Control, page: Control, p: Dictionary, bloque: b
 ## `bloque` : séance déjà faite, match en cours ou saison finie (les choix par joueur attendent la semaine suivante).
 static func build(app: Control, page: Control, state: Dictionary, squad: Array, bloque: bool) -> void:
 	var regle := regles(app)
+	# Été : aucune séance, les intensités du jour sont éteintes (la règle par forme reste un réglage pour la saison).
+	var ete := not SeanceEte.reprise(app.model).is_empty()
 	# Règle par forme : cinq colonnes.
 	var haut := D.panel(page, Rect2(4, 252, 1740, 206), "Intensité selon la forme", "heart", "", "IntensiteRegle")
 	# Séance de la semaine (base des joueurs en Auto) : un clic ouvre l'onglet Semaine pour la régler.
 	var base := base_seance(app)
 	D.text(haut, 1356, 41, "SÉANCE", 16, Charte.IVOIRE_3, 700, 120, HORIZONTAL_ALIGNMENT_RIGHT)
-	_pilule(haut, Rect2(1372, 18, 200, 34), base, true, 17)
+	_pilule(haut, Rect2(1372, 18, 200, 34), base, true, 17, ete)
 	var seance := _zone(haut, Rect2(1270, 14, 310, 42), "IntensiteSeance", "Séance de la semaine · " + NOMS_MODE[base], func(): if page.has_method("_open_tab"): page._open_tab(0))
 	seance.disabled = not page.has_method("_open_tab")
 	var compte := [0, 0, 0, 0, 0]
@@ -283,14 +287,15 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 		var nr := niveau_risque(app, p)
 		_pastille(ligne, Rect2(1060, m - 15, 150, 30), RISQUES[nr], couleur_risque(nr))
 		var avis := kine(p)
-		_pilule(ligne, Rect2(1244, m - 15, 140, 30), avis, false, 16)
+		_pilule(ligne, Rect2(1244, m - 15, 140, 30), avis, false, 16, ete)
 		var mode := intensite(app, p)
 		var avis_zone := _zone(ligne, Rect2(1244, m - 15, 140, 30), "IntensiteKine_" + _cle(p), "Avis du kiné · " + NOMS_MODE[avis], func(): _suivre_kine(app, p))
 		avis_zone.disabled = bloque or avis == mode or float(p.get("injury", 0)) > 0
-		_pilule(ligne, Rect2(1420, m - 16, 200, 32), mode, true, 17)
+		_pilule(ligne, Rect2(1420, m - 16, 200, 32), mode, true, 17, ete)
 		var marque := "↻ AUTO" if auto(p) else "✋ CHOIX" if float(p.get("injury", 0)) <= 0 else "BLESSÉ"
 		D.text(ligne, 1630, m + 6, marque, 14, Charte.IVOIRE_2 if auto(p) else Charte.DORE, 800, 90)
-		_zone(ligne, Rect2(1414, 2, 306, h - 4), "IntensiteJoueur_" + _cle(p), str(p.get("name", "")) + " · intensité", func(): fenetre_joueur(app, page, p, bloque)))
+		var choix_joueur := _zone(ligne, Rect2(1414, 2, 306, h - 4), "IntensiteJoueur_" + _cle(p), str(p.get("name", "")) + " · intensité", func(): fenetre_joueur(app, page, p, bloque))
+		choix_joueur.disabled = ete)
 	# Colonne des risques : cinq niveaux, un clic filtre la liste.
 	var droite := D.panel(page, Rect2(1760, 252, 488, 958), "Risque de blessure", "warning", "", "IntensiteRisques")
 	var par_niveau := [0, 0, 0, 0, 0]
@@ -326,7 +331,7 @@ static func build(app: Control, page: Control, state: Dictionary, squad: Array, 
 	D.text(droite, kine_tous.position.x + 70, kine_tous.position.y + 46, "AVIS DU KINÉ", 22, Charte.IVOIRE, 800, 260)
 	D.text(droite, kine_tous.end.x - 20, kine_tous.position.y + 50, str(ecarts), 40, Charte.REPOS, 800, 90, HORIZONTAL_ALIGNMENT_RIGHT)
 	D.text(droite, kine_tous.position.x + 70, kine_tous.position.y + 78, "ÉCARTS", 15, Charte.IVOIRE_3, 700, 200)
-	D.text(droite, kine_tous.position.x + 22, kine_tous.position.y + 106, "→ TOUT APPLIQUER", 15, Charte.REPOS, 800, 300)
+	D.text(droite, kine_tous.position.x + 22, kine_tous.position.y + 106, "→ TOUT APPLIQUER", 15, Charte.IVOIRE_3 if ete else Charte.REPOS, 800, 300)
 	var kine_zone := _zone(droite, kine_tous, "IntensiteKineTous", "Avis du kiné pour tous · %d" % ecarts, func(): app._command("appliquer_avis_kine"))
 	kine_zone.disabled = bloque or ecarts == 0
 

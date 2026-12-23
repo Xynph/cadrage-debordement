@@ -61,7 +61,50 @@ func run() -> void:
 	await wait_engine()
 	check(not app.bridge.last_response_ok,"Séance refusée par le moteur pendant l'été")
 	check(str(app.model.meta.get("calendarToday",""))=="2026-07-13" and app.model.meta.has("preseason") and not bool(app.model.meta.get("trained",false)),"Toujours le 13 juillet, avant-saison en cours")
+	director.close_training(); await settle()
+	await autres_vues()
 	finish()
+## Groupes, « Selon la forme » et Tactique › Entraînement, dans la petite et la grande fenêtre.
+func autres_vues() -> void:
+	for taille: Vector2i in [Vector2i(1280,720),Vector2i(1920,1080)]:
+		root.size=taille
+		app.management_ui.immersive_training={"tab":1}
+		app.Immersive.open_training(app); await settle()
+		var page:=app.find_child("ImmersiveTraining",true,false)
+		check(page!=null,"Groupes ouvert")
+		if page==null: return
+		attente_visible(page,"Groupes %d" % taille.x)
+		var fleches:=page.find_children("TrainingRight_*","Button",true,false)
+		check(not fleches.is_empty() and fleches.all(func(b: Button): return b.disabled and b.modulate.a<0.6),"Groupes : flèches fermées et éteintes")
+		var appliquer:=page.find_children("SupportTraining_*","Button",true,false)
+		check(appliquer.all(func(b: Button): return b.disabled and b.modulate.a<0.6),"Groupes : plans fermés et éteints")
+		check((page.find_child("TrainingGroupSessionLink",true,false) as Button).disabled,"Groupes : séance collective fermée")
+		app.management_ui.immersive_training={"tab":2}
+		app._render(); await settle()
+		page=app.find_child("ImmersiveTraining",true,false)
+		attente_visible(page,"Selon la forme %d" % taille.x)
+		var choix:=page.find_children("IntensiteJoueur_*","Button",true,false)
+		check(not choix.is_empty() and choix.all(func(b: Button): return b.disabled),"Selon la forme : aucun choix d'intensité par joueur")
+		app._navigate("Composition"); await settle()
+		var onglet:=app.find_child("TacticsTab4",true,false) as Button
+		check(onglet!=null,"Composition : onglet Entraînement (route %s)" % app.route)
+		if onglet!=null: onglet.pressed.emit()
+		await settle()
+		var pastille:=app.find_child("TacticsTabSeance",true,false)
+		check(pastille!=null,"Tactique › Entraînement : pastille présente")
+		if pastille!=null:
+			var mots:=textes(pastille)
+			check(mots.size()==1 and str((mots[0] as Label).text)=="Séances dès le 17 août","Tactique : la pastille n'annonce plus « Séance à faire »")
+func attente_visible(page: Node, vue: String) -> void:
+	var attente:=page.find_child("TrainingSummerWait",true,false) as Control
+	check(attente!=null and attente.is_visible_in_tree(),vue+" : le mot d'attente est visible")
+	if attente!=null:
+		var mots:=textes(attente)
+		check(mots.size()==1 and str((mots[0] as Label).text)=="Séances dès le 17 août" and attente.tooltip_text.is_empty(),vue+" : « Séances dès le 17 août », sans bulle")
+		if mots.size()==1:
+			var l:=mots[0] as Label
+			var px: float = l.get_theme_font_size("font_size")*l.get_global_transform().get_scale().y
+			check(px>=12.0,vue+" : texte d'au moins 12 px réels (%.1f)" % px)
 func finish() -> void:
 	print("SEANCE ETE : ",checks," contrôles ; ",failures.size()," échec(s)")
 	if app!=null: app.bridge.stop()

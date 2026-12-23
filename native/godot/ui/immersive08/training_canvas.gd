@@ -119,6 +119,11 @@ func _build() -> void:
 		tab.toggle_mode = true
 		tab.set_pressed_no_signal(active_tab == i + 1)
 	D.line(self, Vector2(2, 234), Vector2(1741 + marge, 234))
+	# Été : les réglages de séance sont fermés, le mot dit jusqu'à quand.
+	if not ete.is_empty():
+		var attente := D.chip(self, Rect2(340, 112, 430, 48), ete, C.Charte.DORE)
+		attente.name = "TrainingSummerWait"
+		(attente.get_child(0) as Label).add_theme_font_size_override("font_size", C.font_px(26))
 	if active_tab == 1: _groups()
 	else: _individuals()
 

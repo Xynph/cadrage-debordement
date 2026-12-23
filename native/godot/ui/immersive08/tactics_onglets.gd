@@ -14,6 +14,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
@@ -86,7 +87,10 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 		4:
 			var meta: Dictionary = app.model.get("meta", {})
 			var fait := bool(meta.get("trained", false))
-			x += _pastille(page, x, y, "Séance faite" if fait else "Séance à faire", "check" if fait else "train", "TacticsTabSeance", Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
+			# Été vécu : aucune séance n'est à faire, la pastille dit quand elles reprennent.
+			var ete := SeanceEte.mot(app.model)
+			var seance := ete if not ete.is_empty() else "Séance faite" if fait else "Séance à faire"
+			x += _pastille(page, x, y, seance, "check" if fait and ete.is_empty() else "train", "TacticsTabSeance", Charte.IVOIRE_2 if not ete.is_empty() else Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
 			x += _pastille(page, x, y, "Semaine %d" % (int(meta.get("week", 0)) + 1), "calendar", "TacticsTabSemaine", Pieces.BLEU, func(): app._navigate("Calendrier")) + 10
 			Entete.bouton(page, 2248, "Plan d'entraînement", "train", func(): _ouvrir_entrainement(app, 0), "TacticsTabOpenFull")
 		5:
