@@ -131,7 +131,11 @@ static func home(app: Control) -> Control:
 	# Mode unique Monde : les carrières des anciens modes ont été retirées au lancement (information seule).
 	if not str(meta.get("legacyPurgeNotice", "")).is_empty():
 		choices.add_child(G.wrap(str(meta.legacyPurgeNotice), 13, G.MUTED))
-	if meta.get("recoveryRequired", false):
+	if meta.get("recoveryRequired", false) and meta.get("previousSave") is Dictionary:
+		choices.add_child(G.wrap("Sauvegarde abîmée.", 13, G.ALERT))
+		choices.add_child(G.button("REPRENDRE LA SAUVEGARDE DU " + app.previous_save_label().to_upper(), app.restore_previous))
+		choices.add_child(G.button("REPARTIR DE ZÉRO", app.recover_profile))
+	elif meta.get("recoveryRequired", false):
 		choices.add_child(G.wrap("Le profil ne peut pas être chargé. Sa copie sera conservée avant toute récupération.", 13, G.ALERT))
 		choices.add_child(G.button("RÉCUPÉRER LE PROFIL", app.recover_profile))
 	elif app.connection_error or not app.last_error.is_empty():

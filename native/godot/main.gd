@@ -471,6 +471,18 @@ func notice(title:String,text:String) -> void:
 func _clear_dialogs() -> void:
 	MainDialogues.clear_dialogs(self)
 
+# Sauvegarde principale abîmée, précédente intacte (meta.previousSave) : reprise directe, rien n'est effacé.
+func restore_previous() -> void:
+	_command("restore_previous", {})
+
+# « 22/12 à 21 h 14 » : moment de la sauvegarde précédente, heure de l'ordinateur.
+func previous_save_label() -> String:
+	var precedente: Variant = model.get("meta", {}).get("previousSave")
+	if not precedente is Dictionary: return ""
+	var secondes := int(float(precedente.get("savedAt", 0)) / 1000.0) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var d := Time.get_datetime_dict_from_unix_time(secondes)
+	return "%02d/%02d à %d h %02d" % [d.day, d.month, d.hour, d.minute]
+
 func recover_profile() -> void:
 	confirm("Conserver et récupérer le profil", "Une copie du profil endommagé sera conservée avant sa récupération. Tu pourras ensuite créer ou importer une carrière.",func(): _command("recover_profile",{"confirmed":true}))
 

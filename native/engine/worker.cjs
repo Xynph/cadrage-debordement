@@ -14,6 +14,7 @@ const potentialEvolution=require('./potential-evolution.cjs'),potentialEvolution
 const inSeasonDevelopment=require('./in-season-development.cjs');
 const clubTransfers=require('./club-transfers.cjs'),clubDirections=require('./club-directions.cjs'),boardNames=require('./staff-completion.cjs');
 const profileSafetyFactory=require('./profile-safety.cjs');
+const profilSecours=require('./profil-secours.cjs');
 const saveCompression=require('./save-compression.cjs');
 const makePlayerFacts=require('./player-facts.cjs');
 const nomsNationalite=require('./noms-nationalite.cjs');
@@ -192,9 +193,28 @@ function createBridge(options={}){
  const file=path.join(dataDir,'donnees.json'),lock=path.join(dataDir,'profil.lock');
  const gate=path.join(dataDir,'profil.acquisition'),gateOwner=path.join(gate,'owner');
  // Every acquisition, stale recovery, and release uses the same independent
- // exclusive gate. A crashed gate is deliberately refused, never reclaimed.
+ // exclusive gate. La garde note le numéro du programme qui la tient : après une coupure, elle est reprise
+ // seulement quand ce programme n'existe plus ou a démarré après elle (numéro redonné par le système). Sans numéro
+ // lisible (ancienne version, coupure avant la signature), elle est reprise une fois vieille d'une minute : la garde
+ // ne se tient que le temps d'ouvrir ou de rendre le verrou.
+ function abandonedGate(){
+  let stat,text='';try{stat=fs.statSync(gate);}catch{return true;}
+  try{text=fs.readFileSync(gateOwner,'utf8');}catch{}
+  const pid=Number(text.split('\n')[1]||NaN);
+  let abandoned;
+  if(Number.isSafeInteger(pid)&&pid>0){let written=stat.mtimeMs;try{written=fs.statSync(gateOwner).mtimeMs;}catch{}abandoned=!profilSecours.proprietaireVivant(pid,written);}
+  else abandoned=Date.now()-stat.mtimeMs>60000;
+  if(!abandoned)return false;
+  // Renommage atomique : un seul programme retire la garde ; si ce n'est plus celle qu'on a jugée, elle est remise.
+  const aside=gate+'.abandon-'+randomUUID();
+  try{fs.renameSync(gate,aside);}catch{return false;}
+  let taken='';try{taken=fs.readFileSync(path.join(aside,'owner'),'utf8');}catch{}
+  if(taken!==text){try{fs.renameSync(aside,gate);}catch{}return false;}
+  fs.rmSync(aside,{recursive:true,force:true});return true;
+ }
  function exclusive(operation){
-  const token=randomUUID();fs.mkdirSync(gate);
+  const token=randomUUID()+'\n'+process.pid;
+  try{fs.mkdirSync(gate);}catch(e){if(e.code!=='EEXIST'||!abandonedGate())throw e;fs.mkdirSync(gate);}
   fs.writeFileSync(gateOwner,token,{flag:'wx'});
   try{return operation();}finally{
    if(fs.readFileSync(gateOwner,'utf8')!==token)throw Error('Le garde d’acquisition n’appartient plus à ce processus.');
@@ -207,7 +227,8 @@ function createBridge(options={}){
     if(e.code!=='EEXIST')throw e;
     const prior=fs.readFileSync(lock,'utf8');let priorPid=Number(prior),dead=false;
     if(!Number.isSafeInteger(priorPid)){try{priorPid=JSON.parse(prior).pid;}catch{}}
-    if(Number.isSafeInteger(priorPid)&&priorPid>0){try{process.kill(priorPid,0);}catch(probe){dead=probe.code==='ESRCH';}}
+    // Numéro vivant mais programme démarré après l'écriture du verrou : ce n'est pas l'ancien jeu (profil-secours.cjs).
+    if(Number.isSafeInteger(priorPid)&&priorPid>0)dead=!profilSecours.proprietaireVivant(priorPid,fs.statSync(lock).mtimeMs);
     if(!dead)throw e;
     fs.unlinkSync(lock);lockFd=fs.openSync(lock,'wx');
    }
@@ -228,6 +249,9 @@ function createBridge(options={}){
   });}finally{fs.closeSync(lockFd);}
  };
  let profileError='',recoveryBackup=null,loadedProfile=null;
+ // Sauvegarde principale refusée : la précédente (donnees-precedentes.json), si elle est lisible, est proposée
+ // (meta.previousSave) et reprise par la commande `restore_previous` (profil-secours.cjs). Lue une seule fois.
+ let previousSeen;const previousSave=()=>profileError?(previousSeen===undefined?(previousSeen=profilSecours.precedente(dataDir)):previousSeen):null;
  // Profil tel qu'il est sur disque (lu au chargement ou écrit par persistNow) : graine, horloge, magasin et identité du
  // fichier. Sert à `handle.publieIntact` (career-slots.cjs) : la carrière en mémoire est exactement celle du disque,
  // la sauvegarde complète avant un changement de carrière n'écrirait rien de nouveau.
@@ -1100,7 +1124,7 @@ function createBridge(options={}){
   // sans littéral dans la ligne de snapshotProjection (tests/textes-jeu-base.cjs lit les littéraux par parité de guillemets).
   const bulleEntrer=()=>run('CDSelectionDirect.entrer()'),bulleSortir=()=>run('CDSelectionDirect.sortir()');
   const snapshotProjection=(operation,bypass=true)=>{updatePressPolicy();projectionState=null;const [m,catalogueTokens]=sub('model',()=>sectionsOn?JSON.parse(run('nativeCatalogueSections.read()')):[readProjection('nativeModel()'),null]);if(sectionsOn&&peek('!!S'))projectionState={sections:true,bypass,live:!!operation&&LIVE_COMMANDS.has(operation.command)&&(!!m.live&&!m.live.finished||peek("typeof CDSelectionDirect!=='undefined'&&CDSelectionDirect.actif()"))&&!(operation.command==='match_talk_continue'&&operation.payload?.phase==='post'),staff:null,result:null};if(projectionState){sub('versions',()=>refreshVersions(operation));sub('visibility',()=>beginSections(m));}if(catalogueTokens)sub('catalogues',()=>carryCatalogues(m,catalogueTokens));sub('france',()=>projectFranceCalendar(m));if(projectionState)m.decisions=sub('decisions',()=>projectDecisionSections());else{m.decisions=sub('decisions',()=>readProjection('nativeDecisions()'));if(m.decisions?.recruitment)sub('reports',()=>m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)')));}if(projectionState){try{m.clubLife=sub('clubLife',()=>projectLifeSections(m,operation));}catch(error){if(ctx.nativeVerifyMemo||verifyProjection)throw error;/* Repli : calcul complet comme avant (la mémoire ne fait jamais perdre une réponse). */sectionMemo.abort();projectionState=null;run('nativeSystems.clearMemo();nativeStateVersions.reset();');m.decisions=readProjection('nativeDecisions()');if(m.decisions?.recruitment)m.decisions.recruitment.reports.push(...readProjection('nativeKnowledge.reports(S)'));m.clubLife=readProjection('nativeSystems.project()');}}else m.clubLife=sub('clubLife',()=>memoDomains?projectClubLife():readProjection('nativeSystems.project()'));
-   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));if(!(leanModel))result.tirages=sub('tirages',()=>tiragesProjection.project(result,JSON.parse(peek("JSON.stringify(typeof S!=='undefined'&&S&&typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.tirageEurope==='function'?CDWorldCareer.tirageEurope(S):null)"))));sub('calendar',()=>projectCalendar(result,operation));/* Direct de la sélection dirigée (international-native.cjs, directProjection) : rencontre du jour, direct de la bulle, cadence. */const bulle=!leanModel&&peek('!!S')&&sub('selection',()=>{national.directProjection(result,{international:()=>sectionMemo.kept('international')?sectionMemo.finalCopy('international'):result.international,remplace:path=>sectionMemo.release(path)});return peek("CDSelectionDirect.actif()");});if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */if(bulle)bulleEntrer();try{result.live.direct=sub('direct',()=>packs.projectExtra(matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography})));}catch(error){result.live.directError=String(error?.message||error);}finally{if(bulle)bulleSortir();}}return result;};
+   const keptInternational=projectionState?.live?sectionMemo.keep('international'):null;if(leanModel){}else if(keptInternational)m.international=keptInternational;else{nationalRaw=null;sub('national',()=>national.project(m,projectionState?{roster:()=>JSON.parse(run('nativeStateVersions.memoText("roster",()=>nativeInternationalRoster())')),memo:memoNational}:{}));if(projectionState&&m.international!==undefined&&nationalRaw===null)sectionMemo.note('international');}m.meta.profileError=profileError;m.meta.legacyPurgeNotice=legacyPurgeNotice;m.meta.matchResumeNotice=matchResumeNotice;m.meta.legacyModes=legacyModes;m.meta.recoveryRequired=!!profileError;m.meta.recoveryBackup=recoveryBackup;m.meta.previousSave=previousSave();m.meta.profileSafety=profileSafety.project();if(journal)m.meta.autosave=autosaveMeta();m.meta.academyGroupPolicy=peek('S?.academyGroupPolicy??0');m.meta.repriseCreation=JSON.parse(run('JSON.stringify(CDReprise.creation())'));m.meta.careerVariation=JSON.parse(peek('JSON.stringify(S?.careerVariation??null)'));const result=leanModel?m:sub('packs',()=>packs.project(sub('staff',()=>projectionState?.staff?{...m,staff:projectionState.staff}:staff.project(m)),JSON.parse(peek('JSON.stringify(S?.identityPack||null)')),creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ'),projectionState?{nested:modelDelta.NESTED,carriedOf:sectionMemo.carriedOf,recordCarried:sectionMemo.recordCarried,signature:sectionMemo.packSignature}:null,JSON.parse(peek('JSON.stringify(S?.clubCree?{cree:S.clubCree,origine:(({name,stadium})=>({name,stadium}))(CDWorldCareer.edition(S).registry.clubs[S.clubCree.clubId])}:null)'))));if(projectionState)projectionState.result=result;if(!(leanModel))sub('presentation',()=>staff.applyCareerPresentation(result));const custom=result.clubLife?.customCompetition;if(custom&&result.leagues?.length===1){result.leagues[0].name=custom.name;result.leagues[0].notice=custom.notice;}if(!(leanModel))result.epcrPreparation=sub('coupes',()=>packs.projectLate(epcrPreparation.project(result)));if(!(leanModel))result.tirages=sub('tirages',()=>tiragesProjection.project(result,JSON.parse(peek("JSON.stringify(typeof S!=='undefined'&&S&&typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.tirageEurope==='function'?CDWorldCareer.tirageEurope(S):null)"))));sub('calendar',()=>projectCalendar(result,operation));/* Direct de la sélection dirigée (international-native.cjs, directProjection) : rencontre du jour, direct de la bulle, cadence. */const bulle=!leanModel&&peek('!!S')&&sub('selection',()=>{national.directProjection(result,{international:()=>sectionMemo.kept('international')?sectionMemo.finalCopy('international'):result.international,remplace:path=>sectionMemo.release(path)});return peek("CDSelectionDirect.actif()");});if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d'origine et la raison est jointe. */if(bulle)bulleEntrer();try{result.live.direct=sub('direct',()=>packs.projectExtra(matchDirect.project(result,matchHighlights,matchDirectReader,{choregraphe:matchChoreography})));}catch(error){result.live.directError=String(error?.message||error);}finally{if(bulle)bulleSortir();}}return result;};
   // Raw models stay private; every protocol path still applies the final
   // knowledge boundary after attaching receipts, previews or export metadata.
   const snapshot=operation=>{const m=snapshotRaw(operation);continuePlan(m);return projectKnowledge(m);};
@@ -1625,7 +1649,7 @@ function createBridge(options={}){
      }}catch{}
      const model=snapshotRaw();model.meta.checkpointRoom=room;return {id,ok:true,model:projectKnowledge(model)};
     }
-    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');const backup=path.join(dataDir,'donnees-endommagees-'+randomUUID()+'.json');fs.copyFileSync(file,backup,fs.constants.COPYFILE_EXCL);recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
+    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');fs.renameSync(file,backup);try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,'donnees-precedentes-conservees-'+recoveryId+'.json'));}catch{}recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='national_edition'){
      if(typeof payload.editionId!=='string'||Object.keys(payload).some(k=>k!=='editionId'))throw Error('Paramètres d’édition internationale invalides.');
@@ -3069,6 +3093,9 @@ if(require.main===module){
   let result,base=null;try{const bytes=Buffer.byteLength(line);if(bytes>CHAMP_REQUEST_LIMIT_BYTES)throw Error('Message trop volumineux.');const request=JSON.parse(line);if(bytes>REQUEST_LIMIT_BYTES){if(request.command!=='import'||typeof request.payload?.text!=='string'||Buffer.byteLength(request.payload.text,'utf8')>CHAMP_IMPORT_LIMIT_BYTES)throw Error('Message trop volumineux.');const document=JSON.parse(request.payload.text),edition=worldEditions.forState(document?.state);/* Export compressé (v4) : son édition n'est connue qu'après décompression ; parseSaveDocument compare alors le fichier au plafond de l'édition. */const compressed=document?.exportVersion===4&&typeof document.data==='string';if(!compressed&&(!edition||bytes>edition.limits.requestBytes||Buffer.byteLength(request.payload.text,'utf8')>edition.limits.saveBytes))throw Error('Message trop volumineux.');}if(Number.isSafeInteger(request?.base))base=request.base;
    if(request?.command==='career_slots'){
     result=careerSlotCommand(request);if(result.reopened&&base!==null)base=-1;
+   }else if(request?.command==='restore_previous'){
+    // Sauvegarde principale abîmée : reprise de la précédente, moteur relancé (profil-secours.cjs).
+    result=profilSecours.command(request,careerSlotHost);if(result.reopened&&base!==null)base=-1;
    }else{
     result=bridge.handle(request);
     if(result.ok&&careerLoadCommands.has(request.command))careerSlotHost.archivedOnExit=null;
