@@ -28,7 +28,10 @@ function factory(){
  const rencontre=(s,id)=>(s.worldMode.fixtures||[]).find(f=>f.id===id&&duClub(s,f))||null;
  const joue=(s,f)=>(s.history||[]).some(r=>r.fixtureId===f.id)||!!(s.live&&Array.isArray(s.live.pair)&&s.live.pair.includes(f.homeId)&&s.live.pair.includes(f.awayId));
  const coupDEnvoi=(s,f)=>{try{const h=nativeWorldSchedule(f,CDWorldCareer.edition(s).registry).kickoffLocal;return /^\d\d:\d\d$/.test(h||'')?h:'15:00';}catch(e){return '15:00';}};
- const attente=s=>actif(s)?(s.imprevus?.dossiers||[]).find(d=>d.etat==='alerte')||null:null;
+ // Sélectionneur sans club (22/12/2026) : rien du club de fond ne lui est soumis ni ne retient « Continuer » (ses réponses
+ // sont refusées : la carrière se figeait). Les dossiers vivent sans lui, réglés par défaut à l'échéance : rejeu identique.
+ const sansClub=s=>s?.national?.role?.club===false;
+ const attente=s=>actif(s)&&!sansClub(s)?(s.imprevus?.dossiers||[]).find(d=>d.etat==='alerte')||null:null;
 
  // Textes : le titre de la fenêtre, la cause en pastille, le nom de chaque choix et sa précision.
  const TITRES={gel:{gel:'Terrain gelé',neige:'Pelouse enneigée',givre:'Pelouse givrée'},car:{panne:'Car en panne',accident:'Route coupée',barrage:'Car bloqué',neige:'Car dans la neige'},polemique:{essai_refuse:'Essai refusé',carton_tardif:'Carton contesté',penalite_finale:'Pénalité contestée'}};
@@ -223,7 +226,7 @@ function factory(){
   return {id:d.id,choix:payload.choix};
  }
  function project(){
-  const s=etat();if(!s||!actif(s)||!monde(s))return null;
+  const s=etat();if(!s||!actif(s)||!monde(s)||sansClub(s))return null;
   const d=attente(s);
   return {attente:d?vue(s,d):null,suivi:CDImprevus.vue(s).dossiers};
  }
