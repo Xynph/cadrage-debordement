@@ -51,7 +51,7 @@ def receive(args):
         expected_press = json.loads(archive.read("pack.json"))["press"]
     extracted = evidence / "extracted"
     subprocess.run(["ditto", "-x", "-k", str(package), str(extracted)], check=True)
-    app = extracted / "Oval Legacy 27.app"
+    app = extracted / "Rugby Legacy 27.app"
     assert {str(p.relative_to(app)): digest(p) for p in app.rglob("*") if p.is_file()} == meta["files"], "ZIP extraction preserves every shipped file"
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
     executable = next((app / "Contents/MacOS").iterdir())
