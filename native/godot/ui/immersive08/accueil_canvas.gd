@@ -289,7 +289,7 @@ static func _identite(app: Control, club: Dictionary, meta: Dictionary) -> Contr
 	C.fill(texte)
 	rangee.add_child(texte)
 	texte.add_child(C.label("CARRIÈRE EN COURS", 17, Charte.IVOIRE_2, true, 700))
-	var nom := _police(str(equipe.get("name", "Sélection")) if national else G.club_name(club), 40, Charte.IVOIRE, Charte.TITRE_GRAS)
+	var nom := _police(app.Immersive.Selections.nom_poste(app.model) if national else G.club_name(club), 40, Charte.IVOIRE, Charte.TITRE_GRAS)
 	nom.name = "EntryClubName"
 	texte.add_child(nom)
 	var morceaux: Array[String] = ["Saison %s" % G.season_label(meta.get("season", 1))]

@@ -278,7 +278,7 @@ static func _entete(ctx: Dictionary) -> void:
 	app.heading = titre
 	if seul:
 		# Sans club : la sélection dirigée tient la place du club (aucun « depuis » : le mandat de club est fini).
-		var nom_nation := str(nation.get("name", "Sélection"))
+		var nom_nation := Selections.nom_poste(app.model)
 		V.texte(bandeau, 146, 106, nom_nation, 22, Charte.IVOIRE_2, R.largeur(nom_nation, 22, 700) + 80.0)
 	else:
 		var nom := G.club_name(app.model.club)

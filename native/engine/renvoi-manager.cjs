@@ -253,10 +253,13 @@ function factory(){
   m.pending={offerId:offre,fromClub:s.club,toClub:id,season:s.season,coachChanges:avis.coachChanges,...(s.phase==='league'?{renvoi:true}:{})};
  }
  function installer(s){
-  const m=s.managerMobility,id=m.pending.toClub,st=s.renvoi;
-  if(id!==s.club){fermer(s);solder(s);}
+  const m=s.managerMobility,id=m.pending.toClub,st=s.renvoi,offre=m.pending.offerId,meme=id===s.club;
+  if(!meme){fermer(s);solder(s);}
   managerMobilityOnSeasonStart();
   check(s.club===id&&m.pending===null,'prise de poste incomplète');
+  // Son club de fond repris en cours de saison : le mandat est rendu ici. Sans cette trace, le passage de saison ne le lui
+  // rend pas une seconde fois s'il le quitte d'ici là (international-native.cjs, reprendreClub).
+  if(meme)m.applications=m.applications.filter(a=>a.id!==offre);
   mandat(s,true);
   nativeSystems.domain('clubStrategy').presidentObjective(rang(s,id));
   if(typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
