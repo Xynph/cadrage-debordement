@@ -10,7 +10,7 @@
 //       { "de": "<…>", "vers": "Cercle des Trois Ponts" }
 //     ]
 //   }
-// - de : un nom de bassin (`pays.<NATION>.bassins[].nom`) ou de club amateur (`bassins[].clubs[]`, `repli.clubs[]`) du jeu
+// - de : un nom de bassin (`pays.<NATION>.bassins[].nom`), de territoire (`territoires.<bassin>[].nom`) ou de club amateur (`bassins[].clubs[]`, `repli.clubs[]`) du jeu
 //   de base, une seule fois ; vers : le nom présenté (1 à 80 caractères, sans balise ni adresse web).
 // - Un nom absent de la rubrique garde sa présentation de base.
 const MAX_ENTRIES = 4000;
@@ -24,6 +24,7 @@ function baseNames(table = require('./berceaux.json')) {
   if (known && table === require('./berceaux.json')) return known;
   const set = new Set();
   for (const p of Object.values(table.pays || {})) for (const b of p.bassins || []) { set.add(b.nom); for (const c of b.clubs || []) set.add(c); }
+  for (const l of Object.values(table.territoires || {})) for (const t of l) set.add(t.nom);
   for (const c of table.repli?.clubs || []) set.add(c);
   if (table === require('./berceaux.json')) known = set;
   return set;
@@ -62,7 +63,7 @@ function replacements(berceaux) {
 }
 // Projection d'affichage : seulement les champs du berceau des fiches (playerFacts.berceau, clubFormateur), à l'égalité
 // exacte ; jamais un remplacement dans les autres textes (un nom de région court y apparaîtrait ailleurs).
-const CHAMPS = ['berceau', 'clubFormateur'];
+const CHAMPS = ['berceau', 'territoire', 'clubFormateur'];
 function presenter(model, berceaux) {
   const table = new Map(replacements(berceaux));
   if (!table.size) return model;
