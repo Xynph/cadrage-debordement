@@ -24,6 +24,8 @@ const VOLETS := [
 	["Match", "ball", Charte.PERTE],
 	["Encadrement", "info", Charte.IVOIRE_2],
 ]
+## Cases de chaque volet (rangs de `SLOTS`) ; une case seule prend toute la ligne.
+const CASES := [[0, 1], [2, 3], [4, 5], [6, 7], [8], [9, 10], [11, 12]]
 const LARGEUR := 1740.0
 const X_VOLET := 236.0
 const MOITIE := 748.0
@@ -125,7 +127,7 @@ static func _lignes_survol(parent: Node, prefixe: String) -> void:
 		if enfant is Button and str(enfant.name).begins_with(prefixe) and not str(enfant.name).contains("Player"):
 			SurvolLigne.appliquer(enfant, false, Color.TRANSPARENT, Color.TRANSPARENT)
 
-## Tableau des sept volets : une ligne par volet, deux cases (préparer, suivre) par ligne.
+## Tableau des sept volets : une ligne par volet, une ou deux cases (préparer, suivre) par ligne.
 static func _tableau(page: Control, zone: Rect2, h: float, fixture: Dictionary, selected: int) -> void:
 	var panneau := D.panel(page, zone, "", "", "", "TrainingWeekTable")
 	var entete := Panel.new()
@@ -168,14 +170,16 @@ static func _tableau(page: Control, zone: Rect2, h: float, fixture: Dictionary, 
 		for etat in ["normal", "hover", "pressed", "hover_pressed", "focus"]: volet.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 		ligne.add_child(volet)
 		D.place(volet, Rect2(0, 0, X_VOLET - 4, h - 2))
-		var premiere := i * 2
+		var premiere: int = CASES[i][0]
 		volet.pressed.connect(func(): page._select(premiere))
-		for k in 2:
-			marques.append(_case(page, ligne, i * 2 + k, X_VOLET + k * MOITIE, h - 2, str(captions[i * 2 + k]), fixture, i * 2 + k == selected))
+		var cases: Array = CASES[i]
+		for k in cases.size():
+			var rang: int = cases[k]
+			marques.append(_case(page, ligne, rang, X_VOLET + k * MOITIE, h - 2, str(captions[rang]), fixture, rang == selected, MOITIE * (3 - cases.size())))
 	page.set_meta("semaine_marques", marques)
 
 ## Une case du tableau : icône + nom de l'étape, état en pastille, repères de la carte actuelle. Clic = `_select`.
-static func _case(page: Control, ligne: Control, index: int, x: float, h: float, caption: String, fixture: Dictionary, choisie: bool) -> Panel:
+static func _case(page: Control, ligne: Control, index: int, x: float, h: float, caption: String, fixture: Dictionary, choisie: bool, large: float = MOITIE) -> Panel:
 	var slot: Array = _slots(page)[index]
 	var bouton := Button.new()
 	bouton.name = "TrainingStep" + str(index)
@@ -187,7 +191,7 @@ static func _case(page: Control, ligne: Control, index: int, x: float, h: float,
 	for etat in ["hover", "pressed", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, _plat(Color(Charte.IVOIRE, .05), Charte.RAYON_PETIT))
 	bouton.add_theme_stylebox_override("focus", SurvolLigne.style_focus())
 	ligne.add_child(bouton)
-	D.place(bouton, Rect2(x, 3, MOITIE - 8, h - 6))
+	D.place(bouton, Rect2(x, 3, large - 8, h - 6))
 	bouton.pressed.connect(func(): page._select(index))
 	# Case retenue (celle de « Séance sélectionnée ») : contour crème discret, jamais de vert.
 	var marque := Panel.new()
@@ -200,14 +204,14 @@ static func _case(page: Control, ligne: Control, index: int, x: float, h: float,
 	marque.add_theme_stylebox_override("panel", style)
 	marque.visible = choisie
 	ligne.add_child(marque)
-	D.place(marque, Rect2(x, 3, MOITIE - 8, h - 6))
+	D.place(marque, Rect2(x, 3, large - 8, h - 6))
 	var icone := C.icon(str(slot[0]), 26, Charte.IVOIRE_2)
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(icone)
 	D.place(icone, Rect2(x + 12, h / 2.0 - 13, 26, 26))
 	D.text(ligne, x + 50, h / 2.0 + 8, str(slot[1]), 22, Charte.IVOIRE, 700, 210).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Compétition du prochain match trop longue pour la colonne : derniers mots retirés, comme la carte actuelle.
-	if index == 11:
+	if index == 10:
 		var mots := caption.split(" ", false)
 		while mots.size() > 2 and (Pieces.largeur_pastille(" ".join(mots), "calendar") > 262.0 or mots[mots.size() - 1] == "·"): mots.resize(mots.size() - 1)
 		caption = " ".join(mots)
@@ -221,8 +225,8 @@ static func _case(page: Control, ligne: Control, index: int, x: float, h: float,
 	reperes.name = "TrainingWeekVisual%d" % index
 	reperes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(reperes)
-	# Crans (charge collective, niveau adverse) : plus hauts que les portraits, recentrés à part.
-	D.place(reperes, Rect2(x + 518, h / 2.0 - (131.0 if index in [0, 9] else 137.0), 220, 180))
+	# Crans (charge collective) : plus hauts que les portraits, recentrés à part.
+	D.place(reperes, Rect2(x + 518, h / 2.0 - (131.0 if index == 0 else 137.0), 220, 180))
 	page._card_visual(reperes, index, fixture)
 	return marque
 
@@ -237,10 +241,10 @@ static func _etat(page: Control, index: int, caption: String) -> Array:
 		5: return [Charte.INTENSIF if not caption.begins_with("0 ") else Charte.IVOIRE_2, "train"]
 		6: return [Charte.INTENSIF if not caption.begins_with("0 ") else Charte.GAIN, "warning" if not caption.begins_with("0 ") else "check"]
 		7: return [Charte.PERTE if not caption.begins_with("0 ") else Charte.GAIN, "heart"]
-		10:
+		9:
 			var valide: bool = page.app.model.get("selection", {}).get("valid", false)
 			return [Charte.GAIN, "check"] if valide else [Charte.PERTE, "warning"]
-		11: return [Charte.IVOIRE, "calendar"]
+		10: return [Charte.IVOIRE, "calendar"]
 	return [Charte.IVOIRE_2, ""]
 
 ## Après un clic : le contour suit la case retenue.

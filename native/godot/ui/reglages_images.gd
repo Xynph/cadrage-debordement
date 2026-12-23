@@ -616,7 +616,6 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		tuiles.add_child(tuile)
 		tuile.pressed.connect(func(): regler.call("autosave", choix[0]))
 		majs.append(func(): _choisir_tuile(tuile, str(profile.data.get("autosave", "semaine")) == choix[0], choix[2]))
-	_adversaires(sauvegarde, app)
 	_conseil(sauvegarde, app)
 	zone.add_child(_filet_vertical())
 	_gabi(zone, app)
@@ -664,26 +663,6 @@ static func _conseil(parent: Node, app: Control) -> void:
 	for bouton: Button in rang.find_children("*", "Button", true, false): Ferme.si(bouton, sans_club, "sans_club", "", Ferme.ECRAN)
 	if sans_club: Ferme.etiquette(ligne, Rect2(), "sans_club", "PreferencesConseilClosed")
 	for maj: Callable in majs: maj.call()
-
-## Niveau des entraîneurs adverses : réglage de la carrière (envoyé au moteur, pas au profil), grisé en fin de partie.
-static func _adversaires(parent: Node, app: Control) -> void:
-	var difficulte: Variant = app.model.get("decisions", {}).get("difficulty") if app._has_career() else null
-	if not difficulte is Dictionary or difficulte.get("options", []).is_empty(): return
-	var rang := C.h(10)
-	parent.add_child(rang)
-	rang.add_child(_legende("ADVERSAIRES", 0))
-	var liste := _liste("PreferencesOpponentLevel", 220)
-	liste.accessibility_name = "Entraîneurs adverses"
-	var ids: Array = []
-	for option: Dictionary in difficulte.options:
-		ids.append(option.get("id"))
-		liste.add_item(str(option.get("label", "")))
-	liste.select(ids.find(difficulte.get("selected")))
-	var ferme: bool = Ferme.si(liste, not difficulte.get("available", false), Ferme.periode(app), "", Ferme.ECRAN)
-	liste.item_selected.connect(func(index: int):
-		if not app._command("set_opponent_level", {"level":ids[index]}): liste.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
-	rang.add_child(liste)
-	if ferme: Ferme.etiquette(rang, Rect2(), Ferme.periode(app), "PreferencesOpponentLevelClosed")
 
 ## Pastille « ✓ date » de la dernière sauvegarde complète ; elle suit une sauvegarde faite depuis la page.
 static func _derniere_sauvegarde(parent: Node, app: Control) -> void:
