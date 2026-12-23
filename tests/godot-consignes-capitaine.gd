@@ -315,6 +315,30 @@ func terrain_direct() -> void:
 	check(terrain.lettre_brassard("0:1") == "", "Direct : carrière sans brassard, rien")
 	terrain.queue_free()
 
+## Colonne « XV » du direct : quel que soit le porteur, « C » et « V » ne couvrent aucun nom, note ni numéro (tailles
+## de la colonne à 1920 × 1080 et 1280 × 720, et le cas vu à l'écran : C au n° 6, V au n° 5).
+func compo_direct() -> void:
+	var noms := ["Bruneau", "Prevost", "Maury", "Salanoa", "Collin", "Meunier", "Berger", "Chkheidze", "Caillaud", "Desjardins", "Bechet", "Benaissa", "Schneider", "Fremont", "Arnaud"]
+	for taille: Vector2 in [Vector2(214, 402), Vector2(143, 262)]:
+		var compo: Control = load("res://ui/contextual/match_between_etat.gd").Compo.new()
+		root.add_child(compo)
+		compo.size = taille
+		for j in 15:
+			var c := (j + 1) % 15
+			var joueurs: Array = []
+			for i in 15:
+				joueurs.append({"nom": noms[i], "note": 6.5, "energie": 90, "num": i + 1, "brassard": "V" if i == j else ("C" if i == c else "")})
+			compo.joueurs = joueurs
+			compo.queue_redraw()
+			await process_frame
+			await process_frame
+			check(compo.ecussons.size() == 2 and compo.zones.size() == 45, "Direct XV %s : deux écussons · %d / %d" % [taille, compo.ecussons.size(), compo.zones.size()])
+			for e: Rect2 in compo.ecussons:
+				check(Rect2(Vector2.ZERO, taille).encloses(e), "Direct XV %s : écusson dans le terrain · %s" % [taille, e])
+				for z: Rect2 in compo.zones:
+					check(not e.intersects(z), "Direct XV %s : écusson sur un nom, une note ou un numéro (V au %d, C au %d) · %s / %s" % [taille, j + 1, c + 1, e, z])
+		compo.queue_free()
+
 func consignes(taille: String) -> void:
 	app._navigate("Préparation")
 	await attendre()
@@ -401,6 +425,7 @@ func run() -> void:
 				await consignes(str(t.x))
 			await fenetre_match()
 			await terrain_direct()
+			await compo_direct()
 			# Carrière d'avant (projection absente) : écrans d'avant.
 			app.model.clubLife.erase("consignesCapitaine")
 			app._navigate("Composition")

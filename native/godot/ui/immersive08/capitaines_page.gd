@@ -248,7 +248,7 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	var a_ajouter := coches.filter(func(id: Variant) -> bool: return marque(v, str(id)).is_empty() and not _joueur(app, str(id)).is_empty()).size()
 	var ajouter := Button.new()
 	ajouter.name = "CapitainesAjouter"
-	ajouter.text = "Ajouter aux suppléants" + (" · %d" % a_ajouter if a_ajouter > 0 else "")
+	ajouter.text = "Ajouter aux suppléants · %d" % a_ajouter if places_libres > 0 else "Suppléants complets · %d / %d" % [int(v.get("maxSuppleants", 8)), int(v.get("maxSuppleants", 8))]
 	ajouter.focus_mode = Control.FOCUS_ALL
 	ajouter.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	# Contour, jamais doré : « Continuer » porte déjà le seul aplat doré de l'écran.
