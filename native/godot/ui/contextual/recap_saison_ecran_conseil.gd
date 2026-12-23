@@ -273,6 +273,7 @@ static func _ligne_contrat(v: Control, d: Control, jj: Dictionary, y: float, hl:
 static func _etat_contrat(j: Dictionary) -> Array:
 	var choix := str(j.get("choix", ""))
 	if str(j.get("blocage", "")) == "retraite": return ["Fin de carrière", Charte.PERTE]
+	if str(j.get("blocage", "")) == "veut_partir": return ["Veut partir", Charte.PERTE]
 	if str(j.get("blocage", "")) == "ailleurs": return ["Signé ailleurs", Charte.PERTE]
 	if choix == "prolonger": return ["Réponse cet été", Charte.ATTRIBUT_55]
 	if choix == "partir": return ["", Charte.GRIS_VERT]

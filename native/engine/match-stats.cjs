@@ -226,6 +226,9 @@ function fabrique(){
    const connu=id=>{const j=joueurs[id];return j&&j.camp===team?{id,poste:j.numero-1,j}:null};
    const acteur=s.actor!=null&&team!==null?presents(team,min).find(c=>c.id===String(s.actor))||((on[team]||[]).map(String).includes(String(s.actor))?{id:String(s.actor),poste:on[team].map(String).indexOf(String(s.actor)),j:fiche(s.actor,team,on[team].map(String).indexOf(String(s.actor)))}:connu(String(s.actor))):null;
    const r=tirageDe(base,'fait',i);
+   // Joueur nommé par le moteur (tireur `kicker`, fautif `offender`, même source que le récit et la note) ; absent
+   // (ancien journal) : null, attribution d'avant.
+   const nomme=(id,camp)=>id==null?null:presents(camp,min).find(c=>c.id===String(id))||null;
    if(kind==='carry'&&team!==null){
     const gain=Number.isFinite(s.from?.x)&&Number.isFinite(s.to?.x)?Math.abs(s.to.x-s.from.x):0;
     minute.courses[team]++;
@@ -249,7 +252,7 @@ function fabrique(){
      // Essai en jeu courant sans franchissement juste avant : le marqueur a battu le dernier défenseur.
      const avant=events[i-1]?.scene;if(s.origin==='open'&&!(avant?.kind==='carry'&&String(avant.actor)===acteur.id)){acteur.j.defenseursBattus++;const def=presents(1-team,min);if(def.length)choisir(def,c=>POIDS.plaquages[c.poste]*(c.poste>=10?2:1),r).j.plaquagesManques++}}
     if(typeof s.conversion==='boolean'){
-     const att=presents(team,min),k=(buteur[team]&&att.find(c=>c.id===buteur[team]))||att.find(c=>c.poste===9)||att.find(c=>c.poste===8)||att[0];
+     const att=presents(team,min),k=nomme(s.kicker,team)||(buteur[team]&&att.find(c=>c.id===buteur[team]))||att.find(c=>c.poste===9)||att.find(c=>c.poste===8)||att[0];
      if(k){k.j.transformationsTentees++;if(s.conversion){k.j.transformations++;k.j.points+=2}}
     }
     continue;
@@ -263,7 +266,7 @@ function fabrique(){
    }
    if(kind==='turnover'&&team!==null){
     if(acteur)acteur.j.recuperations++;
-    const perdant=dernierPorteur[1-team]&&presents(1-team,min).find(c=>c.id===dernierPorteur[1-team].id)||choisir(presents(1-team,min),poidsCourse(min),r);
+    const perdant=nomme(s.offender,1-team)||dernierPorteur[1-team]&&presents(1-team,min).find(c=>c.id===dernierPorteur[1-team].id)||choisir(presents(1-team,min),poidsCourse(min),r);
     if(perdant)perdant.j.ballonsPerdus++;
     continue;
    }
@@ -287,13 +290,14 @@ function fabrique(){
     continue;
    }
    if(kind==='hand-fault'&&team!==null){
-    const c=choisir(presents(team,min),c=>POIDS.enAvant[c.poste]*(1.4-attr(c.id,'pass')/150),r);
+    const c=nomme(s.offender,team)||choisir(presents(team,min),c=>POIDS.enAvant[c.poste]*(1.4-attr(c.id,'pass')/150),r);
     if(c){c.j.enAvant++;c.j.ballonsPerdus++}
     continue;
    }
    if(kind==='penalty'&&team!==null){
-    const fautif=1-team,c=choisir(presents(fautif,min),c=>POIDS.fautes[c.poste]*(1.5-attr(c.id,'discipline')/110),r);
-    if(c){c.j.penalitesConcedees++;dernierePenalite={camp:fautif,minute:min,j:c.j}}
+    const fautif=1-team,designe=nomme(s.offender,fautif),c=designe||choisir(presents(fautif,min),c=>POIDS.fautes[c.poste]*(1.5-attr(c.id,'discipline')/110),r);
+    // Fautif nommé : le carton éventuel est déjà le sien, aucun report.
+    if(c){c.j.penalitesConcedees++;dernierePenalite=designe?null:{camp:fautif,minute:min,j:c.j}}
     continue;
    }
    if(kind==='card'&&s.incident===true&&team!==null&&acteur){

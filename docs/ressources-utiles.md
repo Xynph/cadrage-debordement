@@ -322,3 +322,12 @@ Recherche du 20/11/2026 pour caler le nombre d'accords par saison. Aucun total o
 | [RugbyPass — chiffres clés Top 14 2026-2027](https://www.rugbypass.com/news/top-14-2026-2027-chiffres-cles/) | Page lue le 20/11/2026 : aucun chiffre de transferts. | Aucun. | Gratuit. | **Écarté**. |
 
 Non trouvé : total officiel de joueurs changeant de club chaque été, part de fins de contrat contre mutations payantes, nombre de mutations anticipées (1er mai au 30 juin) ou de jokers médicaux par saison. Les trois autres saisons (2023-24, 2024-25) n'ont pas été décomptées.
+
+## Pénalités concédées par poste (22/12/2026)
+
+Recherche pour répartir les fautes par maillot (docs/fautes-par-poste-20261222.md). Aucun relevé public ne donne la part de chaque maillot : les poids du jeu restent une hypothèse calée sur les ordres de grandeur ci-dessous.
+
+| Ressource | Provenance / relevé | Utilité pour le jeu | Coût / licence | Statut et suite |
+| --- | --- | --- | --- | --- |
+| [Frame Sports — What Indiscipline Actually Costs You](https://framesports.ai/blog/what-indiscipline-costs-you/) | Page lue le 22/12/2026 (billet du 21/07/2026). **Lu** : les avants concèdent environ deux fois plus de pénalités que les arrières ; maillots 7 et 1 en tête, 8 et 2 juste derrière ; une douzaine de pénalités par équipe et par match. Aucun chiffre par poste, échantillon non précisé. | Ordre des postes les plus sanctionnés. | Gratuit, source commerciale. | **Retenu comme ordre de grandeur**. Page liée non lue : « which rugby position gives away the most penalties ». |
+| [RugbyPass — Law and disorder](https://www.rugbypass.com/plus/law-and-disorder/) | Article du 30/04/2021, lu le 22/12/2026. **Lu** : Angleterre, Tournoi 2021, 80 % des pénalités concédées par le pack (première ligne 23, deuxième ligne 18, troisième ligne 13). Une seule équipe, fournisseur non nommé. | Part des avants. | Gratuit. | **Retenu comme ordre de grandeur**. |

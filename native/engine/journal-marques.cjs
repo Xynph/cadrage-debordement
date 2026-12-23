@@ -67,6 +67,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienRenvoi",marque:"renvoiManager",doc:"Avant renvoiManager : le conseil ne renvoyait jamais le manager, quelle que soit sa confiance (renvoi-manager.cjs, 22/12/2026)."},
   {ancien:"nativeAncienGroupeSelection",marque:"groupeSelection",seulement:"national_set_groupe",doc:"Avant groupeSelection : le sélectionneur ne retouchait pas son groupe, commande refusée (international-native.cjs, 22/12/2026)."},
   {ancien:"nativeAncienBerceaux",marque:"berceaux",sauf:"set_tactics",doc:"Avant berceaux : aucun berceau ni premier club amateur tiré pour les jeunes nés dans la carrière (berceaux.cjs, 22/12/2026)."},
+  {ancien:"nativeAncienAttribution",marque:"attributionMatch",doc:"Avant attributionMatch : le fait du journal ne nommait ni le tireur de la transformation ni le fautif (en-avant, pénalité, ballon perdu) ; récit, feuille et note les déduisaient chacun de leur côté (dist/rugby.js attributionRules, 22/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.
