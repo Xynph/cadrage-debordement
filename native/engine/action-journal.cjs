@@ -147,6 +147,8 @@
 // durée d’avant.
 // "enveloppeBudget":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
 // 20/12/2026) ; sans ce champ, réglages d'avant (« ancien » du même fichier).
+// "groupeSelection":true : le sélectionneur remplace un convoqué de son groupe (seules les lignes `national_set_groupe` portent
+// ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
 // "courbeAge":true : progression par âge et déclin de l'âge réglés en données (progression-age.json, development.js ageGrowth,
 // lnr-v11-aging.js, 22/12/2026) ; sans ce champ, courbe d'avant.
 // "formulationDepots":true : deux courriers d’adieux, de débuts d’un jeune ou de cap à la suite n’ont jamais la même formulation
