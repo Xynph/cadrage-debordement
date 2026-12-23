@@ -4,6 +4,7 @@
 //
 //  - Le conseil se réunit une fois par semaine, à l'ouverture de la semaine (lundi, aucun match ouvert). Il ne lit que S.trust,
 //    la confiance affichée (jauge-conseil.cjs). Entre deux étapes, il faut au moins un nouveau bilan de direction.
+//  - Une baisse depuis le dernier bilan (caisse dans le rouge, semaine sans match) ne déclenche rien : il juge ce bilan (23/12/2026).
 //  - Objectif de classement tenu : avertissement possible, mais ni ultimatum ni renvoi (22/12/2026).
 //  - Rien pendant les premières semaines dans un poste, avant le premier bilan de la saison, ni quand il reste trop peu de matchs
 //    de championnat à jouer (donc rien après la dernière journée).
@@ -52,6 +53,8 @@ function factory(){
  const restants=(s,id,w)=>(s.worldMode.fixtures||[]).reduce((n,f)=>n+(f.phase==='league'&&f.week>=w&&(f.homeId===id||f.awayId===id)?1:0),0);
  const bilans=s=>(s.careerManagement?.boardHistory||[]).filter(b=>b.season===s.season);
  const bilanDepuis=(s,w)=>bilans(s).some(b=>b.round>=w);
+ // Confiance que le conseil juge : celle du dernier bilan si elle a baissé depuis.
+ const jugee=s=>Math.max(s.trust,bilans(s)[0]?.after??0);
  const enPoste=(s,st)=>(s.season-st.depuis.saison)*CDWorldCareer.sizing(s).maxRound+semaine(s)-st.depuis.semaine;
  const siege=(s,st)=>enPoste(s,st)>=R().delais.protection&&bilans(s).length>0&&restants(s,s.club,semaine(s))>=R().matchsRestantsMin;
  const table=(s,id)=>{const lid=CDWorldCareer.leagueId(s,id);return lid==='guest'?[]:CDWorldCareer.rows(s,lid);};
@@ -147,7 +150,7 @@ function factory(){
 
  // ------------------------------------------------------------------ réunion du lundi
  function reunion(s,st){
-  const t=s.trust,Q=R().seuils,w=semaine(s),depuis=st.lettre!==null&&bilanDepuis(s,st.lettre);
+  const t=jugee(s),Q=R().seuils,w=semaine(s),depuis=st.lettre!==null&&bilanDepuis(s,st.lettre);
   if(!siege(s,st)){if(st.etape!=='serein')calmer(st);return;}
   if(st.etape==='ultimatum'&&t>=Q.retour){calmer(st);if(typeof news==='function')news('Le conseil lève son ultimatum : la confiance est revenue.');return;}
   if(st.etape==='averti'&&t>=Q.retour){calmer(st);return;}

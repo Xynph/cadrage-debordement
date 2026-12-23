@@ -205,6 +205,19 @@ test('conseil : objectif tenu, un avertissement possible mais ni ultimatum ni re
  assert.doesNotThrow(()=>c.run('validateCareer(S)'));
 });
 
+test('conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien',{timeout:900000},()=>{
+ const c=saison(),Q=REGLES.seuils,suite=(...l)=>l.map(t=>reunion(c,t,{bilan:false})),etat=()=>lire(c,'({etape:S.renvoi.etape,depart:S.renvoi.depart,fin:S.renvoi.fin})');
+ reunion(c,Q.avertissement+5);
+ assert.deepEqual(suite(35,25,Q.renvoi-1),['serein','serein','serein'],'dernier bilan à 45');
+ c.restore(base14);reunion(c,Q.avertissement-1);reunion(c,Q.ultimatum+2);
+ assert.deepEqual(suite(27,20,Q.renvoi-1),['averti','averti','averti'],'dernier bilan à 32');
+ assert.deepEqual(etat(),{etape:'averti',depart:null,fin:null});
+ // Le bilan suivant, lui, compte.
+ assert.equal(reunion(c,Q.ultimatum-1),'ultimatum');
+ suite(Q.renvoi-1);assert.deepEqual(etat(),{etape:'ultimatum',depart:null,fin:null},'ultimatum en cours, avant l’échéance');
+ reunion(c,Q.renvoi-1);assert.equal(etat().depart?.motif,'confiance');
+});
+
 test('conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde',{timeout:900000},()=>{
  const c=saison();
  c.run(`S.renvoi.renvois=Array.from({length:${REGLES.postes.dernierRenvoi-1}},(_,i)=>({saison:1,semaine:1,club:40+i,vers:50+i,motif:'confiance'}))`);
