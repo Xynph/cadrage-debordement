@@ -130,6 +130,12 @@ static func _jj_mm(iso: String) -> String:
 	return "%s/%s" % [iso.substr(8, 2), iso.substr(5, 2)] if iso.length() >= 10 else ""
 
 ## Tout ce que la fenêtre affiche, calculé une fois (et lisible par les tests).
+## « Genou droit », « Côtes gauches » : le côté s'accorde en genre et en nombre avec la zone (fenêtre et fiche).
+static func cote_ecrit(mot: String, droite: bool) -> String:
+	var masculin := mot in ["Genou", "Mollet", "Ischios", "Pectoral", "Avant-bras", "Tendon d'Achille", "Pied"]
+	var accord := "s" if mot in ["Côtes", "Ischios"] else ""
+	return mot + " " + ((("droit" if masculin else "droite") if droite else "gauche") + accord)
+
 static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	var d := {}
 	var semaines := ceili(maxf(0.0, _n(j.get("injury"), 0.0)))
@@ -152,8 +158,7 @@ static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	var mot := str(zone.get("mot", ""))
 	d.zone = mot
 	if not zone.is_empty() and bool(zone.cote):
-		var masculin := mot in ["Genou", "Mollet", "Ischios", "Pectoral", "Avant-bras", "Tendon d'Achille", "Pied"]
-		d.zone = mot + (" droit" if masculin else " droite") if d.droite else mot + " gauche"
+		d.zone = cote_ecrit(mot, d.droite)
 	# Les jauges.
 	var condition := _n(j.get("condition"))
 	var fatigue := _n(j.get("physicalLoad"))
