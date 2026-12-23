@@ -1313,6 +1313,7 @@ function createBridge(options={}){
     // Conférence de presse : joueur choisi selon le rôle de la question (press.cjs, 16/12/2026).
     if(command==='press_conference')action.presseRoles=true;
     if(command==='national_set_groupe')action.groupeSelection=true;
+    if(command==='new_career'&&(options.annonceListe??options.partieJoueur===true))action.annonceListe=true;
     // La première décision prise après la reprise part de la pause imposée au manager.
     if(pauseReprise)action.pauseReprise=true;
     journal.append(action);
@@ -2139,7 +2140,9 @@ function createBridge(options={}){
      // Sélectionneur seul : les candidatures de club s'activent une fois, sur une commande qui fait avancer la carrière ou
      // change le mandat (jamais sur un affichage ni une sauvegarde : la carrière ne change pas sans action).
      if(advancesCareer||command==='national_take_job')national.ouvrirCandidatures();
-     if(command==='new_career'||command==='import')national.initialize(seed,command==='new_career'?payload:null);
+     if(command==='new_career'||command==='import')national.initialize(seed,command==='new_career'?payload:null,
+      // Annonce de la liste du sélectionneur (22/12/2026) : carrières créées dans la partie du joueur ; tests : `annonceListe: true`.
+      {annonceListe:command==='new_career'&&(replay?replay.annonceListe===true:(options.annonceListe??options.partieJoueur===true))});
      // Reprise choisie : le plan de la saison se fige dès que l'avant-saison s'achève (jour suivant, avance).
      run('if(S)CDReprise.sync(S)');
      updatePressPolicy();
