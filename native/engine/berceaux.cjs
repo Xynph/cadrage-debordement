@@ -13,6 +13,8 @@
 // centre (club), entree (saison)}. Rien n'est enregistré pour un jeune du centre (sauvegarde inchangée) : son origine se
 // recalcule de son identifiant `youth-<club>-<saison>-<rang>` (club du centre, saison d'entrée ; âge d'entrée 17 + empreinte % 3,
 // comme academyPlayer). Seule une recrue du réseau des clubs formateurs garde `p.origine` (son club amateur est connu).
+// Lot 2 (« enfants du pays », enfants-pays.cjs, S.enfantsPays) : bassin visé par les recruteurs d'un club (S.enfantsPays.choix,
+// lu selon la saison d'entrée du jeune) et territoire d'un jeune d'outre-mer ou du Pacifique (territoireDe : nom, portrait).
 module.exports = function berceaux(table = {}, nation = null, nomNation = null) {
   const VERSION = 1;
   const hache = texte => { let h = 0x811c9dc5; for (const c of String(texte)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; return h >>> 0; };
@@ -36,10 +38,17 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
   const article = club => table.reseau?.[club]?.article ?? (/^[AEIOUYÉÈÊÂÎÔH]/i.test(club) ? "à l'" : 'au ');
 
   // Bassin et club d'un jeune de nation `code`, formé dans un club dont le bassin est `bassinDuClub` (« NATION:id » ou null).
-  function tirage(id, code, bassinDuClub, saison, age) {
+  // `vise` (lot 2) : bassin du même pays visé par les recruteurs du club cette saison-là : 45 % des jeunes du pays en viennent et
+  // la part « du cru » tombe à 25 % ; viser son propre bassin la porte à 75 %.
+  const VISE = 45, CRU_AILLEURS = 25, CRU_VISE = 75;
+  function tirage(id, code, bassinDuClub, saison, age, vise = null) {
     if (!codeValide(code)) return null;
     const chezLui = typeof bassinDuClub === 'string' && bassinDuClub.startsWith(code + ':') && parId.has(bassinDuClub);
-    const bassin = chezLui && hache(id + '|cru') % 100 < cru ? bassinDuClub : (tirer(code, hache(id + '|table')) ?? code + ':repli');
+    const de = hache(id + '|cru') % 100, cible = typeof vise === 'string' && vise.startsWith(code + ':') && parId.has(vise) ? vise : null;
+    const table_ = () => tirer(code, hache(id + '|table')) ?? code + ':repli';
+    const bassin = !cible ? (chezLui && de < cru ? bassinDuClub : table_())
+      : cible === bassinDuClub ? (de < CRU_VISE ? cible : table_())
+      : de < VISE ? cible : chezLui && de < VISE + CRU_AILLEURS ? bassinDuClub : table_();
     const clubs = clubsDe(bassin);
     if (!clubs?.length) return null;
     const club = clubs[hache(id + '|club') % clubs.length];
@@ -50,6 +59,16 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
 
   // Empreinte des identifiants de academyPlayer (seedHash, dist/rugby.js).
   const empreinte = texte => { let h = 2166136261; for (const c of String(texte)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // Lot 2 : règle des enfants du pays (repère posé à la création, enfants-pays.cjs).
+  const paysActif = s => s?.enfantsPays?.version === 1 && Array.isArray(s.enfantsPays.choix) && globalThis.nativeAncienEnfantsPays !== true;
+  // Bassin visé par un club pour les jeunes entrés à la saison `saison` : dernier choix pris pour cette saison ou une d'avant.
+  function bassinVise(s, clubId, saison) {
+    if (!paysActif(s)) return null;
+    let choix = null;
+    for (const c of s.enfantsPays.choix) if (c.club === clubId && c.saison <= saison && (!choix || c.saison > choix.saison)) choix = c;
+    return choix?.bassin ?? null;
+  }
+
   // Origine d'un joueur dans la carrière `s` : celle enregistrée (réseau), sinon recalculée pour un jeune né dans la carrière.
   function origineDe(s, p) {
     if (!p || typeof p !== 'object') return null;
@@ -59,9 +78,32 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     const home = m ? s.clubs?.[Number(m[1])] : null;
     if (!home || !Number.isInteger(home.id)) return null;
     const saison = Number(m[2]);
-    const t = tirage(p.id, nation(p.id), duClub(home.id), saison, 17 + empreinte(p.id) % 3);
+    const t = tirage(p.id, nation(p.id), duClub(home.id), saison, 17 + empreinte(p.id) % 3, bassinVise(s, home.id, saison));
     return t ? { ...t, centre: home.id, entree: saison } : null;
   }
+
+  // Territoire d'un jeune (lot 2) : parmi ceux de son bassin où son premier club amateur a sa place ; null ailleurs.
+  function territoireDe(s, p) {
+    if (!paysActif(s)) return null;
+    const o = origineDe(s, p), liste = o ? table.territoires?.[o.bassin] : null;
+    const possibles = Array.isArray(liste) ? liste.filter(t => t.clubs.includes(o.club)) : [];
+    let r = hache(p.id + '|territoire') % Math.max(1, possibles.reduce((n, t) => n + t.poids, 0));
+    for (const t of possibles) { if (r < t.poids) return t; r -= t.poids; }
+    return null;
+  }
+  const groupesNoms = new Map();
+  // Prénoms et noms d'un territoire, au format des listes de noms-nationalite.cjs.
+  const nomsTerritoire = t => {
+    if (!groupesNoms.has(t.id)) groupesNoms.set(t.id, t.noms.map(([part, prenoms, noms]) => [part, prenoms.split('|'), noms.split('|')]));
+    return groupesNoms.get(t.id);
+  };
+
+  // Combinaisons prénom + nom d'un territoire que le tirage ne donne jamais (personnes réelles relevées à la relecture).
+  const exclusNoms = new Map();
+  const exclusTerritoire = t => {
+    if (!exclusNoms.has(t.id)) exclusNoms.set(t.id, new Set(Array.isArray(t.exclus) ? t.exclus : []));
+    return exclusNoms.get(t.id);
+  };
 
   // Recrue du réseau des clubs formateurs (dist/espoirs-strategy-v95-v100.js) : son club amateur est connu.
   function reseau(s, p, clubAmateur, centre, saison) {
@@ -79,7 +121,8 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     const o = origineDe(s, p);
     const nom = o && typeof o === 'object' ? nomBassin(o.bassin) : null;
     if (typeof nom !== 'string' || !nom || typeof o.club !== 'string') return {};
-    return { berceau: nom, clubFormateur: o.club, clubFormateurArticle: article(o.club),
+    const territoire = territoireDe(s, p);
+    return { berceau: nom, ...(territoire ? { territoire: territoire.nom } : {}), clubFormateur: o.club, clubFormateurArticle: article(o.club),
       premiersPas: o.premiersPas, centreEntree: o.entree, centreClub: o.centre };
   }
 
@@ -92,5 +135,8 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     && Number.isSafeInteger(o.entree) && o.entree >= o.premiersPas && (!Number.isSafeInteger(saisonMax) || o.entree <= saisonMax + 1);
 
   return { VERSION, actif, origineDe, reseau, projeter, valide, tirage, duClub, clubsDe, nomBassin,
-    bassins: () => [...parId.keys()], pays: () => Object.keys(pays) };
+    paysActif, bassinVise, territoireDe, nomsTerritoire, exclusTerritoire, bassinsDuPays: code => (pays[code]?.bassins ?? []).map(b => ({ id: code + ':' + b.id, nom: b.nom, poids: b.poids, lointain: b.lointain === true })),
+    bassins: () => [...parId.keys()], pays: () => Object.keys(pays),
+    // Parts des jeunes du pays selon le choix des recruteurs : [bassin visé, bassin du club, reste du pays] (lecture pour l'écran).
+    parts: () => ({ pays: [0, cru, 100 - cru], autre: [VISE, CRU_AILLEURS, 100 - VISE - CRU_AILLEURS], club: [CRU_VISE, 0, 100 - CRU_VISE] }) };
 };
