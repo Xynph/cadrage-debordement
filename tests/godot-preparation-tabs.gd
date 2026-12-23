@@ -240,9 +240,9 @@ func cases() -> void:
 	check(app.model.tactics.attack == option.id and app.model.tactics.defense == defense, "Consigne exacte via le vrai clavier, défense conservée")
 	check(named("PreparationConsignes").is_visible_in_tree() and named(target_id).has_focus(), "Commande : onglet et focus conservés après rebuild")
 	await tab("Entrainement")
-	# Entraînement riche : la priorité de la semaine se choisit dans sa petite fenêtre ; le niveau adverse n'y est plus.
+	# Entraînement riche : la priorité de la semaine se choisit dans sa petite fenêtre.
 	var selected_values: Array[String] = []
-	for source: Dictionary in [app.model.decisions.training.collective, app.model.decisions.difficulty]:
+	for source: Dictionary in [app.model.decisions.training.collective]:
 		for option_entry: Dictionary in source.get("options", []):
 			if str(option_entry.id) != str(source.get("selected", "")):
 				selected_values.append(str(option_entry.id))
@@ -251,7 +251,6 @@ func cases() -> void:
 	await keyboard(named("CollectiveFocus_" + selected_values[0]))
 	await worker()
 	check(str(app.model.decisions.training.collective.selected) == selected_values[0], "Choix sportif persistant set_collective_focus")
-	await command("set_opponent_level", {"level": selected_values[1]})
 	await command("train", {"mode": "normal"})
 	check(app.model.meta.trained, "Entraînement réel exécuté")
 	check(shown(named("ImmersiveTraining")) and app.management_ui.preparation.tab == 2, "Entraînement : onglet conservé")
@@ -265,7 +264,7 @@ func cases() -> void:
 	check(app.model.tactics.attack == option.id, "Import conserve la vraie consigne")
 	await tab("Entrainement")
 	check(app.model.meta.trained and named("TrainingCalendar") != null, "Import conserve la séance, sans répétition")
-	check(str(app.model.decisions.training.collective.selected) == selected_values[0] and str(app.model.decisions.difficulty.selected) == selected_values[1], "Import conserve les deux paramètres sportifs")
+	check(str(app.model.decisions.training.collective.selected) == selected_values[0], "Import conserve la préparation spécifique")
 	app._navigate("Match")
 	await settle()
 	check(app.route == "Match", "Accès réel au match")

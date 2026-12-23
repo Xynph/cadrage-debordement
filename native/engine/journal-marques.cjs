@@ -73,6 +73,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienConsignesCapitaine",marque:"consignesCapitaine",seulement:"new_career",doc:"Avant consignesCapitaine : carrière créée sans mémoire des consignes de match ni brassard (S.consignesCapitaine absent ; consignes-capitaine.cjs, 22/12/2026)."},
   {ancien:"nativeAncienEnfantsPays",marque:"enfantsPays",sauf:"set_tactics",doc:"Avant enfantsPays : ni nom de territoire pour un jeune d'outre-mer ou du Pacifique, ni moral des enfants du pays au derby, ni bassin visé par les recruteurs (enfants-pays.cjs, 22/12/2026)."},
   {ancien:"nativeAncienAttribution",marque:"attributionMatch",doc:"Avant attributionMatch : le fait du journal ne nommait ni le tireur de la transformation ni le fautif (en-avant, pénalité, ballon perdu) ; récit, feuille et note les déduisaient chacun de leur côté (dist/rugby.js attributionRules, 22/12/2026)."},
+  {ancien:"nativeAncienNiveauClassique",marque:"niveauClassique",doc:"Avant niveauClassique : un niveau adverse Découverte ou Expert choisi par le manager restait en vigueur (worker.cjs ; choix retiré du jeu, 23/12/2026)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

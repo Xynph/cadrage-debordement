@@ -67,6 +67,7 @@ try{
  m=good('set_opponent_level',{level:'expert'});assert.equal(m.decisions.difficulty.selected,'expert');bad('set_opponent_level',{level:'cheat'});
  const prospect=m.decisions.development.academy[0];bad('promote_academy',{playerId:prospect.id});
  m=good('set_development_focus',{playerId:prospect.id,focus:prospect.development.options[1].id});assert.equal(m.decisions.development.academy.find(p=>p.id===prospect.id).development.focus,prospect.development.options[1].id);
+ assert.equal(m.decisions.difficulty.selected,'classique','Le choix de difficulté est retiré : toute décision suivante se joue en Classique.');
  const wage=m.finance.wage;m=good('promote_academy',{playerId:prospect.id,confirmed:true});assert.ok(m.squad.some(p=>p.id===prospect.id));assert.equal(m.finance.wage,wage+prospect.salary);assert.ok(!m.decisions.development.academy.some(p=>p.id===prospect.id));
  const c=m.finance.cash;m=good('scout_mission',{family:0,maxAge:30,budget:1000000,maxWage:20000,confirmed:true});assert.equal(m.finance.cash,c-5000);assert.equal(m.decisions.recruitment.missions[0].remaining,2);bad('scout_mission',{family:9,maxAge:30,budget:1000000,maxWage:20000,confirmed:true});
  // Le jour du match : dossier adverse, séance verrouillant les choix, direct puis bilan.
