@@ -439,9 +439,10 @@ function dsContratsConseils(){
 // clic jusqu'à « Nouvelle saison ». S.manager.recapContrats = {season, choix:{id:'prolonger'|'partir'|'plus_tard'}}, écrit
 // seulement par la commande recap_contract : un ancien journal n'en a pas, il se rejoue à l'identique.
 function recapContratsChoix(){const r=S.manager?.recapContrats;return r&&r.season===S.season?r.choix:{};}
-// Prolongation impossible : '' sinon 'ailleurs' (pré-contrat signé) ou 'retraite'.
+// Prolongation impossible : '' sinon 'veut_partir' (role-contrat.cjs), 'ailleurs' (pré-contrat signé) ou 'retraite'.
 function recapContratBlocage(p){
  if(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))return 'pret';
+ if(typeof rolePromisDepart==='function'&&rolePromisDepart(p.id))return 'veut_partir';
  if(typeof preContratRefusProlongation==='function'&&preContratRefusProlongation(p.id))return 'ailleurs';
  return p.dev&&dsContratsDuree(p)<1?'retraite':'';
 }
