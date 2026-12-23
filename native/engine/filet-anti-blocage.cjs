@@ -126,4 +126,28 @@ function ecrire(dataDir, rapport, nom = null) {
   } catch { return null; }
 }
 
-module.exports = { SOURCE, PREFIXE, GARDES, localiser, phrase, grandeur, ecrire };
+// Actions annulées en mots simples : phrase de refus, et avis court.
+const toutesJournees = actions => actions.every(a => a.c === 'advance_day');
+function annonce(actions) {
+  const n = actions.length, jours = toutesJournees(actions);
+  if (n === 1) return 'Ta dernière ' + (jours ? 'journée' : 'décision') + ' n’a pas pu être enregistrée ; elle est annulée';
+  return 'Tes ' + n + ' dernières ' + (jours ? 'journées' : 'actions') + ' n’ont pas pu être enregistrées ; elles sont annulées';
+}
+function resume(actions, lieu) {
+  const n = actions.length;
+  return n + (toutesJournees(actions) ? ' journée' : ' action') + (n > 1 ? 's annulées : ' : ' annulée : ') + phrase(lieu);
+}
+
+// Avis d'une annulation que le joueur n'a pas encore lue (jeu quitté juste après) : gardé à côté du profil auquel il
+// s'applique (empreinte), montré à la relance, puis retiré. Celui d'une autre carrière n'est ni montré ni touché.
+const AVIS = 'avis-annulation.json';
+function garderAvis(dataDir, avis) { try { fs.writeFileSync(path.join(dataDir, AVIS), JSON.stringify(avis)); } catch { /* avis facultatif */ } }
+function retirerAvis(dataDir) { try { fs.unlinkSync(path.join(dataDir, AVIS)); } catch { /* déjà retiré */ } }
+function lireAvis(dataDir, profil) {
+  try {
+    const avis = JSON.parse(fs.readFileSync(path.join(dataDir, AVIS), 'utf8'));
+    return typeof profil === 'string' && avis.profil === profil && typeof avis.text === 'string' ? avis : null;
+  } catch { return null; }
+}
+
+module.exports = { annonce, resume, garderAvis, retirerAvis, lireAvis, SOURCE, PREFIXE, GARDES, localiser, phrase, grandeur, ecrire };

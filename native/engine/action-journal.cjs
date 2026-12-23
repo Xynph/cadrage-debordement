@@ -13,7 +13,6 @@
 //   renvoiScoreVersion sur une action : version du renvoi des rencontres mises au calendrier et des matchs créés pendant
 //   celle-ci (absent avant le lot : ancien renvoi, même pour une rencontre marquée).
 //   {"publication":"<sha256>"}                                                            sauvegarde complète en cours
-//   {"publication":"retrait","retirees":<n>}   les n actions qui précèdent sont annulées (fichier impossible à raccourcir)
 // Chaque action porte "contrats" : la version des règles de contrat du moteur qui l'a écrite (economy.js,
 // CONTRACT_RULES_VERSION). 3 : règles de main et salaires (prix accepté, calcul de juillet du directeur sportif) ;
 // 2 : règles de main seules (#1497). Sans ce champ (-3 au rejeu), calcul du jeu de base. La valeur explicite -4
@@ -224,7 +223,7 @@ function due(policy, last, now) {
 function createJournal(dataDir) {
   const file = path.join(dataDir, FILE);
   let entries = 0;
-  // Lignes annulées encore dans le fichier (ni raccourci ni marque possibles, fichier verrouillé) : à retirer avant tout ajout.
+  // Position à laquelle le fichier doit être ramené (lignes annulées ou écrites à moitié, fichier verrouillé) avant tout ajout.
   let aRetirer = null;
   const exists = () => fs.existsSync(file);
   const size = () => { try { return fs.statSync(file).size; } catch { return 0; } };
@@ -236,35 +235,60 @@ function createJournal(dataDir) {
     fs.closeSync(fd);
     try { fs.renameSync(temp, file); } catch (error) { try { fs.unlinkSync(temp); } catch {} throw error; }
   }
+  // Un ajout qui échoue ne laisse rien derrière lui : la décision est refusée, sa ligne (entière ou coupée) aussi.
   function appendLine(value) {
+    if (aRetirer !== null) retirer();
     const fd = fs.openSync(file, 'a');
-    try { fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    let avant = null, erreur = null;
+    try { avant = fs.fstatSync(fd).size; fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } catch (error) { erreur = error; }
+    try { fs.closeSync(fd); } catch (error) { erreur ??= error; }
+    if (!erreur) return;
+    if (avant !== null) { aRetirer = avant; try { retirer(); } catch { /* refait avant le prochain ajout */ } }
+    throw erreur;
   }
   // Nouveau journal vide, lié au profil publié `base` (remplacement atomique).
   function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; aRetirer = null; }
   function append(entry) {
     if (!exists()) throw Error('Journal d’actions introuvable : la dernière sauvegarde complète ne l’a pas créé.');
-    if (aRetirer) retirer(aRetirer);
     appendLine(entry); entries++;
   }
-  function markPublication(sha) { if (aRetirer) retirer(aRetirer); if (exists()) appendLine({ publication: sha }); }
+  function markPublication(sha) { if (exists()) appendLine({ publication: sha }); }
+  // Fin du journal (octets, actions), lignes à retirer non comprises : départ d'une annulation éventuelle.
+  function position() { return { offset: aRetirer ?? (exists() ? fs.statSync(file).size : 0), count: entries }; }
   // Annule les lignes ajoutées depuis `offset` (avance refusée après coup : la carrière revient à son départ).
   function truncate(offset, count) {
-    if (!exists() || size() <= offset) return;
-    const retirees = entries - count + (aRetirer?.retirees ?? 0); entries = count;
-    retirer({ offset, retirees });
+    if (!exists()) return;
+    aRetirer = Math.min(offset, aRetirer ?? offset); entries = count;
+    retirer();
   }
-  // Fichier verrouillé un instant (antivirus, copie en cours) : trois essais, puis une ligne qui annule les précédentes à la
-  // relecture. Si rien n'est possible, le retrait est refait avant le prochain ajout, refusé tant qu'il échoue : une action
-  // annulée n'est jamais suivie d'une action valide que le chargement perdrait avec elle.
-  function retirer(demande) {
-    aRetirer = demande;
+  // Fichier verrouillé un instant (antivirus, copie en cours) : cinq essais en 0,15 s. Ensuite le retrait reste dû : il est
+  // refait avant tout ajout, refusé tant qu'il échoue. Une ligne annulée n'est donc jamais suivie d'une action valide, et rien
+  // n'est écrit pour l'annuler : si le jeu s'arrête avant, le chargement la relit en dernier et la contrôle.
+  function retirer() {
     let erreur = null;
-    for (let essai = 0; essai < 3; essai++) {
-      try { if (size() > demande.offset) fs.truncateSync(file, demande.offset); fsyncFile(file); aRetirer = null; return; } catch (error) { erreur = error; }
+    for (const pause of [0, 10, 20, 40, 80]) {
+      if (pause) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pause);
+      try {
+        if (fs.statSync(file).size > aRetirer) fs.truncateSync(file, aRetirer);
+        aRetirer = null;
+        // Raccourci fait : une synchronisation refusée ne le défait pas (la suivante la refera).
+        try { fsyncFile(file); } catch { /* facultatif */ }
+        return;
+      } catch (error) { erreur = error; }
     }
-    if (demande.retirees > 0) try { appendLine({ publication: 'retrait', retirees: demande.retirees }); aRetirer = null; return; } catch { /* refait au prochain ajout */ }
     throw erreur;
+  }
+  // Actions notées depuis `offset`, avec leur fin dans le fichier ; jamais une ligne à retirer.
+  function depuis(offset) {
+    const octets = fs.readFileSync(file), limite = Math.min(octets.length, aRetirer ?? octets.length), lignes = [];
+    for (let i = offset; i < limite;) {
+      const f = octets.indexOf(10, i);
+      if (f < 0 || f >= limite) break;
+      const a = JSON.parse(octets.toString('utf8', i, f));
+      i = f + 1;
+      if (typeof a?.c === 'string') lignes.push({ a, fin: i });
+    }
+    return lignes;
   }
   // Conserve le journal tel quel sous un autre nom (jamais supprimé) ; renvoie le nom donné.
   function preserve(reason) {
@@ -299,10 +323,7 @@ function createJournal(dataDir) {
     }
     const actions = [];
     for (const line of lines.slice(start + 1)) {
-      if (line && typeof line.publication === 'string') {
-        if (Number.isInteger(line.retirees) && line.retirees > 0) actions.splice(Math.max(0, actions.length - line.retirees));
-        continue;
-      }
+      if (line && typeof line.publication === 'string') continue;
       if (!line || typeof line.c !== 'string' || !Number.isFinite(line.k) || !Number.isInteger(line.s) || !Number.isInteger(line.e)) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       if (line.transferts !== undefined && line.transferts !== TRANSFERTS) return { status: 'illisible', actions: [], line: lines.indexOf(line) + 1 };
       actions.push(line);
@@ -310,7 +331,7 @@ function createJournal(dataDir) {
     entries = actions.length;
     return { status: actions.length ? 'rejouer' : 'vide', actions, torn, published };
   }
-  return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
+  return { file, reset, append, markPublication, position, truncate, depuis, preserve, read, size, exists, count: () => entries };
 }
 
 module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };

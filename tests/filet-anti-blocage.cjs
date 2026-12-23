@@ -140,10 +140,19 @@ test('Contrôle fait plus tard (« Sauvegarder », journée suivante) : retour a
     assert.equal(refus.model.meta.calendarToday, date);
     let sauvegarde = jeu.brut('save');
     assert.equal(sauvegarde.ok, true, 'la sauvegarde suivante passe : ' + sauvegarde.error);
-    // Décision fautive puis journée, sans repos entre les deux : les deux sont annulées ensemble.
+    // Décision fautive puis journée, sans repos entre les deux : la décision est contrôlée avant, la journée n'est pas jouée.
+    const depart = lignes(dir);
+    assert.equal(jeu.brut('dilemme_decider', { id: avant.id, choix: 'jouer' }).ok, true);
+    refus = jeu.brut('advance_day', { fromDate: date });
+    assert.equal(refus.ok, false);
+    assert.match(refus.error, /dernière décision n’a pas pu être enregistrée ; elle est annulée/);
+    assert.equal(refus.model.meta.calendarToday, date);
+    assert.equal(lignes(dir), depart);
+    // Décision fautive puis une autre décision, sans repos entre les deux : les deux sont annulées ensemble.
     const base = lignes(dir);
     assert.equal(jeu.brut('dilemme_decider', { id: avant.id, choix: 'jouer' }).ok, true);
-    const suivant = jeu.brut('advance_day', { fromDate: date });
+    const { attack, defense } = jeu.call('snapshot').tactics;
+    const suivant = jeu.brut('set_tactics', { attack, defense });
     assert.equal(suivant.ok, true, suivant.error);
     assert.equal(lignes(dir), base + 2);
     jeu.bridge.handle.flush();
@@ -156,7 +165,7 @@ test('Contrôle fait plus tard (« Sauvegarder », journée suivante) : retour a
     assert.deepEqual(joueur(jeu), avant);
     assert.equal(lignes(dir), base);
     const rapports = fichiers(dir, 'diagnostic-blocage-').map(f => JSON.parse(fs.readFileSync(path.join(dossier(dir), f), 'utf8')));
-    assert.deepEqual(rapports[rapports.length - 1].retour.actionsAnnulees.map(a => a.c), ['dilemme_decider', 'advance_day']);
+    assert.deepEqual(rapports[rapports.length - 1].retour.actionsAnnulees.map(a => a.c), ['dilemme_decider', 'set_tactics']);
     // La carrière continue.
     model = avancer(jeu, jeu.regler(jeu.call('snapshot')), 2);
     sauvegarde = jeu.brut('save');

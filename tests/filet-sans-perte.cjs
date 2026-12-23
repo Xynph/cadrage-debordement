@@ -2,8 +2,9 @@
 // Filet anti-blocage : il n'annule jamais une action valide (native/engine/worker.cjs, action-journal.cjs, 23/12/2026).
 //   1. erreur passagère pendant le contrôle (une fois, mémoire, ou contrôle en panne pour toute carrière) : rien n'est annulé ;
 //   2. décisions en rafale dont la dernière est fautive : seule la fautive est annulée ;
-//   3. journal verrouillé au moment du retrait : la ligne fautive est annulée quand même, et les décisions prises ensuite
-//      survivent à une coupure ; aucun ajout possible non plus : la décision suivante est refusée, pas perdue plus tard ;
+//   3. journal verrouillé ou synchronisation refusée au moment du retrait : aucune valide effacée, même après une coupure ; la
+//      décision suivante est refusée tant que le fichier est bloqué, pas perdue plus tard ; fautive suivie de « Continuer » :
+//      annulée seule, avant l'avance ; jeu quitté aussitôt : annulation dite à la relance ;
 //   4. carrière figée par le moteur d'avant dont une première faute s'était réparée : reprise jusqu'à la dernière action
 //      enregistrable (4 sur 5), pas jusqu'à la première faute ;
 //   5. « Continuer » sur plusieurs jours, faute au troisième : la décision d'avant et les jours valides restent ;
@@ -112,46 +113,151 @@ test('Décisions en rafale : seule la fautive est annulée', { timeout: 900000 }
   } finally { jeu.fermer(); }
 });
 
-test('Journal verrouillé pendant le retrait : rien de valide n’est perdu après une coupure', { timeout: 900000 }, () => {
-  const jeu = ouvrir(), dir = jeu.dataDir, vrais = { truncateSync: fs.truncateSync, openSync: fs.openSync };
-  const occupe = () => { throw Object.assign(Error('EBUSY: resource busy or locked'), { code: 'EBUSY' }); };
-  let apres;
+// Pannes du disque sur le seul journal : verrou en écriture, synchronisation refusée après un raccourci réussi.
+const vrais = { truncateSync: fs.truncateSync, openSync: fs.openSync, fsyncSync: fs.fsyncSync, writeFileSync: fs.writeFileSync };
+const rendre = () => Object.assign(fs, vrais);
+const occupe = () => { throw Object.assign(Error('EBUSY: resource busy or locked'), { code: 'EBUSY' }); };
+const verrouiller = () => { fs.truncateSync = occupe; fs.openSync = (f, mode, ...r) => String(f).endsWith(J.FILE) && mode !== 'r' ? occupe() : vrais.openSync(f, mode, ...r); };
+const consignes = dir => lignes(dir).filter(l => l.c === 'set_tactics').map(l => ids.indexOf(l.p.attack));
+// Coupure : le dossier tel qu'il est sur le disque, rouvert.
+function relance(dir, voulu, alerte = false) {
+  const suite = ouvrir(copier(dir));
+  try {
+    const avis = suite.call('snapshot').meta.autosave.notice;
+    assert.equal(avis?.alert ?? false, alerte, avis?.text);
+    assert.deepEqual(consignes(suite.dataDir), voulu, 'actions reprises');
+    if (voulu.length) assert.equal(attaque(suite), ids[voulu.at(-1)]);
+    assert.ok(forme(suite) <= 100);
+    accepte(suite.brut('save'));
+    return avis;
+  } finally { suite.fermer(); }
+}
+
+test('Journal seul : un retrait ou un ajout manqué n’efface jamais une action valide', () => {
+  const dir = fs.mkdtempSync(path.join(racine, 'journal-')), journal = J.createJournal(dir);
+  const ligne = n => ({ c: 'x', p: { n }, k: 1, s: 1, e: 1 });
+  const lu = () => { const r = J.createJournal(dir).read('base'); assert.notEqual(r.status, 'illisible'); return r.actions.map(a => a.p.n); };
+  const eio = () => { throw Object.assign(Error('EIO'), { code: 'EIO' }); };
+  const fautive = panne => { const p = { offset: journal.size(), count: journal.count() }; journal.append(ligne(-1)); panne(); try { journal.truncate(p.offset, p.count); } catch { /* retrait dû */ } };
+  try {
+    journal.reset('base'); journal.append(ligne(1)); journal.append(ligne(2));
+    // Raccourci fait, toute synchronisation refusée ensuite.
+    fautive(() => { fs.fsyncSync = eio; }); rendre();
+    assert.deepEqual(lu(), [1, 2], 'synchronisation refusée après le raccourci');
+    journal.append(ligne(3));
+    assert.deepEqual(lu(), [1, 2, 3]);
+    // Raccourci refusé, ajout possible, synchronisation refusée ; puis encore verrouillé ; puis libre.
+    fautive(() => { fs.truncateSync = occupe; fs.fsyncSync = eio; }); fs.fsyncSync = vrais.fsyncSync;
+    assert.deepEqual(lu(), [1, 2, 3, -1], 'rien d’écrit : la fautive reste la dernière ligne');
+    assert.throws(() => journal.append(ligne(4)), /EBUSY/);
+    assert.throws(() => journal.append(ligne(4)), /EBUSY/);
+    assert.equal(journal.count(), 3);
+    rendre(); journal.append(ligne(4));
+    assert.deepEqual(lu(), [1, 2, 3, 4]);
+    // Ajout écrit mais non synchronisé, puis ajout coupé en plein milieu : refusés, sans trace.
+    fs.fsyncSync = eio; assert.throws(() => journal.append(ligne(5)), /EIO/); rendre();
+    assert.deepEqual(lu(), [1, 2, 3, 4]);
+    fs.writeFileSync = (fd, texte) => { vrais.writeFileSync(fd, String(texte).slice(0, 9)); eio(); };
+    assert.throws(() => journal.append(ligne(5)), /EIO/); rendre();
+    journal.append(ligne(6));
+    assert.deepEqual(lu(), [1, 2, 3, 4, 6]);
+    assert.equal(journal.count(), 5);
+  } finally { rendre(); }
+});
+
+test('Raccourci fait, synchronisation refusée : les décisions valides restent après une coupure', { timeout: 900000 }, () => {
+  const jeu = ouvrir(), dir = jeu.dataDir;
+  try {
+    for (const n of [2, 0, 2]) { accepte(decider(jeu, n)); repos(jeu); }
+    accepte(decider(jeu, 1));
+    let coupe = false;
+    fs.truncateSync = (...a) => { vrais.truncateSync(...a); coupe = true; };
+    fs.fsyncSync = fd => coupe ? occupe() : vrais.fsyncSync(fd);
+    repos(jeu); rendre();
+    assert.equal(coupe, true);
+    assert.equal(jeu.brut('snapshot').ok, false);
+    relance(dir, [2, 0, 2]);
+    accepte(decider(jeu, 0)); repos(jeu);
+    relance(dir, [2, 0, 2, 0]);
+  } finally { rendre(); jeu.fermer(); }
+});
+
+test('Journal verrouillé pendant le retrait : décision suivante refusée, puis rafale correctement contrôlée', { timeout: 900000 }, () => {
+  const jeu = ouvrir(), dir = jeu.dataDir;
   try {
     accepte(decider(jeu, 2)); repos(jeu);
-    // Raccourcir est impossible, ajouter reste possible.
-    fs.truncateSync = occupe;
-    accepte(decider(jeu, 1)); repos(jeu);
-    assert.equal(jeu.brut('snapshot').ok, false);
-    accepte(decider(jeu, 0)); repos(jeu);
-    accepte(decider(jeu, 2)); repos(jeu);
-    // Ni raccourcir ni ajouter : la décision suivante est refusée tout de suite, puis acceptée une fois le fichier libre.
-    accepte(decider(jeu, 1));
-    fs.openSync = (f, mode, ...r) => String(f).endsWith(J.FILE) && mode !== 'r' ? occupe() : vrais.openSync(f, mode, ...r);
-    repos(jeu);
+    accepte(decider(jeu, 1)); verrouiller(); repos(jeu);
     assert.equal(jeu.brut('snapshot').ok, false);
     assert.equal(decider(jeu, 0).ok, false, 'journal inaccessible : décision refusée, pas perdue plus tard');
     assert.equal(attaque(jeu), ids[2]);
-    Object.assign(fs, vrais);
-    accepte(decider(jeu, 0)); repos(jeu);
+    rendre();
+    // Coupure ici : la fautive est encore la dernière ligne, le chargement l'annule et le dit.
+    assert.match(relance(dir, [2], true).text, /^1 action annulée sur 2 : /);
+    // Verrou levé, puis valide et fautive sans repos : seule la fautive est annulée, « Sauvegarder » passe.
+    accepte(decider(jeu, 0)); accepte(decider(jeu, 1)); repos(jeu);
+    const refus = jeu.brut('snapshot');
+    assert.equal(refus.ok, false, 'fautive repérée');
+    assert.match(refus.error, /dernière décision n’a pas pu être enregistrée ; elle est annulée/);
+    assert.equal(attaque(jeu), ids[0]);
+    assert.deepEqual(consignes(dir), [2, 0]);
+    // Même chose, verrou encore là pendant une décision refusée.
+    accepte(decider(jeu, 1)); verrouiller(); repos(jeu);
+    assert.equal(jeu.brut('snapshot').ok, false);
+    assert.equal(decider(jeu, 2).ok, false);
+    repos(jeu); rendre();
+    assert.equal(jeu.brut('snapshot').ok, true);
+    accepte(decider(jeu, 2)); repos(jeu);
     // Fichier illisible aussi : rien n'est annulé dans le doute, et la décision suivante, qui répare, est gardée.
     accepte(decider(jeu, 1));
-    fs.openSync = (f, ...r) => String(f).endsWith(J.FILE) ? occupe() : vrais.openSync(f, ...r);
-    repos(jeu);
-    Object.assign(fs, vrais);
-    accepte(decider(jeu, 2)); repos(jeu);
-    assert.equal(attaque(jeu), ids[2]);
-    // Coupure : le dossier tel qu'il est sur le disque.
-    apres = copier(dir);
-  } finally { Object.assign(fs, vrais); jeu.fermer(); }
-  const suite = ouvrir(apres);
+    fs.readFileSync = (f, ...r) => String(f).endsWith(J.FILE) ? occupe() : lire(f, ...r);
+    repos(jeu); fs.readFileSync = lire;
+    accepte(decider(jeu, 0)); repos(jeu);
+    relance(dir, [2, 0, 2, 1, 0]);
+    accepte(jeu.brut('save'));
+  } finally { rendre(); fs.readFileSync = lire; jeu.fermer(); }
+});
+const lire = fs.readFileSync;
+
+test('Fautive puis « Continuer » aussitôt : la décision est annulée seule, aucun jour n’est joué puis perdu', { timeout: 900000 }, () => {
+  const jeu = ouvrir();
   try {
-    const avis = suite.call('snapshot').meta.autosave.notice;
-    assert.equal(avis.alert, false, avis.text);
-    assert.equal(avis.replayed, 6, 'toutes les décisions gardées sont reprises : ' + avis.text);
-    assert.equal(attaque(suite), ids[2]);
-    assert.ok(forme(suite) <= 100);
-    accepte(suite.brut('save'));
-  } finally { suite.fermer(); }
+    const dir = jeu.dataDir;
+    accepte(decider(jeu, 2)); accepte(decider(jeu, 1));
+    const refus = jeu.brut('advance_until_event', { fromDate: depart });
+    assert.equal(refus.ok, false, 'dit tout de suite, avant l’avance');
+    assert.match(refus.error, /dernière décision n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée/);
+    assert.equal(refus.model.meta.calendarToday, depart);
+    assert.equal(attaque(jeu), ids[2]);
+    assert.deepEqual(consignes(dir), [2]);
+    // Une décision valide n'empêche rien.
+    accepte(decider(jeu, 0));
+    accepte(jeu.brut('advance_until_event', { fromDate: depart }));
+  } finally { jeu.fermer(); }
+});
+
+test('Jeu quitté juste après une fautive : l’annulation est dite à la relance, une seule fois', { timeout: 900000 }, () => {
+  for (const repose of [false, true]) {
+    let jeu = ouvrir();
+    const dir = jeu.dataDir, relancer = () => { jeu = ouvrir(dir); return jeu.call('snapshot'); };
+    try {
+      accepte(decider(jeu, 2)); accepte(decider(jeu, 1));
+      if (repose) repos(jeu);
+      accepte(jeu.brut('shutdown')); jeu.bridge.close();
+      let model = relancer(), avis = model.meta.autosave.notice;
+      assert.equal(model.tactics.attack, ids[2], 'la décision valide est gardée');
+      assert.ok(avis, 'annulation dite à la relance');
+      assert.equal(avis.alert, true); assert.equal(avis.stockage, false);
+      assert.match(avis.text, /^1 action annulée : .+« forme » refusé avec la valeur 250\.$/);
+      accepte(jeu.brut('shutdown')); jeu.bridge.close();
+      model = relancer();
+      assert.equal(model.meta.autosave.notice?.alert ?? false, false, 'dite une seule fois');
+      // Annulation déjà dite pendant la partie : rien à la relance.
+      accepte(decider(jeu, 1)); repos(jeu);
+      assert.equal(jeu.brut('snapshot').ok, false);
+      accepte(jeu.brut('shutdown')); jeu.bridge.close();
+      assert.equal(relancer().meta.autosave.notice?.alert ?? false, false, 'déjà dite');
+    } finally { jeu.fermer(); }
+  }
 });
 
 test('Carrière figée dont une première faute s’était réparée : reprise jusqu’à la dernière action enregistrable', { timeout: 900000 }, () => {
@@ -193,6 +299,7 @@ test('« Continuer » avec une faute au troisième jour : la décision d’avant
     repos(jeu);
     const refus = jeu.brut('snapshot');
     assert.equal(refus.ok, false);
+    assert.match(refus.error, /^Tes \d+ dernières journées n’ont pas pu être enregistrées/, 'le nombre de journées annulées est dit');
     assert.match(refus.error, /« forme » refusé avec la valeur 250/);
     assert.equal(refus.model.meta.calendarToday, plus(depart, 2), 'les deux jours valides restent');
     assert.equal(attaque(jeu), ids[2]);

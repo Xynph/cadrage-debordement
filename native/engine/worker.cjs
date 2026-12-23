@@ -1244,7 +1244,7 @@ function createBridge(options={}){
    if(stashed){try{fs.unlinkSync(rollback);}catch{}}
    committedFiles=profileFilesVersion();resumeCheckpoint=null;noterPublie();
    // Profil publié : nouveau journal vide lié à lui. Un échec ici ne perd rien (marque de publication déjà écrite).
-   if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;}
+   if(journal){try{journal.reset(digest);}catch{}loadedSha=digest;pauseReprise=false;lastSavedKey=dateKey();savedNow=true;if(journalNotice&&!journalNotice.alert)journalNotice=null;if(filetAvis)garderAvis(filetAvis.text);}
   };
   // Date de la carrière (calendrier journalier), saison et journée : repère de la fréquence de sauvegarde.
   function dateKey(){try{return JSON.parse(run("(()=>{if(!S)return 'null';let d=null;try{const pre=typeof CDPreseason!=='undefined'?CDPreseason.pending(S):null;if(pre)d=pre.today;else if(S.worldMode?.day!==undefined)d=CDWorldCareer.calendarToday(S)}catch(e){}return JSON.stringify({date:d,season:S.season??null,round:S.round??null})})()"));}catch{return null;}}
@@ -1263,13 +1263,15 @@ function createBridge(options={}){
   // lui, le même contrôle, et un rejeu qui garde la plus longue suite d'actions enregistrable. Au moindre doute, tout reste.
   // `filetReporte` : contrôle remis après la prochaine commande. `filetSain` : faux quand la carrière était déjà refusée
   // avant toute action notée (rien à annuler : le refus ne vient pas d'elles).
-  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true;
+  const filetDiagnostic=process.env.CD_FILET!=='0'&&!leanModel,filetActif=journalMode&&filetDiagnostic;let filetBase=null,filetPose=false,filetReporte=false,filetSain=true,filetAvis=null;
+  // Annulation pas encore dite au joueur : gardée sur disque jusqu'à la réponse qui la dit (handle), sinon montrée à la relance.
+  const garderAvis=text=>{filetAvis={text,profil:loadedSha};filetAntiBlocage.garderAvis(dataDir,filetAvis);};
   const filetNoter=(prior,at=null)=>{
    if(!filetActif||!filetSain||filetBase||typeof prior.text!=='string')return;
    try{if(!journal.exists()&&journal.count()===0&&loadedSha)journal.reset(loadedSha);}catch{}
    if(!journal.exists())return;
    // Le magasin reprend le texte de la carrière lui-même : une seule copie (~25 Mo) gardée en mémoire.
-   filetBase={seed:prior.seed,clock:prior.clock,store:{...prior.store,'bdt-v1':prior.text},text:prior.text,fromSave:prior.fromSave===true,journalAt:at??{offset:journal.size(),count:journal.count()}};unvalidated=true;
+   filetBase={seed:prior.seed,clock:prior.clock,store:{...prior.store,'bdt-v1':prior.text},text:prior.text,fromSave:prior.fromSave===true,journalAt:at??journal.position()};unvalidated=true;
   };
   // Contrôle de la carrière en mémoire : null (accepté) ou {error, sur}. `sur` : vrai refus, confirmé par un second contrôle
   // complet qui dit la même chose ; jamais une erreur passagère (mémoire, délai, fichier).
@@ -1318,8 +1320,8 @@ function createBridge(options={}){
    const lignes=[];let fin=null,bon=null,doute=false;
    try{
     fin={seed,clock,store:copyStore(store),text:run('JSON.stringify(S)'),fromSave:false};
-    const octets=fs.readFileSync(journal.file);
-    for(let i=base.journalAt.offset;i<octets.length;){const j=octets.indexOf(10,i);if(j<0)break;const a=JSON.parse(octets.toString('utf8',i,j));i=j+1;if(typeof a?.c==='string')lignes.push({a,fin:i});}
+    lignes.push(...journal.depuis(base.journalAt.offset));
+    if(lignes.length!==journal.count()-base.journalAt.count)throw Error('Journal différent des actions notées.');
     poser(base);let etat=filetEtat();
     if(etat==='bon'){
      bon={...base,k:0};
@@ -1341,9 +1343,10 @@ function createBridge(options={}){
    }
    poser(bon);filetBase=null;pendingCommit=null;unvalidated=false;cleanSave=null;
    const retirees=lignes.slice(bon.k).map(l=>({c:l.a.c,p:l.a.p}));error.filetActions=retirees;
-   if(retirees.length)try{journal.truncate(bon.k?lignes[bon.k-1].fin:base.journalAt.offset,base.journalAt.count+bon.k);}catch(e){error.message+=' Journal non raccourci : '+e.message;}
+   if(retirees.length)try{journal.truncate(bon.k?lignes[bon.k-1].fin:base.journalAt.offset,base.journalAt.count+bon.k);}catch{/* retrait refait avant le prochain ajout (action-journal.cjs) */}
    if(retirees.length>1)error.message+=' Retour au dernier état enregistrable : '+retirees.length+' actions annulées.';
    if(retirees.length&&error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees}},error.filet.fichier);
+   if(retirees.length)garderAvis(filetAntiBlocage.resume(retirees,error.filet?.rapport?.lieu??null));
    return {annulees:retirees.length,doute:false};
   }
   // Ligne du journal pour la commande qui vient de réussir (graine avant/après, horloge utilisée).
@@ -1481,8 +1484,7 @@ function createBridge(options={}){
    }catch(error){
     if(error?.validation!==true){filetReporte=true;return;}
     const n=filetRetour(error)?.annulees;if(!n)return;
-    const quoi=n>1?'Tes dernières actions n’ont pas pu être enregistrées ; elles sont annulées':'Ta dernière '+(error.filetActions?.[0]?.c==='advance_day'?'journée':'décision')+' n’a pas pu être enregistrée ; elle est annulée';
-    const failure=Error(quoi+' et cette nouvelle action n’a pas été appliquée. '+error.message);failure.storageFailure=true;
+    const failure=Error(filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message);failure.storageFailure=true;
     pendingFailure=failure;
    }
   }
@@ -1534,7 +1536,7 @@ function createBridge(options={}){
     if(retour&&!retour.annulees)return true;
     const failure=Error('Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message);failure.command=pending.command;failure.storageFailure=true;
     // Filet : actions notées depuis le dernier état validé déjà reprises jusqu'à la dernière enregistrable.
-    if(retour)failure.message='Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. '+error.message;
+    if(retour)failure.message=filetAntiBlocage.annonce(error.filetActions)+' et cette nouvelle action n’a pas été appliquée. '+error.message;
     else{
     try{restorePrior({...pending.prior,state:()=>({...pending.prior.state(),saveError:true})});}catch(restore){failure.message+=' Restauration impossible : '+restore.message;}
     if(journal){try{journal.truncate(pending.journalAt.offset,pending.journalAt.count);}catch(e){failure.message+=' Journal non raccourci : '+e.message;}}
@@ -2384,7 +2386,7 @@ function createBridge(options={}){
       let planned=null;
       if(dayAfter){
        // Jour différé : noté avant la réponse ; validation et sauvegarde complète due après (flushStep).
-       filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});const at={offset:journal.size(),count:journal.count()};journalAppend(command,request.payload??{},priorSeed,priorProgramme);undoPending=false;
+       filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});const at=journal.position();journalAppend(command,request.payload??{},priorSeed,priorProgramme);undoPending=false;
        const due=fullSaveDue();if(due)planned=dateKey();
        if(dayCheck)unvalidated=true;
        if(dayCheck||due)pendingCommit={command,day:true,stage:1,validate:dayCheck,save:due,journalAt:at,prior:{seed:priorSeed,clock:priorClock,store:priorStore,state:priorState,text:priorStateText,fromSave:priorFromSave}};
@@ -2392,7 +2394,7 @@ function createBridge(options={}){
       // Pendant un match (preMatch), rien n'est noté ; « Sauvegarder » écrit le profil d'avant le coup d'envoi. Le match
       // validé n'étant pas au journal, sa validation est suivie d'une sauvegarde complète.
       else if(closesMatch||(preMatch?SYNC_COMMANDS.has(command)||!!restoring:!defer&&(SYNC_COMMANDS.has(command)||restoring||resumeCheckpoint)||fullSaveDue())){fullSave();undoPending=false;}
-      else{if(defer&&!preMatch)filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});journalAppend(command,request.payload??{},priorSeed,priorProgramme);}
+      else{if(defer&&!preMatch){filetNoter({seed:priorSeed,clock:priorClock,store:priorStore,text:priorStateText,fromSave:priorFromSave});if(filetBase)filetBase.decision=true;}journalAppend(command,request.payload??{},priorSeed,priorProgramme);}
       cleanSave=undoPending?null:typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
       model.meta.autosave=autosaveMeta(planned);
      }else if(defer){
@@ -2616,7 +2618,7 @@ function createBridge(options={}){
    if(!current.start){
     const fromSave=cleanSave!==null&&store['bdt-v1']===cleanSave;
     current.start={seed,clock,store:copyStore(store),text:fromSave?cleanSave:run('JSON.stringify(S)'),fromSave};
-    if(journal){current.journalAt={offset:journal.size(),count:journal.count()};filetNoter(current.start,current.journalAt);}
+    if(journal){try{current.journalAt=journal.position();}catch(error){return {id,ok:false,model:snapshot(),error:'Journal de sauvegarde inaccessible : '+error.message};}filetNoter(current.start,current.journalAt);}
    }
    // Décision de préparation attendue aujourd'hui (reprise.cjs) : refus comme un rendez-vous obligatoire,
    // sans rien écrire ; « Jour suivant », lui, la confie au staff.
@@ -2668,6 +2670,7 @@ function createBridge(options={}){
   function handle(request){
    if(['new_career','import','restore_checkpoint','recover_profile'].includes(request?.command))remplacement=null;
    const response=handleFrontiere(request);
+   if(filetAvis&&response?.ok===false){filetAvis=null;filetAntiBlocage.retirerAvis(dataDir);}
    if(remplacement===null&&!leanModel&&!closed){
     const textes=JSON.parse(peek('JSON.stringify('+staff.TEXTES_ENREGISTRES+')'));
     if(textes)remplacement=staff.presentateur(textes)??false;
@@ -2684,6 +2687,9 @@ function createBridge(options={}){
     const done=finishAdvance(null,session,null);
     if(!done.ok){const id=Number.isSafeInteger(request?.id)||typeof request?.id==='string'?request.id:null;return {id,ok:false,model:done.model,error:done.error};}
    }
+   // Filet : une décision pas encore contrôlée l'est avant de faire avancer le temps (« Continuer » : toute action, une journée
+   // comprise). Refusée, elle est annulée seule et rien n'est joué ; sinon l'avance entière serait annulée avec elle.
+   if((request?.command==='advance_until_event'||filetBase?.decision&&(PRESS_PROGRESSION.has(request?.command)||request?.command==='preseason_advance'))&&filetDu())flushCommit();
    // Décision en attente : regroupée dans une commande écrite avant sa réponse, écrite d'abord sinon. Une commande
    // regroupée refusée laisse la décision en mémoire et en attente (sérialisation reprise du début).
    // Un jour différé n'est pas regroupé : sa validation et sa sauvegarde se terminent d'abord.
@@ -2979,6 +2985,8 @@ function createBridge(options={}){
    return true;
   }
   if(!resumeJournal()){reprendreFinances();if(run('nativeCorrigerContrats()'))run('save()');}
+  // Annulation faite en quittant (ou juste avant) : dite maintenant.
+  if(filetActif&&!profileError){const avis=filetAntiBlocage.lireAvis(dataDir,loadedSha);if(avis){filetAntiBlocage.retirerAvis(dataDir);if(!journalNotice?.alert)journalNotice={alert:true,stockage:false,text:avis.text};}}
   // Le jalon influe sur l'humeur des tribunes. Rejouer d'abord les actions avec l'objectif qu'elles avaient.
   if(loadedProfile&&!profileError&&run("nativeSystems.domain('clubStrategy').resumePresidentObjective()")){
    resumeCheckpoint??=captureResumeCheckpoint();
