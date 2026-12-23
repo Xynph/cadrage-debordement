@@ -63,6 +63,10 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		if ecran == "adieux":
 			var scene: Dictionary = load("res://ui/immersive08/histoire_adieux.gd").scene_de(app.model, joueur)
 			caption = "Voir les Légendes" if scene.is_empty() else "Les adieux"
+		# Poste proposé après un renvoi (renvoi-manager.cjs) : la fiche du club qui écrit.
+		if str(mail.get("type", "")) == "renvoi_poste" and mail.get("club") != null:
+			caption = "Voir le club"
+			ouverture = func(): app.navigation_controller.open_entity({"kind":"club", "id":str(int(mail.club))})
 		# Courrier de doublon : l’écran des absents et des relais.
 		if ecran == "doublon":
 			caption = "Préparer le doublon"
@@ -76,6 +80,11 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 			ouverture = Tirage.ouvrir.bind(app, str(ceremonie.id))
 		var action := D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, ouverture),not ClubMail.awaiting(app.model, mail),"" if indisponible else "arrow",false,app.accent,"InboxTirageOpen" if not ceremonie.is_empty() else "InboxClubMailOpen")
 		action.disabled = indisponible
+		# Sans club : pas de lien vers un écran de club (fiche du club qui écrit, ancien club) ; la lettre reste lisible.
+		var Roles: Script = load("res://ui/international_view.gd")
+		if Roles.nation_only(app.model) and (str(mail.get("type", "")) == "renvoi_poste" or not Roles.navigation_allowed(app.model, str(message.get("route", "")))):
+			action.visible = false
+			action.queue_free()
 		# Débuts d'un jeune parti du club : son Parcours n'est plus ouvrable, le lien disparaît (le courrier reste lisible).
 		if str(mail.get("type", "")) == Debut.TYPE and not Debut.du_club(app, mail):
 			action.visible = false

@@ -117,7 +117,7 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 		if national: Menu.ouvrir(app, "fiche")
 		elif not club.has("id") or not app.navigation_controller.open_entity({"kind":"club", "id":str(int(club.get("id", -1)))}): app._navigate("Club"))
 	var nation := Selections.managed_team(app.model)
-	var identity := str(nation.get("name", "Sélection")) if national else G.club_name(club)
+	var identity := Selections.nom_poste(app.model) if national else G.club_name(club)
 	var crest: Control = Selections.nation_badge(nation, C.px(53)) if national else G.crest(club, C.px(53))
 	crest.name = "ImmersiveClubCrest"
 	header.add_child(crest)
@@ -147,7 +147,7 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 	name_label.update_minimum_size()
 	D.place(name_label, Rect2(96, top, room, line_height * lines))
 	header.tooltip_text = identity + " · fiche du club" if not national else identity
-	var context := "Sélection nationale" if national else club_context(app.model)
+	var context := ("Manager" if Selections.libre(app.model) else "Sélection nationale") if national else club_context(app.model)
 	# « Division · rang » : même calcul sur tous les écrans (fit_context) : une ligne, puis deux lignes, puis 12 px,
 	# puis la division se raccourcit — le rang n'est jamais perdu ; texte complet en infobulle.
 	var rank := "" if national or P.rank_ordinal(app.model.get("club", {}) if app.model.get("club") is Dictionary else {}) == "—" else P.rank_ordinal(app.model.club)

@@ -261,7 +261,7 @@ static func date_caption(model: Dictionary) -> Array:
 static func _crumbs(app: Control) -> Array:
 	var national := Selections.nation_only(app.model)
 	var club: Dictionary = app.model.get("club", {}) if app.model.get("club") is Dictionary else {}
-	var identity := str(Selections.managed_team(app.model).get("name", "Sélection")) if national else G.club_name(club)
+	var identity := Selections.nom_poste(app.model) if national else G.club_name(club)
 	var result := []
 	result.append([identity, func():
 		if national: Menu.ouvrir(app, "fiche")

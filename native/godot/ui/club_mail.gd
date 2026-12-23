@@ -12,7 +12,7 @@ const U = preload("res://ui/management_state.gd")
 const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Médical", "vestiaire":"Staff", "staff":"Staff", "recrutement":"Transferts", "presse":"Club", "direction":"Conseil", "contrats":"Conseil", "competition":"Compétitions", "formation":"Formation", "moments":"Club", "meteo":"Météo", "transferts":"Transferts", "analyse":"Staff"}
 ## Écrans que le courrier et les arrêts peuvent ouvrir (routes de main.gd) ; « infirmerie », « contrats » et
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
-const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Suivi", "Bureau"]
+const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Suivi", "Bureau", "Carrière"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
 const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "prets":"Prêts", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "histoire":"Histoire du club", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
@@ -68,6 +68,10 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 		result.append({"id":str(mail.id), "subject":str(mail.get("sujet", "")), "text":text, "category":CATEGORY.get(str(mail.get("categorie", "")), "Club"),
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result
+
+## Lettre adressée au manager lui-même, pas à son club : elle le suit quand il n'a plus de club.
+static func au_manager(mail: Variant) -> bool:
+	return mail is Dictionary and str(mail.get("type", "")).begins_with("renvoi_")
 
 ## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace l'ancienne
 ## réponse en tête à tête quand l'entretien est possible (une bonne fin la donne, avec ses effets) ; sinon elle reste.

@@ -279,7 +279,7 @@ static func _entete(ctx: Dictionary) -> void:
 	app.heading = titre
 	if seul:
 		# Sans club : la sélection dirigée tient la place du club (aucun « depuis » : le mandat de club est fini).
-		var nom_nation := str(nation.get("name", "Sélection"))
+		var nom_nation := Selections.nom_poste(app.model)
 		V.texte(bandeau, 146, 106, nom_nation, 22, Charte.IVOIRE_2, R.largeur(nom_nation, 22, 700) + 80.0)
 	else:
 		var nom := G.club_name(app.model.club)
@@ -677,7 +677,7 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 		# Prise de poste en attente : « Prochaine saison » puis le club ; place comptée depuis « Ouvertes », sans chevauchement.
 		var club := Manager._club(app, pending.get("toClub"))
 		var libre := droite - 10.0 - x
-		var prochaine := "Prochaine saison"
+		var prochaine := "Lundi" if pending.get("renvoi", false) else "Prochaine saison"
 		var wp := R.largeur(prochaine, 17, 700) + 52.0
 		var nom := club
 		var w := R.largeur(nom, 19, 700) + 20.0

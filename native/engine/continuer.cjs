@@ -483,7 +483,8 @@ const CLUB_MUET = Object.freeze({ sceneActive: null, sceneIds: [], pressIds: [],
   starters: [], injured: [], names: {}, tired: [], squad: '', window: null, offers: [], notes: [], notesNext: [], notesBrief: {},
   doublon: null, courrier: [], boite: [], actualites: [], court: null, juillet: null, veille: null, lendemain: null, miSaison: null,
   halfDate: null, round: null, phases: {}, longInjured: [], missions: [] });
-const pourLeManager = signal => signal?.sansClub ? { ...signal, ...CLUB_MUET } : signal;
+// Lettres du conseil et des clubs au manager sans club (renvoi-manager.cjs) : les siennes, elles l'arrêtent encore.
+const pourLeManager = signal => signal?.sansClub ? { ...signal, ...CLUB_MUET, courrier: (signal.courrier || []).filter(c => String(c.type).startsWith('renvoi_')) } : signal;
 
 // Arrêts du jour : l'arrêt principal (detect), puis l'arrêt d'info du jour (un seul), puis un arrêt par courrier qui
 // attend une réponse (agent, joueur qui veut parler, contrat, décision…). Rend {stop, queue} : `queue` = arrêts

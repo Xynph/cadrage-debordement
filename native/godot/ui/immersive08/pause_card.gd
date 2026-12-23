@@ -153,7 +153,7 @@ func _career() -> void:
 	var x := 116.0 if has_crest else 26.0
 	var room := LEFT - x - 20.0
 	_text(self, Rect2(x, 24, room, 20), "TA CARRIÈRE", 14, Charte.DORE, C.BOLD)
-	var identity := str(nation.get("name", "Sélection")) if national else (G.club_name(club) if not club.is_empty() else "Profil de jeu")
+	var identity := Selections.nom_poste(model) if national else (G.club_name(club) if not club.is_empty() else "Profil de jeu")
 	# Nom : une ligne en grand, sinon deux lignes plus petites ; au-delà « … », nom entier en infobulle.
 	var title_font: Font = Charte.TITRE_EXTRA_ITALIQUE
 	var size := 36

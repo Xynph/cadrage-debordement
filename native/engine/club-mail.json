@@ -946,6 +946,53 @@
       "formulations": [{"sujet":"{sujet}","corps":"{texte}"}],
       "reponses": []
     },
+    "renvoi_avertissement": {
+      "_doc": "Lettres du conseil (renvoi-manager.cjs, déposées le lundi) : avertissement, ultimatum, renvoi, puis lettre d’un club à un manager sans club. sansDelegation : personne n'y répond à la place du manager. renvoi (d'une réponse) : effet appliqué par renvoi-manager.cjs.",
+      "categorie": "direction", "declencheur": "suite", "priorite": 3, "nature": "info", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Le conseil s’inquiète","corps":"Coach, le conseil s’est réuni ce matin. {constat} Autour de la table, la confiance s’effrite.\n\nJe préfère te le dire maintenant : il faut une réaction."},
+        {"sujet":"Un avertissement du conseil","corps":"Coach, plusieurs administrateurs m’ont pris à part cette semaine. {constat}\n\nPersonne ne parle de ton poste. Pas encore. Remets le club dans le bon sens."},
+        {"sujet":"On doit parler des résultats","corps":"Coach, j’ai défendu ton travail hier soir, et ce n’était pas facile. {constat} Certains commencent à douter.\n\nDonne-moi de quoi leur répondre, et vite."}
+      ],
+      "reponses": []
+    },
+    "renvoi_ultimatum": {
+      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "action", "ecran": "Club",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Tu as jusqu’au {echeance}","corps":"Coach, le conseil a tranché hier soir. {constat} Tu as {semaines} pour redresser la barre.\n\nSi la confiance n’est pas revenue le {echeance}, le club changera d’entraîneur. Comment vois-tu la suite ?"},
+        {"sujet":"Dernière chance","corps":"Coach, je ne vais pas tourner autour du pot. La moitié du conseil voulait en finir aujourd’hui. J’ai obtenu {semaines}.\n\n{constat} Le {echeance}, on refait le point, et sans vrai redressement ton contrat s’arrête. Que veux-tu que je leur dise ?"},
+        {"sujet":"Le conseil pose un ultimatum","corps":"Coach, l’avertissement n’a pas suffi. {constat} Le conseil ne suit plus.\n\nRendez-vous le {echeance}, dans {semaines}. Soit la confiance est revenue, soit on se sépare. J’attends ta réponse."}
+      ],
+      "reponses": [
+        {"id":"engager","libelle":"Je m’engage sur les résultats","effets":{"confiance":3},"resultat":"Le conseil prend note de ton engagement. L’échéance ne bouge pas."},
+        {"id":"temps","libelle":"Demander du temps","effets":{},"renvoi":"temps","resultat":"Le conseil accepte et réduit l’enveloppe des transferts."}
+      ]
+    },
+    "renvoi_conseil": {
+      "categorie": "direction", "declencheur": "suite", "priorite": 1, "nature": "info", "ecran": "Carrière",
+      "expediteur": "Le président",
+      "formulations": [
+        {"sujet":"Le conseil met fin à ton contrat","corps":"Coach, c’est une lettre que je n’aime pas écrire. Après {duree} au club, le conseil met fin à ton contrat. {constat} La confiance n’est plus là.\n\nMerci pour le travail. Ton nom circule déjà."},
+        {"sujet":"On s’arrête là","corps":"Coach, le conseil a voté ce matin : ton contrat s’arrête aujourd’hui. {constat} Je n’avais plus d’argument.\n\nMerci pour {duree} de travail. D’autres clubs suivaient la situation : ils t’écriront."},
+        {"sujet":"Fin de contrat","corps":"Coach, je te l’annonce moi-même : c’est terminé. {duree} ensemble, du bon et du moins bon, mais le conseil ne croit plus au redressement.\n\n{constat} Un autre prendra la suite dès demain. Toi, tu ne resteras pas longtemps sur la touche."}
+      ],
+      "reponses": []
+    },
+    "renvoi_poste": {
+      "categorie": "direction", "declencheur": "suite", "priorite": 2, "nature": "action", "ecran": "Réception", "sansDelegation": true,
+      "expediteur": "{president}",
+      "formulations": [
+        {"sujet":"{club} te propose son banc","corps":"Coach, je préside {club}. {championnat} : on est {classement}, et il reste {matchs} de championnat à jouer. Notre banc est libre.\n\nIci, on a besoin de quelqu’un tout de suite. Le poste est à toi."},
+        {"sujet":"Une place pour toi : {club}","corps":"Coach, je sais que tu es libre. Je cherche quelqu’un pour reprendre {club} dès cette semaine. {championnat} : on est {classement}, avec encore {matchs} pour sauver la saison.\n\nPas les plus gros moyens du championnat, mais un groupe qui ne demande qu’à travailler. Tu viens ?"},
+        {"sujet":"{club} : on t’attend","corps":"Coach, je vais droit au but. {club} n’a plus d’entraîneur, on est {classement} ({championnat}) et la prochaine journée arrive vite.\n\nJ’ai suivi ton travail. Il reste {matchs} de championnat : ils sont pour toi si tu le veux."}
+      ],
+      "reponses": [
+        {"id":"prendre_poste","libelle":"Prendre le poste","effets":{},"renvoi":"poste","resultat":"Le poste est à toi. Le groupe t’attend lundi."},
+        {"id":"decliner","libelle":"Décliner","effets":{},"renvoi":"decline","resultat":"Tu restes libre."}
+      ]
+    },
     "affaire_signature_libre": {
       "categorie": "transferts", "declencheur": "affaire_signature_libre", "priorite": 18, "nature": "info", "ecran": "affaire",
       "expediteur": "Le directeur sportif",

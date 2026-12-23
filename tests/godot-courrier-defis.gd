@@ -82,9 +82,18 @@ func run() -> void:
 		"mail-998": lettre("mail-998", "Cap manqué : 2 victoires sur les 4 prochains matchs", "Coach, 1 victoire pour 2 attendues sur les 4 matchs du cap. Le conseil en prend note. On repart."),
 		"mail-997": lettre("mail-997", "Un cap pour les semaines à venir", "Coach, pour les 6 semaines à venir, le conseil fixe un cap : battre Perpignan dans le derby, et finir la période sans perdre de place au classement général."),
 	}
+	# Lettres du conseil au manager (renvoi-manager.cjs) : avertissement, ultimatum, renvoi, poste d'un autre club.
+	var conseil: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/club-mail.json"))).types
+	var valeurs := {"club":"Valence Romans Drôme XV", "ancien":"Clermont-Ferrand Volcans XV", "president":"Antonin Girard", "classement":"13e sur 16", "objectif":"la 12e place", "constat":"On est 13e sur 16, et on attendait la 12e place.", "echeance":"11 janvier", "semaines":"6 semaines", "duree":"24 semaines", "championnat":"Division fédérale française", "matchs":"14 matchs", "saisons":"3 saisons", "clubs":"3 clubs", "titres":"aucun titre"}
+	for type: String in ["renvoi_avertissement", "renvoi_ultimatum", "renvoi_conseil", "renvoi_poste"]:
+		var longue: Dictionary = conseil[type].formulations.reduce(func(a, b): return b if a == null or str(b.corps).length() > str(a.corps).length() else a, null)
+		var l := lettre("mail-99" + str(lettres.size()), str(longue.sujet).format(valeurs), str(longue.corps).format(valeurs))
+		l.merge({"type": type, "expediteur": str(conseil[type].expediteur).format(valeurs), "ecran": conseil[type].ecran, "club": 88 if type == "renvoi_poste" else null, "reponses": conseil[type].reponses.map(func(r: Dictionary): return {"id": r.id, "libelle": r.libelle, "effets": "Confiance de la direction +3", "disponible": true, "raison": "", "ouvrir": false, "genre": "direction"}), "adjoint": null}, true)
+		if not l.reponses.is_empty(): l.merge({"status": "nouveau", "nature": "action", "arret": true}, true)
+		lettres[l.id] = l
 	for v: Vector2i in TAILLES:
 		await taille(v)
-		for cible: String in ["mail-997", "mail-998"]:
+		for cible: String in lettres:
 			mails.assign(mails.filter(func(m: Dictionary): return not lettres.has(str(m.get("id", "")))))
 			mails.push_front(lettres[cible])
 			await ouvrir(cible)
@@ -95,12 +104,15 @@ func run() -> void:
 			var textes: Array = corps_noeuds.map(func(n: Node): return (n as RichTextLabel).get_parsed_text())
 			for n: RichTextLabel in corps_noeuds:
 				check(n.get_content_height() <= n.size.y + 2.0, "%d %s : corps non tronqué (%d > %d)" % [v.x, cible, n.get_content_height(), n.size.y])
-			var attendu: String = "Coach, 1 victoire pour 2" if cible == "mail-998" else "Coach, pour les 6 semaines"
+			var attendu: String = {"mail-998":"Coach, 1 victoire pour 2", "mail-997":"Coach, pour les 6 semaines"}.get(cible, str(lettres[cible].corps).left(24))
 			check(textes.any(func(t: String): return t.begins_with(attendu)), "%d %s : la bonne lettre est ouverte (%s)" % [v.x, cible, textes])
 			check(is_equal_approx(root.size.x, v.x), "%d : taille réellement appliquée (%d)" % [v.x, root.size.x])
 			var defile := found("InboxReadingScroll") as ScrollContainer
 			check(lettre_noeud.size.x <= defile.size.x + 1.5, "%d %s : lettre dans la largeur" % [v.x, cible])
 			check(coupes(lettre_noeud).is_empty(), "%d %s : aucun texte coupé %s" % [v.x, cible, coupes(lettre_noeud)])
+			for r: Dictionary in lettres[cible].reponses:
+				var tuile := found("InboxClubMailReply_" + str(r.id)) as Button
+				check(tuile != null and tuile.is_visible_in_tree() and not tuile.disabled, "%d %s : réponse « %s » au clic" % [v.x, cible, r.libelle])
 			if not captures.is_empty():
 				await settle(20)
 				await create_timer(1.0).timeout

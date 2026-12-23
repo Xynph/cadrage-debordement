@@ -73,7 +73,10 @@ static func _saison_pastille(saison: Variant) -> Control:
 ## `refuser` (Carrière › Mobilité) : ajoute « Refuser l'offre », bouton rouge à part entre les deux autres.
 static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refuser: Callable = Callable()) -> void:
 	var page := app.find_child("ImmersiveManagerCareer", true, false) as Control
-	var saison := G.season_label(int(context.season) + 1)
+	# Sans club en cours de saison (renvoi-manager.cjs) : le poste se prend le lundi qui suit, pas à la saison suivante.
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager")
+	var lundi: bool = renvoi is Dictionary and str(renvoi.get("etape", "")) == "sans_club" and app.model.meta.get("phase", "") == "league"
+	var saison := "Lundi" if lundi else G.season_label(int(context.season) + 1)
 	var accepter := func(): app._command("manager_career_accept", {"context":context,"offerId":offer.id,"confirmed":true})
 	if page == null:
 		accepter.call()
@@ -95,13 +98,13 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 			var ecusson := G.crest(club, C.px(150))
 			fond.add_child(ecusson)
 			D.place(ecusson, Rect2(x + 25, 96, 150, 160))
-		var texte_nom: String = str(nation.get("name", "Sélection")) if i == 0 and seul else (G.club_name(club) if not club.is_empty() else _club(app, offer.clubId))
+		var texte_nom: String = Selections.nom_poste(app.model) if i == 0 and seul else (G.club_name(club) if not club.is_empty() else _club(app, offer.clubId))
 		var nom := D.text(fond, x + 100, 296, texte_nom, 28, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "CareerOfferClub" + str(i)
 	var fleche := C.icon("arrow", 44, Charte.IVOIRE_2)
 	fond.add_child(fleche)
 	D.place(fleche, Rect2(478, 150, 44, 44))
-	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
+	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "prise de poste" if lundi else "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
 	var x := 28.0
 	# Sélectionneur seul : ni effectif ni dossiers de recrutement à mentionner (aucun club quitté).
 	for pastille: Array in ([] if seul else [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]):
@@ -127,7 +130,7 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 			r.add_theme_stylebox_override(etat, st)
 		for couleur: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			r.add_theme_color_override(couleur, rouge)
-	D.button(fond, Rect2(672.0 if trois else 522.0, 430, lb, 62), "Confirmer la saison suivante" if not trois else "Confirmer", func():
+	D.button(fond, Rect2(672.0 if trois else 522.0, 430, lb, 62), "Confirmer" if trois or lundi else "Confirmer la saison suivante", func():
 		Fenetre.fermer(page, FENETRE_OFFRE)
 		accepter.call(), false, "arrow", false, Color("176e49"), "CareerOfferConfirmer")
 
