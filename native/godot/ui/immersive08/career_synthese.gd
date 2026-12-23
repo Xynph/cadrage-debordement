@@ -502,13 +502,17 @@ static func _candidatures(app: Control, parent: Control, data: Dictionary, zone:
 	if pending is Dictionary: etat = ["Prochaine saison", Charte.GAIN, "flag"]
 	elif data.get("window", false) and active: etat = ["Ouvertes", Charte.GAIN, "check"]
 	elif active: etat = ["En fin de saison", SEMAINES, "calendar"]
+	# Renvoyé par le conseil : plus de candidature à déposer, un poste proposé à prendre ou une carrière finie.
+	var renvoi := str(data.get("renvoi", ""))
+	if renvoi == "renvoye": etat = ["Poste à choisir", Charte.INTENSIF, "mail"]
+	elif renvoi == "fin": etat = ["Carrière terminée", Charte.IVOIRE_2, "flag"]
 	var p := R.pastille(ligne, 12, 80, str(etat[0]), etat[1], str(etat[2]), "CareerCandidaturesEtat")
-	Pieces.info(ligne, 24 + p.size.x / C.density, 58, "La prise de poste est effective au passage à la saison suivante.", "Mandat")
+	if renvoi.is_empty(): Pieces.info(ligne, 24 + p.size.x / C.density, 58, "La prise de poste est effective au passage à la saison suivante.", "Mandat")
 	if pending is Dictionary:
 		var club := _texte(ligne, 12, 122, Manager._club(app, pending.toClub), 28, Charte.IVOIRE, zone.size.x - 24, 700, false)
 		club.name = "CareerProchainClub"
 		D.fit_title(club, zone.size.x - 24, 36, 1, 19)
-	if not active:
+	if not active and renvoi.is_empty():
 		var l := R.largeur("Activer", 22, 700) + 56.0
 		var bouton := D.button(ligne, C.reach_rect(Rect2(zone.size.x - l - 8, 52, l, 48)), "Activer", func(): app._command("manager_career_activate", {"context": data.get("context", {})}), false, "", true, U.GREEN, "ManagerCareerActivate")
 		C.style_bouton_contour(bouton, 22)

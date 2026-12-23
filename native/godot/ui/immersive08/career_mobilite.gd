@@ -653,7 +653,7 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 	var bascule := D.rect(p, Rect2(20, cy - 17, 62, 34), Charte.GAIN if actif else Charte.PANNEAU_3, Charte.RAYON_PILULE, Color.TRANSPARENT if actif else Charte.FILET)
 	bascule.name = "MobiliteBascule"
 	D.rect(bascule, Rect2(34 if actif else 4, 4, 26, 26), Charte.NOIR_PANNEAU if actif else Charte.IVOIRE_2, Charte.RAYON_PILULE)
-	if not actif:
+	if not actif and not data.has("renvoi"):
 		var b := R.cliquable(bascule, func(): app._command("manager_career_activate", {"context": context}), "ManagerCareerActivate", "Activer les candidatures")
 		b.disabled = not data.get("available", false)
 		b.custom_minimum_size = Vector2(C.px(C.reach(34)), C.px(C.reach(34)))

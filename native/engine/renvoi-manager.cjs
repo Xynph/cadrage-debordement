@@ -188,8 +188,12 @@ function factory(){
   return '';
  }
  // Effet annoncé sous une réponse.
+ // Le prix du sursis est en euros : la Réception n'écrit sous une réponse que ses montants.
  function annonce(quoi){
-  if(quoi==='temps')return pluriel(R().delais.sursis,'semaine')+' de plus · Budget de transferts −'+Math.round(100*(1-R().enveloppeSursis))+' %';
+  if(quoi==='temps'){
+   const e=typeof budgetTransfertsEtat==='function'?budgetTransfertsEtat(false):null,semaines='+'+pluriel(R().delais.sursis,'semaine');
+   return e?semaines+', budget de transferts −'+(e.enveloppe-Math.round(e.enveloppe*R().enveloppeSursis)).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g,' ')+' €':semaines;
+  }
   return quoi==='poste'?'Prise de poste immédiate':'';
  }
  function repondre(s,m,quoi){

@@ -218,6 +218,24 @@ test('conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine san
  reunion(c,Q.renvoi-1);assert.equal(etat().depart?.motif,'confiance');
 });
 
+test('conseil : le prix du sursis est écrit en euros, la page Carrière ne montre que les postes proposés',{timeout:900000},()=>{
+ const c=saison(),carriere=()=>c.command('snapshot').clubLife.managerCareer;
+ assert.equal(carriere().renvoi,undefined,'en poste : page inchangée');
+ assert.ok(carriere().outlook.clubs.length>3);
+ reunion(c,29);reunion(c,29);
+ const lettre=c.command('snapshot').clubLife.clubMail.mails.find(m=>m.type==='renvoi_ultimatum'),avant=c.run('budgetTransfertsEtat(false).enveloppe');
+ assert.ok(avant>0,'une enveloppe à réduire');
+ const effets=lettre.reponses.find(r=>r.id==='temps').effets,prix=Number(effets.match(/−([\d\s]+)€/)[1].replace(/\s/g,''));
+ assert.match(effets,/^\+3 semaines, budget de transferts −/);
+ c.command('club_mail_reply',{id:lettre.id,choice:'temps'});
+ assert.equal(avant-c.run('budgetTransfertsEtat(false).enveloppe'),prix,'le prix annoncé est le prix payé');
+ c.restore(base14);reunion(c,29);reunion(c,29);reunion(c,5);
+ const p=carriere();
+ assert.deepEqual([p.renvoi,p.available],['renvoye',false]);
+ assert.deepEqual(p.outlook.clubs.map(x=>x.clubId).sort(),lire(c,'S.renvoi.depart.postes').sort());
+ assert.ok(p.outlook.clubs.every(x=>x.reason==='offer'));
+});
+
 test('conseil : plus aucun club, la carrière s’arrête mais se lit et se sauvegarde',{timeout:900000},()=>{
  const c=saison();
  c.run(`S.renvoi.renvois=Array.from({length:${REGLES.postes.dernierRenvoi-1}},(_,i)=>({saison:1,semaine:1,club:40+i,vers:50+i,motif:'confiance'}))`);
@@ -225,7 +243,10 @@ test('conseil : plus aucun club, la carrière s’arrête mais se lit et se sauv
  assert.deepEqual(lire(c,'({depart:S.renvoi.depart,fin:!!S.renvoi.fin})'),{depart:null,fin:true});
  assert.equal(lettres(c).at(-1).type,'renvoi_fin');
  assert.throws(()=>c.command('advance_day',{fromDate:c.run('CDWorldCareer.calendarToday(S)')}),/carrière de manager est terminée/);
- assert.equal(c.command('snapshot').clubLife.renvoiManager.etape,'fin');
+ const vue=c.command('snapshot').clubLife;
+ assert.equal(vue.renvoiManager.etape,'fin');
+ // La page Carrière dit la même chose que la lettre : aucun club à l’écoute, rien à activer.
+ assert.deepEqual([vue.managerCareer.renvoi,vue.managerCareer.available,vue.managerCareer.outlook.clubs],['fin',false,[]],'page Carrière');
  assert.doesNotThrow(()=>c.command('save'));
 });
 

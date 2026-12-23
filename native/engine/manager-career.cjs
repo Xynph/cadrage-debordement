@@ -17,7 +17,14 @@ function factory(){
   for(const a of m.archives)check(shape(a,'clubId season ledger boardHistory academyInvestment'),'champs des archives inconnus');
   return true;
  }
+ // Renvoyé par le conseil (renvoi-manager.cjs) : à l'écoute, les seuls clubs qui proposent leur poste ; aucun quand la carrière est finie.
  function project(){
+  const vue=projeter(),r=S?.renvoi;
+  if(!r?.depart&&!r?.fin)return vue;
+  const postes=r.fin?[]:r.depart.postes;
+  return {...vue,renvoi:r.fin?'fin':'renvoye',available:false,outlook:vue.outlook&&{...vue.outlook,clubs:vue.outlook.clubs.filter(c=>postes.includes(c.clubId)).map(c=>({...c,reason:'offer',accepted:true}))}};
+ }
+ function projeter(){
   if(!S)return {active:false,available:false,opportunities:[],applications:[],history:[],archives:[],plan:[],recruitment:[]};
   const active=managerMobilityActive(),m=active?S.managerMobility:null,window=managerMobilityWindow(),weeks=world(S)?CDWorldCareer.sizing(S).maxRound:S.franceMode?34:29,own=S.clubs[S.club];
   // Coverage comes from the existing pure succession engine. Cash is deliberately
