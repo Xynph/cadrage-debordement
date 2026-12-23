@@ -42,7 +42,7 @@ class Anneau extends Control:
 		draw_arc(centre, d * .5 - e * .5, 0.0, TAU, 48, Charte.PANNEAU_3, e, true)
 		draw_arc(centre, d * .5 - e * .5, -PI * .5, -PI * .5 + TAU * clampf(valeur / 100.0, 0.0, 1.0), 48, couleur, e, true)
 		var corps := maxi(14, C.px(40))
-		var petit := maxi(12, C.px(17))
+		var petit := maxi(C.plancher, C.px(17))
 		var x := d + float(C.px(12))
 		draw_string(C.EXTRA_BOLD, Vector2(x, d * .55), str(roundi(valeur)), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, couleur)
 		draw_string(C.BOLD, Vector2(x, d * .55 + petit + 1.0), mot.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, petit, Charte.IVOIRE_2)
@@ -88,7 +88,7 @@ static func _panneau(parent: Control, zone: Rect2, id: String) -> Panel:
 	return p
 
 static func _police(taille: int) -> int:
-	return maxi(12, C.px(taille))
+	return maxi(C.plancher, C.px(taille))
 
 static func _large(texte: String, taille: int, police: Font = C.DISPLAY) -> float:
 	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, _police(taille)).x / C.density

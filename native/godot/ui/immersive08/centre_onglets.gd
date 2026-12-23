@@ -13,6 +13,7 @@ const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
 const Passerelle = preload("res://ui/immersive08/centre_passerelle.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const Choix = preload("res://ui/immersive08/centre_vrais_choix.gd")
 
 const GAUCHE := V.COLONNE
 const X_LISTE := V.COLONNE + 24.0
@@ -281,7 +282,6 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 	var data: Dictionary = ctx.data
 	var tous: Array = data.get("players", [])
 	var etape := str(ctx.state.get("etape", ""))
-	var filtre := str(ctx.state.get("filtre_traj", ""))
 	var etapes: Array = []
 	for e: Array in V.ETAPES:
 		var liste: Array = tous.filter(func(p: Dictionary): return V.etape(p) == str(e[0]))
@@ -289,7 +289,7 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 		etapes.append([e[0], e[1], e[2], liste.size(), liste])
 	_chemin(ctx, zone, etapes, etape, "etape", "CentreChemin", "Le chemin", ["Équipe 1re", G.n(data.get("places", 0)), V.REPUTATION, "%s promus" % G.n(data.get("promotions", []).size()), func(): ctx.app._navigate("Effectif")])
 	var lz := Rect2(X_LISTE, zone.position.y, L_LISTE, zone.size.y)
-	var joueurs: Array = tous.filter(func(p: Dictionary): return (etape.is_empty() or V.etape(p) == etape) and (filtre.is_empty() or str(p.path) == filtre))
+	var joueurs: Array = tous.filter(func(p: Dictionary): return etape.is_empty() or V.etape(p) == etape)
 	var colonnes := [
 		{"k": "nom", "t": "JOUEUR", "x": 16.0, "w": 340.0, "tri": true, "desc": false},
 		# « Demi d'ouverture » entier (coupé à 190) : la colonne Joueur, large, cède 40.
@@ -297,8 +297,7 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 		{"k": "age", "t": "ÂGE", "x": 610.0, "w": 60.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "niv", "t": "NIV.", "x": 690.0, "w": 70.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "pot", "t": "POT.", "x": 780.0, "w": 100.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "traj", "t": "TRAJECTOIRE", "x": 920.0, "w": 200.0, "tri": true, "desc": false},
-		{"k": "min", "t": "MINUTES", "x": 1140.0, "w": 330.0, "tri": true},
+		{"k": "min", "t": "MINUTES", "x": 930.0, "w": 520.0, "tri": true},
 		{"k": "spe", "t": "SPÉCIALITÉ", "x": 1500.0, "w": 130.0, "tri": true, "desc": false},
 		{"k": "cond", "t": "COND.", "x": 1630.0, "w": 80.0, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 	]
@@ -307,7 +306,13 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 		var w: float = col.w
 		var a: HorizontalAlignment = col.get("a", HORIZONTAL_ALIGNMENT_LEFT)
 		match str(col.k):
-			"nom": V.cellule_joueur(ctx, ligne, x, h, base, p, w)
+			"nom":
+				# Vrais choix : œil = convoité (peut partir en fin de saison), cadenas = suivi mais protégé.
+				var signe := Choix.signe(data, str(p.id), C.px(maxf(22.0, ceilf(16.0 / C.density))))
+				V.cellule_joueur(ctx, ligne, x, h, base, p, w - (44.0 if signe != null else 0.0))
+				if signe != null:
+					ligne.add_child(signe)
+					signe.position = Vector2(C.px(x + w - 40.0), (C.px(h) - signe.size.y) / 2.0)
 			"poste": V.texte(ligne, x, base, str(p.pos), 19, Charte.IVOIRE, w, a, 500)
 			"age": V.texte(ligne, x, base, G.n(p.age), 19, Charte.IVOIRE_2, w, a, 500)
 			"niv":
@@ -315,13 +320,9 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 				var fl_niv: Dictionary = Fleches.donnees(ctx.app, p).get("niveau", {})
 				if not fl_niv.is_empty(): Fleches.marquer(ctx.app, niv_l, int(fl_niv.cran), fl_niv.serie, "Niveau", "Niveau_" + str(p.id).replace(":", "_"))
 			"pot": V.texte(ligne, x, base, V.potentiel_txt(p), 21, V.couleur_champ(p, "potential"), w, a, 700, false)
-			"traj":
-				var t := V.trajectoire(str(p.path))
-				R.pastille(ligne, x, base, str(t[1]), t[3], str(t[2]), "", 18)
 			"min":
-				var cible := float(p.get("target", 0))
 				var m := float(p.get("minutes", 0))
-				V.barre(ligne, Rect2(x, 0, w, h), m / (cible if cible > 0 else 480.0), V.MINUTES, ("%s / %s" % [V.mille(m), V.mille(cible)]) if cible > 0 else V.mille(m))
+				V.barre(ligne, Rect2(x, 0, w, h), m / 1440.0, V.MINUTES, V.mille(m))
 			"spe": V.texte(ligne, x, base, str(p.get("program", "")).capitalize() if p.get("program") != null else "—", 19, V.REPUTATION if p.get("program") != null else Charte.IVOIRE_3, w, a, 600)
 			"cond":
 				var cd := float(p.get("condition", 0))
@@ -333,7 +334,6 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 			"age": return int(p.age)
 			"niv": return V.valeur(p, "rating")
 			"pot": return V.valeur(p, "potential")
-			"traj": return str(V.trajectoire(str(p.path))[1])
 			"min": return float(p.get("minutes", 0))
 			"spe": return str(p.get("program", "")) if p.get("program") != null else "~"
 			"cond": return float(p.get("condition", 0))
@@ -343,14 +343,7 @@ static func _parcours(ctx: Dictionary, zone: Rect2) -> void:
 		for e: Array in V.ETAPES:
 			var eid := str(e[0])
 			groupes.append([str(e[1]), e[2], func(p: Dictionary): return V.etape(p) == eid])
-	var table := V.liste(ctx, lz, 62, colonnes, joueurs, cellule, cle, func(p: Dictionary, _l: Control): V.fenetre_parcours(ctx, str(p.id)), func(_p: Dictionary, rang: int): return "CentreVisuelJoueur%d" % rang, "CentreParcoursListe", groupes, ["pot", true])
-	var defs: Array = [["", "Tous", Charte.IVOIRE, G.n(tous.filter(func(p: Dictionary): return etape.is_empty() or V.etape(p) == etape).size())]]
-	for t: Array in V.TRAJECTOIRES:
-		var tid := str(t[0])
-		defs.append([tid, t[1], t[3], G.n(tous.filter(func(p: Dictionary): return str(p.path) == tid and (etape.is_empty() or V.etape(p) == etape)).size())])
-	V.pilules(table, 16, 12, defs, filtre, func(v: Variant):
-		ctx.state.filtre_traj = str(v)
-		(ctx.reconstruire as Callable).call(), "CentreFiltreTrajectoire")
+	V.liste(ctx, lz, 0, colonnes, joueurs, cellule, cle, func(p: Dictionary, _l: Control): V.fenetre_parcours(ctx, str(p.id)), func(_p: Dictionary, rang: int): return "CentreVisuelJoueur%d" % rang, "CentreParcoursListe", groupes, ["pot", true])
 
 # --- Centres : centre_centres.gd (carte du monde en points et registre par pays, choix 47 du 07/12/2026) ---------
 

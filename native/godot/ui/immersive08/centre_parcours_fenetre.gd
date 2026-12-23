@@ -1,6 +1,6 @@
 extends RefCounted
 ## Fenêtre d'un Espoir ouverte depuis Centre de formation › Parcours (choix de Léo n° 53, maquette B « Trois blocs ») :
-## en-tête (visage, niveau, potentiel, condition), puis « Son plan » (trajectoire, minutes à crans, objectif, charge),
+## en-tête (visage, niveau, potentiel, condition), puis « Son plan » (minutes jouées, objectif, charge),
 ## « Son travail » (spécialisation, accompagnement, mentor), « Son avenir » (contrats posés sur trois saisons, stage
 ## U20, fidélisation) et « Lui parler » (entretien, ambition). Chaque clic passe par les commandes déjà enregistrées.
 ## Posée sur toute la coque (menu compris), en pixels de fenêtre : `g` est l'échelle de la maquette (1 à 1920 × 1080),
@@ -14,11 +14,14 @@ const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const Ferme = preload("res://ui/ferme.gd")
+const Choix = preload("res://ui/immersive08/centre_vrais_choix.gd")
 
 const NOM := "CentreVisuelParcours"
 const LARGEUR := 1420.0
 const HAUTEUR := 710.0
 const BLOC := 448.0
+## Carrière à vrais choix : hauteur ajoutée pour les qualités visées, le coût du stage et le signe « convoité ».
+const PLUS := 112.0
 
 const PLAN := Charte.MORAL
 const TRAVAIL := Charte.CONDITION
@@ -40,6 +43,8 @@ const PICTOS := {
 	"avion": '<path d="M3 14l18-7-4 13-4-5-5 3 1-5z"/>',
 	"croix": '<path d="M6 6l12 12M18 6L6 18"/>',
 	"cadenas": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+	"oeil": '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+	"fatigue": '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6 11v3"/>',
 	"bulle": '<path d="M4 5h16v11H9l-5 4z"/>',
 	"fiche": '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
 }
@@ -97,16 +102,18 @@ static func ouvrir(ctx: Dictionary, id: String) -> void:
 	calque.add_child(voile)
 	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var ecran := hote.size if hote.size.x > 100 else Vector2(app.get_window().size)
+	var choix := Choix.donnees(data)
+	var plus := 0.0 if choix.is_empty() else PLUS
 	var g := minf(ecran.x / 1920.0, ecran.y / 1080.0)
-	if g < .87: g = minf(.87, minf((ecran.x - 24.0) / LARGEUR, (ecran.y - 20.0) / HAUTEUR))
-	var f := {"ctx": ctx, "p": p, "id": id, "g": g, "actif": not bool(data.get("locked", false))}
+	if g < .87: g = minf(.87, minf((ecran.x - 24.0) / LARGEUR, (ecran.y - 20.0) / (HAUTEUR + plus)))
+	var f := {"ctx": ctx, "p": p, "id": id, "g": g, "actif": not bool(data.get("locked", false)), "choix": choix, "plus": plus}
 	var fond := _surface(calque, Rect2(), Charte.NOIR_PANNEAU, Color(Charte.CREME, .12), 22.0 * g)
 	fond.name = NOM + "Panneau"
 	fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := fond.get_theme_stylebox("panel") as StyleBoxFlat
 	style.shadow_color = Color(0, 0, 0, .65)
 	style.shadow_size = int(30 * g)
-	fond.size = (Vector2(LARGEUR, HAUTEUR) * g).round()
+	fond.size = (Vector2(LARGEUR, HAUTEUR + plus) * g).round()
 	fond.position = ((ecran - fond.size) / 2.0).round()
 	var croix := _entete(f, fond, refermer)
 	_plan(f, _bloc(f, fond, 22.0, PLAN, "chemin", "Son plan"))
@@ -159,7 +166,7 @@ static func _raison(parent: Control, droite: float, y: float, h: float, cle: Str
 
 static func _bloc(f: Dictionary, fond: Control, x: float, teinte: Color, picto: String, titre: String) -> Panel:
 	var g: float = f.g
-	var bloc := _surface(fond, _r(f, x, 137, BLOC, 477), Charte.NOIR_PANNEAU.lerp(teinte, .06), Color(teinte, .3), 18 * g)
+	var bloc := _surface(fond, _r(f, x, 137, BLOC, 477 + float(f.plus)), Charte.NOIR_PANNEAU.lerp(teinte, .06), Color(teinte, .3), 18 * g)
 	bloc.name = NOM + "Bloc_" + titre.validate_node_name()
 	_picto(bloc, _r(f, 16, 16, 24, 24), picto, teinte)
 	_texte(f, bloc, _r(f, 50, 14, 380, 28), titre.to_upper(), Charte.TITRE_EXTRA, 24, teinte)
@@ -175,41 +182,30 @@ static func _plan(f: Dictionary, bloc: Control) -> void:
 	var p: Dictionary = f.p
 	var data: Dictionary = f.ctx.data
 	var a: bool = f.actif
-	_legende(f, bloc, 54, "TRAJECTOIRE")
-	_segments(f, bloc, 76, 58, "CVTrajectoire", PLAN, [["equilibre", "Équilibre", "chemin"], ["minutes", "Minutes", "chrono"], ["progression", "Potentiel", "etoile"], ["professionnel", "Passage pro", "contrat"]], str(p.path), a, _envoi(f, "academy_path", "strategy"))
-	_legende(f, bloc, 148, "MINUTES VISÉES")
+	_legende(f, bloc, 54, "MINUTES JOUÉES")
 	var minutes := float(p.get("minutes", 0))
 	var joues := V.mille(minutes)
 	var l_joues := _mesure(joues, Charte.TITRE_EXTRA, _corps(f, 16))
-	var compteur := _texte(f, bloc, Rect2(432 * g - l_joues, 147 * g, l_joues + 1, 20 * g), joues, Charte.TITRE_EXTRA, 16, Charte.CONDITION)
+	var compteur := _texte(f, bloc, Rect2(432 * g - l_joues, 53 * g, l_joues + 1, 20 * g), joues, Charte.TITRE_EXTRA, 16, Charte.CONDITION)
 	compteur.name = NOM + "Minutes"
-	_picto(bloc, Rect2(432 * g - l_joues - 22 * g, 148 * g, 17 * g, 17 * g), "ballon", Charte.CONDITION)
-	_surface(bloc, _r(f, 16, 182, 416, 10), Color(Charte.CREME, .1), Color.TRANSPARENT, 5 * g)
-	if minutes > 0: _surface(bloc, _r(f, 16, 182, maxf(10.0, 416.0 * clampf(minutes / 1440.0, 0, 1)), 10), TRAVAIL, Color.TRANSPARENT, 5 * g)
-	var cible := int(p.get("target", 0))
-	var envoi := _envoi(f, "academy_target", "minutes")
-	for cran: Array in [[480, "480", 154.7], [960, "960", 293.3], [1440, "1 440", 419.0]]:
-		var choisi := cible == int(cran[0])
-		var cx: float = cran[2]
-		var valeur: int = cran[0]
-		var b := _bouton(f, bloc, _r(f, cx - 36, 172, 72, 50), "CVMinutes_%d" % valeur, "%s minutes" % cran[1], choisi, a, func(): envoi.call(valeur), Color.TRANSPARENT, Color.TRANSPARENT, 10 * g, true)
-		if choisi: _surface(b, Rect2(b.size.x / 2.0 - 18 * g, -3 * g, 36 * g, 36 * g), Color(PLAN, .25), Color.TRANSPARENT, 18 * g)
-		_surface(b, Rect2(b.size.x / 2.0 - 13 * g, 2 * g, 26 * g, 26 * g), PLAN if choisi else Charte.NOIR_PANNEAU, PLAN if a else Color(PLAN, .4), 13 * g, 2)
-		_texte(f, b, Rect2(0, 31 * g, b.size.x, 18 * g), str(cran[1]), Charte.TITRE_EXTRA, 15, PLAN if choisi else Charte.GRIS_VERT, 1)
-	_legende(f, bloc, 238, "OBJECTIF")
-	_segments(f, bloc, 260, 40, "CVObjectif", PLAN, [["minutes", "Temps de jeu", ""], ["progression", "Progression", ""], ["regularite", "Régularité", ""]], V._entree(data.get("plans", []), f.id, "target"), a, _envoi(f, "academy_plan", "target"))
-	_legende(f, bloc, 320, "CHARGE")
+	_picto(bloc, Rect2(432 * g - l_joues - 22 * g, 54 * g, 17 * g, 17 * g), "ballon", Charte.CONDITION)
+	_surface(bloc, _r(f, 16, 88, 416, 10), Color(Charte.CREME, .1), Color.TRANSPARENT, 5 * g)
+	if minutes > 0: _surface(bloc, _r(f, 16, 88, maxf(10.0, 416.0 * clampf(minutes / 1440.0, 0, 1)), 10), TRAVAIL, Color.TRANSPARENT, 5 * g)
+	_legende(f, bloc, 130, "OBJECTIF")
+	_segments(f, bloc, 154, 48, "CVObjectif", PLAN, [["minutes", "Temps de jeu", ""], ["progression", "Progression", ""], ["regularite", "Régularité", ""]], V._entree(data.get("plans", []), f.id, "target"), a, _envoi(f, "academy_plan", "target"))
+	_legende(f, bloc, 236, "CHARGE")
 	var charge := _envoi(f, "academy_load", "load")
 	var crans := [["allegee", "Allégée"], ["equilibree", "Équilibrée"], ["intensive", "Intensive"]]
+	var plus: float = f.plus
 	for i in 3:
 		var valeur: String = crans[i][0]
 		var choisi := str(p.get("load", "")) == valeur
-		var b := _bouton(f, bloc, _r(f, 16 + i * 140.7, 342, 134.6, 70), "CVCharge_" + valeur, str(crans[i][1]), choisi, a, func(): charge.call(valeur), Color(PLAN, .14) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 12 * g, true)
-		var hauteurs := [14.0, 24.0, 34.0]
+		var b := _bouton(f, bloc, _r(f, 16 + i * 140.7, 260, 134.6, 172 + plus), "CVCharge_" + valeur, str(crans[i][1]), choisi, a, func(): charge.call(valeur), Color(PLAN, .14) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 12 * g, true)
+		var hauteurs := [40.0, 70.0, 100.0]
 		for j in 3:
 			var h: float = hauteurs[j]
-			_surface(b, Rect2(b.size.x / 2.0 + (j * 15 - 21) * g, (42 - h) * g, 12 * g, h * g), PLAN if choisi and j <= i else Color(Charte.CREME, .26 if j <= i else .1), Color.TRANSPARENT, 3 * g)
-		_texte(f, b, Rect2(0, 47 * g, b.size.x, 18 * g), str(crans[i][1]).to_upper(), Charte.TITRE_GRAS, 14, PLAN if choisi else Charte.GRIS_VERT, 1)
+			_surface(b, Rect2(b.size.x / 2.0 + (j * 22 - 31) * g, (124 + plus - h) * g, 18 * g, h * g), PLAN if choisi and j <= i else Color(Charte.CREME, .26 if j <= i else .1), Color.TRANSPARENT, 3 * g)
+		_texte(f, b, Rect2(0, (140 + plus) * g, b.size.x, 18 * g), str(crans[i][1]).to_upper(), Charte.TITRE_GRAS, 14, PLAN if choisi else Charte.GRIS_VERT, 1)
 
 # --- Son travail ----------------------------------------------------------------------------------------------------
 
@@ -221,12 +217,30 @@ static func _travail(f: Dictionary, bloc: Control) -> void:
 	var a: bool = f.actif
 	var id: String = f.id
 	_legende(f, bloc, 54, "SPÉCIALISATION")
-	_segments(f, bloc, 76, 58, "CVSpecialisation", TRAVAIL, [["puissance", "Puissance", "haltere"], ["vitesse", "Vitesse", "eclair"], ["endurance", "Endurance", "coeur"], ["technique", "Technique", "ballon"]], str(p.get("program", "")), a, _envoi(f, "academy_specialize", "kind"))
-	_legende(f, bloc, 148, "ACCOMPAGNEMENT")
+	var specialites := [["puissance", "Puissance", "haltere"], ["vitesse", "Vitesse", "eclair"], ["endurance", "Endurance", "coeur"], ["technique", "Technique", "ballon"]]
 	var prix := V.cout(ctx, "mentor", 8000)
 	var libre: bool = a and not bool(data.get("weekMentored", false))
 	if a and not libre: _raison(bloc, 432 * g, 148 * g, 18 * g, "une_par_semaine", NOM + "AccompagnementFerme")
 	var lignes := [["technique", "Technique", "ballon"], ["mental", "Mental", "cerveau"], ["physique", "Physique", "haltere"]]
+	if not f.choix.is_empty():
+		# Vrais choix : sous chaque choix, les qualités vers lesquelles il pousse la progression (liste du moteur).
+		var visees := {}
+		for d: Array in specialites: visees[d[0]] = Choix.qualites(data, "specialisation", str(d[0]))
+		_segments(f, bloc, 76, 136, "CVSpecialisation", TRAVAIL, specialites, str(p.get("program", "")), a, _envoi(f, "academy_specialize", "kind"), visees)
+		_legende(f, bloc, 226, "ACCOMPAGNEMENT")
+		var large := (416.0 - 12.0) / 3.0
+		for i in 3:
+			var valeur: String = lignes[i][0]
+			var b := _bouton(f, bloc, _r(f, 16 + i * (large + 6.0), 248, large, 170), "CVAccompagnement_" + valeur, "%s %s" % [lignes[i][1], V.euros(prix)], false, libre, func(): V.envoyer(ctx, "academy_mentor", {"playerId": id, "focus": valeur}, prix, "Accompagnement " + valeur), Color.TRANSPARENT, Color(TRAVAIL, .3), 12 * g)
+			_picto(b, Rect2((b.size.x - 20 * g) / 2.0, 9 * g, 20 * g, 20 * g), str(lignes[i][2]), TRAVAIL if libre else Color(TRAVAIL, .4))
+			_texte(f, b, Rect2(0, 31 * g, b.size.x, 18 * g), str(lignes[i][1]).to_upper(), Charte.TITRE_GRAS, 15, Charte.CREME if libre else Charte.IVOIRE_3, 1)
+			_texte(f, b, Rect2(0, 50 * g, b.size.x, 18 * g), V.euros(prix), Charte.TITRE_EXTRA, 15, AVENIR if libre else Color(AVENIR, .45), 1)
+			_qualites(f, b, 76, Choix.qualites(data, "accompagnement", valeur), Charte.IVOIRE_2 if libre else Charte.IVOIRE_3)
+		_legende(f, bloc, 430, "MENTOR")
+		_mentors(f, bloc, 452)
+		return
+	_segments(f, bloc, 76, 58, "CVSpecialisation", TRAVAIL, specialites, str(p.get("program", "")), a, _envoi(f, "academy_specialize", "kind"))
+	_legende(f, bloc, 148, "ACCOMPAGNEMENT")
 	for i in 3:
 		var valeur: String = lignes[i][0]
 		var b := _bouton(f, bloc, _r(f, 16, 170 + i * 50, 416, 44), "CVAccompagnement_" + valeur, "%s %s" % [lignes[i][1], V.euros(prix)], false, libre, func(): V.envoyer(ctx, "academy_mentor", {"playerId": id, "focus": valeur}, prix, "Accompagnement " + valeur), Color.TRANSPARENT, Color(TRAVAIL, .3), 12 * g)
@@ -237,7 +251,7 @@ static func _travail(f: Dictionary, bloc: Control) -> void:
 	_mentors(f, bloc)
 
 ## Mentors possibles : les professionnels du même poste (23 ans et plus), quatre au plus, le choisi en aplat.
-static func _mentors(f: Dictionary, bloc: Control) -> void:
+static func _mentors(f: Dictionary, bloc: Control, haut: float = 348.0) -> void:
 	var g: float = f.g
 	var p: Dictionary = f.p
 	var ctx: Dictionary = f.ctx
@@ -250,7 +264,7 @@ static func _mentors(f: Dictionary, bloc: Control) -> void:
 			break
 	seniors = seniors.slice(0, 4)
 	if seniors.is_empty():
-		var vide := _surface(bloc, _r(f, 16, 348, 416, 56), Color(TRAVAIL, .06), Color.TRANSPARENT, 14 * g)
+		var vide := _surface(bloc, _r(f, 16, haut, 416, 56), Color(TRAVAIL, .06), Color.TRANSPARENT, 14 * g)
 		_texte(f, vide, Rect2(Vector2.ZERO, vide.size), "—", Charte.TITRE_EXTRA, 20, Charte.IVOIRE_3, 1)
 		return
 	var grille := seniors.size() > 2
@@ -258,7 +272,7 @@ static func _mentors(f: Dictionary, bloc: Control) -> void:
 		var s: Dictionary = seniors[i]
 		var sid := str(s.id)
 		var choisi := actuel == sid
-		var zone := Rect2(16 + (i % 2) * 211, 348 + (i / 2) * 62, 205, 56) if grille else Rect2(16, 348 + i * 62, 416, 56)
+		var zone := Rect2(16 + (i % 2) * 211, haut + (i / 2) * 62, 205, 56) if grille else Rect2(16, haut + i * 62, 416, 56)
 		var b := _bouton(f, bloc, _r(f, zone.position.x, zone.position.y, zone.size.x, zone.size.y), "CVMentor_" + sid.validate_node_name(), str(s.name), choisi, f.actif, func(): V.envoyer(ctx, "academy_pair", {"playerId": id, "seniorId": sid}), Color(TRAVAIL, .18 if choisi else .07), TRAVAIL if choisi else Color.TRANSPARENT, 14 * g)
 		var cote := (34.0 if grille else 44.0) * g
 		_visage(b, Rect2(10 * g, (b.size.y - cote) / 2.0, cote, cote), s, TRAVAIL)
@@ -306,7 +320,10 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 		var libre: bool = a and not sans and an > couvert
 		var b := _bouton(f, bloc, zone, "CVEngagement_%d" % an, "Contrat Espoir %d an%s %s" % [an, "s" if an > 1 else "", montant], en_cours, libre, func(): V.envoyer(ctx, "academy_contract", {"playerId": id, "years": an}, frais, "Contrat Espoir"), AVENIR if en_cours else Color.TRANSPARENT, AVENIR if en_cours else Color(AVENIR, .4), 10 * g)
 		var encre := Charte.ENCRE if en_cours else (Charte.CREME if libre else Charte.IVOIRE_3)
-		_contrat(f, b, an, [montant], encre, Charte.ENCRE if en_cours else (AVENIR if libre else Color(AVENIR, .45)))
+		# Jeune suivi par un autre club : cadenas sur les durées qui courent au-delà de la saison (elles le protègent).
+		var protege: bool = an >= 2 and not Choix.etat(data, id).is_empty()
+		if protege: b.set_meta("protege", true)
+		_contrat(f, b, an, [montant], encre, Charte.ENCRE if en_cours else (AVENIR if libre else Color(AVENIR, .45)), protege)
 	_legende(f, bloc, 230, "PREMIER CONTRAT PRO")
 	var pro: bool = a and not sans and bool(data.get("promotionAvailable", false))
 	if a and not pro: _raison(bloc, 432 * g, 230 * g, 18 * g, "trop_jeune" if sans else "complet", NOM + "ProFerme")
@@ -326,11 +343,15 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 	_autres(f, bloc)
 
 ## Durée à gauche, montant à droite ; à l'étroit (barre d'un an) le montant le plus court.
-static func _contrat(f: Dictionary, barre: Button, an: int, montants: Array, encre: Color, teinte: Color) -> void:
+static func _contrat(f: Dictionary, barre: Button, an: int, montants: Array, encre: Color, teinte: Color, cadenas: bool = false) -> void:
 	var g: float = f.g
 	var duree := "%d AN%s" % [an, "S" if an > 1 else ""]
 	var l_duree := _mesure(duree, Charte.TITRE_GRAS, _corps(f, 15))
 	_texte(f, barre, Rect2(10 * g, 0, l_duree + 1, barre.size.y), duree, Charte.TITRE_GRAS, 15, encre)
+	if cadenas:
+		var signe := _picto(barre, Rect2(10 * g + l_duree + 8 * g, (barre.size.y - 16 * g) / 2.0, 16 * g, 16 * g), "cadenas", teinte)
+		signe.name = "Cadenas"
+		l_duree += 24 * g
 	var place := barre.size.x - l_duree - 28 * g
 	var montant: String = montants[0]
 	if _mesure(montant, Charte.TITRE_EXTRA, _corps(f, 15)) > place: montant = montants[montants.size() - 1]
@@ -349,6 +370,9 @@ static func _autres(f: Dictionary, bloc: Control) -> void:
 	var stages: Array = data.get("stagesU20", [])
 	var fait := stages.has(id)
 	var libre: bool = a and not fait and stages.size() < 5 and int(p.age) <= 20 and int(p.get("injury", 0)) <= 0
+	if not f.choix.is_empty():
+		_autres_choix(f, bloc, offre, fait, libre)
+		return
 	var large := 202.0 if not offre.is_empty() else 416.0
 	var u20 := _bouton(f, bloc, _r(f, 16, 392, large, 40), "CVAutres_u20", "Stage U20", fait, libre, func(): V.envoyer(ctx, "academy_u20", {"playerId": id}), Color(AVENIR, .16) if fait else Color.TRANSPARENT, Color(AVENIR, .4), 10 * g)
 	_picto(u20, _r(f, 10, 12, 16, 16), "etoile", AVENIR if libre or fait else Color(AVENIR, .4))
@@ -369,13 +393,100 @@ static func _autres(f: Dictionary, bloc: Control) -> void:
 	_texte(f, b, Rect2(32 * g, 0, 96 * g, b.size.y), "FIDÉLISER", Charte.TITRE_GRAS, 15, encre)
 	_texte(f, b, Rect2(128 * g, 0, b.size.x - 137 * g, b.size.y), V.euros(frais), Charte.TITRE_EXTRA, 15, Charte.ENCRE if garde else AVENIR, 2)
 
+## Vrais choix : le signe « convoité » (œil, club nommé si le courrier l'a annoncé) ou « protégé » (cadenas) à côté
+## de « Fidéliser », puis le stage U20 et, dessous, ce qu'il coûte et rapporte (condition chiffrée, tendances).
+static func _autres_choix(f: Dictionary, bloc: Control, offre: Dictionary, fait: bool, libre: bool) -> void:
+	var g: float = f.g
+	var ctx: Dictionary = f.ctx
+	var data: Dictionary = ctx.data
+	var a: bool = f.actif
+	var id: String = f.id
+	var y := 392.0
+	var etat := Choix.etat(data, id)
+	if not etat.is_empty():
+		var teinte := Choix.teinte(etat)
+		var signe := _surface(bloc, _r(f, 16, y, 206, 40), Color(teinte, .1), Color(teinte, .45), 10 * g)
+		signe.name = NOM + "Convoite"
+		signe.set_meta("etat", etat)
+		_picto(signe, _r(f, 10, 11, 18, 18), "oeil" if etat == "convoite" else "cadenas", teinte)
+		_texte(f, signe, Rect2(36 * g, 0, signe.size.x - 44 * g, signe.size.y), "CONVOITÉ" if etat == "convoite" else "PROTÉGÉ", Charte.TITRE_GRAS, 16, teinte)
+	if not offre.is_empty():
+		var garde := bool(offre.get("retained", false))
+		var frais := int(offre.fee)
+		var club: Variant = offre.clubs[0].clubId
+		var b := _bouton(f, bloc, _r(f, 230, y, 202, 40), "CVAutres_fideliser", "Fidéliser %s" % V.euros(frais), garde, a and not garde, func(): V.envoyer(ctx, "academy_retain", {"playerId": id, "clubId": club}, frais, "Fidéliser"), AVENIR if garde else Color.TRANSPARENT, Color(AVENIR, .4), 10 * g)
+		var encre := Charte.ENCRE if garde else (Charte.CREME if a else Charte.IVOIRE_3)
+		_picto(b, _r(f, 10, 12, 16, 16), "cadenas", Charte.ENCRE if garde else AVENIR)
+		_texte(f, b, Rect2(32 * g, 0, 96 * g, b.size.y), "FIDÉLISER", Charte.TITRE_GRAS, 15, encre)
+		_texte(f, b, Rect2(128 * g, 0, b.size.x - 137 * g, b.size.y), V.euros(frais), Charte.TITRE_EXTRA, 15, Charte.ENCRE if garde else AVENIR, 2)
+	if not etat.is_empty() or not offre.is_empty(): y += 46.0
+	var rival := Choix.club(data, id)
+	if etat == "convoite" and not rival.is_empty():
+		var nom := str(rival.get("clubName", ""))
+		var fiche: Dictionary = {}
+		for liste: Array in [ctx.app.model.get("league", []), ctx.app.model.get("meta", {}).get("catalogue", [])]:
+			for c: Variant in liste:
+				if fiche.is_empty() and c is Dictionary and c.has("id") and int(c.id) == int(rival.clubId): fiche = c
+		var blason: Control = G.crest(fiche if not fiche.is_empty() else {"id": rival.clubId, "name": nom, "abbr": "", "color": "#556070", "color2": "#f2ecdc"}, int(26 * g))
+		blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		blason.tooltip_text = ""
+		bloc.add_child(blason)
+		blason.position = Vector2(24 * g, (y + 1) * g)
+		blason.size = Vector2(26, 26) * g
+		var l := _texte(f, bloc, _r(f, 60, y, 372, 28), nom.to_upper(), Charte.TITRE_GRAS, 16, Choix.CONVOITE)
+		l.name = NOM + "ConvoiteClub"
+		y += 36.0
+	var u20 := _bouton(f, bloc, _r(f, 16, y, 416, 40), "CVAutres_u20", "Stage U20", fait, libre, func(): V.envoyer(ctx, "academy_u20", {"playerId": id}), Color(AVENIR, .16) if fait else Color.TRANSPARENT, Color(AVENIR, .4), 10 * g)
+	_picto(u20, _r(f, 10, 12, 16, 16), "etoile", AVENIR if libre or fait else Color(AVENIR, .4))
+	_texte(f, u20, Rect2(32 * g, 0, u20.size.x - 88 * g, u20.size.y), "STAGE U20", Charte.TITRE_GRAS, 15, Charte.CREME if libre or fait else Charte.IVOIRE_3)
+	var rail := _surface(u20, Rect2(u20.size.x - 52 * g, (u20.size.y - 22 * g) / 2.0, 42 * g, 22 * g), AVENIR if fait else Color(Charte.CREME, .14 if libre else .07), Color.TRANSPARENT, 11 * g)
+	_surface(rail, Rect2((23 if fait else 3) * g, 3 * g, 16 * g, 16 * g), Charte.ENCRE if fait else (Charte.GRIS_VERT if libre else Charte.IVOIRE_3), Color.TRANSPARENT, 8 * g)
+	# Coût et gain du stage, tels que le moteur les applique : condition chiffrée, fatigue et expérience en tendance.
+	var stage: Dictionary = f.choix.get("stage", {})
+	var cout := Control.new()
+	cout.name = NOM + "StageCout"
+	cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cout.set_meta("stage", stage)
+	bloc.add_child(cout)
+	cout.position = Vector2(16, y + 44) * g
+	cout.size = Vector2(416, 26) * g
+	var net := libre or fait
+	var pieces := [["coeur", "CONDITION", "−%d" % int(stage.get("condition", 0)), Choix.COUT], ["fatigue", "FATIGUE", "▲▲", Choix.COUT], ["etoile", "EXPÉRIENCE", "▲", Charte.GAIN]]
+	var corps := _corps(f, 14)
+	var largeurs: Array = []
+	var total := 0.0
+	for piece: Array in pieces:
+		var l := 20 * g + _mesure(str(piece[1]), Charte.TITRE_GRAS, corps) + 6 * g + _mesure(str(piece[2]), Charte.TITRE_EXTRA, corps)
+		largeurs.append(l)
+		total += l
+	var ecart := maxf(8.0 * g, (cout.size.x - total) / 2.0)
+	var x := 0.0
+	for i in 3:
+		var piece: Array = pieces[i]
+		var teinte: Color = piece[3]
+		if not net: teinte.a = .55
+		_picto(cout, Rect2(x, (cout.size.y - 15 * g) / 2.0, 15 * g, 15 * g), str(piece[0]), Charte.GRIS_VERT)
+		var l_mot := _mesure(str(piece[1]), Charte.TITRE_GRAS, corps)
+		_texte(f, cout, Rect2(x + 20 * g, 0, l_mot + 1, cout.size.y), str(piece[1]), Charte.TITRE_GRAS, 14, Charte.GRIS_VERT)
+		var valeur := _texte(f, cout, Rect2(x + 20 * g + l_mot + 6 * g, 0, _mesure(str(piece[2]), Charte.TITRE_EXTRA, corps) + 1, cout.size.y), str(piece[2]), Charte.TITRE_EXTRA, 14, teinte)
+		valeur.name = "Valeur_%s" % str(piece[1]).to_lower()
+		x += float(largeurs[i]) + ecart
+
+## Liste des qualités visées, une par ligne, centrée dans un bouton de choix.
+static func _qualites(f: Dictionary, bouton: Button, haut: float, noms: Array, encre: Color) -> void:
+	var g: float = f.g
+	bouton.set_meta("qualites", noms)
+	for k in noms.size():
+		var l := _texte(f, bouton, Rect2(2, (haut + k * 15.0) * g, bouton.size.x - 4, 15 * g), str(noms[k]), Charte.TITRE, 13.5, encre, 1)
+		l.name = "Qualite_%d" % k
+
 # --- Lui parler -----------------------------------------------------------------------------------------------------
 
 static func _parler(f: Dictionary, fond: Control) -> void:
 	var g: float = f.g
 	var p: Dictionary = f.p
 	var a: bool = f.actif
-	var bande := _surface(fond, _r(f, 22, 628, 1376, 64), Charte.NOIR_PANNEAU.lerp(PARLER, .09), Color(PARLER, .3), 18 * g)
+	var bande := _surface(fond, _r(f, 22, 628 + float(f.plus), 1376, 64), Charte.NOIR_PANNEAU.lerp(PARLER, .09), Color(PARLER, .3), 18 * g)
 	bande.name = NOM + "Parler"
 	_picto(bande, _r(f, 16, 21, 22, 22), "bulle", PARLER)
 	var titre := _mesure("LUI PARLER", Charte.TITRE_EXTRA, _corps(f, 22))
@@ -429,12 +540,14 @@ static func _envoi(f: Dictionary, commande: String, cle: String) -> Callable:
 	return func(v: Variant): V.envoyer(ctx, commande, {"playerId": id, cle: v})
 
 ## Boutons côte à côte (icône au-dessus du mot, ou mot seul) : `defs` = [valeur, libellé, pictogramme].
-static func _segments(f: Dictionary, bloc: Control, y: float, h: float, id: String, teinte: Color, defs: Array, courant: String, actif: bool, envoi: Callable) -> void:
+static func _segments(f: Dictionary, bloc: Control, y: float, h: float, id: String, teinte: Color, defs: Array, courant: String, actif: bool, envoi: Callable, listes: Dictionary = {}) -> void:
 	var g: float = f.g
 	var n := defs.size()
 	var large := (416.0 - 6.0 * (n - 1)) / n
 	# Même taille pour toute la rangée ; si un mot ne tient pas à 12 px, des boutons d'icônes seules.
 	var corps := _corps(f, 13 if h > 50 else 14)
+	# Avec une liste dessous (qualités visées), l'icône et le mot gardent la hauteur d'un bouton simple.
+	var h_tete := b_tete(h, listes) * g
 	var tient := false
 	while true:
 		tient = true
@@ -450,10 +563,14 @@ static func _segments(f: Dictionary, bloc: Control, y: float, h: float, id: Stri
 		var encre := Charte.ENCRE if choisi else (Charte.CREME if actif else Charte.IVOIRE_3)
 		var picto := str(d[2])
 		var mot := tient or picto.is_empty()
-		if not picto.is_empty(): _picto(b, Rect2((b.size.x - 20 * g) / 2.0, (9 * g if mot else (b.size.y - 20 * g) / 2.0), 20 * g, 20 * g), picto, encre)
+		if not picto.is_empty(): _picto(b, Rect2((b.size.x - 20 * g) / 2.0, (9 * g if mot else (h_tete - 20 * g) / 2.0), 20 * g, 20 * g), picto, encre)
 		if mot:
-			var zone := Rect2(0, b.size.y - 23 * g, b.size.x, 18 * g) if not picto.is_empty() else Rect2(Vector2.ZERO, b.size)
+			var zone := Rect2(0, h_tete - 23 * g, b.size.x, 18 * g) if not picto.is_empty() else Rect2(0, 0, b.size.x, h_tete)
 			_texte(f, b, zone, str(d[1]).to_upper(), Charte.TITRE_GRAS, corps / g, encre, 1)
+		if listes.has(valeur): _qualites(f, b, 58, listes[valeur], Charte.ENCRE if choisi else (Charte.IVOIRE_2 if actif else Charte.IVOIRE_3))
+
+static func b_tete(h: float, listes: Dictionary) -> float:
+	return h if listes.is_empty() else 58.0
 
 static func _r(f: Dictionary, x: float, y: float, w: float, h: float) -> Rect2:
 	var g: float = f.g

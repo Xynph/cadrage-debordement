@@ -162,8 +162,9 @@ func _pastille(p: Dictionary, taille: Vector2) -> Control:
 		image = icone
 	if image != null:
 		var cote := minf(C.px(30 if match_ else 18), taille.y - 2)
-		# Case étroite : le nom passe avant l'image.
-		if taille.x > C.px(120) or not match_:
+		# Case étroite : le nom passe avant l'image (séance : dès que son nom ne tiendrait plus à côté, 12 px réels en 1280 × 720).
+		var nom_l := C.font(700).get_string_size(str(p.get("titre", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(15)).x
+		if taille.x > C.px(120) if match_ else x + cote + C.px(6) + nom_l + C.px(3) <= taille.x:
 			image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			image.custom_minimum_size = Vector2.ZERO
 			bloc.add_child(image)

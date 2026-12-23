@@ -130,19 +130,8 @@ func clics(taille: Vector2i) -> void:
 	verifier(onglet_courant() == "Générations", cle + " : la tuile Réputation mène aux Générations")
 	(app.find_child("CentreSousTitre", true, false) as Button).pressed.emit(); await poser(12)
 	verifier(onglet_courant() == "Parcours", cle + " : les Espoirs mènent au Parcours")
-	# Filtre de trajectoire et tri par en-tête.
-	var filtre := app.find_child("CentreFiltreTrajectoire_equilibre", true, false) as Button
-	verifier(filtre != null, cle + " : filtre de trajectoire")
-	if filtre != null:
-		filtre.pressed.emit(); await poser(12)
-		var restantes := 0
-		for ligne: Node in app.find_children("CentreVisuelJoueur*", "Button", true, false):
-			restantes += 1
-			verifier(str((ligne.get_meta("element", {}) as Dictionary).get("path", "")) == "equilibre", cle + " : seules les trajectoires « Équilibre » restent")
-		verifier(restantes > 0, cle + " : des Espoirs en trajectoire « Équilibre »")
-		var tous := app.find_child("CentreFiltreTrajectoire_", true, false) as Button
-		if tous != null:
-			tous.pressed.emit(); await poser(12)
+	# Trajectoire : réglage sans effet retiré, ni filtre ni colonne ; tri par en-tête.
+	verifier(app.find_children("CentreFiltreTrajectoire*", "", true, false).is_empty() and app.find_child("CentreParcoursListeTri_traj", true, false) == null, cle + " : plus de trajectoire")
 	var tri := app.find_child("CentreParcoursListeTri_age", true, false) as Button
 	verifier(tri != null, cle + " : en-tête ÂGE triable")
 	if tri != null:

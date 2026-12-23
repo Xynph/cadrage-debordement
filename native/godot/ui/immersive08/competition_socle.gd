@@ -231,7 +231,7 @@ func _onglet(area: Rect2, caption: String, selected: bool, callback: Callable, i
 		button.add_theme_color_override(key, Charte.PANNEAU if selected else Charte.IVOIRE_2)
 	button.add_theme_color_override("font_hover_color", Charte.PANNEAU if selected else Charte.IVOIRE)
 	button.add_theme_font_override("font", C.BOLD)
-	button.add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+	button.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 	button.pressed.connect(callback)
 	add_child(button)
 	D.place(button, area)

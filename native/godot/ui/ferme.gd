@@ -17,6 +17,7 @@ extends RefCounted
 ## tests/boutons-fermes.cjs refuse tout `disabled = …` qui ne passe pas par ici (hors exemptions listées).
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 
 enum { MOT, ICONE, ECRAN }
 
@@ -64,6 +65,7 @@ const MOTS := {
 	"autre_poste": "Autre poste",
 	# Déjà fait
 	"deja_fait": "Déjà fait",
+	"neutre": "Déjà neutre",
 	"seance_faite": "Séance faite",
 	"nego_close": "Négo close",
 	"en_cours": "En cours",
@@ -136,6 +138,14 @@ static func apres_seance(app: Variant) -> String:
 	var modele: Variant = app.get("model")
 	var meta: Dictionary = modele.get("meta", {}) if modele is Dictionary and modele.get("meta") is Dictionary else {}
 	return "seance_faite" if bool(meta.get("trained", false)) else cle
+
+## Période d'une commande d'entraînement : en plus du match et de la saison finie, l'été vécu (« Dès le 17/08 »).
+static func entrainement(app: Variant) -> String:
+	var cle := periode(app)
+	if cle != "ferme" or app == null: return cle
+	var modele: Variant = app.get("model")
+	var court := SeanceEte.court(modele) if modele is Dictionary else ""
+	return court if not court.is_empty() else cle
 
 ## Attente passagère (commande envoyée au moteur, chargement) : la commande se grise sans raison écrite, puis revient.
 ## S’écrit après Ferme.si : `Ferme.occupe(bouton, app.waiting)`.

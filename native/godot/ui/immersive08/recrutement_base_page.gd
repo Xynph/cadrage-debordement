@@ -69,7 +69,7 @@ func _dessiner() -> void:
 	champ.placeholder_text = "Rechercher un joueur, un club…"
 	champ.text = str(_f().q)
 	champ.add_theme_font_override("font", C.font(600))
-	champ.add_theme_font_size_override("font_size", maxi(12, C.px(27)))
+	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(27)))
 	champ.add_theme_color_override("font_color", Charte.IVOIRE)
 	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
 	for etat: String in ["normal", "focus"]:

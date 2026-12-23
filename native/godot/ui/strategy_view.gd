@@ -106,7 +106,7 @@ static func _tab(pages: Control, name: String) -> VBoxContainer:
 ## Onglet en pilule (même style que le Recrutement) : actif = aplat crème, texte PANNEAU ; jamais doré.
 static func _style_onglet(bouton: Button, choisi: bool) -> void:
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	var fonds := {"normal": Charte.IVOIRE if choisi else Color.TRANSPARENT, "hover": Charte.IVOIRE if choisi else Charte.PANNEAU_2,
 		"pressed": Charte.IVOIRE if choisi else Charte.PANNEAU_3, "hover_pressed": Charte.IVOIRE if choisi else Charte.PANNEAU_3}
 	for etat: String in fonds:

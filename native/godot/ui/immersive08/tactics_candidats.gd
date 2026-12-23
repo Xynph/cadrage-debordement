@@ -49,7 +49,7 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	recherche.placeholder_text = "Nom…"
 	recherche.text = str(etat.recherche)
 	recherche.add_theme_font_override("font", Charte.TEXTE)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_2)
 	var champ := C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 8)
@@ -138,12 +138,13 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 	var ecart := 14.0
 	var titre_note := Kit.largeur("AU POSTE ▼", 16) + 4.0
 	var titre_postes := Kit.largeur("POSTES ▼", 16) + 4.0
+	var titre_condition := Kit.largeur("CONDITION ▼", 16) - 4.0 if C.dense() else 0.0
 	var statut_l := maxf(Kit.largeur("Titulaire n° 15", 18), statut_seul - action) + 8.0
 	var l := {}
-	for essai in 6:
+	for essai in 7:
 		var marque := maxf(Poste.largeur_marque(1, courte), Poste.largeur_marque(2, courte))
 		l = {"name":nom, "info":maxf(Sante.largeur_colonne(), Kit.largeur("INFO", 16) + 6.0), "positions":maxf(titre_postes, (serres if essai >= 3 else postes) + 8.0),
-			"note":maxf(titre_note, 32.0 + Poste.ecart_marque() + marque + 4.0), "condition":barre + valeur, "status":statut_l}
+			"note":maxf(titre_note, 32.0 + Poste.ecart_marque() + marque + 4.0), "condition":maxf(titre_condition, barre + valeur), "status":statut_l}
 		var total := 8.0 + action
 		for cle: String in l: total += float(l[cle]) + ecart
 		if total <= largeur: break
@@ -151,7 +152,9 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 			0: courte = true
 			1: ecart = 8.0
 			2: barre = 30.0
-			4: barre = 0.0
+			4: barre = 18.0 if C.dense() else 0.0
+			# Les noms les plus longs cèdent quelques points (points de suspension) plutôt que de retirer la barre.
+			5: if C.dense(): nom = maxf(Kit.largeur("M. Exemple-Nom", 18) + 40.0, nom - (total - largeur))
 	var libre := largeur - 8.0 - action
 	for cle: String in l: libre -= float(l[cle]) + ecart
 	if libre < 0.0: l.positions = maxf(titre_postes, float(l.positions) + libre)
@@ -315,6 +318,7 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	var place_nom := maxf(40.0, float(colonnes.name[1]) - 40.0 - (maxf(14.0, C.px(18)) + 8.0) / C.density)
 	var lien_nom := Kit.nom(app, bouton, Rect2(colonnes.name[0] + 36, 3, minf(place_nom, Kit.largeur(nom_joueur, 18) + 6), 27), nom_joueur, id, "TacticsCandidateName_" + id.validate_node_name(), encre)
 	lien_nom.accessibility_name = nom_complet + " · fiche joueur"
+	_centrer(lien_nom)
 	Sante.poser(app, bouton, Rect2(colonnes.info[0], 0, colonnes.info[1], LIGNE), person)
 	var postes := Kit.texte(bouton, colonnes.positions[0], 23, texte_postes(Selection.positions(person), float(colonnes.positions[1]) - 4.0), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
 	postes.name = "TacticsCandidatePositions"
@@ -345,6 +349,7 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 		var lien := Kit.lien(bouton, Rect2(colonnes.action[0] + colonnes.action[1], 0, 0, LIGNE), action, quoi, "LineupRemove" if actuel else "TacticsCandidateAction_" + id.validate_node_name(), 18, true)
 		lien.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		lien.focus_mode = Control.FOCUS_NONE
+		_centrer(lien)
 		lien.mouse_filter = Control.MOUSE_FILTER_PASS
 	bouton.accessibility_name = "%s · %s · %s · %s" % [str(person.get("name", "")), Selection.positions(person), Poste.accessible(note, familiarite), str(s.texte)]
 	var sante := Sante.texte(app, person)
@@ -499,3 +504,9 @@ static func encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere
 		var marque := Kit.texte(cadre, xs[3], haut + 23, "%d %s" % [int(poste.formes), "✓" if ok else "!"], Charte.IVOIRE if ok else Charte.D, 90, 18, HORIZONTAL_ALIGNMENT_RIGHT)
 		marque.add_theme_font_override("font", Kit.texte_gras())
 		marque.name = "TacticsFrontRowCount%d" % int(poste.poste)
+
+## Petite fenêtre : un lien plus haut que la ligne (corps au plancher) se centre sur elle au lieu de dépasser par le bas.
+static func _centrer(lien: Button) -> void:
+	var h := lien.get_combined_minimum_size().y
+	var ligne := LIGNE * C.density
+	if h > ligne: lien.position.y = (ligne - h) / 2.0

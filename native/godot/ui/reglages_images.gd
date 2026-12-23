@@ -1034,7 +1034,8 @@ static func _tuile(libelle: String, icone: String) -> Button:
 	bouton.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bouton.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	bouton.add_theme_constant_override("icon_max_width", C.px(38))
-	bouton.custom_minimum_size = Vector2(C.px(170), C.px(112))
+	# Un peu plus large quand le plancher de 12 px grossit le libellé (1280 × 720).
+	bouton.custom_minimum_size = Vector2(C.px(184 if C.plancher > C.px(21) else 170), C.px(112))
 	bouton.add_theme_stylebox_override("focus", _anneau())
 	return bouton
 

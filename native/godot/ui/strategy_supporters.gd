@@ -363,8 +363,9 @@ static func _groupes(app: Control, parent: Container, f: Dictionary, profil: Dic
 		if not C.dense(): voeu.add_child(C.icon(Groupes.ICONES.get(str(attente.get("kind", "")), "target"), 24, Groupes.couleur(id)))
 		voeu.add_child(Groupes._texte(str(ATTENTES.get(texte, texte)), 19, Charte.IVOIRE, 500))
 		var niveau := int(attente.get("importance", 0))
+		# 1280 × 720 : l'attente (sans icône) cède un peu de largeur au nom, entier au plancher de 12 px.
 		var ligne := Groupes.ligne("SupportersGroupe_" + id, [[Groupes.carre(id, 16), 18], [Groupes._texte(str(NOMS.get(id, s.label)).to_upper(), 21, Charte.IVOIRE, 700), 0],
-			[part, 60], [voeu, 330], [Groupes.Importance.new(niveau, 70), 72], [Groupes.pastille_reaction(attente.get("reaction")), 150]],
+			[part, 60], [voeu, 314 if C.dense() else 330], [Groupes.Importance.new(niveau, 70), 72], [Groupes.pastille_reaction(attente.get("reaction")), 150]],
 			func(): Groupes.fenetre_groupe(app, profil, id, public), C.reach(54))
 		ligne.tooltip_text = "%s · %s · %s" % [str(s.label), texte, Groupes.IMPORTANCE[clampi(niveau, 0, 4)]]
 		ligne.mouse_entered.connect(func(): plan.montrer(id))

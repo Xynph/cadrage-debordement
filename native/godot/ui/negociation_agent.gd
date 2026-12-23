@@ -614,7 +614,7 @@ static func _bulle_fil(parent: Node, x: float, y: float, largeur_max: float, h: 
 
 ## Bulle : à gauche pour l'agent (fond panneau), à droite pour toi. Renvoie la hauteur prise (petite fenêtre Disponibilité).
 static func _bulle(parent: Node, x: float, y: float, largeur_max: float, texte: String, couleur: Color, agent: bool, id: String) -> float:
-	var px := maxi(12, C.px(19))
+	var px := maxi(C.plancher, C.px(19))
 	var w := minf(largeur_max, C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / C.density + 32)
 	var bx := x if agent else x + largeur_max - w
 	var fond := Charte.PANNEAU_3.lerp(couleur, .22) if couleur != Charte.IVOIRE else Charte.PANNEAU_3

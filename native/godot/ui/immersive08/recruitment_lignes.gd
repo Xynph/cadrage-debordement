@@ -37,7 +37,8 @@ func _pastille_observation(row: Control, observation: Array) -> void:
 	var col := _col("obs")
 	if col.is_empty(): return
 	var texte := str(observation[1])
-	var largeur := minf(col.w, _largeur_pastille(texte, true) - 6.0)
+	# Jusqu'à 10 unités dans l'écart avant la colonne « Action » : un avis long reste dans sa pilule.
+	var largeur := minf(col.w + 10.0, _largeur_pastille(texte, true) - 6.0)
 	var pilule := D.rect(row, Rect2(col.x, _dy_ligne() + 4, largeur, 24), Charte.PANNEAU_3.lerp(observation[2], .14) if observation[2] != Charte.IVOIRE_3 else Color.TRANSPARENT, Charte.RAYON_PILULE)
 	pilule.name = "MarketObservationPastille"
 	pilule.tooltip_text = str(observation[3])
@@ -138,7 +139,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		etoile.flat = true
 		etoile.text = "★" if suivi else "☆"
 		etoile.add_theme_font_override("font", Charte.TITRE_GRAS)
-		etoile.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		etoile.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]: etoile.add_theme_color_override(etat, Charte.IVOIRE if suivi else Charte.IVOIRE_3)
 		etoile.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0))
 		etoile.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, 8, 0))
@@ -179,7 +180,8 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var suivi_ligne: Dictionary = player.scouting if player.get("scouting") is Dictionary else {}
 		var observe_ligne := libelle == "Observer" and not suivi_ligne.is_empty()
 		var impossible := observe_ligne and not bool(suivi_ligne.get("available", false))
-		if observe_ligne: libelle += " · " + G.euros(suivi_ligne.get("cost", 0))
+		# 720p (texte au plancher) : frais abrégés (« 5 k€ », comme la pastille du bas), le mot tient dans sa colonne.
+		if observe_ligne: libelle += " · " + (_compact(int(suivi_ligne.get("cost", 0))) if C.plancher > C.px(17) else G.euros(suivi_ligne.get("cost", 0)))
 		var action := Button.new()
 		action.name = "MarketRowAction_" + player_id.replace(":", "_")
 		action.text = libelle
@@ -217,7 +219,7 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var police: Font = C.font(700)
 		# (i) : 18 unités dès 1080p ; à 720p, porté à 24 px affichés (C.reach), toujours juste après le nom.
 		var ti := C.reach(24.0) if C.dense() else 18.0
-		var largeur := minf(largeur_nom - 26.0 - ti, police.get_string_size(str(item.get("name", "—")), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density)
+		var largeur := minf(largeur_nom - 26.0 - ti, police.get_string_size(str(item.get("name", "—")), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density)
 		# À 720p la zone reste de 24 px mais le cercle dessiné rétrécit (centré) : on rapproche la zone du nom d'autant.
 		var marge := ti * .16 if C.dense() else 0.0
 		var info_ligne := CarteSurvol.icone(app, row, Rect2(x_nom + largeur + 6 - marge, (h - ti) / 2.0, ti, ti), player_id, "market")

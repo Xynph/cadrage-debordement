@@ -26,7 +26,7 @@ func _filters(positions: Array) -> void:
 	recherche.clear_button_enabled = true
 	recherche.accessibility_name = "Rechercher une piste par nom ou poste"
 	recherche.add_theme_font_override("font", Charte.TEXTE)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
 	recherche.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 10))

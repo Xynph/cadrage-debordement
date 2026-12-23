@@ -221,7 +221,7 @@ class Courbe extends Control:
 
 	func _draw() -> void:
 		var font: Font = C.font(600)
-		var px := maxi(12, C.px(18))
+		var px := maxi(C.plancher, C.px(18))
 		var left := float(C.px(56))
 		var right := size.x - C.px(150)
 		var top := float(C.px(16))
@@ -276,7 +276,7 @@ static func _pilule(parent: Control, zone: Rect2, texte: String, choisi: bool, i
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", Charte.texte_moyen() if choisi else C.BODY)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 	for etat_police in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(etat_police, Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT, Color.TRANSPARENT if choisi else Color(Charte.CREME, .25), Charte.RAYON_PILULE, 10)
@@ -388,7 +388,7 @@ static func _individuel(parent: Control, i: Dictionary, zone: Rect2) -> void:
 		y += 44
 
 static func _largeur_puce(cle: String) -> float:
-	return C.font(700).get_string_size(_libelle(cle), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 50
+	return C.font(700).get_string_size(_libelle(cle), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 50
 
 static func _libelle(cle: String) -> String:
 	for groupe: Array in PlayerAttributes.GROUPS:
@@ -502,7 +502,7 @@ class Parcours extends Control:
 
 ## Pilule de texte centrée sur `centre_x`, largeur au texte ; `icone` facultative.
 static func _etiquette(parent: Control, x: float, y: float, texte: String, couleur: Color, id: String, hauteur: float = 34.0, centree: bool = false, icone: String = "") -> float:
-	var largeur := C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 30 + (28 if not icone.is_empty() else 0)
+	var largeur := C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 30 + (28 if not icone.is_empty() else 0)
 	if centree: x -= largeur / 2.0
 	var fond := D.rect(parent, Rect2(x, y, largeur, hauteur), Charte.PANNEAU.lerp(couleur, .2), Charte.RAYON_PILULE)
 	fond.name = id
@@ -647,7 +647,7 @@ static func _attributs_niveau(carte: Control, app: Control, player: Dictionary, 
 	for q: Dictionary in liste:
 		if not q.cle in e.coches: continue
 		var nom := str(q.libelle).to_upper()
-		var largeur := C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 30
+		var largeur := C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 30
 		if x + largeur > 850:
 			restantes += 1
 			continue

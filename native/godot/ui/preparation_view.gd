@@ -158,10 +158,11 @@ func _training(parent: Control) -> void:
 	var meta: Dictionary = app.model.meta
 	var season_closed: bool = meta.get("phase") == "ended"
 	var trained: bool = meta.get("trained", false)
-	var locked: bool = season_closed or trained or not app._live().is_empty()
+	var ete: String = preload("res://ui/seance_ete.gd").mot(app.model)
+	var locked: bool = season_closed or trained or not app._live().is_empty() or not ete.is_empty()
 	for entry: Array in LOADS:
 		choices.add_child(_load_card(entry, locked, trained and str(meta.get("training", "")) == entry[0]))
-	if locked: Ferme.entete(training, Rect2(), "saison_finie" if season_closed else "seance_faite" if trained else "match", "PreparationLoadsClosed").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	if locked: Ferme.entete(training, Rect2(), "saison_finie" if season_closed else "seance_faite" if trained else "match" if not app._live().is_empty() else preload("res://ui/seance_ete.gd").court(app.model), "PreparationLoadsClosed").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	Decisions.training(app, training, not season_closed)
 	training.add_child(_filler("stadium"))
 

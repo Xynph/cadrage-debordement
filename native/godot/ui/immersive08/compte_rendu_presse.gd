@@ -44,7 +44,7 @@ static func construire(view: Control, outcome: Dictionary) -> void:
 	if outcome.get("delegated", false): Pieces.pastille(page, x, 26, "Gabi a répondu", "star", "PressGabi", "", Charte.DORE)
 	var fin := S.button("CONTINUER  →", view.director.close_room, true, true)
 	fin.name = "PressReturn"
-	fin.add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+	fin.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 	page.add_child(fin)
 	D.place(fin, Rect2(1948, 18, 300, 60))
 	fin.visible = view.meeting.get("completed", false)

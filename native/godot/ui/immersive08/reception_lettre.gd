@@ -110,7 +110,10 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 	var poste: Control = null if joueur.is_empty() else Tableau.comparaison(app, message, joueur, width)
 	var decision := poste != null and bool(poste.get_meta("decision", false))
 	if decision: blocs.append(poste)
-	if selection.is_empty() or not bool(selection.complet):
+	# Débuts d'un jeune : le moment, le score et le Niveau disent tout le texte.
+	var debut: Control = load("res://ui/immersive08/reception_debut.gd").bloc_mail(app, message, width)
+	if debut != null: blocs.append(debut)
+	elif selection.is_empty() or not bool(selection.complet):
 		blocs.append(_texte(app, message, joueur, width))
 		if not selection.is_empty(): blocs.append(_table_selection(app, message, selection, width))
 	# Lettre de départ du suivi : une carte par joueur parti (ils n'existent plus dans le jeu, la carte vient de la lettre).
@@ -137,7 +140,7 @@ static func _table_selection(app: Control, message: Dictionary, selection: Dicti
 static func _texte(app: Control, message: Dictionary, joueur: Dictionary, width: float) -> RichTextLabel:
 	var lu := Messages.texte_sans_avis(message) if Messages.attend(app, message) else str(message.get("text", ""))
 	var plain := Tableau.texte_en_lettres(app, joueur, lu)
-	var pixels := maxi(12, C.px(24))
+	var pixels := maxi(C.plancher, C.px(24))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var measured := C.BODY.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(width)), pixels, -1, flags)
 	var line_height := C.BODY.get_height(pixels)
@@ -276,12 +279,6 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	D.place(bottom, Rect2(0, top, Canvas._w, y))
 	# Plus de rappel « Espace : message non lu suivant » : dans la coque commune, Espace = Continuer partout.
 	_settle_reading.call_deferred(scroll, bottom, (hint_base + 8.0 + Canvas._h(46) if sur_rangee_bas else hint_base - 34) * C.density)
-
-## Le panneau d'analyse ouvert tient-il dans un mail de cette hauteur (bouton sur la rangée du bas) ?
-## Sinon le bandeau « Débuts » du pied cède sa place sur ce seul courrier. 12 = marges de la lettre.
-static func analyse_a_l_etroit(app: Control, message: Dictionary, height: float) -> bool:
-	if not _analyse_mail(message) or not Analyste.a_un_panneau(app, message.club_mail): return false
-	return height - 22 - _context_bar() + 8.0 - 18.0 - (ENTETE + 14.0) < Analyste.HAUTEUR + 8.0 + 12.0
 
 ## Analyse vidéo du dernier match : son panneau remplace la lettre (pas de bandeau du joueur).
 static func _analyse_mail(message: Dictionary) -> bool:

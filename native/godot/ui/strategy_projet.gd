@@ -322,7 +322,7 @@ static func _pilule(texte: String, icone: String, couleur: Color, action: Callab
 	button.set_meta("immersive_style_applied", true)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.custom_minimum_size.y = maxf(28.0, float(C.px(hauteur)))
-	button.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	button.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	var rayon := Charte.RAYON_PILULE if hauteur < 60.0 else 14
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var fond := couleur if choisie else (Charte.PANNEAU_3 if state == "hover" else Charte.PANNEAU)
@@ -383,7 +383,7 @@ class Regle extends Control:
 		draw_line(Vector2(_x(1), y), Vector2(_x(semaines), y), Color(Charte.IVOIRE, .16), maxf(2.0, C.px(4)))
 		draw_line(Vector2(_x(1), y), Vector2(_x(semaine), y), Charte.DORE, maxf(3.0, C.px(7)))
 		var fonte := C.font(700)
-		var taille := maxi(12, C.px(17))
+		var taille := maxi(C.plancher, C.px(17))
 		var reperes: Array = [1]
 		for s in range(10, semaines - 4, 10): reperes.append(s)
 		for s: int in reperes:
@@ -571,7 +571,7 @@ class BarreCouts extends Control:
 	func _init(valeurs: Array, caisse: float) -> void:
 		parts = valeurs
 		tresorerie = caisse
-		custom_minimum_size.y = C.px(30) + maxi(12, C.px(16)) + C.px(12)
+		custom_minimum_size.y = C.px(30) + maxi(C.plancher, C.px(16)) + C.px(12)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func total() -> float:
 		var somme := 0.0
@@ -610,7 +610,7 @@ class BarreCouts extends Control:
 			var image := Visuel.picto_texture(parts[i][1], Charte.PANNEAU)
 			if image != null and w > cote + 4: draw_texture_rect(image, Rect2(x + (w - cote) / 2.0, (haut - cote) / 2.0, cote, cote), false)
 		var fonte := C.font(700)
-		var taille := maxi(12, C.px(16))
+		var taille := maxi(C.plancher, C.px(16))
 		var ligne := size.y - fonte.get_descent(taille)
 		var large := func(mot: String) -> float: return fonte.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 		var caisse := G.euros(tresorerie)

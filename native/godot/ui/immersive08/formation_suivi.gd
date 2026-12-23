@@ -475,7 +475,9 @@ func _ligne(p: Dictionary, rang: int, y: float) -> void:
 	_objectif_ligne(ligne, p, m)
 	var minutes := _bouton(ligne, Rect2(2068, 10, 140, PAS_LIGNE - 20), "YouthMinutes", _fiche.bind(p, 2))
 	minutes.tooltip_text = "Minutes de carrière"
-	_texte(minutes, 98, 23, G.n(p.get("careerMinutes", 0)), 26, TURQUOISE, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
+	# « min » au plancher (1280 × 720) est plus large : le chiffre recule pour ne pas le toucher.
+	var fin_chiffre := minf(98.0, 136.0 - _mesure("min", 18, 600) - 8.0) if C.plancher > C.px(18) else 98.0
+	_texte(minutes, fin_chiffre, 23, G.n(p.get("careerMinutes", 0)), 26, TURQUOISE, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 	_texte(minutes, 136, 25, "min", 18, Charte.IVOIRE_3, 600, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 ## Visage rond (maquette) : le disque sert de masque à l'image.

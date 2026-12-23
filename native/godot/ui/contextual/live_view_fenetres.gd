@@ -530,7 +530,12 @@ func ouvrir_fenetre_consignes(envoyer: Callable = Callable()) -> void:
 		else: app._command(Pilotage.COMMANDE, Pilotage.charge(axe, valeur))
 		_suivre_consignes()
 	var minute := int(_montre().get("minute", 0))
-	ConsignesFenetre.construire(fond, p, consignes_axe, choisir, demander, minute)
+	# Mémoire des consignes (consignes-capitaine.cjs) : tout remettre au neutre, ici et pour les matchs suivants.
+	var vie: Variant = app.model.get("clubLife")
+	var au_neutre := func():
+		app._command("consignes_match", {"neutre": true})
+		_suivre_consignes()
+	ConsignesFenetre.construire(fond, p, consignes_axe, choisir, demander, minute, au_neutre if vie is Dictionary and vie.get("consignesCapitaine") is Dictionary else Callable())
 	var veille := Timer.new()
 	veille.name = "MatchFenetreConsignesVeille"
 	veille.wait_time = 0.4

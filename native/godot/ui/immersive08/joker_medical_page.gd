@@ -151,7 +151,7 @@ static func _bouton(parent: Node, zone: Rect2, texte: String, action: Callable, 
 	b.text = texte
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", Charte.TITRE_GRAS)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(etat, Charte.ENCRE if plein else Charte.IVOIRE)
 	for etat: String in ["normal", "hover", "pressed"]:

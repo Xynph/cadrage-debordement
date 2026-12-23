@@ -40,6 +40,7 @@ static func margin(padding: int = 8) -> MarginContainer: return Base.margin(padd
 static func n(number: Variant) -> String: return Base.n(number)
 static func euros(amount: Variant) -> String: return Base.euros(amount)
 static func identity(club: Dictionary) -> Dictionary: return Base.identity(club)
+static func equipe_dirigee(model: Dictionary) -> Dictionary: return Base.equipe_dirigee(model)
 static func club_name(club: Dictionary) -> String: return Base.club_name(club)
 static func club_abbr(club: Dictionary) -> String: return Base.club_abbr(club)
 static func crest(club: Dictionary, width: int = 56) -> Control: return Base.crest(club, width)

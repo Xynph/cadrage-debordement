@@ -78,6 +78,8 @@
 // séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
 // "presseRoles":true (press_conference) : le joueur affiché sous une question a le rôle dont elle parle et, après le
 // match, l'a joué (press.cjs) ; sans ce champ, l'ancien choix, donc les mêmes morals au rejeu.
+// "seanceEte":true (train) : pendant l'été vécu jour après jour (S.reprise, avant-saison.cjs seancesSuspendues), la séance est
+// refusée jusqu'à l'ouverture du calendrier (22/12/2026) ; sans ce champ, elle ouvre le calendrier au 17 août, comme avant.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
@@ -89,6 +91,16 @@
 // "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
 // defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
+// "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
+// choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
+// "consignesCapitaine":true (seulement sur la ligne new_career) : la carrière garde les consignes de match d'une rencontre à l'autre et
+// connaît un capitaine et un vice (S.consignesCapitaine, consignes-capitaine.cjs, 22/12/2026) ; sans ce champ, rien, comme avant.
+// "courrierSansLimite":true (seulement sur la ligne new_career) : la carrière porte S.courrierSansLimite, plus aucun plafond de
+// mails par jour (club-mail.cjs plafondJour, defis-conseil.cjs ; décision de Léo du 22/12/2026) ; sans ce champ, la carrière
+// rejouée garde cadence.maxParJour (3), comme avant.
+// "courrierSansPlafond":true (seulement sur la ligne new_career, avec la précédente) : S.courrierSansLimite en version 2, ni
+// plafond de mails par semaine et par catégorie, ni « un joueur n'écrit qu'une fois par jour » (club-mail.cjs receive, 23/12/2026) ;
+// sans ce champ, version 1 : les deux règles restent (le plafond, pour les seuls courriers sans décision).
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
 // "defaiteRecit":true : après une défaite marquante (derby, au bout du suspense, lourde, blessure en match, 2e de suite), un mot
@@ -142,20 +154,34 @@
 // de salaire s'élargit de 3 % pour un libre (ai-roster-cycle.js, affaires-transferts.json libre.clubsGeres, 21/12/2026) ; sans ce champ, règle d'avant.
 // "berceaux":true : tout jeune né dans la carrière, quelle que soit sa nationalité, reçoit un berceau (bassin de son pays) et un premier
 // club amateur inventé, tirés par empreinte de son identifiant (berceaux.cjs, 22/12/2026) ; sans ce champ, aucun berceau.
+// "enfantsPays":true : un jeune d'outre-mer ou du Pacifique porte un nom de son territoire, les enfants du pays alignés dans un
+// derby relèvent un peu le moral et un club peut viser un bassin de son pays (enfants-pays.cjs, 22/12/2026) ; sans ce champ, rien.
 // "blessuresReelles":true : la durée d’une blessure de match suit la loi réaliste des paliers (blessures-match.json reelles,
 // fragilite.cjs dureeBlessureReelle, 22/12/2026 : environ 8 semaines en moyenne, une sur cinq de 13 à 30 semaines) ; sans ce champ,
 // durée d’avant.
+// "nomsBlessures":true : le type d’une blessure nouvelle est tiré dans la table élargie (club-mail.json blessures.types, types « noms »
+// et réglages « nouveau », 22/12/2026 : au moins trois noms possibles pour chaque durée de 1 à 30 semaines) ; sans ce champ, table
+// d’avant. Absent des lignes set_tactics : un type posé après un réglage de consignes vient toujours de la table d’avant (club-mail.cjs injuryKind).
+// "enveloppeBudget":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
+// 20/12/2026) ; sans ce champ, réglages d'avant (« ancien » du même fichier).
 // "groupeSelection":true : le sélectionneur remplace un convoqué de son groupe (seules les lignes `national_set_groupe` portent
 // ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
+// "annonceListe":true (seulement sur la ligne new_career) : le sélectionneur annonce sa liste dix jours avant le rassemblement
+// (S.national.annonce, international-career.cjs, 22/12/2026) ; sans ce champ, la liste sort le premier jour, comme avant.
+// Avec ce champ, un sélectionneur sans club ne reçoit plus ni dilemme ni imprévu du club de fond.
+// "directSelectionSeul":true (seulement sur la ligne new_career) : le sélectionneur sans club dirige ses matchs en direct
+// (S.national.directSeul, international-native.cjs, 22/12/2026) ; sans ce champ, ils sont simulés, comme avant.
 // "courbeAge":true : progression par âge et déclin de l'âge réglés en données (progression-age.json, development.js ageGrowth,
 // lnr-v11-aging.js, 22/12/2026) ; sans ce champ, courbe d'avant.
 // "formulationDepots":true : deux courriers d’adieux, de débuts d’un jeune ou de cap à la suite n’ont jamais la même formulation
 // (club-mail.cjs formulationSuivante, 22/12/2026) ; sans ce champ, formulation tirée sans regarder la précédente.
+// "jaugeConseil":true : une seule confiance du conseil (jauge-conseil.json, jauge-conseil.cjs, 22/12/2026) : bilan jugé au regard de
+// l'objectif du président, défis et objectif appliqués à S.trust et gardés d'un bilan à l'autre, champion = objectif tenu ; sans ce champ, règle d'avant.
 // "attributionMatch":true : un match créé nomme dans son journal le tireur de la transformation et le fautif (en-avant,
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
 // Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
-// Journal léger : `vRegion`, `attributionMatch`, `vedettes`, `berceaux`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.
@@ -218,6 +244,8 @@ function due(policy, last, now) {
 function createJournal(dataDir) {
   const file = path.join(dataDir, FILE);
   let entries = 0;
+  // Position à laquelle le fichier doit être ramené (lignes annulées ou écrites à moitié, fichier verrouillé) avant tout ajout.
+  let aRetirer = null;
   const exists = () => fs.existsSync(file);
   const size = () => { try { return fs.statSync(file).size; } catch { return 0; } };
   function writeWhole(lines) {
@@ -228,28 +256,67 @@ function createJournal(dataDir) {
     fs.closeSync(fd);
     try { fs.renameSync(temp, file); } catch (error) { try { fs.unlinkSync(temp); } catch {} throw error; }
   }
+  // Un ajout qui échoue ne laisse rien derrière lui : la décision est refusée, sa ligne (entière ou coupée) aussi.
   function appendLine(value) {
+    if (aRetirer !== null) retirer();
     const fd = fs.openSync(file, 'a');
-    try { fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    let avant = null, erreur = null;
+    try { avant = fs.fstatSync(fd).size; fs.writeFileSync(fd, JSON.stringify(value) + '\n'); fs.fsyncSync(fd); } catch (error) { erreur = error; }
+    try { fs.closeSync(fd); } catch (error) { erreur ??= error; }
+    if (!erreur) return;
+    if (avant !== null) { aRetirer = avant; try { retirer(); } catch { /* refait avant le prochain ajout */ } }
+    throw erreur;
   }
   // Nouveau journal vide, lié au profil publié `base` (remplacement atomique).
-  function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; }
+  function reset(base, kept = []) { writeWhole([{ journal: 1, base }, ...kept]); entries = kept.length; aRetirer = null; }
   function append(entry) {
     if (!exists()) throw Error('Journal d’actions introuvable : la dernière sauvegarde complète ne l’a pas créé.');
     appendLine(entry); entries++;
   }
   function markPublication(sha) { if (exists()) appendLine({ publication: sha }); }
+  // Fin du journal (octets, actions), lignes à retirer non comprises : départ d'une annulation éventuelle.
+  function position() { return { offset: aRetirer ?? (exists() ? fs.statSync(file).size : 0), count: entries }; }
   // Annule les lignes ajoutées depuis `offset` (avance refusée après coup : la carrière revient à son départ).
   function truncate(offset, count) {
-    if (!exists() || size() <= offset) return;
-    fs.truncateSync(file, offset); fsyncFile(file); entries = count;
+    if (!exists()) return;
+    aRetirer = Math.min(offset, aRetirer ?? offset); entries = count;
+    retirer();
+  }
+  // Fichier verrouillé un instant (antivirus, copie en cours) : cinq essais en 0,15 s. Ensuite le retrait reste dû : il est
+  // refait avant tout ajout, refusé tant qu'il échoue. Une ligne annulée n'est donc jamais suivie d'une action valide, et rien
+  // n'est écrit pour l'annuler : si le jeu s'arrête avant, le chargement la relit en dernier et la contrôle.
+  function retirer() {
+    let erreur = null;
+    for (const pause of [0, 10, 20, 40, 80]) {
+      if (pause) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pause);
+      try {
+        if (fs.statSync(file).size > aRetirer) fs.truncateSync(file, aRetirer);
+        aRetirer = null;
+        // Raccourci fait : une synchronisation refusée ne le défait pas (la suivante la refera).
+        try { fsyncFile(file); } catch { /* facultatif */ }
+        return;
+      } catch (error) { erreur = error; }
+    }
+    throw erreur;
+  }
+  // Actions notées depuis `offset`, avec leur fin dans le fichier ; jamais une ligne à retirer.
+  function depuis(offset) {
+    const octets = fs.readFileSync(file), limite = Math.min(octets.length, aRetirer ?? octets.length), lignes = [];
+    for (let i = offset; i < limite;) {
+      const f = octets.indexOf(10, i);
+      if (f < 0 || f >= limite) break;
+      const a = JSON.parse(octets.toString('utf8', i, f));
+      i = f + 1;
+      if (typeof a?.c === 'string') lignes.push({ a, fin: i });
+    }
+    return lignes;
   }
   // Conserve le journal tel quel sous un autre nom (jamais supprimé) ; renvoie le nom donné.
   function preserve(reason) {
     if (!exists()) return null;
     const target = path.join(dataDir, 'journal-' + reason + '-' + randomUUID() + '.jsonl');
     fs.renameSync(file, target);
-    entries = 0;
+    entries = 0; aRetirer = null;
     return path.basename(target);
   }
   // Lecture au chargement : actions à rejouer sur le profil d'empreinte `current`.
@@ -285,7 +352,7 @@ function createJournal(dataDir) {
     entries = actions.length;
     return { status: actions.length ? 'rejouer' : 'vide', actions, torn, published };
   }
-  return { file, reset, append, markPublication, truncate, preserve, read, size, exists, count: () => entries };
+  return { file, reset, append, markPublication, position, truncate, depuis, preserve, read, size, exists, count: () => entries };
 }
 
 module.exports = { FILE, TRANSFERTS, POLICIES, DEFAULT_POLICY, createJournal, readPolicy, due, monday, sha256 };

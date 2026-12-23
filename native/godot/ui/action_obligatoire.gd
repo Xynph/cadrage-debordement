@@ -49,6 +49,8 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 			var Sheet = load("res://ui/national_sheet.gd")
 			if Sheet.incomplete(model.get("international", {})):
 				return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "feuille_selection"}]
+			# Sélectionneur seul qui dirige son match (22/12/2026) : feuille prête, « Continuer » mène au match comme au club.
+			if load("res://ui/amicaux.gd").selection(model.get("next")): return []
 			return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "reception"}]
 		# Conférence de presse obligatoire (30/11/2026) : le moteur signale son courrier d'invitation (`mandatoryMail`) tant que
 		# la salle de presse n'a pas publié les réponses ; jamais en carrière de sélectionneur seul (pas de club à interroger).

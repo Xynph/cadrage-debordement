@@ -143,6 +143,24 @@ function readDiffs({ event, base, head, before }, git = runGit) {
   return null;
 }
 
+// Main a avancé entre l'événement de la PR et la fusion de test : la base de l'événement n'est plus le premier parent de
+// la fusion extraite, readDiffs rend null (couverture complète) et la liste des suites modifiées resterait vide, si bien
+// qu'en mode rapide aucune suite Godot modifiée ou ajoutée par la PR ne serait jouée. Diff de la tête contre la base
+// réellement fusionnée, pour cette liste seulement : la couverture reste complète.
+function diffsDeLaFusion({ event, head }, git = runGit) {
+  try {
+    if (event !== 'pull_request' || !SHA.test(head)) return null;
+    const parents = git('rev-list', '--parents', '-n', '1', 'HEAD').trim().split(' ');
+    if (parents.length !== 3 || parents[2] !== head) return null;
+    const fork = git('merge-base', '--all', parents[1], head).trim();
+    if (!SHA.test(fork)) return null;
+    return [diffBetween(git, parents[1], parents[0]), diffBetween(git, fork, head)];
+  } catch (error) {
+    console.warn('Diff de la fusion indisponible : ' + error.message);
+    return null;
+  }
+}
+
 // Suites JS qui peuvent lire les fichiers d'une PR godot-ui (critère statique prudent) : leur source, ou celle d'une aide
 // de tests/helpers/ qu'elle charge directement par require, satisfait l'un des motifs ci-dessous.
 const Q = '[\'"`]';
@@ -273,7 +291,7 @@ if (require.main === module) {
   // Contenu lu dans le dépôt classé (dossier courant), pas dans celui du script.
   const godot = files.some(file => touchesGodot(file, process.cwd()));
   // Suites modifiées ou ajoutées par le changement : toujours exécutées en mode rapide, quel que soit leur poids.
-  const modifiees = modifiedSuites(diffs, process.cwd());
+  const modifiees = modifiedSuites(diffs ?? diffsDeLaFusion({ event: EVENT_NAME, head: PR_HEAD }), process.cwd());
   // Étape 6 du découpage : suites longues du module touché (ci/modules-tests.json), sous plafond de poids. Elles voyagent
   // par la même sortie (CD_RAPIDE_TESTS) : le mode rapide les garde comme une suite modifiée. Journal de la CI : ajoutées et coupées.
   const modules = require('./modules-tests.cjs');
@@ -286,4 +304,4 @@ if (require.main === module) {
   console.log('Couverture : ' + coverage + ' · fichiers Godot touchés : ' + godot);
 }
 
-module.exports = { classify, touchesGodot, readDiffs, diffBetween, suitesForCoverage, modifiedSuites, suitesLisantGodot, temoinGodotUi, isGodotUiFile, suiteIsolee };
+module.exports = { classify, touchesGodot, readDiffs, diffsDeLaFusion, diffBetween, suitesForCoverage, modifiedSuites, suitesLisantGodot, temoinGodotUi, isGodotUiFile, suiteIsolee };

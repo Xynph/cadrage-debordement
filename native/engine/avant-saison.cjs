@@ -58,6 +58,12 @@ function factory(){
   if(typeof nativeNationalTo!=='function')throw Error('Les sélections ne suivent pas l’avant-saison.');
   nativeNationalTo(date);
  }
+ // Séances de l'été (22/12/2026) : pendant un été vécu jour après jour (carrière avec sa reprise, S.reprise : toute carrière
+ // créée par l'écran, et l'été des saisons suivantes), aucune séance ne se joue avant l'ouverture du calendrier. La commande
+ // « train » y est refusée au lieu d'ouvrir le calendrier (un clic sur « Effectuer la séance » faisait sauter l'été entier :
+ // décisions de la préparation et amicaux confiés au staff) ; l'écran n'y propose plus la séance. Ligne « train » de journal
+ // sans la marque `seanceEte`, et carrière sans reprise (outils, tests hérités) : la commande ouvre le calendrier, comme avant.
+ const seancesSuspendues=s=>g.nativeAncienSeanceEte!==true&&!!pending(s)&&object(s.reprise);
  function open(s){
   if(s&&s.preseason!==undefined){
    if(follows(s))followTo(opening(s));
@@ -156,7 +162,7 @@ function factory(){
    Object.assign(wrapped,original);g[name]=wrapped;}
   return true;
  }
- const api=Object.freeze({goTo,summer,FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
+ const api=Object.freeze({goTo,summer,FIRST_DAY,create,pending,seancesSuspendues,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
  g.CDPreseason=api;
  return {project,validate,execute,installHooks};
 }

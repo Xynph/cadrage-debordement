@@ -243,3 +243,103 @@ test('Courrier : jamais plus de lettres par jour que le plafond de la boîte, la
     assert.equal(json(jeu, "S.clubMail.mails.filter(m=>m.type==='defi_conseil').length"), 1);
   } finally { jeu.fermer(); }
 });
+
+// Décision de Léo (22/12/2026) : « on peut retirer la limite ». Carrière créée depuis (S.courrierSansLimite) : la lettre n'attend plus.
+test('Carrière sans limite de courriers : boîte du jour déjà pleine, la lettre du président part le jour même', { timeout: 600000 }, () => {
+  const jeu = carriere(undefined, { courrierSansLimite: true });
+  try {
+    assert.deepEqual(json(jeu, 'S.courrierSansLimite'), { version: 2 });
+    const max = json(jeu, 'nativeClubMailData.cadence.maxParJour');
+    vm(jeu, "S.clubMail?.last||nativeSystems.domain('clubMail').recevoir(S,CDWorldCareer.calendarToday(S))");
+    vm(jeu, `(()=>{const d=CDWorldCareer.calendarToday(S),st=S.clubMail;let n=st.mails.filter(m=>m.date===d).length;
+      while(n<${max}){st.mails.push({id:'mail-'+(++st.seq),type:'meteo',date:d,f:0,vars:{},player:null,status:'info',choice:null});n++;}})()`);
+    redressement(jeu);
+    const jour = vm(jeu, 'CDWorldCareer.calendarToday(S)');
+    assert.equal(json(jeu, `S.clubMail.mails.filter(m=>m.date==='${jour}').length`), max + 1, 'la lettre s’ajoute aux mails du jour');
+    assert.equal(etat(jeu).attente, undefined, 'rien en attente');
+    assert.equal(json(jeu, "S.clubMail.mails.filter(m=>m.type==='defi_conseil').length"), 1);
+    assert.equal(vm(jeu, "nativeSystems.domain('defisConseil').validate(S)"), true);
+  } finally { jeu.fermer(); }
+});
+
+// Une seule confiance du conseil (jauge-conseil.cjs, marque `jaugeConseil`, 22/12/2026) : S.trust, celle que le jeu affiche.
+const affichee = jeu => vm(jeu, 'S.trust');
+// Bilans du conseil enchaînés sur le même bulletin (matchs joués, gagnés), avec la règle courante ou celle d'avant.
+function revoir(jeu, { joues, gagnes, fois = 3, ancien = false }) {
+  vm(jeu, `(()=>{const c=club();c.played=${joues};c.won=${gagnes};c.drawn=0;c.lost=${joues - gagnes};
+    globalThis.nativeAncienJaugeConseil=${ancien};S.careerManagement.lastBoardRound=-1;S.careerManagement.boardHistory=[];
+    try{for(let i=0;i<${fois};i++){S.round=i;careerBoardWeekReview();}}finally{delete globalThis.nativeAncienJaugeConseil;S.round=S.worldMode.week;}})()`);
+  return affichee(jeu);
+}
+
+test('Confiance affichée : un défi tenu la monte de 2, et les bilans suivants ne l’effacent pas ; ligne d’avant : rien', { timeout: 900000 }, () => {
+  const jouerDefi = ancien => {
+    const jeu = carriere();
+    try {
+      const { fx } = redressement(jeu), d = etat(jeu).actifs[0];
+      const fenetre = fx.filter(f => f.week >= d.debut && f.week < d.echeance);
+      for (let i = 0; i < d.cible; i++) jouer(jeu, fenetre[i], true);
+      semaine(jeu, fenetre[d.cible - 1].week + 1);
+      const avant = affichee(jeu);
+      vm(jeu, 'globalThis.nativeAncienJaugeConseil=' + ancien);
+      observe(jeu);
+      vm(jeu, 'delete globalThis.nativeAncienJaugeConseil');
+      assert.equal(etat(jeu).clos[0].etat, 'tenu');
+      const gain = affichee(jeu) - avant;
+      const avec = revoir(jeu, { joues: 3, gagnes: 1 });
+      assert.equal(vm(jeu, "nativeSystems.domain('jaugeConseil').validate(S)"), true);
+      vm(jeu, `S.trust=${avant};delete S.jaugeConseil`);
+      return { gain, reste: avec - revoir(jeu, { joues: 3, gagnes: 1 }) };
+    } finally { jeu.fermer(); }
+  };
+  assert.deepEqual(jouerDefi(false), { gain: 2, reste: 2 });
+  assert.deepEqual(jouerDefi(true), { gain: 0, reste: 0 }, 'ligne de journal sans marque : règle d’avant');
+});
+
+test('Résultats jugés face à l’objectif : le petit club qui se maintient garde la confiance, le favori en retard la perd', { timeout: 900000 }, () => {
+  const jeu = carriere();
+  try {
+    // Barème : saison complète à 14 clubs (taux de victoires, place visée, place réelle).
+    const note = (taux, cible, rang, joues = 26) => vm(jeu, `nativeSystems.domain('jaugeConseil').note({taux:${taux},joues:${joues},cible:${cible},rang:${rang},taille:14})`);
+    assert.ok(note(0.35, 12, 12) >= 55, 'maintien tenu à 35 % de victoires : ' + note(0.35, 12, 12));
+    assert.ok(note(0.65, 1, 4) < 45, 'favori 4e à 65 % : ' + note(0.65, 1, 4));
+    assert.ok(note(0.65, 6, 4) > 65, 'même bilan, objectif 6e : ' + note(0.65, 6, 4));
+    assert.equal(note(0.5, 7, 14, 3), 50, 'trois matchs : le tableau ne compte pas encore');
+    // Dans la carrière : même bulletin, même rang ; seule la place visée change.
+    const viser = cible => vm(jeu, `S.trust=60;S.nativeBoardCalendar.objectives.find(o=>o.type==='rank').target=${cible}`);
+    const rang = json(jeu, 'CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)).findIndex(r=>r.clubId===S.club)+1');
+    assert.ok(rang >= 6, 'club loin du sommet : ' + rang);
+    viser(rang);
+    const tenu = revoir(jeu, { joues: 21, gagnes: 7 });
+    viser(rang);
+    const avant = revoir(jeu, { joues: 21, gagnes: 7, ancien: true });
+    viser(1);
+    const rate = revoir(jeu, { joues: 21, gagnes: 7 });
+    assert.ok(tenu >= 50 && tenu > avant + 5, `place tenue à 7 victoires sur 21 : ${tenu}, règle d’avant ${avant}`);
+    assert.ok(rate < 40, `titre demandé, ${rang}e à 7 victoires sur 21 : ${rate}`);
+  } finally { jeu.fermer(); }
+});
+
+test('Objectif du président : +10 tenu, −8 raté de deux places, −16 de trois, sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien', { timeout: 900000 }, () => {
+  // Retard : places entre le rang du verdict et la place visée.
+  for (const [id, retard, effet, attendus] of [['pres:1:29:rank', 0, 10, [10, 5, 2]], ['pres:1:29:rank', 2, -8, [-8, -4, -2]], ['pres:1:29:rank', 3, -16, [-15, -7, -3]], ['goal:1:29:rank', 0, 0]]) {
+    const jeu = carriere(undefined, { hebdomadaire: true });
+    try {
+      const rang = jeu.regler(jeu.call('snapshot')).clubLife.clubStrategy.board.metrics.rank, cible = rang - retard;
+      assert.ok(cible > 0, 'rang de départ : ' + rang);
+      vm(jeu, `S.nativeBoardCalendar=CDBoardCalendar.objective(CDBoardCalendar.create('club-'+S.club,S.season),{id:'${id}',type:'rank',target:${cible},deadline:S.worldMode.week+1,weight:2})`);
+      const avant = affichee(jeu);
+      jeu.call('finish_round');
+      assert.equal(json(jeu, 'S.nativeBoardCalendar.objectives[0].status'), retard ? 'missed' : 'met');
+      assert.equal(affichee(jeu) - avant, effet, id + ', retard ' + retard);
+      if (!effet) { assert.equal(json(jeu, 'S.jaugeConseil??null'), null); continue; }
+      const gardes = json(jeu, `(()=>{const d=nativeSystems.domain('jaugeConseil'),s=S.season,n=[d.acquis()];S.season++;n.push(d.acquis());S.season++;n.push(d.acquis());S.season=s;return n;})()`);
+      assert.deepEqual(gardes, attendus);
+      // Sauvegarde d’avant la règle, puis sauvegarde avec acquis : même confiance à l’ouverture.
+      const relue = jeu.call('import', { text: jeu.call('export').meta.exportText });
+      assert.equal(relue.meta.trust, avant + effet);
+      vm(jeu, 'delete S.jaugeConseil');
+      assert.equal(jeu.call('import', { text: jeu.call('export').meta.exportText }).meta.trust, avant + effet);
+    } finally { jeu.fermer(); }
+  }
+});

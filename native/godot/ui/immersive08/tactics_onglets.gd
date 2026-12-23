@@ -14,6 +14,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
@@ -57,7 +58,7 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 	var nom: String = NOMS[onglet]
 	var titre := Kit.titre_page(page, 0, 40, nom, 38, 700)
 	titre.name = "TacticsTabTitle"
-	var x := Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 24
+	var x := Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 24
 	titre.size.x = (x - 20) * C.density
 	var y := Entete.LIGNE_1 + 4
 	match onglet:
@@ -87,7 +88,10 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 		4:
 			var meta: Dictionary = app.model.get("meta", {})
 			var fait := bool(meta.get("trained", false))
-			x += _pastille(page, x, y, "Séance faite" if fait else "Séance à faire", "check" if fait else "train", "TacticsTabSeance", Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
+			# Été vécu : aucune séance n'est à faire, la pastille dit quand elles reprennent.
+			var ete := SeanceEte.mot(app.model)
+			var seance := ete if not ete.is_empty() else "Séance faite" if fait else "Séance à faire"
+			x += _pastille(page, x, y, seance, "check" if fait and ete.is_empty() else "train", "TacticsTabSeance", Charte.IVOIRE_2 if not ete.is_empty() else Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
 			x += _pastille(page, x, y, "Semaine %d" % (int(meta.get("week", 0)) + 1), "calendar", "TacticsTabSemaine", Pieces.BLEU, func(): app._navigate("Calendrier")) + 10
 			Entete.bouton(page, 2248, "Plan d'entraînement", "train", func(): _ouvrir_entrainement(app, 0), "TacticsTabOpenFull")
 		5:
@@ -130,7 +134,7 @@ static func _titre_bloc(page: Control, x: float, y: float, texte: String, couleu
 	var t := Kit.titre(page, x + 16, y + 30, texte, 28, largeur)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.name = "TacticsBloc_" + texte.validate_node_name()
-	return x + 16 + Charte.TITRE_FICHE.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density + 18
+	return x + 16 + Charte.TITRE_FICHE.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density + 18
 
 ## Fond d'une carte : panneau presque opaque, comme les plaques posées sur la pelouse.
 static func _fond() -> Color:

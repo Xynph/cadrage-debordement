@@ -239,7 +239,7 @@ func _tabs() -> void:
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		# Charte §7.1 : onglet en pilule ; actif = aplat crème, texte PANNEAU.
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		# Pilule de 44 unités, portée à 24 px affichés au moins à 720p (C.reach), centrée sur la même ligne.
 		var h_onglet := C.reach(44.0)
 		D.tab_state(bouton, Vector2(largeur, h_onglet), choisi, "")
@@ -331,7 +331,7 @@ func _onglet_joker(x: float, y: float) -> float:
 	bouton.text = libelle
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	var h := C.reach(44.0)
 	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
 	bouton.icon = null
@@ -357,7 +357,7 @@ func _onglet_prets(x: float, y: float) -> float:
 	bouton.text = libelle
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	var h := C.reach(44.0)
 	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
 	bouton.icon = null

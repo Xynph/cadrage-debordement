@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { allTestFiles, testFilesOnDisk, godotTestFiles, suitesForShard, planShards } = require('../ci/shard-tests.cjs');
 const { GODOT_SHARD_COUNT } = require('../ci/ci-jobs.cjs');
-const { classify, touchesGodot, readDiffs, suitesForCoverage, suitesLisantGodot, temoinGodotUi, suiteIsolee } = require('../ci/test-coverage.cjs');
+const { classify, touchesGodot, readDiffs, diffsDeLaFusion, modifiedSuites, suitesForCoverage, suitesLisantGodot, temoinGodotUi, suiteIsolee } = require('../ci/test-coverage.cjs');
 
 const modification = file => ({ file, status: 'M', oldMode: '100644', newMode: '100644' });
 const coverage = (files, event = 'pull_request') => classify(event, [files.map(modification)]);
@@ -316,6 +316,20 @@ test('diff Git complet des parents réels, y compris un chemin déjà corrigé d
   assert.equal(classifyCheckout('pull_request', { PR_BASE: base, PR_HEAD: head }), 'coverage=full\ngodot=false\ntests_modifies=\n');
   assert.equal(classifyCheckout('push', { BEFORE: base }), 'coverage=full\ngodot=false\ntests_modifies=\n');
   assert.equal(classifyCheckout('workflow_dispatch', {}), 'coverage=full\ngodot=false\ntests_modifies=\n');
+
+  // Main a avancé depuis l'événement : la base annoncée n'est plus le parent de la fusion de test. La couverture reste
+  // complète, mais une suite ajoutée par la PR reste dans les suites modifiées (sinon le mode rapide ne la joue pas).
+  git('switch', '-c', 'pr-suite', fork);
+  write('tests/godot-nouvelle.cjs', "require('./helpers/x');\n");
+  head = commit('suite ajoutée');
+  git('switch', '-c', 'main-avance', fork);
+  write('dist/style.css', 'body { color: green }\n');
+  commit('main avance');
+  git('merge', '--no-ff', '--no-edit', 'pr-suite');
+  assert.equal(readDiffs({ event: 'pull_request', base: fork, head }, git), null);
+  assert.deepEqual(modifiedSuites(diffsDeLaFusion({ event: 'pull_request', head }, git), cwd), ['tests/godot-nouvelle.cjs']);
+  assert.equal(diffsDeLaFusion({ event: 'push', head }, git), null);
+  assert.equal(classifyCheckout('pull_request', { PR_BASE: fork, PR_HEAD: head }), 'coverage=full\ngodot=true\ntests_modifies=tests/godot-nouvelle.cjs\n');
 
   git('switch', '-c', 'renamed', fork);
   git('mv', 'docs/réception du jeu.md', 'docs/rapport.md');

@@ -35,16 +35,51 @@ const ZONES := {
 	"croises": {"vue": "FB", "r": .04, "mot": "Genou", "cote": true},
 	"mollet": {"vue": "B", "r": .045, "mot": "Mollet", "cote": true},
 	"cheville": {"vue": "FB", "r": .025, "mot": "Cheville", "cote": true},
+	# Types de la marque « nomsBlessures » (22/12/2026).
+	"machoire": {"vue": "F", "r": .03, "mot": "Mâchoire", "cote": false},
+	"cervicales": {"vue": "FB", "r": .03, "mot": "Cou", "cote": false},
+	"clavicule": {"vue": "F", "r": .035, "mot": "Clavicule", "cote": true},
+	"acromio": {"vue": "FB", "r": .04, "mot": "Épaule", "cote": true},
+	"epaule_luxation": {"vue": "FB", "r": .045, "mot": "Épaule", "cote": true},
+	"pectoral": {"vue": "F", "r": .05, "mot": "Pectoral", "cote": true},
+	"cotes_fracture": {"vue": "F", "r": .05, "mot": "Côtes", "cote": true},
+	"dos": {"vue": "B", "r": .05, "mot": "Dos", "cote": false},
+	"avant_bras": {"vue": "FB", "r": .04, "mot": "Avant-bras", "cote": true},
+	"main": {"vue": "FB", "r": .03, "mot": "Main", "cote": true},
+	"pubalgie": {"vue": "F", "r": .04, "mot": "Bas-ventre", "cote": false},
+	"adducteurs": {"vue": "F", "r": .04, "mot": "Aine", "cote": true},
+	"quadriceps": {"vue": "F", "r": .06, "mot": "Cuisse", "cote": true},
+	"ischios_grave": {"vue": "B", "r": .06, "mot": "Ischios", "cote": true},
+	"ischios_rupture": {"vue": "B", "r": .06, "mot": "Ischios", "cote": true},
+	"genou_grave": {"vue": "F", "r": .035, "mot": "Genou", "cote": true},
+	"menisque": {"vue": "F", "r": .035, "mot": "Genou", "cote": true},
+	"rotulien": {"vue": "F", "r": .035, "mot": "Genou", "cote": true},
+	"mollet_grave": {"vue": "B", "r": .045, "mot": "Mollet", "cote": true},
+	"perone": {"vue": "F", "r": .04, "mot": "Jambe", "cote": true},
+	"tibia": {"vue": "F", "r": .04, "mot": "Jambe", "cote": true},
+	"achille": {"vue": "B", "r": .03, "mot": "Tendon d'Achille", "cote": true},
+	"cheville_grave": {"vue": "FB", "r": .025, "mot": "Cheville", "cote": true},
+	"cheville_fracture": {"vue": "FB", "r": .025, "mot": "Cheville", "cote": true},
+	"pied": {"vue": "F", "r": .03, "mot": "Pied", "cote": true},
 }
+## Type nouveau placé au même point qu'un type d'avant (les autres ont leur propre point dans POINTS).
+const MEME_POINT := {"cervicales": "cou", "acromio": "epaule", "epaule_luxation": "epaule", "cotes_fracture": "cotes", "quadriceps": "contusion",
+	"ischios_grave": "ischios", "ischios_rupture": "ischios", "genou_grave": "genou", "menisque": "genou", "rotulien": "genou",
+	"mollet_grave": "mollet", "cheville_grave": "cheville", "cheville_fracture": "cheville", "tibia": "perone"}
 ## Points des zones, en parts de la largeur et de la hauteur de chaque dessin : [côté droit du joueur, côté gauche].
 ## De face, la droite du joueur est à gauche de l'image ; de dos, à droite.
 const POINTS := {
 	"F": {"commotion": [Vector2(.50, .06), Vector2(.50, .06)], "cou": [Vector2(.50, .13), Vector2(.50, .13)], "epaule": [Vector2(.25, .22), Vector2(.76, .22)],
 		"cotes": [Vector2(.36, .33), Vector2(.64, .33)], "contusion": [Vector2(.38, .58), Vector2(.63, .58)], "genou": [Vector2(.36, .70), Vector2(.65, .70)],
-		"croises": [Vector2(.36, .70), Vector2(.65, .70)], "cheville": [Vector2(.33, .92), Vector2(.68, .92)]},
+		"croises": [Vector2(.36, .70), Vector2(.65, .70)], "cheville": [Vector2(.33, .92), Vector2(.68, .92)],
+		"machoire": [Vector2(.50, .085), Vector2(.50, .085)], "clavicule": [Vector2(.37, .185), Vector2(.63, .185)], "pectoral": [Vector2(.37, .25), Vector2(.63, .25)],
+		"avant_bras": [Vector2(.17, .41), Vector2(.83, .41)], "main": [Vector2(.07, .54), Vector2(.93, .54)], "pubalgie": [Vector2(.50, .48), Vector2(.50, .48)],
+		"adducteurs": [Vector2(.41, .58), Vector2(.59, .58)], "perone": [Vector2(.33, .81), Vector2(.68, .81)], "pied": [Vector2(.30, .97), Vector2(.71, .97)]},
 	"B": {"commotion": [Vector2(.50, .05), Vector2(.50, .05)], "cou": [Vector2(.50, .12), Vector2(.50, .12)], "epaule": [Vector2(.75, .22), Vector2(.25, .22)],
 		"ischios": [Vector2(.65, .60), Vector2(.36, .60)], "croises": [Vector2(.64, .70), Vector2(.36, .70)], "mollet": [Vector2(.66, .78), Vector2(.33, .78)],
-		"cheville": [Vector2(.65, .93), Vector2(.36, .93)]},
+		"cheville": [Vector2(.65, .93), Vector2(.36, .93)],
+		"dos": [Vector2(.50, .37), Vector2(.50, .37)], "avant_bras": [Vector2(.83, .41), Vector2(.17, .41)], "main": [Vector2(.93, .54), Vector2(.07, .54)],
+		"achille": [Vector2(.65, .89), Vector2(.36, .89)]},
 }
 const CAUSES := {"match": ["Match", "ball"], "entrainement": ["Entraînement", "train"], "rechute": ["Rechute", "renew"]}
 const PROTOCOLES := {"prudent": "Prudent", "standard": "Standard", "accelere": "Accéléré"}
@@ -95,6 +130,12 @@ static func _jj_mm(iso: String) -> String:
 	return "%s/%s" % [iso.substr(8, 2), iso.substr(5, 2)] if iso.length() >= 10 else ""
 
 ## Tout ce que la fenêtre affiche, calculé une fois (et lisible par les tests).
+## « Genou droit », « Côtes gauches » : le côté s'accorde en genre et en nombre avec la zone (fenêtre et fiche).
+static func cote_ecrit(mot: String, droite: bool) -> String:
+	var masculin := mot in ["Genou", "Mollet", "Ischios", "Pectoral", "Avant-bras", "Tendon d'Achille", "Pied"]
+	var accord := "s" if mot in ["Côtes", "Ischios"] else ""
+	return mot + " " + ((("droit" if masculin else "droite") if droite else "gauche") + accord)
+
 static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	var d := {}
 	var semaines := ceili(maxf(0.0, _n(j.get("injury"), 0.0)))
@@ -117,8 +158,7 @@ static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	var mot := str(zone.get("mot", ""))
 	d.zone = mot
 	if not zone.is_empty() and bool(zone.cote):
-		var masculin := mot in ["Genou", "Mollet", "Ischios"]
-		d.zone = mot + (" droit" if masculin else " droite") if d.droite else mot + " gauche"
+		d.zone = cote_ecrit(mot, d.droite)
 	# Les jauges.
 	var condition := _n(j.get("condition"))
 	var fatigue := _n(j.get("physicalLoad"))
@@ -269,7 +309,7 @@ static func texture(vue: String) -> Texture2D:
 static func point_zone(type: String, droite: bool, vue: String) -> Vector2:
 	var zone: Dictionary = ZONES.get(type, {})
 	if zone.is_empty() or not str(zone.vue).contains(vue): return Vector2(-1, -1)
-	var paire: Array = POINTS[vue].get(type, [])
+	var paire: Array = POINTS[vue].get(str(MEME_POINT.get(type, type)), [])
 	if paire.is_empty(): return Vector2(-1, -1)
 	return paire[0] if droite or not bool(zone.cote) else paire[1]
 

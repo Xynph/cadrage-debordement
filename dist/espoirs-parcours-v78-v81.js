@@ -40,7 +40,19 @@
   const cash=s=>s?.clubs?.[s.club]?.cash;
   // Carrière Monde : prix indexés sur les moyens du club (CDNativeAcademy.fee) ; ailleurs, prix historiques.
   const fee=(s,v)=>root.CDNativeAcademy?.fee?root.CDNativeAcademy.fee(s,v):v;
-  const stipend=(s,p,years)=>{const v=600+years*250+Math.max(0,Math.round(p.dev?.potential||p.rating)-60)*25;return fee(s,v);};
+  // Carrières à vrais choix (native/engine/choix-formation.cjs) : engager au-delà de la saison un jeune convoité et sans protection
+  // coûte aussi sa fidélisation ; sinon l'engagement de deux ans serait toujours la protection la moins chère.
+  // Jeunes suivis par un club (mêmes que CDEspoirsDynamicsV90V94.offers), gardés tant que le centre ne change pas.
+  let suivisMemo={cle:'',ids:new Set()};
+  const suivis=(s,D)=>{const cle=s.season+':'+s.club+':'+(s.development?.academy||[]).map(q=>q.id+'/'+q.age+'/'+(q.dev?.potential||q.rating)).join(',');
+    if(suivisMemo.cle!==cle)suivisMemo={cle,ids:new Set(D.offers(s).map(x=>x.id))};return suivisMemo.ids;};
+  const prime=(s,p,years)=>{
+    const R=root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES.depart:null,D=root.CDEspoirsDynamicsV90V94;
+    if(!R||!D||!s.v90to94||!s.v78to81||years<2||p.age<R.ageMin||p.age>R.ageMax||!suivis(s,D).has(p.id))return 0;
+    if((s.v78to81?.contracts||[]).some(x=>x.id===p.id&&x.expires>s.season)||(s.v90to94?.offers||[]).some(x=>x.id===p.id&&x.season===s.season))return 0;
+    return Math.round(D.retainFee(s,p)/10);
+  };
+  const stipend=(s,p,years)=>{const v=600+years*250+Math.max(0,Math.round(p.dev?.potential||p.rating)-60)*25;return Math.min(10000,fee(s,v)+prime(s,p,years));};
   const upgradeFee=(s,key,level)=>fee(s,level*(key==='facilities'?85000:55000));
   function transact(s,fn,save){
     const before=copy(s);
@@ -77,11 +89,22 @@
     return transact(s,()=>{
       const q=s.development.academy.find(x=>x.id===id);
       // Camp U20 fictif, sans modification des rencontres officielles.
-      const gain=Math.min(2,Math.max(0,q.dev.potential-q.rating));
-      q.rating=Math.min(q.dev.potential,99,q.rating+gain);
-      if(q.dev){q.dev.seasonStart=Math.min(q.dev.seasonStart,q.rating);q.dev.xp=0}
+      // Carrières à vrais choix (native/engine/choix-formation.cjs) : de l'expérience contre de la fraîcheur, donc du temps
+      // de jeu au club les semaines suivantes ; ailleurs, jusqu'à deux points de niveau tout de suite.
+      const regle=root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES.stage:null;
+      let gain;
+      if(regle){
+        const avant=q.rating;root.growPlayer(q,regle.xp,true);gain=Math.max(0,q.rating-avant);
+        q.condition=Math.max(35,(Number(q.condition)||75)-regle.condition);
+        const charge=Array.isArray(q.youthLoad)&&q.youthLoad.length===10?q.youthLoad:(q.youthLoad=[s.season,0,0,0,0,0,0,0,0,0]);
+        charge[4]=Math.min(100,charge[4]+regle.fatigue);
+      }else{
+        gain=Math.min(2,Math.max(0,q.dev.potential-q.rating));
+        q.rating=Math.min(q.dev.potential,99,q.rating+gain);
+        if(q.dev){q.dev.seasonStart=Math.min(q.dev.seasonStart,q.rating);q.dev.xp=0}
+      }
       st.u20.push({id,name:q.name,age:q.age,season:s.season,gain});
-      s.news.unshift('Stage international U20 fictif : '+q.name+' progresse de '+gain+' point(s).');
+      s.news.unshift(regle?'Stage international U20 : '+q.name+' rejoint le groupe.':'Stage international U20 fictif : '+q.name+' progresse de '+gain+' point(s).');
       s.news=s.news.slice(0,100);return true;
     },save);
   }
@@ -134,6 +157,8 @@
         if(p.dev&&p.rating<p.dev.potential){
           const gain=Math.min(p.dev.potential-p.rating,Math.floor(count/3));
           p.rating+=gain;
+          // Vrais choix : un niveau d'éducateurs ou d'installations compte dès le premier (tiers de point).
+          if(count%3&&p.rating<p.dev.potential&&root.CDChoixFormation?.actif(s))root.growPlayer(p,count%3/3,false);
         }
       }
     }

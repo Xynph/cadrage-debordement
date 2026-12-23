@@ -17,7 +17,7 @@ const DATA = require('../native/engine/club-mail.json');
 const M = require('./helpers/carriere-monde.cjs');
 const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
 
-const EFFETS = ['moral', 'confiance', 'supporters', 'medias', 'pression', 'satisfaction', 'fatigue', 'condition', 'plan', 'entrainement', 'focus', 'promesse', 'promouvoir', 'caisse', 'suite', 'appel', 'contratDS', 'consigneDS', 'orientation', 'pret', 'a2r', 'reprise', 'rechute', 'retour', 'doublon', 'repos_liste', 'specialiste', 'role'];
+const EFFETS = ['moral', 'confiance', 'supporters', 'medias', 'pression', 'satisfaction', 'fatigue', 'condition', 'plan', 'entrainement', 'focus', 'promesse', 'promouvoir', 'fideliser', 'caisse', 'suite', 'appel', 'contratDS', 'consigneDS', 'orientation', 'pret', 'a2r', 'reprise', 'rechute', 'retour', 'doublon', 'repos_liste', 'specialiste', 'role'];
 
 test('Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »', () => {
   // Décision de Léo (18/11/2026) : action = arrêt à lui seul ; info = arrêt d'info du jour ; routine = jamais seule.

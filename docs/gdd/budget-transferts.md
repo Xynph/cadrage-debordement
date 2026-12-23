@@ -183,11 +183,11 @@ Valeurs proposées (`native/engine/budget-transferts.json`) :
 
 | Clé | Valeur | Plage sûre |
 | --- | --- | --- |
-| `taux.elite` (Top 14) | 0,015 | 0,010 – 0,025 |
-| `taux.accession` (Pro D2) | 0,015 | 0,010 – 0,025 |
-| `taux.defaut` (autres championnats) | 0,015 | 0,010 – 0,025 |
+| `taux.elite` (Top 14) | 0,03 | 0,010 – 0,035 |
+| `taux.accession` (Pro D2) | 0,03 | 0,010 – 0,035 |
+| `taux.defaut` (autres championnats) | 0,03 | 0,010 – 0,035 |
 | `ambition.mecene` / `entreprise` / `association` | 1,3 / 1,0 / 0,7 | 0,5 – 1,6 |
-| `confiance.min` / `confiance.max` (confiance 0 → 100) | 0,75 / 1,25 | 0,6 – 1,4 |
+| `confiance.min` / `confiance.max` (confiance 0 → 100) | 0,5 / 1,25 | 0,4 – 1,4 |
 | `tresorerie.min` / `tresorerie.max` (caisse / réserve) | 0,5 / 1,5 | 0,3 – 2 |
 | `plancher` / `plafond` (part des recettes) | 0,005 / 0,04 | 0,003 – 0,008 / 0,03 – 0,06 |
 | `matelas.fixe` / `matelas.partReserve` | 400 000 € / 0,5 | 300 k – 600 k / 0,3 – 0,8 |
@@ -199,8 +199,13 @@ Valeurs proposées (`native/engine/budget-transferts.json`) :
 | `rallonge.arrondi` | 1 000 € | 1 000 – 10 000 € |
 | `partReport` | 0,25 | 0 – 0,5 |
 
+**Audit d'équilibre du 20/12/2026** (`captures/equilibre-carriere/RAPPORT.md`, choix de Léo) : sur trois saisons passives,
+l'enveloppe du club 29 (160 à 210 k€) n'était jamais dépensée et la caisse montait de 2,3 à 3,5-3,8 M€ ; la confiance du
+conseil ne pesait presque pas (facteur 0,75 à 1,25). `taux` 0,015 → **0,03** partout et `confiance.min` 0,75 → **0,5**.
+Les lignes de journal sans la marque `enveloppeBudget` se rejouent avec l'ancien réglage (`ancien` dans le même fichier).
+
 Exemple (Castres Tarn Rugby, Top 14, carrière Monde neuve) : recettes 29,6 M€, entreprise actionnaire,
-confiance 72, caisse 3,7 M€, réserve 3,78 M€ → 29,6 M × 0,015 × 1,0 × 1,11 × 0,98 ≈ 483 000, soit **480 000 €** ;
+confiance 72, caisse 3,7 M€, réserve 3,78 M€ → 29,6 M × 0,03 × 1,0 × 1,04 × 0,98 ≈ 904 000, soit **900 000 €** (480 000 € avant le 20/12/2026) ;
 caisse − matelas = 3,7 M − 1,89 M = 1,81 M€ (non limitant).
 
 ## Calibrage sur données réelles (19/11/2026)
@@ -273,7 +278,7 @@ joués Pro D2 ne passe pas sous la moitié de la réserve. Dynamique pluri-saiso
 
 - **Caisse sous le matelas** (saison déficitaire) : disponible = 0 ; raison « La caisse ne permet plus de
   transfert : elle doit rester au-dessus de X € ».
-- **Confiance à 0** : facteur 0,75, jamais zéro ; le plancher garantit un minimum.
+- **Confiance à 0** : facteur 0,5 (0,75 avant le 20/12/2026), jamais zéro ; le plancher garantit un minimum.
 - **Club sans réserve lisible** (budget de saison illisible) : réserve = matelas fixe ; facteur trésorerie
   calculé sur ce matelas.
 - **Carrière sans budget de saison** (`budgetActif()` faux : anciennes carrières non marquées) : pas

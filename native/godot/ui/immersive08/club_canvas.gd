@@ -63,7 +63,7 @@ static func _header(app: Control, canvas: Control, tab: String) -> void:
 		var libelle: String = str(onglets[i][1])
 		var choisi := key == tab or (key == "overview" and tab == "territory")
 		var id := "ClubTab_" + key
-		var largeur := C.DISPLAY.get_string_size(libelle, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(22))).x / C.density + 44
+		var largeur := C.DISPLAY.get_string_size(libelle, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(22))).x / C.density + 44
 		var bouton := Button.new()
 		bouton.name = id
 		bouton.text = libelle
@@ -71,7 +71,7 @@ static func _header(app: Control, canvas: Control, tab: String) -> void:
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		# Charte §7.1 : onglet en pilule, bas de casse, comme les onglets de la coque ; actif = aplat crème, texte PANNEAU.
 		bouton.add_theme_font_override("font", C.DISPLAY)
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 		D.tab_state(bouton, Vector2(largeur, 46), choisi, "")
 		bouton.icon = null
 		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 18)

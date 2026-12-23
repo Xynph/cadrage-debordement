@@ -117,10 +117,17 @@ const MAX_CARTES_DEPART = 60;
   const fold = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   // Type de blessure (données « blessures ») : parmi ceux dont la durée couvre l'indisponibilité, au poids de la ligne,
   // par empreinte stable du joueur et du jour (aucun tirage dans le flux de hasard du moteur).
+  const tables = {};
+  function tableBlessures(ancien) {
+    return tables[ancien] ??= Object.fromEntries(Object.entries(BL.types || {}).filter(([, t]) => !ancien || t.noms !== true)
+      .map(([k, t]) => [k, ancien || !t.nouveau ? t : { ...t, ...t.nouveau }]));
+  }
   function injuryKind(p, s, d) {
     // Protocole commotion en cours : la blessure est la commotion. Lignes de journal sans la marque amicauxJouables : comme alors.
     if (globalThis.nativeAncienAmicaux !== true && p.commotion?.protocole && BL.types?.commotion) return 'commotion';
-    const weeks = Number(p.injury) || 0, types = BL.types || {};
+    // Marque « nomsBlessures » : table élargie (types « noms », durée et poids « nouveau ») ; ligne de journal sans elle : table d'avant.
+    // Réglage de consignes (set_tactics) : sa ligne ne porte jamais la marque (journal léger), donc table d'avant en direct comme au rejeu.
+    const weeks = Number(p.injury) || 0, types = tableBlessures(globalThis.nativeAncienNomsBlessures === true || (typeof nativeCommand === 'string' && nativeCommand === 'set_tactics'));
     const line = (BL.avants || []).some(w => fold(p.pos).includes(w)) ? 'avants' : 'arrieres';
     let pool = Object.entries(types).filter(([, t]) => weeks >= t.semaines[0] && weeks <= t.semaines[1] && (t.poids?.[line] ?? 1) > 0);
     if (!pool.length) pool = Object.entries(types).filter(([, t]) => (t.poids?.[line] ?? 1) > 0).sort((a, b) => Math.abs(a[1].semaines[1] - weeks) - Math.abs(b[1].semaines[1] - weeks)).slice(0, 1);
@@ -729,6 +736,10 @@ const MAX_CARTES_DEPART = 60;
       const dernier = st.memo.veilleDerby || {}, mots = k => (t.variantes?.[k] || []);
       const choisir = k => { const l = mots(k); if (!l.length) return -1; let n = hash(F.d + '|' + F.next.id + '|' + k) % l.length; if (l.length > 1 && n === dernier[k]) n = (n + 1) % l.length; return n; };
       const g = choisir('gabi'), su = choisir('supporters');
+      // Un enfant du pays dans la feuille du moment (enfants-pays.cjs) : Gabi parle de lui.
+      let gabi = mots('gabi')[g] || '';
+      const local = nativeSystems.domain('enfantsPays')?.surLaFeuille(F.s) || [], pays = mots('pays');
+      if (local.length && pays.length) gabi = pays[hash(F.next.id + '|pays') % pays.length].replaceAll('{joueur}', local[hash(F.next.id + '|joueur') % local.length].name);
       let rappel = '', duel = {};
       try {
         const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 5);
@@ -743,7 +754,7 @@ const MAX_CARTES_DEPART = 60;
             + 'Bilan : ' + [plur(b.won, 'victoire', 'victoires'), plur(b.drawn, 'nul', 'nuls'), plur(b.lost, 'défaite', 'défaites')].join(', ') + '.';
         }
       } catch (e) { rappel = ''; }
-      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi: mots('gabi')[g] || '', supporters: mots('supporters')[su] || '', rappel } }];
+      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi, supporters: mots('supporters')[su] || '', rappel } }];
     },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];
@@ -954,6 +965,13 @@ const MAX_CARTES_DEPART = 60;
         .sort((a, b) => (b.dev?.potential || 0) - (a.dev?.potential || 0) || String(a.id).localeCompare(String(b.id)))[0];
       if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: { ...playerVars(p), note: p.rating, potentiel: Number(p.dev?.potential) || 0 } }];
+    },
+    // Jeune du centre convoité et sans protection (academy.cjs convoites, carrières à vrais choix) : prévenu au printemps, à temps
+    // pour le fidéliser. Une fois par jeune et par saison, le plus décidé d'abord ; seul un jeune annoncé peut partir.
+    jeune_convoite(F, t) {
+      if (typeof CDNativeAcademy === 'undefined' || typeof CDNativeAcademy.convoites !== 'function' || semaineMonde(F.s) < (t.seuils?.semaine ?? 28)) return [];
+      return CDNativeAcademy.convoites(F.s).filter(x => x.tir < x.chance + (t.seuils?.marge ?? 10)).slice(0, t.seuils?.candidats ?? 4)
+        .map(x => ({ key: x.p.id + ':' + F.s.season, player: x.p.id, club: x.clubs[0].club, vars: { ...playerVars(x.p), rival: F.s.clubs[x.clubs[0].club]?.name || '' } }));
     },
     rapport_centre(F) {
       if (F.dow !== 4) return [];
@@ -1185,6 +1203,9 @@ const MAX_CARTES_DEPART = 60;
     return n;
   }
 
+  // Courrier à décision : il propose des réponses au manager (plan adverse, discipline…), lui demande d'agir (joker médical) ou annonce
+  // une offre à régler sur son écran avant une date (drapeau `aRegler` du type).
+  const aDecision = t => (t.reponses || []).length > 0 || t.nature === 'action' || t.aRegler === true;
   function receive(s, d) {
     typeInjuries(s, d);
     const st = ensure(s), F = facts(s, d);
@@ -1235,16 +1256,19 @@ const MAX_CARTES_DEPART = 60;
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
     // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
     let received = recit && !plafondAncien() ? 1 : 0;
-    const players = new Set();
+    const players = new Set(), plafond = plafondJour(s), libre = plafond === Infinity, sansPlafond = s.courrierSansLimite?.version >= 2;
     for (const c of candidates) {
-      if (received >= (C.maxParJour ?? 3)) break;
+      if (received >= plafond) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
-      if (!c.suite && !t.horsPlafond && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
-      // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
-      if (c.player && players.has(c.player)) continue;
+      // Plafond de la semaine : plus aucun depuis la version 2 du marqueur (23/12/2026), sinon une lettre dont le jour est passé se
+      // perd. Version 1 : les courriers du lundi le remplissaient avant la veille du match, il n'y vaut plus pour un courrier à décision.
+      if (!c.suite && !sansPlafond && !t.horsPlafond && !(libre && aDecision(t)) && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
+      // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour. Version 2 : seulement pour deux lettres de repos, qui diraient la
+      // même chose ; sinon un anniversaire ou un jalon tombé le jour d'une autre lettre se perdait.
+      if (c.player && players.has(c.player) && (!sansPlafond || c.repos && st.memo.repos?.joueurs?.[c.player] === d)) continue;
       const n = (t.formulations || []).filter(x => !x.motif).length || 1;
       let f = hash(d + '|' + s.club + '|' + key) % n;
       if (n > 1 && st.memo.lastF[c.type] === f) f = (f + 1) % n;
@@ -1436,6 +1460,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.promesse) out.push('Promesse de temps de jeu (3 rencontres)');
     if (e.role) out.push({ revoir: 'Un rôle de moins', patienter: 'Deux matchs de répit', laisser: 'Sur la liste des transferts', refuser: 'Il reste, sans prolonger' }[e.role] || e.role);
     if (e.promouvoir) out.push('Premier contrat professionnel');
+    if (e.fideliser) { const f = mail && typeof CDNativeAcademy !== 'undefined' ? CDNativeAcademy.fidelisation(S, mail.player) : null; out.push(f?.prix ? 'Coût ' + euros(f.prix) + ' €' : 'Il reste au centre'); }
     if (Number.isFinite(e.caisse) && e.caisse) out.push((e.caisse > 0 ? 'Recette ' : 'Coût ') + euros(Math.abs(e.caisse)) + ' €');
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; out.push('Frais ' + euros(sx.frais || 1500) + ' € ; amende annulée ou portée à ' + euros(sx.alourdie || 7500) + ' €'); }
     if (e.doublon) out.push({ rotation: 'Cadres fatigués en récupération jusqu’au match', forte: 'Meilleure feuille possible', jeunes: 'Jeunes du centre : premier contrat professionnel' }[e.doublon] || e.doublon);
@@ -1501,6 +1526,7 @@ const MAX_CARTES_DEPART = 60;
     // Promouvoir un jeune (promoteYouth) est refusé tant que la journée reste ouverte : après le match, S.live demeure
     // jusqu'à la clôture de la semaine, même résultat confirmé (même garde que la promesse de temps de jeu).
     if ((e.promouvoir || e.doublon === 'jeunes') && s.live) return 'Promotion possible une fois la journée close.';
+    if (e.fideliser) { const raison = typeof CDNativeAcademy === 'undefined' ? 'Indisponible.' : CDNativeAcademy.fidelisation(s, m.player).refus; if (raison) return raison; }
     if (e.promouvoir) {
       const y = (s.development?.academy || []).find(x => x.id === m.player);
       if (!y) return 'Ce jeune n’est plus au centre.';
@@ -1597,7 +1623,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.promesse) return 'promesse';
     if (e.role === 'revoir' || e.role === 'laisser') return 'direction';
     if (e.role === 'patienter') return 'attente';
-    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
+    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || e.fideliser || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
     if (e.doublon || e.repos_liste) return 'competition';
     if (pos('caisse')) return 'argent';
     if (pos('medias') || pos('supporters')) return 'presse';
@@ -1740,6 +1766,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
     if (e.role) check(rolePromisRepondre(p, e.role) === true, 'réponse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
+    if (e.fideliser) check(CDNativeAcademy.fidelisation(s, m.player).agir?.() === true, 'fidélisation refusée');
     if (e.contratDS) {
       check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
       if (e.contratDS === 'forcer' && !dsContratsHistorique()) {
@@ -2043,6 +2070,13 @@ const MAX_CARTES_DEPART = 60;
   // Plafond du jour (cadence.maxParJour) : le récit de défaite compte parmi les mails du jour, comme les lettres du conseil
   // (defis-conseil.cjs) ; ligne de journal sans marque « plafondRecit » : il passait en plus des autres (jusqu'à 4 le même jour).
   const plafondAncien = () => globalThis.nativeAncienPlafondRecit === true;
+  // Décision de Léo (22/12/2026) : « on peut retirer la limite ». Une carrière créée depuis porte S.courrierSansLimite (posé à la
+  // création seulement, worker.cjs ; marque « courrierSansLimite » sur la ligne new_career du journal) : plus aucun plafond de mails
+  // par jour, ni pour la tournée, ni pour le récit de défaite, ni pour les lettres du conseil (defis-conseil.cjs). Version 2 (marque
+  // « courrierSansPlafond », 23/12/2026 : « aucune lettre évincée ») : ni plafond par semaine, ni « un joueur n'écrit qu'une fois par jour »
+  // (receive) ; seuls restent les délais de repos des types. Version 1 (carrières créées entre les deux) : ces deux règles restent, le
+  // plafond par semaine pour les seuls courriers sans décision (aDecision). Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
+  const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
   const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
   function genreDefaite(F, r, blesse) {
     const ecart = r.them - r.us;
@@ -2069,7 +2103,7 @@ const MAX_CARTES_DEPART = 60;
     if (!genre) return false;
     if (t.intervalle && st.memo.lastType?.defaite_recit && d < shift(st.memo.lastType.defaite_recit, t.intervalle)) return false;
     // Boîte déjà pleine ce jour : le récit attend la réception du lendemain (fenêtre de trois jours après le match).
-    if (!crise && !plafondAncien() && mailsDuJour(st, d) >= (C.maxParJour ?? 3)) return false;
+    if (!crise && !plafondAncien() && mailsDuJour(st, d) >= plafondJour(s)) return false;
     const adversaire = F.name(r.opp), score = r.us + '-' + r.them, cap = captain(F);
     const jeune = genre === 'suspense' ? joues.filter(x => (Number(x.p.age) || 99) <= 22 && x.minutes >= 40).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null : null;
     // Qui parle : le jeune resté jusqu'au bout, le service médical pour une blessure, sinon le capitaine (jamais un blessé qui parle d'un autre).
@@ -2243,6 +2277,7 @@ const MAX_CARTES_DEPART = 60;
   }
 
   function validate(s) {
+    check(!s || s.courrierSansLimite === undefined || (obj(s.courrierSansLimite) && [1, 2].includes(s.courrierSansLimite.version) && Object.keys(s.courrierSansLimite).length === 1), 'marqueur du courrier sans limite invalide');
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
     check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && obj(st.memo), 'boîte invalide');
@@ -2288,6 +2323,22 @@ const MAX_CARTES_DEPART = 60;
     if (!date(d) || st.sent[key]) return false;
     st.sent[key] = d;
     st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f: 0, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+
+  // Convoité déjà prévenu cette saison ? null quand cette carrière ne reçoit pas de courrier (cadence hebdomadaire).
+  function conviteAnnonce(s, id) {
+    if (!world(s) || !obj(s.clubMail) || !date(s.clubMail.last)) return null;
+    return !!s.clubMail.sent['jeune_convoite:' + id + ':' + s.season];
+  }
+  // Lettre du directeur du centre après le départ d'un jeune convoité (academy.cjs, bascule de saison).
+  function deposerJeuneParti(s, cle, vars, club) {
+    if (!TYPES.jeune_parti || !world(s)) return false;
+    const d = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s), st = ensure(s), key = 'jeune_parti:' + cle;
+    if (!date(d) || st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'jeune_parti', date: d, f: hash(key) % TYPES.jeune_parti.formulations.length, vars: sanitize(vars), player: null, club, status: 'info', choice: null });
     while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
   }
@@ -2360,7 +2411,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, deposerDeparts, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, conviteAnnonce, deposerJeuneParti, deposerDeparts, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

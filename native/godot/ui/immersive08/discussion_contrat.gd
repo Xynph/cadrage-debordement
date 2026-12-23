@@ -94,7 +94,7 @@ static func entete(app: Control, cadre: Control, parent: Control, W: float, joue
 	bloc.name = "Transfert_commun_joueur"
 	T.visage(app, bloc, Rect2(28, 26, 96, 96), player_id, joueur)
 	var nom_joueur := Kit.casse(str(joueur.get("nom", joueur.get("name", "—"))))
-	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 12.0, 480.0)
+	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 12.0, 480.0)
 	T.nom(app, bloc, Rect2(144, 24, largeur_nom, 52), nom_joueur, player_id, "Transfert_commun_nom", 38, COULEURS.texte, Charte.TITRE_FICHE)
 	var p := T.personne(app, player_id)
 	var notre := T.notre_joueur(app, player_id)
@@ -264,7 +264,7 @@ static func fil(app: Control, parent: Control, zone: Rect2, echanges: Array, ctx
 		var exact := Salary.exact(e.get("montant", 0)) if str(e.get("unite", "eur")) == "eur_sem" else T.montant(e)
 		var somme := T.chiffre(bulle, 16, 68, "—" if annonce_rival else exact, couleur, 28, largeur * .45)
 		somme.name = "Transfert_commun_fil_montant_%d" % i
-		var vx := 16.0 + minf(largeur * .45, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density) + 10.0
+		var vx := 16.0 + minf(largeur * .45, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density) + 10.0
 		if semaine and e.get("saisons") != null and not annonce_rival:
 			vx += T.pastille(bulle, vx, 40, "%d saison%s" % [int(e.saisons), "s" if int(e.saisons) > 1 else ""], COULEURS.duree, "calendar", "Transfert_commun_fil_saisons_%d" % i) + 8.0
 		var verdict := _verdict(e, nous, kind)
@@ -308,7 +308,7 @@ static func _bulle_sujet(fil: Control, zone: Rect2, sujet: Dictionary, ctx: Dict
 		if sorte == "chiffre":
 			var l := T.chiffre(bulle, x, 68, str(piece[0]), piece[1], 30, zone.size.x - x - 16)
 			if not str(piece[3]).is_empty(): l.name = str(piece[3])
-			var lw := minf(zone.size.x - x - 16, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density)
+			var lw := minf(zone.size.x - x - 16, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density)
 			l.size.x = C.px(lw + 4)
 			x += lw + 26.0
 		elif sorte == "mot":
@@ -393,7 +393,7 @@ static func recap(parent: Control, y: float, W: float, lignes: Array, choisi: St
 		valeur.name = "Transfert_contrat_recap_%s_valeur" % cle
 		var pastille: Array = l.get("pastille", [])
 		if not pastille.is_empty():
-			var lw := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density
+			var lw := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density
 			var lp := Pieces.largeur_pastille(str(pastille[0]), "x")
 			# Place réelle du titre (« SALAIRE /AN » comme « /SEM. ») : l'estimation reste dès qu'elle tient entre titre et montant.
 			var lt := minf(190.0, titre_l.get_theme_font("font").get_string_size(titre_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre_l.get_theme_font_size("font_size")).x / C.density)

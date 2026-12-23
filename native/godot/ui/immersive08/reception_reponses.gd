@@ -110,6 +110,7 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 		elif destination in ["international", "national_job"]:
 			var caption := "Voir les offres de sélection" if destination == "national_job" else "Ouvrir les sélections"
 			if _has_match_sheet(app, event): caption = "Préparer la feuille de match"
+			elif _est_annonce(app, event): caption = "Voir la liste"
 			elif _is_club_return(app, event): caption = "Voir le retour" if _retour_doublon(app) else "Voir l’effectif"
 			D.button(card,_action_rect(0,top),caption,Callable(Canvas, "_open_related").bind(app, message, _open_international.bind(app,event)),true,"arrow",false,app.accent,"InboxOpenInternational")
 	else:
@@ -130,7 +131,11 @@ static func _actions(card: Panel, app: Control, state: Dictionary, message: Dict
 			var gabarit: Control = app.root_content.get_node_or_null("ImmersiveLayout") if is_instance_valid(app.get("root_content")) else null
 			var echelle: float = gabarit.scale.y if gabarit != null and gabarit.scale.y > 0.0 else 1.0
 			action.add_theme_font_size_override("font_size", maxi(action.get_theme_font_size("font_size"), ceili(12.0 / echelle - .02)))
-		# « Le recevoir » (lot 5) reste l'action principale (aplat doré) : c'est elle qui ouvre l'entretien.
+		# « Le recevoir » (lot 5) reste l'action principale du courrier, en aplat crème : le seul doré de l'écran est « Continuer ».
+		elif id == "InboxClubMailRecevoir":
+			C.style_bouton_contour(action, 19)
+			for etat in ["normal", "hover", "pressed"]: (action.get_theme_stylebox(etat) as StyleBoxFlat).bg_color = C.IVORY if etat == "normal" else C.Charte.PAPIER_SURVOL if etat == "hover" else C.Charte.PAPIER_PRESSE
+			for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: action.add_theme_color_override(cle, C.Charte.PANNEAU)
 		elif id == "InboxKeepPreparation":
 			C.style_bouton_lien(action, 19)
 	_serrer(card)
@@ -195,6 +200,12 @@ static func _open_international(app: Control, event: Dictionary) -> void:
 	else:
 		app.management_ui.international_nation = str(event.get("nation", ""))
 	app._navigate("Sélections")
+	if _est_annonce(app, event): load("res://ui/selections_echange.gd").ouvrir(app)
+
+## Courrier de la liste annoncée encore ouverte (avant le premier jour du rassemblement).
+static func _est_annonce(app: Control, event: Dictionary) -> bool:
+	var liste: Dictionary = load("res://ui/selections_echange.gd").annonce(app.model.get("international", {}))
+	return not liste.is_empty() and str(event.get("id", "")) == "annonce/%s/%s/%s" % [liste.competitionId, liste.nation, liste["from"]]
 
 static func _retour_doublon(app: Control) -> bool:
 	return not (Doublon.donnees(app.model).get("retours", []) as Array).is_empty()

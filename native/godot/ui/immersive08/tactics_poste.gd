@@ -82,7 +82,8 @@ static func poser(parent: Control, zone: Rect2, lettre: Dictionary, familiarite:
 		var cadre := Rect2(marque_a.position - zone.position - Vector2(x1, 0), marque_a.size) if ailleurs else Rect2(xm, -2 if C.dense() else 1, lm, h + (4 if C.dense() else -2))
 		var marque := D.rect(boite, cadre, Color(couleur_m, 0.16), Charte.RAYON_PILULE)
 		marque.name = "Marque"
-		var texte := D.text(marque, lm / 2.0, cadre.size.y / 2.0 + 5, str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13, couleur_m, 700, lm, HORIZONTAL_ALIGNMENT_CENTER, true)
+		# Petite fenêtre, sous le nom du terrain : la pilule ne fait que 11 px, le mot s'y centre au lieu d'en sortir par le haut.
+		var texte := D.text(marque, lm / 2.0, cadre.size.y / 2.0 + (9 if ailleurs and C.dense() else 5), str((MOTS_COURTS if court else MOTS).get(familiarite, "")), 13, couleur_m, 700, lm, HORIZONTAL_ALIGNMENT_CENTER, true)
 		texte.name = "MarqueMot"
 	if attenue: boite.modulate = Color(1, 1, 1, .45)
 	return boite

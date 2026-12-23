@@ -175,6 +175,28 @@ func clubs() -> void:
 	check(pour != null and int(pour.get_meta("rang")) == int(r.rang) and int(r.rang) >= 1, "Chiffres clés : rang des points marqués (%s)" % str(r.rang))
 	check(found("StatsTop_points_0") != null, "Meilleurs joueurs")
 
+## Deux clubs presque superposés : aucun nom ne se pose sur le blason du voisin.
+class PageFactice extends RefCounted:
+	var identities := {1: {"id": 1, "name": "Alpha XV"}, 2: {"id": 2, "name": "Bravo XV"}}
+	var own := {}
+
+func nuage_superpose() -> void:
+	var toile := Control.new()
+	root.add_child(toile)
+	var centres: Array[Vector2] = [Vector2(300, 200), Vector2(306, 212)]
+	var blasons: Array[Control] = []
+	for centre: Vector2 in centres:
+		blasons.append(Stats.D.rect(toile, Rect2(centre - Vector2(20, 20), Vector2(40, 40)), Color.WHITE))
+	var points: Array = [[{"id": 1}, 300.0, 200.0], [{"id": 2}, 306.0, 212.0]]
+	Stats._etiquettes_nuage(PageFactice.new(), toile, Rect2(0, 0, 600, 400), points, func(x: float, y: float) -> Vector2: return Vector2(x, y), 40.0)
+	await settle(4)
+	var noms := toile.find_children("StatsNuageNom_*", "Label", true, false)
+	check(noms.size() == 2, "Nuage superposé : deux noms (%d)" % noms.size())
+	for l: Control in noms:
+		var voisin: Control = blasons[1] if str(l.name) == "StatsNuageNom_1" else blasons[0]
+		check(not l.get_global_rect().grow(-2).intersects(voisin.get_global_rect().grow(-2)), "Nuage superposé : %s hors du blason voisin" % l.name)
+	toile.queue_free()
+
 func saison() -> void:
 	await press("StatsVue_saison")
 	var st := stats()
@@ -304,6 +326,7 @@ func run() -> void:
 	check(int(stats().get("jouees", 0)) >= 2, "Deux journées jouées (%s)" % str(stats().get("jouees")))
 	await joueurs()
 	await clubs()
+	await nuage_superpose()
 	await saison()
 	await menu_et_coupe()
 	if not captures.is_empty(): await taille(TAILLES[0])

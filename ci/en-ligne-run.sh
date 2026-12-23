@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|plancher-pot|strategie-finances|precedemment) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|plancher-pot|strategie-finances|precedemment) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -231,6 +231,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/groupe-selection"
     phase "captures groupe du sélectionneur (feuille de match, fenêtre Groupe ; 720p, 1440p, 1080p)" captures-groupe-selection.log \
       env CD_GROUPE_SELECTION_OUTPUT="$cap/groupe-selection" node --test tests/godot-selections-groupe.cjs
+  fi
+  if veut direct-seul; then
+    mkdir -p "$cap/direct-seul"
+    phase "captures match en direct du sélectionneur sans club (feuille, avant-match, direct, après-match)" captures-direct-seul.log \
+      env CD_SELECTION_DIRECT_CAPTURES="$cap/direct-seul" node --test tests/godot-selection-direct-seul.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"

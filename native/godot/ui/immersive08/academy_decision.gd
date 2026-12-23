@@ -56,7 +56,7 @@ func _strip() -> void:
 	nom.focus_mode = Control.FOCUS_ALL
 	nom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	nom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
-	nom.add_theme_font_size_override("font_size", maxi(12, C.px(32)))
+	nom.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(32)))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: nom.add_theme_color_override(etat, Charte.IVOIRE)
 	var plat := C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0)
 	plat.content_margin_left = 0
@@ -72,7 +72,7 @@ func _strip() -> void:
 	# Largeur du texte (≤ 480) : le seul « i » suit le nom, comme dans les lignes (écart du vérificateur, 29/11).
 	var police_nom := Charte.TITRE_EXTRA_ITALIQUE as Font
 	var largeur_nom := 480.0
-	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(32))).x / C.density + 6.0)
+	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(32))).x / C.density + 6.0)
 	D.place(nom, Rect2(22, 30, largeur_nom, 44))
 	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
 	# Niveau, tendance du Niveau, potentiel, à droite du nom (bloc « Décision » de la maquette).
@@ -271,7 +271,8 @@ func _pastilles_raison(p: Dictionary) -> HFlowContainer:
 func _duo_lettres(p: Dictionary, potentiel_d_abord: bool) -> HBoxContainer:
 	var duo := HBoxContainer.new()
 	duo.name = "AcademyDuoLettres"
-	duo.add_theme_constant_override("separation", C.px(6))
+	# 4 px au moins : « niv. » au plancher ne colle pas à la pastille qui le précède (1280 × 720).
+	duo.add_theme_constant_override("separation", maxi(4, C.px(6)))
 	duo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var paires := [["pot.", "potential"], ["niv.", "rating"]] if potentiel_d_abord else [["niv.", "rating"], ["pot.", "potential"]]
 	for paire: Array in paires:

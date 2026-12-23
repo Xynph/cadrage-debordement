@@ -16,17 +16,10 @@ func check(value: bool, message: String) -> void:
 func settle() -> void:
 	for frame in 12: await process_frame
 
-## Infos, En attente : leur pastille, montrée seulement quand l'état a du courrier (sinon la vue vide est ouverte par l'état).
+## Vues « Tous » et « À traiter » (Léo, 22/12/2026) : plus d'onglet « Infos » ni « En attente ».
 func choose_state(key_name: String) -> void:
-	var chip := app.find_child("InboxActivity_" + key_name, true, false) as Button
-	var count: int = Reading.counts(app.Immersive.Reception._messages(app), app.model)[key_name]
-	check((chip != null) == (count > 0), "Filtre d'état présent si et seulement s'il a du courrier : " + key_name)
-	if chip != null: chip.pressed.emit()
-	else:
-		var state: Dictionary = app.Immersive.Reception._state(app)
-		state.activity_filter = key_name
-		state.selected = ""
-		app._render()
+	for gone in ["info", "waiting"]: check(app.find_child("InboxActivity_" + gone, true, false) == null, "Plus d'onglet d'état : " + gone)
+	(app.find_child("InboxFolder0" if key_name == "all" else "InboxActivity_" + key_name, true, false) as Button).pressed.emit()
 	await settle()
 
 func key(code: int) -> void:
@@ -91,13 +84,13 @@ func run() -> void:
 	await capture("01-reception-tous")
 	await activate("InboxFolder0")
 	var state: Dictionary = app.Immersive.Reception._state(app)
-	check(state.activity_filter == "all" and int(state.folder) == 0, "Onglet « À décider » activé au clavier")
+	check(state.activity_filter == "all" and int(state.folder) == 0, "Onglet « Tous » activé au clavier")
 	await activate("InboxPressInvitation")
 	var selected := str(state.selected)
 	check(not selected.is_empty(), "Invitation sélectionnée explicitement")
 	await capture("02-decision-presse")
 	check(not app.contextual_director.active(), "Lire l’invitation ne déclenche pas encore le rendez-vous")
-	await choose_state("info")
+	await choose_state("all")
 	var rows := app.find_child("InboxMessageRows",true,false)
 	var buttons: Array = rows.get_children().filter(func(node): return node is Button and node.has_meta("message_id"))
 	check(not buttons.is_empty(), "Informations réelles présentes")
@@ -106,8 +99,6 @@ func run() -> void:
 		buttons[0].grab_focus(); await key(KEY_DOWN)
 		check(state.selected == next_id, "Flèche bas sélectionne le courrier suivant sans commande")
 	await capture("03-informations")
-	await choose_state("waiting")
-	check(app.find_child("InboxOpenPressInvitation",true,false) == null, "Aucune conférence disponible inventée dans En attente")
 	await activate("InboxFolder0")
 	var expiry: Array = app.Immersive.Reception._messages(app).filter(func(message: Dictionary): return message.get("season_expiry",false))
 	check(not expiry.is_empty(), "Courrier réel d'échéance disponible dans la carrière témoin")

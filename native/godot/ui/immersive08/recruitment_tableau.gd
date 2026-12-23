@@ -88,7 +88,7 @@ func _entetes() -> void:
 	# Ligne de base des en-têtes sans tri : 22 dès 1080p ; à 720p (bande portée à 24 px) elle suit le texte centré des boutons de tri.
 	var base := 22.0
 	if C.dense():
-		var taille_texte := maxi(12, C.px(16))
+		var taille_texte := maxi(C.plancher, C.px(16))
 		base = ((float(C.px(_h_entete())) - Charte.TITRE_GRAS.get_height(taille_texte)) / 2.0 + Charte.TITRE_GRAS.get_ascent(taille_texte)) / C.density
 	for col: Dictionary in columns:
 		if str(col.tri) == "":
@@ -102,7 +102,7 @@ func _entetes() -> void:
 		tri.alignment = HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_LEFT
 		tri.clip_text = true
 		tri.add_theme_font_override("font", Charte.TITRE_GRAS)
-		tri.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+		tri.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: tri.add_theme_color_override(etat, Charte.IVOIRE_2)
 		tri.add_theme_color_override("font_hover_color", Charte.IVOIRE)
 		tri.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0))

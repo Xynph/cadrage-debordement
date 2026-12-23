@@ -35,6 +35,12 @@
    "motif": "evident"
   }
  ],
+ "ui/immersive08/capitaines_page.gd": [
+  {
+   "code": "bouton.disabled = bouton.disabled or bout",
+   "motif": "evident"
+  }
+ ],
  "ui/academy_intake_view.gd": [
   {
    "code": "dialog.get_ok_button().disabled = full",

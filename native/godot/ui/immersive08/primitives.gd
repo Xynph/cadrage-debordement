@@ -81,6 +81,21 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 	parent.add_child(control)
 	control.position = Vector2(C.px(left),C.px(baseline)-chosen.get_ascent(pixels))
 	control.size = Vector2(C.px(width) if width > 0 else chosen.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x,chosen.get_height(pixels))
+	# Seulement quand le plancher de 12 px a relevé le corps : sinon les voisins calés sur la largeur demandée seraient recouverts.
+	# Plancher de 12 px réels : un texte qui dépasse sa boîte de quelques pour cent (corps relevé d'un cran) l'occupe en entier
+	# au lieu d'être rogné ; un texte nettement plus long garde sa boîte et ses points de suspension.
+	var voulu := chosen.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
+	if C.plancher > C.px(font_size) and width > 0 and voulu > control.size.x and voulu <= control.size.x * 1.12 + 2.0:
+		var supplement := ceilf(voulu) + 2.0 - control.size.x
+		# Jamais au-delà du bord du panneau qui le porte.
+		var gauche := control.position.x - (supplement if align == HORIZONTAL_ALIGNMENT_RIGHT else supplement / 2.0 if align == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
+		var porteur := parent as Control
+		if porteur != null and porteur.clip_contents and porteur.size.x > 0 and (gauche < 0.0 or gauche + control.size.x + supplement > porteur.size.x):
+			control.tooltip_text = control.text
+			return control
+		control.size.x += supplement
+		if align == HORIZONTAL_ALIGNMENT_RIGHT: control.position.x -= supplement
+		elif align == HORIZONTAL_ALIGNMENT_CENTER: control.position.x -= supplement / 2.0
 	control.tooltip_text = control.text
 	return control
 

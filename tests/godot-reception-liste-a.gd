@@ -59,8 +59,8 @@ func run() -> void:
 	app._reset_reception()
 	app._navigate("Réception", false)
 	await settle()
-	# Sélections et couleurs : courriers d'information, sous l'onglet « À savoir ».
-	reception()._state(app).activity_filter = "info"
+	# Sélections et couleurs : vue « Tous ».
+	reception()._state(app).activity_filter = "all"
 	reception()._state(app).selected = ""
 	app._render()
 	await settle()
@@ -146,7 +146,7 @@ func filtre_a_faire() -> void:
 	var groupe := app.root_content.find_child("InboxSelections", true, false) as Button
 	var attendus: int = selections().filter(func(message: Dictionary): return Reading.status(message, app.model).key == "todo").size()
 	check(groupe != null and int(groupe.get_meta("todo_count", -1)) == attendus, "Ligne « Sélections » : réponses attendues (%d)" % attendus)
-	# Plus de pastille « À faire » (onglet « À décider ») : le filtre d'état reste posé par l'état de la Réception.
+	# Vue « À traiter ».
 	reception()._state(app).activity_filter = "todo"
 	app._render()
 	await settle()
@@ -158,10 +158,13 @@ func filtre_a_faire() -> void:
 	if tous != null: tous.pressed.emit()
 	await settle()
 
-## 2) Barre et expéditeur à la couleur de la famille du courrier.
+## 2) Service du courrier sur sa ligne (Léo, 22/12/2026, « beaucoup moins de catégories », variante B) : le mot du service,
+## en gris de la charte (ivoire 2 ou 3), jamais dans la couleur de sa famille ; non lu : point clair à gauche de l'objet.
 func couleurs() -> void:
+	var charte = load("res://ui/charte.gd")
 	var vues := 0
 	var justes := 0
+	var familles_colorees := 0
 	for row: Button in lignes():
 		var id := str(row.get_meta("message_id"))
 		var message := {}
@@ -170,15 +173,19 @@ func couleurs() -> void:
 		if message.is_empty(): continue
 		vues += 1
 		var teinte: Color = Messages.couleur(reception()._service(message))
-		var barre := row.find_child("InboxRowFamily", true, false) as Panel
-		var requise := row.find_child("InboxRowRequiredRule", true, false)
-		var expediteur := row.find_child("InboxRowSender", true, false) as Label
-		var barre_ok: bool = requise != null or (barre != null and (barre.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.is_equal_approx(teinte))
-		var nom_ok: bool = expediteur != null and expediteur.get_theme_color("font_color").is_equal_approx(teinte)
-		if barre_ok and nom_ok: justes += 1
-		elif justes == vues - 1: printerr("couleur : ", id, " barre ", barre != null, " nom ", expediteur.get_theme_color("font_color") if expediteur != null else "?", " attendu ", teinte)
+		if not teinte.is_equal_approx(charte.IVOIRE_2) and not teinte.is_equal_approx(charte.IVOIRE_3): familles_colorees += 1
+		var mot := row.find_child("InboxRowTagLabel", true, false) as Label
+		var affichee: Color = mot.get_theme_color("font_color") if mot != null else Color.BLACK
+		var gris_ok: bool = mot != null and (affichee.is_equal_approx(charte.IVOIRE_2) or affichee.is_equal_approx(charte.IVOIRE_3))
+		var mot_ok: bool = mot != null and mot.text == reception()._service(message)
+		var point := row.find_child("UnreadDot", true, false) as Control
+		var objet := row.find_child("InboxRowSubject", true, false) as Control
+		var point_ok: bool = point == null or (objet != null and point.get_global_rect().end.x <= objet.get_global_rect().position.x)
+		if gris_ok and mot_ok and point_ok: justes += 1
+		elif justes == vues - 1: printerr("service : ", id, " ", mot.text if mot != null else "absent", " attendu ", reception()._service(message), " couleur ", affichee, " point à gauche ", point_ok)
 	check(vues >= 4, "Plusieurs lignes contrôlées (%d)" % vues)
-	check(justes == vues, "Barre et expéditeur à la couleur de la famille (%d/%d)" % [justes, vues])
+	check(familles_colorees > 0, "Le contrôle porte sur des services dont la famille a une couleur (%d)" % familles_colorees)
+	check(justes == vues, "Service : le mot, en gris, sans couleur de famille ; point non lu à gauche de l'objet (%d/%d)" % [justes, vues])
 
 ## Capture facultative (CD_RECEPTION_CAPTURE = dossier, avec CD_RECEPTION_GRAPHICS=1) : liste repliée puis dépliée.
 func capture() -> void:

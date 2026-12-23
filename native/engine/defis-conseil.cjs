@@ -6,8 +6,8 @@
 // nombre de blessés). Jamais de chiffre caché. UN SEUL défi actif à la fois (jamais deux : un objectif caché ne doit pas toucher la confiance),
 // jamais pendant la préparation ni au-delà de la saison régulière, une semaine de pause au moins entre deux.
 // Clôture : à l'échéance, ou plus tôt quand c'est acquis (victoires, jeunes alignés, derby joué) ou devenu impossible.
-// Effet : confiance du conseil (S.nativeBoardCalendar.trust, mécanisme des objectifs, board-calendar.js) +2 si tenu,
-// −2 si manqué, bornée à 0-100 ; rien d'autre. Courrier du président à la proposition et à la clôture (club-mail.cjs).
+// Effet : confiance du conseil +2 si tenu, −2 si manqué, bornée à 0-100 : S.trust, celle du jeu (jauge-conseil.cjs, 22/12/2026) ;
+// S.nativeBoardCalendar.trust suit comme avant, sans lecteur ; rien d'autre. Courrier du président à la proposition et à la clôture (club-mail.cjs).
 //
 // Déterminisme : aucun tirage du générateur de S ni d'horloge réelle ; le choix de la durée passe par un hachage local.
 // Actif seulement si S.defisConseil existe : posé à la création d'une carrière (marque `defisConseil` du journal,
@@ -20,7 +20,7 @@
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
  const VERSION=1,MAX_ATTENTE=4,MAX_CLOS=8,MAX_SAISONS=6,PAUSE=1,PAUSE_MANQUE=3,MAX_CLASSEMENT=2,MAX_SAISON=4,DUREE_MIN=4,DUREE_MAX=6,EFFET=2,AGE_JEUNE=21;
- const GENRES=['redressement','derby','infirmerie','tresorerie','jeunes','classement'];
+ const GENRES=['redressement','derby','infirmerie','tresorerie','jeunes','classement','pays'];
  const ETATS=['tenu','manque'];
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -55,6 +55,12 @@ function factory(){
   const ids=new Set((own(s)?.players||[]).filter(p=>Number(p?.age)<=AGE_JEUNE).map(p=>String(p.id)));
   return Object.keys(det).filter(id=>ids.has(id)&&det[id].some(r=>Array.isArray(r)&&r[0]>=d.debut&&r[0]<d.echeance&&Number(r[3])>0)).sort();
  }
+ // Enfants du pays (enfants-pays.cjs) : joueurs du club venus de son bassin ; vide sans S.enfantsPays.
+ const enfantsPays=s=>{try{return nativeSystems.domain('enfantsPays').effectif(s);}catch(e){return [];}};
+ const enfantsAlignes=(s,d)=>{
+  const det=s.matchNotes?.saison===d.saison?s.matchNotes.detail:null,r=nosResultats(s).find(x=>x.fixtureId===d.fixture);if(!obj(det)||!r)return 0;
+  return enfantsPays(s).filter(p=>(det[p.id]||[]).some(x=>Array.isArray(x)&&x[0]===r.week&&Number(x[3])>0)).length;
+ };
  const jeunesDispo=s=>(own(s)?.players||[]).filter(p=>Number(p?.age)<=AGE_JEUNE&&!(Number(p?.injury)>0));
  // Progrès lisible d'un défi en cours (lecture seule) ; `fini` : acquis ou devenu impossible avant l'échéance.
  function progres(s,d){
@@ -67,6 +73,10 @@ function factory(){
   if(d.genre==='derby'){
    const r=nosResultats(s).find(x=>x.fixtureId===d.fixture),e=r?issue(s,r):null;
    return {fait:e==='V'?1:0,sur:1,ok:e==='V',issue:e,texte:e===null?'À jouer':e==='V'?'Gagné':e==='N'?'Match nul':'Perdu',statut:e==='V'?'tenu':e!==null||echu?'manque':null};
+  }
+  if(d.genre==='pays'){
+   const joue=nosResultats(s).some(x=>x.fixtureId===d.fixture),n=joue?enfantsAlignes(s,d):0;
+   return {fait:n,sur:d.cible,ok:n>=d.cible,texte:joue?pluriel(n,'enfant')+' du pays sur '+d.cible:'À jouer',statut:joue?(n>=d.cible?'tenu':'manque'):echu?'manque':null};
   }
   if(d.genre==='jeunes'){
    const n=jeunesAlignes(s,d).length;
@@ -85,14 +95,15 @@ function factory(){
  }
  const stats=(st,saison)=>st.saisons[saison]||(st.saisons[saison]={proposes:0,tenus:0,manques:0});
  // Courrier du président : mis en attente, puis déposé après la réception du jour (worker.cjs : relevé après le courrier) tant
- // que la boîte n'a pas son plafond du jour (cadence.maxParJour, comme les autres lettres) ; sinon le lendemain.
+ // que la boîte n'a pas son plafond du jour (cadence.maxParJour, comme les autres lettres) ; sinon le lendemain. Carrière qui porte
+ // S.courrierSansLimite (22/12/2026) : aucun plafond, la lettre part le jour même.
  // Sans boîte du club tenue jour par jour (cadence hebdomadaire) : aucune lettre, l'attente est vidée.
  const courrier=(st,type,cle,vars)=>{st.attente=(st.attente||[]).concat([{type,cle,vars}]).slice(-MAX_ATTENTE);};
  function poster(s,st){
   if(!Array.isArray(st.attente)||!st.attente.length)return 0;
   const boite=s.clubMail;let d=null;try{d=CDWorldCareer.calendarToday(s);}catch(e){d=null;}
   if(!obj(boite)||!boite.last||typeof d!=='string'){delete st.attente;return 1;}
-  const max=typeof nativeClubMailData!=='undefined'?nativeClubMailData.cadence?.maxParJour??3:3;
+  const max=obj(s.courrierSansLimite)?Infinity:typeof nativeClubMailData!=='undefined'?nativeClubMailData.cadence?.maxParJour??3:3;
   let n=boite.mails.filter(m=>m.date===d).length,k=0;
   while(st.attente.length&&n<max){const c=st.attente.shift();let ok=false;try{ok=nativeSystems.domain('clubMail').deposer(s,c.type,c.cle,c.vars);}catch(e){ok=false;}if(ok)n++;k++;}
   if(!st.attente.length)delete st.attente;
@@ -116,6 +127,9 @@ function factory(){
   const derby=fx.find(f=>f.week<w+duree(DUREE_MAX)&&estDerby(s,adversaire(s,f)));
   if(derby){
    const n=Math.max(DUREE_MIN,derby.week+1-w),a=adversaire(s,derby);
+   // Une fois sur deux, quand le club a de quoi : des enfants du pays sur le terrain, plutôt que la victoire.
+   const pays=enfantsPays(s).filter(p=>!(Number(p.injury)>0)).length;
+   if(n<=duree(DUREE_MAX)&&pays>=2&&hash('pays:'+cle)%2===0){const c=Math.min(3,pays);cands.push({...base,genre:'pays',echeance:w+n,cible:c,fixture:String(derby.id),adversaire:a,titre:'Faire jouer '+c+' enfants du pays contre '+nomClub(s,a)});}
    if(n<=duree(DUREE_MAX))cands.push({...base,genre:'derby',echeance:w+n,cible:1,fixture:String(derby.id),adversaire:a,titre:'Battre '+nomClub(s,a)+' dans le derby'});
   }
   const b=blesses(s),cash=own(s)?.cash??0,masse=(own(s)?.players||[]).reduce((n,p)=>n+(Number(p?.salary)||0),0);
@@ -137,6 +151,7 @@ function factory(){
   const sem=(d.echeance-d.debut)+' semaines',cap='Coach, pour les '+sem+' à venir, le conseil ';
   if(d.genre==='redressement')return cap+'attend '+pluriel(d.cible,'victoire')+' sur les '+d.matchs+' prochains matchs.';
   if(d.genre==='derby')return cap+'attend une victoire dans le derby contre '+nomClub(s,d.adversaire)+'.';
+  if(d.genre==='pays')return cap+'souhaite voir '+d.cible+' enfants du pays sur le terrain dans le derby contre '+nomClub(s,d.adversaire)+'.';
   if(d.genre==='jeunes')return cap+'souhaite voir au moins '+d.cible+' joueurs de '+AGE_JEUNE+' ans ou moins sur le terrain.';
   if(d.genre==='classement')return cap+(/^Gagner/.test(d.titre)?'attend que le club gagne une place et soit '+ordinal(d.cible)+' ou mieux.':'attend que le club reste '+ordinal(d.cible)+' ou mieux.');
   if(d.genre==='tresorerie')return cap+'veut que la trésorerie reste au-dessus de '+euros(d.cible)+'.';
@@ -146,6 +161,7 @@ function factory(){
  function bilanTexte(s,d,p){
   if(d.genre==='redressement')return pluriel(p.fait,'victoire')+' pour '+d.cible+' attendues sur les '+d.matchs+' matchs du cap';
   if(d.genre==='derby')return p.fait?'victoire dans le derby contre '+nomClub(s,d.adversaire):'le derby contre '+nomClub(s,d.adversaire)+' n’a pas été gagné';
+  if(d.genre==='pays')return pluriel(p.fait,'enfant')+' du pays sur le terrain pour '+d.cible+' attendus';
   if(d.genre==='jeunes')return pluriel(p.fait,'jeune')+' aligné'+(p.fait>1?'s':'')+' sur '+d.cible+' attendus';
   if(d.genre==='classement')return p.fait?'le club est '+ordinal(p.fait)+' pour un objectif de '+ordinal(d.cible)+' ou mieux':'le classement n’a pas atteint l’objectif de '+ordinal(d.cible)+' ou mieux';
   if(d.genre==='tresorerie')return 'la trésorerie est à '+euros(p.fait)+' pour un seuil de '+euros(d.cible);
@@ -155,6 +171,7 @@ function factory(){
   const tenu=p.statut==='tenu',effet=d.saison===s.season?(tenu?EFFET:-EFFET):0;
   const b=s.nativeBoardCalendar;let applique=0;
   if(effet&&obj(b)&&b.season===s.season&&Number.isFinite(b.trust)){const avant=b.trust;b.trust=Math.max(0,Math.min(100,b.trust+effet));applique=b.trust-avant;}
+  nativeSystems.domain('jaugeConseil').evenement(effet);
   const c={...d,etat:tenu?'tenu':'manque',fin:s.worldMode.week,progres:{fait:p.fait,sur:p.sur,texte:p.texte},effet:applique};
   st.clos.push(c);st.clos=st.clos.slice(-MAX_CLOS);
   const t=stats(st,d.saison);if(tenu)t.tenus++;else t.manques++;
@@ -199,9 +216,9 @@ function factory(){
   const fx=nosRencontres(s).filter(f=>Number.isInteger(f.week)&&f.week>=d.debut&&f.week<d.echeance).sort((a,b)=>a.week-b.week||(a.date<b.date?-1:a.date>b.date?1:0));
   const tour=f=>Number.isInteger(f.competitionRound)?f.competitionRound:f.round,tours=fx.filter(f=>f.phase==='league'&&Number.isInteger(tour(f))).map(f=>tour(f)+1);
   const out={journeeDebut:tours.length?Math.min(...tours):0,journeeFin:tours.length?Math.max(...tours):0};
-  if(d.genre==='redressement'||d.genre==='derby'){
+  if(d.genre==='redressement'||d.genre==='derby'||d.genre==='pays'){
    const res=new Map(nosResultats(s).map(r=>[r.fixtureId,r]));let suivant=false;
-   out.etapes=(d.genre==='derby'?fx.filter(f=>String(f.id)===d.fixture):fx).map(f=>{const r=res.get(f.id);if(r)return issue(s,r);if(!suivant){suivant=true;return 'prochain';}return 'avenir';});
+   out.etapes=(d.genre==='derby'||d.genre==='pays'?fx.filter(f=>String(f.id)===d.fixture):fx).map(f=>{const r=res.get(f.id);if(r)return issue(s,r);if(!suivant){suivant=true;return 'prochain';}return 'avenir';});
   }
   return out;
  }
@@ -213,6 +230,7 @@ function factory(){
   const matchs={l:'MATCHS',v:String(fx.filter(f=>!res.has(f.id)).length)};
   if(d.genre==='redressement')return [{l:'OBJECTIF',v:pluriel(d.cible,'victoire')},{l:'ACTUEL',v:String(p.fait),ok:p.ok},matchs];
   if(d.genre==='derby')return [{l:'OBJECTIF',v:'Victoire'},{l:'ACTUEL',v:p.issue==='V'?'Gagné':p.issue==='N'?'Nul':p.issue==='D'?'Perdu':'À jouer',ok:p.ok},{l:'MATCHS',v:p.issue?'0':'1'}];
+  if(d.genre==='pays')return [{l:'OBJECTIF',v:d.cible+' du pays'},{l:'ACTUEL',v:p.texte==='À jouer'?p.texte:String(p.fait),ok:p.ok},matchs];
   if(d.genre==='jeunes')return [{l:'OBJECTIF',v:pluriel(d.cible,'jeune')},{l:'ACTUEL',v:String(p.fait),ok:p.ok},sem];
   if(d.genre==='classement')return [{l:'OBJECTIF',v:ordinal(d.cible)+' ou mieux'},{l:'ACTUEL',v:p.fait?ordinal(p.fait):'—',ok:p.ok},sem];
   if(d.genre==='tresorerie')return [{l:'OBJECTIF',v:euros(d.cible)},{l:'ACTUEL',v:euros(p.fait),ok:p.ok},sem];

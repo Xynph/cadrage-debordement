@@ -121,6 +121,8 @@
     "tests/courrier-classe.cjs": 288,
     "tests/courrier-depart-suivi.cjs": 182,
     "tests/courrier-repos-varie.cjs": 417,
+    "tests/courrier-sans-limite-decisions.cjs": 430,
+    "tests/courrier-sans-limite.cjs": 190,
     "tests/courriers-reponses-apres-match.cjs": 302,
     "tests/cris-banc-meta-absente.cjs": 2,
     "tests/data06-lnrbirthyears-runtime.cjs": 2,

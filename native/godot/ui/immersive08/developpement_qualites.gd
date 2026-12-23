@@ -281,7 +281,7 @@ class Trace extends Control:
 
 	func _draw() -> void:
 		var police: Font = C.font(600)
-		var px := maxi(12, C.px(17))
+		var px := maxi(C.plancher, C.px(17))
 		var gauche := float(C.px(40))
 		var droite := size.x - C.px(26)
 		var sommet := float(C.px(14))

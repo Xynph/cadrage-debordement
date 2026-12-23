@@ -145,6 +145,8 @@ static func render(app: Control) -> bool:
 	var reference := Vector2(2560,1440)*C.density
 	Outils._coque_factor = maxf(.5, Outils._predicted_factor(Vector2(physical), reference))
 	Outils._coque_floor = ceili(12.0 / Outils._coque_factor - .001)
+	# Corps de texte des pages : 12 px RÉELS une fois le gabarit réduit par _fit_layout (13 en coque dès 1280 × 720 et 1920 × 1080).
+	C.plancher = maxi(12, Outils._coque_floor)
 	_fit_layout(app.root_content,layout,reference)
 	app.root_content.resized.connect(_fit_layout.bind(app.root_content,layout,reference))
 	var shell := C.h(0)

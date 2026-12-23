@@ -152,7 +152,7 @@ static func build(app: Control, parent: Node, catalogue: Array, en_ligne: bool =
 				puce.tooltip_text = "%s · %s · %s" % [G.club_name(autre), offre.niveau, offre.raison]
 				puce.flat = true
 				puce.disabled = app.waiting
-				puce.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+				puce.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 				puce.add_theme_color_override("font_color", C.MUTED)
 				puce.add_theme_color_override("font_hover_color", C.IVORY)
 				puce.pressed.connect(choisir.bind(app, str(defi.id), autre))

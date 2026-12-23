@@ -37,6 +37,13 @@ function enveloppe({ recettes, division, type, confiance, cash, reserve }, R = R
   return Math.max(0, Math.round(borne(brut, rec * R.plancher, rec * R.plafond) / pas) * pas);
 }
 
+// Réglages de l'enveloppe selon la ligne de journal (audit d'équilibre du 20/12/2026 : taux 1,5 % → 3 %, plancher du
+// facteur confiance 0,75 → 0,5). Ligne sans marque « enveloppeBudget » (nativeAncienEnveloppe) : réglages d'avant (R.ancien).
+function reglagesEnveloppe(R = REGLAGES, ancien = false) {
+  if (!ancien || !R.ancien) return R;
+  return { ...R, taux: R.ancien.taux, confiance: { ...R.confiance, min: R.ancien.confianceMin } };
+}
+
 // État enregistré : S.budgetTransferts = {version:1, saison, clubId, enveloppe, depense, reconstitue, report, rallonge,
 // demandes, rallongesAccordees}. enveloppe = montant fixé par le conseil en début de saison ; report = part reportée de la
 // saison précédente ; rallonge = rallonges accordées en cours de saison. Les quatre derniers champs manquent dans les
@@ -125,7 +132,7 @@ function budgetTransfertsEntrees(){
 }
 // Report (R5) : seulement depuis l'enveloppe de la saison précédente du même club ; refixée dans la saison, le report est gardé.
 function budgetTransfertsNeuf(x=budgetTransfertsEntrees()){
- const T=nativeBudgetTransferts,R=T.REGLAGES,enveloppe=T.enveloppe(x,R),p=S.budgetTransferts,meme=T.valide(p)&&p.clubId===S.club;
+ const T=nativeBudgetTransferts,R=T.REGLAGES,enveloppe=T.enveloppe(x,T.reglagesEnveloppe(R,!!globalThis.nativeAncienEnveloppe)),p=S.budgetTransferts,meme=T.valide(p)&&p.clubId===S.club;
  const report=meme&&p.saison===S.season-1?T.report(p,enveloppe,x.recettes,R):meme&&p.saison===S.season?Math.round(p.report||0):0;
  // Argent rendu pendant la bascule (ventes du 1er juillet, achats tombés) : entièrement à la nouvelle saison.
  const reconstitue=meme&&p.saison===S.season-1?Math.round(p.aNouvelleSaison||0):0;
@@ -219,4 +226,4 @@ function budgetTransfertsVue(){
 }
 `;
 
-module.exports = Object.freeze({ REGLAGES, euros, matelas, enveloppe, valide, total, reste, disponible, refus, demandeRallonge, decisionRallonge, plusMois, rallongeFermee, report, rendu, BRANCHEMENT });
+module.exports = Object.freeze({ REGLAGES, reglagesEnveloppe, euros, matelas, enveloppe, valide, total, reste, disponible, refus, demandeRallonge, decisionRallonge, plusMois, rallongeFermee, report, rendu, BRANCHEMENT });

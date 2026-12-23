@@ -206,19 +206,23 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 	# pour garder des lignes lisibles façon Effectif à toutes les tailles.
 	var s := clampf(L.C.density * 2.0, 1.0, 2.0)
 	var f := roundi(13.0 + (s - 1.0) * 6.0)
+	# Petit corps (en-têtes, pastilles, « 4/30 ») : jamais sous le plancher ; les colonnes qui le portent s'élargissent
+	# d'autant (1280 × 720), prises sur la colonne du nom.
+	var petit := maxi(L.C.plancher, f - 1)
+	var plus := petit - (f - 1)
 	var w := func(base: float) -> int: return roundi(base * s)
 	var colonnes := [
 		{"k": "nom", "t": "JOUEUR", "tri": true, "desc": false},
 		{"k": "poste", "t": "POSTE", "w": w.call(114), "tri": true, "desc": false},
 		{"k": "age", "t": "ÂGE", "w": w.call(30), "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "niv", "t": "NIV.", "w": w.call(36), "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
-		{"k": "pot", "t": "POT.", "w": w.call(36), "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
+		{"k": "niv", "t": "NIV.", "w": w.call(36) + 6 * plus, "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
+		{"k": "pot", "t": "POT.", "w": w.call(36) + 6 * plus, "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
 		{"k": "saison", "t": "SAISON", "w": w.call(48), "a": HORIZONTAL_ALIGNMENT_CENTER, "tri": true},
 		{"k": "min", "t": "MIN.", "w": w.call(40), "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "plafond", "t": "MATCHS", "w": w.call(84), "tri": true},
-		{"k": "infirmerie", "t": "INFIRMERIE", "w": w.call(68), "tri": true},
-		{"k": "jiff", "t": "JIFF", "w": w.call(42), "tri": true},
-		{"k": "suivi", "t": "SUIVI", "w": w.call(66), "tri": true},
+		{"k": "plafond", "t": "MATCHS", "w": w.call(84) + 4 * plus, "tri": true},
+		{"k": "infirmerie", "t": "INFIRMERIE", "w": w.call(68) + 6 * plus, "tri": true},
+		{"k": "jiff", "t": "JIFF", "w": w.call(42) + 2 * plus, "tri": true},
+		{"k": "suivi", "t": "SUIVI", "w": w.call(66) + 6 * plus, "tri": true},
 	]
 	var lettre := (16.0 + 4.0 * s) / L.C.density
 	var cellule := func(cel: Control, col: Dictionary, e: Dictionary):
@@ -251,21 +255,21 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 				var barre := L._barre(cel, float(count) / float(limit), teinte, roundf(4.0 + s * 2.0))
 				barre.name = "FollowUpPlafond"
 				barre.custom_minimum_size.x = w.call(32)
-				L._txt(cel, "%d/%d" % [count, limit], f - 1, teinte, L.C.BOLD)
+				L._txt(cel, "%d/%d" % [count, limit], petit, teinte, L.C.BOLD)
 			"infirmerie":
 				var injury := int(e.get("injury", 0))
-				if injury > 0: _pastille(cel, "✕ %d sem." % injury, P.ROUGE, f - 1).name = "FollowUpBlesse"
+				if injury > 0: _pastille(cel, "✕ %d sem." % injury, P.ROUGE, petit).name = "FollowUpBlesse"
 				else: L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
 			"jiff":
 				var jiff: Variant = e.get("jiff")
 				if not jiff is Dictionary: L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
-				elif jiff.get("status", false): _pastille(cel, "JIFF", P.VERT, f - 1).name = "FollowUpJiff"
-				else: _pastille(cel, "%s/3" % G.n(jiff.get("centreSeasons", 0)), P.BLEU, f - 1).name = "FollowUpJiff"
+				elif jiff.get("status", false): _pastille(cel, "JIFF", P.VERT, petit).name = "FollowUpJiff"
+				else: _pastille(cel, "%s/3" % G.n(jiff.get("centreSeasons", 0)), P.BLEU, petit).name = "FollowUpJiff"
 			"suivi":
-				if e.get("crack", false): _pastille(cel, "★ " + ("Prodige" if e.get("prodigy", false) else "Crack"), P.VIOLET, f - 1).name = "FollowUpCrack"
+				if e.get("crack", false): _pastille(cel, "★ " + ("Prodige" if e.get("prodigy", false) else "Crack"), P.VIOLET, petit).name = "FollowUpCrack"
 				var fin: Variant = e.get("contractEnd")
-				if fin != null and int(fin) <= season: _pastille(cel, "Fin", P.ORANGE, f - 1).name = "FollowUpFinContrat"
-				elif e.get("lastSeason", false): _pastille(cel, "Dernière", P.ORANGE, f - 1).name = "FollowUpDerniere"
+				if fin != null and int(fin) <= season: _pastille(cel, "Fin", P.ORANGE, petit).name = "FollowUpFinContrat"
+				elif e.get("lastSeason", false): _pastille(cel, "Dernière", P.ORANGE, petit).name = "FollowUpDerniere"
 				elif not e.get("crack", false): L._txt(cel, "—", f, Charte.IVOIRE_3, null, al, true)
 	var cle := func(e: Dictionary, k: String) -> Variant:
 		match k:
@@ -299,7 +303,7 @@ static func _liste(ctx: Dictionary, parent: Node, people: Array, data: Dictionar
 	var entete := bloc.find_child("FollowUpListeEntete", true, false)
 	if entete != null:
 		for b: Node in entete.get_children():
-			if b is Button: (b as Button).add_theme_font_size_override("font_size", f - 1)
+			if b is Button: (b as Button).add_theme_font_size_override("font_size", petit)
 	L._marquer(bloc)
 
 ## Cellule « joueur » : visage, nom, (i) juste après le nom (mini-fiche après 0,5 s) ; clic = fiche complète (ligne).

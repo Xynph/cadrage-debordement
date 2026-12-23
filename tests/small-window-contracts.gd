@@ -7,6 +7,7 @@ class Host extends Control:
 	var root_content: Control
 	var soundscape: Node
 	var waiting := false
+	var route := ""
 	var model := {"meta":{"season":1},"finance":{"cash":12500000}}
 	func _clear_dialogs() -> void:
 		for child in get_children():

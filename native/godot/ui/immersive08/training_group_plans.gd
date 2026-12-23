@@ -74,7 +74,7 @@ static func deplacer(canvas: Control, p: Dictionary, vers: int) -> void:
 ## Pourquoi plans et flèches sont fermés (mêmes conditions que le moteur).
 static func _motif(canvas: Control) -> String:
 	if canvas.trained: return "seance_faite"
-	return Ferme.periode(canvas.app) if canvas.locked else "hors_saison"
+	return Ferme.entrainement(canvas.app) if canvas.locked else "hors_saison"
 
 static func build(canvas: Control, plans: Array, disponible: bool, raison: String) -> void:
 	var largeur := (2244.0 - 406.0 - 3.0 * 14.0) / 3.0
@@ -125,6 +125,7 @@ static func _plan(canvas: Control, r: Rect2, plan: Dictionary, disponible: bool,
 		var appliquer: Button = D.button(tuile, C.reach_rect(Rect2(w - 168, 16, 150, 42)), "Appliquer", func(): canvas.app._command("training_plan", {"context": canvas.support.context, "plan": plan.key}), true, "", true, Color.WHITE, "SupportTraining_" + cle)
 		appliquer.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Ferme.si(appliquer, not disponible, _motif(canvas), raison, Ferme.ECRAN if canvas.locked or canvas.trained else Ferme.MOT)
+		if not canvas.ete.is_empty(): appliquer.modulate.a = 0.4
 	var donnees := parts(plan)
 	var somme := 0
 	for part: Dictionary in donnees: somme += int(part.n)
@@ -175,9 +176,11 @@ static func _liste(canvas: Control, indice: int, r: Rect2) -> void:
 		var x := 60.0 + titre.size.x / C.density + 22.0
 		var texte := "Séance : " + str({"repos": "récupération", "normal": "normale", "intense": "intensive"}[base])
 		var l := minf(250.0, w - x - 96.0)
-		var marque := D.chip(colonne, Rect2(x, 16, l, 36), texte, IntensiteAuto.couleur_mode(base))
+		var ete: bool = not canvas.ete.is_empty()
+		var marque := D.chip(colonne, Rect2(x, 16, l, 36), texte, Charte.IVOIRE_3 if ete else IntensiteAuto.couleur_mode(base))
 		marque.name = "TrainingGroupSession"
-		canvas._zone(colonne, C.reach_rect(Rect2(x, 16, l, 36)), "TrainingGroupSessionLink", "Séance collective", func(): canvas._mode_dialog(false))
+		var lien: Button = canvas._zone(colonne, C.reach_rect(Rect2(x, 16, l, 36)), "TrainingGroupSessionLink", "Séance collective", func(): canvas._mode_dialog(false))
+		Ferme.si(lien, ete, _motif(canvas), "", Ferme.ECRAN)
 	var total := D.text(colonne, w - 20, 47, str(membres.size()), 40, teinte, 800, 90, HORIZONTAL_ALIGNMENT_RIGHT)
 	total.name = "TrainingListCount_" + cle
 	# Séance faite, match en cours, saison finie : flèches et plans fermés, la raison est dite une fois ici.
@@ -298,6 +301,7 @@ static func _ligne(canvas: Control, p: Dictionary, indice: int, w: float, h: flo
 		for etat in ["hover", "pressed", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, C.box(Color(couleur, .18), couleur, 6, 0))
 		bouton.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 6, 0))
 		Ferme.si(bouton, fixe, _motif(canvas), "", Ferme.ICONE)
+		if not canvas.ete.is_empty(): bouton.modulate.a = 0.4
 		bouton.pressed.connect(func(): deplacer(canvas, p, vers))
 		ligne.add_child(bouton)
 		D.place(bouton, C.reach_rect(Rect2(x_fleches + (0.0 if sens < 0 else fleche + 4.0), h / 2.0 - 17, fleche, 34)))

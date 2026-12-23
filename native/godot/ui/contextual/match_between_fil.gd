@@ -590,7 +590,9 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 	var donnees: Array = [[], []]
 	for poste in 15:
 		var a: Dictionary = infos[poste] if poste < infos.size() and infos[poste] is Dictionary else {"vacant": true}
-		donnees[0].append({} if a.get("vacant", false) else {"nom": str(a.get("nom", "")), "note": float(a.get("note", NOTE_DEPART)), "energie": float(a.get("energie", 100)), "id": str(a.get("id", "")), "alerte": str(a.get("alerte", "")), "num": _numero(str(a.get("id", "")), poste + 1)})
+		donnees[0].append({} if a.get("vacant", false) else {"nom": str(a.get("nom", "")), "note": float(a.get("note", NOTE_DEPART)), "energie": float(a.get("energie", 100)), "id": str(a.get("id", "")), "alerte": str(a.get("alerte", "")), "num": _numero(str(a.get("id", "")), poste + 1),
+			# Brassard du direct : « C » sur le porteur, « V » sur le vice (carrières à brassard seulement).
+			"brassard": str(terrain.brassard_ids.get(str(a.get("id", "")), ""))})
 		var o: Variant = adverse[poste] if poste < adverse.size() else null
 		donnees[1].append({} if not o is Dictionary else {"nom": str(o.get("nom", "")), "note": float(o.get("note", NOTE_DEPART)), "energie": float(o.get("energie")) if o.get("energie") != null else -1.0, "id": "", "alerte": ""})
 	# `donnees` : nous puis eux ; les deux petits terrains suivent le bandeau (k = camp : 0 à gauche).
@@ -630,7 +632,7 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 			var p := _pastille_note(somme / n)
 			moy.add_child(p)
 			moy.tooltip_text = "Note moyenne du XV"
-	var cle := JSON.stringify([donnees.map(func(c: Array): return c.map(func(d: Dictionary): return [d.get("nom"), d.get("note"), roundi(float(d.get("energie", 0))), d.get("alerte"), d.get("num")])), teintes, _densite, nous])
+	var cle := JSON.stringify([donnees.map(func(c: Array): return c.map(func(d: Dictionary): return [d.get("nom"), d.get("note"), roundi(float(d.get("energie", 0))), d.get("alerte"), d.get("num"), d.get("brassard", "")])), teintes, _densite, nous])
 	if cle == _compos_cle: return
 	_compos_cle = cle
 	for k in 2:

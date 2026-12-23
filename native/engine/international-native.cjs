@@ -18,7 +18,10 @@ const campKey = camp => [camp.competitionId, camp.nation, camp.from].join('/');
 const mailKeys = ['id','kind','title','body','date','action','nation','players'];
 // Profil international : carrière, mandat, courriers ; offres annoncées, feuille de match de la sélection, réputation
 // gardée en quittant son club et candidatures aux postes de sélectionneur (07/12/2026) facultatives.
-const profileKeys = ['career','role','mail','offersAnnounced','sheet','feuille','reputationGardee','candidatures'];
+// `annonce` (22/12/2026) : présent = la carrière annonce ses listes ; liste annoncée du prochain rassemblement, ou null.
+const profileKeys = ['career','role','mail','offersAnnounced','sheet','feuille','reputationGardee','candidatures','annonce','directSeul'];
+// `directSeul` (22/12/2026) : présent (vrai) = le sélectionneur sans club dirige aussi ses matchs en direct.
+const annonceKeys = ['competitionId','nation','from','through','playerIds'];
 // Réglage de feuille propre à la sélection (décision de Léo, 04/12/2026) : « Je fais moi-même » ou « Le staff complète ».
 const NATION_SHEET_MODES = ['manuel','vides'];
 // Feuille de match de la sélection (04/12/2026) : {fixtureId, lineup[15], reserves[8]}, place vide = null, joueur unique.
@@ -116,14 +119,19 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   const storedSheet = (profile, choices) => validEntries(profile.sheet ? [...profile.sheet.lineup, ...profile.sheet.reserves] : [], choices);
   // Rassemblement en cours de la sélection dirigée, déjà arrivé pour le manager (avant-saison : jour du jeu). Un joueur dont
   // le club joue ce jour-là ne peut pas être appelé (deux matchs le même jour).
+  // Avant le premier jour : la liste annoncée (`annonce`), sans cette limite.
   function contexteGroupe(profile) {
     const { nation } = role(profile);
     const jour = jourVu(profile);
-    if (!nation || !profile.career.callups.some(camp => camp.nation === nation && camp.from <= jour && jour <= camp.through)) return null;
+    if (!nation) return null;
+    if (!profile.career.callups.some(camp => camp.nation === nation && camp.from <= jour && jour <= camp.through)) {
+      return listeAnnoncee(profile) ? { nation, players: roster(), excludedIds: [], annonce: profile.annonce } : null;
+    }
     const enMatch = new Set(JSON.parse(run(`JSON.stringify(S.phase==='ended'?[]:(S.worldMode?.fixtures??[]).filter(f=>f.date===${JSON.stringify(jour)}).flatMap(f=>[f.homeId,f.awayId]))`)));
     const players = roster();
     return { nation, players, excludedIds: players.filter(p => enMatch.has(p.clubId)).map(p => p.id) };
   }
+  const listeAnnoncee = profile => profile.annonce && jourVu(profile) === profile.career.date ? profile.annonce : null;
   // Rencontre à préparer (celle du jour, sinon la suivante) et choix par place du rassemblement actif.
   function sheetContext(profile) {
     const managed = role(profile);
@@ -247,7 +255,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   function dutyMail(before, after, source, clubPlayerIds) {
     const camps = new Map(after.callups.map(camp => [campKey(camp), camp]));
     const club = new Set(clubPlayerIds);
-    const messages = source.map(mail => {
+    const messages = source.map(({ forfaits = [], ...mail }) => {
       if (!['international_callup','international_release'].includes(mail.kind)) return mail;
       const camp = camps.get(mail.id.slice(mail.id.indexOf('/')+1));
       if (!camp) return mail;
@@ -260,7 +268,11 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         ? ' La date de retour dépend du parcours dans la compétition.'
         : ` La mise à disposition court jusqu’au ${readableDate(camp.through)} inclus.`;
       const from = clubRelease ? clubReleaseFrom(camp) : camp.from;
-      return {...mail,body:`${start} pour ${competitionName(camp.competitionId)} à partir du ${readableDate(from)}.${through}`};
+      // Joueurs de la liste annoncée forfaits au premier jour, et leurs remplaçants.
+      const remplaces = forfaits.length ? ' Forfait' + (forfaits.length > 1 ? 's' : '') + ' : ' +
+        forfaits.map(([sorti, entre]) => sorti ? `${sorti}, remplacé par ${entre}` : `un joueur, remplacé par ${entre}`).join(' ; ') + '.' : '';
+      const body = `${start} pour ${competitionName(camp.competitionId)} à partir du ${readableDate(from)}.${through}${remplaces}`;
+      return {...mail,body:body.length > 1000 ? body.slice(0,999) + '…' : body};
     });
     if (!club.size) return messages;
 
@@ -384,10 +396,22 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const clubId = run('S.club');
     const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
     const moved = career.advance(profile.career, {from:profile.career.date,to,players,managedNation:managed.nation,
-      clubPlayerIds,notifyActive});
+      clubPlayerIds,notifyActive,annonce:profile.annonce});
     const messages = mergeWaves(profile,groupWaves(dutyMail(profile.career,moved.state,moved.mail,clubPlayerIds),moved.state,players,clubPlayerIds));
     messages.push(...matchMail(moved.state,players,managed.nation,profile));
-    return suiteOffres({...profile,career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)});
+    const annonce = moved.annonce;
+    if (annonce && (!profile.annonce || campKey(profile.annonce) !== campKey(annonce))) messages.push({
+      id:'annonce/'+campKey(annonce),kind:'international_callup',title:`Ta liste : ${competitionName(annonce.competitionId)}`,
+      body:`${annonce.playerIds.length} joueurs proposés par le staff. Rassemblement le ${readableDate(annonce.from)}.`,
+      date:moved.state.date,action:'international',nation:annonce.nation});
+    return suiteOffres({...profile,...(annonce === undefined ? {} : {annonce}),career:moved.state,mail:append({...profile,mail:syncMailDates(profile,moved.state)},messages)});
+  }
+
+  function validAnnonce({ annonce, career: state, role: mandat }) {
+    return typeof annonce === 'object' && Object.keys(annonce).length === annonceKeys.length && annonceKeys.every(key => key in annonce) &&
+      typeof annonce.competitionId === 'string' && annonce.nation === mandat?.nation && isoDate(annonce.from) && isoDate(annonce.through) &&
+      state.date < annonce.from && annonce.from <= annonce.through && Array.isArray(annonce.playerIds) && [30,33].includes(annonce.playerIds.length) &&
+      annonce.playerIds.every(id => id && sheetId(id)) && new Set(annonce.playerIds).size === annonce.playerIds.length;
   }
 
   function validate(profile) {
@@ -400,6 +424,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
         offer && typeof offer.key === 'string' && offer.key.length <= 20 && typeof offer.nation === 'string' &&
         (offer.accepted === undefined || offer.accepted === true) && (offer.expire === undefined || isoDate(offer.expire)) &&
         (offer.spontanee === undefined || offer.spontanee === true) && frozenFields.every(field => field in offer)))) ||
+      (profile.directSeul !== undefined && profile.directSeul !== true) ||
+      (profile.annonce !== undefined && profile.annonce !== null && !validAnnonce(profile)) ||
       (profile.candidatures !== undefined && !(Array.isArray(profile.candidatures) && profile.candidatures.length <= MAX_CANDIDATURES &&
         profile.candidatures.every(item => item && typeof item === 'object' && Object.keys(item).every(key => candidatureKeys.includes(key)) &&
           teamIds.includes(item.nation) && isoDate(item.envoi) && isoDate(item.reponse) && item.envoi < item.reponse && item.chance in ACCORD &&
@@ -415,7 +441,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     career.validate(profile.career);
   }
 
-  function initialize(seed, request = null) {
+  // `annonceListe` (worker.cjs, marque de journal du même nom) : carrière créée avec l'annonce des listes.
+  // `directSelectionSeul` (idem) : le sélectionneur sans club dirige ses matchs en direct.
+  function initialize(seed, request = null, { annonceListe = false, directSelectionSeul = false } = {}) {
     const previous = read();
     if (previous) {
       validate(previous);
@@ -444,7 +472,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     }
     const date = worldDay();
     const assigned = manager.createManagerRole({mode:request?.nationalRole, nation:request?.nation, date}, teamIds);
-    const newProfile = {career:career.initial(date, seed), role:assigned, mail:[]};
+    const newProfile = {career:career.initial(date, seed), role:assigned, mail:[], ...(annonceListe ? {annonce:null} : {}), ...(directSelectionSeul ? {directSeul:true} : {})};
     const nation = assigned.nation;
     newProfile.mail.push(nation ? {
       id:'national-welcome',kind:'international_job',title:'Ta nomination internationale',
@@ -532,7 +560,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       if (!before.nation) throw Error('Aucune sélection dirigée.');
       const contexte = contexteGroupe(profile);
       if (!contexte) throw Error('Aucun rassemblement en cours.');
-      write({...profile,career:career.swapCallup(profile.career,{...contexte,outId:sortant,inId:entrant})});
+      const echange = career.swapCallup(profile.career,{...contexte,outId:sortant,inId:entrant});
+      if (contexte.annonce) { write({...profile,annonce:echange.annonce}); return; }
+      write({...profile,career:echange.state});
       // Un joueur de mon club appelé ou libéré : absents de l'été relus, et il quitte la feuille du club s'il part.
       run("if(typeof CDReprise!=='undefined')CDReprise.oublierTournee()");
       if (before.club) run("if(typeof viderIndisponiblesFeuille==='function')viderIndisponiblesFeuille()");
@@ -608,7 +638,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     // Quitter son club pour une sélection : la réputation du club est gardée tant que l'on reste sans club (07/12/2026).
     if (!ancienOffres() && before.club && !manager.managerRole(next).club) updated.reputationGardee = reputation(profile);
     // Autre sélection (ou fin du mandat) : la feuille préparée ne la suit pas.
-    if (nation !== before.nation) delete updated.sheet;
+    if (nation !== before.nation) { delete updated.sheet; if (updated.annonce) updated.annonce = null; }
     if (offerId) updated.offersAnnounced = profile.offersAnnounced.map(announcement => {
       const key = announcement.key ?? announcement;
       if (offerPrefix + key !== offerId) return announcement;
@@ -655,13 +685,15 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
   // Contrat « bulle » (selection-direct.cjs) : le jour d'un match de la sélection, une fois le match du club du jour
   // validé (ou sans match du club ce jour-là), la rencontre de la sélection devient LA rencontre du jour (model.next) ;
   // coup d'envoi avec la feuille de la sélection, direct hors de S, clôture par career.play au score joué. Sélectionneur
-  // seul : rien ne change (simulation, national_play_match). « Le staff s'en charge » = national_play_match, inchangé.
+  // seul (22/12/2026, carrières `directSeul`) : même direct, tournée d'été comprise (saison des clubs close, le calendrier de la
+  // sélection avance seul) ; carrières d'avant : simulation (national_play_match). « Le staff s'en charge » = national_play_match, inchangé.
   function directDuJour() {
     if (!supported()) return null;
     const profile = read();
     const managed = role(profile);
-    if (!profile || !managed.club || !managed.nation || profile.career.date !== worldDay()) return null;
-    if (run("(()=>{const d=CDWorldCareer.dailyStatus(S);return S.phase==='ended'||!!(d&&d.matchReady)||!!(S.live&&S.worldMode.resultConfirmed!==true)})()")) return null;
+    if (!profile || !managed.nation || (!managed.club && !profile.directSeul)) return null;
+    if (ended() ? managed.club : profile.career.date !== worldDay()) return null;
+    if (run("(()=>{const d=CDWorldCareer.dailyStatus(S);return !!(d&&d.matchReady)||!!(S.live&&S.worldMode.resultConfirmed!==true)})()")) return null;
     const fixture = career.currentFixture(profile.career, managed.nation);
     if (!fixture || fixture.result || !fixture.homeId || !fixture.awayId) return null;
     return { profile, fixture, nation: managed.nation, opponent: fixture.homeId === managed.nation ? fixture.awayId : fixture.homeId };
@@ -1070,7 +1102,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     // Seulement tant que la carrière internationale est datée de l'ouverture (état d'une avant-saison).
     const today = run(`typeof CDPreseason!=='undefined'&&S&&CDPreseason.pending(S)&&CDPreseason.opening(S)===${JSON.stringify(date)}?CDPreseason.pending(S).today:null`);
     const shown = today && today < date ? today : date;
-    const overview = career.project(profile.career,{date,today,players,managedNation:managed.nation,clubPlayerIds});
+    const overview = career.project(profile.career,{date,today,players,managedNation:managed.nation,clubPlayerIds,annonce:profile.annonce ?? null});
     const competitionNames = Object.fromEntries(overview.competitions.map(item => [item.id,item.name]));
     const relevant = new Map(players.filter(p => managed.club && p.clubId === clubId).concat(overview.squad).map(p => [p.id,p]));
     const current = overview.currentFixture?.result === null ? overview.currentFixture : null;
@@ -1095,6 +1127,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     // Candidatures en cours (07/12/2026) : les postes (`jobs`) sont calculés hors de la mémoire de la projection, dont la
     // présentation est reprise tant que ce texte ne change pas (worker.cjs, memoNational) ; une candidature le change.
     if (profile.candidatures) model.international.candidatures = profile.candidatures;
+    // Liste annoncée (22/12/2026) : le groupe se retouche avant le rassemblement (selections_echange.gd).
+    if (profile.annonce && shown === date) model.international.annonce = profile.annonce;
     // Feuille de match de la sélection (04/12/2026) : choix du manager encore valables, compteur n/23 ; « complète » sauf
     // en « Je fais moi-même » avec une place vide (les autres réglages laissent le staff combler au coup d'envoi).
     // Dépend du réglage de feuille : entrée de la mémoire de projection (worker.cjs, memoNational).
@@ -1172,7 +1206,8 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const players = roster();
     const date = jourVu(profile);
     const result = career.probableSheet(profile.career, { nation, date, players,
-      preferredLineup: stored.slice(0, 15), preferredReserves: stored.slice(15) });
+      preferredLineup: stored.slice(0, 15), preferredReserves: stored.slice(15),
+      annonce: managed.nation === nation ? listeAnnoncee(profile) : null });
     const out = { nation, source: context ? 'feuille' : result?.called ? 'groupe' : 'probable', players: [] };
     if (!result) return out;
     // « Je fais moi-même » : seules les places que le manager a remplies.

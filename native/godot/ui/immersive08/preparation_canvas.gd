@@ -102,6 +102,10 @@ static func ouvrir_sous_page(application: Control, sous_page: String) -> void:
 
 ## Échap ferme la sous-page ouverte (règle unique : fenêtre, puis sous-écran, puis menu).
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and active_tab == 1 and bool(state.get("match", false)):
+		get_viewport().set_input_as_handled()
+		montrer_consignes_match(false)
+		return
 	if not event.is_action_pressed("ui_cancel") or active_tab != 0 or str(state.get("sub", "")).is_empty(): return
 	get_viewport().set_input_as_handled()
 	_ouvrir_sous("")
@@ -450,6 +454,12 @@ func _dossier() -> float:
 func _consignes() -> void:
 	Consignes.consignes(self)
 	if _qui_mene_visible(): _qui_mene(_section("PreparationQuiMene", HAUT))
+
+## « Consignes de match » (consignes_brassard.gd) à la place des intentions, et retour.
+func montrer_consignes_match(ouvrir: bool) -> void:
+	state["match"] = ouvrir
+	state.focus[1] = "ConsignesMatchRetour" if ouvrir else "PreparationConsignesMatch"
+	app._render()
 
 ## Une rencontre à venir, pas encore commencée.
 func _qui_mene_visible() -> bool:

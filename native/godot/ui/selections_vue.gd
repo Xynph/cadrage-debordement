@@ -88,6 +88,13 @@ static func _pastille(texte: String, couleur: Color, icone: String, taille: int 
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return p
 
+## Même pastille, au-dessus de 12 px à l'écran même en 720p (la fenêtre y réduit encore un peu la page : 12 s'affichait à 11,7).
+static func _pastille_lisible(texte: String, couleur: Color, icone: String, taille: int) -> Control:
+	var p := _pastille(texte, couleur, icone, taille)
+	for l: Label in p.find_children("*", "Label", true, false):
+		if l.get_theme_font_size("font_size") < 13: l.add_theme_font_size_override("font_size", 13)
+	return p
+
 static func _drapeau(app: Control, nation_id: Variant, largeur: int) -> Control:
 	var iv := _iv()
 	var d: Control = iv.nation_badge(iv.team_by_id(app.model, str(nation_id)), largeur)
@@ -289,7 +296,7 @@ static func apercu(app: Control, international: Dictionary, names: Dictionary, _
 	corps.name = "InternationalBody"
 	C.fill(corps, true)
 	page.add_child(corps)
-	var gauche := C.v(C.px(10))
+	var gauche := C.v(C.px(6 if C.dense() else 10))  # petite fenêtre : les blocs se serrent pour que « Pressentis » reste
 	gauche.add_child(groupe)
 	if frise != null: gauche.add_child(frise)
 	if pressentis != null: gauche.add_child(pressentis)
@@ -365,8 +372,10 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 	var offres := 0
 	for job: Variant in postes:
 		if job is Dictionary and (str(job.get("status", "")) == "offre" or job.get("offerReceived", false) == true): offres += 1
+	# Liste annoncée avant le rassemblement : le chiffre est celui de la liste, pas « 0 · Groupe au complet ».
+	var annonces: int = Array(load("res://ui/selections_echange.gd").annonce(international).get("playerIds", [])).size()
 	var cartes := [
-		["JOUEURS CONVOQUÉS", G.n(appeles), Charte.REPOS, "" if appeles > 0 else "Groupe au complet", "people", "InternationalFigureCalled", "availability"],
+		["JOUEURS CONVOQUÉS", G.n(annonces if annonces > 0 else appeles), Charte.REPOS, "Ma liste" if annonces > 0 else "" if appeles > 0 else "Groupe au complet", "people", "InternationalFigureCalled", "availability"],
 		["PROCHAINE FENÊTRE", valeur_fenetre, Charte.INTENSIF, delai, "hourglass", "InternationalFigureReturn", "availability"],
 		["COMPÉTITIONS SUIVIES", G.n(international.get("editions", []).size()), Charte.MORAL, "", "trophy", "InternationalFigureEditions", "editions"],
 		["POSTES DE SÉLECTIONNEUR", G.n(postes.size()), Charte.CONFIANCE, "%d %s" % [offres, "offre reçue" if offres == 1 else "offres reçues"] if offres > 0 else "", "mail", "InternationalFigureJobs", "offers"],
@@ -391,7 +400,7 @@ static func _cartes(app: Control, international: Dictionary, donnees: Dictionary
 		C.fill(legende)
 		legende.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		haut.add_child(legende)
-		if not str(c[3]).is_empty(): haut.add_child(_pastille(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 16))
+		if not str(c[3]).is_empty(): haut.add_child(_pastille_lisible(c[3], couleur.lerp(Charte.IVOIRE, .3), c[4], 16))
 		var chiffre := _anton(c[1], 46, Charte.IVOIRE)
 		chiffre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		col.add_child(chiffre)
@@ -412,7 +421,11 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	var cadre := PanelContainer.new()
 	cadre.name = "InternationalGroupe"
 	cadre.set_meta("immersive_style_applied", true)
-	var vert := appeles == 0
+	# Liste annoncée avant le rassemblement (22/12/2026) : le pavé la porte et ouvre la fenêtre « Groupe ».
+	var Echange: Script = load("res://ui/selections_echange.gd")
+	var liste: Dictionary = Echange.annonce(international)
+	var annoncee := not liste.is_empty()
+	var vert := appeles == 0 and not annoncee
 	cadre.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU.lerp(Charte.CONDITION if vert else Charte.REPOS, .2), Color.TRANSPARENT, Charte.RAYON_PANNEAU, 12))
 	var rangee := C.h(18)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -432,14 +445,15 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 	C.fill(mots)
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rangee.add_child(mots)
-	mots.add_child(_anton("GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
+	mots.add_child(_anton("MA LISTE · %d" % Array(liste.get("playerIds", [])).size() if annoncee else "GROUPE AU COMPLET" if vert else "%d CONVOQUÉ%s" % [appeles, "" if appeles == 1 else "S"], 38, Charte.IVOIRE))
 	var pastilles := HFlowContainer.new()
 	pastilles.add_theme_constant_override("h_separation", C.px(10))
 	pastilles.add_theme_constant_override("v_separation", C.px(6))
 	mots.add_child(pastilles)
 	# Une pastille drapeau + nombre par sélection (format B) ; sinon le nombre seul.
 	var par_nation: Array = (donnees.convoques as Array).filter(func(g: Dictionary): return str(g.etat) != "revenu")
-	if par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
+	if annoncee: pastilles.add_child(_pastille_lisible("Rassemblement " + _jour_mois(str(liste.get("from", ""))), Charte.REPOS, "people", 18))
+	elif par_nation.is_empty(): pastilles.add_child(_pastille("%d convoqué%s" % [appeles, "" if appeles < 2 else "s"], Charte.REPOS, "people", 18))
 	for g: Dictionary in par_nation:
 		var puce := C.h(C.px(6))
 		puce.name = "InternationalGroupeNation_" + str(g.nation).validate_node_name()
@@ -449,20 +463,34 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 		pastilles.add_child(puce)
 	var today: String = donnees.today
 	var proche: Dictionary = Availability.prochaine_fenetre(donnees.dispo, today)
-	if not proche.is_empty(): pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
+	if not proche.is_empty() and not annoncee: pastilles.add_child(_pastille("Prochaine fenêtre %s → %s" % [_jour_mois(str(proche.debut)), _jour_mois(str(proche.fin))], PastillesClub.ORANGE, "hourglass", 18))
 	if not vert:
 		var visages := C.h(6)
 		mots.add_child(_optionnel(visages, 6.0))
 		for i in mini(8, joueurs.size()):
 			var p: Dictionary = joueurs[i]
 			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
-	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige) ; sans club, la feuille de
-	# match, ou le Bureau hors rassemblement.
-	var ouvrir := func(): Availability.open(app)
-	if _iv().nation_only(app.model):
-		var menu: Script = load("res://ui/menu_selection.gd")
-		ouvrir = func(): aller.call("sheet" if menu.feuille(app) else "fiche")
-	var bouton := _plat(cadre, ouvrir, "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
+	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige).
+	var bouton: Button
+	if annoncee:
+		# Même geste que la carte « Groupe » de la feuille de match : rond ivoire aux deux flèches.
+		var rond_geste := PanelContainer.new()
+		rond_geste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var disque := C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 10)
+		disque.shadow_size = 0
+		rond_geste.add_theme_stylebox_override("panel", disque)
+		rond_geste.custom_minimum_size = Vector2(C.px(60), C.px(60))
+		rond_geste.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rond_geste.add_child(C.icon("echange", 36, Charte.PANNEAU))
+		rangee.add_child(rond_geste)
+		bouton = _plat(cadre, func(): Echange.ouvrir(app), "NationalAnnounceGroup", "Ma liste, %d joueurs" % Array(liste.get("playerIds", [])).size())
+	else:
+		# Sans club : la feuille de match, ou le Bureau hors rassemblement (menu_selection.gd).
+		var ouvrir := func(): Availability.open(app)
+		if _iv().nation_only(app.model):
+			var menu: Script = load("res://ui/menu_selection.gd")
+			ouvrir = func(): aller.call("sheet" if menu.feuille(app) else "fiche")
+		bouton = _plat(cadre, ouvrir, "InternationalCallupsNone" if vert else "InternationalCallupsSome", "Groupe au complet" if vert else "%d convoqués" % appeles)
 	bouton.flat = true
 	# Le détail des convoqués vit dans la liste de droite (« Mes convoqués », groupée par sélection, format B).
 	return cadre
@@ -626,9 +654,11 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		etiquette.add_theme_constant_override("icon_max_width", C.px(16))
 		etiquette.add_theme_font_override("font", C.BOLD)
 		# Le nom entier d'abord : la police rétrécit (jusqu'à 12, soit 11 px affichés en 720p) plutôt que de couper « Championnat des Hémisphères ».
-		var corps_nom := maxi(12, C.px(20))
+		var corps_nom := maxi(C.plancher, C.px(20))
 		var place_nom := float(gauche) - float(C.px(16)) - float(C.px(14))
-		while corps_nom > 12 and C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: corps_nom -= 1
+		while corps_nom > C.plancher and C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: corps_nom -= 1
+		# Au plancher de 12 px, un nom encore trop long perd « Coupe des » : la colonne garde sa largeur.
+		if C.BOLD.get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom - C.px(18): etiquette.text = _court(etiquette.text)
 		etiquette.add_theme_font_size_override("font_size", corps_nom)
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: etiquette.add_theme_color_override(etat, b.couleur)
 		etiquette.custom_minimum_size = Vector2(gauche, hauteur)
@@ -702,34 +732,42 @@ static func _fenetre_lignes_frise(app: Control, bandes: Array) -> void:
 
 # ---------------------------------------------------------------- pressentis (si le moteur les fournit)
 
+## Nom de compétition abrégé quand la place manque (12 px réels en 1280 × 720).
+static func _court(nom: String) -> String:
+	return nom.trim_prefix("Coupe des ").replace(" des ", " ")
+
 static func _pressentis(app: Control, donnees: Dictionary) -> Control:
 	var international: Dictionary = app.model.get("international", {})
 	var liste: Variant = international.get("pressentis")
 	if not liste is Array or liste.is_empty(): return null
 	var squad: Array = app.model.get("squad", []) if app.model.get("squad") is Array else []
 	var today: String = donnees.today
-	var panneau := _optionnel(_panneau("InternationalPressentis"), 5.0)
-	var col := C.v(C.px(6))
+	# Petite fenêtre : carte compacte (un joueur par ligne basse) pour qu'elle tienne sous le calendrier.
+	var dense := C.dense()
+	var panneau := _optionnel(_panneau("InternationalPressentis", 8 if dense else 18), 5.0)
+	var col := C.v(C.px(2 if C.dense() else 6))
 	panneau.add_child(col)
 	var ref_mois: String = str(liste[0].get("from", today)) if liste[0] is Dictionary else today
 	var mois: String = MOIS_LONGS[clampi(ref_mois.substr(5, 2).to_int() - 1, 0, 11)] if ref_mois.length() >= 7 else ""
-	col.add_child(_titre("PRESSENTIS POUR " + mois if not mois.is_empty() else "PRESSENTIS"))
+	var titre := _titre("PRESSENTIS POUR " + mois if not mois.is_empty() else "PRESSENTIS")
+	if dense: titre.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
+	col.add_child(titre)
 	var chances := {"probable": ["▲ Probable", Charte.CONDITION, ""], "possible": ["Possible", PastillesClub.ORANGE, "hourglass"], "peu_probable": ["Peu probable", Charte.IVOIRE_2, "clock"]}
 	var numero := 0
 	for p: Variant in liste:
 		if not p is Dictionary: continue
 		var rang := C.h(12)
-		rang.custom_minimum_size.y = maxi(25, C.px(C.reach(44)))
+		rang.custom_minimum_size.y = C.px(30) if dense else maxi(25, C.px(C.reach(44)))
 		if numero >= 1: _optionnel(rang, 9.0 + numero * .01)
 		numero += 1
 		col.add_child(rang)
-		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 40))
+		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 28 if dense else 40))
 		var identite := C.v(0)
 		C.fill(identite)
 		identite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		rang.add_child(identite)
-		identite.add_child(C.label(str(p.get("name", "—")), 22, Charte.IVOIRE, true, 700))
-		identite.add_child(C.label(str(p.get("pos", "")), 16, Charte.IVOIRE_2, false))
+		identite.add_child(C.label(str(p.get("name", "—")) + ("  ·  " + str(p.get("pos", "")) if dense else ""), 22, Charte.IVOIRE, true, 700))
+		if not dense: identite.add_child(C.label(str(p.get("pos", "")), 16, Charte.IVOIRE_2, false))
 		rang.add_child(_drapeau(app, p.get("nation", ""), 30))
 		var chance: Variant = chances.get(str(p.get("chance", "")))
 		if chance != null: rang.add_child(_pastille(chance[0], chance[1], chance[2], 17))
@@ -757,7 +795,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 	for index in mini(nombre, avenir.size()):
 		var entree: Dictionary = avenir[index]
 		var f: Dictionary = entree.fixture
-		var bloc := C.v(C.px(4))
+		var bloc := C.v(C.px(2 if C.dense() else 4))
 		bloc.name = "InternationalUpcomingBloc_%d" % index
 		# Les rencontres au-delà des deux premières sont masquées proprement quand la place manque (jamais coupées).
 		if index >= 3: _optionnel(bloc, 7.0 + index * .01)
@@ -766,7 +804,7 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 		parent.add_child(bloc)
 		var ligne := C.h(12)
 		ligne.name = "InternationalUpcoming_%d" % index
-		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(40)))
+		ligne.custom_minimum_size.y = maxi(25, C.px(C.reach(32 if C.dense() else 40)))
 		bloc.add_child(load("res://ui/survol_ligne.gd").boite_rayee(ligne, index))
 		var heure := _heure(f)
 		var quand := _jj_mm(str(f.get("date", ""))) + (" · " + heure if not heure.is_empty() else "")
@@ -792,7 +830,8 @@ static func _calendrier(app: Control, donnees: Dictionary, nombre: int) -> Contr
 				duel.add_child(C.label("À déterminer", 22, Charte.IVOIRE_2, true, 700))
 		var edition: Dictionary = entree.edition
 		var couleur: Color = iv.couleur_competition(str(edition.get("id", "")) + " " + str(edition.get("name", "")))
-		ligne.add_child(_pastille(_sans_annee(str(edition.get("name", edition.get("id", "")))), couleur, "trophy", 16))
+		var competition := _sans_annee(str(edition.get("name", edition.get("id", ""))))
+		ligne.add_child(_pastille(_court(competition) if C.dense() else competition, couleur, "trophy", 16))
 		bloc.add_child(C.rule())
 	return cadre
 
