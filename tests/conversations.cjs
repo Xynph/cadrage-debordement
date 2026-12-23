@@ -208,7 +208,7 @@ q.go('shutdown');
 // --- Lot 5 : courriers qui demandent à te voir -> « Le recevoir » (même panneau) ------------------------------------------
 // Banque : sujet « cadre » et ouvertures « il a écrit » ; aucun chiffre ni variable chiffrée, tutoiement.
 assert.equal(D.sujets.cadre.ouverture,'cad.debut');
-for(const [type,mo] of Object.entries(D.sujets.temps_jeu.courrier))assert.ok(['temps_de_jeu','relance_temps_de_jeu','promesse_rompue'].includes(type)&&D.moments[mo]&&!D.moments[mo].final,type);
+for(const [type,mo] of Object.entries(D.sujets.temps_jeu.courrier))assert.ok(['temps_de_jeu','relance_temps_de_jeu','promesse_rompue','role_avertissement','role_ultimatum','role_depart'].includes(type)&&D.moments[mo]&&!D.moments[mo].final,type);
 const cadreTexte=JSON.stringify([D.sujets.cadre,Object.entries(D.moments).filter(([k])=>/^(cad|tjc)\./.test(k)),Object.entries(D.phrases).filter(([k])=>k.startsWith('cad.'))]);
 assert.ok(!/[0-9]|\{(matchs|minutes)\}/.test(cadreTexte),'aucun chiffre dans la banque « cadre » ni dans les ouvertures du courrier');
 assert.ok(!/\bvous\b/i.test(cadreTexte),'tutoiement');
