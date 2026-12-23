@@ -234,6 +234,8 @@ budget() {
     tests/world-zones-classement.cjs) echo 360s ;;
     # Phases finales (tableau projeté) : saison Monde entière jouée semaine par semaine, tableau comparé aux affiches ; 385 s en local.
     tests/phases.cjs) echo 1200s ;;
+    # Fautes par poste (#2017) : deux carrières Monde, 200 matchs chacune remis au même état avant chaque match ; environ 3 min en local.
+    tests/fautes-par-poste.cjs) echo 900s ;;
     # Cartons réalistes (#912) : carrière Monde + 80 matchs rejoués, ~90 s en local.
     tests/cartons-realistes.cjs) echo 420s ;;
     # Pénalité jouée à la main : 148 s de poids, au ras du cap de 180 s ; le crochet du pilotage dans skill() coûte ~5-10 % (#912).
