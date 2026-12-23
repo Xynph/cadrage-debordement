@@ -275,6 +275,19 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
 	# Joueur rappelé de son prêt : « Le renvoyer là-bas » quand le prêt le permet.
 	if source == "squad": reserve = FichePret.renvoi(page,app,str(player.get("id","")),reserve)
+	# Jeune du centre appelé pour le match : le rendre au centre avant le coup d'envoi.
+	if source == "squad" and bool(player.get("calledUp",false)) and app._live().is_empty():
+		var mot_centre := "Le rendre au centre"
+		var pastille_centre := PastilleAction.creer(page,2248.0-(reserve if reserve > 0.0 else 24.0),5,mot_centre,"","FicheRendreCentre",Charte.IVOIRE,Callable(),false,true,true)
+		pastille_centre.disabled = app.waiting
+		pastille_centre.pressed.connect(func():
+			if app.waiting: return
+			# Il quitte l'effectif : retour à la liste.
+			app.management_ui.erase("fiche_joueur")
+			app.selected_player = ""
+			app.set_meta("immersive08_full_player",false)
+			app._command("espoir_rendre",{"playerId":id}))
+		reserve += PastilleAction.largeur(mot_centre,false) + 28.0 + (0.0 if reserve > 0.0 else 24.0)
 	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
 	if not id.is_empty() and source != "pret":
 		var suivi := EtoileSuivi.suivi(app,id)
@@ -440,9 +453,16 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	phrase.position.y -= phrase.size.y * 0.25
 	var dispo := Commune.disponibilite(app,player,source)
 	var etat := "Disponible" if dispo.etat == "apte" else str(dispo.texte)
-	D.text(hero,1640,150,etat,20,dispo.couleur,600,580,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerHeroAvailability"
+	var dispo_hero := D.text(hero,1640,150,etat,20,dispo.couleur,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
+	dispo_hero.name = "PlayerHeroAvailability"
+	# Nom de blessure long (petite fenêtre) : le retour passe à la ligne suivante au lieu d'être coupé.
+	var deux_lignes: bool = dispo.etat == "blesse" and dispo_hero.get_theme_font("font").get_string_size(etat,HORIZONTAL_ALIGNMENT_LEFT,-1,dispo_hero.get_theme_font_size("font_size")).x > dispo_hero.size.x
+	if deux_lignes:
+		dispo_hero.text = etat.replace(" · ","\n")
+		dispo_hero.tooltip_text = etat
+		dispo_hero.size.y *= 2.0
 	if facts.get("listeElite", false):
-		var liste := D.text(hero,1640,182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
+		var liste := D.text(hero,1640,204 if deux_lignes else 182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
 		liste.name = "PlayerHeroListeElite"
 		liste.mouse_filter = Control.MOUSE_FILTER_PASS
 
@@ -652,7 +672,11 @@ static func _disponibilite(card: Panel, app: Control, player: Dictionary, source
 			y += 34
 	var etat := "aucune" if dispo.etat in ["apte","reprise"] else str(dispo.texte)
 	if dispo.etat == "reprise": etat = "en reprise"
-	_ligne(card,y,"Blessure" if dispo.etat in ["apte","reprise","blesse"] else "Disponibilité",etat,dispo.couleur if dispo.etat != "apte" else Charte.IVOIRE,"PlayerAvailability")
+	var valeur := _ligne(card,y,"Blessure" if dispo.etat in ["apte","reprise","blesse"] else "Disponibilité",etat,dispo.couleur if dispo.etat != "apte" else Charte.IVOIRE,"PlayerAvailability")
+	# Nom de blessure long : « Blessure » est court, la valeur prend la place libre à sa droite (jamais coupée).
+	if dispo.etat == "blesse":
+		valeur.position.x = C.px(150)
+		valeur.size.x = card.size.x - C.px(174)
 	if source == "squad":
 		_lien(card,Rect2(18,246,420,38),"Régler la charge individuelle →",func():Tactics._individual(app,player),"PlayerLoad",20)
 

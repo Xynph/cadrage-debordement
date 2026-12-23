@@ -152,7 +152,7 @@ static func donnees(model: Dictionary, j: Dictionary) -> Dictionary:
 	var mot := str(zone.get("mot", ""))
 	d.zone = mot
 	if not zone.is_empty() and bool(zone.cote):
-		var masculin := mot in ["Genou", "Mollet", "Ischios"]
+		var masculin := mot in ["Genou", "Mollet", "Ischios", "Pectoral", "Avant-bras", "Tendon d'Achille", "Pied"]
 		d.zone = mot + (" droit" if masculin else " droite") if d.droite else mot + " gauche"
 	# Les jauges.
 	var condition := _n(j.get("condition"))

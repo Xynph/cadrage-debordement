@@ -251,7 +251,7 @@ const calPreDates=p=>nativeCalendrierMutations.preContratDates(calAnneeFin(p.con
 const calPre=id=>calEtat().preContrats.find(x=>x.playerId===id&&(x.etat==='approche'||x.etat==='signe'))||null;
 function preContratSigne(id){const x=calPre(id);return x&&x.etat==='signe'?x:null;}
 // Prolongation refusée pour un joueur qui a signé ailleurs ('' sinon).
-function preContratRefusProlongation(id){const x=preContratSigne(id);return x&&x.sens==='depart'&&x.clubId===S.club?'A signé un pré-contrat avec '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.':'';}
+function preContratRefusProlongation(id){const x=preContratSigne(id);return x&&x.sens==='depart'&&x.clubId===S.club?'A signé un pré-contrat avec '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.':typeof rolePromisDepart==='function'?rolePromisDepart(id):'';}
 // Joueur d'un autre club : un pré-contrat est-il possible ? '' si oui.
 // Pré-contrats signés par le club joué cette saison (un pré-contrat tombé, annulé ou exécuté ne compte plus).
 function calPreSignesSaison(){return calEtat().preContrats.filter(x=>x.sens==='arrivee'&&x.etat==='signe'&&x.clubId===S.club&&x.saison===S.season).length;}

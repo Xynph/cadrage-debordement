@@ -4,7 +4,7 @@
   "temps_jeu": {
    "titre": "Temps de jeu",
    "ouverture": "tj.debut",
-   "courrier": {"temps_de_jeu":"tjc.ecrit","relance_temps_de_jeu":"tjc.relance","promesse_rompue":"tjc.rompue"},
+   "courrier": {"temps_de_jeu":"tjc.ecrit","relance_temps_de_jeu":"tjc.relance","promesse_rompue":"tjc.rompue","role_avertissement":"tjc.rompue","role_ultimatum":"tjc.rompue","role_depart":"tjc.rompue"},
    "fins": {
     "tres_bien": [
      {"t":"Message reçu. Je vais te montrer ça sur le terrain.","fort":true},

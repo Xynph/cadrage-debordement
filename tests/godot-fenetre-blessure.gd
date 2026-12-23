@@ -102,6 +102,43 @@ func run() -> void:
 		PetiteFenetre.fermer_derniere(self)
 		await settle()
 	root.size = Vector2i(1920, 1080)
+	# Accord du côté touché : les zones au masculin s'écrivent « droit », jamais « droite ».
+	var accords := {"pectoral": "Pectoral", "avant_bras": "Avant-bras", "achille": "Tendon d'Achille", "pied": "Pied", "genou": "Genou"}
+	for type: String in accords:
+		var droits := 0
+		for p: Dictionary in app.model.squad:
+			var d := Fenetre.donnees(app.model, {"id": p.id, "injury": 8, "injuryType": type})
+			check(not str(d.zone).ends_with(" droite"), "Accord : " + str(d.zone))
+			if str(d.zone) == str(accords[type]) + " droit": droits += 1
+		check(droits > 0, "Côté droit rencontré : " + type)
+	# Nom de blessure long : jamais coupé sur la fiche (en-tête et carte Disponibilité).
+	for taille: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		for type: String in ["achille", "ischios_rupture"]:
+			root.size = taille
+			app._navigate("Bureau")
+			await settle(6)
+			blesser(id)
+			for p: Dictionary in app.model.squad:
+				if str(p.id) == id: p.injuryType = type; p.injury = 24
+			app._navigate("Effectif")
+			await settle(12)
+			app.management_ui["immersive_player_tab"] = 0
+			app.navigation_controller.open_entity({"kind": "player", "id": id})
+			await settle(16)
+			for nom: String in ["PlayerHeroAvailability", "PlayerAvailability"]:
+				var l := app.find_child(nom, true, false) as Label
+				check(l != null, "Fiche : " + nom)
+				if l == null: continue
+				var police := l.get_theme_font("font")
+				for ligne: String in l.text.split("\n"):
+					var largeur := police.get_string_size(ligne, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+					check(largeur <= l.size.x + 1.5, "Texte coupé %d : %s « %s »" % [taille.x, nom, ligne])
+			var dossier := OS.get_environment("CD_CAPTURE_DIR")
+			if not dossier.is_empty() and DisplayServer.get_name() != "headless":
+				await settle(20)
+				root.get_texture().get_image().save_png(dossier.path_join("fiche-%s-%d.png" % [type, taille.x]))
+	root.size = Vector2i(1920, 1080)
+	app.selected_player = ""
 	# Chaque jauge mène à son écran.
 	for j: String in attendues:
 		await ouvrir_effectif(id)
