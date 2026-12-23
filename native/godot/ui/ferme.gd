@@ -128,6 +128,15 @@ static func periode(app: Variant) -> String:
 	if str(meta.get("phase", "")) == "ended" or bool(meta.get("canAdvanceSeason", false)): return "saison_finie"
 	return "ferme"
 
+## Période d'une commande que la séance d'entraînement ferme aussi (vestiaire, direction, médical) : « Séance faite »
+## quand rien d'autre (match, saison finie) n'explique le verrou.
+static func apres_seance(app: Variant) -> String:
+	var cle := periode(app)
+	if cle != "ferme" or app == null: return cle
+	var modele: Variant = app.get("model")
+	var meta: Dictionary = modele.get("meta", {}) if modele is Dictionary and modele.get("meta") is Dictionary else {}
+	return "seance_faite" if bool(meta.get("trained", false)) else cle
+
 ## Attente passagère (commande envoyée au moteur, chargement) : la commande se grise sans raison écrite, puis revient.
 ## S’écrit après Ferme.si : `Ferme.occupe(bouton, app.waiting)`.
 static func occupe(bouton: BaseButton, condition: bool) -> void:

@@ -231,5 +231,5 @@ func _row(player: Dictionary) -> void:
 	var en_match: bool = not app._live().is_empty()
 	var motif := renewal_reason(player, en_match)
 	FermeLocal.si(quote, en_match or (not bool(player.get("renewal", {}).get("available", false)) and discussion.is_empty()),
-		"match" if en_match else "nego_close" if motif.begins_with("Échanges clos") else "signe" if motif.contains("pré-contrat") or motif.begins_with("Pré-contrat") else "en_pret" if motif.begins_with("Prêt") else "ferme", motif)
+		"match" if en_match else "nego_close" if motif.begins_with("Échanges clos") else "signe" if motif.contains("pré-contrat") or motif.begins_with("Pré-contrat") else "en_pret" if motif.begins_with("Prêt") else load("res://ui/immersive08/fiche_temps_jeu.gd").motif_prolongation(app, player), motif)
 	actions.add_child(quote)

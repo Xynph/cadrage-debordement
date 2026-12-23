@@ -736,7 +736,7 @@ static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> vo
 	y -= 34
 	# Pilule à contour (charte §7.1) : Continuer porte l'unique aplat doré de l'écran.
 	var offer:=Kit.bouton_ivoire(card,Rect2(24,y+64,440,48),"Proposer une prolongation",func():app.SquadViews.contract(app,player,false),"OfferRenewal")
-	Ferme.si(offer,not renewal.get("available",false) or not app._live().is_empty(),"match" if not app._live().is_empty() else "part_libre" if reason.contains("pré-contrat") else "nego_close" if reason.contains("close") else "en_pret" if player.get("pretEntrant") != null else "ferme",reason)
+	Ferme.si(offer,not renewal.get("available",false) or not app._live().is_empty(),"match" if not app._live().is_empty() else "part_libre" if reason.contains("pré-contrat") else "nego_close" if reason.contains("close") else "en_pret" if player.get("pretEntrant") != null else TempsJeu.motif_prolongation(app,player),reason)
 
 ## Joueur emprunté (prets-entrants.cjs, `squad[].pretEntrant`) : son contrat reste à son club.
 static func _emprunt(card: Panel, app: Control, player: Dictionary) -> void:

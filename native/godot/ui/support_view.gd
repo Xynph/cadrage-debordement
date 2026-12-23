@@ -97,6 +97,9 @@ static func _medical(tabs: TabContainer, app: Control, data: Dictionary, vers_se
 	var list := _tab(tabs, app, "Médical", vers_semaine, Copy.notice("support", data.notice))
 	_concussions(list, app, data.medical)
 	list.add_child(G.section("Disponibilité et retour", "Suivi des autres blessures : les protocoles agissent à la prochaine séance."))
+	# Suivis et reprises fermés : la raison est dite une fois, en tête de la liste ; les commandes gardent leur nom.
+	if not bool(data.medical.available) and not app.waiting and not data.medical.players.is_empty():
+		Ferme.entete(list, Rect2(), Ferme.apres_seance(app), "MedicalClosed").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	if data.medical.players.is_empty(): list.add_child(G.wrap("Aucun joueur à suivre actuellement.", 18))
 	for p: Dictionary in data.medical.players:
 		var identity: Dictionary = p

@@ -248,7 +248,7 @@ static func _prolongation(app: Control, lignes: Control, zone: Rect2, joueur: Di
 	var devis: Dictionary = joueur.get("renewal", {}) if joueur.get("renewal") is Dictionary else {}
 	if not bool(devis.get("available", false)) or not app._live().is_empty():
 		var motif := str(devis.get("reason", ""))
-		var cle := "match" if not app._live().is_empty() else "part_libre" if motif.contains("pré-contrat") else "nego_close" if motif.contains("close") else "en_pret" if joueur.get("pretEntrant") != null else "ferme"
+		var cle := "match" if not app._live().is_empty() else "part_libre" if motif.contains("pré-contrat") else "nego_close" if motif.contains("close") else "en_pret" if joueur.get("pretEntrant") != null else str(load("res://ui/immersive08/fiche_temps_jeu.gd").motif_prolongation(app, joueur))
 		Ferme.etiquette(lignes, zone, cle, "FinanceWageClosed_" + id.validate_node_name(), motif)
 		return
 	var bouton := Brique._bouton(lignes, zone, "Prolonger", func():

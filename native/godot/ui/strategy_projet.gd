@@ -656,6 +656,9 @@ static func _projets(app: Control, parent: Container, data: Dictionary, locked: 
 		var bloque: bool = locked or project.used or short
 		var pilule := Tuile.pilule("Engager  →", "club_board_project_" + id, not bloque, "Déjà engagé" if project.used else "Trésorerie insuffisante" if short else "", func(): appliquer.call("club_board_project", {"kind":project.id}, true))
 		pilule.add_theme_color_override("font_color", Charte.DORE)
+		# Déjà engagé ou trop cher : la pastille voisine le dit ; sinon le verrou s'écrit à la place du bouton.
+		Ferme.si(pilule, locked and not app.waiting and not project.used and not short, Ferme.apres_seance(app))
+		Ferme.occupe(pilule, bloque)
 		var montant := C.label(G.euros(project.cost), 28, Visuel.ORANGE if short else Charte.DORE, true, 800)
 		montant.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var ouvrir := finances if short else organisation

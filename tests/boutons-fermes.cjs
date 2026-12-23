@@ -8,7 +8,13 @@
 //   match         commandes du match en direct, traitées à part ;
 //   outil         outils hors partie (éditeurs, packs) ;
 //   technique     fabrique ou condition dont la raison est posée juste après par Ferme.si, écran mort.
-// Lecture du code seulement, sans Godot. Un nouveau `x.disabled = …` qui n'est ni Ferme.si ni exempté fait échouer.
+// Lecture du code seulement, sans Godot. Ce qui est garanti, et rien de plus :
+//   1. un nouveau `x.disabled = …` hors composant et hors exemptions échoue ;
+//   2. une pilule Tuile.pilule fermable sans Ferme.si juste après échoue (hors exemptions « pilules ») ;
+//   3. retirer un Ferme.si, Ferme.etiquette ou Ferme.entete d'un fichier (ou le remplacer par Ferme.occupe) échoue :
+//      leur nombre par fichier est tenu dans tests/boutons-fermes-raisons.json.
+// Non garanti : que le mot soit le bon, qu'une raison en mode ECRAN soit bien visible sur le même écran, qu'une raison
+// écrite autrement (pastille, mot) reste affichée, ni les boutons fermés par une autre fabrique.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -108,4 +114,48 @@ test('Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bu
   assert.match(code, /static func corps\(grand: bool = false\) -> int:\n\treturn maxi\(14, [^\n]+\) if grand else maxi\(1[2-9], /, 'plancher de 12 px réels');
   assert.match(code, /bouton\.tooltip_text = ""/, 'aucune bulle sur une commande fermée');
   assert.doesNotMatch(code, /tooltip_text = (?!"")/, 'le composant ne pose jamais de bulle');
+});
+
+// Fichier → nombre de raisons écrites (Ferme.si, Ferme.etiquette, Ferme.entete).
+function raisons() {
+  const n = {};
+  for (const fichier of scripts(RACINE)) {
+    const rel = path.relative(RACINE, fichier).replace(/\\/g, '/');
+    if (rel === 'ui/ferme.gd') continue;
+    let total = 0;
+    for (const ligne of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) {
+      if (!ligne.trim().startsWith('#')) total += (ligne.match(/Ferme\w*\.(si|etiquette|entete)\(/g) || []).length;
+    }
+    if (total) n[rel] = total;
+  }
+  return n;
+}
+
+test('Aucune raison écrite ne disparaît (nombre par fichier)', () => {
+  const tenu = JSON.parse(fs.readFileSync(path.join(__dirname, 'boutons-fermes-raisons.json'), 'utf8'));
+  const vu = raisons();
+  const pertes = Object.entries(tenu).filter(([f, n]) => (vu[f] || 0) < n).map(([f, n]) => `${f} : ${vu[f] || 0} au lieu de ${n}`);
+  assert.deepEqual(pertes, [], `Une raison de fermeture a disparu ; si c'est voulu (commande supprimée), baisser tests/boutons-fermes-raisons.json.\n${pertes.join('\n')}`);
+  const nouveaux = Object.entries(vu).filter(([f, n]) => n > (tenu[f] || 0)).map(([f, n]) => `${f} : ${n}`);
+  assert.deepEqual(nouveaux, [], `Nouvelles raisons à inscrire dans tests/boutons-fermes-raisons.json.\n${nouveaux.join('\n')}`);
+});
+
+test('Une pilule fermable porte sa raison', () => {
+  // Pilules dont la raison est écrite une fois pour le groupe (Ferme.entete) ou dont la fabrique n'est plus appelée.
+  const pilules = {
+    'ui/support_view.gd': ['suivi', 'progressif', 'complet'],
+    'ui/strategy_view.gd': ['return'],
+  };
+  const manques = [];
+  for (const fichier of scripts(RACINE)) {
+    const rel = path.relative(RACINE, fichier).replace(/\\/g, '/');
+    const lignes = fs.readFileSync(fichier, 'utf8').split(/\r?\n/);
+    lignes.forEach((ligne, i) => {
+      if (!ligne.includes('Tuile.pilule(') || ligne.includes(', true, "", ')) return;
+      const nom = (ligne.match(/(\w+)\s*:?=\s*Tuile\.pilule/) || [null, 'return'])[1];
+      if ((pilules[rel] || []).includes(nom)) return;
+      if (!lignes.slice(i + 1, i + 9).some(l => l.includes(`Ferme.si(${nom},`))) manques.push(`${rel} : ${ligne.trim().slice(0, 90)}`);
+    });
+  }
+  assert.deepEqual(manques, [], `Pilule fermable sans raison : ajouter Ferme.si juste après.\n${manques.join('\n')}`);
 });

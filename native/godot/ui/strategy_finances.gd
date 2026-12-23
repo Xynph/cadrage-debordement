@@ -332,7 +332,10 @@ static func _releve(app: Control, parent: Container, f: Dictionary, locked: bool
 		var montant: int = cran[0]
 		var actuel: bool = int(f.academyInvestment) == montant
 		crans.append({"titre": cran[1], "montant": G.euros(montant), "actuel": actuel})
-		pilules.append(Tuile.pilule("Actuel" if actuel else "Choisir", "club_academy_investment_%d" % montant, not (locked or actuel), "Montant actuel" if actuel else "", func(): (actions.appliquer as Callable).call("club_academy_investment", {"amount": montant}, true)))
+		var choisir := Tuile.pilule("Actuel" if actuel else "Choisir", "club_academy_investment_%d" % montant, not (locked or actuel), "Montant actuel" if actuel else "", func(): (actions.appliquer as Callable).call("club_academy_investment", {"amount": montant}, true))
+		if not actuel: Ferme.si(choisir, locked and not app.waiting, Ferme.apres_seance(app))
+		Ferme.occupe(choisir, locked)
+		pilules.append(choisir)
 	var regle := Crans.new(crans, pilules)
 	regle.name = "StrategieRegleReleve"
 	panneau.add_child(regle)
@@ -418,6 +421,9 @@ static func _devis(app: Control, panneau: Container, q: Dictionary, locked: bool
 		manque.custom_minimum_size.y = _hauteur_cible()
 		ligne.add_child(manque)
 	var pilule := Tuile.pilule("Engager", "club_facility_upgrade_action", not bloque, raison, func(): (actions.appliquer as Callable).call("club_facility_upgrade", {"cost": q.cost, "level": q.level}, true))
+	# Déjà engagé ou trop cher : la pastille voisine le dit ; sinon le verrou s'écrit à la place du bouton.
+	Ferme.si(pilule, locked and not app.waiting and not q.used and q.affordable, Ferme.apres_seance(app))
+	Ferme.occupe(pilule, bloque)
 	pilule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(pilule)
 	Tuile.proteger(ligne)
