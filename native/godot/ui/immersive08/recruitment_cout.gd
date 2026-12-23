@@ -62,8 +62,10 @@ func _cout() -> void:
 			if largeur_offre > 0: D.rect(cost, Rect2(500 + largeur_depense, 52, largeur_offre, 20), Charte.IVOIRE, Charte.RAYON_PILULE)
 			D.rect(cost, Rect2(500 + largeur_depense + largeur_offre, 52, maxf(0, 700 - largeur_depense - largeur_offre), 20), Color.TRANSPARENT, Charte.RAYON_PILULE, Charte.IVOIRE_3)
 		var reste := int(budget.get("disponible", 0)) - (int(fee) if fee_known else 0)
-		var legende := [["Déjà engagé", G.euros(depense), Charte.IVOIRE_3, true]]
-		if fee_known: legende.append(["Cette indemnité", G.euros(fee), Charte.IVOIRE, true])
+		# 720p (texte au plancher) : libellés courts, la légende reste à gauche des tuiles du contrat.
+		var court := C.plancher > C.px(17)
+		var legende := [["Engagé" if court else "Déjà engagé", G.euros(depense), Charte.IVOIRE_3, true]]
+		if fee_known: legende.append(["Indemnité" if court else "Cette indemnité", G.euros(fee), Charte.IVOIRE, true])
 		legende.append(["Reste", G.euros(reste), Charte.IVOIRE_3, false])
 		var lx := 500.0
 		for element: Array in legende:

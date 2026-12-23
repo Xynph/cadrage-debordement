@@ -12,6 +12,10 @@
       46145157678
     ],
     "weights": {
+      "tests/godot-plancher-12px.cjs": 57,
+      "tests/godot-plancher-tous-ecrans-1080.cjs": 194,
+      "tests/godot-plancher-tous-ecrans-1440.cjs": 143,
+      "tests/godot-plancher-tous-ecrans-720.cjs": 185,
       "tests/masse-finances-pret-avant-juillet-1.cjs": 216,
       "tests/masse-finances-pret-avant-juillet-2.cjs": 412,
       "tests/paie-staff-monde.cjs": 642,

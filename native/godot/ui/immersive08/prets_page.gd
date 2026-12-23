@@ -710,7 +710,7 @@ class Rangee extends Panel:
 		cadre.call(Rect2(Vector2.ZERO, size).grow(-e / 2.0), teinte)
 		if not survol: return
 		var police: Font = Charte.TITRE_FICHE
-		var corps := maxi(12, C.px(30))
+		var corps := maxi(C.plancher, C.px(30))
 		var texte := "+ Lâcher ici"
 		var l := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 		var zone := Rect2(size.x - l - 60.0 * C.density, size.y * .14, l + 44.0 * C.density, size.y * .72)

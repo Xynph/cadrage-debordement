@@ -336,7 +336,7 @@ static func japon(ll: Vector2) -> bool: return ll.x > 128.0 and ll.x < 147.0 and
 
 ## Largeur (unités) d'un chiffre dans la police des chiffres (Charte.TITRE_EXTRA).
 static func largeur_chiffre(t: String, taille: int) -> float:
-	return Charte.TITRE_EXTRA.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return Charte.TITRE_EXTRA.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 static func _rayon(aff: float) -> float:
 	return clampf(20.0 + (aff - 67.0) * .65, 16.0, 34.0)

@@ -1,0 +1,301 @@
+{
+	"avant-match": [],
+	"bureau": [
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]",
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]"
+	],
+	"calendrier-liste": [
+		"collés | Jour_#-#-# | Jour_#-#-#"
+	],
+	"calendrier-mois": [],
+	"carriere-details": [
+		"collés | MobiliteAncre_#_# | MobiliteEtiquette_#_#",
+		"collés | MobiliteAncre_#_#_# | MobiliteEtiquette_#_#_#",
+		"collés | MobiliteAncre_#_#_#_#_#_#_# | MobiliteEtiquette_#_#_#_#_#_#_#",
+		"collés | MobiliteAncre_#_#_#_#_#_#_#_# | MobiliteEtiquette_#_#_#_#_#_#_#_#",
+		"collés | MobiliteAncre_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_# | MobiliteEtiquette_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#",
+		"texte collé à une pastille | MobiliteFerme_# | MobiliteLigne_#/Label[10]",
+		"texte collé à une pastille | MobiliteFerme_# | MobiliteLigne_#/Label[11]"
+	],
+	"carriere-plan": [],
+	"carriere-summary": [],
+	"centre": [],
+	"classements": [],
+	"club-direction": [],
+	"club-history": [],
+	"club-infrastructure": [],
+	"club-jeu": [],
+	"club-organigramme": [],
+	"club-overview": [],
+	"club-staff": [],
+	"competitions-competitionmonde": [],
+	"competitions-competitionplayoffs": [],
+	"competitions-competitionrevue": [],
+	"competitions-competitionstats": [],
+	"competitions-openarchives": [],
+	"compo-composition": [
+		"sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]"
+	],
+	"compo-consignes": [],
+	"compo-entrainement": [],
+	"compo-finisseurs": [
+		"points de suspension | FinisseursLigne#_#/Label[1]",
+		"texte collé à une pastille | FinisseursLigne#_#/Label[1] | FinisseursLigne#_#/Panel[2]"
+	],
+	"compo-phases": [],
+	"compo-vue-doublures": [
+		"sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]"
+	],
+	"compo-vue-face": [],
+	"compo-vue-feuille": [
+		"collés | TacticsOutsideLine_#e | TacticsOutsideLine_#e",
+		"collés | TacticsOutsideLine_#e | TacticsOutsideLine_#re",
+		"collés | TacticsOutsideLine_#e | TacticsOutsideLine_demis",
+		"collés | TacticsOutsideLine_#re | TacticsOutsideLine_tous",
+		"collés | TacticsOutsideLine_arrieres | TacticsOutsideLine_demis"
+	],
+	"compo-vue-premiere": [],
+	"effectif-condition": [
+		"champ ou menu coupé | RosterSearch",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"effectif-contrats": [],
+	"effectif-developpement": [
+		"champ ou menu coupé | RosterSearch",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"effectif-ensemble": [
+		"champ ou menu coupé | RosterSearch",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"effectif-fin-contrat": [
+		"champ ou menu coupé | RosterSearch",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"effectif-planificateur": [
+		"collés | PlanTitre_#/Panel[0] | PlanTitre_#/Panel[1]",
+		"texte collé à une pastille | PlanLigne_#/Label[3] | PlanLigne_#/Panel[2]"
+	],
+	"effectif-prets": [
+		"champ ou menu coupé | RosterSearch",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"effectif-style": [],
+	"effectif-tous": [
+		"champ ou menu coupé | RosterSearch",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"fiche-club": [],
+	"fiche-joueur-0": [],
+	"fiche-joueur-2": [],
+	"fiche-joueur-3": [],
+	"fiche-joueur-4": [],
+	"fiche-joueur-5": [],
+	"fiche-joueur-6": [],
+	"fiche-joueur-7": [],
+	"fiche-joueur-b-0": [],
+	"fiche-joueur-c-0": [
+		"se touchent | FullPlayerNumber | PlayerOtherRoles",
+		"se touchent | FullPlayerNumber | PlayerVerdict"
+	],
+	"finances-budget": [],
+	"finances-cash": [],
+	"finances-clubs": [],
+	"finances-summary": [],
+	"finances-transfers": [],
+	"finances-wages": [],
+	"formation": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-0": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-1": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-2": [
+		"icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#",
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-3": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-pros": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-tous": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"negociation": [],
+	"plan-de-jeu-0": [],
+	"plan-de-jeu-1": [],
+	"plan-de-jeu-2": [],
+	"plus-affaires-en-cours": [],
+	"plus-calendrier-legende": [
+		"collés | Jour_#-#-# | Jour_#-#-#",
+		"sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[19]",
+		"sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[22]",
+		"sur un filet | CalendarFixture_champ_#_league_#_#/ColorRect[1] | CalendarHelpWindowPanneau/Label[3]"
+	],
+	"plus-calendrier-rencontre": [],
+	"plus-carnet": [],
+	"plus-carrieres": [],
+	"plus-comparateur": [
+		"champ ou menu coupé | ComparateurJoueur#",
+		"icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#"
+	],
+	"plus-comparateur-axe": [
+		"champ ou menu coupé | ComparateurJoueur#",
+		"icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#"
+	],
+	"plus-compo-roles": [],
+	"plus-compo-rotation": [],
+	"plus-copies": [],
+	"plus-courrier-0": [],
+	"plus-courrier-1": [],
+	"plus-courrier-2": [],
+	"plus-courrier-3": [],
+	"plus-dernier-jour": [],
+	"plus-discussion-joueur": [],
+	"plus-effectif-colonnes": [
+		"champ ou menu coupé | RosterSearch",
+		"collés | ColonnesFenetreFermer | TotalTuile_Age",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]",
+		"texte sur une pastille | ColonnesFenetreFermer | TotalTuile_Age"
+	],
+	"plus-effectif-equilibre": [
+		"champ ou menu coupé | RosterSearch",
+		"collés | EquilibreCompte# | TotalTuile_Masse",
+		"icône sur une pastille | EquilibreFiche/TextureRect[31] | TotalTuile_Masse",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[1]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[2]",
+		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]"
+	],
+	"plus-entrainement": [],
+	"plus-entrainement-groupes": [
+		"collés | TrainingLeft_world_champ_# | TrainingRight_world_champ_#"
+	],
+	"plus-entrainement-mois": [],
+	"plus-entrainement-priorite": [],
+	"plus-fiche-piste": [],
+	"plus-formation-revue": [],
+	"plus-formation-suivi": [],
+	"plus-marche-entre-clubs": [],
+	"plus-menu-pause": [],
+	"plus-preferences": [
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]",
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]"
+	],
+	"plus-prepa-conseils": [],
+	"plus-prepa-planning": [],
+	"plus-prepa-reperes": [],
+	"plus-prepa-reprise": [
+		"collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_releve",
+		"collés | RepriseDecisionOption_amicaux_equilibre | RepriseDecisionOption_amicaux_rodage"
+	],
+	"plus-prepa-xv": [],
+	"plus-prolongation": [],
+	"plus-recherche": [
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]",
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]"
+	],
+	"plus-recherche-ciblee": [],
+	"plus-recherche-nouvelle": [
+		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
+	],
+	"plus-recherche-resultats": [
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[5]",
+		"sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[7]"
+	],
+	"plus-revue-article": [],
+	"plus-revue-journaliste": [
+		"contre un filet vertical | JournalisteArticle#/Label[0] | RevuePapier/ColorRect[38]",
+		"contre un filet vertical | JournalisteArticle#/Label[1] | RevuePapier/ColorRect[38]"
+	],
+	"plus-selection-fiche": [
+		"collés | NationChiffreBilan/VBoxContainer/HBoxContainer/PanelContainer[0] | NationChiffreBilan/VBoxContainer/HBoxContainer/PanelContainer[1]",
+		"collés | NationFrise/PanelContainer[1] | NationFrise/PanelContainer[3]",
+		"texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[1]",
+		"texte collé à une pastille | NationFrise/PanelContainer/Label[0] | NationFrise/PanelContainer[3]"
+	],
+	"plus-staff-engagements": [],
+	"plus-staff-mentorat": [],
+	"plus-vestiaire-tensions": [],
+	"preparation-consignes": [],
+	"preparation-dossier": [],
+	"preparation-entrainement": [],
+	"reception": [],
+	"recrutement-base": [],
+	"recrutement-base-filtres": [
+		"sur un filet | BaseFiltrePoste_# | BaseListe/Panel[10]"
+	],
+	"recrutement-base-fins": [],
+	"recrutement-base-marcheclubs": [],
+	"recrutement-base-mission": [
+		"sur un filet | NouvellePoste_# | RechercheFenetre/Panel[8]"
+	],
+	"recrutement-base-offres": [],
+	"recrutement-base-releve": [],
+	"recrutement-base-vuedetaillee": [],
+	"recrutement-encours": [],
+	"recrutement-plan": [
+		"sur un filet | CarnetMarket/Panel[11] | PlanSousPoste_#",
+		"sur un filet | CarnetMarket/Panel[13] | PlanNotePoste_#/Label[0]",
+		"sur un filet | CarnetMarket/Panel[14] | PlanSousPoste_#",
+		"texte collé à une pastille | CarnetMarket/Panel[20] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[25] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[50] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[55] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[60] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[70] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[80] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[85] | PlanNotePoste_#/Label[0]",
+		"texte collé à une pastille | CarnetMarket/Panel[90] | PlanNotePoste_#/Label[0]"
+	],
+	"recrutement-recherches": [],
+	"recrutement-xv": [
+		"sur un filet | CarnetMarket/Panel[12] | XVNumero_#/Label[0]"
+	],
+	"reglages": [
+		"champ ou menu coupé | PreferencesAutosave_semaine"
+	],
+	"rivalites-0": [],
+	"rivalites-1": [],
+	"rivalites-2": [],
+	"rivalites-3": [],
+	"selections-availability": [
+		"points de suspension | DispoMatch_#/VBoxContainer/Label[2]"
+	],
+	"selections-callups": [],
+	"selections-editions": [],
+	"selections-offers": [],
+	"staff-responsabilites": [],
+	"staff-services": [],
+	"staff-tous": [],
+	"strategie-0": [],
+	"strategie-1": [],
+	"strategie-2": [],
+	"suivi": [
+		"champ ou menu coupé | SuiviPoste_#"
+	],
+	"suivi-des-jeunes": [],
+	"transferts": [],
+	"travail-du-club": [],
+	"vestiaire-history": [],
+	"vestiaire-people": [],
+	"vestiaire-week": []
+}

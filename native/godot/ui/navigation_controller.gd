@@ -297,7 +297,7 @@ func _small_button(text: String, tooltip: String, id: String, action: Callable, 
 	button.tooltip_text = tooltip
 	button.accessibility_name = tooltip
 	button.custom_minimum_size = Vector2(C.px(43), C.px(42)) if immersive else Vector2(29, 34)
-	button.add_theme_font_size_override("font_size", maxi(12, C.px(21)) if immersive else 12)
+	button.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)) if immersive else 12)
 	return button
 
 func _input(event: InputEvent) -> void:

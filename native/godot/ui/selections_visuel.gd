@@ -358,7 +358,7 @@ static func _entetes(app: Control, etat: Dictionary, colonnes: Array) -> PanelCo
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
 		for etat_c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(etat_c, Charte.IVOIRE if actif else Charte.IVOIRE_3)
 		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		b.accessibility_name = "Trier par " + str(col.t).to_lower()
@@ -721,10 +721,10 @@ static func offres(app: Control, international: Dictionary, role: String, nation
 	colonnes.append({"t": "COMPÉTITION", "k": "comp", "r": 2.5})
 	if avec_statut: colonnes.append({"t": "POSTE", "k": "statut", "r": 1.5})
 	if a_rep: colonnes.append({"t": "RÉPUTATION DEMANDÉE", "k": "rep", "r": 2.0})
-	if a_salaire: colonnes.append({"t": "SAL. " + G.salary_period(true).to_upper(), "k": "salaire", "r": 1.3})
+	if a_salaire: colonnes.append({"t": "SAL. " + G.salary_period(true).to_upper(), "k": "salaire", "r": 1.62 if C.dense() else 1.3})
 	if a_contrat: colonnes.append({"t": "CONTRAT", "k": "contrat", "r": 1.0})
 	if a_chance: colonnes.append({"t": "CHANCES", "k": "chance", "r": 1.4})
-	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 2.7})
+	if a_match: colonnes.append({"t": "PROCHAIN MATCH", "k": "match", "r": 2.38 if C.dense() else 2.7})
 	colonnes.append({"t": "", "k": "", "r": 1.6})
 	var ratios: Array = colonnes.map(func(c): return float(c.r))
 	var liste := C.v(0)
@@ -1208,7 +1208,7 @@ static func _frise(app: Control, state: Dictionary) -> Control:
 	toile.draw.connect(func():
 		var zone := toile.size.x - gauche
 		var police: Font = C.BOLD
-		var taille := maxi(12, C.px(19))
+		var taille := maxi(C.plancher, C.px(19))
 		var y_axe := haut_axe - C.px(8)
 		toile.draw_line(Vector2(gauche, y_axe), Vector2(toile.size.x, y_axe), Charte.IVOIRE_3, maxf(1, C.px(2)))
 		for i in lignes.size() - 1:

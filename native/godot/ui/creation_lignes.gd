@@ -428,7 +428,7 @@ static func _entetes(app: Control, titre_club: String = "") -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(17)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(17)))
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(k, Charte.IVOIRE if actif else Charte.IVOIRE_3)
 		for st in ["normal", "hover", "pressed", "hover_pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("focus", SurvolLigne.style_focus())

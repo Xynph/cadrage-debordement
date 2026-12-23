@@ -161,7 +161,7 @@ static func _recherche(app: Control, bloc: Control, remplir: Callable) -> void:
 	champ.placeholder_text = "Nom…"
 	champ.text = str(etat.get("recherche", ""))
 	champ.add_theme_font_override("font", Charte.TEXTE)
-	champ.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	champ.add_theme_color_override("font_color", Charte.IVOIRE)
 	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_2)
 	champ.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 8))
@@ -424,7 +424,7 @@ static func _entete(app: Control, entete: Control, cols: Dictionary) -> void:
 		tri.alignment = HORIZONTAL_ALIGNMENT_CENTER if centre else HORIZONTAL_ALIGNMENT_LEFT
 		tri.clip_text = true
 		tri.add_theme_font_override("font", Kit.texte_gras())
-		tri.add_theme_font_size_override("font_size", maxi(12, C.px(15)))
+		tri.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(15)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			tri.add_theme_color_override(etat, Charte.IVOIRE if actif or cle == "note" else Charte.IVOIRE_3)
 		var plat := C.box(Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)

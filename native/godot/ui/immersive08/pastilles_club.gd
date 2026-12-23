@@ -134,7 +134,7 @@ static func info(texte: String, signe: String = "i", id: String = "", cote: int 
 	var retrait := -(cote_px - rond) / 2.0
 	bouton.custom_minimum_size = Vector2(cote_px, cote_px)
 	bouton.add_theme_font_override("font", C.BOLD)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(cote * .62)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(cote * .62)))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: bouton.add_theme_color_override(etat, BLEU)
 	for etat in ["normal", "hover", "pressed", "disabled"]:
 		var style := C.box(Color.TRANSPARENT if etat == "normal" else Charte.PANNEAU_2, BLEU, Charte.RAYON_PILULE, 0)

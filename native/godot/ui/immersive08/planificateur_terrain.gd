@@ -21,8 +21,8 @@ const PLACES_MAX := 5
 ## Mesures en unités du gabarit ; `etroit` (fenêtre sous 1600 px) : plus grandes, le texte ne descendant pas sous 12 px.
 static func mesures(etroit: bool) -> Dictionary:
 	if etroit:
-		return {"titre": 40.0, "t_titre": 24, "rond": 31.0, "tit": 96.0, "autre": 80.0, "place": 126.0, "t_nom": 24, "nom": 31.0, "puce": 40.0, "lettre": 32.0, "t_signe": 21, "ecart": 4.0}
-	return {"titre": 38.0, "t_titre": 23, "rond": 29.0, "tit": 86.0, "autre": 69.0, "place": 98.0, "t_nom": 18, "nom": 26.0, "puce": 34.0, "lettre": 28.0, "t_signe": 18, "ecart": 7.0}
+		return {"titre": 40.0, "t_titre": 24, "rond": 31.0, "tit": 96.0, "autre": 80.0, "place": 126.0, "t_nom": 24, "nom": 31.0, "puce": 40.0, "lettre": 32.0, "t_signe": 21, "ecart": 4.0, "entre_ronds": 7.0}
+	return {"titre": 38.0, "t_titre": 23, "rond": 29.0, "tit": 86.0, "autre": 69.0, "place": 98.0, "t_nom": 18, "nom": 26.0, "puce": 34.0, "lettre": 28.0, "t_signe": 18, "ecart": 7.0, "entre_ronds": 4.0}
 
 static func construire(page: Control, app: Control, liste_ordres: Array, doubles: Dictionary, choisi: int, decalage: int, saison: int, zone: Rect2, etroit: bool) -> void:
 	_pelouse(page, zone)
@@ -140,7 +140,7 @@ static func _motif_court(d: Dictionary) -> String:
 
 static func _largeur_titre(o: Dictionary, i: int, m: Dictionary) -> float:
 	var numeros: Array = Plan.POSTES[i].n
-	return 4.0 + numeros.size() * (float(m.rond) + 4.0) + 4.0 + R.largeur(str(Plan.POSTES[i].nom).to_upper(), m.t_titre, 800) + 10.0 + 34.0 + 6.0 + R.largeur(str(Plan.profondeur(o)), 26, 800) + 14.0
+	return 4.0 + numeros.size() * (float(m.rond) + float(m.entre_ronds)) + 4.0 + R.largeur(str(Plan.POSTES[i].nom).to_upper(), m.t_titre, 800) + 10.0 + 34.0 + 6.0 + R.largeur(str(Plan.profondeur(o)), 26, 800) + 14.0
 
 ## Barres de profondeur (5 crans) à la couleur de la profondeur ; renvoie la largeur posée.
 static func barres(parent: Control, x: float, bas: float, n: int, couleur: Color, hauteur: float, nom: String) -> float:
@@ -214,7 +214,7 @@ static func _titre(carte: Control, o: Dictionary, i: int, largeur: float, m: Dic
 	for numero: int in Plan.POSTES[i].n:
 		var rond := D.rect(pilule, Rect2(x, centre - m.rond / 2.0, m.rond, m.rond), Charte.CREME, 999)
 		D.text(rond, m.rond / 2.0, m.rond / 2.0 + float(m.t_signe) * .36, str(numero), m.t_signe, Plan.FOND_PUCE, 800, m.rond + 4, HORIZONTAL_ALIGNMENT_CENTER)
-		x += float(m.rond) + 4.0
+		x += float(m.rond) + float(m.entre_ronds)
 	x += 4.0
 	var nom := str(Plan.POSTES[i].nom).to_upper()
 	var ln := R.largeur(nom, m.t_titre, 800)

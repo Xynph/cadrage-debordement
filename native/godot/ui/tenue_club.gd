@@ -107,14 +107,15 @@ static func ecusson(club: Dictionary, largeur: int = 56, seuil_initiales: float 
 	initiales.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.add_child(initiales)
 	# Écusson réduit (tableaux, fiches à 1280) : des initiales sous 11 px seraient illisibles ; l'écusson garde
-	# alors ses seules couleurs, le nom du club étant toujours écrit à côté.
+	# alors ses seules couleurs, le nom du club étant toujours écrit à côté. Jamais sous le plancher de 12 px réels
+	# de la charte, quel que soit le seuil demandé.
 	# Référence faible : une lambda qui capture le Label lui-même lève « Lambda capture was freed » si l'écusson est
 	# détruit entre l'appel différé et son exécution (écran reconstruit dans la même image).
 	var faible: WeakRef = weakref(initiales)
 	var lisible := func() -> void:
 		var etiquette := faible.get_ref() as Label
 		if etiquette != null and etiquette.is_inside_tree():
-			etiquette.visible = float(etiquette.get_theme_font_size("font_size")) * etiquette.get_global_transform().get_scale().y >= seuil_initiales
+			etiquette.visible = float(etiquette.get_theme_font_size("font_size")) * etiquette.get_global_transform().get_scale().y >= maxf(seuil_initiales, 11.95)
 	initiales.ready.connect(func() -> void: lisible.call_deferred())
 	rect.item_rect_changed.connect(func() -> void: lisible.call_deferred())
 	return rect

@@ -192,7 +192,7 @@ static func flux(app: Control, parent: Control, x: float, ligne: float, largeur_
 
 ## Hauteur d'une ligne de texte DM Sans (unités), plancher de 12 px compris (petites fenêtres).
 static func hauteur_ligne(taille: int) -> float:
-	return Charte.TEXTE.get_height(maxi(12, C.px(taille))) / C.density
+	return Charte.TEXTE.get_height(maxi(C.plancher, C.px(taille))) / C.density
 
 ## Puce pleine (charte §3 : rayon 6, aucun cadre) : « ! » de l'avis du staff, « 33 » des Bleus, « DERBY ».
 static func puce(parent: Control, zone: Rect2, valeur: String, fond: Color, encre: Color, id: String = "") -> Panel:
@@ -204,7 +204,7 @@ static func puce(parent: Control, zone: Rect2, valeur: String, fond: Color, encr
 ## Case à cocher ou bouton radio de la charte : carré, trait ivoire, plein si
 ## coché ; libellé DM Sans ivoire-2 ; focus = contour ivoire 2 px.
 static func styler_case(case_: CheckBox) -> void:
-	var cote := maxi(12, C.px(20))
+	var cote := maxi(C.plancher, C.px(20))
 	case_.add_theme_icon_override("unchecked", _case(cote, false))
 	case_.add_theme_icon_override("checked", _case(cote, true))
 	case_.add_theme_icon_override("radio_unchecked", _case(cote, false))
@@ -212,7 +212,7 @@ static func styler_case(case_: CheckBox) -> void:
 	case_.add_theme_icon_override("unchecked_disabled", _case(cote, false))
 	case_.add_theme_icon_override("checked_disabled", _case(cote, true))
 	case_.add_theme_font_override("font", Charte.TEXTE)
-	case_.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	case_.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: case_.add_theme_color_override(couleur, Charte.IVOIRE_2)
 	var vide := StyleBoxEmpty.new()
 	for etat in ["normal", "hover", "pressed", "hover_pressed", "disabled"]: case_.add_theme_stylebox_override(etat, vide)
@@ -235,7 +235,7 @@ static func _case(cote: int, coche: bool) -> ImageTexture:
 ## Liste déroulante de la charte (menu déroulant autorisé) : fond panneau-3, pilule, filet ivoire-3, focus ivoire.
 static func styler_liste(liste: OptionButton) -> void:
 	liste.add_theme_font_override("font", Charte.TEXTE)
-	liste.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	liste.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	for couleur in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: liste.add_theme_color_override(couleur, Charte.IVOIRE)
 	liste.add_theme_color_override("font_disabled_color", Charte.IVOIRE_3)
 	var fond := C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 10)
@@ -249,13 +249,13 @@ static func styler_liste(liste: OptionButton) -> void:
 	menu.add_theme_stylebox_override("panel", Charte.sans_ombre(C.box(Charte.PANNEAU_3, Charte.FILET, Charte.RAYON_CARTE, 6)))
 	menu.add_theme_stylebox_override("hover", C.box(Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PETIT, 4))
 	menu.add_theme_font_override("font", Charte.TEXTE)
-	menu.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	menu.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	menu.add_theme_color_override("font_color", Charte.IVOIRE)
 	menu.add_theme_color_override("font_hover_color", Charte.IVOIRE)
 
 ## Touche de clavier dessinée (« Ctrl Entrée ») ; renvoie sa largeur.
 static func touche(parent: Control, x: float, ligne: float, valeur: String, droite: bool = false) -> float:
-	var large := Charte.TEXTE.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(16))).x / C.density + 16
+	var large := Charte.TEXTE.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(16))).x / C.density + 16
 	var gauche := x - large if droite else x
 	D.rect(parent, Rect2(gauche, ligne - 20, large, 27), Charte.PANNEAU_3, Charte.RAYON_PETIT)
 	D.text(parent, gauche + 8, ligne - 1, valeur, 16, Charte.IVOIRE_2, 600, large - 10, HORIZONTAL_ALIGNMENT_LEFT, true)

@@ -29,7 +29,7 @@ static func pilule(parent: Node, zone: Rect2, libelle: String, id: String, actio
 	b.accessibility_name = libelle
 	b.clip_text = true
 	b.add_theme_font_override("font", Charte.TITRE_GRAS)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	var couleur_texte := Charte.PANNEAU if plein else encre
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(etat, couleur_texte)
 	b.add_theme_color_override("font_disabled_color", Color(encre, .45))
@@ -94,7 +94,7 @@ static func deroulante(parent: Node, zone: Rect2, id: String, valeurs: Array, ch
 	o.fit_to_longest_item = false
 	o.clip_text = true
 	o.add_theme_font_override("font", Charte.TITRE_GRAS)
-	o.add_theme_font_size_override("font_size", maxi(12, C.px(27)))
+	o.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(27)))
 	for etat: String in ["normal", "hover", "pressed", "disabled"]:
 		var boite := C.box(Charte.PANNEAU_2 if etat == "normal" else Charte.PANNEAU_3, Charte.FILET, 14, 0)
 		boite.content_margin_left = C.px(18)
@@ -105,7 +105,7 @@ static func deroulante(parent: Node, zone: Rect2, id: String, valeurs: Array, ch
 	o.add_theme_stylebox_override("focus", focus)
 	var menu := o.get_popup()
 	menu.add_theme_font_override("font", Charte.TITRE)
-	menu.add_theme_font_size_override("font_size", maxi(12, C.px(26)))
+	menu.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(26)))
 	menu.add_theme_stylebox_override("panel", C.box(Charte.PANNEAU_2, Charte.FILET, 12, C.px(8)))
 	menu.max_size = Vector2i(4000, maxi(240, C.px(700)))
 	for i in valeurs.size():

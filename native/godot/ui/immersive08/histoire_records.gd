@@ -74,7 +74,7 @@ static func choisir(app: Control, cle: String) -> void:
 static func barre(app: Control, canvas: Control) -> void:
 	var courant := actif(app)
 	var visibles := onglets(app)
-	var taille := maxi(12, C.px(20))
+	var taille := maxi(C.plancher, C.px(20))
 	var largeurs: Array[float] = []
 	var total := 0.0
 	for onglet: Array in visibles:

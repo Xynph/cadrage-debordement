@@ -209,7 +209,7 @@ static func carte(app: Control, page: Control, zone: Rect2, slot: int, choisir: 
 		while not C.dense() and taille > 15 and Kit.largeur(court, taille) + 6 + apres > w - 4: taille -= 1
 		if Kit.largeur(court, taille) + 2 > w - 6 and court.find(". ") > 0: court = court.substr(court.find(". ") + 2)
 		var largeur_nom := minf(w - 6, Kit.largeur(court, taille) + (2 if C.dense() else 6))
-		var nom := Kit.nom(app, bouton, Rect2((w - largeur_nom) / 2.0, bas_y + 1, largeur_nom, 28), court, id, "TacticsName%02d" % (slot + 1), Charte.IVOIRE, taille)
+		var nom := Kit.nom(app, bouton, Rect2((w - largeur_nom) / 2.0, bas_y + (-1 if C.dense() else 1), largeur_nom, 28), court, id, "TacticsName%02d" % (slot + 1), Charte.IVOIRE, taille)
 		var avec_info := largeur_nom + apres
 		var info_dessous := C.dense() or avec_info > w - 4
 		# Nom long : le couple nom + (i) glisse vers la gauche pour rester dans la carte.

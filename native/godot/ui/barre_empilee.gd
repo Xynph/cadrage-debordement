@@ -71,7 +71,7 @@ func _draw() -> void:
 	var y := h + C.px(12)
 	var cote := float(C.px(18))
 	var lx := 0.0
-	var petit := maxi(12, C.px(20))
+	var petit := maxi(C.plancher, C.px(20))
 	for i in parts.size():
 		_peindre(Rect2(lx, y + 2.0, cote, cote), i % 3, parts[i].get("couleur"))
 		lx += cote + C.px(8)

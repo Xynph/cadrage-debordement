@@ -175,7 +175,7 @@ static func _blocking_notice(rows: Control, app: Control) -> void:
 	if blocking.get("kind") == "press" and not blocking.get("completed", false):
 		var go := C.button("OUVRIR LA CONFÉRENCE DE PRESSE", func(): app._open_press_conference(), false, app.accent)
 		go.name = "ContextualOpenPress"
-		go.add_theme_font_size_override("font_size", C.px(17))
+		go.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(17)))
 		notice.add_child(go)
 	rows.add_child(notice)
 	rows.move_child(notice, 0)

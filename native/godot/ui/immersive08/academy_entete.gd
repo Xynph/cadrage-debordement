@@ -75,7 +75,7 @@ func _tabs() -> void:
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		# Charte §7.1 : onglet en pilule ; actif = aplat crème, texte PANNEAU.
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		D.tab_state(bouton, Vector2(largeur, 44), choisi, "")
 		bouton.icon = null
 		var focus := C.box(Color.TRANSPARENT, Charte.IVOIRE, Charte.RAYON_PILULE, 18)
