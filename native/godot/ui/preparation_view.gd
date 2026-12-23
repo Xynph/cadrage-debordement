@@ -157,11 +157,13 @@ func _training(parent: Control) -> void:
 	var meta: Dictionary = app.model.meta
 	var season_closed: bool = meta.get("phase") == "ended"
 	var trained: bool = meta.get("trained", false)
-	var locked: bool = season_closed or trained or not app._live().is_empty()
+	var ete: String = preload("res://ui/seance_ete.gd").mot(app.model)
+	var locked: bool = season_closed or trained or not app._live().is_empty() or not ete.is_empty()
 	for entry: Array in LOADS:
 		choices.add_child(_load_card(entry, locked, trained and str(meta.get("training", "")) == entry[0]))
 	if season_closed: training.add_child(G.wrap("Séance indisponible après la clôture de la saison.", 14, G.MUTED))
 	elif trained: training.add_child(G.label("Séance déjà effectuée cette semaine.", 14, G.GOOD))
+	elif not ete.is_empty(): training.add_child(G.label(ete, 14, G.MUTED))
 	Decisions.training(app, training, not season_closed)
 	training.add_child(_filler("stadium"))
 

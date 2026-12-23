@@ -40,13 +40,6 @@ const COULEURS := [Charte.REPOS, Charte.GAIN, Charte.MORAL, Charte.CONFIANCE, Ch
 
 const ONGLETS := ["Centre", "Parcours", "Centres", "Filières", "Passerelle pro", "Générations"]
 
-## Trajectoire d'un Espoir : [valeur moteur, libellé, icône, couleur].
-const TRAJECTOIRES := [
-	["equilibre", "Équilibre", "target", Charte.MORAL],
-	["minutes", "Minutes", "clock", Charte.REPOS],
-	["progression", "Potentiel", "rating", Charte.CONFIANCE],
-	["professionnel", "Passage pro", "trophy", Charte.INTENSIF],
-]
 ## Étapes du chemin des Espoirs (âge), de l'académie vers l'équipe première.
 const ETAPES := [
 	["u17", "17 ans et moins", Charte.REPOS],
@@ -503,11 +496,6 @@ static func _ligne(ctx: Dictionary, lignes: VBoxContainer, largeur: float, h: fl
 	ligne.pressed.connect(func(): au_clic.call(e, ligne))
 
 # --- Données --------------------------------------------------------------------------------------------------------
-
-static func trajectoire(path: String) -> Array:
-	for t: Array in TRAJECTOIRES:
-		if t[0] == path: return t
-	return TRAJECTOIRES[0]
 
 static func etape(p: Dictionary) -> String:
 	var age := int(p.get("age", 0))

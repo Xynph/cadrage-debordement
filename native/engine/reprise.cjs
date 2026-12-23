@@ -1231,10 +1231,12 @@ function factory(){
   // Nouvelle saison : la décision prise en fin de saison s'applique, sinon la date habituelle.
   // Jour des sélections au clic (14/12/2026) : « Nouvelle saison » s'ouvre au jour de la reprise du club (jourOuverture) et
   // la sélection continue son été en parallèle, au même jour : l'été du club commence ce jour-là, jamais avant.
+  // Jeunes partis à la clôture (academy.cjs) : lettre datée du jour où la nouvelle saison s'ouvre.
+  const departsDuCentre=()=>{if(typeof S!=='undefined'&&S&&typeof CDNativeAcademy!=='undefined')CDNativeAcademy.annoncerDeparts?.(S);};
   let jourDuClic=null;
-  wrap('advanceSeason',()=>{const s=live();const plancher=jourDuClic;jourDuClic=null;if(!s)return;const st=s.reprise;
+  wrap('advanceSeason',()=>{const s=live();const plancher=jourDuClic;jourDuClic=null;if(!s){departsDuCentre();return;}const st=s.reprise;
    const keep=st.season===s.season;st.season=s.season;st.auto=false;if(!keep){st.choice=null;st.youth=null;st.program=null;st.camp=null;}if(Array.isArray(st.notes))st.notes=[];
-   if(!ete(s,plancher))handover(s);},()=>{const s=live();jourDuClic=s&&g.nativeAncienRepriseOuvre!==true&&s.phase==='ended'&&typeof s.national?.career?.date==='string'?dayOf(s.national.career.date):null;retainNextDefault(s);});
+   if(!ete(s,plancher))handover(s);departsDuCentre();},()=>{const s=live();jourDuClic=s&&g.nativeAncienRepriseOuvre!==true&&s.phase==='ended'&&typeof s.national?.career?.date==='string'?dayOf(s.national.career.date):null;retainNextDefault(s);});
   return true;
  }
  // Dès la saison 2 : l'été vécu jour par jour, de la reprise du club à l'ouverture du calendrier, quand un amical tombe

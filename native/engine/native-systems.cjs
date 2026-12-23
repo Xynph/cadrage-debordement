@@ -35,6 +35,7 @@ function bootstrap(){
  ${domains.affairesTransferts.prelude}
  ${domains.fragilite.prelude}
  const nativeProgressionAge=${JSON.stringify(require('./progression-age.json'))};
+ ${require('./choix-formation.cjs').prelude}
  ${domains.jaugeConseil.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}

@@ -98,7 +98,8 @@ test('Rallonge (R3 bis) et report (R5) : montant demandé, décision du préside
 });
 
 test('Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code', () => {
-  const x = { recettes: 29.6e6, division: 'elite', type: 'entreprise', confiance: 72, cash: 3.7e6, reserve: 3.78e6 };
+  // Confiance 50 : l'enveloppe × 1,5 reste sous le plafond des recettes (taux de 3 % depuis le 20/12/2026).
+  const x = { recettes: 29.6e6, division: 'elite', type: 'entreprise', confiance: 50, cash: 3.7e6, reserve: 3.78e6 };
   const avant = T.enveloppe(x), taux = R.taux.elite, ambition = R.ambition.entreprise;
   try {
     R.taux.elite = taux * 1.5;
@@ -107,6 +108,35 @@ test('Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifie
     assert.equal(T.enveloppe(x), Math.round(avant * 0.5 / 10000) * 10000);
   } finally { R.taux.elite = taux; R.ambition.entreprise = ambition; }
   assert.equal(T.enveloppe(x), avant);
+});
+
+test('Audit d’équilibre du 20/12/2026 : taux 3 % et facteur confiance 0,5 ; ancienne ligne de journal : 1,5 % et 0,75', () => {
+  for (const d of ['elite', 'accession', 'defaut']) assert.equal(P.taux[d], 0.03, 'taux ' + d);
+  assert.equal(P.confiance.min, 0.5);
+  const A = T.reglagesEnveloppe(P, true);
+  for (const d of ['elite', 'accession', 'defaut']) assert.equal(A.taux[d], 0.015, 'ancien taux ' + d);
+  assert.deepEqual(A.confiance, { min: 0.75, max: P.confiance.max }, 'ancien facteur confiance');
+  assert.equal(T.reglagesEnveloppe(P, false), P, 'nouvelle ligne : réglages du fichier');
+  // Club 29 de l'audit (Pro D2, association) : l'enveloppe double à confiance pleine ; à confiance nulle, le facteur
+  // passe de 0,75 à 0,5 (l'enveloppe ne double plus : elle fait 2 × 0,5 / 0,75 de l'ancienne).
+  const x = { recettes: 11.5e6, division: 'accession', type: 'association', confiance: 100, cash: 2.3e6, reserve: 2.6e6 };
+  const pas = P.arrondi;
+  assert.ok(Math.abs(T.enveloppe(x) - 2 * T.enveloppe(x, A)) <= pas, 'confiance 100 : enveloppe doublée');
+  const nul = { ...x, confiance: 0 };
+  assert.ok(Math.abs(T.enveloppe(nul) - T.enveloppe(nul, A) * 2 * 0.5 / 0.75) <= pas, 'confiance 0 : facteur 0,5');
+  assert.ok(T.enveloppe(nul) / T.enveloppe(x) < T.enveloppe(nul, A) / T.enveloppe(x, A), 'la confiance pèse davantage');
+});
+
+test('Moteur : une ligne de journal d’avant (nativeAncienEnveloppe) refixe l’enveloppe avec les réglages d’avant', { timeout: 300000 }, () => {
+  const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true });
+  try {
+    creer(jeu, CLUB);
+    const r = JSON.parse(jeu.bridge.vm.run(`JSON.stringify((()=>{const x=budgetTransfertsEntrees(),neuf=budgetTransfertsNeuf(x).enveloppe;
+      globalThis.nativeAncienEnveloppe=true;try{return {x,neuf,ancien:budgetTransfertsNeuf(x).enveloppe};}finally{delete globalThis.nativeAncienEnveloppe;}})())`));
+    assert.equal(r.neuf, T.enveloppe(r.x), 'nouvelle ligne : 3 %');
+    assert.equal(r.ancien, T.enveloppe(r.x, T.reglagesEnveloppe(P, true)), 'ligne d’avant : 1,5 %');
+    assert.ok(r.neuf > r.ancien, 'enveloppe plus large qu’avant');
+  } finally { jeu.fermer(); }
 });
 
 test('Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure', { timeout: 300000 }, () => {
@@ -251,7 +281,9 @@ test('Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, s
     // Retouches sans sauvegarde à partir d'ici (les ventes simulées ci-dessus ne passent pas par une commande).
     jeu.bridge.vm.run('S.budgetTransferts.depense=123000;S.budgetTransferts.reconstitue=45000;');
     const saison = lire('S.season');
-    const n = lire(`(()=>{S.trust=95;club().cash=S.clubBudget.clubs[S.club].reserve*2;S.season++;budgetOuvrir(true,true);
+    // Confiance et caisse en hausse, sans toucher le plafond des recettes (depuis le taux de 3 % du 20/12/2026, confiance 95
+    // et caisse double l'atteignent et ne laissent aucune place au report).
+    const n = lire(`(()=>{S.trust=60;club().cash=S.clubBudget.clubs[S.club].reserve*1.2;S.season++;budgetOuvrir(true,true);
       return {e:S.budgetTransferts,attendu:budgetTransfertsNeuf().enveloppe};})()`);
     assert.equal(n.e.saison, saison + 1); assert.equal(n.e.depense, 0); assert.equal(n.e.reconstitue, 0);
     assert.ok(n.e.report > 0, 'report de la saison passée : ' + n.e.report);

@@ -47,7 +47,7 @@ func bilan_touche() -> Dictionary:
 	var resultats: Variant = _live().get("stats")
 	var paire: Variant = _live().get("pair")
 	if not resultats is Array or resultats.size() != 2 or not paire is Array or paire.size() != 2: return {}
-	var camp: int = paire.find(model.get("club", {}).get("id"))
+	var camp: int = paire.find(model.club.get("id")) if model.get("club") is Dictionary else -1
 	if camp < 0: return {}
 	var actuel := releve_touche(resultats[camp])
 	var date := str(_fixture().get("date", ""))

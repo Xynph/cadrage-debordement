@@ -109,16 +109,31 @@ const POINTS := {
 	"croises": {"F": Vector2(28, 346), "B": Vector2(28, 350)},
 	"mollet": {"B": Vector2(30, 386)},
 	"cheville": {"F": Vector2(21, 452), "B": Vector2(21, 448)},
+	# Types de la marque « nomsBlessures » (22/12/2026) ; ceux placés comme un type d'avant sont dans MEME_POINT.
+	"machoire": {"F": Vector2(0, 50)},
+	"clavicule": {"F": Vector2(32, 81)},
+	"pectoral": {"F": Vector2(30, 108)},
+	"dos": {"B": Vector2(0, 190)},
+	"avant_bras": {"F": Vector2(74, 200), "B": Vector2(74, 200)},
+	"main": {"F": Vector2(78, 262), "B": Vector2(78, 262)},
+	"pubalgie": {"F": Vector2(0, 244)},
+	"adducteurs": {"F": Vector2(13, 286)},
+	"perone": {"F": Vector2(30, 398)},
+	"achille": {"B": Vector2(25, 438)},
+	"pied": {"F": Vector2(23, 468)},
 }
+const MEME_POINT := {"cervicales": "cou", "acromio": "epaule", "epaule_luxation": "epaule", "cotes_fracture": "cotes", "quadriceps": "contusion",
+	"ischios_grave": "ischios", "ischios_rupture": "ischios", "genou_grave": "genou", "menisque": "genou", "rotulien": "genou",
+	"mollet_grave": "mollet", "cheville_grave": "cheville", "cheville_fracture": "cheville", "tibia": "perone"}
 
 ## Vues où la zone se voit ("F", "B", "FB") ; "" pour un type sans zone connue.
 static func vues(type: String) -> String:
-	var p: Dictionary = POINTS.get(type, {})
+	var p: Dictionary = POINTS.get(str(MEME_POINT.get(type, type)), {})
 	return ("F" if p.has("F") else "") + ("B" if p.has("B") else "")
 
 ## Point de la zone dans le repère du corps, ou null si la vue ne la montre pas. `droite` : côté droit du joueur.
 static func point(type: String, vue: String, droite: bool, cote: bool) -> Variant:
-	var p: Dictionary = POINTS.get(type, {})
+	var p: Dictionary = POINTS.get(str(MEME_POINT.get(type, type)), {})
 	if not p.has(vue): return null
 	var v: Vector2 = p[vue]
 	if not cote or v.x == 0.0: return v

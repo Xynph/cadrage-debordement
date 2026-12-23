@@ -8,7 +8,7 @@ func _fond(parent: Control, model: Dictionary, next: Dictionary) -> void:
 	var photo := C.photo(id, Vector2.ZERO, true, .3)
 	photo.name = "MatchPosterPhoto"
 	photo.set_meta("photo_meteo", id)
-	var identite: Dictionary = G.identity(model.get("club", {}))
+	var identite: Dictionary = G.identity(G.equipe_dirigee(model))
 	BanqueImages.recolorer(photo, id, RI.primary(identite), RI.secondary(identite))
 	photo.tooltip_text = ""
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE

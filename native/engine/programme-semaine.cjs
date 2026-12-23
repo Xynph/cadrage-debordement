@@ -49,6 +49,8 @@ function factory(){
    if(jm-1>=0)jours[jm-1].kind='veille';
    seance=jm>=3?jm-3:jm+2<=6?jm+2:null;
   }else seance=2;
+  // Été vécu jour après jour : aucune séance ne se joue avant l'ouverture (avant-saison.cjs, seancesSuspendues), aucune n'est montrée.
+  if(typeof CDPreseason!=='undefined'&&CDPreseason.seancesSuspendues(s))seance=null;
   if(seance!==null){
    jours[seance].kind='seance';
    Object.assign(jours[seance],{charge,focus:typeof s.collectiveFocus==='string'?s.collectiveFocus:'aucune',done:s.trained===true});
@@ -110,13 +112,15 @@ function factory(){
    const risqueDe=p=>Number.isFinite(duCamp(p).blessure)?borne(duCamp(p).blessure,-4,4):0;
    const risques=e.camps?joueurs.map(risqueDe):[Number.isFinite(e.blessure)?borne(e.blessure,-4,4):0];
    const facteurFrag=p=>typeof fragilite==='function'?fragilite(p):1;
-   if(typeof dev==='function'&&(e.avants||e.arrieres||risques.some(r=>r>0))){
+   // Carrières à vrais choix (choix-formation.cjs) : le contenu pèse plus sur la progression ; semaine sans séance : neutre.
+   const choix=g.CDChoixFormation?.actif(s)&&!(g.nativeProgrammeEffets.seances?.length===0&&!e.camps)?g.CDChoixFormation:null;
+   if(typeof dev==='function'&&(e.avants||e.arrieres||choix||risques.some(r=>r>0))){
     g.developmentTraining=function(p,mode,ci){
      if(ci!==s.club||!ids.has(p?.id))return dev.apply(this,arguments);
      let ret;
      const risque=risqueDe(p);
-     if(e.avants||e.arrieres){
-      const facteur=1+(p.fam<=3?e.avants:e.arrieres)/100,grow=g.growPlayer;
+     if(e.avants||e.arrieres||choix){
+      const part=p.fam<=3?e.avants:e.arrieres,facteur=1+(choix?choix.progression(s,part):part)/100,grow=g.growPlayer;
       g.growPlayer=function(q,xp,...reste){return grow.call(this,q,q===p&&Number.isFinite(xp)?xp*facteur:xp,...reste);};
       try{ret=dev.apply(this,arguments);}finally{g.growPlayer=grow;}
      }else ret=dev.apply(this,arguments);
