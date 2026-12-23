@@ -160,6 +160,8 @@
 // "nomsBlessures":true : le type d’une blessure nouvelle est tiré dans la table élargie (club-mail.json blessures.types, types « noms »
 // et réglages « nouveau », 22/12/2026 : au moins trois noms possibles pour chaque durée de 1 à 30 semaines) ; sans ce champ, table
 // d’avant. Absent des lignes set_tactics : un type posé après un réglage de consignes vient toujours de la table d’avant (club-mail.cjs injuryKind).
+// "enveloppeBudget":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
+// 20/12/2026) ; sans ce champ, réglages d'avant (« ancien » du même fichier).
 // "groupeSelection":true : le sélectionneur remplace un convoqué de son groupe (seules les lignes `national_set_groupe` portent
 // ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
 // "annonceListe":true (seulement sur la ligne new_career) : le sélectionneur annonce sa liste dix jours avant le rassemblement
@@ -177,7 +179,7 @@
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
 // Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
-// Journal léger : `vRegion`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

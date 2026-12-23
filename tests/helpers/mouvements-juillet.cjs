@@ -114,6 +114,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'parcoursJoueur', date: '2026-12-20' },
   { marque: 'vedettesEcart', date: '2026-12-20' },
   { marque: 'resteNote', date: '2026-12-20' },
+  { marque: 'enveloppeBudget', date: '2026-12-20' }, // budget de transferts à 3 % des recettes, confiance 0,5 à 1,25
   { marque: 'blessuresLongues', date: '2026-12-21' },
   { marque: 'plafondRecit', date: '2026-12-21' },
   { marque: 'plaintesSuivantes', date: '2026-12-21' },

@@ -38,6 +38,7 @@ const ANCIEN = [
   ["nativeAncienDepartSuivi", "replay.departSuivi!==true"],
   ["nativeAncienCourrierRepos", "replay.courrierRepos!==true"],
   ["nativeAncienPointCrise", "replay.pointCrise!==true"],
+  ["nativeAncienEnveloppe", "replay.enveloppeBudget!==true"],
   ["nativeAncienRapportsAvantSaison", "replay.rapportsAvantSaison!==true"],
   ["nativeAncienneRechercheFM", "replay.rechercheFM!==true"],
   ["nativeAncienDebuts", "replay.debutsJeune!==true"],
