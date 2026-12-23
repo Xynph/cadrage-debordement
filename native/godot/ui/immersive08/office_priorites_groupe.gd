@@ -607,7 +607,7 @@ static func _infirmerie(card: Panel, app: Control, blesses: Array, y: float, w: 
 		var pastille := R.pastille(card, texte_x, ly + 48 * k, preload("res://ui/club_mail.gd").duree_blessure(player, "%s sem." % G.n(semaines)).trim_prefix("retour "), couleur, "hourglass", "OfficeInjuredWeeks_" + cle, 15)
 		pastille.tooltip_text = "Indisponible · " + preload("res://ui/club_mail.gd").duree_blessure(player, "encore %s semaine%s" % [G.n(semaines), "s" if semaines > 1 else ""])
 		var x_type := texte_x + pastille.size.x / C.density + 8.0
-		var genre := str(player.get("injuryType", "")) if not str(player.get("injuryType", "")).is_empty() else _poste_joueur(player)
+		var genre: String = preload("res://ui/club_mail.gd").injury_label(app.model, player) if not str(player.get("injuryType", "")).is_empty() else _poste_joueur(player)
 		pastille.tooltip_text += " · " + genre
 		# Nature de la blessure seulement si elle tient entière (sinon elle reste dans l'infobulle de la pastille).
 		var place := x + cw - 6.0 - x_type
