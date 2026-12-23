@@ -98,6 +98,13 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     return groupesNoms.get(t.id);
   };
 
+  // Combinaisons prénom + nom d'un territoire que le tirage ne donne jamais (personnes réelles relevées à la relecture).
+  const exclusNoms = new Map();
+  const exclusTerritoire = t => {
+    if (!exclusNoms.has(t.id)) exclusNoms.set(t.id, new Set(Array.isArray(t.exclus) ? t.exclus : []));
+    return exclusNoms.get(t.id);
+  };
+
   // Recrue du réseau des clubs formateurs (dist/espoirs-strategy-v95-v100.js) : son club amateur est connu.
   function reseau(s, p, clubAmateur, centre, saison) {
     if (!actif(s) || !p || !Object.hasOwn(table.reseau ?? {}, clubAmateur)) return;
@@ -128,7 +135,7 @@ module.exports = function berceaux(table = {}, nation = null, nomNation = null) 
     && Number.isSafeInteger(o.entree) && o.entree >= o.premiersPas && (!Number.isSafeInteger(saisonMax) || o.entree <= saisonMax + 1);
 
   return { VERSION, actif, origineDe, reseau, projeter, valide, tirage, duClub, clubsDe, nomBassin,
-    paysActif, bassinVise, territoireDe, nomsTerritoire, bassinsDuPays: code => (pays[code]?.bassins ?? []).map(b => ({ id: code + ':' + b.id, nom: b.nom, poids: b.poids, lointain: b.lointain === true })),
+    paysActif, bassinVise, territoireDe, nomsTerritoire, exclusTerritoire, bassinsDuPays: code => (pays[code]?.bassins ?? []).map(b => ({ id: code + ':' + b.id, nom: b.nom, poids: b.poids, lointain: b.lointain === true })),
     bassins: () => [...parId.keys()], pays: () => Object.keys(pays),
     // Parts des jeunes du pays selon le choix des recruteurs : [bassin visé, bassin du club, reste du pays] (lecture pour l'écran).
     parts: () => ({ pays: [0, cru, 100 - cru], autre: [VISE, CRU_AILLEURS, 100 - VISE - CRU_AILLEURS], club: [CRU_VISE, 0, 100 - CRU_VISE] }) };

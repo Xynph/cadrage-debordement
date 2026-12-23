@@ -13,7 +13,7 @@
 // Aucun tirage du générateur de la carrière. Carrières créées après ce lot seulement (S.enfantsPays), marque `enfantsPays`.
 // Sauvegarde : S.enfantsPays = {version:1, choix:[{club, saison (première génération concernée), bassin|null, cout}]} ; rien par joueur.
 // Les choix passés restent : le berceau d'un jeune se recalcule selon sa saison d'entrée.
-// Projection : clubLife.enfantsPays = {bassin (celui du club), vise, coutVise (du choix gardé), change (choix en attente de la prochaine génération),
+// Projection : clubLife.enfantsPays = {bassin (celui du club), vise, coutVise (du choix gardé), change (choix en attente de la prochaine génération), compte (vrai : le prix d'un choix pèse sur la fin de saison prévue ; faux : la saison a déjà payé son bassin, le prochain prix tombe sur la saison suivante),
 //  bassins:[{id, nom, palier (club, pays, lointain), cout (prix d'une saison)}], parts:{pays, autre, club} ([bassin visé, bassin du club, reste du pays] en %, selon le choix), effectif:[id], centre:[id]} | null.
 const files = Object.freeze([]), commands = Object.freeze(['bassin_recrutement']);
 function factory() {
@@ -89,7 +89,7 @@ function factory() {
     if (typeof S === 'undefined' || !S || !actif(S)) return null;
     const c = own(S), liste = bassinsDe(c);
     const vise = nativeBerceaux.bassinVise(S, c?.id, S.season + 1);
-    return { bassin: nativeBerceaux.duClub(c?.id), vise, coutVise: vise ? choixDe(S, c.id, S.season + 1).cout : 0, change: vise !== nativeBerceaux.bassinVise(S, c?.id, S.season),
+    return { bassin: nativeBerceaux.duClub(c?.id), vise, coutVise: vise ? choixDe(S, c.id, S.season + 1).cout : 0, change: vise !== nativeBerceaux.bassinVise(S, c?.id, S.season), compte: nativeBerceaux.bassinVise(S, c?.id, S.season) === null,
       bassins: liste.map(b => ({ id: b.id, nom: b.nom, palier: palier(c, b), cout: cout(S, b) })), parts: nativeBerceaux.parts(),
       effectif: effectif(S).map(p => p.id), centre: parmi(S, c, S.development?.academy || []).map(p => p.id) };
   }

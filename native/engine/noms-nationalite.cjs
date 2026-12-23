@@ -131,17 +131,20 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   function nom(nation, cle, pris = null, mode = null) {
     return nomDansListe(groupes(nation), cle, pris, mode);
   }
-  function nomDansListe(liste, cle, pris = null, mode = null) {
+  // `exclus` : combinaisons « Prénom Nom » qui ne doivent jamais sortir (personne réelle ; berceaux.json, territoires[].exclus).
+  function nomDansListe(liste, cle, pris = null, mode = null, exclus = null) {
     if (!liste) return null;
     for (let k = 0; k < 240; k++) {
       const h = hache(cle + '|nom|' + k), g = groupe(liste, h), p = g[1][hache(cle + '|prenom|' + k) % g[1].length], n = g[2][hache(cle + '|famille|' + k) % g[2].length];
       const essai = p + ' ' + n;
+      if (exclus?.has(essai)) continue;
       if (libre(essai, pris, mode)) return essai;
     }
     // Listes épuisées pour ce groupe de noms : prénom composé (usage courant des listes d'espoirs du jeu).
     for (let k = 0; k < 4000; k++) {
       const g = groupe(liste, hache(cle + '|compose|' + k)), a = g[1][hache(cle + '|a|' + k) % g[1].length], b = g[1][hache(cle + '|b|' + k) % g[1].length];
       const essai = (a === b ? a : a + '-' + b) + ' ' + g[2][hache(cle + '|n|' + k) % g[2].length];
+      if (exclus?.has(essai)) continue;
       if (libre(essai, pris, mode)) return essai;
     }
     return null;
@@ -170,7 +173,7 @@ module.exports = function nomsNationalite(clubsNation = {}, origine = null, rese
   // Jeune d'un territoire d'outre-mer ou du Pacifique (berceaux.cjs, lot 2) : prénom et nom de son territoire.
   const joueur = (id, pris = null, nation = null) => {
     const t = nation === null && typeof nativeBerceaux !== 'undefined' && typeof S !== 'undefined' ? nativeBerceaux.territoireDe(S, { id }) : null;
-    return (t ? nomDansListe(nativeBerceaux.nomsTerritoire(t), id, pris) : null) ?? joueurDuPays(id, pris, nation);
+    return (t ? nomDansListe(nativeBerceaux.nomsTerritoire(t), id, pris, null, nativeBerceaux.exclusTerritoire(t)) : null) ?? joueurDuPays(id, pris, nation);
   };
   const joueurDuPays = (id, pris, nation) => { const n = nation ?? (typeof origine === 'function' ? origine(id) : null); return n ? nom(n, id, pris) : null; };
 

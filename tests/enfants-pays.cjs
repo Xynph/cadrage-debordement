@@ -39,7 +39,7 @@ const jeunesDe = (jeu, club, n, saison = 'S.season') => lire(jeu, `const out=[];
         assert.equal(new Set(l).size, l.length, 'nom en double ' + t.id);
         assert.ok(l.every(x => /^[\p{Lu}][\p{L}’'-]+$/u.test(x)), 'forme d’un nom ' + t.id);
       }
-      assert.ok(t.noms.reduce((n, g) => n + g[1].split('|').length * g[2].split('|').length, 0) >= 300, 'liste trop courte ' + t.id);
+      assert.ok(t.noms.reduce((n, g) => n + g[1].split('|').length * g[2].split('|').length, 0) - (t.exclus ?? []).length >= 200, 'liste trop courte ' + t.id); // 200 depuis la seconde relecture : dans le doute un nom est retiré, et rien n'est ajouté après elle
     }
   }
 }
@@ -181,6 +181,26 @@ try {
     assert.equal(fin(neuve).finPrevue, libre.finPrevue, 'retour à tout le pays : prévision d’avant');
     assert.equal(fin(avant).recruteursJeunes, undefined);
     neuve.call('bassin_recrutement', { bassin: 'FRA:pacifique' });
+  }
+
+  // 1 bis. Combinaisons exclues (personnes réelles relevées à la relecture) : le tirage ne les donne jamais.
+  {
+    const tirer = (t, n) => lire(neuve, `const vrai=nativeBerceaux.territoireDe,t=${JSON.stringify(t)};nativeBerceaux.territoireDe=()=>t;
+      try{const out=[];for(let i=0;i<${n};i++)out.push(nativeNomsNationalite.joueur('youth-0-9-'+i+'-essai'));return out;}finally{nativeBerceaux.territoireDe=vrai;}`);
+    // Le tirage lui-même : deux combinaisons sur quatre interdites, jamais tirées ; sans la liste, elles sortent.
+    const jouet = { id: 'essai-exclus', noms: [[100, 'Aaa|Bbb', 'Ccc|Ddd']], exclus: ['Aaa Ccc', 'Bbb Ddd'] };
+    const avec = new Set(tirer(jouet, 300)), sansListe = new Set(tirer({ ...jouet, id: 'essai-libre', exclus: [] }, 300));
+    assert.ok(avec.has('Aaa Ddd') && avec.has('Bbb Ccc') && !avec.has('Aaa Ccc') && !avec.has('Bbb Ddd'), 'combinaisons exclues jamais tirées : ' + [...avec]);
+    assert.ok(sansListe.has('Aaa Ccc') && sansListe.has('Bbb Ddd'), 'sans la liste, elles sortent');
+    for (const t of Object.values(table.territoires).flat()) {
+      const exclus = t.exclus ?? [];
+      assert.equal(new Set(exclus).size, exclus.length, 'exclusion en double ' + t.id);
+      // Chaque exclusion vise une combinaison que les listes peuvent former (sinon elle ne protège de rien).
+      for (const e of exclus) assert.ok(t.noms.some(([, p, n]) => p.split('|').some(x => n.split('|').some(y => x + ' ' + y === e))), 'exclusion sans objet ' + t.id + ' : ' + e);
+      const tires = tirer(t, 4000), interdits = tires.filter(x => exclus.includes(x));
+      assert.deepEqual(interdits, [], 'combinaison exclue tirée ' + t.id);
+      assert.ok(new Set(tires).size >= 150, 'noms variés ' + t.id + ' ' + new Set(tires).size);
+    }
   }
 
   // 4. Défi du conseil : sur la première semaine où il sort, deux enfants du pays dans l'effectif.

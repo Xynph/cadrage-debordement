@@ -288,6 +288,7 @@
     },
     {
      "id": "nord-ouest",
+     "lointain": true,
      "nom": "Nord-Ouest (Salta, Jujuy)",
      "poids": 8,
      "clubs": [
@@ -312,7 +313,6 @@
      "id": "pampa-patagonie",
      "nom": "Pampa et Patagonie (Mar del Plata, Bahía Blanca)",
      "poids": 12,
-     "lointain": true,
      "clubs": [
       "Club Atlético Médanos Bravos",
       "Rugby Club Piedra Hueca",
@@ -1528,6 +1528,7 @@
     },
     {
      "id": "vavau",
+     "lointain": true,
      "nom": "Vavaʻu",
      "poids": 8,
      "clubs": [
@@ -1552,7 +1553,6 @@
      "id": "eua-niuas",
      "nom": "ʻEua et Niuas",
      "poids": 2,
-     "lointain": true,
      "clubs": [
       "Collège de Moʻunga Mata",
       "Lupe Puna Rugby Club",
@@ -1829,19 +1829,19 @@
    "Avenir des Plaines"
   ]
  },
- "territoiresDoc": "Territoires d'un bassin (lot 2) : poids, premiers clubs amateurs possibles, prénoms et noms de famille du territoire ([part en %, prénoms, noms]) et répartition des teintes de la banque de portraits. Un jeune de ce bassin reçoit un territoire selon son club amateur, puis un nom de ce territoire (berceaux.cjs, territoireDe).",
+ "territoiresDoc": "Territoires d'un bassin (lot 2) : poids, premiers clubs amateurs possibles, prénoms et noms de famille du territoire ([part en %, prénoms, noms]) et répartition des teintes de la banque de portraits ; « exclus » : combinaisons prénom + nom que le tirage ne donne jamais (personnes réelles relevées à la relecture). Un jeune de ce bassin reçoit un territoire selon son club amateur, puis un nom de ce territoire (berceaux.cjs, territoireDe).",
  "territoires": {
   "FRA:outremer": [
-   {"id": "guadeloupe", "nom": "Guadeloupe", "poids": 18, "clubs": ["Union des Alizés", "Sporting des Mornes", "Entente des Cannes"], "teintes": [["L", 8], ["T", 17], ["B", 40], ["D", 35]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Beaujour|Bélair|Boécasse|Dorville|Gordien|Gustarimac|Jasor|Lollia|Nagau|Phirmis|Plumain|Ramassamy|Sainsily|Théophile|Urie|Virassamy|Zami"]]},
-   {"id": "martinique", "nom": "Martinique", "poids": 16, "clubs": ["Union des Alizés", "Sporting des Mornes"], "teintes": [["L", 8], ["T", 17], ["B", 40], ["D", 35]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Alcindor|Boclé|Charlery|Chonville|Duranty|Joachim|Joseph-Rose|Lagier|Marie-Luce|Marie-Rose|Marie-Sainte|Monlouis|Rosamond|Saint-Cyr|Sainte-Rose|Zobda"]]},
-   {"id": "guyane", "nom": "Guyane", "poids": 9, "clubs": ["Union des Alizés"], "teintes": [["L", 10], ["T", 20], ["B", 35], ["D", 35]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Alcide|Cippe|Clet|Contout|Darnal|Égalgi|Elfort|Horth|Létard|Lony|Magloire|Palmot|Ringuet|Tarcy|Torvic|Zulémaro"]]},
-   {"id": "reunion", "nom": "La Réunion", "poids": 27, "clubs": ["Entente des Cannes", "Avenir des Ravines"], "teintes": [["L", 30], ["T", 30], ["B", 25], ["D", 15]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Aubras|Bègue|Cadet|Chane-Kane|Dijoux|Esparon|Ethève|Folio|Fontaine|Gonthier|Grondin|Hibon|Hoarau|Lebon|Maillot|Mussard|Nativel|Payet|Ramin|Sautron|Técher|Turpin|Valliamé|Vitry"]]},
-   {"id": "mayotte", "nom": "Mayotte", "poids": 8, "clubs": ["Union des Alizés"], "teintes": [["T", 10], ["B", 45], ["D", 45]], "noms": [[100, "Anfane|Anli|Ayoub|Bilal|Daoud|Fahad|Farid|Ibrahim|Idriss|Ismaël|Djamal|Kamal|Moussa|Nadjim|Naïm|Rachid|Salim|Yanis|Yassir|Zaïd", "Abdallah|Ahamada|Assani|Attoumani|Bacar|Boina|Combo|Dahalani|Daoudou|Halidi|Hamada|Houmadi|Madi|Ousseni|Saindou|Soilihi|Soufou|Toybou"]]}
+   {"id": "guadeloupe", "nom": "Guadeloupe", "poids": 18, "clubs": ["Union des Alizés", "Sporting des Mornes", "Entente des Cannes"], "teintes": [["L", 8], ["T", 17], ["B", 40], ["D", 35]], "exclus": ["Axel Urie", "Cédric Ramassamy", "Jérémy Beaujour"], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Beaujour|Bélair|Boécasse|Dorville|Gordien|Gustarimac|Nagau|Phirmis|Plumain|Ramassamy|Théophile|Urie|Virassamy|Zami"]]},
+   {"id": "martinique", "nom": "Martinique", "poids": 16, "clubs": ["Union des Alizés", "Sporting des Mornes"], "teintes": [["L", 8], ["T", 17], ["B", 40], ["D", 35]], "exclus": ["Axel Marie-Luce", "Jérémy Charlery", "Théo Sainte-Rose"], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Alcindor|Charlery|Duranty|Joachim|Joseph-Rose|Lagier|Marie-Luce|Marie-Rose|Marie-Sainte|Monlouis|Rosamond|Saint-Cyr|Sainte-Rose"]]},
+   {"id": "guyane", "nom": "Guyane", "poids": 9, "clubs": ["Union des Alizés"], "teintes": [["L", 10], ["T", 20], ["B", 35], ["D", 35]], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Alcide|Cippe|Clet|Égalgi|Lony|Magloire|Palmot"]]},
+   {"id": "reunion", "nom": "La Réunion", "poids": 27, "clubs": ["Entente des Cannes", "Avenir des Ravines"], "teintes": [["L", 30], ["T", 30], ["B", 25], ["D", 15]], "exclus": ["Maël Turpin", "Mathéo Payet", "Noah Payet", "Gaël Payet", "Adrien Grondin", "Mathéo Grondin", "Raphaël Grondin", "Raphaël Mussard", "Mathis Dijoux", "Maël Hoarau", "Jordan Turpin", "Alexis Turpin", "Yohan Turpin", "Théo Maillot", "Antoine Fontaine", "Enzo Fontaine", "Cédric Fontaine", "Lucas Fontaine", "Théo Fontaine", "Bastien Fontaine", "Hugo Lebon", "Cédric Cadet", "Antoine Bègue"], "noms": [[100, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Aubras|Bègue|Cadet|Chane-Kane|Dijoux|Esparon|Ethève|Fontaine|Gonthier|Grondin|Hibon|Hoarau|Lebon|Maillot|Mussard|Nativel|Payet|Ramin|Sautron|Técher|Turpin|Vitry"]]},
+   {"id": "mayotte", "nom": "Mayotte", "poids": 8, "clubs": ["Union des Alizés"], "teintes": [["T", 10], ["B", 45], ["D", 45]], "exclus": ["Ibrahim Halidi", "Ibrahim Madi", "Djamal Bacar", "Anli Madi", "Moussa Madi", "Daoud Saindou", "Kamal Saindou", "Rachid Saindou", "Ismaël Bacar"], "noms": [[100, "Anfane|Anli|Ayoub|Bilal|Daoud|Fahad|Farid|Ibrahim|Idriss|Ismaël|Djamal|Kamal|Moussa|Nadjim|Naïm|Rachid|Salim|Yanis|Yassir|Zaïd", "Abdallah|Ahamada|Assani|Attoumani|Bacar|Boina|Combo|Dahalani|Daoudou|Halidi|Hamada|Houmadi|Madi|Saindou|Soufou"]]}
   ],
   "FRA:pacifique": [
-   {"id": "nouvelle-caledonie", "nom": "Nouvelle-Calédonie", "poids": 14, "clubs": ["Union du Lagon", "Sporting des Récifs", "Entente des Pirogues"], "teintes": [["L", 25], ["T", 20], ["B", 30], ["D", 25]], "noms": [[70, "Abel|Alexis|Élie|Émile|Isaac|Jacob|Jacques|Jérémie|Joël|Jonas|Josué|Luc|Mathias|Moïse|Noé|Paul|Simon|Timothée|Yann|Yvon|Kévin|Jordan|Dylan|William|Jimmy|Steeve", "Goromido|Hnacipan|Hnaije|Hnaweongo|Honakoko|Ihage|Kaloï|Katrawa|Nékiriaï|Poithily|Saïko|Tidjine|Trimari|Wadrawane|Wahnapo|Waïa|Wamejo|Waneissi|Xowie"], [30, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Creugnet|Girold|Guépy|Létocart|Moglia|Naturel|Newland|Tuband"]]},
-   {"id": "wallis-et-futuna", "nom": "Wallis-et-Futuna", "poids": 7, "clubs": ["Union du Lagon", "Sporting des Récifs", "Avenir des Passes"], "teintes": [["T", 20], ["B", 50], ["D", 30]], "noms": [[100, "Atelea|Atonio|Falakiko|Feleti|Filipo|Kamilo|Kapeliele|Kusitino|Lafaele|Mikaele|Paulo|Pelenato|Penisio|Petelo|Sagato|Sakopo|Lolesio|Soane|Sosefo|Toma|Tominiko|Visesio|Vitolio|Alefosio|Pasilio|Setefano|Yann|Christopher|Donovan|Jordan", "Fiafialoto|Filimohahau|Folituu|Fuahea|Fulilagi|Halemai|Heafala|Iloai|Kulikovi|Lagikula|Laufilitoga|Lauhea|Logologofolau|Malalua|Masei|Muliakaaka|Pagatele|Takaniko|Talomafaia|Tuulaki|Ugatai"]]},
-   {"id": "polynesie", "nom": "Polynésie française", "poids": 12, "clubs": ["Union du Lagon", "Entente des Pirogues", "Avenir des Passes"], "teintes": [["L", 10], ["T", 35], ["B", 40], ["D", 15]], "noms": [[82, "Ariihau|Ariitea|Heimanu|Hiro|Manuarii|Manutea|Matahi|Moana|Nohoarii|Raiarii|Raimana|Tamatoa|Teiki|Teiva|Temana|Teva|Toanui|Tuarii|Vaea|Viri|Manoa|Keanu|Manatea", "Faatau|Hauata|Maitere|Mataoa|Natua|Pihaatae|Puhetini|Tahiata|Taputuarai|Taruoura|Tauira|Tavaearii|Teakarotu|Tefaatau|Tehaamoana|Tehei|Teihotaata|Teihotu|Temauri|Terooatea|Terorotua|Tetuanui|Tevahitua|Tumahai|Tuuhia|Vairaaroa"], [18, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Cowan|Deane|Ellacott|Flohr|Lehartel|Mervin|Pugibet|Sanford|Wilkes"]]}
+   {"id": "nouvelle-caledonie", "nom": "Nouvelle-Calédonie", "poids": 14, "clubs": ["Union du Lagon", "Sporting des Récifs", "Entente des Pirogues"], "teintes": [["L", 25], ["T", 20], ["B", 30], ["D", 25]], "exclus": ["Jérémie Hnaije", "Émile Trimari", "Simon Trimari", "William Waïa"], "noms": [[70, "Abel|Alexis|Élie|Émile|Isaac|Jacob|Jacques|Jérémie|Joël|Jonas|Josué|Luc|Mathias|Moïse|Noé|Paul|Simon|Timothée|Yann|Yvon|Kévin|Jordan|Dylan|William|Jimmy|Steeve", "Hnacipan|Hnaije|Hnaweongo|Honakoko|Trimari|Wahnapo|Waïa|Wamejo|Waneissi"], [30, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Girold|Guépy|Moglia|Newland"]]},
+   {"id": "wallis-et-futuna", "nom": "Wallis-et-Futuna", "poids": 7, "clubs": ["Union du Lagon", "Sporting des Récifs", "Avenir des Passes"], "teintes": [["T", 20], ["B", 50], ["D", 30]], "noms": [[100, "Atelea|Atonio|Falakiko|Feleti|Filipo|Kamilo|Kapeliele|Kusitino|Lafaele|Mikaele|Paulo|Pelenato|Penisio|Petelo|Sagato|Sakopo|Lolesio|Soane|Sosefo|Toma|Tominiko|Visesio|Vitolio|Alefosio|Pasilio|Setefano|Yann|Christopher|Donovan|Jordan", "Filimohahau|Folituu|Halemai|Heafala|Kulikovi|Malalua|Tuulaki|Ugatai"]]},
+   {"id": "polynesie", "nom": "Polynésie française", "poids": 12, "clubs": ["Union du Lagon", "Entente des Pirogues", "Avenir des Passes"], "teintes": [["L", 10], ["T", 35], ["B", 40], ["D", 15]], "exclus": ["Manuarii Hauata", "Raimana Tetuanui", "William Deane"], "noms": [[82, "Ariihau|Ariitea|Heimanu|Hiro|Manuarii|Manutea|Matahi|Moana|Nohoarii|Raiarii|Raimana|Tamatoa|Teiki|Teiva|Temana|Teva|Toanui|Tuarii|Vaea|Viri|Manoa|Keanu|Manatea", "Faatau|Hauata|Maitere|Natua|Puhetini|Tahiata|Taruoura|Tauira|Tavaearii|Tefaatau|Tehaamoana|Tehei|Teihotaata|Teihotu|Temauri|Terooatea|Terorotua|Tetuanui|Tumahai|Vairaaroa"], [18, "Adrien|Alexis|Antoine|Axel|Bastien|Cédric|Damien|Enzo|Ethan|Gaël|Hugo|Jérémy|Jordan|Killian|Loïc|Lucas|Maël|Mathéo|Mathis|Maxime|Nathan|Noah|Raphaël|Ruben|Samuel|Théo|Tristan|William|Yann|Yohan", "Cowan|Deane|Ellacott|Mervin|Pugibet|Wilkes"]]}
   ]
  }
 }
