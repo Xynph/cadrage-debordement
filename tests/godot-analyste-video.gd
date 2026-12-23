@@ -182,7 +182,7 @@ func controle_bouton(nom: String) -> void:
 	var reel := bouton.get_theme_font_size("font_size") * bouton.get_global_transform().get_scale().y
 	check(reel >= 11.99, "%s bouton Ouvrir à 12 px réels au moins : %.2f" % [nom, reel])
 
-## Bandeau « Débuts » forcé (la carrière ne le tire pas toujours) : un courrier non lu d'un jeune de l'effectif.
+## Courrier « Débuts » forcé (la carrière ne le tire pas toujours) : un courrier non lu d'un jeune de l'effectif.
 func forcer_bandeau() -> String:
 	var mails: Array = app.model.clubLife.clubMail.mails
 	mails.append({"id": "mail-999999", "type": "debut_jeune", "date": str(mails[0].get("date", "")), "categorie": "formation", "categorieLabel": "Formation",
@@ -190,7 +190,7 @@ func forcer_bandeau() -> String:
 		"club": null, "status": "info", "nature": "info", "classe": "info", "arret": false, "reponses": []})
 	return "mail-999999"
 
-## Le bandeau cède sa place sur la seule lettre d'analyse quand elle ne tient pas ; il reste sur les autres courriers.
+## Plus de bandeau sous la Réception, sur aucun courrier (Léo, 22/12/2026) : la lettre d'analyse garde toute la hauteur.
 func controle_bandeau(id: String) -> void:
 	var avant: Array = (app.model.clubLife.clubMail.mails as Array).duplicate(true)
 	var debut := forcer_bandeau()
@@ -198,7 +198,7 @@ func controle_bandeau(id: String) -> void:
 		var nom := "%dx%d bandeau" % [t.x, t.y]
 		await taille(t)
 		await ouvrir_message(id)
-		check(trouver("InboxDebutBandeau") == null, "%s absent de la lettre d'analyse à l'étroit" % nom)
+		check(trouver("InboxDebutBandeau") == null, "%s absent de la lettre d'analyse" % nom)
 		await controle_zone_lecture(id, t, nom)
 		controle_bouton(nom)
 		var autre := ""
@@ -208,7 +208,7 @@ func controle_bandeau(id: String) -> void:
 		app._reset_reception(autre)
 		app._navigate("Réception", false)
 		await settle(12)
-		check(trouver("InboxDebutBandeau") != null, "%s toujours là sur un autre courrier (%s)" % [nom, autre])
+		check(trouver("InboxDebutBandeau") == null, "%s absent aussi d'un autre courrier (%s)" % [nom, autre])
 	app.model.clubLife.clubMail.mails = avant
 
 func run() -> void:
