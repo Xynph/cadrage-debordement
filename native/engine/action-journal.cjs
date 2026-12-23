@@ -78,6 +78,8 @@
 // séance suivante la reprise progressive conseillée (club-support.cjs) ; sans ce champ, il reste en reprise, comme avant.
 // "presseRoles":true (press_conference) : le joueur affiché sous une question a le rôle dont elle parle et, après le
 // match, l'a joué (press.cjs) ; sans ce champ, l'ancien choix, donc les mêmes morals au rejeu.
+// "seanceEte":true (train) : pendant l'été vécu jour après jour (S.reprise, avant-saison.cjs seancesSuspendues), la séance est
+// refusée jusqu'à l'ouverture du calendrier (22/12/2026) ; sans ce champ, elle ouvre le calendrier au 17 août, comme avant.
 // "bilanCourrier":true : courrier récapitulatif à la fin de notre championnat (club-mail.cjs) ; sans ce champ, aucun
 // courrier et aucune mémoire écrite.
 // "adieuxCourrier":true : courrier « Les adieux de … » après le dernier match à domicile (club-mail.cjs) ; sans ce champ,
@@ -89,11 +91,16 @@
 // "defisConseil":true (seulement sur la ligne new_career) : la carrière reçoit les défis de période du conseil (S.defisConseil,
 // defis-conseil.cjs, 19/12/2026 : défi de 4 à 6 semaines coché seul, courrier du président, ±2 de confiance du conseil) ;
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
+// "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
+// choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
 // "consignesCapitaine":true (seulement sur la ligne new_career) : la carrière garde les consignes de match d'une rencontre à l'autre et
 // connaît un capitaine et un vice (S.consignesCapitaine, consignes-capitaine.cjs, 22/12/2026) ; sans ce champ, rien, comme avant.
 // "courrierSansLimite":true (seulement sur la ligne new_career) : la carrière porte S.courrierSansLimite, plus aucun plafond de
 // mails par jour (club-mail.cjs plafondJour, defis-conseil.cjs ; décision de Léo du 22/12/2026) ; sans ce champ, la carrière
 // rejouée garde cadence.maxParJour (3), comme avant.
+// "courrierSansPlafond":true (seulement sur la ligne new_career, avec la précédente) : S.courrierSansLimite en version 2, ni
+// plafond de mails par semaine et par catégorie, ni « un joueur n'écrit qu'une fois par jour » (club-mail.cjs receive, 23/12/2026) ;
+// sans ce champ, version 1 : les deux règles restent (le plafond, pour les seuls courriers sans décision).
 // "pointCrise":true : après la 3e défaite officielle de suite, une fois par série, Gabi écrit le point de crise (chiffres
 // de la série, leviers) à la place du débrief du match (club-mail.cjs) ; sans ce champ, rien d'écrit, débrief d'avant.
 // "defaiteRecit":true : après une défaite marquante (derby, au bout du suspense, lourde, blessure en match, 2e de suite), un mot
@@ -152,11 +159,18 @@
 // "blessuresReelles":true : la durée d’une blessure de match suit la loi réaliste des paliers (blessures-match.json reelles,
 // fragilite.cjs dureeBlessureReelle, 22/12/2026 : environ 8 semaines en moyenne, une sur cinq de 13 à 30 semaines) ; sans ce champ,
 // durée d’avant.
+// "nomsBlessures":true : le type d’une blessure nouvelle est tiré dans la table élargie (club-mail.json blessures.types, types « noms »
+// et réglages « nouveau », 22/12/2026 : au moins trois noms possibles pour chaque durée de 1 à 30 semaines) ; sans ce champ, table
+// d’avant. Absent des lignes set_tactics : un type posé après un réglage de consignes vient toujours de la table d’avant (club-mail.cjs injuryKind).
+// "enveloppeBudget":true : enveloppe de transferts à 3 % des recettes, facteur confiance de 0,5 à 1,25 (budget-transferts.json,
+// 20/12/2026) ; sans ce champ, réglages d'avant (« ancien » du même fichier).
 // "groupeSelection":true : le sélectionneur remplace un convoqué de son groupe (seules les lignes `national_set_groupe` portent
 // ce champ ; international-native.cjs, 22/12/2026) ; sans lui, la commande est refusée.
 // "annonceListe":true (seulement sur la ligne new_career) : le sélectionneur annonce sa liste dix jours avant le rassemblement
 // (S.national.annonce, international-career.cjs, 22/12/2026) ; sans ce champ, la liste sort le premier jour, comme avant.
 // Avec ce champ, un sélectionneur sans club ne reçoit plus ni dilemme ni imprévu du club de fond.
+// "directSelectionSeul":true (seulement sur la ligne new_career) : le sélectionneur sans club dirige ses matchs en direct
+// (S.national.directSeul, international-native.cjs, 22/12/2026) ; sans ce champ, ils sont simulés, comme avant.
 // "courbeAge":true : progression par âge et déclin de l'âge réglés en données (progression-age.json, development.js ageGrowth,
 // lnr-v11-aging.js, 22/12/2026) ; sans ce champ, courbe d'avant.
 // "formulationDepots":true : deux courriers d’adieux, de débuts d’un jeune ou de cap à la suite n’ont jamais la même formulation
@@ -167,7 +181,7 @@
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
 // Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
-// Journal léger : `vRegion`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
+// Journal léger : `vRegion`, `attributionMatch`, `vedettes`, `berceaux`, `enfantsPays`, `vedettesEcart`, `resteNote`, `blessuresLongues`, `blessuresReelles`, `nomsBlessures`, `enveloppeBudget`, `plafondRecit`, `plaintesSuivantes`, `prolongeTitulaires`, `primeLibreValeur`, `surcoutTitulaire`, `clubsGeresLibres`, `jaugeConseil`, `courbeAge`, `formulationDepots`, `riviereCentre`, `prodigesSansContrat` et `semaineDoublon` sont absents des lignes set_tactics (aucun effet sur elles).
 // La marque « publication » est écrite avant le renommage du nouveau profil : si l'application s'arrête entre ce
 // renommage et la remise à zéro du journal, les actions qui précèdent la marque sont déjà dans le profil publié.
 // Une dernière ligne incomplète (coupure pendant l'ajout) n'a jamais été confirmée au joueur : elle est ignorée.

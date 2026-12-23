@@ -204,8 +204,12 @@ func tester() -> void:
 	if jouer == null or jouer.disabled: return
 	jouer.pressed.emit()
 	await process_frame
-	verifier(app.last_command == "national_play_match", "Jouer lance le match de la sélection")
+	# Sélectionneur sans club (22/12/2026) : « Jouer » ouvre l'avant-match, le match se joue en direct.
+	verifier(app.route == "Match" and app.model.get("next") is Dictionary and app.model.next.get("international") is Dictionary, "Jouer ouvre l'avant-match de la sélection")
+	for commande: String in ["begin_match", "delegate", "finish_round"]:
+		if not await Parcours.command_wait(app, self, verifier, commande, {}): return
 	if not await attendre_moteur(): return
+	verifier(not app.model.get("live") is Dictionary, "Direct terminé")
 	var apres: Variant = app.model.international.get("currentManagedFixture")
 	verifier(not apres is Dictionary or apres.get("result") != null, "Match de la sélection joué")
 
@@ -279,6 +283,10 @@ func mini_fiche_et_liberer() -> void:
 	verifier(carte == null or not carte.is_visible_in_tree(), "Touche I de nouveau : mini-fiche fermée")
 	# Survol 0,5 s du (i) d'un candidat (place n° 2 choisie : sa liste de candidats).
 	await choisir_poste(2)
+	# La touche I a demandé la fiche du club du n° 1 : sa réponse redessine l'écran. Arrivée entre l'entrée de la souris et les
+	# 0,5 s de survol, elle retirait le (i) sous une souris immobile (machine lente). On l'attend avant de survoler.
+	if app.waiting: await attendre_moteur()
+	if noeud("TacticsCandidateRows") == null: await choisir_poste(2)
 	var lignes := noeud("TacticsCandidateRows")
 	var info: Control = null
 	for trouve: Node in (lignes.find_children("CarteJoueurInfo_*", "Control", true, false) if lignes != null else []):
@@ -435,6 +443,9 @@ func _lettres_maillots() -> Dictionary:
 ## Ce que voit le manager à l'ouverture de la feuille ou le lendemain (fiches de club plus en cache) : cache vidé, redessin.
 func _sans_fiches_de_club() -> void:
 	load("res://ui/immersive08/club_sheet_canvas.gd").invalidate(app)
+	# Copie de surface : le pont du moteur garde son modèle entier. Effacée chez lui, une fiche « inchangée » dans la réponse
+	# suivante ne pouvait plus être recomposée (« Réponse différentielle du moteur illisible », moteur arrêté, 23/12/2026).
+	app.model = app.model.duplicate()
 	app.model.erase("clubSheet")
 	app._render()
 	for i in 5: await process_frame

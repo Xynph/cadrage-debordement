@@ -58,6 +58,24 @@ Décision de Léo : un sélectionneur sans club JOUE les matchs d'été.
 - Tests : `tests/selectionneur-seul-ete-creation.cjs`, `tests/selectionneur-ete-anciennes.cjs`,
   `tests/selectionneur-seul-ete-nomination.cjs`.
 
+## Séances pendant l'été vécu (22/12/2026)
+
+Constat rejoué sur une carrière Monde neuve (départ « Reprise des premiers clubs ») : le 14/07, « Effectuer la séance »
+(`train`) ouvrait le calendrier au 17/08. Programme des amicaux (dû le 27/07) et stage (dû le 03/08) confiés au staff,
+amical du 15/08 joué par le staff, cinq semaines sautées. Par ailleurs aucune séance d'été n'est simulée : condition,
+fatigue et progression ne bougent pas du 13/07 au premier amical.
+
+- Été vécu = avant-saison en cours **et** `S.reprise` (carrière créée par l'écran, été des saisons suivantes) :
+  `CDPreseason.seancesSuspendues(S)`. La commande `train` y est refusée, rien ne bouge ; `clubSupport.training` porte
+  `available:false` et `ete:{reprise:<jour de l'ouverture>}` ; `clubLife.weekProgram` ne montre plus de séance.
+- Écrans (`ui/seance_ete.gd`) : la salle d'entraînement, la toile de l'entraînement et l'ancien onglet de préparation
+  ne proposent ni séance ni charge ; un mot, « Séances dès le 17 août ».
+- Carrière sans reprise (outils, tests hérités : `new_career` sans `start`) : `train` ouvre le calendrier, comme avant.
+- Marque de journal `seanceEte` (lignes `train` seulement) : une ligne sans elle se rejoue comme avant.
+- Tests : `tests/avant-saison-seance.cjs`, `tests/godot-seance-ete.cjs`.
+- Reste hors lot : les autres commandes qui ouvrent le calendrier (`finish_round`, `next_season`, préparations sans
+  match) gardent leur comportement ; faire compter les séances d'été est un chantier à part (préparation physique).
+
 ## 1re journée de l'Élite 2026-2027
 
 Calendrier LNR du dépôt (`native/engine/lnr-calendar-2026-27.json`, PDF officiel Top 14

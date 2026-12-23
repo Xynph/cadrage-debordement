@@ -23,6 +23,7 @@ const ANCIEN = [
   ["nativeAncienFeuilleAmicale", "replay.feuilleAmicale!==true"],
   ["nativeAncienVeilleDerby", "replay.veilleDerby!==true"],
   ["nativeAncienPresseRoles", "replay.c==='press_conference'&&replay.presseRoles!==true"],
+  ["nativeAncienSeanceEte", "replay.c==='train'&&replay.seanceEte!==true"],
   ["nativeAncienRiviere", "replay.riviereCentre!==true"],
   ["nativeAncienResteNote", "replay.resteNote!==true"],
   ["nativeAncienArchives", "replay.archivesDetaillees!==true"],
@@ -38,6 +39,7 @@ const ANCIEN = [
   ["nativeAncienDepartSuivi", "replay.departSuivi!==true"],
   ["nativeAncienCourrierRepos", "replay.courrierRepos!==true"],
   ["nativeAncienPointCrise", "replay.pointCrise!==true"],
+  ["nativeAncienEnveloppe", "replay.enveloppeBudget!==true"],
   ["nativeAncienRapportsAvantSaison", "replay.rapportsAvantSaison!==true"],
   ["nativeAncienneRechercheFM", "replay.rechercheFM!==true"],
   ["nativeAncienDebuts", "replay.debutsJeune!==true"],
@@ -59,6 +61,7 @@ const ANCIEN = [
   ["nativeAncienProlongeTitulaires", "replay.prolongeTitulaires!==true"],
   ["nativeAncienBlessuresReelles", "replay.blessuresReelles!==true"],
   ["nativeAncienPlaintesSuivantes", "replay.plaintesSuivantes!==true"],
+  ["nativeAncienNomsBlessures", "replay.nomsBlessures!==true"],
   ["nativeAncienEnfantsPays", "replay.enfantsPays!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienGroupeSelection", "replay.c==='national_set_groupe'&&replay.groupeSelection!==true"],
   ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
@@ -73,7 +76,7 @@ for (const m of MARQUES) assert.strictEqual(typeof m.doc, 'string', 'marque sans
 
 const marques = [...new Set(MARQUES.map(m => m.marque))];
 const refs = ANCIEN.map(([nom, expr]) => [nom, new Function('replay', 'return ' + expr)]);
-const commandes = ['national_set_groupe', 'set_tactics', 'press_conference', 'advance_day', 'next_season', 'new_career'];
+const commandes = ['national_set_groupe', 'set_tactics', 'press_conference', 'train', 'advance_day', 'next_season', 'new_career'];
 let lignes = 0;
 for (const c of commandes) {
   // Ligne sans aucune marque, avec toutes, et avec chaque marque seule ou retirée seule.
@@ -100,9 +103,9 @@ for (const c of commandes) {
   assert.deepStrictEqual(sansDoc, [], 'marques sans phrase « "marque":true : … » dans action-journal.cjs');
   const docVide = MARQUES.filter(m => !m.doc.trim()).map(m => m.marque);
   assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
-  // annonceListe : marque de création, écrite sur la seule ligne new_career et lue une fois (worker.cjs → initialize) pour poser
-  // `S.national.annonce` ; ensuite c'est la carrière qui porte la règle, aucun drapeau « ancien » par ligne à décoder.
-  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'courrierSansLimite', 'annonceListe'];
+  // annonceListe et directSelectionSeul : marques de création, écrites sur la seule ligne new_career et lues une fois (worker.cjs → initialize) pour poser
+  // `S.national.annonce` et `S.national.directSeul` ; ensuite c'est la carrière qui porte la règle, aucun drapeau « ancien » par ligne à décoder.
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'courrierSansLimite', 'courrierSansPlafond', 'annonceListe', 'directSelectionSeul', 'choixFormation'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }

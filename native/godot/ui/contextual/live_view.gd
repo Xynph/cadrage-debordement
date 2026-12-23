@@ -30,7 +30,7 @@ func _ready() -> void:
 	container.add_child(viewport)
 	_viewport = viewport
 	stage = load("res://match_view.gd").new()
-	if stage.has_method("set_club_identity"): stage.set_club_identity(app.model.get("club", {}))
+	if stage.has_method("set_club_identity"): stage.set_club_identity(S.G.equipe_dirigee(app.model))
 	viewport.add_child(stage)
 	var frame := S.frame(self, MARGE)
 	frame.name = "MatchHud"
@@ -246,7 +246,7 @@ func update_frame(value: Dictionary) -> void:
 	meteo_ligne.mouse_filter = Control.MOUSE_FILTER_PASS if not meteo_ligne.tooltip_text.is_empty() else Control.MOUSE_FILTER_IGNORE
 	finish.visible = live.get("finished", false)
 	finish.set_meta("contextual_enabled", live.get("finished", false))
-	if stage.has_method("set_club_identity"): stage.set_club_identity(model.get("club", {}))
+	if stage.has_method("set_club_identity"): stage.set_club_identity(S.G.equipe_dirigee(model))
 	if regie == null:
 		stage.set_live_cadence(app.tick_steps)
 		stage.apply_frame(live)

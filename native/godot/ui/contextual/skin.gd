@@ -148,7 +148,7 @@ static func person(model: Dictionary, id: Variant) -> Dictionary:
 	if staff is Dictionary:
 		var members: Array = []
 		for team: Dictionary in staff.get("teams", []):
-			if str(team.get("id", "")) == str(model.get("club", {}).get("id", "")):
+			if str(team.get("id", "")) == str(G.equipe_dirigee(model).get("id", "")):
 				members.append_array(team.get("members", []))
 		staff = members
 	if staff is Array:

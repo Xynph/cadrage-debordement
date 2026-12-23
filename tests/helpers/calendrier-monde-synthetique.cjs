@@ -7,7 +7,7 @@ function terminerCalendrier(vm) {
   vm.run(`{
     if (S.round !== 0 || S.history.length !== 0) throw Error('Un début de carrière Monde est requis');
     CDPreseason.open(S);
-    CDReprise.handover(S);
+    if (S.reprise) CDReprise.handover(S); // Déjà passée quand la carrière a dépassé l'ouverture.
     const monde = (${worldCareer.toString()})(CDWorldEditions.forState(S), () => true, null, CDWorldLnrCalendar);
     const joues = new Set();
     for (let semaine = 0; semaine < monde.sizing().maxRound; semaine++) {

@@ -26,7 +26,7 @@ static func texte(n: int) -> String:
 static func prochain(model: Dictionary) -> Dictionary:
 	var f := P.next_fixture(model)
 	if f.is_empty(): return {}
-	var nous := str(model.get("club", {}).get("id", ""))
+	var nous := str(model.club.get("id", "")) if model.get("club") is Dictionary else ""
 	var h: Dictionary = f.get("home", {}) if f.get("home") is Dictionary else {}
 	var a: Dictionary = f.get("away", {}) if f.get("away") is Dictionary else {}
 	var dom := str(h.get("id", "")) == nous

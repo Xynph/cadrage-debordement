@@ -205,14 +205,16 @@ function factory(){
   const seances=prevues?prevues.filter(x=>duCamp(x,avant)):STANDARD;
   const focus=mien&&FOCUS[s?.collectiveFocus]?[{kind:'team',groupe:FOCUS[s.collectiveFocus]}]:[];
   const roles=mien?rolesDe(s,p):[],jeu=roleJeu(p);
-  const cle=(mien?'m':'o')+'|'+(p.gameplayPosition||p.pos)+'|'+p.fam+'|'+(jeu?jeu[0]:'')+'|'+roles.join(',')+'|'+(seances===STANDARD?'std':JSON.stringify(seances.map(x=>[x.kind,x.label,x.forwards,x.backs,x.camp])))+'|'+focus.map(f=>f.groupe).join(',');
+  // Jeune du centre accompagné ou spécialisé (choix-formation.cjs, carrières nouvelles) : ses qualités choisies d'abord.
+  const choisies=mien&&g.CDChoixFormation?g.CDChoixFormation.familles(s,p):[];
+  const cle=(mien?'m':'o')+'|'+(p.gameplayPosition||p.pos)+'|'+p.fam+'|'+(jeu?jeu[0]:'')+'|'+roles.join(',')+'|'+(seances===STANDARD?'std':JSON.stringify(seances.map(x=>[x.kind,x.label,x.forwards,x.backs,x.camp])))+'|'+focus.map(f=>f.groupe).join(',')+(choisies.length?'|'+choisies.map(c=>c[0]).join(','):'');
   const semaine=(s?.season||0)+':'+(s?.round||0);
   if(memoCle!==semaine){memo=new Map();memoCle=semaine;}
   if(memo.has(cle))return memo.get(cle);
   const [coll,intensite]=vecteurSeances([...seances,...focus],avant),poste=vecteurPoste(p);
   let role=null;
   if(roles.length){role=new Array(36).fill(0);const qs=[...new Set(roles.flatMap(r=>ROLES[r]))];for(const k of qs)role[INDEX[k]]+=1/qs.length;}
-  const parts=[[coll,PART.collectif*intensite],[poste,PART.poste],[vecteurRoleJeu(jeu),PART.roleJeu],[role,role?PART.role:0]].filter(([v,w])=>v&&w>0);
+  const parts=[[coll,PART.collectif*intensite],[poste,PART.poste],[vecteurRoleJeu(jeu),PART.roleJeu],[role,role?PART.role:0],...choisies.map(([,liste,part])=>{const q=new Array(36).fill(0);for(const k of liste)q[INDEX[k]]+=1/liste.length;return [q,part];})].filter(([v,w])=>v&&w>0);
   const reste=1-PART.fond,somme=parts.reduce((a,[,w])=>a+w,0);
   let v=null;
   if(somme>0){

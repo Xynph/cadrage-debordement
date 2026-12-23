@@ -222,12 +222,9 @@ func _professional(p: Dictionary) -> bool:
 
 ## [mot, couleur] du statut principal (un mot toujours écrit à côté de la couleur).
 func _status(p: Dictionary) -> Array:
-	var info := _path(p)
 	if float(p.get("injury", 0)) > 0: return ["Blessé", Charte.D]
 	if float(p.get("condition", 100)) < 70: return ["Condition à surveiller", Charte.N]
 	if _professional(p): return ["Jeune professionnel", Charte.IVOIRE]
-	if info.get("path") == "professionnel": return ["Parcours professionnel", Charte.V]
-	if float(info.get("target", 0)) > 0 and float(info.get("minutes", 0)) >= float(info.target): return ["Objectif atteint", Charte.V]
 	return ["En formation", Charte.V]
 
 func _portrait(parent: Node, p: Dictionary, rectangle: Rect2, _large: bool = false, fallback: String = "") -> void:
