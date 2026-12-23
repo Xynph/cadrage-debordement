@@ -38,7 +38,10 @@
 	],
 	"compo-consignes": [],
 	"compo-entrainement": [],
-	"compo-finisseurs": [],
+	"compo-finisseurs": [
+		"points de suspension | FinisseursLigne#_#/Label[1]",
+		"texte collé à une pastille | FinisseursLigne#_#/Label[1] | FinisseursLigne#_#/Panel[2]"
+	],
 	"compo-phases": [],
 	"compo-vue-doublures": [
 		"sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]"
@@ -113,15 +116,28 @@
 	"finances-summary": [],
 	"finances-transfers": [],
 	"finances-wages": [],
-	"formation": [],
-	"formation-onglet-0": [],
-	"formation-onglet-1": [],
-	"formation-onglet-2": [
-		"icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#"
+	"formation": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
 	],
-	"formation-onglet-3": [],
-	"formation-pros": [],
-	"formation-tous": [],
+	"formation-onglet-0": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-1": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-2": [
+		"icône sur un texte | AcademyPathwayPane/Panel/Label[3] | CarteJoueurInfo_youth-#-#-#",
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-onglet-3": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-pros": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
+	"formation-tous": [
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]"
+	],
 	"negociation": [],
 	"plan-de-jeu-0": [],
 	"plan-de-jeu-1": [],

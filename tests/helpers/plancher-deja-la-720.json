@@ -24,11 +24,17 @@
 	"carriere-plan": [],
 	"carriere-summary": [],
 	"centre": [],
-	"classements": [],
+	"classements": [
+		"collés | StandingsSort_drawn | StandingsSort_lost",
+		"collés | StandingsSort_drawn | StandingsSort_won",
+		"collés | StandingsSort_played | StandingsSort_won"
+	],
 	"club-direction": [
 		"collés | StrategyTab_# | StrategyTab_#"
 	],
-	"club-history": [],
+	"club-history": [
+		"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank"
+	],
 	"club-infrastructure": [],
 	"club-jeu": [],
 	"club-organigramme": [],
@@ -62,6 +68,7 @@
 		"collés | FinisseursQuand#_bout | FinisseursQuand#_mene",
 		"collés | FinisseursQuand#_devant | FinisseursQuand#_mene",
 		"collés | FinisseursQuand#_devant | FinisseursQuand#_toujours",
+		"points de suspension | FinisseursLigne#_#/Label[1]",
 		"points de suspension | FinisseursTerrain#/Panel/Label[2]",
 		"texte collé à une pastille | FinisseursLigne#_#/Label[1] | FinisseursLigne#_#/Panel[2]"
 	],
@@ -293,7 +300,9 @@
 		"sur un filet | PanneauRond_#/Label[0] | PanneauTerrain/ColorRect[3]",
 		"texte sur une pastille | EquilibreNom# | TotalTuile_Niveau"
 	],
-	"plus-entrainement": [],
+	"plus-entrainement": [
+		"lignes collées | TrainingAssistantName | TrainingAssistantState"
+	],
 	"plus-entrainement-groupes": [
 		"collés | TrainingLeft_world_champ_# | TrainingRight_world_champ_#",
 		"sur un filet | TrainingLeft_world_champ_# | TrainingList_normal/ColorRect[6]",
@@ -377,7 +386,9 @@
 	],
 	"preparation-consignes": [],
 	"preparation-dossier": [],
-	"preparation-entrainement": [],
+	"preparation-entrainement": [
+		"lignes collées | TrainingAssistantName | TrainingAssistantState"
+	],
 	"reception": [],
 	"recrutement-base": [],
 	"recrutement-base-filtres": [

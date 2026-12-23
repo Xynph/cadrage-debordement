@@ -138,7 +138,7 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 	var ecart := 14.0
 	var titre_note := Kit.largeur("AU POSTE ▼", 16) + 4.0
 	var titre_postes := Kit.largeur("POSTES ▼", 16) + 4.0
-	var titre_condition := Kit.largeur("CONDITION ▼", 16) - 4.0
+	var titre_condition := Kit.largeur("CONDITION ▼", 16) - 4.0 if C.dense() else 0.0
 	var statut_l := maxf(Kit.largeur("Titulaire n° 15", 18), statut_seul - action) + 8.0
 	var l := {}
 	for essai in 7:
@@ -152,9 +152,9 @@ static func _colonnes(app: Control, slot: int, largeur: float) -> Dictionary:
 			0: courte = true
 			1: ecart = 8.0
 			2: barre = 30.0
-			4: barre = 18.0
+			4: barre = 18.0 if C.dense() else 0.0
 			# Les noms les plus longs cèdent quelques points (points de suspension) plutôt que de retirer la barre.
-			5: nom = maxf(Kit.largeur("M. Exemple-Nom", 18) + 40.0, nom - (total - largeur))
+			5: if C.dense(): nom = maxf(Kit.largeur("M. Exemple-Nom", 18) + 40.0, nom - (total - largeur))
 	var libre := largeur - 8.0 - action
 	for cle: String in l: libre -= float(l[cle]) + ecart
 	if libre < 0.0: l.positions = maxf(titre_postes, float(l.positions) + libre)

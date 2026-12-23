@@ -90,7 +90,7 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 		# Jamais au-delà du bord du panneau qui le porte.
 		var gauche := control.position.x - (supplement if align == HORIZONTAL_ALIGNMENT_RIGHT else supplement / 2.0 if align == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
 		var porteur := parent as Control
-		if porteur != null and porteur.size.x > 0 and (gauche < 0.0 or gauche + control.size.x + supplement > porteur.size.x):
+		if porteur != null and porteur.clip_contents and porteur.size.x > 0 and (gauche < 0.0 or gauche + control.size.x + supplement > porteur.size.x):
 			control.tooltip_text = control.text
 			return control
 		control.size.x += supplement

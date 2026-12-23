@@ -25,7 +25,9 @@
 	],
 	"compo-consignes": [],
 	"compo-entrainement": [],
-	"compo-finisseurs": [],
+	"compo-finisseurs": [
+		"points de suspension | FinisseursLigne#_#/Label[1]"
+	],
 	"compo-phases": [],
 	"compo-vue-doublures": [
 		"sur un filet | TacticsCandidatesSeparateur/Label[1] | TacticsCandidatesSeparateur/Panel[0]"
@@ -127,10 +129,12 @@
 	"plus-carnet": [],
 	"plus-carrieres": [],
 	"plus-comparateur": [
-		"champ ou menu coupé | ComparateurJoueur#"
+		"champ ou menu coupé | ComparateurJoueur#",
+		"icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#"
 	],
 	"plus-comparateur-axe": [
-		"champ ou menu coupé | ComparateurJoueur#"
+		"champ ou menu coupé | ComparateurJoueur#",
+		"icône sur un texte | CarteJoueurInfo_world_champ_# | ComparateurMarque#"
 	],
 	"plus-compo-roles": [],
 	"plus-compo-rotation": [],
@@ -198,7 +202,9 @@
 	"preparation-entrainement": [],
 	"reception": [],
 	"recrutement-base": [],
-	"recrutement-base-filtres": [],
+	"recrutement-base-filtres": [
+		"sur un filet | BaseFiltrePoste_# | BaseListe/Panel[10]"
+	],
 	"recrutement-base-fins": [],
 	"recrutement-base-marcheclubs": [],
 	"recrutement-base-mission": [

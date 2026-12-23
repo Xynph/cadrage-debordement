@@ -1,0 +1,69 @@
+{
+	"calendrier-liste": {
+		"points de suspension | CompetitionTagName": 3
+	},
+	"calendrier-mois": {
+		"points de suspension | Pastille_match/Label[1]": 31
+	},
+	"club-history": {
+		"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank": 1
+	},
+	"compo-finisseurs": {
+		"points de suspension | FinisseursLigne#_#/Label[1]": 16,
+		"points de suspension | FinisseursTerrain#/Panel/Label[2]": 12
+	},
+	"fiche-club": {
+		"points de suspension | ClubSheetPalmaresDetail": 401,
+		"points de suspension | ClubSheetSeason/Panel/Label[3]": 6
+	},
+	"formation": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"formation-onglet-0": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"formation-onglet-1": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"formation-onglet-2": {
+		"points de suspension | AcademyPathwayPane/Panel/Label[3]": 38,
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"formation-onglet-3": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"formation-pros": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"formation-tous": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 2
+	},
+	"noms-longs-effectif-condition": {
+		"se touchent | Code | RosterEnVente": 5
+	},
+	"noms-longs-effectif-developpement": {
+		"se touchent | Code | RosterEnVente": 5
+	},
+	"noms-longs-effectif-ensemble": {
+		"se touchent | Code | RosterEnVente": 5
+	},
+	"plus-calendrier-legende": {
+		"points de suspension | CompetitionTagName": 3
+	},
+	"plus-comparateur": {
+		"champ ou menu coupé | ComparateurJoueur#": 136
+	},
+	"plus-comparateur-axe": {
+		"champ ou menu coupé | ComparateurJoueur#": 136
+	},
+	"recrutement-base-releve": {
+		"points de suspension | MarketObservationPastille/Label[1]": 38
+	},
+	"reglages": {
+		"champ ou menu coupé | PreferencesAutosave_mois": 2,
+		"champ ou menu coupé | PreferencesAutosave_semaine": 19
+	},
+	"selections-offers": {
+		"points de suspension | SelectionsListeLignes/PanelContainer/HBoxContainer/HBoxContainer/Label[0]": 9
+	}
+}
