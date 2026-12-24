@@ -201,6 +201,12 @@ func _fiche_apres_confirmation() -> void:
 		var scene: Variant = _app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 		for _lot in 40:
 			if scene is Dictionary: break
+			# Blessure ou saignement chez nous : le direct attend le choix du remplaçant ; on garde celui du staff.
+			var choix: Variant = _app._live().get("incidentChoix")
+			if choix is Dictionary:
+				var garde: Array = choix.get("options", []).filter(func(o: Dictionary) -> bool: return o.get("actuel", false))
+				if not garde.is_empty() and not await _commande("match_incident_choice", {"cle":choix.cle, "id":garde[0].id}): return
+				if not await _commande("pause", {"paused":false}): return
 			if not await _commande("tick", {"steps":120}): return
 			scene = _app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 		var phase_atteinte: bool = scene is Dictionary and scene.get("phase") == phase

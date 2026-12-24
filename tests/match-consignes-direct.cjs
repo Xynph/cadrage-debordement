@@ -32,6 +32,8 @@ const SUITE_DEFAUT = .4;
 const JOUER = `(pair,seed,cfg)=>{
   for(const id of pair)S.clubs[id]=JSON.parse(__clubs[id]);
   S.club=${USER};S.lineup=[...__base.lineup];S.reserves=[...__base.bench];S.tactic='equilibre';S.defence='equilibre';
+  // Consignes gardées d'une rencontre à l'autre (consignes-capitaine.cjs) : chaque essai repart sans celles du précédent.
+  if(S.consignesCapitaine)S.consignesCapitaine.clubs={};
   __setSeed(seed);
   const l=createRugbyMatch(pair,null,false,null);initPilotage(l);S.live=l;
   const releve=()=>{const u=l.userSide,o=1-u,s=l.stats[u];

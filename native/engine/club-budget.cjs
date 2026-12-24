@@ -1817,8 +1817,12 @@ function surcoutTitulaire(p,s){
  const r=typeof nativeAffairesReglages!=='undefined'?nativeAffairesReglages?.libre?.surcoutTitulaire:null;
  if(!r||globalThis.nativeAncienSurcoutTitulaire===true||!p?.id||typeof roleNote!=='function')return 1;
  const club=s?.clubs?.[s.club];
- if(!club?.players||(p.contractEnd!=null&&p.contractEnd!==s.season)||club.players.some(q=>q.id===p.id))return 1;
- const note=roleNote(p),rang=1+club.players.filter(q=>roleNote(q)>note).length;
+ if(!club?.players||(p.contractEnd!=null&&p.contractEnd!==s.season))return 1;
+ // Notre effectif lu une fois par passe de lecture : la liste « Entre clubs » pose la question pour des milliers de joueurs.
+ const lire=()=>({ids:new Set(club.players.map(q=>q.id)),notes:club.players.map(q=>roleNote(q))});
+ const {ids,notes}=s===S?recrueMemoValeur('surcout:effectif',lire):lire();
+ if(ids.has(p.id))return 1;
+ const note=roleNote(p),rang=1+notes.filter(n=>n>note).length;
  if(rang>r.rangPlus)return 1;
  return 1+r.debut+(r.plein-r.debut)*(r.rangPlus-rang)/Math.max(1,r.rangPlus-1);
 }
