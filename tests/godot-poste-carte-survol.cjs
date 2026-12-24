@@ -7,20 +7,12 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const {spawnSync} = require('node:child_process');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-etoiles-fiche-partout : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
-const {createBridge} = require('../native/engine/worker.cjs'), {settleClubMeetings} = require('./helpers/club-meetings.cjs');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-poste-carte-'));
 const sortie = process.env.CD_ETOILES_FICHE_CAPTURES || path.join(directory, 'captures');
 fs.mkdirSync(sortie, {recursive: true});
 {
   // Carrière Monde arrêtée la veille du match : dossier adverse (joueurs à surveiller) publié.
-  const dataDir = fs.mkdtempSync(path.join(directory, 'carriere-'));
-  const bridge = createBridge({dataDir, seed: 7, now: 1700000000000, dailyCalendar: true, mandatoryPress: true, internationalCareer: true});
-  let id = 0; const call = (command, payload = {}) => { const r = bridge.handle({id: ++id, command, payload}); assert.equal(r.ok, true, command + ' : ' + r.error); return r.model; };
-  let model = call('new_career', {mode: 'world-champ', club: 0});
-  for (let day = 0; day < 120; day++) { model = settleClubMeetings(model, call); if (model.meta.calendarCadence?.matchReady) break; model = call('advance_day', {fromDate: model.meta.calendarToday}); }
-  model = settleClubMeetings(model, call); model = call('auto_lineup'); if (!model.selection?.valid) call('promote_cover', {confirmed: true});
-  fs.writeFileSync(path.join(sortie, 'monde.json'), call('export').meta.exportText);
-  bridge.close?.(); fs.rmSync(dataDir, {recursive: true, force: true});
+  require('./helpers/carrieres-godot.cjs').copier('direct', 'monde.json', path.join(sortie, 'monde.json'));
 }
 const journal = path.join(sortie, 'journal.log'), erreurs = path.join(sortie, 'journal-erreurs.log');
 let echec = false;

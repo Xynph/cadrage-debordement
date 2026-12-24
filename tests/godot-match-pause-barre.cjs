@@ -7,19 +7,10 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const {spawnSync} = require('node:child_process');
 const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
 if (!godot || !fs.existsSync(godot)) { console.log('SKIP godot-match-pause-barre : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).'); process.exit(0); }
-const {ouvrir, creer, jusquAuMatch} = require('./helpers/carriere-monde.cjs');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-match-pause-barre-'));
 const dossier = process.env.CD_CAPTURES_PAUSE || path.join(directory, 'captures');
 fs.mkdirSync(dossier, {recursive: true});
-{
-  const jeu = ouvrir({seed: 7});
-  try {
-    let model = jusquAuMatch(jeu, creer(jeu, 0));
-    if (!model.selection.valid) model = jeu.call('auto_lineup');
-    if (!model.selection.valid) model = jeu.call('promote_cover', {confirmed: true});
-    fs.writeFileSync(path.join(directory, 'monde.json'), jeu.call('export').meta.exportText);
-  } finally { jeu.fermer?.(); }
-}
+require('./helpers/carrieres-godot.cjs').copier('direct-2026', 'monde.json', path.join(directory, 'monde.json'));
 // Horloge « Posée » (3 s par minute) : depuis #1906 le 2D ne retient plus de faits pour un temps fort qui ne vient pas, donc le match joue à la
 // vraie cadence de l'horloge ; en « Éclair » (0,25 s par minute) il finissait en ~20 s de jeu, avant la fin de cet essai sur un runner lent
 // (rendu logiciel), et chaque attente de « match en cours » courait jusqu'à son délai (1200 s au total).

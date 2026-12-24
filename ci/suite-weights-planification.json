@@ -1498,6 +1498,14 @@
       "mesurees": 447,
       "ecrites": 18,
       "gardees": 411
+    },
+    "preparations": {
+      "direct": 100,
+      "direct-2026": 100,
+      "jour-de-match": 140,
+      "deux-matchs": 200,
+      "feuille-a-22": 60,
+      "dossier-adverse": 85
     }
   },
   "releve": {

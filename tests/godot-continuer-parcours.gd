@@ -4,6 +4,8 @@ extends SceneTree
 ## l'arrivée varie (plusieurs écrans, jamais un écran inconnu de la table) ; un arrêt obligatoire n'est jamais détourné.
 ## CD_CONTINUER_CLUBS=<ids séparés par des virgules> : clubs parcourus l'un après l'autre dans le même processus (défaut 29,7,102,55,77,13,41,17 : les « graines » de la
 ## vérification) ; CD_CONTINUER_CLUB=<id> pour un seul club (la répartition d'ensemble n'est alors pas jugée).
+## CD_CONTINUER_ARRIVEES=<fichier> : écrit les arrivées ordinaires de ces clubs ; tests/godot-continuer.cjs partage les huit clubs entre
+## deux jeux simultanés et juge la répartition sur les huit réunis. CD_CONTINUER_BALAYAGE=0 : pas de balayage des écrans (fait par l'autre jeu).
 ## CD_CONTINUER_SEQUENCE=<fichier> : écrit la suite des arrivées (comparaison entre deux lancements : même sauvegarde, même suite).
 ## Accord de Léo via le directeur, 30/11/2026. Vitesse maximale : aucune attente en temps réel.
 const Flow = preload("helpers/contextual_flow.gd")
@@ -169,7 +171,7 @@ func run() -> void:
 	for ligne: Dictionary in Arrivee.DESTINATIONS: table.append(str(ligne.route))
 	var clubs := (OS.get_environment("CD_CONTINUER_CLUBS") if not OS.get_environment("CD_CONTINUER_CLUBS").is_empty() else OS.get_environment("CD_CONTINUER_CLUB") if not OS.get_environment("CD_CONTINUER_CLUB").is_empty() else "29,7,102,55,77,13,41,17").split(",")
 	var tous: Array = []
-	var premier := true
+	var premier := OS.get_environment("CD_CONTINUER_BALAYAGE") != "0"
 	for identifiant: String in clubs:
 		club = int(identifiant)
 		suite = []
@@ -202,6 +204,11 @@ func run() -> void:
 	var ailleurs := occasionnelles.filter(func(e: String): return e != "Réception")
 	var part_ailleurs := float(ailleurs.size()) / maxf(1.0, float(tous.size()))
 	print("CD_ARRIVEE_REPARTITION2 ", JSON.stringify({"reception_dans_occasionnelles": part_reception, "ailleurs_dans_tous": part_ailleurs}))
+	var arrivees := OS.get_environment("CD_CONTINUER_ARRIVEES")
+	if not arrivees.is_empty():
+		var releve := FileAccess.open(arrivees, FileAccess.WRITE)
+		check(releve != null, "Relevé des arrivées écrit")
+		if releve != null: releve.store_string(JSON.stringify(tous))
 	if clubs.size() >= 6:
 		check(part_bureau >= 0.4 and part_bureau <= 0.6, "Bureau : %.0f %% des %d arrivées ordinaires (entre 40 %% et 60 %%)" % [part_bureau * 100.0, tous.size()])
 		check(part_reception <= 0.45, "Réception : %.0f %% des %d arrivées occasionnelles (≤ 45 %%)" % [part_reception * 100.0, occasionnelles.size()])

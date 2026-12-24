@@ -8,23 +8,14 @@ process.env.CD_MATCH_3D = '1'; // Cette suite couvre aussi le match 3D, coupé d
 // décision du 16/11/2026), puis la causerie d'avant-match et la régie des temps forts.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
-const {createBridge}=require('../native/engine/worker.cjs'),{settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const godot=process.env.CD_GODOT_EXECUTABLE||process.env.CD_GODOT_EXE;
 if(!godot||!fs.existsSync(godot)){console.log('SKIP godot-match-temps-forts : SDK Godot absent (CD_GODOT_EXECUTABLE/CD_GODOT_EXE).');process.exit(0);}
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cd-match-temps-forts-'));
 // Carrière world-champ réelle arrêtée le jour de son premier match ; le moteur projette `direct.journee` dès `begin_match`.
 {
- const dataDir=fs.mkdtempSync(path.join(directory,'carriere-monde-'));
- const bridge=createBridge({dataDir,seed:7,now:1700000000000,dailyCalendar:true,mandatoryPress:true,internationalCareer:true});
- let id=0;const call=(command,payload={})=>{const r=bridge.handle({id:++id,command,payload});assert.equal(r.ok,true,command+' : '+r.error);return r.model;};
- let model=call('new_career',{mode:'world-champ',club:0});
- for(let day=0;day<150;day++){model=settleClubMeetings(model,call);if(model.meta.calendarCadence?.matchReady)break;model=call('advance_day',{fromDate:model.meta.calendarToday});}
- assert.equal(model.meta.calendarCadence?.matchReady,true,'jour du premier match atteint');
- model=settleClubMeetings(model,call);model=call('auto_lineup');if(!model.selection?.valid)call('promote_cover',{confirmed:true});
- const texte=call('export').meta.exportText;
+ const texte=require('./helpers/carrieres-godot.cjs').texte('direct');
  // live : modes de régie (actif, gestes, entracte…) ; causerie : parcours par défaut ; multiplex : journée en direct.
  for(const nom of ['live.json','causerie.json','multiplex.json'])fs.writeFileSync(path.join(directory,nom),texte);
- bridge.close?.();fs.rmSync(dataDir,{recursive:true,force:true});
 }
 function run(mode,dossier=mode){
  const data=path.join(directory,dossier,'PrototypeGodot');

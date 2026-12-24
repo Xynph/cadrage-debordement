@@ -9,20 +9,13 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { test } = require('node:test');
-const M = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE;
 const racine = path.resolve(__dirname, '..');
 
 test('Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-banc-'));
   try {
-    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
-    try {
-      let m = M.jusquAuMatch(jeu, M.creer(jeu, 102));
-      if (!m.selection.valid) m = jeu.call('auto_lineup');
-      if (!m.selection.valid) m = jeu.call('promote_cover', { confirmed: true });
-      jeu.call('save');
-    } finally { jeu.fermer(); }
+    require('./helpers/carrieres-godot.cjs').copier('jour-de-match', 'profil', profil);
     const sortie = process.env.CD_BANC_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-banc-captures-'));
     fs.mkdirSync(sortie, { recursive: true });
     const graphique = process.env.CD_BANC_GRAPHICS === '1';

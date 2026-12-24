@@ -7,21 +7,14 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { test } = require('node:test');
-const M = require('./helpers/carriere-monde.cjs');
 const godot = process.env.CD_GODOT_EXECUTABLE;
 const racine = path.resolve(__dirname, '..');
 
 test('Météo et vent : avant-match, bandeau du direct, mi-temps', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-meteo-'));
   try {
-    const jeu = M.ouvrir({ dataDir: profil, mandatoryPress: false });
-    try {
-      // Deux matchs joués d'abord : forme, forces en présence et joueurs à surveiller ont de vraies statistiques.
-      let m = M.jusquAuMatch(jeu, M.jouer(jeu, M.creer(jeu, 102), 2));
-      if (!m.selection.valid) m = jeu.call('auto_lineup');
-      if (!m.selection.valid) m = jeu.call('promote_cover', { confirmed: true });
-      jeu.call('save');
-    } finally { jeu.fermer(); }
+    // Deux matchs joués d'abord : forme, forces en présence et joueurs à surveiller ont de vraies statistiques.
+    require('./helpers/carrieres-godot.cjs').copier('deux-matchs', 'profil', profil);
     const sortie = process.env.CD_METEO_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-meteo-captures-'));
     fs.mkdirSync(sortie, { recursive: true });
     const graphique = process.env.CD_METEO_GRAPHICS === '1';
