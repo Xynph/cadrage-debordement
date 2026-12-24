@@ -546,7 +546,9 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
 	# Colonne des noms : 330 au moins, élargie au besoin (470 au plus) pour que le nom le plus long tienne en entier à la
 	# police plancher. La piste des dates prend le reste.
-	var marge_nom := C.px(16) + C.px(14) + C.px(18)  # icône, marges du bouton et jeu
+	# Place prise par l'icône, l'écart et les marges du bouton : ces dernières ne rétrécissent pas avec l'écran.
+	var boite := app.get_theme_stylebox("normal", "Button")
+	var marge_nom := maxi(C.px(48), C.px(16) + app.get_theme_constant("h_separation", "Button") + ceili(boite.get_margin(SIDE_LEFT) + boite.get_margin(SIDE_RIGHT)) + 2)
 	var gauche := C.px(330)
 	for b: Dictionary in bandes:
 		gauche = maxi(gauche, ceili(C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, C.plancher).x) + marge_nom)
