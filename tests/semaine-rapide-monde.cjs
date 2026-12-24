@@ -1,6 +1,6 @@
 'use strict';
 // Semaine plus rapide (24/12/2026) : ce qui a été accéléré garde exactement le même résultat.
-//  - Contrôle de la carrière (dist/saves.js, world-career.cjs, staff-career.cjs, career-variation.cjs) : chaque état abîmé
+//  - Contrôle de la carrière (dist/saves.js, world-career.cjs) : chaque état abîmé
 //    ci-dessous est refusé avec le même message qu'avant, puis la carrière remise en état passe de nouveau.
 //  - Liste « Entre clubs » (interclub-market.cjs) : la mémoire d'une passe de lecture (recrueMemoValeur) ne change aucune ligne.
 // Mode Monde uniquement.

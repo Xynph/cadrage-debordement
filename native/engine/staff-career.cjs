@@ -120,24 +120,6 @@ function factory(){
   const profile=completion.uniqueProfile(id,settings,used),generation={policy:completion.POLICY,sourceId:null,...settings,nameSalt:profile.nameSalt};
   return person(s,{id,name:profile.name,role:profile.role,roleLabel:profile.roleLabel,sourceKind:'generated',appearanceBankVersion:2,age:profile.age,level:profile.level,generation});
  }
- // Équipes initiales complétées pour la validation (lecture seule) : même résultat que initialTeams tant que ses entrées sont
- // les mêmes (édition, clubs : identifiant, niveau, pays ; origines de complétion ; source initiale, le même tableau figé),
- // ce que la clé ci-dessous décrit en entier ; recalculées dès qu'une entrée change.
- // Profil d'un membre fictif : fonction pure de son identifiant et de ses réglages (g.base, function, country, nameSalt, nation),
- // déjà vérifiés au moment de l'appel ; mémorisé pour la validation (lecture seule).
- const profilsMemo=new Map();
- function profilValidation(id,g){
-  const cle=id+'|'+g.base+'|'+g.function+'|'+g.country+'|'+g.nameSalt+'|'+(g.nation??'');
-  let profil=profilsMemo.get(cle);
-  if(profil===undefined){profil=completion.profile(id,g);if(profilsMemo.size>=8000)profilsMemo.clear();profilsMemo.set(cle,profil);}
-  return profil;
- }
- let equipesMemo=null;
- function initialTeamsValidation(s,source){
-  const key=JSON.stringify([s.commonDatabase?.id||null,s.staffCareer?.completionOrigins??null,s.clubs.map(c=>[c.id,c.base,c.country])]);
-  if(equipesMemo&&equipesMemo.source===source&&equipesMemo.key===key)return equipesMemo.value;
-  const value=initialTeams(s,source);equipesMemo={source,key,value};return value;
- }
  function initialTeams(s,source=sourceTeams(s)){
   const members=new Map(source.map(c=>[c.id,c.members]));
   const clubs=s.clubs.map(c=>{const origin=s.staffCareer?.completionOrigins?.find(o=>o.clubId===c.id)||source.find(t=>t.id===c.id)?.completion||c;return {id:c.id,base:origin.base??65,country:origin.country||'FR'};});
@@ -268,7 +250,7 @@ function factory(){
    check(Array.isArray(st.completionOrigins)&&st.completionOrigins.length===s.clubs.length&&new Set(st.completionOrigins.map(o=>o.clubId)).size===s.clubs.length,'origines de complétion invalides');
    for(const o of st.completionOrigins){const src=originalSource.find(c=>c.id===o.clubId)?.completion;check(shape(o,['clubId','base','country'])&&int(o.clubId,0,s.clubs.length-1)&&int(o.base,0,100)&&typeof o.country==='string'&&/^[A-Z]{2}$/.test(o.country)&&(!src||src.policy===completion.POLICY&&o.base===src.base&&o.country===src.country),'origine initiale de club incohérente');}
   }
-  const source=completed(s)?initialTeamsValidation(s,originalSource):originalSource,references=new Map(source.flatMap(c=>c.members.map(p=>[p.id,p])));
+  const source=completed(s)?initialTeams(s,originalSource):originalSource,references=new Map(source.flatMap(c=>c.members.map(p=>[p.id,p])));
   const referenceRoleCounts=new Map(source.map(c=>{const counts=Object.fromEntries(ROLES.map(r=>[r,0]));for(const p of c.members)if(p.historical!==true&&p.sourceKind!=='generated')counts[canonical(p.role)]++;return[c.id,counts];}));
   const ids=new Set(),players=new Set(),activePlayerIds=new Set([...s.clubs.flatMap(c=>c.players||[]),...(s.market||[]),...(s.economy?.freeAgents||[]),...(s.development?.academy||[]),...(s.aiRoster?.academies||[]).flatMap(a=>a.players||[])].map(p=>p.id));
   for(const p of people(st)){
@@ -288,7 +270,7 @@ function factory(){
    }
    else if(p.sourceKind==='generated'&&p.generation!==undefined){
     const g=p.generation;check(completed(s)&&shape(g,['policy','sourceId','base','function','country','nameSalt',...(g?.nation===undefined?[]:['nation'])])&&(g.nation===undefined||nomsParNation(s)&&typeof g.nation==='string'&&/^[A-Z]{3}$/.test(g.nation))&&g.policy===completion.POLICY&&(g.sourceId===null||identity(g.sourceId))&&int(g.base,0,100)&&Object.hasOwn(completion.FUNCTIONS,g.function)&&typeof g.country==='string'&&/^[A-Z]{2}$/.test(g.country)&&int(g.nameSalt,0,9999),'origine du profil fictif invalide');
-    const profile=profilValidation(g.sourceId||p.id,g),src=g.sourceId?references.get(g.sourceId):null;
+    const profile=completion.profile(g.sourceId||p.id,g),src=g.sourceId?references.get(g.sourceId):null;
     check(p.sourceStaffId===null&&p.sourcePlayerId===null&&p.ageBasis==='estimated'&&p.conversion===null&&p.appearanceBankVersion===2&&p.appearanceId===(g.sourceId||p.id)&&p.name===profile.name&&p.role===profile.role&&p.roleLabel===profile.roleLabel&&int(p.level,profile.level,85)&&p.ageAtEntry===profile.age,'profil ou visage fictif incohérent');
     if(g.sourceId)check(src?.sourceKind==='generated'&&src.identityStatus==='fictional'&&src.id===g.sourceId&&p.id==='staff-career:generated:'+g.sourceId&&p.entrySeason===st.activatedSeason&&JSON.stringify({...src.completion,nameSalt:g.nameSalt})===JSON.stringify({policy:g.policy,base:g.base,function:g.function,country:g.country,nameSalt:g.nameSalt}),'complément initial incohérent');
     else{const match=/^staff-career:generated:(\d+):(\d+)$/.exec(p.id);check(match&&+match[1]===p.entrySeason&&int(+match[2],1,st.serial),'identifiant fictif incohérent');}

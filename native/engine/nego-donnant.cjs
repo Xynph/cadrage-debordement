@@ -45,12 +45,14 @@ function factory() {
  const fail = m => { throw Error(m); };
  // Même empreinte que la boucle sur les points de code (String itérée, codePointAt), sans l'itérateur : appelée des milliers de fois par projection.
  function hache(t){const s=String(t);let h=0x811c9dc5;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){c=(c-0xD800)*0x400+d-0xDC00+0x10000;i++;}}h^=c;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
- // Empreintes d'un joueur (« sujet + g », g = graine, joueur, nature) : constantes de la carrière, gardées par joueur (liste « Entre clubs »).
- const empreintes = new Map();
+ // Empreintes d'un joueur (« sujet + g », g = graine, joueur, nature) : constantes de la carrière, gardées par joueur (liste « Entre clubs »)
+ // sous forme de petits entiers : reste modulo 300, le seul usage étant « % 3 » et « % 100 ».
+ const TIRAGES = ['role:', 'saisons:', 'salaire:', 'prime:', 'clause?', 'clause:', 'logement:', 'primeMatch:', 'primeSelection:', 'hausse:', 'descente?', 'descente:'], RANG = new Map(TIRAGES.map((x, i) => [x, i])), empreintes = new Map();
  function hacheDe(sujet, g) {
   let e = empreintes.get(g);
-  if (!e) { if (empreintes.size >= 16000) empreintes.clear(); empreintes.set(g, e = Object.create(null)); }
-  return e[sujet] ??= hache(sujet + g);
+  if (!e) { if (empreintes.size >= 8000) empreintes.clear(); empreintes.set(g, e = TIRAGES.map(() => -1)); }
+  const i = RANG.get(sujet);
+  return e[i] >= 0 ? e[i] : e[i] = hache(sujet + g) % 300;
  }
  const graine = s => Number.isInteger(s?.careerVariation?.seed) ? s.careerVariation.seed : 0;
  const c100 = x => Math.ceil(x / 100) * 100, f100 = x => Math.floor(x / 100) * 100, arr = (x, p) => Math.round(x / p) * p;

@@ -60,7 +60,7 @@ function factory(){
  function tirageJour(id,s,quoi,n){
   const jour=graine(s)+':'+s.season+':'+semaine(s)+':agent:'+quoi+':';
   const m=tiragesDuJour(jour,quoi);
-  let h=m.get(id);if(h===undefined){if(m.size>=16000)m.clear();m.set(id,h=hache(jour+id));}
+  let h=m.get(id);if(h===undefined){if(m.size>=8000)m.clear();m.set(id,h=hache(jour+id));}
   return h%(2*n+1)-n;
  }
  function tiragesDuJour(jour,quoi){let e=tirages[quoi];if(!e||e.jour!==jour)tirages[quoi]=e={jour,ids:new Map()};return e.ids;}
