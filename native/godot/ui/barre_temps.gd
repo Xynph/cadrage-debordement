@@ -181,13 +181,13 @@ static func prochain(model: Dictionary, aujourd_hui: String = "") -> Dictionary:
 ## Nom de l'adversaire qui tient dans `largeur` (unités de référence) : complet, sinon sans ses derniers mots
 ## (« Meadowbridge »), sinon le sigle, sinon rien (le délai seul) ; jamais coupé au milieu d'un mot.
 ## Marge de 4 unités : l'arrondi du rendu à 1280×720 rognait la première lettre.
-static func nom_qui_tient(nom: String, sigle: String, taille: float, largeur: float, outils: Variant) -> String:
+static func nom_qui_tient(nom: String, sigle: String, taille: float, largeur: float, outils: Variant, police: Font = C.BODY) -> String:
 	var mots := nom.split(" ", false)
 	var essais: Array[String] = []
 	for n in range(mots.size(), 0, -1): essais.append(" ".join(mots.slice(0, n)))
 	essais.append(sigle)
 	for essai in essais:
-		if not essai.is_empty() and outils._rw(C.BODY, essai + " · ", taille) <= largeur - 4.0: return essai
+		if not essai.is_empty() and outils._rw(police, essai + " · ", taille) <= largeur - 4.0: return essai
 	return ""
 
 ## Heure à montrer au repos : celle du moteur ; un match du club joué ce jour-là laisse l'horloge à l'heure d'avant-match,
@@ -286,12 +286,18 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 	var delai_max := "Aujourd'hui 21:05"
 	var ligne_2 := 0.0
 	var taille_2 := 14.0
+	var bande := maxf(hauteur, hauteur_barre)
+	# Barre trop basse pour deux lignes pleines (1280×720 : 32 px pour 33, 1366×768) : la 2e ligne passe en Barlow Condensed,
+	# comme la date et les touches de la barre. Plus étroite, elle garde le nom de l'adversaire sans mordre vers la recherche.
+	var serre: bool = not suite.is_empty() and (police_jour.get_height(outils._fpx(19)) + C.BODY.get_height(outils._fpx(taille_2))) / C.density > bande - 4.0
+	var police_2: Font = C.DISPLAY if serre else C.BODY
+	var debord := 0.0 if serre else DEBORD_NOM
 	if not suite.is_empty():
-		ligne_2 = outils._rw(C.BODY, nom + " · ", taille_2) + maxf(outils._rw(C.BODY, delai_max, taille_2), outils._rw(C.BODY, str(suite.delai), taille_2))
+		ligne_2 = outils._rw(police_2, nom + " · ", taille_2) + maxf(outils._rw(police_2, delai_max, taille_2), outils._rw(police_2, str(suite.delai), taille_2))
 		# Nom long : la ligne se resserre jusqu'au plancher de 12 px réels.
 		while taille_2 > 1.0 and outils._fpx(taille_2) > outils._coque_floor and ligne_2 > 300.0:
 			taille_2 -= 1.0
-			ligne_2 = outils._rw(C.BODY, nom + " · ", taille_2) + outils._rw(C.BODY, delai_max, taille_2)
+			ligne_2 = outils._rw(police_2, nom + " · ", taille_2) + outils._rw(police_2, delai_max, taille_2)
 	# La zone prend la ligne « adversaire · délai » entière (plafond 300) ; la barre réserve cette largeur avant la recherche.
 	# Nom trop long malgré tout : raccourci par mots puis sigle (nom_qui_tient).
 	var texte := maxf(largeur_jour, minf(ligne_2, 300.0))
@@ -301,27 +307,33 @@ static func construire(calendrier: Button, app: Control, hauteur: float, outils:
 	# Deux lignes à la hauteur réelle de leurs polices (plancher 12 px compris), centrées ensemble dans la barre :
 	# en 1280×720 la 2e ligne, plus haute que sa demi-barre, sortait par le bas.
 	var h1: float = police_jour.get_height(outils._fpx(19)) / C.density
-	var h2: float = C.BODY.get_height(outils._fpx(taille_2)) / C.density if not suite.is_empty() else 0.0
-	# Centrage sur toute la barre (`hauteur_barre`, le bouton calendrier y est centré et plus bas qu'elle). Barre trop basse
-	# pour les deux boîtes (1280×720 : 31 px pour 33) : elles se chevauchent dans leurs marges internes (sous les capitales
-	# du jour, au-dessus des minuscules de la 2e ligne), 2 unités de marge en haut et en bas.
-	var bande := maxf(hauteur, hauteur_barre)
-	var recouvrement := maxf(0.0, h1 + h2 - (bande - 4.0))
-	var y1 := (bande - h1 - h2 + recouvrement) / 2.0 - (bande - hauteur) / 2.0
-	var y2 := y1 + h1 - recouvrement
+	var h2: float = police_2.get_height(outils._fpx(taille_2)) / C.density if not suite.is_empty() else 0.0
+	# Centrage sur toute la barre (`hauteur_barre`, le bouton calendrier y est centré et plus bas qu'elle).
+	var y1 := (hauteur - h1 - h2) / 2.0
+	var y2 := y1 + h1
+	if serre:
+		# Barre basse : ce sont les lettres qui sont centrées, pas leurs boîtes (vides au-dessus des capitales) ; 3 px entre
+		# les deux lignes, la moitié des jambages (« j », « g ») comptée en bas. Capitale de Barlow Condensed : 0,7 du corps.
+		var cap_1: float = outils._fpx(19) * .7
+		var cap_2: float = outils._fpx(taille_2) * .7
+		var haut := (bande * C.density - cap_1 - 3.0 - cap_2 - police_2.get_descent(outils._fpx(taille_2)) / 2.0) / 2.0
+		var decalage := (bande - hauteur) / 2.0
+		y1 = roundf(haut + cap_1 - police_jour.get_ascent(outils._fpx(19))) / C.density - decalage
+		y2 = roundf(haut + cap_1 + 3.0 + cap_2 - police_2.get_ascent(outils._fpx(taille_2))) / C.density - decalage
 	var l1: Label = outils._label(calendrier, Rect2(0, y1, texte, h1), jour, 19, C.IVORY, police_jour, HORIZONTAL_ALIGNMENT_RIGHT)
 	l1.name = "BarreJour"
 	if not suite.is_empty():
-		var delai: Label = outils._label(calendrier, Rect2(texte - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0, y2, outils._rw(C.BODY, str(suite.delai), taille_2) + 4.0, h2), str(suite.delai), taille_2, Charte.CREME, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
+		var large_delai: float = outils._rw(police_2, str(suite.delai), taille_2)
+		var delai: Label = outils._label(calendrier, Rect2(texte - large_delai - (4.0 if serre else 2.0), y2, large_delai + 4.0, h2), str(suite.delai), taille_2, Charte.CREME, police_2, HORIZONTAL_ALIGNMENT_RIGHT)
 		delai.name = "BarreDelai"
-		# Le nom peut mordre de DEBORD_NOM sur la gauche de la date (marge avant la recherche, même en 1280×720).
-		var place_nom := maxf(0.0, texte + DEBORD_NOM - outils._rw(C.BODY, str(suite.delai), taille_2) - 2.0)
-		var court := nom_qui_tient(nom, str(suite.get("sigle", "")), taille_2, place_nom, outils)
-		var adversaire: Label = outils._label(calendrier, Rect2(-DEBORD_NOM, y2, 1.0, h2), court + " · " if not court.is_empty() else "", taille_2, C.MUTED, C.BODY, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Le nom peut mordre de DEBORD_NOM sur la gauche de la date (marge avant la recherche), jamais dans une barre basse.
+		var place_nom := maxf(0.0, texte + debord - large_delai - (4.0 if serre else 2.0))
+		var court := nom_qui_tient(nom, str(suite.get("sigle", "")), taille_2, place_nom, outils, police_2)
+		var adversaire: Label = outils._label(calendrier, Rect2(-debord, y2, 1.0, h2), court + " · " if not court.is_empty() else "", taille_2, C.MUTED, police_2, HORIZONTAL_ALIGNMENT_RIGHT)
 		adversaire.name = "BarreProchain"
 		# Coupure avant placement : sinon la taille minimale du texte entier l'emporte et le nom passe sous le délai.
 		adversaire.clip_text = true
-		D.place(adversaire, Rect2(-DEBORD_NOM, y2, place_nom, h2))
+		D.place(adversaire, Rect2(-debord, y2, place_nom, h2))
 	var pastille := Panel.new()
 	pastille.name = "BarreHeurePastille"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
