@@ -1,5 +1,5 @@
 extends SceneTree
-## « Un mot = un chiffre », la fin (profil préparé par tests/godot-mots-finances.cjs, vrai moteur).
+## « Un mot = un chiffre », la fin (profil préparé par scripts/captures-mots-finances.cjs, vrai moteur).
 ## Sur Finances, Recrutement, Contrats, Négociation (nouvelle et ancienne fenêtre) et salle du conseil, à 1920×1080 et
 ## 1280×720 : le plafond salarial est toujours celui de la saison, « Marge » ne désigne que la marge courante ou la marge
 ## salariale, chaque prime dit laquelle, la trésorerie après prime porte son propre mot, Alloué − Engagé = Restant.
@@ -241,7 +241,7 @@ func executer() -> void:
 	root.add_child(app)
 	await attendre_moteur()
 	app.timer.stop()
-	await preload("helpers/contextual_flow.gd").settle_club_meetings(app, self, verifier)
+	await preload("../tests/helpers/contextual_flow.gd").settle_club_meetings(app, self, verifier)
 	var saison: Dictionary = app.model.clubLife.jauges.seasons[0]
 	plafond = float(saison.cap)
 	masse = float(saison.wageBill)

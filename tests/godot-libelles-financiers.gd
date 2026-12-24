@@ -21,7 +21,8 @@ const PAIE := ["salaires_joueurs", "cotisations", "masse_totale"]
 const PAIE_ATTENDUE := {"bureau": ["salaires_joueurs"], "club-overview": ["masse_totale"], "club-direction": ["masse_totale"],
 	"finances-summary": ["salaires_joueurs", "cotisations", "masse_totale"], "finances-budget": ["salaires_joueurs"], "conseil": ["masse_totale"]}
 ## Libellés nus interdits comme intitulé de grandeur sur les écrans audités (ils désignaient deux chiffres).
-const INTERDITS := ["caisse", "salaires", "salaires et cotisations", "transferts restants", "salaires · semaine", "revenus / sem.", "coûts / sem."]
+const INTERDITS := ["caisse", "salaires", "salaires et cotisations", "transferts restants", "salaires · semaine", "revenus / sem.", "coûts / sem.",
+	"prime signature", "cette prime", "prime classement", "prime d’acquisition", "budget alloué", "trésorerie du club", "prix", "masse salariale"]
 ## Flux hebdomadaires montrés deux fois à dessein dans la Synthèse (échéances de la semaine, puis répartition) : même grandeur.
 const MAX_PAR_ECRAN := {"masse_totale": 2, "recettes": 2, "charges": 2}
 var app: Control
@@ -97,6 +98,48 @@ func ecran(nom: String, ouvrir: Callable) -> void:
 		check(n <= int(MAX_PAR_ECRAN.get(id, 1)), "%s : le libellé « %s » (%s) n'apparaît qu'une fois (%d)" % [nom, LF.libelle(id), id, n])
 	for interdit: String in INTERDITS:
 		check(not formes.has(LF.forme(interdit)), "%s : libellé ambigu « %s » absent" % [nom, interdit])
+
+	mots(nom, textes)
+
+## « Un mot = un chiffre », la fin (24/12/2026) : une marge dit laquelle, le plafond salarial est toujours celui de la saison.
+func mots(nom: String, textes: Array) -> void:
+	for t: String in textes:
+		var f := LF.forme(t)
+		check(not f.begins_with("marge") or f.begins_with("marge courante") or f.begins_with("marge salariale"), "%s : « %s » dit quelle marge" % [nom, t])
+		check(not (t.to_lower().contains("plafond") and t.contains("/sem.")), "%s : « %s » : jamais de plafond par semaine" % [nom, t])
+
+## Plafond de la ligue attendu à l'écran, calculé sans le glossaire (« 10,7 M€ ») ; vide sans règle de plafond.
+func plafond_attendu() -> String:
+	var saison: Dictionary = app.model.clubLife.jauges.seasons[0]
+	return ("%.1f M€" % (float(saison.cap) / 1000000.0)).replace(".", ",") if saison.get("cap") != null else ""
+
+func textes_sous(noeud: Node) -> Array:
+	return textes_places(noeud).map(func(t: Array) -> String: return str(t[2])) if noeud != null else []
+
+func dit(lieu: String, noeud: Node, voulu: String) -> void:
+	var lus := textes_sous(noeud)
+	check(lus.any(func(t: String) -> bool: return t.to_lower().contains(voulu.to_lower())), "%s (%s) : « %s » dans %s" % [lieu, SalaryDisplay.period, voulu, " · ".join(PackedStringArray(lus))])
+
+## Recrutement après un achat et une vente : Alloué − Engagé = Restant (l'engagé déduit les ventes, comme la Synthèse).
+func engage_net() -> void:
+	var budget: Variant = app.model.finance.get("transferBudget")
+	check(budget is Dictionary and bool(budget.get("actif", false)), "Recrutement : budget de transferts actif")
+	if not budget is Dictionary: return
+	var garde: Dictionary = budget.duplicate()
+	budget.merge({"depense": 120000, "reconstitue": 40000, "disponible": int(budget.enveloppe) + int(budget.report) + int(budget.rallonge) - 80000}, true)
+	await ouvrir_route("Recrutement").call()
+	await settle()
+	app.management_ui.market.immersive_tab = 0
+	app._render(false)
+	await settle()
+	var lus: Array = []
+	for id: String in ["RecruitmentBudgetAllocated", "RecruitmentBudgetSpent", "RecruitmentTransferBudget"]:
+		var valeurs := textes_sous(app.find_child(id, true, false)).filter(func(t: String) -> bool: return not montant(t).is_empty())
+		check(not valeurs.is_empty(), "Recrutement : montant de %s" % id)
+		if not valeurs.is_empty(): lus.append(float(montant(valeurs[0])[0]))
+	check(lus.size() == 3 and lus[1] == 80000.0 and lus[0] - lus[1] == lus[2], "Recrutement : Alloué − Engagé = Restant (%s)" % str(lus))
+	app.model.finance.transferBudget = garde
+	app.management_ui.erase("market")
 
 ## Montant lu dans un texte (« −310 000 € », « 221 k€ », « 1,25 M€ ») : [euros, demi-pas d'arrondi de l'affichage], [] sinon.
 func montant(texte: String) -> Array:
@@ -289,6 +332,7 @@ func contrats_et_offre(club: String) -> void:
 				if app.find_child("Transfert_contrat_masse_montant", true, false) != null: break
 			lire_total(club + " › Offre", app.find_child("Transfert_contrat_masse_montant", true, false), joueurs)
 			titre_lu(club + " › Offre", app.find_child("Transfert_contrat_masse", true, false), "salaires_joueurs")
+			if not plafond_attendu().is_empty(): dit(club + " › Offre", app.find_child("Transfert_contrat_masse", true, false), "Marge salariale ")
 			for t: Array in textes_places(app.body): check(not str(t[2]).to_lower().begins_with("masse salariale"), "%s › Offre : ancien titre absent (« %s »)" % [club, str(t[2])])
 		var fond := Control.new()
 		root.add_child(fond)
@@ -307,6 +351,9 @@ func contrats_et_offre(club: String) -> void:
 				var apres := joueurs + float(SalaryDisplay.input_weekly(champ)) - float(sortant.get("salary", 0))
 				lire_total(club + " › Prolongation", fenetre.find_child("NegoMasseApres", true, false), apres)
 				titre_lu(club + " › Prolongation", fenetre.find_child("NegoMasse", true, false), "salaires_apres")
+				dit(club + " › Prolongation", fenetre.find_child("NegoTransferts", true, false), "Trésorerie après prime")
+				if not plafond_attendu().is_empty(): dit(club + " › Prolongation", fenetre.find_child("NegoMasse", true, false), "plafond " + plafond_attendu())
+				mots(club + " › Prolongation", textes_sous(fenetre))
 			app._clear_dialogs()
 			await settle()
 	# 1280 × 720, montants à l'an : la rangée des tuiles de l'Effectif reste entière dans l'écran, à 12 px au moins.
@@ -472,6 +519,7 @@ func run() -> void:
 	paie_modele(str(app.model.get("club", {}).get("name", "club 1")))
 	await periodes(str(app.model.get("club", {}).get("name", "club 1")))
 	await contrats_et_offre(str(app.model.get("club", {}).get("name", "club 1")))
+	await engage_net()
 	await salle_du_conseil()
 	# Autres clubs : la paie sur le Bureau, le Club, les Finances et la salle du conseil.
 	for rang in range(1, int(OS.get_environment("CD_LIBELLES_CARRIERES"))):

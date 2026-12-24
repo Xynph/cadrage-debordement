@@ -272,7 +272,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut mots-finances; then
     mkdir -p "$cap/mots-finances"
     phase "captures mots des finances (Finances, Recrutement, Négociation, conseil ; 1920, 1280)" captures-mots-finances.log \
-      env CD_MOTS_GRAPHICS=1 CD_MOTS_OUTPUT="$cap/mots-finances" node --test tests/godot-mots-finances.cjs
+      env CD_MOTS_GRAPHICS=1 CD_MOTS_OUTPUT="$cap/mots-finances" node --test scripts/captures-mots-finances.cjs
   fi
   if veut audio; then
     mkdir -p "$cap/audio"
