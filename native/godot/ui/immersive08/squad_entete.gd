@@ -108,7 +108,9 @@ func _tuiles(joueurs: Array, saison: int) -> void:
 		var couleurs := [Color("3fcf7e"), Color("ff5d57"), Color("ecca35"), Color("4da3ff")]
 		for i in definitions.size():
 			var d: Dictionary = definitions[i]
-			if d.id == "Indisponibles": d.suf = " · ".join(detail)
+			# Petite fenêtre : ces deux tuiles gardent le chiffre seul, la rangée des onglets passe à leur gauche.
+			if d.id == "Indisponibles": d.suf = " · ".join(detail) if not etroit else ""
+			if d.id == "Contrats" and etroit: d.suf = ""
 			if d.id == "Niveau": d.suf = tendance
 			d.couleur = couleurs[i]
 			var bas := _largeur(str(d.val), float(d.get("taille", 48)), false, 800) + (12.0 + _largeur(str(d.suf), 18) if not str(d.suf).is_empty() else 0.0)
@@ -177,7 +179,7 @@ func _onglets() -> void:
 	var y_liens := 120.0 if planif else Y_ONGLETS
 	for i in VUES.size():
 		# Planificateur en petite fenêtre : la rangée partage sa ligne avec les tuiles, ses onglets se resserrent.
-		var largeur := _largeur(VUES[i], 19) + (28.0 if planif and _etroit() else 44.0)
+		var largeur := _largeur(VUES[i], 19) + (20.0 if planif and _etroit() else 44.0)
 		var onglet := _lien(self, Rect2(x, y, largeur, 44), VUES[i], func():
 			state.immersive_tab = i
 			state.erase("plan_fenetre")
@@ -197,7 +199,7 @@ func _onglets() -> void:
 		var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
 		focus_onglet.set_expand_margin_all(2)
 		onglet.add_theme_stylebox_override("focus", focus_onglet)
-		x += largeur + 8.0
+		x += largeur + (6.0 if planif and _etroit() else 8.0)
 	if preload("res://ui/immersive08/prets_page.gd").ouverts(app):
 		_onglet_prets(x, y, courant)
 		x += _largeur("Prêts", 19) + 44.0 + (36.0 if preload("res://ui/immersive08/prets_page.gd").en_cours(app.model) > 0 else 0.0) + 8.0
@@ -250,7 +252,8 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 ## Onglet « Capitaines » (carrières qui ont le brassard).
 func _onglet_capitaines(x: float, y: float, courant: int) -> void:
 	var actif := courant == ONGLET_CAPITAINES
-	var largeur := _largeur("Capitaines", 19) + 44.0
+	var serre := _planificateur() and _etroit()
+	var largeur := _largeur("Capitaines", 19) + (20.0 if serre else 44.0)
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Capitaines", func():
 		state.immersive_tab = ONGLET_CAPITAINES
 		state.erase("plan_fenetre")
@@ -258,6 +261,11 @@ func _onglet_capitaines(x: float, y: float, courant: int) -> void:
 	onglet.accessibility_name = "Onglet Capitaines" + (" · actif" if actif else "")
 	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
 	onglet.icon = null
+	if serre:
+		for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			var boite := onglet.get_theme_stylebox(etat) as StyleBoxFlat
+			boite.content_margin_left = C.px(8)
+			boite.content_margin_right = C.px(8)
 	var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
 	focus_onglet.set_expand_margin_all(2)
 	onglet.add_theme_stylebox_override("focus", focus_onglet)

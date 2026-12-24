@@ -67,7 +67,7 @@ func _construire(model: Dictionary, next: Dictionary, play: Button, etat: Dictio
 func _qui_mene(next: Dictionary, play: Button) -> Control:
 	delegate = _bouton_lien("Détail →", func(): ouvrir_page("delegation"), "MatchOpenDelegation", 15)
 	# Même raison que le coup d’envoi, écrite sur le grand bouton : le lien reste seulement grisé.
-	Ferme.si(delegate, play.disabled, str(play.get_meta("ferme_cle", "ferme")), "", Ferme.ECRAN)
+	Ferme.si(delegate, play.disabled, str(play.get_meta("ferme_cle", "ferme")), play.accessibility_description.trim_prefix("Fermé : "), Ferme.ECRAN)
 	var marge := MarginContainer.new()
 	marge.name = "MatchQuiMene"
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE

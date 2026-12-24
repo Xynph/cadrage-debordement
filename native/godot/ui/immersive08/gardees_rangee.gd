@@ -51,6 +51,7 @@ static func poser(parent: Control, famille: String, nom: String, x: float, x_fin
 static func _remplir(rangee: Control, famille: String, recherches: Array, debut: float, y: float, maximum: float, active: int, rappeler: Callable, retirer: Callable, compact: bool, par: int) -> float:
 	var x := debut
 	var fin := debut
+	var mesure: Callable = Pastille.largeur_compacte if compact else Pastille.largeur
 	for i in recherches.size():
 		if i > 0 and i % par == 0:
 			x = debut
@@ -59,12 +60,12 @@ static func _remplir(rangee: Control, famille: String, recherches: Array, debut:
 		var entier := Gardees.libelle(c, famille)
 		var texte := entier
 		# Statistiques : sans la place, le nom seul de la vue (« Défense »), plus lisible qu'un mot coupé.
-		if famille == Gardees.STATS and Pastille.largeur(texte, true) > maximum: texte = Gardees.libelle(c, famille, true)
-		while texte.length() > 4 and Pastille.largeur(texte, true) > maximum: texte = texte.left(texte.length() - 2).strip_edges() + "…"
+		if famille == Gardees.STATS and float(mesure.call(texte, true)) > maximum: texte = Gardees.libelle(c, famille, true)
+		while texte.length() > 4 and float(mesure.call(texte, true)) > maximum: texte = texte.left(texte.length() - 2).strip_edges() + "…"
 		var b := Pastille.creer(rangee, x, y, texte, "search", "SavedSearch_%d" % i, Charte.IVOIRE, func(): rappeler.call(c, i), i == active, false, compact)
 		b.accessibility_name = entier + (" · actif" if i == active else "")
 		# Compact : largeur calculée (la taille lue peut encore être celle d'avant la reprise en main du thème).
-		x += (Pastille.largeur(texte, true) if compact else b.size.x / C.density) + 2.0
+		x += (float(mesure.call(texte, true)) if compact else b.size.x / C.density) + 2.0
 		var supprimer := Pastille.creer(rangee, x, y, "", "close", "SavedSearchDelete_%d" % i, Charte.IVOIRE_2, func(): retirer.call(i), false, false, compact)
 		supprimer.accessibility_name = "Supprimer la recherche · " + entier
 		x += Pastille.largeur("", true) if compact else supprimer.size.x / C.density
