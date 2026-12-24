@@ -129,6 +129,7 @@ func engage_net() -> void:
 	budget.merge({"depense": 120000, "reconstitue": 40000, "disponible": int(budget.enveloppe) + int(budget.report) + int(budget.rallonge) - 80000}, true)
 	await ouvrir_route("Recrutement").call()
 	await settle()
+	var recherche: Dictionary = app.management_ui.market.duplicate(true)
 	app.management_ui.market.immersive_tab = 0
 	app._render(false)
 	await settle()
@@ -139,7 +140,7 @@ func engage_net() -> void:
 		if not valeurs.is_empty(): lus.append(float(montant(valeurs[0])[0]))
 	check(lus.size() == 3 and lus[1] == 80000.0 and lus[0] - lus[1] == lus[2], "Recrutement : Alloué − Engagé = Restant (%s)" % str(lus))
 	app.model.finance.transferBudget = garde
-	app.management_ui.erase("market")
+	app.management_ui.market = recherche
 
 ## Montant lu dans un texte (« −310 000 € », « 221 k€ », « 1,25 M€ ») : [euros, demi-pas d'arrondi de l'affichage], [] sinon.
 func montant(texte: String) -> Array:
