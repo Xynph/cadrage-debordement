@@ -224,6 +224,7 @@ func sauvegarder_sous(club: String) -> void:
 	check(press("CareerSlotsOpen_" + id), "Ouvrir une sauvegarde nommée")
 	await wait_engine()
 	check(club_name() == club and nommees().filter(func(n: String) -> bool: return not n.is_empty()).size() == 2, "Sauvegarde rouverte, toujours dans la liste " + str(nommees()))
+	await regler_rendez_vous()
 	app._navigate("Accueil")
 	await settle()
 	check(press("EntryCareerSlots"), "Accueil : Mes carrières")

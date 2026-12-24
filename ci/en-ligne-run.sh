@@ -102,6 +102,8 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/sauvegardes"
     phase "captures Mes carrières et Sauvegarder sous (720p, 1080p, 1440p)" captures-sauvegardes.log \
       env CD_SLOTS_CAPTURES="$cap/sauvegardes" node tests/godot-career-slots.cjs
+    phase "captures menu de la carrière (Échap)" captures-menu-pause.log \
+      env CD_MENU_PAUSE_CAPTURES="$cap/sauvegardes" node tests/godot-menu-pause.cjs
   fi
   if veut precedemment; then
     mkdir -p "$cap/precedemment"

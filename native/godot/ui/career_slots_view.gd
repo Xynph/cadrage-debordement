@@ -816,8 +816,9 @@ func _droite_sous(colonne: VBoxContainer) -> void:
 	rangee.add_child(bouton)
 	var confirmation := C.v(0)
 	confirmation.name = "CareerSlotsReplace"
-	colonne.add_child(confirmation)
 	colonne.add_child(_espace(16))
+	colonne.add_child(confirmation)
+	colonne.add_child(_espace(10))
 	colonne.add_child(C.wrap("Ta carrière continue ensuite de s’enregistrer toute seule ; cette sauvegarde, elle, ne bouge plus.", 20, Charte.IVOIRE_2))
 	var nommees := _nommees()
 	if not nommees.is_empty():
@@ -919,7 +920,7 @@ func _ligne(entry: Dictionary) -> void:
 	pile.add_child(nom)
 	# Jamais de « … » : un nom long rapetisse pour tenir dans la largeur de la ligne, puis passe sur deux lignes.
 	pile.resized.connect(_ajuster_nom.bind(nom, pile, bouton, marge))
-	if vue.get("league") != null:
+	if vue.get("league") != null and not nommee:
 		var division := _pastille(str(vue.league), _couleur_division(str(vue.league)), 16)
 		pile.add_child(division)
 	var details := C.h(8)
@@ -963,7 +964,7 @@ func _ajuster_nom(nom: Label, pile: Control, bouton: Control, marge: Control) ->
 	# Nom sur plusieurs lignes : la ligne grandit en hauteur (la liste défile au-delà de quatre), jamais en largeur.
 	(func():
 		if is_instance_valid(bouton) and is_instance_valid(marge):
-			bouton.custom_minimum_size.y = maxf(C.px(HAUTEUR_LIGNE), marge.get_combined_minimum_size().y)
+			bouton.custom_minimum_size.y = maxf(C.px(HAUTEUR_LIGNE), marge.get_combined_minimum_size().y + C.px(24))
 			_ajuster_liste()).call_deferred()
 
 func _nouvelle() -> Button:
