@@ -3,6 +3,9 @@ extends SceneTree
 ## prochain match collée à la recherche et au bas de la barre, division sur trois lignes, lecteur de musique plus large que le menu.
 const TAILLES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const ECRANS: Array[String] = ["Bureau", "Effectif", "Composition", "Classements", "Sélections"]
+## Sans captures, deux écrans suffisent : la coque est la même partout (Bureau sans compte à rebours, Effectif avec) et la
+## batterie de nuit n'a presque plus de marge (tests/ci-godot-nuit.cjs).
+const ECRANS_RAPIDES: Array[String] = ["Bureau", "Effectif"]
 var app: Control
 var sortie := OS.get_environment("CD_COQUE_CAPTURES")
 var controles := 0
@@ -92,7 +95,7 @@ func executer() -> void:
 			root.size = taille
 			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 			await attendre(6)
-			for ecran in ECRANS:
+			for ecran in (ECRANS_RAPIDES if sortie.is_empty() else ECRANS):
 				if app.route == ecran: app._render(false)
 				else: app._navigate(ecran)
 				await attendre(30 if not sortie.is_empty() else 12)

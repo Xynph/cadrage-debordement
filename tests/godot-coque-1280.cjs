@@ -1,5 +1,5 @@
 'use strict';
-// Coque (barre du haut, menu de gauche, lecteur de musique) à 1280×720, 1366×768, 1920×1080 et 2560×1440, sur cinq écrans,
+// Coque (barre du haut, menu de gauche, lecteur de musique) à 1280×720, 1366×768, 1920×1080 et 2560×1440, sur deux écrans (cinq avec captures),
 // avec les noms de la carrière puis des noms très longs : rien ne sort de la barre ni du menu, rien ne se chevauche.
 // Captures : CD_COQUE_CAPTURES=<dossier> (fenêtre réelle).
 const assert = require('node:assert/strict');
