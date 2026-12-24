@@ -105,5 +105,9 @@ test('Notes : la moyenne de chaque maillot reste celle d’avant', () => {
   const marque = moyennes(MARQUE), main = moyennes(MAIN);
   // 200 matchs : l'écart type de la moyenne d'un maillot est d'environ 0,05 ; l'étalonnage à moins de 0,05 est mesuré
   // sur 2 000 matchs (docs/fautes-par-poste-20261222.md).
-  marque.forEach((n, p) => assert.ok(Math.abs(n - main[p]) <= 0.12, `maillot ${p + 1} : ${n.toFixed(2)} contre ${main[p].toFixed(2)}`));
+  // Maillot 6 à part : en direct, l'ancienne déduction le notait trop bas ; il est étalonné sur les matchs de carrière
+  // (docs/fautes-par-poste-20261222.md, reprise du 24/12/2026) et remonte ici vers les autres, sans les dépasser.
+  marque.forEach((n, p) => { if (p !== 5) assert.ok(Math.abs(n - main[p]) <= 0.12, `maillot ${p + 1} : ${n.toFixed(2)} contre ${main[p].toFixed(2)}`); });
+  const autres = somme(marque.filter((_, p) => p !== 5)) / 14;
+  assert.ok(marque[5] >= main[5] && marque[5] <= autres + 0.12, `maillot 6 : ${marque[5].toFixed(2)}, avant ${main[5].toFixed(2)}, autres maillots ${autres.toFixed(2)}`);
 });
