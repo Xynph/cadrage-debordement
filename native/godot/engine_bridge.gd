@@ -361,13 +361,14 @@ func _accept(response: Dictionary) -> void:
 	elif response.get("model") is Dictionary:
 		last_full_model = true
 		last_changes = {}
+	# Liste des carrières à jour avant le modèle : l'écran redessiné par le modèle ne montre jamais une carrière déjà supprimée.
+	if response.get("careerSlots") is Dictionary: career_slots = response.careerSlots
 	if response.get("model") is Dictionary:
 		model = response.model
 		annoncer_ouvertures(model)
 		model_changed.emit(model)
 	elif last_response_ok and response.get("progress") is Dictionary:
 		progressed.emit(response.progress)
-	if response.get("careerSlots") is Dictionary: career_slots = response.careerSlots
 	if not response.get("ok", false):
 		command_failed.emit(str(response.get("error", "Commande refusée.")))
 	elif response.get("careerSlots") is Dictionary: career_slots_changed.emit(career_slots)

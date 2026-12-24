@@ -182,6 +182,8 @@
         "tests/career-slots-memoire-continuer.cjs",
         "tests/career-slots-memoire-continuer-graine.cjs",
         "tests/career-slots.cjs",
+        "tests/sauvegarder-sous.cjs",
+        "tests/sauvegarder-sous-match.cjs",
         "tests/profile-safety-worker-3.cjs",
         "tests/profile-safety-worker-2.cjs",
         "tests/profile-safety-worker.cjs"

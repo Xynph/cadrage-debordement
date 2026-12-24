@@ -450,8 +450,8 @@ func settings() -> void:
 func preferences_window() -> AcceptDialog:
 	return preload("res://ui/preferences_dialog.gd").open(self, user_preferences)
 
-func open_career_slots() -> void:
-	preload("res://ui/career_slots_view.gd").open(self)
+func open_career_slots(sauvegarder_sous := false) -> void:
+	preload("res://ui/career_slots_view.gd").open(self, false, sauvegarder_sous)
 
 func open_profile_safety() -> void:
 	preload("res://ui/profile_safety_view.gd").open(self)
