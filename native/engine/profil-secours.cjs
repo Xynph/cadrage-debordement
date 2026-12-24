@@ -60,6 +60,22 @@ function precedente(dataDir) {
   } catch { return null; }
 }
 
+// Cause d'un échec de lecture ou d'écriture, en français clair. Les textes du système et du moteur JavaScript (« ENOSPC: no
+// space left on device », « Unexpected end of JSON input ») ne sont jamais montrés ; un message déjà écrit pour le joueur
+// est rendu tel quel. Le nom de l'erreur est lu (et non sa classe) : elle peut venir d'un autre contexte (vm).
+const CAUSES_FICHIER = {
+  ENOSPC: 'le disque est plein.', EDQUOT: 'le disque est plein.', EROFS: 'le disque est en lecture seule.',
+  EACCES: 'l’accès au dossier de sauvegarde est refusé.', EPERM: 'l’accès au dossier de sauvegarde est refusé.',
+  EBUSY: 'le fichier est utilisé par un autre programme.', ENOENT: 'un fichier de sauvegarde est introuvable.',
+};
+const ERREURS_TECHNIQUES = new Set(['SyntaxError', 'TypeError', 'RangeError', 'ReferenceError', 'EvalError', 'URIError', 'InternalError']);
+function causeClaire(error) {
+  if (typeof error?.code === 'string' && error.syscall !== undefined) return CAUSES_FICHIER[error.code] || 'erreur du disque (' + error.code + ').';
+  if (!error?.message || ERREURS_TECHNIQUES.has(error.name)) return 'le fichier est abîmé ou incomplet.';
+  return String(error.message);
+}
+const profilIllisible = error => 'Sauvegarde illisible : ' + causeClaire(error);
+
 // Commande `restore_previous`, traitée comme `career_slots` : moteur fermé, fichiers échangés, moteur relancé.
 function command(request, host) {
   const id = request.id ?? null, dataDir = dossier(host.options.dataDir);
@@ -87,8 +103,8 @@ function command(request, host) {
     if (result.ok && result.model?.meta) result.model.meta.recoveryBackup = deplace ? garde : null;
     return { ...result, reopened: true };
   } catch (error) {
-    return { id, ok: false, model: null, error: error.message };
+    return { id, ok: false, model: null, error: error.syscall === undefined ? error.message : 'Reprise impossible : ' + causeClaire(error) };
   }
 }
 
-module.exports = { command, precedente, proprietaireVivant, debutProcessus, MARGE_MS };
+module.exports = { command, causeClaire, profilIllisible, precedente, proprietaireVivant, debutProcessus, MARGE_MS };

@@ -863,6 +863,8 @@
     "tests/sauvegarde-compressee.cjs": 2,
     "tests/sauvegarde-journal-plantage-monde.cjs": 149,
     "tests/sauvegarde-monde-main.cjs": 10,
+    "tests/sauvegarder-sous-match.cjs": 80,
+    "tests/sauvegarder-sous.cjs": 75,
     "tests/save-sections-incremental.cjs": 63,
     "tests/schedule-alternance.cjs": 2,
     "tests/season-recap-soiree.cjs": 17,

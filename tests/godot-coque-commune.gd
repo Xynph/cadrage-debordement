@@ -6,8 +6,10 @@ extends SceneTree
 #     Réglages et Sauvegarder n'ouvrent aucune Window (le menu Échap reste une fenêtre, exception de Léo) ;
 #   - un seul aplat or dans la coque (Continuer) ; recomposition sans chevauchement à 1280, 1920 et 2560 ;
 #   - ombre portée (choix de Léo du 20/11/2026) : sur chaque écran du rail, tout fond plein de panneau, carte ou tuile
-#     porte l'ombre des jetons (noir 50 %, 4 px, sans décalage) ; pilules, boutons, champs, cases et lignes n'en ont pas.
+#     porte l'ombre des jetons (noir 50 %, 4 px, sans décalage) ; pilules, boutons, champs, cases et lignes n'en ont pas ;
+#   - tenue de la barre, du rail et du lecteur de 1280×720 à 2560×1440, noms très longs compris (helpers/coque_tenue.gd).
 const Flow = preload("helpers/contextual_flow.gd")
+const Tenue = preload("helpers/coque_tenue.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const ORDRE := ["Bureau", "Réception", "Effectif", "Tactique", "Recrutement", "Suivi", "Club", "Finances", "Compétitions", "Formation"]
@@ -88,6 +90,11 @@ func run() -> void:
 	close_gabi()
 	app._navigate("Bureau")
 	await settle()
+	# Captures (CD_COQUE_CAPTURES) : la tenue de la coque seule.
+	if not OS.get_environment("CD_COQUE_CAPTURES").is_empty():
+		await Tenue.new(app, check).passer(self)
+		finish()
+		return
 	await rail()
 	await footer()
 	await breadcrumb()
@@ -97,6 +104,7 @@ func run() -> void:
 	await gold_once()
 	for size: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		await layout(size)
+	await Tenue.new(app, check).passer(self)
 	finish()
 
 func rail() -> void:
