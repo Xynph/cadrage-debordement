@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|frise-selections|plancher-pot|strategie-finances|precedemment) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|renvoi|frise-selections|plancher-pot|strategie-finances|precedemment) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -241,6 +241,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/direct-seul"
     phase "captures match en direct du sélectionneur sans club (feuille, avant-match, direct, après-match)" captures-direct-seul.log \
       env CD_SELECTION_DIRECT_CAPTURES="$cap/direct-seul" node --test tests/godot-selection-direct-seul.cjs
+  fi
+  if veut renvoi; then
+    mkdir -p "$cap/renvoi"
+    phase "captures manager renvoyé (lettres du conseil, sans club, nouveau poste ; 720p, 1080p, 1440p)" captures-renvoi.log \
+      env CD_RENVOI_CAPTURES="$cap/renvoi" node --test tests/godot-renvoi-parcours.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"
