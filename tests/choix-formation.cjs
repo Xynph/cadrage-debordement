@@ -82,7 +82,13 @@ const mesures = regle => {
       out.prix.recalcule = lire(`CDEspoirsDynamicsV90V94.retainFee(S,S.development.academy.find(p=>p.id===${JSON.stringify(o.id)}))`);
       neuf(); run('for(const p of S.development.academy)p.dev.potential=Math.max(p.dev.potential,76);');
     }
+    out.tarifs = null;
     if (out.centre) {
+      out.tarifs = lire(`(()=>{const R=CDChoixFormation.REGLES.fideliser,D=CDEspoirsDynamicsV90V94,K=nativeKnowledge,moyens=Math.min(8e6,Math.max(4e5,CDNativeAcademy.scale(S)*4e6));
+        const vraie=K.fourchetteClub,jeunes=CDNativeAcademy.convoites(S).slice(0,4).map(({p})=>{const avant=JSON.stringify(p),prix=D.retainFee(S,p),vue=vraie(S,p.id,K.potentiel(p)),q=(d,s=S)=>D.retainFee(s,{...p,dev:{...p.dev,potential:d}});
+          const o={id:p.id,prix,moindre:q(72),meilleur:q(84),petit:q(72,{...S,clubBudget:{...S.clubBudget,clubs:{...S.clubBudget?.clubs,[S.club]:{...S.clubBudget?.clubs?.[S.club],depart:400000}}}}),ancien:D.retainFee({...S,prixFidelisation:undefined},p),attenduAncien:CDNativeAcademy.fee(S,Math.round(R.base+Math.max(0,p.dev.potential-R.seuil)*R.parPoint))};
+          const voisin=[-3,-2,-1,1,2,3].map(d=>p.dev.potential+d).find(d=>{const v=vraie(S,p.id,d);return v.min===vue.min&&v.max===vue.max;});
+          o.cache=voisin===undefined?prix:q(voisin);o.intact=JSON.stringify(p)===avant;return o;});return {moyens,jeunes};})()`);
       const [a, b] = out.centre.convoites.map(x => x.id);
       run(`CDEspoirsDynamicsV90V94.retain(S,${JSON.stringify(a)},CDEspoirsDynamicsV90V94.offers(S).find(x=>x.id===${JSON.stringify(a)}).clubs[0].club,()=>true);CDEspoirsPathwaysV78V81.contract(S,${JSON.stringify(b)},1,()=>true);`);
       const un = centre();
@@ -141,8 +147,22 @@ assert.notEqual(apres.prix.recalcule, apres.prix.paye, 'le contrôle du prix pay
 assert.deepEqual(apres.prix.apres, avant.prix.apres, 'jeune fidélisé : contrat Espoir au prix historique');
 assert.equal(apres.prix.avant[0], apres.prix.apres[0], 'contrat d’un an : prix inchangé');
 for (const an of [1, 2]) {
-  const attendu = Math.min(100000, apres.prix.apres[an] + Math.round(apres.prix.fidelite / 10) * 10);
+  const attendu = Math.min(100000, apres.prix.apres[an] + Math.round(apres.prix.fidelite * REGLES.fideliser.valeur.contrat[an + 1] / 10) * 10);
   assert.equal(apres.prix.avant[an], attendu, `contrat de ${an + 1} ans d’un convoité sans protection : prix historique + fidélisation`);
+}
+// Prix de fidélisation (24/12/2026) : il suit la valeur future du jeune, d'après la seule fourchette de potentiel affichée, à la portée du club.
+{
+  const { tarifs: t } = apres, R = REGLES.fideliser.valeur;
+  assert.equal(avant.tarifs, null);
+  assert.ok(t.jeunes.length >= 2);
+  for (const j of t.jeunes) {
+    assert.ok(j.prix > 0 && j.prix <= Math.min(R.max, t.moyens * R.partMoyens) + 500, 'prix payable : ' + JSON.stringify(j));
+    assert.ok(j.meilleur > j.moindre, 'plus de potentiel estimé, plus cher : ' + JSON.stringify(j));
+    assert.ok(j.petit < j.moindre && j.petit <= 32000, 'club de 400 000 € : prix réduit : ' + JSON.stringify(j));
+    assert.equal(j.cache, j.prix, 'le prix ne dépend que de la fourchette affichée, pas du vrai potentiel');
+    assert.equal(j.ancien, j.attenduAncien, 'carrière d’avant le 24/12/2026 : prix d’avant');
+    assert.equal(j.intact, true, 'demander le prix ne change pas le joueur');
+  }
 }
 assert.equal(avant.centre, null, 'ancienne carrière : le centre n’annonce ni coût de stage, ni qualités visées, ni convoité');
 assert.deepEqual(apres.centre.stage, REGLES.stage, 'coût et gain du stage tels que le moteur les applique');
@@ -290,17 +310,17 @@ function annoncerConvoite(run, jour) {
 }
 
 // 6. Coupure juste après la création : la partie rouverte garde ses règles, sans l'option ; l'ancienne reste ancienne.
-for (const regle of [true, false]) {
+for (const [regle, prix] of [[true, true], [true, false], [false, false]]) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-choix-')), origine = path.join(base, 'a'), copie = path.join(base, 'b');
   fs.mkdirSync(origine);
   const options = { testVm: true, journal: true, deferredCommits: true, savePolicy: 'mois' };
-  const jeu = ouvrir({ ...options, dataDir: origine, choixFormation: regle });
+  const jeu = ouvrir({ ...options, dataDir: origine, choixFormation: regle, prixFidelisation: prix });
   try {
     creer(jeu);
     fs.cpSync(origine, copie, { recursive: true });
     fs.rmSync(path.join(copie, 'PrototypeGodot', 'profil.lock'), { force: true });
-    const repris = ouvrir({ ...options, dataDir: copie, choixFormation: !regle });
-    try { assert.equal(repris.bridge.vm.run('S.choixFormation??null'), regle ? 1 : null, 'règles gardées à la reprise'); } finally { repris.fermer(); }
+    const repris = ouvrir({ ...options, dataDir: copie, choixFormation: !regle, prixFidelisation: !prix });
+    try { assert.equal(repris.bridge.vm.run('S.prixFidelisation??null'), prix ? 1 : null, 'prix de fidélisation gardé à la reprise'); assert.equal(repris.bridge.vm.run('S.choixFormation??null'), regle ? 1 : null, 'règles gardées à la reprise'); } finally { repris.fermer(); }
   } finally { jeu.fermer(); fs.rmSync(base, { recursive: true, force: true }); }
 }
 console.log('Vrais choix : semaine, accompagnement, spécialisation, stage, convoités, éducateurs ; anciennes carrières inchangées.');
