@@ -940,7 +940,7 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	# Signé ou rompu : rien à ajouter (le modèle compte déjà le contrat signé).
 	if not bool(d.get("signe", false)) and not bool(d.get("retrait", false)):
 		_tag(masse, 22, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + Salary.exact_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
-	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond %s %s" % [LF.montant_ligue(plafond), LF.unite("plafond")], _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
+	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond " + LF.montant_ligue(plafond) + ("" if Salary.period == "annual" else " " + LF.unite("plafond")), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
 	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", LF.libelle("salaires_joueurs"), "", Charte.RAYON_PANNEAU)
 	var tresor := D.rect(parent, Rect2(zone.position.x, zone.position.y + hm + 16, w, hm), K.fond_2, Charte.RAYON_PANNEAU, K.trait)
 	tresor.name = "NegoTransferts"

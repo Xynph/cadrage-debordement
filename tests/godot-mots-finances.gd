@@ -200,7 +200,7 @@ func parcours() -> void:
 		verifier(fenetre != null, "fenêtre de prolongation")
 		if fenetre != null:
 			attendre_texte(fenetre, "Trésorerie après prime", "Prolongation")
-			attendre_texte(fenetre, "plafond " + millions(plafond) + " /saison", "Prolongation")
+			attendre_texte(fenetre, "plafond " + millions(plafond) + ("" if suffixe == "-an" else " /saison"), "Prolongation")
 			await ecran("prolongation", fenetre)
 			for lien: Array in [["NegoMasseLien", "Salaires après signature", "prolongation-salaires"], ["NegoTransfertsLien", "Trésorerie après prime", "prolongation-tresorerie"]]:
 				if await presser(fenetre, lien[0]):
