@@ -14,6 +14,12 @@ static func largeur(texte: String, icone: bool) -> float:
 	var mot := C.font(600).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density if not texte.is_empty() else 0.0
 	return mot + (26.0 if icone else 0.0) + (28.0 if not texte.is_empty() else 16.0)
 
+## Même largeur en mode compact : l'icône y garde 12 px réels, la pastille s'élargit d'autant et le mot reste entier.
+static func largeur_compacte(texte: String, icone: bool) -> float:
+	var larg := largeur(texte, icone)
+	if icone and not texte.is_empty(): larg += maxf(0.0, float(_icone_px(texte, larg, hauteur())) / C.density - 18.0)
+	return larg
+
 ## Largeur affichée (px) de l'icône en mode compact : 18 unités, jamais sous 12 px ; croix seule : au plus la moitié de la largeur de la pastille.
 static func _icone_px(texte: String, larg: float, h: float) -> int:
 	var px := maxi(C.plancher, C.px(18))
@@ -27,9 +33,7 @@ static func _icone_px(texte: String, larg: float, h: float) -> int:
 static func creer(parent: Node, x: float, y: float, texte: String, icone: String, id: String, couleur: Color = Charte.IVOIRE_2, action: Callable = Callable(), actif: bool = false, droite: bool = false, compact: bool = false) -> Button:
 	var h := hauteur()
 	var avec_icone := actif or not icone.is_empty()
-	var larg := largeur(texte, avec_icone)
-	# L'icône compacte garde 12 px réels : la pastille s'élargit d'autant, le mot reste entier.
-	if compact and avec_icone and not texte.is_empty(): larg += maxf(0.0, float(_icone_px(texte, larg, h)) / C.density - 18.0)
+	var larg := largeur_compacte(texte, avec_icone) if compact else largeur(texte, avec_icone)
 	var encre: Color = Charte.PANNEAU if actif else couleur
 	var neutre: bool = couleur == Charte.IVOIRE or couleur == Charte.IVOIRE_2
 	var fond: Color = Charte.IVOIRE if actif else (Charte.PANNEAU_3 if neutre else Charte.PANNEAU_3.lerp(couleur, .16))

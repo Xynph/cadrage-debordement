@@ -259,7 +259,7 @@ func _tuile(zone: Rect2, t: Dictionary) -> void:
 	b.add_theme_stylebox_override("focus", _plat(Color.TRANSPARENT, Charte.IVOIRE, 2))
 	add_child(b)
 	D.place(b, zone)
-	txt(b, Rect2(16, 8, zone.size.x - 28, 26), str(t.cap), 17, C.MUTED, 700)
+	txt(b, Rect2(16, 4 if C.dense() else 8, zone.size.x - 28, 26), str(t.cap), 17, C.MUTED, 700)
 	var taille: int = int(t.taille)
 	var col: Color = t.get("couleur", Charte.IVOIRE)
 	var l := larg(str(t.val), taille, 800)

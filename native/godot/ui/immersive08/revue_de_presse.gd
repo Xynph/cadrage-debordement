@@ -1018,7 +1018,8 @@ static func _article_archive(parent: Control, ctx: Dictionary, a: Dictionary, s:
 	var kk := "%d_%d" % [int(s.numero), j]
 	var yy := y + _kick(parent, a, x, y) + 6.0
 	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 32, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.1, "ArchTitre_" + kk) + 8.0
-	var y_sig := bas - 52.0
+	# Petite fenêtre : nom et média au plancher de 12 px, la signature remonte pour rester dans la feuille.
+	var y_sig := bas - (64.0 if dense else 52.0)
 	var hc := 0.0
 	# Chapeau en entier ou pas du tout (petite fenêtre) : jamais coupé en pleine phrase.
 	if not dense:

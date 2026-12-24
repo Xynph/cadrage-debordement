@@ -111,7 +111,10 @@ module.exports=function inSeasonDevelopment(){
  // aucun gain), calculé sur un profil neutre (60 partout) pour ne pas buter sur les bornes. null : aucun déclin.
  const declins=new WeakMap();
  function declin(p){
-  const prof=p.hiddenTraitsV2?.professionalism,pos=p.gameplayPosition||p.pos,cle=p.age+'|'+pos+'|'+prof;
+  const prof=p.hiddenTraitsV2?.professionalism,pos=p.gameplayPosition||p.pos;
+  // La courbe d'âge fait partie de la clé : un déclin calculé pendant le rejeu d'anciennes lignes (courbe d'avant,
+  // nativeAncienCourbeAge) restait sinon en mémoire pour la suite, et une reprise ne redonnait plus la même carrière.
+  const cle=p.age+'|'+pos+'|'+prof+'|'+(globalThis.nativeAncienCourbeAge===true);
   const cache=declins.get(p);if(cache&&cache.cle===cle)return cache.d;
   let d=null;
   try{

@@ -20,7 +20,8 @@ func settle() -> void:
 	for i in 8: await process_frame
 func command(id: String, payload: Dictionary = {}) -> void:
 	app._command(id, payload)
-	var deadline := Time.get_ticks_msec() + 30000
+	# Création d'une carrière Monde : plus de 30 s sur une machine de CI chargée.
+	var deadline := Time.get_ticks_msec() + 120000
 	while app.waiting and Time.get_ticks_msec() < deadline: await process_frame
 	await settle()
 	check(not app.waiting and app.bridge.last_response_ok, "Vraie commande : " + id)

@@ -358,13 +358,14 @@ static func _staff(ligne: Control, taille: Vector2, contexte: Dictionary, entry:
 		var couleur := _couleur_role(role)
 		var large := 0.0
 		var corps: int = logement.corps
-		for texte in lignes: large = maxf(large, C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + 26.0)
+		var marge: float = logement.marge
+		for texte in lignes: large = maxf(large, C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + marge)
 		large = minf(taille.x - x - 22.0 if logement.large else place, large)
 		var pastille := haut + tete if double else milieu + 9
 		D.rect(ligne, Rect2(x, pastille, large, float(logement.hauteur) if double else 30.0), Color(couleur, .17), 15)
 		for i in lignes.size():
 			var base: float = pastille + 2.0 + float(logement.pas) * (i + .8) if double else milieu + 32
-			var texte := D.text(ligne, x + 13, base, lignes[i], _police(22), couleur, 700, large - 26)
+			var texte := D.text(ligne, x + marge / 2.0, base, lignes[i], _police(22), couleur, 700, large - marge)
 			texte.name = "SearchRole"
 			texte.add_theme_font_size_override("font_size", corps)
 			# D.text a posé le libellé pour le corps demandé : le recaler sur le corps retenu.
@@ -381,15 +382,15 @@ static func _loger(mot: String, etroit: float, plein: float, entier: float, rang
 	var plus_petit := maxi(C.plancher, roundi(maximum * .85))
 	for corps in range(maximum, plus_petit - 1, -1):
 		if police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x <= C.px(etroit - 26.0):
-			return {"lignes":PackedStringArray([mot]), "corps":corps, "pas":0.0, "hauteur":30.0, "large":false, "sans_visage":false}
+			return {"lignes":PackedStringArray([mot]), "corps":corps, "pas":0.0, "hauteur":30.0, "large":false, "sans_visage":false, "marge":26.0}
 	var resultat := {}
-	for essai: Array in [[etroit, false, false], [plein, true, false], [entier, true, true]]:
+	for essai: Array in [[etroit, false, false, 26.0], [plein, true, false, 26.0], [entier, true, true, 26.0], [entier, true, true, 8.0]]:
 		var large: bool = essai[1]
 		for corps in range(maximum, C.plancher - 1, -1):
-			var lignes := _couper(mot, police, corps, C.px(float(essai[0]) - 26.0))
+			var lignes := _couper(mot, police, corps, C.px(float(essai[0]) - float(essai[3])))
 			var pas := (float(corps) if large else ceilf(corps * 1.05)) / C.density
 			var hauteur := pas * lignes.size() + 5.0
-			resultat = {"lignes":lignes, "corps":corps, "pas":pas, "hauteur":hauteur, "large":large, "sans_visage":essai[2]}
+			resultat = {"lignes":lignes, "corps":corps, "pas":pas, "hauteur":hauteur, "large":large, "sans_visage":essai[2], "marge":essai[3]}
 			if (38.0 if large else 36.0) + hauteur <= rangee: return resultat
 	return resultat
 

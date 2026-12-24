@@ -29,6 +29,7 @@ static func home(app: Control, nom_jeu: String = "RUGBY LEGACY 27") -> Control:
 	var window := app.get_window()
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	C.configure(window.size.y, window.size.x)
+	C.plancher = 12  # hors coque, rien n'est réduit : le plancher relevé d'une carrière quittée ne reste pas
 	var club: Dictionary = app.model.get("club") if app.model.get("club") is Dictionary else {}
 	var meta: Dictionary = app.model.get("meta", {}) if app.model.get("meta") is Dictionary else {}
 	var page := Control.new()

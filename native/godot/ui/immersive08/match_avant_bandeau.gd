@@ -139,7 +139,7 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 		var manque := FeuilleMatch.incomplete(_model.get("meta", {}))
 		ligne.add_child(_bouton_coup_d_envoi(play))
 		# Coup d’envoi fermé : cadenas et motif en un mot à la place de la plaque (ui/ferme.gd).
-		Ferme.si(kickoff, play.disabled, str(play.get_meta("ferme_cle", "ferme")))
+		Ferme.si(kickoff, play.disabled, str(play.get_meta("ferme_cle", "ferme")), play.accessibility_description.trim_prefix("Fermé : "))
 	else:
 		kickoff = null
 	return barre

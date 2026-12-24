@@ -24,7 +24,9 @@ try {
     // comparer à graine égale un match avec et sans marqueur.
     const etat=JSON.stringify(S.live.pair.map(ci=>S.clubs[ci].players));
     const remettre=()=>{const v=JSON.parse(etat);S.live.pair.forEach((ci,s)=>S.clubs[ci].players.forEach((p,k)=>{for(const key of Object.keys(p))delete p[key];Object.assign(p,v[s][k])}))};
-    const jouer=(i,marque,neuf)=>{S.live=JSON.parse(__base);if(neuf)remettre();const l=S.live;if(!marque){delete l.arbitrageVersion;for(const st of l.stats){delete st.penaltyFamilies;delete st.penaltyCauses;delete st.lineoutNotStraight}}
+    const jouer=(i,marque,neuf)=>{S.live=JSON.parse(__base);if(neuf)remettre();const l=S.live;
+     // Comparaison à graine égale : le fautif nommé (attributionMatch) dépend de la cause, donc hors attribution.
+     if(neuf)delete l.attributionVersion;if(!marque){delete l.arbitrageVersion;for(const st of l.stats){delete st.penaltyFamilies;delete st.penaltyCauses;delete st.lineoutNotStraight}}
      Math.random=graine(i);let k=0;while(!l.finished&&k++<400){l.paused=false;advanceRugby(l)}return l};
     const out={jaunes:0,exclusions:0,penalites:0,n:0,causes:{},familles:{touche:0,melee:0,ruck:0,maul:0,jeu:0},textes:{},sommes:true,scenes:true,
      pasDroits:0,touchesPerdues:0,identiques:true,anciensTextes:true,sansDetail:true,compares:0};

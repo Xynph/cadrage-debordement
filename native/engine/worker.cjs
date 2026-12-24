@@ -1649,7 +1649,7 @@ function createBridge(options={}){
     if(!READ_ONLY.has(command)){peek('nativeSectionsFresh=false');stateEpoch++;versionsSynced=false;if(!replay&&!peek('!!S?.live'))poserProgrammeCourant();}
     // Plus de choix de difficulté (23/12/2026) : tout le monde joue en Classique, ancienne carrière comprise. La commande
     // `set_opponent_level` reste acceptée ; un ancien journal (sans `niveauClassique`) se rejoue au niveau d'alors.
-    if(!READ_ONLY.has(command)&&command!=='set_opponent_level'&&command!=='set_tactics'&&ctx.nativeAncienNiveauClassique!==true)peek("(S?.difficulty&&S.difficulty!=='classique'&&(S.difficulty='classique'),S?.live?.aiLevel&&S.live.aiLevel!=='classique'&&(S.live.aiLevel='classique'),0)");
+    if(!READ_ONLY.has(command)&&command!=='set_opponent_level'&&command!=='set_tactics'&&ctx.nativeAncienNiveauClassique!==true&&peek("(()=>{let change=false;if(S?.difficulty&&S.difficulty!=='classique'){S.difficulty='classique';change=true;}if(S?.live?.aiLevel&&S.live.aiLevel!=='classique'){S.live.aiLevel='classique';change=true;}return change;})()"))cleanSave=null; // la copie d'annulation repart de la carrière corrigée
     if(command==='snapshot')return {id,ok:true,model:snapshot()};
     if(command==='measure_checkpoint'){
      // Fenêtre « Copies de sécurité » : poids de la copie qu'une reprise ferait d'abord (lecture seule).

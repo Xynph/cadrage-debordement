@@ -134,9 +134,10 @@ static func _arbre(page: Control, panel: Control, tableau: Dictionary) -> void:
 	var tours: Array = tableau.stages
 	var n := tours.size()
 	# À quatre tours (16 qualifiés), marges resserrées : « Clermont-Ferrand » doit tenir à 1280 × 720.
-	var champion_l := 176.0 if n >= 4 else 210.0
-	var entre := 16.0 if n >= 4 else 52.0
-	var carte_l: float = minf(430.0, (page.LEFT - (24.0 if n >= 4 else 48.0) - champion_l - entre * n) / n)
+	var petit: bool = n >= 4 and C.dense()
+	var champion_l := 182.0 if petit else 176.0 if n >= 4 else 210.0
+	var entre := 14.0 if petit else 16.0 if n >= 4 else 52.0
+	var carte_l: float = minf(430.0, (page.LEFT - (14.0 if petit else 24.0 if n >= 4 else 48.0) - champion_l - entre * n) / n)
 	var x0: float = (page.LEFT - (carte_l * n + entre * n + champion_l)) / 2.0
 	var haut := 112.0
 	var bas := ARBRE - 112.0
@@ -263,10 +264,13 @@ static func _camp(page: Control, carte: Control, tableau: Dictionary, ordres: Ar
 	var taille := 18 if serre else 24
 	var base := milieu + taille * .36
 	var cote := 22.0 if serre else 28.0
-	var numero := D.rect(ligne, Rect2(8, milieu - cote / 2.0, cote, cote), _teinte_rang(page, int(camp.seed)) if camp.get("seed") != null and not club.is_empty() else Charte.PANNEAU_3, 6)
+	# Petite fenêtre, rangs serrés : marges réduites, le nom au plancher de 12 px tient en entier.
+	var petit := serre and C.dense()
+	var bord := 4.0 if petit else 8.0
+	var numero := D.rect(ligne, Rect2(bord, milieu - cote / 2.0, cote, cote), _teinte_rang(page, int(camp.seed)) if camp.get("seed") != null and not club.is_empty() else Charte.PANNEAU_3, 6)
 	D.text(numero, cote / 2.0, cote / 2.0 + 6, G.n(camp.seed) if camp.get("seed") != null else "?", 16, Charte.PANNEAU if camp.get("seed") != null and not club.is_empty() else C.MUTED, 800, cote, HORIZONTAL_ALIGNMENT_CENTER)
-	var ecart := 6.0 if serre else 10.0
-	var x := 8 + cote + ecart
+	var ecart := 4.0 if petit else 6.0 if serre else 10.0
+	var x := bord + cote + ecart
 	var valeur := ""
 	var teinte_valeur := C.MUTED
 	if match_.get("played", false):
@@ -277,9 +281,9 @@ static func _camp(page: Control, carte: Control, tableau: Dictionary, ordres: Ar
 			if row.id == club.get("id"): valeur = "%s pts" % S.number_text(row.get("points"))
 	var valeur_l := 0.0
 	if not valeur.is_empty():
-		var label := D.text(ligne, zone.size.x - 10, base, valeur, taille if match_.get("played", false) else 17, teinte_valeur, 800, 76, HORIZONTAL_ALIGNMENT_RIGHT)
+		var label := D.text(ligne, zone.size.x - (6 if petit else 10), base, valeur, taille if match_.get("played", false) else 17, teinte_valeur, 800, 76, HORIZONTAL_ALIGNMENT_RIGHT)
 		label.name = "PlayoffValue_%d_%d_%d" % [k, i, j]
-		valeur_l = 40.0 if match_.get("played", false) else preload("res://ui/immersive08/reperes.gd").largeur(valeur, 17, 800) + 10.0
+		valeur_l = 40.0 if match_.get("played", false) else preload("res://ui/immersive08/reperes.gd").largeur(valeur, 17, 800) + (6.0 if petit else 10.0)
 	if club.is_empty():
 		var attente := D.text(ligne, x, base, _attente(page, tableau, ordres, k, camp), 17 if serre else 21, C.MUTED, 600, zone.size.x - x - 10)
 		attente.name = "PlayoffWait_%d_%d_%d" % [k, i, j]

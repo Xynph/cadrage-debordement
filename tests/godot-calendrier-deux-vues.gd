@@ -176,6 +176,8 @@ func liste(label: String, taille: Vector2i) -> void:
 	var dossiers := nodes("CalendarDossier_*")
 	if check(not dossiers.is_empty(), label + " : « Dossier » sur les lignes à jouer"):
 		(dossiers[-1] as Button).pressed.emit()
+		# Le retour de la préparation peut encore interroger le moteur : le clic est gardé, puis ouvert à la réponse.
+		await wait_idle()
 		await settle(12)
 		check(app.route != "Calendrier", label + " : « Dossier » ouvre le club adverse (" + str(app.route) + ")")
 	await calendar()

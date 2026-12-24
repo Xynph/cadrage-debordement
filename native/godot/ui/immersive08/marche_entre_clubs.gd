@@ -428,6 +428,8 @@ static func _entete(app: Control, panneau: Control) -> void:
 	for col: Array in COLONNES:
 		var cle := str(col[0])
 		var x := _x_fin() if cle == "fin" else float(col[2])
+		# Titres au plancher de 12 px : « Niv. » et « Pot. » s'écartent pour ne pas se toucher.
+		if C.plancher > C.px(18): x += {"niveau": 6.0, "potentiel": 14.0}.get(cle, 0.0)
 		var large_mot := Kit.largeur(str(col[1]).to_upper(), 18)
 		if cle == "fee": x -= large_mot + 4.0
 		var lien := Kit.lien(bande, Rect2(x - 6, maxf(0.0, (42.0 - C.reach(36.0)) / 2.0), large_mot + 16, maxf(36.0, C.reach(36.0))), str(col[1]).to_upper(), func():
@@ -731,6 +733,12 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
 	if long:
+		# Deux lignes au plus : au-delà (nom très long au plancher de 12 px), les derniers mots tombent ; le nom entier reste au clic.
+		var police := Charte.texte_moyen()
+		var corps := maxi(C.plancher, C.px(16))
+		var mots := nom_club.split(" ", false)
+		while mots.size() > 1 and police.get_multiline_string_size(" ".join(mots), HORIZONTAL_ALIGNMENT_LEFT, C.px(212), corps).y > police.get_height(corps) * 2.5: mots.remove_at(mots.size() - 1)
+		lien_club.text = " ".join(mots)
 		# Sans marges : deux lignes tiennent dans la rangée, même à 1280.
 		for etat_bouton: String in ["normal", "hover", "pressed", "focus"]:
 			var style := lien_club.get_theme_stylebox(etat_bouton).duplicate() as StyleBox
@@ -741,8 +749,10 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 			lien_club.add_theme_stylebox_override(etat_bouton, style)
 		lien_club.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		# Fenêtre étroite : deux lignes restent moins hautes que « Faire une offre ».
-		lien_club.add_theme_constant_override("line_spacing", -5 if C.dense() else -3)
+		lien_club.add_theme_constant_override("line_spacing", -7 if C.dense() else -3)
 		D.place(lien_club, Rect2(416, 2, 216, 54))
+		var haut_nom := lien_club.get_combined_minimum_size().y
+		if haut_nom > C.px(54): lien_club.position.y = maxf(0.0, (C.px(LIGNE - 4) - haut_nom) / 2.0)
 	else: lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lien_club.add_theme_color_override("font_color", Charte.IVOIRE)
 	T.texte(ligne, 640, 37, G.n(p.get("age", "—")), Charte.IVOIRE, 19, 50)
