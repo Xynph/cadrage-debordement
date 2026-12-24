@@ -242,6 +242,15 @@ func frise_rangee_chargee() -> void:
 				check(not rect(etiquettes[i]).grow(-1).intersects(rect(etiquettes[j]).grow(-1)), "%dx%d · frise chargée : %s et %s sans chevauchement" % [t.x, t.y, etiquettes[i].name, etiquettes[j].name])
 		await capture("fenetre-frise-chargee-%dx%d" % [t.x, t.y])
 		await touche(KEY_ESCAPE)
+	# Essai de pénalité : nommé (jamais « — »), 7 points, dans la liste et sur la frise.
+	app.model.decisions.report.essais = [{"minute": 12, "side": 0, "id": null, "name": "Tom ESSAI", "origin": "j", "zone": 30},
+		{"minute": 23, "side": 1, "id": null, "name": null, "origin": "m", "zone": 5, "penalite": true}]
+	if await avant_match() != null and await ouvrir_bilan("essai de pénalité"):
+		for motif: String in ["CompteRenduMarqueur1_0", "CompteRenduFriseNom1_0"]:
+			var nom_p := app.find_child(motif, true, false) as Label
+			check(nom_p != null and nom_p.text == "Essai de pénalité", "%s : « %s » au lieu de « Essai de pénalité »" % [motif, nom_p.text if nom_p != null else "absent"])
+		await capture("essai-de-penalite")
+		await touche(KEY_ESCAPE)
 	app.model.decisions.report.essais = origine
 	destinations.append("Frise chargée : sept essais d'un camp sans chevauchement")
 

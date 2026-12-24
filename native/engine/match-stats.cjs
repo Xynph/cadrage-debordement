@@ -104,7 +104,9 @@ function fabrique(){
   *   passes, plaquages, plaquagesManques, soutiensRuck, recuperations (turnovers), conquetesVolees, ballonsPerdus, enAvant, penalitesConcedees,
   *   touchesGagnees, touchesVolees, lancers, coupsDePied, metresAuPied, cartonsJaunes, cartonsRouges.
   *   `equipes[s]` : la somme de ces champs sur les joueurs du camp, plus rucks (rucks joués), touches {lancers, gagnees},
-  *   melees {introductions, gagnees}, reussitePlaquage (%), possession (part des faits joués, %).
+  *   melees {introductions, gagnees}, reussitePlaquage (%), possession (part des faits joués, %), essaisPenalite (nombre).
+  *   Essai de pénalité (loi 8 : 7 points à l'équipe, ni marqueur ni transformation) : dans les essais et les points de
+  *   l'équipe, jamais chez un joueur, et daté dans `essaisPenalite` [{camp, minute, points}]. Points de l'équipe = score.
   */
  function feuilleStatistiques(journal,options={}){
   const events=Array.isArray(journal)?journal:[];
@@ -112,7 +114,7 @@ function fabrique(){
   const premier=events.find(e=>e?.scene)||events[0]||{};
   const base=String(options.cle||'')+'#'+empreinte(String(premier.text||'')+'|'+JSON.stringify(premier.scene?.on||[]));
   const infos=options.joueurs&&typeof options.joueurs==='object'?options.joueurs:{},ancienBanc=options.ancienBanc===true;
-  const joueurs={},equipes=[0,1].map(()=>({rucks:0,touches:{lancers:0,gagnees:0},melees:{introductions:0,gagnees:0},faitsPossession:0}));
+  const joueurs={},equipes=[0,1].map(()=>({rucks:0,touches:{lancers:0,gagnees:0},melees:{introductions:0,gagnees:0},faitsPossession:0,essaisPenalite:0})),essaisPenalite=[];
   let on=[[],[]],possession=0,territoire=50,derniereMinute=null,fini=false;
   const exclus=new Map(); // id → minute de retour (Infinity : rouge)
   const fiche=(id,camp,poste)=>{
@@ -257,6 +259,8 @@ function fabrique(){
     }
     continue;
    }
+   // Essai de pénalité (loi 8, dist/restarts.js) : 7 points à l'équipe, sans marqueur ni transformation à tirer.
+   if(kind==='message'&&s.loi==='essai-penalite'&&team!==null){equipes[team].essaisPenalite++;essaisPenalite.push({camp:team,minute:min,points:7});continue}
    // Drop réussi (fait du journal sans geste) : 3 points pour le botteur.
    if(kind==='message'&&e.type==='goal'&&team!==null&&acteur){acteur.j.points+=3;continue}
    if((kind==='goal'||kind==='miss')&&team!==null&&acteur){
@@ -275,7 +279,7 @@ function fabrique(){
    // moteur : un joueur présent du camp, surtout un avant (poids des rucks).
    if(kind==='message'&&s.loi==='injouable'&&team!==null){
     const gagnant=choisir(presents(team,min),c=>POIDS.rucks[c.poste],r);if(gagnant)gagnant.j.recuperations++;
-    const perdant=dernierPorteur[1-team]&&presents(1-team,min).find(c=>c.id===dernierPorteur[1-team].id)||choisir(presents(1-team,min),poidsCourse(min),r);
+    const perdant=nomme(s.offender,1-team)||dernierPorteur[1-team]&&presents(1-team,min).find(c=>c.id===dernierPorteur[1-team].id)||choisir(presents(1-team,min),poidsCourse(min),r);
     if(perdant)perdant.j.ballonsPerdus++;
     continue;
    }
@@ -333,7 +337,7 @@ function fabrique(){
   }
   // Fin du match montrée : la dernière minute est close.
   if(fini&&derniereMinute!==null)fermer(derniereMinute+1);
-  return assembler(joueurs,equipes,{cle:String(options.cle||''),minute:derniereMinute??0,fini,faits:n});
+  return assembler(joueurs,equipes,{cle:String(options.cle||''),minute:derniereMinute??0,fini,faits:n,essaisPenalite});
  }
 
  function assembler(joueurs,equipes,meta){
@@ -349,6 +353,7 @@ function fabrique(){
   }
   const faits=equipes[0].faitsPossession+equipes[1].faitsPossession;
   totaux.forEach((t,s)=>{
+   t.essaisPenalite=equipes[s].essaisPenalite;t.essais+=t.essaisPenalite;t.points+=7*t.essaisPenalite;
    const tentes=t.plaquages+t.plaquagesManques;
    t.reussitePlaquage=tentes?Math.round(t.plaquages/tentes*1000)/10:null;
    t.possession=faits?Math.round(equipes[s].faitsPossession/faits*100):null;
