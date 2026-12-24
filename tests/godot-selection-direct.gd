@@ -490,6 +490,7 @@ func direct_et_apres() -> void:
 		var ecart := rect(nom).position.x - dessin.end.x if cote == 0 else dessin.position.x - rect(nom).end.x
 		check(ecart >= 2.0, "Direct : écart entre drapeau et nom du côté %d (%.1f px)" % [cote, ecart])
 	entetes_mini_terrains("1920x1080")
+	await colonne_de_droite("1920x1080")
 	await capture("selection-direct")
 	# Même contrôle à 1280×720, 2560×1440 et 3840×2160 (fenêtre réelle seulement), capture des en-têtes en 4K.
 	if DisplayServer.get_name() != "headless":
@@ -499,6 +500,7 @@ func direct_et_apres() -> void:
 			for i in 30: await process_frame
 			await RenderingServer.frame_post_draw
 			entetes_mini_terrains("%dx%d" % [taille.x, taille.y])
+			await colonne_de_droite("%dx%d" % [taille.x, taille.y])
 			if taille.x == 3840:
 				var image := root.get_texture().get_image()
 				image.save_png(OS.get_environment("CD_SELECTION_DIRECT_CAPTURES").path_join("selection-direct-3840x2160.png"))
@@ -551,6 +553,33 @@ func direct_et_apres() -> void:
 	var courrier: Array = app.model.international.get("mail", []).filter(func(m: Dictionary): return str(m.get("id", "")) == "result/" + fixture)
 	check(not courrier.is_empty() and str(courrier[0].get("body", "")).contains("Homme du match"), "Compte rendu au courrier (%s)" % fixture)
 	check(bool(app.model.meta.calendarCadence.get("canAdvance", false)), "Jour suivant permis après la sélection")
+
+## Colonne de droite du direct sans classement ni autres matchs : fil du match et chiffres, jamais vide, dans l'écran.
+func colonne_de_droite(taille: String) -> void:
+	var limite := Time.get_ticks_msec() + 60000
+	while noeud("MatchBetweenSideFeedLine3") == null and Time.get_ticks_msec() < limite: await settle(10)
+	await settle(6)
+	var fil := noeud("MatchBetweenSideFeed")
+	var jeu := noeud("MatchBetweenSideFigures")
+	check(fil != null and jeu != null, "Direct %s : fil et chiffres à droite sans classement ni autres matchs" % taille)
+	if fil == null or jeu == null: return
+	check(noeud("MatchBetweenLiveDay0") == null and noeud("MatchBetweenLiveDay1") == null, "Direct %s : ni classement ni autres matchs" % taille)
+	var zone := rect(noeud("MatchBetweenSideFeedZone"))
+	var lignes := 0
+	for k in 14:
+		var ligne := noeud("MatchBetweenSideFeedLine%d" % k)
+		if ligne == null or ligne.modulate.a < 0.5: continue
+		lignes += 1
+		var texte: Array = ligne.find_children("*", "Label", true, false).filter(func(l: Label): return l.autowrap_mode != TextServer.AUTOWRAP_OFF)
+		check(texte.size() == 1 and not (texte[0] as Label).text.is_empty() and (texte[0] as Label).get_visible_line_count() >= 1, "Direct %s : le texte du fait %d est écrit" % [taille, k])
+		check(rect(ligne).end.y <= zone.end.y + 1.0, "Direct %s : ligne %d du fil entière" % [taille, k])
+	check(lignes >= 3, "Direct %s : au moins trois faits montrés (%d)" % [taille, lignes])
+	for cle: String in ["franchissements", "recuperations", "pieds", "plaquages_manques", "en_avant"]:
+		var chiffre := noeud("MatchBetweenSideFigure_" + cle)
+		check(chiffre != null and rect(jeu).grow(1.0).encloses(rect(chiffre)), "Direct %s : chiffre %s entier" % [taille, cle])
+	check(rect(jeu).end.y <= root.get_visible_rect().size.y and rect(jeu).end.x <= root.get_visible_rect().size.x + 1.0, "Direct %s : la colonne tient dans l'écran" % taille)
+	var barre := noeud("MatchBetweenSquadBar")
+	check(barre != null and rect(barre).end.y <= root.get_visible_rect().size.y + 1.0 and rect(jeu).end.y <= rect(barre).position.y + 1.0, "Direct %s : Mon XV reste sous la colonne" % taille)
 
 ## En-têtes des deux mini-terrains du direct (drapeau, nom de la nation) : le drapeau ne mord jamais la première lettre.
 func entetes_mini_terrains(taille: String) -> void:

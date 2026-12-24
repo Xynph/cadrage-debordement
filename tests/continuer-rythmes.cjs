@@ -77,6 +77,11 @@ const COURRIERS = [
     { express: ACTION, equilibre: 'info:veille', complet: 'info:veille' }],
   // Règle « un courrier est arrivé » (réglage courrier:true, règle du courrier du jeu) : Express ne s'arrête plus dessus.
   ['courrier arrivé en Réception, règle courrier:true', { ...base, boite: [{ id: 'b1', sujet: 'Un courrier' }] }, { express: RIEN, equilibre: 'message', complet: 'message' }, { reglages: { courrier: true } }],
+  // Lettres du conseil (24/12/2026) : un avertissement, un ultimatum ou un renvoi se voit toujours, même en Express, même sans réponse attendue.
+  ...['renvoi_avertissement', 'renvoi_ultimatum', 'renvoi_conseil'].map(type => ['lettre du conseil : ' + type, { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type, expediteur: 'Le président' }] }, tous('info:courrier:info')]),
+  ['lettre du conseil avec ignorer:[info]', { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type: 'renvoi_avertissement' }] }, tous('info:courrier:info'), { reglages: { ignorer: ['info'] } }],
+  ['lettre du conseil déjà vue hier', { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type: 'renvoi_avertissement' }] }, tous(RIEN), { before: { ...hier, boite: [{ id: 'b2', sujet: 'Le conseil', type: 'renvoi_avertissement' }] } }],
+  ['ultimatum qui attend une réponse : un seul arrêt', { ...base, boite: [{ id: 'm1', sujet: 'Ultimatum', type: 'renvoi_ultimatum' }], courrier: [mail('m1', 'action', 1)] }, tous(ACTION)],
   ['courrier arrivé en Réception, sans la règle', { ...base, boite: [{ id: 'b1', sujet: 'Un courrier' }] }, tous(RIEN)],
   ['courrier déjà vu hier, règle courrier:true', { ...base, boite: [{ id: 'b1', sujet: 'Un courrier' }] }, tous(RIEN), { before: { ...hier, boite: [{ id: 'b1', sujet: 'Un courrier' }] }, reglages: { courrier: true } }],
   // `ignorer` (outils, essais) reste respecté ; en Express, il ne retire pas le courrier qui attend une réponse.
@@ -198,4 +203,21 @@ test('Complet : chaque message du jour a son arrêt, Équilibré n’en montre q
   assert.deepEqual(C.arrets(hier, blesse, reglages(null)).queue, [], 'Équilibré : la blessure seule, le message du jour est dans la Réception');
   // Rien de neuf dans la boîte : rien en plus.
   assert.equal(C.arrets(hier, { ...base, serial: 3 }, reglages('complet')).stop, null);
+});
+
+test('Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait', () => {
+  const lettre = { id: 'b3', sujet: 'On s’arrête là', type: 'renvoi_conseil', expediteur: 'Le président' };
+  const apres = C.pourLeManager({ ...base, sansClub: true, boite: [lettre, { id: 'b4', sujet: 'Un joueur', type: 'temps_de_jeu' }] });
+  for (const rythme of C.RYTHMES) assert.deepEqual(liste(C.arrets(hier, apres, reglages(rythme))), ['info:courrier:info'], rythme);
+  assert.deepEqual(apres.boite, [lettre]);
+});
+
+test('Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club', () => {
+  const sans = C.pourLeManager({ ...hier, sansClub: true });
+  const apres = { ...base, clubNom: 'Rivaux', fixtures: 'g', squad: 'z1,z2', offers: [{ id: 'o9', player: 'Z' }] };
+  for (const rythme of C.RYTHMES) {
+    const r = C.arrets(sans, apres, reglages(rythme));
+    assert.deepEqual([liste(r), r.stop.detail], [['info:prise_de_poste'], 'Tu prends en charge Rivaux.'], rythme);
+    assert.deepEqual(liste(C.arrets(sans, { ...apres, matchReady: true }, reglages(rythme))), ['match', 'info:prise_de_poste'], rythme + ' : un match reste devant');
+  }
 });

@@ -178,7 +178,9 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var precedent := _bouton("LecteurPrecedent", "precedent", cote, C.IVOIRE_2)
 	var lecture := _bouton("LecteurLecture", "pause", cote + 4 * s, C.ARDOISE, C.CREME)
 	var suivant := _bouton("LecteurSuivant", "suivant", cote, C.IVOIRE_2)
-	var curseur := _curseur(70 * s, int(4 * s))
+	# Largeur minimale seulement : le volume prend toute la place restante. 70 élargissait le bloc au-delà du menu à 1280×720
+	# (cibles gardées à 80 %, menu à 67 %).
+	var curseur := _curseur(44 * s, int(4 * s))
 	panneau.titre = titre
 	panneau.ajuster = ajuster_titre
 	titre.resized.connect(ajuster_titre.bind(titre))
@@ -229,5 +231,6 @@ static func ajouter(rail: Control, app: Control, hauteur_pied: float) -> void:
 	bloc.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bloc.offset_left = Comp.px(12.0)
 	bloc.offset_right = -Comp.px(12.0)
-	bloc.offset_bottom = -hauteur_pied - Comp.px(6.0)
+	# Au moins l'ombre du bloc au-dessus du filet du pied (petites fenêtres : 3 px pour une ombre de 4).
+	bloc.offset_bottom = -hauteur_pied - maxi(Comp.px(6.0), C.OMBRE_TAILLE + 1)
 	bloc.offset_top = bloc.offset_bottom - 1.0

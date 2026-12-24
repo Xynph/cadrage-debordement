@@ -53,6 +53,7 @@
         "tests/courrier-sans-limite.cjs",
         "tests/courrier-sans-limite-decisions.cjs",
         "tests/courrier-changement-club.cjs",
+        "tests/finitions-renvoi.cjs",
         "tests/traitement-courriers.cjs",
         "tests/courriers-dettes-monde.cjs",
         "tests/courrier-mise-au-plancher.cjs",
@@ -182,6 +183,8 @@
         "tests/career-slots-memoire-continuer.cjs",
         "tests/career-slots-memoire-continuer-graine.cjs",
         "tests/career-slots.cjs",
+        "tests/sauvegarder-sous.cjs",
+        "tests/sauvegarder-sous-match.cjs",
         "tests/profile-safety-worker-3.cjs",
         "tests/profile-safety-worker-2.cjs",
         "tests/profile-safety-worker.cjs"

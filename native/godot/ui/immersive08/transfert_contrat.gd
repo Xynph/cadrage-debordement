@@ -731,7 +731,9 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 		if offre > 0: D.rect(barre, Rect2(L * clampf(masse / total, 0.0, 1.0), 0, maxf(6.0, L * clampf(float(offre) / total, 0.0, 1.0)), 8), K.indemnite, Charte.RAYON_PILULE)
 		D.rect(fond, Rect2(16 + L * clampf(plafond / total, 0.0, 1.0) - 2, 72, 4, 20), Charte.IVOIRE, 2).name = "Transfert_contrat_masse_plafond"
 		var mot := LF.marge_ligue(marge * 52.0)
-		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille(mot, "shield"), 34, mot, Pieces.VERT if marge > 0 else Pieces.ROUGE, "shield", "Transfert_contrat_masse_marge")
+		# À l'an, le montant est plus long : la pastille perd son icône plutôt que de le toucher.
+		var icone := "shield" if Kit.largeur(LF.montant_somme(masse), 30) + Pieces.largeur_pastille(mot, "shield") + 12.0 <= L else ""
+		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille(mot, icone), 34, mot, Pieces.VERT if marge > 0 else Pieces.ROUGE, icone, "Transfert_contrat_masse_marge")
 	else:
 		D.rect(barre, Rect2(0, 0, L * .6, 8), Pieces.VIOLET, Charte.RAYON_PILULE)
 	if offre > 0:

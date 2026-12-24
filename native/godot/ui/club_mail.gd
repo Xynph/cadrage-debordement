@@ -64,7 +64,8 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 		if not chosen.is_empty():
 			# Le libellé de la réponse est déjà dit par la bande « TA RÉPONSE » / « GABI A RÉPONDU » sous le courrier : le texte ne garde que la suite.
 			if mail.get("resultat") is String: text += "\n\n" + str(mail.resultat)
-		elif str(mail.get("status", "")) == "classe": text += "\n\nSans réponse de ta part, le dossier a été classé."
+		# Classé au départ du club (renvoi, mutation) : la phrase ne vaut que pour un courrier qui attendait une réponse.
+		elif str(mail.get("status", "")) == "classe" and (str(mail.get("nature", "action")) == "action" or not (mail.get("reponses", []) as Array).is_empty()): text += "\n\nSans réponse de ta part, le dossier a été classé."
 		result.append({"id":str(mail.id), "subject":str(mail.get("sujet", "")), "text":text, "category":CATEGORY.get(str(mail.get("categorie", "")), "Club"),
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result

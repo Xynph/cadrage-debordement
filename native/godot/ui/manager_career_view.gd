@@ -73,10 +73,11 @@ static func _saison_pastille(saison: Variant) -> Control:
 ## `refuser` (Carrière › Mobilité) : ajoute « Refuser l'offre », bouton rouge à part entre les deux autres.
 static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refuser: Callable = Callable()) -> void:
 	var page := app.find_child("ImmersiveManagerCareer", true, false) as Control
-	# Sans club en cours de saison (renvoi-manager.cjs) : le poste se prend le lundi qui suit, pas à la saison suivante.
+	# Sans club en cours de saison (renvoi-manager.cjs) : le poste se prend tout de suite un lundi avant la séance (`immediat`),
+	# sinon le lundi qui suit, jamais à la saison suivante.
 	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager")
 	var lundi: bool = renvoi is Dictionary and str(renvoi.get("etape", "")) == "sans_club" and app.model.meta.get("phase", "") == "league"
-	var saison := "Lundi" if lundi else G.season_label(int(context.season) + 1)
+	var saison := ("Aujourd’hui" if bool(renvoi.get("immediat", false)) else "Lundi") if lundi else G.season_label(int(context.season) + 1)
 	var accepter := func(): app._command("manager_career_accept", {"context":context,"offerId":offer.id,"confirmed":true})
 	if page == null:
 		accepter.call()
