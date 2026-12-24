@@ -7,6 +7,7 @@ var app: Control
 var sortie := OS.get_environment("CD_COQUE_CAPTURES")
 var controles := 0
 var echecs := 0
+var releves: Array[String] = []
 
 func _initialize() -> void: call_deferred("executer")
 
@@ -54,8 +55,21 @@ func encre(l: Label) -> Rect2:
 	if l.vertical_alignment == VERTICAL_ALIGNMENT_CENTER: base += (l.size.y - police.get_height(corps)) / 2.0
 	return l.get_global_transform_with_canvas() * Rect2(x, base + haut, large, bas - haut)
 
+func renommer(club: Dictionary, nom: String) -> void:
+	club.name = nom
+	if club.get("presentation") is Dictionary: club.presentation.name = nom
+
+## Bulle de Gabi et son voile fermés : ils cachent la barre et assombrissent les captures.
+func sans_gabi() -> void:
+	if not is_instance_valid(app.coach): return
+	if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
+	if app.coach.get("expanded") == true: app.coach.close()
+	for n in ["GabiGuidage", "GabiVoile", "GabiBulle", "GabiPremiersPasFenetre"]:
+		var g := app.find_child(n, true, false) as CanvasItem
+		if g != null: g.hide()
+
 func noms_longs() -> void:
-	app.model.club.name = "Olympique Montferrandais Métropole Rugby"
+	renommer(app.model.club, "Olympique Montferrandais Métropole Rugby")
 	app.model.club.rank = 12
 	app.model.club.standingsOpen = true
 	for league: Dictionary in app.model.get("leagues", []):
@@ -64,7 +78,7 @@ func noms_longs() -> void:
 	var suite: Dictionary = P.next_fixture(app.model)
 	for cote in ["home", "away"]:
 		if suite.get(cote) is Dictionary and str(suite[cote].get("id", "")) != str(app.model.club.id):
-			suite[cote].name = "Meadowbridge-sur-Tamise United Rugby Football Club"
+			renommer(suite[cote], "Meadowbridge-sur-Tamise United Rugby Football Club")
 
 func executer() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -79,15 +93,18 @@ func executer() -> void:
 			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
 			await attendre(6)
 			for ecran in ECRANS:
-				app._navigate(ecran)
-				app._render(false)
-				await attendre(30 if not sortie.is_empty() else 8)
-				if is_instance_valid(app.coach): app.coach.close()
+				if app.route == ecran: app._render(false)
+				else: app._navigate(ecran)
+				await attendre(30 if not sortie.is_empty() else 12)
+				sans_gabi()
 				await attendre(3)
-				await controler("%s %dx%d %s" % [noms, taille.x, taille.y, ecran], taille)
+				controler("%s %dx%d %s" % [noms, taille.x, taille.y, ecran], taille)
 				if not sortie.is_empty() and taille.y < 1440:
-					await create_timer(.6).timeout
+					await create_timer(1.0).timeout
+					sans_gabi()
+					await attendre(3)
 					root.get_texture().get_image().save_png(sortie.path_join("%s-%s-%d.png" % [noms, ecran.to_lower().replace("é", "e"), taille.x]))
+	for ligne: String in releves: print("COQUE_RELEVE ", ligne)
 	print("COQUE_1280 : %d contrôles, %d échec(s)" % [controles, echecs])
 	app.closing = true
 	app.bridge.stop()
@@ -174,4 +191,4 @@ func controler(ou: String, taille: Vector2i) -> void:
 		if c == null: continue
 		var r := reel(c)
 		releve.append("%s=%.1f,%.1f,%.1f,%.1f%s" % [id, r.position.x, r.position.y, r.size.x, r.size.y, " « " + (c as Label).text + " »" if c is Label else ""])
-	print("COQUE_RELEVE ", ou, " | ", " | ".join(releve))
+	if not petite: releves.append(ou + " | " + " | ".join(releve))
