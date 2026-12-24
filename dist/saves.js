@@ -57,11 +57,26 @@ function commonSourcePlayer(p){if(typeof CDCommonRosters==='undefined')return nu
 function commonYoungPlayer(p,s){return commonSourcePlayer(p)?.age===15||worldCareerActive(s)&&CDWorldCareer.sourcePlayer(s,p.id)?.age===15;}
 function rosterFoundationRegistry(s){return commonDatabaseActive(s)&&typeof CDRosterFoundation!=='undefined'?CDRosterFoundation.resolve(s.rosterFoundation):null;}
 function rosterFoundationActive(s){return !!rosterFoundationRegistry(s);}
+// Vrai seulement si les deux valeurs sont des données JSON de même forme et de mêmes valeurs (clés dans le même ordre) : leurs
+// textes JSON sont alors identiques ; faux ne dit rien, l'appelant compare alors les textes.
+function saveMemeJson(a,b){
+ if(a===b)return a===a;
+ if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
+ const tableau=nativeSaveIsArray(a);
+ if(tableau!==nativeSaveIsArray(b))return false;
+ if(tableau){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!saveMemeJson(a[i],b[i]))return false;return true;}
+ if(Object.prototype.toString.call(a)!=='[object Object]'||Object.prototype.toString.call(b)!=='[object Object]'||typeof a.toJSON==='function'||typeof b.toJSON==='function')return false;
+ const ka=Object.keys(a),kb=Object.keys(b);
+ if(ka.length!==kb.length)return false;
+ for(let i=0;i<ka.length;i++){const k=ka[i];if(k!==kb[i]||!saveMemeJson(a[k],b[k]))return false;}
+ return true;
+}
+function saveSameJson(a,b){return saveMemeJson(a,b)||JSON.stringify(a)===JSON.stringify(b);}
 function validateRosterProfile(p,s){
  const reference=rosterFoundationRegistry(s)?.players[p.id];
  const national=worldCareerActive(s)?CDWorldCareer.edition(s).registry.nationaleQualifications?.[p.id]?.roles:undefined;
- saveCheck(national?JSON.stringify(p.nationaleQualifications)===JSON.stringify(national):p.nationaleQualifications===undefined,'Qualification fédérale d’effectif invalide.');
- saveCheck(reference?saveObject(p.rosterProfile)&&JSON.stringify(p.rosterProfile)===JSON.stringify(reference):p.rosterProfile===undefined,'Référence initiale d’effectif invalide.');
+ saveCheck(national?saveSameJson(p.nationaleQualifications,national):p.nationaleQualifications===undefined,'Qualification fédérale d’effectif invalide.');
+ saveCheck(reference?saveObject(p.rosterProfile)&&saveSameJson(p.rosterProfile,reference):p.rosterProfile===undefined,'Référence initiale d’effectif invalide.');
  if(reference)saveCheck(p.pos===reference.position.primary&&p.fam===FAMILIES[POS.indexOf(reference.position.primary)],'Qualification initiale d’effectif invalide.');
 }
 function validateCommonPlayer(p,s){const original=commonSourcePlayer(p),reference=rosterFoundationRegistry(s)?.players[p.id];const source=original&&reference?.position.basis==='official'?{...original,gameplayPosition:reference.position.primary}:original;saveCheck(!!source,'Identifiant de base commune inconnu.');for(const key of ['lnrRatingsVersion','lnrGroup','lnrNationality','gameplayPosition','birthYear','birthDate','ageEstimated','potential'])saveCheck(p[key]===(key==='potential'&&s.careerVariation!==undefined?nativeCareerVariation.sourcePotential(source.potential,p.id,s.careerVariation):source[key]),'Profil de base commune incompatible : '+key);saveCheck(saveObject(p.attributesV2)&&Object.keys(p.attributesV2).length===36&&Object.keys(source.attributesV2).every(k=>saveNumber(p.attributesV2[k],20,97)),'Attributs de base commune invalides.');saveCheck(saveObject(p.skills)&&Object.keys(p.skills).length===11,'Compétences de base commune invalides.');saveCheck(saveObject(p.hiddenTraitsV2)&&Object.keys(p.hiddenTraitsV2).length===Object.keys(source.hiddenTraitsV2).length&&Object.keys(source.hiddenTraitsV2).every(k=>p.hiddenTraitsV2[k]===source.hiddenTraitsV2[k]),'Traits de base commune invalides.');saveCheck(Object.keys(p).filter(k=>k.startsWith('lnr')).every(k=>['lnrRatingsVersion','lnrGroup','lnrNationality'].includes(k)),'Métadonnées de base commune invalides.');}

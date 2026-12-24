@@ -62,9 +62,23 @@ module.exports = function careerVariation(dependencies = {}) {
     return { potential: result.potential, current: result.current };
   }
 
+  // Le tirage ne dépend que de la graine, de l'option « varyCurrent » et de l'identifiant : mémorisé (validation de chaque
+  // joueur du monde à chaque commande). validate(config) reste appelé à chaque fois.
+  const tirages = new Map();
   function draws(config, id) {
     validate(config);
     check(typeof id === 'string' && id.length > 0, 'identifiant de joueur absent.');
+    const cle = config.seed + (config.varyCurrent ? '+' : '-') + id;
+    let result = tirages.get(cle);
+    if (result === undefined) {
+      result = tire(config, id);
+      if (tirages.size >= 20000) tirages.clear();
+      tirages.set(cle, result);
+    }
+    return result;
+  }
+
+  function tire(config, id) {
     // 68% of potentials and 84% of levels are unchanged or shifted by one.
     const draw = (channel, buckets) => {
       let value = hash(config.seed,id,channel) % 1000;

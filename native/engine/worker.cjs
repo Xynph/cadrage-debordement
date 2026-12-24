@@ -456,7 +456,7 @@ function createBridge(options={}){
      /* Clubs : texte assemblé club par club (identique à JSON.stringify d'un tableau sans toJSON), gardé pour la
         projection (state-versions.cjs, clubs~others) qui n'a alors plus à resérialiser les autres clubs. */
      const v=state[key];
-     if(key==='clubs'&&Array.isArray(v)&&Object.getPrototypeOf(v)===Array.prototype&&typeof v.toJSON!=='function'){clubs=new Array(v.length);for(let i=0;i<v.length;i++)clubs[i]=JSON.stringify(v[i])??'null';text='['+clubs.join(',')+']';}
+     if(key==='clubs'&&Array.isArray(v)&&typeof v.toJSON!=='function'){clubs=new Array(v.length);for(let i=0;i<v.length;i++)clubs[i]=JSON.stringify(v[i])??'null';text='['+clubs.join(',')+']';}
      else text=JSON.stringify(v);
      if(text===undefined)continue;texts.set(key,text);parts.push(JSON.stringify(key)+':'+text);}
     const whole='{'+parts.join(',')+'}';
@@ -1867,13 +1867,17 @@ function createBridge(options={}){
     // n'existait pas encore quand elle a été prise).
     const lightDecision=!advancesCareer&&!SYNC_COMMANDS.has(command)&&!restoring&&(!resumeCheckpoint||!!replay);
     const defer=(journalMode||deferredCommits)&&lightDecision;let mutating=false,selectionCoup=false;
+    const decisionOrdinaire=!defer&&!replay&&!SYNC_COMMANDS.has(command);
     try{
      // Avance du calendrier (jour, clôture de semaine, coup d'envoi, saison) : la commande se termine toujours par
      // save() puis la validation (voir plus bas) ; les save() internes du moteur (fin de semaine, coup d'envoi…)
      // sérialisaient donc ~25 Mo pour rien. Ils sont différés comme pour une décision ; une lecture de la carrière
      // enregistrée pendant la commande la sérialise d'abord (storage.getItem).
      // Création : même règle, la commande se termine aussi par save() puis la validation complète.
-     if(defer||(advancesCareer||command==='new_career')&&!restoring&&!resumeCheckpoint){deferringSave??=run('(function(){if(S&&!validatingStartup)lastSaveError=false;})');realSave=ctx.save;ctx.save=deferringSave;savesDeferred=true;}
+     // Décision ordinaire (ni journal, ni rejeu, ni commande synchrone) : même fin de commande (save() puis validation,
+     // plus bas), donc même règle ; sans elle, chaque save() interne d'une décision (tactique, rendez-vous, conférence…)
+     // sérialisait ~25 Mo de plus, deux fois par commande.
+     if(defer||(advancesCareer||command==='new_career'||decisionOrdinaire)&&!restoring&&!resumeCheckpoint){deferringSave??=run('(function(){if(S&&!validatingStartup)lastSaveError=false;})');realSave=ctx.save;ctx.save=deferringSave;savesDeferred=true;}
      ctx.nativePayload=JSON.parse(JSON.stringify(payload));
      ctx.nativeRejeuAnciensTransferts=!!replay&&decisionTransfert(command)&&replay.transferts===undefined;
      ctx.nativeRejeuAncienneCloture=!!replay&&advancesCareer&&replay.transferts===undefined;
