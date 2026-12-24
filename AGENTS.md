@@ -40,6 +40,10 @@
   La batterie complète tourne chaque nuit sur `main` (décision de Léo, 21/12/2026 ; avant : chaque heure) ; rouge après une relance :
   « MAIN ROUGE » sur #591 et retour arrière automatique si une seule PR est en cause.
   Main rouge : le corriger avant toute autre fusion.
+- **Vérifier avant de passer en prête** (accord de Léo, 24/12/2026) : dérouler la commande `verify`
+  (`.claude/skills/verify/SKILL.md`, copie dans `.agents/skills/verify/`) : écrans et moteur voisins rejoués, essais pour casser,
+  bloc « Vérifié / Non vérifié » dans la PR.
+- **Objectif de vitesse** : neuf PR sur dix vertes en 20 min au plus (`node scripts/mesure-ci-pr.cjs`, [détail](docs/fusion-rapide.md)).
 - Expliquer chaque phase en une phrase, rendre le résultat, le lien de PR et
   la prochaine étape. Messages courts.
 - **Un chantier par conversation** (règle de base de Léo, 14/12/2026) : chaque
