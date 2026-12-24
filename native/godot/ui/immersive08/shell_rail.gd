@@ -26,30 +26,25 @@ static func club_context(model: Dictionary) -> String:
 	var rank := P.rank_ordinal(club)
 	return division if rank == "—" else division + " · " + rank
 
-## « Division · rang » ajusté à `room` (unités de référence) : [texte, taille, lignes, police]. Une ligne en 16 (12 px à
+## « Division · rang » ajusté à `room` (unités de référence) : [texte, taille, lignes]. Une ligne en 16 (12 px à
 ## 1920), sinon deux lignes, puis la taille descend jusqu'au plancher de 12 px réels ; si cela ne suffit toujours pas,
-## la division est raccourcie avec « … » mais « · rang » reste entier. Petite fenêtre (1280 × 720, 1366 × 768) : avant la
-## troisième ligne, le texte passe en Barlow Condensed (celle des entrées du menu), qui tient sur deux lignes.
+## la division est raccourcie avec « … » mais « · rang » reste entier.
 static func fit_context(context: String, rank: String, room: float) -> Array:
-	if Outils._rw(C.BODY, context, 16) <= room: return [context, 16.0, 1, C.BODY]
+	if Outils._rw(C.BODY, context, 16) <= room: return [context, 16.0, 1]
 	var size := 16.0
 	while true:
-		if D.title_lines(C.BODY, context, Outils._fpx(size), room * C.density) <= 2: return [context, size, 2, C.BODY]
+		if D.title_lines(C.BODY, context, Outils._fpx(size), room * C.density) <= 2: return [context, size, 2]
 		if Outils._fpx(size) <= Outils._coque_floor or size <= 1.0: break
 		size -= 1.0
-	var font: Font = C.BODY
-	if C.dense():
-		font = C.DISPLAY
-		if D.title_lines(font, context, Outils._fpx(size), room * C.density) <= 2: return [context, size, 2, font]
 	# Au plancher de 12 px : trois lignes plutôt qu'une division coupée.
-	if D.title_lines(font, context, Outils._fpx(size), room * C.density) <= 3: return [context, size, 3, font]
+	if D.title_lines(C.BODY, context, Outils._fpx(size), room * C.density) <= 3: return [context, size, 3]
 	var suffix := " · " + rank if not rank.is_empty() and context.ends_with(" · " + rank) else ""
 	var division := context.trim_suffix(suffix)
 	while division.length() > 1:
 		division = division.substr(0, division.length() - 1).strip_edges()
 		var candidate := division + "…" + suffix
-		if D.title_lines(font, candidate, Outils._fpx(size), room * C.density) <= 2: return [candidate, size, 2, font]
-	return [context, size, 2, font]
+		if D.title_lines(C.BODY, candidate, Outils._fpx(size), room * C.density) <= 2: return [candidate, size, 2]
+	return [context, size, 2]
 static func _rail_entries(app: Control) -> Array:
 	return Menu.entrees(app) if Menu.actif(app) else Shell.RAIL_SECTIONS
 
@@ -147,7 +142,6 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 	name_label.name = "ImmersiveClubName"
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if lines == 2 else TextServer.AUTOWRAP_OFF
 	name_label.max_lines_visible = 2
-	if C.dense(): name_label.add_theme_constant_override("line_spacing", 0)
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	# La taille minimale mise en cache (texte sur une ligne) bornerait la largeur : on la recalcule avant de placer.
 	name_label.update_minimum_size()
@@ -158,16 +152,13 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 	# puis la division se raccourcit — le rang n'est jamais perdu ; texte complet en infobulle.
 	var rank := "" if national or P.rank_ordinal(app.model.get("club", {}) if app.model.get("club") is Dictionary else {}) == "—" else P.rank_ordinal(app.model.club)
 	var fitted := fit_context(context, rank, room)
-	var sub_font: Font = fitted[3]
-	var sub_line := sub_font.get_height(Outils._fpx(float(fitted[1]))) / C.density
+	var sub_line := C.BODY.get_height(Outils._fpx(float(fitted[1]))) / C.density
 	var sub_height := maxf(21.0, sub_line) * int(fitted[2])
 	var sub_top := top + line_height * lines + 2
 	var header_height := maxf(Shell.RAIL_HEADER, sub_top + sub_height + 30.0)
 	D.place(header, Rect2(0, 0, Shell.RAIL_WIDTH, header_height))
-	var sub := Outils._label(header, Rect2(96, sub_top, room, sub_height), str(fitted[0]), float(fitted[1]), C.MUTED, sub_font)
+	var sub := Outils._label(header, Rect2(96, sub_top, room, sub_height), str(fitted[0]), float(fitted[1]), C.MUTED, C.BODY)
 	sub.name = "ImmersiveClubContext"
-	# L'interligne du thème n'est pas compté dans la hauteur de l'en-tête : à 1280 × 720 le texte touchait le liseré.
-	if C.dense(): sub.add_theme_constant_override("line_spacing", 0)
 	sub.tooltip_text = context
 	sub.set_meta("context_complet", context)
 	sub.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING

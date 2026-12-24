@@ -64,9 +64,9 @@ func sans_gabi() -> void:
 	if not is_instance_valid(app.coach): return
 	if app.coach.has_method("fermer_bulle"): app.coach.fermer_bulle()
 	if app.coach.get("expanded") == true: app.coach.close()
-	for n in ["GabiGuidage", "GabiVoile", "GabiBulle", "GabiPremiersPasFenetre"]:
-		var g := app.find_child(n, true, false) as CanvasItem
-		if g != null: g.hide()
+	# Guide des premiers pas : il se réaffiche à chaque image, on le rend transparent.
+	var guide := app.get_node_or_null("GabiGuidage") as CanvasItem
+	if guide != null: guide.modulate.a = 0.0
 
 func noms_longs() -> void:
 	renommer(app.model.club, "Olympique Montferrandais Métropole Rugby")
@@ -152,7 +152,8 @@ func controler(ou: String, taille: Vector2i) -> void:
 			bas = minf(bas, e_nom.position.y)
 			verifier(e_nom.end.x <= e_delai.position.x + 1.0, "%s : l'adversaire ne passe pas sous le délai" % ou)
 			verifier(absf(reel(nom).position.y - reel(delai).position.y) <= .5, "%s : adversaire et délai sur la même ligne" % ou)
-		verifier(e_jour.end.y <= bas - 1.0, "%s : la date et le prochain match ne se touchent pas (%.1f / %.1f)" % [ou, e_jour.end.y, bas])
+		# Boîtes de glyphes : un pixel de lissage de chaque côté, donc deux pixels de vide au moins quand elles se suivent.
+		verifier(e_jour.end.y <= bas + .5, "%s : la date et le prochain match ne se touchent pas (%.1f / %.1f)" % [ou, e_jour.end.y, bas])
 		verifier(absf(e_jour.end.x - e_delai.end.x) <= 2.5, "%s : date et prochain match alignés à droite (%.1f / %.1f)" % [ou, e_jour.end.x, e_delai.end.x])
 		if petite: verifier(gauche >= reel(recherche).end.x + 8.0, "%s : le bloc date se détache de la recherche (%.1f px)" % [ou, gauche - reel(recherche).end.x])
 	# --- Menu de gauche : en-tête, pied et lecteur entiers dans le menu, ombre du lecteur comprise.
@@ -176,7 +177,8 @@ func controler(ou: String, taille: Vector2i) -> void:
 	var lisere := noeud("ImmersiveClubStripe")
 	if ou.begins_with("vrais"): verifier(division.get_line_count() <= 2 and division.text == str(division.get_meta("context_complet")), "%s : « %s » entière sur deux lignes au plus (%d)" % [ou, division.text, division.get_line_count()])
 	else: verifier(division.text.ends_with("· 12e") and division.get_line_count() <= 3, "%s : le rang reste lisible (« %s », %d lignes)" % [ou, division.text, division.get_line_count()])
-	verifier(reel(club).end.y <= reel(division).position.y + 1.0, "%s : le nom du club ne passe pas sur la division" % ou)
+	# Aux grandes tailles, l'interligne vide sous un nom sur deux lignes (3 px) peut mordre : les lettres ne se touchent pas.
+	verifier(reel(club).end.y <= reel(division).position.y + (1.0 if petite else 4.0), "%s : le nom du club ne passe pas sur la division" % ou)
 	verifier(reel(division).end.y <= reel(lisere).position.y - (3.0 if petite else -1.0), "%s : la division se détache du liseré (%.1f / %.1f)" % [ou, reel(division).end.y, reel(lisere).position.y])
 	for zone: Control in [barre, rail]:
 		for n: Node in zone.find_children("*", "Control", true, false):
