@@ -56,7 +56,7 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 		var montant := _grand(bandeau, 28, 112, G.euros(disponible), 60, teinte)
 		montant.name = "FinanceTransferAvailable"
 		var tx := 28.0 + montant.size.x / C.density + 16.0
-		var detail := "/ %s · engagé %s" % [G.euros(total), G.euros(transfert.get("depense", 0))]
+		var detail := "/ %s · engagé %s" % [G.euros(total), G.euros(Budget.engaged(transfert))]
 		if C.BODY.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > 590.0 - tx: detail = "/ " + G.euros(total)
 		Brique._texte(bandeau, tx, 110, detail, 20, Charte.IVOIRE_2, 590.0 - tx)
 		D.bar(bandeau, Rect2(28, 134, 552, 12), disponible * 100.0 / total if total > 0.0 else 0.0, teinte)

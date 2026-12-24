@@ -3,6 +3,7 @@ extends RefCounted
 ## (anneaux, tuiles chiffre, barres). Échap, ✕ ou clic à côté les ferment. La frise et les cartes de décision de
 ## l'ancienne salle (21/11/2026) sont parties avec elle le 07/12/2026 : la discussion les remplace.
 ## Les données viennent toutes de la projection du moteur (clubStrategy) : rien n'est calculé ici hors mise en forme.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const P = preload("res://ui/immersive08/pastilles_club.gd")
@@ -283,8 +284,8 @@ static func contenu_moyens(finance: Dictionary) -> Control:
 	var marge: Variant = null
 	if nombre(finance.get("weeklyIncome")) and nombre(finance.get("weeklyCosts")): marge = float(finance.weeklyIncome) - float(finance.weeklyCosts)
 	var signe := ("▲ " if float(marge) >= 0.0 else "▼ ") if nombre(marge) else ""
-	grille.add_child(tuile(euros(finance.get("cash")), "Trésorerie", Charte.IVOIRE, "money", "BoardWindowCash", Callable(), 28))
-	grille.add_child(tuile(signe + euros(marge), "Marge / sem.", (Charte.GAIN if float(marge) >= 0.0 else Charte.PERTE) if nombre(marge) else Charte.IVOIRE, "", "BoardWindowMargin", Callable(), 28))
+	grille.add_child(tuile(euros(finance.get("cash")), LF.libelle("tresorerie"), Charte.IVOIRE, "money", "BoardWindowCash", Callable(), 28))
+	grille.add_child(tuile(signe + euros(marge), LF.intitule("marge"), (Charte.GAIN if float(marge) >= 0.0 else Charte.PERTE) if nombre(marge) else Charte.IVOIRE, "", "BoardWindowMargin", Callable(), 28))
 	grille.add_child(tuile(entier(finance.get("remainingWeeks")), "Semaines restantes", Charte.IVOIRE, "calendar", "BoardWindowWeeks", Callable(), 28))
 	c.add_child(grille)
 	if nombre(finance.get("weeklyIncome")) and nombre(finance.get("weeklyCosts")):
@@ -296,7 +297,7 @@ static func contenu_moyens(finance: Dictionary) -> Control:
 		c.add_child(BarreEmpilee.new([{"valeur": revenus, "affichage": "%d k€ /sem." % revenus, "libelle": "revenus", "couleur": Charte.GAIN}]))
 		c.add_child(BarreEmpilee.new([{"valeur": k.call(salaires), "affichage": "%d k€ /sem." % k.call(salaires), "libelle": "salaires", "couleur": Charte.INTENSIF}, {"valeur": autres, "affichage": "%d k€ /sem." % autres, "libelle": "autres coûts", "couleur": Charte.PERTE}]))
 	var bas := rangee(8)
-	bas.add_child(tuile(euros(finance.get("finPrevue", finance.get("baseForecast"))), "Fin de saison", Charte.MORAL, "flag", "BoardWindowForecast", Callable(), 28))
+	bas.add_child(tuile(euros(finance.get("finPrevue", finance.get("baseForecast"))), LF.libelle("fin_de_saison"), Charte.MORAL, "flag", "BoardWindowForecast", Callable(), 28))
 	var notice := str(finance.get("notice", "")).replace("Montants de jeu fictifs.", "").strip_edges()
 	if not notice.is_empty():
 		var i := P.info(notice, "i", "BoardWindowFinanceInfo")

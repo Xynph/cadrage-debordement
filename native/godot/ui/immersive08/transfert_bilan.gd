@@ -1,5 +1,6 @@
 extends RefCounted
 
+const LF = preload("res://ui/libelles_finance.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -32,7 +33,7 @@ static func _contexte(panneau: Control, bilan: Dictionary, libre: bool) -> void:
 	_valeur(panneau, 32, 91, "Poste", str(bilan.get("poste") if bilan.get("poste") != null else "—"))
 	_valeur(panneau, 430, 91, "Rôle convenu", str(ROLES.get(bilan.get("role"), "Non renseigné")))
 	var indemnite: Variant = bilan.get("indemnite")
-	_valeur(panneau, 828, 91, "Prime à la signature" if libre else "Indemnité", "—" if indemnite == null else T.argent(indemnite))
+	_valeur(panneau, 828, 91, LF.libelle("prime_signature") if libre else LF.libelle("indemnite"), "—" if indemnite == null else T.argent(indemnite))
 	var salaire: Variant = bilan.get("salaire")
 	var saisons := int(bilan.get("saisons", 0)) if bilan.get("saisons") != null else 0
 	var contrat := "—" if salaire == null else G.salary(salaire)

@@ -4,6 +4,7 @@ extends RefCounted
 ## puissances (masse salariale × trésorerie estimées). Liste et carte sont liées : le survol montre, un clic choisit, un
 ## second clic (ou la flèche, le nom, l'écusson) ouvre la fiche du club. Aucun montant : les positions et les fourchettes
 ## viennent de `estimation` (native/engine/club-finance-health.cjs), déjà bruitées par le moteur.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -570,7 +571,7 @@ static func _carte(app: Control, canvas: Control, zone: Rect2, liaison: Liaison)
 		point.mouse_entered.connect(liaison.survoler.bind(id))
 		point.mouse_exited.connect(liaison.survoler.bind(-1))
 		carte.points[id] = point
-	Brique._etiquette(panel, plot.position.x + plot.size.x / 2.0, zone.size.y - 20, "Masse salariale estimée →", plot.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	Brique._etiquette(panel, plot.position.x + plot.size.x / 2.0, zone.size.y - 20, LF.libelle("salaires_joueurs") + " estimés →", plot.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	var vertical := Brique._etiquette(panel, 0, 20, "Trésorerie estimée →", plot.size.y, HORIZONTAL_ALIGNMENT_LEFT)
 	vertical.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vertical.rotation = -PI / 2.0

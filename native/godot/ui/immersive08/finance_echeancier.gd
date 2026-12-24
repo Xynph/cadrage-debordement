@@ -297,9 +297,9 @@ static func _plafond(app: Control, canvas: Control, zone: Rect2, finance: Dictio
 	var limite := float(budget.get("plafondSalarial" if plafond else "limiteRecettes"))
 	var marge := float(budget.get("margePlafond" if plafond else "margeRecettes", 0))
 	var masse := float(budget.get("masseSalariale", limite - marge))
-	return _jauge(canvas, zone, "FinanceWagesCap", "Plafond salarial" if plafond else "Limite 52 % recettes",
-		"marge " + G.salary_gap(F._annual_to_weekly(marge)), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
-		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), LF.somme(F._annual_to_weekly(masse))],
+	return _jauge(canvas, zone, "FinanceWagesCap", LF.libelle("plafond") if plafond else "Limite 52 % recettes",
+		LF.marge_ligue(marge) if plafond else "Reste " + LF.montant_ligue(marge), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
+		"%s %s · joueurs %s %s" % ["Plafond" if plafond else "Limite", LF.montant_ligue(limite), LF.montant_ligue(masse), LF.unite("plafond")],
 		masse / maxf(1.0, limite), 0.0, "Salaires des joueurs et plafond de la ligue" if plafond else "Salaires des joueurs et limite de la ligue",
 		func(): F._ouvrir_onglet(app, "budget"))
 

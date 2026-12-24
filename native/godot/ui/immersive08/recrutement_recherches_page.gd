@@ -461,7 +461,7 @@ static func _fenetre(page: Control, app: Control, e: Dictionary, bas: float) -> 
 	_curseur(fond, app, x, 436, large_droite - 330, "Salaire /sem. maximum", "NouvelleSalaire", [1000, Donnees.SALAIRE_MAX, 500, e.salaire],
 		func(_a: float, b: float): return "Sans limite" if int(b) >= Donnees.SALAIRE_MAX else G.euros(int(b)),
 		func(_a: float, b: float): app.management_ui.market.recherche_brouillon.salaire = int(b))
-	_curseur(fond, app, x, 534, large_droite - 330, "Prix maximum", "NouvellePrix", [0, Donnees.PRIX_MAX, 50000, e.prix],
+	_curseur(fond, app, x, 534, large_droite - 330, "Indemnité maximale", "NouvellePrix", [0, Donnees.PRIX_MAX, 50000, e.prix],
 		func(_a: float, b: float): return "Sans limite" if int(b) >= Donnees.PRIX_MAX else "Libre" if int(b) == 0 else G.euros(int(b)),
 		func(_a: float, b: float): app.management_ui.market.recherche_brouillon.prix = int(b))
 	var Jauges: Script = load("res://ui/immersive08/jauges_reglement.gd")

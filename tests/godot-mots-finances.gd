@@ -175,6 +175,12 @@ func parcours() -> void:
 	attendre_texte(app.body, millions(masse).trim_suffix(" M€") + " / " + millions(plafond), "Recrutement, base")
 	await ecran("recrutement-base", app)
 	await conseil()
+	# Fenêtre de la jauge du plafond (barre du haut).
+	if await presser(app, "ImmersiveGaugeWage"):
+		attendre_texte(root, "Marge salariale " + marge, "Jauge du plafond")
+		await capturer("jauge-plafond")
+		app._navigate("Bureau")
+		await poser()
 	# Contrats.
 	app._navigate("Effectif")
 	await poser(16)
@@ -251,5 +257,8 @@ func executer() -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(t)
 		await poser(30)
 		await parcours()
+	if not sortie.is_empty():
+		var f := FileAccess.open(sortie.path_join("echecs.txt"), FileAccess.WRITE)
+		if f != null: f.store_string("\n".join(PackedStringArray(echecs)))
 	print("MOTS_FINANCES ", JSON.stringify({"controles": controles, "plafond": millions(plafond), "masse": millions(masse), "failures": echecs}))
 	quit(0 if echecs.is_empty() else 1)

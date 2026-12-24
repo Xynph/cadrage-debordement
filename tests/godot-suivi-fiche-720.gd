@@ -115,7 +115,7 @@ func controler_masse() -> void:
 		var texte := ""
 		for n: Node in carte.find_children("*", "Label", true, false): texte += (n as Label).text + " | "
 		var attendu: String = Periode.period_label(true)
-		verifier(texte.to_lower().contains(("Masse salariale " + attendu).to_lower()), "soirée (%s) : « Masse salariale » sans sa période %s dans « %s »" % [periode, attendu, texte])
+		verifier(texte.to_lower().contains(("Salaires joueurs " + attendu).to_lower()), "soirée (%s) : « Salaires joueurs » sans sa période %s dans « %s »" % [periode, attendu, texte])
 		soiree.free()
 	Periode.configure("weekly")
 

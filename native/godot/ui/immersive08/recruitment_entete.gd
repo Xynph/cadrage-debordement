@@ -52,22 +52,22 @@ func _tuiles() -> void:
 	var cash: Variant = app.model.get("finance", {}).get("cash")
 	var fee: Variant = _selected.get("fee") if not _selected.is_empty() and tab != 3 else null
 	if budget.is_empty():
-		_tuile(1700, 380, "Trésorerie du club", G.euros(cash) if cash is int or cash is float else "—", "", "RecruitmentTransferBudget", true, "Trésorerie du club")
+		_tuile(1700, 380, LF.libelle("tresorerie"), G.euros(cash) if cash is int or cash is float else "—", "", "RecruitmentTransferBudget", true, LF.libelle("tresorerie"))
 	else:
 		var total := Budget.season_total(budget)
-		var depense := int(budget.get("depense", 0))
+		var depense := Budget.engaged(budget)
 		var part := roundi(100.0 * depense / total) if total > 0 else 0
-		var alloue := _tuile(1130, 292, "Budget alloué", G.euros(total), "", "RecruitmentBudgetAllocated", false, "")
+		var alloue := _tuile(1130, 292, LF.libelle("transferts_alloue"), G.euros(total), "", "RecruitmentBudgetAllocated", false, "")
 		alloue.tooltip_text = Budget.allocated(budget)
 		# Part engagée : une barre sous le montant (le pourcentage est dit au survol).
-		var engage := _tuile(1430, 262, "Engagé", G.euros(depense), "", "RecruitmentBudgetSpent", false, "")
+		var engage := _tuile(1430, 262, LF.libelle("transferts_engage"), G.euros(depense), "", "RecruitmentBudgetSpent", false, "")
 		var barre := D.rect(engage, Rect2(16, 98, 262 - 32, 8), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		barre.name = "RecruitmentBudgetShare"
 		if part > 0: D.rect(barre, Rect2(0, 0, maxf(8.0, (262 - 32) * clampf(float(part) / 100.0, 0, 1)), 8), Charte.IVOIRE_2, Charte.RAYON_PILULE)
 		engage.tooltip_text = "%d %% du budget" % part
-		var apres := Budget.LABEL
+		var apres := LF.libelle("budget_transferts")
 		if fee is int or fee is float: apres = "%s après l’offre" % G.euros(int(budget.get("disponible", 0)) - int(fee))
-		var restant := _tuile(1700, 380, "Restant", Budget.remaining(budget), apres, "RecruitmentTransferBudget", true, Budget.LABEL)
+		var restant := _tuile(1700, 380, LF.libelle("transferts_restant"), Budget.remaining(budget), apres, "RecruitmentTransferBudget", true, Budget.LABEL)
 		restant.tooltip_text = Budget.detail(budget, cash)
 	var finances := _pastille(tiles, 2248, 88, "Finances", "money", "RecruitmentFinances", Charte.IVOIRE_2, func(): app.navigation_controller.open_entity({"kind":"finance", "id":"summary"}), false, true)
 	finances.tooltip_text = "Finances du club"

@@ -867,7 +867,7 @@ static func _recap(toile: Control, dessin: Control, ctx: Dictionary, d: Dictiona
 	ctx.years.modulate.a = 1.0 if ctx.years.get_line_edit().has_focus() else 0.0
 	ctx.years.visible = not manque
 	y += 60
-	var l_prime := _ligne(R, y, W, "NegoLignePrime", "Prime" if C.density < .6 else "Prime de prolongation", "money", K.prime, "attente" if manque else str(d.prime))
+	var l_prime := _ligne(R, y, W, "NegoLignePrime", "Prime" if C.density < .6 else LF.libelle("prime_prolongation"), "money", K.prime, "attente" if manque else str(d.prime))
 	y += 60
 	var l_ecart := _ligne(R, y, W, "NegoTuileEcart", "Écart avec l’agent", "renew", K.demande, "attente" if manque else str(d.salaire))
 	y += 60
@@ -887,7 +887,7 @@ static func _recap(toile: Control, dessin: Control, ctx: Dictionary, d: Dictiona
 		T.chiffre(l_ecart, W - 40, 40, ("+" if ecart > 0 else "−" if ecart < 0 else "") + Salary.exact_amount(absi(ecart)), couleur_etat(str(d.salaire)), vf, 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTuileEcartValeur"
 		Pieces.rendre_cliquable(l_sal, Vector2(wl, 60), func(): Offre._fenetre_salaire(toile, d), "NegoLigneSalaireLien", "Salaire", "", Charte.RAYON_CARTE)
 		Pieces.rendre_cliquable(l_dur, Vector2(wl - wfin - 10, 60), func(): Offre._fenetre_duree(toile, d), "NegoLigneDureeLien", "Durée", "", Charte.RAYON_CARTE)
-		Pieces.rendre_cliquable(l_prime, Vector2(wl, 60), func(): Offre._fenetre_budget(toile, d), "NegoLignePrimeLien", "Prime de prolongation", "", Charte.RAYON_CARTE)
+		Pieces.rendre_cliquable(l_prime, Vector2(wl, 60), func(): Offre._fenetre_budget(toile, d), "NegoLignePrimeLien", LF.libelle("prime_prolongation"), "", Charte.RAYON_CARTE)
 		Pieces.rendre_cliquable(l_ecart, Vector2(wl, 60), func(): Offre._fenetre_salaire(toile, d), "NegoTuileEcartLien", "Écart avec l’agent", "", Charte.RAYON_CARTE)
 	# Masse salariale et trésorerie, puis Signer : le bouton de validation de la fenêtre, seul aplat doré.
 	_budgets(toile, R, d, Rect2(16, y + 16, W - 32, 300))
@@ -938,20 +938,20 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	# Signé ou rompu : rien à ajouter (le modèle compte déjà le contrat signé).
 	if not bool(d.get("signe", false)) and not bool(d.get("retrait", false)):
 		_tag(masse, 22, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + Salary.exact_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
-	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond " + G.salary_amount(repere), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
+	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond %s %s" % [LF.montant_ligue(plafond), LF.unite("plafond")], _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
 	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", LF.libelle("salaires_joueurs"), "", Charte.RAYON_PANNEAU)
 	var tresor := D.rect(parent, Rect2(zone.position.x, zone.position.y + hm + 16, w, hm), K.fond_2, Charte.RAYON_PANNEAU, K.trait)
 	tresor.name = "NegoTransferts"
 	var fee := 0 if bool(d.get("prime_payee", false)) else maxi(0, int(d.fee))
 	var cash := float(d.cash) if (d.cash is int or d.cash is float) else 0.0
-	_titre(tresor, 22, 40, "Trésorerie", Charte.IVOIRE_2, _ft(15), w - 220)
+	_titre(tresor, 22, 40, LF.libelle("tresorerie") if bool(d.get("prime_payee", false)) else LF.libelle("tresorerie_apres"), Charte.IVOIRE_2, _ft(15), w - 220)
 	_gros(tresor, w - 22, 44, G.euros(cash - fee), Pieces.VERT if cash >= fee else Pieces.ROUGE, _ft(30), 260, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoTresorerieApres"
 	_barre(tresor, Rect2(22, 62, w - 44, 14), [[maxf(0, cash - fee), Pieces.VERT], [fee, Offre.COULEUR_PRIME]], maxf(1.0, cash))
 	# Signé : la trésorerie du modèle a déjà payé la prime ; rompu : aucune prime ne sera payée.
 	if not bool(d.get("prime_payee", false)):
 		_tag(tresor, 22, hm - 48, 32, "Prime −" + G.euros(fee), Offre.COULEUR_PRIME, "", "NegoTresoreriePrime", 14)
 		D.text(tresor, w - 22, hm - 24, "avant " + G.euros(cash), _ft(15), Charte.IVOIRE_2, 700, 260, HORIZONTAL_ALIGNMENT_RIGHT)
-	Pieces.rendre_cliquable(tresor, Vector2(w, hm), func(): Offre._fenetre_budget(toile, d), "NegoTransfertsLien", "Trésorerie", "", Charte.RAYON_PANNEAU)
+	Pieces.rendre_cliquable(tresor, Vector2(w, hm), func(): Offre._fenetre_budget(toile, d), "NegoTransfertsLien", LF.libelle("tresorerie"), "", Charte.RAYON_PANNEAU)
 
 static func _barre(parent: Node, zone: Rect2, parts: Array, total: float, repere: float = -1.0) -> void:
 	D.rect(parent, zone, Charte.PANNEAU_3, Charte.RAYON_PILULE)
@@ -972,7 +972,7 @@ static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
 		# Plafond et masse des jauges réglementaires quand elles existent, pour dire la même chose que la barre.
 		if d.get("plafond_jauges") != null: marge = float(d.plafond_jauges) - float(d.masse) * 52.0
 		var apres := float(marge) - float(d.ajout) * 52.0
-		tuiles.append([G.euros(apres), "Marge plafond / an", Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
+		tuiles.append([LF.montant_ligue(apres), LF.intitule("marge_salariale"), Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
 	Offre._fenetre(toile, "NegoFenetreMasse", LF.libelle("salaires_joueurs"), tuiles, Pieces.BLEU)
 
 

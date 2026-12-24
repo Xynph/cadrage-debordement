@@ -186,18 +186,19 @@ static func _fenetre_discussion(toile: Control, ctx: Dictionary, val: Dictionary
 static func _fenetre_budget(toile: Control, val: Dictionary) -> void:
 	var budget: Dictionary = val.budget
 	var fee := maxi(0, int(val.fee))
+	var prime := "prime_prolongation" if val.get("prolongation", false) else "prime_signature"
 	var tuiles: Array = []
 	if not budget.is_empty():
 		var reste := int(budget.get("disponible", 0)) - fee
 		tuiles = [
-			[G.euros(Budget.season_total(budget)), "Alloués par le conseil", Charte.IVOIRE, "shield"],
-			[G.euros(budget.get("depense", 0)), "Déjà engagé", Charte.IVOIRE_2, "lock"],
-			[G.euros(fee), "Cette prime", COULEUR_PRIME, "money"],
+			[G.euros(Budget.season_total(budget)), LF.libelle("transferts_alloue"), Charte.IVOIRE, "shield"],
+			[G.euros(Budget.engaged(budget)), LF.libelle("transferts_engage"), Charte.IVOIRE_2, "lock"],
+			[G.euros(fee), LF.libelle(prime), COULEUR_PRIME, "money"],
 			[G.euros(reste), "Reste", Pieces.VERT if reste >= 0 else Pieces.ROUGE, "check" if reste >= 0 else "warning"],
 		]
 	else:
-		tuiles = [[G.euros(fee), "Cette prime", COULEUR_PRIME, "money"]]
-	if val.cash is int or val.cash is float: tuiles.append([G.euros(val.cash), "Trésorerie", Charte.IVOIRE, "money"])
+		tuiles = [[G.euros(fee), LF.libelle(prime), COULEUR_PRIME, "money"]]
+	if val.cash is int or val.cash is float: tuiles.append([G.euros(val.cash), LF.libelle("tresorerie"), Charte.IVOIRE, "money"])
 	if val.get("prolongation", false) and (val.cash is int or val.cash is float):
-		tuiles.append([G.euros(int(val.cash) - fee), "Après la prime", Pieces.VERT if int(val.cash) >= fee else Pieces.ROUGE, "check" if int(val.cash) >= fee else "warning"])
-	_fenetre(toile, "OffreFenetreBudget", "Prime de prolongation" if val.get("prolongation", false) else LF.libelle("budget_transferts"), tuiles, COULEUR_PRIME)
+		tuiles.append([G.euros(int(val.cash) - fee), LF.libelle("tresorerie_apres"), Pieces.VERT if int(val.cash) >= fee else Pieces.ROUGE, "check" if int(val.cash) >= fee else "warning"])
+	_fenetre(toile, "OffreFenetreBudget", LF.libelle(prime) if val.get("prolongation", false) else LF.libelle("budget_transferts"), tuiles, COULEUR_PRIME)

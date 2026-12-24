@@ -29,7 +29,7 @@ func _columns_for(players: Array) -> Array:
 		for attribut: Array in [["touche", "TOUCHE"], ["melee", "MÊLÉE"], ["gratt", "GRATT."], ["plaq", "PLAQ."]]: definitions.append([attribut[0], attribut[1], "", 80 if dense else 70, 2])
 	if avec_fin: definitions.append(["fin", "FIN", "", 76, 2])
 	var titre_salaire := ("SAL. " if dense else "SALAIRE ") + G.salary_period(true).to_upper()
-	definitions.append_array([["indemnite", "INDEMN." if dense else "INDEMNITÉ", "Prime", 116 if dense else 140, 2], ["salaire", titre_salaire, "Salaire", 146 if dense else 150, 2]])
+	definitions.append_array([["indemnite", "PRIME", "Prime", 116 if dense else 140, 2], ["salaire", titre_salaire, "Salaire", 146 if dense else 150, 2]])
 	# Liste trop large pour l'observation : la fin de contrat (la moins utile ici) laisse sa place ; elle reste sur la fiche.
 	var pris := 128.0
 	for definition: Array in definitions: pris += float(definition[3]) + 14.0
@@ -213,7 +213,7 @@ func _sort_arrows() -> void:
 		var active := column == _sort_column()
 		button.text = str(button.get_meta("sort_caption")) + (" ↓" if _sort_descending() else " ↑") if active else str(button.get_meta("sort_caption")) + " ↕"
 		button.add_theme_color_override("font_color", Charte.IVOIRE if active else Charte.IVOIRE_2)
-		button.tooltip_text = "Trier par %s · %s · valeurs inconnues en dernier" % ["observation" if column == "Avis" else "indemnité" if column == "Prime" else column.to_lower(), "croissant au prochain clic" if active and _sort_descending() else "décroissant au prochain clic" if active else "activer le tri"]
+		button.tooltip_text = "Trier par %s · %s · valeurs inconnues en dernier" % ["observation" if column == "Avis" else LF.libelle("prime_signature").to_lower() if column == "Prime" else column.to_lower(), "croissant au prochain clic" if active and _sort_descending() else "décroissant au prochain clic" if active else "activer le tri"]
 		button.accessibility_name = button.text + " · " + button.tooltip_text
 		Listes.styler_entete(button, null, active, _sort_descending(), str(button.get_meta("sort_caption")))
 

@@ -207,7 +207,7 @@ static func _rendez_vous(app: Control, carte: Panel, rendez_vous: Array, cadre: 
 		var sommet := cadre.position.y + cadre.size.y * float(trace.call("part", cash))
 		var couleur: Color = Pieces.ORANGE if type == "derby" else Color("3fcf7e") if type == "partenaire" else Color("ecca35")
 		D.rect(carte, Rect2(x - 1, sommet, 2, maxf(2.0, y - sommet)), Color(couleur, .6)).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var texte := "Partenaire à signer" if type == "partenaire" else "%s ≈ +%s" % ["Derby" if type == "derby" else "Prime", U.amount(r.montant)]
+		var texte := "Partenaire à signer" if type == "partenaire" else "%s ≈ +%s" % ["Derby" if type == "derby" else "Classement", U.amount(r.montant)]
 		var aller: Callable = func(): app._navigate("Calendrier") if type == "derby" else _aller(app, "infrastructures" if type == "partenaire" else "budget").call()
 		var bouton := Brique._bouton(carte, Rect2(gauche, y, large, 34), texte, aller, "onglet", "", "FinanceRendezVous_%d" % n)
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER

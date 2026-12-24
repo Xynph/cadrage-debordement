@@ -8,6 +8,7 @@ extends RefCounted
 ## nego_signer, nego_rompre. Page dédiée de la coque (shell.gd `_dedicated_page`), sur la route d'où on l'ouvre ;
 ## `management_ui.nego_donnant = {cle, route}` ; `management_ui.nego_classique` garde les anciens écrans (anciennes suites).
 ## Exemple : `NegoDonnant.ouvrir(app, joueur_id, "renew")`.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -144,11 +145,11 @@ static func jeton(sujet: String, v: Variant) -> String:
 	match sujet:
 		"role": return str(ROLES.get(str(v), str(v)))
 		"saisons": return "%de saison" % int(v)
-		"prime": return "Prime signature"
+		"prime": return LF.libelle("prime_signature")
 		"clause": return "Clause de départ"
 		"logement": return "Logement"
-		"primeMatch": return "Prime/match"
-		"primeSelection": return "Prime sélection"
+		"primeMatch": return "Prime de match"
+		"primeSelection": return "Prime de sélection"
 		"hausse": return "Hausse/saison"
 		"departDescente": return "Départ si relégation"
 	return str(LIBELLES.get(sujet, sujet))
@@ -158,10 +159,10 @@ static func sans(sujet: String) -> String:
 		"departDescente": return "Pas de départ à la descente"
 		"clause": return "Sans clause de départ"
 		"logement": return "Sans logement"
-		"primeMatch": return "Sans prime/match"
-		"primeSelection": return "Sans prime sélection"
+		"primeMatch": return "Sans prime de match"
+		"primeSelection": return "Sans prime de sélection"
 		"hausse": return "Sans hausse"
-		"prime": return "Sans prime signature"
+		"prime": return "Sans prime à la signature"
 	return "Sans " + jeton(sujet, "")
 
 static func etoiles(n: int) -> String:
@@ -430,7 +431,7 @@ static func _echanges(app: Control, page: Control, d: Dictionary, b: Dictionary)
 	if bool(a.get("departDescente", false)): av.append("Départ si relégation")
 	if not av.is_empty(): lignes.append(["Avantages", " · ".join(av)])
 	if int(a.get("clause", 0)) > 0: lignes.append(["Clause de départ", G.euros(int(a.clause))])
-	if int(a.get("prime", 0)) > 0: lignes.append(["Prime signature", G.euros(int(a.prime))])
+	if int(a.get("prime", 0)) > 0: lignes.append([LF.libelle("prime_signature"), G.euros(int(a.prime))])
 	var ly := 76.0
 	for l: Array in lignes.slice(0, 6):
 		T.legende(carte_a, 18, ly, str(l[0]), 200)

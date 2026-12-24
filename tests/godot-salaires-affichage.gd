@@ -339,7 +339,7 @@ func prolongation() -> void:
 	offre.canceled.emit()
 	await stabiliser()
 
-## Plafond à l’accord de transfert (base de 52 semaines, comme le Budget) et phrase de Gabi sur un salaire trop lourd.
+## Plafond à l’accord de transfert (celui de la saison, quelle que soit la période des salaires) et phrase de Gabi sur un salaire trop lourd.
 func accord_et_gabi() -> void:
 	var vrai: Dictionary = app.model
 	app.model = vrai.duplicate(true)
@@ -348,7 +348,7 @@ func accord_et_gabi() -> void:
 	root.add_child(fond)
 	Accord._masse(app, fond, 0.0, {"masseApres": 200000, "salaire": 10000})
 	await stabiliser()
-	var attendu: String = "Plafond " + montant(12000000.0 / 52.0) + " " + UNITES[periode]
+	var attendu: String = "Plafond salarial 12,0 M€"
 	verifier(attendu in textes(fond), "Accord de transfert : %s dans %s" % [attendu, " · ".join(textes(fond))])
 	fond.queue_free()
 	app.model = vrai

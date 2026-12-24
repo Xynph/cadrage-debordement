@@ -2,6 +2,7 @@ extends Control
 ## Recrutement › Base des joueurs (maquette du 16/12/2026) : tous les joueurs en une liste (affichée par paquets),
 ## recherche libre, panneau « Filtres », puces des filtres actifs, « Au recruteur » qui préremplit la recherche ciblée.
 ## Un clic sur une ligne ouvre la fiche. Données et filtres : recrutement_base_donnees.gd.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -21,7 +22,7 @@ const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 const LARGEUR := 2248.0
 const PAQUET := 40
 const COLONNES := [["nom", "Joueur", 148.0, 390.0], ["", "Club", 560.0, 360.0], ["", "Poste", 940.0, 250.0], ["age", "Âge", 1190.0, 90.0],
-	["niveau", "Niveau", 1300.0, 140.0], ["pot", "Pot.", 1450.0, 90.0], ["salaire", "Salaire /sem.", 1560.0, 180.0], ["prix", "Prix", 1760.0, 160.0], ["", "Statut", 1940.0, 200.0]]
+	["niveau", "Niveau", 1300.0, 140.0], ["pot", "Pot.", 1450.0, 90.0], ["salaire", "Salaire /sem.", 1560.0, 180.0], ["prix", LF.libelle("indemnite"), 1760.0, 160.0], ["", "Statut", 1940.0, 200.0]]
 
 var app: Control
 var bas := 1290.0
@@ -319,12 +320,12 @@ func _pied() -> void:
 	var budgets := _carte(Rect2(736, y, 620, 166), "Budgets", "BaseBudgets")
 	var budget := Budget.data(app.model)
 	var caisse: Variant = app.model.get("club", {}).get("cash")
-	B.texte(budgets, 30, 92, "Transferts  " + (Budget.remaining(budget) if not budget.is_empty() else G.euros(caisse)), 31, Charte.IVOIRE, 800, 560)
+	B.texte(budgets, 30, 92, LF.libelle("budget_transferts") + "  " + Budget.remaining(budget) if not budget.is_empty() else LF.libelle("tresorerie") + "  " + G.euros(caisse), 31, Charte.IVOIRE, 800, 560)
 	var vue := Jauges.donnees(app)
 	if Jauges.a_masse(vue):
 		var masse := float(vue.seasons[0].wageBill)
 		var plafond := float(vue.seasons[0].cap)
-		B.texte(budgets, 30, 138, "Salaires  %s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], 31, Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, 800, 560)
+		B.texte(budgets, 30, 138, LF.libelle("masse_plafond") + "  %s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], 31, Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, 800, 560)
 
 	var conseils := _carte(Rect2(1372, y, LARGEUR - 1372, 166), "Le recruteur recommande", "BaseBesoins")
 	var x := 26.0
@@ -406,7 +407,7 @@ func _dessiner_volet() -> void:
 	y = _curseur(corps, x, y + 14, large, "Salaire /sem. maximum", "BaseFiltreSalaire", [1000, Donnees.SALAIRE_MAX, 500, f.salaire],
 		func(_a: float, b: float): return "Sans limite" if int(b) >= Donnees.SALAIRE_MAX else G.euros(int(b)),
 		func(_a: float, b: float): _f().salaire = int(b))
-	y = _curseur(corps, x, y + 14, large, "Prix maximum", "BaseFiltrePrix", [0, Donnees.PRIX_MAX, 50000, f.prix],
+	y = _curseur(corps, x, y + 14, large, "Indemnité maximale", "BaseFiltrePrix", [0, Donnees.PRIX_MAX, 50000, f.prix],
 		func(_a: float, b: float): return "Sans limite" if int(b) >= Donnees.PRIX_MAX else "Libre" if int(b) == 0 else G.euros(int(b)),
 		func(_a: float, b: float): _f().prix = int(b))
 

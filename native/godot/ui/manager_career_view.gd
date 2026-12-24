@@ -343,7 +343,7 @@ static func build(app: Control) -> Control:
 		tete.add_child(Pastilles.pastille(texte_fragiles, Pastilles.ORANGE if fragiles > 0 else Pastilles.VERT, "warning" if fragiles > 0 else "check", "Postes avec moins de deux candidats : %d." % fragiles, 17, "ManagerCareerFragiles" + G.n(year.year), func(): app._navigate("Recrutement")))
 		G.gauge(season, "Postes couverts", float(year.covered), 15, Pastilles.VERT if int(year.covered) == 15 else Pastilles.ORANGE)
 		var chiffres := _rangee(season)
-		chiffres.add_child(Pastilles.tuile(Pastilles.euros_courts(year.payroll), "masse salariale", Charte.IVOIRE, Charte.PANNEAU_2, 24, "ManagerCareerMasse" + G.n(year.year), true, func(): app._navigate("Finances")))
+		chiffres.add_child(Pastilles.tuile(Pastilles.euros_courts(year.payroll), "salaires joueurs", Charte.IVOIRE, Charte.PANNEAU_2, 24, "ManagerCareerMasse" + G.n(year.year), true, func(): app._navigate("Finances")))
 		chiffres.add_child(Pastilles.tuile(str(int(year.payments)), "semaines payées", Charte.IVOIRE, Charte.PANNEAU_2, 24, "ManagerCareerSemaines" + G.n(year.year), true, func(): app._navigate("Finances")))
 	recruitment.add_child(G.separator())
 	recruitment.add_child(G.section("Le carnet du recrutement"))

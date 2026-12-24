@@ -895,7 +895,7 @@ static func _suite(ctx: Dictionary, zone: Rect2) -> void:
 		var masse := Pastilles.euros_courts(annee.get("payroll"))
 		var mw := largeur_chiffre(masse, 22) + 8.0
 		V.chiffre(p, mx, cy + 10, masse, 22, Charte.IVOIRE, mw, HORIZONTAL_ALIGNMENT_RIGHT)
-		var bm := V.zone_cliquable(p, Rect2(mx - 132, cy - 20, 136, 40), func(): app._navigate("Finances"), "ManagerCareerMasse" + G.n(annee.get("year")), "Masse salariale", 8)
+		var bm := V.zone_cliquable(p, Rect2(mx - 132, cy - 20, 136, 40), func(): app._navigate("Finances"), "ManagerCareerMasse" + G.n(annee.get("year")), "Salaires joueurs", 8)
 		bm.custom_minimum_size = Vector2.ZERO
 		bm.tooltip_text = "%d sem." % int(annee.get("payments", 0))
 		var cx := mx - 150.0

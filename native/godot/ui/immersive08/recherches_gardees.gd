@@ -23,7 +23,7 @@ const FAMILLES := {
 const CRITERES := {"search": "", "source": "", "position": "Tous", "poste_groupe": "", "age_filter": "Tous", "budget_filter": "Toutes",
 	"available": "Tous", "observation": "Toutes", "releve_origine": "Toutes", "releve_besoins": "Tous", "releve_suivis": "Tous",
 	"sort": "Poste", "descending": false}
-const TRIS := {"Prime": "Indemnité", "Avis": "Observation"}
+const TRIS := {"Prime": "Prime à la signature", "Avis": "Observation"}
 
 ## Critères lus dans l'état du Recrutement (ou dans le fichier), complétés et ramenés à ce que la source sait filtrer.
 static func criteres(etat: Dictionary, famille: String = "") -> Dictionary:
