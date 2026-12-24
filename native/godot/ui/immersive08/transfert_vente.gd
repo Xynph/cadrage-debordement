@@ -221,7 +221,7 @@ static func _budget(app: Control, fond: Control, y: float, offre: Dictionary, a:
 	else:
 		T.chiffre(fond, 380, y + 52, "—", Charte.IVOIRE_3, 38, 120).name = "Transfert_vente_budget_aucun"
 	if nouveau != null and etat in ["recue", "relevee", "conclue"]:
-		T.texte(fond, 680, y + 41, "Disponible", Charte.IVOIRE_2, 19, 130)
+		T.texte(fond, 680, y + 41, LF.libelle("transferts_restant"), Charte.IVOIRE_2, 19, 130)
 		if ancien != null: T.chiffre_barre(fond, 840, y + 48, T.argent(ancien), 28).name = "Transfert_vente_budget_avant"
 		T.chiffre(fond, 1070, y + 50, T.argent(nouveau), Charte.IVOIRE, 34, 240).name = "Transfert_vente_budget_apres"
 	if etat in ["recue", "relevee"]: T.pastille(fond, 1330, y + 16, LF.libelle("tresorerie") + " +" + T.argent(fee), Pieces.VERT, "money", "Transfert_vente_caisse")

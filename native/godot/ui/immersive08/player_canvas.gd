@@ -3,6 +3,7 @@ extends RefCounted
 ## précédent / suivant, bandeau d'identité, onglets ; la Vue d'ensemble montre les 36 attributs au barème de la charte.
 ## Sources : effectif (« squad »), piste du marché (« market »), Espoir du centre (« academy ») ; toute valeur vient du
 ## joueur projeté, une donnée absente est omise.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Echelle = preload("res://ui/echelle_attributs.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
@@ -776,7 +777,7 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	var player_id := str(player.get("id",""))
 	var y := 96.0
 	var fee: Variant = player.get("fee")
-	_ligne(card,y,"Prime d’acquisition",G.euros(fee) if fee is int or fee is float else "—",Charte.IVOIRE,"PlayerMarketFee")
+	_ligne(card,y,LF.libelle("prime_signature"),G.euros(fee) if fee is int or fee is float else "—",Charte.IVOIRE,"PlayerMarketFee")
 	y += 34
 	_ligne(card,y,"Salaire demandé",G.salary(player.get("salary")) if player.get("salary") is int or player.get("salary") is float else "—",Charte.IVOIRE,"PlayerMarketSalary")
 	y += 34

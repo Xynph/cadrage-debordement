@@ -319,7 +319,7 @@ func _compare() -> void:
 	var mine := _own_figures()
 	var theirs := _figures(data)
 	for header: String in ["", G.club_name(own), str(data.get("name", ""))]: grid.add_child(C.label(header, 24, C.GOLD, true, 700))
-	for key: String in ["Classement", "Points", "Points pour / contre", "Réputation", "Effectif", "Âge moyen", "Masse salariale estimée"]:
+	for key: String in ["Classement", "Points", "Points pour / contre", "Réputation", "Effectif", "Âge moyen", "Salaires joueurs estimés"]:
 		grid.add_child(C.label(key, 22, C.MUTED, false))
 		grid.add_child(C.label(str(mine.get(key, "—")), 24, C.IVORY))
 		grid.add_child(C.label(str(theirs.get(key, "—")), 24, C.IVORY))
@@ -333,7 +333,7 @@ func _figures(sheet: Dictionary) -> Dictionary:
 	var identity := _identity(int(sheet.get("id", -1)))
 	var rank := int(identity.get("rank", 0))
 	return {"Classement": ("%d" % rank) if rank > 0 and P.standings_open(identity) else "—", "Points": G.n(table.get("points", 0)), "Points pour / contre": "%s / %s" % [G.n(table.get("pf", 0)), G.n(table.get("pa", 0))],
-		"Réputation": str(sheet.get("reputation", "—")), "Effectif": str(sheet.get("squadSize", "—")), "Âge moyen": _decimal(sheet.get("averageAge")), "Masse salariale estimée": _wage_text(sheet.get("wageBill"))}
+		"Réputation": str(sheet.get("reputation", "—")), "Effectif": str(sheet.get("squadSize", "—")), "Âge moyen": _decimal(sheet.get("averageAge")), "Salaires joueurs estimés": _wage_text(sheet.get("wageBill"))}
 
 func _own_figures() -> Dictionary:
 	var own: Dictionary = app.model.get("club", {})
@@ -346,7 +346,7 @@ func _own_figures() -> Dictionary:
 	var table := _identity(int(own.get("id", -1)))
 	var rank := int(table.get("rank", 0))
 	return {"Classement": str(rank) if rank > 0 and P.standings_open(table) else "—", "Points": G.n(table.get("points", 0)), "Points pour / contre": "%s / %s" % [G.n(table.get("pf", 0)), G.n(table.get("pa", 0))],
-		"Réputation": str(G.identity(own).get("base", "—")), "Effectif": str(squad.size()), "Âge moyen": _decimal(ages / squad.size() if not squad.is_empty() else null), "Masse salariale estimée": _wage_text(wages)}
+		"Réputation": str(G.identity(own).get("base", "—")), "Effectif": str(squad.size()), "Âge moyen": _decimal(ages / squad.size() if not squad.is_empty() else null), "Salaires joueurs estimés": _wage_text(wages)}
 
 static func _wage_text(weekly: Variant) -> String:
 	if not (weekly is float or weekly is int) or float(weekly) <= 0: return "—"

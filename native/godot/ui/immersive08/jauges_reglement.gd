@@ -256,7 +256,7 @@ static func _jauge_masse(zone: Control, app: Control, vue: Dictionary, x: float,
 	_chiffres(bouton, LARGEUR_MASSE, "money", morceaux)
 	var echelle := _echelle(apres, plafond)
 	_barre(bouton, Rect2(12, 37, LARGEUR_MASSE - 24, 14), masse / echelle, plafond / echelle, teinte_masse(apres, plafond), (apres - masse) / echelle)
-	bouton.accessibility_name = "Masse salariale · joueurs · %s sur %s M€" % [millions(apres), millions(plafond)]
+	bouton.accessibility_name = LF.libelle("masse_plafond") + " · %s sur %s M€" % [millions(apres), millions(plafond)]
 	bouton.tooltip_text = bouton.accessibility_name
 
 ## Moyenne de saison et, sur la Composition avant une journée de championnat, la moyenne après ce match.
@@ -372,7 +372,7 @@ static func _ouvrir(app: Control, source: Button, genre: String, apercu: Diction
 		_pastille(fond, "GaugeSheet", droite, 16, "%d %s / %d" % [int(quota.effective), str(quota.label), int(FEUILLE)], teinte_quota(float(quota.effective), float(quota.target)), true)
 	elif genre == "masse":
 		var marge := float(vue.seasons[0].cap) - float(vue.seasons[0].wageBill)
-		_pastille(fond, "GaugeMargin", droite, 16, "Marge %s M€" % millions(marge).replace("-", "−"), teinte_masse(float(vue.seasons[0].wageBill), float(vue.seasons[0].cap)))
+		_pastille(fond, "GaugeMargin", droite, 16, LF.marge_ligue(marge), teinte_masse(float(vue.seasons[0].wageBill), float(vue.seasons[0].cap)))
 
 	if apercu.is_empty() and genre == "quota": _ligne_moyenne(fond, large, quota, composition and bool(quota.get("nextIsLeague", false)))
 	_tableau(fond, tete, large, vue, apercu)

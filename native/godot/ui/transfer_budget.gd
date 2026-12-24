@@ -25,6 +25,10 @@ static func remaining(budget: Dictionary) -> String:
 static func season_total(budget: Dictionary) -> int:
 	return int(budget.get("enveloppe", 0)) + int(budget.get("report", 0)) + int(budget.get("rallonge", 0))
 
+## Engagé : indemnités et primes payées, moins les ventes. Alloué − Engagé = Restant, sur tous les écrans.
+static func engaged(budget: Dictionary) -> int:
+	return maxi(0, int(budget.get("depense", 0)) - int(budget.get("reconstitue", 0)))
+
 static func allocated(budget: Dictionary) -> String:
 	return "sur %s alloués par le conseil" % G.euros(season_total(budget))
 
@@ -42,7 +46,7 @@ static func detail(budget: Dictionary, cash: Variant) -> String:
 	if int(budget.get("rallonge", 0)) > 0 or int(budget.get("demandes", 0)) > 0:
 		lines.append("Rallonges accordées par le conseil : %s (%d sur %d possibles)" % [G.euros(budget.get("rallonge", 0)), int(budget.get("rallongesAccordees", 0)), int(budget.get("rallongeMax", 0))])
 	lines.append_array([
-		"Trésorerie du club : %s" % (G.euros(cash) if cash is int or cash is float else "—"),
+		"Trésorerie : %s" % (G.euros(cash) if cash is int or cash is float else "—"),
 		"Dépensé en indemnités et primes : %s" % G.euros(budget.get("depense", 0)),
 		"Reconstitué par les ventes : %s" % G.euros(budget.get("reconstitue", 0)),
 		"Les salaires n’entrent pas dans ce budget : ils restent dans la masse salariale · joueurs.",

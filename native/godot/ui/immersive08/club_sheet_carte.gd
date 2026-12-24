@@ -2,6 +2,7 @@ extends RefCounted
 ## « La carte d'identité » (choix de Léo n° 10, 07/12/2026) : le bandeau aux couleurs du club et la vue d'ensemble de la
 ## fiche d'un club (le club, sa saison, le face-à-face). Dessin seul : la page (club_sheet_canvas.gd) porte les données et
 ## les actions. Coordonnées de référence 2248 × 1240.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -289,7 +290,7 @@ static func vue_ensemble(page: Control) -> void:
 static func _le_club(page: Control) -> void:
 	var club := D.panel(page.workspace, Rect2(0, 0, 720, 844), "Le club", "shield", "", "ClubSheetIdentity")
 	_direction(page, club)
-	var titres := [["tactic", "Finances"], ["money", "Masse salariale"], ["target", "Objectif"], ["people", "Stratégie"], ["shield", "Maillots"], ["trophy", "Palmarès"]]
+	var titres := [["tactic", "Finances"], ["money", LF.libelle("salaires_joueurs")], ["target", "Objectif"], ["people", "Stratégie"], ["shield", "Maillots"], ["trophy", "Palmarès"]]
 	for rang in titres.size():
 		var y := 286.0 + rang * 74.0
 		# Rayure une ligne sur deux commune (ui/survol_ligne.gd), derrière les textes.

@@ -13,6 +13,16 @@ const GRANDEURS := {
 	"fin_de_saison": {"libelle": "Fin de saison prévue", "unite": "", "def": "trésorerie attendue au dernier match"},
 	"budget": {"libelle": "Budget", "unite": "/saison", "def": "résultat prévu de la saison (recettes moins charges)"},
 	"marge": {"libelle": "Marge courante", "unite": "/sem.", "def": "recettes régulières moins charges d'une semaine"},
+	"tresorerie_apres": {"libelle": "Trésorerie après prime", "unite": "", "def": "caisse une fois la prime de ce contrat payée"},
+	"plafond": {"libelle": "Plafond salarial", "unite": "/saison", "def": "salaires de la saison que la ligue autorise"},
+	"marge_salariale": {"libelle": "Marge salariale", "unite": "/saison", "def": "plafond salarial moins masse salariale des joueurs"},
+	"indemnite": {"libelle": "Indemnité", "unite": "", "def": "somme versée au club d'un joueur sous contrat"},
+	"prime_signature": {"libelle": "Prime à la signature", "unite": "", "def": "somme versée à un joueur libre qui signe"},
+	"prime_prolongation": {"libelle": "Prime de prolongation", "unite": "", "def": "somme versée à un joueur du club qui prolonge"},
+	"prime_classement": {"libelle": "Prime de classement", "unite": "/saison", "def": "versement de la ligue selon le rang final"},
+	"transferts_alloue": {"libelle": "Alloué", "unite": "", "def": "budget de transferts de la saison : conseil, report et rallonges"},
+	"transferts_engage": {"libelle": "Engagé", "unite": "", "def": "indemnités et primes payées, moins les ventes (transfer_budget.gd, engaged)"},
+	"transferts_restant": {"libelle": "Restant", "unite": "", "def": "budget de transferts encore disponible"},
 	"budget_transferts": {"libelle": "Budget de transferts", "unite": "", "def": "enveloppe d'achats encore disponible"},
 	"salaires_joueurs": {"libelle": "Salaires joueurs", "unite": "periode", "def": "salaires des joueurs, hors cotisations"},
 	"salaires_apres": {"libelle": "Salaires après signature", "unite": "periode", "def": "salaires des joueurs une fois ce contrat signé, hors cotisations"},
@@ -74,10 +84,17 @@ static func montant_somme(hebdo: Variant) -> String:
 static func somme(hebdo: Variant) -> String:
 	return montant_somme(hebdo) + " " + SalaryDisplay.period_label(true)
 
-## Repère annuel de la ligue (plafond, limite, marge) sur la même semaine : l'an ÷ 52, dans la période des Réglages.
-static func paie_annuelle(annuel: Variant, _semaines: int = 0) -> String:
+## Repère de la ligue (plafond, limite, marge salariale) : toujours le total de la saison, comme la jauge de la barre du haut,
+## quelle que soit la période des salaires. « 10,7 M€ » dès le million, « 515 k€ » en dessous.
+static func montant_ligue(annuel: Variant) -> String:
 	if not (annuel is int or annuel is float) or not is_finite(float(annuel)): return "—"
-	return SalaryDisplay.format(float(annuel) / 52.0)
+	var a := absf(float(annuel))
+	var corps := ("%.1f M€" % (a / 1000000.0)).replace(".", ",") if a >= 999500.0 else "%d k€" % roundi(a / 1000.0) if a >= 1000.0 else "%d €" % roundi(a)
+	return ("−" if float(annuel) < 0.0 and roundi(a) > 0 else "") + corps
+
+## « Marge salariale 515 k€ » ; « plafond 10,7 M€ » (à côté d'un salaire par semaine, ajouter `unite("plafond")`).
+static func marge_ligue(annuel: Variant) -> String:
+	return libelle("marge_salariale") + " " + montant_ligue(annuel)
 
 ## Masses de la paie (figures.payroll lu par projection.gd payroll()) : [id du libellé, montant hebdomadaire].
 ## Sans cotisations (carrière sans budget de saison), la masse n'est que les salaires : elle porte alors leur libellé.

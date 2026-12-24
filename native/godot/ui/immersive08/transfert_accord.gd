@@ -62,7 +62,7 @@ static func construire(app: Control, cadre: Control, titre: Label, courant: Dict
 	var zones := T.squelette(app, cadre, titre, libelle, 5 if conclu else 4, a, joueur, player_id, -1 if libre else club.get("id", seller_id), "" if libre else nom_club)
 	var corps: Rect2 = zones.corps
 	_bandeau(app, cadre, Rect2(corps.position.x, corps.position.y, corps.size.x, 84), a, joueur, conclu)
-	var rangees := [["money", "Prime à la signature" if libre else "Indemnité"], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_apres")], ["flag", "Clubs écartés"], ["people", "Effectif"]]
+	var rangees := [["money", LF.libelle("prime_signature") if libre else LF.libelle("indemnite")], ["mail", "Contrat"], ["arrow", "Arrivée"], ["shield", LF.libelle("budget_transferts")], ["rating", LF.libelle("salaires_apres")], ["flag", "Clubs écartés"], ["people", "Effectif"]]
 	if libre: rangees.remove_at(5)
 	# Joker médical : un salaire jusqu'à une date, rien d'autre à payer.
 	if a.get("joker") is Dictionary:
@@ -233,7 +233,7 @@ static func _arrivee_apres_signature(fond: Control, y: float, bilan: Dictionary)
 static func _budget(app: Control, fond: Control, y: float, accord: Dictionary) -> void:
 	var apres := int(accord.get("budgetApres", 0))
 	var avant := apres + int(accord.get("indemnite", 0))
-	T.texte(fond, 380, y + 43, "Disponible", Charte.IVOIRE_2, 19, 120)
+	T.texte(fond, 380, y + 43, LF.libelle("transferts_restant"), Charte.IVOIRE_2, 19, 120)
 	T.chiffre_barre(fond, 560, y + 50, T.argent(avant), 30).name = "Transfert_accord_budget_avant"
 	T.chiffre(fond, 800, y + 52, T.argent(apres), Pieces.VERT if apres > 0 else Pieces.ROUGE, 38, 240).name = "Transfert_accord_budget_apres"
 	T.chiffre(fond, 1060, y + 50, "▼ " + T.argent(int(accord.get("indemnite", 0))), Charte.PERTE, 30, 280).name = "Transfert_accord_budget_delta"
@@ -252,7 +252,7 @@ static func _masse(app: Control, fond: Control, y: float, accord: Dictionary) ->
 		var barre := D.rect(fond, Rect2(980, y + 30, 300, 12), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 		barre.name = "Transfert_accord_masse_barre"
 		D.rect(barre, Rect2(0, 0, maxf(12.0, 300.0 * clampf(apres / total, 0.0, 1.0)), 12), Pieces.VERT if plafond >= apres else Pieces.ROUGE, Charte.RAYON_PILULE)
-		T.texte(fond, 1300, y + 43, "Plafond " + G.salary(plafond), Charte.IVOIRE_2, 19, 260)
+		T.texte(fond, 1300, y + 43, LF.libelle("plafond") + " " + LF.montant_ligue(plafond_annuel), Charte.IVOIRE_2, 19, 260)
 
 ## Club écarté : seul le rival battu à la surenchère l'est vraiment (les clubs « en embuscade » du devis n'ont rien tenté).
 static func _ecartes(app: Control, fond: Control, y: float, a: Dictionary) -> void:

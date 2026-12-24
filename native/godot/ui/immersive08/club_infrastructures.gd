@@ -3,6 +3,7 @@ extends RefCounted
 ## disponible tout en haut (trésorerie face au devis du moteur), les excédents réinvestis du président quand il y en a, puis
 ## cinq bandeaux en photo, un bouton par ligne : centre d'entraînement, cellule médicale, académie, stade, salle d'analyse.
 ## Écran de lecture : les commandes (devis des installations, projet d'analyse vidéo) sont celles qui existaient déjà.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
@@ -88,7 +89,7 @@ static func _argent(app: Control, p: Panel, finance: Dictionary) -> void:
 		x += 250
 		D.line(p, Vector2(x - 20, 28), Vector2(x - 20, H_ARGENT - 28), Charte.FILET)
 	if caisse != null:
-		_chiffre(p, x, 230, "Trésorerie", Pastilles.euros_courts(caisse), Charte.GAIN if float(caisse) >= 0.0 else Charte.PERTE, "ClubFacilityCash")
+		_chiffre(p, x, 230, LF.libelle("tresorerie"), Pastilles.euros_courts(caisse), Charte.GAIN if float(caisse) >= 0.0 else Charte.PERTE, "ClubFacilityCash")
 		x += 260
 	if devis is Dictionary and caisse != null:
 		# Le moteur compare le devis (travaux + douze semaines d'entretien) à la trésorerie moins sa réserve.
@@ -108,7 +109,7 @@ static func _argent(app: Control, p: Panel, finance: Dictionary) -> void:
 		D.place(aide, Rect2(x, 20, 600, H_ARGENT - 40))
 		x += 630
 		var ecart := total - disponible
-		_chiffre(p, x, 220, "Manque" if ecart > 0 else "Marge", ("−" if ecart > 0 else "+") + Pastilles.euros_courts(absf(ecart)), Charte.PERTE if ecart > 0 else Charte.GAIN, "ClubFacilityGap")
+		_chiffre(p, x, 220, "Manque" if ecart > 0 else "Reste", ("−" if ecart > 0 else "+") + Pastilles.euros_courts(absf(ecart)), Charte.PERTE if ecart > 0 else Charte.GAIN, "ClubFacilityGap")
 	var droite := W - 24.0
 	Kit.bouton_ivoire(p, Rect2(droite - 400, (H_ARGENT - 56) / 2.0, 400, 56), "Décisions d’investissement", func(): Socle._open_strategy(app, 0), "ClubFacilityStrategy")
 	Kit.bouton_ivoire(p, Rect2(droite - 640, (H_ARGENT - 56) / 2.0, 220, 56), "Finances", func(): app._navigate("Finances"), "ClubFacilityFinances")

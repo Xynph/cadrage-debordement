@@ -54,11 +54,11 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 		reperes.append([libelle + (" · comble %s" % U.amount(enveloppe) if enveloppe > 0.0 else " · 0 € comblé"), "shield", "FinanceSeasonBudgetOwner",
 			"%s : comble jusqu’à %s de pertes cette saison" % [libelle, U.amount(enveloppe)], Charte.CONFIANCE, func(): F._vers(app, "cash")])
 		if budget.get("plafondSalarial") != null:
-			reperes.append(["Plafond %s · marge %s" % [G.salary(F._annual_to_weekly(budget.plafondSalarial)), G.salary_gap(F._annual_to_weekly(budget.get("margePlafond")))], "shield", "FinanceSeasonBudgetCap",
-				"Plafond salarial de la ligue", Pieces.VERT if float(budget.get("margePlafond", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
+			reperes.append(["%s · plafond %s" % [LF.marge_ligue(budget.get("margePlafond")), LF.montant_ligue(budget.plafondSalarial)], "shield", "FinanceSeasonBudgetCap",
+				LF.libelle("plafond") + " de la ligue", Pieces.VERT if float(budget.get("margePlafond", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
 		if budget.get("limiteRecettes") != null:
-			reperes.append(["Limite 52 %% · marge %s" % G.salary_gap(F._annual_to_weekly(budget.get("margeRecettes"))), "shield", "FinanceSeasonBudgetRevenueLimit",
-				"Limite salariale à 52 %% des recettes : %s" % G.salary(F._annual_to_weekly(budget.limiteRecettes)), Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
+			reperes.append(["Limite 52 %% · reste %s" % LF.montant_ligue(budget.get("margeRecettes")), "shield", "FinanceSeasonBudgetRevenueLimit",
+				"Limite salariale à 52 %% des recettes : %s" % LF.montant_ligue(budget.limiteRecettes), Pieces.VERT if float(budget.get("margeRecettes", 0)) >= 0.0 else Pieces.ROUGE, func(): F._vers(app, "cash")])
 		reperes.append([LF.intitule_saison("charges") + " %s" % U.amount(budget.get("chargesPrevues")), "arrow", "FinanceSeasonBudgetCosts", "Charges prévues sur la saison", Pieces.ROUGE, func(): F._vers(app, "cash")])
 		var soutien := float(budget.get("apportPrevu", 0))
 		if soutien > 0.0:
@@ -136,7 +136,7 @@ static func _colonnes(app: Control, finance: Dictionary) -> Array:
 	if detail is Dictionary:
 		colonnes.append(_col("FinanceCascadeLigue", "Ligue · partenaires", "money", Charte.GAIN, "plus", detail.ligue, vers_tresorerie, "Versement de la ligue, partenaires, subventions et aides de la saison"))
 		colonnes.append(_col("FinanceCascadePublic", "Guichet · abonnés", "home", Charte.REPOS, "plus", detail.public, vers_tresorerie, "Abonnements, billetterie et buvettes de la saison"))
-		colonnes.append(_col("FinanceSeasonBudgetBonus", "Prime classement", "trophy", Charte.ATTRIBUT_55, "plus", detail.prime, func(): app._navigate("Classements"), "Prime de classement attendue au rang actuel"))
+		colonnes.append(_col("FinanceSeasonBudgetBonus", LF.libelle("prime_classement"), "trophy", Charte.ATTRIBUT_55, "plus", detail.prime, func(): app._navigate("Classements"), "Prime de classement attendue au rang actuel"))
 		colonnes.append(_col("FinanceSeasonBudgetIncome", LF.intitule_saison("recettes"), "arrow", Charte.GAIN, "total", detail.recettes, vers_tresorerie, "Recettes prévues sur la saison"))
 		colonnes.append(_col("FinanceAllocationRow2", "Staff et fonctionnement", "settings", Charte.PERTE, "moins", detail.fonctionnement, staff, "Staff, cotisations, fonctionnement et travaux courants de la saison", 2))
 		colonnes.append(_col("FinanceAllocationRow0", LF.intitule_saison("masse_totale"), "people", Charte.INTENSIF, "moins", detail.salaires, salaires, "Salaires des joueurs et cotisations de la saison", 0))
@@ -281,7 +281,7 @@ static func _decisions(app: Control, canvas: Control, zone: Rect2, finance: Dict
 	]
 	var transfert := Budget.data(app.model)
 	if transfert.is_empty():
-		cartes.append(["Recettes régulières", "money", Charte.GAIN, [["+%s / sem." % G.euros(finance.get("weeklyIncome", 0)), Pieces.VERT]], func(): F._ouvrir_onglet(app, "cash"), "Ouvrir · Trésorerie"])
+		cartes.append([LF.libelle("recettes"), "money", Charte.GAIN, [["+%s /sem." % G.euros(finance.get("weeklyIncome", 0)), Pieces.VERT]], func(): F._ouvrir_onglet(app, "cash"), "Ouvrir · Trésorerie"])
 	else:
 		cartes.append(["Rallonge du conseil", "money", Charte.CONFIANCE, [_rallonge(transfert)], func():
 			# La demande part d'une offre : on arrive sur le tableau et ses pistes, pas sur la Base.
