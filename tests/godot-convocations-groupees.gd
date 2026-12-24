@@ -236,21 +236,22 @@ func verifier_page_fixe(section: String, taille: Vector2i) -> void:
 		check(sc.get_v_scroll_bar().max_value <= sc.size.y + 1.0, etiquette + " · %s ne défile pas" % n.name)
 	check(listes == 1, etiquette + " · une seule liste défilante (%d)" % listes)
 
-## « Fenêtres internationales » à 1280×720 : aucun libellé ne coupe un autre, aucun ne sort du bloc.
-func verifier_frise_libelles() -> void:
+## « Fenêtres internationales » : chaque nom de compétition est écrit en entier, aucun libellé ne coupe un autre, aucun ne sort du bloc.
+func verifier_frise_libelles(taille: Vector2i) -> void:
+	var titre := "Frise %d" % taille.x
 	await aller("callups")
 	var frise := app.find_child("InternationalFrise", true, false) as Control
-	check(frise != null and frise.is_visible_in_tree(), "Frise 1280 · bloc présent")
+	check(frise != null and frise.is_visible_in_tree(), titre + " · bloc présent")
 	if frise == null: return
 	var cadre := frise.get_global_rect().grow(1.0)
 	var lib: Array[Control] = []
 	for n: Node in frise.find_children("*", "Control", true, false):
 		var c := n as Control
 		if (c is Label or c is Button) and c.is_visible_in_tree() and not str(c.text).strip_edges().is_empty(): lib.append(c)
-	check(lib.size() >= 4, "Frise 1280 · libellés trouvés (%d)" % lib.size())
+	check(lib.size() >= 4, titre + " · libellés trouvés (%d)" % lib.size())
 	for c: Control in lib:
 		var r := c.get_global_rect()
-		check(cadre.encloses(r), "Frise 1280 · « %s » reste dans le bloc (%s dans %s)" % [c.text, str(r), str(cadre)])
+		check(cadre.encloses(r), titre + " · « %s » reste dans le bloc (%s dans %s)" % [c.text, str(r), str(cadre)])
 		# Texte entier visible : la largeur du mot tient dans sa case (aucun libellé rogné sous le voisin). Seuls les
 		# libellés qui peuvent être rognés (bouton clip_text, Label clip/ellipse) sont mesurés : un Label libre ne rétrécit
 		# jamais sous son texte (il déborderait du bloc, contrôlé juste au-dessus).
@@ -263,18 +264,27 @@ func verifier_frise_libelles() -> void:
 		# Marges internes du bouton (boîte de style) : le texte ne dispose que de ce qui reste.
 		if c is Button: place -= (c.get_theme_stylebox("normal").get_content_margin(SIDE_LEFT) + c.get_theme_stylebox("normal").get_content_margin(SIDE_RIGHT))
 		if c is Button and (c as Button).icon != null: place -= float((c as Button).get_theme_constant("icon_max_width")) + float((c as Button).get_theme_constant("h_separation"))
-		check(largeur <= place + 1.0, "Frise 1280 · « %s » entier (%.0f px pour %.0f)" % [c.text, largeur, place])
+		check(largeur <= place + 1.0, titre + " · « %s » entier (%.0f px pour %.0f)" % [c.text, largeur, place])
 	for i in lib.size():
 		for j in range(i + 1, lib.size()):
 			if lib[i].is_ancestor_of(lib[j]) or lib[j].is_ancestor_of(lib[i]): continue
 			var a := lib[i].get_global_rect().grow(-1.0)
 			var b := lib[j].get_global_rect().grow(-1.0)
-			check(not a.intersects(b), "Frise 1280 · « %s » et « %s » ne se chevauchent pas" % [lib[i].text, lib[j].text])
+			check(not a.intersects(b), titre + " · « %s » et « %s » ne se chevauchent pas" % [lib[i].text, lib[j].text])
+	# Noms entiers, jamais raccourcis (« Championnat Nations européennes ») : le bouton porte le nom de sa ligne.
+	var noms: Array[String] = []
+	for rang: Node in frise.find_children("InternationalFriseRang_*", "", true, false):
+		if not (rang as Control).is_visible_in_tree(): continue
+		var lien := rang.find_child("InternationalFriseLien_*", true, false) as Button
+		if lien == null: continue
+		noms.append(lien.text)
+		check(lien.text == str(rang.get_meta("libelle")), titre + " · « %s » écrit « %s »" % [rang.get_meta("libelle"), lien.text])
+	check(noms.has("Championnat des Nations européennes"), titre + " · le nom le plus long est affiché en entier (%s)" % str(noms))
 	var axe := frise.find_child("InternationalFriseAxe", true, false) as Control
 	if axe != null:
 		for e: Dictionary in axe.get_meta("mois_rects", []):
 			var r := Rect2(axe.get_global_rect().position + (e.rect as Rect2).position, (e.rect as Rect2).size).grow(-1.0)
-			for c: Control in lib: check(not r.intersects(c.get_global_rect().grow(-1.0)), "Frise 1280 · le mois « %s » ne touche pas « %s »" % [e.mot, c.text])
+			for c: Control in lib: check(not r.intersects(c.get_global_rect().grow(-1.0)), titre + " · le mois « %s » ne touche pas « %s »" % [e.mot, c.text])
 
 func run() -> void:
 	root.size = Vector2i(1280, 720)
@@ -313,6 +323,12 @@ func run() -> void:
 		await verifier_disponibilites(f, taille)
 		await capture("disponibilites-%dx%d" % [taille.x, taille.y])
 		await verifier_page_fixe("availability", taille)
-		if taille.x == 1280: await verifier_frise_libelles()
+		await verifier_frise_libelles(taille)
+		await capture("frise-%dx%d" % [taille.x, taille.y])
+	# Retour à 1920×1080 sans relancer le jeu : la frise reste lisible et les noms entiers.
+	root.size = Vector2i(1920, 1080)
+	await settle()
+	await verifier_frise_libelles(root.size)
+	await capture("frise-1920x1080")
 	print("CONVOCATIONS_GROUPEES ", JSON.stringify({"checks": checks, "failures": failures}))
 	await app._close(0 if failures.is_empty() else 1)
