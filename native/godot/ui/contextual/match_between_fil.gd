@@ -260,7 +260,8 @@ static func photo_du_fait(kind: String, texte: String) -> String:
 	return ""
 
 ## Ligne du fil : minute, pictogramme du fait cerclé au camp (nous vert clair, eux doré), texte (une ligne, le reste en infobulle).
-func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool) -> Control:
+## `libre` (liste de la colonne de droite) : la ligne prend la hauteur de son texte, deux lignes au plus.
+func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool, libre: bool = false) -> Control:
 	var kind := str(entree.get("kind", ""))
 	var points := kind in ["try", "goal", "transformation"]
 	var equipe := int(entree.get("equipe", -1)) if entree.get("equipe") != null else -1
@@ -294,7 +295,7 @@ func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool) -> Control:
 	var texte := _texte(str(entree.get("texte", "")), 19, IVOIRE if points else DOUX, true)
 	texte.max_lines_visible = 2 if en_bandeau else 1
 	texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	texte.clip_text = true
+	texte.clip_text = not libre
 	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.G.fill(texte)
 	rang.add_child(texte)
@@ -706,7 +707,7 @@ func _remplir_fil_droite(visibles: Array) -> void:
 		return
 	montres.reverse()
 	for k in montres.size():
-		var ligne := _ligne_fil(montres[k], k == 0, true)
+		var ligne := _ligne_fil(montres[k], k == 0, true, true)
 		ligne.name = "MatchBetweenSideFeedLine%d" % k
 		fil_droite.add_child(ligne)
 

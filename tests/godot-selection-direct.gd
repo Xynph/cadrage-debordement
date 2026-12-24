@@ -570,6 +570,8 @@ func colonne_de_droite(taille: String) -> void:
 		var ligne := noeud("MatchBetweenSideFeedLine%d" % k)
 		if ligne == null or ligne.modulate.a < 0.5: continue
 		lignes += 1
+		var texte: Array = ligne.find_children("*", "Label", true, false).filter(func(l: Label): return l.autowrap_mode != TextServer.AUTOWRAP_OFF)
+		check(texte.size() == 1 and not (texte[0] as Label).text.is_empty() and (texte[0] as Label).get_visible_line_count() >= 1, "Direct %s : le texte du fait %d est écrit" % [taille, k])
 		check(rect(ligne).end.y <= zone.end.y + 1.0, "Direct %s : ligne %d du fil entière" % [taille, k])
 	check(lignes >= 3, "Direct %s : au moins trois faits montrés (%d)" % [taille, lignes])
 	for cle: String in ["franchissements", "recuperations", "pieds", "plaquages_manques", "en_avant"]:
