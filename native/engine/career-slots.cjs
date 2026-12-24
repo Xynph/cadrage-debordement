@@ -252,22 +252,29 @@ function restore(dataDir, id) {
   if (hasActive(dataDir)) refusal('une carrière est déjà ouverte.');
   const slot = readSlot(source, id);
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
-  // Restes d'un profil sans carrière. Un journal mis de côté reste là (le joueur a été prévenu qu'il était conservé) ; une
-  // sauvegarde précédente qui contient une carrière est gardée sous un autre nom, comme après « Repartir de zéro ».
-  const carriereAvant = precedente(dataDir);
-  for (const name of [JOURNAL, PRECEDENTE]) {
-    const file = path.join(dataDir, name);
-    if (!fs.existsSync(file)) continue;
-    if (name === PRECEDENTE && carriereAvant) fs.renameSync(file, path.join(dataDir, 'donnees-precedentes-conservees-' + randomUUID() + '.json'));
-    else fs.unlinkSync(file);
-  }
-  // La carrière n'est ouverte (profil écrit) qu'une fois ses fichiers de secours en place : un échec avant ne change rien.
-  const revenir = slot.nom ? null : deplacerSecours(source, dataDir);
+  // Restes d'un profil sans carrière : mis de côté d'abord, remis en place si l'ouverture échoue. Un journal conservé reste
+  // là (le joueur a été prévenu). Une fois la carrière ouverte, une sauvegarde précédente qui contient une carrière est
+  // gardée sous son nouveau nom, comme après « Repartir de zéro » ; les autres restes sont retirés.
+  const garde = precedente(dataDir), restes = [];
+  let revenir = null;
   try {
+    for (const name of [JOURNAL, PRECEDENTE]) {
+      const file = path.join(dataDir, name), aside = path.join(dataDir, name.replace(/\.jsonl?$/, '') + '-conservees-' + randomUUID() + path.extname(name));
+      if (!fs.existsSync(file)) continue;
+      fs.renameSync(file, aside);
+      restes.push({ file, aside, garder: name === PRECEDENTE && !!garde });
+    }
+    // La carrière n'est ouverte (profil écrit) qu'une fois ses fichiers de secours en place : un échec avant ne change rien.
+    if (!slot.nom) revenir = deplacerSecours(source, dataDir);
     writeAtomic(path.join(dataDir, 'donnees.json'),
       JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }),
       'Écriture de sauvegarde impossible : ');
-  } catch (error) { revenir?.(); throw error; }
+  } catch (error) {
+    revenir?.();
+    for (const { file, aside } of restes) try { if (!fs.existsSync(file)) fs.renameSync(aside, file); } catch {}
+    throw error;
+  }
+  for (const { aside, garder } of restes) if (!garder) try { fs.unlinkSync(aside); } catch {}
   // Ouverte : si le dossier rangé ne peut pas partir maintenant, il reste dans la liste comme copie.
   if (!slot.nom) try { retirer(dataDir, id); } catch {}
   return id;
