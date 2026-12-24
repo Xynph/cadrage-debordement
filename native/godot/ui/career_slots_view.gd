@@ -548,7 +548,7 @@ func _gauche(colonne: VBoxContainer, largeur: float) -> void:
 		var sous := _contour("CareerSlotsSaveAs", "Sauvegarder sous", _ouvrir_sous)
 		sous.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		Ferme.si(sous, _app.match_in_progress(), "match")
-		Ferme.occupe(sous, _app.waiting or not _pending.is_empty() or not ouvert)
+		Ferme.occupe(sous, _app.waiting or not _pending.is_empty() or not _app._has_career())
 		bas.add_child(sous)
 	var milieu := Control.new()
 	milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1080,6 +1080,9 @@ func _send(action: String, payload: Dictionary, message: String, route := "") ->
 	if action in ["new", "open", "save_as"] and _modele_ouvert():
 		var vue := apercu(_app.model)
 		if not vue.is_empty(): request["apercu"] = vue
+	elif action == "save_as" and _app._has_career():
+		# Sélectionneur ou manager sans club : pas de repères de club, la date du jeu quand même.
+		request["apercu"] = {"jour": str(_app.model.get("meta", {}).get("calendarToday", ""))}
 	if not _app._command("career_slots", request, route): _on_failure("Commande non transmise ; rien n’a changé.")
 
 func _message(texte: String, alerte: bool) -> void:
