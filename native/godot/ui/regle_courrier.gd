@@ -13,6 +13,8 @@ const HARNAIS := "CD_HARNAIS_COURRIER_LU"
 const META_DEPUIS := "regle_courrier_depuis"
 ## Courrier d'information qui ne retient jamais « Continuer » (demande de Léo, 14/12/2026 : lettre de départ d'un joueur suivi).
 const NON_BLOQUANTS := ["depart_suivi"]
+## Lettres du conseil au manager : retiennent « Continuer » dans tous les rythmes (native/engine/continuer-arrets.json, `toujoursVus`).
+const TOUJOURS_VUS := ["renvoi_avertissement", "renvoi_ultimatum", "renvoi_conseil"]
 
 static func active() -> bool:
 	return OS.get_environment(HARNAIS) != "1"
@@ -37,6 +39,7 @@ static func non_lus(app: Control) -> Array:
 		if jour.length() < 10 or jour < depuis or not reception._any_unread(marks, message): return false
 		if str(message.get("club_mail", {}).get("type", "")) in NON_BLOQUANTS: return false
 		# Express : un courrier sans décision à prendre arrive en Réception sans retenir « Continuer ».
+		if str(message.get("club_mail", {}).get("type", "")) in TOUJOURS_VUS: return true
 		return not express or exige_decision(app.model, message.get("club_mail", {})) or message.get("calendar_notice", {}).get("status") == "pending")
 	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))
 	return result

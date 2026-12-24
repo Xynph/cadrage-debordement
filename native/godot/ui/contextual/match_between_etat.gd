@@ -130,6 +130,14 @@ var panneau_chiffres: Control
 var panneau_journee: Control
 ## Panneaux de la journée en direct (classement complet, multiplex), toujours à l'écran.
 var panneaux_direct: Array[Control] = []
+## Colonne de droite sans classement ni autres matchs (match de sélection, amical) : le fil du match et les chiffres
+## que le tableau du bas ne montre pas.
+var fil_droite_panneau: Control
+var chiffres_droite_panneau: Control
+var fil_droite: VBoxContainer
+var chiffres_droite: VBoxContainer
+var _fil_droite_cle := ""
+var _chiffres_droite_cle := ""
 ## D1 : l'enjeu « si ça finit ainsi » (rang officiel → rang en direct) dans l'en-tête du classement.
 var enjeu_pastille: PanelContainer
 var panneau_delegation: Control

@@ -19,6 +19,7 @@ var _dialog: AcceptDialog
 var _app: Control
 var _k := 1.0
 var _save: Button
+var _save_as: Button
 var _save_line: Label
 var _save_icon: TextureRect
 var _save_auto: Panel
@@ -93,6 +94,8 @@ func refresh() -> void:
 	if not is_instance_valid(_save): return
 	Ferme.si(_save, _app._has_career() and _app.match_in_progress(), "match")
 	Ferme.occupe(_save, not _can_save())
+	Ferme.si(_save_as, _app._has_career() and _app.match_in_progress(), "match")
+	Ferme.occupe(_save_as, not _can_save())
 	var state: Array = Barre.save_caption(_app)
 	_save_line.text = str(state[0]).trim_suffix(" · Réessayer")
 	_save_line.tooltip_text = str(state[3])
@@ -258,9 +261,10 @@ func _actions(resume: Button) -> void:
 	_place(resume, Rect2(x, 22, width, 50))
 	_icon(resume, "play", Charte.ENCRE)
 	_key(resume, width, "Échap", Charte.ENCRE)
-	_save = _row("PauseSave", "Sauvegarder", "download", Rect2(x, 78, width, 50))
-	_key(_save, width, "Ctrl S", Charte.GRIS_VERT)
+	_save = _row("PauseSave", "Sauvegarder", "download", Rect2(x, 78, half, 50))
+	_key(_save, half, "Ctrl S", Charte.GRIS_VERT)
 	_save.pressed.connect(_press_save)
+	_save_as = _action("PauseSaveAs", "Sauvegarder sous", "save", "save_as", Rect2(x + half + 10, 78, half, 50))
 	_rule(x, 140, width)
 	var careers := _action("PauseCareers", "Mes carrières", "folder", "career_slots", Rect2(x, 153, width, 50))
 	var slots: Dictionary = _app.bridge.career_slots

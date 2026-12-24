@@ -860,6 +860,7 @@ func _page_d3(page: Control) -> void:
 	grille.add_child(droite)
 	_poser_journee_v2(droite, droite, 3 if _compact() else 2)
 	panneaux_direct[1].size_flags_vertical = Control.SIZE_FILL
+	_poser_fil_droite(droite)
 	# Barre basse : Mon XV, une carte par joueur ; le tri, le total de l'équipe et le XV adverse dans son en-tête.
 	var barre_xv := _boite(true, GOUTTIERE)
 	barre_xv.name = "MatchBetweenSquadBar"

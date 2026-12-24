@@ -38,7 +38,7 @@ cd_feuille_harnais() {
   # Règle du courrier (10/12/2026) : on n'avance pas avec du courrier non lu ou à trancher. Les suites écrites avant la
   # règle le tiennent pour lu et tranché (ui/regle_courrier.gd) ; la suite de la règle y reçoit 0.
   case "$1" in
-    tests/godot-regle-courrier.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
+    tests/godot-regle-courrier.cjs|tests/godot-renvoi-parcours.cjs) export CD_HARNAIS_COURRIER_LU=0 ;;
     *) export CD_HARNAIS_COURRIER_LU=1 ;;
   esac
   # Accueil de Gabi (20/12/2026) : jamais sur une suite qui ne le teste pas (il ne doit pas masquer le menu).

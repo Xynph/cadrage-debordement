@@ -8,6 +8,10 @@ func _montrer_journee_direct() -> void:
 	panneaux_direct[1].visible = multiplex.visible
 	if panneaux_direct.size() > 2: panneaux_direct[2].visible = classement_tuile.visible
 	if multiplex.visible: _largeur_multiplex.call_deferred()
+	# Ni classement ni autres matchs (une fois la journée connue) : la colonne montre le match lui-même.
+	var seul := not _journee_cle.is_empty() and not classement_tuile.visible and not multiplex.visible
+	for panneau: Control in [fil_droite_panneau, chiffres_droite_panneau]:
+		if is_instance_valid(panneau): panneau.visible = seul
 
 ## Panneaux de la journée en direct : le classement complet dans `parent_classement` (en D1 avec l'enjeu dans son
 ## en-tête), le multiplex (`colonnes` bandeaux par rangée) dans `parent_multiplex`.

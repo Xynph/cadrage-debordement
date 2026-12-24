@@ -120,7 +120,7 @@ test('conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi 
   // Plus rien n'attend au club quitté.
   assert.deepEqual(lire(c,"S.clubMail.mails.filter(m=>m.status==='nouveau')"),[]);
   assert.equal(c.run("(S.sceneInvitations?.invitations||[]).filter(e=>e.status==='pending').length"),0,'entretiens fermés');
-  assert.deepEqual(c.command('snapshot').clubLife.renvoiManager,{etape:'sans_club',echeance:null,detente:false,postes:[],renvois:1});
+  assert.deepEqual(c.command('snapshot').clubLife.renvoiManager,{etape:'sans_club',echeance:null,detente:false,postes:[],renvois:1,immediat:true});
   assert.throws(()=>c.command('set_collective_focus',{focus:'aucune'}),/réservée au manager d’un club/);
   assert.doesNotThrow(()=>c.run('validateCareer(S)'));
  }

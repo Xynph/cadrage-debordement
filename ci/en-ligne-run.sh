@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|frise-selections|plancher-pot|strategie-finances|precedemment) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|renvoi|frise-selections|plancher-pot|strategie-finances|precedemment|coque|sauvegardes) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -98,10 +98,22 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     phase "captures feuille espoir" captures-feuille-espoir.log \
       env CD_ESPOIR_CAPTURE="$cap/feuille-espoir/ecran-" node tests/godot-feuille-espoir.cjs
   fi
+  if veut sauvegardes; then
+    mkdir -p "$cap/sauvegardes"
+    phase "captures Mes carrières et Sauvegarder sous (720p, 1080p, 1440p)" captures-sauvegardes.log \
+      env CD_SLOTS_CAPTURES="$cap/sauvegardes" node tests/godot-career-slots.cjs
+    phase "captures menu de la carrière (Échap)" captures-menu-pause.log \
+      env CD_MENU_PAUSE_CAPTURES="$cap/sauvegardes" node tests/godot-menu-pause.cjs
+  fi
   if veut precedemment; then
     mkdir -p "$cap/precedemment"
     phase "captures Précédemment (ligne du Bureau ; 720p, 1080p, 1440p)" captures-precedemment.log \
       env CD_PREC_CAPTURES="$cap/precedemment" node tests/godot-precedemment.cjs
+  fi
+  if veut coque; then
+    mkdir -p "$cap/coque"
+    phase "captures coque (barre du haut, menu de gauche ; cinq écrans, noms vrais puis longs ; 720p, 768p, 1080p)" captures-coque.log \
+      env CD_COQUE_CAPTURES="$cap/coque" node --test tests/godot-coque-commune.cjs
   fi
   if veut reception; then
     mkdir -p "$cap/reception"
@@ -241,6 +253,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/direct-seul"
     phase "captures match en direct du sélectionneur sans club (feuille, avant-match, direct, après-match)" captures-direct-seul.log \
       env CD_SELECTION_DIRECT_CAPTURES="$cap/direct-seul" node --test tests/godot-selection-direct-seul.cjs
+  fi
+  if veut renvoi; then
+    mkdir -p "$cap/renvoi"
+    phase "captures manager renvoyé (lettres du conseil, sans club, nouveau poste ; 720p, 1080p, 1440p)" captures-renvoi.log \
+      env CD_RENVOI_CAPTURES="$cap/renvoi" node --test tests/godot-renvoi-parcours.cjs
   fi
   if veut derby; then
     mkdir -p "$cap/derby"

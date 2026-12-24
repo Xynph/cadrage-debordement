@@ -119,5 +119,8 @@ const LEVIER_TEINTES := {"composition": Charte.IVOIRE, "condition": Charte.V, "t
 const SEUIL_LECTURE := 62
 
 const STATS_FM := ["possession", "occupation", "metres", "zone22", "plaquages_reussis", "melees", "touches", "penalites"]
+## Chiffres absents du tableau du bas (STATS_FM), montrés à droite quand il n'y a ni classement ni autres matchs.
+const STATS_DROITE := ["franchissements", "recuperations", "pieds", "plaquages_manques", "en_avant"]
+const FIL_DROITE_LIGNES := 14
 const LIBELLES_FM := {"possession": "Possession", "occupation": "Occupation", "metres": "Mètres", "zone22": "Entrées 22 m",
 	"plaquages_reussis": "Plaquages réussis", "melees": "Mêlées gagnées", "touches": "Touches gagnées", "penalites": "Pénalités"}
