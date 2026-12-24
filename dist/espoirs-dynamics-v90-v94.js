@@ -56,6 +56,7 @@ return {id:p.id,name:p.name,clubs:interested.sort((a,b)=>b.interest-a.interest).
 // Carrières à vrais choix (native/engine/choix-formation.cjs) : prix à l'échelle du club ; ailleurs, prix d'avant.
 const regles=s=>root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES:null;
 function retainFee(s,p){const r=regles(s)?.fideliser;if(!r)return Math.round(1000+Math.max(0,pot(p)-65)*100);
+if(s.prixFidelisation===1)return root.CDNativeAcademy.prixFidelisation(s,p);
 return root.CDNativeAcademy.fee(s,Math.round(r.base+Math.max(0,pot(p)-r.seuil)*r.parPoint))}
 // Fidéliser reste possible une fois le résultat confirmé (S.live demeure jusqu'à la clôture) : le courrier attend sa réponse ce jour-là.
 const matchOuvert=s=>!!s.live&&!(regles(s)&&s.live.finished===true&&s.worldMode?.resultConfirmed===true);
