@@ -169,6 +169,7 @@
     "tests/fictional-league.cjs": 2,
     "tests/finance-planning.cjs": 2,
     "tests/finance-v2-playable.cjs": 2,
+    "tests/finitions-renvoi.cjs": 160,
     "tests/formation-budget.cjs": 2,
     "tests/formation-fees.cjs": 49,
     "tests/fragilite.cjs": 20,
