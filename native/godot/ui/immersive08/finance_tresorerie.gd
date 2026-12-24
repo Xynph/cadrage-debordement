@@ -193,11 +193,12 @@ static func _date_axe(date: String) -> String:
 ## Les rendez-vous de la prévision, sous la courbe à venir (là où le passé a ses barres) : chacun ouvre son écran.
 static func _rendez_vous(app: Control, carte: Panel, rendez_vous: Array, cadre: Rect2, trace: Control, xa: float, pas: float) -> void:
 	var rangs := [-INF, -INF]
-	var large := 190.0 if C.density > .6 else 250.0
 	var n := 0
 	for r: Dictionary in rendez_vous:
 		var type := str(r.type)
 		var x := xa + pas * int(r.semaine)
+		# « Classement ≈ +1,66 M€ » : plus long que les autres repères.
+		var large := (190.0 if C.density > .6 else 250.0) + (60.0 if type != "derby" and type != "partenaire" else 0.0)
 		var gauche := clampf(x - large * .5, xa + 6.0, cadre.end.x - large)
 		var rang := 0 if gauche >= float(rangs[0]) else 1 if gauche >= float(rangs[1]) else -1
 		if rang < 0: continue

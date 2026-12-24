@@ -88,7 +88,7 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 	for i in rows.size():
 		var item: Array = rows[i]
 		var y := TITRE_H + 40 + i * h
-		_ligne(p, Rect2(12, y, w - 24, h - 2), i, item[2], "FinanceDueRow" + str(i), "Ouvrir · " + str(item[3]))
+		_ligne(p, Rect2(12, y, w - 24, h - 2), i, item[2], "FinanceDueRow" + str(i), ("Recettes régulières, hors guichet · " if i == 2 and finance.has("budget") else "") + "Ouvrir · " + str(item[3]))
 		var base := y + h / 2.0 + 7.0
 		_t(p, 22, base, "Sem. %02d" % week, 18, Charte.IVOIRE_2, 100)
 		_icone(p, Rect2(130, y + (h - 24) / 2.0, 24, 24), str(item[4]), item[5])

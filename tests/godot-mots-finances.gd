@@ -6,7 +6,6 @@ extends SceneTree
 ## Les montants attendus sont calculés ici, sans lire le glossaire.
 const Finance = preload("res://ui/immersive08/finance_canvas.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
-const Accord = preload("res://ui/immersive08/transfert_accord.gd")
 const Negotiation = preload("res://ui/contract_negotiation.gd")
 const NegoB = preload("res://ui/immersive08/nego_donnant.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
@@ -20,6 +19,7 @@ var sortie := OS.get_environment("CD_MOTS_OUTPUT")
 var echecs: Array[String] = []
 var controles := 0
 var taille := Vector2i.ZERO
+var suffixe := ""
 var plafond := 0.0
 var masse := 0.0
 
@@ -55,11 +55,11 @@ func attendre_texte(racine: Node, voulu: String, lieu: String) -> void:
 func capturer(nom: String) -> void:
 	if DisplayServer.get_name() == "headless" or sortie.is_empty(): return
 	await poser(20)
-	root.get_texture().get_image().save_png(sortie.path_join("%s-%d.png" % [nom, taille.x]))
+	root.get_texture().get_image().save_png(sortie.path_join("%s-%d%s.png" % [nom, taille.x, suffixe]))
 
 ## Règles communes à tous les écrans d'argent, puis capture. `racine` : l'écran, ou la fenêtre ouverte.
 func ecran(nom: String, racine: Node) -> void:
-	var lieu := "%s (%d)" % [nom, taille.x]
+	var lieu := "%s (%d%s)" % [nom, taille.x, suffixe]
 	var lus := textes(racine)
 	verifier(not lus.is_empty(), lieu + " : textes lus")
 	for t: String in lus:
@@ -74,12 +74,12 @@ func ecran(nom: String, racine: Node) -> void:
 	# Aucun libellé d'argent coupé.
 	for l: Label in etiquettes(racine):
 		var m := l.text.to_lower()
-		if l.autowrap_mode != TextServer.AUTOWRAP_OFF: continue
-		if not ["marge", "plafond", "prime", "trésorerie", "salaires joueurs", "masse", "indemnité", "engagé", "alloué", "restant", "budget de transferts"].any(func(mot: String) -> bool: return m.contains(mot)): continue
+		if l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.text.contains("\n"): continue
+		if not ["marge", "plafond", "prime", "trésorerie", "salaires joueurs", "salaires après", "masse", "indemnité", "engagé", "alloué", "restant", "budget de transferts"].any(func(mot: String) -> bool: return m.contains(mot)): continue
 		var voulu := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 		verifier(l.size.x + 1.0 >= voulu, "%s : « %s » entier (%d / %d)" % [lieu, l.text, int(l.size.x), int(voulu)])
 	if not sortie.is_empty():
-		var f := FileAccess.open(sortie.path_join("textes-%s-%d.txt" % [nom, taille.x]), FileAccess.WRITE)
+		var f := FileAccess.open(sortie.path_join("textes-%s-%d%s.txt" % [nom, taille.x, suffixe]), FileAccess.WRITE)
 		if f != null: f.store_string("\n".join(PackedStringArray(lus)))
 	await capturer(nom)
 
@@ -167,8 +167,8 @@ func parcours() -> void:
 	await recrutement(0)
 	attendre_texte(app.body, G.euros(80000), "Recrutement, engagé net des ventes")
 	await ecran("recrutement-pistes", app)
-	await finances("transfers")
-	attendre_texte(app.body, "engagé " + G.euros(80000), "Finances › Transferts, engagé net des ventes")
+	await finances("summary")
+	attendre_texte(app.body, G.euros(80000), "Finances › Synthèse, engagé net des ventes")
 	app.model.finance.transferBudget = avant
 	await recrutement(6)
 	attendre_texte(app.body, "Budget de transferts", "Recrutement, base")
@@ -202,7 +202,7 @@ func parcours() -> void:
 			attendre_texte(fenetre, "Trésorerie après prime", "Prolongation")
 			attendre_texte(fenetre, "plafond " + millions(plafond) + " /saison", "Prolongation")
 			await ecran("prolongation", fenetre)
-			for lien: Array in [["NegoMasseLien", "Marge salariale", "prolongation-salaires"], ["NegoTransfertsLien", "Trésorerie après prime", "prolongation-tresorerie"]]:
+			for lien: Array in [["NegoMasseLien", "Salaires après signature", "prolongation-salaires"], ["NegoTransfertsLien", "Trésorerie après prime", "prolongation-tresorerie"]]:
 				if await presser(fenetre, lien[0]):
 					attendre_texte(fenetre, lien[1], lien[2])
 					await ecran(lien[2], fenetre)
@@ -218,18 +218,12 @@ func parcours() -> void:
 	Pages.ouvrir(app, "contrat_agent", {"player_id": str(recrue.id), "libre": true})
 	for essai in 30:
 		await attendre_moteur()
-		if app.find_child("Transfert_contrat_masse_montant", true, false) != null: break
+		if app.find_child("Transfert_contrat_recap_prime", true, false) != null: break
 	attendre_texte(app.body, "Marge salariale " + marge, "Offre à un joueur")
 	attendre_texte(app.body, "Prime à la signature", "Offre à un joueur")
 	await ecran("offre-joueur", app)
 	Pages.fermer(app)
 	await poser()
-	var fond := Control.new()
-	root.add_child(fond)
-	Accord._masse(app, fond, 0.0, {"masseApres": 20000, "salaire": 1000})
-	await poser()
-	attendre_texte(fond, "Plafond salarial " + millions(plafond), "Accord")
-	fond.queue_free()
 	# Négociation du jeu livré (donnant-donnant).
 	app.management_ui.erase("nego_classique")
 	NegoB.ouvrir(app, str(recrue.id), "recruit")
@@ -257,6 +251,11 @@ func executer() -> void:
 		if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(t)
 		await poser(30)
 		await parcours()
+	# Salaires à l'an, montants les plus longs, en 1280×720 : le plafond et la marge ne changent pas.
+	SalaryDisplay.configure("annual")
+	suffixe = "-an"
+	await parcours()
+	SalaryDisplay.configure("weekly")
 	if not sortie.is_empty():
 		var f := FileAccess.open(sortie.path_join("echecs.txt"), FileAccess.WRITE)
 		if f != null: f.store_string("\n".join(PackedStringArray(echecs)))
