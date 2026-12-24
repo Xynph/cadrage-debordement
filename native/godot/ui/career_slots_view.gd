@@ -5,17 +5,23 @@ extends Control
 ## confirmation en place), Nouvelle carrière, parcours du manager, Retour. Plusieurs carrières : native/engine/career-slots.cjs
 ## (la carrière ouverte est enregistrée avant chaque changement). Entrée = Reprendre, Échap = Retour.
 ## Gabarit 2560 × 1440 (C.px) ; sans défilement de 1280 × 720 à 2560 × 1440, seule la liste de droite défile au-delà de 4.
+## « Sauvegarder sous » (24/12/2026, comme FM) : la colonne de droite devient un nom à écrire et la liste des sauvegardes
+## nommées à remplacer (confirmation en place) ; une sauvegarde nommée montre son nom, la date du jeu et la date réelle.
 ## Exemple : `load("res://ui/career_slots_view.gd").open(app)`.
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const EnPlace = preload("res://ui/confirmation_en_place.gd")
+const Ferme = preload("res://ui/ferme.gd")
+const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const PHOTO := "chargement-08"
 const MARQUE = preload("res://branding/rugby-legacy-27-logo.png")
 const LIGNES_MAX := 4
 const COLONNE := 820.0
 const HAUTEUR_LIGNE := 150.0
+## Même limite que le moteur (career-slots.cjs, NOM_MAX).
+const NOM_MAX := 60
 ## Couleur franche par division (palette commune), choisie d'après le nom.
 const DIVISIONS := [Charte.CONFIANCE, Charte.MORAL, Charte.REPOS, Charte.INTENSIF, Charte.GAIN]
 const CORBEILLE := "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
@@ -27,8 +33,11 @@ var _status_texte := ""
 var _status_alerte := false
 var _liste: VBoxContainer
 var _rendu_prevu := false
+## Page « Sauvegarder sous » ouverte, et nom en cours de saisie (gardé quand l'écran se redessine).
+var _sous := false
+var _nom_saisi := ""
 
-static func open(app: Control, start_new := false) -> Control:
+static func open(app: Control, start_new := false, sous := false) -> Control:
 	app._clear_dialogs()
 	var ancien := app.get_node_or_null("CareerSlots")
 	if ancien != null:
@@ -37,6 +46,7 @@ static func open(app: Control, start_new := false) -> Control:
 	var vue: Control = load("res://ui/career_slots_view.gd").new()
 	vue._app = app
 	vue.name = "CareerSlots"
+	if sous: vue._preparer_sous()
 	app.add_child(vue)
 	if start_new: vue._start_new()
 	else: app._command("career_slots", {"action":"list"})
@@ -45,11 +55,32 @@ static func open(app: Control, start_new := false) -> Control:
 ## « Saison 2026-2027 · Journée 6 · Enregistrée le 06/12/2026 à 21:08 » (aussi lu par la page Mes carrières de l'Accueil).
 static func describe(entry: Dictionary) -> String:
 	var parts: Array[String] = []
+	if est_nommee(entry): parts.append(str(entry.get("club", "Carrière")))
 	if entry.get("season") != null: parts.append("Saison " + G.season_label(entry.season))
 	if entry.get("round") != null: parts.append("Journée %d" % (int(entry.round) + 1))
+	var jour := jour_jeu(entry)
+	if not jour.is_empty(): parts.append(jour)
 	var date := date_entree(entry)
 	if not date.is_empty(): parts.append("Enregistrée le " + date.replace(" · ", " à "))
 	return " · ".join(parts)
+
+static func est_nommee(entry: Dictionary) -> bool:
+	return entry.get("nom") != null and not str(entry.nom).is_empty()
+
+## Titre d'une ligne : le nom choisi par le joueur, sinon le club.
+static func titre_entree(entry: Dictionary) -> String:
+	return str(entry.nom) if est_nommee(entry) else str(entry.get("club", "Carrière"))
+
+## Date du jeu au moment de la sauvegarde : « 17 nov. 2026 » ; vide pour les carrières rangées avant le 24/12/2026.
+static func jour_jeu(entry: Dictionary) -> String:
+	var vue: Variant = entry.get("apercu")
+	return date_jeu(str(vue.get("jour", ""))) if vue is Dictionary else ""
+
+static func date_jeu(iso: String) -> String:
+	var morceaux := iso.split("-")
+	if morceaux.size() != 3 or not morceaux[1].is_valid_int() or not morceaux[2].is_valid_int(): return ""
+	var mois := int(morceaux[1])
+	return "%d %s %s" % [int(morceaux[2]), MOIS[mois - 1], morceaux[0]] if mois >= 1 and mois <= 12 else ""
 
 ## Date d'enregistrement d'une entrée du moteur : « savedAtLocal » (heure du PC au jour de l'enregistrement, été ou hiver,
 ## calculée par career-slots.cjs) ; sinon « savedAt » converti avec le décalage du jour.
@@ -90,6 +121,7 @@ static func apercu(model: Dictionary) -> Dictionary:
 		"teams": (division.get("rows") as Array).size() if division.get("rows") is Array else null,
 		"last": dernier_score(model),
 		"trust": roundi(clampf(float(trust), 0.0, 100.0)) if trust is int or trust is float else null,
+		"jour": str(meta.get("calendarToday")) if meta.get("calendarToday") != null else null,
 	}
 
 ## Dernier score du club [pour, contre], ou null avant le premier match.
@@ -145,15 +177,19 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo() or _app.waiting: return
 	if event.is_action("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		var bloc: Node = _liste.get_node_or_null("CareerSlotsConfirm") if _liste != null else null
-		if bloc != null:
-			_liste.remove_child(bloc)
+		var bloc: Node = find_child("CareerSlotsConfirm", true, false)
+		if bloc != null and not bloc.is_queued_for_deletion():
+			bloc.get_parent().remove_child(bloc)
 			bloc.queue_free()
 			_ajuster_liste()
+			_focus_nom()
 			return
-		_fermer()
+		if _sous: _quitter_sous()
+		else: _fermer()
 	elif event is InputEventKey and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 		var focus := get_viewport().gui_get_focus_owner()
+		# Nom en cours de saisie : Entrée l'enregistre (text_submitted du champ).
+		if _sous: return
 		if focus != null and focus is BaseButton and is_ancestor_of(focus) and focus.name != "CareerSlotsResume": return
 		if find_child("CareerSlotsResume", true, false) == null: return
 		get_viewport().set_input_as_handled()
@@ -167,6 +203,7 @@ func _piege_focus(event: InputEvent) -> bool:
 	var code: int = touche.keycode if touche.keycode != 0 else touche.physical_keycode
 	var focus := get_viewport().gui_get_focus_owner()
 	var dedans := focus != null and is_ancestor_of(focus)
+	if dedans and focus is LineEdit and _touche_de_saisie(touche, code): return false
 	var sens := 0
 	if code == KEY_TAB: sens = -1 if touche.shift_pressed else 1
 	elif code == KEY_BACKTAB: sens = -1
@@ -180,6 +217,12 @@ func _piege_focus(event: InputEvent) -> bool:
 		get_viewport().set_input_as_handled()
 		return true
 	return false
+
+## Touches qui servent à écrire le nom : curseur, copier-coller, AltGr (é, @, # selon le clavier).
+func _touche_de_saisie(touche: InputEventKey, code: int) -> bool:
+	if code in [KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END, KEY_BACKSPACE, KEY_DELETE] and not touche.alt_pressed: return true
+	if touche.ctrl_pressed and touche.alt_pressed: return touche.unicode >= 32
+	return (touche.ctrl_pressed or touche.meta_pressed) and not touche.alt_pressed and code in [KEY_A, KEY_C, KEY_V, KEY_X, KEY_Z]
 
 func _focusables() -> Array[Control]:
 	var liste: Array[Control] = []
@@ -393,12 +436,14 @@ func _render() -> void:
 	rangee.add_child(droite)
 	var largeur_gauche := vue.x - C.px(86) * 2 - C.px(140) - C.px(COLONNE)
 	_gauche(gauche, largeur_gauche)
-	_droite(droite)
+	if _sous: _droite_sous(droite)
+	else: _droite(droite)
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus == null or not is_ancestor_of(focus) or focus.is_queued_for_deletion():
 		var cible := find_child("CareerSlotsResume", true, false) as Control
 		if cible == null: cible = find_child("CareerSlotsNew", true, false) as Control
-		if cible != null: cible.grab_focus.call_deferred()
+		if _sous: _focus_nom.call_deferred()
+		elif cible != null: cible.grab_focus.call_deferred()
 
 func _voile(sens: Vector2, depart: Vector2, de: Color, vers: Color, droite: float) -> void:
 	var degrade := Gradient.new()
@@ -499,6 +544,12 @@ func _gauche(colonne: VBoxContainer, largeur: float) -> void:
 	var entree := _touche("Entrée")
 	entree.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bas.add_child(entree)
+	if not _sous:
+		var sous := _contour("CareerSlotsSaveAs", "Sauvegarder sous", _ouvrir_sous)
+		sous.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		Ferme.si(sous, _app.match_in_progress(), "match")
+		Ferme.occupe(sous, _app.waiting or not _pending.is_empty() or not ouvert)
+		bas.add_child(sous)
 	var milieu := Control.new()
 	milieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	C.fill(milieu)
@@ -615,7 +666,7 @@ func _droite(colonne: VBoxContainer) -> void:
 	var icone := C.icon("folder", 32, Charte.IVOIRE)
 	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(icone)
-	var titre := _texte("AUTRES CARRIÈRES", 50, Charte.IVOIRE, Charte.TITRE_FICHE)
+	var titre := _texte("AUTRES SAUVEGARDES", 50, Charte.IVOIRE, Charte.TITRE_FICHE)
 	C.fill(titre)
 	tete.add_child(titre)
 	var compte := _pastille(str(rangees.size()), Charte.IVOIRE_2, 19, .16)
@@ -626,23 +677,17 @@ func _droite(colonne: VBoxContainer) -> void:
 	if rangees.is_empty():
 		for i in 2: colonne.add_child(_silhouette(i))
 	else:
-		var defile := ScrollContainer.new()
-		defile.name = "CareerSlotsScroll"
-		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		defile.custom_minimum_size.y = mini(rangees.size(), LIGNES_MAX) * (C.px(HAUTEUR_LIGNE) + 1)
-		colonne.add_child(defile)
-		_liste = C.v(0)
-		_liste.name = "CareerSlotsList"
-		C.fill(_liste)
-		defile.add_child(_liste)
-		for entry: Dictionary in rangees: _ligne(entry)
-		_ajuster_liste.call_deferred()
+		_liste_defilante(colonne, rangees, LIGNES_MAX)
 	colonne.add_child(_espace(34))
 	colonne.add_child(_nouvelle())
 	colonne.add_child(_espace(34))
 	colonne.add_child(C.rule())
 	colonne.add_child(_espace(26))
 	colonne.add_child(_parcours(rangees))
+	_pied(colonne)
+
+## Bas de la colonne de droite : message, puis Retour (Annuler dans « Sauvegarder sous »).
+func _pied(colonne: VBoxContainer) -> void:
 	var vide := Control.new()
 	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -651,22 +696,160 @@ func _droite(colonne: VBoxContainer) -> void:
 	_status.name = "CareerSlotsStatus"
 	colonne.add_child(_status)
 	colonne.add_child(_espace(10))
-	var retour := Button.new()
-	retour.name = "CareerSlotsBack"
-	retour.text = "←  Retour"
-	retour.focus_mode = Control.FOCUS_ALL
-	retour.set_meta("style_charte", true)
-	C.style_bouton_contour(retour, 24)
+	var retour := _contour("CareerSlotsBack", "←  Annuler" if _sous else "←  Retour", _quitter_sous if _sous else _fermer)
 	retour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	retour.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	retour.disabled = not _pending.is_empty()
-	retour.pressed.connect(_fermer)
 	var bas := C.h(12)
 	bas.add_child(retour)
 	var echap := _touche("Échap")
 	echap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bas.add_child(echap)
 	colonne.add_child(bas)
+
+func _liste_defilante(colonne: VBoxContainer, rangees: Array, lignes: int) -> void:
+	var defile := ScrollContainer.new()
+	defile.name = "CareerSlotsScroll"
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.custom_minimum_size.y = mini(rangees.size(), lignes) * (C.px(HAUTEUR_LIGNE) + 1)
+	colonne.add_child(defile)
+	_liste = C.v(0)
+	_liste.name = "CareerSlotsList"
+	C.fill(_liste)
+	defile.add_child(_liste)
+	for entry: Dictionary in rangees: _ligne(entry)
+	_ajuster_liste.call_deferred()
+
+func _contour(nom: String, texte: String, appel: Callable) -> Button:
+	var bouton := Button.new()
+	bouton.name = nom
+	bouton.text = texte
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.set_meta("style_charte", true)
+	C.style_bouton_contour(bouton, 24)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.pressed.connect(appel)
+	return bouton
+
+# --- Sauvegarder sous ---------------------------------------------------------------------------------------------------
+
+func _nommees() -> Array:
+	return (_app.bridge.career_slots.get("saved", []) as Array).filter(est_nommee)
+
+## Nom proposé, comme dans FM : le club et la date du jeu.
+func _nom_propose() -> String:
+	var club := G.club_name(_app.model.club) if _modele_ouvert() else str(_actuelle().get("club", "Ma carrière"))
+	var jour := date_jeu(str(_app.model.get("meta", {}).get("calendarToday", "")))
+	return (club.substr(0, NOM_MAX - jour.length() - 1) + " " + jour).strip_edges()
+
+func _preparer_sous() -> void:
+	_sous = true
+	_nom_saisi = _nom_propose()
+
+func _ouvrir_sous() -> void:
+	if _app.waiting or not _pending.is_empty(): return
+	_preparer_sous()
+	_status_texte = ""
+	_render()
+	_focus_nom.call_deferred()
+
+func _quitter_sous() -> void:
+	if not _pending.is_empty(): return
+	_sous = false
+	_status_texte = ""
+	_status_alerte = false
+	_render()
+
+func _champ_nom() -> LineEdit:
+	return find_child("CareerSlotsNom", true, false) as LineEdit
+
+func _focus_nom() -> void:
+	var champ := _champ_nom()
+	if champ == null or not champ.is_inside_tree(): return
+	champ.grab_focus()
+	if champ.text == _nom_propose(): champ.select_all()
+	else: champ.caret_column = champ.text.length()
+
+## Colonne de droite de « Sauvegarder sous » : le nom, Enregistrer, puis les sauvegardes nommées (un clic reprend leur nom).
+func _droite_sous(colonne: VBoxContainer) -> void:
+	var tete := C.h(16)
+	colonne.add_child(tete)
+	var icone := C.icon("save", 32, Charte.IVOIRE)
+	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tete.add_child(icone)
+	tete.add_child(_texte("SAUVEGARDER SOUS", 50, Charte.IVOIRE, Charte.TITRE_FICHE))
+	colonne.add_child(_espace(16))
+	colonne.add_child(C.rule())
+	colonne.add_child(_espace(26))
+	colonne.add_child(_texte("NOM DE LA SAUVEGARDE", 19, Charte.IVOIRE_2))
+	colonne.add_child(_espace(10))
+	var rangee := C.h(16)
+	colonne.add_child(rangee)
+	var champ := LineEdit.new()
+	champ.name = "CareerSlotsNom"
+	champ.text = _nom_saisi
+	champ.max_length = NOM_MAX
+	champ.accessibility_name = "Nom de la sauvegarde"
+	champ.editable = _pending.is_empty()
+	champ.add_theme_font_override("font", C.BODY)
+	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(26)))
+	champ.add_theme_constant_override("minimum_character_width", 1)
+	champ.add_theme_color_override("font_color", Charte.IVOIRE)
+	for look in ["normal", "focus", "read_only"]:
+		var style := C.box(Charte.PANNEAU_3 if look == "focus" else Charte.PANNEAU_2, Charte.IVOIRE if look == "focus" else Charte.FILET, Charte.RAYON_CARTE, 18)
+		style.content_margin_top = C.px(14)
+		style.content_margin_bottom = C.px(14)
+		style.shadow_size = 0
+		champ.add_theme_stylebox_override(look, style)
+	C.fill(champ)
+	champ.text_changed.connect(func(texte: String): _nom_saisi = texte)
+	champ.text_submitted.connect(func(_texte_saisi: String): _enregistrer_sous())
+	rangee.add_child(champ)
+	var bouton := Button.new()
+	bouton.name = "CareerSlotsSaveAsOk"
+	bouton.text = "Enregistrer"
+	bouton.focus_mode = Control.FOCUS_ALL
+	bouton.set_meta("style_charte", true)
+	C.style_bouton_ivoire_plein(bouton, 26)
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	Ferme.occupe(bouton, _app.waiting or not _pending.is_empty())
+	bouton.pressed.connect(_enregistrer_sous)
+	rangee.add_child(bouton)
+	var confirmation := C.v(0)
+	confirmation.name = "CareerSlotsReplace"
+	colonne.add_child(confirmation)
+	colonne.add_child(_espace(16))
+	colonne.add_child(C.wrap("Ta carrière continue ensuite de s’enregistrer toute seule ; cette sauvegarde, elle, ne bouge plus.", 20, Charte.IVOIRE_2))
+	var nommees := _nommees()
+	if not nommees.is_empty():
+		colonne.add_child(_espace(34))
+		colonne.add_child(_texte("OU REMPLACER UNE SAUVEGARDE", 21, Charte.OR))
+		colonne.add_child(_espace(10))
+		_liste_defilante(colonne, nommees, LIGNES_MAX - 1)
+	_pied(colonne)
+
+func _choisir_nom(nom: String) -> void:
+	_nom_saisi = nom
+	var champ := _champ_nom()
+	if champ == null: return
+	champ.text = nom
+	_enregistrer_sous()
+
+func _enregistrer_sous() -> void:
+	if _app.waiting or not _pending.is_empty(): return
+	var nom := " ".join(_nom_saisi.strip_edges().split(" ", false))
+	if nom.is_empty():
+		_message("Donne un nom à ta sauvegarde.", true)
+		_focus_nom()
+		return
+	_message("", false)
+	for entry: Dictionary in _nommees():
+		if str(entry.nom).to_lower() != nom.to_lower(): continue
+		var id := str(entry.id)
+		EnPlace.ouvrir(_app, find_child("CareerSlotsReplace", true, false), "CareerSlotsConfirm", "Remplacer cette sauvegarde ?",
+			["« %s » · %s" % [str(entry.nom), describe(entry)], "L’ancienne version sera perdue."], "Remplacer",
+			func(): _send("save_as", {"nom": nom, "id": id, "confirmed": true}, "Enregistrement…"))
+		return
+	_send("save_as", {"nom": nom}, "Enregistrement…")
 
 func _silhouette(rang: int) -> Control:
 	var ligne := C.h(22)
@@ -698,7 +881,8 @@ func _ligne(entry: Dictionary) -> void:
 	bouton.focus_mode = Control.FOCUS_ALL
 	bouton.custom_minimum_size.y = C.px(HAUTEUR_LIGNE)
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bouton.accessibility_name = "Ouvrir " + str(club.name)
+	var nommee := est_nommee(entry)
+	bouton.accessibility_name = ("Remplacer " if _sous else "Ouvrir ") + titre_entree(entry)
 	bouton.set_meta("style_charte", true)
 	for look in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
@@ -708,7 +892,9 @@ func _ligne(entry: Dictionary) -> void:
 		if look == "focus": style.set_border_width_all(2)
 		bouton.add_theme_stylebox_override(look, style)
 	bouton.disabled = _app.waiting or not _pending.is_empty()
-	bouton.pressed.connect(func(): _open(id))
+	bouton.pressed.connect(func():
+		if _sous: _choisir_nom(str(entry.nom))
+		else: _open(id))
 	_liste.add_child(bouton)
 	var marge := MarginContainer.new()
 	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -726,6 +912,8 @@ func _ligne(entry: Dictionary) -> void:
 	ligne.add_child(pile)
 	var nom := _texte(str(club.name).to_upper(), 34, Charte.IVOIRE, Charte.TITRE_FICHE)
 	nom.name = "CareerSlotsName"
+	# Nom choisi par le joueur : tel qu'il l'a écrit.
+	if nommee: nom.text = str(entry.nom)
 	# Retour à la ligne permis : le nom n'impose aucune largeur, la colonne de droite garde la sienne.
 	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pile.add_child(nom)
@@ -739,25 +927,32 @@ func _ligne(entry: Dictionary) -> void:
 	var morceaux: Array[String] = []
 	if entry.get("season") != null: morceaux.append("Saison " + G.season_label(entry.season))
 	if entry.get("round") != null: morceaux.append("J%d" % (int(entry.round) + 1))
+	if nommee: morceaux.push_front(str(club.name))
+	if not jour_jeu(entry).is_empty(): morceaux.append(jour_jeu(entry))
 	var saison := _texte(" · ".join(morceaux), 20, Charte.IVOIRE_2)
+	saison.name = "CareerSlotsDetail"
 	saison.add_theme_font_override("font", Charte.TEXTE)
+	if nommee:
+		# Club, saison, journée et date du jeu : sur deux lignes s'il le faut, jamais coupés.
+		saison.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		C.fill(saison)
 	details.add_child(saison)
-	if vue.get("last") is Array: details.add_child(_resultat(vue.last, 22))
+	if vue.get("last") is Array and not nommee: details.add_child(_resultat(vue.last, 22))
 	var fin := C.v(2)
 	fin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(fin)
-	if vue.get("rank") != null:
+	if vue.get("rank") != null and not nommee:
 		var rang := _texte(_ordinal(vue.rank), 46, _couleur_rang(vue.rank, vue.get("teams")), Charte.TITRE_EXTRA)
 		rang.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		fin.add_child(rang)
-	var date := date_entree(entry, false)
-	if not date.is_empty():
+	# Plusieurs sauvegardes nommées le même jour : l'heure les départage.
+	for date: String in date_entree(entry, nommee).split(" · ", false):
 		var jour := _texte(date, 19, Charte.IVOIRE_2)
 		jour.add_theme_font_override("font", Charte.TEXTE)
 		jour.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		fin.add_child(jour)
 	_transparent(bouton)
-	ligne.add_child(_bouton_corbeille("CareerSlotsRemove_" + id, func(): _confirm_remove(entry, bouton)))
+	if not _sous: ligne.add_child(_bouton_corbeille("CareerSlotsRemove_" + id, func(): _confirm_remove(entry, bouton)))
 
 func _ajuster_nom(nom: Label, pile: Control, bouton: Control, marge: Control) -> void:
 	if not is_instance_valid(nom) or pile.size.x <= 0.0: return
@@ -826,7 +1021,15 @@ func _parcours(rangees: Array) -> VBoxContainer:
 	tete.add_child(_texte("PARCOURS DU MANAGER", 21, Charte.OR))
 	pile.add_child(tete)
 	var clubs: Array = []
-	for entry: Dictionary in rangees: clubs.push_front(_club(entry))
+	# Une sauvegarde nommée est une copie : elle ne compte que si sa carrière n'est nulle part ailleurs.
+	var connus := [str(_actuelle().get("club", ""))]
+	for entry: Dictionary in rangees:
+		if not est_nommee(entry): connus.append(str(entry.get("club", "")))
+	for entry: Dictionary in rangees:
+		if est_nommee(entry):
+			if str(entry.get("club", "")) in connus: continue
+			connus.append(str(entry.get("club", "")))
+		clubs.push_front(_club(entry))
 	var active := _actuelle()
 	if not active.is_empty(): clubs.append(_app.model.get("club", {}) if _modele_ouvert() else {"name": str(active.get("club", "")), "abbr": _initiales(str(active.get("club", "")))})
 	var chiffres := C.h(10)
@@ -869,10 +1072,11 @@ func _send(action: String, payload: Dictionary, message: String, route := "") ->
 	if _app.waiting or not _pending.is_empty(): return
 	_pending = action
 	for bouton in find_children("*", "BaseButton", true, false): (bouton as BaseButton).disabled = true
+	if _champ_nom() != null: _champ_nom().editable = false
 	_message(message, false)
 	var request := payload.duplicate()
 	request["action"] = action
-	if action in ["new", "open"] and _modele_ouvert():
+	if action in ["new", "open", "save_as"] and _modele_ouvert():
 		var vue := apercu(_app.model)
 		if not vue.is_empty(): request["apercu"] = vue
 	if not _app._command("career_slots", request, route): _on_failure("Commande non transmise ; rien n’a changé.")
@@ -893,9 +1097,9 @@ func _start_new() -> void:
 ## Suppression protégée : la corbeille ouvre une confirmation en place sous la ligne ; rien n'est supprimé avant.
 func _confirm_remove(entry: Dictionary, ligne: Control) -> void:
 	if _app.waiting or not _pending.is_empty() or _liste == null: return
-	var resume := str(entry.get("club", "Cette carrière"))
+	var resume := titre_entree(entry)
 	var detail := describe(entry)
-	EnPlace.ouvrir(_app, _liste, "CareerSlotsConfirm", "Supprimer cette carrière ?", [resume + (" · " + detail if not detail.is_empty() else "")],
+	EnPlace.ouvrir(_app, _liste, "CareerSlotsConfirm", "Supprimer cette sauvegarde ?" if est_nommee(entry) else "Supprimer cette carrière ?", [resume + (" · " + detail if not detail.is_empty() else "")],
 		"Supprimer", func(): _send("delete", {"id":str(entry.id), "confirmed":true}, "Suppression…"), ligne)
 	var bloc := _liste.get_node_or_null("CareerSlotsConfirm") as Control
 	if bloc != null: bloc.tree_exited.connect(_ajuster_liste)
@@ -908,7 +1112,7 @@ func _ajuster_liste() -> void:
 	if _liste == null or not is_instance_valid(_liste) or not _liste.is_inside_tree(): return
 	var defile := _liste.get_parent() as ScrollContainer
 	if defile == null: return
-	var plafond := LIGNES_MAX * (C.px(HAUTEUR_LIGNE) + 1)
+	var plafond := (LIGNES_MAX - 1 if _sous else LIGNES_MAX) * (C.px(HAUTEUR_LIGNE) + 1)
 	var contenu := 0.0
 	for enfant in _liste.get_children():
 		if enfant is Control and not enfant.is_queued_for_deletion(): contenu += (enfant as Control).get_combined_minimum_size().y
@@ -921,7 +1125,10 @@ func _on_slots(_slots: Dictionary) -> void:
 		queue_free()
 		if done == "new": preload("res://ui/entry_screens.gd").begin_creation(_app, true)
 		return
-	if done == "delete": _status_texte = "Carrière supprimée."
+	if done == "delete": _status_texte = "Sauvegarde supprimée."
+	elif done == "save_as":
+		_sous = false
+		_status_texte = "Sauvegarde « %s » enregistrée." % " ".join(_nom_saisi.strip_edges().split(" ", false))
 	elif done.is_empty() and not _status_alerte: _status_texte = ""
 	_status_alerte = false
 	_render()

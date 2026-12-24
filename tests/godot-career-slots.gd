@@ -146,6 +146,103 @@ func focus_enferme() -> void:
 				printerr("Focus hors de l'écran : %s" % focus.get_path())
 	check(dehors == 0, "Tab, Maj+Tab, flèches, Ctrl+Tab : le focus reste dans l'écran Reprendre")
 	check(app.route == route, "Tab et Ctrl+Tab : la page dessous ne change pas")
+## « Sauvegarder sous » : nom proposé, deux sauvegardes nommées d'une même carrière, remplacement et suppression confirmés,
+## réouverture qui laisse la sauvegarde en place.
+func nommees() -> Array:
+	return (app.bridge.career_slots.get("saved", []) as Array).map(func(e: Dictionary) -> String: return str(e.get("nom", "")))
+func ecrire_nom(nom: String) -> bool:
+	var champ := app.find_child("CareerSlotsNom", true, false) as LineEdit
+	if champ == null or not champ.editable: return false
+	champ.text = nom
+	champ.text_changed.emit(nom)
+	return true
+func bloc() -> Control:
+	return app.find_child("CareerSlotsConfirm", true, false) as Control
+func sauvegarder_sous(club: String) -> void:
+	if view() == null:
+		app.open_career_slots()
+		await wait_engine()
+	check(press("CareerSlotsSaveAs"), "Bouton Sauvegarder sous actif")
+	await settle()
+	var champ := app.find_child("CareerSlotsNom", true, false) as LineEdit
+	check(champ != null and champ.text.begins_with(club.substr(0, 8)) and champ.has_focus(), "Nom proposé (club et date du jeu), champ prêt à écrire")
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		check(await layout_fits(taille, "sous-vide"), "Sauvegarder sous : tout dans l'écran en %dx%d" % [taille.x, taille.y])
+	check(ecrire_nom("   "), "Nom effacé")
+	check(press("CareerSlotsSaveAsOk"), "Bouton Enregistrer actif")
+	await settle()
+	check(not app.waiting and nommees().is_empty() and view().find_child("CareerSlotsNom", true, false) != null, "Nom vide : rien n'est enregistré")
+	# Entrée dans le champ enregistre (et ne referme pas l'écran) ; le curseur se déplace dans le nom.
+	ecrire_nom("Avant la finale")
+	(app.find_child("CareerSlotsNom", true, false) as LineEdit).grab_focus()
+	(app.find_child("CareerSlotsNom", true, false) as LineEdit).caret_column = 5
+	await touche(KEY_LEFT)
+	champ = app.find_child("CareerSlotsNom", true, false) as LineEdit
+	check(champ.has_focus() and champ.caret_column == 4, "Flèche gauche : le curseur bouge dans le nom")
+	await touche(KEY_ENTER)
+	await wait_engine()
+	check(view() != null and nommees() == ["Avant la finale"], "Entrée : sauvegarde nommée enregistrée " + str(nommees()))
+	check(club_name() == club and app._has_career(), "La carrière reste ouverte")
+	var entree: Dictionary = app.bridge.career_slots.get("saved", [{}])[0]
+	check(not view().jour_jeu(entree).is_empty() and view().describe(entree).contains("Enregistrée le"), "Date du jeu et date réelle : " + view().describe(entree))
+	# Même nom : confirmation, rien avant.
+	check(press("CareerSlotsSaveAs"), "Sauvegarder sous, seconde fois")
+	await settle()
+	ecrire_nom("AVANT la finale")
+	var avant := str(entree.get("savedAt", ""))
+	check(press("CareerSlotsSaveAsOk"), "Enregistrer sous un nom déjà pris")
+	await settle()
+	check(bloc() != null and not app.waiting and str(app.bridge.career_slots.saved[0].savedAt) == avant, "Nom déjà pris : confirmation demandée, rien de remplacé")
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		check(await layout_fits(taille, "sous-remplacer-apres"), "Sauvegarder sous avec une sauvegarde : tout dans l'écran en %dx%d" % [taille.x, taille.y])
+	if bloc() == null:
+		press("CareerSlotsSaveAsOk")
+		await settle()
+	check(await capture_seule("sous-remplacer"), "Confirmation dans l'écran")
+	await touche(KEY_ESCAPE)
+	check(bloc() == null and app.find_child("CareerSlotsNom", true, false) != null, "Échap : la confirmation se ferme, la page reste")
+	check(press("CareerSlotsSaveAsOk"), "Enregistrer de nouveau")
+	await settle()
+	check(press("CareerSlotsConfirmOk"), "Remplacer confirmé")
+	await wait_engine()
+	check(nommees() == ["AVANT la finale"] and str(app.bridge.career_slots.saved[0].savedAt) > avant, "Une seule sauvegarde, remplacée")
+	# Menu de la carrière : « Sauvegarder sous » ouvre directement la page ; nom au plus long.
+	view().queue_free()
+	await settle()
+	app.pause_menu()
+	await settle()
+	check(press("PauseSaveAs"), "Menu de la carrière : Sauvegarder sous")
+	await wait_engine()
+	var long := "Dernière journée avant la phase finale, effectif au complet !"
+	check(ecrire_nom(long.substr(0, 60)) and press("CareerSlotsSaveAsOk"), "Page ouverte depuis le menu, nom de 60 caractères")
+	await wait_engine()
+	check(nommees().size() == 2, "Deux sauvegardes nommées de la même carrière " + str(nommees()))
+	for taille in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		check(await layout_fits(taille, "nommees"), "Sauvegardes nommées : tout dans l'écran en %dx%d" % [taille.x, taille.y])
+	# Rouvrir : la sauvegarde reste dans la liste.
+	var id := str(app.bridge.career_slots.saved[0].id)
+	check(press("CareerSlotsOpen_" + id), "Ouvrir une sauvegarde nommée")
+	await wait_engine()
+	check(club_name() == club and nommees().filter(func(n: String) -> bool: return not n.is_empty()).size() == 2, "Sauvegarde rouverte, toujours dans la liste " + str(nommees()))
+	app._navigate("Accueil")
+	await settle()
+	check(press("EntryCareerSlots"), "Accueil : Mes carrières")
+	await wait_engine()
+	check(app.find_child("CareerSlotsOpen_" + id, true, false) != null, "Accueil : sauvegarde nommée listée")
+	check(await capture_seule("accueil-nommees"), "Accueil : page affichée")
+	check(press("CareerSlotsRemove_" + id), "Supprimer une sauvegarde nommée")
+	await settle()
+	check(bloc() != null and nommees().size() >= 2, "Suppression : confirmation demandée")
+	check(press("CareerSlotsConfirmOk"), "Suppression confirmée")
+	await wait_engine()
+	check(app.find_child("CareerSlotsOpen_" + id, true, false) == null and club_name() == club, "Sauvegarde supprimée, carrière en cours intacte")
+## Capture de l'écran tel quel en 1920 × 1080 (affichage réel seulement).
+func capture_seule(nom: String) -> bool:
+	var captures := OS.get_environment("CD_SLOTS_CAPTURES")
+	if captures.is_empty() or DisplayServer.get_name() == "headless": return true
+	for frame in 8: await process_frame
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image().save_png(captures.path_join(nom + "-%d.png" % root.size.x)) == OK
 func club_name() -> String:
 	return str(app.model.get("club", {}).get("name", ""))
 func finish() -> void:
@@ -255,4 +352,5 @@ func run() -> void:
 		await wait_engine()
 	check(app.bridge.career_slots.get("saved", []).is_empty(), "Carrière supprimée après confirmation")
 	check(club_name() == first, "Carrière en cours intacte")
+	await sauvegarder_sous(first)
 	await finish()

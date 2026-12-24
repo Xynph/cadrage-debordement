@@ -203,7 +203,10 @@ class Carrieres extends VBoxContainer:
 		add_child(cadre)
 		var pile := C.v(8)
 		cadre.add_child(pile)
-		pile.add_child(C.label(str(entry.get("club", "Carrière")) + ("  ·  en cours" if en_cours else ""), 40, Charte.IVOIRE, true, 700))
+		var titre := C.label("", 40, Charte.IVOIRE, true, 700)
+		titre.text = Slots.titre_entree(entry) + ("  ·  en cours" if en_cours else "")
+		titre.name = "CareerSlotsName"
+		pile.add_child(titre)
 		pile.add_child(C.wrap(Slots.describe(entry), 22, Charte.IVOIRE_2, false, 500))
 		return pile
 	func _render() -> void:
@@ -220,7 +223,7 @@ class Carrieres extends VBoxContainer:
 			var actions := C.h(28)
 			pile.add_child(actions)
 			var id := str(entry.id)
-			_lien(actions, "Ouvrir cette carrière", "CareerSlotsOpen_" + id, func(): _envoyer("open", {"id": id}, "Enregistrement de ta carrière en cours, puis ouverture…", "Réception"))
+			_lien(actions, "Ouvrir cette sauvegarde" if Slots.est_nommee(entry) else "Ouvrir cette carrière", "CareerSlotsOpen_" + id, func(): _envoyer("open", {"id": id}, "Enregistrement de ta carrière en cours, puis ouverture…", "Réception"))
 			_lien(actions, "Supprimer", "CareerSlotsRemove_" + id, func(): _confirmer(pile, entry))
 		if not actuelle is Dictionary and rangees.is_empty() and not slots.is_empty():
 			add_child(C.wrap("Aucune carrière enregistrée pour l'instant.", 24, Charte.IVOIRE_2, false, 500))
@@ -238,8 +241,8 @@ class Carrieres extends VBoxContainer:
 		if not _app._command("career_slots", demande, route): _on_failure("Commande non transmise ; rien n'a changé.")
 	func _confirmer(pile: Control, entry: Dictionary) -> void:
 		if _app.waiting or not _pending.is_empty(): return
-		EnPlace.ouvrir(_app, pile, "CareerSlotsConfirm", "Supprimer cette carrière ?", [
-			"%s (%s) sera supprimée définitivement." % [str(entry.get("club", "Cette carrière")), Slots.describe(entry)],
+		EnPlace.ouvrir(_app, pile, "CareerSlotsConfirm", "Supprimer cette sauvegarde ?" if Slots.est_nommee(entry) else "Supprimer cette carrière ?", [
+			"%s (%s) sera supprimée définitivement." % [Slots.titre_entree(entry), Slots.describe(entry)],
 			"Tes autres carrières sont conservées."], "Supprimer", func(): _envoyer("delete", {"id": str(entry.id), "confirmed": true}, "Suppression…"))
 	func _on_slots(_slots: Dictionary) -> void:
 		if _app.waiting and str(_app.last_command) == "career_slots" and _app.bridge.last_response_ok: _app.waiting = false
@@ -249,7 +252,7 @@ class Carrieres extends VBoxContainer:
 			if fait == "new": Entry.begin_creation(_app, true)
 			return
 		_render()
-		if fait == "delete": _etat.text = "Carrière supprimée."
+		if fait == "delete": _etat.text = "Sauvegarde supprimée."
 	func _on_failure(message: String) -> void:
 		if _pending.is_empty(): return
 		_pending = ""

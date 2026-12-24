@@ -6,20 +6,28 @@
 //   carriere.json   {version:1, id, seed, clock, store:{clés de carrière}}  (aléatoire et horloge de cette carrière)
 //   resume.json     {version:1, id, club, season, round, savedAt, apercu?}  (liste sans relire la carrière)
 //                   apercu (07/12/2026, écran « Reprendre ») : {club:{name,abbr,slug,color,color2}, league, rank, teams,
-//                   last:[pour,contre], trust}, joint par l'interface au rangement ; absent des carrières rangées avant.
+//                   last:[pour,contre], trust, jour (date du jeu, AAAA-MM-JJ)}, joint par l'interface au rangement ; absent des carrières rangées avant.
 //   donnees-precedentes.json, journal-*.jsonl                              (secours de cette carrière, s'il y en a)
 // La reprise avant le match suit la carrière : le moteur enregistre d'abord (pendant un match, l'état d'avant le coup
 // d'envoi), puis la carrière part avec ses propres clés (dont `bdt-matchday-pending`).
+// « Sauvegarder sous » (24/12/2026) : une sauvegarde nommée est une carrière rangée comme les autres, qui porte en plus un
+// `nom` (carriere.json et resume.json). Elle se crée carrière ouverte (`sauverSous`) et reste en place quand on la rouvre :
+// c'est une copie qui devient la carrière ouverte. La remplacer ou la supprimer demande `confirmed: true`.
+// Dossiers cachés : `.preparation-<id>` (écriture en cours), `.remplacee-<id>` (ancienne version pendant l'échange, remise
+// en place par `list` si le jeu a été coupé entre les deux), `.supprimee-<id>` (suppression confirmée, en cours).
 // Exemple : `stash(dir)` range la carrière ouverte, `restore(dir, id)` la rouvre, `list(dir)` les décrit.
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { checkProfileSize, createStore } = require('./profile-safety.cjs');
 const { materialize, TEXTS } = require('./model-delta.cjs');
+const { causeClaire, precedente } = require('./profil-secours.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SIDE_FILE = name => name === 'donnees-precedentes.json' || /^journal-.*\.jsonl$/.test(name);
+const NOM_MAX = 60;
+const JOURNAL = 'journal-actions.jsonl', PRECEDENTE = 'donnees-precedentes.json';
 const refusal = message => { throw Error('Carrières : ' + message); };
 
 // Profil refusé par le lecteur du moteur : la cause vient du lecteur (tooLarge, profile-safety.cjs), jamais du texte.
@@ -70,7 +78,8 @@ function apercu(vue) {
   if (vue.club && typeof vue.club === 'object') for (const key of ['name', 'abbr', 'slug', 'color', 'color2']) if (texte(vue.club[key]) != null) club[key] = texte(vue.club[key]);
   const last = Array.isArray(vue.last) && vue.last.length === 2 && vue.last.every(n => nombre(n) != null) ? vue.last.map(Math.round) : null;
   const trust = nombre(vue.trust);
-  return { club, league: texte(vue.league), rank: nombre(vue.rank), teams: nombre(vue.teams), last, trust: trust == null ? null : Math.round(Math.min(100, Math.max(0, trust))) };
+  const jour = typeof vue.jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(vue.jour) ? { jour: vue.jour } : {};
+  return { club, league: texte(vue.league), rank: nombre(vue.rank), teams: nombre(vue.teams), last, trust: trust == null ? null : Math.round(Math.min(100, Math.max(0, trust))), ...jour };
 }
 function slotDir(dataDir, id) {
   if (typeof id !== 'string' || !ID.test(id)) refusal('identifiant invalide.');
@@ -80,8 +89,10 @@ function slotDir(dataDir, id) {
   return target;
 }
 function readSlot(source, id) {
-  const slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8'));
-  if (slot.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
+  let slot = null;
+  try { slot = JSON.parse(fs.readFileSync(path.join(source, 'carriere.json'), 'utf8')); }
+  catch (error) { refusal('carrière rangée illisible ; elle est conservée. Cause : ' + causeClaire(error)); }
+  if (slot?.version !== 1 || slot.id !== id || typeof slot.store?.['bdt-v1'] !== 'string') refusal('carrière rangée illisible ; elle est conservée.');
   return slot;
 }
 // Un import reste possible si la carrière rangée a été supprimée ou ne peut plus être lue.
@@ -108,49 +119,123 @@ function heureLocale(iso) {
   if (Number.isNaN(date.getTime())) return null;
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
 }
+// Nom choisi par le joueur : espaces et caractères invisibles réduits, 60 caractères au plus.
+function nomPropre(value) {
+  const nom = typeof value === 'string' ? value.normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim() : '';
+  if (!nom) throw Error('Donne un nom à ta sauvegarde.');
+  if ([...nom].length > NOM_MAX) throw Error('Nom de sauvegarde trop long : ' + NOM_MAX + ' caractères au plus.');
+  return nom;
+}
+const memeNom = (a, b) => a.toLocaleLowerCase('fr') === b.toLocaleLowerCase('fr');
+// Description d'une carrière rangée. Fiche absente ou abîmée : refaite depuis la carrière, qui sinon disparaîtrait de la
+// liste alors qu'elle est intacte ; null quand la carrière elle-même ne se lit pas (jamais effacée).
+function readMeta(source, id) {
+  const file = path.join(source, 'resume.json');
+  try {
+    const meta = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (meta.version === 1 && meta.id === id) return meta;
+  } catch { /* refaite ci-dessous */ }
+  try {
+    const slot = readSlot(source, id);
+    const meta = { version: 1, id, ...summarize(slot.store['bdt-v1']), savedAt: fs.statSync(path.join(source, 'carriere.json')).mtime.toISOString(), ...(slot.nom ? { nom: slot.nom, empreinte: empreinte(slot) } : {}) };
+    try { writeAtomic(file, JSON.stringify(meta)); } catch {}
+    return meta;
+  } catch { return null; }
+}
 function list(dataDir) {
   if (!fs.existsSync(root(dataDir))) return [];
   const entries = [];
+  // Remplacement coupé entre ses deux renommages : l'ancienne version reprend sa place.
+  for (const name of fs.readdirSync(root(dataDir))) {
+    const id = name.startsWith('.remplacee-') ? name.slice(11) : '';
+    if (ID.test(id) && !fs.existsSync(path.join(root(dataDir), id))) try { fs.renameSync(path.join(root(dataDir), name), path.join(root(dataDir), id)); } catch {}
+  }
   for (const id of fs.readdirSync(root(dataDir))) {
     if (!ID.test(id)) continue;
-    try {
-      const meta = JSON.parse(fs.readFileSync(path.join(root(dataDir), id, 'resume.json'), 'utf8'));
-      if (meta.version !== 1 || meta.id !== id) continue;
-      entries.push({ id, club: String(meta.club), season: meta.season, round: meta.round, savedAt: String(meta.savedAt), savedAtLocal: heureLocale(String(meta.savedAt)), ...(meta.apercu && typeof meta.apercu === 'object' ? { apercu: meta.apercu } : {}) });
-    } catch { /* rangement interrompu : ignoré, jamais effacé */ }
+    const meta = readMeta(path.join(root(dataDir), id), id);
+    if (!meta) continue;
+    entries.push({ id, ...(typeof meta.nom === 'string' && meta.nom ? { nom: meta.nom } : {}), club: String(meta.club), season: meta.season, round: meta.round, savedAt: String(meta.savedAt), savedAtLocal: heureLocale(String(meta.savedAt)), ...(meta.apercu && typeof meta.apercu === 'object' ? { apercu: meta.apercu } : {}) });
   }
   return entries.sort((a, b) => b.savedAt.localeCompare(a.savedAt) || a.id.localeCompare(b.id));
+}
+function careerKeys(store) {
+  const career = {};
+  for (const key of CAREER_KEYS) if (Object.hasOwn(store, key)) career[key] = store[key];
+  return career;
+}
+const empreinte = slot => createHash('sha256').update(JSON.stringify([slot.seed, slot.clock, careerKeys(slot.store)])).digest('hex');
+// Écrit une carrière dans un dossier de préparation (complet et sur le disque avant d'être mis en place).
+function preparer(dataDir, saved, id, extra, vue, savedAt) {
+  const career = careerKeys(saved.store), temporary = path.join(root(dataDir), '.preparation-' + id);
+  fs.mkdirSync(root(dataDir), { recursive: true });
+  fs.mkdirSync(temporary);
+  try {
+    writeAtomic(path.join(temporary, 'carriere.json'), JSON.stringify({ version: 1, id, ...(extra.nom ? { nom: extra.nom } : {}), seed: saved.seed, clock: saved.clock, store: career }));
+    writeAtomic(path.join(temporary, 'resume.json'), JSON.stringify({ version: 1, id, ...extra, ...summarize(career['bdt-v1']), savedAt, ...(vue ? { apercu: vue } : {}) }));
+  } catch (error) { jeter(temporary); throw error; }
+  return temporary;
+}
+const jeter = dir => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} };
+// « Sauvegarder sous » : copie nommée de la carrière ouverte, qui reste ouverte. `remplace` : identifiant de la sauvegarde
+// nommée à remplacer (confirmée par le joueur) ; sans lui, un nom déjà pris est refusé.
+function sauverSous(dataDir, { nom, remplace = null, confirmed = false, apercu: vue = null } = {}) {
+  nom = nomPropre(nom);
+  const nommees = list(dataDir).filter(entry => entry.nom), homonyme = nommees.find(entry => memeNom(entry.nom, nom));
+  if (remplace !== null) {
+    if (!nommees.some(entry => entry.id === remplace)) throw Error('Sauvegarde à remplacer introuvable.');
+    if (confirmed !== true) throw Error('Confirmation requise pour remplacer une sauvegarde.');
+  }
+  if (homonyme && homonyme.id !== remplace) throw Error('Une sauvegarde porte déjà le nom « ' + homonyme.nom + ' ».');
+  const saved = readProfile(dataDir);
+  if (!saved || typeof saved.store['bdt-v1'] !== 'string') throw Error('Aucune carrière à sauvegarder.');
+  const id = remplace ?? randomUUID(), target = path.join(root(dataDir), id), ancienne = path.join(root(dataDir), '.remplacee-' + id);
+  jeter(path.join(root(dataDir), '.preparation-' + id));
+  const temporary = preparer(dataDir, saved, id, { nom, empreinte: empreinte(saved) }, vue, new Date().toISOString());
+  try {
+    if (remplace !== null) { jeter(ancienne); fs.renameSync(target, ancienne); }
+    try { fs.renameSync(temporary, target); }
+    catch (error) { if (remplace !== null) fs.renameSync(ancienne, target); throw error; }
+  } catch (error) { jeter(temporary); throw error; }
+  if (remplace !== null) jeter(ancienne);
+  return id;
+}
+// Sauvegarde nommée qui contient exactement la carrière ouverte (relue et comparée) : la ranger une seconde fois à chaque
+// réouverture remplirait la liste de doublons. null au moindre doute, ou si un journal conservé accompagne la carrière.
+function jumelle(dataDir) {
+  const nommees = list(dataDir).filter(entry => entry.nom);
+  if (!nommees.length || fs.readdirSync(dataDir).some(name => SIDE_FILE(name) && name !== JOURNAL && name !== PRECEDENTE)) return null;
+  const saved = readProfile(dataDir);
+  if (!saved || typeof saved.store['bdt-v1'] !== 'string') return null;
+  const marque = empreinte(saved);
+  for (const { id } of nommees) try {
+    const source = slotDir(dataDir, id);
+    if (readMeta(source, id)?.empreinte === marque && empreinte(readSlot(source, id)) === marque) return id;
+  } catch { /* sauvegarde illisible : pas une jumelle */ }
+  return null;
+}
+// Profil sans carrière : réglages, packs et préférences gardés.
+function vider(dataDir, saved) {
+  const store = { ...saved.store };
+  for (const key of CAREER_KEYS) delete store[key];
+  writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }), 'Écriture de sauvegarde impossible : ');
 }
 // Range la carrière ouverte ; le profil garde réglages, packs et préférences. Renvoie l'identifiant (null : rien à ranger).
 function stash(dataDir, vue = null) {
   const saved = readProfile(dataDir);
   if (!saved || typeof saved.store['bdt-v1'] !== 'string') return null;
-  const id = randomUUID(), career = {};
-  for (const key of CAREER_KEYS) if (Object.hasOwn(saved.store, key)) career[key] = saved.store[key];
-  fs.mkdirSync(root(dataDir), { recursive: true });
-  const temporary = path.join(root(dataDir), '.preparation-' + id), target = path.join(root(dataDir), id);
-  fs.mkdirSync(temporary);
+  const id = randomUUID(), target = path.join(root(dataDir), id);
   try {
-    writeAtomic(path.join(temporary, 'carriere.json'), JSON.stringify({ version: 1, id, seed: saved.seed, clock: saved.clock, store: career }));
-    writeAtomic(path.join(temporary, 'resume.json'), JSON.stringify({ version: 1, id, ...summarize(career['bdt-v1']), savedAt: fs.statSync(path.join(dataDir, 'donnees.json')).mtime.toISOString(), ...(vue ? { apercu: vue } : {}) }));
-    fs.renameSync(temporary, target);
+    const temporary = preparer(dataDir, saved, id, {}, vue, fs.statSync(path.join(dataDir, 'donnees.json')).mtime.toISOString());
+    try { fs.renameSync(temporary, target); } catch (error) { jeter(temporary); throw error; }
   } catch (error) {
-    try { fs.rmSync(temporary, { recursive: true, force: true }); } catch {}
-    refusal('rangement impossible ; la carrière ouverte est conservée. ' + error.message);
+    refusal('rangement impossible ; la carrière ouverte est conservée. Cause : ' + causeClaire(error));
   }
-  const store = { ...saved.store };
-  for (const key of CAREER_KEYS) delete store[key];
-  try {
-    writeAtomic(path.join(dataDir, 'donnees.json'), JSON.stringify({ ...saved, store }), 'Écriture de sauvegarde impossible : ');
-  } catch (error) {
-    // Profil non réécrit : la carrière reste ouverte, sa copie rangée est retirée pour ne pas la dédoubler.
-    try { fs.rmSync(target, { recursive: true, force: true }); } catch {}
-    throw error;
-  }
+  // Profil non réécrit : la carrière reste ouverte, sa copie rangée est retirée pour ne pas la dédoubler.
+  try { vider(dataDir, saved); } catch (error) { jeter(target); throw error; }
   for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.renameSync(path.join(dataDir, name), path.join(target, name));
   return id;
 }
-// Rouvre une carrière rangée ; la carrière ouverte doit avoir été rangée avant.
+// Rouvre une carrière rangée ; la carrière ouverte doit avoir été rangée avant. Une sauvegarde nommée reste en place.
 function restore(dataDir, id) {
   const source = slotDir(dataDir, id);
   if (hasActive(dataDir)) refusal('une carrière est déjà ouverte.');
@@ -159,16 +244,31 @@ function restore(dataDir, id) {
   writeAtomic(path.join(dataDir, 'donnees.json'),
     JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }),
     'Écriture de sauvegarde impossible : ');
-  for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.unlinkSync(path.join(dataDir, name));
+  // Restes d'un profil sans carrière. Un journal mis de côté reste là (le joueur a été prévenu qu'il était conservé) ; une
+  // sauvegarde précédente qui contient une carrière est gardée sous un autre nom, comme après « Repartir de zéro ».
+  const carriereAvant = precedente(dataDir);
+  for (const name of [JOURNAL, PRECEDENTE]) {
+    const file = path.join(dataDir, name);
+    if (!fs.existsSync(file)) continue;
+    if (name === PRECEDENTE && carriereAvant) fs.renameSync(file, path.join(dataDir, 'donnees-precedentes-conservees-' + randomUUID() + '.json'));
+    else fs.unlinkSync(file);
+  }
+  if (slot.nom) return id;
   for (const name of fs.readdirSync(source)) if (SIDE_FILE(name)) fs.renameSync(path.join(source, name), path.join(dataDir, name));
-  fs.rmSync(source, { recursive: true });
+  retirer(dataDir, id);
   return id;
 }
 function remove(dataDir, id, confirmed) {
   if (confirmed !== true) refusal('confirmation requise pour supprimer une carrière.');
-  const target = slotDir(dataDir, id);
-  fs.rmSync(target, { recursive: true });
+  slotDir(dataDir, id);
+  retirer(dataDir, id);
   return id;
+}
+// Le dossier quitte la liste d'un seul geste, puis s'efface : une coupure ne laisse jamais une carrière à moitié effacée
+// dans la liste. Les suppressions déjà confirmées mais coupées sont finies au passage.
+function retirer(dataDir, id) {
+  fs.renameSync(path.join(root(dataDir), id), path.join(root(dataDir), '.supprimee-' + randomUUID()));
+  for (const name of fs.readdirSync(root(dataDir))) if (name.startsWith('.supprimee-')) jeter(path.join(root(dataDir), name));
 }
 // Sauvegarde complète de la carrière ouverte avant de fermer le moteur, sautée quand le profil sur disque est déjà
 // exactement la carrière en mémoire (worker.cjs, handle.publieIntact : journal vide, rien en attente, même magasin) :
@@ -177,7 +277,8 @@ function enregistrer(host, id) {
   const intact = typeof host.bridge.handle.publieIntact === 'function' && host.bridge.handle.publieIntact();
   return intact ? { id, ok: true, skipped: true } : host.bridge.handle({ id, command: 'save', payload: {} });
 }
-// Commande `career_slots` du moteur (worker.cjs, mode stdio) : {action:'list'|'new'|'open'|'delete', id?, confirmed?}.
+// Commande `career_slots` du moteur (worker.cjs, mode stdio) : {action:'list'|'new'|'open'|'delete'|'save_as', id?, confirmed?}.
+// `save_as` {nom, id? (sauvegarde nommée à remplacer), confirmed?, apercu?} : enregistre puis copie, moteur laissé ouvert.
 // `new` et `open` enregistrent la carrière ouverte, ferment le moteur, déplacent les carrières puis relancent le moteur ;
 // la réponse porte alors le modèle complet de la carrière ouverte. Toutes les réponses portent `careerSlots`.
 function command(request, host) {
@@ -200,6 +301,13 @@ function command(request, host) {
       return { ...reply, model: null, careerSlots: describe() };
     }
     if (action === 'delete') { remove(dataDir, payload.id, payload.confirmed); return current(); }
+    if (action === 'save_as') {
+      if (host.bridge.handle.enMatch?.()) throw Error('Pas de sauvegarde pendant un match : termine-le d’abord.');
+      const nom = nomPropre(payload.nom), fait = enregistrer(host, id);
+      if (!fait.ok) throw Error(fait.error || 'Sauvegarde impossible.');
+      sauverSous(dataDir, { nom, remplace: payload.id ?? null, confirmed: payload.confirmed === true, apercu: apercu(payload.apercu) });
+      return current();
+    }
     if (action !== 'new' && action !== 'open') refusal('action inconnue.');
     if (action === 'open') slotDir(dataDir, payload.id);
     const vue = apercu(payload.apercu);
@@ -210,12 +318,15 @@ function command(request, host) {
       throw Error('Changement de carrière impossible : ' + cause + (cause.endsWith('.') ? '' : '.'));
     }
     host.bridge.close();
-    let stashed = null;
+    let stashed = null, double = null;
     try {
-      stashed = stash(dataDir, vue);
+      // Carrière ouverte déjà tenue mot pour mot par une sauvegarde nommée : rien à ranger en plus.
+      if (action === 'open') double = jumelle(dataDir);
+      if (double) { vider(dataDir, readProfile(dataDir)); try { fs.unlinkSync(path.join(dataDir, PRECEDENTE)); } catch {} }
+      else stashed = stash(dataDir, vue);
       if (action === 'open') restore(dataDir, payload.id);
     } catch (error) {
-      if (stashed && !hasActive(dataDir)) { try { restore(dataDir, stashed); } catch {} }
+      if ((stashed || double) && !hasActive(dataDir)) { try { restore(dataDir, stashed || double); } catch {} }
       host.bridge = host.create(host.options);
       throw error;
     }
@@ -235,7 +346,7 @@ function command(request, host) {
   } catch (error) {
     // Profil refusé (illisible, trop volumineux) : les carrières rangées restent listées.
     const attempt = (read, fallback) => { try { return read(); } catch { return fallback; } };
-    return { id, ok: false, model: null, error: error.message, careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
+    return { id, ok: false, model: null, error: error.syscall === undefined ? error.message : 'Opération impossible : ' + causeClaire(error), careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };
   }
 }
-module.exports = { CAREER_KEYS, apercu, heureLocale, list, active, stash, restore, remove, summarize, command, archivedCareer };
+module.exports = { CAREER_KEYS, NOM_MAX, sauverSous, apercu, heureLocale, list, active, stash, restore, remove, summarize, command, archivedCareer };

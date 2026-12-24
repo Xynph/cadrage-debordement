@@ -123,7 +123,7 @@ func opening() -> void:
 	if d == null: return
 	check(d.title == "Ta carrière" and app.get_node_or_null("ImmersivePauseVeil") != null, "Fenêtre « Ta carrière » sur un voile")
 	check(d.size == Vector2i(980, 470), "Carte de 980 × 470 à 1920 : " + str(d.size))
-	var captions := {"PauseResume":"Retour au jeu", "PauseSave":"Sauvegarder", "PauseCareers":"Mes carrières", "ProfileSafetyOpen":"Copies de sécurité", "PauseExport":"Exporter", "PauseImport":"Importer", "PauseSettings":"Paramètres", "PauseHome":"Accueil", "PauseQuit":"Quitter"}
+	var captions := {"PauseResume":"Retour au jeu", "PauseSave":"Sauvegarder", "PauseSaveAs":"Sauvegarder sous", "PauseCareers":"Mes carrières", "ProfileSafetyOpen":"Copies de sécurité", "PauseExport":"Exporter", "PauseImport":"Importer", "PauseSettings":"Paramètres", "PauseHome":"Accueil", "PauseQuit":"Quitter"}
 	for id: String in captions:
 		var button := part(id) as Button
 		check(button != null and button.text == captions[id] and button.is_visible_in_tree(), "Ligne " + captions[id])

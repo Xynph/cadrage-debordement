@@ -91,6 +91,7 @@ static func pause_menu(m: Control) -> void:
 			"export": m.open_file(false)
 			"import": m.open_file(true)
 			"career_slots": m.open_career_slots()
+			"save_as": m.open_career_slots(true)
 			"profile_safety": m.open_profile_safety()
 			"settings": m.settings()
 			"quit": m.request_quit()
