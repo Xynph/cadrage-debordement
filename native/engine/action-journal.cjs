@@ -185,6 +185,8 @@
 // clubs, poste pris le lundi ; sans ce champ, candidatures à l'intersaison seulement (dist/manager-mobility.js).
 // "preContratQuitte":true : un pré-contrat signé par un club que le manager a quitté en cours de saison est honoré au 1er juillet
 // (calendrier-mutations.cjs, 24/12/2026) ; sans ce champ, il tombe et la prime est perdue.
+// "preContratHerite":true : un pré-contrat signé par un club avant que le manager le rejoigne est honoré au 1er juillet, et son joueur
+// engagé ailleurs n'est plus prolongé ni approché (calendrier-mutations.cjs, 25/12/2026) ; sans ce champ, il tombe.
 // "attributionMatch":true : un match créé nomme dans son journal le tireur de la transformation et le fautif (en-avant,
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
 // "perteNommee":true : seulement sur la ligne qui a créé le match du manager : ballon perdu sur une pénalité jouée vite ou un
