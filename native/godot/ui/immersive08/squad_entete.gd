@@ -111,10 +111,11 @@ func _tuiles(joueurs: Array, saison: int) -> void:
 			# Petite fenêtre : ces deux tuiles gardent le chiffre seul, la rangée des onglets passe à leur gauche.
 			if d.id == "Indisponibles": d.suf = " · ".join(detail) if not etroit else ""
 			if d.id == "Contrats" and etroit: d.suf = ""
+			if etroit: d.cap = {"Indisponibles": "INDISPOS", "Contrats": "FINS CONTRAT"}.get(d.id, d.cap)
 			if d.id == "Niveau": d.suf = tendance
 			d.couleur = couleurs[i]
 			var bas := _largeur(str(d.val), float(d.get("taille", 48)), false, 800) + (12.0 + _largeur(str(d.suf), 18) if not str(d.suf).is_empty() else 0.0)
-			d.l = maxf(150.0, maxf(_largeur(str(d.cap), 17, false, 700), bas) + 34.0)
+			d.l = maxf(120.0 if etroit else 150.0, maxf(_largeur(str(d.cap), 17, false, 700), bas) + (28.0 if etroit else 34.0))
 	var x := LARGEUR
 	for i in range(definitions.size() - 1, -1, -1):
 		var d: Dictionary = definitions[i]

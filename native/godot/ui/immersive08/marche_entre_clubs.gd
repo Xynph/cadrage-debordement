@@ -733,6 +733,12 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
 	if long:
+		# Deux lignes au plus : au-delà (nom très long au plancher de 12 px), les derniers mots tombent ; le nom entier reste au clic.
+		var police := Charte.texte_moyen()
+		var corps := maxi(C.plancher, C.px(16))
+		var mots := nom_club.split(" ", false)
+		while mots.size() > 1 and police.get_multiline_string_size(" ".join(mots), HORIZONTAL_ALIGNMENT_LEFT, C.px(212), corps).y > police.get_height(corps) * 2.5: mots.remove_at(mots.size() - 1)
+		lien_club.text = " ".join(mots)
 		# Sans marges : deux lignes tiennent dans la rangée, même à 1280.
 		for etat_bouton: String in ["normal", "hover", "pressed", "focus"]:
 			var style := lien_club.get_theme_stylebox(etat_bouton).duplicate() as StyleBox
