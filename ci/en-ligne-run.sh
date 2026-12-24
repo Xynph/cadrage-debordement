@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|frise-selections|plancher-pot|strategie-finances|precedemment|coque) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|frise-selections|plancher-pot|strategie-finances|precedemment|coque|sauvegardes) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -97,6 +97,13 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/feuille-espoir"
     phase "captures feuille espoir" captures-feuille-espoir.log \
       env CD_ESPOIR_CAPTURE="$cap/feuille-espoir/ecran-" node tests/godot-feuille-espoir.cjs
+  fi
+  if veut sauvegardes; then
+    mkdir -p "$cap/sauvegardes"
+    phase "captures Mes carrières et Sauvegarder sous (720p, 1080p, 1440p)" captures-sauvegardes.log \
+      env CD_SLOTS_CAPTURES="$cap/sauvegardes" node tests/godot-career-slots.cjs
+    phase "captures menu de la carrière (Échap)" captures-menu-pause.log \
+      env CD_MENU_PAUSE_CAPTURES="$cap/sauvegardes" node tests/godot-menu-pause.cjs
   fi
   if veut precedemment; then
     mkdir -p "$cap/precedemment"

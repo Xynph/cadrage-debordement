@@ -99,7 +99,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 - Pertes du dernier secours :
   1. Disque plein pendant le rangement après la réouverture d'un club : le jeu annonce la réussite ; après une décision sauvegardée, le doublon apparaît et sa suppression emporte le seul secours du club actif (chemin nouveau sur la branche, `career-slots.cjs` ~l.333).
   2. Ancien doublon : « Nouvelle carrière », retour avant de choisir un club, puis suppression du doublon : le secours passe de 1 à 0 (**déjà sur `main`**, `career-slots.cjs` ~l.319).
-  3. Principal absent et seul secours illisible un instant : le jeu laisse créer un autre club, dont les sauvegardes effacent le dernier secours du premier (**déjà sur `main`**, même avec un secours lisible ; `worker.cjs` ~l.530).
+  3. (Fichier principal absent, secours lisible : corrigé le 24/12/2026, #2049 ; reste le secours illisible.) Principal absent et seul secours illisible un instant : le jeu laisse créer un autre club, dont les sauvegardes effacent le dernier secours du premier (**déjà sur `main`**, même avec un secours lisible ; `worker.cjs` ~l.530).
 - Mauvaise décision reprise :
   4. Après un recul de l'horloge, le journal identifie la bonne sauvegarde mais le jeu reprend une décision plus ancienne et écarte le journal (`worker.cjs` ~l.525).
   5. Ancien journal de match, disque plein après son archivage : au second clic, le jeu reprend une décision plus ancienne ; la dernière ne reste que dans l'archive (`worker.cjs` ~l.1988).
@@ -109,7 +109,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
   7. Ancienne carrière au principal, club Monde 102 seulement dans le secours : accueil vide, et créer le club 103 fait passer les copies du 102 de une à zéro (`worker.cjs` ~l.896, écriture du secours).
   8. Toute première écriture au-delà du plafond : « La dernière sauvegarde est conservée. » s'affiche alors qu'aucune sauvegarde n'existe (`profile-safety.cjs` ~l.14).
 - Relevés par atelier-ecrans (**déjà sur `main`**, non mesurés) :
-  9. **À traiter en tête du prochain lot sauvegardes** : sauvegarde de secours verrouillée pendant un changement de carrière : le changement reste partiel, le moteur charge la carrière B alors que l'écran montre A ; une action pourrait alors débiter B.
+  9. (Corrigé le 24/12/2026, #2049 : tout ou rien.) Sauvegarde de secours verrouillée pendant un changement de carrière : le changement reste partiel, le moteur charge la carrière B alors que l'écran montre A ; une action pourrait alors débiter B.
   10. Coupure pendant le rangement d'une carrière : un doublon reste.
 - Risques rares avec un outil extérieur qui restaure un fichier dans une fenêtre étroite : principal remplacé entre la comparaison et la suppression du temporaire (`profile-safety.cjs` ~l.222) ; carrière restaurée juste après le dernier contrôle de confirmation (`worker.cjs` ~l.1233).
 - Texte à ne pas reprendre tel quel : « Reprendre la dernière sauvegarde lisible ? » promet un ordre que le moteur ne garantit pas.
