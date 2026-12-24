@@ -458,7 +458,7 @@ function createBridge(options={}){
      /* Clubs : texte assemblé club par club (identique à JSON.stringify d'un tableau sans toJSON), gardé pour la
         projection (state-versions.cjs, clubs~others) qui n'a alors plus à resérialiser les autres clubs. */
      const v=state[key];
-     if(key==='clubs'&&Array.isArray(v)&&Object.getPrototypeOf(v)===Array.prototype&&typeof v.toJSON!=='function'){clubs=new Array(v.length);for(let i=0;i<v.length;i++)clubs[i]=JSON.stringify(v[i])??'null';text='['+clubs.join(',')+']';}
+     if(key==='clubs'&&Array.isArray(v)&&typeof v.toJSON!=='function'){clubs=new Array(v.length);for(let i=0;i<v.length;i++)clubs[i]=JSON.stringify(v[i])??'null';text='['+clubs.join(',')+']';}
      else text=JSON.stringify(v);
      if(text===undefined)continue;texts.set(key,text);parts.push(JSON.stringify(key)+':'+text);}
     const whole='{'+parts.join(',')+'}';

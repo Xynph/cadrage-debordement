@@ -57,11 +57,28 @@ function commonSourcePlayer(p){if(typeof CDCommonRosters==='undefined')return nu
 function commonYoungPlayer(p,s){return commonSourcePlayer(p)?.age===15||worldCareerActive(s)&&CDWorldCareer.sourcePlayer(s,p.id)?.age===15;}
 function rosterFoundationRegistry(s){return commonDatabaseActive(s)&&typeof CDRosterFoundation!=='undefined'?CDRosterFoundation.resolve(s.rosterFoundation):null;}
 function rosterFoundationActive(s){return !!rosterFoundationRegistry(s);}
+// Objet littéral (d'un contexte ou d'un autre) : ni nombre, ni texte, ni booléen emballé, que JSON.stringify écrirait autrement.
+function saveObjetSimple(v){const p=Object.getPrototypeOf(v);return p===null||Object.getPrototypeOf(p)===null;}
+// Vrai seulement si les deux valeurs sont des données JSON de même forme et de mêmes valeurs (clés dans le même ordre) : leurs
+// textes JSON sont alors identiques ; faux ne dit rien, l'appelant compare alors les textes.
+function saveMemeJson(a,b){
+ if(a===b)return a===a;
+ if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
+ const tableau=nativeSaveIsArray(a);
+ if(tableau!==nativeSaveIsArray(b))return false;
+ if(tableau){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!saveMemeJson(a[i],b[i]))return false;return true;}
+ if(!saveObjetSimple(a)||!saveObjetSimple(b)||typeof a.toJSON==='function'||typeof b.toJSON==='function')return false;
+ const ka=Object.keys(a),kb=Object.keys(b);
+ if(ka.length!==kb.length)return false;
+ for(let i=0;i<ka.length;i++){const k=ka[i];if(k!==kb[i]||!saveMemeJson(a[k],b[k]))return false;}
+ return true;
+}
+function saveSameJson(a,b){return saveMemeJson(a,b)||JSON.stringify(a)===JSON.stringify(b);}
 function validateRosterProfile(p,s){
  const reference=rosterFoundationRegistry(s)?.players[p.id];
  const national=worldCareerActive(s)?CDWorldCareer.edition(s).registry.nationaleQualifications?.[p.id]?.roles:undefined;
- saveCheck(national?JSON.stringify(p.nationaleQualifications)===JSON.stringify(national):p.nationaleQualifications===undefined,'Qualification fédérale d’effectif invalide.');
- saveCheck(reference?saveObject(p.rosterProfile)&&JSON.stringify(p.rosterProfile)===JSON.stringify(reference):p.rosterProfile===undefined,'Référence initiale d’effectif invalide.');
+ saveCheck(national?saveSameJson(p.nationaleQualifications,national):p.nationaleQualifications===undefined,'Qualification fédérale d’effectif invalide.');
+ saveCheck(reference?saveObject(p.rosterProfile)&&saveSameJson(p.rosterProfile,reference):p.rosterProfile===undefined,'Référence initiale d’effectif invalide.');
  if(reference)saveCheck(p.pos===reference.position.primary&&p.fam===FAMILIES[POS.indexOf(reference.position.primary)],'Qualification initiale d’effectif invalide.');
 }
 function validateCommonPlayer(p,s){const original=commonSourcePlayer(p),reference=rosterFoundationRegistry(s)?.players[p.id];const source=original&&reference?.position.basis==='official'?{...original,gameplayPosition:reference.position.primary}:original;saveCheck(!!source,'Identifiant de base commune inconnu.');for(const key of ['lnrRatingsVersion','lnrGroup','lnrNationality','gameplayPosition','birthYear','birthDate','ageEstimated','potential'])saveCheck(p[key]===(key==='potential'&&s.careerVariation!==undefined?nativeCareerVariation.sourcePotential(source.potential,p.id,s.careerVariation):source[key]),'Profil de base commune incompatible : '+key);saveCheck(saveObject(p.attributesV2)&&Object.keys(p.attributesV2).length===36&&Object.keys(source.attributesV2).every(k=>saveNumber(p.attributesV2[k],20,97)),'Attributs de base commune invalides.');saveCheck(saveObject(p.skills)&&Object.keys(p.skills).length===11,'Compétences de base commune invalides.');saveCheck(saveObject(p.hiddenTraitsV2)&&Object.keys(p.hiddenTraitsV2).length===Object.keys(source.hiddenTraitsV2).length&&Object.keys(source.hiddenTraitsV2).every(k=>p.hiddenTraitsV2[k]===source.hiddenTraitsV2[k]),'Traits de base commune invalides.');saveCheck(Object.keys(p).filter(k=>k.startsWith('lnr')).every(k=>['lnrRatingsVersion','lnrGroup','lnrNationality'].includes(k)),'Métadonnées de base commune invalides.');}
@@ -80,6 +97,7 @@ function safeTree(root){
  const evolution=root?.potentialEvolution,evolutionBudget=evolution!==undefined&&typeof nativePotentialEvolutionValidate==='function';
  if(evolution!==undefined||root?.live?.potentialEvidence!==undefined){saveCheck(typeof nativePotentialEvolutionValidate==='function','Le suivi du potentiel est indisponible.');nativePotentialEvolutionValidate(root);}
  const check=saveCheck,number=saveNumber,object=saveObject,isArray=Array.isArray;
+ const nomsControles=new Set();
  let count=0,knowledgeCount=0,evolutionCount=0;
  function visit(v,depth,inKnowledge=false,inEvolution=false){
   const allowed=inEvolution?++evolutionCount<600000:inKnowledge?++knowledgeCount<460000:++count<maxNodes;
@@ -88,19 +106,25 @@ function safeTree(root){
   else if(typeof v==='number')check(number(v));
   else if(isArray(v)){
    check(v.length<=2000);
-   v.forEach(x=>visit(x,depth+1,inKnowledge,inEvolution));
+   // Case vide d'un tableau creux : sautée, comme forEach.
+   for(let i=0,n=v.length;i<n;i++){const x=v[i];if(x!==undefined||i in v)visit(x,depth+1,inKnowledge,inEvolution);}
   }else if(object(v)){
-   const keys=Object.keys(v).length;
+   const liste=Object.keys(v),keys=liste.length;
    if(keys>2000&&notesMaps.has(v))check(keys<=notesCap,'Notes de match : trop de joueurs.');
    else if(keys>2000){
     // Seuls les registres de paires de clubs ont une borne propre à l'édition.
     check(v===pairs||v===duels);
     check(keys<=saveClubPairCap(worldSaveSizing(root).clubCount));
    }
-   for(const [k,x] of Object.entries(v)){
+   for(let i=0;i<keys;i++){
+    const k=liste[i],x=v[k];
     if(depth===0&&sections&&sectionKnown(k,x))continue;
-    check(!['__proto__','constructor','prototype'].includes(k),'Le fichier contient une structure non autorisée.');
-    check(k.length<200&&!/[<>"`&]/.test(k));
+    // Noms de champs déjà contrôlés pendant ce parcours : les mêmes quelques centaines reviennent des millions de fois.
+    if(!nomsControles.has(k)){
+     check(!['__proto__','constructor','prototype'].includes(k),'Le fichier contient une structure non autorisée.');
+     check(k.length<200&&!/[<>"`&]/.test(k));
+     nomsControles.add(k);
+    }
     const before=depth===0&&sections?[count,knowledgeCount,evolutionCount]:null;
     visit(x,depth+1,inKnowledge||knowledgeBudget&&x===knowledge,inEvolution||evolutionBudget&&x===evolution);
     if(before)sectionVisited(k,x,before);

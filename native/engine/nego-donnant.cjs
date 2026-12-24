@@ -45,6 +45,13 @@ function factory() {
  const fail = m => { throw Error(m); };
  // Même empreinte que la boucle sur les points de code (String itérée, codePointAt), sans l'itérateur : appelée des milliers de fois par projection.
  function hache(t){const s=String(t);let h=0x811c9dc5;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){c=(c-0xD800)*0x400+d-0xDC00+0x10000;i++;}}h^=c;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+ // Empreintes d'un joueur (« sujet + g », g = graine, joueur, nature) : constantes de la carrière, gardées par joueur (liste « Entre clubs »).
+ const empreintes = new Map();
+ function hacheDe(sujet, g) {
+  let e = empreintes.get(g);
+  if (!e) { if (empreintes.size >= 16000) empreintes.clear(); empreintes.set(g, e = Object.create(null)); }
+  return e[sujet] ??= hache(sujet + g);
+ }
  const graine = s => Number.isInteger(s?.careerVariation?.seed) ? s.careerVariation.seed : 0;
  const c100 = x => Math.ceil(x / 100) * 100, f100 = x => Math.floor(x / 100) * 100, arr = (x, p) => Math.round(x / p) * p;
  const borne = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -74,7 +81,9 @@ function factory() {
   const m = (Array.isArray(s.market) ? s.market : []).find(x => x && x.id === id);
   return m ? { p: m, clubId: -1 } : null;
  }
- function paysClub(s) {
+ // Pays du club joué : lu une fois par passe de lecture (recrueMemoAvec, liste « Entre clubs »).
+ const paysClub = s => s && s === vm() && typeof recrueMemoValeur === 'function' ? recrueMemoValeur('nego:pays', () => paysLu(s)) : paysLu(s);
+ function paysLu(s) {
   try { if (typeof CDWorldCareer !== 'undefined' && CDWorldCareer.active(s)) { const r = CDWorldCareer.edition(s)?.registry?.clubs?.find(c => c.id === s.club); if (typeof r?.country === 'string') return r.country; } } catch {}
   return 'FR';
  }
@@ -84,7 +93,8 @@ function factory() {
  const echelle = id => { try { return typeof nativeStaffWageBudget !== 'undefined' ? nativeStaffWageBudget.echelleStaff(id) : 1; } catch { return 1; } };
  const mouvements = s => [s.worldMode?.movement, s.worldMode?.nationale?.movement, s.worldMode?.japan?.movement].filter(obj);
  // Championnat avec relégation : zone « relégation » dans les zones de classement que le moteur applique (world-standings-zones.json).
- function relegable(s) {
+ const relegable = s => s && s === vm() && typeof recrueMemoValeur === 'function' ? recrueMemoValeur('nego:relegable', () => relegableLu(s)) : relegableLu(s);
+ function relegableLu(s) {
   const id = ligue(s); if (!id) return false;
   const z = typeof CDWorldStandingsZones !== 'undefined' ? CDWorldStandingsZones.competitions?.[id]?.zones : null;
   return Array.isArray(z) && z.some(x => x.kind === 'relegation' || x.kind === 'relegation-playoff');
@@ -137,33 +147,34 @@ function factory() {
  const offreClauses = (p, kind) => typeof clausesOffre === 'function' ? clausesOffre(p, kind === 'renew' ? 'renew' : 'recruit') : null;
 
  // ------------------------------------------------------------------ ouverture : étoiles, souhaits, accord de départ
- function etoile(cle, base) { return borne(base + (hache(cle) % 3) - 1, 1, 3); }
+ function etoile(sujet, g, base) { return borne(base + (hacheDe(sujet, g) % 3) - 1, 1, 3); }
  function profil(s, d, c, B0) {
   const p = c.p, V = R().valeurs, g = graine(s) + ':' + p.id + ':' + d.kind, car = caractereDe(p.id);
   const B = B0 ?? minimum(p, d.kind, d, c.max), attendu = roleAttendu(p);
   const ambition = (() => { try { return typeof nativePotentialEvolution !== 'undefined' ? nativePotentialEvolution.traits(p).ambition : 50; } catch { return 50; } })();
-  const of = offreClauses(p, d.kind), france = paysClub(s) === 'FR';
+  // Joueur sous contrat ailleurs : la prime se règle avec son club, seules les clauses de l'offre servent.
+  const of = d.kind !== 'renew' && !d.libre && typeof clausesOffreClause === 'function' ? clausesOffreClause(p) : offreClauses(p, d.kind), france = paysClub(s) === 'FR';
   const sujets = {};
   // Rôle : un cran au-dessus de l'attendu (deux pour un espoir ou un appoint), si le joueur peut le recevoir.
   const voulu = attendu === 'titulaire' ? null : attendu === 'rotation' ? 'titulaire' : 'rotation';
-  if (voulu && !roleRefus(p, voulu)) sujets.role = { etoiles: etoile('role:' + g, ambition >= 70 ? 3 : ambition >= 45 ? 2 : 1), souhait: true, valeur: voulu };
+  if (voulu && !roleRefus(p, voulu)) sujets.role = { etoiles: etoile('role:', g, ambition >= 70 ? 3 : ambition >= 45 ? 2 : 1), souhait: true, valeur: voulu };
   const voulues = borne(p.age >= 30 ? 3 : p.age >= 26 ? 3 : 2, c.min, c.max);
-  sujets.saisons = { etoiles: etoile('saisons:' + g, p.age >= 30 ? 3 : p.age >= 26 ? 2 : 1), souhait: true, valeur: voulues };
-  sujets.salaire = { etoiles: etoile('salaire:' + g, car === 'gourmand' || car === 'poker' ? 3 : 2), souhait: true };
+  sujets.saisons = { etoiles: etoile('saisons:', g, p.age >= 30 ? 3 : p.age >= 26 ? 2 : 1), souhait: true, valeur: voulues };
+  sujets.salaire = { etoiles: etoile('salaire:', g, car === 'gourmand' || car === 'poker' ? 3 : 2), souhait: true };
   if (d.kind === 'renew' || d.libre) {
    const crans = of?.crans?.[voulues] || [], extra = crans[1] || 0;
-   if (extra > 0) sujets.prime = { etoiles: etoile('prime:' + g, 1), valeur: extra };
+   if (extra > 0) sujets.prime = { etoiles: etoile('prime:', g, 1), valeur: extra };
   }
   if (of && !of.clauseInterdite && of.clauses) {
    const moyenne = of.clauses.find(x => x.niveau === 'moyenne')?.montant;
    const remise = of.clauses.find(x => x.niveau === 'moyenne')?.remise ?? .04;
-   if (entier(moyenne) && moyenne > 0) { const souhait = hache('clause?' + g) % 100 < (p.age <= 27 ? 55 : 30); sujets.clause = { etoiles: etoile('clause:' + g, souhait ? 2 : 1), souhait, exigence: souhait, valeur: moyenne, remise, fin: france }; }
+   if (entier(moyenne) && moyenne > 0) { const souhait = hacheDe('clause?', g) % 100 < (p.age <= 27 ? 55 : 30); sujets.clause = { etoiles: etoile('clause:', g, souhait ? 2 : 1), souhait, exigence: souhait, valeur: moyenne, remise, fin: france }; }
   }
-  sujets.logement = { etoiles: etoile('logement:' + g, d.kind === 'renew' ? 1 : etranger(s, p) ? 3 : 2), souhait: d.kind !== 'renew', valeur: borne(arr(B * V.logementPart, V.logementPas), V.logementMin, V.logementMax) };
-  sujets.primeMatch = { etoiles: etoile('primeMatch:' + g, 1), valeur: Math.max(V.primeMatchMin, arr(B * V.primeMatchPart, V.primeMatchPas)) };
-  if (selectionnable(s, p)) sujets.primeSelection = { etoiles: etoile('primeSelection:' + g, 3), souhait: true, valeur: Math.max(V.primeSelectionMin, arr(B * V.primeSelectionFois, V.primeSelectionPas)) };
-  if (c.max >= 2) sujets.hausse = { etoiles: etoile('hausse:' + g, 1), valeur: V.hausse };
-  if (relegable(s)) { const souhait = hache('descente?' + g) % 100 < 45; sujets.departDescente = { etoiles: etoile('descente:' + g, souhait ? 2 : 1), souhait, exigence: souhait, valeur: true }; }
+  sujets.logement = { etoiles: etoile('logement:', g, d.kind === 'renew' ? 1 : etranger(s, p) ? 3 : 2), souhait: d.kind !== 'renew', valeur: borne(arr(B * V.logementPart, V.logementPas), V.logementMin, V.logementMax) };
+  sujets.primeMatch = { etoiles: etoile('primeMatch:', g, 1), valeur: Math.max(V.primeMatchMin, arr(B * V.primeMatchPart, V.primeMatchPas)) };
+  if (selectionnable(s, p)) sujets.primeSelection = { etoiles: etoile('primeSelection:', g, 3), souhait: true, valeur: Math.max(V.primeSelectionMin, arr(B * V.primeSelectionFois, V.primeSelectionPas)) };
+  if (c.max >= 2) sujets.hausse = { etoiles: etoile('hausse:', g, 1), valeur: V.hausse };
+  if (relegable(s)) { const souhait = hacheDe('descente?', g) % 100 < 45; sujets.departDescente = { etoiles: etoile('descente:', g, souhait ? 2 : 1), souhait, exigence: souhait, valeur: true }; }
   return { B, attendu, voulues, sujets, caractere: car };
  }
  function marge(R0, d, tour) {

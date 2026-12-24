@@ -65,7 +65,8 @@ function factory(){
   petite:{FR:['Conseil','Sport Agence','Gestion'],EN:['Sports Agency','Rugby Agency','Player Care'],JP:['Office','Sports','Agency']},
   independant:{FR:['Conseil','Gestion','Sport Agence'],EN:['Sports Agency','Player Care','Rugby Agency'],JP:['Office','Agency','Sports']}});
  const vm=()=>typeof S==='undefined'?null:S;
- function hache(texte){let h=0x811c9dc5;for(const c of String(texte)){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;return h>>>0;}
+ // Boucle sur les points de code (String itérée, codePointAt), sans l'itérateur : même empreinte.
+ function hache(texte){const s=String(texte);let h=0x811c9dc5;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){c=(c-0xD800)*0x400+d-0xDC00+0x10000;i++;}}h^=c;h=Math.imul(h,0x01000193)>>>0;}h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;return h>>>0;}
  // Score d'un agent pour un joueur (deux empreintes mêlées) : le plus haut score gagne.
  function score(hj,ha){let x=(hj^Math.imul(ha,0x9e3779b1))>>>0;x=Math.imul(x^(x>>>16),0x85ebca6b)>>>0;x=Math.imul(x^(x>>>13),0xc2b2ae35)>>>0;return (x^(x>>>16))>>>0;}
  const graine=s=>Number.isInteger(s?.careerVariation?.seed)?s.careerVariation.seed:0;
