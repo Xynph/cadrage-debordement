@@ -59,7 +59,9 @@ function moteur(){
  // joueur que le poste et la cause désignent, et non plus presque tous au talonneur. L'attendu de chaque maillot est décalé
  // d'autant, pour une note moyenne par poste inchangée (étalonnage sur 600 matchs : note avec le fautif nommé contre note
  // d'avant sur les mêmes matchs). Journal sans fautif nommé (ancienne carrière) : aucun décalage.
- const ATTENDU_ATTRIBUE=[-0.22,1.07,0.11,0.13,-0.19,0.18,-0.42,-0.34,-0.09,-0.09,-0.05,-0.19,-0.2,-0.07,-0.11];
+ // Maillot 6 repris le 24/12/2026 sur des matchs de carrière (0,18 → −0,4, comme les maillots 7 et 8) : l'ancienne déduction
+ // le chargeait à l'excès dans les seuls matchs suivis en direct, d'où un décalage faux pour tous les autres.
+ const ATTENDU_ATTRIBUE=[-0.22,1.07,0.11,0.13,-0.19,-0.4,-0.42,-0.34,-0.09,-0.09,-0.05,-0.19,-0.2,-0.07,-0.11];
  // Repli quand seul le poste naturel du joueur est connu (FAMILIES : 0 pilier, 1 talonneur,
  // 2 deuxième ligne, 3 troisième ligne, 4 demi de mêlée, 5 ouvreur, 6 ailier, 7 centre, 8 arrière).
  const MAILLOTS_FAMILLE=[[0,2],[1],[3,4],[5,6,7],[8],[9],[10,13],[11,12],[14]];
