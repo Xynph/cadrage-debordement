@@ -24,7 +24,7 @@ function factory(){
    if(m.de===s.club)out.add(m.playerId);
    if(m.vers!==s.club)continue;
    const player=s.clubs[m.de]?.players.find(p=>p.id===m.playerId);if(!player)continue;
-   const pre=s.calendrierMutations?.preContrats?.find(x=>x.playerId===m.playerId&&x.sens==='arrivee'&&x.etat==='signe'&&x.saison===s.season&&x.clubId===s.club);
+   const pre=s.calendrierMutations?.preContrats?.find(x=>x.playerId===m.playerId&&x.etat==='signe'&&x.saison===s.season&&(x.sens==='arrivee'?x.clubId:x.autreId)===s.club);
    const buy=pre?null:s.venteJoueurs?.accords?.find(a=>a.sens==='achat'&&a.playerId===m.playerId&&a.clubId===s.club);
    const end=pre?s.season+pre.annees:Number.isInteger(buy?.fin)?buy.fin:player.contractEnd;
    const wage=typeof CONTRACT_MAX_WEEKLY_WAGE==='number'?Math.min(m.salaire,CONTRACT_MAX_WEEKLY_WAGE):m.salaire;

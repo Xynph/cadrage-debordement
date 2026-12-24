@@ -989,7 +989,7 @@
         {"sujet":"{club} : on t’attend","corps":"Coach, je vais droit au but. {club} n’a plus d’entraîneur, on est {classement} ({championnat}) et la prochaine journée arrive vite.\n\nJ’ai suivi ton travail. Il reste {matchs} de championnat : ils sont pour toi si tu le veux."}
       ],
       "reponses": [
-        {"id":"prendre_poste","libelle":"Prendre le poste","effets":{},"renvoi":"poste","resultat":"Le poste est à toi. Le groupe t’attend lundi."},
+        {"id":"prendre_poste","libelle":"Prendre le poste","effets":{},"renvoi":"poste","resultat":"Le poste est à toi. Le groupe t’attend."},
         {"id":"decliner","libelle":"Décliner","effets":{},"renvoi":"decline","resultat":"Tu restes libre."}
       ]
     },

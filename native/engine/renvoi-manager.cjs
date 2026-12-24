@@ -12,8 +12,8 @@
 //  - Renvoyé, le manager est sans club : S.national.role.club passe à false, l'état du sélectionneur seul (sans sélection :
 //    mandat « libre », international-manager.cjs). Le temps avance, le club quitté joue sans lui (S.club reste le club de fond).
 //  - Sans club, renvoyé ou non : candidatures ouvertes toute la saison (managerMobilityWindow, dist/manager-mobility.js), et
-//    chaque lundi un club à sa portée peut lui écrire (offre valable tant que la lettre attend sa réponse). Poste accepté : pris le lundi qui
-//    suit (managerMobilityOnSeasonStart) ; solder() remet à zéro ce qui est daté de la saison et ne porte pas de numéro de club.
+//    chaque lundi un club à sa portée peut lui écrire (offre valable tant que la lettre attend sa réponse). Poste accepté : pris tout de suite
+//    un lundi avant la séance, sinon le lundi qui suit (surPlace, managerMobilityOnSeasonStart) ; solder() remet à zéro ce qui est daté de la saison et ne porte pas de numéro de club.
 //  - Aucune prise de poste forcée, aucune fin de carrière.
 // Aucun tirage dans le flux de hasard de la carrière (empreintes seulement).
 //
@@ -23,7 +23,7 @@
 //   ultimatumSaison:bool, detente:bool, offres:[{club, semaine}] (clubs qui ont écrit cette saison),
 //   renvois:[{saison, semaine, club, motif}]}.
 // Projection : clubLife.renvoiManager = {etape (« sans_club » sans club), echeance, detente, postes (lettres ouvertes), renvois,
-//  attendu (club du poste accepté), lundi (pris lundi)} | null.
+//  attendu (club du poste accepté), lundi (pris lundi), immediat (sans club : un poste accepté maintenant est pris tout de suite)} | null.
 const files=Object.freeze([]),commands=Object.freeze(['renvoi_detente']);
 const prelude='const nativeRenvoiReglages='+JSON.stringify(require('./renvoi-manager.json'))+';';
 function factory(){
@@ -171,6 +171,8 @@ function factory(){
   st.offres.push({club:id,semaine:w});
   ecrire(s,'renvoi_poste',id,{club:nom(s,id),president:pr||'Le président de '+nom(s,id),classement:situation(s,id),championnat:ligue(s,id),matchs:pluriel(restants(s,id,w),'match')},{attente:true,club:id});
  }
+ // Lundi, semaine pas encore entamée : un poste accepté est pris tout de suite ; sinon le lundi qui suit.
+ const surPlace=s=>s.phase==='league'&&!s.live&&!s.worldMode.day&&!s.trained;
  // Après chaque commande (worker.cjs), avant le courrier du jour.
  function observe(){
   const s=etat();
@@ -179,7 +181,7 @@ function factory(){
   // Poste accepté en cours de saison et saison finie avant le lundi : prise de poste à l'intersaison, comme toute candidature.
   if(p?.renvoi&&s.phase!=='league')delete p.renvoi;
   if(s.phase!=='league'||s.worldMode.day)return 0;
-  if(p?.renvoi&&!s.trained){installer(s);return 1;}
+  if(p?.renvoi&&surPlace(s)){installer(s);return 1;}
   if(st.semaine===cle(s))return 0;
   if(sansClub(s)){
    // Le compteur de semaines ne part qu'au retour dans un club.
@@ -214,7 +216,7 @@ function factory(){
    const e=typeof budgetTransfertsEtat==='function'?budgetTransfertsEtat(false):null,semaines='+'+pluriel(R().delais.sursis,'semaine');
    return e?semaines+', budget de transferts −'+(e.enveloppe-Math.round(e.enveloppe*R().enveloppeSursis)).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g,' ')+' €':semaines;
   }
-  return quoi==='poste'?'Prise de poste lundi':'';
+  return quoi==='poste'?(surPlace(etat())?'Prise de poste aujourd’hui':'Prise de poste lundi'):'';
  }
  function repondre(s,m,quoi){
   const non=refus(s,m,quoi);if(non)throw Error(non.replace(/\.$/,''));
@@ -282,7 +284,7 @@ function factory(){
  function project(){
   const s=etat();if(!present(s)||!monde(s))return null;
   const st=s.renvoi,libre=sansClub(s),p=libre?s.managerMobility?.pending:null;
-  return {etape:libre?'sans_club':st.etape,echeance:st.ultimatum?.date??null,detente:st.detente,postes:libre?st.offres.filter(o=>ouverte(s,o)).map(o=>o.club):[],renvois:st.renvois.length,...(p?{attendu:p.toClub,lundi:p.renvoi===true}:{})};
+  return {etape:libre?'sans_club':st.etape,echeance:st.ultimatum?.date??null,detente:st.detente,postes:libre?st.offres.filter(o=>ouverte(s,o)).map(o=>o.club):[],renvois:st.renvois.length,...(libre&&surPlace(s)?{immediat:true}:{}),...(p?{attendu:p.toClub,lundi:p.renvoi===true}:{})};
  }
  function validate(s){
   const st=s?.renvoi;if(st===undefined)return true;
