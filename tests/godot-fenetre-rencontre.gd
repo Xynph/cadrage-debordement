@@ -162,8 +162,13 @@ func run() -> void:
 		verifier(label + " essai de pénalité", calque)
 		check(compte(calque, "RencontreMarque_*") == 7 and compte(calque, "RencontreVisage_*") == 6, label + " : essai de pénalité sans visage")
 		var textes: Array = calque.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
-		check(textes.has("ESSAIS DE PÉNALITÉ") and textes.any(func(x: String): return x.contains("énalité") and x.ends_with("21'")), label + " : essai de pénalité nommé, avec sa minute et sa ligne")
+		check(textes.has("DONT ESSAIS DE PÉNALITÉ") and textes.any(func(x: String): return x.contains("énalité") and x.ends_with("21'")), label + " : essai de pénalité nommé, avec sa minute et sa ligne")
 		check(compte(calque, "RencontreScoreFil_*") == 7, label + " : essai de pénalité à 7 points au fil du score")
+		# Avec un drop en plus : une ligne de plus, la fenêtre tient toujours.
+		penalite.stats[0].merge({"goals": 1, "goalAttempts": 1, "drops": 1, "dropAttempts": 1}, true)
+		penalite.score = [30, 10]
+		calque = await ouvrir(penalite)
+		verifier(label + " essai de pénalité et drop", calque)
 		# Treize essais d'un même camp : les noms se raccourcissent sans jamais être coupés.
 		var fleuve := donnees(true)
 		fleuve.essais = range(13).map(func(i: int): return {"minute": 3 + i * 6, "side": 0, "nom": "Julien Pelletier", "joueur": {"id": "q%d" % i, "name": "Julien Pelletier", "age": 25}})

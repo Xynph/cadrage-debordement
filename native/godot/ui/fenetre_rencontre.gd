@@ -731,7 +731,7 @@ static func _lignes_stats(d: Dictionary) -> Array:
 	var stats: Array = d.get("stats", [])
 	if stats.size() != 2 or not stats[0] is Dictionary or not stats[1] is Dictionary: return sortie
 	# Essai de pénalité (7 points) et drop : une ligne quand il y en a, pour que les lignes fassent le score.
-	for item: Array in [["Essais de pénalité", "ball", "penaltyTries"], ["Drops réussis", "target", "drops"]]:
+	for item: Array in [["Dont essais de pénalité", "ball", "penaltyTries"], ["Drops réussis", "target", "drops"]]:
 		var comptes: Array = [int(stats[0].get(item[2], 0)), int(stats[1].get(item[2], 0))]
 		if comptes[0] + comptes[1] > 0: sortie.append([item[0], item[1], float(comptes[0]), float(comptes[1]), str(comptes[0]), str(comptes[1]), false])
 	for item: Array in [["Transformations", "target", "conversions", "conversionAttempts"], ["Tirs de pénalité", "target", "goals", "goalAttempts"], ["Mêlées conservées", "people", "scrumsWon", "scrums"], ["Touches conservées", "arrow", "lineoutsWon", "lineouts"], ["Pénalités concédées", "warning", "penalties", ""], ["Cartons jaunes", "warning", "yellows", ""]]:
