@@ -10,6 +10,8 @@ const NOMBRE = 200;
 function simuler(ancien) {
   const t = worldYouth({ seed: 827381, club: 0 });
   if (ancien) t.run('globalThis.nativeAncienAttribution=true');
+  // Seule la marque attributionMatch est comparée ici ; le récit de perteNommee (24/12/2026) a son test : feuille-exacte.cjs.
+  t.run('globalThis.nativeAncienPerteNommee=true');
   const depart = t.checkpoint(), matchs = [];
   for (let i = 0; i < NOMBRE; i++) {
     t.restore(depart); t.setSeed((90001 + i * 7919) >>> 0);
