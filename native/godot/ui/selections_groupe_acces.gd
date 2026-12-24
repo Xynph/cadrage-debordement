@@ -6,6 +6,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Corps = preload("res://ui/effectif_juillet_corps.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Place de la carte (unités de la page) : sous « Proposition du staff », au-dessus de la feuille.
 const ZONE := Rect2(1716, 66, 532, 104)
@@ -51,4 +52,6 @@ static func poser(app: Control, page: Control, inter: Dictionary, actif: bool) -
 	cadre.add_child(geste)
 	D.place(geste, Rect2(468, 34, 36, 36))
 	var bouton := Pieces.rendre_cliquable(cadre, ZONE.size, func(): Echange.ouvrir(app), "NationalSheetGroup", "Groupe, %d convoqués" % ids.size(), "", Charte.RAYON_CARTE)
-	bouton.disabled = not actif
+	# La raison est déjà écrite sur la même feuille (« Proposition du staff ») : la carte est seulement grisée.
+	Ferme.si(bouton, not actif and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
+	Ferme.occupe(bouton, app.waiting)

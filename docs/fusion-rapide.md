@@ -2,6 +2,10 @@
 
 Décision de Léo du 19/11/2026 : gagner du temps (avec l'arrêt du train de fusion).
 
+**Objectif de vitesse** (accord de Léo, 24/12/2026) : neuf PR sur dix vertes en 20 minutes au plus. Mesure : `node scripts/mesure-ci-pr.cjs`.
+Départ, 283 runs verts du 12 au 23/12/2026 : médiane 20 min, neuf sur dix sous 60 min. Une PR qui allonge la CI (suite de plus
+de 60 s, nouveau lot) dit de combien. L'objectif se tient en accélérant ou en découpant les suites, jamais en retirant un contrôle.
+
 **Chaque nuit (décision de Léo, 21/12/2026)** : la batterie complète ne tourne plus chaque heure mais une fois par nuit
 (`tests.yml`, schedule `41 23 * * *` = 00:41 à Paris en hiver, 01:41 en été).
 

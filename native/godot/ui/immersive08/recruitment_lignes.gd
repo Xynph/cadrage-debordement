@@ -151,12 +151,15 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		var context: Variant = app.model.get("clubLife", {}).get("managerCareer", {}).get("context")
 		if releve:
 			# Relève : la commande de suivi de l'ancienne page (`regen_shortlist`), même liste suivie partagée.
-			etoile.disabled = Releve.suivi_bloque(app, item)
+			# Cadenas seul : le motif est dit une fois après les filtres (recruitment_filtres.gd).
+			Ferme.si(etoile, Releve.suivi_bloque(app, item) and not app.waiting, _motif_etoiles() if not _motif_etoiles().is_empty() else "ferme", "", Ferme.ICONE)
+			Ferme.occupe(etoile, app.waiting)
 			etoile.pressed.connect(func():
 				if suivi and not ancienne: EtoileSuivi.basculer(app, player_id, "cibles")
 				else: Releve.suivre(app, item))
 		else:
-			etoile.disabled = app.waiting or not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary
+			Ferme.si(etoile, not app.waiting and (not app._live().is_empty() or app.model.meta.get("phase", "") == "ended" or not context is Dictionary), _motif_etoiles() if not _motif_etoiles().is_empty() else "ferme", "", Ferme.ICONE)
+			Ferme.occupe(etoile, app.waiting)
 			etoile.pressed.connect(func():
 				# Joueur suivi ailleurs (liste de suivi) mais pas dans l'ancienne liste : le retrait passe par la liste de suivi.
 				if suivi and not ancienne: EtoileSuivi.basculer(app, player_id, "cibles")
@@ -188,8 +191,9 @@ func _row(item: Dictionary, index: int, selected: bool) -> void:
 		action.add_theme_color_override("font_color", Charte.IVOIRE if approcher else Charte.IVOIRE_2)
 		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		# Relève : « Approcher » comme sur l'ancienne page, sans observation préalable, fermé si le candidat est bloqué.
-		action.disabled = refuse or en_cours or impossible or (releve and (app.waiting or not bool(item.get("available", false))))
-		if impossible: action.tooltip_text = str(suivi_ligne.get("reason", ""))
+		var bloque: bool = releve and not bool(item.get("available", false))
+		Ferme.si(action, not refuse and not en_cours and (impossible or bloque), _cle_observation(str(suivi_ligne.get("reason", ""))) if impossible else _cle_approche(item), str(suivi_ligne.get("reason", "")) if impossible else str(item.get("reason", "")))
+		Ferme.occupe(action, refuse or en_cours or (releve and app.waiting))
 		if refuse: action.tooltip_text = str(item.get("reason", player.get("reason", "")))
 		action.set_meta("player_id", player_id)
 		action.accessibility_name = "%s : %s" % [libelle, item.get("name", "")]

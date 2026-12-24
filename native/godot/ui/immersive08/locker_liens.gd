@@ -18,6 +18,7 @@ const Link = preload("res://ui/entity_link.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Copy = preload("res://ui/management_copy.gd")
 const Fenetre = preload("res://ui/strategy_visuals.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const ZONE := Rect2(0, 439, 2248, 805)
 const CHOIX := {"ecouter": "L'écouter", "cadrer": "Rappeler les exigences", "responsabiliser": "Lui donner un rôle"}
@@ -394,7 +395,7 @@ static func _a_voir(app: Control, racine: Control, data: Dictionary, a_voir: Arr
 				var choice: Dictionary = choices[i]
 				var cle := str(choice.get("id", ""))
 				var action := func(): app._command("locker_room_decision", {"context": context, "eventKey": event.key, "choice": cle})
-				var ligne := _reponse(cle, str(CHOIX.get(cle, choice.get("label", ""))), str(choice.get("detail", "")), action, bool(event.get("available", false)) and not app.waiting, "LockerDecision_" + cle)
+				var ligne := _reponse(cle, str(CHOIX.get(cle, choice.get("label", ""))), str(choice.get("detail", "")), action, bool(event.get("available", false)) and not app.waiting, "LockerDecision_" + cle, "" if app.waiting or bool(event.get("available", false)) else _motif_decision(app, data))
 				carte.add_child(ligne)
 				D.place(ligne, Rect2(28, y, 476, 58))
 				y += 66
@@ -637,6 +638,8 @@ static func _joueur(app: Control, racine: Control, data: Dictionary, id: String)
 			D.text(carte, zone.position.x + 87, zone.position.y + 66, suivi[i][1], 16, C.MUTED, 600, 160, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		var options: Array = data.get("promiseOptions", [])
+		if not options.is_empty() and not bool(p.get("promiseAvailable", false)) and not app.waiting:
+			Ferme.etiquette(carte, Rect2(390, 250, 180, 30), _motif_promesse(app, p), "PromesseFermee")
 		for i in mini(3, options.size()):
 			var option: Dictionary = options[i]
 			var tuile := _promesse(int(option.get("minutes", 0)), func(): app._command("relationship_promise", {"context": context, "playerId": id, "target": option.id}), "Promise_" + str(option.id), bool(p.get("promiseAvailable", false)) and not app.waiting)
@@ -741,13 +744,40 @@ static func _duo(app: Control, racine: Control, data: Dictionary, choisi: String
 		var mode := str(action.get("id", ""))
 		var paire := _avec_relais(data, duo) if mode == "mentorat" else duo
 		var actif: bool = bool(data.get("duoAvailable", false)) and not app.waiting and action_possible(data, mode, duo, lien)
-		var ligne := _reponse(mode, str(action.get("label", "")), str(action.get("detail", "")), func(): app._command("relationship_duo", {"context": context, "mode": mode, "a": paire[0], "b": paire[1]}), actif, "DuoAction_" + mode)
+		var ligne := _reponse(mode, str(action.get("label", "")), str(action.get("detail", "")), func(): app._command("relationship_duo", {"context": context, "mode": mode, "a": paire[0], "b": paire[1]}), actif, "DuoAction_" + mode, "" if app.waiting or actif else _motif_duo(app, data, duo))
 		carte.add_child(ligne)
 		D.place(ligne, Rect2(22, 116 + i * 68, 548, 58))
 
+# ---- Motifs de fermeture (mot de ui/ferme.gd) ----------------------------------------------------------------------
+
+## Décision de la semaine fermée : séance faite, match, saison finie, déjà tranchée, sinon négociation ouverte.
+static func _motif_decision(app: Control, data: Dictionary) -> String:
+	var cle: String = Ferme.apres_seance(app)
+	if cle != "ferme": return cle
+	var context: Dictionary = data.get("context", {})
+	for h: Variant in data.get("history", []):
+		if h is Dictionary and int(h.get("season", -1)) == int(context.get("season", -2)) and int(h.get("week", -1)) == int(context.get("week", -2)): return "deja_fait"
+	return "nego_ouverte"
+
+## Action de duo fermée : blessé ou condition trop basse, sinon la période, sinon déjà une cette semaine.
+static func _motif_duo(app: Control, data: Dictionary, duo: Array) -> String:
+	if bool(data.get("duoAvailable", false)):
+		for id: Variant in duo:
+			if int(_suivi(data, str(id)).get("injury", 0)) > 0: return "blesse"
+		return "indisponible"
+	var cle: String = Ferme.apres_seance(app)
+	if cle != "ferme": return cle
+	return "phase_finale" if str(app.model.get("meta", {}).get("phase", "league")) != "league" else "une_par_semaine"
+
+static func _motif_promesse(app: Control, p: Dictionary) -> String:
+	if int(p.get("injury", 0)) > 0: return "blesse"
+	var cle: String = Ferme.periode(app)
+	if cle != "ferme": return cle
+	return "phase_finale" if str(app.model.get("meta", {}).get("phase", "league")) != "league" else "trop_tard"
+
 ## Réponse à la décision de la semaine, sur une ligne : liseré, icône, mot, puis ses tendances en flèches seules
 ## (le texte du moteur, sans chiffre, reste en infobulle).
-static func _reponse(cle: String, libelle: String, detail: String, action: Callable, actif: bool, id: String) -> PanelContainer:
+static func _reponse(cle: String, libelle: String, detail: String, action: Callable, actif: bool, id: String, motif: String = "") -> PanelContainer:
 	var style: Array = V.REPONSES.get(cle, ["check", Pastilles.BLEU])
 	var ligne := C.h(10)
 	var lisere := ColorRect.new()
@@ -763,14 +793,17 @@ static func _reponse(cle: String, libelle: String, detail: String, action: Calla
 	mot.clip_text = true
 	mot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ligne.add_child(mot)
+	# Fermée : le cadenas et le mot prennent la place des tendances et du chevron.
+	if not motif.is_empty(): Ferme.etiquette(ligne, Rect2(), motif, "Ferme_" + id)
 	var expression := RegEx.create_from_string("([+\\-−])\\s*\\d+")
-	for trouve in expression.search_all(detail):
+	for trouve in expression.search_all(detail) if motif.is_empty() else []:
 		var monte := trouve.get_string(1) == "+"
 		var fleche := C.label("▲" if monte else "▼", 20, Pastilles.VERT if monte else Pastilles.ROUGE, true, 800)
 		fleche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ligne.add_child(fleche)
 	var suite := C.label("›", 24, Charte.IVOIRE_2, true, 700)
 	suite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	suite.visible = motif.is_empty()
 	ligne.add_child(suite)
 	var carte := V.carte(ligne, action, id, "%s · %s" % [libelle, V.sans_chiffres(detail)], style[1], actif)
 	(carte.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = C.px(6)

@@ -146,19 +146,19 @@ static func lineup(app:Control) -> Control:
 			var tous := G.button("FAIRE SOUFFLER LES %d  ·  REMPLAÇANTS DU STAFF" % echanges.size(), func(): app._command("set_lineup", {"changes": lot}))
 			tous.name = "LineupBleusRestAll"
 			tous.tooltip_text = "\n".join(lignes)
-			tous.disabled = not app._live().is_empty()
+			load("res://ui/ferme.gd").si(tous, not app._live().is_empty(), "match")
 			pile.add_child(tous)
 		else:
 			for i in echanges.size():
 				var e: Dictionary = echanges[i]
 				var faire := G.button("FAIRE SOUFFLER " + str(lignes[i]).replace(" → ", "  →  "), func(): app._command("set_lineup", {"playerId": e.playerId, "slot": e.slot}))
 				faire.name = "LineupBleusRest" + str(e.sortant).replace(":", "_")
-				faire.disabled = not app._live().is_empty()
+				load("res://ui/ferme.gd").si(faire, not app._live().is_empty(), "match")
 				pile.add_child(faire)
 		side.add_child(cadre)
 	var auto:=G.button("SÉLECTION AUTOMATIQUE DU STAFF",func():app._command("auto_lineup"))
 	auto.name="LineupAutomatic"
-	auto.disabled=not app._live().is_empty()
+	load("res://ui/ferme.gd").si(auto, not app._live().is_empty(), "match")
 	side.add_child(auto)
 	var quote := Cover.data(app)
 	if not quote.is_empty():
@@ -178,7 +178,8 @@ static func lineup(app:Control) -> Control:
 		b.tooltip_text = b.accessibility_name
 		b.set_meta("player_id",str(p.id))
 		b.name="LineupPlayer"+str(p.id).replace(":","_")
-		b.disabled=not app._live().is_empty() or float(p.get("injury",0))>0 or (eligible is Array and p.id not in eligible)
+		var Fm: Script = load("res://ui/ferme.gd")
+		Fm.si(b, not app._live().is_empty() or float(p.get("injury",0))>0 or (eligible is Array and p.id not in eligible), "match" if not app._live().is_empty() else "blesse" if float(p.get("injury",0))>0 else "autre_poste", "", Fm.ECRAN)
 		var inset := G.margin(8)
 		inset.add_theme_constant_override("margin_top",0)
 		inset.add_theme_constant_override("margin_bottom",0)
@@ -209,7 +210,7 @@ static func lineup(app:Control) -> Control:
 	candidate_count.text = "%d candidat%s autorisé%s sur %d" % [allowed_count, plural, plural, list.get_child_count()]
 	var remove:=G.button("LIBÉRER CE POSTE",func():app._command("set_lineup",{"playerId":null,"slot":app.selected_slot}))
 	remove.name="LineupRemove"
-	remove.disabled=not app._live().is_empty()
+	load("res://ui/ferme.gd").si(remove, not app._live().is_empty(), "match")
 	side.add_child(remove)
 	return page
 

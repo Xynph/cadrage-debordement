@@ -10,6 +10,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Pages = preload("res://ui/immersive08/recruitment_pages.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Dernière offre de notre côté : {montant, jour} ou {}.
 static func notre_offre(a: Dictionary) -> Dictionary:
@@ -131,4 +132,4 @@ static func _pied(app: Control, cadre: Control, a: Dictionary, demande: Variant,
 		gauche -= 20
 	gauche -= 300
 	var revoir := T.action(cadre, Rect2(gauche, T.pied_y(), 300, 52), "← Revoir l’offre", "Transfert_reponse_revoir", func(): T.ouvrir(app, "offre_club", {"id": id, "player_id": str(a.get("playerId", "")), "seller_id": int(float(str(a.get("clubId", -1))))}))
-	revoir.disabled = int(prop.get("n", 0)) >= int(prop.get("max", 3))
+	Ferme.si(revoir, int(prop.get("n", 0)) >= int(prop.get("max", 3)), "quota")

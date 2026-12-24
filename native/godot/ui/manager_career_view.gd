@@ -11,6 +11,7 @@ const Link = preload("res://ui/entity_link.gd")
 const Charte = preload("res://ui/charte.gd")
 const Views = preload("res://ui/club_views.gd")
 const Selections = preload("res://ui/international_view.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const FENETRE_OFFRE := "CareerOfferFenetre"
 ## État d'une candidature : un mot, une icône, une couleur (jamais la couleur seule) ; la phrase d'origine reste en infobulle.
 const ETATS := {
@@ -260,7 +261,7 @@ static func build(app: Control) -> Control:
 	if not data.get("active", false):
 		var activate := G.button("ACTIVER LES CANDIDATURES", func(): app._command("manager_career_activate", {"context":context}))
 		activate.name = "ManagerCareerActivate"
-		activate.disabled = not data.get("available", false)
+		Ferme.si(activate, not data.get("available", false), "match" if not app._live().is_empty() else "indisponible")
 		career.add_child(activate)
 		_attente(app, career, data)
 	else:
@@ -274,7 +275,7 @@ static func build(app: Control) -> Control:
 			suite.add_child(_lien(app, "club", pending.toClub, _club(app, pending.toClub), 22, "ManagerCareerProchainClub"))
 			var cancel := G.button("ANNULER LA PRISE DE POSTE", func(): app._command("manager_career_cancel", {"context":context}))
 			cancel.name = "ManagerCareerCancel"
-			cancel.disabled = not data.get("window", false)
+			Ferme.si(cancel, not data.get("window", false), "trop_tard")
 			career.add_child(cancel)
 		career.add_child(G.section("Candidater"))
 		var etat := _rangee(career)
@@ -291,7 +292,7 @@ static func build(app: Control) -> Control:
 			var apply := G.button("ENVOYER LA CANDIDATURE", func():
 				if select.selected >= 0: app._command("manager_career_apply", {"context":context,"clubId":opportunities[select.selected].clubId}))
 			apply.name = "ManagerCareerApply"
-			apply.disabled = pending != null or opportunities.is_empty()
+			Ferme.si(apply, pending != null or opportunities.is_empty(), "engage" if pending != null else "aucun_club")
 			career.add_child(apply)
 		else:
 			etat.add_child(Pastilles.pastille("Fermées", Pastilles.ORANGE, "lock", "Les candidatures ouvriront après la dernière compétition, avant de lancer la saison suivante.", 18, "ManagerCareerFermees"))
@@ -366,7 +367,7 @@ static func build(app: Control) -> Control:
 			entete.add_child(Pastilles.info("Salaire demandé à cette date. La négociation peut aboutir à d’autres conditions ; aucune signature depuis ce devis.", "i", "ManagerRecruitmentInfo"))
 			var follow := G.button("RETIRER DU SUIVI" if p.watched else "SUIVRE CE PROFIL", func(): app._command("manager_recruitment_watch", {"context":context,"playerId":p.playerId}))
 			follow.name = "ManagerRecruitmentWatch"
-			follow.disabled = not data.get("recruitmentAvailable", false)
+			Ferme.si(follow, not data.get("recruitmentAvailable", false), "match" if not app._live().is_empty() else "saison_finie" if app.model.get("meta", {}).get("phase") == "ended" else "complet")
 			detail.add_child(follow)
 			for term: Dictionary in p.get("terms", []):
 				var devis := _rangee(detail)

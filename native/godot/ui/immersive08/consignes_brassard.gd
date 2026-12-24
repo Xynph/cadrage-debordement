@@ -9,6 +9,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pilotage = preload("res://ui/contextual/match_consignes.gd")
 const Fenetre = preload("res://ui/contextual/match_consignes_fenetre.gd")
 
@@ -30,7 +31,11 @@ static func consignes(page, section: Control, hauteur: float) -> void:
 	retour.accessibility_name = "Retour au plan de jeu"
 	page._titre(section, 70, 36, "CONSIGNES DE MATCH", 34, Charte.IVOIRE, 700)
 	var neutre: Button = page._bouton(section, Rect2(1948, 0, 300, 48), "Revenir au neutre", func(): page.app._command("consignes_match", {"neutre": true}), "lien", "", "ConsignesMatchNeutre")
-	neutre.disabled = not modifiable or bool(v.get("neutre", true))
+	var deja := bool(v.get("neutre", true))
+	Ferme.si(neutre, not modifiable or deja, Ferme.periode(page.app) if not modifiable else "neutre", "", Ferme.ECRAN)
+	# Raison écrite une fois près du titre : le match ou la saison ferme aussi tous les crans.
+	if not modifiable: Ferme.entete(section, Rect2(1760, 0, 170, 48), Ferme.periode(page.app), "ConsignesMatchFerme")
+	elif deja: Ferme.etiquette(section, Rect2(1780, 0, 150, 48), "neutre", "ConsignesMatchNeutreFerme")
 	var envoyer := func(axe: String, valeur: String): page.app._command("consignes_match", {"axe": axe, "valeur": valeur})
 	var haut := 62.0
 	var total := hauteur - haut
@@ -62,7 +67,7 @@ static func consignes(page, section: Control, hauteur: float) -> void:
 		for bouton in boutons:
 			bouton.tooltip_text = ""
 			bouton.accessibility_name = "%s : %s" % [bouton.get_meta("axe"), bouton.text]
-			bouton.disabled = not modifiable
+			Ferme.si(bouton, not modifiable, Ferme.periode(page.app), "", Ferme.ECRAN)
 		for libelle in lignes.find_children("*", "Label", true, false): (libelle as Label).tooltip_text = ""
 
 ## ---- Brassard --------------------------------------------------------------------------------------------

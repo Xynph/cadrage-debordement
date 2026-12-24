@@ -137,14 +137,9 @@ func _bandeau(next: Dictionary, play: Button, etat: Dictionary, en_page: bool) -
 	_raison = null
 	if not next.is_empty() and not en_page:
 		var manque := FeuilleMatch.incomplete(_model.get("meta", {}))
-		if play.disabled and not play.tooltip_text.is_empty() and (not manque or play.tooltip_text != FeuilleMatch.infobulle(_model.meta)):
-			_raison = lignes(play.tooltip_text, 13, Charte.IVOIRE_2, 2, false, 500)
-			_raison.name = "MatchKickoffReason"
-			_raison.custom_minimum_size.x = M(260)
-			_raison.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			_raison.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			ligne.add_child(_raison)
 		ligne.add_child(_bouton_coup_d_envoi(play))
+		# Coup d’envoi fermé : cadenas et motif en un mot à la place de la plaque (ui/ferme.gd).
+		Ferme.si(kickoff, play.disabled, str(play.get_meta("ferme_cle", "ferme")), play.accessibility_description.trim_prefix("Fermé : "))
 	else:
 		kickoff = null
 	return barre

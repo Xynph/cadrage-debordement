@@ -3,6 +3,7 @@ const Copy = preload("res://ui/management_copy.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Prix indexés envoyés par le moteur (carrière Monde) ; prix historiques sinon.
 static func cost(data: Dictionary, key: String, fallback: int, level: int = -1) -> int:
@@ -35,7 +36,7 @@ static func _action(parent: Node, app: Control, data: Dictionary, label: String,
 		_send(app, data, command, envoi, title, detail))
 	tenu.append(b)
 	b.name = command + "_" + str(payload.get("playerId", payload.get("centerId", "action"))).replace(":", "_")
-	b.disabled = data.get("locked", false) or disabled
+	Ferme.si(b, data.get("locked", false) or disabled, Ferme.periode(app))
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(b)
 	return b
@@ -134,7 +135,9 @@ static func _professionals(list: VBoxContainer, app: Control, data: Dictionary, 
 			if int(value) >= 0: _send(app,data,"academy_loan",{"playerId":p.id,"to":value,"confirmed":true}))
 		choice.name = "YouthPathwayLoanClub"
 		choice.set_meta("player_id",p.id)
-		choice.disabled = data.locked or app.waiting
+		Ferme.si(choice, data.locked, Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(choice, app.waiting)
+		if data.locked and list.find_child("YouthPathwayLoanFerme", false, false) == null: Ferme.etiquette(list, Rect2(), Ferme.periode(app), "YouthPathwayLoanFerme")
 	for loan: Dictionary in data.loans:
 		_pret_en_cours(list, data, loan)
 	if data.loans.is_empty():

@@ -15,6 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Role = preload("res://ui/role_contrat.gd")
 const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Couleurs franches de la maquette (une par marche) ; les prêts en violet.
 const VERT := Color("4fd08a")
@@ -564,6 +565,12 @@ static func _ligne(ctx: Dictionary, lignes: VBoxContainer, largeur: float, p: Di
 			var l := V.largeur(str(a[0]), 17) + 36.0 + (18.0 if a[1] != Charte.IVOIRE else 0.0)
 			droite -= l
 			V.pilule(ligne, droite, hl + (h2 - C.reach(36.0)) / 2.0, str(a[0]), a[1], false, a[2], str(a[3]), "", true, 36.0, 17)
+		# Pas de « Prêter » : le mot de la raison à sa place (Centre verrouillé : dit en tête d'écran).
+		if not p.get("loanEligible", false) and not p.get("pret", false) and not ctx.data.get("locked", false):
+			var motif := "trop_age" if int(p.get("age", 0)) > 23 else "non_pretable"
+			droite -= R.largeur(Ferme.mot(motif), 18, 700) + 44.0
+			Ferme.etiquette(ligne, Rect2(droite, hl, 0, h2), motif, "PasserellePreterFerme")
+			droite -= 8.0
 			droite -= 8.0
 		# Rôle au contrat : seulement s'il tient avant les boutons (jamais dessous).
 		var role := Role.role(p)

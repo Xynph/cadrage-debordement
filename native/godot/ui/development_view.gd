@@ -1,5 +1,6 @@
 extends RefCounted
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const PAGE_SIZE := 6
 
 static func build(app: Control) -> Control:
@@ -77,10 +78,12 @@ static func build(app: Control) -> Control:
 			focus.add_item(option.label)
 			focus.set_item_metadata(focus.item_count - 1, option.id)
 			if option.id == development.get("focus"): focus.select(focus.item_count - 1)
-		focus.disabled = not development.get("available", false)
+		Ferme.si(focus, not development.get("available", false), Ferme.periode(app), str(development.get("reason", "")), Ferme.ECRAN)
 		focus.tooltip_text = "Changer la spécialisation remet à zéro sa progression partielle non utilisée. Les qualités déjà gagnées sont conservées."
 		focus.item_selected.connect(func(index: int): app._command("set_development_focus", {"playerId":person.id, "focus":focus.get_item_metadata(index)}))
 		controls.add_child(focus)
+		# Raison écrite une fois, sur la première fiche fermée (les listes gardent leur dessin).
+		if focus.disabled and page.find_child("DevelopmentFocusFerme", true, false) == null: Ferme.etiquette(controls, Rect2(), Ferme.periode(app), "DevelopmentFocusFerme")
 		if mode == "academy":
 			if person.get("sansContrat", false):
 				pass
@@ -103,7 +106,9 @@ static func _promotion(parent: Node, app: Control, data: Dictionary, person: Dic
 	var promote := G.button("PREMIER CONTRAT PRO", func(): app.confirm("Promouvoir " + str(person.name), "%s rejoindra l'effectif professionnel et ajoutera %s de salaire. Son contrat court jusqu'à la fin de la saison %s. Confirmer ?" % [person.name, G.salary(person.salary), G.season_label(int(app.model.meta.season) + (2 if app.model.meta.phase == "ended" else 1))], func(): app._command("promote_academy", {"playerId":person.id, "confirmed":true})))
 	promote.name = "PromoteAcademy" + str(person.id).replace(":","_")
 	promote.set_meta("promote_id",person.id)
-	promote.disabled = app.waiting or not data.get("promotionAvailable",false)
+	var motif_contrat := str(contract_preview(app.model, person).get("restriction", ""))
+	Ferme.si(promote, not data.get("promotionAvailable",false), "match" if motif_contrat.contains("match") else "saison_finie" if motif_contrat.contains("saison") else "complet" if motif_contrat.begins_with("Aucune place") else "indisponible", motif_contrat)
+	Ferme.occupe(promote, app.waiting)
 	parent.add_child(promote)
 	return promote
 

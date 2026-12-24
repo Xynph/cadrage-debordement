@@ -13,9 +13,11 @@ function preparer(dossier) {
   const M = require('./helpers/carriere-monde.cjs');
   const creerMoteur = require('../native/engine/world-career.cjs');
   const ouvrir = () => M.ouvrir({ dataDir: dossier, journal: true, deferredCommits: true, savePolicy: 'mois', hebdomadaire: true, testVm: true });
-  const transferts = (jeu, vendu, vente, achat) => jeu.bridge.vm.run(`(()=>{const c=S.clubs[S.club];
-    const v=c.players[${vendu}];c.players.splice(${vendu},1);S.clubs[5].players.push(v);S.ledger.unshift({title:'Vente : '+v.name+' (départ le 3 septembre)',amount:${vente}});
-    const a=S.clubs[7].players.pop();c.players.push(a);S.ledger.unshift({title:'Indemnité de transfert : '+a.name+' (arrivée le 3 septembre)',amount:-${achat}});})()`);
+  // Écriture directe dans la carrière, puis enregistrement : sans lui, la copie d'annulation du moteur (texte de la dernière
+  // sauvegarde) remettrait la carrière d'avant ces transferts à la commande suivante.
+  const transferts = (jeu, vendu, vente, achat) => { jeu.bridge.vm.run(`(()=>{const c=S.clubs[S.club];
+    const v=c.players[${vendu}];c.players.splice(${vendu},1);S.lineup=S.lineup.map(id=>id===v.id?null:id);S.reserves=S.reserves.map(id=>id===v.id?null:id);S.clubs[5].players.push(v);S.ledger.unshift({title:'Vente : '+v.name+' (départ le 3 septembre)',amount:${vente}});
+    const a=S.clubs[7].players.pop();c.players.push(a);S.ledger.unshift({title:'Indemnité de transfert : '+a.name+' (arrivée le 3 septembre)',amount:-${achat}});})()`); jeu.call('save'); };
   let jeu = ouvrir();
   try {
     let model = M.jouer(jeu, M.creer(jeu, 29), 1);

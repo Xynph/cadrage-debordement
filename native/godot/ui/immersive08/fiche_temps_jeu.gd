@@ -13,6 +13,7 @@ const Link = preload("res://ui/entity_link.gd")
 const Sales = preload("res://ui/player_sales_view.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Role = preload("res://ui/role_contrat.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Exigence de chaque rôle (seuils de Léo du 23/11/2026), en chiffres.
 const EXIGENCES := {"titulaire": "50′ de moyenne", "rotation": "20′ de moyenne", "espoir": "1 match sur 4", "appoint": "—"}
@@ -74,6 +75,19 @@ static func _ouvrir_historique(app: Control) -> void:
 static func _prolongation_disponible(app: Control, player: Dictionary) -> bool:
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	return bool(renewal.get("available", false)) and app._live().is_empty()
+
+## Motif d'une prolongation fermée, en clé du vocabulaire commun (ui/ferme.gd) : le moteur n'écrit une phrase que pour la
+## négociation close et le pré-contrat signé ailleurs ; prêt, contrat encore long et carrière trop courte se déduisent.
+static func motif_prolongation(app: Control, player: Dictionary) -> String:
+	if not app._live().is_empty(): return "match"
+	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
+	var raison := str(renewal.get("reason", ""))
+	if player.get("pretEntrant") is Dictionary: return "en_pret"
+	if raison.contains("pré-contrat") or raison.contains("signé"): return "part_libre"
+	if raison.contains("close"): return "nego_close"
+	if renewal.has("maxYears") and int(renewal.get("minYears", 1)) > 3: return "contrat_long"
+	if renewal.has("maxYears") and int(renewal.get("minYears", 1)) > int(renewal.get("maxYears", 0)): return "trop_age"
+	return "indisponible"
 
 static func _prolonger(app: Control, player: Dictionary) -> void:
 	if _prolongation_disponible(app, player): app.SquadViews.contract(app, player, false)
@@ -137,7 +151,7 @@ static func contrat(card: Panel, app: Control, player: Dictionary, largeur: floa
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	var offre: Button = Kit.bouton_ivoire(card, Rect2(24, y0 + lignes.size() * pas + 12, largeur - 48, 46), "Proposer une prolongation", func(): app.SquadViews.contract(app, player, false), "OfferRenewal")
 	offre.disabled = not _prolongation_disponible(app, player)
-	if renewal.has("reason"): offre.tooltip_text = str(renewal.reason)
+	Ferme.si(offre, offre.disabled, motif_prolongation(app, player), str(renewal.get("reason", "")))
 
 static func _veut_partir(player: Dictionary) -> bool:
 	var tj: Variant = player.get("tempsJeu")

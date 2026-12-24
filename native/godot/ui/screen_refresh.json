@@ -50,17 +50,9 @@
       "note": "clubs suivis : fiche d'un club ; la recherche (navigation_controller) relit le modèle à chaque frappe ; face-à-face du club adverse (match_avant) ; match en direct (live_view) : chaque réponse du moteur passe par update_frame, qui garde la fiche pour la fenêtre des statistiques"
     },
     "decisions.difficulty": {
-      "ecrans": [
-        "Préparation"
-      ],
-      "lecteurs": [
-        "ui/decision_views.gd",
-        "ui/immersive08/training_canvas.gd",
-        "ui/optimistic_decisions.gd",
-        "ui/preferences_dialog.gd",
-        "ui/reglages_images.gd"
-      ],
-      "note": "niveau adverse : entraînement (training_canvas, onglet de Préparation) et decision_views.training (preparation_view) ; page Réglages (reglages_images) et fenêtre des préférences : la liste montre déjà le choix cliqué et se remet seule en place au refus ; un refus du moteur change l’erreur, donc rendu complet"
+      "ecrans": [],
+      "lecteurs": [],
+      "note": "niveau adverse retiré du jeu (23/12/2026) : le moteur garde la section, aucun écran ne la lit"
     },
     "decisions.delegation": {
       "ecrans": [

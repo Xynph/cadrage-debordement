@@ -10,6 +10,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
 const PersonName = preload("res://ui/person_name.gd")
@@ -253,10 +254,14 @@ static func _tableau(parent: Control, app: Control, v: Dictionary, zone: Rect2) 
 	ajouter.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	# Contour, jamais doré : « Continuer » porte déjà le seul aplat doré de l'écran.
 	C.style_bouton_contour(ajouter, 21)
-	ajouter.disabled = not modifiable or a_ajouter == 0 or places_libres <= 0
+	Ferme.si(ajouter, not modifiable or a_ajouter == 0 or places_libres <= 0, Ferme.periode(app) if not modifiable else "complet" if places_libres <= 0 else "choix_requis", "", Ferme.ECRAN)
 	ajouter.pressed.connect(_ajouter.bind(app))
 	fond.add_child(ajouter)
 	var l_bouton := 360.0
+	# Raison écrite une fois au pied : le match ou la saison ferme aussi cases, listes et flèches de l’écran.
+	var raison := Rect2(20.0, y_pied, w - l_bouton - 60.0, H_PIED)
+	if not modifiable: Ferme.entete(fond, raison, Ferme.periode(app), "CapitainesFerme")
+	elif ajouter.disabled: Ferme.etiquette(fond, raison, "complet" if places_libres <= 0 else "choix_requis", "CapitainesAjouterFerme")
 	D.place(ajouter, Rect2(w - l_bouton - 20.0, y_pied + (H_PIED - 48.0) / 2.0, l_bouton, 48))
 
 ## Hauteur d'une ligne du tableau en pixels entiers (le conteneur arrondirait, une ligne finirait tranchée).
@@ -280,7 +285,7 @@ static func _ligne(lignes: VBoxContainer, app: Control, v: Dictionary, p: Dictio
 		var case_ := CheckBox.new()
 		case_.name = "CapitainesCase_" + id.validate_node_name()
 		case_.button_pressed = coches.has(id)
-		case_.disabled = not modifiable
+		Ferme.si(case_, not modifiable, Ferme.periode(app), "", Ferme.ECRAN)
 		case_.accessibility_name = "Cocher " + str(p.get("name", ""))
 		Kit.styler_case(case_)
 		_case_nette(case_)
@@ -426,7 +431,7 @@ static func _liste_changer(carte: Control, app: Control, v: Dictionary, role: St
 	liste.fit_to_longest_item = false
 	liste.clip_text = true
 	liste.text = "Changer"
-	liste.disabled = not bool(v.get("modifiable", false))
+	Ferme.si(liste, not bool(v.get("modifiable", false)), Ferme.periode(app), "", Ferme.ECRAN)
 	Kit.styler_liste(liste)
 	liste.add_theme_font_size_override("font_size", C.font_px(21))
 	liste.get_popup().add_theme_font_size_override("font_size", C.font_px(21))
@@ -482,7 +487,7 @@ static func _jauge(fond: Control, app: Control, v: Dictionary, zone: Rect2) -> f
 	valeur.set_meta("sur", sur)
 	return zone.position.y + zone.size.y
 
-static func _petit(parent: Control, zone: Rect2, glyphe: String, action: Callable, id: String, nom: String, actif: bool) -> Button:
+static func _petit(parent: Control, zone: Rect2, glyphe: String, action: Callable, id: String, nom: String, verrou: String, bout: bool = false) -> Button:
 	var bouton := Button.new()
 	bouton.name = id
 	bouton.text = glyphe
@@ -498,7 +503,9 @@ static func _petit(parent: Control, zone: Rect2, glyphe: String, action: Callabl
 		style.content_margin_right = 0
 		style.set_corner_radius_all(maxi(2, C.px(Charte.RAYON_PETIT)))
 		bouton.add_theme_stylebox_override(etat, style)
-	bouton.disabled = not actif
+	Ferme.si(bouton, not verrou.is_empty(), verrou, "", Ferme.ECRAN)
+	# Première ligne « ▲ » et dernière « ▼ » : bout de liste, les rangs numérotés le montrent.
+	bouton.disabled = bouton.disabled or bout
 	bouton.pressed.connect(action)
 	parent.add_child(bouton)
 	D.place(bouton, zone)
@@ -517,6 +524,7 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 	ligne.mouse_default_cursor_shape = Control.CURSOR_DRAG if modifiable else Control.CURSOR_ARROW
 	_glisser(app, v, ligne, id, "suppleant:%d" % i, modifiable)
 	_puce_role(ligne, Rect2(12, h / 2.0 - 15, 36, 30), str(i + 1), "CapitainesRang_%d" % i)
+	var verrou := "" if modifiable else Ferme.periode(app)
 	var echanger := func(a: int, b: int, focus: String):
 		var liste := suppleants.duplicate()
 		var t: Variant = liste[a]
@@ -524,8 +532,8 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 		liste[b] = t
 		_suppleants(app, liste, focus)
 	var b := minf(COTE_BOUTON, h - 6.0)
-	_petit(ligne, Rect2(58, (h - b) / 2.0, b, b), "▲", echanger.bind(i, i - 1, "CapitainesMonter_%d" % maxi(i - 1, 0)), "CapitainesMonter_%d" % i, "Monter", modifiable and i > 0)
-	_petit(ligne, Rect2(58 + b + 12, (h - b) / 2.0, b, b), "▼", echanger.bind(i, i + 1, "CapitainesDescendre_%d" % mini(i + 1, suppleants.size() - 1)), "CapitainesDescendre_%d" % i, "Descendre", modifiable and i < suppleants.size() - 1)
+	_petit(ligne, Rect2(58, (h - b) / 2.0, b, b), "▲", echanger.bind(i, i - 1, "CapitainesMonter_%d" % maxi(i - 1, 0)), "CapitainesMonter_%d" % i, "Monter", verrou, i == 0)
+	_petit(ligne, Rect2(58 + b + 12, (h - b) / 2.0, b, b), "▼", echanger.bind(i, i + 1, "CapitainesDescendre_%d" % mini(i + 1, suppleants.size() - 1)), "CapitainesDescendre_%d" % i, "Descendre", verrou, i >= suppleants.size() - 1)
 	var x := 58 + 2 * b + 26.0
 	var visage: Control = load("res://ui/carnet_skin.gd").portrait(0, int(cote * C.density), p)
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -541,7 +549,7 @@ static func _suppleant(fond: Control, app: Control, v: Dictionary, i: int, zone:
 	_petit(ligne, Rect2(zone.size.x - b - 8.0, (h - b) / 2.0, b, b), "✕", func():
 		var liste := suppleants.duplicate()
 		liste.remove_at(i)
-		_suppleants(app, liste, "CapitainesAjouter"), "CapitainesRetirer_%d" % i, "Retirer des suppléants", modifiable)
+		_suppleants(app, liste, "CapitainesAjouter"), "CapitainesRetirer_%d" % i, "Retirer des suppléants", verrou)
 
 ## Largeur d'un texte courant en unités du gabarit, plancher de 12 px réels compris (1280 × 720).
 static func _mesure(texte: String, taille: int) -> float:

@@ -20,6 +20,7 @@ const Listes = preload("res://ui/immersive08/listes_joueurs.gd")
 const Style = preload("res://ui/style_lecture.gd")
 const Radar = preload("res://ui/immersive08/comparateur_radar.gd")
 const Base = preload("res://ui/immersive08/recruitment_comparison.gd")
+const Ferme = preload("res://ui/ferme.gd")
 ## Rapport du recruteur chargé à l'usage (load) : le précharger ferait une boucle de préchargement avec cet écran.
 
 const LARGEUR := 600.0
@@ -198,32 +199,34 @@ static func _lettre(panneau: Control, k: int, y: float, champ: String, lettre: D
 static func _actions(app: Control, panneau: Control, joueur: Dictionary, k: int, y: float) -> void:
 	var id := str(joueur.get("id", ""))
 	var propre := bool(joueur.get("__own", false))
-	var verrou: bool = app.waiting or not app._live().is_empty()
+	# Chaque bouton : [libellé, nom, action, fermé (raison de jeu), aplat, clé du motif (ui/ferme.gd), phrase du moteur].
+	var en_match: bool = not app._live().is_empty()
 	var boutons: Array = []
 	if propre:
 		var original := _original(app, "squad", id)
 		boutons.append(["Fiche", "ComparateurFiche%d" % k, func(): app.navigation_controller.open_entity({"kind": "player", "id": id}), false, false])
 		# Même règle que la fiche joueur : prolongation fermée par le moteur = bouton grisé, motif en infobulle.
 		var renewal: Dictionary = original.get("renewal", {}) if original.get("renewal") is Dictionary else {}
-		if not original.get("pretEntrant") is Dictionary: boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), verrou or not renewal.get("available", false), false, str(renewal.get("reason", ""))])
+		if not original.get("pretEntrant") is Dictionary: boutons.append(["Prolonger", "ComparateurProlonger%d" % k, func(): app.SquadViews.contract(app, original, false), en_match or not renewal.get("available", false), false, load("res://ui/immersive08/fiche_temps_jeu.gd").motif_prolongation(app, original), str(renewal.get("reason", ""))])
 	elif bool(joueur.get("__interclub", false)):
 		# Joueur sous contrat ailleurs : mêmes règles et même liste de suivis que le marché entre clubs.
 		var Marche: Script = load("res://ui/immersive08/marche_entre_clubs.gd")
 		var T: Script = load("res://ui/immersive08/transfert_kit.gd")
-		var possible: bool = Marche.offre_possible(app, Marche.candidat(app, id))
-		boutons.append(["→ Approcher", "ComparateurApprocher%d" % k, func(): T.approcher(app, id, T.origine(app)), verrou or not possible, true])
+		var candidat: Dictionary = Marche.candidat(app, id)
+		var possible: bool = Marche.offre_possible(app, candidat)
+		boutons.append(["→ Approcher", "ComparateurApprocher%d" % k, func(): T.approcher(app, id, T.origine(app)), en_match or not possible, true, "match" if en_match else Marche._motif_offre(candidat)])
 		var suivi: bool = id in Marche.suivis(app)
-		boutons.append(["★ Suivi" if suivi else "☆ Suivre", "ComparateurSuivre%d" % k, func(): T.envoyer(app, "interclub_follow", {"playerId": id, "follow": not suivi}), verrou, false])
+		boutons.append(["★ Suivi" if suivi else "☆ Suivre", "ComparateurSuivre%d" % k, func(): T.envoyer(app, "interclub_follow", {"playerId": id, "follow": not suivi}), en_match, false, "match"])
 	else:
 		var original := _original(app, "market", id)
 		var T: Script = load("res://ui/immersive08/transfert_kit.gd")
 		var rompue: bool = T.rompue_libre(app, id)
 		var consultation: bool = rompue or str((original.get("negotiation", {}) as Dictionary).get("status", "") if original.get("negotiation") is Dictionary else "") == "withdrawn"
-		boutons.append(["→ Consulter" if consultation else "→ Approcher", "ComparateurApprocher%d" % k, func(): T.approcher(app, id, T.origine(app)), verrou or (not bool(original.get("available", false)) and not consultation), true])
+		boutons.append(["→ Consulter" if consultation else "→ Approcher", "ComparateurApprocher%d" % k, func(): T.approcher(app, id, T.origine(app)), en_match or (not bool(original.get("available", false)) and not consultation), true, "match" if en_match else load("res://ui/immersive08/marche_entre_clubs.gd")._motif_offre(original)])
 		var contexte: Variant = (app.model.get("clubLife", {}) as Dictionary).get("managerCareer", {}).get("context") if app.model.get("clubLife") is Dictionary else null
 		var suivi: bool = id in app.management_ui.get("shortlist", [])
-		var peut_suivre: bool = not verrou and str(app.model.get("meta", {}).get("phase", "")) != "ended" and contexte is Dictionary
-		boutons.append(["★ Suivi" if suivi else "☆ Suivre", "ComparateurSuivre%d" % k, func(): app._command("manager_recruitment_watch", {"context": (contexte as Dictionary).duplicate(true), "playerId": id}), not peut_suivre, false])
+		var peut_suivre: bool = not en_match and str(app.model.get("meta", {}).get("phase", "")) != "ended" and contexte is Dictionary
+		boutons.append(["★ Suivi" if suivi else "☆ Suivre", "ComparateurSuivre%d" % k, func(): app._command("manager_recruitment_watch", {"context": (contexte as Dictionary).duplicate(true), "playerId": id}), not peut_suivre, false, Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible"])
 	var largeurs: Array = []
 	var total := 0.0
 	for b: Array in boutons:
@@ -235,10 +238,12 @@ static func _actions(app: Control, panneau: Control, joueur: Dictionary, k: int,
 	for i in boutons.size():
 		var b: Array = boutons[i]
 		var bouton := Kit.bouton_ivoire(panneau, Rect2(x, y, largeurs[i], 46), str(b[0]), b[2], str(b[1]))
-		bouton.disabled = bool(b[3])
-		if b.size() > 5: bouton.tooltip_text = str(b[5])
 		bouton.set_meta("player_id", id)
 		if bool(b[4]): _plein(bouton, Radar.COULEURS[1])
+		Ferme.si(bouton, bool(b[3]), str(b[5]) if b.size() > 5 else "ferme", str(b[6]) if b.size() > 6 else "")
+		Ferme.occupe(bouton, app.waiting)
+		# Motif du moteur gardé en bulle : tests/godot-comparateur-joueurs.gd le lit sur « Prolonger ».
+		if b.size() > 6: bouton.tooltip_text = str(b[6])
 		x += float(largeurs[i]) + 14.0
 
 ## Action principale de la piste en aplat orange (seul aplat de l'écran, comme « Approcher le joueur » du Recrutement).

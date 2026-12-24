@@ -11,6 +11,7 @@ const Visuel = preload("res://ui/selections_visuel.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Mise en page de la vue d'ensemble : "A" = cartes, puis [groupe + frise | calendrier], puis la liste des 24 sélections
 ## en pleine largeur dessous (la page défile) ; "B" = cartes, puis [groupe + frise + calendrier | liste défilante dans sa colonne].
@@ -241,7 +242,9 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 	if not fixture.is_empty():
 		var play := G.button(jouer_texte(app, "Jouer · " + _fixture_name(fixture, names)), ouvrir_avant_match.bind(app), true)
 		play.name = "NationalPlayMatch"
-		play.disabled = not jouer_permis(app)
+		# Le motif est déjà écrit sur le bouton (jouer_texte) : il garde son dessin.
+		Ferme.si(play, not jouer_permis(app) and not app.waiting, "feuille" if jouer_motif(app) == "Feuille" else "club", "", Ferme.ECRAN)
+		Ferme.occupe(play, app.waiting)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture

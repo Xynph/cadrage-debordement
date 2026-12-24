@@ -19,6 +19,7 @@ const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
 const Academy = preload("res://ui/academy_pathways_view.gd")
 const Juniors = preload("res://ui/immersive08/centre_juniors.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 
 const LARGEUR := 2248.0
@@ -99,6 +100,8 @@ static func _entete(ctx: Dictionary) -> void:
 	zone_cliquable(ctx.racine, Rect2(espoirs.position / C.density, espoirs.size / C.density), aller(ctx, "Parcours"), "CentreSousTitreOuvrir", "Espoirs du centre", 8)
 	var saison := R.pastille(ctx.racine, espoirs.size.x / C.density + 10, 104, "Période %s / %s" % [G.n(data.get("juniorRound", 0)), G.n(data.get("totalRounds", 26))], MINUTES, "calendar", "CentreSaison")
 	zone_cliquable(ctx.racine, Rect2(saison.position / C.density, saison.size / C.density), func(): Juniors.ouvrir(app, ctx.page), "CentreSaisonOuvrir", "Saison junior", 8)
+	# Centre verrouillé (match en cours, saison finie) : la raison est dite une fois ici, les commandes sont grisées.
+	if data.get("locked", false): Ferme.entete(ctx.racine, Rect2((saison.position.x + saison.size.x) / C.density + 10, saison.position.y / C.density, 0, saison.size.y / C.density), Ferme.periode(app), "CentreVerrou")
 	var tuiles := [
 		["Cohesion", "COHÉSION", G.n(data.get("cohesion", 0)), "/ 100", COHESION, 250.0, aller(ctx, "Centre")],
 		["Reputation", "RÉPUTATION", G.n(data.get("reputation", 0)), "/ 100", REPUTATION, 250.0, aller(ctx, "Générations")],
@@ -263,7 +266,7 @@ static func pilule(parent: Control, x: float, y: float, libelle: String, couleur
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if actif else Control.CURSOR_ARROW
 	b.accessibility_name = "%s %s%s" % [libelle, nombre, " · choisi" if choisie else ""]
-	b.disabled = not actif
+	Ferme.si(b, not actif, "ferme", "", Ferme.ECRAN)
 	for etat: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var s := plat(couleur if choisie else (Charte.PANNEAU_2 if etat == "hover" else Color.TRANSPARENT), Color.TRANSPARENT if choisie else (Charte.IVOIRE_3 if etat == "hover" else Charte.FILET), 0 if choisie else 1, Charte.RAYON_PILULE)
 		if etat == "focus":

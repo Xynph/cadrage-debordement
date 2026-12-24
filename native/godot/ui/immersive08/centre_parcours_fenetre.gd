@@ -13,6 +13,7 @@ const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Choix = preload("res://ui/immersive08/centre_vrais_choix.gd")
 
 const NOM := "CentreVisuelParcours"
@@ -152,7 +153,16 @@ static func _entete(f: Dictionary, fond: Control, refermer: Callable) -> Button:
 	var croix := _bouton(f, fond, _r(f, 1348, 38, 46, 46), NOM + "Fermer", "Fermer", false, true, refermer, Color.TRANSPARENT, Color(Charte.CREME, .16), 999.0)
 	_picto(croix, Rect2((croix.size - Vector2(20, 20) * g) / 2.0, Vector2(20, 20) * g), "croix", Charte.CREME)
 	_surface(fond, Rect2(0, 120 * g, fond.size.x, 1), Charte.FILET, Color.TRANSPARENT, 0.0)
+	# Centre verrouillé (match en cours, saison finie) : dit une fois en tête, toutes les commandes sont grisées.
+	if not f.actif: _raison(fond, 1212 * g, 40 * g, 42 * g, Ferme.periode(ctx.app), NOM + "Verrou", true)
 	return croix
+
+## Raison écrite une fois (cadenas + mot), calée à droite sur `droite` et centrée sur la bande `y`…`y + h` (pixels).
+static func _raison(parent: Control, droite: float, y: float, h: float, cle: String, id: String, entete: bool = false) -> void:
+	var r: Control = Ferme.entete(parent, Rect2(), cle, id) if entete else Ferme.etiquette(parent, Rect2(), cle, id)
+	var mini := r.get_combined_minimum_size()
+	r.size = mini
+	r.position = Vector2(droite - mini.x, y + (h - mini.y) / 2.0).round()
 
 static func _bloc(f: Dictionary, fond: Control, x: float, teinte: Color, picto: String, titre: String) -> Panel:
 	var g: float = f.g
@@ -210,6 +220,7 @@ static func _travail(f: Dictionary, bloc: Control) -> void:
 	var specialites := [["puissance", "Puissance", "haltere"], ["vitesse", "Vitesse", "eclair"], ["endurance", "Endurance", "coeur"], ["technique", "Technique", "ballon"]]
 	var prix := V.cout(ctx, "mentor", 8000)
 	var libre: bool = a and not bool(data.get("weekMentored", false))
+	if a and not libre: _raison(bloc, 432 * g, (148 if f.choix.is_empty() else 226) * g, 18 * g, "une_par_semaine", NOM + "AccompagnementFerme")
 	var lignes := [["technique", "Technique", "ballon"], ["mental", "Mental", "cerveau"], ["physique", "Physique", "haltere"]]
 	if not f.choix.is_empty():
 		# Vrais choix : sous chaque choix, les qualités vers lesquelles il pousse la progression (liste du moteur).
@@ -315,6 +326,7 @@ static func _avenir(f: Dictionary, bloc: Control) -> void:
 		_contrat(f, b, an, [montant], encre, Charte.ENCRE if en_cours else (AVENIR if libre else Color(AVENIR, .45)), protege)
 	_legende(f, bloc, 230, "PREMIER CONTRAT PRO")
 	var pro: bool = a and not sans and bool(data.get("promotionAvailable", false))
+	if a and not pro: _raison(bloc, 432 * g, 230 * g, 18 * g, "trop_jeune" if sans else "complet", NOM + "ProFerme")
 	for an in [1, 2, 3]:
 		var salaire := int(p.promotionSalary[an - 1]) if p.get("promotionSalary") is Array and p.promotionSalary.size() >= an else 0
 		var zone := _r(f, 16, 252 + (an - 1) * 40, 136.0 + (an - 1) * 140.0, 36)
@@ -365,8 +377,12 @@ static func _autres(f: Dictionary, bloc: Control) -> void:
 	var u20 := _bouton(f, bloc, _r(f, 16, 392, large, 40), "CVAutres_u20", "Stage U20", fait, libre, func(): V.envoyer(ctx, "academy_u20", {"playerId": id}), Color(AVENIR, .16) if fait else Color.TRANSPARENT, Color(AVENIR, .4), 10 * g)
 	_picto(u20, _r(f, 10, 12, 16, 16), "etoile", AVENIR if libre or fait else Color(AVENIR, .4))
 	_texte(f, u20, Rect2(32 * g, 0, u20.size.x - 88 * g, u20.size.y), "STAGE U20", Charte.TITRE_GRAS, 15, Charte.CREME if libre or fait else Charte.IVOIRE_3)
-	var rail := _surface(u20, Rect2(u20.size.x - 52 * g, (u20.size.y - 22 * g) / 2.0, 42 * g, 22 * g), AVENIR if fait else Color(Charte.CREME, .14 if libre else .07), Color.TRANSPARENT, 11 * g)
-	_surface(rail, Rect2((23 if fait else 3) * g, 3 * g, 16 * g, 16 * g), Charte.ENCRE if fait else (Charte.GRIS_VERT if libre else Charte.IVOIRE_3), Color.TRANSPARENT, 8 * g)
+	if a and not libre and not fait:
+		# Stage fermé pour ce jeune : le mot de la raison à la place de l'interrupteur.
+		_raison(u20, u20.size.x - 10 * g, 0, u20.size.y, "blesse" if int(p.get("injury", 0)) > 0 else "trop_age" if int(p.age) > 20 else "complet", NOM + "StageFerme")
+	else:
+		var rail := _surface(u20, Rect2(u20.size.x - 52 * g, (u20.size.y - 22 * g) / 2.0, 42 * g, 22 * g), AVENIR if fait else Color(Charte.CREME, .14 if libre else .07), Color.TRANSPARENT, 11 * g)
+		_surface(rail, Rect2((23 if fait else 3) * g, 3 * g, 16 * g, 16 * g), Charte.ENCRE if fait else (Charte.GRIS_VERT if libre else Charte.IVOIRE_3), Color.TRANSPARENT, 8 * g)
 	if offre.is_empty(): return
 	var garde := bool(offre.get("retained", false))
 	var frais := int(offre.fee)
@@ -617,7 +633,7 @@ static func _bouton(f: Dictionary, parent: Control, zone: Rect2, id: String, aid
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if actif else Control.CURSOR_ARROW
 	b.accessibility_name = aide + (" · choisi" if choisi else "")
-	b.disabled = not actif
+	Ferme.si(b, not actif, "ferme", "", Ferme.ECRAN)
 	b.set_meta("immersive_style_applied", true)
 	var survol := fond.lerp(Charte.CREME, .1) if fond.a > .5 else Color(Charte.CREME, .08)
 	var eteint := fond if choisi or nu else Color(fond, fond.a * .5)

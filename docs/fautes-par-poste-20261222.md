@@ -68,6 +68,12 @@ fautes de jeu courant). Avec le fautif nommé, l'attendu de chaque maillot est d
 mêmes matchs, note avec le fautif nommé contre note d'avant (fautifs retirés du journal, carton rendu à un joueur au
 hasard). Un journal sans fautif nommé (ancienne carrière) n'est pas décalé.
 
+Reprise du 24/12/2026, maillot 6. Le premier étalonnage portait sur des matchs joués en direct, où l'ancienne déduction
+(plaqueur choisi d'après le rang du fait dans le journal) lui donnait trop de fautes ; dans les matchs simulés, presque tous
+ceux d'une carrière, elle ne le faisait pas. Son décalage de 0,18 le notait donc trop bas : 6,17 sur 600 matchs de carrière,
+contre 6,44 à 6,77 pour les autres maillots. Sur 86 matchs de carrière notés des deux façons : 6,38 avec l'ancienne
+déduction, 6,01 avec 0,18, 6,39 avec −0,4 (retenu ; 9,3 % d'hommes du match, 8 % visés). Autres maillots : écart ≤ 0,14.
+
 ## Mesures
 
 2 000 matchs du calendrier Monde (carrière neuve, graine 827381), chacun joué depuis le même état et le même tirage

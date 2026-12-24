@@ -1,0 +1,1454 @@
+{
+ "guide/coach_guide.gd": [
+  {
+   "code": "if speech.voices.is_empty(): _voice.add_item(\"Aucune voix système française\"); _voice.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "_previous.disabled = fragment_index == 0 and (mode != \"tour\" or Content.TOUR.find(id) <= 0)",
+   "motif": "evident"
+  },
+  {
+   "code": "_navigate.disabled = deja_affiche or (destination not in [\"Accueil\", \"Création\", \"Packs\"] and not app._has_career())",
+   "motif": "evident"
+  }
+ ],
+ "match_action_review.gd": [
+  {
+   "code": "previous.disabled = selection.is_empty() or index==0",
+   "motif": "evident"
+  },
+  {
+   "code": "next.disabled = selection.is_empty() or index>=selection.size()-1",
+   "motif": "evident"
+  },
+  {
+   "code": "timeline.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "show_pitch.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "show_summary.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/capitaines_page.gd": [
+  {
+   "code": "bouton.disabled = bouton.disabled or bout",
+   "motif": "evident"
+  }
+ ],
+ "ui/academy_intake_view.gd": [
+  {
+   "code": "dialog.get_ok_button().disabled = full",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/academy_pathways_view.gd": [
+  {
+   "code": "(tenu[0] as Button).disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/accueil_gabi.gd": [
+  {
+   "code": "(l.bascule as CheckButton).disabled = coupe",
+   "motif": "evident"
+  },
+  {
+   "code": "(l.essai as Button).disabled = coupe or not bool(e.actif)",
+   "motif": "evident"
+  }
+ ],
+ "ui/career_slots_view.gd": [
+  {
+   "code": "bouton.disabled = _app.waiting or not _pending.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "reprendre.disabled = not _pending.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "retour.disabled = not _pending.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = _app.waiting or not _pending.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = _app.waiting or not _pending.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "for bouton in find_children(\"*\", \"BaseButton\", true, false): (bouton as BaseButton).disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/club_views.gd": [
+  {
+   "code": "previous.disabled=int(state.page)==0",
+   "motif": "evident"
+  },
+  {
+   "code": "next.disabled=int(state.page)>=pages-1",
+   "motif": "evident"
+  }
+ ],
+ "ui/coach_notes_view.gd": [
+  {
+   "code": "_save_button.disabled = not _pending.is_empty() or not dirty or not _valid_text() or not available",
+   "motif": "evident"
+  },
+  {
+   "code": "_cancel_button.disabled = not _pending.is_empty() or not dirty",
+   "motif": "evident"
+  },
+  {
+   "code": "_remove_button.disabled = not _pending.is_empty() or _entry(_target).is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/command_wait_overlay.gd": [
+  {
+   "code": "_stop.disabled = not _cancellable",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "_stop.disabled = not _cancellable",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/competition_editor_view.gd": [
+  {
+   "code": "export_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "copy_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "play_club.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "launch_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "launch_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "play_club.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "export_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "copy_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "generate_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "validate_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "export_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "copy_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "launch_button.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "play_club.disabled = true",
+   "motif": "outil"
+  },
+  {
+   "code": "export_button.disabled = validated_text.is_empty()",
+   "motif": "outil"
+  },
+  {
+   "code": "copy_button.disabled = validated_text.is_empty()",
+   "motif": "outil"
+  },
+  {
+   "code": "launch_button.disabled = not playable",
+   "motif": "outil"
+  },
+  {
+   "code": "play_club.disabled = not playable",
+   "motif": "outil"
+  }
+ ],
+ "ui/contextual/apres_match_outils.gd": [
+  {
+   "code": "b.disabled = true",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/board_room_view.gd": [
+  {
+   "code": "zone.disabled = not actif or (app != null and app.waiting)",
+   "motif": "technique"
+  }
+ ],
+ "ui/contextual/board_room_visuels.gd": [
+  {
+   "code": "bouton.disabled = not actif",
+   "motif": "technique"
+  }
+ ],
+ "ui/contextual/director.gd": [
+  {
+   "code": "control.disabled = occupe or not bool(control.get_meta(\"contextual_enabled\"))",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/live_view.gd": [
+  {
+   "code": "finish.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/live_view_menu.gd": [
+  {
+   "code": "cris.disabled = _banc_cris() == null",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/live_view_outils.gd": [
+  {
+   "code": "bouton.disabled = true",
+   "motif": "match"
+  },
+  {
+   "code": "button.disabled = bool(app.waiting) or bool(preferences.data.reduced_motion)",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_banc_fm.gd": [
+  {
+   "code": "b.disabled = not bool(e[4])",
+   "motif": "match"
+  },
+  {
+   "code": "b.disabled = not _present(j)",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_between_adjoint.gd": [
+  {
+   "code": "bouton.disabled = retenu != null",
+   "motif": "evident"
+  },
+  {
+   "code": "equipe_lien.disabled = attente",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "bouton.disabled = bloque",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "for bouton: Button in arret_options.get_children(): bouton.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/match_between_fiche.gd": [
+  {
+   "code": "else: bouton.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = true",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_between_outils.gd": [
+  {
+   "code": "bouton.disabled = bloque",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_between_xv.gd": [
+  {
+   "code": "bouton.disabled = vue_xv == \"adverse\"",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/match_equipe_cartes.gd": [
+  {
+   "code": "bouton.disabled = bool(app.waiting) or _attente == \"staff\"",
+   "motif": "attente"
+  },
+  {
+   "code": "choix.disabled = not autorise",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_equipe_composition.gd": [
+  {
+   "code": "bouton.disabled = not disponible or est_actif",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "tuile.disabled = indisponible",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "faire.disabled = not _autorise(slot, in_id)",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_equipe_consignes.gd": [
+  {
+   "code": "bouton.disabled = fini or (en_pause_seulement and not en_pause)",
+   "motif": "match"
+  }
+ ],
+ "ui/contextual/match_equipe_roles.gd": [
+  {
+   "code": "rendre.disabled = occupe or not designe is Dictionary",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = occupe",
+   "motif": "attente"
+  }
+ ],
+ "ui/contextual/match_reglages.gd": [
+  {
+   "code": "bouton.disabled = calme",
+   "motif": "match"
+  },
+  {
+   "code": "musique_on.disabled = son == null",
+   "motif": "evident"
+  },
+  {
+   "code": "match_sons.disabled = son == null",
+   "motif": "evident"
+  },
+  {
+   "code": "liste.disabled = nombre == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = true",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/contextual/medical_room_view.gd": [
+  {
+   "code": "ligne.disabled = not libre",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/press_room_view.gd": [
+  {
+   "code": "button.disabled = bool(app.waiting) or _request_in_flight or not bool(button.get_meta(\"contextual_enabled\"))",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/recap_saison_ecran_conseil.gd": [
+  {
+   "code": "zc.disabled = true",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/contextual/recap_saison_view.gd": [
+  {
+   "code": "prec.disabled = premier",
+   "motif": "evident"
+  }
+ ],
+ "ui/contextual/skin.gd": [
+  {
+   "code": "result.disabled = not enabled",
+   "motif": "technique"
+  }
+ ],
+ "ui/continue_progress.gd": [
+  {
+   "code": "halt_button.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "halt_button.disabled = running and stopping",
+   "motif": "evident"
+  },
+  {
+   "code": "stop_button.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "halt_button.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/contract_negotiation.gd": [
+  {
+   "code": "ok_bouton.disabled = indisponible or manquant",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "reuse.disabled = indisponible or negotiation.get(\"status\") != \"counter\"",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/creation_lignes.gd": [
+  {
+   "code": "b.disabled = not actif",
+   "motif": "technique"
+  },
+  {
+   "code": "lien.disabled = l[3]",
+   "motif": "evident"
+  },
+  {
+   "code": "retour.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/creation_options/defis.gd": [
+  {
+   "code": "carte.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "puce.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "lien.disabled = app.waiting and app.last_command == \"new_career\"",
+   "motif": "attente"
+  },
+  {
+   "code": "puce.disabled = lien.disabled",
+   "motif": "evident"
+  }
+ ],
+ "ui/decision_feedback.gd": [
+  {
+   "code": "button.disabled = _receipts.is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/development_view.gd": [
+  {
+   "code": "review.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/dilemme_fenetre.gd": [
+  {
+   "code": "bouton.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/entry_screens.gd": [
+  {
+   "code": "new_career.disabled=locked",
+   "motif": "technique"
+  },
+  {
+   "code": "importing.disabled=locked",
+   "motif": "technique"
+  },
+  {
+   "code": "parametres.disabled = app.model.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "button.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "roles_list.disabled = app.waiting and app.last_command == \"new_career\"",
+   "motif": "attente"
+  },
+  {
+   "code": "nations.disabled = roles_list.disabled",
+   "motif": "evident"
+  },
+  {
+   "code": "base.disabled = app.waiting or preferred == \"base\"",
+   "motif": "attente"
+  },
+  {
+   "code": "import_button.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "tab.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "b.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "start.disabled = app.waiting or not can_start",
+   "motif": "evident"
+  },
+  {
+   "code": "start.disabled = app.waiting or nation.is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/academy_decision.gd": [
+  {
+   "code": "promouvoir.disabled = app.waiting or not disponible",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/accueil_canvas.gd": [
+  {
+   "code": "principal.disabled = verrou or app.catalogue.is_empty()",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "creer.disabled = verrou or app.catalogue.is_empty()",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "packs.disabled = app.model.is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/accueil_pages.gd": [
+  {
+   "code": "bouton.disabled = _app.waiting or not _pending.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "for bouton in find_children(\"*\", \"Button\", true, false): (bouton as Button).disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/avant_match_terrain.gd": [
+  {
+   "code": "else: m.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/blessure_solutions.gd": [
+  {
+   "code": "recruter.disabled = true",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/calendrier_vues.gd": [
+  {
+   "code": "precedent.disabled = mois <= premier",
+   "motif": "evident"
+  },
+  {
+   "code": "suivant.disabled = mois >= dernier",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/centre_compact_listes.gd": [
+  {
+   "code": "b.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/centre_generations.gd": [
+  {
+   "code": "ouvrir.disabled = n == 0",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/coach_bulle.gd": [
+  {
+   "code": "bouton.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/colonnes_vue.gd": [
+  {
+   "code": "tuile.disabled = bool(e.bloque)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/competition_archives.gd": [
+  {
+   "code": "avant.disabled = debut <= 0",
+   "motif": "evident"
+  },
+  {
+   "code": "apres.disabled = debut >= liste.size() - COLONNES",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/competition_canvas.gd": [
+  {
+   "code": "else: lien.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/competition_rivalites.gd": [
+  {
+   "code": "advance.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "button.disabled = int(page.state.page) + direction not in range(pages)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/competition_socle.gd": [
+  {
+   "code": "prev.disabled = int(paging.page) == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "following.disabled = int(paging.page) >= pages - 1",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/competition_statistiques.gd": [
+  {
+   "code": "garder.disabled = Gardees.vierge(courante, Gardees.STATS) or active >= 0 or pleine",
+   "motif": "evident"
+  },
+  {
+   "code": "prec.disabled = int(etat.stats_page) == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "suiv.disabled = int(etat.stats_page) >= pages - 1",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_blason.gd": [
+  {
+   "code": "if cle == \"annee\" and bouton != null: bouton.disabled = not ok",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_canvas.gd": [
+  {
+   "code": "(tab.get_child(0) as Button).disabled = app.waiting and app.last_command == \"new_career\"",
+   "motif": "attente"
+  },
+  {
+   "code": "(tab.get_child(0) as Button).disabled = app.waiting and app.last_command == \"new_career\"",
+   "motif": "attente"
+  },
+  {
+   "code": "start.disabled = busy or not can_start",
+   "motif": "evident"
+  },
+  {
+   "code": "b.disabled = inactif",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_club.gd": [
+  {
+   "code": "b.disabled = not ouvert(cle)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_club_identite.gd": [
+  {
+   "code": "go.disabled = fait or not Cadre.complet(app)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_identite.gd": [
+  {
+   "code": "b.disabled = not actif",
+   "motif": "technique"
+  },
+  {
+   "code": "f.disabled = cible < 0 or cible >= items.size()",
+   "motif": "evident"
+  },
+  {
+   "code": "b.disabled = not joueur",
+   "motif": "evident"
+  },
+  {
+   "code": "if go != null: go.disabled = not page_ok(e, page(app))",
+   "motif": "evident"
+  },
+  {
+   "code": "if etape != null: etape.disabled = not accessible(e, lien[1])",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_maillots.gd": [
+  {
+   "code": "copie.disabled = e.jeu == \"domicile\"",
+   "motif": "evident"
+  },
+  {
+   "code": "b.disabled = valeur == int(sens[4])",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_personnage.gd": [
+  {
+   "code": "if go != null: go.disabled = not I.page_ok(e, \"personnage\")",
+   "motif": "evident"
+  },
+  {
+   "code": "if club != null: club.disabled = not I.pret(e)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/creation_porte.gd": [
+  {
+   "code": "b.disabled = occupe",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/doublon_page.gd": [
+  {
+   "code": "bouton.disabled = bool(app.waiting)",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/etoile_suivi.gd": [
+  {
+   "code": "if app.waiting: etoile.disabled = true",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/europe_canvas.gd": [
+  {
+   "code": "verify.disabled = pending or validee",
+   "motif": "evident"
+  },
+  {
+   "code": "for b in _commandes: b.disabled = pending",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/fatigue_overview.gd": [
+  {
+   "code": "button.disabled = not blocker.is_empty()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/fiche_charge.gd": [
+  {
+   "code": "ligne.disabled = not raison.is_empty()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/fiche_club_rapport.gd": [
+  {
+   "code": "bouton.disabled = not suivi",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/fiche_roles.gd": [
+  {
+   "code": "b.disabled = not libre",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/fiche_temps_jeu.gd": [
+  {
+   "code": "offre.disabled = not _prolongation_disponible(app, player)",
+   "motif": "technique"
+  }
+ ],
+ "ui/immersive08/finance_journal.gd": [
+  {
+   "code": "previous.disabled = page == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "next.disabled = page + 1 >= page_count",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/formation_pages.gd": [
+  {
+   "code": "valider.disabled = plein or app.waiting",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/formation_suivi.gd": [
+  {
+   "code": "demarrer.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "demarrer.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "precedent.disabled = int(etat.page) == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "suivant.disabled = int(etat.page) >= pages - 1",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/intensite_auto.gd": [
+  {
+   "code": "seance.disabled = not page.has_method(\"_open_tab\")",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/locker_semaine.gd": [
+  {
+   "code": "bouton.disabled = not actif",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "bouton.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/marche_entre_clubs.gd": [
+  {
+   "code": "if app.waiting: offre.disabled = true",
+   "motif": "attente"
+  },
+  {
+   "code": "b.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/match_avant_bandeau.gd": [
+  {
+   "code": "kickoff.disabled = play.disabled",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/match_avant_verifications.gd": [
+  {
+   "code": "barre.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/match_canvas.gd": [
+  {
+   "code": "if is_instance_valid(delegation): delegation.disabled=not active or finished",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/mentorat_ecran.gd": [
+  {
+   "code": "b.disabled = not actif",
+   "motif": "technique"
+  }
+ ],
+ "ui/immersive08/nego_donnant.gd": [
+  {
+   "code": "proposer.disabled = vide or int(d.get(\"tour\", 0)) >= int(d.get(\"toursMax\", 8))",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/playbook_canvas.gd": [
+  {
+   "code": "ligne.disabled = not available or selected",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/playbook_styles.gd": [
+  {
+   "code": "bouton.disabled = not action.is_valid()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/player_canvas.gd": [
+  {
+   "code": "if app.waiting: pastille_suivi.disabled = true",
+   "motif": "attente"
+  },
+  {
+   "code": "bouton.disabled = cible.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "offer.disabled = app.waiting or (not player.get(\"available\", false) and not consultation_only) or not app._live().is_empty()",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "control.disabled = not development.get(\"available\", false)",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/preparation_canvas.gd": [
+  {
+   "code": "advance.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "avancer.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/preparation_consignes.gd": [
+  {
+   "code": "adopter.disabled = adopte or conseil.is_empty() or not page.app._live().is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/preparation_dossier.gd": [
+  {
+   "code": "adopter.disabled = adopte or conseil.is_empty() or not app._live().is_empty() or app.model.meta.get(\"phase\") == \"ended\"",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/preparation_rapport.gd": [
+  {
+   "code": "bouton.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/prets_entrants_page.gd": [
+  {
+   "code": "bouton.disabled = app.waiting or not bool(e.envoi) or not app._live().is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/reception_canvas.gd": [
+  {
+   "code": "all_read.disabled = pending == 0",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/reception_crise.gd": [
+  {
+   "code": "bouton.disabled = not appui.is_valid()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/reception_messages.gd": [
+  {
+   "code": "tuile.disabled = not actif or app.waiting",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/reception_reponses.gd": [
+  {
+   "code": "action.disabled = indisponible",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "recevoir.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "recalibrate.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "keep.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "if action != null: action.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/recherche_ciblee.gd": [
+  {
+   "code": "b.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/recruitment_filtres.gd": [
+  {
+   "code": "_garder.disabled = Gardees.vierge(courante) or active >= 0 or recherches.size() >= Gardees.MAX",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/recruitment_pages.gd": [
+  {
+   "code": "demander.disabled = rallonge.disabled",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "offrir.disabled = true",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/recruitment_releve.gd": [
+  {
+   "code": "activer.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/recrutement_recherches_page.gd": [
+  {
+   "code": "if app.waiting: suivre.disabled = true",
+   "motif": "attente"
+  },
+  {
+   "code": "ecarter.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "envoyer.disabled = not envoyable(app, e)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/revue_de_presse.gd": [
+  {
+   "code": "b.disabled = not actif",
+   "motif": "technique"
+  }
+ ],
+ "ui/immersive08/rivalry_canvas.gd": [
+  {
+   "code": "button.disabled = int(state[key]) + direction not in range(pages)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/search_canvas.gd": [
+  {
+   "code": "avant.disabled = numero == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "apres.disabled = numero == pages - 1",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/season_preparation.gd": [
+  {
+   "code": "button.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/squad_filtres.gd": [
+  {
+   "code": "_garder.disabled = Gardees.vierge(courante, Gardees.EFFECTIF) or active >= 0 or recherches.size() >= Gardees.maximum(Gardees.EFFECTIF)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/staff_negociation.gd": [
+  {
+   "code": "zone_clic.disabled = not possible",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "envoyer.disabled = not possible",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/staff_services.gd": [
+  {
+   "code": "b.disabled = not permis",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/tactics_entete.gd": [
+  {
+   "code": "valider.disabled = not selection.get(\"valid\", false) or int(rappels.get(\"corriger\", -1)) >= 0 or not Selection.editable(app)",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/tactics_finisseurs.gd": [
+  {
+   "code": "bouton.disabled = minute + sens < int(d.get(\"minuteMin\", 30)) or minute + sens > int(d.get(\"minuteMax\", 78))",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/tactics_nation.gd": [
+  {
+   "code": "vider.disabled = vide or app.waiting",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/immersive08/tactics_roles.gd": [
+  {
+   "code": "choice.disabled = not editable",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/tactics_sous_pages.gd": [
+  {
+   "code": "valider.disabled = not choix.is_valid()",
+   "motif": "evident"
+  },
+  {
+   "code": "signer.disabled = int(quote.get(\"places\", 0)) < (quote.get(\"slots\", []) as Array).size()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/tirage_ceremonie.gd": [
+  {
+   "code": "tous.disabled = fini",
+   "motif": "evident"
+  },
+  {
+   "code": "tous.disabled = fini",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/training_calendrier.gd": [
+  {
+   "code": "b.disabled = not actif",
+   "motif": "evident"
+  }
+ ],
+ "ui/immersive08/training_canvas.gd": [
+  {
+   "code": "action.disabled = unavailable",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "focus.disabled = not development.get(\"available\", false)",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/immersive08/training_mois.gd": [
+  {
+   "code": "copier.disabled = modele.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "coller.disabled = copie.is_empty() or not bool(s.modifiable) or copie == modele",
+   "motif": "evident"
+  }
+ ],
+ "ui/imprevu_fenetre.gd": [
+  {
+   "code": "bouton.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/league_detail_view.gd": [
+  {
+   "code": "check.disabled = league.id == own",
+   "motif": "evident"
+  },
+  {
+   "code": "auto.disabled = benchmark(app).get(\"costs\", {}).is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "measure.disabled = app.waiting and app.last_command == \"league_benchmark\"",
+   "motif": "attente"
+  }
+ ],
+ "ui/match_journal.gd": [
+  {
+   "code": "review.disabled = visible_events.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "latest.disabled = visible_events.is_empty()",
+   "motif": "evident"
+  }
+ ],
+ "ui/match_screen.gd": [
+  {
+   "code": "button.disabled = bool(preferences.data.reduced_motion)",
+   "motif": "match"
+  },
+  {
+   "code": "finish.disabled=not next.is_empty() or season_done",
+   "motif": "match"
+  },
+  {
+   "code": "elif daily.has(\"disabled\"): finish.disabled = true",
+   "motif": "match"
+  },
+  {
+   "code": "play.disabled=live.get(\"finished\",false)",
+   "motif": "evident"
+  },
+  {
+   "code": "finish.disabled=not live.get(\"finished\",false)",
+   "motif": "evident"
+  },
+  {
+   "code": "b.disabled=p.get(\"id\") not in allowed or not live.get(\"paused\",false) or live.get(\"finished\",false)",
+   "motif": "match"
+  }
+ ],
+ "ui/national_sheet.gd": [
+  {
+   "code": "reset.disabled = draft.all(func(id: Variant): return id == null)",
+   "motif": "evident"
+  }
+ ],
+ "ui/navigation_controller.gd": [
+  {
+   "code": "_dialog.get_ok_button().disabled = total == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "_back.disabled = blocked or _destination(-1) < 0",
+   "motif": "evident"
+  },
+  {
+   "code": "_forward.disabled = blocked or _destination(1) < 0",
+   "motif": "evident"
+  },
+  {
+   "code": "if is_instance_valid(_find): _find.disabled = blocked",
+   "motif": "evident"
+  }
+ ],
+ "ui/offre_guidee.gd": [
+  {
+   "code": "bouton.disabled = not ctx.salary.editable",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/pack_views.gd": [
+  {
+   "code": "subscribed.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "calendar.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "clic.disabled = app.waiting or not compatible or actif",
+   "motif": "outil"
+  },
+  {
+   "code": "clic.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "clic.disabled = app.waiting or not compatible or actif or not preview.is_empty()",
+   "motif": "outil"
+  },
+  {
+   "code": "importer.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "install.disabled = app.waiting",
+   "motif": "attente"
+  },
+  {
+   "code": "choice.disabled = app.waiting or not compatible",
+   "motif": "outil"
+  },
+  {
+   "code": "start.disabled = app.waiting or app.model.get(\"meta\", {}).get(\"recoveryRequired\", false)",
+   "motif": "outil"
+  }
+ ],
+ "ui/playbook_view.gd": [
+  {
+   "code": "select.disabled = not available",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "button.disabled = not available",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "bouton.disabled = true",
+   "motif": "technique"
+  }
+ ],
+ "ui/preferences_dialog.gd": [
+  {
+   "code": "screen.disabled = screen_count == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "match_sounds.disabled = sound_profile == null",
+   "motif": "evident"
+  },
+  {
+   "code": "music_on.disabled = sound_profile == null",
+   "motif": "evident"
+  },
+  {
+   "code": "bouton.disabled = true",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/profile_safety_view.gd": [
+  {
+   "code": "remove.disabled = _busy()",
+   "motif": "attente"
+  },
+  {
+   "code": "remove.disabled = _busy()",
+   "motif": "attente"
+  },
+  {
+   "code": "export.disabled = _busy() or current.is_empty()",
+   "motif": "evident"
+  },
+  {
+   "code": "incoming.disabled = _busy()",
+   "motif": "attente"
+  }
+ ],
+ "ui/prospect_profile.gd": [
+  {
+   "code": "link.disabled = not target_available(app, source, id)",
+   "motif": "evident"
+  }
+ ],
+ "ui/reglages_images.gd": [
+  {
+   "code": "match_sons.disabled = son == null",
+   "motif": "evident"
+  },
+  {
+   "code": "musique.disabled = son == null",
+   "motif": "evident"
+  },
+  {
+   "code": "liste.disabled = nombre == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "puce.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/selections_echange.gd": [
+  {
+   "code": "bouton.disabled = p.get(\"joue\", false) == true",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/selections_groupes.gd": [
+  {
+   "code": "else: titre.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/squad_views_fiche.gd": [
+  {
+   "code": "extend.disabled=not renewal.get(\"available\",false) or not app._live().is_empty()",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "sell.disabled = planned or not app._live().is_empty() or (not listed and not blocked.is_empty())",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "load_plan.disabled = not load_reason.is_empty()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/squad_views_marche.gd": [
+  {
+   "code": "b.disabled=not p.get(\"available\",true) or not app._live().is_empty()",
+   "motif": "deja_lisible"
+  }
+ ],
+ "ui/squad_views_socle.gd": [
+  {
+   "code": "row.get_child(0).disabled=int(state.page)==0",
+   "motif": "evident"
+  },
+  {
+   "code": "row.get_child(2).disabled=int(state.page)>=pages-1",
+   "motif": "evident"
+  }
+ ],
+ "ui/staff_career_view.gd": [
+  {
+   "code": "previous.disabled = int(local.page) == 0",
+   "motif": "evident"
+  },
+  {
+   "code": "next.disabled = start + PAGE_SIZE >= filtered.size()",
+   "motif": "evident"
+  }
+ ],
+ "ui/support_view.gd": [
+  {
+   "code": "button.disabled = not enabled",
+   "motif": "technique"
+  }
+ ],
+ "ui/tuile_choix.gd": [
+  {
+   "code": "b.disabled = not active",
+   "motif": "technique"
+  }
+ ],
+ "ui/visage_manager_photo.gd": [
+  {
+   "code": "valider.disabled = not ok",
+   "motif": "evident"
+  },
+  {
+   "code": "valider.disabled = true",
+   "motif": "evident"
+  }
+ ],
+ "ui/world_view.gd": [
+  {
+   "code": "advance.disabled = app.waiting",
+   "motif": "attente"
+  }
+ ],
+ "ui/youth_development_view.gd": [
+  {
+   "code": "var enable := _b(\"DÉMARRER LE SUIVI DES JEUNES\",_enable); enable.name = \"YouthDevelopmentEnable\"; enable.disabled = app.waiting; body.add_child(enable); bouton_suivi = enable",
+   "motif": "attente"
+  },
+  {
+   "code": "enable.disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "previous.disabled = start==0; next.disabled = start+PAGE_SIZE>=people.size()",
+   "motif": "evident"
+  },
+  {
+   "code": "(tenu[0] as Button).disabled = true",
+   "motif": "evident"
+  },
+  {
+   "code": "save.name = \"YouthPlanSave\"; save.set_meta(\"player_id\",str(person.id)); save.disabled = app.waiting or not person.get(\"canPlan\",false) or plan.item_count==0; options.add_child(save)",
+   "motif": "attente"
+  },
+  {
+   "code": "plan.disabled = save.disabled; focus.disabled = save.disabled",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "prepare.name = \"YouthReviewPrepare\"; prepare.disabled = save.disabled; card.add_child(prepare)",
+   "motif": "deja_lisible"
+  },
+  {
+   "code": "bouton_suivi.disabled = true",
+   "motif": "evident"
+  }
+ ]
+}

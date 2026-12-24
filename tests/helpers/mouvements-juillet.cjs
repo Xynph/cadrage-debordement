@@ -131,6 +131,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'nomsBlessures', date: '2026-12-22' }, // noms de blessure variés sur toute l'échelle des durées
   { marque: 'enfantsPays', date: '2026-12-22' }, // enfants du pays : seulement les carrières créées après (S.enfantsPays)
   { marque: 'seanceEte', date: '2026-12-22' }, // été vécu : « Effectuer la séance » ne fait plus sauter l'été (ligne train seule)
+  { marque: 'niveauClassique', date: '2026-12-23' }, // niveau adverse retiré : sans effet sur des bases en Classique
   { marque: 'berceaux', date: '2026-12-22' }, // berceaux des jeunes : seulement les carrières créées après (S.berceauxVersion)
   { marque: 'consignesCapitaine', date: '2026-12-22' }, // consignes gardées et brassard : seulement les carrières créées après (S.consignesCapitaine)
   { marque: 'attributionMatch', date: '2026-12-22' }, // tireur et fautif nommés dans le journal du match

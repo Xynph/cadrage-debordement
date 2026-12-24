@@ -21,6 +21,7 @@ const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Roster = preload("res://ui/immersive08/squad_canvas.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Identity = preload("res://ui/player_identity.gd")
@@ -279,7 +280,7 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 	if source == "squad" and bool(player.get("calledUp",false)) and app._live().is_empty():
 		var mot_centre := "Le rendre au centre"
 		var pastille_centre := PastilleAction.creer(page,2248.0-(reserve if reserve > 0.0 else 24.0),5,mot_centre,"","FicheRendreCentre",Charte.IVOIRE,Callable(),false,true,true)
-		pastille_centre.disabled = app.waiting
+		Ferme.occupe(pastille_centre, app.waiting)
 		pastille_centre.pressed.connect(func():
 			if app.waiting: return
 			# Il quitte l'effectif : retour à la liste.
@@ -297,7 +298,10 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var nom_suivi := str(player.get("name",""))
 		pastille_suivi.accessibility_name = ("Retirer du suivi : " if suivi else "Suivre : ") + nom_suivi
 		pastille_suivi.tooltip_text = ""
-		pastille_suivi.disabled = EtoileSuivi.bloquee(app,id)
+		# Match en cours ou liste pleine : cadenas et mot à la place de la pastille, calés sur son bord droit.
+		if app.waiting: pastille_suivi.disabled = true
+		elif Ferme.si(pastille_suivi,EtoileSuivi.bloquee(app,id),EtoileSuivi.motif(app)):
+			pastille_suivi.position.x -= maxf(0.0,pastille_suivi.get_combined_minimum_size().x - pastille_suivi.size.x)
 		pastille_suivi.set_meta("player_id",id)
 		pastille_suivi.set_meta("suivi",suivi)
 		var categorie_suivi := "a_vendre" if source == "squad" else "cibles"
@@ -568,19 +572,20 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
 	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
 		var bouton := Button.new()
-		Observation.configure(bouton,app,player)
-		bouton.name = "PlayerObserveAttributes"
-		bouton.text = "Fais-le observer pour connaître ses attributs"
 		bouton.flat = true
 		bouton.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		bouton.add_theme_font_override("font",C.BODY)
 		bouton.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(18)))
 		bouton.add_theme_color_override("font_color",Charte.IVOIRE)
 		bouton.add_theme_color_override("font_disabled_color",Charte.IVOIRE_3)
+		# Après l’habillage : fermé, le bouton montre le cadenas et le mot, pas la phrase.
+		Observation.configure(bouton,app,player)
+		bouton.name = "PlayerObserveAttributes"
+		if not bouton.has_meta("ferme_mot"): bouton.text = "Fais-le observer pour connaître ses attributs"
 		if not bouton.visible:
 			# Aucune mission possible (joueur sans dossier d'observation) : la phrase reste lisible et mène au recrutement.
 			bouton.visible = true
-			bouton.disabled = not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"})
+			Ferme.si(bouton,not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}),Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible")
 			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
 		card.add_child(bouton)
 		D.place(bouton,Rect2(1120,14,280,36))
@@ -748,8 +753,7 @@ static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> vo
 	y -= 34
 	# Pilule à contour (charte §7.1) : Continuer porte l'unique aplat doré de l'écran.
 	var offer:=Kit.bouton_ivoire(card,Rect2(24,y+64,440,48),"Proposer une prolongation",func():app.SquadViews.contract(app,player,false),"OfferRenewal")
-	offer.disabled=not renewal.get("available",false) or not app._live().is_empty()
-	if not reason.is_empty(): offer.tooltip_text = reason
+	Ferme.si(offer,not renewal.get("available",false) or not app._live().is_empty(),"match" if not app._live().is_empty() else "part_libre" if reason.contains("pré-contrat") else "nego_close" if reason.contains("close") else "en_pret" if player.get("pretEntrant") != null else TempsJeu.motif_prolongation(app,player),reason)
 
 ## Joueur emprunté (prets-entrants.cjs, `squad[].pretEntrant`) : son contrat reste à son club.
 static func _emprunt(card: Panel, app: Control, player: Dictionary) -> void:
@@ -793,7 +797,8 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	var suivi: bool = player_id in app.management_ui.get("shortlist",[])
 	var track := D.button(card,Rect2(24,y+20,370,46),"Retirer du suivi" if suivi else "Suivre cette piste",func():
 		app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}),false,"star",true,app.accent,"Follow"+player_id.replace(":","_"))
-	track.disabled = not can_track or not context is Dictionary
+	Ferme.si(track,not app._live().is_empty() or app.model.get("meta",{}).get("phase", "") == "ended" or not context is Dictionary,Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible")
+	Ferme.occupe(track,not can_track)
 	if player.get("scouting") is Dictionary:
 		var observer := D.button(card,Rect2(410,y+20,374,46),"",func(): pass,false,"search",true,app.accent,"ObserveRecruitment")
 		Observation.configure(observer,app,player)
@@ -1049,7 +1054,8 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	var Nego := preload("res://ui/negociation_agent.gd")
 	var toggle := D.button(card,Rect2(24,162,half,52),Nego.libelle_disponibilite(player),func(): Nego.ouvrir_disponibilite(card.get_parent(),app,player),not listed,"money",false,app.accent,"PlayerSaleToggle")
 	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
-	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
+	var bloque := str(sale.get("blocked",""))
+	Ferme.si(toggle,not Nego.disponibilite_possible(app,player) or not app._live().is_empty(),"match" if not app._live().is_empty() or bloque.contains("Match en cours") else "vendu" if pending else "en_pret" if bloque.contains("prêt") else "part_libre" if bloque.contains("pré-contrat") else "indisponible",bloque)
 	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
 	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 

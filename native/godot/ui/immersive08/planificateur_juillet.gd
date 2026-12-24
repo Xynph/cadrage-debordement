@@ -11,6 +11,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const R = preload("res://ui/immersive08/reperes.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const PersonName = preload("res://ui/person_name.gd")
 const Plan = preload("res://ui/immersive08/planificateur.gd")
@@ -319,7 +320,8 @@ static func _prolonger(ligne: Control, app: Control, joueur: Dictionary, zone: R
 	var b := _bouton(ligne, zone, "Prolonger", Charte.INTENSIF, "PlanJuilletProlonger_" + id.validate_node_name(), func() -> void:
 		app.selected_player = id
 		app.SquadViews.contract(app, joueur, false))
-	b.disabled = not ouverte
+	var motif := str(devis.get("reason", ""))
+	Ferme.si(b, not ouverte, "match" if not app._live().is_empty() else "part_libre" if motif.contains("pré-contrat") else "nego_close" if motif.contains("close") else "en_pret" if joueur.get("pretEntrant") != null else "ferme", motif)
 
 ## Bouton plat à la charte : voile de la couleur, contour de la couleur, texte de la couleur ; jamais d'aplat doré.
 static func _bouton(parent: Control, zone: Rect2, texte: String, couleur: Color, nom: String, action: Callable) -> Button:

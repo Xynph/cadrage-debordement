@@ -4,6 +4,7 @@ extends RefCounted
 ## l'ancienne étoile du Recrutement (`manager.watch`) et celle du Marché entre clubs. Commandes : `suivi_epingler`
 ## {playerId, categorie} et `suivi_retirer` {playerId}. Aucune phrase à l'écran, aucune bulle.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 
@@ -33,6 +34,12 @@ static func plein(app) -> bool:
 ## Bloquée pendant un match, une commande en cours, ou liste pleine pour un joueur pas encore suivi.
 static func bloquee(app, id: String) -> bool:
 	return app.waiting or not app._live().is_empty() or (plein(app) and not suivi(app, id))
+
+## Pourquoi les étoiles sont fermées sur tout l’écran (clé de ui/ferme.gd), « » si elles sont ouvertes. L’écran qui pose
+## des étoiles le dit une fois : Ferme.entete(parent, zone, EtoileSuivi.motif(app)).
+static func motif(app) -> String:
+	if not app._live().is_empty(): return "match"
+	return "liste_pleine" if plein(app) else ""
 
 ## Suit ou ne suit plus ce joueur. `categorie` : celle de l'écran d'où part le geste (changeable dans la liste).
 ## Un joueur de l'ancienne étoile du Recrutement se retire par la même commande de retrait (`suivi_retirer` la retire des
@@ -70,7 +77,9 @@ static func poser(app, parent: Control, id: String, nom: String, categorie: Stri
 	etoile.add_theme_stylebox_override("focus", focus)
 	etoile.accessibility_name = ("Retirer du suivi : " if oui else "Suivre : ") + nom
 	etoile.tooltip_text = ""
-	etoile.disabled = bloquee(app, id)
+	# Liste pleine ou match en cours : cadenas seul, le motif est dit une fois en tête de l’écran (Ferme.entete).
+	if app.waiting: etoile.disabled = true
+	else: Ferme.si(etoile, bloquee(app, id), motif(app), "", Ferme.ICONE)
 	etoile.set_meta("player_id", id)
 	etoile.set_meta("suivi", oui)
 	etoile.pressed.connect(func(): basculer(app, id, categorie))

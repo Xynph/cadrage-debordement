@@ -11,6 +11,7 @@ extends RefCounted
 ## L'affaire dédiée « précontrat » (sens prévu dans le moteur) viendra plus tard.
 ## Exemple : `Pages.ouvrir(app, "interclub", {"club_id": 7})` ou `{"nom": "Dupont"}` filtre la liste à l'entrée.
 const LF = preload("res://ui/libelles_finance.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -427,6 +428,8 @@ static func _entete(app: Control, panneau: Control) -> void:
 	for col: Array in COLONNES:
 		var cle := str(col[0])
 		var x := _x_fin() if cle == "fin" else float(col[2])
+		# Titres au plancher de 12 px : « Niv. » et « Pot. » s'écartent pour ne pas se toucher.
+		if C.plancher > C.px(18): x += {"niveau": 6.0, "potentiel": 14.0}.get(cle, 0.0)
 		var large_mot := Kit.largeur(str(col[1]).to_upper(), 18)
 		if cle == "fee": x -= large_mot + 4.0
 		var lien := Kit.lien(bande, Rect2(x - 6, maxf(0.0, (42.0 - C.reach(36.0)) / 2.0), large_mot + 16, maxf(36.0, C.reach(36.0))), str(col[1]).to_upper(), func():
@@ -668,6 +671,35 @@ static func _bande(app: Control, racine: Control, contenu: Control, y: float, cl
 
 ## Offre possible : le moteur l'accepte, et la clause qui seule libère le joueur tient dans le disponible (le moteur juge
 ## le budget sur l'indemnité demandée, plus basse que la clause).
+## Motif d’une offre fermée, en clé du vocabulaire commun (ui/ferme.gd), d’après la phrase du moteur.
+static func _motif_offre(p: Dictionary) -> String:
+	var r := str(p.get("reason", ""))
+	if p.get("available", false): return "budget"  # clause au-delà du budget disponible
+	if r.begins_with(Budget.REFUSAL): return "budget"
+	if r.contains("prêt"): return "en_pret"
+	if r.contains("résorerie"): return "tresorerie"
+	if r.contains("plafond"): return "plafond"
+	if r.contains("hors match"): return "match"
+	if r.contains("achève"): return "part_libre"
+	if r.contains("majeur"): return "trop_jeune"
+	if r.contains("Accord conclu") or r.contains("Pré-contrat signé"): return "signe"
+	return "indisponible"
+
+## Motif d’un pré-contrat fermé (clé ou mot de ui/ferme.gd), d’après la phrase du moteur (calendrier-mutations.cjs).
+static func _motif_precontrat(pre: Dictionary) -> String:
+	var r := str(pre.get("reason", ""))
+	var jour := str(pre.get("opens", "")) if pre.get("opens") is String else ""
+	if r.contains("à partir du"): return "Dès le %s/%s" % [jour.substr(8, 2), jour.substr(5, 2)] if jour.length() >= 10 and jour[4] == "-" and jour[7] == "-" else "trop_tot"
+	if r.contains("échéance"): return "trop_tard"
+	if r.contains("arrêtera sa carrière"): return "retraite"
+	if r.contains("déjà signé"): return "quota"
+	if r.begins_with(Budget.REFUSAL) or r.contains("udget"): return "budget"
+	if r.contains("résorerie"): return "tresorerie"
+	if r.contains("plafond"): return "plafond"
+	if r.contains("ffectif") or r.contains("place"): return "complet"
+	if r.contains("pré-contrat") or r.contains("signé"): return "part_libre"
+	return "ferme"
+
 static func offre_possible(app: Control, p: Dictionary) -> bool:
 	if not p.get("available", false): return false
 	var budget := Budget.data(app.model)
@@ -701,6 +733,12 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	lien_club.accessibility_name = nom_club
 	lien_club.clip_text = true
 	if long:
+		# Deux lignes au plus : au-delà (nom très long au plancher de 12 px), les derniers mots tombent ; le nom entier reste au clic.
+		var police := Charte.texte_moyen()
+		var corps := maxi(C.plancher, C.px(16))
+		var mots := nom_club.split(" ", false)
+		while mots.size() > 1 and police.get_multiline_string_size(" ".join(mots), HORIZONTAL_ALIGNMENT_LEFT, C.px(212), corps).y > police.get_height(corps) * 2.5: mots.remove_at(mots.size() - 1)
+		lien_club.text = " ".join(mots)
 		# Sans marges : deux lignes tiennent dans la rangée, même à 1280.
 		for etat_bouton: String in ["normal", "hover", "pressed", "focus"]:
 			var style := lien_club.get_theme_stylebox(etat_bouton).duplicate() as StyleBox
@@ -711,8 +749,10 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 			lien_club.add_theme_stylebox_override(etat_bouton, style)
 		lien_club.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		# Fenêtre étroite : deux lignes restent moins hautes que « Faire une offre ».
-		lien_club.add_theme_constant_override("line_spacing", -5 if C.dense() else -3)
+		lien_club.add_theme_constant_override("line_spacing", -7 if C.dense() else -3)
 		D.place(lien_club, Rect2(416, 2, 216, 54))
+		var haut_nom := lien_club.get_combined_minimum_size().y
+		if haut_nom > C.px(54): lien_club.position.y = maxf(0.0, (C.px(LIGNE - 4) - haut_nom) / 2.0)
 	else: lien_club.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lien_club.add_theme_color_override("font_color", Charte.IVOIRE)
 	T.texte(ligne, 640, 37, G.n(p.get("age", "—")), Charte.IVOIRE, 19, 50)
@@ -740,8 +780,8 @@ static func _ligne(app: Control, contenu: Control, p: Dictionary, y: float, rang
 	x -= 10.0 + offre_large
 	var offre := T.action(ligne, Rect2(x, 1 if C.dense() else 7, offre_large, 56 if C.dense() else 44), "Faire une offre", "InterclubTransfertOffre", func(): T.approcher(app, id, {"kind": "interclub"}), true)
 	offre.set_meta("player_id", id)
-	offre.disabled = app.waiting or not offre_possible(app, p)
-	if offre.disabled: offre.modulate.a = .4
+	if app.waiting: offre.disabled = true
+	else: Ferme.si(offre, not offre_possible(app, p), _motif_offre(p), T.sans_mutations(str(p.get("reason", ""))))
 	_etat(app, ligne, p, cle, x - 10.0)
 
 ## Petit bouton rond à icône (suivre, comparer) ; `fond` transparent : contour seul.
@@ -783,11 +823,12 @@ static func _etat(app: Control, ligne: Control, p: Dictionary, cle: String, droi
 		# est celle de la colonne Fin).
 		mot = T.date_courte(pre.get("opens")); forme = "calendar"; genre = "fin"
 	elif not pre.is_empty():
-		mot = "Pré-contrat"; genre = "fin"; bulle = T.sans_mutations(str(pre.get("reason", "")))
+		# Fermé : le motif en un mot, avec le cadenas (la section dit déjà « pré-contrat »).
+		mot = Ferme.mot(_motif_precontrat(pre)); genre = "fin"; bulle = T.sans_mutations(str(pre.get("reason", "")))
 	elif p.get("clauseRequise", false) and not p.get("vedette", false):
 		mot = "Clause"; couleur = Pieces.ORANGE; genre = "clause"; bulle = T.sans_mutations(str(p.get("garde", "")))
 	elif not p.get("available", false) and not str(p.get("reason", "")).begins_with(Budget.REFUSAL):
-		mot = "Indisponible"; genre = "indisponible"; bulle = T.sans_mutations(str(p.get("reason", "")))
+		return  # le bouton d’offre fermé porte déjà le motif (ui/ferme.gd)
 	else:
 		# Demande au-delà de la marge salariale (offre encore possible plus bas) : avertissement sur la ligne.
 		if not str(p.get("salaryWarning", "")).is_empty(): ligne.tooltip_text = T.sans_mutations(str(p.salaryWarning))
@@ -1012,7 +1053,8 @@ static func _cible_heros(app: Control, racine: Control, zone: Rect2, p: Dictiona
 	elif ouvert:
 		Pieces.pastille(fond, x, haut, "Pré-contrat ouvert", "calendar", "PreContractOuvert", "", Charte.CONFIANCE, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
 	else:
-		Pieces.pastille(fond, x, haut, "Pré-contrat fermé", "lock", "PreContractFerme", T.sans_mutations(str(pre.get("reason", ""))), Pieces.ORANGE, Charte.PANNEAU_3, Callable(), maxi(18, ceili(13.5 / C.density)))
+		# Pastille (et non mot gris) : le bandeau du joueur est coloré, le gris s’y lirait mal.
+		Ferme.entete(fond, Rect2(x, haut, 0, 34), _motif_precontrat(pre), "PreContractFerme", T.sans_mutations(str(pre.get("reason", ""))))
 	var nom_joueur := str(p.get("name", "—"))
 	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(78))).x / C.density + 16.0, zone.size.x - x0 - 80)
 	T.nom(app, fond, Rect2(x0, haut + 44, largeur_nom, 96), nom_joueur, id, "PreContractNom", 78, Charte.IVOIRE, Charte.TITRE_FICHE)
@@ -1272,7 +1314,7 @@ static func _infos(app: Control, carte: Control, zone: Rect2, p: Dictionary, pre
 				T.legende(rangee, xc, haut, "Transfert immédiat", lc)
 				if p.get("available", false): T.pastille(rangee, xc, base - 28, "Possible", Pieces.VERT, "check", "PreContractTransfert")
 				elif p.get("clauseRequise", false): T.pastille(rangee, xc, base - 28, "Clause", Pieces.ORANGE, "lock", "PreContractTransfert", Callable(), T.sans_mutations(str(p.get("garde", ""))))
-				else: T.pastille(rangee, xc, base - 28, "Indisponible", Charte.IVOIRE_3, "lock", "PreContractTransfert", Callable(), T.sans_mutations(str(p.get("reason", ""))))
+				else: Ferme.etiquette(rangee, Rect2(xc, base - 28, 0, 34), _motif_offre(p), "PreContractTransfert", T.sans_mutations(str(p.get("reason", ""))))
 		x += l
 
 ## Nos joueurs au poste du joueur visé. Le catalogue entre clubs donne parfois la seule famille (« Troisième ligne ») :

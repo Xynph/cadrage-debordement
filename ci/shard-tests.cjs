@@ -48,6 +48,7 @@ const GODOT_WEIGHTS_SECONDS = Object.freeze({
   'tests/godot-entity-navigation.cjs': 43,
   'tests/godot-match-2d-seul.cjs': 150,
   'tests/godot-match-temps-forts.cjs': 642, // Dans le jeu, machine chargée.
+  'tests/godot-boutons-fermes.cjs': 2, // Composant seul, sans carrière : 0 à 1 s mesurées le 23/12/2026.
   // Mesures des jobs Godot de main du 17/12/2026 (ci/suite-weights-planification.json, section godot) : 94 suites sans poids
   // comptaient 30 s ; le lot 7/10 atteignait 90 min. Planification seule (limites et mode rapide : ci/suite-weights.json).
   ...JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-weights-planification.json'), 'utf8')).godot.weights,

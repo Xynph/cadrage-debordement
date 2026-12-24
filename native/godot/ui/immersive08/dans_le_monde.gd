@@ -321,8 +321,10 @@ static func _championnats(page, yv: float, ligues: Array) -> float:
 			# Colonne étroite en 1280 × 720 : « XV » et « Rugby » en fin de nom tombent, puis le corps se resserre (12 px au plus bas).
 			var nom_club := G.club_name(club)
 			if C.dense(): nom_club = nom_club.trim_suffix(" XV").trim_suffix(" Rugby")
-			D.fit_title(D.text(v, 82, ly + 26, nom_club, 17, Charte.IVOIRE, 700, vw - 150), vw - 150, 32, 1, 12)
-			D.text(v, vw - 16, ly + 26, str(int(_n(club.get("points")))), 18, l.couleur if j == 0 else Charte.IVOIRE, 800, 50, HORIZONTAL_ALIGNMENT_RIGHT)
+			var points := str(int(_n(club.get("points"))))
+			var place_nom: float = vw - 82 - 16 - 8 - C.font(800).get_string_size(points, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density
+			D.fit_title(D.text(v, 82, ly + 26, nom_club, 17, Charte.IVOIRE, 700, place_nom), place_nom, 32, 1, 12)
+			D.text(v, vw - 16, ly + 26, points, 18, l.couleur if j == 0 else Charte.IVOIRE, 800, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 		var lid := str(l.id)
 		_cliquable(v, func(): page.open_target(page.app, "competition", lid), "MondeLigueLien%d" % k, str(l.nom))
 	var rangs := ceili(ligues.size() / float(par_ligne))

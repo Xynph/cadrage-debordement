@@ -50,8 +50,15 @@ test('vraie carrière : de juillet à novembre, aucun arrêt pour le club de fon
       model = jeu.call('advance_until_event', { fromDate, stops: { courrier: true } });
       const stop = model.meta.advanceUntilEvent.stop;
       vus.add(stop.kind);
+      // Lettre d'un club qui lui propose son banc (renvoi-manager.cjs, #2035) : son courrier à lui, elle l'arrête ; rien d'autre du club.
+      if (stop.kind === 'info') {
+        const lettre = JSON.parse(jeu.bridge.vm.run('JSON.stringify(S.clubMail)')).mails.find(m => m.id === stop.mail);
+        assert.equal(lettre?.type, 'renvoi_poste', 'arrêt « info » le ' + model.meta.calendarToday + ' : ' + stop.detail);
+        continue;
+      }
       assert.ok(permis.includes(stop.kind), 'arrêt « ' + stop.kind + ' » le ' + model.meta.calendarToday + ' : ' + stop.detail);
-      assert.equal(model.meta.advanceUntilEvent.queued, 0);
+      // Au plus une lettre en file le même jour : l'appel suivant la montre et la contrôle ci-dessus.
+      assert.ok(model.meta.advanceUntilEvent.queued <= 1, 'file du ' + model.meta.calendarToday);
     }
     assert.ok(model.meta.calendarToday >= '2026-11-20', 'arrêté au ' + model.meta.calendarToday);
     assert.ok(matchs >= 2 && vus.has('international'), 'la sélection l’arrête bien (' + matchs + ' matchs, ' + [...vus] + ')');

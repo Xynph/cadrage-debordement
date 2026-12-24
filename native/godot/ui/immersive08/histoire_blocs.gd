@@ -5,6 +5,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/game_skin.gd")
 const V = preload("res://ui/immersive08/histoire_visuels.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
@@ -285,7 +286,11 @@ static func _individuel(app: Control, page: Control, carte: Control) -> void:
 	V.styler(inter, Charte.GAIN if actif else Charte.PANNEAU_3, Color.TRANSPARENT if actif else Charte.IVOIRE_3, 999, 0 if actif else 1)
 	D.rect(inter, Rect2(34 if actif else 4, 4, 28, 28), Charte.IVOIRE if actif else Charte.IVOIRE_2, 999)
 	if not actif:
-		inter.disabled = not registre.get("canEnable", false)
+		# Fermé en match et hors saison régulière : l’interrupteur garde son dessin, le mot est posé à sa gauche.
+		var cle: String = Ferme.periode(app)
+		if cle == "ferme": cle = "phase_finale" if str(app.model.get("meta", {}).get("phase", "league")) != "league" else "indisponible"
+		if Ferme.si(inter, not registre.get("canEnable", false), cle, "", Ferme.ECRAN):
+			Ferme.etiquette(carte, Rect2(PERF_W - 256, 10, 166, 36), cle, "PlayerMatchHistoryClosed")
 		inter.pressed.connect(func():
 			app.confirm("Suivre les performances individuelles", "Seuls les prochains matchs seront suivis, dans cette carrière.", func(): app._command("player_match_history_enable", {"context": registre.context.duplicate(true), "confirmed": true})))
 		return

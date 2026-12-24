@@ -111,6 +111,7 @@ static func _place_gabi() -> Control:
 static func page(app: Control, target_scope: String = "") -> Control:
 	var window_size := app.get_window().size
 	C.configure(window_size.y, window_size.x)
+	C.plancher = 12  # hors coque, rien n'est réduit : le plancher relevé d'une carrière quittée ne reste pas
 	var autonome := target_scope.is_empty()
 	var page := C.v(18 if autonome else 10)
 	page.name = "CarnetPacks"

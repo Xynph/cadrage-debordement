@@ -322,7 +322,12 @@ func _process(delta: float) -> void:
 			if bool(app.get_meta("creation_connu", false)): _sans_accueil(app.model)
 		if not app.waiting and not expanded and _adjoint_actif() and not _bulle.visible and app._has_career():
 			_accueil(str(app.route), app.model)
-	if is_instance_valid(_bulle_suivre) and _bulle.visible: _bulle_suivre.disabled = app.waiting or not app._live().is_empty()
+	if is_instance_valid(_bulle_suivre) and _bulle.visible:
+		# Le cadenas « En match » n'est posé ou retiré qu'au changement d'état (jamais à chaque image).
+		var en_match: bool = not app._live().is_empty()
+		if en_match != _bulle_suivre.has_meta("ferme_mot"): Ferme.si(_bulle_suivre, en_match, "match")
+		elif not en_match: _bulle_suivre.disabled = false
+		Ferme.occupe(_bulle_suivre, app.waiting)
 	if _adjoint_actif():
 		_maj_remarque()
 		if not _bandeau_masque and not _bandeau_compact: _defiler(delta)

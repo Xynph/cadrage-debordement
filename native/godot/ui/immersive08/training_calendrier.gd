@@ -10,6 +10,7 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Mois = preload("res://ui/immersive08/training_mois.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const BarreQuiMene = preload("res://ui/immersive08/barre_qui_mene.gd")
 const Effets = preload("res://ui/immersive08/training_effets_semaine.gd")
 
@@ -145,7 +146,8 @@ func _entete() -> void:
 
 	var voir := _bouton(self, Rect2(1924, 12, 324, 60), "Voir l’entraînement", "ContextualObserveTraining", Charte.REPOS, false, "eye",
 		func(): app.contextual_director.open_training())
-	voir.disabled = not app._live().is_empty() or app.model.get("meta", {}).get("phase") == "ended"
+	# Écran verrouillé (match, saison finie) : ce bouton le dit une fois, les autres commandes restent seulement grisées.
+	Ferme.si(voir, not app._live().is_empty() or app.model.get("meta", {}).get("phase") == "ended", "match" if not app._live().is_empty() else "saison_finie")
 	_bouton(self, Rect2(1734, 12, 180, 60), "Groupes", "TrainingOpenGroups", Charte.GAIN, false, "people", func(): page._open_tab(1))
 	var collectif: Dictionary = app.model.get("decisions", {}).get("training", {}).get("collective", {})
 	if not collectif.get("options", []).is_empty():
@@ -153,10 +155,16 @@ func _entete() -> void:
 		for o: Dictionary in collectif.options:
 			if o.get("id") == collectif.get("selected"): nom = str(o.label)
 		var b := _bouton(self, Rect2(1398, 4, 326, 68), _deux_lignes(nom) + "  ▾", "TrainingPriority", Charte.INTENSIF, false, "flag", func(): _priorites(collectif))
-		b.disabled = not collectif.get("available", false)
+		Ferme.si(b, not collectif.get("available", false), _motif_ferme(), "", Ferme.ECRAN if verrou else Ferme.MOT)
 		b.accessibility_name = "Priorité de la semaine : " + nom
 	_adjoint(Rect2(798, 12, 320, 60))
 	_recopier(Rect2(1128, 4, 260, 68))
+
+## Pourquoi une commande de la semaine est fermée : match en cours, saison finie, séance déjà faite, sinon hors championnat.
+func _motif_ferme() -> String:
+	var cle: String = Ferme.entrainement(app)
+	if cle != "ferme": return cle
+	return "seance_faite" if bool(app.model.get("meta", {}).get("trained", false)) else "hors_saison"
 
 ## Libellé long coupé en deux lignes à l'espace le plus proche du milieu : jamais tronqué.
 static func _deux_lignes(texte: String) -> String:
@@ -188,7 +196,7 @@ func _adjoint(r: Rect2) -> void:
 	var b := _bouton(self, r, "", "TrainingFollowAssistant", Charte.GAIN if suivi else Charte.DORE, suivi, "", func():
 		var s := _semaine_adjoint()
 		if not s.is_empty() and not bool(s.get("adjointSuivi", false)): app._command("calendar_follow_assistant", {"weekStart": s.weekStart}))
-	b.disabled = verrou or semaine.is_empty()
+	Ferme.si(b, verrou or semaine.is_empty(), _motif_ferme(), "", Ferme.ECRAN)
 	var nom := str(fiche.get("nom")) if fiche.get("nom") != null else str(fiche.get("role", ""))
 	b.accessibility_name = ("Avis de l’adjoint suivi · " if suivi else "Suivre l’adjoint · ") + nom
 	var id := str(fiche.get("id")) if fiche.get("id") != null else ""
@@ -217,7 +225,9 @@ func _recopier(r: Rect2) -> void:
 		if not s.is_empty(): app._command("calendar_week_copy", {"weekStart": s.weekStart}))
 	# Une seule ligne : « Recopier la semaine » à la taille des petits boutons tient dans la place et reste lisible (≥ 11 px).
 	b.add_theme_font_size_override("font_size", C.font_px(21))
-	b.disabled = verrou or not bool(semaine.get("recopiable", false))
+	# Match et saison finie : « Voir l’entraînement » le dit déjà. Été et séance faite : la raison s’écrit ici, pour toute la barre.
+	var dit_ailleurs: bool = not app._live().is_empty() or app.model.get("meta", {}).get("phase") == "ended"
+	Ferme.si(b, verrou or not bool(semaine.get("recopiable", false)), _motif_ferme() if verrou or semaine.is_empty() else "semaine_vide", "", Ferme.ECRAN if dit_ailleurs else Ferme.MOT)
 	b.accessibility_name = "Recopier la semaine d’avant"
 
 func _priorites(collectif: Dictionary) -> void:
