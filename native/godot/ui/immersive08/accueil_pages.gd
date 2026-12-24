@@ -173,6 +173,9 @@ class Carrieres extends VBoxContainer:
 		_app.bridge.career_slots_changed.connect(_on_slots)
 		_app.bridge.command_failed.connect(_on_failure)
 		_render()
+		# Page reconstruite par la réponse « career_slots » elle-même : la liste reçue est à jour. La redemander relançait une
+		# réponse, donc une reconstruction, sans fin quand une carrière est ouverte ; un clic (Supprimer) tombait alors à côté.
+		if str(_app.last_command) == "career_slots" and _app.bridge.last_response_ok and not _app.bridge.career_slots.is_empty(): return
 		_app._command("career_slots", {"action": "list"})
 	func _exit_tree() -> void:
 		if is_instance_valid(_app) and _app.bridge != null:

@@ -230,6 +230,14 @@ func sauvegarder_sous(club: String) -> void:
 	check(press("EntryCareerSlots"), "Accueil : Mes carrières")
 	await wait_engine()
 	check(app.find_child("CareerSlotsOpen_" + id, true, false) != null, "Accueil : sauvegarde nommée listée")
+	# Deux secondes sans rien toucher : la page ne redemande pas la liste en boucle.
+	var reponses := [0]
+	var compter := func(_slots: Dictionary) -> void: reponses[0] += 1
+	app.bridge.career_slots_changed.connect(compter)
+	var fin := Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < fin: await process_frame
+	app.bridge.career_slots_changed.disconnect(compter)
+	check(reponses[0] == 0 and not app.waiting, "Accueil : liste demandée une seule fois, carrière ouverte (%d réponses de trop)" % reponses[0])
 	check(await capture_seule("accueil-nommees"), "Accueil : page affichée")
 	check(press("CareerSlotsRemove_" + id), "Supprimer une sauvegarde nommée")
 	await settle()
