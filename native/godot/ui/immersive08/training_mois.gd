@@ -339,7 +339,7 @@ static func _effets(parent: Control, at: Vector2, effets: Dictionary, prefixe: S
 	return x - at.x
 
 static func _petite_pilule(parent: Control, at: Vector2, mot: String, icone: String, couleur: Color, id: String, bulle: String) -> float:
-	var largeur := C.BODY.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(19))).x / C.density + 20.0 + (26.0 if not icone.is_empty() else 0.0)
+	var largeur := C.BODY.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density + 20.0 + (26.0 if not icone.is_empty() else 0.0)
 	var pilule := D.rect(parent, Rect2(at.x, at.y, largeur, 32), Charte.PANNEAU_3.lerp(couleur, .2), Charte.RAYON_PILULE)
 	pilule.name = id
 	pilule.tooltip_text = bulle
@@ -368,7 +368,7 @@ static func _jour(page: Control, data: Dictionary, panneau: Control, r: Rect2, d
 	var numero := str(date.substr(8, 2).to_int())
 	if date.substr(8, 2) == "01": numero += " " + MOIS[date.substr(5, 2).to_int() - 1].substr(0, 4).to_lower() + "."
 	if aujourdhui:
-		var w := Charte.TITRE_FICHE.get_string_size(numero, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(22))).x / C.density + 18
+		var w := Charte.TITRE_FICHE.get_string_size(numero, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(22))).x / C.density + 18
 		D.rect(cadre, Rect2(6, 5, w, 26), Charte.IVOIRE, Charte.RAYON_PILULE).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var n := D.text(cadre, 15, 26, numero, 22, Charte.ENCRE if aujourdhui else (Charte.IVOIRE if not hors_mois else Charte.IVOIRE_3), 700, r.size.x - 20)
 	n.add_theme_font_override("font", Charte.TITRE_FICHE)

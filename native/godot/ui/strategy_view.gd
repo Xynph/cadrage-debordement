@@ -11,6 +11,7 @@ extends RefCounted
 ## rayon 18 sans bordure avec ombre ; plus de carnet papier ni de rhabillage à l'exécution. Décisions en CLIC DIRECT
 ## (accord de Léo via le directeur, 30/11) : le coût est lisible dans la tuile avant le clic, aucun bloc Confirmer / Annuler.
 const Copy = preload("res://ui/management_copy.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Champs = preload("res://ui/immersive08/champs_charte.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
@@ -105,7 +106,7 @@ static func _tab(pages: Control, name: String) -> VBoxContainer:
 ## Onglet en pilule (même style que le Recrutement) : actif = aplat crème, texte PANNEAU ; jamais doré.
 static func _style_onglet(bouton: Button, choisi: bool) -> void:
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	var fonds := {"normal": Charte.IVOIRE if choisi else Color.TRANSPARENT, "hover": Charte.IVOIRE if choisi else Charte.PANNEAU_2,
 		"pressed": Charte.IVOIRE if choisi else Charte.PANNEAU_3, "hover_pressed": Charte.IVOIRE if choisi else Charte.PANNEAU_3}
 	for etat: String in fonds:
@@ -152,6 +153,7 @@ static func build(app: Control) -> Control:
 	var vide := Control.new()
 	C.fill(vide)
 	entete.add_child(vide)
+	if not bool(data.available): Ferme.entete(entete, Rect2(), Ferme.periode(app), "StrategyClosed").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Trésorerie en pastille (pièces + chiffre, couleur gain / perte) : un clic ouvre les Finances.
 	var cash: float = float(data.finance.cash)
 	var tresorerie := _pastille_tresorerie(cash)
@@ -255,7 +257,8 @@ static func _prereglages(app: Control, carte: VBoxContainer, f: Dictionary, lock
 	for price: Dictionary in f.prices:
 		var button := _toggle("%s · %s" % [PRIX.get(price.id, str(price.id).capitalize()), G.euros(price.price)], func(): _appliquer(app, "club_fans_price", {"key":price.id}), f.policy == price.id)
 		button.name = "FansPrice_" + str(price.id)
-		button.disabled = locked
+		Ferme.si(button, locked and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
+		Ferme.occupe(button, locked)
 		price_row.add_child(button)
 
 ## Offre en ligne façon Effectif (accord de Léo via le directeur, 30/11 : plus de grille de tuiles) : picto teinté de sa

@@ -15,6 +15,7 @@ const Tuile = preload("res://ui/tuile_choix.gd")
 const Etat = preload("res://ui/management_state.gd")
 const StaffServices = preload("res://ui/immersive08/staff_services.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const W := 2248.0
 const H := 1136.0
@@ -27,7 +28,7 @@ const X := 104.0
 const L := GAUCHE - X - MARGE
 const H_CARTE := 112.0
 const H_RANG := 66.0
-const TEINTES_ETAPES := [Charte.OR, Charte.REPOS, Charte.PERTE, Charte.CONDITION, Charte.INTENSIF]
+const TEINTES_ETAPES := [Charte.MORAL, Charte.REPOS, Charte.PERTE, Charte.CONDITION, Charte.INTENSIF]
 
 ## Petit anneau de lecture (condition, moral, confiance) : le chiffre et son mot à droite.
 class Anneau extends Control:
@@ -41,7 +42,7 @@ class Anneau extends Control:
 		draw_arc(centre, d * .5 - e * .5, 0.0, TAU, 48, Charte.PANNEAU_3, e, true)
 		draw_arc(centre, d * .5 - e * .5, -PI * .5, -PI * .5 + TAU * clampf(valeur / 100.0, 0.0, 1.0), 48, couleur, e, true)
 		var corps := maxi(14, C.px(40))
-		var petit := maxi(12, C.px(17))
+		var petit := maxi(C.plancher, C.px(17))
 		var x := d + float(C.px(12))
 		draw_string(C.EXTRA_BOLD, Vector2(x, d * .55), str(roundi(valeur)), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, couleur)
 		draw_string(C.BOLD, Vector2(x, d * .55 + petit + 1.0), mot.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, petit, Charte.IVOIRE_2)
@@ -87,7 +88,7 @@ static func _panneau(parent: Control, zone: Rect2, id: String) -> Panel:
 	return p
 
 static func _police(taille: int) -> int:
-	return maxi(12, C.px(taille))
+	return maxi(C.plancher, C.px(taille))
 
 static func _large(texte: String, taille: int, police: Font = C.DISPLAY) -> float:
 	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, _police(taille)).x / C.density
@@ -149,7 +150,7 @@ static func _lien(parent: Control, x_droite: float, centre: float, texte: String
 static func _carte(parent: Control, zone: Rect2, id: String, titre: String, icone: String, teinte: Color, choisie: bool, active: bool, action: Callable) -> Button:
 	var b := Button.new()
 	b.name = id.replace(":", "_")
-	b.disabled = not active
+	Ferme.si(b, not active, "ferme", "", Ferme.ECRAN)
 	for etat: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		var fond: Color = Charte.PANNEAU_2 if etat in ["hover", "pressed"] else Color.TRANSPARENT
 		if choisie: fond = Color(Charte.OR, .12)
@@ -237,7 +238,7 @@ static func _diagnostic(app: Control, p: Panel, data: Dictionary, faits: Array[b
 	var x := MARGE + _large(titre, 36, C.EXTRA_BOLD) + 40.0
 	for anneau: Array in [[float(d.mean), "Condition", Charte.CONDITION, "Condition", "Effectif › Condition", vers_condition.bind(app, "Tous")],
 			[float(d.morale), "Moral", Charte.MORAL, "Moral", "Vestiaire", func(): app._navigate("Vestiaire")],
-			[float(d.trust), "Confiance", Charte.CONFIANCE, "Confiance", "Club › Direction", vers_direction.bind(app)]]:
+			[float(d.trust), "Conseil", Charte.CONFIANCE, "Conseil", "Club › Direction", vers_direction.bind(app)]]:
 		var a := Anneau.new()
 		a.valeur = anneau[0]
 		a.mot = anneau[1]
@@ -307,13 +308,13 @@ static func _charges(app: Control, p: Panel, data: Dictionary, qui: Dictionary, 
 	var etat := "Séance faite" if faite else "En place" if not en_place.is_empty() else "Au préparateur" if confiee else "Par joueur"
 	var fait := faite or confiee or not en_place.is_empty()
 	var l_etat := _pastille(p, x, y + 24, etat, Charte.CONDITION if fait else Charte.INTENSIF, "SemaineChargesEtat")
-	if faite and seance.get("reason") != null: (p.get_node("SemaineChargesEtat") as Control).tooltip_text = str(seance.reason)
 	x += l_etat + 24.0
 	for repere: Array in [["repos", Charte.REPOS], ["normal", Charte.NORMAL], ["intensif", Charte.INTENSIF]]:
 		D.rect(p, Rect2(x, y + 18, 12, 12), repere[1], 6)
 		_texte(p, x + 18, y + 24, _large(str(repere[0]), 18) + 8.0, str(repere[0]), 18, Charte.IVOIRE_2)
 		x += _large(str(repere[0]), 18) + 44.0
 	_lien(p, GAUCHE - MARGE, y + 24, "Réglage par joueur →", "SemaineGroupes", liens.groupes)
+	if not faite and not data.training.available and not data.training.plans.is_empty(): Ferme.etiquette(p, Rect2(x, y + 4, 200, 40), _cle_verrou(app), "SemaineChargesFerme")
 	if data.training.plans.is_empty():
 		_texte(p, X, y + 52 + H_CARTE * .5, L, "Séance effectuée", 24, Charte.IVOIRE_2, true)
 		return [fait, 52.0 + H_CARTE + 8.0]
@@ -352,6 +353,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 	var etat := "Personne" if total == 0 else "%d à suivre" % total
 	var l_etat := _pastille(p, x, y + 24, etat, Charte.CONDITION if total == 0 else Charte.PERTE, "SemaineInfirmerieEtat")
 	if confie: _pastille(p, x + l_etat + 10.0, y + 24, "Au médecin", Charte.CONDITION, "SemaineInfirmerieConfiee")
+	if not medical.available and total > 0: Ferme.etiquette(p, Rect2(x + l_etat + 24.0 + (_large("AU MÉDECIN", 18, C.BOLD) + 32.0 if confie else 0.0), y + 4, 200, 40), _cle_verrou(app), "SemaineInfirmerieFerme")
 	_lien(p, GAUCHE - MARGE, y + 24, "Cellule médicale →", "SemaineCellule", liens.medical)
 	var yr := y + 52.0
 	var montres := 0
@@ -368,7 +370,7 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 		_ligne_joueur(app, p, yr, id, "Soin")
 		var blesse := int(j.injury) > 0
 		_pastille(p, X + 420, yr + H_RANG * .5, "%d sem." % int(j.injury) if blesse else "Reprise", Charte.PERTE if blesse else Charte.INTENSIF)
-		_texte(p, X + 540, yr + H_RANG * .5, 136, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
+		_texte(p, X + 540, yr + H_RANG * .5, 200, "cond. %d · ch. %d" % [roundi(float(j.condition)), roundi(float(j.fatigue))], 18, Charte.IVOIRE_2)
 		var choix: Array = []
 		if blesse:
 			for protocole: Dictionary in medical.protocols:
@@ -387,10 +389,10 @@ static func _infirmerie(app: Control, p: Panel, data: Dictionary, qui: Dictionar
 		for c: Dictionary in choix:
 			var marque := "✓ " if c.actif else "★ " if c.conseil else ""
 			var b := _bouton(p, Rect2(xc, yr + 11, l_choix, 44), marque + str(c.texte), c.id, c.action, c.couleur, c.actif, 19)
-			b.disabled = not medical.available
+			Ferme.si(b, not medical.available, _cle_verrou(app), "Suivi indisponible cette semaine", Ferme.ECRAN)
 			var bulle := str(c.bulle)
 			if c.conseil: bulle = ("Conseillé · " + str(medecin.get("name", "le médecin"))) + ("\n" + bulle if not bulle.is_empty() else "")
-			b.tooltip_text = bulle if medical.available else "Suivi indisponible cette semaine"
+			b.tooltip_text = bulle if medical.available else ""
 			xc += l_choix + 8.0
 		yr += H_RANG
 		montres += 1
@@ -419,7 +421,6 @@ static func _briefing(app: Control, p: Panel, data: Dictionary, qui: Dictionary,
 		if b.evidence is Dictionary:
 			var lecture := _texte(p, x, y + 24, GAUCHE - MARGE - x - 220.0, "%s · avants %+d · passe/vitesse %+d · danger %+d" % [affiche, int(b.evidence.pack), int(b.evidence.backs), int(b.evidence.danger)], 20, Charte.IVOIRE_2)
 			lecture.name = "SemaineBriefingLecture"
-			lecture.tooltip_text = "Lecture du staff : nos avants face aux leurs, nos arrières face aux leurs, leur vitesse face à nos plaquages"
 			lecture.mouse_filter = Control.MOUSE_FILTER_STOP
 		_lien(p, GAUCHE - MARGE, y + 24, "Dossier adverse →", "SemaineDossier", liens.dossier)
 	else:
@@ -557,6 +558,7 @@ static func _confie(app: Control, p: Panel, data: Dictionary, qui: Dictionary) -
 	var mode := FeuilleMatch.mode(app)
 	var composition: bool = mode == "staff" if mode != "historique" else bool(app.model.get("decisions", {}).get("delegation", {}).get("lineup", false))
 	var bloquee: bool = not app._live().is_empty() or app.model.meta.get("phase") == "ended"
+	if bloquee: Ferme.entete(p, Rect2(400, 16, 220, 40), Ferme.periode(app), "SemaineConfieFerme")
 	var lignes := [
 		["training", "Séances de la semaine", qui.preparateur, bool(delegation.get("training", false)), "set_delegation"],
 		["medical", "Suivi médical", qui.medecin, bool(delegation.get("medical", false)), "support_delegate"],
@@ -573,7 +575,7 @@ static func _confie(app: Control, p: Panel, data: Dictionary, qui: Dictionary) -
 		var b := Bascule.new()
 		b.name = "SemaineConfier_" + cle
 		b.allume = allume
-		b.disabled = bloquee
+		Ferme.si(b, bloquee, Ferme.periode(app), "", Ferme.ECRAN)
 		for etat: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]: b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.accessibility_name = "%s · %s" % [ligne[1], "confié au staff" if allume else "à toi"]
@@ -622,6 +624,13 @@ static func vers_direction(app: Control) -> void:
 static func _date(iso: Variant) -> String:
 	var t := str(iso)
 	return t.substr(8, 2) + "/" + t.substr(5, 2) if t.length() == 10 else t
+
+## Même raison que `_verrou`, en clé du vocabulaire commun (ui/ferme.gd).
+static func _cle_verrou(app: Control) -> String:
+	if not app._live().is_empty(): return "match"
+	if app.model.meta.get("trained", false): return "seance_faite"
+	if app.model.meta.get("phase", "league") == "ended": return "saison_finie"
+	return "hors_saison" if app.model.meta.get("phase", "league") != "league" else "indisponible"
 
 static func _verrou(app: Control) -> String:
 	if not app._live().is_empty(): return "Match en cours"

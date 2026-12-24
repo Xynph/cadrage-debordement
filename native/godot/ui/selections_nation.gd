@@ -155,7 +155,7 @@ static func _ouvrir_adversaire(app: Control, nid: String) -> void:
 	app.navigation_controller.open_entity({"kind": "nation", "id": nid})
 
 static func _retour(app: Control) -> Button:
-	var retour := Visuel._pilule("← Sélections", Charte.IVOIRE_2, func():
+	var retour := Visuel._pilule("← Retour" if _iv().nation_only(app.model) else "← Sélections", Charte.IVOIRE_2, func():
 		Visuel._fermer_fenetre(app)
 		app.management_ui.international.navigation_id = ""
 		app._render(false), "InternationalNationDirectory", "", 20)
@@ -273,10 +273,12 @@ static func _bandeau(app: Control, d: Dictionary, team: Dictionary) -> Control:
 	C.fill(identite)
 	identite.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_child(identite)
-	var retour := _retour(app)
-	retour.add_theme_font_size_override("font_size", maxi(13, C.px(23)))
-	retour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	identite.add_child(retour)
+	# « Bureau » du sélectionneur sans club est une entrée du menu : rien au-dessus.
+	if not (_iv().nation_only(app.model) and str(d.id) == str(app.model.international.get("nation", ""))):
+		var retour := _retour(app)
+		retour.add_theme_font_size_override("font_size", maxi(13, C.px(23)))
+		retour.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		identite.add_child(retour)
 	var nom := str(d.name)
 	var titre := SelVue._anton(nom, 76 if nom.length() <= 12 else 50, Charte.IVOIRE)
 	titre.name = "InternationalNationName"
@@ -349,6 +351,8 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 		if not C.dense(): ligne_pr.add_child(_txt(adv.to_upper(), 23, Charte.IVOIRE))
 	tuiles.add_child(_tuile("PROCHAIN MATCH", Charte.INTENSIF, ligne_pr, "NationChiffreProchain", voir_adversaire, adv))
 
+	# Sans club, pas de joueurs « du club ».
+	if _iv().nation_only(app.model): return tuiles
 	var disponibilites: Dictionary = load("res://ui/international_availability.gd").data(app.model)
 	var n := int(disponibilites.get("clubCallupCounts", {}).get(str(d.id), 0))
 	var voir_convoques := Callable()
@@ -593,6 +597,7 @@ static func _ligne(app: Control, d: Dictionary, r: Dictionary, hauteur: int) -> 
 	filet.border_width_top = 1
 	cadre.add_theme_stylebox_override("panel", filet)
 	cadre.custom_minimum_size.y = hauteur
+	load("res://ui/survol_ligne.gd").rayer_ligne(cadre, -1)
 	var rangee := C.h(10)
 	cadre.add_child(rangee)
 	var date := _txt(SelVue._jj_mm(str(r.date)), 23, Charte.IVOIRE)

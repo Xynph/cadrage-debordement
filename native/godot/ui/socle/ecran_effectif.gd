@@ -323,7 +323,6 @@ func _construire() -> void:
 	var recherche := LineEdit.new()
 	recherche.name = "RechercheEffectif"
 	recherche.placeholder_text = "Chercher un joueur"
-	recherche.tooltip_text = "Par nom ou par poste, sans tenir compte des accents."
 	recherche.text = str(etat.recherche)
 	recherche.clear_button_enabled = true
 	recherche.custom_minimum_size = Vector2(J.px(200), 0)

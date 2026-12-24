@@ -439,18 +439,19 @@ func _coach_reception() -> void:
 		and app.coach.size.x <= 700.0, "Coach floats without reserving or intercepting the workspace")
 	_check(portrait.texture is AtlasTexture and portrait.texture.atlas != null, "Guide portrait is loaded")
 	await _capture("coach-developpe")
-	_check(app.coach.speech.player == null and app.coach.speech.voices.is_empty() and app.coach.speech.clips.is_empty(), "The visual coach initializes no audio player, clips or system voice")
+	# Décision de Léo, 19/12/2026 : Gabi parle par défaut ; le joueur peut couper sa voix dans Paramètres.
+	_check(app.user_preferences.data.get("gabi_voice", true) == true and app.coach.speech.has_complete_recordings(), "Gabi's voice is active by default with its complete recordings")
 	var options := app.coach.find_child("GuideOptions", true, false) as Button
 	_check(options != null, "Visual guide settings are available")
 	if options != null: options.pressed.emit()
 	await _settle()
-	for key in ["GuideReplay", "GuideStop", "GuideVoice", "GuideSpeed", "GuideMute"]:
-		var audio_control := app.coach.find_child(key, true, false) as Control
-		_check(audio_control == null or not audio_control.is_visible_in_tree(), "Audio option is unavailable: " + key)
-	app.coach.speech.set_muted(false)
+	var mute_control := app.coach.find_child("GuideMute", true, false) as Control
+	_check(mute_control != null and mute_control.is_visible_in_tree(), "Voice mute option is available by default")
+	# Le joueur coupe la voix dans Paramètres : plus aucun clip ni voix système ne démarre.
+	_check(app.user_preferences.set_value("gabi_voice", false) and app.coach.speech.muted, "Cutting Gabi's voice in settings mutes the guide")
 	app.coach.replay()
 	await _settle()
-	_check(app.coach.speech.muted and not app.coach.speech.speaking and requests.is_empty() and events.starts == 0 and events.ends == 0, "No clip or system fallback starts when speech is requested")
+	_check(app.coach.speech.muted and not app.coach.speech.speaking and requests.is_empty() and events.starts == 0 and events.ends == 0, "No clip or system fallback starts when speech is requested with the voice cut")
 	app.coach.close()
 	await _ask("export")
 	_check(app.model.meta.exportText == before and FileAccess.get_sha256(profile) == disk_before, "Coach leaves the actual career and its disk unchanged")
@@ -542,7 +543,7 @@ func _run() -> void:
 		await _capture("recherche-"+str(resolution.x))
 		for chapter: Dictionary in app.NAV_CHAPTERS:
 			for page: String in chapter.routes: pages.append(page)
-		_check(pages.size() == 21 and pages.has("Réception") and not pages.has("Presse"), "Every native career route is included, with press entered through its inbox mail")
+		_check(pages.size() == 22 and pages.has("Réception") and not pages.has("Presse"), "Every native career route is included, with press entered through its inbox mail")
 		for page in pages:
 			app._navigate(page)
 			await _capture(page.to_lower()+"-"+str(resolution.x))
@@ -982,7 +983,7 @@ func _systems_reception() -> void:
 func _settle_mandatory_actions() -> bool:
 	for count in 20:
 		var actions: Array = ActionObligatoire.en_attente(app.model)
-		if actions.is_empty() or str(actions[0].type) not in ["doublon", "imprevu", "dernier_jour"]: return true
+		if actions.is_empty() or str(actions[0].type) not in ["doublon", "imprevu", "dilemme", "dernier_jour"]: return true
 		var action: Dictionary = actions[0]
 		var prior_route: String = app.route
 		_check(ActionObligatoire.ouvrir(app, app.model), "The mandatory action opens: " + str(action.type))
@@ -995,6 +996,11 @@ func _settle_mandatory_actions() -> bool:
 			var choices: Array = window.find_children("ImprevuFenetreChoix_*", "Button", true, false) if window != null else []
 			_check(not choices.is_empty(), "The incident window offers its choices")
 			if not choices.is_empty(): pressed = _press_named(str(choices[0].name), window)
+		elif str(action.type) == "dilemme":
+			var fenetre: Node = app.get_node_or_null("DilemmeFenetre")
+			var options: Array = fenetre.find_children("DilemmeFenetreChoix_*", "Button", true, false) if fenetre != null else []
+			_check(not options.is_empty(), "The dilemma window offers its choices")
+			if not options.is_empty(): pressed = _press_named(str(options[0].name), fenetre)
 		else:
 			pressed = _press_named("InboxClubMailReply_laisser")
 		if not pressed: return false

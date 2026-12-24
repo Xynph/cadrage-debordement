@@ -10,9 +10,11 @@ extends RefCounted
 ## un point par mois relevé, plus la valeur d'aujourd'hui. Aucun point inventé : un mois non relevé reste vide (ancienne
 ## sauvegarde : la courbe commence au chargement).
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
 const PlayerAttributes = preload("res://ui/player_attributes.gd")
@@ -219,7 +221,7 @@ class Courbe extends Control:
 
 	func _draw() -> void:
 		var font: Font = C.font(600)
-		var px := maxi(12, C.px(18))
+		var px := maxi(C.plancher, C.px(18))
 		var left := float(C.px(56))
 		var right := size.x - C.px(150)
 		var top := float(C.px(16))
@@ -228,7 +230,7 @@ class Courbe extends Control:
 		while v <= haut + .01:
 			var y := _y(v, top, bottom)
 			draw_line(Vector2(left, y), Vector2(right, y), Color(Charte.FILET, .9), 1.0)
-			if not sans_chiffres: draw_string(font, Vector2(0, y + px * .35), str(roundi(v)), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_3)
+			if not sans_chiffres: draw_string(font, Vector2(0, y + px * .35), Echelle.texte(v), HORIZONTAL_ALIGNMENT_RIGHT, left - C.px(12), px, Charte.IVOIRE_3)
 			v += pas
 		for k in etiquettes.size():
 			var x := lerpf(left, right, float(k) / 12.0)
@@ -258,7 +260,7 @@ class Courbe extends Control:
 			for autre: float in fin_y:
 				if absf(autre - ey) < px * 1.15: ey = autre + px * 1.15
 			fin_y.append(ey)
-			var libelle := str(s.get("court", "")) if sans_chiffres else "%s %s" % [str(s.get("court", "")), str(roundi(float(vals[-1])))]
+			var libelle := str(s.get("court", "")) if sans_chiffres else "%s %s" % [str(s.get("court", "")), Echelle.texte(float(vals[-1]))]
 			draw_string(font, Vector2(right + C.px(16), ey + px * .35), libelle, HORIZONTAL_ALIGNMENT_LEFT, C.px(134), px, couleur)
 
 	func _trait(points: PackedVector2Array, couleur: Color, epais: float) -> void:
@@ -274,7 +276,7 @@ static func _pilule(parent: Control, zone: Rect2, texte: String, choisi: bool, i
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", Charte.texte_moyen() if choisi else C.BODY)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 	for etat_police in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(etat_police, Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	var fond := C.box(Charte.IVOIRE if choisi else Color.TRANSPARENT, Color.TRANSPARENT if choisi else Color(Charte.CREME, .25), Charte.RAYON_PILULE, 10)
@@ -333,9 +335,14 @@ static func _specialisation(card: Control, app: Control, player: Dictionary, zon
 	if choix.is_empty(): return
 	var control := Academy._option("ProgressionFocus", "Spécialisation", choix, development.get("focus"), func(value):
 		app._command("set_development_focus", {"playerId": record.get("id", player.get("id")), "focus": value}))
-	control.disabled = not development.get("available", false)
+	# Fermée (séance faite, match en cours, saison finie, profil à évolution annuelle) : la liste garde son dessin, le mot
+	# est posé à sa droite, dans la même zone.
+	var motif := str(development.get("reason", ""))
+	var cle: String = "seance_faite" if motif.contains("Séance") else "indisponible" if motif.contains("annuelle") else Ferme.periode(app)
+	var ferme: bool = Ferme.si(control, not development.get("available", false), cle, motif, Ferme.ECRAN)
 	card.add_child(control)
-	D.place(control, zone)
+	D.place(control, zone.grow_side(SIDE_RIGHT, -170.0) if ferme else zone)
+	if ferme: Ferme.etiquette(card, Rect2(zone.end.x - 160, zone.position.y, 160, zone.size.y), cle, "ProgressionFocusFerme", motif)
 
 ## Entraînement individuel du moteur (entrainement-cible.cjs) : {poste: {nom, qualites}, role: {nom, cles, utiles},
 ## designations: [{nom, qualites}]} ; {} sans données.
@@ -381,7 +388,7 @@ static func _individuel(parent: Control, i: Dictionary, zone: Rect2) -> void:
 		y += 44
 
 static func _largeur_puce(cle: String) -> float:
-	return C.font(700).get_string_size(_libelle(cle), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 50
+	return C.font(700).get_string_size(_libelle(cle), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 50
 
 static func _libelle(cle: String) -> String:
 	for groupe: Array in PlayerAttributes.GROUPS:
@@ -495,7 +502,7 @@ class Parcours extends Control:
 
 ## Pilule de texte centrée sur `centre_x`, largeur au texte ; `icone` facultative.
 static func _etiquette(parent: Control, x: float, y: float, texte: String, couleur: Color, id: String, hauteur: float = 34.0, centree: bool = false, icone: String = "") -> float:
-	var largeur := C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 30 + (28 if not icone.is_empty() else 0)
+	var largeur := C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 30 + (28 if not icone.is_empty() else 0)
 	if centree: x -= largeur / 2.0
 	var fond := D.rect(parent, Rect2(x, y, largeur, hauteur), Charte.PANNEAU.lerp(couleur, .2), Charte.RAYON_PILULE)
 	fond.name = id
@@ -640,7 +647,7 @@ static func _attributs_niveau(carte: Control, app: Control, player: Dictionary, 
 	for q: Dictionary in liste:
 		if not q.cle in e.coches: continue
 		var nom := str(q.libelle).to_upper()
-		var largeur := C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(18))).x / C.density + 30
+		var largeur := C.font(700).get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 30
 		if x + largeur > 850:
 			restantes += 1
 			continue
@@ -684,13 +691,13 @@ static func _attributs_niveau(carte: Control, app: Control, player: Dictionary, 
 				carte.add_child(trace)
 				D.place(trace, Rect2(gx + 390, y + 9, 140, 22))
 				D.text(carte, gx + 566, y + 27, signe(q.ecart), 19, couleur_sens(q.ecart), 800, 56, HORIZONTAL_ALIGNMENT_CENTER).name = "ProgressionSens_" + cle
-				D.text(carte, gx + colonne, y + 28, G.n(roundi(float(q.valeur))), 23, Charte.couleur_attribut(q.valeur), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT).name = "ProgressionNote_" + cle
+				D.text(carte, gx + colonne, y + 28, Echelle.texte(q.valeur), 23, Echelle.couleur(q.valeur), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT).name = "ProgressionNote_" + cle
 			j += 1
 
 ## « 45-49 » (qualités en fourchette), couleur du milieu.
 static func _note_plage(parent: Control, droite: float, base: float, cle: String, plage: Dictionary) -> void:
-	var texte_plage := "%d-%d" % [int(plage.min), int(plage.max)]
-	var en_plage := D.text(parent, droite, base, texte_plage, 21, Charte.couleur_attribut((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
+	var texte_plage := Echelle.texte_plage(float(plage.min), float(plage.max))
+	var en_plage := D.text(parent, droite, base, texte_plage, 21, Echelle.couleur((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
 	en_plage.name = "ProgressionNote_" + cle
 	en_plage.set_meta("fourchette", true)
 

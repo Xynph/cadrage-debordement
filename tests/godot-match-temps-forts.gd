@@ -54,6 +54,13 @@ func diagnostic_pause(view: Control) -> String:
 		"regie": regie.etat if regie != null else -1, "gel": regie.gel if regie != null else null, "pause_manager": regie.pause_manager if regie != null else null,
 		"image_seule": regie.image_seule() if regie != null else null, "bandeau": etat, "atBreak": app.model.live.get("atBreak"), "arret": regie != null and not regie.arret.is_empty(), "fenetre": view.fenetre_ouverte()})
 
+## Complément de diagnostic_pause : ce que la régie joue ou retient.
+func diagnostic_regie(view: Control) -> String:
+	var regie = view.get("regie")
+	if regie == null: return diagnostic_pause(view)
+	return diagnostic_pause(view) + " " + JSON.stringify({"etat": regie.etat, "phase": regie.phase, "index": regie.index, "temps": regie.temps,
+		"tf": str(regie.tf.get("cle", "")), "retenu": str(regie._retenu.get("cle", "")), "minute": app.model.live.get("minute"), "couvert": regie._couvert()})
+
 func settle(frames: int = 8) -> void:
 	for i in frames: await process_frame
 
@@ -865,6 +872,9 @@ func interval(view: Control) -> void:
 	await until(func(): return not app.waiting, 30000)
 	var avant: Dictionary = app.model.get("tactics", {}).duplicate()
 	view.ouvrir_equipe("consignes")
+	# Relevé à l'ouverture, pour le message d'échec de « aucun temps fort ne part ».
+	var ouverture := diagnostic_regie(view)
+	var suivi_ouverture: int = regie.suivi.size()
 	check(await until(func(): return app.model.live.paused and not app.waiting, 30000), "Fenêtre Équipe ouverte pendant l'entracte : le match se met en pause")
 	var horloge_figee: String = view.clock.text
 	await settle(2)
@@ -880,7 +890,9 @@ func interval(view: Control) -> void:
 	var temps_forts: int = regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size()
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 4000: await process_frame
-	check(regie.etat != regie.JEU and regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() == temps_forts, "Fenêtre Équipe ouverte : aucun temps fort ne part")
+	var temps_forts_apres: int = regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size()
+	var derniers: Array = regie.suivi.filter(func(e: Dictionary): return e.evenement != "legende")
+	check(regie.etat != regie.JEU and regie.suivi.filter(func(e: Dictionary): return e.evenement == "temps_fort").size() == temps_forts, "Fenêtre Équipe ouverte : aucun temps fort ne part (temps forts %d puis %d ; paused %s ; maintenant %s ; à l'ouverture %s ; suivi %d entrées à l'ouverture, %d maintenant ; dernières %s)" % [temps_forts, temps_forts_apres, str(app.model.live.paused), diagnostic_regie(view), ouverture, suivi_ouverture, regie.suivi.size(), str(derniers.slice(-8))])
 	check(view.clock.text == horloge_figee, "Pause : l'horloge est figée (%s → %s)" % [horloge_figee, view.clock.text])
 	view.equipe.fermer()
 	check(await until(func(): return not app.model.live.paused and not app.waiting, 30000), "Valider et reprendre : le match reprend")
@@ -1642,7 +1654,7 @@ func terrain2d(view: Control) -> void:
 	check(minutes.all(func(v: Variant): return absf(float(v)) <= 100.0), "Domination bornée")
 	var rangs: Array = direct.get("tableau", [])
 	# Chiffres clés (DA du 19/11/2026) : possession, occupation, pénalités, entrées dans les 22, plaquages réussis,
-	# mêlées, touches ; notre valeur à gauche, la leur à droite, reprises du moteur.
+	# mêlées, touches ; qui reçoit à gauche, le visiteur à droite (ordre du bandeau), reprises du moteur.
 	var camp_xv := int(direct.camp)
 	var nous := camp_xv if camp_xv in [0, 1] else 0
 	var attendus: Array = between.STATS.filter(func(c: String): return rangs.any(func(r: Dictionary): return str(r.cle) == c) or (c == "zone22" and direct.get("zone22") is Dictionary) or (c == "plaquages_reussis" and rangs.any(func(r: Dictionary): return str(r.cle) == "plaquages_manques")))
@@ -1652,7 +1664,7 @@ func terrain2d(view: Control) -> void:
 		var rang: Array = rangs.filter(func(r: Dictionary): return str(r.cle) == cle)
 		if rang.is_empty(): continue
 		var textes: Array = ligne.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
-		check(rang[0].get("vide", false) and textes[1] == "—" or str(textes[1]).begins_with(str(int(rang[0].valeurs[nous]))) and str(textes[2]).begins_with(str(int(rang[0].valeurs[1 - nous]))), "Chiffre « %s » repris du moteur, le nôtre à gauche %s" % [cle, str(textes)])
+		check(rang[0].get("vide", false) and textes[1] == "—" or str(textes[1]).begins_with(str(int(rang[0].valeurs[0]))) and str(textes[2]).begins_with(str(int(rang[0].valeurs[1]))), "Chiffre « %s » repris du moteur, dans l'ordre du bandeau %s" % [cle, str(textes)])
 	var lineup: Array = between._passe(app.model, app.model.live, direct).lineup
 	# Mon XV : tableau par défaut (numéro, nom, énergie, plaquages, note).
 	check(between.vue_xv == "tableau" and between.xv.is_visible_in_tree(), "Mon XV s'ouvre en tableau")
@@ -1679,7 +1691,7 @@ func terrain2d(view: Control) -> void:
 	between.update_frame(app.model, app.model.live, avec_22, func(_c: Dictionary): pass)
 	var ligne_22: Node = between.chiffres.find_child("MatchBetweenFigure_zone22", false, false)
 	var textes_22: Array = ligne_22.find_children("*", "Label", true, false).map(func(l: Label): return l.text) if ligne_22 != null else []
-	check(textes_22.size() == 3 and textes_22[1] == str([3, 1][nous]) and textes_22[2] == str([3, 1][1 - nous]), "Entrées dans les 22 : nos entrées à gauche " + str(textes_22))
+	check(textes_22.size() == 3 and textes_22[1] == "3" and textes_22[2] == "1", "Entrées dans les 22 : dans l'ordre du bandeau " + str(textes_22))
 	between.update_frame(app.model, app.model.live, direct, func(_c: Dictionary): pass)
 	await settle(2)
 	check((between.chiffres.find_child("MatchBetweenFigure_zone22", false, false) != null) == (direct.get("zone22") is Dictionary), "Entrées dans les 22 de nouveau absentes sans leur donnée")

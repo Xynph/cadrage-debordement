@@ -19,3 +19,15 @@ Les [conditions Gemini effectives au23mars2026](https://ai.google.dev/gemini-api
 L'architecture retenue est une **préproduction de WAV**, sans clientGoogle ni clé distribués aux joueurs. L'application Windows ne dépend pas d'une synthèse distante pendant la partie. L'application de cette distinction aux fichiers préproduits est une interprétation de ces conditions, pas une garantie générale de droits exclusifs ni un certificat «libre de droit». Les sorties originales sont conservées, y compris tout marquage d'origine ; aucune suppression de filigrane n'est prévue.
 
 Preuves locales : plan74textes, `production.json`, arrêt durable, QC et transcriptions dans le dossier externe ; rapport de réception `task-21-voice-production-report.md` du workspace de mission. Aucune écoute humaine complète, couverture74/74 ou voix finale livrée n'est revendiquée.
+
+## Mise à jour du 19 décembre 2026 — voix « R1 » actives
+
+**Voix R1** : les 74 clips actifs du guide (`r1-<id>.wav`, PCM16 mono 24 kHz) sont des voix 100 % synthétiques, générées en local avec VoxCPM2 (licence Apache-2.0) à partir des textes exacts de `dialogues.json`, avec pour timbre de référence la voix ElevenLabs validée (abonnement Starter). Aucun enregistrement humain. Chaque clip a une retranscription locale fidèle à au moins 92,8 % ; **aucune écoute humaine n'a eu lieu**. Crédits : mention « voix synthétiques ».
+
+**Conditions** : VoxCPM2 est Apache-2.0, mais le timbre de référence vient d'une sortie ElevenLabs : la licence et les conditions ElevenLabs sur cet usage sont **à vérifier avant toute sortie commerciale**.
+
+**Archives** : les 74 WAV `eleven-final-*` (ElevenLabs) et les 38 WAV Qwen restent dans le dépôt, non actifs (le manifeste ne les cite plus). Les sources R1, 28 répliques `extra-*` inventées comprises, sont rangées hors du dépôt dans `E:/Cadrage-Debordement/audio/Gabi-R1-voxcpm2/` ; les `extra-*` ne sont pas branchées (aucun événement du jeu ne lit de clip).
+
+**Lèvres** : `scripts/gabi-lip-sync-r1.py` régénère `lip-sync.json` d'après le son seul (ouverture, arrondi, étirement, fermeture dans les brèves pauses), sans alignement phonétique.
+
+**Le son du guide de carrière reste coupé** : `main_demarrage.gd` appelle `coach.setup(m, false)` ; les clips sont vérifiés par la suite `godot-guide-voice`, mais ne sortent pas dans le jeu tant que ce paramètre reste à `false`.

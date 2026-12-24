@@ -12,9 +12,9 @@ const U = preload("res://ui/management_state.gd")
 const CATEGORY := {"infirmerie":"Médical", "commotion":"Médical", "tests":"Médical", "vestiaire":"Staff", "staff":"Staff", "recrutement":"Transferts", "presse":"Club", "direction":"Conseil", "contrats":"Conseil", "competition":"Compétitions", "formation":"Formation", "moments":"Club", "meteo":"Météo", "transferts":"Transferts", "analyse":"Staff"}
 ## Écrans que le courrier et les arrêts peuvent ouvrir (routes de main.gd) ; « infirmerie », « contrats » et
 ## « fiche » sont des vues préparées (Effectif filtré, fiche d'un joueur).
-const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Bureau"]
+const ROUTES := ["Composition", "Effectif", "Classements", "Recrutement", "Préparation", "Vestiaire", "Presse", "Club", "Finances", "Formation", "Calendrier", "Réception", "Suivi", "Bureau", "Carrière"]
 ## « ventes » : Recrutement, offres reçues ouvertes (ui/player_sales_view.gd).
-const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "fiche":"Fiche du joueur", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
+const CAPTIONS := {"Presse":"Revue de presse", "tests":"Tests physiques", "infirmerie":"Infirmerie", "contrats":"Contrats", "prets":"Prêts", "fiche":"Fiche du joueur", "parcours":"Parcours du joueur", "histoire":"Histoire du club", "ventes":"Offres reçues", "affaire":"Affaire de transfert", "joker":"Joker médical", "doublon":"Semaine de doublon", "dernier_jour":"Dernier jour des transferts"}
 ## « prolongation » : un autre club approche un joueur en fin de contrat (calendrier-mutations.cjs) ; le lien ouvre sa
 ## fiche sur l'onglet Contrat pour lui proposer une prolongation.
 const PROLONGATION := "Proposer une prolongation"
@@ -69,6 +69,10 @@ static func messages(model: Dictionary) -> Array[Dictionary]:
 			"route":route_of(str(mail.get("ecran", ""))), "position":100000 + int(str(mail.id).trim_prefix("mail-")), "club_mail":mail})
 	return result
 
+## Lettre adressée au manager lui-même, pas à son club : elle le suit quand il n'a plus de club.
+static func au_manager(mail: Variant) -> bool:
+	return mail is Dictionary and str(mail.get("type", "")).begins_with("renvoi_")
+
 ## Lot 5 : « Le recevoir » (entretien dans le panneau de droite, model.clubLife.conversations.courriers) remplace l'ancienne
 ## réponse en tête à tête quand l'entretien est possible (une bonne fin la donne, avec ses effets) ; sinon elle reste.
 const TETE_A_TETE := {"cadre_rdv": "recevoir", "promesse_rompue": "expliquer"}
@@ -90,13 +94,13 @@ static func caption(ecran: String, affaire: String = "") -> String:
 
 static func route_of(ecran: String) -> String:
 	if ecran == "doublon": return "Doublon"
-	if ecran == "adieux": return "Club"
-	if ecran in ["infirmerie", "contrats"]: return "Effectif"
+	if ecran == "adieux" or ecran == "histoire": return "Club"
+	if ecran in ["infirmerie", "contrats", "prets"]: return "Effectif"
 	# Consignes de match (réponse « Régler les consignes » du plan adverse de la veille).
 	if ecran == "Plan de jeu": return ecran
 	# Tests de reprise du médecin : sous-page de l'avant-match.
 	if ecran == "tests": return "Match"
-	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "affaire" or ecran == "joker" or ecran == "dernier_jour": return "Recrutement"
+	if ecran == "fiche" or ecran == "ventes" or ecran == "prolongation" or ecran == "parcours" or ecran == "affaire" or ecran == "joker" or ecran == "dernier_jour": return "Recrutement"
 	return ecran if ecran in ROUTES else "Bureau"
 
 ## Prépare l'écran utile (filtres de l'effectif) et rend la route à ouvrir ; "" si une fiche de joueur a été ouverte.
@@ -121,6 +125,10 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			if deferred: Adieux.call_deferred("ouvrir", app, scene)
 			else: Adieux.ouvrir(app, scene)
 			return ""
+		# Récit d'une défaite : Club › Histoire › Souvenirs.
+		"histoire":
+			load("res://ui/immersive08/histoire_souvenirs.gd").viser(app)
+			return "Club"
 		"joker":
 			# Courrier du médecin : onglet « Joker médical » du Recrutement, sur ce blessé.
 			load("res://ui/immersive08/joker_medical_page.gd").preparer(app, joueur)
@@ -138,6 +146,14 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			app.roster_sort = roster.sort
 			app.selected_player = ""
 			return "Effectif"
+		# Offre pour un joueur de la liste des prêts : Effectif › Prêts, sur ce joueur.
+		"prets":
+			app.management_ui.roster = U.defaults()
+			app.management_ui.roster.immersive_tab = load("res://ui/immersive08/squad_socle.gd").ONGLET_PRETS
+			app.management_ui.roster.pret_joueur = joueur
+			app.management_ui.profile_scroll = 0
+			app.selected_player = ""
+			return "Effectif"
 		"tests":
 			app.management_ui["avant_page"] = "tests"
 			return "Match"
@@ -148,17 +164,40 @@ static func prepare(app: Control, ecran: String, joueur: String, deferred: bool,
 			if deferred: Kit.call_deferred("ouvrir", app, "dernier_jour", args)
 			else: Kit.ouvrir(app, "dernier_jour", args)
 			return ""
+		# Courrier « Il y a un an » : Club › Histoire (la frise des saisons).
+		"histoire":
+			viser_histoire(app)
+			return "Club"
 		"ventes":
 			app.set_meta("open_player_sales", true)
 			return "Recrutement"
-		"fiche", "prolongation":
+		"fiche", "prolongation", "parcours":
 			if joueur.is_empty() or not is_instance_valid(app.navigation_controller): return "Recrutement"
+			# Joueur parti du club depuis le courrier : plus de fiche à ouvrir, l'Histoire garde son souvenir.
+			if ecran == "parcours" and joueur_introuvable(app, joueur):
+				viser_histoire(app)
+				return "Club"
 			var target := {"kind":"player", "id":joueur}
+			# Espoir appelé puis reparti au centre : sa fiche est celle du centre (onglet Parcours compris).
+			var FicheCommune: Script = load("res://ui/immersive08/fiche_commune.gd") # chargé ici : fiche_commune précharge déjà ce fichier
+			if ecran == "parcours" and FicheCommune.trouver(app, joueur, "squad").is_empty() and not FicheCommune.trouver(app, joueur, "academy").is_empty(): target.kind = "academy"
 			if ecran == "prolongation": target.section = "contract"
+			if ecran == "parcours": target.section = "parcours"
 			if deferred: app.navigation_controller.call_deferred("open_entity", target)
 			else: app.navigation_controller.open_entity(target)
 			return ""
 	return route_of(ecran)
+
+## Prépare Club › Histoire (la route « Club » reste à ouvrir).
+static func viser_histoire(app: Control) -> void:
+	app.management_ui[load("res://ui/immersive08/club_socle.gd").KEY] = "history"
+	app.management_ui.club_tab = 1
+	app.management_ui.erase("club_page")
+
+## Vrai si le joueur n'est ni à l'effectif ni au centre de formation.
+static func joueur_introuvable(app: Control, joueur: String) -> bool:
+	var FicheCommune: Script = load("res://ui/immersive08/fiche_commune.gd")
+	return FicheCommune.trouver(app, joueur, "squad").is_empty() and FicheCommune.trouver(app, joueur, "academy").is_empty()
 
 ## Bouton « Ouvrir » d'un mail ou réponse qui ouvre l'écran (« ouvrir » dans les données).
 static func open_screen(app: Control, ecran: String, joueur: String, affaire: String = "") -> void:

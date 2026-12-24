@@ -206,6 +206,8 @@ func run_screens() -> void:
 		# Accord de Léo via le directeur, 30/11 : pastille « Comparer » du Recrutement (page Comparateur), plus l'ancienne fenêtre.
 		app.management_ui.compare=[str(mine.id)]
 		app.management_ui.market.player_id=str(target.id)
+		# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+		app.management_ui.market.immersive_tab = 0
 		app._navigate("Recrutement")
 		await settle(24)
 		var compare_market := app.find_child("CompareMarket",true,false) as Button

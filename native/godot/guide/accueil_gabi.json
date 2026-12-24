@@ -1,0 +1,23 @@
+{
+  "_lisez_moi": "Accueil de Gabi (premier lancement, ui/accueil_gabi.gd) : les bulles de Gabi, une ou deux phrases courtes. `voix` : la ligne est enregistrée (clip dans voice/accueil-manifest.json) ; sinon elle ne s'affiche qu'en texte, jamais lue par la voix du système.",
+  "titre": "Le vestiaire de Gabi",
+  "surtitre": "ACCUEIL",
+  "bouton_commencer": "Commencer",
+  "bouton_termine": "Terminé",
+  "lignes": {
+    "ouverture": "Avant d'entrer, on règle la maison. Ça ne sera pas long.",
+    "musique": "Un peu de musique aide à réfléchir. Écoute celle-ci.",
+    "musique_off": "Le silence aussi, ça se travaille.",
+    "match": "Un stade, ça s'entend avant de se voir. Écoute-moi cette foule.",
+    "match_off": "Comme tu veux. Les gars joueront en silence.",
+    "voix": "Moi, je parle volontiers. Tu m'entends bien ?",
+    "voix_test": "Voilà ma voix. Elle te convient ?",
+    "voix_off": "Compris. Je me tais, je reste dans ma bulle.",
+    "notation": "Entendu, je note comme ça.",
+    "attributs": "Entendu, je compte comme ça.",
+    "effets": "Les petits bruits des boutons. Un clic, et on sait que c'est pris.",
+    "fin": "Voilà, la maison est réglée. Entre, c'est ouvert.",
+    "sans_son": "Je n'entends aucune sortie son. On y reviendra."
+  },
+  "enregistrees": ["ouverture", "musique", "musique_off", "match", "match_off", "voix", "voix_test", "effets", "fin"]
+}

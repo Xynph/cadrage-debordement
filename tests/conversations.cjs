@@ -5,6 +5,11 @@
 // suivi existant ; rupture quand la patience est épuisée ; plafond de 4 phrases ; rien de chiffré à l'écran ; journal
 // mêlé (anciennes commandes, puis conversation interrompue) repris à l'identique, et la même phrase redite après
 // reprise donne la même réaction (aucun nouveau tirage).
+// Neuf moteurs Monde de suite : 3,4 Go encore vivants en fin de suite (24/12/2026), le tas par défaut (4 Go) débordait en CI.
+if(!process.execArgv.some(a=>a.startsWith('--max-old-space-size'))){
+ const r=require('node:child_process').spawnSync(process.execPath,['--max-old-space-size=6144',...process.execArgv,__filename,...process.argv.slice(2)],{stdio:'inherit'});
+ process.exit(r.status??1);
+}
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {settleClubMeetings}=require('./helpers/club-meetings.cjs');
 const {createBridge}=require('../native/engine/worker.cjs');
@@ -208,7 +213,7 @@ q.go('shutdown');
 // --- Lot 5 : courriers qui demandent à te voir -> « Le recevoir » (même panneau) ------------------------------------------
 // Banque : sujet « cadre » et ouvertures « il a écrit » ; aucun chiffre ni variable chiffrée, tutoiement.
 assert.equal(D.sujets.cadre.ouverture,'cad.debut');
-for(const [type,mo] of Object.entries(D.sujets.temps_jeu.courrier))assert.ok(['temps_de_jeu','relance_temps_de_jeu','promesse_rompue'].includes(type)&&D.moments[mo]&&!D.moments[mo].final,type);
+for(const [type,mo] of Object.entries(D.sujets.temps_jeu.courrier))assert.ok(['temps_de_jeu','relance_temps_de_jeu','promesse_rompue','role_avertissement','role_ultimatum','role_depart'].includes(type)&&D.moments[mo]&&!D.moments[mo].final,type);
 const cadreTexte=JSON.stringify([D.sujets.cadre,Object.entries(D.moments).filter(([k])=>/^(cad|tjc)\./.test(k)),Object.entries(D.phrases).filter(([k])=>k.startsWith('cad.'))]);
 assert.ok(!/[0-9]|\{(matchs|minutes)\}/.test(cadreTexte),'aucun chiffre dans la banque « cadre » ni dans les ouvertures du courrier');
 assert.ok(!/\bvous\b/i.test(cadreTexte),'tutoiement');

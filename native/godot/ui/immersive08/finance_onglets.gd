@@ -2,6 +2,7 @@ extends RefCounted
 ## Finances : barre des « onglets chiffrés » (structure B choisie par Léo le 07/12), commune aux six onglets.
 ## Chaque onglet porte son chiffre (verdict, trésorerie, salaires, transferts, résultat prévu, rang financier) :
 ## plus de colonne répétée à gauche du contenu.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -32,11 +33,11 @@ static func chiffres(app: Control, accounts: Dictionary, finance: Dictionary, v:
 	var resultat: Variant = saison.get("resultatPrevu") if saison is Dictionary else v.margin
 	var budget := ["—", Charte.IVOIRE]
 	if resultat != null:
-		budget = [("+" if float(resultat) > 0.0 else "") + U.amount(resultat) + ("" if saison is Dictionary else " /sem."), Charte.PERTE if float(resultat) < 0.0 else Charte.GAIN]
+		budget = [("+" if float(resultat) > 0.0 else "") + U.amount(resultat) + (" " + LF.unite("budget") if saison is Dictionary else " " + LF.unite("marge")), Charte.PERTE if float(resultat) < 0.0 else Charte.GAIN]
 	return {
 		"summary": [str(v.mot).to_upper(), [Pieces.VERT, Pieces.ORANGE, Pieces.ROUGE][palier] if palier >= 0 else Charte.IVOIRE],
 		"cash": [U.amount(tresorerie), Charte.PERTE if tresorerie != null and float(tresorerie) < 0.0 else Charte.MORAL],
-		"wages": [G.salary_amount(P.payroll(app.model).players_weekly) + " " + G.salary_period(true), Charte.CONFIANCE],
+		"wages": [LF.montant_paie_de(P.payroll(app.model), "paid") + " " + LF.unite("salaires_joueurs"), Charte.CONFIANCE],
 		"transfers": transferts,
 		"budget": budget,
 		"clubs": [rang_financier(accounts.get("clubs", [])), Charte.ATTRIBUT_55],

@@ -23,9 +23,10 @@ module.exports={
   // Ils restent possibles pendant un rendez-vous ; le pack n'est appliqué qu'à l'affichage (voir docs/packs-pendant-un-rendez-vous.md).
   // Suivre un club (fiche club) ou un joueur d'un autre club (marché entre clubs) : simple préférence de lecture, permise
   // pendant un rendez-vous.
+  // Réglage « Conseil : Exigeant / Détente » (renvoi-manager.cjs) : possible à tout moment depuis les Réglages.
   // Choix d'un contrat sur le récap de saison : une intention appliquée à « Nouvelle saison ». La scène est en plein
   // écran : ce choix ne doit ni attendre un rendez-vous ni en faire naître un qu'on ne pourrait pas ouvrir d'ici.
-  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow'];
+  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow','renvoi_detente'];
   const passive=command=>readCommands.includes(command)||presentationCommands.includes(command);
   // Refus d'une action pendant un rendez-vous obligatoire : nommer CE rendez-vous et dire où le trouver (recette native
   // du 16/11/2026 : le message générique laissait le joueur sans piste en début de carrière).
@@ -191,6 +192,17 @@ module.exports={
    }
    st.observed={context:c,players,objectives,warning};promote(st);
   }
+  // Départs et guérisons survenus après observe() dans la même commande (1er juillet, fin de prêt, joker médical, clause : worker.cjs) :
+  // le point médical d'un joueur qui n'est plus au club, ou qui n'a plus rien à décider, expire comme dans observe(). Sinon la
+  // carrière était refusée (« joueur absent ou suivi médical indisponible ») et la journée ne pouvait plus passer. Sans marque de
+  // journal : validate() refusait déjà cet état, aucune ligne acceptée ne le contient.
+  function expirer(){
+   const st=S?.clubMeetings;if(!st||!hasClub())return;
+   const du=e=>e?.kind!=='medical'||roster().some(p=>p.id===e.playerId&&(e.completed||p.injury>0||stage(p)==='reprise'));
+   if(du(st.current)&&st.queue.every(du))return;
+   if(!du(st.current))st.current=null;
+   st.queue=st.queue.filter(du);promote(st);
+  }
   function guard(command,payload={}){
    const st=S?.clubMeetings,e=st?.current||st?.queue?.[0];
    if(!hasClub()||!e||passive(command)||command==='new_career')return true;
@@ -247,6 +259,6 @@ module.exports={
    return true;
   }
   function clearTransient(){advanceFrom=null;}
-  return {project,validate,execute,observe,guard,installHooks,clearTransient};
+  return {project,validate,execute,observe,expirer,guard,installHooks,clearTransient};
  }
 };

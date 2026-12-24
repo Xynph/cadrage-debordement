@@ -3,6 +3,7 @@ extends RefCounted
 ## tranches, affichage anticipé d'une décision, horloge du direct d'origine).
 ## Fonctions statiques ; `m` est la coque (main.gd), qui garde l’état et les noms appelés de l’extérieur.
 const Amicaux = preload("res://ui/amicaux.gd")
+const CeSoirPage = preload("res://ui/immersive08/ce_soir_page.gd")
 const G = preload("res://ui/game_skin.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -24,18 +25,24 @@ const BarreTemps = preload("res://ui/barre_temps.gd")
 const ActionObligatoire = preload("res://ui/action_obligatoire.gd")
 const TacticsRoles = preload("res://ui/immersive08/tactics_roles.gd")
 const ROLE_QUEUE_REFUSAL := "role_queue_refusal"
-const CAREER_REPLACEMENTS := ["new_career", "import", "recover_profile", "restore_checkpoint"]
+const CAREER_REPLACEMENTS := ["new_career", "import", "recover_profile", "restore_checkpoint", "restore_previous"]
 const FicheClub = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const AccueilPages = preload("res://ui/immersive08/accueil_pages.gd")
 const ManagerPlanning = preload("res://ui/manager_planning.gd")
 ## « Continuer » : tranche de calcul du moteur entre deux mises à jour du panneau (date qui défile, « Arrêter »).
 const CONTINUE_SLICE_MS := 700
 ## Commandes de lecture pure (aucun changement d'état de carrière).
-const READ_ONLY_COMMANDS := ["prets_sheet", "club_sheet", "match_sheet", "national_edition", "national_xv", "competition_stats", "measure_checkpoint"]
+const READ_ONLY_COMMANDS := ["prets_sheet", "prets_entrants_sheet", "base_joueurs", "effectif_juillet", "club_sheet", "succes_carriere", "match_sheet", "national_edition", "national_xv", "national_groupe", "competition_stats", "measure_checkpoint"]
 
 ## Réponse du moteur, après la pose éventuelle du panneau d'entrée dans le direct (main.gd, _receive_model).
 static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	var receive_us := Time.get_ticks_usec()
+	# Planificateur › « Après le 1er juillet » : sa projection n'est valable que tant qu'aucune commande n'a changé la carrière
+	# (délégation du directeur sportif, choix du récap, prolongation, vente…). Seule une lecture pure la garde, réussie ou non : une lecture en
+	# échec ne doit pas effacer la marque de demande (sinon la page redemande en boucle au lieu d'offrir « Réessayer »).
+	if not m.last_command in READ_ONLY_COMMANDS:
+		m.remove_meta("plan_juillet")
+		m.remove_meta("plan_juillet_demande")
 	# Une lecture moteur sans changement d'état (fiche club) ne périme pas les lecteurs suspendus.
 	if is_instance_valid(m.navigation_controller) and not (m.bridge.last_response_ok and m.last_command in READ_ONLY_COMMANDS): m.navigation_controller.invalidate_readers()
 	if m._startup_trace and not m._startup_model_seen:
@@ -54,6 +61,17 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		or (received_command == "career_slots" and bool(m.bridge.career_reopened))
 		or (m._has_career() and value.get("club") is Dictionary and SquadViews.U.career_identity(m.model) != SquadViews.U.career_identity(value))))
 	var reset_career_ui: bool = career_changed
+	# « Précédemment » (ligne du Bureau) : armée à chaque reprise d'une carrière existante (ouverture du jeu, sauvegarde ouverte,
+	# import, retour à un point de reprise), jamais reportée d'une carrière à l'autre ; elle part dès qu'on avance (voir
+	# `surveiller`, appelé plus bas, et continue_payload). Pur affichage : rien n'est écrit dans la carrière.
+	var ligne_precedemment: Script = load("res://ui/immersive08/office_precedemment.gd")
+	if career_changed: ligne_precedemment.armer(m, false)
+	if response_ok and value.get("club") is Dictionary and (sauvegarde_ouverte or received_command in ["import", "restore_checkpoint"] or (received_command == "snapshot" and not m._reconnexion_en_cours and not m.has_meta("precedemment_demarre"))):
+		if received_command == "snapshot": m.set_meta("precedemment_demarre", true)
+		ligne_precedemment.armer(m, true, str(value.get("meta", {}).get("calendarToday", "")))
+	# Alerte « Effectif au 1er juillet » montrée dans l'ancienne carrière : sa confirmation ne doit jamais suivre dans une autre
+	# (création, import, chargement d'une sauvegarde, autre identité).
+	if career_changed and is_instance_valid(m.continue_progress): m.continue_progress.alerte_vue_palier = -1
 	if not career_changed:
 		if received_command == "scout_mission": load("res://ui/immersive08/recherche_ciblee.gd").apres_reponse(m, response_ok, value)
 		if response_ok and received_command == "snapshot" and value.get("club") is Dictionary and m.has_meta("recherche_ciblee_envoi"):
@@ -67,7 +85,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if response_ok and value.get("meta", {}).get("advanceUntilEvent") is Dictionary:
 			# Imprévu : la fenêtre d'avance cède tout de suite la place à celle de l'imprévu (ui/imprevu_fenetre.gd).
 			var arret: Variant = value.meta.advanceUntilEvent.get("stop")
-			if arret is Dictionary and str(arret.get("kind", "")) == "imprevu": m.continue_progress.dismiss()
+			if arret is Dictionary and str(arret.get("kind", "")) in ["imprevu", "dilemme"]: m.continue_progress.dismiss()
 			else: m.continue_progress.finish(value.meta.advanceUntilEvent, value)
 		else: m.continue_progress.dismiss()
 	if received_command == CareerProgression.CONTINUE_COMMAND and m._decision_due(value, response_ok): m.call_deferred("_open_reprise_decision")
@@ -79,6 +97,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if not live_opening and (not response_ok or m.queued_action.is_empty() or not (received_command == "tick" or Etat.shows_wait_panel(str(m.queued_action.get("command", ""))))):
 		m.command_wait_overlay.dismiss()
 	SquadViews.U.remember(m)
+	# « Ce soir » : le direct se ferme avec la fin de match, ses notes sont gardées pour l'écran du soir.
+	if response_ok and received_command == "finish_round" and model_before.get("live") is Dictionary and model_before.live.get("direct") is Dictionary and model_before.live.direct.get("notes") is Dictionary:
+		m.set_meta("ce_soir_notes", model_before.live.direct.notes.duplicate(true))
 	m.model = value
 	# Autre carrière : la mémoire de « Continuer » ne la suit pas (réouverture à l'identique : conservée).
 	# Moteur reparti sans carrière (« Nouvelle carrière ») : rien n'est encore remplacé, la création peut être annulée.
@@ -97,6 +118,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if not response_ok and not m.queued_action.is_empty(): m.set_meta(ROLE_QUEUE_REFUSAL, true)
 	# Décision suivante déjà en file et déjà affichée : elle reste affichée jusqu'à sa propre réponse.
 	if response_ok and m.queued_action.get("optimistic") is Array: m.model = Optimistic.apply(m.model, m.queued_action.optimistic)
+	load("res://ui/immersive08/office_precedemment.gd").surveiller(m)
 	if m.model.get("meta", {}).has("seasonStartYear"): SeasonLabel.start_year = int(m.model.meta.seasonStartYear)
 	# Écrans de transfert : l'affaire change d'étape, la page suit (rien ne s'affiche ici, le rendu qui suit la lit).
 	if response_ok and (received_command.begins_with("affaire_") or received_command in ["transfer_budget_extension", "sale_answer"]): load("res://ui/immersive08/transfert_kit.gd").apres_reponse(m, received_command, response_ok)
@@ -154,7 +176,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 		if not arrivee.is_empty():
 			if bool(arrivee.get("oublier", true)): MainNavigation.arrive_at(m, str(arrivee.route))
 			else: m.route = str(arrivee.route)
-		elif m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint"] or not reception_id.is_empty()):
+		elif m._has_career() and (received_command in ["new_career", "next_season", "finish_round", "restore_checkpoint", "restore_previous"] or not reception_id.is_empty()):
 			m._reset_reception(reception_id)
 			if m.has_meta("press_mail_origin"): m.remove_meta("press_mail_origin")
 			m.route = "Réception"
@@ -188,6 +210,9 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	# Amical validé (ni résultat officiel ni presse) : retour au Bureau.
 	if response_ok and received_command in ["finish_round", "match_talk_continue"] and m._live().is_empty() and model_before.get("live") is Dictionary and Amicaux.est(model_before.get("next")):
 		MainNavigation.arrive_at(m, "Bureau")
+	# « Ce soir » : après un match officiel fini, le moment du soir (Gabi, joueurs, prochain adversaire, arrêt doux) avant la Réception.
+	elif response_ok and received_command == "finish_round" and m._has_career() and m._live().is_empty() and model_before.get("live") is Dictionary and not CeSoirPage.donnees(m).is_empty():
+		MainNavigation.arrive_at(m, "Ce soir")
 	var mentorat_affecte: bool = response_ok and received_command == "staff_mentor_assign" and load("res://ui/immersive08/club_pages.gd").apres_affectation(m)
 	var contextual_handled: bool = is_instance_valid(m.contextual_director) and m.contextual_director.sync(received_command, response_ok)
 	if contextual_handled:
@@ -445,9 +470,13 @@ static func render_on_release(m: Control) -> void:
 ## « Continuer » : tranches partielles (le moteur répond au bout de CONTINUE_SLICE_MS avec la date atteinte),
 ## arrêts réglés dans les préférences. Les arrêts obligatoires (match, rendez-vous, presse) ne se règlent pas.
 static func continue_payload(m: Control, from_date: String) -> Dictionary:
+	load("res://ui/immersive08/office_precedemment.gd").armer(m, false)
 	var stops := CareerProgression.continue_stops(m.user_preferences.data)
 	# L'avance de plusieurs jours s'arrête au jour où un courrier arrive (ui/regle_courrier.gd).
 	if RegleCourrier.active(): stops.courrier = true
+	# Alerte « Effectif au 1er juillet » réellement montrée par la dernière arrivée : le moteur la marque vue (jamais avant).
+	var vue: int = int(m.continue_progress.alerte_vue_palier) if is_instance_valid(m.continue_progress) else -1
+	if vue >= 0: stops.alerteVue = vue
 	return {"fromDate": from_date, "budgetMs": CONTINUE_SLICE_MS, "partial": true, "stops": stops}
 
 static func continue_context(m: Control) -> Dictionary:

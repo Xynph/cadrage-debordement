@@ -17,7 +17,11 @@ const Reponses = preload("res://ui/immersive08/reception_reponses.gd")
 const Haut = preload("res://ui/immersive08/reception_lettre_haut.gd")
 const Arbitre = preload("res://ui/immersive08/reception_arbitre.gd")
 const Bilan = preload("res://ui/immersive08/reception_bilan.gd")
+const Souvenir = preload("res://ui/immersive08/reception_souvenir.gd")
 const Tableau = preload("res://ui/immersive08/reception_tableau.gd")
+const Crise = preload("res://ui/immersive08/reception_crise.gd")
+const Recit = preload("res://ui/immersive08/reception_recit.gd")
+const Veille = preload("res://ui/immersive08/reception_veille.gd")
 
 ## Hauteur de l'en-tête teinté (expéditeur, objet, outils) ; le contenu commence dessous.
 const ENTETE := 134.0
@@ -99,13 +103,24 @@ static func _letter(app: Control, message: Dictionary, width: float) -> PanelCon
 		if not (selection.pastilles as Array).is_empty(): blocs.append(Tableau.pastilles(selection.pastilles, width))
 		blocs.append(_table_selection(app, message, selection, width))
 	if not joueur.is_empty(): blocs.append(Haut.bandeau_joueur(app, message, joueur, width))
+	# Courrier de blessure : les solutions au poste, sous la carte du blessé et avant le texte du médecin.
+	var solutions: Control = load("res://ui/immersive08/blessure_solutions.gd").bloc_mail(app, message, width)
+	if solutions != null: blocs.append(solutions)
 	# Décision sur un joueur : la comparaison au poste vient avant le texte, sous les yeux au moment de répondre.
 	var poste: Control = null if joueur.is_empty() else Tableau.comparaison(app, message, joueur, width)
 	var decision := poste != null and bool(poste.get_meta("decision", false))
 	if decision: blocs.append(poste)
-	if selection.is_empty() or not bool(selection.complet):
+	# Débuts d'un jeune : le moment, le score et le Niveau disent tout le texte.
+	var debut: Control = load("res://ui/immersive08/reception_debut.gd").bloc_mail(app, message, width)
+	if debut != null: blocs.append(debut)
+	elif selection.is_empty() or not bool(selection.complet):
 		blocs.append(_texte(app, message, joueur, width))
 		if not selection.is_empty(): blocs.append(_table_selection(app, message, selection, width))
+	# Lettre de départ du suivi : une carte par joueur parti (ils n'existent plus dans le jeu, la carte vient de la lettre).
+	var cartes: Variant = message.get("club_mail", {}).get("cartes") if message.get("club_mail") is Dictionary else null
+	if cartes is Array:
+		for carte: Variant in cartes:
+			if carte is Dictionary: blocs.append(Haut.carte_partant(message, carte, width))
 	var echeances := Tableau.echeances(app, message, width)
 	if echeances != null: blocs.append(echeances)
 	if poste != null and not decision: blocs.append(poste)
@@ -123,8 +138,9 @@ static func _table_selection(app: Control, message: Dictionary, selection: Dicti
 
 ## Texte du courrier : noms de joueurs et de clubs en liens ; le clic ouvre la fiche.
 static func _texte(app: Control, message: Dictionary, joueur: Dictionary, width: float) -> RichTextLabel:
-	var plain := Tableau.texte_en_lettres(app, joueur, str(message.get("text", "")))
-	var pixels := maxi(12, C.px(24))
+	var lu := Messages.texte_sans_avis(message) if Messages.attend(app, message) else str(message.get("text", ""))
+	var plain := Tableau.texte_en_lettres(app, joueur, lu)
+	var pixels := maxi(C.plancher, C.px(24))
 	var flags := TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE | TextServer.BREAK_MANDATORY
 	var measured := C.BODY.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, float(C.px(width)), pixels, -1, flags)
 	var line_height := C.BODY.get_height(pixels)
@@ -173,7 +189,10 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		fiche = Analyste.bloc_mail(app, message.club_mail, content_width - 12.0)
 		if fiche == null:
 			fiche = Arbitre.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")), Canvas._deadline(app, message, true), bool(Reading.status(message, app.model).get("urgent", false)))
+			if fiche == null: fiche = Souvenir.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			if fiche == null: fiche = Bilan.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
+			if fiche == null: fiche = Crise.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
+			if fiche == null: fiche = Recit.bloc_mail(app, message.club_mail, content_width - 12.0, str(message.get("subject", "")))
 			titre_propre = fiche != null
 	_entete(card, app, state, message, mark, titre_propre)
 	# Contenu puis, juste dessous, pièces liées, « TA RÉPONSE » et actions ; rappel Espace en bas du mail.
@@ -195,6 +214,16 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		attachments = Concerne._attachments(probe,app,state,message,0,focused,false,reading_width)
 	probe.free()
 	var room := maxf(80.0, hint_base - 34 - footer - (attachments + 12 if attachments > 0 else 0.0) - 18 - body_top)
+	# Analyse vidéo : la zone de lecture n'est jamais plus courte que le panneau quand l'écran a la place. S'il ne tient pas,
+	# le bouton d'ouverture passe sur la rangée du bas, à gauche de « Non lu suivant » (libre), et la rangée « Concerné »
+	# (club adverse, déjà dans le titre) cède sa place : la zone reprend toute la hauteur du pied.
+	var sur_rangee_bas := false
+	if fiche != null and _analyse_mail(message) and bande <= 0.0 and attachments <= 0.0 and fiche.custom_minimum_size.y / C.density + 12.0 + 26.0 > room:
+		sur_rangee_bas = true
+		concerned = {}
+		room = maxf(room, hint_base + 8.0 - 18.0 - body_top)
+	# Veille du derby : remplace la lettre dans la place restante, l'en-tête garde l'objet.
+	if fiche == null and press.is_empty(): fiche = Veille.bloc_mail(app, message, content_width - 12.0, room)
 	var content: Control
 	if not press.is_empty():
 		content = Coupure._clipping(app, message, press, Canvas._w-2*Canvas.PAD-14)
@@ -249,7 +278,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 	else: _pied(card, app, message, height)
 	D.place(bottom, Rect2(0, top, Canvas._w, y))
 	# Plus de rappel « Espace : message non lu suivant » : dans la coque commune, Espace = Continuer partout.
-	_settle_reading.call_deferred(scroll, bottom, (hint_base - 34) * C.density)
+	_settle_reading.call_deferred(scroll, bottom, (hint_base + 8.0 + Canvas._h(46) if sur_rangee_bas else hint_base - 34) * C.density)
 
 ## Analyse vidéo du dernier match : son panneau remplace la lettre (pas de bandeau du joueur).
 static func _analyse_mail(message: Dictionary) -> bool:
@@ -430,9 +459,34 @@ static func _settle_reading(scroll: ScrollContainer, footer: Control, limit: flo
 		extra.queue_free()
 		spare = limit - (footer.position.y + footer.size.y)
 	var grow := minf(missing, spare)
-	if grow <= 0.5: return
-	scroll.size.y += grow
-	footer.position.y += grow
+	if grow > 0.5:
+		scroll.size.y += grow
+		footer.position.y += grow
+	if _analyse_mail_ouvert(scroll): _indice_suite(scroll)
+
+## Le message d'analyse est ouvert dans cette zone de lecture ?
+static func _analyse_mail_ouvert(scroll: ScrollContainer) -> bool:
+	return scroll.find_child("AnalysteMatch", true, false) != null
+
+## Indice de défilement discret (jamais de texte, ni animation, ni son) : un petit chevron en bas de la zone, tant que
+## le contenu continue sous la zone visible et que la zone n'a pas pu s'agrandir assez.
+static func _indice_suite(scroll: ScrollContainer) -> void:
+	var content := scroll.get_child(0) as Control
+	var card := scroll.get_parent() as Control
+	if content == null or card == null: return
+	var indice := Polygon2D.new()
+	indice.name = "InboxLectureSuite"
+	indice.color = C.MUTED
+	var t := C.px(7.0)
+	indice.polygon = PackedVector2Array([Vector2(-2.0 * t, -t), Vector2(2.0 * t, -t), Vector2(0.0, t)])
+	card.add_child(indice)
+	var maj := func() -> void:
+		if not is_instance_valid(scroll) or not is_instance_valid(indice) or not is_instance_valid(content): return
+		var reste := content.get_combined_minimum_size().y - float(scroll.scroll_vertical) - scroll.size.y
+		indice.visible = reste > C.px(6.0)
+		indice.position = Vector2(scroll.position.x + scroll.size.x - C.px(34.0), scroll.position.y + scroll.size.y - C.px(18.0))
+	scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: maj.call())
+	maj.call()
 
 ## Hauteur (px) d'un contenu à largeur donnée, mesurée tout de suite (conteneurs triés hors de l'arbre) :
 ## les réponses se placent juste sous le contenu, sans attendre une image.

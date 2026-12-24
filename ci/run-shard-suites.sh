@@ -90,7 +90,8 @@ budget() {
     tests/native-presentation-persistence.cjs) echo 420s ;;
     # Candidatures de sélectionneur (07/12/2026) : six carrières courtes, rejeu de journal et 150 graines × 2 saisons
     # de tirages d'offres spontanées : 140 s en local.
-    tests/selections-candidature.cjs) echo 600s ;;
+    # 24/12/2026 : 303 à 519 s vertes en CI du 20 au 22/12, coupée à 600 s le 24 ; 527 s en local sous charge. Budget ≈ 2 fois, contrôles inchangés.
+    tests/selections-candidature.cjs) echo 1200s ;;
     # Amicaux confiés au staff (07/12/2026) : carrière jusqu'à fin août, trois amicaux et reprise du journal coupé : 97 s en
     # local, coupé au délai par défaut (180 s) sur runner chargé.
     tests/amicaux-staff.cjs) echo 600s ;;
@@ -234,6 +235,8 @@ budget() {
     tests/world-zones-classement.cjs) echo 360s ;;
     # Phases finales (tableau projeté) : saison Monde entière jouée semaine par semaine, tableau comparé aux affiches ; 385 s en local.
     tests/phases.cjs) echo 1200s ;;
+    # Fautes par poste (#2017) : deux carrières Monde, 200 matchs chacune remis au même état avant chaque match ; environ 3 min en local.
+    tests/fautes-par-poste.cjs) echo 900s ;;
     # Cartons réalistes (#912) : carrière Monde + 80 matchs rejoués, ~90 s en local.
     tests/cartons-realistes.cjs) echo 420s ;;
     # Pénalité jouée à la main : 148 s de poids, au ras du cap de 180 s ; le crochet du pilotage dans skill() coûte ~5-10 % (#912).
@@ -244,9 +247,11 @@ budget() {
     # (405 s relevées en CI le 07/12 sur une limite de 420 s : marge portée à 600 s ; mesure inchangée.)
     tests/effets-simules-mesure.cjs) echo 600s ;;
     # Effets des sélections simulées (F2, #1608) : sélectionneur seul d'une saison jouée jour par jour jusqu'au 31/03 (242 camps), 538 s en local ; 180 s dépassées en CI (Suites 7/17). Budget ≈ 3 fois la mesure ; contrôles et seuils inchangés.
-    tests/selections-effets-simules.cjs) echo 1800s ;;
+    # 24/12/2026 : 755 à 1266 s vertes en CI du 20 au 23/12, coupée à 2000 s le 24 ; budget ≈ 2,5 fois la plus longue, contrôles inchangés.
+    tests/selections-effets-simules.cjs) echo 3000s ;;
     # Conversations avec les joueurs (#1587, #1601) : carrière Monde, 75 s en local (même mesure sur main et sur la PR F2 #1608) ; 180 s dépassées deux fois en CI sur la PR #1608 (Suites 1/17, runner lent). Budget ≈ 5 fois ; contrôles inchangés.
-    tests/conversations.cjs) echo 420s ;;
+    # 24/12/2026 : 206 à 371 s vertes en CI du 20 au 22/12 ; budget ≈ 2 fois.
+    tests/conversations.cjs) echo 800s ;;
     # Réunion du groupe (lot 6, 07/12) : une carrière Monde remise neuf fois au même point par import, ~2 min en local ; budget ≈ 3 fois.
     tests/conversations-groupe.cjs) echo 420s ;;
     # Sélectionneur seul, été et nomination : ~64 s en local, coupée à 180 s (code 124) en CI (#1570, #1612), runner lent ; suite et mesures inchangées, budget ≈ 6 fois.
@@ -424,7 +429,8 @@ budget() {
     tests/club-cree-saison.cjs) echo 2400s ;;
     # Intitulés de staff (08/12/2026) : quatre carrières Monde dont une partie jouée 16 matchs avec toutes les réponses
     # balayées ; 664 s en local sous charge, coupée à 180 s en CI. Budget ≈ 2 fois la mesure, contrôles inchangés.
-    tests/staff-intitules-anterieurs.cjs) echo 1500s ;;
+    # 24/12/2026 : 947 à 1405 s vertes en CI du 20 au 22/12, coupée à 1528 s le 24 ; contrôles inchangés.
+    tests/staff-intitules-anterieurs.cjs) echo 2700s ;;
     *) echo 900s ;; # Défaut relevé de 180 à 900 s (08/12/2026, accord du directeur) : durée de contrôle seulement.
   esac
 }

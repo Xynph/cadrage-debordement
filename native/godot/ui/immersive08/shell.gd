@@ -19,6 +19,7 @@ const PlayerCanvas = preload("res://ui/immersive08/player_canvas.gd")
 const FichePage = preload("res://ui/immersive08/fiche_page.gd")
 const StaffFiche = preload("res://ui/immersive08/staff_fiche.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
+const CeSoir = preload("res://ui/immersive08/ce_soir_page.gd")
 const Training = preload("res://ui/immersive08/training_canvas.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
 const Recruitment = preload("res://ui/immersive08/recruitment_canvas.gd")
@@ -34,6 +35,7 @@ const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Comparateur = preload("res://ui/immersive08/comparateur_canvas.gd")
 const EuropePage = preload("res://ui/immersive08/europe_canvas.gd")
 const DoublonPage = preload("res://ui/immersive08/doublon_page.gd")
+const SuiviPage = preload("res://ui/immersive08/suivi_page.gd")
 const Locker = preload("res://ui/immersive08/locker_canvas.gd")
 const Career = preload("res://ui/immersive08/career_canvas.gd")
 const Selections = preload("res://ui/international_view.gd")
@@ -70,6 +72,7 @@ const GROUPS = [
 	["Effectif", "Effectif", ["Effectif", "Vestiaire"]],
 	["Tactique", "Composition", ["Composition", "Préparation", "Plan de jeu", "Match"]],
 	["Recrutement", "Recrutement", ["Recrutement"]],
+	["Suivi", "Suivi", ["Suivi"]],
 	["Club", "Club", ["Club", "Staff", "Travail du club", "Stratégie"]],
 	["Finances", "Finances", ["Finances"]],
 	["Compétitions", "Classements", ["Classements", "Calendrier", "Rivalités"]],
@@ -142,6 +145,8 @@ static func render(app: Control) -> bool:
 	var reference := Vector2(2560,1440)*C.density
 	Outils._coque_factor = maxf(.5, Outils._predicted_factor(Vector2(physical), reference))
 	Outils._coque_floor = ceili(12.0 / Outils._coque_factor - .001)
+	# Corps de texte des pages : 12 px RÉELS une fois le gabarit réduit par _fit_layout (13 en coque dès 1280 × 720 et 1920 × 1080).
+	C.plancher = maxi(12, Outils._coque_floor)
 	_fit_layout(app.root_content,layout,reference)
 	app.root_content.resized.connect(_fit_layout.bind(app.root_content,layout,reference))
 	var shell := C.h(0)
@@ -325,6 +330,7 @@ static func _dedicated_page(app: Control, size: Vector2i) -> Script:
 	if app.route == Comparateur.ROUTE: return Comparateur
 	if app.route == EuropePage.ROUTE: return EuropePage
 	if app.route == DoublonPage.ROUTE: return DoublonPage
+	if app.route == SuiviPage.ROUTE: return SuiviPage
 	# Fiche complète d'une piste du marché ou d'un Espoir (clic sur le nom), à toutes les tailles.
 	if not FichePage.actuelle(app).is_empty(): return FichePage
 	# Fiche d'un membre du staff : la même page que la fiche joueur, à toutes les tailles.
@@ -365,12 +371,13 @@ const RAIL_SECTIONS := [
 	["Effectif", "Effectif", ["Effectif", "Vestiaire"]],
 	["Tactique", "Composition", ["Composition", "Préparation", "Plan de jeu", "Match"]],
 	["Recrutement", "Recrutement", ["Recrutement"]],
+	["Suivi", "Suivi", ["Suivi"]],
 	["Club", "Club", ["Club", "Staff", "Travail du club", "Stratégie"]],
 	["Finances", "Finances", ["Finances"]],
 	["Compétitions", "Classements", ["Classements", "Calendrier", "Rivalités", "Fiche club"]],
 	["Formation", "Formation", ["Formation", "Centre", "Suivi des jeunes"]],
 ]
-const RAIL_NATION := [["Réception", "Réception", ["Réception"]], ["Sélections", "Sélections", ["Sélections"]], ["Calendrier", "Calendrier", ["Calendrier"]]]
+## Sélectionneur sans club : ui/menu_selection.gd.
 ## Écrans propres à la coque (aucune fenêtre) : résultats de recherche et réglages.
 const SHELL_ROUTES := ["Recherche", "Réglages", "Comparateur", "Préparation Europe", "Doublon"]
 const RAIL_WIDTH := 309.0
@@ -393,7 +400,7 @@ const RAIL_TEXT := 29.0
 ## Rayon 6 px de la charte (pastilles, touches, cases) en unités de référence.
 const RAYON_PETIT_REF := Charte.RAYON_PETIT / 0.75
 ## Icônes du rail (famille au trait d'icon-paths.json), gris-vert au repos, PANNEAU sur l'entrée active.
-const RAIL_ICONS := {"Bureau":"home", "Réception":"mail", "Effectif":"people", "Tactique":"tactic", "Recrutement":"search",
+const RAIL_ICONS := {"Bureau":"home", "Réception":"mail", "Effectif":"people", "Tactique":"tactic", "Recrutement":"search", "Suivi":"star",
 	"Club":"shield", "Finances":"money", "Compétitions":"trophy", "Formation":"school", "Sélections":"flag",
 	"Calendrier":"calendar"}
 const TOPBAR_HEIGHT := 64.0
@@ -413,6 +420,7 @@ static func _open_current_calendar(app: Control) -> void:
 static func _existing_page(app: Control, immersive_match: bool) -> void:
 	match app.route:
 		"Réception": app.body.add_child(Reception.build(app))
+		"Ce soir": app.body.add_child(CeSoir.build(app))
 		"Sélections":
 			var page := Selections.build(app)
 			app.body.add_child(page)
@@ -467,7 +475,7 @@ const FOND_OPACITE_BUREAU := 0.62
 const FONDS := {"Bureau":"fond-bureau", "Réception":"mail-finances", "Effectif":"fond-effectif",
 	"Vestiaire":"vestiaire-avant-match-neutre", "Composition":"fond-composition", "Préparation":"fond-tactique",
 	"Plan de jeu":"mail-meteo-alerte", "Recrutement":"fond-transferts", "Club":"tribune-vide", "Stratégie":"mail-sponsor",
-	"Travail du club":"fond-medical", "Finances":"fond-finances", "Calendrier":"fond-calendrier",
+	"Travail du club":"fond-medical", "Finances":"fond-finances", "Calendrier":"fond-calendrier", "Ce soir":"fond-bureau",
 	"Classements":"fond-classements", "Rivalités":"mail-rivalite", "Formation":"fond-jeunes", "Centre":"mail-jeunes",
 	"Suivi des jeunes":"chargement-08", "Sélections":"voyage-aeroport",
 	"Carrière":"titre-nouvelle-carriere", "Réglages":"fond-reglages", "Recherche":"fond-recherche"}

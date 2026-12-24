@@ -10,9 +10,21 @@ static func choregraphe_demande() -> bool:
 static func liaisons_actives() -> bool:
 	return OS.get_environment("CD_MATCH_LIAISON") != "0"
 
-func _sonner(kind: String, camp: int = -1) -> void:
-	var sons: Variant = app.get("soundscape")
-	if is_instance_valid(sons) and sons.has_method("play_shown"): sons.play_shown(kind, camp)
+const MatchSound = preload("res://audio/soundscape.gd")
+
+## Plans dont le début est une frappe de balle (le résultat d'un tir sonne plus tard, à l'écran).
+const FRAPPES := ["goal", "miss", "transformation", "kick", "drop22", "goalLine"]
+
+## Bruits du plan qui commence à l'écran : sifflet, frappe, mêlée, rumeur près de la ligne.
+## L'essai et le résultat d'un tir ont leur propre instant (aplati, ballon passé).
+func _sonner_plan(plan: Dictionary) -> void:
+	var kind := str(plan.get("kind", ""))
+	var scene: Variant = plan.get("scene")
+	var distance: float = MatchSound.scene_distance(scene) if scene is Dictionary else -1.0
+	if kind in FRAPPES: _sonner("kick", _camp_du_plan(plan))
+	# Course vers l'en-but : la rumeur monte pendant la course, la clameur part à l'aplati.
+	elif kind == "try": _sonner("carry", -1, distance)
+	else: _sonner(kind, _camp_du_plan(plan), distance)
 
 ## Le match tel que l'image le permet : pendant un temps fort, le journal s'arrête à
 ## l'action montrée (le moteur a une minute d'avance).
@@ -614,6 +626,10 @@ func _lire_choregraphie(reel: float) -> void:
 			_score = _score_apres(k - 1)
 			index = k
 		_jalon_montre = true
+		# Jalon montré (ballon gagné, porteur plaqué, réception) : ses bruits ; tirs et essai ont les leurs ci-dessous.
+		var kind_jalon := str(tf.plans[index].get("kind", ""))
+		if not kind_jalon in ["try", "goal", "miss", "transformation"]: _sonner_plan(tf.plans[index])
+		if kind_jalon == "carry" and not (index + 1 < tf.plans.size() and str(tf.plans[index + 1].get("kind", "")) == "try"): _sonner("tackle")
 		_image_posee(int(tf.plans[index].get("index", -1)))
 		if str(tf.plans[index].get("kind", "")) == "try":
 			_sonner("try", _camp_du_plan(tf.plans[index]))
@@ -663,7 +679,7 @@ func _jouer(plan: Dictionary) -> void:
 	# La clameur et la légende de l'essai partent quand l'essai est à l'écran : fin de la course,
 	# ou geste d'essai de la vue aplati (course, ballon porté), voir _essai_attendu.
 	_essai_montre = str(plan.get("kind", "")) != "try"
-	if str(plan.get("kind", "")) == "penalty": _sonner("penalty", _camp_du_plan(plan))
+	_sonner_plan(plan)
 	if float(plan.get("mouvement", 0.0)) > 0.0:
 		_depuis = _derniers.duplicate()
 		stage.apply_frame(_image(_interpole(scene, clampf(PAS / float(plan.mouvement), 0.0, 1.0)), false, int(plan.index)))

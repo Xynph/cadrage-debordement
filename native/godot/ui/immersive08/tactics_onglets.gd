@@ -14,9 +14,11 @@ const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Vertical = preload("res://ui/immersive08/tactics_vertical.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Consignes = preload("res://ui/immersive08/preparation_consignes.gd")
 const Combinaisons = preload("res://ui/immersive08/tactics_combinaisons_vues.gd")
@@ -56,7 +58,7 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 	var nom: String = NOMS[onglet]
 	var titre := Kit.titre_page(page, 0, 40, nom, 38, 700)
 	titre.name = "TacticsTabTitle"
-	var x := Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 24
+	var x := Charte.TITRE_FICHE.get_string_size(nom.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 24
 	titre.size.x = (x - 20) * C.density
 	var y := Entete.LIGNE_1 + 4
 	match onglet:
@@ -86,7 +88,10 @@ static func _entete(app: Control, page: Control, onglet: int) -> void:
 		4:
 			var meta: Dictionary = app.model.get("meta", {})
 			var fait := bool(meta.get("trained", false))
-			x += _pastille(page, x, y, "Séance faite" if fait else "Séance à faire", "check" if fait else "train", "TacticsTabSeance", Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
+			# Été vécu : aucune séance n'est à faire, la pastille dit quand elles reprennent.
+			var ete := SeanceEte.mot(app.model)
+			var seance := ete if not ete.is_empty() else "Séance faite" if fait else "Séance à faire"
+			x += _pastille(page, x, y, seance, "check" if fait and ete.is_empty() else "train", "TacticsTabSeance", Charte.IVOIRE_2 if not ete.is_empty() else Pieces.VERT if fait else Pieces.ORANGE, func(): _ouvrir_entrainement(app, 0)) + 10
 			x += _pastille(page, x, y, "Semaine %d" % (int(meta.get("week", 0)) + 1), "calendar", "TacticsTabSemaine", Pieces.BLEU, func(): app._navigate("Calendrier")) + 10
 			Entete.bouton(page, 2248, "Plan d'entraînement", "train", func(): _ouvrir_entrainement(app, 0), "TacticsTabOpenFull")
 		5:
@@ -129,7 +134,7 @@ static func _titre_bloc(page: Control, x: float, y: float, texte: String, couleu
 	var t := Kit.titre(page, x + 16, y + 30, texte, 28, largeur)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	t.name = "TacticsBloc_" + texte.validate_node_name()
-	return x + 16 + Charte.TITRE_FICHE.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density + 18
+	return x + 16 + Charte.TITRE_FICHE.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density + 18
 
 ## Fond d'une carte : panneau presque opaque, comme les plaques posées sur la pelouse.
 static func _fond() -> Color:
@@ -155,7 +160,8 @@ static func _carte(page: Control, zone: Rect2, id: String, choisi: bool, couleur
 	b.add_theme_stylebox_override("hover", survol if actif and not choisi else normal)
 	b.add_theme_stylebox_override("hover_pressed", survol)
 	b.add_theme_stylebox_override("focus", focus)
-	b.disabled = not actif or choisi
+	Ferme.si(b, not actif and not choisi, "ferme", "", Ferme.ECRAN)
+	Ferme.occupe(b, choisi)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not b.disabled else Control.CURSOR_ARROW
 	b.pressed.connect(action)
 	page.add_child(b)
@@ -220,6 +226,7 @@ static func _consignes(app: Control, page: Control) -> void:
 	_zones_liste(app, page)
 	var gauche := Vertical.DROITE
 	var largeur := 2248.0 - gauche
+	if not _intentions_editables(app) and not bool(app.get("waiting")): Ferme.entete(page, Rect2(gauche + 420, HAUT - 2, 220, 38), Ferme.periode(app), "TacticsIntentionsFerme")
 	var bas := _liste_intentions(app, page, gauche, HAUT - 4, largeur, cotes[0], t)
 	_liste_intentions(app, page, gauche, bas + 26, largeur, cotes[1], t)
 
@@ -253,7 +260,8 @@ static func _ligne(parent: Control, rect: Rect2, id: String, choisi: bool, coule
 	b.add_theme_stylebox_override("hover", survol if actif and not choisi else normal)
 	b.add_theme_stylebox_override("hover_pressed", survol)
 	b.add_theme_stylebox_override("focus", focus)
-	b.disabled = not actif or choisi
+	Ferme.si(b, not actif and not choisi, "ferme", "", Ferme.ECRAN)
+	Ferme.occupe(b, choisi)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not b.disabled else Control.CURSOR_ARROW
 	b.pressed.connect(action)
 	parent.add_child(b)
@@ -346,9 +354,10 @@ static func _zone(app: Control, i: int) -> Array:
 ## Ligne d'une zone : n°, nom, pastilles Attaque (bleu) / Défense (violet), état (drapeau = consigne locale, flèches =
 ## plan principal) ; la zone où se joue le match est cerclée de vert. Clic → Plan de jeu.
 static func _ligne_zone(app: Control, parent: Control, rect: Rect2, z: Array, pair: bool) -> void:
-	var fond := Color(Charte.VERT_CLAIR, .12) if z[5] else (Color(Charte.IVOIRE, .035) if pair else Color.TRANSPARENT)
+	var fond := Color(Charte.VERT_CLAIR, .12) if z[5] else Color.TRANSPARENT
 	var plaque := D.rect(parent, rect, fond, 10, Charte.VERT_CLAIR if z[5] else Color.TRANSPARENT)
 	plaque.name = "TacticsZone_%s" % z[6]
+	load("res://ui/survol_ligne.gd").rayer_ligne(plaque, 1 if pair else 0)
 	# Deux lignes, rien ne se chevauche même à 1280 : n° à gauche ; en haut le nom et l'état (aligné à droite, place
 	# réservée) ; en bas les pastilles Attaque / Défense.
 	var h := rect.size.y
@@ -429,13 +438,17 @@ static func _carte_forme(app: Control, page: Control) -> void:
 		pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(pilule, lw / 2.0, 19, texte, 17, couleur, 700, lw, HORIZONTAL_ALIGNMENT_CENTER, true)
 		var court := Kit.casse(str(person.get("name", "")), true)
+		# 1280 × 720 : trop long pour la plaque (corps de 12 px minimum), le nom de famille seul, sans élargir la plaque (l'icône ⓘ du voisin la couvrirait).
+		if C.dense() and Kit.largeur(court, 15) + 6 > 150.0 and court.contains(" "): court = court.substr(court.find(" ") + 1)
 		var nw := minf(150, Kit.largeur(court, 15) + 6)
 		# Plaque sombre sous le nom : il ne se perd plus dans les lignes blanches du terrain.
 		var pw := nw + 16.0
 		var plaque := D.rect(page, Rect2(centre.x - pw / 2.0, centre.y + 49, pw, 24), Color(Charte.PANNEAU, .9), Charte.RAYON_PILULE)
 		plaque.name = "TacticsTabFormePlaque%02d" % numero
 		plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Kit.nom(app, page, Rect2(centre.x - nw / 2.0, centre.y + 49, nw, 24), court, str(person.get("id", "")), "TacticsTabFormeNom%02d" % numero, Charte.IVOIRE, 15)
+		var bouton_nom := Kit.nom(app, page, Rect2(centre.x - nw / 2.0, centre.y + 49, nw, 24), court, str(person.get("id", "")), "TacticsTabFormeNom%02d" % numero, Charte.IVOIRE, 15)
+		# Joueurs voisins quasi collés : l'icône ⓘ monte au-dessus du bout droit du nom (hors de la pilule de condition), pas sur la plaque d'à côté.
+		load("res://ui/carte_joueur_survol.gd").deplacer_info(bouton_nom, Vector2(maxf(nw * C.density - 14.0, (nw + lw) / 2.0 * C.density + 2.0), -14.0))
 
 # --- Alertes des sélections (ligne des onglets) ---------------------------------------------------------------
 
@@ -483,7 +496,8 @@ static func _fenetre_bleus(app: Control, page: Control) -> void:
 			Fenetre.fermer(page, "TacticsBleusFenetre")
 			app._command("set_lineup", {"changes": lot}), "LineupBleusRestAll", true)
 		D.place(faire, Rect2(900 - 28 - faire.size.x / C.density, hauteur - 74, faire.size.x / C.density, 48))
-		faire.disabled = not Selection.editable(app)
+		Ferme.si(faire, not Selection.editable(app) and not app.waiting, Ferme.periode(app))
+		Ferme.occupe(faire, app.waiting)
 
 ## Petite fenêtre des qualifications de la division fédérale : tuiles de chiffres, puis les joueurs de la feuille par carte A/B/C/?.
 static func _fenetre_nationale(app: Control, page: Control) -> void:

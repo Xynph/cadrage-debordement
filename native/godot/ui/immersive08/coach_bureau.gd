@@ -308,7 +308,8 @@ func _carte_premiers_pas(page: Control, rect: Rect2, liste: Array, objectif: Dic
 	ouvrir.tooltip_text = libelle
 	var bouton := D.button(carte, Rect2(rect.size.x - pad - 124 - 24 - 300, (rect.size.y - bouton_h) / 2, 300, bouton_h), str(objectif.libelle), func(): _suivre_premier_pas(action), false, "arrow", true, ACCENT, "GabiPremiersPasAction")
 	bouton.tooltip_text = str(objectif.titre)
-	bouton.disabled = app.waiting or not app._live().is_empty()
+	Ferme.si(bouton, not app._live().is_empty(), "match")
+	Ferme.occupe(bouton, app.waiting)
 	var masquer := D.button(carte, Rect2(rect.size.x - pad - 124, (rect.size.y - bouton_h) / 2, 124, bouton_h), "Masquer", func():
 		PremiersPas.masquer(profile)
 		app.call_deferred("_render"), false, "", true, ACCENT, "GabiPremiersPasMasquer")
@@ -327,10 +328,12 @@ var _nette: Font
 func _police_nette() -> Font:
 	if _nette == null:
 		_nette = C.BOLD
-		if C.BOLD is FontFile:
-			var copie := (C.BOLD as FontFile).duplicate() as FontFile
+		if C.BOLD is FontVariation and (C.BOLD as FontVariation).base_font is FontFile:
+			var copie := ((C.BOLD as FontVariation).base_font as FontFile).duplicate() as FontFile
 			copie.hinting = TextServer.HINTING_NONE
-			_nette = copie
+			var variante := (C.BOLD as FontVariation).duplicate() as FontVariation
+			variante.base_font = copie
+			_nette = variante
 	return _nette
 
 func _suivre_premier_pas(action: Dictionary) -> void:
@@ -497,8 +500,9 @@ func ouvrir_fenetre_premiers_pas() -> void:
 				_suivre_premier_pas(action))
 			bouton.custom_minimum_size = Vector2(maxf(150.0, C.px(300.0)), maxf(32.0, C.px(52.0)))
 			bouton.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			bouton.disabled = app.waiting or not app._live().is_empty()
 			_habiller(bouton, str(objectif.cle) == str(courant.get("cle", "")), Color("2c3236"))
+			Ferme.si(bouton, not app._live().is_empty(), "match")
+			Ferme.occupe(bouton, app.waiting)
 	PetiteFenetreB.enregistrer(calque, fermer_fenetre_premiers_pas)
 	panneau.reset_size()
 	var taille := panneau.get_combined_minimum_size()

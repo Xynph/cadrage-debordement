@@ -59,7 +59,7 @@ static func styled_button(parent: Node, rectangle: Rect2, caption: String, font_
 	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", C.font(700))
-	button.add_theme_font_size_override("font_size", maxi(12, C.px(font_size)))
+	button.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(font_size)))
 	for state in ["font_color", "font_focus_color"]: button.add_theme_color_override(state, color)
 	for state in ["font_hover_color", "font_pressed_color"]: button.add_theme_color_override(state, C.GOLD)
 	var plain := C.box(Color.TRANSPARENT, Color.TRANSPARENT, 4, 0)

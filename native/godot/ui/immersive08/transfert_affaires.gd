@@ -64,8 +64,8 @@ static func construire(app: Control, cadre: Control, titre: Label, _courant: Dic
 	if visibles.is_empty():
 		var vide := D.rect(cadre, Rect2(24, 150, T.LARGEUR - 48, 150), Charte.NOIR_PANNEAU, Charte.RAYON_CARTE)
 		vide.name = "Transfert_affaires_vide"
-		T.pastille(vide, 28, 58, "Aucune affaire", Charte.IVOIRE_3, "mail", "Transfert_affaires_vide_pastille")
-		Kit.lien(vide, Rect2(260, 58, 0, 36), "Marché entre clubs →", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"), "Transfert_affaires_marche", 20)
+		var large := T.pastille(vide, 28, 58, "Aucune affaire", Charte.IVOIRE_3, "mail", "Transfert_affaires_vide_pastille")
+		Kit.lien(vide, Rect2(maxf(260.0, 28.0 + large + 10.0), 58, 0, 36), "Marché entre clubs →", func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub"), "Transfert_affaires_marche", 20)
 		return
 	_entete(cadre)
 	for i in mini(visibles.size(), maximum): _ligne(app, cadre, visibles[i], i)
@@ -106,7 +106,7 @@ static func _ligne(app: Control, cadre: Control, a: Dictionary, rang: int) -> vo
 	ligne.set_meta("statut", str(a.get("statut", "")))
 	ligne.set_meta("etape", int(a.get("etape", 1)))
 	ligne.accessibility_name = "%s · %s" % [str(a.get("nom", "")), resume(a)]
-	Kit.styler_ligne(ligne, Color(Charte.IVOIRE, .03) if rang % 2 == 1 else Color.TRANSPARENT)
+	Kit.styler_ligne(ligne, Color.TRANSPARENT)
 	cadre.add_child(ligne)
 	D.place(ligne, Rect2(24, y, T.LARGEUR - 48, LIGNE - 4))
 	ligne.pressed.connect(func(): T.ouvrir_affaire(app, a, {"kind": "affaires"}))

@@ -9,8 +9,10 @@ const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Charte = preload("res://ui/charte.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 const Plans = preload("res://ui/immersive08/training_group_plans.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
+const Ferme = preload("res://ui/ferme.gd")
 ## Zone : [clé, titre, icône, couleur] ; les trois premières suivent les listes de l'onglet Groupes.
 const ZONES := [["repos", "RÉCUPÉRATION", "renew", Charte.REPOS], ["normal", "COLLECTIF", "train", Charte.NORMAL],
 	["intense", "INTENSIF", "bolt", Charte.INTENSIF], ["infirmerie", "INFIRMERIE", "warning", Charte.PERTE]]
@@ -285,6 +287,15 @@ func _reglages(r: Rect2, bandeau: bool) -> void:
 			fait.tooltip_text = str(motif)
 		boite.add_child(fait)
 		return
+	# Été vécu jour après jour : aucune séance avant l'ouverture du calendrier, donc ni charge, ni plan, ni bouton à régler.
+	var ete := SeanceEte.mot(model)
+	if not ete.is_empty():
+		var attente := TV.pastille("lock", ete, Charte.IVOIRE_2, 18)
+		attente.name = "TrainingSummerWait"
+		attente.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		attente.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		boite.add_child(attente)
+		return
 	var colonne := func() -> BoxContainer:
 		if not bandeau: return boite
 		var c := VBoxContainer.new()
@@ -310,6 +321,8 @@ func _reglages(r: Rect2, bandeau: bool) -> void:
 	priorite.add_child(S.label("Priorité de la semaine", 15, S.GOLD))
 	priorite.add_child(TV.tuiles_priorites(collective.get("options", []), collective.get("selected"), func(id: String): director.command("set_collective_focus", {"focus":id}), collective.get("available", false)))
 	var seance := TV.bouton_seance(_perform_training, disponible)
+	# Panneau fermé : la raison est écrite une fois, sur « Effectuer la séance » ; les tuiles restent seulement grisées.
+	Ferme.si(seance, not disponible, Ferme.periode(app) if locked else "indisponible")
 	if bandeau: charge.add_child(seance)
 	else: boite.add_child(seance)
 
@@ -324,7 +337,7 @@ func _choisir_charge(cle: String) -> void:
 	_dessiner()
 
 func _perform_training() -> void:
-	if model.get("meta", {}).get("trained", false): return
+	if model.get("meta", {}).get("trained", false) or SeanceEte.actif(model): return
 	# Maintaining the plan must preserve the actual collective mode, including
 	# recovery/intensive. A training_plan response may explicitly change it.
 	director.command("train", {"mode":_mode_seance()})

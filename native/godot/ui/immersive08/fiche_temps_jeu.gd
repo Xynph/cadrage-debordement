@@ -13,6 +13,7 @@ const Link = preload("res://ui/entity_link.gd")
 const Sales = preload("res://ui/player_sales_view.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Role = preload("res://ui/role_contrat.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Exigence de chaque rôle (seuils de Léo du 23/11/2026), en chiffres.
 const EXIGENCES := {"titulaire": "50′ de moyenne", "rotation": "20′ de moyenne", "espoir": "1 match sur 4", "appoint": "—"}
@@ -74,6 +75,19 @@ static func _ouvrir_historique(app: Control) -> void:
 static func _prolongation_disponible(app: Control, player: Dictionary) -> bool:
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	return bool(renewal.get("available", false)) and app._live().is_empty()
+
+## Motif d'une prolongation fermée, en clé du vocabulaire commun (ui/ferme.gd) : le moteur n'écrit une phrase que pour la
+## négociation close et le pré-contrat signé ailleurs ; prêt, contrat encore long et carrière trop courte se déduisent.
+static func motif_prolongation(app: Control, player: Dictionary) -> String:
+	if not app._live().is_empty(): return "match"
+	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
+	var raison := str(renewal.get("reason", ""))
+	if player.get("pretEntrant") is Dictionary: return "en_pret"
+	if raison.contains("pré-contrat") or raison.contains("signé"): return "part_libre"
+	if raison.contains("close"): return "nego_close"
+	if renewal.has("maxYears") and int(renewal.get("minYears", 1)) > 3: return "contrat_long"
+	if renewal.has("maxYears") and int(renewal.get("minYears", 1)) > int(renewal.get("maxYears", 0)): return "trop_age"
+	return "indisponible"
 
 static func _prolonger(app: Control, player: Dictionary) -> void:
 	if _prolongation_disponible(app, player): app.SquadViews.contract(app, player, false)
@@ -137,7 +151,20 @@ static func contrat(card: Panel, app: Control, player: Dictionary, largeur: floa
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
 	var offre: Button = Kit.bouton_ivoire(card, Rect2(24, y0 + lignes.size() * pas + 12, largeur - 48, 46), "Proposer une prolongation", func(): app.SquadViews.contract(app, player, false), "OfferRenewal")
 	offre.disabled = not _prolongation_disponible(app, player)
-	if renewal.has("reason"): offre.tooltip_text = str(renewal.reason)
+	Ferme.si(offre, offre.disabled, motif_prolongation(app, player), str(renewal.get("reason", "")))
+
+static func _veut_partir(player: Dictionary) -> bool:
+	var tj: Variant = player.get("tempsJeu")
+	return tj is Dictionary and tj.has("depart")
+
+## « 2 à 3 saisons » ; une seule durée possible : « 3 saisons » ; contrat encore trop long (minimum au-dessus du maximum) : « — ».
+static func _duree_possible(renewal: Dictionary) -> String:
+	if not renewal.has("maxYears"): return "—"
+	var mini := int(renewal.get("minYears", 1))
+	var maxi := int(renewal.get("maxYears", 3))
+	if maxi < mini or maxi < 1: return "—"
+	if maxi == mini: return "%s saison%s" % [G.n(maxi), "s" if maxi > 1 else ""]
+	return "%s à %s saisons" % [G.n(mini), G.n(maxi)]
 
 static func primes(card: Panel, app: Control, player: Dictionary, largeur: float, pas: float, y0: float) -> void:
 	var renewal: Dictionary = player.get("renewal", {}) if player.get("renewal") is Dictionary else {}
@@ -149,9 +176,9 @@ static func primes(card: Panel, app: Control, player: Dictionary, largeur: float
 	var lignes := [
 		["Temps de jeu promis", Role.libelle(role) + " · " + str(EXIGENCES.get(role, "—")), Role.couleur(role), "temps"],
 		["Prime de prolongation", G.euros(renewal.get("fee")) if renewal.has("fee") else "—", Pieces.TURQUOISE, "prolonger"],
-		["Salaire demandé", (G.salary(demande) + ("  ▲" if ecart > 0 else "  ▼" if ecart < 0 else "")) if demande != null else "—", Pieces.ROUGE if ecart > 0 else Pieces.VERT, "prolonger"],
-		["Durée possible", ("%s à %s saisons" % [G.n(renewal.get("minYears", 1)), G.n(renewal.get("maxYears", 3))]) if renewal.has("maxYears") else "—", Pieces.VIOLET, "prolonger"],
-		["Prolongation", "Ouverte" if bool(renewal.get("available", false)) else "Fermée", Pieces.VERT if bool(renewal.get("available", false)) else Pieces.ROUGE, "prolonger"],
+		["Salaire demandé", "—" if _veut_partir(player) else (G.salary(demande) + ("  ▲" if ecart > 0 else "  ▼" if ecart < 0 else "")) if demande != null else "—", Charte.GRIS_VERT if _veut_partir(player) else Pieces.ROUGE if ecart > 0 else Pieces.VERT, "prolonger"],
+		["Durée possible", "—" if _veut_partir(player) else _duree_possible(renewal), Pieces.VIOLET, "prolonger"],
+		["Prolongation", "Ouverte" if bool(renewal.get("available", false)) else ("Refusée · veut partir" if _veut_partir(player) else "Fermée"), Pieces.VERT if bool(renewal.get("available", false)) else Pieces.ROUGE, "prolonger"],
 		["Marché", vente if not vente.is_empty() else "Non proposé", Pieces.ORANGE if not vente.is_empty() else Charte.GRIS_VERT, ""],
 	]
 	# Clause signée au contrat (moteur : squad[].clauseContrat) : « Clause de départ » en France, sinon « Clause libératoire ».
@@ -200,6 +227,11 @@ static func temps(card: Panel, app: Control, player: Dictionary, largeur: float)
 	var h := str(tj.get("humeur", "neutre"))
 	var hc := couleur_humeur(h)
 	var hum: Array = HUMEURS.get(h, HUMEURS.neutre)
+	# Promesse non tenue (role-contrat.cjs) : demande de départ, ou avertissements déjà reçus.
+	if tj.has("depart"):
+		hc = Pieces.ROUGE
+		hum = ["▼", "Départ accordé" if str(tj.depart) == "accepte" else "Veut partir"]
+	elif int(tj.get("avertissement", 0)) > 0: hum = [hum[0], "Averti %d / 2" % int(tj.avertissement)]
 	var bloc := D.rect(card, Rect2(largeur - 260, 72, 236, 108), Color(hc, .14), Charte.RAYON_CARTE)
 	bloc.name = "TempsJeuHumeur"
 	_t(bloc, 0, 48, mesure(tj), 36, hc, 800, 236, HORIZONTAL_ALIGNMENT_CENTER).name = "TempsJeuMesure"

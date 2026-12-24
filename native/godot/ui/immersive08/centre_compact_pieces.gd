@@ -2,6 +2,8 @@ extends "res://ui/immersive08/centre_compact_socle.gd"
 ## Centre compact : pièces composées (pilule, panneau à titre, lignes de chiffres, jauges, portrait, blason), tuile, en-tête et
 ## onglets (découpe de centre_compact.gd, sans changement).
 
+const Ferme = preload("res://ui/ferme.gd")
+
 ## Pastille-bouton (filtre, réglage, action) : choisie = aplat de sa couleur, texte sombre ; sinon contour discret et
 ## point de couleur.
 static func _pilule(parent: Node, libelle: String, couleur: Color, choisie: bool, action: Callable, id: String, nombre: String = "", actif: bool = true) -> Button:
@@ -11,7 +13,7 @@ static func _pilule(parent: Node, libelle: String, couleur: Color, choisie: bool
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if actif else Control.CURSOR_ARROW
 	b.accessibility_name = "%s %s%s" % [libelle, nombre, " · choisi" if choisie else ""]
-	b.disabled = not actif
+	Ferme.si(b, not actif, "ferme", "", Ferme.ECRAN)
 	for etat: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var s := V.plat(couleur if choisie else (Charte.PANNEAU_2 if etat == "hover" else Color.TRANSPARENT), Color.TRANSPARENT if choisie else (Charte.IVOIRE_3 if etat == "hover" else Charte.FILET), 0 if choisie else 1, Charte.RAYON_PILULE)
 		if etat == "focus": s = V.plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
@@ -218,6 +220,8 @@ static func _entete(ctx: Dictionary) -> void:
 	_tuile(f, "Reputation", "RÉPUTATION", G.n(data.get("reputation", 0)), "/ 100", V.REPUTATION, V.aller(ctx, "Générations"))
 	_tuile(f, "Enveloppe", "ENVELOPPE JUNIOR", V.mille(data.get("recruitBudget", 0)) + " €", "", V.DEPENSE, V.aller(ctx, "Centres"))
 	_tuile(f, "Places", "PLACES PRO", G.n(data.get("places", 0)), "libres", V.PROGRES, func(): app._navigate("Effectif"))
+	# Centre verrouillé (match en cours, saison finie) : la raison est dite une fois ici, les commandes sont grisées.
+	if data.get("locked", false): Ferme.entete(f, Rect2(), Ferme.periode(app), "CentreVerrou").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 ## Onglets en pilules (même rendu que l'Effectif) avec leur compteur.
 static func _onglets(ctx: Dictionary) -> void:

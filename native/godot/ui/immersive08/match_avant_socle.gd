@@ -2,6 +2,7 @@ extends PanelContainer
 ## Écran « Avant-match » (voir match_avant.gd) — Socle : préchargements, constantes, variables, outils de texte et de date, construction, navigation entre sous-pages et rafraîchissement.
 
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const CarteClub = preload("res://ui/carte_club_survol.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/game_skin.gd")

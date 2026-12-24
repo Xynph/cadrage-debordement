@@ -3,6 +3,7 @@ extends "res://ui/immersive08/preparation_socle.gd"
 ## colonne par date, l'affiche choisie puis quatre propositions ; un clic choisit et valide. Les « ≈ » sont les estimations
 ## du staff (reprise.cjs). Lecture du modèle seulement : chaque choix passe par une commande du moteur.
 const Reprise = preload("res://ui/reprise_view.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Tag = preload("res://ui/competition_tag.gd")
 const Delegation = preload("res://ui/immersive08/avant_match_delegation.gd")
 
@@ -184,7 +185,8 @@ func _programme(parent: Control, retenu: String) -> void:
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
 		bouton.add_theme_font_size_override("font_size", C.font_px(22))
-		bouton.disabled = not editable and id != selection
+		Ferme.si(bouton, not editable and id != selection, "trop_tard", "", Ferme.ECRAN)
+	if not editable: Ferme.etiquette(parent, Rect2(2248 - 292 - 18 - 444 - 200, 20, 190, 58), "trop_tard", "RepriseDecisionClosed_amicaux")
 
 ## Bouton « Gabi choisit » : son visage et le libellé, en pilule verte.
 func _gabi(parent: Control, rectangle: Rect2, libelle: String, action: Callable, id: String) -> void:
@@ -290,6 +292,8 @@ func _colonne(parent: Control, rectangle: Rect2, m: Dictionary, i: int, etroit: 
 		_ligne(carte, Rect2(0, 398.0 + k * pas, w, pas), m, propositions[k], i, k, etroit)
 	if bool(m.get("editable", false)):
 		_gabi(carte, Rect2((w - 330) / 2.0, h - 70, 330, 56), "Gabi choisit ce match", _commande.bind({"date": str(m.date), "gabi": true}), "AmicalGabi_%d" % i)
+	else:
+		Ferme.etiquette(carte, Rect2((w - 150) / 2.0, h - 70, 150, 56), "trop_tard", "AmicalFerme_%d" % i)
 
 ## Amical joué : issue, blessés et jeunes alignés (noms cliquables).
 func _compte_rendu(carte: Control, w: float, m: Dictionary, i: int, ecart: int) -> void:
@@ -327,9 +331,12 @@ static func _montant(valeur: int) -> String:
 	if valeur == 0: return "≈ 0 k€"
 	return "≈ %s%d k€" % ["+" if valeur > 0 else "−", absi(roundi(valeur / 1000.0))]
 
-func _recette(parent: Control, centre: float, centre_y: float, valeur: int, taille: int, id: String) -> void:
+## `place` : largeur libre entre ses voisins ; trop juste (12 px réels en 1280 × 720), le « ≈ » se colle au montant.
+func _recette(parent: Control, centre: float, centre_y: float, valeur: int, taille: int, id: String, place: float = INF) -> void:
 	var couleur: Color = PRET if valeur > 0 else ALERTE if valeur < 0 else Charte.IVOIRE_2
-	D.text(parent, centre, centre_y + taille * .36, _montant(valeur), taille, couleur, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = id
+	var montant := _montant(valeur)
+	if _largeur(montant, taille, true) > place: montant = montant.replace("≈ ", "≈")
+	D.text(parent, centre, centre_y + taille * .36, montant, taille, couleur, 800, 150, HORIZONTAL_ALIGNMENT_CENTER).name = id
 
 ## Trois barres (une, deux ou trois allumées) et le mot, calés à droite.
 func _fatigue(parent: Control, droite: float, centre_y: float, niveau: int, taille: int, id: String) -> void:
@@ -358,7 +365,7 @@ func _ligne(carte: Control, zone: Rect2, m: Dictionary, p: Dictionary, i: int, k
 		if editable and not retenu: _commande({"date": str(m.date), "adv": int(p.adv)}), "AmicalProposition_%d_%d" % [i, k], "")
 	choisir.accessibility_name = ("Retenu · " if retenu else "Choisir · ") + str(p.get("name", ""))
 	choisir.add_theme_stylebox_override("hover", _style(Color(Charte.IVOIRE, .07)))
-	choisir.disabled = not editable
+	Ferme.si(choisir, not editable, "trop_tard", "", Ferme.ECRAN)
 	choisir.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
 	var y := zone.position.y + zone.size.y / 2.0
 	var rond := 26.0 if etroit else 32.0
@@ -409,7 +416,7 @@ func _ligne(carte: Control, zone: Rect2, m: Dictionary, p: Dictionary, i: int, k
 	var base := y + 36
 	var large_niveau := _niveau(carte, x, base, place * .48, int(p.get("level", 0)), "AmicalNiveau_%d_%d" % [i, k], 18 if etroit else 19)
 	var gauche_fatigue := zone.size.x - 18.0 - 130.0
-	_recette(carte, (x + large_niveau + gauche_fatigue) / 2.0, base, int(p.get("receipts", 0)), 21 if etroit else 23, "AmicalRecette_%d_%d" % [i, k])
+	_recette(carte, (x + large_niveau + gauche_fatigue) / 2.0, base, int(p.get("receipts", 0)), 21 if etroit else 23, "AmicalRecette_%d_%d" % [i, k], gauche_fatigue - x - large_niveau - 14.0)
 	_fatigue(carte, zone.size.x - 16.0, base, int(p.get("fatigue", 0)), 17 if etroit else 19, "AmicalFatigue_%d_%d" % [i, k])
 
 ## (i) près du nom : mini-fiche du club après 0,5 s de survol (ou à la touche I), jamais au survol du nom.

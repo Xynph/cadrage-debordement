@@ -39,6 +39,11 @@ static func _numeros(joueur: Dictionary, cle: String) -> Array[int]:
 		if (v is int or v is float) and int(v) >= 1 and int(v) <= 15 and not int(v) in sortie: sortie.append(int(v))
 	return sortie
 
+## Maillot du poste principal (1-15) ; 0 si inconnu.
+static func principal(joueur: Dictionary) -> int:
+	var principaux := _numeros(joueur, "primaryPositions")
+	return principaux[0] if not principaux.is_empty() else 0
+
 ## Niveau de familiarité (0 Inadapté … 4 Naturel) au maillot `numero` ; -1 si le poste du joueur est inconnu.
 static func niveau(joueur: Dictionary, numero: int) -> int:
 	if numero < 1 or numero > 15: return -1
@@ -70,6 +75,8 @@ static func couleur(n: int) -> Color:
 static func poser_note(parent: Control, x: float, base: float, lettre: Dictionary, taille: int, largeur: float, nom: String) -> Control:
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var d := float(taille) * 1.4
+	# Étoiles : la rangée tient dans la colonne (elle ne recouvre jamais « SON RÔLE »).
+	if Notation.en_etoiles(): d = minf(d, (largeur - 2.0) / Notation.largeur_etoiles(1.0))
 	var w: float = Notation.largeur_note(lettre, d)
 	var p: Control = Notation.pastille_note(parent, x + largeur - w, base - float(taille) * 0.36, lettre, d, nom)
 	p.mouse_filter = Control.MOUSE_FILTER_PASS

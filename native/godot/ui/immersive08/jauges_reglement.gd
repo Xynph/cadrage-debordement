@@ -4,6 +4,7 @@ extends RefCounted
 ## clubLife.jauges (native/engine/jauges-reglement.cjs), absent sans aucune des deux règles.
 ## Écrans de signature : appeler `apres_signature` pendant la construction de la page (la barre existe déjà) ; la jauge
 ## montre « avant › après » et sa fenêtre « APRÈS SIGNATURE ». Le rendu suivant de la coque l'efface.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -356,7 +357,7 @@ static func _ouvrir(app: Control, source: Button, genre: String, apercu: Diction
 	bec.polygon = PackedVector2Array([Vector2(centre - 12, bas + 13) * C.density, Vector2(centre, bas + 1) * C.density, Vector2(centre + 12, bas + 13) * C.density])
 	calque.add_child(bec)
 
-	var titre := "APRÈS SIGNATURE" if not apercu.is_empty() else ("AVEC CE XV" if composition else ("MASSE SALARIALE" if genre == "masse" else str(quota.label)))
+	var titre := "APRÈS SIGNATURE" if not apercu.is_empty() else ("AVEC CE XV" if composition else (LF.libelle("masse_plafond").to_upper() if genre == "masse" else str(quota.label)))
 	var image := C.icon("money" if genre == "masse" and apercu.is_empty() else "shield", 24, Charte.IVOIRE)
 	fond.add_child(image)
 	D.place(image, Rect2(18, 18, 24, 24))

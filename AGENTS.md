@@ -32,16 +32,36 @@
   [gate officiel](docs/chat-release-gate.md) reste pour un lot sensible.
   Aucun push direct sur `main`, jamais de contournement d'un contrôle rouge ou
   d'une réservation non résolue. Si la CI est rouge, la PR attend : corriger.
-- **Mode rapide et batterie horaire** (décision de Léo, 19/11/2026,
+- **Mode rapide et batterie de nuit** (décision de Léo, 19/11/2026,
   [détail](docs/fusion-rapide.md)) : une PR prête ne passe que les suites courtes et
   celles qu'elle modifie (~10 min). **Ne pas poser l'étiquette `batterie-complete` sur une PR** (décision de Léo,
-  28/11/2026 : 50 min au lieu de 10 et tous les rouges lents des autres) ; la batterie horaire de `main` couvre le reste.
+  28/11/2026 : 50 min au lieu de 10 et tous les rouges lents des autres) ; la batterie de nuit de `main` couvre le reste.
   Une PR rouge seulement par délai dépassé est relancée une fois toute seule (`relance-delai.yml`).
-  La batterie complète tourne chaque heure sur `main` ; rouge après une relance :
+  La batterie complète tourne chaque nuit sur `main` (décision de Léo, 21/12/2026 ; avant : chaque heure) ; rouge après une relance :
   « MAIN ROUGE » sur #591 et retour arrière automatique si une seule PR est en cause.
   Main rouge : le corriger avant toute autre fusion.
+- **Vérifier avant de passer en prête** (accord de Léo, 24/12/2026) : dérouler la commande `verify`
+  (`.claude/skills/verify/SKILL.md`, copie dans `.agents/skills/verify/`) : écrans et moteur voisins rejoués, essais pour casser,
+  bloc « Vérifié / Non vérifié » dans la PR.
+- **Objectif de vitesse** : neuf PR sur dix vertes en 20 min au plus (`node scripts/mesure-ci-pr.cjs`, [détail](docs/fusion-rapide.md)).
 - Expliquer chaque phase en une phrase, rendre le résultat, le lien de PR et
   la prochaine étape. Messages courts.
+- **Un chantier par conversation** (règle de base de Léo, 14/12/2026) : chaque
+  chantier part dans sa propre conversation ; les corrections demandées par la
+  relecture restent dans la même.
+- **Fin de conversation** (règle de base de Léo, rappelée le 14/12/2026) : une
+  conversation ou un agent qui a fini son travail supprime ses propres fichiers
+  et dossiers devenus inutiles (worktrees fusionnés ou propres et poussés,
+  dossiers jetables, films, captures de travail), rend son rapport, puis
+  s'archive. Seulement ce qu'il a créé, jamais un travail non poussé. S'il ne peut
+  pas s'archiver lui-même, il l'écrit dans son rapport et la direction l'archive.
+- **Propositions visuelles à l'allure du jeu** (règle de base de Léo, 14/12/2026 :
+  « des images du jeu, ou alors des esquisses qui iront bien avec le jeu ») :
+  toute proposition montrée à Léo a l'allure du jeu. De préférence une capture du
+  vrai écran dans Godot avec la proposition ; une esquisse (HTML compris) n'est
+  permise que si elle part de l'écran actuel et reprend ses couleurs, polices,
+  menus et composants (`charte.gd`) au point de s'y fondre. Jamais de page au
+  style web générique.
 - **Réponses à Léo : courtes et côté jeu** (consigne permanente du 17/11/2026) :
   dire ce qui change à l'écran ou dans la partie, ce qui marche, ce qui reste à
   voir. Pas de noms de fichiers, fonctions, commits, runs ni chiffres de tests

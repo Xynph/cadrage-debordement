@@ -61,7 +61,7 @@ const venteJour=()=>typeof CDWorldCareer!=='undefined'&&typeof CDWorldCareer.cal
 // v2 (calendrier-mutations.cjs, calFenetreAccords) : accords toujours différés jusqu'au changement de saison.
 // Date ÉCRITE dans une affaire, un accord ou un événement : pendant l'avant-saison, le jour de la barre (S.preseason.today) ; venteJour() donnerait
 // l'ouverture du calendrier (17 août). Ligne de journal sans marque vDate (nativeReglesDateJournal === 0) : ancien jour. venteJour() reste pour la logique.
-const jourEcrit=()=>{if(globalThis.nativeReglesDateJournal!==0&&typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'){const t=CDPreseason.pending(S)?.today;if(typeof t==='string'&&t)return t;}return venteJour();};
+const jourEcrit=()=>{if(typeof globalThis.nativeJourMouvements==='string')return globalThis.nativeJourMouvements;if(globalThis.nativeReglesDateJournal!==0&&typeof CDPreseason!=='undefined'&&typeof CDPreseason.pending==='function'){const t=CDPreseason.pending(S)?.today;if(typeof t==='string'&&t)return t;}return venteJour();};
 const venteFenetre=()=>(typeof calFenetreAccords==='function'?calFenetreAccords():null)||nativeVenteJoueurs.fenetre(venteJour(),venteReglages());
 const venteMinimum=()=>{const d=typeof nativeSystems!=='undefined'?nativeSystems.domain('interclubMarket'):null;return d&&typeof d.releasePolicy==='function'?d.releasePolicy(S).minimum:37;};
 const venteEuros=n=>nativeVenteJoueurs.euros(n);
@@ -97,6 +97,8 @@ function venteEncaisser(a){
 }
 // Raison pour laquelle un joueur ne peut pas être proposé ('' : possible).
 function venteRaisonListe(p,loans=venteLoans()){
+ // Emprunté (prets-entrants.cjs) : il n'est pas à nous, quelle que soit la fin de son contrat.
+ if(typeof pretEntrantEst==='function'&&pretEntrantEst(p.id))return 'Joueur en prêt : il appartient à son club.';
  const a=venteAccord(p.id);if(a)return 'Vente conclue avec '+(S.clubs[a.buyer]?.name||'un club')+' : départ le '+nativeVenteJoueurs.dateFr(a.date)+'.';
  const pre=typeof preContratSigne==='function'?preContratSigne(p.id):null;if(pre&&pre.sens==='depart')return 'A signé un pré-contrat avec '+pre.autre+' : il part libre le '+nativeVenteJoueurs.dateFr(pre.arrivee)+'.';
  const rt=typeof calRaisonRetraite==='function'?calRaisonRetraite(p):'';if(rt)return rt;

@@ -89,22 +89,28 @@ function preparer(jeu) {
   jeu.call('save');
 }
 
-function empreinte(jeu) {
+// Visages sans doublon dans un club (visages-clubs.cjs, 17/12/2026) : une carrière neuve porte la marque S.visagesClub et un
+// appearanceId par joueur ; une carrière d'avant n'en porte aucun (CD_VISAGES_CLUB=0 = création d'avant).
+function empreinte(jeu, sans = false) {
   // L'historique des rencontres et tout l'état de jeu, mémoire consultable
   // exceptée, doivent rester identiques au parent.
   // Mémoire consultable : interclubWorld et memoireJoueurs (passés au club ; accord du directeur, 08/12/2026). Seule
   // différence avec main : la section S.memoireJoueurs ajoutée, tout le reste identique au bit près.
   // « Même chose que la semaine dernière » (#1820, 12/12/2026) : S.memeSemaine (feuille et entraînement de la semaine
   // passée, posée à chaque clôture de semaine) est la seule clé ajoutée ; exclue de l'empreinte, contrôlée plus bas.
+  // `sans` : même état sans la marque ni les appearanceId (seules clés ajoutées par les visages), pour prouver qu'ils sont la seule différence.
   return hash(jeu.bridge.vm.run(`JSON.stringify(S, (key, value) =>
-    key === 'interclubWorld' || key === 'memoireJoueurs' || key === 'memeSemaine' ? undefined : value)`));
+    key === 'interclubWorld' || key === 'memoireJoueurs' || key === 'memeSemaine'${sans ? " || key === 'visagesClub' || key === 'appearanceId' || key === 'defisConseil'" : ''} ? undefined : value)`));
 }
 
 // Deux carrières de départ : créée comme avant les noms par nationalité (CD_NOMS_NATIONALITE=0, sans repère), puis
 // comme aujourd'hui (repère nomsNationaliteVersion). Le moteur lit la variable à la création du pont.
-function rejouer(sansRepere) {
-  const avant = process.env.CD_NOMS_NATIONALITE;
+function rejouer(sansRepere, visages = true) {
+  // Défis du conseil (defis-conseil.cjs, 19/12/2026) : même règle que les visages ; une carrière d'avant n'a ni marque ni état.
+  const avant = process.env.CD_NOMS_NATIONALITE, avantVisages = process.env.CD_VISAGES_CLUB, avantDefis = process.env.CD_DEFIS_CONSEIL;
   if (sansRepere) process.env.CD_NOMS_NATIONALITE = '0'; else delete process.env.CD_NOMS_NATIONALITE;
+  if (visages) delete process.env.CD_VISAGES_CLUB; else process.env.CD_VISAGES_CLUB = '0';
+  if (visages) delete process.env.CD_DEFIS_CONSEIL; else process.env.CD_DEFIS_CONSEIL = '0';
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-rejeu-barrage-japon-'));
   try {
     const producteur = ouvrirProfil(racine);
@@ -113,6 +119,12 @@ function rejouer(sansRepere) {
     // Carrière de départ du moteur parent, comme ses lignes (sans marque « vedettes ») : les joueurs libres des petits
     // clubs gardent leurs qualités d'avant ; l'empreinte reste celle d'avant ce lot.
     producteur.bridge.vm.run('globalThis.nativeAncienVedettes=true');
+    // Même règle pour les berceaux (22/12/2026) : la carrière de départ n'a pas leur repère (S.berceauxVersion).
+    producteur.bridge.vm.run('globalThis.nativeAncienBerceaux=true');
+    // Même règle pour les consignes gardées et le brassard (22/12/2026) : la carrière de départ n'a pas S.consignesCapitaine.
+    producteur.bridge.vm.run('globalThis.nativeAncienConsignesCapitaine=true');
+    // Même règle pour l'enveloppe de transferts (20/12/2026) : 1,5 % des recettes, comme les lignes sans marque « enveloppeBudget ».
+    producteur.bridge.vm.run('globalThis.nativeAncienEnveloppe=true');
     try { preparer(producteur); } finally { producteur.fermer(); }
 
     const base = fs.readFileSync(fichier);
@@ -128,11 +140,15 @@ function rejouer(sansRepere) {
       // Exclue de l'empreinte, donc contrôlée ici : la mémoire des joueurs est bien remplie.
       assert.ok(reprise.bridge.vm.run('S.memoireJoueurs?.courant?.club === S.club && S.memoireJoueurs.courant.joueurs.length >= 23'), 'mémoire des joueurs remplie');
       assert.equal(reprise.bridge.vm.run('S.memeSemaine?.v'), 1, 'historique de la semaine posé');
-      return empreinte(reprise);
+      assert.equal(reprise.bridge.vm.run('S.visagesClub'), visages ? 1 : undefined, 'marque des visages sans doublon');
+      assert.equal(reprise.bridge.vm.run('S.defisConseil?.version'), visages ? 1 : undefined, 'défis du conseil');
+      return { plein: empreinte(reprise), sans: empreinte(reprise, true) };
     } finally { reprise.fermer(); }
   } finally {
     fs.rmSync(racine, { recursive: true, force: true });
     if (avant === undefined) delete process.env.CD_NOMS_NATIONALITE; else process.env.CD_NOMS_NATIONALITE = avant;
+    if (avantVisages === undefined) delete process.env.CD_VISAGES_CLUB; else process.env.CD_VISAGES_CLUB = avantVisages;
+    if (avantDefis === undefined) delete process.env.CD_DEFIS_CONSEIL; else process.env.CD_DEFIS_CONSEIL = avantDefis;
   }
 }
 
@@ -152,12 +168,28 @@ function rejouer(sansRepere) {
 // id ni graine. Empreintes précédentes : de4ce027… (sans repère), a9e58d96… (avec).
 // Réserves des dialogues (10/12/2026) : 5 textes de presse archivés (vouvoiement, rappel de date), aucune autre différence
 // (comparaison clé à clé). Empreintes précédentes : 017ada22… (sans repère), c3968690… (avec).
-assert.equal(rejouer(true), '4c1cca1d0cc51d4f2f331be1b9a5b76a9ca5f5eb4f110299b401363d96506f2d');
+const AVANT_SANS_REPERE = '4c1cca1d0cc51d4f2f331be1b9a5b76a9ca5f5eb4f110299b401363d96506f2d';
+// Carrière créée avant les visages sans doublon (CD_VISAGES_CLUB=0, sans marque) : rejeu identique à l'empreinte d'avant.
+const avantSansRepere = rejouer(true, false);
+assert.equal(avantSansRepere.plein, AVANT_SANS_REPERE);
+// Carrière neuve d'aujourd'hui (marque + appearanceId) : sans ces deux clés, exactement l'état de la carrière d'avant (aucune autre
+// différence : même graine, mêmes joueurs, mêmes scores) ; avec, la nouvelle empreinte.
+const neufSansRepere = rejouer(true);
+assert.equal(neufSansRepere.sans, avantSansRepere.sans);
+// Défis du conseil (19/12/2026) : la carrière neuve porte aussi S.defisConseil (seule clé ajoutée : l'empreinte `sans`, qui l'exclut,
+// reste celle d'avant). Empreinte précédente : 902bf078….
+assert.equal(neufSansRepere.plein, '5cf7e8889aa0648480259c14d83ad4582513a155422d5c2640c042fb0d0b3f70');
 // Noms par nationalité (07/12/2026, accord du directeur, #1625) : la carrière de départ créée par le test porte le repère,
 // donc d'autres noms inventés (joueurs, staff, dirigeants), les textes qui les citent (actualités, courrier, registre des
 // comptes, transferts, bureau des contrats), generation.nation et nameSalt du staff et le repère, plus les noms de la base
 // qui détonnaient avec la nationalité affichée (258 noms de joueurs au total) ; aucune longueur de liste, id, note, score,
 // finance ni graine. Empreinte avant ce lot : d1fbc2b9… (ci-dessus) ; versions précédentes de #1625 : 9b71d2cb… (sans les
 // joueurs de la base), 81a1e08fd337aece91ac33a9054857b6058b361175e0224c2c5e564c7f1eea15 (règle des noms de la base plus stricte).
-assert.equal(rejouer(false), '2b49398a06bd5b2030bea5cc29a7e9cc1dfe0e3da41614a05f706db4502976b2');
+const AVANT_AVEC_REPERE = '2b49398a06bd5b2030bea5cc29a7e9cc1dfe0e3da41614a05f706db4502976b2';
+const avantAvecRepere = rejouer(false, false);
+assert.equal(avantAvecRepere.plein, AVANT_AVEC_REPERE);
+const neufAvecRepere = rejouer(false);
+assert.equal(neufAvecRepere.sans, avantAvecRepere.sans);
+// Défis du conseil (19/12/2026) : seule clé ajoutée S.defisConseil, comme ci-dessus. Empreinte précédente : f8a15657….
+assert.equal(neufAvecRepere.plein, '702e7360378e112a7828f980cebb68be72424d2348a856e9858585ab80abfe4f');
 console.log('Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).');

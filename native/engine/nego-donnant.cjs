@@ -43,7 +43,8 @@ function factory() {
  const entier = x => Number.isSafeInteger(x);
  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
  const fail = m => { throw Error(m); };
- function hache(t) { let h = 0x811c9dc5; for (const c of String(t)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+ // Même empreinte que la boucle sur les points de code (String itérée, codePointAt), sans l'itérateur : appelée des milliers de fois par projection.
+ function hache(t){const s=String(t);let h=0x811c9dc5;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){c=(c-0xD800)*0x400+d-0xDC00+0x10000;i++;}}h^=c;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
  const graine = s => Number.isInteger(s?.careerVariation?.seed) ? s.careerVariation.seed : 0;
  const c100 = x => Math.ceil(x / 100) * 100, f100 = x => Math.floor(x / 100) * 100, arr = (x, p) => Math.round(x / p) * p;
  const borne = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -137,9 +138,9 @@ function factory() {
 
  // ------------------------------------------------------------------ ouverture : étoiles, souhaits, accord de départ
  function etoile(cle, base) { return borne(base + (hache(cle) % 3) - 1, 1, 3); }
- function profil(s, d, c) {
+ function profil(s, d, c, B0) {
   const p = c.p, V = R().valeurs, g = graine(s) + ':' + p.id + ':' + d.kind, car = caractereDe(p.id);
-  const B = minimum(p, d.kind, d, c.max), attendu = roleAttendu(p);
+  const B = B0 ?? minimum(p, d.kind, d, c.max), attendu = roleAttendu(p);
   const ambition = (() => { try { return typeof nativePotentialEvolution !== 'undefined' ? nativePotentialEvolution.traits(p).ambition : 50; } catch { return 50; } })();
   const of = offreClauses(p, d.kind), france = paysClub(s) === 'FR';
   const sujets = {};
@@ -198,14 +199,14 @@ function factory() {
  }
 
  // Salaire et exigences à l'ouverture (sans rien écrire) : sert à l'ouverture et à la demande annoncée sur la fiche.
- function composer(s, d, c) {
-  const pr = profil(s, d, c);
+ function composer(s, d, c, deja) {
+  const pr = profil(s, d, c, deja?.minimum);
   Object.assign(d, { B: pr.B, attendu: pr.attendu, sujets: pr.sujets, caractere: pr.caractere });
   // Accord de départ : ses exigences, la durée juste sous celle qu'il veut (la saison de plus est un jeton), le rôle attendu.
   const saisons0 = borne(pr.voulues > c.min ? pr.voulues - 1 : pr.voulues, c.min, c.max);
   const a = accordVide(d, saisons0, pr.attendu);
   for (const x of EXIGENCES) if (d.sujets[x]?.exigence) a[x === 'clause' ? 'clause' : x] = d.sujets[x].valeur;
-  const affiche = demandeAffichee(c.p, d);
+  const affiche = deja?.affiche ?? demandeAffichee(c.p, d);
   const sansSalaire = valeur(d, a);
   const k = R().etoilesSalaire[d.sujets.salaire.etoiles];
   const cible = d.B * (1 + marge(R(), d, 0) + R().ouvertureEnPlus) - (sansSalaire / k);
@@ -243,8 +244,10 @@ function factory() {
   const c = cadre(s, d, { p, clubId: -1 }); if (!c) return null;
   // Petits salaires (l'immense majorité du marché) : sous le plancher quoi qu'il demande (accord d'ouverture jamais
   // au-delà de 1,5 fois son minimum), sans composer tout son dossier à chaque vue.
-  if (demandeAffichee(p, d) <= 1000 && minimum(p, 'recruit', d, c.max) * 1.5 <= 1000) { memo.ids.add(joueurId); return 1000; }
-  composer(s, d, c);
+  // La demande et le minimum lus ici servent aussi à composer (mêmes valeurs, rien ne change entre les deux).
+  const deja = { affiche: demandeAffichee(p, d) };
+  if (deja.affiche <= 1000) { deja.minimum = minimum(p, 'recruit', d, c.max); if (deja.minimum * 1.5 <= 1000) { memo.ids.add(joueurId); return 1000; } }
+  composer(s, d, c, deja);
   return d.ouverture;
  }
 
@@ -261,8 +264,9 @@ function factory() {
   // `affaireId` : seule sa présence compte (le minimum de l'agent est celui d'une affaire entre clubs).
   const d = { cle: 'recruit:' + joueurId, playerId: joueurId, kind: 'recruit', libre: false, affaireId: 'annonce', vendeur: clubId, graine: graine(s) };
   const c = cadre(s, d, { p, clubId }); if (!c) return null;
-  if (demandeAffichee(p, d) <= 1000 && minimum(p, 'recruit', d, c.max) * 1.5 <= 1000) return 1000;
-  composer(s, d, c);
+  const deja = { affiche: demandeAffichee(p, d) };
+  if (deja.affiche <= 1000) { deja.minimum = minimum(p, 'recruit', d, c.max); if (deja.minimum * 1.5 <= 1000) return 1000; }
+  composer(s, d, c, deja);
   return d.ouverture;
  }
  // Demande annoncée d'un joueur quelconque (rapports du recruteur déjà enregistrés) : libre ou sous contrat ailleurs ;
@@ -290,6 +294,8 @@ function factory() {
   if (ancien && ancien.statut === 'ouvert' && ancien.saison === s.season && (ancien.affaireId || null) === (p.id || null) && cadre(s, ancien)) return { negoDonnant: { cle, statut: 'ouvert' } };
   const t = trouver(p.playerId); if (!t) fail('Joueur introuvable.');
   if (p.kind === 'renew' && t.clubId !== s.club) fail('Ce joueur n’est pas au club.');
+  if (p.kind === 'renew' && typeof pretEntrantEst === 'function' && pretEntrantEst(p.playerId)) fail('Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');
+  if (p.kind === 'renew' && typeof rolePromisDepart === 'function' && rolePromisDepart(p.playerId)) fail(rolePromisDepart(p.playerId));
   if (p.kind === 'recruit' && t.clubId === s.club) fail('Ce joueur est déjà au club.');
   // Affaire entre clubs : seulement à l'étape du contrat avec l'agent.
   let affaire = null;
@@ -612,7 +618,7 @@ function factory() {
    echanges: d.echanges.map(e => ({ ...e })), contre: d.contre ? { ...d.contre } : null,
    estimation: d.statut === 'ouvert' ? estimation(s, d) : null,
    plancher: plancher(d), clauseFinSaison: paysClub(s) === 'FR',
-   masse: { actuelle: Math.round(s.clubs[s.club].players.reduce((n, p) => n + p.salary, 0) + avantagesHebdo(s.clubs[s.club])), caisse: Math.round(s.clubs[s.club].cash) } };
+   masse: { actuelle: Math.round(typeof budgetMasse === 'function' ? budgetMasse(s.clubs[s.club]) : s.clubs[s.club].players.reduce((n, p) => n + p.salary, 0) + avantagesHebdo(s.clubs[s.club])), caisse: Math.round(s.clubs[s.club].cash) } };
  }
  function project() {
   const s = vm(); if (!actif(s)) return { available: false, dossiers: {} };

@@ -51,7 +51,7 @@ function factory(){
  const vm=()=>typeof S==='undefined'?null:S;
  const entier=x=>Number.isSafeInteger(x);
  // FNV-1a 32 bits (comme seedHash de dist/rugby.js), pour que le module pur tourne aussi hors de la VM.
- function hache(texte){let h=0x811c9dc5;for(const c of String(texte)){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+ function hache(t){const s=String(t);let h=0x811c9dc5;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){c=(c-0xD800)*0x400+d-0xDC00+0x10000;i++;}}h^=c;h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
  const graine=s=>Number.isInteger(s?.careerVariation?.seed)?s.careerVariation.seed:0;
  // Tirage dans [-n, n] pour une clé de la journée.
  const tirage=(cle,n)=>hache(cle)%(2*n+1)-n;

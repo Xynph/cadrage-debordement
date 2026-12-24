@@ -20,6 +20,7 @@ const Leagues = preload("res://ui/creation_options/leagues.gd")
 const President = preload("res://ui/creation_options/president_word.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const TRI := "creation_tri"
 const TRI_INVERSE := "creation_tri_inverse"
@@ -428,7 +429,7 @@ static func _entetes(app: Control, titre_club: String = "") -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.add_theme_font_override("font", C.BOLD)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(17)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(17)))
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(k, Charte.IVOIRE if actif else Charte.IVOIRE_3)
 		for st in ["normal", "hover", "pressed", "hover_pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("focus", SurvolLigne.style_focus())
@@ -978,7 +979,8 @@ static func _bloc_championnats(app: Control, parent: Node, club: Dictionary, cat
 	var couts_vides: bool = LeagueDetail.benchmark(app).get("costs", {}).is_empty()
 	for item: Array in [["auto", "Selon ton PC", "star"], ["all", "Tout", "globe"], ["own", "Mon championnat", "shield"]]:
 		var p := Visuel._pilule(str(item[1]), Charte.IVOIRE_2, LeagueDetail.preset.bind(app, own, catalogue, item[0]), "CreationLeaguePreset_" + str(item[0]), str(item[2]), 17)
-		p.disabled = app.waiting or (item[0] == "auto" and couts_vides)
+		Ferme.si(p, item[0] == "auto" and couts_vides, "en_cours")
+		Ferme.occupe(p, app.waiting)
 		raccourcis.add_child(p)
 	# Classés par pays (ordre du jeu) : en-tête drapeau(x) + pays + compte en détail, puis une ligne par championnat.
 	var connus := {}
@@ -1026,7 +1028,9 @@ static func _bloc_championnats(app: Control, parent: Node, club: Dictionary, cat
 			var paire := _ligne_bouton(pays, "CreationLeagueCard_" + id, 46, i, LeagueDetail.toggle.bind(app, club, catalogue, id))
 			i += 1
 			var b: Button = paire[0]
-			b.disabled = app.waiting or mien
+			# La puce « Ton championnat » de la ligne dit déjà pourquoi elle ne se décoche pas.
+			Ferme.si(b, mien, "reglement", "Ton championnat reste suivi en détail", Ferme.ECRAN)
+			Ferme.occupe(b, app.waiting)
 			b.accessibility_name = "%s, %s" % [l.name, "ton championnat" if mien else ("en détail complet" if detail else "en consultation")]
 			var r: HBoxContainer = paire[1]
 			var logo := Leagues.logo(app, id, str(l.name), C.px(32))

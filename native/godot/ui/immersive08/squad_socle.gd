@@ -23,6 +23,9 @@ const Etoiles = preload("res://ui/immersive08/liste_etoiles.gd")
 const Sante = preload("res://ui/pastilles_sante.gd")
 const Familiarite = preload("res://ui/familiarite_poste.gd")
 const ColonnesVue = preload("res://ui/immersive08/colonnes_vue.gd")
+const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
 const ROW_HEIGHT := 34
 const GROUP_HEIGHT := 30
 const FIRST_ROWS := 26
@@ -40,7 +43,9 @@ const POSTES := [["Pilier gauche",[1]],["Talonneur",[2]],["Pilier droit",[3]],["
 const VUES := ["Vue d’ensemble","Condition","Contrats","Développement","Planificateur","Style de jeu"]
 ## Onglet des prêts (prets_page.gd), après les précédents, pour les clubs qui peuvent prêter.
 const ONGLET_PRETS := 6
-const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info"]
+## Onglet « Capitaines » (capitaines_page.gd), en dernier, pour les carrières qui ont le brassard (marque consignesCapitaine).
+const ONGLET_CAPITAINES := 7
+const TRIS := ["Numéro","Poste","Autres postes","Nom","Niveau","Potentiel","Condition","Fatigue","Minutes","Moyenne","Forme","Statut","Âge","Salaire","Échéance","Motif","Info","Évolution"]
 var app: Control
 var state: Dictionary
 var rows: VBoxContainer
@@ -63,6 +68,9 @@ const Y_POSTES := Y_FILTRES + 122.0
 const DY_RANGEES := 118.0
 var _dy := 0.0
 var _bandeau_totaux: Control
+## Recherches gardées : pastille « Garder » et indice de la recherche gardée affichée (-2 : rangée pas encore posée).
+var _garder: Button
+var _gardee_active := -2
 ## Poste (1-15) dont la liste montre la note au poste et la familiarité, choisi d'un clic sur un maillot du terrain XV ; 0 = aucun.
 var _poste := 0
 
@@ -109,7 +117,7 @@ static func _italique(label: Label, gras := true) -> Label:
 ## Largeur d'un texte en unités du gabarit, mesurée avec la police et la taille réellement affichées.
 static func _largeur(texte: String, taille: float, corps := true, graisse := 600) -> float:
 	var police: Font = C.BODY if corps else C.font(graisse)
-	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Parallélogramme incliné de 10° (marqueur de sélection et d'état actif).
 static func _marqueur(parent: Control, zone: Rect2, couleur: Color = Charte.IVOIRE) -> Polygon2D:
@@ -133,7 +141,7 @@ func _lien(parent: Control, zone: Rect2, texte: String, action: Callable, id: St
 	bouton.clip_text = true
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", C.BODY)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		bouton.add_theme_color_override(nom, couleur)
 	var marge := C.px(10)
@@ -243,6 +251,10 @@ static func sort_value(player: Dictionary, key: String) -> Variant:
 		for role: String in secondary_roles(player): order.append(roles.find(role))
 		return order if not order.is_empty() else null
 	if key == "Info": return player.get("gravite")
+	if key == "Évolution":
+		# Gains d'abord (plus de crans en tête), puis reculs ; sans cap : en dernier.
+		var cap_tri: Variant = player.get("cap")
+		return float(int(cap_tri.sens) * (10 + int(cap_tri.crans))) if cap_tri is Dictionary and int(cap_tri.get("sens", 0)) != 0 else null
 	if key == "Moral": return player.get("palierMoral")
 	if key in ["Taille","Poids","Sélections"]:
 		var faits: Variant = player.get("playerFacts")

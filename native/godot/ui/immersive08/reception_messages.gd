@@ -93,7 +93,7 @@ static func largeur_pastille(service: String, taille: int) -> float:
 ## Hauteur de la bande en pied du courrier ouvert : réponse requise (selon la tuile la plus haute), réponse donnée,
 ## ou 0.
 static func hauteur_bande(app: Control, message: Dictionary) -> float:
-	if attend(app, message): return 64.0 + _hauteur_tuiles(message) + 22.0
+	if attend(app, message): return 64.0 + _hauteur_gabi(message) + _hauteur_tuiles(message) + 22.0
 	if repondu(app, message): return FAITE_H
 	return 0.0
 
@@ -160,13 +160,13 @@ static func _contenu(libelle: String, details: Array, largeur: float) -> Array:
 ## Hauteur d'une ligne (unités de mise en page) : celle de la police réelle, qui ne descend jamais sous 12 px (petite
 ## fenêtre : le texte grossit par rapport au gabarit).
 static func _ligne_titre() -> float:
-	return C.font(700).get_height(maxi(12, C.px(TAILLE_TITRE))) / C.density + 3.0
+	return C.font(700).get_height(maxi(C.plancher, C.px(TAILLE_TITRE))) / C.density + 3.0
 
 static func _ligne_effet() -> float:
-	return C.BODY.get_height(maxi(12, C.px(TAILLE_EFFET))) / C.density + 2.0
+	return C.BODY.get_height(maxi(C.plancher, C.px(TAILLE_EFFET))) / C.density + 2.0
 
 static func _ligne_avis() -> float:
-	return C.font(700).get_height(maxi(12, C.px(TAILLE_AVIS))) / C.density + 4.0
+	return C.font(700).get_height(maxi(C.plancher, C.px(TAILLE_AVIS))) / C.density + 4.0
 
 static func _hauteur_contenu(lignes: Array, avis: bool) -> float:
 	var total := _ligne_titre() * int(lignes[0])
@@ -181,6 +181,25 @@ static func _hauteur_tuiles(message: Dictionary) -> float:
 	for option: Dictionary in message.club_mail.get("reponses", []):
 		h = maxf(h, _hauteur_contenu(_contenu(str(option.get("libelle", "")), _details(option), w), _conseillee(message.club_mail, option)) + 24.0)
 	return h
+
+## L'avis de Gabi du courrier, dans la bande de réponse : sous les yeux au moment de répondre, sans défiler.
+static func avis_gabi(message: Dictionary) -> String:
+	var mot := str(message.get("club_mail", {}).get("motGabi", ""))
+	return "" if mot.is_empty() else "Gabi : « %s »" % mot
+
+## La lettre sans le paragraphe de Gabi (dernier du texte du moteur), que la bande dit déjà.
+static func texte_sans_avis(message: Dictionary) -> String:
+	var texte := str(message.get("text", ""))
+	var mot := str(message.get("club_mail", {}).get("motGabi", ""))
+	if not mot.is_empty():
+		for amorce: String in ["Gabi ajoute", "Mon avis"]: texte = texte.replace("\n\n%s : « %s »" % [amorce, mot], "")
+	return texte
+
+static func _hauteur_gabi(message: Dictionary) -> float:
+	var avis := avis_gabi(message)
+	if avis.is_empty(): return 0.0
+	var R = load("res://ui/immersive08/reception_canvas.gd")
+	return _ligne_titre() * R.wrapped_lines(avis, TAILLE_TITRE, R.DETAIL_WIDTH - 90.0, C.font(700)) + 10.0
 
 ## Réponse requise : ⚠ + RÉPONSE REQUISE (Anton) + échéance, puis une tuile par réponse et la tuile « Déléguer ».
 static func _requise(zone: Panel, app: Control, message: Dictionary, largeur: float, echeance: String, requise: bool, envoyer: Callable) -> void:
@@ -204,7 +223,14 @@ static func _requise(zone: Panel, app: Control, message: Dictionary, largeur: fl
 	var adjoint: Variant = mail.get("adjoint")
 	var w := _largeur_tuile(message, largeur)
 	var h := _hauteur_tuiles(message)
-	var place := func(index: int) -> Rect2: return Rect2(40.0 + index * (w + GAP), 64.0, w, h)
+	var haut := 64.0 + _hauteur_gabi(message)
+	if haut > 64.0:
+		var avis_dit := C.wrap(avis_gabi(message), TAILLE_TITRE, Charte.CREME)
+		avis_dit.add_theme_font_override("font", C.font(700))
+		avis_dit.name = "InboxReplyBandGabi"
+		zone.add_child(avis_dit)
+		D.place(avis_dit, Rect2(40, 58, largeur - 80, haut - 64.0))
+	var place := func(index: int) -> Rect2: return Rect2(40.0 + index * (w + GAP), haut, w, h)
 	var rang := 0
 	for option: Dictionary in options:
 		var famille := genre(str(option.get("genre", "neutre")))

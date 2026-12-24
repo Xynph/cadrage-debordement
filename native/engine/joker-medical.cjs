@@ -129,7 +129,7 @@ function factory(){
  }
 
  // ------------------------------------------------------------------ règles d'un candidat
- const masseCompteur=s=>{const hors=horsPlafondHebdo(s.club);return (s.clubs[s.club].players.reduce((n,p)=>n+p.salary,0)-hors)*52;};
+ const masseCompteur=s=>{const hors=horsPlafondHebdo(s.club);return ((typeof budgetMasse==='function'?budgetMasse(s.clubs[s.club]):s.clubs[s.club].players.reduce((n,p)=>n+p.salary,0))-hors)*52;};
  const plafondClub=s=>typeof budgetPlafondAnnuel==='function'?budgetPlafondAnnuel(s.clubs[s.club]):null;
  // Salaire hebdomadaire du joker hors plafond encore au club.
  function horsPlafondHebdo(clubId){
@@ -286,6 +286,19 @@ function factory(){
   const auj=aujourdhui(s);if(!auj)return [];
   return s.clubs[s.club].players.filter(p=>!fermeture(s,p,auj)).map(p=>{const a=s.jokerMedical.absences[p.id];return {playerId:p.id,name:p.name,pos:p.pos,debut:a.debut,retour:retourPrevu(a,auj),limite:s.jokerMedical.dossiers[p.id]?dates(auj).contrat:dates(auj).dossier};});
  }
+ // Recherche ciblée (recherche-ciblee.cjs), type « joker » : raison de la fermeture ('' si un blessé ouvre droit), et
+ // joueur qui pourrait être le joker d'un de ces blessés (règles de la liste des candidats, hors réponse et argent).
+ function jokerFerme(s){if(!actif(s))return 'Joker médical indisponible.';return ouvertures(s).length?'':'Aucun blessé n’ouvre droit au joker.';}
+ function jokerPossible(s,p,origine){
+  if(!actif(s)||!disponible(s,p))return false;
+  return ouvertures(s).some(o=>{
+   const b=s.clubs[s.club].players.find(q=>q.id===o.playerId),slot=b?slotDe(b):-1;
+   if(slot<0||!naturalSlot(p,slot))return false;if(!origine)return true;
+   if(!(p.contractEnd!=null&&p.contractEnd>=s.season))return false;
+   // Ni son titulaire ni son premier remplaçant.
+   return origine.players.filter(q=>q.id!==p.id&&naturalSlot(q,slot)&&(roleNote(q)>roleNote(p)||roleNote(q)===roleNote(p)&&q.id<p.id)).length>=2;
+  });
+ }
  function project(){
   const s=etat();
   if(!actif(s))return undefined;
@@ -327,6 +340,8 @@ function factory(){
   globalThis.jokerMedicalEst=estJoker;
   globalThis.jokerMedicalHorsPlafondHebdo=horsPlafondHebdo;
   globalThis.jokerMedicalHorsPlafondCloture=horsPlafondCloture;
+  // 1er juillet (calendrier-mutations.cjs) : les jokers repartent avant les fins de contrat du jour.
+  globalThis.jokerMedicalFinSaison=()=>{const s=etat();if(!actif(s)||s.live&&!s.live.finished)return;const auj=aujourdhui(s);if(auj)for(const c of enCours(s))terminer(s,c,'saison',auj);};
   // Fin de saison : les jokers repartent avant les échéances de contrat.
   const avancer=globalThis.advanceSeason;
   if(typeof avancer==='function'&&!avancer.__jokerMedical){
@@ -335,6 +350,6 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,observe,ouvertures,signer,accepte,estJoker,_tests:{clubRefuse}};
+ return {project,validate,execute,installHooks,observe,ouvertures,signer,accepte,estJoker,jokerFerme,jokerPossible,_tests:{clubRefuse}};
 }
 module.exports={files,commands,factory};

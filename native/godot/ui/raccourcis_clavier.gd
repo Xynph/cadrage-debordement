@@ -10,17 +10,16 @@ const NOM := "RaccourcisClavier"
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Reception = preload("res://ui/immersive08/reception_canvas.gd")
 const Navigation = preload("res://ui/navigation_controller.gd")
-## Ancienne indication « prochain message » gardée pour la retirer des infobulles déjà écrites.
-const INDICES := [" · Espace : continuer", " · Espace : prochain message"]
-## Table unique des raccourcis : [touche, libellé court, explication, dans le pied de page]. Pied de page, paramètres et aide F1 la lisent.
+## Table unique des raccourcis : [touche, libellé court, précision en quelques mots (jamais une phrase), dans le pied de page]. Pied de page, paramètres et aide F1 la lisent.
 const TABLE := [
-	["Espace", "Continuer", "Continuer : passe à la suite du calendrier (ou ouvre ce qui l'arrête). Sur un bouton ciblé au clavier, Espace l'active lui-même.", true],
-	["1 à 9", "Menus", "Ouvre l'écran du menu de gauche, dans l'ordre affiché.", true],
-	["Échap", "Retour", "Referme la fiche ou la fenêtre au premier plan.", true],
-	["Ctrl F", "Rechercher", "Cherche un joueur, un club ou un écran (Ctrl K aussi).", true],
-	["F1", "Aide", "Les conseils de Gabi pour l'écran en cours.", true],
-	["Ctrl S", "Sauvegarder", "Enregistre la carrière.", false],
-	["Alt ← / →", "Historique", "Revient à l'écran précédent ou suivant.", false],
+	["Espace", "Continuer", "Suite du calendrier", true],
+	["1 à 9", "Menus", "Écran du menu de gauche", true],
+	["Échap", "Retour", "Ferme la fiche ou la fenêtre", true],
+	["Ctrl F", "Rechercher", "Joueur, club ou écran", true],
+	["F1", "Aide", "Conseils de Gabi", true],
+	["Ctrl S", "Sauvegarder", "Sauvegarde de la carrière", false],
+	["Alt ← / →", "Historique", "Écran précédent ou suivant", false],
+	["Ctrl Tab", "Onglets", "Onglet voisin", false],
 ]
 var app: Control
 # Vrai après Tab ou une flèche : Espace appartient alors au bouton ciblé, pas à « Continuer ».
@@ -41,31 +40,28 @@ static func installer(owner_app: Control) -> void:
 		gestionnaire.name = NOM
 		gestionnaire.app = owner_app
 		owner_app.add_child(gestionnaire)
-	gestionnaire.annoncer_continuer()
-
-## Info-bulle « Espace : continuer », recalculée au survol et au focus (le texte est réécrit chaque jour).
-func annoncer_continuer() -> void:
-	var bouton: Button = app.primary_button if is_instance_valid(app) else null
-	if not is_instance_valid(bouton): return
-	for signal_bouton: Signal in [bouton.mouse_entered, bouton.focus_entered]:
-		if not signal_bouton.is_connected(_ajouter_indice): signal_bouton.connect(_ajouter_indice.bind(bouton))
-
-func _ajouter_indice(bouton: Button) -> void:
-	if not is_instance_valid(bouton) or bouton.disabled: return
-	var texte := bouton.tooltip_text
-	for indice: String in INDICES: texte = texte.trim_suffix(indice)
-	bouton.tooltip_text = texte + INDICES[0]
 
 ## Passe avant les contrôles quand Espace tombe sur « Continuer » lui-même, resté ciblé après un clic, ou sur un bouton
 ## ciblé à la souris alors que du courrier attend. Sinon le contrôle reçoit Espace d'abord ; le gestionnaire ne voit la
 ## touche que par `_unhandled_key_input`.
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed: _focus_clavier = false
+	if event is InputEventMouseButton and event.pressed:
+		_focus_clavier = false
+		# Boutons latéraux de la souris : précédent / suivant dans l'historique (comme Alt+← / →).
+		if event.button_index in [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] and _historique(event.button_index == MOUSE_BUTTON_XBUTTON2):
+			get_viewport().set_input_as_handled()
+			return
 	var touche := _touche(event)
 	if touche == null: return
 	# Fiche joueur : Maj+← / Maj+→ passent au joueur précédent / suivant de la liste d'origine (avant le focus des flèches).
 	if touche.shift_pressed and not touche.ctrl_pressed and not touche.alt_pressed and not touche.meta_pressed and touche.keycode in [KEY_LEFT, KEY_RIGHT]:
 		if _joueur_voisin(touche.keycode == KEY_RIGHT):
+			get_viewport().set_input_as_handled()
+			return
+	# Ctrl+Tab / Ctrl+Maj+Tab (Ctrl+PgDn / PgUp aussi) : onglet voisin, avant le focus du moteur.
+	if touche.ctrl_pressed and not touche.alt_pressed and not touche.meta_pressed and touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_PAGEUP, KEY_PAGEDOWN]:
+		var vers_avant: bool = touche.keycode == KEY_PAGEDOWN or (touche.keycode == KEY_TAB and not touche.shift_pressed)
+		if _onglet_voisin(vers_avant):
 			get_viewport().set_input_as_handled()
 			return
 	if touche.keycode in [KEY_TAB, KEY_BACKTAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]: _focus_clavier = true
@@ -201,6 +197,16 @@ func _retour() -> bool:
 	if is_instance_valid(composition) and composition.is_visible_in_tree():
 		composition.pressed.emit()
 		return true
+	# Recrutement › Prêts : Échap ferme le choix du poste, puis quitte la réponse « OUI » pour la liste.
+	if is_instance_valid(app.root_content.find_child("PretsPostes", true, false)):
+		var choix: Button = app.root_content.find_child("PretsPosteChoix", true, false) as Button
+		if is_instance_valid(choix) and choix.is_visible_in_tree():
+			choix.pressed.emit()
+			return true
+	var liste_prets: Button = app.root_content.find_child("PretsRetourListe", true, false) as Button
+	if is_instance_valid(liste_prets) and liste_prets.is_visible_in_tree():
+		liste_prets.pressed.emit()
+		return true
 	# Sous-page du Recrutement (relève, entre clubs, offres, missions, négociation, rapport) : Échap revient au recrutement.
 	var recrutement: Button = app.root_content.find_child("RecrutementRetour", true, false) as Button
 	if is_instance_valid(recrutement) and recrutement.is_visible_in_tree():
@@ -235,6 +241,41 @@ func _retour() -> bool:
 		else: app._navigate("Classements")
 		return true
 	return false
+
+## Onglet voisin de l'écran en cours : les pilules `Entete.onglet` (méta « onglet_actif ») d'un même parent ; la barre des
+## sections de la coque ne sert qu'à défaut d'onglets de page. Fait le tour (après le dernier, le premier).
+func _onglet_voisin(suivant: bool) -> bool:
+	if not actif(): return false
+	var groupes := {}
+	for noeud: Node in app.root_content.find_children("*", "Button", true, false):
+		var bouton := noeud as Button
+		if bouton == null or not bouton.has_meta(&"onglet_actif") or not bouton.is_visible_in_tree(): continue
+		var parent := bouton.get_parent()
+		if not groupes.has(parent): groupes[parent] = []
+		groupes[parent].append(bouton)
+	var choisi: Array = []
+	for parent: Node in groupes:
+		var liste: Array = groupes[parent]
+		if liste.size() < 2 or not liste.any(func(b: Button): return b.get_meta(&"onglet_actif")): continue
+		var page: bool = not str(liste[0].name).begins_with("Section_")
+		if choisi.is_empty() or (page and str(choisi[0].name).begins_with("Section_")): choisi = liste
+	if choisi.is_empty(): return false
+	var courant := choisi.find_custom(func(b: Button): return b.get_meta(&"onglet_actif"))
+	for pas in range(1, choisi.size()):
+		var cible: Button = choisi[posmod(courant + (pas if suivant else -pas), choisi.size())]
+		if cible.disabled: continue
+		cible.pressed.emit()
+		return true
+	return false
+
+## Précédent / suivant de l'historique de navigation (boutons latéraux de la souris) ; faux s'il n'y a pas d'étape.
+func _historique(suivant: bool) -> bool:
+	var navigation: Node = app.get("navigation_controller") if is_instance_valid(app) else null
+	if not actif() or not is_instance_valid(navigation): return false
+	var sens := 1 if suivant else -1
+	if navigation._destination(sens) < 0: return false
+	navigation._travel(sens)
+	return true
 
 ## Joueur précédent / suivant d'une fiche joueur ouverte (boutons « ‹ » et « › » de sa barre).
 func _joueur_voisin(suivant: bool) -> bool:

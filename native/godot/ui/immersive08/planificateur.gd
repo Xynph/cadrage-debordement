@@ -42,6 +42,8 @@ const AGE_JEUNE := 21
 const AGE_VETERAN := 33
 const CLE_SAISON := "plan_saison"
 const CLE_POSTE := "plan_poste"
+## Mode « Après le 1er juillet » de la saison PROCHAINE (planificateur_juillet.gd) : 1 = tableau de l'effectif de la bascule.
+const CLE_MODE := "plan_mode"
 
 # ---------------------------------------------------------------- données (moteur seulement)
 
@@ -72,6 +74,18 @@ static func lettre_poste(model: Dictionary, p: Dictionary, numeros: Array, note:
 	for n: int in numeros:
 		if CarteSurvol.note_poste(p, n) > CarteSurvol.note_poste(p, meilleur): meilleur = n
 	return Notation.lettre_note(model, p, note, true, Notation.cle_poste(meilleur), niveau)
+
+## LA note montrée pour une entrée d'un ordre (Plan d'effectif, Meilleur XV) : la lettre du Niveau du joueur, la même que
+## dans la Base et sur la fiche. Sur une saison à venir, le Niveau suit l'évolution estimée de la note au poste.
+## L'ordre des joueurs, lui, reste celui de la note au poste (`lettre_poste`).
+static func note_item(model: Dictionary, item: Dictionary) -> Dictionary:
+	var note := float(item.get("note", -1.0))
+	var actuelle := float(item.get("actuelle", note))
+	return Notation.note_affichee(model, item.e.p, true, note - actuelle if note >= 0.0 and actuelle >= 0.0 else 0.0)
+
+## Joueur placé ailleurs que sur son poste naturel (le Niveau montré est celui de son poste principal).
+static func hors_poste(item: Dictionary) -> bool:
+	return int(item.get("niveau", Familiarite.NATUREL)) < Familiarite.NATUREL
 
 ## Familiarité au poste (la meilleure des numéros du groupe) ; -1 si inconnue.
 static func niveau_groupe(p: Dictionary, numeros: Array) -> int:
@@ -120,6 +134,8 @@ static func projection(model: Dictionary, decalage: int) -> Dictionary:
 	for v: Variant in model.get("squad", []):
 		if not v is Dictionary: continue
 		var p: Dictionary = v
+		# Emprunté : reparti au plus tard le 1er juillet.
+		if decalage > 0 and p.get("pretEntrant") is Dictionary: continue
 		var fin: Variant = p.get("contractEnd")
 		var vente: Variant = p.get("sale")
 		var depart_vente: bool = vente is Dictionary and (vente as Dictionary).get("pending") is Dictionary
@@ -251,6 +267,14 @@ const HAUTEUR_MIN := 1100.0
 static func compact(app: Control) -> bool:
 	return app.get_window().size.x < LARGEUR_COMPACTE
 
+## Mode « Après le 1er juillet » : seulement sur la saison PROCHAINE ; l'état est gardé par l'interface (rien dans la carrière).
+static func mode_juillet(state: Dictionary, decalage: int) -> bool:
+	return decalage == 1 and int(state.get(CLE_MODE, 0)) == 1
+
+static func basculer_mode(app: Control) -> void:
+	app.management_ui.roster[CLE_MODE] = 0 if int(app.management_ui.roster.get(CLE_MODE, 0)) == 1 else 1
+	app._render(false)
+
 static func construire(page: Control, app: Control, bas: float) -> void:
 	var state: Dictionary = app.management_ui.roster
 	var decalage := clampi(int(state.get(CLE_SAISON, 0)), 0, 2)
@@ -259,7 +283,8 @@ static func construire(page: Control, app: Control, bas: float) -> void:
 	var doubles := titulaires_multiples(liste_ordres)
 	# Petite fenêtre (1280, 1600) : toute commande de l'écran garde au moins 24 px de zone de clic.
 	C.cibles_suivies(page)
-	_entete(page, app, decalage, proj, liste_ordres, Y_SAISONS)
+	var juillet := mode_juillet(state, decalage)
+	_entete(page, app, decalage, proj, liste_ordres, Y_SAISONS, juillet)
 	# Poste par défaut : le premier qui perd un joueur cette saison-là, sinon le centre.
 	var defaut := 8
 	for k in liste_ordres.size():
@@ -277,6 +302,7 @@ static func construire(page: Control, app: Control, bas: float) -> void:
 	corps.decalage = decalage
 	corps.saison = int(proj.saison)
 	corps.bas_defaut = bas
+	corps.juillet = juillet
 	corps.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(corps)
 	corps.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -293,6 +319,7 @@ class Corps extends Control:
 	var saison := 0
 	var bas_defaut := 0.0
 	var bas_dessine := 0.0
+	var juillet := false
 	var demande := false
 
 	func _notification(quoi: int) -> void:
@@ -314,6 +341,9 @@ class Corps extends Control:
 		for enfant: Node in get_children():
 			remove_child(enfant)
 			enfant.queue_free()
+		if juillet:
+			load("res://ui/immersive08/planificateur_juillet.gd").construire(self, app, Rect2(0, Plan.Y_ZONE, Plan.LARGEUR_PAGE, h - Plan.Y_ZONE))
+			return
 		var etroit: bool = Plan.compact(app)
 		var largeur: float = Plan.LARGEUR_PAGE if etroit else Plan.LARGEUR_PAGE - Plan.LARGEUR_COTE - 18.0
 		load("res://ui/immersive08/planificateur_terrain.gd").construire(self, app, ordres_postes, doubles, choisi, decalage, saison, Rect2(0, Plan.Y_ZONE, largeur, h - Plan.Y_ZONE), etroit)
@@ -395,7 +425,7 @@ static func saison_courte(saison: int) -> String:
 	var m := RegEx.create_from_string("^(\\d{4})-(\\d{2})(\\d{2})$").search(libelle)
 	return m.get_string(1) + "-" + m.get_string(3) if m != null else libelle
 
-static func _entete(page: Control, app: Control, decalage: int, proj: Dictionary, liste_ordres: Array, y: float) -> void:
+static func _entete(page: Control, app: Control, decalage: int, proj: Dictionary, liste_ordres: Array, y: float, juillet := false) -> void:
 	var saison := int(app.model.get("meta", {}).get("season", 1))
 	var x := 0.0
 	for k in 3:
@@ -410,6 +440,22 @@ static func _entete(page: Control, app: Control, decalage: int, proj: Dictionary
 		t.name = "PlanSaison%d" % k
 		_bouton(page, Rect2(x, y, l, 48), _changer.bind(app, CLE_SAISON, k), "PlanSaisonOuvrir%d" % k, "Saison " + G.season_label(saison + k), 999)
 		x += l + 8.0
+	# Mode de la saison prochaine : le tableau de l'effectif après la bascule (les totaux d'ici ne s'y affichent pas : ses chiffres
+	# sont ceux de l'alerte, lus sur le moteur).
+	if decalage == 1:
+		var libelle := "APRÈS LE 1ER JUILLET"
+		var taille := 24
+		var largeur := R.largeur(libelle, taille, 700) + 46.0
+		var pilule := D.rect(page, Rect2(x + 14.0, y, largeur, 48), Charte.CREME if juillet else Charte.PANNEAU, Charte.RAYON_PILULE, Color.TRANSPARENT if juillet else Color(Charte.CREME, .14))
+		pilule.name = "PlanModeJuilletFond"
+		var etiquette := D.text(pilule, 23, 33, libelle, taille, Charte.ENCRE if juillet else Charte.IVOIRE_2, 700, largeur - 30.0)
+		etiquette.name = "PlanModeJuillet"
+		etiquette.tooltip_text = ""
+		var bouton := _bouton(page, Rect2(x + 14.0, y, largeur, 48), basculer_mode.bind(app), "PlanModeJuilletOuvrir", "", 999)
+		bouton.accessibility_name = "Après le 1er juillet" + (" · actif" if juillet else "")
+		bouton.tooltip_text = ""
+		x += largeur + 28.0
+	if juillet: return
 	# Totaux de la saison affichée : départs, dernière année, négociations, espoirs, postes courts.
 	var vus := {}
 	for o: Dictionary in liste_ordres:

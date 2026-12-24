@@ -72,10 +72,30 @@ static func text(parent: Node, x: float, baseline: float, value: Variant, font_s
 	control.horizontal_alignment = align
 	var chosen: Font = C.BODY if body else C.font(weight)
 	var pixels := maxi(C.plancher,C.px(font_size))
+	if body and C.est_nombre(control.text):
+		chosen = C.font(maxi(weight, 500))
+		pixels = roundi(pixels * 1.05)  # Barlow Condensed : chiffres plus petits que ceux de DM Sans à corps égal
+		control.add_theme_font_override("font",chosen)
+		control.add_theme_font_size_override("font_size",pixels)
 	var left := x-width if align == HORIZONTAL_ALIGNMENT_RIGHT else x-width/2 if align == HORIZONTAL_ALIGNMENT_CENTER else x
 	parent.add_child(control)
 	control.position = Vector2(C.px(left),C.px(baseline)-chosen.get_ascent(pixels))
 	control.size = Vector2(C.px(width) if width > 0 else chosen.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x,chosen.get_height(pixels))
+	# Seulement quand le plancher de 12 px a relevé le corps : sinon les voisins calés sur la largeur demandée seraient recouverts.
+	# Plancher de 12 px réels : un texte qui dépasse sa boîte de quelques pour cent (corps relevé d'un cran) l'occupe en entier
+	# au lieu d'être rogné ; un texte nettement plus long garde sa boîte et ses points de suspension.
+	var voulu := chosen.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
+	if C.plancher > C.px(font_size) and width > 0 and voulu > control.size.x and voulu <= control.size.x * 1.12 + 2.0:
+		var supplement := ceilf(voulu) + 2.0 - control.size.x
+		# Jamais au-delà du bord du panneau qui le porte.
+		var gauche := control.position.x - (supplement if align == HORIZONTAL_ALIGNMENT_RIGHT else supplement / 2.0 if align == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
+		var porteur := parent as Control
+		if porteur != null and porteur.clip_contents and porteur.size.x > 0 and (gauche < 0.0 or gauche + control.size.x + supplement > porteur.size.x):
+			control.tooltip_text = control.text
+			return control
+		control.size.x += supplement
+		if align == HORIZONTAL_ALIGNMENT_RIGHT: control.position.x -= supplement
+		elif align == HORIZONTAL_ALIGNMENT_CENTER: control.position.x -= supplement / 2.0
 	control.tooltip_text = control.text
 	return control
 

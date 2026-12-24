@@ -49,6 +49,7 @@ func tester() -> void:
 	var route_arrivee := ""
 	for essai in 40:
 		if not await Parcours.settle_club_meetings(app, self, verifier): return
+		if not await Parcours.settle_mandatory_actions(app, self, verifier): return
 		if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false):
 			jour_de_match = true
 			break
@@ -83,7 +84,7 @@ func tester() -> void:
 	app._navigate("Match")
 	await process_frame
 	var coup := app.find_child("MatchKickoff", true, false) as Button
-	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 0/23", "Feuille vide : coup d’envoi inactif")
+	verifier(coup != null and coup.disabled and coup.accessibility_description == "Fermé : Feuille 0/23", "Feuille vide : coup d’envoi inactif")
 	var deleguer := app.find_child("MatchOpenDelegation", true, false) as Button
 	verifier(deleguer != null and deleguer.disabled, "Feuille vide : délégation inactive")
 

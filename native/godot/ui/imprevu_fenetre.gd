@@ -126,7 +126,7 @@ static func _fond(couleur: Color, rayon: int, marge_x: int = 0, marge_y: int = 0
 	style.bg_color = couleur
 	style.border_color = contour
 	style.set_border_width_all(1 if contour.a > 0 else 0)
-	style.set_corner_radius_all(999 if rayon >= 900 else maxi(3, C.px(rayon)))
+	style.set_corner_radius_all(999 if rayon >= 900 else maxi(3, C.px(Charte.concentrique(rayon))))   ## coins concentriques, sans liseré sur les cartes
 	style.anti_aliasing = true
 	style.content_margin_left = C.px(marge_x)
 	style.content_margin_right = C.px(marge_x)

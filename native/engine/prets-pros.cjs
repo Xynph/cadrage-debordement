@@ -17,7 +17,7 @@
 //    reste hors de ce module) ; Nationale : jusqu'au 31 mars.
 //
 // En jeu depuis l'onglet Effectif › Prêts (maquette B, 08/12/2026) : un joueur déposé sur un club (`pret_pro_conclure`,
-// conditions annoncées sur la ligne du club, sans offre à attendre) ; la liste et les offres restent disponibles au moteur.
+// conditions annoncées sur la ligne du club, sans offre à attendre), ou un joueur mis sur la liste des prêts, dont les offres arrivent chaque semaine (22/12/2026).
 // Les commandes pret_pro_* portent le marqueur de journal `vPrets` (REGLES.marqueur) : une ligne sans marque les refuse.
 // L'état S.pretsPros (version 1) n'existe qu'après un premier prêt : sans lui, aucun relevé, aucun hasard, aucun
 // courrier, carrière identique au bit près.
@@ -100,7 +100,9 @@ function factory(){
  function autresPrets(s){
   const academy=[s.v78to81,...Object.values(s.nativeAcademy?.offices||{}).map(o=>o?.v78to81)].flatMap(o=>Array.isArray(o?.loans)?o.loans:[]).filter(l=>l.season===s.season).map(l=>({joueur:l.id,de:l.from,vers:l.to}));
   const ia=(Array.isArray(s.clubDirections?.loans)?s.clubDirections.loans:[]).map(l=>({joueur:l.playerId,de:l.from,vers:l.to}));
-  return academy.concat(ia);
+  // Prêts entrants (prets-entrants.cjs) : comptés dans les mêmes quotas, un seul prêt par joueur et par saison.
+  const entrants=(s.pretsEntrants?.prets||[]).filter(l=>l.saison===s.season&&l.statut!=='interrompu').map(l=>({joueur:l.joueur,de:l.de,vers:l.vers}));
+  return academy.concat(ia,entrants);
  }
  // Prêts de la saison qui comptent (en cours ou rappelés : un rappel garde le prêt, art. 4055).
  const comptes=st=>st.prets.filter(l=>l.saison===st.saison&&l.statut!=='interrompu');
@@ -143,6 +145,7 @@ function factory(){
   const from=s.clubs[de],to=s.clubs[vers],p=from?.players.find(x=>x.id===id);
   check(p&&to&&!to.players.some(x=>x.id===id),'joueur introuvable ou déjà présent.');
   from.players=from.players.filter(x=>x.id!==id);to.players.push(p);
+  if((de===s.club||vers===s.club)&&typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
   if(de===s.club){s.lineup=(s.lineup||[]).map(x=>x===id?null:x);s.reserves=(s.reserves||[]).filter(x=>x!==id);}
   return p;
  }
@@ -325,12 +328,18 @@ function factory(){
   return true;
  }
  // Fin de saison : chaque prêté en cours revient (avant les contrats et le vieillissement de l'intersaison).
- function finSaison(s){
-  const st=s.pretsPros;if(!obj(st))return false;
+ // Retour des prêtés (1er juillet, calJuilletObserver ; sinon au passage de saison) : seuls les prêts en cours bougent, donc rejouable.
+ function retours(s){
+  const st=s.pretsPros;if(!obj(st))return 0;let n=0;
   for(const l of st.prets)if(l.statut==='en-cours'){
    if(s.clubs[l.vers]?.players.some(x=>x.id===l.joueur)&&!s.clubs[l.de].players.some(x=>x.id===l.joueur))deplacer(s,l.joueur,l.vers,l.de);
-   l.statut='termine';
+   l.statut='termine';n++;
   }
+  return n;
+ }
+ function finSaison(s){
+  const st=s.pretsPros;if(!obj(st))return false;
+  retours(s);
   for(const o of st.offres)if(o.statut==='ouverte')o.statut='expiree';
   archiver(st);st.liste=[];st.offres=[];st.saison=s.season+1;delete st.derniereSemaine;
   return true;
@@ -370,8 +379,12 @@ function factory(){
  // d'accueil et leur titulaire à chaque poste concerné, les réponses de chaque club et le suivi de nos prêtés.
  function ligneJoueur(s,p,clubId){
   const base=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSheet').lignesNiveau(s,[[p.id,clubId]])[String(p.id)]:null;
-  return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,
-   appearanceId:p.appearanceId??null,appearanceBuild:p.appearanceBuild??null,appearanceBankVersion:p.appearanceBankVersion??null,portraitPath:p.portraitPath??null};
+  // Faits du joueur (taille, poids, nation) : la projection des visages (portrait-looks) en tient compte, comme pour l'effectif ;
+  // sans eux le prêté recevrait un autre visage que dans l'effectif (lecture seule, rien n'est écrit).
+  const qa=typeof nativePlayerAttributes==='function'?nativePlayerAttributes(p):{},faits=qa.playerFacts||p.playerFacts;
+  return {...(base||{id:String(p.id),name:p.name,pos:p.pos,age:p.age,rating:p.rating}),clubId,injury:Number(p.injury)||0,...(faits?{playerFacts:faits}:{}),
+   // Clés absentes quand le joueur n'en a pas (comme l'effectif) : un « null » changerait la banque de visages de la projection.
+   ...Object.fromEntries(['appearanceId','appearanceBuild','appearanceBankVersion','portraitPath'].filter(k=>p[k]!==undefined&&p[k]!==null).map(k=>[k,p[k]]))};
  }
  const MOTIFS=Object.freeze({'joueur blessé':'blesse','contrat terminé':'contrat','joueur dans les 23':'feuille','joueur déjà prêté cette saison':'prete'});
  function feuille(){
@@ -398,12 +411,21 @@ function factory(){
    const dansLesDates=jour<=limite(s,division(s,l.vers));
    const rappelable=l.statut==='en-cours'&&dansLesDates&&places(s,moi)>0&&((l.rappelDoublons&&periodeDoublon(s,l.de,jour))||(l.rappel&&allersRetours(s,l)));
    const renvoyable=l.statut==='rappele'&&dansLesDates&&!!p&&!p.injury&&!(s.lineup||[]).includes(l.joueur)&&!(s.reserves||[]).includes(l.joueur)&&(l.doublon||allersRetours(s,l))&&places(s,s.clubs[l.vers])>0;
+   // Raison courte quand le rappel est impossible (la date limite reste affichée par la raison « DATE LIMITE »).
+   const raison=l.statut!=='en-cours'?'':rappelable?'':!dansLesDates?'DATE LIMITE PASSÉE':places(s,moi)<=0?'EFFECTIF COMPLET':!l.rappel&&!l.rappelDoublons?'PAS DE RAPPEL':!l.rappel?'RAPPEL PENDANT LES DOUBLONS':'RETOUR IMPOSSIBLE';
    return {id:l.id,joueur:l.joueur,nom:l.nom,club:l.vers,statut:l.statut,partPreteur:l.partPreteur,temps:l.temps,depuis:l.jour,rappel:l.rappel,rappelDoublons:l.rappelDoublons,
     // Matchs de championnat joués par le club d'accueil depuis le départ.
-    matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
+    matchs,minutes,notes,joues:Math.max(0,(s.clubs[l.vers]?.played||0)-(l.base?.[2]||0)),semaines:l.semaines.length,rappelable,raison,renvoyable,...(p?{fiche:ligneJoueur(s,p,chez)}:{})};
   });
   const q=quotas(s,st,s.club,s.club),div=division(s,s.club);
-  return {ouvert:true,jour,quota:{pris:q.sortants,max:REGLES.quotaPrets[div]},limites:{nationale:limite(s,'nationale'),autres:limite(s,'elite')},joueurs,clubs,reponses,prets};
+  // Liste des prêts : joueurs proposés et offres ouvertes, avec la réponse du joueur et les clauses que l'accueil accepte.
+  const proposes=st.liste.map(x=>x.id),offres=st.offres.filter(o=>o.statut==='ouverte'&&o.expire>=jour).flatMap(o=>{
+   const p=moi.players.find(x=>x.id===o.joueur);if(!p)return [];
+   const clause=o.interet>=REGLES.seuilClauseRappel;
+   const blocage=!eligible(s,st,p)?'indisponible':jour>limite(s,division(s,o.club))?'date':places(s,s.clubs[o.club])<=0?'complet':!quotas(s,st,s.club,o.club).ok?'quota':reponseJoueur(s,p,o)?'refus':null;
+   return [{id:o.id,joueur:o.joueur,club:o.club,temps:o.temps,expire:o.expire,partPreteur:100-o.partAccueil,rappel:clause&&allersRetours(s,{de:s.club,vers:o.club}),rappelDoublons:clause,blocage}];
+  });
+  return {ouvert:true,jour,...(proposes.length?{proposes}:{}),...(offres.length?{offres}:{}),quota:{pris:q.sortants,max:REGLES.quotaPrets[div]},limites:{nationale:limite(s,'nationale'),autres:limite(s,'elite')},joueurs,clubs,reponses,prets};
  }
  function validate(s){
   if(!s||s.pretsPros===undefined)return true;
@@ -442,10 +464,11 @@ function factory(){
   return true;
  }
  const courant=s=>s.pretsPros&&s.pretsPros.saison===s.season?s.pretsPros:vierge(s);
- return {REGLES,project,validate,execute,installHooks,run,courant,creer,feuille,conclure,destination,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,finSaison,clubSuivi,limite};
+ return {REGLES,project,validate,execute,installHooks,run,courant,creer,feuille,conclure,destination,division,ouvert,eligible,quotas,lister,offresSemaine,reponseJoueur,accepter,refuser,rappeler,renvoyer,allersRetours,periodeDoublon,semaine,retours,finSaison,clubSuivi,limite};
 }
 // Joueurs concernés par un prêt de pro de la saison (en cours ou rappelé), au format des prêts du centre ({id, from, to,
 // season}) : le marché (interclub-market.cjs, vente-joueurs.cjs, calendrier-mutations.cjs) et les clubs de l'ordinateur
 // (club-directions.cjs, ai-roster-cycle.js) ne les achètent, vendent, libèrent ni reprêtent. Sans S.pretsPros : liste vide.
-const prelude=`function pretsProsSortants(s){const l=s&&s.pretsPros&&s.pretsPros.prets;return Array.isArray(l)?l.filter(x=>x.saison===s.season&&(x.statut==='en-cours'||x.statut==='rappele')).map(x=>({id:x.joueur,from:x.de,to:x.vers,season:x.saison})):[];}`;
+// Les empruntés (prets-entrants.cjs) suivent la même règle : ni achat, ni vente, ni libération.
+const prelude=`function pretsProsSortants(s){const l=s&&s.pretsPros&&s.pretsPros.prets,e=s&&s.pretsEntrants&&s.pretsEntrants.prets;return [].concat(Array.isArray(l)?l.filter(x=>x.saison===s.season&&(x.statut==='en-cours'||x.statut==='rappele')):[],Array.isArray(e)?e.filter(x=>x.saison===s.season&&x.statut==='en-cours'):[]).map(x=>({id:x.joueur,from:x.de,to:x.vers,season:x.saison}));}`;
 module.exports={files,commands,factory,prelude};

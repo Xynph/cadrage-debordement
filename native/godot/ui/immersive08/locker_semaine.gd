@@ -7,12 +7,14 @@ extends RefCounted
 ## Différence voulue avec la maquette : aucune flèche d'effet sur les réponses ; à la place l'avis de l'adjoint en deux ou
 ## trois mots (`avis`, lecture seule des données du joueur, jamais l'effet exact).
 ## Affichage seul : tout vient de la projection du moteur et passe par les commandes existantes.
+const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const V = preload("res://ui/relationships_visuals.gd")
 const Link = preload("res://ui/entity_link.gd")
@@ -210,6 +212,11 @@ static func promesses_en_cours(data: Dictionary) -> int:
 
 # ---- Tête et chiffres -----------------------------------------------------------------------------------------------
 
+## Pourquoi le vestiaire est fermé (clé ou mot de ui/ferme.gd) : match en cours, saison finie, sinon négociation ouverte.
+static func _motif_ferme(app: Control) -> String:
+	var cle: String = Ferme.periode(app)
+	return "nego_ouverte" if cle == "ferme" else cle
+
 static func _tete(app: Control, racine: Control, data: Dictionary) -> void:
 	var titre := D.text(racine, 0, 52, "LE VESTIAIRE", 54, C.IVORY, 700)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
@@ -221,9 +228,14 @@ static func _tete(app: Control, racine: Control, data: Dictionary) -> void:
 	x += largeur + 16
 	if not data.get("active", false):
 		var activer := _bouton(racine, Rect2(x, 12, 310, 50), "Activer le suivi", func(): app._command("relationship_activate", {"context": data.get("context", {})}), "ActivateRelationships")
-		activer.disabled = app.waiting or not data.get("available", false)
+		Ferme.si(activer, not data.get("available", false), _motif_ferme(app), str(data.get("reason", "")))
+		Ferme.occupe(activer, app.waiting)
 		return
 	var ouvert: bool = data.get("available", false)
+	if not ouvert:
+		# Vestiaire fermé : le motif en un mot, dit une fois ici pour toutes les lignes.
+		Ferme.entete(racine, Rect2(x, 22, 0, 32), _motif_ferme(app), "LockerStage", str(data.get("reason", "")))
+		return
 	var etat := "DÉCISIONS INDISPONIBLES"
 	var teinte := Pastilles.ORANGE
 	if ouvert:
@@ -236,9 +248,6 @@ static func _tete(app: Control, racine: Control, data: Dictionary) -> void:
 			teinte = Pastilles.VERT if decision_prise(data) else Charte.IVOIRE_2
 	var puce := D.chip(racine, Rect2(x, 22, minf(300.0, _largeur(etat, 19) + 30), 32), etat, teinte)
 	puce.name = "LockerStage"
-	if not ouvert:
-		puce.mouse_filter = Control.MOUSE_FILTER_PASS
-		puce.tooltip_text = str(data.get("reason", ""))
 
 ## La décision de cette semaine a déjà été prise (dernière entrée du journal).
 static func decision_prise(data: Dictionary) -> bool:
@@ -398,6 +407,7 @@ static func _ligne(app: Control, liste: Control, data: Dictionary, p: Dictionary
 	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
 	liste.add_child(ligne)
 	D.place(ligne, Rect2(0, y, GAUCHE - 18, LIGNE))
+	SurvolLigne.rayer_ligne(ligne, i)
 	if vedette: D.rect(ligne, Rect2(10, 2, GAUCHE - 34, LIGNE - 4), Color(Charte.OR, .09), 12)
 	D.line(ligne, Vector2(14, LIGNE - 1), Vector2(GAUCHE - 22, LIGNE - 1), Color(C.LINE, .55))
 	# Toute la ligne (hors boutons) ouvre la fiche ; le (i) à droite du nom montre la carte.
@@ -468,7 +478,8 @@ static func _discuter(app: Control, ligne: Control, data: Dictionary, p: Diction
 	var libelle := "Reprendre" if reprise else ("Vu cette sem." if vu else "Discuter")
 	var bouton := _bouton(ligne, zone, libelle, func(): recevoir(app, id), "LockerDiscuter_" + id.validate_node_name())
 	_serrer(bouton, 22, 8)
-	bouton.disabled = app.waiting or not data.get("active", false) or not data.get("available", false)
+	Ferme.si(bouton, not data.get("active", false) or not data.get("available", false), _motif_ferme(app) if data.get("active", false) else "a_activer", str(data.get("reason", "")), Ferme.ECRAN)
+	Ferme.occupe(bouton, app.waiting)
 	if vu: bouton.add_theme_color_override("font_color", Charte.IVOIRE_3)
 	elif reprise: bouton.add_theme_color_override("font_color", Pastilles.ORANGE)
 

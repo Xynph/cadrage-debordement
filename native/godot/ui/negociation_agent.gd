@@ -13,6 +13,7 @@ extends RefCounted
 ## de chaque rôle ; ctx.role est envoyé avec l'offre (contract_negotiation.gd). Le moteur ne garde que la dernière
 ## contre-offre : le fil n'invente aucun historique.
 ## Petite fenêtre « Disponibilité » (fiche joueur) : remplace le bouton « Proposer aux autres clubs ».
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -30,6 +31,7 @@ const Reglage = preload("res://ui/immersive08/reglage_montant.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const K := Dc.COULEURS
 const LARGEUR := 1900.0
 ## Récapitulatif (droite) et barre « Ta réplique » (bas de la discussion), en unités du gabarit.
@@ -612,7 +614,7 @@ static func _bulle_fil(parent: Node, x: float, y: float, largeur_max: float, h: 
 
 ## Bulle : à gauche pour l'agent (fond panneau), à droite pour toi. Renvoie la hauteur prise (petite fenêtre Disponibilité).
 static func _bulle(parent: Node, x: float, y: float, largeur_max: float, texte: String, couleur: Color, agent: bool, id: String) -> float:
-	var px := maxi(12, C.px(19))
+	var px := maxi(C.plancher, C.px(19))
 	var w := minf(largeur_max, C.BODY.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / C.density + 32)
 	var bx := x if agent else x + largeur_max - w
 	var fond := Charte.PANNEAU_3.lerp(couleur, .22) if couleur != Charte.IVOIRE else Charte.PANNEAU_3
@@ -697,6 +699,9 @@ static func _carte_role(barre: Control, ctx: Dictionary, d: Dictionary, zone: Re
 		var lien := carte_r.get_node_or_null("NegoRoleCarte_%sLien" % role)
 		if lien != null: lien.name = "NegoRole_" + role
 		if role == str(d.attendu): _icone(carte_r, Rect2(lr - 26, 6, 20, 20), "flag-solid", Pieces.ORANGE).name = "NegoRoleAttendu"
+		if not refus.is_empty() and not bool(d.retrait):
+			var ferme_r := Ferme.etiquette(carte, Rect2(zr.position.x, 142, lr, 30), "trop_age" if role == "espoir" else "refus_joueur", "NegoRoleFerme_" + role, refus)
+			ferme_r.position.x += maxf(0.0, (lr * C.density - ferme_r.get_combined_minimum_size().x) / 2.0)
 		if refus.is_empty() and info.has("salary"):
 			T.texte(carte, zr.position.x + lr / 2.0, 160, Salary.exact_amount(_demande_role(ctx, role, int(info.salary))), K.demande, _ft(19), lr, HORIZONTAL_ALIGNMENT_CENTER, 700).name = "NegoRoleDemande_" + role
 		T.texte(carte, zr.position.x + lr / 2.0, 188, str(ROLE_MINUTES.get(role, "—")), K.texte_3, _ft(15), lr, HORIZONTAL_ALIGNMENT_CENTER, 600).name = "NegoRoleTemps_" + role
@@ -924,15 +929,17 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	var plafond := float(d.saison.get("plafondSalarial", 0)) if d.saison.get("plafondSalarial") != null else 0.0
 	if d.get("plafond_jauges") != null: plafond = float(d.plafond_jauges)
 	var repere := plafond / 52.0 if plafond > 0 else -1.0
-	_titre(masse, 22, 40, "Masse salariale " + G.salary_period(true), Charte.IVOIRE_2, _ft(15), w - 220)
-	_gros(masse, w - 22, 44, G.salary_amount(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
+	# Contrat signé (déjà compté) ou discussion rompue : le total du club ; sinon le total une fois ce contrat signé.
+	var clos := bool(d.get("signe", false)) or bool(d.get("retrait", false))
+	_titre(masse, 22, 40, LF.intitule("salaires_joueurs") if clos else LF.intitule("salaires_apres"), Charte.IVOIRE_2, _ft(15), w - 220)
+	_gros(masse, w - 22, 44, LF.montant_somme(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
 	_barre(masse, Rect2(22, 62, w - 44, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
 	# Signé ou rompu : rien à ajouter (le modèle compte déjà le contrat signé).
 	if not bool(d.get("signe", false)) and not bool(d.get("retrait", false)):
 		_tag(masse, 22, hm - 48, 32, "Ce contrat " + ("+" if ajout >= 0 else "−") + Salary.exact_amount(absi(ajout)), Pieces.VIOLET if ajout > 0 else Pieces.VERT, "", "NegoMasseAjout", 14)
 	if plafond > 0: D.text(masse, w - 22, hm - 24, "plafond " + G.salary_amount(repere), _ft(15), Charte.IVOIRE_2, 700, 240, HORIZONTAL_ALIGNMENT_RIGHT)
-	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", "Masse salariale", "", Charte.RAYON_PANNEAU)
+	Pieces.rendre_cliquable(masse, Vector2(w, hm), func(): _fenetre_masse(toile, d), "NegoMasseLien", LF.libelle("salaires_joueurs"), "", Charte.RAYON_PANNEAU)
 	var tresor := D.rect(parent, Rect2(zone.position.x, zone.position.y + hm + 16, w, hm), K.fond_2, Charte.RAYON_PANNEAU, K.trait)
 	tresor.name = "NegoTransferts"
 	var fee := 0 if bool(d.get("prime_payee", false)) else maxi(0, int(d.fee))
@@ -959,14 +966,14 @@ static func _barre(parent: Node, zone: Rect2, parts: Array, total: float, repere
 		D.rect(parent, Rect2(rx - 2, zone.position.y - 8, 4, zone.size.y + 16), Pieces.ROUGE, 2).name = "NegoBarreRepere"
 
 static func _fenetre_masse(toile: Control, d: Dictionary) -> void:
-	var tuiles: Array = [[G.salary(d.masse), "Actuelle", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + Salary.exact(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [G.salary(d.apres), "Après", Pieces.BLEU, "money"]]
+	var tuiles: Array = [[LF.somme(d.masse), "Actuels", Charte.IVOIRE, "lock"], [("+" if int(d.ajout) >= 0 else "−") + Salary.exact(absi(int(d.ajout))), "Ce contrat", Pieces.ORANGE, "people"], [LF.somme(d.apres), LF.libelle("salaires_apres"), Pieces.BLEU, "money"]]
 	var marge: Variant = d.saison.get("margePlafond")
 	if marge is int or marge is float:
 		# Plafond et masse des jauges réglementaires quand elles existent, pour dire la même chose que la barre.
 		if d.get("plafond_jauges") != null: marge = float(d.plafond_jauges) - float(d.masse) * 52.0
 		var apres := float(marge) - float(d.ajout) * 52.0
 		tuiles.append([G.euros(apres), "Marge plafond / an", Pieces.VERT if apres >= 0 else Pieces.ROUGE, "shield"])
-	Offre._fenetre(toile, "NegoFenetreMasse", "Masse salariale", tuiles, Pieces.BLEU)
+	Offre._fenetre(toile, "NegoFenetreMasse", LF.libelle("salaires_joueurs"), tuiles, Pieces.BLEU)
 
 
 # --- Petite fenêtre « Disponibilité » (fiche joueur, Marché des transferts) ------------------------------------------------
@@ -987,6 +994,14 @@ static func phrase_disponibilite(joueur: Dictionary) -> Array:
 		"Hors groupe": return ["Il veut jouer. Il écoute les autres clubs.", Pieces.ROUGE]
 		"Remplaçant": return ["Il attend plus de temps de jeu.", Pieces.ORANGE]
 	return ["Il est heureux ici.", Pieces.VERT]
+
+## Mot court de la raison du moteur (venteRaisonListe) qui bloque la liste des transferts.
+static func _cle_blocage(raison: String) -> String:
+	if raison.begins_with("Match en cours"): return "match"
+	if raison.begins_with("Vente conclue"): return "signe"
+	if raison.contains("pré-contrat"): return "part_libre"
+	if raison.contains("prêt"): return "en_pret"
+	return "indisponible"
 
 ## Parcours du centre (prêts) : données du moteur, "" si le prêt est possible, sinon le motif court.
 static func pret(app: Control, joueur: Dictionary) -> Dictionary:
@@ -1062,7 +1077,8 @@ static func ouvrir_disponibilite(page: Control, app: Control, joueur: Dictionary
 		_gros(ligne, 76, 48, str(l[1]).to_upper(), couleur if l[3] != Charte.IVOIRE else Charte.IVOIRE, 28, 420)
 		if cle == "liste": Pieces.pastille(ligne, 470, 20, "Valeur " + G.euros(sale.get("value", 0)), "money", "NegoDispoValeur", "", Offre.COULEUR_PRIME)
 		if cle == "pret" and motif.is_empty(): Pieces.pastille(ligne, 470, 20, "%d clubs" % clubs.size(), "bus", "NegoDispoClubs", "", Offre.COULEUR_PRIME)
-		if not motif.is_empty(): Pieces.pastille(ligne, 844 - 24 - Pieces.largeur_pastille(motif, "warning"), 20, motif, "warning", "NegoDispoBloque_" + cle, bloque if cle == "liste" else "", Pieces.ROUGE)
+		if cle == "liste" and not motif.is_empty(): Ferme.etiquette(ligne, Rect2(844 - 24 - 190, 0, 190, 74), _cle_blocage(bloque), "NegoDispoBloque_liste", bloque)
+		elif not motif.is_empty(): Pieces.pastille(ligne, 844 - 24 - Pieces.largeur_pastille(motif, "warning"), 20, motif, "warning", "NegoDispoBloque_" + cle, bloque if cle == "liste" else "", Pieces.ROUGE)
 		elif actif: _icone(ligne, Rect2(844 - 56, 20, 34, 34), "check", Pieces.VERT).name = "NegoDispoActif"
 		if motif.is_empty() and not actif:
 			var action := Callable()

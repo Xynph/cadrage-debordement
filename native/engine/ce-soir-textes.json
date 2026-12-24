@@ -1,0 +1,119 @@
+{
+  "_note": "Mots de l'écran « Ce soir » (19/12/2026). Données, pas règles : la voix de Gabi après un match. Variables {…} remplies par ce-soir.cjs. Phrases courtes, lisibles à voix haute, aucun chiffre caché, jamais le même mot deux fois de suite (ce-soir.cjs écarte la variante du match précédent).",
+  "titre": "Ce soir",
+  "sauvegarde": "Sauvegardé",
+  "continuer": "Continuer",
+  "arreter": "On s'arrête là",
+  "bloc_match": "Le match",
+  "bloc_joueurs": "Joueurs du soir",
+  "bloc_ensuite": "Ensuite",
+  "bloc_calendrier": "Calendrier",
+  "col_joueur": "Joueur",
+  "col_poste": "Poste",
+  "col_note": "Note",
+  "domicile": "domicile",
+  "exterieur": "extérieur",
+  "mots_nombre": ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"],
+  "gabi": {
+    "victoire": [
+      "Elle est belle, celle-là. Savoure-la.",
+      "Les gars l'ont gagnée. Profite, ce soir.",
+      "Un vestiaire qui chante, ça se mérite. Bravo.",
+      "Voilà ce qu'on venait chercher."
+    ],
+    "victoire_large": [
+      "Une démonstration. Même eux ont applaudi.",
+      "Rien à dire, ils ont tout écrasé. Bravo.",
+      "Un match comme on en rêve. Garde-le en tête.",
+      "Dominés de bout en bout. Quelle soirée."
+    ],
+    "victoire_serree": [
+      "Au courage, jusqu'au bout. J'en ai encore les mains moites.",
+      "Ça s'est joué à rien. Et c'est pour nous.",
+      "On est allés la chercher. Quel caractère.",
+      "Serrée, mais gagnée. Ça compte double."
+    ],
+    "victoire_serie": [
+      "{serie_mot} victoires de suite. Le vestiaire y croit.",
+      "Ça devient une habitude. Ne le leur dis pas.",
+      "{serie_mot} d'affilée. Le groupe tient debout.",
+      "La confiance est revenue, ça se voit."
+    ],
+    "nul": [
+      "Un nul. Ni vainqueurs, ni battus. Dormons dessus.",
+      "On repart avec un point. Pas de quoi pleurer.",
+      "Match fermé. On a vu pire, on a vu mieux.",
+      "Égalité. Le reste se jouera la semaine prochaine."
+    ],
+    "defaite": [
+      "C'est dur. Mais ça ne dit pas tout de nous.",
+      "Pas ce soir. On en reparle demain, à froid.",
+      "Une défaite, pas un drame. Respire.",
+      "Ils étaient meilleurs aujourd'hui. Ça arrive."
+    ],
+    "defaite_large": [
+      "Une soirée à oublier. Ne cherche pas de coupable ce soir.",
+      "Rien n’a marché. On regarde ça demain, à tête reposée.",
+      "Ça fait mal, je sais. Dors, on regarde ça demain.",
+      "Un jour sans. Il y en a dans toutes les saisons."
+    ],
+    "defaite_serree": [
+      "À un souffle. Les gars n'ont rien lâché.",
+      "Ça ne tenait à rien. C'est cruel, et c'est le rugby.",
+      "On a failli l'avoir. Garde cette envie.",
+      "Perdue de si peu. Ils méritent mieux que ça."
+    ],
+    "defaite_serie": [
+      "{serie_mot} défaites. Le groupe a besoin de toi, pas de reproches.",
+      "La série est longue. Mais tout reste à faire.",
+      "Ça n'a pas tourné. On cherche ensemble, calmement.",
+      "Je sais ce que ça fait. On tient bon."
+    ]
+  },
+  "prochain": {
+    "phase": [
+      "{adversaire}, {jour}. Là, tout se joue.",
+      "{jour} : {adversaire}. Un match qui compte."
+    ],
+    "derby": [
+      "Le derby contre {adversaire}, {jour}.",
+      "{jour} : le derby. {adversaire} nous attend."
+    ],
+    "revanche": [
+      "{adversaire}, {jour} : la revanche.",
+      "{jour}, on retrouve {adversaire}. L'occasion de rendre la pareille."
+    ],
+    "devant": [
+      "{adversaire}, {jour}. Juste devant nous au classement.",
+      "{jour} : {adversaire}, la place au-dessus à prendre."
+    ],
+    "derriere": [
+      "{adversaire}, {jour}. Juste derrière nous au classement.",
+      "{jour} : {adversaire} revient dans notre dos."
+    ],
+    "serie_victoires": [
+      "{adversaire}, {jour}. La série est en jeu.",
+      "{jour} : {adversaire}. On garde le fil ?"
+    ],
+    "serie_defaites": [
+      "{adversaire}, {jour}. L'occasion de relever la tête.",
+      "{jour} : {adversaire}. Une page à tourner."
+    ],
+    "neutre": [
+      "Ensuite, {adversaire}, {jour}.",
+      "La suite : {adversaire}, {jour}.",
+      "{jour}, c'est {adversaire}."
+    ]
+  },
+  "etiquettes": {
+    "phase": "Phase finale",
+    "derby": "Derby",
+    "revanche": "Revanche",
+    "devant": "Juste devant nous",
+    "derriere": "Juste derrière",
+    "serie_victoires": "Série en jeu",
+    "serie_defaites": "À relever"
+  },
+  "jours": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+  "mois": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+}

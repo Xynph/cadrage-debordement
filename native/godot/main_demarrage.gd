@@ -10,6 +10,7 @@ const ImmersiveDialogs = preload("res://ui/immersive08/dialogs.gd")
 const ImmersiveStyle = preload("res://ui/immersive08/legacy_style.gd")
 const Rythme = preload("res://match_rythme.gd")
 const IntroSequence = preload("res://intro/intro_sequence.gd")
+const AccueilGabi = preload("res://ui/accueil_gabi.gd")
 
 static func ready(m: Control) -> void:
 	m._trace_startup("main.ready")
@@ -86,7 +87,11 @@ static func ready(m: Control) -> void:
 		m.coach = coach
 		m.add_child(coach)
 		coach.reserved_height_changed.connect(Callable(m, "_reserve_coach_space"))
-		coach.setup(m, false)
+		coach.setup(m, true)
+		# Gabi parle par défaut (Léo, 19/12/2026) ; le réglage de Paramètres la coupe, et c'est lui qui décide.
+		var voix_voulue: bool = m.user_preferences == null or bool(m.user_preferences.data.get("gabi_voice", true))
+		coach.set_meta("gabi_voice_etat", voix_voulue)
+		if coach.speech.muted == voix_voulue: coach.speech.set_muted(not voix_voulue)
 	m._trace_startup("guide.setup.end")
 	var soundscape: Node = preload("res://audio/soundscape.gd").new()
 	m.soundscape = soundscape
@@ -126,6 +131,12 @@ static func ready(m: Control) -> void:
 	m._trace_startup("bridge.start.begin")
 	bridge.start(m._profile_path())
 	m._trace_startup("bridge.start.end")
+	# Accueil de Gabi (premier lancement) : sous l'intro (couche 80 < 90), jamais en QA ni en test (AccueilGabi.enabled).
+	if qa_script.is_empty() and AccueilGabi.enabled(m._profile_path()):
+		var accueil: CanvasLayer = AccueilGabi.new()
+		m.add_child(accueil)
+		accueil.setup(m)
+		accueil.finished.connect(func(): m.call_deferred("_refresh_coach"))
 	# Ouverture du jeu (intro/) : cartes d'introduction pendant le démarrage du moteur, jamais en QA ni en test.
 	if qa_script.is_empty() and IntroSequence.enabled():
 		var intro: CanvasLayer = IntroSequence.new()
@@ -146,6 +157,10 @@ static func apply_user_preferences(m: Control) -> void:
 	m.user_preferences.apply_audio()
 	if is_instance_valid(m.coach) and is_instance_valid(m.coach.speech):
 		m.coach.speech.set_global_volume(int(m.user_preferences.data.volume))
+		var voix_voulue: bool = bool(m.user_preferences.data.get("gabi_voice", true))
+		if bool(m.coach.get_meta("gabi_voice_etat", true)) != voix_voulue:
+			m.coach.set_meta("gabi_voice_etat", voix_voulue)
+			m.coach.speech.set_muted(not voix_voulue)
 	if is_instance_valid(m.match_screen) and m.match_screen.has_method("apply_preferences"):
 		m.match_screen.apply_preferences()
 
@@ -173,4 +188,11 @@ static func ouvrir_depuis_traitement(cible: Dictionary, m: Control) -> void:
 	if m.closing or m.waiting or not m._has_career(): return
 	if is_instance_valid(m.contextual_director) and m.contextual_director.active(): return
 	if cible.has("courrier"): load("res://ui/immersive08/reception_canvas.gd").open_message(m, str(cible.courrier))
+	elif cible.has("planificateur"):
+		# « Après le 1er juillet → » (arrêt de l'effectif) : le Planificateur sur la saison prochaine.
+		m.management_ui.roster.immersive_tab = 4
+		m.management_ui.roster[load("res://ui/immersive08/planificateur.gd").CLE_SAISON] = int(cible.planificateur)
+		# Ouvert sur le mode « Après le 1er juillet » (mêmes chiffres que l'alerte).
+		m.management_ui.roster[load("res://ui/immersive08/planificateur.gd").CLE_MODE] = 1
+		m._navigate("Effectif")
 	else: m._navigate(str(cible.get("route", "Bureau")))

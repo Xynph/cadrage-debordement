@@ -29,7 +29,8 @@ static func _filieres(ctx: Dictionary, parent: Node) -> void:
 		h.add_child(rond)
 		_txt(h, region, CORPS, Charte.IVOIRE, C.BOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 		_chiffre(h, G.n(n), 20, teinte, HORIZONTAL_ALIGNMENT_RIGHT)
-		_pilule(h, V.euros(discover), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, discover, "Détecter · " + region), "FilieresDetecter%d" % i, "", not verrou and not (data.get("regionDone", []) as Array).has(region))
+		var detecter := _pilule(h, V.euros(discover), V.DEPENSE, false, func(): V.envoyer(ctx, "academy_discover", {"region": region}, discover, "Détecter · " + region), "FilieresDetecter%d" % i, "", not verrou and not (data.get("regionDone", []) as Array).has(region))
+		if not verrou: Ferme.si(detecter, (data.get("regionDone", []) as Array).has(region), "deja_fait")
 		flux.add_child(b)
 	var feeders: Array = data.get("feeders", [])
 	var partenaires: Array = data.get("partners", [])
@@ -142,7 +143,7 @@ static func _passerelle(ctx: Dictionary, parent: Node) -> void:
 			"pot": _cel(cel, col, V.potentiel_txt(e) if not pret else "—", V.couleur_champ(e, "potential"), Charte.TITRE_EXTRA, 17)
 			"statut":
 				if pret: _pastille(cel, "En prêt · " + str(e.hote), V.REPUTATION, "bus")
-				elif e.get("loanEligible", false): _pastille(cel, "Prêtable · Prêter", V.MINUTES, "bus")
+				elif e.get("loanEligible", false): _pastille(cel, "Prêtable" if ctx.data.get("locked", false) else "Prêtable · Prêter", V.MINUTES, "bus")
 				else: _pastille(cel, "Effectif", Charte.IVOIRE_3, "lock")
 	var cle := func(e: Dictionary, k: String) -> Variant:
 		match k:
@@ -226,7 +227,6 @@ static func _generations(ctx: Dictionary, parent: Node) -> void:
 		{"k": "niv", "t": "NIV.", "w": 40, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "pot", "t": "POT.", "w": 48, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
 		{"k": "min", "t": "MIN.", "w": 50, "a": HORIZONTAL_ALIGNMENT_RIGHT, "tri": true},
-		{"k": "traj", "t": "TRAJECTOIRE", "w": 112, "tri": true, "desc": false},
 	]
 	var cellule := func(cel: Control, col: Dictionary, p: Dictionary):
 		match str(col.k):
@@ -236,9 +236,6 @@ static func _generations(ctx: Dictionary, parent: Node) -> void:
 			"niv": _cel(cel, col, V.niveau_txt(p), V.couleur_champ(p, "rating"), Charte.TITRE_EXTRA, 17)
 			"pot": _cel(cel, col, V.potentiel_txt(p), V.couleur_champ(p, "potential"), Charte.TITRE_EXTRA, 17)
 			"min": _cel(cel, col, V.mille(p.get("minutes", 0)), V.MINUTES, C.BOLD)
-			"traj":
-				var t := V.trajectoire(str(p.get("path", p.get("strategy", "equilibre"))))
-				_pastille(cel, str(t[1]), t[3], str(t[2]))
 	var cle := func(p: Dictionary, k: String) -> Variant:
 		match k:
 			"nom": return str(p.name)
@@ -247,7 +244,6 @@ static func _generations(ctx: Dictionary, parent: Node) -> void:
 			"niv": return V.valeur(p, "rating")
 			"pot": return V.valeur(p, "potential")
 			"min": return int(p.get("minutes", 0))
-			"traj": return str(p.get("path", p.get("strategy", "")))
 		return null
 	var au_clic := func(p: Dictionary, _l: Control):
 		var pid := str(p.id)

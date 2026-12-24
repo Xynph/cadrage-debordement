@@ -17,6 +17,7 @@ const Conversation = preload("res://ui/conversation_fiche.gd")
 const Services = preload("res://ui/immersive08/staff_services.gd")
 const Negociation = preload("res://ui/immersive08/staff_negociation.gd")
 const Identity = preload("res://ui/player_identity.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Nations = preload("res://ui/immersive08/creation_identite.gd")
 
 const ONGLETS := [[0, "Vue d’ensemble"], [3, "Contrat"], [4, "Parcours"]]
@@ -299,10 +300,10 @@ static func _qualites(card: Panel, app: Control, infos: Dictionary) -> void:
 	_fait(card, 740, 340, GAUCHE - 24 - 740, "Postes pourvus", "%d / %d" % [int(service.get("occupes", 0)), int(service.get("vises", 0))], Charte.IVOIRE, "StaffServiceSeats")
 
 ## Ligne cliquable d'une carte.
-static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable, bulle: String) -> Button:
+static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable, bulle: String, liste: bool = true) -> Button:
 	var ligne := Button.new()
 	ligne.name = id
-	_carriere().styler_rangee(ligne)
+	_carriere().styler_rangee(ligne, liste)
 	ligne.accessibility_name = bulle
 	ligne.pressed.connect(action)
 	card.add_child(ligne)
@@ -311,7 +312,7 @@ static func _ligne_clic(card: Control, zone: Rect2, id: String, action: Callable
 
 static func _tuile(card: Panel, x: float, largeur: float, valeur: String, libelle: String, couleur: Color, id: String, action: Callable) -> void:
 	D.rect(card, Rect2(x, 72, largeur, 112), Charte.PANNEAU_3, Charte.RAYON_CARTE)
-	var zone := _ligne_clic(card, Rect2(x, 72, largeur, 112), id, action, "%s · %s" % [libelle, valeur])
+	var zone := _ligne_clic(card, Rect2(x, 72, largeur, 112), id, action, "%s · %s" % [libelle, valeur], false)
 	zone.get_node("Filet").hide()
 	Fiche._anton(D.text(zone, 16, 62, valeur, 44, couleur, 800, largeur - 32)).name = id + "Value"
 	D.text(zone, 16, 94, libelle.to_upper(), 16, Charte.IVOIRE_2, 700, largeur - 24)
@@ -459,7 +460,7 @@ static func _mentorat(card: Panel, app: Control, infos: Dictionary) -> void:
 		var bouton := Kit.bouton_ivoire(card, Rect2(24, 126, 440, 48), "Choisir un jeune" if active else "Activer le mentorat", func():
 			if active: pages.ouvrir(app, "mentorat", {"staffId": str(infos.id)})
 			else: pages.ouvrir(app, "mentorat"), "StaffProfileMentor")
-		bouton.disabled = data.get("locked", true)
+		Ferme.si(bouton, bool(data.get("locked", true)), _motif_mentorat(app))
 		return
 	var jeune := str(duo.get("playerId", ""))
 	var nom := _ligne_clic(card, Rect2(12, 66, DROITE - 24, 38), "StaffMentoringPupil", func(): app.navigation_controller.open_entity({"kind":"player", "id":jeune}), str(duo.get("playerName", "")))
@@ -485,6 +486,13 @@ static func _contrat_resume(card: Panel, app: Control, infos: Dictionary) -> voi
 			Fiche._ligne(card, y, "Indemnité de rupture", "%s €" % G.n(infos.emploi.severance), Charte.IVOIRE, "StaffSeveranceValue")
 	_actions(card, app, infos, 242)
 
+## Pourquoi le mentorat est fermé (staff-mentoring.cjs : match en cours, séance faite, hors championnat).
+static func _motif_mentorat(app: Control) -> String:
+	if app.has_method("_live") and not app._live().is_empty(): return "match"
+	var meta: Dictionary = app.model.get("meta", {})
+	if bool(meta.get("trained", false)): return "seance_faite"
+	return "saison_finie" if str(meta.get("phase", "")) == "ended" else "hors_saison"
+
 ## Bouton de contrat à la place de « Proposer une prolongation » du joueur ; départs en liens à sa droite.
 static func _actions(card: Panel, app: Control, infos: Dictionary, y: float) -> void:
 	var personne: Dictionary = infos.p
@@ -496,7 +504,7 @@ static func _actions(card: Panel, app: Control, infos: Dictionary, y: float) -> 
 		var bouton := Kit.bouton_ivoire(card, Rect2(24, y, 440, 48), "Proposer une prolongation" if renouveler else "Proposer un contrat",
 			func(): _carriere()._contract(app, personne, carriere, renouveler), "StaffRenew" if renouveler else "StaffHire")
 		bouton.set_meta("staff_id", personne.get("id"))
-		bouton.disabled = not libre
+		Ferme.si(bouton, not libre, "match")
 	if not infos.notre: return
 	var rangee := HBoxContainer.new()
 	rangee.name = "StaffProfileActions"

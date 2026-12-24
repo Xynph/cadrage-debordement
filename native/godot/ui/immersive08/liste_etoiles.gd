@@ -50,6 +50,8 @@ static func badges(joueur: Dictionary, indispo: Dictionary = {}) -> Array:
 	if vente is Dictionary:
 		if vente.get("pending") is Dictionary: sortie.append({"id": "Depart", "t": "Départ prévu", "court": "Départ", "c": R.ROUGE, "icone": "money", "cible": "contrat"})
 		elif vente.get("offerId") is String: sortie.append({"id": "Offre", "t": "Offre reçue", "court": "Offre", "c": R.ORANGE, "icone": "money", "cible": "contrat"})
+	# Emprunté : il appartient à son club (le retour est dans la colonne du contrat).
+	if joueur.get("pretEntrant") is Dictionary: sortie.append({"id": "Emprunt", "t": "Prêté par %s" % str(joueur.pretEntrant.get("nomClub", "")), "court": "Prêt", "c": R.BLEU, "icone": "", "cible": "fiche"})
 	var age: Variant = joueur.get("age")
 	if (age is int or age is float) and int(age) <= AGE_JEUNE:
 		sortie.append({"id": "Jeune", "t": "Jeune · %d ans" % int(age), "court": "Jeune", "c": R.VERT, "icone": "", "cible": "formation"})

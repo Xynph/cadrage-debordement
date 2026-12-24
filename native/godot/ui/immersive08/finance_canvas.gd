@@ -4,6 +4,7 @@ extends RefCounted
 ## colonnes de listes à lignes et « Solde sur 12 mois » ; Budget « de la recette au résultat » (finance_budget.gd) ;
 ## Transferts « mercato par poste » (finance_mercato.gd).
 ## Tout montant, ligne ou nom ouvre l'écran qui l'explique ; une semaine du solde ouvre une petite fenêtre visuelle ; aucun or (réservé à Continuer).
+const LF = preload("res://ui/libelles_finance.gd")
 const FocusLater = preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
@@ -18,12 +19,13 @@ const Journal = preload("res://ui/immersive08/finance_journal.gd")
 const Listes = preload("res://ui/immersive08/finance_listes.gd")
 const OngletBudget = preload("res://ui/immersive08/finance_budget.gd")
 const Mercato = preload("res://ui/immersive08/finance_mercato.gd")
+const Proj = preload("res://ui/immersive08/projection.gd")
 
 const KEY = "immersive08_finance_tab"
 const PAGE_KEY_PREFIX = "immersive08_finance_page_"
 const LEDGER_SELECTION_KEY := "immersive08_finance_ledger_selection"
 const WAGES_SCOPE_KEY = "immersive08_finance_wages_due"
-const TABS = [["summary","Synthèse"],["cash","Trésorerie"],["wages","Salaires"],["transfers","Transferts"],["budget","Budget"],["clubs","Classement"]]
+const TABS = [["summary","Synthèse"],["cash",LF.GRANDEURS["tresorerie"]["libelle"]],["wages",LF.GRANDEURS["salaires_joueurs"]["libelle"]],["transfers",LF.GRANDEURS["budget_transferts"]["libelle"]],["budget",LF.GRANDEURS["budget"]["libelle"]],["clubs","Rang financier"]]
 ## Mouvements par page du journal (onglet Trésorerie) ; les autres journaux gardent huit lignes.
 const LEDGER_PAGE := 12
 ## Zone de contenu sous les onglets chiffrés.
@@ -53,6 +55,8 @@ class Clavier extends Control:
 ## Verdict de la semaine (seuils de design/ux/17-finances.md §13) : palier 0 = saine (marge ≥ 0), 1 = sous tension
 ## (marge < 0, trésorerie prévue en fin de saison ≥ 0), 2 = en danger (trésorerie ou prévision < 0) ; -1 = inconnu.
 static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> Dictionary:
+	# Flux de la semaine affichée (total de la saison ÷ 52) ; l'autonomie se compte en semaines de jeu, avec le flux du moteur.
+	finance = Proj.finance_affichee(app.model, finance)
 	var cash: Variant = accounts.get("cash", app.model.get("club", {}).get("cash"))
 	# La prévision de la saison (elle compte le partenaire signé) ; à défaut, celle des engagements connus.
 	var saison: Variant = finance.get("previsionSaison")
@@ -76,7 +80,7 @@ static func verdict(app: Control, accounts: Dictionary, finance: Dictionary) -> 
 		if float(cash) <= 0.0: autonomie = 0
 		elif margin >= 0.0: autonomie = restantes
 		else:
-			autonomie = floori(float(cash) / -float(margin))
+			autonomie = floori(float(cash) / -(float(margin) / float(finance.get("_facteur", 1.0))))
 			if restantes != null: autonomie = mini(autonomie, int(restantes))
 	return {"palier": palier, "mot": PALIERS[palier][0] if palier >= 0 else "Indisponible", "phrase": phrase, "margin": margin, "cash": cash, "forecast": forecast, "autonomie": autonomie}
 
@@ -166,7 +170,7 @@ static func build(app: Control, canvas: Control) -> void:
 	canvas.name = "ImmersiveFinance"
 	var tab := str(app.management_ui.get(KEY,"summary"))
 	var accounts: Dictionary = app.model.get("finance", {})
-	var finance: Dictionary = U.strategy(app.model).get("finance", {})
+	var finance: Dictionary = Proj.finance_affichee(app.model, U.strategy(app.model).get("finance", {}))
 	var ledger: Array = accounts.get("ledger", app.model.get("ledger", []))
 	var verdict_data := verdict(app, accounts, finance)
 	_entete(app, canvas, tab, accounts, finance, verdict_data)
@@ -249,8 +253,9 @@ static func _weekly(finance: Dictionary) -> Array:
 	if wages != null and academy != null and finance.has("weeklyCosts"):
 		maintenance = maxf(0.0,float(finance.weeklyCosts)-float(wages)-float(academy))
 	# Carrières au budget de saison : les cotisations suivent les salaires, le reste est le fonctionnement du club.
-	if finance.has("budget"): return [["Salaires et cotisations","people",wages],["Formation","school",academy],["Staff et fonctionnement","settings",maintenance]]
-	return [["Salaires","people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
+	if finance.has("budget"): return [[LF.libelle("masse_totale"),"people",wages],["Formation","school",academy],["Staff et fonctionnement","settings",maintenance]]
+	# Sans budget de saison, aucune cotisation : la masse versée n'est que les salaires des joueurs.
+	return [[LF.libelle("salaires_joueurs"),"people",wages],["Formation","school",academy],["Installations","settings",maintenance]]
 
 ## Les repères salariaux du budget sont exprimés sur une base de 52 semaines.
 static func _annual_to_weekly(value: Variant) -> Variant:

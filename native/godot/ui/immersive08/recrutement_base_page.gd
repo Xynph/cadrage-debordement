@@ -1,0 +1,512 @@
+extends Control
+## Recrutement › Base des joueurs (maquette du 16/12/2026) : tous les joueurs en une liste (affichée par paquets),
+## recherche libre, panneau « Filtres », puces des filtres actifs, « Au recruteur » qui préremplit la recherche ciblée.
+## Un clic sur une ligne ouvre la fiche. Données et filtres : recrutement_base_donnees.gd.
+const C = preload("res://ui/immersive08/components.gd")
+const D = preload("res://ui/immersive08/primitives.gd")
+const Charte = preload("res://ui/charte.gd")
+const G = preload("res://ui/game_skin.gd")
+const B = preload("res://ui/immersive08/recrutement_briques.gd")
+const Donnees = preload("res://ui/immersive08/recrutement_base_donnees.gd")
+const Curseur = preload("res://ui/immersive08/recrutement_curseur.gd")
+const Notation = preload("res://ui/notation_staff.gd")
+const Etoile = preload("res://ui/immersive08/etoile_suivi.gd")
+const Ferme = preload("res://ui/ferme.gd")
+const Budget = preload("res://ui/transfer_budget.gd")
+const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
+const Onglets = preload("res://ui/immersive08/recrutement_onglets.gd")
+const Plan = preload("res://ui/immersive08/planificateur.gd")
+const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
+
+const LARGEUR := 2248.0
+const PAQUET := 40
+const COLONNES := [["nom", "Joueur", 148.0, 390.0], ["", "Club", 560.0, 360.0], ["", "Poste", 940.0, 250.0], ["age", "Âge", 1190.0, 90.0],
+	["niveau", "Niveau", 1300.0, 140.0], ["pot", "Pot.", 1450.0, 90.0], ["salaire", "Salaire /sem.", 1560.0, 180.0], ["prix", "Prix", 1760.0, 160.0], ["", "Statut", 1940.0, 200.0]]
+
+var app: Control
+var bas := 1290.0
+var trouves: Array = []
+var _liste: Control
+var _barre: Control
+var _volet: Control
+var _lignes: Control
+var _montrees := 0
+var _defile: ScrollContainer
+
+static func construire(page: Control, application: Control) -> void:
+	var vue: Control = load("res://ui/immersive08/recrutement_base_page.gd").new()
+	vue.name = "BasePage"
+	vue.app = application
+	vue.bas = PlanPage.hauteur(application)
+	# Couvre toute la page : ne doit pas prendre les clics destinés à la rangée des onglets dessinée dessous.
+	vue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(vue)
+	D.place(vue, Rect2(0, 0, LARGEUR, vue.bas))
+	vue._dessiner()
+
+func _etat() -> Dictionary:
+	return app.management_ui.market
+
+func _f() -> Dictionary:
+	return Donnees.filtres(app)
+
+func _bloc(nom: String) -> Control:
+	var c := Control.new()
+	c.name = nom
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	D.place(c, Rect2(0, 0, LARGEUR, bas))
+	return c
+
+static func _vider(noeud: Node) -> void:
+	for enfant: Node in noeud.get_children():
+		noeud.remove_child(enfant)
+		enfant.queue_free()
+
+func _dessiner() -> void:
+	var champ := LineEdit.new()
+	champ.name = "BaseRecherche"
+	champ.placeholder_text = "Rechercher un joueur, un club…"
+	champ.text = str(_f().q)
+	champ.add_theme_font_override("font", C.font(600))
+	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(27)))
+	champ.add_theme_color_override("font_color", Charte.IVOIRE)
+	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
+	for etat: String in ["normal", "focus"]:
+		var boite := C.box(Charte.PANNEAU if etat == "normal" else Color.TRANSPARENT, Charte.IVOIRE if etat == "focus" else Color.TRANSPARENT, Charte.RAYON_PILULE, 0)
+		boite.content_margin_left = C.px(28)
+		if etat == "focus": boite.set_border_width_all(2)
+		champ.add_theme_stylebox_override(etat, boite)
+	champ.text_changed.connect(func(v: String):
+		_f().q = v
+		_etat().focus = "BaseRecherche"
+		_etat().base_scroll = 0
+		_actualiser())
+	add_child(champ)
+	D.place(champ, Rect2(0, 96, 520, maxf(64, C.reach(40))))
+	_liste = _bloc("BaseListe")
+	_barre = _bloc("BaseBarre")
+	_acces()
+	_pied()
+	_volet = _bloc("BaseVolet")
+	_actualiser()
+	_dessiner_volet()
+
+## Liste filtrée, puces et compte : sans toucher au champ de recherche (la frappe garde le curseur).
+func _actualiser() -> void:
+	trouves = Donnees.liste(app, _f(), str(_etat().get("base_tri", "niveau")), bool(_etat().get("base_croissant", false)))
+	_dessiner_barre()
+	_dessiner_table()
+
+func _appliquer(focus: String) -> void:
+	_etat().focus = focus
+	_etat().base_scroll = 0
+	_actualiser()
+	_dessiner_volet()
+	_reprendre(focus)
+
+func _reprendre(nom: String) -> void:
+	var cible := find_child(nom, true, false) as Control
+	if cible != null and cible.is_inside_tree(): cible.grab_focus()
+
+# ---------------------------------------------------------------- barre du haut
+
+func _dessiner_barre() -> void:
+	_vider(_barre)
+	var f := _f()
+	var lu := Donnees.feuille(app)
+	var puces := Donnees.puces(f, lu)
+	var ouvert := bool(_etat().get("base_panneau", false))
+	B.pilule(_barre, Rect2(540, 96, 220, 64), "Filtres" + ("  ·  %d" % puces.size() if not puces.is_empty() else ""), "BaseFiltres", func():
+		_etat().base_panneau = not ouvert
+		_appliquer("BaseFiltres" if ouvert else "BaseFiltresFermer"), ouvert, 29, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
+	var x := 778.0
+	for i in puces.size():
+		var puce: Array = puces[i]
+		var libelle := "%s  ✕" % puce[0]
+		var large := B.largeur(libelle, 25) + 34.0
+		if x + large > 1500.0:
+			B.pilule(_barre, Rect2(x, 102, 90, 52), "+%d" % (puces.size() - i), "BasePucesSuite", func():
+				_etat().base_panneau = true
+				_appliquer("BaseFiltresFermer"), false, 25, Color("1f4a34"))
+			break
+		B.pilule(_barre, Rect2(x, 102, large, 52), libelle, "BasePuce_%d" % i, func():
+			Donnees.retirer(_f(), str(puce[1]), puce[2])
+			_appliquer("BaseFiltres"), false, 25, Color("1f4a34"))
+		x += large + 10.0
+	B.pilule(_barre, Rect2(1540, 102, 300, 52), ("●  " if f.observes else "○  ") + "Observés seulement", "BaseObserves", func():
+		_f().observes = not _f().observes
+		_appliquer("BaseObserves"), f.observes, 25, Color.TRANSPARENT, Charte.IVOIRE_2)
+	# Étoiles fermées (liste de suivi pleine, match en cours) : dit une fois ici, cadenas seul sur les lignes.
+	if not Etoile.motif(app).is_empty(): Ferme.entete(_barre, Rect2(x + 14, 102, 230, 52), Etoile.motif(app), "BaseSuiviFerme")
+	var n := trouves.size()
+	B.texte(_barre, 2244, 140, "%s joueur%s" % [_milliers(n), "s" if n > 1 else ""], 34, Charte.IVOIRE, 800, 398, HORIZONTAL_ALIGNMENT_RIGHT).name = "BaseCompte"
+
+static func _milliers(n: int) -> String:
+	return G.euros(n).trim_suffix(" €")
+
+# ---------------------------------------------------------------- la liste
+
+func _dessiner_table() -> void:
+	_vider(_liste)
+	var zone := Rect2(0, 250, LARGEUR, bas - 250 - 180)
+	D.rect(_liste, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU).name = "BaseTableau"
+	var tri := str(_etat().get("base_tri", "niveau"))
+	var croissant := bool(_etat().get("base_croissant", false))
+	var h_entete := C.reach(48.0)
+	for colonne: Array in COLONNES:
+		var cle := str(colonne[0])
+		var libelle := str(colonne[1])
+		if cle.is_empty():
+			B.texte(_liste, colonne[2], zone.position.y + h_entete * .68, libelle, 24, Charte.IVOIRE_2, 800, colonne[3])
+			continue
+		var actif := cle == tri
+		var bouton := B.zone_ligne(_liste, Rect2(colonne[2] - 10, zone.position.y + 4, colonne[3], h_entete - 4), "BaseTri_" + cle, "Trier · " + libelle, func():
+			if str(_etat().get("base_tri", "niveau")) == cle: _etat().base_croissant = not bool(_etat().get("base_croissant", false))
+			else:
+				_etat().base_tri = cle
+				_etat().base_croissant = cle in ["nom", "age", "prix"]
+			_appliquer("BaseTri_" + cle))
+		var t := B.texte(bouton, 10, h_entete * .68 - 4, libelle + ((" ▲" if croissant else " ▼") if actif else ""), 24, Charte.IVOIRE if actif else Charte.IVOIRE_2, 800, colonne[3] - 10)
+		t.name = "BaseTriTexte_" + cle
+	D.rect(_liste, Rect2(14, zone.position.y + h_entete + 2, LARGEUR - 28, 2), Charte.FILET)
+	_defile = ScrollContainer.new()
+	_defile.name = "BaseDefile"
+	_defile.follow_focus = true
+	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_liste.add_child(_defile)
+	D.place(_defile, Rect2(6, zone.position.y + h_entete + 8, LARGEUR - 12, zone.size.y - h_entete - 16))
+	_lignes = Control.new()
+	_lignes.name = "BaseLignes"
+	_lignes.mouse_filter = Control.MOUSE_FILTER_PASS
+	_defile.add_child(_lignes)
+	var h := _h_ligne()
+	_lignes.custom_minimum_size = Vector2(0, C.px(h * trouves.size()))
+	_montrees = 0
+	var garde := int(_etat().get("base_scroll", 0))
+	_ajouter(maxi(PAQUET, int(ceil(garde / maxf(1.0, float(C.px(h))))) + PAQUET))
+	var barre := _defile.get_v_scroll_bar()
+	barre.value_changed.connect(func(v: float):
+		_etat().base_scroll = int(v)
+		if v + barre.page >= C.px(_h_ligne() * _montrees) - C.px(_h_ligne() * 8): _ajouter(_montrees + PAQUET))
+	if garde > 0: _defile.set_deferred("scroll_vertical", garde)
+	if trouves.is_empty(): B.texte(_liste, LARGEUR / 2.0, zone.position.y + 200, "Aucun joueur", 40, B.ORANGE, 800, LARGEUR, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseVide"
+
+static func _h_ligne() -> float:
+	return maxf(54.0, C.reach(50.0))
+
+## Construit les lignes jusqu'à `jusqu_a` (paquets : la liste entière compte des milliers de joueurs).
+func _ajouter(jusqu_a: int) -> void:
+	var fin := mini(jusqu_a, trouves.size())
+	var h := _h_ligne()
+	for i in range(_montrees, fin):
+		_ligne(trouves[i], i, h)
+	_montrees = maxi(_montrees, fin)
+
+func _ligne(e: Dictionary, i: int, h: float) -> void:
+	var id: String = e.id
+	var cle := id.replace(":", "_")
+	var conteneur := Control.new()
+	conteneur.name = "BaseRang_%d" % i
+	conteneur.mouse_filter = Control.MOUSE_FILTER_PASS
+	_lignes.add_child(conteneur)
+	D.place(conteneur, Rect2(0, i * h, LARGEUR - 24, h))
+	var l := B.zone_ligne(conteneur, Rect2(0, 1, LARGEUR - 24, h - 2), "BaseJoueur_" + cle, str(e.nom), _ouvrir.bind(id, bool(e.notre)), Color.TRANSPARENT)
+	load("res://ui/survol_ligne.gd").rayer_ligne(l, i)
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	l.set_meta("joueur", id)
+	if not e.notre: Etoile.poser(app, conteneur, id, str(e.nom), "cibles", Rect2(8, (h - C.reach(40.0)) / 2.0, C.reach(56.0), C.reach(40.0)))
+	var milieu := h / 2.0 + 9.0
+	load("res://ui/immersive08/recruitment_socle.gd")._portrait(l, Rect2(84, (h - 46) / 2.0, 46, 46), e.p, id)
+	B.texte(l, 142, milieu, str(e.nom), 29, Charte.IVOIRE, 800, 400)
+	B.texte(l, 554, milieu, str(e.club), 25, Charte.IVOIRE_2, 700, 370)
+	B.texte(l, 934, milieu, str(e.pos), 25, Charte.IVOIRE_2, 700, 240)
+	B.texte(l, 1215, milieu, str(e.age) if e.age > 0 else "—", 27, Charte.IVOIRE, 800, 90, HORIZONTAL_ALIGNMENT_CENTER)
+	# Jamais observé : aucune note, un simple tiret (comme FM).
+	if e.niveau >= 0: Notation.pastille_centree(l, 1322, h / 2.0, e.niveau_note, 44, "BaseNiveau")
+	else: B.texte(l, 1322, milieu, "—", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER).name = "BaseSansNote"
+	if e.pot >= 0: Notation.pastille_centree(l, 1484, h / 2.0, e.pot_note, 44, "BasePot")
+	else: B.texte(l, 1484, milieu, "—", 28, Charte.IVOIRE_3, 800, 44, HORIZONTAL_ALIGNMENT_CENTER)
+	B.texte(l, 1554, milieu, G.euros(e.salaire) if e.salaire >= 0 else "—", 26, Charte.IVOIRE, 800, 190)
+	B.texte(l, 1754, milieu, "—" if e.notre else "Libre" if e.prix <= 0 else Plan_argent(e.prix), 26, Charte.IVOIRE, 800, 170)
+	var statut := "Mon club" if e.notre else "En cours · %d sem." % e.semaines if e.semaines >= 0 else "Observé" if e.observe else "Non observé"
+	var couleur := Charte.IVOIRE if e.notre or e.observe else Charte.IVOIRE_3
+	if e.semaines >= 0: couleur = B.ORANGE
+	if float(e.blesse) > 0.0:
+		statut = "Blessé"
+		couleur = Plan.ROUGE_FRANC
+	B.texte(l, 1934, milieu, statut, 24, couleur, 800, 280).name = "BaseStatut"
+
+static func Plan_argent(montant: int) -> String:
+	if montant >= 1000000: return ("%.1f M€" % (montant / 1000000.0)).replace(".", ",")
+	if montant >= 10000: return "%d k€" % roundi(montant / 1000.0)
+	return G.euros(montant)
+
+func _ouvrir(id: String, notre: bool) -> void:
+	_etat().focus = "BaseJoueur_" + id.replace(":", "_")
+	if notre: Plan.ouvrir_nom(app, id, false)
+	else: load("res://ui/immersive08/transfert_kit.gd").ouvrir_fiche(app, id)
+
+# ---------------------------------------------------------------- accès d'avant, à un clic
+
+## Les accès de l'ancien tableau (offres reçues, marché entre clubs, mission, relève, fins de contrat, comparateur) et la vue
+## détaillée : une rangée de pastilles sous la barre de recherche. Le nombre à traiter est en orange.
+func _acces() -> void:
+	var kit: Script = load("res://ui/immersive08/transfert_kit.gd")
+	var offres := (load("res://ui/player_sales_view.gd").sales(app.model).get("offers", []) as Array).size()
+	var fins: int = (app.model.get("decisions", {}).get("recruitment", {}).get("expiring", []) as Array).size()
+	var releve: int = (load("res://ui/immersive08/recruitment_releve.gd").donnees(app).get("candidates", []) as Array).size()
+	var entrees: Array = [
+		["BaseOffres", "Offres reçues" + ("  %d" % offres if offres > 0 else ""), offres > 0, func(): kit.ouvrir_liste(app, "vente")],
+		["BaseMarcheClubs", "Marché entre clubs", false, func(): load("res://ui/immersive08/recruitment_pages.gd").ouvrir(app, "interclub")],
+		["BaseMission", "Mission", false, func(): PlanPage.ouvrir_recherche(app, 0, "")],
+		["BaseReleve", "Relève  %d" % releve, false, _vers_releve],
+	]
+	if fins > 0: entrees.append(["BaseFins", "Fins  %d" % fins, true, _vers_fins])
+	entrees.append(["BaseComparer", "Comparer", false, func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app)])
+	var x := 0.0
+	for entree: Array in entrees:
+		var libelle := str(entree[1])
+		var large := B.largeur(libelle, 24) + 46.0
+		B.pilule(self, Rect2(x, 178, large, 52), libelle, str(entree[0]), entree[3], false, 24, Charte.PANNEAU, B.ORANGE if bool(entree[2]) else Charte.IVOIRE, Charte.FILET)
+		x += large + 10.0
+	var vue := "Vue détaillée"
+	var large_vue := B.largeur(vue, 24) + 46.0
+	B.pilule(self, Rect2(LARGEUR - large_vue, 178, large_vue, 52), vue, "BaseVueDetaillee", func(): Onglets.aller(app, 1, "MarketSearch"), false, 24, Charte.PANNEAU, Charte.IVOIRE, Charte.FILET)
+
+func _vers_releve() -> void:
+	var etat := _etat()
+	etat.source = "releve"
+	etat.position = "Tous"
+	etat.position_libre = true
+	etat.immersive_tab = 1
+	etat.followed = false
+	etat.navigation_id = ""
+	etat.page = 0
+	etat.scroll = 0
+	etat.focus = "OpenRegenScouting"
+	app._render(false)
+
+func _vers_fins() -> void:
+	var lecture: Dictionary = app.management_ui.roster
+	lecture.immersive_tab = 2
+	lecture.sort = "Échéance"
+	lecture.descending = false
+	app.roster_sort = "Échéance"
+	app._navigate("Effectif")
+
+# ---------------------------------------------------------------- panneaux du bas
+
+func _carte(zone: Rect2, titre: String, nom: String) -> Control:
+	var c := D.rect(self, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	c.name = nom
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	B.intertitre(c, 30, 40, titre)
+	return c
+
+func _pied() -> void:
+	var y := bas - 166.0
+	var marche := _carte(Rect2(0, y, 720, 166), "Marché", "BaseMarche")
+	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
+	if calendrier.get("available", false):
+		var libres: Dictionary = calendrier.get("freeAgents", {}) if calendrier.get("freeAgents") is Dictionary else {}
+		var court: String = load("res://ui/immersive08/recruitment_entete.gd").fenetre_courte(str(calendrier.get("summary", "")))
+		B.texte(marche, 30, 92, "Libres  " + court, 31, B.VERT if libres.get("open", true) else Plan.ROUGE_FRANC, 800, 480)
+	var clubs: Dictionary = app.model.get("clubLife", {}).get("interclubMarket", {}).get("window", {})
+	if not clubs.is_empty():
+		B.texte(marche, 30, 138, "Autres clubs  " + ("ouvert" if clubs.get("open", false) else "arrivée au %s" % clubs.get("reopensLabel", "—")), 27, Charte.IVOIRE, 700, 480)
+
+	var budgets := _carte(Rect2(736, y, 620, 166), "Budgets", "BaseBudgets")
+	var budget := Budget.data(app.model)
+	var caisse: Variant = app.model.get("club", {}).get("cash")
+	B.texte(budgets, 30, 92, "Transferts  " + (Budget.remaining(budget) if not budget.is_empty() else G.euros(caisse)), 31, Charte.IVOIRE, 800, 560)
+	var vue := Jauges.donnees(app)
+	if Jauges.a_masse(vue):
+		var masse := float(vue.seasons[0].wageBill)
+		var plafond := float(vue.seasons[0].cap)
+		B.texte(budgets, 30, 138, "Salaires  %s / %s M€" % [("%.1f" % (masse / 1000000.0)).replace(".", ","), ("%.1f" % (plafond / 1000000.0)).replace(".", ",")], 31, Plan.ROUGE_FRANC if masse > plafond else B.ORANGE, 800, 560)
+
+	var conseils := _carte(Rect2(1372, y, LARGEUR - 1372, 166), "Le recruteur recommande", "BaseBesoins")
+	var x := 26.0
+	var vus: Array = []
+	for besoin: Variant in app.model.get("decisions", {}).get("recruitment", {}).get("needs", []):
+		if not besoin is Dictionary or str(besoin.get("pos", "")) in vus or vus.size() >= 3: continue
+		var poste := str(besoin.get("pos", ""))
+		var index := -1
+		for k in Donnees.POSTES.size():
+			if poste in Donnees.POSTES[k][1]: index = k
+		if index < 0: continue
+		var large := B.largeur(poste, 26) + 44.0
+		if x + large > LARGEUR - 1372 - 20: break
+		vus.append(poste)
+		B.pilule(conseils, Rect2(x, 70, large, 60), poste, "BaseBesoin_%d" % (vus.size() - 1), func():
+			_f().postes = [index]
+			_appliquer("BaseFiltres"), false, 26)
+		x += large + 12.0
+
+# ---------------------------------------------------------------- panneau des filtres
+
+func _fermer() -> void:
+	_etat().base_panneau = false
+	_appliquer("BaseFiltres")
+
+func _input(event: InputEvent) -> void:
+	if not bool(_etat().get("base_panneau", false)) or not event.is_action_pressed("ui_cancel"): return
+	get_viewport().set_input_as_handled()
+	_fermer()
+
+func _dessiner_volet() -> void:
+	_vider(_volet)
+	if not bool(_etat().get("base_panneau", false)): return
+	var f := _f()
+	var lu := Donnees.feuille(app)
+	var voile := B.zone_ligne(_volet, Rect2(0, 170, 1288, bas - 170), "BaseVoile", "Fermer les filtres", _fermer, Color(0, 0, 0, .45), 14)
+	voile.add_theme_stylebox_override("hover", C.box(Color(0, 0, 0, .45), Color.TRANSPARENT, 14, 0))
+	voile.focus_mode = Control.FOCUS_NONE
+	var zone := Rect2(1288, 96, LARGEUR - 1288, bas - 96)
+	var fond := D.rect(_volet, zone, Charte.PANNEAU_2, Charte.RAYON_PANNEAU, Charte.FILET)
+	fond.name = "BaseFiltresPanneau"
+	fond.mouse_filter = Control.MOUSE_FILTER_STOP
+	B.texte(fond, 36, 64, "FILTRES", 44, Charte.IVOIRE, 900, 400)
+	B.pilule(fond, Rect2(zone.size.x - 90, 26, 58, 52), "✕", "BaseFiltresFermer", _fermer, false, 28, Color.TRANSPARENT)
+	var defile := ScrollContainer.new()
+	defile.name = "BaseFiltresDefile"
+	defile.follow_focus = true
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fond.add_child(defile)
+	D.place(defile, Rect2(14, 88, zone.size.x - 24, zone.size.y - 88 - 108))
+	var corps := Control.new()
+	corps.mouse_filter = Control.MOUSE_FILTER_PASS
+	defile.add_child(corps)
+	var x := 22.0
+	var large := zone.size.x - 24 - 56
+	var y := 0.0
+
+	B.intertitre(corps, x, y + 24, "Poste")
+	var choix: Array = []
+	for i in Donnees.POSTES.size():
+		var actif: bool = i in f.postes
+		choix.append([Donnees.POSTES[i][0], "BaseFiltrePoste_%d" % i, actif, func():
+			if i in _f().postes: _f().postes.erase(i)
+			else: _f().postes.append(i)
+			_appliquer("BaseFiltrePoste_%d" % i)])
+	y = B.rangee(corps, x, y + 36, large, choix, 25, 52)
+
+	y = _curseur(corps, x, y + 14, large, "Âge", "BaseFiltreAge", [Donnees.AGE_MIN, Donnees.AGE_MAX, 1, f.age_max, f.age_min],
+		func(a: float, b: float): return "Tous" if int(a) <= Donnees.AGE_MIN and int(b) >= Donnees.AGE_MAX else "%d – %d ans" % [int(a), int(b)],
+		func(a: float, b: float):
+			_f().age_min = int(a)
+			_f().age_max = int(b))
+
+	B.intertitre(corps, x, y + 36, "Niveau au moins")
+	y = B.rangee(corps, x, y + 48, large, _paliers(Donnees.NIVEAUX, "niveau", "BaseFiltreNiveau_"), 25, 52)
+	B.intertitre(corps, x, y + 36, "Potentiel au moins · observés")
+	y = B.rangee(corps, x, y + 48, large, _paliers(Donnees.POTENTIELS, "pot", "BaseFiltrePot_"), 25, 52)
+
+	y = _curseur(corps, x, y + 14, large, "Salaire /sem. maximum", "BaseFiltreSalaire", [1000, Donnees.SALAIRE_MAX, 500, f.salaire],
+		func(_a: float, b: float): return "Sans limite" if int(b) >= Donnees.SALAIRE_MAX else G.euros(int(b)),
+		func(_a: float, b: float): _f().salaire = int(b))
+	y = _curseur(corps, x, y + 14, large, "Prix maximum", "BaseFiltrePrix", [0, Donnees.PRIX_MAX, 50000, f.prix],
+		func(_a: float, b: float): return "Sans limite" if int(b) >= Donnees.PRIX_MAX else "Libre" if int(b) == 0 else G.euros(int(b)),
+		func(_a: float, b: float): _f().prix = int(b))
+
+	B.intertitre(corps, x, y + 36, "Fin de contrat")
+	var annee := 2026 + int(app.model.get("meta", {}).get("season", 1))
+	var fins: Array = []
+	for fin: Array in [["", "Toutes"], [str(annee), str(annee)], [str(annee + 1), str(annee + 1)], ["libre", "Déjà libre"]]:
+		var valeur := str(fin[0])
+		var nom := "BaseFiltreFin_" + (valeur if not valeur.is_empty() else "toutes")
+		fins.append([fin[1], nom, f.fin == valeur, func():
+			_f().fin = valeur
+			_appliquer(nom)])
+	y = B.rangee(corps, x, y + 48, large, fins, 25, 52)
+
+	var listes: Array = []
+	for d: Array in [["championnat", "Championnat", "championnats", "Tous", "BaseFiltreChampionnat"], ["nation", "Nationalité", "nations", "Toutes", "BaseFiltreNation"]]:
+		var valeurs: Dictionary = lu.get(d[2], {}) if lu.get(d[2]) is Dictionary else {}
+		if not valeurs.is_empty(): listes.append([d, valeurs])
+	if not listes.is_empty():
+		var demi := (large - 20) / 2.0
+		for k in listes.size():
+			var d: Array = listes[k][0]
+			var valeurs: Dictionary = listes[k][1]
+			var options: Array = valeurs.keys().map(func(c: Variant): return [str(c), str(valeurs[c])])
+			options.sort_custom(func(a: Array, b: Array): return Donnees.plier(a[1]) < Donnees.plier(b[1]))
+			options.push_front(["", d[3]])
+			B.intertitre(corps, x + k * (demi + 20), y + 36, str(d[1]))
+			B.deroulante(corps, Rect2(x + k * (demi + 20), y + 50, demi, 60), str(d[4]), options, str(f[d[0]]), func(v: String):
+				_f()[d[0]] = v
+				_appliquer(str(d[4])))
+		y += 50 + C.reach(60)
+
+	B.intertitre(corps, x, y + 36, "Statut")
+	var statuts: Array = [["suivis", "Suivis"], ["observes", "Observés"]]
+	if not lu.is_empty(): statuts.append_array([["apte", "Sans blessure"], ["jiff", "JIFF"]])
+	var choix_statut: Array = []
+	for s: Array in statuts:
+		var cle := str(s[0])
+		choix_statut.append([s[1], "BaseFiltre_" + cle, f[cle], func():
+			_f()[cle] = not _f()[cle]
+			_appliquer("BaseFiltre_" + cle)])
+	y = B.rangee(corps, x, y + 48, large, choix_statut, 25, 52)
+	corps.custom_minimum_size = Vector2(0, C.px(y + 20))
+	var garde := int(_etat().get("base_volet_scroll", 0))
+	defile.get_v_scroll_bar().value_changed.connect(func(v: float): _etat().base_volet_scroll = int(v))
+	if garde > 0: defile.set_deferred("scroll_vertical", garde)
+
+	var bas_volet := zone.size.y - 86
+	D.rect(fond, Rect2(2, bas_volet - 18, zone.size.x - 4, 2), Charte.FILET)
+	var tiers := (zone.size.x - 72 - 24) / 3.0
+	B.pilule(fond, Rect2(36, bas_volet, tiers, 62), "Tout effacer", "BaseEffacer", func():
+		_etat().base = Donnees.filtres_vides()
+		_appliquer("BaseEffacer"), false, 29, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
+	B.pilule(fond, Rect2(36 + tiers + 12, bas_volet, tiers, 62), "Au recruteur", "BaseAuRecruteur", _au_recruteur, false, 29, Color.TRANSPARENT, Charte.IVOIRE, Charte.FILET)
+	B.pilule(fond, Rect2(36 + (tiers + 12) * 2, bas_volet, tiers, 62), "Voir %s joueur%s" % [_milliers(trouves.size()), "s" if trouves.size() > 1 else ""], "BaseVoir", _fermer, true, 29)
+
+func _paliers(valeurs: Array, cle: String, prefixe: String) -> Array:
+	var out: Array = []
+	for v: int in valeurs:
+		var libelle := "Tous"
+		if v >= 0: libelle = Notation.texte_lettre(v)
+		if v in [4, 7, 13, 16] or (cle == "pot" and v == 10): libelle = libelle.trim_suffix("-")
+		out.append([libelle, prefixe + str(v), int(_f()[cle]) == v, func():
+			_f()[cle] = v
+			_appliquer(prefixe + str(v))])
+	return out
+
+## Intertitre, curseur et valeur écrite à droite ; `reglage` : [mini, maxi, pas, haut, (bas)].
+func _curseur(parent: Control, x: float, y: float, large: float, titre: String, id: String, reglage: Array, lire: Callable, poser: Callable) -> float:
+	B.intertitre(parent, x, y + 24, titre)
+	var h := C.reach(44.0)
+	var curseur: Control = Curseur.new()
+	curseur.name = id
+	parent.add_child(curseur)
+	D.place(curseur, Rect2(x, y + 34, large - 230, h))
+	curseur.regler(reglage[0], reglage[1], reglage[2], reglage[3], reglage[4] if reglage.size() > 4 else NAN)
+	var valeur := B.texte(parent, x + large - 210, y + 34 + h / 2.0 + 10, lire.call(curseur.bas, curseur.haut), 30, Charte.IVOIRE, 800, 210)
+	valeur.name = id + "Valeur"
+	curseur.glisse.connect(func(a: float, b: float): valeur.text = lire.call(a, b))
+	curseur.change.connect(func(a: float, b: float):
+		poser.call(a, b)
+		_appliquer(id))
+	return y + 34 + h
+
+## Les critères des filtres préremplissent une nouvelle recherche du recruteur.
+func _au_recruteur() -> void:
+	var f := _f()
+	var brouillon := {}
+	if not (f.postes as Array).is_empty():
+		var poste: int = Donnees.POSTES[f.postes[0]][2]
+		brouillon.maillot = int(Plan.POSTES[poste].n[0])
+	brouillon.age_min = int(f.age_min)
+	brouillon.age_max = int(f.age_max)
+	brouillon.niveau = int(f.niveau)
+	brouillon.pot = int(f.pot)
+	if int(f.salaire) < Donnees.SALAIRE_MAX: brouillon.salaire = int(f.salaire)
+	if int(f.prix) < Donnees.PRIX_MAX: brouillon.prix = int(f.prix)
+	if not str(f.nation).is_empty(): brouillon.pays = str(f.nation)
+	if f.jiff: brouillon.origine = "jiff"
+	_etat().base_panneau = false
+	_etat().recherche_brouillon = brouillon
+	_etat().recherche_fenetre = true
+	Onglets.aller(app, Onglets.RECHERCHES, "RechercheFermer")

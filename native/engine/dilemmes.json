@@ -1,0 +1,368 @@
+{
+  "_note": "Dilemmes de gestion sans bonne réponse (chantier du 19/12/2026, leçon Frostpunk : coût réel, escalade, marge de revirement). Toutes les valeurs de jeu sont ici : HYPOTHÈSES DE JEU à régler à la recette. Effets : cash en semaines de masse salariale du club (sem), vestiaire / supporters / presse / conseil en points des jauges existantes, joueur / jeunes / cadres / groupe sur condition, blessure (semaines) ou satisfaction. Les effets d'une option ne sont jamais affichés en nombre : l'écran montre un bénéfice et un coût en mots, le reste (suites) se découvre par courrier.",
+  "version": 1,
+  "plafonds": {
+    "ecartJours": 21,
+    "parSaison": 5,
+    "dossiersGardes": 30,
+    "probaParJour": 0.45,
+    "graceJours": 3,
+    "echeanceJours": 4,
+    "memeModeleSaisons": 1
+  },
+  "revirement": [ { "k": "vestiaire", "v": -1 }, { "k": "presse", "v": -1 } ],
+  "axes": {
+    "caisse": "Caisse", "vestiaire": "Vestiaire", "supporters": "Supporters", "presse": "Presse", "conseil": "Conseil",
+    "forme": "Forme", "sante": "Santé", "jeunes": "Jeunes", "cadres": "Cadres", "match": "Équipe"
+  },
+  "seuils": {
+    "tresorerieSemaines": 8,
+    "fatigueCondition": 84,
+    "fatigueJoursMax": 3,
+    "alerteJoursMax": 3,
+    "jeuneAgeMax": 21,
+    "gloireAgeMin": 34,
+    "supportersMax": 50,
+    "serieVictoires": 4,
+    "moralMax": 62,
+    "deplacementJoursMin": 2,
+    "deplacementJoursMax": 4,
+    "prodigeAgeMax": 22,
+    "prodigePotentiel": 78
+  },
+  "modeles": [
+    {
+      "id": "alerte_medicale", "signal": "alerte_medicale", "titre": "Alerte médicale", "cause": "Cadre touché", "echeanceJours": 2,
+      "accroche": "{joueur} est touché. Match dans {jours}.", "defaut": "echauffement",
+      "options": [
+        { "id": "jouer", "libelle": "Le faire jouer", "precision": "Infiltration, il tient sa place", "grace": 0,
+          "benefice": { "axe": "match", "mot": "Titulaire gardé" }, "cout": { "axe": "sante", "mot": "Rechute possible" },
+          "immediat": [ { "k": "joueur", "champ": "injury", "zero": true }, { "k": "joueur", "champ": "satisfaction", "v": 4 } ],
+          "suites": [
+            { "jours": 4, "groupe": "rechute", "poids": 50, "effets": [ { "k": "joueur", "champ": "injury", "v": 5 }, { "k": "joueur", "champ": "condition", "v": -15 }, { "k": "vestiaire", "v": -2 } ],
+              "courrier": { "sujet": "{joueur} : rechute", "texte": "Rechute à l’entraînement. Cinq semaines d’arrêt.", "signature": "Le médecin" } },
+            { "jours": 4, "groupe": "rechute", "poids": 50, "effets": [ { "k": "supporters", "v": 2 }, { "k": "vestiaire", "v": 1 } ],
+              "courrier": { "sujet": "{joueur} a tenu", "texte": "Match complet, aucune gêne. Le vestiaire l’a vu.", "signature": "Le préparateur" } }
+          ] },
+        { "id": "menager", "libelle": "Le ménager", "precision": "Protocole de retour complet", "grace": 0,
+          "benefice": { "axe": "sante", "mot": "Retour propre" }, "cout": { "axe": "cadres", "mot": "Il le vit mal" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": -6 } ],
+          "suites": [
+            { "jours": 10, "effets": [ { "k": "joueur", "champ": "condition", "v": 10 }, { "k": "joueur", "champ": "satisfaction", "v": 3 } ],
+              "courrier": { "sujet": "{joueur} est revenu", "texte": "Retour sans gêne. Il a retrouvé ses jambes.", "signature": "Le médecin" } }
+          ] },
+        { "id": "echauffement", "libelle": "Trancher à l’échauffement", "precision": "Verdict du kiné le jour du match", "grace": 0,
+          "benefice": { "axe": "sante", "mot": "Avis du kiné" }, "cout": { "axe": "match", "mot": "Pas de plan B" },
+          "immediat": [],
+          "suites": [
+            { "jours": 1, "groupe": "verdict", "poids": 50, "effets": [ { "k": "joueur", "champ": "injury", "zero": true } ],
+              "courrier": { "sujet": "{joueur} apte", "texte": "Passé au crible à l’échauffement : il est apte.", "signature": "Le kiné" } },
+            { "jours": 1, "groupe": "verdict", "poids": 50, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": -3 }, { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "{joueur} forfait", "texte": "Le kiné dit non. Remplaçant lancé au dernier moment.", "signature": "Le kiné" } }
+          ] }
+      ]
+    },
+    {
+      "id": "sponsor_image", "signal": "tresorerie_tendue", "titre": "Offre de maillot", "cause": "Sponsor", "echeanceJours": 5,
+      "accroche": "Orsay Énergie veut la poitrine du maillot.", "defaut": "refuser",
+      "options": [
+        { "id": "accepter", "libelle": "Signer le contrat", "precision": "Logo sur la poitrine, trois saisons", "grace": 3,
+          "benefice": { "axe": "caisse", "mot": "Caisse remplie" }, "cout": { "axe": "supporters", "mot": "Image écornée" },
+          "immediat": [ { "k": "cash", "sem": 6 }, { "k": "supporters", "v": -4 }, { "k": "presse", "v": -2 } ],
+          "suites": [
+            { "jours": 14, "effets": [ { "k": "supporters", "v": -3 }, { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "Le maillot fait débat", "texte": "Le kop a retourné ses écharpes. Une banderole à l’entrée du stade.", "signature": "Le responsable des supporters" } }
+          ] },
+        { "id": "refuser", "libelle": "Garder le maillot", "precision": "Aucune publicité sur la poitrine", "grace": 0,
+          "benefice": { "axe": "supporters", "mot": "Kop conquis" }, "cout": { "axe": "conseil", "mot": "Direction agacée" },
+          "immediat": [ { "k": "conseil", "v": 4 } ],
+          "suites": [
+            { "jours": 10, "effets": [ { "k": "supporters", "v": 3 }, { "k": "presse", "v": 1 } ],
+              "courrier": { "sujet": "Le kop applaudit", "texte": "Chant dédié au club sans sponsor. La presse locale en parle.", "signature": "Le responsable des supporters" } },
+            { "jours": 24, "effets": [ { "k": "conseil", "v": 2 } ],
+              "courrier": { "sujet": "Le trou se creuse", "texte": "Le directeur financier a refait ses comptes. Le conseil les a lus.", "signature": "Le directeur financier" } }
+          ] },
+        { "id": "negocier", "libelle": "Exiger une clause", "precision": "Logo réduit, pas de nom sur le stade", "grace": 0,
+          "benefice": { "axe": "supporters", "mot": "Image sauvée" }, "cout": { "axe": "caisse", "mot": "Sponsor peut partir" },
+          "immediat": [],
+          "suites": [
+            { "jours": 5, "groupe": "reponse", "poids": 55, "effets": [ { "k": "cash", "sem": 3 }, { "k": "supporters", "v": -1 } ],
+              "courrier": { "sujet": "Orsay Énergie accepte", "texte": "Logo réduit, contrat signé. Moins d’argent, moins de bruit.", "signature": "Le directeur général" } },
+            { "jours": 5, "groupe": "reponse", "poids": 45, "effets": [ { "k": "conseil", "v": 3 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "Orsay Énergie se retire", "texte": "Le sponsor est parti chez un voisin. Le conseil demande des comptes.", "signature": "Le directeur général" } }
+          ] }
+      ]
+    },
+    {
+      "id": "jeune_temps_de_jeu", "signal": "jeune_temps_de_jeu", "titre": "Un jeune réclame sa place", "cause": "Académie", "echeanceJours": 5,
+      "accroche": "{jeune} veut jouer. {titulaire} est en forme.", "defaut": "patienter",
+      "options": [
+        { "id": "titulariser", "libelle": "Lancer le jeune", "precision": "Il prend la place du titulaire", "grace": 3,
+          "benefice": { "axe": "jeunes", "mot": "Le jeune s’épanouit" }, "cout": { "axe": "cadres", "mot": "Un titulaire s’agace" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": 9 }, { "k": "autre", "champ": "satisfaction", "v": -9 }, { "k": "vestiaire", "v": -1 } ],
+          "suites": [
+            { "jours": 8, "groupe": "debut", "poids": 55, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": 5 }, { "k": "supporters", "v": 2 } ],
+              "courrier": { "sujet": "{jeune} a répondu présent", "texte": "Match plein, un plaquage décisif. Les tribunes ont chanté son nom.", "signature": "L’entraîneur adjoint" } },
+            { "jours": 8, "groupe": "debut", "poids": 45, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": -5 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "{jeune} a coulé", "texte": "Soirée difficile, deux ballons perdus. La presse l’a noté.", "signature": "L’entraîneur adjoint" } }
+          ] },
+        { "id": "patienter", "libelle": "Lui demander d’attendre", "precision": "Le titulaire garde sa place", "grace": 0,
+          "benefice": { "axe": "cadres", "mot": "Titulaire rassuré" }, "cout": { "axe": "jeunes", "mot": "Jeune frustré" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": -10 }, { "k": "autre", "champ": "satisfaction", "v": 4 } ],
+          "suites": [
+            { "jours": 14, "groupe": "patience", "poids": 50, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": -8 }, { "k": "jeunes", "champ": "satisfaction", "v": -3 } ],
+              "courrier": { "sujet": "{jeune} demande à partir", "texte": "Son agent a appelé. Il veut jouer ailleurs.", "signature": "Le directeur sportif" } },
+            { "jours": 14, "groupe": "patience", "poids": 50, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": 5 } ],
+              "courrier": { "sujet": "{jeune} bosse", "texte": "Il reste après l’entraînement. Il attend son tour.", "signature": "Le préparateur" } }
+          ] },
+        { "id": "alterner", "libelle": "Alterner les deux", "precision": "Un match chacun", "grace": 0,
+          "benefice": { "axe": "vestiaire", "mot": "Paix fragile" }, "cout": { "axe": "match", "mot": "Équipe sans repères" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": 3 }, { "k": "autre", "champ": "satisfaction", "v": -3 } ],
+          "suites": [
+            { "jours": 10, "effets": [ { "k": "groupe", "champ": "condition", "v": -2 }, { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "Personne ne sait qui joue", "texte": "Le groupe cherche ses repères. Les deux demandent un rôle clair.", "signature": "Le capitaine" } }
+          ] }
+      ]
+    },
+    {
+      "id": "formation_ou_premiere", "signal": "formation_ou_premiere", "titre": "Formation ou équipe première", "cause": "Budget", "echeanceJours": 6,
+      "accroche": "Une enveloppe, deux demandes.", "defaut": "partager",
+      "options": [
+        { "id": "formation", "libelle": "Financer la formation", "precision": "Terrains, staff, internat", "grace": 3,
+          "benefice": { "axe": "jeunes", "mot": "Jeunes en confiance" }, "cout": { "axe": "cadres", "mot": "Cadres délaissés" },
+          "immediat": [ { "k": "cash", "sem": -4 }, { "k": "jeunes", "champ": "satisfaction", "v": 6 }, { "k": "cadres", "champ": "satisfaction", "v": -4 } ],
+          "suites": [
+            { "jours": 21, "effets": [ { "k": "jeunes", "champ": "satisfaction", "v": 4 }, { "k": "supporters", "v": 2 } ],
+              "courrier": { "sujet": "L’académie respire", "texte": "Nouvel internat ouvert. Les familles parlent du club.", "signature": "Le responsable de la formation" } }
+          ] },
+        { "id": "premiere", "libelle": "Renforcer l’équipe première", "precision": "Salle de soins, voyages, primes", "grace": 3,
+          "benefice": { "axe": "cadres", "mot": "Cadres choyés" }, "cout": { "axe": "jeunes", "mot": "Jeunes oubliés" },
+          "immediat": [ { "k": "cash", "sem": -4 }, { "k": "cadres", "champ": "satisfaction", "v": 5 }, { "k": "jeunes", "champ": "satisfaction", "v": -5 } ],
+          "suites": [
+            { "jours": 21, "groupe": "usage", "poids": 50, "effets": [ { "k": "groupe", "champ": "condition", "v": 4 } ],
+              "courrier": { "sujet": "Les soins s’accélèrent", "texte": "Nouvelle salle de soins. Les titulaires récupèrent plus vite.", "signature": "Le médecin" } },
+            { "jours": 21, "groupe": "usage", "poids": 50, "effets": [ { "k": "jeunes", "champ": "satisfaction", "v": -4 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "Les jeunes s’en vont", "texte": "Deux familles retirent leur fils de l’académie. La presse locale s’en fait l’écho.", "signature": "Le responsable de la formation" } }
+          ] },
+        { "id": "partager", "libelle": "Couper en deux", "precision": "Chacun reçoit la moitié", "grace": 0,
+          "benefice": { "axe": "vestiaire", "mot": "Personne n’est lésé" }, "cout": { "axe": "conseil", "mot": "Direction mitigée" },
+          "immediat": [ { "k": "cash", "sem": -4 }, { "k": "vestiaire", "v": 1 }, { "k": "conseil", "v": 2 } ],
+          "suites": [] }
+      ]
+    },
+    {
+      "id": "vieille_gloire", "signal": "vieille_gloire", "titre": "Un dernier contrat", "cause": "Ancien cadre", "echeanceJours": 6,
+      "accroche": "{joueur}, {age} ans, veut une saison de plus.", "defaut": "refuser",
+      "options": [
+        { "id": "prolonger", "libelle": "Prolonger d’un an", "precision": "Salaire maintenu, rôle de relais", "grace": 3,
+          "benefice": { "axe": "vestiaire", "mot": "Leader gardé" }, "cout": { "axe": "jeunes", "mot": "Place bouchée" },
+          "immediat": [ { "k": "contrat", "who": "joueur", "annees": 1 }, { "k": "vestiaire", "v": 3 }, { "k": "supporters", "v": 3 }, { "k": "jeunes", "champ": "satisfaction", "v": -4 } ],
+          "suites": [
+            { "jours": 30, "groupe": "saison", "poids": 45, "effets": [ { "k": "joueur", "champ": "condition", "v": -12 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "{joueur} marque le pas", "texte": "Les jambes ne suivent plus. Il le sait, les tribunes aussi.", "signature": "Le préparateur" } },
+            { "jours": 30, "groupe": "saison", "poids": 55, "effets": [ { "k": "vestiaire", "v": 2 } ],
+              "courrier": { "sujet": "{joueur} porte le groupe", "texte": "Il parle aux jeunes avant chaque match. Le vestiaire l’écoute.", "signature": "Le capitaine" } }
+          ] },
+        { "id": "refuser", "libelle": "Le remercier", "precision": "Merci pour tout, la porte reste ouverte", "grace": 0,
+          "benefice": { "axe": "jeunes", "mot": "Place libérée" }, "cout": { "axe": "supporters", "mot": "Tribunes meurtries" },
+          "immediat": [ { "k": "supporters", "v": -3 }, { "k": "vestiaire", "v": -2 }, { "k": "jeunes", "champ": "satisfaction", "v": 4 } ],
+          "suites": [
+            { "jours": 12, "effets": [ { "k": "presse", "v": -2 } ],
+              "courrier": { "sujet": "{joueur} parle", "texte": "Une longue interview. Il dit avoir été poussé dehors.", "signature": "L’attaché de presse" } }
+          ] },
+        { "id": "hommage", "libelle": "Lui offrir un adieu", "precision": "Dernier match au stade, rôle au club", "grace": 0,
+          "benefice": { "axe": "supporters", "mot": "Hommage rendu" }, "cout": { "axe": "caisse", "mot": "Frais d’adieu" },
+          "immediat": [ { "k": "cash", "sem": -1 }, { "k": "supporters", "v": 3 }, { "k": "vestiaire", "v": 1 } ],
+          "suites": [
+            { "jours": 20, "effets": [ { "k": "supporters", "v": 2 } ],
+              "courrier": { "sujet": "Les tribunes se lèvent", "texte": "Haie d’honneur et maillot encadré. Le stade a chanté debout.", "signature": "Le responsable des supporters" } }
+          ] }
+      ]
+    },
+    {
+      "id": "fatigue_collective", "signal": "fatigue_collective", "titre": "Un groupe sur les jambes", "cause": "Charge", "echeanceJours": 2,
+      "accroche": "Les titulaires sont vides. Match dans {jours}.", "defaut": "maintenir",
+      "options": [
+        { "id": "repos", "libelle": "Journée de repos", "precision": "Séance annulée, soins et sommeil", "grace": 2,
+          "benefice": { "axe": "forme", "mot": "Jambes fraîches" }, "cout": { "axe": "match", "mot": "Rythme perdu" },
+          "immediat": [ { "k": "groupe", "champ": "condition", "v": 8 }, { "k": "vestiaire", "v": 1 } ],
+          "suites": [
+            { "jours": 5, "effets": [ { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "Un entraînement en moins", "texte": "Une journée à l’hôtel au lieu du terrain. Un éditorialiste s’interroge.", "signature": "L’attaché de presse" } }
+          ] },
+        { "id": "maintenir", "libelle": "Maintenir la séance", "precision": "Séance de rythme, intensité réduite", "grace": 0,
+          "benefice": { "axe": "match", "mot": "Rythme gardé" }, "cout": { "axe": "sante", "mot": "Fatigue qui s’installe" },
+          "immediat": [ { "k": "groupe", "champ": "condition", "v": -4 } ],
+          "suites": [
+            { "jours": 3, "groupe": "casse", "poids": 40, "effets": [ { "k": "joueur", "champ": "injury", "v": 3 }, { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "{joueur} sort touché", "texte": "Un claquage à l’entraînement. Trois semaines.", "signature": "Le médecin" } },
+            { "jours": 3, "groupe": "casse", "poids": 60, "effets": [ { "k": "vestiaire", "v": 1 } ],
+              "courrier": { "sujet": "Séance sans accroc", "texte": "Rythme tenu, personne ne s’est plaint.", "signature": "Le préparateur" } }
+          ] }
+      ]
+    },
+    {
+      "id": "supporters_prix", "signal": "supporters_froids", "titre": "Tribunes vides", "cause": "Abonnements", "echeanceJours": 5,
+      "accroche": "Les abonnés se font rares.", "defaut": "maintenir",
+      "options": [
+        { "id": "baisser", "libelle": "Baisser les tarifs", "precision": "Abonnement allégé pour la saison", "grace": 3,
+          "benefice": { "axe": "supporters", "mot": "Tribunes pleines" }, "cout": { "axe": "caisse", "mot": "Billetterie réduite" },
+          "immediat": [ { "k": "cash", "sem": -3 }, { "k": "supporters", "v": 6 } ],
+          "suites": [
+            { "jours": 14, "effets": [ { "k": "conseil", "v": 2 } ],
+              "courrier": { "sujet": "Le directeur financier grince", "texte": "La billetterie rapporte moins. Il l’a écrit en rouge.", "signature": "Le directeur financier" } }
+          ] },
+        { "id": "maintenir", "libelle": "Garder les tarifs", "precision": "Les recettes passent avant le public", "grace": 0,
+          "benefice": { "axe": "caisse", "mot": "Recettes sûres" }, "cout": { "axe": "supporters", "mot": "Public qui s’éloigne" },
+          "immediat": [ { "k": "supporters", "v": -3 } ],
+          "suites": [
+            { "jours": 14, "groupe": "kop", "poids": 50, "effets": [ { "k": "supporters", "v": -3 }, { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "Un kop à moitié vide", "texte": "Les joueurs l’ont vu à l’échauffement. Personne n’en parle.", "signature": "Le capitaine" } },
+            { "jours": 14, "groupe": "kop", "poids": 50, "effets": [ { "k": "cash", "sem": 1 } ],
+              "courrier": { "sujet": "La billetterie tient", "texte": "Les fidèles ont payé le prix. Les comptes sont bons.", "signature": "Le directeur financier" } }
+          ] },
+        { "id": "familles", "libelle": "Offre familles et jeunes", "precision": "Places à tarif réduit, buvette offerte", "grace": 0,
+          "benefice": { "axe": "presse", "mot": "Belle image" }, "cout": { "axe": "caisse", "mot": "Manque à gagner" },
+          "immediat": [ { "k": "cash", "sem": -1 }, { "k": "supporters", "v": 2 }, { "k": "presse", "v": 2 } ],
+          "suites": [] }
+      ]
+    },
+    {
+      "id": "propos_vestiaire", "signal": "propos_vestiaire", "titre": "Des mots de trop", "cause": "Après défaite", "echeanceJours": 3,
+      "accroche": "{joueur} a critiqué le coach devant la presse.", "defaut": "ignorer",
+      "options": [
+        { "id": "sanction", "libelle": "Sanction publique", "precision": "Amende et mise à l’écart un match", "grace": 0,
+          "benefice": { "axe": "presse", "mot": "Autorité affichée" }, "cout": { "axe": "vestiaire", "mot": "Groupe divisé" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": -12 }, { "k": "vestiaire", "v": -2 }, { "k": "presse", "v": 3 }, { "k": "conseil", "v": -2 } ],
+          "suites": [
+            { "jours": 10, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": -4 }, { "k": "cadres", "champ": "satisfaction", "v": -2 } ],
+              "courrier": { "sujet": "{joueur} reste en retrait", "texte": "Il s’entraîne seul. Deux cadres lui parlent encore.", "signature": "Le capitaine" } }
+          ] },
+        { "id": "prive", "libelle": "Lui parler en privé", "precision": "Dans le bureau, porte fermée", "grace": 0,
+          "benefice": { "axe": "vestiaire", "mot": "Le groupe soudé" }, "cout": { "axe": "presse", "mot": "Faiblesse perçue" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": 4 }, { "k": "vestiaire", "v": 1 }, { "k": "presse", "v": -3 } ],
+          "suites": [
+            { "jours": 7, "groupe": "fuite", "poids": 40, "effets": [ { "k": "presse", "v": -2 }, { "k": "conseil", "v": 2 } ],
+              "courrier": { "sujet": "L’entretien a fuité", "texte": "Un journal cite le bureau, mot pour mot. Le conseil a lu l’article.", "signature": "L’attaché de presse" } },
+            { "jours": 7, "groupe": "fuite", "poids": 60, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": 4 } ],
+              "courrier": { "sujet": "{joueur} s’excuse", "texte": "Il l’a dit devant le groupe, sans qu’on le lui demande.", "signature": "Le capitaine" } }
+          ] },
+        { "id": "ignorer", "libelle": "Laisser passer", "precision": "Aucun commentaire du club", "grace": 0,
+          "benefice": { "axe": "conseil", "mot": "Pas de vagues" }, "cout": { "axe": "vestiaire", "mot": "Exemple donné" },
+          "immediat": [ { "k": "vestiaire", "v": -1 }, { "k": "conseil", "v": -1 } ],
+          "suites": [
+            { "jours": 9, "effets": [ { "k": "vestiaire", "v": -2 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "D’autres s’y mettent", "texte": "Deux joueurs ont parlé au micro. Le ton est donné.", "signature": "L’attaché de presse" } }
+          ] }
+      ]
+    },
+    {
+      "id": "deplacement", "signal": "deplacement", "titre": "Le long voyage", "cause": "Déplacement", "echeanceJours": 2,
+      "accroche": "Déplacement à {adversaire} dans {jours}.", "defaut": "car",
+      "options": [
+        { "id": "avion", "libelle": "Avion et hôtel", "precision": "Départ la veille, nuit sur place", "grace": 0,
+          "benefice": { "axe": "forme", "mot": "Équipe fraîche" }, "cout": { "axe": "caisse", "mot": "Facture lourde" },
+          "immediat": [ { "k": "cash", "sem": -1 }, { "k": "groupe", "champ": "condition", "v": 3 } ],
+          "suites": [] },
+        { "id": "train", "libelle": "Train du matin", "precision": "Départ tôt, retour le soir", "grace": 0,
+          "benefice": { "axe": "caisse", "mot": "Coût raisonnable" }, "cout": { "axe": "forme", "mot": "Jambes lourdes" },
+          "immediat": [ { "k": "cash", "sem": -0.4 }, { "k": "groupe", "champ": "condition", "v": -3 } ],
+          "suites": [] },
+        { "id": "car", "libelle": "Car de nuit", "precision": "Départ après l’entraînement", "grace": 0,
+          "benefice": { "axe": "caisse", "mot": "Coût minimal" }, "cout": { "axe": "sante", "mot": "Nuit courte" },
+          "immediat": [ { "k": "cash", "sem": -0.1 }, { "k": "groupe", "champ": "condition", "v": -7 } ],
+          "suites": [
+            { "jours": 4, "groupe": "nuit", "poids": 25, "effets": [ { "k": "joueur", "champ": "injury", "v": 2 } ],
+              "courrier": { "sujet": "{joueur} sort touché", "texte": "Il est sorti de la voiture avec le dos bloqué. Deux semaines.", "signature": "Le médecin" } },
+            { "jours": 4, "groupe": "nuit", "poids": 75, "effets": [ { "k": "conseil", "v": -1 } ],
+              "courrier": { "sujet": "Bonne gestion des frais", "texte": "Le directeur financier a salué l’économie. Les joueurs ont dormi comme ils pouvaient.", "signature": "Le directeur financier" } }
+          ] }
+      ]
+    },
+    {
+      "id": "prodige_convoite", "signal": "prodige_convoite", "titre": "Le prodige est courtisé", "cause": "Convoitise", "echeanceJours": 6,
+      "accroche": "Un club riche a appelé l’agent de {joueur}.", "defaut": "silence",
+      "options": [
+        { "id": "prime", "libelle": "Prime de fidélité", "precision": "Prime versée, contrat réaffirmé", "grace": 3,
+          "benefice": { "axe": "jeunes", "mot": "Joueur rassuré" }, "cout": { "axe": "caisse", "mot": "Prime à verser" },
+          "immediat": [ { "k": "cash", "sem": -2 }, { "k": "joueur", "champ": "satisfaction", "v": 12 }, { "k": "cadres", "champ": "satisfaction", "v": -3 } ],
+          "suites": [
+            { "jours": 16, "effets": [ { "k": "cadres", "champ": "satisfaction", "v": -3 }, { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "Les anciens ont fait le compte", "texte": "Sa prime s’est su dans le vestiaire. Deux cadres demandent la leur.", "signature": "Le capitaine" } }
+          ] },
+        { "id": "promesse", "libelle": "Promettre du temps de jeu", "precision": "Titulaire dès le prochain match", "grace": 3,
+          "benefice": { "axe": "jeunes", "mot": "Rôle promis" }, "cout": { "axe": "cadres", "mot": "Titulaire écarté" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": 10 }, { "k": "autre", "champ": "satisfaction", "v": -8 } ],
+          "suites": [
+            { "jours": 12, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": -8 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "{joueur} compte les matchs", "texte": "Promesse faite, promesse comptée. Son agent a un calendrier.", "signature": "Le directeur sportif" } }
+          ] },
+        { "id": "silence", "libelle": "Ne rien promettre", "precision": "Le club ne commente pas", "grace": 0,
+          "benefice": { "axe": "cadres", "mot": "Équipe stable" }, "cout": { "axe": "jeunes", "mot": "Joueur courtisé" },
+          "immediat": [ { "k": "joueur", "champ": "satisfaction", "v": -4 } ],
+          "suites": [
+            { "jours": 14, "groupe": "ecoute", "poids": 45, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": -10 }, { "k": "presse", "v": -2 } ],
+              "courrier": { "sujet": "{joueur} écoute les offres", "texte": "Il a rencontré le club riche. La presse le sait.", "signature": "L’attaché de presse" } },
+            { "jours": 14, "groupe": "ecoute", "poids": 55, "effets": [ { "k": "joueur", "champ": "satisfaction", "v": 4 } ],
+              "courrier": { "sujet": "{joueur} reste concentré", "texte": "Il a dit à son agent de ne plus appeler.", "signature": "Le directeur sportif" } }
+          ] }
+      ]
+    },
+    {
+      "id": "serie_victoires", "signal": "serie_victoires", "titre": "Prime de série", "cause": "Série en cours", "echeanceJours": 4,
+      "accroche": "Le staff réclame une prime. Les joueurs aussi.", "defaut": "caisse",
+      "options": [
+        { "id": "joueurs", "libelle": "Primes aux joueurs", "precision": "Une enveloppe partagée par le groupe", "grace": 3,
+          "benefice": { "axe": "vestiaire", "mot": "Groupe galvanisé" }, "cout": { "axe": "caisse", "mot": "Enveloppe à verser" },
+          "immediat": [ { "k": "cash", "sem": -2 }, { "k": "vestiaire", "v": 3 }, { "k": "groupe", "champ": "satisfaction", "v": 3 } ],
+          "suites": [
+            { "jours": 12, "effets": [ { "k": "vestiaire", "v": -1 } ],
+              "courrier": { "sujet": "On attend la suivante", "texte": "Le groupe parle déjà de la prochaine prime.", "signature": "Le capitaine" } }
+          ] },
+        { "id": "staff", "libelle": "Primes au staff", "precision": "Kinés, intendants, analystes", "grace": 0,
+          "benefice": { "axe": "sante", "mot": "Staff soudé" }, "cout": { "axe": "vestiaire", "mot": "Joueurs oubliés" },
+          "immediat": [ { "k": "cash", "sem": -1 }, { "k": "vestiaire", "v": -1 } ],
+          "suites": [
+            { "jours": 10, "effets": [ { "k": "groupe", "champ": "condition", "v": 3 } ],
+              "courrier": { "sujet": "Le staff double la mise", "texte": "Soins plus longs, vidéo à chaque pause. Les joueurs récupèrent.", "signature": "Le médecin" } }
+          ] },
+        { "id": "caisse", "libelle": "Garder l’argent", "precision": "La prime ira à la caisse", "grace": 0,
+          "benefice": { "axe": "conseil", "mot": "Conseil satisfait" }, "cout": { "axe": "vestiaire", "mot": "Groupe déçu" },
+          "immediat": [ { "k": "cash", "sem": 1 }, { "k": "conseil", "v": -3 }, { "k": "vestiaire", "v": -2 } ],
+          "suites": [
+            { "jours": 8, "effets": [ { "k": "vestiaire", "v": -1 }, { "k": "presse", "v": -1 } ],
+              "courrier": { "sujet": "Les joueurs ont compté", "texte": "Un titulaire a glissé à la presse que le club encaisse seul.", "signature": "L’attaché de presse" } }
+          ] }
+      ]
+    },
+    {
+      "id": "mecene_protege", "signal": "tresorerie_tendue", "titre": "Le protégé du mécène", "cause": "Mécène", "echeanceJours": 5,
+      "accroche": "Gaétan Delorme paie. Il veut son neveu dans le groupe.", "defaut": "refuser",
+      "options": [
+        { "id": "accepter", "libelle": "L’accueillir", "precision": "Un nom de plus dans le groupe", "grace": 3,
+          "benefice": { "axe": "caisse", "mot": "Chèque encaissé" }, "cout": { "axe": "vestiaire", "mot": "Passe-droit mal vu" },
+          "immediat": [ { "k": "cash", "sem": 4 }, { "k": "vestiaire", "v": -3 }, { "k": "jeunes", "champ": "satisfaction", "v": -3 } ],
+          "suites": [
+            { "jours": 15, "effets": [ { "k": "presse", "v": -3 }, { "k": "conseil", "v": 2 } ],
+              "courrier": { "sujet": "Le neveu fait jaser", "texte": "Un hebdo cite l’arrangement. Le conseil en a eu vent.", "signature": "L’attaché de presse" } }
+          ] },
+        { "id": "refuser", "libelle": "Refuser", "precision": "Le groupe se choisit seul", "grace": 0,
+          "benefice": { "axe": "vestiaire", "mot": "Groupe respecté" }, "cout": { "axe": "caisse", "mot": "Mécène vexé" },
+          "immediat": [ { "k": "vestiaire", "v": 2 }, { "k": "conseil", "v": 3 } ],
+          "suites": [
+            { "jours": 12, "groupe": "mecene", "poids": 50, "effets": [ { "k": "cash", "sem": -2 }, { "k": "conseil", "v": 2 } ],
+              "courrier": { "sujet": "Delorme retire son aide", "texte": "Le virement du trimestre n’est pas venu. Le trésorier le confirme.", "signature": "Le directeur financier" } },
+            { "jours": 12, "groupe": "mecene", "poids": 50, "effets": [ { "k": "supporters", "v": 2 }, { "k": "presse", "v": 2 } ],
+              "courrier": { "sujet": "Delorme respecte", "texte": "Il maintient son aide. Il dit aimer les clubs qui tiennent.", "signature": "Le directeur général" } }
+          ] },
+        { "id": "essai", "libelle": "Un essai avec la réserve", "precision": "Sans promesse de contrat", "grace": 0,
+          "benefice": { "axe": "caisse", "mot": "Mécène ménagé" }, "cout": { "axe": "jeunes", "mot": "Réserve mécontente" },
+          "immediat": [ { "k": "cash", "sem": 1.5 }, { "k": "jeunes", "champ": "satisfaction", "v": -2 }, { "k": "vestiaire", "v": -1 } ],
+          "suites": [
+            { "jours": 10, "effets": [ { "k": "jeunes", "champ": "satisfaction", "v": -2 } ],
+              "courrier": { "sujet": "L’essai tourne court", "texte": "Un match, un oncle déçu. La réserve a retrouvé son terrain.", "signature": "Le responsable de la formation" } }
+          ] }
+      ]
+    }
+  ]
+}

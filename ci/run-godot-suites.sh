@@ -45,6 +45,9 @@ engine_skip='SDK Godot (requis|absent)|Godot SDK required|SKIP [^ ]+ : SDK absen
 # au cas par cas, jamais pour l'ensemble. Les assertions elles-mêmes ne changent pas.
 # (Les plafonds et suites informatives ci-dessous des suites exclues — CD_MODES_HERITES — sont conservés pour leur retour.)
 declare -A suite_limits=(
+  # Sélectionneur sans club : carrières Monde longues (une saison jusqu’à la tournée d’été ; reprises), plus de 15 min sur runner.
+  [tests/selection-direct-seul-ete.cjs]=2100
+  [tests/reprise-selectionneur-seul.cjs]=2100
   # Semaine de doublon : la carrière de test avance jusqu’au retour des internationaux (≈ 6 min sur PC) avant Godot.
   [tests/godot-doublon-ecran.cjs]=1200
   # Mesure du chrono des arrêts (à la demande en ligne seulement, sautée en CI) : ≈ 15 min sur runner.
@@ -159,6 +162,7 @@ declare -A suite_limits=(
   [tests/godot-club-records.cjs]=900
   [tests/godot-club-legendes.cjs]=900
   [tests/godot-club-devenus.cjs]=900
+  [tests/godot-succes-page.cjs]=900
   # Phases finales : carrière Monde (8 semaines) côté Node puis le vrai écran sur 11 compétitions ; 108 s en local (07/12).
   # Joker médical et amicaux jouent aussi une carrière.
   [tests/godot-joker-medical.cjs]=900

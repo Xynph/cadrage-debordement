@@ -58,7 +58,7 @@ static func _tuile_compacte(page: Control, zone: Rect2, t: Array, id: String) ->
 	chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	chiffre.name = id + "Valeur"
 	chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lv := Charte.TITRE_EXTRA.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(42))).x / C.density
+	var lv := Charte.TITRE_EXTRA.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(42))).x / C.density
 	var legende := D.text(carte, 18 + lv + 12, zone.size.y / 2.0 + 7, str(t[1]).to_upper(), 17, Charte.IVOIRE_2, 700, zone.size.x - lv - 80)
 	legende.name = id + "Legende"
 	legende.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -159,7 +159,7 @@ static func _liste(app: Control, page: Control, zone: Rect2, colonnes: Array, jo
 	var titre := D.text(table, 32, 41, "À SURVEILLER", 28, Charte.IVOIRE, 500, 300)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "TacticsBloc_A_surveiller"
-	var lt := Charte.TITRE_FICHE.get_string_size("À SURVEILLER", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density
+	var lt := Charte.TITRE_FICHE.get_string_size("À SURVEILLER", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density
 	var compte := D.text(table, 32 + lt + 12, 41, str(joueurs.size()), 28, Charte.PERTE if not joueurs.is_empty() else Charte.IVOIRE_2, 800, 80)
 	compte.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	var n_cond := joueurs.filter(func(p: Dictionary): return float(p.get("condition", 100)) < 80).size()
@@ -183,7 +183,7 @@ static func _liste(app: Control, page: Control, zone: Rect2, colonnes: Array, jo
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		entete.add_child(b)
-		var lb := C.font(700).get_string_size(str(col.t) + " ▼", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(17))).x / C.density + 26.0
+		var lb := C.font(700).get_string_size(str(col.t) + " ▼", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(17))).x / C.density + 26.0
 		D.place(b, C.reach_rect(Rect2(float(col.x) - 13.0, 1, lb, 34)))
 		entete.move_child(b, legende.get_index())
 		var actif: bool = str(tri[0]) == k

@@ -56,7 +56,7 @@ func _strip() -> void:
 	nom.focus_mode = Control.FOCUS_ALL
 	nom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	nom.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
-	nom.add_theme_font_size_override("font_size", maxi(12, C.px(32)))
+	nom.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(32)))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: nom.add_theme_color_override(etat, Charte.IVOIRE)
 	var plat := C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0)
 	plat.content_margin_left = 0
@@ -72,7 +72,7 @@ func _strip() -> void:
 	# Largeur du texte (≤ 480) : le seul « i » suit le nom, comme dans les lignes (écart du vérificateur, 29/11).
 	var police_nom := Charte.TITRE_EXTRA_ITALIQUE as Font
 	var largeur_nom := 480.0
-	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(32))).x / C.density + 6.0)
+	if police_nom != null: largeur_nom = minf(480.0, police_nom.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(32))).x / C.density + 6.0)
 	D.place(nom, Rect2(22, 30, largeur_nom, 44))
 	CarteSurvol.lier_info(app, nom, str(p.id), "squad" if pro else "academy", Callable(), false)
 	# Niveau, tendance du Niveau, potentiel, à droite du nom (bloc « Décision » de la maquette).
@@ -143,7 +143,10 @@ func _strip() -> void:
 			# Sous 1920 × 1080 (plancher des polices), forme courte pour tenir dans le bandeau ; le détail reste en infobulle.
 			if C.density < .7: libelle = "%d an%s · %s" % [annees, "s" if annees > 1 else "", G.salary(salaires[i])]
 			var offre := Kit.lien(strip, Rect2(offre_x, offre_y, 0, 34), libelle + " →", func(): _confirmer_promotion(p, annees, salaires[annees - 1]), "AcademyOfferYears" + str(annees), 18)
-			offre.disabled = pathway.get("locked", false) or not pathway.get("promotionAvailable", false) or app.waiting
+			# Constante locale (chaîne d'héritage). Même raison pour toutes les offres : écrite sur la première seulement.
+			const FermeLocal = preload("res://ui/ferme.gd")
+			FermeLocal.si(offre, pathway.get("locked", false) or not pathway.get("promotionAvailable", false), FermeLocal.periode(app) if pathway.get("locked", false) else "indisponible", "", FermeLocal.MOT if i == 0 else FermeLocal.ECRAN)
+			FermeLocal.occupe(offre, app.waiting)
 			offre.tooltip_text = "Premier contrat professionnel de %d saison%s" % [annees, "s" if annees > 1 else ""]
 			offre_x += offre.size.x / C.density + 26
 			offres_posees += 1
@@ -268,7 +271,8 @@ func _pastilles_raison(p: Dictionary) -> HFlowContainer:
 func _duo_lettres(p: Dictionary, potentiel_d_abord: bool) -> HBoxContainer:
 	var duo := HBoxContainer.new()
 	duo.name = "AcademyDuoLettres"
-	duo.add_theme_constant_override("separation", C.px(6))
+	# 4 px au moins : « niv. » au plancher ne colle pas à la pastille qui le précède (1280 × 720).
+	duo.add_theme_constant_override("separation", maxi(4, C.px(6)))
 	duo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var paires := [["pot.", "potential"], ["niv.", "rating"]] if potentiel_d_abord else [["niv.", "rating"], ["pot.", "potential"]]
 	for paire: Array in paires:
@@ -287,7 +291,7 @@ func _choisir_depuis_carte(p: Dictionary) -> void:
 	state.player = p.id
 	if not deja_visible:
 		state.erase("status"); state.erase("position"); state.erase("search")
-		state.group = "professional" if _professional(p) else ("u18" if int(p.get("age", 0)) <= 18 else "u21")
+		state.group = "professional" if _professional(p) else ("u18" if int(p.get("age", 0)) <= AGE_MAX_U18 else "u21")
 		app._render()
 		return
 	_select(p)

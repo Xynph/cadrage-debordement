@@ -5,8 +5,10 @@ extends RefCounted
 ## Un tri par salaire, poste ou nom met toute la liste à plat (la fin de contrat devient alors une colonne).
 ## Lecture seule : « Prolonger » ouvre la négociation existante.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
+const LF = preload("res://ui/libelles_finance.gd")
 const U = preload("res://ui/immersive08/club_ui.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -53,6 +55,8 @@ static func groupes(joueurs: Array, saison: int, descendant: bool = false) -> Ar
 	var par_fin := {}
 	var sans_date: Array = []
 	for joueur: Dictionary in joueurs:
+		# Emprunté : son contrat n'est pas à renouveler chez nous.
+		if joueur.get("pretEntrant") is Dictionary: continue
 		var fin: Variant = joueur.get("contractEnd")
 		if fin == null:
 			sans_date.append(joueur)
@@ -178,7 +182,7 @@ static func _titre_groupe(lignes: Control, y: float, largeur: float, groupe: Dic
 	D.rect(bande, Rect2(14, 13, 12, 12), teinte, Charte.RAYON_PILULE)
 	var annee := Brique._titre(bande, 36, 27, "SANS DATE" if fin == null else "FIN %s" % G.contract_year(fin), 23, teinte, 160)
 	annee.name = "FinanceWageGroupTitle"
-	var detail := "%s · %s %s" % [P.plural(groupe.joueurs.size(), "contrat", "contrats"), G.salary_amount(groupe.total), G.salary_period(true)]
+	var detail := "%s · %s %s" % [P.plural(groupe.joueurs.size(), "contrat", "contrats"), LF.montant_somme(groupe.total), G.salary_period(true)]
 	var texte := D.text(bande, 190, 26, detail.to_upper(), 18, Charte.IVOIRE_2, 700, largeur - 210)
 	texte.name = "FinanceWageGroupTotal"
 
@@ -238,17 +242,14 @@ static func _poser(bouton: Control, cadre: Rect2) -> void:
 	bouton.set_deferred("position", cadre.position * C.density)
 	bouton.set_deferred("size", cadre.size * C.density)
 
-## Contrat qui finit cette saison : « Prolonger » ouvre la négociation ; fermée, un cadenas (la raison au survol).
+## Contrat qui finit cette saison : « Prolonger » ouvre la négociation ; fermée, un cadenas et le motif en un mot.
 static func _prolongation(app: Control, lignes: Control, zone: Rect2, joueur: Dictionary, etroit: bool) -> void:
 	var id := str(joueur.get("id", ""))
 	var devis: Dictionary = joueur.get("renewal", {}) if joueur.get("renewal") is Dictionary else {}
 	if not bool(devis.get("available", false)) or not app._live().is_empty():
-		var cadenas := C.icon("lock", 22, Charte.IVOIRE_2)
-		cadenas.name = "FinanceWageClosed_" + id.validate_node_name()
-		cadenas.tooltip_text = str(devis.get("reason", "Prolongation fermée"))
-		cadenas.mouse_filter = Control.MOUSE_FILTER_STOP
-		lignes.add_child(cadenas)
-		D.place(cadenas, Rect2(zone.position.x + zone.size.x * .5 - 11, zone.get_center().y - 11, 22, 22))
+		var motif := str(devis.get("reason", ""))
+		var cle := "match" if not app._live().is_empty() else "part_libre" if motif.contains("pré-contrat") else "nego_close" if motif.contains("close") else "en_pret" if joueur.get("pretEntrant") != null else str(load("res://ui/immersive08/fiche_temps_jeu.gd").motif_prolongation(app, joueur))
+		Ferme.etiquette(lignes, zone, cle, "FinanceWageClosed_" + id.validate_node_name(), motif)
 		return
 	var bouton := Brique._bouton(lignes, zone, "Prolonger", func():
 		app.selected_player = id
@@ -298,7 +299,7 @@ static func _plafond(app: Control, canvas: Control, zone: Rect2, finance: Dictio
 	var masse := float(budget.get("masseSalariale", limite - marge))
 	return _jauge(canvas, zone, "FinanceWagesCap", "Plafond salarial" if plafond else "Limite 52 % recettes",
 		"marge " + G.salary_gap(F._annual_to_weekly(marge)), Pieces.VERT if marge >= 0.0 else Pieces.ROUGE,
-		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), G.salary(F._annual_to_weekly(masse))],
+		"%s %s · joueurs %s" % ["Plafond" if plafond else "Limite", G.salary(F._annual_to_weekly(limite)), LF.somme(F._annual_to_weekly(masse))],
 		masse / maxf(1.0, limite), 0.0, "Salaires des joueurs et plafond de la ligue" if plafond else "Salaires des joueurs et limite de la ligue",
 		func(): F._ouvrir_onglet(app, "budget"))
 
@@ -347,7 +348,7 @@ static func _liberee(app: Control, canvas: Control, origine: Vector2, largeur: f
 			var part := maxf(2.0, place * float(joueur.get("salary", 0)) / total)
 			_segment(app, panneau, Rect2(x, y + 12, part, 26), joueur)
 			x += part + jour
-		var somme := D.text(panneau, largeur - 20, y + 33, G.salary_amount(groupe.total), 25, Charte.IVOIRE, 800, 136, HORIZONTAL_ALIGNMENT_RIGHT)
+		var somme := D.text(panneau, largeur - 20, y + 33, LF.montant_somme(groupe.total), 25, Charte.IVOIRE, 800, 136, HORIZONTAL_ALIGNMENT_RIGHT)
 		somme.name = "FinanceFreedTotal%d" % i
 	var bas := 62.0 + maxi(1, annees.size()) * 48.0 + 12.0
 	var colonne := (largeur - 40.0) / 3.0

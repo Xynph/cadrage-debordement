@@ -1,5 +1,6 @@
 extends "res://ui/immersive08/preparation_xv.gd"
 const RepriseEcran = preload("res://ui/reprise_ecran.gd")
+const Ferme = preload("res://ui/ferme.gd")
 ## Dossier adverse et intentions de jeu. Le troisième onglet ouvre le planning.
 ## Fichier public de l'écran (construction, compact, bandeau, onglets, dossier, restauration) ; le reste vit dans la chaîne
 ## preparation_socle.gd ← preparation_dossier.gd ← preparation_xv.gd ; rapport adverse : preparation_rapport.gd.
@@ -101,6 +102,10 @@ static func ouvrir_sous_page(application: Control, sous_page: String) -> void:
 
 ## Échap ferme la sous-page ouverte (règle unique : fenêtre, puis sous-écran, puis menu).
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and active_tab == 1 and bool(state.get("match", false)):
+		get_viewport().set_input_as_handled()
+		montrer_consignes_match(false)
+		return
 	if not event.is_action_pressed("ui_cancel") or active_tab != 0 or str(state.get("sub", "")).is_empty(): return
 	get_viewport().set_input_as_handled()
 	_ouvrir_sous("")
@@ -298,16 +303,15 @@ func _liens(parent: Control, droite: float, centre_y: float) -> void:
 		match_context.match_button = aller
 		_verrou_match(aller)
 
-## Le match n'est pas encore ouvert : bouton verrouillé (cadenas + raison en infobulle, jamais la couleur seule).
+## Le match n'est pas encore ouvert : cadenas et date d'ouverture en un mot (ui/ferme.gd), jamais la couleur seule.
 func _verrou_match(bouton: Button) -> void:
 	var live: Variant = app.model.get("live")
 	if live is Dictionary and not live.is_empty(): return
 	if app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false): return
-	bouton.disabled = true
-	bouton.icon = C.icon_texture("lock", Charte.IVOIRE_3)
 	var date := P.fixture_date(fixture)
 	var raison := "S’ouvre le jour du match" + (" · " + date if not date.is_empty() else "")
-	bouton.tooltip_text = raison
+	var jour := str(fixture.get("date", "")) if fixture.get("date") is String else ""
+	Ferme.si(bouton, true, "Dès le %s/%s" % [jour.substr(8, 2), jour.substr(5, 2)] if jour.length() >= 10 and jour[4] == "-" and jour[7] == "-" else "pas_jour", raison)
 	bouton.accessibility_name = "Aller au jour de match, verrouillé · " + raison
 
 ## En-tête des « Conseils détaillés » : titre, affiche en une ligne, liens et onglets à droite.
@@ -450,6 +454,12 @@ func _dossier() -> float:
 func _consignes() -> void:
 	Consignes.consignes(self)
 	if _qui_mene_visible(): _qui_mene(_section("PreparationQuiMene", HAUT))
+
+## « Consignes de match » (consignes_brassard.gd) à la place des intentions, et retour.
+func montrer_consignes_match(ouvrir: bool) -> void:
+	state["match"] = ouvrir
+	state.focus[1] = "ConsignesMatchRetour" if ouvrir else "PreparationConsignesMatch"
+	app._render()
 
 ## Une rencontre à venir, pas encore commencée.
 func _qui_mene_visible() -> bool:

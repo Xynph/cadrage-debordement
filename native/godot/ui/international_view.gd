@@ -11,6 +11,7 @@ const Visuel = preload("res://ui/selections_visuel.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const SelVue = preload("res://ui/selections_vue.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Mise en page de la vue d'ensemble : "A" = cartes, puis [groupe + frise | calendrier], puis la liste des 24 sélections
 ## en pleine largeur dessous (la page défile) ; "B" = cartes, puis [groupe + frise + calendrier | liste défilante dans sa colonne].
@@ -49,11 +50,21 @@ static func french_date(iso: Variant) -> String:
 static func _period(from: Variant, through: Variant) -> String:
 	return "du %s au %s" % [french_date(from), french_date(through)]
 
+## Sans club : sélectionneur seul, ou manager sans club ni sélection (« libre » : renvoyé par son conseil, renvoi-manager.cjs).
 static func nation_only(model: Dictionary) -> bool:
-	return model.get("international", {}).get("role") == "nation"
+	return model.get("international", {}).get("role") in ["nation", "libre"]
+
+static func libre(model: Dictionary) -> bool:
+	return model.get("international", {}).get("role") == "libre"
+
+## Nom affiché à la place du club pour un manager sans club.
+static func nom_poste(model: Dictionary) -> String:
+	return "Sans club" if libre(model) else str(managed_team(model).get("name", "Sélection"))
 
 static func navigation_allowed(model: Dictionary, route: String) -> bool:
-	return not nation_only(model) or route in ["Accueil", "Création", "Packs", "Réception", "Sélections", "Calendrier", "Recherche", "Réglages"]
+	# Match dirigé en direct par le sélectionneur sans club (22/12/2026) : l'écran du match, ce jour-là seulement.
+	if route == "Match" and Amicaux.selection(model.get("next")): return true
+	return not nation_only(model) or route in ["Accueil", "Création", "Packs", "Réception", "Sélections", "Calendrier", "Carrière", "Recherche", "Réglages"]
 
 static func managed_team(model: Dictionary) -> Dictionary:
 	var international: Dictionary = model.get("international", {})
@@ -159,7 +170,7 @@ static func _editable_fixture(model: Dictionary) -> Dictionary:
 
 ## « Jouer » de la sélection (11/12/2026). Double poste : le match se joue avec les écrans du club (avant-match, direct,
 ## après-match) dès qu'il est la rencontre du jour ; avant, le club joue d'abord (bouton grisé, `jouer_permis`).
-## Sélectionneur seul : simulation, comme avant.
+## Sélectionneur seul : de même (22/12/2026) ; carrières d'avant, simulation.
 static func ouvrir_avant_match(app: Control) -> void:
 	if Amicaux.selection(app.model.get("next")):
 		app._navigate("Match")
@@ -231,7 +242,9 @@ static func _add_play_button(app: Control, parent: Control, international: Dicti
 	if not fixture.is_empty():
 		var play := G.button(jouer_texte(app, "Jouer · " + _fixture_name(fixture, names)), ouvrir_avant_match.bind(app), true)
 		play.name = "NationalPlayMatch"
-		play.disabled = not jouer_permis(app)
+		# Le motif est déjà écrit sur le bouton (jouer_texte) : il garde son dessin.
+		Ferme.si(play, not jouer_permis(app) and not app.waiting, "feuille" if jouer_motif(app) == "Feuille" else "club", "", Ferme.ECRAN)
+		Ferme.occupe(play, app.waiting)
 		parent.add_child(play)
 	elif international.get("nextManagedFixture") is Dictionary:
 		var next: Dictionary = international.nextManagedFixture
@@ -251,6 +264,8 @@ static func build(app: Control) -> Control:
 		app.management_ui.international = lecture
 	var target := team_by_id(app.model, str(app.management_ui.get("international", {}).get("navigation_id", "")))
 	if not target.is_empty(): return _nation_details(app, target)
+	# Ni club ni sélection : pas de convocations, l'écran ouvre sur les sélections libres.
+	if libre(app.model) and not str(app.management_ui.get("international_section", "")) in ["editions", "offers"]: app.management_ui.international_section = "offers"
 	var page := G.v(10)
 	page.name = "InternationalSelections"
 	G.fill(page, true)
@@ -263,7 +278,12 @@ static func build(app: Control) -> Control:
 	G.fill(tabs, true)
 	var sections := ["callups", "editions", "offers", "availability"]
 	var titres := ["Convocations", "Compétitions", "Offres", "Disponibilités"]
-	var aller := func(section: String): tabs.current_tab = maxi(0, sections.find(section))
+	# Sélectionneur sans club : pas d'onglets, chaque écran est une entrée du menu de gauche (menu_selection.gd).
+	var menu: Script = load("res://ui/menu_selection.gd")
+	var seul := nation_only(app.model)
+	var aller := func(section: String):
+		if seul: menu.ouvrir(app, section)
+		else: tabs.current_tab = maxi(0, sections.find(section))
 	tabs.add_child(SelVue.apercu(app, international, names, MISE_EN_PAGE, aller))
 	tabs.add_child(_editions(app, international, names))
 	tabs.add_child(Visuel.offres(app, international, role, offre_demandee))
@@ -296,9 +316,10 @@ static func build(app: Control) -> Control:
 			Visuel.filtrer_nation(app, "")
 			_refaire_disponibilites(app, tabs))
 	# En-tête : onglets en pastilles (le TabContainer garde son nom et son ordre, sa barre est cachée).
-	var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
-	Visuel.marquer(pastilles)
-	page.add_child(pastilles)
+	if not seul:
+		var pastilles := SelVue.pastilles_onglets(tabs, sections, titres)
+		Visuel.marquer(pastilles)
+		page.add_child(pastilles)
 	_add_play_button(app, page, international, names)
 	page.add_child(tabs)
 	return page
@@ -463,7 +484,8 @@ static func _editions(app: Control, international: Dictionary, names: Dictionary
 	var host := _host_data(current)
 	var modes := ["Classement", "Rencontres"]
 	if not host.is_empty(): modes.append("Accueil")
-	var mode := int(state.get("mode", 0))
+	# Sans club, Compétitions est une entrée du menu : elle s'ouvre sur les rencontres.
+	var mode := int(state.get("mode", 1 if nation_only(app.model) else 0))
 	if mode < 0 or mode >= modes.size(): mode = 0
 	_picker(controls, "InternationalEditionMode", "Vue", modes, mode, func(selected: int):
 		state.mode = selected

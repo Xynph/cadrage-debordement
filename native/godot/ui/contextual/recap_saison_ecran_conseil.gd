@@ -80,7 +80,7 @@ static func _cadran(v: Control, p: Control, b: Dictionary) -> void:
 	# de licenciement n'est montré).
 	var teinte := ConseilLettre.couleur(f)
 	for pave: Array in [[56.0, Outils.signe(dl), "SUR LA SAISON", Charte.GAIN if dl >= 0 else Charte.PERTE, "RecapConfianceEcart"],
-			[712.0, ConseilLettre.palier(f).to_upper(), "LE CONSEIL", teinte, "RecapConfiancePalier"]]:
+			[712.0, ConseilLettre.palier_saison(f, Outils.ent(b.get("met", 0)), Outils.ent(b.get("total", 0))).to_upper(), "LE CONSEIL", teinte, "RecapConfiancePalier"]]:
 		var z := o.zone(p, pave[0], 1140, 640, 160, ouvrir, str(pave[4]), 18)
 		o.aplat(z, 0, 0, 640, 160, Outils.VERRE, 18, true)
 		o.texte(z, str(pave[1]), Outils.ANTON, 96, pave[3], 32, 80 - o.hauteur(Outils.ANTON, 96) * 0.5, 340)
@@ -273,6 +273,7 @@ static func _ligne_contrat(v: Control, d: Control, jj: Dictionary, y: float, hl:
 static func _etat_contrat(j: Dictionary) -> Array:
 	var choix := str(j.get("choix", ""))
 	if str(j.get("blocage", "")) == "retraite": return ["Fin de carrière", Charte.PERTE]
+	if str(j.get("blocage", "")) == "veut_partir": return ["Veut partir", Charte.PERTE]
 	if str(j.get("blocage", "")) == "ailleurs": return ["Signé ailleurs", Charte.PERTE]
 	if choix == "prolonger": return ["Réponse cet été", Charte.ATTRIBUT_55]
 	if choix == "partir": return ["", Charte.GRIS_VERT]

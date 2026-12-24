@@ -53,8 +53,30 @@ func _identite(line: HBoxContainer, player: Dictionary) -> void:
 	var portrait: Control = G.portrait(int(player.get("portraitIndex", 0)), 34, player)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	identity.add_child(_reading_cell(portrait, player, "ContractPortraitLink"))
-	identity.add_child(_fit(_reading_cell(_cell(str(player.get("name", "Joueur")), 0, C.IVORY, 18), player, "ContractNameLink"), "name"))
+	var nom := _cell(str(player.get("name", "Joueur")), 0, C.IVORY, 16)
+	# Nom complet si la colonne le permet, sinon prénom en initiale, sinon un cran plus petit : jamais coupé (nom entier dans l'info-bulle).
+	nom.resized.connect(func(): _nom_tenant(nom, str(player.get("name", "Joueur"))))
+	identity.add_child(_fit(_reading_cell(nom, player, "ContractNameLink"), "name"))
 	identity.get_child(1).custom_minimum_size.x = 60
+
+## Forme du nom qui tient dans la largeur du libellé, en 16 px : complet, initiale du prénom, puis 14 et 12 px seulement si rien d'autre ne tient.
+static func _nom_tenant(label: Label, complet: String) -> void:
+	var largeur := label.size.x
+	if largeur < 4.0: return
+	var police: Font = label.get_theme_font("font")
+	var morceaux := complet.strip_edges().split(" ", false)
+	var court := (morceaux[0].left(1) + ". " + " ".join(morceaux.slice(1))) if morceaux.size() > 1 else complet
+	# Dernier cran : 12 px RÉELS (13 dès que le gabarit de la coque est réduit, 0,977 à 1280 × 720), jamais moins.
+	var echelle := absf(label.get_global_transform_with_canvas().get_scale().y)
+	var plancher := maxi(12, ceili(12.0 / (echelle if echelle > 0.1 else 1.0) - .001))
+	var choix := [[complet, 16], [court, 16], [court, maxi(14, plancher)], [court, plancher]]
+	var retenu: Array = choix[3]
+	for forme: Array in choix:
+		if police.get_string_size(forme[0], HORIZONTAL_ALIGNMENT_LEFT, -1, forme[1]).x <= largeur - 3.0:
+			retenu = forme
+			break
+	if label.text != retenu[0]: label.text = retenu[0]
+	if label.get_theme_font_size("font_size") != retenu[1]: label.add_theme_font_size_override("font_size", retenu[1])
 
 ## Conseil du staff : pastille icône + mot ; un clic agit (prolongation, offres) ou ouvre l'onglet Contrat de la fiche.
 func _cellule_conseil(player: Dictionary) -> Control:
@@ -145,7 +167,10 @@ func _cellule_echeance(player: Dictionary) -> Control:
 	var couleur := tranche_couleur(tranche(mois))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
-	if horizon(player) < 0:
+	if player.get("pretEntrant") is Dictionary:
+		var retour := str(player.pretEntrant.get("fin", ""))
+		ligne.add_child(_cell("Prêt → %s/%s" % [retour.substr(8, 2), retour.substr(5, 2)], 0, C.MUTED, 16))
+	elif horizon(player) < 0:
 		ligne.add_child(_cell("Non renseignée", 0, C.MUTED, 16))
 	else:
 		var fond := PanelContainer.new()
@@ -201,7 +226,13 @@ func _row(player: Dictionary) -> void:
 	var discussion: Dictionary = player.get("renewal", {}).get("negotiation", {})
 	var quote := _button("Discussion" if not discussion.is_empty() else "Prolonger", action_id("ContractRenew", id), func(): _open_quote(id))
 	quote.set_meta("player_id", id)
+	# Emprunté : rien à prolonger.
+	quote.visible = not player.get("pretEntrant") is Dictionary
 	_compact(quote, 1.0)
-	quote.disabled = not app._live().is_empty() or (not bool(player.get("renewal", {}).get("available", false)) and discussion.is_empty())
-	quote.tooltip_text = renewal_reason(player, not app._live().is_empty())
+	# Constante locale : la chaîne d'héritage de l'écran ne doit pas porter deux fois le même nom.
+	const FermeLocal = preload("res://ui/ferme.gd")
+	var en_match: bool = not app._live().is_empty()
+	var motif := renewal_reason(player, en_match)
+	FermeLocal.si(quote, en_match or (not bool(player.get("renewal", {}).get("available", false)) and discussion.is_empty()),
+		"match" if en_match else "nego_close" if motif.begins_with("Échanges clos") else "signe" if motif.contains("pré-contrat") or motif.begins_with("Pré-contrat") else "en_pret" if motif.begins_with("Prêt") else load("res://ui/immersive08/fiche_temps_jeu.gd").motif_prolongation(app, player), motif)
 	actions.add_child(quote)

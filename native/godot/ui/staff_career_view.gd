@@ -4,6 +4,8 @@ extends RefCounted
 ## les lignes, liens gris-vert + flèche, boutons en pilule (aucun aplat doré : Continuer reste l'action principale de la
 ## coque). Nom ou ligne = fiche du membre ; Prolonger / Recruter = sous-page « Contrat du staff » ; Libérer / Retraite =
 ## confirmation EN PLACE dans la page (main.gd → confirmation_en_place.gd), jamais une fenêtre.
+const LF = preload("res://ui/libelles_finance.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const U = preload("res://ui/management_state.gd")
 const Dialogs = preload("res://ui/decision_views.gd")
@@ -13,7 +15,7 @@ const Charte = preload("res://ui/charte.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const PAGE_SIZE := 20
 ## Colonnes du tableau (unités du gabarit) : libellé, largeur, aligné à droite.
-const COLONNES := [["Rôle", 350.0, false], ["Nom", 260.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 170.0, true], ["€ / sem.", 130.0, true]]
+const COLONNES := [["Rôle", 365.0, false], ["Nom", 240.0, false], ["Âge", 56.0, true], ["Niveau", 72.0, true], ["Contrat", 190.0, true], ["€ / sem.", 115.0, true]]
 ## Ligne de tableau : 35 unités ≈ 26 px à 1920 (densité FM, choix de Léo du 20/11/2026).
 const LIGNE := 35.0
 const RAYON_LIGNE := Charte.RAYON_PETIT
@@ -161,17 +163,20 @@ static func styler_liste(liste: OptionButton, largeur: float) -> void:
 	liste.fit_to_longest_item = false
 	liste.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
-## Ligne de tableau cliquable : aucun fond au repos (pas de bandes), survol PANNEAU_2 arrondi à 6, focus doré, filet
-## de 1 px en pied de ligne.
-static func styler_rangee(ligne: Button) -> void:
-	var repos := StyleBoxEmpty.new()
-	var survol := Charte.style_panneau(Charte.PANNEAU_2, RAYON_LIGNE, 0)
-	for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, repos)
-	for etat in ["hover", "hover_pressed"]: ligne.add_theme_stylebox_override(etat, survol)
-	ligne.add_theme_stylebox_override("pressed", Charte.style_panneau(Charte.SELECTION, RAYON_LIGNE, 0))
-	ligne.add_theme_stylebox_override("focus", anneau_focus(RAYON_LIGNE))
+## Ligne de tableau cliquable : rayure d'une ligne sur deux et survol communs (ui/survol_ligne.gd), filet de 1 px en pied de ligne.
+## `liste` faux (tuile) : ni rayure ni bande, seulement le survol en aplat.
+static func styler_rangee(ligne: Button, liste: bool = true) -> void:
+	# Rayure et survol communs à toutes les listes (ui/survol_ligne.gd) : une ligne sur deux plus claire.
+	if liste: load("res://ui/survol_ligne.gd").appliquer(ligne, false, Color.TRANSPARENT, Color.TRANSPARENT, float(RAYON_LIGNE))
+	else:
+		var repos := StyleBoxEmpty.new()
+		var survol := Charte.style_panneau(Charte.PANNEAU_2, RAYON_LIGNE, 0)
+		for etat in ["normal", "disabled"]: ligne.add_theme_stylebox_override(etat, repos)
+		for etat in ["hover", "hover_pressed"]: ligne.add_theme_stylebox_override(etat, survol)
+		ligne.add_theme_stylebox_override("pressed", Charte.style_panneau(Charte.SELECTION, RAYON_LIGNE, 0))
+		ligne.add_theme_stylebox_override("focus", anneau_focus(RAYON_LIGNE))
+		ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	ligne.focus_mode = Control.FOCUS_ALL
-	ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var pied := ColorRect.new()
 	pied.name = "Filet"
 	pied.color = Charte.FILET
@@ -410,7 +415,7 @@ static func _person(app: Control, parent: Container, person: Dictionary, data: D
 		var adopt := lien("Rémunérer →", func():
 			var data_finance: Dictionary = app.model.clubLife.staffEmployment
 			app.confirm("Rémunérer " + str(person.name), "%s, engagement restant %s €. Les autres dépenses du club continuent. Confirmer l’adoption volontaire ?" % [G.salary(employment.get("displaySalary", employment.salary)),G.n(employment.adoptionCommitment)], func(): app._command("staff_employment_adopt", {"confirmed":true,"context":data_finance.context.duplicate(true),"staffId":str(person.id),"salary":int(employment.salary)})), "StaffEmploymentAdopt", 17)
-		adopt.disabled = app.model.clubLife.staffEmployment.get("locked", true)
+		Ferme.si(adopt, app.model.clubLife.staffEmployment.get("locked", true), Ferme.periode(app))
 		actions.add_child(adopt)
 	if person.get("canHire", false):
 		var hire := lien("Recruter →", func(): _contract(app, person, data, false), "StaffHire", 17)
@@ -452,7 +457,8 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		years.add_item("%d saison%s" % [n, "s" if n > 1 else ""]); years.set_item_metadata(years.item_count - 1, n)
 	for index in years.item_count:
 		if int(years.get_item_metadata(index)) == int(draft.get("years",-1)): years.select(index)
-	years.disabled = pending or not eligible
+	Ferme.si(years, not eligible, "indisponible", "", Ferme.ECRAN)
+	Ferme.occupe(years, pending)
 	list.add_child(years)
 	if not pending and draft.get("status","") == "refused":
 		var retry := G.wrap("Le contrat n’a pas été appliqué. Ta durée est conservée ; vérifie le devis puis réessaie.",14,G.ALERT)
@@ -499,7 +505,8 @@ static func contrat_page(app: Control, list: VBoxContainer, person: Dictionary, 
 		else: draft.status = "refused", true)
 	sign.name = "StaffContractConfirm"
 	if not pending and draft.get("status","") == "refused": sign.text = "RÉESSAYER LE CONTRAT"
-	sign.disabled = pending or not eligible or years.item_count == 0
+	Ferme.si(sign, not eligible or years.item_count == 0, "indisponible")
+	Ferme.occupe(sign, pending)
 	list.add_child(sign)
 
 ## Libérer / Retraite : lien rouge marqué ✕ (le mot et le signe disent l'action, pas la couleur seule) ; confirmation
@@ -542,10 +549,10 @@ static func _employment(app: Control, parent: Container) -> void:
 	if not data.get("available", false): return
 	if not data.get("enabled", false):
 		var activate := lien("Activer les contrats rémunérés →",func(): app.confirm("Rémunération nominative du staff", "Activation gratuite, sans adoption des contrats en poste. Les futurs recrutements de ce club seront rémunérés selon le barème visible avant signature.",func():app._command("staff_employment_enable",{"confirmed":true,"context":data.context.duplicate(true)})), "StaffEmploymentEnable", 18)
-		activate.disabled = not data.get("canEnable", false)
+		Ferme.si(activate, not data.get("canEnable", false), Ferme.periode(app))
 		parent.add_child(activate)
 	else:
-		var budget := lien("Budget du staff · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
+		var budget := lien(LF.libelle("budget_staff") + " · %s →" % G.salary(data.get("displayWeeklyTotal", data.get("currentWeeklyTotal", data.get("weeklyWages",0)))),func(): load("res://ui/immersive08/club_pages.gd").ouvrir(app, "engagements"), "StaffEmploymentBudgetOpen", 18)
 		parent.add_child(budget)
 
 static func _contract_ack(model: Dictionary,command: String,staff_id: String,context: Dictionary,end_season: int,paid: bool,salary: int) -> bool:

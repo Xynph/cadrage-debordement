@@ -84,6 +84,21 @@ test('L’entracte 2D ne montre jamais le début d’un temps fort à venir', ()
   assert.ok(verifies > 200, 'rafales vérifiées : ' + verifies);
 });
 
+test('Match en 2D (« commentaire seul ») : rien n’est retenu, l’horloge suit le moteur', () => {
+  // Retour testeur du 16/12/2026 : « les secondes bloquent à 59 ». Sans temps fort à venir, garder des faits
+  // en réserve laissait l’horloge sur la minute du dernier fait montré pendant que le moteur avançait.
+  let verifies = 0;
+  for (const { camp, events } of matchs.slice(0, 3)) {
+    const fins = events.map((e, i) => i).filter(i => !events[i + 1] || events[i + 1].min !== events[i].min);
+    for (const n of fins) {
+      const prefixe = events.slice(0, n + 1), lignes = H.normaliser(prefixe);
+      assert.equal(D.borneEntracte(lignes, H.en_direct(prefixe, { niveau: 'aucun', camp })), lignes.length, `rafale ${n}`);
+      verifies++;
+    }
+  }
+  assert.ok(verifies > 100, 'rafales vérifiées : ' + verifies);
+});
+
 test('Le seuil dépend du niveau : clés montre moins que dynamique, qui montre moins qu’étendus', () => {
   const total = { cles: 0, dynamique: 0, etendus: 0 };
   for (const { camp, events } of matchs) for (const niveau of NIVEAUX) total[niveau] += H.en_direct(events, { niveau, camp }).nombre;

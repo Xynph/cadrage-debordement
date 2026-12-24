@@ -8,6 +8,7 @@ extends Control
 ## (club_board_priority, club_board_objective, club_board_project, puis club_meeting_ack ou club_meeting_continue) ; les
 ## répliques, réactions et humeurs (board_discussion.gd) ne sont que de l'affichage. Toile à la mesure de la maquette
 ## (1920 × 1080) mise à l'échelle de l'écran : rien ne défile à 1280 × 720, 1920 × 1080 ni 2560 × 1440.
+const LF = preload("res://ui/libelles_finance.gd")
 const Charte = preload("res://ui/charte.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
 const V = preload("res://ui/contextual/board_room_visuels.gd")
@@ -17,6 +18,7 @@ const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/pastilles_club.gd")
 const TV = preload("res://ui/contextual/training_visuels.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const PRIORITIES = {"performance":"Résultats","stabilite":"Stabilité","finances":"Finances","effectif":"Effectif"}
 const TYPES = {"wins":"Victoires","points":"Points","rank":"Place au classement","cash":"Trésorerie"}
 const PHOTO := "res://art/immersive08/analysis-room.png"
@@ -221,7 +223,7 @@ func _input(event: InputEvent) -> void:
 # --- Petites fenêtres ----------------------------------------------------------------------------------------------
 
 func _board() -> Dictionary: return _strategie().get("board", {})
-func _finance() -> Dictionary: return _strategie().get("finance", {})
+func _finance() -> Dictionary: return preload("res://ui/immersive08/projection.gd").finance_affichee(model, _strategie().get("finance", {}))
 
 func _fenetre_confiance() -> void:
 	V.fenetre(ui, "Confiance de la direction", "rating", Charte.CONFIANCE, V.contenu_confiance(model.get("meta", {}).get("trust"), _board(), PRIORITIES))
@@ -362,7 +364,7 @@ func _haut() -> void:
 		o.texte(toile, libelle, BARLOW_GRAS, taille, Charte.ENCRE if cur else Charte.GAIN if fait else Charte.IVOIRE_3, tx, 29 + (h - o.hauteur(BARLOW_GRAS, taille)) * 0.5)
 		x += w + 6.0
 	var s := D.semaine(model)
-	var sem := "S%d / S%d" % [s, D.fin_saison(model)] if s > 0 else "Présaison"
+	var sem := "S%d / S%d" % [s + 1, D.fin_saison(model)] if s > 0 else "Présaison"  # même numéro de semaine que partout : semaine du moteur + 1
 	var ts := _t(18, 22)
 	var ws := 46.0 + o.largeur(sem, BARLOW_GRAS, ts)
 	o.aplat(toile, 1890 - ws, 30, ws, 34, Color(Charte.CREME, 0.08), 999)
@@ -401,7 +403,7 @@ func _anneau(x: float, valeur: Variant, couleur: Color, libelle: String, icone: 
 	o.texte(zone, libelle.to_upper(), BARLOW, tl, couleur, 87 - wl * 0.5 + 26, 150)
 
 func _anneaux() -> void:
-	_anneau(60, model.get("meta", {}).get("trust"), Charte.CONFIANCE, "Confiance", "shield", "BoardRoomTrust", _fenetre_confiance)
+	_anneau(60, model.get("meta", {}).get("trust"), Charte.CONFIANCE, "Conseil", "shield", "BoardRoomTrust", _fenetre_confiance)
 	_anneau(1726, _board().get("organizationScore"), Charte.REPOS, "Organisation", "target", "BoardRoomOrganization", _fenetre_organisation)
 
 class Humeur extends Control:
@@ -501,11 +503,11 @@ func _moyens(y0: float, h: float) -> void:
 	_panneau(30, y0, 330, h, "BoardRoomMoyens")
 	_titre_panneau(50, y0 + 18, "Les moyens", "money")
 	var f := _finance()
-	var lignes := [["cash", "money", Charte.GAIN, "Trésorerie", D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
-		["weeklyWages", "people", Charte.INTENSIF, "Salaires / sem.", D.keur(f.get("weeklyWages")), Charte.INTENSIF],
-		["weeklyIncome", "arrow", Charte.REPOS, "Revenus / sem.", "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
-		["weeklyCosts", "warning", Charte.PERTE, "Coûts / sem.", "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
-		["baseForecast", "flag", Charte.MORAL, "Fin de saison", D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
+	var lignes := [["cash", "money", Charte.GAIN, LF.libelle("tresorerie"), D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
+		["weeklyWages", "people", Charte.INTENSIF, LF.intitule_hebdo("masse_totale" if f.has("budget") else "salaires_joueurs"), D.keur(f.get("weeklyWages")), Charte.INTENSIF],
+		["weeklyIncome", "arrow", Charte.REPOS, LF.intitule_hebdo("recettes"), "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
+		["weeklyCosts", "warning", Charte.PERTE, LF.intitule_hebdo("charges"), "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
+		["baseForecast", "flag", Charte.MORAL, LF.libelle("fin_de_saison"), D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
 	var pas := (h - 60.0) / 5.0
 	var y := y0 + 56.0
 	for l: Array in lignes:
@@ -513,7 +515,17 @@ func _moyens(y0: float, h: float) -> void:
 		var z := _bouton(o.zone(toile, 40, y + 2, 310, pas - 4, _fenetre_moyens, "BoardFinance_" + str(l[0]), 12), true)
 		z.tooltip_text = str(l[3])
 		_case(z, str(l[1]), l[2], 10, (pas - 4 - 46) * 0.5, 46)
-		o.texte(z, str(l[3]).to_upper(), BARLOW_GRAS, _t(16, 19), Charte.IVOIRE_2, 68, (pas - 4 - o.hauteur(BARLOW_GRAS, _t(16, 19))) * 0.5, 120)
+		var tl := _t(16, 19)
+		var etiquette := o.texte(z, str(l[3]).to_upper(), BARLOW_GRAS, tl, Charte.IVOIRE_2, 68, 0)
+		# Libellé long (« Fin de saison prévue ») : deux lignes plutôt qu'une police réduite ou coupée.
+		if o.largeur(str(l[3]).to_upper(), BARLOW_GRAS, tl) > 112.0:
+			var mots: PackedStringArray = etiquette.text.split(" ")
+			var coupe := mots.size() / 2 if mots.size() > 2 else 1
+			etiquette.text = " ".join(mots.slice(0, coupe)) + "\n" + " ".join(mots.slice(coupe))
+			etiquette.size = Vector2(o.pf(112), etiquette.size.y * 2.0)
+			etiquette.position.y = (o.pf(pas - 4) - etiquette.size.y) * 0.5
+		else:
+			etiquette.position.y = (o.pf(pas - 4) - etiquette.size.y) * 0.5
 		o.texte(z, str(l[4]), BARLOW, 32, l[5], 168, (pas - 4 - o.hauteur(BARLOW, 32)) * 0.5, 132, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += pas
 
@@ -599,7 +611,6 @@ func _reponses(n: Dictionary, x: float, w: float, bas: float) -> void:
 		if _envoi.get("id", "") == r.get("id") and _envoi.get("texte", "") == r.get("texte"): fond.add_theme_stylebox_override("panel", _style_choisi())
 		var z := _bouton(o.zone(toile, rx, ry, wc, hr, choisir.bind(i), "BoardReply_" + str(r.id), 18, Color(Charte.DORE, 0.16)), actif)
 		z.tooltip_text = ""
-		if not bool(r.get("actif", true)): z.modulate.a = 0.45
 		var couleur: Color = r.get("couleur", Charte.GAIN)
 		if col == 4:
 			_case(z, str(r.icone), couleur, (wc - 60) * 0.5, 22, 60)
@@ -613,6 +624,8 @@ func _reponses(n: Dictionary, x: float, w: float, bas: float) -> void:
 			var wcout := o.largeur(cout, BARLOW, 26) + 22.0 if not cout.is_empty() else 0.0
 			o.texte(z, str(r.texte), BARLOW_GRAS, 30, Charte.CREME, 82, (hr - o.hauteur(BARLOW_GRAS, 30)) * 0.5, wc - 100 - wcout)
 			if not cout.is_empty(): o.texte(z, cout, BARLOW, 26, Charte.DORE, wc - wcout, (hr - o.hauteur(BARLOW, 26)) * 0.5, wcout - 18, HORIZONTAL_ALIGNMENT_RIGHT)
+		# Réponse que le moteur ferme : cadenas et mot à la place de la carte (l'attente d'un envoi reste un simple grisé).
+		if not bool(r.get("actif", true)): Ferme.si(z, true, "indisponible")
 
 func _style_choisi() -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()

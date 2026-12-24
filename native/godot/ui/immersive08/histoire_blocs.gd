@@ -5,6 +5,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/game_skin.gd")
 const V = preload("res://ui/immersive08/histoire_visuels.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
@@ -241,7 +242,7 @@ static func _objectif(app: Control, carte: Control) -> void:
 	var debut := COACH_W - 16 - jauge
 	D.rect(carte, Rect2(debut, 185, jauge, 9), Charte.PANNEAU_3, 999)
 	if confiance != null: D.rect(carte, Rect2(debut, 185, jauge * clampf(float(confiance) / 100.0, 0.0, 1.0), 9), V.OR, 999)
-	var legende := "CONFIANCE" if confiance != null else "CONFIANCE —"
+	var legende := "CONSEIL" if confiance != null else "CONSEIL —"
 	var place := debut - x - 8
 	var etiquette := V.ecrire(carte, debut - 8, 196, legende, V.taille_pour(legende, 19, place, 700, 16), Charte.IVOIRE_3, 700, maxf(10, place), HORIZONTAL_ALIGNMENT_RIGHT)
 	etiquette.name = "ClubHistoryTrust"
@@ -285,7 +286,11 @@ static func _individuel(app: Control, page: Control, carte: Control) -> void:
 	V.styler(inter, Charte.GAIN if actif else Charte.PANNEAU_3, Color.TRANSPARENT if actif else Charte.IVOIRE_3, 999, 0 if actif else 1)
 	D.rect(inter, Rect2(34 if actif else 4, 4, 28, 28), Charte.IVOIRE if actif else Charte.IVOIRE_2, 999)
 	if not actif:
-		inter.disabled = not registre.get("canEnable", false)
+		# Fermé en match et hors saison régulière : l’interrupteur garde son dessin, le mot est posé à sa gauche.
+		var cle: String = Ferme.periode(app)
+		if cle == "ferme": cle = "phase_finale" if str(app.model.get("meta", {}).get("phase", "league")) != "league" else "indisponible"
+		if Ferme.si(inter, not registre.get("canEnable", false), cle, "", Ferme.ECRAN):
+			Ferme.etiquette(carte, Rect2(PERF_W - 256, 10, 166, 36), cle, "PlayerMatchHistoryClosed")
 		inter.pressed.connect(func():
 			app.confirm("Suivre les performances individuelles", "Seuls les prochains matchs seront suivis, dans cette carrière.", func(): app._command("player_match_history_enable", {"context": registre.context.duplicate(true), "confirmed": true})))
 		return

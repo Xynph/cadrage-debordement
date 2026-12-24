@@ -8,6 +8,29 @@ const Charte = preload("res://ui/charte.gd")
 static func data(model: Dictionary) -> Dictionary:
 	return model.get("international", {}).get("availability", {})
 
+## Fenêtres internationales annoncées, les fenêtres qui se touchent réunies en une seule (31/10 → 22/11 puis 23/11 → 29/11 =
+## 31/10 → 29/11) : la seule liste lue par le Calendrier et par Sélections, pour que la fin d'une fenêtre soit la même partout.
+static func fenetres(dispo: Dictionary) -> Array:
+	var agenda: GDScript = load("res://ui/immersive08/calendar_agenda.gd")
+	var triees: Array = []
+	for brute: Variant in dispo.get("windows", []) if dispo.get("windows") is Array else []:
+		if brute is Dictionary and agenda.valid_date(brute.get("from")) and agenda.valid_date(brute.get("through")): triees.append(brute)
+	triees.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.from) < str(b.from))
+	var fenetres: Array = []
+	for w: Dictionary in triees:
+		var debut := str(w.from)
+		var fin := str(w.through)
+		if not fenetres.is_empty() and debut <= agenda.shift(str(fenetres[-1].fin), 1):
+			if fin > str(fenetres[-1].fin): fenetres[-1].fin = fin
+		else: fenetres.append({"debut": debut, "fin": fin, "nom": str(w.get("competitionName", ""))})
+	return fenetres
+
+## Première fenêtre qui commence après `aujourd_hui` ({} sinon).
+static func prochaine_fenetre(dispo: Dictionary, aujourd_hui: String) -> Dictionary:
+	for f: Dictionary in fenetres(dispo):
+		if str(f.debut) > aujourd_hui: return f
+	return {}
+
 static func _date(value: Variant) -> String:
 	return P.fixture_date({"date":value}) if value is String and not value.is_empty() else "—"
 

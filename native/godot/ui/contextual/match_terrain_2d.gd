@@ -53,6 +53,8 @@ var centres_dessin: Dictionary = {}
 var rayon_dessin := 0.0
 var _survolee := ""
 ## Survol d'une pastille (clé « camp:poste », vide en sortant) et clic sur elle.
+## Les équipes viennent de changer de camp (ou de revenir) : ce qui suit leur sens d'attaque se redessine.
+signal periode_changee
 signal pastille_survolee(cle: String)
 signal pastille_choisie(cle: String)
 ## Taille des pastilles (1 : terrain plein écran ; plus petit sur le terrain de l'entracte en tuiles).
@@ -69,6 +71,34 @@ const GAZON := Color("2f6b3a")
 const GAZON_TONTE := Color("357541")
 ## Zone de jeu et repères du moteur (essais, pénalités, cartons), pour le fond.
 var direct: Dictionary = {}
+## Brassard du direct (consignes-capitaine.cjs) : lettre « C » ou « V » par identifiant de joueur, et par pastille
+## (« côté:poste ») quand la scène ne porte pas les identifiants. Vide dans les carrières sans brassard.
+var brassard_ids: Dictionary = {}
+var brassard_cles: Dictionary = {}
+## Étiquettes dessinées au dernier tracé : « côté:poste » → [lettre, centre du joueur, rectangle de l'étiquette] (tests).
+var brassards_dessin: Dictionary = {}
+
+## `live.pilotage.brassard` et la feuille en jeu (`live.lineup`, dans l'ordre des postes) → lettres à dessiner.
+func regler_brassard(live: Dictionary) -> void:
+	brassard_ids = {}
+	brassard_cles = {}
+	var pilotage: Variant = live.get("pilotage")
+	var b: Variant = pilotage.get("brassard") if pilotage is Dictionary else null
+	if not b is Dictionary: return
+	for paire: Array in [["porteur", "C"], ["vice", "V"]]:
+		if b.get(paire[0]) != null and not str(b.get(paire[0])).is_empty(): brassard_ids[str(b.get(paire[0]))] = paire[1]
+	var feuille: Variant = live.get("lineup")
+	if feuille is Array and camp in [0, 1]:
+		for poste in (feuille as Array).size():
+			var j: Variant = feuille[poste]
+			if j is Dictionary and brassard_ids.has(str(j.get("id", ""))): brassard_cles[_cle(camp, poste)] = brassard_ids[str(j.get("id", ""))]
+
+## Lettre du brassard d'une pastille de notre équipe, "" sinon.
+func lettre_brassard(cle: String) -> String:
+	if brassard_ids.is_empty() or not _plein(int(cle.get_slice(":", 0))): return ""
+	var id := str((cibles.get(cle, {}) as Dictionary).get("id", ""))
+	if not id.is_empty(): return str(brassard_ids.get(id, ""))
+	return str(brassard_cles.get(cle, ""))
 
 ## Places affichées (mètres), cibles du moteur, départs de la transition en cours.
 var places: Dictionary = {}
@@ -79,10 +109,16 @@ var ballon := Vector2(50, 35)
 var hauteur := 0.0
 var _ballon_depart := Vector2(50, 35)
 var possession := -1
+## Période de la scène montrée. Les places du moteur ne changent jamais de camp (le camp 0, qui reçoit, attaque toujours
+## vers x = 100) ; à l'écran, les équipes changent de côté à la mi-temps (retour testeur du 16/12/2026, comme FM).
+var periode := 1
 var _file: Array = []
 var _courant: Dictionary = {}
 var _t := 0.0
 var _duree := 1.0
+## Minute que le terrain joue et nombre de ses faits déjà finis (secondes de l'horloge).
+var _minute := ""
+var _minute_faits := 0
 var _temps := 0.0
 var _trace: Array[Vector2] = []
 var _regroupement: Array = []
@@ -208,6 +244,13 @@ func horloge_montree() -> String:
 	var item: Dictionary = _courant if not _courant.is_empty() else joue
 	return str(item.get("horloge", ""))
 
+## Part déjà jouée de la minute montrée (0 à 1) : les secondes avancent avec le terrain quand il a du retard.
+func part_minute() -> float:
+	var reste := _file.filter(func(f: Dictionary): return str(f.get("horloge", "")) == _minute).size()
+	var en_cours := 0.0 if _courant.is_empty() else clampf(_t, 0.0, 1.0)
+	var total := _minute_faits + reste + (0 if _courant.is_empty() else 1)
+	return (_minute_faits + en_cours) / float(maxi(1, total))
+
 func file_attente() -> int:
 	return _file.size() + (0 if _courant.is_empty() else 1)
 
@@ -217,6 +260,7 @@ static func _cle(cote: int, poste: int) -> String:
 ## Les places d'une scène sans transition (première image, retard rattrapé).
 func _poser(item: Dictionary) -> void:
 	var scene: Dictionary = item.get("scene", {})
+	_changer_periode(scene)
 	cibles = _lire(scene)
 	for cle: String in places.keys():
 		if not cibles.has(cle): places.erase(cle)
@@ -230,6 +274,28 @@ func _poser(item: Dictionary) -> void:
 	joue_i = int(item.get("i", joue_i))
 	joue = item
 	queue_redraw()
+
+## Nouvelle période : vrai si elle change (la traînée du ballon de l'autre côté est oubliée).
+func _changer_periode(scene: Dictionary) -> bool:
+	var suivante := int(scene.get("periode", periode))
+	if suivante == periode: return false
+	periode = suivante
+	_trace.clear()
+	periode_changee.emit()
+	return true
+
+## Camps échangés à l'écran (2e période ; la prolongation garde les côtés de la 2e).
+func inverse() -> bool:
+	return periode % 2 == 0
+
+## Sens d'attaque d'un camp à l'écran : 1 vers la droite, -1 vers la gauche.
+func sens_ecran(cote: int) -> float:
+	return (1.0 if cote == 0 else -1.0) * (-1.0 if inverse() else 1.0)
+
+## Couleur de maillot lisible sur le panneau (anneaux, liserés, repère du bandeau). Un maillot jaune reste jaune : le
+## même à l'écran du bandeau aux pastilles.
+func trait_maillot(cote: int) -> Color:
+	return couleurs[cote] if Charte._proche_de_l_or(couleurs[cote]) else Charte.club_trait(couleurs[cote])
 
 static func _lire(scene: Dictionary) -> Dictionary:
 	var resultat: Dictionary = {}
@@ -264,6 +330,9 @@ func avancer(delta: float) -> void:
 func _commencer(item: Dictionary) -> void:
 	_courant = item
 	_t = 0.0
+	if str(item.get("horloge", "")) != _minute:
+		_minute = str(item.get("horloge", ""))
+		_minute_faits = 0
 	var kind := str(item.get("kind", ""))
 	# Durée : celle du fait, raccourcie quand d'autres faits de la même minute attendent,
 	# pour que le terrain suive l'horloge accélérée sans se laisser distancer.
@@ -276,6 +345,11 @@ func _commencer(item: Dictionary) -> void:
 	_departs = places.duplicate()
 	_ballon_depart = ballon
 	var scene: Dictionary = item.get("scene", {})
+	# Reprise après la mi-temps : chacun est aussitôt dans son nouveau camp, sans traverser le terrain en glissant.
+	if _changer_periode(scene):
+		_departs = {}
+		var origine: Array = scene.get("origine", scene.get("ballon", [50, 35]))
+		_ballon_depart = Vector2(float(origine[0]), float(origine[1]))
 	cibles = _lire(scene)
 	possession = int(scene.get("possession", possession))
 	_phases.clear()
@@ -291,6 +365,7 @@ func _finir() -> void:
 	var item := _courant
 	_transition(1.0)
 	_courant = {}
+	_minute_faits += 1
 	joue_i = int(item.get("i", joue_i))
 	joue = item
 	var kind := str(item.get("kind", ""))
@@ -459,7 +534,13 @@ func champ() -> Rect2:
 func echelle() -> float:
 	return champ().size.y / LARGEUR
 
+## Point du terrain tel que le moteur le donne, placé à l'écran (camps échangés en 2e période).
 func point(x: float, y: float) -> Vector2:
+	if inverse(): return _point_fixe(100.0 - x, LARGEUR - y)
+	return _point_fixe(x, y)
+
+## Repères tracés sur la pelouse (lignes, chiffres, poteaux) : les mêmes dans les deux périodes.
+func _point_fixe(x: float, y: float) -> Vector2:
 	var c := champ()
 	var e := c.size.y / LARGEUR
 	var ex := c.size.x / (100.0 + 2.0 * EN_BUT)
@@ -484,7 +565,7 @@ func _draw() -> void:
 		var x0 := c.position.x
 		var k := 0
 		while x0 < c.end.x - 0.5:
-			var largeur_bande := (EN_BUT if k == 0 or x0 + 10.0 * pas_x > point(100.0, 0).x + 0.5 else 10.0) * pas_x
+			var largeur_bande := (EN_BUT if k == 0 or x0 + 10.0 * pas_x > _point_fixe(100.0, 0).x + 0.5 else 10.0) * pas_x
 			if k % 2 == 1: draw_rect(Rect2(x0, c.position.y, minf(largeur_bande, c.end.x - x0), c.size.y), GAZON_TONTE)
 			x0 += largeur_bande
 			k += 1
@@ -494,21 +575,21 @@ func _draw() -> void:
 	var zone: Dictionary = direct.get("zone", {})
 	if not zone.is_empty():
 		var zx := clampf(floorf(float(zone.get("x", 50.0)) / 10.0) * 10.0, 0.0, 90.0)
-		draw_rect(Rect2(point(zx, 0), Vector2(10.0 * c.size.x / (100.0 + 2.0 * EN_BUT), c.size.y)), Color(Charte.IVOIRE, 0.04))
+		draw_rect(Rect2(point(zx, 0), point(zx + 10.0, LARGEUR) - point(zx, 0)).abs(), Color(Charte.IVOIRE, 0.04))
 	draw_rect(c, ligne, false, fine)
 	for metre in [0.0, 22.0, 50.0, 78.0, 100.0]:
-		draw_line(point(metre, 0), point(metre, LARGEUR), ligne, fine)
+		draw_line(_point_fixe(metre, 0), _point_fixe(metre, LARGEUR), ligne, fine)
 	for metre in [5.0, 40.0, 60.0, 95.0]:
-		draw_dashed_line(point(metre, 0), point(metre, LARGEUR), Color(ligne, 0.75 if pelouse else 0.5), fine, px(12))
+		draw_dashed_line(_point_fixe(metre, 0), _point_fixe(metre, LARGEUR), Color(ligne, 0.75 if pelouse else 0.5), fine, px(12))
 	# Tirets des 5 m et 15 m le long des touches.
 	for largeur in [5.0, 15.0, 55.0, 65.0]:
-		draw_dashed_line(point(5.0, largeur), point(95.0, largeur), Color(ligne, 0.6 if pelouse else 0.35), fine, px(12))
+		draw_dashed_line(_point_fixe(5.0, largeur), _point_fixe(95.0, largeur), Color(ligne, 0.6 if pelouse else 0.35), fine, px(12))
 	var corps := maxi(12, roundi(px(22)))
 	for repere in [[22.0, "22"], [40.0, "10"], [60.0, "10"], [78.0, "22"]]:
-		draw_string(police, point(repere[0], LARGEUR) + Vector2(px(6), -px(10)), repere[1], HORIZONTAL_ALIGNMENT_LEFT, px(80), corps, Color(1, 1, 1, 0.9) if pelouse else Color(Charte.IVOIRE, 0.75))
+		draw_string(police, _point_fixe(repere[0], LARGEUR) + Vector2(px(6), -px(10)), repere[1], HORIZONTAL_ALIGNMENT_LEFT, px(80), corps, Color(1, 1, 1, 0.9) if pelouse else Color(Charte.IVOIRE, 0.75))
 	# Poteaux : deux montants à 5,6 m l'un de l'autre et la barre, sur la ligne d'essai.
 	for x in [0.0, 100.0]:
-		draw_line(point(x, 35.0 - 2.8), point(x, 35.0 + 2.8), Charte.IVOIRE, maxf(2.0, px(5)))
+		draw_line(_point_fixe(x, 35.0 - 2.8), _point_fixe(x, 35.0 + 2.8), Charte.IVOIRE, maxf(2.0, px(5)))
 	# En-buts : « EN-BUT » et le nom du club qui le défend, écrits en long.
 	for cote in mini(equipes.size(), 2):
 		var nom := S.G.club_name(equipes[cote]) if equipes[cote] is Dictionary else ""
@@ -518,7 +599,7 @@ func _draw() -> void:
 		var texte_en_but := ("En-but " + nom).to_upper()
 		var corps_en_but := corps
 		while corps_en_but > 10 and police.get_string_size(texte_en_but, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_en_but).x > c.size.y - 8.0: corps_en_but -= 1
-		draw_set_transform(centre, -PI / 2.0 if cote == 0 else PI / 2.0)
+		draw_set_transform(centre, -PI / 2.0 if sens_ecran(cote) > 0.0 else PI / 2.0)
 		draw_string(police, Vector2(-c.size.y * 0.5, corps_en_but * 0.35), texte_en_but, HORIZONTAL_ALIGNMENT_CENTER, c.size.y, corps_en_but, Color(1, 1, 1, 0.92) if pelouse else Color(Charte.IVOIRE, 0.7))
 		draw_set_transform(Vector2.ZERO, 0.0)
 	# Essais, pénalités et cartons déjà joués : petits jalons discrets au bord du terrain.
@@ -526,12 +607,12 @@ func _draw() -> void:
 		if int(repere.get("i", -1)) > joue_i and joue_i >= 0: continue
 		var equipe := clampi(int(repere.get("equipe", 0)), 0, 1)
 		var kind := str(repere.get("kind", ""))
-		var ou := point(clampf(float(repere.get("x", 50.0)), -4.0, 104.0), LARGEUR + 0.0) + Vector2(0, -px(14))
+		var ou := Vector2(point(clampf(float(repere.get("x", 50.0)), -4.0, 104.0), 0.0).x, _point_fixe(0.0, LARGEUR).y - px(14))
 		if kind == "card":
 			draw_rect(Rect2(ou - Vector2(px(6), px(9)), Vector2(px(12), px(18))), Charte.D if repere.get("rouge", false) else Charte.ATTRIBUT_55)
 		else:
 			draw_circle(ou, px(9), couleurs[equipe] if _plein(equipe) else Charte.FOND)
-			draw_arc(ou, px(9), 0.0, TAU, 16, Charte.club_trait(couleurs[equipe]), maxf(1.0, px(2)), true)
+			draw_arc(ou, px(9), 0.0, TAU, 16, trait_maillot(equipe), maxf(1.0, px(2)), true)
 	_dessiner_jeu(police, e)
 
 ## Notre équipe en pastilles pleines, l'adversaire en anneaux (la forme dit le camp, pas la seule couleur) ;
@@ -591,11 +672,15 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 	var motifs: Array = [null, null]
 	for cote in 2:
 		if not tenues[cote].is_empty() and tenues[cote].motif != "uni": motifs[cote] = Maillot.texture_pastille(tenues[cote], maxi(8, roundi(r * 2.0)))
+	brassards_dessin = {}
 	for cle: String in ordre:
 		var cote := int(cle.get_slice(":", 0))
 		var poste := int(cle.get_slice(":", 1))
 		var centre: Vector2 = centres[cle]
-		var trait_club := Charte.club_trait(couleurs[cote])
+		var trait_club := trait_maillot(cote)
+		# Brassard : dessiné après tous les joueurs (jamais caché par un voisin), même sur une pastille sans numéro.
+		var lettre := lettre_brassard(cle)
+		if not lettre.is_empty(): brassards_dessin[cle] = [lettre, centre]
 		# Sur la pelouse : fin contour sombre, chaque rond se détache du vert.
 		if pelouse: draw_circle(centre, r + maxf(1.0, r * 0.14), Color(0.04, 0.07, 0.06, 0.75))
 		# Nous : pastille pleine aux couleurs du club, liseré clair ; eux : anneau à leur couleur sur fond sombre.
@@ -620,6 +705,34 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 		# Sur un motif, le numéro garde un liseré à la couleur du corps.
 		if motifs[cote] != null and _plein(cote): draw_string_outline(police, centre + Vector2(-largeur * 0.5, taille_numero * 0.36), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero, maxi(3, roundi(r * 0.4)), couleurs[cote])
 		draw_string(police, centre + Vector2(-largeur * 0.5, taille_numero * 0.36), numero, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_numero, encre)
+	# Brassard : petite étiquette « C » (crème) ou « V » (sombre) au-dessus du joueur, lettre d'au moins 12 px ; sur une
+	# pastille trop petite pour un numéro (tuile TERRAIN du direct), un trait la relie au joueur.
+	# Le « C » d'abord : le « V » s'écarte s'il tomberait dessus ; une étiquette sans place au-dessus passe dessous.
+	var cles_b: Array = brassards_dessin.keys()
+	cles_b.sort_custom(func(a: String, b: String) -> bool: return str(brassards_dessin[a][0]) < str(brassards_dessin[b][0]))
+	var posees: Array[Rect2] = []
+	for cle: String in cles_b:
+		var lettre := str(brassards_dessin[cle][0])
+		var centre: Vector2 = brassards_dessin[cle][1]
+		var corps_b := roundi(clampf(r * 0.9, 12.0, 26.0))
+		var cote_b := corps_b + 4.0
+		var petit := r < RAYON_NUMERO
+		var coin_b := centre + Vector2(r * 0.55, -r * 0.55 - cote_b)
+		if petit: coin_b = centre + Vector2(-cote_b * 0.5, -r - 5.0 - cote_b)
+		var dessous := coin_b.y < 2.0
+		for autre: Rect2 in posees:
+			if autre.grow(2.0).intersects(Rect2(coin_b, Vector2(cote_b, cote_b))): dessous = not dessous
+		if dessous: coin_b.y = centre.y + r + (5.0 if petit else r * 0.1)
+		coin_b.x = clampf(coin_b.x, 2.0, maxf(2.0, size.x - cote_b - 2.0))
+		coin_b.y = clampf(coin_b.y, 2.0, maxf(2.0, size.y - cote_b - 2.0))
+		posees.append(Rect2(coin_b, Vector2(cote_b, cote_b)))
+		if petit: draw_line(centre + Vector2(0, r if dessous else -r), centre + Vector2(0, r + 5.0 if dessous else -r - 5.0), Charte.IVOIRE, 1.5, true)
+		var fond_b: Color = Charte.IVOIRE if lettre == "C" else Charte.PANNEAU_3
+		draw_rect(Rect2(coin_b - Vector2(1, 1), Vector2(cote_b + 2.0, cote_b + 2.0)), Color(0.04, 0.07, 0.06, 0.9))
+		draw_rect(Rect2(coin_b, Vector2(cote_b, cote_b)), fond_b)
+		var largeur_b := police.get_string_size(lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_b).x
+		draw_string(police, coin_b + Vector2((cote_b - largeur_b) * 0.5, cote_b * 0.5 + corps_b * 0.36), lettre, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_b, Charte.ENCRE if lettre == "C" else Charte.IVOIRE)
+		brassards_dessin[cle].append(Rect2(coin_b, Vector2(cote_b, cote_b)))
 	# Ballon : ovale ivoire cerclé de noir, ombre qui s'écarte quand il est en l'air.
 	var sol := point(ballon.x, ballon.y)
 	var leve := Vector2(0, -hauteur * e * 0.55)
@@ -634,7 +747,7 @@ func _dessiner_jeu(police: Font, e: float) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0)
 	# Sens du jeu : petite flèche ivoire sous le ballon, vers l'en-but attaqué.
 	if possession in [0, 1] and hauteur < 0.5:
-		var sens := Vector2(1 if possession == 0 else -1, 0)
+		var sens := Vector2(sens_ecran(possession), 0)
 		var pied := sol + Vector2(0, r * 2.2)
 		var pointe := pied + sens * r * 2.4
 		draw_line(pied, pointe, Color(Charte.IVOIRE, 0.8), maxf(1.5, r * 0.2), true)

@@ -4,11 +4,14 @@ const World = preload("res://ui/world_view.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
+const Proj = preload("res://ui/immersive08/projection.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const Link = preload("res://ui/entity_link.gd")
 const Charte = preload("res://ui/charte.gd")
 const Views = preload("res://ui/club_views.gd")
+const Selections = preload("res://ui/international_view.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const FENETRE_OFFRE := "CareerOfferFenetre"
 ## État d'une candidature : un mot, une icône, une couleur (jamais la couleur seule) ; la phrase d'origine reste en infobulle.
 const ETATS := {
@@ -70,34 +73,46 @@ static func _saison_pastille(saison: Variant) -> Control:
 ## `refuser` (Carrière › Mobilité) : ajoute « Refuser l'offre », bouton rouge à part entre les deux autres.
 static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refuser: Callable = Callable()) -> void:
 	var page := app.find_child("ImmersiveManagerCareer", true, false) as Control
-	var saison := G.season_label(int(context.season) + 1)
+	# Sans club en cours de saison (renvoi-manager.cjs) : le poste se prend le lundi qui suit, pas à la saison suivante.
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager")
+	var lundi: bool = renvoi is Dictionary and str(renvoi.get("etape", "")) == "sans_club" and app.model.meta.get("phase", "") == "league"
+	var saison := "Lundi" if lundi else G.season_label(int(context.season) + 1)
 	var accepter := func(): app._command("manager_career_accept", {"context":context,"offerId":offer.id,"confirmed":true})
 	if page == null:
 		accepter.call()
 		return
 	var fond := Fenetre.ouvrir(page, FENETRE_OFFRE, "PRISE DE POSTE", "flag", 1000, 540)
 	var mien: Dictionary = app.model.get("club", {})
+	# Sélectionneur seul : la sélection dirigée remplace l'ancien club, qu'il a quitté.
+	var seul := Selections.nation_only(app.model)
+	var nation: Dictionary = Selections.managed_team(app.model) if seul else {}
 	var autre := _identite(app, offer.clubId)
 	for i in 2:
 		var club: Dictionary = mien if i == 0 else autre
 		var x := 120.0 if i == 0 else 700.0
-		if not club.is_empty():
+		if i == 0 and seul:
+			var drapeau := Selections.nation_badge(nation, C.px(150))
+			fond.add_child(drapeau)
+			D.place(drapeau, Rect2(x + 25, 96, 150, 160))
+		elif not club.is_empty():
 			var ecusson := G.crest(club, C.px(150))
 			fond.add_child(ecusson)
 			D.place(ecusson, Rect2(x + 25, 96, 150, 160))
-		var nom := D.text(fond, x + 100, 296, G.club_name(club) if not club.is_empty() else _club(app, offer.clubId), 28, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
+		var texte_nom: String = Selections.nom_poste(app.model) if i == 0 and seul else (G.club_name(club) if not club.is_empty() else _club(app, offer.clubId))
+		var nom := D.text(fond, x + 100, 296, texte_nom, 28, Charte.IVOIRE, 700, 300, HORIZONTAL_ALIGNMENT_CENTER)
 		nom.name = "CareerOfferClub" + str(i)
 	var fleche := C.icon("arrow", 44, Charte.IVOIRE_2)
 	fond.add_child(fleche)
 	D.place(fleche, Rect2(478, 150, 44, 44))
-	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
+	Pieces.tuile(fond, Rect2(400, 206, 200, 84), saison, "prise de poste" if lundi else "saison", Charte.IVOIRE, "CareerOfferSaison", 34)
 	var x := 28.0
-	for pastille: Array in [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]:
+	# Sélectionneur seul : ni effectif ni dossiers de recrutement à mentionner (aucun club quitté).
+	for pastille: Array in ([] if seul else [["Effectif inchangé", "people", "Les comptes, joueurs et centres restent dans leur club.", "Effectif"], ["Suivis clos", "search", "Les dossiers de recrutement actifs seront clos au changement de bureau.", "Suivis"], ["Sans salaire", "money", "Aucun salaire personnel ni indemnité de manager.", "Salaire"]]):
 		x += Pieces.pastille(fond, x, 340, pastille[0], pastille[1], "CareerOffer" + str(pastille[3]), pastille[2], Charte.IVOIRE, Charte.PANNEAU_3) + 10.0
 	# Avec `refuser` : trois boutons ; « Refuser l'offre » au milieu, en rouge, distinct de « Rester sur le carnet ».
 	var trois := refuser.is_valid()
 	var lb := 300.0 if trois else 450.0
-	D.button(fond, Rect2(28, 430, lb, 62), "Rester sur le carnet", func():
+	D.button(fond, Rect2(28, 430, lb, 62), "Annuler" if seul else "Rester sur le carnet", func():
 		Fenetre.fermer(page, FENETRE_OFFRE), false, "", false, Color("176e49"), "CareerOfferAnnuler")
 	if trois:
 		var rouge := Color("e0605a")
@@ -115,7 +130,7 @@ static func _confirm(app: Control, context: Dictionary, offer: Dictionary, refus
 			r.add_theme_stylebox_override(etat, st)
 		for couleur: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			r.add_theme_color_override(couleur, rouge)
-	D.button(fond, Rect2(672.0 if trois else 522.0, 430, lb, 62), "Confirmer la saison suivante" if not trois else "Confirmer", func():
+	D.button(fond, Rect2(672.0 if trois else 522.0, 430, lb, 62), "Confirmer" if trois or lundi else "Confirmer la saison suivante", func():
 		Fenetre.fermer(page, FENETRE_OFFRE)
 		accepter.call(), false, "arrow", false, Color("176e49"), "CareerOfferConfirmer")
 
@@ -246,7 +261,7 @@ static func build(app: Control) -> Control:
 	if not data.get("active", false):
 		var activate := G.button("ACTIVER LES CANDIDATURES", func(): app._command("manager_career_activate", {"context":context}))
 		activate.name = "ManagerCareerActivate"
-		activate.disabled = not data.get("available", false)
+		Ferme.si(activate, not data.get("available", false), "match" if not app._live().is_empty() else "indisponible")
 		career.add_child(activate)
 		_attente(app, career, data)
 	else:
@@ -260,7 +275,7 @@ static func build(app: Control) -> Control:
 			suite.add_child(_lien(app, "club", pending.toClub, _club(app, pending.toClub), 22, "ManagerCareerProchainClub"))
 			var cancel := G.button("ANNULER LA PRISE DE POSTE", func(): app._command("manager_career_cancel", {"context":context}))
 			cancel.name = "ManagerCareerCancel"
-			cancel.disabled = not data.get("window", false)
+			Ferme.si(cancel, not data.get("window", false), "trop_tard")
 			career.add_child(cancel)
 		career.add_child(G.section("Candidater"))
 		var etat := _rangee(career)
@@ -277,7 +292,7 @@ static func build(app: Control) -> Control:
 			var apply := G.button("ENVOYER LA CANDIDATURE", func():
 				if select.selected >= 0: app._command("manager_career_apply", {"context":context,"clubId":opportunities[select.selected].clubId}))
 			apply.name = "ManagerCareerApply"
-			apply.disabled = pending != null or opportunities.is_empty()
+			Ferme.si(apply, pending != null or opportunities.is_empty(), "engage" if pending != null else "aucun_club")
 			career.add_child(apply)
 		else:
 			etat.add_child(Pastilles.pastille("Fermées", Pastilles.ORANGE, "lock", "Les candidatures ouvriront après la dernière compétition, avant de lancer la saison suivante.", 18, "ManagerCareerFermees"))
@@ -352,7 +367,7 @@ static func build(app: Control) -> Control:
 			entete.add_child(Pastilles.info("Salaire demandé à cette date. La négociation peut aboutir à d’autres conditions ; aucune signature depuis ce devis.", "i", "ManagerRecruitmentInfo"))
 			var follow := G.button("RETIRER DU SUIVI" if p.watched else "SUIVRE CE PROFIL", func(): app._command("manager_recruitment_watch", {"context":context,"playerId":p.playerId}))
 			follow.name = "ManagerRecruitmentWatch"
-			follow.disabled = not data.get("recruitmentAvailable", false)
+			Ferme.si(follow, not data.get("recruitmentAvailable", false), "match" if not app._live().is_empty() else "saison_finie" if app.model.get("meta", {}).get("phase") == "ended" else "complet")
 			detail.add_child(follow)
 			for term: Dictionary in p.get("terms", []):
 				var devis := _rangee(detail)
@@ -367,7 +382,7 @@ static func build(app: Control) -> Control:
 	for report: Dictionary in data.get("reports", []).slice(-8):
 		var ligne := _rangee(recruitment)
 		ligne.add_child(_lien(app, "player", report.playerId, _player(app, report.playerId), 20))
-		ligne.add_child(Pastilles.pastille("%s · S%d" % [G.season_label(report.season), int(report.week)], Pastilles.BLEU, "calendar", "", 17))
+		ligne.add_child(Pastilles.pastille("%s · S%d" % [G.season_label(report.season), Proj.semaine_affichee(report.week)], Pastilles.BLEU, "calendar", "", 17))
 		var note := str(report.get("grade")) if report.get("grade") != null else "—"
 		ligne.add_child(Pastilles.tuile(note, "note", Charte.IVOIRE, Charte.PANNEAU_2, 22, "ManagerRapportNote", true))
 	return page

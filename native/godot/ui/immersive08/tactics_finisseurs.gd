@@ -476,7 +476,12 @@ static func _terrain(app: Control, page: Control, zone: Rect2, vagues: Array) ->
 			var plaque := D.rect(carte, Rect2(0, 76, w, 66), Color(Charte.PANNEAU, .94), Charte.RAYON_PETIT)
 			D.rect(plaque, Rect2(0, 61, w, 5), couleur, 0)
 			D.text(plaque, w / 2.0, 26, "%d · %s" % [16 + banc, _famille(finisseur)], 17, Charte.IVOIRE, 700, w - 4, HORIZONTAL_ALIGNMENT_CENTER, true)
-			D.text(plaque, w / 2.0, 54, "↑ %d · %s" % [numero, _famille(titulaire)], 15, Charte.IVOIRE_2, 600, w - 4, HORIZONTAL_ALIGNMENT_CENTER, true)
+			# Petite fenêtre (corps au plancher) : sans le point médian, « ↑ 1 Nom » tient dans la plaque.
+			var sortant := D.text(plaque, w / 2.0, 54, ("↑ %d %s" if C.dense() else "↑ %d · %s") % [numero, _famille(titulaire)], 15, Charte.IVOIRE_2, 600, w - 4, HORIZONTAL_ALIGNMENT_CENTER, true)
+			# Un nom un peu trop long reste dans la plaque (coupé) plutôt que d'en déborder.
+			if sortant.size.x > w * C.density:
+				sortant.size.x = w * C.density
+				sortant.position.x = 0.0
 			carte.accessibility_name = "Vague %d : n° %d %s relève le n° %d %s" % [vague + 1, 16 + banc, str(finisseur.get("name", "")), numero, str(titulaire.get("name", ""))]
 		_marques(app, carte, Vector2(w, h), banc, cible)
 
@@ -551,7 +556,8 @@ static func _ligne(app: Control, panneau: Control, rect: Rect2, i: int, ligne: D
 	var slot := int(ligne.get("slot", -1))
 	var banc := int(ligne.get("banc", -1))
 	var couleur := Fin.couleur(i)
-	var zone := _zone(panneau, rect, "FinisseursLigne%d_%02d" % [i, slot + 1], Charte.PANNEAU_2 if rang % 2 == 0 else Charte.PANNEAU_2.lerp(Charte.PANNEAU, .4), Charte.RAYON_PETIT, Charte.PANNEAU_3)
+	var zone := _zone(panneau, rect, "FinisseursLigne%d_%02d" % [i, slot + 1], Color.TRANSPARENT, Charte.RAYON_PETIT, Charte.PANNEAU_3)
+	load("res://ui/survol_ligne.gd").rayer_ligne(zone, rang)
 	var cible := {"type": "ligne", "slot": slot}
 	_brancher(app, zone, banc, cible)
 	var entre := Selection.occupant(app.model, 15 + banc)

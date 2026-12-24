@@ -19,7 +19,11 @@ const CDFranceCareer=(()=>{
    if(slot<0)break;
    if(c.players.length>=100)throw Error('Effectif IA '+c.abbr+' : plafond de 100 joueurs atteint, feuille qualifiée impossible.');
    if(professionalLoanReservations(c).length&&professionalPlaces(c)<=0)throw Error('Effectif IA '+c.abbr+' : places réservées aux retours de prêt, renfort indisponible.');
-   const before=c.players.length;
+   // Progrès = un joueur de plus QUI N'ÉTAIT PAS LÀ, pas un effectif plus long : sous le plafond salarial, la promotion
+   // d'urgence libère d'abord un pro (aiRosterFitWage, aiRosterMakeRoom) et l'effectif garde alors sa taille. Compter la
+   // longueur prenait ce cas pour un échec et refusait la semaine, sans fin (carrière figée, 23/12/2026). La boucle finit
+   // toujours : chaque tour vide le centre d'un espoir ou ajoute un renfort, jusqu'au plafond de 100.
+   const before=new Set(c.players.map(p=>p.id));
    const target=slot<15?slot:[1,0,2,3,5,8,9,10][slot-15];
    if(anchor||!aiRosterPromote(c,target,true)){
     const ids=new Set([...S.clubs.flatMap(x=>x.players),...S.aiRoster.academies.flatMap(a=>a.players),...S.development.academy,...S.market,...S.economy.freeAgents].map(p=>p.id));let serial=500;
@@ -29,7 +33,7 @@ const CDFranceCareer=(()=>{
     p.contractEnd=S.season+2;p.academy=false;c.players.push(p);
     if(!anchor)aiRosterEvent(c.id,'emergency',p);
    }
-   if(c.players.length<=before)throw Error('Effectif IA '+c.abbr+' : aucun renfort qualifié disponible pour compléter les 23.');
+   if(!c.players.some(p=>!before.has(p.id)))throw Error('Effectif IA '+c.abbr+' : aucun renfort qualifié disponible pour compléter les 23.');
    sh=buildSheet(c);
   }
   if([...sh.lineup,...sh.bench].filter(Boolean).length!==23)throw Error('Effectif IA '+c.abbr+' : aucun renfort qualifié disponible pour compléter les 23.');

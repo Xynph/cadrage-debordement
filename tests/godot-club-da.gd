@@ -167,7 +167,9 @@ func staff_tab() -> void:
 		for etat in ["panel"]:
 			if not (control as Control).has_theme_stylebox_override(etat): continue
 			var boite := (control as Control).get_theme_stylebox(etat) as StyleBoxFlat
-			if boite != null and boite.border_width_left > 0 and boite.border_width_top > 0 and boite.border_width_right > 0 and boite.border_width_bottom > 0 and boite.border_color.a > .05:
+			# Liseré des panneaux (choix de Léo, 20/12/2026) : le fin filet translucide de la charte n'est pas une bordure.
+			var filet_charte := boite != null and boite.border_width_left == 1 and boite.border_color.is_equal_approx(Color(Charte.FILET, Charte.FILET_PANNEAU))
+			if boite != null and not filet_charte and boite.border_width_left > 0 and boite.border_width_top > 0 and boite.border_width_right > 0 and boite.border_width_bottom > 0 and boite.border_color.a > .05:
 				cadres += 1
 				printerr("CADRE sur ", control.get_path())
 	check(numeros == 0, "Staff : plus de numéros de chapitre (%d)" % numeros)
@@ -418,6 +420,7 @@ func conseil_lettre() -> void:
 	const Lettre = preload("res://ui/immersive08/conseil_lettre.gd")
 	check(Lettre.lettre(98) == "A+" and Lettre.lettre(62) == "C+" and Lettre.lettre(33) == "D+" and Lettre.lettre(5) == "E", "Barème des lettres")
 	check(Lettre.palier(70) == "Solide" and Lettre.palier(69) == "Fragile" and Lettre.palier(39) == "Menacé", "Lettre alignée sur les paliers")
+	check(Lettre.palier_saison(64, 3, 3) == "Satisfait" and Lettre.palier_saison(64, 2, 3) == "Fragile" and Lettre.palier_saison(64, 0, 0) == "Fragile" and Lettre.palier_saison(35, 3, 3) == "Menacé" and Lettre.palier_saison(75, 3, 3) == "Solide", "Soirée : « Fragile » devient « Satisfait » quand tous les objectifs sont tenus")
 	# Deux bilans du moteur (mêmes champs que finance.boardHistory) pour voir lignes, lettres et flèches.
 	var finance: Dictionary = app.model.clubLife.clubStrategy.finance
 	var avant: Array = finance.get("boardHistory", [])

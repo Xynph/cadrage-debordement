@@ -4,6 +4,7 @@ extends RefCounted
 ## barème de la charte. Aucune donnée de carrière n'est écrite ici ; une donnée absente est omise, jamais inventée.
 ## Exemple : `FicheCommune.grille_attributs(carte, Vector2(24,64), Vector2(1372,340), joueur, true, "PlayerDetailedAttribute_")`.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -17,14 +18,16 @@ const NotesMatch = preload("res://ui/notes_match.gd")
 const SOURCES := ["squad", "market", "academy"]
 ## Route de l'écran d'origine de chaque source (retour, fil d'Ariane).
 ## « selection » : convoqué de SA sélection, fiche ouverte depuis la feuille de match (hors SOURCES : jamais cherché seul).
-const ROUTES := {"squad":"Effectif", "market":"Recrutement", "academy":"Formation", "selection":"Sélections"}
-const RETOURS := {"squad":"Retour à l’effectif", "market":"Retour au recrutement", "academy":"Retour à la formation", "selection":"Retour à la feuille de match"}
+## « pret » : un des nôtres prêté (prets_page.gd), lu dans la feuille des prêts ; la fiche reste dans l'Effectif.
+const ROUTES := {"squad":"Effectif", "market":"Recrutement", "academy":"Formation", "selection":"Sélections", "pret":"Effectif"}
+const RETOURS := {"squad":"Retour à l’effectif", "market":"Retour au recrutement", "academy":"Retour à la formation", "selection":"Retour à la feuille de match", "pret":"Retour aux prêts"}
 
 static func _personnes(app: Control, source: String) -> Array:
 	match source:
 		"squad": return app.model.get("squad", [])
 		"market": return app.model.get("market", [])
 		"academy": return app.model.get("decisions", {}).get("development", {}).get("academy", [])
+		"pret": return load("res://ui/immersive08/prets_page.gd").joueurs_prets(app)
 		"selection":
 			# Convoqués de la sélection dirigée (knowledge.selection, posé par le moteur) ; jamais un autre joueur.
 			var inter: Variant = app.model.get("international")
@@ -41,7 +44,7 @@ static func retour_selection(app: Control) -> String:
 static func trouver(app: Control, id: String, source: String = "") -> Dictionary:
 	if id.is_empty(): return {}
 	if source == "adverse": return adverse(app, id)
-	for candidate: String in ([source] if source in SOURCES or source == "selection" else SOURCES):
+	for candidate: String in ([source] if source in SOURCES or source in ["selection", "pret"] else SOURCES):
 		for person: Variant in _personnes(app, candidate):
 			if person is Dictionary and str(person.get("id", "")) == id: return {"joueur":person, "source":candidate}
 	return {}
@@ -110,12 +113,14 @@ static func libelle_liste(app: Control, source: String) -> String:
 		var tri := str(lecture.get("sort", "Poste")) if lecture is Dictionary else "Poste"
 		return "tri : " + tri.to_lower()
 	if source == "selection": return "convoqués"
+	if source == "pret": return "joueurs prêtés"
 	return "pistes du marché" if source == "market" else "Espoirs du centre"
 
 ## Statut de feuille lisible : « titulaire n° 2 », « remplaçant n° 18 », « hors groupe » ; vide hors effectif.
 static func statut_feuille(player: Dictionary, source: String) -> String:
 	if source == "adverse": return str(player.get("club", ""))
-	if source == "academy": return "Espoir · " + ("U18" if int(player.get("age", 99)) <= 18 else "U21")
+	if source == "pret": return "Prêté · " + str(player.get("club", ""))
+	if source == "academy": return "Espoir · " + ("U18" if int(player.get("age", 99)) <= 17 else "U21")  # coupure du moteur : 17 ans et moins
 	if source != "squad": return ""
 	var numero: Variant = player.get("shirtNumber")
 	if not (numero is int or numero is float): return "hors groupe"
@@ -208,37 +213,43 @@ static func grille_attributs(parent: Control, origine: Vector2, dimension: Vecto
 		var entete := D.text(parent, x, origine.y + titre, str(group[0]).to_upper(), titre, Charte.IVOIRE, 700, colonne - (100.0 if mot_moy else 40.0))
 		entete.name = prefixe.trim_suffix("_") + "Famille" + str(i)
 		entete.tooltip_text = str(group[0])
+		# Colonne trop étroite (mini-fiche en 1280 × 720) : le mot clé de la famille, jamais un titre coupé.
+		if C.dense() and PlayerAttributes.TITRES_COURTS.has(group[0]) and entete.get_theme_font("font").get_string_size(entete.text, HORIZONTAL_ALIGNMENT_LEFT, -1, entete.get_theme_font_size("font_size")).x > entete.size.x:
+			entete.text = str(PlayerAttributes.TITRES_COURTS[group[0]]).to_upper()
 		var moyenne: Variant = moyenne_famille(values, group[1])
 		if moyenne != null:
 			if mot_moy: D.text(parent, x + colonne - 38, origine.y + titre, "moy.", titre - 3, Charte.IVOIRE_2, 500, 56, HORIZONTAL_ALIGNMENT_RIGHT)
-			var texte_moy := ("~" if not fourchettes.is_empty() else "") + G.n(moyenne)
-			var chiffre := D.text(parent, x + colonne, origine.y + titre, texte_moy, titre + 2, Charte.couleur_attribut(moyenne), 700, 50 if not fourchettes.is_empty() else 34, HORIZONTAL_ALIGNMENT_RIGHT)
+			var texte_moy := ("~" if not fourchettes.is_empty() else "") + Echelle.texte(moyenne)
+			var chiffre := D.text(parent, x + colonne, origine.y + titre, texte_moy, titre + 2, Echelle.couleur(moyenne), 700, 50 if not fourchettes.is_empty() else 34, HORIZONTAL_ALIGNMENT_RIGHT)
 			chiffre.name = prefixe.trim_suffix("_") + "Moyenne" + str(i)
 		D.line(parent, Vector2(x, origine.y + titre + 10), Vector2(x + colonne, origine.y + titre + 10), Color(Charte.FILET, .9))
 		var entries: Array = group[1]
 		for j in entries.size():
 			var pair: Array = entries[j]
 			var y := origine.y + titre + 10 + pas * (j + 1) - pas * .28
-			var nom := D.text(parent, x, y, pair[1], libelle, Charte.IVOIRE, 500, colonne - (80.0 if fourchettes.has(pair[0]) else 46.0 if fleches.is_empty() else 34.0 + retrait), HORIZONTAL_ALIGNMENT_LEFT, bool(tailles.get("corps", true)))
-			# Plancher de 12 px (1280 × 720) : « Chasse au coup de … » prend sa forme courte, nom complet dans la bulle.
+			var place_nom := colonne - (80.0 if fourchettes.has(pair[0]) else 46.0 if fleches.is_empty() else 34.0 + retrait)
+			var nom := D.text(parent, x, y, pair[1], libelle, Charte.IVOIRE, 500, place_nom, HORIZONTAL_ALIGNMENT_LEFT, bool(tailles.get("corps", true)))
+			# Plancher de 12 px (1280 × 720) : « Chasse au coup de … » prend sa forme courte, sans bulle au survol.
 			if C.dense() and PlayerAttributes.COURTS.has(pair[0]):
 				var police: Font = nom.get_theme_font("font")
-				if police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > nom.size.x:
+				if police.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.get_theme_font_size("font_size")).x > C.px(place_nom + 10.0):
 					nom.text = str(PlayerAttributes.COURTS[pair[0]])
-					nom.mouse_filter = Control.MOUSE_FILTER_PASS
+					nom.size.x = C.px(place_nom)
+					nom.tooltip_text = ""
+					nom.set_meta("libelle_raccourci", true)
 			var value: Variant = values.get(pair[0])
 			var plage: Variant = fourchettes.get(pair[0])
 			if plage is Dictionary and plage.has("min") and plage.has("max"):
-				var texte_plage := "%d-%d" % [int(plage.min), int(plage.max)]
+				var texte_plage := Echelle.texte_plage(float(plage.min), float(plage.max))
 				var milieu := (float(plage.min) + float(plage.max)) / 2.0
-				var en_plage := D.text(parent, x + colonne, y, texte_plage, valeur - 4, Charte.couleur_attribut(milieu), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
+				var en_plage := D.text(parent, x + colonne, y, texte_plage, valeur - 4, Echelle.couleur(milieu), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
 				en_plage.name = prefixe + str(pair[0])
 				en_plage.set_meta("fourchette", true)
-				en_plage.tooltip_text = "%s · %s / 100" % [pair[1], texte_plage]
+				en_plage.tooltip_text = "%s · %s / %s" % [pair[1], texte_plage, Echelle.unite()]
 				continue
-			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption(value), valeur, Charte.couleur_attribut(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+			var number := D.text(parent, x + colonne - retrait, y, PlayerAttributes.caption_qualite(value), valeur, Echelle.couleur(value), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
 			number.name = prefixe + str(pair[0])
-			number.tooltip_text = "%s · %s / 100" % [pair[1], PlayerAttributes.caption(value)] if value != null else "%s · inconnu" % pair[1]
+			number.tooltip_text = "%s · %s / %s" % [pair[1], PlayerAttributes.caption_qualite(value), Echelle.unite()] if value != null else "%s · inconnu" % pair[1]
 			# Pastille de tendance sur 12 mois à droite du chiffre, petite carte au survol (choix du 07/12/2026).
 			if fleches.has(pair[0]):
 				var f: Dictionary = fleches[pair[0]]
@@ -252,18 +263,18 @@ static func legende(parent: Control, droite: float, ligne: float, taille: int = 
 	groupe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(groupe)
 	var police: Font = C.font(700)
-	var pixels := maxi(12, C.px(taille))
+	var pixels := maxi(C.plancher, C.px(taille))
 	var x := 0.0
 	var largeurs: Array[float] = []
 	for palier: Array in Charte.BAREME_ATTRIBUTS:
-		largeurs.append(police.get_string_size(str(palier[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / C.density + 4)
+		largeurs.append(police.get_string_size(Echelle.legende_palier(largeurs.size()), HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / C.density + 4)
 	var total := 0.0
 	for largeur: float in largeurs: total += largeur + 16
 	for k in Charte.BAREME_ATTRIBUTS.size():
 		var palier: Array = Charte.BAREME_ATTRIBUTS[k]
-		var mot := D.text(groupe, x, taille, palier[2], taille, palier[1], 700, largeurs[k])
+		var mot := D.text(groupe, x, taille, Echelle.legende_palier(k), taille, palier[1], 700, largeurs[k])
 		mot.name = "Palier" + str(k)
 		x += largeurs[k] + 16
 	D.place(groupe, Rect2(droite - total, ligne - taille, total, taille + 8))
-	groupe.tooltip_text = "Barème des attributs, notes de 1 à 100"
+	groupe.tooltip_text = "Barème des attributs, notes de 1 à " + Echelle.unite()
 	return groupe

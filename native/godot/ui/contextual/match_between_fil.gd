@@ -16,8 +16,7 @@ func _remplir_evenements(reperes: Array, equipes: Array) -> void:
 	var tete := S.G.h(px(8))
 	evenements.add_child(tete)
 	for k in 2:
-		var cote := haut if k == 0 else 1 - haut
-		var club: Dictionary = equipes[cote] if cote < equipes.size() and equipes[cote] is Dictionary else {}
+		var club: Dictionary = equipes[k] if k < equipes.size() and equipes[k] is Dictionary else {}
 		var sigle := _texte(S.G.club_abbr(club) if not club.is_empty() else "", 24, IVOIRE, false, true)
 		sigle.add_theme_font_override("font", Charte.TITRE_FICHE)
 		sigle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if k == 0 else HORIZONTAL_ALIGNMENT_LEFT
@@ -39,7 +38,7 @@ func _remplir_evenements(reperes: Array, equipes: Array) -> void:
 	for repere: Variant in reperes.slice(maxi(0, reperes.size() - 3)):
 		if not repere is Dictionary: continue
 		var cote := clampi(int(repere.get("equipe", 0)), 0, 1)
-		var a_gauche := cote == haut
+		var a_gauche := cote == 0
 		var ligne := PanelContainer.new()
 		ligne.name = "MatchBetweenEvent%d" % int(repere.get("i", -1))
 		ligne.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -51,7 +50,7 @@ func _remplir_evenements(reperes: Array, equipes: Array) -> void:
 		var mot := "Essai" if kind == "try" else ("Carton" if kind == "card" else "Pénalité")
 		var qui := str(repere.get("nom", "")).strip_edges()
 		var marque: Variant = repere.get("score") if repere.get("score") is Array else domination.scores.get(int(repere.get("i", -1)))
-		var score := ("%d-%d" % [int(marque[haut]), int(marque[1 - haut])]) if kind != "card" and marque is Array and (marque as Array).size() == 2 else ""
+		var score := ("%d-%d" % [int(marque[0]), int(marque[1])]) if kind != "card" and marque is Array and (marque as Array).size() == 2 else ""
 		var cote_bloc := S.G.h(px(8))
 		cote_bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cote_bloc.alignment = BoxContainer.ALIGNMENT_END if a_gauche else BoxContainer.ALIGNMENT_BEGIN
@@ -59,7 +58,7 @@ func _remplir_evenements(reperes: Array, equipes: Array) -> void:
 		var icone := Icone.new()
 		icone.kind = "try" if kind == "try" else ("card" if kind == "card" else "goal")
 		icone.rouge = bool(repere.get("rouge", false))
-		icone.teinte = teintes[0 if a_gauche else 1]
+		icone.teinte = teintes[0 if cote == haut else 1]
 		icone.custom_minimum_size = Vector2(px(30), px(30))
 		icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -230,7 +229,8 @@ func _remplir_fil() -> void:
 			ligne.modulate.a = 0.0
 			create_tween().tween_property(ligne, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
 		_dernier_fait = i
-	else: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
+	# Seulement avant le coup d'envoi : en cours de match (terrain en retard sur le moteur), pas de phrase d'avant-match.
+	elif _brut.size() < 2 or float(_brut[1].get("minute", 0.0)) < 1.0: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
 
 ## Occasion de la photo de fin de match : finale, victoire bonifiée selon la règle du championnat (`fin.bonus`,
 ## calculé par le moteur : 3 essais d'écart en élite française, 4 essais marqués en élite anglaise et en ligue intercontinentale…), sinon championnat.
@@ -330,7 +330,7 @@ func _ligne_chiffre(parent: Control, rang: Dictionary, nous: int) -> void:
 	var rang_clic := rang.duplicate()
 	lien.pressed.connect(func(): stat_demandee.emit(rang_clic))
 	lien.set_meta("stat", libelle)
-	lien.tooltip_text = "%s : %s %s · %s %s\nClic : les statistiques complètes à cette ligne." % [str(rang.get("label", "")), _nom_club(_equipes, nous), _valeur(rang, nous), _nom_club(_equipes, 1 - nous), _valeur(rang, 1 - nous)]
+	lien.tooltip_text = "%s : %s %s · %s %s\nClic : les statistiques complètes à cette ligne." % [str(rang.get("label", "")), _nom_club(_equipes, 0), _valeur(rang, 0), _nom_club(_equipes, 1), _valeur(rang, 1)]
 	var bloc := S.G.v(px(2))
 	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.full(bloc)
@@ -345,23 +345,24 @@ func _ligne_chiffre(parent: Control, rang: Dictionary, nous: int) -> void:
 	var ligne := S.G.h(px(12))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(ligne)
-	var a := _texte(_valeur(rang, nous), 26, IVOIRE)
+	var a := _texte(_valeur(rang, 0), 26, IVOIRE)
 	a.add_theme_font_override("font", TITRES_EXTRA)
 	a.custom_minimum_size.x = px(84)
 	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_child(a)
 	var barre := Barre.new()
 	var valeurs: Array = rang.get("valeurs", [0, 0])
-	barre.valeurs = [valeurs[nous], valeurs[1 - nous]] if not rang.get("vide", false) else [0, 0]
+	barre.valeurs = [valeurs[0], valeurs[1]] if not rang.get("vide", false) else [0, 0]
+	barre.nous = nous
 	# Variantes C et D : les deux clubs à leurs couleurs (la part pleine / vide garde le camp lisible sans la couleur).
-	barre.couleurs = _teintes_duel()
+	barre.couleurs = _teintes_ordre()
 	lien.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	barre.densite = _densite
 	barre.custom_minimum_size = Vector2(px(80), px(24))
 	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.G.fill(barre)
 	ligne.add_child(barre)
-	var b := _texte(_valeur(rang, 1 - nous), 26, IVOIRE)
+	var b := _texte(_valeur(rang, 1), 26, IVOIRE)
 	b.add_theme_font_override("font", TITRES_EXTRA)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	b.custom_minimum_size.x = px(84)
@@ -569,12 +570,12 @@ func _remplir_barres_fm(par_cle: Dictionary, nous: int) -> void:
 		S.full(barre)
 		barre.densite = _densite
 		var valeurs: Array = rang.get("valeurs", [0, 0])
-		barre.valeurs = [float(valeurs[nous]), float(valeurs[1 - nous])]
-		barre.textes = [_valeur(rang, nous), _valeur(rang, 1 - nous)]
+		barre.valeurs = [float(valeurs[0]), float(valeurs[1])]
+		barre.textes = [_valeur(rang, 0), _valeur(rang, 1)]
 		barre.libelle = str(LIBELLES_FM.get(cle, rang.get("label", "")))
 		barre.inverse = cle == "penalites"
 		barre.vide = bool(rang.get("vide", false))
-		barre.teintes = _teintes_duel()
+		barre.teintes = _teintes_ordre()
 		ligne.add_child(barre)
 		barres_fm.add_child(ligne)
 
@@ -585,19 +586,23 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 	var nous := camp if camp in [0, 1] else 0
 	var infos := _infos_xv(lineup, direct)
 	var adverse: Array = direct.get("adversaire", []) if direct.get("adversaire") is Array else []
-	var teintes := _teintes_duel()
+	var teintes := _teintes_ordre()
 	var donnees: Array = [[], []]
 	for poste in 15:
 		var a: Dictionary = infos[poste] if poste < infos.size() and infos[poste] is Dictionary else {"vacant": true}
-		donnees[0].append({} if a.get("vacant", false) else {"nom": str(a.get("nom", "")), "note": float(a.get("note", NOTE_DEPART)), "energie": float(a.get("energie", 100)), "id": str(a.get("id", "")), "alerte": str(a.get("alerte", "")), "num": _numero(str(a.get("id", "")), poste + 1)})
+		donnees[0].append({} if a.get("vacant", false) else {"nom": str(a.get("nom", "")), "note": float(a.get("note", NOTE_DEPART)), "energie": float(a.get("energie", 100)), "id": str(a.get("id", "")), "alerte": str(a.get("alerte", "")), "num": _numero(str(a.get("id", "")), poste + 1),
+			# Brassard du direct : « C » sur le porteur, « V » sur le vice (carrières à brassard seulement).
+			"brassard": str(terrain.brassard_ids.get(str(a.get("id", "")), ""))})
 		var o: Variant = adverse[poste] if poste < adverse.size() else null
 		donnees[1].append({} if not o is Dictionary else {"nom": str(o.get("nom", "")), "note": float(o.get("note", NOTE_DEPART)), "energie": float(o.get("energie")) if o.get("energie") != null else -1.0, "id": "", "alerte": ""})
+	# `donnees` : nous puis eux ; les deux petits terrains suivent le bandeau (k = camp : 0 à gauche).
+	if nous == 1: donnees.reverse()
 	for k in 2:
-		var cote_club := nous if k == 0 else 1 - nous
+		var cote_club := k
 		var club: Dictionary = _equipes[cote_club] if cote_club < _equipes.size() and _equipes[cote_club] is Dictionary else {}
 		var tete := find_child("MatchBetweenLineupHead%d" % k, true, false) as HBoxContainer
 		var trait_club := find_child("MatchBetweenLineupStripe%d" % k, true, false) as ColorRect
-		if trait_club != null: trait_club.color = teintes[k]
+		if trait_club != null: trait_club.color = terrain.trait_maillot(k)
 		if tete == null: continue
 		if tete.get_child_count() == 0 and not club.is_empty():
 			tete.add_child(_ecusson(club, px(34)))
@@ -627,16 +632,17 @@ func _remplir_compos_fm(lineup: Array, direct: Dictionary) -> void:
 			var p := _pastille_note(somme / n)
 			moy.add_child(p)
 			moy.tooltip_text = "Note moyenne du XV"
-	var cle := JSON.stringify([donnees.map(func(c: Array): return c.map(func(d: Dictionary): return [d.get("nom"), d.get("note"), roundi(float(d.get("energie", 0))), d.get("alerte"), d.get("num")])), teintes, _densite, nous])
+	var cle := JSON.stringify([donnees.map(func(c: Array): return c.map(func(d: Dictionary): return [d.get("nom"), d.get("note"), roundi(float(d.get("energie", 0))), d.get("alerte"), d.get("num"), d.get("brassard", "")])), teintes, _densite, nous])
 	if cle == _compos_cle: return
 	_compos_cle = cle
 	for k in 2:
-		var cote := nous if k == 0 else 1 - nous
+		var cote := k
 		var c: Compo = compos_fm[k]
 		c.joueurs = donnees[k]
 		c.cote = cote
-		c.plein = k == 0
-		c.teinte = teintes[k]
+		c.plein = k == nous
+		# Pastilles aux couleurs des pions du terrain (pleines : la couleur du maillot ; anneau : son trait).
+		c.teinte = terrain.couleurs[k] if k == nous else terrain.trait_maillot(k)
 		c.densite = _densite
 		c.queue_redraw()
 

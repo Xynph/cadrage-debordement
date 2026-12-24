@@ -11,6 +11,8 @@ extends RefCounted
 ## (ci/suite-tmp.sh) ; les suites de la règle y reçoivent 0.
 const HARNAIS := "CD_HARNAIS_COURRIER_LU"
 const META_DEPUIS := "regle_courrier_depuis"
+## Courrier d'information qui ne retient jamais « Continuer » (demande de Léo, 14/12/2026 : lettre de départ d'un joueur suivi).
+const NON_BLOQUANTS := ["depart_suivi"]
 
 static func active() -> bool:
 	return OS.get_environment(HARNAIS) != "1"
@@ -33,6 +35,7 @@ static func non_lus(app: Control) -> Array:
 	var result: Array = reception.display_order(app).filter(func(message: Dictionary):
 		var jour: String = reception._day(message)
 		if jour.length() < 10 or jour < depuis or not reception._any_unread(marks, message): return false
+		if str(message.get("club_mail", {}).get("type", "")) in NON_BLOQUANTS: return false
 		# Express : un courrier sans décision à prendre arrive en Réception sans retenir « Continuer ».
 		return not express or exige_decision(app.model, message.get("club_mail", {})) or message.get("calendar_notice", {}).get("status") == "pending")
 	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))
@@ -58,15 +61,17 @@ static func exige_decision(model: Dictionary, mail: Dictionary) -> bool:
 
 ## Identifiants des courriers à trancher (courrier du club, changements de date), le plus ancien d'abord.
 static func decisions(model: Dictionary) -> Array:
-	if not active() or load("res://ui/immersive08/shell.gd").Selections.nation_only(model): return []
+	if not active(): return []
+	# Sans club : seules les lettres adressées au manager (poste proposé par un club) se tranchent.
+	var seul: bool = load("res://ui/immersive08/shell.gd").Selections.nation_only(model)
 	var result: Array = []
 	var avis: Variant = model.get("calendarMail")
-	if avis is Array:
+	if avis is Array and not seul:
 		for notice: Variant in avis:
 			if notice is Dictionary and str(notice.get("status", "")) == "pending": result.append(str(notice.get("id", "")))
 	var club: Array = []
 	for mail: Variant in load("res://ui/club_mail.gd").mails(model):
-		if mail is Dictionary and exige_decision(model, mail): club.append(mail)
+		if mail is Dictionary and exige_decision(model, mail) and (not seul or load("res://ui/club_mail.gd").au_manager(mail)): club.append(mail)
 	club.sort_custom(func(a: Dictionary, b: Dictionary): return [str(a.get("date", "")), str(a.get("id", "")).length(), str(a.get("id", ""))] < [str(b.get("date", "")), str(b.get("id", "")).length(), str(b.get("id", ""))])
 	for mail: Dictionary in club: result.append(str(mail.get("id", "")))
 	return result

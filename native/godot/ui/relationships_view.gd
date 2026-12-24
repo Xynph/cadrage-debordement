@@ -1,5 +1,6 @@
 extends RefCounted
 const Copy = preload("res://ui/management_copy.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const EntityLink = preload("res://ui/entity_link.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
@@ -139,7 +140,7 @@ static func build(app: Control) -> Control:
 		var activate := G.button("ACTIVER LE SUIVI DU VESTIAIRE", func(): app._command("relationship_activate", {"context":context}))
 		activate.tooltip_text = "Ancienne carrière : activer volontairement les entretiens et le suivi des promesses."
 		activate.name = "ActivateRelationships"
-		activate.disabled = not data.get("available", false)
+		Ferme.si(activate, not data.get("available", false), Ferme.periode(app))
 		follow.add_child(activate)
 	# Moral et confiance du conseil en anneaux colorés (choix de Léo du 21/11/2026, revue n° 4, option B).
 	var anneaux := G.h(24)
@@ -158,6 +159,7 @@ static func build(app: Control) -> Control:
 		follow.add_child(etats)
 		for choice: Dictionary in event.get("choices", []):
 			follow.add_child(V.ligne_action(str(choice.id), str(choice.label), str(choice.detail), func(): app._command("locker_room_decision", {"context":context, "eventKey":event.key, "choice":choice.id}), "LockerDecision_" + str(choice.id), event.get("available", false)))
+		if not event.get("available", false) and not event.get("choices", []).is_empty(): Ferme.etiquette(follow, Rect2(), Ferme.periode(app), "LockerDecisionClosed")
 	else:
 		follow.add_child(Pastilles.pastille("Aucune décision en attente", Charte.IVOIRE_2, "check", "La décision hebdomadaire est traitée, ou aucun entretien n’est disponible dans cette phase.", 18, "RelationshipNoEvent"))
 	follow.add_child(G.separator())
@@ -239,6 +241,7 @@ static func _duos(app: Control, list: VBoxContainer, data: Dictionary, players: 
 	list.add_child(paire)
 	for action: Dictionary in data.get("duoActions", []):
 		list.add_child(V.ligne_action(str(action.id), str(action.label), str(action.detail), func(): app._command("relationship_duo", {"context":context, "mode":action.id, "a":players[a.selected].id, "b":players[b.selected].id}), "DuoAction_" + str(action.id), data.get("duoAvailable", false)))
+	if not data.get("duoAvailable", false) and not data.get("duoActions", []).is_empty(): Ferme.etiquette(list, Rect2(), Ferme.periode(app), "DuoActionClosed")
 	for pair: Dictionary in data.get("pairs", []):
 		var ligne := V.ligne_lien()
 		ligne.name = "RelationshipPair"
@@ -326,6 +329,7 @@ static func _promesses(app: Control, parent: VBoxContainer, data: Dictionary, p:
 		for option: Dictionary in data.get("promiseOptions", []):
 			cartes.append(V.tuile_promesse(int(option.minutes), func(): app._command("relationship_promise", {"context":context, "playerId":p.id, "target":option.id}), "Promise_" + str(option.id), p.get("promiseAvailable", false)))
 		if not cartes.is_empty(): parent.add_child(V.rangee(cartes))
+		if not cartes.is_empty() and not p.get("promiseAvailable", false): Ferme.etiquette(parent, Rect2(), "blesse" if float(p.get("injury", 0)) > 0 else Ferme.periode(app), "PromiseClosed")
 	var passees: Array = p.get("promiseHistory", []).slice(-3)
 	if passees.is_empty(): return
 	var flux := HFlowContainer.new()

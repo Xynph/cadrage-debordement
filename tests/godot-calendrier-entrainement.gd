@@ -101,6 +101,7 @@ func layout(width: int, height: int, capture: bool = false) -> void:
 	for id: String in ["TrainingCopyWeek","TrainingPriority","TrainingOpenGroups","ContextualObserveTraining"]:
 		var b:=found(id) as Button
 		if b!=null: check(texte_entier(b,b.text),"%d : libellé entier · %s" % [width,b.text])
+		if b!=null and id=="TrainingCopyWeek": check(not b.text.contains("\n"),"%d : libellé de recopie sur une seule ligne · %s" % [width,b.text.replace("\n","|")])
 	var priorite:=found("TrainingPriority") as Button
 	if priorite!=null:
 		for o: Dictionary in app.model.decisions.training.collective.options:
@@ -143,6 +144,69 @@ func gestes(width: int) -> void:
 	check(not seance(d1,"arrieres","Circulation").is_empty() and found("TrainingSlotWindow")==null,"%d : choisie au créneau" % width)
 	await click("TrainingRemove_"+str(seance(d1,"arrieres","Circulation").get("id","")).replace(":","_"))
 	check(seance(d1,"arrieres","Circulation").is_empty(),"%d : retirée avec ×" % width)
+func tendance(rang: int, cle: String) -> Array:
+	var n:=found("TrainingWeekEffect_%d_%s" % [rang,cle])
+	return n.get_meta("tendance") if n!=null else ["absent"]
+## Ligne d'effets de la semaine et séances répétées (carrière à vrais choix : « ½ » puis éteinte ; sinon rien de tel).
+func repetition(marque: bool) -> void:
+	check(app.model.calendarPlanning.has("vraisChoix")==marque,"Vrais choix annoncés par le modèle : %s" % marque)
+	for rang in 2:
+		var bande:=found("TrainingWeekEffects_%d" % rang)
+		check(bande!=null,"Ligne d'effets · semaine %d" % rang)
+		if bande==null: return
+		check(Rect2(Vector2.ZERO,root.get_visible_rect().size).grow(2).encloses(bande.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,bande.size)),"Ligne d'effets dans l'écran · semaine %d" % rang)
+		for cle: String in ["fatigue","condition","blessure","progression"]: check(found("TrainingWeekEffect_%d_%s" % [rang,cle])!=null,"Effet affiché · %s" % cle)
+		check(tendance(rang,"progression").size()==2,"Progression : une tendance par ligne")
+		var fond:=found("TrainingWeekEffectsBand_%d" % rang)
+		for groupe: Control in fond.get_children(): check(groupe.position.x+groupe.size.x<=fond.size.x+1.0,"Bandeau : %s tient dans la bande" % groupe.name)
+		for l: Label in bande.find_children("*","Label",true,false):
+			check(l.get_theme_font_size("font_size")>=12,"Ligne d'effets : texte d'au moins 12 px · "+l.text)
+			check(l.tooltip_text.is_empty(),"Ligne d'effets : aucune bulle au survol · "+l.text)
+	var dates: Array=camps().semaines[1].jours.filter(func(j: Dictionary): return j.match==null).map(func(j: Dictionary): return str(j.date)).slice(0,4)
+	check(dates.size()==4,"Quatre jours sans match dans la 2e semaine")
+	if dates.size()<4: return
+	for d: String in dates: await vider(d)
+	var avant:=tendance(1,"fatigue")
+	# Force et Puissance : même famille pour le moteur ; Vitesse : une autre (même couleur à l'écran).
+	var poses:=[["strength","Force"],["strength","Puissance"],["strength","Force"],["speed","Vitesse"]]
+	for i in 4: await command("calendar_session_add",{"date":dates[i],"kind":poses[i][0],"label":poses[i][1]})
+	check(tendance(1,"fatigue")!=avant and tendance(1,"fatigue")[0].begins_with("▲"),"La ligne d'effets suit les séances posées : %s → %s" % [avant,tendance(1,"fatigue")])
+	var cles: Array=[]
+	for i in 4: cles.append(str(seance(dates[i],"avants",poses[i][1]).get("id","")).replace(":","_"))
+	var signes: Array=cles.map(func(c: String): return found("TrainingRepeat_"+c))
+	var eteintes: Array=cles.map(func(c: String): return bool(found("TrainingSession_"+c).get_meta("eteinte",false)))
+	if marque:
+		check(signes[0]==null and signes[3]==null,"1re séance de la famille et autre famille : entières")
+		check(signes[1]!=null and is_equal_approx(float(signes[1].get_meta("part")),.5),"2e séance de la famille : « ½ »")
+		check(signes[2]!=null and is_zero_approx(float(signes[2].get_meta("part"))),"3e séance de la famille : sans apport")
+		check(eteintes==[false,false,true,false],"Seule la 3e est éteinte : %s" % str(eteintes))
+		for signe: Variant in [signes[1],signes[2]]:
+			if signe!=null:
+				# Le signe porte l'icône de la famille, la même que la séance et que la vignette de la palette.
+				var famille:=signe.find_child("Famille",true,false) as TextureRect
+				var seance_force:=found("TrainingSession_"+cles[0]).find_children("*","TextureRect",true,false)
+				check(signe.get_meta("famille")=="strength" and famille!=null and seance_force.any(func(t: TextureRect): return t.texture==famille.texture),"Signe : icône de la famille, celle de la séance")
+				var vignette:=found("TrainingPalette_Puissance").find_children("*","TextureRect",true,false)
+				check(famille!=null and vignette.any(func(t: TextureRect): return t.texture==famille.texture),"Palette : même icône pour toute la famille")
+				for l: Label in signe.find_children("*","Label",true,false): check(l.get_theme_font_size("font_size")>=12,"Signe de répétition lisible · "+l.text)
+	else:
+		check(signes.all(func(x: Variant): return x==null) and not eteintes.has(true),"Sans la marque : ni « ½ » ni séance éteinte")
+	# Avant de choisir : la fenêtre d'un créneau annonce la part d'une séance de plus.
+	var libre:=""
+	for j: Dictionary in camps().semaines[1].jours:
+		if libre.is_empty() and j.match==null and j.avants.is_empty() and j.arrieres.is_empty(): libre=str(j.date)
+	if not libre.is_empty():
+		await click("TrainingSlot_%s_avants" % libre)
+		var annonce:=found("TrainingChoiceRepeat_Force")
+		check((annonce!=null and is_zero_approx(float(annonce.get_meta("part")))) if marque else annonce==null,"Créneau : part annoncée avant de choisir (%s)" % marque)
+		check(found("TrainingChoiceRepeat_Mêlée")==null,"Créneau : famille absente de la semaine, entière")
+		view().Fenetre.fermer(view().page,"TrainingSlotWindow"); await attendre()
+	# Retirer une séance remet la ligne et les signes à jour.
+	var apres:=tendance(1,"fatigue")
+	await command("calendar_session_remove",{"sessionId":seance(dates[0],"avants","Force").id})
+	if marque: check(found("TrainingRepeat_"+cles[1])==null and found("TrainingRepeat_"+cles[2])!=null and not bool(found("TrainingSession_"+cles[2]).get_meta("eteinte",false)),"Une Force retirée : Puissance entière, la Force restante à « ½ »")
+	for d: String in dates: await vider(d)
+	check(tendance(1,"fatigue")!=apres,"La ligne d'effets suit le retrait")
 func run() -> void:
 	C=load("res://ui/immersive08/components.gd")
 	root.size=Vector2i(1920,1080)
@@ -159,6 +223,15 @@ func run() -> void:
 	check(app.model.calendarPlanning.get("camps") is Dictionary,"Modèle à deux lignes présent")
 	await layout(1920,1080)
 	if view()==null: app.bridge.stop(); quit(1); return
+	# Carrière à vrais choix (lancement à part, CD_FORMATION_MARQUE=1) : seulement les séances répétées.
+	if OS.get_environment("CD_FORMATION_MARQUE")=="1":
+		await repetition(true)
+		await layout(1280,720)
+		await repetition(true)
+		print("CALENDRIER ENTRAINEMENT (vrais choix) : ",checks," contrôles ; ",failures.size()," échec(s)")
+		app.bridge.stop()
+		quit(0 if failures.is_empty() else 1)
+		return
 	await gestes(1920)
 	# Jour de match : seule l'activation. On avance jusqu'à la première semaine qui en a un.
 	var rang:=-1
@@ -223,6 +296,7 @@ func run() -> void:
 	await gestes(1280)
 	await layout(1280,720,true)
 	await layout(1920,1080,true)
+	await repetition(false)
 	# La séance se fait comme avant avec le calendrier composé.
 	await command("train",{"mode":"normal"})
 	check(app.model.meta.trained==true,"Séance effectuée")

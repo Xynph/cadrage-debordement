@@ -2,6 +2,8 @@ extends "res://ui/immersive08/office_bureau_socle.gd"
 ## Bureau C2, colonne de gauche : MESSAGES essentiels (à répondre d'abord ; le total mène à la Réception),
 ## ACTUALITÉS (la revue de presse du jeu), BUDGET (caisse, enveloppe de transferts, salaires de la semaine).
 
+const LF = preload("res://ui/libelles_finance.gd")
+const SalaryDisplay = preload("res://ui/salary_display.gd")
 const Revue = preload("res://ui/immersive08/revue_de_presse_donnees.gd")
 const Actus = preload("res://ui/immersive08/dans_le_monde_actus.gd")
 
@@ -27,7 +29,7 @@ static func _messages(card: Panel, app: Control, w: float, h: float, donnees: Di
 	for i in nombre:
 		var m: Dictionary = liste[i]
 		var rang := str(i + 1)
-		var titre := str(m.get("subject", m.get("pack_subject", reception._subject(str(m.get("text", ""))))))
+		var titre := str(m.get("subject", m.get("pack_subject", _objet(reception, str(m.get("text", "")), w))))
 		var service := str(reception._service(m))
 		var expediteur := str(reception._sender(app, m))
 		var teinte: Color = Messages.couleur(service) if Messages != null else Charte.IVOIRE_2
@@ -84,6 +86,20 @@ static func articles(model: Dictionary) -> Array:
 
 static func pas_actu() -> float:
 	return atteinte(maxf(62.0, maxf(lh(19, 700) + lh(15, 500), 2.0 * lh(19, 700)) + 12.0))
+
+## Objet d'un courrier sans objet propre : l'objet de la Réception, sauf s'il est coupé à 70 signes par « … » ; la première
+## phrase entière le remplace alors (deux lignes dans le Bureau), et la coupe de secours ne vient qu'au-delà.
+static func _objet(reception: Variant, texte: String, w: float) -> String:
+	var objet := str(reception._subject(texte))
+	if not objet.ends_with("…"): return objet
+	var fin := texte.find(". ")
+	var phrase := (texte.left(fin) if fin > 0 else texte).strip_edges().trim_suffix(".")
+	# Phrase trop longue même sur deux lignes (petite fenêtre) : elle s'arrête à sa dernière virgule qui tient.
+	while lignes_titre(phrase, 18, w - 130.0) > 2:
+		var virgule := phrase.rfind(", ")
+		if virgule < 8: return objet
+		phrase = phrase.left(virgule)
+	return phrase
 
 ## Nombre de lignes d'un titre au corps `u` dans `largeur` (unités), coupé aux mots.
 static func lignes_titre(texte: String, u: float, largeur: float) -> int:
@@ -148,12 +164,12 @@ static func lignes_budget(model: Dictionary) -> Array:
 	var sortie: Array = []
 	var finance: Dictionary = model.get("finance", {}) if model.get("finance") is Dictionary else {}
 	var caisse: Variant = finance.get("cash", model.get("club", {}).get("cash"))
-	if _num(caisse): sortie.append(["Caisse", court(float(caisse)), VERT if float(caisse) >= 0.0 else ROUGE])
+	if _num(caisse): sortie.append([LF.libelle("tresorerie"), court(float(caisse)), VERT if float(caisse) >= 0.0 else ROUGE])
 	var enveloppe: Variant = finance.get("transferBudget")
 	if enveloppe is Dictionary and bool(enveloppe.get("actif", true)) and _num(enveloppe.get("disponible")):
-		sortie.append(["Transferts", court(float(enveloppe.disponible)), Charte.IVOIRE])
+		sortie.append([LF.libelle("budget_transferts"), court(float(enveloppe.disponible)), Charte.IVOIRE])
 	var paie := P.payroll(model)
-	if float(paie.players_weekly) > 0.0: sortie.append(["Salaires · semaine", court(float(paie.players_weekly)), ORANGE])
+	if float(paie.paid_weekly) > 0.0: sortie.append([LF.intitule("salaires_joueurs"), court(LF.paie_periode(paie, "paid")), ORANGE])
 	return sortie
 
 static func pas_budget() -> float:

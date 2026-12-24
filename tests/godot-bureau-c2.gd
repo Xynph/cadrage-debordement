@@ -1,8 +1,8 @@
 extends SceneTree
 ## Bureau C2 (choix de Léo du 08/12/2026, « C2 mais remets l'image de fond ») : quatre colonnes, grand terrain du XV,
 ## une page sans défilement ni texte coupé de 2560 × 1440 à 1280 × 720 (noms longs compris), corps de 12 px réels au
-## moins, cibles de 24 px, chaque élément cliquable ouvre SA destination, le survol se voit (ligne allumée, anneau et
-## étiquette de destination sur le terrain), et les états de carrière : premiers pas, jour de match, match en cours,
+## moins, cibles de 24 px, chaque élément cliquable ouvre SA destination, le survol se voit (ligne allumée, anneau
+## sur le terrain, sans texte), et les états de carrière : premiers pas, jour de match, match en cours,
 ## après un match, sans prochain match, intersaison, amical. Vraie interface Godot + vrai moteur, carrière Monde.
 const Charte = preload("res://ui/charte.gd")
 const Canvas = preload("res://ui/immersive08/office_canvas.gd")
@@ -161,7 +161,7 @@ func destination(nom: String) -> Array:
 	var fixes := {"OfficeJournalPorte": "Réception", "OfficeActualitesPorte": "Classements", "OfficeBudgetPorte": "Finances",
 		"OfficeXvPorte": "Composition", "OfficeXvPlanDeJeu": "Plan de jeu", "OfficePreparationAction": "Préparation",
 		"OfficeStandingsPorte": "Classements", "OfficeCalendarPorte": "Calendrier", "OfficeMesJoueursPorte": "Effectif",
-		"OfficeFixturePorte": "Calendrier", "OfficeCalendarAction": "Calendrier", "OfficeStandingsAction": "Classements",
+		"OfficeFixturePorte": "Calendrier", "OfficeFriseOuvrir": "Calendrier", "OfficePrecedemmentOuvrir": "Réception", "OfficeCalendarAction": "Calendrier", "OfficeStandingsAction": "Classements",
 		"OfficeLiveOpen": "Match", "OfficeGroupPorte": "Effectif", "OfficeTrainingPorte": "Préparation", "OfficeClubPorte": "Club",
 		"OfficeClubRecrutement": "Recrutement", "OfficeClubOffres": "Recrutement", "OfficeClubContrats": "Effectif",
 		"OfficeClubDirection": "Club", "OfficeClubVestiaire": "Vestiaire", "OfficeClubFormation": "Formation", "OfficeClubSelections": "Sélections"}
@@ -285,12 +285,9 @@ func survols(etat: String) -> void:
 		if str(b.name).begins_with("OfficeXvJoueur"):
 			var numero := str(b.name).trim_prefix("OfficeXvJoueur")
 			var anneau := page().find_child("OfficeXvSurvol" + numero, true, false) as Control
-			var tag := page().find_child("OfficeXvDestination" + numero, true, false) as Control
-			check(anneau != null and anneau.visible and tag != null and tag.visible, "%s : survol du n° %s : anneau et destination visibles" % [etat, numero])
-			if tag != null:
-				var texte := tag.find_children("*", "Label", true, false)
-				check(not texte.is_empty() and str((texte[0] as Label).text).begins_with("Fiche de "), "%s : étiquette de destination « Fiche de … » au n° %s" % [etat, numero])
-				check(app.body_scroll.get_global_rect().grow(1.0).encloses(tag.get_global_rect()), "%s : étiquette du n° %s entière à l'écran" % [etat, numero])
+			check(anneau != null and anneau.visible, "%s : survol du n° %s : anneau visible" % [etat, numero])
+			# Décision de Léo (« ni son ni bulle au survol ») : plus d'étiquette « Fiche de … » au-dessus du rond.
+			check(page().find_child("OfficeXvDestination" + numero, true, false) == null, "%s : aucune étiquette de texte au survol du n° %s" % [etat, numero])
 		else:
 			# Retour commun des tuiles (ui/retour_tuile.gd) : voile crème qui monte au survol (80 ms).
 			# Les liens « … → » gardent le survol des liens (texte doré, filet sous le texte).

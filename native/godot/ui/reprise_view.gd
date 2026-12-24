@@ -3,6 +3,7 @@ extends RefCounted
 # (internationaux en congés, jeunes convoqués), conseil de Gabi et bilan de la préparation.
 # Lecture du modèle seulement : chaque choix passe par une commande du moteur.
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const MONTHS := ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
 const DAYS := ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"]
 
@@ -68,7 +69,7 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 		button.name = "RepriseDecisionOption_%s_%s" % [key, id]
 		button.tooltip_text = str(option.get("summary", ""))
 		button.custom_minimum_size = Vector2(250, 62)
-		button.disabled = not editable and id != selected
+		Ferme.si(button, not editable and id != selected, "trop_tard", "", Ferme.ECRAN)
 		if id == selected:
 			G.selected(button, app.accent)
 			chosen_summary = str(option.get("summary", ""))
@@ -77,6 +78,7 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 		var line := G.wrap(chosen_summary, 14, G.INK)
 		line.name = "RepriseDecisionSummary_" + key
 		box.add_child(line)
+	if not editable and state.is_empty() and not options.is_empty(): Ferme.etiquette(box, Rect2(), "trop_tard", "RepriseDecisionClosed_" + key)
 	var advice: Variant = decision.get("advice")
 	if not editable or not (advice is Dictionary): return
 	var card := G.card(box, app.accent)
@@ -96,7 +98,6 @@ static func build_decision(app: Control, panel: Control, decision: Dictionary) -
 	if selected.is_empty():
 		var staff := G.button("Confier à Gabi", func(): app._command("reprise_decide", {"decision": key, "option": "staff"}))
 		staff.name = "RepriseDecisionStaff_" + key
-		staff.tooltip_text = "Gabi retient le choix prudent du staff, sans écart avec la préparation habituelle."
 		line.add_child(staff)
 
 ## `onglet` : "date" (date de reprise, groupe, avance, bilan) ou "stage" (orientation du stage) ; les amicaux ont leur
@@ -203,9 +204,10 @@ static func build(app: Control, parent: Control, onglet: String = "date") -> voi
 				elif next.size() < int(youth.get("max", 8)): next.append(id)
 				app._command("reprise_youth", {"playerIds": next}))
 			button.name = "RepriseYouth_" + id
-			button.disabled = not editable
+			Ferme.si(button, not editable, "trop_tard", "", Ferme.ECRAN)
 			if chosen: G.selected(button, app.accent)
 			flow.add_child(button)
+		if not editable: Ferme.etiquette(panel, Rect2(), "trop_tard", "RepriseYouthClosed")
 	# Avance pendant la préparation.
 	if r.get("today") != null:
 		var actions := G.h(10)

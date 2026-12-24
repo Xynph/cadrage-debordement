@@ -5,6 +5,7 @@ extends RefCounted
 ## Données : celles de progression_fiche.gd (relevé mensuel) et de l'entraînement individuel du moteur ; en fourchette,
 ## ni pastille, ni bilan, ni chiffre sur la courbe.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
@@ -14,6 +15,7 @@ const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Academy = preload("res://ui/immersive08/academy_canvas.gd")
 const Tendances = preload("res://ui/fleches_progression.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Une couleur par carte d'entraînement (maquette) : poste, rôle, spécialisation.
 const CARTES := {"poste": Color("f5913a"), "role": Color("a57bff"), "spe": Color("33cfc8")}
@@ -100,9 +102,14 @@ static func _entrainement(carte: Control, app: Control, player: Dictionary, deve
 		var record := Academy.professional_progress(app, str(player.get("id", "")))
 		var liste := Academy._option("ProgressionFocus", "Spécialisation", choix, development.get("focus"), func(value):
 			app._command("set_development_focus", {"playerId": record.get("id", player.get("id")), "focus": value}))
-		liste.disabled = not development.get("available", false)
+		# Fermée (séance faite, match en cours, saison finie, profil à évolution annuelle) : la liste garde son dessin, le mot
+		# est posé à sa droite, dans la même zone.
+		var motif := str(development.get("reason", ""))
+		var cle: String = "seance_faite" if motif.contains("Séance") or (motif.is_empty() and app.model.get("meta", {}).get("trained", false)) else "indisponible" if motif.contains("annuelle") else Ferme.periode(app)
+		var ferme := Ferme.si(liste, not development.get("available", false), cle, motif, Ferme.ECRAN)
 		spe.add_child(liste)
-		D.place(liste, Rect2(12, y, largeur - 24, 44))
+		D.place(liste, Rect2(12, y, largeur - 24 - (170.0 if ferme else 0.0), 44))
+		if ferme: Ferme.etiquette(spe, Rect2(largeur - 12 - 160, y, 160, 44), cle, "DeveloppementFocusFerme", motif)
 		# En petite fenêtre la liste prend sa hauteur minimale, plus haute que les 44 du gabarit.
 		y += 66.0 if C.dense() else 52.0
 	for d: Variant in designes:
@@ -143,8 +150,8 @@ static func _lignes(carte: Control, largeur: float, y0: float, groupes: Array, v
 		nom.mouse_filter = Control.MOUSE_FILTER_PASS
 		nom.tooltip_text = nom.text
 		if avec_valeur:
-			if plage is Dictionary: D.text(carte, droite - retrait, y + 22, "%d-%d" % [int(plage.min), int(plage.max)], 20, Charte.couleur_attribut((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
-			else: D.text(carte, droite - retrait, y + 22, G.n(roundi(float(valeurs[cle]))), 21, Charte.couleur_attribut(valeurs[cle]), 700, 40, HORIZONTAL_ALIGNMENT_RIGHT)
+			if plage is Dictionary: D.text(carte, droite - retrait, y + 22, Echelle.texte_plage(float(plage.min), float(plage.max)), 20, Echelle.couleur((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
+			else: D.text(carte, droite - retrait, y + 22, Echelle.texte(valeurs[cle]), 21, Echelle.couleur(valeurs[cle]), 700, 40, HORIZONTAL_ALIGNMENT_RIGHT)
 		if crans.has(cle): Tendances.pastille(carte, Rect2(droite - 44, y + 2, 44, minf(26.0, pas - 3)), int(crans[cle].cran), "ProgressionIndividuelPastille_" + cle)
 		D.line(carte, Vector2(x, y + pas - 1), Vector2(droite, y + pas - 1), Color(Charte.FILET, .5))
 	return y0 + par_colonne * pas
@@ -173,7 +180,7 @@ static func _courbe(carte: Control, app: Control, player: Dictionary, liste: Arr
 		var large := 334.0 - 40 - retrait - (0.0 if courbe.sans_chiffres else 34.0)
 		var nom := D.text(carte, 40, y + 27, str(q.libelle), 19, Charte.IVOIRE, 500, large, HORIZONTAL_ALIGNMENT_LEFT, true)
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if not courbe.sans_chiffres: D.text(carte, 334 - retrait, y + 28, G.n(roundi(float(q.valeur))), 22, Charte.couleur_attribut(q.valeur), 700, 32, HORIZONTAL_ALIGNMENT_RIGHT)
+		if not courbe.sans_chiffres: D.text(carte, 334 - retrait, y + 28, Echelle.texte(q.valeur), 22, Echelle.couleur(q.valeur), 700, 32, HORIZONTAL_ALIGNMENT_RIGHT)
 		if crans.has(cle): Tendances.pastille(carte, Rect2(294, y + 6, 40, 28), int(crans[cle].cran), "ProgressionLegendePastille_" + cle)
 		y += 44
 	D.text(carte, 24, 386, "%d / %d" % [courbe.series.size(), _p().MAX_COCHES], 17, Charte.IVOIRE_3, 700, 80)
@@ -181,7 +188,7 @@ static func _courbe(carte: Control, app: Control, player: Dictionary, liste: Arr
 	for s: Dictionary in courbe.series: valeurs.append_array(s.valeurs)
 	var nombres: Array = valeurs.filter(func(x): return x != null)
 	if not nombres.is_empty():
-		courbe.pas = 4.0 if nombres.max() - nombres.min() <= 12 else 10.0
+		courbe.pas = (5.0 if Echelle.sur_20() else 4.0) if nombres.max() - nombres.min() <= 12 else 10.0
 		courbe.bas = maxf(0.0, floorf((nombres.min() - 1) / courbe.pas) * courbe.pas)
 		courbe.haut = minf(100.0, ceilf((nombres.max() + 1) / courbe.pas) * courbe.pas)
 	carte.add_child(courbe)
@@ -207,7 +214,7 @@ static func _grille(grille: Control, app: Control, liste: Array, plages: Diction
 		D.rect(grille, Rect2(x, 14, 6, 24), famille, 3)
 		D.text(grille, x + 16, 34, str(PlayerAttributes.GROUPS[f][0]).to_upper(), 18, Charte.IVOIRE, 700, colonne - 130)
 		var moyenne: Variant = Commune.moyenne_famille(valeurs, PlayerAttributes.GROUPS[f][1])
-		if moyenne != null: D.text(grille, x + colonne, 34, "MOY. %s%d" % ["" if plages.is_empty() else "~", int(moyenne)], 16, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+		if moyenne != null: D.text(grille, x + colonne, 34, "MOY. %s%s" % ["" if plages.is_empty() else "~", Echelle.texte(moyenne)], 16, Charte.IVOIRE_2, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 		D.rect(grille, Rect2(x, 45, colonne, 2), famille)
 		var j := 0
 		for q: Dictionary in liste:
@@ -229,11 +236,11 @@ static func _grille(grille: Control, app: Control, liste: Array, plages: Diction
 				D.place(marque, Rect2(x + colonne - 138, milieu - 9, 18, 18))
 			var plage: Variant = plages.get(cle)
 			if plage is Dictionary and plage.has("min") and plage.has("max"):
-				var en_plage := D.text(grille, x + colonne, milieu + 8, "%d-%d" % [int(plage.min), int(plage.max)], 21, Charte.couleur_attribut((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
+				var en_plage := D.text(grille, x + colonne, milieu + 8, Echelle.texte_plage(float(plage.min), float(plage.max)), 21, Echelle.couleur((float(plage.min) + float(plage.max)) / 2.0), 700, 84, HORIZONTAL_ALIGNMENT_RIGHT)
 				en_plage.name = "ProgressionNote_" + cle
 				en_plage.set_meta("fourchette", true)
 			else:
-				var note := D.text(grille, x + colonne - (0.0 if crans.is_empty() else 56.0), milieu + 8, G.n(roundi(float(q.valeur))), 23, Charte.couleur_attribut(q.valeur), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+				var note := D.text(grille, x + colonne - (0.0 if crans.is_empty() else 56.0), milieu + 8, Echelle.texte(q.valeur), 23, Echelle.couleur(q.valeur), 700, 46, HORIZONTAL_ALIGNMENT_RIGHT)
 				note.name = "ProgressionNote_" + cle
 				if crans.has(cle): Tendances.pastille(grille, Rect2(x + colonne - 46, milieu - 14, 44, 28), int(crans[cle].cran), "ProgressionTendance_" + cle)
 			j += 1
@@ -274,7 +281,7 @@ class Trace extends Control:
 
 	func _draw() -> void:
 		var police: Font = C.font(600)
-		var px := maxi(12, C.px(17))
+		var px := maxi(C.plancher, C.px(17))
 		var gauche := float(C.px(40))
 		var droite := size.x - C.px(26)
 		var sommet := float(C.px(14))
@@ -284,7 +291,7 @@ class Trace extends Control:
 		while v <= haut + .01:
 			var y: float = y_de.call(v)
 			draw_line(Vector2(gauche, y), Vector2(droite, y), Color(Charte.FILET, .8), 1.0)
-			if not sans_chiffres: draw_string(police, Vector2(0, y + px * .35), str(roundi(v)), HORIZONTAL_ALIGNMENT_RIGHT, gauche - C.px(8), px, Charte.IVOIRE_3)
+			if not sans_chiffres: draw_string(police, Vector2(0, y + px * .35), Echelle.texte(v), HORIZONTAL_ALIGNMENT_RIGHT, gauche - C.px(8), px, Charte.IVOIRE_3)
 			v += pas
 		# Un mois sur deux (un sur quatre en petite fenêtre), puis « auj. » : jamais deux étiquettes qui se touchent.
 		var saut := 4 if C.dense() else 2

@@ -1,0 +1,26 @@
+'use strict';
+// Plancher de 12 px réels et mise en page sans défaut nouveau sur tous les onglets et sous-vues à 2560×1440 : voir tests/godot-plancher-tous-ecrans.gd.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { test } = require('node:test');
+
+test('Plancher de 12 px réels et mise en page, tous les onglets, 1440p', { skip: !process.env.CD_GODOT_EXECUTABLE && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent' }, () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-plancher-tous-'));
+  const result = spawnSync(process.env.CD_GODOT_EXECUTABLE, [
+    ...(process.env.CD_PLANCHER_CAPTURES ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '2560x1440'] : ['--headless']), '--audio-driver', 'Dummy', '--max-fps', '120', '--path', path.resolve(__dirname, '../native/godot'),
+    '--script', path.resolve(__dirname, 'godot-plancher-tous-ecrans.gd'),
+  ], {
+    env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_SEED: '12345', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '1', CD_HARNAIS_NEGO_CLASSIQUE: '0', CD_HARNAIS_ACCUEIL_GABI: '0', CD_GODOT_DATA_DIR: profile, CD_PLANCHER_TAILLE: '1440' },
+    encoding: 'utf8', windowsHide: true, timeout: Number(process.env.CD_PLANCHER_DELAI || 900000),
+  });
+  const output = (result.stdout || '') + (result.stderr || '');
+  fs.writeFileSync(path.join(profile, 'godot.log'), output);
+  console.log(output.trim().split('\n').filter(l => /PLANCHER|FAIL|ERROR/.test(l)).join('\n'));
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, output.slice(-6000));
+  // Les fenêtres ouvertes par le parcours laissent des ressources à la sortie : seules ces lignes-là sont tolérées.
+  assert.doesNotMatch(output.split('\n').filter(l => !/(leaked|still in use) at exit/.test(l)).join('\n'), /SCRIPT ERROR|Parse Error|ERROR:/);
+});

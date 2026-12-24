@@ -47,7 +47,7 @@ func run() -> void:
 		root.size = resolution; await settle(); app._navigate("Formation"); await settle()
 		# The immersive academy opens on U21; select each real group explicitly.
 		for group in ["u21", "u18"]:
-			var members := people.filter(func(p: Dictionary): return (int(p.age) <= 18 if group == "u18" else int(p.age) > 18 and int(p.age) <= 21))
+			var members := people.filter(func(p: Dictionary): return (int(p.age) <= 17 if group == "u18" else int(p.age) > 17 and int(p.age) <= 21))
 			check(not members.is_empty(), "Vrais académiciens du groupe " + group)
 			# Groupe d'âge : menu « Groupe » du tableau (la DA du 20/11/2026 a retiré les onglets U21 / U18).
 			var tab := app.find_child("AcademyGroup_" + group,true,false) as Button

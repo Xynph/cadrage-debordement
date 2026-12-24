@@ -17,6 +17,7 @@ const StaffTable = preload("res://ui/staff_career_view.gd")
 const FenetreVisuelle = preload("res://ui/immersive08/fenetre_visuelle.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const FE = preload("res://ui/fleches_effet.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const W := 2248.0
 ## Gabarit de la page (corps du Club : dessiné depuis y = 214).
@@ -194,7 +195,7 @@ static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 	if responsabilites is Dictionary and responsabilites.get("available", false) == true: vues.push_front(["responsabilites", "Responsabilités"])
 	for item: Array in vues:
 		var choisi: bool = str(item[0]) == vue_active
-		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var largeur := C.DISPLAY.get_string_size(str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		x -= largeur + 8
 		var b := Button.new()
 		b.name = "StaffVue_" + str(item[0])
@@ -202,7 +203,7 @@ static func bascule(app: Control, parent: Control, vue_active: String) -> void:
 		b.toggle_mode = true
 		b.button_pressed = choisi
 		b.add_theme_font_override("font", C.DISPLAY)
-		b.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 		D.tab_state(b, Vector2(largeur, 42), choisi, "")
 		b.icon = null
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -455,18 +456,19 @@ static func _membre(app: Control, parent: Control, zone: Rect2, ligne: Dictionar
 	var poste := str(ligne.poste)
 	if not poste.is_empty():
 		var couleur := Charte.DORE if poste == "En plus" else (Charte.IVOIRE_2 if poste == "Surnombre" else Pastilles.BLEU)
-		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur)
+		# L'étiquette finit avant la lettre du niveau : « SURNOMBRE » au plancher de 12 px (1280 × 720) recule au lieu de la toucher.
+		_etiquette(bouton, zone.size.x - 180.0, h, poste, couleur, zone.size.x - 16.0 - minf(h - 8.0, 38.0))
 	if not p.is_empty():
 		var t := minf(h - 8.0, 38.0)
 		_lettre(bouton, zone.size.x - 8.0 - t, h / 2.0, p, t)
 
 ## Petite étiquette d'affectation, dans sa colonne.
-static func _etiquette(parent: Control, x: float, h: float, texte: String, couleur: Color) -> void:
+static func _etiquette(parent: Control, x: float, h: float, texte: String, couleur: Color, fin: float = INF) -> void:
 	var haut := minf(h - 6.0, 28.0)
 	var mot := texte.to_upper()
 	var police := C.font(700)
 	var large := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(18))).x / C.density + 22.0
-	var fond := D.rect(parent, Rect2(x, (h - haut) / 2.0, large, haut), Color(couleur, .15), Charte.RAYON_PILULE)
+	var fond := D.rect(parent, Rect2(minf(x, fin - large), (h - haut) / 2.0, large, haut), Color(couleur, .15), Charte.RAYON_PILULE)
 	var l := C.label(mot, 18, couleur, true, 700)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -595,15 +597,19 @@ static func _responsabilites(app: Control, p: Panel, largeur: float, par: Dictio
 	var titre := _mot(tete, "RESPONSABILITÉS", 28, Charte.IVOIRE, 800)
 	titre.add_theme_font_override("font", Charte.TITRE_GRAS)
 	titre.name = "CardTitle"
-	var compteurs := _boite(p, Rect2(22, 74, 280, 100), 26)
+	var bloquee: bool = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
+	# Fermé : chaque compteur tient sur une ligne, la raison prend la place du bas sans sortir du panneau.
+	var compteurs := _boite(p, Rect2(22, 68, 280, 56 if bloquee else 106), 26)
 	for c: Array in [[str(items.size() - deleguees), "SOUS TON CONTRÔLE" if not _serre() else "À TOI", Pastilles.BLEU, "StaffSousControle"], [str(deleguees), "DÉLÉGUÉES", Pastilles.VIOLET, "StaffDeleguees"]]:
-		var bloc := C.v(0)
+		var bloc: BoxContainer = C.h(8) if bloquee else C.v(0)
 		bloc.name = str(c[3])
 		bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		compteurs.add_child(bloc)
-		bloc.add_child(C.label(str(c[0]), 46, c[2], true, 800))
-		bloc.add_child(C.label(str(c[1]), 15, Charte.IVOIRE_3, true, 600))
-	var bloquee: bool = not app._live().is_empty() or not app.model.get("decisions", {}).has("delegation") or app.model.meta.get("phase") == "ended"
+		bloc.add_child(C.label(str(c[0]), 30 if bloquee else 46, c[2], true, 800))
+		var libelle := C.label("À TOI" if bloquee and str(c[3]) == "StaffSousControle" else str(c[1]), 15, Charte.IVOIRE_3, true, 600)
+		libelle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bloc.add_child(libelle)
+	if bloquee: Ferme.entete(p, Rect2(22, 132, 280, 46), Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "StaffDelegationFerme")
 	var x := 318.0
 	for i in items.size():
 		var e: Dictionary = items[i]
@@ -639,7 +645,7 @@ static func _segments(app: Control, parent: Control, e: Dictionary, par: Diction
 		b.text = str(choix[1])
 		b.toggle_mode = true
 		b.button_pressed = choisi
-		b.disabled = bloquee
+		Ferme.si(b, bloquee, Ferme.periode(app) if app.model.get("decisions", {}).has("delegation") else "indisponible", "", Ferme.ECRAN)
 		b.add_theme_font_override("font", C.DISPLAY)
 		b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		D.tab_state(b, Vector2(120, 42), choisi, "")

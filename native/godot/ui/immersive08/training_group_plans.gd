@@ -9,6 +9,7 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Fatigue = preload("res://ui/immersive08/fatigue_overview.gd")
 const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const ICONES := {"proteger": "shield", "relever": "star", "equilibrer": "train"}
 const TEINTES := {"proteger": Charte.REPOS, "relever": Charte.INTENSIF, "equilibrer": Charte.NORMAL}
 const MODES := [["repos"], ["normal", "collective"], ["intense"]]
@@ -70,6 +71,11 @@ static func deplacer(canvas: Control, p: Dictionary, vers: int) -> void:
 	if vers == 1 and IntensiteAuto.intensite(canvas.app, p.merged({"loadPlan": "collective", "loadMode": ""}, true)) == "normal": mode = "collective"
 	canvas.app._command("set_player_load", {"playerId": p.id, "mode": mode})
 
+## Pourquoi plans et flèches sont fermés (mêmes conditions que le moteur).
+static func _motif(canvas: Control) -> String:
+	if canvas.trained: return "seance_faite"
+	return Ferme.entrainement(canvas.app) if canvas.locked else "hors_saison"
+
 static func build(canvas: Control, plans: Array, disponible: bool, raison: String) -> void:
 	var largeur := (2244.0 - 406.0 - 3.0 * 14.0) / 3.0
 	for i in mini(3, plans.size()):
@@ -118,8 +124,8 @@ static func _plan(canvas: Control, r: Rect2, plan: Dictionary, disponible: bool,
 	else:
 		var appliquer: Button = D.button(tuile, C.reach_rect(Rect2(w - 168, 16, 150, 42)), "Appliquer", func(): canvas.app._command("training_plan", {"context": canvas.support.context, "plan": plan.key}), true, "", true, Color.WHITE, "SupportTraining_" + cle)
 		appliquer.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		appliquer.disabled = not disponible
-		if not disponible: appliquer.tooltip_text = raison
+		Ferme.si(appliquer, not disponible, _motif(canvas), raison, Ferme.ECRAN if canvas.locked or canvas.trained else Ferme.MOT)
+		if not canvas.ete.is_empty(): appliquer.modulate.a = 0.4
 	var donnees := parts(plan)
 	var somme := 0
 	for part: Dictionary in donnees: somme += int(part.n)
@@ -170,11 +176,15 @@ static func _liste(canvas: Control, indice: int, r: Rect2) -> void:
 		var x := 60.0 + titre.size.x / C.density + 22.0
 		var texte := "Séance : " + str({"repos": "récupération", "normal": "normale", "intense": "intensive"}[base])
 		var l := minf(250.0, w - x - 96.0)
-		var marque := D.chip(colonne, Rect2(x, 16, l, 36), texte, IntensiteAuto.couleur_mode(base))
+		var ete: bool = not canvas.ete.is_empty()
+		var marque := D.chip(colonne, Rect2(x, 16, l, 36), texte, Charte.IVOIRE_3 if ete else IntensiteAuto.couleur_mode(base))
 		marque.name = "TrainingGroupSession"
-		canvas._zone(colonne, C.reach_rect(Rect2(x, 16, l, 36)), "TrainingGroupSessionLink", "Séance collective", func(): canvas._mode_dialog(false))
+		var lien: Button = canvas._zone(colonne, C.reach_rect(Rect2(x, 16, l, 36)), "TrainingGroupSessionLink", "Séance collective", func(): canvas._mode_dialog(false))
+		Ferme.si(lien, ete, _motif(canvas), "", Ferme.ECRAN)
 	var total := D.text(colonne, w - 20, 47, str(membres.size()), 40, teinte, 800, 90, HORIZONTAL_ALIGNMENT_RIGHT)
 	total.name = "TrainingListCount_" + cle
+	# Séance faite, match en cours, saison finie : flèches et plans fermés, la raison est dite une fois ici.
+	if indice == 0 and (canvas.locked or canvas.trained): Ferme.entete(colonne, Rect2(w - 360, 13, 240, 40), _motif(canvas), "TrainingGroupsFerme")
 	D.rect(colonne, Rect2(0, 66, w, 4), teinte)
 	_pied(canvas, colonne, indice, w, r.size.y)
 	var zone := Rect2(8, 74, w - 16, r.size.y - 74 - 70)
@@ -218,7 +228,10 @@ static func _defiler(canvas: Control, colonne: Control, indice: int, zone: Rect2
 		for i in moitie:
 			ordre.append(membres[i])
 			if i + moitie < membres.size(): ordre.append(membres[i + moitie])
-	for p: Dictionary in ordre: grille.add_child(_ligne(canvas, p, indice, w, h))
+	for k in ordre.size():
+		var ligne_joueur := _ligne(canvas, ordre[k], indice, w, h)
+		grille.add_child(ligne_joueur)
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne_joueur, k / grille.columns)
 	var defilements: Dictionary = canvas.state.get_or_add("groupes_defile", {})
 	var barre := defile.get_v_scroll_bar()
 	var retour := int(defilements.get(cle, 0))
@@ -287,7 +300,8 @@ static func _ligne(canvas: Control, p: Dictionary, indice: int, w: float, h: flo
 		for etat in ["normal", "disabled"]: bouton.add_theme_stylebox_override(etat, C.box(Color.TRANSPARENT, Charte.FILET, 6, 0))
 		for etat in ["hover", "pressed", "hover_pressed"]: bouton.add_theme_stylebox_override(etat, C.box(Color(couleur, .18), couleur, 6, 0))
 		bouton.add_theme_stylebox_override("focus", C.box(Color.TRANSPARENT, Charte.IVOIRE, 6, 0))
-		bouton.disabled = fixe
+		Ferme.si(bouton, fixe, _motif(canvas), "", Ferme.ICONE)
+		if not canvas.ete.is_empty(): bouton.modulate.a = 0.4
 		bouton.pressed.connect(func(): deplacer(canvas, p, vers))
 		ligne.add_child(bouton)
 		D.place(bouton, C.reach_rect(Rect2(x_fleches + (0.0 if sens < 0 else fleche + 4.0), h / 2.0 - 17, fleche, 34)))

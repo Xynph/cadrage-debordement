@@ -3,6 +3,11 @@ extends "res://ui/immersive08/squad_entete.gd"
 
 # ---------------------------------------------------------------- lignes
 
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
+const PastilleCap = preload("res://ui/immersive08/pastille_cap.gd")
+## Largeur (unités) de l'étoile de suivi, à gauche du portrait ; comprise dans le retrait du nom (RETRAIT_NOM).
+const ETOILE_NOM := 36.0
+
 ## Niveau à l'étroit (réglé par le tableau, en unités) : tendance affinée, puis lettre et tendance reculées vers la gauche.
 var _niveau_rogne := 0.0
 var _niveau_recul := 0.0
@@ -40,7 +45,17 @@ func _statut(player: Dictionary) -> Dictionary:
 					var jour := str(sortie.returnDate)
 					retour = " · retour %s/%s" % [jour.substr(8, 2), jour.substr(5, 2)]
 			return {"t": "◇ En sélection" + retour, "c": C.IVORY}
-	return _statut_feuille(player)
+	var depart := _statut_depart(player)
+	return depart if not depart.is_empty() else _statut_feuille(player)
+
+## Rôle promis non tenu (role-contrat.cjs) : avertissement reçu, demande de départ, ou départ accordé. Vide sinon.
+func _statut_depart(player: Dictionary) -> Dictionary:
+	var temps: Variant = player.get("tempsJeu")
+	if not temps is Dictionary: return {}
+	if not temps.has("depart"):
+		var averti := int(temps.get("avertissement", 0))
+		return {"t": "Averti %d / 2" % averti, "c": Color("ff8a5d")} if averti > 0 else {}
+	return {"t": "Départ accordé" if str(temps.depart) == "accepte" else "Veut partir", "c": C.ALERT}
 
 ## Place sur la feuille de match : Titulaire, Remplaçant ou Hors groupe.
 func _statut_feuille(player: Dictionary) -> Dictionary:
@@ -161,8 +176,14 @@ func _row(player:Dictionary,index:int) -> void:
 				var milieu: float = x + l / 2.0 - _niveau_recul
 				var serre := minf(_niveau_rogne, 2.0)
 				Notation.pastille_note(row,milieu-w_n/2.0-14,h/2.0,note_n.niveau_note,32,"RosterLevel")
+				# Cap récent (choix de Léo 19/12/2026) : pilule pleine « ▲ B+ » / « ▼ B+ » accolée à gauche de la lettre.
+				var w_cap := PastilleCap.largeur(player)
+				if w_cap > 0.0: PastilleCap.poser(row, player, milieu - w_n / 2.0 - 14.0 - w_cap - 6.0, h / 2.0, "RosterCap")
 				var fl_niveau: Dictionary = Fleches.donnees(app, player).get("niveau", {})
 				if not fl_niveau.is_empty(): Fleches.poser(app, row, Rect2(milieu+w_n/2.0-12-serre, h/2.0-14, 36-(_niveau_rogne-serre), 28), int(fl_niveau.cran), fl_niveau.serie, "Niveau", "Niveau_" + str(player.id).replace(":", "_"))
+			"evolution":
+				# Colonne « Évolution » (Développement) : la même pilule pleine, calée à gauche de sa colonne.
+				PastilleCap.poser(row, player, x, h / 2.0, "RosterEvolution")
 			"pot":
 				var note_p := Notation.resume(app.model,player,true)
 				Notation.pastille(row,x+l/2.0-19,h/2.0,int(note_p.potentiel),32,"RosterPotential")
@@ -205,7 +226,8 @@ func _row(player:Dictionary,index:int) -> void:
 				D.text(row,x,base,reason,19,C.IVORY,600,l,HORIZONTAL_ALIGNMENT_LEFT,true).name="RosterWatchReason"
 			"statut":
 				# Place sur la feuille seulement ; blessé, suspendu et sélection sont des badges derrière le nom (22/11).
-				var feuille := _statut_feuille(player)
+				var feuille := _statut_depart(player)
+				if feuille.is_empty(): feuille = _statut_feuille(player)
 				var texte := D.text(row,x,base,str(feuille.t),19,feuille.c,600 if feuille.c != C.MUTED else 500,l,HORIZONTAL_ALIGNMENT_LEFT,true)
 				texte.name = "RosterStatut"
 	var comparer_ligne := Button.new()
@@ -244,10 +266,15 @@ func _basculer_comparaison(id: String) -> void:
 		if b != null: _etat_comparaison(b, pid, false)
 
 func _echeance(player: Dictionary) -> String:
+	if player.get("pretEntrant") is Dictionary: return "Prêt → " + _jour_pret(player)
 	var fin: Variant = player.get("contractEnd")
 	var texte := G.contract_year(fin)
 	if texte != "—" and int(fin) <= int(app.model.get("meta", {}).get("season", 1)): texte += " ⧗ fin de saison"
 	return texte
+
+func _jour_pret(player: Dictionary) -> String:
+	var fin := str(player.pretEntrant.get("fin", ""))
+	return fin.substr(8, 2) + "/" + fin.substr(5, 2)
 
 func _repere_comparaison(id: String) -> String:
 	var memo: Array = app.management_ui.compare
@@ -262,6 +289,9 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(portrait)
 	D.place(portrait, Rect2(xn - 80, (h - 30) / 2.0, 31, 30))
+	# Étoile de suivi, en tête de ligne (Button enfant : un clic dessus ne rouvre pas la fiche) ; sans id, pas d'étoile.
+	if not id.is_empty():
+		EtoileSuivi.poser(app, row, id, str(player.get("name", "")), "a_vendre", Rect2(xn - 80 - ETOILE_NOM, 0, ETOILE_NOM, h))
 	var faits: Dictionary = player.get("playerFacts", {}) if player.get("playerFacts") is Dictionary else {}
 	var code := str(faits.get("flagCode", "")) if faits.get("flagCode") is String else ""
 	var drapeau := Identity.flag_texture(code)
@@ -280,6 +310,8 @@ func _cellule_joueur(row: Control, player: Dictionary, index: int, h: float, bas
 	var largeur_max := minf(190.0 if en_vente else 340.0, maxf(80.0, fin - xn - 40.0))
 	var nom := D.text(row, xn, base, player.name, 20, C.IVORY, 600, largeur_max, HORIZONTAL_ALIGNMENT_LEFT, true)
 	nom.name = "RosterNom"
+	# L'icône (i) se cale sur cette largeur : la boîte n'est jamais élargie, un nom trop long garde ses points de suspension.
+	nom.size.x = C.px(largeur_max)
 	var largeur_nom := minf(largeur_max, _largeur(str(player.name), 20))
 	var soulignement := ColorRect.new()
 	soulignement.name = "RosterNomSouligne"
@@ -350,6 +382,9 @@ func _selectionner(id: String) -> void:
 
 func _row_key(event: InputEvent, current: Button) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed: return
+	if EtoileSuivi.touche_y(app, event, current, "a_vendre"):
+		get_viewport().set_input_as_handled()
+		return
 	if event.keycode == KEY_SPACE and event.shift_pressed:
 		get_viewport().set_input_as_handled()
 		_basculer_comparaison(str(current.get_meta("player_id", "")))

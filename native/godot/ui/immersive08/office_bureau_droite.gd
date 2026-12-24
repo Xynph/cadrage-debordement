@@ -144,7 +144,8 @@ static func fenetre_calendrier(model: Dictionary, nombre: int) -> Array:
 		if not bool(liste[i].get("played", false)):
 			premier = i
 			break
-	var debut := clampi(premier - 2, 0, maxi(0, liste.size() - nombre))
+	# Deux rencontres jouées au plus avant la prochaine ; une seule ligne : la prochaine rencontre elle-même.
+	var debut := clampi(premier - mini(2, maxi(0, nombre - 1)), 0, maxi(0, liste.size() - nombre))
 	return liste.slice(debut, debut + nombre)
 
 static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
@@ -155,13 +156,14 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 	var next := P.next_fixture(app.model)
 	var y := tete_h()
 	var cols := _colonnes(w, [["DATE", 66.0, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", 46.0, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", 96.0, HORIZONTAL_ALIGNMENT_CENTER]])
-	# Noms entiers : si le plus long ne tient pas, les autres colonnes se resserrent à leur contenu (jamais un nom coupé).
+	# Noms entiers : si le plus long ne tient pas, les autres colonnes se resserrent à leur contenu (jamais un nom coupé). Les chiffres
+	# tabulaires (#1958) sont plus larges : marges réduites pour que « Bordeaux Estuaire Rugby » tienne encore à 1280 × 720.
 	var plus_long := 0.0
 	for f: Dictionary in liste: plus_long = maxf(plus_long, lw(G.club_name(Office.fixture_opponent(app.model, f)), 17, 700))
 	if cols[1].w < plus_long:
-		var w_date := maxf(lw("DATE", 13, 600), lw("00/00", 16, 700)) + 4.0
-		var w_lieu := maxf(lw("LIEU", 13, 600), lw("N", 16, 700)) + 4.0
-		var w_res := maxf(lw("RÉSULTAT", 13, 600), lw("00:00", 17, 800)) + 4.0
+		var w_date := maxf(lw("DATE", 13, 600), lw("00/00", 16, 700)) + 2.0
+		var w_lieu := maxf(lw("LIEU", 13, 600), lw("N", 16, 700)) + 1.0
+		var w_res := maxf(lw("RÉSULTAT", 13, 600), lw("00:00", 17, 800)) + 1.0
 		cols = _colonnes(w, [["DATE", w_date, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", w_lieu, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", w_res, HORIZONTAL_ALIGNMENT_CENTER]])
 	_entete(card, cols, y)
 	y += entete_tableau()
@@ -336,7 +338,7 @@ static func _bloc_infirmerie(card: Panel, app: Control, w: float, h: float, list
 	var place := maxi(1, int((h - y - 4.0) / pi))
 	var nombre := mini(liste.size(), place)
 	# Liste plus longue que le bloc : la dernière ligne dit combien restent (« +N »), et ouvre l'Effectif.
-	if liste.size() > place:
+	if liste.size() > place and place > 1:
 		nombre = place - 1
 		var ry_plus := y + nombre * pi
 		var restants := liste.size() - nombre
@@ -425,15 +427,19 @@ static func lignes_club(app: Control) -> Array:
 	var ventes: Variant = model.get("sales")
 	if ventes is Dictionary and ventes.get("offers") is Array:
 		var n: int = ventes.offers.size()
-		sortie.append(["Offres reçues", G.n(n), ORANGE if n > 0 else Charte.IVOIRE, func(): app._navigate("Recrutement"), "OfficeClubOffres"])
+		sortie.append(["Offres reçues", G.n(n), ORANGE if n > 0 else Charte.IVOIRE, func():
+			app.set_meta("open_player_sales", true)
+			app._navigate("Recrutement"), "OfficeClubOffres"])
 	var fins := P.contracts_ending(model).size()
 	sortie.append(["Fins de contrat", G.n(fins), ORANGE if fins > 0 else Charte.IVOIRE, func(): Office.open_roster_contracts(app), "OfficeClubContrats"])
 	var meta: Dictionary = model.get("meta", {})
-	if _num(meta.get("trust")): sortie.append(["Direction", "confiance %d" % roundi(float(meta.trust)), Charte.CONFIANCE, func(): app._navigate("Club"), "OfficeClubDirection"])
+	if _num(meta.get("trust")): sortie.append(["Direction", "conseil %d" % roundi(float(meta.trust)), Charte.CONFIANCE, func(): app._navigate("Club"), "OfficeClubDirection"])
 	if _num(meta.get("morale")): sortie.append(["Vestiaire", "moral %d" % roundi(float(meta.morale)), Charte.MORAL, func(): app._navigate("Vestiaire"), "OfficeClubVestiaire"])
 	var jeunes: Variant = model.get("clubLife", {}).get("youthDevelopment") if model.get("clubLife") is Dictionary else null
-	if jeunes is Dictionary and bool(jeunes.get("available", false)) and jeunes.get("players") is Array:
-		sortie.append(["Formation", P.plural(jeunes.players.size(), "jeune", "jeunes"), Charte.IVOIRE, func(): app._navigate("Formation"), "OfficeClubFormation"])
+	# Les jeunes du centre (U18 + U21) : la liste de la Formation, pas le suivi qui compte aussi les jeunes professionnels.
+	var du_centre: Variant = model.get("decisions", {}).get("development", {}).get("academy") if model.get("decisions") is Dictionary else null
+	if jeunes is Dictionary and bool(jeunes.get("available", false)) and du_centre is Array:
+		sortie.append(["Formation", P.plural(du_centre.size(), "jeune", "jeunes"), Charte.IVOIRE, func(): app._navigate("Formation"), "OfficeClubFormation"])
 	if model.get("international") is Dictionary and not model.international.is_empty():
 		var appeles := 0
 		for p: Dictionary in model.get("squad", []):

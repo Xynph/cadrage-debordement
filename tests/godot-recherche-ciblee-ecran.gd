@@ -94,6 +94,8 @@ func run() -> void:
 	await wait_worker()
 	await ContextualFlow.settle_club_meetings(app, self, check)
 	app.coach.close()
+	# Le Recrutement s'ouvre sur la Base des joueurs : la fenêtre ciblée s'ouvre depuis le tableau.
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(20)
 	var ouvrir := app.find_child("RechercheCibleeOuvrir", true, false) as Button

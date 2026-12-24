@@ -59,8 +59,8 @@ function handFault(l,offender,forward=false){
  // à la réception est toujours un en-avant du receveur, jamais une passe en avant (tirage de l'appelant ignoré).
  const ab=S.clubs[l.pair[offender]].abbr,porteur=actionPlayer(l,offender),recu=kickReceivedBy(l,offender);if(recu)forward=false;
  const qui=recu?`${recu.name} (${ab}) commet un en-avant à la réception`:`${ab} commet ${forward?'une passe en avant':'un en-avant'}`,actor=recu?recu.id:porteur?.id||null;
- const narrate=()=>addEvent(l,`${qui}.`,'play',{kind:'hand-fault',team:offender,cause:forward?'forward-pass':'knock-on',actor});
- tacticalCount(l,offender,'handErrors');const at=l.territory;if(flowRules(l)&&offerAdvantage(l,'scrum',1-offender,offender,at,{narrate,passe:forward}))return true;addEvent(l,`${qui} : introduction adverse.`,'play',{kind:'hand-fault',team:offender,cause:forward?'forward-pass':'knock-on',actor});
+ const fautif=attributionRules(l)&&actor?{offender:actor}:{};const narrate=()=>addEvent(l,`${qui}.`,'play',{kind:'hand-fault',team:offender,cause:forward?'forward-pass':'knock-on',actor,...fautif});
+ tacticalCount(l,offender,'handErrors');const at=l.territory;if(flowRules(l)&&offerAdvantage(l,'scrum',1-offender,offender,at,{narrate,passe:forward}))return true;addEvent(l,`${qui} : introduction adverse.`,'play',{kind:'hand-fault',team:offender,cause:forward?'forward-pass':'knock-on',actor,...fautif});
  return grantSetPiece(l,'scrum',1-offender,at,forward?'forward-pass':'knock-on',offender);
 }
 // Receveur adverse du coup de pied qui vient d'être raconté (même minute, rien de joué entre les deux), sinon null.
@@ -421,7 +421,7 @@ function advanceCausalPlay(l){
   const plan=effectiveAttack(l,side)==='conquete'?' au près':effectiveAttack(l,side)==='large'?' sur une séquence de jeu au large':'';const carrier=actionPlayer(l,side),gain=Math.round(Math.abs(l.territory-origin));const phrases=[`${carrier?.name||S.clubs[l.pair[side]].abbr} porte le ballon et gagne ${gain} mètres`,`${carrier?.name||S.clubs[l.pair[side]].abbr} avance de ${gain} mètres avant le plaquage`,`${S.clubs[l.pair[side]].abbr} progresse de ${gain} mètres par ${carrier?.name||'son porteur'}`];addEvent(l,`${phrases[l.minute%phrases.length]}${plan}${danger?' dans les 22 adverses':''}.`,'play',{kind:'carry',team:side,actor:carrier?.id||null,tackler:carrier?carryTackler(l,side,carrier.id,gain):null,from:{x:origin,y:35},to:{x:l.territory,y:35}});
  }else if(Math.random()<failedCarryError(l,side))return handFault(l,side,passeEnAvant(l));
  else if(ballonInjouable(l,side))return true;
- else{tacticalCount(l,opp,'recoveries');noterContre(l,side);const stopped=actionName(l,side,'carrier'),contre=recupereALinstant(l,side);ballPossession(l,opp);addEvent(l,`${contre?'Ballon aussitôt rendu : ':''}${stopped} (${S.clubs[l.pair[side]].abbr}) ${contre?'relance tout de suite mais ':''}est arrêté net : ${actionName(l,opp,'defender')} récupère le ballon après le plaquage pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null})}
+ else{tacticalCount(l,opp,'recoveries');noterContre(l,side);const stopped=actionName(l,side,'carrier'),arrete=attributionRules(l)?actionPlayer(l,side,'carrier')?.id:null,contre=recupereALinstant(l,side);ballPossession(l,opp);addEvent(l,`${contre?'Ballon aussitôt rendu : ':''}${stopped} (${S.clubs[l.pair[side]].abbr}) ${contre?'relance tout de suite mais ':''}est arrêté net : ${actionName(l,opp,'defender')} récupère le ballon après le plaquage pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null,...(arrete?{offender:arrete}:{})})}
 }
 // Ballon que `side` vient de récupérer (plaquage, mêlée ou touche adverse, même minute, rien de joué depuis) : la course
 // arrêtée qui le rend aussitôt est racontée comme une relance immédiate, pas comme une seconde récupération sortie de

@@ -35,8 +35,14 @@ func _build() -> void:
 		state.sort = "Note au poste"; app.roster_sort = "Note au poste"
 	var prets := preload("res://ui/immersive08/prets_page.gd")
 	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS and not prets.ouverts(app): state.immersive_tab = 0
+	var capitaines := preload("res://ui/immersive08/capitaines_page.gd")
+	if int(state.get("immersive_tab", 0)) == ONGLET_CAPITAINES and not capitaines.ouverts(app): state.immersive_tab = 0
 	_entete_page()
 	_onglets()
+	if int(state.get("immersive_tab", 0)) == ONGLET_CAPITAINES:
+		# Capitaines (22/12/2026, comme FM) : capitaine, vice et suppléants pour la saison (capitaines_page.gd).
+		capitaines.construire(self, app, HAUT_PAGE - 4)
+		return
 	if int(state.get("immersive_tab", 0)) == ONGLET_PRETS:
 		# Prêts (maquette B du 08/12/2026) : glisser un joueur sur un club d'accueil (prets_page.gd).
 		prets.construire(self, app, HAUT_PAGE - 4)
@@ -54,7 +60,7 @@ func _build() -> void:
 		# Style de jeu (maquette A du 07/12/2026) : mon effectif sait-il jouer le style que je veux ? (style_page.gd).
 		preload("res://ui/immersive08/style_page.gd").construire(self, app, HAUT_PAGE - 4)
 		return
-	_dy = DY_RANGEES
+	_dy = DY_RANGEES + GardeesRangee.hauteur(Gardees.liste(app, Gardees.EFFECTIF).size(), Gardees.EFFECTIF)
 	_poste = int(state.get("etoiles_poste", 0))
 	# Panneaux latéraux à gauche : bandeau des filtres, totaux, pastilles de poste et tableau prennent la largeur restante.
 	_x0 = Panneaux.reserve(app)
@@ -117,7 +123,17 @@ func poste_etoiles() -> int:
 
 func _rangees_listes() -> void:
 	var joueurs: Array = app.model.get("squad", [])
-	Listes.pastilles_postes(self, Vector2(_x0 + Bandeau.MARGE, Y_POSTES), Listes.compter_groupes(joueurs), joueurs.size(), str(state.get("poste_groupe", "")), _choisir_groupe)
+	var postes := Listes.pastilles_postes(self, Vector2(_x0 + Bandeau.MARGE, Y_POSTES), Listes.compter_groupes(joueurs), joueurs.size(), str(state.get("poste_groupe", "")), _choisir_groupe)
+	# « Garder » au bout des pastilles de poste (recherches gardées, comme au Recrutement).
+	var fin := 0.0
+	for pastille: Node in postes.get_children():
+		if pastille is Control: fin = maxf(fin, ((pastille as Control).position.x + (pastille as Control).size.x) / C.density)
+	var pleine := Gardees.liste(app, Gardees.EFFECTIF).size() >= Gardees.maximum(Gardees.EFFECTIF)
+	_garder = PastilleAction.creer(self, _x0 + Bandeau.MARGE + fin + 16.0, Y_POSTES + 3.0, "Garder %d/%d" % [Gardees.MAX, Gardees.MAX] if pleine else "Garder", "save", "RosterSaveSearch", Charte.IVOIRE_2, func():
+		Gardees.garder(app, state, Gardees.EFFECTIF)
+		state.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.EFFECTIF).size() - 1)
+		app._render(false), false, false, true)
+	_garder.accessibility_name = "Garder cette recherche"
 	# Poste choisi sur le terrain XV : titre, nombre de Naturels et de Confirmés, ✕ (au bout de la rangée).
 	Etoiles.titre_poste(self, _x0 + _lt - Bandeau.MARGE, Y_POSTES, joueurs, _poste, choisir_etoiles)
 	_bandeau_totaux = Control.new()

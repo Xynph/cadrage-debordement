@@ -194,7 +194,10 @@ func _legende() -> Control:
 	var zones := _zones()
 	var note := str(_ligue().get("zoneShortNote", "")) if _ligue().get("zoneShortNote") is String else ""
 	if zones.is_empty() and note.is_empty(): return null
-	var rang := _h(24)
+	# Retour à la ligne (1280 × 720 : la légende sur une seule ligne élargissait tout l'écran au-delà de la fenêtre).
+	var rang := HFlowContainer.new()
+	rang.add_theme_constant_override("h_separation", 24)
+	rang.add_theme_constant_override("v_separation", 2)
 	rang.name = "ApresMatchLegende"
 	rang.custom_minimum_size.y = _d(26)
 	for z: Variant in zones:

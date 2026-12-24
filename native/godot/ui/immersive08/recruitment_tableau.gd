@@ -33,14 +33,14 @@ func _columns_for(players: Array) -> Array:
 	# Liste trop large pour l'observation : la fin de contrat (la moins utile ici) laisse sa place ; elle reste sur la fiche.
 	var pris := 128.0
 	for definition: Array in definitions: pris += float(definition[3]) + 14.0
-	if avec_attributs and (dense or WIDTH - pris - 6.0 - 140.0 - 14.0 < 140.0): definitions = definitions.filter(func(d: Array): return d[0] != "fin")
+	if avec_attributs and (dense or WIDTH - pris - 6.0 - 180.0 - 14.0 < 140.0): definitions = definitions.filter(func(d: Array): return d[0] != "fin")
 	var colonnes: Array = [{"id":"suivi", "titre":"★", "tri":"Suivi", "x":8.0, "w":44.0, "align":0}]
 	var x := 128.0
 	var ecart := 14.0
 	for definition: Array in definitions:
 		colonnes.append({"id":definition[0], "titre":definition[1], "tri":definition[2], "x":x, "w":float(definition[3]), "align":definition[4]})
 		x += float(definition[3]) + ecart
-	var action := 140.0
+	var action := 180.0
 	colonnes.append({"id":"obs", "titre":"OBS." if dense else "OBSERVATION", "tri":"Avis", "x":x + 6.0, "w":maxf(60.0, WIDTH - x - 6.0 - action - ecart), "align":0})
 	colonnes.append({"id":"action", "titre":"ACTION", "tri":"", "x":WIDTH - action, "w":action, "align":1})
 	return colonnes
@@ -88,7 +88,7 @@ func _entetes() -> void:
 	# Ligne de base des en-têtes sans tri : 22 dès 1080p ; à 720p (bande portée à 24 px) elle suit le texte centré des boutons de tri.
 	var base := 22.0
 	if C.dense():
-		var taille_texte := maxi(12, C.px(16))
+		var taille_texte := maxi(C.plancher, C.px(16))
 		base = ((float(C.px(_h_entete())) - Charte.TITRE_GRAS.get_height(taille_texte)) / 2.0 + Charte.TITRE_GRAS.get_ascent(taille_texte)) / C.density
 	for col: Dictionary in columns:
 		if str(col.tri) == "":
@@ -102,7 +102,7 @@ func _entetes() -> void:
 		tri.alignment = HORIZONTAL_ALIGNMENT_RIGHT if col.align == 2 else HORIZONTAL_ALIGNMENT_LEFT
 		tri.clip_text = true
 		tri.add_theme_font_override("font", Charte.TITRE_GRAS)
-		tri.add_theme_font_size_override("font_size", maxi(12, C.px(16)))
+		tri.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(16)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: tri.add_theme_color_override(etat, Charte.IVOIRE_2)
 		tri.add_theme_color_override("font_hover_color", Charte.IVOIRE)
 		tri.add_theme_stylebox_override("normal", C.box(Color.TRANSPARENT, Color.TRANSPARENT, 8, 0))
@@ -287,6 +287,10 @@ func _input(event: InputEvent) -> void:
 		if offre != null and not offre.disabled:
 			get_viewport().set_input_as_handled()
 			offre.pressed.emit()
+	elif touche.keycode == KEY_Y and focus is Button and focus.has_meta("player_id") and table_rows.is_ancestor_of(focus):
+		# Liste de suivi : Y suit / retire la ligne focalisée (en Relève, seulement un joueur du marché ; sinon l'ancienne étoile).
+		if _releve() and _market_player(str(focus.get_meta("player_id"))).is_empty(): return
+		if EtoileSuivi.touche_y(app, touche, focus, "cibles"): get_viewport().set_input_as_handled()
 	elif touche.keycode in [KEY_UP, KEY_DOWN] and focus is Button and focus.has_meta("player_id") and table_rows.is_ancestor_of(focus):
 		var rang := _ids_affiches.find(str(focus.get_meta("player_id")))
 		var voisin := rang + (1 if touche.keycode == KEY_DOWN else -1)

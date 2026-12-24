@@ -106,7 +106,7 @@ static func _ligne_groupe(model: Dictionary, fixture: Dictionary = {}) -> Dictio
 	var fatigues := _titulaires_fatigues(model, fixture)
 	var seuil := int(_nombre(Avis.fatigue_donnees(model).get("threshold"), 70)) if fatigues > 0 else 70
 	if condition < 80: avis = "Ça tire dans les jambes : allège."; ligne.couleur = AMBRE
-	elif fatigues > 0: avis = "Mais %d titulaire%s de la feuille sous %d %% : à ménager." % [fatigues, "s" if fatigues > 1 else "", seuil]; ligne.couleur = AMBRE
+	elif fatigues > 0: avis = "Mais %d titulaire%s de la feuille sous %d %% : %s." % [fatigues, "s" if fatigues > 1 else "", seuil, "à ménager" if Avis.a_garder(model).is_empty() else "à surveiller"]; ligne.couleur = AMBRE
 	elif moral >= 0 and moral < 50: avis = "Le moral est bas : un mot à chacun."; ligne.couleur = AMBRE
 	elif blesses >= 3: avis = "L'infirmerie se remplit."; ligne.couleur = AMBRE
 	elif condition >= 90 and (moral < 0 or moral >= 70): avis = "Le groupe est frais."
@@ -139,6 +139,8 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 	var blesses := int(_nombre(P.group(model).get("injured"), 0))
 	if cash < 0:
 		ligne.texte = "On est dans le rouge : %s de trésorerie. Plus un euro sans regarder les comptes." % G.euros(cash)
+	elif not Avis.point_crise(model).is_empty():
+		ligne.texte = str(Avis.point_crise(model).gabi)
 	elif serie.get("issue") == "defaite" and int(serie.nombre) >= 3:
 		ligne.texte = "%d défaites d'affilée. Il faut couper la série, même avec un match moche." % int(serie.nombre)
 	elif trust < 45:
@@ -151,7 +153,9 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 		ligne.couleur = AMBRE
 	elif not fixture.is_empty() and not Avis.fatigue_donnees(model).is_empty():
 		var titulaires := int(_nombre(Avis.fatigue_donnees(model).get("count"), 0))
-		ligne.texte = "%d titulaire%s de la feuille sous 70 %% de condition. Il faut %s faire souffler." % [titulaires, "s" if titulaires > 1 else "", "le" if titulaires == 1 else "les"]
+		var suite: String = "Il faut %s faire souffler." % ("le" if titulaires == 1 else "les")
+		if not Avis.a_garder(model).is_empty(): suite = "Gros match : on en parle."
+		ligne.texte = "%d titulaire%s de la feuille sous 70 %% de condition. %s" % [titulaires, "s" if titulaires > 1 else "", suite]
 		ligne.couleur = AMBRE
 	elif _expirants(model) >= 5:
 		ligne.texte = "%d contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver." % _expirants(model)
@@ -167,6 +171,44 @@ static func _ligne_alerte(model: Dictionary, fixture: Dictionary, jours: int) ->
 static func _ecran(route: String, texte: String, categorie: String, ton: String, detail: String) -> Dictionary:
 	return {"texte": texte, "categorie": categorie, "ton": ton, "action": {"type": "ecran", "route": route, "libelle": "Suivre le conseil", "detail": detail}}
 
+## Loin du match (plus de trois jours), Gabi ne rabâche pas la même chose : les sujets du moment tournent d'une semaine à
+## l'autre, et la phrase d'un sujet change quand il revient.
+static func _sujets(model: Dictionary, fixture: Dictionary) -> Array:
+	var sujets: Array = []
+	var semaine := int(_nombre(model.get("meta", {}).get("week"), 0))
+	var fatigue := Avis.fatigue(model)
+	if not fatigue.get("action", {}).is_empty(): sujets.append(fatigue.merged({"texte": Avis.fatigue_courte(model, fatigue)}, true))
+	var urgent := _besoin_urgent(model)
+	if not urgent.is_empty(): sujets.append(urgent)
+	if _expirants(model) >= 5:
+		sujets.append(_ecran("Effectif", "Commence par prolonger ceux qui portent le maillot, pas ceux qui portent les beaux discours.", "consigne", Avis.NEUTRE, "Ouvrir l'effectif"))
+	var meilleur := {}
+	var note := 7.0
+	for person: Variant in Avis.squad(model):
+		if not person is Dictionary or Avis.blesse(person): continue
+		var f: Variant = Avis.forme(model, str(person.get("id", "")))
+		if f != null and float(f) >= note: note = float(f); meilleur = person
+	if not meilleur.is_empty():
+		sujets.append(_ecran("Effectif", "%s est en pleine bourre. Un mot de ta part, et il tiendra peut-être la cadence." % Avis._nom(meilleur), "bonne_nouvelle", Avis.POSITIF, "Ouvrir l'effectif"))
+	var adversaire := _adversaire(model, fixture)
+	if not adversaire.is_empty():
+		sujets.append(_ecran("Préparation", Avis._variante_rang(semaine, [
+			"Contre %s, procède dans l'ordre : l'effectif, la composition, puis le plan de jeu." % adversaire,
+			"Regarde jouer %s avant de décider quoi que ce soit : on travaillera ce qui les gêne." % adversaire,
+			"Choisis un seul axe contre %s cette semaine, et qu'ils le répètent jusqu'à l'ennui." % adversaire,
+		]), "consigne", Avis.POSITIF, "Ouvrir la préparation"))
+	sujets.append(_ecran("Formation", Avis._variante_rang(semaine, [
+		"Va voir les jeunes cette semaine : il y en a peut-être un qui mérite qu'on le regarde.",
+		"Passe au centre un soir. Les gamins jouent autrement quand le patron est au bord.",
+	]), "consigne", Avis.NEUTRE, "Ouvrir la formation"))
+	return sujets
+
+static func _besoin_urgent(model: Dictionary) -> Dictionary:
+	var data: Dictionary = model.get("decisions", {}).get("recruitment", {}) if model.get("decisions") is Dictionary and model.decisions.get("recruitment") is Dictionary else {}
+	var urgent: Array = (data.get("needs", []) if data.get("needs") is Array else []).filter(func(need: Variant) -> bool: return need is Dictionary and need.get("need", false))
+	if urgent.is_empty() or int(_nombre(data.get("places"), 0)) <= 0: return {}
+	return _ecran("Recrutement", "Le vrai trou, c'est au poste de %s. Ouvre le recrutement, et dis-moi qui tu regardes." % str(urgent[0].get("pos", "?")).to_lower(), "mise_en_garde", Avis.NEUTRE, "Ouvrir le recrutement")
+
 ## Le conseil de la semaine, toujours avec une action : un changement de composition le jour du match,
 ## sinon l'écran où agir (finances, composition, recrutement, effectif, entraînement, préparation).
 static func conseil(model: Dictionary, fixture: Dictionary, jours: int) -> Dictionary:
@@ -174,6 +216,11 @@ static func conseil(model: Dictionary, fixture: Dictionary, jours: int) -> Dicti
 	# L'argent passe d'abord (comme l'alerte de la semaine) : trésorerie négative, on regarde les comptes.
 	var fatigue := Avis.fatigue(model)
 	var cash_fatigue := _nombre(model.get("finance", {}).get("cash") if model.get("finance") is Dictionary else null, 0.0)
+	if cash_fatigue >= 0 and not fixture.is_empty() and jours > 3:
+		var sujets := _sujets(model, fixture)
+		return sujets[posmod(int(_nombre(model.get("meta", {}).get("week"), 0)), sujets.size())]
+	if cash_fatigue >= 0 and not fixture.is_empty() and fatigue.get("garder", false):
+		return _ecran("Composition", str(fatigue.texte), "consigne", Avis.NEUTRE, "Ouvrir la composition")
 	if cash_fatigue >= 0 and not fixture.is_empty() and not fatigue.is_empty():
 		return fatigue.merged({"texte": Avis.fatigue_courte(model, fatigue)}, true) if not fatigue.get("action", {}).is_empty() else fatigue
 	var du_jour := Avis.conseil_jour_de_match(model)
@@ -183,15 +230,17 @@ static func conseil(model: Dictionary, fixture: Dictionary, jours: int) -> Dicti
 		return _ecran("Finances", "Va voir les comptes avant de signer qui que ce soit : on redresse, puis on repeint.", "mise_en_garde", Avis.NEGATIF, "Ouvrir les finances")
 	if _feuille_a_faire(model, jours) and not fixture.is_empty():
 		return _ecran("Composition", "Fais ta feuille de match, je regarderai derrière toi : deux yeux valent mieux qu'un.", "consigne", Avis.NEUTRE, "Ouvrir la composition")
-	var data: Dictionary = model.get("decisions", {}).get("recruitment", {}) if model.get("decisions") is Dictionary and model.decisions.get("recruitment") is Dictionary else {}
-	var urgent: Array = (data.get("needs", []) if data.get("needs") is Array else []).filter(func(need: Variant) -> bool: return need is Dictionary and need.get("need", false))
-	if not urgent.is_empty() and int(_nombre(data.get("places"), 0)) > 0:
-		return _ecran("Recrutement", "Le vrai trou, c'est au poste de %s. Ouvre le recrutement, et dis-moi qui tu regardes." % str(urgent[0].get("pos", "?")).to_lower(), "mise_en_garde", Avis.NEUTRE, "Ouvrir le recrutement")
+	var urgent := _besoin_urgent(model)
+	if not urgent.is_empty(): return urgent
 	var lourds := 0
 	for person: Variant in Avis.squad(model):
 		if person is Dictionary and not Avis.blesse(person) and _nombre(person.get("physicalLoad")) >= 70: lourds += 1
 	if lourds >= 3 or _fatigues(model) >= 3:
-		return _ecran("Entraînement", "Allège l'entraînement cette semaine : un pilier cuit ne pousse plus.", "mise_en_garde", Avis.NEUTRE, "Ouvrir l'entraînement")
+		return _ecran("Entraînement", Avis._variante(model, [
+			"Allège l'entraînement cette semaine : un pilier cuit ne pousse plus.",
+			"Les jambes sont lourdes : moins de contacts, plus de sommeil.",
+			"Coupe une séance. On ne gagne rien à les user avant samedi.",
+		]), "mise_en_garde", Avis.NEUTRE, "Ouvrir l'entraînement")
 	if _expirants(model) >= 5:
 		return _ecran("Effectif", "Commence par prolonger ceux qui portent le maillot, pas ceux qui portent les beaux discours.", "consigne", Avis.NEUTRE, "Ouvrir l'effectif")
 	if fixture.is_empty():

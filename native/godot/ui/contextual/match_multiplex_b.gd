@@ -10,8 +10,8 @@ extends Control
 const Charte = preload("res://ui/charte.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const Widgets = preload("res://ui/contextual/match_between_widgets.gd")
-const CHIFFRES = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
-const NOMS = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
+const CHIFFRES = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
+const NOMS = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
 const S = preload("res://ui/contextual/skin.gd")
 
 const NOM := "MatchMultiplexB"

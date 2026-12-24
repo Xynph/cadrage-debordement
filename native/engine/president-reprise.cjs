@@ -91,7 +91,7 @@ const reprisePretes=()=>new Set((S.clubDirections?.loans||[]).map(l=>l.playerId)
 function repriseJoueurs(c,exclus){
  const pretes=reprisePretes(),v2=typeof calBascule==='function'&&calBascule();
  const engage=p=>v2&&(p.contractEnd!=null&&p.contractEnd<=S.season||(typeof calIAIndisponible==='function'&&calIAIndisponible(p.id,p))||(c.id===S.club&&typeof venteAccord==='function'&&!!venteAccord(p.id)));
- return c.players.map(p=>({id:p.id,name:p.name,pos:p.pos,note:p.rating,salaire:p.salary,valeur:transferValue(p),bloque:!!saleBlocked(p)||pretes.has(p.id)||!!exclus&&exclus.has(p.id)||engage(p)}));
+ return c.players.map(p=>({id:p.id,name:p.name,pos:p.pos,note:p.rating,salaire:p.salary,valeur:transferValue(p),bloque:!!saleBlocked(p)||pretes.has(p.id)||typeof pretEntrantEst==='function'&&pretEntrantEst(p.id)||!!exclus&&exclus.has(p.id)||engage(p)}));
 }
 // Après un achat d'un club : caisse avant l'achat. Le président désigne les joueurs à vendre s'il le faut.
 function repriseApresAchat(c,avant,exclus){
@@ -128,7 +128,7 @@ function repriseVendre(c,plan,reserve){
  const vendus=[],differe=repriseFenetre(c);let attendu=0;
  for(const j of plan.joueurs){
   if(c.cash+attendu>=reserve)break;
-  const p=c.players.find(x=>x.id===j.id);if(!p||saleBlocked(p)||differe&&(venteAccord(p.id)||venteRaisonListe(p))||v2&&c.id!==S.club&&calIAIndisponible(p.id,p))continue;
+  const p=c.players.find(x=>x.id===j.id);if(!p||saleBlocked(p)||typeof pretEntrantEst==='function'&&pretEntrantEst(p.id)||differe&&(venteAccord(p.id)||venteRaisonListe(p))||v2&&c.id!==S.club&&calIAIndisponible(p.id,p))continue;
   const fee=Math.max(20000,Math.round(transferValue(p)*nativePresidentReprise.DECOTE/10000)*10000);
   const b=S.clubs.filter(x=>x.id!==c.id&&x.id!==S.club&&x.cash-fee>=400000&&(v2?calIAPeutAcheter(x,p.salary):professionalPlaces(x)>0&&aiRosterPayroll(x)+p.salary<=aiRosterWageLimit(x)))
    .sort((x,y)=>y.cash-x.cash||x.id-y.id)[0];

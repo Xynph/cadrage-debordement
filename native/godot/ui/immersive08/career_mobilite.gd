@@ -27,7 +27,9 @@ const Link = preload("res://ui/entity_link.gd")
 const Views = preload("res://ui/club_views.gd")
 const Identite = preload("res://ui/player_identity.gd")
 const Manager = preload("res://ui/manager_career_view.gd")
+const Selections = preload("res://ui/international_view.gd")
 const CartePoints = preload("res://ui/carte_points.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const KEY := "immersive08_career_tab"
 const ETAT := "immersive08_career_mobilite"
@@ -168,6 +170,10 @@ static func joueur(app: Control, id: String) -> String:
 	if rc is Dictionary:
 		for p: Variant in (rc as Dictionary).get("connus", []):
 			if p is Dictionary and str(p.get("id")) == id: return str(p.get("nom", nom))
+		# Trouvé par une recherche et suivi avant d'avoir été observé : son nom est dans les résultats.
+		for r: Variant in (rc as Dictionary).get("recherches", []):
+			for x: Variant in (r as Dictionary).get("resultats", []):
+				if str((x as Dictionary).get("playerId")) == id: return str(x.get("nom", nom))
 	return nom
 
 static func _identite(app: Control, id: int) -> Dictionary:
@@ -238,8 +244,11 @@ static func construire(app: Control, canvas: Control, data: Dictionary) -> void:
 	canvas.add_child(racine)
 	D.place(racine, Rect2(0, 0, LARGEUR, HAUT))
 	ctx.racine = racine
+	# Sélectionneur seul (retour en club, 14/12/2026) : mêmes postes et mêmes candidatures, sans l'effectif ni le plan
+	# de l'ancien club ; la liste prend la place du plan.
+	var seul := Selections.nation_only(app.model)
 	_entete(ctx)
-	_onglets(ctx)
+	if not seul: _onglets(ctx)
 	_carte(ctx, Rect2(0, Y0, L_CARTE, HAUT - Y0))
 	var dx := X_DROITE
 	var lw := LARGEUR - dx
@@ -247,8 +256,8 @@ static func construire(app: Control, canvas: Control, data: Dictionary) -> void:
 	var h_suite := 70.0 + 3 * 48.0 + 76.0
 	_candidatures(ctx, Rect2(dx, Y0, lw, h_cand))
 	var y_postes := Y0 + h_cand + 16.0
-	_postes(ctx, Rect2(dx, y_postes, lw, HAUT - h_suite - 16.0 - y_postes))
-	_suite(ctx, Rect2(dx, HAUT - h_suite, lw, h_suite))
+	_postes(ctx, Rect2(dx, y_postes, lw, HAUT - (0.0 if seul else h_suite + 16.0) - y_postes))
+	if not seul: _suite(ctx, Rect2(dx, HAUT - h_suite, lw, h_suite))
 	# Petites fenêtres : chaque commande atteint la cible minimale (25 px).
 	C.reach_controls(racine)
 
@@ -258,7 +267,9 @@ static func _entete(ctx: Dictionary) -> void:
 	var data: Dictionary = ctx.data
 	var bandeau := D.rect(ctx.racine, Rect2(0, 0, LARGEUR, 130), Charte.BANDEAU, Charte.RAYON_PANNEAU)
 	bandeau.name = "CareerHero"
-	var blason := G.crest(app.model.club, C.px(92))
+	var seul := Selections.nation_only(app.model)
+	var nation: Dictionary = Selections.managed_team(app.model) if seul else {}
+	var blason: Control = Selections.nation_badge(nation, C.px(92)) if seul else G.crest(app.model.club, C.px(92))
 	blason.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bandeau.add_child(blason)
 	D.place(blason, Rect2(26, 14, 92, 102))
@@ -266,15 +277,20 @@ static func _entete(ctx: Dictionary) -> void:
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "CareerTitre"
 	app.heading = titre
-	var nom := G.club_name(app.model.club)
-	var lw := R.largeur(nom, 22, 700) + 14.0
-	var lien := Link.name_link(app, bandeau, Rect2(146, 80, lw, 36), "club", data.get("clubId", app.model.club.get("id")), nom, 22, Charte.IVOIRE_2, "ManagerCareerClubLien")
-	lien.tooltip_text = nom
-	var ligue: String = str(P.league_name(app.model))
-	var lg := V.largeur("·  " + ligue, 20) + 8.0
-	V.texte(bandeau, 146 + lw + 6, 106, "·  " + ligue, 20, Charte.IVOIRE_2, lg)
-	var since: Variant = data.get("currentFrom", app.model.meta.get("season", 1))
-	R.pastille(bandeau, 146 + lw + 24 + lg, 106, "Depuis " + G.season_label(since), Color("7cc0f5"), "calendar", "ManagerCareerDepuis", 18)
+	if seul:
+		# Sans club : la sélection dirigée tient la place du club (aucun « depuis » : le mandat de club est fini).
+		var nom_nation := Selections.nom_poste(app.model)
+		V.texte(bandeau, 146, 106, nom_nation, 22, Charte.IVOIRE_2, R.largeur(nom_nation, 22, 700) + 80.0)
+	else:
+		var nom := G.club_name(app.model.club)
+		var lw := R.largeur(nom, 22, 700) + 14.0
+		var lien := Link.name_link(app, bandeau, Rect2(146, 80, lw, 36), "club", data.get("clubId", app.model.club.get("id")), nom, 22, Charte.IVOIRE_2, "ManagerCareerClubLien")
+		lien.tooltip_text = nom
+		var ligue: String = str(P.league_name(app.model))
+		var lg := V.largeur("·  " + ligue, 20) + 8.0
+		V.texte(bandeau, 146 + lw + 6, 106, "·  " + ligue, 20, Charte.IVOIRE_2, lg)
+		var since: Variant = data.get("currentFrom", app.model.meta.get("season", 1))
+		R.pastille(bandeau, 146 + lw + 24 + lg, 106, "Depuis " + G.season_label(since), Color("7cc0f5"), "calendar", "ManagerCareerDepuis", 18)
 	var carnet: Array = data.get("recruitment", [])
 	var tuiles := [
 		["Occupees", G.n(data.get("occupied", "—")), "/" + G.n(data.get("capacity", "—")), Charte.MORAL, "people", "Places occupées", func(): app._navigate("Effectif")],
@@ -284,6 +300,7 @@ static func _entete(ctx: Dictionary) -> void:
 		["Carnet", str(carnet.size()), "carnet", Charte.INTENSIF, "folder", "Carnet du recrutement", func(): fenetre_carnet(ctx, false)],
 		["Parcours", str(data.get("history", []).size()), "parcours", Charte.IVOIRE_2, "clock", "Le parcours", func(): fenetre_parcours(ctx)],
 	]
+	if seul: tuiles = tuiles.filter(func(t: Array): return str(t[0]) in ["Candidatures", "Parcours"])
 	var x := LARGEUR - 22.0
 	for i in range(tuiles.size() - 1, -1, -1):
 		var t: Array = tuiles[i]
@@ -320,7 +337,7 @@ static func japon(ll: Vector2) -> bool: return ll.x > 128.0 and ll.x < 147.0 and
 
 ## Largeur (unités) d'un chiffre dans la police des chiffres (Charte.TITRE_EXTRA).
 static func largeur_chiffre(t: String, taille: int) -> float:
-	return Charte.TITRE_EXTRA.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return Charte.TITRE_EXTRA.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 static func _rayon(aff: float) -> float:
 	return clampf(20.0 + (aff - 67.0) * .65, 16.0, 34.0)
@@ -639,23 +656,28 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 	D.rect(bascule, Rect2(34 if actif else 4, 4, 26, 26), Charte.NOIR_PANNEAU if actif else Charte.IVOIRE_2, Charte.RAYON_PILULE)
 	if not actif:
 		var b := R.cliquable(bascule, func(): app._command("manager_career_activate", {"context": context}), "ManagerCareerActivate", "Activer les candidatures")
-		b.disabled = not data.get("available", false)
+		Ferme.si(b, not data.get("available", false), Ferme.periode(app), "", Ferme.ECRAN)
 		b.custom_minimum_size = Vector2(C.px(C.reach(34)), C.px(C.reach(34)))
 	V.texte(p, 98, cy + 9, "Candidatures", 24, Charte.IVOIRE, 190, HORIZONTAL_ALIGNMENT_LEFT, 800, false)
 	var x := 98.0 + R.largeur("Candidatures", 24, 800) + 16.0
 	var etat := R.pastille(p, x, cy + 7, "Ouvertes" if ouvert else "Fermées", Charte.GAIN if ouvert else Color("d9634f"), "check" if ouvert else "lock", "ManagerCareerOuvertes" if ouvert else "ManagerCareerFermees", 18)
 	x += etat.size.x / C.density + 12.0
+	if not actif and not data.get("available", false):
+		# L'interrupteur ne répond pas : la raison est écrite une fois, à côté de l'état.
+		var motif := Ferme.etiquette(p, Rect2(x, cy - 17, 0, 34), Ferme.periode(app), "MobiliteBasculeFermee")
+		x += motif.size.x / C.density + 12.0
 	var droite := zone.size.x - 18.0
 	var pending: Variant = data.get("pending")
 	if pending is Dictionary:
 		var annuler := V.pilule(p, 0, cy - 20, "Annuler", Color("d9634f"), false, func(): app._command("manager_career_cancel", {"context": context}), "ManagerCareerCancel", "", data.get("window", false))
 		var bouton := p.find_child("ManagerCareerCancel", false, false) as Control
+		Ferme.si(bouton as BaseButton, not data.get("window", false), "trop_tard")
 		droite -= annuler
 		D.place(bouton, Rect2(droite, cy - 20, annuler, 40))
 		# Prise de poste en attente : « Prochaine saison » puis le club ; place comptée depuis « Ouvertes », sans chevauchement.
 		var club := Manager._club(app, pending.get("toClub"))
 		var libre := droite - 10.0 - x
-		var prochaine := "Prochaine saison"
+		var prochaine := "Lundi" if pending.get("renvoi", false) else "Prochaine saison"
 		var wp := R.largeur(prochaine, 17, 700) + 52.0
 		var nom := club
 		var w := R.largeur(nom, 19, 700) + 20.0
@@ -691,8 +713,10 @@ static func _candidatures(ctx: Dictionary, zone: Rect2) -> void:
 		if droite < x: break
 		var pas := R.pastille(p, droite, cy + 8, d[1], d[2], d[3], str(d[0]) + "Texte", 21)
 		pas.name = str(d[0]) + "Pastille"
-		var b := R.cliquable(pas, d[5], str(d[0]), str(d[4]))
-		b.custom_minimum_size = Vector2.ZERO
+		# Sélectionneur seul : le classement des clubs lui est fermé, la pastille Réputation n'ouvre rien (pas de porte morte).
+		if not (Selections.nation_only(app.model) and str(d[0]) == "VitrineReputation"):
+			var b := R.cliquable(pas, d[5], str(d[0]), str(d[4]))
+			b.custom_minimum_size = Vector2.ZERO
 		droite -= 8.0
 
 ## Postes ouverts : tous les clubs, triés par affinité ; la liste seule défile.
@@ -740,8 +764,9 @@ static func _ligne(ctx: Dictionary, c: Dictionary, w: float, h: float, rang: int
 	var ligne := Panel.new()
 	ligne.name = "MobiliteLigne_%d" % c.id
 	ligne.custom_minimum_size = Vector2(0, C.px(h))
-	var fond := V.plat(Charte.VOILE_DORE if on else (Color(Charte.IVOIRE, .025) if rang % 2 == 1 else Color.TRANSPARENT), Color.TRANSPARENT, 0, 6)
+	var fond := V.plat(Charte.VOILE_DORE if on else Color.TRANSPARENT, Color.TRANSPARENT, 0, 6)
 	ligne.add_theme_stylebox_override("panel", fond)
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var choix := V.zone_cliquable(ligne, Rect2(0, 0, w, h), func(): choisir(ctx, c.id), "MobiliteChoisir_%d" % c.id, str(c.nom), 6)
 	choix.custom_minimum_size = Vector2.ZERO
@@ -798,7 +823,12 @@ static func _action(ctx: Dictionary, ligne: Control, zone: Rect2, c: Dictionary)
 		_bouton(ligne, zone, "Postuler", "mail", false, func(): app._command("manager_career_apply", {"context": context, "clubId": c.id}), "ManagerCareerApply_%d" % c.id)
 		return
 	# Candidatures fermées : le même verrou pour tous, l'intérêt d'un club ne se lit qu'en postulant.
-	_pastille_action(ligne, zone, "Postuler", "lock", Charte.IVOIRE_3, "MobiliteFerme_%d" % c.id)
+	Ferme.etiquette(ligne, zone, "signe" if pending is Dictionary else "a_activer" if not data.get("active", false) else "trop_tot", "MobiliteFerme_%d" % c.id)
+
+## Suivi du carnet fermé : plus de place pro dans l'effectif, sinon la période (match en cours, saison finie).
+static func _motif_suivi(app: Control, data: Dictionary) -> String:
+	var periode := Ferme.periode(app)
+	return periode if periode != "ferme" or int(data.get("places", 0)) > 0 else "complet"
 
 static func _pastille_action(parent: Control, zone: Rect2, texte: String, icone: String, couleur: Color, id: String) -> void:
 	var fond := D.rect(parent, zone, Color(couleur, .12), Charte.RAYON_PILULE)
@@ -917,14 +947,16 @@ static func _profil(ctx: Dictionary, parent: Control, zone: Rect2) -> void:
 	var droite := zone.end.x
 	var suivi: bool = pr.get("watched", false)
 	var lib := "Suivi" if suivi else "Suivre"
-	var bw := R.largeur(lib, 20, 700) + 64.0
+	var ferme: bool = not data.get("recruitmentAvailable", false)
+	var bw := R.largeur(Ferme.mot(_motif_suivi(app, data)), 18, 700) + 44.0 if ferme else R.largeur(lib, 20, 700) + 64.0
 	droite -= bw
-	var bouton := D.rect(parent, Rect2(droite, cy - 21, bw, 42), Color(Charte.REPOS, .2) if suivi else Color.TRANSPARENT, Charte.RAYON_PILULE, Color.TRANSPARENT if suivi else Charte.FILET)
+	var bouton := D.rect(parent, Rect2(droite, cy - 21, bw, 42), Color(Charte.REPOS, .2) if suivi and not ferme else Color.TRANSPARENT, Charte.RAYON_PILULE, Color.TRANSPARENT if suivi or ferme else Charte.FILET)
 	bouton.name = "ManagerRecruitmentWatchFond"
-	V.icone(bouton, Rect2(18, 11, 20, 20), "check" if suivi else "search", Charte.REPOS if suivi else Charte.IVOIRE)
-	V.texte(bouton, 44, 28, lib, 20, Charte.REPOS if suivi else Charte.IVOIRE, bw - 44, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
+	if not ferme:
+		V.icone(bouton, Rect2(18, 11, 20, 20), "check" if suivi else "search", Charte.REPOS if suivi else Charte.IVOIRE)
+		V.texte(bouton, 44, 28, lib, 20, Charte.REPOS if suivi else Charte.IVOIRE, bw - 44, HORIZONTAL_ALIGNMENT_LEFT, 700, false)
 	var bs := R.cliquable(bouton, func(): app._command("manager_recruitment_watch", {"context": ctx.context, "playerId": pr.playerId}), "ManagerRecruitmentWatch", lib)
-	bs.disabled = not data.get("recruitmentAvailable", false)
+	Ferme.si(bs, ferme, _motif_suivi(app, data))
 	# Note et potentiel du dernier rapport daté, s'il existe (le moteur range les rapports du plus récent au plus ancien).
 	var rapport := {}
 	for r: Dictionary in data.get("reports", []):
@@ -1030,7 +1062,7 @@ static func fenetre_carnet(ctx: Dictionary, suivis: bool) -> void:
 			app._command("manager_recruitment_watch", {"context": ctx.context, "playerId": p.playerId}), false, "", false, Color("176e49"), "ManagerRecruitmentWatchDevis")
 		C.style_bouton_contour(b, 21)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.disabled = not data.get("recruitmentAvailable", false)
+		Ferme.si(b, not data.get("recruitmentAvailable", false), _motif_suivi(app, data))
 		var y := 190.0
 		for t: Dictionary in p.get("terms", []):
 			var x := 0.0

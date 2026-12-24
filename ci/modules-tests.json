@@ -1,0 +1,189 @@
+{
+  "plafond": {
+    "secondes": 2400,
+    "parSuite": 500,
+    "raison": "Poids total (ci/suite-weights.json, section js) que les modules peuvent ajouter à une PR en mode rapide. Mesure du 22/12/2026 sur les 23 lots : 2400 s ajoutées (journal seul, ou tous les modules) font passer le lot le plus chargé de 1036 à 1140 s de poids de planification (+10 %), alors que 1500 s ne donnent que +6 % mais coupent des reprise-journal. 2400 s couvrent tous les reprise-journal et sauvegarde-journal sans dépasser +10 %. Au-delà, les suites de plus faible priorité sont coupées et annoncées dans le journal de la CI (étape Classification), jamais en silence : elles tournent dans la batterie de nuit de main. parSuite : une suite ne se découpe pas entre les lots ; à 1000 s et plus elle ferait à elle seule le lot le plus long de la PR (le mode rapide en compte déjà une de 624 s)."
+  },
+  "modules": {
+    "journal": {
+      "fichiers": [
+        "native/engine/action-journal.cjs",
+        "native/engine/journal-marques.cjs",
+        "native/engine/worker.cjs"
+      ],
+      "suites": [
+        "tests/reprise-journal-banc-sans-marque-v1.cjs",
+        "tests/reprise-journal-dettes-a2r.cjs",
+        "tests/reprise-journal-barrage-japon.cjs",
+        "tests/reprise-journal-prolongations-parent.cjs",
+        "tests/reprise-journal-banc-mele-strict.cjs",
+        "tests/reprise-journal-banc-marque.cjs",
+        "tests/reprise-journal-banc-non-marque.cjs",
+        "tests/reprise-journal-roles-staff.cjs",
+        "tests/reprise-journal-banc-mele.cjs",
+        "tests/reprise-journal-suspendus-dimanche.cjs",
+        "tests/sauvegarde-journal-monde.cjs",
+        "tests/sauvegarde-journal-plantage-monde.cjs",
+        "tests/rejeu-journal-accord.cjs",
+        "tests/match-renvoi-journal-ancien.cjs",
+        "tests/match-renvoi-journal-main-direct.cjs",
+        "tests/match-renvoi-journal-version-invalide.cjs",
+        "tests/match-renvoi-journal-sans-version-demarque.cjs",
+        "tests/profile-purge-journal.cjs",
+        "tests/reprise-monde-journal-barrage-japon.cjs",
+        "tests/reprise-ancien-journal-journee.cjs",
+        "tests/reprise-ancien-journal-objectif-tresorerie.cjs",
+        "tests/rejeu-ancien-journal-juillet.cjs",
+        "tests/reprise-ancien-journal-decisions.cjs",
+        "tests/responsabilites-journal.cjs",
+        "tests/demande-unique-journal-main.cjs",
+        "tests/reprise-ancien-journal-semaine.cjs"
+      ]
+    },
+    "courrier-club": {
+      "fichiers": [
+        "native/engine/club-mail.cjs",
+        "native/engine/club-mail.json",
+        "native/engine/courrier-classe.cjs"
+      ],
+      "suites": [
+        "tests/club-mail-tour-lundi-plein.cjs",
+        "tests/courrier-sans-limite.cjs",
+        "tests/courrier-sans-limite-decisions.cjs",
+        "tests/courrier-changement-club.cjs",
+        "tests/traitement-courriers.cjs",
+        "tests/courriers-dettes-monde.cjs",
+        "tests/courrier-mise-au-plancher.cjs",
+        "tests/courrier-adieux.cjs",
+        "tests/club-mail-enseignements.cjs",
+        "tests/responsabilites-courrier.cjs",
+        "tests/club-mail.cjs"
+      ]
+    },
+    "histoire-club": {
+      "fichiers": [
+        "native/engine/histoire-club.cjs",
+        "native/engine/legendes-club.cjs",
+        "native/engine/memoire-club.cjs",
+        "native/engine/records-club.cjs",
+        "native/engine/records-club-etat.cjs"
+      ],
+      "suites": [
+        "tests/records-club.cjs",
+        "tests/legendes-club.cjs",
+        "tests/histoire-club.cjs"
+      ]
+    },
+    "conseil": {
+      "fichiers": [
+        "native/engine/conseil-jeu.cjs",
+        "native/engine/defis-conseil.cjs",
+        "native/engine/defis-depart.cjs"
+      ],
+      "suites": [
+        "tests/conseil-jeu.cjs"
+      ]
+    },
+    "recit-saison": {
+      "fichiers": [
+        "native/engine/recit-saison.cjs",
+        "native/engine/season-recap.cjs"
+      ],
+      "suites": [
+        "tests/season-recap.cjs"
+      ]
+    },
+    "selections": {
+      "fichiers": [
+        "native/engine/international-callups.cjs",
+        "native/engine/international-selections.cjs",
+        "native/engine/selection-direct.cjs"
+      ],
+      "suites": [
+        "tests/selectionneur-seul-ete-creation.cjs",
+        "tests/continuer-attente-selection.cjs",
+        "tests/feuille-selection-2.cjs",
+        "tests/selectionneur-ete-anciennes.cjs",
+        "tests/selectionneur-seul-ete-nomination.cjs",
+        "tests/selection-direct.cjs",
+        "tests/selection-direct-seul.cjs",
+        "tests/selection-direct-seul-ete.cjs",
+        "tests/selections-candidature.cjs",
+        "tests/selectionneur-seul-sans-dilemme.cjs",
+        "tests/selections-annonce-rejeu.cjs",
+        "tests/selections-annonce.cjs",
+        "tests/selections-groupe.cjs",
+        "tests/selectionneur-seul-jamais-fige.cjs",
+        "tests/selectionneur-seul-arrets.cjs",
+        "tests/selections-reputation.cjs",
+        "tests/selections-effets-simules.cjs",
+        "tests/reprise-selectionneur-seul.cjs",
+        "tests/reprise-selectionneur-seul-901.cjs",
+        "tests/reprise-selectionneur-seul-77.cjs"
+      ]
+    },
+    "transferts": {
+      "fichiers": [
+        "native/engine/affaires-transferts.cjs",
+        "native/engine/affaires-transferts.json",
+        "native/engine/budget-transferts.cjs",
+        "native/engine/budget-transferts.json",
+        "native/engine/calendrier-mutations.cjs",
+        "native/engine/calendrier-mutations.json",
+        "native/engine/club-transfers.cjs",
+        "native/engine/dernier-jour-mutations.cjs",
+        "native/engine/dernier-jour-mutations.json",
+        "native/engine/vente-joueurs.cjs",
+        "native/engine/vente-joueurs.json"
+      ],
+      "suites": [
+        "tests/transfert-rejeu-purge-signature-differee.cjs",
+        "tests/transfert-vente-avant-plafond.cjs",
+        "tests/budget-transferts.cjs",
+        "tests/dernier-jour-transferts-carriere.cjs",
+        "tests/transferts-1er-juillet.cjs",
+        "tests/affaires-transferts.cjs",
+        "tests/calendrier-mutations.cjs",
+        "tests/vente-joueurs.cjs"
+      ]
+    },
+    "club-cree": {
+      "fichiers": [
+        "native/engine/club-cree.cjs"
+      ],
+      "suites": [
+        "tests/club-cree.cjs",
+        "tests/club-cree-saison.cjs"
+      ]
+    },
+    "staff": {
+      "fichiers": [
+        "native/engine/prolongations-staff.cjs",
+        "native/engine/staff-completion.cjs",
+        "native/engine/staff-negociation.cjs",
+        "native/engine/staff-renouvellement.cjs"
+      ],
+      "suites": [
+        "tests/prolongations-staff.cjs",
+        "tests/staff-renouvellement.cjs",
+        "tests/staff-negociation.cjs"
+      ]
+    },
+    "sauvegarde": {
+      "fichiers": [
+        "native/engine/career-slots.cjs",
+        "native/engine/profile-safety.cjs"
+      ],
+      "suites": [
+        "tests/career-slots-rangement-volumineux.cjs",
+        "tests/career-slots-rangement-sans-resauvegarde.cjs",
+        "tests/career-slots-memoire-continuer.cjs",
+        "tests/career-slots-memoire-continuer-graine.cjs",
+        "tests/career-slots.cjs",
+        "tests/profile-safety-worker-3.cjs",
+        "tests/profile-safety-worker-2.cjs",
+        "tests/profile-safety-worker.cjs"
+      ]
+    }
+  }
+}

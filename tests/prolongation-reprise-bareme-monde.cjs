@@ -6,6 +6,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { gunzipSync } = require('node:zlib');
 const { ouvrir } = require('./helpers/carriere-monde.cjs');
+const { basculeReglesDeLaBase } = require('./helpers/mouvements-juillet.cjs');
 
 test('La prolongation à la reprise prend en compte le niveau de fin de saison', () => {
   const jeu = ouvrir({ hebdomadaire: true, rapide: true, testVm: true });
@@ -26,7 +27,9 @@ test('La prolongation à la reprise prend en compte le niveau de fin de saison',
       return { id: p.id, niveau: p.rating, saison: S.season };
     })())`));
 
-    const reprise = jeu.call('next_season', { confirmed: true });
+    // Fin de saison figée (e1a6d6e49) : la bascule garde les règles de sa base (piste C2 : les signatures des clubs gérés
+    // changent le marché et donc le barème de renouvellement).
+    const reprise = basculeReglesDeLaBase(jeu, () => jeu.call('next_season', { confirmed: true }));
     assert.equal(reprise.meta.season, finDeSaison.saison + 1);
     const salaires = JSON.parse(vm.run(`JSON.stringify((() => {
       const p = player(${JSON.stringify(finDeSaison.id)});

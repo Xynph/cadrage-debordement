@@ -2,6 +2,7 @@ extends RefCounted
 ## Finances › Transferts « Mercato par poste » (choix 16 de Léo, 07/12) : un bandeau (budget, solde du mercato, fins de
 ## contrat, marché) puis une ligne par poste, façon Effectif ; « Chercher » ouvre le Recrutement filtré sur le poste.
 ## L'avis du staff vient des besoins du recrutement du moteur (decisions.recruitment.needs), jamais d'un calcul d'écran.
+const LF = preload("res://ui/libelles_finance.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
@@ -47,8 +48,8 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 		var disponible := float(transfert.get("disponible", 0))
 		var total := float(transfert.get("enveloppe", 0)) + float(transfert.get("report", 0)) + float(transfert.get("rallonge", 0)) + float(transfert.get("reconstitue", 0))
 		var teinte := Charte.REPOS if disponible > 0.0 else Charte.PERTE
-		Brique._zone(bandeau, Rect2(8, 8, 584, zone.size.y - 16), vers_recrutement, "FinanceTransferLeft", "Budget de transferts disponible · ouvrir le Recrutement")
-		_etiquette(bandeau, 28, 38, "Budget de transferts", 360)
+		Brique._zone(bandeau, Rect2(8, 8, 584, zone.size.y - 16), vers_recrutement, "FinanceTransferLeft", LF.libelle("budget_transferts") + " disponible · ouvrir le Recrutement")
+		_etiquette(bandeau, 28, 38, LF.libelle("budget_transferts"), 360)
 		var rallonge := _rallonge(transfert)
 		var l := Pieces.largeur_pastille(rallonge[0], "money")
 		Pieces.pastille(bandeau, 580 - l, 16, rallonge[0], "money", "FinanceTransferExtension", "Rallonge du conseil : se demande au Recrutement, sur une offre hors budget", rallonge[1])
@@ -82,7 +83,12 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 	Brique._zone(bandeau, Rect2(x + 8, 8, large - 16, zone.size.y - 16), func(): F._open_wages(app, true), "FinanceTransferEnding", "Contrats qui finissent cette saison · ouvrir les Salaires")
 	_etiquette(bandeau, x + 20, 38, "Fins de contrat", large - 40)
 	var chiffre := _grand(bandeau, x + 20, 106, str(finissants), 58, Pieces.ORANGE if finissants > 0 else Charte.IVOIRE)
-	Brique._texte(bandeau, x + 34 + chiffre.size.x / C.density, 104, "cette saison · %d la suivante" % suivants, 20, Charte.IVOIRE_2, large - 60)
+	# La suite se dit plus court quand elle toucherait le filet de droite (12 px réels en 1280 × 720).
+	var suite_x := 34.0 + chiffre.size.x / C.density
+	var suite := "cette saison · %d la suivante" % suivants
+	for court: String in ["cette saison · %d ensuite" % suivants, "saison · %d ensuite" % suivants]:
+		if C.BODY.get_string_size(suite, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > large - 8.0 - suite_x: suite = court
+	Brique._texte(bandeau, x + suite_x, 104, suite, 20, Charte.IVOIRE_2, large - 60)
 	var effectif: Array = app.model.get("squad", [])
 	var pas := minf(14.0, (large - 40.0) / maxf(1.0, effectif.size()))
 	for i in effectif.size():
@@ -102,8 +108,8 @@ static func _bandeau(app: Control, canvas: Control, zone: Rect2) -> void:
 	Brique._zone(bandeau, Rect2(x, 8, 240, zone.size.y - 16), func(): F._open_wages(app, false), "FinanceTransferPayrollLien", "Salaires des joueurs, hors cotisations · ouvrir les Salaires")
 	bandeau.add_child(masse)
 	D.place(masse, Rect2(x, 0, 240, zone.size.y))
-	_etiquette(masse, 12, 56, "Masse joueurs", 224)
-	_grand(masse, 12, 112, G.salary_amount(payroll.players_weekly), 42, Charte.CONFIANCE)
+	_etiquette(masse, 12, 56, LF.libelle("salaires_joueurs"), 224)
+	_grand(masse, 12, 112, LF.montant_paie_de(payroll, "paid"), 42, Charte.CONFIANCE)
 	Brique._texte(masse, 12, 144, G.salary_period(true), 20, Charte.IVOIRE_2, 200)
 	var bouton := Brique._bouton(bandeau, Rect2(zone.size.x - 232, (zone.size.y - 68) * .5, 214, 68), "RECRUTEMENT", vers_recrutement, "ivoire", "search", "FinanceRecruitment")
 	bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -171,7 +177,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	var mouvements := ledger.filter(func(entree: Dictionary): return Journal._category(str(entree.get("title", "")))[0] == "Contrat").size()
 	var texte := P.plural(mouvements, "mouvement enregistré", "mouvements enregistrés")
 	var droite := largeur - 20.0
-	Brique._bouton(panneau, Rect2(droite - 190, 12, 190, 40), "Salaires", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
+	Brique._bouton(panneau, Rect2(droite - 190, 12, 190, 40), "Contrats", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
 	droite -= 206.0 + Pieces.largeur_pastille(texte, "renew")
 	Pieces.pastille(panneau, droite, 15, texte, "renew", "FinanceTransferMoves", "Contrats et transferts passés en caisse", Charte.IVOIRE, Charte.PANNEAU_3, func(): F._ouvrir_onglet(app, "cash"))
 	var etroit := Brique._etroit()
@@ -232,24 +238,37 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 		D.text(panneau, col.marche + 196, cy + 10, str(par_ligne[i]), 28, Charte.MORAL if par_ligne[i] > 0 else Charte.IVOIRE_2, 800, 70)
 		Brique._bouton(panneau, Rect2(col.chercher, cy - 24, largeur - col.chercher - 22.0, 48), "CHERCHER", chercher, "ivoire", "search", "FinancePosteChercher%d" % i).alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+static func _nom_court(joueur: Dictionary) -> String:
+	var nom := str(joueur.get("name", "—"))
+	return nom.substr(nom.find(" ") + 1) if nom.contains(" ") else nom
+
+static func _largeur_nom(joueur: Dictionary) -> float:
+	return C.BODY.get_string_size(_nom_court(joueur), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density
+
 ## Contrats du poste qui finissent cette saison : visage et nom, clic = contrat ; « +N » mène aux Salaires.
 static func _fins(app: Control, panneau: Control, groupe: Array, saison: int, x: float, cy: float, place: float, rang: int) -> void:
-	var finissants := groupe.filter(func(joueur: Dictionary): return joueur.get("contractEnd") != null and int(joueur.contractEnd) <= saison)
+	var finissants := groupe.filter(func(joueur: Dictionary): return not joueur.get("pretEntrant") is Dictionary and joueur.get("contractEnd") != null and int(joueur.contractEnd) <= saison)
 	if finissants.is_empty():
 		D.text(panneau, x, cy + 8, "—", 22, Charte.IVOIRE_2, 600)
 		return
 	var gauche := x
+	# Au plancher de 12 px (1280 × 720), les noms élargis se serrent (portraits et écarts) avant qu'un seul ne passe en « +N ».
+	var visage := 40.0
+	var besoin := 0.0
+	for joueur: Dictionary in finissants: besoin += 46.0 + _largeur_nom(joueur) + 14.0 + 8.0
+	var serre := C.dense() and besoin - 8.0 > place
+	if serre: visage = 32.0
 	for i in finissants.size():
 		var joueur: Dictionary = finissants[i]
 		var nom := str(joueur.get("name", "—"))
-		var court := nom.substr(nom.find(" ") + 1) if nom.contains(" ") else nom
-		var l := 46.0 + C.BODY.get_string_size(court, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density + 14.0
+		var court := _nom_court(joueur)
+		var l := visage + 6.0 + _largeur_nom(joueur) + (2.0 if serre else 14.0)
 		var reste := finissants.size() - i
 		if gauche + l > x + place - (74.0 if reste > 1 else 0.0):
 			Pieces.pastille(panneau, gauche, cy - 17, "+%d" % reste, "", "FinancePosteFins%d" % rang, "", Pieces.ORANGE, Charte.PANNEAU_3, func(): F._open_wages(app, true))
 			return
 		var id := str(joueur.get("id", ""))
 		Brique._zone(panneau, Rect2(gauche - 4, cy - 24, l, 48), func(): app.navigation_controller.open_entity({"kind": "player", "id": id, "section": "contract"}), "FinancePosteJoueur_" + id.validate_node_name(), "Consulter le contrat · " + nom)
-		Visuel.portrait(panneau, Rect2(gauche, cy - 20, 40, 40), joueur, Pieces.ORANGE, true)
-		D.text(panneau, gauche + 48, cy + 7, court, 19, Charte.IVOIRE, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
-		gauche += l + 8.0
+		Visuel.portrait(panneau, Rect2(gauche, cy - visage / 2.0, visage, visage), joueur, Pieces.ORANGE, true)
+		D.text(panneau, gauche + visage + (4.0 if serre else 8.0), cy + 7, court, 19, Charte.IVOIRE, 600, 0, HORIZONTAL_ALIGNMENT_LEFT, true)
+		gauche += l + (4.0 if serre else 8.0)

@@ -1,5 +1,6 @@
 extends VBoxContainer
 const G = preload("res://ui/carnet_skin.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const MatchProjection = preload("res://ui/immersive08/projection.gd")
 const CareerProgression = preload("res://ui/career_progression.gd")
@@ -248,7 +249,7 @@ func _stade_en_photo(container: SubViewportContainer, viewport: SubViewport) -> 
 	var photo:TextureRect=preload("res://ui/immersive08/components.gd").photo(id)
 	photo.name="MatchStadiumPhoto"
 	photo.tooltip_text=""
-	var identite:Dictionary=G.identity(app.model.get("club",{}))
+	var identite:Dictionary=G.identity(G.equipe_dirigee(app.model))
 	var tenue:=preload("res://ui/contextual/rooms/room_identity.gd")
 	preload("res://ui/banque_images.gd").recolorer(photo,id,tenue.primary(identite),tenue.secondary(identite))
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -315,8 +316,8 @@ func update_frame(value:Dictionary) -> void:
 		var press_due := ActionObligatoire.conference_en_attente(value)
 		var kickoff_today := CareerProgression.kickoff_allowed(value.meta)
 		var feuille_incomplete := kickoff_today and FeuilleMatch.incomplete(value.meta)
-		play.disabled=next.is_empty() or press_due or not kickoff_today or feuille_incomplete
-		play.tooltip_text = FeuilleMatch.infobulle(value.meta) if feuille_incomplete else "Courrier" if press_due else "Le coup d’envoi s’ouvre le jour de la rencontre." if not kickoff_today else ""
+		# La raison est écrite à la place du bouton par le bandeau d’avant-match (MatchKickoff).
+		Ferme.si(play, next.is_empty() or press_due or not kickoff_today or feuille_incomplete, "feuille" if feuille_incomplete else "courrier" if press_due else "pas_jour" if not kickoff_today else "saison_finie", FeuilleMatch.infobulle(value.meta) if feuille_incomplete else "", Ferme.ECRAN)
 		var season_done:bool=value.meta.get("canAdvanceSeason",false) or (value.meta.get("mode") not in ["france30","common"] and value.meta.get("phase")=="ended")
 		finish.disabled=not next.is_empty() or season_done
 		if next.is_empty():

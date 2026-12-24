@@ -6,6 +6,8 @@ static func short_name(id: String, full_name: String, model: Dictionary = {}) ->
 static func preparation_note(preparation: Dictionary) -> String:
 	var date := Club._calendar_date(str(preparation.get("nextDate","")))
 	var weeks := int(preparation.get("weeksUntil",0))
+	# Semaines comptées sur les jours (comme « Dans N j » de la barre du haut), pas sur l'indice de semaine du moteur.
+	if preparation.get("daysUntil") != null: weeks = maxi(1, ceili(float(preparation.daysUntil) / 7.0))
 	return "Prochain match le %s · %d semaine%s" % [date,weeks,"s" if weeks>1 else ""]
 
 static func name_for(model: Dictionary, id: String) -> String:

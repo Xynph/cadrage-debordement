@@ -18,6 +18,10 @@ function enregistrerAncienneJournee(partie, coupure) {
   try {
     // Témoin d'avant le lot : aucune rencontre mise au calendrier ni aucun match créé ne porte la version du renvoi.
     jeu.bridge.vm.run('versionRenvoiScoreCreation = undefined');
+    // Ni la durée des blessures d'aujourd'hui (22/12/2026) : elle change les rendez-vous de la reprise, donc le nombre d'actions notées.
+    jeu.bridge.vm.run('globalThis.nativeAncienBlessuresReelles = true');
+    // Ni le carton donné au fautif nommé (attributionMatch, 22/12/2026) : il change le joueur exclu, donc la suite du match.
+    jeu.bridge.vm.run('globalThis.nativeAncienAttribution = true');
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
     assert.equal(jeu.bridge.vm.run('S.history.length'), 66);

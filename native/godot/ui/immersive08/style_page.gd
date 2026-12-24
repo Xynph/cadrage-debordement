@@ -151,7 +151,7 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 	table.add_child(ligne)
 	D.place(ligne, zone)
 	var h := zone.size.y
-	if i % 2 == 1: D.rect(ligne, Rect2(0, 0, colonnes.large[0], h), Color(Charte.ENCRE, .22)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 	D.line(ligne, Vector2(0, h - 1), Vector2(LARGEUR, h - 1), Color(Charte.FILET, .5))
 	D.text(ligne, 22, h / 2.0 + 8, str(rangee.nom).to_upper(), 22, Charte.IVOIRE, 800, 184)
 	var n: Array = rangee.n
@@ -189,7 +189,7 @@ static func _ligne(table: Control, app: Control, i: int, zone: Rect2, colonnes: 
 	bouton.set_meta("centre", true)
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS)
-	var corps_texte := maxi(12, C.px(19))
+	var corps_texte := maxi(C.plancher, C.px(19))
 	bouton.add_theme_font_size_override("font_size", corps_texte)
 	# Loupe et mot centrés ensemble : l'icône colle à la marge gauche, les marges prennent donc tout le vide.
 	var icone_px := C.px(20)

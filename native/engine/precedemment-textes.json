@@ -1,0 +1,31 @@
+{
+  "_note": "Libellés de la ligne « Précédemment » du Bureau (14/12/2026). Données, pas règles : vocabulaire du club. Les variables {…} sont remplies par precedemment.cjs ; l'interface n'écrit aucun mot elle-même.",
+  "titre": "Précédemment",
+  "resultat": {
+    "victoire": "Victoire",
+    "nul": "Match nul",
+    "defaite": "Défaite"
+  },
+  "lieu": {
+    "domicile": "à domicile",
+    "exterieur": "à l'extérieur"
+  },
+  "ligne_resultat": "{resultat} {lieu} contre {adversaire}, {score}",
+  "essais": "{pour} {mot} à {contre}",
+  "essai": {
+    "un": "essai",
+    "plusieurs": "essais"
+  },
+  "bouge": {
+    "titre": "Ce qui a bougé",
+    "progres": "{joueur} passe un cap",
+    "recul": "{joueur} recule d'un cap",
+    "blessure": "{joueur} est blessé"
+  },
+  "attente": {
+    "courrier": {
+      "un": "1 courrier à traiter",
+      "plusieurs": "{n} courriers à traiter"
+    }
+  }
+}

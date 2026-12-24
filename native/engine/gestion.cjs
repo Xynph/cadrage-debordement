@@ -201,6 +201,7 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Vedette (club-budget.cjs) : un accord déjà trouvé avec l'agent (primeConvenue) reste honoré.
  const vedette=kind==='recruit'&&options?.primeConvenue===undefined&&typeof vedetteRefus==='function'?vedetteRefus(target):'';requireThat(!vedette,vedette);
  requireThat(!(kind==='renew'&&typeof jokerMedicalEst==='function'&&jokerMedicalEst(p.playerId)),'Un joker médical ne se prolonge pas.');
+ requireThat(!(kind==='renew'&&typeof pretEntrantEst==='function'&&pretEntrantEst(p.playerId)),'Un joueur en prêt ne se prolonge pas : son contrat reste à son club.');
  const parti=kind==='renew'&&typeof preContratRefusProlongation==='function'?preContratRefusProlongation(p.playerId):'';requireThat(!parti,parti);
  // Offre guidée (clauses-contrat.cjs) : prime en plus et clause libératoire, actives pour ce joueur le temps de la commande
  // (salaire minimum accepté abaissé, prime payée augmentée) ; la clause est posée sur le joueur à la signature.
@@ -249,6 +250,8 @@ module.exports.contratSigner=function nativeContratSigner(command,p,options){
  // Le président reprend la main si l'achat fait passer la trésorerie sous la réserve (president-reprise.cjs),
  // sauf pour un achat dans l'enveloppe de transferts fixée par le conseil.
  if(kind==='recruit'&&talk.status==='signed'&&typeof repriseApresAchat==='function'&&!(typeof budgetTransfertsExempte==='function'&&budgetTransfertsExempte()))repriseApresAchat(club(),avant);
+ // La prévision de la saison (masse annuelle, marge sous le plafond) suit le contrat signé sans attendre la clôture de la semaine.
+ if(talk.status==='signed'&&typeof budgetRafraichirPrevision==='function')budgetRafraichirPrevision();
  return {negotiation:{playerId:p.playerId,status:talk.status,message:talk.status==='signed'?'Contrat signé.':talk.message,fee:talk.fee,salary:talk.demandeExterne??talk.acceptedSalary,years:talk.years,...(extras?{clause:extras.niveau,clauseMontant:extras.montant}:{})}};
  }finally{if(extras)clausesFin();}
 };

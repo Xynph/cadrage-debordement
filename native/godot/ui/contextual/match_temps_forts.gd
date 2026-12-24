@@ -209,6 +209,9 @@ func retient(live: Dictionary) -> bool:
 	if etat == JEU or etat == SORTIE: return true
 	# Mi-temps ou fin pas encore montrées : le terrain 2D finit de jouer.
 	if etat == INTER and not cle_sortie(live).is_empty() and _image_en_retard(): return true
+	# Arrêt-décision tombé sur la toute dernière action de la période : le terrain n'a plus rien à jouer, mais la décision
+	# (ouverte ou attendue sous une fenêtre) passe avant la causerie, qui ne la recouvre jamais.
+	if etat == INTER and not cle_sortie(live).is_empty() and (not arret.is_empty() or not _arret_attendu.is_empty()): return true
 	var direct: Variant = live.get("direct")
 	if not direct is Dictionary: return false
 	var rencontre := str(direct.get("rencontre", "")) + "|"
@@ -482,6 +485,8 @@ func pause_image(voulue: bool) -> bool:
 		arret = {}
 		_pause_envoyee = false
 		between.montrer_arret({})
+		# Rien d'autre à jouer : la causerie retenue par la décision s'ouvre maintenant (sinon rien ne la réveillerait).
+		if is_instance_valid(view.director): view.director.call_deferred("sync")
 		return true
 	if not image_seule(): return false
 	pause_manager = voulue
@@ -586,6 +591,8 @@ func _lire(delta: float, reel: float) -> void:
 			stage.apply_frame(_image(_interpole(plan.scene, clampf(temps / mouvement, 0.0, 1.0)), false, int(plan.index)))
 	if mouvement > 0.0 and temps >= mouvement and not _plaque:
 		_plaque = true
+		# Contact en fin de course (pas quand l'essai suit) : coup sourd, avec ou sans animation de plaquage.
+		if str(plan.get("kind", "")) == "carry" and not (index + 1 < tf.plans.size() and str(tf.plans[index + 1].get("kind", "")) == "try"): _sonner("tackle")
 		_plaquer(plan)
 	if temps < float(plan.get("duree", 1.0)): return
 	# Le plan n'est fini qu'une fois joué à l'écran : les joueurs proches du ballon ont rejoint leur place.

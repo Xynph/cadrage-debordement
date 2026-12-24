@@ -54,7 +54,7 @@ static func ouvrir(canvas: Control, titre: String, couleur: Color, joueurs: Arra
 static func _taille(texte: String, taille: int, graisse: int, largeur: float) -> int:
 	var police: Font = C.font(graisse)
 	var t := taille
-	while t > 12 and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(t))).x > C.px(largeur) - 1.0:
+	while t > 12 and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(t))).x > C.px(largeur) - 1.0:
 		t -= 1
 	return t
 

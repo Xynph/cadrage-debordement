@@ -1420,11 +1420,12 @@ func ouvrir(ecran: Dictionary) -> Dictionary:
 						meilleur = ecart
 						premier = bouton
 				if premier == null: return {"statut": "echec", "note": "aucun bouton " + str(ecran.ouvrir_prefixe)}
+				# Nom lu AVANT l'appui : le bouton peut être libéré par la reconstruction de l'écran pendant `stabiliser`.
+				var ouvreur := str(premier.name)
 				premier.pressed.emit()
 				await stabiliser()
 				await stabiliser()
 				# « enchainer » : toute la liste dans l'ordre ; « @rouvrir » attend la réponse du moteur puis rouvre la même prolongation.
-				var ouvreur := str(premier.name)
 				for nom_suite: String in ecran.get("puis", []):
 					if nom_suite == "@rouvrir":
 						while app.waiting: await process_frame
@@ -1940,6 +1941,10 @@ func capturer(entree: Dictionary, o: Dictionary, taille: Vector2i) -> void:
 		if rang >= 0:
 			(pastilles[rang] as BaseButton).pressed.emit()
 			await stabiliser()
+	# CD_FILM_AUDIT_LIGNES=1 : listes de 4 lignes ou plus sans l'alternance commune (ui/audit_alternance.gd).
+	if OS.get_environment("CD_FILM_AUDIT_LIGNES") == "1":
+		var audit = load("res://ui/audit_alternance.gd")
+		for ligne in audit.rapport(audit.auditer(root)): print("AUDIT_LIGNE ", entree.id, " ", taille, "|", ligne)
 	if OS.get_environment("CD_FILM_AUDIT_TUILES") == "1":
 		for ligne in load("res://ui/retour_tuile.gd").auditer(self): print("AUDIT_TUILE ", entree.id, "|", ligne)
 	var prise: Dictionary = await image_stable()

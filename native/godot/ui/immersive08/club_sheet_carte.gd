@@ -477,6 +477,9 @@ static func _prochain(page: Control, panneau: Control) -> void:
 		var detail: String = lieu + " · " + page._date(suivant.get("date"), suivant.get("kickoffLocal")) + " · " + Club.competition_name(str(suivant.get("competitionId", "")), page.app.model)
 		var stade: Variant = suivant.get("venue")
 		if stade is String and not stade.is_empty(): detail += " · " + stade
+		# Petite fenêtre (12 px réels) : lieu et année abrégés quand la ligne ne tient pas, pour garder le stade.
+		if C.dense() and C.BODY.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density > 632.0:
+			detail = detail.replace("Extérieur", "Ext.").replace("Terrain neutre", "Neutre").replace("Domicile", "Dom.").replace(" %d · " % int(str(suivant.get("date", "0")).left(4)), " · ")
 		D.text(carte, 134, 70, detail, 20, Charte.IVOIRE_2, 600, 632)
 	else: D.text(carte, 24, 52, "Aucun match programmé", 24, Charte.IVOIRE_3, 600, 700)
 

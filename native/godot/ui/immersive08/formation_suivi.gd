@@ -9,6 +9,7 @@ extends Control
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Champs = preload("res://ui/immersive08/champs_charte.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const K = preload("res://ui/player_knowledge_text.gd")
@@ -108,6 +109,18 @@ func _monter(joueur: String) -> void:
 
 func _donnees() -> Dictionary:
 	return app.model.get("clubLife", {}).get("youthDevelopment", {})
+
+## Pourquoi les objectifs sont fermés (clé ou mot de ui/ferme.gd), « » quand ils sont ouverts. Le moteur ne donne que
+## `locked` (match en cours, séance déjà faite, ou hors saison régulière) : la cause se lit dans `meta`.
+func _motif_plan() -> String:
+	var data := _donnees()
+	if not data.get("enabled", false): return "a_activer"
+	if not data.get("locked", false): return ""
+	var cle: String = Ferme.periode(app)
+	if cle != "ferme": return cle
+	var meta: Dictionary = app.model.get("meta", {}) if app.model.get("meta") is Dictionary else {}
+	if meta.get("phase") != null and str(meta.get("phase")) != "league": return "Phase finale"
+	return "seance_faite" if bool(meta.get("trained", false)) else "ferme"
 
 # --- Briques ------------------------------------------------------------------------------------------------------------
 
@@ -259,7 +272,7 @@ func _dessiner_entete(montres: int) -> void:
 	var actif: bool = data.get("enabled", false)
 	x += float(_pastille(entete, x, 32, "SUIVI ACTIF" if actif else "SUIVI À DÉMARRER", VERT if actif else ORANGE, "YouthTrackingState", "", "check" if actif else "clock")[1]) + 12.0
 	if actif and data.get("locked", false):
-		_pastille(entete, x, 32, "OBJECTIFS VERROUILLÉS", ORANGE, "YouthDevelopmentLocked", "Ils se révisent avant la séance, hors match et pendant la saison régulière.", "lock")
+		Ferme.entete(entete, Rect2(x, 13, 0, 38), _motif_plan(), "YouthDevelopmentLocked", "Ils se révisent avant la séance, hors match et pendant la saison régulière.")
 	if data.get("canEnable", false):
 		var envoye: bool = etat.get("suivi_envoye", false) and app.waiting
 		var mot := "✓  Suivi démarré" if envoye else "Démarrer le suivi"
@@ -429,6 +442,7 @@ func _ligne(p: Dictionary, rang: int, y: float) -> void:
 	var ligne := _calque(liste, Rect2(18, y, LARGEUR - 36, PAS_LIGNE))
 	ligne.name = "YouthRow_" + id.validate_node_name()
 	ligne.set_meta("player_id", id)
+	load("res://ui/survol_ligne.gd").rayer_ligne(ligne, rang)
 	var fond := _bouton(ligne, Rect2(0, 1, LARGEUR - 36, PAS_LIGNE - 2), "YouthRowArea", _basculer.bind(id), Color(Charte.OR, 0.08) if choisi else Color.TRANSPARENT, Color.TRANSPARENT, 6.0, Color(1, 1, 1, 0.05))
 	fond.focus_mode = Control.FOCUS_NONE
 	if choisi: D.rect(ligne, Rect2(0, 1, 5, PAS_LIGNE - 2), Charte.OR, 2)
@@ -461,7 +475,9 @@ func _ligne(p: Dictionary, rang: int, y: float) -> void:
 	_objectif_ligne(ligne, p, m)
 	var minutes := _bouton(ligne, Rect2(2068, 10, 140, PAS_LIGNE - 20), "YouthMinutes", _fiche.bind(p, 2))
 	minutes.tooltip_text = "Minutes de carrière"
-	_texte(minutes, 98, 23, G.n(p.get("careerMinutes", 0)), 26, TURQUOISE, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
+	# « min » au plancher (1280 × 720) est plus large : le chiffre recule pour ne pas le toucher.
+	var fin_chiffre := minf(98.0, 136.0 - _mesure("min", 18, 600) - 8.0) if C.plancher > C.px(18) else 98.0
+	_texte(minutes, fin_chiffre, 23, G.n(p.get("careerMinutes", 0)), 26, TURQUOISE, 800, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 	_texte(minutes, 136, 25, "min", 18, Charte.IVOIRE_3, 600, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 ## Visage rond (maquette) : le disque sert de masque à l'image.
@@ -696,7 +712,9 @@ func _dessiner_barre() -> void:
 		var b := _bouton(barre, Rect2(x, 9 if empile else 17, large, 74 if empile else 58), "YouthObjective_" + cle, func():
 			_appliquer(_choisis(), "general" if cle == "general" else part, "" if cle == "general" else cle)
 			_dessiner_barre(), Color(Charte.OR, 0.14) if allume else Color(Charte.IVOIRE, 0.05), Charte.OR if allume else Color.TRANSPARENT, 12.0, Color(1, 1, 1, 0.09))
-		b.disabled = not actif or concernes.is_empty()
+		# Suivi à démarrer ou objectifs verrouillés : la pastille de tête dit pourquoi, la barre reste dessinée.
+		Ferme.si(b, not _motif_plan().is_empty(), _motif_plan(), "", Ferme.ECRAN)
+		Ferme.occupe(b, not actif or concernes.is_empty())
 		b.set_meta("allume", allume)
 		b.accessibility_name = nom.capitalize()
 		var teinte: Color = OBJECTIFS[cle][1] if n == 0 or not concernes.is_empty() else Charte.IVOIRE_3
@@ -725,7 +743,8 @@ func _dessiner_barre() -> void:
 			_dessiner_barre())
 		var puce := barre.get_node("YouthShare_" + plan) as Button
 		puce.tooltip_text = "%s · %s générale / ciblée" % [str(r[2]), str(r[0])]
-		puce.disabled = not actif
+		Ferme.si(puce, not _motif_plan().is_empty(), _motif_plan(), "", Ferme.ECRAN)
+		Ferme.occupe(puce, not actif)
 		if puce.disabled: puce.modulate = Color(1, 1, 1, 0.45)
 		elif choisis.any(func(p: Dictionary): return p.get("canPlan", false) and _remet_a_zero(p, _cible(p, plan))):
 			_alerte_remise(puce, large)
@@ -822,10 +841,10 @@ func _detail(p: Dictionary) -> void:
 			_fermer_detail())
 		suivre.text = "Objectif conseillé : %s →" % libelle
 		suivre.name = "YouthReviewApply"
-		suivre.disabled = app.waiting or not p.get("canPlan", false)
+		Ferme.si(suivre, not p.get("canPlan", false), _motif_plan() if not _motif_plan().is_empty() else "ferme")
+		Ferme.occupe(suivre, app.waiting)
 		actions.add_child(suivre)
 		if _remet_a_zero(p, _cible(p, str(conseille))):
-			suivre.tooltip_text = TEXTE_REMISE
 			var remise := Jauges.pastille("Progression ciblée remise à zéro", ORANGE, "warning", 18)
 			remise.name = "YouthPlanReset"
 			actions.add_child(remise)

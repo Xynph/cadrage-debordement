@@ -55,6 +55,8 @@ func executer() -> void:
 	var reste := G.euros(budget.get("disponible", 0))
 	var enveloppe := G.euros(Budget.season_total(budget))
 	# 1. Recrutement : bandeau en tête, à côté de la priorité du poste.
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement"); await poser(20)
 	verifier(app.find_child("CarnetMarket", true, false) != null, "écran Recrutement ouvert")
 	verifier(texte("RecruitmentTransferBudgetLabel").to_lower() == "restant", "libellé Recrutement (tuile Restant) : « %s »" % texte("RecruitmentTransferBudgetLabel"))
@@ -80,11 +82,12 @@ func executer() -> void:
 	# Synthèse « façon Effectif » (22/11/2026) : panneau « Transferts » en trois lignes Alloué / Engagé / Restant,
 	# plus la tuile « Transferts restants » du bandeau.
 	verifier(app.find_child("FinanceMetric1", true, false) != null, "panneau Transferts des Finances présent")
-	verifier(app.find_child("FinanceTransfersLeft", true, false) != null, "tuile « Transferts restants » présente")
-	verifier(texte("FinanceTransferBudgetAmount") == reste, "Restant Finances « %s » = disponible « %s »" % [texte("FinanceTransferBudgetAmount"), reste])
+	# Lot « un libellé = un chiffre » (22/12/2026) : le restant n'est plus répété (tuile et ligne retirées) ; il reste dans la barre d'onglets.
+	verifier(app.find_child("FinanceTransfersLeft", true, false) == null and app.find_child("FinanceTransferBudgetAmount", true, false) == null, "restant des transferts non répété dans la Synthèse")
+	verifier(texte("FinanceTabValeur_transfers") == reste, "Restant Finances (onglet) « %s » = disponible « %s »" % [texte("FinanceTabValeur_transfers"), reste])
 	verifier(texte("FinanceTransferBudgetAllocated").contains(enveloppe), "Alloué aux Finances : " + texte("FinanceTransferBudgetAllocated"))
 	verifier(not texte("FinanceTransferBudgetEngaged").is_empty(), "case Engagé présente")
-	verifier(app.find_child("FinanceMetric0", true, false) != null, "tuile Trésorerie conservée")
+	verifier(app.find_child("FinanceMetric0", true, false) == null and not texte("FinanceTabValeur_cash").is_empty(), "trésorerie dans la barre d'onglets seulement (tuile retirée)")
 	await capturer("budget-finances.png")
 	# 3. Offre hors budget : un joueur dont la prime dépasse le disponible ; le moteur rend le devis indisponible.
 	var hors_budget: Dictionary = {}

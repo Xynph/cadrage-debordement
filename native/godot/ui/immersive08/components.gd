@@ -22,10 +22,10 @@ const OR_VIF = Charte.OR_VIF
 const AMBER = Charte.N
 const ALERT = Charte.D
 const BLUE = Charte.IVOIRE_2
-const DISPLAY = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
-const MEDIUM = preload("res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf")
-const BOLD = preload("res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf")
-const EXTRA_BOLD = preload("res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf")
+const DISPLAY = preload("res://fonts/tabulaire/BarlowCondensed-SemiBold.tres")
+const MEDIUM = preload("res://fonts/tabulaire/BarlowCondensed-Medium.tres")
+const BOLD = preload("res://fonts/tabulaire/BarlowCondensed-Bold.tres")
+const EXTRA_BOLD = preload("res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres")
 const BODY = preload("res://fonts/DMSans.ttf")
 static var density := 1.0
 ## Plancher des corps de texte, en pixels de la coque (12 partout ; le Bureau le relève pendant sa construction pour
@@ -160,12 +160,16 @@ static func box(color: Color = PANEL, border: Color = Color.TRANSPARENT, radius:
 	style.bg_color = color
 	style.border_color = border
 	style.set_border_width_all(1 if border.a > 0 else 0)
-	style.set_corner_radius_all(radius if radius >= Charte.RAYON_PILULE else maxi(3, px(radius)))
+	# Coins concentriques : seuls les coins se resserrent ; l'ombre reste celle du rayon de la charte (carte = ombrée).
+	var coins := Charte.concentrique(radius)
+	style.set_corner_radius_all(coins if coins >= Charte.RAYON_PILULE else maxi(3, px(coins)))
 	style.anti_aliasing = true
 	style.content_margin_left = px(padding)
 	style.content_margin_right = px(padding)
 	style.content_margin_top = px(padding)
 	style.content_margin_bottom = px(padding)
+	# Carte aux coins concentriques : classée « carte » malgré son petit rayon (elle garde l'ombre des tuiles, voir `godot-coque-commune`).
+	if coins != radius: style.set_meta(Charte.CARTE_CONCENTRIQUE, true)
 	return Charte.ombrer(style, radius)
 
 static func font(weight: int = 600) -> Font:
@@ -173,6 +177,13 @@ static func font(weight: int = 600) -> Font:
 	if weight >= 700: return BOLD
 	if weight >= 600: return DISPLAY
 	return MEDIUM
+
+## Texte fait seulement de chiffres et de signes de nombre (« 30 », « 2029 », « 100 % », « 1:23 », « 16 700 € ») : DM Sans n'a pas de
+## chiffres de largeur fixe, Barlow Condensed oui. Les cellules de tableau le prennent en Barlow (`chiffres_fixes`) pour que la
+## colonne ne bouge plus quand une valeur change.
+static var _nombre := RegEx.create_from_string("^[0-9\\s\\x{00A0}\\x{202F}\\x{2009}.,:%€£$+\\-–−/×]*[0-9][0-9\\s\\x{00A0}\\x{202F}\\x{2009}.,:%€£$+\\-–−/×]*$")
+static func est_nombre(texte: String) -> bool:
+	return _nombre.search(texte) != null
 
 static func label(text: Variant, font_size: int = 22, color: Color = IVORY, display: bool = true, weight: int = 600) -> Label:
 	var control := Label.new()

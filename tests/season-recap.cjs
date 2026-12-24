@@ -198,6 +198,10 @@ function scenario(club, attendu) {
   const compteur = () => JSON.parse(run('JSON.stringify(S.blessuresSaison??null)'));
   try {
     let model = M.creer(jeu, club);
+    // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le récap ; la saison ratée du club 13 reste celle d'avant.
+    run('globalThis.nativeAncienCourbeAge = true');
+    // De même, carton tiré au hasard comme avant #2017 (23/12/2026) : le carton au fautif change toute la saison du club 40.
+    run('globalThis.nativeAncienAttribution = true');
     assert.equal(model.seasonRecap, null, 'pas de récap en début de saison');
     run('while(S.round<15&&S.phase!=="ended")finishRound();""');
     model = jeu.call('snapshot');
@@ -261,7 +265,7 @@ function scenario(club, attendu) {
     model = jeu.call('import', { text: signerExport(ancien, jeu.bridge.vm) });
     assert.equal(model.seasonRecap.injuries.count, 0);
     assert.equal(model.seasonRecap.injuries.longest, null);
-    const sans = x => { const { injuries, grades, mentions, quotes, ...reste } = x; return reste; };
+    const sans = x => { const { injuries, grades, mentions, quotes, recit, ...reste } = x; return reste; };
     assert.deepEqual(sans(model.seasonRecap), sans(r));
     assert.equal(compteur().nombre, 0);
     model = jeu.call('import', { text: signerExport(fichier, jeu.bridge.vm) });
@@ -330,3 +334,15 @@ if (arg >= 0) {
     }
   });
 }
+
+// Choix de Léo (14/12/2026) : hors des phases finales, la soirée de fin de saison dit « Non qualifié », jamais « Éliminé »
+// (qui ne se dit qu'après un match à élimination, par les mots BARRAGISTE, QUART DE FINALISTE…).
+test('Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »', () => {
+  const R = require('../native/engine/season-recap.cjs')();
+  assert.equal(R.WORDS.eliminated, 'NON QUALIFIÉ');
+  for (const mot of Object.values(R.WORDS)) assert.doesNotMatch(mot, /^ÉLIMINÉ$/u);
+  const faits = { verdict: { code: 'eliminated', regularRank: 12 }, injuries: 0, leagueSize: 14, xvMine: 0, seasonPlayer: null, launched: [], targetMet: false,
+    result: 0, mood: 60, moraleStart: 60, moraleEnd: 60, fill: 0.9, met: 0, total: 1, rankMissed: true, trustStart: 50, trustEnd: 50 };
+  const q = R.quotes(faits, { res: 7, jou: 5, rel: 5, fin: 5, sup: 5, con: 5, gen: 6 }, 'eliminated:12');
+  assert.doesNotMatch(q.res, /Éliminé/u, 'la citation du verdict ne dit pas « Éliminés » : ' + q.res);
+});

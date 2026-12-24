@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fiche joueur : rôles du poste → qualités clés (idée n° 1 de la revue FM27, option A choisie par Léo le 22/11/2026).
-## Le moteur ne connaît pas de rôles : cette table rugby (trois rôles par poste) n'est lue que par l'écran. Chaque rôle
+## Même table que le moteur (niveau-calcule.cjs, trois rôles par poste) ; l'écran consulte seulement : `set_player_role` reste
+## sans bouton, un autre rôle que le meilleur ne pouvant que baisser le Niveau (22/12/2026). Chaque rôle
 ## a quatre qualités clés (vert) et quatre utiles (bleu), prises dans les 36 attributs (attributesV2).
 ## Note du rôle = NIVEAU AU RÔLE (niveau-calcule.cjs, projection `niveauCalcule.roles` : poids du poste + qualités clés
 ## et utiles du rôle), montré en LETTRE E- à S+ comme le Niveau (décision de Léo du 24/11/2026 : jamais de chiffre) ;
@@ -9,6 +10,7 @@ extends RefCounted
 ## Carte Postes : liste des rôles triée par note (style Effectif), qualités du rôle choisi, terrain des 15 postes
 ## coloré par familiarité ; un clic sur un rôle surligne ses qualités dans la grille des attributs (bandes).
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const PlayerAttributes = preload("res://ui/player_attributes.gd")
@@ -202,7 +204,7 @@ static func _bouton(parent: Control, zone: Rect2, id: String, choisi: bool, acti
 static func _qualite(parent: Control, x: float, y: float, cle: String, valeur: Variant, couleur: Color, largeur: float, plage: Variant = null) -> void:
 	D.rect(parent, Rect2(x, y - 13, 12, 12), couleur, 6)
 	var en_plage: bool = plage is Dictionary and plage.has("min") and plage.has("max")
-	var texte := "%d-%d" % [int(plage.min), int(plage.max)] if en_plage else PlayerAttributes.caption(valeur)
+	var texte := Echelle.texte_plage(float(plage.min), float(plage.max)) if en_plage else PlayerAttributes.caption_qualite(valeur)
 	var taille := 17 if en_plage else 20
 	# Case du chiffre mesurée sur le texte réel (police plancher comprise, 1280 × 720) : une fourchette « 64-66 » n'est
 	# jamais coupée ; le libellé prend le reste (points de suspension s'il le faut).
@@ -243,6 +245,9 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 	var notre := K.owned(player)
 	var liste := roles_joueur(player, values, m).slice(0, LIGNES_MAX)
 	var y := 92.0
+	# Plancher de 12 px (1280 × 720) : la flèche du rôle choisi, plus large, garde de l'air avant le nom.
+	var etroit := C.density < .6
+	var x_nom := 57.0 if etroit else 50.0
 	for item: Dictionary in liste:
 		var r: Array = item.role
 		var choisi: bool = r[0] == e.role
@@ -250,8 +255,8 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		b.tooltip_text = "%s · %s" % [r[2], POSTE[r[1]]]
 		if choisi:
 			D.rect(card, Rect2(16, y, 8, 28), CLE, 3).name = "PlayerRoleSelection"
-			D.text(card, 30, y + 21, "▶", 16, Charte.CREME, 800, 20).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nom := D.text(card, 50, y + 21, r[2], 20, Charte.CREME if choisi else Charte.IVOIRE_2, 800 if choisi else 500, 175)
+			D.text(card, 27 if etroit else 30, y + 21, "▶", 16, Charte.CREME, 800, 20).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var nom := D.text(card, x_nom, y + 21, r[2], 20, Charte.CREME if choisi else Charte.IVOIRE_2, 800 if choisi else 500, 225 - x_nom)
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.text(card, 230, y + 21, "%s · %s" % [item.numero, POSTE[r[1]]], 18, Charte.CREME if choisi else Charte.IVOIRE_2, 500, 160).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if r[0] == son_role:
@@ -265,7 +270,7 @@ static func carte(card: Control, app: Control, player: Dictionary, values: Dicti
 		# Niveau au rôle en lettre (même échelle que le Niveau, jamais de chiffre) puis familiarité au poste du rôle.
 		var lettre := Notation.lettre_role(m, player, str(r[0]), int(item.numero), notre)
 		Familiarite.poser_note(card, 500, y + 22, lettre, 21, 44, "PlayerRoleNote_" + str(r[0])).tooltip_text = "%s · %s" % [r[2], Notation.texte_note(lettre)]
-		var fin := 556.0 + Familiarite.poser(card, 556, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
+		var fin := 548.0 + Familiarite.poser(card, 548, y + 20, Familiarite.niveau(player, int(item.numero)), 17, "PlayerRoleFamiliarite_" + str(r[0]))
 		# Ligne surlignée jusqu'au bout du mot de familiarité (« Naturel » au plancher de 12 px), avant la colonne des qualités.
 		if fin + 10.0 > 656.0: D.place(b, Rect2(16, y, minf(fin + 10.0, COL_X - 6.0) - 16.0, 28))
 		y += 29
@@ -349,7 +354,7 @@ static func apprendre(card: Control, app: Control, player: Dictionary, fin: floa
 	arret.tooltip_text = "Arrêter d'apprendre ce poste"
 	arret.accessibility_name = "Arrêter d'apprendre le poste " + Liste.nom_poste(cible)
 	arret.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	arret.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	arret.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 	arret.add_theme_color_override("font_color", Charte.IVOIRE_2)
 	arret.pressed.connect(func(): app._command("set_position_learning", {"playerId": str(player.get("id", "")), "numero": null}))
 	card.add_child(arret)
@@ -545,7 +550,7 @@ static func _encadre_en_cours(fond: Control, page: Control, app: Control, player
 	arret.text = "✕ Arrêter"
 	arret.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	arret.add_theme_font_override("font", C.font(700))
-	arret.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	arret.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: arret.add_theme_color_override(s, Charte.PERTE if s != "font_hover_color" else Charte.CREME)
 	for s in ["normal", "pressed", "focus"]: arret.add_theme_stylebox_override(s, _boite(Color.TRANSPARENT, Charte.PERTE, 2, Charte.RAYON_PILULE))
 	arret.add_theme_stylebox_override("hover", _boite(Color(Charte.PERTE, .55), Charte.PERTE, 2, Charte.RAYON_PILULE))
@@ -571,7 +576,7 @@ static func _encadre_en_cours(fond: Control, page: Control, app: Control, player
 		puce.tooltip_text = "%s · %s" % [r[2], POSTE[r[1]]]
 		puce.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		puce.add_theme_font_override("font", C.font(700))
-		puce.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+		puce.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 		for s in ["normal", "pressed", "focus"]: puce.add_theme_stylebox_override(s, _boite(Color.TRANSPARENT, Color(Charte.CREME, .3), 2, Charte.RAYON_PILULE))
 		puce.add_theme_stylebox_override("hover", _boite(Color(Charte.CREME, .18), Charte.CREME, 2, Charte.RAYON_PILULE))
 		puce.pressed.connect(func():

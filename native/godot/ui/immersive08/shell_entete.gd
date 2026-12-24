@@ -11,6 +11,7 @@ const G = preload("res://ui/game_skin.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Menu = preload("res://ui/menu_selection.gd")
 
 ## Chiffre clé de l'en-tête Effectif : gros chiffre et légende sur le fond sombre des blocs (comme
 ## « 65 aujourd’hui » de la fiche joueur), à la place des pastilles en petit texte vert sur vert.
@@ -19,7 +20,7 @@ static func _key_figure(row: Control, area: Rect2, index: int, item: Array) -> P
 	frame.name = "EffectifChiffre%d" % index
 	frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	var value := str(item[0])
-	var pixels := maxi(12,C.px(40))
+	var pixels := maxi(C.plancher,C.px(40))
 	var width := C.font(700).get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x / C.density
 	width = minf(width, area.size.x * .5)
 	var figure := D.text(frame,18,47,value,40,item[2],700,width+2)
@@ -51,7 +52,9 @@ static func _heading(parent: Node, app: Control) -> void:
 		app.minibar.visible=false
 		parent.add_child(app.minibar)
 		return
-	app.heading = D.text(row,-1,56 if app.route=="Bureau" else 76,"LE BUREAU" if app.route=="Bureau" else app.route.to_upper(),53,C.IVORY,800 if app.route=="Bureau" else 700,1190)
+	# Sélectionneur sans club : la page porte le nom de son entrée de menu.
+	var entree: Array = Menu.entree(app) if Menu.actif(app) else []
+	app.heading = D.text(row,-1,56 if app.route=="Bureau" else 76,"LE BUREAU" if app.route=="Bureau" else str(app.route if entree.is_empty() else entree[0]).to_upper(),53,C.IVORY,800 if app.route=="Bureau" else 700,1190)
 	app.heading.add_theme_font_override("font", Charte.TITRE_FICHE)
 	if app.route=="Bureau": _entete_bureau(row,app)
 	if Shell.COMPACT_ART.has(app.route):
@@ -143,7 +146,7 @@ static func onglet(caption: String, active: bool, callback: Callable) -> Button:
 	tab.set_meta("onglet_actif", active)
 	tab.custom_minimum_size.y = C.px(43)
 	tab.add_theme_font_override("font", C.DISPLAY)
-	tab.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	tab.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 	var fills := {"normal": C.IVORY if active else Color.TRANSPARENT, "hover": C.IVORY if active else C.RAISED,
 		"pressed": C.IVORY if active else C.SELECTED, "hover_pressed": C.IVORY if active else C.SELECTED, "disabled": Color.TRANSPARENT}
 	for state: String in fills:
@@ -218,8 +221,8 @@ static func _position_footer(row: Control) -> void:
 	# Panneau de conversation ouvert (scène obligatoire) : ces touches ne font plus rien, le pied de page reste caché.
 	# Ligne déjà sortie de l'arbre (coque en cours de reconstruction après une réponse du moteur) : pas d'arbre à fouiller.
 	shortcuts.visible=(compact or side_by_side) and row.is_inside_tree() and row.get_tree().root.find_child("ConversationEcran",true,false)==null
-	var shortcut_font := C.MEDIUM if compact else C.BODY
-	var shortcut_px := pixels if compact else maxi(12,C.px(17))
+	var shortcut_font: Font = C.MEDIUM if compact else C.BODY
+	var shortcut_px := pixels if compact else maxi(C.plancher,C.px(17))
 	var shortcut_height := shortcut_font.get_height(shortcut_px)
 	shortcuts.add_theme_font_override("font",shortcut_font)
 	shortcuts.add_theme_font_size_override("font_size",shortcut_px)

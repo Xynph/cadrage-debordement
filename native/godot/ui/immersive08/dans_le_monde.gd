@@ -281,8 +281,9 @@ static func _liste(page, y: float, bas: float, ligues: Array, liste: Array) -> v
 	for a: Dictionary in liste:
 		if yy + 72 > bas: break
 		var col := _couleur_ligue(ligues, str(a.ligue))
-		var ligne := D.rect(page, Rect2(x, yy, lw, 72), Charte.PANNEAU if i % 2 == 0 else Charte.PANNEAU_2, 10)
+		var ligne := D.rect(page, Rect2(x, yy, lw, 72), Color.TRANSPARENT, 10)
 		ligne.name = "MondeActu%d" % i
+		load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 		_survol(ligne)
 		_image(ligne, str(a.image), Rect2(8, 8, 96, 56), 8)
 		D.rect(ligne, Rect2(112, 10, 5, 52), col, 2)
@@ -317,8 +318,13 @@ static func _championnats(page, yv: float, ligues: Array) -> float:
 			var ly := 60.0 + j * 40.0
 			D.text(v, 16, ly + 26, str(j + 1), 17, l.couleur if j == 0 else Charte.IVOIRE_2, 800, 30)
 			_crest(v, club, Rect2(44, ly + 6, 28, 28))
-			D.text(v, 82, ly + 26, G.club_name(club), 17, Charte.IVOIRE, 700, vw - 150)
-			D.text(v, vw - 16, ly + 26, str(int(_n(club.get("points")))), 18, l.couleur if j == 0 else Charte.IVOIRE, 800, 50, HORIZONTAL_ALIGNMENT_RIGHT)
+			# Colonne étroite en 1280 × 720 : « XV » et « Rugby » en fin de nom tombent, puis le corps se resserre (12 px au plus bas).
+			var nom_club := G.club_name(club)
+			if C.dense(): nom_club = nom_club.trim_suffix(" XV").trim_suffix(" Rugby")
+			var points := str(int(_n(club.get("points"))))
+			var place_nom: float = vw - 82 - 16 - 8 - C.font(800).get_string_size(points, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(18)).x / C.density
+			D.fit_title(D.text(v, 82, ly + 26, nom_club, 17, Charte.IVOIRE, 700, place_nom), place_nom, 32, 1, 12)
+			D.text(v, vw - 16, ly + 26, points, 18, l.couleur if j == 0 else Charte.IVOIRE, 800, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 		var lid := str(l.id)
 		_cliquable(v, func(): page.open_target(page.app, "competition", lid), "MondeLigueLien%d" % k, str(l.nom))
 	var rangs := ceili(ligues.size() / float(par_ligne))

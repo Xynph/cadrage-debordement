@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "source": "Audit d'équilibre du 20/12/2026 (captures/equilibre-carriere/RAPPORT.md) : même loi que les blessures des espoirs (youth-matches.cjs) — 88 % de 1 à 4 semaines, 12 % de 5 à 16 semaines.",
+  "longues": { "part": 0.12, "semainesMin": 5, "semainesMax": 16 },
+  "sourceReelles": "Blessures du rugby pro réel (22/12/2026, captures/equilibre-carriere/BLESSURES-REEL.md) : surveillance du championnat anglais (2002-2019 : 43 % des joueurs de retour en 7 jours ou moins, 77 % en 28 jours ou moins, gravité moyenne 25 jours ; 2021-2023 : moyenne 38 à 39 jours). Rapportée aux seules blessures qui coûtent au moins un match (en semaines), la loi ci-dessous donne une absence moyenne d'environ 8 semaines (suivi récent), une blessure sur cinq de 13 à 30 semaines.",
+  "reelles": [
+    { "part": 0.28, "semainesMin": 1, "semainesMax": 2 },
+    { "part": 0.20, "semainesMin": 3, "semainesMax": 4 },
+    { "part": 0.32, "semainesMin": 5, "semainesMax": 12 },
+    { "part": 0.20, "semainesMin": 13, "semainesMax": 30 }
+  ]
+}

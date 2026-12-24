@@ -8,7 +8,7 @@ func _fond(parent: Control, model: Dictionary, next: Dictionary) -> void:
 	var photo := C.photo(id, Vector2.ZERO, true, .3)
 	photo.name = "MatchPosterPhoto"
 	photo.set_meta("photo_meteo", id)
-	var identite: Dictionary = G.identity(model.get("club", {}))
+	var identite: Dictionary = G.identity(G.equipe_dirigee(model))
 	BanqueImages.recolorer(photo, id, RI.primary(identite), RI.secondary(identite))
 	photo.tooltip_text = ""
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,7 +125,11 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 	pile.add_theme_constant_override("separation", M(10 if C.density >= .6 else 6))
 	zone.add_child(pile)
 	var venue := Present.fixture_venue(next, false)
-	var haut := texte("  ·  ".join([str(next.get("label", "")), venue].filter(func(x: String): return not x.is_empty())).to_upper(), 14, Charte.IVOIRE, true, 700)
+	# Match à élimination : le moteur écrit « Barrage d’accession · Barrage d’accession » (compétition = phase) ; une seule fois.
+	var titre_haut := str(next.get("label", ""))
+	var moities := titre_haut.split(" · ")
+	if moities.size() == 2 and moities[0] == moities[1]: titre_haut = moities[0]
+	var haut := texte("  ·  ".join([titre_haut, venue].filter(func(x: String): return not x.is_empty())).to_upper(), 14, Charte.IVOIRE, true, 700)
 	haut.name = "MatchFixtureVenue"
 	haut.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	haut.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -136,6 +140,8 @@ func _affiche(model: Dictionary, next: Dictionary, data: Dictionary, nous: int) 
 		var competition := str(next.get("international", {}).get("competitionId", "")) if Amicaux.selection(next) else "amical"
 		pile.add_child(CompetitionTag.rangee(haut, competition, model, "MatchFixtureCompetition", M(26)))
 	else: pile.add_child(haut)
+	var enjeu := _enjeu_pastilles("MatchEnjeu", 15)
+	if enjeu != null: pile.add_child(enjeu)
 	var clubs := [next.get("home", {}), next.get("away", {})]
 	var couleurs: Array[Color] = []
 	for club: Dictionary in clubs: couleurs.append(RI.primary(G.identity(club)))

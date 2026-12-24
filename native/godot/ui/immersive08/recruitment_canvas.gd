@@ -8,6 +8,9 @@ extends "res://ui/immersive08/recruitment_tableau.gd"
 ## Découpé sans changement : constantes et aides dans recruitment_socle.gd, puis en-tête, filtres, coût, lignes et tableau (chaîne d’héritage, voir le socle).
 const Socle = preload("res://ui/immersive08/recruitment_socle.gd")
 const Entete = preload("res://ui/immersive08/recruitment_entete.gd")
+const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
+const BasePage = preload("res://ui/immersive08/recrutement_base_page.gd")
+const RecherchesPage = preload("res://ui/immersive08/recrutement_recherches_page.gd")
 
 ## Points d’entrée publics (fiches, tests) : redéfinis ici, car `has_method` d’un script ne voit pas les statiques hérités.
 static func fenetre_courte(resume: String) -> String: return Entete.fenetre_courte(resume)
@@ -72,13 +75,28 @@ func _build() -> void:
 	if not sous.is_empty():
 		Pages.build(app, self, sous)
 		return
-	tab = clampi(int(state.get("immersive_tab", 2 if state.get("followed", false) else 0)), 0, TABS.size() - 1)
+	# Onglets « façon FM » (16/12) : Base des joueurs par défaut, Plan d'effectif, Meilleur XV, Recherches. Les vues
+	# d'avant (besoins, recherche, suivis, rapports, joker, prêts) gardent leurs numéros.
+	var onglet := int(state.get("immersive_tab", Onglets.SUIVIS if state.get("followed", false) else Onglets.BASE))
+	if Onglets.nouveau(onglet) and str(state.get("navigation_id", "")).is_empty():
+		tab = onglet
+		_nouvelle_page(onglet)
+		return
+	tab = clampi(onglet, 0, TABS.size() - 1)
 	# Onglet « Joker médical » : seulement quand le club a la règle ; sa page remplace tout ce qui suit le titre.
 	if int(state.get("immersive_tab", 0)) == Joker.ONGLET and Joker.disponible(app.model) and str(state.get("navigation_id", "")).is_empty():
 		tab = Joker.ONGLET
 		_header()
 		_tabs()
 		Joker.construire(self, app)
+		U.restore(app, self, "market")
+		return
+	# Onglet « Prêts » : seulement quand le club peut emprunter ; même principe.
+	if int(state.get("immersive_tab", 0)) == Emprunts.ONGLET and Emprunts.disponible(app) and str(state.get("navigation_id", "")).is_empty():
+		tab = Emprunts.ONGLET
+		_header()
+		_tabs()
+		Emprunts.construire(self, app)
 		U.restore(app, self, "market")
 		return
 	if not str(state.get("navigation_id", "")).is_empty():
@@ -106,6 +124,8 @@ func _build() -> void:
 	_table()
 	tiles = Control.new()
 	tiles.name = "RecruitmentBudgetTiles"
+	# Couvre le haut de la page : les tuiles sont cliquables, pas le fond (les onglets sont dessous).
+	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tiles)
 	D.place(tiles, Rect2(0, 0, WIDTH, 120))
 	cost = Control.new()
@@ -117,6 +137,19 @@ func _build() -> void:
 	# Une case de forme porte le même nom sur chaque ligne : on ne lui rend pas le focus (il sauterait en tête de liste).
 	if str(state.get("focus", "")).begins_with("FormeMatch"): state.focus = ""
 	U.restore(app, self, "market")
+	_apres_page()
+
+## Onglets « façon FM » : chacun dessine toute la page sous la rangée commune.
+func _nouvelle_page(onglet: int) -> void:
+	Onglets.construire(self, app, onglet)
+	if onglet == Onglets.BASE: BasePage.construire(self, app)
+	elif onglet == Onglets.RECHERCHES: RecherchesPage.construire(self, app)
+	elif onglet == Onglets.PLAN: PlanPage.construire_plan(self, app)
+	elif onglet == Onglets.XV: PlanPage.construire_xv(self, app)
+	U.restore(app, self, "market")
+	_apres_page()
+
+func _apres_page() -> void:
 	# Recherche ciblée restée ouverte (envoi du recruteur, retour depuis une fiche) : elle revient par-dessus.
 	load("res://ui/immersive08/recherche_ciblee.gd").rouvrir(app, self)
 	# Courrier « offre_transfert » (Réception) : ouvre directement les offres reçues.

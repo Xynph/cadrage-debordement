@@ -243,6 +243,41 @@ func arret_de_mi_temps() -> void:
 	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
 	check(scene is Dictionary and not scene.is_empty(), "%s : la causerie de mi-temps attend le manager" % ou)
 
+## Arrêt-décision sur la toute dernière action de la période : le terrain n'a plus rien à jouer après lui. Le panneau reste
+## seul à l'écran (la causerie de mi-temps ne le recouvre pas), puis « Reprendre le match » le ferme et la causerie s'ouvre.
+func arret_sur_derniere_action() -> void:
+	var r := regie()
+	_arret_mi_temps = true
+	var cle := str(r.arret.get("cle", ""))
+	var ou := "arrêt %s sur la dernière action" % cle
+	# Plus aucun fait après lui : le terrain est à jour, comme si l'arrêt tombait sur le dernier fait de la période.
+	r.between.terrain.repartir()
+	check(not r.between.terrain.en_retard(), "%s : plus rien à jouer après lui" % ou)
+	app.contextual_director.sync()
+	for k in 30: await process_frame
+	check(surface() != null and regie() == r, "%s : la vue du direct reste à l'écran" % ou)
+	if surface() == null or regie() != r:
+		check(false, "%s : la causerie a recouvert la décision" % ou)
+		return
+	check(not r.arret.is_empty() and r.between.arret.visible, "%s : la décision reste visible, avant la causerie" % ou)
+	check(r.retient(live()), "%s : la causerie attend la décision" % ou)
+	var scene: Variant = app.model.get("clubLife", {}).get("matchTalks", {}).get("scene")
+	check(scene is Dictionary and not scene.is_empty(), "%s : la causerie attend toujours le manager" % ou)
+	if r.between._choix_en_attente() and r.between.arret_options.get_child_count() > 0:
+		await clic(r.between.arret_options.get_child(0), "Option du staff")
+	if not r.arret.is_empty(): await clic(r.between.arret_reprendre, "Reprendre le match")
+	for k in 60: await process_frame
+	check(surface() == null, "%s : la causerie prend l'écran une fois la décision réglée" % ou)
+	check(_arrets_vus_une_fois(cle), "%s : la décision n'est ni perdue ni doublée" % ou)
+
+func _arrets_vus_une_fois(cle: String) -> bool:
+	var vus: Variant = app.management_ui.get("match_temps_forts_arrets")
+	if not vus is Array: return false
+	var n := 0
+	for v: Variant in vus:
+		if str(v).ends_with("|" + cle) or str(v) == cle: n += 1
+	return n == 1
+
 func capture(nom: String) -> void:
 	if captures.is_empty(): return
 	await settle(40)
@@ -330,7 +365,7 @@ func run() -> void:
 		check(false, "Le direct en temps forts s'ouvre")
 		finir()
 		return
-	if mode == "mi-temps":
+	if mode == "mi-temps" or mode == "derniere-action":
 		await run_mi_temps()
 		return
 	var depart := Time.get_ticks_msec()
@@ -398,13 +433,14 @@ func run_mi_temps() -> void:
 		await derouler()
 		if not regie().arret.is_empty():
 			if live().get("atBreak", false):
-				await arret_de_mi_temps()
+				if mode == "derniere-action": await arret_sur_derniere_action()
+				else: await arret_de_mi_temps()
 				break
 			await command("pause", {"paused": false})
 			await derouler()
 		if live().get("atBreak", false): break
 	print("MATCH_SYNCHRO_MI_TEMPS minutes=%d arret=%s office=%s duree=%d" % [minutes, str(_arret_mi_temps), str(_office_vu), (Time.get_ticks_msec() - depart) / 1000])
-	check(_arret_mi_temps, "Un arrêt-décision ouvert à la mi-temps avec des faits à jouer après lui")
+	check(_arret_mi_temps, "Un arrêt-décision ouvert à la mi-temps" + ("" if mode == "derniere-action" else " avec des faits à jouer après lui"))
 	finir()
 
 func finir() -> void:

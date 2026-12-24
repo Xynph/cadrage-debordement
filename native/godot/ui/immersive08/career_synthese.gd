@@ -19,6 +19,7 @@ const Identite = preload("res://ui/immersive08/creation_identite.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Accord = preload("res://ui/accord_manager.gd")
 const Objectif = preload("res://ui/immersive08/office_priorites_groupe.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const KEY := "immersive08_career_tab"
 const PLAN_KEY := "immersive08_career_plan_index"
 const LARGEUR := 2248.0
@@ -247,7 +248,7 @@ static func _mandats(app: Control, canvas: Control, data: Dictionary, zone: Rect
 	var courant := _ligne(app, lignes, Rect2(0, 0, lw, 102), 0, _vers(app, "details", "CareerTab_details"), "CareerMobility", "Dossiers de mobilité")
 	D.rect(courant, Rect2(0, 0, 6, 102), app.accent).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ligne_mandat(courant, app.model.club, G.club_name(app.model.club), P.league_name(app.model))
-	R.pastille(courant, 440, 58, G.season_label(depuis) + " →", SEMAINES, "calendar", "CareerMandatSaison")
+	R.pastille(courant, 454, 58, G.season_label(depuis) + " →", SEMAINES, "calendar", "CareerMandatSaison")
 	var rangee: Dictionary = {}
 	for ligue: Dictionary in app.model.get("leagues", []):
 		if ligue.get("id") != app.model.get("meta", {}).get("leagueId"): continue
@@ -311,7 +312,8 @@ static func _ligne_mandat(ligne: Control, club: Dictionary, nom: String, divisio
 		D.place(ecusson, Rect2(18, 18, 60, 66))
 	var titre := _texte(ligne, 96, 50, nom, 30, Charte.IVOIRE, 340, 700, false)
 	D.fit_title(titre, 340, 38, 1, 20)
-	_texte(ligne, 96, 82, division, 21, Charte.IVOIRE_2, 340, 500)
+	# Corps relevé au plancher (1280 × 720) : la division, plus large, passe sous la pastille des saisons au lieu de la frôler.
+	_texte(ligne, 96, 82 if C.px(21) >= C.plancher else 90, division, 21, Charte.IVOIRE_2, 340, 500)
 
 static func _rang(rang: int) -> String:
 	return "1er" if rang == 1 else "%de" % rang
@@ -514,7 +516,8 @@ static func _candidatures(app: Control, parent: Control, data: Dictionary, zone:
 		C.style_bouton_contour(bouton, 22)
 		bouton.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bouton.accessibility_name = "Activer les candidatures"
-		bouton.disabled = app.waiting or not data.get("available", false)
+		Ferme.si(bouton, not data.get("available", false), Ferme.periode(app))
+		Ferme.occupe(bouton, app.waiting)
 
 # --- Recrutement ------------------------------------------------------------------------------------------------------
 

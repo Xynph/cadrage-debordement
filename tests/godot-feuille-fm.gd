@@ -95,7 +95,7 @@ func tester() -> void:
 	app._navigate("Match")
 	await process_frame
 	var coup := app.find_child("MatchKickoff", true, false) as Button
-	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 0/23", "Feuille vide : coup d’envoi inactif")
+	verifier(coup != null and coup.disabled and coup.accessibility_description == "Fermé : Feuille 0/23", "Feuille vide : coup d’envoi inactif")
 	app._navigate("Composition")
 	await process_frame
 	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
@@ -142,6 +142,32 @@ func tester() -> void:
 	await process_frame
 	coup = app.find_child("MatchKickoff", true, false) as Button
 	var deleguer := app.find_child("MatchOpenDelegation", true, false) as Button
-	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
-	verifier(deleguer != null and deleguer.disabled and deleguer.tooltip_text == "Feuille 19/23", "Délégation inactive avec le compteur de places")
+	verifier(coup != null and coup.disabled and coup.accessibility_description == "Fermé : Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
+	verifier(deleguer != null and deleguer.disabled and deleguer.accessibility_description == "Fermé : Feuille 19/23", "Délégation inactive avec le compteur de places")
 	await capture("jour-de-match-feuille-incomplete")
+	# Pastille « Incomplète » du bandeau (14/12/2026) : rouge avec « Je fais moi-même » ; neutre quand le staff compose.
+	app._navigate("Composition")
+	await process_frame
+	var vides_staff := []
+	for poste in range(19, 23): vides_staff.append({"slot": poste, "playerId": null})
+	var manuel_rouge := _couleur_validite()
+	verifier(manuel_rouge == Color("e8736a") or manuel_rouge.r > manuel_rouge.b + .15, "Je fais moi-même : « Incomplète » en alerte (rouge)")
+	var liste_staff := app.find_child("FeuilleMode", true, false) as OptionButton
+	if liste_staff != null and await choisir(liste_staff, 2, "staff"):
+		# Le moteur peut compléter la feuille dès le réglage : on la revide pour juger la pastille d'une feuille incomplète.
+		if not await Parcours.command_wait(app, self, verifier, "set_lineup", {"changes": vides_staff}): return
+		app._navigate("Composition")
+		await process_frame
+		var pastille := app.find_child("TacticsValidity", true, false)
+		var staff_couleur := _couleur_validite()
+		verifier(pastille != null and staff_couleur.b > staff_couleur.r, "Le staff compose : « Incomplète » sans alerte rouge")
+		verifier(app.find_child("TacticsCorriger", true, false) != null, "Le staff compose : le clic mène toujours à la place à corriger")
+		liste_staff = app.find_child("FeuilleMode", true, false) as OptionButton
+		if liste_staff != null and await choisir(liste_staff, 0, "manuel"):
+			app._navigate("Composition")
+			await process_frame
+			verifier(_couleur_validite() == manuel_rouge, "Retour à « Je fais moi-même » : alerte rouge identique")
+
+func _couleur_validite() -> Color:
+	var mot := app.find_child("TacticsValidityTexte", true, false) as Label
+	return mot.get_theme_color("font_color") if mot != null else Color.BLACK

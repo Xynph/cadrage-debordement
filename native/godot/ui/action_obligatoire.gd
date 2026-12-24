@@ -17,7 +17,7 @@ extends RefCounted
 ## Dernier jour des transferts (08/12/2026) : son courrier attend une réponse (« Voir le dernier jour » ou « Laisser filer »).
 ## Courrier à trancher le jour même (ui/regle_courrier.gd, 10/12/2026) : courrier du club qui exige une réponse, et
 ## changement de date d'une rencontre.
-const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "doublon", "dernier_jour", "courrier"]
+const TYPES := ["rendez_vous", "selection", "conference", "conversation", "imprevu", "dilemme", "doublon", "dernier_jour", "courrier"]
 
 ## Actions obligatoires en attente dans le modèle, la plus ancienne d'abord ([] = Continuer disponible).
 static func en_attente(model: Dictionary) -> Array:
@@ -49,6 +49,8 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 			var Sheet = load("res://ui/national_sheet.gd")
 			if Sheet.incomplete(model.get("international", {})):
 				return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "feuille_selection"}]
+			# Sélectionneur seul qui dirige son match (22/12/2026) : feuille prête, « Continuer » mène au match comme au club.
+			if load("res://ui/amicaux.gd").selection(model.get("next")): return []
 			return [{"type": type, "id": "international:match-day/" + str(match_du_jour.get("id", "")), "ouvrir": "reception"}]
 		# Conférence de presse obligatoire (30/11/2026) : le moteur signale son courrier d'invitation (`mandatoryMail`) tant que
 		# la salle de presse n'a pas publié les réponses ; jamais en carrière de sélectionneur seul (pas de club à interroger).
@@ -69,6 +71,10 @@ static func _trouver(type: String, model: Dictionary) -> Array:
 		"imprevu":
 			var imprevu: Dictionary = load("res://ui/imprevu_fenetre.gd").attente(model)
 			if not imprevu.is_empty(): return [{"type": type, "id": str(imprevu.get("id", "")), "ouvrir": "imprevu"}]
+		# Dilemme de gestion (dilemmes-carriere.cjs) : choix à faire ; pendant la marge de revirement plus rien n'oblige.
+		"dilemme":
+			var dilemme: Dictionary = load("res://ui/dilemme_fenetre.gd").attente(model)
+			if load("res://ui/dilemme_fenetre.gd").obligatoire(model): return [{"type": type, "id": str(dilemme.get("id", "")), "ouvrir": "dilemme"}]
 		# Semaine de doublon (semaine-doublon.cjs, `arret`) : un titulaire manque au départ, ou un international rentre blessé.
 		"doublon":
 			var arret: Variant = load("res://ui/immersive08/doublon_page.gd").donnees(model).get("arret")
@@ -119,9 +125,14 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 	if str(action.ouvrir) == "conference":
 		app._open_press_conference()
 	elif str(action.ouvrir) == "feuille_selection":
+		# Feuille déjà ouverte (sélectionneur seul, feuille vide) : la première case à remplir s'allume, sinon l'appui semblerait mort.
+		var deja_feuille: bool = str(app.route) == "Sélections" and str(app.management_ui.get("international_section", "")) == "sheet"
 		app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+		if deja_feuille: load("res://ui/signe_decision.gd").signaler_plus_tard(app, _premiere_case_vide(model))
 	elif str(action.ouvrir) == "imprevu":
 		load("res://ui/imprevu_fenetre.gd").ouvrir(app)
+	elif str(action.ouvrir) == "dilemme":
+		load("res://ui/dilemme_fenetre.gd").ouvrir(app)
 	elif str(action.ouvrir) == "doublon":
 		var retour := str(action.id) == "doublon/retour"
 		var deja_doublon: bool = app.route == "Doublon"
@@ -134,6 +145,13 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		load("res://ui/conversation_panneau.gd").ouvrir(app, true)
 	elif str(action.ouvrir) == "conversation_groupe":
 		load("res://ui/conversation_panneau.gd").ouvrir(app, false, true)
+	elif str(action.type) == "selection" and _lettre_ouverte(app, str(action.id)):
+		# Lettre du match déjà ouverte en Réception : le clic suit son lien (« Préparer la feuille de match »), jamais inerte.
+		var event: Dictionary = {}
+		for mail: Dictionary in load("res://ui/immersive08/reception_canvas.gd").international_mail(model):
+			if "international:" + str(mail.id) == str(action.id): event = mail
+		if event.is_empty(): app.navigation_controller.open_entity({"kind": "menu", "route": "Sélections", "section": "sheet"})
+		else: load("res://ui/immersive08/reception_reponses.gd")._open_international(app, event)
 	elif str(action.ouvrir) == "rendez_vous":
 		var directeur: Variant = app.get("contextual_director")
 		if is_instance_valid(directeur): directeur.render_if_needed()
@@ -144,6 +162,21 @@ static func ouvrir(app: Control, model: Dictionary) -> bool:
 		ouvrir_courrier(app, str(action.id))
 		if deja: load("res://ui/signe_decision.gd").signaler_plus_tard(app, "InboxReplyBand")
 	return true
+
+## Nom de la première case vide de la feuille de la sélection (LineupSlot01…23 de la composition), sinon le motif de toutes les cases.
+static func _premiere_case_vide(model: Dictionary) -> String:
+	var feuille: Variant = model.get("international", {}).get("feuille") if model.get("international") is Dictionary else null
+	if feuille is Dictionary:
+		var cases: Array = []
+		if feuille.get("lineup") is Array: cases.append_array(feuille.lineup)
+		if feuille.get("reserves") is Array: cases.append_array(feuille.reserves)
+		for i in cases.size():
+			if cases[i] == null or str(cases[i]).is_empty(): return "LineupSlot%02d" % (i + 1)
+	return "LineupSlot*"
+
+## La lettre `id` est celle affichée en Réception.
+static func _lettre_ouverte(app: Control, id: String) -> bool:
+	return str(app.route) == "Réception" and str(app.management_ui.get("reception", {}).get("selected", "")) == id
 
 ## Ouvre la lettre dans son dossier et laisse son action au manager.
 static func ouvrir_courrier(app: Control, id: String, presse := false) -> void:

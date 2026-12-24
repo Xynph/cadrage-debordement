@@ -309,3 +309,20 @@ test('Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackle
   assert.equal(deduit[attendu].plaquages, 1, 'sans le fait : déduction par la place défensive');
   assert.equal(D.notesDuMatch([ligne], [course('zz')], 0)[attendu].plaquages, 1, 'fait inconnu de la feuille : repli');
 });
+
+test('Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute', () => {
+  // Retour testeur du 16/12/2026 (« les secondes bloquent à 59 ») : une minute sans fait à montrer laissait
+  // l’horloge du match 2D sur la précédente.
+  const jeu = ouvrir({ seed: 1002, matchHighlights: 'aucun' });
+  try {
+    let model = demarrer(jeu);
+    const retards = [];
+    for (let i = 0; i < 38 && !model.live.atBreak; i++) {
+      model = jeu.call('tick', { minute: true, temps_forts: 'aucun' });
+      if (model.live.paused && !model.live.atBreak) model = jeu.call('pause', { paused: false });
+      const d = model.live.direct;
+      if (d.horlogeMontree !== d.horloge) retards.push(d.horloge + ' montrée ' + d.horlogeMontree);
+    }
+    assert.deepEqual(retards, []);
+  } finally { jeu.fermer(); }
+});

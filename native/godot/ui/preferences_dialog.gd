@@ -1,5 +1,6 @@
 extends RefCounted
 const SonPrefs := preload("res://audio/sound_preferences.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const G = preload("res://ui/carnet_skin.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -42,9 +43,9 @@ static func open(app: Control, profile: RefCounted) -> AcceptDialog:
 	reset.name = "PreferencesReset"
 	reset.custom_minimum_size.y = dialog.get_ok_button().custom_minimum_size.y
 	reset.pressed.connect(parts.reset)
-	var initial_salary_period := str(profile.data.salary_period)
+	var initial_salary_period := str(profile.data.salary_period) + str(profile.data.get("attributs_echelle","100"))
 	var close := func():
-		if initial_salary_period != str(profile.data.salary_period): app.call_deferred("_render",false)
+		if initial_salary_period != str(profile.data.salary_period) + str(profile.data.get("attributs_echelle","100")): app.call_deferred("_render",false)
 		dialog.queue_free()
 	dialog.confirmed.connect(close)
 	dialog.canceled.connect(close)
@@ -140,6 +141,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	motion_label.tooltip_text = calme
 	motion.tooltip_text = calme
 	var camera := _choice(comfort,"Caméra préférée",["TV","Vue de dessus","Action"],"PreferencesCamera")
+	var camera_ferme := Ferme.etiquette(camera.get_parent(), Rect2(), "mode_calme", "PreferencesCameraClosed")
 	var quality := _choice(comfort,"Qualité de la scène",["Économie","Équilibrée","Détaillée"],"PreferencesQuality")
 	# Réglages du match 3D (match_3d.gd) : leur ligne entière disparaît avec lui.
 	for reglage: Control in [camera,quality]: reglage.get_parent().visible = Match3D.actif()
@@ -165,18 +167,14 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 			LeagueDetail.open_career(app))
 		choose.name = "PreferencesLeagueDetail"
 		comfort.add_child(choose)
-	# Réglage de la carrière (envoyé au moteur, pas au profil) : absent hors carrière, grisé en match ou en fin de partie.
-	var decisions: Variant = app.model.get("decisions") if not depuis_accueil and app._has_career() else null
-	var difficulty: Variant = decisions.get("difficulty") if decisions is Dictionary else null
-	if difficulty is Dictionary and not difficulty.get("options", []).is_empty():
-		comfort.add_child(C.label("ADVERSAIRES",20,C.GOLD,true,700))
-		var options: Array = difficulty.options
-		var opponent := _choice(comfort,"Entraîneurs adverses",options.map(func(option: Dictionary): return str(option.get("label", ""))),"PreferencesOpponentLevel")
-		var ids: Array = options.map(func(option: Dictionary): return option.get("id"))
-		opponent.select(ids.find(difficulty.get("selected")))
-		opponent.disabled = not difficulty.get("available", false)
-		opponent.item_selected.connect(func(index: int):
-			if not app._command("set_opponent_level", {"level":ids[index]}): opponent.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
+	# Conseil exigeant ou détente (native/engine/renvoi-manager.cjs) : même réglage que l'écran Réglages (ui/reglages_images.gd, _conseil).
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if not depuis_accueil and app._has_career() else null
+	if renvoi is Dictionary:
+		var conseil := _choice(comfort,"Conseil",["Exigeant","Détente"],"PreferencesConseil")
+		conseil.select(1 if bool(renvoi.get("detente", false)) else 0)
+		if Ferme.si(conseil, str(renvoi.get("etape", "")) == "sans_club", "sans_club", "", Ferme.ECRAN): Ferme.etiquette(conseil.get_parent(), Rect2(), "sans_club", "PreferencesConseilClosed")
+		conseil.item_selected.connect(func(index: int):
+			if not app._command("renvoi_detente", {"oui":index == 1}): conseil.select(1 - index))
 	comfort.add_child(C.label("SAUVEGARDE",20,C.GOLD,true,700))
 	var autosave := _choice(comfort,"Sauvegarde automatique",["Chaque jour","Chaque semaine","Chaque mois"],"PreferencesAutosave")
 	# Guide des premiers pas de Gabi : pastille pour le masquer ou le remettre (profil du guide, hors carrière).
@@ -194,12 +192,28 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		premiers_pas.toggled.connect(func(value: bool):
 			if value: PremiersPasGuide.remettre(guide_profile)
 			else: PremiersPasGuide.masquer(guide_profile))
+	var voix_gabi := G.h(12); comfort.add_child(voix_gabi)
+	var voix_label := G.label("Voix de Gabi",14); G.fill(voix_label); voix_gabi.add_child(voix_label)
+	var voix_bouton := CheckButton.new()
+	voix_bouton.name = "PreferencesGabiVoice"; voix_bouton.custom_minimum_size.y = 36
+	voix_bouton.accessibility_name = "Voix de Gabi"
+	voix_gabi.add_child(voix_bouton)
+	voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
+	voix_bouton.toggled.connect(func(value: bool): profile.set_value("gabi_voice",value))
+	if app.route != "Match":
+		var revoir_accueil := Button.new()
+		revoir_accueil.name = "PreferencesRevoirAccueil"; revoir_accueil.text = "Revoir l'accueil de Gabi"
+		revoir_accueil.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		revoir_accueil.pressed.connect(func(): app.call_deferred("_revoir_accueil"))
+		comfort.add_child(revoir_accueil)
 	autosave.tooltip_text = "Sauvegarde complète à la fin d’une avance du calendrier. Chaque décision est notée aussitôt ; la fermeture et « Sauvegarder » enregistrent toujours tout."
 	var sound_profile: RefCounted = app.soundscape.preferences if is_instance_valid(app.soundscape) else null
 	_titre_info(sound,"MIXAGE DE L’INTERFACE ET DU STADE","Les sons d’interface et l’ambiance du stade ont chacun leur volume. 0 coupe le canal. L’ambiance accompagne le direct visible. Le volume global garde son réglage.")
 	var interface_volume := _volume(sound,"Sons d’interface","PreferencesInterfaceVolume")
 	var stadium_volume := _volume(sound,"Ambiance du stade","PreferencesStadiumVolume")
 	var match_sounds := _flag(sound,"Sons de match (public, sifflets, ambiance du stade)","PreferencesMatchSounds")
+	var music_volume := _volume(sound,"Musique","PreferencesMusicVolume")
+	var music_on := _flag(sound,"Musique","PreferencesMusicOn")
 	if SonPrefs.coupe():
 		titre_son.visible = false
 		(volume.get_parent() as Control).visible = false
@@ -219,7 +233,7 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	screen.disabled = screen_count == 0
 	screen.tooltip_text = "Automatique conserve l’écran choisi au lancement. Un écran sélectionné est mémorisé."
 	var salary_period := _choice(display,"Affichage des salaires",["Hebdomadaire","Mensuel","Annuel"],"PreferencesSalaryPeriod")
-	salary_period.tooltip_text = preload("res://ui/salary_display.gd").CONVENTION
+	var attribute_scale := _choice(display,"Échelle des qualités",["Sur 100","Sur 20"],"PreferencesAttributeScale")
 	var stadium := _choice(display,"Éclairage du stade",["Jour","Soirée"],"PreferencesStadiumLighting")
 	stadium.get_parent().visible = Match3D.actif()
 	# « Continuer » s'arrête toujours sur un match, un rendez-vous ou une décision obligatoire ; en plus :
@@ -247,11 +261,13 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 	var refresh := func():
 		volume.set_value_no_signal(profile.data.volume)
 		motion.set_pressed_no_signal(profile.data.reduced_motion)
+		voix_bouton.set_pressed_no_signal(bool(profile.data.get("gabi_voice",true)))
 		camera.select(["tv","tactical","action"].find(profile.data.camera))
-		camera.disabled = profile.data.reduced_motion
-		camera.tooltip_text = "Choix différé : le mode calme utilise une caméra tactique fixe." if profile.data.reduced_motion else "Caméra appliquée à la scène du match."
+		camera_ferme.visible = Ferme.si(camera, profile.data.reduced_motion, "mode_calme", "Le mode calme utilise une caméra tactique fixe.", Ferme.ECRAN)
+		if not profile.data.reduced_motion: camera.tooltip_text = "Caméra appliquée à la scène du match."
 		quality.select(["economy","balanced","detail"].find(profile.data.quality))
 		salary_period.select(["weekly","monthly","annual"].find(profile.data.salary_period))
+		attribute_scale.select(maxi(0,["100","20"].find(str(profile.data.get("attributs_echelle","100")))))
 		stadium.select(1 if profile.data.stadium == "evening" else 0)
 		continue_injuries.select(1 if profile.data.get("continue_injuries") == "effectif" else 0)
 		continue_rythme.select(maxi(0,["express","equilibre","complet"].find(str(profile.data.get("continue_rythme","equilibre")))))
@@ -268,7 +284,11 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		interface_volume.editable = sound_profile != null
 		stadium_volume.editable = sound_profile != null
 		match_sounds.disabled = sound_profile == null
+		music_volume.editable = sound_profile != null
+		music_on.disabled = sound_profile == null
 		if sound_profile != null:
+			music_volume.set_value_no_signal(sound_profile.get_value("music_volume"))
+			music_on.set_pressed_no_signal(sound_profile.get_flag("music_on"))
 			interface_volume.set_value_no_signal(sound_profile.get_value("interface_volume"))
 			stadium_volume.set_value_no_signal(sound_profile.get_value("stadium_volume"))
 			match_sounds.set_pressed_no_signal(sound_profile.get_flag("match_sounds"))
@@ -286,6 +306,10 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		profile.set_value("salary_period",["weekly","monthly","annual"][index])
 		refresh.call()
 		if en_page: app.call_deferred("_render",false))
+	attribute_scale.item_selected.connect(func(index: int):
+		profile.set_value("attributs_echelle",["100","20"][index])
+		refresh.call()
+		if en_page: app.call_deferred("_render",false))
 	quality.item_selected.connect(func(index: int): profile.set_value("quality",["economy","balanced","detail"][index]); refresh.call())
 	screen.item_selected.connect(func(index: int): profile.set_value("display_screen",index-1); refresh.call())
 	stadium.item_selected.connect(func(index: int): profile.set_value("stadium",["day","evening"][index]); refresh.call())
@@ -300,6 +324,12 @@ static func _fill(app: Control, profile: RefCounted, content: VBoxContainer, qui
 		refresh.call())
 	match_sounds.toggled.connect(func(value: bool):
 		if sound_profile != null: sound_profile.set_value("match_sounds",value)
+		refresh.call())
+	music_volume.value_changed.connect(func(value: float):
+		if sound_profile != null: sound_profile.set_value("music_volume",int(value))
+		refresh.call())
+	music_on.toggled.connect(func(value: bool):
+		if sound_profile != null: sound_profile.set_value("music_on",value)
 		refresh.call())
 	var display_row := G.h(8); display.add_child(display_row)
 	var fullscreen := G.button("Plein écran",app._set_display_mode.bind(Window.MODE_FULLSCREEN),true)

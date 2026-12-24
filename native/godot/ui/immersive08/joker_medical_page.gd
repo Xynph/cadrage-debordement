@@ -3,6 +3,8 @@ extends RefCounted
 ## validée le 07/12/2026) : compteurs en haut, absents à gauche et jokers engagés dessous, blessé comparé aux
 ## candidats, frise de la saison. Bloc du courrier du médecin (maquette A). Rien sans clubLife.jokerMedical.available.
 const C = preload("res://ui/immersive08/components.gd")
+const Ferme = preload("res://ui/ferme.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
@@ -19,7 +21,8 @@ const ORANGE := Color("eaa448")
 const BLEU := Color("5fa8ea")
 const VIOLET := Color("ad8ee6")
 ## Pastille courte d'un candidat verrouillé (verrou du moteur).
-const VERROUS := {"plafond": "PLAFOND", "non_forme": "NON-JIFF", "refus_club": "REFUS CLUB", "gestion": "A2R"}
+## Motif du verrou (moteur) → mot commun des commandes fermées (ui/ferme.gd). Non formé : le quota de non-JIFF est atteint.
+const VERROUS := {"plafond": "plafond", "non_forme": "quota", "refus_club": "refus_club", "gestion": "reglement"}
 const MOIS := ["JANV.", "FÉVR.", "MARS", "AVR.", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
 const H_LIGNE := 74.0
 const L_TABLE := 1672.0
@@ -148,7 +151,7 @@ static func _bouton(parent: Node, zone: Rect2, texte: String, action: Callable, 
 	b.text = texte
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", Charte.TITRE_GRAS)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	for etat: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(etat, Charte.ENCRE if plein else Charte.IVOIRE)
 	for etat: String in ["normal", "hover", "pressed"]:
@@ -313,7 +316,7 @@ static func _qualites(ligne: Control, p: Dictionary, notre: bool) -> void:
 	for q: Array in QUALITES:
 		var valeur: Variant = attributs.get(q[1])
 		var connu: bool = valeur is int or valeur is float
-		_texte(ligne, q[0] + 38.0, 46, Attributs.caption_joueur(p, q[1], valeur) if connu else "—", 22 if connu else 20, Charte.couleur_attribut(valeur) if connu else Charte.IVOIRE_3, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
+		_texte(ligne, q[0] + 38.0, 46, Attributs.caption_joueur(p, q[1], valeur) if connu else "—", 22 if connu else 20, Echelle.couleur(valeur) if connu else Charte.IVOIRE_3, 800, 76, HORIZONTAL_ALIGNMENT_CENTER)
 
 static func _identite(ligne: Control, app: Control, p: Dictionary, nom: String, age: Variant, notre: bool) -> void:
 	_visage(ligne, p, Rect2(16, 9, 56, 56))
@@ -387,7 +390,7 @@ static func _table(page: Control, app: Control, v: Dictionary, blesse: Dictionar
 		var actif: bool = str(choisi.get("playerId", "")) == cid
 		if actif: _fond(ligne, Rect2(1, 1, L_TABLE - 2, H_LIGNE - 2), Charte.PANNEAU_3, 8, Charte.IVOIRE)
 		else:
-			if i % 2 == 1: _fond(ligne, Rect2(0, 0, L_TABLE, H_LIGNE), Color(Charte.CREME, .03), 0)
+			load("res://ui/survol_ligne.gd").rayer_ligne(ligne, i)
 			D.line(ligne, Vector2(0, H_LIGNE - 1), Vector2(L_TABLE, H_LIGNE - 1), Color(Charte.FILET, .6))
 		_zone(ligne, Rect2(0, 0, L_TABLE, H_LIGNE), _choisir.bind(app, "joker_candidat", cid, "JokerChoisir_" + _cle(cid)), "JokerChoisir_" + _cle(cid), str(c.name), 8)
 		var cellules := Control.new()
@@ -410,10 +413,7 @@ static func _table(page: Control, app: Control, v: Dictionary, blesse: Dictionar
 			_pilule(cellules, 1522 - _largeur_pilule(texte) / 2.0, 21, texte, VERT)
 		if verrou != null:
 			cellules.modulate.a = .42
-			var court := str(VERROUS.get(str(verrou), "FERMÉ"))
-			var largeur := _largeur_pilule(court, 15)
-			_pilule(ligne, 1572 - largeur / 2.0, 22, court, ROUGE, "JokerVerrou_" + _cle(cid), 15)
-			(ligne.find_child("JokerChoisir_" + _cle(cid), false, false) as Button).tooltip_text = str(c.get("raison", ""))
+			Ferme.etiquette(ligne, Rect2(1500, 0, 160, H_LIGNE), str(VERROUS.get(str(verrou), "ferme")), "JokerVerrou_" + _cle(cid), str(c.get("raison", "")))
 			continue
 		var cote := C.reach(46.0)
 		var negocier := _bouton(ligne, Rect2(L_TABLE - cote - 12, (H_LIGNE - cote) / 2.0, cote, cote), "→", joker_negocier.bind(app, c, blesse), "JokerNegocier_" + _cle(cid), actif, 26)

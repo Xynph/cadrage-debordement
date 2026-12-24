@@ -124,6 +124,12 @@ function jouerLeMatch(jeu, model, { delegue = true } = {}) {
     if (!model.selection.valid) model = jeu.call('promote_cover', { confirmed: true });
     depart = jeu.brut('begin_match');
   }
+  // Un rendez-vous du club (conseil : projection financière négative, etc.) né entre les commandes du jour : réglé, puis le coup d'envoi.
+  if (!depart.ok && /Rendez-vous du club/u.test(String(depart.error))) {
+    model = jeu.regler(jeu.call('snapshot'));
+    if (!model.selection.valid) model = jeu.call('auto_lineup');
+    depart = jeu.brut('begin_match');
+  }
   assert.equal(depart.ok, true, 'begin_match : ' + depart.error);
   model = skipMatchTalk(depart.model, jeu.call);
   if (!delegue) return model;

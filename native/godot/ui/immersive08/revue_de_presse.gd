@@ -105,7 +105,7 @@ static func _lignes(police: Font, texte: String, px: int, largeur_px: float) -> 
 
 ## Texte à retour automatique posé à (x, y) sur `w` ; rend sa hauteur en unités du gabarit.
 static func _t(parent: Node, x: float, y: float, w: float, texte: String, police: Font, taille: float, couleur: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, max_lignes: int = 0, ratio: float = 1.25, nom: String = "") -> float:
-	var px := maxi(12, C.px(taille))
+	var px := maxi(C.plancher, C.px(taille))
 	var etiquette := Label.new()
 	if not nom.is_empty(): etiquette.name = nom
 	etiquette.text = texte
@@ -132,7 +132,7 @@ static func _t(parent: Node, x: float, y: float, w: float, texte: String, police
 ## Titre sur une ligne : la taille descend jusqu'à ce que le texte tienne dans `w` (plancher `mini`), puis deux lignes.
 static func _titre_une_ligne(parent: Node, x: float, y: float, w: float, texte: String, police: Font, taille: float, mini: float, couleur: Color, nom: String = "") -> float:
 	var t := taille
-	while t > mini and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(t))).x > C.px(w):
+	while t > mini and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(t))).x > C.px(w):
 		t -= 2.0
 	# Anton déborde sa ligne (hauteur de police ≈ 1,5 fois le corps) : on garde un peu d'air sous les capitales.
 	return _t(parent, x, y, w, texte, police, t, couleur, HORIZONTAL_ALIGNMENT_LEFT, 2, 1.04, nom) + t * 0.18
@@ -279,7 +279,7 @@ static func _pilule(page: Control, zone: Rect2, texte: String, choisi: bool, act
 		b.add_theme_color_override(cle, Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	b.add_theme_color_override("font_hover_color", Charte.PANNEAU if choisi else Charte.IVOIRE)
 	b.add_theme_font_override("font", C.BOLD)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(24)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(24)))
 	b.pressed.connect(action)
 	page.add_child(b)
 	D.place(b, C.reach_rect(zone))
@@ -498,7 +498,7 @@ static func _manchette_media(feuille: Control, ctx: Dictionary, j: Dictionary, x
 	var police: Font = C.BOLD if genre == "radio" else _police_titre(700)
 	var nom := str(j.nom).to_upper()
 	var taille := 30.0 if genre == "radio" else 25.0
-	var largeur := police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	var largeur := police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 	var h_marque := 34.0
 	var l_marque := h_marque * (1.7 if genre == "radio" else 1.0)
 	var total := l_marque + 14.0 + largeur + 6.0
@@ -553,7 +553,7 @@ static func _lettrine(parent: Control, x: float, y: float, w: float, texte: Stri
 	# Pas de lettrine devant un chiffre ou un signe : un « 4 » géant ne se lit pas comme une initiale.
 	if texte.length() < 2 or premier.to_upper() == premier.to_lower(): return _t(parent, x, y, w, texte, _police_texte(400), taille, ENCRE, HORIZONTAL_ALIGNMENT_FILL, 0, 1.34) + 10.0
 	var police := _police_texte(400)
-	var px := maxi(12, C.px(taille))
+	var px := maxi(C.plancher, C.px(taille))
 	var pas := roundi(px * 1.34)
 	var cap_police := _police_titre(900)
 	var cap_px := roundi(pas * 3.0 * 0.98)
@@ -610,11 +610,11 @@ static func _jour_mois(d: String) -> String:
 
 ## Largeur d'un texte sur une ligne, en unités du gabarit (plancher de 12 px compris).
 static func _largeur(texte: String, police: Font, taille: float) -> float:
-	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x / C.density
+	return police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x / C.density
 
 ## Hauteur que prendrait `_t` pour ce texte, sans rien poser.
 static func _haut(texte: String, police: Font, taille: float, w: float, max_lignes: int = 0, ratio: float = 1.25) -> float:
-	var px := maxi(12, C.px(taille))
+	var px := maxi(C.plancher, C.px(taille))
 	var n := _lignes(police, texte, px, float(C.px(w)))
 	if max_lignes > 0: n = mini(n, max_lignes)
 	return n * float(roundi(px * ratio)) / C.density
@@ -658,7 +658,7 @@ static func _historique(page: Control, ctx: Dictionary) -> float:
 	champ.text = str(etat.get("recherche", ""))
 	champ.clear_button_enabled = true
 	champ.add_theme_font_override("font", _police_texte(400))
-	champ.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 	champ.add_theme_color_override("font_color", ENCRE)
 	champ.add_theme_color_override("font_placeholder_color", Color(ENCRE, 0.55))
 	champ.add_theme_color_override("caret_color", ENCRE)
@@ -1018,7 +1018,8 @@ static func _article_archive(parent: Control, ctx: Dictionary, a: Dictionary, s:
 	var kk := "%d_%d" % [int(s.numero), j]
 	var yy := y + _kick(parent, a, x, y) + 6.0
 	yy += _t(parent, x, yy, w, str(a.titre), _police_titre(800), 32, ENCRE, HORIZONTAL_ALIGNMENT_LEFT, 0, 1.1, "ArchTitre_" + kk) + 8.0
-	var y_sig := bas - 52.0
+	# Petite fenêtre : nom et média au plancher de 12 px, la signature remonte pour rester dans la feuille.
+	var y_sig := bas - (64.0 if dense else 52.0)
 	var hc := 0.0
 	# Chapeau en entier ou pas du tout (petite fenêtre) : jamais coupé en pleine phrase.
 	if not dense:
@@ -1097,7 +1098,7 @@ static func _fleche(parent: Control, zone: Rect2, glyphe: String, actif: bool, a
 	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(cle, ENCRE)
 	b.add_theme_color_override("font_disabled_color", Color(ENCRE, 0.3))
 	b.add_theme_font_override("font", C.EXTRA_BOLD)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(30)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(30)))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	D.place(b, C.reach_rect(zone))
@@ -1134,7 +1135,7 @@ static func _article(ctx: Dictionary, a: Dictionary, lecture: Array) -> void:
 	var nom_media := str(jn.get("outlet", "")).to_upper()
 	var f_media: Font = C.BOLD if genre == "radio" else _police_titre(700)
 	var tm := 26.0
-	var wm := f_media.get_string_size(nom_media, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(tm))).x / C.density
+	var wm := f_media.get_string_size(nom_media, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(tm))).x / C.density
 	var mx := lw - 128.0 - wm
 	_marque(fond, genre, mx - 52.0, 26, 30, Charte.IVOIRE)
 	_t(fond, mx, 28, wm + 10, nom_media, f_media, tm, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2, "ArticleMedia")
@@ -1156,7 +1157,7 @@ static func _composer_article(fond: Control, ctx: Dictionary, a: Dictionary, lec
 	if not jn.is_empty():
 		_silhouette(fond, jn, Rect2(marge, y, 58, 58), true)
 		var tnom := _t(fond, marge + 72, y + 2, 700, "PAR " + str(jn.get("name", "")).to_upper(), C.BOLD, 24, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.15, "ArticleSignature")
-		var nom_w := C.BOLD.get_string_size("PAR " + str(jn.get("name", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(24))).x / C.density
+		var nom_w := C.BOLD.get_string_size("PAR " + str(jn.get("name", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(24))).x / C.density
 		_filet(fond, marge + 72, y + 2 + tnom - 3, nom_w, 2, Charte.IVOIRE)
 		_t(fond, marge + 72, y + 4 + tnom, 700, str(jn.get("outlet", "")), _police_texte(400), 19, Charte.IVOIRE_2, HORIZONTAL_ALIGNMENT_LEFT, 1, 1.2)
 		_zone(fond, Rect2(marge, y, 560, 62), func(): _ouvrir_journaliste(ctx, jn), "ArticleJournaliste", "Journaliste : " + str(jn.get("name", "")), true)
@@ -1248,7 +1249,7 @@ static func _bouton_nav(parent: Control, zone: Rect2, glyphe: String, action: Ca
 		b.add_theme_stylebox_override(etat, style)
 	for cle in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(cle, Charte.IVOIRE)
 	b.add_theme_font_override("font", C.EXTRA_BOLD)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(34)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(34)))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	D.place(b, C.reach_rect(zone))
@@ -1283,7 +1284,7 @@ static func _ouvrir_journaliste(ctx: Dictionary, jn: Dictionary) -> void:
 		if not etiquettes.has(lab) and etiquettes.size() < 5: etiquettes.append(lab)
 	var px := 214.0
 	for e: String in etiquettes:
-		var pw := C.BOLD.get_string_size(e, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 28.0
+		var pw := C.BOLD.get_string_size(e, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 28.0
 		if px + pw > lw - 36: break
 		var pastille := D.rect(fond, Rect2(px, py, pw, 34), Charte.PANNEAU_3, 17)
 		pastille.name = "JournalistePastille"

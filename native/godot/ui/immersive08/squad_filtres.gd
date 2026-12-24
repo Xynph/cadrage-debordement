@@ -3,6 +3,9 @@ extends "res://ui/immersive08/squad_socle.gd"
 
 # ---------------------------------------------------------------- puces, recherche, menus
 
+## Retrait du mot dans une puce (px de coque) : resserré quand la rangée est trop juste.
+var _retrait_puce := 17
+
 func _compte_puce(id: String) -> int:
 	var saison := int(app.model.get("meta", {}).get("season", 1))
 	var n := 0
@@ -55,13 +58,13 @@ func _styler_puces() -> void:
 		var active := _puce_active(id)
 		# Charte §7.1 : puce de filtre en pilule ; active = aplat crème, texte PANNEAU ; inactive = contour FILET.
 		var fond := _plat(Charte.IVOIRE if active else Color.TRANSPARENT, Color.TRANSPARENT if active else Charte.FILET, 0 if active else 1, Charte.RAYON_PILULE)
-		fond.content_margin_left = C.px(17)
+		fond.content_margin_left = C.px(_retrait_puce)
 		puce.add_theme_stylebox_override("normal", fond)
 		var survol := _plat(Charte.IVOIRE if active else Charte.PANNEAU_2, Color.TRANSPARENT if active else Charte.IVOIRE_3, 0 if active else 1, Charte.RAYON_PILULE)
-		survol.content_margin_left = C.px(17)
+		survol.content_margin_left = C.px(_retrait_puce)
 		puce.add_theme_stylebox_override("hover", survol)
 		var appui := _plat(Charte.IVOIRE if active else Charte.PANNEAU_3, Color.TRANSPARENT if active else Charte.FILET, 0 if active else 1, Charte.RAYON_PILULE)
-		appui.content_margin_left = C.px(17)
+		appui.content_margin_left = C.px(_retrait_puce)
 		puce.add_theme_stylebox_override("pressed", appui)
 		var focus := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
 		focus.set_expand_margin_all(2)
@@ -80,7 +83,8 @@ func _filtres() -> void:
 	recherche.clear_button_enabled = true
 	recherche.accessibility_name = "Rechercher un joueur par nom ou poste"
 	recherche.add_theme_font_override("font", C.BODY)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
+	recherche.add_theme_constant_override("minimum_character_width", 1)  # la place est comptée par la rangée, jamais agrandie par le corps du texte
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_2)
 	var champ := _plat(Charte.PANNEAU_2, Charte.FILET, 1, Charte.RAYON_PILULE)
@@ -100,10 +104,28 @@ func _filtres() -> void:
 	if str(state.family) in U.SEUILS_FORME: definitions.append([str(state.family).replace(" ", "").to_lower(), str(state.family)])
 	# Petite fenêtre (1366 × 768) : les puces gardent leur largeur, la recherche et le menu Poste rétrécissent pour ne rien chevaucher.
 	var l_filtres := _largeur("Filtres & tri", 19) + 22.0 + 40.0
-	var l_puces := 0.0
-	for definition: Array in definitions: l_puces += 34.0 + _largeur(str(definition[1]), 19) + 12.0 + _largeur(str(_compte_puce(str(definition[0]))), 19) + 8.0
-	var libre := _lt - 2.0 * Bandeau.MARGE - l_filtres - 20.0 - 24.0 - (l_puces - 8.0) - 12.0
-	if l_rech + l_poste > libre:
+	var l_mots := 0.0
+	for definition: Array in definitions: l_mots += _largeur(str(definition[1]), 19) + _largeur(str(_compte_puce(str(definition[0]))), 19)
+	var hors_puces := _lt - 2.0 * Bandeau.MARGE - l_filtres - 20.0 - 24.0 - 12.0
+	var libre := hors_puces - l_mots - definitions.size() * (34.0 + 12.0) - (definitions.size() - 1) * 8.0
+	# Rangée trop juste pour écrire en entier (12 px réels en 1280 × 720) : puces et marges resserrées, sans la touche
+	# « / » (le pied d'écran donne le raccourci) ni « … un joueur ».
+	var serre := libre < _largeur("Rechercher un joueur…", 19) + 110.0 + _largeur("Poste : Tous", 19) + 80.0
+	_retrait_puce = 12 if serre else 17
+	var ecart_nombre := 6.0 if serre else 12.0
+	# Puces serrées : 7 unités (3 px réels au moins en 1280 × 720), reprises sur l'écart après la recherche.
+	var ecart_puces := 7.0 if serre else 8.0
+	var ecart_recherche := 14.0 if serre else 24.0
+	var marge_champ := 12 if serre else 18
+	if serre:
+		libre = hors_puces + 24.0 - ecart_recherche - l_mots - definitions.size() * (2.0 * _retrait_puce + ecart_nombre) - (definitions.size() - 1) * ecart_puces
+		recherche.placeholder_text = "Rechercher"
+		for etat: StyleBoxFlat in [champ, champ_actif]:
+			etat.content_margin_left = C.px(40)
+			etat.content_margin_right = C.px(14)
+		l_rech = _largeur("Rechercher", 19) + 40.0 + 14.0 + 6.0
+		l_poste = maxf(_largeur("Poste : Tous", 19) + 2.0 * marge_champ + 44.0, libre - l_rech)
+	elif l_rech + l_poste > libre:
 		var reduction := maxf(libre, 330.0) / (l_rech + l_poste)
 		l_rech = maxf(170.0, floorf(l_rech * reduction))
 		l_poste = maxf(150.0, floorf(l_poste * reduction))
@@ -112,24 +134,25 @@ func _filtres() -> void:
 	loupe.name = "RosterSearchGlyph"
 	recherche.add_child(loupe)
 	D.place(loupe, Rect2(14, 10, 21, 21))
-	var touche := D.text(recherche, l_rech - 26.0, 28, "/", 19, C.MUTED, 700, 28, HORIZONTAL_ALIGNMENT_RIGHT)
-	touche.name = "RosterSearchKey"
+	if not serre:
+		var touche := D.text(recherche, l_rech - 26.0, 28, "/", 19, C.MUTED, 700, 28, HORIZONTAL_ALIGNMENT_RIGHT)
+		touche.name = "RosterSearchKey"
 	recherche.text_changed.connect(func(valeur: String): state.search = valeur; state.scroll = 0; _refresh(false))
-	var x := _x0 + Bandeau.MARGE + l_rech + 24.0
+	var x := _x0 + Bandeau.MARGE + l_rech + ecart_recherche
 	for definition: Array in definitions:
 		var id: String = definition[0]
 		var texte: String = definition[1]
 		var nombre := _compte_puce(id)
 		var l_texte := _largeur(texte, 19)
 		var l_nombre := _largeur(str(nombre), 19)
-		var largeur := 34.0 + l_texte + 12.0 + l_nombre
+		var largeur := 2.0 * _retrait_puce + l_texte + ecart_nombre + l_nombre
 		var bouton := _lien(self, Rect2(x, y, largeur, 42), texte, _appliquer_puce.bind(id), "RosterChip_" + id, Charte.IVOIRE_2, 19.0)
 		bouton.tooltip_text = ""
-		var compte := D.text(bouton, 17 + l_texte + 12, 28, str(nombre), 19, C.MUTED, 600, l_nombre + 4)
+		var compte := D.text(bouton, _retrait_puce + l_texte + ecart_nombre, 28, str(nombre), 19, C.MUTED, 600, l_nombre + 4)
 		compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var marque := _marqueur(bouton, Rect2(0, 0, 5, 42))
 		_puces[id] = {"bouton": bouton, "marque": marque, "compte": compte, "texte": texte, "nombre": nombre}
-		x += largeur + 8.0
+		x += largeur + ecart_puces
 	_styler_puces()
 	# À droite : menu Poste et Filtres & tri (menus déroulants, pas de fenêtre).
 	var largeur_filtres := l_filtres
@@ -156,13 +179,17 @@ func _filtres() -> void:
 	poste.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	poste.tooltip_text = "Filtrer par poste"
 	poste.add_theme_font_override("font", C.BODY)
-	poste.add_theme_font_size_override("font_size", maxi(12, C.px(19)))
+	poste.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(19)))
 	for nom: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		poste.add_theme_color_override(nom, Charte.IVOIRE)
 	poste.add_theme_stylebox_override("normal", _champ(Charte.PANNEAU_2, Charte.FILET))
 	poste.add_theme_stylebox_override("hover", _champ(Charte.PANNEAU_3, Charte.IVOIRE_3))
 	poste.add_theme_stylebox_override("pressed", _champ(Charte.PANNEAU_3, Charte.IVOIRE_3))
 	poste.add_theme_stylebox_override("focus", _champ(Charte.PANNEAU_2, Charte.IVOIRE))
+	for etat: String in ["normal", "hover", "pressed", "focus"]:
+		var boite := poste.get_theme_stylebox(etat) as StyleBoxFlat
+		boite.content_margin_left = C.px(marge_champ)
+		boite.content_margin_right = C.px(marge_champ)
 	var valeurs: Array = app.SquadViews._positions(app.model.get("squad", []))
 	for valeur in valeurs: poste.add_item("Poste : " + str(valeur))
 	poste.select(maxi(0, valeurs.find(str(state.position))))
@@ -218,3 +245,34 @@ func _choix_menu(id: int) -> void:
 	state.scroll = 0
 	_refresh(false)
 	_styler_puces()
+
+
+# ---------------------------------------------------------------- recherches gardées
+
+## « Garder » : éteint sans rien à garder ou si c'est déjà fait ; la recherche gardée affichée est allumée. Appelé à chaque
+## rafraîchissement de la liste (saisie, puces et tri ne reconstruisent pas l'écran).
+func _maj_gardees() -> void:
+	if _garder == null: return
+	var recherches := Gardees.liste(app, Gardees.EFFECTIF)
+	var courante := Gardees.criteres(state, Gardees.EFFECTIF)
+	var active := recherches.find(courante)
+	_garder.disabled = Gardees.vierge(courante, Gardees.EFFECTIF) or active >= 0 or recherches.size() >= Gardees.maximum(Gardees.EFFECTIF)
+	if active == _gardee_active: return
+	_gardee_active = active
+	var ancienne := get_node_or_null("RosterSavedSearches")
+	if ancienne != null:
+		remove_child(ancienne)
+		ancienne.queue_free()
+	if recherches.is_empty(): return
+	GardeesRangee.poser(self, Gardees.EFFECTIF, "RosterSavedSearches", _x0 + Bandeau.MARGE, _x0 + _lt - Bandeau.MARGE, Y_POSTES + 51.0, active,
+		func(c: Dictionary, i: int):
+			Gardees.appliquer(state, c, Gardees.EFFECTIF)
+			app.roster_filter = state.family
+			app.roster_sort = state.sort
+			state.focus = "SavedSearch_%d" % i
+			app._render(false),
+		func(i: int):
+			Gardees.supprimer(app, i, Gardees.EFFECTIF)
+			state.focus = "RosterSearch"
+			app._render(false),
+		true)

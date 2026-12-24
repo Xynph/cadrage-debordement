@@ -16,7 +16,9 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Sheet = preload("res://ui/national_sheet.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
+const Acces = preload("res://ui/selections_groupe_acces.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const CompetitionTag = preload("res://ui/competition_tag.gd")
 
 const SECTIONS := [["callups", "Convocations"], ["editions", "Compétitions"], ["offers", "Offres"], ["availability", "Disponibilités"], ["sheet", "Feuille de match"]]
@@ -193,7 +195,7 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var inter := international(app)
 	var titre := Kit.titre_page(page, 0, 40, "Feuille de match", 38, 700)
 	titre.name = "CompositionTitle"
-	var largeur := Charte.TITRE_FICHE.get_string_size("FEUILLE DE MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density
+	var largeur := Charte.TITRE_FICHE.get_string_size("FEUILLE DE MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density
 	titre.size.x = (largeur + 4) * C.density
 	var droite := 2248.0
 	var vue: Script = load("res://ui/international_view.gd")
@@ -201,12 +203,15 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	var jouer: Button = null
 	if jour is Dictionary:
 		jouer = Entete.bouton(page, droite, vue.jouer_texte(app), "ball", func(): vue.ouvrir_avant_match(app), "NationalPlayMatch", true)
-		jouer.disabled = not vue.jouer_permis(app)
+		# Le motif (« Feuille », « Club ») est déjà écrit sur le bouton (jouer_texte) : il garde son dessin.
+		Ferme.si(jouer, not vue.jouer_permis(app) and not app.waiting, "feuille" if str(vue.jouer_motif(app)) == "Feuille" else "club", "", Ferme.ECRAN)
+		Ferme.occupe(jouer, app.waiting)
 		droite -= jouer.size.x / C.density + 16
 	var suggestion: Variant = inter.get("sheet")
 	var staff := Entete.bouton(page, droite, "Proposition du staff", "people", func():
 		app._command("national_set_sheet", {"lineup": suggestion.lineup, "reserves": suggestion.reserves}), "NationalSheetStaff")
-	staff.disabled = not suggestion is Dictionary or not Selection.editable(relais)
+	Ferme.si(staff, (not suggestion is Dictionary or not Selection.editable(relais)) and not relais.waiting, Ferme.periode(relais) if suggestion is Dictionary else "indisponible")
+	Ferme.occupe(staff, relais.waiting)
 	staff.tooltip_text = "Composition recommandée par le staff"
 	droite -= staff.size.x / C.density + 16
 	var complet := not Sheet.incomplete(inter)
@@ -219,13 +224,14 @@ static func entete(relais: Control, page: Control, rappels: Dictionary) -> void:
 	pastilles.valide = (func(): jouer.grab_focus()) if jouer != null else Callable()
 	Entete._feuille(relais, page, largeur + 24, droite - 24, pastilles)
 	var fin := _bandeau(relais, page)
-	Entete._premier_sous_80(relais, page, fin + 24, rappels.choisir)
+	Entete._premier_sous_80(relais, page, fin + 24, rappels.choisir, Acces.ZONE.position.x if Acces.present(inter) else 2248.0)
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
 	var x := 0.0
 	var Canvas: Script = load("res://ui/immersive08/tactics_canvas.gd")
-	for section: Array in SECTIONS:
+	# Sélectionneur sans club : ces écrans sont dans le menu de gauche.
+	for section: Array in ([] if load("res://ui/international_view.gd").nation_only(app.model) else SECTIONS):
 		var texte := str(section[1])
-		var large := C.DISPLAY.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 40
+		var large := C.DISPLAY.get_string_size(texte.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 40
 		var cle := str(section[0])
 		Canvas.pilule(page, Rect2(x, 132, large, 44), texte, "NationalSection_" + cle, cle == "sheet", func():
 			app.management_ui.international_section = cle
@@ -242,12 +248,17 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 	bloc.name = "NationalSheetPanel"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
 	page.add_child(bloc)
+	# La carte « Groupe » occupe la droite : les réglages passent à sa gauche.
+	var groupe: bool = Acces.present(inter)
+	if groupe: zone.position.x = Acces.ZONE.position.x - 16.0 - zone.size.x
 	D.place(bloc, zone)
 	var vide: bool = int(Sheet.feuille(inter).get("compte", 0)) == 0
 	var vider := Kit.lien(bloc, Rect2(zone.size.x, 4, 0, 36), "Vider la feuille", func():
 		var nul: Array = []
 		nul.resize(23)
 		app._command("national_set_sheet", {"lineup": nul.slice(0, 15), "reserves": nul.slice(15)}), "NationalSheetReset", 18, true)
+	# Inactif (feuille vide) : mêmes marges qu'actif, sinon celles du thème coupent le libellé.
+	vider.add_theme_stylebox_override("disabled", vider.get_theme_stylebox("normal"))
 	vider.disabled = vide or app.waiting
 	var mode := str(Sheet.feuille(inter).get("mode", "manuel"))
 	var x := zone.size.x - vider.size.x / C.density - 16.0
@@ -262,7 +273,7 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		bouton.disabled = app.waiting
 		bouton.focus_mode = Control.FOCUS_ALL
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 		bouton.add_theme_stylebox_override("normal", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
 		bouton.add_theme_stylebox_override("pressed", C.box(Charte.IVOIRE, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
 		bouton.add_theme_stylebox_override("hover", C.box(Charte.IVOIRE if choisi else Charte.PANNEAU_2, Color.TRANSPARENT, Charte.RAYON_PILULE, 14))
@@ -275,6 +286,10 @@ static func panneau(relais: Control, page: Control, zone: Rect2) -> void:
 		x -= l
 		D.place(bouton, Rect2(x, 2, l, 40))
 		x -= 8
+	var reglage := bloc.find_child("NationalSheetMode_" + str(MODES[0][0]), false, false) as Control
+	if reglage != null: vider.position.y = roundf(reglage.position.y + (reglage.size.y - vider.size.y) / 2.0)
+	# Groupe du sélectionneur (22/12/2026) : remplacer un convoqué, pendant le rassemblement.
+	if groupe: Acces.poser(app, page, inter, Selection.editable(relais))
 
 ## Bandeau du match, comme au club : plaques aux couleurs des nations (drapeau, clic → fiche de la sélection),
 ## compétition, date et heure, stade, domicile / extérieur / neutre. Une donnée absente n'est pas affichée.

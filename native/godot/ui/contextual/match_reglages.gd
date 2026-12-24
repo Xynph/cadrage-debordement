@@ -16,7 +16,6 @@ const PremiersPasGuide = preload("res://guide/gabi_premiers_pas.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 ## Touches du direct (live_view.gd `_input`), pas celles de la carrière : [touche, action].
 const TOUCHES := [["Espace", "Pause / Reprendre"], ["T", "Équipe"], ["Échap", "Menu du match / Fermer"], ["← →", "Choisir (en pause)"], ["↑ ↓", "Vitesse (en pause)"]]
-const Salaires = preload("res://ui/salary_display.gd")
 
 const BLEU := Color("56a8f5")
 const VIOLET := Color("b294f0")
@@ -40,6 +39,7 @@ const TRACES := {
 	"horloge": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
 	"sauve": "<path d='M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7'/>",
 	"gabi": "<circle cx='12' cy='8' r='4'/><path d='M4 21c1-5 4-7 8-7s7 2 8 7'/>",
+	"echelle": "<path d='M5 19V9M10 19V5M15 19v-7M20 19V8'/>",
 	"salaire": "<circle cx='12' cy='12' r='9'/><path d='M15.5 8.5a5 5 0 1 0 0 7M6 10.5h7M6 13.5h7'/>",
 	"lumiere": "<circle cx='12' cy='12' r='4'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/>",
 	"message": "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/>",
@@ -363,6 +363,13 @@ func _sons() -> void:
 		_redessiner())
 	match_sons.tooltip_text = "Public, sifflets, ambiance du stade"
 	match_sons.accessibility_name = "Sons de match"
+	var musique := _volume(_ligne("Musique", "son", BLEU), "PreferencesMusicVolume", int(son.get_value("music_volume")) if son != null else 0, BLEU,
+		func(v: int): if son != null: son.set_value("music_volume", v))
+	var musique_on := _bascule(_ligne("Musique activée", "son", BLEU), "PreferencesMusicOn", son != null and son.get_flag("music_on"), BLEU, func(v: bool):
+		if son != null: son.set_value("music_on", v)
+		_redessiner())
+	musique.editable = son != null
+	musique_on.disabled = son == null
 	interface.editable = son != null
 	stade.editable = son != null
 	match_sons.disabled = son == null
@@ -378,11 +385,18 @@ func _affichage() -> void:
 	modes[0].tooltip_text = "Mode par défaut à chaque lancement du jeu. Le mode de fenêtre s’applique à cette session."
 	modes[1].name = "PreferencesWindowed"
 	modes[1].tooltip_text = "Occupe tout l’espace disponible sur l’écran choisi, avec la barre des tâches accessible."
-	var salaires := _segments(_ligne("Salaires", "salaire", BLEU), "PreferencesSalaryPeriod", ["Semaine", "Mois", "Année"],
+	_segments(_ligne("Salaires", "salaire", BLEU), "PreferencesSalaryPeriod", ["Semaine", "Mois", "Année"],
 		["weekly", "monthly", "annual"].find(profile.data.salary_period), BLEU, func(i: int):
 			_regler("salary_period", ["weekly", "monthly", "annual"][i])
 			app.call_deferred("_render", false))
-	for bouton: Button in salaires: bouton.tooltip_text = Salaires.CONVENTION
+	_segments(_ligne("Niveau et potentiel", "perso", BLEU), "PreferencesNotationAffichage", ["Lettres", "Étoiles"],
+		1 if profile.data.get("notation_affichage", "lettres") == "etoiles" else 0, BLEU, func(i: int):
+			_regler("notation_affichage", ["lettres", "etoiles"][i])
+			app.call_deferred("_render", false))
+	_segments(_ligne("Qualités", "echelle", BLEU), "PreferencesAttributeScale", ["Sur 100", "Sur 20"],
+		["100", "20"].find(str(profile.data.get("attributs_echelle", "100"))), BLEU, func(i: int):
+			_regler("attributs_echelle", ["100", "20"][i])
+			app.call_deferred("_render", false))
 	if Match3D.actif():
 		var eclairage := _segments(_ligne("Éclairage du stade", "lumiere", BLEU), "PreferencesStadiumLighting", ["Jour", "Soirée"],
 			1 if profile.data.stadium == "evening" else 0, BLEU, func(i: int): _regler("stadium", ["day", "evening"][i]))

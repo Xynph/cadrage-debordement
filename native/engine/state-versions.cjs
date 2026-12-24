@@ -25,7 +25,7 @@ const NONE = HEAVY;
 const except = (...keys) => Object.freeze(HEAVY.filter(key => !keys.includes(key)));
 const UNTOUCHED = Object.freeze({
   // Lectures et consultations.
-  snapshot: NONE, prets_sheet: NONE, club_sheet: NONE, match_sheet: NONE, national_xv: NONE, epcr_preview: NONE, competition_editor_preview: NONE,
+  snapshot: NONE, prets_sheet: NONE, prets_entrants_sheet: NONE, base_joueurs: NONE, effectif_juillet: NONE, club_sheet: NONE, succes_carriere: NONE, match_sheet: NONE, national_xv: NONE, national_groupe: NONE, epcr_preview: NONE, competition_editor_preview: NONE,
   club_preview: NONE, start_challenges: NONE, academy_groups_preview: NONE, interclub_negotiate: NONE, save: NONE,
   // Réglages, consignes, rendez-vous, causeries : sections légères seulement.
   set_tactics: NONE, set_penalty_policy: NONE, set_consignes: NONE, appliquer_staff: NONE, set_role_direct: NONE, cri: NONE, file_arret: NONE, finisseurs_plan: NONE, finisseurs_direct: NONE, set_collective_focus: NONE, set_opponent_level: NONE,
@@ -35,8 +35,12 @@ const UNTOUCHED = Object.freeze({
   epcr_validate: NONE,
   set_delegation: NONE, press_policy: NONE, club_follow: NONE, set_lineup: NONE, auto_lineup: NONE,
   set_intensite_auto: NONE,
+  // Brassard et consignes de match gardées (consignes-capitaine.cjs) : S.consignesCapitaine et le direct (sections légères).
+  brassard: NONE, consignes_match: NONE,
   club_meeting_ack: NONE, club_meeting_continue: NONE, pause: NONE, match_talk_decide: NONE, match_incident_choice: NONE,
   manager_recruitment_watch: NONE, regen_shortlist: NONE,
+  // Liste de suivi (liste-suivi.cjs) : S.listeSuivi, S.manager.watch et S.interclubSuivis (sections légères) seulement.
+  suivi_epingler: NONE, suivi_retirer: NONE,
   // Joueur d'un autre club suivi depuis le marché entre clubs (interclub-market.cjs) : S.interclubSuivis seulement.
   interclub_follow: NONE,
   // Rallonge du conseil (budget-transferts.cjs) : budgetTransferts, confiance et nouvelles (sections légères).
@@ -79,9 +83,12 @@ const UNTOUCHED = Object.freeze({
   club_mail_reply: except('clubs'),
 });
 
+const POSTE = 'prendre_poste';
 function untouched(command, payload) {
   // Causerie d'après-match : elle clôt la rencontre (PRESS_PROGRESSION côté worker) ; tout est relu.
   if (command === 'match_talk_continue') return payload && payload.phase === 'post' ? [] : NONE;
+  // Poste accepté par un manager sans club (renvoi-manager.cjs) : pris tout de suite un lundi, il change de club ; tout est relu.
+  if (command === 'club_mail_reply' && payload?.choice === POSTE) return [];
   return UNTOUCHED[command] || [];
 }
 
@@ -91,7 +98,7 @@ function untouched(command, payload) {
 // resérialisés ; le club du manager l'est, joueur par joueur et champ par champ (voir SOURCE, parties de la section des
 // clubs). Vérifié en mode vérification (les autres clubs sont relus et comparés).
 const OWN_CLUB = Object.freeze(new Set(['set_player_load', 'appliquer_avis_kine', 'set_development_focus', 'set_position_learning', 'set_player_role', 'training_plan', 'extend_contract', 'staff_meeting', 'observe_player', 'club_mail_reply', 'calendar_follow_assistant']));
-const ownClubOnly = command => OWN_CLUB.has(command);
+const ownClubOnly = (command, payload) => OWN_CLUB.has(command) && !(command === 'club_mail_reply' && payload?.choice === POSTE);
 
 // Commandes sans effet sur la note et les qualités des joueurs, même si elles touchent la section des clubs (consigne de
 // charge, axe de progression : appliqués à la prochaine séance).

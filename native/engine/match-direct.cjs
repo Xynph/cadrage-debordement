@@ -280,6 +280,8 @@ function xvAdverse(lignes,events,camp,effectif,actuel,contexte){
 // Tout ce qui a été montré en 3D (jusqu'à la fin du dernier temps fort) reste montrable.
 const AMORCE_MAX=8;
 function borneEntracte(lignes,bilan){
+ // Match en 2D (« commentaire seul ») : aucun temps fort ne viendra, rien à retenir (sinon l'horloge attend sur « :59 »).
+ if(bilan.niveau==='aucun')return lignes.length;
  const montre=(bilan.tempsForts||[]).reduce((n,h)=>Math.max(n,h.fin),-1);
  // Déclenchement par l'importance (match-importance-20261112) : le moteur ouvre un temps fort au
  // début de l'action qui monte. Une action terminée sans avoir monté ne sera plus montrée en 3D :
@@ -511,7 +513,8 @@ function project(model,niveau,lire,options={}){
  const contexteNotes=etat.notes?{...etat.notes,feuille,apports:feuilleStats.apportsNote(feuille)}:etat.notes;
  const direct={version:1,rencontre:String(etat.rencontre||''),niveau,niveaux:NIVEAUX.map(id=>({id,label:LIBELLES[id]})),horloge:etat.horloge||'',
   // Minute du dernier fait montré (borne) : l'horloge de l'entracte ne court pas devant ce qui a été vu.
-  horlogeMontree:derniere?horloge(derniere):etat.horloge||'',camp:etat.camp??-1,
+  // En 2D seule, rien n'est retenu : une minute sans fait montrable ne laisse pas l'horloge sur la précédente.
+  horlogeMontree:derniere&&bilan.niveau!=='aucun'?horloge(derniere):etat.horloge||'',camp:etat.camp??-1,
   possession:derniere?.possession??(vues.length?null:etat.possession??null),zone:{x:Number.isFinite(derniere?.x)?derniere.x:50,kind:derniere?.kind||'message'},
   fil,traces,reperes,chiffres,elan,echantillon:{minutes:minuteVue,suffisant:!court,seuil:ECHANTILLON_MINUTES},cartons:(etat.cartons||[]).filter(c=>vues.some(l=>l.kind==='card'&&String(events[l.i].scene?.actor)===String(c.id))),
   borne,score:vues.length?vues.at(-1).scoreApres:[0,0],statsRows:passe?.statsRows||[],

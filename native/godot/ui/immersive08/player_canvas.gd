@@ -4,9 +4,11 @@ extends RefCounted
 ## Sources : effectif (« squad »), piste du marché (« market »), Espoir du centre (« academy ») ; toute valeur vient du
 ## joueur projeté, une donnée absente est omise.
 const C = preload("res://ui/immersive08/components.gd")
+const Echelle = preload("res://ui/echelle_attributs.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
+const PastilleCap = preload("res://ui/immersive08/pastille_cap.gd")
 const G = preload("res://ui/game_skin.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const Tactics = preload("res://ui/immersive08/tactics_canvas.gd")
@@ -19,6 +21,7 @@ const PlayerAttributes = preload("res://ui/player_attributes.gd")
 const Roster = preload("res://ui/immersive08/squad_canvas.gd")
 const NotesMatch = preload("res://ui/notes_match.gd")
 const Charte = preload("res://ui/charte.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const Commune = preload("res://ui/immersive08/fiche_commune.gd")
 const Identity = preload("res://ui/player_identity.gd")
@@ -27,18 +30,23 @@ const Observation = preload("res://ui/player_observation.gd")
 const Sort = preload("res://ui/recruitment_sort.gd")
 const Sales = preload("res://ui/player_sales_view.gd")
 const FicheCharge = preload("res://ui/immersive08/fiche_charge.gd")
+const FichePret = preload("res://ui/immersive08/fiche_pret.gd")
 const FicheRoles = preload("res://ui/immersive08/fiche_roles.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const TempsJeu = preload("res://ui/immersive08/fiche_temps_jeu.gd")
 const Progression = preload("res://ui/immersive08/progression_fiche.gd")
 const AgentJoueur = preload("res://ui/agent_joueur.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 const FicheBlessures = preload("res://ui/immersive08/fiche_blessures.gd")
 const FicheStatsPoste = preload("res://ui/immersive08/fiche_stats_poste.gd")
+const FicheParcours = preload("res://ui/immersive08/fiche_parcours.gd")
+const FicheTraits = preload("res://ui/immersive08/fiche_traits.gd")
 
 ## Onglets : [index d'état, libellé]. L'index 1 (ancien onglet Attributs) n'existe plus : ses 36 attributs sont en
 ## première page ; un état resté sur 1 ouvre la Vue d'ensemble.
-const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [5, "Repères"], [6, "Blessures"]]
+const ONGLETS := [[0, "Vue d’ensemble"], [2, "Performances"], [3, "Contrat"], [4, "Développement"], [7, "Parcours"], [5, "Repères"], [6, "Blessures"]]
 const HAUTEUR := 1296
 const HAUT := 332
 const GAUCHE := 1420
@@ -71,7 +79,7 @@ class NoteCurve extends Control:
 	func _draw() -> void:
 		if notes.is_empty(): return
 		var font := C.font(600)
-		var pixels := maxi(12, C.px(18))
+		var pixels := maxi(C.plancher, C.px(18))
 		var bas := clampf(floorf(minf(notes.min(), moyenne) - .5), 1.0, 9.0)
 		var haut := clampf(ceilf(maxf(notes.max(), moyenne) + .5), bas + 1.0, 10.0)
 		var left := float(C.px(64))
@@ -109,27 +117,42 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 	var detailed := Commune.valeurs(player,source)
 	_barre(page,app,player,source)
 	_bandeau(page,app,player,source)
-	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"]] if source=="academy" else [[0,"Vue d’ensemble"]])
+	var onglets: Array = ONGLETS if source=="squad" else ([[0,"Vue d’ensemble"],[4,"Développement"],[7,"Parcours"]] if source=="academy" else [[0,"Vue d’ensemble"],[2,"Performances"],[3,"Contrat"]] if source=="pret" else [[0,"Vue d’ensemble"]])
 	var active:=int(app.management_ui.get("immersive_player_tab",0))
 	if not onglets.any(func(o:Array): return int(o[0])==active): active=0
 	for k in onglets.size():
 		var index:int=onglets[k][0]
 		_onglet(page,app,Rect2(k*236,276,224,44),str(onglets[k][1]),index,active==index)
 	var top := HAUT
+	# Traits singuliers (carnet du joueur) : Vue d'ensemble d'un joueur de l'effectif seulement ; la page s'allonge de ce que le bloc prend.
+	var traits: Dictionary = FicheTraits.donnees(app,str(player.get("id",""))) if source=="squad" and active==0 else {}
+	var extra := FicheTraits.EXTRA if not traits.is_empty() else 0.0
+	var bas := HAUTEUR+extra-50
+	# Petite fenêtre (1280 × 720) : la bande des traits est repoussée sous le bord visible, sinon son haut dépasse au bas de la page
+	# derrière le pied « Espace Continuer » ; on la voit en défilant.
+	var ecart_traits := FicheTraits.ECART_PETIT_ECRAN if C.dense() and not traits.is_empty() else 0.0
 	# Petite fenêtre : la page s'arrête au bas des panneaux (la marge du bas la faisait défiler de quelques pixels).
-	if C.dense() and active in [0,4]: page.custom_minimum_size.y = 1250 * C.density
+	if C.dense() and active in [0,4]: page.custom_minimum_size.y = (1250+extra+ecart_traits) * C.density
+	elif extra > 0.0: page.custom_minimum_size.y = (HAUTEUR+extra) * C.density
+	if active == FicheParcours.ONGLET: page.custom_minimum_size.y = FicheParcours.hauteur(top, app, player) * C.density
 	match active:
 		0:
 			_attributs(D.panel(page,Rect2(0,top,GAUCHE,430),"","","","PlayerDetailedAttributes"),app,player,source,detailed)
-			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,HAUTEUR-top-446-50),"","","","PlayerPositionsCard"),app,player,source)
+			var bande := FicheTraits.BANDE if not traits.is_empty() else 0.0
+			_postes(D.panel(page,Rect2(0,top+446,GAUCHE,bas-top-446-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerPositionsCard"),app,player,source)
+			if bande > 0.0: FicheTraits.construire(page,Rect2(0,bas-bande+ecart_traits,2248,bande),traits,func(cible: String): _ouvrir(app,cible,"squad"))
 			if source=="market":
 				_recrutement(D.panel(page,Rect2(DROITE_X,top,DROITE,500),"","","","PlayerRecruitmentCard"),app,player)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+516,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player))
 			else:
 				_disponibilite(D.panel(page,Rect2(DROITE_X,top,DROITE,300),"","","","PlayerAvailabilityCard"),app,player,source)
 				_valeur(D.panel(page,Rect2(DROITE_X,top+316,DROITE,210),"","","","PlayerValueCard"),detailed,Commune.fourchettes(player),app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}))
-				if source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
+				if source=="squad" and player.get("pretEntrant") is Dictionary: _emprunt(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerContractCard"),app,player)
+				elif source=="squad": _contrat_resume(D.panel(page,Rect2(DROITE_X,top+542,DROITE,bas-top-542-(bande+16 if bande > 0.0 else 0.0)),"","","","PlayerContractCard"),app,player)
 				elif source=="academy": _formation(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerAcademyCard"),app,player)
+				elif source=="pret": FichePret.carte(D.panel(page,Rect2(DROITE_X,top+542,DROITE,HAUTEUR-top-542-50),"","","","PlayerPretCard"),app,player)
+		2 when source=="pret": FichePret.performances(page,app,player,top)
+		3 when source=="pret": FichePret.contrat(page,app,player,top)
 		2:
 			_usage(D.panel(page,Rect2(0,top,1670,270),"PERFORMANCES DE LA SAISON","trophy"),app,player)
 			FicheStatsPoste.construire(D.panel(page,Rect2(0,top+286,1670,252),"PERFORMANCES PAR POSTE","","","PlayerPosteStats"),app,player,_competition)
@@ -145,6 +168,8 @@ static func build(app:Control,player:Dictionary,source:String="squad") -> Contro
 			_development(D.panel(page,Rect2(0,top,1670,560),"DÉVELOPPEMENT ET PROGRESSION","school","","PlayerDevelopmentCard"),app,player,source)
 			var poste := BanqueImages.poste(str(player.get("pos", "")))
 			D.photo(page,poste if not poste.is_empty() else "academy-player",Rect2(1686,top,562,560))
+		7 when source=="squad" or source=="academy":
+			FicheParcours.construire(page,app,player,top)
 		5:
 			_contexts(D.panel(page,Rect2(0,top,1498,806),"LE JOUEUR DANS LE GROUPE","people","","FullPlayerContexts"),app,player)
 			_sources(D.panel(page,Rect2(1514,top,734,520),"REPÈRES DE DÉPART","info","","FullPlayerSources"),app,player)
@@ -172,14 +197,14 @@ static func _titre(card: Panel, titre: String, badge: String = "") -> void:
 ## Touche de clavier dessinée (« Échap », « Maj ← → ») ; renvoie sa largeur en unités.
 static func _touche(parent: Control, x: float, ligne: float, texte: String) -> float:
 	var police := C.font(700)
-	var largeur := police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(17))).x/C.density+20
+	var largeur := police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(17))).x/C.density+20
 	D.rect(parent,Rect2(x,ligne-22,largeur,30),Charte.PANNEAU_3,3)
 	D.text(parent,x+10,ligne-1,texte,17,Charte.IVOIRE_2,700,largeur-12)
 	return largeur
 
 ## Largeur (unités) d'un texte de lien en DM Sans 500.
 static func _largeur(texte: String, taille: int) -> float:
-	return Charte.texte_moyen().get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(taille))).x/C.density + 12
+	return Charte.texte_moyen().get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(taille))).x/C.density + 12
 
 ## Lien texte (« ← Retour… », « Comparer → ») : bouton plat en DM Sans, focus visible ; largeur 0 = celle du texte.
 static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable, id: String, taille: int = 21) -> Button:
@@ -192,11 +217,16 @@ static func _lien(parent: Control, zone: Rect2, texte: String, action: Callable,
 
 static func _barre(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var mentorat := str(app.management_ui.get("retour_mentorat","")) == str(player.get("id",""))
-	var libelle: String = "Retour au Mentorat" if mentorat else Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
+	# Ouverte depuis le Suivi (joueur à nous ou du marché) : le retour y ramène.
+	var du_suivi := not mentorat and str(app.management_ui.get("retour_suivi","")) == str(player.get("id",""))
+	var libelle: String = "Retour au Mentorat" if mentorat else "Retour au Suivi" if du_suivi else Commune.retour_selection(app) if source=="selection" else str(Commune.RETOURS.get(source,"Retour"))
 	var x := barre_retour(page,libelle,func():
 		app.set_meta("immersive08_full_player",false)
 		app.management_ui.erase("fiche_joueur")
-		if mentorat:
+		if du_suivi:
+			app.management_ui.erase("retour_suivi")
+			app._navigate("Suivi")
+		elif mentorat:
 			app.management_ui.erase("retour_mentorat")
 			load("res://ui/immersive08/club_pages.gd").ouvrir(app,"mentorat")
 		else: app._navigate(str(Commune.ROUTES.get(source,"Effectif"))),"PlayerBackToSquad")
@@ -244,6 +274,39 @@ static func _barre(page: Control, app: Control, player: Dictionary, source: Stri
 		var droite_piste := 2248.0 - (reserve if reserve > 0.0 else 24.0)
 		_lien(page,Rect2(droite_piste-largeur_piste,4,largeur_piste,38),comparer_piste,func(): load("res://ui/immersive08/comparateur_canvas.gd").ouvrir(app,id),"FullPlayerCompare")
 		reserve = 2248.0 - droite_piste + largeur_piste + 28.0
+	# Joueur rappelé de son prêt : « Le renvoyer là-bas » quand le prêt le permet.
+	if source == "squad": reserve = FichePret.renvoi(page,app,str(player.get("id","")),reserve)
+	# Jeune du centre appelé pour le match : le rendre au centre avant le coup d'envoi.
+	if source == "squad" and bool(player.get("calledUp",false)) and app._live().is_empty():
+		var mot_centre := "Le rendre au centre"
+		var pastille_centre := PastilleAction.creer(page,2248.0-(reserve if reserve > 0.0 else 24.0),5,mot_centre,"","FicheRendreCentre",Charte.IVOIRE,Callable(),false,true,true)
+		Ferme.occupe(pastille_centre, app.waiting)
+		pastille_centre.pressed.connect(func():
+			if app.waiting: return
+			# Il quitte l'effectif : retour à la liste.
+			app.management_ui.erase("fiche_joueur")
+			app.selected_player = ""
+			app.set_meta("immersive08_full_player",false)
+			app._command("espoir_rendre",{"playerId":id}))
+		reserve += PastilleAction.largeur(mot_centre,false) + 28.0 + (0.0 if reserve > 0.0 else 24.0)
+	# Liste de suivi : pastille « ☆ Suivre » / « ★ Suivi » à gauche des liens, pour toute source (effectif : « À vendre », sinon « Cibles »).
+	if not id.is_empty() and source != "pret":
+		var suivi := EtoileSuivi.suivi(app,id)
+		var mot_suivi := "★ Suivi" if suivi else "☆ Suivre"
+		var droite_suivi := 2248.0 - (reserve if reserve > 0.0 else 24.0)
+		var pastille_suivi := PastilleAction.creer(page,droite_suivi,5,mot_suivi,"","FicheSuivi",Charte.IVOIRE if suivi else Charte.IVOIRE_2,Callable(),false,true,true)
+		var nom_suivi := str(player.get("name",""))
+		pastille_suivi.accessibility_name = ("Retirer du suivi : " if suivi else "Suivre : ") + nom_suivi
+		pastille_suivi.tooltip_text = ""
+		# Match en cours ou liste pleine : cadenas et mot à la place de la pastille, calés sur son bord droit.
+		if app.waiting: pastille_suivi.disabled = true
+		elif Ferme.si(pastille_suivi,EtoileSuivi.bloquee(app,id),EtoileSuivi.motif(app)):
+			pastille_suivi.position.x -= maxf(0.0,pastille_suivi.get_combined_minimum_size().x - pastille_suivi.size.x)
+		pastille_suivi.set_meta("player_id",id)
+		pastille_suivi.set_meta("suivi",suivi)
+		var categorie_suivi := "a_vendre" if source == "squad" else "cibles"
+		pastille_suivi.pressed.connect(func(): EtoileSuivi.basculer(app,id,categorie_suivi))
+		reserve = 2248.0 - droite_suivi + PastilleAction.largeur(mot_suivi,false) + 28.0
 	# Affaire de transfert ouverte pour ce joueur : bandeau cliquable vers la page de son étape (écrans de transfert).
 	var Transfert: Script = load("res://ui/immersive08/transfert_kit.gd")
 	var affaire: Dictionary = Transfert.affaire_du_joueur(app,id)
@@ -281,8 +344,11 @@ static func barre_voisins(page: Control, x: float, ids: Array[String], id: Strin
 ## Joueur voisin de la liste d'origine (Maj+← / Maj+→) : même historique que tout lien joueur.
 static func _ouvrir(app: Control, id: String, source: String) -> void:
 	if id.is_empty(): return
-	var kind: String = {"squad":"player","market":"market","academy":"academy"}.get(source,"player")
-	app.navigation_controller.open_entity({"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id})
+	var kind: String = {"squad":"player","market":"market","academy":"academy","pret":"pret"}.get(source,"player")
+	var cible := {"kind":kind,"id":id,"selection":true} if source=="selection" else {"kind":kind,"id":id}
+	# Fiche ouverte du Suivi : le joueur voisin garde le retour au Suivi.
+	if not str(app.management_ui.get("retour_suivi","")).is_empty(): cible["retour"] = "suivi"
+	app.navigation_controller.open_entity(cible)
 
 static func _bandeau(page: Control, app: Control, player: Dictionary, source: String) -> void:
 	var portrait: TextureRect
@@ -294,7 +360,8 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	var hero := cadre_bandeau(page,portrait,"FullPlayerHero")
 	var shirt_number: Variant = player.get("shirtNumber")
 	var number := G.n(shirt_number) if shirt_number != null else "—"
-	var shirt := _anton(D.text(hero,212,196,number,120,Color(Charte.IVOIRE,.16),800,120))
+	# Numéro à deux chiffres : corps réduit pour que le filigrane s'arrête avant la ligne de verdict.
+	var shirt := _anton(D.text(hero,212,196,number,100 if number.length() >= 2 else 120,Color(Charte.IVOIRE,.16),800,120))
 	shirt.name="FullPlayerNumber"
 	shirt.mouse_filter = Control.MOUSE_FILTER_PASS
 	shirt.tooltip_text = "Numéro sur la feuille de match" if shirt_number != null else "Aucun numéro sur la feuille de match"
@@ -331,10 +398,13 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 		lien.focus_mode = Control.FOCUS_ALL
 		lien.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		lien.add_theme_font_override("font",C.font(700))
-		lien.add_theme_font_size_override("font_size",maxi(12,C.px(22)))
+		lien.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(22)))
 		for etat in ["font_color","font_focus_color"]: lien.add_theme_color_override(etat,Pastilles.BLEU)
 		lien.add_theme_color_override("font_hover_color",Charte.IVOIRE)
 		var plat := C.box(Color.TRANSPARENT,Color.TRANSPARENT,0,0)
+		# Marge de 3 px de chaque côté : le nom de l'agent ne touche plus le bord du bouton (jamais rogné).
+		plat.content_margin_left = 3.0
+		plat.content_margin_right = 3.0
 		for etat in ["normal","hover","pressed","focus"]: lien.add_theme_stylebox_override(etat,plat)
 		var ag := str(agent.get("id",""))
 		var pid := str(player.get("id",""))
@@ -366,30 +436,41 @@ static func _bandeau(page: Control, app: Control, player: Dictionary, source: St
 	if source=="selection": Notation.reference_effectif(app.model)
 	D.text(hero,1640,40,"NIVEAU",17,Charte.IVOIRE_2,700,200)
 	# Staff pas sûr (qualités en fourchette) : pastille double, la même que « son rôle ».
-	Notation.pastille_note(hero,1640,88,note.niveau_note,64,"PlayerGlobalRating")
-	var lettre_l := Notation.largeur_note(note.niveau_note,64)
+	var t_note := Notation.taille_note(64.0)
+	Notation.pastille_note(hero,1640,88,note.niveau_note,t_note,"PlayerGlobalRating")
+	var lettre_l := Notation.largeur_note(note.niveau_note,t_note)
 	# Tendance du Niveau sur 12 mois, à côté du titre, comme dans l'Effectif et la Formation.
 	if source=="squad" or source=="academy":
 		var Tendances: Script = load("res://ui/fleches_progression.gd")
 		var fl_niveau: Dictionary = Tendances.donnees(app,player).get("niveau",{})
 		if not fl_niveau.is_empty(): Tendances.poser(app,hero,Rect2(1712,20,44,28),int(fl_niveau.cran),fl_niveau.serie,"Niveau","NiveauFiche")
+	# Cap récent (choix de Léo 19/12/2026) : pilule pleine « ▲ B+ » / « ▼ B+ » au-dessus de la lettre, après la flèche de tendance.
+	if source=="squad": PastilleCap.poser(hero,player,1768,34,"PlayerCap")
 	Notation.poser_palier(hero,1640+lettre_l+14,88,note.palier,19,1950-(1640+lettre_l+14),"PlayerPalier")
 	D.text(hero,1966,40,"POTENTIEL",17,Charte.IVOIRE_2,700,200)
-	var lettre_p := Notation.pastille(hero,1966,88,int(note.potentiel),64,"PlayerGlobalPotential")
+	Notation.pastille_note(hero,1966,88,note.potentiel_note,t_note,"PlayerGlobalPotential")
+	var lettre_p := Notation.largeur_note(note.potentiel_note,t_note)
 	var phrase := D.text(hero,1966+lettre_p+14,96,str(note.phrase.texte),20,note.phrase.couleur,700,2240-(1966+lettre_p+14),HORIZONTAL_ALIGNMENT_LEFT,false)
 	phrase.name = "PlayerPotentielPhrase"
+	# Sur deux lignes dans sa colonne : la largeur prévue, même quand `D.text` élargit un texte à peine trop long.
+	phrase.size.x = C.px(2240-(1966+lettre_p+14))
 	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	phrase.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	phrase.size.y *= 2.1
 	phrase.position.y -= phrase.size.y * 0.25
 	var dispo := Commune.disponibilite(app,player,source)
 	var etat := "Disponible" if dispo.etat == "apte" else str(dispo.texte)
-	D.text(hero,1640,150,etat,20,dispo.couleur,600,580,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerHeroAvailability"
+	var dispo_hero := D.text(hero,1640,150,etat,20,dispo.couleur,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
+	dispo_hero.name = "PlayerHeroAvailability"
+	# Nom de blessure long (petite fenêtre) : le retour passe à la ligne suivante au lieu d'être coupé.
+	var deux_lignes: bool = dispo.etat == "blesse" and dispo_hero.get_theme_font("font").get_string_size(etat,HORIZONTAL_ALIGNMENT_LEFT,-1,dispo_hero.get_theme_font_size("font_size")).x > dispo_hero.size.x
+	if deux_lignes:
+		dispo_hero.text = etat.replace(" · ","\n")
+		dispo_hero.size.y *= 2.0
 	if facts.get("listeElite", false):
-		var liste := D.text(hero,1640,182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
+		var liste := D.text(hero,1640,204 if deux_lignes else 182,"Liste des 33 · XV de France",19,Charte.IVOIRE_2,600,580,HORIZONTAL_ALIGNMENT_LEFT,true)
 		liste.name = "PlayerHeroListeElite"
 		liste.mouse_filter = Control.MOUSE_FILTER_PASS
-		liste.tooltip_text = "Liste élite du XV de France (protocole Fédération-Ligue) : au moins 2 repos sur 8 matchs de club."
 
 ## Panneau du bandeau d'identité (joueur ou staff), portrait à gauche.
 static func cadre_bandeau(page: Control, portrait: Control, id: String) -> Panel:
@@ -414,22 +495,27 @@ static func _verdict(hero: Panel, app: Control, player: Dictionary, source: Stri
 	var forme: Variant = Commune.condition(player)
 	if forme != null: morceaux.append("%d %%" % roundi(float(forme)))
 	var fin := Commune.echeance(app,player)
-	ligne_verdict(hero,Charte.club_trait(app.accent)," · ".join(morceaux),"contrat jusqu’en "+fin if source == "squad" and fin != "—" else "",func():
+	var contrat := "contrat jusqu’en "+fin if source == "squad" and fin != "—" else ""
+	# Emprunté : le contrat est à son club, seul le retour nous concerne.
+	if source == "squad" and player.get("pretEntrant") is Dictionary:
+		var retour := str(player.pretEntrant.get("fin",""))
+		contrat = "en prêt jusqu’au %s/%s" % [retour.substr(8,2),retour.substr(5,2)]
+	ligne_verdict(hero,Charte.club_trait(app.accent)," · ".join(morceaux),contrat,func():
 		app.management_ui.immersive_player_tab = 3
 		app._render()
 		ClubUI.focus(app,"FullPlayerTab3"),["PlayerVerdict","PlayerVerdictContract","PlayerVerdictPoint"])
 
 ## Ligne de verdict du bandeau (trait du club, texte, lien facultatif) ; `ids` : [ligne, lien, point].
 static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_texte: String, action: Callable, ids: Array) -> void:
-	D.rect(hero,Rect2(300,178,6,30),trait_club,0)
-	var ligne := D.text(hero,322,202,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
+	D.rect(hero,Rect2(300,175,6,30),trait_club,0)
+	var ligne := D.text(hero,322,199,texte,22,Charte.IVOIRE,600,700,HORIZONTAL_ALIGNMENT_LEFT,true)
 	ligne.name = ids[0]
 	if not lien_texte.is_empty():
 		var police := C.BODY
 		var corps_verdict := maxi(C.plancher,C.px(22))
 		var fin_texte := 322.0 + (police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density if not texte.is_empty() else 0.0)
 		var x := fin_texte + (18.0 if not texte.is_empty() else 0.0)
-		var lien := _lien(hero,Rect2(x,172,0,36),lien_texte,action,ids[1],21)
+		var lien := _lien(hero,Rect2(x,170,0,40),lien_texte,action,ids[1],21)
 		lien.tooltip_text = "Ouvrir le contrat et la prolongation"
 		# Même ligne de base que le verdict (texte du bouton centré entre les marges de son style) : à 1280 × 720, le lien
 		# ne descend plus sous la ligne et le bas de « jusqu'en » n'est plus coupé par le bord de l'en-tête.
@@ -445,7 +531,7 @@ static func ligne_verdict(hero: Panel, trait_club: Color, texte: String, lien_te
 		if not texte.is_empty():
 			var largeur_point := police.get_string_size("·",HORIZONTAL_ALIGNMENT_LEFT,-1,corps_verdict).x/C.density
 			var debut_lien := x + (style_lien.get_margin(SIDE_LEFT) if style_lien != null else 0.0)/C.density
-			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,202,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
+			var point := D.text(hero,fin_texte + (debut_lien - fin_texte - largeur_point)/2.0,199,"·",22,Charte.IVOIRE,600,0,HORIZONTAL_ALIGNMENT_LEFT,true)
 			point.name = ids[2]
 			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -465,7 +551,7 @@ static func onglet(page: Control, zone: Rect2, texte: String, choisi: bool, id: 
 	tab.set_pressed_no_signal(choisi)
 	tab.focus_mode = Control.FOCUS_ALL
 	tab.add_theme_font_override("font",Charte.texte_moyen() if choisi else C.BODY)
-	tab.add_theme_font_size_override("font_size",maxi(12,C.px(21)))
+	tab.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(21)))
 	for etat in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
 		tab.add_theme_color_override(etat,Charte.PANNEAU if choisi else Charte.IVOIRE_2)
 	# Charte finale : onglet en pilule, actif = aplat crème (texte panneau).
@@ -486,21 +572,21 @@ static func _attributs(card: Panel, app: Control, player: Dictionary, source: St
 	# Sélectionneur seul (pas de Recrutement) : aucune action d'observation ; en double poste, elle reste (04/12/2026).
 	if values.is_empty() and app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}):
 		var bouton := Button.new()
-		Observation.configure(bouton,app,player)
-		bouton.name = "PlayerObserveAttributes"
-		bouton.text = "Fais-le observer pour connaître ses attributs"
 		bouton.flat = true
 		bouton.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		bouton.add_theme_font_override("font",C.BODY)
-		bouton.add_theme_font_size_override("font_size",maxi(12,C.px(18)))
+		bouton.add_theme_font_size_override("font_size",maxi(C.plancher,C.px(18)))
 		bouton.add_theme_color_override("font_color",Charte.IVOIRE)
 		bouton.add_theme_color_override("font_disabled_color",Charte.IVOIRE_3)
+		# Après l’habillage : fermé, le bouton montre le cadenas et le mot, pas la phrase.
+		Observation.configure(bouton,app,player)
+		bouton.name = "PlayerObserveAttributes"
+		if not bouton.has_meta("ferme_mot"): bouton.text = "Fais-le observer pour connaître ses attributs"
 		if not bouton.visible:
 			# Aucune mission possible (joueur sans dossier d'observation) : la phrase reste lisible et mène au recrutement.
 			bouton.visible = true
-			bouton.disabled = not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"})
+			Ferme.si(bouton,not app.navigation_controller.entity_available({"kind":"menu","route":"Recrutement"}),Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible")
 			bouton.pressed.connect(func(): app.navigation_controller.open_entity({"kind":"menu","route":"Recrutement"}))
-			bouton.tooltip_text = "Confie une mission d’observation dans Recrutement"
 		card.add_child(bouton)
 		D.place(bouton,Rect2(1120,14,280,36))
 		bouton.custom_minimum_size = Vector2.ZERO
@@ -536,7 +622,7 @@ static func _dans_effectif(app: Control, id: String) -> bool:
 	return false
 
 static func _courbe(card: Panel, app: Control, player: Dictionary, source: String) -> void:
-	if source == "market": return
+	if source == "market" or source == "pret": return
 	# Courbe des notes match par match (notes enregistrées de la saison, la plus ancienne à gauche).
 	var notes := NotesMatch.joueur(app.model,str(player.id))
 	var lignes: Array = notes.get("historique",[]) if notes.get("historique") is Array else []
@@ -593,7 +679,15 @@ static func _disponibilite(card: Panel, app: Control, player: Dictionary, source
 			y += 34
 	var etat := "aucune" if dispo.etat in ["apte","reprise"] else str(dispo.texte)
 	if dispo.etat == "reprise": etat = "en reprise"
-	_ligne(card,y,"Blessure" if dispo.etat in ["apte","reprise","blesse"] else "Disponibilité",etat,dispo.couleur if dispo.etat != "apte" else Charte.IVOIRE,"PlayerAvailability")
+	var valeur := _ligne(card,y,"Blessure" if dispo.etat in ["apte","reprise","blesse"] else "Disponibilité",etat,dispo.couleur if dispo.etat != "apte" else Charte.IVOIRE,"PlayerAvailability")
+	# Nom de blessure long : « Blessure » est court, la valeur prend la place libre à sa droite (jamais coupée).
+	if dispo.etat == "blesse":
+		valeur.position.x = C.px(150)
+		valeur.size.x = card.size.x - C.px(174)
+		# Encore trop long (petite fenêtre) : le retour passe à la ligne, à droite du lien de charge.
+		if valeur.get_theme_font("font").get_string_size(etat,HORIZONTAL_ALIGNMENT_LEFT,-1,valeur.get_theme_font_size("font_size")).x > valeur.size.x:
+			valeur.text = etat.replace(" · ","\n")
+			valeur.size.y *= 2.0
 	if source == "squad":
 		_lien(card,Rect2(18,246,420,38),"Régler la charge individuelle →",func():Tactics._individual(app,player),"PlayerLoad",20)
 
@@ -619,12 +713,20 @@ static func _valeur(card: Panel, values: Dictionary, fourchettes: Dictionary = {
 		for i in liste.size():
 			var entree: Array = liste[i]
 			var y := 124.0 + i * 30
-			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,200,HORIZONTAL_ALIGNMENT_LEFT,true)
-			D.bar(card,Rect2(x+214,y-10,90,5),float(entree[2]),Charte.IVOIRE_2)
+			D.text(card,x,y,str(entree[1]),19,Charte.IVOIRE,500,276,HORIZONTAL_ALIGNMENT_LEFT,true)
 			# Qualité encore en fourchette (option de carrière) : la fourchette, jamais la valeur exacte.
 			var plage: Variant = fourchettes.get(entree[0])
-			var texte_valeur := "%d-%d" % [int(plage.min), int(plage.max)] if plage is Dictionary else PlayerAttributes.caption(entree[2])
-			D.text(card,x+360,y,texte_valeur,20,Charte.couleur_attribut(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
+			var texte_valeur := Echelle.texte_plage(float(plage.min), float(plage.max)) if plage is Dictionary else PlayerAttributes.caption_qualite(entree[2])
+			# Jauge entre le libellé et le chiffre, mesurés dans leur police (le plancher de 12 px agrandit le texte en petite fenêtre) ;
+			# trop étroite (libellé long), elle disparaît : le chiffre dit déjà tout.
+			var pixels_libelle := maxi(C.plancher,C.px(19))
+			var pixels_valeur := maxi(C.plancher,C.px(20))
+			var fin_libelle := C.BODY.get_string_size(str(entree[1]),HORIZONTAL_ALIGNMENT_LEFT,-1,pixels_libelle).x/C.density
+			var debut_valeur := 360.0 - C.font(700).get_string_size(texte_valeur,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels_valeur).x/C.density
+			var depart := maxf(214.0,fin_libelle+14.0)
+			var largeur_jauge := minf(90.0,debut_valeur-10.0-depart)
+			if largeur_jauge >= 24.0: D.bar(card,Rect2(x+depart,y-10,largeur_jauge,5),float(entree[2]),Charte.IVOIRE_2)
+			D.text(card,x+360,y,texte_valeur,20,Echelle.couleur(entree[2]),700,80,HORIZONTAL_ALIGNMENT_RIGHT).name = ("PlayerStrength_" if k == 0 else "PlayerWeakness_") + str(entree[0])
 
 ## Contrat en résumé (Vue d'ensemble) : salaire, échéance, prolongation, action.
 static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> void:
@@ -651,8 +753,22 @@ static func _contrat_resume(card: Panel, app: Control, player: Dictionary) -> vo
 	y -= 34
 	# Pilule à contour (charte §7.1) : Continuer porte l'unique aplat doré de l'écran.
 	var offer:=Kit.bouton_ivoire(card,Rect2(24,y+64,440,48),"Proposer une prolongation",func():app.SquadViews.contract(app,player,false),"OfferRenewal")
-	offer.disabled=not renewal.get("available",false) or not app._live().is_empty()
-	if not reason.is_empty(): offer.tooltip_text = reason
+	Ferme.si(offer,not renewal.get("available",false) or not app._live().is_empty(),"match" if not app._live().is_empty() else "part_libre" if reason.contains("pré-contrat") else "nego_close" if reason.contains("close") else "en_pret" if player.get("pretEntrant") != null else TempsJeu.motif_prolongation(app,player),reason)
+
+## Joueur emprunté (prets-entrants.cjs, `squad[].pretEntrant`) : son contrat reste à son club.
+static func _emprunt(card: Panel, app: Control, player: Dictionary) -> void:
+	var pret: Dictionary = player.pretEntrant
+	var fin := str(pret.get("fin", ""))
+	_titre(card,"PRÊT")
+	var y := 96.0
+	_ligne(card,y,"Club prêteur",str(pret.get("nomClub","")),Charte.IVOIRE,"PlayerLoanClub")
+	y += 34
+	_ligne(card,y,"Retour chez eux","%s/%s/%s" % [fin.substr(8,2),fin.substr(5,2),fin.substr(0,4)],Charte.IVOIRE,"PlayerLoanEnd")
+	y += 34
+	# `salary` de la ligne d'effectif = notre part (au réel, comme sur l'écran de la demande).
+	var paie: Variant = player.get("salary")
+	var montant := " · %d € / sem." % int(paie) if paie is int or paie is float else ""
+	_ligne(card,y,"Votre part","%d %%%s" % [int(pret.get("part",100)),montant],Charte.IVOIRE,"PlayerLoanShare")
 
 ## Piste du marché : conditions connues et actions du recrutement (suivre, observer, approcher).
 static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
@@ -681,7 +797,8 @@ static func _recrutement(card: Panel, app: Control, player: Dictionary) -> void:
 	var suivi: bool = player_id in app.management_ui.get("shortlist",[])
 	var track := D.button(card,Rect2(24,y+20,370,46),"Retirer du suivi" if suivi else "Suivre cette piste",func():
 		app._command("manager_recruitment_watch", {"context": context.duplicate(true), "playerId": player_id}),false,"star",true,app.accent,"Follow"+player_id.replace(":","_"))
-	track.disabled = not can_track or not context is Dictionary
+	Ferme.si(track,not app._live().is_empty() or app.model.get("meta",{}).get("phase", "") == "ended" or not context is Dictionary,Ferme.periode(app) if Ferme.periode(app) != "ferme" else "indisponible")
+	Ferme.occupe(track,not can_track)
 	if player.get("scouting") is Dictionary:
 		var observer := D.button(card,Rect2(410,y+20,374,46),"",func(): pass,false,"search",true,app.accent,"ObserveRecruitment")
 		Observation.configure(observer,app,player)
@@ -773,10 +890,9 @@ static func _usage(card:Panel,app:Control,player:Dictionary) -> void:
 	# Deux lignes (le libellé entier ne tient pas sur 184 px) : « MOYENNE SAISON » puis « N matchs ».
 	# Petite fenêtre (1280×720) : la police ne descend pas sous 12 px, le libellé entier déborderait : forme courte.
 	var libelle := "MOYENNE SAISON"
-	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
+	if C.BODY.get_string_size(libelle,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(C.plancher,C.px(20))).x > C.px(184): libelle = "MOY. SAISON"
 	var legende := D.text(card,416,182,libelle,20,C.MUTED,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 	legende.name = "FullPlayerNoteMatches"
-	legende.tooltip_text = "Moyenne de la saison en cours sur %d match%s (notes de 1 à 10, 6,5 au coup d’envoi)." % [matchs,"s" if matchs>1 else ""]
 	if matchs>0:
 		var nombre := D.text(card,416,210,"%d match%s" % [matchs,"s" if matchs>1 else ""],20,C.IVORY,600,184,HORIZONTAL_ALIGNMENT_LEFT,true)
 		nombre.name = "FullPlayerNoteCount"
@@ -906,6 +1022,10 @@ static func _selection(card:Panel,app:Control,player:Dictionary) -> void:
 ## primes et clauses + marché, temps de jeu.
 static func _contrat_temps_jeu(page:Control,app:Control,player:Dictionary,top:float) -> void:
 	var bas := HAUTEUR-50-top
+	if player.get("pretEntrant") is Dictionary:
+		_emprunt(D.panel(page,Rect2(0,top,1476,bas),"","","","PlayerContractTerms"),app,player)
+		TempsJeu.temps(D.panel(page,Rect2(1492,top,756,bas),"TEMPS DE JEU","calendar","","PlayerPlayingTime"),app,player,756)
+		return
 	TempsJeu.contrat(D.panel(page,Rect2(0,top,730,bas),"CONTRAT","money","","PlayerContractTerms"),app,player,730,64,84)
 	TempsJeu.primes(D.panel(page,Rect2(746,top,730,500),"PRIMES ET CLAUSES","trophy","","PlayerContractClauses"),app,player,730,64,84)
 	_sale(D.panel(page,Rect2(746,top+516,730,bas-516),"MARCHÉ DES TRANSFERTS","money","","PlayerSalePanel"),app,player,730)
@@ -917,28 +1037,25 @@ static func _sale(card:Panel,app:Control,player:Dictionary,width:float) -> void:
 	var sale: Dictionary = player.get("sale",{}) if player.get("sale") is Dictionary else {}
 	var pending: bool = sale.get("pending") is Dictionary
 	var listed := bool(sale.get("listed",false))
-	var blocked := str(sale.get("blocked",""))
 	var status := Sales.status(player)
-	if status.is_empty(): status = "Valeur estimée %s. Il n’est pas proposé aux autres clubs." % G.euros(sale.get("value",0))
+	if status.is_empty(): status = "Valeur estimée %s" % G.euros(sale.get("value",0))
 	D.text(card,24,94,status,28,C.GOLD if pending else C.IVORY,600,width-48).name = "PlayerSaleStatus"
 	# Pré-contrat (calendrier-mutations.cjs, `squad[].preContract`) : approché par un autre club (prolongation à proposer
-	# avant l'échéance) ou parti à la fin de son contrat ; remplace la raison de blocage, qui dit la même chose.
+	# avant l'échéance) ou parti à la fin de son contrat ; 
 	var pre: Dictionary = player.get("preContract",{}) if player.get("preContract") is Dictionary else {}
 	if not pre.is_empty():
 		var line := D.text(card,24,142,str(pre.get("short",pre.get("label",""))),26,C.GOLD if str(pre.get("state","")) == "approche" else C.ALERT,600,width-48)
 		line.name = "PlayerPreContract"
 		line.tooltip_text = str(pre.get("label",""))
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
-	elif not blocked.is_empty() and not pending:
-		D.text(card,24,142,blocked,26,C.ALERT,500,width-48).name = "PlayerSaleReason"
 	var half := (width-60)/2.0
 	# Disponibilité (idée FM 18, choix de Léo du 23/11/2026) : petite fenêtre avec la phrase de l'agent, liste des transferts
 	# ou prêt, qui remplace le bouton « Proposer aux autres clubs ».
 	var Nego := preload("res://ui/negociation_agent.gd")
 	var toggle := D.button(card,Rect2(24,162,half,52),Nego.libelle_disponibilite(player),func(): Nego.ouvrir_disponibilite(card.get_parent(),app,player),not listed,"money",false,app.accent,"PlayerSaleToggle")
 	toggle.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
-	toggle.disabled = not Nego.disponibilite_possible(app,player) or not app._live().is_empty()
-	if toggle.disabled: toggle.tooltip_text = blocked if not blocked.is_empty() else status
+	var bloque := str(sale.get("blocked",""))
+	Ferme.si(toggle,not Nego.disponibilite_possible(app,player) or not app._live().is_empty(),"match" if not app._live().is_empty() or bloque.contains("Match en cours") else "vendu" if pending else "en_pret" if bloque.contains("prêt") else "part_libre" if bloque.contains("pré-contrat") else "indisponible",bloque)
 	var offers := D.button(card,Rect2(36+half,162,half,52),Sales.caption(app.model),func(): _ouvrir_offres(app,player),false,"arrow",false,app.accent,"PlayerSaleOffers")
 	offers.add_theme_font_size_override("font_size",maxi(14,C.px(28)))
 
@@ -980,7 +1097,6 @@ static func _development(card:Panel,app:Control,player:Dictionary,source:String=
 	var control := Academy._option("Focus" + player_id.replace(":", "_"), "Spécialisation", choices, development.get("focus"), func(value):
 		app._command("set_development_focus", {"playerId":record.get("id", player_id), "focus":value}))
 	control.disabled = not development.get("available", false)
-	control.tooltip_text = "Changer d’axe remet à zéro l’expérience partielle non dépensée. Les qualités déjà acquises sont conservées."
 	card.add_child(control)
 	D.place(control,Rect2(24,436,760,48))
 	D.text(card,24,520,str(development.get("reason", "")) if control.disabled else "",19,C.MUTED,400,1600,HORIZONTAL_ALIGNMENT_LEFT,true).name = "PlayerDevelopmentFocusNote"

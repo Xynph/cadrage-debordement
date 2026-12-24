@@ -2,11 +2,21 @@ extends "res://ui/immersive08/recruitment_entete.gd"
 ## Écran Recrutement : recherche, menus de filtre, liens d'action, pastilles de poste (découpe de recruitment_canvas.gd, sans changement).
 ## Recherches gardées (recherches_gardees.gd) : « Garder » à côté des actions, puis leur rangée sous les postes.
 const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+const Ferme = preload("res://ui/ferme.gd")
+const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
 ## Recherches gardées par rangée (au-delà, une deuxième rangée) et pas entre rangées.
-const GARDEES_PAR_RANGEE := 4
-const GARDEES_PAS := 48.0
 var _garder: Button
 var _gardee_active := -2
+
+## Pourquoi les étoiles de suivi sont fermées sur tout l’écran (clé de ui/ferme.gd), « » si elles sont ouvertes.
+func _motif_etoiles() -> String:
+	var cle: String = Ferme.periode(app)
+	if _releve():
+		var r := Releve.donnees(app)
+		if bool(r.get("locked", true)): return cle
+		return "liste_pleine" if (r.get("shortlist", []) as Array).size() >= int(r.get("shortlistLimit", 30)) else ""
+	if cle != "ferme": return cle
+	return "" if app.model.get("clubLife", {}).get("managerCareer", {}).get("context") is Dictionary else "indisponible"
 
 func _filters(positions: Array) -> void:
 	var recherche := LineEdit.new()
@@ -16,7 +26,7 @@ func _filters(positions: Array) -> void:
 	recherche.clear_button_enabled = true
 	recherche.accessibility_name = "Rechercher une piste par nom ou poste"
 	recherche.add_theme_font_override("font", Charte.TEXTE)
-	recherche.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	recherche.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	recherche.add_theme_color_override("font_color", Charte.IVOIRE)
 	recherche.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_3)
 	recherche.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Charte.IVOIRE_3, Charte.RAYON_PILULE, 10))
@@ -110,6 +120,10 @@ func _filters(positions: Array) -> void:
 		# clic), le nombre et l'icône ; le détail en infobulle.
 		if actifs > 0:
 			Pieces.pastille(self, x + reset.size.x / C.density + 6.0, Y_FILTRES + 2, str(actifs), "settings", "MarketFiltresActifs", P.plural(actifs, "filtre actif", "filtres actifs"), Charte.IVOIRE_2, Color.TRANSPARENT)
+		# Étoiles de suivi fermées (match en cours, saison finie, liste pleine) : dit une fois ici, après les filtres.
+		var ferme := _motif_etoiles()
+		var x_ferme := x + reset.size.x / C.density + (90.0 if actifs > 0 else 14.0)
+		if not ferme.is_empty() and x_ferme + 190.0 <= float(WIDTH) - Bandeau.MARGE: Ferme.entete(self, Rect2(x_ferme, Y_FILTRES + 2, 0, 34), ferme, "MarketSuiviFerme")
 	# Pastilles d'action, de droite à gauche sur la rangée des postes : « Comparer », « Recherche ciblée », puis celles de
 	# la ligne des onglets qui n'y tenaient pas.
 	var y_actions := Y_FILTRES + (2.0 if tab == 3 else 49.0)
@@ -174,7 +188,7 @@ func _pastilles_postes() -> void:
 	var bas := Y_FILTRES + 38.0 + 10.0
 	if tab != 3: bas += 48.0
 	var gardees := Gardees.liste(app).size()
-	if tab != 3 and gardees > 0: bas += 48.0 + GARDEES_PAS * float((gardees - 1) / GARDEES_PAR_RANGEE)
+	if tab != 3: bas += GardeesRangee.hauteur(gardees)
 	_dy = bas + Bandeau.ECART_LIGNES - TABLE_TOP
 	Bandeau.poser(self, Rect2(0, Y_BANDEAU, WIDTH, bas - Y_BANDEAU))
 	if tab == 3: return
@@ -213,38 +227,12 @@ func _maj_gardees() -> void:
 		remove_child(ancienne)
 		ancienne.queue_free()
 	if recherches.is_empty(): return
-	var rangee := Control.new()
-	rangee.name = "MarketSavedSearches"
-	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(rangee)
-	var y := Y_FILTRES + 97.0
-	var x := Bandeau.MARGE
-	var icone := C.icon("save", 20, Charte.IVOIRE_3)
-	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rangee.add_child(icone)
-	D.place(icone, Rect2(x, y + 7, 20, 20))
-	x += 30.0
-	var debut := x
-	# Chaque recherche : sa pastille et sa croix ; quatre par rangée au plus (mots abrégés au besoin).
-	var croix := _largeur_pastille("", true)
-	var maximum := (float(WIDTH) - x - Bandeau.MARGE) / mini(recherches.size(), GARDEES_PAR_RANGEE) - croix - 16.0
-	for i in recherches.size():
-		if i > 0 and i % GARDEES_PAR_RANGEE == 0:
-			x = debut
-			y += GARDEES_PAS
-		var c: Dictionary = recherches[i]
-		var texte := Gardees.libelle(c)
-		var entier := texte
-		while texte.length() > 4 and _largeur_pastille(texte, true) > maximum: texte = texte.left(texte.length() - 2).strip_edges() + "…"
-		var b := _pastille(rangee, x, y, texte, "search", "SavedSearch_%d" % i, Charte.IVOIRE, func():
+	GardeesRangee.poser(self, "", "MarketSavedSearches", Bandeau.MARGE, float(WIDTH) - Bandeau.MARGE, Y_FILTRES + 97.0, active,
+		func(c: Dictionary, i: int):
 			Gardees.appliquer(state, c)
 			state.focus = "SavedSearch_%d" % i
-			app._render(false), i == active)
-		b.accessibility_name = entier + (" · actif" if i == active else "")
-		x += b.size.x / C.density + 2.0
-		var supprimer := _pastille(rangee, x, y, "", "close", "SavedSearchDelete_%d" % i, Charte.IVOIRE_2, func():
+			app._render(false),
+		func(i: int):
 			Gardees.supprimer(app, i)
 			state.focus = "MarketSearch"
 			app._render(false))
-		supprimer.accessibility_name = "Supprimer la recherche · " + entier
-		x += supprimer.size.x / C.density + 14.0

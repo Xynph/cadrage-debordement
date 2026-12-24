@@ -9,7 +9,10 @@
 // moteur par ci/world-finance-flow-audit.cjs :
 //   writes  : [{clubId, delta, fn}] chaque écriture de `cash`, avec la fonction du moteur qui l'a faite ;
 //   billing : {clubId: {args, ecritures, compte}} : arguments du barème (club-budget.semaine), écritures
-//             rendues par budgetSemaine (frais de match compris) et compteur du club avant la semaine.
+//             rendues par budgetSemaine (frais de match compris) et compteur du club avant la semaine ; masse :
+//             salaires de son effectif au moment de la facturation.
+// Prêts entrants (prets-entrants.cjs, état `pretsEntrants` en cours avant la semaine) : le prêteur n'a plus le joueur dans
+// son effectif mais garde une part de son salaire ; la masse facturée doit être exactement l'effectif plus ces parts.
 const facilities = require('../../dist/facilities.js');
 const budget = require('./club-budget.cjs');
 const owner = require('./club-owner.cjs');
@@ -57,6 +60,21 @@ function humanRow(clubId, before, after, delta, traced, conserved) {
     residual:observed === null ? null : delta - observed,
     status:conserved && observed !== null && delta === observed ? 'reconciled-ledger' : 'unknown'};
 }
+// Les prolongations des clubs IA passent par aiRosterContracts, qui délègue aux règles du marché de main ou aux
+// règles courantes (aiRosterContractsMain, aiRosterContractsMarche) : écritures et indemnités restent un seul flux.
+const FLOW_ALIASES = {aiRosterContractsMain:'aiRosterContracts', aiRosterContractsMarche:'aiRosterContracts'};
+const flowName = x => FLOW_ALIASES[x.fn] ? {...x, fn:FLOW_ALIASES[x.fn]} : x;
+// 1er juillet (calendrier-mutations.cjs, calContratsIAJuillet) : les prolongations des clubs gérés tombent dans une
+// semaine ordinaire. Indemnités : celles déclarées par les événements d'effectif, comme à la bascule. La dotation
+// d'intersaison, comptée le temps des décisions puis retirée (calContratsIAJuillet), doit s'annuler exactement.
+function weeklyFlow(fn) {
+  if (FLOWS[fn]) return FLOWS[fn];
+  if (fn === 'calContratsIAJuillet') return 'july-provision';
+  // Fenêtre de recrutement en saison (semaine 13) : les signatures de libres par les clubs gérés (piste C2, 21/12/2026)
+  // paient leur prime, déclarée par les événements d'effectif de la même fonction, comme à la bascule.
+  if (fn === 'aiRosterRecruitmentWeek') return 'recruit-week';
+  return flowName({fn}).fn === 'aiRosterContracts' ? 'july-contracts' : null;
+}
 function reconcile(before, after, trace) {
   if (before.season !== after.season || after.week !== before.week + 1 || before.mode !== 'world-champ' || after.mode !== 'world-champ')
     throw Error('Audit limited to one ordinary world-champ week, no interseason');
@@ -70,8 +88,8 @@ function reconcile(before, after, trace) {
     const writes = trace.writes.filter(w => w.clubId === c.id);
     const traced = sum(writes.map(w => w.delta));
     const byFlow = {};
-    for (const w of writes) { const flow = FLOWS[w.fn] || 'unknown'; byFlow[flow] = (byFlow[flow] || 0) + w.delta; }
-    const unknownWrites = writes.filter(w => !FLOWS[w.fn]).map(w => ({fn:w.fn, delta:w.delta}));
+    for (const w of writes) { const flow = weeklyFlow(w.fn) || 'unknown'; byFlow[flow] = (byFlow[flow] || 0) + w.delta; }
+    const unknownWrites = writes.filter(w => !weeklyFlow(w.fn)).map(w => ({fn:w.fn, delta:w.delta}));
     const conserved = traced === delta;
     if (c.id === before.club) return humanRow(c.id, before, after, delta, traced, conserved);
     const capture = trace.billing[c.id];
@@ -84,13 +102,22 @@ function reconcile(before, after, trace) {
         upkeep:-upkeep(before.facilities[c.id])};
       billing.matched = replayMatchesEngine && billing.expected === billing.observed;
     }
+    const pretes = sum((before.pretsEntrants || []).filter(l => l.de === c.id).map(l => l.salaire - l.salaireMoi));
+    const lent = !capture || (!pretes && capture.masse === undefined) || capture.args.masseHebdo - (capture.masse ?? wages(c)) === pretes;
     // Indemnités des accords conclus cette semaine : payées par l'acheteur, reçues par le vendeur.
     const mine = accords.filter(a => a.acheteurId === c.id || a.vendeurId === c.id);
     const transferExpected = sum(mine.map(a => (a.vendeurId === c.id ? a.montant : 0) - (a.acheteurId === c.id ? a.montant : 0)));
     const transfers = {expected:transferExpected, observed:byFlow.transfer || 0, accords:mine.map(a => a.id)};
     transfers.matched = transfers.expected === transfers.observed;
     const humanFlow = byFlow['human-week'] || 0;
-    const residual = delta - (billing ? billing.expected : 0) - transfers.expected;
+    const fees = sum((trace.events || []).map(flowName)
+      .filter(e => e.clubId === c.id && e.fn === 'aiRosterContracts' && ['renew', 'recruit'].includes(e.kind)).map(e => e.fee));
+    const contracts = {expected:0 - fees, observed:byFlow['july-contracts'] || 0, provision:byFlow['july-provision'] || 0};
+    const recruitFees = sum((trace.events || []).filter(e => e.clubId === c.id && e.fn === 'aiRosterRecruitmentWeek' && e.kind === 'recruit').map(e => e.fee));
+    const recruits = {expected:0 - recruitFees, observed:byFlow['recruit-week'] || 0};
+    recruits.matched = recruits.expected === recruits.observed;
+    contracts.matched = contracts.expected === contracts.observed && contracts.provision === 0;
+    const residual = delta - (billing ? billing.expected : 0) - transfers.expected - contracts.expected - recruits.expected;
     // Dette : seul le remboursement du prêt de l'actionnaire la fait bouger en semaine (pretRembourser, appelé
     // par la facturation). Elle baisse exactement de l'écriture « Remboursement du prêt » rejouée, et l'encours
     // enregistré du prêt (pretsActionnaires) baisse d'autant.
@@ -102,10 +129,10 @@ function reconcile(before, after, trace) {
       outstandingBefore:restant(before), outstandingAfter:restant(after)};
     loan.matched = loan.expected === loan.observed && loan.outstandingAfter === loan.outstandingBefore + repaid;
     const unknownDebts = debts.filter(w => w.fn !== 'pretRembourser').map(w => ({fn:w.fn, delta:w.delta}));
-    const reconciled = conserved && !!billing && billing.matched && transfers.matched && !unknownWrites.length && humanFlow === 0 && residual === 0
-      && debtConserved && loan.matched && !unknownDebts.length;
-    return {clubId:c.id, kind:'ai', delta, traced, conserved, billing, transfers, unknownWrites, residual, debtDelta, debtConserved, loan, unknownDebts,
-      payrollBefore:wages(c), payrollAfter:wages(next),
+    const reconciled = conserved && !!billing && billing.matched && transfers.matched && contracts.matched && recruits.matched && !unknownWrites.length && humanFlow === 0 && residual === 0
+      && debtConserved && loan.matched && !unknownDebts.length && lent;
+    return {clubId:c.id, kind:'ai', delta, traced, conserved, billing, transfers, contracts, recruits, unknownWrites, residual, debtDelta, debtConserved, loan, unknownDebts,
+      payrollBefore:wages(c), payrollAfter:wages(next), pretes,
       status:reconciled ? 'reconciled' : 'unknown',
       ...(reconciled ? {} : {note:'Untraced write, unknown engine flow or residual: no invented attribution.'})};
   });
@@ -117,6 +144,7 @@ function reconcile(before, after, trace) {
       billingMatched:ai.filter(r => r.billing?.matched).length,
       transferClubs:ai.filter(r => r.transfers.accords.length).length,
       transferNet:sum(ai.map(r => r.transfers.observed)),
+      contracts:sum(ai.map(r => r.contracts.observed)), recruits:sum(ai.map(r => r.recruits.observed)), loanedWages:sum(ai.map(r => r.pretes)),
       loanRepayments:sum(ai.map(r => r.loan.observed)), loanClubs:ai.filter(r => r.loan.observed).length,
       delta:sum(ai.map(r => r.delta)), residual:sum(ai.map(r => r.residual))}};
 }
@@ -138,10 +166,6 @@ function reconcile(before, after, trace) {
 // Tout autre flux, ou une dette qui bouge autrement (intérêts d'une dette de crise…), laisse le club « unknown ».
 const added = (b, a, key) => { const seen = new Set((b[key] || []).map(x => JSON.stringify(x))); return (a[key] || []).filter(x => !seen.has(JSON.stringify(x))); };
 const DEBT_FLOWS = ['pretAccorder', 'worldPrepareRenewalLiquidity', 'worldNewSeason'];
-// Les prolongations des clubs IA passent par aiRosterContracts, qui délègue aux règles du marché de main ou aux
-// règles courantes (aiRosterContractsMain, aiRosterContractsMarche) : écritures et indemnités restent un seul flux.
-const FLOW_ALIASES = {aiRosterContractsMain:'aiRosterContracts', aiRosterContractsMarche:'aiRosterContracts'};
-const flowName = x => FLOW_ALIASES[x.fn] ? {...x, fn:FLOW_ALIASES[x.fn]} : x;
 function reconcileInterseason(before, after, trace) {
   if (trace && Array.isArray(trace.writes) && Array.isArray(trace.events))
     trace = {...trace, writes:trace.writes.map(flowName), events:trace.events.map(flowName)};

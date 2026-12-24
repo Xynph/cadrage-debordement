@@ -672,7 +672,7 @@ func champ(compact: bool) -> void:
 	var reality_title: Label = null
 	for label: Label in app.find_children("*","Label",true,false):
 		if label.is_visible_in_tree() and label.text=="Personnalisation": reality_title=label
-	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : titre en police condensée de l'écran suivant")
+	check(reality_title!=null and reality_title.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.tres"),"Packs : titre en police condensée de l'écran suivant")
 	var pack_numbers: Array = []
 	for label: Label in app.find_children("*","Label",true,false):
 		if label.is_visible_in_tree(): pack_numbers.append(label.text)
@@ -681,7 +681,7 @@ func champ(compact: bool) -> void:
 	check(registry_total==count or not (("%d" % registry_total) in pack_numbers),"Packs : le total du registre (%d, clubs invités compris) n'est pas affiché" % registry_total)
 	for pack_button_name in ["PackBack","PackImportZip","PackUseBase"]:
 		var pack_button := app.find_child(pack_button_name,true,false) as Button
-		check(pack_button!=null and pack_button.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.ttf"),"Packs : « %s » dans la police condensée des titres" % pack_button_name)
+		check(pack_button!=null and pack_button.get_theme_font("font").resource_path.ends_with("BarlowCondensed-Bold.tres"),"Packs : « %s » dans la police condensée des titres" % pack_button_name)
 	var pack_guide := app.coach as Control
 	var pack_slot := app.find_child("PacksGabiSlot",true,false) as Control
 	check(pack_slot!=null,"Packs : place réservée à Gabi dans le pied de page")
@@ -792,8 +792,8 @@ func reception() -> void:
 	# celui que la Réception construit elle-même, et il couvre au moins chaque message du moteur.
 	var expected_total: int = preload("res://ui/immersive08/reception_canvas.gd")._messages(app).size()
 	check(expected_total >= app.model.messages.size(), "La boîte contient au moins chaque message du moteur")
+	check(await represented_tabs() == expected_total, "Chaque message reçu du moteur est consultable (« Tous », lignes « ×N » comprises)")
 	list = await expand_threads()
-	check(represented(list) == expected_total, "Chaque message reçu du moteur est consultable (lignes « ×N » comprises)")
 	# Direction A (18/11) : plus de bandeau photo ; l'en-tête du mail porte l'icône du service expéditeur.
 	check(app.find_child("InboxDetail", true, false) != null and app.find_child("Art_mail_staff", true, false) == null, "Mail ouvert en grand, sans bandeau photo")
 	await capture("05-reception-2560x1440")
@@ -829,17 +829,26 @@ func reception() -> void:
 	original = await select_actionable()
 	check(lettre_texte() == original,"La sélection affiche le texte complet reçu")
 	app.find_child("InboxToggleFavorite", true, false).pressed.emit()
-	await choose_subject("Favoris")
+	await settle()
+	# Plus de dossier Favoris (Léo, 22/12/2026) : l'étoile reste sur la ligne et la recherche « favori » le retrouve seul.
+	app.find_child("InboxRechercheBouton", true, false).pressed.emit()
+	await settle()
+	var champ: LineEdit = app.find_child("InboxRecherche", true, false)
+	check(champ != null, "Champ de recherche ouvert")
+	champ.text = "favori"
+	champ.text_changed.emit("favori")
+	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
-	check(message_rows(list).size() == 1, "Favoris limité au message épinglé")
-	# Le dossier Favoris n'a pas de sélection : on rouvre le message avant d'agir dessus.
+	check(message_rows(list).size() == 1, "Recherche « favori » limitée au message épinglé")
 	if app.find_child("InboxToggleArchive", true, false) == null and not message_rows(list).is_empty():
 		message_rows(list)[0].pressed.emit()
 		await settle()
 	var archive_button: Button = app.find_child("InboxToggleArchive", true, false)
 	check(archive_button != null, "L’archivage du message sélectionné est proposé dans les favoris")
 	if archive_button != null: archive_button.pressed.emit()
-	await choose_subject("Archives")
+	app.find_child("InboxRechercheBouton", true, false).pressed.emit()
+	await settle()
+	await choose_archives()
 	list = app.find_child("InboxMessageRows", true, false)
 	check(message_rows(list).size() == 1 and message_rows(list)[0].get_meta("message_text") == original, "Le dossier Archives retrouve le message traité")
 	if app.find_child("InboxToggleArchive", true, false) == null and not message_rows(list).is_empty():
@@ -851,8 +860,9 @@ func reception() -> void:
 	app.find_child("InboxFolder0", true, false).pressed.emit()
 	await settle()
 	list = app.find_child("InboxMessageRows", true, false)
+	check(await represented_tabs() == expected_total, "Réouvrir restaure le message dans la boîte")
+	await show_info_tab()
 	list = await expand_threads()
-	check(represented(list) == expected_total, "Réouvrir restaure le message dans la boîte")
 	# Le changement de dossier ne garantit pas que l'alerte contrat reste le message sélectionné (la boîte
 	# réaffiche aussi les avis du calendrier) : on la rouvre par son texte avant d'activer « ouvrir ».
 	for row: Button in message_rows(list):
@@ -864,13 +874,22 @@ func reception() -> void:
 	await settle()
 	check(app.route == "Effectif", "L'alerte contrat ouvre l'effectif réel")
 
-## Favoris, archives : leur pastille au-dessus de la liste.
-func choose_subject(prefix: String) -> void:
-	var chip := app.find_child({"Favoris":"InboxFolder2", "Archives":"InboxFolder3"}.get(prefix, ""), true, false) as Button
-	check(chip != null and chip.text.begins_with(prefix), "Filtre disponible : " + prefix)
+## Archives : le classeur à droite de la recherche.
+func choose_archives() -> void:
+	var chip := app.find_child("InboxFolder3", true, false) as Button
+	check(chip != null and chip.accessibility_name.begins_with("Archives"), "Archives disponibles")
 	if chip == null: return
 	chip.pressed.emit()
 	await settle()
+
+## Vue « Tous » : décisions et informations ensemble (22/12/2026).
+func show_info_tab() -> void:
+	app.find_child("InboxFolder0", true, false).pressed.emit()
+	await settle()
+
+func represented_tabs() -> int:
+	await show_info_tab()
+	return represented(await expand_threads())
 
 ## Courriers représentés par la liste : une ligne « ×N » réunit N courriers identiques consécutifs.
 func represented(list: Node) -> int:
@@ -882,6 +901,7 @@ func message_rows(list: Node) -> Array:
 	return list.get_children().filter(func(node: Node): return node.has_meta("message_id"))
 
 func select_actionable() -> String:
+	await show_info_tab()
 	var list: VBoxContainer = await expand_threads()
 	var count: int = message_rows(list).size()
 	for index in count:
@@ -1045,6 +1065,8 @@ const FAMILIES = [
 ]
 
 func families() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	# Coque commune : Entraînement est un onglet de Tactique (plus d'entrée dans le rail).
 	app._navigate("Composition")
 	await settle()
@@ -1128,6 +1150,8 @@ func press_panes() -> void:
 	if app.management_ui.get("competition") is Dictionary: app.management_ui.competition.tab="league"
 
 func desktop_1080() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	root.size=Vector2i(1920,1080)
 	if DisplayServer.get_name()!="headless": DisplayServer.window_set_size(root.size)
 	await settle()
@@ -1169,6 +1193,7 @@ func desktop_1080() -> void:
 	check(rich_720.has("Classements") and rich_720.has("Finances") and rich_720.has("Recrutement") and rich_720.has("Préparation") and rich_720.has("Plan de jeu") and rich_720.has("Centre"),"Liste explicite des gabarits riches dès 720p")
 	# open_training (ci-dessus) laisse la Préparation sur l'Entraînement : la boucle ouvre d'abord le Dossier.
 	if app.management_ui.get("preparation") is Dictionary: app.management_ui.preparation.tab = 0
+	app.management_ui.market.immersive_tab = 0
 	for route: String in ["Finances","Calendrier","Formation","Plan de jeu","Centre","Préparation","Recrutement",
 		"Classements","Club","Staff","Travail du club","Stratégie","Presse","Rivalités","Vestiaire","Carrière"]:
 		app._navigate(route)
@@ -1340,9 +1365,22 @@ func navigation_flow() -> void:
 	app._navigate("Réception")
 	await settle()
 	var training_task: Button
-	await expand_threads()
-	for task: Button in app.find_children("InboxRecommendation*","Button",true,false):
-		if task.text == "Organiser la charge de la semaine": training_task = task; break
+	# La recommandation est dans le panneau du courrier ouvert : on ouvre les lignes de « Tous ».
+	for onglet in ["InboxFolder0"]:
+		if training_task != null: break
+		var chip := app.find_child(onglet, true, false) as Button
+		if chip == null: continue
+		chip.pressed.emit()
+		await settle()
+		var ouvertes: VBoxContainer = await expand_threads()
+		for index in message_rows(ouvertes).size():
+			var lignes: Array = message_rows(app.find_child("InboxMessageRows", true, false))
+			if index >= lignes.size(): break
+			lignes[index].pressed.emit()
+			await settle()
+			for task: Button in app.find_children("InboxRecommendation*","Button",true,false):
+				if task.text == "Organiser la charge de la semaine": training_task = task; break
+			if training_task != null: break
 	check(training_task!=null,"La Réception propose la charge collective encore à décider · boutons : "+str(app.find_children("InboxRecommendation*","Button",true,false).map(func(b: Button): return b.text)))
 	if training_task!=null:
 		await click(training_task)
@@ -1551,8 +1589,8 @@ func run() -> void:
 		quit(1)
 		return
 	var kit: GDScript = load("res://ui/immersive08/components.gd")
-	check(kit.font(700).resource_path.ends_with("BarlowCondensed-Bold.ttf"), "Graisse700 exacte des titres approuvés")
-	check(kit.font(500).resource_path.ends_with("BarlowCondensed-Medium.ttf"), "Graisse500 exacte des libellés approuvés")
+	check(kit.font(700).resource_path.ends_with("BarlowCondensed-Bold.tres"), "Graisse700 exacte des titres approuvés")
+	check(kit.font(500).resource_path.ends_with("BarlowCondensed-Medium.tres"), "Graisse500 exacte des libellés approuvés")
 	var card: Control = kit.card("TITRE RÉEL", Vector2(600, 400))
 	root.add_child(card)
 	await process_frame
@@ -1732,6 +1770,21 @@ func run() -> void:
 				var palier := full.find_child("PlayerPalier",true,false) as Control
 				check(palier != null and str(palier.get_meta("palier","")) == str(note_attendue.palier.texte) and palier.size.y > palier.size.x * .1, "Palier écrit dans une pilule : " + (str(palier.get_meta("palier","")) if palier != null else "absent"))
 				check(full.find_child("PlayerGlobalPotential",true,false) != null and full.find_child("PlayerPotentielPhrase",true,false) != null, "Potentiel : lettre + phrase du staff")
+				# Notation relative (20/12/2026) : trois états de confiance, potentiel = niveau à 25 ans et plus, jamais « plafond ».
+				var etats_ok: bool = str(Notation.paire(70.0, 4.0, 65.0).conf) == "pleine" and str(Notation.paire(70.0, 7.0, 65.0).conf) == "pale" and str(Notation.paire(70.0, 12.0, 65.0).conf) == "inconnue"
+				check(etats_ok, "Doute du staff : pleine jusqu'à 4,5 pts, pâle jusqu'à 9, au-delà « ? »")
+				var vieux := target.duplicate(true)
+				vieux["age"] = 28
+				var rv: Dictionary = Notation.resume(app.model, vieux, true)
+				check(int(rv.potentiel_note.bas) == int(rv.niveau_note.bas) or int(rv.potentiel_note.bas) < 0, "À 25 ans et plus, le potentiel montré rejoint le Niveau")
+				var plafond := false
+				for cran: String in Notation.PHRASES:
+					for phrase_p: String in Notation.PHRASES[cran]:
+						if phrase_p.to_lower().contains("plafond"): plafond = true
+				check(not plafond, "Aucune phrase de potentiel ne parle de plafond")
+				Notation.configurer("etoiles")
+				check(Notation.demi_etoiles(0.0) == 1 and Notation.demi_etoiles(1.0) == 10 and Notation.texte_note({"bas": 8, "haut": 8, "u": 0.5}).ends_with("étoiles"), "Étoiles : de 0,5 à 5, lues en toutes lettres")
+				Notation.configurer("lettres")
 				var hero_chiffres := (full.find_child("PlayerGlobalRating",true,false).get_parent() as Control).find_children("*","Label",true,false).filter(func(l: Label): return l.text == str(int(target.rating)) or l.text == "/ 100")
 				check(hero_chiffres.is_empty(), "Aucun chiffre du moteur à côté de la lettre (niveau ou « / 100 »)")
 				# Postes et rôles (décision de Léo du 24/11) : Niveau au rôle en LETTRE E- à S+ (niveau-calcule.cjs),

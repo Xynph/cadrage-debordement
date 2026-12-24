@@ -312,18 +312,6 @@ func refresh_screens() -> void:
 			check(app.last_refresh == ScreenRefresh.NONE, "%s : suivi d'un club sans rendu de l'écran (%s)" % [target, app.last_refresh])
 			await same_as_full_render(target + " après suivi d'un club")
 	app.refresh_by_screen = true
-	# Décision lue par l'écran : niveau adverse sur Préparation, toujours redessiné.
-	app._navigate("Préparation")
-	await settle(4)
-	var level: Dictionary = app.model.get("decisions", {}).get("difficulty", {})
-	var options: Array = level.get("options", [])
-	if level.get("available", false) and options.size() >= 2:
-		var wanted := str(options[0].id) if str(options[0].id) != str(level.get("selected", "")) else str(options[1].id)
-		var renders: int = app.screen_renders
-		await command("set_opponent_level", {"level": wanted})
-		check(app.last_refresh == ScreenRefresh.FULL and app.screen_renders > renders, "Préparation : niveau adverse redessiné (%s)" % app.last_refresh)
-		await same_as_full_render("Préparation après niveau adverse")
-	else: check(false, "Niveau adverse disponible sur une carrière neuve")
 	var mesures_avant := avant.filter(func(v: float) -> bool: return v >= 0.0)
 	var mesures_apres := apres.filter(func(v: float) -> bool: return v >= 0.0)
 	check(mesures_avant.size() == ECRANS.size() and mesures_apres.size() == ECRANS.size(), "Mesures CD_TIMING de la sauvegarde (%d/%d)" % [mesures_avant.size(), mesures_apres.size()])

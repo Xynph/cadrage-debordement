@@ -18,6 +18,7 @@
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 const DATA = require('./club-mail.json');
+const { classeClub } = require('./courrier-classe.cjs');
 const { baseName, deChampionnat, nameOf } = require('./competition-identities.cjs');
 const { cadresPartants, CADRE } = require('./legendes-club.cjs');
 // Matchs d'avant carrière des légendes qui ont un joueur du jeu, par club : le courrier d'adieux compte les mêmes cadres que
@@ -51,13 +52,15 @@ const prelude = 'const nativeClubMailData=JSON.parse(' + JSON.stringify(JSON.str
   + 'const nativeClubMailAnciens=' + JSON.stringify(ANCIENS) + ';'
   + 'const nativeClubMailAvantCarriere=' + JSON.stringify(AVANT_CARRIERE) + ';'
   + 'const nativeClubMailCadre=' + JSON.stringify(CADRE) + ';'
-  + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');';
+  + 'const nativeClubMailCadresPartants=(' + cadresPartants.toString() + ');'
+  + 'const nativeClubMailClasse=(' + classeClub.toString() + ');';
 
 function factory() {
   const D = typeof nativeClubMailData !== 'undefined' ? nativeClubMailData : { types: {}, cadence: {}, categories: {} };
   const C = D.cadence || {}, TYPES = D.types || {}, BL = D.blessures || {};
   const DAY = 86400000;
   const MAX_SUITES_ORDINAIRES = 20;
+const MAX_CARTES_DEPART = 60;
   const copy = x => JSON.parse(JSON.stringify(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const int = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -114,10 +117,17 @@ function factory() {
   const fold = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   // Type de blessure (données « blessures ») : parmi ceux dont la durée couvre l'indisponibilité, au poids de la ligne,
   // par empreinte stable du joueur et du jour (aucun tirage dans le flux de hasard du moteur).
+  const tables = {};
+  function tableBlessures(ancien) {
+    return tables[ancien] ??= Object.fromEntries(Object.entries(BL.types || {}).filter(([, t]) => !ancien || t.noms !== true)
+      .map(([k, t]) => [k, ancien || !t.nouveau ? t : { ...t, ...t.nouveau }]));
+  }
   function injuryKind(p, s, d) {
     // Protocole commotion en cours : la blessure est la commotion. Lignes de journal sans la marque amicauxJouables : comme alors.
     if (globalThis.nativeAncienAmicaux !== true && p.commotion?.protocole && BL.types?.commotion) return 'commotion';
-    const weeks = Number(p.injury) || 0, types = BL.types || {};
+    // Marque « nomsBlessures » : table élargie (types « noms », durée et poids « nouveau ») ; ligne de journal sans elle : table d'avant.
+    // Réglage de consignes (set_tactics) : sa ligne ne porte jamais la marque (journal léger), donc table d'avant en direct comme au rejeu.
+    const weeks = Number(p.injury) || 0, types = tableBlessures(globalThis.nativeAncienNomsBlessures === true || (typeof nativeCommand === 'string' && nativeCommand === 'set_tactics'));
     const line = (BL.avants || []).some(w => fold(p.pos).includes(w)) ? 'avants' : 'arrieres';
     let pool = Object.entries(types).filter(([, t]) => weeks >= t.semaines[0] && weeks <= t.semaines[1] && (t.poids?.[line] ?? 1) > 0);
     if (!pool.length) pool = Object.entries(types).filter(([, t]) => (t.poids?.[line] ?? 1) > 0).sort((a, b) => Math.abs(a[1].semaines[1] - weeks) - Math.abs(b[1].semaines[1] - weeks)).slice(0, 1);
@@ -249,6 +259,94 @@ function factory() {
 
   const fatigueOf = p => Number(p.physicalLoad?.fatigue) || 0;
   const conditionOf = p => Math.round(Number(p.condition ?? 100));
+  // Courriers de repos et avis de Gabi (retour d'un testeur, 16/12/2026) : auteur et motif tirés de la situation, pas le
+  // même joueur en boucle, et un avis de Gabi qui peut contredire l'auteur. Journal d'avant `courrierRepos` : comme avant.
+  const reposAncien = () => globalThis.nativeAncienCourrierRepos === true;
+  const REPOS = { joueur: 28, surcharge: 6, gene: 13 };
+  const REPONSE_AVIS = { surcharge: { reposer: 'reposer', alleger: 'alleger', ignorer: 'ignorer' }, gene: { reposer: 'preserver', alleger: 'medecin', ignorer: 'aligner' } };
+  // Aligné mais suspendu ou retenu en sélection : ni courrier de repos ni courrier de gêne.
+  const retenu = (F, p) => !reposAncien() && (p.suspension > 0 || typeof CDWorldCareer.clubReleaseOn === 'function' && [F.d, F.next?.date].some(j => j && CDWorldCareer.clubReleaseOn(F.s, p.id, j)));
+  function joueurARepos(F, st, type, list, cle) {
+    if (reposAncien()) return list[0];
+    const r = st.memo.repos || {};
+    if (r.types?.[type] && F.d < shift(r.types[type], REPOS[type])) return undefined;
+    return list.find(p => p.id !== r.dernier && !(r.joueurs?.[p.id] && F.d < shift(r.joueurs[p.id], REPOS.joueur)) && !st.sent[type + ':' + cle(p)]);
+  }
+  // Prochaine rencontre à moins de huit jours qui compte : un derby, ou un des quatre premiers après quatre journées.
+  function grosMatch(F) {
+    if (!F.next || daysBetweenIso(F.d, F.next.date) > 7) return false;
+    const opp = F.opponent(F.next), rang = F.season.length >= 4 ? F.rows().findIndex(r => (r.id ?? r.club) === opp) : -1;
+    return F.derby(opp) || rang >= 0 && rang < 4;
+  }
+  function situationRepos(F, p) {
+    const age = Number(p.age) || 25, forme = conditionOf(p), envie = Number(p.satisfaction?.score ?? 65);
+    const choc = grosMatch(F), matchs = Number(p.dev?.appearances) || 0;
+    const motifs = [forme <= 52 && 'rouge', envie < 50 && 'las', choc && 'choc', age >= 31 && 'ancien', age <= 22 && 'jeune',
+      F.season.length >= 5 && matchs >= F.season.length - 1 && 'enchaine', envie >= 70 && forme > 52 && 'envie', 'charge'].filter(Boolean);
+    const notes = F.lineup.map(x => Number(x.rating) || 0).sort((a, b) => a - b), cadre = (Number(p.rating) || 0) >= (notes[Math.floor(notes.length / 2)] || 0);
+    const blesses = F.players.filter(x => x.injury > 0).length;
+    const avis = forme <= 50 ? ['reposer', 'rouge'] : age >= 33 ? ['reposer', 'ancien'] : envie < 45 ? ['reposer', 'las']
+      : blesses >= 5 ? ['alleger', 'infirmerie'] : choc && cadre && forme >= 52 ? ['ignorer', 'choc'] : F.streak('D') >= 2 && cadre ? ['ignorer', 'serie']
+      : age <= 21 && forme >= 55 ? ['ignorer', 'jeune'] : envie >= 80 && forme >= 58 ? ['ignorer', 'envie']
+      : !F.next || daysBetweenIso(F.d, F.next.date) > 8 ? ['reposer', 'treve'] : forme <= 57 ? ['reposer', 'defaut'] : ['alleger', 'defaut'];
+    return { motifs, avis: avis[0], raison: avis[1], veille: !!F.next && daysBetweenIso(F.d, F.next.date) <= 1 };
+  }
+  // Avis de Gabi sur la séance de la semaine (courrier « La séance de la semaine »).
+  function avisSeance(F, condition) {
+    const jours = F.next ? daysBetweenIso(F.d, F.next.date) : null;
+    if (F.players.filter(p => p.injury > 0).length >= 5) return ['alleger', 'infirmerie'];
+    if (condition <= 80) return ['alleger', 'fatigue'];
+    if (jours !== null && jours <= 2) return ['alleger', 'veille'];
+    if (jours === null || jours > 8) return ['intense', 'treve'];
+    if (F.streak('D') >= 2) return ['intense', 'serie'];
+    if (F.streak('V') >= 3) return ['alleger', 'recompense'];
+    return condition >= 93 && hash(F.d + '|seance') % 2 ? ['intense', 'frais'] : ['garder', 'defaut'];
+  }
+  // La veille du match (toujours, pour la gêne) : phrases propres quand le conseil général parlerait de « la semaine ».
+  const motsDe = (type, avis, raison, veille) => {
+    const liste = type === 'gene' ? 'veille' : veille ? 'veilleCharge' : null;
+    return liste && D.avisGabi[liste]?.[avis]?.[raison] ? [liste, avis, raison] : [avis, raison];
+  };
+  // Retirer un joueur de la feuille et le remplacer, par la règle de la feuille réparée (comblerFeuille) : {} s'il n'y
+  // est pas, null si le match est en cours ou la feuille ne resterait pas complète.
+  function retrait(s, joueur) {
+    const club = s.clubs[s.club], feuille = [...(s.lineup || []), ...(s.reserves || [])], place = feuille.indexOf(joueur);
+    if (place < 0) return {};
+    if (s.live || s.phase === 'ended' || typeof nativePositionAptitudes === 'undefined' || !nativePositionAptitudes.comblerFeuille) return null;
+    const sans = feuille.map(id => id === joueur ? null : id);
+    const neuve = nativePositionAptitudes.comblerFeuille({ ...club, players: club.players.filter(p => p.id !== joueur) }, sans.slice(0, 15), sans.slice(15));
+    const apres = [...neuve.lineup, ...neuve.bench];
+    if (apres.filter(Boolean).length < feuille.filter(Boolean).length || apres.includes(joueur)) return null;
+    return { lineup: neuve.lineup, bench: neuve.bench, remplacant: club.players.find(p => p.id === apres[place])?.name };
+  }
+  // Phrase de Gabi (chemin « avis:raison:n » dans les données), jamais la même que la précédente.
+  function motDeGabi(st, chemin, graine) {
+    const list = chemin.reduce((o, k) => o?.[k], D.avisGabi) || [];
+    if (!list.length) return '';
+    const memo = chemin[0] === 'seance' ? 'gabiSeance' : 'gabiMot';
+    let n = hash(graine) % list.length;
+    if (list.length > 1 && list[n] === st.memo[memo]) n = (n + 1) % list.length;
+    st.memo[memo] = list[n];
+    return chemin.join(':') + ':' + n;
+  }
+  // Formulation d'un courrier de repos : le motif le plus fort qu'on n'a pas lu récemment dans ce type de courrier,
+  // d'un autre auteur que le dernier courrier de repos et que le dernier de ce type.
+  function formulationRepos(t, motifs, auteur, propre, graine, veille) {
+    // La veille du match, aucun texte qui renvoie à « la semaine ».
+    const tous = (t.formulations || []).map((x, i) => ({ ...x, i })).filter(x => x.motif && motifs.includes(x.motif) && !(veille && /semaine|quelques jours|week-end/i.test(x.sujet + ' ' + x.corps)));
+    let libres = tous.filter(x => x.expediteur !== auteur && x.expediteur !== propre.auteur && x.i !== propre.f);
+    if (!libres.length) libres = tous.filter(x => x.expediteur !== auteur && x.i !== propre.f);
+    if (!libres.length) libres = tous.filter(x => x.i !== propre.f);
+    const motif = motifs.find(m => !(propre.motifs || []).includes(m) && libres.some(x => x.motif === m));
+    const choix = motif ? libres.filter(x => x.motif === motif) : libres.length ? libres : tous;
+    return choix[hash(graine) % choix.length];
+  }
+  // Réponses d'un courrier, avec les libellés propres à sa formulation (même effets).
+  const reponsesDe = m => {
+    const t = TYPES[m.type] || {}, propres = t.formulations?.[m.f]?.reponses;
+    return propres ? (t.reponses || []).map(r => ({ ...r, ...(propres[r.id] || {}) })) : t.reponses || [];
+  };
+  const renvoiManager = () => typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('renvoiManager');
   const captain = F => {
     let lead = null; try { lead = typeof CDRelationsV70 !== 'undefined' ? CDRelationsV70.leader(F.s) : null; } catch { lead = null; }
     if (!lead) lead = [...F.players].filter(p => !p.injury).sort((a, b) => (b.attributesV2?.leadership ?? 0) - (a.attributesV2?.leadership ?? 0) || String(a.id).localeCompare(String(b.id)))[0] || null;
@@ -363,6 +461,8 @@ function factory() {
   };
 
   // ------------------------------------------------------------------ déclencheurs : [{key, vars, player?}]
+  const MOMENTS_SOUVENIR = { 1: 'Première convocation', 2: 'Première titularisation', 3: 'Premier essai' };
+  const MOTIFS_DEPART = { retraite: 'Il avait raccroché les crampons.', vente: 'Il avait rejoint un autre club.', finContrat: 'Son contrat s’était achevé.' };
   const T = {
     bilan_kine(F) {
       if (F.dow !== 0) return [];
@@ -405,17 +505,17 @@ function factory() {
       const opp = F.opponent(F.next);
       return [{ key: t.fixture, club: opp, vars: { adversaire: F.name(opp), match: shortDate(F.next.date), liste: lignes.join(', ') + '.', n: lignes.length } }];
     },
-    surcharge(F, t) {
+    surcharge(F, t, st) {
       const sx = t.seuils || {};
-      const list = F.lineup.filter(p => !(p.injury > 0) && fatigueOf(p) >= (sx.fatigue ?? 25) && conditionOf(p) <= (sx.condition ?? 62)).sort((a, b) => fatigueOf(b) - fatigueOf(a) || String(a.id).localeCompare(String(b.id)));
-      const p = list[0]; if (!p) return [];
-      return [{ key: p.id + ':' + Math.floor(dayNumber(F.d) / 14), player: p.id, vars: { ...playerVars(p), fatigue: Math.round(fatigueOf(p)), condition: conditionOf(p), minutes: Number(p.dev?.minutes) || 0 } }];
+      const list = F.lineup.filter(p => !(p.injury > 0) && !retenu(F, p) && fatigueOf(p) >= (sx.fatigue ?? 25) && conditionOf(p) <= (sx.condition ?? 62)).sort((a, b) => fatigueOf(b) - fatigueOf(a) || String(a.id).localeCompare(String(b.id)));
+      const cle = p => p.id + ':' + Math.floor(dayNumber(F.d) / 14), p = joueurARepos(F, st, 'surcharge', list, cle); if (!p) return [];
+      return [{ key: cle(p), player: p.id, vars: { ...playerVars(p), fatigue: Math.round(fatigueOf(p)), condition: conditionOf(p), minutes: Number(p.dev?.minutes) || 0 }, ...(reposAncien() ? {} : { repos: situationRepos(F, p) }) }];
     },
-    gene(F, t) {
+    gene(F, t, st) {
       if (!F.next || F.next.date !== shift(F.d, 1)) return [];
-      const list = F.lineup.filter(p => !(p.injury > 0) && conditionOf(p) < (t.seuils?.condition ?? 72) && conditionOf(p) >= (t.seuils?.conditionMin ?? 45)).sort((a, b) => conditionOf(a) - conditionOf(b) || String(a.id).localeCompare(String(b.id)));
-      const p = list[0]; if (!p) return [];
-      return [{ key: F.next.id, player: p.id, club: F.opponent(F.next), vars: { ...playerVars(p), condition: conditionOf(p), adversaire: F.name(F.opponent(F.next)) } }];
+      const list = F.lineup.filter(p => !(p.injury > 0) && !retenu(F, p) && conditionOf(p) < (t.seuils?.condition ?? 72) && conditionOf(p) >= (t.seuils?.conditionMin ?? 45)).sort((a, b) => conditionOf(a) - conditionOf(b) || String(a.id).localeCompare(String(b.id)));
+      const p = joueurARepos(F, st, 'gene', list, () => F.next.id); if (!p) return [];
+      return [{ key: F.next.id, player: p.id, club: F.opponent(F.next), vars: { ...playerVars(p), condition: conditionOf(p), adversaire: F.name(F.opponent(F.next)) }, ...(reposAncien() ? {} : { repos: situationRepos(F, p) }) }];
     },
     moral_groupe(F) {
       if (F.dow !== 2) return [];
@@ -423,7 +523,7 @@ function factory() {
       const m = Math.round(F.s.morale ?? 70), band = m >= 75 ? 'haut' : m >= 55 ? 'moyen' : 'bas';
       return [{ key: F.d, player: cap.id, vars: { capitaine: cap.name, moral: m, humeur: pick(D.humeurs?.[band], F.d + band) } }];
     },
-    temps_de_jeu(F) {
+    temps_de_jeu(F, t, st) {
       if (!(F.s.round >= 3) || F.dow === 5) return [];
       const ratings = F.players.map(p => p.rating).sort((a, b) => a - b), median = ratings[Math.floor(ratings.length / 2)] || 0;
       const played = F.season.length;
@@ -431,10 +531,18 @@ function factory() {
       const missed = p => { const c = commotionApi(); return c ? c.missedMatches(F.s, p, F.season) : 0; };
       // Sans absence médicale : règle d'origine ; avec, on juge sur au moins trois matchs où il était disponible.
       const deficit = p => { const m = missed(p), dispo = played - m; return (m === 0 || dispo >= 3) && (Number(p.dev?.appearances) || 0) <= Math.floor(dispo / 3); };
-      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && deficit(p))
+      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && deficit(p))
         .sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id)));
-      const p = list[0]; if (!p) return [];
-      return [{ key: p.id + ':' + F.s.season + ':' + Math.floor(dayNumber(F.d) / 30), player: p.id, vars: { ...playerVars(p), minutes: Number(p.dev?.minutes) || 0 } }];
+      // Le plus lésé qui n'a pas déjà écrit dans cette fenêtre de 30 jours (marque plaintesSuivantes) ; avant, un joueur
+      // déjà servi bloquait la plainte de tous les autres jusqu'à la fenêtre suivante.
+      const cle = p => p.id + ':' + F.s.season + ':' + Math.floor(dayNumber(F.d) / 30);
+      const p = globalThis.nativeAncienPlaintesSuivantes === true ? list[0] : list.find(x => !st?.sent?.['temps_de_jeu:' + cle(x)]); if (!p) return [];
+      return [{ key: cle(p), player: p.id, vars: { ...playerVars(p), minutes: Number(p.dev?.minutes) || 0 } }];
+    },
+    // Rôle promis au contrat non tenu (role-contrat.cjs, marque de carrière rolesPromis) : `palier` du type.
+    role_promis(F, t) {
+      if (typeof rolePromisCourriers !== 'function') return [];
+      return rolePromisCourriers(t.palier).map(x => ({ key: x.key, player: x.p.id, vars: { ...playerVars(x.p), role: { titulaire: 'une place de titulaire', rotation: 'une place dans la rotation' }[x.role] || 'du temps de jeu' } }));
     },
     promesse_tenue(F) { return promiseOutcome(F, 'kept'); },
     promesse_rompue(F) { return promiseOutcome(F, 'broken'); },
@@ -456,7 +564,8 @@ function factory() {
     },
     seance_adjoint(F) {
       if (F.dow !== 1 || F.s.trained) return [];
-      return [{ key: F.d, vars: { mode: MODE_LABELS[F.s.training] || String(F.s.training || 'normal'), condition: Math.round(F.mean(F.players.filter(p => !(p.injury > 0)).map(conditionOf))) } }];
+      const condition = Math.round(F.mean(F.players.filter(p => !(p.injury > 0)).map(conditionOf)));
+      return [{ key: F.d, vars: { mode: MODE_LABELS[F.s.training] || String(F.s.training || 'normal'), condition }, ...(reposAncien() ? {} : { seance: avisSeance(F, condition) }) }];
     },
     // Lendemain d'un match du club : trois enseignements tirés des vraies statistiques, axe de semaine proposé.
     // Rapport de l'analyste vidéo (revue FM27, idée 28) : le dernier match du club, jusqu'à trois jours après.
@@ -541,11 +650,13 @@ function factory() {
     },
     recruteur(F, t, st) {
       const seen = new Set(st.memo.missions || []), reports = F.s.manager?.reports || [];
-      const done = (F.s.manager?.missions || []).filter(m => m.status === 'done' && !seen.has(m.id));
+      // Recherches « comme FM » (recherche-ciblee.cjs, S.rechercheFM) : les joueurs trouvés, jamais observés, donc sans
+      // note (décision de Léo, 17/12/2026) ; son préféré est celui qu'il estime le mieux, pas le premier du moteur.
+      const done = [...(F.s.manager?.missions || []), ...(F.s.rechercheFM?.recherches || [])].filter(m => m.status === 'done' && !seen.has(m.id));
       return done.slice(0, 1).flatMap(m => {
-        const list = reports.filter(r => r.mission === m.id), best = list[0];
+        const list = m.fm ? m.fm.resultats.slice().sort((a, b) => b.noteEstimee - a.noteEstimee || (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)).map(r => ({ playerId: r.playerId, name: r.nom, pos: r.poste, age: r.age, note: null })) : reports.filter(r => r.mission === m.id), best = list[0];
         if (!best) return [];
-        return [{ key: m.id, player: String(best.playerId || ''), vars: { n: list.length, joueur: String(best.name || ''), poste: String(best.pos || ''), age: Number(best.age) || 0, note: Number(best.note) || 0 } }];
+        return [{ key: m.id, player: String(best.playerId || ''), vars: { n: list.length, joueur: String(best.name || ''), poste: String(best.pos || ''), age: Number(best.age) || 0, note: Number(best.note) || 0, ...(m.fm ? { fm: true } : {}) } }];
       });
     },
     agent(F) {
@@ -616,6 +727,36 @@ function factory() {
       if (!F.next || F.next.date !== shift(F.d, 4) || !F.derby(F.opponent(F.next))) return [];
       return [{ key: F.next.id, club: F.opponent(F.next), vars: { adversaire: F.name(F.opponent(F.next)) } }];
     },
+    // La veille d'un derby (rival désigné : tension du registre ou rivalité d'origine, `isDerby`) : un seul courrier par
+    // match, jamais pour un adversaire ordinaire. Une phrase de Gabi, un mot des supporters, le dernier duel et le bilan.
+    // Textes tirés sans répéter ceux du courrier précédent. Journal d'avant `veilleDerby` : rien, comme avant.
+    veille_derby(F, t, st) {
+      if (globalThis.nativeAncienVeilleDerby === true || !F.next || F.next.date !== shift(F.d, 1)) return [];
+      const opp = F.opponent(F.next);
+      if (!F.derby(opp)) return [];
+      const dernier = st.memo.veilleDerby || {}, mots = k => (t.variantes?.[k] || []);
+      const choisir = k => { const l = mots(k); if (!l.length) return -1; let n = hash(F.d + '|' + F.next.id + '|' + k) % l.length; if (l.length > 1 && n === dernier[k]) n = (n + 1) % l.length; return n; };
+      const g = choisir('gabi'), su = choisir('supporters');
+      // Un enfant du pays dans la feuille du moment (enfants-pays.cjs) : Gabi parle de lui.
+      let gabi = mots('gabi')[g] || '';
+      const local = nativeSystems.domain('enfantsPays')?.surLaFeuille(F.s) || [], pays = mots('pays');
+      if (local.length && pays.length) gabi = pays[hash(F.next.id + '|pays') % pays.length].replaceAll('{joueur}', local[hash(F.next.id + '|joueur') % local.length].name);
+      let rappel = '', duel = {};
+      try {
+        const b = nativeSystems.domain('clubSheet').faceAFace(F.s, F.s.club, opp, F.s.history || [], 5);
+        const l = b.last?.[0];
+        // Faits pour l'écran (écussons, dernier score, cinq derniers duels, bilan) : lus tels quels, rien d'inventé.
+        if (b.played && l) duel = { dernierPour: l.for, dernierContre: l.against, dernierDate: l.date || '', cinq: b.last.map(x => x.outcome).join(''), bilanV: b.won, bilanN: b.drawn, bilanD: b.lost };
+        const plur = (n, un, plus) => n + ' ' + (n > 1 ? plus : un);
+        if (!b.played || !l) rappel = 'Premier duel sous ta direction.';
+        else {
+          const issue = { V: 'victoire', D: 'défaite', N: 'nul' }[l.outcome] || 'rencontre';
+          rappel = 'Dernier duel' + (l.date ? ', le ' + shortDate(l.date) : '') + ' : ' + issue + ' ' + l.for + '-' + l.against + '.\n'
+            + 'Bilan : ' + [plur(b.won, 'victoire', 'victoires'), plur(b.drawn, 'nul', 'nuls'), plur(b.lost, 'défaite', 'défaites')].join(', ') + '.';
+        }
+      } catch (e) { rappel = ''; }
+      return [{ key: F.next.id, club: opp, memoVeille: { gabi: g, supporters: su }, vars: { ...duel, adversaire: F.name(opp), gabi, supporters: mots('supporters')[su] || '', rappel } }];
+    },
     affluence(F, t) {
       const g = F.playedOn(F.yesterday); if (!g || !g.result.home) return [];
       // Tribunes décrites d'après le public réel du match (affluence / capacité) ; sans chiffre, l'humeur des supporters.
@@ -652,6 +793,13 @@ function factory() {
     // Vente de joueurs (vente-joueurs.cjs) : une offre reçue = un courrier ; accord exécuté ou tombé = un courrier.
     // Pendant la période des mutations, les offres sont regroupées dans le « Point mercato » ; une offre déjà annoncée
     // là n'est pas redonnée seule après la période.
+    // Offre reçue pour un joueur mis sur la liste des prêts (prets-pros.cjs).
+    pret_offre(F) {
+      return (F.s.pretsPros?.offres || []).filter(o => o.statut === 'ouverte' && o.expire >= F.d).flatMap(o => {
+        const p = F.players.find(x => x.id === o.joueur);
+        return p ? [{ key: o.id, player: p.id, club: o.club, vars: { ...playerVars(p), accueil: F.name(o.club), temps: { titulaire: 'une place de titulaire', rotation: 'du temps de jeu en rotation', appoint: 'un rôle de doublure' }[o.temps] || '' } }] : [];
+      });
+    },
     offre_transfert(F, t, st) {
       if (typeof venteCourriers !== 'function' || mercato(F.d)?.ouverte) return [];
       return venteCourriers(F.s).filter(c => !dejaVu(st, F.s, 'o:' + c.key));
@@ -711,6 +859,10 @@ function factory() {
     // Investissements des excédents (club-investments.cjs) : une fois par saison, tant que le manager n'a pas orienté.
     // Bilan de fin de championnat : remis par bilanChampionnat (hors quotas), jamais par la tournée du jour.
     bilan_championnat() { return []; },
+    // Point de crise : écrit hors quotas par pointCrise (réception du jour), jamais par la boucle des déclencheurs.
+    point_crise() { return []; },
+    // Récit d'une défaite : écrit par recitDefaite (réception du jour), jamais par la boucle des déclencheurs.
+    defaite_recit() { return []; },
     investissements(F) {
       const v = typeof investCourrier === 'function' ? investCourrier() : null;
       return v ? [{ key: 'investissements:' + F.s.season, vars: v }] : [];
@@ -815,6 +967,13 @@ function factory() {
       if (!p) return [];
       return [{ key: p.id + ':' + F.s.season, player: p.id, vars: { ...playerVars(p), note: p.rating, potentiel: Number(p.dev?.potential) || 0 } }];
     },
+    // Jeune du centre convoité et sans protection (academy.cjs convoites, carrières à vrais choix) : prévenu au printemps, à temps
+    // pour le fidéliser. Une fois par jeune et par saison, le plus décidé d'abord ; seul un jeune annoncé peut partir.
+    jeune_convoite(F, t) {
+      if (typeof CDNativeAcademy === 'undefined' || typeof CDNativeAcademy.convoites !== 'function' || semaineMonde(F.s) < (t.seuils?.semaine ?? 28)) return [];
+      return CDNativeAcademy.convoites(F.s).filter(x => x.tir < x.chance + (t.seuils?.marge ?? 10)).slice(0, t.seuils?.candidats ?? 4)
+        .map(x => ({ key: x.p.id + ':' + F.s.season, player: x.p.id, club: x.clubs[0].club, vars: { ...playerVars(x.p), rival: F.s.clubs[x.clubs[0].club]?.name || '' } }));
+    },
     rapport_centre(F) {
       if (F.dow !== 4) return [];
       const academy = F.s.development?.academy || [];
@@ -831,6 +990,41 @@ function factory() {
       const md = F.d.slice(5);
       const p = F.players.filter(x => { const day = hash(String(x.id)) % 365; return new Date(Date.UTC(2001, 0, 1 + day)).toISOString().slice(5, 10) === md; }).sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
       return p ? [{ key: p.id + ':' + F.s.season, player: p.id, vars: playerVars(p) }] : [];
+    },
+    // « Il y a un an » : un fait réel de la mémoire du club (mémoire des saisons et des joueurs), daté de la saison précédente à
+    // quelques semaines près de la semaine actuelle. Un seul candidat, jamais deux fois le même (mémoire permanente
+    // st.memo.souvenirs) ; le rythme (une fois par mois au plus) vient de l'intervalle du type. Rien d'inventé : aucun fait
+    // en mémoire, aucun courrier. Journal d'avant la marque souvenirAnnee : rien.
+    souvenir(F, t, st) {
+      if (globalThis.nativeAncienSouvenir === true) return [];
+      const s = F.s, an = s.season - 1, w = semaineMonde(s), fenetre = t.fenetre ?? 2, vus = new Set(st.memo.souvenirs || []);
+      if (!(an >= 1)) return [];
+      const proche = semaine => Number.isSafeInteger(semaine) && Math.abs(semaine - w) <= fenetre;
+      const releve = nativeSystems.domain('memoireJoueurs')?.project();
+      const fiche = id => releve?.fiches?.find(f => f[0] === id) || null;
+      const present = id => F.byId.has(id) || (s.development?.academy || []).some(p => String(p.id) === id);
+      const lien = id => present(id) ? 'parcours' : 'histoire';
+      const out = [];
+      const ligne = (Array.isArray(s.memoireClub?.saisons) ? s.memoireClub.saisons : []).find(l => l.saison === an && l.club === s.club);
+      const g = ligne?.largeVictoire;
+      if (g && proche(g.semaine) && F.name(g.adversaire)) out.push({ prio: 5, key: 'v:' + an, vars: { genre: 'victoire', lien: 'histoire', adversaire: F.name(g.adversaire), score: g.pour + '-' + g.contre, adv: g.adversaire, pour: g.pour, contre: g.contre, saison: an, semaine: g.semaine } });
+      for (const e of releve?.debuts || []) {
+        const [id, moment, saison, semaine, minute, pour, contre, adv] = e, f = fiche(id);
+        if (saison !== an || !proche(semaine) || !f || !MOMENTS_SOUVENIR[moment]) continue;
+        const detail = [moment === 3 && minute !== null ? minute + 'e minute' : null, pour + '-' + contre, F.name(adv) ? 'face à ' + F.name(adv) : null].filter(Boolean).join(' · ');
+        out.push({ prio: [0, 1, 4, 6][moment], key: 'd:' + id + ':' + moment, player: id, vars: { genre: 'debut', lien: lien(id), joueur: f[1], moment: MOMENTS_SOUVENIR[moment], detail, moment_id: moment, minute: minute ?? -1, pour, contre, adv, adversaire: F.name(adv) || '', niveau: e[8] ?? -1, saison: an, semaine } });
+      }
+      const minutes = new Map();
+      for (const [saison, , liste] of releve?.saisons || []) if (saison === an) for (const [id, m] of liste) minutes.set(id, m);
+      for (const [saison, sens, id, semaine, , , motif] of releve?.mouvements || []) {
+        const f = fiche(id);
+        if (saison !== an || !proche(semaine) || !f) continue;
+        if (sens === 1 && motif === 'transfert' && F.byId.has(id)) out.push({ prio: 2, key: 'a:' + id, player: id, vars: { genre: 'arrivee', lien: 'parcours', joueur: f[1], saison: an, semaine } });
+        else if (sens === -1 && MOTIFS_DEPART[motif] && !F.byId.has(id) && (minutes.get(id) || 0) >= (t.minutesCadre ?? 600))
+          out.push({ prio: 3, key: 'p:' + id, player: id, vars: { genre: 'depart', lien: 'histoire', joueur: f[1], motif: MOTIFS_DEPART[motif], saison: an, semaine } });
+      }
+      const premier = out.filter(c => !vus.has(c.key) && !st.sent['souvenir:' + c.key]).sort((a, b) => b.prio - a.prio || (a.key < b.key ? -1 : 1))[0];
+      return premier ? [{ key: premier.key, ...(premier.player ? { player: premier.player } : {}), vars: premier.vars }] : [];
     },
     jalon(F, t, st) {
       const apps = st.memo.apps || {}, marks = [10, 20, 30];
@@ -936,7 +1130,7 @@ function factory() {
       const pendant = caps.some(x => before < x && now >= x && !st.sent['jalon_carriere:' + p.id + ':' + x]);
       return [p.id, pendant ? before : now];
     }));
-    m.missions = (s.manager?.missions || []).filter(x => x.status === 'done').map(x => String(x.id)).slice(-30);
+    m.missions = [...(s.manager?.missions || []), ...(s.rechercheFM?.recherches || [])].filter(x => x.status === 'done').map(x => String(x.id)).slice(-30);
     m.pools = Object.entries(s.worldMode.europe || {}).filter(([, c]) => (c.pools || []).some(p => Array.isArray(p) && p.includes(s.club))).map(([id]) => id + ':' + s.season);
     m.calendar = (s.calendarMail?.messages || []).map(x => x.id).slice(-40);
     const t = TYPES.discipline?.seuils?.cartons || 6, cards = F.season.reduce((a, r) => a + (Number(r.stats?.yellows) || 0), 0);
@@ -974,13 +1168,19 @@ function factory() {
     if (!st) return;
     const sx = TYPES.discipline?.seuils || {};
     const mutation = s.managerMobility?.history?.at(-1);
-    const clubId = mutation?.arrivalSeason === s.season && mutation.departureSeason === st.memo.season ? mutation.fromClub : s.club;
+    // Changement de club en cours de saison (renvoi-manager.cjs) : quitterClub a déjà tout réglé pour l'ancien club.
+    const clubId = !mutation?.renvoi && mutation?.arrivalSeason === s.season && mutation.departureSeason === st.memo.season ? mutation.fromClub : s.club;
     for (const m of st.mails) {
       if (m.type === 'discipline' && expire(m, d)) debitDiscipline(s, clubId, sx.amende || 5000);
     }
+    jugerAppels(s, clubId, d);
+  }
+  // Appels arrivés à leur date (d : null, tous) : verdict écrit, amende alourdie à la charge du club fautif.
+  function jugerAppels(s, clubId, d) {
+    const st = s.clubMail, sx = TYPES.discipline?.seuils || {};
     for (const su of st.suites) {
       // Une suite déjà rédigée attend seulement sa remise, y compris dans les sauvegardes antérieures.
-      if (su.type !== 'verdict_appel' || su.date > d || su.vars.verdict) continue;
+      if (su.type !== 'verdict_appel' || d !== null && su.date > d || su.vars.verdict) continue;
       const favorable = hash(su.key + ':' + clubId + ':appel') % 2 === 0;
       const montant = sx.alourdie || 7500;
       if (!favorable) debitDiscipline(s, clubId, montant);
@@ -995,9 +1195,10 @@ function factory() {
   // l'amende d'une convocation de discipline restée sans suite revient à l'ancien club. Les suites prévues pour l'ancien
   // club tombent (sauf le verdict d'un appel déjà formé, déjà porté à l'ancien club). Le courrier reste consultable.
   // Journal d'avant la marque `courrierMutation` (worker.cjs, nativeAncienCourrierMutation) : boîte inchangée.
-  function quitterClub(s, ancien) {
+  function quitterClub(s, ancien, renvoi = s?.managerMobility?.history?.at(-1)?.renvoi === true) {
     const st = s?.clubMail;
-    if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true) return 0;
+    // La marque `courrierMutation` n'est écrite qu'au passage de saison : un renvoi (renvoi-manager.cjs) classe toujours.
+    if (!obj(st) || !Array.isArray(st.mails) || globalThis.nativeAncienCourrierMutation === true && !renvoi) return 0;
     const sx = TYPES.discipline?.seuils || {};
     let n = 0;
     for (const m of st.mails) {
@@ -1007,9 +1208,14 @@ function factory() {
       n++;
     }
     if (Array.isArray(st.suites)) st.suites = st.suites.filter(su => su.type === 'verdict_appel');
+    // Effectif du nouveau club : point de départ de la mémoire, pas des recrues.
+    if (renvoi) { if (s.clubs?.[ancien]) jugerAppels(s, ancien, null); st.memo.squad = []; st.memo.arrivals = {}; }
     return n;
   }
 
+  // Courrier à décision : il propose des réponses au manager (plan adverse, discipline…), lui demande d'agir (joker médical) ou annonce
+  // une offre à régler sur son écran avant une date (drapeau `aRegler` du type).
+  const aDecision = t => (t.reponses || []).length > 0 || t.nature === 'action' || t.aRegler === true;
   function receive(s, d) {
     typeInjuries(s, d);
     const st = ensure(s), F = facts(s, d);
@@ -1052,25 +1258,47 @@ function factory() {
     // hebdomadaire des contrats ne soit pas pris tout entier par un seul type (18/11/2026).
     const rang = {}, alterne = c => TYPES[c.type]?.declencheur === 'ds_contrats';
     for (const c of candidates) if (alterne(c)) c.rang = rang[c.type] = (rang[c.type] ?? -1) + 1;
+    // Point de crise (marqueur pointCrise) : hors quotas, il prend la place du débrief de ce match.
+    let recit = false;
+    if (!first && !criseAncienne()) { const k = pointCrise(s, st, F, d); if (k) st.sent['bilan_match:' + k] = d; if (!defaiteAncienne()) recit = recitDefaite(s, st, F, d, !!k) && !k; }
     candidates.sort((a, b) => (TYPES[a.type]?.priorite ?? 99) - (TYPES[b.type]?.priorite ?? 99) || (a.rang ?? 0) - (b.rang ?? 0) || (a.type < b.type ? -1 : a.type > b.type ? 1 : 0));
     const week = monday(d), counts = {};
     for (const m of st.mails) if (m.date >= week) { const c = TYPES[m.type]?.categorie; counts[c] = (counts[c] || 0) + 1; }
-    let received = 0;
-    const players = new Set();
+    // Le récit de défaite posté par cette réception compte dans le plafond du jour (marque plafondRecit).
+    let received = recit && !plafondAncien() ? 1 : 0;
+    const players = new Set(), plafond = plafondJour(s), libre = plafond === Infinity, sansPlafond = s.courrierSansLimite?.version >= 2;
     for (const c of candidates) {
-      if (received >= (C.maxParJour ?? 3)) break;
+      if (received >= plafond) break;
       const t = TYPES[c.type]; if (!t) continue;
       const key = c.type + ':' + c.key, cat = t.categorie;
       if (!c.suite && (st.sent[key] || annoncees.has(key))) continue;
       if (!c.suite && t.intervalle && st.memo.lastType?.[c.type] && d < shift(st.memo.lastType[c.type], t.intervalle)) continue;
-      if (!c.suite && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
-      // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour.
-      if (c.player && players.has(c.player)) continue;
-      const n = (t.formulations || []).length || 1;
+      // Plafond de la semaine : plus aucun depuis la version 2 du marqueur (23/12/2026), sinon une lettre dont le jour est passé se
+      // perd. Version 1 : les courriers du lundi le remplissaient avant la veille du match, il n'y vaut plus pour un courrier à décision.
+      if (!c.suite && !sansPlafond && !t.horsPlafond && !(libre && aDecision(t)) && (counts[cat] || 0) >= (C.semaine?.[cat] ?? 2)) continue;
+      // Un même joueur n'écrit (ou n'est cité) qu'une fois par jour. Version 2 : seulement pour deux lettres de repos, qui diraient la
+      // même chose ; sinon un anniversaire ou un jalon tombé le jour d'une autre lettre se perdait.
+      if (c.player && players.has(c.player) && (!sansPlafond || c.repos && st.memo.repos?.joueurs?.[c.player] === d)) continue;
+      const n = (t.formulations || []).filter(x => !x.motif).length || 1;
       let f = hash(d + '|' + s.club + '|' + key) % n;
       if (n > 1 && st.memo.lastF[c.type] === f) f = (f + 1) % n;
-      st.memo.lastF[c.type] = f;
+      if (c.repos) {
+        const r = st.memo.repos ??= { joueurs: {}, types: {}, par: {} }, propre = r.par[c.type] || { motifs: [] };
+        const cap = captain(F), motifs = c.repos.motifs;
+        const sans = cap && cap.id !== c.player ? t : { ...t, formulations: (t.formulations || []).map(x => String(x.expediteur).includes('{capitaine}') ? {} : x) };
+        const choisie = formulationRepos(sans, motifs, r.auteur, propre, d + '|' + key, c.repos.veille);
+        f = choisie.i;
+        for (const [id, jour] of Object.entries(r.joueurs)) if (jour < shift(d, -REPOS.joueur)) delete r.joueurs[id];
+        r.joueurs[c.player] = d; r.types[c.type] = d; r.dernier = c.player; r.auteur = choisie.expediteur;
+        r.par[c.type] = { auteur: choisie.expediteur, f, motifs: [choisie.motif, ...propre.motifs].slice(0, 3) };
+        // Personne pour le remplacer : Gabi ne dit pas « au repos », il donne un avis qu'il peut suivre.
+        if (c.type === 'gene' && c.repos.avis === 'reposer' && !retrait(s, c.player)) c.repos = { ...c.repos, avis: 'alleger', raison: 'defaut' };
+        c.vars = { ...c.vars, capitaine: cap?.name || '', avis: REPONSE_AVIS[c.type][c.repos.avis], mot: motDeGabi(st, motsDe(c.type, c.repos.avis, c.repos.raison, c.repos.veille), d + '|' + key) };
+      }
+      if (c.seance) c.vars = { ...c.vars, avis: c.seance[0], mot: motDeGabi(st, ['seance', ...c.seance], d + '|' + key) };
+      st.memo.lastF[c.type] = f; if (c.memoVeille) st.memo.veilleDerby = c.memoVeille;
       st.memo.lastType[c.type] = d;
+      if (c.type === 'souvenir') st.memo.souvenirs = [...(st.memo.souvenirs || []), c.key].slice(-200);
       st.sent[key] = d;
       if (signatures.has(key)) annoncees.add(key);
       counts[cat] = (counts[cat] || 0) + 1;
@@ -1135,7 +1363,10 @@ function factory() {
     return match < retour ? 'Il manquera le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ') : prévois son remplaçant dans la composition.' : 'Il devrait être rétabli pour le prochain match contre ' + x[1] + ' (' + x[2] + '/' + x[3] + ').';
   }
   function render(m) {
-    const t = TYPES[m.type] || {}, form = (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
+    // Courrier d'une recherche « comme FM » (vars.fm) : ses propres textes, sans note (décision de Léo, 17/12/2026).
+    const t = TYPES[m.type] || {}, recherche = m.vars?.fm === true && t.formulationsRecherche?.length ? t.formulationsRecherche : null;
+    let form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
+    if (m.type === 'souvenir') { const L = (t.formulations || []).filter(x => x.genre === m.vars?.genre); if (L.length) form = L[m.f % L.length]; }
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars, ligueId;
     if (['quota_retrait', 'quota_amende', 'quota_prime'].includes(m.type)) {
@@ -1192,6 +1423,10 @@ function factory() {
     } else if (m.type === 'proprietaire_depart') {
       const nouveau = vars.nouveau ?? '';
       vars = { ...vars, a_nouveau: nouveau === 'association' ? 'à une association' : 'à un ' + nouveau };
+    } else if (m.type === 'depart_suivi') {
+      // « de Benoît » mais « d’Aphiwe » : élision devant une voyelle ou un h.
+      const nom = String(vars.joueur ?? '');
+      vars = { ...vars, de_joueur: /^[aeiouyhàâäéèêëîïôöùûüœæ]/i.test(nom) ? 'd’' + nom : 'de ' + nom };
     } else if (m.type === 'doublon') {
       const seul = Number(vars.n) === 1;
       const titulaires = Number(vars.titulaires);
@@ -1211,7 +1446,9 @@ function factory() {
     // Courrier en liste (mercato) : puces et titres vides retirés.
     // « 1er juillet » ne se coupe pas en fin de ligne (espace insécable).
     if (t.liste) corps = corps.split('\n').filter(l => l.trim() !== '•').join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/\b1er (?=\p{L})/gu, '1er ');
-    return { sujet: fill(form.sujet, vars), corps, expediteur: agentDuMail(m)?.nom || fill(t.expediteur, m.vars), ligueId };
+    const mot = String(m.vars.mot || '').split(':'), phrase = mot.length > 1 ? mot.reduce((o, k) => o?.[k], D.avisGabi) : null;
+    const mot_ = typeof phrase === 'string' ? fill(phrase, vars) : '';
+    return { sujet: fill(form.sujet, vars), corps: mot_ ? corps + '\n\n' + ((form.expediteur || t.expediteur).startsWith('Gabi') ? 'Mon avis' : 'Gabi ajoute') + ' : « ' + mot_ + ' »' : corps, ...(mot_ ? { motGabi: mot_ } : {}), expediteur: agentDuMail(m)?.nom || fill(form.expediteur || t.expediteur, m.vars), ligueId };
   }
   // Agent nommé qui écrit pour son client (agents-joueurs.cjs) : courrier « agent » seulement.
   function agentDuMail(m) {
@@ -1231,7 +1468,9 @@ function factory() {
     if (e.entrainement) out.push('Séance : ' + (MODE_LABELS[e.entrainement] || e.entrainement));
     if (e.focus) out.push('Préparation : ' + (FOCUS_LABELS[e.focus] || e.focus));
     if (e.promesse) out.push('Promesse de temps de jeu (3 rencontres)');
+    if (e.role) out.push({ revoir: 'Un rôle de moins', patienter: 'Deux matchs de répit', laisser: 'Sur la liste des transferts', refuser: 'Il reste, sans prolonger' }[e.role] || e.role);
     if (e.promouvoir) out.push('Premier contrat professionnel');
+    if (e.fideliser) { const f = mail && typeof CDNativeAcademy !== 'undefined' ? CDNativeAcademy.fidelisation(S, mail.player) : null; out.push(f?.prix ? 'Coût ' + euros(f.prix) + ' €' : 'Il reste au centre'); }
     if (Number.isFinite(e.caisse) && e.caisse) out.push((e.caisse > 0 ? 'Recette ' : 'Coût ') + euros(Math.abs(e.caisse)) + ' €');
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; out.push('Frais ' + euros(sx.frais || 1500) + ' € ; amende annulée ou portée à ' + euros(sx.alourdie || 7500) + ' €'); }
     if (e.doublon) out.push({ rotation: 'Cadres fatigués en récupération jusqu’au match', forte: 'Meilleure feuille possible', jeunes: 'Jeunes du centre : premier contrat professionnel' }[e.doublon] || e.doublon);
@@ -1260,6 +1499,8 @@ function factory() {
     if (!s || (s.live && !(s.live.finished && s.worldMode?.resultConfirmed)) || s.phase === 'ended') return 'Indisponible pendant un match ou après la saison.';
     // « Le recevoir » (conversation en tête à tête, conversations.cjs) : réponse posée par la conversation elle-même, une fois finie.
     if (r.conversation) { const conv = typeof nativeSystems === 'undefined' ? null : nativeSystems.domain('conversations'); if (!conv?.courrierTenu?.(s, m.id)) return 'Reçois-le d’abord en tête à tête.'; }
+    // Sursis demandé au conseil, poste proposé après un renvoi (renvoi-manager.cjs).
+    if (r.renvoi) { const raison = renvoiManager()?.refus(s, m, r.renvoi) ?? 'Indisponible.'; if (raison) return raison; }
     const e = r.effets || {}, club = s.clubs[s.club], p = m.player ? club.players.find(x => x.id === m.player) : null;
     const playerEffects = ['satisfaction', 'fatigue', 'condition', 'plan', 'promesse', 'rechute', 'retour', 'specialiste'].some(k => e[k] !== undefined);
     if (playerEffects && !p) return 'Ce joueur ne fait plus partie de l’effectif.';
@@ -1283,6 +1524,7 @@ function factory() {
       if (s.live) return 'Promesse possible une fois la journée close.';
       if (typeof satisfactionActive !== 'function' || !satisfactionActive() || s.phase !== 'league' || s.round > 23 || Object.keys(s.economy?.talks || {}).length || p.injury || p.satisfaction?.promise) return 'Promesse impossible : phase régulière, joueur apte et sans promesse en cours.';
     }
+    if (e.role) { const raison = !p ? 'Ce joueur ne fait plus partie de l’effectif.' : s.live ? 'Possible une fois la journée close.' : typeof rolePromisRefus === 'function' ? rolePromisRefus(p, e.role) : 'Indisponible.'; if (raison) return raison; }
     if (e.contratDS || e.consigneDS) {
       if (typeof dsContratsRefus !== 'function') return 'Le directeur sportif ne gère pas les contrats.';
       const raison = dsContratsRefus(e.contratDS || e.consigneDS, m.player);
@@ -1293,6 +1535,10 @@ function factory() {
       if (!prot) return 'Il a terminé son protocole commotion.';
       if (prot.exception !== 'possible') return prot.exception === 'non' ? 'L’exception à 7 jours n’est pas ouverte : 12 jours de repos.' : 'Le spécialiste a déjà rendu son avis.';
     }
+    // Promouvoir un jeune (promoteYouth) est refusé tant que la journée reste ouverte : après le match, S.live demeure
+    // jusqu'à la clôture de la semaine, même résultat confirmé (même garde que la promesse de temps de jeu).
+    if ((e.promouvoir || e.doublon === 'jeunes') && s.live) return 'Promotion possible une fois la journée close.';
+    if (e.fideliser) { const raison = typeof CDNativeAcademy === 'undefined' ? 'Indisponible.' : CDNativeAcademy.fidelisation(s, m.player).refus; if (raison) return raison; }
     if (e.promouvoir) {
       const y = (s.development?.academy || []).find(x => x.id === m.player);
       if (!y) return 'Ce jeune n’est plus au centre.';
@@ -1355,6 +1601,7 @@ function factory() {
     if (e.appel) { const sx = TYPES.discipline?.seuils || {}; n -= cout((sx.frais || 1500) + (sx.alourdie || 7500) / 2); }
     if (e.suite && !e.appel) n += 1;
     if (e.promesse) n += x.satisfaction < 45 ? 2 : -2;
+    if (e.role) n -= 6;
     if (e.promouvoir) n -= 1;
     if (e.pret === 'vendre') n -= 6;
     if (e.contratDS) n -= 3;
@@ -1365,8 +1612,13 @@ function factory() {
   }
   // Réponse que Gabi donnerait aujourd'hui (objet de club-mail.json) ou null ; `dispo(r)` : vrai si possible.
   function adjoint(s, m, dispo = r => !unavailable(s, m, r)) {
-    if (!s || !m || m.status !== 'nouveau') return null;
-    const options = (TYPES[m.type]?.reponses || []).filter(r => !r.ouvrir && dispo(r));
+    // Choix d'un nouveau club (sansDelegation) : ni Gabi ni le staff ne répondent à la place du manager.
+    if (!s || !m || m.status !== 'nouveau' || TYPES[m.type]?.sansDelegation) return null;
+    // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit, même si la réponse propose d'ouvrir un
+    // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).
+    const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r) && (m.type !== 'gene' || r.id !== 'preserver' || retrait(s, m.player)));
+    if (dit) return dit;
+    const options = reponsesDe(m).filter(r => !r.ouvrir && dispo(r));
     if (!options.length) return null;
     const x = contexteAdjoint(s, m);
     let best = null, top = -Infinity;
@@ -1378,11 +1630,14 @@ function factory() {
   function genre(r) {
     const e = r.effets || {}, pos = k => Number.isFinite(e[k]) && e[k] > 0;
     if (r.ouvrir) return 'ecran';
+    if (r.renvoi) return 'direction';
     if (e.specialiste || e.plan === 'repos' || e.plan === 'normal' || e.entrainement === 'repos' || (Number.isFinite(e.fatigue) && e.fatigue < 0) || (Number.isFinite(e.rechute) && e.rechute < 0)) return 'soin';
     if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
     if (e.focus) return 'jeu';
     if (e.promesse) return 'promesse';
-    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
+    if (e.role === 'revoir' || e.role === 'laisser') return 'direction';
+    if (e.role === 'patienter') return 'attente';
+    if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || e.fideliser || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
     if (e.doublon || e.repos_liste) return 'competition';
     if (pos('caisse')) return 'argent';
     if (pos('medias') || pos('supporters')) return 'presse';
@@ -1413,12 +1668,22 @@ function factory() {
         vars: { ...playerVars(p), match: shortDate(h.date), retour: shortDate(h.retour), jours: daysBetweenIso(h.date, h.retour), motif: prot ? c.MOTIFS[prot.critere] : 'commotion confirmée', antecedents: '' } };
       const r = render(m), cat = D.categories?.[t.categorie] || {};
       out.push({ id: 'med-' + (hash(cle) % 100000), type: m.type, date: m.date, categorie: t.categorie, categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-        arret: false, nature: 'info', importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: p.id, club: null, affaireId: null, status: 'info', choice: null, resultat: null, reponses: [], delegue: false, reponse: null });
+        arret: false, nature: 'info', classe: 'savoir', importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: p.id, club: null, affaireId: null, status: 'info', choice: null, resultat: null, reponses: [], delegue: false, reponse: null });
     }
     return out;
   }
+  // L'objet d'un courrier « à trancher » attend-il encore ? Offre : toujours en cours à la semaine du monde ; approche de
+  // pré-contrat : toujours ouverte ; joker médical : ouverture toujours là. Les autres types : vrai.
+  function objetEnAttente(m) {
+    try {
+      if (m.type === 'offre_transfert') return typeof m.affaire === 'string' && (S.economy?.offers || []).some(o => 'v:' + o.id === m.affaire && o.expires >= S.economy.week);
+      if (m.type === 'precontrat_approche') return typeof calCourriers === 'function' && calCourriers(S, 'approche').some(c => String(c.player) === String(m.player) && String(c.club) === String(m.club));
+      if (m.type === 'joker_medical') { const d = typeof nativeSystems !== 'undefined' ? nativeSystems.domain('jokerMedical') : null; return !d || (d.ouvertures(S) || []).some(o => String(o.playerId) === String(m.player)); }
+    } catch (e) { return true; }
+    return true;
+  }
   function project() {
-    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
+    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, pointCrise: null, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
     const st = S.clubMail, list = sansAdieuxAnnules(S, st.mails.slice(-(C.projection ?? 80))).reverse();
     const reponses = {};
     for (const m of st.mails) if (m.choice) reponses[m.id] = m.choice;
@@ -1426,12 +1691,19 @@ function factory() {
     const projection = {
       mails: list.map(m => {
         const t = TYPES[m.type] || {}, r = render(m), cat = D.categories?.[t.categorie] || {};
-        const chosen = (t.reponses || []).find(x => x.id === m.choice);
-        const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps,
-          arret: nature(m.type) === 'action', nature: nature(m.type), importance: rang(m.type), ecran: t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
+        const chosen = reponsesDe(m).find(x => x.id === m.choice);
+        const mail = { id: m.id, type: m.type, date: m.date, ...(m.type.startsWith('imprevu_') ? { heureFixe: m.vars.heure } : {}), categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, corps: r.corps, ...(r.motGabi ? { motGabi: r.motGabi } : {}),
+          ...(m.type === 'souvenir' ? { souvenir: { ...m.vars } } : {}),
+          ...(m.type === 'debut_jeune' ? { debut: { genre: m.vars.genre, poste: m.vars.poste, age: m.vars.age, ...(m.vars.club !== undefined && m.vars.club !== '' ? { club: Number(m.vars.club) } : {}) } } : {}),
+          arret: nature(m.type) === 'action', nature: nature(m.type), classe: nativeClubMailClasse(TYPES, m.type, m.status, objetEnAttente(m)), importance: rang(m.type), ecran: m.type === 'souvenir' && ['parcours', 'histoire'].includes(m.vars.lien) ? m.vars.lien : t.ecran || cat.ecran || 'Bureau', joueur: m.player, club: m.club ?? null, affaireId: m.affaire ?? null, status: m.status, choice: m.choice, resultat: chosen ? resultatReponse(m, chosen) : null,
           reponses: [], delegue: m.delegue === true, reponse: chosen ? { id: chosen.id, libelle: chosen.libelle, genre: genre(chosen) } : null };
         if (r.ligueId) mail.ligueId = r.ligueId;
         if (m.bilan) mail.bilan = JSON.parse(JSON.stringify(m.bilan));
+        if (m.type === 'defaite_recit') { mail.recit = { genre: m.vars.genre, role: m.vars.role, joueur: m.vars.joueur || '', adversaire: m.vars.adversaire, pour: m.vars.pour, contre: m.vars.contre, club: m.vars.adv }; mail.ecran = m.player !== null && ['jeune', 'staff'].includes(m.vars.role) ? 'parcours' : 'histoire'; }
+        if (m.crise) mail.crise = { defaites: m.crise.defaites, gabi: m.crise.gabi, indicateurs: copy(m.crise.indicateurs), actions: actionsCrise(S, m.crise) };
+        if (m.cartes) mail.cartes = cartesDuMail(S, m);
+        // Veille du derby : faits du duel pour l'écran (écussons, dernier score, cinq derniers, bilan), tels que le moteur les a lus.
+        if (m.type === 'veille_derby' && obj(m.vars)) mail.vars = copy(m.vars);
         const agent = agentDuMail(m);
         if (agent) { mail.agent = agent.id; mail.agence = agent.agence; }
         // Écran de la semaine de doublon (marque `semaineDoublon`) : le courrier ouvre l'écran, plus de réponse toute faite.
@@ -1443,7 +1715,7 @@ function factory() {
         if (m.status !== 'nouveau') return mail;
         const raisons = {};
         // « Le recevoir » (conversation) n'est pas une tuile de réponse : la Réception l'ouvre par son propre bouton.
-        mail.reponses = (t.reponses || []).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
+        mail.reponses = reponsesDe(m).filter(x => !x.conversation).map(x => { const raison = raisons[x.id] = unavailable(S, m, x); return { id: x.id, libelle: x.libelle, effets: effectText(x.effets || {}, m.player ? S.clubs[S.club]?.players?.find(y => y.id === m.player) : null, todayOf(S) || m.date, m) || (x.renvoi ? renvoiManager()?.annonce(x.renvoi) ?? '' : ''), disponible: !raison, raison, ouvrir: !!x.ouvrir, genre: genre(x) }; });
         // Réponse que Gabi donnerait s'il recevait la délégation (null : pas de délégation possible).
         mail.adjoint = adjoint(S, m, x => !raisons[x.id])?.id ?? null;
         return mail;
@@ -1452,6 +1724,7 @@ function factory() {
       // Mails auxquels Gabi a répondu (délégation) : affichage « Gabi a répondu », retouché dès le clic par l'interface.
       delegues: Object.fromEntries(st.mails.filter(m => m.delegue === true).map(m => [m.id, true])),
       blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])),
+      pointCrise: criseEnCours(S),
     };
     // Du plus récent au plus ancien, comme la boîte.
     if (medecin.length) projection.mails = [...projection.mails, ...medecin].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -1480,7 +1753,7 @@ function factory() {
       if (!m || !(m.date > depuis) || !TYPES[m.type]) continue;
       const t = TYPES[m.type], r = render(m), cat = D.categories?.[t.categorie] || {};
       // Expéditeur à illustrer (visage du joueur, blason du club, agent) : mêmes champs que project().
-      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null };
+      const c = { id: m.id, type: m.type, date: m.date, categorie: t.categorie || 'moments', categorieLabel: cat.label || 'Club', expediteur: r.expediteur, sujet: r.sujet, joueur: m.player ?? null, club: m.club ?? null, ...(t.sansArret === true ? { sansArret: true } : {}) };
       const agent = agentDuMail(m);
       if (agent) c.agent = agent.id;
       out.push(c);
@@ -1502,10 +1775,13 @@ function factory() {
     const med = medicalEffects(e, p);
     if (med.rechute) p.injuryRelapse = med.rechute.after;
     if (med.retour) p.injury = med.retour.weeks;
+    if (r.renvoi) { const verdict = renvoiManager().repondre(s, m, r.renvoi); if (verdict) m.verdict = verdict; }
     if (e.entrainement) s.training = e.entrainement;
     if (e.focus) s.collectiveFocus = e.focus;
     if (e.promesse) check(makePlayingPromise(p.id, e.promesse) === true, 'promesse refusée');
+    if (e.role) check(rolePromisRepondre(p, e.role) === true, 'réponse refusée');
     if (e.promouvoir) check(promoteYouth(m.player) === true, 'promotion refusée');
+    if (e.fideliser) check(CDNativeAcademy.fidelisation(s, m.player).agir?.() === true, 'fidélisation refusée');
     if (e.contratDS) {
       check(dsContratsAction(e.contratDS, m.player) === true, 'décision refusée');
       if (e.contratDS === 'forcer' && !dsContratsHistorique()) {
@@ -1546,10 +1822,12 @@ function factory() {
 
   function resultatReponse(m, r) {
     // resultatVerdict : confirmation propre à la réponse dont le verdict complète le texte (règles de la décision).
+    if (m.type === 'gene' && r.id === 'preserver' && m.vars?.remplacant) return 'Il est mis au repos et sort de la feuille : ' + m.vars.remplacant + ' prend sa place.';
     if (m.verdict) return (r.resultatVerdict || r.resultat) + ' ' + m.verdict;
     return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
   }
-  function execute(command, payload) {
+  // `gabi` : le courrier confié au staff (responsabilites.cjs) répond avec l'identifiant choisi par Gabi.
+  function execute(command, payload, gabi = false) {
     check(typeof S !== 'undefined' && !!S, 'aucune carrière');
     check(command === 'club_mail_reply', 'commande inconnue');
     check(obj(payload) && Object.keys(payload).every(k => ['id', 'choice'].includes(k)) && text(payload.id, 40) && text(payload.choice, 40), 'paramètres invalides');
@@ -1558,11 +1836,17 @@ function factory() {
     check(m.status === 'nouveau', m.status === 'repondu' ? 'tu as déjà répondu à ce mail' : 'ce mail n’appelle plus de réponse');
     // « deleguer » : Gabi choisit à la place du manager (adjoint) ; jamais une réponse qui ouvre un écran.
     const delegue = payload.choice === DELEGUER;
-    const r = delegue ? adjoint(S, m) : (TYPES[m.type]?.reponses || []).find(x => x.id === payload.choice);
+    const r = delegue ? adjoint(S, m) : reponsesDe(m).find(x => x.id === payload.choice);
     check(!!r, delegue ? 'Gabi ne peut pas répondre à ta place à ce mail' : 'réponse inconnue');
     const reason = unavailable(S, m, r);
     check(!reason, reason.replace(/\.$/, ''));
+    // Gabi agit comme il le dit : « Le préserver » le sort aussi de la feuille.
+    const sortie = (delegue || gabi === true) && m.type === 'gene' && r.id === 'preserver' ? retrait(S, m.player) : null;
     apply(S, m, r);
+    if (sortie?.lineup) {
+      S.lineup = sortie.lineup; S.reserves = sortie.bench; m.vars.remplacant = String(sortie.remplacant || '');
+      nativeSystems.domain('espoirsMatch')?.returnOwn(S);
+    }
     m.status = 'repondu';
     m.choice = r.id;
     if (delegue) m.delegue = true;
@@ -1626,6 +1910,258 @@ function factory() {
       nous, meilleurs, marqueur, xv };
   }
 
+  // ------------------------------------------------------------------ point de crise (choix C de Léo, 16/12/2026)
+  // Après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite ; une victoire ou un nul la
+  // ferme), Gabi écrit le lendemain du match à la place du débrief : ce qui cloche, tiré des chiffres réels des matchs
+  // de la série (S.history des deux côtés, fiches de match de nos joueurs), et une ligne par levier existant. La photo
+  // (chiffres, réplique, joueurs) est gardée sur le courrier (m.crise) ; l'état de chaque levier se calcule à
+  // l'affichage, sans écriture. Hors quotas, sans réponse, sans tirage. Journal d'avant `pointCrise` : rien d'écrit.
+  const criseAncienne = () => globalThis.nativeAncienPointCrise === true;
+  const NOMBRES = ['Zéro', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'];
+  const virgule = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  const nomCourt = n => { const t = String(n || '').trim().split(/\s+/); return t.length > 1 ? t.slice(1).join(' ') : t[0] || ''; };
+  const LABELS_CRISE = { plaquages: 'Plaquages manqués', penalites: 'Pénalités concédées', touche: 'Touches gagnées', melee: 'Mêlées gagnées', fraicheur: 'Fraîcheur', moral: 'Moral' };
+  const ORDRE_CRISE = ['plaquages', 'penalites', 'touche', 'melee', 'fraicheur', 'moral'];
+  const SITUATION = { plaquages: 'defense', penalites: 'discipline', touche: 'touche', melee: 'melee', fraicheur: 'fatigue', moral: 'moral' };
+  // Fiche de match (match-notes.cjs, detail) : 1 adversaire, 12 plaquages manqués, 16 ballons perdus, 18 pénalités, 19-20 score.
+  const FICHE = { adv: 1, manques: 12, pertes: 16, penalites: 18, pour: 19, contre: 20 };
+  // Gravité : 0 au seuil orange, 1 au seuil rouge (mesure « mauvaise » croissante).
+  const gravite = (x, o, r) => (x - o) / (r - o);
+  const etatDe = g => g >= 1 ? 'rouge' : g >= 0 ? 'orange' : 'vert';
+  const borne01 = x => Math.round(clampN(x, 0, 1) * 1000) / 1000;
+  // Lignes de fiche de nos joueurs pour un match de la série (adversaire et score ; semaine la plus proche).
+  function lignesDuMatch(s, r) {
+    const out = [], parSemaine = new Map();
+    for (const [id, rows] of Object.entries(s.matchNotes?.detail || {})) for (const row of Array.isArray(rows) ? rows : []) {
+      if (!Array.isArray(row) || row[FICHE.adv] !== r.opp || row[FICHE.pour] !== r.us || row[FICHE.contre] !== r.them) continue;
+      (parSemaine.get(row[0]) || parSemaine.set(row[0], []).get(row[0])).push([id, row]);
+    }
+    if (!parSemaine.size) return out;
+    const semaine = Number.isFinite(r.week) ? r.week : null;
+    const w = [...parSemaine.keys()].sort((a, b) => (semaine === null ? b - a : Math.abs(a - semaine) - Math.abs(b - semaine) || b - a))[0];
+    return parSemaine.get(w);
+  }
+  function photoCrise(s, F, serie, n, cle) {
+    const sx = TYPES.point_crise.seuils || {}, ind = [];
+    const semaines = new Map((s.history || []).filter(h => h.fixtureId).map(h => [h.fixtureId, h.week]));
+    const matchs = serie.map(r => ({ ...r, week: semaines.get(r.fixtureId) ?? null }));
+    // Fiches : plaquages manqués de l'équipe par match, totaux par joueur.
+    const fiches = matchs.map(r => lignesDuMatch(s, r)).filter(l => l.length);
+    const parJoueur = new Map();
+    for (const l of fiches) for (const [id, row] of l) {
+      const j = parJoueur.get(id) || parJoueur.set(id, { manques: 0, pertes: 0, penalites: 0 }).get(id);
+      j.manques += Number(row[FICHE.manques]) || 0; j.pertes += Number(row[FICHE.pertes]) || 0; j.penalites += Number(row[FICHE.penalites]) || 0;
+    }
+    if (fiches.length) {
+      const moy = fiches.reduce((a, l) => a + l.reduce((b, [, row]) => b + (Number(row[FICHE.manques]) || 0), 0), 0) / fiches.length, t = sx.plaquages;
+      const g = gravite(moy, t.orange, t.rouge);
+      ind.push({ id: 'plaquages', g, affiche: String(Math.round(moy)), eux: null, ratio: borne01(moy / Math.max(t.echelle, moy)), repere: null });
+    }
+    // Statistiques du match, les deux côtés (pénalités, mêlée, touche).
+    const avec = matchs.filter(r => r.stats && r.other), som = (k, cote) => avec.reduce((a, r) => a + (Number(r[cote][k]) || 0), 0);
+    if (avec.length && avec.every(r => Number.isFinite(r.stats.penalties) && Number.isFinite(r.other.penalties))) {
+      const nous = som('penalties', 'stats') / avec.length, eux = som('penalties', 'other') / avec.length, t = sx.penalites, e = Math.max(t.echelle, nous, eux);
+      ind.push({ id: 'penalites', g: gravite(nous - eux, t.orange, t.rouge), affiche: virgule(nous), eux: virgule(eux), ratio: borne01(nous / e), repere: borne01(eux / e) });
+    }
+    for (const [id, gagne, total] of [['touche', 'lineoutsWon', 'lineouts'], ['melee', 'scrumsWon', 'scrums']]) {
+      const a = som(total, 'stats'), b = som(total, 'other');
+      if (!(a > 0 && b > 0)) continue;
+      const nous = Math.round(som(gagne, 'stats') / a * 100), eux = Math.round(som(gagne, 'other') / b * 100), t = sx[id];
+      ind.push({ id, g: gravite(eux - nous, t.orange, t.rouge), affiche: nous + ' %', eux: eux + ' %', ratio: borne01(nous / 100), repere: borne01(eux / 100) });
+    }
+    // Fraîcheur (condition moyenne des joueurs valides) et moral du groupe, aujourd'hui.
+    const valides = F.players.filter(p => !(p.injury > 0) && Number.isFinite(Number(p.condition)));
+    if (valides.length) {
+      const c = Math.round(F.mean(valides.map(conditionOf))), t = sx.fraicheur;
+      ind.push({ id: 'fraicheur', g: gravite(-c, -t.orange, -t.rouge), affiche: c + ' %', eux: null, ratio: borne01(c / 100), repere: null });
+    }
+    if (Number.isFinite(s.morale)) {
+      const m = Math.round(s.morale), t = sx.moral;
+      ind.push({ id: 'moral', g: gravite(-m, -t.orange, -t.rouge), affiche: String(m), eux: null, ratio: borne01(m / 100), repere: null });
+    }
+    ind.sort((a, b) => b.g - a.g || ORDRE_CRISE.indexOf(a.id) - ORDRE_CRISE.indexOf(b.id));
+    for (const x of ind) { x.etat = etatDe(x.g); x.label = LABELS_CRISE[x.id]; }
+    const probleme = x => x && x.etat !== 'vert', parId = id => ind.find(x => x.id === id);
+    // Tous les problèmes, puis les chiffres au vert les plus proches du seuil, quatre lignes au moins si possible.
+    const montres = [...ind.filter(probleme), ...ind.filter(x => !probleme(x))].slice(0, Math.max(4, ind.filter(probleme).length));
+    const top = probleme(ind[0]) ? ind[0] : null;
+    let situation = top ? SITUATION[top.id] : 'aucun';
+    if (top && ['plaquages', 'penalites'].includes(top.id) && probleme(parId('plaquages')) && probleme(parId('penalites'))) situation = 'defense_discipline';
+    if (top && ['touche', 'melee'].includes(top.id) && probleme(parId('touche')) && probleme(parId('melee'))) situation = 'conquete';
+    const tete = parId('fraicheur')?.etat === 'vert' && parId('moral')?.etat === 'vert';
+    const lignes = D.avisGabi?.crise?.[situation] || {};
+    const gabi = pick(tete && lignes.tete ? lignes.tete : lignes.defaut, cle);
+    // Le XV : le titulaire au chiffre le plus net pour le problème principal, remplacé seulement par un joueur au moins
+    // de son niveau vu par le staff (même note que l'avis sur la feuille) ; sinon aucun échange.
+    // Fraîcheur, moral ou rien de net : pas d'échange (aucun chiffre de joueur ne le justifie).
+    const chiffre = { plaquages: 'manques', penalites: 'penalites', touche: 'pertes', melee: 'pertes' }[top?.id] || null;
+    const xv = chiffre ? echangeCrise(s, F, parJoueur, chiffre, Math.max(1, fiches.length), sx.xv || {}) : null;
+    const focus = ['defense', 'discipline', 'defense_discipline'].includes(situation) ? 'defence' : ['touche', 'melee', 'conquete'].includes(situation) ? 'conquete' : null;
+    return { v: 1, cle, defaites: n, matchs: matchs.map(r => String(r.fixtureId || r.date)), probleme: situation, gabi,
+      indicateurs: montres.map(x => ({ id: x.id, label: x.label, affiche: x.affiche, eux: x.eux, ratio: x.ratio, repere: x.repere, etat: x.etat })),
+      xv, focus, plan: probleme(parId('penalites')) };
+  }
+  const MOTS_CHIFFRE = { manques: ['plaquage manqué', 'plaquages manqués'], pertes: ['ballon perdu', 'ballons perdus'], penalites: ['pénalité', 'pénalités'] };
+  function echangeCrise(s, F, parJoueur, chiffre, nMatchs, regle) {
+    const club = F.club, xv = (s.lineup || []).slice(0, 15), minimum = (regle[chiffre === 'manques' ? 'plaquages' : chiffre] ?? 2) * nMatchs;
+    const titulaires = xv.map((id, slot) => ({ id, slot, p: F.byId.get(id), v: parJoueur.get(id)?.[chiffre] || 0 }))
+      .filter(x => x.p && x.v >= minimum).sort((a, b) => b.v - a.v || String(a.id).localeCompare(String(b.id)));
+    if (!titulaires.length || typeof slotEligible !== 'function' || typeof FAMILIES === 'undefined') return null;
+    let juges = null;
+    try { juges = typeof staffSheetJudges === 'function' ? staffSheetJudges(club) : null; } catch (e) { juges = null; }
+    const note = (p, slot) => { try { return typeof staffSlotNote === 'function' ? staffSlotNote(juges, p, slot) : fitScore(p, FAMILIES[slot]); } catch (e) { return fitScore(p, FAMILIES[slot]); } };
+    const libre = p => !(p.injury > 0) && !(p.suspension > 0) && (typeof clubMatchEligible !== 'function' || clubMatchEligible(p))
+      && !(typeof CDWorldCareer.clubReleaseOn === 'function' && F.next && CDWorldCareer.clubReleaseOn(s, p.id, F.next.date));
+    for (const t of titulaires) {
+      const niveau = note(t.p, t.slot);
+      const entrants = F.players.filter(p => !xv.includes(p.id) && libre(p) && slotEligible(p, t.slot) && (parJoueur.get(p.id)?.[chiffre] || 0) < t.v)
+        .map(p => ({ p, n: note(p, t.slot) })).filter(x => x.n >= niveau - (regle.ecart ?? 2))
+        .sort((a, b) => b.n - a.n || String(a.p.id).localeCompare(String(b.p.id)));
+      if (!entrants.length) continue;
+      const e = entrants[0].p, mots = MOTS_CHIFFRE[chiffre];
+      return { sort: String(t.id), sortNom: nomCourt(t.p.name), entre: String(e.id), entreNom: nomCourt(e.name), slot: t.slot,
+        chiffre: t.v + ' ' + mots[t.v > 1 ? 1 : 0] };
+    }
+    return null;
+  }
+  function pointCrise(s, st, F, d) {
+    if (!TYPES.point_crise || s.live) return null;
+    const n = F.streak('D'), last = F.season[F.season.length - 1];
+    if (n < 3 || !last?.date || last.date < shift(d, -3) || last.date >= d) return null;
+    const start = F.season[F.season.length - n], cle = 'point_crise:' + (start.fixtureId || start.date);
+    if (st.sent[cle] || st.mails.some(m => m.type === 'point_crise' && m.crise?.cle === cle)) return null;
+    const crise = photoCrise(s, F, F.season.slice(-Math.min(n, 6)), n, cle);
+    const resume = crise.indicateurs.map(x => x.label + ' ' + x.affiche + (x.eux !== null ? ' (eux ' + x.eux + ')' : '')).join(' · ');
+    st.sent[cle] = d;
+    const nf = (TYPES.point_crise.formulations || []).length || 1;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'point_crise', date: d, f: hash(d + '|' + s.club + '|' + cle) % nf,
+      vars: sanitize({ defaites: n, nombre: NOMBRES[n] || String(n), gabi: crise.gabi, resume }), player: null, status: 'info', choice: null, crise });
+    return last.fixtureId || last.date;
+  }
+  // État de chaque levier aujourd'hui (lecture seule) : « fait », « delegue » (tâche confiée au staff), « indisponible »
+  // (la commande serait refusée, ou un fait a changé depuis), sinon « libre » avec la commande existante à envoyer.
+  function actionsCrise(s, c) {
+    const club = s.clubs[s.club], joueur = id => club?.players?.find(p => p.id === id) || null, dl = s.manager?.delegation || {};
+    const enMatch = !!s.live, fini = s.phase === 'ended', out = [];
+    const ligne = (id, titre, texte, bouton, ecran, etat, motif, commande) => {
+      if (etat === 'libre' && motif) etat = 'indisponible';
+      out.push({ id, titre, texte, bouton: etat === 'delegue' ? 'Voir' : bouton, etat, motif: etat === 'indisponible' ? motif : '', commande: etat === 'libre' ? commande : null, ecran });
+    };
+    if (c.xv) {
+      const x = c.xv, xv = (s.lineup || []).slice(0, 15), e = joueur(x.entre), o = joueur(x.sort), slot = xv.indexOf(x.sort);
+      const delegue = dl.lineup === true || (typeof feuilleMode === 'function' && feuilleMode() === 'staff');
+      const selection = e && typeof feuilleMode === 'function' && feuilleMode() !== 'historique' && typeof CDWorldCareer.clubReleaseOn === 'function' && CDWorldCareer.clubReleaseOn(s, e.id);
+      const motif = !e ? x.entreNom + ' a quitté le club' : e.injury > 0 ? x.entreNom + ' est blessé' : e.suspension > 0 ? x.entreNom + ' est suspendu' : selection ? x.entreNom + ' est en sélection'
+        : !o ? x.sortNom + ' a quitté le club' : slot < 0 ? x.sortNom + ' n’est plus dans le XV' : enMatch ? 'Match en cours' : fini ? 'Saison terminée' : '';
+      ligne('xv', 'Le XV', x.entreNom + ' pour ' + x.sortNom + ' · ' + x.chiffre, 'Changer', 'Composition', xv.includes(x.entre) ? 'fait' : delegue ? 'delegue' : 'libre', motif,
+        { name: 'set_lineup', payload: { slot, playerId: x.entre } });
+    }
+    if (c.focus) {
+      const motif = s.trained ? 'Séance déjà faite' : enMatch ? 'Match en cours' : fini ? 'Saison terminée' : s.collectivePrepVersion !== 1 ? 'Thème de semaine indisponible' : '';
+      ligne('entrainement', 'L’entraînement', (c.focus === 'defence' ? 'Défense' : 'Conquête') + ' · fatigue +4', 'Régler', 'Entraînement',
+        s.collectiveFocus === c.focus ? 'fait' : dl.training === true || dl.seances === true ? 'delegue' : 'libre', motif, { name: 'set_collective_focus', payload: { focus: c.focus } });
+    }
+    if (c.plan) {
+      const attaque = typeof TACTICS !== 'undefined' && Object.hasOwn(TACTICS, s.tactic) ? s.tactic : 'equilibre';
+      ligne('plan', 'Le plan de jeu', 'Glissée prudente · moins de pénalités', 'Adopter', 'Tactique', s.defence === 'prudente' ? 'fait' : 'libre',
+        enMatch ? 'Match en cours' : fini ? 'Saison terminée' : '', { name: 'set_tactics', payload: { attack: attaque, defense: 'prudente' } });
+    }
+    let g = null;
+    try { g = nativeSystems.domain('conversationsGroupe')?.project() || null; } catch (e) { g = null; }
+    const reunions = g?.reunions || [], r = reunions.find(x => x.sujet === 'repartir') || reunions[0] || null;
+    const tenue = typeof v39Active === 'function' && typeof v39Week === 'function' && v39Active() && s.v39?.lastTalk === v39Week();
+    const motif = s.live && !s.live.finished ? 'Match en cours' : g?.courante && !g.courante.fin ? 'Réunion déjà ouverte' : 'Pas de réunion possible cette semaine';
+    ligne('vestiaire', 'Le vestiaire', 'Moral ' + Math.round(s.morale ?? 70) + ' · effet léger', 'Réunir', 'Vestiaire', tenue ? 'fait' : 'libre', r && !(s.live && !s.live.finished) ? '' : motif,
+      r ? { name: 'conversation_groupe_ouvrir', payload: { context: g.context, invitation: r.invitation } } : null);
+    return out;
+  }
+  // ------------------------------------------------------------------ une défaite laisse une histoire (19/12/2026)
+  // Après une défaite marquante (derby perdu, défaite de trois points ou moins, défaite lourde, joueur blessé dans le match, deuxième
+  // défaite de suite), UN fil d'histoire avance, une seule fois par défaite et au plus tous les `intervalle` jours : un mot de celui
+  // qui parle (capitaine, jeune resté en jeu jusqu'au bout, service médical) tiré des faits du match, et un souvenir ajouté à la
+  // mémoire du club (S.memoireClub.souvenirs). Rien sur une victoire ou un nul ; la 3e défaite de suite garde le point de crise
+  // (le souvenir seul est alors écrit). Hors quotas, sans réponse, sans tirage. Journal d'avant `defaiteRecit` : rien d'écrit.
+  const defaiteAncienne = () => globalThis.nativeAncienDefaiteRecit === true;
+  // Plafond du jour (cadence.maxParJour) : le récit de défaite compte parmi les mails du jour, comme les lettres du conseil
+  // (defis-conseil.cjs) ; ligne de journal sans marque « plafondRecit » : il passait en plus des autres (jusqu'à 4 le même jour).
+  const plafondAncien = () => globalThis.nativeAncienPlafondRecit === true;
+  // Décision de Léo (22/12/2026) : « on peut retirer la limite ». Une carrière créée depuis porte S.courrierSansLimite (posé à la
+  // création seulement, worker.cjs ; marque « courrierSansLimite » sur la ligne new_career du journal) : plus aucun plafond de mails
+  // par jour, ni pour la tournée, ni pour le récit de défaite, ni pour les lettres du conseil (defis-conseil.cjs). Version 2 (marque
+  // « courrierSansPlafond », 23/12/2026 : « aucune lettre évincée ») : ni plafond par semaine, ni « un joueur n'écrit qu'une fois par jour »
+  // (receive) ; seuls restent les délais de repos des types. Version 1 (carrières créées entre les deux) : ces deux règles restent, le
+  // plafond par semaine pour les seuls courriers sans décision (aDecision). Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
+  const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
+  const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d).length;
+  function genreDefaite(F, r, blesse) {
+    const ecart = r.them - r.us;
+    if (F.derby(r.opp)) return 'rival';
+    if (ecart <= (TYPES.defaite_recit.seuils?.suspense ?? 3)) return 'suspense';
+    if (ecart >= (TYPES.defaite_recit.seuils?.lourde ?? 20)) return 'lourde';
+    if (blesse) return 'blessure';
+    if (F.streak('D') >= 2) return 'serie';
+    return null;
+  }
+  // `soir` : le soir même du match (observe), une fois les fiches de nos joueurs écrites ; sinon les jours suivants (réception du jour).
+  function recitDefaite(s, st, F, d, crise, soir = false) {
+    const t = TYPES.defaite_recit;
+    if (!t || F.streak('D') < 1 || (soir ? s.live && !s.live.finished : s.live)) return false;
+    const r = F.season[F.season.length - 1];
+    if (!r?.date || r.date < shift(d, -3) || (soir ? r.date !== d : r.date >= d) || !(r.us < r.them)) return false;
+    const cle = 'defaite_recit:' + (r.fixtureId || r.date);
+    if (st.sent[cle]) return false;
+    // Joueurs de ce match (fiches de nos joueurs) : qui a joué, qui est touché, qui est jeune.
+    if (soir && !lignesDuMatch(s, r).length) return false;
+    const joues = lignesDuMatch(s, r).map(([id, row]) => ({ p: F.byId.get(id), minutes: Number(row[3]) || 0 })).filter(x => x.p && x.minutes > 0);
+    const blesse = joues.filter(x => x.p.injury > 0).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null;
+    const genre = genreDefaite(F, r, !!blesse);
+    if (!genre) return false;
+    if (t.intervalle && st.memo.lastType?.defaite_recit && d < shift(st.memo.lastType.defaite_recit, t.intervalle)) return false;
+    // Boîte déjà pleine ce jour : le récit attend la réception du lendemain (fenêtre de trois jours après le match).
+    if (!crise && !plafondAncien() && mailsDuJour(st, d) >= plafondJour(s)) return false;
+    const adversaire = F.name(r.opp), score = r.us + '-' + r.them, cap = captain(F);
+    const jeune = genre === 'suspense' ? joues.filter(x => (Number(x.p.age) || 99) <= 22 && x.minutes >= 40).sort((a, b) => b.minutes - a.minutes || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p || null : null;
+    // Qui parle : le jeune resté jusqu'au bout, le service médical pour une blessure, sinon le capitaine (jamais un blessé qui parle d'un autre).
+    const role = jeune ? 'jeune' : genre === 'blessure' ? 'staff' : cap ? 'capitaine' : 'staff';
+    const auteur = role === 'jeune' ? jeune : role === 'capitaine' ? cap : null;
+    const formes = (t.formulations || []).map((x, i) => ({ x, i })).filter(({ x }) => x.genre === genre && (x.role || role) === role);
+    const choix = formes;
+    if (!choix.length) return false;
+    st.sent[cle] = d;
+    (st.memo.lastType ??= {}).defaite_recit = d;
+    const f = choix[hash(d + '|' + s.club + '|' + cle) % choix.length].i;
+    const concerne = genre === 'blessure' ? blesse : auteur;
+    const id = 'mail-' + (++st.seq);
+    if (!crise) st.mails.push({ id, type: 'defaite_recit', date: d, f, player: concerne?.id ?? null, status: 'info', choice: null,
+      vars: sanitize({ genre, role, auteur: auteur?.name || t.expediteurStaff || 'Le service médical', joueur: concerne?.name || '', adversaire, score, pour: r.us, contre: r.them, club: s.club, adv: r.opp }) });
+    const memoire = nativeSystems.domain('memoireClub');
+    if (memoire?.souvenir) memoire.souvenir(s, { saison: s.season, date: r.date, adversaire: r.opp, pour: r.us, contre: r.them, genre, joueur: concerne ? { id: String(concerne.id), nom: String(concerne.name || '').slice(0, 120) } : null, mail: crise ? '' : id });
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+  // Le soir du match : le récit de la défaite arrive tout de suite (après-match et Réception). La 3e défaite de suite garde le point
+  // de crise du lendemain : le souvenir seul est écrit. Sans effet avant la première réception ni sur les journaux d'avant.
+  function annoncerRecit(s, commande) {
+    if (defaiteAncienne() || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.defaite_recit || s.national?.role?.club === false) return false;
+    const d = todayOf(s), st = s.clubMail;
+    if (!date(d) || st.last === null) return false;
+    const F = facts(s, d);
+    return recitDefaite(s, st, F, d, F.streak('D') >= 3, true);
+  }
+  // Série de défaites en cours (saison) et son point de crise, s'il a été écrit : les répliques de Gabi s'y rangent.
+  function criseEnCours(s) {
+    const st = s.clubMail;
+    if (!obj(st) || !Array.isArray(st.mails)) return null;
+    const rows = (s.history || []).filter(r => Array.isArray(r.pair) && r.pair.includes(s.club) && Array.isArray(r.score) && (r.season ?? s.season) === s.season);
+    let n = 0;
+    for (let i = rows.length - 1; i >= 0; i--) { const k = rows[i].pair.indexOf(s.club); if (rows[i].score[k] < rows[i].score[1 - k]) n++; else break; }
+    if (n < 3) return null;
+    const start = rows[rows.length - n], cle = 'point_crise:' + (start.fixtureId || start.date);
+    const m = st.mails.findLast(x => x.type === 'point_crise' && x.crise?.cle === cle);
+    return m ? { mail: m.id, defaites: n, gabi: m.crise.gabi } : null;
+  }
+
   // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
   // et les totaux de carrière pour le club.
   function partants(s) {
@@ -1637,6 +2173,12 @@ function factory() {
       matchs.set(id, !matchs.has(id) ? joues : matchs.get(id) === null ? null : matchs.get(id) + joues);
     return { releve, liste: nativeClubMailCadresPartants(releve, matchs, nativeClubMailCadre) };
   }
+  // Dépôts directs (adieux, débuts, caps) : jamais deux fois de suite la même formulation, comme dans la tournée du jour. Le dernier
+  // mail du type dans la boîte fait foi. Ligne de journal sans marque « formulationDepots » : formulation tirée sans regarder.
+  const formulationSuivante = (st, type, f) => {
+    const n = TYPES[type].formulations.length;
+    return n > 1 && globalThis.nativeAncienFormulationDepots !== true && st.mails.findLast(m => m.type === type)?.f === f ? (f + 1) % n : f;
+  };
   // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
   // existe alors). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
   function annoncerAdieux(s, commande) {
@@ -1651,7 +2193,7 @@ function factory() {
       const fiche = releve.fiches.find(f => f[0] === id);
       if (!fiche) continue;
       st.sent[key] = d;
-      st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: hash(key) % TYPES.adieux.formulations.length,
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'adieux', date: d, f: formulationSuivante(st, 'adieux', hash(key) % TYPES.adieux.formulations.length),
         vars: sanitize({ joueur: fiche[1], saison: s.season, motif: motif === 'retraite' ? 'Il raccroche les crampons.' : 'Son contrat s’achève.' }),
         player: id, status: 'info', choice: null });
       ecrit = true;
@@ -1659,6 +2201,66 @@ function factory() {
     const max = C.boite ?? 160;
     while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return ecrit;
+  }
+  // Courrier « Les débuts d'un jeune » (maquette B, 14/12/2026) : un jeune formé au club vit un premier moment (journal
+  // `debuts` de la mémoire des joueurs : convocation, titularisation, essai). Un seul courrier par joueur et par match, le
+  // plus fort des moments nouveaux ; hors quotas, sans tirage, n'écrit que la boîte. Journal d'avant `debutsJeune` : rien.
+  const MOMENTS_DEBUT = { 1: 'Première convocation', 2: 'Première titularisation', 3: 'Premier essai' };
+  function annoncerDebuts(s, commande) {
+    if (globalThis.nativeAncienDebuts === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.debut_jeune) return false;
+    const d = todayOf(s), st = s.clubMail;
+    if (!date(d) || s.national?.role?.club === false) return false;
+    const releve = nativeSystems.domain('memoireJoueurs')?.project();
+    if (!releve?.debuts?.length) return false;
+    // Moments pas encore annoncés, groupés par joueur et semaine du match.
+    const groupes = new Map();
+    for (const e of releve.debuts) {
+      const [id, moment, saison, semaine] = e;
+      if (saison !== s.season || st.sent['debut:' + id + ':' + moment]) continue;
+      const k = id + '|' + semaine;
+      (groupes.get(k) || groupes.set(k, []).get(k)).push(e);
+    }
+    let ecrit = false;
+    for (const lignes of groupes.values()) {
+      const e = lignes.reduce((a, b) => b[1] > a[1] ? b : a), fiche = releve.fiches.find(f => f[0] === e[0]);
+      // Marqué annoncé seulement si le courrier est écrit : sans identité connue, l'annonce attend (jamais perdue).
+      if (!fiche) continue;
+      for (const x of lignes) st.sent['debut:' + x[0] + ':' + x[1]] = d;
+      st.mails.push({ id: 'mail-' + (++st.seq), type: 'debut_jeune', date: d, f: formulationSuivante(st, 'debut_jeune', hash('debut:' + e[0] + ':' + e[1]) % TYPES.debut_jeune.formulations.length),
+        vars: sanitize({ joueur: fiche[1], moment: MOMENTS_DEBUT[e[1]], genre: e[1], poste: fiche[2] ?? '', age: fiche[3] ?? '', club: s.club,
+          detail: [e[1] === 3 && e[4] !== null ? e[4] + 'e minute' : null, e[5] + '-' + e[6], s.clubs?.[e[7]]?.name ? 'face à ' + s.clubs[e[7]].name : null].filter(Boolean).join(' · ') }),
+        player: e[0], status: 'info', choice: null });
+      ecrit = true;
+    }
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return ecrit;
+  }
+  // Courrier « à savoir » d'un cap (chantier progrès visibles, 19/12/2026) : un joueur de NOTRE club franchit un palier de
+  // lettre vers le haut (caps-joueurs.cjs). Rare : un seul courrier par quinzaine, le plus net (plus de crans, puis le plus
+  // jeune) ; chaque cap (joueur + lettre atteinte) n'est jamais annoncé deux fois, même ceux qu'on a laissés de côté.
+  // Hors quotas, sans tirage, n'écrit que la boîte. Journal d'avant `capsJoueur` : rien.
+  const INTERVALLE_CAPS = 14;
+  function annoncerCaps(s, commande) {
+    if (globalThis.nativeAncienCaps === true || commande === 'set_tactics' || !obj(s.clubMail) || !TYPES.cap_joueur) return false;
+    const d = todayOf(s), st = s.clubMail;
+    if (!date(d) || s.national?.role?.club === false || typeof CDCapsJoueurs === 'undefined') return false;
+    const nouveaux = Object.values(CDCapsJoueurs.pourClub(s, true)).filter(c => c.sens === 1 && !st.sent['cap:' + c.id + ':' + c.vers]);
+    if (!nouveaux.length) return false;
+    const joueurs = new Map((s.clubs?.[s.club]?.players || []).map(p => [p.id, p]));
+    for (const c of nouveaux) st.sent['cap:' + c.id + ':' + c.vers] = d;
+    const dernier = st.sent['cap:dernier'];
+    if (dernier && (Date.parse(d + 'T00:00:00Z') - Date.parse(dernier + 'T00:00:00Z')) / 86400000 < INTERVALLE_CAPS) return true;
+    const choisi = nouveaux.map(c => ({ c, p: joueurs.get(c.id) })).filter(x => x.p)
+      .sort((a, b) => b.c.crans - a.c.crans || (a.p.age ?? 99) - (b.p.age ?? 99) || (a.c.id < b.c.id ? -1 : 1))[0];
+    if (!choisi) return true;
+    const { c, p } = choisi;
+    st.sent['cap:dernier'] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: formulationSuivante(st, 'cap_joueur', hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length),
+      vars: sanitize({ joueur: p.name, lettre: c.vers, poste: p.fam ?? p.pos ?? '', age: p.age ?? '' }), player: c.id, status: 'info', choice: null });
+    const max = C.boite ?? 160;
+    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
   }
   // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.
   function sansAdieuxAnnules(s, mails) {
@@ -1670,11 +2272,11 @@ function factory() {
   function observe(commande) {
     if (typeof S === 'undefined' || !S || !world(S) || pending(S)) return false;
     // Avant le garde « saison terminée » : la finale est souvent le dernier match de la saison.
-    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande);
-    if (S.phase === 'ended') return bilan || adieux;
+    const bilan = bilanChampionnat(S), adieux = annoncerAdieux(S, commande), debuts = annoncerDebuts(S, commande), caps = annoncerCaps(S, commande), recit = annoncerRecit(S, commande);
+    if (S.phase === 'ended') return bilan || adieux || debuts || caps || recit;
     const d = todayOf(S);
     typeInjuries(S, d);
-    if (!date(d) || S.clubMail?.last === d) return false;
+    if (!date(d) || S.clubMail?.last === d) return recit;
     // Nouveau jour : le médecin recale d'abord les disponibilités des joueurs en protocole commotion (tous les clubs),
     // puis le courrier du jour est reçu (la réception elle-même n'écrit que la boîte).
     if (!(S.live && !S.live.finished)) commotionApi()?.syncAt(S, d);
@@ -1690,6 +2292,7 @@ function factory() {
   }
 
   function validate(s) {
+    check(!s || s.courrierSansLimite === undefined || (obj(s.courrierSansLimite) && [1, 2].includes(s.courrierSansLimite.version) && Object.keys(s.courrierSansLimite).length === 1), 'marqueur du courrier sans limite invalide');
     if (!s || s.clubMail === undefined) return true;
     const st = s.clubMail;
     check(obj(st) && st.version === 1 && int(st.seq, 0, 1e9) && (st.last === null || date(st.last)) && Array.isArray(st.mails) && st.mails.length <= (C.boite ?? 160) && obj(st.sent) && Array.isArray(st.suites) && obj(st.memo), 'boîte invalide');
@@ -1703,8 +2306,12 @@ function factory() {
       check(m.club === undefined || int(m.club, 0, 1e9) || text(m.club, 40), 'club du mail invalide');
       check(m.affaire === undefined || text(m.affaire, 80), 'affaire du mail invalide');
       check(m.bilan === undefined || (m.type === 'bilan_championnat' && obj(m.bilan) && Array.isArray(m.bilan.xv) && m.bilan.xv.length <= 15 && JSON.stringify(m.bilan).length <= 12000), 'bilan du championnat invalide');
+      check(m.crise === undefined || (m.type === 'point_crise' && obj(m.crise) && text(m.crise.cle, 300) && int(m.crise.defaites, 3, 99) && text(m.crise.gabi, 200) && Array.isArray(m.crise.indicateurs) && m.crise.indicateurs.length <= 6
+        && m.crise.indicateurs.every(x => obj(x) && LABELS_CRISE[x.id] !== undefined && text(x.affiche, 12) && (x.eux === null || text(x.eux, 12)) && Number.isFinite(x.ratio) && (x.repere === null || Number.isFinite(x.repere)) && ['rouge', 'orange', 'vert'].includes(x.etat))
+        && (m.crise.xv === null || (obj(m.crise.xv) && text(m.crise.xv.sort, 180) && text(m.crise.xv.entre, 180) && int(m.crise.xv.slot, 0, 14))) && JSON.stringify(m.crise).length <= 4000), 'point de crise invalide');
+      check(m.cartes === undefined || (m.type === 'depart_suivi' && Array.isArray(m.cartes) && m.cartes.length >= 1 && m.cartes.length <= MAX_CARTES_DEPART && m.cartes.every(c => obj(c) && text(c.id, 180) && text(c.name, 120) && text(c.pos, 40) && int(c.age, 0, 80) && (c.niveau === null || Number.isFinite(c.niveau)) && obj(c.look) && Object.keys(c.look).length <= 8 && Object.values(c.look).every(v => typeof v === 'number' ? Number.isFinite(v) : text(v, 300)))), 'cartes du courrier invalides');
       for (const [k, v] of Object.entries(m.vars)) {
-        const multiline = m.type === 'ds_staff' && k === 'resume';
+        const multiline = (m.type === 'ds_staff' && k === 'resume') || (m.type === 'veille_derby' && k === 'rappel');
         check(typeof v === 'number' ? Number.isFinite(v) : text(v, 400, multiline), 'variable invalide');
       }
       ids.add(m.id);
@@ -1724,16 +2331,59 @@ function factory() {
     return true;
   }
 
-  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois.
-  function deposer(s, type, cle, vars) {
+  // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois. Lettres du conseil
+  // (renvoi-manager.cjs) : `varie`, une formulation différente de la précédente ; `attente`, réponse attendue ; `club`, club cité.
+  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null } = {}) {
     if (!TYPES[type] || !world(s)) return false;
     const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
     if (!date(d) || st.sent[key]) return false;
     st.sent[key] = d;
-    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f: 0, vars: sanitize(vars), player: null, status: 'info', choice: null });
+    const n = TYPES[type].formulations.length;
+    let f = varie ? hash(d + '|' + s.club + '|' + key) % n : 0;
+    if (varie) { if (n > 1 && st.memo.lastF[type] === f) f = (f + 1) % n; st.memo.lastF[type] = f; }
+    st.mails.push({ id: 'mail-' + (++st.seq), type, date: d, f, vars: sanitize(vars), player: null, ...(club === null ? {} : { club }), status: attente ? 'nouveau' : 'info', choice: null });
     while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
     return true;
   }
+
+  // Convoité déjà prévenu cette saison ? null quand cette carrière ne reçoit pas de courrier (cadence hebdomadaire).
+  function conviteAnnonce(s, id) {
+    if (!world(s) || !obj(s.clubMail) || !date(s.clubMail.last)) return null;
+    return !!s.clubMail.sent['jeune_convoite:' + id + ':' + s.season];
+  }
+  // Lettre du directeur du centre après le départ d'un jeune convoité (academy.cjs, bascule de saison).
+  function deposerJeuneParti(s, cle, vars, club) {
+    if (!TYPES.jeune_parti || !world(s)) return false;
+    const d = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s), st = ensure(s), key = 'jeune_parti:' + cle;
+    if (!date(d) || st.sent[key]) return false;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'jeune_parti', date: d, f: hash(key) % TYPES.jeune_parti.formulations.length, vars: sanitize(vars), player: null, club, status: 'info', choice: null });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+
+  // Lettre du responsable du recrutement quand des joueurs suivis quittent le circuit (liste-suivi.cjs) : une seule lettre,
+  // une carte par joueur (portrait, poste, âge, Niveau du staff relevés avant leur départ). Vrai si la lettre est écrite
+  // ou déjà écrite ; faux sans date de courrier (les joueurs restent suivis jusqu'au relevé suivant) ; null quand cette
+  // carrière n'a pas de courrier du club (cadence hebdomadaire d'avant) : le joueur sort alors sans lettre.
+  function deposerDeparts(s, cartes) {
+    if (!TYPES.depart_suivi || !world(s) || !Array.isArray(cartes) || !cartes.length) return null;
+    // Jour vu par le joueur : en pré-saison, la date de la pré-saison (comme « Continuer » et le courrier du médecin), jamais le jour du calendrier du monde, qui est en avance.
+    const d = (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s), st = ensure(s);
+    if (!date(d)) return false;
+    const liste = cartes.slice(0, MAX_CARTES_DEPART), key = 'depart_suivi:' + d + ':' + (hash(liste.map(c => c.id).join('|')) >>> 0);
+    if (st.sent[key]) return true;
+    st.sent[key] = d;
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'depart_suivi', date: d, f: liste.length === 1 ? hash(key) % 2 : 2 + hash(key) % 2,
+      vars: sanitize({ joueur: liste[0].name, n: liste.length }), player: null, status: 'info', choice: null,
+      cartes: liste.map(c => ({ id: String(c.id), name: String(c.name ?? '').slice(0, 120), pos: String(c.pos ?? '').slice(0, 40), age: Number.isSafeInteger(c.age) && c.age >= 0 && c.age <= 80 ? c.age : 0,
+        niveau: Number.isFinite(c.niveau) ? c.niveau : null, look: obj(c.look) ? Object.fromEntries(Object.entries(c.look).filter(([, v]) => typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && v.length <= 300).slice(0, 8)) : {} })) });
+    while (st.mails.length > (C.boite ?? 160)) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    return true;
+  }
+  // Cartes montrées par la lettre : le Niveau reste masqué en mode « fourchette », comme partout.
+  const cartesDuMail = (s, m) => (m.cartes || []).map(c => ({ id: c.id, name: c.name, pos: c.pos, age: c.age, look: c.look,
+    ...(c.niveau !== null && s.qualitesJoueurs?.mode !== 'fourchette' ? { niveauCalcule: { niveau: c.niveau } } : {}) }));
 
   // `recevoir(s, d)` : réception sur un état donné (tests : une réception n'écrit que la boîte).
   // Origine de la blessure, enregistrée sur le joueur AU MOMENT où elle survient (demande de Léo, 18/11/2026) :
@@ -1780,7 +2430,7 @@ function factory() {
     }
     return true;
   }
-  return { project, validate, execute, observe, deposer, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
+  return { project, validate, execute, observe, deposer, quitter: s => quitterClub(s, s.club, true), conviteAnnonce, deposerJeuneParti, deposerDeparts, plafondJour, stops, recus, installHooks, migrerSignaturesLibres, recevoir: (s, d) => receive(s, d), bilan: s => bilanChampionnat(s), adjoint: (s, id, refus) => { const m = s?.clubMail?.mails?.find(x => x.id === id); return adjoint(s, m, r => !unavailable(s, m, r) && !refus?.(r))?.id ?? null; }, genre, blessures: { typer: typeInjuries, type: injuryKind, risque: relapseRisk, rechute: relapseChance, effets: effectText, cause: causeText } };
 }
 
 module.exports = { files, commands, factory, prelude, DATA };

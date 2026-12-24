@@ -77,6 +77,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Source apt Microsoft inutile au projet : son 403 intermittent (InRelease) faisait échouer « apt-get update ».
+          sudo rm -fv /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/*microsoft*
           sudo apt-get -o Acquire::Retries=5 update -qq
           sudo apt-get -o Acquire::Retries=5 install -y --fix-missing -qq --no-install-recommends xvfb xauth libgl1 libgl1-mesa-dri \
             libglx-mesa0 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libfontconfig1
@@ -108,6 +110,14 @@ jobs:
             > "$RUNNER_TEMP/godot-import.log" 2>&1 || { tail -50 "$RUNNER_TEMP/godot-import.log"; exit 1; }
           tail -5 "$RUNNER_TEMP/godot-import.log"
           echo "Import Godot : $((SECONDS-start)) s"
+      # Fin de la saison du club des tests/godot-retour-club-*.cjs : même cache que le lot « Suites » qui l'héberge (clé = générateur
+      # seulement, voir tests/helpers/fin-de-saison-retour-club.cjs). Restauré seulement, jamais généré ici : absent, chaque tranche
+      # rejoue la saison (~8 min) comme avant, sans rien relâcher.
+      - name: Cache de la fin de saison du retour en club
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/retour-club
+          key: retour-club-fin-de-saison-${{ hashFiles('scripts/generer-sauvegardes-retour-club.cjs', 'tests/helpers/fin-de-saison-retour-club.cjs') }}
       - name: Suites Godot (SDK obligatoire, xvfb, rendu logiciel)
         shell: bash
         # Délai d'étape (échec) plus court que celui du job (annulation) : un

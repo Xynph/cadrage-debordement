@@ -454,7 +454,7 @@ module.exports=function clubDirections(T,N){
   if((reports.get(c.id)?.sold||0)>=MAX_SALES)return [];
   const goal=aiRosterTarget(c);
   if(c.players.length<=goal-3)return [];
-  const fresh=p=>p.joinedSeason===S.season||p.contractEnd==null||p.contractEnd<S.season||onLoan(p.id)||deferred&&(p.contractEnd<=S.season||engaged(p));
+  const fresh=p=>p.joinedSeason>=S.season||p.contractEnd==null||p.contractEnd<S.season||onLoan(p.id)||deferred&&(p.contractEnd<=S.season||engaged(p));
   // L'effectif ne change pas pendant cette lecture : profondeur par poste et notes calculées une fois
   // (covered(c,slot,p.id) = profondeur du poste moins p lui-même s'il y compte ; identifiants uniques).
   const depth=new Map(),notes=new Map();
@@ -481,7 +481,7 @@ module.exports=function clubDirections(T,N){
   if(!cache.has(c.id)){
    const notes=new Map(c.players.map(p=>[p,roleNote(p)]));
    const order=c.players.slice().sort((a,b)=>notes.get(b)-notes.get(a)||a.id.localeCompare(b.id)),best=new Set(order.slice(0,3).map(p=>p.id));
-   cache.set(c.id,order.filter(p=>!best.has(p.id)&&p.joinedSeason!==S.season&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=30&&p.age<p.dev.retireAge-1&&
+   cache.set(c.id,order.filter(p=>!best.has(p.id)&&!(p.joinedSeason>=S.season)&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>=S.season&&!(deferred&&(p.contractEnd<=S.season||engaged(p)))&&p.age<=30&&p.age<p.dev.retireAge-1&&
     covered(c,primarySlot(p),p.id)>=Math.max(2,slotGoal(c,primarySlot(p))-1)).slice(0,4).map(p=>({p,seller:c,ask:Math.round(T.value(p)*(plans.get(c.id)==='vente'?1.1:1.5)/10000)*10000,listed:false})));
   }
   return cache.get(c.id);
@@ -690,7 +690,7 @@ module.exports=function clubDirections(T,N){
    const keen=plans.get(c.id)==='formateur'||x.coach.traits.youth>=55||x.director.traits.formation>=60;
    if(!keen||c.players.length<aiRosterTarget(c)-1)continue;
    let lent=d.loans.filter(l=>l.from===c.id).length;
-   const ranked=c.players.filter(p=>p.age>=18&&p.age<=21&&p.joinedSeason!==S.season&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>S.season)
+   const ranked=c.players.filter(p=>p.age>=18&&p.age<=21&&!(p.joinedSeason>=S.season)&&!onLoan(p.id)&&p.contractEnd!=null&&p.contractEnd>S.season)
     .filter(p=>{const slot=primarySlot(p);return c.players.filter(q=>slotEligible(q,slot)&&roleNote(q)>roleNote(p)).length>=slotGoal(c,slot)-1;})
     .sort((a,b)=>roleNote(b)-roleNote(a)||a.id.localeCompare(b.id));
    for(const p of ranked){
@@ -708,6 +708,23 @@ module.exports=function clubDirections(T,N){
    }
   }
   return out;
+ }
+ // 1er juillet (calendrier-mutations.cjs) : TOUS les prêts de la saison rentrent, club du manager compris, sans prolongation de
+ // prêt : le plafond de la ligue se règle après les fins de contrat du même jour. Renvoie les retours {playerId,from,to}.
+ function rentrerPrets(){
+  if(!S.clubDirections?.loans)return [];
+  const d=state(),rentres=[];
+  d.loans=d.loans.filter(l=>{
+   if(l.until>S.season)return true;
+   const host=S.clubs[l.to],home=S.clubs[l.from],p=host?.players.find(q=>q.id===l.playerId);
+   if(!p||!home||home===host||home.players.some(q=>q.id===p.id))return false;
+   host.players=host.players.filter(q=>q.id!==p.id);home.players.push(p);
+   p.joinedSeason=S.season+1;p.joinedRound=0;
+   if(home.id===S.club){if(typeof transferEvent==='function')transferEvent(p.name+' revient de son prêt à '+host.name+'.');}
+   rentres.push({playerId:p.id,from:home.id,to:host.id});count('retour-pret',home.id);
+   return false;
+  });
+  return rentres;
  }
  function returnLoans(){
   const d=state();
@@ -820,6 +837,6 @@ module.exports=function clubDirections(T,N){
    return {key,role,id,name,age:48+e(id,'age')%25,temper,...(own?{traits:{...own.traits}}:{})};
   });
  }
- return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
+ return {VERSION,RULES,STRATEGIES,active,create,openWindow,weekly,profile,validate,rentrerPrets,estimate,scores,situation,needs,profileText,tally,firstDismissal,boardPeople,
   _internal:{seasonReview,plansFor,returnLoans,medicalJokers,count}};
 };

@@ -80,6 +80,8 @@ func run() -> void:
 		await wait_engine()
 	await Flow.settle_club_meetings(app, self, check)
 	app.coach.close()
+	# Le Recrutement s'ouvre sur la Base des joueurs : le tableau (et son entrée « Recherche ciblée ») est un cran plus loin.
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(15)
 	if partie == "garder": await garder()

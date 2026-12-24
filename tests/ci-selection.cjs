@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {selectTests,allTests}=require('../ci/select-tests.cjs');
+const {selectTests,allTests,dependencies}=require('../ci/select-tests.cjs');
 const equals=(changed,expected)=>assert.deepEqual(selectTests(changed),expected.sort());
 assert.ok(allTests.length>=21,'La suite complète doit rester disponible');
 assert.ok(allTests.includes('tests/saves.cjs'));
@@ -110,3 +110,6 @@ console.log(JSON.stringify({passed:true,allTests:allTests.length,checks:[
  'compatibilité sauvegardes','tests dédiés','documentation seule',
  'configuration CI','sélection sans doublons'
 ]}));
+
+// Suites coupées en parts (#1840) : une modification du moteur des finisseurs sélectionne toutes les parts.
+for(const part of ['finisseurs','finisseurs-2','finisseurs-3']){assert.ok(allTests.includes('tests/'+part+'.cjs'),part);assert.ok(dependencies['native/engine/finisseurs.cjs'].includes(part),'native/engine/finisseurs.cjs doit connaître '+part);}

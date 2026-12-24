@@ -6,6 +6,7 @@ extends RefCounted
 ## Toutes les mesures sont des unités du gabarit 2560 × 1440 (C.px).
 ## Exemple : `app.body.add_child(Reglages.page(app, app.user_preferences))`.
 const SonPrefs := preload("res://audio/sound_preferences.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const Preferences = preload("res://ui/preferences_dialog.gd")
@@ -17,7 +18,6 @@ const Match3D = preload("res://match_3d.gd")
 const LeagueDetail = preload("res://ui/league_detail_view.gd")
 const Pays = preload("res://ui/creation_options/leagues.gd")
 const PlayerIdentity = preload("res://ui/player_identity.gd")
-const SalaryDisplay = preload("res://ui/salary_display.gd")
 const ShellBarre = preload("res://ui/immersive08/shell_barre.gd")
 
 const BLEU := Color("64aefc")
@@ -157,10 +157,10 @@ static func page(app: Control, profile: RefCounted) -> Control:
 	racine.add_child(erreur)
 
 	var reinitialiser := func():
-		var salaires := str(profile.data.salary_period)
+		var salaires := str(profile.data.salary_period) + str(profile.data.get("attributs_echelle", "100"))
 		profile.reset_defaults()
 		rafraichir.call()
-		if salaires != str(profile.data.salary_period): app.call_deferred("_render", false)
+		if salaires != str(profile.data.salary_period) + str(profile.data.get("attributs_echelle", "100")): app.call_deferred("_render", false)
 	_entete(app, racine, reinitialiser)
 	rafraichir.call()
 	return racine
@@ -251,6 +251,9 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 	_curseur(zone, "PreferencesInterfaceVolume", "Interface", SVG_MAIN, majs,
 		func() -> int: return int(son.get_value("interface_volume")) if son != null else 0,
 		func(v: int): son.set_value("interface_volume", v); rafraichir.call(), son != null)
+	_curseur(zone, "PreferencesMusicVolume", "Musique", SVG_SON, majs,
+		func() -> int: return int(son.get_value("music_volume")) if son != null else 0,
+		func(v: int): son.set_value("music_volume", v); rafraichir.call(), son != null)
 	zone.add_child(_filet_vertical())
 	var match_sons := _interrupteur("PreferencesMatchSounds", "Sons de match (public, sifflets, ambiance du stade)")
 	match_sons.disabled = son == null
@@ -260,6 +263,13 @@ static func _bande_son(parent: Node, profile: RefCounted, son: RefCounted, majs:
 	var rang := _groupe(zone, "SONS DE MATCH")
 	match_sons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rang.add_child(match_sons)
+	var musique := _interrupteur("PreferencesMusicOn", "Musique")
+	musique.disabled = son == null
+	if son != null: musique.toggled.connect(func(v: bool): son.set_value("music_on", v); rafraichir.call())
+	majs.append(func():
+		if son != null: musique.set_pressed_no_signal(son.get_flag("music_on")))
+	musique.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_groupe(zone, "MUSIQUE").add_child(musique)
 
 static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, majs: Array[Callable], regler: Callable) -> void:
 	var parts := _bande(parent, "Continuer", SVG_AVANCE, "CONTINUER", ORANGE, 240)
@@ -281,7 +291,16 @@ static func _bande_continuer(parent: Node, app: Control, profile: RefCounted, ma
 		func(v: String): regler.call("continue_rythme", v))
 	var blessures := _groupe(colonne, "ARRÊT SUR BLESSURES")
 	blessures.name = "PreferencesContinueBlessures"
-	majs.append(func(): blessures.visible = str(profile.data.get("continue_rythme", "equilibre")) == "equilibre")
+	# Place réservée quand la rangée se masque : la rangée « Rythme » ne bouge pas (colonne centrée).
+	var reserve := Control.new()
+	reserve.name = "PreferencesContinueReserve"
+	reserve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(reserve)
+	majs.append(func():
+		var visible_ := str(profile.data.get("continue_rythme", "equilibre")) == "equilibre"
+		blessures.visible = visible_
+		reserve.visible = not visible_
+		if not visible_: reserve.custom_minimum_size = blessures.get_combined_minimum_size())
 	_segments(blessures, "PreferencesContinueInjuries", ["Titulaires", "Tout l’effectif"], ["titulaires", "effectif"], majs,
 		func() -> String: return str(profile.data.get("continue_injuries", "titulaires")),
 		func(v: String): regler.call("continue_injuries", v)).tooltip_text = aide
@@ -347,7 +366,33 @@ static func _bande_image(parent: Node, app: Control, profile: RefCounted, majs: 
 		func() -> String: return str(profile.data.salary_period),
 		func(v: String):
 			regler.call("salary_period", v)
-			app.call_deferred("_render", false)).tooltip_text = SalaryDisplay.CONVENTION
+			app.call_deferred("_render", false))
+	# Niveau et Potentiel : lettres ou étoiles (clé notation_affichage).
+	var notation := C.h(10)
+	if en_3d:
+		droite.add_child(notation)
+		notation.add_child(_legende("NIVEAU ET POTENTIEL", 120))
+	else:
+		_groupe(zone, "NIVEAU ET POTENTIEL").add_child(notation)
+		zone.add_child(_filet_vertical())
+	_segments(notation, "PreferencesNotationAffichage", ["Lettres", "Étoiles"], ["lettres", "etoiles"], majs,
+		func() -> String: return str(profile.data.get("notation_affichage", "lettres")),
+		func(v: String):
+			regler.call("notation_affichage", v)
+			app.call_deferred("_render", false)).tooltip_text = "Niveau et Potentiel en une lettre ou en étoiles dorées."
+	# Échelle des qualités (Sur 100 / Sur 20, comme FM) : affichage seulement, après « Niveau et potentiel » quand il existe.
+	var qualites := C.h(10)
+	if en_3d:
+		droite.add_child(qualites)
+		qualites.add_child(_legende("QUALITÉS", 120))
+	else:
+		_groupe(zone, "QUALITÉS").add_child(qualites)
+		zone.add_child(_filet_vertical())
+	_segments(qualites, "PreferencesAttributeScale", ["Sur 100", "Sur 20"], ["100", "20"], majs,
+		func() -> String: return str(profile.data.get("attributs_echelle", "100")),
+		func(v: String):
+			regler.call("attributs_echelle", v)
+			app.call_deferred("_render", false))
 	var calme_rang := C.h(10)
 	if en_3d: droite.add_child(calme_rang)
 	else: _groupe(zone, "ACCESSIBILITÉ").add_child(calme_rang)
@@ -374,6 +419,9 @@ static func _images_3d(zone: HBoxContainer, profile: RefCounted, majs: Array[Cal
 			func() -> bool: return str(profile.data.camera) == choix[0],
 			func(): regler.call("camera", choix[0]),
 			func() -> String: return "Choix différé : le mode calme utilise une caméra tactique fixe." if bool(profile.data.reduced_motion) else "")
+	var camera_ferme := Ferme.etiquette(cameras, Rect2(), "mode_calme", "PreferencesCameraClosed")
+	camera_ferme.visible = bool(profile.data.reduced_motion)
+	majs.append(func(): camera_ferme.visible = bool(profile.data.reduced_motion))
 	zone.add_child(_filet_vertical())
 	var qualites := _groupe(zone, "QUALITÉ DE LA SCÈNE")
 	var rang_q := C.h(12)
@@ -568,7 +616,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		tuiles.add_child(tuile)
 		tuile.pressed.connect(func(): regler.call("autosave", choix[0]))
 		majs.append(func(): _choisir_tuile(tuile, str(profile.data.get("autosave", "semaine")) == choix[0], choix[2]))
-	_adversaires(sauvegarde, app)
+	_conseil(sauvegarde, app)
 	zone.add_child(_filet_vertical())
 	_gabi(zone, app)
 	zone.add_child(_filet_vertical())
@@ -582,8 +630,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 	raccourcis.add_child(grille)
 	for ligne: Array in Raccourcis.TABLE:
 		var rang := C.h(8)
-		rang.tooltip_text = str(ligne[2])
-		rang.mouse_filter = Control.MOUSE_FILTER_STOP
+		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var touche := PanelContainer.new()
 		var cle := _pastille(Charte.PANNEAU_3, 10)
 		cle.set_corner_radius_all(maxi(3, C.px(8)))
@@ -598,24 +645,24 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 		rang.add_child(C.label(str(ligne[1]), 21, Charte.IVOIRE_2))
 		grille.add_child(rang)
 
-## Niveau des entraîneurs adverses : réglage de la carrière (envoyé au moteur, pas au profil), grisé en fin de partie.
-static func _adversaires(parent: Node, app: Control) -> void:
-	var difficulte: Variant = app.model.get("decisions", {}).get("difficulty") if app._has_career() else null
-	if not difficulte is Dictionary or difficulte.get("options", []).is_empty(): return
-	var rang := C.h(10)
-	parent.add_child(rang)
-	rang.add_child(_legende("ADVERSAIRES", 0))
-	var liste := _liste("PreferencesOpponentLevel", 220)
-	liste.accessibility_name = "Entraîneurs adverses"
-	var ids: Array = []
-	for option: Dictionary in difficulte.options:
-		ids.append(option.get("id"))
-		liste.add_item(str(option.get("label", "")))
-	liste.select(ids.find(difficulte.get("selected")))
-	liste.disabled = not difficulte.get("available", false)
-	liste.item_selected.connect(func(index: int):
-		if not app._command("set_opponent_level", {"level":ids[index]}): liste.select(ids.find(app.model.get("decisions", {}).get("difficulty", {}).get("selected"))))
-	rang.add_child(liste)
+## Conseil exigeant ou détente (native/engine/renvoi-manager.cjs) : en détente, le manager n'est jamais renvoyé. Réglage de la carrière,
+## absent d'une carrière créée avant la règle, grisé tant que le manager est sans club.
+static func _conseil(parent: Node, app: Control) -> void:
+	var renvoi: Variant = app.model.get("clubLife", {}).get("renvoiManager") if app._has_career() else null
+	if not renvoi is Dictionary: return
+	var ligne := C.h(10)
+	parent.add_child(ligne)
+	ligne.add_child(_legende("CONSEIL", 0))
+	var choix := {"detente": bool(renvoi.get("detente", false))}
+	var majs: Array[Callable] = []
+	var rang := _segments(ligne, "PreferencesConseil", ["Exigeant", "Détente"], ["exigeant", "detente"], majs, func(): return "detente" if choix.detente else "exigeant", func(valeur: String):
+		if (valeur == "detente") == choix.detente or not app._command("renvoi_detente", {"oui":valeur == "detente"}): return
+		choix.detente = valeur == "detente"
+		for maj: Callable in majs: maj.call())
+	var sans_club := str(renvoi.get("etape", "")) == "sans_club"
+	for bouton: Button in rang.find_children("*", "Button", true, false): Ferme.si(bouton, sans_club, "sans_club", "", Ferme.ECRAN)
+	if sans_club: Ferme.etiquette(ligne, Rect2(), "sans_club", "PreferencesConseilClosed")
+	for maj: Callable in majs: maj.call()
 
 ## Pastille « ✓ date » de la dernière sauvegarde complète ; elle suit une sauvegarde faite depuis la page.
 static func _derniere_sauvegarde(parent: Node, app: Control) -> void:
@@ -679,6 +726,16 @@ static func _gabi(parent: Node, app: Control) -> void:
 		pas.toggled.connect(func(v: bool):
 			if v: PremiersPasGuide.remettre(guide)
 			else: PremiersPasGuide.masquer(guide))
+		# Voix de Gabi : active par défaut (Léo, 19/12/2026) ; un clic la coupe ou la rétablit, retenu dans les préférences.
+		if app.get("user_preferences") != null:
+			var rang_voix := C.h(10)
+			colonne.add_child(rang_voix)
+			var voix := _interrupteur("PreferencesGabiVoice", "Voix de Gabi")
+			rang_voix.add_child(voix)
+			voix.tooltip_text = ""  # Règle de Léo : ni son ni bulle au survol.
+			rang_voix.add_child(_legende("VOIX", 0))
+			voix.set_pressed_no_signal(bool(app.user_preferences.data.get("gabi_voice", true)))
+			voix.toggled.connect(func(v: bool): app.user_preferences.set_value("gabi_voice", v))
 		# « Je connais la maison » les a masqués : un bouton les ramène, Gabi les remontre au Bureau.
 		if str(PremiersPasGuide.etat(guide.data).fin) == "masque" and PremiersPasGuide.avant_premiere_journee(app.model):
 			var revoir := _action("Revoir les premiers pas", "PreferencesRevoirPremiersPas", func():
@@ -689,6 +746,10 @@ static func _gabi(parent: Node, app: Control) -> void:
 	var aide := _action("Aide du coach", "PreferencesCoachHelp", func(): app.call_deferred("_open_coach"))
 	aide.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	colonne.add_child(aide)
+	if app.route != "Match":
+		var accueil := _action("Revoir l'accueil de Gabi", "PreferencesRevoirAccueil", func(): app.call_deferred("_revoir_accueil"))
+		accueil.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		colonne.add_child(accueil)
 
 # --- Pièces ---------------------------------------------------------------------------------------------------------
 
@@ -959,8 +1020,7 @@ static func _vignette(parent: Node, nom: String, sorte: String, libelle: String,
 		texte.add_theme_color_override("font_color", VIOLET if oui else Charte.IVOIRE_2)
 		if differe.is_valid():
 			var raison: String = differe.call()
-			bouton.disabled = not raison.is_empty()
-			bouton.tooltip_text = raison
+			Ferme.si(bouton, not raison.is_empty(), "mode_calme", raison, Ferme.ECRAN)
 			bouton.modulate.a = .45 if bouton.disabled else 1.0)
 
 static func _tuile(libelle: String, icone: String) -> Button:
@@ -973,7 +1033,8 @@ static func _tuile(libelle: String, icone: String) -> Button:
 	bouton.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bouton.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	bouton.add_theme_constant_override("icon_max_width", C.px(38))
-	bouton.custom_minimum_size = Vector2(C.px(170), C.px(112))
+	# Un peu plus large quand le plancher de 12 px grossit le libellé (1280 × 720).
+	bouton.custom_minimum_size = Vector2(C.px(184 if C.plancher > C.px(21) else 170), C.px(112))
 	bouton.add_theme_stylebox_override("focus", _anneau())
 	return bouton
 

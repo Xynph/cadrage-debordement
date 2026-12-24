@@ -3,15 +3,8 @@ extends "res://ui/contextual/match_between_fiche.gd"
 
 ## Note du match en pastille à la couleur de son palier, chiffre écrit (jamais la couleur seule).
 func _pastille_note(note: float) -> PanelContainer:
-	var teinte := _teinte_note(note)
 	var cadre := PanelContainer.new()
 	cadre.name = "MatchBetweenPlayerNote"
-	var style := _case(teinte, Charte.RAYON_PETIT)
-	style.content_margin_left = px(8)
-	style.content_margin_right = px(8)
-	style.content_margin_top = 0
-	style.content_margin_bottom = 0
-	cadre.add_theme_stylebox_override("panel", style)
 	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var texte := _texte(("%.1f" % note).replace(".", ","), 19, Charte.encre_note(note), false, true)
@@ -20,7 +13,20 @@ func _pastille_note(note: float) -> PanelContainer:
 	texte.custom_minimum_size.x = px(34)
 	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(texte)
+	_poser_note(cadre, note)
 	return cadre
+
+## Chiffre et teinte de la pastille de note (à la pose, puis en place à chaque minute).
+func _poser_note(cadre: PanelContainer, note: float) -> void:
+	var style := _case(_teinte_note(note), Charte.RAYON_PETIT)
+	style.content_margin_left = px(8)
+	style.content_margin_right = px(8)
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	cadre.add_theme_stylebox_override("panel", style)
+	var texte: Label = cadre.get_child(0)
+	texte.text = ("%.1f" % note).replace(".", ",")
+	texte.add_theme_color_override("font_color", Charte.encre_note(note))
 
 ## Visage d'un joueur découpé en rond (photo du pack recadrée sur le visage, sinon visage généré), avec son numéro en
 ## médaillon en bas à gauche ; `energie` >= 0 : cerclé de l'anneau de son énergie (comme Observer la préparation).
@@ -57,6 +63,7 @@ func _visage(joueur: Dictionary, cote: int, numero: int, energie: float = -1.0) 
 	disque.add_child(image)
 	if energie >= 0.0:
 		var anneau := Visuels.Anneau.new()
+		anneau.name = "MatchBetweenFaceRing"
 		anneau.valeur = energie
 		anneau.couleur = Jauge.teinte_vive(energie)
 		anneau.epaisseur = anneau_ep

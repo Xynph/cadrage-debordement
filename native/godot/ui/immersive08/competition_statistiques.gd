@@ -21,6 +21,12 @@ const Survol = preload("res://ui/survol_ligne.gd")
 const Postes = preload("res://ui/squad_views_socle.gd")
 const ClubSheet = preload("res://ui/immersive08/club_sheet_canvas.gd")
 const Socle = preload("res://ui/immersive08/competition_socle.gd")
+const Gardees = preload("res://ui/immersive08/recherches_gardees.gd")
+const GardeesRangee = preload("res://ui/immersive08/gardees_rangee.gd")
+const PastilleAction = preload("res://ui/immersive08/pastille_action.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
+## Largeur (unités) de l'étoile de suivi dans la marge de gauche d'une ligne de joueur.
+const ETOILE_LIGNE := 28.0
 
 const W := 2248.0
 const HAUT := 150.0
@@ -217,6 +223,49 @@ static func _bandeau_vues(page, etat: Dictionary) -> void:
 			_rerendre(page))
 		x += 198
 	page._division_menu(page, x + 16, HAUT + 2, 520)
+	_gardees(page, etat, x + 16 + 520 + 24)
+
+## Recherches gardées (même rangée que le Recrutement) : « Garder » puis une pastille par vue gardée, à droite du menu du
+## championnat ; un clic la rappelle, la croix la retire. Fichier de profil, jamais la carrière.
+static func _gardees(page, etat: Dictionary, x: float) -> void:
+	var app: Control = page.app
+	var recherches := Gardees.liste(app, Gardees.STATS)
+	var courante := Gardees.criteres(etat, Gardees.STATS)
+	var active := recherches.find(courante)
+	var pleine := recherches.size() >= Gardees.maximum(Gardees.STATS)
+	var garder := PastilleAction.creer(page, x, HAUT + 6.0, "Garder %d/%d" % [recherches.size(), recherches.size()] if pleine else "Garder", "save", "StatsGarder", Charte.IVOIRE_2, func():
+		Gardees.garder(app, etat, Gardees.STATS)
+		etat.focus = "SavedSearch_%d" % (Gardees.liste(app, Gardees.STATS).size() - 1)
+		_rerendre(page), false, false, true)
+	garder.accessibility_name = "Garder cette vue"
+	garder.disabled = Gardees.vierge(courante, Gardees.STATS) or active >= 0 or pleine
+	if not recherches.is_empty():
+		_rangee_gardees(page, etat, recherches, active, x + garder.size.x / C.density + 12.0)
+	_focus_gardees(page, etat)
+
+## Focus clavier et manette : la pastille posée ou rappelée (ou « Garder ») reprend le focus au rendu suivant.
+static func _focus_gardees(page, etat: Dictionary) -> void:
+	var voulu := str(etat.get("focus", ""))
+	if not (voulu.begins_with("SavedSearch") or voulu == "StatsGarder"): return
+	etat.focus = ""
+	for nom: String in [voulu, "StatsGarder", "SavedSearch_0"]:
+		var cible := page.find_child(nom, true, false) as Button
+		if cible != null and not cible.disabled:
+			cible.grab_focus.call_deferred()
+			return
+
+static func _rangee_gardees(page, etat: Dictionary, recherches: Array, active: int, x: float) -> void:
+	var app: Control = page.app
+	GardeesRangee.poser(page, Gardees.STATS, "StatsSavedSearches", x, W - 8.0, HAUT + 6.0, active,
+		func(c: Dictionary, i: int):
+			Gardees.appliquer(etat, c, Gardees.STATS)
+			etat.focus = "SavedSearch_%d" % i
+			_rerendre(page),
+		func(i: int):
+			Gardees.supprimer(app, i, Gardees.STATS)
+			etat.focus = "StatsGarder"
+			_rerendre(page),
+		true)
 
 ## Pilule cliquable (sous-onglet, famille, tri) ; allumée = aplat de sa couleur.
 static func _pilule(parent: Node, zone: Rect2, texte: String, allumee: bool, teinte: Color, id: String, taille: int = 21) -> Button:
@@ -238,7 +287,7 @@ static func _pilule(parent: Node, zone: Rect2, texte: String, allumee: bool, tei
 		b.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(key, Charte.NOIR_PANNEAU if allumee else teinte)
 	b.add_theme_font_override("font", C.BOLD)
-	b.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	b.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	b.clip_text = true
 	parent.add_child(b)
 	D.place(b, zone)
@@ -352,6 +401,10 @@ static func _ligne_joueur(page, parent: Node, y: float, largeur: float, hauteur:
 	var club := _club(page, j.get("club"))
 	var ligne := _ligne(page, parent, Rect2(0, y, largeur, hauteur - 2), rang - 1, nous, _cible_joueur(page, j), "%s · %s" % [str(j.get("name", "")), G.club_name(club)], id)
 	var mi := hauteur / 2.0
+	# Étoile de suivi dans la marge de gauche (catégorie « adversaires ») : rien ne se décale, le rang est centré à droite d'elle.
+	var id_joueur := str(j.get("id", ""))
+	if not id_joueur.is_empty():
+		EtoileSuivi.poser(page.app, ligne, id_joueur, str(j.get("name", "")), "adversaires", Rect2(0, 0, ETOILE_LIGNE, hauteur - 2))
 	D.text(ligne, 22, mi + 8, str(rang), 21, Charte.OR if nous else C.MUTED, 800, 34, HORIZONTAL_ALIGNMENT_CENTER)
 	var face := minf(hauteur - 6, 34.0)
 	_portrait(ligne, j, Rect2(42, mi - face / 2.0, face, face))
@@ -395,7 +448,7 @@ static func _menu_colonne(page, bouton: Button, index: int, etat: Dictionary) ->
 	menu.add_theme_font_override("font", C.BOLD)
 	menu.add_theme_font_size_override("font_size", maxi(13, C.px(22)))
 	menu.add_theme_font_override("font_separator", C.BOLD)
-	menu.add_theme_font_size_override("font_separator_size", maxi(12, C.px(16)))
+	menu.add_theme_font_size_override("font_separator_size", maxi(C.plancher, C.px(16)))
 	menu.add_theme_color_override("font_color", Charte.IVOIRE)
 	menu.add_theme_color_override("font_hover_color", Charte.OR)
 	menu.add_theme_color_override("font_separator_color", Charte.IVOIRE_3)
@@ -542,7 +595,10 @@ static func _bandeau_club(page, zone: Rect2, st: Dictionary) -> void:
 		var v := D.text(p, cx + 16, 58, str(chiffres[i][1]), 38, chiffres[i][2], 800, w - 20)
 		v.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		v.name = "StatsLigue_" + str(chiffres[i][3])
-		D.text(p, cx + 16, 80, str(chiffres[i][0]), 15, C.MUTED, 700, w - 20)
+		var intitule := D.text(p, cx + 16, 80, str(chiffres[i][0]), 15, C.MUTED, 700, w - 20)
+		# Intitulé plus large que sa case (12 px réels en 1280 × 720) : le mot seul, il ne touche plus le filet voisin.
+		if " · " in intitule.text and intitule.get_theme_font("font").get_string_size(intitule.text, HORIZONTAL_ALIGNMENT_LEFT, -1, intitule.get_theme_font_size("font_size")).x > (w - 28) * C.density:
+			intitule.text = intitule.text.get_slice(" · ", 1)
 
 ## Chiffres de la ligue : matchs, points, essais, points par match (calculés du classement, rien d'inventé).
 static func _chiffres_ligue(page, st: Dictionary) -> Array:
@@ -809,7 +865,7 @@ static func _etiquettes_nuage(page, p: Node, cadre: Rect2, points: Array, pos: C
 			if not cadre.encloses(r): continue
 			var libre := true
 			for autre: Rect2 in pris:
-				if autre.intersects(r) and not autre.has_point(centre):
+				if autre.intersects(r) and autre != Rect2(centre - Vector2(taille, taille) / 2.0, Vector2(taille, taille)).grow(2):
 					libre = false
 					break
 			if not libre: continue

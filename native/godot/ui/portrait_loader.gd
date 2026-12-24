@@ -33,6 +33,8 @@ static func _fill(rect: Variant) -> void:
 	rect.remove_meta("portrait_pending")
 	var before: String = rect.tooltip_text
 	G.fill_portrait(rect, int(request.index), request.player)
+	# Un portrait posé dans un écran « sans bulle » ne reprend pas le nom en infobulle quand il arrive après coup.
+	if rect.has_meta("sans_bulle"): rect.tooltip_text = ""
 	# Le texte de survol de la ligne reprend le nom du portrait.
 	var host: Node = rect.get_parent()
 	if host is Button and rect.tooltip_text != before:

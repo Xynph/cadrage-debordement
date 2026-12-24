@@ -75,7 +75,7 @@ func _etat(live: Dictionary, direct: Dictionary, equipes: Array) -> void:
 	if is_instance_valid(sens_jeu):
 		var p: Variant = direct.get("possession")
 		var montre_p: int = terrain.possession if terrain != null and terrain.possession in [0, 1] else (int(p) if (p is int or p is float) else -1)
-		sens_jeu.text = ("%s attaque %s" % [S.G.club_name(equipes[montre_p]), "vers la droite" if montre_p == 0 else "vers la gauche"]) if montre_p in [0, 1] and equipes.size() >= 2 and equipes[montre_p] is Dictionary else ""
+		sens_jeu.text = ("%s attaque %s" % [S.G.club_name(equipes[montre_p]), "vers la droite" if terrain.sens_ecran(montre_p) > 0.0 else "vers la gauche"]) if montre_p in [0, 1] and equipes.size() >= 2 and equipes[montre_p] is Dictionary else ""
 		etat.tooltip_text = sens_jeu.text
 		if is_instance_valid(phrase_trait_fm):
 			var c_possession: Variant = (terrain.couleurs[montre_p] if montre_p in [0, 1] and terrain.couleurs.size() == 2 else Color(0, 0, 0, 0))
@@ -135,10 +135,12 @@ func _poser_legende(equipes: Array, camp: int) -> void:
 	_legende_cle = cle
 	S.clear(legende_chiffres)
 	var nous := camp if camp in [0, 1] else 0
-	for cote: int in [nous, 1 - nous]:
+	# Ordre du bandeau : l'équipe qui reçoit à gauche, chez nous comme en déplacement.
+	for cote: int in [0, 1]:
 		# Nous : case pleine vert clair ; eux : filet bas doré (le camp, pas le club ; le nom est écrit à côté).
 		var marque := ColorRect.new()
 		marque.color = _teintes_duel()[0] if cote == nous else Color(0, 0, 0, 0)
+		marque.name = "MatchBetweenLegendMark%d" % cote
 		marque.custom_minimum_size = Vector2(px(18), px(12))
 		marque.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		marque.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -155,7 +157,7 @@ func _poser_legende(equipes: Array, camp: int) -> void:
 			S.full(cadre)
 			marque.add_child(cadre)
 		var nom := _texte(_nom_club(equipes, cote), 18, DOUX)
-		if cote == nous:
+		if cote == 0:
 			legende_chiffres.add_child(marque)
 			legende_chiffres.add_child(nom)
 			var milieu := Control.new()

@@ -11,7 +11,8 @@ func _delegation_staff(delegation: Dictionary) -> void:
 	box.tooltip_text = "Le directeur sportif tranche en mars les fins de contrat que tu n'as pas réglées, dans la masse salariale que le club s'autorise et sous le plafond de la ligue."
 	box.custom_minimum_size.y = 36
 	box.add_theme_font_size_override("font_size", maxi(16, C.px(20)))
-	box.disabled = not app._live().is_empty()
+	const FermeLocal = preload("res://ui/ferme.gd")
+	FermeLocal.si(box, not app._live().is_empty(), "match", "", FermeLocal.ECRAN)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	add_child(row)
@@ -248,7 +249,7 @@ func _sync_choices() -> void:
 	for index in _season.item_count:
 		if int(_season.get_item_metadata(index)) == int(state.season): _season.select(index)
 	_select_text(_status_choice, str(state.status), "Contrats : tous")
-	_select_text(_precision_choice, str(state.precision), "Échéance : toutes")
+	_select_text(_precision_choice, str(state.precision), "Échéances")
 	_select_text(_position, str(state.position), "Tous les postes")
 
 func _select_text(choice: OptionButton, value: String, first: String) -> void:

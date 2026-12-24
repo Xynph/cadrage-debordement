@@ -118,6 +118,15 @@ class Medaillon extends Button:
 		set_meta("badge_niveau", {"boite": boite, "origine": origine, "corps": corps_n, "texte": niveau})
 		calque.draw_string(police, origine, niveau, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_n, Notation.couleur_texte(niveau_haut if niveau_bas == niveau_haut else niveau_bas))
 
+## Sens d'attaque de notre équipe à l'écran (1 vers la droite, -1 vers la gauche) : celui que montre le terrain du
+## match ; sans terrain, d'après le camp et la période.
+func sens_attaque() -> float:
+	var camp := 1 if int(_direct().get("camp", 0)) == 1 else 0
+	var regie: Variant = view.get("regie") if view != null else null
+	if regie != null and is_instance_valid(regie.between) and is_instance_valid(regie.between.terrain):
+		return regie.between.terrain.sens_ecran(camp)
+	return (1.0 if camp == 0 else -1.0) * (-1.0 if int(_live().get("period", 1)) % 2 == 0 else 1.0)
+
 func _terrain(centre: VBoxContainer) -> void:
 	var cadre := Control.new()
 	cadre.name = "TeamPitch"
@@ -137,7 +146,8 @@ func _terrain(centre: VBoxContainer) -> void:
 	terrain.mouse_filter = Control.MOUSE_FILTER_PASS
 	S.full(terrain)
 	cadre.add_child(terrain)
-	var sens := _titre("SENS DE L'ATTAQUE ▸", 15, Color(C.IVORY, 0.7), 700)
+	var vers := sens_attaque()
+	var sens := _titre("SENS DE L'ATTAQUE %s" % ("▸" if vers > 0.0 else "◂"), 15, Color(C.IVORY, 0.7), 700)
 	sens.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	sens.offset_left = px(14)
 	sens.offset_top = px(10)
@@ -245,7 +255,9 @@ func _terrain(centre: VBoxContainer) -> void:
 		if not entrant_choisi.is_empty() and not medaillon.cible: medaillon.modulate.a = 0.45
 		medaillon.custom_minimum_size.y = px(2.0 * Medaillon.R + 16.0 + 50.0)
 		terrain.add_child(medaillon)
-		terrain.places[medaillon] = PLACES.get(slot + 1, Vector2(50, 50))
+		# Vers la gauche, le XV est retourné d'un demi-tour, comme sur le terrain : le n° 1 reste sur notre gauche.
+		var place: Vector2 = PLACES.get(slot + 1, Vector2(50, 50))
+		terrain.places[medaillon] = place if vers > 0.0 else Vector2(100, 100) - place
 		medaillons[slot] = medaillon
 	var aide := _panneau(_plat(Color(C.BG, 0.85)))
 	aide.name = "TeamPitchHint"

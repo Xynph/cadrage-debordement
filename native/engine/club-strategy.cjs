@@ -52,12 +52,14 @@ function factory(){
  // n'est enregistré. La fin reprend la prévision du budget, corrigée de ce que la caisse a bougé depuis son calcul, du
  // partenaire signé, de la formation payée et de l'entretien. Les réceptions portent leur recette, la dernière semaine la
  // prime de classement et le soutien du propriétaire ; le reste est réparti également. Entrées et sorties : toute la saison.
- function previsionSaison(f,partner,academy,upkeep){
+ // Recruteurs des jeunes (enfants-pays.cjs) : somme engagée pour le bassin visé, due à l'arrivée de la prochaine génération.
+ const recruteursJeunes=()=>{try{return nativeSystems.domain('enfantsPays').engagement(S)||0;}catch(e){return 0;}};
+ function previsionSaison(f,partner,academy,upkeep,recruteurs=0){
   const b=f.budget,reste=f.remainingWeeks;
   if(!b||!world(S)||!(reste>0)||!Number.isFinite(b.depart)||!Number.isFinite(f.baseForecast))return null;
-  const cash=f.cash,fin=Math.round(f.baseForecast+(Number.isFinite(b.tresorerie)?cash-b.tresorerie:0)+(partner-academy-upkeep)*reste);
+  const cash=f.cash,fin=Math.round(f.baseForecast+(Number.isFinite(b.tresorerie)?cash-b.tresorerie:0)+(partner-academy-upkeep)*reste)-recruteurs;
   const hors=cash-b.depart-(b.recettesCompte-b.chargesCompte)+b.rembourseCompte;
-  const maintenant=S.worldMode.week,dernier=(b.primeClassementPrevue||0)+(b.apportPrevu||0),gains=Array(reste).fill(0),rendezVous=[];
+  const maintenant=S.worldMode.week,dernier=(b.primeClassementPrevue||0)+(b.apportPrevu||0)-recruteurs,gains=Array(reste).fill(0),rendezVous=[];
   S.worldMode.fixtures.filter(x=>x.homeId===S.club&&!x.neutral&&x.week>=maintenant).forEach(x=>{
    const i=Math.min(reste,x.week-maintenant+1),derby=typeof isDerby==='function'&&!!isDerby(S,S.club,x.awayId);
    const gain=Math.round(b.gainReception*(derby?1.3:1));gains[i-1]+=gain;
@@ -76,9 +78,11 @@ function factory(){
   f.projection={cash:f.cash,weeklyMargin:f.weeklyIncome-f.weeklyCosts,remainingWeeks:f.remainingWeeks,
    marginTotal:(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,
    otherInflows:f.baseForecast-f.cash-(f.weeklyIncome-f.weeklyCosts)*f.remainingWeeks,forecast:f.baseForecast};
-  f.previsionSaison=previsionSaison(f,partner,academy,upkeep);
+  const recruteurs=recruteursJeunes();
+  f.previsionSaison=previsionSaison(f,partner,academy,upkeep,recruteurs);
+  if(recruteurs){f.recruteursJeunes=recruteurs;if(f.previsionSaison)f.previsionSaison.recruteursJeunes=recruteurs;}
   // Les écrans affichent une seule fin de saison ; baseForecast reste tel quel (les rendez-vous du club le lisent).
-  f.finPrevue=f.previsionSaison?f.previsionSaison.fin:f.baseForecast;
+  f.finPrevue=f.previsionSaison?f.previsionSaison.fin:f.baseForecast-recruteurs;
   f.projection.forecast=f.finPrevue;f.projection.otherInflows=f.finPrevue-f.cash-f.projection.marginTotal;
   if(typeof nativeClubBudget==='undefined'||typeof nativeClubBudget.leviers!=='function')return f;
   const reste=f.remainingWeeks,q=f.facility,devis=q&&!q.used&&q.affordable!==false?q.cost:null,b=f.budget;
@@ -156,7 +160,8 @@ function factory(){
  // de son effectif dans son championnat (les mieux dotés visent un cran au-dessus, les autres le maintien : jamais
  // au-delà de la dernière place sûre). Un jalon de
  // classement déjà fixé (défi, manager) n'est pas remplacé. Échéance : fin de la saison régulière.
- function presidentObjective(){
+ // `place` : place du club à l'arrivée d'un manager en cours de saison (renvoi-manager.cjs) ; jamais mieux demandé que cette place.
+ function presidentObjective(place=0){
   const s=typeof S==='undefined'?null:S;if(!s||typeof CDWorldCareer==='undefined'||!CDWorldCareer.active(s)||s.phase==='ended'||s.live)return false;
   const lid=CDWorldCareer.leagueId(s),members=s.worldMode?.leagues?.[lid]?.members;if(!Array.isArray(members)||members.length<4||!members.includes(s.club))return false;
   let b=s.nativeBoardCalendar;if(!b||b.season!==s.season)b=CDBoardCalendar.create('club-'+s.club,s.season);
@@ -167,7 +172,7 @@ function factory(){
   const ancien=typeof nativeDirectionRulesVersion!=='undefined'&&nativeDirectionRulesVersion<2;
   // Division notée seulement après un changement : sinon resumePresidentObjective n'a rien à corriger (absence = division de départ).
   const autre=!ancien&&changedDivision(s,lid);
-  const target=rankTarget(s,lid,members,autre?null:catalogueRank(s));
+  const attendue=rankTarget(s,lid,members,autre?null:catalogueRank(s)),target=place>0?Math.min(members.length-1,Math.max(attendue,place)):attendue;
   s.nativeBoardCalendar=CDBoardCalendar.objective(b,{id:'pres:'+s.season+':'+s.club+':rank',type:'rank',target,deadline:fin,weight:2});
   if(autre)s.nativeBoardCalendar.objectives.at(-1).division=lid;
   return true;
@@ -253,7 +258,7 @@ function factory(){
  let installed=false;
  function installHooks(){if(installed)return;installed=true;
   const previousMobility=managerMobilityOnSeasonStart;managerMobilityOnSeasonStart=function(){const fields=['v105to110','v111to116','nativeBoardCalendar'],oldClub=S?.club,office={};if(S)for(const key of fields)if(S[key]!==undefined)office[key]=copy(S[key]);const result=previousMobility.apply(this,arguments);if(S&&S.club!==oldClub){if(!S.nativeStrategyOffices)S.nativeStrategyOffices={version:1,clubs:{}};S.nativeStrategyOffices.clubs[oldClub]=office;const restored=S.nativeStrategyOffices.clubs[S.club]||{};for(const key of fields){delete S[key];if(restored[key]!==undefined)S[key]=copy(restored[key]);}if(S.v105to110)CDSportingDirectorV105V110.rotate(S);if(S.v111to116)CDFanExperienceV111V116.rotate(S,()=>true);if(S.nativeBoardCalendar&&S.nativeBoardCalendar.season!==S.season)S.nativeBoardCalendar=CDBoardCalendar.create('club-'+S.club,S.season);}return result;};
-  const previousFinish=finishRound;finishRound=function(){const oldSeason=S?.season,oldWeek=S?week(S):null,result=previousFinish.apply(this,arguments);if(S&&S.season===oldSeason&&week(S)!==oldWeek&&S.nativeBoardCalendar){const r=CDBoardCalendar.review(S.nativeBoardCalendar,{week:week(S),metrics:metrics(),montant:typeof nativeObjectifMontantHistorique==='undefined'||nativeObjectifMontantHistorique!==true});S.nativeBoardCalendar=r.state;S.nativeBoardCalendar.meetings=S.nativeBoardCalendar.meetings.slice(-40);S.nativeBoardCalendar.history=S.nativeBoardCalendar.history.slice(-40);}if(S?.phase==='ended'){if(S.v105to110&&!S.v105to110.history.some(h=>h.season===S.season))CDSportingDirectorV105V110.closeSeason(S,()=>true);if(S.v111to116&&!S.v111to116.history.some(h=>h.season===S.season))CDFanExperienceV111V116.closeSeason(S,()=>true,humeur());}return result;};
+  const previousFinish=finishRound;finishRound=function(){const oldSeason=S?.season,oldWeek=S?week(S):null,result=previousFinish.apply(this,arguments);if(S&&S.season===oldSeason&&week(S)!==oldWeek&&S.nativeBoardCalendar){const jauge=nativeSystems.domain('jaugeConseil'),mesures=jauge.champion()?{...metrics(),rank:1}:metrics(),r=CDBoardCalendar.review(S.nativeBoardCalendar,{week:week(S),metrics:mesures,montant:typeof nativeObjectifMontantHistorique==='undefined'||nativeObjectifMontantHistorique!==true});S.nativeBoardCalendar=r.state;jauge.jalons(r,mesures.rank);S.nativeBoardCalendar.meetings=S.nativeBoardCalendar.meetings.slice(-40);S.nativeBoardCalendar.history=S.nativeBoardCalendar.history.slice(-40);}if(S?.phase==='ended'){if(S.v105to110&&!S.v105to110.history.some(h=>h.season===S.season))CDSportingDirectorV105V110.closeSeason(S,()=>true);if(S.v111to116&&!S.v111to116.history.some(h=>h.season===S.season))CDFanExperienceV111V116.closeSeason(S,()=>true,humeur());}return result;};
   const previousAdvance=advanceSeason;advanceSeason=function(){const oldSeason=S?.season;if(S?.phase==='ended'&&!S.live&&S.nativeBoardCalendar&&!S.nativeBoardReports?.some(r=>r.season===S.season&&r.clubId===S.club))S.nativeBoardReports=[...(S.nativeBoardReports||[]),{season:S.season,clubId:S.club,objectives:copy(S.nativeBoardCalendar.objectives)}].slice(-15);const result=previousAdvance.apply(this,arguments);if(S&&S.season!==oldSeason){if(S.v105to110)CDSportingDirectorV105V110.rotate(S);if(S.v111to116)CDFanExperienceV111V116.rotate(S,()=>true);if(S.nativeBoardCalendar)S.nativeBoardCalendar=CDBoardCalendar.create('club-'+S.club,S.season);presidentObjective();}return result;};
  }
  return {project,validate,execute,installHooks,presidentObjective,resumePresidentObjective,humeur};

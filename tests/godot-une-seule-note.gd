@@ -91,6 +91,8 @@ func captures(joueur: String) -> void:
 
 func ouvrir_recherche() -> void:
 	load("res://ui/immersive08/recherche_ciblee.gd").demander(app, "Centre")
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement")
 	await poser(24)
 

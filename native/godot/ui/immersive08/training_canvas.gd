@@ -5,6 +5,7 @@ const BanqueImages = preload("res://ui/banque_images.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const P = preload("res://ui/immersive08/projection.gd")
 const G = preload("res://ui/game_skin.gd")
+const SeanceEte = preload("res://ui/seance_ete.gd")
 const ClubUI = preload("res://ui/immersive08/club_ui.gd")
 const Dialogs = preload("res://ui/immersive08/dialogs.gd")
 const Fatigue = preload("res://ui/immersive08/fatigue_overview.gd")
@@ -20,6 +21,7 @@ const IntensiteAuto = preload("res://ui/immersive08/intensite_auto.gd")
 const Mois = preload("res://ui/immersive08/training_mois.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Calendrier = preload("res://ui/immersive08/training_calendrier.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const TABS = ["Semaine", "Groupes", "Individuel", "Staff", "Fatigue", "Mois"]
 const MODES = {"repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
 const INDIVIDUAL = {"collective":"Auto", "repos":"Récupération", "normal":"Charge normale", "intense":"Intensive"}
@@ -36,7 +38,6 @@ const SLOTS = [
 	["heart", "Récupération", "Vigilance physique", "L’effectif met en évidence la charge cumulée et la condition actuelle.", "Voir les joueurs"],
 	["heart", "Suivi médical", "Disponibilité et reprise", "Les protocoles médicaux seront appliqués à la séance suivante.", "Ouvrir le suivi"],
 	["tactic", "Plan de jeu", "Consignes collectives", "Ouvre tes choix de jeu et les consignes de préparation du match.", "Ouvrir le plan de jeu"],
-	["shield", "Niveau adverse", "Entraîneurs adverses", "Le niveau détermine les exigences des entraîneurs adverses.", "Ajuster le niveau"],
 	["people", "Feuille de match", "XV et banc", "Contrôle la qualification et la disponibilité des joueurs de la feuille.", "Ouvrir la composition"],
 	["ball", "Jour de match", "Prochaine rencontre", "Retrouve les informations de la prochaine rencontre.", "Aller au jour de match"],
 	["info", "Conseil du staff", "État du groupe", "Consulte le diagnostic actuel et les responsabilités de l’encadrement.", "Voir les conseils"],
@@ -51,6 +52,7 @@ var staff: Array
 var training: Dictionary
 var support: Dictionary
 var locked := false
+var ete := ""
 var trained := false
 var active_tab := 0
 var week_panel: Panel
@@ -87,7 +89,9 @@ func _build() -> void:
 	watched.sort_custom(func(a: Dictionary, b: Dictionary): return _risk(a) > _risk(b))
 	staff = _staff_members()
 	trained = meta.get("trained", false)
-	locked = not app._live().is_empty() or meta.get("phase") == "ended"
+	# Été vécu jour après jour : aucune séance avant l'ouverture du calendrier (ui/seance_ete.gd).
+	ete = SeanceEte.mot(app.model)
+	locked = not app._live().is_empty() or meta.get("phase") == "ended" or not ete.is_empty()
 	if not app.management_ui.get("immersive_training") is Dictionary:
 		app.management_ui.immersive_training = {}
 	state = app.management_ui.immersive_training
@@ -115,6 +119,11 @@ func _build() -> void:
 		tab.toggle_mode = true
 		tab.set_pressed_no_signal(active_tab == i + 1)
 	D.line(self, Vector2(2, 234), Vector2(1741 + marge, 234))
+	# Été : les réglages de séance sont fermés, le mot dit jusqu'à quand.
+	if not ete.is_empty():
+		var attente := D.chip(self, Rect2(340, 112, 430, 48), ete, C.Charte.DORE)
+		attente.name = "TrainingSummerWait"
+		(attente.get_child(0) as Label).add_theme_font_size_override("font_size", C.font_px(26))
 	if active_tab == 1: _groups()
 	else: _individuals()
 
@@ -155,13 +164,12 @@ func _open_metric(index: int) -> void:
 func _captions(fixture: Dictionary) -> Array:
 	var focus: Dictionary = training.get("collective", {})
 	var focus_label := _label(focus, "Sans préparation spécifique")
-	var state_caption := "Séance effectuée" if trained else "Séance indisponible" if locked else ""
+	var state_caption := "Séance effectuée" if trained else _indisponible() if locked else ""
 	var plans: Array = support.get("training", {}).get("plans", [])
 	return [
 		state_caption, focus_label, P.plural(plans.size(), "plan", "plans") if not plans.is_empty() else "", "%d joueurs" % squad.size(),
 		"%d ciblés" % _axis_people()[1], "%d exceptions" % _load_exceptions().size(), "%d à suivre" % watched.size(),
 		"%d suivis" % support.get("medical", {}).get("players", []).size(), "",
-		"",
 		"Feuille valide" if app.model.get("selection", {}).get("valid", false) else "Feuille à compléter",
 		str(fixture.get("label", "Aucune rencontre")), "", "",
 	]
@@ -187,7 +195,7 @@ func _programme() -> void:
 		if not icone.is_empty(): _icon(case_, icone, Rect2(56, 4, 20, 20), encre)
 		var aide := "%s · %s" % [str(j.get("date", "")), Panneaux.JOURS.get(kind, ["", kind])[1]]
 		if kind == "seance": aide += " · " + str(Panneaux.CHARGES.get(str(j.get("charge", "normal")), ""))
-		var cible: int = {"seance": 0, "match": 11, "veille": 11, "recuperation": 6}.get(kind, -1)
+		var cible: int = {"seance": 0, "match": 10, "veille": 10, "recuperation": 6}.get(kind, -1)
 		if cible >= 0: _zone(self, C.reach_rect(r), "TrainingDayOpen_%d" % i, aide, func(): _select(cible))
 		else: case_.tooltip_text = aide
 
@@ -222,10 +230,10 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 				var tip := "%s · %s · %s" % [option.get("label", ""), mot_cout(option), mot_effet(option)]
 				var option_id: Variant = option.get("id")
 				var choose := func(): app._command("set_collective_focus", {"focus":option_id})
-				var open := func(): _choices_dialog(false)
+				var open := func(): _choices_dialog()
 				if not C.dense(): _zone(hit, C.reach_rect(rect), "TrainingWeekFocusLink_" + str(option.get("id", k)), tip, choose if available and not active else open)
 			# Petite fenêtre : points trop étroits pour un clic chacun, la rangée entière ouvre le choix.
-			if C.dense() and not options.is_empty(): _zone(hit, C.reach_rect(Rect2(9, y, 199, 40)), "TrainingWeekFocusRow", _label(collective, "Préparation spécifique"), func(): _choices_dialog(false))
+			if C.dense() and not options.is_empty(): _zone(hit, C.reach_rect(Rect2(9, y, 199, 40)), "TrainingWeekFocusRow", _label(collective, "Préparation spécifique"), func(): _choices_dialog())
 		2:
 			var plans: Array = support.get("training", {}).get("plans", [])
 			var tips := PackedStringArray()
@@ -292,16 +300,6 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 				badge.tooltip_text = P.plural(int(weeks[k]), "semaine d’indisponibilité", "semaines d’indisponibilité")
 				D.text(badge, 11, 17, str(weeks[k]), 15, C.Charte.ENCRE, 800, 22, HORIZONTAL_ALIGNMENT_CENTER)
 		9:
-			var difficulty: Dictionary = app.model.get("decisions", {}).get("difficulty", {})
-			var options: Array = difficulty.get("options", [])
-			for k in options.size():
-				var option: Dictionary = options[k]
-				var level: Variant = option.get("id")
-				var active: bool = level == difficulty.get("selected")
-				var choose := func(): app._command("set_opponent_level", {"level":level})
-				var open := func(): _choices_dialog(true)
-				_notch(hit, k, options.size(), y, str(option.get("label", "")), C.MINT, active, "TrainingWeekLevel_" + str(level), choose if difficulty.get("available", false) and not active else open, "shield")
-		10:
 			var starters := 0
 			var bench := 0
 			for slot: Dictionary in app.model.get("selection", {}).get("slots", []):
@@ -312,7 +310,7 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 			var cells := [["XV", str(starters), C.IVORY], ["banc", str(bench), C.IVORY], ["cond. %", condition, C.Charte.GAIN]]
 			for k in cells.size():
 				_cell(hit, Rect2(13 + k * 65, y, 61, 40), cells[k][0], cells[k][1], cells[k][2], true, "TrainingWeekSheet" + str(k), func(): app._navigate("Composition"))
-		11:
+		10:
 			if fixture.is_empty(): return
 			for k in 2:
 				var club: Dictionary = fixture.get(["home", "away"][k], {})
@@ -324,7 +322,7 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 			var date := str(fixture.get("date", "")).split("-")
 			if date.size() == 3: D.text(hit, 204, y + 26, "%s/%s" % [date[2], date[1]], 19, C.IVORY, 700, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 			_zone(hit, C.reach_rect(Rect2(9, y - 4, 199, 44)), "TrainingWeekFixture", P.next_fixture_caption(app.model, "Prochaine rencontre"), func(): app._navigate("Match"))
-		12:
+		11:
 			var advice: Dictionary = training.get("adviceState", {})
 			var kind := str(advice.get("kind", ""))
 			if kind.is_empty(): return
@@ -332,7 +330,7 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 			var look: Array = [C.Charte.GAIN, "check", "Prêt"] if kind == "pret" else [C.Charte.INTENSIF, "warning", "%d chargés" % count] if kind == "charge" else [C.Charte.PERTE, "heart", "XV fatigué"]
 			var width := Pieces.pastille(hit, 13, y + 3, look[2], look[1], "TrainingWeekAdvice", "", look[0])
 			_zone(hit, C.reach_rect(Rect2(11, y + 1, maxf(width + 4, 64.0), 38)), "TrainingWeekAdviceLink", look[2], func(): _open_tab(3))
-		13:
+		12:
 			var delegation: Dictionary = app.model.get("decisions", {}).get("delegation", {})
 			var keys := [["training", "Charge"], ["lineup", "Les 23"]]
 			var mode_feuille := FeuilleMatch.mode(app)
@@ -341,7 +339,7 @@ func _card_visual(hit: Control, index: int, fixture: Dictionary) -> void:
 				var tip := FeuilleMatch.libelle(mode_feuille) if k == 1 and mode_feuille != "historique" else ""
 				_cell(hit, Rect2(13 + k * 97, y, 93, 40), keys[k][1], "", C.Charte.GAIN if delegated else C.IVORY, delegated, "TrainingWeekDelegation_" + str(keys[k][0]), func(): _open_tab(3), "check" if delegated else "people", tip)
 
-## Cran d'une jauge à crans (charge collective, niveau adverse) : un segment par choix, le retenu plein et nommé dessous.
+## Cran d'une jauge à crans (charge collective) : un segment par choix, le retenu plein et nommé dessous.
 func _notch(hit: Control, k: int, count: int, y: float, word: String, colour: Color, active: bool, id: String, action: Callable, icon: String) -> void:
 	var step := 195.0 / maxi(1, count)
 	var rect := Rect2(13 + k * step, y - 12, step - 4, 14)
@@ -427,14 +425,14 @@ func _selection(index: int) -> void:
 		var teinte: Color = C.Charte.REPOS if mode == "repos" else C.Charte.INTENSIF if mode == "intense" else C.Charte.NORMAL
 		var icone := "heart" if mode == "repos" else "train"
 		Pastilles.poser(holder, Pastilles.pastille(("Effectuée · " if trained else "") + _mode(), teinte, icone, "Charge retenue : " + _mode(), 22, "TrainingSelectedMode"), 150, 70)
-	elif index == 12 and not str(training.get("advice", "")).is_empty():
+	elif index == 11 and not str(training.get("advice", "")).is_empty():
 		var lines := D.words(str(training.advice), 38, 4)
 		for i in lines.size(): D.text(holder, 150, 72 + i * 24, lines[i], 21, C.IVORY, 500, 322)
 	D.line(holder, Vector2(14, 166), Vector2(471, 166))
 	D.text(holder, 14, 154, "Préparation du groupe", 20, C.MUTED, 500, 445)
 	var unavailable := index == 0 and (trained or locked)
 	var action_label: String = slot[4]
-	if unavailable: action_label = "Séance effectuée" if trained else "Séance indisponible"
+	if unavailable: action_label = "Séance effectuée" if trained else _indisponible()
 	var action := _action(holder, Rect2(17, 181, 453, 52), action_label, func(): _open_slot(index), false, "" if unavailable else "arrow", "TrainingEditSelected")
 	action.disabled = unavailable
 
@@ -580,6 +578,7 @@ func _groups() -> void:
 func _plans_reason() -> String:
 	if trained: return "Séance déjà effectuée cette semaine."
 	if not app._live().is_empty(): return "Match en cours."
+	if not ete.is_empty(): return ete
 	return "Les plans ne sont disponibles qu'en période de championnat."
 
 func _individuals() -> void:
@@ -597,12 +596,12 @@ func _staff_tab() -> void:
 		var enabled: bool = delegated.get(key, false)
 		if key == "lineup" and FeuilleMatch.mode(app) != "historique":
 			var feuille := FeuilleMatch.liste(app, enabled)
-			feuille.disabled = locked or not decisions.has("delegation")
+			Ferme.si(feuille, locked or not decisions.has("delegation"), Ferme.entrainement(app) if locked else "indisponible")
 			tile.add_child(feuille)
 			D.place(feuille, Rect2(24, 208 + i * 83, 512, 68))
 			continue
 		var action := _action(tile, Rect2(24, 208 + i * 83, 1688, 68), ("Reprendre · " if enabled else "Déléguer · ") + ["charge collective", "sélection des 23"][i], func(): app._command("set_delegation", {"key":key, "enabled":not enabled}), enabled, "people", "Delegate" + key.capitalize())
-		action.disabled = locked or not decisions.has("delegation")
+		Ferme.si(action, locked or not decisions.has("delegation"), Ferme.entrainement(app) if locked else "indisponible", "", Ferme.MOT if i == 0 else Ferme.ECRAN)
 	_action(tile, Rect2(24, 382, 822, 58), "Réunions, préparation du match et suivi médical", func(): app._navigate("Travail du club"), false, "arrow", "TrainingOpenSupport")
 	_action(tile, Rect2(864, 382, 848, 58), "Ouvrir l’annuaire du staff", func(): app._navigate("Staff"), false, "arrow", "TrainingOpenStaff")
 	D.photo(self, photo_centre(app.model), Rect2(4, 805, 1740, 381))
@@ -617,16 +616,19 @@ func _open_tab(index: int) -> void:
 func _open_slot(index: int) -> void:
 	match index:
 		0: _mode_dialog(false)
-		1: _choices_dialog(false)
+		1: _choices_dialog()
 		2, 3: _open_tab(1)
 		4, 5: _open_tab(2)
 		6: _open_tab(4)
 		7: app._navigate("Travail du club")
 		8: app._navigate("Plan de jeu")
-		9: _choices_dialog(true)
-		10: app._navigate("Composition")
-		11: app._navigate("Match")
-		12, 13: _open_tab(3)
+		9: app._navigate("Composition")
+		10: app._navigate("Match")
+		11, 12: _open_tab(3)
+
+## Mot de la séance indisponible : l'été, le jour où les séances reprennent.
+func _indisponible() -> String:
+	return ete if not ete.is_empty() else "Séance indisponible"
 
 func _validate() -> void:
 	if locked or trained: return
@@ -643,7 +645,7 @@ func _mode_dialog(validate: bool) -> void:
 	var dialog: AcceptDialog = window[0]
 	body.add_child(C.wrap("Une séance collective peut être effectuée chaque semaine. Ajuste d’abord la préparation spécifique et les charges individuelles.", 22, C.IVORY, true))
 	if trained or locked:
-		body.add_child(C.wrap("Séance effectuée cette semaine." if trained else "Séance indisponible pendant le match ou après la saison.", 22, C.MUTED, true))
+		body.add_child(C.wrap("Séance effectuée cette semaine." if trained else ete if not ete.is_empty() else "Séance indisponible pendant le match ou après la saison.", 22, C.MUTED, true))
 	else:
 		var selected: String = state.get("mode", state.get("stored_mode"))
 		for id: String in MODES:
@@ -660,33 +662,39 @@ func _mode_dialog(validate: bool) -> void:
 		if validate: body.add_child(C.wrap("Choisir une charge ici effectue la séance et enregistre ses effets.", 19, C.MUTED, true))
 	Dialogs.show_centered(dialog, Vector2i(C.px(760), C.px(320)))
 
-func _choices_dialog(opponent: bool) -> void:
+func _choices_dialog() -> void:
 	var coque: Control = app
 	var lire_choix := func(model: Dictionary) -> Dictionary:
-		var decisions: Dictionary = model.get("decisions", {})
-		return decisions.get("difficulty", {}) if opponent else decisions.get("training", {}).get("collective", {})
+		return model.get("decisions", {}).get("training", {}).get("collective", {})
 	var disponible := func(choix: Dictionary, id: Variant) -> bool:
 		var options: Array = choix.get("options", [])
 		return bool(choix.get("available", false)) and options.any(func(option: Dictionary) -> bool: return option.get("id") == id)
 	var data: Dictionary = lire_choix.call(coque.model)
-	var window := _dialog("TrainingChoices", "Comportement des entraîneurs adverses" if opponent else "Préparation spécifique")
+	var window := _dialog("TrainingChoices", "Préparation spécifique")
 	var body: VBoxContainer = window[1]
 	var dialog: AcceptDialog = window[0]
 	var boutons := {}
+	# Options fermées : la raison est dite une fois, en tête de la fenêtre.
+	var motif := func() -> String:
+		var cle: String = Ferme.entrainement(coque)
+		if cle != "ferme": return cle
+		return "seance_faite" if bool(coque.model.get("meta", {}).get("trained", false)) else "hors_saison"
+	if not data.get("available", false) and not data.get("options", []).is_empty():
+		Ferme.entete(body, Rect2(), str(motif.call()), "TrainingChoicesFerme").size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	for entry: Dictionary in data.get("options", []):
 		var id: Variant = entry.id
 		var button := C.button(str(entry.label), func():
 			if not disponible.call(lire_choix.call(coque.model), id): return
-			var envoyee: bool = coque._command("set_opponent_level", {"level":id}) if opponent else coque._command("set_collective_focus", {"focus":id})
+			var envoyee: bool = coque._command("set_collective_focus", {"focus":id})
 			if envoyee:
 				dialog.hide()
 				dialog.queue_free(), data.get("selected") == id, app.accent)
-		button.name = ("OpponentLevel_" if opponent else "CollectiveFocus_") + str(id)
-		button.disabled = not data.get("available", false)
+		button.name = "CollectiveFocus_" + str(id)
+		Ferme.si(button, not data.get("available", false), str(motif.call()), "", Ferme.ECRAN)
 		boutons[id] = button
 		body.add_child(button)
 		var description := str(entry.get("description", ""))
-		if not opponent: description += " · %s · %s" % [mot_cout(entry), mot_effet(entry)]
+		description += " · %s · %s" % [mot_cout(entry), mot_effet(entry)]
 		body.add_child(C.wrap(description, 20, C.MUTED, true))
 	var pont: NativeEngineBridge = coque.get("bridge")
 	if is_instance_valid(pont) and not boutons.is_empty():
@@ -694,12 +702,12 @@ func _choices_dialog(opponent: bool) -> void:
 			var choix: Dictionary = lire_choix.call(model)
 			for id: Variant in boutons:
 				var bouton: Button = boutons[id]
-				bouton.disabled = not disponible.call(choix, id)
+				Ferme.si(bouton, not disponible.call(choix, id), str(motif.call()), "", Ferme.ECRAN)
 		pont.model_changed.connect(actualiser)
 		dialog.tree_exiting.connect(func():
 			if is_instance_valid(pont) and pont.model_changed.is_connected(actualiser): pont.model_changed.disconnect(actualiser), CONNECT_ONE_SHOT)
 	if data.get("options", []).is_empty(): body.add_child(C.wrap("Aucune option disponible.", 22, C.MUTED, true))
-	_popup(dialog, 820, 610 if not opponent else 500)
+	_popup(dialog, 820, 610)
 
 func _player_dialog(p: Dictionary) -> void:
 	if p.is_empty(): return
@@ -709,7 +717,8 @@ func _player_dialog(p: Dictionary) -> void:
 	body.add_child(C.wrap("%s · Condition %s %% · Charge %s / 100" % [p.pos, G.n(p.condition), G.n(p.get("physicalLoad", 0))], 25, C.IVORY, true))
 	var choice := _choice(body, "Charge individuelle", INDIVIDUAL, p.get("loadPlan", "collective"))
 	choice.name = "TrainingLoad_" + str(p.id).replace(":", "_")
-	choice.disabled = locked or trained
+	Ferme.si(choice, locked or trained, "seance_faite" if trained else Ferme.entrainement(app))
+	if choice.disabled: Ferme.etiquette(body, Rect2(), "seance_faite" if trained else Ferme.entrainement(app), "TrainingLoadFerme")
 	choice.item_selected.connect(func(index: int):
 		dialog.hide()
 		dialog.queue_free()

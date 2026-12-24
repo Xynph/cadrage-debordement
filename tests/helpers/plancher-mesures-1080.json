@@ -1,0 +1,76 @@
+{
+	"compo-finisseurs": {
+		"nombre points de suspension | FinisseursLigne#_#/Label[1]": 8,
+		"points de suspension | FinisseursLigne#_#/Label[1]": 13
+	},
+	"effectif-condition": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"effectif-developpement": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"effectif-ensemble": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"effectif-fin-contrat": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"effectif-prets": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"effectif-tous": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"fiche-joueur-c-0": {
+		"se touchent | FullPlayerNumber | PlayerOtherRoles": 9
+	},
+	"formation": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"formation-onglet-0": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"formation-onglet-1": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"formation-onglet-2": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"formation-onglet-3": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"formation-pros": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"formation-tous": {
+		"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]": 1
+	},
+	"noms-longs-effectif-condition": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"noms-longs-effectif-developpement": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"noms-longs-effectif-ensemble": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"plus-comparateur": {
+		"champ ou menu coupé | ComparateurJoueur#": 113
+	},
+	"plus-comparateur-axe": {
+		"champ ou menu coupé | ComparateurJoueur#": 113
+	},
+	"plus-effectif-colonnes": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"plus-effectif-equilibre": {
+		"champ ou menu coupé | RosterSearch": 3
+	},
+	"reglages": {
+		"champ ou menu coupé | PreferencesAutosave_semaine": 17
+	},
+	"selections-availability": {
+		"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]": 4,
+		"points de suspension | DispoMatch_#/VBoxContainer/Label[2]": 21
+	}
+}

@@ -15,6 +15,11 @@ const Affiche = preload("res://ui/immersive08/office_affiche.gd")
 const Groupe = preload("res://ui/immersive08/office_priorites_groupe.gd")
 const Bas = preload("res://ui/immersive08/office_rangee_basse.gd")
 const Saison = preload("res://ui/immersive08/office_saison.gd")
+const Precedemment = preload("res://ui/immersive08/office_precedemment.gd")
+const Frise = preload("res://ui/immersive08/office_frise.gd")
+const Carte = preload("res://ui/immersive08/carte_reprise.gd")
+const Reprise = preload("res://ui/immersive08/carte_reprise_bureau.gd")
+const Defi = preload("res://ui/immersive08/office_defi.gd")
 ## Hauteur du bilan de saison au-dessus de Gabi (titre + une rangée de jauges) ; Gabi prend le reste du bloc.
 const SAISON_COMPACTE_H := 156.0
 ## Petite fenêtre (largeur physique sous 1600 px) : disposition en deux colonnes.
@@ -111,8 +116,30 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	C.plancher = maxi(12, ceili(12.0 / Socle.echelle - .02))
 	var coach: Variant = app.get("coach")
 	var y := 0.0
+	var premiers_pas := false
+	var defi_affiche := false
+	# Frise de la saison (maquette B, 14/12/2026) : bandeau fixe tout en haut, présent même sans « Premiers pas » ; ceux-ci,
+	# tant qu'ils existent, se posent dessous (une seule constante à changer pour les en retirer).
+	if Frise.visible(app.model):
+		var frise_h := Frise.frise_h()
+		Frise.frise(page, app, Rect2(0, y, largeur, frise_h))
+		y += frise_h + GAP * .5
+	# Défi du conseil (variante A) : une ligne sous la frise.
+	if Defi.visible(app.model):
+		# Le classement garde toute la ligue : le bandeau passe sur une ligne quand la fenêtre est petite, puis s'efface
+		# (le défi reste au Club › Conseil et dans le courrier du président).
+		var autres := acces_h() + GAP + (PREMIERS_PAS_H + GAP * .5 if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles() else 0.0)
+		var besoin := classement_h(lignes_ligue(app.model).size()) + GAP + tete_h() + entete_tableau() + pas_calendrier() + 6.0
+		var compact := hauteur - (y + Defi.defi_h(app.model) + GAP * .5 + autres) < besoin
+		var defi_h := Defi.defi_h(app.model, compact)
+		if compact and hauteur - (y + defi_h + GAP * .5 + autres) < besoin: defi_h = 0.0
+		if defi_h > 0.0:
+			Defi.bandeau(page, app, Rect2(0, y, largeur, defi_h), Defi.lignes(app.model), compact)
+			defi_affiche = true
+			y += defi_h + GAP * .5
 	# Premiers pas de Gabi (début de carrière) : bandeau pleine largeur en tête, ses cibles restent sur la page.
 	if is_instance_valid(coach) and coach.has_method("premiers_pas_visibles") and coach.premiers_pas_visibles():
+		premiers_pas = true
 		# Petites fenêtres : le plancher des corps grossit les deux lignes de la carte ; elle grandit plutôt que de les couper.
 		# Même plancher que la carte (14 px réels au moins, coach_bureau.carte_premiers_pas) : libellé, puis le pas en cours.
 		var corps := C.BODY.get_height(maxi(maxi(C.plancher, 14), C.px(19))) / C.density
@@ -121,6 +148,21 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		var carte_h := maxf(PREMIERS_PAS_H, ceilf(haut_libelle + 24.0 + corps + 2.0 + 4.0))
 		coach.carte_premiers_pas(page, Rect2(0, y, largeur, carte_h))
 		y += carte_h + GAP * .5
+	# « Précédemment » (14/12/2026) : une ligne au-dessus de la rangée d'accès, à la reprise seulement ; hauteur prise sur les colonnes.
+	var msg := messages_essentiels(app)
+	# Bande « Reprise » : prend la place de « Précédemment » à la reprise. Priorité des bandeaux : Premiers pas > Défi du conseil > Reprise.
+	var reprise := {}
+	if not premiers_pas and not defi_affiche and Precedemment.visible(app): reprise = Carte.resume(app)
+	if not reprise.is_empty() and not Carte.vide(reprise):
+		var bande_h := Reprise.hauteur(reprise)
+		Reprise.bande(page, app, Rect2(0, y, largeur, bande_h), reprise)
+		y += bande_h + GAP * .5
+	elif Precedemment.visible(app):
+		var fige := Precedemment.figer(app, msg.a_faire.size())
+		if not fige.is_empty():
+			var prec_h := Precedemment.precedemment_h(fige)
+			Precedemment.precedemment(page, app, Rect2(0, y, largeur, prec_h), fige)
+			y += prec_h + GAP * .5
 	_acces(page, app, Rect2(0, y, largeur, acces_h()))
 	y += acces_h() + GAP * .5
 	var hc := floorf(hauteur - y)
@@ -135,7 +177,6 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var budget := lignes_budget(app.model)
 	var budget_h := tete_h() + budget.size() * pas_budget() + 8.0 if not budget.is_empty() else 0.0
 	var actus: Array = articles(app.model).filter(func(a: Dictionary): return lignes_titre(str(a.get("titre", "")), 19, w0 - 42.0) <= 2)
-	var msg := messages_essentiels(app)
 	var msg_min := tete_h() + pas_message() * 3.0 + 8.0
 	var actus_h := 0.0
 	if not actus.is_empty():
@@ -150,7 +191,7 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 		_actualites(_bloc(page, Rect2(x, yy, w0, actus_h), "Actualités", "OfficeActualites", "Presse", func(): ouvrir_revue(app)), app, w0, actus_h, actus)
 		yy += actus_h + GAP
 	if budget_h > 0.0:
-		_budget(_bloc(page, Rect2(x, yy, w0, budget_h), "Budget", "OfficeBudget", "Finances", func(): app._navigate("Finances")), app, w0, budget_h, budget)
+		_budget(_bloc(page, Rect2(x, yy, w0, budget_h), "Argent", "OfficeBudget", "Finances", func(): app._navigate("Finances")), app, w0, budget_h, budget)
 	x += w0 + GAP
 	# 2. Mon XV.
 	var w1: float = cols[1]
@@ -168,6 +209,10 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var cal_min := tete_h() + entete_tableau() + 3.0 * pas_calendrier() + 6.0
 	var stats := meilleurs(app.model)
 	var class_h := minf(classement_h(clubs), hc - cal_min - GAP)
+	# La frise de la saison prend deux lignes de hauteur en haut de page : le classement garde toute la ligue, c'est le calendrier
+	# qui cède ses lignes (une au moins) avant que le moindre club ne disparaisse sans « … +N ».
+	if class_h < classement_h(clubs):
+		class_h = minf(classement_h(clubs), hc - (tete_h() + entete_tableau() + pas_calendrier() + 6.0) - GAP)
 	var reste := hc - class_h - GAP
 	var stats_h := 0.0
 	if not stats.is_empty():
@@ -190,7 +235,9 @@ static func _composer(page: Control, app: Control, place: Vector2) -> void:
 	var club := lignes_club(app)
 	var club_h := tete_h() + club.size() * pas_club() + 8.0
 	var inf_h := hc - adv_h - GAP - (ent_h + GAP if ent_h > 0.0 else 0.0) - club_h - GAP
-	var inf_min := tete_h() + pas_infirmerie() + 8.0
+	# Au moins un nom ET « +N » quand l'infirmerie est plus longue (la ligne « Précédemment » ne doit pas les faire disparaître) :
+	# le bloc « Le club » perd ses dernières lignes avant.
+	var inf_min := tete_h() + pas_infirmerie() * float(clampi(infirmerie(app.model).size(), 1, 2)) + 8.0
 	if inf_h < inf_min:
 		# Petite fenêtre : le club perd ses dernières lignes entières avant l'infirmerie.
 		var manque := inf_min - inf_h

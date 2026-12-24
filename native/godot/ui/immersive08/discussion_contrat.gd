@@ -19,6 +19,7 @@ const G = preload("res://ui/game_skin.gd")
 const Salary = preload("res://ui/salary_display.gd")
 const Agent = preload("res://ui/agent_joueur.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 ## Couleurs du fond sombre (panneau « Ton offre » de agent-offre A, image B) : à ajuster ici seulement.
 const COULEURS := {
@@ -93,7 +94,7 @@ static func entete(app: Control, cadre: Control, parent: Control, W: float, joue
 	bloc.name = "Transfert_commun_joueur"
 	T.visage(app, bloc, Rect2(28, 26, 96, 96), player_id, joueur)
 	var nom_joueur := Kit.casse(str(joueur.get("nom", joueur.get("name", "—"))))
-	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(38))).x / C.density + 12.0, 480.0)
+	var largeur_nom := minf(Charte.TITRE_FICHE.get_string_size(nom_joueur, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density + 12.0, 480.0)
 	T.nom(app, bloc, Rect2(144, 24, largeur_nom, 52), nom_joueur, player_id, "Transfert_commun_nom", 38, COULEURS.texte, Charte.TITRE_FICHE)
 	var p := T.personne(app, player_id)
 	var notre := T.notre_joueur(app, player_id)
@@ -118,7 +119,7 @@ static func entete(app: Control, cadre: Control, parent: Control, W: float, joue
 		# Nom qui dépasserait sous le portrait de l'agent : l'écusson et le nom entier passent sur leur propre ligne.
 		var nom_club := str(club.get("nom", "—"))
 		if x + 44.0 + Kit.largeur(nom_club, 19) + 14.0 <= 724.0: T.club(app, bloc, x, base - 26, club.get("id"), nom_club, 34, 19, "Transfert_commun_club")
-		else: T.club(app, bloc, 146, base + 10, club.get("id"), nom_club, 30, 19, "Transfert_commun_club")
+		else: T.club(app, bloc, 146, base + (7 if C.dense() else 10), club.get("id"), nom_club, 30, 19, "Transfert_commun_club")
 	# Marge pour la ligne poste · âge · Niv. · Pot. · club : en 1280 la police dense est plus large que la mesure.
 	D.line(parent, Vector2(752, 26), Vector2(754, 124), COULEURS.trait)
 	_agent(app, cadre, parent, Rect2(770, 10, W - 770 - 16, 132), agent, player_id)
@@ -263,7 +264,7 @@ static func fil(app: Control, parent: Control, zone: Rect2, echanges: Array, ctx
 		var exact := Salary.exact(e.get("montant", 0)) if str(e.get("unite", "eur")) == "eur_sem" else T.montant(e)
 		var somme := T.chiffre(bulle, 16, 68, "—" if annonce_rival else exact, couleur, 28, largeur * .45)
 		somme.name = "Transfert_commun_fil_montant_%d" % i
-		var vx := 16.0 + minf(largeur * .45, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density) + 10.0
+		var vx := 16.0 + minf(largeur * .45, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(somme.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density) + 10.0
 		if semaine and e.get("saisons") != null and not annonce_rival:
 			vx += T.pastille(bulle, vx, 40, "%d saison%s" % [int(e.saisons), "s" if int(e.saisons) > 1 else ""], COULEURS.duree, "calendar", "Transfert_commun_fil_saisons_%d" % i) + 8.0
 		var verdict := _verdict(e, nous, kind)
@@ -307,7 +308,7 @@ static func _bulle_sujet(fil: Control, zone: Rect2, sujet: Dictionary, ctx: Dict
 		if sorte == "chiffre":
 			var l := T.chiffre(bulle, x, 68, str(piece[0]), piece[1], 30, zone.size.x - x - 16)
 			if not str(piece[3]).is_empty(): l.name = str(piece[3])
-			var lw := minf(zone.size.x - x - 16, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density)
+			var lw := minf(zone.size.x - x - 16, Charte.TITRE_EXTRA_ITALIQUE.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density)
 			l.size.x = C.px(lw + 4)
 			x += lw + 26.0
 		elif sorte == "mot":
@@ -392,7 +393,7 @@ static func recap(parent: Control, y: float, W: float, lignes: Array, choisi: St
 		valeur.name = "Transfert_contrat_recap_%s_valeur" % cle
 		var pastille: Array = l.get("pastille", [])
 		if not pastille.is_empty():
-			var lw := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(28))).x / C.density
+			var lw := Charte.TITRE_EXTRA_ITALIQUE.get_string_size(valeur.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(28))).x / C.density
 			var lp := Pieces.largeur_pastille(str(pastille[0]), "x")
 			# Place réelle du titre (« SALAIRE /AN » comme « /SEM. ») : l'estimation reste dès qu'elle tient entre titre et montant.
 			var lt := minf(190.0, titre_l.get_theme_font("font").get_string_size(titre_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, titre_l.get_theme_font_size("font_size")).x / C.density)
@@ -414,6 +415,6 @@ static func envoyer(parent: Control, zone: Rect2, possible: bool, action: Callab
 	D.place(ico, Rect2(x, zone.size.y / 2.0 - 11, 22, 22))
 	D.text(fond, x + 34, zone.size.y / 2.0 + 10, "Envoyer l’offre", 26, COULEURS.encre, 800, l)
 	var bouton := Pieces.rendre_cliquable(fond, zone.size, action, "Transfert_contrat_envoyer", "Envoyer l’offre · " + resume, "", Charte.RAYON_PILULE)
-	bouton.disabled = not possible
+	Ferme.si(bouton, not possible, "ferme", "", Ferme.ECRAN)
 	if not possible: bouton.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	return bouton

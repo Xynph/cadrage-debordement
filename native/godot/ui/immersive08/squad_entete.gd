@@ -108,11 +108,14 @@ func _tuiles(joueurs: Array, saison: int) -> void:
 		var couleurs := [Color("3fcf7e"), Color("ff5d57"), Color("ecca35"), Color("4da3ff")]
 		for i in definitions.size():
 			var d: Dictionary = definitions[i]
-			if d.id == "Indisponibles": d.suf = " · ".join(detail)
+			# Petite fenêtre : ces deux tuiles gardent le chiffre seul, la rangée des onglets passe à leur gauche.
+			if d.id == "Indisponibles": d.suf = " · ".join(detail) if not etroit else ""
+			if d.id == "Contrats" and etroit: d.suf = ""
+			if etroit: d.cap = {"Indisponibles": "INDISPOS", "Contrats": "FINS CONTRAT"}.get(d.id, d.cap)
 			if d.id == "Niveau": d.suf = tendance
 			d.couleur = couleurs[i]
 			var bas := _largeur(str(d.val), float(d.get("taille", 48)), false, 800) + (12.0 + _largeur(str(d.suf), 18) if not str(d.suf).is_empty() else 0.0)
-			d.l = maxf(150.0, maxf(_largeur(str(d.cap), 17, false, 700), bas) + 34.0)
+			d.l = maxf(120.0 if etroit else 150.0, maxf(_largeur(str(d.cap), 17, false, 700), bas) + (28.0 if etroit else 34.0))
 	var x := LARGEUR
 	for i in range(definitions.size() - 1, -1, -1):
 		var d: Dictionary = definitions[i]
@@ -176,7 +179,8 @@ func _onglets() -> void:
 	# Planificateur : « Comparer » et « Vestiaire » finissent la rangée des saisons.
 	var y_liens := 120.0 if planif else Y_ONGLETS
 	for i in VUES.size():
-		var largeur := _largeur(VUES[i], 19) + 44.0
+		# Planificateur en petite fenêtre : la rangée partage sa ligne avec les tuiles, ses onglets se resserrent.
+		var largeur := _largeur(VUES[i], 19) + (20.0 if planif and _etroit() else 44.0)
 		var onglet := _lien(self, Rect2(x, y, largeur, 44), VUES[i], func():
 			state.immersive_tab = i
 			state.erase("plan_fenetre")
@@ -188,11 +192,19 @@ func _onglets() -> void:
 		# Charte §7.1 : onglet en pilule, même rendu que les onglets de la coque (D.tab_state, sans icône).
 		D.tab_state(onglet, Vector2(largeur, 44), i == courant, "")
 		onglet.icon = null
+		if planif and _etroit():
+			for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
+				var boite := onglet.get_theme_stylebox(etat) as StyleBoxFlat
+				boite.content_margin_left = C.px(8)
+				boite.content_margin_right = C.px(8)
 		var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
 		focus_onglet.set_expand_margin_all(2)
 		onglet.add_theme_stylebox_override("focus", focus_onglet)
-		x += largeur + 8.0
-	if preload("res://ui/immersive08/prets_page.gd").ouverts(app): _onglet_prets(x, y, courant)
+		x += largeur + (6.0 if planif and _etroit() else 8.0)
+	if preload("res://ui/immersive08/prets_page.gd").ouverts(app):
+		_onglet_prets(x, y, courant)
+		x += _largeur("Prêts", 19) + 44.0 + (36.0 if preload("res://ui/immersive08/prets_page.gd").en_cours(app.model) > 0 else 0.0) + 8.0
+	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app): _onglet_capitaines(x, y, courant)
 	# Prêts : la droite de la rangée porte les repères de la règle.
 	if courant == ONGLET_PRETS: return
 	# À droite : changer d'onglet, comparer, Vestiaire.
@@ -222,7 +234,6 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Prêts", func():
 		state.immersive_tab = ONGLET_PRETS
 		state.erase("plan_fenetre")
-		state.pret_fiche = ""
 		app._render(), "RosterTab%d" % ONGLET_PRETS, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
 	onglet.accessibility_name = "Onglet Prêts" + (" · actif" if actif else "")
 	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
@@ -239,14 +250,37 @@ func _onglet_prets(x: float, y: float, courant: int) -> void:
 		badge.name = "PretsBadge"
 		D.text(badge, 14, 21, str(nombre), 17, Charte.ENCRE, 800, 28, HORIZONTAL_ALIGNMENT_CENTER)
 
+## Onglet « Capitaines » (carrières qui ont le brassard).
+func _onglet_capitaines(x: float, y: float, courant: int) -> void:
+	var actif := courant == ONGLET_CAPITAINES
+	var serre := _planificateur() and _etroit()
+	var largeur := _largeur("Capitaines", 19) + (20.0 if serre else 44.0)
+	var onglet := _lien(self, Rect2(x, y, largeur, 44), "Capitaines", func():
+		state.immersive_tab = ONGLET_CAPITAINES
+		state.erase("plan_fenetre")
+		app._render(), "RosterTab%d" % ONGLET_CAPITAINES, Charte.IVOIRE if actif else Charte.IVOIRE_2, 19.0, HORIZONTAL_ALIGNMENT_CENTER)
+	onglet.accessibility_name = "Onglet Capitaines" + (" · actif" if actif else "")
+	D.tab_state(onglet, Vector2(largeur, 44), actif, "")
+	onglet.icon = null
+	if serre:
+		for etat: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			var boite := onglet.get_theme_stylebox(etat) as StyleBoxFlat
+			boite.content_margin_left = C.px(8)
+			boite.content_margin_right = C.px(8)
+	var focus_onglet := _plat(Color.TRANSPARENT, Charte.IVOIRE, 2, Charte.RAYON_PILULE)
+	focus_onglet.set_expand_margin_all(2)
+	onglet.add_theme_stylebox_override("focus", focus_onglet)
+
 func _planificateur() -> bool:
 	return int(state.get("immersive_tab", 0)) == 4
 
 func _onglet_suivant() -> void:
-	var total := VUES.size() + (1 if preload("res://ui/immersive08/prets_page.gd").ouverts(app) else 0)
-	var i := (int(state.get("immersive_tab", 0)) + 1) % total
+	var onglets: Array = range(VUES.size())
+	if preload("res://ui/immersive08/prets_page.gd").ouverts(app): onglets.append(ONGLET_PRETS)
+	if preload("res://ui/immersive08/capitaines_page.gd").ouverts(app): onglets.append(ONGLET_CAPITAINES)
+	var i: int = onglets[(onglets.find(int(state.get("immersive_tab", 0))) + 1) % onglets.size()]
 	state.immersive_tab = i
-	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste","Poste"][i]
+	state.sort = ["Poste","Condition","Échéance","Potentiel","Poste","Poste","Poste","Poste"][i]
 	state.descending = i in [1,3]
 	app.roster_sort = state.sort
 	app._render()

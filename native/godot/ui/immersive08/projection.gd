@@ -71,18 +71,69 @@ static func is_derby(model: Dictionary) -> bool:
 static func plural(count: int, one: String, many: String) -> String:
 	return "%d %s" % [count, one if absi(count) <= 1 else many]
 
-## Masses salariales : trois mesures distinctes, lues au même endroit (engine : figures.payroll).
-##   players_weekly : salaires des contrats (base 52 semaines) ; charge_weekly : versé sur la saison, cotisations comprises.
+## Masses salariales (engine : figures.payroll), toutes sur la même semaine : le total de la saison ÷ 52 (décision de Léo,
+## 22/12/2026 : « tout en base 52 semaines », pour que semaine × 52 = an et mois × 12 = an partout).
+##   players_weekly : somme des salaires des contrats ; paid_weekly : la même, à la centaine (« Salaires joueurs ») ;
+##   *_annual : totaux exacts de la saison (contrats × 52, cotisations au taux), base du mois et de l'an à l'écran ;
+##   contributions_weekly : cotisations sur ces salaires (« Cotisations ») ; charge_weekly = paid + contributions (« Masse
+##   totale »). debit_weekly : ce que le moteur débite à chaque semaine de la saison (paie versée sur `weeks` semaines),
+##   pour les totaux restant à payer, jamais affiché comme un montant « /sem. ».
 static func payroll(model: Dictionary) -> Dictionary:
 	var figures: Variant = model.get("figures")
 	var source: Variant = figures.get("payroll") if figures is Dictionary else null
-	if source is Dictionary and source.has("joueursHebdo"):
-		return {"players_weekly": float(source.joueursHebdo), "paid_weekly": float(source.get("verseHebdo", source.joueursHebdo)),
-			"charge_weekly": float(source.get("chargeHebdo", source.joueursHebdo)), "weeks": int(source.get("semainesDePaie", 0)),
-			"contributions": float(source.get("tauxCotisations", 0.0))}
 	var total := 0.0
+	if source is Dictionary and source.has("joueursHebdo"):
+		total = float(source.joueursHebdo)
+		var taux := float(source.get("tauxCotisations", 0.0))
+		var paid := roundf(total / 100.0) * 100.0
+		var cotisations := roundf(paid * taux / 100.0) * 100.0
+		var annuel := total * 52.0
+		return {"players_weekly": total, "paid_weekly": paid, "contributions_weekly": cotisations, "charge_weekly": paid + cotisations,
+			"paid_annual": annuel, "contributions_annual": annuel * taux, "charge_annual": annuel * (1.0 + taux),
+			"debit_weekly": float(source.get("chargeHebdo", total)), "weeks": int(source.get("semainesDePaie", 0)), "contributions": taux}
 	for player: Dictionary in model.get("squad", []): total += float(player.get("salary", 0))
-	return {"players_weekly": total, "paid_weekly": total, "charge_weekly": total, "weeks": 0, "contributions": 0.0}
+	return {"players_weekly": total, "paid_weekly": total, "contributions_weekly": 0.0, "charge_weekly": total, "debit_weekly": total,
+		"paid_annual": total * 52.0, "contributions_annual": 0.0, "charge_annual": total * 52.0, "weeks": 0, "contributions": 0.0}
+
+## Flux d'une semaine sur la même base que la paie : le moteur compte ses flux par semaine de jeu (`weeks` semaines
+## par saison) ; à l'écran, une semaine = le total de la saison ÷ 52 (décision de Léo, 22/12/2026). Rend une copie de
+## `finance` (clubStrategy.finance) dont les flux hebdomadaires (recettes, charges, masse, formation) sont rapportés à
+## cette semaine ; « _facteur » = semaines de la saison ÷ 52 (1 sans budget de saison : sans cotisations, les salaires
+## y sont versés chaque semaine de jeu). La masse est celle de payroll() : Masse totale = Salaires joueurs + Cotisations,
+## et les charges = masse + formation + fonctionnement. Les totaux de saison (prévisions, budget) restent ceux du moteur ;
+## un total sur les semaines restantes se calcule avec le flux du moteur : valeur ÷ « _facteur ».
+static func finance_affichee(model: Dictionary, finance: Dictionary) -> Dictionary:
+	if finance.has("_facteur"): return finance
+	var sortie := finance.duplicate(true)
+	var paie := payroll(model)
+	var budget: Variant = finance.get("budget")
+	var k := 1.0
+	if budget is Dictionary and float(paie.contributions) > 0.0 and int(paie.weeks) > 0: k = float(paie.weeks) / 52.0
+	sortie["_facteur"] = k
+	if is_equal_approx(k, 1.0): return sortie
+	var cent := func(x: float) -> float: return roundf(x / 100.0) * 100.0
+	var verse: Variant = finance.get("weeklyWages")
+	var masse := float(paie.charge_weekly)
+	sortie["weeklyWages"] = masse
+	if finance.get("weeklyIncome") is int or finance.get("weeklyIncome") is float: sortie["weeklyIncome"] = cent.call(float(finance.weeklyIncome) * k)
+	if finance.get("academyInvestment") is int or finance.get("academyInvestment") is float: sortie["academyInvestment"] = cent.call(float(finance.academyInvestment) * k)
+	if budget.get("centreFormationHebdo") is int or budget.get("centreFormationHebdo") is float: sortie.budget["centreFormationHebdo"] = cent.call(float(budget.centreFormationHebdo) * k)
+	var couts: Variant = finance.get("weeklyCosts")
+	if (couts is int or couts is float) and (verse is int or verse is float):
+		sortie["weeklyCosts"] = masse + cent.call(maxf(0.0, float(couts) - float(verse)) * k)
+	return sortie
+
+## Joueurs aptes : sous contrat et sans blessure, suspension ni départ en sélection (une seule définition : Effectif « Aptes »,
+## Direction « Joueurs disponibles »).
+## Semaine affichée au joueur (la semaine du moteur commence à 0) : une seule règle pour tous les écrans.
+static func semaine_affichee(semaine_moteur: Variant) -> int:
+	return int(semaine_moteur) + 1
+
+static func aptes(model: Dictionary) -> int:
+	var total := 0
+	for player: Variant in model.get("squad", []):
+		if player is Dictionary and U.indisponibilite(player).is_empty(): total += 1
+	return total
 
 ## Échéances de contrat : fin de saison (contractEnd <= saison) et horizon (jusqu'à la fin de la saison suivante).
 static func contract_counts(model: Dictionary) -> Dictionary:
@@ -154,7 +205,7 @@ static func group(model: Dictionary) -> Dictionary:
 			rating += float(level.min)
 			rated += 1
 		if not U.watch_reason(player).is_empty(): watched += 1
-	return {"total":squad.size(), "available":squad.size()-injured, "injured":injured, "condition":roundi(condition/maxi(1,squad.size())), "rating":roundi(rating/squad.size()) if not squad.is_empty() and rated == squad.size() else "—", "watched":watched}
+	return {"total":squad.size(), "available":aptes(model), "injured":injured, "condition":roundi(condition/maxi(1,squad.size())), "rating":roundi(rating/squad.size()) if not squad.is_empty() and rated == squad.size() else "—", "watched":watched}
 
 static func contracts(model: Dictionary) -> Array:
 	var result: Array = []

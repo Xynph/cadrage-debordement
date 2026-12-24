@@ -34,9 +34,11 @@ function factory(){
   return s.preseason;
  }
  // Été des saisons suivantes (reprise.cjs, `ete`) : mêmes journées vécues, à partir de la reprise du club.
- function summer(s,today){
+ // `suit` (14/12/2026) : les sélections vivent leur été en parallèle, au même jour que le club (marqueur « avant-saison »,
+ // comme le sélectionneur seul de la saison 1) ; sans lui, elles restent datées de l'ouverture, comme avant.
+ function summer(s,today,suit=false){
   if(!world(s)||s.round!==0||!valid(today)||dayOf(today)>=dayOf(opening(s)))return null;
-  s.preseason={version:1,today};
+  s.preseason={version:1,today,...(suit?{calendrierInternational:'avant-saison'}:{})};
   return s.preseason;
  }
  // Les sélections suivent le jour de l'avant-saison (sélectionneur seul, partie créée avec le marqueur).
@@ -56,6 +58,12 @@ function factory(){
   if(typeof nativeNationalTo!=='function')throw Error('Les sélections ne suivent pas l’avant-saison.');
   nativeNationalTo(date);
  }
+ // Séances de l'été (22/12/2026) : pendant un été vécu jour après jour (carrière avec sa reprise, S.reprise : toute carrière
+ // créée par l'écran, et l'été des saisons suivantes), aucune séance ne se joue avant l'ouverture du calendrier. La commande
+ // « train » y est refusée au lieu d'ouvrir le calendrier (un clic sur « Effectuer la séance » faisait sauter l'été entier :
+ // décisions de la préparation et amicaux confiés au staff) ; l'écran n'y propose plus la séance. Ligne « train » de journal
+ // sans la marque `seanceEte`, et carrière sans reprise (outils, tests hérités) : la commande ouvre le calendrier, comme avant.
+ const seancesSuspendues=s=>g.nativeAncienSeanceEte!==true&&!!pending(s)&&object(s.reprise);
  function open(s){
   if(s&&s.preseason!==undefined){
    if(follows(s))followTo(opening(s));
@@ -67,13 +75,25 @@ function factory(){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(s.live)throw Error('Termine le match amical avant de changer de jour.');
   if(from!==st.today)throw Error('La date de carrière a changé.');
-  const next=dayOf(st.today)+1;
+  const next=dayOf(st.today)+1,avant=dayOf(st.today),fin=dayOf(opening(s));
   // Sélections d'abord : un match de la sélection dirigée refuse le jour suivant, la date du jeu ne bouge pas.
   if(follows(s))followTo(iso(Math.min(next,dayOf(opening(s)))));
   if(next>=dayOf(opening(s)))open(s);else st.today=iso(next);
+  semainesRecruteur(s,avant,Math.min(next,fin));
   reponsesSelections();
   feuilleAmical(s);
   return true;
+ }
+ // Missions et observations du recrutement (16/12/2026) : chaque lundi franchi avant l'ouverture compte pour une semaine de
+ // travail du recruteur, comme une journée close en saison (même traitement, managerWeek) ; sans cela une observation payée
+ // attendait la première journée jouée. Sans travail en attente : rien ne bouge.
+ function semainesRecruteur(s,avant,apres){
+  if(g.nativeAncienRapportsAvantSaison===true||!s.manager||typeof managerWeek!=='function')return;
+  const lundi=d=>Math.floor((d+3)/7);
+  for(let n=lundi(apres)-lundi(avant);n>0;n--){
+   if(![...s.manager.missions,...(s.playerKnowledge?.jobs||[])].some(j=>j.status!=='done'))return;
+   s.manager.lastWeek=s.economy.week-1;managerWeek();
+  }
  }
  // Jour d'un amical : les internationaux encore en tournée quittent la feuille du manager dès le passage du jour (comme
  // aux jours du calendrier, world-career.cjs prepareDailySheet), pas seulement au coup d'envoi (défaut du 12/12/2026).
@@ -87,17 +107,23 @@ function factory(){
   const st=pending(s);if(!st)throw Error('Aucune avant-saison en cours.');
   if(s.live)throw Error('Termine le match amical avant de changer de jour.');
   if(!object(payload)||payload.fromDate!==st.today||!['semaine','saison'].includes(payload.until))throw Error('Avance d’avant-saison invalide.');
-  let goal=payload.until==='saison'?dayOf(opening(s)):dayOf(st.today)+7;
-  // Sélections : l'avance s'arrête au jour du match de la sélection dirigée, qu'il faut jouer.
+  goTo(s,payload.until==='saison'?dayOf(opening(s)):dayOf(st.today)+7);
+  return {preseasonAdvance:{today:pending(s)?.today??null}};
+ }
+ // Avance jusqu'au jour `goal`, sélections comprises quand elles suivent l'avant-saison (« reprise_advance » de reprise.cjs
+ // passe aussi par là, 14/12/2026) : l'avance s'arrête au jour du match de la sélection dirigée, qu'il faut jouer.
+ function goTo(s,goal){
+  const st=pending(s);
   if(follows(s)){
    if(typeof nativeNationalToward!=='function')throw Error('Les sélections ne suivent pas l’avant-saison.');
    goal=dayOf(nativeNationalToward(iso(Math.min(goal,dayOf(opening(s))))));
    if(goal===dayOf(st.today))throw Error('Joue ton match international avant de changer de jour.');
   }
-  if(goal>=dayOf(opening(s)))open(s);else st.today=iso(goal);
+  const avant=dayOf(st.today),fin=dayOf(opening(s));
+  if(goal>=fin)open(s);else st.today=iso(goal);
+  semainesRecruteur(s,avant,Math.min(goal,fin));
   reponsesSelections();
   feuilleAmical(s);
-  return {preseasonAdvance:{today:pending(s)?.today??null}};
  }
  function execute(command,payload){
   if(command==='preseason_advance')return advance(S,payload);
@@ -136,7 +162,7 @@ function factory(){
    Object.assign(wrapped,original);g[name]=wrapped;}
   return true;
  }
- const api=Object.freeze({summer,FIRST_DAY,create,pending,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
+ const api=Object.freeze({goTo,summer,FIRST_DAY,create,pending,seancesSuspendues,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
  g.CDPreseason=api;
  return {project,validate,execute,installHooks};
 }

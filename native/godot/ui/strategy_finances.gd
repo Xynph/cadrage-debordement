@@ -7,6 +7,8 @@ extends RefCounted
 ## sans aucun point calculé par l'écran. Un partenaire pas encore signé n'a ni courbe ni flèche : l'avis du
 ## directeur commercial est un mot. Les décisions partent au clic par `actions.appliquer` (strategy_view.gd).
 ## Exemple : `Finances.construire(app, page, data, locked, {"appliquer": ..., "club": ..., "onglet": ...})`.
+const LF = preload("res://ui/libelles_finance.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const Charte = preload("res://ui/charte.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const G = preload("res://ui/game_skin.gd")
@@ -215,8 +217,8 @@ static func _bandeau(app: Control, page: Container, f: Dictionary) -> void:
 	var mini_courbe: Control = null
 	if passe.size() >= 2:
 		mini_courbe = Etincelle.new(passe, Charte.GAIN if cash >= 0 else Charte.PERTE)
-	_chiffre(bandeau, "DirectionLien_Tresorerie", "Finances", func(): app._navigate("Finances"), "money", Charte.GAIN if cash >= 0 else Charte.PERTE, G.euros(cash), "Trésorerie", mini_courbe)
-	_chiffre(bandeau, "DirectionLien_Salaires", "Finances", _finances(app, "wages"), "people", Charte.INTENSIF, G.salary_amount(f.weeklyWages), "Salaires " + G.salary_period(true), C.label("Masse →", 19, Charte.IVOIRE, true, 700))
+	_chiffre(bandeau, "DirectionLien_Tresorerie", "Finances", func(): app._navigate("Finances"), "money", Charte.GAIN if cash >= 0 else Charte.PERTE, G.euros(cash), LF.libelle("tresorerie"), mini_courbe)
+	_chiffre(bandeau, "DirectionLien_Salaires", "Finances", _finances(app, "wages"), "people", Charte.INTENSIF, LF.montant_paie_de(preload("res://ui/immersive08/projection.gd").payroll(app.model), "charge"), LF.intitule("masse_totale" if f.has("budget") else "salaires_joueurs"), C.label("Masse →", 19, Charte.IVOIRE, true, 700))
 	_chiffre(bandeau, "DirectionLien_Projection", "Finances", _finances(app, "budget"), "rating", Charte.MORAL, G.euros(engagements(f)), "Engagements à venir")
 	_chiffre(bandeau, "DirectionLien_Semaines", "Calendrier", func(): app._navigate("Calendrier"), "calendar", Charte.REPOS, "%d / %d" % [int(f.remainingWeeks), int(f.weeksPerSeason)], "Semaines restantes")
 	# Même verdict que l'écran Finances (finance_canvas.verdict) : un seul jugement pour tout le jeu.
@@ -263,6 +265,10 @@ static func _partenaires(app: Control, parent: Container, data: Dictionary, lock
 		# Le partenaire signé n'a plus de bouton : sa pastille le dit.
 		var pilule: Button = null
 		if not choisi: pilule = Tuile.pilule("Signer", "club_sponsor_sign_" + str(offre.id), not (locked or not offre.available), raison, func(): (actions.appliquer as Callable).call("club_sponsor_sign", {"key": offre.id}, true))
+		if pilule != null:
+			if not offre.available: Ferme.si(pilule, true, "deja_fait" if signe else "trop_tard" if not ouverte else "indisponible", raison)
+			else: Ferme.si(pilule, locked and not app.waiting, Ferme.periode(app), "", Ferme.ECRAN)
+			Ferme.occupe(pilule, locked)
 		var decision: Control = Tuile.pastille("Signé", Charte.GAIN, "check") if choisi else pilule
 		var nom := C.h(12)
 		var picto := Visuel.picto("poignee", 38, famille[0])
@@ -326,7 +332,10 @@ static func _releve(app: Control, parent: Container, f: Dictionary, locked: bool
 		var montant: int = cran[0]
 		var actuel: bool = int(f.academyInvestment) == montant
 		crans.append({"titre": cran[1], "montant": G.euros(montant), "actuel": actuel})
-		pilules.append(Tuile.pilule("Actuel" if actuel else "Choisir", "club_academy_investment_%d" % montant, not (locked or actuel), "Montant actuel" if actuel else "", func(): (actions.appliquer as Callable).call("club_academy_investment", {"amount": montant}, true)))
+		var choisir := Tuile.pilule("Actuel" if actuel else "Choisir", "club_academy_investment_%d" % montant, not (locked or actuel), "Montant actuel" if actuel else "", func(): (actions.appliquer as Callable).call("club_academy_investment", {"amount": montant}, true))
+		if not actuel: Ferme.si(choisir, locked and not app.waiting, Ferme.apres_seance(app))
+		Ferme.occupe(choisir, locked)
+		pilules.append(choisir)
 	var regle := Crans.new(crans, pilules)
 	regle.name = "StrategieRegleReleve"
 	panneau.add_child(regle)
@@ -412,6 +421,9 @@ static func _devis(app: Control, panneau: Container, q: Dictionary, locked: bool
 		manque.custom_minimum_size.y = _hauteur_cible()
 		ligne.add_child(manque)
 	var pilule := Tuile.pilule("Engager", "club_facility_upgrade_action", not bloque, raison, func(): (actions.appliquer as Callable).call("club_facility_upgrade", {"cost": q.cost, "level": q.level}, true))
+	# Déjà engagé ou trop cher : la pastille voisine le dit ; sinon le verrou s'écrit à la place du bouton.
+	Ferme.si(pilule, locked and not app.waiting and not q.used and q.affordable, Ferme.apres_seance(app))
+	Ferme.occupe(pilule, bloque)
 	pilule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(pilule)
 	Tuile.proteger(ligne)

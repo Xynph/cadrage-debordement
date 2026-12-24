@@ -13,6 +13,7 @@ const G = preload("res://ui/game_skin.gd")
 const Pages = preload("res://ui/immersive08/accueil_pages.gd")
 const PastillesClub = preload("res://ui/immersive08/pastilles_club.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const MARQUE = preload("res://branding/rugby-legacy-27-logo.png")
 const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -28,6 +29,7 @@ static func home(app: Control, nom_jeu: String = "RUGBY LEGACY 27") -> Control:
 	var window := app.get_window()
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	C.configure(window.size.y, window.size.x)
+	C.plancher = 12  # hors coque, rien n'est réduit : le plancher relevé d'une carrière quittée ne reste pas
 	var club: Dictionary = app.model.get("club") if app.model.get("club") is Dictionary else {}
 	var meta: Dictionary = app.model.get("meta", {}) if app.model.get("meta") is Dictionary else {}
 	var page := Control.new()
@@ -234,9 +236,12 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 		creer.disabled = verrou or app.catalogue.is_empty()
 		if creer.disabled: raisons.append("Nouvelle carrière indisponible : %s" % ("le profil doit d'abord être récupéré." if verrou else "aucun club à choisir."))
 	var carrieres := _lien(liens, "Mes carrières", func(): Pages.ouvrir(app, "carrieres"), "EntryCareerSlots")
-	carrieres.disabled = verrou
+	var a_recuperer: bool = meta.get("recoveryRequired", false)
+	Ferme.si(carrieres, a_recuperer, "a_recuperer")
+	Ferme.occupe(carrieres, verrou)
 	var importer := _lien(liens, "Importer une carrière", func(): app.open_file(true), "EntryImportCareer")
-	importer.disabled = verrou
+	Ferme.si(importer, a_recuperer, "a_recuperer")
+	Ferme.occupe(importer, verrou)
 	var rangee := C.h(16)
 	liens.add_child(rangee)
 	var parametres := _lien(rangee, "Paramètres", func(): Pages.ouvrir(app, "parametres"), "EntrySettings")
@@ -260,7 +265,12 @@ static func _carnet(app: Control, club: Dictionary, meta: Dictionary) -> Control
 	if not stockage.is_empty(): pile.add_child(C.wrap(stockage, 19, Charte.D))
 	var legacy := str(meta.get("legacyPurgeNotice", ""))
 	if not legacy.is_empty(): pile.add_child(C.wrap(legacy, 18, Charte.IVOIRE_2, false, 500))
-	if meta.get("recoveryRequired", false):
+	if meta.get("recoveryRequired", false) and meta.get("previousSave") is Dictionary:
+		# Sauvegarde abîmée, précédente intacte : elle est proposée en premier.
+		pile.add_child(C.wrap("Sauvegarde abîmée.", 19, Charte.D))
+		_lien(pile, "Reprendre la sauvegarde du " + app.previous_save_label(), app.restore_previous, "EntryRestorePrevious")
+		_lien(pile, "Repartir de zéro", app.recover_profile, "EntryRecover")
+	elif meta.get("recoveryRequired", false):
 		pile.add_child(C.wrap("Le profil ne peut pas être chargé. Sa copie sera conservée avant récupération.", 19, Charte.D))
 		_lien(pile, "Récupérer le profil", app.recover_profile, "EntryRecover")
 	elif app.connection_error:
@@ -289,7 +299,7 @@ static func _identite(app: Control, club: Dictionary, meta: Dictionary) -> Contr
 	C.fill(texte)
 	rangee.add_child(texte)
 	texte.add_child(C.label("CARRIÈRE EN COURS", 17, Charte.IVOIRE_2, true, 700))
-	var nom := _police(str(equipe.get("name", "Sélection")) if national else G.club_name(club), 40, Charte.IVOIRE, Charte.TITRE_GRAS)
+	var nom := _police(app.Immersive.Selections.nom_poste(app.model) if national else G.club_name(club), 40, Charte.IVOIRE, Charte.TITRE_GRAS)
 	nom.name = "EntryClubName"
 	texte.add_child(nom)
 	var morceaux: Array[String] = ["Saison %s" % G.season_label(meta.get("season", 1))]

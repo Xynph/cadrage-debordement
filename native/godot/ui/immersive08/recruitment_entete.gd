@@ -18,6 +18,8 @@ func _vers_finances(onglet: String) -> void:
 func _header() -> void:
 	var titre := Kit.titre_page(self, 0, 44, "Recrutement", 38, 700)
 	titre.name = "RecruitmentTitle"
+	# Large étiquette : elle ne doit pas prendre les clics des onglets posés à sa droite.
+	titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Calendrier du recrutement (calendrier-mutations.cjs, model.mutations) : période des joueurs sans club en pastille
 	# (icône + « Ouvert · 31 déc. ») ; la raison et la période des mutations restent dans l'infobulle.
 	var calendrier: Dictionary = app.model.get("mutations", {}) if app.model.get("mutations") is Dictionary else {}
@@ -214,9 +216,15 @@ func _needs() -> void:
 
 
 func _tabs() -> void:
+	# Pages du joker médical et des prêts (ni besoins ni sources) : la rangée commune des onglets, sous les compteurs.
+	if tab in [Joker.ONGLET, Emprunts.ONGLET]:
+		Onglets.construire(self, app, tab, 154.0, false)
+		return
+	var y_onglets := 266.0
+	# Vues d'avant : un premier onglet ramène à la Base des joueurs (et à la rangée « Plan d'effectif… »).
+	# Les onglets « façon FM » restent atteignables d'ici : en petit, à droite du titre.
+	Onglets.construire_compact(self, app, 38.0, 360.0)
 	var x := 0.0
-	# Sur la page du joker médical, la rangée d'onglets monte sous les compteurs (ni besoins ni sources).
-	var y_onglets := 154.0 if tab == Joker.ONGLET else 266.0
 	for i in TABS.size():
 		var id := "MarketFollowed" if i == 2 else "MarketTab" + str(i)
 		var libelle: String = TABS[i]
@@ -231,7 +239,7 @@ func _tabs() -> void:
 		bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		# Charte §7.1 : onglet en pilule ; actif = aplat crème, texte PANNEAU.
 		bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-		bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+		bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 		# Pilule de 44 unités, portée à 24 px affichés au moins à 720p (C.reach), centrée sur la même ligne.
 		var h_onglet := C.reach(44.0)
 		D.tab_state(bouton, Vector2(largeur, h_onglet), choisi, "")
@@ -254,7 +262,7 @@ func _tabs() -> void:
 		D.place(bouton, Rect2(x, y_onglets - h_onglet / 2.0, largeur, h_onglet))
 		x += largeur + 8
 	if Joker.disponible(app.model): x = _onglet_joker(x, y_onglets)
-	if tab == Joker.ONGLET: return
+	if Emprunts.disponible(app): x = _onglet_prets(x, y_onglets)
 	# Sources : le marché des joueurs et la relève (décision D7, accord de Léo via le directeur, 30/11) sont deux sources
 	# de ce tableau ; les autres clubs restent un écran à part.
 	var droite := float(WIDTH) - 8.0
@@ -323,7 +331,7 @@ func _onglet_joker(x: float, y: float) -> float:
 	bouton.text = libelle
 	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
-	bouton.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	var h := C.reach(44.0)
 	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
 	bouton.icon = null
@@ -333,6 +341,30 @@ func _onglet_joker(x: float, y: float) -> float:
 	bouton.button_pressed = choisi
 	bouton.pressed.connect(func():
 		Joker.preparer(app, str(state.get("joker_blesse", "")))
+		app._render(false))
+	add_child(bouton)
+	D.place(bouton, Rect2(x, y - h / 2.0, largeur, h))
+	return x + largeur + 8
+
+## Onglet des prêts entrants, avec le nombre de joueurs empruntés en ce moment.
+func _onglet_prets(x: float, y: float) -> float:
+	var n := Emprunts.en_cours(app.model)
+	var libelle := "⇄  Prêts" + ("  %d" % n if n > 0 else "")
+	var choisi := tab == Emprunts.ONGLET
+	var largeur := Kit.largeur(libelle, 19) + 48
+	var bouton := Button.new()
+	bouton.name = "MarketTabPrets"
+	bouton.text = libelle
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.add_theme_font_override("font", Charte.TITRE_GRAS if choisi else Charte.TITRE)
+	bouton.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
+	var h := C.reach(44.0)
+	D.tab_state(bouton, Vector2(largeur, h), choisi, "")
+	bouton.icon = null
+	bouton.toggle_mode = true
+	bouton.button_pressed = choisi
+	bouton.pressed.connect(func():
+		Emprunts.preparer(app)
 		app._render(false))
 	add_child(bouton)
 	D.place(bouton, Rect2(x, y - h / 2.0, largeur, h))

@@ -55,6 +55,13 @@ function moteur(){
  // Essais réalistes (docs/essais-realistes-20261114.md) : attendus et amplitudes ré-étalonnés avec
  // scripts/etalonner-notes-postes.cjs (441 matchs après l'apport des stats de #709 ; 795 avant, mêmes conditions que docs/homme-du-match-postes-20261114.md).
  const POSTES_NOTE=[[0.48,1.09],[0.17,0.92],[0.26,1.01],[1.53,0.97],[1.83,1.1],[2.48,1.02],[2.57,0.99],[2.51,1.07],[0.47,1.14],[1.55,1.33],[1.44,0.86],[0.82,0.98],[0.86,0.85],[1.27,0.92],[0.34,1.02]];
+ // Fautif nommé par le moteur (marque `attributionMatch`, docs/fautes-par-poste-20261222.md) : pénalités et cartons vont au
+ // joueur que le poste et la cause désignent, et non plus presque tous au talonneur. L'attendu de chaque maillot est décalé
+ // d'autant, pour une note moyenne par poste inchangée (étalonnage sur 600 matchs : note avec le fautif nommé contre note
+ // d'avant sur les mêmes matchs). Journal sans fautif nommé (ancienne carrière) : aucun décalage.
+ // Maillot 6 repris le 24/12/2026 sur des matchs de carrière (0,18 → −0,4, comme les maillots 7 et 8) : l'ancienne déduction
+ // le chargeait à l'excès dans les seuls matchs suivis en direct, d'où un décalage faux pour tous les autres.
+ const ATTENDU_ATTRIBUE=[-0.22,1.07,0.11,0.13,-0.19,-0.4,-0.42,-0.34,-0.09,-0.09,-0.05,-0.19,-0.2,-0.07,-0.11];
  // Repli quand seul le poste naturel du joueur est connu (FAMILIES : 0 pilier, 1 talonneur,
  // 2 deuxième ligne, 3 troisième ligne, 4 demi de mêlée, 5 ouvreur, 6 ailier, 7 centre, 8 arrière).
  const MAILLOTS_FAMILLE=[[0,2],[1],[3,4],[5,6,7],[8],[9],[10,13],[11,12],[14]];
@@ -98,6 +105,7 @@ function moteur(){
    if(!joueurs[id]){const c=[0,1].find(c=>surLeTerrain(sceneCourante,c).includes(id));if(c===undefined)return null;fiche(id,c);}
    const n=joueurs[id];n.brut+=valeur;n.faits++;if(fait)n[fait]++;return n;
   };
+  const attribue=(journal||[]).some(e=>e?.scene&&(e.scene.offender!=null||e.scene.kicker!=null));
   let score=[0,0],dernierScore=null;const porteur=[null,null],buteurPied=[null,null];
   for(let i=0;i<(journal||[]).length;i++){
    const e=journal[i]||{},s=e.scene;if(!s||typeof s!=='object')continue;
@@ -124,7 +132,7 @@ function moteur(){
    }
    if(kind==='turnover'){ajoute(s.actor,B.recuperation,'recuperations');const n=joueurs[String(s.actor)];if(n&&(equipe===null||n.cote===equipe))n.plaquages++;
     // Ballon perdu : le dernier porteur de l'équipe qui le perd.
-    if(equipe!==null&&porteur[1-equipe])ajoute(porteur[1-equipe],B.ballonPerdu,'pertes');continue;}
+    if(equipe!==null&&(s.offender??porteur[1-equipe]))ajoute(s.offender??porteur[1-equipe],B.ballonPerdu,'pertes');continue;}
    if(kind==='reception'){ajoute(s.actor,B.reception);continue;}
    if(kind==='kick'){ajoute(s.actor,B.pied+(gain>=30?B.piedLong:0));if(equipe!==null&&s.actor!=null)buteurPied[equipe]=String(s.actor);continue;}
    if(kind==='touch'&&s.cause==='50-22'&&equipe!==null){ajoute(s.actor??buteurPied[equipe],B.cinquante22);continue;}
@@ -150,7 +158,9 @@ function moteur(){
     // touche ou ballon porté = avant du lancer (talonneur, deuxième et troisième ligne). Jeu courant :
     // plaqueur déduit de la place défensive, comme avant.
     const parmi=(postes)=>{const ids=postes.map(p=>def?.[p]).filter(id=>id!=null);return ids.length?String(ids[i%ids.length]):null;};
-    const fautif=Array.isArray(def)&&cause==='scrum'?parmi([0,1,2])
+    // Fautif nommé par le moteur (`offender`), sinon déduit (anciens journaux).
+    const fautif=s.offender!=null?String(s.offender)
+     :Array.isArray(def)&&cause==='scrum'?parmi([0,1,2])
      :(cause==='not-release'||cause==='sealing')?(porteur[1-equipe]??plaqueur(def,3,s.to?.y,i))
      :Array.isArray(def)&&cause==='maul'?parmi([1,3,4,5,6,7])
      :plaqueur(def,3,s.to?.y,i);
@@ -158,7 +168,7 @@ function moteur(){
     for(const id of surLeTerrain(s,1-equipe))if(joueurs[id])joueurs[id].brut-=(s.on?.[1-equipe]?.indexOf(id)??9)<8?.02:.008;
     continue;
    }
-   if(kind==='hand-fault'&&equipe!==null){if(porteur[equipe])ajoute(porteur[equipe],B.enAvant,'pertes');for(const id of surLeTerrain(s,equipe))if(joueurs[id])joueurs[id].brut-=.01;continue;}
+   if(kind==='hand-fault'&&equipe!==null){if(s.offender??porteur[equipe])ajoute(s.offender??porteur[equipe],B.enAvant,'pertes');for(const id of surLeTerrain(s,equipe))if(joueurs[id])joueurs[id].brut-=.01;continue;}
   }
   // Feuille de statistiques réaliste (match-stats.cjs, 14 novembre 2026) : une seule source pour les
   // chiffres du joueur (ceux de l'écran de match) et son apport à la note (voir feuilleDansNotes).
@@ -178,7 +188,7 @@ function moteur(){
    // (matchs internationaux, essais seuls) : aucune pondération (voir la doc).
    const mt=contexte.journalReduit?null:postes[id],f=contexte.journalReduit?null:familles[id];
    const p=Number.isInteger(mt)&&POSTES_NOTE[mt]?POSTES_NOTE[mt]:Number.isInteger(f)&&POSTE[f]?POSTE[f]:null;
-   n.impact=p?p[1]*(B.echelle*n.brut-p[0]*part)+(B.poste+collectif+niveau)*part:B.echelle*n.brut+(collectif+niveau)*part;
+   n.impact=p?p[1]*(B.echelle*n.brut-(p[0]+(attribue&&p===POSTES_NOTE[mt]?ATTENDU_ATTRIBUE[mt]:0))*part)+(B.poste+collectif+niveau)*part:B.echelle*n.brut+(collectif+niveau)*part;
    n.poste=Number.isInteger(mt)&&POSTES_NOTE[mt]?mt:null;
    n.note=echelle(n.impact);
    n.metres=Math.round(n.metres);
@@ -396,6 +406,11 @@ function factory(){
   // Saison régulière d'un championnat : les deux clubs en sont membres (équipe-type, équipe de la saison).
   const lg=regulier(s,l)?ligueDe(s,l.pair[0]):null,ligue=lg&&ligueDe(s,l.pair[1])===lg?lg:null;
   const reg=ligue?(st.reg[ligue]||(st.reg[ligue]={})):null;
+  // Débuts d'un jeune (memoire-joueurs.cjs, noterDebuts) : joueurs de la feuille du club sans aucun match officiel avant celui-ci.
+  // `avant` : le club avait déjà des matchs officiels enregistrés (carrière commencée avant le journal des débuts).
+  const avant=user>=0&&(Object.keys(st.detail||{}).length>0||Object.keys(st.passees||{}).length>0||(s.memoireJoueurs?.saisons||[]).length>0);
+  let vierges=null;
+  if(user>=0){vierges=new Set();for(const id of (typeof nativeSystems!=='undefined'?nativeSystems.domain('memoireJoueurs')?.feuille23?.(l.sheets?.[user]):null)||[])if(id!=null&&!(st.joueurs[String(id)]?.s?.[0]>0)&&!(st.passees?.[String(id)]?.length))vierges.add(String(id));}
   for(const [id,n] of Object.entries(r.joueurs)){
    if(n.minutes<=0)continue;
    const note10=Math.round(n.note*10),hdm=r.hommeDuMatch===id?1:0;
@@ -426,6 +441,7 @@ function factory(){
    st.semaine.comp=comp;
    const h=r.hommeDuMatch,side=h!=null?r.joueurs[h].cote:-1,hp=h!=null?matchPlayer(l,side,h):null;
    st.dernier=resume(s,l,r,w,comp);
+   try{if(typeof nativeSystems!=='undefined')nativeSystems.domain('memoireJoueurs')?.noterDebuts?.(s,l,r,user,vierges,journalDe(l),avant);}catch(e){}
    if(hp){distinction(s,'hdm',h,hp.name,l.pair[side],Math.round(r.joueurs[h].note*10));if(typeof news==='function')news('Homme du match : '+hp.name+' ('+String(r.joueurs[h].note).replace('.',',')+'), '+(s.clubs[l.pair[side]]?.name||'')+'.');}
    moral(s,l,r,user);
   }
@@ -691,7 +707,7 @@ function factory(){
      // Score du match (enregistré depuis le 21/11/2026 ; null : ancienne ligne).
      const sc=9+DETAIL_PROJETE.length;o.scorePour=r.length>sc+1?r[sc]:null;o.scoreContre=r.length>sc+1?r[sc+1]:null;return o;}),
     formeMatchs:formeJoueur(p.id)?.matchs||[],
-    saisons:passe.map(r=>({saison:r[0],club:s.clubs[r[1]]?.name||'',matchs:r[2],moyenne:r[3]/10,essais:r[4],hommeDuMatch:r[5],plaquages:r.length>6?r[6]:null,metres:r.length>7?r[7]:null})),
+    saisons:passe.map(r=>({saison:r[0],clubId:r[1],club:s.clubs[r[1]]?.name||'',matchs:r[2],moyenne:r[3]/10,essais:r[4],hommeDuMatch:r[5],plaquages:r.length>6?r[6]:null,metres:r.length>7?r[7]:null})),
     // Équipe-type de la saison en cours (sélections) et équipes de la saison (repères de carrière).
     selections:courant?Object.values(st.reg||{}).reduce((n,reg)=>n+(reg[p.id]?.[4]||0),0):0,
     distinctions:(st.saisons||[]).filter(f=>f.ids.includes(p.id)).map(f=>({type:'xv-saison',saison:f.saison,libelleSaison:saisonLabel(s,f.saison),championnat:nomLigueAffiche(s,f.ligue),moyenne:f.moy[f.ids.indexOf(p.id)]/10,matchs:f.matchs[f.ids.indexOf(p.id)]})).reverse(),

@@ -27,6 +27,7 @@ signal ouverture_demandee(cible: Dictionary)
 const Charte = preload("res://ui/charte.gd")
 const Amicaux = preload("res://ui/amicaux.gd")
 const Semaine = preload("res://ui/semaine_defile.gd")
+const Selections = preload("res://ui/international_view.gd")
 ## Fond ou filet invisible.
 const RIEN := Color(Charte.PANNEAU, 0.0)
 const MONTHS := ["JANV.", "FÉVR.", "MARS", "AVRIL", "MAI", "JUIN", "JUIL.", "AOÛT", "SEPT.", "OCT.", "NOV.", "DÉC."]
@@ -66,6 +67,8 @@ const SERVICE_CATEGORIE := {
 	"competition": "com", "meteo": "com", "formation": "clu", "moments": "clu",
 }
 const TYPES_SELECTION := Semaine.TYPES_SELECTION
+## Arrêts qui gardent leur motif pour le sélectionneur seul : ceux de la sélection ou du jeu, pas ceux du club quitté.
+const MOTIFS_SELECTION := ["international", "match", "limite", "arret", "blocage", "calendrier", "ouverture", "doublon"]
 ## Visage d'un courrier (médical : joueur concerné ou médecin ; joueur qui signe), règle commune avec la Réception et le Bureau.
 const ExpediteurCourrier = preload("res://ui/immersive08/expediteur_courrier.gd")
 
@@ -106,6 +109,15 @@ var _next_line := Label.new()
 var _halt_carre := Panel.new()
 var _lien_calendrier := Button.new()
 var _lien_reception := Button.new()
+## Arrêt « Effectif au 1er juillet » (effectif_juillet_corps.gd) : corps à la place du fil, « Plus tard » à la place de « Fermer ».
+var _lien_juillet := Button.new()
+var _fil_corps: Control
+var _corps_juillet := VBoxContainer.new()
+var _juillet := false
+## Palier de l'alerte « Effectif au 1er juillet » réellement montrée à l'arrivée (fenêtre ouverte) : confirmé au moteur à l'appui suivant
+## sur Continuer (stops.alerteVue) ; -1 sinon. Une fenêtre fermée pendant l'avance ne la compte jamais.
+var alerte_vue_palier := -1
+var _affiche_pied: Control
 var _halt_texte := Label.new()
 var _halt_touche := Label.new()
 var _nouveaux := PanelContainer.new()
@@ -170,7 +182,13 @@ func _ready() -> void:
 	_pile.add_child(_tete())
 	_pile.add_child(_semaine())
 	_pile.add_child(_motif())
-	_pile.add_child(_fil())
+	_fil_corps = _fil()
+	_pile.add_child(_fil_corps)
+	_corps_juillet.name = "ContinueProgressJuillet"
+	_corps_juillet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_corps_juillet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corps_juillet.hide()
+	_pile.add_child(_corps_juillet)
 	_pile.add_child(_pied())
 	_closing.one_shot = true
 	add_child(_closing)
@@ -265,6 +283,23 @@ func _pied() -> Control:
 	pied.name = "ContinueProgressFooter"
 	pied.add_theme_constant_override("separation", 12)
 	pied.add_child(_bouton_arret())
+	_lien_juillet.name = "ContinueProgressJuilletLink"
+	_lien_juillet.text = "Après le 1er juillet →"
+	_lien_juillet.custom_minimum_size = Vector2(0, 40)
+	_lien_juillet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_lien_juillet.focus_mode = Control.FOCUS_ALL
+	_lien_juillet.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_lien_juillet.add_theme_font_override("font", Charte.TITRE_GRAS)
+	_lien_juillet.add_theme_font_size_override("font_size", 18)
+	# Action principale de l'arrêt (maquette A') : le seul aplat doré de la fenêtre, texte sombre.
+	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: _lien_juillet.add_theme_color_override(k, Charte.PANNEAU)
+	_lien_juillet.add_theme_stylebox_override("normal", Charte.style_pilule(Charte.OR, Charte.OR, 20, 4))
+	_lien_juillet.add_theme_stylebox_override("hover", Charte.style_pilule(Charte.OR.lightened(0.18), Charte.OR.lightened(0.18), 20, 4))
+	_lien_juillet.add_theme_stylebox_override("pressed", Charte.style_pilule(Charte.OR.darkened(0.12), Charte.OR, 20, 4))
+	_lien_juillet.add_theme_stylebox_override("focus", Charte.style_pilule(Charte.OR, Charte.IVOIRE, 20, 4))
+	_lien_juillet.pressed.connect(func() -> void: _ouvrir({"route": "Effectif", "planificateur": 1}))
+	_lien_juillet.hide()
+	pied.add_child(_lien_juillet)
 	for lien: Array in [[_lien_calendrier, "ContinueProgressCalendarLink", "Calendrier →", "Calendrier"], [_lien_reception, "ContinueProgressInboxLink", "Réception →", "Réception"]]:
 		var b: Button = lien[0]
 		b.name = lien[1]
@@ -287,7 +322,8 @@ func _pied() -> Control:
 	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pied.add_child(vide)
-	pied.add_child(_affiche())
+	_affiche_pied = _affiche()
+	pied.add_child(_affiche_pied)
 	_style_label(_range, "", 30, Charte.IVOIRE, Charte.TITRE_EXTRA, HORIZONTAL_ALIGNMENT_RIGHT)
 	_range.name = "ContinueProgressRange"
 	_range.custom_minimum_size = Vector2(230, 0)
@@ -563,6 +599,7 @@ func begin(context: Dictionary, animate: bool = true) -> void:
 	stop_button.show()
 	close_button.hide()
 	_habiller_bas()
+	_mode_juillet(false)
 	title.text = ""
 	title.hide()
 	# Pendant l'avance : plus de ligne « Arrêt prévu » (choix de Léo, 04/12) ; l'arrêt visé guide seulement la barre du jour.
@@ -644,10 +681,11 @@ func _appui_bas() -> void:
 
 func _habiller_bas() -> void:
 	halt_button.disabled = running and stopping
-	_halt_texte.text = "Arrêter" if running else "Fermer"
+	_halt_texte.text = "Arrêter" if running else ("Plus tard" if _juillet else "Fermer")
 	_halt_texte.add_theme_color_override("font_color", Charte.PERTE if running else Charte.IVOIRE)
 	_halt_carre.visible = running
-	_halt_touche.visible = running
+	_halt_touche.text = "Espace" if running else "Échap"
+	_halt_touche.visible = running or _juillet
 	var trait_c: Color = Charte.PERTE if running else Charte.IVOIRE_3
 	halt_button.add_theme_stylebox_override("normal", Charte.style_pilule(RIEN, trait_c))
 	for etat: String in ["hover", "pressed"]: halt_button.add_theme_stylebox_override(etat, Charte.style_pilule(Color(trait_c, 0.16), trait_c))
@@ -698,6 +736,7 @@ func _ouvrir(cible: Dictionary) -> void:
 
 ## Fin de l'avance : motif d'arrêt (libellé, détail), puis effacement. `model` : modèle rendu à l'arrêt (courriers).
 func finish(info: Dictionary, model: Dictionary = {}) -> void:
+	alerte_vue_palier = -1
 	running = false
 	stopping = false
 	_verdict_on = true
@@ -717,13 +756,18 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	# Option A (Léo, 04/12) : l'arrêt sur un courrier déjà dans le fil ne se répète pas ailleurs ; le courrier passe en
 	# tête, visible sans défiler. Tout autre motif reste affiché.
 	var motif_en_liste := not _mail_arret.is_empty() and _courriers.has(_mail_arret)
+	# Sélectionneur seul : un arrêt qui parle du club quitté (blessé, séance, offre, courrier masqué) n'affiche pas de motif.
+	var motif_du_club := _seul() and not str(stop.get("type", "")) in MOTIFS_SELECTION
 	if motif_en_liste: _filtre = ""
-	title.text = str(stop.get("label", "Avance arrêtée"))
+	title.text = "" if motif_du_club else str(stop.get("label", "Avance arrêtée"))
 	var queued := int(info.get("queued", 0))
-	if queued > 0: title.text += "  +%d" % queued
-	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null else ""
+	if queued > 0 and not motif_du_club: title.text += "  +%d" % queued
+	detail.text = str(stop.get("detail", "")) if stop.get("detail") != null and not motif_du_club else ""
 	detail.visible = not detail.text.is_empty() and not motif_en_liste
-	title.visible = not motif_en_liste
+	title.visible = not motif_en_liste and not motif_du_club
+	var projection: Variant = stop.get("projection")
+	var juillet := str(stop.get("type", "")) == "effectif_juillet" and projection is Dictionary and not motif_du_club
+	_mode_juillet(juillet, projection as Dictionary if juillet else {})
 	_rebuild_messages()
 	for id: String in _courriers.keys(): _deja_montres[id] = true
 	_montres_jour = jour
@@ -747,7 +791,39 @@ func finish(info: Dictionary, model: Dictionary = {}) -> void:
 	modulate.a = 1.0
 	_layout()
 	call_deferred("_layout")
+	# Arrêt de l'effectif : la fenêtre reste jusqu'à « Plus tard » (focus d'ouverture), « Après le 1er juillet → » ou la croix.
+	if _juillet:
+		alerte_vue_palier = int(stop.get("palier", -1))
+		halt_button.grab_focus.call_deferred()
+		return
 	_closing.start(VERDICT_SECONDS if _motion else VERDICT_SECONDS + 0.6)
+
+
+## Arrêt « Effectif au 1er juillet » : le corps de la maquette A' remplace le fil ; au pied « Plus tard » (Échap), puis
+## « Après le 1er juillet → », « Calendrier → » et la croix (ordre du clavier et de la manette) ; plus de lien Réception.
+func _mode_juillet(actif: bool, projection: Dictionary = {}) -> void:
+	_juillet = actif
+	for enfant: Node in _corps_juillet.get_children():
+		_corps_juillet.remove_child(enfant)
+		enfant.queue_free()
+	_corps_juillet.visible = actif
+	_fil_corps.visible = not actif
+	_lien_juillet.visible = actif
+	_lien_reception.visible = not actif
+	_affiche_pied.visible = not actif
+	# Le total « 36 → 31 » est en grand dans le corps : pas de second « 36 → 31 joueurs » sous le motif.
+	if actif: detail.visible = false
+	if actif:
+		_corps_juillet.add_child(load("res://ui/effectif_juillet_corps.gd").construire(projection, _model))
+		var chaine: Array[Control] = [halt_button, _lien_juillet, _lien_calendrier, close_button]
+		for i in chaine.size():
+			var suivant: Control = chaine[(i + 1) % chaine.size()]
+			var precedent: Control = chaine[(i + chaine.size() - 1) % chaine.size()]
+			chaine[i].focus_next = chaine[i].get_path_to(suivant)
+			chaine[i].focus_previous = chaine[i].get_path_to(precedent)
+			chaine[i].focus_neighbor_right = chaine[i].get_path_to(suivant)
+			chaine[i].focus_neighbor_left = chaine[i].get_path_to(precedent)
+	_habiller_bas()
 
 
 func dismiss() -> void:
@@ -799,7 +875,8 @@ func _show_date(iso: String) -> void:
 
 ## Chiffre de Gabi : moral du groupe du modèle ; rien quand le modèle ne le donne pas.
 func _show_gabi() -> void:
-	var valeur := Semaine.moral(_model)
+	# Le moral du modèle est celui du groupe du club : rien pour le sélectionneur seul.
+	var valeur := -1 if _seul() else Semaine.moral(_model)
 	var cle := "%d|%d" % [valeur, _moral_depart]
 	if cle == _gabi_cle: return
 	_gabi_cle = cle
@@ -813,12 +890,13 @@ func _show_gabi() -> void:
 func _show_calendar() -> void:
 	if _parts(_today).is_empty(): return
 	_grille_lundi = Semaine.lundi_de(_today)
-	_grille.remplir(Semaine.donnees(_model, _today, _courriers.values() + Semaine.courriers_du_modele(_model)), _today)
+	var semaine: Dictionary = _model_du_club()
+	_grille.remplir(Semaine.donnees(semaine, _today, _courriers.values() + Semaine.courriers_du_modele(semaine)), _today)
 
 
 func _compter() -> void:
 	# Le courrier qui a arrêté l'avance compte, même absent du modèle rendu, sauf s'il a déjà été montré.
-	var arret_hors_fil := 1 if not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
+	var arret_hors_fil := 1 if not _seul() and not _mail_arret.is_empty() and not _courriers.has(_mail_arret) and not _deja_montres.has(_mail_arret) else 0
 	var valeurs := [_seances_faites().size(), _blesses(), _courriers.size() + arret_hors_fil]
 	for i in _comptes.size():
 		var c: Array = _comptes[i]
@@ -830,10 +908,20 @@ func _compter() -> void:
 
 ## Séances du programme dont le jour est passé depuis le départ (règle du moteur : date antérieure au jour atteint).
 func _seances_faites() -> Array:
-	var planning: Variant = _model.get("calendarPlanning")
+	var planning: Variant = _model_du_club().get("calendarPlanning")
 	if not planning is Dictionary or not planning.get("sessions") is Array or _from.is_empty(): return []
 	return (planning.sessions as Array).filter(func(s: Variant) -> bool:
 		return s is Dictionary and str(s.get("date", "")) >= _from and str(s.get("date", "")) < _today)
+
+
+## Sélectionneur seul (ui/international_view.gd) : le modèle garde un club qu'il n'a plus.
+func _seul() -> bool:
+	return Selections.nation_only(_model)
+
+
+## Part du modèle propre au club (séances, effectif, calendrier, courrier) : rien pour le sélectionneur seul.
+func _model_du_club() -> Dictionary:
+	return {"meta": _model.get("meta", {}), "international": _model.get("international", {})} if _seul() else _model
 
 
 ## Joueurs blessés pendant la période : bulletins « blessure » reçus, puis blessures datées de l'effectif à l'arrivée.
@@ -841,7 +929,7 @@ func _blesses() -> int:
 	var ids := {}
 	for c: Dictionary in _courriers.values():
 		if str(c.get("type", "")) == "blessure" and c.get("joueur") != null: ids[str(c.joueur)] = true
-	var effectif: Variant = _model.get("squad")
+	var effectif: Variant = _model_du_club().get("squad")
 	if effectif is Array:
 		for p: Variant in effectif:
 			if not p is Dictionary or int(p.get("injury", 0)) <= 0: continue
@@ -949,7 +1037,7 @@ func _matchs_du_club() -> Array:
 	var own: Variant = _model.get("club", {}).get("id") if _model.get("club") is Dictionary else null
 	var out: Array = []
 	var cal: Variant = _model.get("calendar")
-	if own == null or not cal is Array: return out
+	if own == null or _seul() or not cal is Array: return out
 	for f: Variant in cal:
 		if not f is Dictionary or str(f.get("date", "")).length() < 10: continue
 		var h: Dictionary = f.get("home", {}) if f.get("home") is Dictionary else {}
@@ -970,6 +1058,9 @@ func _ajouter_courriers(liste: Array) -> void:
 	var neufs: Array[String] = []
 	for c: Variant in liste:
 		if not c is Dictionary or str(c.get("id", "")).is_empty(): continue
+		# Sans club : aucun courrier de club (la Réception n'en montre pas), seulement celui de la sélection et les lettres
+		# adressées au manager (poste proposé par un club).
+		if _seul() and not c.get("selection", false) and not load("res://ui/club_mail.gd").au_manager(c): continue
 		var id := str(c.id)
 		if not _courriers.has(id): neufs.append(id)
 		_courriers[id] = c
@@ -980,7 +1071,8 @@ func _ajouter_courriers(liste: Array) -> void:
 ## d'arrêt postérieurs à l'heure atteinte ne sont pas encore arrivés.
 func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	var mails: Variant = model.get("clubLife", {}).get("clubMail", {}).get("mails") if model.get("clubLife") is Dictionary and model.clubLife.get("clubMail") is Dictionary else null
-	if not mails is Array: return
+	if not mails is Array: mails = []
+	elif Selections.nation_only(model): mails = (mails as Array).filter(func(m: Variant): return load("res://ui/club_mail.gd").au_manager(m))
 	var horloge: Dictionary = model.get("meta", {}).get("horloge", {}) if model.get("meta") is Dictionary and model.meta.get("horloge") is Dictionary else {}
 	var heures: Dictionary = horloge.get("courriers", {}) if horloge.get("courriers") is Dictionary else {}
 	var maintenant := str(horloge.get("heure", ""))
@@ -1001,6 +1093,7 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 		liste.append({"id": str(m.id), "date": str(m.date), "heure": heure, "categorie": str(m.get("categorie", "")),
 			"categorieLabel": str(m.get("categorieLabel", "")), "expediteur": str(m.get("expediteur", "")), "sujet": str(m.get("sujet", "")),
 			"type": m.get("type"), "joueur": m.get("joueur"), "club": m.get("club"), "agent": m.get("agent")})
+	liste.append_array(_courriers_internationaux(model, to))
 	# Une tranche a pu montrer un courrier du jour d'arrêt plus tardif que l'heure atteinte : il n'est pas encore arrivé.
 	var retires := false
 	if maintenant.length() == 5:
@@ -1013,10 +1106,30 @@ func _courriers_du_modele(model: Dictionary, to: String) -> void:
 	_ajouter_courriers(liste)
 
 
+## Sélectionneur seul : courrier des sélections (`international.mail`, hors `clubMail`) arrivé pendant l'avance, avec
+## l'identifiant, l'objet, l'expéditeur et l'heure de la Réception (reception_canvas.gd : début de journée du moteur, jamais
+## après l'horloge le jour même), service Sélections. Ceux du jour de départ y étaient déjà. Club et double poste : inchangé.
+func _courriers_internationaux(model: Dictionary, to: String) -> Array:
+	var liste: Array = []
+	if not Selections.nation_only(model): return liste
+	var Reception: Script = load("res://ui/immersive08/reception_canvas.gd")
+	var horloge: Variant = model.get("meta", {}).get("horloge") if model.get("meta") is Dictionary else null
+	var maintenant := str(horloge.get("heure", "")) if horloge is Dictionary else ""
+	var debut := "%02d:%02d" % [Reception.DEBUT_JOURNEE / 60, Reception.DEBUT_JOURNEE % 60]
+	for event: Dictionary in Reception.international_mail(model):
+		var id := "international:" + str(event.id)
+		var d := str(event.get("date", ""))
+		if _deja_montres.has(id) or d.length() < 10 or d <= _from or (to.length() >= 10 and d > to): continue
+		var heure := maintenant if d == to and maintenant.length() == 5 and maintenant < debut else debut
+		liste.append({"id": id, "date": d, "heure": heure, "categorie": "", "categorieLabel": "", "expediteur": "Fédération",
+			"sujet": str(event.get("title", "Sélections internationales")), "type": null, "joueur": null, "club": null, "agent": null, "selection": true})
+	return liste
+
+
 # ---------------------------------------------------------------- fil et filtres
 
 static func service(c: Dictionary) -> String:
-	if str(c.get("type", "")) in TYPES_SELECTION: return "sel"
+	if str(c.get("type", "")) in TYPES_SELECTION or c.get("selection", false): return "sel"
 	return str(SERVICE_CATEGORIE.get(str(c.get("categorie", "")), "clu"))
 
 
@@ -1152,7 +1265,7 @@ func _remplir_repos() -> void:
 	var amical := _prochain_amical(officiel)
 	var f := officiel if amical.is_empty() else amical
 	var a := _derniere_nouvelle()
-	if a.is_empty(): a = _affiche_du_club(officiel)
+	if a.is_empty() and not _seul(): a = _affiche_du_club(officiel)
 	var gauche := _colonne_repos()
 	if not f.is_empty(): gauche.add_child(_repos_match(f))
 	var suite := _a_venir(f)

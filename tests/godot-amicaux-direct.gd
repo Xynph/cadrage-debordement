@@ -286,9 +286,24 @@ func run() -> void:
 	if plus == null: return finish()
 	# « Confier la fin » cliqué (vrai clic) pendant qu'une minute du direct est en route : le bouton n'est pas grisé, l'ordre est
 	# retenu et joué dès la réponse (plus de redonne), une seule fois, même redonné ; jamais envoyé quand le match est fini.
+	# Un temps fort peut recouvrir l'écran intermédiaire à cet instant : l'option « Confier la fin » prend alors le chemin du menu
+	# du match (écran caché), pas le panneau. Le test attend donc que l'écran intermédiaire soit de retour, puis choisit l'option
+	# dans la même image (vérification et choix sans attente entre les deux), puis attend l'apparition réelle du panneau.
+	var retour := Time.get_ticks_msec() + 60000
+	while Time.get_ticks_msec() < retour:
+		plus = noeud("MatchBetweenMore") as MenuButton
+		if plus != null: break
+		await settle(2)
+	check(plus != null, "moi : l'écran intermédiaire est revenu (menu Plus) avant « Confier la fin »")
+	if plus == null: return finish()
 	plus.get_popup().id_pressed.emit(2)
-	await settle(10)
-	var confirmer := noeud("MatchBetweenHandOverConfirm") as Button
+	var confirmer: Button = null
+	for image in 90:
+		confirmer = noeud("MatchBetweenHandOverConfirm") as Button
+		if confirmer != null: break
+		await process_frame
+	await settle(2)
+	confirmer = noeud("MatchBetweenHandOverConfirm") as Button
 	check(confirmer != null, "moi : panneau « Confier la fin à l'adjoint »")
 	if confirmer == null: return finish()
 	var delegations := func() -> int: return Array(app.bridge.sent_commands).count("delegate")

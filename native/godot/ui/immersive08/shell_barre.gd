@@ -16,6 +16,7 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Rail = preload("res://ui/immersive08/shell_rail.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Menu = preload("res://ui/menu_selection.gd")
 const Temps = preload("res://ui/barre_temps.gd")
 const Jauges = preload("res://ui/immersive08/jauges_reglement.gd")
 
@@ -260,15 +261,19 @@ static func date_caption(model: Dictionary) -> Array:
 static func _crumbs(app: Control) -> Array:
 	var national := Selections.nation_only(app.model)
 	var club: Dictionary = app.model.get("club", {}) if app.model.get("club") is Dictionary else {}
-	var identity := str(Selections.managed_team(app.model).get("name", "Sélection")) if national else G.club_name(club)
+	var identity := Selections.nom_poste(app.model) if national else G.club_name(club)
 	var result := []
 	result.append([identity, func():
-		if national: app._navigate("Sélections")
+		if national: Menu.ouvrir(app, "fiche")
 		elif not club.has("id") or not app.navigation_controller.open_entity({"kind":"club", "id":str(int(club.get("id", -1)))}): app._navigate("Club")])
 	var section := Rail.rail_section(app.route)
 	var section_root: String = section[1]
-	result.append([str(section[0]), func(): app._navigate(section_root)])
+	var entree: Array = Menu.entree(app) if national else []
+	if entree.is_empty(): result.append([str(section[0]), func(): app._navigate(section_root)])
+	else: result.append([str(entree[0]), func(): Menu.ouvrir(app, entree[1])])
 	var page := _page_caption(app)
+	# Sélection : la page porte le nom de son entrée, déjà dit.
+	if not entree.is_empty() and page == str(app.route): return result
 	if not page.is_empty() and page != str(section[0]):
 		var route: String = app.route
 		result.append([page, func(): app._navigate(route, true, true)])
@@ -285,7 +290,11 @@ static func _page_caption(app: Control) -> String:
 	# Liste du Recrutement : le fil d'Ariane dit aussi l'onglet courant (Besoins du club, Recherche, Joueurs suivis, Rapports).
 	if app.route == "Recrutement" and FichePage.actuelle(app).is_empty() and app.management_ui.get("market") is Dictionary:
 		if int(app.management_ui.market.get("immersive_tab", 0)) == Recruitment.Joker.ONGLET and Recruitment.Joker.disponible(app.model): return "Joker médical"
-		return str(Recruitment.TABS[clampi(int(app.management_ui.market.get("immersive_tab", 0)), 0, Recruitment.TABS.size() - 1)])
+		if int(app.management_ui.market.get("immersive_tab", 0)) == Recruitment.Emprunts.ONGLET and Recruitment.Emprunts.disponible(app): return "Prêts"
+		var courant: Dictionary = app.management_ui.market
+		var onglet_marche := int(courant.get("immersive_tab", 2 if courant.get("followed", false) else 6))
+		if onglet_marche >= 6: return ["Joueurs", "Plan d’effectif", "Meilleur XV", "Recherches"][mini(onglet_marche - 6, 3)]
+		return str(Recruitment.TABS[clampi(onglet_marche, 0, Recruitment.TABS.size() - 1)])
 	# Tactique : le fil d'Ariane dit l'onglet courant (Consignes, Phases arrêtées, Entraînement, Finisseurs).
 	if app.route == "Composition" and int(app.management_ui.get("tactique_onglet", 0)) in [1, 2, 4, 5]: return str(["", "Consignes", "Phases arrêtées", "", "Entraînement", "Finisseurs"][int(app.management_ui.tactique_onglet)])
 	if app.route == Comparateur.ROUTE: return Comparateur.caption(app)
@@ -301,6 +310,7 @@ static func _page_caption(app: Control) -> String:
 		var onglet := int(app.management_ui.roster.get("immersive_tab", 0))
 		# Chargé ici et non en tête : la page Effectif dépend elle-même de la coque.
 		var vues: Array = load("res://ui/immersive08/squad_socle.gd").VUES
+		if onglet == 7: return "Capitaines"
 		if onglet > 0: return str(vues[onglet]) if onglet < vues.size() else "Prêts"
 	return {"Effectif":"Vue d'ensemble","Composition":"Composition", "Classements":"Classements", "Réception":"Courrier"}.get(app.route, app.route)
 
@@ -324,10 +334,15 @@ static func _place_crumbs(panel: Control, app: Control, crumbs: Array, left: flo
 		# Le dernier morceau (la page) se resserre jusqu'au plancher de 12 px avant tout « … ».
 		var size := 17.0
 		var room := maxf(40.0, right - x)
-		while Outils._fpx(size) > Outils._coque_floor and Outils._rw(font, str(shown[i][0]), size) + 8.0 > room: size -= 1.0
-		var width := minf(Outils._rw(font, str(shown[i][0]), size) + 8.0, room)
+		var texte := str(shown[i][0])
+		while Outils._fpx(size) > Outils._coque_floor and Outils._rw(font, texte, size) + 8.0 > room: size -= 1.0
+		# Encore trop long au plancher (fiche d'un joueur au nom long, petite fenêtre) : le nom seul, sans « Fiche joueur : »,
+		# plutôt qu'un nom coupé par « … » (choix réversible, à valider par Léo).
+		if last and Outils._rw(font, texte, size) + 8.0 > room and texte.begins_with("Fiche joueur : "):
+			texte = texte.trim_prefix("Fiche joueur : ")
+		var width := minf(Outils._rw(font, texte, size) + 8.0, room)
 		var crumb := Outils._shell_button("ImmersiveCrumb%d" % (first_index + i))
-		crumb.text = str(shown[i][0])
+		crumb.text = texte
 		crumb.tooltip_text = str(shown[i][0])
 		crumb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		crumb.add_theme_font_override("font", font)
@@ -448,8 +463,11 @@ static func _continue_button(panel: Control, app: Control, rect: Rect2) -> void:
 
 ## Recopie l'état de Continuer (texte court posé par main.gd) dans ses libellés visibles.
 static func sync_continue(app: Control) -> void:
-	var button := app.get("primary_button") as Button
-	if not is_instance_valid(button) or button.name != "ImmersiveContinue": return
+	# Bouton déjà libéré (barre reconstruite entre deux routes) : le cast direct plantait.
+	var brut: Variant = app.get("primary_button")
+	if not is_instance_valid(brut): return
+	var button := brut as Button
+	if button == null or button.name != "ImmersiveContinue": return
 	var label := button.get_node_or_null("ContinueLabel") as Label
 	var hint := button.get_node_or_null("ContinueHint") as Label
 	var rule := button.get_node_or_null("ContinueRule") as ColorRect
@@ -461,6 +479,7 @@ static func sync_continue(app: Control) -> void:
 	var rouge := not actions.is_empty()
 	# Imprévu en attente : sa fenêtre s'ouvre d'elle-même (avance, chargement, retour du moteur).
 	if rouge and str(actions[0].get("type", "")) == "imprevu": load("res://ui/imprevu_fenetre.gd").ouvrir.call_deferred(app)
+	if rouge and str(actions[0].get("type", "")) == "dilemme": load("res://ui/dilemme_fenetre.gd").ouvrir.call_deferred(app)
 	# TRAITEMENT pendant l'avance, MESSAGES quand des courriers de l'avance restent à lire (ui/barre_temps.gd) ; le rouge prime.
 	var etat: String = Temps.etat(app, rouge)
 	# Le courrier non lu se lit avant l'action obligatoire : le bouton dit ce que fait l'appui.
@@ -497,7 +516,8 @@ static func sync_continue(app: Control) -> void:
 	D.place(label, Rect2(24 + gauche, 0, maxf(40.0, label_room), height_ref))
 	_masquer_doublons(app, button, rouge)
 	_habiller_pied(app, rouge)
-	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + minf(Outils._rw(C.BOLD, label.text, label_size), maxf(40.0, label_room)) + 10.0, height_ref, app)
+	# La pastille suit la fin RÉELLE du libellé, même quand celui-ci, au plancher de 12 px, dépasse la place prévue (1280 × 720).
+	_habiller_action(button, label, rouge, actions.size(), 24.0 + gauche + Outils._rw(C.BOLD, label.text, label_size) + 10.0, height_ref, app)
 	Temps.habiller_bouton(button, label, etat, height_ref, app, Outils, label_size)
 	Temps.rafraichir(app)
 

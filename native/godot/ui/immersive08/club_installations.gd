@@ -128,10 +128,10 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 	var moral: Variant = app.model.meta.get("morale")
 	var chiffres := [
 		["ClubMorale", "Moral", G.n(moral) if moral != null else "—", "", Pastilles.BLEU, Rect2(18, 62, 96, 96)],
-		["ClubAvailable", "Disponibles", str(squad.size() - absents.size()), "/ %d" % squad.size(), Pastilles.VERT, Rect2(118, 62, 140, 96)]]
+		["ClubAvailable", "Disponibles", str(P.aptes(app.model)), "/ %d" % squad.size(), Pastilles.VERT, Rect2(118, 62, 140, 96)]]
 	for chiffre: Array in chiffres:
 		var zone: Rect2 = chiffre[5]
-		var bouton := _rangee(panneau, zone, str(chiffre[0]), "%s · %s %s · vestiaire" % [chiffre[1], chiffre[2], chiffre[3]], vers_vestiaire)
+		var bouton := _rangee(panneau, zone, str(chiffre[0]), "%s · %s %s · vestiaire" % [chiffre[1], chiffre[2], chiffre[3]], vers_vestiaire, false)
 		# Mini-courbe du moral au survol (relevé hebdomadaire du moteur).
 		if str(chiffre[0]) == "ClubMorale": preload("res://ui/mini_courbe_survol.gd").lier(app, bouton, "morale", "Moral du vestiaire")
 		var valeur := D.text(bouton, 6, 52, str(chiffre[2]), 48, chiffre[4], 800, 90)
@@ -169,7 +169,7 @@ static func _vestiaire(panneau: Panel, app: Control) -> void:
 		haut += RANG_VESTIAIRE
 	if montres < absents.size():
 		D.line(panneau, Vector2(18, haut), Vector2(largeur - 18, haut), Charte.FILET)
-		var reste := _rangee(panneau, Rect2(18, haut + 2, largeur - 36, RANG_VESTIAIRE - 4), "ClubAbsentMore", "Autres absents", func(): app._navigate("Effectif"))
+		var reste := _rangee(panneau, Rect2(18, haut + 2, largeur - 36, RANG_VESTIAIRE - 4), "ClubAbsentMore", "Autres absents", func(): app._navigate("Effectif"), false)
 		Kit.texte(reste, 54, 30, "+ %s" % P.plural(absents.size() - montres, "autre absent", "autres absents"), Charte.IVOIRE, 360, 18)
 		Kit.texte(reste, largeur - 44, 30, "→", Charte.IVOIRE_2, 30, 20, HORIZONTAL_ALIGNMENT_RIGHT)
 		haut += RANG_VESTIAIRE

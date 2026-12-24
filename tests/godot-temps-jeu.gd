@@ -112,6 +112,17 @@ func run() -> void:
 	for l in temps.find_children("*", "Label", true, false): valeurs.append((l as Label).text)
 	check("Rotation · 20′ de moyenne" in valeurs, "Primes : « Rotation · 20′ de moyenne » (%s)" % [valeurs])
 	contrat.queue_free()
+	# Prolongation fermée (contrat encore long : le moteur donne minYears 4 > maxYears 3) : jamais « 4 à 3 saisons ».
+	var ferme: Dictionary = player.duplicate(true)
+	ferme.renewal = {"available": false, "minYears": 4, "maxYears": 3, "salary": 4300, "fee": 5000, "reason": "Contrat trop long"}
+	var contrat_ferme := Panel.new()
+	app.add_child(contrat_ferme)
+	TempsJeu.primes(contrat_ferme, app, ferme, 730, 64, 84)
+	await settle()
+	for l in contrat_ferme.find_children("*", "Label", true, false):
+		var t := (l as Label).text
+		check(not (t.contains(" à ") and t.contains("saisons") and t.begins_with("4")), "Prolongation fermée : durée jamais inversée (« %s »)" % t)
+	contrat_ferme.queue_free()
 	# Prolongation (négociation avec l'agent) : cartes Rôle promis, demande de chaque rôle, clic = appliqué.
 	var body := VBoxContainer.new()
 	app.add_child(body)

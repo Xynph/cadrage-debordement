@@ -66,6 +66,7 @@ static func forget_subpages(m: Control, target: String) -> void:
 	# Sous-page du Staff (contrat, mentorat, engagements) : refermée en changeant d'écran.
 	m.management_ui.erase("club_page")
 	m.management_ui.erase("retour_mentorat")
+	m.management_ui.erase("retour_suivi")
 	m.management_ui.erase("charge_joueur")
 	# Sous-page de l'avant-match (délégation, espoir) : refermée dès qu'on change d'écran.
 	m.management_ui.erase("avant_page")
@@ -155,7 +156,7 @@ static func _liste_neuve(ancienne: Variant) -> Dictionary:
 
 static func reset_reception(m: Control, selected: String) -> void:
 	var inbox: Dictionary = Immersive.Reception._state(m)
-	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false, "garder_non_lus":{}}, true)
+	inbox.merge({"folder":0, "category":"Tous", "selected":selected, "oldest_first":false, "scroll":0, "press_opened":"", "activity_filter":"all", "expanded_threads":{}, "return_focus":false, "garder_non_lus":{}, "recherche":"", "recherche_ouverte":false}, true)
 
 ## « Continuer » arrêté sur la conférence obligatoire (et le rendez-vous de presse bloquant en Réception) : passe par son
 ## courrier, sélectionné et lu en Réception, qui ouvre la salle de presse. Sans conférence ouverte : la Réception.
@@ -189,7 +190,7 @@ static func next_day_available(m: Control) -> bool:
 	if not Immersive.Selections.current_fixture(m.model).is_empty() or m.model.get("meta",{}).get("canAdvanceSeason",false): return false
 	# Courrier obligatoire en attente : aucune avance (même d'un jour), le bouton rouge ouvre le courrier.
 	if not ActionObligatoire.en_attente(m.model).is_empty(): return false
-	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
+	var fixture: Variant = m.model.get("next")
 	return not CareerProgression.next_day(m.model.get("meta", {}), fixture).is_empty()
 
 ## Salle de presse ouverte (plein écran obligatoire) : ni « Continuer » ni « Jour suivant » n'agissent, même appelés
@@ -202,12 +203,12 @@ static func next_day_action(m: Control) -> void:
 	if not m.next_day_available():
 		m.primary_action()
 		return
-	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
+	var fixture: Variant = m.model.get("next")
 	var step := CareerProgression.next_day(m.model.get("meta", {}), fixture)
 	if not step.is_empty(): m._command(step.command, step.payload)
 
 static func daily_progression(m: Control) -> Dictionary:
-	var fixture: Variant = null if Immersive.Selections.nation_only(m.model) else m.model.get("next")
+	var fixture: Variant = m.model.get("next")
 	return CareerProgression.daily(m.model.get("meta", {}), fixture, m.route)
 
 ## Nom de l'écran OBLIGATOIRE où mène le prochain clic de Continuer, avec son nom dans le jeu (décision de Léo via le directeur,
@@ -256,7 +257,7 @@ static func primary_text(m: Control) -> String:
 
 ## Le prochain clic de Continuer lancerait le match du jour, confié au staff.
 static func match_au_staff(m: Control) -> bool:
-	if Immersive.Selections.nation_only(m.model) or not ConfirmationStaff.attend(m): return false
+	if not ConfirmationStaff.attend(m): return false
 	var daily: Dictionary = m._daily_progression()
 	if daily.is_empty(): return SeasonPreparation.data(m.model.get("meta", {})).is_empty()
 	return str(daily.get("route", "")) in ["Préparation", "Match"]

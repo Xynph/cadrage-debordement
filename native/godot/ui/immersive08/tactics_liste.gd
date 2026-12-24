@@ -51,6 +51,8 @@ const CATALOGUE := {
 ## La feuille de la sélection : ni moral, ni notes de match, ni contrat de club.
 const CATALOGUE_NATION := ["pos", "autres", "name", "info", "note", "condition", "age", "taille", "poids", "etat"]
 const ECART_COLONNES := 10.0
+## Petite fenêtre : les corps au plancher de 12 px élargissent les colonnes, l'écart cède la place.
+static func ecart_colonnes() -> float: return 6.0 if C.dense() else ECART_COLONNES
 ## Bande des colonnes composées, après le numéro de la feuille.
 const BANDE := Vector2(88.0, LARGEUR - 24.0)
 
@@ -161,7 +163,7 @@ static func _recherche(app: Control, bloc: Control, remplir: Callable) -> void:
 	champ.placeholder_text = "Nom…"
 	champ.text = str(etat.get("recherche", ""))
 	champ.add_theme_font_override("font", Charte.TEXTE)
-	champ.add_theme_font_size_override("font_size", maxi(12, C.px(18)))
+	champ.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(18)))
 	champ.add_theme_color_override("font_color", Charte.IVOIRE)
 	champ.add_theme_color_override("font_placeholder_color", Charte.IVOIRE_2)
 	champ.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PILULE, 8))
@@ -223,7 +225,7 @@ static func _connues(app: Control) -> Array:
 static func _tailles(app: Control) -> Dictionary:
 	var tailles := {}
 	var k := 1.12 if C.dense() else 1.0
-	for cle: String in CATALOGUE: tailles[cle] = [CATALOGUE[cle][1] * k, CATALOGUE[cle][2] * k]
+	for cle: String in CATALOGUE: tailles[cle] = [CATALOGUE[cle][1] * k, CATALOGUE[cle][2] * (1.04 if C.dense() and cle != "info" else k)]
 	# Une valeur n'est jamais coupée : aux petites fenêtres le plancher de police élargit le texte, la colonne suit
 	# (« 200 cm » devenait « 200 c » à 1280, 10/12/2026).
 	var corps := maxi(C.plancher, C.px((23 if C.dense() else 18) - 1))
@@ -259,10 +261,10 @@ static func places(app: Control) -> Dictionary:
 	if vue.is_empty(): return origine
 	var tailles := _tailles(app)
 	var ordre := vue.duplicate()
-	vue = ColonnesVue.qui_tiennent(ordre, tailles, BANDE.y - BANDE.x, ECART_COLONNES, "name")
+	vue = ColonnesVue.qui_tiennent(ordre, tailles, BANDE.y - BANDE.x, ecart_colonnes(), "name")
 	var bande := _bande(vue)
-	if bande != BANDE: vue = ColonnesVue.qui_tiennent(vue, tailles, bande.y - bande.x, ECART_COLONNES, "name")
-	var posees := ColonnesVue.disposer(vue, tailles, bande.x, bande.y, ECART_COLONNES, 40.0)
+	if bande != BANDE: vue = ColonnesVue.qui_tiennent(vue, tailles, bande.y - bande.x, ecart_colonnes(), "name")
+	var posees := ColonnesVue.disposer(vue, tailles, bande.x, bande.y, ecart_colonnes(), 40.0)
 	var resultat := {"grip": origine.grip, "slot": origine.slot}
 	for cle: String in vue: resultat[cle] = posees[cle]
 	var cote: float = origine.face[1]
@@ -314,10 +316,10 @@ static func fenetre_colonnes(app: Control, page: Control) -> void:
 	for cle: String in _connues(app):
 		var coche: bool = cle in ordre
 		var avec := _bande(ordre + [cle])
-		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ECART_COLONNES) > avec.y - avec.x
+		var plein: bool = not coche and ColonnesVue.largeur_mini(ordre + [cle], tailles, ecart_colonnes()) > avec.y - avec.x
 		entrees.append({"cle": cle, "titre": CATALOGUE[cle][0], "coche": coche, "bloque": cle == "name" or plein})
 	var bande := _bande(ordre)
-	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ECART_COLONNES) / (bande.y - bande.x),
+	ColonnesVue.ouvrir(page, entrees, ColonnesVue.largeur_mini(ordre, tailles, ecart_colonnes()) / (bande.y - bande.x),
 		func(cle: String): _basculer_colonne(app, cle), func(): _colonnes_d_origine(app))
 
 ## Bouton « Colonnes » après les onglets de la feuille ; étroit (icône seule) si les filtres arrivent jusque-là.
@@ -424,7 +426,7 @@ static func _entete(app: Control, entete: Control, cols: Dictionary) -> void:
 		tri.alignment = HORIZONTAL_ALIGNMENT_CENTER if centre else HORIZONTAL_ALIGNMENT_LEFT
 		tri.clip_text = true
 		tri.add_theme_font_override("font", Kit.texte_gras())
-		tri.add_theme_font_size_override("font_size", maxi(12, C.px(15)))
+		tri.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(15)))
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			tri.add_theme_color_override(etat, Charte.IVOIRE if actif or cle == "note" else Charte.IVOIRE_3)
 		var plat := C.box(Color.TRANSPARENT, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
@@ -473,11 +475,7 @@ static func _relations(app: Control) -> Dictionary:
 
 ## Forme : moyenne des dernières notes de match (5 au plus), ou null.
 static func forme(app: Control, id: String) -> Variant:
-	var notes := NotesMatch.forme(NotesMatch.joueur(app.model, id))
-	if notes.is_empty(): return null
-	var total := 0.0
-	for v: Variant in notes: total += float(v)
-	return total / notes.size()
+	return NotesMatch.forme_moyenne(app.model, id)
 
 static func _valeur(app: Control, entree: Dictionary, cle: String, ctx: Dictionary) -> Variant:
 	var person: Dictionary = entree.person
@@ -786,7 +784,7 @@ static func _ligne(app: Control, parent: Control, zone: Rect2, entree: Dictionar
 	parent.add_child(bouton)
 	# Survol commun à toutes les listes du jeu ; la place choisie garde son voile doré, comme son maillot.
 	bouton.focus_mode = Control.FOCUS_ALL
-	SurvolLigne.appliquer(bouton, choisi, Charte.VOILE_DORE if choisi else Charte.PANNEAU, app.accent).sans_rayure = true
+	SurvolLigne.appliquer(bouton, choisi, Charte.VOILE_DORE if choisi else Charte.PANNEAU, app.accent)
 	D.place(bouton, zone)
 	Selection.wire(bouton, app, id, slot, slot, str(person.get("name", "Poste vacant")))
 	Vertical.glisser(app, bouton, person, slot >= 0)

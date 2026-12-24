@@ -63,6 +63,22 @@ func run() -> void:
 	check(classement.all(func(r: Dictionary): return r.has("gagnes") and r.has("forme")), "V / N / D et forme projetés par le moteur")
 	for k in (journee.get("matchs", []) as Array).size(): check(ecran.find_child("ApresMatchAutreMatch%d" % k, true, false) != null, "Autre match de la journée n° %d" % k)
 	check(ecran.find_child("ApresMatchVerdict", true, false) != null and ecran.find_child("ApresMatchValider", true, false) != null, "Verdict et Valider le résultat")
+	# 1280 × 720 : toute la page tient dans la fenêtre (la légende des zones sur une seule ligne l'élargissait au-delà).
+	root.size = Vector2i(1280, 720)
+	await settle(12)
+	var petit := apres()
+	check(petit != null, "1280 × 720 : l'après-match reste affiché")
+	if petit != null:
+		var debordent: Array[String] = []
+		for nom: String in ["ApresMatchBandeau", "ApresMatchClassement", "ApresMatchNotes", "ApresMatchValider"]:
+			var c := petit.find_child(nom, true, false) as Control
+			if c == null or not c.is_visible_in_tree(): continue
+			if c.get_global_rect().end.x > 1281.0 or c.get_global_rect().end.y > 721.0: debordent.append("%s %s" % [nom, str(c.get_global_rect())])
+		var legende := petit.find_child("ApresMatchLegende", true, false)
+		check(legende != null and legende is HFlowContainer, "1280 × 720 : la légende des zones passe à la ligne (elle élargissait la page)")
+		check(debordent.is_empty(), "1280 × 720 : bandeau, classement, notes et validation dans la fenêtre " + str(debordent))
+	root.size = Vector2i(1920, 1080)
+	await settle(12)
 	# Un club du classement : sa fiche s'ouvre, le match reste à valider.
 	var adverse := {}
 	for r: Variant in classement:

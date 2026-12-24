@@ -11,6 +11,7 @@ const Charte = preload("res://ui/charte.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
 const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
 const Fenetres = preload("res://ui/contextual/recap_saison_fenetres.gd")
+const ManetteValider = preload("res://ui/manette_valider.gd")
 const TEXTE_CONFIRMATION := "Les contrats arrivés à échéance sont réglés et les mouvements de division sont appliqués. Commencer la saison suivante ?"
 var failures: Array[String] = []
 var checks := 0
@@ -92,7 +93,7 @@ func reussie() -> Dictionary:
 		if i < 2: zone = {"kind":"semi", "label":"Demies"}
 		elif i < 6: zone = {"kind":"quarter", "label":"Quarts"}
 		elif i == 13: zone = {"kind":"relegation", "label":"Relégation"}
-		standings.append({"rank":i + 1, "club":clubs[i], "won":s[0], "drawn":s[1], "lost":s[2], "diff":s[3], "bonus":s[4], "points":s[5],
+		standings.append({"rank":i + 1, "club":clubs[i], "played":26, "won":s[0], "drawn":s[1], "lost":s[2], "pf":500 + s[3] / 2, "pa":500 - s[3] / 2, "diff":s[3], "bonus":s[4], "points":s[5],
 			"zone":zone, "champion":i == 2, "finalist":i == 0, "mine":i == 2})
 	var resultats := "DNDVVVVDVVVVVDVDVDVVVDVDVV"
 	var rangs := [9, 11, 9, 9, 8, 5, 4, 6, 5, 5, 5, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
@@ -159,6 +160,13 @@ func reussie() -> Dictionary:
 			"met":3, "total":4, "trustStart":68, "trustEnd":84},
 		"fans":{"mood":81, "moraleStart":74, "moraleEnd":86},
 		"contracts":[liste[7].merged(decisions), liste[8].merged(decisions), liste[4].merged(decisions), joueur("zero", "Ewan ZEROMATCH", "Ailier", 22, {"matchs":0, "moyenne":null, "essais":0, "points":0, "minutes":0, "hommeDuMatch":0, "ratingStart":50, "rating":52}).merged(decisions)], "trophies":["Champion de Division d’accession anglaise"],
+		"soiree":{"revelation":liste[5], "departs":[joueur("cazalis", "Yvan Cazalis", "Talonneur", 36, {"matchs":18, "moyenne":7.1, "raison":"retraite"}),
+				joueur("rouvier", "Mathieu Rouvier", "Pilier gauche", 31, {"matchs":15, "moyenne":6.6, "raison":"contrat"}),
+				joueur("vasseur", "Paul Vasseur", "Ailier", 24, {"matchs":9, "moyenne":6.2, "raison":"transfert", "vers":"Alder Fen XV"}),
+				joueur("denis", "Hugo Denis", "Centre", 29, {"matchs":4, "moyenne":null, "raison":"contrat"})],
+			"arrivees":[joueur("vidalenc", "Tom Vidalenc", "Demi d’ouverture", 25, {"matchs":22, "moyenne":7.4, "de":"Meadowbridge Rovers"}),
+				joueur("ndour", "Ismaël Ndour", "Deuxième ligne", 24, {"matchs":20, "moyenne":7.0, "de":"Greycliff Ravens"})],
+			"prochaine":{"label":"2027-2028", "effectif":38, "masse":8400000}},
 		"grades":{"res":"A", "jou":"A", "rel":"B+", "fin":"B", "sup":"A", "con":"B+", "gen":"A-"},
 		"mentions":{"res":"Excellent", "jou":"Excellent", "rel":"Bien", "fin":"Assez bien", "sup":"Excellent", "con":"Bien", "gen":"Très bien"},
 		"quotes":{"res":"De la 11e place au titre.", "jou":"Quatre des nôtres dans le XV.", "rel":"Trop de blessures, belle relève.",
@@ -370,6 +378,42 @@ func capturer(nom: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(captures.path_join(nom + ".png"))
 
+## Rejoue la traduction de main.gd (A -> Entrée) devant la FakeApp.
+class RelaisManette extends Node:
+	func _input(event: InputEvent) -> void:
+		if load("res://ui/manette_valider.gd").traduire(event): get_viewport().set_input_as_handled()
+
+func bouton_manette(index: int) -> void:
+	for appui in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = index
+		e.pressed = appui
+		Input.parse_input_event(e)
+		await process_frame
+	await settle(3)
+
+## Soirée : Entrée (clavier) et A (manette) = « Continuer », un appui = une seule page, rien pendant une attente.
+func soiree_valider(app: FakeApp, vue: Control) -> void:
+	var relais := RelaisManette.new()
+	root.add_child(relais)
+	vue.aller(0)
+	await settle(3)
+	check(vue.cle_page() == "soiree", "Soirée valider : départ sur la Soirée")
+	await touche(KEY_ENTER)
+	check(vue.page == 1, "Soirée : Entrée = Continuer, une seule page (page %d)" % vue.page)
+	vue.aller(0)
+	await settle(3)
+	await bouton_manette(JOY_BUTTON_A)
+	check(vue.page == 1, "Soirée : A de la manette = Continuer, une seule page (page %d)" % vue.page)
+	vue.aller(0)
+	await settle(3)
+	app.waiting = true
+	await touche(KEY_ENTER)
+	await bouton_manette(JOY_BUTTON_A)
+	check(vue.page == 0, "Soirée : ni Entrée ni A pendant une attente du moteur (page %d)" % vue.page)
+	app.waiting = false
+	relais.queue_free()
+
 func touche(code: Key) -> void:
 	for appui in [true, false]:
 		var e := InputEventKey.new()
@@ -403,6 +447,7 @@ func run() -> void:
 	root.add_child(director)
 	for variante: String in ["reussie", "ratee"]:
 		await parcours(app, director, variante)
+	await recit_scenario(app, director)
 	# Accords et entiers : « 1 match », « 2 matchs », légendes au singulier, flottants entiers redevenus entiers.
 	check(Outils.accord(1, "match") == "1 match" and Outils.accord(0, "match") == "0 match" and Outils.accord(14.0, "match") == "14 matchs", "accord : 1 match, 14 matchs")
 	check(Outils.milliers(3850) == "3 850" and Outils.milliers(-1200.0) == "−1 200" and Outils.milliers(null) == "—" and Outils.milliers("x") == "—", "milliers : nombre espacé, null sans erreur")
@@ -420,6 +465,115 @@ func run() -> void:
 	director.free()
 	print("RECAP_SAISON_CHECKS ", JSON.stringify({"checks":checks, "failures":failures}))
 	quit(0 if failures.is_empty() else 1)
+
+## Récits produits par le VRAI moteur (scripts/generer-recit-godot.cjs → tests/fixtures/godot-recit-cas.json) posés sur la
+## saison réussie : clubs, journées, finale et verdict viennent du fichier, `recit` est la sortie de recit-saison.cjs.
+func recit_cas(nom: String) -> Dictionary:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string((get_script() as Script).resource_path.get_base_dir().path_join("fixtures/godot-recit-cas.json")))
+	var cas: Dictionary = data[nom]
+	var r := reussie()
+	var clubs: Array = []
+	for i in (cas.clubs as Array).size(): clubs.append(club(i + 1, cas.clubs[i][0], cas.clubs[i][1], cas.clubs[i][2]))
+	var longs: bool = not nom.begins_with("reussie")
+	for i in 14:
+		r.standings[i].club = clubs[i]
+		if longs and r.standings[i].zone is Dictionary:
+			if r.standings[i].zone.kind == "semi": r.standings[i].zone = {"kind":"semi", "label":"Demi-finale directe"}
+			elif r.standings[i].zone.kind == "relegation": r.standings[i].zone = {"kind":"relegation", "label":"Barrage d’accession"}
+	r.club = clubs[2]
+	var rounds: Array = []
+	for i in (cas.rounds as Array).size():
+		var x: Array = cas.rounds[i]
+		rounds.append({"round":i + 1, "opponent":clubs[int(x[0])], "home":x[3], "score":x[4], "result":x[1], "rank":int(x[2])})
+	r.rounds = rounds
+	var h: Variant = cas.highlight
+	if h is Dictionary: r.highlight = {"label":h.label, "reason":h.reason, "opponent":clubs[int(h.club)], "score":h.score, "won":h.won}
+	else: r.highlight = null
+	r.verdict = cas.verdict
+	r["recit"] = cas.recit
+	return r
+
+## Récit réduit au verdict (aucun fait marquant) : état « vide », écrit à la main car le moteur donne toujours un début dès qu'il y a des matchs.
+func recit_vide() -> Dictionary:
+	var r := reussie()
+	r["recit"] = {"titre":"2026-2027", "club":r.club.name, "parties":[{"cle":"verdict", "texte":"Champion.",
+		"ref":{"code":"champion", "mot":"CHAMPION", "rang":3, "sur":14, "victoires":17, "nuls":1, "defaites":8}}]}
+	return r
+
+## Pastilles et tuiles du Récit : aucune ne recouvre une autre, toutes dans le panneau noir (rien « sous » les tuiles).
+func recit_recouvrements(vue: Control) -> Array:
+	var blocs: Array = []
+	for c: Control in vue.find_children("RecapRecit*", "Button", true, false):
+		if c.is_visible_in_tree() and (c.name.begins_with("RecapRecit_") or c.name.begins_with("RecapRecitChiffre_")): blocs.append(c)
+	var panneau: Control = vue.find_child("RecapRecitPanneau", true, false)
+	var fautes: Array = []
+	for i in blocs.size():
+		var a: Rect2 = (blocs[i] as Control).get_global_rect()
+		if panneau != null and not panneau.get_global_rect().grow(1.0).encloses(a): fautes.append("%s hors du panneau" % blocs[i].name)
+		for j in range(i + 1, blocs.size()):
+			if a.grow(-1.0).intersects((blocs[j] as Control).get_global_rect().grow(-1.0)): fautes.append("%s sur %s" % [blocs[i].name, blocs[j].name])
+	return fautes
+
+## Étape « Récit » (page 2) : huit étapes quand le moteur écrit un récit, sept sans (ancienne sauvegarde) ; trois états (vide,
+## normal, plein) aux trois tailles : aucun texte coupé, un seul aplat doré, chaque pastille ouvre sa petite fenêtre.
+func recit_scenario(app: FakeApp, director: Node) -> void:
+	app.model = modele(JSON.parse_string(JSON.stringify(reussie())))
+	app.confirms.clear()
+	app.commands.clear()
+	await taille(app, Vector2i(2560, 1440))
+	MainNavigation.primary_action(app)
+	await settle()
+	var vue: Control = director.view
+	check(director.recap_ouvert() and vue != null, "récit : le récap s'ouvre sans récit")
+	if vue == null: return
+	check(vue.etapes.size() == 7 and not vue.etapes.map(func(e: Dictionary) -> String: return e.cle).has("rec"), "récit : sans recap.recit, sept étapes et pas de Récit (%d)" % vue.etapes.size())
+	for etat: String in ["reussie_normal", "reussie_plein", "vide", "quatre_longs", "serie", "depart"]:
+		var r := recit_vide() if etat == "vide" else recit_cas(etat)
+		app.model = modele(JSON.parse_string(JSON.stringify(r)))
+		vue.update_frame(app.model)
+		await settle(3)
+		check(vue.etapes.size() == 8 and str(vue.etapes[1].cle) == "rec" and str(vue.etapes[1].libelle) == "Récit", "récit %s : huit étapes, Récit juste après la Soirée" % etat)
+		vue.aller(0)
+		await settle(3)
+		vue.suivant()
+		await settle(3)
+		check(vue.cle_page() == "rec" and vue.page == 1, "récit %s : Suivant depuis la Soirée mène au Récit" % etat)
+		for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			await taille(app, res)
+			vue.aller(1)
+			await settle(3)
+			var toile: Control = vue.find_child("RecapToile", true, false)
+			var fautes := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue) + entiers_decimaux(vue) + pastilles_inertes(vue)
+			check(fautes.is_empty(), "récit %s %s : aucun texte coupé, police ≥ 13 px, pastilles cliquables %s" % [etat, res, str(fautes.slice(0, 4))])
+			check(aplats_dores(vue) == 1, "récit %s %s : un seul aplat doré (%d)" % [etat, res, aplats_dores(vue)])
+			var sig := sigles_debordent(vue)
+			check(sig.is_empty(), "récit %s %s : sigles contenus dans les écussons %s" % [etat, res, str(sig.slice(0, 3))])
+			var rec := recit_recouvrements(vue)
+			check(rec.is_empty(), "récit %s %s : aucune pastille ni tuile n'en recouvre une autre, toutes dans le panneau %s" % [etat, res, str(rec.slice(0, 4))])
+			await capturer("recit-%s-%dx%d" % [etat, res.x, res.y])
+		await taille(app, Vector2i(1920, 1080))
+		vue.aller(1)
+		await settle(3)
+		var zones := vue.find_children("RecapRecit_*", "Button", true, false)
+		var attendu: int = (r.recit.parties as Array).size()
+		check(zones.size() == attendu, "récit %s : %d pastilles de fait (%d)" % [etat, attendu, zones.size()])
+		var chiffres := vue.find_children("RecapRecitChiffre_*", "Button", true, false)
+		check(chiffres.size() >= 2, "récit %s : tuiles de chiffres (%d)" % [etat, chiffres.size()])
+		for b: Button in zones + chiffres:
+			var nom := b.name
+			b.pressed.emit()
+			await settle(3)
+			check(vue.find_child("RecapFenetre_*", true, false) != null and vue.cle_page() == "rec", "récit %s : %s ouvre une petite fenêtre sans quitter le récap" % [etat, nom])
+			if etat == "reussie_plein" and nom in ["RecapRecit_epreuve", "RecapRecit_tournant"]: await capturer("recit-clic-%s-1920x1080" % nom.substr(10))
+			vue.fermer_fenetre()
+			await settle(2)
+		vue.aller(2)
+		await settle(3)
+		check(vue.cle_page() == "res", "récit %s : le Récit est suivi des Résultats" % etat)
+	await taille(app, Vector2i(2560, 1440))
+	director.recap_open = false
+	director.sync()
+	await settle()
 
 ## Saison sans données de supporters, de vestiaire ni de tribunes (champs présents mais nuls, comme le moteur les écrit
 ## quand l'humeur ou l'historique du vestiaire manque) et sans XV : aucune erreur, six écrans, jamais deux blocs l'un
@@ -449,6 +603,10 @@ func synthetique(app: FakeApp, director: Node) -> void:
 			var cle: String = vue.cle_page()
 			var toile: Control = vue.find_child("RecapToile", true, false)
 			check(toile.find_children("RecapPage_*", "Control", true, false).size() == 1, "synthétique %s écran %d : une seule page dessinée" % [res, i + 1])
+			if cle == "soiree":
+				soiree_controles(vue, toile, "synthétique %s" % res)
+				await capturer("recap-synthetique-%d-%s-%dx%d" % [i + 1, cle, res.x, res.y])
+				continue
 			var fautes := textes_coupes(vue, toile.get_global_rect()) + police_mini(vue) + ellipses(vue)
 			check(fautes.is_empty(), "synthétique %s écran %d : aucun texte coupé %s" % [res, i + 1, str(fautes.slice(0, 4))])
 			check(aplats_dores(vue) == 1, "synthétique %s écran %d : un seul aplat doré" % [res, i + 1])
@@ -468,7 +626,36 @@ func synthetique(app: FakeApp, director: Node) -> void:
 					for c: Control in contrats: check(not t.get_global_rect().intersects(c.get_global_rect()), "synthétique %s : contrats et titre « supporters » séparés" % res)
 				check(vue.find_child("RecapGroupe_Supporters", true, false) == null and vue.find_child("RecapGroupe_Vestiaire", true, false) == null, "synthétique %s : pas de barre sans chiffre" % res)
 			await capturer("recap-synthetique-%d-%s-%dx%d" % [i + 1, cle, res.x, res.y])
+	await soiree_valider(app, vue)
 	await touche(KEY_ESCAPE)
+
+## Soirée de fin de saison (page 1) : fenêtre entière dans l'écran, aucun texte coupé, texte affiché ≥ 11 px, un seul
+## aplat doré (« Continuer »), une seule note par ligne de joueur, aucune bulle de survol.
+func soiree_controles(vue: Control, soiree: Control, ou: String) -> void:
+	var carte: Control = soiree.find_child("RecapPage_soiree", true, false)
+	check(carte != null and Rect2(Vector2.ZERO, soiree.size).encloses(carte.get_global_rect()), ou + " soirée : fenêtre entière dans l'écran")
+	var echelle: float = carte.scale.x if carte != null else 1.0
+	var coupes: Array = []
+	var petits: Array = []
+	var bulles: Array = []
+	for n: Node in soiree.find_children("*", "Label", true, false):
+		var l := n as Label
+		if not l.is_visible_in_tree() or l.text.is_empty(): continue
+		var f: Font = l.get_theme_font("font")
+		var t := l.get_theme_font_size("font_size")
+		if f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x + 1.5: coupes.append(l.text)
+		# Initiales de repli d'un portrait sans photo (G.portrait, 12 px fixes, commun à tout le récap) : exemptées.
+		if float(t) * echelle < 10.95 and not (l.text.length() <= 2 and not l.get_parent() is Container): petits.append("%s (%.1f px)" % [l.text, float(t) * echelle])
+	for n: Node in soiree.find_children("*", "Control", true, false):
+		if (n as Control).tooltip_text != "": bulles.append(n.name)
+	check(coupes.is_empty(), ou + " soirée : aucun texte coupé " + str(coupes.slice(0, 4)))
+	check(petits.is_empty(), ou + " soirée : texte affiché ≥ 11 px " + str(petits.slice(0, 4)))
+	check(bulles.is_empty(), ou + " soirée : aucune bulle de survol " + str(bulles.slice(0, 4)))
+	check(aplats_dores(vue) == 1, ou + " soirée : un seul aplat doré (%d)" % aplats_dores(vue))
+	for nom: String in ["RecapSoireeMeilleur", "RecapSoireeRevelation"]:
+		var c: Node = soiree.find_child(nom, true, false)
+		if c != null: check(c.find_children("RecapSoireeNote", "", true, false).size() == 1, ou + " " + nom + " : une seule note")
+	check(soiree.find_children("RecapSoireeNous", "", true, false).size() == 1, ou + " soirée : notre ligne repérée dans le classement")
 
 func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	var recap := reussie() if variante == "reussie" else ratee()
@@ -489,9 +676,9 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	if vue == null: return
 	var nb := 7 if variante == "reussie" else 6
 	check(vue.etapes.size() == nb, variante + " : %d écrans (XV sauté sans XV de la saison)" % nb)
-	check(vue.find_child("RecapPrecedent", true, false).disabled, variante + " : Précédent grisé au 1er écran")
-	var verdict: Label = vue.find_child("RecapVerdict", true, false)
-	check(verdict != null and verdict.text == recap.verdict.word, variante + " : verdict lu dans le moteur")
+	check(vue.find_child("RecapPrecedent", true, false) == null and vue.find_child("RecapSuivant", true, false) != null, variante + " : la soirée n'a que son « Continuer »")
+	var verdict: Label = vue.find_child("RecapSoireeVerdict", true, false)
+	check(verdict != null and verdict.text == recap.verdict.word.substr(0, 1) + recap.verdict.word.substr(1).to_lower(), variante + " : verdict de la soirée lu dans le moteur")
 	# 2. Les écrans, aux deux tailles : textes entiers, un seul aplat doré, captures.
 	for res: Vector2i in [Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await taille(app, res)
@@ -499,6 +686,10 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			vue.aller(i)
 			await settle(3)
 			var toile: Control = vue.find_child("RecapToile", true, false)
+			if vue.cle_page() == "soiree":
+				soiree_controles(vue, toile, "%s %s" % [variante, res])
+				await capturer("recap-%s-1-soiree-%dx%d" % [variante, res.x, res.y])
+				continue
 			var fautes := textes_coupes(vue, toile.get_global_rect())
 			check(fautes.is_empty(), "%s %s écran %d : aucun texte coupé %s" % [variante, res, i + 1, str(fautes.slice(0, 4))])
 			check(aplats_dores(vue) == 1, "%s %s écran %d : un seul aplat doré (%d)" % [variante, res, i + 1, aplats_dores(vue)])
@@ -534,11 +725,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 		await taille(app, res)
 		vue.aller(0)
 		await settle(3)
-		var marquant: Node = vue.find_child("RecapMatchMarquant", true, false)
-		var adv: String = str(recap.highlight.opponent.abbr)
-		var mots: Array = labels(marquant).map(func(l: Label) -> String: return l.text)
-		check(adv in mots, "%s %s : match marquant, adversaire en clair (%s) %s" % [variante, res, adv, str(mots)])
-		check(mots.any(func(t: String) -> bool: return str(recap.highlight.reason).to_upper() in t), "%s %s : match marquant, motif dit %s" % [variante, res, str(mots)])
 		var idx_fin: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("fin")
 		vue.aller(idx_fin)
 		await settle(3)
@@ -573,32 +759,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 			var lf: Array = labels(vue.find_child("RecapFenetre_Joueur", true, false)).map(func(l: Label) -> String: return l.text)
 			check("M. TOUTES COMPÉT." in lf and "26" in lf, "%s %s : fenêtre du joueur du XV, matchs toutes compétitions %s" % [variante, res, str(lf)])
 			await touche(KEY_ESCAPE)
-		# Écran 1 : sous-libellés séparés des grands chiffres ; accents du nom du club loin du pied du verdict.
-		vue.aller(0)
-		await settle(3)
-		for nom_col: String in ["RecapSaisonReguliere", "RecapToutesCompetitions", "RecapPointsMarques", "RecapEssais"]:
-			var col: Node = vue.find_child(nom_col, true, false)
-			if col == null: continue
-			var ls: Array = labels(col)
-			var grand: Label = null
-			var sous: Label = null
-			for l: Label in ls:
-				if grand == null or l.get_theme_font_size("font_size") > grand.get_theme_font_size("font_size"): grand = l
-			for l: Label in ls:
-				if l.global_position.y > grand.global_position.y + 4.0: sous = l
-			if grand == null or sous == null: continue
-			var base_grand := grand.global_position.y + grand.get_theme_font("font").get_ascent(grand.get_theme_font_size("font_size"))
-			var haut_sous := sous.global_position.y + sous.get_theme_font("font").get_ascent(sous.get_theme_font_size("font_size")) * 0.3
-			check(haut_sous - base_grand >= 10.0 * kk, "%s %s : %s, sous-libellé détaché du chiffre (%.1f px)" % [variante, res, nom_col, haut_sous - base_grand])
-		var lv: Label = vue.find_child("RecapVerdict", true, false)
-		var ln: Label = vue.find_child("RecapNomClub", true, false)
-		check(ln != null, variante + " : nom du club sous le verdict")
-		if ln != null:
-			var pied := lv.global_position.y + lv.get_theme_font("font").get_ascent(lv.get_theme_font_size("font_size"))
-			var t_nom := ln.get_theme_font_size("font_size")
-			# Haut des accents d'une capitale accentuée : environ 1,05 × la hauteur des capitales au-dessus de la ligne de base.
-			var accent := ln.global_position.y + ln.get_theme_font("font").get_ascent(t_nom) - t_nom * 1.05
-			check(accent - pied >= 16.0 * kk, "%s %s : accents du nom du club loin du verdict (%.1f px)" % [variante, res, accent - pied])
 		# Rôle du staff toujours en français (« Medico » des données → « Médecin »).
 		var idx_rel2: int = vue.etapes.map(func(e: Dictionary) -> String: return e.cle).find("rel")
 		vue.aller(idx_rel2)
@@ -625,13 +785,6 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	await taille(app, Vector2i(2560, 1440))
 	vue.aller(0)
 	await settle(3)
-	var tout: Dictionary = recap.record.overall
-	var zp: Node = vue.find_child("RecapPointsMarques", true, false)
-	var ze: Node = vue.find_child("RecapEssais", true, false)
-	var tp := labels(zp).map(func(l: Label) -> String: return l.text) if zp != null else []
-	var te := labels(ze).map(func(l: Label) -> String: return l.text) if ze != null else []
-	check(str(int(tout.pf)) in tp and "toutes compét." in tp, variante + " : points = toutes compétitions, étiquetés " + str(tp))
-	check(str(int(tout.tries)) in te and "toutes compét." in te and not ("championnat" in te), variante + " : essais = toutes compétitions, étiquetés " + str(te))
 	# 3. Navigation : Suivant, pastilles, touches.
 	vue.aller(0)
 	await settle()
@@ -642,7 +795,9 @@ func parcours(app: FakeApp, director: Node, variante: String) -> void:
 	await touche(KEY_LEFT)
 	check(vue.page == 1, variante + " : ← recule")
 	await cliquer(vue.find_child("RecapPrecedent", true, false))
-	check(vue.page == 0, variante + " : Précédent recule")
+	check(vue.page == 0, variante + " : Précédent recule jusqu'à la soirée")
+	await cliquer(vue.find_child("RecapSuivant", true, false))
+	check(vue.page == 1, variante + " : « Continuer » de la soirée mène à la page suivante")
 	await cliquer(vue.find_child("RecapPoint_4", true, false))
 	check(vue.page == 3, variante + " : pastille 4")
 	await touche(KEY_SPACE)

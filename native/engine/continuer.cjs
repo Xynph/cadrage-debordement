@@ -30,6 +30,8 @@ const STOPS = Object.freeze({
   conversation: { mandatory: true, label: 'Un joueur demande à te parler' },
   // Imprévu (imprevus-carriere.cjs) : le temps s'arrête, la fenêtre Traitement attend un choix.
   imprevu: { mandatory: true, label: 'Imprévu' },
+  // Dilemme de gestion (dilemmes-carriere.cjs) : « Continuer » s'arrête une fois à l'ouverture ; le choix reste libre jusqu'à l'échéance.
+  dilemme: { mandatory: true, label: 'Dilemme' },
   // Semaine de doublon (semaine-doublon.cjs, marque `semaineDoublon`) : un titulaire part, ou un international rentre blessé.
   doublon: { mandatory: true, label: 'Semaine de doublon' },
   calendrier: { mandatory: true, label: 'Calendrier modifié' },
@@ -59,6 +61,8 @@ const STOPS = Object.freeze({
 const MAX_DAYS = 120;
 // Réglage des arrêts informatifs de la saison (types, priorité, seuils) : données, pas code.
 const ARRETS = require('./continuer-arrets.json');
+// Alerte « Effectif au 1er juillet » (effectif-juillet.cjs) : lecture dans la VM, projection et paliers.
+const EJ = require('./effectif-juillet.cjs');
 // Règle d'attente de la réouverture de la sélection : seule source, reprise telle quelle dans SIGNAL_SOURCE.
 const { regleAttenteReouverture } = require('./international-native.cjs');
 const MESSAGE_MODES = ['importants', 'tous', 'aucun'];
@@ -86,7 +90,7 @@ const SIGNAL_SOURCE = `(function(){
  // (international-native.cjs, advance) ; le jour suivant reste permis jusqu'à l'ouverture, comme à l'écran. Attente :
  // même règle que « saison suivante » grisée et le récap (regleAttenteReouverture), sur la date de la sélection.
  const off=world&&s.phase==='ended'?s.national?.career?.date??null:null,
-  waiting=!!off&&(${regleAttenteReouverture})(off,()=>s.phase==='ended',()=>CDWorldCareer.nextOpening(s));
+  waiting=!!off&&(${regleAttenteReouverture})(off,()=>s.phase==='ended',()=>(typeof CDReprise!=='undefined'?CDReprise.jourOuverture(s):null)??CDWorldCareer.nextOpening(s));
  const today=off??(pre?pre.today:world&&s.worldMode?.day!==undefined?CDWorldCareer.calendarToday(s):null);
  const club=s.clubs?.[s.club],players=club?.players||[],byId=new Map(players.map(p=>[p.id,p]));
  const starters=(s.lineup||[]).slice(0,15).map(id=>byId.get(id)).filter(Boolean);
@@ -97,7 +101,7 @@ const SIGNAL_SOURCE = `(function(){
  const name=id=>s.clubs?.[id]?.name||'';
  const prevu=typeof CDReprise!=='undefined'&&today&&s.worldMode?.day!==undefined?CDReprise.amicauxVus(s).find(m=>!m.score&&m.date>=today):null;
  const friendly=prevu?{date:prevu.date,opponent:name(prevu.adv)}:null;
- return {today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
+ return {...(s.national?.role?.club===false?{sansClub:true}:{}),today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
   ...(d?.feuille?{feuille:d.feuille}:{}),
   meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
   pressIds:(s.pressInvitations?.entries||[]).filter(e=>e.status==='pending').map(e=>e.id),
@@ -126,13 +130,16 @@ const SIGNAL_SOURCE = `(function(){
   notesBrief:typeof CDReprise!=='undefined'&&today&&(s.reprise?.notes||[]).some(id=>id.endsWith(':'+today))?CDReprise.notesBrief(s,new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),today):{},
   preseason:!!pre,
   imprevu:(()=>{try{return nativeSystems.domain('imprevus').arret(s);}catch(e){return null;}})(),
+  dilemme:(()=>{try{return nativeSystems.domain('dilemmes').arret(s);}catch(e){return null;}})(),
   doublon:(()=>{try{const a=nativeSystems.domain('semaineDoublon').arret(s);return a?{raison:a.raison,cle:a.raison+':'+(a.fixtureId??a.playerIds.join(','))}:null;}catch(e){return null;}})(),
   courrier:(()=>{try{return nativeSystems.domain('clubMail').stops(s);}catch(e){return [];}})(),
-  // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités.
-  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).map(m=>({id:m.id,sujet:m.sujet})):[];}catch(e){return [];}})(),
+  // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités. Un courrier « sansArret » (club-mail.json : lettre de départ d'un joueur suivi) y arrive sans retenir « Continuer ».
+  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).filter(m=>!m.sansArret).map(m=>({id:m.id,sujet:m.sujet})):[];}catch(e){return [];}})(),
   actualites:(s.news||[]).slice(0,40).map(String),
   // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
   court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
+  // Effectif au 1er juillet (effectif-juillet.cjs, lecture seule) : nul hors des 6 semaines qui précèdent la bascule.
+  juillet:world&&today?(()=>{try{return ${EJ.appelVM('s','today')};}catch(e){return null;}})():null,
   ...(world&&today?saison(s,today,fixtures,next,name,byId,players):{})};
  // Faits de la saison pour les arrêts informatifs (continuer-arrets.json) : lecture seule, calculés seulement les
  // jours où ils servent (veille, lendemain, mi-saison, fin de phase).
@@ -168,15 +175,18 @@ const SIGNAL_SOURCE = `(function(){
   out.longInjured=players.filter(p=>p.injury>=MEDICAL_WEEKS).map(p=>p.id);
   out.injuryWeeks=Object.fromEntries(players.filter(p=>p.injury>=MEDICAL_WEEKS).map(p=>[p.id,p.injury]));
   const reports=s.manager?.reports||[];
-  out.missions=(s.manager?.missions||[]).filter(m=>m.status==='done').map(m=>{const r=reports.filter(x=>x.mission===m.id);return {id:m.id,n:r.length,player:r[0]?.playerId!=null?String(r[0].playerId):null};});
+  // Recherches « comme FM » (recherche-ciblee.cjs, S.rechercheFM) : leurs joueurs trouvés.
+  out.missions=[...(s.manager?.missions||[]),...(s.rechercheFM?.recherches||[])].filter(m=>m.status==='done').map(m=>{const r=m.fm?m.fm.resultats:reports.filter(x=>x.mission===m.id);return {id:m.id,n:r.length,player:r[0]?.playerId!=null?String(r[0].playerId):null};});
   return out;
  }
 })()`;
 
 function options(payload = {}) {
   const stops = payload.stops ?? {};
-  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
+  if (typeof stops !== 'object' || stops === null || Array.isArray(stops) || Object.keys(stops).some(k => !['messages', 'blessures', 'ignorer', 'flux', 'courrier', 'rythme', 'alerteVue'].includes(k)) || (stops.courrier !== undefined && typeof stops.courrier !== 'boolean'))
     throw Error('Réglages d’arrêt invalides.');
+  // Alerte « Effectif au 1er juillet » réellement montrée au joueur (l'interface le confirme à l'appui suivant sur Continuer) : palier vu.
+  if (stops.alerteVue !== undefined && !EJ.REGLES.paliers.includes(stops.alerteVue)) throw Error('Réglages d’arrêt invalides.');
   const rythme = stops.rythme ?? RYTHME_DEFAUT;
   if (!RYTHMES.includes(rythme)) throw Error('Rythme d’avancée inconnu.');
   const messages = stops.messages ?? 'importants', blessures = stops.blessures ?? 'titulaires';
@@ -184,7 +194,7 @@ function options(payload = {}) {
   // Arrêts facultatifs ignorés (outils, essais, réglage avancé) : jamais un arrêt obligatoire.
   const ignorer = stops.ignorer ?? [];
   if (!Array.isArray(ignorer) || ignorer.length > 20 || ignorer.some(k => !STOPS[k] || STOPS[k].mandatory)) throw Error('Arrêt obligatoire ou inconnu : il ne peut pas être ignoré.');
-  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}) }, rythme);
+  return reglagesRythme({ messages, blessures, ignorer: [...new Set(ignorer)], ...(stops.courrier === true ? { courrier: true } : {}), ...(stops.alerteVue !== undefined ? { alerteVue: stops.alerteVue } : {}) }, rythme);
 }
 // Rythme d'avancée appliqué aux réglages d'arrêt. Équilibré : tels quels (aucune clé en plus : même résultat qu'avant
 // le réglage). Express : tous les arrêts facultatifs ignorés (le courrier à réponse reste, voir informatifs) et plus
@@ -260,6 +270,7 @@ function detect(before, after, settings, repriseDate = null) {
   const ignored = new Set(settings.ignorer || []);
   const checks = [
     ['imprevu', () => after.imprevu && after.imprevu.id !== before.imprevu?.id && after.imprevu.detail],
+    ['dilemme', () => after.dilemme && after.dilemme.id !== before.dilemme?.id && after.dilemme.detail],
     ['match', () => after.matchReady && (after.feuille?.complete === false
       ? 'Feuille ' + after.feuille.compte + '/' + after.feuille.requis
       : after.next ? 'Rencontre contre ' + after.next.opponent + ' aujourd’hui.' : 'Rencontre prévue aujourd’hui.')],
@@ -294,7 +305,7 @@ function detect(before, after, settings, repriseDate = null) {
       return days >= 0 && (days <= 7 || settings.rythme === 'complet') && (after.names[tired[0]] || 'Un titulaire') + ' est sous 70 % de condition avant le match du ' + shortDate(after.next.date) + '.';
     }],
     ['a_noter', () => noteDigest(before, after)],
-    ['reprise', () => repriseDate && after.today === repriseDate && before.today !== repriseDate && 'Le groupe reprend l’entraînement aujourd’hui.'],
+    ['reprise', () => !after.sansClub && repriseDate && after.today === repriseDate && before.today !== repriseDate && 'Le groupe reprend l’entraînement aujourd’hui.'],
     ['ouverture', () => before.preseason && !after.preseason && 'Le calendrier de la saison est ouvert.'],
     ['message', () => {
       if (settings.messages === 'aucun' || !(after.serial > before.serial)) return false;
@@ -344,6 +355,14 @@ function informatifs(before, after, settings = {}) {
   // ou le jour même si le manque naît à l'entraînement).
   const ck = courtKey(after);
   if (ck && (ck !== courtKey(before) || courtDays(after) === 1)) push('effectif_court', ck, courtText(after));
+  // Effectif au 1er juillet : due tant qu'un palier échu (6 puis 2 semaines avant) n'a pas été vu (marque écrite par le worker
+  // quand l'arrêt est montré), seulement s'il y a un trou à un poste. Un autre arrêt le même jour, une partie rouverte ou un
+  // « +1 j » ne la font pas perdre ; une fois montrée elle ne revient pas.
+  const palier = after.juillet ? EJ.du(after.juillet) : null;
+  if (palier !== null) {
+    const projection = EJ.projeter(after.juillet);
+    if (projection.trous > 0) push('effectif_juillet', after.season + ':' + palier, projection.total.aujourdhui + ' → ' + projection.total.juillet + ' joueurs', { projection, palier });
+  }
   const l = after.lendemain;
   if (l && (!before.lendemain || before.lendemain.id !== l.id)) {
     const issue = l.us > l.them ? 'Victoire' : l.us < l.them ? 'Défaite' : 'Match nul';
@@ -416,6 +435,7 @@ const rangItem = item => ({ action: 0, info: 1, routine: 2 })[item.nature || 'in
 
 // Écran utile ouvert par l'interface sur cet arrêt (continuer-arrets.json, « ecran ») ; mail ou joueur concerné.
 const infoStop = item => ({ kind: 'info', label: item.label, detail: item.detail, type: item.type, nature: item.nature || 'info',
+  ...(item.projection ? { projection: item.projection, palier: item.palier } : {}),
   ...(TYPES[item.type]?.ecran ? { ecran: TYPES[item.type].ecran } : {}), ...(item.mail ? { mail: item.mail } : {}), ...(item.joueur ? { joueur: item.joueur } : {}) });
 // Arrêt d'info du jour (décision de Léo, 18/11/2026) : un seul, qui range tous les éléments sans réponse attendue —
 // moments de la saison (veille, lendemain, rapport médical…), courriers d'info et de routine. Le plus important est
@@ -455,6 +475,17 @@ function arrivee(before, after) {
   }
   return null;
 }
+// Sélectionneur sans club (23/12/2026) : seuls sa sélection et le calendrier de la saison l'arrêtent. Les affaires du club
+// de fond (entretien, jeunes, marché, match déplacé, offres, arrivées et départs, infirmerie, courrier) se règlent seules :
+// retirées du signal. Lecture seule : l'avance reste la même suite de « Jour suivant », rien à marquer au journal.
+// Restent : jour de match, courrier de la sélection, ouverture et fin de saison, et tout ce que le moteur exige encore.
+const CLUB_MUET = Object.freeze({ sceneActive: null, sceneIds: [], pressIds: [], serial: 0, inbox: [], fixtures: '', next: null, amical: null,
+  starters: [], injured: [], names: {}, tired: [], squad: '', window: null, offers: [], notes: [], notesNext: [], notesBrief: {},
+  doublon: null, courrier: [], boite: [], actualites: [], court: null, juillet: null, veille: null, lendemain: null, miSaison: null,
+  halfDate: null, round: null, phases: {}, longInjured: [], missions: [] });
+// Lettres du conseil et des clubs au manager sans club (renvoi-manager.cjs) : les siennes, elles l'arrêtent encore.
+const pourLeManager = signal => signal?.sansClub ? { ...signal, ...CLUB_MUET, courrier: (signal.courrier || []).filter(c => String(c.type).startsWith('renvoi_')) } : signal;
+
 // Arrêts du jour : l'arrêt principal (detect), puis l'arrêt d'info du jour (un seul), puis un arrêt par courrier qui
 // attend une réponse (agent, joueur qui veut parler, contrat, décision…). Rend {stop, queue} : `queue` = arrêts
 // suivants du même jour, montrés à chaque nouvel appui sur Continuer sans avancer (worker.cjs).
@@ -462,9 +493,11 @@ function arrets(before, after, settings, repriseDate = null) {
   const primary = detect(before, after, settings, repriseDate);
   if (primary && primary.kind === 'blocage' && !after) return { stop: primary, queue: [] };
   const items = informatifs(before, after, settings);
-  const info = arretInfo(items.filter(i => i.nature !== 'action'));
+  // L'effectif au 1er juillet a son arrêt à part (fenêtre dédiée), jamais rangé dans l'arrêt d'info du jour.
+  const juillet = items.filter(i => i.type === 'effectif_juillet').map(infoStop);
+  const info = arretInfo(items.filter(i => i.nature !== 'action' && i.type !== 'effectif_juillet'));
   const actions = items.filter(i => i.nature === 'action').map(infoStop);
-  const all = [...(primary ? [primary] : []), ...(info ? [info] : []), ...actions];
+  const all = [...(primary ? [primary] : []), ...juillet, ...(info ? [info] : []), ...actions];
   // Règle du courrier du jeu : un jour qui apporte du courrier ne se passe pas, même sans autre raison de s'arrêter.
   if (!all.length && settings.courrier) {
     const titre = arrivee(before, after);
@@ -502,7 +535,7 @@ function plan(after, repriseDate = null, ignorer = []) {
   if (after.decisionNext && after.decisionNext.date > after.today) candidates.push({ kind: 'decision', date: after.decisionNext.date, detail: after.decisionNext.detail });
   const note = ign.includes('a_noter') ? null : nextDigest(after.notes, after.notesNext, after.today);
   if (note) candidates.push({ kind: 'a_noter', date: note.date, detail: note.detail });
-  if (repriseDate && repriseDate > after.today && !ign.includes('reprise')) candidates.push({ kind: 'reprise', date: repriseDate });
+  if (!after.sansClub && repriseDate && repriseDate > after.today && !ign.includes('reprise')) candidates.push({ kind: 'reprise', date: repriseDate });
   if (after.meeting && !after.meeting.completed) {
     const label = ({ press: 'Conférence de presse', medical: 'Point médical', board: 'Rendez-vous avec la direction' })[after.meeting.kind] || 'Rendez-vous du club';
     candidates.push({ kind: 'rendez_vous', date: new Date(Date.parse(after.today) + 86400000).toISOString().slice(0, 10), detail: label });
@@ -511,4 +544,4 @@ function plan(after, repriseDate = null, ignorer = []) {
   return candidates[0] || null;
 }
 
-module.exports = { RYTHMES, RYTHME_DEFAUT, arrivee, plan, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };
+module.exports = { RYTHMES, RYTHME_DEFAUT, arrivee, plan, pourLeManager, arretInfo, STOPS, MAX_DAYS, MESSAGE_MODES, INJURY_MODES, ARRETS, SIGNAL_SOURCE, validate, detect, informatifs, arrets, routine, decisionText };

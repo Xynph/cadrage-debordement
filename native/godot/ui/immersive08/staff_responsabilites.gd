@@ -16,6 +16,7 @@ const Choix = preload("res://ui/choix_match.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Delegue = preload("res://ui/immersive08/avant_match_delegation.gd")
 const Fenetre = preload("res://ui/immersive08/fenetre_visuelle.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const VUE := "responsabilites"
 const FENETRE := "RespQuiFenetre"
@@ -145,7 +146,7 @@ static func taches(app: Control) -> Array:
 	if soutien.get("context") is Dictionary: liste.append(soin.call("medical", "semaine", "Soins et retours de blessure", _premier(par, ["doctor", "physio"])))
 	if disponibles.get("doublon", false) == true:
 		liste.append(nouvelle.call("doublon", "semaine", "Semaine de doublon", adjoint, {"note": "Relais des internationaux et retours"}))
-	liste.append(nouvelle.call("courrier", "semaine", "Courrier courant", _gabi(), {"note": "Ni la presse ni les décisions obligatoires"}))
+	liste.append(nouvelle.call("courrier", "semaine", "Courrier courant", _gabi(), {"note": "Ni la presse ni les décisions obligatoires", "note_courte": "Ni presse ni décisions obligatoires"}))
 
 	# Été et centre.
 	if disponibles.get("ete", false) == true:
@@ -316,7 +317,8 @@ static func _qui_fait_quoi(app: Control, p: Panel, taille: Vector2, liste: Array
 		_mot(_rangee(lignes, 48), Rect2(6, 8, zone.size.x - 20, 32), "Tu gères tout toi-même.", 19, Charte.IVOIRE_2, 500, false)
 	var reprendre := _bouton("Tout reprendre", "RespReprendre", Vector2(220, 46), false, func(): _reprendre(app))
 	reprendre.toggle_mode = false
-	reprendre.disabled = confiees.is_empty() or not app._live().is_empty()
+	Ferme.si(reprendre, not confiees.is_empty() and not app._live().is_empty(), "match")
+	Ferme.occupe(reprendre, confiees.is_empty())
 	reprendre.add_theme_stylebox_override("normal", Charte.style_pilule(Color.TRANSPARENT, Charte.FILET, C.px(18), C.px(7)))
 	p.add_child(reprendre)
 	D.place(reprendre, Rect2(24, taille.y - 68, 220, 46))
@@ -347,6 +349,7 @@ static func _rangee(lignes: VBoxContainer, h: float) -> Control:
 	rangee.custom_minimum_size = Vector2(0, C.px(h))
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
 	lignes.add_child(rangee)
+	load("res://ui/survol_ligne.gd").rayer_ligne(rangee, -1)
 	return rangee
 
 static func _liste(app: Control, p: Panel, taille: Vector2, liste: Array) -> void:
@@ -367,6 +370,7 @@ static func _liste(app: Control, p: Panel, taille: Vector2, liste: Array) -> voi
 		x -= 6
 	for entete: Array in [[X_TACHE, "TÂCHE"], [X_QUI, "QUI S’EN CHARGE"], [X_AVEC, "AVEC"], [X_NIVEAU, "NIVEAU"]]:
 		_mot(p, Rect2(entete[0], 76, 300, 28), str(entete[1]), 17, Charte.IVOIRE_3, 600)
+	if liste.any(func(t: Dictionary): return bool(t.bloque)): Ferme.entete(p, Rect2(X_TACHE + 330, 20, 220, 42), Ferme.periode(app), "RespFerme")
 	var zone := Rect2(14, 110, taille.x - 22, taille.y - 124)
 	var lignes := _defilement(app, p, zone, "RespTaches", CLE_DEFIL)
 	for famille: Array in FAMILLES:
@@ -385,7 +389,11 @@ static func _ligne(app: Control, rangee: Control, t: Dictionary, largeur: float)
 	var d := -14.0  # la liste commence 14 unités après le bord du panneau
 	var note := str(t.note)
 	_mot(rangee, Rect2(X_TACHE + d, 10 if not note.is_empty() else 18, X_QUI - X_TACHE - 16, 32), str(t.titre), 24, Charte.IVOIRE, 700, false)
-	if not note.is_empty(): _mot(rangee, Rect2(X_TACHE + d, 42, X_QUI - X_TACHE - 16, 24), note, 17, Charte.IVOIRE_3, 500, false)
+	if not note.is_empty():
+		var sous := _mot(rangee, Rect2(X_TACHE + d, 42, X_QUI - X_TACHE - 16, 24), note, 17, Charte.IVOIRE_3, 500, false)
+		# Note trop longue pour sa colonne (12 px réels en 1280 × 720) : sa forme courte plutôt que « … ».
+		if t.has("note_courte") and sous.get_theme_font("font").get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, sous.get_theme_font_size("font_size")).x > (X_QUI - X_TACHE - 16) * C.density - 1.0:
+			sous.text = str(t.note_courte)
 	# « Moi / Staff » : boutons accolés, un clic applique.
 	var cadre := PanelContainer.new()
 	cadre.name = "RespChoix_" + cle
@@ -405,7 +413,7 @@ static func _ligne(app: Control, rangee: Control, t: Dictionary, largeur: float)
 			if valeur == str(t.valeur): return
 			(t.envoyer as Callable).call(valeur))
 		b.button_pressed = choisi
-		b.disabled = bool(t.bloque)
+		Ferme.si(b, bool(t.bloque), Ferme.periode(app), "", Ferme.ECRAN)
 		b.add_theme_color_override("font_disabled_color", Charte.PANNEAU if choisi else Charte.IVOIRE_3)
 		b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("normal"))
 		# La pilule choisie reste enfoncée : un second clic ne change rien.
@@ -512,7 +520,8 @@ static func _consigne(app: Control, rangee: Control, t: Dictionary, x: float, la
 		liste.add_item(str(item[1]))
 		liste.set_item_metadata(liste.item_count - 1, str(item[0]))
 		if str(item[0]) == str(t.consigne): liste.select(liste.item_count - 1)
-	liste.disabled = bool(t.bloque) or not t.get("consigne_active", false)
+	Ferme.si(liste, bool(t.bloque), Ferme.periode(app), "", Ferme.ECRAN)
+	Ferme.occupe(liste, not bool(t.get("consigne_active", false)))
 	liste.item_selected.connect(func(i: int): app._command("responsabilite", {"key": cle, "value": str(consignes[i][0])}))
 	Kit.styler_liste(liste)
 	rangee.add_child(liste)

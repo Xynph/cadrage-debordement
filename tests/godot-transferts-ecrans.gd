@@ -189,7 +189,7 @@ func attendre_proposition(id: String, n_avant: int, secondes := 60) -> Dictionar
 		await wait_engine()
 	return a
 
-## Un joueur d'un autre club, achetable dans le budget de départ (70 000 €) : le moins cher disponible sans clause.
+## Un joueur d'un autre club, de 50 000 à 70 000 € (budget de départ du décor : 250 000 €) : le plus cher disponible sans clause.
 func choisir_candidat() -> void:
 	var meilleur := {}
 	for c: Variant in app.model.get("clubLife", {}).get("interclubMarket", {}).get("candidates", []):
@@ -231,6 +231,8 @@ func niveau_observe() -> void:
 			if not await Flow.play_to_result(app, self, check): return
 		elif not await command("advance_day", {"fromDate": app.model.meta.calendarToday}): return
 	check(candidat_marche(id).get("knowledge", {}).get("stage", "") == "observed", "Rapport d'observation reçu")
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(6)
 	Pages.ouvrir(app, "interclub")
@@ -250,6 +252,8 @@ func niveau_observe() -> void:
 
 ## « Affaires en cours » sans affaire : pastille « Aucune affaire », retour au recrutement.
 func liste_vide() -> void:
+	# Le Recrutement s'ouvre sur la Base des joueurs : ce parcours contrôle le tableau (vue détaillée).
+	app.management_ui.market.immersive_tab = 0
 	app._navigate("Recrutement", false)
 	await settle(10)
 	shot("transferts-0-recrutement-entete")

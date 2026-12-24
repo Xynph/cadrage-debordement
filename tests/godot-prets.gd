@@ -22,6 +22,12 @@ func wait_worker(limit_ms := 240000) -> void:
 	while app.waiting and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
 	await settle()
+func touche(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event, true)
+	await settle()
 func found(id: String) -> Control: return app.find_child(id, true, false) as Control
 func click(point: Vector2) -> void:
 	var move := InputEventMouseMotion.new(); move.position = point; move.global_position = point
@@ -198,9 +204,50 @@ func run() -> void:
 	if prete.size() == 1:
 		var id := str(prete[0].id)
 		if found("PretsPrete_" + id) != null:
+			# Un clic sur le prêté ouvre sa fiche complète (plus de petite fenêtre), avec ses vraies données.
 			await click_id("PretsPrete_" + id)
-			check(found("PretsFenetre") != null, "Suivi du prêt en petite fenêtre")
-			await capture("suivi")
+			await settle(20)
+			var page := found("ImmersivePlayerFull")
+			check(page != null and str(page.get_meta("fiche_source", "")) == "pret", "La fiche du prêté s'ouvre")
+			check(found("PlayerPretCard") != null and found("PretsFenetre") == null, "Carte du prêt dans la fiche, plus de petite fenêtre")
+			check(found("PlayerDetailedAttributes") != null, "Qualités, niveau et postes comme les autres joueurs")
+			check(found("FicheSuivi") == null, "Pas de « Suivre » sur un de nos joueurs")
+			check(found("PlayerCoachNote") == null and found("FullPlayerCompare") == null, "Aucune action d'effectif pour un absent")
+			var nom := str(prete[0].nom)
+			check(str((found("ProfilePlayerName") as Label).text).to_lower() == nom.to_lower(), "Le nom est celui du prêté")
+			var carte := found("PlayerPretCard")
+			check(carte != null and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(carte.get_global_rect()) or carte.get_global_rect().position.y < root.size.y, "La carte du prêt commence à l'écran")
+			await capture("fiche")
+			# Autant d'onglets utiles que pour un joueur du club : Performances et Contrat, avec les vraies données.
+			check(found("PlayerOriginFact") != null and found("PlayerAgeFact") != null, "Identité du prêté : pays et âge sous le nom")
+			var visage_fiche := str(load("res://ui/immersive08/fiche_page.gd").actuelle(app).get("joueur", {}).get("appearanceId", ""))
+			var connu: Dictionary = (prete[0].get("fiche", {}) as Dictionary)
+			check(bool((connu.get("knowledge", {}) as Dictionary).get("owned", false)), "Le prêté reste connu comme le nôtre (Niveau et potentiel du club)")
+			var potentiel_pret := str(connu.get("potentialRange", ""))
+			print("INFO visage fiche du prêté ", visage_fiche, " · feuille ", str(prete[0].get("fiche", {}).get("appearanceId", "")))
+			check(found("FullPlayerTab2") != null and found("FullPlayerTab3") != null, "Onglets Performances et Contrat")
+			await click_id("FullPlayerTab3")
+			await settle(15)
+			check(found("PlayerPretContrat") != null and found("PretsContratLigne1") != null, "Onglet Contrat du prêté")
+			await capture("contrat")
+			await click_id("FullPlayerTab2")
+			await settle(15)
+			check(found("PlayerPretChez") != null and found("PlayerPretSaison") != null and found("PretsMatchs") != null, "Onglet Performances du prêté")
+			await capture("performances")
+			await click_id("FullPlayerTab0")
+			await settle(10)
+			# Échap revient aux prêts, d'où l'on vient.
+			await touche(KEY_ESCAPE)
+			await settle(15)
+			check(found("PretsListe") != null and found("ImmersivePlayerFull") == null, "Échap ramène aux prêts")
+			await click_id("PretsPrete_" + id)
+			await settle(20)
+			check(found("PlayerBackToSquad") != null, "Bouton Retour sur la fiche")
+			await click_id("PlayerBackToSquad")
+			await settle(15)
+			check(found("PretsListe") != null, "Retour ramène aux prêts")
+			await click_id("PretsPrete_" + id)
+			await settle(20)
 			var rappel := found("PretsRappeler")
 			if bool(prete[0].rappelable):
 				check(rappel != null, "Bouton de rappel quand la clause existe")
@@ -210,10 +257,28 @@ func run() -> void:
 				await settle(20)
 				await wait_worker()
 				check(app.model.squad.size() == avant + 1, "Rappelé en un clic")
+				var rappele_face: Dictionary = {}
+				for p: Variant in app.model.squad:
+					if str(p.id) == str(prete[0].joueur): rappele_face = p
+				print("INFO visage effectif ", str(rappele_face.get("appearanceId", "")))
+				check(str(rappele_face.get("appearanceId", "")) == visage_fiche, "Même visage sur la fiche du prêté et sur celle de l'effectif")
+				check(potentiel_pret.is_empty() or potentiel_pret == str(rappele_face.get("potentialRange", "")), "Même potentiel prêté et rappelé (%s / %s)" % [potentiel_pret, str(rappele_face.get("potentialRange", ""))])
+				# Rappelé : « Le renvoyer là-bas » sur sa fiche d'effectif quand le prêt le permet, et il repart en un clic.
+				await settle(20)
+				await wait_worker()
+				await settle(20)
+				var rappeles: Array = Prets.lue(app).get("prets", [])
+				if rappeles.any(func(x: Dictionary) -> bool: return bool(x.get("renvoyable", false))):
+					check(found("FicheRenvoyer") != null, "« Le renvoyer là-bas » sur la fiche du rappelé")
+					if found("FicheRenvoyer") != null:
+						await click_id("FicheRenvoyer")
+						await wait_worker()
+						await settle(20)
+						await wait_worker()
+						check(app.model.squad.size() == avant, "Renvoyé en un clic")
 			else:
 				check(rappel == null and found("PretsSansRetour") != null, "Sans clause : pas de bouton, la raison en pastille")
-				await click_id("PretsFenetreFermer")
-				check(found("PretsFenetre") == null, "La fenêtre se ferme")
+				check(not str(prete[0].get("raison", "")).is_empty(), "La raison du refus de rappel vient du moteur")
 	# Trois des nôtres dans le même club : tous cliquables, et ce club reste en première page pour chaque joueur.
 	await onglet()
 	var vue: Dictionary = Prets.lue(app)

@@ -31,7 +31,13 @@ function bootstrap(){
  ${domains.clubMail.prelude}
  ${domains.pretsPros.prelude}
  ${domains.imprevus.prelude}
+ ${domains.dilemmes.prelude}
  ${domains.affairesTransferts.prelude}
+ ${domains.fragilite.prelude}
+ const nativeProgressionAge=${JSON.stringify(require('./progression-age.json'))};
+ ${require('./choix-formation.cjs').prelude}
+ ${domains.jaugeConseil.prelude}
+ ${domains.renvoiManager.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -187,6 +193,8 @@ domains.familiarite=require('./familiarite-poste.cjs');
 domains.staffServices=require('./staff-services.cjs');
 // Relevé mensuel des qualités (12 mois glissants, courbe de l'onglet Développement) : native/engine/releve-qualites.cjs.
 domains.releveQualites=require('./releve-qualites.cjs');
+// Caps des joueurs de notre club (palier de lettre franchi, relevé hebdomadaire) : native/engine/caps-joueurs.cjs.
+domains.capsJoueurs=require('./caps-joueurs.cjs');
 // Entraînement ciblé : chaque séance et l'entraînement au poste / au rôle font progresser leurs qualités (native/engine/entrainement-cible.cjs).
 domains.entrainementCible=require('./entrainement-cible.cjs');
 // Rôle promis au contrat (titulaire, rotation, espoir, appoint), enregistré à la signature (native/engine/role-contrat.cjs).
@@ -236,11 +244,15 @@ domains.discipline=require('./suspensions.cjs');
 domains.arbitreFiche=require('./arbitre-fiche.cjs');
 // Santé lisible : niveau de risque, raisons et dossier des blessés, lecture pure (native/engine/sante-lisible.cjs).
 domains.santeLisible=require('./sante-lisible.cjs');
+// Traits singuliers (manies, goûts, rituels, liens) : récit seulement, lecture pure dérivée de l'identifiant (native/engine/traits-singuliers.cjs).
+domains.traitsSinguliers=require('./traits-singuliers.cjs');
 // Semaine de doublon : absents et relais, arrêt, bilan de retour, crédit JIFF des 33 ; inactif sans la marque de journal
 // `semaineDoublon` (native/engine/semaine-doublon.cjs).
 domains.semaineDoublon=require('./semaine-doublon.cjs');
 // Imprévus rares (gel, car bloqué, polémique d'arbitrage) : native/engine/imprevus-carriere.cjs (règles : imprevus.cjs).
 domains.imprevus=require('./imprevus-carriere.cjs');
+// Dilemmes de gestion sans bonne réponse (19/12/2026) : native/engine/dilemmes-carriere.cjs (règles : dilemmes.cjs), marque de journal `dilemmes`.
+domains.dilemmes=require('./dilemmes-carriere.cjs');
 // Négociation des contrats du staff (maquette B, 07/12/2026) : offres libres, contre-offres, clauses (native/engine/staff-negociation.cjs).
 domains.staffNegociation=require('./staff-negociation.cjs');
 // Joker médical du club du manager (native/engine/joker-medical.cjs), nouvelles carrières seulement.
@@ -250,14 +262,31 @@ domains.negoDonnant=require('./nego-donnant.cjs');
 // Responsabilités confiées au staff (Club › Staff) : tâches nouvelles, éteintes par défaut (native/engine/responsabilites.cjs).
 domains.responsabilites=require('./responsabilites.cjs');
 const allFiles=Object.freeze([...new Set([...files,...domains.managerPlanning.files,...domains.clubSheet.files,...domains.pressPromises.files,...domains.clubMail.files,...domains.multiplex.files,...domains.avantMatch.files,...domains.doublons.files,...domains.matchIncidents.files,...domains.weekProgram.files])]);
-const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.staffNegociation.commands,...domains.responsabilites.commands]);
+const allCommands=Object.freeze([...commands,...domains.managerPlanning.commands,...domains.clubSheet.commands,...domains.pressPromises.commands,...domains.clubMail.commands,...domains.multiplex.commands,...domains.avantMatch.commands,...domains.doublons.commands,...domains.matchIncidents.commands,...domains.weekProgram.commands,...domains.familiarite.commands,...domains.tonAgent.commands,...domains.affairesTransferts.commands,...domains.staffServices.commands,...domains.matchArrets.commands,...domains.finisseurs.commands,...domains.roleJoueur.commands,...domains.conversations.commands,...domains.conversationsStaff.commands,...domains.conversationsGroupe.commands,...domains.semaineDoublon.commands,...domains.imprevus.commands,...domains.dilemmes.commands,...domains.staffNegociation.commands,...domains.responsabilites.commands]);
 if(new Set(allCommands).size!==allCommands.length)throw Error('Commandes natives de domaine en double.');
 // Prêts de pros sortants (native/engine/prets-pros.cjs) : commandes refusées hors du marqueur de journal `vPrets`.
 domains.pretsPros=require('./prets-pros.cjs');
-const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands,...domains.jokerMedical.commands]);
+// Prêts entrants en cours de saison (native/engine/prets-entrants.cjs) : rien sans un premier emprunt.
+domains.pretsEntrants=require('./prets-entrants.cjs');
+const commandesPrets=Object.freeze([...allCommands,...domains.pretsPros.commands,...domains.pretsEntrants.commands,...domains.jokerMedical.commands]);
 if(new Set(commandesPrets).size!==commandesPrets.length)throw Error('Commandes natives de domaine en double.');
 // Liste européenne validée par le manager (native/engine/liste-europe.cjs).
 domains.listeEurope=require('./liste-europe.cjs');
 // « Même chose que la semaine dernière » : feuille et entraînement de la semaine passée repris en un clic (native/engine/meme-semaine.cjs).
 domains.memeSemaine=require('./meme-semaine.cjs');
-module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.memeSemaine.commands]),bootstrap};
+// Liste de suivi des joueurs (maquette A du 14/12/2026) : épinglage, catégorie, dernier mouvement (native/engine/liste-suivi.cjs).
+domains.listeSuivi=require('./liste-suivi.cjs');
+// Défis de période du conseil (4 à 6 semaines, cochés seuls) ; inactif sans S.defisConseil, posé à la création par la marque
+// de journal `defisConseil` (native/engine/defis-conseil.cjs).
+domains.defisConseil=require('./defis-conseil.cjs');
+// Consignes de match gardées d'une rencontre à l'autre, capitaine et vice-capitaine ; inactif sans S.consignesCapitaine, posé à
+// la création par la marque de journal `consignesCapitaine` (native/engine/consignes-capitaine.cjs).
+domains.consignesCapitaine=require('./consignes-capitaine.cjs');
+// Une seule confiance du conseil (S.trust) : résultats face à l'objectif, défis et objectif gardés d'un bilan à l'autre (native/engine/jauge-conseil.cjs).
+domains.jaugeConseil=require('./jauge-conseil.cjs');
+// Avertissement, ultimatum et renvoi du manager, puis un autre club tout de suite ; inactif sans S.renvoi, posé à la création (native/engine/renvoi-manager.cjs).
+domains.renvoiManager=require('./renvoi-manager.cjs');
+// Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
+// inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
+domains.enfantsPays=require('./enfants-pays.cjs');
+module.exports={files:allFiles,commands:Object.freeze([...commandesPrets,...domains.listeEurope.commands,...domains.negoDonnant.commands,...domains.renvoiManager.commands,...domains.memeSemaine.commands,...domains.listeSuivi.commands,...domains.rechercheCiblee.commands,...domains.consignesCapitaine.commands,...domains.enfantsPays.commands]),bootstrap};

@@ -10,6 +10,8 @@ const D = preload("res://ui/immersive08/primitives.gd")
 const Barre = preload("res://ui/immersive08/shell_barre.gd")
 const Outils = preload("res://ui/immersive08/shell_outils.gd")
 const Shell = preload("res://ui/immersive08/shell.gd")
+const Menu = preload("res://ui/menu_selection.gd")
+const LecteurMusique = preload("res://ui/lecteur_musique.gd")
 
 ## Section du rail qui contient la route (fil d'Ariane, entrée active).
 static func rail_section(route: String) -> Array:
@@ -44,7 +46,7 @@ static func fit_context(context: String, rank: String, room: float) -> Array:
 		if D.title_lines(C.BODY, candidate, Outils._fpx(size), room * C.density) <= 2: return [candidate, size, 2]
 	return [context, size, 2]
 static func _rail_entries(app: Control) -> Array:
-	return Shell.RAIL_NATION if Selections.nation_only(app.model) else Shell.RAIL_SECTIONS
+	return Menu.entrees(app) if Menu.actif(app) else Shell.RAIL_SECTIONS
 
 static func _sidebar(parent: Node, app: Control) -> void:
 	var rail := Control.new()
@@ -67,7 +69,8 @@ static func _sidebar(parent: Node, app: Control) -> void:
 	# Lignes de 59 (44 px à 1920, pilule de 40 px) compressibles jusqu'à 55 ; au-delà, le groupe central défile, le pied
 	# reste fixe.
 	var height: float = app.get_window().size.y / C.density
-	var available := maxf(Shell.RAIL_ROW_MIN, height - rail_top - Shell.RAIL_DOCK - 8.0)
+	var lecteur := LecteurMusique.HAUTEUR_REF if LecteurMusique.disponible(app) else 0.0
+	var available := maxf(Shell.RAIL_ROW_MIN, height - rail_top - Shell.RAIL_DOCK - lecteur - 8.0)
 	var gap := Shell.RAIL_GAP if not secondary.is_empty() else 0.0
 	var weight := sections.size() + secondary.size() * Shell.RAIL_ROW_SMALL / Shell.RAIL_ROW
 	var row := clampf(floorf((available - gap) / weight), Shell.RAIL_ROW_MIN, Shell.RAIL_ROW)
@@ -96,6 +99,7 @@ static func _sidebar(parent: Node, app: Control) -> void:
 			_rail_entry(column, app, entry, y, small, -1)
 			y += small
 	_rail_dock(rail, app, national)
+	LecteurMusique.ajouter(rail, app, C.px(Shell.RAIL_DOCK))
 
 ## En-tête : écusson, nom du club (Barlow Condensed ExtraBold Italic, capitales), « division · rang », liseré club-trait
 ## incliné. Un clic ouvre la fiche du club (pour son propre club : l'écran Club, décision de Léo du 14/11/2026).
@@ -110,10 +114,10 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 	D.place(header, Rect2(0, 0, Shell.RAIL_WIDTH, Shell.RAIL_HEADER))
 	var club: Dictionary = app.model.get("club", {}) if app.model.get("club") is Dictionary else {}
 	header.pressed.connect(func():
-		if national: app._navigate("Sélections")
+		if national: Menu.ouvrir(app, "fiche")
 		elif not club.has("id") or not app.navigation_controller.open_entity({"kind":"club", "id":str(int(club.get("id", -1)))}): app._navigate("Club"))
 	var nation := Selections.managed_team(app.model)
-	var identity := str(nation.get("name", "Sélection")) if national else G.club_name(club)
+	var identity := Selections.nom_poste(app.model) if national else G.club_name(club)
 	var crest: Control = Selections.nation_badge(nation, C.px(53)) if national else G.crest(club, C.px(53))
 	crest.name = "ImmersiveClubCrest"
 	header.add_child(crest)
@@ -143,7 +147,7 @@ static func _rail_header(rail: Control, app: Control, national: bool) -> float:
 	name_label.update_minimum_size()
 	D.place(name_label, Rect2(96, top, room, line_height * lines))
 	header.tooltip_text = identity + " · fiche du club" if not national else identity
-	var context := "Sélection nationale" if national else club_context(app.model)
+	var context := ("Manager" if Selections.libre(app.model) else "Sélection nationale") if national else club_context(app.model)
 	# « Division · rang » : même calcul sur tous les écrans (fit_context) : une ligne, puis deux lignes, puis 12 px,
 	# puis la division se raccourcit — le rang n'est jamais perdu ; texte complet en infobulle.
 	var rank := "" if national or P.rank_ordinal(app.model.get("club", {}) if app.model.get("club") is Dictionary else {}) == "—" else P.rank_ordinal(app.model.club)
@@ -193,7 +197,9 @@ static func _rail_pill_rect(y: float, height: float) -> Rect2:
 static func _rail_entry(column: Control, app: Control, entry: Array, y: float, height: float, index: int) -> Button:
 	var caption: String = entry[0]
 	var destination: String = entry[1]
-	var selected: bool = app.route in entry[2]
+	# Sélectionneur sans club : [libellé, écran, icône] ; au club : [libellé, destination, routes].
+	var nation: bool = entry[2] is String
+	var selected: bool = Menu.courant(app) == destination if nation else app.route in entry[2]
 	var button := Outils._shell_button("Nav_" + caption, false, Charte.RAYON_PILULE)
 	button.text = caption
 	_rail_pill(button, selected)
@@ -204,9 +210,10 @@ static func _rail_entry(column: Control, app: Control, entry: Array, y: float, h
 	D.place(button, rect)
 	Outils._button_margins(button, Shell.RAIL_LABEL, 70 if destination == "Réception" else 12)
 	button.pressed.connect(func():
-		if app.has_method("_navigate_menu"): app._navigate_menu(destination)
+		if nation: Menu.ouvrir(app, destination)
+		elif app.has_method("_navigate_menu"): app._navigate_menu(destination)
 		else: app._navigate(destination))
-	var icon_id := str(Shell.RAIL_ICONS.get(caption, ""))
+	var icon_id := str(entry[2]) if nation else str(Shell.RAIL_ICONS.get(caption, ""))
 	if not icon_id.is_empty():
 		var icon := TextureRect.new()
 		icon.name = "RailIcon"
@@ -245,7 +252,6 @@ static func _rail_dock(rail: Control, app: Control, national: bool) -> void:
 	var actions := [["Carrière", "carriere", "Carrière"], ["Réglages", "reglages", "Réglages"], ["Sauvegarder", "sauver", ""]]
 	var y := 11.0
 	for i in actions.size():
-		if i == 0 and national: continue
 		var item: Array = actions[i]
 		var route: String = item[2]
 		var selected: bool = not route.is_empty() and app.route == route

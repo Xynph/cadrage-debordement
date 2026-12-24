@@ -15,6 +15,7 @@ const Conversation = preload("res://ui/conversation_fiche.gd")
 const Identity = preload("res://ui/player_identity.gd")
 const Ligues = preload("res://ui/creation_options/leagues.gd")
 const Presentation = preload("res://ui/immersive08/projection.gd")
+const EtoileSuivi = preload("res://ui/immersive08/etoile_suivi.gd")
 
 const TOUS := 1000000
 const LARGEUR := 2248.0
@@ -35,6 +36,7 @@ const FAMILLES := [
 	["Clubs", ["club"], "shield", TURQUOISE, 1.05],
 	["Staff", ["staff"], "person", VIOLET, 1.05],
 	["Écrans", ["menu", "training", "competition", "nation"], "home", ORANGE, 0.95],
+	["Actions", ["action"], "target", CITRON, 0.9],
 ]
 const ICONES_ECRANS := {"Bureau":"home", "Réception":"mail", "Effectif":"people", "Composition":"tactic", "Préparation":"tactic",
 	"Plan de jeu":"tactic", "Vestiaire":"people", "Match":"ball", "Recrutement":"search", "Formation":"school", "Centre":"school",
@@ -74,7 +76,7 @@ static func _redessiner(app: Control, page: Control, focus: String) -> void:
 
 static func _dessiner(app: Control, page: Control) -> void:
 	var query := str(_etat(app).query)
-	var found: Dictionary = app.navigation_controller.search_results(query, TOUS) if is_instance_valid(app.navigation_controller) else {"matches":[], "total":0}
+	var found: Dictionary = app.navigation_controller.search_results(query, TOUS, true) if is_instance_valid(app.navigation_controller) else {"matches":[], "total":0}
 	var total := int(found.total)
 	var groupes := {}
 	for famille: Array in FAMILLES:
@@ -129,9 +131,9 @@ static func _colonnes(app: Control, page: Control, contexte: Dictionary, groupes
 	var haut := 92.0
 	var colonnes: Array = presentes
 	var indice := 0
-	var ecrans_en_haut: bool = dense and presentes.any(func(famille: Array): return famille[0] == "Écrans")
+	var ecrans_en_haut: bool = dense and presentes.any(func(famille: Array): return famille[0] in ["Écrans", "Actions"])
 	if ecrans_en_haut:
-		colonnes = presentes.filter(func(famille: Array): return famille[0] != "Écrans")
+		colonnes = presentes.filter(func(famille: Array): return not famille[0] in ["Écrans", "Actions"])
 		haut += 76.0
 	var poids := 0.0
 	for famille: Array in colonnes: poids += float(famille[4])
@@ -153,7 +155,7 @@ static func _colonnes(app: Control, page: Control, contexte: Dictionary, groupes
 	if not ecrans_en_haut: return
 	# Petite fenêtre : les écrans en pastilles au-dessus des colonnes, le reste derrière « +N ».
 	var famille: Array = FAMILLES[3]
-	var rangees: Array = groupes["Écrans"]
+	var rangees: Array = (groupes["Actions"] as Array) + (groupes["Écrans"] as Array)
 	var gauche := 0.0
 	var poses := 0
 	for candidate: Dictionary in rangees:
@@ -161,14 +163,15 @@ static func _colonnes(app: Control, page: Control, contexte: Dictionary, groupes
 		var largeur := _mesure(nom, 28, 700) + 84.0
 		if gauche + largeur > LARGEUR - 150.0: break
 		var entry: Dictionary = candidate.duplicate(true)
-		var bouton := _pilule(page, Rect2(gauche, 90, largeur, 58), nom, famille[3], false, "SearchResult%d" % indice, func(): app.navigation_controller.open_search_result(entry), _icone_ecran(entry))
+		var bouton := _pilule(page, Rect2(gauche, 90, largeur, 58), nom, FAMILLES[4][3] if str(entry.kind) == "action" else famille[3], false, "SearchResult%d" % indice, func(): app.navigation_controller.open_search_result(entry), _icone_ecran(entry))
 		bouton.accessibility_name = str(entry.label)
 		bouton.set_meta("search_candidate", entry)
 		gauche += largeur + 12.0
 		indice += 1
 		poses += 1
 	if rangees.size() > poses:
-		_pilule(page, Rect2(gauche, 90, 140, 58), "+%s" % _nombre(rangees.size() - poses), famille[3], false, "SearchMore_Écrans", func(): _changer(app, page, {"famille":"Écrans", "page":0}, "SearchFilter_Écrans"), "arrow")
+		var reste: String = "Actions" if str(rangees[poses].kind) == "action" else "Écrans"
+		_pilule(page, Rect2(gauche, 90, 140, 58), "+%s" % _nombre(rangees.size() - poses), famille[3], false, "SearchMore_" + reste, func(): _changer(app, page, {"famille":reste, "page":0}, "SearchFilter_" + reste), "arrow")
 
 static func _famille_entiere(app: Control, page: Control, contexte: Dictionary, famille: Array, candidats: Array) -> void:
 	var nom: String = famille[0]
@@ -265,6 +268,7 @@ static func _ligne(app: Control, panneau: Control, zone: Rect2, contexte: Dictio
 	bouton.pressed.connect(func(): app.navigation_controller.open_search_result(entry))
 	panneau.add_child(bouton)
 	D.place(bouton, zone)
+	load("res://ui/survol_ligne.gd").rayer_ligne(bouton, indice)
 	match str(famille[0]):
 		"Joueurs": _joueur(app, bouton, zone.size, contexte, entry)
 		"Clubs": _club(app, bouton, zone.size, contexte, entry)
@@ -276,6 +280,9 @@ static func _joueur(app: Control, ligne: Control, taille: Vector2, contexte: Dic
 	var notre := str(entry.kind) == "squad"
 	var cote := minf(70.0, taille.y - 20.0)
 	var milieu := taille.y / 2.0
+	# Étoile de suivi en tête de ligne, dans la marge gauche (aucune colonne décalée) ; Button enfant : la ligne ne s'ouvre pas.
+	if not p.is_empty() and not str(entry.id).is_empty():
+		EtoileSuivi.poser(app, ligne, str(entry.id), str(p.get("name", "")), "cibles", Rect2(0, 0, 22, taille.y))
 	_visage(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), p)
 	var x := 22.0 + cote + 16.0
 	var droite := taille.x - 22.0
@@ -351,13 +358,14 @@ static func _staff(ligne: Control, taille: Vector2, contexte: Dictionary, entry:
 		var couleur := _couleur_role(role)
 		var large := 0.0
 		var corps: int = logement.corps
-		for texte in lignes: large = maxf(large, C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + 26.0)
+		var marge: float = logement.marge
+		for texte in lignes: large = maxf(large, C.font(700).get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / C.density + marge)
 		large = minf(taille.x - x - 22.0 if logement.large else place, large)
 		var pastille := haut + tete if double else milieu + 9
 		D.rect(ligne, Rect2(x, pastille, large, float(logement.hauteur) if double else 30.0), Color(couleur, .17), 15)
 		for i in lignes.size():
 			var base: float = pastille + 2.0 + float(logement.pas) * (i + .8) if double else milieu + 32
-			var texte := D.text(ligne, x + 13, base, lignes[i], _police(22), couleur, 700, large - 26)
+			var texte := D.text(ligne, x + marge / 2.0, base, lignes[i], _police(22), couleur, 700, large - marge)
 			texte.name = "SearchRole"
 			texte.add_theme_font_size_override("font_size", corps)
 			# D.text a posé le libellé pour le corps demandé : le recaler sur le corps retenu.
@@ -374,15 +382,15 @@ static func _loger(mot: String, etroit: float, plein: float, entier: float, rang
 	var plus_petit := maxi(C.plancher, roundi(maximum * .85))
 	for corps in range(maximum, plus_petit - 1, -1):
 		if police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x <= C.px(etroit - 26.0):
-			return {"lignes":PackedStringArray([mot]), "corps":corps, "pas":0.0, "hauteur":30.0, "large":false, "sans_visage":false}
+			return {"lignes":PackedStringArray([mot]), "corps":corps, "pas":0.0, "hauteur":30.0, "large":false, "sans_visage":false, "marge":26.0}
 	var resultat := {}
-	for essai: Array in [[etroit, false, false], [plein, true, false], [entier, true, true]]:
+	for essai: Array in [[etroit, false, false, 26.0], [plein, true, false, 26.0], [entier, true, true, 26.0], [entier, true, true, 8.0]]:
 		var large: bool = essai[1]
 		for corps in range(maximum, C.plancher - 1, -1):
-			var lignes := _couper(mot, police, corps, C.px(float(essai[0]) - 26.0))
+			var lignes := _couper(mot, police, corps, C.px(float(essai[0]) - float(essai[3])))
 			var pas := (float(corps) if large else ceilf(corps * 1.05)) / C.density
 			var hauteur := pas * lignes.size() + 5.0
-			resultat = {"lignes":lignes, "corps":corps, "pas":pas, "hauteur":hauteur, "large":large, "sans_visage":essai[2]}
+			resultat = {"lignes":lignes, "corps":corps, "pas":pas, "hauteur":hauteur, "large":large, "sans_visage":essai[2], "marge":essai[3]}
 			if (38.0 if large else 36.0) + hauteur <= rangee: return resultat
 	return resultat
 
@@ -409,8 +417,9 @@ static func _destination(ligne: Control, taille: Vector2, contexte: Dictionary, 
 	var textes := _ecran(entry)
 	var milieu := taille.y / 2.0
 	var cote := minf(58.0, taille.y - 24.0)
-	D.rect(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), Color(ORANGE, .15), 13)
-	_icone(ligne, Rect2(22 + (cote - 30) / 2.0, milieu - 15, 30, 30), _icone_ecran(entry), ORANGE)
+	var teinte := CITRON if str(entry.kind) == "action" else ORANGE
+	D.rect(ligne, Rect2(22, milieu - cote / 2.0, cote, cote), Color(teinte, .15), 13)
+	_icone(ligne, Rect2(22 + (cote - 30) / 2.0, milieu - 15, 30, 30), _icone_ecran(entry), teinte)
 	var x := 22.0 + cote + 18.0
 	var place := taille.x - x - 56.0
 	_nom(ligne, x, milieu - 4, str(textes[0]), place, str(contexte.needle))
@@ -429,6 +438,7 @@ static func _ecran(entry: Dictionary) -> Array:
 
 static func _icone_ecran(entry: Dictionary) -> String:
 	match str(entry.kind):
+		"action": return {"composer":"tactic", "match":"ball", "fiche":"people", "offre":"money", "prolonger":"renew"}.get(str(entry.id).split(":")[0], "target")
 		"competition": return "trophy"
 		"nation": return "flag"
 		"training": return "train"

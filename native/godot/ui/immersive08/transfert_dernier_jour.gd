@@ -14,6 +14,7 @@ const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const T = preload("res://ui/immersive08/transfert_kit.gd")
 const G = preload("res://ui/game_skin.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Ferme = preload("res://ui/ferme.gd")
 
 const LARGEUR := 2248.0
 const BAS := 1146.0
@@ -74,8 +75,8 @@ static func _bandeau(page: Control, d: Dictionary) -> float:
 	var etat := str(d.get("etat", ""))
 	var restants := int(d.get("restants", 0)) if d.get("restants") != null else -1
 	var mot := "TRANSFERTS · CLOS" if etat == "clos" else "TRANSFERTS · J-%d" % maxi(0, restants)
-	var largeur := Charte.TITRE_EXTRA.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density + 36.0
-	var x_pilule := 34.0 + Charte.TITRE_EXTRA.get_string_size("DERNIÈRE MINUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(76))).x / C.density + 36.0
+	var largeur := Charte.TITRE_EXTRA.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density + 36.0
+	var x_pilule := 34.0 + Charte.TITRE_EXTRA.get_string_size("DERNIÈRE MINUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(76))).x / C.density + 36.0
 	var pilule := D.rect(fond, Rect2(x_pilule, 34, largeur, 52), Charte.ENCRE, Charte.RAYON_PETIT)
 	pilule.name = "DernierJour_pastille"
 	var texte := D.text(pilule, 18, 38, mot, 30, JAUNE, 800, largeur)
@@ -84,12 +85,12 @@ static func _bandeau(page: Control, d: Dictionary) -> float:
 	# Compte à rebours en jours (le jeu n'a pas d'heure) : « MINUIT CE SOIR » le dernier jour, « J-n » avant, « CLOS » après.
 	var grand := "MINUIT" if etat == "dernier-jour" and restants <= 0 else "CLOS" if etat == "clos" else "J-%d" % maxi(0, restants)
 	var petit := "CE SOIR" if grand == "MINUIT" else str(d.get("finLabel", "")).to_upper()
-	var petit_l := Charte.TITRE_EXTRA.get_string_size(petit, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(30))).x / C.density
+	var petit_l := Charte.TITRE_EXTRA.get_string_size(petit, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(30))).x / C.density
 	var bord := LARGEUR - 34.0 - petit_l
 	var p := D.text(fond, bord, 86, petit, 30, Charte.ENCRE, 800, petit_l + 8)
 	p.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	p.name = "DernierJour_reboursMot"
-	var g_l := Charte.TITRE_EXTRA.get_string_size(grand, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(84))).x / C.density
+	var g_l := Charte.TITRE_EXTRA.get_string_size(grand, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(84))).x / C.density
 	var g := D.text(fond, bord - 26.0 - g_l, 100, grand, 84, Charte.ENCRE, 800, g_l + 8)
 	g.add_theme_font_override("font", Charte.TITRE_EXTRA)
 	g.name = "DernierJour_rebours"
@@ -157,8 +158,7 @@ static func _offre(app: Control, cadre: Control, i: int, y: float, o: Dictionary
 			T.envoyer(app, "sale_answer", {"offerId": str(o.get("offerId", "")), "action": "accept", "confirmed": true}))
 		var accord: Variant = o.get("accept")
 		if accord is Dictionary and not bool(accord.get("available", true)):
-			accepter.disabled = true
-			accepter.tooltip_text = str(accord.get("reason", ""))
+			Ferme.si(accepter, true, load("res://ui/immersive08/transfert_vente.gd").motif_accepter(str(accord.get("reason", ""))), T.sans_mutations(str(accord.get("reason", ""))))
 		_bouton(ligne, Rect2(LARGEUR - 24 - 200, 18, 200, 50), "Refuser", Pieces.ROUGE, false, "DernierJour_offre_%d_refuser" % i, func():
 			T.envoyer(app, "sale_answer", {"offerId": str(o.get("offerId", "")), "action": "decline"}))
 	else:
@@ -205,7 +205,7 @@ static func _fil(app: Control, page: Control, d: Dictionary, y: float, bas: floa
 	var actif := filtre(app)
 	for f: Array in FILTRES:
 		var mot := str(f[1]).to_upper()
-		var l := Charte.TITRE_EXTRA.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(22))).x / C.density + 36.0
+		var l := Charte.TITRE_EXTRA.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(22))).x / C.density + 36.0
 		var choisi := actif == str(f[0])
 		var segment := D.rect(fond_filtres, Rect2(x, 4, l, 36), Charte.IVOIRE if choisi else Color.TRANSPARENT, Charte.RAYON_PILULE)
 		segment.name = "DernierJour_filtre_" + str(f[0])
@@ -226,7 +226,7 @@ static func _fil(app: Control, page: Control, d: Dictionary, y: float, bas: floa
 		var e: Variant = echeances[i]
 		if not e is Dictionary: continue
 		var mot := "%s · %s" % [str(e.get("libelle", "")).to_upper(), T.date_courte(e.get("fin")).to_upper()]
-		var l := Charte.TITRE_EXTRA.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(20))).x / C.density + 28.0
+		var l := Charte.TITRE_EXTRA.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(20))).x / C.density + 28.0
 		if droite - l < 80.0 + x + 40.0: break
 		droite -= l
 		var pilule := D.rect(page, Rect2(droite, y + 5, l, 34), Charte.PANNEAU_3, Charte.RAYON_PETIT)
@@ -308,7 +308,7 @@ static func _ticker(app: Control, page: Control, d: Dictionary) -> void:
 			var t := D.text(bande, x, 38, m, 22, Charte.IVOIRE, 800, 1400)
 			t.add_theme_font_override("font", Charte.TITRE_EXTRA)
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			x += Charte.TITRE_EXTRA.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(22))).x / C.density + 40.0
+			x += Charte.TITRE_EXTRA.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(22))).x / C.density + 40.0
 		if passe == 0: tour = x - 30.0
 	D.place(bande, Rect2(0, 0, x, TICKER))
 	bande.set_meta("tour", tour)

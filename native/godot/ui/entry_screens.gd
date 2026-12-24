@@ -110,9 +110,9 @@ static func home(app: Control) -> Control:
 		G.fill(current)
 		identity.add_child(current)
 		current.add_child(G.label("CARNET EN COURS", 12, G.GOLD))
-		current.add_child(G.wrap("Sélection nationale" if national else str(G.identity(club).get("city", "Ton territoire")), 18, G.INK))
+		current.add_child(G.wrap(("Manager" if app.Immersive.Selections.libre(app.model) else "Sélection nationale") if national else str(G.identity(club).get("city", "Ton territoire")), 18, G.INK))
 		choices.add_child(G.label("TA CARRIÈRE", 12, G.GOLD))
-		choices.add_child(G.wrap(str(team.get("name", "Sélection")) if national else G.club_name(club), 26, G.INK))
+		choices.add_child(G.wrap(app.Immersive.Selections.nom_poste(app.model) if national else G.club_name(club), 26, G.INK))
 		choices.add_child(G.label("Saison %s · %s" % [G.season_label(app.model.meta.get("season", 1)), app.model.meta.get("roundLabel", "Journée " + G.n(int(app.model.meta.get("round", 0)) + 1))], 12, G.MUTED))
 		choices.add_child(G.button("REPRENDRE LA CARRIÈRE  →", func(): app._navigate("Réception"), true))
 	var locked:bool=app.model.is_empty() or app.model.get("meta",{}).get("recoveryRequired",false)
@@ -131,7 +131,11 @@ static func home(app: Control) -> Control:
 	# Mode unique Monde : les carrières des anciens modes ont été retirées au lancement (information seule).
 	if not str(meta.get("legacyPurgeNotice", "")).is_empty():
 		choices.add_child(G.wrap(str(meta.legacyPurgeNotice), 13, G.MUTED))
-	if meta.get("recoveryRequired", false):
+	if meta.get("recoveryRequired", false) and meta.get("previousSave") is Dictionary:
+		choices.add_child(G.wrap("Sauvegarde abîmée.", 13, G.ALERT))
+		choices.add_child(G.button("REPRENDRE LA SAUVEGARDE DU " + app.previous_save_label().to_upper(), app.restore_previous))
+		choices.add_child(G.button("REPARTIR DE ZÉRO", app.recover_profile))
+	elif meta.get("recoveryRequired", false):
 		choices.add_child(G.wrap("Le profil ne peut pas être chargé. Sa copie sera conservée avant toute récupération.", 13, G.ALERT))
 		choices.add_child(G.button("RÉCUPÉRER LE PROFIL", app.recover_profile))
 	elif app.connection_error or not app.last_error.is_empty():
@@ -523,7 +527,6 @@ static func _position_rank(parent: Container, caption: String, line: Dictionary,
 	track.custom_minimum_size.y = maxi(4, C.px(9))
 	track.accessibility_name = caption + " · " + label.text + " à ce poste"
 	track.mouse_filter = Control.MOUSE_FILTER_PASS
-	track.tooltip_text = "Rang à ce poste dans le championnat, selon les notes et les places couvertes."
 	track.resized.connect(track.queue_redraw)
 	parent.add_child(track)
 
@@ -679,6 +682,7 @@ static func role_controls(app: Control, teams: Array, role: String) -> HBoxConta
 static func creation(app: Control) -> Control:
 	var screen := app.get_window().size
 	C.configure(screen.y, screen.x)
+	C.plancher = 12  # hors coque, rien n'est réduit : le plancher relevé d'une carrière quittée ne reste pas
 	var modern: bool = app.pack_manager.creation_mode == "auto"
 	# Étape « 1 Toi » : qui es-tu ? (visage et fiche du manager), avant le club et le rôle.
 	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "toi":

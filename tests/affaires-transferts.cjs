@@ -15,7 +15,9 @@ const outils = jeu => {
  const refus = (commande, payload) => { const r = jeu.brut(commande, payload); assert.equal(r.ok, false, commande + ' devait être refusée'); return String(r.error); };
  // Joueurs achetables chez un autre club (demande publique et fiche du vendeur), dans le budget de transferts.
  // Club à l'aise (enveloppe et caisse confortables) : le budget de transferts de départ est trop mince pour acheter.
- const riche = () => run('S.budgetTransferts.enveloppe=8e6;club().cash=3e7');
+ // Depuis l'écart de 5 points (20/12/2026), les joueurs de 300 k€ et plus refusent tous le club 102 (vedettes-petits-clubs.cjs
+ // le vérifie) : ce refus est hors du sujet des affaires et neutralisé ici, comme pour les joueurs libres plus bas.
+ const riche = () => run("vedetteRefus=()=>'';S.budgetTransferts.enveloppe=8e6;club().cash=3e7");
  const candidats = n => (riche(), lire(`(()=>{const m=nativeSystems.domain('interclubMarket'),v=typeof budgetTransfertsVue==='function'?budgetTransfertsVue():{actif:false};
   return m.project().candidates.filter(c=>!c.releaseReason&&c.reason!=='Il vise un club plus ambitieux'&&!c.clause&&c.fee<=(v.actif?v.disponible:1e9)*0.8&&c.fee>=300000&&c.fee<=2e6).slice(0,${n}).map(c=>({id:c.id,sellerId:c.clubId,fee:c.fee}));})()`));
  return { lire, run, refus, candidats };
@@ -251,8 +253,25 @@ test('Joueur libre : devis par joueur, affaire à la première proposition, sign
   assert.equal(lire('JSON.stringify(S)'), etatAvant, 'le devis par joueur n’écrit rien');
   assert.equal(lire('S.affairesTransferts===undefined'), true);
   assert.equal(devis.id, null); assert.equal(devis.libre, true); assert.equal(devis.playerId, p1);
-  assert.equal(devis.prime, lire(`${marche(p1)}.price`), 'prime à la signature = prix du marché');
+  // Piste A (21/12/2026) : la prime d'un libre est la règle du jeu (au moins une part de sa valeur), plus seulement son prix.
+  assert.equal(devis.prime, lire(`contractFee(${marche(p1)},'recruit')`), 'prime à la signature = règle du jeu (contractFee recruit)');
   assert.equal(devis.indemnite, devis.prime);
+  // Piste A (21/12/2026) : pour un libre noté 75 ou plus, prime = max(prix, 15 % de la valeur sous contrat) au millier ; sans plancher (marque primeLibreValeur), le prix seul.
+  assert.deepEqual(lire(`(()=>{const p=S.market.find(x=>x.dev&&x.rating>=75);if(!p)return null;
+   const attendu=Math.max(p.price,Math.round(0.15*transferValue(p)/1000)*1000),regle=contractFee(p,'recruit');
+   globalThis.nativeAncienPrimeLibreValeur=true;try{var ancienne=contractFee(p,'recruit');}finally{delete globalThis.nativeAncienPrimeLibreValeur;}
+   return {regle:regle===attendu,plancher:attendu>p.price,ancienne:ancienne===p.price};})()`), { regle: true, plancher: true, ancienne: true }, 'libre noté 75 ou plus : prime = max(prix, 15 % de la valeur)');
+  // Piste B (21/12/2026) : un libre ou un joueur en fin de contrat qui serait titulaire chez nous (rang 1 à 15 par roleNote)
+  // demande +25 % (rang 1) à +15 % (rang 15) ; au-delà du 15e, sous contrat plus long ou sans la marque surcoutTitulaire : inchangé.
+  assert.deepEqual(lire(`(()=>{const nos=club().players,rang=p=>1+nos.filter(q=>roleNote(q)>roleNote(p)).length;
+   const ancien=p=>{globalThis.nativeAncienSurcoutTitulaire=true;try{return salaryDemandBreakdown(p,'recruit').asked;}finally{delete globalThis.nativeAncienSurcoutTitulaire;}};
+   const tri=S.market.filter(p=>p.contractEnd==null).sort((a,b)=>roleNote(b)-roleNote(a)),haut=tri.find(p=>rang(p)===1),bas=tri.find(p=>rang(p)>15);
+   const autre=S.clubs.find(c=>c.id!==S.club&&c.players.length).players.slice().sort((a,b)=>roleNote(b)-roleNote(a))[0],fin=autre.contractEnd;
+   autre.contractEnd=S.season;const pre=salaryDemandBreakdown(autre,'recruit').asked,preAncien=ancien(autre);
+   autre.contractEnd=S.season+1;const sousContrat=salaryDemandBreakdown(autre,'recruit').asked===ancien(autre);autre.contractEnd=fin;
+   return {haut:!!haut&&salaryDemandBreakdown(haut,'recruit').asked===Math.round(ancien(haut)*1.25/10)*10,
+    bas:!!bas&&salaryDemandBreakdown(bas,'recruit').asked===ancien(bas),preContrat:rang(autre)===1&&pre===Math.round(preAncien*1.25/10)*10,sousContrat};})()`),
+   { haut: true, bas: true, preContrat: true, sousContrat: true }, 'futur titulaire libre ou en fin de contrat : +25 % au rang 1, rien au-delà du 15e');
   assert.deepEqual(devis.refus, []); assert.deepEqual(devis.propositions, { n: 0, max: 3 });
   assert.equal(devis.paliers.length, 5);
   for (const p of devis.paliers) for (const y of devis.saisons) assert.ok(ACCUEIL.includes(p.accueil[y]), JSON.stringify(p));

@@ -763,8 +763,8 @@ func _ajuster_nom(nom: Label, pile: Control, bouton: Control, marge: Control) ->
 	if not is_instance_valid(nom) or pile.size.x <= 0.0: return
 	var budget := pile.size.x
 	var taille := 34.0
-	while taille > 20.0 and Charte.TITRE_FICHE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(taille))).x > budget: taille -= 2.0
-	nom.add_theme_font_size_override("font_size", maxi(12, C.px(taille)))
+	while taille > 20.0 and Charte.TITRE_FICHE.get_string_size(nom.text, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(taille))).x > budget: taille -= 2.0
+	nom.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(taille)))
 	# Nom sur plusieurs lignes : la ligne grandit en hauteur (la liste défile au-delà de quatre), jamais en largeur.
 	(func():
 		if is_instance_valid(bouton) and is_instance_valid(marge):

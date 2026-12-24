@@ -1,2 +1,13 @@
 tests/native-manager-career-reverse-offre.cjs
 tests/native-manager-career-reverse-saison.cjs
+tests/selection-retour-club.cjs
+tests/selection-retour-club-sans-passe-1.cjs
+tests/selection-retour-club-sans-passe-2.cjs
+tests/selection-retour-club-sans-passe-3.cjs
+tests/selection-retour-club-sans-passe-4.cjs
+tests/selection-retour-club-validation-1.cjs
+tests/selection-retour-club-validation-2.cjs
+tests/selection-retour-club-validation-3.cjs
+tests/selection-retour-club-validation-4.cjs
+tests/selection-retour-club-validation-5.cjs
+tests/selection-retour-club-validation-6.cjs

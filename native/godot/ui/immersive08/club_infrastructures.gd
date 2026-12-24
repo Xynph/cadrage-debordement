@@ -13,6 +13,7 @@ const Strategy = preload("res://ui/strategy_view.gd")
 const Pastilles = preload("res://ui/immersive08/pastilles_club.gd")
 const ConseilLettre = preload("res://ui/immersive08/conseil_lettre.gd")
 const Socle = preload("res://ui/immersive08/club_socle.gd")
+const Ferme = preload("res://ui/ferme.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
 
 const W := 2248.0
@@ -289,9 +290,13 @@ static func _entrainement(app: Control, parent: Control, zone: Rect2, data: Dict
 	_cout(p, devis.cost, "puis %s / sem." % G.euros(entretien) if entretien > 0 else "niveau %s" % G.n(devis.nextLevel), Pastilles.BLEU, "ClubFacilityNextLevel", func(): app._navigate("Finances"))
 	var raison := Pastilles.pastille("1 par saison", Charte.IVOIRE_2, "calendar", "Un investissement par saison, avant la séance de la semaine.", 18, "ClubFacilityReason")
 	if devis.used: raison = Pastilles.pastille("Déjà engagée", Charte.IVOIRE_2, "check", "Une amélioration a déjà été engagée cette saison.", 18, "ClubFacilityReason")
-	elif not devis.affordable: raison = Pastilles.pastille("À financer", Pastilles.ORANGE, "warning", "La trésorerie disponible est insuffisante pour ce devis.", 18, "ClubFacilityReason", func(): app._navigate("Finances"))
+	# Fermé pour une autre cause que l'argent : la pastille sous le bouton dit laquelle (le bouton garde son mot, grisé).
+	var ferme: String = "" if devis.used else Ferme.periode(app) if not data.get("available", false) else "hors_saison" if app.model.meta.get("phase", "") != "league" else "seance_faite" if app.model.meta.get("trained", false) else ""
+	if not ferme.is_empty(): raison = Pastilles.pastille(Ferme.mot(ferme), Charte.IVOIRE_2, "lock", "", 18, "ClubFacilityReason")
+	elif not devis.used and not devis.affordable: raison = Pastilles.pastille("À financer", Pastilles.ORANGE, "warning", "La trésorerie disponible est insuffisante pour ce devis.", 18, "ClubFacilityReason", func(): app._navigate("Finances"))
 	var engager := _action(p, "Engager", func(): Strategy._appliquer(app, "club_facility_upgrade", {"cost": devis.cost, "level": devis.level}, true), "ClubFacilityQuote", raison)
-	engager.disabled = not data.get("available", false) or app.waiting or app.model.meta.get("trained", false) or app.model.meta.get("phase", "") != "league" or devis.used or not devis.affordable
+	Ferme.si(engager, not data.get("available", false) or app.model.meta.get("trained", false) or app.model.meta.get("phase", "") != "league" or devis.used or not devis.affordable, ferme if not ferme.is_empty() else "engage" if devis.used else "tresorerie", "", Ferme.ECRAN)
+	Ferme.occupe(engager, app.waiting)
 	# La ligne qui porte un devis encore ouvert se démarque d'un liseré.
 	if not devis.used:
 		var cadre := Panel.new()
@@ -385,5 +390,8 @@ static func _analyse(app: Control, parent: Control, zone: Rect2, data: Dictionar
 	var court: bool = float(data.get("finance", {}).get("cash", 0)) < float(projet.cost)
 	_cout(p, projet.cost, "projet", Pastilles.BLEU, "ClubAnalysisCost", func(): Socle._open_strategy(app, 0))
 	var raison: Control = Pastilles.pastille("À financer", Pastilles.ORANGE, "warning", "La trésorerie disponible est insuffisante pour ce projet.", 18, "ClubAnalysisReason", func(): app._navigate("Finances")) if court else null
+	# Fermé pour une autre cause que l'argent (match en cours…) : la pastille sous le bouton dit laquelle.
+	if not court and not data.get("available", false): raison = Pastilles.pastille(Ferme.mot(Ferme.periode(app)), Charte.IVOIRE_2, "lock", "", 18, "ClubAnalysisReason")
 	var lancer := _action(p, "Engager", func(): Strategy._appliquer(app, "club_board_project", {"kind": "video"}, true), "ClubAnalysisProject", raison)
-	lancer.disabled = not data.get("available", false) or app.waiting or court
+	Ferme.si(lancer, not data.get("available", false) or court, "tresorerie" if court else Ferme.periode(app), "", Ferme.ECRAN)
+	Ferme.occupe(lancer, app.waiting)

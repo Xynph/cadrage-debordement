@@ -66,7 +66,7 @@ func _pool_widget(panel: Control, pools: Array, selected: int, x: float, y: floa
 	var choice := OptionButton.new()
 	choice.name = "StandingsPoolChoice"
 	choice.add_theme_font_override("font", C.BOLD)
-	choice.add_theme_font_size_override("font_size", maxi(12, C.px(21)))
+	choice.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(21)))
 	for pool: Dictionary in pools: choice.add_item(str(pool.get("label", "Poule")))
 	choice.select(selected)
 	choice.item_selected.connect(func(index: int):
@@ -166,6 +166,10 @@ func _division_menu(parent: Control, x: float, y: float, w: float) -> void:
 	var main := Button.new()
 	main.name = "StandingsDivisionMenu"
 	main.text = _league_short(league) + ("   ·   ma compétition" if str(league.id) == own_league else "")
+	# Menu étroit (archives en 1280 × 720) : la mention « ma compétition » tombe plutôt que le nom d'être coupé (elle reste dans la liste).
+	var taille_menu := maxi(C.plancher, C.px(22))
+	var place := w * C.density - float(C.px(14) + C.px(40))
+	if C.BOLD.get_string_size(main.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_menu).x > place: main.text = _league_short(league)
 	main.focus_mode = Control.FOCUS_ALL
 	main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	main.clip_text = true
@@ -184,7 +188,7 @@ func _division_menu(parent: Control, x: float, y: float, w: float) -> void:
 		main.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: main.add_theme_color_override(key, Charte.IVOIRE)
 	main.add_theme_font_override("font", C.BOLD)
-	main.add_theme_font_size_override("font_size", maxi(12, C.px(22)))
+	main.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(22)))
 	parent.add_child(main)
 	D.place(main, Rect2(x, y, w, 42))
 	var arrow := Polygon2D.new()
@@ -254,7 +258,7 @@ func _item_menu(division: Dictionary, own_league: String) -> Button:
 		item.add_theme_stylebox_override(look, style)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: item.add_theme_color_override(key, Charte.IVOIRE)
 	item.add_theme_font_override("font", C.BOLD if selected else Charte.texte_moyen())
-	item.add_theme_font_size_override("font_size", maxi(12, C.px(20)))
+	item.add_theme_font_size_override("font_size", maxi(C.plancher, C.px(20)))
 	var detail := "%d clubs" % division.get("rows", []).size()
 	if str(division.id) == own_league:
 		var mine := _own_row()
@@ -302,7 +306,16 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 	row.accessibility_name += standing
 	parent.add_child(row)
 	D.place(row, Rect2(0, index * stride, LEFT, stride))
-	if zone.a > 0:
+	# Certitude acquise (« Qualifié », « Maintenu », « Non qualifié », « Relégué ») : son liseré remplace celui de la zone ;
+	# rien tant que rien n'est acquis. Le mot vient du moteur (projection, aucun état) : jamais calculé ici.
+	var certitude := _certitude(club, rank)
+	var style: Dictionary = _style_certitude(certitude)
+	if not style.is_empty():
+		row.set_meta("certitude", certitude)
+		row.accessibility_name += " · " + certitude
+		var lisere := D.rect(row, Rect2(0, 1, 5, stride - 2), style.lisere)
+		lisere.name = "StandingsZoneEdge"
+	elif zone.a > 0:
 		var edge := D.rect(row, Rect2(0, 1, 5, stride - 2), zone)
 		edge.name = "StandingsZoneEdge"
 	if not zone_info.is_empty():
@@ -324,7 +337,11 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 	var emblem := mini(26, stride - 4)
 	_crest(row, club, Rect2(152, (stride - emblem) / 2.0, emblem, emblem))
 	var baseline := stride / 2.0 + 7
-	D.text(row, 192, baseline, G.club_name(club), 21, C.IVORY, 800 if mine else 600, 430)
+	var largeur_nom := 430.0
+	if not style.is_empty():
+		_pastille_certitude(row, certitude, style, float(stride))
+		largeur_nom = CERTITUDE_DROITE - _largeur_certitude(certitude) - 192.0 - 8.0
+	D.text(row, 192, baseline, G.club_name(club), 21, C.IVORY, 800 if mine else 600, largeur_nom)
 	for column: Array in TABLE_COLUMNS:
 		var key: String = column[3]
 		var value := _standing_text(club, key)
@@ -335,6 +352,39 @@ func _ligne_classement(parent: Node, club: Dictionary, index: int, stride: int) 
 			caption.name = "StandingCount_" + key
 			caption.set_meta("outcome_code", column[0])
 	_recent_form(row, club.get("form"), 1292, (stride - 26) / 2.0)
+
+const CERTITUDE_DROITE := 618.0  ## bord droit de la pastille (la colonne « J » commence à 625)
+const CERTITUDE_TAILLE := 22
+
+## Mot de certitude de la ligne (vide : rien d'acquis, ligne sans classement ouvert ou compétition non couverte).
+func _certitude(club: Dictionary, rank: int) -> String:
+	if not international or rank <= 0: return ""
+	var mot := str(club.get("certitude", ""))
+	return mot if mot in ["Qualifié", "Maintenu", "Non qualifié", "Relégué"] else ""
+
+## Couleurs d'une certitude (jetons de charte.gd, aucun nouvel aplat doré) : fond, encre, liseré de ligne, bord.
+func _style_certitude(mot: String) -> Dictionary:
+	match mot:
+		"Qualifié": return {"fond": Charte.VOILE_VERT, "encre": Charte.VERT_CLAIR, "lisere": Charte.VERT_CLAIR, "bord": Color.TRANSPARENT}
+		"Maintenu": return {"fond": Color.TRANSPARENT, "encre": Charte.IVOIRE_2, "lisere": Charte.IVOIRE_2, "bord": Charte.IVOIRE_3}
+		"Non qualifié": return {"fond": Charte.PANNEAU_3, "encre": Charte.IVOIRE_3, "lisere": Charte.IVOIRE_3, "bord": Color.TRANSPARENT}
+		"Relégué": return {"fond": Charte.PANNEAU.lerp(Charte.PERTE, 0.16), "encre": Charte.PERTE, "lisere": Charte.PERTE, "bord": Color.TRANSPARENT}
+	return {}
+
+## Largeur de la pastille (unités de référence) : le mot mesuré avec sa police, plus la marge ; jamais coupé.
+func _largeur_certitude(mot: String) -> float:
+	var mesure := C.font(700).get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(CERTITUDE_TAILLE))).x / C.density
+	return ceilf(mesure) + 28.0
+
+## Pastille collée à la colonne « J », à droite du nom.
+func _pastille_certitude(row: Control, mot: String, style: Dictionary, stride: float) -> Panel:
+	var largeur := _largeur_certitude(mot)
+	var haut := stride - 8.0
+	var pastille := D.rect(row, Rect2(CERTITUDE_DROITE - largeur, 4, largeur, haut), style.fond, Charte.RAYON_PETIT, style.bord)
+	pastille.name = "CertitudePastille"
+	var texte := D.text(row, CERTITUDE_DROITE - largeur / 2.0, 4 + haut / 2.0 + 8, mot, CERTITUDE_TAILLE, style.encre, 700, largeur, HORIZONTAL_ALIGNMENT_CENTER)
+	texte.name = "CertitudeTexte"
+	return pastille
 
 func _standing_text(club: Dictionary, key: String) -> String:
 	if key == "difference":
@@ -362,7 +412,7 @@ func _zone_legend(parent: Node, zones: Array, x: float, top: float, body: Contro
 		var word := Zones.span_text(zone) + " " + Zones.short_label(zone)
 		var full := str(zone.get("symbol", "")) + " " + Zones.span_text(zone) + " " + str(zone.get("label", ""))
 		spoken.append(full)
-		var text_width: float = C.font(600).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(12, C.px(19))).x / C.density
+		var text_width: float = C.font(600).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(19))).x / C.density
 		var width := 16.0 + side + 8.0 + text_width + 16.0
 		var pill := Button.new()
 		pill.name = "StandingsZonePill_%d" % i
