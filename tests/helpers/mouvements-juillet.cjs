@@ -135,6 +135,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'berceaux', date: '2026-12-22' }, // berceaux des jeunes : seulement les carrières créées après (S.berceauxVersion)
   { marque: 'consignesCapitaine', date: '2026-12-22' }, // consignes gardées et brassard : seulement les carrières créées après (S.consignesCapitaine)
   { marque: 'attributionMatch', date: '2026-12-22' }, // tireur et fautif nommés dans le journal du match
+  { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
 const REGLES_APRES_BASE = MARQUES_APRES_BASE.filter(m => m.coupee).map(m => {

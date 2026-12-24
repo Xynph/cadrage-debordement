@@ -1421,7 +1421,13 @@ function createBridge(options={}){
   // Marque qualitesJoueurs (distincte) : seulement sur la ligne d'une commande qui a créé le match du manager avec l'effet
   // des qualités des joueurs (initPilotage, dist/match-pilotage.js, pose nativeQualitesCree) ; les autres lignes restent
   // inchangées.
-  const qualitesCree=()=>{if(ctx.nativeQualitesCree!==true)return {};delete ctx.nativeQualitesCree;return {qualitesJoueurs:true};};
+  // Marque perteNommee, même principe (initializeMatchRules, dist/rugby.js, pose nativePerteCree).
+  const qualitesCree=()=>{
+   const marques={};
+   if(ctx.nativeQualitesCree===true){delete ctx.nativeQualitesCree;marques.qualitesJoueurs=true;}
+   if(ctx.nativePerteCree===true){delete ctx.nativePerteCree;marques.perteNommee=true;}
+   return marques;
+  };
   const journalAppend=(command,payload,priorSeed,programme)=>{
    if(preMatch)return;
    try{
@@ -1621,6 +1627,7 @@ function createBridge(options={}){
    if(replay||ancienOrdreDimanche)ctx.nativeAncienOrdreDimanche=ancienOrdreDimanche||replay.suspendusDimanche!==true;
    try{
     // Marque de création du match du manager (equilibreCree) : remise à zéro à chaque commande.
+    delete ctx.nativePerteCree;
     delete ctx.nativeEquilibreCree;
     delete ctx.nativeQualitesCree;
     // Journal léger : un réglage de consignes se joue sans la marque semaineDoublon (ni relais ni courrier de doublon),

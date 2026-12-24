@@ -46,9 +46,12 @@ module.exports=function nativeDecisions(){
   weather:last.weather||null,preparation:last.preparation||null,notes:debriefNotes(last,side),
   plans:last.planUsage||null,tacticalStats:last.tacticalStats||null,stats:last.stats||null,
   // Compte rendu (idée FM n°19) : essais détaillés du moteur (minute, camp, origine j/b/m, zone de départ, marqueur), noms lus dans l'effectif.
-  essais:(Array.isArray(last.essais)?last.essais:Array.isArray(last.essaisDetail)?(ev=>last.essaisDetail.map((e,i)=>[...e.slice(0,4),ev[i]?.scene?.team===e[1]?ev[i].scene.actor??null:null]))((Array.isArray(last.events)?last.events:[]).filter(e=>e&&e.type==='try'&&e.scene)):[]).filter(e=>Array.isArray(e)&&e.length>=4).map(([minute,camp,origine,zone,id])=>{const p=id==null?null:S.clubs[last.pair[camp]]?.players?.find(p=>p.id===id);return {minute,side:camp,id:id??null,name:p?.name||null,origin:origine,zone,
+  essais:(liste=>liste.map(e=>{
+    // Essai de pénalité (loi 8) : ni marqueur ni transformation. Nommé quand le moteur en a compté autant que d'essais sans marqueur.
+    const compte=Number(last.stats?.[e.side]?.penaltyTries)||0,penalite=e.id===null&&compte>0&&liste.filter(x=>x.side===e.side&&x.id===null).length===compte;
+    return penalite?{...e,penalite:true}:e;}))((Array.isArray(last.essais)?last.essais:Array.isArray(last.essaisDetail)?(ev=>last.essaisDetail.map((e,i)=>[...e.slice(0,4),ev[i]?.scene?.team===e[1]?ev[i].scene.actor??null:null]))((Array.isArray(last.events)?last.events:[]).filter(e=>e&&e.type==='try'&&e.scene)):[]).filter(e=>Array.isArray(e)&&e.length>=4).map(([minute,camp,origine,zone,id])=>{const p=id==null?null:S.clubs[last.pair[camp]]?.players?.find(p=>p.id===id);return {minute,side:camp,id:id??null,name:p?.name||null,origin:origine,zone,
    // Visage du marqueur (fenêtre de la rencontre) : les seuls champs d'apparence de sa fiche, lecture seule.
-   ...(p?{look:Object.fromEntries(['age','appearanceId','appearanceAge','appearanceBankVersion','appearanceBuild','sourcePlayerId','portraitIndex','portraitPath'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))}:{})};}),
+   ...(p?{look:Object.fromEntries(['age','appearanceId','appearanceAge','appearanceBankVersion','appearanceBuild','sourcePlayerId','portraitIndex','portraitPath'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))}:{})};})),
   affluence:Number.isInteger(last.affluence)?last.affluence:null,
   // Analyse vidéo (revue FM27, idée 28) : domination minute par minute et entrées dans les 22, gardées à la clôture (worker.cjs).
   analyse:last.analyse||(last===S.live&&typeof nativeAnalyseVideo!=='undefined'?nativeAnalyseVideo.calculer(last):null),

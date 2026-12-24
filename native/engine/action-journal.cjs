@@ -183,6 +183,8 @@
 // clubs, poste pris le lundi ; sans ce champ, candidatures à l'intersaison seulement (dist/manager-mobility.js).
 // "attributionMatch":true : un match créé nomme dans son journal le tireur de la transformation et le fautif (en-avant,
 // pénalité, ballon perdu), lus par le récit, la feuille et la note (dist/rugby.js, 22/12/2026) ; sans ce champ, attribution d'avant.
+// "perteNommee":true : seulement sur la ligne qui a créé le match du manager : ballon perdu sur une pénalité jouée vite ou un
+// ballon injouable nommé lui aussi (dist/rugby.js, perteRules, 24/12/2026) ; sans ce champ, journal du match d'avant.
 // Ligne new_career seulement, `rolesPromis` : le rôle promis au contrat est sanctionné (role-contrat.cjs, S.rolesPromis, 22/12/2026) ;
 // sans ce champ, la carrière se rejoue sans avertissement ni demande de départ.
 // "niveauClassique":true : la commande joue au niveau Classique, quel que soit le niveau enregistré (choix de difficulté

@@ -69,6 +69,7 @@ const ANCIEN = [
   ["nativeAncienConsignesCapitaine", "replay.c==='new_career'&&replay.consignesCapitaine!==true"],
   ["nativeAncienParcours", "replay.parcoursJoueur!==true"],
   ["nativeAncienAttribution", "replay.attributionMatch!==true"],
+  ["nativeAncienPerteNommee", "replay.perteNommee!==true"],
   ["nativeAncienNiveauClassique", "replay.niveauClassique!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');
