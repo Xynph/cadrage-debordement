@@ -230,10 +230,21 @@ function stash(dataDir, vue = null) {
   } catch (error) {
     refusal('rangement impossible ; la carrière ouverte est conservée. Cause : ' + causeClaire(error));
   }
-  // Profil non réécrit : la carrière reste ouverte, sa copie rangée est retirée pour ne pas la dédoubler.
-  try { vider(dataDir, saved); } catch (error) { jeter(target); throw error; }
-  for (const name of fs.readdirSync(dataDir)) if (SIDE_FILE(name)) fs.renameSync(path.join(dataDir, name), path.join(target, name));
+  // Fichiers de secours d'abord, profil ensuite. Un échec (fichier tenu par un antivirus, profil non réécrit) remet tout en
+  // place : la carrière reste ouverte, sa copie rangée est retirée pour ne pas la dédoubler.
+  let revenir = null;
+  try { revenir = deplacerSecours(dataDir, target); vider(dataDir, saved); }
+  catch (error) { if (!revenir || revenir()) jeter(target); throw error; }
   return id;
+}
+// Déplace les fichiers de secours d'un dossier à l'autre : tous, ou aucun (un échec ramène ceux déjà partis). Rend le geste
+// inverse, qui répond vrai quand tout est revenu.
+function deplacerSecours(de, vers) {
+  const faits = [];
+  const revenir = () => faits.reduce((tout, name) => { try { fs.renameSync(path.join(vers, name), path.join(de, name)); return tout; } catch { return false; } }, true);
+  try { for (const name of fs.readdirSync(de)) if (SIDE_FILE(name)) { fs.renameSync(path.join(de, name), path.join(vers, name)); faits.push(name); } }
+  catch (error) { revenir(); throw error; }
+  return revenir;
 }
 // Rouvre une carrière rangée ; la carrière ouverte doit avoir été rangée avant. Une sauvegarde nommée reste en place.
 function restore(dataDir, id) {
@@ -241,9 +252,6 @@ function restore(dataDir, id) {
   if (hasActive(dataDir)) refusal('une carrière est déjà ouverte.');
   const slot = readSlot(source, id);
   const saved = readProfile(dataDir) || { protocol: 1, seed: slot.seed, clock: slot.clock, store: {} };
-  writeAtomic(path.join(dataDir, 'donnees.json'),
-    JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }),
-    'Écriture de sauvegarde impossible : ');
   // Restes d'un profil sans carrière. Un journal mis de côté reste là (le joueur a été prévenu qu'il était conservé) ; une
   // sauvegarde précédente qui contient une carrière est gardée sous un autre nom, comme après « Repartir de zéro ».
   const carriereAvant = precedente(dataDir);
@@ -253,9 +261,15 @@ function restore(dataDir, id) {
     if (name === PRECEDENTE && carriereAvant) fs.renameSync(file, path.join(dataDir, 'donnees-precedentes-conservees-' + randomUUID() + '.json'));
     else fs.unlinkSync(file);
   }
-  if (slot.nom) return id;
-  for (const name of fs.readdirSync(source)) if (SIDE_FILE(name)) fs.renameSync(path.join(source, name), path.join(dataDir, name));
-  retirer(dataDir, id);
+  // La carrière n'est ouverte (profil écrit) qu'une fois ses fichiers de secours en place : un échec avant ne change rien.
+  const revenir = slot.nom ? null : deplacerSecours(source, dataDir);
+  try {
+    writeAtomic(path.join(dataDir, 'donnees.json'),
+      JSON.stringify({ ...saved, seed: slot.seed, clock: slot.clock, store: { ...saved.store, ...slot.store } }),
+      'Écriture de sauvegarde impossible : ');
+  } catch (error) { revenir?.(); throw error; }
+  // Ouverte : si le dossier rangé ne peut pas partir maintenant, il reste dans la liste comme copie.
+  if (!slot.nom) try { retirer(dataDir, id); } catch {}
   return id;
 }
 function remove(dataDir, id, confirmed) {

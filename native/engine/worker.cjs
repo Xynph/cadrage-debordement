@@ -251,7 +251,7 @@ function createBridge(options={}){
  let profileError='',recoveryBackup=null,loadedProfile=null;
  // Sauvegarde principale refusée : la précédente (donnees-precedentes.json), si elle est lisible, est proposée
  // (meta.previousSave) et reprise par la commande `restore_previous` (profil-secours.cjs). Lue une seule fois.
- let previousSeen;const previousSave=()=>profileError?(previousSeen===undefined?(previousSeen=profilSecours.precedente(dataDir)):previousSeen):null;
+ let previousSeen;const previousSave=(absent=false)=>profileError||absent?(previousSeen===undefined?(previousSeen=profilSecours.precedente(dataDir)):previousSeen):null;
  // Profil tel qu'il est sur disque (lu au chargement ou écrit par persistNow) : graine, horloge, magasin et identité du
  // fichier. Sert à `handle.publieIntact` (career-slots.cjs) : la carrière en mémoire est exactement celle du disque,
  // la sauvegarde complète avant un changement de carrière n'écrirait rien de nouveau.
@@ -333,7 +333,9 @@ function createBridge(options={}){
    store=saved.store;seed=saved.seed>>>0;clock=saved.clock;
    // Lecture compactée (copie d'avant import écartée) : la mémoire n'est pas le fichier, la sauvegarde restera due.
    if(loadedProfile.length===fs.statSync(file).size)noterPublie();}catch(e){profileError=profilSecours.profilIllisible(e);store={};}
-  }
+  // Fichier principal disparu, sauvegarde précédente intacte : elle est proposée, au lieu d'un accueil vide dont la
+  // première carrière créée finirait par l'effacer.
+  }else if(previousSave(true))profileError='Sauvegarde introuvable : le fichier principal a disparu.';
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
   const memoDomains=options.memoDomains!==false&&process.env.CD_MEMO_DOMAINES!=='0';
@@ -1660,7 +1662,7 @@ function createBridge(options={}){
      }}catch{}
      const model=snapshotRaw();model.meta.checkpointRoom=room;return {id,ok:true,model:projectKnowledge(model)};
     }
-    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');fs.renameSync(file,backup);try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,'donnees-precedentes-conservees-'+recoveryId+'.json'));}catch{}recoveryBackup=backup;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
+    if(command==='recover_profile'){if(!profileError)throw Error('Aucun profil à récupérer.');if(payload.confirmed!==true)throw Error('Confirmation requise pour préserver puis remplacer le profil illisible.');/* Le fichier refusé quitte sa place (renommé, octets inchangés) : la sauvegarde suivante ne le fait donc pas passer pour la sauvegarde précédente. Celle-ci, peut-être la seule copie saine, est rangée à côté et n'est plus jamais recouverte. */const recoveryId=randomUUID(),backup=path.join(dataDir,'donnees-endommagees-'+recoveryId+'.json'),previous=path.join(dataDir,'donnees-precedentes.json');if(fs.existsSync(backup))throw Error('Copie du profil déjà présente.');const present=fs.existsSync(file);if(present)fs.renameSync(file,backup);try{if(fs.existsSync(previous))fs.renameSync(previous,path.join(dataDir,'donnees-precedentes-conservees-'+recoveryId+'.json'));}catch{}recoveryBackup=present?backup:null;profileError='';store={};cleanSave=null;run('S=null;loadSaveFailure="";lastSaveError=false;nativeSaveSections=null;');return {id,ok:true,model:snapshot()};}
     if(profileError&&!['snapshot','shutdown'].includes(command))throw Error(profileError+' Confirme la récupération du profil.');
     if(command==='national_edition'){
      if(typeof payload.editionId!=='string'||Object.keys(payload).some(k=>k!=='editionId'))throw Error('Paramètres d’édition internationale invalides.');

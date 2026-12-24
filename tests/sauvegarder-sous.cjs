@@ -103,6 +103,29 @@ test('fichiers : rouvrir une carrière n’efface ni un journal conservé ni la 
   assert.equal(JSON.parse(lire(path.join(dir, gardees[0])).store['bdt-v1']).round, 9);
 });
 
+test('fichiers : secours verrouillé pendant un changement de carrière, rien n’est changé à moitié', t => {
+  const { dir, ecrire, ouverte } = dossier(t);
+  const secours = path.join(dir, 'donnees-precedentes.json'), rename = fs.renameSync;
+  // Fichier tenu par un antivirus : tout renommage de la sauvegarde précédente est refusé.
+  const verrouille = geste => {
+    fs.renameSync = (from, to) => { if (path.basename(String(from)) === 'donnees-precedentes.json') throw Object.assign(Error('EBUSY: resource busy or locked'), { code: 'EBUSY', syscall: 'rename' }); return rename(from, to); };
+    try { assert.throws(geste); } finally { fs.renameSync = rename; }
+  };
+  ecrire(2);
+  fs.writeFileSync(secours, 'secours de 2');
+  verrouille(() => slots.stash(dir));
+  assert.equal(ouverte(), 2, 'la carrière reste ouverte');
+  assert.equal(fs.readFileSync(secours, 'utf8'), 'secours de 2');
+  assert.deepEqual(slots.list(dir), [], 'aucun doublon');
+  const id = slots.stash(dir);
+  verrouille(() => slots.restore(dir, id));
+  assert.equal(ouverte(), null, 'pas rouverte à moitié');
+  assert.deepEqual(slots.list(dir).map(e => e.id), [id]);
+  slots.restore(dir, id);
+  assert.equal(ouverte(), 2);
+  assert.equal(fs.readFileSync(secours, 'utf8'), 'secours de 2');
+});
+
 test('moteur Monde : sauvegarder sous, continuer, rouvrir ; profil abîmé expliqué en français', t => {
   const jeu = ouvrir({ hebdomadaire: true, journal: true });
   const host = { bridge: jeu.bridge, options: { dataDir: jeu.dataDir, journal: true, dailyCalendar: false, mandatoryPress: false, internationalCareer: false }, create: createBridge };
@@ -138,6 +161,16 @@ test('moteur Monde : sauvegarder sous, continuer, rouvrir ; profil abîmé expli
     assert.match(refus.error, attendu);
     assert.equal(refus.careerSlots.saved.length, 2);
   }
+  // Fichier principal disparu : la sauvegarde précédente est proposée, puis reprise.
+  assert.equal(envoyer('save').ok, true);
+  host.bridge.close();
+  const principal = path.join(jeu.dataDir, 'PrototypeGodot', 'donnees.json');
+  fs.unlinkSync(principal);
+  host.bridge = createBridge(host.options);
+  const perdu = envoyer('snapshot').model.meta;
+  assert.ok(perdu.recoveryRequired && perdu.previousSave, 'sauvegarde précédente proposée');
+  r = require('../native/engine/profil-secours.cjs').command({ id: ++requete }, host);
+  assert.ok(r.ok && r.model.club, r.error);
   // Profil coupé au milieu : le joueur lit une phrase française, pas l'erreur du lecteur JSON.
   host.bridge.close();
   const file = path.join(jeu.dataDir, 'PrototypeGodot', 'donnees.json');
