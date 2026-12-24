@@ -682,6 +682,7 @@ static func role_controls(app: Control, teams: Array, role: String) -> HBoxConta
 static func creation(app: Control) -> Control:
 	var screen := app.get_window().size
 	C.configure(screen.y, screen.x)
+	C.plancher = 12  # hors coque, rien n'est réduit : le plancher relevé d'une carrière quittée ne reste pas
 	var modern: bool = app.pack_manager.creation_mode == "auto"
 	# Étape « 1 Toi » : qui es-tu ? (visage et fiche du manager), avant le club et le rôle.
 	if modern and str(app.management_ui.get(CREATION_STEP, "club")) == "toi":

@@ -358,7 +358,8 @@ static func _temps(etat: Dictionary, zone: Control) -> void:
 	var sommet := 62.0
 	var bas := haut - 34.0
 	var milieu := (sommet + bas) / 2.0
-	var demi := (bas - sommet) / 2.0 - 28.0
+	# Petite fenêtre : chiffres et minutes au plancher de 12 px, les barres leur laissent un peu plus de place.
+	var demi := (bas - sommet) / 2.0 - (36.0 if C.dense() else 28.0)
 	D.line(panneau, Vector2(24, milieu), Vector2(LARGEUR_DROITE - 24, milieu), Color(Charte.IVOIRE, .3), 2)
 	for t in Calc.TRANCHES:
 		var gauche := 24.0 + t * pas

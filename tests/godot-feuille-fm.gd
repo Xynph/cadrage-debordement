@@ -95,7 +95,7 @@ func tester() -> void:
 	app._navigate("Match")
 	await process_frame
 	var coup := app.find_child("MatchKickoff", true, false) as Button
-	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 0/23", "Feuille vide : coup d’envoi inactif")
+	verifier(coup != null and coup.disabled and coup.accessibility_description == "Fermé : Feuille 0/23", "Feuille vide : coup d’envoi inactif")
 	app._navigate("Composition")
 	await process_frame
 	var composition := app.find_child("FeuilleMode", true, false) as OptionButton
@@ -142,8 +142,8 @@ func tester() -> void:
 	await process_frame
 	coup = app.find_child("MatchKickoff", true, false) as Button
 	var deleguer := app.find_child("MatchOpenDelegation", true, false) as Button
-	verifier(coup != null and coup.disabled and coup.tooltip_text == "Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
-	verifier(deleguer != null and deleguer.disabled and deleguer.tooltip_text == "Feuille 19/23", "Délégation inactive avec le compteur de places")
+	verifier(coup != null and coup.disabled and coup.accessibility_description == "Fermé : Feuille 19/23", "Coup d’envoi inactif avec le compteur de places")
+	verifier(deleguer != null and deleguer.disabled and deleguer.accessibility_description == "Fermé : Feuille 19/23", "Délégation inactive avec le compteur de places")
 	await capture("jour-de-match-feuille-incomplete")
 	# Pastille « Incomplète » du bandeau (14/12/2026) : rouge avec « Je fais moi-même » ; neutre quand le staff compose.
 	app._navigate("Composition")

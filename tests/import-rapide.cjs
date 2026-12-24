@@ -12,6 +12,8 @@ const {context}=require('./monde-harness.cjs');
 const h=context(4242,{club:0});
 try{
  h.week(3);
+ // Une vraie commande d'abord : fragilité et visage des joueurs de complément créés pendant l'avance rapide.
+ h.command('save');
  // Comme le worker après chaque commande (et après l'import) : relevé des joueurs passés au club (repère du grand
  // livre), que l'avance rapide du harnais ne fait pas. Une carrière jouée dans le jeu est toujours à jour.
  h.run("nativeSystems.domain('memoireJoueurs').observe()");

@@ -825,7 +825,7 @@ func controle_du_verificateur() -> void:
 		var compte := named("PreparationTheirXIWatchTexte") as Label
 		check(compte != null and entiers(compte.text) == [2, 1], "%s : un remplaçant d'absent compte dans le XV (%s)" % [t, compte.text if compte != null else "absent"])
 		var carte := textes_de(named("PreparationThreat0"))
-		check(carte.any(func(v: String): return v.contains("n° 2")) and not carte.any(func(v: String): return v.to_lower().contains("hors xv")), "%s : sa carte dit son numéro, pas « hors XV » %s" % [t, str(carte)])
+		check(carte.any(func(v: String): return v.to_lower().contains("n° 2")) and not carte.any(func(v: String): return v.to_lower().contains("hors xv")), "%s : sa carte dit son numéro, pas « hors XV » %s" % [t, str(carte)])
 		var premier := named("PreparationRemplacant0")
 		check(premier != null and str(premier.get_meta("entity_id", "")) == libres[0] and named("PreparationRemplacantLosange0") != null, "%s : son losange est dans les remplaçants" % t)
 		for forme: String in ["PreparationOpponentForm", "PreparationHeroForm"]:

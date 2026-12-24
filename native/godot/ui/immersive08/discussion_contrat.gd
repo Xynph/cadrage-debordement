@@ -119,7 +119,7 @@ static func entete(app: Control, cadre: Control, parent: Control, W: float, joue
 		# Nom qui dépasserait sous le portrait de l'agent : l'écusson et le nom entier passent sur leur propre ligne.
 		var nom_club := str(club.get("nom", "—"))
 		if x + 44.0 + Kit.largeur(nom_club, 19) + 14.0 <= 724.0: T.club(app, bloc, x, base - 26, club.get("id"), nom_club, 34, 19, "Transfert_commun_club")
-		else: T.club(app, bloc, 146, base + 10, club.get("id"), nom_club, 30, 19, "Transfert_commun_club")
+		else: T.club(app, bloc, 146, base + (7 if C.dense() else 10), club.get("id"), nom_club, 30, 19, "Transfert_commun_club")
 	# Marge pour la ligne poste · âge · Niv. · Pot. · club : en 1280 la police dense est plus large que la mesure.
 	D.line(parent, Vector2(752, 26), Vector2(754, 124), COULEURS.trait)
 	_agent(app, cadre, parent, Rect2(770, 10, W - 770 - 16, 132), agent, player_id)
