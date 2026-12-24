@@ -236,7 +236,7 @@ func sauvegarder_sous(club: String) -> void:
 	check(bloc() != null and nommees().size() >= 2, "Suppression : confirmation demandée")
 	check(press("CareerSlotsConfirmOk"), "Suppression confirmée")
 	await wait_engine()
-	check(app.find_child("CareerSlotsOpen_" + id, true, false) == null and club_name() == club, "Sauvegarde supprimée, carrière en cours intacte")
+	check(app.find_child("CareerSlotsOpen_" + id, true, false) == null and club_name() == club, "Sauvegarde supprimée, carrière en cours intacte : %s · commande %s ok %s attente %s erreur « %s » · affichée %s · club %s" % [nommees(), app.last_command, app.bridge.last_response_ok, app.waiting, app.last_error, app.find_child("CareerSlotsOpen_" + id, true, false), club_name()])
 ## Capture de l'écran tel quel en 1920 × 1080 (affichage réel seulement).
 func capture_seule(nom: String) -> bool:
 	var captures := OS.get_environment("CD_SLOTS_CAPTURES")
