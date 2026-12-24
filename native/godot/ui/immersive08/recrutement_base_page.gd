@@ -22,7 +22,7 @@ const PlanPage = preload("res://ui/immersive08/recrutement_plan_page.gd")
 const LARGEUR := 2248.0
 const PAQUET := 40
 const COLONNES := [["nom", "Joueur", 148.0, 390.0], ["", "Club", 560.0, 360.0], ["", "Poste", 940.0, 250.0], ["age", "Âge", 1190.0, 90.0],
-	["niveau", "Niveau", 1300.0, 140.0], ["pot", "Pot.", 1450.0, 90.0], ["salaire", "Salaire /sem.", 1560.0, 180.0], ["prix", LF.libelle("indemnite"), 1760.0, 160.0], ["", "Statut", 1940.0, 200.0]]
+	["niveau", "Niveau", 1300.0, 140.0], ["pot", "Pot.", 1450.0, 90.0], ["salaire", "Salaire /sem.", 1560.0, 180.0], ["prix", "Indemnité", 1760.0, 160.0], ["", "Statut", 1940.0, 200.0]]
 
 var app: Control
 var bas := 1290.0
