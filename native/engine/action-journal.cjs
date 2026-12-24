@@ -93,6 +93,8 @@
 // sans ce champ, rien n'est écrit, comme avant (même règle que "visagesClub").
 // "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
 // choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
+// "prixFidelisation":true (seulement sur la ligne new_career) : fidéliser un jeune convoité coûte selon ce qu'il pourra valoir
+// (S.prixFidelisation, choix-formation.json `fideliser.valeur`, 24/12/2026) ; sans ce champ, prix d'avant.
 // "consignesCapitaine":true (seulement sur la ligne new_career) : la carrière garde les consignes de match d'une rencontre à l'autre et
 // connaît un capitaine et un vice (S.consignesCapitaine, consignes-capitaine.cjs, 22/12/2026) ; sans ce champ, rien, comme avant.
 // "courrierSansLimite":true (seulement sur la ligne new_career) : la carrière porte S.courrierSansLimite, plus aucun plafond de

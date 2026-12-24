@@ -50,7 +50,9 @@
     const R=root.CDChoixFormation?.actif(s)?root.CDChoixFormation.REGLES.depart:null,D=root.CDEspoirsDynamicsV90V94;
     if(!R||!D||!s.v90to94||!s.v78to81||years<2||p.age<R.ageMin||p.age>R.ageMax||!suivis(s,D).has(p.id))return 0;
     if((s.v78to81?.contracts||[]).some(x=>x.id===p.id&&x.expires>s.season)||(s.v90to94?.offers||[]).some(x=>x.id===p.id&&x.season===s.season))return 0;
-    return Math.round(D.retainFee(s,p)/10);
+    // Prix selon la valeur du jeune (S.prixFidelisation) : la protection de deux ou trois ans coûte plus que celle d'une saison.
+    const fois=s.prixFidelisation===1?root.CDChoixFormation.REGLES.fideliser.valeur.contrat[years]:1;
+    return Math.round(D.retainFee(s,p)*fois/10);
   };
   const stipend=(s,p,years)=>{const v=600+years*250+Math.max(0,Math.round(p.dev?.potential||p.rating)-60)*25;return Math.min(10000,fee(s,v)+prime(s,p,years));};
   const upgradeFee=(s,key,level)=>fee(s,level*(key==='facilities'?85000:55000));
