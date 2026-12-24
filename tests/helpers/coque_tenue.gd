@@ -1,30 +1,45 @@
-extends SceneTree
-## Coque commune aux petites fenêtres (24/12/2026) : voir tests/godot-coque-1280.cjs. Défauts d'origine à 1280 × 720 : ligne du
-## prochain match collée à la recherche et au bas de la barre, division sur trois lignes, lecteur de musique plus large que le menu.
+extends RefCounted
+## Tenue de la coque (barre du haut, menu de gauche, lecteur de musique), appelée par tests/godot-coque-commune.gd : à 1280×720,
+## 1366×768, 1920×1080 et 2560×1440, avec les noms de la carrière puis des noms très longs, rien ne sort de la barre ni du menu et
+## rien ne se chevauche. Défauts d'origine à 1280 × 720 (24/12/2026) : ligne du prochain match collée à la recherche, division sur
+## trois lignes contre le liseré, lecteur de musique plus large que le menu.
+## CD_COQUE_CAPTURES=<dossier> : captures de cinq écrans (fenêtre réelle) ; sinon deux écrans, la coque est la même partout
+## (Bureau sans compte à rebours, Effectif avec).
 const TAILLES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const ECRANS: Array[String] = ["Bureau", "Effectif", "Composition", "Classements", "Sélections"]
-## Sans captures, deux écrans suffisent : la coque est la même partout (Bureau sans compte à rebours, Effectif avec) et la
-## batterie de nuit n'a presque plus de marge (tests/ci-godot-nuit.cjs).
 const ECRANS_RAPIDES: Array[String] = ["Bureau", "Effectif"]
 var app: Control
+var verifier: Callable
 var sortie := OS.get_environment("CD_COQUE_CAPTURES")
-var controles := 0
-var echecs := 0
 var releves: Array[String] = []
 
-func _initialize() -> void: call_deferred("executer")
+func _init(app_: Control, verifier_: Callable) -> void:
+	app = app_
+	verifier = verifier_
 
-func verifier(ok: bool, message: String) -> void:
-	controles += 1
-	if not ok:
-		echecs += 1
-		printerr("FAIL: ", message)
+func passer(suite: SceneTree) -> void:
+	for noms in ["vrais", "longs"]:
+		if noms == "longs": noms_longs()
+		for taille: Vector2i in TAILLES:
+			suite.root.size = taille
+			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
+			await images(suite, 6)
+			for ecran in (ECRANS_RAPIDES if sortie.is_empty() else ECRANS):
+				if app.route == ecran: app._render(false)
+				else: app._navigate(ecran)
+				await images(suite, 12 if sortie.is_empty() else 30)
+				sans_gabi()
+				await images(suite, 3)
+				controler("%s %dx%d %s" % [noms, taille.x, taille.y, ecran], taille)
+				if not sortie.is_empty() and taille.y < 1440:
+					await suite.create_timer(1.0).timeout
+					sans_gabi()
+					await images(suite, 3)
+					suite.root.get_texture().get_image().save_png(sortie.path_join("%s-%s-%d.png" % [noms, ecran.to_lower().replace("é", "e"), taille.x]))
+	for ligne: String in releves: print("COQUE_RELEVE ", ligne)
 
-func attendre(images := 10) -> void:
-	var limite := Time.get_ticks_msec() + 120000
-	while (app.waiting or app.model.is_empty()) and Time.get_ticks_msec() < limite: await process_frame
-	if app.timer: app.timer.stop()
-	for i in images: await process_frame
+func images(suite: SceneTree, nombre: int) -> void:
+	for i in nombre: await suite.process_frame
 
 func noeud(nom: String) -> Control:
 	return app.root_content.find_child(nom, true, false) as Control
@@ -83,40 +98,10 @@ func noms_longs() -> void:
 		if suite.get(cote) is Dictionary and str(suite[cote].get("id", "")) != str(app.model.club.id):
 			renommer(suite[cote], "Meadowbridge-sur-Tamise United Rugby Football Club")
 
-func executer() -> void:
-	root.size = Vector2i(1920, 1080)
-	app = load("res://main.tscn").instantiate()
-	root.add_child(app)
-	await attendre(20)
-	if is_instance_valid(app.coach): app.coach.speech.set_muted(true)
-	for noms in ["vrais", "longs"]:
-		if noms == "longs": noms_longs()
-		for taille: Vector2i in TAILLES:
-			root.size = taille
-			if DisplayServer.get_name() != "headless": DisplayServer.window_set_size(taille)
-			await attendre(6)
-			for ecran in (ECRANS_RAPIDES if sortie.is_empty() else ECRANS):
-				if app.route == ecran: app._render(false)
-				else: app._navigate(ecran)
-				await attendre(30 if not sortie.is_empty() else 12)
-				sans_gabi()
-				await attendre(3)
-				controler("%s %dx%d %s" % [noms, taille.x, taille.y, ecran], taille)
-				if not sortie.is_empty() and taille.y < 1440:
-					await create_timer(1.0).timeout
-					sans_gabi()
-					await attendre(3)
-					root.get_texture().get_image().save_png(sortie.path_join("%s-%s-%d.png" % [noms, ecran.to_lower().replace("é", "e"), taille.x]))
-	for ligne: String in releves: print("COQUE_RELEVE ", ligne)
-	print("COQUE_1280 : %d contrôles, %d échec(s)" % [controles, echecs])
-	app.closing = true
-	app.bridge.stop()
-	quit(0 if echecs == 0 else 1)
-
 func controler(ou: String, taille: Vector2i) -> void:
 	var barre := noeud("ImmersiveTopbar")
 	var rail := noeud("ImmersiveSidebar")
-	verifier(barre != null and rail != null, ou + " : barre et menu présents")
+	verifier.call(barre != null and rail != null, ou + " : barre et menu présents")
 	if barre == null or rail == null: return
 	var petite := taille.y < 1080
 	var zone_barre := reel(barre)
@@ -132,18 +117,18 @@ func controler(ou: String, taille: Vector2i) -> void:
 			var l := n as Label
 			if not l.is_visible_in_tree() or l.text.strip_edges().is_empty() or l.modulate.a < .05 or l.autowrap_mode != TextServer.AUTOWRAP_OFF: continue
 			var e := encre(l)
-			verifier(e.position.y >= zone_barre.position.y + 1.0 and e.end.y <= zone_barre.end.y - 1.5, "%s : « %s » tout entier dans la barre (%.1f–%.1f dans %.1f–%.1f)" % [ou, l.text, e.position.y, e.end.y, zone_barre.position.y, zone_barre.end.y])
+			verifier.call(e.position.y >= zone_barre.position.y + 1.0 and e.end.y <= zone_barre.end.y - 1.5, "%s : « %s » tout entier dans la barre (%.1f–%.1f dans %.1f–%.1f)" % [ou, l.text, e.position.y, e.end.y, zone_barre.position.y, zone_barre.end.y])
 			emprise = emprise.merge(e)
-		verifier(emprise.position.x >= zone_rail.end.x - 1.0 and emprise.end.x <= zone_barre.end.x + 1.0, "%s : %s dans la barre" % [ou, c.name])
+		verifier.call(emprise.position.x >= zone_rail.end.x - 1.0 and emprise.end.x <= zone_barre.end.x + 1.0, "%s : %s dans la barre" % [ou, c.name])
 		for autre: Array in blocs:
-			verifier(not emprise.grow(-1.0).intersects((autre[1] as Rect2).grow(-1.0)), "%s : %s ne touche pas %s" % [ou, c.name, autre[0]])
+			verifier.call(not emprise.grow(-1.0).intersects((autre[1] as Rect2).grow(-1.0)), "%s : %s ne touche pas %s" % [ou, c.name, autre[0]])
 		blocs.append([c.name, emprise])
 	# --- Bloc date : deux lignes alignées à droite, détachées l'une de l'autre et de la recherche.
 	var jour := noeud("BarreJour") as Label
 	var delai := noeud("BarreDelai") as Label
 	var nom := noeud("BarreProchain") as Label
 	var recherche := noeud("ImmersiveSearch")
-	verifier(jour != null and delai != null and nom != null and recherche != null, ou + " : date, prochain match et recherche présents")
+	verifier.call(jour != null and delai != null and nom != null and recherche != null, ou + " : date, prochain match et recherche présents")
 	if jour != null and delai != null and nom != null and recherche != null:
 		var e_jour := encre(jour)
 		var e_delai := encre(delai)
@@ -153,42 +138,42 @@ func controler(ou: String, taille: Vector2i) -> void:
 			var e_nom := encre(nom)
 			gauche = minf(gauche, e_nom.position.x)
 			bas = minf(bas, e_nom.position.y)
-			verifier(e_nom.end.x <= e_delai.position.x + 1.0, "%s : l'adversaire ne passe pas sous le délai" % ou)
-			verifier(absf(reel(nom).position.y - reel(delai).position.y) <= .5, "%s : adversaire et délai sur la même ligne" % ou)
+			verifier.call(e_nom.end.x <= e_delai.position.x + 1.0, "%s : l'adversaire ne passe pas sous le délai" % ou)
+			verifier.call(absf(reel(nom).position.y - reel(delai).position.y) <= .5, "%s : adversaire et délai sur la même ligne" % ou)
 		# Boîtes de glyphes : un pixel de lissage de chaque côté, donc deux pixels de vide au moins quand elles se suivent.
-		verifier(e_jour.end.y <= bas + .5, "%s : la date et le prochain match ne se touchent pas (%.1f / %.1f)" % [ou, e_jour.end.y, bas])
-		verifier(absf(e_jour.end.x - e_delai.end.x) <= 2.5, "%s : date et prochain match alignés à droite (%.1f / %.1f)" % [ou, e_jour.end.x, e_delai.end.x])
-		if petite: verifier(gauche >= reel(recherche).end.x + 8.0, "%s : le bloc date se détache de la recherche (%.1f px)" % [ou, gauche - reel(recherche).end.x])
+		verifier.call(e_jour.end.y <= bas + .5, "%s : la date et le prochain match ne se touchent pas (%.1f / %.1f)" % [ou, e_jour.end.y, bas])
+		verifier.call(absf(e_jour.end.x - e_delai.end.x) <= 2.5, "%s : date et prochain match alignés à droite (%.1f / %.1f)" % [ou, e_jour.end.x, e_delai.end.x])
+		if petite: verifier.call(gauche >= reel(recherche).end.x + 8.0, "%s : le bloc date se détache de la recherche (%.1f px)" % [ou, gauche - reel(recherche).end.x])
 	# --- Menu de gauche : en-tête, pied et lecteur entiers dans le menu, ombre du lecteur comprise.
 	for id in ["ImmersiveClubHeader", "ImmersiveSidebarDock", "LecteurMusique"]:
 		var bloc := noeud(id)
-		if bloc == null: verifier(false, "%s : %s présent" % [ou, id]); continue
+		if bloc == null: verifier.call(false, "%s : %s présent" % [ou, id]); continue
 		for c: Node in [bloc] + bloc.find_children("*", "Control", true, false):
-			if (c as Control).is_visible_in_tree(): verifier(zone_rail.grow(.5).encloses(reel(c)), "%s : %s › %s dans le menu (%s dans %s)" % [ou, id, c.name, reel(c), zone_rail])
+			if (c as Control).is_visible_in_tree(): verifier.call(zone_rail.grow(.5).encloses(reel(c)), "%s : %s › %s dans le menu (%s dans %s)" % [ou, id, c.name, reel(c), zone_rail])
 	var lecteur := noeud("LecteurMusique")
 	if lecteur != null:
 		var style := lecteur.get_theme_stylebox("panel") as StyleBoxFlat
 		var ombre := reel(lecteur).grow(float(style.shadow_size) * lecteur.get_global_transform_with_canvas().get_scale().x)
-		verifier(ombre.end.x <= zone_rail.end.x + .5 and ombre.position.x >= zone_rail.position.x - .5, "%s : l'ombre du lecteur reste dans le menu (%.1f sur %.1f)" % [ou, ombre.end.x, zone_rail.end.x])
-		verifier(ombre.end.y <= reel(noeud("ImmersiveSidebarDock")).position.y + .5, "%s : le lecteur ne couvre pas le filet du pied (%.1f / %.1f)" % [ou, ombre.end.y, reel(noeud("ImmersiveSidebarDock")).position.y])
-		verifier(reel(lecteur).position.y >= reel(noeud("ImmersiveSidebarSections")).end.y - 1.0, "%s : le lecteur sous les entrées du menu" % ou)
+		verifier.call(ombre.end.x <= zone_rail.end.x + .5 and ombre.position.x >= zone_rail.position.x - .5, "%s : l'ombre du lecteur reste dans le menu (%.1f sur %.1f)" % [ou, ombre.end.x, zone_rail.end.x])
+		verifier.call(ombre.end.y <= reel(noeud("ImmersiveSidebarDock")).position.y + .5, "%s : le lecteur ne couvre pas le filet du pied (%.1f / %.1f)" % [ou, ombre.end.y, reel(noeud("ImmersiveSidebarDock")).position.y])
+		verifier.call(reel(lecteur).position.y >= reel(noeud("ImmersiveSidebarSections")).end.y - 1.0, "%s : le lecteur sous les entrées du menu" % ou)
 		for b in ["LecteurPrecedent", "LecteurLecture", "LecteurSuivant", "LecteurVolume"]:
-			verifier(reel(noeud(b)).size.x >= 23.0 and reel(noeud(b)).size.y >= 23.0, "%s : %s garde une cible de 23 px (%s)" % [ou, b, reel(noeud(b)).size])
+			verifier.call(reel(noeud(b)).size.x >= 23.0 and reel(noeud(b)).size.y >= 23.0, "%s : %s garde une cible de 23 px (%s)" % [ou, b, reel(noeud(b)).size])
 	# --- En-tête du club : division sur deux lignes au plus (les vrais noms), sous le nom et au-dessus du liseré.
 	var division := noeud("ImmersiveClubContext") as Label
 	var club := noeud("ImmersiveClubName") as Label
 	var lisere := noeud("ImmersiveClubStripe")
-	if ou.begins_with("vrais"): verifier(division.get_line_count() <= 2 and division.text == str(division.get_meta("context_complet")), "%s : « %s » entière sur deux lignes au plus (%d)" % [ou, division.text, division.get_line_count()])
-	else: verifier(division.text.ends_with("· 12e") and division.get_line_count() <= 3, "%s : le rang reste lisible (« %s », %d lignes)" % [ou, division.text, division.get_line_count()])
+	if ou.begins_with("vrais"): verifier.call(division.get_line_count() <= 2 and division.text == str(division.get_meta("context_complet")), "%s : « %s » entière sur deux lignes au plus (%d)" % [ou, division.text, division.get_line_count()])
+	else: verifier.call(division.text.ends_with("· 12e") and division.get_line_count() <= 3, "%s : le rang reste lisible (« %s », %d lignes)" % [ou, division.text, division.get_line_count()])
 	# Aux grandes tailles, l'interligne vide sous un nom sur deux lignes (3 px) peut mordre : les lettres ne se touchent pas.
-	verifier(reel(club).end.y <= reel(division).position.y + (1.0 if petite else 4.0), "%s : le nom du club ne passe pas sur la division" % ou)
-	verifier(reel(division).end.y <= reel(lisere).position.y - (3.0 if petite else -1.0), "%s : la division se détache du liseré (%.1f / %.1f)" % [ou, reel(division).end.y, reel(lisere).position.y])
+	verifier.call(reel(club).end.y <= reel(division).position.y + (1.0 if petite else 4.0), "%s : le nom du club ne passe pas sur la division" % ou)
+	verifier.call(reel(division).end.y <= reel(lisere).position.y - (3.0 if petite else -1.0), "%s : la division se détache du liseré (%.1f / %.1f)" % [ou, reel(division).end.y, reel(lisere).position.y])
 	for zone: Control in [barre, rail]:
 		for n: Node in zone.find_children("*", "Control", true, false):
 			var c := n as Control
 			if not c.is_visible_in_tree() or not (c is Label or c is Button) or str(c.get("text")).strip_edges().is_empty(): continue
 			var px := c.get_theme_font_size("font_size") * c.get_global_transform_with_canvas().get_scale().y
-			verifier(px >= 11.9, "%s : « %s » à %.1f px" % [ou, c.get("text"), px])
+			verifier.call(px >= 11.9, "%s : « %s » à %.1f px" % [ou, c.get("text"), px])
 	# Relevé comparable d'une version à l'autre (1920 et 2560 : rien ne doit bouger).
 	var releve: Array[String] = []
 	for id in ["ImmersiveSearch", "ImmersiveCalendarDate", "BarreJour", "BarreProchain", "BarreDelai", "ImmersiveClubHeader", "ImmersiveClubName", "ImmersiveClubContext", "ImmersiveClubStripe", "ImmersiveSidebarSections", "LecteurMusique", "LecteurVolume", "ImmersiveSidebarDock"]:

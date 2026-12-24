@@ -106,7 +106,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut coque; then
     mkdir -p "$cap/coque"
     phase "captures coque (barre du haut, menu de gauche ; cinq écrans, noms vrais puis longs ; 720p, 768p, 1080p)" captures-coque.log \
-      env CD_COQUE_CAPTURES="$cap/coque" node --test tests/godot-coque-1280.cjs
+      env CD_COQUE_CAPTURES="$cap/coque" node --test tests/godot-coque-commune.cjs
   fi
   if veut reception; then
     mkdir -p "$cap/reception"
