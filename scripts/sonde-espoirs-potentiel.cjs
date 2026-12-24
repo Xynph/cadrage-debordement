@@ -5,9 +5,12 @@
 //   node --max-old-space-size=5500 scripts/sonde-espoirs-potentiel.cjs <graine> <sortie.json> [saisons=3] [club=29]
 // Avant chaque saison, les jeunes du centre de 21 ans au potentiel de 72 et plus passent professionnels tant qu'il reste des
 // places (sinon ils quittent le club : 21 ans est le dernier âge du centre). SONDE_MINUTES : pas de nouvelle saison au-delà.
+// SONDE_FIDELISER=1 : en semaine 28, le manager fidélise tous les convoités que le courrier annoncerait (quatre au plus).
 // Points de reprise : tests/helpers/carriere-reprise.cjs (une saison déjà jouée est relue du relevé précédent).
 const fs = require('node:fs');
-const { ouvrirSaison, jouerSaison, saisonSuivante } = require('../tests/helpers/carriere-reprise.cjs');
+const { ouvrirSaison, saisonSuivante } = require('../tests/helpers/carriere-reprise.cjs');
+const { jouerLeMatch } = require('../tests/helpers/carriere-monde.cjs');
+const COURRIER = require('../native/engine/club-mail.json').types?.jeune_convoite?.seuils || { semaine: 28, marge: 10, candidats: 4 };
 const [g, sortie, n = '3', c = '29'] = process.argv.slice(2);
 if (!g || !sortie) throw Error('usage : <graine> <sortie.json> [saisons] [club]');
 const graine = Number(g), saisons = Number(n), club = Number(c);
@@ -33,12 +36,27 @@ if (depuis <= saisons) {
       model = jeu.regler(jeu.call('promote_academy', { playerId: id, confirmed: true }));
   };
   const limite = Number(process.env.SONDE_MINUTES || 0) * 60000; let duree = 0;
+  // Lettres du printemps : prix demandé, prix d'avant, caisse du moment ; payé si SONDE_FIDELISER.
+  const lettres = () => JSON.parse(jeu.bridge.vm.run(`(()=>{const l=CDNativeAcademy.convoites(S).filter(x=>x.tir<x.chance+${COURRIER.marge}).slice(0,${COURRIER.candidats}).map(x=>{
+    const f=CDNativeAcademy.fidelisation(S,x.p.id),r=CDChoixFormation.REGLES.fideliser,caisse=S.clubs[S.club].cash,pot=x.p.dev.potential;
+    const o={id:x.p.id,age:x.p.age,niveau:x.p.rating,potentiel:pot,valeur:transferValue(x.p),part:x.tir<x.chance,caisse,prix:f.prix,avant:CDNativeAcademy.fee(S,Math.round(r.base+Math.max(0,pot-r.seuil)*r.parPoint)),contrats:[1,2,3].map(y=>CDEspoirsPathwaysV78V81.stipend(S,x.p,y)*10),refus:f.refus};
+    if(${process.env.SONDE_FIDELISER === '1'}&&!f.refus)o.paye=f.agir()===true;return o;});return JSON.stringify(l);})()`));
+  // Comme jouerSaison (carriere-reprise.cjs), avec l'arrêt du printemps.
+  const jouer = s => {
+    let vues = false;
+    for (let g = 0; g < 200 && jeu.bridge.vm.run('S.phase') !== 'ended'; g++) {
+      model = jeu.regler(model);
+      if (jeu.bridge.vm.run('S.phase') === 'ended') break;
+      if (!vues && jeu.bridge.vm.run(`!S.live&&(S.worldMode?.week??0)>=${COURRIER.semaine}`)) { vues = true; (out.lettres ??= {})[s] = lettres(); }
+      model = model.next ? jouerLeMatch(jeu, model) : jeu.regler(jeu.call('finish_round'));
+    }
+  };
   const relever = () => JSON.parse(jeu.bridge.vm.run(RELEVE)), ecrire = () => fs.writeFileSync(sortie, JSON.stringify(out));
   out.debuts[depuis] ??= relever(); ecrire();
   for (let s = depuis; s <= saisons; s++) {
     const debut = Date.now();
     if (limite && debut - t0 + duree > limite) { console.log('arrêt avant la saison', s); break; }
-    promouvoir(); model = jouerSaison(jeu, model);
+    promouvoir(); jouer(s);
     if (jeu.bridge.vm.run('S.phase') !== 'ended') throw Error('saison ' + s + ' non terminée');
     out.fins[s] = relever();
     model = saisonSuivante(jeu);

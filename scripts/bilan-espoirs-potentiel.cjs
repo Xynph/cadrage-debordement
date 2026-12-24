@@ -13,7 +13,7 @@ function reduire(o) {
     // [saison d'entrée, âge, potentiel, club joué ?, [[niveau + expérience, valeur, place, club joué ?, potentiel] par saison]]
     trajets.push([n[i], p[1], p[4], moi ? 1 : 0, cartes.slice(i).map(m => { const q = m.get(id); return q ? [Math.round((q[2] + Math.min(.99, q[3])) * 10) / 10, q[7], q[6], q[5] === o.club ? 1 : 0, q[4]] : null; })]);
   } });
-  return { graine: o.graine, club: o.club, trajets, saisons: n.map(k => { const d = o.debuts[k]; return { saison: k, caisses: d.clubs.map(c => c[1]), echelle: d.clubs.find(c => c[0] === o.club)?.[2], caisse: d.clubs.find(c => c[0] === o.club)?.[1], suivis: d.suivis, menaces: d.menaces }; }) };
+  return { graine: o.graine, club: o.club, lettres: o.lettres, trajets, saisons: n.map(k => { const d = o.debuts[k]; return { saison: k, caisses: d.clubs.map(c => c[1]), echelle: d.clubs.find(c => c[0] === o.club)?.[2], caisse: d.clubs.find(c => c[0] === o.club)?.[1], suivis: d.suivis, menaces: d.menaces }; }) };
 }
 module.exports = { reduire };
 if (require.main === module) fs.writeFileSync(process.argv[3], JSON.stringify(reduire(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')))));

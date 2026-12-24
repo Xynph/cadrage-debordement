@@ -232,12 +232,14 @@ function factory(){
   const vu=today&&today<date?today:date;
   return new Set(nation?(nat.career?.callups||[]).filter(c=>c.nation===nation&&c.from<=vu&&vu<=c.through).flatMap(c=>c.playerIds||[]):[]);
  }
+ // Fourchette de potentiel d'un joueur du club, telle que l'écran la montre (lue aussi par le prix de fidélisation, academy.cjs).
+ const fourchetteClub=(s,pid,plafond)=>interval(plafond,5,salt(s)+':'+pid+':club:potential:'+plafond);
  function visibility(s){
   const known=records(s),out=Object.create(null),staff=scout(s),masque=fourchette(s),cout=coutObservation(s),convoques=convoquesSelection(s);
   for(const p of players(s).values()){
    const r=known.get(p.id),owned=p.owned,stage=owned?'club':r?.stage??'unobserved',exact=owned||!masque;
    out[p.id]={rating:owned?p.rating:null,ratingRange:owned?null:r?.ratingRange??null,potential:null,
-    potentialRange:owned?interval(p.potential,5,salt(s)+':'+p.id+':club:potential:'+p.potential):r?.potentialRange??null,
+    potentialRange:owned?fourchetteClub(s,p.id,p.potential):r?.potentialRange??null,
     knowledge:{version:VERSION,owned,stage,observedAt:owned?null:r?{season:r.season,week:r.week,date:null}:null},scouting:scouting(s,p,staff,cout)};
    if(exact&&!owned)out[p.id].knowledge.exact=true;
    const largeur=owned?suivi(s,p):masque?(stage==='deep'?5:stage==='observed'?9:0):0;if(largeur>0)out[p.id].knowledge.qualitesLargeur=largeur;
@@ -379,7 +381,7 @@ function factory(){
  }
  // Étape de l'estimation du staff par joueur (lecture seule) : 'observed', 'deep', ou absente.
  const stages=s=>{const out=new Map();for(const [k,r] of records(s))out.set(k,r.stage);return out;};
- return {VERSION,LIMIT,hash,interval,players,validate,before,observe,stages,captureMatch,visibility,project,scouting,plan,advanceJobs,installHooks,reports};
+ return {VERSION,LIMIT,hash,interval,fourchetteClub,potentiel:potential,players,validate,before,observe,stages,captureMatch,visibility,project,scouting,plan,advanceJobs,installHooks,reports};
 }
 // Hors VM seulement (la projection détachée du worker) : le module du Niveau calculé.
 const niveauCalculeModule=require('./niveau-calcule.cjs');

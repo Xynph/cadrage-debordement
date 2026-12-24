@@ -80,7 +80,7 @@ function factory(){
   return rentres;
  }
  function returnLoans(s){const loans=loanReturnPlan(s),players=new Map(loans.map(l=>[l.id,s.clubs[l.to].players.find(p=>p.id===l.id)]));for(const l of loans)s.clubs[l.to].players=s.clubs[l.to].players.filter(p=>p.id!==l.id);for(const l of loans)s.clubs[l.from].players.push(players.get(l.id));return true;}
- g.CDNativeAcademy={cloreSaison:closeSeason,convoites,fidelisation,annoncerDeparts,noterLiberes,validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,rentrerPrets,dueLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
+ g.CDNativeAcademy={cloreSaison:closeSeason,convoites,fidelisation,prixFidelisation,annoncerDeparts,noterLiberes,validate,active,worldTopology,minutes,juniorResults,homeUnion,fee,scale,own,roster,name,target,setupLeague,setupAccession,registerAccession,recruit,returnLoans,rentrerPrets,dueLoans,stateFor:st=>typeof S!=='undefined'&&active(S)&&S.v74Accession===st?S:null};
  function advance(s){if(!active(s)||worldTopology(s))return;for(const c of s.nativeAcademy.centers)replenish(s,c);CDEspoirsV73.advance(s);CDEspoirsAccessionV74.advance(s);for(let i=0;i<s.v73Espoirs.fixtures.length;i++)if(!s.v73Espoirs.fixtures[i])s.v73Espoirs.fixtures[i]=[];}
  function closeSeason(s){const n=s.nativeAcademy;if(!active(s)||n.lastClosed===s.season)return null;if(worldTopology(s)){
   if(typeof budgetCapturerCreditsAcademie==='function')budgetCapturerCreditsAcademie();
@@ -107,6 +107,15 @@ function factory(){
   return {stage:{...R.stage},accompagnement:R.accompagnement.familles,specialisation:R.specialisation.familles,
    convoites:suivis.filter(({p})=>!garde(s,p.id)).map(({x,p})=>({id:p.id,...(courrier?.conviteAnnonce?.(s,p.id)===true?{clubId:x.clubs[0].club,clubName:s.clubs[x.clubs[0].club]?.name||''}:{})})),
    proteges:suivis.filter(({p})=>garde(s,p.id)).map(({p})=>p.id)};
+ }
+ // Prix de fidélisation d'une saison (carrières S.prixFidelisation, choix-formation.json `fideliser.valeur`) : une part de ce que
+ // le jeune vaudrait dans quelques années, d'après le potentiel que le club estime (fourchette affichée), à la portée du club.
+ function prixFidelisation(s,p){
+  const R=g.CDChoixFormation.REGLES.fideliser.valeur,vue=nativeKnowledge.fourchetteClub(s,p.id,nativeKnowledge.potentiel(p)),estime=(vue.min+vue.max)/2;
+  const part=(R.parts.find(([age])=>p.age<=age)||R.parts.at(-1))[1],rating=p.rating+part*Math.max(0,estime-p.rating);
+  const valeur=transferValue({...p,rating,age:R.age,contractEnd:null,injury:0,dev:{...p.dev,potential:Math.max(rating,estime)}}),k=scale(s);
+  const v=Math.min(valeur*R.taux*k**R.echelle,k*MEANS*R.partMoyens,R.max),pas=v>=10000?500:100;
+  return Math.max(pas,Math.round(v/pas)*pas);
  }
  // Fidéliser depuis le courrier : même décision que la fenêtre du jeune. refus : raison, ou '' si c'est possible.
  function fidelisation(s,id){
