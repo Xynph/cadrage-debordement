@@ -7,6 +7,7 @@ extends RefCounted
 ## Mise en page choisie par Léo (planche A/B du 22/11/2026, option A) : identité et avis en tête, puis les colonnes
 ## qualités clés, pour / contre, « Dans notre jeu » (07/12/2026, ui/style_lecture.gd) et notre effectif au poste.
 ## Coordonnées en unités du gabarit (2248 de large), jetons de la charte.
+const LF = preload("res://ui/libelles_finance.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Echelle = preload("res://ui/echelle_attributs.gd")
 const C = preload("res://ui/immersive08/components.gd")
@@ -398,14 +399,14 @@ static func _connaissance(app: Control, cadre: Control, r: Dictionary, x: float,
 	Pieces.pastille(cadre, x, y, mot, "search", "RapportRecruteurConnaissance", "", couleur, Charte.PANNEAU_3,
 		func(): app.navigation_controller.open_entity({"kind": "market", "id": id}))
 
-## Tuiles d'argent : indemnité, salaire demandé (clic = offre), potentiel.
+## Tuiles d'argent : prime à la signature, salaire demandé (clic = offre), potentiel.
 static func _tuiles(app: Control, cadre: Control, r: Dictionary, x: float, y: float, l: float, h: float, verticales: bool) -> void:
 	var p: Dictionary = r.piste
 	var id := str(p.get("id", ""))
 	var offre := func(): load("res://ui/immersive08/transfert_kit.gd").approcher(app, id)
 	var pas := Vector2(0, h + 12) if verticales else Vector2(l + 12, 0)
 	_tuile_lettre(cadre, Rect2(x, y, l, h), r.lettre_poste, "Note au poste", "RapportRecruteurNote", 56.0, "rating", func(): app.navigation_controller.open_entity({"kind": "market", "id": id}))
-	Pieces.tuile(cadre, Rect2(x + 2 * pas.x, y + 2 * pas.y, l, h), _compact(p.get("fee", p.get("price"))), "Indemnité", Pieces.ORANGE, "RapportRecruteurIndemnite", 38, "", "money", true, offre)
+	Pieces.tuile(cadre, Rect2(x + 2 * pas.x, y + 2 * pas.y, l, h), _compact(p.get("fee", p.get("price"))), "Prime", Pieces.ORANGE, "RapportRecruteurIndemnite", 38, LF.libelle("prime_signature"), "money", true, offre)
 	Pieces.tuile(cadre, Rect2(x + 3 * pas.x, y + 3 * pas.y, l, h), G.salary_amount(p.get("salary")), "Salaire " + G.salary_period(true), Pieces.BLEU, "RapportRecruteurSalaire", 38, "", "money", true, offre)
 
 ## Tuile à lettre (note au poste, décision de Léo du 24/11) : pastille ronde (une seule lettre) à la place du chiffre,

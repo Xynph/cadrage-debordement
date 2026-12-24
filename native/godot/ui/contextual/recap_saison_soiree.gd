@@ -6,6 +6,7 @@ extends Control
 ## Charte.couleur_note), aucune phrase explicative, aucun survol. Données : `seasonRecap` (season-recap.cjs, `soiree`).
 ## « Continuer » (Espace) = page suivante du récap ; un bloc sans donnée n'est pas dessiné.
 
+const LF = preload("res://ui/libelles_finance.gd")
 const Charte = preload("res://ui/charte.gd")
 const Outils = preload("res://ui/contextual/recap_saison_outils.gd")
 const SalaryDisplay = preload("res://ui/salary_display.gd")
@@ -509,7 +510,7 @@ func _suivante(p_: Dictionary) -> Control:
 	p.add_child(_etiquette("Saison " + str(p_.get("label", ""))))
 	var lignes: Array = []
 	if Outils.est_nombre(p_.get("effectif")): lignes.append(["Effectif", Outils.accord(p_.effectif, "joueur")])
-	if Outils.est_nombre(p_.get("masse")) and float(p_.masse) > 0.0: lignes.append(["Masse salariale " + SalaryDisplay.period_label(true), Outils.euros(float(p_.masse) * SalaryDisplay.factor())])
+	if Outils.est_nombre(p_.get("masse")) and float(p_.masse) > 0.0: lignes.append([LF.intitule("salaires_joueurs"), Outils.euros(float(p_.masse) * SalaryDisplay.factor())])
 	for l_v: Variant in lignes:
 		var h := HBoxContainer.new()
 		h.custom_minimum_size = Vector2(0, 28)

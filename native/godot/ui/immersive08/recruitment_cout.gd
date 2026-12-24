@@ -1,5 +1,4 @@
 extends "res://ui/immersive08/recruitment_filtres.gd"
-const LF = preload("res://ui/libelles_finance.gd")
 ## Écran Recrutement : bloc « Ce que coûte l'offre » de la piste choisie, observation payante (découpe de recruitment_canvas.gd, sans changement).
 
 # --- Coût de l'offre --------------------------------------------------------------------------------------------
@@ -74,7 +73,7 @@ func _cout() -> void:
 	var fee_known: bool = fee is int or fee is float
 	if not budget.is_empty():
 		var total := Budget.season_total(budget)
-		var depense := int(budget.get("depense", 0))
+		var depense := Budget.engaged(budget)
 		Kit.etiquette(cost, 500, 34, LF.libelle("budget_transferts") + " · %s alloués" % G.euros(total), 520)
 		var barre := Rect2(500, 52, 700, 20)
 		D.rect(cost, barre, Charte.PANNEAU_3, Charte.RAYON_PILULE)
@@ -87,8 +86,8 @@ func _cout() -> void:
 		var reste := int(budget.get("disponible", 0)) - (int(fee) if fee_known else 0)
 		# 720p (texte au plancher) : libellés courts, la légende reste à gauche des tuiles du contrat.
 		var court := C.plancher > C.px(17)
-		var legende := [["Engagé" if court else "Déjà engagé", G.euros(depense), Charte.IVOIRE_3, true]]
-		if fee_known: legende.append(["Indemnité" if court else "Cette indemnité", G.euros(fee), Charte.IVOIRE, true])
+		var legende := [[LF.libelle("transferts_engage"), G.euros(depense), Charte.IVOIRE_3, true]]
+		if fee_known: legende.append(["Prime" if court else LF.libelle("prime_signature"), G.euros(fee), Charte.IVOIRE, true])
 		legende.append(["Reste", G.euros(reste), Charte.IVOIRE_3, false])
 		var lx := 500.0
 		for element: Array in legende:
@@ -100,11 +99,11 @@ func _cout() -> void:
 			Pieces.pastille(cost, 500, 124, "Hors budget", "warning", "RecruitmentCostOverBudget", "Le conseil peut accorder une rallonge si la caisse le permet.", Pieces.ROUGE, Charte.PANNEAU_3, func(): _vers_finances("transfers"))
 	else:
 		var cash: Variant = app.model.get("finance", {}).get("cash")
-		Kit.etiquette(cost, 500, 34, "Trésorerie du club", 520)
+		Kit.etiquette(cost, 500, 34, LF.libelle("tresorerie"), 520)
 		Kit.texte(cost, 500, 82, G.euros(cash) if cash is int or cash is float else "—", Charte.IVOIRE, 400, 30)
-	# Indemnité, salaire, durée.
+	# Pistes sans club : prime à la signature (jamais une indemnité), salaire, durée.
 	var quote := player
-	Kit.texte(cost, 1290, 34, "Indemnité de transfert", Charte.IVOIRE_2, 330, 17)
+	Kit.texte(cost, 1290, 34, LF.libelle("prime_signature"), Charte.IVOIRE_2, 330, 17)
 	var montant := D.text(cost, 1290, 84, _money(quote.get("fee", quote.get("price"))), 40, Charte.IVOIRE, 800, 330)
 	montant.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	montant.name = "RecruitmentCostFee"
@@ -120,7 +119,7 @@ func _cout() -> void:
 	Pieces.tuile(cost, Rect2(1408, tuile_y, 112, 62), annees, "ans" if max_years != 1 else "an", Pieces.VIOLET if offre_ouverte else Charte.IVOIRE, "RecruitmentCostYears", 24, "Durée du contrat", "", false, vers_offre)
 	if (quote.get("salary") is int or quote.get("salary") is float) and max_years > 0:
 		var total_salaire := int(quote.salary) * WEEKS_PER_YEAR * max_years
-		Pieces.tuile(cost, Rect2(1526, tuile_y, 112, 62), "+" + _compact(total_salaire), "sur %d %s" % [max_years, "an" if max_years == 1 else "ans"], Pieces.ORANGE, "RecruitmentCostPayroll", 24, "Masse salariale ajoutée sur la durée du contrat : %s" % G.euros(total_salaire), "", true, func(): _vers_finances("wages"))
+		Pieces.tuile(cost, Rect2(1526, tuile_y, 112, 62), "+" + _compact(total_salaire), "sur %d %s" % [max_years, "an" if max_years == 1 else "ans"], Pieces.ORANGE, "RecruitmentCostPayroll", 24, "Salaire sur la durée du contrat : %s" % G.euros(total_salaire), "", true, func(): _vers_finances("wages"))
 	# Observation (frais et délai) lue sur le joueur, jamais inventée.
 	var scouting: Dictionary = player.get("scouting", {}) if player.get("scouting") is Dictionary else {}
 	var frais_valeur := ""

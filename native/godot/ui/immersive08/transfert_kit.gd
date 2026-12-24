@@ -700,14 +700,14 @@ static func bandeau_budget(app: Control, cadre: Control, zone: Rect2, rallonge: 
 	legende(fond, 56, 37, LF.libelle("budget_transferts"), 300)
 	if budget.is_empty():
 		var caisse: Variant = app.model.get("finance", {}).get("cash")
-		legende(fond, 420, 37, "Trésorerie")
+		legende(fond, 420, 37, LF.libelle("tresorerie"))
 		chiffre(fond, 560, 40, G.euros(caisse) if caisse is int or caisse is float else "—", Charte.IVOIRE, 28, 300)
 		return
 	var total := Budget.season_total(budget)
 	var reste := int(budget.get("disponible", 0))
-	legende(fond, 420, 37, "Enveloppe")
+	legende(fond, 420, 37, LF.libelle("transferts_alloue"))
 	chiffre(fond, 540, 40, G.euros(total), Charte.IVOIRE, 28, 220).name = "Transfert_commun_budget_enveloppe"
-	legende(fond, 800, 37, "Disponible")
+	legende(fond, 800, 37, LF.libelle("transferts_restant"))
 	chiffre(fond, 930, 40, G.euros(reste), Pieces.VERT if reste > 0 else Pieces.ROUGE, 28, 220).name = "Transfert_commun_budget_disponible"
 	var barre := D.rect(fond, Rect2(1200, 24, 300, 10), Charte.PANNEAU_3, Charte.RAYON_PILULE)
 	barre.name = "Transfert_commun_budget_barre"

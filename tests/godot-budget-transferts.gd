@@ -65,7 +65,7 @@ func executer() -> void:
 	verifier(visible_a_l_ecran("RecruitmentTransferBudget"), "bandeau du budget visible")
 	var bandeau := app.find_child("RecruitmentTransferBudget", true, false) as Control
 	if bandeau != null:
-		verifier(bandeau.tooltip_text.contains("Trésorerie du club") and bandeau.tooltip_text.contains("Dépensé") and bandeau.tooltip_text.contains("Reconstitué"), "infobulle trésorerie / dépensé / reconstitué : " + bandeau.tooltip_text)
+		verifier(bandeau.tooltip_text.contains("Trésorerie : ") and bandeau.tooltip_text.contains("Dépensé") and bandeau.tooltip_text.contains("Reconstitué"), "infobulle trésorerie / dépensé / reconstitué : " + bandeau.tooltip_text)
 		var montant := app.find_child("RecruitmentTransferBudgetAmount", true, false) as Label
 		if montant != null:
 			var police := montant.get_theme_font("font")

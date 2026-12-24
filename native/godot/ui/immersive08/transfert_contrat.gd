@@ -632,11 +632,11 @@ static func _recap(app: Control, cadre: Control, a: Dictionary, d: Dictionary, f
 	if libre and ouvert and joker.is_empty():
 		var bp := bornes_prime(offre)
 		var prime := int(c.prime) if int(c.prime) >= 0 else int(d.get("prime", bp.get("min", 0)))
-		lignes.append({"cle": "prime", "titre": "Prime signature", "icone": "money", "couleur": K.prime, "valeur": T.argent(prime), "actif": true})
+		lignes.append({"cle": "prime", "titre": LF.libelle("prime_signature"), "icone": "money", "couleur": K.prime, "valeur": T.argent(prime), "actif": true})
 		if not bornes_clause(offre).is_empty():
 			lignes.append({"cle": "clause", "titre": "Clause de départ" if bool(offre.get("clauseDepart", false)) else "Clause libératoire", "icone": "lock", "couleur": K.clause, "valeur": T.argent(int(c.clause)) if int(c.clause) > 0 else "Sans", "actif": true})
 	elif not libre and int(a.get("indemnite", 0)) > 0:
-		lignes.append({"cle": "indemnite", "titre": "Indemnité", "icone": "shield", "couleur": K.indemnite, "valeur": T.argent(a.get("indemnite", 0)), "actif": false})
+		lignes.append({"cle": "indemnite", "titre": LF.libelle("indemnite"), "icone": "shield", "couleur": K.indemnite, "valeur": T.argent(a.get("indemnite", 0)), "actif": false})
 	var y := Dc.recap(R, 108, W, lignes, str(c.get("sujet", "")) if ouvert else "", choisir if ouvert else Callable())
 	y = maxf(y + 12.0, 430.0)
 	var hors_plafond := bool(joker.get("horsPlafond", false))
@@ -697,9 +697,9 @@ static func _budget(app: Control, cadre: Control, parent: Control, zone: Rect2, 
 	var budget_t: Dictionary = d.get("budget", {}) if d.get("budget") is Dictionary else {}
 	var prime_t := int(c.prime) if libre and int(c.prime) >= 0 else int(d.get("prime", a.get("indemnite", 0)))
 	Dc.lien_fenetre(cadre, bloc, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_transferts", LF.libelle("budget_transferts"), [
-		[T.argent(budget_t.get("enveloppe", 0)) if budget_t.has("enveloppe") else "—", "Alloués par le conseil", Charte.IVOIRE, "shield"],
-		[T.argent(budget_t.get("depense", 0)) if budget_t.has("depense") else "—", "Déjà engagé", Charte.IVOIRE_2, "lock"],
-		[T.argent(prime_t), "Cette prime" if libre else "Indemnité", Pieces.TURQUOISE, "money"],
+		[T.argent(Budget.season_total(budget_t)) if budget_t.has("enveloppe") else "—", LF.libelle("transferts_alloue"), Charte.IVOIRE, "shield"],
+		[T.argent(Budget.engaged(budget_t)) if budget_t.has("depense") else "—", LF.libelle("transferts_engage"), Charte.IVOIRE_2, "lock"],
+		[T.argent(prime_t), LF.libelle("prime_signature") if libre else LF.libelle("indemnite"), Pieces.TURQUOISE, "money"],
 		[T.argent(int(budget_t.get("disponible", 0)) - prime_t) if budget_t.has("disponible") else "—", "Reste", Pieces.VERT if int(budget_t.get("disponible", 0)) >= prime_t else Pieces.ROUGE, "check"]], Pieces.TURQUOISE)
 	return zone.end.y
 
@@ -730,8 +730,10 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 		D.rect(barre, Rect2(0, 0, maxf(8.0, L * clampf(masse / total, 0.0, 1.0)), 8), Pieces.VIOLET, Charte.RAYON_PILULE)
 		if offre > 0: D.rect(barre, Rect2(L * clampf(masse / total, 0.0, 1.0), 0, maxf(6.0, L * clampf(float(offre) / total, 0.0, 1.0)), 8), K.indemnite, Charte.RAYON_PILULE)
 		D.rect(fond, Rect2(16 + L * clampf(plafond / total, 0.0, 1.0) - 2, 72, 4, 20), Charte.IVOIRE, 2).name = "Transfert_contrat_masse_plafond"
-		var mot := "Marge " + G.salary_amount(marge) if marge > 0 else "Dépassé " + G.salary_amount(-marge)
-		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille(mot, "shield"), 14, mot, Pieces.VERT if marge > 0 else Pieces.ROUGE, "shield", "Transfert_contrat_masse_marge")
+		var mot := LF.marge_ligue(marge * 52.0)
+		# À l'an, le montant est plus long : la pastille perd son icône plutôt que de le toucher.
+		var icone := "shield" if Kit.largeur(LF.montant_somme(masse), 30) + Pieces.largeur_pastille(mot, "shield") + 12.0 <= L else ""
+		T.pastille(fond, zone.size.x - 16 - Pieces.largeur_pastille(mot, icone), 34, mot, Pieces.VERT if marge > 0 else Pieces.ROUGE, icone, "Transfert_contrat_masse_marge")
 	else:
 		D.rect(barre, Rect2(0, 0, L * .6, 8), Pieces.VIOLET, Charte.RAYON_PILULE)
 	if offre > 0:
@@ -740,7 +742,7 @@ static func _masse(app: Control, cadre: Control, parent: Control, zone: Rect2, d
 	Dc.lien_fenetre(cadre, fond, Rect2(0, 0, zone.size.x, zone.size.y), "Transfert_contrat_masse", LF.intitule("salaires_joueurs"), [
 		[LF.montant_somme(masse), "Actuels", Charte.IVOIRE, "rating"],
 		[LF.montant_somme(masse + offre) if offre > 0 else "—", LF.libelle("salaires_apres"), Pieces.ORANGE, "money"],
-		[G.salary_amount(plafond) if plafond > 0 else "—", "Plafond", Pieces.VERT if plafond < 0 or plafond >= masse else Pieces.ROUGE, "shield"]], Pieces.VERT)
+		[LF.montant_ligue(plafond * 52.0) if plafond > 0 else "—", LF.intitule("plafond"), Pieces.VERT if plafond < 0 or plafond >= masse else Pieces.ROUGE, "shield"]], Pieces.VERT)
 
 ## Refus du devis : une pastille rouge par raison (raison complète en bulle), sur deux rangées au plus ; hors budget avec
 ## rallonge possible : « Demander … au conseil » en clic direct, puis la réponse du conseil.

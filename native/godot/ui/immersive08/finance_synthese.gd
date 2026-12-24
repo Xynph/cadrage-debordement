@@ -83,12 +83,12 @@ static func _echeances(app: Control, canvas: Control, zone: Rect2, finance: Dict
 	_entete_colonnes(p, Rect2(12, TITRE_H, w - 24, 34), [["Date", 22, 100, HORIZONTAL_ALIGNMENT_LEFT], ["Échéance", 130, 300, HORIZONTAL_ALIGNMENT_LEFT], ["Montant", w - 34, 200, HORIZONTAL_ALIGNMENT_RIGHT]])
 	var rows := [[LF.libelle(LF.masse_id(P.payroll(app.model))), finance.get("weeklyWages"), func(): F._open_wages(app, false), "Salaires", "people", SALAIRES, -1.0],
 		["Centre de formation" if finance.get("budget") is Dictionary else "Formation à la séance", F.formation_weekly(finance), func(): F._vers_formation_ou_budget(app), "Formation" if F._onglet_courant(app) == "budget" else "Budget", "school", FORMATION, -1.0],
-		["Recettes régulières hors guichet" if finance.has("budget") else "Recettes prévues au modèle", finance.get("weeklyIncome"), func(): F._ouvrir_onglet(app, "cash"), "Trésorerie", "money", GAIN, 1.0]]
+		[LF.libelle("recettes") if finance.has("budget") else "Recettes prévues au modèle", finance.get("weeklyIncome"), func(): F._ouvrir_onglet(app, "cash"), "Trésorerie", "money", GAIN, 1.0]]
 	var h := minf(56.0, (zone.size.y - TITRE_H - 34 - 18) / rows.size())
 	for i in rows.size():
 		var item: Array = rows[i]
 		var y := TITRE_H + 40 + i * h
-		_ligne(p, Rect2(12, y, w - 24, h - 2), i, item[2], "FinanceDueRow" + str(i), "Ouvrir · " + str(item[3]))
+		_ligne(p, Rect2(12, y, w - 24, h - 2), i, item[2], "FinanceDueRow" + str(i), ("Recettes régulières, hors guichet · " if i == 2 and finance.has("budget") else "") + "Ouvrir · " + str(item[3]))
 		var base := y + h / 2.0 + 7.0
 		_t(p, 22, base, "Sem. %02d" % week, 18, Charte.IVOIRE_2, 100)
 		_icone(p, Rect2(130, y + (h - 24) / 2.0, 24, 24), str(item[4]), item[5])
@@ -175,9 +175,9 @@ static func _transferts(app: Control, canvas: Control, zone: Rect2, accounts: Di
 		lignes = [["Profils au marché", str(marche.size()), Charte.IVOIRE, -1.0, "FinanceMarketCount"], ["Accessibles", str(accessibles.size()), TRANSFERTS, -1.0, "FinanceMarketAvailable"]]
 	else:
 		var total := Budget.season_total(transfer)
-		var engage := maxi(0, int(transfer.get("depense", 0)) - int(transfer.get("reconstitue", 0)))
+		var engage := Budget.engaged(transfer)
 		var part := 100.0 * float(engage) / float(total) if total > 0 else 0.0
-		lignes = [["Alloué", G.euros(total), Charte.IVOIRE, -1.0, "FinanceTransferBudgetAllocated"], ["Engagé", G.euros(engage), FONCTIONNEMENT if engage > 0 else Charte.IVOIRE_2, part, "FinanceTransferBudgetEngaged"]]
+		lignes = [[LF.libelle("transferts_alloue"), G.euros(total), Charte.IVOIRE, -1.0, "FinanceTransferBudgetAllocated"], [LF.libelle("transferts_engage"), G.euros(engage), FONCTIONNEMENT if engage > 0 else Charte.IVOIRE_2, part, "FinanceTransferBudgetEngaged"]]
 		# État de l'engagement : pastille à droite du titre (« 0 € engagé » → Transferts, ou limite de la caisse).
 		var depenses := Colonne._dernieres_depenses(ledger)
 		var limite := int(transfer.get("disponible", 0)) < int(transfer.get("reste", transfer.get("disponible", 0)))

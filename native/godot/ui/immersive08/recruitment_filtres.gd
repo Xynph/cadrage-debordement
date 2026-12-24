@@ -87,7 +87,7 @@ func _filters(positions: Array) -> void:
 			# Icône de la famille de filtre devant ses valeurs (pas d'étiquette rédigée).
 			var famille := C.icon(str(groupe[3]), 20, Charte.IVOIRE_3)
 			famille.name = str(groupe[0])
-			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": "Indemnité", "MarketAvailability": "Offres", "MarketObservation": "Observation", "ReleveOrigine": "Origine", "ReleveBesoins": "Besoins du club", "ReleveSuivis": "Liste suivie"}.get(str(groupe[0]), "")
+			famille.tooltip_text = {"MarketAge": "Âge", "MarketBudget": LF.libelle("prime_signature"), "MarketAvailability": "Offres", "MarketObservation": "Observation", "ReleveOrigine": "Origine", "ReleveBesoins": "Besoins du club", "ReleveSuivis": "Liste suivie"}.get(str(groupe[0]), "")
 			famille.mouse_filter = Control.MOUSE_FILTER_STOP
 			add_child(famille)
 			D.place(famille, Rect2(x, Y_FILTRES + 9, 20, 20))

@@ -199,7 +199,7 @@ static func puces(f: Dictionary, lu: Dictionary) -> Array:
 	if f.niveau >= 0: out.append(["Niveau %s et plus" % Notation.texte_lettre(int(f.niveau)).trim_suffix("-" if int(f.niveau) in [4, 7, 16] else ""), "niveau", null])
 	if f.pot >= 0: out.append(["Potentiel %s et plus" % Notation.texte_lettre(int(f.pot)).trim_suffix("-" if int(f.pot) in [7, 16] else ""), "pot", null])
 	if f.salaire < SALAIRE_MAX: out.append(["Salaire ≤ %s" % G.euros(f.salaire), "salaire", null])
-	if f.prix < PRIX_MAX: out.append(["Prix ≤ %s" % G.euros(f.prix) if f.prix > 0 else "Sans indemnité", "prix", null])
+	if f.prix < PRIX_MAX: out.append(["Indemnité ≤ %s" % G.euros(f.prix) if f.prix > 0 else "Sans indemnité", "prix", null])
 	if not str(f.fin).is_empty(): out.append(["Déjà libre" if f.fin == "libre" else "Fin %s" % f.fin, "fin", null])
 	if not str(f.championnat).is_empty(): out.append([str(lu.get("championnats", {}).get(f.championnat, f.championnat)), "championnat", null])
 	if not str(f.nation).is_empty(): out.append([str(lu.get("nations", {}).get(f.nation, f.nation)), "nation", null])

@@ -1,6 +1,7 @@
 extends Control
 ## Écran Recrutement, socle (découpe de recruitment_canvas.gd, sans changement) : constantes, état partagé, petites aides en statiques, actions de navigation.
 ## Chaîne d'héritage : socle ← en-tête, besoins et onglets ← filtres ← coût de l'offre ← lignes ← tableau ← recruitment_canvas.gd (fichier public).
+const LF = preload("res://ui/libelles_finance.gd")
 const FocusLater := preload("res://ui/focus_later.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")

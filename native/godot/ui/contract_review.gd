@@ -133,7 +133,7 @@ func _cellule_masse(player: Dictionary) -> Control:
 	chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	chiffre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(chiffre)
-	var lien := _link_button(action_id("ContractShare", str(player.id)), ligne, Color.TRANSPARENT, "%s de la masse salariale : Finances" % pourcent(part), func(): _open_wages(), Charte.RAYON_PETIT, 2)
+	var lien := _link_button(action_id("ContractShare", str(player.id)), ligne, Color.TRANSPARENT, "%s des salaires joueurs : Finances" % pourcent(part), func(): _open_wages(), Charte.RAYON_PETIT, 2)
 	_fit(lien, "share")
 	return lien
 

@@ -136,7 +136,7 @@ static func contrat(card: Panel, app: Control, player: Dictionary, largeur: floa
 	var couleur_fin: Color = Pieces.ROUGE if reste <= 0 else Pieces.ORANGE if reste == 1 else Pieces.VERT
 	var lignes := [
 		["Salaire " + G.salary_period(true), G.salary(player.get("salary", 0)), Charte.IVOIRE],
-		["Part de la masse salariale", ("%.1f %%" % (part * 100)).replace(".", ","), Pieces.BLEU],
+		["Part des salaires joueurs", ("%.1f %%" % (part * 100)).replace(".", ","), Pieces.BLEU],
 		["Fin de contrat", G.contract_year(player.get("contractEnd")), couleur_fin],
 		["Saisons restantes", "—" if reste < 0 else G.n(maxi(0, reste) + 1), couleur_fin],
 		["Rôle promis", Role.libelle(role), Role.couleur(role)],
