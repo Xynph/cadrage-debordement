@@ -236,8 +236,9 @@ function calJoueMouvements(){
   else{const p=player(a.playerId);r.push({playerId:a.playerId,pos:p?.pos,salaire:p?.salary||0,de:S.club,vers:a.buyer,type:'vente'});}
  }
  if(calEtatValide(S.calendrierMutations))for(const x of S.calendrierMutations.preContrats){
-  if(x.etat!=='signe'||x.saison!==S.season||x.clubId!==S.club)continue;
-  r.push(x.sens==='arrivee'?{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:x.autreId,vers:S.club,type:'precontrat'}:{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:S.club,vers:x.autreId,type:'precontrat'});
+  // Club quitté en cours de saison : ses pré-contrats comptent encore pour les deux clubs (24/12/2026).
+  if(x.etat!=='signe'||x.saison!==S.season||x.clubId!==S.club&&globalThis.nativeAncienPreContratQuitte)continue;
+  r.push(x.sens==='arrivee'?{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:x.autreId,vers:x.clubId,type:'precontrat'}:{playerId:x.playerId,pos:x.pos,salaire:x.salaire,de:x.clubId,vers:x.autreId,type:'precontrat'});
  }
  return r;
 }
@@ -251,7 +252,9 @@ const calPreDates=p=>nativeCalendrierMutations.preContratDates(calAnneeFin(p.con
 const calPre=id=>calEtat().preContrats.find(x=>x.playerId===id&&(x.etat==='approche'||x.etat==='signe'))||null;
 function preContratSigne(id){const x=calPre(id);return x&&x.etat==='signe'?x:null;}
 // Prolongation refusée pour un joueur qui a signé ailleurs ('' sinon).
-function preContratRefusProlongation(id){const x=preContratSigne(id);return x&&x.sens==='depart'&&x.clubId===S.club?'A signé un pré-contrat avec '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.':typeof rolePromisDepart==='function'?rolePromisDepart(id):'';}
+// Joueur du club joué engagé avec le club que le manager a quitté (il l'avait signé là-bas) : ce pré-contrat, null sinon.
+function preContratAncienClub(id){const x=preContratSigne(id);return x&&!globalThis.nativeAncienPreContratQuitte&&x.sens==='arrivee'&&x.clubId!==S.club&&x.autreId===S.club?x:null;}
+function preContratRefusProlongation(id){const x=preContratSigne(id),y=preContratAncienClub(id);if(y)return 'A signé un pré-contrat avec '+(S.clubs[y.clubId]?.name||'ton ancien club')+' : il part libre le '+calDateFr(y.arrivee)+'.';return x&&x.sens==='depart'&&x.clubId===S.club?'A signé un pré-contrat avec '+x.autre+' : il part libre le '+calDateFr(x.arrivee)+'.':typeof rolePromisDepart==='function'?rolePromisDepart(id):'';}
 // Joueur d'un autre club : un pré-contrat est-il possible ? '' si oui.
 // Pré-contrats signés par le club joué cette saison (un pré-contrat tombé, annulé ou exécuté ne compte plus).
 function calPreSignesSaison(){return calEtat().preContrats.filter(x=>x.sens==='arrivee'&&x.etat==='signe'&&x.clubId===S.club&&x.saison===S.season).length;}
@@ -376,13 +379,33 @@ function calSemaine(){
   return;
  }
 }
+// Pré-contrat signé par un club que le manager a quitté en cours de saison (24/12/2026) : il engage le club et le joueur,
+// pas le manager. Honoré entre ces deux clubs, comme dans FM et comme un accord de transfert déjà payé (vente-joueurs.cjs).
+function calPreContratQuitte(x){
+ const quitte=S.clubs[x.clubId],autre=S.clubs[x.autreId],arrivee=x.sens==='arrivee',de=arrivee?autre:quitte,vers=arrivee?quitte:autre;
+ const p=de&&vers?de.players.find(q=>q.id===x.playerId):null;
+ if(!p||p.contractEnd>S.season){x.etat='tombe';if(arrivee&&quitte&&x.prime>0)quitte.cash+=x.prime;return;}
+ de.players=de.players.filter(q=>q!==p);
+ if(de.id===S.club){
+  S.lineup=S.lineup.map(id=>id===p.id?null:id);S.reserves=S.reserves.map(id=>id===p.id?null:id);
+  if(S.economy){delete S.economy.listings[p.id];S.economy.offers=S.economy.offers.filter(o=>o.playerId!==p.id);}
+ }
+ p.formerClub=de.name;p.salary=x.salaire;p.contractEnd=S.season+x.annees;p.joinedSeason=S.season+1;p.joinedRound=0;p.condition=100;
+ vers.players.push(p);
+ if(vers.id===S.club&&typeof satisfactionActive==='function'&&satisfactionActive()&&typeof ensureSatisfaction==='function')ensureSatisfaction(p);
+ if(typeof aiRosterEvent==='function'){if(de.id!==S.club)aiRosterEvent(de.id,'release',p,0);if(vers.id!==S.club)aiRosterEvent(vers.id,'recruit',p,0);}
+ x.etat='execute';
+ const texte=p.name+' rejoint '+vers.name+' libre, comme prévu par son pré-contrat.';
+ if([de.id,vers.id].includes(S.club))transferEvent(texte);else calFil(texte);
+}
 // Bascule de saison (1er juillet) : les pré-contrats s'exécutent avant le départ des joueurs libres.
 function calExecuterPreContrats(){
  const st=S.calendrierMutations,jour=calJour(),arrivee=calArrivee(),dateBascule=jour&&jour>arrivee?jour:arrivee;
  for(const x of st.preContrats){
   if(x.saison!==S.season||(x.etat!=='signe'&&x.etat!=='approche'))continue;
-  if(x.clubId!==S.club){x.etat='tombe';continue;}
+  if(x.clubId!==S.club&&(x.etat!=='signe'||globalThis.nativeAncienPreContratQuitte)){x.etat='tombe';continue;}
   x.salaire=nativeCalendrierMutations.plafonnerSalaire(x.salaire,CONTRACT_MAX_WEEKLY_WAGE);
+  if(x.clubId!==S.club){calPreContratQuitte(x);continue;}
   if(x.sens==='depart'){
    const own=club(),p=own.players.find(q=>q.id===x.playerId),b=S.clubs[x.autreId];
    if(!p||!b||p.contractEnd>S.season){x.etat=p&&p.contractEnd>S.season?'annule':'tombe';continue;}

@@ -138,7 +138,7 @@ static func _details(option: Dictionary) -> Array:
 	if not option.get("disponible", false): return [["×", str(option.get("raison", "Indisponible")), C.FAINT]]
 	var lignes: Array = []
 	for part: String in str(option.get("effets", "")).split(" · ", false):
-		if part.contains("€"): lignes.append(["", part.strip_edges(), C.MUTED])
+		if part.contains("€") or part.begins_with("Prise de poste"): lignes.append(["", part.strip_edges(), C.MUTED])
 	return lignes
 
 static func _texte_detail(ligne: Array) -> String:

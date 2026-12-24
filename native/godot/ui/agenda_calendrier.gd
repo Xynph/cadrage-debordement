@@ -868,6 +868,28 @@ static func _page_a(app: Control, lignes: Array, ajouts: Array) -> Control:
 		corps.add_child(cote)
 	return page
 
+## Manager sans club ni sélection : aucun match à lister. La page le dit et mène aux postes ouverts (24/12/2026).
+static func _page_libre(app: Control, competitions: Control) -> Control:
+	var page := _page("InternationalCalendar")
+	var haut := C.h(12)
+	page.add_child(haut)
+	haut.add_child(competitions)
+	var panneau := _panneau_a("AgendaSansClub", 28)
+	C.fill(panneau, true)
+	page.add_child(panneau)
+	var pile := C.v(14)
+	pile.alignment = BoxContainer.ALIGNMENT_CENTER
+	panneau.add_child(pile)
+	for ligne: Array in [["Aucun match à diriger", 34, Charte.IVOIRE, 800], ["Ton calendrier se remplira avec ton prochain poste.", 22, Charte.IVOIRE_2, 600]]:
+		var t := _t(ligne[0], ligne[1], ligne[2], ligne[3])
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pile.add_child(t)
+	var postes := Visuel._pilule("Voir les postes ouverts", Charte.GAIN, func(): app._navigate("Carrière"), "AgendaPostesOuverts", "flag", 21)
+	postes.custom_minimum_size.y = maxi(25, C.px(C.reach(44)))
+	postes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pile.add_child(postes)
+	return page
+
 ## Trait « Aujourd'hui » dans la liste : pastille dorée datée puis ligne.
 static func _trait_aujourdhui(today: String) -> Control:
 	var rep := C.h(10)
@@ -912,7 +934,7 @@ static func nation(app: Control) -> Control:
 		Ferme.si(jouer, not motif_jouer.is_empty(), "feuille" if motif_jouer == "Feuille" else motif_jouer, "", Ferme.ECRAN)
 		Ferme.occupe(jouer, not iv.jouer_permis(app))
 		ajouts.append(jouer)
-	var page: Control = _page_a(app, lignes, ajouts)
+	var page: Control = _page_libre(app, competitions) if iv.libre(app.model) and lignes.is_empty() else _page_a(app, lignes, ajouts)
 	Visuel.marquer(page)
 	return page
 

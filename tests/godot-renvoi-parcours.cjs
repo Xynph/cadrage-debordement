@@ -1,0 +1,54 @@
+'use strict';
+// Du premier avertissement au nouveau poste, dans le vrai jeu (24/12/2026, suite de #2035) : carrière Monde menée par le moteur,
+// quatre moments exportés (avertissement, ultimatum, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
+// l'autre aux trois tailles. Rythme Express : l'avertissement retient « Continuer ».
+// CD_RENVOI_CAPTURES=<dossier> : rendu réel et captures.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { test } = require('node:test');
+const M = require('./helpers/carriere-monde.cjs');
+const godot = process.env.CD_GODOT_EXECUTABLE || process.env.CD_GODOT_EXE;
+const captures = process.env.CD_RENVOI_CAPTURES || '';
+
+function moments(dossier) {
+  const jeu = M.ouvrir({ testVm: true, mandatoryPress: false, renvoiManager: true });
+  const D = "nativeSystems.domain('renvoiManager')";
+  try {
+    const vm = code => jeu.bridge.vm.run(code);
+    const garder = nom => fs.writeFileSync(path.join(dossier, nom + '.json'), jeu.call('export').meta.exportText);
+    // Conseil réuni après un bilan rendu à cette confiance (début de semaine et protection écartés le temps de la réunion).
+    const reunir = trust => vm(`(()=>{const j=S.worldMode.day,p=nativeRenvoiReglages.delais.protection;S.worldMode.day=0;nativeRenvoiReglages.delais.protection=0;S.trust=${trust};S.renvoi.semaine=null;
+      if(S.renvoi.lettre!==null)S.renvoi.lettre=0;S.careerManagement.boardHistory.unshift({season:1,round:S.worldMode.week-1,previous:50,after:${trust},results:20,finances:50,youth:50,score:30});
+      ${D}.observe();S.worldMode.day=j;for(const x of S.clubMail.mails)x.date=CDWorldCareer.calendarToday(S);nativeRenvoiReglages.delais.protection=p;return S.renvoi.etape;})()`);
+    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille', detailedLeagues: [] }));
+    assert.equal(reunir(29), 'averti'); garder('avertissement');
+    assert.equal(reunir(29), 'ultimatum'); garder('ultimatum');
+    reunir(5); assert.ok(vm('S.national.role.club===false'), 'sans club'); garder('renvoi');
+    vm('nativeRenvoiReglages.postes.chance=100');
+    for (let j = 0; j < 9 && !vm("S.clubMail.mails.some(x=>x.type==='renvoi_poste')"); j++) m = jeu.regler(jeu.call('advance_day', { fromDate: (m = jeu.call('snapshot')).meta.calendarToday }));
+    assert.deepEqual(JSON.parse(vm('JSON.stringify([S.worldMode.day,!!S.trained])')), [0, false], 'lettre reçue un lundi, avant la séance');
+    garder('poste');
+  } finally { jeu.fermer(); }
+}
+
+test('Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)', { skip: !godot && 'SDK Godot requis', timeout: 1500000 }, () => {
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-renvoi-parcours-')), dossier = path.join(profil, 'moments');
+  try {
+    fs.mkdirSync(dossier); fs.mkdirSync(path.join(profil, 'jeu'));
+    moments(dossier);
+    if (captures) fs.mkdirSync(captures, { recursive: true });
+    const affichage = captures ? ['--display-driver', process.platform === 'win32' ? 'windows' : 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'] : ['--headless'];
+    const r = spawnSync(godot, [...affichage, '--max-fps', '120', '--audio-driver', 'Dummy', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.join(__dirname, 'godot-renvoi-parcours.gd')], {
+      windowsHide: true, encoding: 'utf8', timeout: 1100000, maxBuffer: 64 * 1024 * 1024,
+      env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_DATA_DIR: path.join(profil, 'jeu'),
+        CD_RENVOI_MOMENTS: dossier, CD_RENVOI_CAPTURES: captures ? path.resolve(captures) : '', CD_HARNAIS_COURRIER_LU: '0' },
+    });
+    const journal = (r.stdout || '') + (r.stderr || '');
+    console.log(journal.split('\n').filter(l => /RENVOI_PARCOURS|FAIL|ERROR|DIAG/.test(l)).join('\n'));
+    if (r.error) throw r.error;
+    assert.equal(r.status, 0, journal.slice(-6000));
+    assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/);
+    assert.match(journal, /RENVOI_PARCOURS \d+ controles, 0 echec/);
+  } finally { fs.rmSync(profil, { recursive: true, force: true }); }
+});

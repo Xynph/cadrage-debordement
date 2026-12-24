@@ -220,6 +220,7 @@ func _remplir_fil() -> void:
 		var i := int(entree.get("i", -1))
 		if prochain >= 0 and i >= prochain: continue
 		visibles.append(entree)
+	_remplir_fil_droite(visibles)
 	# Le dernier fait joué ; il apparaît en fondu (sauf animations réduites).
 	if not visibles.is_empty():
 		var ligne := _ligne_fil(visibles[-1], true, true)
@@ -406,6 +407,7 @@ func _remplir_chiffres(direct: Dictionary, _live: Dictionary) -> void:
 	for cle: String in STATS + (STATS_PLUS if _densite >= 0.7 else []):
 		if par_cle.has(cle): _ligne_chiffre(chiffres, par_cle[cle], nous)
 	_rangs = rangs
+	_remplir_chiffres_droite(par_cle, nous)
 	_remplir_barres_fm(par_cle, nous)
 
 ## Tuile Bonus : la règle du championnat, l'état vu de notre camp et, en fin de match, le dilemme et ses deux
@@ -658,3 +660,73 @@ func _remplir_cumul_fm(direct: Dictionary) -> void:
 	var periodes: Variant = direct.get("periodes")
 	cumul_fm.tranches = (periodes.get("tranches", []) as Array) if periodes is Dictionary and periodes.get("tranches") is Array else []
 	cumul_fm.queue_redraw()
+
+## Colonne de droite sans classement ni autres matchs : le fil du match (le plus récent en haut) et, dessous, les chiffres
+## que le tableau du bas ne montre pas. Affichés par _montrer_journee_direct (match_between_journee.gd).
+func _poser_fil_droite(droite: Control) -> void:
+	_fil_droite_cle = ""
+	_chiffres_droite_cle = ""
+	var cadre_fil := _panneau(droite, px(16))
+	fil_droite_panneau = cadre_fil.get_parent().get_parent()
+	fil_droite_panneau.name = "MatchBetweenSideFeed"
+	S.G.fill(fil_droite_panneau, true, 1.0)
+	S.G.fill(cadre_fil, true)
+	cadre_fil.add_child(_titre("Fil du match"))
+	# Hauteur libre : la liste prend la place qui reste et ne pousse jamais la page.
+	var zone := Control.new()
+	zone.name = "MatchBetweenSideFeedZone"
+	zone.clip_contents = true
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	S.G.fill(zone, true)
+	cadre_fil.add_child(zone)
+	fil_droite = S.G.v(px(10))
+	fil_droite.name = "MatchBetweenSideFeedRows"
+	zone.add_child(fil_droite)
+	fil_droite.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	zone.resized.connect(_couper_fil_droite)
+	fil_droite.sort_children.connect(_couper_fil_droite, CONNECT_DEFERRED)
+	var cadre_chiffres := _panneau(droite, px(16))
+	chiffres_droite_panneau = cadre_chiffres.get_parent().get_parent()
+	chiffres_droite_panneau.name = "MatchBetweenSideFigures"
+	cadre_chiffres.add_child(_titre("Dans le jeu"))
+	chiffres_droite = S.G.v(px(8))
+	chiffres_droite.name = "MatchBetweenSideFiguresRows"
+	cadre_chiffres.add_child(chiffres_droite)
+	for panneau: Control in [fil_droite_panneau, chiffres_droite_panneau]: panneau.visible = false
+
+func _remplir_fil_droite(visibles: Array) -> void:
+	if not is_instance_valid(fil_droite): return
+	var montres := visibles.slice(maxi(0, visibles.size() - FIL_DROITE_LIGNES))
+	var cle := JSON.stringify([montres, _acteurs.keys()])
+	if cle == _fil_droite_cle: return
+	_fil_droite_cle = cle
+	S.clear(fil_droite)
+	if montres.is_empty():
+		fil_droite.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
+		return
+	montres.reverse()
+	for k in montres.size():
+		var ligne := _ligne_fil(montres[k], k == 0, true)
+		ligne.name = "MatchBetweenSideFeedLine%d" % k
+		fil_droite.add_child(ligne)
+
+## Une ligne qui ne tient pas en entier n'est pas montrée (jamais de texte coupé en bas du cadre).
+func _couper_fil_droite() -> void:
+	if not is_instance_valid(fil_droite): return
+	var hauteur := (fil_droite.get_parent() as Control).size.y
+	for ligne: Node in fil_droite.get_children():
+		var c := ligne as Control
+		var tient := c.position.y + c.size.y <= hauteur + 0.5
+		c.modulate.a = 1.0 if tient else 0.0
+		if c is PanelContainer: c.mouse_filter = Control.MOUSE_FILTER_STOP if tient else Control.MOUSE_FILTER_IGNORE
+
+func _remplir_chiffres_droite(par_cle: Dictionary, nous: int) -> void:
+	if not is_instance_valid(chiffres_droite): return
+	var cle := JSON.stringify([STATS_DROITE.map(func(s: String): return par_cle.get(s)), nous, _teintes_ordre()])
+	if cle == _chiffres_droite_cle: return
+	_chiffres_droite_cle = cle
+	S.clear(chiffres_droite)
+	for nom: String in STATS_DROITE:
+		if not par_cle.has(nom): continue
+		_ligne_chiffre(chiffres_droite, par_cle[nom], nous)
+		chiffres_droite.get_child(-1).name = "MatchBetweenSideFigure_" + nom

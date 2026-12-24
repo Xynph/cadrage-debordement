@@ -101,7 +101,7 @@ const SIGNAL_SOURCE = `(function(){
  const name=id=>s.clubs?.[id]?.name||'';
  const prevu=typeof CDReprise!=='undefined'&&today&&s.worldMode?.day!==undefined?CDReprise.amicauxVus(s).find(m=>!m.score&&m.date>=today):null;
  const friendly=prevu?{date:prevu.date,opponent:name(prevu.adv)}:null;
- return {...(s.national?.role?.club===false?{sansClub:true}:{}),today,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
+ return {...(s.national?.role?.club===false?{sansClub:true}:{}),today,clubNom:club?.name??null,matchReady:!!d?.matchReady,canAdvance:waiting||(d?d.canAdvance!==false:false),ended:s.phase==='ended'&&!waiting,live:!!s.live&&!(d?.resultConfirmed===true),
   ...(d?.feuille?{feuille:d.feuille}:{}),
   meeting:meeting&&!meeting.completed?{kind:meeting.kind,id:meeting.id}:meeting?{kind:meeting.kind,id:meeting.id,completed:true}:null,press,
   pressIds:(s.pressInvitations?.entries||[]).filter(e=>e.status==='pending').map(e=>e.id),
@@ -134,7 +134,7 @@ const SIGNAL_SOURCE = `(function(){
   doublon:(()=>{try{const a=nativeSystems.domain('semaineDoublon').arret(s);return a?{raison:a.raison,cle:a.raison+':'+(a.fixtureId??a.playerIds.join(','))}:null;}catch(e){return null;}})(),
   courrier:(()=>{try{return nativeSystems.domain('clubMail').stops(s);}catch(e){return [];}})(),
   // Tout ce qui arrive en Réception ce jour (réglage d'arrêt \`courrier\`) : courrier du club et actualités. Un courrier « sansArret » (club-mail.json : lettre de départ d'un joueur suivi) y arrive sans retenir « Continuer ».
-  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).filter(m=>!m.sansArret).map(m=>({id:m.id,sujet:m.sujet})):[];}catch(e){return [];}})(),
+  boite:(()=>{try{return today?nativeSystems.domain('clubMail').recus(s,new Date(Date.parse(today)-86400000).toISOString().slice(0,10),60).filter(m=>!m.sansArret).map(m=>({id:m.id,sujet:m.sujet,type:m.type,expediteur:m.expediteur})):[];}catch(e){return [];}})(),
   actualites:(s.news||[]).slice(0,40).map(String),
   // Feuille de 23 impossible avec les seuls pros disponibles au prochain match (espoirs-match.cjs shortage).
   court:world&&today?(()=>{try{return nativeSystems.domain('espoirsMatch').shortage(s);}catch(e){return null;}})():null,
@@ -332,12 +332,21 @@ const phaseLabel = p => ARRETS.phases[p] || p;
 const competitionLabel = (id, after) => ARRETS.competitions[id] || (id === after.leagueId ? 'Championnat' : id);
 const pts = st => st && st.rank ? ordinal(st.rank) + (st.size ? ' sur ' + st.size : '') + ' (' + st.points + ' pts, ' + st.played + ' matchs)' : null;
 
+// Lettres du conseil au manager (avertissement, ultimatum, renvoi) : elles arrêtent « Continuer » dans tous les rythmes, même
+// quand elles n'attendent pas de réponse (24/12/2026). Celles qui en attendent une sont déjà dans `after.courrier`.
+const TOUJOURS_VUS = new Set(ARRETS.toujoursVus.types);
+function lettresDuConseil(before, after) {
+  const vues = new Set([...(before.boite || []), ...(after.courrier || [])].map(m => m.id));
+  return (after.boite || []).filter(m => TOUJOURS_VUS.has(m.type) && !vues.has(m.id))
+    .map(m => ({ type: 'courrier', key: 'courrier:' + m.id, label: TYPES.courrier.label, detail: (m.expediteur ? m.expediteur + ' : ' : '') + m.sujet, nature: 'info', mail: m.id, priorite: 0 }));
+}
 // Éléments informatifs apparus entre `before` et `after` (tous les types, toujours actifs), triés par priorité :
 // [{type, key, label, detail, nature}]. Vide si l'arrêt « info » est ignoré.
 function informatifs(before, after, settings = {}) {
   if (!before || !after || !after.today || before.today === after.today) return [];
+  const conseil = lettresDuConseil(before, after);
   // Express : « info » est ignoré avec tous les facultatifs, mais un courrier qui attend une réponse arrête toujours.
-  if ((settings.ignorer || []).includes('info') && settings.rythme !== 'express') return [];
+  if ((settings.ignorer || []).includes('info') && settings.rythme !== 'express') return conseil;
   const allowed = new Set(Object.keys(TYPES)), out = [];
   const push = (type, key, detail, extra = {}) => { if (allowed.has(type) && detail) out.push({ type, key: type + ':' + key, label: TYPES[type].label, detail, nature: 'info', ...extra }); };
   const v = after.veille;
@@ -395,7 +404,7 @@ function informatifs(before, after, settings = {}) {
   const lus = new Set((before.courrier || []).map(x => x.id));
   for (const c of (after.courrier || []).filter(x => !lus.has(x.id)))
     push('courrier', c.id, c.expediteur + ' : ' + c.sujet, { mail: c.id, nature: NATURES.includes(c.nature) ? c.nature : 'action', priorite: c.priorite, ...(c.joueur ? { joueur: c.joueur } : {}) });
-  return out.filter(i => settings.rythme !== 'express' || (i.type === 'courrier' && i.nature === 'action'))
+  return [...out.filter(i => settings.rythme !== 'express' || (i.type === 'courrier' && i.nature === 'action')), ...conseil]
     .sort((a, b) => rangItem(a) - rangItem(b) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 // Manque d'effectif pour la feuille de 23 : clé (rencontre + places) tant que la rencontre est dans la fenêtre
@@ -484,12 +493,17 @@ const CLUB_MUET = Object.freeze({ sceneActive: null, sceneIds: [], pressIds: [],
   doublon: null, courrier: [], boite: [], actualites: [], court: null, juillet: null, veille: null, lendemain: null, miSaison: null,
   halfDate: null, round: null, phases: {}, longInjured: [], missions: [] });
 // Lettres du conseil et des clubs au manager sans club (renvoi-manager.cjs) : les siennes, elles l'arrêtent encore.
-const pourLeManager = signal => signal?.sansClub ? { ...signal, ...CLUB_MUET, courrier: (signal.courrier || []).filter(c => String(c.type).startsWith('renvoi_')) } : signal;
+const pourLeManager = signal => signal?.sansClub ? { ...signal, ...CLUB_MUET, courrier: (signal.courrier || []).filter(c => String(c.type).startsWith('renvoi_')), boite: (signal.boite || []).filter(c => TOUJOURS_VUS.has(c.type)) } : signal;
 
 // Arrêts du jour : l'arrêt principal (detect), puis l'arrêt d'info du jour (un seul), puis un arrêt par courrier qui
 // attend une réponse (agent, joueur qui veut parler, contrat, décision…). Rend {stop, queue} : `queue` = arrêts
 // suivants du même jour, montrés à chaque nouvel appui sur Continuer sans avancer (worker.cjs).
 function arrets(before, after, settings, repriseDate = null) {
+  // Renvoyé ou en poste depuis la veille (renvoi-manager.cjs) : les deux jours ne parlent pas du même club. Sans cela, le changement
+  // passait pour « Une rencontre du club a été ajoutée ou déplacée » (24/12/2026).
+  const enPoste = !!before && !!after && before.sansClub === true && !after.sansClub;
+  if (enPoste) before = { ...after, today: before.today, national: before.national };
+  else if (before && after?.sansClub && !before.sansClub) before = pourLeManager({ ...before, sansClub: true });
   const primary = detect(before, after, settings, repriseDate);
   if (primary && primary.kind === 'blocage' && !after) return { stop: primary, queue: [] };
   const items = informatifs(before, after, settings);
@@ -497,7 +511,8 @@ function arrets(before, after, settings, repriseDate = null) {
   const juillet = items.filter(i => i.type === 'effectif_juillet').map(infoStop);
   const info = arretInfo(items.filter(i => i.nature !== 'action' && i.type !== 'effectif_juillet'));
   const actions = items.filter(i => i.nature === 'action').map(infoStop);
-  const all = [...(primary ? [primary] : []), ...juillet, ...(info ? [info] : []), ...actions];
+  const poste = enPoste ? [{ kind: 'info', label: 'Prise de poste', detail: after.clubNom ? 'Tu prends en charge ' + after.clubNom + '.' : 'Tu prends en charge ton nouveau club.', type: 'prise_de_poste', nature: 'info', ecran: 'Bureau' }] : [];
+  const all = [...(primary ? [primary] : []), ...poste, ...juillet, ...(info ? [info] : []), ...actions];
   // Règle du courrier du jeu : un jour qui apporte du courrier ne se passe pas, même sans autre raison de s'arrêter.
   if (!all.length && settings.courrier) {
     const titre = arrivee(before, after);
