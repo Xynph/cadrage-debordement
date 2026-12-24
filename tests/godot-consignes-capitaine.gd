@@ -314,6 +314,17 @@ func terrain_direct() -> void:
 	terrain.regler_brassard({"lineup": [], "pilotage": {}})
 	check(terrain.lettre_brassard("0:1") == "", "Direct : carrière sans brassard, rien")
 	terrain.queue_free()
+	# Le moteur a de l'avance sur l'image : le « C » ne passe au vice qu'une fois le carton (ou la blessure) montré.
+	for fait: Dictionary in [{"min": 20, "type": "card", "text": "Carton jaune", "scene": {"kind": "card", "team": 0, "incident": true}},
+		{"min": 20, "type": "sub", "text": "Blessure : le capitaine sort", "scene": {"kind": "sub", "team": 0}}]:
+		var etat: RefCounted = load("res://ui/contextual/match_etat_montre.gd").new()
+		var jeu := {"min": 19, "type": "play", "text": "Course", "scene": {"kind": "carry", "team": 0}}
+		var avant := {"minute": 19, "events": [jeu], "lineup": [{"id": "a"}, {"id": "b"}], "pilotage": {"brassard": {"porteur": "a", "vice": "b"}}}
+		var apres := {"minute": 20, "events": [jeu, fait], "lineup": [null, {"id": "b"}], "pilotage": {"brassard": {"porteur": "b", "vice": null}}}
+		etat.recevoir(avant, {"rencontre": "r", "borne": 1}, null)
+		etat.recevoir(apres, {"rencontre": "r", "borne": 2}, null)
+		check(etat.vue(apres, {"rencontre": "r", "borne": 2}, null, 1, true).live.pilotage.brassard.porteur == "a", "Direct : %s pas encore montré, le brassard ne bouge pas" % fait.type)
+		check(etat.vue(apres, {"rencontre": "r", "borne": 2}, null, 2, false).live.pilotage.brassard.porteur == "b", "Direct : %s montré, le brassard passe au vice" % fait.type)
 
 ## Colonne « XV » du direct : quel que soit le porteur, « C » et « V » ne couvrent aucun nom, note ni numéro (tailles
 ## de la colonne à 1920 × 1080 et 1280 × 720, et le cas vu à l'écran : C au n° 6, V au n° 5).

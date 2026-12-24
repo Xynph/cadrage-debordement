@@ -53,9 +53,9 @@ test('Cohérence : équipe = somme des joueurs, faits du journal et chiffres du 
       const drops = m.events.filter(x => x.type === 'goal' && x.scene?.kind === 'message' && x.scene.team === s).length;
       // Compte à part (penaltyTries), retiré des transformations affichées au joueur : aucune tentative.
       assert.equal(m.stats[s].penaltyTries || 0, pt, 'essais de pénalité = moteur');
-      for (const champ of MS.CHAMPS_JOUEUR) assert.equal(e[champ], joueurs.reduce((n, j) => n + j[champ], 0), `${champ} = somme des joueurs`);
-      assert.equal(e.points, m.score[s] - 7 * pt, 'points = score');
-      assert.equal(e.essais, m.tries[s] - pt, 'essais = essais du moteur');
+      for (const champ of MS.CHAMPS_JOUEUR) assert.equal(e[champ], joueurs.reduce((n, j) => n + j[champ], 0) + (champ === 'essais' ? pt : champ === 'points' ? 7 * pt : 0), `${champ} = somme des joueurs, essais de pénalité à l’équipe`);
+      assert.equal(e.points, m.score[s], 'points = score');
+      assert.equal(e.essais, m.tries[s], 'essais = essais du moteur');
       assert.equal(e.penalitesConcedees, m.stats[s].penalties, 'pénalités concédées = moteur');
       assert.equal(e.touches.lancers, m.stats[s].lineouts, 'touches = moteur');
       assert.equal(e.touches.gagnees, m.stats[s].lineoutsWon, 'touches gagnées = moteur');

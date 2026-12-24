@@ -126,3 +126,11 @@ Test gardien : `tests/fautes-par-poste.cjs` (200 matchs joués avec et sans la m
 
 Hors périmètre, signalé : les essais de pénalité (7 points, sans marqueur) ne sont pas des points de joueur sur la
 feuille, et quelques ballons perdus n'ont pas de fautif nommé (175 sur 2 000 matchs, environ un match sur douze).
+
+## Suite du 24/12/2026 : feuille toujours exacte
+
+- Essai de pénalité (loi 8) : 7 points à l'équipe, datés (`essaisPenalite` de la feuille), jamais à un joueur ; les lignes
+  « Essais », « Dont essais de pénalité », « Transformations », « Tirs de pénalité » et « Drops réussis » font le score.
+- Ballons perdus sans fautif : ils venaient tous d'une pénalité jouée vite à la main puis grattée (16 matchs sur 120), plus le
+  ballon injouable dans un maul arrêté, nommé dans le récit mais pas dans le fait. Marque de journal `perteNommee` : le fait
+  porte le joueur pris ; sans elle, journal d'avant. Même match dans les deux cas. Test : `tests/feuille-exacte.cjs`.

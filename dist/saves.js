@@ -257,7 +257,7 @@ function validateActionScenes(l,s){
   saveCheck(a.actor===null||saveId(a.actor)&&s.clubs[l.pair[a.team]].players.some(p=>p.id===a.actor));
   saveCheck(a.tackler===undefined||a.kind==='carry'&&saveId(a.tackler)&&a.on[1-a.team].includes(a.tackler)); // plaqueur : un adversaire sur le terrain
   saveCheck(a.kicker===undefined||a.kind==='try'&&saveId(a.kicker)&&s.clubs[l.pair[a.team]].players.some(p=>p.id===a.kicker)); // tireur de la transformation
-  saveCheck(a.offender===undefined||['penalty','hand-fault','turnover'].includes(a.kind)&&saveId(a.offender)&&s.clubs[l.pair[a.kind==='hand-fault'?a.team:1-a.team]].players.some(p=>p.id===a.offender)); // fautif nommé par le moteur
+  saveCheck(a.offender===undefined||(['penalty','hand-fault','turnover'].includes(a.kind)||a.kind==='message'&&a.loi==='injouable')&&saveId(a.offender)&&s.clubs[l.pair[a.kind==='hand-fault'?a.team:1-a.team]].players.some(p=>p.id===a.offender)); // fautif nommé par le moteur
   saveCheck(a.receiver===undefined||a.kind==='kick'&&saveId(a.receiver)&&a.on.some(ids=>ids.includes(a.receiver))); // joueur qui prend un coup de pied : sur le terrain
  }
 }

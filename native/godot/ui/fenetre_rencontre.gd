@@ -18,6 +18,8 @@ const GameSkin = preload("res://ui/game_skin.gd")
 const S = preload("res://ui/data_semantics.gd")
 const Visuel = preload("res://ui/selections_visuel.gd")
 const PetiteFenetre = preload("res://ui/petite_fenetre.gd")
+## Essai de pénalité (loi 8) : ni marqueur ni transformation à tirer, 7 points à l'équipe.
+const ESSAI_PENALITE := "Essai de pénalité"
 
 ## Gabarits en unités de la maquette validée : grand (1920 et plus) et compact (hauteur sous 900 px).
 const GRAND := {"w": 1540.0, "h": 1004.0, "x": 40.0, "haut": 20.0, "barre": 36.0, "tete": 206.0, "ecart_tete": 14.0, "centre": 400.0,
@@ -222,6 +224,10 @@ static func essais_de(model: Dictionary, resultat: Dictionary) -> Array:
 	var effectif: Array = model.get("squad", [])
 	for i in sortie.size():
 		var connu: Dictionary = connus[i]
+		if connu.get("penalite", false) == true:
+			sortie[i].nom = ESSAI_PENALITE
+			sortie[i]["penalite"] = true
+			continue
 		if not connu.get("name") is String or str(connu.get("id", "")).is_empty(): continue
 		sortie[i].nom = str(connu.name)
 		sortie[i].joueur = connu.get("look", {}).duplicate() if connu.get("look") is Dictionary else {}
@@ -524,6 +530,7 @@ static func _marqueurs_tete(ctx: Dictionary, side: int, zone: Rect2) -> void:
 
 ## « Damien Arakawa » → « Arakawa ».
 static func _famille(nom: String) -> String:
+	if nom == ESSAI_PENALITE: return "Pénalité"
 	var mots := nom.split(" ", false)
 	return nom if mots.size() < 2 else " ".join(mots.slice(1))
 
@@ -553,6 +560,7 @@ static func _lignes_nom(ctx: Dictionary, nom: String, largeur: float) -> Array:
 
 ## « Damien Arakawa » → « D. Arakawa ».
 static func _court(nom: String) -> String:
+	if nom == ESSAI_PENALITE: return nom
 	var mots := nom.split(" ", false)
 	if mots.size() < 2: return nom
 	return "%s. %s" % [mots[0].left(1), " ".join(mots.slice(1))]
@@ -589,12 +597,16 @@ static func scores_exacts(essais: Array, stats: Array, score: Array) -> Array:
 		if not stats[side] is Dictionary: return []
 		var s: Dictionary = stats[side]
 		if not (s.has("goals") and s.has("conversions") and s.has("conversionAttempts")) or int(s.goals) != 0: return []
-		if int(s.conversions) != 0 and int(s.conversions) != int(s.conversionAttempts): return []
-		valeur[side] = 7 if int(s.conversions) > 0 else 5
+		# Essais de pénalité nommés : 7 points à eux seuls, retirés des transformations ; non nommés, comptés comme transformés.
+		var penalites := essais.filter(func(e: Dictionary): return int(e.side) == side and e.get("penalite", false) == true).size()
+		var retire: int = penalites if penalites == int(s.get("penaltyTries", 0)) else 0
+		var reussies := int(s.conversions) - retire
+		if reussies != 0 and reussies != int(s.conversionAttempts) - retire: return []
+		valeur[side] = 7 if reussies > 0 else 5
 	var cumul := [0, 0]
 	var sortie: Array = []
 	for e: Dictionary in essais:
-		cumul[int(e.side)] += valeur[int(e.side)]
+		cumul[int(e.side)] += 7 if e.get("penalite", false) == true else valeur[int(e.side)]
 		sortie.append(cumul.duplicate())
 	return sortie if cumul[0] == int(score[0]) and cumul[1] == int(score[1]) else []
 
@@ -718,6 +730,10 @@ static func _lignes_stats(d: Dictionary) -> Array:
 	if tries.size() == 2: sortie.append(["Essais", "ball", _num(tries[0]), _num(tries[1]), S.count_text(tries[0]), S.count_text(tries[1]), false])
 	var stats: Array = d.get("stats", [])
 	if stats.size() != 2 or not stats[0] is Dictionary or not stats[1] is Dictionary: return sortie
+	# Essai de pénalité (7 points) et drop : une ligne quand il y en a, pour que les lignes fassent le score.
+	for item: Array in [["Dont essais de pénalité", "ball", "penaltyTries"], ["Drops réussis", "target", "drops"]]:
+		var comptes: Array = [int(stats[0].get(item[2], 0)), int(stats[1].get(item[2], 0))]
+		if comptes[0] + comptes[1] > 0: sortie.append([item[0], item[1], float(comptes[0]), float(comptes[1]), str(comptes[0]), str(comptes[1]), false])
 	for item: Array in [["Transformations", "target", "conversions", "conversionAttempts"], ["Tirs de pénalité", "target", "goals", "goalAttempts"], ["Mêlées conservées", "people", "scrumsWon", "scrums"], ["Touches conservées", "arrow", "lineoutsWon", "lineouts"], ["Pénalités concédées", "warning", "penalties", ""], ["Cartons jaunes", "warning", "yellows", ""]]:
 		var valeurs: Array = []
 		var textes: Array = []

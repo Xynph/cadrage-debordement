@@ -152,6 +152,23 @@ func run() -> void:
 		verifier(label + " sans marqueurs", calque)
 		check(compte(calque, "RencontreMarque_*") == 7 and compte(calque, "RencontreVisage_*") == 0 and compte(calque, "RencontreMarqueur_*") == 0, label + " : marqueurs inconnus, rien d'inventé")
 		check(compte(calque, "RencontreScoreFil_*") == 0, label + " : avec des pénalités, aucun score au fil du match")
+		# Essai de pénalité (loi 8) : nommé, sans visage, 7 points à sa ligne et au fil du score ; ses six voisins 5 points.
+		var penalite := donnees(true)
+		penalite.essais[2].merge({"nom": Fenetre.ESSAI_PENALITE, "joueur": {}, "penalite": true}, true)
+		penalite.stats = [stats(0, 1, 5), stats(0, 0, 2)]
+		penalite.stats[0]["penaltyTries"] = 1
+		penalite.score = [27, 10]
+		calque = await ouvrir(penalite)
+		verifier(label + " essai de pénalité", calque)
+		check(compte(calque, "RencontreMarque_*") == 7 and compte(calque, "RencontreVisage_*") == 6, label + " : essai de pénalité sans visage")
+		var textes: Array = calque.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+		check(textes.has("DONT ESSAIS DE PÉNALITÉ") and textes.any(func(x: String): return x.contains("énalité") and x.ends_with("21'")), label + " : essai de pénalité nommé, avec sa minute et sa ligne")
+		check(compte(calque, "RencontreScoreFil_*") == 7, label + " : essai de pénalité à 7 points au fil du score")
+		# Avec un drop en plus : une ligne de plus, la fenêtre tient toujours.
+		penalite.stats[0].merge({"goals": 1, "goalAttempts": 1, "drops": 1, "dropAttempts": 1}, true)
+		penalite.score = [30, 10]
+		calque = await ouvrir(penalite)
+		verifier(label + " essai de pénalité et drop", calque)
 		# Treize essais d'un même camp : les noms se raccourcissent sans jamais être coupés.
 		var fleuve := donnees(true)
 		fleuve.essais = range(13).map(func(i: int): return {"minute": 3 + i * 6, "side": 0, "nom": "Julien Pelletier", "joueur": {"id": "q%d" % i, "name": "Julien Pelletier", "age": 25}})

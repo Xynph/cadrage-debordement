@@ -22,6 +22,8 @@ const ClubMail = preload("res://ui/club_mail.gd")
 
 const NOUS := R.VERT
 const EUX := R.BLEU
+## Essai de pénalité (loi 8) : ni marqueur ni transformation à tirer, 7 points à l'équipe.
+const ESSAI_PENALITE := "Essai de pénalité"
 const ORIGINES := {"j": ["Jeu courant", "ball"], "b": ["Ballon porté", "people"], "m": ["Mêlée", "shield"]}
 
 ## La carte du match pour ce courrier de presse, ou null (autre courrier, match inconnu, article d'un ancien match).
@@ -98,6 +100,16 @@ static func _stats(ctx: Dictionary) -> Array:
 		lignes.append(["Touches gagnées", _n(s[0].get("lineoutsWon")), _n(s[1].get("lineoutsWon")), "%d/%d" % [_n(s[0].get("lineoutsWon")), _n(s[0].get("lineouts"))], "%d/%d" % [_n(s[1].get("lineoutsWon")), _n(s[1].get("lineouts"))]])
 		lignes.append(["Pénalités concédées", _n(s[0].get("penalties")), _n(s[1].get("penalties")), str(_n(s[0].get("penalties"))), str(_n(s[1].get("penalties")))])
 	return lignes
+
+## Auteur d'un essai : le marqueur, « Essai de pénalité », sinon « — ».
+static func auteur(essai: Dictionary) -> String:
+	if essai.get("penalite", false) == true: return ESSAI_PENALITE
+	return str(essai.get("name")) if essai.get("name") != null else "—"
+
+## Pastille d'un essai [mot, pictogramme] : son origine, ou les 7 points de l'essai de pénalité.
+static func _origine(essai: Dictionary) -> Array:
+	if essai.get("penalite", false) == true: return ["7 points", "warning"]
+	return ORIGINES.get(str(essai.get("origin", "j")), ORIGINES.j)
 
 static func _couleur_camp(ctx: Dictionary, camp: int) -> Color:
 	return NOUS if camp == int(ctx.cote) else EUX
@@ -258,8 +270,8 @@ static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> v
 	for essai: Variant in ctx.essais:
 		if not essai is Dictionary: continue
 		var camp := clampi(_n(essai.get("side")), 0, 1)
-		var nom := str(essai.get("name")) if essai.get("name") != null else "—"
-		var o: Array = ORIGINES.get(str(essai.get("origin", "j")), ORIGINES.j)
+		var nom := auteur(essai)
+		var o := _origine(essai)
 		var lw := R.largeur(nom, 17) + 64 + (22.0 if o[1] != "ball" else 0.0) + _place_info(ctx, str(essai.get("id", "")))
 		rangees[camp].append({"essai": essai, "ex": gx + gw * float(_n(essai.get("minute"))) / fin, "nom": nom, "o": o, "lw": lw,
 			"mini": 48.0 + 24.0 + _place_info(ctx, str(essai.get("id", ""))) + (22.0 if o[1] != "ball" else 0.0)})
@@ -274,7 +286,7 @@ static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> v
 			for e: Dictionary in rangee:
 				var mots := str(e.nom).split(" ", false)
 				if mots.size() > 1:
-					e.nom = mots[mots.size() - 1]
+					e.nom = "Pénalité" if e.essai.get("penalite", false) == true else mots[mots.size() - 1]
 					e.lw = R.largeur(str(e.nom), 17) + 64 + (22.0 if e.o[1] != "ball" else 0.0) + _place_info(ctx, str(e.essai.get("id", "")))
 			# Encore trop longue : les plus longues étiquettes raccourcies (nom coupé « … », entier en infobulle),
 			# jusqu'à la minute et l'initiale.
@@ -424,14 +436,15 @@ static func _colonne_essais(fond: Control, ctx: Dictionary, c3: float, w3: float
 			load("res://ui/survol_ligne.gd").rayer_ligne(ligne, n)
 			_survol(ligne)
 			D.text(ligne, 10, _hl() * .69, "%d'" % _n(essai.get("minute")), 19, _couleur_camp(ctx, camp), 800, 46)
-			var nom := str(essai.get("name")) if essai.get("name") != null else "—"
-			var o: Array = ORIGINES.get(str(essai.get("origin", "j")), ORIGINES.j)
+			var nom := auteur(essai)
+			var o := _origine(essai)
+			var penalite: bool = essai.get("penalite", false) == true
 			var po := R.pastille(ligne, 0, _hl() * .67, str(o[0]), R.TURQUOISE if o[1] != "ball" else Charte.IVOIRE_2, str(o[1]), "", 15)
 			po.position.x = C.px(w3 - 8) - po.size.x
 			# Le nom s'arrête avant la pastille d'origine, la place du (i) comprise.
 			var libre := po.position.x / C.density - 56.0 - 6.0 - _place_info(ctx, str(essai.get("id", "")))
 			# Nom trop long pour la place avant la pastille d'origine : l'initiale du prénom (« T. TURNBULL »), jamais un nom coupé.
-			if R.largeur(nom, 18) + 12 > libre and nom.contains(" "): nom = nom.left(1) + ". " + nom.substr(nom.find(" ") + 1)
+			if not penalite and R.largeur(nom, 18) + 12 > libre and nom.contains(" "): nom = nom.left(1) + ". " + nom.substr(nom.find(" ") + 1)
 			# Encore trop long (petite fenêtre) : la pastille d'origine ne garde que son pictogramme (le mot reste en infobulle) et rend sa place au nom.
 			if R.largeur(nom, 18) + 12 > libre:
 				po.free()

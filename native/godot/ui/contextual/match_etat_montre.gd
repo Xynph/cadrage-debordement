@@ -109,6 +109,8 @@ func vue(live: Dictionary, direct: Dictionary, conseil: Variant, limite: int, re
 			for cle: String in AVIS:
 				if ancien_pilotage.has(cle): pilotage[cle] = ancien_pilotage[cle]
 				else: pilotage.erase(cle)
+			# Brassard : il ne passe au suivant qu'une fois le carton ou la blessure du porteur montré.
+			if (genres.has("carton") or genres.has("blessure")) and ancien_pilotage.has("brassard"): pilotage["brassard"] = ancien_pilotage["brassard"]
 			l["pilotage"] = pilotage
 	# Classement en direct et autres matchs : au score montré, au plus près de la minute montrée.
 	var journee: Variant = _journee(compte(events, limite), minute)

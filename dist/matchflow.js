@@ -376,7 +376,10 @@ function playQuickTap(l,side){
   if(why==='en-avant')return handFault(l,side);
   if(why==='tenu')return resolveInGoal(l,side,'held-up');
   tacticalCount(l,opp,'recoveries');noterContre(l,side);ballPossession(l,opp);
-  addEvent(l,`${actionName(l,opp,'defender')} récupère le ballon sur la pénalité jouée vite pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null});
+  // Le joueur lancé par le demi est pris et perd le ballon : même porteur que sur un gain (quickTapCarrier), aucun tirage.
+  const pris=perteRules(l)?quickTapCarrier(l,side,near):null;
+  if(pris)addEvent(l,`${pris.name} (${abbr}) est pris sur la pénalité jouée vite : ${actionName(l,opp,'defender')} récupère le ballon pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null,offender:pris.id});
+  else addEvent(l,`${actionName(l,opp,'defender')} récupère le ballon sur la pénalité jouée vite pour ${S.clubs[l.pair[opp]].abbr}.`,'turnover',{kind:'turnover',team:opp,actor:actionPlayer(l,opp,'defender')?.id||null});
  };
  const roll=Math.random();
  if(near){

@@ -151,7 +151,7 @@ function accorderEssaiPenalite(l,side,incident){
 function ballonInjouable(l,side){
  if(!loisRules(l)||l.flow?.advantage||Math.random()>=LOIS.injouable)return false;
  const opp=1-side,carrier=actionPlayer(l,side);
- addEvent(l,`${carrier?.name||S.clubs[l.pair[side]].abbr} (${S.clubs[l.pair[side]].abbr}) est pris dans un maul arrêté, ballon injouable : mêlée pour ${S.clubs[l.pair[opp]].abbr}.`,'play',{kind:'message',team:opp,loi:'injouable'});
+ addEvent(l,`${carrier?.name||S.clubs[l.pair[side]].abbr} (${S.clubs[l.pair[side]].abbr}) est pris dans un maul arrêté, ballon injouable : mêlée pour ${S.clubs[l.pair[opp]].abbr}.`,'play',{kind:'message',team:opp,loi:'injouable',...(perteRules(l)&&carrier?{offender:carrier.id}:{})});
  grantSetPiece(l,'scrum',opp,l.territory,'unplayable',side);return true;
 }
 // Drop de l'ouvreur (n° 10, sinon le botteur d'occupation) à portée, hors avantage.
