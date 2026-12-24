@@ -222,3 +222,19 @@ test('Bleus : la liste ne joue pas plus de 9 des 12 tests de la France', () => {
  assert.ok(sheet(withRows(9), true).every(id => !heavy.includes(id)), 'protocole : 9 apparitions sur 11 tests, ils soufflent');
  assert.ok(sheet(withRows(8), true).some(id => heavy.includes(id)), 'moins de 9 apparitions : aucun repos imposé');
 });
+
+test('un joueur suspendu ne relaie jamais l’international au repos', () => {
+ const h = world();
+ // Le relais choisi est suspendu à son tour, jusqu'à ce que trois relais de suite le soient ; ancienne règle : le premier revient.
+ const out = h.run(`(()=>{const c=opp,first=buildSheet(c).lineup.find(Boolean);
+  const feuille=()=>{const s=buildSheet(c);return [...s.lineup,...s.bench];},avant=feuille();
+  S.doublons.ids[0]=first;S.doublons.rests[first]='jjjjjjj';
+  const suspendus=[];
+  for(let i=0;i<3;i++){const relais=feuille().find(id=>id&&!avant.includes(id));if(!relais)break;c.players.find(p=>p.id===relais).suspension=2;suspendus.push(relais);}
+  const nouvelle=feuille();globalThis.nativeAncienRelaisSuspendu=true;const ancienne=feuille();delete globalThis.nativeAncienRelaisSuspendu;
+  return {n:suspendus.length,nouvelle:suspendus.filter(id=>nouvelle.includes(id)),ancienne:suspendus.filter(id=>ancienne.includes(id)).length,complete:nouvelle.filter(Boolean).length===23};})()`);
+ assert.ok(out.n > 0, 'au moins un relais suspendu');
+ assert.deepEqual([...out.nouvelle], [], 'aucun suspendu sur la feuille');
+ assert.equal(out.complete, true, 'feuille complète');
+ assert.ok(out.ancienne > 0, 'sans la marque, le suspendu revenait');
+});
