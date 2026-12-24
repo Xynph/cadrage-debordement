@@ -742,6 +742,7 @@
     "tests/mesure-bonus-1200.cjs": 2,
     "tests/mesure-chrono-1200.cjs": 2,
     "tests/mesure-chrono-arrets.cjs": 2,
+    "tests/mesure-ci-pr.cjs": 2,
     "tests/mesure-vitesse-jeu.cjs": 2,
     "tests/meteo-match.cjs": 145,
     "tests/meteo-vent-periodes.cjs": 31,
