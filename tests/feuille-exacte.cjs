@@ -148,6 +148,9 @@ test('Brassard : relais sur carton jaune, rouge, blessure et en seconde période
     assert.equal(r.u, cote);
     assert.deepEqual(r.fautes, [], 'le porteur est toujours le premier de l’ordre présent sur le terrain');
     assert.ok(r.periode2 > 20, 'seconde période suivie');
+    // Vrai match du manager, avec ballons injouables nommés : la sauvegarde l'accepte.
+    assert.ok(t.run("S.live.events.some(e=>e.scene?.loi==='injouable'&&e.scene.offender)"), 'ballon injouable nommé dans le match du manager');
+    t.run('validateActionScenes(S.live,S)');
     const par = Object.fromEntries(r.faits.map(([nom, , avant, apres]) => [nom, [avant, apres]]));
     for (const nom of ['jaune', 'retour', 'rouge', 'blessure']) assert.ok(par[nom], nom + ' joué');
     assert.notEqual(par.jaune[1], r.ordre[0], 'jaune : le brassard passe au suivant');
