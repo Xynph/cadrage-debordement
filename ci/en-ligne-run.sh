@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|frise-selections|plancher-pot|strategie-finances|precedemment) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|frise-selections|plancher-pot|strategie-finances|precedemment|coque) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -102,6 +102,11 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/precedemment"
     phase "captures Précédemment (ligne du Bureau ; 720p, 1080p, 1440p)" captures-precedemment.log \
       env CD_PREC_CAPTURES="$cap/precedemment" node tests/godot-precedemment.cjs
+  fi
+  if veut coque; then
+    mkdir -p "$cap/coque"
+    phase "captures coque (barre du haut, menu de gauche ; cinq écrans, noms vrais puis longs ; 720p, 768p, 1080p)" captures-coque.log \
+      env CD_COQUE_CAPTURES="$cap/coque" node --test tests/godot-coque-1280.cjs
   fi
   if veut reception; then
     mkdir -p "$cap/reception"
