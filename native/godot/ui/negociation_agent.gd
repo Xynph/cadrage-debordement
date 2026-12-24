@@ -931,8 +931,10 @@ static func _budgets(toile: Control, parent: Control, d: Dictionary, zone: Rect2
 	var repere := plafond / 52.0 if plafond > 0 else -1.0
 	# Contrat signé (déjà compté) ou discussion rompue : le total du club ; sinon le total une fois ce contrat signé.
 	var clos := bool(d.get("signe", false)) or bool(d.get("retrait", false))
-	_titre(masse, 22, 40, LF.intitule("salaires_joueurs") if clos else LF.intitule("salaires_apres"), Charte.IVOIRE_2, _ft(15), w - 56 - Kit.largeur(LF.montant_somme(d.apres), _ft(30)))
-	_gros(masse, w - 22, 44, LF.montant_somme(d.apres), Charte.IVOIRE, _ft(30), 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
+	# À l'an, le total est plus long : un peu plus petit pour garder le libellé entier en 1280×720.
+	var corps := _ft(26 if Salary.period == "annual" else 30)
+	_titre(masse, 22, 40, LF.intitule("salaires_joueurs") if clos else LF.intitule("salaires_apres"), Charte.IVOIRE_2, _ft(15), w - 50 - Kit.largeur(LF.montant_somme(d.apres), corps))
+	_gros(masse, w - 22, 44, LF.montant_somme(d.apres), Charte.IVOIRE, corps, 220, HORIZONTAL_ALIGNMENT_RIGHT).name = "NegoMasseApres"
 	var total := maxf(maxf(float(d.apres), float(d.masse)) * 1.08, repere * 1.04)
 	_barre(masse, Rect2(22, 62, w - 44, 14), [[d.masse, Pieces.BLEU], [maxi(0, ajout), Pieces.VIOLET]], total, repere)
 	# Signé ou rompu : rien à ajouter (le modèle compte déjà le contrat signé).
