@@ -544,7 +544,13 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 	C.fill(titre)
 	tete.add_child(titre)
 	tete.add_child(_pastille("Aujourd'hui · %s" % _jour_mois(today), Charte.DORE, "flag", 18))
+	# Colonne des noms : 330 au moins, élargie au besoin (470 au plus) pour que le nom le plus long tienne en entier à la
+	# police plancher. La piste des dates prend le reste.
+	var marge_nom := C.px(16) + C.px(14) + C.px(18)  # icône, marges du bouton et jeu
 	var gauche := C.px(330)
+	for b: Dictionary in bandes:
+		gauche = maxi(gauche, ceili(C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, C.plancher).x) + marge_nom)
+	gauche = mini(gauche, C.px(470))
 	# « +N » : lignes masquées faute de place ; un clic ouvre la petite fenêtre avec toutes les lignes (même principe que
 	# DispoFrisePlus). Le texte et la visibilité sont mis à jour par la colonne ajustée.
 	var plus_lignes: Button = load("res://ui/selections_visuel.gd")._pilule("+1", Charte.DORE, func(): _fenetre_lignes_frise(app, bandes), "InternationalFrisePlus", "calendar", 16)
@@ -655,10 +661,10 @@ static func _frise(app: Control, donnees: Dictionary, aller: Callable) -> Contro
 		etiquette.add_theme_font_override("font", C.BOLD)
 		# Le nom entier d'abord : la police rétrécit (jusqu'à 12, soit 11 px affichés en 720p) plutôt que de couper « Championnat des Hémisphères ».
 		var corps_nom := maxi(C.plancher, C.px(20))
-		var place_nom := float(gauche) - float(C.px(16)) - float(C.px(14))
+		var place_nom := float(gauche - marge_nom)
 		while corps_nom > C.plancher and C.BOLD.get_string_size(str(b.libelle), HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: corps_nom -= 1
-		# Au plancher de 12 px, un nom encore trop long perd « Coupe des » : la colonne garde sa largeur.
-		if C.BOLD.get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom - C.px(18): etiquette.text = _court(etiquette.text)
+		# Au plancher de 12 px et colonne au plus large, un nom encore trop long perd « Coupe des ».
+		if C.BOLD.get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps_nom).x > place_nom: etiquette.text = _court(etiquette.text)
 		etiquette.add_theme_font_size_override("font_size", corps_nom)
 		for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: etiquette.add_theme_color_override(etat, b.couleur)
 		etiquette.custom_minimum_size = Vector2(gauche, hauteur)
