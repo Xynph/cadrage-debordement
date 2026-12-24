@@ -44,7 +44,9 @@
       "fichiers": [
         "native/engine/club-mail.cjs",
         "native/engine/club-mail.json",
-        "native/engine/courrier-classe.cjs"
+        "native/engine/courrier-classe.cjs",
+        "native/engine/courrier-crise.cjs",
+        "native/engine/courrier-moments.cjs"
       ],
       "suites": [
         "tests/club-mail-tour-lundi-plein.cjs",
