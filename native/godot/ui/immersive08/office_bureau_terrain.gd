@@ -35,7 +35,7 @@ static func porte_h() -> float:
 	return atteinte(maxf(44.0, lh(17) + 14.0))
 
 static func _xv(card: Panel, app: Control, w: float, h: float, places: Array) -> void:
-	var pad := 14.0
+	var pad := 16.0
 	var y := tete_h()
 	var bas := h - pad
 	# Portes en pied : Plan de jeu, puis l'avant-match s'il y a un prochain match.

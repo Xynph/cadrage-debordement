@@ -239,7 +239,7 @@ static func conseil(panneau: Control, app: Control, strategie: Dictionary, large
 		courbe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panneau.add_child(courbe)
 		D.place(courbe, Rect2(264, 120, 220, 34))
-	for colonne: Array in [["Domaine", 52.0, 180.0], ["Poids", 230.0, 130.0], ["Aujourd’hui", 450.0, 190.0], ["Tendance", 654.0, 120.0]]:
+	for colonne: Array in [["Domaine", 50.0, 180.0], ["Poids", 228.0, 130.0], ["Aujourd’hui", 448.0, 190.0], ["Tendance", 652.0, 120.0]]:
 		Kit.etiquette(panneau, float(colonne[1]), 198, str(colonne[0]), float(colonne[2]))
 	D.line(panneau, Vector2(24, 208), Vector2(largeur - 24, 208), Charte.FILET)
 	var actions := {"results": func(): app._navigate("Classements"), "finances": func(): app._navigate("Finances"), "youth": func(): app._navigate("Centre"), "supporters": func(): _vers_supporters(app), "jeu": func(): _vers_jeu(app)}

@@ -388,7 +388,7 @@ static func semaine(model: Dictionary) -> Array:
 static func _entrainement(card: Panel, app: Control, w: float, h: float, jours: Array) -> void:
 	var y := tete_h() + 2.0
 	var th := h - y - 8.0
-	var tw := (w - 28.0 - 4.0 * 6) / 7.0
+	var tw := (w - 32.0 - 4.0 * 6) / 7.0
 	# Mots courts sous la lettre du jour s'ils tiennent tous ; sinon la couleur seule (la séance est dans l'infobulle).
 	var avec_mot := true
 	for j: Dictionary in jours:
@@ -396,7 +396,7 @@ static func _entrainement(card: Panel, app: Control, w: float, h: float, jours: 
 		if lw(mot, 13, 700) > tw - 6.0: avec_mot = false
 	for i in jours.size():
 		var j: Dictionary = jours[i]
-		var r := Rect2(14.0 + i * (tw + 4.0), y, tw, th)
+		var r := Rect2(16.0 + i * (tw + 4.0), y, tw, th)
 		var c: Color = COULEURS_SEANCE.get(str(j.kind), Charte.PANNEAU_3)
 		var fond := D.rect(card, r, Color(c, .35 if j.fait else .9) if not str(j.kind).is_empty() else Charte.PANNEAU_3, 7)
 		fond.name = "OfficeJour%d" % (i + 1)

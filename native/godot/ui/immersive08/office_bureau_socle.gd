@@ -84,7 +84,7 @@ static func _bloc(page: Control, rectangle: Rect2, titre: String, id: String, po
 	if not pastille.is_empty():
 		var x := 24.0 + label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x / C.density + 12.0
 		if x + R.largeur(pastille, 15) + 26.0 < droite: R.pastille(card, x, base - 2.0, pastille, teinte, "", id + "Pastille", 15)
-	D.line(card, Vector2(24, tete_h() - 6.0), Vector2(w - 24, tete_h() - 6.0), Color(Charte.FILET, .9))
+	D.line(card, Vector2(16, tete_h() - 6.0), Vector2(w - 16, tete_h() - 6.0), Color(Charte.FILET, .9))
 	return card
 
 ## Ligne entière cliquable (survol : la ligne s'allume) ; le dessin se pose ensuite sur la carte.

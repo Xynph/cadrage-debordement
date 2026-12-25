@@ -51,7 +51,7 @@ static func panel(parent: Node, rectangle: Rect2, title: String = "", icon_id: S
 			place(symbol, Rect2(24,17,24,24))
 		var heading := text(control, 60 if not icon_id.is_empty() else 24, 39, title.to_upper(), 26, C.IVORY, 700, rectangle.size.x-96)
 		heading.name = "CardTitle"
-		line(control, Vector2(24,56), Vector2(rectangle.size.x-24,56), Color(C.LINE,.7))
+		line(control, Vector2(16,56), Vector2(rectangle.size.x-16,56), Color(C.LINE,.7))
 		if not badge.is_empty(): text(control, rectangle.size.x-24, 38, badge, 18, C.MUTED, 500, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 	return control
 

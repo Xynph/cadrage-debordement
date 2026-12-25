@@ -343,7 +343,7 @@ static func colonnes() -> Dictionary:
 static func _groupe(app: Control, racine: Control, data: Dictionary, demandes: Array) -> void:
 	var carte := D.panel(racine, Rect2(0, HAUT, GAUCHE, BAS - HAUT), "Le groupe", "people", "", "LockerGroup")
 	var total: int = data.get("players", []).size()
-	D.text(carte, GAUCHE - 20, 38, "%d joueurs · %d à voir" % [total, demandes.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, GAUCHE - 24, 38, "%d joueurs · %d à voir" % [total, demandes.size()], 22, C.MUTED, 600, 500, HORIZONTAL_ALIGNMENT_RIGHT)
 	var filtre := str(app.management_ui.get(FILTRE, "tous"))
 	var serre := C.density < .6
 	var x := 16.0
@@ -547,7 +547,7 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 	var fermee: bool = not event.get("available", false)
 	var mention := raison_fermee(app).to_upper() if fermee else "CETTE SEMAINE"
 	var large := _largeur(mention, 19) + 30
-	var puce := D.chip(carte, Rect2(DROITE - 20 - large, 14, large, 30), mention, Pastilles.ROUGE if fermee else Pastilles.ORANGE)
+	var puce := D.chip(carte, Rect2(DROITE - 24 - large, 14, large, 30), mention, Pastilles.ROUGE if fermee else Pastilles.ORANGE)
 	puce.name = "LockerUnavailable" if fermee else "LockerEventWeek"
 	if fermee:
 		puce.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -566,7 +566,7 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 	if not str(_suivi(data, id).get("pos", "")).is_empty(): suite.append(str(_suivi(data, id).pos))
 	suite.append(str(event.get("trait", "")))
 	D.text(carte, 154, 164, " · ".join(suite), 20, C.MUTED, 600, 380)
-	D.text(carte, DROITE - 20, 164, "Leadership %s" % G.n(event.get("leadership", "—")), 20, C.MUTED, 700, 190, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, DROITE - 24, 164, "Leadership %s" % G.n(event.get("leadership", "—")), 20, C.MUTED, 700, 190, HORIZONTAL_ALIGNMENT_RIGHT)
 	var pastilles := C.h(8)
 	pastilles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastilles.add_child(load("res://ui/relationships_view.gd").contexte(app, event))
@@ -659,7 +659,7 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 	var y0 := HAUT + 544
 	var carte := D.panel(racine, Rect2(DROITE_X, y0, DROITE, BAS - y0), "Humeur du groupe", "heart", "", "LockerMood")
 	var total: int = data.get("players", []).size()
-	D.text(carte, DROITE - 20, 38, str(total), 22, C.MUTED, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	D.text(carte, DROITE - 24, 38, str(total), 22, C.MUTED, 700, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var comptes := [0, 0, 0, 0, 0]
 	for p: Dictionary in data.get("players", []):
 		var h := humeur(p.get("score"))
@@ -667,9 +667,9 @@ static func _vie(app: Control, racine: Control, data: Dictionary) -> void:
 		if k >= 0: comptes[k] += 1
 	var suivis := 0
 	for n: int in comptes: suivis += n
-	var x := 20.0
+	var x := 24.0
 	var presentes := comptes.filter(func(n): return n > 0).size()
-	var libre := DROITE - 40.0 - 36.0 * presentes
+	var libre := DROITE - 48.0 - 36.0 * presentes
 	for k in comptes.size():
 		if comptes[k] == 0 or suivis == 0: continue
 		var largeur: float = 36.0 + libre * comptes[k] / suivis
