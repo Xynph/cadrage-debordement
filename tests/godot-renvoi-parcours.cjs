@@ -1,6 +1,6 @@
 'use strict';
 // Du premier avertissement au nouveau poste, dans le vrai jeu (24/12/2026, suite de #2035) : carrière Monde menée par le moteur,
-// quatre moments exportés (avertissement, ultimatum, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
+// cinq moments exportés (mi-saison, avertissement, ultimatum, renvoi, lettre d'un club un lundi), puis ouverts dans Godot l'un après
 // l'autre aux trois tailles. Rythme Express : l'avertissement retient « Continuer ».
 // CD_RENVOI_CAPTURES=<dossier> : rendu réel et captures.
 const assert = require('node:assert/strict');
@@ -22,6 +22,11 @@ function moments(dossier) {
       if(S.renvoi.lettre!==null)S.renvoi.lettre=0;S.careerManagement.boardHistory.unshift({season:1,round:S.worldMode.week-1,previous:50,after:${trust},results:20,finances:50,youth:50,score:30});
       ${D}.observe();S.worldMode.day=j;for(const x of S.clubMail.mails)x.date=CDWorldCareer.calendarToday(S);nativeRenvoiReglages.delais.protection=p;return S.renvoi.etape;})()`);
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille', detailedLeagues: [] }));
+    // Mi-saison (25/12/2026) : confiance intacte, quatre places de retard ; les lundis passent jusqu'à la lettre, puis le temps revient.
+    assert.equal(vm(`(()=>{const w0=S.worldMode.week,j=S.worldMode.day,h=S.careerManagement.boardHistory,r=JSON.stringify(S.renvoi);S.careerManagement.boardHistory=[{season:1,round:9,previous:60,after:60,results:50,finances:50,youth:50,score:60}];S.trust=60;S.worldMode.day=0;
+      const lettre=()=>S.clubMail.mails.find(x=>x.type==='renvoi_mi_saison');for(let w=1;w<46&&!lettre();w++){S.worldMode.week=w;${D}.observe();}
+      S.worldMode.week=w0;S.worldMode.day=j;S.careerManagement.boardHistory=h;S.renvoi=JSON.parse(r);if(lettre())lettre().date=CDWorldCareer.calendarToday(S);return !!lettre();})()`), true, 'lettre de la mi-saison');
+    garder('mi-saison');
     assert.equal(reunir(29), 'averti'); garder('avertissement');
     assert.equal(reunir(29), 'ultimatum'); garder('ultimatum');
     reunir(5); assert.ok(vm('S.national.role.club===false'), 'sans club'); garder('renvoi');

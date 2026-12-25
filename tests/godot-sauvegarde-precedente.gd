@@ -25,6 +25,38 @@ func _wait(ms: int) -> void:
 	app.timer.stop()
 	_check(not app.waiting, "La commande se termine")
 
+## Carrière bloquée : la fenêtre propose la sauvegarde précédente, la confirmation dit les deux dates, le clic y ramène.
+func _retour() -> void:
+	var veille := str(app.model.meta.calendarToday)
+	for essai in 3:
+		app._command("advance_day", {"fromDate": veille})
+		await _wait(90000)
+		if app.model.get("meta", {}).get("annulation") is Dictionary: break
+		await create_timer(5.0).timeout
+	var precedente: Variant = app.model.get("meta", {}).get("annulation", {}).get("precedente")
+	_check(precedente is Dictionary and str(app.model.meta.calendarToday) == veille, "Journée bloquée, sauvegarde précédente proposée (%s)" % str(error_messages))
+	var bouton := app.find_child("RevenirSauvegardePrecedente", true, false) as Button
+	_check(bouton != null, "Bouton « Revenir à la sauvegarde précédente »")
+	if bouton == null or not precedente is Dictionary: return
+	print("RETOUR ", (bouton.get_window() as AcceptDialog).dialog_text.replace("\n", " "))
+	bouton.pressed.emit()
+	for i in 5: await process_frame
+	var confirmations := app.find_children("*", "ConfirmationDialog", true, false).filter(func(w: Window) -> bool: return w.visible)
+	_check(confirmations.size() == 1 and str(app.model.meta.calendarToday) == veille, "Confirmation demandée avant de revenir")
+	if confirmations.is_empty(): return
+	var c := confirmations[0] as ConfirmationDialog
+	print("CONFIRMATION ", c.dialog_text.replace("\n", " "))
+	_check(c.dialog_text.contains(str(precedente.dit)) and c.dialog_text.contains(str(precedente.actuel)), "Dates de jeu dites")
+	error_messages.clear()
+	# Double clic : une seule reprise.
+	c.get_ok_button().pressed.emit()
+	if is_instance_valid(c): c.get_ok_button().pressed.emit()
+	for i in 3: await process_frame
+	await _wait(90000)
+	_check(str(app.model.meta.calendarToday) == str(precedente.jour) and str(precedente.jour) < veille, "Partie reprise au %s (%s)" % [precedente.jour, app.model.meta.calendarToday])
+	_check((app.bridge.career_slots.get("saved", []) as Array).size() == 1, "Partie quittée rangée dans « Mes carrières »")
+	_check(app.route != "Accueil", "Le joueur arrive dans sa carrière (route %s)" % app.route)
+
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
 		root.mode = Window.MODE_WINDOWED
@@ -36,6 +68,10 @@ func _run() -> void:
 	var deadline := Time.get_ticks_msec() + 30000
 	while app.model.is_empty() and Time.get_ticks_msec() < deadline: await process_frame
 	await _wait(30000)
+	if OS.get_environment("CD_TEST_RETOUR") == "1":
+		await _retour()
+		await _fin()
+		return
 	var meta: Dictionary = app.model.get("meta", {})
 	_check(app.model.get("club") == null and app.route == "Accueil", "Profil abîmé : accueil sans carrière (route %s)" % app.route)
 	_check(meta.get("recoveryRequired", false), "Profil abîmé signalé")
@@ -73,6 +109,9 @@ func _run() -> void:
 		print("ROUTE ", app.route)
 		# Comme après une copie de sécurité reprise : le joueur arrive dans sa carrière, sans second clic.
 		_check(app.route != "Accueil", "Le joueur arrive dans sa carrière (route %s)" % app.route)
+	await _fin()
+
+func _fin() -> void:
 	_check(error_messages.is_empty(), "Aucune erreur du moteur : %s" % str(error_messages))
 	app.closing = true
 	app.timer.stop()

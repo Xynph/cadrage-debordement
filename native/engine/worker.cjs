@@ -1405,10 +1405,24 @@ function createBridge(options={}){
    if(!retirees.length)return {annulees:0,doute:false};
    const lieu=error.filet?.rapport?.lieu??null,jour=retirees[0].c==='advance_day',tirage=jour?filetAutreTirage(bon,lignes[bon.k].a):0;
    if(error.filet?.fichier)filetAntiBlocage.ecrire(dataDir,{...error.filet.rapport,retour:{actionsGardees:bon.k,actionsAnnulees:retirees,...(jour?{autreTirage:tirage||'refusé'}:{})}},error.filet.fichier);
-   const dit=filetAntiBlocage.annonce(retirees,{rejouee:tirage>0,butee:jour&&tirage===0,lieu});
-   error.message=dit.phrases.join(' ');filetDit={titre:dit.titre,erreur:error.message,texte:dit.phrases.join('\n\n')};
+   const butee=jour&&tirage===0,precedente=butee?filetPrecedente():null;
+   const dit=filetAntiBlocage.annonce(retirees,{rejouee:tirage>0,butee,lieu,precedente:precedente?.jour});
+   error.message=dit.phrases.join(' ');filetDit={titre:dit.titre,erreur:error.message,texte:dit.phrases.join('\n\n'),...(precedente?{precedente}:{})};
    garderAvis(filetAntiBlocage.resume(retirees,lieu,{rejouee:tirage>0}));
    return {annulees:retirees.length,doute:false};
+  }
+  // Sauvegarde précédente à proposer quand rien d'autre ne débloque la partie : {jour, repere, dit, actuel} (dates en toutes
+  // lettres : la sauvegarde, la partie en cours). Même carrière, acceptée par le contrôle du chargement, et différente de la
+  // partie en cours (y revenir ne changerait rien) ; sinon null.
+  function filetPrecedente(){
+   try{
+    const vue=profilSecours.precedenteDe(dataDir,profilSecours.identite(store['bdt-v1'])),texte=vue?.saved.store['bdt-v1'];
+    if(!vue||texte===store['bdt-v1'])return null;
+    ctx.nativePrecedente=texte;
+    const [jour,present]=JSON.parse(run("(()=>{const lu=JSON.parse(nativePrecedente),s=lu?.state&&typeof lu.state==='object'?lu.state:lu,jour=x=>x.phase==='ended'&&x.national?.career?.date||(CDPreseason.pending(x)?.today??CDWorldCareer.calendarToday(x));validateCareer(s);return JSON.stringify([jour(s),jour(S)]);})()"));
+    const dit=filetAntiBlocage.jourAnnee(jour),actuel=filetAntiBlocage.jourAnnee(present);
+    return dit&&actuel?{jour,repere:vue.repere,dit,actuel}:null;
+   }catch{return null;}finally{delete ctx.nativePrecedente;}
   }
   // Journée toujours refusée : le même calcul reviendrait au même refus à chaque appui (même graine). Elle est rejouée depuis
   // l'état enregistrable `depart` avec un autre tirage au sort, contrôlée en entier comme les autres, et notée au journal avec
@@ -3195,7 +3209,7 @@ if(require.main===module){
    if(request?.command==='career_slots'){
     result=careerSlotCommand(request);if(result.reopened&&base!==null)base=-1;
    }else if(request?.command==='restore_previous'){
-    // Sauvegarde principale abîmée : reprise de la précédente, moteur relancé (profil-secours.cjs).
+    // Sauvegarde principale abîmée, ou carrière bloquée : reprise de la précédente, moteur relancé (profil-secours.cjs).
     result=profilSecours.command(request,careerSlotHost);if(result.reopened&&base!==null)base=-1;
    }else{
     result=bridge.handle(request);

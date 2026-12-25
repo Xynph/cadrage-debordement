@@ -108,7 +108,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
   8. Corrigé : le message ne promet plus une sauvegarde qui n'existe pas.
 - Tests : `tests/sauvegardes-pertes.cjs` (dont une coupure simulée avant chaque écriture), `tests/sauvegardes-pertes-moteur.cjs`.
 - Reste ouvert :
-  - Décision de Léo : aucun fichier laissé par une coupure n'est effacé (`donnees.tmp-*`, `donnees-precedentes.rollback-*`, `.preparation-*`, `.remplacee-*`, `.doublon-*`, copies `conservees`). Ils prennent environ 25 Mo chacun. Les nettoyer demande son accord.
+  - Décision de Léo : aucun fichier laissé par une coupure n'est effacé (`donnees.tmp-*`, `donnees-precedentes.rollback-*`, `.preparation-*`, `.remplacee-*`, `.doublon-*`, copies `conservees`). Ils prennent environ 25 Mo chacun. Reposé et confirmé le 25/12/2026 : **on ne les efface pas pour l'instant**, n'ajouter aucun nettoyage ; y revenir demande un nouvel accord.
   - Horloge reculée entre le démarrage du jeu et la pose de son verrou (quelques secondes) : une seconde fenêtre peut croire le verrou abandonné et ouvrir la même carrière. Noter l'heure de démarrage du processus dans le verrou coûterait environ 1 s à chaque lancement sous Windows : non forcé.
   - Accueil : la ligne « Sauvegarde abîmée. » s'affiche aussi quand le fichier a disparu ou ne contient plus de carrière (`accueil_canvas.gd`) ; texte seul.
   - Outil extérieur qui remplace un fichier dans une fenêtre étroite : principal remplacé entre la lecture et l'écriture. Non traité.

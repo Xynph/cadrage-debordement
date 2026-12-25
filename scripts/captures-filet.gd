@@ -101,6 +101,59 @@ func fenetre_du_refus(nom: String, titre: String, attendus: Array) -> void:
 	verifier(fenetres().is_empty(), nom + " : fenêtre fermée par son bouton")
 	if DisplayServer.get_name() != "headless": root.get_texture().get_image().save_png(sortie.path_join("%s-apres.png" % nom))
 
+## Journée bloquée : « Revenir à la sauvegarde précédente », sa confirmation (Annuler, puis Confirmer), la partie reprise à la date
+## annoncée, puis la partie quittée rouverte depuis « Mes carrières » au jour où elle était.
+func retour_precedente() -> void:
+	var bloque := aujourdhui()
+	for essai_retour in ["annuler", "confirmer"]:
+		await jour_suivant()
+		await calme()
+		await jour_suivant()
+		var precedente: Variant = app.model.get("meta", {}).get("annulation", {}).get("precedente")
+		verifier(precedente is Dictionary, "sauvegarde précédente annoncée par le moteur")
+		if not precedente is Dictionary or fenetres().is_empty(): return
+		var d: AcceptDialog = fenetres()[0]
+		var bouton := d.find_child("RevenirSauvegardePrecedente", true, false) as Button
+		verifier(bouton != null and bouton.is_visible_in_tree() and d.dialog_text.contains(str(precedente.dit)), "bouton de retour et date de jeu (%s)" % d.dialog_text)
+		if bouton == null: return
+		await clic(d, bouton)
+		verifier(fenetres().size() == 1 and fenetres()[0] is ConfirmationDialog, "une seule fenêtre : la confirmation")
+		if fenetres().is_empty(): return
+		var c := fenetres()[0] as ConfirmationDialog
+		lus.append(c.title + " | " + c.dialog_text.replace("\n\n", " / "))
+		verifier(c.dialog_text.contains(str(precedente.dit)) and c.dialog_text.contains(str(precedente.actuel)), "les deux dates dites : " + c.dialog_text)
+		if essai_retour == "annuler":
+			for t: Vector2i in TAILLES:
+				await taille(t)
+				verifier(Rect2(Vector2.ZERO, Vector2(t)).encloses(Rect2(c.position, c.size)), "confirmation entière à %d" % t.x)
+				if DisplayServer.get_name() != "headless": root.get_texture().get_image().save_png(sortie.path_join("retour-confirmation-%d.png" % t.x))
+			await clic(c, c.get_cancel_button())
+			verifier(fenetres().is_empty() and aujourdhui() == bloque, "annulé : rien n’a bougé (%s)" % aujourdhui())
+			continue
+		# Double clic : une seule reprise.
+		c.get_ok_button().pressed.emit()
+		if is_instance_valid(c): c.get_ok_button().pressed.emit()
+		await attendre_moteur()
+		verifier(app.bridge.last_response_ok, "retour accepté : " + app.last_error)
+		verifier(aujourdhui() == str(precedente.jour) and aujourdhui() < bloque, "partie reprise au %s (%s)" % [precedente.jour, aujourdhui()])
+		verifier(fenetres().is_empty(), "aucun message après le retour")
+	var rangees: Array = app.bridge.career_slots.get("saved", [])
+	verifier(rangees.size() == 1, "partie quittée dans « Mes carrières » (%d)" % rangees.size())
+	if rangees.is_empty(): return
+	for t: Vector2i in TAILLES:
+		await taille(t)
+		if DisplayServer.get_name() != "headless": root.get_texture().get_image().save_png(sortie.path_join("retour-reprise-%d.png" % t.x))
+		app.open_career_slots()
+		await attendre_moteur()
+		await poser(30)
+		if DisplayServer.get_name() != "headless": root.get_texture().get_image().save_png(sortie.path_join("retour-mes-carrieres-%d.png" % t.x))
+		app.get_node("CareerSlots")._fermer()
+		await poser()
+	app._command("career_slots", {"action": "open", "id": str(rangees[0].id)})
+	await attendre_moteur()
+	verifier(app.bridge.last_response_ok and aujourdhui() == bloque, "partie quittée rouverte au %s (%s) %s" % [bloque, aujourdhui(), app.last_error])
+	await regler_sans_avancer()
+
 ## Partie jouable : le menu répond, puis le jour suivant se joue.
 func partie_jouable(nom: String) -> void:
 	for route: String in ["Effectif", "Bureau"]:
@@ -143,6 +196,9 @@ func executer() -> void:
 	await jour_suivant()
 	await fenetre_du_refus("journee-bloquee", "Retour en arrière", ["En cause : ", "forme à 250", "bloque encore", "Change une décision"])
 	verifier(aujourdhui() == plus(depart, 2), "journée bloquée : retour à la veille (%s)" % aujourdhui())
+	await retour_precedente()
+	app._navigate("Bureau")
+	await poser()
 	app._command("set_tactics", {"attack": essai.ids[1], "defense": essai.defense})
 	await attendre_moteur()
 	verifier(app.bridge.last_response_ok, "consigne changée : " + app.last_error)
