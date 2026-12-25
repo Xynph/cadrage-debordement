@@ -53,6 +53,8 @@ bit près à `main`.
 
 ## À trancher par Léo : les remontées tardives
 
+Tranché le 25/12/2026 : option B, faite et mesurée dans [remontees-tardives-20261225.md](remontees-tardives-20261225.md).
+
 - **A. Laisser ainsi.** Mener de deux scores à la 75e met presque à l'abri.
 - **B. Desserrer un peu la défense de l'équipe qui mène** (conseillé), pour viser 20 % ; à mesurer sur au moins six saisons.
 - **C. Faire pousser plus fort l'équipe menée** : plus spectaculaire, mais le favori risque de perdre plus souvent.

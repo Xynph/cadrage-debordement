@@ -72,6 +72,7 @@ Source détaillée : [moteur-match.md](moteur-match.md). Toujours : calage réel
 
 ### P1-6. Remontées tardives par championnat
 - **Mesuré le 25/12/2026** ([mesure](../realisme-matchs-20261225.md), 3 saisons) : 15 à 19 % selon la série, sous la cible ; trop peu de cas pour juger chaque championnat. Rien changé, options à trancher par Léo.
+- **Fait le 25/12/2026** ([mesure](../remontees-tardives-20261225.md), option B, 6 saisons par série) : 19 à 20 % en réalité avant, 22 à 23 % maintenant (marge ±1,3). Reste, si Léo le veut : URC 27 %, Pro D2 19 %.
 - Contexte : mené de 11 à 14 points à la 75e puis écart ≤ 7 à la fin : 34 % en saison Monde avant #1356 pour une cible de 20 à 25 %. Depuis #1356 : 16,9 % sur main, 20,9 % avec K3 (2 × 600 matchs Top 14 en IA contre IA). Pas refait pour tous les championnats.
 - Fichiers : `dist/rugby.js`, `dist/opposition.js` (défense regroupée en fin de match), `scripts/mesure-essais-monde.cjs`, scripts de calage décrits dans [moteur-match.md](moteur-match.md).
 - Critère de fin : tableau « remontées tardives » pour Top 14, Premiership, URC, Pro D2, Super Rugby, Japon sur 6 saisons Monde, tous dans 20 à 25 % (ou écart justifié) ; `match-realite-championnats` vert.
