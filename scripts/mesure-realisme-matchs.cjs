@@ -4,16 +4,33 @@
 // mêlées, renvois aux 22 m et sur la ligne, coups francs, cartons, remontées tardives, matchs serrés, scores, favori,
 // notes par maillot. Crochets en lecture seule, aucun tirage. Une carrière en mémoire (~1,2 Go), environ 7 min par graine.
 // Usage : node --max-old-space-size=1400 scripts/mesure-realisme-matchs.cjs --graine 4242 --json sortie.json [--regler "code"]
+//   --rejeux 40 : chaque match de championnat mené de 11 à 14 points à la 75e est aussi rejoué 40 fois jusqu'au bout, mêmes tirages,
+//   avec chaque réglage de --variantes '{"avant":null,"neuf":{}}' (null : défense d'avant ; objet : retouches de
+//   DEFENSE_REGROUPEE.deuxScores.avance). La saison elle-même n'en est pas changée ; l'estimation est bien plus fine que le comptage.
 //         node scripts/mesure-realisme-matchs.cjs --lire a.json b.json …   (tableau cumulé, sans rejouer)
 const fs = require('node:fs');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const COMPS = { elite: 'Top 14', prem: 'Premiership', urc: 'URC', accession: 'Pro D2', srp: 'Super Rugby', 'jlo-d1': 'Japon' };
 
-const CROCHETS = `globalThis.__faits=[];globalThis.__notes=Array.from({length:15},()=>[0,0]);globalThis.__hdm=new Array(15).fill(0);(()=>{
- const avance=advanceRugby;advanceRugby=function(l){
+const REJEUX = Number(opt('--rejeux', 0)), VARIANTES = JSON.parse(opt('--variantes', '{"avant":null,"neuf":{}}'));
+const CROCHETS = `globalThis.__faits=[];globalThis.__rejeux=[];globalThis.__notes=Array.from({length:15},()=>[0,0]);globalThis.__hdm=new Array(15).fill(0);(()=>{
+ const avance=advanceRugby,N=${REJEUX},V=${JSON.stringify(VARIANTES)},SIX=${JSON.stringify(Object.keys(COMPS))};
+ const tirages=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ // Un match use la condition des vrais joueurs : elle est remise après chaque rejeu.
+ const forme=l=>{const f=l.pair.flatMap(id=>S.clubs[id].players).map(p=>[p,p.condition]);return()=>{for(const [p,c] of f)if(p.condition!==c)p.condition=c}};
+ const rejouer=l=>{const d=l.score[0]-l.score[1],mene=d>0?1:0,comp=l.worldContext?.competitionId;
+  if(!N||Math.abs(d)<11||Math.abs(d)>14||l.worldContext?.phase!=='league'||!SIX.includes(comp))return;
+  const m=l.__m;delete l.__m;const txt=JSON.stringify(l);l.__m=m;const reel=Math.random,A=DEFENSE_REGROUPEE.deuxScores.avance,x={comp,ecart:Math.abs(d),n:N,v:{}},remettre=forme(l);
+  try{for(const [nom,r] of Object.entries(V)){DEFENSE_REGROUPEE.deuxScores.avance={...A,...(r||{})};const o=x.v[nom]=[0,0,0];
+   for(let j=0;j<N;j++){Math.random=tirages(7919*__rejeux.length+31*j+5);const c=JSON.parse(txt);if(r)c.avanceVersion=1;else delete c.avanceVersion;
+    for(let k=0;!c.finished;k++){if(k>5000)throw Error('boucle de fin');c.paused=false;avance(c)}
+    remettre();const f=c.score[1-mene]-c.score[mene];if(Math.abs(f)<=7)o[0]++;if(f<=0)o[1]++;o[2]+=c.score[0]+c.score[1]}}}
+  finally{remettre();Math.random=reel;DEFENSE_REGROUPEE.deuxScores.avance=A}
+  __rejeux.push(x)};
+ advanceRugby=function(l){
   if(!l.__m){l.__m={niv:teamLevel(activePlayers(l,0))-teamLevel(activePlayers(l,1))}}
   const r=avance.apply(this,arguments);
-  if(!l.__m.s75&&!l.finished&&(l.flow?l.flow.period===2:true)&&matchMinute(l)>=75)l.__m.s75=l.score.slice();
+  if(!l.__m.s75&&!l.finished&&(l.flow?l.flow.period===2:true)&&matchMinute(l)>=75){l.__m.s75=l.score.slice();rejouer(l)}
   return r};
  const fin=finishRugbyMatch;finishRugbyMatch=function(l){const r=fin.apply(this,arguments);
   if(l.finished&&!l.__lu&&l.__m){l.__lu=true;const c=l.worldContext||{},R={};
@@ -38,7 +55,7 @@ function jouer() {
     h.run(CROCHETS);
     const t0 = Date.now();
     for (let w = 0; w < 80 && h.run("S.phase!=='ended'"); w++) { h.week(1, { validate: false }); if (w % 10 === 0) process.stderr.write(`semaine ${w + 1}, ${Math.round((Date.now() - t0) / 1000)} s\n`); }
-    return { graine: Number(opt('--graine', 4242)), faits: JSON.parse(h.run('JSON.stringify(__faits)')), notes: JSON.parse(h.run('JSON.stringify(__notes)')), hdm: JSON.parse(h.run('JSON.stringify(__hdm)')) };
+    return { graine: Number(opt('--graine', 4242)), faits: JSON.parse(h.run('JSON.stringify(__faits)')), notes: JSON.parse(h.run('JSON.stringify(__notes)')), hdm: JSON.parse(h.run('JSON.stringify(__hdm)')), rejeux: JSON.parse(h.run('JSON.stringify(__rejeux)')) };
   } finally { h.close(); }
 }
 
@@ -59,6 +76,12 @@ function tableau(series) {
   }
   const cols = Object.keys(lignes[0]);
   console.log([cols, cols.map(() => '---'), ...lignes.map(l => cols.map(c => l[c]))].map(l => '| ' + l.join(' | ') + ' |').join('\n'));
+  const tousRejeux = series.flatMap(s => s.rejeux || []);
+  for (const nom of new Set(tousRejeux.flatMap(x => Object.keys(x.v)))) {
+    const rj = tousRejeux.filter(x => x.v[nom]);
+    const t = l => { const p = l.map(x => x.v[nom][0] / x.n), m = p.reduce((a, b) => a + b, 0) / p.length, e = Math.sqrt(p.reduce((a, y) => a + (y - m) ** 2, 0) / p.length / p.length); return `${(100 * m).toFixed(1)} ±${(196 * e).toFixed(1)}`; };
+    console.log(`Rejeux « ${nom} » : ${t(rj)} % de remontées (${rj.length} situations), rattrapée ${(100 * rj.reduce((a, x) => a + x.v[nom][1] / x.n, 0) / rj.length).toFixed(1)} %, points ${(rj.reduce((a, x) => a + x.v[nom][2] / x.n, 0) / rj.length).toFixed(1)} ; ` + Object.entries(COMPS).filter(([c]) => rj.some(x => x.comp === c)).map(([c, n]) => n + ' ' + t(rj.filter(x => x.comp === c))).join(', ') + ' ; écart 11 à 14 : ' + [11, 12, 13, 14].filter(e => rj.some(x => x.ecart === e)).map(e => t(rj.filter(x => x.ecart === e))).join(' / '));
+  }
   const causes = {}, six = faits.filter(m => COMPS[m.comp] && m.phase === 'league'); for (const m of six) for (const [k, n] of Object.entries(m.relances)) causes[k] = (causes[k] || 0) + n / six.length;
   console.log('\nReprises par match : ' + Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n.toFixed(2)}`).join(', '));
   const notes = Array.from({ length: 15 }, (_, k) => series.reduce((a, s) => [a[0] + s.notes[k][0], a[1] + s.notes[k][1]], [0, 0])), h = series.reduce((a, s) => a.map((x, k) => x + s.hdm[k]), new Array(15).fill(0)), H = h.reduce((a, b) => a + b, 0) || 1;
