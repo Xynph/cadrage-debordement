@@ -145,9 +145,15 @@ function factory(){
   if(p.commotion?.protocole&&commotion)commotion.syncPlayer(p,iso(fin));else p.injury-=1;
  }
  const seance=(s,p,mode)=>{if(s.physicalLoadVersion===1)applyPhysicalTraining(p,mode);else p.condition=Math.min(100,(Number(p.condition)||80)+20);};
- // Une semaine avant l'ouverture du calendrier, pour tous les clubs. `soins` faux : la semaine compte déjà comme soignée.
+ // Une semaine avant l'ouverture du calendrier, pour tous les clubs, suivi médical du club du manager compris.
  let facteurs=null;
  function semaine(s,l){
+  const medical=typeof nativeSystems!=='undefined'?nativeSystems.domain('clubSupport'):null;
+  if(typeof medical?.semaineMedicale==='function')medical.semaineMedicale(s,()=>travailler(s,l));else travailler(s,l);
+  // Soins des renforts du staff, comme après une séance de la saison.
+  nativeSystems.domain('staffServices')?.soigner?.(s);
+ }
+ function travailler(s,l){
   const tour=CDReprise.tourists(s);
   for(const c of s.clubs){
    const ctx=contexte(s,c.id),prog=programme(s,c.id,l,ctx);

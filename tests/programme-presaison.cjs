@@ -120,9 +120,14 @@ test('carrière neuve : un vrai programme dès la reprise, réglable, avec de vr
     assert.deepEqual(model.clubLife.reprise.options, [], 'le groupe a repris : la date ne se choisit plus');
     assert.match(jeu.brut('reprise_choose', { date: '2026-08-03' }).error, /ne peut plus être modifiée/);
     // « Effectuer la séance » : la semaine se joue, l'été continue, une seule fois.
+    const gene = lire(jeu, "(()=>{const p=S.clubs[S.club].players.find(p=>!p.injury&&!p.medicalV68);p.injury=1;return p.id})()");
+    model = jeu.regler(jeu.call('auto_lineup'));
     model = jeu.call('train', { mode: 'normal' });
     assert.equal(model.meta.calendarToday, '2026-07-20');
     assert.equal(model.meta.trained, true);
+    const suivi = p => lire(jeu, `S.clubs[S.club].players.find(p=>p.id===${JSON.stringify(gene)}).${p}`);
+    assert.equal(suivi('injury'), 0, 'blessé d’une semaine : soigné par la semaine d’entraînement');
+    assert.equal(suivi('medicalV68.stage'), 'reprise', 'l’infirmerie le suit comme en saison');
     const fait = lire(jeu, GROUPE);
     model = jusquau(jeu, model, '2026-07-27');
     assert.deepEqual(lire(jeu, GROUPE), fait, 'semaine déjà jouée : rien de plus au changement de semaine');
