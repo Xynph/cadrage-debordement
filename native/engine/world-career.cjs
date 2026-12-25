@@ -799,7 +799,29 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
    });
   return Number.isInteger(n)?{affluence:n}:{};
  };
- const fixtureEntry=(s,f,r)=>({...r,fixtureId:f.id,competitionId:f.competitionId,leagueId:f.competitionId,season:s.season,round:s.round,competitionRound:f.round,week:s.round,date:f.date,phase:f.phase,poolId:f.poolId??null,neutral:f.neutral,...affluenceMatch(s,f)});
+ const ligneResultat=(s,f,r)=>({...r,fixtureId:f.id,competitionId:f.competitionId,leagueId:f.competitionId,season:s.season,round:s.round,competitionRound:f.round,week:s.round,date:f.date,phase:f.phase,poolId:f.poolId??null,neutral:f.neutral});
+ const fixtureEntry=(s,f,r)=>({...ligneResultat(s,f,r),...affluenceMatch(s,f)});
+ // Du coup de sifflet final au lundi, l'historique n'a pas encore la journée (finishWeek). Lecture seule : la carrière
+ // vue avec les rencontres de notre compétition déjà jouées (la nôtre, puis les autres jusqu'au jour courant, au
+ // résultat gardé par le multiplex). S'il en manque une, rien : un classement à moitié à jour tromperait.
+ function duJour(s){
+  const w=s?.worldMode;
+  if(w?.day===undefined||w.resultConfirmed!==true||!s.live?.finished||s.live.worldContext?.competitionId==='amical')return s;
+  const own=userFixture(s);if(!own||s.live.pair[0]!==own.homeId||s.live.pair[1]!==own.awayId)return s;
+  const today=calendarToday(s),su=w.multiplex?.results||{},connus=new Set(s.history.map(r=>r.fixtureId)),lignes=[];
+  for(const f of fixtures(s)){
+   if(f.competitionId!==own.competitionId||f.date>today||connus.has(f.id))continue;
+   const r=f.id===own.id?result(s.live):Object.hasOwn(su,String(f.id))?su[f.id]:null;
+   if(!r)return s;
+   lignes.push(ligneResultat(s,f,r));
+  }
+  return lignes.length?{...s,history:s.history.concat(lignes)}:s;
+ }
+ const rowsDuJour=(s,id,...reste)=>rows(userFixture(s)?.competitionId===id?duJour(s):s,id,...reste);
+ const rankedDuJour=(s,id=leagueId(s))=>worldRanked(userFixture(s)?.competitionId===id?duJour(s):s,id);
+ const cupTablesDuJour=(s,id)=>cupTables(userFixture(s)?.competitionId===id?duJour(s):s,id);
+ // Matchs du club (résultats datés) disputés pendant qu'un joueur était à la disposition de sa sélection.
+ const matchsEnSelection=(s,id,matchs)=>matchs.filter(r=>r?.date&&!!clubReleaseOn(s,id,r.date)).length;
   function injuredOn(p,date){
    const protocol=p.commotion?.protocole;
    if(protocol&&protocol.date<=date)return date<protocol.retour;
@@ -1216,5 +1238,5 @@ module.exports=function worldCareer(edition,active,initialContracts=null,lnrCale
   view='match';save();render();startTimer();
  }
  // Aliases prevent named inner functions shadowing the globals they replace.
- return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,prepareDailySheet,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
+ return Object.freeze({active,matchFixture,sizing,matchBonus,qualifyingPlaces,sourcePlayerKnown:id=>SOURCES.has(id),sourcePlayer:id=>SOURCES.get(id)||null,previewRoster,previewBaseNames,previewFixtures,nextClubCalendar,leagueId,ranked:worldRanked,rows,cupTables,rowsDuJour,rankedDuJour,cupTablesDuJour,matchsEnSelection,phaseSpec,fixtures,userFixture,calendarToday,nextOpening,clubReleaseOn,clubReleaseFrom:(_s,call)=>clubFrom(call),clearReleasedSlots,prepareDailySheet,enableDaily,dailyStatus,feuilleStatus,advanceDay,purgeDailySuspensions,purgeConfirmedSuspensions,fixerMeteo,meteoAnnoncee,meteoMatch,meteoPrevue,meteoSelection,label:worldLabel,context,start,tirageEurope,finishWeek,multiplex,advance,validate,installFixture,sync,newSeason,planStages,installHooks});
 };

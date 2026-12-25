@@ -252,7 +252,12 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     return year ? family.name.replace(/\d{4}$/, year) : family.name;
   }
 
-  function dutyMail(before, after, source, clubPlayerIds) {
+  // Joueurs dont le courrier « Retour de tournée » du jour annonce déjà le retour (reprise.cjs) : un seul courrier.
+  function dejaAnnonces(date) {
+    return new Set(JSON.parse(run(`JSON.stringify(globalThis.nativeAnciennesGenes!==true&&typeof CDReprise!=='undefined'&&CDReprise.retoursAnnonces?CDReprise.retoursAnnonces(S,${JSON.stringify(date)}):[])`)));
+  }
+
+  function dutyMail(before, after, source, clubPlayerIds, annonces = new Set()) {
     const camps = new Map(after.callups.map(camp => [campKey(camp), camp]));
     const club = new Set(clubPlayerIds);
     const messages = source.map(({ forfaits = [], ...mail }) => {
@@ -283,8 +288,9 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
       if (!camp || prior.from > before.date || before.date > prior.through || camp.through >= after.date) continue;
       const players = camp.playerIds.filter(id => club.has(id) && !returning.has(id) &&
         !callups.clubReleaseOn(after.callups, id, after.date));
-      if (!players.length) continue;
       for (const id of players) returning.add(id);
+      for (let i = players.length - 1; i >= 0; i--) if (annonces.has(players[i])) players.splice(i, 1);
+      if (!players.length) continue;
       const count = players.length;
       messages.push({
         id:'club-return/'+key,kind:'international_return',title:'Retour de sélection',
@@ -397,7 +403,7 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     const clubPlayerIds = managed.club ? players.filter(p => p.clubId === clubId).map(p => p.id) : [];
     const moved = career.advance(profile.career, {from:profile.career.date,to,players,managedNation:managed.nation,
       clubPlayerIds,notifyActive,annonce:profile.annonce});
-    const messages = mergeWaves(profile,groupWaves(dutyMail(profile.career,moved.state,moved.mail,clubPlayerIds),moved.state,players,clubPlayerIds));
+    const messages = mergeWaves(profile,groupWaves(dutyMail(profile.career,moved.state,moved.mail,clubPlayerIds,dejaAnnonces(moved.state.date)),moved.state,players,clubPlayerIds));
     messages.push(...matchMail(moved.state,players,managed.nation,profile));
     const annonce = moved.annonce;
     if (annonce && (!profile.annonce || campKey(profile.annonce) !== campKey(annonce))) messages.push({

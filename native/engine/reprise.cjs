@@ -408,7 +408,7 @@ function factory(){
   const st=s.reprise,club=s.clubs[s.club],name=club.name,day=d=>iso(d).slice(8,10)+'/'+iso(d).slice(5,7);
   if(note.kind==='retour'){
    const n=note.players.length,names=note.players.sort((a,b)=>b.rating-a.rating).slice(0,4).map(p=>p.name).join(', ');
-   return `Retour de tournée : ${n} ${n>1?'internationaux':'international'} rejoi${n>1?'gnent':'nt'} le groupe (${names}${n>4?'…':''}). Le staff les remet en route progressivement.`;
+   return `Retour de tournée : ${n} ${n>1?'internationaux':'international'} rejoi${n>1?'gnent':'nt'} le groupe (${names}${n>4?'…':''}). Le staff ${globalThis.nativeAnciennesGenes!==true&&n===1?'le':'les'} remet en route progressivement.`;
   }
   if(note.kind==='amical'){
    const {home,score,r}=amicalScore(s,note);
@@ -700,6 +700,8 @@ function factory(){
   return n;
  }
  // Lecture pour « Continuer » : éléments déjà envoyés, et prochains éléments prévus ({date, kind}).
+ // Joueurs dont « Retour de tournée » annonce le retour à cette date : la fin de leur mise à disposition n'est pas redite.
+ const retoursAnnonces=(s,date)=>schedule(s).filter(n=>n.kind==='retour'&&iso(n.day)===date).flatMap(n=>n.players.map(p=>p.id));
  const notesSeen=s=>active(s)&&Array.isArray(s.reprise?.notes)?s.reprise.notes.slice():[];
  function nextNotes(s){const st=s?.reprise;if(!st||!Array.isArray(st.notes))return [];const now=today(s);return schedule(s).filter(n=>n.day>now&&!st.notes.includes(n.id)).map(n=>({date:iso(n.day),kind:n.kind}));}
  function settle(s){
@@ -1306,7 +1308,7 @@ function factory(){
    return {id:p.id,name:p.name,pos:p.pos,nation:x.nation,from:iso(dayOf(year(season)+'-'+(NC.has(x.nation)?'07-04':'06-27'))),through:iso(x.back-1),returnDate:iso(x.back)};
   }).sort((a,b)=>a.returnDate.localeCompare(b.returnDate)||(a.id<b.id?-1:1));
  }
- const api=Object.freeze({create,sync,pending,today,project,absentees,oublierTournee,validate,creation,preview,handover,retainNextDefault,jourOuverture:s=>{const d=jourOuverture(s);return d===null?null:iso(d);},journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore,ouverture:engineStart,contextePreSaison,passerAmicaux,soignerJeunes});
+ const api=Object.freeze({retoursAnnonces,create,sync,pending,today,project,absentees,oublierTournee,validate,creation,preview,handover,retainNextDefault,jourOuverture:s=>{const d=jourOuverture(s);return d===null?null:iso(d);},journalChoice,tourists,clubDefault,options,effectsFor,STARTS,due,nextDecision,notesSeen,nextNotes,notesBrief,amicauxVus,rencontre,amicalDuJour,amicalVeille,absentsAmical,liveValide,clore,ouverture:engineStart,contextePreSaison,passerAmicaux,soignerJeunes});
  g.CDReprise=api;
  return {project,validate,execute,installHooks,create,sync,pending,creation};
 }

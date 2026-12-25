@@ -164,6 +164,7 @@
     "tests/fatigue-phases-arretees.cjs": 95,
     "tests/feuille-exacte.cjs": 102,
     "tests/realisme-matchs.cjs": 60,
+    "tests/genes-saison.cjs": 110,
     "tests/match-gestion-avance.cjs": 80,
     "tests/match-niveau-poste.cjs": 745,
     "tests/feuille-fm-10.cjs": 76,

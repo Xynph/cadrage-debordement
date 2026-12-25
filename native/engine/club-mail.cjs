@@ -222,6 +222,7 @@ const MAX_CARTES_DEPART = 60;
   function ensure(s) { if (!obj(s.clubMail)) s.clubMail = blank(); return s.clubMail; }
 
   // ------------------------------------------------------------------ faits du jour (lecture seule)
+  const genesAvant = () => globalThis.nativeAnciennesGenes === true;
   function facts(s, d) {
     const club = s.clubs[s.club], players = club?.players || [], byId = new Map(players.map(p => [p.id, p]));
     const name = id => s.clubs?.[id]?.name || '';
@@ -257,7 +258,8 @@ const MAX_CARTES_DEPART = 60;
       return Number.isFinite(t) && t >= (D.seuilDerby ?? 60);
     };
     const lid = (() => { try { return CDWorldCareer.leagueId(s); } catch { return null; } })();
-    const rows = () => { try { return CDWorldCareer.rows(s, lid) || []; } catch { return []; } };
+    // Du coup de sifflet final au lundi, le classement compte déjà les rencontres jouées (marque genesSaison).
+    const rows = () => { try { return (genesAvant() ? CDWorldCareer.rows(s, lid) : CDWorldCareer.rowsDuJour(s, lid)) || []; } catch { return []; } };
     const mean = list => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
     return { s, d, club, players, byId, name, own, results, season, outcome, streak, yesterday, playedOn, next, lineup, sheet, opponent, form, derby, lid, rows, mean, dow: dow(d), hist };
   }
@@ -532,11 +534,13 @@ const MAX_CARTES_DEPART = 60;
       if (!(F.s.round >= 3) || F.dow === 5) return [];
       const ratings = F.players.map(p => p.rating).sort((a, b) => a - b), median = ratings[Math.floor(ratings.length / 2)] || 0;
       const played = F.season.length;
-      // Matchs manqués en protocole commotion : une absence médicale n'est pas un manque de temps de jeu.
-      const missed = p => { const c = commotionApi(); return c ? c.missedMatches(F.s, p, F.season) : 0; };
-      // Sans absence médicale : règle d'origine ; avec, on juge sur au moins trois matchs où il était disponible.
+      // Matchs manqués en protocole commotion ou en sélection (marque genesSaison) : une absence n'est pas un manque de temps de jeu.
+      const missed = p => { const c = commotionApi(); return (c ? c.missedMatches(F.s, p, F.season) : 0) + (genesAvant() ? 0 : CDWorldCareer.matchsEnSelection(F.s, p.id, F.season)); };
+      // Encore en sélection aujourd'hui : il n'écrit pas au club pour réclamer du temps de jeu.
+      const parti = p => !genesAvant() && !!CDWorldCareer.clubReleaseOn(F.s, p.id, F.d);
+      // Sans absence : règle d'origine ; avec, on juge sur au moins trois matchs où il était disponible.
       const deficit = p => { const m = missed(p), dispo = played - m; return (m === 0 || dispo >= 3) && (Number(p.dev?.appearances) || 0) <= Math.floor(dispo / 3); };
-      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && deficit(p))
+      const list = F.players.filter(p => !F.sheet.has(p.id) && !(p.injury > 0) && (p.age || 0) >= 20 && p.rating >= median - 2 && !p.satisfaction?.promise && !(p.rolePromis?.palier > 0) && !parti(p) && deficit(p))
         .sort((a, b) => b.rating - a.rating || String(a.id).localeCompare(String(b.id)));
       // Le plus lésé qui n'a pas déjà écrit dans cette fenêtre de 30 jours (marque plaintesSuivantes) ; avant, un joueur
       // déjà servi bloquait la plainte de tous les autres jusqu'à la fenêtre suivante.

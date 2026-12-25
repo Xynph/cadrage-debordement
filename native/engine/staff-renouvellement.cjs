@@ -191,7 +191,12 @@ function dsStaffObserver(forcee){
  // dans la forme de sauvegarde (sinon la carrière refuse sa propre sauvegarde).
  bureau.lots=bureau.lots.concat(nativeStaffRenouvellement.decouperLot(lot)).slice(-12);
  const n=lot.prolonges.length+lot.recrues.length;
- if(n)news('Staff : le directeur sportif a '+[lot.prolonges.length?lot.prolonges.length+' prolongation'+(lot.prolonges.length>1?'s':''):'',lot.recrues.length?lot.recrues.length+' arrivée'+(lot.recrues.length>1?'s':''):''].filter(Boolean).join(' et ')+' à son actif.');
+ if(n&&globalThis.nativeAnciennesGenes!==true){
+  // Titre court, puis qui et à quel poste : le courrier répétait son titre sans nommer personne.
+  const qui=x=>x.name+' ('+String(x.role||'').toLowerCase()+')',liste=l=>l.slice(0,6).map(qui).join(', ')+(l.length>6?' et '+(l.length-6)+' autre'+(l.length>7?'s':''):'');
+  const titre=lot.recrues.length===1&&!lot.prolonges.length?'Staff : '+lot.recrues[0].name+' rejoint l’équipe':!lot.recrues.length&&lot.prolonges.length===1?'Staff : '+lot.prolonges[0].name+' prolonge':'Staff : '+[lot.recrues.length?lot.recrues.length+' arrivée'+(lot.recrues.length>1?'s':''):'',lot.prolonges.length?lot.prolonges.length+' prolongation'+(lot.prolonges.length>1?'s':''):''].filter(Boolean).join(', ');
+  news(titre,[lot.recrues.length?'Le directeur sportif a engagé '+liste(lot.recrues)+'.':'',lot.prolonges.length?'Contrat'+(lot.prolonges.length>1?'s':'')+' prolongé'+(lot.prolonges.length>1?'s':'')+' : '+liste(lot.prolonges)+'.':''].filter(Boolean).join(' '));
+ }else if(n)news('Staff : le directeur sportif a '+[lot.prolonges.length?lot.prolonges.length+' prolongation'+(lot.prolonges.length>1?'s':''):'',lot.recrues.length?lot.recrues.length+' arrivée'+(lot.recrues.length>1?'s':''):''].filter(Boolean).join(' et ')+' à son actif.');
  return true;
 }
 `;

@@ -91,6 +91,9 @@ function factory(){
   if(!own||!Array.isArray(s.live.pair)||s.live.pair[0]!==own.homeId||s.live.pair[1]!==own.awayId)return null;
   const key=keyOf(s,own);
   if(cached(s,key))return cache;
+  return derouler(s,own,key);
+ }
+ function derouler(s,own,key){
   const list=others(s,own),matchs=new Map(),real=s,shadow=copy(real);
   S=shadow;preparing=true;
   try{
@@ -129,6 +132,17 @@ function factory(){
   if(!own||!cached(s,keyOf(s,own))||!cache.matchs.size)return;
   const results={};for(const [id,x] of cache.matchs)results[id]=copy(x.result);
   s.worldMode.multiplex={key:cache.key,results};
+ }
+ // Match confié au staff (aucun déroulé montré) : au résultat validé, les autres rencontres de la journée sont jouées de la
+ // même façon et leur résultat gardé jusqu'à la clôture du lundi. Le classement et le courrier du week-end ne restent plus
+ // à celui d'avant la journée. Marque genesSaison : ces rencontres ne puisent plus dans le hasard de la clôture.
+ function completer(s){
+  if(!enabled||globalThis.nativeAnciennesGenes===true||!world(s)||!s.live?.finished||s.worldMode.multiplex)return;
+  const own=ownFixture(s);
+  if(!own||s.live.pair?.[0]!==own.homeId||s.live.pair?.[1]!==own.awayId||!others(s,own).length)return;
+  const key=keyOf(s,own);
+  if(!cached(s,key))derouler(s,own,key);
+  persist(s);
  }
  function stateAt(rows,minute){let row=rows[0];for(const r of rows){if(r[0]<=minute)row=r;else break;}return row;}
  // Multiplex et classement à la minute montrée de notre match (`minute`, `score`, `essais` lus
@@ -205,7 +219,7 @@ function factory(){
  }
  return {
   project(){return null;},validate(){return true;},execute(){throw Error('Multiplex : aucune commande.');},installHooks(){return true;},
-  prepare,official,persist,journee,preparing(){return preparing;},
+  prepare,official,persist,completer,journee,preparing(){return preparing;},
   // Essais et mesures : interrupteur (référence « sans multiplex ») et compteurs.
   setEnabled(value){if(typeof value!=='boolean')throw Error('Multiplex : drapeau invalide.');enabled=value;if(!value)cache=null;},
   counters(){return {...counters,cached:cache?cache.matchs.size:0};}
