@@ -134,14 +134,18 @@ static func contract_preview(model: Dictionary, person: Dictionary) -> Dictionar
 			capacity += "\nDont %s aux retours de prêt." % reservation
 	var restriction := ""
 	if not available:
+		var cadence: Variant = model.get("meta", {}).get("calendarCadence")
 		if model.get("live") is Dictionary:
 			restriction = "Signature indisponible pendant un match."
+		elif cadence is Dictionary and bool(cadence.get("resultConfirmed", false)):
+			# Du coup de sifflet final au lundi, les contrats attendent la fin de la journée.
+			restriction = "Signature possible lundi, une fois la journée terminée."
 		elif model.get("meta", {}).get("phase") == "ended":
 			restriction = "Signature indisponible à la clôture de la saison."
 		elif roster.get("places", -1) == 0:
 			restriction = "Aucune place professionnelle disponible."
 		else:
-			restriction = "Signature indisponible dans le contexte actuel."
+			restriction = "Signature indisponible aujourd’hui : reviens au prochain jour de la semaine."
 	return {"terms":"\n".join(terms), "capacity":capacity, "restriction":restriction}
 
 static func open_player(app: Control, player_id: String) -> AcceptDialog:

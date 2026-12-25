@@ -159,6 +159,7 @@ func run() -> void:
 		await ouvrir()
 		var m := amicaux()
 		check(m.size() == 3, "%s : trois amicaux (%d)" % [cle, m.size()])
+		check(texte("AmicalFatigue_0_0").begins_with("Fatigue "), cle + " : l'effort est nommé (« %s »)" % texte("AmicalFatigue_0_0"))
 		if m.size() != 3:
 			finish()
 			return

@@ -134,7 +134,7 @@ static func donnees(app: Control, id: String) -> Dictionary:
 	if etat.get("envoi") is Dictionary and int(disc.get("tour", 0)) > int(etat.envoi.get("tour", -1)): etat.erase("envoi")
 	return {"id": id, "p": p, "identite": identite, "nom": str(identite.get("name", "Joueur")), "poste": str(p.get("pos", "")),
 		"score": p.get("score"), "confiance": p.get("trust"), "condition": int(p.get("condition", 0)), "minutes": p.get("minutes"),
-		"trait": str(personnalite.get("trait", "")) if personnalite is Dictionary else "", "disc": disc,
+		"trait": preload("res://ui/caractere.gd").texte(str(personnalite.get("trait", ""))) if personnalite is Dictionary else "", "disc": disc,
 		"forme": NotesMatch.forme(NotesMatch.joueur(app.model, id)), "tempsJeu": identite.get("tempsJeu") if identite.get("tempsJeu") is Dictionary else {},
 		"libre": not etat.has("envoi") and not (disc.get("phrases", []) as Array).is_empty(),
 		"contexte": rel.get("context", {}), "etat": etat}

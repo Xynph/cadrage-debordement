@@ -564,7 +564,7 @@ static func _decision(app: Control, racine: Control, data: Dictionary) -> void:
 	_lien_fiche(app, carte, Rect2(150, 106, largeur_nom + 34, 40), id, "LockerEventNameLink")
 	var suite: Array = []
 	if not str(_suivi(data, id).get("pos", "")).is_empty(): suite.append(str(_suivi(data, id).pos))
-	suite.append(str(event.get("trait", "")))
+	suite.append(preload("res://ui/caractere.gd").texte(str(event.get("trait", ""))))
 	D.text(carte, 154, 164, " · ".join(suite), 20, C.MUTED, 600, 380)
 	D.text(carte, DROITE - 24, 164, "Leadership %s" % G.n(event.get("leadership", "—")), 20, C.MUTED, 700, 190, HORIZONTAL_ALIGNMENT_RIGHT)
 	var pastilles := C.h(8)

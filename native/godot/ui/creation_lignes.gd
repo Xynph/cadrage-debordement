@@ -207,6 +207,15 @@ static func _rang_couleur(rang: int, total: int) -> Color:
 	if rang > total - ceili(total / 3.0): return Charte.PERTE
 	return Charte.IVOIRE
 
+## Une caisse positive n'est jamais rouge, même la plus petite de la division : le rouge dit une dette.
+static func _tresorerie_couleur(clubs: Array, club: Dictionary) -> Color:
+	if float(club.get("cashMillions", 0)) < 0.0: return Charte.PERTE
+	return Charte.GAIN if _rang_couleur(_tresorerie_rang(clubs, club), clubs.size()) == Charte.GAIN else Charte.IVOIRE
+
+## « Saison passée » ne se montre que si la moitié des clubs au moins l'ont : un tiret par ligne n'apprend rien.
+static func _saison_connue(clubs: Array) -> bool:
+	return clubs.filter(func(c: Dictionary) -> bool: return not (_canvas()._saison_passee(c) as Dictionary).is_empty()).size() * 2 >= clubs.size()
+
 static func _saison_puce(club: Dictionary, total: int, taille: int = 18) -> Control:
 	var last: Dictionary = _canvas()._saison_passee(club)
 	if last.is_empty(): return _t("—", taille, Charte.IVOIRE_3)
@@ -264,7 +273,7 @@ static func etape1(app: Control, page: Control, row: HBoxContainer, ctx: Diction
 	C.fill(col, true)
 	row.add_child(col)
 	col.add_child(_barre_filtres(app, ctx))
-	var entetes := _entetes(app, "LA PLACE DE" if creer else "")
+	var entetes := _entetes(app, "LA PLACE DE" if creer else "", _saison_connue(ctx.division_clubs))
 	# Une colonne : une ligne par club (nom gardé pour la recherche, les films et les tests).
 	var corps := GridContainer.new()
 	corps.name = "CreationClubGrid"
@@ -396,7 +405,7 @@ static func _barre_filtres(app: Control, ctx: Dictionary) -> Control:
 	return barre
 
 ## En-têtes triables : un clic trie (du plus fort au plus faible), un second clic inverse.
-static func _entetes(app: Control, titre_club: String = "") -> Control:
+static func _entetes(app: Control, titre_club: String = "", avec_saison: bool = true) -> Control:
 	var bande := PanelContainer.new()
 	bande.name = "CreationClubHeaders"
 	var s := Visuel._boite(Charte.BANDEAU_ENTETE, Color.TRANSPARENT, Charte.RAYON_PETIT, 0)
@@ -409,6 +418,7 @@ static func _entetes(app: Control, titre_club: String = "") -> Control:
 	var tri := str(app.management_ui.get(TRI, "niveau"))
 	var inverse := bool(app.management_ui.get(TRI_INVERSE, false))
 	for col: Array in COLS:
+		if str(col[1]) == "saison" and not avec_saison: continue
 		var cell: HBoxContainer = SelVue._cellule(float(col[2]))
 		rang.add_child(cell.get_meta("enveloppe"))
 		var cle := str(col[1])
@@ -508,11 +518,11 @@ static func _ligne_club(app: Control, corps: GridContainer, club: Dictionary, in
 	c = SelVue._cellule(COLS[2][2])
 	rang.add_child(c.get_meta("enveloppe"))
 	c.add_child(_niveau_cellule(club))
-	# Trésorerie (couleur selon le tiers de la division)
+	# Trésorerie : verte dans le premier tiers de la division, rouge seulement sous zéro
 	c = SelVue._cellule(COLS[3][2])
 	rang.add_child(c.get_meta("enveloppe"))
 	if club.has("cashMillions"):
-		var tr := _t(_canvas()._millions(float(club.cashMillions)), 22, _rang_couleur(_tresorerie_rang(clubs, club), total), 800)
+		var tr := _t(_canvas()._millions(float(club.cashMillions)), 22, _tresorerie_couleur(clubs, club), 800)
 		tr.add_theme_font_override("font", Charte.TITRE_EXTRA)
 		c.add_child(tr)
 	else: c.add_child(_t("—", 20, Charte.IVOIRE_3))
@@ -527,6 +537,7 @@ static func _ligne_club(app: Control, corps: GridContainer, club: Dictionary, in
 	var but := str(club.get("goal", "")).strip_edges()
 	c.add_child(_puce(_conseil_court(but), _conseil_couleur(but), "", 17) if not but.is_empty() else _t("—", 20, Charte.IVOIRE_3))
 	# Saison passée
+	if not _saison_connue(clubs): return
 	c = SelVue._cellule(COLS[6][2])
 	rang.add_child(c.get_meta("enveloppe"))
 	c.add_child(_saison_puce(club, total, 17))

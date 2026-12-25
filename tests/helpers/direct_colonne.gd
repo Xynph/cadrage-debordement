@@ -39,3 +39,46 @@ static func defauts(between: Control, taille: Vector2i) -> Array[String]:
 
 static func resume(between: Control) -> String:
 	return " ; ".join(panneaux(between).map(func(p: Control): return "%s %s : %s" % [p.name, str(p.get_global_rect()), " / ".join(textes(p).map(func(l: Label): return l.text))]))
+
+## La page du direct tient dans son cadre : une page trop pleine grandit au-delà et pousse Mon XV sous le bas de l'écran (le bas
+## de la bande coupé à 1280 × 720, 25/12/2026). Bande entière : ses cartes et la marge sous elle.
+static func page_defauts(between: Control) -> Array[String]:
+	var trouves: Array[String] = []
+	var page := between.find_child("MatchBetweenPage", true, false) as Control
+	if page == null: return ["page absente"]
+	var attendu := between.size.y - page.offset_top + page.offset_bottom
+	if page.size.y > attendu + 1.0: trouves.append("page de %.0f px dans %.0f" % [page.size.y, attendu])
+	var bande := between.find_child("MatchBetweenSquadBar", true, false) as Control
+	if bande == null: return trouves + ["bande Mon XV absente"]
+	var bas := between.get_global_rect().end.y + page.offset_bottom
+	if bande.get_global_rect().end.y > bas + 1.0: trouves.append("bas de Mon XV à %.0f pour %.0f" % [bande.get_global_rect().end.y, bas])
+	return trouves
+
+## Gabi au plus bavard : deux conseils aux noms longs, sur deux lignes chacun (le cas du 25/12/2026), par le chemin du modèle.
+static func conseils_longs(between: Control) -> void:
+	var live: Dictionary = between._brut[1].duplicate(true)
+	var pilotage: Dictionary = live.get("pilotage", {}) if live.get("pilotage") is Dictionary else {}
+	var ligne := func(axe: String, nom: String, avant: String, apres: String, raison: String) -> Dictionary:
+		return {"axe": axe, "valeur": axe + "-essai", "label": nom, "actuelLabel": avant, "valeurLabel": apres, "raison": raison}
+	pilotage["conseilChangement"] = null
+	pilotage["staff"] = {"minute": int(live.get("minute", 0)), "propositions": [ligne.call("rythme", "Rythme", "Équilibré", "Accélérer franchement", "Ils reculent."), ligne.call("pied", "Jeu au pied", "Équilibré", "Occuper le camp adverse", "Ils reculent.")]}
+	pilotage["planAvis"] = [ligne.call("attaque", "Plan de jeu", "Équilibré", "Jeu au large", "Leur aile est ouverte."), ligne.call("defense", "Système", "Équilibrée", "Montée agressive", "Ils cherchent le large.")]
+	live["pilotage"] = pilotage
+	between.update_frame(between._brut[0], live, between._brut[2], between._brut[3])
+
+static func bulles(between: Control) -> int:
+	return between.find_children("MatchBetweenAdviceBubble_*", "Button", true, false).filter(func(b: Button): return b.is_visible_in_tree()).size()
+
+## Petits terrains des deux XV : ni note, ni nom, ni numéro d'un joueur sur ceux d'un autre.
+static func compos_defauts(between: Control) -> Array[String]:
+	var trouves: Array[String] = []
+	for terrain: Control in between.compos_fm:
+		var zones: Array = terrain.zones
+		if zones.size() < 15: trouves.append("%s : %d repères" % [terrain.name, zones.size()])
+		var cadre := Rect2(Vector2.ZERO, terrain.size)
+		for i in zones.size():
+			if not cadre.encloses(zones[i]): trouves.append("%s : repère %d hors du terrain" % [terrain.name, i])
+			for j in range(i + 1, zones.size()):
+				var commun: Rect2 = (zones[i] as Rect2).grow(-1.0).intersection((zones[j] as Rect2).grow(-1.0))
+				if commun.get_area() > 0.0: trouves.append("%s : repères %d et %d l'un sur l'autre" % [terrain.name, i, j])
+	return trouves

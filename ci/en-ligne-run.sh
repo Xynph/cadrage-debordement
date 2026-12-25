@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|presaison) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|espacements|genes|presaison) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -159,6 +159,21 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     mkdir -p "$cap/presaison"
     phase "captures pré-saison (Entraînement, La reprise ; 1280×720, 1440×900, 1920×1080)" captures-presaison.log \
       env CD_REPRISE_UI_GRAPHICS=1 CD_REPRISE_UI_OUTPUT="$cap/presaison" node --test --test-name-pattern="Pré-saison" tests/godot-reprise.cjs
+  fi
+  if veut genes; then
+    # Gênes d'une saison jouée (25/12/2026) : écrans corrigés, 1280×720, 1440×900 et 1920×1080 quand la suite les parcourt.
+    mkdir -p "$cap/genes" "$cap/genes-recap"
+    phase "captures direct (conseils longs de Gabi, petits terrains)" captures-genes-direct.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1440x900,1920x1080,1280x720 CD_PLANCHE_DIRECT_2D="$cap/genes" node tests/godot-planche-direct-2d.cjs
+    phase "captures objectifs publics" captures-genes-presse.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PRESSE_CAPTURES="$cap/genes" node tests/godot-presse-promesses.cjs
+    phase "captures Gabi et la feuille" captures-genes-feuille.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PREMIERE_HEURE_CAPTURES="$cap/genes" node tests/godot-premiere-heure.cjs
+    phase "captures création et stage" captures-genes-reprise.log \
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_REPRISE_UI_GRAPHICS=1 CD_REPRISE_UI_OUTPUT="$cap/genes" node --test --test-name-pattern="reprise|Reprise" tests/godot-reprise.cjs
+    phase "captures récap de saison" captures-genes-recap.log \
+      env CD_RECAP_CAPTURES="$cap/genes-recap" node tests/godot-recap-saison.cjs
+    find "$cap/genes-recap" -name '*.png' ! -name 'recap-synthetique-*' -delete 2>/dev/null
   fi
   if veut coque; then
     mkdir -p "$cap/coque"

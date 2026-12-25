@@ -163,6 +163,12 @@ func run() -> void:
 	await settle(10)
 	var badge := salle.find_child("BoardRoomWeek", true, false) as Label
 	check(badge != null and badge.text.begins_with("S%d / " % semaine), "Direction (salle) : « S%d / … » comme la semaine %d des autres écrans (%s)" % [semaine, semaine, badge.text if badge != null else "absent"])
+	# Guichet et soutien attendus : dits à côté des recettes et des charges, sinon la fin de saison en hausse ne s'explique pas.
+	var finance_salle: Dictionary = app.model.clubLife.clubStrategy.finance
+	if finance_salle.has("budget"):
+		var tuile_guichet := salle.find_child("BoardFinance_otherInflows", true, false) as Control
+		check(tuile_guichet != null and tuile_guichet.is_visible_in_tree(), "Direction (salle) : guichet et soutien de la saison parmi les moyens")
+		check(absf(float(finance_salle.cash) + float(finance_salle.projection.marginTotal) + float(finance_salle.projection.otherInflows) - float(finance_salle.finPrevue)) < 2.0, "Direction (salle) : caisse, marge courante et guichet mènent à la fin de saison annoncée")
 	var tuile_salaires := salle.find_child("BoardFinance_weeklyWages", true, false) as Control
 	check(tuile_salaires != null and tout(tuile_salaires).replace("\n", " ").to_upper().contains("MASSE TOTALE /SEM."), "Direction (salle) : tuile « Masse totale /sem. »")
 	var anneau_conseil := salle.find_child("BoardRoomTrust", true, false) as Control

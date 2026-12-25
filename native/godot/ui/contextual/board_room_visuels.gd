@@ -297,6 +297,8 @@ static func contenu_moyens(finance: Dictionary) -> Control:
 		c.add_child(BarreEmpilee.new([{"valeur": revenus, "affichage": "%d k€ /sem." % revenus, "libelle": "revenus", "couleur": Charte.GAIN}]))
 		c.add_child(BarreEmpilee.new([{"valeur": k.call(salaires), "affichage": "%d k€ /sem." % k.call(salaires), "libelle": "salaires", "couleur": Charte.INTENSIF}, {"valeur": autres, "affichage": "%d k€ /sem." % autres, "libelle": "autres coûts", "couleur": Charte.PERTE}]))
 	var bas := rangee(8)
+	var autres_apports: Variant = finance.projection.get("otherInflows") if finance.get("projection") is Dictionary else null
+	if finance.has("budget") and nombre(autres_apports): bas.add_child(tuile(euros(autres_apports), LF.intitule("guichet"), Charte.GAIN if float(autres_apports) >= 0.0 else Charte.PERTE, "home", "BoardWindowOtherInflows", Callable(), 28))
 	bas.add_child(tuile(euros(finance.get("finPrevue", finance.get("baseForecast"))), LF.libelle("fin_de_saison"), Charte.MORAL, "flag", "BoardWindowForecast", Callable(), 28))
 	var notice := str(finance.get("notice", "")).replace("Montants de jeu fictifs.", "").strip_edges()
 	if not notice.is_empty():

@@ -8,6 +8,7 @@ extends Control
 ## (club_board_priority, club_board_objective, club_board_project, puis club_meeting_ack ou club_meeting_continue) ; les
 ## répliques, réactions et humeurs (board_discussion.gd) ne sont que de l'affichage. Toile à la mesure de la maquette
 ## (1920 × 1080) mise à l'échelle de l'écran : rien ne défile à 1280 × 720, 1920 × 1080 ni 2560 × 1440.
+const SemaineDate = preload("res://ui/semaine_date.gd")
 const LF = preload("res://ui/libelles_finance.gd")
 const Charte = preload("res://ui/charte.gd")
 const SeasonLabel = preload("res://ui/season_label.gd")
@@ -498,17 +499,21 @@ func _titre_panneau(x: float, y: float, txt: String, icone: String) -> void:
 	_picto(toile, icone, x, y + 1, 20, Charte.DORE)
 	o.texte(toile, txt.to_upper(), BARLOW, _t(20, 22), Charte.IVOIRE, x + 28, y - 2)
 
-## Les moyens : cinq tuiles du moteur ; chacune ouvre la petite fenêtre des moyens.
+## Les moyens : les tuiles du moteur ; chacune ouvre la petite fenêtre des moyens. Guichet et soutien attendus ont la leur :
+## sans eux, des charges au-dessus des recettes et une fin de saison en hausse ne s'expliquaient pas.
 func _moyens(y0: float, h: float) -> void:
 	_panneau(30, y0, 330, h, "BoardRoomMoyens")
 	_titre_panneau(50, y0 + 18, "Les moyens", "money")
 	var f := _finance()
+	var autres: Variant = f.projection.get("otherInflows") if f.get("projection") is Dictionary else null
 	var lignes := [["cash", "money", Charte.GAIN, LF.libelle("tresorerie"), D.keur(f.get("cash")), Charte.PERTE if D.nombre(f.get("cash")) and float(f.cash) < 0 else Charte.GAIN],
 		["weeklyWages", "people", Charte.INTENSIF, LF.intitule_hebdo("masse_totale" if f.has("budget") else "salaires_joueurs"), D.keur(f.get("weeklyWages")), Charte.INTENSIF],
 		["weeklyIncome", "arrow", Charte.REPOS, LF.intitule_hebdo("recettes"), "▲ " + D.keur(f.get("weeklyIncome")), Charte.REPOS],
 		["weeklyCosts", "warning", Charte.PERTE, LF.intitule_hebdo("charges"), "▼ " + D.keur(f.get("weeklyCosts")), Charte.PERTE],
+		["otherInflows", "home", Charte.GAIN, LF.intitule("guichet"), D.keur(autres), Charte.GAIN if D.nombre(autres) and float(autres) >= 0.0 else Charte.PERTE],
 		["baseForecast", "flag", Charte.MORAL, LF.libelle("fin_de_saison"), D.keur(f.get("finPrevue", f.get("baseForecast"))), Charte.MORAL]]
-	var pas := (h - 60.0) / 5.0
+	if not f.has("budget") or not D.nombre(autres): lignes.remove_at(4)
+	var pas := (h - 60.0) / lignes.size()
 	var y := y0 + 56.0
 	for l: Array in lignes:
 		o.filet(toile, 50, y, 290, Charte.FILET)
@@ -646,7 +651,7 @@ func _lignes() -> Array:
 	var out: Array = []
 	var cap_tags: Array = []
 	if not c.is_empty():
-		cap_tags = [["S%d" % int(c.get("deadline", 0)), Charte.IVOIRE_2, ""]]
+		cap_tags = [[SemaineDate.echeance(model, int(c.get("deadline", 0))), Charte.IVOIRE_2, ""]]
 		if str(c.get("id", "")).begins_with("pres:"): cap_tags.append(["Président", Charte.DORE, "lock"])
 	out.append({"id": "cap", "icone": "flag", "couleur": Charte.DORE, "libelle": "Classement",
 		"valeur": ("%s ou mieux" % D.rang_mot(int(c.target)) if int(c.target) > 1 else "1er") if not c.is_empty() else "", "tags": cap_tags, "courant": _noeud == "cap"})
@@ -659,15 +664,15 @@ func _lignes() -> Array:
 	var ligne_cash := {"id": "cash", "icone": "money", "couleur": Charte.MORAL, "libelle": "Trésorerie", "valeur": "", "couleur_valeur": Charte.MORAL, "tags": [], "courant": _noeud in ["cash", "cashNeg"]}
 	if not cash.is_empty():
 		ligne_cash.valeur = D.keur(cash.target)
-		ligne_cash.tags = [["S%d" % int(cash.deadline), Charte.IVOIRE_2, ""]]
+		ligne_cash.tags = [[SemaineDate.echeance(model, int(cash.deadline)), Charte.IVOIRE_2, ""]]
 	elif n.has("offre"):
 		ligne_cash.valeur = D.keur(n.offre[0])
 		ligne_cash.couleur_valeur = Charte.DORE
-		ligne_cash.tags = [["S%d" % int(n.offre[1]), Charte.IVOIRE_2, ""], ["En discussion", Charte.INTENSIF, ""]]
+		ligne_cash.tags = [[SemaineDate.echeance(model, int(n.offre[1])), Charte.IVOIRE_2, ""], ["En discussion", Charte.INTENSIF, ""]]
 	out.append(ligne_cash)
 	var wins := D.objectif(model, "wins")
 	out.append({"id": "wins", "icone": "trophy", "couleur": Charte.GAIN, "libelle": "Victoires", "valeur": str(int(wins.target)) if not wins.is_empty() else "",
-		"couleur_valeur": Charte.GAIN, "tags": [["S%d" % int(wins.deadline), Charte.IVOIRE_2, ""]] if not wins.is_empty() else [], "courant": _noeud == "wins"})
+		"couleur_valeur": Charte.GAIN, "tags": [[SemaineDate.echeance(model, int(wins.deadline)), Charte.IVOIRE_2, ""]] if not wins.is_empty() else [], "courant": _noeud == "wins"})
 	var pj := str(_choix.get("proj", ""))
 	# Projet payé avant une reprise (ou à un rendez-vous précédent) : la case reste écrite.
 	var payes := _projets_payes()

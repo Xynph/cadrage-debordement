@@ -764,7 +764,10 @@ static func conseil_gabi(ctx: Dictionary) -> String:
 	var cash := _rang(clubs, selected, func(c: Dictionary): return float(c.get("cashMillions", 0)))
 	if level <= ceili(total / 3.0) and cash <= ceili(total / 3.0): return "Un favori : il faudra gagner vite."
 	if level <= ceili(total / 3.0): return "Bon effectif, caisse courte."
-	if level > total - ceili(total / 3.0) and cash > total - ceili(total / 3.0): return "Petit poucet : le maintien sera une fête."
+	if level > total - ceili(total / 3.0) and cash > total - ceili(total / 3.0):
+		# Le conseil peut viser plus haut que le maintien malgré le petit effectif : Gabi dit la même chose que lui.
+		var but := str(selected.get("goal", ""))
+		return "Petit poucet : le maintien sera une fête." if but.is_empty() or but.to_lower().contains("maint") or but.begins_with("Se m") else "Petit effectif, grande ambition : le conseil attend « %s »." % load("res://ui/creation_lignes.gd")._conseil_court(but)
 	if cash <= ceili(total / 3.0): return "De l’argent pour bâtir."
 	return "Un club du milieu : bon choix."
 

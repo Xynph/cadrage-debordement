@@ -89,7 +89,7 @@ static func objectifs(model: Dictionary, donnees: Dictionary) -> Array:
 		match cle:
 			"conseil":
 				objectif.titre = "Les attentes du conseil"
-				objectif.texte = "Avant de toucher à quoi que ce soit, regarde ce que le conseil attend de toi cette saison. C'est au Club."
+				objectif.texte = "Le conseil t'a dit ce qu'il attend. Au Club, ses objectifs restent affichés, avec où tu en es toute la saison."
 				objectif.libelle = "Voir les objectifs"
 				objectif.action = {"type": "ecran", "route": "Club"}
 			"amicaux":

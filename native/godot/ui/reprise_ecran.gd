@@ -9,7 +9,7 @@ const Delegation = preload("res://ui/immersive08/avant_match_delegation.gd")
 
 ## Écart de niveau estimé, de -2 à 2 : signe, mot, couleur.
 const NIVEAUX := [["▼▼", "Bien plus faible", Color("8fdc8f")], ["▼", "Plus faible", Color("d2e05a")], ["=", "Notre niveau", Color("6db7ff")], ["▲", "Plus fort", Color("ffab4a")], ["▲▲", "Bien plus fort", Color("ff6f61")]]
-const FATIGUES := [["Faible", Color("7fd68f")], ["Moyenne", Color("ffab4a")], ["Forte", Color("ff6f61")]]
+const FATIGUES := [["Fatigue faible", Color("7fd68f")], ["Fatigue moyenne", Color("ffab4a")], ["Fatigue forte", Color("ff6f61")]]
 const DOMICILE := Color("6fd6cf")
 const EXTERIEUR := Color("c7a6f5")
 const PROGRAMMES := [["rodage", "Rodage"], ["equilibre", "Équilibré"], ["releve", "Relevé"]]

@@ -262,6 +262,12 @@ func run() -> void:
 	check(not chosen.is_empty() and str(chosen[0].selected)=="rodage","Programme retenu par le moteur")
 	onglet_stage = app.find_child("RepriseOnglet_stage",true,false) as Button
 	if onglet_stage != null: await press(onglet_stage)
+	# Effets écrits avant tout choix, une carte par orientation, dans l'écran.
+	for option_stage: Dictionary in app.model.clubLife.reprise.decisions.filter(func(d): return d.key=="stage")[0].options:
+		var carte := app.find_child("RepriseDecisionOption_stage_"+str(option_stage.id),true,false) as Button
+		check(carte!=null and carte.is_visible_in_tree() and carte.size.y>=100.0,"Stage : carte « %s »" % option_stage.label)
+		if carte!=null: check(carte.text.contains(str(option_stage.summary).get_slice(",",0).trim_suffix(".").substr(1)),"Stage : effets de « %s » visibles avant le choix (%s)" % [option_stage.label,carte.text.replace("\n"," / ")])
+	await capture("reprise-stage")
 	var staff := app.find_child("RepriseDecisionStaff_stage",true,false) as Button
 	check(staff!=null,"Stage : confier à Gabi")
 	if staff != null:

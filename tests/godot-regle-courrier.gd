@@ -163,6 +163,15 @@ func decision() -> void:
 	check(libelle() == "ACTION À FAIRE", "Bouton rouge quand tout est lu et qu'une décision attend : " + libelle())
 	var messages: Array = Reception._messages(app).filter(func(m: Dictionary): return str(m.id) == "mail-990100")
 	check(messages.size() == 1 and Reception._deadline(app, messages[0]) == "aujourd'hui", "Échéance « aujourd'hui »")
+	# Courrier sur l'adversaire du prochain match : l'échéance est ce match, jamais une date qui le suit.
+	var prochain: Dictionary = load("res://guide/gabi_semaine.gd").prochain_match(app.model)
+	if not prochain.is_empty():
+		var adverse: Dictionary = prochain.away if str(prochain.home.id) == str(app.model.club.id) else prochain.home
+		var veille := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_datetime_string(str(prochain.date).left(10) + "T00:00:00")) - 86400)
+		var match_vise: String = Reception._match_vise(app, {"date": veille, "club": adverse.id})
+		check(match_vise == str(prochain.date).left(10), "Courrier d'arbitre : à répondre avant le match (%s)" % match_vise)
+		check(Reception._match_vise(app, {"date": str(prochain.date).left(10).replace(str(prochain.date).left(4), "2099"), "club": adverse.id}).is_empty(), "Courrier d'après ce match : échéance ordinaire")
+		check(Reception._match_vise(app, {"date": veille, "club": app.model.club.id}).is_empty(), "Courrier sur notre club : échéance ordinaire")
 	for commande: Array in [["advance_day", {"fromDate": date}], ["advance_until_event", {"fromDate": date}]]:
 		app._navigate("Bureau")
 		check(not app._command(commande[0], commande[1]), "Pas de lendemain avant la décision · " + str(commande[0]))
