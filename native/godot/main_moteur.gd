@@ -613,6 +613,9 @@ static func failed(m: Control, message: String) -> void:
 	if annulation is Dictionary and annulation.get("erreur") == message:
 		d.title = str(annulation.titre)
 		d.dialog_text = str(annulation.texte)
+		# Ligne du bas : la première phrase suffit, la fenêtre dit le reste.
+		m.last_error = str(annulation.texte).get_slice("\n\n", 0)
+		if is_instance_valid(m.status): m.status.text = "ACTION NON EFFECTUÉE · " + m.last_error
 	if relancer_en_match:
 		d.get_ok_button().text = "Relancer"
 		d.confirmed.connect(m.reconnect)

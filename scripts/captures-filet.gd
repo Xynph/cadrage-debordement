@@ -59,14 +59,21 @@ func jour_suivant() -> void:
 func calme() -> void: await create_timer(12.0).timeout
 
 func clic(fenetre: Window, bouton: Button) -> void:
-	var centre := bouton.get_global_rect().get_center()
+	# Par l'écran du jeu, comme la souris : la fenêtre incrustée reçoit elle-même le clic.
+	var centre := Vector2(fenetre.position) + bouton.get_global_rect().get_center() * fenetre.content_scale_factor
+	var glisse := InputEventMouseMotion.new()
+	glisse.position = centre
+	glisse.global_position = centre
+	root.push_input(glisse, true)
+	await process_frame
 	for appuye: bool in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if appuye else 0
 		e.pressed = appuye
 		e.position = centre
 		e.global_position = centre
-		fenetre.push_input(e, true)
+		root.push_input(e, true)
 		await process_frame
 	await poser(20)
 
