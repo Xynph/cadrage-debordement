@@ -35,6 +35,8 @@ test('Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer �
     let m = M.creer(jeu);
     const vm = code => jeu.bridge.vm.run(code);
     assert.equal(vm('S.dilemmesVersion'), 1);
+    assert.equal(vm('CDDilemmes.semaine(S)'), vm('S.clubs[S.club].players.reduce((n,p)=>n+p.salary,0)'), 'une semaine de salaires, comme aux Finances');
+    assert.ok(vm('4*CDDilemmes.semaine(S)<S.clubs[S.club].cash'), 'le dilemme le plus cher tient dans la caisse de départ');
     vm(FORCER);
     m = avancer(jeu, m, x => x.clubLife.dilemmes?.ouvert);
     const o = m.clubLife.dilemmes.ouvert;
