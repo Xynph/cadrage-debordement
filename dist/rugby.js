@@ -147,7 +147,12 @@ function penaltyOffender(l,foul,cause,u){
  // Plus aucun joueur des postes visés (exclusions) : un avant, sinon n'importe quel joueur.
  return tirer((p,poste)=>poids[poste]*(1.5-skill(p,'discipline')/110)*(p.id===porteur?5:1))??tirer((p,poste)=>poste<8?1:0)??tirer(()=>1);
 }
-function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(!ancienRealisme(l))l.realismeVersion=REALISME_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
+// Fin de match de l'équipe qui mène de deux scores (docs/remontees-tardives-20261225.md, DEFENSE_REGROUPEE.deuxScores.avance) :
+// rencontre créée par une action marquée `gestionAvance`. Mêmes garde-fous que ci-dessus pour un match commencé avant.
+const AVANCE_VERSION=1;
+function avanceRules(l){return l?.avanceVersion===AVANCE_VERSION}
+function ancienneAvance(l){return globalThis.nativeAncienneAvance===true||ancienRealisme(l)||l.userSide<0&&!!S.live?.worldContext&&!avanceRules(S.live)}
+function initializeMatchRules(l){if(globalThis.nativeAncienAttribution!==true)l.attributionVersion=ATTRIBUTION_VERSION;if(l.userSide>=0&&attributionRules(l)&&globalThis.nativeAncienPerteNommee!==true){l.perteVersion=PERTE_VERSION;globalThis.nativePerteCree=true}if(!ancienRealisme(l))l.realismeVersion=REALISME_VERSION;if(!ancienneAvance(l))l.avanceVersion=AVANCE_VERSION;if(bancRegime()===BANC_VERSION)l.bancVersion=BANC_VERSION;l.frontRowVersion=1;l.uncontestedScrums=[0,0];l.rulesProfile=MATCH_RULES;for(const sh of l.sheets){sh.nominated=[...sh.on,...sh.bench].filter(Boolean);sh.tacticalReturns=0;sh.redCards=[];sh.front={exclusions:[],held:[],uncontested:false,prepared:false}}}
 function replacementRed(l,side,slot){return l.sheets[side].redCards?.find(c=>c.slot===slot&&!c.filled&&c.until!==null&&c.until<=l.minute)}
 // Protocole commotion (native/engine/club-support.cjs, carrière Monde) : choc à la tête pendant le match (HIA1 avec
 // remplacement temporaire, ou sortie définitive sur signes évidents), puis diagnostic après la rencontre.
@@ -357,7 +362,7 @@ var GESTION_SCORE={debut:60,mene:.15,poursuit:.3,proche:4,portee:15,unScore:{eca
 // « championnat » : part de ces tirages selon le championnat (mesures au rapide contre le réel : Pro D2, Premiership,
 // Super Rugby et Japon, plus étagés ou plus prolifiques, finissent moins souvent à un score).
 var FIN_MATCH_RAPIDE={essai:.5,penalite:.5,portee:21,championnat:{accession:.62,prem:.7,srp:.4,'jlo-d1':.3}};
-function gestionScore(l,side){const g=GESTION_SCORE,m=Number(l.minute)||0;if(!l.worldContext||m<g.debut||!l.score)return 0;const d=l.score[side]-l.score[1-side],r=Math.min(1,(m-g.debut)/(80-g.debut));if(d>=8)return -g.mene*r*Math.min(1,(d-7)/14);if(d<=-g.proche&&d>=-g.portee)return (g.unScore&&d>=-g.unScore.ecart?g.unScore.poursuit:g.poursuit)*r;return 0}
+function gestionScore(l,side){const g=GESTION_SCORE,m=Number(l.minute)||0;if(!l.worldContext||m<g.debut||!l.score)return 0;const d=l.score[side]-l.score[1-side],r=Math.min(1,(m-g.debut)/(80-g.debut));if(d>=8)return consigneAvance(l,side)==='tout'?0:-g.mene*r*Math.min(1,(d-7)/14);if(d<=-g.proche&&d>=-g.portee)return (g.unScore&&d>=-g.unScore.ecart?g.unScore.poursuit:g.poursuit)*r;return 0}
 function changePossession(l){if(restartRules(l))ballPossession(l,1-l.possession);else l.possession=1-l.possession}
 // The field is modelled as 70 m wide (y=0..70), with the posts at y=35.
 // These are game-balance coefficients, not measured professional kick percentages.

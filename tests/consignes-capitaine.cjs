@@ -142,6 +142,9 @@ test('Carrière d’avant (sans la marque) : aucun état, commandes refusées, c
 test('Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés', { timeout: 900000 }, () => {
   let { jeu, model } = carriere();
   try {
+    // Fins de match d'avant gestionAvance (25/12/2026) : ce test porte sur le brassard, et avec les nouvelles le capitaine désigné se
+    // blesse (dix semaines) avant le quatrième match ; un suppléant porte alors le brassard, comme prévu.
+    vm(jeu, 'globalThis.nativeAncienneAvance=true');
     const { skipMatchTalk } = require('./helpers/scene-match-talks.cjs');
     const lead = id => vm(jeu, `CDBrassard.leadership(player(${JSON.stringify(id)}))`);
     const memoire = () => json(jeu, 'S.consignesCapitaine.clubs[S.club]');

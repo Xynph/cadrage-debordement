@@ -112,12 +112,24 @@ function ballonPorteBase(l,side){if(!penalitesRules(l))return null;const av=p=>p
 // (réel 20-25 %) : la poussée de GESTION_SCORE (+0,3 en attaque) passait aussi bien en jeu courant que sur pénaltouche.
 // `force` : intensité (×`porte`, ×`finition`) ; `championnats` : part de cette force selon le championnat, calée sur les
 // saisons Monde (Top 14 20-25 % ; URC, plus sensible, sans perdre de fins serrées).
-var DEFENSE_REGROUPEE={debut:70,porte:.12,finition:.45,deuxScores:{ecart:11,debut:72,rampe:5,force:1.3,championnats:{elite:.85,urc:.7}}};
+// `avance` (25/12/2026, docs/remontees-tardives-20261225.md), rencontres `avanceVersion` : à l'abri de deux scores, l'équipe qui
+// mène gère, recule un peu et concède du terrain : il ne reste que `part` de cette défense à `ecart` points d'avance, `parPoint` de
+// moins par point d'avance en plus, jamais moins de `min`. La consigne « Fin de match » du banc qui mène prime (`consignes`) :
+// « Jouer la montre » ferme le jeu (défense entière), « Tout tenter » continue d'attaquer (défense plus ouverte, et son attaque ne
+// lève plus le pied : gestionScore, dist/rugby.js). Même règle pour les deux équipes, aucun tirage ajouté, rien à l'écran.
+var DEFENSE_REGROUPEE={debut:70,porte:.12,finition:.45,deuxScores:{ecart:11,debut:72,rampe:5,force:1.3,championnats:{elite:.85,urc:.7},
+ avance:{part:.9,parPoint:.05,min:.65,consignes:{montre:1,tout:.3}}}};
 function suitePenaltouche(l,side){if(l.iaDecisionsVersion===1&&l.score)l.suitePenaltouche={side,points:l.score[0]+l.score[1]}}
+function consigneAvance(l,side){return avanceRules(l)&&typeof finDeMatch==='function'?finDeMatch(l,side):null}
+function gestionAvance(l,side){
+ if(!avanceRules(l))return 1;
+ const Z=DEFENSE_REGROUPEE.deuxScores,A=Z.avance,c=A.consignes[consigneAvance(l,side)];if(c!==undefined)return c;
+ return Math.max(A.min,A.part-A.parPoint*(l.score[side]-l.score[1-side]-Z.ecart));
+}
 function defenseRegroupee(l,side){
  const s=l.suitePenaltouche,D=DEFENSE_REGROUPEE;if(l.iaDecisionsVersion!==1||!l.score||l.score[1-side]<=l.score[side])return 0;
  const m=typeof matchMinute==='function'?matchMinute(l):Number(l.minute)||0,Z=D.deuxScores;
- const large=Z&&l.score[1-side]-l.score[side]>=Z.ecart&&m>=Z.debut?Z.force*(Z.championnats?.[l.worldContext?.competitionId]??1)*Math.min(1,(m-Z.debut)/Z.rampe):0;
+ const large=Z&&l.score[1-side]-l.score[side]>=Z.ecart&&m>=Z.debut?Z.force*(Z.championnats?.[l.worldContext?.competitionId]??1)*Math.min(1,(m-Z.debut)/Z.rampe)*gestionAvance(l,1-side):0;
  if(!s||s.side!==side||s.points!==l.score[0]+l.score[1])return large;
  return Math.max(large,m<D.debut?0:Math.min(1,(m-D.debut)/(80-D.debut)));
 }

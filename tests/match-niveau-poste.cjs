@@ -14,7 +14,9 @@ const MATCHS = 400;
 // plus de matchs pour que l'écart apparié sorte du bruit (mesure sur 1 500 matchs : −0,08 avec K3, −0,13 sans).
 // Mêlée gardée : ± 1 point de bruit sur 400 matchs (−1,3 puis −1,1 pour le même moteur à la nomination des fautifs près,
 // 24/12/2026) ; −1,9 sur 1 500. Plus de matchs, même seuil, mêmes graines.
-const MATCHS_VARIANTE = { pilier: 1000, ailier: 1000 };
+// Buteur : marge à ± 0,65 point sur 400 matchs (+0,51 le 25/12/2026, +0,52 avec le réglage d'avant, pour une borne à 0,5) ; +0,13 ± 0,43 sur 1 000. Même borne,
+// mêmes graines.
+const MATCHS_VARIANTE = { pilier: 1000, ailier: 1000, buteur: 1000 };
 const t = worldYouth({ seed: 827381, club: USER });
 // Courbe d'âge d'avant la piste D (22/12/2026) : ce test porte sur le moteur de match, l'effectif mesuré reste celui d'avant.
 t.run('globalThis.nativeAncienCourbeAge = true');

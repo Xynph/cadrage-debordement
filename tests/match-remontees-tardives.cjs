@@ -5,7 +5,8 @@
 // Méthode : de vrais matchs IA contre IA (carrière Monde, Top 14 et URC, graines fixes) sont figés à la 75e ; le score est
 // fixé (une équipe mène de 3 à 14 points) et chaque situation est rejouée jusqu'au coup de sifflet final avec des tirages
 // fixes, une fois avec les réglages du jeu, une fois sans la défense regroupée à deux scores. Mêmes tirages : la différence
-// ne vient que d'elle.
+// ne vient que d'elle. Réglage d'avant `gestionAvance` (25/12/2026) : ce banc mesure la défense entière, celle que garde encore
+// l'équipe qui joue la montre ; la part laissée au meneur qui gère est mesurée par tests/match-gestion-avance.cjs.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { context } = require('./monde-harness.cjs');
@@ -16,6 +17,7 @@ const ECARTS = [3, 6, 9, 11, 12, 13, 14];
 function mesurer(comp, graine) {
   const h = context(graine, { club: 102, console: false });
   try {
+    h.run('globalThis.nativeAncienneAvance=true');
     return JSON.parse(h.run(`(()=>{
      const fx=S.worldMode.fixtures.filter(f=>f.competitionId==='${comp}'&&f.phase==='league'&&f.homeId!==S.club&&f.awayId!==S.club);
      const tirages=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
