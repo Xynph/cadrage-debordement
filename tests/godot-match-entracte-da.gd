@@ -603,6 +603,15 @@ func cas_dernier_fait(taille: Vector2i) -> void:
 	check(hauteurs.size() == 3 and hauteurs[0] == hauteurs[2], cadre + " : le terrain ne bouge pas entre deux faits courts")
 	var droite := Colonne.defauts(ecran, taille)
 	check(Colonne.panneaux(ecran).size() == 2 and droite.is_empty(), cadre + " : colonne de droite, faits et chiffres entiers (%s)" % str(droite))
+	# Journée de championnat : classement et autres matchs, écussons compris.
+	var championnat: Dictionary = direct.duplicate(true)
+	championnat.journee = {"minute": 40, "classement": [{"rang": 1, "abbr": "TWA", "points": 9, "clubId": 7}, {"rang": 2, "abbr": "AFN", "points": 8, "clubId": 102, "nous": true}],
+		"matchs": [{"id": "m1", "minute": 40, "home": {"abbr": "TWA", "score": 10, "id": 7}, "away": {"abbr": "AFN", "score": 6, "id": 102}}]}
+	ecran.update_frame({}, live, championnat, func(_c): pass)
+	for i in 12: await process_frame
+	droite = Colonne.defauts(ecran, taille)
+	var ecussons := (ecran.find_child("MatchBetweenStandingsColumn", true, false) as Node).find_children("ClubCrestRecolored*", "", true, false).size()
+	check(Colonne.panneaux(ecran).size() == 2 and ecussons >= 2 and droite.is_empty(), cadre + " : colonne de droite, classement et autres matchs entiers (%d écussons, %s)" % [ecussons, str(droite)])
 	vue.queue_free()
 	app.queue_free()
 	for i in 2: await process_frame

@@ -116,7 +116,7 @@ func run() -> void:
 		await finir()
 		return
 	# Au moins un fait de match affiché avant de figer (en ligne, rendu lent, la 12e minute peut n'en avoir aucun encore).
-	if minute_voulue < 40: await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEvent*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree() and str(n.name).substr(17).is_valid_int()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
+	if jeu.is_empty(): await until_en_jouant(func(): return view.regie.between.find_children("MatchBetweenEvent*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree() and str(n.name).substr(17).is_valid_int()) or view.regie.between.find_children("MatchBetweenHighlight*", "PanelContainer", true, false).any(func(n: Node): return (n as Control).is_visible_in_tree()), 400000)
 	if view == null or view.regie == null:
 		check(false, "Le direct est encore ouvert (%s, minute %s)" % [str(app.contextual_director.get("kind")), str(app.model.live.get("minute")) if app.model.get("live") is Dictionary else "match clos"])
 		await finir()

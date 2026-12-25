@@ -31,6 +31,9 @@ static func defauts(between: Control, taille: Vector2i) -> Array[String]:
 			if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
 				if l.get_visible_line_count() < l.get_line_count(): trouves.append("%s : « %s » coupé (%d lignes sur %d)" % [panneau.name, l.text, l.get_visible_line_count(), l.get_line_count()])
 			elif l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 2.0: trouves.append("%s : « %s » coupé" % [panneau.name, l.text])
+			# Sigle d'un écusson : trois lettres plus larges que le dessin s'écrivent sur le nom du club.
+			var dessin := l.get_parent() as Control
+			if dessin != null and dessin.name.begins_with("ClubCrestRecolored") and l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > dessin.size.x * 0.85: trouves.append("%s : le sigle « %s » déborde de son écusson" % [panneau.name, l.text])
 			if l.get_theme_font_size("font_size") < 12: trouves.append("%s : « %s » sous 12 px" % [panneau.name, l.text])
 	return trouves
 

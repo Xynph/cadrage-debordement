@@ -18,7 +18,8 @@ func _ecusson(club: Dictionary, largeur: int) -> Control:
 	case.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	case.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var taille := roundi(largeur * 1.5)
-	var dessin: Control = load("res://ui/tenue_club.gd").ecusson(club, taille) if not club.is_empty() else null
+	# Petit écusson : trois lettres de 12 px débordaient sur le nom du club, écrit juste à côté ; ses couleurs suffisent.
+	var dessin: Control = load("res://ui/tenue_club.gd").ecusson(club, taille, 11.0 if taille >= ECUSSON_SIGLE_MIN else 1.0e9) if not club.is_empty() else null
 	if dessin == null:
 		var pastille := Pastille.new()
 		pastille.teinte = FAIBLE
