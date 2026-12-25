@@ -3,6 +3,7 @@
 // de mise en page, avec les vues et les règles de tests/godot-plancher-tous-ecrans.gd. Outil à la demande, pas une suite :
 //   bash ci/en-ligne.sh --captures ecrans               (écrans principaux, le direct et l'après-match en 16:10)
 //   bash ci/en-ligne.sh --captures finances-recrutement (Finances et Recrutement, données pleines comprises, de 1280 × 720 à 2560 × 1440)
+//   bash ci/en-ligne.sh --captures espacements          (tous les écrans en 1280 × 720, 1440 × 900 et 1920 × 1080)
 // En 16:10, les défauts déjà relevés aux tailles 16:9 voisines ne sont pas répétés : la liste dit ce que le 16:10 ajoute.
 // CD_ECRANS_TAILLE=720|900|1080|1200|1440, CD_ECRANS_VUES=nom,nom (vide : toutes), CD_ECRANS_OUTPUT=<dossier>.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
