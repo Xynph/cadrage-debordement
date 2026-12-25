@@ -60,6 +60,9 @@ Décision de Léo : un sélectionneur sans club JOUE les matchs d'été.
 
 ## Séances pendant l'été vécu (22/12/2026)
 
+> Depuis le 25/12/2026, une carrière neuve (ou à sa prochaine « Nouvelle saison ») s'entraîne dès la reprise du club :
+> [pre-saison-programme-20261225.md](pre-saison-programme-20261225.md). Ce qui suit vaut pour les parties d'avant.
+
 Constat rejoué sur une carrière Monde neuve (départ « Reprise des premiers clubs ») : le 14/07, « Effectuer la séance »
 (`train`) ouvrait le calendrier au 17/08. Programme des amicaux (dû le 27/07) et stage (dû le 03/08) confiés au staff,
 amical du 15/08 joué par le staff, cinq semaines sautées. Par ailleurs aucune séance d'été n'est simulée : condition,

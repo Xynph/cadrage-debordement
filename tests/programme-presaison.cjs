@@ -174,6 +174,32 @@ test('une semaine d’un coup ou jour par jour : même groupe', { timeout: 90000
   assert.deepEqual(vite, lent);
 });
 
+test('partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date', { timeout: 900000 }, () => {
+  const { cloreSaison } = require('./helpers/clore-saison-monde.cjs');
+  const jeu = M.ouvrir({ seed: 4242, testVm: true, preSaison: true, mandatoryPress: false, internationalCareer: false });
+  try {
+    jeu.regler(jeu.call('new_career', { ...CARRIERE, club: 9 }));
+    // Partie d'avant : ni marque ni séance d'été.
+    jeu.bridge.vm.run('delete S.preSaison');
+    cloreSaison(code => jeu.bridge.vm.run(code));
+    const blesses = lire(jeu, '[S.club,5].map(id=>{const p=[...S.clubs[id].players].filter(p=>p.age<27).sort((a,b)=>b.rating-a.rating)[0];p.injury=26;delete p.commotion;return [id,p.id]})');
+    const semaines = lire(jeu, "Math.floor((Date.parse(CDWorldCareer.nextOpening(S))-Date.parse(CDWorldCareer.calendarToday(S)))/604800000)");
+    let model = jeu.regler(jeu.call('next_season', { confirmed: true }));
+    assert.equal(lire(jeu, 'S.preSaison'), 1);
+    assert.equal(model.meta.season, 2);
+    assert.ok(model.meta.preseason, 'été vécu dès la reprise du club');
+    assert.equal(model.calendarPlanning.preSaison.reprise, model.meta.calendarToday);
+    assert.ok(model.clubLife.weekProgram.days.filter(d => d.kind === 'seance').length >= 3, 'séances dès la première semaine');
+    const ouverture = model.meta.preseason.opening;
+    for (let i = 0; i < 12 && model.meta.preseason; i++) model = jeu.regler(jeu.call('reprise_advance', { fromDate: model.meta.calendarToday, until: 'semaine' }));
+    assert.ok(model.meta.calendarToday >= ouverture);
+    for (const [club, id] of blesses) {
+      const reste = lire(jeu, `S.clubs[${club}].players.find(p=>p.id===${JSON.stringify(id)})?.injury??null`);
+      if (reste !== null) assert.equal(reste, Math.max(0, 26 - semaines), 'soin compté une seule fois, club ' + club);
+    }
+  } finally { jeu.fermer(); }
+});
+
 test('carrière d’avant : aucune séance avant l’ouverture', { timeout: 600000 }, () => {
   const jeu = M.ouvrir({ seed: 4242, testVm: true, mandatoryPress: false });
   try {
