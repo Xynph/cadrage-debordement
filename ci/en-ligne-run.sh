@@ -144,9 +144,10 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut espacements; then
     # Tous les écrans, le direct et l'après-match : planche avant/après des écarts.
     for t in 720 900 1080; do
-      mkdir -p "$cap/espacements"
+      mkdir -p "$cap/espacements" "$out/positions"
       phase "captures de tous les écrans (hauteur $t)" "captures-espacements-$t.log" \
-        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/espacements" node scripts/captures-ecrans.cjs
+        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/espacements" CD_PLANCHER_DUMP="$out/positions" node scripts/captures-ecrans.cjs
+      gzip -q "$out"/positions/*-"$t".json
     done
     mkdir -p "$cap/espacements-match"
     phase "captures direct (1280x720, 1440x900, 1920x1080)" captures-espacements-direct.log \
