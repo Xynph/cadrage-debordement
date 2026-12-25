@@ -65,7 +65,10 @@ var JEU_PIED={
  types:{own22:{touche:.9,long:.06,chandelle:.04,rasant:0,croise:0},ownHalf:{touche:.78,long:.12,chandelle:.1,rasant:0,croise:0},oppHalf:{touche:.3,long:.15,chandelle:.15,rasant:.25,croise:.15},opp22:{touche:0,long:0,chandelle:.2,rasant:.55,croise:.25}},
  touche:.85,directe22:.8,directeHors22:.04,cinquante:{tente:{own22:.1,ownHalf:.4},reussite:.42,directe:.2,courte:.25},
  recup:{chandelle:.28,rasant:.32,croise:.35},enAvant:.07,adverseTape:12,
- enButDefense:.5,croiseTouche:.12,longueur:.7,qualite:.3
+ enButDefense:.5,croiseTouche:.12,longueur:.7,qualite:.3,
+ // Rencontres `realismeVersion` : ballon qui file plus souvent dans l'en-but (coup de pied perdu dans le camp adverse, rasant
+ // que la défense ne couvre plus devant sa ligne, long qui roule jusqu'à `roule` m) et tir au but manqué presque toujours mort.
+ renvois:{adverse:{directe:.02,touche:.28,rasant:.22,chandelle:.1,croise:.1,enBut:.28},enButDefense:.25,roule:20,tirManque:{mort:.85,touche:.9}}
 };
 function jeuPiedPerdu(l,side){return jeuPiedRules(l)?Math.max(0,JEU_PIED.perdu[jeuPiedZone(l,side)]-poussEnTouche(l,side))*(typeof qualitesPerdu==='function'?qualitesPerdu(l,side):1):0}
 function jeuPiedScore(l,side,zone){

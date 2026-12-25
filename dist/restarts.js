@@ -210,8 +210,9 @@ function resolveInGoal(l,actor,scenario,kickOrigin=l.territory,depuis=null){
 }
 function missedGoal(l,side){
  const outcome=Math.random();
- if(outcome<.6){addEvent(l,'Le tir au but manqué devient mort au-delà de la ligne d’essai.','play',{kind:'miss',team:side,to:{x:attackingGoal(side),y:35}});return relancer(l,'drop22',1-side,'missed-goal-dead',side)}
- if(outcome<.8){const at=side===0?95:5;addEvent(l,'Le tir au but manqué sort en touche : lancer à la défense.','play',{kind:'touch',team:side,cause:'missed-goal-touch',to:{x:at,y:0}});return grantSetPiece(l,'lineout',1-side,at,'missed-goal-touch',side)}
+ const T=realismeRules(l)?JEU_PIED.renvois.tirManque:{mort:.6,touche:.8};
+ if(outcome<T.mort){addEvent(l,'Le tir au but manqué devient mort au-delà de la ligne d’essai.','play',{kind:'miss',team:side,to:{x:attackingGoal(side),y:35}});return relancer(l,'drop22',1-side,'missed-goal-dead',side)}
+ if(outcome<T.touche){const at=side===0?95:5;addEvent(l,'Le tir au but manqué sort en touche : lancer à la défense.','play',{kind:'touch',team:side,cause:'missed-goal-touch',to:{x:at,y:0}});return grantSetPiece(l,'lineout',1-side,at,'missed-goal-touch',side)}
  const landing=side===0?rand(82,97):rand(3,18);ballPossession(l,1-side,landing);addEvent(l,`${S.clubs[l.pair[1-side]].abbr} récupère le tir manqué resté dans le champ de jeu.`,'play',{kind:'reception',team:1-side,actor:actionPlayer(l,1-side,'receiver')?.id||null,to:{x:landing,y:35}});return true;
 }
 function kickOpenPlay(l,side){
@@ -285,7 +286,7 @@ function jeuAuPied(l,side){
  if(type==='long'){
   const dist=clamp((rand(34,52)+q*8)*J.longueur+plus-vent+(occ?ATTACK_EFFECTS.occupation.kickBonus*.4:0),15,65),landing=origin+dir*dist;
   // Ballon qui roule après le rebond : il peut finir dans l'en-but (aplati par la défense ou mort).
-  if(dedans(landing+dir*rand(0,14)))return resolveInGoal(l,side,Math.random()<.4?'attacking-kick-grounded':'kick-dead',origin);
+  if(dedans(landing+dir*rand(0,realismeRules(l)?J.renvois.roule:14)))return resolveInGoal(l,side,Math.random()<.4?'attacking-kick-grounded':'kick-dead',origin);
   if(Math.random()<.07)return resolveTouch(l,side,clamp(landing+dir*rand(0,6),5,95),{kicker:botteur});
   return reception(clamp(landing,1,99),`${nom} (${ab}) tape long dans le camp adverse, ${metres(landing)} mètres`);
  }
@@ -311,7 +312,7 @@ function jeuAuPied(l,side){
  if(dedans(landing)){
   if(Math.random()<pr*.7){const at=clamp(goal-dir*rand(2,5),1,99);ballPossession(l,side,at);const c=jeuAuPiedChasseur(l,side,botteur);fait(`${nom} (${ab}) ${geste} ; ${c?.name||ab} récupère juste avant l’en-but.`,at,c);return true}
   // La défense ramasse le ballon devant sa ligne (ancienne remise à zéro du « poussé en touche ») ; sinon, il file dans l'en-but.
-  if(Math.random()<J.enButDefense)return reception(clamp(goal-dir*rand(2,6),1,99),`${nom} (${ab}) ${geste}, la défense couvre devant sa ligne`);
+  if(Math.random()<(realismeRules(l)?J.renvois:J).enButDefense)return reception(clamp(goal-dir*rand(2,6),1,99),`${nom} (${ab}) ${geste}, la défense couvre devant sa ligne`);
   return resolveInGoal(l,side,Math.random()<.7?'attacking-kick-grounded':'kick-dead',origin);
  }
  const at=clamp(landing,1,99);
@@ -329,7 +330,7 @@ function jeuAuPiedPerdu(l,side){
  if(!jeuPiedScore(l,side,zone))return resolveTouch(l,side,l.territory,{carried:true});
  tacticalCount(l,side,'kicks');
  const J=JEU_PIED,dir=side===0?1:-1,origin=l.territory,opp=1-side,ab=S.clubs[l.pair[side]].abbr,abo=S.clubs[l.pair[opp]].abbr,goal=attackingGoal(side);
- const camp=zone==='own22'||zone==='ownHalf',k=jeuAuPiedTire(camp?J.perdus[zone]:{...J.perdus.adverse,...(zone==='opp22'?{touche:0}:{})});
+ const camp=zone==='own22'||zone==='ownHalf',k=jeuAuPiedTire(camp?J.perdus[zone]:{...(realismeRules(l)?J.renvois.adverse:J.perdus.adverse),...(zone==='opp22'?{touche:0}:{})});
  const botteur=camp?jeuAuPiedBotteur(l,side,k==='chandelle'?'chandelle':'touche'):occupationKicker(l,side),nom=botteur?.name||ab;
  const devant=m=>clamp(Math.abs(goal-origin)>m+3?origin+dir*m:goal-dir*3,1,99),M=J.perduMetres;
  const fait=(at,texte,qui=null,suite={})=>addEvent(l,texte,'play',{kind:'kick',team:side,actor:botteur?.id||null,...(qui?{receiver:qui.id}:{}),from:{x:origin,y:35},to:{x:at,y:35},...suite});

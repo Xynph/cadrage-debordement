@@ -231,6 +231,7 @@ function validateRestartState(l,s=null){
  const japan=typeof CDWorldJapanMatch!=='undefined'&&CDWorldJapanMatch.applies(l,s);
  saveCheck(l.japanExtra===undefined||japan,'Prolongation Japon hors de son édition.');
  saveCheck(l.champExtra===undefined||typeof CDWorldChampMatch!=='undefined'&&CDWorldChampMatch.applies(l,s),'Prolongation de la Division d’accession anglaise hors de son édition.');
+ if(l.realismeVersion!==undefined)saveCheck(l.realismeVersion===1,'Version du réalisme des matchs invalide.');
  if(l.renvoiScoreVersion!==undefined)saveCheck(l.restartVersion===1&&l.renvoiScoreVersion===1,'Version du renvoi après des points invalide.');
  if(l.restartVersion===undefined)return;
  saveCheck(l.restartVersion===1,'Cette version des reprises de jeu n’est pas prise en charge.');

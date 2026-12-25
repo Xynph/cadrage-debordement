@@ -30,6 +30,8 @@ test('Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres
     // Lignes sans marque : le carton va à un joueur tiré au hasard, comme avant « attributionMatch » (22/12/2026), qui
     // change le joueur exclu et donc la suite du match.
     jeu.bridge.vm.run('globalThis.nativeAncienAttribution = true');
+    // Ni les renvois et cartons des matchs plus réalistes (realismeMatchs, 25/12/2026).
+    jeu.bridge.vm.run('globalThis.nativeAncienRealisme = true');
     let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, start: 'veille' }));
     model = M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, model));
     jeu.call('save');
