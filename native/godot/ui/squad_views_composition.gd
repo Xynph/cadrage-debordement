@@ -39,7 +39,7 @@ class LineupReading extends HBoxContainer:
 
 static func lineup(app:Control) -> Control:
 	var page:=LineupReading.new()
-	page.add_theme_constant_override("separation",14)
+	page.add_theme_constant_override("separation",12)
 	if not app.management_ui.get("lineup") is Dictionary:app.management_ui.lineup={"outer":0,"list":0,"focus":""}
 	page.state=app.management_ui.lineup
 	if page.state.get("candidate_slot", app.selected_slot) != app.selected_slot:
@@ -51,7 +51,7 @@ static func lineup(app:Control) -> Control:
 	G.fill(page,true)
 	page.name="CarnetLineup"
 	var pitch:=G.panel(page,1.15)
-	if app.size.y<=760:pitch.add_theme_constant_override("separation",3)
+	if app.size.y<=760:pitch.add_theme_constant_override("separation",2)
 	G.chapter(pitch,"02","La feuille de match","Titulaire ou remplaçant : choisis un poste.",app.accent)
 	var condition := G.label("Condition du XV · " + P.lineup_condition(app.model), 15)
 	condition.name = "LineupCondition"
@@ -124,7 +124,7 @@ static func lineup(app:Control) -> Control:
 		fond.set_border_width_all(0)
 		fond.border_width_left = 4
 		fond.set_corner_radius_all(4)
-		fond.content_margin_left = 12; fond.content_margin_right = 10; fond.content_margin_top = 8; fond.content_margin_bottom = 8
+		fond.content_margin_left = 12; fond.content_margin_right = 12; fond.content_margin_top = 8; fond.content_margin_bottom = 8
 		cadre.add_theme_stylebox_override("panel", fond)
 		var pile := VBoxContainer.new()
 		pile.add_theme_constant_override("separation", 6)

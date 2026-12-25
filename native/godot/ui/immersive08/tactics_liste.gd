@@ -50,7 +50,7 @@ const CATALOGUE := {
 }
 ## La feuille de la sélection : ni moral, ni notes de match, ni contrat de club.
 const CATALOGUE_NATION := ["pos", "autres", "name", "info", "note", "condition", "age", "taille", "poids", "etat"]
-const ECART_COLONNES := 10.0
+const ECART_COLONNES := 8.0
 ## Petite fenêtre : les corps au plancher de 12 px élargissent les colonnes, l'écart cède la place.
 static func ecart_colonnes() -> float: return 6.0 if C.dense() else ECART_COLONNES
 ## Bande des colonnes composées, après le numéro de la feuille.
@@ -86,7 +86,7 @@ static func _titre_candidats(app: Control, bloc: Control) -> void:
 	var slot: int = clampi(int(app.selected_slot), 0, 22)
 	var libelle := str(Selection.slot(app.model, slot).get("label", ""))
 	var texte := "CANDIDATS · N° %d" % (slot + 1) + ("" if libelle.is_empty() else " · " + libelle.to_upper())
-	var t := Kit.titre(bloc, 22, 34, texte, 24, 700)
+	var t := Kit.titre(bloc, 24, 34, texte, 24, 700)
 	t.name = "TacticsCandidatesTitle"
 
 # --- Onglets, filtres, recherche -------------------------------------------------------------------------------------
@@ -395,7 +395,7 @@ static func _feuille(app: Control, bloc: Control, hauteur: float, ctx: Dictionar
 ## Retour d'une action au clavier ou d'un choix refusé, au bas de la liste (caché tant qu'il n'y a rien à dire).
 static func _message(app: Control, bloc: Control, y: float) -> void:
 	var texte := str(Selection.state(app).get("message", ""))
-	var label := Kit.texte(bloc, 22, y + 26, texte, Charte.IVOIRE, LARGEUR - 44)
+	var label := Kit.texte(bloc, 24, y + 26, texte, Charte.IVOIRE, LARGEUR - 48)
 	label.name = "TacticsCandidateMessage"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU_3, Color.TRANSPARENT, Charte.RAYON_PETIT, 6))
@@ -993,4 +993,4 @@ static func _premiere(app: Control, bloc: Control, ctx: Dictionary) -> void:
 	var largeur := 1100.0
 	Candidats.encart(app, bloc, Rect2(22, 70, largeur, 320), slot, ctx.premiere, ctx.candidats)
 	if not Selection.nation(app) and not SousPages.rotation(app).is_empty():
-		Kit.lien(bloc, Rect2(22, 410, 0, 40), "Rotation première ligne →", func(): SousPages.ouvrir(app, "rotation"), "TacticsRotationOpen", 20)
+		Kit.lien(bloc, Rect2(24, 410, 0, 40), "Rotation première ligne →", func(): SousPages.ouvrir(app, "rotation"), "TacticsRotationOpen", 20)

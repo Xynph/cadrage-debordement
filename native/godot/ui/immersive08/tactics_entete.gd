@@ -82,8 +82,8 @@ static func bouton(page: Control, droite: float, texte: String, icone: String, a
 		var looks := {"normal": Charte.VERT_FRANC, "hover": Charte.VERT_FRANC.lightened(.12), "pressed": Charte.VERT_FRANC.darkened(.12), "disabled": Charte.PANNEAU_3}
 		for look: String in looks:
 			var style := C.box(looks[look], Color.TRANSPARENT, Charte.RAYON_PILULE, 18)
-			style.content_margin_top = C.px(7)
-			style.content_margin_bottom = C.px(7)
+			style.content_margin_top = C.px(6)
+			style.content_margin_bottom = C.px(6)
 			Charte.sans_ombre(style)
 			b.add_theme_stylebox_override(look, style)
 		b.add_theme_stylebox_override("hover_pressed", b.get_theme_stylebox("pressed"))
@@ -95,7 +95,7 @@ static func bouton(page: Control, droite: float, texte: String, icone: String, a
 	b.add_theme_stylebox_override("focus", focus)
 	b.icon = C.icon_texture(icone, encre)
 	b.add_theme_constant_override("icon_max_width", C.px(20))
-	b.add_theme_constant_override("h_separation", C.px(10))
+	b.add_theme_constant_override("h_separation", C.px(8))
 	for etat in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]: b.add_theme_color_override(etat, Color.WHITE)
 	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, .4))
 	b.pressed.connect(action)

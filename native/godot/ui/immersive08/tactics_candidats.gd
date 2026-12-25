@@ -40,7 +40,7 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	var numero := slot + 1
 	var titre := "Candidats pour le poste n° %d · %s" % [numero, str(poste.get("label", ""))] if slot < 15 else "Candidats pour le n° %d · %s remplaçant" % [numero, str(poste.get("label", "")).to_lower()]
 	if titre_pose.is_valid(): titre_pose.call(bloc)
-	else: Kit.titre(bloc, 22, 34, titre, 24, 1000).name = "TacticsCandidatesTitle"
+	else: Kit.titre(bloc, 24, 34, titre, 24, 1000).name = "TacticsCandidatesTitle"
 	var etat := lecture(app)
 	var w := zone.size.x
 	# Filtre et recherche, à droite du titre.
@@ -71,7 +71,7 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	D.place(filtre, Rect2(w - 22 - 190 - 16 - 250, 10, 250, 34))
 	var compte := Kit.etiquette(bloc, w - 22 - 190 - 16 - 250 - 16, 32, "", 520, true)
 	compte.name = "TacticsCandidateCount"
-	D.line(bloc, Vector2(22, 48), Vector2(w - 22, 48), Charte.FILET)
+	D.line(bloc, Vector2(24, 48), Vector2(w - 24, 48), Charte.FILET)
 	var haut := 48.0 + avis_haut
 	var avec_encart := Selection.place_premiere_ligne(app.model, slot)
 	# Petite fenêtre : à côté, le tableau n'aurait plus la place de ses colonnes ; l'encart passe dessous.
@@ -80,21 +80,21 @@ static func build(app: Control, page: Control, zone: Rect2, premiere: Dictionary
 	if avec_encart:
 		var place := Rect2(w - 22 - encart_l, haut + 8, encart_l, zone.size.y - haut - 16) if dessous == 0.0 else Rect2(22, zone.size.y - dessous, w - 44, dessous - 8)
 		encart(app, bloc, place, slot, premiere, choisir)
-	var message := Kit.texte(bloc, 22, zone.size.y - dessous - 12, str(Selection.state(app).get("message", "")), Charte.IVOIRE_2, largeur_table)
+	var message := Kit.texte(bloc, 24, zone.size.y - dessous - 12, str(Selection.state(app).get("message", "")), Charte.IVOIRE_2, largeur_table)
 	message.name = "TacticsCandidateMessage"
 	var colonnes := _colonnes(app, slot, largeur_table)
 	var entete := Control.new()
 	entete.name = "TacticsCandidateHeader"
 	entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bloc.add_child(entete)
-	D.place(entete, Rect2(22, haut + 4, largeur_table, 32))
+	D.place(entete, Rect2(24, haut + 4, largeur_table, 32))
 	var defilement := ScrollContainer.new()
 	defilement.name = "TacticsCandidateScroll"
 	defilement.follow_focus = true
 	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bloc.add_child(defilement)
 	var bas := zone.size.y - dessous - 30
-	D.place(defilement, Rect2(22, haut + 38, largeur_table, bas - haut - 38))
+	D.place(defilement, Rect2(24, haut + 38, largeur_table, bas - haut - 38))
 	var lignes := Control.new()
 	lignes.name = "TacticsCandidateRows"
 	lignes.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -441,7 +441,7 @@ static func encart(app: Control, bloc: Control, zone: Rect2, slot: int, premiere
 	var h_regle := maxf(64.0, 16.0 + lignes_regle * hauteur_ligne)
 	var regle := D.rect(cadre, Rect2(0, 0, zone.size.x, h_regle), Charte.PANNEAU_2, Charte.RAYON_PETIT)
 	D.rect(regle, Rect2(0, 0, 4, h_regle), Charte.IVOIRE_2, 0)
-	var texte := Kit.texte(regle, 18, 26, _phrase_regle(premiere, slot), Charte.IVOIRE, zone.size.x - 30, 17)
+	var texte := Kit.texte(regle, 16, 26, _phrase_regle(premiere, slot), Charte.IVOIRE, zone.size.x - 30, 17)
 	texte.name = "TacticsFrontRowSentence"
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texte.max_lines_visible = 2

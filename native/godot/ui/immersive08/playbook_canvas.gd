@@ -269,8 +269,8 @@ const CHOIX_L := PHASES_L - 40
 ## toute la ligne choisit l'option.
 func _choix(tile: Control, y: float, cle: String, option: Dictionary, selected: bool) -> void:
 	var id := str(option.id)
-	D.rect(tile, Rect2(20, y, CHOIX_L, CHOIX_H), Charte.SELECTION if selected else Charte.PANNEAU_2, Charte.RAYON_PETIT)
-	if selected: D.rect(tile, Rect2(20, y + 8, 5, CHOIX_H - 16), GREEN, 2)
+	D.rect(tile, Rect2(24, y, CHOIX_L, CHOIX_H), Charte.SELECTION if selected else Charte.PANNEAU_2, Charte.RAYON_PETIT)
+	if selected: D.rect(tile, Rect2(24, y + 8, 5, CHOIX_H - 16), GREEN, 2)
 	var ligne := Button.new()
 	ligne.name = "PlaybookChoix_%s_%s" % [cle, id]
 	ligne.flat = true
@@ -291,7 +291,7 @@ func _choix(tile: Control, y: float, cle: String, option: Dictionary, selected: 
 	ligne.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not ligne.disabled else Control.CURSOR_ARROW
 	ligne.pressed.connect(func(): Rules._choose(app, cle, id))
 	tile.add_child(ligne)
-	D.place(ligne, Rect2(20, y, CHOIX_L, CHOIX_H))
+	D.place(ligne, Rect2(24, y, CHOIX_L, CHOIX_H))
 	D.text(tile, 44, y + CHOIX_H / 2.0 + 9, option.label, 25, GREEN if selected else C.IVORY, 700, 380)
 	if cle == "kickoff":
 		var portee := Portee.new()

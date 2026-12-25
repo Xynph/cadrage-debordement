@@ -353,7 +353,7 @@ static func doublures(app: Control, page: Control, zone: Rect2, choisir: Callabl
 	var bloc := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "TacticsDepth"
 	bloc.mouse_filter = Control.MOUSE_FILTER_PASS
-	var t := Kit.titre(bloc, 22, 34, "DOUBLURES", 24, 220)
+	var t := Kit.titre(bloc, 24, 34, "DOUBLURES", 24, 220)
 	t.add_theme_font_override("font", Charte.TITRE_FICHE)
 	if not Selection.nation(app) and not SousPages.rotation(app).is_empty():
 		Kit.lien(bloc, Rect2(zone.size.x - 22, 6, 0, 36), "Rotation première ligne →",

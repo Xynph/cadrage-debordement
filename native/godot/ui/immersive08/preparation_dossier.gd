@@ -273,7 +273,7 @@ func _forme(section: Control, rectangle: Rect2) -> void:
 		if lien is Button: (lien as Button).alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		else: (lien as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	elif recent.is_empty(): _pill(panneau, 124, 57, "Aucun match joué", R.BLEU, "", "PreparationFormEmpty", 18)
-	D.line(panneau, Vector2(20, 114), Vector2(large - 20, 114), Color(Charte.FILET, .9))
+	D.line(panneau, Vector2(24, 114), Vector2(large - 24, 114), Color(Charte.FILET, .9))
 	_face_a_face(panneau, 154.0, large)
 
 ## Confrontations directes (cinq dernières rencontres entre les deux clubs) : écussons, pastilles V/N/D, bilan.

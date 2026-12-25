@@ -60,7 +60,7 @@ static func pilule(texte: String, teinte: Color, icone: String, corps: int, haut
 	if not icone.is_empty():
 		bouton.icon = texture(icone, encre)
 		bouton.add_theme_constant_override("icon_max_width", C.px(corps + 3))
-		bouton.add_theme_constant_override("h_separation", C.px(10))
+		bouton.add_theme_constant_override("h_separation", C.px(8))
 	var fond := teinte if pleine else Color(teinte, .18)
 	var bord := teinte if pleine else Color(teinte, .55)
 	var normal := _boite(fond, bord, 2 if C.density > .75 else 1, marge)

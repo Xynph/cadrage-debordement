@@ -428,10 +428,10 @@ func _panneau(parent: Node, rectangle: Rect2, titre: String, id: String, legende
 	parent.add_child(panel)
 	D.place(panel, rectangle)
 	if not titre.is_empty():
-		var entete := _titre(panel, 20, 40, titre.to_upper(), 26, Charte.IVOIRE, rectangle.size.x - 40)
+		var entete := _titre(panel, 24, 40, titre.to_upper(), 26, Charte.IVOIRE, rectangle.size.x - 48)
 		entete.name = "CardTitle"
 		if not legende.is_empty():
-			var droite := _etiquette(panel, rectangle.size.x - 20, 38, legende, rectangle.size.x * .6, HORIZONTAL_ALIGNMENT_RIGHT)
+			var droite := _etiquette(panel, rectangle.size.x - 24, 38, legende, rectangle.size.x * .6, HORIZONTAL_ALIGNMENT_RIGHT)
 			droite.name = "CardCaption"
 	return panel
 

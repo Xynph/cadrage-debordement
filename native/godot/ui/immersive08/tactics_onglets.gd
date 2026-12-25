@@ -335,7 +335,7 @@ static func _fenetre_schema(page: Control, cle: String, id: String, label: Strin
 	schema.accent = couleur
 	schema.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.add_child(schema)
-	D.place(schema, Rect2(28, 84, 804, 440))
+	D.place(schema, Rect2(24, 84, 812, 440))
 	_effets(fond, 28, 542, 804, _effets_intention(cle, id), "EffetGrand_%s_" % id)
 
 static func _choisir_intention(app: Control, cle: String, id: String) -> void:

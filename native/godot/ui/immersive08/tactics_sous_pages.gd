@@ -80,7 +80,7 @@ static func _corps(bloc: Control) -> VBoxContainer:
 	var corps := C.v(14)
 	corps.name = "CompositionSubpageBody"
 	bloc.add_child(corps)
-	D.place(corps, Rect2(28, 24, 1444, 700))
+	D.place(corps, Rect2(24, 24, 1452, 700))
 	return corps
 
 static func _paragraphe(corps: Control, texte: String, couleur: Color = Charte.IVOIRE, taille: int = 24) -> Label:
@@ -104,7 +104,7 @@ static func _espoir(app: Control, bloc: Control) -> void:
 	var choix := Espoir.add_choices(corps, app.model, false)
 	_charte(corps)
 	_paragraphe(corps, "Comme en vrai, le jeune est prêté à l’équipe première pour ce match seulement : pas de contrat professionnel, il retourne au centre ensuite et gagne de l’expérience.", Charte.IVOIRE_2, 22)
-	var valider := Kit.bouton_ivoire(bloc, Rect2(28, HAUTEUR_COURTE - 80, 300, 48), "Appeler le jeune", func():
+	var valider := Kit.bouton_ivoire(bloc, Rect2(24, HAUTEUR_COURTE - 80, 308, 48), "Appeler le jeune", func():
 		if app.waiting or not choix.is_valid(): return
 		var entree: Dictionary = choix.call()
 		if not entree.get("payload", {}).has("espoirs"): return
@@ -119,7 +119,7 @@ static func _renforts(app: Control, bloc: Control) -> void:
 	var corps := _corps(bloc)
 	_paragraphe(corps, Cover.caption(quote), Charte.IVOIRE_2, 22).name = "LineupCoverCaption"
 	_paragraphe(corps, Cover.detail(quote, str(app.model.get("meta", {}).get("feuilleMode", "")))).name = "LineupCoverDetail"
-	var signer := Kit.bouton_ivoire(bloc, Rect2(28, HAUTEUR_COURTE - 80, 320, 48), "Signer les renforts", func():
+	var signer := Kit.bouton_ivoire(bloc, Rect2(24, HAUTEUR_COURTE - 80, 328, 48), "Signer les renforts", func():
 		if app.waiting: return
 		app.management_ui.erase("composition_page")
 		Cover.sign(app, quote), "LineupCoverConfirm")

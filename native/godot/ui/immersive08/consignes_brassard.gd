@@ -54,12 +54,12 @@ static func consignes(page, section: Control, hauteur: float) -> void:
 		y[col] += h + 14.0
 		var icone := C.icon(str(famille[1]), 26, couleur)
 		carte.add_child(icone)
-		D.place(icone, Rect2(22, 14, 26, 26))
+		D.place(icone, Rect2(24, 14, 26, 26))
 		page._titre(carte, 60, 37, Fenetre.libelle_groupe(v, str(famille[0])).to_upper(), 26, couleur, 500)
 		var lignes := VBoxContainer.new()
 		lignes.add_theme_constant_override("separation", C.px(8))
 		carte.add_child(lignes)
-		D.place(lignes, Rect2(22, titre_h, 1072, axes.size() * ligne_h))
+		D.place(lignes, Rect2(24, titre_h, 1068, axes.size() * ligne_h))
 		var boutons := Pilotage.lignes(lignes, {"axes": axes, "consignes": v.get("consignes", {})}, envoyer, {
 			"taille": C.font_px(20), "taille_libelle": C.font_px(21), "hauteur": C.px(ligne_h - 8.0), "libelle": C.px(230), "ecart": C.px(8),
 			"rayon": C.px(8), "marge": C.px(8), "police": C.font(700), "or": couleur, "texte": Charte.IVOIRE, "doux": Charte.IVOIRE_2,
