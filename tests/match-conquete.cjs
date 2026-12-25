@@ -10,6 +10,10 @@ const { worldYouth } = require('./helpers/youth-world-harness.cjs');
 // 300 matchs par championnat (120 avant le 25/12/2026), mêmes bornes et même graine : le pack faible en touche ne comptait qu'environ
 // 290 lancers (±5 points) pour une valeur réelle de 71 à 74 %, avec ou sans les matchs plus réalistes, et une borne à 70 %.
 const MATCHS = 300; // par championnat
+// Deux mondes depuis le 25/12/2026, mêmes bornes : le premier donne un pack faible en touche au ras des 70 % (68,9 % sur 827 lancers ;
+// 70,8 % avec les fins de match d'avant gestionAvance), les trois autres essayés 73,3 à 75,7 % (72,8 à 74,3 % avant). Le réglage n'y
+// change rien : 72,8 % en moyenne sur les quatre mondes, avec comme sans.
+const GRAINES = [827381, 2026];
 const COMPETITIONS = ['elite', 'urc'];
 
 // Relevé en lecture seule autour de contestSetPiece : issue (gagnée, perdue, pénalité, non disputée), écart des avants
@@ -23,8 +27,8 @@ const RELEVE = `(()=>{globalThis.__conquete=[];const orig=contestSetPiece;contes
   globalThis.__conquete.push([kind,o,d,meteoNiveau(l,'pluie')])}
  return r}})()`;
 
-function simuler() {
-  const t = worldYouth({ seed: 827381, club: 0 });
+function simuler(seed) {
+  const t = worldYouth({ seed, club: 0 });
   t.run(RELEVE);
   const lignes = [];
   let matchs = 0;
@@ -42,7 +46,7 @@ function simuler() {
   return { t, lignes, matchs };
 }
 
-const { t, lignes, matchs } = simuler();
+const mondes = GRAINES.map(simuler), { t } = mondes[0], lignes = mondes.flatMap(m => m.lignes), matchs = mondes.reduce((a, m) => a + m.matchs, 0);
 const disputees = (kind, filtre = () => true) => lignes.filter(([k, o, d, p]) => k === kind && (o === 'win' || o === 'loss') && filtre(d, p));
 const garde = (kind, filtre) => { const l = disputees(kind, filtre); return { n: l.length, pct: 100 * l.filter(x => x[1] === 'win').length / l.length }; };
 const parMatch = (kind, issue) => lignes.filter(([k, o]) => k === kind && o === issue).length / matchs;
