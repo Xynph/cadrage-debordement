@@ -68,8 +68,6 @@ var groupe_niveaux: ButtonGroup
 var grille_niveaux: GridContainer
 var bandeau: PanelContainer
 var fil: VBoxContainer
-## Minute et pictogramme du dernier fait, à droite du titre « Terrain » : son texte a toute la largeur dessous.
-var fait_tete: HBoxContainer
 var chiffres: Container
 var xv: GridContainer
 ## Pied fixe de Mon XV (ligne « Équipe »), hors de la zone de défilement : toujours entier sous la dernière ligne.
