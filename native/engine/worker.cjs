@@ -338,6 +338,8 @@ function createBridge(options={}){
   // Fichier principal disparu, sauvegarde précédente intacte : elle est proposée, au lieu d'un accueil vide dont la
   // première carrière créée finirait par l'effacer.
   }else if(previousSave(true))profileError='Sauvegarde introuvable : le fichier principal a disparu.';
+  // Rangement ou réouverture d'une carrière coupés au milieu : finis avant de lire le profil (career-slots.cjs).
+  try{require('./career-slots.cjs').finirRangements(dataDir);}catch{}
   class EngineDate extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   const storage={offline:true,directory:dataDir,getItem:key=>{if(deferredDelegateActive){deferredDelegateRead=true;throw deferredReadError;}if(savesDeferred&&key==='bdt-v1'&&realSave)realSave();return store[key]??null;},setItem:(key,value)=>{store[key]=String(value);},removeItem:key=>{delete store[key];}};
   const memoDomains=options.memoDomains!==false&&process.env.CD_MEMO_DOMAINES!=='0';

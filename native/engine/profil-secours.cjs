@@ -3,7 +3,7 @@
 //  - `proprietaireVivant` : le programme qui porte le numéro noté dans un verrou est-il bien celui qui l'a posé ?
 //    Windows redonne les numéros de processus : après une coupure, un autre programme peut porter celui de l'ancien jeu.
 //    Un programme démarré APRÈS l'écriture du verrou ne peut pas l'avoir posé.
-//  - `precedente` : la sauvegarde d'avant (`donnees-precedentes.json`) est-elle lisible ?
+//  - `etat` / `precedente` : la sauvegarde d'avant (`donnees-precedentes.json`) est-elle lisible, et de quelle carrière ?
 //  - `command` (`restore_previous`) : reprendre cette sauvegarde. Le fichier abîmé est gardé sous un autre nom,
 //    rien n'est effacé, et le moteur est relancé pour la charger par le chemin habituel (mêmes contrôles).
 const { execFileSync } = require('node:child_process');
@@ -47,9 +47,38 @@ function proprietaireVivant(pid, ecritMs, options = {}) {
 
 const dossier = base => path.resolve(base, path.basename(base) === 'PrototypeGodot' ? '' : 'PrototypeGodot');
 
-// Sauvegarde précédente lisible : { savedAt } (heure de son écriture), sinon null.
-function precedente(dataDir) {
-  const file = path.join(dataDir, PRECEDENTE);
+// Fichier tenu un instant par un autre programme (antivirus, copie en cours) : cinq essais en 0,15 s.
+const VERROU = new Set(['EBUSY', 'EPERM', 'EACCES']);
+function patienter(geste) {
+  for (const pause of [10, 20, 40, 80]) {
+    try { return geste(); } catch (error) { if (!VERROU.has(error?.code)) throw error; }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pause);
+  }
+  return geste();
+}
+
+// Repère d'une carrière dans son texte enregistré : sa graine de création, qui ne change jamais (career-variation.cjs) ; à
+// défaut (carrière d'avant), son club. null : pas de carrière.
+function identite(text) {
+  if (typeof text !== 'string') return null;
+  const cle = '"careerVariation":', at = text.indexOf(cle);
+  if (at >= 0 && at === text.lastIndexOf(cle)) {
+    const graine = /^\{"version":\d+,"seed":(\d+)/.exec(text.slice(at + cle.length, at + cle.length + 80));
+    if (graine) return 'graine:' + graine[1];
+  }
+  try {
+    let state = JSON.parse(text);
+    if (state?.state && typeof state.state === 'object') state = state.state;
+    if (Number.isInteger(state?.careerVariation?.seed)) return 'graine:' + state.careerVariation.seed;
+    return 'club:' + (state?.clubs?.[state.club]?.name ?? state?.club ?? '');
+  } catch { return 'illisible'; }
+}
+
+// Ce que contient un fichier de profil : `etat` vaut 'absente', 'lisible' (une carrière, `identite`, `savedAt`),
+// 'sans-carriere' (réglages seuls), 'verrouillee' (illisible pour le moment) ou 'abimee'. Les deux derniers peuvent être la
+// seule copie d'une carrière : ils ne valent jamais « absente ».
+function etat(dataDir, nom = PRECEDENTE) {
+  const file = path.join(dataDir, nom);
   try {
     const stat = fs.lstatSync(file);
     if (!stat.isFile()) return null;
@@ -107,4 +136,4 @@ function command(request, host) {
   }
 }
 
-module.exports = { command, causeClaire, profilIllisible, precedente, proprietaireVivant, debutProcessus, MARGE_MS };
+module.exports = { command, causeClaire, profilIllisible, precedente, etat, identite, patienter, nomConserve, proprietaireVivant, debutProcessus, MARGE_MS };
