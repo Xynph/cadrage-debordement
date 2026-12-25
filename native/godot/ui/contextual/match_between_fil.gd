@@ -214,6 +214,7 @@ func score_differe() -> Array:
 func _remplir_fil() -> void:
 	if not is_instance_valid(fil): return
 	S.clear(fil)
+	if is_instance_valid(fait_tete): S.clear(fait_tete)
 	var visibles: Array = []
 	var prochain := terrain.prochain_i()
 	for entree: Dictionary in _lignes:
@@ -223,15 +224,38 @@ func _remplir_fil() -> void:
 	_remplir_fil_droite(visibles)
 	# Le dernier fait joué ; il apparaît en fondu (sauf animations réduites).
 	if not visibles.is_empty():
-		var ligne := _ligne_fil(visibles[-1], true, true)
+		var ligne := _ligne_fil(visibles[-1], true, true, true)
 		fil.add_child(ligne)
+		_poser_dernier_fait(ligne)
 		var i := int(visibles[-1].get("i", -1))
 		if i != _dernier_fait and not _animations_reduites() and is_inside_tree():
-			ligne.modulate.a = 0.0
-			create_tween().tween_property(ligne, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
+			for bloc: Control in [ligne, fait_tete]:
+				bloc.modulate.a = 0.0
+				create_tween().tween_property(bloc, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
 		_dernier_fait = i
 	# Seulement avant le coup d'envoi : en cours de match (terrain en retard sur le moteur), pas de phrase d'avant-match.
 	elif _brut.size() < 2 or float(_brut[1].get("minute", 0.0)) < 1.0: fil.add_child(_texte("Le coup d’envoi approche.", 19, DOUX))
+
+## Dernier fait sous « Terrain » : minute et pictogramme à côté du titre, texte entier dessous, sur toute la largeur. Sa place
+## est gardée (FAIT_LIGNES) ; un texte plus long baisse de taille, jamais sous 12 px, puis prend une ligne de plus.
+func _poser_dernier_fait(ligne: Control) -> void:
+	var rang := ligne.get_child(0)
+	S.clear(fait_tete)
+	for morceau: Node in rang.get_children().slice(0, 2):
+		rang.remove_child(morceau)
+		fait_tete.add_child(morceau)
+	var texte := rang.get_child(0) as Label
+	texte.set_meta("taille_base", texte.get_theme_font_size("font_size"))
+	var lignes := FAIT_LIGNES_COMPACT if _compact() else FAIT_LIGNES
+	bandeau.custom_minimum_size.y = hauteur_lignes(texte, lignes)
+	texte.resized.connect(_ajuster_dernier_fait.bind(texte, lignes))
+
+func _ajuster_dernier_fait(texte: Label, lignes: int) -> void:
+	if texte.size.x <= 1.0: return
+	var police := texte.get_theme_font("font")
+	var taille := int(texte.get_meta("taille_base"))
+	while taille > 12 and police.get_multiline_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, texte.size.x, taille).y > police.get_height(taille) * (lignes + 0.5): taille -= 1
+	if texte.get_theme_font_size("font_size") != taille: texte.add_theme_font_size_override("font_size", taille)
 
 ## Occasion de la photo de fin de match : finale, victoire bonifiée selon la règle du championnat (`fin.bonus`,
 ## calculé par le moteur : 3 essais d'écart en élite française, 4 essais marqués en élite anglaise et en ligue intercontinentale…), sinon championnat.
@@ -260,7 +284,7 @@ static func photo_du_fait(kind: String, texte: String) -> String:
 	return ""
 
 ## Ligne du fil : minute, pictogramme du fait cerclé au camp (nous vert clair, eux doré), texte (une ligne, le reste en infobulle).
-## `libre` (liste de la colonne de droite) : la ligne prend la hauteur de son texte, deux lignes au plus.
+## `libre` (dernier fait, liste de la colonne de droite) : la ligne prend la hauteur de son texte, jamais coupé.
 func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool, libre: bool = false) -> Control:
 	var kind := str(entree.get("kind", ""))
 	var points := kind in ["try", "goal", "transformation"]
@@ -293,8 +317,8 @@ func _ligne_fil(entree: Dictionary, dernier: bool, en_bandeau: bool, libre: bool
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rang.add_child(icone)
 	var texte := _texte(str(entree.get("texte", "")), 19, IVOIRE if points else DOUX, true)
-	texte.max_lines_visible = 2 if en_bandeau else 1
-	texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	texte.max_lines_visible = -1 if libre else (2 if en_bandeau else 1)
+	texte.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if libre else TextServer.OVERRUN_TRIM_ELLIPSIS
 	texte.clip_text = not libre
 	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	S.G.fill(texte)

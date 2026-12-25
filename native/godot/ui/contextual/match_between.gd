@@ -524,7 +524,10 @@ func _colonne_centre(grille: Control) -> void:
 	sens_jeu.name = "MatchBetweenAttack"
 	sens_jeu.visible = false
 	tete.add_child(sens_jeu)
-	# Le dernier fait joué, en une ligne sous l'en-tête (le journal complet est dans Plus).
+	fait_tete = S.G.h(px(10))
+	fait_tete.name = "MatchBetweenLastFactHead"
+	tete.add_child(fait_tete)
+	# Le dernier fait joué, sous l'en-tête : texte entier (le journal complet est dans Plus).
 	bandeau = PanelContainer.new()
 	bandeau.name = "MatchBetweenBanner"
 	bandeau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -549,7 +552,9 @@ func _colonne_centre(grille: Control) -> void:
 	# Hauteur du terrain tenue (vérificateur du 24/11 : 63 % de sa tuile en 2560, pastilles de 3,4 px en 1920) : en 1920 il
 	# faut ≈ 208 px pour des pastilles de 4 px et un terrain qui remplit 80 % de sa tuile.
 	# Petite fenêtre : sans le plancher de 150 px (la hauteur de l'écran ne le permet pas, le terrain s'étire quand même).
-	scene.custom_minimum_size = Vector2(px(420), px(277) if _compact() else maxi(150, px(277)))
+	# Le dernier fait écrit en entier (25/12/2026) : ses lignes prennent la marge au-dessus et au-dessous du terrain, dont la
+	# taille est tenue par la largeur.
+	scene.custom_minimum_size = Vector2(px(420), px(210) if _compact() else maxi(150, px(250)))
 	cadre_terrain.add_child(_bande_momentum())
 	temps_forts = S.G.h(px(8))
 	temps_forts.name = "MatchBetweenHighlights"
@@ -844,7 +849,8 @@ func _page_d3(page: Control) -> void:
 	# La domination prend la place du momentum, sous le terrain (sigles en légende, frise basse).
 	var barre_m := find_child("MatchBetweenMomentumBar", true, false) as Control
 	var cadre_t: Control = barre_m.get_parent()
-	barre_m.visible = false
+	# Petite fenêtre : la courbe n'a pas la hauteur de se dessiner (cadre vide sous son titre) ; la jauge du momentum la remplace.
+	barre_m.visible = _compact()
 	titre_domination = _titre("Domination", "1re mi-temps")
 	titre_domination.name = "MatchBetweenMomentumTile"
 	cadre_t.add_child(titre_domination)
@@ -852,6 +858,8 @@ func _page_d3(page: Control) -> void:
 	domination.custom_minimum_size.y = px(90) if _compact() else px(120)
 	cadre_t.add_child(domination)
 	S.G.fill(domination, true, 0.45)
+	titre_domination.visible = not _compact()
+	domination.visible = not _compact()
 	var droite := _boite(false, GOUTTIERE)
 	droite.name = "MatchBetweenStandingsColumn"
 	# Petite fenêtre : colonne plus large, multiplex sur trois colonnes (deux rangées au lieu de trois) et légende des
