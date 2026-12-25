@@ -185,6 +185,8 @@
         "tests/career-slots.cjs",
         "tests/sauvegarder-sous.cjs",
         "tests/sauvegarder-sous-match.cjs",
+        "tests/sauvegardes-pertes.cjs",
+        "tests/sauvegardes-pertes-moteur.cjs",
         "tests/profile-safety-worker-3.cjs",
         "tests/profile-safety-worker-2.cjs",
         "tests/profile-safety-worker.cjs"
