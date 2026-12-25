@@ -1048,7 +1048,7 @@
     "tests/youth-development-plan.cjs": 21
   },
   "godot": {
-    "source": "Poids de PLANIFICATION des lots « Godot i/10 » seulement (ci/shard-tests.cjs, GODOT_WEIGHTS_SECONDS) : moyenne des durées PASS (en secondes) de chaque suite dans les jobs Godot de deux batteries complètes de main (runs 50369287506 et 50526027515, 19/12/2026 ; suites non lancées par le job coupé : une seule mesure), arrondie, sauf les 18 suites de la garde (ci/godot-garde.txt, poids inchangés : budget de 600 s par job de garde). Les poids du 17/12 donnaient dix lots de 67 min planifiées alors que les lots 1, 2 et 4 durent 1,1 à 1,2 fois plus et les lots 3, 5, 8 et 10 environ 0,85 fois : le lot 1 prenait 81 min, le lot 7 (runner lent) a été coupé à 90 min. Ne change ni les limites des suites (2 × poids de ci/suite-weights.json, ci/run-godot-suites.sh) ni le mode rapide. Relevé du 25/12/2026 (carrières partagées et parts simultanées, runs en ligne 51684168559, 51689476007 et 51695083682 ramenés à la vitesse médiane des six batteries du 20 au 24/12) : suites changées par ce lot à leur mesure +15 % ; suites d'un groupe de tests/helpers/carrieres-godot.cjs sans leur préparation, comptée une fois par lot (preparations, mesure +15 %) ; 43 suites d'une à cinq secondes qui comptaient 21 s ramenées à leur médiane +15 % (au moins 2 s). Les autres poids sont inchangés : pris ensemble ils restent sous la mesure (46,7 min par lot si tout était relevé, 53,6 avant ce lot).",
+    "source": "Poids de PLANIFICATION des lots « Godot i/10 » seulement (ci/shard-tests.cjs, GODOT_WEIGHTS_SECONDS) : moyenne des durées PASS (en secondes) de chaque suite dans les jobs Godot de deux batteries complètes de main (runs 50369287506 et 50526027515, 19/12/2026 ; suites non lancées par le job coupé : une seule mesure), arrondie, sauf les 18 suites de la garde (ci/godot-garde.txt, poids inchangés : budget de 600 s par job de garde). Les poids du 17/12 donnaient dix lots de 67 min planifiées alors que les lots 1, 2 et 4 durent 1,1 à 1,2 fois plus et les lots 3, 5, 8 et 10 environ 0,85 fois : le lot 1 prenait 81 min, le lot 7 (runner lent) a été coupé à 90 min. Ne change ni les limites des suites (2 × poids de ci/suite-weights.json, ci/run-godot-suites.sh) ni le mode rapide. Relevé du 25/12/2026 (carrières partagées et parts simultanées, runs en ligne 51684168559, 51689476007, 51695083682 et 51699012781 ramenés à la vitesse médiane des six batteries du 20 au 24/12) : suites changées par ce lot à leur mesure +15 % ; suites d'un groupe de tests/helpers/carrieres-godot.cjs sans leur préparation, comptée une fois par lot (preparations, mesure +15 %) ; 43 suites d'une à cinq secondes qui comptaient 21 s ramenées à leur médiane +15 % (au moins 2 s). Les autres poids sont inchangés : pris ensemble ils restent sous la mesure (46,5 min par lot si tout était relevé, 53,6 avant ce lot).",
     "runs": [
       50369287506,
       50526027515,
@@ -1152,7 +1152,7 @@
       "tests/godot-consignes-express.cjs": 488,
       "tests/godot-consignes-individuelles.cjs": 2,
       "tests/godot-consignes-match.cjs": 212,
-      "tests/godot-continuer.cjs": 1558,
+      "tests/godot-continuer.cjs": 1333,
       "tests/godot-contract-negotiation.cjs": 124,
       "tests/godot-contrats-coup-oeil.cjs": 6,
       "tests/godot-conversations-ecran.cjs": 8,
