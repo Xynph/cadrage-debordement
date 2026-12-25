@@ -36,7 +36,7 @@ for(const side of [0,1]){
 t=fixture();run=t.run;run('l.minute=10;ballPossession(l,0,95);scoreTry(l,0,"open")');assert.equal(run('l.restartLog.at(-1).cause'),'score');assert.equal(run('l.restartLog.at(-1).team'),1);assert.equal(run('l.restartLog.at(-1).at'),50);valid(run);
 run('ballPossession(l,1,20);l.penaltyPolicies[1]="points";Math.random=()=>0;awardPenalty(l,1)');assert.equal(run('l.restartLog.at(-1).team'),0);assert.equal(run('l.restartLog.at(-1).cause'),'score');valid(run);
 // Missed penalties: dead gives 22; touch gives defensive throw; a live rebound stays in play.
-for(const [random,expected] of [[.1,'drop22'],[.7,'lineout'],[.99,null]]){
+for(const [random,expected] of [[.1,'drop22'],[.7,'drop22'],[.88,'lineout'],[.99,null]]){
  run(`Math.random=()=>${random};ballPossession(l,0,65);var count=l.restartLog.length;missedGoal(l,0)`);
  if(expected){assert.equal(run('l.restartLog.at(-1).kind'),expected);assert.equal(run('l.restartLog.at(-1).team'),1)}else{assert.equal(run('l.restartLog.length'),run('count'));assert.equal(run('l.possession'),1);assert.notEqual(run('l.territory'),50)}valid(run);
 }

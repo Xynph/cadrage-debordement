@@ -163,6 +163,7 @@
     "tests/facilities.cjs": 2,
     "tests/fatigue-phases-arretees.cjs": 95,
     "tests/feuille-exacte.cjs": 102,
+    "tests/realisme-matchs.cjs": 60,
     "tests/feuille-fm-10.cjs": 76,
     "tests/feuille-fm-11.cjs": 81,
     "tests/feuille-reprise-ancienne-5.cjs": 46,
