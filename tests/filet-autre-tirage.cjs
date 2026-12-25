@@ -65,9 +65,9 @@ for (const [nom, commande, avance] of [['« Jour suivant »', 'advance_day', 1],
       repos(jeu);
       const refus = jeu.brut('snapshot');
       assert.equal(refus.ok, false, 'dit au joueur');
+      assert.equal(refus.model.meta.calendarToday, fautif, 'la journée est passée, la carrière ne bute plus');
       assert.equal(refus.model.meta.annulation.titre, 'Journée rejouée');
       assert.match(refus.error, /^La journée du \d.+ n’a pas pu être enregistrée : elle vient d’être rejouée et certains résultats ont pu changer\./);
-      assert.equal(refus.model.meta.calendarToday, fautif, 'la journée est passée');
       assert.ok(jeu.bridge.vm.run('S.clubs[S.club].players[0].condition') <= 100, 'aucune valeur fausse');
       const notes = jours(dir);
       assert.equal(notes.length, avance, 'jours valides gardés, journée rejouée notée, suivantes retirées');
