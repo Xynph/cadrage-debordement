@@ -32,6 +32,8 @@ test('À la reprise d’une ancienne rencontre Monde, les scores du multiplex re
     ancien.bridge.vm.run('versionRenvoiScoreCreation = undefined');
     // Ni banc de finisseurs (08/12/2026) : le journal écrit alors ses lignes sans la marque `finisseurs`.
     ancien.bridge.vm.run('nativeFinisseursVersion = 0');
+    // Ni les matchs plus réalistes (realismeMatchs, 25/12/2026) : à la reprise, les autres affiches suivent les réglages du match en cours.
+    ancien.bridge.vm.run('globalThis.nativeAncienRealisme = true');
     let model = M.jouerLeMatch(ancien, M.creer(ancien, 92), { delegue: false });
     while (model.live.direct.journee.minute < 67 && !model.live.finished) {
       model = skipMatchTalk(model, ancien.call);
