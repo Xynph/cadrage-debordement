@@ -14,10 +14,10 @@ const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 const F = preload("res://ui/immersive08/finance_canvas.gd")
 const Brique = preload("res://ui/immersive08/finance_briques.gd")
 
-const PANNEAU_H := 874.0
+const PANNEAU_H := 850.0
 const DECISION_H := 142.0
 const HAUT_COURBE := 168.0
-const BAS_COURBE := 718.0
+const BAS_COURBE := 694.0
 
 static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Dictionary) -> void:
 	var panneau := Brique._panneau(canvas, Rect2(zone.position.x, zone.position.y, zone.size.x, PANNEAU_H), "", "FinanceCommitments")
@@ -28,7 +28,7 @@ static func _budget(app: Control, canvas: Control, zone: Rect2, finance: Diction
 	_entete_pastilles(app, panneau, finance, zone.size.x)
 	var colonnes := _colonnes(app, finance)
 	_cascade(app, panneau, finance, colonnes, zone.size.x)
-	_decisions(app, canvas, Rect2(zone.position.x, zone.position.y + PANNEAU_H + 16.0, zone.size.x, DECISION_H), finance)
+	_decisions(app, canvas, Rect2(zone.position.x, zone.position.y + PANNEAU_H + 24.0, zone.size.x, DECISION_H), finance)
 
 # ---- En-tête : état de la saison et repères de la ligue -----------------------------------------------------------
 
@@ -38,7 +38,7 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 	var payroll := P.payroll(app.model)
 	var montant := LF.montant_paie_de(payroll, "paid") + " " + G.salary_period(true)
 	var l_masse := Pieces.largeur_pastille(LF.libelle("salaires_joueurs") + " " + montant, "people") + 6.0
-	var x := largeur - 22.0 - l_masse
+	var x := largeur - 24.0 - l_masse
 	_pastille_masse(app, panneau, x, 16.0, l_masse, montant)
 	x -= Pieces.largeur_pastille(semaines, "clock") + 10.0
 	Pieces.pastille(panneau, x, 16, semaines, "clock", "FinanceForecastWeeks", "", Charte.IVOIRE_2, Charte.PANNEAU_3, func(): F._vers(app, "budget"))
@@ -68,7 +68,7 @@ static func _entete_pastilles(app: Control, panneau: Panel, finance: Dictionary,
 		reperes.append([("▲ +" if marge > 0.0 else "▼ " if marge < 0.0 else "") + U.amount(marge) + " " + LF.unite("marge"), "", "FinanceMarginWeek", "Recettes régulières moins charges de la semaine, hors guichet", Pieces.ROUGE if marge < 0.0 else Pieces.VERT, func(): F._vers(app, "budget")])
 	var gauche := 24.0
 	for repere: Array in reperes:
-		if gauche + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 22.0: break
+		if gauche + Pieces.largeur_pastille(repere[0], repere[1]) > largeur - 24.0: break
 		gauche += Pieces.pastille(panneau, gauche, 64, repere[0], repere[1], repere[2], repere[3], repere[4], Charte.PANNEAU_3, repere[5]) + 10.0
 
 ## Masse des joueurs (hors cotisations), cliquable vers les Salaires.
@@ -294,8 +294,8 @@ static func _decisions(app: Control, canvas: Control, zone: Rect2, finance: Dict
 		fond.name = "FinanceCommitment%d" % i
 		Brique._zone(fond, Rect2(0, 0, largeur, zone.size.y), carte[4], "FinanceCommitmentLink%d" % i, str(carte[5]))
 		var teinte: Color = carte[2]
-		D.rect(fond, Rect2(22, (zone.size.y - 72) * .5, 72, 72), Charte.PANNEAU.lerp(teinte, .2), 16)
-		_icone(fond, Rect2(40, (zone.size.y - 36) * .5, 36, 36), str(carte[1]), teinte)
+		D.rect(fond, Rect2(24, (zone.size.y - 72) * .5, 72, 72), Charte.PANNEAU.lerp(teinte, .2), 16)
+		_icone(fond, Rect2(42, (zone.size.y - 36) * .5, 36, 36), str(carte[1]), teinte)
 		D.text(fond, 114, 56, str(carte[0]).to_upper(), 28, Charte.IVOIRE, 800, largeur - 170).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var px := 114.0
 		for pastille: Array in carte[3]:

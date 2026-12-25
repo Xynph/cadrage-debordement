@@ -144,9 +144,10 @@
             { "jours": 21, "groupe": "usage", "poids": 50, "effets": [ { "k": "jeunes", "champ": "satisfaction", "v": -4 }, { "k": "presse", "v": -1 } ],
               "courrier": { "sujet": "Les jeunes s’en vont", "texte": "Deux familles retirent leur fils de l’académie. La presse locale s’en fait l’écho.", "signature": "Le responsable de la formation" } }
           ] },
-        { "id": "partager", "libelle": "Couper en deux", "precision": "Chacun reçoit la moitié", "grace": 0,
+        { "id": "partager", "libelle": "Couper en deux", "precision": "Demi-enveloppe, partagée", "grace": 0,
           "benefice": { "axe": "vestiaire", "mot": "Personne n’est lésé" }, "cout": { "axe": "conseil", "mot": "Direction mitigée" },
-          "immediat": [ { "k": "cash", "sem": -4 }, { "k": "vestiaire", "v": 1 }, { "k": "conseil", "v": 2 } ],
+          "immediat": [ { "k": "cash", "sem": -2 }, { "k": "vestiaire", "v": 1 }, { "k": "conseil", "v": 1 } ],
+          "avant": { "precision": "Chacun reçoit la moitié", "immediat": [ { "k": "cash", "sem": -4 }, { "k": "vestiaire", "v": 1 }, { "k": "conseil", "v": 2 } ] },
           "suites": [] }
       ]
     },

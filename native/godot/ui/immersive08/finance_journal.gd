@@ -66,10 +66,10 @@ static func _page(app: Control, key: String, page: int, focus_id: String, altern
 ## Journal des mouvements : chaque ligne ouvre l'écran de sa catégorie ; le mouvement visé depuis la courbe est surligné.
 static func _ledger(card: Panel, app: Control, ledger: Array, limit: int, key: String, largeur: float) -> void:
 	var first := _pagination(app, card, ledger.size(), limit, key, largeur)
-	var droite_sorties := largeur - 30.0
+	var droite_sorties := largeur - 24.0
 	var droite_entrees := largeur - 250.0
 	var chip_x := largeur - (600.0 if largeur < 1700.0 else 900.0)
-	Brique._bloc(card, Rect2(10, 60, largeur - 20, 36), Charte.PANNEAU_2)
+	Brique._bloc(card, Rect2(8, 60, largeur - 16, 36), Charte.PANNEAU_2)
 	Brique._etiquette(card, 24, 84, "N°", 60)
 	# Compétition et journée dites une seule fois : en-tête pour la 1re ligne de la page, puis à chaque changement de journée.
 	var groupe_entete := ""

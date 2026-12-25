@@ -91,7 +91,9 @@ func _build() -> void:
 	trained = meta.get("trained", false)
 	# Été vécu jour après jour : aucune séance avant l'ouverture du calendrier (ui/seance_ete.gd).
 	ete = SeanceEte.mot(app.model)
-	locked = not app._live().is_empty() or meta.get("phase") == "ended" or not ete.is_empty()
+	# Programme de pré-saison : les semaines à venir se composent avant même la reprise (seul le calendrier s'ouvre).
+	var prepare: bool = app.model.get("calendarPlanning", {}).get("preSaison") is Dictionary and int(app.management_ui.get("immersive_training", {}).get("tab", 0)) not in [1, 2]
+	locked = not app._live().is_empty() or meta.get("phase") == "ended" or not (ete.is_empty() or prepare)
 	if not app.management_ui.get("immersive_training") is Dictionary:
 		app.management_ui.immersive_training = {}
 	state = app.management_ui.immersive_training

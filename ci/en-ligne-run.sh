@@ -69,7 +69,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   # « toutes » = vraiment toutes, sauf match-rendu (57 min sous llvmpipe : à demander à part).
   [[ "$quoi" == *" toutes "* ]] && quoi=" intro finitions fiche-club feuille-espoir reception reception-medicale presse meteo pilotage equipe vestiaire banque-images avis-staff prolongations-staff investissements sante proprietaire regles-financieres dilemmes comparateur creation centre derby audio "
   for q in $quoi; do
-    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement) ;;
+    case "$q" in intro|finitions|fiche-club|feuille-espoir|match-rendu|comparateur|audio|reception|reception-medicale|creation|derby|avis-staff|meteo|presse|banque-images|prolongations-staff|investissements|sante|proprietaire|regles-financieres|equipe|pilotage|vestiaire|dilemmes|centre|centres|mobilite|retour-club|menu-selection|groupe-selection|direct-seul|direct-fin|renvoi|frise-selections|plancher-pot|strategie-finances|mots-finances|precedemment|filet|coque|sauvegardes|ecrans|finances-recrutement|presaison) ;;
       *) echo "Capture inconnue : $q" >> "$out/echecs.txt"; echo "- ECHEC : capture inconnue $q" >> "$out/resume.md"; failed=1 ;; esac
   done
   veut() { [[ "$quoi" == *" $1 "* ]]; }
@@ -133,13 +133,18 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_APRES_MATCH_BILAN_CAPTURES="$cap/ecrans" node --test tests/godot-apres-match-bilan.cjs
   fi
   if veut finances-recrutement; then
-    for t in 720 900 1080; do
+    for t in 720 900 1080 1440; do
       mkdir -p "$cap/finances-recrutement"
       phase "captures Finances et Recrutement (hauteur $t)" "captures-finances-recrutement-$t.log" \
         env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/finances-recrutement" \
-        CD_ECRANS_VUES=finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-encours,recrutement-base-filtres,recrutement-base-vuedetaillee \
+        CD_ECRANS_VUES=finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-encours,recrutement-base-filtres,recrutement-base-vuedetaillee,recrutement-plein-filtres,recrutement-plein-puces,recrutement-plein-recherches \
         node scripts/captures-ecrans.cjs
     done
+  fi
+  if veut presaison; then
+    mkdir -p "$cap/presaison"
+    phase "captures pré-saison (Entraînement, La reprise ; 1280×720, 1440×900, 1920×1080)" captures-presaison.log \
+      env CD_REPRISE_UI_GRAPHICS=1 CD_REPRISE_UI_OUTPUT="$cap/presaison" node --test --test-name-pattern="Pré-saison" tests/godot-reprise.cjs
   fi
   if veut coque; then
     mkdir -p "$cap/coque"

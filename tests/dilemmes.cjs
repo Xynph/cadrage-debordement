@@ -272,6 +272,29 @@ test('Argent : une « semaine » est la vraie masse salariale hebdomadaire du cl
   try { assert.equal(D.montant(s, -4), Math.round(-4 * masse * 1000 / 52 / 10000) * 10000); } finally { delete globalThis.nativeAncienDilemmeSalaires; }
 });
 
+test('« Couper en deux » coûte moitié moins que les deux autres choix ; une ancienne ligne de journal garde son prix', () => {
+  const prix = () => {
+    const s = etat();
+    for (const i of [20, 21]) Object.assign(joueurs(s)[i], { age: 18, potential: 80 });
+    const d = ouvre(s, 'formation_ou_premiere'), choix = Object.fromEntries(D.vue(s).ouvert.options.map(o => [o.id, o.precision]));
+    const effets = D.decider(s, d.id, 'partager', AUJ).flatMap(e => e.effets), v = k => effets.find(e => e.k === k).v;
+    return { choix, sem: effets.find(e => e.k === 'cash').sem, conseil: v('conseil'), vestiaire: v('vestiaire') };
+  };
+  const autres = modele('formation_ou_premiere').options.filter(o => o.id !== 'partager').map(o => o.immediat.find(e => e.k === 'cash').sem);
+  assert.deepEqual(autres, [-4, -4], 'les deux autres choix ne bougent pas');
+  const neuf = prix();
+  assert.equal(neuf.sem, -2);
+  assert.equal(neuf.conseil, 1, 'la direction s’agace deux fois moins');
+  assert.equal(neuf.vestiaire, 1);
+  assert.notEqual(neuf.choix.partager.split('−')[1], neuf.choix.formation.split('−')[1], 'le prix affiché suit');
+  globalThis.nativeAncienDemiEnveloppe = true;
+  try {
+    const avant = prix();
+    assert.deepEqual([avant.sem, avant.conseil, avant.vestiaire], [-4, 2, 1]);
+    assert.equal(avant.choix.partager.split('−')[1], avant.choix.formation.split('−')[1]);
+  } finally { delete globalThis.nativeAncienDemiEnveloppe; }
+});
+
 test('Sauvegarde : un seul ouvert, dossiers stricts', () => {
   const s = etat();
   s.pressRelations.fanTrust = 40;
