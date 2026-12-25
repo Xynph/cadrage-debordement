@@ -17,7 +17,8 @@ function worldSchedule(){
    f.neutral&&f.venueRegion==='Europe'?'Europe/Paris':pacificTimezones[home?.key]??countryTimezones[home?.country]??'Europe/Paris');
   const kickoffUtc=f.kickoffUtc??null;
   const weekday=new Date(f.date+'T00:00:00Z').getUTCDay();
-  const kickoffLocal=f.kickoffLocal??(kickoffUtc?localTime(kickoffUtc,timezone):({0:'15:00',6:'16:00'}[weekday]??'19:30'));
+  // Amical : l'heure annoncée des semaines avant (section `amicaux`, plus bas : même valeur) reste celle du jour du match (25/12/2026 : 18:00 puis 16:00).
+  const kickoffLocal=f.kickoffLocal??(kickoffUtc?localTime(kickoffUtc,timezone):f.competitionId==='amical'?'18:00':({0:'15:00',6:'16:00'}[weekday]??'19:30'));
   const kickoffSource=f.kickoffSource??(f.kickoffLocal||kickoffUtc?'published':'simulated-not-official');
   const source=f.scheduleSource??'generated-game';
   const dateSource=f.dateStatus??f.dateSource??(source==='official-snapshot-provisional'?'published-provisional':

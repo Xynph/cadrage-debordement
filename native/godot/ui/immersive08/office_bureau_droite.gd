@@ -132,7 +132,8 @@ static func pas_calendrier() -> float:
 ## Nos rencontres (calendrier du club), dans l'ordre des dates.
 static func nos_matchs(model: Dictionary) -> Array:
 	var own: Variant = model.get("club", {}).get("id")
-	var liste: Array = model.get("calendar", []).filter(func(f: Variant): return f is Dictionary and (f.get("home", {}).get("id") == own or f.get("away", {}).get("id") == own))
+	# Amicaux à leur date : ce sont des matchs du club comme les autres, jusqu'au bloc « Prochain adversaire ».
+	var liste: Array = Amicaux.avec(model, model.get("calendar", [])).filter(func(f: Variant): return f is Dictionary and (f.get("home", {}).get("id") == own or f.get("away", {}).get("id") == own))
 	liste.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.get("date", "")) < str(b.get("date", "")) if str(a.get("date", "")) != str(b.get("date", "")) else int(a.get("week", 0)) < int(b.get("week", 0)))
 	return liste
 
@@ -153,7 +154,7 @@ static func _calendrier(card: Panel, app: Control, w: float, h: float) -> void:
 	var nombre := int((h - tete_h() - entete_tableau() - 4.0) / pc)
 	var liste := fenetre_calendrier(app.model, maxi(1, nombre))
 	var own: Variant = app.model.get("club", {}).get("id")
-	var next := P.next_fixture(app.model)
+	var next := prochain_match(app.model)
 	var y := tete_h()
 	var cols := _colonnes(w, [["DATE", 66.0, HORIZONTAL_ALIGNMENT_LEFT], ["CLUB", -1.0, HORIZONTAL_ALIGNMENT_LEFT], ["LIEU", 46.0, HORIZONTAL_ALIGNMENT_CENTER], ["RÉSULTAT", 96.0, HORIZONTAL_ALIGNMENT_CENTER]])
 	# Noms entiers : si le plus long ne tient pas, les autres colonnes se resserrent à leur contenu (jamais un nom coupé). Les chiffres

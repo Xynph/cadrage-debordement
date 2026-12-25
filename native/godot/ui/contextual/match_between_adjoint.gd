@@ -293,7 +293,12 @@ func _lecture_generale(direct: Dictionary) -> String:
 		var p := int(valeurs.possession[camp])
 		if p >= SEUIL_LECTURE: return "On a le ballon (%d %%) : cherchons maintenant à gagner la ligne d’avantage." % p
 		if p <= 100 - SEUIL_LECTURE: return "Ils ont davantage le ballon (%d %%) : une défense qui monte groupée les gênera." % (100 - p)
+	if ecart <= -15: return "Menés de %d points : il nous faut du jeu et des points, sans attendre." % -ecart
 	if ecart < 0: return "Menés de %d point%s, mais le match reste ouvert : pas de précipitation." % [-ecart, "s" if -ecart > 1 else ""]
+	if ecart > 0: return "On mène de %d point%s : restons disciplinés, ne leur rendons pas le match." % [ecart, "s" if ecart > 1 else ""]
+	# « Début de match » seulement au début : au-delà de 20 minutes, la phrase était dite à 23-7 jusqu'en seconde période.
+	var minute := float(_brut[1].get("minute", 0.0)) if _brut.size() > 1 and _brut[1] is Dictionary else 0.0
+	if minute >= 20.0: return "Rien n’est fait, on se tient : la prochaine occasion doit rapporter des points."
 	return "Début de match équilibré : j’observe leur organisation et je te signale le premier joueur en difficulté."
 
 ## Une phrase tirée des chiffres du moteur : qui domine depuis cinq minutes, la discipline.

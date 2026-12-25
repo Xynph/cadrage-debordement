@@ -361,7 +361,14 @@ func _bulle(b: Dictionary, i: int) -> Button:
 
 # ------------------------------------------------------------------ phrase de jeu en aplat coloré
 
-## Dernier fait marquant (essai, but, carton) : [sorte, texte, minute] ; [] sans fait.
+## Sigle de l'équipe d'un repère (« VMX ») ; "" si elle est inconnue.
+func _sigle(repere: Dictionary) -> String:
+	var equipes: Variant = _live().get("teams")
+	var k: Variant = repere.get("equipe")
+	if not (k is int or k is float) or not equipes is Array or int(k) < 0 or int(k) >= (equipes as Array).size() or not equipes[int(k)] is Dictionary: return ""
+	return preload("res://ui/game_skin.gd").club_abbr(equipes[int(k)])
+
+## Dernier fait marquant (essai, but, carton) : [sorte, texte, minute, sigle] ; [] sans fait.
 func _dernier_fait() -> Array:
 	var reperes: Array = _direct().get("reperes", []) if _direct().get("reperes") is Array else []
 	if reperes.is_empty() or not reperes[-1] is Dictionary: return []
@@ -371,9 +378,9 @@ func _dernier_fait() -> Array:
 	var minute := int(r.get("minute", 0))
 	if kind == "card":
 		var rouge := bool(r.get("rouge", false))
-		return ["rouge" if rouge else "jaune", ("Carton %s pour %s" % ["rouge" if rouge else "jaune", nom]) if not nom.is_empty() else "", minute]
-	if kind == "try": return ["essai", ("Essai de %s" % nom) if not nom.is_empty() else "", minute]
-	return ["but", ("%s passe les poteaux" % nom) if not nom.is_empty() else "", minute]
+		return ["rouge" if rouge else "jaune", ("Carton %s pour %s" % ["rouge" if rouge else "jaune", nom]) if not nom.is_empty() else "", minute, _sigle(r)]
+	if kind == "try": return ["essai", ("Essai de %s" % nom) if not nom.is_empty() else "", minute, _sigle(r)]
+	return ["but", ("%s passe les poteaux" % nom) if not nom.is_empty() else "", minute, _sigle(r)]
 
 func appliquer_phrase() -> void:
 	var cadre: Variant = between.get("phrase_fm")
@@ -388,6 +395,9 @@ func appliquer_phrase() -> void:
 	if recent and str(fait[0]) in ["jaune", "rouge"] and between.has_method("carton_en_cours") and not between.carton_en_cours(): recent = false
 	if recent: (etat as Label).text = str(fait[1])
 	var sorte := str(fait[0]) if recent else ""
+	var trait_v: Variant = between.get("phrase_trait_fm")
+	# Le liseré suit la possession, réécrite à chaque passe : sur un essai ou un carton il resterait à la couleur de l'autre équipe.
+	if not sorte.is_empty() and trait_v is ColorRect: (trait_v as ColorRect).color = Color(Charte.ENCRE, 0.6)
 	var cle := JSON.stringify([sorte, (etat as Label).text])
 	if cle == _cle_phrase: return
 	_cle_phrase = cle
@@ -400,7 +410,6 @@ func appliquer_phrase() -> void:
 	if ancienne != null:
 		ligne.remove_child(ancienne)
 		ancienne.queue_free()
-	var trait_v: Variant = between.get("phrase_trait_fm")
 	if sorte.is_empty():
 		panneau.add_theme_stylebox_override("panel", st)
 		return
@@ -408,7 +417,6 @@ func appliquer_phrase() -> void:
 	st.bg_color = couleur
 	panneau.add_theme_stylebox_override("panel", st)
 	(etat as Label).add_theme_color_override("font_color", Charte.ENCRE)
-	if trait_v is ColorRect: (trait_v as ColorRect).color = Color(Charte.ENCRE, 0.6)
 	var pastille := PanelContainer.new()
 	pastille.name = "MatchBetweenPlayLineTag"
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -426,6 +434,8 @@ func appliquer_phrase() -> void:
 		carte.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(carte)
 	else: h.add_child(_icone({"essai": "ball", "but": "target"}[sorte], couleur, 24))
-	h.add_child(_texte({"essai": "ESSAI", "but": "AU BUT", "jaune": "CARTON JAUNE", "rouge": "CARTON ROUGE"}[sorte], 18, couleur, true))
+	# Pour qui : même couleur pour les deux équipes, le sigle le dit (un essai encaissé se lisait comme un essai marqué).
+	var mot: String = {"essai": "ESSAI", "but": "AU BUT", "jaune": "CARTON JAUNE", "rouge": "CARTON ROUGE"}[sorte]
+	h.add_child(_texte(mot + (" · " + str(fait[3]) if not str(fait[3]).is_empty() else ""), 18, couleur, true))
 	ligne.add_child(pastille)
 	ligne.move_child(pastille, (etat as Label).get_index())

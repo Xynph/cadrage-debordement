@@ -170,10 +170,10 @@ static func prochain(model: Dictionary, aujourd_hui: String = "") -> Dictionary:
 	if suite.is_empty(): return {}
 	var jours := int(suite.jours)
 	if aujourd_hui.length() >= 10:
-		jours = Rebours.jours(aujourd_hui, str(load("res://ui/immersive08/projection.gd").next_fixture(model).get("date", "")))
+		jours = Rebours.jours(aujourd_hui, str(Rebours.rencontre(model).get("date", "")))
 	var delai := "Dans %d j" % jours
 	if jours <= 0:
-		var coup := str(load("res://ui/immersive08/projection.gd").next_fixture(model).get("kickoffLocal", ""))
+		var coup := str(Rebours.rencontre(model).get("kickoffLocal", ""))
 		delai = "Aujourd'hui" + (" " + coup if coup.length() == 5 else "")
 	elif jours == 1: delai = "Demain"
 	return {"adversaire": G.club_name(suite.adversaire), "sigle": G.club_abbr(suite.adversaire), "delai": delai}

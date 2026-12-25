@@ -78,6 +78,9 @@ func _etat(live: Dictionary, direct: Dictionary, equipes: Array) -> void:
 		sens_jeu.text = ("%s attaque %s" % [S.G.club_name(equipes[montre_p]), "vers la droite" if terrain.sens_ecran(montre_p) > 0.0 else "vers la gauche"]) if montre_p in [0, 1] and equipes.size() >= 2 and equipes[montre_p] is Dictionary else ""
 		etat.tooltip_text = sens_jeu.text
 		if is_instance_valid(phrase_trait_fm):
+			# Le liseré est à la couleur du club que la phrase nomme (« X a le ballon », « Touche pour X »).
+			for k in mini(2, equipes.size()):
+				if equipes[k] is Dictionary and etat.text.contains(S.G.club_name(equipes[k])): montre_p = k
 			var c_possession: Variant = (terrain.couleurs[montre_p] if montre_p in [0, 1] and terrain.couleurs.size() == 2 else Color(0, 0, 0, 0))
 			phrase_trait_fm.color = Charte.club_trait(c_possession) if montre_p in [0, 1] else Color(0, 0, 0, 0)
 	# Phrase de jeu en aplat (carton, essai, but) : reposée à chaque écriture de la ligne, pour que le texte et

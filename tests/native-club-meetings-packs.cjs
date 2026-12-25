@@ -47,6 +47,9 @@ try{
  const frozen=exported();
  for(const command of ['train','auto_lineup','begin_match','finish_round','next_season','set_tactics','recruit','advance_day']){const r=bad(command,{});assert.match(r.error,refusal,command);}
  assert.equal(exported(),frozen,'Les refus ne changent rien');
+ // Courrier, dilemme, imprévu : la réponse n'est plus arrêtée par le rendez-vous (25/12/2026) ; ici seul leur propre contrôle refuse.
+ for(const command of ['club_mail_reply','dilemme_decider','dilemme_revenir','imprevu_decider']){const r=bad(command,{id:'inconnu',choix:'x'});assert.doesNotMatch(r.error,refusal,command);}
+ assert.equal(exported(),frozen,'Une réponse inconnue ne change rien');
 
  // 4. Reprise : le rendez-vous et le pack survivent au redémarrage ; on repasse au pack de base pendant le rendez-vous.
  good('shutdown');bridge=createBridge({dataDir:path.join(root,'carriere')});good('snapshot');
