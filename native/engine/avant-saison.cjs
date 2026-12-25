@@ -63,10 +63,16 @@ function factory(){
  // « train » y est refusée au lieu d'ouvrir le calendrier (un clic sur « Effectuer la séance » faisait sauter l'été entier :
  // décisions de la préparation et amicaux confiés au staff) ; l'écran n'y propose plus la séance. Ligne « train » de journal
  // sans la marque `seanceEte`, et carrière sans reprise (outils, tests hérités) : la commande ouvre le calendrier, comme avant.
- const seancesSuspendues=s=>g.nativeAncienSeanceEte!==true&&!!pending(s)&&object(s.reprise);
+ // Carrière à programme de pré-saison (25/12/2026) : le groupe s'entraîne dès sa reprise ; avant elle, il est en congés.
+ const seancesSuspendues=s=>g.nativeAncienSeanceEte!==true&&!!pending(s)&&object(s.reprise)&&!repriseFaite(s);
+ const PS=s=>g.CDPreSaison&&g.CDPreSaison.actif(s)?g.CDPreSaison:null;
+ const repriseFaite=s=>{const c=PS(s)?.contexte(s,s.club);return !!c&&s.preseason.today>=c.rep;};
+ // Jour de la première séance pendant l'été vécu : reprise du club, ou ouverture du calendrier (carrière d'avant).
+ const premiereSeance=s=>PS(s)?.contexte(s,s.club)?.rep??opening(s);
  function open(s){
   if(s&&s.preseason!==undefined){
    if(follows(s))followTo(opening(s));
+   if(pending(s))PS(s)?.vivre(s,dayOf(s.preseason.today),dayOf(opening(s)));
    delete s.preseason;
   }
   return true;
@@ -78,7 +84,7 @@ function factory(){
   const next=dayOf(st.today)+1,avant=dayOf(st.today),fin=dayOf(opening(s));
   // Sélections d'abord : un match de la sélection dirigée refuse le jour suivant, la date du jeu ne bouge pas.
   if(follows(s))followTo(iso(Math.min(next,dayOf(opening(s)))));
-  if(next>=dayOf(opening(s)))open(s);else st.today=iso(next);
+  if(next>=dayOf(opening(s)))open(s);else{PS(s)?.vivre(s,avant,next);st.today=iso(next);}
   semainesRecruteur(s,avant,Math.min(next,fin));
   reponsesSelections();
   feuilleAmical(s);
@@ -120,7 +126,7 @@ function factory(){
    if(goal===dayOf(st.today))throw Error('Joue ton match international avant de changer de jour.');
   }
   const avant=dayOf(st.today),fin=dayOf(opening(s));
-  if(goal>=fin)open(s);else st.today=iso(goal);
+  if(goal>=fin)open(s);else{PS(s)?.vivre(s,avant,goal);st.today=iso(goal);}
   semainesRecruteur(s,avant,Math.min(goal,fin));
   reponsesSelections();
   feuilleAmical(s);
@@ -162,7 +168,7 @@ function factory(){
    Object.assign(wrapped,original);g[name]=wrapped;}
   return true;
  }
- const api=Object.freeze({goTo,summer,FIRST_DAY,create,pending,seancesSuspendues,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
+ const api=Object.freeze({goTo,summer,FIRST_DAY,create,pending,seancesSuspendues,premiereSeance,open,advanceDay,decorate,opening,follows,followDay,rebuildable,follow});
  g.CDPreseason=api;
  return {project,validate,execute,installHooks};
 }

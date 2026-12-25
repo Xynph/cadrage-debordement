@@ -280,7 +280,7 @@ function factory(){
   }
   return true;
  }
- return {project,validate,execute,installHooks,...api,
+ return {project,validate,execute,installHooks,soigner,...api,
   // Pour les tests : règles pures sur un état fourni.
   _tests:{repartition,cibles,salaireSemaine,niveauAttendu,avis,soigner,progresser,paie,assurer}};
 }

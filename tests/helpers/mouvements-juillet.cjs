@@ -142,6 +142,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'attributionMatch', date: '2026-12-22' }, // tireur et fautif nommés dans le journal du match
   { marque: 'relaisSuspendu', date: '2026-12-25' }, // feuille du staff : un suspendu ne relaie plus un international au repos
   { marque: 'doublonPostes', date: '2026-12-25' }, // XV type de la semaine de doublon : chacun à son poste
+  { marque: 'demiEnveloppe', date: '2026-12-25' }, // « Couper en deux » moitié moins cher : ces bases n'ont pas de dilemme
   { marque: 'dilemmeSalaires', date: '2026-12-25' }, // argent des dilemmes : ces bases n'ont pas de dilemme
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
 ];

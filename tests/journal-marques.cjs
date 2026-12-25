@@ -72,6 +72,7 @@ const ANCIEN = [
   ["nativeAncienRelaisSuspendu", "replay.relaisSuspendu!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienDoublonPostes", "replay.doublonPostes!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienDilemmeSalaires", "replay.dilemmeSalaires!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienDemiEnveloppe", "replay.demiEnveloppe!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienGroupeSelection", "replay.c==='national_set_groupe'&&replay.groupeSelection!==true"],
   ["nativeAncienBerceaux", "replay.berceaux!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienConsignesCapitaine", "replay.c==='new_career'&&replay.consignesCapitaine!==true"],
@@ -116,7 +117,7 @@ for (const c of commandes) {
   assert.deepStrictEqual(docVide, [], 'marques sans explication dans journal-marques.cjs');
   // annonceListe et directSelectionSeul : marques de création, écrites sur la seule ligne new_career et lues une fois (worker.cjs → initialize) pour poser
   // `S.national.annonce` et `S.national.directSeul` ; ensuite c'est la carrière qui porte la règle, aucun drapeau « ancien » par ligne à décoder.
-  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'courrierSansLimite', 'courrierSansPlafond', 'annonceListe', 'directSelectionSeul', 'choixFormation', 'prixFidelisation'];
+  const HORS_TABLE = ['semaineDoublon', 'defisConseil', 'courrierSansLimite', 'courrierSansPlafond', 'annonceListe', 'directSelectionSeul', 'choixFormation', 'prixFidelisation', 'preSaison'];
   const orphelines = [...documentees].filter(d => !MARQUES.some(m => m.marque === d) && !HORS_TABLE.includes(d));
   assert.deepStrictEqual(orphelines, [], 'marques documentées absentes de la table');
 }
