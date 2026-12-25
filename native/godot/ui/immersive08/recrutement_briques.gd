@@ -4,6 +4,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const Esp = preload("res://ui/espacements.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 
 const ORANGE := Color("ffb257")
@@ -56,12 +57,12 @@ static func rangee(parent: Node, x: float, y: float, large: float, choix: Array,
 	var cx := x
 	var cy := y
 	for c: Array in choix:
-		var l := maxf(haut, largeur(str(c[0]), taille) + 36.0)
+		var l := maxf(haut, largeur(str(c[0]), taille) + 32.0)
 		if cx + l > x + large and cx > x:
 			cx = x
-			cy += haut + 10.0
+			cy += haut + Esp.LIGNE
 		pilule(parent, Rect2(cx, cy, l, haut), str(c[0]), str(c[1]), c[3], bool(c[2]), taille, Charte.PANNEAU_3)
-		cx += l + 10.0
+		cx += l + Esp.LIGNE
 	return cy + haut
 
 static func intertitre(parent: Node, x: float, base: float, valeur: String) -> Label:

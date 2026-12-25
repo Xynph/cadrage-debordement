@@ -33,7 +33,7 @@ const BANDEAU_H := 176.0
 
 static func _mercato(app: Control, canvas: Control, zone: Rect2, ledger: Array) -> void:
 	_bandeau(app, canvas, Rect2(zone.position.x, zone.position.y, zone.size.x, BANDEAU_H))
-	_tableau(app, canvas, Rect2(zone.position.x, zone.position.y + BANDEAU_H + 16.0, zone.size.x, zone.size.y - BANDEAU_H - 16.0), ledger)
+	_tableau(app, canvas, Rect2(zone.position.x, zone.position.y + BANDEAU_H + 24.0, zone.size.x, zone.size.y - BANDEAU_H - 24.0), ledger)
 
 # ---- Bandeau -------------------------------------------------------------------------------------------------------
 
@@ -176,7 +176,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	var panneau := Brique._panneau(canvas, zone, "Mercato par poste", "FinanceTransferPositions")
 	var mouvements := ledger.filter(func(entree: Dictionary): return Journal._category(str(entree.get("title", "")))[0] == "Contrat").size()
 	var texte := P.plural(mouvements, "mouvement enregistré", "mouvements enregistrés")
-	var droite := largeur - 20.0
+	var droite := largeur - 24.0
 	Brique._bouton(panneau, Rect2(droite - 190, 12, 190, 40), "Contrats", func(): F._open_wages(app, false), "lien", "arrow", "FinanceTransferContracts")
 	droite -= 206.0 + Pieces.largeur_pastille(texte, "renew")
 	Pieces.pastille(panneau, droite, 15, texte, "renew", "FinanceTransferMoves", "Contrats et transferts passés en caisse", Charte.IVOIRE, Charte.PANNEAU_3, func(): F._ouvrir_onglet(app, "cash"))
@@ -186,7 +186,7 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 	if etroit: col = {"numero": 24.0, "poste": 190.0, "effectif": 560.0, "niveau": 950.0, "fins": 1060.0, "marche": 1690.0, "chercher": 2030.0}
 	var saison := int(app.model.get("meta", {}).get("season", 1))
 	var titres := {"numero": "N°", "poste": "Poste", "effectif": "Effectif", "niveau": "Niv.", "fins": "Fin de contrat %s" % G.contract_year(saison), "mouv": "Mouv.", "marche": "Accessibles au marché", "staff": "Staff"}
-	Brique._bloc(panneau, Rect2(10, 64, largeur - 20, 34), Charte.PANNEAU_2)
+	Brique._bloc(panneau, Rect2(8, 64, largeur - 16, 34), Charte.PANNEAU_2)
 	for cle: String in titres:
 		if col.has(cle): D.text(panneau, col[cle], 87, str(titres[cle]).to_upper(), 16, Charte.IVOIRE_2, 700, 420)
 	var besoins: Array = app.model.get("decisions", {}).get("recruitment", {}).get("needs", [])
@@ -205,8 +205,8 @@ static func _tableau(app: Control, canvas: Control, zone: Rect2, ledger: Array) 
 		var cy := y + h * .5
 		var poste := poste_cherche(besoins, ligne[2])
 		var chercher := func(): Decisions.open_market_position(app, poste)
-		Brique._rayer(panneau, Rect2(10, y, largeur - 20, h), i)
-		Brique._zone(panneau, Rect2(10, y, largeur - 20, h - 2), chercher, "FinancePosteRow%d" % i, "Chercher au Recrutement · " + poste, true)
+		Brique._rayer(panneau, Rect2(8, y, largeur - 16, h), i)
+		Brique._zone(panneau, Rect2(8, y, largeur - 16, h - 2), chercher, "FinancePosteRow%d" % i, "Chercher au Recrutement · " + poste, true)
 		var numero := D.rect(panneau, Rect2(col.numero, cy - 24, 130, 48), Charte.PANNEAU_3, 10)
 		D.text(numero, 65, 33, ligne[0], 24, Charte.IVOIRE_2, 800, 126, HORIZONTAL_ALIGNMENT_CENTER)
 		D.text(panneau, col.poste, cy + (-2 if etroit else 10), str(ligne[1]).to_upper(), 28, Charte.IVOIRE, 800, col.effectif - col.poste - 10)

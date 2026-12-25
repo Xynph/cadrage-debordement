@@ -192,10 +192,10 @@ static func construire_plan(page: Control, app: Control) -> void:
 			b.add_theme_stylebox_override("normal", C.box(Charte.PANNEAU, Color.TRANSPARENT, Charte.RAYON_PILULE, 8))
 		b.pressed.connect(func(): _regler(app, "plan_saison", k, "PlanEffectifSaison%d" % k))
 		page.add_child(b)
-		D.place(b, Rect2(x, 96, largeur, h))
+		D.place(b, Rect2(x, Onglets.HAUT, largeur, h))
 		x += largeur + 8.0
 
-	var zone := Rect2(0, 170, 1230, hauteur(app) - 170)
+	var zone := Rect2(0, 166, 1232, hauteur(app) - 166)
 	_pelouse(page, zone, "PlanEffectifTerrain")
 	var numeros_choisis: Array = Plan.POSTES[choisi].n
 	for n: int in PLACES:
@@ -224,11 +224,11 @@ static func construire_plan(page: Control, app: Control) -> void:
 	_liste_poste(page, app, ordres[choisi], choisi, saison, decalage)
 
 static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, saison: int, decalage: int) -> void:
-	var zone := Rect2(1248, 96, LARGEUR - 1248, hauteur(app) - 96)
+	var zone := Rect2(1248, Onglets.HAUT, LARGEUR - 1248, hauteur(app) - Onglets.HAUT)
 	var panneau := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	panneau.name = "PlanEffectifListe"
 	panneau.mouse_filter = Control.MOUSE_FILTER_PASS
-	var titre := Kit.titre_page(panneau, 30, 64, Effectif.position_label(str(Plan.POSTES[i].nom)).to_upper(), 44, 640)
+	var titre := Kit.titre_page(panneau, 24, 64, Effectif.position_label(str(Plan.POSTES[i].nom)).to_upper(), 44, 640)
 	titre.name = "PlanEffectifPoste"
 	titre.tooltip_text = ""
 	for entete: Array in [["Poste", X_POSTE], ["Niv.", X_NIV], ["Pot.", X_POT]]:
@@ -297,7 +297,7 @@ static func _liste_poste(page: Control, app: Control, o: Dictionary, i: int, sai
 		var maillot := int(app.management_ui.market.get("plan_numero", 12))
 		ouvrir_recherche(app, maillot, "Depuis le plan d’effectif · %s" % Plan.POSTES[i].nom))
 	panneau.add_child(chercher)
-	D.place(chercher, Rect2(30, zone.size.y - 96, zone.size.x - 60, 72))
+	D.place(chercher, Rect2(24, zone.size.y - 96, zone.size.x - 48, 72))
 
 ## Ouvre la fenêtre « Nouvelle recherche » sur l'onglet Recherches, le poste préchoisi (`maillot` > 0) et d'où l'on vient.
 static func ouvrir_recherche(app: Control, maillot: int, depuis: String) -> void:
@@ -337,7 +337,7 @@ static func construire_xv(page: Control, app: Control) -> void:
 	var places := placer(Plan.ordres(Plan.projection(app.model, 0)))
 	var jeunes := espoirs(app, places)
 	var bas := hauteur(app)
-	var zone := Rect2(0, 96, LARGEUR, bas - 96)
+	var zone := Rect2(0, Onglets.HAUT, LARGEUR, bas - Onglets.HAUT)
 	_pelouse(page, zone, "MeilleurXVTerrain")
 	var somme := 0.0
 	var position := 0.0

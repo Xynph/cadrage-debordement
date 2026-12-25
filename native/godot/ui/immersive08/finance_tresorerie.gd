@@ -60,7 +60,7 @@ static func _signe(montant: float, texte: String) -> String:
 static func construire(app: Control, canvas: Control, zone: Rect2, ledger: Array, v: Dictionary) -> void:
 	var haut := 444.0
 	_courbe(app, canvas, Brique._panneau(canvas, Rect2(zone.position.x, zone.position.y, zone.size.x, haut), "Solde de la saison", "FinanceChart"), zone.size.x, haut, ledger, v)
-	var y := zone.position.y + haut + 16.0
+	var y := zone.position.y + haut + 24.0
 	var hauteur := zone.end.y - y
 	var moitie := (zone.size.x - 16.0) / 2.0
 	_familles(app, Brique._panneau(canvas, Rect2(zone.position.x, y, moitie, hauteur), "D’où vient, où va l’argent", "FinanceJournalTotals"), ledger, moitie)
@@ -335,7 +335,7 @@ static func _familles(app: Control, carte: Panel, ledger: Array, largeur: float)
 		D.rect(carte, Rect2(300, m - 5, barre, 10), Charte.PANNEAU_3, 5).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		D.rect(carte, Rect2(300, m - 5, maxf(8.0, barre * absf(montant) / plus_grande), 10), f[1], 5).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Brique._titre(carte, largeur - 224, m + 8, _signe(montant, G.euros(absf(montant))), 23, Charte.GAIN if montant > 0.0 else Charte.PERTE, 170, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(carte, largeur - 26, m + 7, str(DESTINATIONS[f[3]]) + " →", 18, Charte.IVOIRE_2, 180, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(carte, largeur - 24, m + 7, str(DESTINATIONS[f[3]]) + " →", 18, Charte.IVOIRE_2, 180, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 # ---------------------------------------------------------------- journal
 
@@ -368,7 +368,7 @@ static func _journal(app: Control, carte: Panel, ledger: Array, largeur: float) 
 		if parties.size() >= 3 and parties[1].begins_with("Journée"):
 			journee = "J" + parties[1].trim_prefix("Journée").strip_edges()
 			libelle = " · ".join(parties.slice(2))
-		Brique._texte(carte, 26, m + 7, journee, 18, Charte.IVOIRE_2, 56).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(carte, 24, m + 7, journee, 18, Charte.IVOIRE_2, 56).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		U.icon(carte, f[2], Vector2(88, m - 11), f[1], 21)
 		# La ligne visée par un lien garde son libellé complet.
 		if selectionne: libelle = titre
@@ -381,4 +381,4 @@ static func _journal(app: Control, carte: Panel, ledger: Array, largeur: float) 
 			texte.set_meta("ledger_entry", e.duplicate(true))
 			texte.accessibility_name = "Mouvement n° %d · %s · %s" % [choisi + 1, titre, G.euros(montant)]
 		Brique._titre(carte, largeur - 246, m + 8, _signe(montant, G.euros(absf(montant))), 21, Charte.GAIN if montant > 0.0 else Charte.PERTE if montant < 0.0 else Charte.IVOIRE_2, 170, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Brique._texte(carte, largeur - 20, m + 7, str(DESTINATIONS[f[3]]) + " →", 17, Charte.IVOIRE_2, 214, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Brique._texte(carte, largeur - 24, m + 7, str(DESTINATIONS[f[3]]) + " →", 17, Charte.IVOIRE_2, 214, HORIZONTAL_ALIGNMENT_RIGHT).mouse_filter = Control.MOUSE_FILTER_IGNORE

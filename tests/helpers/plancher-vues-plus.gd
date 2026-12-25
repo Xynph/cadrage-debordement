@@ -68,6 +68,15 @@ const VUES_PLUS := [
 	"plus-affaires-en-cours|o:recrutement,affaires",
 ]
 
+## Vues à la demande : jouées seulement si CD_PLANCHER_VUES les nomme (captures), jamais dans la suite. Elles remplissent la carrière
+## jetable du contrôle : filtres actifs (volet laissé ouvert par la vue recrutement-base-filtres, à nommer aussi), puis quatre
+## recherches lancées.
+const VUES_DEMANDE := [
+	"recrutement-plein-filtres|r:Recrutement;b:MarketTabBase;b:BaseFiltrePoste_0;b:BaseFiltrePoste_1;b:BaseFiltreFin_2027;b:BaseFiltre_apte",
+	"recrutement-plein-puces|r:Recrutement;b:MarketTabBase;b:BaseVoir",
+	"recrutement-plein-recherches|r:Recrutement;b:MarketTabRecherches;o:recherche;b:NouvellePoste_11;b:NouvelleEnvoyer;o:recherche;b:NouvellePoste_3;b:NouvelleEnvoyer;o:recherche;b:NouvellePoste_10;b:NouvelleEnvoyer;o:recherche;b:NouvellePoste_6;b:NouvelleEnvoyer",
+]
+
 ## Vues écrites d'après les boutons relevés à l'écran mais PAS encore vues ouvertes (un seul essai a pu tourner) : à passer
 ## dans VUES_PLUS une par une après un lancement (CD_PLANCHER_VUES=nom) ; une vue qui ne s'ouvre pas échoue sur « vue atteinte ».
 const VUES_A_VERIFIER := [

@@ -11,6 +11,7 @@ const G = preload("res://ui/game_skin.gd")
 const Charte = preload("res://ui/charte.gd")
 const Budget = preload("res://ui/transfer_budget.gd")
 const Brique = preload("res://ui/immersive08/finance_briques.gd")
+const Esp = preload("res://ui/espacements.gd")
 const Pieces = preload("res://ui/immersive08/petites_pieces.gd")
 
 const Y := 76.0
@@ -72,21 +73,21 @@ static func barre(app: Control, canvas: Control, onglets: Array, courant: String
 		carte.pressed.connect(ouvrir.bind(cle))
 		canvas.add_child(carte)
 		D.place(carte, Rect2(i * (largeur + ECART), Y, largeur, HAUTEUR))
-		var libelle := D.text(carte, 22, 38, str(onglets[i][1]).to_upper(), 22, Charte.PANNEAU if choisi else Charte.IVOIRE_2, 700, largeur - 40)
+		var libelle := D.text(carte, Esp.BORD, 38, str(onglets[i][1]).to_upper(), 22, Charte.PANNEAU if choisi else Charte.IVOIRE_2, 700, largeur - 40)
 		libelle.name = "FinanceTabTitre_" + cle
 		libelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if cle == "summary":
 			# Verdict de la semaine : pastille teintée, forme et mot (la couleur jamais seule).
 			var texte := str(valeur[0])
-			var l := minf(largeur - 36.0, Charte.TITRE_GRAS.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(28)).x / C.density + 74.0)
-			var pilule := D.rect(carte, Rect2(18, 52, l, 46), Charte.PANNEAU.lerp(valeur[1], .22 if choisi else .18), Charte.RAYON_PILULE)
+			var l := minf(largeur - 40.0, Charte.TITRE_GRAS.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, C.font_px(28)).x / C.density + 74.0)
+			var pilule := D.rect(carte, Rect2(Esp.BORD, 52, l, 46), Charte.PANNEAU.lerp(valeur[1], .22 if choisi else .18), Charte.RAYON_PILULE)
 			pilule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			Brique._symbole(pilule, Rect2(16, 11, 24, 24), Brique._forme_palier(palier) if palier >= 0 else "exclam", valeur[1])
 			var mot := D.text(pilule, 50, 33, texte, 28, valeur[1], 800, l - 62)
 			mot.name = "FinanceTabVerdict"
 			mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		else:
-			var chiffre := D.text(carte, 22, 92, str(valeur[0]), 42, Charte.PANNEAU if choisi else valeur[1], 800, largeur - 36)
+			var chiffre := D.text(carte, Esp.BORD, 92, str(valeur[0]), 42, Charte.PANNEAU if choisi else valeur[1], 800, largeur - 36)
 			chiffre.add_theme_font_override("font", Charte.TITRE_EXTRA)
 			chiffre.name = "FinanceTabValeur_" + cle
 			chiffre.mouse_filter = Control.MOUSE_FILTER_IGNORE
