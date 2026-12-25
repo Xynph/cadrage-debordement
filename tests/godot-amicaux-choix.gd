@@ -213,11 +213,39 @@ func run() -> void:
 	await joue()
 	finish()
 
+func attendu() -> bool:
+	for d: Dictionary in app.model.clubLife.reprise.get("decisions", []):
+		if str(d.get("key", "")) == "amicaux": return bool(d.get("pending", false))
+	return false
+
+## Programme pas encore arrêté : rien n'est coché, et un clic sur la proposition par défaut la valide (25/12/2026 : déjà
+## cochée, son clic ne faisait rien et « Continuer » ramenait ici sans fin).
+func a_valider(cle: String) -> void:
+	check(attendu(), cle + " : programme encore à valider")
+	check(noeud("AmicalAValider_1") != null, cle + " : « À valider » dans la colonne")
+	var m: Dictionary = amicaux()[1]
+	var k := -1
+	for n in m.proposals.size():
+		if int(m.proposals[n].adv) == int(m.adv) and bool(m.proposals[n].dom) == bool(m.dom): k = n
+	check(k >= 0, cle + " : la proposition par défaut est dans la liste")
+	if k < 0: return
+	var rond := noeud("AmicalRond_1_%d" % k) as Panel
+	var fond := rond.get_theme_stylebox("panel") as StyleBoxFlat if rond != null else null
+	check(fond != null and fond.bg_color.a < .01, cle + " : proposition cerclée, pas cochée")
+	await cliquer("AmicalProposition_1_%d" % k, Vector2(.05, .5))
+	check(not attendu() and int(amicaux()[1].adv) == int(m.adv), cle + " : un clic sur la proposition par défaut valide")
+	check(noeud("AmicalAValider_1") == null, cle + " : plus rien à valider")
+	rond = noeud("AmicalRond_1_%d" % k) as Panel
+	fond = rond.get_theme_stylebox("panel") as StyleBoxFlat if rond != null else null
+	check(fond != null and fond.bg_color.a > .9, cle + " : l'adversaire est coché une fois validé")
+
 ## Toulouse porte l'identifiant 0 : un clic le choisit, aucune date ne se perd.
 func toulouse() -> void:
 	await nouvelle_carriere(1)
 	await resolution(Vector2i(1920, 1080))
 	await ouvrir()
+	# Reprise plus tard que l'ouverture de la carrière : le programme n'est pas encore arrêté (l'aide de test ne tranche que l'échéance du jour).
+	await a_valider("Bordeaux")
 	# L'adversaire par défaut dépend des effectifs de la partie : on prend Toulouse là où il est proposé.
 	var i := -1
 	var j := -1

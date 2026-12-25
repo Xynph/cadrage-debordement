@@ -6,6 +6,8 @@
 //  - `etat` / `precedente` : la sauvegarde d'avant (`donnees-precedentes.json`) est-elle lisible, et de quelle carrière ?
 //  - `command` (`restore_previous`) : reprendre cette sauvegarde. Le fichier abîmé est gardé sous un autre nom,
 //    rien n'est effacé, et le moteur est relancé pour la charger par le chemin habituel (mêmes contrôles).
+//    Carrière ouverte et bloquée (filet-anti-blocage.cjs, 25/12/2026) : même commande avec `confirmed` et le `repere` de la
+//    sauvegarde proposée ; la partie en cours est rangée dans « Mes carrières » (career-slots.cjs, `previous`).
 const { execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
@@ -102,6 +104,18 @@ function precedente(dataDir) {
   return vue.etat === 'lisible' ? { savedAt: vue.savedAt } : null;
 }
 
+// Sauvegarde précédente de la carrière `carriere` (repère rendu par `identite`) : { saved, savedAt, repere }, sinon null (absente,
+// illisible, autre carrière). `repere` : ce fichier-là ; une autre sauvegarde l'a remplacé, il change.
+function precedenteDe(dataDir, carriere) {
+  if (typeof carriere !== 'string' || !/^(graine|club):/.test(carriere)) return null;
+  const vue = etat(dataDir);
+  if (vue.etat !== 'lisible' || vue.identite !== carriere) return null;
+  try {
+    const file = path.join(dataDir, PRECEDENTE), s = fs.lstatSync(file, { bigint: true });
+    return { saved: JSON.parse(patienter(() => profileSafetyFactory.createStore(dataDir).readProfile(file)).toString('utf8')), savedAt: vue.savedAt, repere: [s.ino, s.size, s.mtimeNs].join('-') };
+  } catch { return null; }
+}
+
 // Nom sous lequel une sauvegarde précédente est mise à l'abri : plus jamais recouverte par la carrière ouverte.
 const nomConserve = () => 'donnees-precedentes-conservees-' + randomUUID() + '.json';
 
@@ -128,7 +142,10 @@ function command(request, host) {
   try {
     const avant = snapshot();
     if (!avant.ok) return avant;
-    if (!avant.model?.meta?.recoveryRequired) throw Error('Aucune sauvegarde à reprendre.');
+    if (!avant.model?.meta?.recoveryRequired) {
+      if (request.payload?.confirmed !== true) throw Error('Aucune sauvegarde à reprendre.');
+      return require('./career-slots.cjs').command({ id, payload: { ...request.payload, action: 'previous' } }, host);
+    }
     if (!precedente(dataDir)) throw Error('Sauvegarde précédente introuvable.');
     const principal = path.join(dataDir, PRINCIPAL), secours = path.join(dataDir, PRECEDENTE);
     const garde = path.join(dataDir, 'donnees-endommagees-' + randomUUID() + '.json');
@@ -154,4 +171,4 @@ function command(request, host) {
   }
 }
 
-module.exports = { command, causeClaire, profilIllisible, precedente, etat, identite, patienter, nomConserve, proprietaireVivant, debutProcessus, MARGE_MS };
+module.exports = { command, causeClaire, profilIllisible, precedente, precedenteDe, etat, identite, patienter, nomConserve, proprietaireVivant, debutProcessus, MARGE_MS };

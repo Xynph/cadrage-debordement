@@ -289,6 +289,9 @@ func _adapt() -> void:
 
 func _reprendre_place() -> void:
 	var place: Vector2 = get_meta("place")
+	# Fenêtre plus haute que 16:9 : la liste prend la place libre jusqu'au pied de page.
+	var defile: Variant = app.get("body_scroll")
+	if defile is ScrollContainer and is_instance_valid(defile): place.y = maxf(place.y, (defile as ScrollContainer).size.y - position.y - C.px(40))
 	if size.distance_to(place.max(get_combined_minimum_size())) > .5: size = place
 
 func _button(text: String, id: String, action: Callable) -> Button:

@@ -2,7 +2,7 @@
 // Filet anti-blocage dans le vrai jeu : ce que le joueur lit quand une journée ou une décision ne peut pas être enregistrée, et
 // ce qu'il peut faire ensuite. Vraie carrière Monde, vrai moteur lancé par Godot ; seule la faute est posée (forme d'un joueur
 // à 250), par un préchargement du moteur : 1. une journée dont le tirage est refusé ; 2. une journée refusée quel que soit le
-// tirage tant que la consigne d'attaque ne change pas ; 3. une décision fautive.
+// tirage tant que la consigne d'attaque ne change pas, retour à la sauvegarde précédente compris ; 3. une décision fautive.
 // Outil de captures et de contrôle à la demande : bash ci/en-ligne.sh --captures filet. Le moteur seul est gardé en CI par
 // tests/filet-anti-blocage, filet-sans-perte et filet-autre-tirage.
 // Captures en affichage graphique : CD_FILET_GRAPHICS=1 CD_FILET_OUTPUT=<dossier>.
@@ -43,7 +43,7 @@ test('Filet anti-blocage : message lisible et partie jouable ensuite, dans le vr
     const fenetre = [...(process.platform === 'win32' ? [] : ['--display-driver', 'x11']), '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080'];
     const args = [...(graphique ? fenetre : ['--headless']), '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'captures-filet.gd')];
     const xvfb = graphique && process.platform !== 'win32' && !process.env.DISPLAY;
-    const r = spawnSync(xvfb ? 'xvfb-run' : godot, xvfb ? ['-a', '-s', '-screen 0 2560x1440x24', godot, ...args] : args, { cwd: racine, encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 26,
+    const r = spawnSync(xvfb ? 'xvfb-run' : godot, xvfb ? ['-a', '-s', '-screen 0 2560x1440x24', godot, ...args] : args, { cwd: racine, encoding: 'utf8', timeout: 1100000, maxBuffer: 1 << 26,
       env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_HARNAIS_COURRIER_LU: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_FILET_OUTPUT: sortie,
         NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require "' + precharge.replaceAll('\\', '/') + '"').trim(), CD_FILET_ESSAI: JSON.stringify({ depart, ids, defense }) } });
     const journal = (r.stdout || '') + (r.stderr || '');

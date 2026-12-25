@@ -22,9 +22,15 @@ static func jours(de: String, a: String) -> int:
 static func texte(n: int) -> String:
 	return "AUJ." if n <= 0 else "J-%d" % n
 
+## Rencontre qui vient, amical compris (avant le 25/12/2026, la barre annonçait la 1re journée « dans 35 j » à deux semaines
+## d'un amical, que le Bureau et la fenêtre TRAITEMENT montraient, eux, comme prochain match).
+static func rencontre(model: Dictionary) -> Dictionary:
+	var amical := Amicaux.prochain(model)
+	return amical if not amical.is_empty() else P.next_fixture(model)
+
 ## Prochain match du club : {adversaire, domicile, jours} ou {}.
 static func prochain(model: Dictionary) -> Dictionary:
-	var f := P.next_fixture(model)
+	var f := rencontre(model)
 	if f.is_empty(): return {}
 	var nous := str(model.club.get("id", "")) if model.get("club") is Dictionary else ""
 	var h: Dictionary = f.get("home", {}) if f.get("home") is Dictionary else {}
@@ -50,9 +56,11 @@ static func poser(barre: Control, app: Control, droite: float, hauteur: float, y
 	if court and place < COURTE + ECART: return 0.0
 	var largeur := COURTE if court else PLEINE
 	var bouton: Button = style.call("ImmersiveMatchCountdown", true, Charte.RAYON_PILULE)
-	bouton.accessibility_name = "Avant-match · %s · %s" % [texte(int(suite.jours)), G.club_name(suite.adversaire)]
+	# Un amical à venir n'a pas encore d'avant-match (il s'ouvre le jour venu) : le compte à rebours mène à sa date.
+	var amical := not Amicaux.prochain(app.model).is_empty() and int(suite.jours) > 0
+	bouton.accessibility_name = ("Calendrier · Amical · %s · %s" if amical else "Avant-match · %s · %s") % [texte(int(suite.jours)), G.club_name(suite.adversaire)]
 	bouton.tooltip_text = bouton.accessibility_name
-	bouton.pressed.connect(func(): app._navigate("Match"))
+	bouton.pressed.connect(func(): app._navigate("Calendrier" if amical else "Match"))
 	barre.add_child(bouton)
 	D.place(bouton, Rect2(droite - largeur, y, largeur, hauteur))
 	_ecusson(bouton, suite.adversaire, Rect2(10, (hauteur - 40) / 2.0, 40, 40))

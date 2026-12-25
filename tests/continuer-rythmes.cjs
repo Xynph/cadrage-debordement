@@ -78,7 +78,7 @@ const COURRIERS = [
   // Règle « un courrier est arrivé » (réglage courrier:true, règle du courrier du jeu) : Express ne s'arrête plus dessus.
   ['courrier arrivé en Réception, règle courrier:true', { ...base, boite: [{ id: 'b1', sujet: 'Un courrier' }] }, { express: RIEN, equilibre: 'message', complet: 'message' }, { reglages: { courrier: true } }],
   // Lettres du conseil (24/12/2026) : un avertissement, un ultimatum ou un renvoi se voit toujours, même en Express, même sans réponse attendue.
-  ...['renvoi_avertissement', 'renvoi_ultimatum', 'renvoi_conseil'].map(type => ['lettre du conseil : ' + type, { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type, expediteur: 'Le président' }] }, tous('info:courrier:info')]),
+  ...['renvoi_avertissement', 'renvoi_mi_saison', 'renvoi_ultimatum', 'renvoi_conseil'].map(type => ['lettre du conseil : ' + type, { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type, expediteur: 'Le président' }] }, tous('info:courrier:info')]),
   ['lettre du conseil avec ignorer:[info]', { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type: 'renvoi_avertissement' }] }, tous('info:courrier:info'), { reglages: { ignorer: ['info'] } }],
   ['lettre du conseil déjà vue hier', { ...base, boite: [{ id: 'b2', sujet: 'Le conseil', type: 'renvoi_avertissement' }] }, tous(RIEN), { before: { ...hier, boite: [{ id: 'b2', sujet: 'Le conseil', type: 'renvoi_avertissement' }] } }],
   ['ultimatum qui attend une réponse : un seul arrêt', { ...base, boite: [{ id: 'm1', sujet: 'Ultimatum', type: 'renvoi_ultimatum' }], courrier: [mail('m1', 'action', 1)] }, tous(ACTION)],

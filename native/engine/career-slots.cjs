@@ -24,7 +24,7 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { checkProfileSize, createStore } = require('./profile-safety.cjs');
 const { materialize, TEXTS } = require('./model-delta.cjs');
-const { causeClaire, etat, identite, nomConserve } = require('./profil-secours.cjs');
+const { causeClaire, etat, identite, nomConserve, precedenteDe } = require('./profil-secours.cjs');
 
 const CAREER_KEYS = ['bdt-v1', 'bdt-backup-v1', 'bdt-before-import', 'bdt-recovery-invalid', 'bdt-backup-development', 'bdt-backup-economy', 'bdt-matchday-pending', 'bdt-exported-at'];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -370,6 +370,24 @@ function retirer(dataDir, name) {
   fs.renameSync(path.join(root(dataDir), name), path.join(root(dataDir), '.supprimee-' + randomUUID()));
   for (const reste of fs.readdirSync(root(dataDir))) if (reste.startsWith('.supprimee-')) jeter(path.join(root(dataDir), reste));
 }
+// Retour à la sauvegarde précédente (carrière bloquée, filet-anti-blocage.cjs) : elle devient d'abord une carrière rangée, puis
+// s'ouvre comme les autres ; la partie en cours est rangée. Copie écrite avant tout enregistrement : celui-ci remplace la
+// sauvegarde précédente. Coupure à n'importe quel moment : les deux parties sont sur le disque et dans la liste.
+function sortirPrecedente(dataDir, { confirmed, repere, jour } = {}) {
+  if (confirmed !== true) throw Error('Confirmation requise pour revenir à la sauvegarde précédente.');
+  const vue = precedenteDe(dataDir, identite(readProfile(dataDir)?.store['bdt-v1']));
+  if (!vue || vue.repere !== repere) throw Error('Cette sauvegarde précédente n’est plus disponible. Rien n’a changé.');
+  const id = randomUUID(), temporary = preparer(dataDir, vue.saved, id, {}, apercu({ jour }), new Date(vue.savedAt).toISOString());
+  try { fs.renameSync(temporary, path.join(root(dataDir), id)); } catch (error) { jeter(temporary); throw error; }
+  return id;
+}
+// Retour manqué : la copie quitte la liste seulement si la sauvegarde précédente est toujours à sa place, mot pour mot.
+function rendrePrecedente(dataDir, id) {
+  try {
+    const slot = readSlot(slotDir(dataDir, id), id), vue = precedenteDe(dataDir, identite(slot.store['bdt-v1']));
+    if (vue && empreinte(vue.saved) === empreinte(slot)) retirer(dataDir, id);
+  } catch { /* la copie reste dans la liste */ }
+}
 // Sauvegarde complète de la carrière ouverte avant de fermer le moteur, sautée quand le profil sur disque est déjà
 // exactement la carrière en mémoire (worker.cjs, handle.publieIntact : journal vide, rien en attente, même magasin) :
 // elle réécrirait le même profil et coûte ≈ 1,2 s sur une grosse carrière.
@@ -377,7 +395,8 @@ function enregistrer(host, id) {
   const intact = typeof host.bridge.handle.publieIntact === 'function' && host.bridge.handle.publieIntact();
   return intact ? { id, ok: true, skipped: true } : host.bridge.handle({ id, command: 'save', payload: {} });
 }
-// Commande `career_slots` du moteur (worker.cjs, mode stdio) : {action:'list'|'new'|'open'|'delete'|'save_as', id?, confirmed?}.
+// Commande `career_slots` du moteur (worker.cjs, mode stdio) : {action:'list'|'new'|'open'|'delete'|'save_as'|'previous', id?, confirmed?}.
+// `previous` {confirmed, repere, jour?, apercu?} : `open` de la sauvegarde précédente (commande `restore_previous`, profil-secours.cjs).
 // `save_as` {nom, id? (sauvegarde nommée à remplacer), confirmed?, apercu?} : enregistre puis copie, moteur laissé ouvert.
 // `new` et `open` enregistrent la carrière ouverte, ferment le moteur, déplacent les carrières puis relancent le moteur ;
 // la réponse porte alors le modèle complet de la carrière ouverte. Toutes les réponses portent `careerSlots`.
@@ -390,6 +409,7 @@ function command(request, host) {
   const describe = () => ({ active: openCareer(), saved: list(dataDir) });
   // Modèle joint à chaque réponse : l'interface attend un modèle pour terminer la commande.
   const current = () => ({ ...host.bridge.handle({ id, command: 'snapshot', payload: {} }), careerSlots: describe() });
+  let sortie = null;
   try {
     if (action === 'list') {
       // Sans club en mémoire, la liste part sans modèle : l'interface ne redessine pas l'Accueil, dont la page
@@ -408,8 +428,13 @@ function command(request, host) {
       sauverSous(dataDir, { nom, remplace: payload.id ?? null, confirmed: payload.confirmed === true, apercu: apercu(payload.apercu) });
       return current();
     }
-    if (action !== 'new' && action !== 'open') refusal('action inconnue.');
-    if (action === 'open') slotDir(dataDir, payload.id);
+    if (action !== 'new' && action !== 'open' && action !== 'previous') refusal('action inconnue.');
+    if (action === 'previous') {
+      if (host.bridge.handle.enMatch?.()) throw Error('Pas de retour en arrière pendant un match : termine-le d’abord.');
+      sortie = sortirPrecedente(dataDir, payload);
+    }
+    const cible = sortie ?? payload.id;
+    if (action === 'open') slotDir(dataDir, cible);
     const vue = apercu(payload.apercu);
     const saved = enregistrer(host, id);
     if (!saved.ok && hasActive(dataDir)) {
@@ -421,10 +446,10 @@ function command(request, host) {
     let stashed = null, double = null;
     try {
       // Carrière ouverte déjà tenue mot pour mot par une sauvegarde nommée : rien à ranger en plus.
-      if (action === 'open') double = jumelle(dataDir);
+      if (action !== 'new') double = jumelle(dataDir);
       if (double) { vider(dataDir, readProfile(dataDir)); confierSecours(dataDir, double); }
       else stashed = stash(dataDir, vue);
-      if (action === 'open') restore(dataDir, payload.id);
+      if (action !== 'new') restore(dataDir, cible);
     } catch (error) {
       if ((stashed || double) && !hasActive(dataDir)) { try { restore(dataDir, stashed || double); } catch {} }
       host.bridge = host.create(host.options);
@@ -432,11 +457,17 @@ function command(request, host) {
     }
     host.bridge = host.create(host.options);
     const result = current();
+    // Sauvegarde précédente refusée par le moteur : la partie quittée est rouverte, l'autre reste dans la liste.
+    if (sortie && (!result.ok || materialize(result).model?.meta?.recoveryRequired)) {
+      host.bridge.close();
+      try { stash(dataDir); restore(dataDir, stashed || double); } finally { host.bridge = host.create(host.options); }
+      throw Error('La sauvegarde précédente ne s’ouvre pas : ta partie est restée où elle en était.');
+    }
     if (action === 'new') {
       if (stashed) host.archivedOnExit = stashed;
     } else {
       // Revenir à la carrière qu'on vient de ranger en annulant la création conserve la lecture du Journal.
-      if (!stashed && payload.id === host.archivedOnExit && result.ok && result.model?.club) {
+      if (!stashed && cible === host.archivedOnExit && result.ok && result.model?.club) {
         result.model.meta.careerReloadUnchanged = true;
         delete result.model[TEXTS]; // Le texte de la projection précède l'ajout de cet accusé.
       }
@@ -444,6 +475,7 @@ function command(request, host) {
     }
     return { ...result, reopened: true };
   } catch (error) {
+    if (sortie) rendrePrecedente(dataDir, sortie);
     // Profil refusé (illisible, trop volumineux) : les carrières rangées restent listées.
     const attempt = (read, fallback) => { try { return read(); } catch { return fallback; } };
     return { id, ok: false, model: null, error: error.syscall === undefined ? error.message : 'Opération impossible : ' + causeClaire(error), careerSlots: { active: attempt(() => active(dataDir), null), saved: attempt(() => list(dataDir), []) } };

@@ -94,7 +94,7 @@ static func taille() -> Vector2:
 ## Taille du code « RSQ / BLE » : plancher de la coque (12 px RÉELS une fois le gabarit mis à l'échelle), pas 11 déclarés.
 static func taille_code() -> int:
 	var outils: Variant = load("res://ui/immersive08/shell_outils.gd")
-	return outils._fpx(17)
+	return maxi(outils._fpx(17), C.plancher)
 
 ## Largeur de colonne qui contient la pile au repos (trois états au plus visibles).
 static func largeur_colonne() -> float:

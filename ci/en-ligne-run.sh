@@ -118,10 +118,12 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
       env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_PLANCHE_MINUTE=77 CD_PLANCHE_JEU=1280x720 CD_PLANCHE_TAILLES=1280x720,1920x1080,2560x1440 CD_PLANCHE_DIRECT_2D="$cap/direct-fin/championnat" node tests/godot-planche-direct-2d.cjs
   fi
   if veut ecrans; then
+    # Écrans principaux : au-delà d'une centaine d'images, la publication dépasse son quart d'heure.
+    vues=bureau,reception,effectif-ensemble,effectif-contrats,compo-composition,compo-consignes,compo-phases,compo-vue-feuille,preparation-dossier,avant-match,recrutement-base,recrutement-plan,recrutement-xv,recrutement-recherches,recrutement-base-releve,recrutement-encours,negociation,finances-summary,finances-cash,finances-wages,finances-transfers,finances-budget,finances-clubs,calendrier-liste,calendrier-mois,club-overview,club-staff,centre,formation,classements,fiche-joueur-0,noms-longs-effectif-ensemble,plus-preferences,plus-menu-pause,plus-prolongation
     for t in 900 1200; do
       mkdir -p "$cap/ecrans"
-      phase "captures de tous les écrans en 16:10 (hauteur $t)" "captures-ecrans-$t.log" \
-        env CD_ECRANS_TAILLE="$t" CD_ECRANS_OUTPUT="$cap/ecrans" node scripts/captures-ecrans.cjs
+      phase "captures des écrans principaux en 16:10 (hauteur $t)" "captures-ecrans-$t.log" \
+        env CD_ECRANS_TAILLE="$t" CD_ECRANS_VUES="$vues" CD_ECRANS_OUTPUT="$cap/ecrans" node scripts/captures-ecrans.cjs
     done
     phase "capture Contrats (1920x1080, témoin 16:9)" captures-ecrans-1080.log \
       env CD_ECRANS_TAILLE=1080 CD_ECRANS_VUES=effectif-contrats,preparation-dossier CD_ECRANS_OUTPUT="$cap/ecrans" node scripts/captures-ecrans.cjs

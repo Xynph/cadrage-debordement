@@ -127,6 +127,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
   { marque: 'jaugeConseil', date: '2026-12-22' }, // une seule confiance du conseil : objectif et défis sur celle du jeu
   { marque: 'renvoiManager', date: '2026-12-22' }, // le conseil peut renvoyer le manager : carrières créées avec la règle seulement
+  { marque: 'avisMiSaison', date: '2026-12-25' }, // lettre du conseil à la mi-saison : aucun effet sur ces bases (pas de conseil exigeant)
   { marque: 'realismeMatchs', date: '2026-12-25' }, // renvois et cartons des matchs : aucun match pendant la bascule
   { marque: 'preContratHerite', date: '2026-12-25' }, // pré-contrats signés par un club avant l'arrivée du manager : sans effet sur ces bases (même club)
   { marque: 'preContratQuitte', date: '2026-12-24' }, // pré-contrats d'un club quitté en cours de saison : sans effet sur ces bases (même club)
@@ -139,6 +140,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'consignesCapitaine', date: '2026-12-22' }, // consignes gardées et brassard : seulement les carrières créées après (S.consignesCapitaine)
   { marque: 'attributionMatch', date: '2026-12-22' }, // tireur et fautif nommés dans le journal du match
   { marque: 'relaisSuspendu', date: '2026-12-25' }, // feuille du staff : un suspendu ne relaie plus un international au repos
+  { marque: 'doublonPostes', date: '2026-12-25' }, // XV type de la semaine de doublon : chacun à son poste
   { marque: 'dilemmeSalaires', date: '2026-12-25' }, // argent des dilemmes : ces bases n'ont pas de dilemme
   { marque: 'perteNommee', date: '2026-12-24' }, // ballon perdu toujours nommé dans le journal du match
 ];

@@ -14,8 +14,13 @@ const ETIQUETTE := Color(0.047, 0.067, 0.078, 0.84)
 
 static func titre_xv(model: Dictionary) -> String:
 	var next := prochain_match(model)
-	var j := jour_semaine(str(next.get("date", ""))) if not next.is_empty() else -1
-	return "Mon XV pour " + JOURS_LONGS[j].to_lower() if j >= 0 else "Mon XV"
+	var date := str(next.get("date", ""))
+	var j := jour_semaine(date) if not next.is_empty() else -1
+	if j < 0: return "Mon XV"
+	# « samedi » dit le prochain samedi : au-delà d'une semaine, la date (« Mon XV pour le 05/09 »).
+	var auj := aujourdhui(model)
+	if not auj.is_empty() and date > decaler(auj, 6): return "Mon XV pour le " + date_breve(date)
+	return "Mon XV pour " + JOURS_LONGS[j].to_lower()
 
 static func a_remplacer(places: Array) -> int:
 	var n := 0

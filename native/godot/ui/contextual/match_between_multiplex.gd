@@ -143,6 +143,7 @@ func _carte_match_v2(m: Dictionary, avant: Array, teintes: Dictionary) -> Contro
 		score.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		boite.add_child(score)
 		rangee.add_child(boite)
+		sigle.resized.connect(_serrer_rangee.bind(rangee, sigle), CONNECT_DEFERRED)
 		if gains[cote] > 0:
 			if not _animations_reduites():
 				var clignote := boite.create_tween().set_loops(4)
@@ -151,6 +152,22 @@ func _carte_match_v2(m: Dictionary, avant: Array, teintes: Dictionary) -> Contro
 		bande.mouse_filter = Control.MOUSE_FILTER_PASS
 		bande.tooltip_text = "%s · %d" % [str(club.get("nom", club.get("abbr", ""))), int(club.get("score", 0))]
 	return carte
+
+## Essais, « +5 » et score à deux chiffres sur la même ligne : le sigle du club était coupé (1440 × 900). Quand il manque de
+## place, les intervalles et les bords de la pastille se resserrent ; sinon rien ne bouge.
+static func _serrer_rangee(rangee: BoxContainer, sigle: Label) -> void:
+	if not is_instance_valid(rangee) or not is_instance_valid(sigle) or rangee.has_meta("serree") or sigle.size.x < 1.0: return
+	var voulu := sigle.get_theme_font("font").get_string_size(sigle.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sigle.get_theme_font_size("font_size")).x
+	if sigle.size.x >= voulu: return
+	rangee.set_meta("serree", true)
+	rangee.add_theme_constant_override("separation", 1)
+	for nom: String in ["Fin", "Gain"]:
+		var pastille := rangee.get_node_or_null(nom) as PanelContainer
+		if pastille == null: continue
+		var style := pastille.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		style.content_margin_left = 2
+		style.content_margin_right = 2
+		pastille.add_theme_stylebox_override("panel", style)
 
 static func _cle_club(id: Variant) -> String:
 	return str(int(id)) if id is float or id is int else str(id)

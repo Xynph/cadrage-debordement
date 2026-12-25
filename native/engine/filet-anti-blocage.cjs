@@ -136,11 +136,13 @@ function jourDit(date) {
   const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(date ?? '');
   return m && MOIS[m[1] - 1] ? (Number(m[2]) === 1 ? '1er' : Number(m[2])) + ' ' + MOIS[m[1] - 1] : null;
 }
+const jourAnnee = date => { const j = jourDit(date); return j ? j + ' ' + date.slice(0, 4) : null; };
 const toutesJournees = actions => actions.every(a => a.c === 'advance_day');
 const journee = actions => { const j = jourDit(actions[0]?.p?.fromDate); return j ? 'La journée du ' + j : 'Cette journée'; };
 // Ce que le joueur lit après une annulation : titre de la fenêtre, première phrase et suite. `rejouee` : la première journée
-// annulée a été rejouée avec un autre tirage ; `butee` : aucun autre tirage n'est accepté, elle refusera encore.
-function annonce(actions, { rejouee = false, butee = false, lieu = null } = {}) {
+// annulée a été rejouée avec un autre tirage ; `butee` : aucun autre tirage n'est accepté, elle refusera encore ;
+// `precedente` : date de jeu de la sauvegarde précédente de la même carrière, proposée par un bouton de la fenêtre.
+function annonce(actions, { rejouee = false, butee = false, lieu = null, precedente = null } = {}) {
   const n = actions.length, jours = toutesJournees(actions);
   if (rejouee) {
     return { titre: 'Journée rejouée', phrases: [
@@ -152,7 +154,8 @@ function annonce(actions, { rejouee = false, butee = false, lieu = null } = {}) 
     : 'Tes ' + n + ' dernières ' + (jours ? 'journées' : 'actions') + ' n’ont pas pu être enregistrées ; elles sont annulées';
   return { titre: 'Retour en arrière', phrases: [
     debut + ' et cette nouvelle action n’a pas été appliquée.', phrase(lieu),
-    butee ? journee(actions) + ' bloque encore après ' + TIRAGES + ' autres essais. Change une décision qui touche à ce point, ou rouvre une sauvegarde plus ancienne dans « Mes carrières ».'
+    butee ? journee(actions) + ' bloque encore après ' + TIRAGES + ' autres essais. Change une décision qui touche à ce point, ou '
+      + (precedente ? 'reviens à ta sauvegarde précédente, au ' + jourAnnee(precedente) + '.' : 'rouvre une sauvegarde plus ancienne dans « Mes carrières ».')
       : 'Le reste de ta partie est intact, tu peux continuer.'
   ].filter(Boolean) };
 }
@@ -174,4 +177,4 @@ function lireAvis(dataDir, profil) {
   } catch { return null; }
 }
 
-module.exports = { TIRAGES, autreGraine, annonce, resume, garderAvis, retirerAvis, lireAvis, SOURCE, PREFIXE, GARDES, localiser, phrase, grandeur, ecrire };
+module.exports = { jourAnnee, TIRAGES, autreGraine, annonce, resume, garderAvis, retirerAvis, lireAvis, SOURCE, PREFIXE, GARDES, localiser, phrase, grandeur, ecrire };
