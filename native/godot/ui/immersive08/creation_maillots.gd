@@ -159,7 +159,7 @@ static func _masque(id: String, fond: Color) -> PanelContainer:
 static func _gabi() -> Control:
 	var ligne := HBoxContainer.new()
 	ligne.name = "ClubCreeGabi"
-	ligne.add_theme_constant_override("separation", Identite._ri(.2))
+	ligne.add_theme_constant_override("separation", Identite._ri(.25))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var canvas: GDScript = load("res://ui/immersive08/creation_canvas.gd")
 	var medaillon: Control = canvas.Medaillon.new()
@@ -217,19 +217,19 @@ static func _poser_apercu(app: Control, scene: Control, e: Dictionary) -> void:
 	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(halo)
 	var marge := MarginContainer.new()
-	for cote in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, Identite._ri(1.1))
-	marge.add_theme_constant_override("margin_top", Identite._ri(.9))
-	marge.add_theme_constant_override("margin_bottom", Identite._ri(1.1))
+	for cote in ["left", "right"]: marge.add_theme_constant_override("margin_" + cote, Identite._ri(1))
+	marge.add_theme_constant_override("margin_top", Identite._ri(1))
+	marge.add_theme_constant_override("margin_bottom", Identite._ri(1))
 	cadre.add_child(marge)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", Identite._ri(.8))
+	col.add_theme_constant_override("separation", Identite._ri(.75))
 	marge.add_child(col)
 	var j := jeux(e)
 	var ecu := blason(e)
 	var k: Dictionary = j[e.jeu]
 	var rangee := HBoxContainer.new()
 	rangee.name = "ClubCreeJeux"
-	rangee.add_theme_constant_override("separation", Identite._ri(.55))
+	rangee.add_theme_constant_override("separation", Identite._ri(.5))
 	col.add_child(rangee)
 	for jeu: Array in Maillot.JEUX:
 		rangee.add_child(_jeu(app, scene, str(jeu[0]), str(jeu[1]), j[jeu[0]], ecu, e.jeu == jeu[0]))
@@ -277,7 +277,7 @@ static func _jeu(app: Control, scene: Control, cle: String, nom: String, k: Dict
 		b.add_theme_stylebox_override(look, Identite._boite(fond, .7, Charte.OR if actif else Charte.FILET, 2 if actif else 1))
 	b.add_theme_stylebox_override("focus", Identite._boite(Color.TRANSPARENT, .7, Charte.OR, 2))
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", Identite._ri(.6))
+	ligne.add_theme_constant_override("separation", Identite._ri(.5))
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cote := Identite._r(2.8)
 	ligne.add_child(Maillot.controle(Maillot.texture(k, Identite._ri(2.8), ecu), Vector2(cote, cote)))
@@ -354,14 +354,14 @@ static func _formulaire(app: Control, scene: Control, cadre: Control, e: Diction
 		motifs.add_child(Editeur._vignette(Maillot.texture(apercu, vignette - 6), k.motif == m, func(): choisir(app, scene, "motif", cle), "ClubCreeMotif_" + m, vignette, Maillot.libelle(Maillot.MOTIFS, m)))
 	var couleurs := _ligne(col, "Couleurs", large, 1.4)
 	var lignes := VBoxContainer.new()
-	lignes.add_theme_constant_override("separation", Identite._ri(.35))
+	lignes.add_theme_constant_override("separation", Identite._ri(.375))
 	couleurs.add_child(lignes)
 	var plus_long := Identite._t("CORPS", .85, Charte.IVOIRE_2, Charte.TITRE_EXTRA, .04)
 	var largeur_nom := maxf(Identite._r(4.2), plus_long.get_combined_minimum_size().x + Identite._r(.5))
 	plus_long.free()
 	for c: Array in [["c1", "Corps"], ["c2", "Motif"], ["c3", "Col"]]:
 		var rang := HBoxContainer.new()
-		rang.add_theme_constant_override("separation", Identite._ri(.2))
+		rang.add_theme_constant_override("separation", Identite._ri(.25))
 		lignes.add_child(rang)
 		var cle_c: String = c[0]
 		var pastille := Panel.new()
@@ -423,7 +423,7 @@ static func _ligne(col: VBoxContainer, titre: String, large: float, poids := 1.0
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(t)
 	var contenu := HBoxContainer.new()
-	contenu.add_theme_constant_override("separation", Identite._ri(.32))
+	contenu.add_theme_constant_override("separation", Identite._ri(.375))
 	contenu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	contenu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ligne.add_child(contenu)

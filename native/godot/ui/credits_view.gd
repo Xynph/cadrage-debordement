@@ -339,7 +339,7 @@ func _bouton(parent: Control, nom: String, texte: String, pictogramme: String, a
 	bouton.icon = _trait(pictogramme, encre)
 	bouton.expand_icon = false
 	bouton.add_theme_constant_override("icon_max_width", maxi(12, _px(18)))
-	bouton.add_theme_constant_override("h_separation", _px(10))
+	bouton.add_theme_constant_override("h_separation", _px(8))
 	bouton.add_theme_font_override("font", C.BOLD)
 	bouton.add_theme_font_size_override("font_size", maxi(13, _px(19)))
 	for etat in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:

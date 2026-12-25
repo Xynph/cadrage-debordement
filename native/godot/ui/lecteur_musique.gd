@@ -165,8 +165,8 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = C.PANNEAU
 	fond.set_corner_radius_all(int(12 * s))
-	fond.content_margin_left = 10 * s
-	fond.content_margin_right = 10 * s
+	fond.content_margin_left = 12 * s
+	fond.content_margin_right = 12 * s
 	fond.content_margin_top = 8 * s
 	fond.content_margin_bottom = 6 * s
 	panneau.add_theme_stylebox_override("panel", C.ombrer(fond, 12.0))
@@ -198,7 +198,7 @@ static func construire(app: Control, echelle: float = 1.0) -> PanelContainer:
 	filet.custom_minimum_size = Vector2(28 * s, 2)
 	filet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", int(3 * s))
+	colonne.add_theme_constant_override("separation", int(2 * s))
 	panneau.add_child(colonne)
 	var haut := HBoxContainer.new()
 	haut.add_theme_constant_override("separation", int(6 * s))

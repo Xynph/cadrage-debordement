@@ -166,7 +166,7 @@ static func _ligne(app: Control, parent: Node, catalogue: Array, defis: Array, a
 	parent.add_child(bloc)
 	var rangee := HFlowContainer.new()
 	rangee.name = "CreationDefisRang"
-	rangee.add_theme_constant_override("h_separation", C.px(18))
+	rangee.add_theme_constant_override("h_separation", C.px(16))
 	bloc.add_child(rangee)
 	# Second rang, pour les seuls « ou … » du défi retenu, quand le premier n'a pas la place (voir _resserrer).
 	var suite := C.h(18)

@@ -40,8 +40,8 @@ static func ouvrir(page: Control, nom: String, titre: String, icone: String, lar
 	if not icone.is_empty():
 		var image := C.icon(icone, 30, Charte.DORE)
 		fond.add_child(image)
-		D.place(image, Rect2(28, 26, 30, 30))
-	var intitule := D.text(fond, 70 if not icone.is_empty() else 28, 52, titre, 30, Charte.IVOIRE, 800, largeur - 140)
+		D.place(image, Rect2(24, 26, 30, 30))
+	var intitule := D.text(fond, 66 if not icone.is_empty() else 24, 52, titre, 30, Charte.IVOIRE, 800, largeur - 140)
 	intitule.name = nom + "Titre"
 	intitule.add_theme_font_override("font", Charte.TITRE_EXTRA_ITALIQUE)
 	var croix := Button.new()

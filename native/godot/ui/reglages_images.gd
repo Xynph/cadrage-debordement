@@ -208,8 +208,8 @@ static func _bande(parent: Node, nom: String, svg: String, titre: String, teinte
 	fond.bg_color = Color(teinte, .09)
 	fond.border_color = teinte
 	fond.border_width_left = maxi(3, C.px(7))
-	fond.content_margin_left = C.px(26)
-	fond.content_margin_right = C.px(10)
+	fond.content_margin_left = C.px(24)
+	fond.content_margin_right = C.px(12)
 	cadre.add_theme_stylebox_override("panel", fond)
 	cadre.custom_minimum_size.x = C.px(largeur)
 	bande.add_child(cadre)
@@ -222,8 +222,8 @@ static func _bande(parent: Node, nom: String, svg: String, titre: String, teinte
 	colonne.add_child(C.label(titre, 38, teinte, true, 800))
 	var zone := C.h(30)
 	C.fill(zone, true)
-	var marge := C.margin(14)
-	marge.add_theme_constant_override("margin_left", C.px(30))
+	var marge := C.margin(12)
+	marge.add_theme_constant_override("margin_left", C.px(32))
 	C.fill(marge, true)
 	marge.add_child(zone)
 	bande.add_child(marge)
@@ -548,7 +548,7 @@ static func _bande_monde(parent: Node, app: Control, ligues: Dictionary) -> void
 	var puces := HFlowContainer.new()
 	puces.name = "ReglagesChampionnats"
 	puces.add_theme_constant_override("h_separation", C.px(12))
-	puces.add_theme_constant_override("v_separation", C.px(10))
+	puces.add_theme_constant_override("v_separation", C.px(8))
 	liste.add_child(puces)
 	var mien := str(ligues.get("own", ""))
 	for ligue: Dictionary in toutes:
@@ -580,7 +580,7 @@ static func _championnat(app: Control, ligue: Dictionary, mien: String, detaille
 			puce.icon = PlayerIdentity.flag_texture(str(groupe[2][0]))
 			puce.expand_icon = true
 			puce.add_theme_constant_override("icon_max_width", C.px(32))
-			puce.add_theme_constant_override("h_separation", C.px(10))
+			puce.add_theme_constant_override("h_separation", C.px(8))
 			var police := puce.get_theme_font("font")
 			puce.custom_minimum_size.x = police.get_string_size(puce.text, HORIZONTAL_ALIGNMENT_LEFT, -1, puce.get_theme_font_size("font_size")).x + C.px(32 + 10 + 36) + 4
 	var attente := en_detail != bool(ligue.get("detailed", en_detail))
@@ -625,7 +625,7 @@ static func _bande_partie(parent: Node, app: Control, profile: RefCounted, majs:
 	var grille := GridContainer.new()
 	grille.name = "ReglagesTouches"
 	grille.columns = 3
-	grille.add_theme_constant_override("h_separation", C.px(22))
+	grille.add_theme_constant_override("h_separation", C.px(24))
 	grille.add_theme_constant_override("v_separation", C.px(8))
 	raccourcis.add_child(grille)
 	for ligne: Array in Raccourcis.TABLE:

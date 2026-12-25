@@ -77,7 +77,7 @@ static func route_tab(button: Button, selected: bool, country: bool) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.expand_icon = true
 		button.add_theme_constant_override("icon_max_width", C.px(55))
-		button.add_theme_constant_override("h_separation", C.px(20))
+		button.add_theme_constant_override("h_separation", C.px(16))
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			var style := button.get_theme_stylebox(state) as StyleBoxFlat
 			style.content_margin_left = C.px(32)

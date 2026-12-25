@@ -311,7 +311,7 @@ func _layout_bulle() -> void:
 	var colonne := Rect2()
 	var dans_zone := _bandeau_masque and is_instance_valid(_bureau_figure) and _bureau_figure.is_inside_tree() and _bureau_figure.get_parent() is Control
 	# Au Bureau, bulle serrée (interlignes, marges et pilules plus courts, sans rien retirer) : elle tient sous les tuiles Saison.
-	(_bulle_texte.get_parent() as VBoxContainer).add_theme_constant_override("separation", 5 if dans_zone else 8)
+	(_bulle_texte.get_parent() as VBoxContainer).add_theme_constant_override("separation", 4 if dans_zone else 8)
 	var peau := _bulle.get_theme_stylebox("panel") as StyleBoxFlat
 	if peau != null:
 		peau.set_content_margin(SIDE_TOP, 10 if dans_zone else 12)

@@ -232,7 +232,7 @@ static func _remplir(app: Control, scene: Control) -> void:
 	Identite._poser(scene, titre, 2.5, 1.7, 20, 5.0, "gauche")
 	var onglets := HBoxContainer.new()
 	onglets.name = "ClubCreeOnglets"
-	onglets.add_theme_constant_override("separation", Identite._ri(.45))
+	onglets.add_theme_constant_override("separation", Identite._ri(.5))
 	for o: Array in ONGLETS:
 		var cle: String = o[0]
 		var b := Identite._pil(str(o[1]), cle == e.onglet, null, func(): ouvrir(app, scene, cle), "ClubCreeOnglet_" + cle, "p")

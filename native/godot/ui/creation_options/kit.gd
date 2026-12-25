@@ -120,8 +120,8 @@ static func tag(text: String, color: Color = C.MUTED) -> PanelContainer:
 	var frame := PanelContainer.new()
 	frame.set_meta("immersive_style_applied", true)
 	var style := C.box(Color.TRANSPARENT, color, 3, 0)
-	style.content_margin_left = C.px(7)
-	style.content_margin_right = C.px(7)
+	style.content_margin_left = C.px(8)
+	style.content_margin_right = C.px(8)
 	style.content_margin_top = 0
 	style.content_margin_bottom = 0
 	style.border_color = Color(color, .55)

@@ -454,8 +454,8 @@ class Recadreur extends Control:
 			for etat: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 				var s := b.get_theme_stylebox(etat) as StyleBoxFlat
 				if s != null:
-					s.content_margin_left = roundf(18.0 * u)
-					s.content_margin_right = roundf(18.0 * u)
+					s.content_margin_left = roundf(16.0 * u)
+					s.content_margin_right = roundf(16.0 * u)
 		autre.position = Vector2(x0, yz + pas + 26.0 * u)
 		autre.size = Vector2(droite, hb)
 		var yb := y0 + q - hb

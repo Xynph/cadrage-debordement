@@ -223,7 +223,7 @@ static func _ligne(col: VBoxContainer, id: String, titre: String, id_choix: Stri
 	ligne.size_flags_stretch_ratio = poids
 	col.add_child(ligne)
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", I._ri(.6))
+	r.add_theme_constant_override("separation", I._ri(.5))
 	ligne.add_child(r)
 	var sur := I._sur(titre)
 	sur.custom_minimum_size.x = I._r(9.4)
@@ -231,7 +231,7 @@ static func _ligne(col: VBoxContainer, id: String, titre: String, id_choix: Stri
 	var choix := HFlowContainer.new()
 	choix.name = id_choix
 	choix.add_theme_constant_override("h_separation", I._ri(.5))
-	choix.add_theme_constant_override("v_separation", I._ri(.4))
+	choix.add_theme_constant_override("v_separation", I._ri(.375))
 	choix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choix.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(choix)
@@ -379,12 +379,12 @@ static func _apercu(app: Control, cadre: PanelContainer, e: Dictionary) -> void:
 	portant.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(portant)
 	var marge := MarginContainer.new()
-	for bord in ["left", "right", "bottom"]: marge.add_theme_constant_override("margin_" + bord, I._ri(.9))
+	for bord in ["left", "right", "bottom"]: marge.add_theme_constant_override("margin_" + bord, I._ri(1))
 	col.add_child(marge)
 	# Réaction et presse côte à côte ; l'une sous l'autre sur les petites fenêtres.
 	var effets: BoxContainer = HBoxContainer.new() if I.U >= 14.0 else VBoxContainer.new()
 	effets.name = "CreationPersoEffects"
-	effets.add_theme_constant_override("separation", I._ri(.6))
+	effets.add_theme_constant_override("separation", I._ri(.5))
 	marge.add_child(effets)
 	effets.add_child(_reaction(e))
 	effets.add_child(_presse(e))
@@ -398,7 +398,7 @@ static func _carte(e: Dictionary) -> PanelContainer:
 	s.corner_radius_bottom_right = 0
 	carte.add_theme_stylebox_override("panel", s)
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", I._ri(1.2))
+	r.add_theme_constant_override("separation", I._ri(1))
 	carte.add_child(r)
 	var tex := I.texture(e)
 	if tex != null:
@@ -428,10 +428,10 @@ static func _carte(e: Dictionary) -> PanelContainer:
 		col.add_child(sn)
 	var infos := HFlowContainer.new()
 	infos.name = "CreationPersoTags"
-	infos.add_theme_constant_override("h_separation", I._ri(.45))
-	infos.add_theme_constant_override("v_separation", I._ri(.35))
+	infos.add_theme_constant_override("h_separation", I._ri(.5))
+	infos.add_theme_constant_override("v_separation", I._ri(.375))
 	var haut := MarginContainer.new()
-	haut.add_theme_constant_override("margin_top", I._ri(.55))
+	haut.add_theme_constant_override("margin_top", I._ri(.5))
 	haut.add_child(infos)
 	col.add_child(haut)
 	var nation := I._nation(pays(e))
@@ -463,7 +463,7 @@ static func _etiquette(texte: String, teinte: Color, pleine: bool, drapeau: Text
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tag.add_theme_stylebox_override("panel", I._boite(teinte if pleine else Charte.NOIR_PANNEAU.lerp(teinte, .08), 99, teinte if pleine else Color(teinte, .55), 1, .7, .15))
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", I._ri(.4))
+	r.add_theme_constant_override("separation", I._ri(.375))
 	tag.add_child(r)
 	if drapeau != null:
 		var image := I._icone_rect(drapeau, I._r(1.0), "Drapeau")
@@ -482,7 +482,7 @@ static func _reaction(e: Dictionary) -> PanelContainer:
 	boite.add_theme_stylebox_override("panel", I._boite(Charte.PANNEAU_3, .75, Color.TRANSPARENT, 1, .5, .4))
 	boite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", I._ri(.8))
+	r.add_theme_constant_override("separation", I._ri(.75))
 	boite.add_child(r)
 	var medal := Canvas.Medaillon.new()
 	medal.name = "CreationPersoGabi"

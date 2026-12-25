@@ -87,7 +87,7 @@ static func info(detail: String) -> Control:
 	# Sans infobulle au survol (Léo, 08/12/2026), ce « i » n'ouvrirait rien : il ne se montre plus.
 	rond.visible = false
 	var style := C.box(Color.TRANSPARENT, Charte.IVOIRE_3, Charte.RAYON_PILULE, 0)
-	style.content_margin_left = C.px(9); style.content_margin_right = C.px(9)
+	style.content_margin_left = C.px(8); style.content_margin_right = C.px(8)
 	style.content_margin_top = 0; style.content_margin_bottom = 0
 	rond.add_theme_stylebox_override("panel", style)
 	var lettre := C.label("i", 19, Charte.IVOIRE_2, true, 700)

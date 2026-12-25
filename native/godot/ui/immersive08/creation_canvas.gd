@@ -389,8 +389,8 @@ static func _dossier(app: Control, row: HBoxContainer, ctx: Dictionary, screen: 
 	var banner := column.get_node("CreationBanner") as Control
 	if dense: banner.custom_minimum_size.y = C.px(160)
 	var body := C.margin(0)
-	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, C.px(20 if dense else 32))
-	body.add_theme_constant_override("margin_top", C.px(10 if dense else 18))
+	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, C.px(24 if dense else 32))
+	body.add_theme_constant_override("margin_top", C.px(8 if dense else 16))
 	body.add_theme_constant_override("margin_bottom", C.px(8 if dense else 16))
 	C.fill(body, true)
 	column.add_child(body)
@@ -487,7 +487,7 @@ static func _bandeau(app: Control, column: VBoxContainer, ctx: Dictionary, scree
 	var inset := C.margin(0)
 	inset.add_theme_constant_override("margin_left", C.px(32))
 	inset.add_theme_constant_override("margin_right", C.px(24))
-	inset.add_theme_constant_override("margin_bottom", C.px(22))
+	inset.add_theme_constant_override("margin_bottom", C.px(24))
 	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.add_child(inset)
 	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -589,8 +589,8 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	var table := GridContainer.new()
 	table.name = "CreationClubFacts"
 	table.columns = 2
-	table.add_theme_constant_override("h_separation", C.px(18))
-	table.add_theme_constant_override("v_separation", C.px(3 if dense else 5))
+	table.add_theme_constant_override("h_separation", C.px(16))
+	table.add_theme_constant_override("v_separation", C.px(2 if dense else 4))
 	content.add_child(table)
 	var largeur := 128 if dense else 176
 	var defi := Defis.choix(app, int(selected.id))
@@ -809,7 +809,7 @@ static func workspace(app: Control, page: Control) -> Control:
 	var plein := str(ctx.get("etape", "club")) in ["toi", "club_cree"]
 	var body := C.margin(0)
 	for edge in ["left", "right"]: body.add_theme_constant_override("margin_" + edge, 0 if plein else C.px(64 if screen.x >= 1600 else 32))
-	body.add_theme_constant_override("margin_top", 0 if plein else C.px(28))
+	body.add_theme_constant_override("margin_top", 0 if plein else C.px(24))
 	body.add_theme_constant_override("margin_bottom", 0 if plein else C.px(16))
 	C.fill(body, true)
 	column.add_child(body)
@@ -826,7 +826,7 @@ static func _barre(app: Control, ctx: Dictionary) -> Control:
 	var bar_style := bar.get_theme_stylebox("panel") as StyleBoxFlat
 	bar_style.border_color = C.LINE
 	bar_style.border_width_bottom = 1
-	bar_style.content_margin_left = C.px(20)
+	bar_style.content_margin_left = C.px(24)
 	bar_style.content_margin_right = C.px(32)
 	bar.custom_minimum_size.y = C.px(85)
 	var row := C.h(26)

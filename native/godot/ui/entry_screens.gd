@@ -789,7 +789,7 @@ static func creation(app: Control) -> Control:
 		var dossier_width := .38 if screen.y < 850 else .34
 		dossier = G.panel(row, dossier_width)
 		dossier.name = "CreationDossier"
-		dossier.add_theme_constant_override("separation", C.px(7))
+		dossier.add_theme_constant_override("separation", C.px(6))
 		Editorial.surface(dossier.get_parent(), Charte.PANNEAU, Editorial.LINE, 14)
 		var preview := C.v(3 if screen.y < 850 else 5)
 		dossier.add_child(C.fill(preview, true))
@@ -923,7 +923,7 @@ static func creation(app: Control) -> Control:
 		if b.icon != null:
 			var icon_width := minf(58, 32.0 * b.icon.get_width() / b.icon.get_height())
 			b.add_theme_constant_override("icon_max_width", maxi(1, C.px(icon_width)))
-			b.add_theme_constant_override("h_separation", C.px(10))
+			b.add_theme_constant_override("h_separation", C.px(8))
 			for state in ["normal", "hover", "pressed", "focus"]:
 				b.add_theme_color_override("icon_" + state + "_color", Color.WHITE)
 		b.disabled = app.waiting
@@ -982,8 +982,8 @@ static func creation(app: Control) -> Control:
 		grid.columns = 3
 	else:
 		grid.columns = 3 if is_nationale or is_champ or (is_japan and app.get_viewport_rect().size.x >= 1660) else 2
-	grid.add_theme_constant_override("h_separation", C.px(9) if modern else 8)
-	grid.add_theme_constant_override("v_separation", C.px(11) if modern else 8)
+	grid.add_theme_constant_override("h_separation", C.px(8) if modern else 8)
+	grid.add_theme_constant_override("v_separation", C.px(12) if modern else 8)
 	G.fill(grid)
 	items.add_child(grid)
 	var grid_rows := ceili(float(division_clubs.size()) / grid.columns)

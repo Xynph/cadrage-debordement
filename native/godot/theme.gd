@@ -27,8 +27,8 @@ static func box(color: Color, radius: int = 8, border: Color = Color.TRANSPARENT
 
 static func pilule(color: Color, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var s := box(color, Charte.RAYON_PILULE, border)
-	s.content_margin_left = 14
-	s.content_margin_right = 14
+	s.content_margin_left = 12
+	s.content_margin_right = 12
 	s.anti_aliasing = true
 	return s
 

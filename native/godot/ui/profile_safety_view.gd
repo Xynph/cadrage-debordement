@@ -427,7 +427,7 @@ func _slot(list: VBoxContainer, entry: Dictionary, number: String) -> void:
 	remove.custom_minimum_size = Vector2(_px(30), _px(30))
 	for style_name in ["normal", "hover", "pressed", "disabled"]:
 		var style := remove.get_theme_stylebox(style_name).duplicate() as StyleBoxFlat
-		style.set_content_margin_all(_px(7))
+		style.set_content_margin_all(_px(6))
 		remove.add_theme_stylebox_override(style_name, style)
 	remove.expand_icon = true
 	remove.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -539,7 +539,7 @@ func _render_comparison(columns: HBoxContainer) -> void:
 	close.custom_minimum_size = Vector2(_px(38), _px(38))
 	for style_name in ["normal", "hover", "pressed", "disabled"]:
 		var style := close.get_theme_stylebox(style_name).duplicate() as StyleBoxFlat
-		style.set_content_margin_all(_px(9))
+		style.set_content_margin_all(_px(8))
 		close.add_theme_stylebox_override(style_name, style)
 	close.expand_icon = true
 	close.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -758,8 +758,8 @@ func _readable_action(button: Button) -> void:
 		var style := button.get_theme_stylebox(state).duplicate() as StyleBox
 		style.content_margin_left = 80
 		style.content_margin_right = 80
-		style.content_margin_top = 18
-		style.content_margin_bottom = 18
+		style.content_margin_top = 16
+		style.content_margin_bottom = 16
 		button.add_theme_stylebox_override(state, style)
 
 func _align_confirmation(dialog: ConfirmationDialog) -> void:
